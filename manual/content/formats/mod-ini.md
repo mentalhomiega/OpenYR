@@ -207,6 +207,7 @@ SideFill=no
 | `SideFill` | `no` leaves the bars black, as the classic menu style does. Without the key, or with `yes`, the modern style fills them. A mod's own widescreen picture is drawn whatever this key says. |
 | `SideFillBlur` | How far the blur spreads, as a percent of the picture's width, from 1 to 25. Without the key, 7. |
 | `SideFillBrightness` | How bright the filled bars are, as a percent of the picture's own brightness, from 0 to 100. Without the key, 50. |
+| `HiResPictures` | `no` stops the loading screen looking for [converted high-resolution copies](/systems/loading-screens/#high-resolution-pictures) of its picture. Without the key, or with `yes`, it looks. |
 
 ## Mission list
 

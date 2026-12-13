@@ -129,6 +129,10 @@ class DeploymentConfigClass
 		int LoadScreenFillBlur = 7;
 		int LoadScreenFillBrightness = 50;
 
+		// A mod's [LoadScreen] HiResPictures=: no stops the loading screen looking for converted high-resolution copies of its
+		// picture in the user directory's HiRes/LoadScreens folder.
+		bool LoadScreenHiRes = true;
+
 		// A mod's [Missions] Progress=: no turns the mission progress counts off.
 		std::optional<bool> MissionProgress;
 

@@ -28,7 +28,9 @@
 #include "dialog.h"
 #include "draw.h"
 #include "dsurface.h"
+#include "autotest.h"
 #include "font.h"
+#include "gamedirs.h"
 #include "globals.h"
 #include "goptions.h"
 #include "gscreen.h"
@@ -38,6 +40,8 @@
 #include "loadscreenrules.h"
 #include "map.h"
 #include "mixfile.h"
+#include "mods.h"
+#include "rawfile.h"
 #include "mpmode.h"
 #include "palette.h"
 #include "pcx.h"
@@ -58,6 +62,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdlib>
+#include <filesystem>
 #include <cstdio>
 #include <numeric>
 #include <string>
@@ -76,6 +82,17 @@ struct RgbPictureType {
 	int Width = 0;
 	int Height = 0;
 	std::vector<unsigned char> Rgb;
+};
+
+// The layout's pixels that are not plain picture, for the part of the layout the high-resolution picture covers, kept as the colour
+// of each pixel times its opacity, and the opacity, so that they can be enlarged smoothly with the picture drawn behind them.
+// Pixels holds four numbers for each pixel of Region, row after row: red, green and blue from 0 to 255, then the opacity from 0 to 1.
+struct LayoutOverlayType {
+	Rect Region;
+	Point2D Origin;
+	double XScale = 1.0;
+	double YScale = 1.0;
+	std::vector<float> Pixels;
 };
 
 
@@ -272,9 +289,15 @@ std::vector<std::string> Wrap_Text(std::string const & text, int width)
 
 
 // Darkens the picture behind text in a box reaching four pixels beyond the area given.
+Rect Shade_Box(Rect const & area)
+{
+	return(Rect(area.X - 4, area.Y - 4, area.Width + 8, area.Height + 8));
+}
+
+
 void Shade(Surface & surface, Rect const & area)
 {
-	surface.Fill_Rect_Trans(Rect(area.X - 4, area.Y - 4, area.Width + 8, area.Height + 8), RGBClass(0, 0, 0), TEXT_SHADE);
+	surface.Fill_Rect_Trans(Shade_Box(area), RGBClass(0, 0, 0), TEXT_SHADE);
 }
 
 
@@ -638,9 +661,97 @@ std::unique_ptr<RgbPictureType> Reduced_Picture(RgbPictureType const & picture, 
 }
 
 
+
+// Decodes a PNG or JPEG file read into memory to 24-bit colour. Returns null when it cannot be decoded or is larger than MAX_WIDE_SIDE.
+std::unique_ptr<RgbPictureType> Decode_Rgb_Picture(std::vector<unsigned char> const & bytes)
+{
+	std::unique_ptr<RgbPictureType> result = std::make_unique<RgbPictureType>();
+	int channels = 0;
+	if (!stbi_info_from_memory(bytes.data(), (int)bytes.size(), &result->Width, &result->Height, &channels)
+		|| result->Width <= 0 || result->Height <= 0 || result->Width > MAX_WIDE_SIDE || result->Height > MAX_WIDE_SIDE) {
+		return(nullptr);
+	}
+	unsigned char * pixels = stbi_load_from_memory(bytes.data(), (int)bytes.size(), &result->Width, &result->Height, &channels, 3);
+	if (pixels == NULL) {
+		return(nullptr);
+	}
+	result->Rgb.assign(pixels, pixels + (std::size_t)result->Width * result->Height * 3);
+	stbi_image_free(pixels);
+	return(result);
+}
+
+
+// Refreshes the part of the overlay the area reaches, one layout pixel further out each way for the blending, from the screen as it is
+// now: a pixel that is the same as in the plain picture is clear, and any other is opaque.
+void Update_Overlay(LayoutOverlayType & overlay, Surface const & screen, Surface const & plain, Rect const & area)
+{
+	Rect const reach = Intersect(Rect(area.X - 1, area.Y - 1, area.Width + 2, area.Height + 2), overlay.Region);
+	if (!reach.Is_Valid() || reach.Width <= 0 || reach.Height <= 0 || screen.Bytes_Per_Pixel() != 2 || plain.Bytes_Per_Pixel() != 2) {
+		return;
+	}
+
+	ChannelType const channel[3] = {
+		Hicolor_Channel(DSurface::RedRight, DSurface::RedLeft),
+		Hicolor_Channel(DSurface::GreenRight, DSurface::GreenLeft),
+		Hicolor_Channel(DSurface::BlueRight, DSurface::BlueLeft)};
+	SurfaceLock screen_lock(screen);
+	SurfaceLock plain_lock(plain);
+	char const * screen_pixels = screen_lock.As<char const>();
+	char const * plain_pixels = plain_lock.As<char const>();
+	if (screen_pixels == NULL || plain_pixels == NULL) {
+		return;
+	}
+	for (int y = reach.Y; y < reach.Y + reach.Height; y++) {
+		unsigned short const * now = (unsigned short const *)(screen_pixels + y * screen.Stride());
+		unsigned short const * before = (unsigned short const *)(plain_pixels + y * plain.Stride());
+		for (int x = reach.X; x < reach.X + reach.Width; x++) {
+			float * out = &overlay.Pixels[((std::size_t)(y - overlay.Region.Y) * overlay.Region.Width + (x - overlay.Region.X)) * 4];
+			bool const changed = now[x] != before[x];
+			for (int index = 0; index < 3; index++) {
+				out[index] = changed ? (float)(((now[x] >> channel[index].Shift) & channel[index].Max) * 255 / channel[index].Max) : 0.0f;
+			}
+			out[3] = changed ? 1.0f : 0.0f;
+		}
+	}
+}
+
+
+// The overlay pixels each screen column (or row) of a stretch blends from, and by how much, the way Blit_Smooth maps the layout onto the screen.
+struct OverlayTaps {
+	std::vector<int> First;
+	std::vector<int> Second;
+	std::vector<float> Weight;
+};
+
+OverlayTaps Overlay_Taps(int first_screen, int count, int origin, double scale, int region_start, int region_size)
+{
+	OverlayTaps taps;
+	taps.First.resize(count);
+	taps.Second.resize(count);
+	taps.Weight.resize(count);
+	for (int index = 0; index < count; index++) {
+		double const at = std::clamp(((first_screen + index) + 0.5 - origin) / scale - 0.5 - region_start, 0.0, region_size - 1.0);
+		taps.First[index] = std::min((int)at, region_size - 1);
+		taps.Second[index] = std::min(taps.First[index] + 1, region_size - 1);
+		taps.Weight[index] = (float)(at - taps.First[index]);
+	}
+	return(taps);
+}
+
+
+// The folder name and file name a loading picture's converted copy has: the picture's file name without its extension, in lower case,
+// with .png, so that LS800A01.SHP is ls800a01.png.
+std::string Hires_File_Name(std::string const & picture)
+{
+	std::string stem = std::filesystem::path(picture).stem().string();
+	std::transform(stem.begin(), stem.end(), stem.begin(), [](unsigned char letter) {return((char)std::tolower(letter));});
+	return(stem.empty() ? stem : stem + ".png");
+}
+
 // Draws a picture enlarged or reduced to the rectangle given, which may reach past the surface, in the part of it within clip. Each
 // pixel is blended from the four around it, and the result is dithered to the 16-bit screen so that smooth art shows no bands.
-void Draw_Picture(Surface & dest, Rect const & cover, Rect const & clip, RgbPictureType const & picture)
+// An overlay, when given, is drawn over the picture, enlarged to the screen the way the layout is: the pixels it holds hide the picture.
+void Draw_Picture(Surface & dest, Rect const & cover, Rect const & clip, RgbPictureType const & picture, LayoutOverlayType const * overlay = nullptr)
 {
 	Rect const reach = Intersect(Intersect(cover, dest.Get_Rect()), clip);
 	if (dest.Bytes_Per_Pixel() != 2 || !reach.Is_Valid() || reach.Width <= 0 || reach.Height <= 0 || cover.Width <= 0 || cover.Height <= 0) {
@@ -662,6 +773,14 @@ void Draw_Picture(Surface & dest, Rect const & cover, Rect const & clip, RgbPict
 		column_weight[x] = at - column[x];
 	}
 
+	// The overlay's pixels each screen column and row blends from.
+	OverlayTaps over_columns;
+	OverlayTaps over_rows;
+	if (overlay != nullptr) {
+		over_columns = Overlay_Taps(reach.X, reach.Width, overlay->Origin.X, overlay->XScale, overlay->Region.X, overlay->Region.Width);
+		over_rows = Overlay_Taps(reach.Y, reach.Height, overlay->Origin.Y, overlay->YScale, overlay->Region.Y, overlay->Region.Height);
+	}
+
 	SurfaceLock lock(dest);
 	char * pixels = lock.As<char>();
 	if (pixels == NULL) {
@@ -681,11 +800,27 @@ void Draw_Picture(Surface & dest, Rect const & cover, Rect const & clip, RgbPict
 			int const second = std::min(column[x] + 1, picture.Width - 1) * 3;
 			float const wx = column_weight[x];
 			float const dither = (BAYER[(reach.Y + y) & 3][(reach.X + x) & 3] + 0.5f) / 16.0f;
+
+			// The overlay's colour times its opacity, and its opacity, blended from the four layout pixels around.
+			float over[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+			if (overlay != nullptr) {
+				std::size_t const width = overlay->Region.Width;
+				float const * const top_left = &overlay->Pixels[((std::size_t)over_rows.First[y] * width + over_columns.First[x]) * 4];
+				float const * const top_right = &overlay->Pixels[((std::size_t)over_rows.First[y] * width + over_columns.Second[x]) * 4];
+				float const * const bottom_left = &overlay->Pixels[((std::size_t)over_rows.Second[y] * width + over_columns.First[x]) * 4];
+				float const * const bottom_right = &overlay->Pixels[((std::size_t)over_rows.Second[y] * width + over_columns.Second[x]) * 4];
+				float const ox = over_columns.Weight[x];
+				float const oy = over_rows.Weight[y];
+				for (int index = 0; index < 4; index++) {
+					over[index] = (top_left[index] * (1 - ox) + top_right[index] * ox) * (1 - oy) + (bottom_left[index] * (1 - ox) + bottom_right[index] * ox) * oy;
+				}
+			}
+
 			int pixel = 0;
 			for (int index = 0; index < 3; index++) {
 				float const upper = upper_row[first + index] * (1 - wx) + upper_row[second + index] * wx;
 				float const lower = lower_row[first + index] * (1 - wx) + lower_row[second + index] * wx;
-				float const value = upper * (1 - wy) + lower * wy;
+				float const value = (upper * (1 - wy) + lower * wy) * (1 - over[3]) + over[index];
 				int const level = std::min((int)((value + dither * step[index]) / step[index]), (255 >> left[index]));
 				pixel |= level << shift[index];
 			}
@@ -792,6 +927,7 @@ bool LoadScreenClass::Begin(char const * scenario, CCINIClass const * ini, int p
 		return(false);
 	}
 
+	Finish_Hires_Picture();
 	Screen->Blit_From(*Backdrop);
 	HiddenSurface->Fill(0);
 	auto const sides_start = std::chrono::steady_clock::now();
@@ -821,19 +957,7 @@ std::unique_ptr<RgbPictureType> LoadScreenClass::Load_Wide_Picture(std::string c
 	if (Ends_With_No_Case(name, ".PNG") || Ends_With_No_Case(name, ".JPG") || Ends_With_No_Case(name, ".JPEG")) {
 		CCFileClass file(name.c_str());
 		std::vector<unsigned char> bytes;
-		int channels = 0;
-		if (!file.Is_Available() || !Read_File_Bytes(file, bytes) || !stbi_info_from_memory(bytes.data(), (int)bytes.size(), &result->Width, &result->Height, &channels)
-			|| result->Width <= 0 || result->Height <= 0 || result->Width > MAX_WIDE_SIDE || result->Height > MAX_WIDE_SIDE) {
-			result.reset();
-		} else {
-			unsigned char * pixels = stbi_load_from_memory(bytes.data(), (int)bytes.size(), &result->Width, &result->Height, &channels, 3);
-			if (pixels == NULL) {
-				result.reset();
-			} else {
-				result->Rgb.assign(pixels, pixels + (std::size_t)result->Width * result->Height * 3);
-				stbi_image_free(pixels);
-			}
-		}
+		result = (file.Is_Available() && Read_File_Bytes(file, bytes)) ? Decode_Rgb_Picture(bytes) : nullptr;
 	} else {
 		// A PCX picture or a SHP shape is read onto a surface, then taken from it as 8 bits for each colour.
 		std::unique_ptr<Surface> picture;
@@ -971,12 +1095,24 @@ void LoadScreenClass::Fill_Around_Picture(char const * picture_file)
 
 bool LoadScreenClass::Sample_Side(bool left, int & red, int & green, int & blue) const
 {
-	if (HiddenSurface == NULL || HiddenSurface->Bytes_Per_Pixel() != 2) {
+	if (HiddenSurface == NULL) {
 		return(false);
 	}
 	int const first = left ? 0 : Origin.X + Shown.X;
 	int const last = left ? Origin.X : HiddenSurface->Get_Width();
-	if (last <= first) {
+	return(last > first && Average_Colour(Rect(first, 0, last - first, HiddenSurface->Get_Height()), red, green, blue));
+}
+
+
+// The average colour of the part of the hidden surface in the area, from every fourth pixel across and down, each gun from 0 to 255.
+// False when the area holds no pixel.
+bool LoadScreenClass::Average_Colour(Rect const & area, int & red, int & green, int & blue) const
+{
+	if (HiddenSurface == NULL || HiddenSurface->Bytes_Per_Pixel() != 2) {
+		return(false);
+	}
+	Rect const within = Intersect(area, HiddenSurface->Get_Rect());
+	if (!within.Is_Valid() || within.Width <= 0 || within.Height <= 0) {
 		return(false);
 	}
 
@@ -991,9 +1127,9 @@ bool LoadScreenClass::Sample_Side(bool left, int & red, int & green, int & blue)
 	if (pixels == NULL) {
 		return(false);
 	}
-	for (int y = 0; y < HiddenSurface->Get_Height(); y += 4) {
+	for (int y = within.Y; y < within.Y + within.Height; y += 4) {
 		unsigned short const * row = (unsigned short const *)(pixels + y * HiddenSurface->Stride());
-		for (int x = first; x < last; x += 4) {
+		for (int x = within.X; x < within.X + within.Width; x += 4) {
 			for (int index = 0; index < 3; index++) {
 				sum[index] += ((row[x] >> channel[index].Shift) & channel[index].Max) * 255 / channel[index].Max;
 			}
@@ -1004,6 +1140,184 @@ bool LoadScreenClass::Sample_Side(bool left, int & red, int & green, int & blue)
 	green = (int)(sum[1] / count);
 	blue = (int)(sum[2] / count);
 	return(true);
+}
+
+
+/// <summary>
+/// Names the folders a loading picture's converted high-resolution copy is looked for in, best first. They are folders of
+/// the user directory's HiRes/LoadScreens folder, so that a mod's art, which may reuse a stock picture's file name, is never
+/// matched with the stock game's copy: the folder named after each active mod, the last mod first, or HiRes/LoadScreens itself
+/// when no mod is active.
+/// </summary>
+std::vector<std::string> LoadScreenClass::Hires_Folders(void)
+{
+	std::string const base = Hires_Art_Folder("LoadScreens");
+	std::vector<std::string> folders;
+	std::vector<ModClass> const & mods = Active_Mods();
+	for (auto mod = mods.rbegin(); mod != mods.rend(); ++mod) {
+		folders.push_back(base + Mod_Folder_Own_Name(mod->Folder) + (char)std::filesystem::path::preferred_separator);
+	}
+	if (mods.empty()) {
+		folders.push_back(base);
+	}
+	return(folders);
+}
+
+
+/// <summary>
+/// Looks for a converted high-resolution copy of the layout's picture, a PNG named after the picture file in a folder Hires_Folders
+/// gives, and keeps it to draw over the layout's picture at the screen's own resolution. Call right after the picture is drawn on the
+/// backdrop, before any text is printed on it. A mod's widescreen picture is left to cover the area instead, as is a screen
+/// hardly larger than the layout, where the copy shows no more.
+/// </summary>
+/// <param name="region">The part of the layout the picture covers.</param>
+void LoadScreenClass::Find_Hires_Picture(Rect const & region)
+{
+	HiResPicture.reset();
+	HiResFile.clear();
+	HiResSize = Point2D(0, 0);
+	Plain.reset();
+	Overlay.reset();
+	ShadeBoxes.clear();
+	if (!DeploymentConfig.LoadScreenHiRes || Sides_Kind == SidesType::WidePicture || Shown.X * 5 < Width * 6) {
+		return;
+	}
+	std::string const file_name = Hires_File_Name(PictureName);
+	if (file_name.empty()) {
+		return;
+	}
+
+	AutoTestHiresStage const staged;
+	for (std::string const & folder : Hires_Folders()) {
+		std::string const path = folder + file_name;
+		RawFileClass file(path.c_str());
+		std::vector<unsigned char> bytes;
+		if (!file.Is_Available()) {
+			continue;
+		}
+		std::unique_ptr<RgbPictureType> picture = Read_File_Bytes(file, bytes) ? Decode_Rgb_Picture(bytes) : nullptr;
+		if (picture == nullptr) {
+			DebugString("Loading screen: the high-resolution picture %s cannot be read.\n", path.c_str());
+			continue;
+		}
+
+		// The copy has to be the same picture, enlarged, to line up with the layout's text.
+		long long const wide = (long long)picture->Width * region.Height;
+		long long const tall = (long long)picture->Height * region.Width;
+		if (picture->Width < region.Width || std::llabs(wide - tall) * 100 > tall) {
+			DebugString("Loading screen: the high-resolution picture %s is %dx%d, which does not fit the layout's %dx%d picture area.\n", path.c_str(), picture->Width, picture->Height, region.Width, region.Height);
+			continue;
+		}
+
+		HiResFile = path;
+		HiResSize = Point2D(picture->Width, picture->Height);
+		HiResPicture = std::move(picture);
+		PictureRegion = region;
+		Plain = std::make_unique<DSurface>(Width, Height);
+		Plain->Blit_From(*Backdrop);
+		Overlay = std::make_unique<LayoutOverlayType>();
+		Overlay->Region = region;
+		Overlay->Origin = Origin;
+		Overlay->XScale = (double)Shown.X / Width;
+		Overlay->YScale = (double)Shown.Y / Height;
+		Overlay->Pixels.assign((std::size_t)region.Width * region.Height * 4, 0.0f);
+		DebugString("Loading screen: the picture %s is drawn from %s, %dx%d, at the screen's resolution\n", PictureName.c_str(), path.c_str(), HiResSize.X, HiResSize.Y);
+		return;
+	}
+	DebugString("Loading screen: the picture %s has no high-resolution copy named %s\n", PictureName.c_str(), file_name.c_str());
+}
+
+
+/// <summary>
+/// Darkens the layout's picture behind text, as Shade does, and, when the picture has a high-resolution copy, the same box
+/// of it, so that the copy shows the text as dark a ground as the layout does.
+/// </summary>
+void LoadScreenClass::Shade_Picture(Rect const & area)
+{
+	Shade(*Backdrop, area);
+	if (Plain != nullptr) {
+		Shade(*Plain, area);
+		ShadeBoxes.push_back(Shade_Box(area));
+	}
+}
+
+
+/// <summary>
+/// Gets the high-resolution copy ready to draw, once the layout is finished: sized down to the screen when it is much larger, which
+/// averages its pixels rather than skipping through them, and darkened in each box the layout's text darkened.
+/// </summary>
+void LoadScreenClass::Finish_Hires_Picture(void)
+{
+	if (HiResPicture == nullptr) {
+		return;
+	}
+	double const xscale = (double)Shown.X / Width;
+	double const yscale = (double)Shown.Y / Height;
+	PictureCover = Rect(Origin.X + (int)std::lround(PictureRegion.X * xscale), Origin.Y + (int)std::lround(PictureRegion.Y * yscale),
+		(int)std::lround(PictureRegion.Width * xscale), (int)std::lround(PictureRegion.Height * yscale));
+	std::unique_ptr<RgbPictureType> reduced = Reduced_Picture(*HiResPicture, PictureCover.Width);
+	if (reduced != nullptr) {
+		HiResPicture = std::move(reduced);
+	}
+
+	// A box is darkened the way the surface is: each colour keeps the share the shade leaves.
+	unsigned int const keep = 255 - (TEXT_SHADE * 255) / 100;
+	RgbPictureType & picture = *HiResPicture;
+	for (Rect const & box : ShadeBoxes) {
+		Rect const inside = Intersect(box, PictureRegion);
+		if (!inside.Is_Valid() || inside.Width <= 0 || inside.Height <= 0) {
+			continue;
+		}
+		int const left = (inside.X - PictureRegion.X) * picture.Width / PictureRegion.Width;
+		int const right = std::min(picture.Width, ((inside.X + inside.Width - PictureRegion.X) * picture.Width + PictureRegion.Width - 1) / PictureRegion.Width);
+		int const top = (inside.Y - PictureRegion.Y) * picture.Height / PictureRegion.Height;
+		int const bottom = std::min(picture.Height, ((inside.Y + inside.Height - PictureRegion.Y) * picture.Height + PictureRegion.Height - 1) / PictureRegion.Height);
+		for (int y = top; y < bottom; y++) {
+			for (int x = left * 3; x < right * 3; x++) {
+				unsigned char & value = picture.Rgb[(std::size_t)y * picture.Width * 3 + x];
+				value = (unsigned char)((value * keep) / 255);
+			}
+		}
+	}
+	ShadeBoxes.clear();
+}
+
+
+/// <summary>
+/// Draws the high-resolution copy of the layout's picture over the part of the screen the area of the layout reaches, with the layout's
+/// own text and marks, the pixels that are not plain picture, enlarged smoothly over it.
+/// </summary>
+void LoadScreenClass::Draw_Hires_Picture(Rect const & area)
+{
+	if (HiResPicture == nullptr || Overlay == nullptr || Plain == nullptr) {
+		return;
+	}
+	Rect const part = Intersect(area, PictureRegion);
+	if (!part.Is_Valid() || part.Width <= 0 || part.Height <= 0) {
+		return;
+	}
+	Update_Overlay(*Overlay, *Screen, *Plain, part);
+
+	// The same screen pixels Blit_Smooth wrote for the area.
+	double const xscale = (double)Shown.X / Width;
+	double const yscale = (double)Shown.Y / Height;
+	Rect const clip(Origin.X + (int)(part.X * xscale) - 1, Origin.Y + (int)(part.Y * yscale) - 1, (int)((part.Width + 1) * xscale) + 3, (int)((part.Height + 1) * yscale) + 3);
+	Draw_Picture(*HiddenSurface, PictureCover, clip, *HiResPicture, Overlay.get());
+}
+
+
+bool LoadScreenClass::Sample_Picture(bool left, int & red, int & green, int & blue) const
+{
+	if (HiResPicture == nullptr) {
+		return(false);
+	}
+
+	// A small square near the bottom corner of the picture area, where the layout prints nothing.
+	double const xscale = (double)Shown.X / Width;
+	double const yscale = (double)Shown.Y / Height;
+	int const x = PictureRegion.X + PictureRegion.Width * (left ? 4 : 96) / 100;
+	int const y = PictureRegion.Y + PictureRegion.Height * 96 / 100;
+	return(Average_Colour(Rect(Origin.X + (int)((x - 12) * xscale), Origin.Y + (int)((y - 12) * yscale), (int)(24 * xscale), (int)(24 * yscale)), red, green, blue));
 }
 
 
@@ -1121,6 +1435,7 @@ bool LoadScreenClass::Begin_Campaign(char const * scenario, CCINIClass const * m
 		return(false);
 	}
 	Prepare_Sides(art, ini.Get_String(scenario, "LSWideBkgdName"), ini.Get_String(scenario, "LSWideBkgdPal"));
+	Find_Hires_Picture(art);
 
 	ShapeFile const strip_art(small ? "SPLDBRS.SHP" : "SPLDBRL.SHP");
 	BarDrawer = Load_Drawer("SPLDBR.PAL", *Backdrop);
@@ -1155,7 +1470,7 @@ bool LoadScreenClass::Begin_Campaign(char const * scenario, CCINIClass const * m
 	if (!briefing.empty()) {
 		Point2D const at = art.Top_Left() + Point2D(ini.Get_Int(scenario, small ? "LS640BriefLocX" : "LS800BriefLocX"), ini.Get_Int(scenario, small ? "LS640BriefLocY" : "LS800BriefLocY"));
 		std::vector<std::string> const lines = Wrap_Text(Fetch_String_UTF8(briefing.c_str()), BRIEFING_WIDTH);
-		Shade(*Backdrop, Rect(at.X, at.Y, Widest_Line(lines), Text_Font().Get_Height() * (int)lines.size()));
+		Shade_Picture(Rect(at.X, at.Y, Widest_Line(lines), Text_Font().Get_Height() * (int)lines.size()));
 		Print_Lines(lines, *Backdrop, at, color);
 		CampaignBriefing = true;
 	}
@@ -1282,6 +1597,7 @@ bool LoadScreenClass::Begin_Match(char const * scenario, CCINIClass const * ini,
 	}
 	Draw_Shape(*Backdrop, *drawer, shape.Get(), 0, Point2D(0, 0), Backdrop->Get_Rect(), SHAPE_WIN_REL);
 	Prepare_Sides(Backdrop->Get_Rect(), type != NULL ? type->LoadScreenWideFile : std::string(), type != NULL ? type->LoadScreenWidePalette : std::string());
+	Find_Hires_Picture(Backdrop->Get_Rect());
 
 	PreviewBox = layout.Preview;
 	if (ini != NULL && !Scen->IsRandom && ini->Is_Present("Preview")) {
@@ -1318,7 +1634,7 @@ bool LoadScreenClass::Begin_Match(char const * scenario, CCINIClass const * ini,
 	std::string const name = label(type != NULL ? type->LoadScreenName : std::string(), stock.Name);
 	int const name_width = Text_Width(name);
 	Point2D const name_at(layout.CountryName.X + layout.CountryName.Width - name_width, layout.CountryName.Y);
-	Shade(*Backdrop, Rect(name_at.X, name_at.Y, name_width, Text_Font().Get_Height()));
+	Shade_Picture(Rect(name_at.X, name_at.Y, name_width, Text_Font().Get_Height()));
 	Print_Text(name, *Backdrop, name_at, color);
 
 	std::string const special = label(type != NULL ? type->LoadScreenSpecialName : std::string(), stock.Special);
@@ -1335,12 +1651,12 @@ bool LoadScreenClass::Begin_Match(char const * scenario, CCINIClass const * ini,
 		}
 
 		std::vector<std::string> const lines = Wrap_Text(brief_text, brief.Width);
-		Shade(*Backdrop, Rect(brief.X, brief.Y, brief.Width, Text_Font().Get_Height() * (int)lines.size()));
+		Shade_Picture(Rect(brief.X, brief.Y, brief.Width, Text_Font().Get_Height() * (int)lines.size()));
 		Print_Lines(lines, *Backdrop, brief.Top_Left(), color);
 	}
 
 	std::string const loading = Fetch_String_UTF8("GUI:LoadingEx");
-	Shade(*Backdrop, Rect(layout.Loading.X, layout.Loading.Y, Text_Width(loading), Text_Font().Get_Height()));
+	Shade_Picture(Rect(layout.Loading.X, layout.Loading.Y, Text_Width(loading), Text_Font().Get_Height()));
 	Print_Text(loading, *Backdrop, layout.Loading, color);
 
 	BarShape = std::make_unique<ShapeFile>("PROGBARM.SHP");
@@ -1587,6 +1903,12 @@ void LoadScreenClass::End(void)
 	Preview.reset();
 	SidesPicture.reset();
 	Sides_Kind = SidesType::None;
+	HiResPicture.reset();
+	HiResFile.clear();
+	HiResSize = Point2D(0, 0);
+	Plain.reset();
+	Overlay.reset();
+	ShadeBoxes.clear();
 	Screen.reset();
 	Backdrop.reset();
 	BaseLoadMix.reset();
@@ -1597,5 +1919,6 @@ void LoadScreenClass::End(void)
 void LoadScreenClass::Present(Rect const & area)
 {
 	Blit_Smooth(*HiddenSurface, Origin, Shown, *Screen, area);
+	Draw_Hires_Picture(area);
 	Update_Visible_Surface();
 }

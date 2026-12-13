@@ -40,6 +40,9 @@ static char const * const AudioTestFolder = "AudioTest";
 
 static char const * const MusicFolder = "Music";
 
+// The folder of the user directory that holds converted high-resolution copies of the game's art, a folder for each kind of art.
+static char const * const HiresArtFolder = "HiRes";
+
 
 /// <summary>
 /// Puts a directory in the form a file name can simply be appended to, which is what the
@@ -330,6 +333,18 @@ std::string Music_Folder(void)
 	CreateDirectory(path.c_str(), NULL);
 
 	return(path + (char)std::filesystem::path::preferred_separator);
+}
+
+
+/// <summary>
+/// Names the folder in the user directory that holds the high-resolution copies of one kind of the game's art, ending in
+/// a separator, such as HiRes/LoadScreens/. The folder is not made: the converters that fill it make it.
+/// </summary>
+/// <param name="kind">The kind of art, which is the name of the folder inside HiRes.</param>
+std::string Hires_Art_Folder(char const * kind)
+{
+	std::filesystem::path const path = std::filesystem::path(UserDirectory) / HiresArtFolder / kind;
+	return(path.string() + (char)std::filesystem::path::preferred_separator);
 }
 
 

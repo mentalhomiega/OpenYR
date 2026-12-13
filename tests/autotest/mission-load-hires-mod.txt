@@ -1,0 +1,5 @@
+; With a mod active the copy is looked for in the mod's own folder, HiRes/LoadScreens/hires-loading-mod: loadhires is 'hires 3200x2080'.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent86 -Script src-agent86/tests/autotest/mission-load-hires-mod.txt -Campaign -Map ALL01UMD.MAP -Width 1920 -Height 1080 -Mods src-agent86/tests/autotest/hires-loading-mod -Seconds 150 -Filter "AUTOTEST loadhires|AUTOTEST loadshot|AUTOTEST loadsides|Exception"
+1 hirestage ls800a01 3200 2080
+1 loadhires
+100 quit

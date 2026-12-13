@@ -14,6 +14,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 class CCINIClass;
 class ConvertClass;
@@ -23,6 +24,7 @@ class ProgressScreenClass;
 class ShapeSet;
 class Surface;
 struct RgbPictureType;
+struct LayoutOverlayType;
 
 // The Yuri's Revenge loading screen. A campaign mission shows the picture MISSIONMD.INI names
 // for it between a title bar, which holds the mission's loading message, and a strip that holds
@@ -62,6 +64,20 @@ class LoadScreenClass
 		// side, outside the layout. False when the screen has no such bar.
 		bool Sample_Side(bool left, int & red, int & green, int & blue) const;
 
+		// True when the layout's picture is drawn from a converted high-resolution copy at the screen's own resolution; the
+		// file it was read from and its size are given by Hires_File and Hires_Size.
+		bool Has_Hires_Picture(void) const {return(HiResPicture != nullptr);}
+		std::string const & Hires_File(void) const {return(HiResFile);}
+		Point2D Hires_Size(void) const {return(HiResSize);}
+
+		// The average colour of the high-resolution picture near the bottom left or bottom right corner of the layout's picture
+		// area, clear of text, each gun from 0 to 255. False when the picture is not drawn from a high-resolution copy.
+		bool Sample_Picture(bool left, int & red, int & green, int & blue) const;
+
+		// The folders a loading picture's high-resolution copy is looked for in, best first: the user directory's HiRes/LoadScreens
+		// folder inside the folder of each active mod, the last mod first, or the folder itself when no mod is active.
+		static std::vector<std::string> Hires_Folders(void);
+
 		// Fills the screen around the older loading screen's PCX picture, which is drawn at its own size in the middle of the hidden
 		// surface, the way the layout's sides are filled: with a blurred copy of the picture in the modern menu style, and
 		// nothing otherwise. Call right after the picture is drawn.
@@ -90,6 +106,11 @@ class LoadScreenClass
 		static std::unique_ptr<RgbPictureType> Load_Wide_Picture(std::string const & name, std::string const & palette);
 		void Prepare_Sides(Rect const & region, std::string const & wide_picture, std::string const & wide_palette);
 		void Draw_Sides(void);
+		void Find_Hires_Picture(Rect const & region);
+		void Shade_Picture(Rect const & area);
+		void Finish_Hires_Picture(void);
+		void Draw_Hires_Picture(Rect const & area);
+		bool Average_Colour(Rect const & area, int & red, int & green, int & blue) const;
 		void Draw_Rows(int players);
 		void Draw_Campaign_Progress(ProgressScreenClass const & progress);
 		void Draw_Match_Progress(ProgressScreenClass const & progress);
@@ -104,6 +125,19 @@ class LoadScreenClass
 		SidesType Sides_Kind = SidesType::None;
 		std::unique_ptr<RgbPictureType> SidesPicture;
 		Rect WideCover;
+
+		// The converted high-resolution copy the layout's picture is drawn from at the screen's resolution, when one was found: its
+		// file and size, the layout's rectangle it covers, where that is on the screen, the picture as it was before any text was
+		// printed on it (what the layout's own pixels are compared with to find the text), the boxes the text darkened, and the
+		// layout's pixels that are not plain picture.
+		std::unique_ptr<RgbPictureType> HiResPicture;
+		std::string HiResFile;
+		Point2D HiResSize;
+		Rect PictureRegion;
+		Rect PictureCover;
+		std::unique_ptr<Surface> Plain;
+		std::vector<Rect> ShadeBoxes;
+		std::unique_ptr<LayoutOverlayType> Overlay;
 
 		// The layout's size, and where and how large it is drawn on the hidden surface.
 		int Width = 0;

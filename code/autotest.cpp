@@ -83,6 +83,7 @@
 #include "event.h"
 #include "globals.h"
 #include "loadscreen.h"
+#include "png.h"
 #include "goptions.h"
 #include "gscreen.h"
 #include "inline.h"
@@ -397,6 +398,16 @@ std::string SoldierWatchType;
 // The name loading screen captures are saved under, or empty when none are taken.
 std::string LoadShotName;
 int LoadShotCount = 0;
+
+// Set by hirestage: the high-resolution loading pictures to put in the user directory while a loading screen looks for them, by file
+// name stem and size, and by loadhires: whether the screen's high-resolution check is logged.
+struct HiresStageType {
+	std::string Stem;
+	int Width;
+	int Height;
+};
+std::vector<HiresStageType> HiresStages;
+bool LogLoadHires = false;
 
 // Set by loadsteps: each step of the loading notice is logged, and saved as a picture under StepShotName unless it is empty.
 bool LogLoadSteps = false;
@@ -11609,11 +11620,73 @@ static void Log_Loading_Sides(void)
 }
 
 
+/// <summary>
+/// Logs whether the loading screen's picture is drawn from a high-resolution copy: "AUTOTEST loadhires <hires WxH|lowres> left=R,G,B
+/// right=R,G,B", the colour of the picture near its bottom corners in eighths (0 to 7), or "none" when it is not drawn from a copy.
+/// </summary>
+static void Log_Loading_Hires(void)
+{
+	char corners[2][16];
+	for (int corner = 0; corner < 2; corner++) {
+		int red;
+		int green;
+		int blue;
+		if (LoadScreen.Sample_Picture(corner == 0, red, green, blue)) {
+			std::snprintf(corners[corner], sizeof(corners[corner]), "%d,%d,%d", red / 32, green / 32, blue / 32);
+		} else {
+			std::snprintf(corners[corner], sizeof(corners[corner]), "none");
+		}
+	}
+	if (LoadScreen.Has_Hires_Picture()) {
+		DebugString("AUTOTEST loadhires hires %dx%d left=%s right=%s\n", LoadScreen.Hires_Size().X, LoadScreen.Hires_Size().Y, corners[0], corners[1]);
+	} else {
+		DebugString("AUTOTEST loadhires lowres left=%s right=%s\n", corners[0], corners[1]);
+	}
+}
+
+
 void AutoTest_Loading_Screen_Shown(void)
 {
+	if (Active && LogLoadHires) {
+		Log_Loading_Hires();
+	}
 	if (Active && !LoadShotName.empty()) {
 		Log_Loading_Sides();
 		Capture_Load_Shot("loadshot", LoadShotName, LoadShotCount);
+	}
+}
+
+
+AutoTestHiresStage::AutoTestHiresStage(void)
+{
+	std::vector<std::string> const folders = LoadScreenClass::Hires_Folders();
+	if (!Active || folders.empty()) {
+		return;
+	}
+	std::error_code error;
+	std::filesystem::create_directories(folders.front(), error);
+	for (HiresStageType const & stage : HiresStages) {
+		std::vector<unsigned short> pixels((std::size_t)stage.Width * stage.Height);
+		for (int y = 0; y < stage.Height; y++) {
+			for (int x = 0; x < stage.Width; x++) {
+				pixels[(std::size_t)y * stage.Width + x] = (x < stage.Width / 2) ? 0xF800 : 0x001F;
+			}
+		}
+		std::string const path = folders.front() + stage.Stem + ".png";
+		RawFileClass file(path.c_str());
+		if (Write_PNG_File(file, stage.Width, stage.Height, stage.Width * 2, pixels.data())) {
+			Files.push_back(path);
+		} else {
+			file.Delete();
+		}
+	}
+}
+
+
+AutoTestHiresStage::~AutoTestHiresStage(void)
+{
+	for (std::string const & path : Files) {
+		RawFileClass(path.c_str()).Delete();
 	}
 }
 
@@ -11685,7 +11758,7 @@ static bool Takes_Rest_Of_Line(char const * command)
 {
 	static std::set<std::string_view> const names = {"rules", "uimd", "art", "pcxcameo", "truecolourdir", "exportshape", "exportpal", "teamini",
 		"searchdir", "statedump", "extract", "log", "beacontext", "wintype", "key", "winkey", "hold", "release", "cameopress",
-		"binding", "scheme", "missiontext", "glyphs"};
+		"binding", "scheme", "missiontext", "glyphs", "hirestage"};
 	return(names.contains(command));
 }
 
@@ -11699,6 +11772,21 @@ static bool Apply_Load_Time_Command(char const * command, std::string const & te
 		std::string path = AutoTest_Input_Path(text);
 		path = Terminate_Path(path);
 		CDFileClass::Add_Search_Drive(path.c_str());
+	}
+	// hirestage <stem> <width> <height>: a test picture, red in its left half and blue in its right half, is put where the loading screen
+	// looks for stem.png. loadhires: the check of the screen's high-resolution picture is logged.
+	if (std::strcmp(command, "hirestage") == 0) {
+		int width = 0;
+		int height = 0;
+		char stem[128] = "";
+		if (std::sscanf(text.c_str(), "%127s %d %d", stem, &width, &height) == 3 && width > 0 && height > 0) {
+			HiresStages.push_back(HiresStageType{stem, width, height});
+		}
+		return(true);
+	}
+	if (std::strcmp(command, "loadhires") == 0) {
+		LogLoadHires = true;
+		return(true);
 	}
 	// The first loading screen comes before any game frame.
 	if (std::strcmp(command, "loadshot") == 0) {

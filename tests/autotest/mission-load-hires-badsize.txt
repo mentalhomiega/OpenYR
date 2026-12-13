@@ -1,0 +1,5 @@
+; A copy whose proportions do not fit the picture area (2000 by 2000) is ignored: loadhires is 'lowres'.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent86 -Script src-agent86/tests/autotest/mission-load-hires-badsize.txt -Campaign -Map ALL01UMD.MAP -Width 1920 -Height 1080 -Seconds 150 -Filter "AUTOTEST loadhires|AUTOTEST loadshot|AUTOTEST loadsides|Exception"
+1 hirestage ls800a01 2000 2000
+1 loadhires
+100 quit

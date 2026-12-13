@@ -1,0 +1,6 @@
+; A high-resolution copy of a skirmish country's picture (ls800ustates.png, 3200 by 2400) is drawn at screen resolution: loadhires is 'hires 3200x2400' and the corners are left=7,0,0 right=0,0,7.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent86 -Script src-agent86/tests/autotest/mission-load-hires-match.txt -Width 1920 -Height 1080 -Seconds 150 -Filter "AUTOTEST loadhires|AUTOTEST loadshot|AUTOTEST loadsides|Exception"
+1 hirestage ls800ustates 3200 2400
+1 loadhires
+1 loadshot mission-load-hires-match
+100 quit

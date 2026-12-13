@@ -9,6 +9,9 @@
 
 #pragma once
 
+#include <string>
+#include <vector>
+
 /*
 **	Unattended test runs. With -AUTOTEST=<script>, the game keeps its window hidden, acts as
 **	though it has focus, ignores the real mouse and keyboard, and plays the script's commands
@@ -65,6 +68,21 @@ bool AutoTest_Post_Win(void);
 class UIWaitBoxClass;
 
 void AutoTest_Loading_Screen_Shown(void);
+
+// While one exists, the converted high-resolution loading pictures a script's hirestage lines name are on disk where the loading
+// screen looks for them (the first folder of LoadScreenClass::Hires_Folders), and they are removed again when it ends. A loading
+// screen holds one while it looks, since the user directory is not known when the script is read.
+class AutoTestHiresStage
+{
+	public:
+		AutoTestHiresStage(void);
+		~AutoTestHiresStage(void);
+		AutoTestHiresStage(AutoTestHiresStage const &) = delete;
+		AutoTestHiresStage & operator=(AutoTestHiresStage const &) = delete;
+
+	private:
+		std::vector<std::string> Files;
+};
 void AutoTest_Load_Progress_Shown(char const * text, double fraction);
 void AutoTest_Load_Notice_Shown(UIWaitBoxClass const & notice);
 void AutoTest_Rules_Read(void);

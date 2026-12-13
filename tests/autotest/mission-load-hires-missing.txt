@@ -1,0 +1,5 @@
+; Without a high-resolution copy the campaign loading picture is drawn as before: loadhires is 'lowres' with left=none right=none.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent86 -Script src-agent86/tests/autotest/mission-load-hires-missing.txt -Campaign -Map ALL01UMD.MAP -Width 1920 -Height 1080 -Seconds 150 -Filter "AUTOTEST loadhires|AUTOTEST loadshot|AUTOTEST loadsides|Exception"
+1 loadhires
+1 loadshot mission-load-hires-missing
+100 quit

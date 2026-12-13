@@ -42,6 +42,7 @@ needs them.
 | `Mod_Folder_Own_Name(folder)` | `mods.h` | The last part of a mod folder's path, with a trailing separator ignored. The mod list and the mod signature name a mod this way. |
 | `Data_Directory()`, `User_Directory()` | `gamedirs.h` | The directories as applied. Each is empty or ends in a separator. Write nothing to the data directory. |
 | `User_File_Write_Name`, `Saved_Game_Name`, `Screenshot_Name`, `Replay_Name`, `Music_Folder` | `gamedirs.h` | Where a file the game writes belongs. Do not build these paths by hand. |
+| `Hires_Art_Folder(kind)` | `gamedirs.h` | The user directory's `HiRes/<kind>/` folder, ending in a separator, where converted high-resolution art goes. It is not made. |
 | `Audio_Test_Name(file)` | `gamedirs.h` | Path of a recording, audio log or decoded sound in the `AudioTest` folder of the user directory. |
 | `Executable_Path(&truncated)` | `gamedirs.h` | Full path of the running executable. A path longer than `MAX_PATH` is cut and `*truncated` is set. |
 | `Extension_Start(name)` | `strutil.h` | Position of the dot that starts the extension, or `npos`. A dot in a directory name does not count. |

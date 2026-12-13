@@ -29,6 +29,12 @@ The screen is laid out on 800 by 600 pixels (640 by 480 on a screen 640 pixels w
 
 A window narrower than 4:3 gets bars above and below, filled the same way except for the widescreen picture. A 4:3 window, and the 640 by 480 layout on a 640 by 480 window, have no bars and are drawn as before.
 
+## High-resolution pictures
+
+On a screen larger than the layout, the layout's picture area is drawn from a 4x copy of its picture when the user folder has one. The copy is a PNG named after the picture file in lower case, such as `ls800a01.png` for `LS800A01.SHP`, in `HiRes/LoadScreens/` of the user folder. With a mod active, the copy is searched for in a folder of the mod's own name inside it, the last mod first, and `HiRes/LoadScreens/` itself is not searched. A copy has to match the picture area's proportions to within 1 percent (800 by 520 for a campaign mission, 800 by 600 for a match) and be at least as wide.
+
+The copy replaces only the picture area. The text, the darkened boxes behind it, the map preview, the player rows and the progress bars are drawn as before and enlarged over it. The copy is not used when the screen draws the layout less than 1.2 times its size, or when a [widescreen picture](#a-wide-screen) covers the area. A mod's [`[LoadScreen] HiResPictures=no`](/formats/mod-ini/#loading-screen-sides) stops the search. `scripts/loadscreen_hires.py` makes the copies from the player's own game files; `docs/LOADSCREEN_HIRES.md` describes it.
+
 ## A campaign mission
 
 A campaign mission shows the picture [MISSIONMD.INI](/formats/missionmd-ini/) names for it, laid out on 800 by 600 pixels:
