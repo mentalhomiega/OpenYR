@@ -219,6 +219,7 @@
 
 #include <algorithm>
 #include <limits>
+#include <numeric>
 #include <cassert>
 #include <unordered_map>
 #include <vector>
@@ -5732,6 +5733,24 @@ int HouseClass::AI_Building(void)
 }
 
 
+// Takes every object of the list that a team of the house could recruit off the count still wanted of its type.
+// The walk ends when no type is wanted any more, which is at once for a house whose teams are full.
+template <class T>
+static void Deduct_Recruitable(DynamicVectorClass<T *> const & objects, HouseClass const * house, std::vector<int> & counter)
+{
+	int wanted = std::accumulate(counter.begin(), counter.end(), 0);
+	for (int index = 0; index < objects.Count() && wanted > 0; index++) {
+		T const * obj = objects[index];
+		if (obj != NULL && obj->Is_Recruitable(house)
+			&& static_cast<unsigned>(obj->Class->HeapID) < counter.size()
+			&& counter[obj->Class->HeapID] > 0) {
+			counter[obj->Class->HeapID]--;
+			wanted--;
+		}
+	}
+}
+
+
 /***********************************************************************************************
  * HouseClass::AI_Unit -- Determines what unit to build next.                                  *
  *                                                                                             *
@@ -5820,14 +5839,7 @@ int HouseClass::AI_Unit(void)
 	**	Reduce the theoretical maximum by the actual number of objects currently
 	**	in play.
 	*/
-	for (int oindex = 0; oindex < Units.Count(); oindex++) {
-		UnitClass * obj = Units[oindex];
-		if (obj != NULL && obj->Is_Recruitable(this)
-			&& static_cast<unsigned>(obj->Class->HeapID) < counter.size()
-			&& counter[obj->Class->HeapID] > 0) {
-			counter[obj->Class->HeapID]--;
-		}
-	}
+	Deduct_Recruitable(Units, this, counter);
 
 	/*
 	**	Pick to build the most needed object but don't consider those object that
@@ -5924,14 +5936,7 @@ int HouseClass::AI_Infantry(void)
 	**	Reduce the theoretical maximum by the actual number of objects currently
 	**	in play.
 	*/
-	for (int oindex = 0; oindex < Infantry.Count(); oindex++) {
-		InfantryClass * obj = Infantry[oindex];
-		if (obj != NULL && obj->Is_Recruitable(this)
-			&& static_cast<unsigned>(obj->Class->HeapID) < counter.size()
-			&& counter[obj->Class->HeapID] > 0) {
-			counter[obj->Class->HeapID]--;
-		}
-	}
+	Deduct_Recruitable(Infantry, this, counter);
 
 	/*
 	**	Pick to build the most needed object but don't consider those object that
@@ -6027,14 +6032,7 @@ int HouseClass::AI_Aircraft(void)
 	**	Reduce the theoretical maximum by the actual number of objects currently
 	**	in play.
 	*/
-	for (int oindex = 0; oindex < Aircraft.Count(); oindex++) {
-		AircraftClass * obj = Aircraft[oindex];
-		if (obj != NULL && obj->Is_Recruitable(this)
-			&& static_cast<unsigned>(obj->Class->HeapID) < counter.size()
-			&& counter[obj->Class->HeapID] > 0) {
-			counter[obj->Class->HeapID]--;
-		}
-	}
+	Deduct_Recruitable(Aircraft, this, counter);
 
 	/*
 	**	Pick to build the most needed object but don't consider those object that
