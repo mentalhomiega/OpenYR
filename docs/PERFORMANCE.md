@@ -382,7 +382,7 @@ every frame at the zoom the glide drew last, so objects keep moving, and the pre
 that picture the glide shows. The GPU pass's scene target and the presenter's map texture keep the size of the whole drawn
 view through a glide.
 
-The map's two surfaces and its depth and alpha buffers are made once, at load, for the largest map view the player's zoom allows on that screen. By default that view is 2560x1440 map pixels, since `ZoomOutView` ([manual](../manual/content/keys/zoomoutview--client-settings.md)) limits the zoom out to what the original game shows at 2560x1440; `ZoomOutView=4K` makes it 3840x2160, and Debug mode in a single-player game lifts the limit to the range of 0.5. A scripted scene that zooms past the limit makes the surfaces again at its size. Each later change of the zoom uses part of
+The map's two surfaces and its depth and alpha buffers are made once, at load, for the largest map view the player's zoom allows on that screen. By default that view is 2560x1440 map pixels, since `ZoomOutView` ([manual](../manual/content/keys/zoomoutview--client-settings.md)) limits the zoom out to what the original game shows at 2560x1440; `ZoomOutView=4K` makes it 3840x2160, and with `DebugMode=yes` in a single-player game the limit does not apply. A scripted scene that zooms past the limit makes the surfaces again at its size. Each later change of the zoom uses part of
 them: the tile layer, the depth buffer and the alpha buffer keep their contents where they are in memory,
 and only the place where the view starts moves, as a scroll moves it. The part of the picture both views
 show, with its emissive and shadow planes, is therefore neither copied nor sent to the GPU again; while the
@@ -451,7 +451,7 @@ We did not try showing the kept picture stretched while the edges are drawn late
 
 ### History of the zoom change
 
-Before the picture was kept across zoom changes, one step at 3840x2160 to a 3840x2160 map view took about 90 ms in both drawing modes (14 ms for the two map surfaces, 9 ms for the depth and alpha buffers, 50 ms redrawing the tile layer and 8 to 15 ms presenting), and a step to the furthest zoom on XMP04T8 about 100, 250 and 85 ms for the same three parts. Keeping the picture, still with new buffers at each step, cut the glide out on XMP04T8 at 3840x2160 from about 2,200 ms to about 1,100 ms in software drawing and from about 1,400 ms to about 925 ms with GPU drawing (two runs each, `zoom-glide.txt` without the frame limit). Window shots of the settled view, mid-glide and after a full redraw, in both drawing modes, with the render thread on and off, matched the build before the change except in the few blocks where two runs of that build differ. The git history of this file holds the tables.
+Before the picture was kept across zoom changes, each step at 3840x2160 made the map surfaces and the buffers again and redrew the tile layer. Keeping the picture, still with new buffers at each step, cut the glide out on XMP04T8 at 3840x2160 from about 2,200 ms to about 1,100 ms in software drawing and from about 1,400 ms to about 925 ms with GPU drawing (two runs each, `zoom-glide.txt` without the frame limit). Window shots of the settled view, mid-glide and after a full redraw, in both drawing modes, with the render thread on and off, matched the build before the change except in the few blocks where two runs of that build differ. The git history of this file holds the per-step tables.
 
 ## Start-up with a large mod
 
@@ -700,7 +700,7 @@ Most of the work that grows with the pixels of the view was the emissive mask, w
 
 - **Lit columns.** Each lit row of an emissive mask keeps the range of columns that may hold a value. A clear that covers that range unlights the row, and a clear of a lit row writes only that range.
 - **Clears that change nothing.** A shape drawn with an emissive strength of zero clears the mask under it only in rows whose lit columns overlap it and hold a value there.
-- **Faster compares.** Rows of the mask and of the map picture are compared 64 and 16 bytes at a time (`Bytes_Equal`, `Bytes_Are_Zero` in `tilediff.h`); the 32-bit build's inlined `memcmp` compared 4 bytes at a time.
+- **Faster compares.** Rows of the mask and of the map picture are compared 64 bytes at a time where the processor allows (`Bytes_Equal` and `Bytes_Are_Zero`, declared in `tilediff.h`). The earlier 32-bit build's inlined `memcmp` compared 4 bytes at a time.
 - **Mask tiles.** The GPU pass's emissive mask is compared in tiles of 32 by 16 pixels and only the changed tiles go up ([GPU_MAP.md](GPU_MAP.md#uploads)). Upload bytes fell from 5.2 MB to 1.7 MB a draw.
 - **Joined draws.** Neighbouring blit quads that share a blend state are drawn in one draw call. No such quad tests or writes depth or stencil, and quads in one draw blend in their order.
 
@@ -787,7 +787,7 @@ The pictures are the same: the map digests (`drawdigest 2`) of 3,500 draws of ET
 
 ### What is left in a present
 
-After the changes the present of ETOTAL spends about half its time in bgfx and Direct3D: a pass makes about 400 draw calls for its voxel blits, one for each blit, and each sets its own textures and uniforms. Several body blits could share a draw, since each layer already carries its own depth slice; the blit's own values (`u_blit`) would have to become per-layer rows in `vs_voxelscene.sc` and `fs_voxelscene.sc`. A shadow blit takes a stencil value of its own so that it darkens a pixel once, so shadows can share a draw only where their rectangles do not touch. We did not start this.
+After the changes the present of ETOTAL spends about half its time in bgfx and Direct3D: a pass makes about 400 draw calls for its voxel blits, one for each blit, and each sets its own textures and uniforms. Several body blits could share a draw, since each layer already carries its own depth slice; the blit's own values (`u_blit`) would have to become per-layer rows in `code/shaders/mapdraw/vs_voxelscene.sc` and `fs_voxelscene.sc`. A shadow blit takes a stencil value of its own so that it darkens a pixel once, so shadows can share a draw only where their rectangles do not touch. We did not start this.
 
 Smaller costs that remain (2026-12-04): ordering the blits (`Gpu_Blit_Order`, about 4% of the present) and the vertices of the blit quads (about 630 KB written and copied a pass, a quad for every blit including the voxel blits that draw none). [PERF_REWORKS.md](PERF_REWORKS.md) has the current split of a frame.
 
@@ -926,11 +926,11 @@ Logic time in ms a game frame, the build before the changes and the build after 
 | Late-game benchmark | 10,800 | 1 | 4.83 | 4.52 | -6% | `detach` 0.13 to 0.07; `pathfind` is 2.2 of it and did not change |
 | Large battle | 7,200 | 1 | 0.25 | 0.24 | | |
 
-On ETOTAL the median of the per-second p95 values fell from 4.4 to 3.6 ms. Its worst frame (51 to 58 ms) and its frames over 20 ms (7 a run) are the one-off frames listed in the section above and did not change. The first EMIGDAL pair is left out: other load during its run before gave 6.06 ms against 3.21 ms.
+On ETOTAL the median of the per-second p95 values fell from 4.4 to 3.6 ms. Its worst frame (51 to 58 ms) and its frames over 20 ms (7 a run) are the one-off frames listed under [Game logic on a large Mental Omega mission](#game-logic-on-a-large-mental-omega-mission) and did not change. The first EMIGDAL pair is left out: other load during its run before gave 6.06 ms against 3.21 ms.
 
 Structures spend their time as follows, measured after the changes with temporary counters (frames 1 to 6,000). Target scans are about a third of `building` (31% on ETOTAL, 32% on DYZ); before the changes the ring walk was larger, so their share was higher. The rest is work every structure does each frame, so the number of structures matters as much as the range of the defences. On ETOTAL armed structures (209 a frame) take 57% of `building` at 1.83 microseconds each, factories (39) 8%, power plants (77) 6% and the rest (297) 29%; on DYZ armed structures (821) take 53% at 1.25 microseconds each and factories (81) 13% at 3.06. The ring walk that is left, without the evaluation of the candidates it finds, is 0.12 ms a frame on ETOTAL and 0.40 ms on DYZ.
 
-Still open on 2026-12-04, as shares of logic: on ETOTAL the clock reads of recording (roughly 8%), the ring walk (4%), `Update_Radar_Position` and the shroud lookups under it (3%), and `BuildingClass::Overpowerer_Count` (1%; 4% on coop_awither, a pass over every soldier for each structure that is off or short of power). On coop_paradoxPVP: the removal broadcasts of cloaking units and soldiers (about 60,000 in 8,000 frames, each a walk over about 8,000 holders), path searches (2.3 ms a frame), and the sorted insert into the map layers for each new animation (2.5%).
+Still open on 2026-12-04, as shares of logic: on ETOTAL the clock reads of recording (roughly 8%), the ring walk (4%), `Update_Radar_Position` and the shroud lookups under it (3%), and `BuildingClass::Overpowerer_Count` (1%; 4% on coop_awither, a pass over every soldier for each structure that is off or short of power). On coop_paradoxPVP: path searches (2.3 ms a frame) and the sorted insert into the map layers for each new animation (2.5%). The removal broadcasts of cloaking units and soldiers (about 60,000 in 8,000 frames) went to the referrer lists on 2026-12-06 ([Referrer lists](#referrer-lists)).
 
 ## Build variants
 
