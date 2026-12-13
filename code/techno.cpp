@@ -2628,6 +2628,40 @@ bool TechnoClass::Is_Repelled_Civilian(TechnoClass const * object) const
 }
 
 
+namespace
+{
+
+// The object whose target scan is under way and whether its weapons heal. A scan only reads the scanner, so
+// Combat_Damage gives one answer for all of it.
+struct TargetScanState
+{
+	TechnoClass const * Scanner = NULL;
+	bool Heals = false;
+};
+
+TargetScanState CurrentTargetScan;
+
+class TargetScanScope
+{
+	public:
+		explicit TargetScanScope(TechnoClass const * scanner) : Outer(CurrentTargetScan)
+		{
+			CurrentTargetScan = TargetScanState{ scanner, scanner->Combat_Damage() < 0 };
+		}
+		~TargetScanScope() { CurrentTargetScan = Outer; }
+
+	private:
+		TargetScanState Outer;
+};
+
+bool Weapons_Heal(TechnoClass const * techno)
+{
+	return(techno == CurrentTargetScan.Scanner ? CurrentTargetScan.Heals : techno->Combat_Damage() < 0);
+}
+
+}
+
+
 bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const
 {
 	/*
@@ -2699,11 +2733,11 @@ bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int r
 	**	only consider it a target if it's injured.
 	*/
 	if (!IsBerzerk && !TClass->IsAttackFriendlies && House->Is_Ally(object)) {
-		if (Combat_Damage() < 0 || engineer) {
+		if (Weapons_Heal(this) || engineer) {
 			if (object->HealthRatio == Rule->ConditionGreen) {
 				return(false);
 			}
-			if (Combat_Damage() < 0) {
+			if (Weapons_Heal(this)) {
 				if (object->RTTI == RTTI_AIRCRAFT) {
 					if (object->HeightAGL > 0) {
 						return(false);
@@ -3199,7 +3233,7 @@ bool TechnoClass::Evaluate_Cell(ThreatType method, int mask, Cell const & cell, 
 		if (tentative != this) {
 			tech = Dynamic_Cast<TechnoClass *>((ObjectClass *)tentative);
 			if (tech) {
-				if (Combat_Damage() < 0) {
+				if (Weapons_Heal(this)) {
 					if (tech->HealthRatio < Rule->ConditionGreen && House->Is_Ally(tech)) break;
 				} else {
 					bool const ally = House->Is_Ally(tech);
@@ -3408,14 +3442,15 @@ AbstractClass * TechnoClass::Greatest_Threat_Scan(ThreatType method, Coord const
 	**	Hack for dogs, 'cause they can only consider infantrymen to be a
 	**	threat.  Medics also.
 	*/
+	TargetScanScope const scan_scope(this);
 	if (RTTI == RTTI_INFANTRY) {
-		if (Combat_Damage() < 0) {
+		if (Weapons_Heal(this)) {
 			method = ThreatType(Heal_Threats()|(method & (THREAT_RANGE|THREAT_AREA)));
 		} else if (((InfantryClass *)this)->Class->IsEngineer) {
 			method = ThreatType(method & ~(THREAT_INFANTRY|THREAT_VEHICLES));
 		}
 	} else if (RTTI == RTTI_UNIT) {
-		if (Combat_Damage() < 0) {
+		if (Weapons_Heal(this)) {
 			method = ThreatType(Heal_Threats()|(method & (THREAT_RANGE|THREAT_AREA)));
 		}
 	}
@@ -3455,7 +3490,7 @@ AbstractClass * TechnoClass::Greatest_Threat_Scan(ThreatType method, Coord const
 		**	BG: Miserable hack to get the stupid doctor to actually do area
 		**	guarding.
 		*/
-		if (Combat_Damage() < 0 && CurrentMission == MISSION_GUARD) {
+		if (Weapons_Heal(this) && CurrentMission == MISSION_GUARD) {
 			range = CELL_LEPTON * 2;
 		}
 
@@ -3577,8 +3612,11 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 		Perf_Count(PERF_COUNT_SCANS_RING);
 	}
 	PerfScope ring_scope(PERF_FRAME_THREAT_RING);
-	// Evaluate_Just_Cell values walls only for a computer house at a wall-destroying difficulty.
-	bool const walls_count = !House->Is_Human_Player() && Rule->Diff[House->Difficulty].IsWallDestroyer;
+	// Evaluate_Just_Cell values walls only for a computer house at a wall-destroying difficulty, and only for a
+	// first weapon that damages walls on the ground.
+	bool const walls_count = !House->Is_Human_Player() && Rule->Diff[House->Difficulty].IsWallDestroyer
+		&& PrimaryWeapon != NULL && PrimaryWeapon->WarheadPtr != NULL && PrimaryWeapon->WarheadPtr->IsWallDestroyer
+		&& (PrimaryWeapon->Bullet == NULL || PrimaryWeapon->Bullet->IsAntiGround);
 	// Evaluates one ring cell: its occupant, then the cell as a wall while no object has been found.
 	// Evaluate_Cell finds nothing in a cell with no occupier, so an empty cell is not passed to it.
 	// The occupancy filter skips the read of a cell it knows to be empty.
@@ -3587,23 +3625,26 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 		int Cells = 0;
 		~RingCellCount() { Perf_Count(PERF_COUNT_RING_CELLS, Cells); }
 	} visited;
+	auto Visit_Cell_Occupiers = [&](Cell const & newcell) {
+		CellClass const & cellref = Map[newcell];
+		bool const occupied = cellref.Cell_Occupier(false) != NULL || cellref.Cell_Occupier(true) != NULL;
+		if (!occupied) {
+			Note_Cell_Read_Empty(newcell);
+		} else if (Evaluate_Cell(method, mask, newcell, range, &object, value, zone)) {
+			if (object != NULL && (!onlyenemy || object->House->HeapID == House->Enemy) &&
+			(!(method & THREAT_ALLIES) || House->Is_Ally(object->House))) {
+				if (bestval < value) {
+					bestobject = object;
+					bestval = value;
+				}
+			}
+		}
+	};
 	auto Visit_Ring_Cell = [&](Cell const & newcell) {
 		if (Map.In_Radar(newcell)) {
 			visited.Cells++;
 			if (Cell_May_Be_Occupied(newcell)) {
-				CellClass const & cellref = Map[newcell];
-				bool const occupied = cellref.Cell_Occupier(false) != NULL || cellref.Cell_Occupier(true) != NULL;
-				if (!occupied) {
-					Note_Cell_Read_Empty(newcell);
-				} else if (Evaluate_Cell(method, mask, newcell, range, &object, value, zone)) {
-					if (object != NULL && (!onlyenemy || object->House->HeapID == House->Enemy) &&
-					(!(method & THREAT_ALLIES) || House->Is_Ally(object->House))) {
-						if (bestval < value) {
-							bestobject = object;
-							bestval = value;
-						}
-					}
-				}
+				Visit_Cell_Occupiers(newcell);
 			} else if (IsCellOccupancyChecked) {
 				Check_Cell_Skipped_Empty(newcell);
 			}
@@ -3617,22 +3658,56 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 		}
 	};
 
+	/*
+	 * Visits the cells of two opposite sides of the box that the filter does not know to be empty, in the order
+	 * Visit_Ring_Cell would be called for them: by position along the sides, the near side's cell before the
+	 * far side's. The sides are rows near_line and far_line, or columns when by_column is set.
+	 */
+	auto Visit_Ring_Sides = [&](bool by_column, int near_line, int far_line, int first, int last) {
+		int const lines[2] = {near_line, far_line};
+		int ends[2];
+		int next[2];
+		for (int side = 0; side < 2; side++) {
+			int radar_first;
+			int radar_last;
+			Map.Radar_Span(lines[side], radar_first, radar_last);
+			int const begin = std::max(first, radar_first);
+			ends[side] = std::min(last, radar_last);
+			visited.Cells += std::max(ends[side] - begin + 1, 0);
+			next[side] = begin <= ends[side] ? Next_Cell_May_Be_Occupied(by_column, lines[side], begin, ends[side]) : ends[side] + 1;
+		}
+		while (next[0] <= ends[0] || next[1] <= ends[1]) {
+			int const side = next[0] <= ends[0] && (next[1] > ends[1] || next[0] <= next[1]) ? 0 : 1;
+			Visit_Cell_Occupiers(by_column ? Cell(lines[side], next[side]) : Cell(next[side], lines[side]));
+			next[side] = Next_Cell_May_Be_Occupied(by_column, lines[side], next[side] + 1, ends[side]);
+		}
+	};
+	// Without walls to value or skipped cells to check, only the cells the filter leaves need a visit.
+	bool const by_sides = !walls_count && !IsCellOccupancyChecked;
+
 	for (int radius = 0; scan_cells && radius < crange; radius++) {
 
-		/*
-		**	Scan the top and bottom rows of the "box".
-		*/
-		for (int x = -radius; x <= radius; x++) {
-			Visit_Ring_Cell(cell + Cell(x, -radius));
-			Visit_Ring_Cell(cell + Cell(x, radius));
-		}
+		bool const on_array = cell.X - radius >= 0 && cell.Y - radius >= 0 && cell.X + radius < MAP_CELL_W && cell.Y + radius < MAP_CELL_H;
+		if (by_sides && on_array) {
+			Visit_Ring_Sides(false, cell.Y - radius, cell.Y + radius, cell.X - radius, cell.X + radius);
+			Visit_Ring_Sides(true, cell.X - radius, cell.X + radius, cell.Y - radius + 1, cell.Y + radius - 1);
+		} else {
 
-		/*
-		**	Scan the left and right columns of the "box".
-		*/
-		for (int y = -(radius-1); y < radius; y++) {
-			Visit_Ring_Cell(cell + Cell(-radius, y));
-			Visit_Ring_Cell(cell + Cell(radius, y));
+			/*
+			**	Scan the top and bottom rows of the "box".
+			*/
+			for (int x = -radius; x <= radius; x++) {
+				Visit_Ring_Cell(cell + Cell(x, -radius));
+				Visit_Ring_Cell(cell + Cell(x, radius));
+			}
+
+			/*
+			**	Scan the left and right columns of the "box".
+			*/
+			for (int y = -(radius-1); y < radius; y++) {
+				Visit_Ring_Cell(cell + Cell(-radius, y));
+				Visit_Ring_Cell(cell + Cell(radius, y));
+			}
 		}
 
 		/*
