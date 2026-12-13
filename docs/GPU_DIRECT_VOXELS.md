@@ -274,8 +274,8 @@ to the GPU.
 
 Sharpness becomes the scene target's resolution. `GpuVoxelScale` already draws the whole pass at that many times the
 map's pixels (`Size_Target`, `Set_Map_View`), and the direct geometry draws at whatever resolution the target has, with
-no tile in between. `GpuVoxelScale=0` (stage 7) takes the scale from the zoom: the screen pixels one map pixel covers,
-rounded to the nearest whole number from 1 to 4, which `Pass_Scale` then lowers to the texture limits below.
+no tile in between. `GpuVoxelScale=0` (stage 7) takes the scale from the zoom ([GPU_MAP.md](GPU_MAP.md#settings) gives the rule), which
+`Pass_Scale` then lowers to the texture limits below.
 
 ## What changes for the player
 
