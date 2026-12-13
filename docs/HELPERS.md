@@ -383,6 +383,8 @@ a default and returns it when the section or entry is missing.
 | `Queue_Produce(type, id, count)` | `sidebar.h` | Announces production and sends the player's PRODUCE event `count` times. |
 | `AutoTest_Place_For_Agent(name, at_cell, x, y)`, `AutoTest_Find_Type(name)` | `agentbridge.h` | Queue the player's PLACE event for a finished type on a cell, or near the first construction yard, and return `ok` or the reason it was refused; find a building, vehicle, soldier or aircraft type by name. The `place` step and the agent bridge share them. |
 | `Do_Reinforcements(team, waypoint)` | `reinf.h` | Brings in a team. |
+| `HouseClass::Add_Auxiliary_Power(amount)` | `house.h` | Adds to (or, negative, drains) a house's permanent power and asks for a power recount; the trigger action and the script line of Ares's Auxiliary Power both use it. |
+| `InfantryClass::Can_Take_Vehicle(vehicle)` | `infantry.h` | Whether a vehicle thief or a CanDrive soldier may go and take that enemy vehicle over. |
 | `Spawn_Named_Anim(name, coord, ...)`, `Spawn_Wake(where)` | `anim.h` | Create an animation by name, or a wake. |
 | `Attach_Control_Ring(techno, type)` | `capture.h` | Attaches the mind control ring animation. |
 | `AnimClass::Owner_House()` | `anim.h` | The house that owns an animation, or null. |

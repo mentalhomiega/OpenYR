@@ -172,9 +172,9 @@ char const * const TMissionsHelp[TMISSION_COUNT] = {
 	"Members enter a bio reactor.",
 	"Members enter a battle bunker.",
 	"Members garrison a structure.",
-	"Ares action, not implemented.",
-	"Ares action, not implemented.",
-	"Ares action, not implemented.",
+	"Adds the parameter to the team's house's permanent power.",
+	"Kills the drivers of the team's vehicles.",
+	"Soldiers that can take a vehicle go for the nearest enemy one.",
 	"Team members convert to the type their Convert.Script names.",
 };
 
@@ -319,6 +319,7 @@ NeedType TeamMission_Needs(TeamMissionType tmtype)
 		case TMISSION_ION_STORM_START:
 		case TMISSION_FORCE_FACING:
 		case TMISSION_FLASH:
+		case TMISSION_AUXILIARY_POWER:
 			return(NEED_NUMBER);
 
 		/*

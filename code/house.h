@@ -1146,6 +1146,7 @@ class HouseClass : public AbstractClass
 		void Update_Spied_Power_Plants(void);
 		void Update_Factories(RTTIType rtti, bool naval);
 		double Power_Fraction(void) const;
+		void Add_Auxiliary_Power(int amount);
 		bool Is_Being_Drained(void) const;
 		int Local_Drain(void) const;
 		bool Is_Power_Blackout(void) const {return IsPowerBlackout && PowerBlackout > 0;}

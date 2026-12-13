@@ -1,0 +1,19 @@
+; Take vehicles (script line 67, Ares scripts page) sends each vehicle thief or CanDrive soldier of the team after the nearest enemy
+; vehicle it can take; the soldier leaves the team on a capture order. The rules overlay makes the civilian CIV1 an unarmed thief. A
+; computer team of one CIV1 runs 67,0 with a player's Grizzly (MTNK) two cells away.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent94 -Script src-agent94/tests/autotest/teams-take-vehicles.txt -AICountries 1 -Seconds 120 -Filter "AUTOTEST   where (CIV1|MTNK)|sends CIV1|Exception"
+; Expected: a "sends CIV1 after MTNK" line at 320 (the Grizzly is the nearest vehicle), "where CIV1" at 330 showing mission Capture, and at 700 the MTNK belongs to the computer
+; house and no CIV1 is left.
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+1 teamtrace 1
+300 spawn CIV1 52 92
+301 grantunit MTNK 54 92
+305 rules teams-take-vehicles-rules.ini
+310 teamini teams-take-vehicles.ini
+320 team TSTTAKT
+330 where CIV1
+700 where MTNK
+701 where CIV1
+750 quit
