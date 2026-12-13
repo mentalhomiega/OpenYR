@@ -3788,6 +3788,15 @@ static void Drawpurecheck_Step(StepType const & step)
 }
 
 
+// exactvoxels: whether a body picture is kept for a type with DisableVoxelCache=yes, whether a draw has used one, and how
+// many exactvoxelcheck comparisons failed.
+static void Exactvoxels_Step(StepType const &)
+{
+	ExactVoxelStats const stats = Exact_Voxel_Stats();
+	DebugString("AUTOTEST   exactvoxels kept %s used %s differences %d\n", stats.Kept > 0 ? "yes" : "no", stats.Hits > 0 ? "yes" : "no", stats.Differences);
+}
+
+
 // drawdigest <0|1|2>: 1 logs a DRAW_DIGEST line for each draw of the map view, 2 only for a draw whose game frame or
 // hash differs from the line before, and 0 stops the lines.
 static void Drawdigest_Step(StepType const & step)
@@ -10529,6 +10538,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"renderitemcheck", [](StepType const & step) {Draw_Check_Step(step, RenderCheck_Set);}},
 		{"renderscene", [](StepType const &) {RenderScene_Log();}},
 		{"uploadcheck", [](StepType const & step) {GpuMap_Set_Upload_Check(step.Argument_Int() != 0);}},
+		{"exactvoxelcheck", [](StepType const & step) {Exact_Voxel_Check_Set(step.Argument_Int() != 0);}},
+		{"exactvoxels", Exactvoxels_Step},
 		{"maskcheck", [](StepType const & step) {GpuDraw_Set_Mask_Check(step.Argument_Int() != 0);}},
 		{"maskprobe", [](StepType const & step) {Backend_Set_Mask_Probe(step.Argument_Int()); DebugString("AUTOTEST %s\n", step.Command.c_str());}},
 		{"gpushadowcount", [](StepType const & step) {GpuMap_Count_Shadows(); DebugString("AUTOTEST %s\n", step.Command.c_str());}},

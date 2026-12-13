@@ -397,6 +397,7 @@ enum GpuVoxelPrepKind
 
 // A key for preparing voxlib with motion at frame through matrix. Unused bytes are zero, so two keys compare by bytes.
 GpuVoxelPrepKey GpuDraw_Prep_Key(VoxelLibrary const & voxlib, MotionLibrary const * motion, int frame, Matrix3D const & matrix, Vector3 const & light, float specular, float shade, GpuVoxelPrepKind kind);
+std::uint64_t GpuDraw_Prep_Key_Hash(GpuVoxelPrepKey const & key);
 
 // The objects prepared while the GPU drew, kept so that one drawn again with the same inputs is not prepared afresh.
 // They are forgotten when the voxel data changes.

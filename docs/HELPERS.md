@@ -18,6 +18,7 @@ needs them.
 | `Fnv_Add_Bytes(hash, data, length)` | `fnv.h` | Adds bytes in memory order. The result depends on padding and byte order, so hash fields, not whole structs. |
 | `Fnv_Add_U32(hash, value)` | `fnv.h` | Adds a 32-bit value least significant byte first on any machine. Use it for hashes that two machines compare. |
 | `FNV64_BASIS`, `FNV64_PRIME`, `Fnv64_Add_Bytes` | `fnv.h` | The 64-bit FNV-1a forms of the above. |
+| `Environment_Is_Set` | `envswitch.h` | Whether an environment variable is set to a value that starts with `1`, as the `OPENYR_*_CHECK` switches are. |
 | `CRC::Memory(data, length, crc)`, `CRC::String(string, crc)` | `crc.h` | CRC-32 (polynomial 0x04C11DB7) of a block or a null-terminated string. Pass the previous result as `crc` to continue. |
 | `CRCEngine` | `crc.h` | Streaming CRC. Call it with a value to add it, and with no argument to read the result. |
 | `SHAEngine` | `sha.h` | The SHA-1 the game files use. `Hash(data, length)` adds data, and `Result(buffer)` writes the 20-byte digest. |

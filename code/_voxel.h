@@ -62,6 +62,19 @@ extern float VoxelCameraAngle;
 extern Matrix3D VoxelCameraMatrix;
 extern StaticBufferClass VoxelStaticBuffer;
 
+// The pictures TechnoClass::Draw_Voxel keeps for types with DisableVoxelCache=yes: how many are kept now, and how
+// many draws used one and how many checks failed since the game started. While the check is on, each draw that
+// uses a kept picture renders the body again and logs "EXACT VOXEL CHECK DIFFERENCE" when the two differ.
+// OPENYR_EXACT_VOXEL_CHECK=1 turns the check on from the start.
+struct ExactVoxelStats
+{
+	int Kept;
+	int Hits;
+	int Differences;
+};
+void Exact_Voxel_Check_Set(bool on);
+ExactVoxelStats Exact_Voxel_Stats(void);
+
 extern const float DefaultLightAngle;
 extern const float DefaultCameraAngle;
 

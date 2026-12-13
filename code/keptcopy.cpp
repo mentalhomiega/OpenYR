@@ -9,19 +9,14 @@
 
 #include "keptcopy.h"
 
+#include "envswitch.h"
+
 #include <cstdlib>
 
 // The tables are written and the copies compared on the main thread only.
 static unsigned _Generation = 1;
 static bool _Checked = false;
 static int _Unannounced = 0;
-
-
-static bool Environment_Is_Set(char const * name)
-{
-	char const * const value = std::getenv(name);
-	return(value != NULL && value[0] == '1');
-}
 
 
 static bool Always_Compared(void)
