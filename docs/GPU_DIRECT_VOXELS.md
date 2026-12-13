@@ -1,6 +1,6 @@
 # Drawing voxels straight into the GPU scene (design and history)
 
-This page is the design and build record of the GPU voxel route. What the game does now is in [Current state](#current-state) below, in [GPU_VOXELS.md](GPU_VOXELS.md) (what a player sees, placement, shadows and smooth facing), in [GPU_MAP.md](GPU_MAP.md#settings) (the map pass and the table of keys) and in [PERFORMANCE.md](PERFORMANCE.md) (costs and fallbacks). The rest of this page is history.
+> **History record.** This page is the design and the stage-by-stage build record of the GPU voxel route. It does not describe the game now. For that, read [Current state](#current-state) below, [GPU_VOXELS.md](GPU_VOXELS.md) (what a player sees, placement, shadows and smooth facing), [GPU_MAP.md](GPU_MAP.md#settings) (the map pass and the table of keys) and [PERFORMANCE.md](PERFORMANCE.md) (costs and fallbacks). Each stage section gives what that stage delivered and measured on its date.
 
 With `GpuVoxels=yes`, each voxel object is drawn as geometry into the map pass's scene target, at the place of its
 blit in the pass, with a depth and stencil buffer for the voxels' own depth. Sharpness is the resolution of the scene
