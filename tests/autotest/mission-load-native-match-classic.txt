@@ -1,0 +1,4 @@
+; The skirmish loading screen in the classic menu style: the original flags and bars, enlarged. The AUTOTEST loadnative line is 'bars=original flags=original text=bitmap'.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent87 -Script src-agent87/tests/autotest/mission-load-native-match-classic.txt -Width 3840 -Height 2160 -MenuStyle Classic -Seconds 200 -Filter "AUTOTEST loadshot|AUTOTEST loadnative|Exception"
+1 loadshot mission-load-native-match-classic
+100 quit

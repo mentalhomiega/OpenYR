@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "loadscreennative.h"
 #include "point.h"
 #include "rect.h"
 
@@ -53,6 +54,9 @@ class LoadScreenClass
 		bool Shows_Campaign_Briefing(void) const {return(CampaignBriefing);}
 		void Clear_Campaign_Briefing(void) {CampaignBriefing = false;}
 		std::string const & Picture_Name(void) const {return(PictureName);}
+
+		// How the screen's title bar, progress bars and flags are drawn, one line for the autotests.
+		std::string Native_Report(void) const;
 
 		// What fills the screen outside the layout: nothing needed, black, the blurred copy of the picture, or a widescreen picture.
 		enum class SidesType {None, Black, Blurred, WidePicture};
@@ -119,6 +123,9 @@ class LoadScreenClass
 		std::unique_ptr<ShapeFile> BarShape;
 		std::unique_ptr<ConvertClass> BarDrawer;
 		Point2D BarPos;
+
+		// The modern style's own drawing of those pieces at the screen's resolution, over the enlarged layout.
+		LoadNativeUI Native;
 
 		// A match's player rows: how many, how tall each is, and how wide.
 		int Rows = 0;
