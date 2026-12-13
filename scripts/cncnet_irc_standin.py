@@ -1,8 +1,8 @@
 """A small IRC server on 127.0.0.1 that stands in for the CnCNet chat network.
 
 It speaks the part of IRC the CnCNet lobby uses: registration, PING, JOIN and PART with channel
-keys and limits, NAMES, TOPIC, PRIVMSG and NOTICE (CTCP included), MODE +k/+l/+i/+o, KICK and
-QUIT. Optional bot players fill the lobby: they chat in the main channel and announce games in the
+keys and limits, NAMES, TOPIC, PRIVMSG and NOTICE (CTCP included), MODE +k/+l/+i/+o, +b (a ban
+refuses a matching mask at JOIN with 474), KICK and QUIT. Optional bot players fill the lobby: they chat in the main channel and announce games in the
 broadcast channel the way a CnCNet host does, so the lobby screen has something to show.
 
 With --openyr-build and --room-password, two bots also speak the OpenYR room protocol: the first
@@ -18,6 +18,7 @@ Nothing here leaves the machine: the server binds to the loopback address only.
 
 import argparse
 import asyncio
+import fnmatch
 import hashlib
 import random
 import time
@@ -59,6 +60,7 @@ class Channel:
         self.key = ''
         self.limit = 0
         self.invite_only = False
+        self.bans = []          # ban masks, as set with MODE +b
 
 
 class Client:
@@ -88,6 +90,9 @@ class Client:
 
     def numeric(self, code, *params):
         text = ' '.join(params[:-1] + (':' + params[-1],)) if params else ''
+        if self.bot is not None:
+            # A bot has no socket, so what the server tells it (a refused join, say) is logged here to show in a test.
+            self.server.log('-> %s (bot) %s %s' % (self.nick or '?', code, text))
         self.send(':%s %s %s %s' % (SERVER, code, self.nick or '*', text))
 
 
@@ -206,6 +211,9 @@ class Server:
                 if channel.invite_only:
                     client.numeric('473', channel.name, 'Cannot join channel (+i)')
                     continue
+                if any(fnmatch.fnmatchcase(fold(client.mask), fold(mask)) for mask in channel.bans):
+                    client.numeric('474', channel.name, 'Cannot join channel (+b)')
+                    continue
             channel.members[fold(client.nick)] = client
             client.channels.add(folded)
             self.channel_send(channel, ':%s JOIN %s' % (client.mask, channel.name))
@@ -279,6 +287,13 @@ class Server:
             elif mode == 'i':
                 channel.invite_only = adding
                 applied.append('+i' if adding else '-i')
+            elif mode == 'b' and args:
+                mask = args.pop(0)
+                if adding and mask not in channel.bans:
+                    channel.bans.append(mask)
+                elif not adding and mask in channel.bans:
+                    channel.bans.remove(mask)
+                applied.append(('+b ' if adding else '-b ') + mask)
             elif mode == 'o' and args:
                 target = fold(args.pop(0))
                 if target in channel.members:
@@ -492,11 +507,13 @@ class OpenYRGuestBot(Bot):
     """Joins the room of any game a player announces, using the password, then says hello and
     gets ready whenever the host's player list shows it not ready."""
 
-    def __init__(self, server, nick, game_version, build, password):
+    def __init__(self, server, nick, game_version, build, password, chat=''):
         super().__init__(server, nick, game_version, hosts=False)
         self.build = build
         self.password = password
+        self.chat = chat
         self.rooms = set()
+        self.spoke = set()
 
     def receive(self, line):
         message = parse(line)
@@ -520,6 +537,10 @@ class OpenYRGuestBot(Bot):
                     fields = row.split(',')
                     if len(fields) >= 6 and fold(fields[0]) == fold(self.client.nick) and 'R' not in fields[5]:
                         self.server.cmd_notice(self.client, [params[0], '\x01OYRREADY 1\x01'])
+                        # Said once in each room it is seated in, so a test has a chat line from this guest to show or hide.
+                        if self.chat and fold(params[0]) not in self.spoke:
+                            self.spoke.add(fold(params[0]))
+                            self.server.cmd_privmsg(self.client, [params[0], self.chat])
         elif command == 'KICK' and len(params) >= 2 and fold(params[1]) == fold(self.client.nick):
             self.rooms.discard(fold(params[0]))
         else:
@@ -535,6 +556,7 @@ async def main():
     parser.add_argument('--openyr-build', default='')
     parser.add_argument('--room-password', default='')
     parser.add_argument('--variety', action='store_true', help='every bot hosts a different kind of game: open, password, locked and in progress, another version, locked')
+    parser.add_argument('--guest-chat', default='', help='a line the joining guest bot says once in each room it is seated in')
     parser.add_argument('--guest-colour', type=int, default=None, help='the colour the hosting bot seats a joining player with (-1 is Random); the next free one when unset')
     args = parser.parse_args()
 
@@ -561,7 +583,7 @@ async def main():
             for index, name in enumerate(['Tanya', 'Yuri_Fan', 'Boris', 'Lt_Eva', 'Kirov'][:args.bots])]
     if args.openyr_build and args.room_password:
         bots.append(OpenYRHostBot(server, 'Eva_Host', args.game_version, args.openyr_build, args.room_password, args.guest_colour))
-        bots.append(OpenYRGuestBot(server, 'Dasha_Guest', args.game_version, args.openyr_build, args.room_password))
+        bots.append(OpenYRGuestBot(server, 'Dasha_Guest', args.game_version, args.openyr_build, args.room_password, args.guest_chat))
     server.bots = bots
     print('CnCNet stand-in listening on 127.0.0.1:%d with %d bots' % (args.port, len(bots)), flush=True)
     async with listener:
