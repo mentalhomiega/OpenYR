@@ -13,7 +13,6 @@
 
 #include "loadscreen.h"
 
-#include "loadscreenflags.h"
 #include "loadscreennative.h"
 
 #include "_map.h"
@@ -168,9 +167,10 @@ struct MatchLayoutType {
 MatchLayoutType const MATCH_800 = {Point2D(16, 321), 406, Rect(540, 310, 200, 20), Point2D(20, 90), Rect(20, 158, 398, 130), Point2D(20, 300), Rect(499, 379, 216, 166)};
 MatchLayoutType const MATCH_640 = {Point2D(12, 256), 326, Rect(385, 436, 200, 20), Point2D(16, 72), Rect(16, 126, 318, 104), Point2D(16, 235), Rect(385, 270, 200, 200)};
 
-// The size of the stock flags, which the native flags keep when the game's own flag picture cannot be read.
-int const NATIVE_FLAG_WIDTH = 47;
-int const NATIVE_FLAG_HEIGHT = 23;
+// Where a campaign's message starts in the title bar: 10 pixels down as in Yuri's Revenge, and in the modern style's bar 6 pixels
+// further right than its 10, to clear the bar's accent.
+Point2D const TITLE_TEXT_AT(10, 10);
+Point2D const NATIVE_TITLE_TEXT_AT(16, 10);
 
 // The top of the country's text in a Cooperative match at the 800 layout, where a campaign's picture is drawn (LoadProgressManager::Draw, 0x553E54).
 int const COOP_BRIEF_TOP_800 = 124;
@@ -359,18 +359,6 @@ bool Native_Flags_Wanted(void)
 }
 
 
-// True when a flag file is the game's own, found in its LOCAL archive and not replaced by a mod's copy, which a native flag would hide.
-bool Flag_Is_Stock(char const * name)
-{
-	MixFileClass * mix = NULL;
-	if (name == NULL || !MFCD::Offset(name, NULL, &mix) || mix == NULL || mix->Filename == NULL) {
-		return(false);
-	}
-	std::string const archive(Base_Name(mix->Filename));
-	return(Equals_No_Case(archive, "LOCAL.MIX") || Equals_No_Case(archive, "LOCALMD.MIX"));
-}
-
-
 // The tint a loading screen's text colour scheme goes with.
 LoadNativeUI::Tint Tint_Of_Scheme(std::string const & scheme)
 {
@@ -454,6 +442,67 @@ void Draw_Flag(Surface & dest, Point2D const & point, FlagType const & flag)
 			}
 		}
 	}
+}
+
+
+// The pixels of a 16-bit surface as a picture, clear where they are the pixel value given.
+PixelScale::Image Surface_Image(Surface const & surface, int clear_pixel)
+{
+	PixelScale::Image image = PixelScale::Blank(surface.Get_Width(), surface.Get_Height());
+	SurfaceLock lock(surface);
+	char const * pixels = lock.As<char const>();
+	if (pixels == NULL || surface.Bytes_Per_Pixel() != 2) {
+		return(PixelScale::Image());
+	}
+	for (int y = 0; y < image.Height; y++) {
+		unsigned short const * row = (unsigned short const *)(pixels + y * surface.Stride());
+		for (int x = 0; x < image.Width; x++) {
+			if (row[x] != clear_pixel) {
+				RGBClass const rgb = DSurface::Deconstruct_Hicolor_Pixel(row[x]);
+				unsigned char * out = &image.Rgba[((std::size_t)y * image.Width + x) * 4];
+				out[0] = (unsigned char)rgb.Get_Red();
+				out[1] = (unsigned char)rgb.Get_Green();
+				out[2] = (unsigned char)rgb.Get_Blue();
+				out[3] = 255;
+			}
+		}
+	}
+	return(image);
+}
+
+
+// The flag as Draw_Flag draws it, clear where that leaves the ground showing, or an empty picture when it cannot be read.
+PixelScale::Image Flag_Image(FlagType const & flag)
+{
+	if (flag.Picture == nullptr || flag.Picture->Get_Width() <= 0 || flag.Picture->Get_Height() <= 0) {
+		return(PixelScale::Image());
+	}
+	int const magenta = DSurface::Build_Hicolor_Pixel(255, 0, 255);
+	DSurface scratch(flag.Picture->Get_Width(), flag.Picture->Get_Height());
+	scratch.Fill_Rect(scratch.Get_Rect(), magenta);
+	Draw_Flag(scratch, Point2D(0, 0), flag);
+	return(Surface_Image(scratch, magenta));
+}
+
+
+// One line of text in the loading screen's font, solid where the letters are.
+PixelScale::Image Text_Image(std::string const & text)
+{
+	int const width = Text_Width(text);
+	if (width <= 0) {
+		return(PixelScale::Image());
+	}
+	DSurface scratch(width, Text_Font().Get_Height());
+	scratch.Fill_Rect(scratch.Get_Rect(), 0);
+	Print_Text(text, scratch, Point2D(0, 0), RGBClass(255, 255, 255));
+
+	// A glyph drawn from a system font has soft edges, which print as grey: how bright a pixel is says how solid it is.
+	PixelScale::Image image = Surface_Image(scratch, 0);
+	for (std::size_t at = 0; at < image.Rgba.size(); at += 4) {
+		image.Rgba[at + 3] = image.Rgba[at + 1];
+		image.Rgba[at] = image.Rgba[at + 1] = image.Rgba[at + 2] = 255;
+	}
+	return(image);
 }
 
 
@@ -1481,10 +1530,10 @@ bool LoadScreenClass::Begin_Campaign(char const * scenario, CCINIClass const * m
 	Rect const art(0, STRIP_HEIGHT, Width, Height - STRIP_HEIGHT * 2);
 	Rect const strip(0, Height - STRIP_HEIGHT, Width, STRIP_HEIGHT);
 
-	// The modern style draws the title bar and the strip itself at the screen's resolution, when it can print the message natively too.
+	// The modern style draws the title bar and the strip itself at the screen's resolution, with the message.
 	std::string const message = ini.Get_String(scenario, "LSLoadMessage");
 	std::string const message_text = message.empty() ? std::string() : Fetch_String_UTF8(message.c_str());
-	bool const native_bars = Native_Bars_Wanted() && LoadNativeUI::Can_Print({message_text});
+	bool const native_bars = Native_Bars_Wanted();
 
 	if (!native_bars) {
 		ShapeFile const title_bar(small ? "TTLBR640.SHP" : "TTLBR800.SHP");
@@ -1526,16 +1575,15 @@ bool LoadScreenClass::Begin_Campaign(char const * scenario, CCINIClass const * m
 	}
 	RGBClass const color = Scheme_Text_Color(Fetch_Scheme_By_Name(scheme.c_str()));
 
-	Native.Begin(Campaign_Is_Allied(mission) ? LoadNativeUI::Tint::Allied : Tint_Of_Scheme(scheme), native_bars, false, Origin, Shown, Point2D(Width, Height));
+	Native.Begin(Campaign_Is_Allied(mission) ? LoadNativeUI::Tint::Allied : Tint_Of_Scheme(scheme), native_bars, false, Origin, Shown, Point2D(Width, Height), Text_Image);
 	if (native_bars) {
 		ShapeSet const * bar = BarShape->Get();
 		Rect const frame = bar != NULL ? bar->Get_Rect(0) : Rect(0, 0, small ? 376 : 456, 5);
 		int const row = std::max(frame.Height + 6, Text_Font().Get_Height()) + 4;
-		Native.Print_Text_Natively(true);
-		Native.Set_Title(title, message_text, Native_Colour(color));
+		Native.Set_Title(title, title.Top_Left() + NATIVE_TITLE_TEXT_AT, message_text, Native_Colour(color));
 		Native.Set_Strip(strip, Centred_Bar_Box(frame, BarPos.X + 5, BarPos.Y, row));
 	} else if (!message_text.empty()) {
-		Print_Text(message_text, *Backdrop, title.Top_Left() + Point2D(10, 10), color);
+		Print_Text(message_text, *Backdrop, title.Top_Left() + TITLE_TEXT_AT, color);
 	}
 
 	std::string const briefing = ini.Get_String(scenario, "LSLoadBriefing");
@@ -1703,21 +1751,11 @@ bool LoadScreenClass::Begin_Match(char const * scenario, CCINIClass const * ini,
 		return(custom || fallback == NULL ? std::string() : Fetch_String_UTF8(fallback));
 	};
 
-	// The modern style draws the player rows itself, with their names, when it can print every name natively.
-	bool native_bars = Native_Bars_Wanted();
-	if (native_bars) {
-		std::vector<std::string> names;
-		for (int index = 0; index < std::min(players, Session.Players.Count()); index++) {
-			names.push_back(Session.Shown_Seat_Name(Session.Players[index]));
-		}
-		native_bars = LoadNativeUI::Can_Print(names);
-	}
 	LoadNativeUI::Tint tint = LoadNativeUI::Tint::Allied;
 	if (type != NULL && type->Side != SIDE_FIRST) {
 		tint = type->Side == SIDE_THIRD ? LoadNativeUI::Tint::Yuri : LoadNativeUI::Tint::Soviet;
 	}
-	Native.Begin(tint, native_bars, Native_Flags_Wanted(), Origin, Shown, Point2D(Width, Height));
-	Native.Print_Text_Natively(native_bars);
+	Native.Begin(tint, Native_Bars_Wanted(), Native_Flags_Wanted(), Origin, Shown, Point2D(Width, Height), Text_Image);
 
 	std::string const name = label(type != NULL ? type->LoadScreenName : std::string(), stock.Name);
 	int const name_width = Text_Width(name);
@@ -1795,25 +1833,12 @@ void LoadScreenClass::Draw_Rows(int players)
 
 	// Every row is laid out for the size of the American flag, whatever flag it shows.
 	FlagType const reference = Load_Flag(FLAGS[0]);
-	int const flag_width = reference.Picture != nullptr ? reference.Picture->Get_Width() : (Native.Draws_Flags() ? NATIVE_FLAG_WIDTH : 0);
-	int const flag_height = reference.Picture != nullptr ? reference.Picture->Get_Height() : (Native.Draws_Flags() ? NATIVE_FLAG_HEIGHT : 0);
+	int const flag_width = reference.Picture != nullptr ? reference.Picture->Get_Width() : 0;
+	int const flag_height = reference.Picture != nullptr ? reference.Picture->Get_Height() : 0;
 	int const font_height = Text_Font().Get_Height();
 
 	Rows = std::min(players, Session.Players.Count());
 	RowHeight = std::max({frame.Height + 6, flag_height, font_height}) + 4;
-
-	// The flag the native drawing gives a player: a stock country's, or the observer's when the game's own art for it is in use.
-	auto Native_Flag_Kind = [&](NodeNameType const * node) {
-		if (!Native.Draws_Flags()) {
-			return(LoadFlags::Kind::Count);
-		}
-		if (node->Player.IsObserver) {
-			return(Flag_Is_Stock("OBSI.PCX") ? LoadFlags::Kind::Observer : LoadFlags::Kind::Count);
-		}
-		int const house = node->Player.House;
-		bool const stock = house >= 0 && house < HouseTypes.Count() && house < (int)ARRAY_SIZE(FLAGS) && HouseTypes[house]->FlagFile.empty();
-		return(stock && Flag_Is_Stock(FLAGS[house]) ? LoadFlags::Kind_Of_Country(house) : LoadFlags::Kind::Count);
-	};
 
 	for (int index = 0; index < Rows; index++) {
 		NodeNameType const * node = Session.Players[index];
@@ -1835,10 +1860,11 @@ void LoadScreenClass::Draw_Rows(int players)
 		}
 		Point2D const flag_at(BarPos.X + frame.Width + 21, top + (RowHeight - flag_height) / 2);
 
-		// A stock country's flag is drawn natively; a flag a mod supplies is the mod's own picture, enlarged with the layout.
-		LoadFlags::Kind const kind = Native_Flag_Kind(node);
-		if (kind == LoadFlags::Kind::Count) {
-			Draw_Flag(*Backdrop, flag_at, Load_Flag(flag_name));
+		// The modern style enlarges the flag's picture itself at the screen's resolution; else it is enlarged with the layout.
+		FlagType const flag = Load_Flag(flag_name);
+		PixelScale::Image native_flag = Native.Draws_Flags() ? Flag_Image(flag) : PixelScale::Image();
+		if (native_flag.Is_Empty()) {
+			Draw_Flag(*Backdrop, flag_at, flag);
 		}
 
 		Point2D const name_at(flag_at.X + flag_width + 10, top + (RowHeight - font_height) / 2);
@@ -1846,8 +1872,8 @@ void LoadScreenClass::Draw_Rows(int players)
 		if (!Native.Draws_Bars()) {
 			Print_Text(Session.Shown_Seat_Name(node), *Backdrop, name_at, color, clip);
 		}
-		Native.Add_Row(Rect(BarPos.X, top + 1, RowWidth, RowHeight - 2), box, Rect(flag_at.X, flag_at.Y, flag_width, flag_height), kind,
-			Rect(name_at.X, top, clip.Width - name_at.X, RowHeight), Session.Shown_Seat_Name(node), Native_Colour(color));
+		Native.Add_Row(Rect(BarPos.X, top + 1, RowWidth, RowHeight - 2), box, flag_at, std::move(native_flag),
+			Rect(name_at.X, name_at.Y, clip.Width - name_at.X, font_height), Session.Shown_Seat_Name(node), Native_Colour(color));
 	}
 }
 

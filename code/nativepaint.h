@@ -10,17 +10,15 @@
 #pragma once
 
 #include "nativecolour.h"
+#include "pixelscale.h"
 #include "point.h"
 #include "rect.h"
 #include "surface.h"
 
 #include <functional>
-#include <memory>
-#include <string>
-#include <vector>
 
 
-// Drawing at the screen's own resolution on the 16-bit surface: anti-aliased shapes, alpha blending and text from a TrueType face.
+// Drawing at the screen's own resolution on the 16-bit surface: anti-aliased shapes, alpha blending and pictures.
 // The loading screen's modern style draws its bars and flags with it, so they stay sharp at any resolution, where the layout art
 // is drawn at 800x600 and enlarged.
 namespace NativePaint {
@@ -76,32 +74,8 @@ Shade Frame_Shade(FrameType const & frame, float x, float y);
 
 void Draw_Frame(Painter & painter, Rect const & clip, FrameType const & frame);
 
-// A TrueType face that prints anti-aliased text. It reads the interface face the menus use, so it needs the game's file system.
-class TextFace
-{
-	public:
-		TextFace(void);
-		~TextFace(void);
-
-		bool Is_Ready(void) const;
-
-		// The width of the text in pixels at the pixel size given.
-		int Width(std::string const & text, int pixels);
-
-		// The distance from the top of a line to its baseline at the pixel size.
-		int Ascent(int pixels);
-
-		// Prints one line with its left end at x and its baseline at y, never beyond the clip.
-		void Print(Painter & painter, Rect const & clip, std::string const & text, int pixels, int x, int baseline, Colour const & colour);
-
-		// False when the face has no glyph for some character of the text, so a caller keeps its bitmap font for it.
-		bool Has_Glyphs(std::string const & text);
-
-	private:
-		struct State;
-		std::unique_ptr<State> Inner;
-};
-
-TextFace & Interface_Face(void);
+// Blends a picture over the surface with its top left corner at a point, within the clip. With a tint, every pixel takes that
+// colour and the picture only says how solid it is, as for a line of text.
+void Draw_Image(Painter & painter, Rect const & clip, Point2D const & at, PixelScale::Image const & image, Colour const * tint = nullptr);
 
 }

@@ -208,8 +208,8 @@ SideFill=no
 | `SideFillBlur` | How far the blur spreads, as a percent of the picture's width, from 1 to 25. Without the key, 7. |
 | `SideFillBrightness` | How bright the filled bars are, as a percent of the picture's own brightness, from 0 to 100. Without the key, 50. |
 | `HiResPictures` | `no` stops the loading screen looking for [converted high-resolution copies](/systems/loading-screens/#high-resolution-pictures) of its picture. Without the key, or with `yes`, it looks. |
-| `NativeBars` | `no` keeps the original title bar, progress strip and player bars under the modern style, which otherwise draws them at the screen's own resolution. |
-| `NativeFlags` | `no` keeps the original country flag pictures under the modern style, which otherwise draws the stock countries' flags itself. A flag picture the mod replaces is kept without this key. |
+| `NativeBars` | `no` keeps the original title bar, progress strip and player bars under the modern style, which otherwise draws them, with the loading message and the player names in the game font, at the screen's own resolution. |
+| `NativeFlags` | `no` enlarges the country flag pictures with the rest of the layout under the modern style, which otherwise enlarges each flag picture on its own, with sharp edges, at the screen's own resolution. The mod's own flag pictures are used either way. |
 
 ## Mission list
 

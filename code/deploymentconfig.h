@@ -133,8 +133,8 @@ class DeploymentConfigClass
 		// picture in the user directory's HiRes/LoadScreens folder.
 		bool LoadScreenHiRes = true;
 
-		// A mod's [LoadScreen] NativeBars= and NativeFlags=: no keeps the original art, the title bar and progress bars, or the country
-		// flags, under the modern menu style, which draws them itself at the screen's resolution otherwise.
+		// A mod's [LoadScreen] NativeBars= and NativeFlags=: no leaves the title bar and progress bars, or the country flags, to the layout,
+		// which enlarges them with it, under the modern menu style, which draws them at the screen's resolution otherwise.
 		bool LoadScreenNativeBars = true;
 		bool LoadScreenNativeFlags = true;
 
