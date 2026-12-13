@@ -139,6 +139,8 @@ has become cheaper since, so logic is a larger share of a frame and the gain sho
   ring) and visits them in key order, running the after-ring stop test whenever the ring changes. The two cases that
   need every cell keep the walk: a computer house at a wall-destroying difficulty with nothing found yet, and
   locations with no cell. `scratch-agent/perf-logic-1204-notes.md` has the detail.
+  A first part is in the build since 2026-12-13: the scan takes the cells of each ring from the filter a word at a
+  time, in the order of the old walk ([PERFORMANCE.md](PERFORMANCE.md#target-scan-rings)).
 - *Structure upkeep.* After the measurement, the likely form is a compact array of the values the per-frame tests
   read (power state, timers due, flags), so that a structure with nothing due this frame costs one array read. This
   is the first hot path to move toward the entity-component shape of [DIRECTION.md](DIRECTION.md).
