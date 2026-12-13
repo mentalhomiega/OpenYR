@@ -1046,6 +1046,24 @@ body.netgame #chat .line { line-height: 18dp; }
 body.netgame.teams #cap-chat { display: block; left: 28dp; top: 314dp; }
 body.netgame.teams #netline { display: block; left: 200dp; top: 314dp; width: 420dp; height: 20dp; line-height: 20dp; text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--font-small); color: var(--t-muted, #a99bc9); }
 body.netgame.teams #chat { top: 336dp; height: 204dp; }
+body.netgame #tools
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	left: 28dp;
+	top: 508dp;
+	width: 592dp;
+	height: 34dp;
+}
+
+body.netgame #tools > * { position: relative; left: auto; top: auto; flex: none; }
+body.netgame #tools button { width: 92dp; height: var(--btn-mid); margin: 0 var(--gap-2) 0 0; padding: 7dp 0 0 0; }
+body.netgame #tools #ignore { width: 110dp; }
+body.netgame #tools #autostart { margin-right: var(--gap-3); white-space: nowrap; }
+body.netgame #tools #lockstate { white-space: nowrap; font-size: var(--font-small); }
+body.netgame.tools.teams #chat { height: 168dp; }
+
 body.netgame #say { left: 28dp; top: 548dp; width: 592dp; height: var(--row-form); padding: 0 4dp; }
 
 /* The right column is a wrapping row of blocks: the map button and its name, the preview, the settings and the switches
@@ -2178,7 +2196,8 @@ body[data-model="cncnetlobby"] #games { height: 316dp; }
 body[data-model="cncnetlobby"] #games .item.game { height: var(--row-list); line-height: 24dp; }
 body[data-model="cncnetlobby"] #gamebuttons { margin-top: var(--gap-2); }
 body[data-model="cncnetlobby"] #gamebuttons button { width: var(--btn-pair-w); height: var(--btn-mid); margin-left: var(--gap-2); }
-body[data-model="cncnetlobby"] #whisper { height: var(--btn-mid); margin-top: var(--gap-1); }
+body[data-model="cncnetlobby"] #whisper, body[data-model="cncnetlobby"] #ignore { height: var(--btn-mid); margin-top: var(--gap-1); }
+body[data-model="cncnetlobby"] #users .tag { color: var(--t-muted, #a99bc9); }
 body[data-model="cncnetlobby"] #say { height: 26dp; }
 body[data-model="cncnetlobby"] #buttons { margin-top: var(--gap-2); }
 body[data-model="cncnetlobby"] #back { width: var(--btn-pair-w); height: var(--btn-big); }

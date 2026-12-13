@@ -11600,7 +11600,8 @@ static void Capture_Load_Shot(char const * command, std::string const & name, in
 
 /// <summary>
 /// Logs what fills the loading screen beside its layout: "AUTOTEST loadsides <kind> left=R,G,B right=R,G,B", each gun
-/// of the average colour of the bar given in eighths (0 to 7), or "none" for a bar the screen does not have.
+/// of the average colour of the bar given in eighths (0 to 7), or "none" for a bar the screen does not have. Then logs
+/// "AUTOTEST loadnative ...", how the title bar, progress bars and flags are drawn and where, at the screen's resolution.
 /// </summary>
 static void Log_Loading_Sides(void)
 {
@@ -11617,6 +11618,7 @@ static void Log_Loading_Sides(void)
 		}
 	}
 	DebugString("AUTOTEST loadsides %s left=%s right=%s\n", kinds[(int)LoadScreen.Fill_Kind()], sides[0], sides[1]);
+	DebugString("AUTOTEST loadnative %s\n", LoadScreen.Native_Report().c_str());
 }
 
 

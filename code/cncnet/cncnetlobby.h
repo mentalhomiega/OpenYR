@@ -16,6 +16,7 @@
 #pragma once
 
 #include "cncnet/cncnetgame.h"
+#include "cncnet/cncnetignore.h"
 #include "cncnet/ircclient.h"
 
 #include <cstdint>
@@ -105,6 +106,12 @@ class CnCNetLobbyClass
 		void Add_Own_Line(std::string const & channel, std::string const & text, uint64_t now);
 		void Mark_Read(std::string const & channel);
 
+		// The nicks whose chat is hidden: nothing they say in a channel or in private is kept, and what they said
+		// before is dropped, with any private conversation with them. Our own nick is never hidden. Their joins,
+		// parts and the room messages that run the game are not chat and still arrive.
+		void Set_Ignored(CnCNetIgnoreListClass const & ignored);
+		bool Is_Ignored(std::string const & nick) const;
+
 		// Names the conversation the player has open. It is never dropped to make room for a new private
 		// conversation. Past MaxPrivate conversations, a new sender replaces the oldest conversation with
 		// nothing unread; when all have unread lines, the oldest one that is not open.
@@ -164,4 +171,5 @@ class CnCNetLobbyClass
 		std::vector<CnCNetChannelType> ChannelList;
 		std::vector<CnCNetGameType> GameList;
 		std::vector<IRCEventType> RoomMessages;
+		CnCNetIgnoreListClass Ignored;
 };

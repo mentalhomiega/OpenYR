@@ -1,0 +1,4 @@
+; The loading screen of a campaign mission on a 4K screen in the modern menu style: the title bar and the progress strip are drawn natively at the screen's resolution, in the Bracket look, with the message and the percent printed natively. The AUTOTEST loadnative line is 'bars=bracket flags=original text=native tint=allied', with the title rectangle 2880 pixels wide and 144 tall at x=480,y=0 (the 4:3 layout drawn 3.6 times as large, centred) and the bar rectangle at that scale, not the 800x600 layout's.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent87 -Script src-agent87/tests/autotest/mission-load-native-campaign.txt -Campaign -Map ALL01UMD.MAP -Width 3840 -Height 2160 -Seconds 200 -Filter "AUTOTEST loadshot|AUTOTEST loadnative|Exception"
+1 loadshot mission-load-native-campaign
+100 quit

@@ -99,6 +99,42 @@ launch keys the choice writes for the map, which replace the room's values of th
 skirmish does, so every copy reads the same map. A match copy that has a network game type reads the choice against
 the `[MultiplayerGameLobby]` declarations; a skirmish reads it against `[SkirmishLobby]`.
 
+## Host controls and the ignore list in the CnCNet room
+
+The room and the lobby have a few controls that need no new protocol. They sit beside the player list, not in the options
+menus, and each says what it does in words as well as by its place.
+
+The host has Kick, Ban, Lock and Auto-start. All four act on the chat network's own commands, which the stock CnCNet
+client uses too, so a stock client in the channel sees nothing it does not know.
+
+| Control | What the host's copy does | On the wire |
+| --- | --- | --- |
+| Kick | Tells the guest why (`OYRREFUSE`), then removes it. | `KICK` |
+| Ban | Kicks, then refuses the nick for the rest of this room's session. A ban is never written to a file. | `MODE #room +b nick!*@*` before the `KICK`; a nick that gets in anyway is kicked again |
+| Lock / Unlock | Nobody new gets in; the players in the room stay. The game list shows the padlock. | `MODE #room +i` and `-i`; the room's `GAME` listing carries the locked flag |
+| Auto-start | Starts the match by itself the moment every guest is ready, as a press of Go! does. | Nothing: it only changes when the host's own screen presses Go! |
+
+The XNA client's game lobby has the same four: Kick and Ban, Lock Game, and Auto Launch (since 3.0.1), as our client
+research lists them. We could not read its source here, so the wire commands above are the chat network's standard ones
+and not a copy of the XNA client's exact messages; where its messages are unknown we used none of our own. Our room
+protocol runs inside the room's `OYR*` messages, which the XNA client does not read, so a stock client cannot join a room
+anyway. A guest cannot use any of the controls: the buttons are not shown to it, and the chat network accepts a ban, lock
+or kick only from the room's operator, which is the host. A ban sets a mask on the nick only, because the room does not
+learn a guest's host name; a banned player who changes nick gets in again, as with any nick ban.
+
+The ignore list is each player's own. Ignore and Unignore are buttons beside the CnCNet lobby's user list and the room's
+player list; they act on the players picked. An ignored nick's chat lines, actions, notices and whispers are dropped
+before the lobby keeps them, in the lobby and in rooms, and lines already shown are removed. The nick stays in the user
+list and the player list with the word "ignored" next to it. Room messages that run the game are not chat and still
+arrive, so ignoring a host does not break the room.
+
+The list is `CnCNetIgnore.ini` in the user folder: a `[Format]` `Version=1` entry and an `[Ignored]` section of numbered
+nicks. It holds nicks only and is kept between sessions. A nick matches without regard to case, with the chat network's
+folding of `[]\~` and `{}|^`.
+
+The code: `CnCNetRoomClass::Ban_Player`, `Set_Locked`, `Set_Auto_Start` (`code/cncnet/cncnetroom.*`), `CnCNetIgnoreListClass`
+(`code/cncnet/cncnetignore.*`), `CnCNetLobbyClass::Set_Ignored`, and the file in `code/ui/uicncnetignore.*`.
+
 ## The LAN lobby
 
 The LAN lobby shows the same declarations as the CnCNet room, under the options file's `[MultiplayerGameLobby]`

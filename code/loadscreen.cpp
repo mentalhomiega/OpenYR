@@ -13,7 +13,11 @@
 
 #include "loadscreen.h"
 
+#include "loadscreenflags.h"
+#include "loadscreennative.h"
+
 #include "_map.h"
+#include "_mixfile.h"
 #include "_pk.h"
 #include "_tactica.h"
 #include "armortypes.h"
@@ -57,6 +61,7 @@
 #include "tactical.h"
 #include "theme.h"
 #include "truecolour.h"
+#include "options.h"
 #include "utf8.h"
 
 #include <algorithm>
@@ -162,6 +167,10 @@ struct MatchLayoutType {
 
 MatchLayoutType const MATCH_800 = {Point2D(16, 321), 406, Rect(540, 310, 200, 20), Point2D(20, 90), Rect(20, 158, 398, 130), Point2D(20, 300), Rect(499, 379, 216, 166)};
 MatchLayoutType const MATCH_640 = {Point2D(12, 256), 326, Rect(385, 436, 200, 20), Point2D(16, 72), Rect(16, 126, 318, 104), Point2D(16, 235), Rect(385, 270, 200, 200)};
+
+// The size of the stock flags, which the native flags keep when the game's own flag picture cannot be read.
+int const NATIVE_FLAG_WIDTH = 47;
+int const NATIVE_FLAG_HEIGHT = 23;
 
 // The top of the country's text in a Cooperative match at the 800 layout, where a campaign's picture is drawn (LoadProgressManager::Draw, 0x553E54).
 int const COOP_BRIEF_TOP_800 = 124;
@@ -334,6 +343,55 @@ std::string Capitals(std::string const & text)
 		result.append(sequence, UTF8::Encode(code, sequence));
 	}
 	return(result);
+}
+
+
+// True when the modern menu style draws the title bar, progress bars and flags itself, which a mod can turn off.
+bool Native_Bars_Wanted(void)
+{
+	return(!Options.IsClassicMenus && DeploymentConfig.LoadScreenNativeBars);
+}
+
+
+bool Native_Flags_Wanted(void)
+{
+	return(!Options.IsClassicMenus && DeploymentConfig.LoadScreenNativeFlags);
+}
+
+
+// True when a flag file is the game's own, found in its LOCAL archive and not replaced by a mod's copy, which a native flag would hide.
+bool Flag_Is_Stock(char const * name)
+{
+	MixFileClass * mix = NULL;
+	if (name == NULL || !MFCD::Offset(name, NULL, &mix) || mix == NULL || mix->Filename == NULL) {
+		return(false);
+	}
+	std::string const archive(Base_Name(mix->Filename));
+	return(Equals_No_Case(archive, "LOCAL.MIX") || Equals_No_Case(archive, "LOCALMD.MIX"));
+}
+
+
+// The tint a loading screen's text colour scheme goes with.
+LoadNativeUI::Tint Tint_Of_Scheme(std::string const & scheme)
+{
+	if (scheme == "AlliedLoad") {
+		return(LoadNativeUI::Tint::Allied);
+	}
+	return(scheme == "YuriLoad" || scheme == "Purple" ? LoadNativeUI::Tint::Yuri : LoadNativeUI::Tint::Soviet);
+}
+
+
+// The box of a progress bar's outline, centred in a row of the height given and 3 pixels wider than the bar all round.
+Rect Centred_Bar_Box(Rect const & frame, int left, int row_top, int row_height)
+{
+	int const top = row_top + (row_height - (frame.Height + 6)) / 2;
+	return(Rect(left, top, frame.Width + 6, frame.Height + 6));
+}
+
+
+NativePaint::Colour Native_Colour(RGBClass const & color)
+{
+	return(NativePaint::Colour{color.Get_Red(), color.Get_Green(), color.Get_Blue()});
 }
 
 
@@ -1423,10 +1481,17 @@ bool LoadScreenClass::Begin_Campaign(char const * scenario, CCINIClass const * m
 	Rect const art(0, STRIP_HEIGHT, Width, Height - STRIP_HEIGHT * 2);
 	Rect const strip(0, Height - STRIP_HEIGHT, Width, STRIP_HEIGHT);
 
-	ShapeFile const title_bar(small ? "TTLBR640.SHP" : "TTLBR800.SHP");
-	std::unique_ptr<ConvertClass> const title_drawer = Load_Drawer("LDSCRN.PAL", *Backdrop);
-	if (title_bar.Get() != NULL && title_drawer != nullptr) {
-		Draw_Shape(*Backdrop, *title_drawer, title_bar.Get(), 0, title.Top_Left(), Backdrop->Get_Rect(), SHAPE_WIN_REL);
+	// The modern style draws the title bar and the strip itself at the screen's resolution, when it can print the message natively too.
+	std::string const message = ini.Get_String(scenario, "LSLoadMessage");
+	std::string const message_text = message.empty() ? std::string() : Fetch_String_UTF8(message.c_str());
+	bool const native_bars = Native_Bars_Wanted() && LoadNativeUI::Can_Print({message_text});
+
+	if (!native_bars) {
+		ShapeFile const title_bar(small ? "TTLBR640.SHP" : "TTLBR800.SHP");
+		std::unique_ptr<ConvertClass> const title_drawer = Load_Drawer("LDSCRN.PAL", *Backdrop);
+		if (title_bar.Get() != NULL && title_drawer != nullptr) {
+			Draw_Shape(*Backdrop, *title_drawer, title_bar.Get(), 0, title.Top_Left(), Backdrop->Get_Rect(), SHAPE_WIN_REL);
+		}
 	}
 
 	// A mission with no picture returns false here, and Begin then leaves the game's own loading backdrop in place.
@@ -1439,7 +1504,7 @@ bool LoadScreenClass::Begin_Campaign(char const * scenario, CCINIClass const * m
 
 	ShapeFile const strip_art(small ? "SPLDBRS.SHP" : "SPLDBRL.SHP");
 	BarDrawer = Load_Drawer("SPLDBR.PAL", *Backdrop);
-	if (strip_art.Get() != NULL && BarDrawer != nullptr) {
+	if (!native_bars && strip_art.Get() != NULL && BarDrawer != nullptr) {
 		Draw_Shape(*Backdrop, *BarDrawer, strip_art.Get(), 0, strip.Top_Left(), Backdrop->Get_Rect(), SHAPE_WIN_REL);
 	}
 	BarShape = std::make_unique<ShapeFile>("SPLDBR.SHP");
@@ -1461,9 +1526,16 @@ bool LoadScreenClass::Begin_Campaign(char const * scenario, CCINIClass const * m
 	}
 	RGBClass const color = Scheme_Text_Color(Fetch_Scheme_By_Name(scheme.c_str()));
 
-	std::string const message = ini.Get_String(scenario, "LSLoadMessage");
-	if (!message.empty()) {
-		Print_Text(Fetch_String_UTF8(message.c_str()), *Backdrop, title.Top_Left() + Point2D(10, 10), color);
+	Native.Begin(Campaign_Is_Allied(mission) ? LoadNativeUI::Tint::Allied : Tint_Of_Scheme(scheme), native_bars, false, Origin, Shown, Point2D(Width, Height));
+	if (native_bars) {
+		ShapeSet const * bar = BarShape->Get();
+		Rect const frame = bar != NULL ? bar->Get_Rect(0) : Rect(0, 0, small ? 376 : 456, 5);
+		int const row = std::max(frame.Height + 6, Text_Font().Get_Height()) + 4;
+		Native.Print_Text_Natively(true);
+		Native.Set_Title(title, message_text, Native_Colour(color));
+		Native.Set_Strip(strip, Centred_Bar_Box(frame, BarPos.X + 5, BarPos.Y, row));
+	} else if (!message_text.empty()) {
+		Print_Text(message_text, *Backdrop, title.Top_Left() + Point2D(10, 10), color);
 	}
 
 	std::string const briefing = ini.Get_String(scenario, "LSLoadBriefing");
@@ -1631,6 +1703,22 @@ bool LoadScreenClass::Begin_Match(char const * scenario, CCINIClass const * ini,
 		return(custom || fallback == NULL ? std::string() : Fetch_String_UTF8(fallback));
 	};
 
+	// The modern style draws the player rows itself, with their names, when it can print every name natively.
+	bool native_bars = Native_Bars_Wanted();
+	if (native_bars) {
+		std::vector<std::string> names;
+		for (int index = 0; index < std::min(players, Session.Players.Count()); index++) {
+			names.push_back(Session.Shown_Seat_Name(Session.Players[index]));
+		}
+		native_bars = LoadNativeUI::Can_Print(names);
+	}
+	LoadNativeUI::Tint tint = LoadNativeUI::Tint::Allied;
+	if (type != NULL && type->Side != SIDE_FIRST) {
+		tint = type->Side == SIDE_THIRD ? LoadNativeUI::Tint::Yuri : LoadNativeUI::Tint::Soviet;
+	}
+	Native.Begin(tint, native_bars, Native_Flags_Wanted(), Origin, Shown, Point2D(Width, Height));
+	Native.Print_Text_Natively(native_bars);
+
 	std::string const name = label(type != NULL ? type->LoadScreenName : std::string(), stock.Name);
 	int const name_width = Text_Width(name);
 	Point2D const name_at(layout.CountryName.X + layout.CountryName.Width - name_width, layout.CountryName.Y);
@@ -1686,13 +1774,6 @@ void LoadScreenClass::Draw_Preview(void)
 }
 
 
-static Rect Centred_Bar_Box(Rect const & frame, int left, int row_top, int row_height)
-{
-	int const top = row_top + (row_height - (frame.Height + 6)) / 2;
-	return(Rect(left, top, frame.Width + 6, frame.Height + 6));
-}
-
-
 static double Progress_Fraction(ProgressScreenClass const & progress, int index)
 {
 	double fraction = progress.Get_Current_Progress(index);
@@ -1714,12 +1795,25 @@ void LoadScreenClass::Draw_Rows(int players)
 
 	// Every row is laid out for the size of the American flag, whatever flag it shows.
 	FlagType const reference = Load_Flag(FLAGS[0]);
-	int const flag_width = reference.Picture != nullptr ? reference.Picture->Get_Width() : 0;
-	int const flag_height = reference.Picture != nullptr ? reference.Picture->Get_Height() : 0;
+	int const flag_width = reference.Picture != nullptr ? reference.Picture->Get_Width() : (Native.Draws_Flags() ? NATIVE_FLAG_WIDTH : 0);
+	int const flag_height = reference.Picture != nullptr ? reference.Picture->Get_Height() : (Native.Draws_Flags() ? NATIVE_FLAG_HEIGHT : 0);
 	int const font_height = Text_Font().Get_Height();
 
 	Rows = std::min(players, Session.Players.Count());
 	RowHeight = std::max({frame.Height + 6, flag_height, font_height}) + 4;
+
+	// The flag the native drawing gives a player: a stock country's, or the observer's when the game's own art for it is in use.
+	auto Native_Flag_Kind = [&](NodeNameType const * node) {
+		if (!Native.Draws_Flags()) {
+			return(LoadFlags::Kind::Count);
+		}
+		if (node->Player.IsObserver) {
+			return(Flag_Is_Stock("OBSI.PCX") ? LoadFlags::Kind::Observer : LoadFlags::Kind::Count);
+		}
+		int const house = node->Player.House;
+		bool const stock = house >= 0 && house < HouseTypes.Count() && house < (int)ARRAY_SIZE(FLAGS) && HouseTypes[house]->FlagFile.empty();
+		return(stock && Flag_Is_Stock(FLAGS[house]) ? LoadFlags::Kind_Of_Country(house) : LoadFlags::Kind::Count);
+	};
 
 	for (int index = 0; index < Rows; index++) {
 		NodeNameType const * node = Session.Players[index];
@@ -1727,7 +1821,9 @@ void LoadScreenClass::Draw_Rows(int players)
 		int const top = BarPos.Y + RowHeight * index;
 
 		Rect const box = Centred_Bar_Box(frame, BarPos.X + 5, top, RowHeight);
-		Backdrop->Draw_Rect(box, DSurface::Build_Hicolor_Pixel(color));
+		if (!Native.Draws_Bars()) {
+			Backdrop->Draw_Rect(box, DSurface::Build_Hicolor_Pixel(color));
+		}
 
 		char const * flag_name = NULL;
 		if (node->Player.IsObserver) {
@@ -1738,11 +1834,20 @@ void LoadScreenClass::Draw_Rows(int players)
 			flag_name = FLAGS[node->Player.House];
 		}
 		Point2D const flag_at(BarPos.X + frame.Width + 21, top + (RowHeight - flag_height) / 2);
-		Draw_Flag(*Backdrop, flag_at, Load_Flag(flag_name));
+
+		// A stock country's flag is drawn natively; a flag a mod supplies is the mod's own picture, enlarged with the layout.
+		LoadFlags::Kind const kind = Native_Flag_Kind(node);
+		if (kind == LoadFlags::Kind::Count) {
+			Draw_Flag(*Backdrop, flag_at, Load_Flag(flag_name));
+		}
 
 		Point2D const name_at(flag_at.X + flag_width + 10, top + (RowHeight - font_height) / 2);
 		Rect const clip(0, 0, BarPos.X + RowWidth - 3, Height);
-		Print_Text(Session.Shown_Seat_Name(node), *Backdrop, name_at, color, clip);
+		if (!Native.Draws_Bars()) {
+			Print_Text(Session.Shown_Seat_Name(node), *Backdrop, name_at, color, clip);
+		}
+		Native.Add_Row(Rect(BarPos.X, top + 1, RowWidth, RowHeight - 2), box, Rect(flag_at.X, flag_at.Y, flag_width, flag_height), kind,
+			Rect(name_at.X, top, clip.Width - name_at.X, RowHeight), Session.Shown_Seat_Name(node), Native_Colour(color));
 	}
 }
 
@@ -1766,7 +1871,7 @@ void LoadScreenClass::Draw_Progress(ProgressScreenClass const & progress)
 
 void LoadScreenClass::Draw_Campaign_Progress(ProgressScreenClass const & progress)
 {
-	if (BarDrawer == nullptr) {
+	if (BarDrawer == nullptr && !Native.Draws_Bars()) {
 		return;
 	}
 
@@ -1783,8 +1888,9 @@ void LoadScreenClass::Draw_Campaign_Progress(ProgressScreenClass const & progres
 	Rect const strip(0, Height - STRIP_HEIGHT, Width, STRIP_HEIGHT);
 	Screen->Blit_From(strip, *Backdrop, strip);
 
+	Native.Set_Fraction(0, fraction);
 	Rect const bar(at.X, at.Y, (int)(frame.Width * fraction), frame.Height);
-	if (bar.Width > 0) {
+	if (bar.Width > 0 && !Native.Draws_Bars()) {
 		Draw_Shape(*Screen, *BarDrawer, shape, 0, Point2D(0, 0), bar, SHAPE_WIN_REL);
 	}
 	Present(strip);
@@ -1802,11 +1908,11 @@ void LoadScreenClass::Draw_Match_Progress(ProgressScreenClass const & progress)
 
 	for (int index = 0; index < rows; index++) {
 		ColorScheme const * scheme = Player_Scheme(Session.Players[index]);
-		if (scheme == NULL || scheme->Converter == NULL) {
+		double const fraction = Progress_Fraction(progress, index);
+		Native.Set_Fraction(index, fraction);
+		if (Native.Draws_Bars() || scheme == NULL || scheme->Converter == NULL) {
 			continue;
 		}
-
-		double const fraction = Progress_Fraction(progress, index);
 
 		Rect const box = Centred_Bar_Box(frame, BarPos.X + 5, BarPos.Y + RowHeight * index, RowHeight);
 		Rect const bar(box.X + 3, box.Y + 3, (int)(frame.Width * fraction), frame.Height);
@@ -1890,6 +1996,15 @@ void LoadScreenClass::Show_Start_Positions(bool mark_houses)
 
 
 /// <summary>
+/// Describes how the screen's bars and flags are drawn, for the autotests: the style, and the rectangles of the pieces at the screen's resolution.
+/// </summary>
+std::string LoadScreenClass::Native_Report(void) const
+{
+	return(Active ? (Native.Is_Enabled() ? Native.Describe() : std::string("bars=original flags=original text=bitmap")) : std::string("inactive"));
+}
+
+
+/// <summary>
 /// Takes the loading screen down and releases its art. The hidden surface keeps the last picture.
 /// </summary>
 void LoadScreenClass::End(void)
@@ -1900,6 +2015,7 @@ void LoadScreenClass::End(void)
 	BarShape.reset();
 	BarDrawer.reset();
 	Rows = 0;
+	Native.Reset();
 	Preview.reset();
 	SidesPicture.reset();
 	Sides_Kind = SidesType::None;
@@ -1920,5 +2036,6 @@ void LoadScreenClass::Present(Rect const & area)
 {
 	Blit_Smooth(*HiddenSurface, Origin, Shown, *Screen, area);
 	Draw_Hires_Picture(area);
+	Native.Draw(*HiddenSurface, area);
 	Update_Visible_Surface();
 }

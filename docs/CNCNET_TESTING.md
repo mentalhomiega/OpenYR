@@ -93,6 +93,30 @@ The script refuses to run when the destination exists and is not empty, when it 
 
 We tested the script against a scratch copy with the text files of the client folder and zero-byte stand-ins for three binaries. The install's 302 file hashes matched before and after every run. We have not run it against the full 2.5 GB install, and we have not started the client from its output.
 
+## Testing the host controls and the ignore list
+
+These tests never touch the live CnCNet network. They run the game's own lobby against `scripts/cncnet_irc_standin.py`, a small
+IRC server on 127.0.0.1 that supports `KICK`, `MODE +k +l +i +o +b` and the room bots below. Start it on a free port with the
+build id the game logs on its "[CnCNet] Room build id" line; `--guest-chat` makes the guest bot say one line in each room it
+joins, so there is something to hide:
+
+```
+python scripts/cncnet_irc_standin.py --port 16690 --bots 3 --game-version 9.3.5 --openyr-build "<build id>" --room-password test --guest-chat "hello from the guest"
+```
+
+Run each script with `-Menus` and `-Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16690"`.
+All of them are `; Manual:` scripts because they need the stand-in started by hand; regress skips them. The code behind them
+has unit tests in `tests/cncnet/cncnettest.cpp` (`Test_Host_Controls`, `Test_Auto_Start`, `Test_Ignore`), which run in CTest.
+
+| Script | What it checks |
+| --- | --- |
+| `cncnet-host-tools.txt` | Hosts a room; the guest bot joins. Ban removes it (the stand-in log shows MODE +b, then KICK) and it stays out after its next try; Lock and Unlock show in the room and the game list; the Auto-start box can be ticked. |
+| `cncnet-host-autostart.txt` | Hosts a room with Auto-start on; when the guest is ready the match starts without pressing Go. Needs `MatchArguments=-AUTOTEST=<child script>` in the settings. |
+| `cncnet-ignore.txt` | Ignores a lobby user and a room guest: their chat is hidden, the list file holds the nick, Unignore shows the chat again. |
+
+The stand-in also lets a test see what the game sent: `--log FILE` writes each line to and from every client, so a `MODE #... +b nick!*@*`
+or `MODE ... +i` line proves the host used the chat network's own commands.
+
 ## Updater
 
 The client checks its installed files at start. The `version` file lists each installed file with a hash, including `Resources/ClientDefinitions.ini`, `INI/MPMaps.ini` and the lobby configs. An edited `ClientDefinitions.ini` no longer matches its entry, so an update would write the stock copy back. `OpenYRGame.exe` is not in the list.

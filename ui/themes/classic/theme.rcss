@@ -843,7 +843,7 @@ body[data-model="cncnetlobby"] .col-status
 	width: 70dp;
 }
 
-body[data-model="cncnetlobby"] #userside, body[data-model="cncnetlobby"] #whisper
+body[data-model="cncnetlobby"] #userside, body[data-model="cncnetlobby"] #whisper, body[data-model="cncnetlobby"] #ignore
 {
 	width: 120dp;
 }

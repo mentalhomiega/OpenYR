@@ -5,6 +5,7 @@ opents_add_test(CnCNetTest
         cncnet/ircmessage.cpp
         cncnet/ircclient.cpp
         cncnet/cncnetgame.cpp
+        cncnet/cncnetignore.cpp
         cncnet/cncnetlobby.cpp
         cncnet/cncnetroom.cpp
         cncnet/cncnetsha1.cpp
@@ -25,6 +26,7 @@ add_executable(CnCNetProbe
     ${CMAKE_SOURCE_DIR}/code/cncnet/ircmessage.cpp
     ${CMAKE_SOURCE_DIR}/code/cncnet/ircclient.cpp
     ${CMAKE_SOURCE_DIR}/code/cncnet/cncnetgame.cpp
+    ${CMAKE_SOURCE_DIR}/code/cncnet/cncnetignore.cpp
     ${CMAKE_SOURCE_DIR}/code/cncnet/cncnetlobby.cpp
     ${CMAKE_SOURCE_DIR}/code/cncnet/cncnetsession.cpp
     ${CMAKE_SOURCE_DIR}/code/cncnet/cncnettext.cpp

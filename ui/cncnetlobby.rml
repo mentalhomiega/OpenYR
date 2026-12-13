@@ -53,8 +53,9 @@
 				<div id="userside">
 					<p id="usercount">{{usercount}}</p>
 					<div id="users" class="list"><div class="rows">
-						<div class="item" data-for="u : users" data-class-selected="u.selected" data-event-click="queue('user', it_index)" data-event-dblclick="queue('whisper', it_index)">{{u.mark}}{{u.name}}</div>
+						<div class="item" data-for="u : users" data-class-selected="u.selected" data-class-ignored="u.ignored" data-event-click="queue('user', it_index)" data-event-dblclick="queue('whisper', it_index)">{{u.mark}}<span class="uname">{{u.name}}</span><span class="tag" data-if="u.ignored"> (ignored)</span></div>
 					</div></div>
+					<button id="ignore" data-class-disabled="!canignore" tip="Hide the chat of the selected player in the lobby and in rooms, or show it again. The list is kept between sessions." data-event-click="queue('ignore', -1)">{{ignorelabel}}</button>
 					<button id="whisper" data-class-disabled="!canwhisper" tip="Open a private conversation with the selected player (or double-click a name)" data-event-click="queue('whisper', -1)">Message</button>
 				</div>
 			</div>

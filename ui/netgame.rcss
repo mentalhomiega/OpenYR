@@ -383,6 +383,44 @@
 	white-space: pre-line;
 }
 
+/* The room's own controls, in a strip under the chat where a CnCNet room has them: the host's Ban, Lock and Auto-start, and
+   everyone's Ignore. The chat is shorter by the strip's height. */
+#tools
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	left: 27dp;
+	top: 296dp;
+	width: 385dp;
+	height: 24dp;
+}
+
+#tools > *
+{
+	position: relative;
+	left: auto;
+	top: auto;
+	flex: none;
+}
+
+#tools button
+{
+	width: 62dp;
+	height: 22dp;
+	margin: 0 4dp 0 0;
+	padding: 0;
+	font-size: 11dp;
+}
+
+#tools #ignore { width: 70dp; }
+
+#tools #autostart { margin-right: 8dp; font-size: 11dp; white-space: nowrap; }
+
+#tools #lockstate { font-size: 11dp; white-space: nowrap; }
+
+.tools.teams #chat { height: 70dp; }
+
 #kick
 {
 	left: 27dp;

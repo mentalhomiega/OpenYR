@@ -31,6 +31,7 @@ set(DRAW_ONLY_FILES
     "code/hdrcolour.cpp"       # colour transfer curves
     "code/hud.cpp"             # interface drawing
     "code/laser.cpp"           # laser beam drawing
+    "code/loadscreenflags.cpp" # flag drawing on the loading screen
     "code/nettiming.cpp"       # network timing statistics
     "code/playercolor.cpp"     # player colour remaps
     "code/ringglow.cpp"        # glow texture

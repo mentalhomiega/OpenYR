@@ -141,6 +141,8 @@ void DeploymentConfigClass::Read_Mod_INI(INIClass const & ini)
 	LoadScreenFillBlur = std::clamp(ini.Get_Int("LoadScreen", "SideFillBlur", LoadScreenFillBlur), 1, 25);
 	LoadScreenFillBrightness = std::clamp(ini.Get_Int("LoadScreen", "SideFillBrightness", LoadScreenFillBrightness), 0, 100);
 	LoadScreenHiRes = ini.Get_Bool("LoadScreen", "HiResPictures", LoadScreenHiRes);
+	LoadScreenNativeBars = ini.Get_Bool("LoadScreen", "NativeBars", LoadScreenNativeBars);
+	LoadScreenNativeFlags = ini.Get_Bool("LoadScreen", "NativeFlags", LoadScreenNativeFlags);
 	if (ini.Is_Present("Missions", "Progress")) {
 		MissionProgress = ini.Get_Bool("Missions", "Progress", true);
 	}
