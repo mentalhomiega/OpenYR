@@ -1016,6 +1016,8 @@ void MapClass::Set_Map_Dimensions(Rect const & rect, bool reset_cells, int cell_
 			}
 		}
 	}
+	// Lifting the objects above may have asked the cell filters, which the new cells make stale again.
+	Invalidate_Cell_Occupancy();
 
 	if (!reset_cells) {
 		Reset_Iterator();
@@ -1065,6 +1067,7 @@ void MapClass::Set_Map_Dimensions(Rect const & rect, bool reset_cells, int cell_
 			}
 			cptr = Iterate();
 		}
+		Invalidate_Cell_Occupancy();
 
 		for (WAYPOINT const waypoint : Scen->Placed_Waypoints()) {
 			Scen->Set_Waypoint(waypoint, Scen->Get_Waypoint_Cell(waypoint) + cell);
@@ -1122,6 +1125,7 @@ void MapClass::Set_Map_Dimensions(Rect const & rect, bool reset_cells, int cell_
 				}
 			}
 		}
+		Invalidate_Cell_Occupancy();
 
 		Reset_Iterator();
 		cptr = Iterate();
