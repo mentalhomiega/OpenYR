@@ -51,6 +51,7 @@
 #include "cell.h"
 #include "cellspread.h"
 #include "dbgprint.h"
+#include "envswitch.h"
 #include "globals.h"
 #include "gmmath.h"
 #include "goptions.h"
@@ -86,6 +87,8 @@
 #include "mph.hh"
 
 #include <algorithm>
+#include <cstdint>
+#include <optional>
 #include <vector>
 #include <windef.h>
 
@@ -265,12 +268,18 @@ static void Collect_Flying_Hits(Coord const & coord, Cell const & cell, WarheadT
 }
 
 
+static bool Blast_Reduces_Ore(OverlayTypeClass const * optr, WarheadTypeClass const * warhead, bool dochainreaction)
+{
+	return(optr->IsChainReaction && (!optr->IsTiberium || warhead->IsTiberiumDestroyer) && dochainreaction);
+}
+
+
 // Ore and walls in the cell take their share of the blast.
 static void Damage_Overlay_In_Reach(CellClass * cptr, int strength, WarheadTypeClass const * warhead, bool dochainreaction)
 {
 	if (cptr->Overlay != OVERLAY_NONE) {
 		OverlayTypeClass const * optr = OverlayTypes[cptr->Overlay];
-		if (optr->IsChainReaction && (!optr->IsTiberium || warhead->IsTiberiumDestroyer) && dochainreaction) {
+		if (Blast_Reduces_Ore(optr, warhead, dochainreaction)) {
 			cptr->Reduce_Tiberium(strength / 10);
 		}
 		if (optr->IsWall) {
@@ -287,6 +296,83 @@ static void Damage_Overlay_In_Reach(CellClass * cptr, int strength, WarheadTypeC
 }
 
 
+namespace
+{
+
+// The cells around a blast that have an occupier at the blast's level, or an overlay the blast can reduce or a
+// veinhole monster, read row by row. A blast gives no cell either, so a cell without a mark has nothing for the
+// blast when its turn comes. OPENYR_SPREAD_CHECK=1 reads every cell passed over and logs
+// "CELL SPREAD CHECK DIFFERENCE" for one that has.
+class BlastCellMarks
+{
+	public:
+		BlastCellMarks(Cell const & centre, int radius, bool isbridge, WarheadTypeClass const * warhead, bool dochainreaction) :
+			Centre(centre),
+			Radius(radius),
+			Size(2 * radius + 1),
+			IsBridge(isbridge),
+			Warhead(warhead),
+			IsChainReaction(dochainreaction)
+		{
+			Bits.assign(((std::size_t)Size * Size + 63) / 64, 0);
+			for (int y = std::max(centre.Y - radius, 0); y <= std::min(centre.Y + radius, MAP_CELL_H - 1); y++) {
+				for (int x = std::max(centre.X - radius, 0); x <= std::min(centre.X + radius, MAP_CELL_W - 1); x++) {
+					if (Map.In_Radar(Cell(x, y)) && Has_Something(Cell(x, y))) {
+						std::size_t const bit = Bit_Of(x - centre.X, y - centre.Y);
+						Bits[bit >> 6] |= std::uint64_t(1) << (bit & 63);
+					}
+				}
+			}
+		}
+
+		// offset is at most Radius cells from the centre on each axis.
+		bool Is_Marked(Cell const & offset) const
+		{
+			std::size_t const bit = Bit_Of(offset.X, offset.Y);
+			bool const marked = (Bits[bit >> 6] >> (bit & 63)) & 1;
+			if (!marked && Is_Checked() && Map.In_Radar(Centre + offset) && Has_Something(Centre + offset)) {
+				DebugString("CELL SPREAD CHECK DIFFERENCE at %d,%d frame %d\n", Centre.X + offset.X, Centre.Y + offset.Y, Frame);
+			}
+			return(marked);
+		}
+
+	private:
+		std::size_t Bit_Of(int x, int y) const { return((std::size_t)(y + Radius) * Size + (x + Radius)); }
+
+		static bool Is_Checked(void)
+		{
+			static bool const checked = Environment_Is_Set("OPENYR_SPREAD_CHECK");
+			return(checked);
+		}
+
+		bool Has_Something(Cell const & cell) const
+		{
+			CellClass const & cellref = Map[cell];
+			if (cellref.Cell_Occupier(IsBridge) != NULL) {
+				return(true);
+			}
+			if (cellref.Overlay == OVERLAY_NONE) {
+				return(false);
+			}
+			OverlayTypeClass const * optr = OverlayTypes[cellref.Overlay];
+			return(optr->IsWall || optr->IsVeinholeMonster || Blast_Reduces_Ore(optr, Warhead, IsChainReaction));
+		}
+
+		Cell Centre;
+		int Radius;
+		int Size;
+		bool IsBridge;
+		WarheadTypeClass const * Warhead;
+		bool IsChainReaction;
+		// Kept between blasts so that a blast allocates nothing; only the logic thread makes blasts.
+		static std::vector<std::uint64_t> Bits;
+};
+
+std::vector<std::uint64_t> BlastCellMarks::Bits;
+
+}
+
+
 // Adds the occupiers and veinhole monsters of every cell in reach to hits. A pinpoint blast on an Iron Curtained one sets curtain_hit.
 static void Collect_Cell_Hits(Coord const & coord, int strength, TechnoClass * source, WarheadTypeClass const * warhead, bool dochainreaction, HouseClass const * spare_infantry_of, Cell const & cell, bool pinpoint, bool isbridge, std::vector<BlastHit> & hits, bool & curtain_hit)
 {
@@ -295,10 +381,17 @@ static void Collect_Cell_Hits(Coord const & coord, int strength, TechnoClass * s
 
 	// The table ends at CELL_SPREAD_MAX cells, which is as far as Yuri's Revenge lets a blast reach. Ares has no
 	// such limit, so a larger CellSpread goes on over the cells past the table, by the table's distance rule.
-	std::vector<CellSpread::Extra> const & beyond = CellSpread::Cells_Beyond_Table((int)(warhead->CellSpread + 0.99f));
+	int const beyond_radius = (int)(warhead->CellSpread + 0.99f);
+	std::vector<CellSpread::Extra> const & beyond = CellSpread::Cells_Beyond_Table(beyond_radius);
+	std::optional<BlastCellMarks> marks;
+	if (!beyond.empty()) {
+		marks.emplace(cell, beyond_radius, isbridge, warhead, dochainreaction);
+	}
 
 	for (int index = 0; index < count + (int)beyond.size(); index++) {
-		Cell const where = cell + (index < count ? Cell_Spread_Offset(index) : Cell(beyond[index - count].X, beyond[index - count].Y));
+		Cell const offset = index < count ? Cell_Spread_Offset(index) : Cell(beyond[index - count].X, beyond[index - count].Y);
+		if (index >= count && !marks->Is_Marked(offset)) continue;
+		Cell const where = cell + offset;
 		if (!Map.In_Radar(where)) continue;
 		CellClass * cptr = &Map[where];
 
