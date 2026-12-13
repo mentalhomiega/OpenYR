@@ -19,7 +19,7 @@ namespace PixelScale {
 
 namespace {
 
-// How many times the flat art is doubled before it is averaged down to the size asked for.
+// How many times the art is doubled before it is averaged down to the size asked for.
 int const DOUBLINGS = 3;
 
 // The pixels as one number each, so that two are compared at once. A clear pixel is zero whatever colour it held.
@@ -73,23 +73,6 @@ std::vector<std::uint32_t> Doubled_Pixels(std::vector<std::uint32_t> const & sou
 }
 
 
-// For each pixel, 1 when it is flat art: clear, or the colour of a pixel beside, above or below it.
-std::vector<float> Flat_Map(std::vector<std::uint32_t> const & pixels, int width, int height)
-{
-	std::vector<float> flat((std::size_t)width * height, 0.0f);
-	for (int y = 0; y < height; y++) {
-		for (int x = 0; x < width; x++) {
-			std::uint32_t const here = pixels[(std::size_t)y * width + x];
-			bool const matched = here == 0
-				|| (x > 0 && pixels[(std::size_t)y * width + x - 1] == here) || (x + 1 < width && pixels[(std::size_t)y * width + x + 1] == here)
-				|| (y > 0 && pixels[(std::size_t)(y - 1) * width + x] == here) || (y + 1 < height && pixels[(std::size_t)(y + 1) * width + x] == here);
-			flat[(std::size_t)y * width + x] = matched ? 1.0f : 0.0f;
-		}
-	}
-	return(flat);
-}
-
-
 // The span of source pixels one pixel of the result covers along one axis, and how much of the first and the last it takes.
 struct Span {
 	int First;
@@ -111,26 +94,6 @@ std::vector<Span> Spans(int source, int target)
 		span.LastShare = end - span.Last;
 	}
 	return(spans);
-}
-
-
-// Where a pixel of the result lies between the centres of two source pixels along one axis.
-struct Tap {
-	int Low;
-	int High;
-	float HighShare;
-};
-
-std::vector<Tap> Taps(int source, int target)
-{
-	std::vector<Tap> taps(target);
-	for (int index = 0; index < target; index++) {
-		float const at = std::clamp((index + 0.5f) * source / target - 0.5f, 0.0f, source - 1.0f);
-		taps[index].Low = (int)at;
-		taps[index].High = std::min(taps[index].Low + 1, source - 1);
-		taps[index].HighShare = at - taps[index].Low;
-	}
-	return(taps);
 }
 
 }
@@ -157,17 +120,28 @@ Image Doubled(Image const & source)
 }
 
 
+Image Repeated(Image const & source, int times)
+{
+	if (source.Is_Empty() || times <= 0) {
+		return(Image());
+	}
+	Image result = Blank(source.Width * times, source.Height * times);
+	for (int y = 0; y < result.Height; y++) {
+		for (int x = 0; x < result.Width; x++) {
+			std::memcpy(&result.Rgba[((std::size_t)y * result.Width + x) * 4], &source.Rgba[((std::size_t)(y / times) * source.Width + x / times) * 4], 4);
+		}
+	}
+	return(result);
+}
+
+
 Image Enlarged(Image const & source, int width, int height)
 {
 	if (source.Is_Empty() || width <= 0 || height <= 0) {
 		return(Image());
 	}
 
-	std::vector<std::uint32_t> const pixels = Packed(source);
-	std::vector<float> const flat = Flat_Map(pixels, source.Width, source.Height);
-	bool const shaded = std::find(flat.begin(), flat.end(), 0.0f) != flat.end();
-
-	std::vector<std::uint32_t> sharp = pixels;
+	std::vector<std::uint32_t> sharp = Packed(source);
 	int sharp_width = source.Width;
 	int sharp_height = source.Height;
 	for (int round = 0; round < DOUBLINGS; round++) {
@@ -178,8 +152,6 @@ Image Enlarged(Image const & source, int width, int height)
 
 	std::vector<Span> const across = Spans(sharp_width, width);
 	std::vector<Span> const down = Spans(sharp_height, height);
-	std::vector<Tap> const tap_across = Taps(source.Width, width);
-	std::vector<Tap> const tap_down = Taps(source.Height, height);
 
 	Image result = Blank(width, height);
 	for (int y = 0; y < height; y++) {
@@ -203,35 +175,9 @@ Image Enlarged(Image const & source, int width, int height)
 			if (sum[3] <= 0.0f || weight <= 0.0f) {
 				continue;
 			}
-			float colour[3] = {sum[0] / sum[3], sum[1] / sum[3], sum[2] / sum[3]};
-
-			// Shaded art is blended between the four source pixels around instead, as far as those are not flat.
-			if (shaded) {
-				Tap const & tx = tap_across[x];
-				Tap const & ty = tap_down[y];
-				float smooth[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-				float flatness = 0.0f;
-				for (int corner = 0; corner < 4; corner++) {
-					std::size_t const index = (std::size_t)((corner & 2) ? ty.High : ty.Low) * source.Width + ((corner & 1) ? tx.High : tx.Low);
-					float const share = ((corner & 2) ? ty.HighShare : 1.0f - ty.HighShare) * ((corner & 1) ? tx.HighShare : 1.0f - tx.HighShare);
-					std::uint32_t const pixel = pixels[index];
-					float const solid = (float)(pixel >> 24) * share;
-					smooth[0] += (float)((pixel >> 16) & 255) * solid;
-					smooth[1] += (float)((pixel >> 8) & 255) * solid;
-					smooth[2] += (float)(pixel & 255) * solid;
-					smooth[3] += solid;
-					flatness += flat[index] * share;
-				}
-				if (smooth[3] > 0.0f) {
-					for (int index = 0; index < 3; index++) {
-						colour[index] = colour[index] * flatness + smooth[index] / smooth[3] * (1.0f - flatness);
-					}
-				}
-			}
-
 			unsigned char * out = &result.Rgba[((std::size_t)y * width + x) * 4];
 			for (int index = 0; index < 3; index++) {
-				out[index] = (unsigned char)std::clamp((int)(colour[index] + 0.5f), 0, 255);
+				out[index] = (unsigned char)std::clamp((int)(sum[index] / sum[3] + 0.5f), 0, 255);
 			}
 			out[3] = (unsigned char)std::clamp((int)(sum[3] / weight + 0.5f), 0, 255);
 		}

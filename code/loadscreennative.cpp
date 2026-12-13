@@ -165,9 +165,21 @@ void LoadNativeUI::Set_Fraction(int row, double fraction)
 }
 
 
+// How many screen pixels wide and high each pixel of a flag is drawn: the whole number nearest the layout's scale, the smaller
+// of two equally near, so that every pixel of the flag is the same size.
+int LoadNativeUI::Flag_Times(void) const
+{
+	return(std::max(1, (int)std::ceil(Scale() - 0.5f)));
+}
+
+
+// The part of the screen a row's flag is drawn on, centred on the place the layout gives it.
 Rect LoadNativeUI::Flag_Box(Row const & row) const
 {
-	return(To_Screen(Rect(row.FlagAt.X, row.FlagAt.Y, row.Flag.Width, row.Flag.Height)));
+	Rect const place = To_Screen(Rect(row.FlagAt.X, row.FlagAt.Y, row.Flag.Width, row.Flag.Height));
+	int const width = row.Flag.Width * Flag_Times();
+	int const height = row.Flag.Height * Flag_Times();
+	return(Rect(place.X + (place.Width - width) / 2, place.Y + (place.Height - height) / 2, width, height));
 }
 
 
@@ -322,11 +334,10 @@ void LoadNativeUI::Draw_Row(Painter & painter, Rect const & clip, Row & row)
 	}
 
 	if (Flags && !row.Flag.Is_Empty()) {
-		Rect const box = Flag_Box(row);
 		if (row.FlagShown.Is_Empty()) {
-			row.FlagShown = PixelScale::Enlarged(row.Flag, box.Width, box.Height);
+			row.FlagShown = PixelScale::Repeated(row.Flag, Flag_Times());
 		}
-		NativePaint::Draw_Image(painter, clip, box.Top_Left(), row.FlagShown);
+		NativePaint::Draw_Image(painter, clip, Flag_Box(row).Top_Left(), row.FlagShown);
 	}
 
 	if (Bars) {
