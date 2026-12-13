@@ -122,8 +122,8 @@ void GpuMap_Set_Union_Shadows(bool union_shadows);
 // True when the renderer is running and can draw map passes.
 bool GpuMap_Supported(void);
 
-// With group (GpuBlitGrouping=yes), a pass with voxel parts draws the blits that share a program and state together
-// where that leaves the picture unchanged, instead of in the order they were recorded.
+// With group (GpuBlitGrouping=yes), a pass draws the blits that share a program and state together where that
+// leaves the picture unchanged, instead of in the order they were recorded.
 void GpuMap_Set_Blit_Grouping(bool group);
 
 // With batch (GpuVoxelBatching=yes), the voxel blits of a pass that follow each other and take the same render state

@@ -932,6 +932,85 @@ Structures spend their time as follows, measured after the changes with temporar
 
 Still open on 2026-12-04, as shares of logic: on ETOTAL the clock reads of recording (roughly 8%), the ring walk (4%), `Update_Radar_Position` and the shroud lookups under it (3%), and `BuildingClass::Overpowerer_Count` (1%; 4% on coop_awither, a pass over every soldier for each structure that is off or short of power). On coop_paradoxPVP: path searches (2.3 ms a frame) and the sorted insert into the map layers for each new animation (2.5%). The removal broadcasts of cloaking units and soldiers (about 60,000 in 8,000 frames) went to the referrer lists on 2026-12-06 ([Referrer lists](#referrer-lists)).
 
+## A set of scenes at a 4K map view, December 2026
+
+On 2026-12-13 we timed nine scenes under the conditions of the headline: 3840x2160 map view at the furthest zoom a
+player can reach (`ZoomOutView=4K`), no input, hidden window, no frame limit, one draw for each game frame, default
+settings (`GpuRender=yes`, `GpuVoxels=no`) unless the row says otherwise. Each mission is timed over frames 1,400 to
+4,000, the c_battlecity skirmish (five computer players) over frames 5,000 to 9,000 and the octagonymega skirmish
+(seven computer players) over frames 9,000 to 13,000. Three to six other games and compilers ran on the PC during
+these runs, so the times are higher than the ones in [PERF_REWORKS.md](PERF_REWORKS.md) and two runs of one build
+differ by up to 15%. The build before and the build after ran in turn, twice each; the table gives the mean of the
+two. Times are ms a game frame. Present is part of the draw, and the upload is part of the present. The worst 1% is
+the median of the 99th percentiles that `perfoverlay report` logs for each five seconds.
+
+| Scene | Build | Frames a second | Frame | Logic | Draw | Present | Upload | Worst 1% |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Mental Omega Epsilon 22 "Unthinkable" (ETOTAL), the headline | before | 152 | 6.63 | 3.13 | 3.10 | 1.12 | 0.54 | 12.2 |
+| | after | 162 | 6.23 | 3.16 | 2.66 | 0.66 | 0.40 | 11.3 |
+| The same, `GpuVoxels=yes` | before | 151 | 6.62 | 3.15 | 3.06 | 1.11 | 0.64 | 13.3 |
+| | after | 166 | 6.11 | 2.89 | 2.84 | 1.02 | 0.58 | 12.1 |
+| Mental Omega skirmish c_battlecity, five computer players | before | 493 | 2.05 | 0.62 | 1.30 | 0.52 | 0.25 | 4.1 |
+| | after | 531 | 1.89 | 0.60 | 1.16 | 0.41 | 0.22 | 3.8 |
+| Mental Omega Special Ops "Time Capsule" (FCAPSULE), large and dark | before | 150 | 6.74 | 4.55 | 1.60 | 0.57 | 0.28 | 45.5 |
+| | after | 162 | 6.17 | 4.07 | 1.51 | 0.46 | 0.26 | 14.4 |
+| Mental Omega FBEYOND, the mission with the most ships | before | 338 | 2.97 | 1.43 | 1.36 | 0.50 | 0.25 | 4.9 |
+| | after | 364 | 2.75 | 1.36 | 1.21 | 0.40 | 0.23 | 5.1 |
+| Mental Omega ENIGHT, a night mission | before | 281 | 3.59 | 1.63 | 1.64 | 0.60 | 0.31 | 6.3 |
+| | after | 293 | 3.41 | 1.64 | 1.45 | 0.40 | 0.26 | 5.9 |
+| Mental Omega skirmish octagonymega, seven computer players | before | 464 | 2.16 | 1.13 | 0.79 | 0.28 | 0.17 | 4.1 |
+| | after | 466 | 2.17 | 1.12 | 0.80 | 0.29 | 0.17 | 4.4 |
+| Stock Allied mission 7 (ALL07SMD) | before | 982 | 1.03 | 0.26 | 0.70 | 0.30 | 0.17 | 1.8 |
+| | after | 1,050 | 0.96 | 0.24 | 0.65 | 0.28 | 0.16 | 1.7 |
+| Stock Soviet mission 7 (SOV07TMD) | before | 795 | 1.27 | 0.49 | 0.67 | 0.28 | 0.16 | 2.3 |
+| | after | 791 | 1.26 | 0.49 | 0.67 | 0.28 | 0.16 | 2.1 |
+
+The `GpuVoxels=yes` row, octagonymega and the two stock missions are not touched by the two changes below; their
+differences are the spread between runs. No run logged a GPU pass fallback, and no pass was refused because its
+voxel layers did not fit the model store.
+
+The `hash` lines (one every 30 frames) of the four runs of each scene are the same.
+
+### Draw calls of a pass without GPU voxels
+
+A pass without GPU voxel parts drew its blits in recorded order, so each object's shadow and body ended a run of
+quads: 1,043 quad draw calls a pass on ETOTAL against 72 with `GpuVoxels=yes`. About 60% of the present was the
+submission of those draw calls. Every pass now gathers its blits by program and state (`GpuBlitGrouping`,
+[GPU_MAP.md](GPU_MAP.md)), which leaves about 61 quad draw calls a pass on ETOTAL. The present fell from 1.12 to 0.66
+ms there, and by 0.10 to 0.20 ms on c_battlecity, FCAPSULE, FBEYOND and ENIGHT. The order itself costs about 0.08 ms a
+pass on ETOTAL (`Gpu_Blit_Order`, 11% of the present that is left).
+
+The `gpucheck` step on ETOTAL (27 passes at frames 1,500, 2,500 and 3,500 onward) gives at most 2 steps of difference
+from the software picture in every pass with the blits gathered. Window pictures at frames 1,501, 1,504, 2,501 and
+3,513 are the same with `GpuBlitGrouping=yes` and `no`. `tests/autotest/gpu-blit-grouping.txt` counts the quad draw
+calls of a pass of tanks and riflemen: 29 with the key on, 102 with it off.
+
+With `GpuBlitGrouping=no` the `gpucheck` step reports 4 of the 27 passes far from the software picture (up to 64,600
+pixels, 63 steps) while the window pictures of those frames match. We have not found the cause; it is in what the
+check replays in recorded order.
+
+### Blasts with a very large cell spread
+
+FCAPSULE has warheads with `CellSpread=225`. Each blast of one built the list of the cells beyond the spread table
+again, about 165,000 cells sorted by distance, which took 42 to 55 ms about twice a second.
+`CellSpread::Cells_Beyond_Table` now keeps the list of each radius, and `Collect_Cell_Hits` reads it in place. The
+worst 1% of frames on FCAPSULE fell from 45.5 to 14.4 ms. The slow frames that are left spend their time in the loop
+of `Collect_Cell_Hits` over those cells.
+
+### Where the headline frame goes now
+
+Samples of the main thread on ETOTAL with `GpuVoxels=no` before the two changes put 47% of a frame in the logic, 30%
+in the draw without the present, 17% in the present and 6% between the timed parts. Open on 2026-12-13:
+
+- Software voxel bodies drawn without the cache, about 0.3 ms a draw: the Mental Omega plane types with
+  `DisableVoxelCache=yes` are rendered afresh on every draw.
+- Target scans, 28% of the logic.
+- The chopped products and sums of `Gamemd_Length_2D` and `Gamemd_Length_3D` call the C library's `fma`, about 5% of
+  the logic on ETOTAL and 7% on FCAPSULE. A whole-number path gave the same hashes but no gain we could measure
+  under the load of that day, so it is not in the build.
+- Between the timed parts: `RenderScene_Fill`, `LayerClass::Sort` (about 0.09 ms) and the deferred deletions.
+
+
 ## Build variants
 
 We measured four other ways to build the Release game against the plain 32-bit Release of the same source
