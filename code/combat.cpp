@@ -87,8 +87,8 @@
 #include "mph.hh"
 
 #include <algorithm>
+#include <bit>
 #include <cstdint>
-#include <optional>
 #include <vector>
 #include <windef.h>
 
@@ -301,8 +301,9 @@ namespace
 
 // The cells around a blast that have an occupier at the blast's level, or an overlay the blast can reduce or a
 // veinhole monster, read row by row. A blast gives no cell either, so a cell without a mark has nothing for the
-// blast when its turn comes. OPENYR_SPREAD_CHECK=1 reads every cell passed over and logs
-// "CELL SPREAD CHECK DIFFERENCE" for one that has.
+// blast when its turn comes. OPENYR_SPREAD_CHECK=1 walks every cell beyond the spread table and logs
+// "CELL SPREAD CHECK DIFFERENCE" for an unmarked one that has something, or when the marked cells do not come
+// in the order of that walk.
 class BlastCellMarks
 {
 	public:
@@ -316,8 +317,12 @@ class BlastCellMarks
 		{
 			Bits.assign(((std::size_t)Size * Size + 63) / 64, 0);
 			for (int y = std::max(centre.Y - radius, 0); y <= std::min(centre.Y + radius, MAP_CELL_H - 1); y++) {
-				for (int x = std::max(centre.X - radius, 0); x <= std::min(centre.X + radius, MAP_CELL_W - 1); x++) {
-					if (Map.In_Radar(Cell(x, y)) && Has_Something(Cell(x, y))) {
+				int radar_first;
+				int radar_last;
+				Map.Radar_Span(y, radar_first, radar_last);
+				int const last = std::min({centre.X + radius, MAP_CELL_W - 1, radar_last});
+				for (int x = std::max({centre.X - radius, 0, radar_first}); x <= last; x++) {
+					if (Has_Something(Cell(x, y))) {
 						std::size_t const bit = Bit_Of(x - centre.X, y - centre.Y);
 						Bits[bit >> 6] |= std::uint64_t(1) << (bit & 63);
 					}
@@ -325,13 +330,25 @@ class BlastCellMarks
 			}
 		}
 
-		// offset is at most Radius cells from the centre on each axis.
-		bool Is_Marked(Cell const & offset) const
+		// The offsets of the marked cells that CellSpread::Cells_Beyond_Table lists for the radius, in its order.
+		// The list is kept between blasts and is good until the next call.
+		std::vector<CellSpread::Extra> const & Marked_Beyond_Table(void) const
 		{
-			std::size_t const bit = Bit_Of(offset.X, offset.Y);
-			bool const marked = (Bits[bit >> 6] >> (bit & 63)) & 1;
-			if (!marked && Is_Checked() && Map.In_Radar(Centre + offset) && Has_Something(Centre + offset)) {
-				DebugString("CELL SPREAD CHECK DIFFERENCE at %d,%d frame %d\n", Centre.X + offset.X, Centre.Y + offset.Y, Frame);
+			static std::vector<CellSpread::Extra> marked;
+			marked.clear();
+			for (std::size_t word = 0; word < Bits.size(); word++) {
+				for (std::uint64_t left = Bits[word]; left != 0; left &= left - 1) {
+					std::size_t const bit = word * 64 + std::countr_zero(left);
+					int const x = (int)(bit % Size) - Radius;
+					int const y = (int)(bit / Size) - Radius;
+					if (CellSpread::Is_Beyond_Table(x, y, Radius)) {
+						marked.push_back({x, y});
+					}
+				}
+			}
+			CellSpread::Sort_Nearest_First(marked);
+			if (Is_Checked()) {
+				Check_Against_Walk(marked);
 			}
 			return(marked);
 		}
@@ -343,6 +360,25 @@ class BlastCellMarks
 		{
 			static bool const checked = Environment_Is_Set("OPENYR_SPREAD_CHECK");
 			return(checked);
+		}
+
+		// Walks every cell beyond the spread table in its order, as a blast did before it took the marked cells alone.
+		void Check_Against_Walk(std::vector<CellSpread::Extra> const & marked) const
+		{
+			std::size_t next = 0;
+			bool same = true;
+			for (CellSpread::Extra const & offset : CellSpread::Cells_Beyond_Table(Radius)) {
+				std::size_t const bit = Bit_Of(offset.X, offset.Y);
+				if ((Bits[bit >> 6] >> (bit & 63)) & 1) {
+					same = same && next < marked.size() && marked[next].X == offset.X && marked[next].Y == offset.Y;
+					next++;
+				} else if (Map.In_Radar(Centre + Cell(offset.X, offset.Y)) && Has_Something(Centre + Cell(offset.X, offset.Y))) {
+					DebugString("CELL SPREAD CHECK DIFFERENCE at %d,%d frame %d\n", Centre.X + offset.X, Centre.Y + offset.Y, Frame);
+				}
+			}
+			if (!same || next != marked.size()) {
+				DebugString("CELL SPREAD CHECK DIFFERENCE in the order of %d marked cells at %d,%d frame %d\n", (int)marked.size(), Centre.X, Centre.Y, Frame);
+			}
 		}
 
 		bool Has_Something(Cell const & cell) const
@@ -381,16 +417,14 @@ static void Collect_Cell_Hits(Coord const & coord, int strength, TechnoClass * s
 
 	// The table ends at CELL_SPREAD_MAX cells, which is as far as Yuri's Revenge lets a blast reach. Ares has no
 	// such limit, so a larger CellSpread goes on over the cells past the table, by the table's distance rule.
+	// Of those cells only the ones that have something for the blast are visited, in the same order.
 	int const beyond_radius = (int)(warhead->CellSpread + 0.99f);
-	std::vector<CellSpread::Extra> const & beyond = CellSpread::Cells_Beyond_Table(beyond_radius);
-	std::optional<BlastCellMarks> marks;
-	if (!beyond.empty()) {
-		marks.emplace(cell, beyond_radius, isbridge, warhead, dochainreaction);
-	}
+	static std::vector<CellSpread::Extra> const none_beyond;
+	std::vector<CellSpread::Extra> const & beyond = beyond_radius > CELL_SPREAD_MAX
+		? BlastCellMarks(cell, beyond_radius, isbridge, warhead, dochainreaction).Marked_Beyond_Table() : none_beyond;
 
 	for (int index = 0; index < count + (int)beyond.size(); index++) {
 		Cell const offset = index < count ? Cell_Spread_Offset(index) : Cell(beyond[index - count].X, beyond[index - count].Y);
-		if (index >= count && !marks->Is_Marked(offset)) continue;
 		Cell const where = cell + offset;
 		if (!Map.In_Radar(where)) continue;
 		CellClass * cptr = &Map[where];
