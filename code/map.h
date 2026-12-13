@@ -46,6 +46,9 @@
 #include "speed.hh"
 #include "zone.hh"
 
+#include <algorithm>
+#include <bit>
+
 class AbstractClass;
 class ObjectClass;
 class HouseClass;
@@ -127,6 +130,13 @@ class MapClass: public GScreenClass
 			int const x = cell.X;
 			int const y = cell.Y;
 			return(x + y > PlayRect.Width && x - y < PlayRect.Width && y - x < PlayRect.Width && x + y <= PlayRect.Width + 2 * PlayRect.Height);
+		}
+		// The first and last In_Radar cell of a row or column, by its other coordinate. In_Radar treats X and Y
+		// alike, so line is the Y of a row or the X of a column. first is above last when the line has none.
+		void Radar_Span(int line, int & first, int & last) const
+		{
+			first = std::max(PlayRect.Width - line, line - PlayRect.Width) + 1;
+			last = std::min(PlayRect.Width + line - 1, PlayRect.Width + 2 * PlayRect.Height - line);
 		}
 		bool In_Radar(Coord const & coord) const;
 		void Place_Down(Cell const & cell, ObjectClass * object);
@@ -626,10 +636,14 @@ Cell Off_Map_Cell_Logic_Location(void);
 
 // Cell occupancy filter for area scans. A clear bit means the map holds a cell at that location and the
 // cell has no occupier on the ground or on a bridge. A set bit says nothing: the cell must be read.
+// CellOccupancyBits has the bits of a row side by side and CellOccupancyColumnBits those of a column, so
+// Next_Cell_May_Be_Occupied walks either a word at a time.
 // Any code that fills or removes a slot of Map.Array, or copies one cell over another, must call
 // Invalidate_Cell_Occupancy. OPENYR_OCCUPANCY_CHECK=1 reads every cell a scan skips and logs
-// "CELL OCCUPANCY CHECK DIFFERENCE" for one that is missing or occupied.
+// "CELL OCCUPANCY CHECK DIFFERENCE" for one that is missing or occupied. It also compares the cells a ring
+// scan takes from the two bitmaps with the cell-by-cell walk and logs "RING WALK CHECK DIFFERENCE".
 extern unsigned CellOccupancyBits[MAP_CELL_TOTAL / 32];
+extern unsigned CellOccupancyColumnBits[MAP_CELL_TOTAL / 32];
 extern bool IsCellOccupancyStale;
 extern bool IsCellOccupancyChecked;
 
@@ -643,6 +657,8 @@ inline void Note_Cell_Occupied(Cell const & cell)
 	unsigned const slot = (unsigned)(cell.X + cell.Y * MAP_CELL_H);
 	if (slot < MAP_CELL_TOTAL) {
 		CellOccupancyBits[slot >> 5] |= 1u << (slot & 31);
+		unsigned const column_slot = (unsigned)(cell.Y + cell.X * MAP_CELL_W);
+		CellOccupancyColumnBits[column_slot >> 5] |= 1u << (column_slot & 31);
 	}
 }
 
@@ -651,6 +667,25 @@ inline bool Cell_May_Be_Occupied(Cell const & cell)
 {
 	unsigned const slot = (unsigned)(cell.X + cell.Y * MAP_CELL_H);
 	return(slot >= MAP_CELL_TOTAL || (CellOccupancyBits[slot >> 5] & (1u << (slot & 31))) != 0);
+}
+
+// The first position from first to last along a line whose cell may be occupied, or last + 1 when the filter
+// knows them all to be empty. The line is row Y when by_column is false and column X when it is true, and it
+// must lie on the map array from first to last. Call Refresh_Cell_Occupancy before the first call of a scan.
+inline int Next_Cell_May_Be_Occupied(bool by_column, int line, int first, int last)
+{
+	static_assert(MAP_CELL_W == MAP_CELL_H);
+	unsigned const * const bits = by_column ? CellOccupancyColumnBits : CellOccupancyBits;
+	int position = first;
+	while (position <= last) {
+		unsigned const slot = (unsigned)(line * MAP_CELL_W + position);
+		unsigned const word = bits[slot >> 5] >> (slot & 31);
+		if (word != 0) {
+			return(std::min(position + std::countr_zero(word), last + 1));
+		}
+		position += 32 - (int)(slot & 31);
+	}
+	return(last + 1);
 }
 
 void Refresh_Cell_Occupancy(void);

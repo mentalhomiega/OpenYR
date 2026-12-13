@@ -162,6 +162,7 @@
 #include "ccrand.h"
 #include "custompalette.h"
 #include "empulse.h"
+#include "envswitch.h"
 #include "objectkeyrules.h"
 #include "cell.h"
 #include "custompalette.h"
@@ -249,6 +250,7 @@
 #include <cstring>
 #include <intrin.h>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 CDTimerClass<FrameTimerClass> TechnoClass::ActionLineTimer;
@@ -2626,6 +2628,40 @@ bool TechnoClass::Is_Repelled_Civilian(TechnoClass const * object) const
 }
 
 
+namespace
+{
+
+// The object whose target scan is under way and whether its weapons heal. A scan only reads the scanner, so
+// Combat_Damage gives one answer for all of it.
+struct TargetScanState
+{
+	TechnoClass const * Scanner = NULL;
+	bool Heals = false;
+};
+
+TargetScanState CurrentTargetScan;
+
+class TargetScanScope
+{
+	public:
+		explicit TargetScanScope(TechnoClass const * scanner) : Outer(CurrentTargetScan)
+		{
+			CurrentTargetScan = TargetScanState{ scanner, scanner->Combat_Damage() < 0 };
+		}
+		~TargetScanScope() { CurrentTargetScan = Outer; }
+
+	private:
+		TargetScanState Outer;
+};
+
+bool Weapons_Heal(TechnoClass const * techno)
+{
+	return(techno == CurrentTargetScan.Scanner ? CurrentTargetScan.Heals : techno->Combat_Damage() < 0);
+}
+
+}
+
+
 bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const
 {
 	/*
@@ -2697,11 +2733,11 @@ bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int r
 	**	only consider it a target if it's injured.
 	*/
 	if (!IsBerzerk && !TClass->IsAttackFriendlies && House->Is_Ally(object)) {
-		if (Combat_Damage() < 0 || engineer) {
+		if (Weapons_Heal(this) || engineer) {
 			if (object->HealthRatio == Rule->ConditionGreen) {
 				return(false);
 			}
-			if (Combat_Damage() < 0) {
+			if (Weapons_Heal(this)) {
 				if (object->RTTI == RTTI_AIRCRAFT) {
 					if (object->HeightAGL > 0) {
 						return(false);
@@ -3197,7 +3233,7 @@ bool TechnoClass::Evaluate_Cell(ThreatType method, int mask, Cell const & cell, 
 		if (tentative != this) {
 			tech = Dynamic_Cast<TechnoClass *>((ObjectClass *)tentative);
 			if (tech) {
-				if (Combat_Damage() < 0) {
+				if (Weapons_Heal(this)) {
 					if (tech->HealthRatio < Rule->ConditionGreen && House->Is_Ally(tech)) break;
 				} else {
 					bool const ally = House->Is_Ally(tech);
@@ -3406,14 +3442,15 @@ AbstractClass * TechnoClass::Greatest_Threat_Scan(ThreatType method, Coord const
 	**	Hack for dogs, 'cause they can only consider infantrymen to be a
 	**	threat.  Medics also.
 	*/
+	TargetScanScope const scan_scope(this);
 	if (RTTI == RTTI_INFANTRY) {
-		if (Combat_Damage() < 0) {
+		if (Weapons_Heal(this)) {
 			method = ThreatType(Heal_Threats()|(method & (THREAT_RANGE|THREAT_AREA)));
 		} else if (((InfantryClass *)this)->Class->IsEngineer) {
 			method = ThreatType(method & ~(THREAT_INFANTRY|THREAT_VEHICLES));
 		}
 	} else if (RTTI == RTTI_UNIT) {
-		if (Combat_Damage() < 0) {
+		if (Weapons_Heal(this)) {
 			method = ThreatType(Heal_Threats()|(method & (THREAT_RANGE|THREAT_AREA)));
 		}
 	}
@@ -3453,7 +3490,7 @@ AbstractClass * TechnoClass::Greatest_Threat_Scan(ThreatType method, Coord const
 		**	BG: Miserable hack to get the stupid doctor to actually do area
 		**	guarding.
 		*/
-		if (Combat_Damage() < 0 && CurrentMission == MISSION_GUARD) {
+		if (Weapons_Heal(this) && CurrentMission == MISSION_GUARD) {
 			range = CELL_LEPTON * 2;
 		}
 
@@ -3575,8 +3612,11 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 		Perf_Count(PERF_COUNT_SCANS_RING);
 	}
 	PerfScope ring_scope(PERF_FRAME_THREAT_RING);
-	// Evaluate_Just_Cell values walls only for a computer house at a wall-destroying difficulty.
-	bool const walls_count = !House->Is_Human_Player() && Rule->Diff[House->Difficulty].IsWallDestroyer;
+	// Evaluate_Just_Cell values walls only for a computer house at a wall-destroying difficulty, and only for a
+	// first weapon that damages walls on the ground.
+	bool const walls_count = !House->Is_Human_Player() && Rule->Diff[House->Difficulty].IsWallDestroyer
+		&& PrimaryWeapon != NULL && PrimaryWeapon->WarheadPtr != NULL && PrimaryWeapon->WarheadPtr->IsWallDestroyer
+		&& (PrimaryWeapon->Bullet == NULL || PrimaryWeapon->Bullet->IsAntiGround);
 	// Evaluates one ring cell: its occupant, then the cell as a wall while no object has been found.
 	// Evaluate_Cell finds nothing in a cell with no occupier, so an empty cell is not passed to it.
 	// The occupancy filter skips the read of a cell it knows to be empty.
@@ -3585,23 +3625,26 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 		int Cells = 0;
 		~RingCellCount() { Perf_Count(PERF_COUNT_RING_CELLS, Cells); }
 	} visited;
+	auto Visit_Cell_Occupiers = [&](Cell const & newcell) {
+		CellClass const & cellref = Map[newcell];
+		bool const occupied = cellref.Cell_Occupier(false) != NULL || cellref.Cell_Occupier(true) != NULL;
+		if (!occupied) {
+			Note_Cell_Read_Empty(newcell);
+		} else if (Evaluate_Cell(method, mask, newcell, range, &object, value, zone)) {
+			if (object != NULL && (!onlyenemy || object->House->HeapID == House->Enemy) &&
+			(!(method & THREAT_ALLIES) || House->Is_Ally(object->House))) {
+				if (bestval < value) {
+					bestobject = object;
+					bestval = value;
+				}
+			}
+		}
+	};
 	auto Visit_Ring_Cell = [&](Cell const & newcell) {
 		if (Map.In_Radar(newcell)) {
 			visited.Cells++;
 			if (Cell_May_Be_Occupied(newcell)) {
-				CellClass const & cellref = Map[newcell];
-				bool const occupied = cellref.Cell_Occupier(false) != NULL || cellref.Cell_Occupier(true) != NULL;
-				if (!occupied) {
-					Note_Cell_Read_Empty(newcell);
-				} else if (Evaluate_Cell(method, mask, newcell, range, &object, value, zone)) {
-					if (object != NULL && (!onlyenemy || object->House->HeapID == House->Enemy) &&
-					(!(method & THREAT_ALLIES) || House->Is_Ally(object->House))) {
-						if (bestval < value) {
-							bestobject = object;
-							bestval = value;
-						}
-					}
-				}
+				Visit_Cell_Occupiers(newcell);
 			} else if (IsCellOccupancyChecked) {
 				Check_Cell_Skipped_Empty(newcell);
 			}
@@ -3615,22 +3658,81 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 		}
 	};
 
+	/*
+	 * Visits the cells of two opposite sides of the box that the filter does not know to be empty, in the order
+	 * Visit_Ring_Cell would be called for them: by position along the sides, the near side's cell before the
+	 * far side's. The sides are rows near_line and far_line, or columns when by_column is set.
+	 */
+	auto Walk_Ring_Sides = [&](bool by_column, int near_line, int far_line, int first, int last, auto && visit) {
+		int const lines[2] = {near_line, far_line};
+		int ends[2];
+		int next[2];
+		for (int side = 0; side < 2; side++) {
+			int radar_first;
+			int radar_last;
+			Map.Radar_Span(lines[side], radar_first, radar_last);
+			int const begin = std::max(first, radar_first);
+			ends[side] = std::min(last, radar_last);
+			visited.Cells += std::max(ends[side] - begin + 1, 0);
+			next[side] = begin <= ends[side] ? Next_Cell_May_Be_Occupied(by_column, lines[side], begin, ends[side]) : ends[side] + 1;
+		}
+		while (next[0] <= ends[0] || next[1] <= ends[1]) {
+			int const side = next[0] <= ends[0] && (next[1] > ends[1] || next[0] <= next[1]) ? 0 : 1;
+			visit(by_column ? Cell(lines[side], next[side]) : Cell(next[side], lines[side]));
+			next[side] = Next_Cell_May_Be_Occupied(by_column, lines[side], next[side] + 1, ends[side]);
+		}
+	};
+	auto Walk_Ring_By_Sides = [&](int radius, auto && visit) {
+		Walk_Ring_Sides(false, cell.Y - radius, cell.Y + radius, cell.X - radius, cell.X + radius, visit);
+		Walk_Ring_Sides(true, cell.X - radius, cell.X + radius, cell.Y - radius + 1, cell.Y + radius - 1, visit);
+	};
+	auto Walk_Ring_By_Cells = [&](int radius, auto && visit) {
+		for (int x = -radius; x <= radius; x++) {
+			visit(cell + Cell(x, -radius));
+			visit(cell + Cell(x, radius));
+		}
+		for (int y = -(radius-1); y < radius; y++) {
+			visit(cell + Cell(-radius, y));
+			visit(cell + Cell(radius, y));
+		}
+	};
+	// With OPENYR_OCCUPANCY_CHECK=1 every ring is walked cell by cell, after a comparison with the walk by sides.
+	auto Check_Ring_By_Sides = [&](int radius) {
+		static std::vector<Cell> by_sides_cells;
+		static std::vector<Cell> by_cells_cells;
+		by_sides_cells.clear();
+		by_cells_cells.clear();
+		int const counted_before = visited.Cells;
+		Walk_Ring_By_Sides(radius, [&](Cell const & newcell) { by_sides_cells.push_back(newcell); });
+		int const counted_by_sides = visited.Cells - counted_before;
+		visited.Cells = counted_before;
+		int counted_by_cells = 0;
+		Walk_Ring_By_Cells(radius, [&](Cell const & newcell) {
+			if (Map.In_Radar(newcell)) {
+				counted_by_cells++;
+				if (Cell_May_Be_Occupied(newcell)) {
+					by_cells_cells.push_back(newcell);
+				}
+			}
+		});
+		if (counted_by_sides != counted_by_cells || by_sides_cells != by_cells_cells) {
+			DebugString("RING WALK CHECK DIFFERENCE at %d,%d radius %d frame %d\n", cell.X, cell.Y, radius, Frame);
+		}
+	};
+	// Without walls to value or skipped cells to check, only the cells the filter leaves need a visit.
+	bool const by_sides = !walls_count && !IsCellOccupancyChecked;
+
 	for (int radius = 0; scan_cells && radius < crange; radius++) {
 
-		/*
-		**	Scan the top and bottom rows of the "box".
-		*/
-		for (int x = -radius; x <= radius; x++) {
-			Visit_Ring_Cell(cell + Cell(x, -radius));
-			Visit_Ring_Cell(cell + Cell(x, radius));
-		}
-
-		/*
-		**	Scan the left and right columns of the "box".
-		*/
-		for (int y = -(radius-1); y < radius; y++) {
-			Visit_Ring_Cell(cell + Cell(-radius, y));
-			Visit_Ring_Cell(cell + Cell(radius, y));
+		bool const on_array = cell.X - radius >= 0 && cell.Y - radius >= 0 && cell.X + radius < MAP_CELL_W && cell.Y + radius < MAP_CELL_H;
+		// The top and bottom rows of the box, then its left and right columns.
+		if (by_sides && on_array) {
+			Walk_Ring_By_Sides(radius, Visit_Cell_Occupiers);
+		} else {
+			if (IsCellOccupancyChecked && on_array) {
+				Check_Ring_By_Sides(radius);
+			}
+			Walk_Ring_By_Cells(radius, Visit_Ring_Cell);
 		}
 
 		/*
@@ -9571,6 +9673,108 @@ void TechnoClass::Techno_Draw_Object(ShapeSet const * shapefile, int shapenum, P
 }
 
 
+namespace
+{
+
+// Lights and places the layers of a voxel body for VoxelDrawSystem::Render.
+void Prepare_Voxel_Body(VoxelDataStruct const & voxeldata, Matrix3D const & matrix, int frame)
+{
+	VoxelLibrary * const voxlib = voxeldata.VoxLib;
+	MotionLibrary * const motlib = voxeldata.MotLib;
+	Matrix3D const viewer_matrix = Rule->VoxelSpecularFromView ? Get_Isometric_View_Matrix() : matrix;
+	VoxelDrawSystem::Precalculate_Light(voxlib, 0, 0, matrix, viewer_matrix, VoxelLightSource, (float)Rule->VoxelSpecularStrength, (float)Rule->VoxelShadeScale);
+	VoxelDrawSystem::Reset();
+
+	Matrix3D layer_matrix = matrix;
+	for (unsigned layer = 0; layer < voxlib->Get_Layer_Count(); layer++) {
+		if (motlib != NULL) {
+			layer_matrix = matrix * motlib->Get_Layer_Matrix(layer, frame);
+		}
+		VoxelDrawSystem::Prep_For_Object(voxlib, layer, 0, VoxelCameraMatrix * layer_matrix);
+	}
+}
+
+
+// A body picture of a type with DisableVoxelCache=yes, found by every input of its rendering. The picture lives in VoxelStaticBuffer.
+struct ExactVoxelPicture
+{
+	GpuVoxelPrepKey Key;
+	// NULL until the same inputs are drawn a second time, so a turning body leaves no pictures behind.
+	StaticBufferClass::Entry * Entry;
+};
+
+std::size_t const EXACT_VOXEL_PICTURE_LIMIT = 4096;
+
+std::unordered_map<std::uint64_t, ExactVoxelPicture> ExactVoxelPictures;
+unsigned ExactVoxelPicturesGeneration = 0;
+
+bool IsExactVoxelChecked = Environment_Is_Set("OPENYR_EXACT_VOXEL_CHECK");
+int ExactVoxelHits = 0;
+int ExactVoxelDifferences = 0;
+
+// Renders the body again and compares it with the picture kept for the same inputs.
+void Check_Exact_Voxel_Picture(StaticBufferClass::Entry const & kept, VoxelDataStruct const & voxeldata, Matrix3D const & matrix, int frame)
+{
+	static StaticBufferClass fresh_buffer(VOXEL_BITMAP_WIDTH * VOXEL_BITMAP_HEIGHT * 2);
+	fresh_buffer.Reset();
+	Prepare_Voxel_Body(voxeldata, matrix, frame);
+	StaticBufferClass::Entry const * const fresh = fresh_buffer.Add(*VoxelDrawSystem::Get_Surface(), VoxelDrawSystem::Render());
+	std::size_t const length = fresh != NULL ? fresh_buffer.Used() - sizeof(StaticBufferClass::Entry) : 0;
+	bool const same = fresh != NULL && fresh->X == kept.X && fresh->Y == kept.Y && fresh->Width == kept.Width && fresh->Height == kept.Height
+		&& (length == 0 || (VoxelStaticBuffer.Contains(kept.Data + length - 1) && std::memcmp(fresh->Data, kept.Data, length) == 0));
+	if (!same) {
+		ExactVoxelDifferences++;
+		DebugString("EXACT VOXEL CHECK DIFFERENCE frame %d\n", Frame);
+	}
+}
+
+// Returns the record of key, or NULL when key was not drawn since the pictures were last discarded; such a key is noted.
+ExactVoxelPicture * Find_Or_Note_Exact_Voxel_Picture(GpuVoxelPrepKey const & key)
+{
+	if (ExactVoxelPicturesGeneration != ObjectTypeClass::VoxelIndexGeneration) {
+		ExactVoxelPictures.clear();
+		ExactVoxelPicturesGeneration = ObjectTypeClass::VoxelIndexGeneration;
+	}
+	std::uint64_t const hash = GpuDraw_Prep_Key_Hash(key);
+	auto const found = ExactVoxelPictures.find(hash);
+	if (found != ExactVoxelPictures.end()) {
+		if (std::memcmp(&found->second.Key, &key, sizeof(key)) == 0) {
+			return(&found->second);
+		}
+		// Two keys with one hash share the record; the earlier picture stays in the buffer unused.
+		found->second = ExactVoxelPicture{ key, NULL };
+		return(NULL);
+	}
+	if (ExactVoxelPictures.size() >= EXACT_VOXEL_PICTURE_LIMIT) {
+		std::erase_if(ExactVoxelPictures, [](auto const & item) { return(item.second.Entry == NULL); });
+	}
+	if (ExactVoxelPictures.size() < EXACT_VOXEL_PICTURE_LIMIT) {
+		ExactVoxelPictures[hash] = ExactVoxelPicture{ key, NULL };
+	}
+	return(NULL);
+}
+
+}
+
+
+void Exact_Voxel_Check_Set(bool on)
+{
+	IsExactVoxelChecked = on;
+}
+
+
+ExactVoxelStats Exact_Voxel_Stats(void)
+{
+	int kept = 0;
+	if (ExactVoxelPicturesGeneration == ObjectTypeClass::VoxelIndexGeneration) {
+		for (auto const & item : ExactVoxelPictures) {
+			kept += item.second.Entry != NULL ? 1 : 0;
+		}
+	}
+	return(ExactVoxelStats{ kept, ExactVoxelHits, ExactVoxelDifferences });
+}
+
+
 /// <summary>
 /// Draws this object's voxel image.
 /// This routine picks the shape flags that suit the object's current visual character --
@@ -9683,13 +9887,43 @@ void TechnoClass::Draw_Voxel(VoxelDataStruct const & voxeldata, int frame, int k
 			return;
 		}
 		Perf_Count(smoothed ? PERF_COUNT_VOXEL_SMOOTH_MISS : PERF_COUNT_VOXEL_MISS);
-	} else {
+	}
+
+	/*
+	 * TechnoClass::DrawVoxel (0x706640) renders a type with DisableVoxelCache=yes on every draw. A picture
+	 * rendered from the same libraries, frame, matrix and light holds the same pixels, so it is kept from the
+	 * second draw with those inputs. A sinking body is clipped by the render path and is rendered as before.
+	 */
+	ExactVoxelPicture * exact = NULL;
+	bool const exact_wanted = key == -1 && TClass->IsDisableVoxelCache && UseVoxelCache && !GpuDraw_Voxels_Wanted() && !composited_voxel
+		&& !IsSinking && SinkingYOffset <= 0 && voxeldata.VoxLib != NULL;
+	if (exact_wanted) {
+		GpuVoxelPrepKey const exact_key = GpuDraw_Prep_Key(*voxeldata.VoxLib, voxeldata.MotLib, frame, matrix, VoxelLightSource, (float)Rule->VoxelSpecularStrength,
+			(float)Rule->VoxelShadeScale, Rule->VoxelSpecularFromView ? GPU_VOXEL_PREP_BODY_FROM_VIEW : GPU_VOXEL_PREP_BODY);
+		exact = Find_Or_Note_Exact_Voxel_Picture(exact_key);
+		if (exact != NULL && exact->Entry != NULL) {
+			Perf_Count(PERF_COUNT_VOXEL_HIT);
+			ExactVoxelHits++;
+			if (IsExactVoxelChecked) {
+				Check_Exact_Voxel_Picture(*exact->Entry, voxeldata, matrix, frame);
+			}
+			Techno_Blit_Voxel(*exact->Entry, point, cliprect, flags, brightness);
+			note_body(Rect(point.X + exact->Entry->X, point.Y + exact->Entry->Y, exact->Entry->Width, exact->Entry->Height));
+			return;
+		}
+	}
+	if (key == -1) {
 		Perf_Count(PERF_COUNT_VOXEL_UNCACHED);
 	}
 
 	SurfaceRegion region = Techno_Render_Voxel_Object(voxeldata, matrix, point, cliprect, frame, flags, brightness);
 	note_body(Rect(region.Point.X + point.X, region.Point.Y + point.Y, region.Bounds.Width, region.Bounds.Height));
 	UnitCompositeDirtyRect = Union(UnitCompositeDirtyRect, Rect(region.Point.X + point.X, region.Point.Y + point.Y, region.Bounds.Width, region.Bounds.Height));
+
+	// The shared buffer is left at least half free for the keyed pictures, as the turreted vehicle pictures leave it.
+	if (exact != NULL && VoxelStaticBuffer.Used() < VoxelStaticBuffer.Capacity() / 2) {
+		exact->Entry = VoxelStaticBuffer.Add(*VoxelDrawSystem::Get_Surface(), region);
+	}
 
 	if (key == -1) return;
 
@@ -9793,7 +10027,6 @@ bool TechnoClass::Techno_Draw_Cached_Voxel_Shadow(VoxelDataStruct const & voxeld
 /// <returns>Returns with the surface region the object was rendered into.</returns>
 SurfaceRegion TechnoClass::Techno_Render_Voxel_Object(VoxelDataStruct const & voxeldata, Matrix3D const & matrix, Point2D const & point, Rect const & xcliprect, int frame, ShapeFlags_Type flags, int brightness) const
 {
-	Matrix3D mtx = matrix;
 	Matrix3D mtx2 = matrix;
 
 	VoxelLibrary * voxlib = voxeldata.VoxLib;
@@ -9812,17 +10045,7 @@ SurfaceRegion TechnoClass::Techno_Render_Voxel_Object(VoxelDataStruct const & vo
 		prepared = GpuDraw_Find_Prepared(prep_key);
 	}
 	if (prepared == NULL) {
-		Matrix3D viewer_matrix = Rule->VoxelSpecularFromView ? Get_Isometric_View_Matrix() : mtx2;
-		VoxelDrawSystem::Precalculate_Light(voxlib, 0, 0, mtx2, viewer_matrix, VoxelLightSource, (float)Rule->VoxelSpecularStrength, (float)Rule->VoxelShadeScale);
-		VoxelDrawSystem::Reset();
-
-		for (unsigned layer = 0; layer < voxlib->Get_Layer_Count(); layer++) {
-			if (motlib != NULL) {
-				Matrix3D mtx3 = motlib->Get_Layer_Matrix(layer, frame);
-				mtx = mtx2 * mtx3;
-			}
-			VoxelDrawSystem::Prep_For_Object(voxlib, layer, 0, VoxelCameraMatrix * mtx);
-		}
+		Prepare_Voxel_Body(voxeldata, mtx2, frame);
 		if (gpu) {
 			prepared = GpuDraw_Capture_Prepared();
 		}

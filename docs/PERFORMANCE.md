@@ -154,9 +154,9 @@ between two redraws that happen, so a due redraw that is skipped again and again
 |---|---|
 | `objects` | Objects that `Tactical::Draw_Objects` visits, not counting terrain objects |
 | `voxels` | Voxel draws of a body or turret, not counting shadows |
-| `voxel hit`, `voxel miss` | Cache-eligible voxel draws found in or missing from the cache, when the draw is not between game frames |
+| `voxel hit`, `voxel miss` | Cache-eligible voxel draws found in or missing from the cache, when the draw is not between game frames. A draw that uses a [kept picture of a type with `DisableVoxelCache=yes`](#kept-pictures-of-uncached-voxel-types) counts as a hit |
 | `voxel smooth hit`, `voxel smooth miss` | The same, for draws between game frames, where the facing is blended toward the previous frame's |
-| `voxel uncached` | Voxel draws that do not use the cache: aircraft bodies, a body with no cacheable pose (for example tilting), a turret part while its recoil is under way, and types with `DisableVoxelCache=yes` |
+| `voxel uncached` | Voxel draws that do not use the cache: aircraft bodies, a body with no cacheable pose (for example tilting), a turret part while its recoil is under way, and a body of a type with `DisableVoxelCache=yes` that is rendered because no picture is kept for its inputs |
 | `particles` | Particle draws |
 | `paths` | Path searches (`AStarClass::Find_Path`) |
 | `threats` | Target scans (`TechnoClass::Greatest_Threat`), counted at the base class |
@@ -314,7 +314,9 @@ Four environment variables are for development. `OPENYR_PATH_AHEAD=<threads>` ov
   Compare runs with the same setting.
 - The object kinds (`infantry`, `unit`, `building`, `aircraft`, `other`) share one clock read per object: an
   object's time runs from the end of the object before it.
-- The clock is `std::chrono::steady_clock`. On Windows it is the performance counter.
+- The timed phases and the object kinds read the processor's time stamp counter on x64 Windows when the processor
+  reports an invariant one, and `std::chrono::steady_clock` (the performance counter on Windows) otherwise. The length
+  of a tick is measured against the performance counter for 2 ms when recording first starts.
 - Only the phases listed above are timed. Work outside them is not in any phase. To find it, subtract
   the child phases from their parent; `draw.total` also covers the screen copy before the present.
 
@@ -1010,6 +1012,147 @@ in the draw without the present, 17% in the present and 6% between the timed par
   under the load of that day, so it is not in the build.
 - Between the timed parts: `RenderScene_Fill`, `LayerClass::Sort` (about 0.09 ms) and the deferred deletions.
 
+The first three were taken up later that day
+([Voxel pictures, target scans and large blasts](#voxel-pictures-target-scans-and-large-blasts-december-2026)).
+
+
+## Voxel pictures, target scans and large blasts, December 2026
+
+Later on 2026-12-13 we timed the nine scenes of [the set above](#a-set-of-scenes-at-a-4k-map-view-december-2026)
+again, under the same conditions and with the same method, for the changes of this section. Two to five other games
+and compilers ran on the PC during the runs. The build before, a build with only the new clock of the timed phases,
+and the build after ran in turn, twice each. The table gives the mean of the two runs.
+
+| Scene | Build | Frames a second | Frame | Logic | Draw | Present | Upload | Worst 1% |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Mental Omega Epsilon 22 "Unthinkable" (ETOTAL), the headline | before | 169 | 5.91 | 2.99 | 2.52 | 0.63 | 0.38 | 11.2 |
+| | after | 199 | 5.03 | 2.45 | 2.17 | 0.61 | 0.37 | 9.9 |
+| The same, `GpuVoxels=yes` | before | 156 | 6.43 | 3.10 | 2.92 | 1.05 | 0.61 | 12.4 |
+| | after | 187 | 5.40 | 2.33 | 2.69 | 0.96 | 0.55 | 9.8 |
+| Mental Omega skirmish c_battlecity, five computer players | before | 542 | 1.84 | 0.58 | 1.14 | 0.40 | 0.22 | 3.4 |
+| | after | 546 | 1.83 | 0.53 | 1.18 | 0.41 | 0.22 | 3.6 |
+| Mental Omega Special Ops "Time Capsule" (FCAPSULE), large and dark | before | 172 | 5.84 | 3.82 | 1.43 | 0.41 | 0.25 | 13.8 |
+| | after | 199 | 5.02 | 3.10 | 1.34 | 0.38 | 0.23 | 12.3 |
+| Mental Omega FBEYOND, the mission with the most ships | before | 360 | 2.78 | 1.39 | 1.21 | 0.39 | 0.22 | 4.8 |
+| | after | 365 | 2.74 | 1.28 | 1.27 | 0.40 | 0.23 | 4.4 |
+| Mental Omega ENIGHT, a night mission | before | 290 | 3.46 | 1.67 | 1.45 | 0.40 | 0.25 | 6.4 |
+| | after | 325 | 3.12 | 1.42 | 1.39 | 0.38 | 0.24 | 5.4 |
+| Mental Omega skirmish octagonymega, seven computer players | before | 537 | 1.86 | 0.96 | 0.68 | 0.24 | 0.14 | 3.3 |
+| | after | 544 | 1.84 | 0.87 | 0.73 | 0.26 | 0.15 | 3.7 |
+| Stock Allied mission 7 (ALL07SMD) | before | 1,129 | 0.89 | 0.22 | 0.60 | 0.25 | 0.15 | 1.5 |
+| | after | 1,161 | 0.87 | 0.19 | 0.61 | 0.25 | 0.15 | 1.5 |
+| Stock Soviet mission 7 (SOV07TMD) | before | 827 | 1.21 | 0.47 | 0.63 | 0.25 | 0.15 | 2.0 |
+| | after | 881 | 1.14 | 0.40 | 0.63 | 0.25 | 0.15 | 2.0 |
+
+Part of the fall in the logic column is the clock and not the game. The timed phases now read the processor's time
+stamp counter ([Limits](#limits)), which costs less than the performance counter, and a ring scan times each
+occupant it evaluates. That lowers the times a recording shows; with recording off the game reads no clock
+there and gains nothing. The next table separates the two for the logic and for `frame.threat`, in ms a game frame.
+
+| Scene | Logic before | Clock only | After | `frame.threat` before | Clock only | After |
+|---|---:|---:|---:|---:|---:|---:|
+| ETOTAL | 2.99 | 2.87 | 2.45 | 0.85 | 0.77 | 0.51 |
+| ETOTAL, `GpuVoxels=yes` | 3.10 | 2.86 | 2.33 | 0.87 | 0.76 | 0.49 |
+| c_battlecity | 0.58 | 0.56 | 0.53 | 0.07 | 0.06 | 0.05 |
+| FCAPSULE | 3.82 | 3.34 | 3.10 | 0.99 | 0.86 | 0.56 |
+| FBEYOND | 1.39 | 1.28 | 1.28 | 0.34 | 0.28 | 0.20 |
+| ENIGHT | 1.67 | 1.45 | 1.42 | 0.28 | 0.25 | 0.18 |
+| octagonymega | 0.96 | 0.92 | 0.87 | 0.03 | 0.03 | 0.02 |
+| ALL07SMD | 0.22 | 0.20 | 0.19 | 0.02 | 0.02 | 0.01 |
+| SOV07TMD | 0.47 | 0.44 | 0.40 | 0.03 | 0.02 | 0.01 |
+
+Two runs of one build differ by up to 16% under this load, which is more than the clock-only step on most scenes;
+the two runs of FCAPSULE gave 3.53 and 4.10 ms of logic before and 3.00 and 3.20 ms after.
+
+The `hash` lines (one every 30 frames) of the six runs of each scene are the same. No run logged a GPU pass fallback.
+Window pictures of ETOTAL and FCAPSULE at frames 400, 900, 1,500, 2,500 and 3,500 are the same file, byte for byte,
+from the build before and the build after.
+
+### Kept pictures of uncached voxel types
+
+gamemd renders the body of a type with `DisableVoxelCache=yes` on every draw: `TechnoClass::Draw_Voxel` (0x706640)
+uses no cache entry for it. The Mental Omega plane types have the key, and ETOTAL rendered four such bodies a draw,
+about 0.3 ms.
+
+The software path now keeps the picture of such a body, found by every input of its rendering: the voxel and
+animation files, the frame, the matrix, the light direction, `VoxelSpecularStrength`, `VoxelShadeScale` and
+`VoxelSpecularFromView`. The same inputs give the same picture, so what is drawn does not change. The first draw with
+a set of inputs only notes it; the second stores the picture, so a body that turns or banks through a pose once
+leaves nothing behind. A draw that uses a stored picture counts in `voxel hit`.
+
+The pictures are not kept, and the body is rendered as before, in these cases:
+
+- `GpuVoxels=yes`, where the GPU draws the body.
+- A sinking body, which the render path clips.
+- A vehicle drawn into its own composite picture.
+- More than half of the shared picture store is in use.
+- 4,096 pictures are stored. At 4,096 noted sets of inputs, the sets without a stored picture are forgotten first.
+
+The pictures live in the shared store of the voxel cache and are discarded with it.
+
+On ETOTAL `voxel uncached` fell from 4.0 a draw to none and `draw.voxels` from 0.38 to 0.04 ms a draw.
+
+`OPENYR_EXACT_VOXEL_CHECK=1`, or the `exactvoxelcheck` autotest step, renders the body again at every use of a kept
+picture and logs `EXACT VOXEL CHECK DIFFERENCE` when the two differ. ETOTAL and FCAPSULE to frame 4,000 logged none.
+`tests/autotest/voxel-exact-picture.txt` runs six Harriers with the key set under the check.
+
+### Target scan rings
+
+A ring scan visited every cell of each ring and asked the occupancy filter about it, one cell at a time: 92 million
+cells on ETOTAL to frame 4,000. `TechnoClass::Scan_Threats_Ring` now takes the cells of a
+ring that may be occupied straight from the filter, a word of 32 cells at a time (`Next_Cell_May_Be_Occupied`,
+`map.h`). A ring is two rows and two columns, so the filter has a second bitmap with the bits of a column side by
+side (`CellOccupancyColumnBits`). The cells are visited in the order of the old walk: along the two rows, the top
+row's cell before the bottom row's at each place, then the same for the two columns. `MapClass::Radar_Span` gives the
+part of a row or column inside the radar area, so the `ring cells` count is unchanged.
+
+The scan keeps the cell-by-cell walk in two cases: a ring that reaches past the cell array, and a scanner that
+values walls (a computer house at a wall-destroying difficulty whose first weapon damages walls on the ground). No
+scanner on ETOTAL or FCAPSULE valued walls.
+
+A scan also asked for the scanner's weapon damage, to learn whether it heals, up to three times for each candidate.
+It now asks once a scan.
+
+`OPENYR_OCCUPANCY_CHECK=1` walks every ring cell by cell as before, and first compares the cells and the cell count
+that the new walk gives for the ring; a difference logs `RING WALK CHECK DIFFERENCE`. ETOTAL, FCAPSULE and
+c_battlecity logged none, with the same hash lines.
+
+Still in `frame.threat`: the map-wide scans, which run the fire test and the threat value for each candidate, and
+the tests of `Passes_Before_Disguise_Roll` for the occupants a ring scan finds.
+
+### Cells a large blast can affect
+
+A blast with `CellSpread=225` (FCAPSULE) visited about 165,000 cells past the spread table in order of distance, and
+read each one. `Collect_Cell_Hits` (`combat.cpp`) now first reads the square around such a blast row by row and marks
+the cells that have something for it: an occupier at the blast's level, a wall, a veinhole monster, or ore the
+warhead can reduce. The walk in order of distance then skips an unmarked cell without reading it. A blast inside the
+spread table is not changed.
+
+`OPENYR_SPREAD_CHECK=1` reads every skipped cell and logs `CELL SPREAD CHECK DIFFERENCE` for one that has something
+for the blast. FCAPSULE to frame 4,000 logged none.
+
+The slowest logic frame of each second on FCAPSULE had a median of 13.3 and 14.7 ms in the two runs before, 11.1 and
+12.5 ms with the clock alone, and 9.5 and 11.1 ms after. The worst 1% moved less than the spread between runs. Such a
+blast still reads every cell of its square that is on the map for its marks, up to 203,000 cells.
+
+### Whole-number lengths
+
+`Gamemd_Length_2D` and `Gamemd_Length_3D` (`gmmath.cpp`) made their chopped products and sums with the C library's
+`fma`. When every component is below 2^25 in magnitude, the squares and their sum are whole numbers that a 64-bit
+integer holds exactly, so the functions now add them as integers and chop the sum to a single once. Larger components
+take the old path. `tests/gmmath` compares both functions with the old result for 400,000 vectors and the values at
+the limit.
+
+Three runs with and three without the change gave a mean logic time of 2.28 against 2.34 ms on ETOTAL and 2.86
+against 3.07 ms on FCAPSULE, with the same hash lines. Both differences are inside the spread between runs.
+
+### Open after this round
+
+- The map-wide target scans: about 7% of the logic on ETOTAL before this round, in the fire test and threat value of
+  each candidate.
+- On FCAPSULE, the shroud and cloak tests and `Update_Radar_Position` of each object, about 8% of the logic.
+- The marks of a blast with a very large cell spread: one read of each cell of its square.
+- Between the timed parts of a frame: `RenderScene_Fill`, `LayerClass::Sort` and the deferred deletions.
 
 ## Build variants
 

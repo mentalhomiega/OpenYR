@@ -1,0 +1,21 @@
+; A type with DisableVoxelCache=yes is rendered on every draw in gamemd. We keep the picture of a body from the second
+; draw with the same voxel files, frame, matrix and light, and draw the kept picture after that. The overlay
+; voxel-exact-picture.ini sets the key on the Harrier (ORCA). Six Harriers take off, hover, fly across the map and hover
+; again, with exactvoxelcheck on, which renders the body again at each use of a kept picture and compares the two.
+; Expected: each exactvoxels line reads "kept yes used yes differences 0", and no EXACT VOXEL CHECK DIFFERENCE line.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent97 -Script src-agent97/tests/autotest/voxel-exact-picture.txt -Seconds 120 -Filter "AUTOTEST   exactvoxels|EXACT VOXEL|Exception"
+1 view 52 56
+5 art voxel-exact-picture.ini
+5 exactvoxelcheck 1
+10 grantunit ORCA 46 52
+10 grantunit ORCA 48 52
+10 grantunit ORCA 50 52
+10 grantunit ORCA 52 52
+10 grantunit ORCA 54 52
+10 grantunit ORCA 56 52
+100 airborne ORCA
+250 exactvoxels
+300 move ORCA 90 80
+500 view 90 80
+700 exactvoxels
+701 quit

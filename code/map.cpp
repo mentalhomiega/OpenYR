@@ -485,6 +485,7 @@ CellClass & MapClass::Off_Map_Cell(Cell const & cell) const
 
 
 unsigned CellOccupancyBits[MAP_CELL_TOTAL / 32];
+unsigned CellOccupancyColumnBits[MAP_CELL_TOTAL / 32];
 bool IsCellOccupancyStale = true;
 bool IsCellOccupancyChecked = false;
 
@@ -493,6 +494,14 @@ static bool Cell_Slot_Is_Empty(int slot)
 {
 	CellClass const * cell = Map.Array[slot];
 	return(cell != NULL && cell->Cell_Occupier(false) == NULL && cell->Cell_Occupier(true) == NULL);
+}
+
+
+static void Clear_Cell_Occupancy_Bits(unsigned slot)
+{
+	CellOccupancyBits[slot >> 5] &= ~(1u << (slot & 31));
+	unsigned const column_slot = slot / MAP_CELL_H + (slot % MAP_CELL_H) * MAP_CELL_W;
+	CellOccupancyColumnBits[column_slot >> 5] &= ~(1u << (column_slot & 31));
 }
 
 
@@ -509,10 +518,11 @@ void Refresh_Cell_Occupancy(void)
 	IsCellOccupancyChecked = check_env != NULL && check_env[0] == '1';
 
 	std::memset(CellOccupancyBits, 0xFF, sizeof(CellOccupancyBits));
+	std::memset(CellOccupancyColumnBits, 0xFF, sizeof(CellOccupancyColumnBits));
 	int const count = std::min<int>(Map.Array.Length(), MAP_CELL_TOTAL);
 	for (int slot = 0; slot < count; slot++) {
 		if (Cell_Slot_Is_Empty(slot)) {
-			CellOccupancyBits[slot >> 5] &= ~(1u << (slot & 31));
+			Clear_Cell_Occupancy_Bits((unsigned)slot);
 		}
 	}
 }
@@ -525,7 +535,7 @@ void Note_Cell_Read_Empty(Cell const & cell)
 {
 	unsigned const slot = (unsigned)(cell.X + cell.Y * MAP_CELL_H);
 	if (slot < (unsigned)std::min<int>(Map.Array.Length(), MAP_CELL_TOTAL) && Cell_Slot_Is_Empty(slot)) {
-		CellOccupancyBits[slot >> 5] &= ~(1u << (slot & 31));
+		Clear_Cell_Occupancy_Bits(slot);
 	}
 }
 
