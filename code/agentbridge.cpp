@@ -15,6 +15,7 @@
 #include "autotest.h"
 #include "building.h"
 #include "builtype.h"
+#include "bullettype.h"
 #include "cell.h"
 #include "dbgprint.h"
 #include "event.h"
@@ -273,16 +274,31 @@ TechnoClass * Player_Techno(int id)
 std::string Building_Role(BuildingTypeClass const * type);
 std::string Unit_Role(TechnoTypeClass const * type);
 
-// True when one of the type's two weapons takes its target over (a mind controller, as the Yuri Prime and the Yuri clone are).
-bool Takes_Over_Target(TechnoTypeClass const * type)
+// True when a predicate holds for the warhead or the projectile of one of the type's two weapons.
+template<class Test>
+bool Any_Weapon(TechnoTypeClass const * type, Test test)
 {
 	for (int slot = 0; slot < 2; slot++) {
 		WeaponTypeClass const * weapon = type->Weapons[slot].Weapon;
-		if (weapon != NULL && weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsMindControl) {
+		if (weapon != NULL && test(*weapon)) {
 			return(true);
 		}
 	}
 	return(false);
+}
+
+
+// True when one of the type's weapons takes its target over (a mind controller, as the Yuri Prime and the Yuri clone are).
+bool Takes_Over_Target(TechnoTypeClass const * type)
+{
+	return(Any_Weapon(type, [](WeaponTypeClass const & weapon) {return(weapon.WarheadPtr != NULL && weapon.WarheadPtr->IsMindControl);}));
+}
+
+
+// True when one of the type's weapons can hit aircraft.
+bool Hits_Aircraft(TechnoTypeClass const * type)
+{
+	return(Any_Weapon(type, [](WeaponTypeClass const & weapon) {return(weapon.Bullet != NULL && weapon.Bullet->IsAntiAircraft);}));
 }
 
 
@@ -368,6 +384,7 @@ void Add_Options(DynamicVectorClass<T *> & types, char const * class_name, bool 
 		option.Class = class_name;
 		option.Cost = type->Cost_Of(PlayerPtr);
 		option.Role = structure ? Building_Role(reinterpret_cast<BuildingTypeClass const *>(type)) : Unit_Role(type);
+		option.AntiAir = Hits_Aircraft(type);
 		if (FactoryClass * factory = PlayerPtr->Fetch_Factory(type->Fetch_RTTI(), type->Fetch_Heap_ID())) {
 			option.Producing = true;
 			option.Progress = factory->Completion() * 100 / FactoryClass::STEP_COUNT;

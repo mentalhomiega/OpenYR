@@ -236,6 +236,8 @@ struct BuildOption
 	bool Ready = false;
 	// This type is held in its factory, queued, or on hold.
 	bool Producing = false;
+	// One of its weapons can hit aircraft.
+	bool AntiAir = false;
 };
 
 struct TriggerState

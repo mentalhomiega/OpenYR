@@ -86,7 +86,7 @@ An `id` is the number an observation gives an object. It identifies the object f
 | `supers` | The superweapon and special-action cameos the player has: `name`, `ready` (charged and not suspended), `needs_target` (false when a press fires it) and `charge` (0 to 100). |
 | `enemies` | Objects of houses that are not allied with the player and that the player sees clearly now, at most 500: `id`, `type`, `kind`, `house`, `x`, `y`, `hp_percent`. |
 | `allies` | Objects of houses allied with the player that the player sees clearly now (an allied computer house's units and buildings), at most 500, in the shape of `enemies`. A mission fails when one it protects is destroyed, so an agent that guards it reads it here. The player's own objects are in `own`. |
-| `options` | Every type the player may build now, with `class` (structure, vehicle, soldier or aircraft), `cost`, `role`, `progress` (percent, or -1), `ready` (finished and waiting to be placed) and `producing`. |
+| `options` | Every type the player may build now, with `class` (structure, vehicle, soldier or aircraft), `cost`, `role`, `progress` (percent, or -1), `ready` (finished and waiting to be placed), `producing`, and `anti_air` (present and true when a weapon of the type can hit aircraft). |
 | `triggers` | `total` and `sprung` counts, and `new`, the triggers that sprang since the last observation, each with `name`, `given`, `fired`, `first` and `last` frame. With `full`, `all` lists every trigger with its house, whether it is enabled, and its event and action numbers. |
 | `timers` | The mission timer: `left` in frames (-1 when it does not run) and its label text. |
 | `messages` | Mission text shown since the last observation, each as `frame: text`. |

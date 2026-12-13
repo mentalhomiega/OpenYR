@@ -127,6 +127,7 @@ int main()
 	o.Supers.push_back({"NukeSW", false, true, 37});
 	o.Allies.push_back({31, "CADEFN", 'U', "Allies", 20, 21, 55});
 	o.Options.push_back({"GAPOWR", "structure", 800, "power", 40, false, true});
+	o.Options.push_back({"NASAM", "structure", 500, "defense", -1, false, false, true});
 	TriggerState trigger;
 	trigger.Name = "01000001";
 	trigger.Fired = 2;
@@ -167,6 +168,7 @@ int main()
 	Check(obs->Find("supers")->Items.size() == 2 && obs->Find("supers")->Items[0].Find("ready")->Boolean && !obs->Find("supers")->Items[0].Find("needs_target")->Boolean
 		&& obs->Find("supers")->Items[1].Find("charge")->Number == 37, "lists superweapons with their charge");
 	Check(obs->Find("allies")->Items.size() == 1 && obs->Find("allies")->Items[0].Find("type")->String == "CADEFN" && obs->Find("allies")->Items[0].Find("hp_percent")->Number == 55, "lists allied objects");
+	Check(obs->Find("options")->Items[1].Find("anti_air") != nullptr && obs->Find("options")->Items[0].Find("anti_air") == nullptr, "marks a type that hits aircraft");
 	Check(obs->Find("enemies")->Items[0].Find("house")->String == "Soviet" && obs->Find("options")->Items[0].Find("progress")->Number == 40, "lists enemies and build options");
 	Check(obs->Find("triggers")->Find("new")->Items[0].Find("name")->String == "01000001" && obs->Find("triggers")->Find("all")->Items[0].Find("events")->Items.size() == 2, "reports triggers");
 	Check(obs->Find("timers")->Items[0].Find("left")->Number == 900 && obs->Find("messages")->Items[0].String == "100: Hello \"commander\"", "reports timers and messages");

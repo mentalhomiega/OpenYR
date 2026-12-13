@@ -735,7 +735,11 @@ void Write_Observation(JsonWriter & w, Observation const & o)
 	w.Key("options").Begin_Array();
 	for (BuildOption const & option : o.Options) {
 		w.Begin_Object().Field("type", option.Type).Field("class", option.Class).Field("cost", option.Cost).Field("role", option.Role);
-		w.Field("progress", option.Progress).Field("ready", option.Ready).Field("producing", option.Producing).End_Object();
+		w.Field("progress", option.Progress).Field("ready", option.Ready).Field("producing", option.Producing);
+		if (option.AntiAir) {
+			w.Field("anti_air", true);
+		}
+		w.End_Object();
 	}
 	w.End_Array();
 
