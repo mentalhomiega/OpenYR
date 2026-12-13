@@ -292,6 +292,9 @@ struct Observation
 	int PowerDrain = 0;
 	std::vector<OwnObject> Own;
 	std::vector<EnemyObject> Enemies;
+	// Objects of houses allied with the player (a mission's allied computer houses) that the player sees clearly now. Missions often
+	// fail when one of these is destroyed, so an agent that protects them needs to know where they are. The player's own objects are not listed.
+	std::vector<EnemyObject> Allies;
 	std::vector<BuildOption> Options;
 	std::vector<SuperState> Supers;
 	// Structures, soldiers, vehicles and aircraft the player has lost or destroyed, and a score made from them.

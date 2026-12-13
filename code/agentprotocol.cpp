@@ -725,6 +725,13 @@ void Write_Observation(JsonWriter & w, Observation const & o)
 	}
 	w.End_Array();
 
+	w.Key("allies").Begin_Array();
+	for (EnemyObject const & ally : o.Allies) {
+		w.Begin_Object().Field("id", ally.Id).Field("type", ally.Type).Field("kind", Kind_Name(ally.Kind)).Field("house", ally.House);
+		w.Field("x", ally.X).Field("y", ally.Y).Field("hp_percent", ally.HealthPercent).End_Object();
+	}
+	w.End_Array();
+
 	w.Key("options").Begin_Array();
 	for (BuildOption const & option : o.Options) {
 		w.Begin_Object().Field("type", option.Type).Field("class", option.Class).Field("cost", option.Cost).Field("role", option.Role);

@@ -478,20 +478,21 @@ Observation Build_Observation(bool full_triggers, int grid)
 	Add_Own(Infantry, o);
 	Add_Own(Aircraft, o);
 
-	for (int index = 0; index < Technos.Count() && o.Enemies.size() < MAX_ENEMIES; index++) {
+	for (int index = 0; index < Technos.Count() && o.Enemies.size() < MAX_ENEMIES && o.Allies.size() < MAX_ENEMIES; index++) {
 		TechnoClass * techno = Technos[index];
-		if (techno->IsInLimbo || !techno->IsActive || techno->Strength <= 0 || techno->House == PlayerPtr || techno->House->Is_Ally(PlayerPtr)) continue;
+		if (techno->IsInLimbo || !techno->IsActive || techno->Strength <= 0 || techno->House == PlayerPtr) continue;
+		bool const allied = techno->House->Is_Ally(PlayerPtr);
 		Cell const cell = techno->Get_Cell();
 		if (!Map.In_Local_Radar(cell) || !Map[cell].IsVisible[PlayerPtr] || techno->Visual_Character(false) == 5) continue;
-		EnemyObject enemy;
-		enemy.Id = Id_Of(techno);
-		enemy.Type = techno->TClass->Name();
-		enemy.Kind = Kind_Of(techno->RTTI);
-		enemy.House = techno->House->Class->Name();
-		enemy.X = cell.X;
-		enemy.Y = cell.Y;
-		enemy.HealthPercent = techno->TClass->MaxStrength > 0 ? techno->Strength * 100 / techno->TClass->MaxStrength : 100;
-		o.Enemies.push_back(std::move(enemy));
+		EnemyObject object;
+		object.Id = Id_Of(techno);
+		object.Type = techno->TClass->Name();
+		object.Kind = Kind_Of(techno->RTTI);
+		object.House = techno->House->Class->Name();
+		object.X = cell.X;
+		object.Y = cell.Y;
+		object.HealthPercent = techno->TClass->MaxStrength > 0 ? techno->Strength * 100 / techno->TClass->MaxStrength : 100;
+		(allied ? o.Allies : o.Enemies).push_back(std::move(object));
 	}
 
 	Add_Supers(o);
