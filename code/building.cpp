@@ -2047,6 +2047,7 @@ void BuildingClass::AI(void)
 			// Yuri's Revenge has no idle animation for a wall, so rules that name none draw nothing and take no random number (BuildingClass::Update, 0x43FB20).
 			if (Rule->FirestormIdleAnim != NULL && frame != 10 && frame != 5 && Anims[BANIM_SPECIAL_TWO] == NULL && (Scen->RandomNumber() & MAX_FIRESTORM_WALL_FRAMES) == 0) {
 				Anims[BANIM_SPECIAL_TWO] = AnimClass::Held(new AnimClass(Rule->FirestormIdleAnim, PositionCoord - Coord(740,740,0), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER|SHAPE_TRANSLUCENT50), -10), this);
+				Forget_Anim_Writes();
 			}
 		}
 	}
@@ -9886,6 +9887,7 @@ void BuildingClass::Create_Anim(char const * name, BAnimType anim, bool damaged,
 		}
 
 		Anims[anim] = AnimClass::Held(animptr, this);
+		Forget_Anim_Writes();
 
 		// A new animation starts paused, as BuildingClass::PlayAnim (0x451890) does, and faded like the others while a beam holds the structure.
 		animptr->Set_Paused(IsBeingWarpedOut);
@@ -10107,17 +10109,37 @@ void BuildingClass::Set_Anim_Damage_State(bool damaged)
 /// <param name="brightness">The brightness level to draw the animations at.</param>
 void BuildingClass::Set_Anim_Drawer(ConvertClass * drawer, int brightness)
 {
-	bool const palette = Palette_Converter() != NULL;
-	for (int i = 0; i < BANIM_COUNT; i++) {
-		AnimClass * anim = Anims[i];
-		if (anim != NULL) {
-			if (anim->Class->IsShouldUseCellDrawer || palette) {
+	bool const known = AnimWrites.IsDrawerKnown && AnimWrites.Drawer == drawer && AnimWrites.Brightness == brightness;
+	if (!known || Anim_Writes_Checked()) {
+		bool const palette = Palette_Converter() != NULL;
+		for (AnimClass * anim : Anims) {
+			if (anim != NULL && (anim->Class->IsShouldUseCellDrawer || palette)) {
+				if (known && (anim->AlternativeDrawer != drawer || anim->AlternativeBrightness != (unsigned)brightness)) {
+					Log_Anim_Write_Difference("drawer");
+				}
 				anim->AlternativeDrawer = drawer;
 				anim->AlternativeBrightness = brightness;
 			}
-			Set_Anim_Translucency(TranslucencyLevel);
 		}
+		AnimWrites.IsDrawerKnown = true;
+		AnimWrites.Drawer = drawer;
+		AnimWrites.Brightness = brightness;
 	}
+	Set_Anim_Translucency(TranslucencyLevel);
+}
+
+
+// Whether OPENYR_ANIM_WRITE_CHECK=1 has every call write the animations, known value or not.
+bool BuildingClass::Anim_Writes_Checked(void)
+{
+	static bool const checked = Environment_Is_Set("OPENYR_ANIM_WRITE_CHECK");
+	return(checked);
+}
+
+
+void BuildingClass::Log_Anim_Write_Difference(char const * what) const
+{
+	DebugString("ANIM WRITE CHECK DIFFERENCE %s of %s frame %d\n", what, Class->Name(), Frame);
 }
 
 
@@ -10229,12 +10251,22 @@ ConvertClass * BuildingClass::Tinted_Converter(ConvertClass * converter) const
 /// </summary>
 void BuildingClass::Update_Temporal_Anims(void)
 {
+	bool const warped = IsBeingWarpedOut;
+	bool const known = AnimWrites.IsWarpKnown && AnimWrites.IsWarped == warped;
+	if (known && !Anim_Writes_Checked()) {
+		return;
+	}
 	for (AnimClass * anim : Anims) {
 		if (anim != NULL) {
-			anim->Set_Paused(IsBeingWarpedOut);
-			anim->Set_Under_Temporal(IsBeingWarpedOut);
+			if (known && (anim->Is_Paused() != warped || anim->Is_Under_Temporal() != warped)) {
+				Log_Anim_Write_Difference("warp");
+			}
+			anim->Set_Paused(warped);
+			anim->Set_Under_Temporal(warped);
 		}
 	}
+	AnimWrites.IsWarpKnown = true;
+	AnimWrites.IsWarped = warped;
 }
 
 
@@ -10252,11 +10284,20 @@ void BuildingClass::Set_Anim_Translucency(int translucency)
 		trans = 16;
 	}
 
-	for (int i = 0; i < BANIM_COUNT; i++) {
-		if (Anims[i] != NULL) {
-			Anims[i]->TranslucencyLevel = trans;
+	bool const known = AnimWrites.IsTranslucencyKnown && AnimWrites.Translucency == trans;
+	if (known && !Anim_Writes_Checked()) {
+		return;
+	}
+	for (AnimClass * anim : Anims) {
+		if (anim != NULL) {
+			if (known && anim->TranslucencyLevel != trans) {
+				Log_Anim_Write_Difference("translucency");
+			}
+			anim->TranslucencyLevel = trans;
 		}
 	}
+	AnimWrites.IsTranslucencyKnown = true;
+	AnimWrites.Translucency = trans;
 }
 
 
@@ -12202,6 +12243,7 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(PadPassFrame);
 	if (stream.Is_Loading()) {
 		IsShieldTinted = false;
+		Forget_Anim_Writes();
 	}
 }
 
@@ -12952,6 +12994,7 @@ void BuildingClass::Update_FS_Wall_State(void)
 	} else if (Rule->FirestormActiveAnim != NULL) {
 		Anims[BANIM_SPECIAL_ONE] = AnimClass::Held(new AnimClass(Rule->FirestormActiveAnim, PositionCoord - Coord(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2, 0), 1, 0, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), -10), this);
 		Anims[BANIM_SPECIAL_ONE]->IsFogged = IsFogged;
+		Forget_Anim_Writes();
 	}
 
 	if (active) {
