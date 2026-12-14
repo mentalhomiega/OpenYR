@@ -1305,6 +1305,174 @@ Less time here needs fewer candidates, which is the candidate index of
 - An autotest run logs every trigger that springs. FCAPSULE springs about 16 a frame, and the log lines are 1.6% of
   its logic time in these measurements. A player's game does not write them.
 
+## Animation writes, cell marks and allied candidates, December 2026
+
+A fourth round on 2026-12-14 took the first three open items of
+[the section above](#jumpjet-claims-shroud-tests-and-blast-walks-december-2026). Samples of the main thread gave
+these shares of the logic samples before the round:
+
+| What | ETOTAL | FCAPSULE |
+|---|---:|---:|
+| Ring scans: `Evaluate_Cell`, and the walk of the cells itself | 12.8% together | 13.8%, 4.1% |
+| `BuildingClass::Animation_AI` | 5.2% | 7.6% |
+| `BuildingClass::AI` itself, mostly `Update_Temporal_Anims` | | 4.4% |
+| `TechnoClass::Update_Radar_Position` | | 6.5% |
+| `CellClass::Is_Cloaked` | 3.0% | 3.9% |
+
+We timed the nine scenes of [the set above](#a-set-of-scenes-at-a-4k-map-view-december-2026) again under the same
+conditions and with the same method. The build before and the build after ran in turn, twice each, with at most one
+other game on the PC. The table gives the mean of the two runs.
+
+| Scene | Build | Frames a second | Frame | Logic | Draw | Present | Upload | Worst 1% |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Mental Omega Epsilon 22 "Unthinkable" (ETOTAL), the headline | before | 225 | 4.44 | 2.07 | 2.01 | 0.58 | 0.36 | 8.3 |
+|  | after | 249 | 4.02 | 1.72 | 1.94 | 0.56 | 0.34 | 7.6 |
+| The same, `GpuVoxels=yes` | before | 195 | 5.17 | 2.13 | 2.67 | 0.98 | 0.56 | 9.3 |
+|  | after | 188 | 5.32 | 2.00 | 2.92 | 1.07 | 0.61 | 9.5 |
+| Mental Omega skirmish c_battlecity, five computer players | before | 568 | 1.77 | 0.49 | 1.16 | 0.41 | 0.23 | 3.4 |
+|  | after | 555 | 1.80 | 0.50 | 1.17 | 0.42 | 0.23 | 3.4 |
+| Mental Omega Special Ops "Time Capsule" (FCAPSULE), large and dark | before | 230 | 4.36 | 2.49 | 1.31 | 0.38 | 0.23 | 9.4 |
+|  | after | 248 | 4.07 | 2.22 | 1.30 | 0.39 | 0.23 | 9.6 |
+| Mental Omega FBEYOND, the mission with the most ships | before | 429 | 2.33 | 0.94 | 1.21 | 0.39 | 0.23 | 3.9 |
+|  | after | 445 | 2.25 | 0.85 | 1.22 | 0.40 | 0.22 | 3.8 |
+| Mental Omega ENIGHT, a night mission | before | 333 | 3.01 | 1.34 | 1.37 | 0.40 | 0.25 | 5.6 |
+|  | after | 366 | 2.73 | 1.16 | 1.29 | 0.38 | 0.24 | 4.4 |
+| Mental Omega skirmish octagonymega, seven computer players | before | 561 | 1.78 | 0.84 | 0.72 | 0.26 | 0.16 | 3.5 |
+|  | after | 550 | 1.83 | 0.89 | 0.72 | 0.26 | 0.16 | 3.5 |
+| Stock Allied mission 7 (ALL07SMD) | before | 1,214 | 0.83 | 0.17 | 0.60 | 0.26 | 0.15 | 1.4 |
+|  | after | 1,187 | 0.85 | 0.17 | 0.61 | 0.26 | 0.16 | 1.4 |
+| Stock Soviet mission 7 (SOV07TMD) | before | 959 | 1.04 | 0.35 | 0.59 | 0.24 | 0.15 | 1.6 |
+|  | after | 962 | 1.04 | 0.36 | 0.59 | 0.24 | 0.15 | 1.6 |
+
+The logic time of the headline scene fell from 2.05 and 2.08 ms to 1.69 and 1.76 ms, and the time of its target
+scans from 0.48 to 0.26 ms a frame. FBEYOND gave 0.96 and 0.93 ms of logic before and 0.84 and 0.86 ms after, ENIGHT
+1.43 and 1.24 ms before and 1.16 and 1.17 ms after. FCAPSULE gave 2.39 and 2.59 ms before and 2.42 and 2.02 ms
+after: its runs differ by more than the change, so we claim only the counts below for it. The row with
+`GpuVoxels=yes` shows more draw time after, in one run of the two; this round changed nothing that draws, and a
+third pair of runs gave 196 frames a second before and 216 after. The skirmish and stock mission rows show no
+change we can claim.
+
+The `hash` lines (one every 30 frames) of the four runs of each scene are the same. No run logged a GPU pass
+fallback. Window pictures of ETOTAL and FCAPSULE at frames 400, 900, 1,500, 2,500 and 3,500 are the same file, byte
+for byte, from the build before and the build after. One run of each scene with all four check switches of this
+section set gave the same hash lines again and logged no difference.
+
+### Animation writes of a structure
+
+A structure gives its drawer and brightness, its translucency and its chrono state to each of its animations on
+every frame (`Set_Anim_Drawer`, `Set_Anim_Translucency`, `Update_Temporal_Anims`). The values almost never change
+from one frame to the next, and each pass read every animation of every structure.
+
+The structure now remembers what it last wrote (`BuildingClass::AnimWrites`, not saved) and leaves a pass out when
+it would write the same values to the same animations. Everything that stores an animation into `Anims[]` calls
+`Forget_Anim_Writes`, and so does a load. `Set_Anim_Drawer` also set the translucency once for each animation; it
+now does that once.
+
+The drawer of a structure with a named palette was found by the name of its file, and the name was resolved
+against the archives each time. `Kept_Palette_File_Name` (`custompalette.cpp`) keeps the answer for each name and
+theater. Which file a name stands for can change only with the archives, so the kept names are dropped when
+`MixFileClass::Retrieve_Generation` moves; every change to the list of archives or their cached data moves it.
+
+`OPENYR_ANIM_WRITE_CHECK=1` runs every pass as before and logs `ANIM WRITE CHECK DIFFERENCE` when an animation
+does not hold what the structure remembers.
+
+`Animation_AI` fell from 5.2% to 4.1% of the logic samples on ETOTAL and from 7.6% to 6.6% on FCAPSULE, and
+`BuildingClass::AI` itself from 4.4% to 3.1% on FCAPSULE. Most of what is left is not the writes: it is the first
+read of the structure and of its cell in the frame.
+
+### Cloak and sensor marks of a cell
+
+Every object asks on every frame whether its cell is cloaked for its house, and a cloaked one whether a sensor
+covers it. Both answers come from counts in the cell, one for each house, and most maps have none at all.
+
+The map now keeps one bit for each cell with any cloak count and one for each cell with any sensor count
+(`CellCloakBits` and `CellSensorBits`, `map.h`). `MapClass::Is_Cloaked` and `MapClass::Is_Sensed` answer "no" from
+a clear bit and read the cell only when the bit is set, or when the location has no cell: such a location is
+still looked up as before, so the scratch cell for locations off the map moves as it did. The cell's
+`Add_Cloak`, `Remove_Cloak`, `Add_Sensor` and `Remove_Sensor` note the change (`Note_Cell_Cloak`,
+`Note_Cell_Sensor`). A load and everything that invalidates the occupancy filter invalidate the marks, and they are
+made again when next asked.
+
+`OPENYR_CELL_MARK_CHECK=1` reads the cell behind every answer and logs `CELL MARK CHECK DIFFERENCE`.
+
+The cloak test fell from 3.0% to 1.0% of the logic samples on ETOTAL and from 3.9% to 1.4% on FCAPSULE. The gain is
+smaller than that:
+the test was the first read of the object's cell in a frame, and the wait for the cell moved to the next reader,
+the local radar test. That is what [the loads of the next object](#loads-ahead-of-the-next-object) are for.
+
+### Cells of allies in a ring scan
+
+A ring scan visits the cells around the scanner and evaluates every object in them. Near a base nearly all of
+those objects belong to the scanner's house or its allies, and each one went through the tests of a candidate
+before the alliance test refused it.
+
+The map now keeps, for each cell, a set of the houses that may own something in it (`CellOwners`, `map.h`). The
+set is never too small: `CellClass::Occupy_Down` adds the owner of what enters (`Note_Cell_Owner`), nothing is
+taken out when an object leaves, and a change of owner invalidates all sets, as does everything that invalidates
+the occupancy filter. An invalid filter is filled with every house. A cell that a scan evaluates in vain gets its
+exact set back from its two occupier lists (`Read_Cell_Owners`), so the sets do not only grow.
+
+`Scan_Threats_Ring` passes over a cell whose set lies within the scanner's allies. That holds only for a scanner
+that refuses every ally (`Scan_Passes_Allied_Cells`): not a healer, not a renovator, not an `AttackFriendlies`
+type, not a berserk object and not a mind-controlled passenger.
+
+`OPENYR_CELL_OWNER_CHECK=1` evaluates the passed cells as well and logs `CELL OWNER CHECK DIFFERENCE` when one
+yields a target, when the evaluation moves the scratch cell, or when a cell holds an owner its set lacks.
+
+On ETOTAL the candidates of the ring scans fell from 2,912 to 17 a frame, and the ring scans from 0.28 to 0.07 ms.
+On FCAPSULE, where the houses near the player are not allies of each other, they fell from 2,263 to 1,044.
+
+### Allied candidates of the other scans
+
+The map-wide scans, the air scans and the cells the filter does not pass still meet allies.
+`Passes_Before_Disguise_Roll` ran the zone test, the height test, the weapon choice and the fire test on each
+before the alliance test. [The round before](#map-wide-target-scans) left that order alone, because a test that
+looks up a cell off the map moves the scratch cell.
+
+`TechnoClass::Refuses_Ally_Unread` now names the case in which none of the earlier tests reads the map: the
+candidate is not on a bridge when a zone is asked, the scanner's type has no `LandTargeting=2`, and the candidate
+is not cloaked. Every test ahead of the alliance test can only refuse, so in that case an ally is refused at once.
+The same scanners as above are left out, and so is an engineer's scan.
+
+`OPENYR_ALLY_CANDIDATE_CHECK=1` runs the tests for those candidates as well and logs
+`ALLY CANDIDATE CHECK DIFFERENCE` when one passes or the scratch cell moves.
+
+### Loads ahead of the next object
+
+The logic loop gives each object its turn in the order of the logic list, and the objects lie far apart in
+memory: a structure is 2.7 KB, a vehicle 2.6 KB, a cell 0.7 KB. The samples showed the wait for that memory at the
+first reads of each turn, in whichever function came first.
+
+The loop now asks the processor for the first part of the object two turns ahead, and for the rest of the object
+one turn ahead together with the cell it stands in (`Prefetch_Object_Start`, `Prefetch_Object_Rest`, `logic.cpp`).
+These are loads only: nothing is computed from them, and a location with no cell is not looked up. In five pairs
+of runs on ETOTAL and five on FCAPSULE the build with the loads had the lower logic time in four of each, by about
+5%.
+
+### The single slow frames of FCAPSULE
+
+We read the three slowest frames of the scene and changed none of them:
+
+- A trigger resizes the map (44 ms in that frame). All cells get their attributes again, all subzones are reset,
+  and the radar is made again with the local radar test for each cell. This is the work the resize asks for.
+- A death weapon reaches many structures (22 ms): walls that fall reset zones, structures leave the map, and their
+  animations are sorted into the draw list.
+- A trigger shrouds the map (13 ms) in the frame of a scripted zoom, with a refresh of the whole radar.
+
+Each happens once in the mission. A zone reset that waits for the end of the frame, so that several fallen walls
+cost one reset, is the change we would try first; it needs proof that nothing asks a zone in between.
+
+### Open after this round
+
+- The candidates that are not allies: on FCAPSULE the ring scans still evaluate 1,044 objects a frame, about 10%
+  of its logic, in the weapon choice, `In_Range` and the fire test.
+- `BuildingClass::Update_Anim_Appearance`, about 5% on FCAPSULE: the brightness of the structure's cell and the
+  tint are worked out on every frame before the writes above are left out.
+- `TechnoClass::Update_Radar_Position`, 5% on ETOTAL and 9% on FCAPSULE: the local radar test and what is left of
+  the shroud test.
+- `TechnoClass::AI` itself, 5% to 6% on both scenes, spread over some thirty tests that are nearly always false.
+- The map-wide target scans and the marks of a large blast, as before.
+
 ## Build variants
 
 We measured four other ways to build the Release game against the plain 32-bit Release of the same source
