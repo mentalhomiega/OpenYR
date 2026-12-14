@@ -1,6 +1,6 @@
 # OpenYR play-test notes
 
-**Beta 36** (`OpenYR-beta36`), 14 December 2026
+**Beta 36.1** (`OpenYR-beta36.1`), 14 December 2026
 
 OpenYR is an open-source rebuild of the Red Alert 2: Yuri's Revenge engine. This build is the
 "modern" one: Yuri's Revenge as you know it, with a higher framerate, map zoom, new menus and
@@ -228,6 +228,9 @@ Copy the form below once for your details, and the issue block once per problem.
 
 ## What changed
 
+- **New in 36.1:**
+  - Installing Mental Omega or Gedo Edition from the official download (Install from file) works: the launcher
+    recognises the mod by its own files and adds OpenYR's mod.ini itself.
 - **New in 36:**
   - **Menus and settings:**
     - Options for testing (defence range, selection order, flat placement grid, separate support-power tab, label
