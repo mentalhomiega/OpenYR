@@ -21,6 +21,7 @@
 #include <cctype>
 #include <cwctype>
 #include <cwchar>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -399,6 +400,17 @@ std::wstring Legacy_Install_Folder(void)
 }
 
 
+std::wstring Portable_Install_Folder(void)
+{
+	// One folder on the system drive, away from AppData, Program Files and anything that needs administrator rights.
+	std::wstring drive = Known_Folder(FOLDERID_Windows).substr(0, 2);
+	if (drive.size() != 2 || drive[1] != L':') {
+		drive = L"C:";
+	}
+	return(drive + L"\\Games\\OpenYR");
+}
+
+
 std::wstring Default_Install_Folder(void)
 {
 	// An install an earlier setup made under AppData keeps being updated where it is.
@@ -407,12 +419,7 @@ std::wstring Default_Install_Folder(void)
 		return(legacy);
 	}
 
-	// Otherwise one folder on the system drive, away from AppData, Program Files and anything that needs administrator rights.
-	std::wstring drive = Known_Folder(FOLDERID_Windows).substr(0, 2);
-	if (drive.size() != 2 || drive[1] != L':') {
-		drive = L"C:";
-	}
-	return(drive + L"\\Games\\OpenYR");
+	return(Portable_Install_Folder());
 }
 
 
@@ -528,6 +535,71 @@ InstalledType Read_Installed(std::wstring const & folder)
 	}
 
 	return(info);
+}
+
+
+// Writes the Start Menu entries, the desktop shortcut when wanted and the Apps & Features entry for the install in the
+// folder. Shortcuts start the launcher, which checks for updates first; a package without one starts OpenYRGame.exe.
+// A shortcut or entry that cannot be made is reported, not fatal.
+static void Register_Install(LocationType const & where, std::wstring const & folder, bool desktop_wanted, std::wstring const & build_name, std::uint64_t kilobytes, ReportType const & report)
+{
+	std::wstring const game = Join(folder, GameName);
+	std::wstring const start = Is_File(Join(folder, LauncherName)) ? Join(folder, LauncherName) : game;
+	std::wstring const uninstaller = Join(folder, UninstallerFileName);
+	std::wstring const start_folder = Program_Shortcut_Folder(where);
+	std::wstring const desktop_link = Desktop_Folder(where) + L"\\" + ShortcutName;
+	std::wstring shortcut_error;
+
+	{
+		Say(report, 94, L"Adding the Start Menu entry");
+		if (Make_Folders(start_folder)) {
+			if (!Create_Shortcut(start_folder + L"\\" + ShortcutName, start, folder, start, 0, L"OpenYR", shortcut_error)) {
+				Say(report, -1, shortcut_error);
+			}
+			if (Is_File(Join(folder, LauncherName))
+				&& !Create_Shortcut(start_folder + L"\\" + ContentShortcutName, start, folder, start, 0, L"Get game content and mods", shortcut_error, L"/CONTENT /NOGAME")) {
+				Say(report, -1, shortcut_error);
+			}
+			if (!Create_Shortcut(start_folder + L"\\" + UninstallShortcutName, uninstaller, folder, uninstaller, 0, L"Uninstall OpenYR", shortcut_error)) {
+				Say(report, -1, shortcut_error);
+			}
+		} else {
+			Say(report, -1, L"Could not create the Start Menu folder " + start_folder + L".");
+		}
+
+		if (desktop_wanted) {
+			if (!Create_Shortcut(desktop_link, start, folder, start, 0, L"OpenYR", shortcut_error)) {
+				Say(report, -1, shortcut_error);
+			}
+		} else {
+			Remove_Own_Shortcut(desktop_link, folder);
+		}
+	}
+
+	{
+		std::wstring const key = Uninstall_Key(where);
+		SYSTEMTIME now{};
+		GetLocalTime(&now);
+		wchar_t date[16] = {};
+		swprintf(date, 16, L"%04u%02u%02u", static_cast<unsigned>(now.wYear), static_cast<unsigned>(now.wMonth), static_cast<unsigned>(now.wDay));
+
+		bool registered = true;
+		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"DisplayName", L"OpenYR");
+		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"DisplayVersion", Build_Text(build_name));
+		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"Publisher", L"OpenYR");
+		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"InstallLocation", folder);
+		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"DisplayIcon", game + L",0");
+		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"UninstallString", L"\"" + uninstaller + L"\" /UNINSTALL");
+		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"QuietUninstallString", L"\"" + uninstaller + L"\" /UNINSTALL /S");
+		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"URLInfoAbout", HelpUrl);
+		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"InstallDate", date);
+		registered = registered && Registry_Set_Dword(HKEY_CURRENT_USER, key.c_str(), L"EstimatedSize", static_cast<DWORD>(kilobytes));
+		registered = registered && Registry_Set_Dword(HKEY_CURRENT_USER, key.c_str(), L"NoModify", 1);
+		registered = registered && Registry_Set_Dword(HKEY_CURRENT_USER, key.c_str(), L"NoRepair", 1);
+		if (!registered) {
+			Say(report, -1, L"Could not write the Apps & Features entry.");
+		}
+	}
 }
 
 
@@ -744,66 +816,10 @@ static bool Install_Package_Steps(InstallType const & request, std::vector<Paylo
 		}
 	}
 
-	// Shortcuts start the launcher, which checks for updates first. A package without one starts OpenYRGame.exe.
-	// A shortcut or entry that cannot be made is reported, not fatal.
-	std::wstring const game = Join(folder, GameName);
-	std::wstring const start = Is_File(Join(folder, LauncherName)) ? Join(folder, LauncherName) : game;
-	LocationType const where = request.Where;
-	std::wstring const start_folder = Program_Shortcut_Folder(where);
-	std::wstring const desktop_link = Desktop_Folder(where) + L"\\" + ShortcutName;
-	std::wstring shortcut_error;
-
 	if (request.Shortcuts) {
-		Say(report, 94, L"Adding the Start Menu entry");
-		if (Make_Folders(start_folder)) {
-			if (!Create_Shortcut(start_folder + L"\\" + ShortcutName, start, folder, start, 0, L"OpenYR", shortcut_error)) {
-				Say(report, -1, shortcut_error);
-			}
-			if (Is_File(Join(folder, LauncherName))
-				&& !Create_Shortcut(start_folder + L"\\" + ContentShortcutName, start, folder, start, 0, L"Get game content and mods", shortcut_error, L"/CONTENT /NOGAME")) {
-				Say(report, -1, shortcut_error);
-			}
-			if (!Create_Shortcut(start_folder + L"\\" + UninstallShortcutName, uninstaller, folder, uninstaller, 0, L"Uninstall OpenYR", shortcut_error)) {
-				Say(report, -1, shortcut_error);
-			}
-		} else {
-			Say(report, -1, L"Could not create the Start Menu folder " + start_folder + L".");
-		}
-
-		// KeepDesktop refreshes a shortcut this install already has and never adds one.
+		std::wstring const desktop_link = Desktop_Folder(request.Where) + L"\\" + ShortcutName;
 		bool const desktop_wanted = request.KeepDesktop ? Own_Shortcut(desktop_link, folder) : request.Desktop;
-		if (desktop_wanted) {
-			if (!Create_Shortcut(desktop_link, start, folder, start, 0, L"OpenYR", shortcut_error)) {
-				Say(report, -1, shortcut_error);
-			}
-		} else {
-			Remove_Own_Shortcut(desktop_link, folder);
-		}
-	}
-
-	if (request.Shortcuts) {
-		std::wstring const key = Uninstall_Key(where);
-		SYSTEMTIME now{};
-		GetLocalTime(&now);
-		wchar_t date[16] = {};
-		swprintf(date, 16, L"%04u%02u%02u", static_cast<unsigned>(now.wYear), static_cast<unsigned>(now.wMonth), static_cast<unsigned>(now.wDay));
-
-		bool registered = true;
-		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"DisplayName", L"OpenYR");
-		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"DisplayVersion", Build_Text(build.Build));
-		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"Publisher", L"OpenYR");
-		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"InstallLocation", folder);
-		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"DisplayIcon", game + L",0");
-		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"UninstallString", L"\"" + uninstaller + L"\" /UNINSTALL");
-		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"QuietUninstallString", L"\"" + uninstaller + L"\" /UNINSTALL /S");
-		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"URLInfoAbout", HelpUrl);
-		registered = registered && Registry_Set_String(HKEY_CURRENT_USER, key.c_str(), L"InstallDate", date);
-		registered = registered && Registry_Set_Dword(HKEY_CURRENT_USER, key.c_str(), L"EstimatedSize", static_cast<DWORD>(Estimated_Kilobytes(programs)));
-		registered = registered && Registry_Set_Dword(HKEY_CURRENT_USER, key.c_str(), L"NoModify", 1);
-		registered = registered && Registry_Set_Dword(HKEY_CURRENT_USER, key.c_str(), L"NoRepair", 1);
-		if (!registered) {
-			Say(report, -1, L"Could not write the Apps & Features entry.");
-		}
+		Register_Install(request.Where, folder, desktop_wanted, build.Build, Estimated_Kilobytes(programs), report);
 	}
 
 	Say(report, 100, previous.Present ? L"OpenYR was updated" : L"OpenYR was installed");
@@ -967,6 +983,131 @@ bool Launch_Game(std::wstring const & folder, std::wstring & error)
 		return(false);
 	}
 	return(true);
+}
+
+}
+
+
+namespace setup {
+
+// The total size of the files under a folder.
+static std::uint64_t Tree_Bytes(std::wstring const & folder)
+{
+	std::uint64_t total = 0;
+	std::error_code walk;
+	std::filesystem::path const root(Long_Path(folder));
+	for (std::filesystem::recursive_directory_iterator it(root, walk), end; !walk && it != end; it.increment(walk)) {
+		std::error_code ignored;
+		if (it->is_regular_file(ignored)) {
+			total += it->file_size(ignored);
+		}
+	}
+	return(total);
+}
+
+
+// Replaces every case-insensitive occurrence of `from` in the text with `to`.
+static std::string Replace_Text(std::string text, std::string const & from, std::string const & to)
+{
+	if (from.empty()) {
+		return(text);
+	}
+	std::string const lower = Lower_Ascii(text);
+	std::string const lower_from = Lower_Ascii(from);
+	std::string out;
+	std::string::size_type at = 0;
+	for (std::string::size_type hit = lower.find(lower_from); hit != std::string::npos; hit = lower.find(lower_from, at)) {
+		out += text.substr(at, hit - at) + to;
+		at = hit + from.size();
+	}
+	return(out + text.substr(at));
+}
+
+
+static bool Move_Install_Steps(MoveType const & request, ReportType const & report, std::wstring & error)
+{
+	std::wstring const from = Normalize_Path(request.From);
+	std::wstring const to = Normalize_Path(request.To);
+
+	InstalledType const info = Read_Installed(from);
+	if (!info.Present) {
+		error = L"OpenYR is not installed in " + from + L".";
+		return(false);
+	}
+	error = Check_Install_Folder(to, info.Yuri);
+	if (!error.empty()) {
+		return(false);
+	}
+	if (Same_Path(from, to) || Is_Inside(to, from) || Is_Inside(from, to)) {
+		error = L"The new folder must be a different folder, outside the old one.";
+		return(false);
+	}
+	if (Is_Directory(Long_Path(to))) {
+		std::error_code empty_check;
+		if (!std::filesystem::is_empty(std::filesystem::path(Long_Path(to)), empty_check)) {
+			error = to + L" already has files in it. Choose an empty folder.";
+			return(false);
+		}
+	}
+
+	PreflightType check;
+	check.Folder = to;
+	check.NeededBytes = Tree_Bytes(from) + (64u << 20);
+	check.LongestName = 120;
+	check.CheckRunning = false;
+	std::vector<std::wstring> const problems = Preflight_Check(check);
+	if (!problems.empty()) {
+		error = Preflight_Text(problems);
+		return(false);
+	}
+
+	// A shortcut on the desktop is carried over only when the install has one.
+	bool const desktop_wanted = Own_Shortcut(Desktop_Folder(request.Where) + L"\\" + ShortcutName, from);
+
+	Say(report, 5, L"Copying OpenYR to " + to);
+	bool const made = !Is_Directory(Long_Path(to));
+	FileFailureType failure;
+	if (!Copy_Folder(from, to, failure)) {
+		error = Failure_Text(failure);
+		if (made) {
+			Remove_Folder(to, 2000, failure);
+		}
+		return(false);
+	}
+
+	// Paths in OPENTS.INI that name the old folder name the new one.
+	std::wstring const config_path = Join(to, ConfigName);
+	std::string config;
+	if (Is_File(config_path) && Read_File_Bytes(config_path, config)) {
+		std::string from_ansi;
+		std::string to_ansi;
+		if (To_Ansi(from, from_ansi) && To_Ansi(to, to_ansi) && Lower_Ascii(config).find(Lower_Ascii(from_ansi)) != std::string::npos) {
+			std::string const changed = Replace_Text(config, from_ansi, to_ansi);
+			if (!Write_File_Replacing(config_path, changed.data(), changed.size(), error)) {
+				Remove_Folder(to, 2000, failure);
+				return(false);
+			}
+		}
+	}
+
+	Say(report, 90, L"Pointing the shortcuts at " + to);
+	if (request.Shortcuts) {
+		Register_Install(request.Where, to, desktop_wanted, info.Build, Tree_Bytes(to) / 1024, report);
+	}
+	Say(report, 100, L"OpenYR was moved to " + to);
+	return(true);
+}
+
+
+bool Move_Install(MoveType const & request, ReportType const & report, std::wstring & error)
+{
+	Log_Open(Normalize_Path(request.From), L"setup: move the install to " + request.To);
+	bool const ok = Move_Install_Steps(request, report, error);
+	Log_Line(ok ? std::wstring(L"Move finished.") : L"Move failed: " + error);
+	if (!ok) {
+		error += Log_Pointer();
+	}
+	return(ok);
 }
 
 }

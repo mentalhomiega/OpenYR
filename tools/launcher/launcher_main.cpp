@@ -53,6 +53,7 @@
 #include "launcher_mods.h"
 #include "launcher_patch.h"
 #include "launcher_system.h"
+#include "setup_core.h"
 #include "setup_files.h"
 #include "setup_log.h"
 #include "setup_system.h"
@@ -61,6 +62,7 @@
 #include <shellapi.h>
 
 #include <algorithm>
+#include <filesystem>
 #include <optional>
 #include <string>
 #include <vector>
@@ -90,6 +92,11 @@ struct OptionsType
 	std::wstring Identify;
 	std::wstring Shot;
 	std::wstring InstallModFile;
+
+	// /MOVEINSTALL=<folder> moves this install there without asking. /REMOVEOLD=<folder> is what the moved install gets: it waits
+	// for /WAITFOR and removes the old folder.
+	std::wstring MoveTo;
+	std::wstring RemoveOld;
 	bool Tall = false;
 	std::optional<std::wstring> SetMod;
 	std::vector<std::wstring> GameArgs;
@@ -187,6 +194,10 @@ OptionsType Parse_Command_Line(int argc, wchar_t ** argv)
 			options.Folder = value;
 		} else if (Switch_Value(arg, L"/YR=", value)) {
 			options.Yuri = value;
+		} else if (Switch_Value(arg, L"/MOVEINSTALL=", value)) {
+			options.MoveTo = value;
+		} else if (Switch_Value(arg, L"/REMOVEOLD=", value)) {
+			options.RemoveOld = value;
 		} else if (Switch_Value(arg, L"/WAITFOR=", value)) {
 			options.WaitFor = static_cast<DWORD>(wcstoul(value.c_str(), nullptr, 10));
 		} else {
@@ -641,6 +652,96 @@ bool Wait_For_Game(OptionsType const & options, std::wstring const & log)
 }
 
 
+// Removes the folder an install was moved from, once the launcher that ran from it has closed. Only a folder that holds an
+// install record and is not the folder this launcher runs from is removed.
+void Remove_Old_Install(OptionsType const & options, std::wstring const & folder, std::wstring const & log)
+{
+	std::wstring const old = setup::Normalize_Path(options.RemoveOld);
+	if (setup::Same_Path(old, folder) || setup::Is_Inside(folder, old) || setup::Is_Inside(old, folder) || !setup::Read_Installed(old).Present) {
+		Say(options, log, L"Not removing " + old + L": it is not an old install of this one.");
+		return;
+	}
+	HANDLE const waiting = options.WaitFor == 0 ? nullptr : OpenProcess(SYNCHRONIZE, FALSE, options.WaitFor);
+	if (waiting != nullptr) {
+		WaitForSingleObject(waiting, 60 * 1000);
+		CloseHandle(waiting);
+	}
+	setup::FileFailureType failure;
+	if (setup::Remove_Folder(old, 20000, failure)) {
+		Say(options, log, L"Removed the old install " + old + L".");
+	} else {
+		Say(options, log, L"The old install " + old + L" could not be removed: " + setup::Failure_Text(failure));
+	}
+}
+
+
+// Offers to move an install under AppData to the portable folder (or moves it, for /MOVEINSTALL=). The player's answer is
+// kept for the build it was given on, so a No is not asked again until the next update. True when the install was moved and
+// the launcher in the new folder has been started, so this one has nothing more to do.
+bool Offer_Move(OptionsType const & options, std::wstring const & folder, std::wstring const & log)
+{
+	std::wstring target = options.MoveTo;
+	std::wstring const declined = folder + L"\\Logs\\move-declined.txt";
+	std::wstring const build = Installed_Build(folder);
+	if (target.empty()) {
+		if (options.Quiet || options.CheckOnly || options.NoGame || options.Content || options.UpdateNow || options.Update || options.ContentState || !setup::Same_Path(folder, setup::Legacy_Install_Folder())) {
+			return false;
+		}
+		target = setup::Portable_Install_Folder();
+		std::string kept;
+		if (setup::Read_File_Bytes(declined, kept) && kept == launcher::Wide_To_Utf8(build)) {
+			return false;
+		}
+		bool const empty_target = !setup::Is_Directory(target) || std::filesystem::is_empty(std::filesystem::path(setup::Long_Path(target)));
+		if (!empty_target) {
+			return false;
+		}
+		bool const yes = launcher::Ask_Update(L"Move OpenYR to " + target + L"?\n\nIt keeps your settings, saves and mods, and nothing is removed until the copy is checked. The folder under AppData is where antivirus and sync tools cause most install errors. Choosing Not now keeps everything where it is; OpenYR asks again after the next update.");
+		if (!yes) {
+			std::string const text = launcher::Wide_To_Utf8(build);
+			std::wstring problem;
+			setup::Make_Folders(folder + L"\\Logs");
+			setup::Write_File_Replacing(declined, text.data(), text.size(), problem);
+			return false;
+		}
+	}
+
+	setup::MoveType move;
+	move.From = folder;
+	move.To = target;
+	move.Shortcuts = !options.NoShortcuts;
+	std::wstring error;
+	Say(options, log, L"Moving the install from " + folder + L" to " + target + L".");
+	if (!setup::Move_Install(move, nullptr, error)) {
+		Say(options, log, L"The move failed: " + error);
+		Tell(options, log, L"OpenYR could not be moved to " + target + L". It stays where it is and still works. " + error, true);
+		return false;
+	}
+
+	std::wstring command = launcher::Quote_Argument(target + L"\\" + std::wstring(L"OpenYR.exe"));
+	command += L" " + launcher::Quote_Argument(L"/REMOVEOLD=" + folder);
+	command += L" " + launcher::Quote_Argument(L"/WAITFOR=" + std::to_wstring(GetCurrentProcessId()));
+	for (std::pair<bool, wchar_t const *> const & flag : {std::pair<bool, wchar_t const *>{options.Quiet, L"/QUIET"}, {options.NoGame, L"/NOGAME"}, {options.NoPicker, L"/NOPICKER"}, {options.NoContent, L"/NOCONTENT"}, {options.NoShortcuts, L"/NOSHORTCUTS"}}) {
+		if (flag.first) {
+			command += L" " + std::wstring(flag.second);
+		}
+	}
+	for (std::wstring const & arg : options.GameArgs) {
+		command += L" " + launcher::Quote_Argument(arg);
+	}
+	PROCESS_INFORMATION info{};
+	if (!launcher::Start_Process(command, target, 0, info, error)) {
+		// The copy stands and works; this install is left too, so nothing is lost.
+		Tell(options, log, L"OpenYR was moved to " + target + L" but could not be started from there: " + error + L" Start it from the new folder.", true);
+		return true;
+	}
+	CloseHandle(info.hThread);
+	CloseHandle(info.hProcess);
+	Say(options, log, L"Started the launcher in " + target + L".");
+	return true;
+}
+
+
 int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::wstring const & log, ConfigType const & config)
 {
 	Say(options, log, L"Launcher in " + folder + L".");
@@ -666,6 +767,12 @@ int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::
 		if (undone) {
 			Say(options, log, L"An earlier install or update was stopped before it finished and has been undone.");
 		}
+	}
+
+	if (!options.RemoveOld.empty()) {
+		Remove_Old_Install(options, folder, log);
+	} else if (Offer_Move(options, folder, log)) {
+		return 0;
 	}
 
 	ContentRunType content;

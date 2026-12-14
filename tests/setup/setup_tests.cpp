@@ -889,6 +889,45 @@ void Test_Refusals(void)
 
 }
 
+// An install is moved to a new folder with its settings, saves and mods; the old folder stays whole.
+void Test_Move_Install(void)
+{
+	std::wstring const old_folder = Installs + L"\\move-old";
+	std::wstring const new_folder = Installs + L"\\move-new";
+	std::wstring error;
+	setup::InstallType quiet = Request(old_folder, false);
+	quiet.Shortcuts = false;
+	Check(setup::Install_Package(quiet, Package("engine", "beta23", false, false), nullptr, error), "an install to move is made");
+	Make_File(old_folder + L"\\user\\saves.sav", "a save");
+	Make_File(old_folder + L"\\Mods\\MentalOmega\\mod.ini", "[Mod]");
+	std::string config = Read_Text(old_folder + L"\\OPENTS.INI");
+	config += "\r\n[Extra]\r\nWhere=" + Narrow(old_folder) + "\\Mods\r\n";
+	Make_File(old_folder + L"\\OPENTS.INI", config);
+
+	setup::MoveType request;
+	request.From = old_folder;
+	request.To = new_folder;
+	request.Shortcuts = false;
+	request.Where = Where();
+	std::vector<std::wstring> lines;
+	Check(setup::Move_Install(request, [&lines](int, std::wstring const & line) { lines.push_back(line); }, error), "the install moves");
+	Check(Read_Text(new_folder + L"\\user\\saves.sav") == "a save" && Exists(new_folder + L"\\Mods\\MentalOmega\\mod.ini") && Exists(new_folder + L"\\OpenYRGame.exe"), "settings, saves, mods and the game are in the new folder");
+	Check(setup::Read_Installed(new_folder).Present && setup::Read_Installed(new_folder).Build == setup::Read_Installed(old_folder).Build, "with its install record");
+	std::string const moved_config = Read_Text(new_folder + L"\\OPENTS.INI");
+	Check(moved_config.find(Narrow(new_folder) + "\\Mods") != std::string::npos && moved_config.find("move-old") == std::string::npos, "and a path in OPENTS.INI that named the old folder names the new one");
+	Check(Exists(old_folder + L"\\OpenYRGame.exe") && Read_Text(old_folder + L"\\user\\saves.sav") == "a save", "the old folder is left whole for the caller to remove");
+
+	// A folder that has files in it is refused, and nothing is changed.
+	Make_File(Installs + L"\\move-busy\\x.txt", "x");
+	request.To = Installs + L"\\move-busy";
+	Check(!setup::Move_Install(request, nullptr, error) && error.find(L"already has files") != std::wstring::npos && Exists(Installs + L"\\move-busy\\x.txt"), "a target with files in it is refused");
+
+	setup::Remove_Tree(old_folder, error);
+	setup::Remove_Tree(new_folder, error);
+	setup::Remove_Tree(Installs + L"\\move-busy", error);
+}
+
+
 // The shared file layer: long paths, retries while a file is held, the folder move, rollback, pre-flight and the log.
 void Test_File_Layer(void)
 {
@@ -1058,6 +1097,7 @@ int main()
 	Test_Config_File();
 	Test_Refusals();
 	Test_File_Layer();
+	Test_Move_Install();
 
 	Remove_Test_Keys();
 	std::wstring error;
