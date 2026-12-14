@@ -957,6 +957,22 @@ void Test_File_Layer(void)
 	committed.Commit();
 	Check(Read_Text(base + L"\\j\\keep.txt") == "kept" && !Exists(base + L"\\j\\keep.txt.openyr-old"), "a commit keeps the new file and drops the backup");
 
+	// A journal that was written to a file survives a killed run: the next run undoes it.
+	Make_File(base + L"\\k\\keep.txt", "before");
+	std::wstring const journal_file = base + L"\\k\\journal.txt";
+	{
+		setup::JournalType killed;
+		killed.Persist(journal_file);
+		Check(killed.Back_Up_File(base + L"\\k\\keep.txt", failure), "a persisted journal backs a file up");
+		setup::Write_File_Replacing(base + L"\\k\\keep.txt", "after", 5, write_error);
+		killed.Back_Up_File(base + L"\\k\\fresh.txt", failure);
+		setup::Write_File_Replacing(base + L"\\k\\fresh.txt", "f", 1, write_error);
+		// The process dies here: no Rollback and no Commit.
+	}
+	Check(Exists(journal_file) && Read_Text(base + L"\\k\\keep.txt") == "after", "a killed run leaves its journal and its half-done files");
+	Check(setup::JournalType::Recover(journal_file) && Read_Text(base + L"\\k\\keep.txt") == "before" && !Exists(base + L"\\k\\fresh.txt") && !Exists(journal_file), "the next run puts the old file back, removes the new one and drops the journal");
+	Check(!setup::JournalType::Recover(journal_file), "with no journal there is nothing to undo");
+
 	// The log is held while its folder does not exist, then written there.
 	std::wstring const logged = base + L"\\logged";
 	Check(setup::Log_Open(logged, L"test").empty(), "a log for a missing folder is held");

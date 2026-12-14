@@ -20,6 +20,9 @@
 
 #include <algorithm>
 #include <cwchar>
+#include <filesystem>
+
+namespace fs = std::filesystem;
 
 namespace launcher {
 namespace {
@@ -28,6 +31,7 @@ constexpr std::size_t MaxListedFiles = 5000;
 constexpr std::uint64_t MaxFileBytes = 256ull << 20;
 constexpr wchar_t const * const NewFolder = L"new";
 constexpr wchar_t const * const OldFolder = L"old";
+constexpr wchar_t const * const DoneMarker = L"done.txt";
 
 
 std::wstring Join(std::wstring const & folder, std::wstring const & name)
@@ -401,6 +405,8 @@ static bool Apply_Patch_Steps(std::wstring const & folder, FileListType const & 
 		return false;
 	}
 
+	// From here the update stands: a run killed before the stage folder is gone must not undo it.
+	setup::Write_File_Replacing(Join(stage, DoneMarker), "1", 1, stage_error);
 	setup::Remove_Tree(stage, stage_error);
 	for (std::wstring const & name : plan.Removed) {
 		if (Same_Name(name, setup::LegacyGameExeName)) {
@@ -412,9 +418,48 @@ static bool Apply_Patch_Steps(std::wstring const & folder, FileListType const & 
 }
 
 
+bool Recover_Patch(std::wstring const & folder)
+{
+	std::wstring const stage = Join(folder, PatchStageFolder);
+	if (!setup::Is_Directory(stage)) {
+		return false;
+	}
+
+	// An update that reached its end only has the stage folder left to remove. One that was killed earlier is undone: every
+	// file it moved aside goes back over what the update placed, so the install is the old build again, record included.
+	std::wstring const old_root = Join(stage, OldFolder);
+	bool undone = false;
+	if (!setup::Is_File(Join(stage, DoneMarker)) && setup::Is_Directory(old_root)) {
+		std::error_code walk;
+		std::vector<std::wstring> names;
+		for (fs::recursive_directory_iterator it(fs::path(setup::Long_Path(old_root)), walk), end; !walk && it != end; it.increment(walk)) {
+			std::error_code ignored;
+			if (it->is_regular_file(ignored)) {
+				names.push_back(fs::relative(it->path(), fs::path(setup::Long_Path(old_root))).wstring());
+			}
+		}
+		setup::FileFailureType failure;
+		for (std::wstring const & name : names) {
+			std::wstring const path = Join(folder, name);
+			setup::Delete_File(path, 1000, failure);
+			if (!Make_Parent(folder, name) || !setup::Move_File(Join(old_root, name), path, true, setup::FileRetryMs, failure)) {
+				setup::Log_Line(L"Could not put back " + name + L" after an update that was stopped.");
+				return false;	// The stage folder stays, so the next run tries again.
+			}
+		}
+		undone = true;
+		setup::Log_Line(L"Undid " + std::to_wstring(names.size()) + L" file(s) of an update that was stopped.");
+	}
+	std::wstring ignored_error;
+	setup::Remove_Tree(stage, ignored_error);
+	return undone;
+}
+
+
 bool Apply_Patch(std::wstring const & folder, FileListType const & target, PatchPlanType const & plan, std::vector<setup::PayloadFileType> const & payload, setup::InstalledType const & installed, std::wstring & error)
 {
 	setup::Log_Open(folder, L"update to build " + target.Build);
+	Recover_Patch(folder);
 
 	// Nothing is touched when the folder cannot take the update: the staged copies and the old files both need room.
 	setup::PreflightType check;

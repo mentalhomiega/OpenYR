@@ -619,6 +619,7 @@ static bool Install_Package_Steps(InstallType const & request, std::vector<Paylo
 	}
 
 	JournalType journal;
+	std::wstring const journal_file = Join(folder, L"Logs\\install-journal.txt");
 
 	Say(report, 0, previous.Present ? L"Updating OpenYR in " + folder : L"Installing OpenYR to " + folder);
 	for (std::wstring const & name : previous.Refused) {
@@ -629,6 +630,7 @@ static bool Install_Package_Steps(InstallType const & request, std::vector<Paylo
 		return(false);
 	}
 	Log_Attach(folder);
+	journal.Persist(journal_file);
 
 	FileFailureType step_failure;
 	std::vector<std::wstring> written;
@@ -816,6 +818,11 @@ bool Install_Package(InstallType const & request, std::vector<PayloadFileType> c
 	// The log goes in the folder only when the folder is one OpenYR may use; otherwise (a folder inside the game's, say) in %TEMP%.
 	bool const usable = Check_Install_Folder(folder, request.Yuri).empty();
 	Log_Open(usable ? folder : std::wstring(), L"setup: install or update to build " + build.Build);
+
+	// What an earlier run that was killed left half done is undone first.
+	if (usable) {
+		JournalType::Recover(Join(folder, L"Logs\\install-journal.txt"));
+	}
 
 	bool const ok = Install_Package_Steps(request, files, report, error);
 	if (ok) {

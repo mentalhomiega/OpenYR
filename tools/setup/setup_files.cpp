@@ -327,15 +327,123 @@ bool Move_Folder(std::wstring const & from, std::wstring const & to, unsigned re
 }
 
 
+namespace {
+
+std::string To_Utf8_Line(std::wstring const & text)
+{
+	int const size = WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), nullptr, 0, nullptr, nullptr);
+	std::string bytes(static_cast<std::size_t>(size), '\0');
+	WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), bytes.data(), size, nullptr, nullptr);
+	return(bytes);
+}
+
+
+std::wstring From_Utf8_Line(std::string const & text)
+{
+	int const size = MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), nullptr, 0);
+	std::wstring wide(static_cast<std::size_t>(size), L'\0');
+	MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), wide.data(), size);
+	return(wide);
+}
+
+
+// Appends a line and flushes it to disk, so that a kill right after cannot lose it.
+void Append_Journal_Line(std::wstring const & file, std::string const & line)
+{
+	std::wstring const wide = Long_Path(file);
+	HANDLE const handle = CreateFileW(wide.c_str(), FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+	if (handle == INVALID_HANDLE_VALUE) {
+		return;
+	}
+	DWORD wrote = 0;
+	WriteFile(handle, line.data(), static_cast<DWORD>(line.size()), &wrote, nullptr);
+	FlushFileBuffers(handle);
+	CloseHandle(handle);
+}
+
+}
+
+
+void JournalType::Add(StepType const & step)
+{
+	Steps.push_back(step);
+	if (File.empty()) {
+		return;
+	}
+	// One line per step: kind, path and backup separated by tabs. Names with tabs or line breaks cannot occur in the install folder.
+	std::string const kind = step.IsFolder ? "D" : (step.Backup.empty() ? "N" : "B");
+	Append_Journal_Line(File, kind + "\t" + To_Utf8_Line(step.Path) + "\t" + To_Utf8_Line(step.Backup) + "\r\n");
+}
+
+
+void JournalType::Persist(std::wstring const & file)
+{
+	File = file;
+	FileFailureType ignored;
+	Delete_File(File, 0, ignored);
+}
+
+
+bool JournalType::Recover(std::wstring const & file)
+{
+	std::string bytes;
+	{
+		std::wstring const wide = Long_Path(file);
+		HANDLE const handle = CreateFileW(wide.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+		if (handle == INVALID_HANDLE_VALUE) {
+			return(false);
+		}
+		char buffer[4096];
+		DWORD read = 0;
+		while (ReadFile(handle, buffer, sizeof(buffer), &read, nullptr) && read != 0) {
+			bytes.append(buffer, read);
+		}
+		CloseHandle(handle);
+	}
+
+	JournalType journal;
+	std::string::size_type start = 0;
+	while (start < bytes.size()) {
+		std::string::size_type end = bytes.find('\n', start);
+		if (end == std::string::npos) {
+			break;	// A half-written last line is dropped: its step had not happened yet.
+		}
+		std::string line = bytes.substr(start, end - start);
+		start = end + 1;
+		while (!line.empty() && line.back() == '\r') {
+			line.pop_back();
+		}
+		std::string::size_type const first = line.find('\t');
+		std::string::size_type const second = first == std::string::npos ? first : line.find('\t', first + 1);
+		if (second == std::string::npos) {
+			continue;
+		}
+		StepType step;
+		step.Path = From_Utf8_Line(line.substr(first + 1, second - first - 1));
+		step.Backup = From_Utf8_Line(line.substr(second + 1));
+		step.IsFolder = line[0] == 'D';
+		if (!step.Path.empty()) {
+			journal.Steps.push_back(step);
+		}
+	}
+
+	Log_Line(L"An earlier install was stopped before it finished; undoing its " + std::to_wstring(journal.Steps.size()) + L" step(s).");
+	journal.Rollback();
+	FileFailureType ignored;
+	Delete_File(file, 1000, ignored);
+	return(true);
+}
+
+
 void JournalType::Created_File(std::wstring const & path)
 {
-	Steps.push_back(StepType{path, std::wstring(), false});
+	Add(StepType{path, std::wstring(), false});
 }
 
 
 void JournalType::Created_Folder(std::wstring const & path)
 {
-	Steps.push_back(StepType{path, std::wstring(), true});
+	Add(StepType{path, std::wstring(), true});
 }
 
 
@@ -348,11 +456,13 @@ bool JournalType::Back_Up_File(std::wstring const & path, FileFailureType & fail
 		return(true);
 	}
 	std::wstring const backup = path + L".openyr-old";
+	// Written before the move: a kill between the two leaves a journal line whose backup does not exist, which a rollback skips.
+	Add(StepType{path, backup, false});
 	if (!Move_File(path, backup, true, FileRetryMs, failure)) {
+		Steps.pop_back();
 		failure.Action = L"move aside";
 		return(false);
 	}
-	Steps.push_back(StepType{path, backup, false});
 	return(true);
 }
 
@@ -366,17 +476,22 @@ void JournalType::Rollback(void)
 			RemoveDirectoryW(wide.c_str());
 			continue;
 		}
+		bool const has_backup = !step->Backup.empty() && GetFileAttributesW(Long_Path(step->Backup).c_str()) != INVALID_FILE_ATTRIBUTES;
+		if (!step->Backup.empty() && !has_backup) {
+			continue;	// The old file was never moved aside, so the file in place is still the old one.
+		}
 		Delete_File(step->Path, 1000, ignored);
-		if (!step->Backup.empty()) {
-			if (!Move_File(step->Backup, step->Path, true, FileRetryMs, ignored)) {
-				Log_Line(L"Could not put back " + step->Path + L" from " + step->Backup);
-			}
+		if (has_backup && !Move_File(step->Backup, step->Path, true, FileRetryMs, ignored)) {
+			Log_Line(L"Could not put back " + step->Path + L" from " + step->Backup);
 		}
 	}
 	if (!Steps.empty()) {
 		Log_Line(L"Rolled back " + std::to_wstring(Steps.size()) + L" step(s).");
 	}
 	Steps.clear();
+	if (!File.empty()) {
+		Delete_File(File, 1000, ignored);
+	}
 }
 
 
@@ -389,6 +504,9 @@ void JournalType::Commit(void)
 		}
 	}
 	Steps.clear();
+	if (!File.empty()) {
+		Delete_File(File, 1000, ignored);
+	}
 }
 
 }

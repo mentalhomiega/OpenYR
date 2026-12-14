@@ -76,4 +76,8 @@ bool Apply_Patch(std::wstring const & folder, FileListType const & target, Patch
 // The folder inside the install that holds the staged and the replaced files while a patch is applied.
 inline constexpr wchar_t const * const PatchStageFolder = L"openyr-update.tmp";
 
+// Undoes an update that a killed run left half done: the files it moved aside go back and the stage folder is removed.
+// An update that had finished only has the stage folder removed. True when files were put back. Apply_Patch calls it first.
+bool Recover_Patch(std::wstring const & folder);
+
 }

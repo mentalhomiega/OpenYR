@@ -75,6 +75,13 @@ class JournalType
 		// Moves an existing file to a backup beside it and records it. False when the file could not be moved aside.
 		bool Back_Up_File(std::wstring const & path, FileFailureType & failure);
 
+		// Keeps the steps in a file as they are made, so that a run that is killed can be rolled back by the next one.
+		// Rollback and Commit delete the file.
+		void Persist(std::wstring const & file);
+
+		// Rolls back the steps a killed run left in the file, then deletes it. True when there was a journal to undo.
+		static bool Recover(std::wstring const & file);
+
 		void Rollback(void);
 		void Commit(void);
 		bool Empty(void) const { return Steps.empty(); }
@@ -86,7 +93,10 @@ class JournalType
 			std::wstring Backup;
 			bool IsFolder = false;
 		};
+		void Add(StepType const & step);
+
 		std::vector<StepType> Steps;
+		std::wstring File;
 };
 
 }

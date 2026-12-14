@@ -53,6 +53,9 @@
 #include "launcher_mods.h"
 #include "launcher_patch.h"
 #include "launcher_system.h"
+#include "setup_files.h"
+#include "setup_log.h"
+#include "setup_system.h"
 
 #include <commctrl.h>
 #include <shellapi.h>
@@ -653,6 +656,16 @@ int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::
 		Say(options, log, L"OpenYRGame.exe from this install is running. Nothing is started and no update is checked.");
 		Tell(options, log, L"OpenYR is already running.", false);
 		return 0;
+	}
+
+	// An install or an update that was killed half way is undone before anything else uses the folder.
+	std::wstring const journal_file = folder + L"\\Logs\\install-journal.txt";
+	if (!options.UpdateNow && !options.Content && (setup::Is_File(journal_file) || setup::Is_Directory(folder + L"\\" + launcher::PatchStageFolder))) {
+		setup::Log_Open(folder, L"launcher start: undoing an install that was stopped");
+		bool const undone = setup::JournalType::Recover(journal_file) | launcher::Recover_Patch(folder);
+		if (undone) {
+			Say(options, log, L"An earlier install or update was stopped before it finished and has been undone.");
+		}
 	}
 
 	ContentRunType content;
