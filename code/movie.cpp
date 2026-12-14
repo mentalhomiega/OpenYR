@@ -176,7 +176,7 @@ void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool str
 		}
 
 		// The other machines wait for this one, so the movie runs on without the window's focus. So does a movie
-		// the player or a mod keeps playing in the background.
+		// that a mod keeps playing in the background.
 		if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET || Keep_Movies_Playing_In_Background()) {
 			vqa->VQA->Set_Pause_On_Focus_Loss(false);
 		}

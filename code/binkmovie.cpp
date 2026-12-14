@@ -270,7 +270,7 @@ std::int64_t Frame_Time(BinkFileClass const & file, int frame)
 
 
 // Decodes and shows frames on time until the movie ends or the player skips it, pausing while the game
-// is out of focus (unless the player or a mod keeps movies playing, Keep_Movies_Playing_In_Background). A frame that is already late when the next one is due is decoded but not shown.
+// is out of focus (unless a mod keeps movies playing, Keep_Movies_Playing_In_Background). A frame that is already late when the next one is due is decoded but not shown.
 void Play_Frames(char const * name, BinkFileClass const & file, BinkVideoDecoderClass & video, MovieSoundClass & sound, Surface * draw, Rect const & area, Rect const & source)
 {
 	BinkPixelFormatType const format = Pixel_Format(*draw);
