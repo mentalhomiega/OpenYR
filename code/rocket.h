@@ -33,7 +33,6 @@ class RocketLocomotionClass : public LocomotionClass
 		virtual bool Process(void) override;
 		virtual LayerType In_Which_Layer(void) override;
 		virtual Matrix3D Build_Draw_Matrix(int * key, bool matrix) override;
-		virtual bool Is_To_Have_Shadow(void) override {return(false);}
 
 		// True from the start of the climb onward, which is the phase gamemd's missile IsInAir reads (slot 0x80, 0x661F90).
 		bool Is_Airborne(void) const;
@@ -52,6 +51,7 @@ class RocketLocomotionClass : public LocomotionClass
 		bool Timer_Expired(void) const;
 		double Timer_Progress(void) const;
 		void Start_Timer(int frames);
+		Coord Ahead_Coord(int distance) const;
 		Coord Nose_Coord(void) const;
 		bool Is_Impact_Due(void);
 		void Explode(void);
