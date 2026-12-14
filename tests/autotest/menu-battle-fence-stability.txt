@@ -1,0 +1,12 @@
+; The menu battle's slowly panning camera must not make one pixel wide art, such as fences, flicker. Every presented frame of three seconds of the
+; battle is saved while the camera pans, so the frames can be compared (scripts/fence_flicker.py measures how much a fence crop changes from frame to frame).
+; Expected: 'framedump fencedump started' and 'stopped after N frames' with N above 60, and a viewstate line with battle 1.
+; Run: scripts/run_autotest.ps1 -Build agent110 -Script src-agent110/tests/autotest/menu-battle-fence-stability.txt -Menus -MenuStyle Modern -Width 2560 -Height 1440 -Seconds 90 -Settings "[MenuBattle]`nInTests=yes`nMap=XMP29U2.MAP" -Filter 'AUTOTEST (framedump|viewstate|viewworld)|Menu battle: (stopped|over)|Exception'
+ui waitfor backdrop
+ui wait 5000
+ui battleview
+ui framedump all fencedump
+ui wait 3000
+ui framedump 0
+ui wait 500
+ui quit

@@ -656,6 +656,8 @@ menu battle shows. `tests/autotest/menu-battle-zoom-skirmish.txt` and `menu-batt
 and game speed 5, return to the menus, and check that the battle behind them shows zoom 1 at its own speed while the
 player's game speed option and zoom come back for the next match.
 
+`tests/autotest/menu-battle-fence-stability.txt` saves every presented frame of the panning menu battle. `python -I scripts/fence_flicker.py <Screenshots folder> fencedump` then prints how unevenly a crop of the picture changes from frame to frame (`jerk`); one pixel wide art such as fences flickers when the number is high. The panning menu battle moves the map by the camera's part past a whole map pixel. The presenter converts that part to window pixels with the map's own zoom. A map shown at a whole multiple of its size moves by whole window pixels with point sampling; any other size is magnified to the next whole multiple and smoothed down, as the pixel art filter does for the frame.
+
 The `viewstate` step also logs `AUTOTEST viewworld battle <0|1> zoom <z> world <w>x<h> screen <w>x<h>`; `world` is the map area the view shows, in map pixels. The menu battle shows the
 rules' `MenuBattleViewHeight` (1080) map pixels of height at any window size, so its `zoom` is the screen's height over
 1080 (1.000 at 1920x1080, 2.000 at 3840x2160, 0.667 at 1280x720) and `world` stays the same. `tests/autotest/menu-battle-view-size.txt`
