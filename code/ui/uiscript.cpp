@@ -46,6 +46,7 @@
 #include "init.h"
 #include "monotonic.h"
 #include "shellmap.h"
+#include "win.h"
 
 #include <algorithm>
 #include <cctype>
@@ -371,8 +372,9 @@ bool Step_Frames(Rml::Context *, UIStepType const &, long long now)
 }
 
 
-// "battlerate start" marks the menu battle's frame count and the clock; "battlerate MIN MAX" logs the frames a second since the mark and
-// PASS when that lies within MIN to MAX, FAIL when it does not.
+// "battlerate start" marks the menu battle's frame count and the clock; "battlerate MIN MAX" logs PASS when the frames a second since the
+// mark lie within MIN to MAX, and FAIL with the rate when they do not. A passing line leaves the rate out and gives whole seconds, since the
+// clock's reading differs from run to run and a recorded log must not.
 bool Step_Battlerate(Rml::Context *, UIStepType const & step, long long now)
 {
 	static std::uint64_t startFrames = 0;
@@ -1666,6 +1668,12 @@ bool UIScript_Fullscreen_Tick(void)
 			Next++;
 			DebugString("UISCRIPT %s %s\n", step.Command.c_str(), step.Argument.c_str());
 			Find_Step_Handler(step.Command)(nullptr, step, now);
+			return(false);
+		} else if (step.Command == "focus") {
+			// "0" or "1": the game window counts as out of focus or in it, which a run that hides its window never otherwise sees.
+			Next++;
+			DebugString("UISCRIPT %s %s\n", step.Command.c_str(), step.Argument.c_str());
+			GameInFocus = std::atoi(step.Argument.c_str()) != 0;
 			return(false);
 		} else if (step.Command == "key" && step.Argument == "escape") {
 			Next++;

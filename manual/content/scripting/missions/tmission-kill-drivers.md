@@ -2,13 +2,22 @@
 type: mission
 id: TMISSION_KILL_DRIVERS
 title: Kill drivers
-summary: Holds the line number Ares gives Kill drivers; the team does nothing on it.
+summary: Kills the drivers of the team's vehicles and gives the vehicles to the country Special.
+valid_values:
+  - The line has no parameter. Write `0`.
 caveats:
-  - This is Ares line 66. We keep the number and the editor name so that a script written for Ares keeps its numbering, and we do not run the line.
-  - A team that reaches the line stays on it and takes no later line, as it does for any number the game does not run. A script written for us does not use it.
+  - This is an Ares line, number 66.
+  - A vehicle whose type has `ProtectedDriver=yes`, or that stands under the Iron Curtain or a force shield, is left as it was. The rule is the one the [Kill Drivers Of](/mapping/actions/taction-kill-drivers-of/) trigger action follows.
+  - The team takes the next line on the same turn. The vehicles leave the team with their house.
 related:
   - type: system
     id: ai-team-execution
   - type: action
     id: TACTION_KILL_DRIVERS_OF
 ---
+
+```ini title="AI.INI, AIFS.INI, or map file"
+[DriverScript] ; defined under [ScriptTypes]
+Name=Empty the vehicles
+0=66,0 ; the drivers of every vehicle in the team die
+```

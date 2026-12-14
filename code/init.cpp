@@ -90,6 +90,7 @@
 #include "abstract.h"
 #include "addon.h"
 #include "autotest.h"
+#include "agentbridge.h"
 #include "aircraft.h"
 #include "airctype.h"
 #include "aitrig.h"
@@ -219,6 +220,7 @@
 #include "theme.h"
 #include "timer.h"
 #include "tracker.h"
+#include "referrers.h"
 #include "trigger.h"
 #include "tube.h"
 #include "tutorial.h"
@@ -1624,6 +1626,10 @@ static bool Parse_Launch_Option(char const * string, char * original)
 
 	if (stricmp(string, "-AUTOTEST-STOP-AFTER-STEPS") == 0) {
 		AutoTest_Set_Stop_After_Steps();
+		return(true);
+	}
+
+	if (AgentBridge_Parse_Option(string)) {
 		return(true);
 	}
 
@@ -8459,6 +8465,72 @@ void Delete_All_Objects(void)
 	assert(Teams.Count() == 0);
 	assert(Houses.Count() == 0);
 	assert(Anims.Count() == 0);
+}
+
+
+/// <summary>
+/// Lets go of every game object a failed load left behind, without destroying any of them.
+/// A load that fails partway has built objects whose pointers nothing resolved, and their
+/// destructors read those pointers, so the next Clear_Scenario would fault on the first object
+/// whose type is missing. Each object is leaked instead: every heap, layer and tracker is
+/// emptied here, and Clear_Scenario then finds nothing of the failed load to tear down. The
+/// types stay, and Delete_All_Objects deletes them as it does for any game.
+/// </summary>
+void Forget_Failed_Load_Objects(void)
+{
+	ObjectsToDelete.Clear();
+	TargetTracker.Clear();
+
+	for (LayerType layer = LAYER_FIRST; layer < LAYER_COUNT; layer++) {
+		DisplayClass::Layer[layer].Init();
+	}
+	Logic.Init();
+
+	Bullets.Clear();
+	Objects.Clear();
+	Infantry.Clear();
+	Units.Clear();
+	Buildings.Clear();
+	Aircraft.Clear();
+	Smudges.Clear();
+	Particles.Clear();
+	Terrains.Clear();
+	Overlays.Clear();
+	Anims.Clear();
+	Tags.Clear();
+	Triggers.Clear();
+	Tubes.Clear();
+	BuildingLights.Clear();
+	ParticleSystems.Clear();
+	Waves.Clear();
+	Factories.Clear();
+	Sides.Clear();
+	Teams.Clear();
+	Houses.Clear();
+	Scripts.Clear();
+	LightSources.Clear();
+	SpotLights.Clear();
+	AlphaShapes.Clear();
+	EMPulseClass::EMPulses.Clear();
+	FoggedObjectClass::FoggyObjects.Clear();
+
+	// The holders and pointees the lists name were among the objects let go.
+	ObjectPtrTracker.Clear();
+	AbstractTypePtrTracker.Clear();
+	TagTypePtrTracker.Clear();
+	TriggerTypePtrTracker.Clear();
+	AnimTypePtrTracker.Clear();
+	TileSetPtrTracker.Clear();
+	TagPtrTracker.Clear();
+	TriggerPtrTracker.Clear();
+	AnimPtrTracker.Clear();
+	FactoryPtrTracker.Clear();
+	EventActionPtrTracker.Clear();
+	WaypointPathPtrTracker.Clear();
+	TeamPtrTracker.Clear();
+	HousePtrTracker.Clear();
+	NeuronPtrTracker.Clear();
+	Referrers_Cleared();
 }
 
 

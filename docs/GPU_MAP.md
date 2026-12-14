@@ -23,10 +23,11 @@ tile layer. Each frame the GPU receives that picture, the depth buffer and, when
 the alpha buffer, then draws the objects over it. When the map view is drawn more than once before
 a frame is presented, only the last pass goes to the GPU.
 
-A pass draws its blits in the order they were recorded, and neighbouring quads that share a blend state go out in one
-draw call. A pass with GPU voxel parts first gathers the blits that take the same program and state
-(`Gpu_Blit_Order` in `code/gpuorder.cpp`, key `GpuBlitGrouping`), because every change between a voxel part's draws
-and the quads costs time. Each blit joins the earliest run of its state that comes after every blit whose rectangle
+Neighbouring quads of a pass that share a blend state go out in one draw call. A pass first gathers the blits that
+take the same program and state (`Gpu_Blit_Order` in `code/gpuorder.cpp`, key `GpuBlitGrouping`), because every
+change of state starts a new draw call, and so does every change between a voxel part's draws and the quads; with
+`GpuBlitGrouping=no` it draws its blits in the order they were recorded. Until 2026-12-13 only a pass with GPU voxel
+parts gathered its blits ([PERFORMANCE.md](PERFORMANCE.md#draw-calls-of-a-pass-without-gpu-voxels)). Each blit joins the earliest run of its state that comes after every blit whose rectangle
 it touches, so the picture is the one the recorded order gives. The rectangles are compared on a grid of 128 by 128
 cells over the area, and two blits in one cell count as touching. A sonic wave, an ion blast's shockwave and a rippled
 cloak show the picture under them, so no blit moves across one. A pass whose blits have the rectangles, states
@@ -176,18 +177,8 @@ states left out, before a draw is kept across game frames.
 
 **The checks.**
 
-- `keptdrawcheck` ([AUTOTEST.md](AUTOTEST.md)) holds the game and records the scene four times: with every draw
-  made, with the kept draws, and twice more with every draw made. Its `GPU_KEPT` line gives the kept draws and how
-  many of them differ from the same object's draw in the third pass (`, first <type>` names one), the click list
-  entries that differ, the blits and writes in which the second and third pass differ as wholes with the same count
-  for the third and fourth as a control, and with `GpuVoxels=no` the pixels in which the passes differ when replayed
-  in software. `tests/autotest/gpu-kept-draws.txt` and `gpu-kept-draws-software.txt` run it.
-- `drawkeycheck 1` or `OPENYR_DRAWKEY_CHECK=1` in the environment turns the keeping off and compares each object's
-  draw with its draw in the pass before, blit for blit, by what is drawn and where. It logs
-  `DRAW_KEY DIFFERENCE <class> <type> <part>: ...` once for each kind of object whose blits changed while its bytes,
-  `Outside_Of` and place did not, with the first value that differs then and now (at most 40 lines), and when the
-  step turns it off (every 1,000 passes with the environment variable alone) the counts for each class and part.
-  `tests/autotest/draw-key-check.txt` runs it.
+- `keptdrawcheck` records the scene four times and compares the kept draws with fresh ones; `tests/autotest/gpu-kept-draws.txt` and `gpu-kept-draws-software.txt` run it. [AUTOTEST.md](AUTOTEST.md) describes the step and its `GPU_KEPT` line.
+- `drawkeycheck 1` turns the keeping off and compares each object's draw with its draw in the pass before; `tests/autotest/draw-key-check.txt` runs it. [AUTOTEST.md](AUTOTEST.md) describes the step, the environment variable and the `DRAW_KEY` lines.
 
 **Measured** (2026-12-05, x64 Release, 3840x2160 map view at the furthest zoom).
 
@@ -305,7 +296,7 @@ lines in the file.
 | `GpuVoxelCloak` | `Translucent` | With `GpuVoxels`, `Ripple` draws a cloaked voxel object with the ripple of the shader in place of plain translucency. No row on the Graphics page. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md#cloak-ripple). |
 | `GpuVoxelVisibleSets` | `yes` | With `GpuVoxels`, a voxel object that keeps its angle is drawn from the voxels that show at that angle, with the same picture. No row on the Graphics page. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md). |
 | `GpuVoxelCull` | `yes` | With `GpuVoxels`, a voxel object drawn at one target pixel a map pixel is drawn without the voxels that those in front of them cover, with the same picture. No row on the Graphics page. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md#an-exact-cull-done). |
-| `GpuBlitGrouping` | `yes` | With `GpuVoxels`, a pass draws the blits of one program and state together where the picture allows. No row on the Graphics page. |
+| `GpuBlitGrouping` | `yes` | A pass draws the blits of one program and state together where the picture allows. No row on the Graphics page. |
 | `GpuVoxelBatching` | `yes` | With `GpuVoxels`, voxel blits that follow each other in a pass share draw calls: objects together, and each shadow with shadows it does not overlap. The picture is the same. No row on the Graphics page. See [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md#shared-draws-for-voxel-blits-done). |
 | `GpuKeptFrames` | `yes` | A pass takes a shape frame in registered memory from the atlas without comparing it with its source, compressed or not ([Kept copies](#kept-copies)). `no` compares each compressed frame once per pass and copies each uncompressed one into the pass. The picture is the same. No row on the Graphics page. |
 | `GpuKeptDraws` | `yes` | A pass takes the body draw of a soldier, vehicle, animation or animating terrain object from the pass before while the game frame, the object, its place and the view are the same ([Draw keys](#draw-keys)). `no` draws every object in every pass. The picture is the same. No row on the Graphics page. |

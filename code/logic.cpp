@@ -52,6 +52,7 @@
 #include "blight.h"
 #include "building.h"
 #include "bullet.h"
+#include "cell.h"
 #include "ebolt.h"
 #include "radbeam.h"
 #include "radsite.h"
@@ -66,7 +67,6 @@
 #include "laser.h"
 #include "light.h"
 #include "mono.h"
-#include "monotonic.h"
 #include "object.h"
 #include "ovrlight.h"
 #include "partsys.h"
@@ -87,6 +87,9 @@
 #include "layerfade.h"
 
 #include "bench.hh"
+#include "tracker.h"
+
+#include <xmmintrin.h>
 #include "perfstat.h"
 #include "psydom.h"
 
@@ -346,6 +349,42 @@ static int Pick_Ambient_Change_Timer(void)
  *   12/17/1994 JLB : Must perform one complete pass rather than bailing early.                *
  *   12/23/1994 JLB : Ensures that no object gets skipped if it was deleted.                   *
  *=============================================================================================*/
+// Asks the processor to load the cache lines of some memory, from a byte offset to the end, ahead of their use.
+static void Prefetch_Lines(void const * memory, size_t from, size_t size)
+{
+	for (size_t offset = from; offset < size; offset += 64) {
+		_mm_prefetch((char const *)memory + offset, _MM_HINT_T0);
+	}
+}
+
+
+// The part of an object that Prefetch_Object_Start asks for: what tells its kind and where it is.
+static size_t const OBJECT_START_BYTES = sizeof(ObjectClass);
+
+
+/// <summary>
+/// Starts the load of the first part of an object two turns before its AI.
+/// </summary>
+static void Prefetch_Object_Start(ObjectClass const * object)
+{
+	Prefetch_Lines(object, 0, OBJECT_START_BYTES);
+}
+
+
+/// <summary>
+/// Starts the loads of the AI of the object whose turn is next: the rest of the object, and the cell it is in, which
+/// the AI of every kind of object reads. These are loads only; the game computes nothing from them.
+/// </summary>
+static void Prefetch_Object_Rest(ObjectClass const * object)
+{
+	Prefetch_Lines(object, OBJECT_START_BYTES, Skipped_Holder_Size(object));
+	int const slot = Map.Cell_Slot(object->Get_Coord().As_Cell());
+	if (slot >= 0 && Map.Array[slot] != NULL) {
+		Prefetch_Lines(Map.Array[slot], 0, sizeof(CellClass));
+	}
+}
+
+
 void LogicClass::AI(void)
 {
 	int index;
@@ -461,9 +500,15 @@ void LogicClass::AI(void)
 		// One clock read per object: an object's time runs from the end of the object before it.
 		bool const timed = Perf_Enabled;
 		bool const traced = AutoTest_Active() && AutoTest_Logic_AI_Logging();
-		std::int64_t lap = timed ? Monotonic_Nanoseconds() : 0;
+		std::int64_t lap = timed ? Perf_Ticks() : 0;
 		for (index = 0; index < Count(); index++) {
 			ObjectClass * obj = (*this)[index];
+			if (index + 2 < Count()) {
+				Prefetch_Object_Start((*this)[index + 2]);
+			}
+			if (index + 1 < Count()) {
+				Prefetch_Object_Rest((*this)[index + 1]);
+			}
 
 			if (traced) {
 				DebugString("AUTOTEST logicai frame %d %d %s\n", (int)Frame, index, obj->Is_Techno() ? ((TechnoClass *)obj)->TClass->Name() : "-");
@@ -473,8 +518,8 @@ void LogicClass::AI(void)
 			Perf_Count(PERF_COUNT_OBJECT_AI);
 			obj->AI();
 			if (timed) {
-				std::int64_t const now = Monotonic_Nanoseconds();
-				Perf_Add_Time(kind, (double)(now - lap) / 1000000.0);
+				std::int64_t const now = Perf_Ticks();
+				Perf_Add_Ticks(kind, now - lap);
 				lap = now;
 			}
 			BEnd(BENCH_AI);

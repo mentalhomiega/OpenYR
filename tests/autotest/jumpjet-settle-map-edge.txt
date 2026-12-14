@@ -1,0 +1,13 @@
+; Two Rocketeers (JUMPJET) are ordered onto the same cell on the first row of the cell array. A jump jet that arrives on a
+; cell another one holds picks a random neighbour (JumpjetLocomotionClass::Relocate_If_Claimed); a neighbour above row 0
+; has a negative cell index, and the unranged Is_Valid read outside the array and crashed (seen in a Mental Omega run).
+; Expected: no Exception line, and the where lines print.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent65 -Script tests/autotest/jumpjet-settle-map-edge.txt -Map XMP29U2.MAP -Seconds 150 -Filter "AUTOTEST   where|Exception"
+30 command CenterBase
+35 reveal
+40 grantunit JUMPJET 60 0
+41 grantunit JUMPJET 60 0
+60 move JUMPJET 61 0
+150 where JUMPJET
+250 where JUMPJET
+251 quit

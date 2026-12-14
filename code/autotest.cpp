@@ -18,6 +18,7 @@
 #include "autotest.h"
 #include "cinematic.h"
 #include "autotestgate.h"
+#include "agentbridge.h"
 #include "isotype.h"
 #include "theater.h"
 #include "mainloop.h"
@@ -665,6 +666,37 @@ static void Queue_Place(BuildingTypeClass const * building, Cell const & cell)
 }
 
 
+// The first cell around the player's first construction yard where the structure can legally go, searched in growing rings.
+// A mission that gives the player a stand-in base building without a yard flag (a placement-only dummy) is searched around that building instead.
+static bool Near_Yard_Cell(BuildingTypeClass const * building, Cell & found)
+{
+	Cell center;
+	if (PlayerPtr->ConYards.Count() > 0) {
+		center = PlayerPtr->ConYards[0]->Get_Cell();
+	} else {
+		BuildingClass const * base = NULL;
+		for (int index = 0; index < Buildings.Count() && base == NULL; index++) {
+			BuildingClass const * candidate = Buildings[index];
+			if (candidate->IsActive && !candidate->IsInLimbo && candidate->House == PlayerPtr && candidate->Class->IsBase) base = candidate;
+		}
+		if (base == NULL) return(false);
+		center = base->Get_Cell();
+	}
+	for (int radius = 1; radius < 24; radius++) {
+		for (int dy = -radius; dy <= radius; dy++) {
+			for (int dx = -radius; dx <= radius; dx++) {
+				if (std::abs(dx) != radius && std::abs(dy) != radius) continue;
+				Cell const cell = center + Cell(dx, dy);
+				if (!Placement_Legal(building, cell)) continue;
+				found = cell;
+				return(true);
+			}
+		}
+	}
+	return(false);
+}
+
+
 static void Place_Step(StepType const & step)
 {
 	std::string const & name = step.Argument;
@@ -682,18 +714,11 @@ static void Place_Step(StepType const & step)
 	}
 
 	BuildingTypeClass const * building = (BuildingTypeClass const *)type;
-	Cell const center = PlayerPtr->ConYards[0]->Get_Cell();
-	for (int radius = 1; radius < 24; radius++) {
-		for (int dy = -radius; dy <= radius; dy++) {
-			for (int dx = -radius; dx <= radius; dx++) {
-				if (std::abs(dx) != radius && std::abs(dy) != radius) continue;
-				Cell const cell = center + Cell(dx, dy);
-				if (!Placement_Legal(building, cell)) continue;
-				DebugString("AUTOTEST place %s at %d,%d\n", name.c_str(), cell.X, cell.Y);
-				Queue_Place(building, cell);
-				return;
-			}
-		}
+	Cell cell;
+	if (Near_Yard_Cell(building, cell)) {
+		DebugString("AUTOTEST place %s at %d,%d\n", name.c_str(), cell.X, cell.Y);
+		Queue_Place(building, cell);
+		return;
 	}
 	DebugString("AUTOTEST place %s: no legal cell found\n", name.c_str());
 }
@@ -2859,6 +2884,28 @@ static void Weapons_Step(StepType const & step)
 }
 
 
+// weaponrange <type>: asks the type for the weapons of slots inside and outside its list, normal and elite. An index outside
+// the list must serve an empty slot; one inside serves the slot of that number.
+static void Weapon_Range_Step(StepType const & step)
+{
+	TechnoTypeClass const * type = Find_Type(step.Argument);
+	if (type == NULL) {
+		DebugString("AUTOTEST weaponrange %s: no such type\n", step.Argument.c_str());
+		return;
+	}
+	int const indexes[] = {-1000000, -1, 0, TechnoTypeClass::WEAPON_SLOT_COUNT - 1, TechnoTypeClass::WEAPON_SLOT_COUNT, 1000000};
+	for (int const index : indexes) {
+		for (int elite = 0; elite < 2; elite++) {
+			WeaponDataStruct const * data = elite ? type->Get_Elite_Weapon(index) : type->Get_Weapon(index);
+			WeaponDataStruct const * list = elite ? type->EliteWeapons : type->Weapons;
+			bool const inside = data >= list && data < list + TechnoTypeClass::WEAPON_SLOT_COUNT;
+			DebugString("AUTOTEST   weaponrange %s %s index %d: slot %s, weapon %s\n", type->Name(), elite ? "elite" : "normal", index,
+				inside ? std::to_string((int)(data - list)).c_str() : "outside the list", data->Weapon != NULL ? data->Weapon->Name() : "none");
+		}
+	}
+}
+
+
 static void Weapon_Info_Line(char const * owner, char const * slot, WeaponTypeClass const * weapon, std::vector<ArmorType> const & armors)
 {
 	if (weapon == NULL) {
@@ -3775,6 +3822,15 @@ static void Drawpurecheck_Step(StepType const & step)
 {
 	DebugString("AUTOTEST %s %d\n", step.Command.c_str(), step.Argument_Int());
 	DrawPure_Set_Check(step.Argument_Int());
+}
+
+
+// exactvoxels: whether a body picture is kept for a type with DisableVoxelCache=yes, whether a draw has used one, and how
+// many exactvoxelcheck comparisons failed.
+static void Exactvoxels_Step(StepType const &)
+{
+	ExactVoxelStats const stats = Exact_Voxel_Stats();
+	DebugString("AUTOTEST   exactvoxels kept %s used %s differences %d\n", stats.Kept > 0 ? "yes" : "no", stats.Hits > 0 ? "yes" : "no", stats.Differences);
 }
 
 
@@ -6451,6 +6507,16 @@ static void Aimpick_Step(StepType const & step)
 }
 
 
+// aimattacked: marks the first computer house as attacked at this frame, as a hit on one of its buildings does (LATime).
+static void Aimattacked_Step(StepType const &)
+{
+	HouseClass * house = First_Computer_House(false);
+	if (house == NULL) return;
+	house->LATime = Frame;
+	DebugString("AUTOTEST   aimattacked %s at frame %d\n", house->Class->Name(), Frame);
+}
+
+
 // nukeflash: writes whether the map-wide nuclear flash is fading in or fading out.
 static void Nukeflash_Step(StepType const &)
 {
@@ -8058,19 +8124,40 @@ static void Airstrike_Step(StepType const & step)
 }
 
 
-static void Find_Path_For_Owner(StepType const & step, bool player_owned)
+static void For_Path_Foot(StepType const & step, bool player_owned, std::function<void(FootClass *)> const & action)
 {
 	For_Technos(
 		[&](TechnoClass const * techno) {
 			return(techno->Is_Foot() && (player_owned ? Is_Player_Techno_Named(techno, step.Argument)
 				: (!techno->IsInLimbo && Is_Techno_Named(techno, step.Argument) && !Is_Player_Object(techno))));
 		},
-		[&](TechnoClass * techno) {
-			FootClass * foot = static_cast<FootClass *>(techno);
+		[&](TechnoClass * techno) {action(static_cast<FootClass *>(techno));});
+}
+
+
+static void Find_Path_For_Owner(StepType const & step, bool player_owned)
+{
+	For_Path_Foot(step, player_owned, [&](FootClass * foot) {
 			FacingType moves[256];
 			PathStruct * path = Search.Find_Path(foot->Get_Cell(), Cell(step.X, step.Y), foot, moves, -1, MZONE_NONE, AStarClass::AVOIDANCE_NONE);
 			DebugString("AUTOTEST   findpath %s from %d,%d to %d,%d: %s\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y, step.X, step.Y, path != NULL ? "found" : "none");
 		});
+}
+
+
+// cellwalk <TypeID> x y: for each of the player's objects of that type, the walking distance Test_Cell_Walk estimates from its cell to the
+// cell (`none` when there is no route), and the slot the cell has in the zone tables, the record the game reads for it and the number of records.
+static void Cellwalk_Step(StepType const & step)
+{
+	For_Path_Foot(step, true, [&](FootClass * foot) {
+		Cell const to(step.X, step.Y);
+		int const walk = Search.Test_Cell_Walk(foot->Get_Cell(), to, foot, false, false, MZONE_NONE);
+		if (walk == INT_MAX) {
+			DebugString("AUTOTEST   cellwalk %s from %d,%d to %d,%d: none, slot %d record %d of %d\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y, step.X, step.Y, Map.Cell_Zone_Slot(to), Map.Get_Cell_Zone_Index(to), Map.CellZoneCount);
+		} else {
+			DebugString("AUTOTEST   cellwalk %s from %d,%d to %d,%d: %d, slot %d record %d of %d\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y, step.X, step.Y, walk, Map.Cell_Zone_Slot(to), Map.Get_Cell_Zone_Index(to), Map.CellZoneCount);
+		}
+	});
 }
 
 
@@ -8079,6 +8166,14 @@ static void Find_Path_For_Owner(StepType const & step, bool player_owned)
 static void Findpath_Step(StepType const & step)
 {
 	Find_Path_For_Owner(step, true);
+}
+
+
+// cellthreat x y: writes the player's house's threat value for the cell. A cell off the map has no region and so no threat.
+static void Cellthreat_Step(StepType const & step)
+{
+	Cell const cell = step.Argument_Cell();
+	DebugString("AUTOTEST   cellthreat %d,%d: %d\n", cell.X, cell.Y, Map.Cell_Threat(cell, *PlayerPtr));
 }
 
 
@@ -10626,9 +10721,9 @@ static void Loadstall_Step(StepType const & step)
 }
 
 
-// orphanload: loads the quick save, then loads it again with its pointers made unresolvable, as a save with an orphan does.
-// Logs for each load whether it succeeded and whether the game was left unplayable (only the broken one must be), then exits.
-static void Orphanload_Step(StepType const &)
+// orphanload [again]: loads the quick save, then loads it again with its pointers made unresolvable, as a save with an orphan does.
+// With "again" it then loads the save a third time. Logs for each load whether it succeeded and whether the game was left unplayable (only the broken one must be), then exits.
+static void Orphanload_Step(StepType const & step)
 {
 	AutosaveClass::KindType const kind = Session.Type == GAME_NORMAL ? AutosaveClass::KindType::Campaign : AutosaveClass::KindType::Skirmish;
 	std::string const file = Quick_Save_File_Name(kind);
@@ -10637,6 +10732,11 @@ static void Orphanload_Step(StepType const &)
 	Swizzler.Fail_Next_Resolve();
 	loaded = LoadOptionsClass().Load_File(file.c_str());
 	DebugString("AUTOTEST orphanload: broken load %s, unplayable %d\n", loaded ? "succeeded" : "failed", Load_Left_Game_Unplayable() ? 1 : 0);
+	// With "again", a third load must clear what the failed one left and succeed.
+	if (step.Argument == "again") {
+		loaded = LoadOptionsClass().Load_File(file.c_str());
+		DebugString("AUTOTEST orphanload: reload %s, unplayable %d\n", loaded ? "succeeded" : "failed", Load_Left_Game_Unplayable() ? 1 : 0);
+	}
 	// The rest of this frame would use what the load tore down, so the run ends here, without the exit handlers that would walk it.
 	_exit(0);
 }
@@ -10957,6 +11057,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"renderitemcheck", [](StepType const & step) {Draw_Check_Step(step, RenderCheck_Set);}},
 		{"renderscene", [](StepType const &) {RenderScene_Log();}},
 		{"uploadcheck", [](StepType const & step) {GpuMap_Set_Upload_Check(step.Argument_Int() != 0);}},
+		{"exactvoxelcheck", [](StepType const & step) {Exact_Voxel_Check_Set(step.Argument_Int() != 0);}},
+		{"exactvoxels", Exactvoxels_Step},
 		{"maskcheck", [](StepType const & step) {GpuDraw_Set_Mask_Check(step.Argument_Int() != 0);}},
 		{"maskprobe", [](StepType const & step) {Backend_Set_Mask_Probe(step.Argument_Int()); DebugString("AUTOTEST %s\n", step.Command.c_str());}},
 		{"gpushadowcount", [](StepType const & step) {GpuMap_Count_Shadows(); DebugString("AUTOTEST %s\n", step.Command.c_str());}},
@@ -10993,6 +11095,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"weapons", Weapons_Step},
 		{"weaponkeys", Weapon_Keys_Step},
 		{"weaponinfo", Weapon_Info_Step},
+		{"weaponrange", Weapon_Range_Step},
 		{"airborne", Airborne_Step},
 		{"rocket", Rocket_Step},
 		{"typedump", Type_Dump_Step},
@@ -11108,6 +11211,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"placeat", Placeat_Step},
 		{"findpath", Findpath_Step},
 		{"enemyfindpath", Enemy_Findpath_Step},
+		{"cellthreat", Cellthreat_Step},
+		{"cellwalk", Cellwalk_Step},
 		{"removecrate", Remove_Crate_Step},
 		{"entergrid", Enter_Grid_Step},
 		{"move", [](StepType const & step) {Move(step.Argument, step.X, step.Y);}},
@@ -11245,6 +11350,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"nukeflash", Nukeflash_Step},
 		{"aimcell", Aimcell_Step},
 		{"aimpick", Aimpick_Step},
+		{"aimattacked", Aimattacked_Step},
 		{"fire", Fire_Step},
 		{"rules", Rules_Step},
 		{"reload", Reload_Step},
@@ -12240,12 +12346,15 @@ void AutoTest_Frame(void)
 	if (AiSampleInterval > 0 && (Frame % AiSampleInterval) == 0) {
 		Log_Ai_Timers();
 	}
+
+	AgentBridge_Frame();
 }
 
 
 void AutoTest_Scenario_Cleared(void)
 {
 	TriggerSprings.clear();
+	AgentBridge_Scenario_Cleared();
 	Produced_Tally.clear();
 	TaggedTrigger = NULL;
 	TaggedObject = NULL;
@@ -12262,6 +12371,7 @@ void AutoTest_Trigger_Sprung(TriggerTypeClass const * type)
 		return;
 	}
 	TriggerSprings[type]++;
+	AgentBridge_Trigger_Sprung(type);
 	if (TriggerLog) {
 		DebugString("AUTOTEST trigger fired frame %d: %s %s house %s\n", Frame, (char const *)type->IniName, (char const *)type->GivenName, type->House != NULL ? type->House->Class->Name() : "NOHOUSE");
 	}
@@ -12285,6 +12395,7 @@ void AutoTest_Game_Over(bool won)
 		return;
 	}
 	DebugString("AUTOTEST game over frame %d: %s\n", Frame, won ? "won" : "lost");
+	AgentBridge_Game_Over(won);
 	if (won && ContinueAfterWin) {
 		PostGameContinue = true;
 		return;
@@ -12315,4 +12426,34 @@ void AutoTest_Require_RA2_Numbering(bool numbered)
 bool AutoTest_Post_Win(void)
 {
 	return(Active && PostGameContinue);
+}
+
+
+std::string AutoTest_Place_For_Agent(std::string const & name, bool at_cell, int x, int y)
+{
+	TechnoTypeClass const * type = Find_Type(name);
+	if (type == NULL) {
+		return("no such type");
+	}
+	if (type->Fetch_RTTI() != RTTI_BUILDINGTYPE) {
+		RTTIType const kind = type->Fetch_RTTI() == RTTI_UNITTYPE ? RTTI_UNIT : type->Fetch_RTTI() == RTTI_AIRCRAFTTYPE ? RTTI_AIRCRAFT : RTTI_INFANTRY;
+		OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::PLACE, kind, type->Fetch_Heap_ID(), CELL_NONE));
+		return("ok");
+	}
+	BuildingTypeClass const * building = (BuildingTypeClass const *)type;
+	Cell cell(x, y);
+	if (!at_cell && !Near_Yard_Cell(building, cell)) {
+		return("no legal cell near the construction yard");
+	}
+	if (at_cell && !Placement_Legal(building, cell)) {
+		return("not legal there");
+	}
+	Queue_Place(building, cell);
+	return("ok");
+}
+
+
+TechnoTypeClass const * AutoTest_Find_Type(std::string const & name)
+{
+	return(Find_Type(name));
 }

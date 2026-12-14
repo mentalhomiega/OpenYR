@@ -227,6 +227,7 @@ void Test_Beyond_Table(void)
 	Check(CellSpread::Cells_Beyond_Table(CELL_SPREAD_MAX).empty(), "radius 11 needs no extra cells");
 	for (int radius = CELL_SPREAD_MAX + 1; radius <= 20; radius++) {
 		std::vector<CellSpread::Extra> const extra = CellSpread::Cells_Beyond_Table(radius);
+		Check(&CellSpread::Cells_Beyond_Table(radius) == &CellSpread::Cells_Beyond_Table(radius), "a radius keeps its list of extra cells");
 		std::map<Cell2, int> hits;
 		bool outside = false;
 		for (int index = 0; index < CellSpread::Count(CELL_SPREAD_MAX); index++) {
@@ -251,6 +252,40 @@ void Test_Beyond_Table(void)
 	}
 }
 
+// A blast visits only some of the extra cells. Taken from the square row by row and sorted nearest first, they
+// come in the order the whole list has them.
+void Test_Some_Beyond_Table(void)
+{
+	for (int radius : {12, 20, 225}) {
+		unsigned state = 12345u + radius;
+		std::set<Cell2> chosen;
+		std::vector<CellSpread::Extra> some;
+		for (int y = -radius; y <= radius; y++) {
+			for (int x = -radius; x <= radius; x++) {
+				state = state * 1664525u + 1013904223u;
+				if ((state >> 24) < 16 && CellSpread::Is_Beyond_Table(x, y, radius)) {
+					some.push_back({x, y});
+					chosen.insert(Cell2(x, y));
+				}
+			}
+		}
+		CellSpread::Sort_Nearest_First(some);
+
+		std::size_t next = 0;
+		bool same_order = true;
+		for (CellSpread::Extra const & cell : CellSpread::Cells_Beyond_Table(radius)) {
+			if (chosen.count(Cell2(cell.X, cell.Y))) {
+				same_order = same_order && next < some.size() && some[next].X == cell.X && some[next].Y == cell.Y;
+				next++;
+			}
+		}
+		Check(!some.empty() && next == some.size(), "every chosen cell is an extra cell of the radius");
+		Check(same_order, "chosen extra cells sort into the order of the whole list");
+	}
+	Check(CellSpread::Is_Table_Cell(0, 0) && CellSpread::Is_Table_Cell(-3, 11) && CellSpread::Is_Table_Cell(11, 0), "the table's own cells are table cells");
+	Check(!CellSpread::Is_Table_Cell(8, 8) && !CellSpread::Is_Table_Cell(12, 0) && !CellSpread::Is_Table_Cell(0, -12), "cells the table lacks are not table cells");
+}
+
 }
 
 
@@ -263,6 +298,7 @@ int main(void)
 	Test_Symmetry();
 	Test_Radius();
 	Test_Beyond_Table();
+	Test_Some_Beyond_Table();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

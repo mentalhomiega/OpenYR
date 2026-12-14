@@ -157,6 +157,25 @@ ConvertClass * Cameo_Palette_Drawer(std::string const & filename)
 }
 
 
+// Palette_File_Name for a name in the current theater, kept from the first time it is asked. Which file a name
+// stands for can change only with the archives, so the kept names are dropped when MFCD::Retrieve_Generation moves.
+static std::string const & Kept_Palette_File_Name(std::string const & filename)
+{
+	static std::map<std::pair<std::string, int>, std::string> names;
+	static unsigned generation = 0;
+	if (generation != MFCD::Retrieve_Generation()) {
+		generation = MFCD::Retrieve_Generation();
+		names.clear();
+	}
+	auto const key = std::make_pair(filename, Scen != NULL ? (int)Scen->Theater : -1);
+	auto found = names.find(key);
+	if (found == names.end()) {
+		found = names.emplace(key, Palette_File_Name(filename)).first;
+	}
+	return(found->second);
+}
+
+
 ConvertClass * Palette_Scheme_Drawer(std::string const & filename, int scheme, int red, int green, int blue)
 {
 	if (filename.empty() || Scen == NULL || VisibleSurface == NULL) {
@@ -166,7 +185,7 @@ ConvertClass * Palette_Scheme_Drawer(std::string const & filename, int scheme, i
 		return(NULL);
 	}
 
-	std::string const name = Palette_File_Name(filename);
+	std::string const & name = Kept_Palette_File_Name(filename);
 
 	// The palette takes the lighting tint of the house scheme it stands for, so its brightness follows the map.
 	ColorScheme const * house = ColorSchemes[scheme];

@@ -158,6 +158,24 @@ AIAlternateProductionCreditCutoff:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AIAttackModesFire:
+  key: AIAttackModesFire
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RulesClass
+      member: IsAIAttackModesFire
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 AIAttackMoveTargetingDelay:
   key: AIAttackMoveTargetingDelay
   scopes:
@@ -34458,6 +34476,24 @@ KeepAlive:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+KeepMoviesPlaying:
+  key: KeepMoviesPlaying
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: ''
+      declared_in: RulesClass
+      member: null
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 KeepWarheadVerses:
   key: KeepWarheadVerses
   scopes:

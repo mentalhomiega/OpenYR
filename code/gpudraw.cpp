@@ -1929,21 +1929,22 @@ namespace
 
 	std::unordered_map<std::uint64_t, KeptPrepared> _KeptPrepared;
 	unsigned _KeptPreparedGeneration = 0;
+}
 
-	// Hashes the key four bytes at a time in two 32-bit halves; a 64-bit multiply for each byte is slow in a 32-bit build.
-	std::uint64_t Prep_Key_Hash(GpuVoxelPrepKey const & key)
-	{
-		static_assert(sizeof(GpuVoxelPrepKey) % sizeof(std::uint32_t) == 0);
-		std::uint32_t words[sizeof(GpuVoxelPrepKey) / sizeof(std::uint32_t)];
-		std::memcpy(words, &key, sizeof(key));
-		std::uint32_t low = FNV_BASIS;
-		std::uint32_t high = 0x9E3779B9u;
-		for (std::uint32_t const word : words) {
-			low = (low ^ word) * FNV_PRIME;
-			high = (std::rotl(high, 5) ^ word) * 0x85EBCA6Bu;
-		}
-		return(((std::uint64_t)high << 32) | low);
+
+// Hashes the key four bytes at a time in two 32-bit halves; a 64-bit multiply for each byte is slow in a 32-bit build.
+std::uint64_t GpuDraw_Prep_Key_Hash(GpuVoxelPrepKey const & key)
+{
+	static_assert(sizeof(GpuVoxelPrepKey) % sizeof(std::uint32_t) == 0);
+	std::uint32_t words[sizeof(GpuVoxelPrepKey) / sizeof(std::uint32_t)];
+	std::memcpy(words, &key, sizeof(key));
+	std::uint32_t low = FNV_BASIS;
+	std::uint32_t high = 0x9E3779B9u;
+	for (std::uint32_t const word : words) {
+		low = (low ^ word) * FNV_PRIME;
+		high = (std::rotl(high, 5) ^ word) * 0x85EBCA6Bu;
 	}
+	return(((std::uint64_t)high << 32) | low);
 }
 
 
@@ -1954,7 +1955,7 @@ GpuVoxelPreparedRef GpuDraw_Find_Prepared(GpuVoxelPrepKey const & key)
 		_KeptPreparedGeneration = ObjectTypeClass::VoxelIndexGeneration;
 		return(GpuVoxelPreparedRef());
 	}
-	auto const found = _KeptPrepared.find(Prep_Key_Hash(key));
+	auto const found = _KeptPrepared.find(GpuDraw_Prep_Key_Hash(key));
 	if (found == _KeptPrepared.end() || std::memcmp(&found->second.Key, &key, sizeof(key)) != 0) {
 		return(GpuVoxelPreparedRef());
 	}
@@ -1967,7 +1968,7 @@ void GpuDraw_Keep_Prepared(GpuVoxelPrepKey const & key, GpuVoxelPreparedRef cons
 	if (_KeptPrepared.size() >= KEPT_PREPARED_LIMIT) {
 		_KeptPrepared.clear();
 	}
-	_KeptPrepared[Prep_Key_Hash(key)] = KeptPrepared{ key, prepared };
+	_KeptPrepared[GpuDraw_Prep_Key_Hash(key)] = KeptPrepared{ key, prepared };
 }
 
 

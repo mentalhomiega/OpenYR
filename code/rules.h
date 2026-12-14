@@ -604,6 +604,11 @@ class RulesClass
 		// FORCE_NONE leaves it to the player's BlockedPlacementCross option.
 		int BlockedPlacementCrossForce;
 
+		// [AudioVisual] KeepMoviesPlaying in the rules or a mod's overlay: 1 keeps movies playing when the window loses focus, 0 or
+		// FORCE_NONE pauses them as gamemd does. Not kept in saved games: a movie is not part of a game's state, and
+		// every mission reads the rules again.
+		int KeepMoviesPlayingForce;
+
 		// Whether players see the rank insignia of objects not allied with them, for types that do not say (Ares EnemyInsignia).
 		bool IsEnemyInsignia;
 
@@ -2330,6 +2335,11 @@ class RulesClass
 		// [General] TeamRetaliate (Ares): yes makes an idle team turn on whoever hurts a member. The default, no, is
 		// gamemd's response, which only regroups an annoyed team.
 		bool IsTeamRetaliate = false;
+
+		// [General] AIAttackModesFire (ours): yes lets a computer house fire a super weapon whose SW.AITargeting is
+		// Attack, LowPower or LowPowerAttack. The default, no, matches the real Mental Omega, where those modes never
+		// activated in four long runs although the house was attacked. Human auto-fire is not affected.
+		bool IsAIAttackModesFire = false;
 
 		// [General] FirestormTriggerHumans (ours): the Activate and Deactivate Firestorm trigger actions also work on a
 		// house a player controls. Ares supports them for computer houses only, which is the default.

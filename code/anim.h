@@ -147,6 +147,8 @@ class AnimClass : public ObjectClass, public StageClass
 		bool Is_Disabled(void) const {return IsDisabled;}
 		void Set_Paused(bool on) {IsPaused = on;}
 		void Set_Under_Temporal(bool on) {IsUnderTemporal = on;}
+		bool Is_Paused(void) const {return(IsPaused);}
+		bool Is_Under_Temporal(void) const {return(IsUnderTemporal);}
 
 		void Vein_Attack_AI(void);
 		void Flaming_Guy_AI(void);

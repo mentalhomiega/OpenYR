@@ -3402,13 +3402,21 @@ Coord TechnoTypeClass::Particle_System_Offset(void) const
 }
 
 
+// The slot served for a weapon index outside the list: no weapon, no firing point.
+static WeaponDataStruct const NoWeapon = {};
+
+
 /// <summary>
 /// Fetches the weapon data for one of this object type's weapon slots.
 /// </summary>
 /// <param name="which">The weapon slot desired, below WEAPON_SLOT_COUNT.</param>
-/// <returns>Returns with a pointer to the weapon data for that slot.</returns>
+/// <returns>Returns with a pointer to the weapon data for that slot. gamemd adds the index to the start of the list as it
+/// is; a slot outside the list serves a slot with no weapon here, which callers already treat as unarmed.</returns>
 WeaponDataStruct const * TechnoTypeClass::Get_Weapon(int which) const
 {
+	if (which < 0 || which >= WEAPON_SLOT_COUNT) {
+		return(&NoWeapon);
+	}
 	return(&Weapons[which]);
 }
 
@@ -3419,9 +3427,13 @@ WeaponDataStruct const * TechnoTypeClass::Get_Weapon(int which) const
 /// ask for its elite armament without checking first.
 /// </summary>
 /// <param name="which">The weapon slot desired, below WEAPON_SLOT_COUNT.</param>
-/// <returns>Returns with a pointer to the weapon data for that slot.</returns>
+/// <returns>Returns with a pointer to the weapon data for that slot, or to a slot with no weapon when the index is outside
+/// the list (see Get_Weapon).</returns>
 WeaponDataStruct const * TechnoTypeClass::Get_Elite_Weapon(int which) const
 {
+	if (which < 0 || which >= WEAPON_SLOT_COUNT) {
+		return(&NoWeapon);
+	}
 	if (EliteWeapons[which].Weapon == NULL) {
 		return(&Weapons[which]);
 	}

@@ -42,6 +42,10 @@ class MixFileClass : public Node<MixFileClass *>
 		static bool Offset(char const *filename, void ** realptr = 0, MixFileClass ** mixfile = 0, int * offset = 0, int * size = 0);
 		static void const * Retrieve(char const *filename);
 
+		// A number that changes whenever a name's Retrieve may give another answer: an archive was attached, removed,
+		// cached or freed, or its members were made resident. A caller that keeps answers compares it.
+		static unsigned Retrieve_Generation(void) {return(RetrieveGeneration);}
+
 		/*
 		**	The mixfiles the game has attached, in the order they were attached, for a check that reads
 		**	every member. The walk ends with NULL.
@@ -63,7 +67,7 @@ class MixFileClass : public Node<MixFileClass *>
 		// Makes Retrieve of a member of this archive return memory even though the archive is not
 		// cached: the member is read from the file on its first Retrieve and kept until the
 		// archive is destroyed. Meant for archives too big to cache whole.
-		void Set_Resident_Members(bool resident) {ResidentMembers = resident;}
+		void Set_Resident_Members(bool resident) {ResidentMembers = resident; RetrieveGeneration++;}
 
 		struct SubBlock {
 			int CRC;				// CRC code for embedded file.
@@ -77,6 +81,7 @@ class MixFileClass : public Node<MixFileClass *>
 		static_assert(sizeof(SubBlock) == 12, "a MIX directory entry is 12 bytes on disk");
 
 	private:
+		static unsigned RetrieveGeneration;
 		static MixFileClass * Finder(char const * filename);
 		void const * Resident_Member(int position, int size);
 		int Offset(int crc, int * size = 0) const;

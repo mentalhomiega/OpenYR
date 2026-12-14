@@ -1,0 +1,20 @@
+; Searches a path from a soldier and a tank to cells that lie inside the map's cell grid but outside the playfield square, which is
+; the only part the zone tables cover, and to one cell inside it. The search read the zone and subzone tables at an index past
+; their end for such a cell. On the Soviet mission Dragonstorm a vehicle that closed in on a target standing at the edge of the map
+; crashed the game that way, in AStarClass::Find_Path_Hierarchical. gamemd holds that index inside the table
+; (MapClass::Get_Cell_Zone_Index, 0x56D3F0), as the game now does, so the search runs on and finds no path.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent104 -Script src-agent104/tests/autotest/path-outside-zone-square.txt -Seconds 120 -Filter "AUTOTEST   (findpath|cellwalk)|AUTOTEST quit|Exception"
+; Expected: findpath to 63,33 found; every findpath to 3,500, 500,500 or 144,400 none; every cellwalk logs a record inside the table (0 or the last one for a cell off the square) and the game plays on to the quit.
+1 reveal
+5 grantunit E1 61 30
+5 grantunit MTNK 63 30
+20 findpath E1 61 33
+20 findpath MTNK 63 33
+21 findpath E1 3 500
+21 findpath MTNK 3 500
+22 findpath E1 500 500
+22 findpath MTNK 144 400
+23 cellwalk MTNK 144 400
+23 cellwalk MTNK 3 500
+23 cellwalk MTNK 63 33
+60 quit

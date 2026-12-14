@@ -1,6 +1,6 @@
-# Drawing voxels straight into the GPU scene (design)
+# Drawing voxels straight into the GPU scene (design and history)
 
-This page is the design and build record of the GPU voxel route. What the game does now is in [Current state](#current-state) below, in [GPU_VOXELS.md](GPU_VOXELS.md) (what a player sees, placement, shadows and smooth facing), in [GPU_MAP.md](GPU_MAP.md#settings) (the map pass and the table of keys) and in [PERFORMANCE.md](PERFORMANCE.md) (costs and fallbacks). The rest of this page is history.
+> **History record.** This page is the design and the stage-by-stage build record of the GPU voxel route. It does not describe the game now. For that, read [Current state](#current-state) below, [GPU_VOXELS.md](GPU_VOXELS.md) (what a player sees, placement, shadows and smooth facing), [GPU_MAP.md](GPU_MAP.md#settings) (the map pass and the table of keys) and [PERFORMANCE.md](PERFORMANCE.md) (costs and fallbacks). Each stage section gives what that stage delivered and measured on its date.
 
 With `GpuVoxels=yes`, each voxel object is drawn as geometry into the map pass's scene target, at the place of its
 blit in the pass, with a depth and stencil buffer for the voxels' own depth. Sharpness is the resolution of the scene
@@ -274,8 +274,8 @@ to the GPU.
 
 Sharpness becomes the scene target's resolution. `GpuVoxelScale` already draws the whole pass at that many times the
 map's pixels (`Size_Target`, `Set_Map_View`), and the direct geometry draws at whatever resolution the target has, with
-no tile in between. `GpuVoxelScale=0` (stage 7) takes the scale from the zoom: the screen pixels one map pixel covers,
-rounded to the nearest whole number from 1 to 4, which `Pass_Scale` then lowers to the texture limits below.
+no tile in between. `GpuVoxelScale=0` (stage 7) takes the scale from the zoom ([GPU_MAP.md](GPU_MAP.md#settings) gives the rule), which
+`Pass_Scale` then lowers to the texture limits below.
 
 ## What changes for the player
 
@@ -1185,9 +1185,10 @@ gives 0 at seven frames of it.
   drawn in software and shows the classic voxels for that frame. A pass whose voxel layers do not fit an empty model
   texture, or whose lighting tables do not fit the 4,029 rows, is not drawn: that picture shows the previous one, and
   the next pass is drawn in software.
-- **Zoomed out at 4K.** At the campaign and skirmish limit (`VIEW_ZOOM_MIN`, half the native zoom, `View_Zoom_Min` in
-  `code/viewzoom.cpp`), the map view is twice the screen's map area each way: up to 7,680 by 4,320 map pixels on a
-  3840x2160 screen. `Pass_Misfit` has no pixel limit, because the depth and alpha buffers are addressed by row and column. Before that,
+- **Zoomed out at 4K.** A player's zoom shows at most 2560x1440 map pixels, or 3840x2160 with `ZoomOutView=4K`
+  (`Zoom_Out_View_Limit` in `code/viewzoom.cpp`). Debug mode in a single-player game lifts that to `VIEW_ZOOM_MIN`,
+  half the native zoom, which is a map view twice the screen's map area each way: up to 7,680 by 4,320 map pixels on a
+  3840x2160 screen. The measurements below were made at that furthest zoom, before the limit existed. `Pass_Misfit` has no pixel limit, because the depth and alpha buffers are addressed by row and column. Before that,
   a view over 2^24 pixels was drawn in software at about 20 ms a picture. On XMP04T8 (a 7546x4245 view) every pass is drawn on the GPU ([GPU_MAP.md](GPU_MAP.md), Limits). What remains at
   that size is a map view wider or taller than 16,384 pixels, and the scale cap described under GPU memory below.
 - **Interface and minimap.** The radar draws units as pixels (`RadarTrackingClass`) and the sidebar draws shapes; neither
@@ -1230,7 +1231,7 @@ gives 0 at seven frames of it.
 
 ## Performance budget
 
-Our target is 240 pictures a second, 4.17 ms each, fully zoomed out at 4K on large Mental Omega missions. The baseline is
+Our target was 240 pictures a second, 4.17 ms each, fully zoomed out at 4K on large Mental Omega missions; [PERF_REWORKS.md](PERF_REWORKS.md#where-a-frame-goes-now) has the current figures. The baseline is
 the Cost section of GPU_VOXELS.md: `bench-large-battle.txt` and `bench-late-game.txt` at 3840x2160 with `GpuRender=yes`,
 `RenderFrameRate=240`, HDR Enhanced highlights, `GpuVoxels=yes` and `GpuVoxelSmooth=yes`.
 

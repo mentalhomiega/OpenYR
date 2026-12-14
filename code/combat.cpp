@@ -51,6 +51,7 @@
 #include "cell.h"
 #include "cellspread.h"
 #include "dbgprint.h"
+#include "envswitch.h"
 #include "globals.h"
 #include "gmmath.h"
 #include "goptions.h"
@@ -86,6 +87,8 @@
 #include "mph.hh"
 
 #include <algorithm>
+#include <bit>
+#include <cstdint>
 #include <vector>
 #include <windef.h>
 
@@ -265,12 +268,18 @@ static void Collect_Flying_Hits(Coord const & coord, Cell const & cell, WarheadT
 }
 
 
+static bool Blast_Reduces_Ore(OverlayTypeClass const * optr, WarheadTypeClass const * warhead, bool dochainreaction)
+{
+	return(optr->IsChainReaction && (!optr->IsTiberium || warhead->IsTiberiumDestroyer) && dochainreaction);
+}
+
+
 // Ore and walls in the cell take their share of the blast.
 static void Damage_Overlay_In_Reach(CellClass * cptr, int strength, WarheadTypeClass const * warhead, bool dochainreaction)
 {
 	if (cptr->Overlay != OVERLAY_NONE) {
 		OverlayTypeClass const * optr = OverlayTypes[cptr->Overlay];
-		if (optr->IsChainReaction && (!optr->IsTiberium || warhead->IsTiberiumDestroyer) && dochainreaction) {
+		if (Blast_Reduces_Ore(optr, warhead, dochainreaction)) {
 			cptr->Reduce_Tiberium(strength / 10);
 		}
 		if (optr->IsWall) {
@@ -287,6 +296,119 @@ static void Damage_Overlay_In_Reach(CellClass * cptr, int strength, WarheadTypeC
 }
 
 
+namespace
+{
+
+// The cells around a blast that have an occupier at the blast's level, or an overlay the blast can reduce or a
+// veinhole monster, read row by row. A blast gives no cell either, so a cell without a mark has nothing for the
+// blast when its turn comes. OPENYR_SPREAD_CHECK=1 walks every cell beyond the spread table and logs
+// "CELL SPREAD CHECK DIFFERENCE" for an unmarked one that has something, or when the marked cells do not come
+// in the order of that walk.
+class BlastCellMarks
+{
+	public:
+		BlastCellMarks(Cell const & centre, int radius, bool isbridge, WarheadTypeClass const * warhead, bool dochainreaction) :
+			Centre(centre),
+			Radius(radius),
+			Size(2 * radius + 1),
+			IsBridge(isbridge),
+			Warhead(warhead),
+			IsChainReaction(dochainreaction)
+		{
+			Bits.assign(((std::size_t)Size * Size + 63) / 64, 0);
+			for (int y = std::max(centre.Y - radius, 0); y <= std::min(centre.Y + radius, MAP_CELL_H - 1); y++) {
+				int radar_first;
+				int radar_last;
+				Map.Radar_Span(y, radar_first, radar_last);
+				int const last = std::min({centre.X + radius, MAP_CELL_W - 1, radar_last});
+				for (int x = std::max({centre.X - radius, 0, radar_first}); x <= last; x++) {
+					if (Has_Something(Cell(x, y))) {
+						std::size_t const bit = Bit_Of(x - centre.X, y - centre.Y);
+						Bits[bit >> 6] |= std::uint64_t(1) << (bit & 63);
+					}
+				}
+			}
+		}
+
+		// The offsets of the marked cells that CellSpread::Cells_Beyond_Table lists for the radius, in its order.
+		// The list is kept between blasts and is good until the next call.
+		std::vector<CellSpread::Extra> const & Marked_Beyond_Table(void) const
+		{
+			static std::vector<CellSpread::Extra> marked;
+			marked.clear();
+			for (std::size_t word = 0; word < Bits.size(); word++) {
+				for (std::uint64_t left = Bits[word]; left != 0; left &= left - 1) {
+					std::size_t const bit = word * 64 + std::countr_zero(left);
+					int const x = (int)(bit % Size) - Radius;
+					int const y = (int)(bit / Size) - Radius;
+					if (CellSpread::Is_Beyond_Table(x, y, Radius)) {
+						marked.push_back({x, y});
+					}
+				}
+			}
+			CellSpread::Sort_Nearest_First(marked);
+			if (Is_Checked()) {
+				Check_Against_Walk(marked);
+			}
+			return(marked);
+		}
+
+	private:
+		std::size_t Bit_Of(int x, int y) const { return((std::size_t)(y + Radius) * Size + (x + Radius)); }
+
+		static bool Is_Checked(void)
+		{
+			static bool const checked = Environment_Is_Set("OPENYR_SPREAD_CHECK");
+			return(checked);
+		}
+
+		// Walks every cell beyond the spread table in its order, as a blast did before it took the marked cells alone.
+		void Check_Against_Walk(std::vector<CellSpread::Extra> const & marked) const
+		{
+			std::size_t next = 0;
+			bool same = true;
+			for (CellSpread::Extra const & offset : CellSpread::Cells_Beyond_Table(Radius)) {
+				std::size_t const bit = Bit_Of(offset.X, offset.Y);
+				if ((Bits[bit >> 6] >> (bit & 63)) & 1) {
+					same = same && next < marked.size() && marked[next].X == offset.X && marked[next].Y == offset.Y;
+					next++;
+				} else if (Map.In_Radar(Centre + Cell(offset.X, offset.Y)) && Has_Something(Centre + Cell(offset.X, offset.Y))) {
+					DebugString("CELL SPREAD CHECK DIFFERENCE at %d,%d frame %d\n", Centre.X + offset.X, Centre.Y + offset.Y, Frame);
+				}
+			}
+			if (!same || next != marked.size()) {
+				DebugString("CELL SPREAD CHECK DIFFERENCE in the order of %d marked cells at %d,%d frame %d\n", (int)marked.size(), Centre.X, Centre.Y, Frame);
+			}
+		}
+
+		bool Has_Something(Cell const & cell) const
+		{
+			CellClass const & cellref = Map[cell];
+			if (cellref.Cell_Occupier(IsBridge) != NULL) {
+				return(true);
+			}
+			if (cellref.Overlay == OVERLAY_NONE) {
+				return(false);
+			}
+			OverlayTypeClass const * optr = OverlayTypes[cellref.Overlay];
+			return(optr->IsWall || optr->IsVeinholeMonster || Blast_Reduces_Ore(optr, Warhead, IsChainReaction));
+		}
+
+		Cell Centre;
+		int Radius;
+		int Size;
+		bool IsBridge;
+		WarheadTypeClass const * Warhead;
+		bool IsChainReaction;
+		// Kept between blasts so that a blast allocates nothing; only the logic thread makes blasts.
+		static std::vector<std::uint64_t> Bits;
+};
+
+std::vector<std::uint64_t> BlastCellMarks::Bits;
+
+}
+
+
 // Adds the occupiers and veinhole monsters of every cell in reach to hits. A pinpoint blast on an Iron Curtained one sets curtain_hit.
 static void Collect_Cell_Hits(Coord const & coord, int strength, TechnoClass * source, WarheadTypeClass const * warhead, bool dochainreaction, HouseClass const * spare_infantry_of, Cell const & cell, bool pinpoint, bool isbridge, std::vector<BlastHit> & hits, bool & curtain_hit)
 {
@@ -295,15 +417,15 @@ static void Collect_Cell_Hits(Coord const & coord, int strength, TechnoClass * s
 
 	// The table ends at CELL_SPREAD_MAX cells, which is as far as Yuri's Revenge lets a blast reach. Ares has no
 	// such limit, so a larger CellSpread goes on over the cells past the table, by the table's distance rule.
-	std::vector<Cell> beyond;
-	for (CellSpread::Extra const & offset : CellSpread::Cells_Beyond_Table((int)(warhead->CellSpread + 0.99f))) {
-		if (Map.In_Radar(cell + Cell(offset.X, offset.Y))) {
-			beyond.push_back(Cell(offset.X, offset.Y));
-		}
-	}
+	// Of those cells only the ones that have something for the blast are visited, in the same order.
+	int const beyond_radius = (int)(warhead->CellSpread + 0.99f);
+	static std::vector<CellSpread::Extra> const none_beyond;
+	std::vector<CellSpread::Extra> const & beyond = beyond_radius > CELL_SPREAD_MAX
+		? BlastCellMarks(cell, beyond_radius, isbridge, warhead, dochainreaction).Marked_Beyond_Table() : none_beyond;
 
 	for (int index = 0; index < count + (int)beyond.size(); index++) {
-		Cell const where = cell + (index < count ? Cell_Spread_Offset(index) : beyond[index - count]);
+		Cell const offset = index < count ? Cell_Spread_Offset(index) : Cell(beyond[index - count].X, beyond[index - count].Y);
+		Cell const where = cell + offset;
 		if (!Map.In_Radar(where)) continue;
 		CellClass * cptr = &Map[where];
 
@@ -314,7 +436,6 @@ static void Collect_Cell_Hits(Coord const & coord, int strength, TechnoClass * s
 		 * for each of its cells in reach. The firer is spared unless its type is DamageSelf or
 		 * the blast is CrushWarhead's. Harvesters are spared in a scenario that protects them.
 		 */
-		Coord const cell_coord = cptr->Center_Coord();
 		for (ObjectClass * object = cptr->Cell_Occupier(isbridge); object != NULL; object = object->Next) {
 			if (object == source && !source->TClass->IsDamageSelf && warhead != Rule->CrushWarhead) continue;
 			if (!object->IsActive) continue;
@@ -323,6 +444,7 @@ static void Collect_Cell_Hits(Coord const & coord, int strength, TechnoClass * s
 
 			int distance;
 			if (object->RTTI == RTTI_BUILDING) {
+				Coord const cell_coord = cptr->Center_Coord();
 				if (index != 0) {
 					distance = (cell_coord - coord).Gamemd_Length();
 				} else if (coord.Z - cell_coord.Z > 2 * LEVEL_LEPTON_H) {

@@ -37,6 +37,7 @@
 #include "gscreen.h"
 #include "rect.h"
 #include "vector.h"
+#include "houseset.h"
 
 #include "house.hh"
 #include "isotype.hh"
@@ -45,6 +46,10 @@
 #include "passblty.hh"
 #include "speed.hh"
 #include "zone.hh"
+
+#include <algorithm>
+#include <bit>
+#include <optional>
 
 class AbstractClass;
 class ObjectClass;
@@ -102,6 +107,12 @@ class MapClass: public GScreenClass
 			return(Off_Map_Cell(cell));
 		}
 		CellClass & Off_Map_Cell(Cell const & cell) const;
+		// Whether the subscript operators find a cell under the coordinate, and so leave the scratch cell alone.
+		bool Holds_Cell(Coord const & coord) const
+		{
+			int const cellnum = coord.X / CELL_LEPTON_W + (coord.Y / CELL_LEPTON_H) * MAP_CELL_H;
+			return(cellnum >= 0 && cellnum < MAP_CELL_TOTAL && cellnum < Array.Length() && Array[cellnum] != NULL);
+		}
 		int ID(CellClass * ptr) {return(Array.ID(ptr));};
 		int ID(CellClass & ptr) {return(Array.ID(&ptr));};
 		bool Is_Valid(Cell const & cell);
@@ -129,6 +140,13 @@ class MapClass: public GScreenClass
 			int const y = cell.Y;
 			return(x + y > PlayRect.Width && x - y < PlayRect.Width && y - x < PlayRect.Width && x + y <= PlayRect.Width + 2 * PlayRect.Height);
 		}
+		// The first and last In_Radar cell of a row or column, by its other coordinate. In_Radar treats X and Y
+		// alike, so line is the Y of a row or the X of a column. first is above last when the line has none.
+		void Radar_Span(int line, int & first, int & last) const
+		{
+			first = std::max(PlayRect.Width - line, line - PlayRect.Width) + 1;
+			last = std::min(PlayRect.Width + line - 1, PlayRect.Width + 2 * PlayRect.Height - line);
+		}
 		bool In_Radar(Coord const & coord) const;
 		void Place_Down(Cell const & cell, ObjectClass * object);
 		void Pick_Up(Cell const & cell, ObjectClass * object);
@@ -153,6 +171,7 @@ class MapClass: public GScreenClass
 		bool Is_Same_Cell_Zone(Cell const & from, Cell const & to, MZoneType mzone=MZONE_NORMAL, bool isbridge1=false, bool isbridge2=false, bool leavemap=false);
 		int Get_Cell_Zone(Cell const & cell, MZoneType mzone=MZONE_NORMAL, bool bridge=false);
 		int Get_Cell_Zone_ID(Cell const & cell);
+		int Cell_Zone_Slot(Cell const & cell) const;
 		int Get_Cell_Zone_Index(Cell const & cell);
 		int Get_Cell_Subzone_Index(Cell const & cell);
 		void Update_Cell_Zone(Cell const & cell);
@@ -355,8 +374,13 @@ class MapClass: public GScreenClass
 		/*
 		 * Fog and shroud
 		 */
+		bool Is_Cloaked(Coord const & coord, HouseClass const * house) const;
+		bool Is_Cloaked(Cell const & cell, HouseClass const * house) const;
+		bool Is_Sensed(Coord const & coord, HouseClass const * house) const;
 		bool Is_Shrouded(Coord const & coord);
 		bool Is_Shrouded(Coord const & coord, HouseClass const * house);
+		std::optional<bool> Is_Shrouded_By_Filter(Coord const & coord);
+		bool Is_Shrouded_By_Cells(Coord const & coord, HouseClass const * house);
 		bool Is_Fogged(Coord const & coord);
 		bool Is_Fogged(Coord const & coord, HouseClass const * house);
 		void Init_Fog_System(void);
@@ -627,16 +651,84 @@ Cell Off_Map_Cell_Logic_Location(void);
 
 // Cell occupancy filter for area scans. A clear bit means the map holds a cell at that location and the
 // cell has no occupier on the ground or on a bridge. A set bit says nothing: the cell must be read.
+// CellOccupancyBits has the bits of a row side by side and CellOccupancyColumnBits those of a column, so
+// Next_Cell_May_Be_Occupied walks either a word at a time.
 // Any code that fills or removes a slot of Map.Array, or copies one cell over another, must call
 // Invalidate_Cell_Occupancy. OPENYR_OCCUPANCY_CHECK=1 reads every cell a scan skips and logs
-// "CELL OCCUPANCY CHECK DIFFERENCE" for one that is missing or occupied.
+// "CELL OCCUPANCY CHECK DIFFERENCE" for one that is missing or occupied. It also compares the cells a ring
+// scan takes from the two bitmaps with the cell-by-cell walk and logs "RING WALK CHECK DIFFERENCE".
 extern unsigned CellOccupancyBits[MAP_CELL_TOTAL / 32];
+extern unsigned CellOccupancyColumnBits[MAP_CELL_TOTAL / 32];
 extern bool IsCellOccupancyStale;
 extern bool IsCellOccupancyChecked;
+
+// Shroud filter for MapClass::Is_Shrouded. A slot has its bit in CellMappedBits when the map holds a cell there
+// that the local player has mapped, and its bit in CellShroudedBits when the map holds one the player has not
+// mapped. A slot with neither bit must be read. Any code that changes the IsMapped of a cell must call
+// Note_Cell_Mapping for it, or Invalidate_Shroud_Filter after changing many. Invalidate_Cell_Occupancy
+// invalidates this filter too. OPENYR_SHROUD_CHECK=1 reads the cells behind every answer of the filter and logs
+// "SHROUD FILTER CHECK DIFFERENCE" when they say otherwise.
+extern unsigned CellMappedBits[MAP_CELL_TOTAL / 32];
+extern unsigned CellShroudedBits[MAP_CELL_TOTAL / 32];
+extern bool IsShroudFilterStale;
+
+inline void Invalidate_Shroud_Filter(void)
+{
+	IsShroudFilterStale = true;
+}
+
+void Note_Cell_Mapping(CellClass const & cell);
+
+// Cell mark filter for MapClass::Is_Cloaked and Is_Sensed. A clear bit in CellCloakBits means the map holds a cell at
+// that slot and no house cloaks it; a clear bit in CellSensorBits means the same for sensing. A set bit says nothing:
+// the cell must be read. Any code that changes the CloakCount or SensorCount of a cell must call Note_Cell_Cloak or
+// Note_Cell_Sensor for it, or Invalidate_Cell_Marks after changing many. Invalidate_Cell_Occupancy invalidates this
+// filter too. OPENYR_CELL_MARK_CHECK=1 reads the cell behind every answer of the filter and logs
+// "CELL MARK CHECK DIFFERENCE" when it says otherwise.
+extern unsigned CellCloakBits[MAP_CELL_TOTAL / 32];
+extern unsigned CellSensorBits[MAP_CELL_TOTAL / 32];
+extern bool IsCellMarkFilterStale;
+
+inline void Invalidate_Cell_Marks(void)
+{
+	IsCellMarkFilterStale = true;
+}
+
+void Note_Cell_Cloak(CellClass const & cell);
+void Note_Cell_Sensor(CellClass const & cell);
+
+// Cell owner filter for target scans. CellOwners has, for each slot, the houses that may own an object in the
+// occupier lists of the cell there, a list being every object reached from its first by Next. An object without a
+// house counts as every house. A house in the set says nothing; a house not in it owns nothing in the lists.
+// CellClass::Occupy_Down notes what it adds. Any code that changes the owner of an object, or links an object
+// into a list another way, must call Invalidate_Cell_Owners. Invalidate_Cell_Occupancy invalidates this filter
+// too. OPENYR_CELL_OWNER_CHECK=1 has a scan evaluate every cell it would pass over and compare the filter with
+// the lists of every cell it visits; a difference logs "CELL OWNER CHECK DIFFERENCE".
+extern HouseSet CellOwners[MAP_CELL_TOTAL];
+extern bool IsCellOwnersStale;
+
+inline void Invalidate_Cell_Owners(void)
+{
+	IsCellOwnersStale = true;
+}
+
+void Refresh_Cell_Owners(void);
+void Note_Cell_Owner(Cell const & cell, ObjectClass const * object);
+HouseSet Read_Cell_Owners(CellClass const & cell);
+
+// Call Refresh_Cell_Owners before the first test of a scan.
+inline HouseSet Cell_May_Be_Owned_By(Cell const & cell)
+{
+	unsigned const slot = (unsigned)(cell.X + cell.Y * MAP_CELL_H);
+	return(slot < MAP_CELL_TOTAL ? CellOwners[slot] : HouseSet::All());
+}
 
 inline void Invalidate_Cell_Occupancy(void)
 {
 	IsCellOccupancyStale = true;
+	IsShroudFilterStale = true;
+	IsCellMarkFilterStale = true;
+	IsCellOwnersStale = true;
 }
 
 inline void Note_Cell_Occupied(Cell const & cell)
@@ -644,6 +736,8 @@ inline void Note_Cell_Occupied(Cell const & cell)
 	unsigned const slot = (unsigned)(cell.X + cell.Y * MAP_CELL_H);
 	if (slot < MAP_CELL_TOTAL) {
 		CellOccupancyBits[slot >> 5] |= 1u << (slot & 31);
+		unsigned const column_slot = (unsigned)(cell.Y + cell.X * MAP_CELL_W);
+		CellOccupancyColumnBits[column_slot >> 5] |= 1u << (column_slot & 31);
 	}
 }
 
@@ -652,6 +746,25 @@ inline bool Cell_May_Be_Occupied(Cell const & cell)
 {
 	unsigned const slot = (unsigned)(cell.X + cell.Y * MAP_CELL_H);
 	return(slot >= MAP_CELL_TOTAL || (CellOccupancyBits[slot >> 5] & (1u << (slot & 31))) != 0);
+}
+
+// The first position from first to last along a line whose cell may be occupied, or last + 1 when the filter
+// knows them all to be empty. The line is row Y when by_column is false and column X when it is true, and it
+// must lie on the map array from first to last. Call Refresh_Cell_Occupancy before the first call of a scan.
+inline int Next_Cell_May_Be_Occupied(bool by_column, int line, int first, int last)
+{
+	static_assert(MAP_CELL_W == MAP_CELL_H);
+	unsigned const * const bits = by_column ? CellOccupancyColumnBits : CellOccupancyBits;
+	int position = first;
+	while (position <= last) {
+		unsigned const slot = (unsigned)(line * MAP_CELL_W + position);
+		unsigned const word = bits[slot >> 5] >> (slot & 31);
+		if (word != 0) {
+			return(std::min(position + std::countr_zero(word), last + 1));
+		}
+		position += 32 - (int)(slot & 31);
+	}
+	return(last + 1);
 }
 
 void Refresh_Cell_Occupancy(void);

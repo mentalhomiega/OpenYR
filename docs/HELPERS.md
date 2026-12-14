@@ -18,6 +18,7 @@ needs them.
 | `Fnv_Add_Bytes(hash, data, length)` | `fnv.h` | Adds bytes in memory order. The result depends on padding and byte order, so hash fields, not whole structs. |
 | `Fnv_Add_U32(hash, value)` | `fnv.h` | Adds a 32-bit value least significant byte first on any machine. Use it for hashes that two machines compare. |
 | `FNV64_BASIS`, `FNV64_PRIME`, `Fnv64_Add_Bytes` | `fnv.h` | The 64-bit FNV-1a forms of the above. |
+| `Environment_Is_Set` | `envswitch.h` | Whether an environment variable is set to a value that starts with `1`, as the `OPENYR_*_CHECK` switches are. |
 | `CRC::Memory(data, length, crc)`, `CRC::String(string, crc)` | `crc.h` | CRC-32 (polynomial 0x04C11DB7) of a block or a null-terminated string. Pass the previous result as `crc` to continue. |
 | `CRCEngine` | `crc.h` | Streaming CRC. Call it with a value to add it, and with no argument to read the result. |
 | `SHAEngine` | `sha.h` | The SHA-1 the game files use. `Hash(data, length)` adds data, and `Result(buffer)` writes the 20-byte digest. |
@@ -35,6 +36,7 @@ needs them.
 | `MapParse::Next_Int(fallback)`, `Begin_Map`, `Begin_Line`, `Report` | `mapparse.h` | Reads the next number of a `strtok` comma list, giving the fallback and an INI-check style report (map, section, key) when the line is short. Use it in place of `atoi(strtok(NULL, ","))`. |
 | `Read_Placed_Foot_Fields` | `foot.h` | Reads strength, cell, facing, mission, tag, veterancy and group of a placed unit or aircraft map line. Used by `UnitClass` and `AircraftClass::Read_INI`. |
 | `MapParse::Size_Fits`, `Index_Fits`, `Copy_Text` | `mapparse.h` | Range checks for a map's size and list indices, and a copy that always ends the text and says when it was cut. |
+| `Sale_Passenger_Cell_Index(passenger, cells)` | `saleplace.h` | The foundation cell the nth passenger of a sold Bio Reactor is set down on: its own number up to the last cell, then the list again (gamemd reads past the list there). -1 when there are no cells. |
 | `Read_File_Bytes(file, bytes)` | `data.h` | Reads a whole `FileClass` (a mix member, a search-path file or a `RawFileClass`). Returns false, with `bytes` empty, for a missing, empty or short read. |
 | `Terminate_Path(path)` | `gamedirs.h` | Appends the platform separator unless the path is empty or already ends in `\`, `/` or `:`. |
 | `PeerCheck::Judge(here, there, who)` | `peercheck.h` | Compares two players' build, rules, art and AI identities and mods, and returns the coarsest difference with a message for the player. |
@@ -184,6 +186,10 @@ fixed-point class.
 | `Cell_Spread_Count(radius)`, `Cell_Spread_Offset(index)` | `combat.h` | The cells within a radius, nearest first, in gamemd's order. Walk them for area effects. |
 | `Map[cell]`, `Map.Is_Valid(cell)`, `Map.In_Radar(cell)` | `map.h` | Cell lookup, bounds test and the radar-area test. |
 | `Refresh_Cell_Occupancy()`, `Cell_May_Be_Occupied(cell)`, `Invalidate_Cell_Occupancy()` | `map.h` | Bit filter for area scans: a clear bit means the cell exists and has no occupier, so the scan need not read it. Refresh before a scan; invalidate after filling or removing a `Map.Array` slot or copying a cell. |
+| `Next_Cell_May_Be_Occupied(by_column, line, first, last)`, `Map.Radar_Span(line, first, last)` | `map.h` | The next place along a row or column whose cell the filter does not know to be empty, a word of the filter at a time, and the part of a row or column inside the radar area. |
+| `Note_Cell_Mapping(cell)`, `Invalidate_Shroud_Filter()` | `map.h` | Keep the shroud filter that `Map.Is_Shrouded` answers the local player from. Call the first after changing one cell's `IsMapped`, the second after changing many. `Invalidate_Cell_Occupancy` invalidates this filter too. |
+| `CellSpread::Is_Beyond_Table(x, y, radius)`, `CellSpread::Sort_Nearest_First(offsets)`, `CellSpread::Is_Table_Cell(x, y)` | `cellspread.h` | Whether `Cells_Beyond_Table` lists an offset for a radius, and the order of that list for offsets taken row by row, so a blast with a very large spread can visit a few of those cells in the order of all of them. |
+| `JumpjetLocomotionClass::All_Jumpjets()` | `jumpjet.h` | Every jumpjet locomotor that exists, in no order. Ask these in place of every object when only objects that move by a jumpjet matter. |
 | `Cell::As_Coord(z)`, `Coord::As_Cell()` | `coord.h` | Between a cell and its centre coordinate. |
 | `Map_Cell_Index(cell)`, `Map_Cell_Count()` | `astar.h` | Flat index of a cell and the cell total. |
 | `Follow_Path(cell, count, path)` | `astar.h` | The cell reached by following a move list. Tunnel moves are followed to their far mouth. |
@@ -398,7 +404,10 @@ a default and returns it when the section or entry is missing.
 | Helper | Header | Use |
 |---|---|---|
 | `Queue_Produce(type, id, count)` | `sidebar.h` | Announces production and sends the player's PRODUCE event `count` times. |
+| `AutoTest_Place_For_Agent(name, at_cell, x, y)`, `AutoTest_Find_Type(name)` | `agentbridge.h` | Queue the player's PLACE event for a finished type on a cell, or near the first construction yard, and return `ok` or the reason it was refused; find a building, vehicle, soldier or aircraft type by name. The `place` step and the agent bridge share them. |
 | `Do_Reinforcements(team, waypoint)` | `reinf.h` | Brings in a team. |
+| `HouseClass::Add_Auxiliary_Power(amount)` | `house.h` | Adds to (or, negative, drains) a house's permanent power and asks for a power recount; the trigger action and the script line of Ares's Auxiliary Power both use it. |
+| `InfantryClass::Can_Take_Vehicle(vehicle)` | `infantry.h` | Whether a vehicle thief or a CanDrive soldier may go and take that enemy vehicle over. |
 | `Spawn_Named_Anim(name, coord, ...)`, `Spawn_Wake(where)` | `anim.h` | Create an animation by name, or a wake. |
 | `Attach_Control_Ring(techno, type)` | `capture.h` | Attaches the mind control ring animation. |
 | `AnimClass::Owner_House()` | `anim.h` | The house that owns an animation, or null. |
@@ -467,6 +476,7 @@ a default and returns it when the section or entry is missing.
 | `AircraftClass::Airstrike_Caller()` | `aircraft.h` | The object whose airstrike the plane flies in, or NULL when it is in none. |
 | `Original_Game_Font_In_Force()`, `Original_Game_Font_Forced()`, `Read_Game_Font(image, source)` | `gamefont.h` | Whether the original game font is wanted (a mod's `[Display] OriginalGameFont=` force, else the player's option), whether a mod forces it, and the `GAME.FNT` image from the base game's archives or from the first archive that has it. |
 | `Glyph_Fallback_In_Force()`, `Glyph_Fallback_Forced()`, `Make_Glyph_Fallback(height)` | `gamefont.h` | Whether missing game font characters are drawn from a system font (a mod's `[Display] GlyphFallback=` force, else the player's option), whether a mod forces it, and the glyph cache the fonts share. |
+| `Keep_Movies_Playing_In_Background()` | `movies.h` | Whether a movie plays on while the window is out of focus: only the `[AudioVisual] KeepMoviesPlaying=yes` force rules set; off by default, so a movie pauses. |
 | `Show_Airstrike_Recharge_Cue()` | `techno.h` | Whether the player sees the airstrike recharge cue: the `[AudioVisual] AirstrikeRechargeCue` force, else the player's option. |
 | `Opposite_Difficulty(d)`, `Computer_Difficulty_Name(d)` | `diff.hh` | The computer difficulty paired with a human one, and its lobby name. |
 | `Key_Bits(shift, ctrl, alt)`, `Key_Bits_From_Window(mods)` | `keyboard.h` | The `WWKEY_*_BIT` modifier bits. |

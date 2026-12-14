@@ -89,7 +89,7 @@ A mod unpacked into `Mods` by hand is detected as installed without any of this.
 2. The size and SHA-256 must match the data file. A mismatch deletes the download and fails.
 3. The zip is unpacked beside `Mods`. An entry that would leave the folder (`..`, a drive or a rooted path) or a total over the limit fails the whole unpack. A zip with one top folder is taken from inside it.
 4. The folder is swapped in as `Mods\<Folder>`. An installed folder is moved aside first and put back on any failure.
-5. On success the download folder is removed. After a failure or a cancel, only the partial or verified download stays, for the next try; the installed mod is untouched. The row shows the stage and percentage, and its button becomes Cancel.
+5. On success the download folder is removed. After a failure or a cancel, only the partial or verified download stays, for the next try; the installed mod is untouched. The row shows the stage and percentage, and its button becomes Cancel. The install runs on a worker thread (`WorkerType` in `launcher_content.h`) while the window keeps handling messages, so a long download, check or unpack never freezes the window, and the Cancel button and the close button reach the job at once. Copying game files still runs on the window thread, and reports its progress from there.
 
 The download keeps the launcher's rules: `https://` only, TLS 1.2 or later, no redirect to `http://`, and a stop at the size the data file gives.
 
@@ -123,7 +123,7 @@ The shipped entries for Mental Omega and Mental Omega Gedo Edition have no `Down
 
 ## Tests
 
-- `LauncherContentTests` (ctest `launchercontent`) covers the data file, the state of packages and mods, source identification with fake folders (verified, not verified, a mismatch, a browsed folder), copying (copy, link, keep, replace, cancel, a known digest), unpacking (folders, an entry that leaves the folder, a limit), the mod install against local files (success, update, bad checksum, wrong size, a bad zip, cancel and resume), the install from a zip or folder (top folder, files at the root, an entry that leaves the folder, no `mod.ini`, the limit), and the actions of a mod row, including a mod with no download and no link.
+- `LauncherContentTests` (ctest `launchercontent`) covers the data file, the state of packages and mods, source identification with fake folders (verified, not verified, a mismatch, a browsed folder), copying (copy, link, keep, replace, cancel, a known digest), unpacking (folders, an entry that leaves the folder, a limit), the mod install against local files (success, update, bad checksum, wrong size, a bad zip, cancel and resume), the install from a zip or folder (top folder, files at the root, an entry that leaves the folder, no `mod.ini`, the limit), the worker thread that runs the mod install (its own thread, the newest progress line, cancel, and the wait on drop), and the actions of a mod row, including a mod with no download and no link.
 - `launcher_content_e2e.ps1` (ctest `launcher_content_e2e`) runs `OpenYR.exe` against fake folders: the state report, `/IDENTIFY`, the window drawn to a picture, the runs that must not show it, and a missing data file.
 
 The buttons, the folder dialog, the links and the picture's contents are checked by hand.

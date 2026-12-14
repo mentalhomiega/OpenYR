@@ -998,6 +998,8 @@ class HouseClass : public AbstractClass
 		bool Is_Watching(void) const;
 		HouseClass * Player_View(void) const;
 		bool Is_Player_View(void) const;
+		// The houses Is_Ally answers yes for: this house and its allies.
+		HouseSet Allied_Houses(void) const {HouseSet allied = Allies; allied.Set(this); return(allied);}
 		bool Is_Ally_Of_Player_View(void) const;
 		bool Has_Powered_Unit_Source(TechnoTypeClass const * type) const;
 		bool Has_Working_Building(TypeList<BuildingTypeClass const *> const & types) const;
@@ -1146,6 +1148,7 @@ class HouseClass : public AbstractClass
 		void Update_Spied_Power_Plants(void);
 		void Update_Factories(RTTIType rtti, bool naval);
 		double Power_Fraction(void) const;
+		void Add_Auxiliary_Power(int amount);
 		bool Is_Being_Drained(void) const;
 		int Local_Drain(void) const;
 		bool Is_Power_Blackout(void) const {return IsPowerBlackout && PowerBlackout > 0;}

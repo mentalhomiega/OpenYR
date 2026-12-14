@@ -4084,15 +4084,17 @@ team_missions:
   kind: team-mission
   index: 65
   editor_name: Auxiliary power
-  editor_description: Ares action, not implemented.
-  need: NEED_NONE
-  parameters: []
+  editor_description: Adds the parameter to the team's house's permanent power.
+  need: NEED_NUMBER
+  parameters:
+  - name: Number
+    type: integer
   status: generated
 - id: TMISSION_KILL_DRIVERS
   kind: team-mission
   index: 66
   editor_name: Kill drivers
-  editor_description: Ares action, not implemented.
+  editor_description: Kills the drivers of the team's vehicles.
   need: NEED_NONE
   parameters: []
   status: generated
@@ -4100,7 +4102,7 @@ team_missions:
   kind: team-mission
   index: 67
   editor_name: Take vehicles
-  editor_description: Ares action, not implemented.
+  editor_description: Soldiers that can take a vehicle go for the nearest enemy one.
   need: NEED_NONE
   parameters: []
   status: generated

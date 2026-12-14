@@ -133,6 +133,7 @@
 #include "perfstat.h"
 
 #include "playerdisplay.h"
+#include "agentbridge.h"
 #include "techno.h"
 #include "flyingtext.h"
 
@@ -161,6 +162,7 @@
 #include "ccrand.h"
 #include "custompalette.h"
 #include "empulse.h"
+#include "envswitch.h"
 #include "objectkeyrules.h"
 #include "cell.h"
 #include "custompalette.h"
@@ -248,6 +250,7 @@
 #include <cstring>
 #include <intrin.h>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 CDTimerClass<FrameTimerClass> TechnoClass::ActionLineTimer;
@@ -2625,7 +2628,138 @@ bool TechnoClass::Is_Repelled_Civilian(TechnoClass const * object) const
 }
 
 
+namespace
+{
+
+// The object whose target scan is under way and whether its weapons heal. A scan only reads the scanner, so
+// Combat_Damage gives one answer for all of it.
+struct TargetScanState
+{
+	TechnoClass const * Scanner = NULL;
+	bool Heals = false;
+	bool StandsOnCells = false;
+};
+
+
+// Whether the map holds a cell where the object is and one under its centre, so that a read of the map at
+// either does not move the scratch cell for locations off the map.
+bool Stands_On_Cells(TechnoClass const * techno)
+{
+	return(Map.Holds_Cell(techno->PositionCoord) && Map.Holds_Cell(techno->Center_Coord()));
+}
+
+TargetScanState CurrentTargetScan;
+
+class TargetScanScope
+{
+	public:
+		explicit TargetScanScope(TechnoClass const * scanner) : Outer(CurrentTargetScan)
+		{
+			CurrentTargetScan = TargetScanState{ scanner, scanner->Combat_Damage() < 0, Stands_On_Cells(scanner) };
+		}
+		~TargetScanScope() { CurrentTargetScan = Outer; }
+
+	private:
+		TargetScanState Outer;
+};
+
+bool Weapons_Heal(TechnoClass const * techno)
+{
+	return(techno == CurrentTargetScan.Scanner ? CurrentTargetScan.Heals : techno->Combat_Damage() < 0);
+}
+
+bool Scanner_Stands_On_Cells(TechnoClass const * techno)
+{
+	return(techno == CurrentTargetScan.Scanner ? CurrentTargetScan.StandsOnCells : Stands_On_Cells(techno));
+}
+
+}
+
+
+/// <summary>
+/// Whether Passes_Candidate_Tests refuses the candidate as an ally without reading a cell. Every test ahead of the
+/// alliance test only refuses, so the answer is known from the alliance test once the three that read the map are
+/// out: the zone of a candidate on a bridge, the land under one for LandTargeting=2, and the sensors over a cloaked
+/// one. A healer, a renovator, an AttackFriendlies type and a berserk object do not refuse an ally there.
+/// </summary>
+bool TechnoClass::Refuses_Ally_Unread(TechnoClass const * object, int zone, bool engineer) const
+{
+	return(!IsBerzerk && !TClass->IsAttackFriendlies && !engineer && !Weapons_Heal(this)
+		&& (zone == -1 || !object->IsOnBridge) && TClass->LandTargeting != 2 && object->Cloak != CLOAKED
+		&& House->Is_Ally(object));
+}
+
+
+/// <summary>
+/// The range test of a target scan: whether the candidate is within the range of the scan. A range of zero asks
+/// for the reach of the weapon chosen against the candidate, with a clear line past walls and cliffs
+/// (TechnoClass::IsCloseEnough through 0x6F7220), or for ThreatRange when the object has no weapon.
+/// </summary>
+/// <param name="which">The weapon chosen against the candidate. It is read only for a range of zero.</param>
+bool TechnoClass::Is_Within_Scan_Range(int range, TechnoClass const * object, int which) const
+{
+	// An airborne candidate is measured on the ground plane, a candidate on the ground in all three axes (TechnoClass::Evaluate_Object, 0x6F7CA0).
+	int const dist = object->In_Air() ? Point2D(Center_Coord()).Gamemd_Distance_To(Point2D(object->Center_Coord())) : Distance_To(object);
+	if (range > 0) {
+		return(dist <= range);
+	}
+	if (!Is_Weapon_Equipped()) {
+		return(dist <= TClass->ThreatRange);
+	}
+	return(Is_Close_Enough((TechnoClass *)object, which));
+}
+
+
+/// <summary>
+/// Whether the weapon chosen against a candidate of a target scan would pick it up: its warhead acquires the
+/// candidate's armor, and its CanTarget, CanTargetHouses and attached effect requirements allow the candidate (Phobos).
+/// </summary>
+bool TechnoClass::Weapon_Acquires(TechnoClass const * object, int which) const
+{
+	WeaponTypeClass const * weapon = Get_Class_Weapon_Data(which)->Weapon;
+	if (weapon == NULL) {
+		return(true);
+	}
+	if (weapon->WarheadPtr != NULL && !weapon->WarheadPtr->Can_Passive_Acquire(object->Targeting_Armor(weapon->WarheadPtr))) {
+		return(false);
+	}
+	return(weapon->Allows_Target(this, object));
+}
+
+
+/// <summary>
+/// Whether the range test of a weapon reads cells along the line of its shot: the projectile is one that walls,
+/// cliffs or the ground stop. Any other weapon has Is_Within_Scan_Range and Weapon_Acquires read the map only
+/// under the two objects, each at its position and at its centre.
+/// </summary>
+bool TechnoClass::Range_Test_Reads_Line(int which) const
+{
+	WeaponTypeClass const * weapon = Get_Class_Weapon_Data(which)->Weapon;
+	BulletTypeClass const * bullet = weapon != NULL ? weapon->Bullet : NULL;
+	return(bullet != NULL && (bullet->IsSubjectToWalls || bullet->IsSubjectToCliffs || bullet->IsSubjectToGround));
+}
+
+
 bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const
+{
+	// Most candidates of a scan near a base are allies, so they are refused ahead of the other tests.
+	// OPENYR_ALLY_CANDIDATE_CHECK=1 runs the tests for them as well and logs "ALLY CANDIDATE CHECK DIFFERENCE" when
+	// one passes or a test moves the scratch cell for locations off the map.
+	static bool const checked = Environment_Is_Set("OPENYR_ALLY_CANDIDATE_CHECK");
+	bool const refused = object != NULL && Refuses_Ally_Unread(object, zone, engineer);
+	if (refused && !checked) {
+		return(false);
+	}
+	Cell const scratch = checked ? Off_Map_Cell_Logic_Location() : Cell();
+	bool const passes = Passes_Candidate_Tests(method, mask, range, object, zone, engineer, object_index);
+	if (refused && (passes || scratch != Off_Map_Cell_Logic_Location())) {
+		DebugString("ALLY CANDIDATE CHECK DIFFERENCE %s for %s frame %d\n", object->TClass->Name(), TClass->Name(), Frame);
+	}
+	return(passes);
+}
+
+
+bool TechnoClass::Passes_Candidate_Tests(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const
 {
 	/*
 	**	An object in limbo can never be a valid target.
@@ -2669,7 +2803,7 @@ bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int r
 	**	If the object is cloaked, then it isn't a legal target.
 	*/
 	if (object->Cloak == CLOAKED) {
-		if (!Map[object->Center_Coord()].Is_Sensed(House) && House != object->House) {
+		if (!Map.Is_Sensed(object->Center_Coord(), House) && House != object->House) {
 			return(false);
 		}
 	}
@@ -2696,11 +2830,11 @@ bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int r
 	**	only consider it a target if it's injured.
 	*/
 	if (!IsBerzerk && !TClass->IsAttackFriendlies && House->Is_Ally(object)) {
-		if (Combat_Damage() < 0 || engineer) {
+		if (Weapons_Heal(this) || engineer) {
 			if (object->HealthRatio == Rule->ConditionGreen) {
 				return(false);
 			}
-			if (Combat_Damage() < 0) {
+			if (Weapons_Heal(this)) {
 				if (object->RTTI == RTTI_AIRCRAFT) {
 					if (object->HeightAGL > 0) {
 						return(false);
@@ -2724,39 +2858,33 @@ bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int r
 	}
 
 	/*
-	**	If the object is further away than allowed, bail.
+	**	If the object is further away than allowed, bail. The weapon's own refusals follow the range test. They
+	**	come ahead of it when both tests read the map only where it holds a cell: neither then moves the scratch
+	**	cell for locations off the map, and a refusal leaves everything as the range test would have. The cells
+	**	are looked for before the weapon is chosen, as the range test reads the candidate's cell before that.
+	**	OPENYR_ACQUIRE_ORDER_CHECK=1 runs the range test for such a refusal as well and logs
+	**	"ACQUIRE ORDER CHECK DIFFERENCE" when it moves the scratch cell.
 	*/
-	if (range >= 0) {
-		// An airborne candidate is measured on the ground plane, a candidate on the ground in all three axes (TechnoClass::Evaluate_Object, 0x6F7CA0).
-		int const dist = object->In_Air() ? Point2D(Center_Coord()).Gamemd_Distance_To(Point2D(object->Center_Coord())) : Distance_To(object);
-		if (range > 0 && dist > range) {
-			return(false);
-		}
-
-		if (range == 0) {
-			if (!Is_Weapon_Equipped()) {
-				if (dist > TClass->ThreatRange) {
-					return(false);
-				}
-			} else {
-				// The weapon must also have a clear line past walls and cliffs (TechnoClass::IsCloseEnough through 0x6F7220).
-				int primary = weapon_index_for_object();
-				if (!Is_Close_Enough((TechnoClass *)object, primary)) {
-					return(false);
-				}
+	bool const weapon_first = range == 0 && Is_Weapon_Equipped() && Scanner_Stands_On_Cells(this) && Stands_On_Cells(object)
+		&& !Range_Test_Reads_Line(weapon_index_for_object());
+	if (weapon_first && !Weapon_Acquires(object, weapon_index_for_object())) {
+		static bool const checked = Environment_Is_Set("OPENYR_ACQUIRE_ORDER_CHECK");
+		if (checked) {
+			Cell const scratch = Off_Map_Cell_Logic_Location();
+			Is_Within_Scan_Range(range, object, weapon_index_for_object());
+			if (scratch != Off_Map_Cell_Logic_Location()) {
+				DebugString("ACQUIRE ORDER CHECK DIFFERENCE %s for %s frame %d\n", object->TClass->Name(), TClass->Name(), Frame);
 			}
 		}
+		return(false);
 	}
 
-	if (Is_Weapon_Equipped()) {
-		WeaponTypeClass const * weapon = Get_Class_Weapon_Data(weapon_index_for_object())->Weapon;
-		if (weapon != NULL && weapon->WarheadPtr != NULL && !weapon->WarheadPtr->Can_Passive_Acquire(object->Targeting_Armor(weapon->WarheadPtr))) {
-			return(false);
-		}
-		// A weapon whose CanTarget, CanTargetHouses or attached effect requirements refuse the object would not fire at it (Phobos).
-		if (weapon != NULL && !weapon->Allows_Target(this, object)) {
-			return(false);
-		}
+	if (range >= 0 && !Is_Within_Scan_Range(range, object, range == 0 && Is_Weapon_Equipped() ? weapon_index_for_object() : 0)) {
+		return(false);
+	}
+
+	if (!weapon_first && Is_Weapon_Equipped() && !Weapon_Acquires(object, weapon_index_for_object())) {
+		return(false);
 	}
 
 	/*
@@ -3161,6 +3289,23 @@ bool TechnoClass::Evaluate_Object(ThreatType method, int mask, int range, Techno
  *   06/19/1995 JLB : Created.                                                                 *
  *   09/22/1995 JLB : Zone checking enabled.                                                   *
  *=============================================================================================*/
+bool TechnoClass::Is_Mind_Controlled_Passenger(void) const
+{
+	return(Transporter != NULL && Transporter->TClass->IsOpenTopped && Transporter->MindControlledBy != NULL);
+}
+
+
+/// <summary>
+/// Whether Evaluate_Cell finds nothing for this object in a cell whose occupiers all belong to its house or to
+/// allies of it. Evaluate_Cell stops on an ally, and Passes_Before_Disguise_Roll lets one pass, only for a healer,
+/// a renovator, an AttackFriendlies type, a berserk object and a mind-controlled passenger.
+/// </summary>
+bool TechnoClass::Scan_Passes_Allied_Cells(void) const
+{
+	return(!Weapons_Heal(this) && !Is_Renovator() && !TClass->IsAttackFriendlies && !IsBerzerk && !Is_Mind_Controlled_Passenger());
+}
+
+
 bool TechnoClass::Evaluate_Cell(ThreatType method, int mask, Cell const & cell, int range, TechnoClass const * * object, int & value, int zone) const
 {
 	BStart(BENCH_EVAL_CELL);
@@ -3184,7 +3329,7 @@ bool TechnoClass::Evaluate_Cell(ThreatType method, int mask, Cell const & cell, 
 	}
 
 	// A mind-controlled passenger of an open-topped transport stops on allies rather than enemies (TechnoClass::Evaluate_Cell, 0x6F8960).
-	bool const mc_passenger = Transporter != NULL && Transporter->TClass->IsOpenTopped && Transporter->MindControlledBy != NULL;
+	bool const mc_passenger = Is_Mind_Controlled_Passenger();
 
 	ObjectClass const * tentative = cellptr->Cell_Occupier(true);
 	TechnoClass * tech = NULL;
@@ -3196,7 +3341,7 @@ bool TechnoClass::Evaluate_Cell(ThreatType method, int mask, Cell const & cell, 
 		if (tentative != this) {
 			tech = Dynamic_Cast<TechnoClass *>((ObjectClass *)tentative);
 			if (tech) {
-				if (Combat_Damage() < 0) {
+				if (Weapons_Heal(this)) {
 					if (tech->HealthRatio < Rule->ConditionGreen && House->Is_Ally(tech)) break;
 				} else {
 					bool const ally = House->Is_Ally(tech);
@@ -3405,14 +3550,15 @@ AbstractClass * TechnoClass::Greatest_Threat_Scan(ThreatType method, Coord const
 	**	Hack for dogs, 'cause they can only consider infantrymen to be a
 	**	threat.  Medics also.
 	*/
+	TargetScanScope const scan_scope(this);
 	if (RTTI == RTTI_INFANTRY) {
-		if (Combat_Damage() < 0) {
+		if (Weapons_Heal(this)) {
 			method = ThreatType(Heal_Threats()|(method & (THREAT_RANGE|THREAT_AREA)));
 		} else if (((InfantryClass *)this)->Class->IsEngineer) {
 			method = ThreatType(method & ~(THREAT_INFANTRY|THREAT_VEHICLES));
 		}
 	} else if (RTTI == RTTI_UNIT) {
-		if (Combat_Damage() < 0) {
+		if (Weapons_Heal(this)) {
 			method = ThreatType(Heal_Threats()|(method & (THREAT_RANGE|THREAT_AREA)));
 		}
 	}
@@ -3452,7 +3598,7 @@ AbstractClass * TechnoClass::Greatest_Threat_Scan(ThreatType method, Coord const
 		**	BG: Miserable hack to get the stupid doctor to actually do area
 		**	guarding.
 		*/
-		if (Combat_Damage() < 0 && CurrentMission == MISSION_GUARD) {
+		if (Weapons_Heal(this) && CurrentMission == MISSION_GUARD) {
 			range = CELL_LEPTON * 2;
 		}
 
@@ -3574,8 +3720,11 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 		Perf_Count(PERF_COUNT_SCANS_RING);
 	}
 	PerfScope ring_scope(PERF_FRAME_THREAT_RING);
-	// Evaluate_Just_Cell values walls only for a computer house at a wall-destroying difficulty.
-	bool const walls_count = !House->Is_Human_Player() && Rule->Diff[House->Difficulty].IsWallDestroyer;
+	// Evaluate_Just_Cell values walls only for a computer house at a wall-destroying difficulty, and only for a
+	// first weapon that damages walls on the ground.
+	bool const walls_count = !House->Is_Human_Player() && Rule->Diff[House->Difficulty].IsWallDestroyer
+		&& PrimaryWeapon != NULL && PrimaryWeapon->WarheadPtr != NULL && PrimaryWeapon->WarheadPtr->IsWallDestroyer
+		&& (PrimaryWeapon->Bullet == NULL || PrimaryWeapon->Bullet->IsAntiGround);
 	// Evaluates one ring cell: its occupant, then the cell as a wall while no object has been found.
 	// Evaluate_Cell finds nothing in a cell with no occupier, so an empty cell is not passed to it.
 	// The occupancy filter skips the read of a cell it knows to be empty.
@@ -3584,23 +3733,44 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 		int Cells = 0;
 		~RingCellCount() { Perf_Count(PERF_COUNT_RING_CELLS, Cells); }
 	} visited;
+	// The cell owner filter passes over a cell that holds only this object's side, when that leaves nothing to find.
+	static bool const owners_checked = Environment_Is_Set("OPENYR_CELL_OWNER_CHECK");
+	Refresh_Cell_Owners();
+	bool const passes_allies = Scan_Passes_Allied_Cells();
+	HouseSet const allies = House->Allied_Houses();
+	auto Visit_Cell_Occupiers = [&](Cell const & newcell) {
+		bool const passed = passes_allies && allies != HouseSet::All() && Cell_May_Be_Owned_By(newcell).Is_Within(allies);
+		if (passed && !owners_checked) {
+			return;
+		}
+		CellClass const & cellref = Map[newcell];
+		bool const occupied = cellref.Cell_Occupier(false) != NULL || cellref.Cell_Occupier(true) != NULL;
+		HouseSet const noted = Cell_May_Be_Owned_By(newcell);
+		Cell const scratch = Off_Map_Cell_Logic_Location();
+		bool const evaluated = occupied && Evaluate_Cell(method, mask, newcell, range, &object, value, zone);
+		if (owners_checked && ((passed && (evaluated || scratch != Off_Map_Cell_Logic_Location())) || !Read_Cell_Owners(cellref).Is_Within(noted))) {
+			DebugString("CELL OWNER CHECK DIFFERENCE at %d,%d for %s frame %d\n", newcell.X, newcell.Y, TClass->Name(), Frame);
+		}
+		if (!occupied) {
+			Note_Cell_Read_Empty(newcell);
+		} else if (evaluated) {
+			if (object != NULL && (!onlyenemy || object->House->HeapID == House->Enemy) &&
+			(!(method & THREAT_ALLIES) || House->Is_Ally(object->House))) {
+				if (bestval < value) {
+					bestobject = object;
+					bestval = value;
+				}
+			}
+		} else if (passes_allies) {
+			// Nothing was found among owners the filter took for possible enemies, so it may be out of date.
+			Read_Cell_Owners(cellref);
+		}
+	};
 	auto Visit_Ring_Cell = [&](Cell const & newcell) {
 		if (Map.In_Radar(newcell)) {
 			visited.Cells++;
 			if (Cell_May_Be_Occupied(newcell)) {
-				CellClass const & cellref = Map[newcell];
-				bool const occupied = cellref.Cell_Occupier(false) != NULL || cellref.Cell_Occupier(true) != NULL;
-				if (!occupied) {
-					Note_Cell_Read_Empty(newcell);
-				} else if (Evaluate_Cell(method, mask, newcell, range, &object, value, zone)) {
-					if (object != NULL && (!onlyenemy || object->House->HeapID == House->Enemy) &&
-					(!(method & THREAT_ALLIES) || House->Is_Ally(object->House))) {
-						if (bestval < value) {
-							bestobject = object;
-							bestval = value;
-						}
-					}
-				}
+				Visit_Cell_Occupiers(newcell);
 			} else if (IsCellOccupancyChecked) {
 				Check_Cell_Skipped_Empty(newcell);
 			}
@@ -3614,22 +3784,81 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 		}
 	};
 
+	/*
+	 * Visits the cells of two opposite sides of the box that the filter does not know to be empty, in the order
+	 * Visit_Ring_Cell would be called for them: by position along the sides, the near side's cell before the
+	 * far side's. The sides are rows near_line and far_line, or columns when by_column is set.
+	 */
+	auto Walk_Ring_Sides = [&](bool by_column, int near_line, int far_line, int first, int last, auto && visit) {
+		int const lines[2] = {near_line, far_line};
+		int ends[2];
+		int next[2];
+		for (int side = 0; side < 2; side++) {
+			int radar_first;
+			int radar_last;
+			Map.Radar_Span(lines[side], radar_first, radar_last);
+			int const begin = std::max(first, radar_first);
+			ends[side] = std::min(last, radar_last);
+			visited.Cells += std::max(ends[side] - begin + 1, 0);
+			next[side] = begin <= ends[side] ? Next_Cell_May_Be_Occupied(by_column, lines[side], begin, ends[side]) : ends[side] + 1;
+		}
+		while (next[0] <= ends[0] || next[1] <= ends[1]) {
+			int const side = next[0] <= ends[0] && (next[1] > ends[1] || next[0] <= next[1]) ? 0 : 1;
+			visit(by_column ? Cell(lines[side], next[side]) : Cell(next[side], lines[side]));
+			next[side] = Next_Cell_May_Be_Occupied(by_column, lines[side], next[side] + 1, ends[side]);
+		}
+	};
+	auto Walk_Ring_By_Sides = [&](int radius, auto && visit) {
+		Walk_Ring_Sides(false, cell.Y - radius, cell.Y + radius, cell.X - radius, cell.X + radius, visit);
+		Walk_Ring_Sides(true, cell.X - radius, cell.X + radius, cell.Y - radius + 1, cell.Y + radius - 1, visit);
+	};
+	auto Walk_Ring_By_Cells = [&](int radius, auto && visit) {
+		for (int x = -radius; x <= radius; x++) {
+			visit(cell + Cell(x, -radius));
+			visit(cell + Cell(x, radius));
+		}
+		for (int y = -(radius-1); y < radius; y++) {
+			visit(cell + Cell(-radius, y));
+			visit(cell + Cell(radius, y));
+		}
+	};
+	// With OPENYR_OCCUPANCY_CHECK=1 every ring is walked cell by cell, after a comparison with the walk by sides.
+	auto Check_Ring_By_Sides = [&](int radius) {
+		static std::vector<Cell> by_sides_cells;
+		static std::vector<Cell> by_cells_cells;
+		by_sides_cells.clear();
+		by_cells_cells.clear();
+		int const counted_before = visited.Cells;
+		Walk_Ring_By_Sides(radius, [&](Cell const & newcell) { by_sides_cells.push_back(newcell); });
+		int const counted_by_sides = visited.Cells - counted_before;
+		visited.Cells = counted_before;
+		int counted_by_cells = 0;
+		Walk_Ring_By_Cells(radius, [&](Cell const & newcell) {
+			if (Map.In_Radar(newcell)) {
+				counted_by_cells++;
+				if (Cell_May_Be_Occupied(newcell)) {
+					by_cells_cells.push_back(newcell);
+				}
+			}
+		});
+		if (counted_by_sides != counted_by_cells || by_sides_cells != by_cells_cells) {
+			DebugString("RING WALK CHECK DIFFERENCE at %d,%d radius %d frame %d\n", cell.X, cell.Y, radius, Frame);
+		}
+	};
+	// Without walls to value or skipped cells to check, only the cells the filter leaves need a visit.
+	bool const by_sides = !walls_count && !IsCellOccupancyChecked;
+
 	for (int radius = 0; scan_cells && radius < crange; radius++) {
 
-		/*
-		**	Scan the top and bottom rows of the "box".
-		*/
-		for (int x = -radius; x <= radius; x++) {
-			Visit_Ring_Cell(cell + Cell(x, -radius));
-			Visit_Ring_Cell(cell + Cell(x, radius));
-		}
-
-		/*
-		**	Scan the left and right columns of the "box".
-		*/
-		for (int y = -(radius-1); y < radius; y++) {
-			Visit_Ring_Cell(cell + Cell(-radius, y));
-			Visit_Ring_Cell(cell + Cell(radius, y));
+		bool const on_array = cell.X - radius >= 0 && cell.Y - radius >= 0 && cell.X + radius < MAP_CELL_W && cell.Y + radius < MAP_CELL_H;
+		// The top and bottom rows of the box, then its left and right columns.
+		if (by_sides && on_array) {
+			Walk_Ring_By_Sides(radius, Visit_Cell_Occupiers);
+		} else {
+			if (IsCellOccupancyChecked && on_array) {
+				Check_Ring_By_Sides(radius);
+			}
+			Walk_Ring_By_Cells(radius, Visit_Ring_Cell);
 		}
 
 		/*
@@ -4560,13 +4789,13 @@ void TechnoClass::AI(void)
 	Cloaking_AI();
 
 	if (Cloak == UNCLOAKED) {
-		if (Map[Center_Coord()].Is_Cloaked(House)) {
+		if (Map.Is_Cloaked(Center_Coord(), House)) {
 			Try_To_Cloak();
 		}
 	}
 
 	if (Cloak == CLOAKED) {
-		if (!Map[Center_Coord()].Is_Cloaked(House)) {
+		if (!Map.Is_Cloaked(Center_Coord(), House)) {
 			Try_To_Cloak();
 		}
 	}
@@ -4916,9 +5145,9 @@ bool TechnoClass::Should_Uncloak(void) const
 		return(true);
 	}
 	if (Is_Self_Cloak_Blocked()) {
-		return(!Map[Center_Coord().As_Cell()].Is_Cloaked(House));
+		return(!Map.Is_Cloaked(Center_Coord().As_Cell(), House));
 	}
-	bool cloaked = Map[Center_Coord().As_Cell()].Is_Cloaked(House);
+	bool cloaked = Map.Is_Cloaked(Center_Coord().As_Cell(), House);
 	if (!(Is_Allowed_To_Recloak() || IsCloakable) || Is_Cloak_Suppressed()) {
 		if (Has_Ability(ABILITY_CLOAK)) return(false);
 		if (!cloaked) return(true);
@@ -4948,7 +5177,7 @@ bool TechnoClass::Is_Ready_To_Cloak(void) const
 	if (!TClass->IsCloakAllowed) {
 		return(false);
 	}
-	if (Is_Self_Cloak_Blocked() && !Map[Center_Coord().As_Cell()].Is_Cloaked(House)) {
+	if (Is_Self_Cloak_Blocked() && !Map.Is_Cloaked(Center_Coord().As_Cell(), House)) {
 		return(false);
 	}
 
@@ -4956,7 +5185,7 @@ bool TechnoClass::Is_Ready_To_Cloak(void) const
 	**	If the object cannot recloak, then it certainly is not allowed to start.
 	*/
 	if (!Is_Allowed_To_Recloak() && !Has_Ability(ABILITY_CLOAK)) {
-		if (!Map[Center_Coord().As_Cell()].Is_Cloaked(House) && !IsCloakable) {
+		if (!Map.Is_Cloaked(Center_Coord().As_Cell(), House) && !IsCloakable) {
 			return(false);
 		}
 	}
@@ -7503,6 +7732,7 @@ bool TechnoClass::Captured(HouseClass * newowner)
 		**	Change ownership now.
 		*/
 		House = newowner;
+		Invalidate_Cell_Owners();
 		IsOwnedByPlayer = (House == PlayerPtr);
 
 		newowner->Tracking_Active_Add(this, true);
@@ -7642,6 +7872,7 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 	}
 
 	House = newowner;
+	Invalidate_Cell_Owners();
 	IsOwnedByPlayer = (House == PlayerPtr);
 	OriginallyOwnedByHouse = NULL;
 	newowner->Tracking_Active_Add(this, true);
@@ -7671,6 +7902,7 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 void TechnoClass::Set_Owner(HouseClass * newowner)
 {
 	House = newowner;
+	Invalidate_Cell_Owners();
 	IsOwnedByPlayer = newowner == PlayerPtr;
 }
 
@@ -8074,6 +8306,14 @@ void TechnoClass::Convert_On_Promotion(int rank)
 ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, bool forced, bool no_crew, HouseClass * sourcehouse)
 {
 	bool negative = damage < 0;
+
+	// The agent bridge's logic coverage mode keeps the player's objects whole; a forced hit (a script's own kill) still lands.
+	// A hit of no damage is stopped too: the rest of this function lifts it to one point, which wore a soldier down to a sliver.
+	// A forced hit that an enemy object deals (a kamikaze drone's strike, a hunter-seeker's, a crush) is an attack and not a script's kill, so it is stopped as well.
+	if (damage >= 0 && (!forced || (source != NULL && source->House != NULL && !source->House->Is_Ally(House))) && AgentBridge_Protects(House)) {
+		damage = 0;
+		return(RESULT_NONE);
+	}
 
 	int const raw_damage = damage;
 	int const strength_before = Strength;
@@ -9562,6 +9802,108 @@ void TechnoClass::Techno_Draw_Object(ShapeSet const * shapefile, int shapenum, P
 }
 
 
+namespace
+{
+
+// Lights and places the layers of a voxel body for VoxelDrawSystem::Render.
+void Prepare_Voxel_Body(VoxelDataStruct const & voxeldata, Matrix3D const & matrix, int frame)
+{
+	VoxelLibrary * const voxlib = voxeldata.VoxLib;
+	MotionLibrary * const motlib = voxeldata.MotLib;
+	Matrix3D const viewer_matrix = Rule->VoxelSpecularFromView ? Get_Isometric_View_Matrix() : matrix;
+	VoxelDrawSystem::Precalculate_Light(voxlib, 0, 0, matrix, viewer_matrix, VoxelLightSource, (float)Rule->VoxelSpecularStrength, (float)Rule->VoxelShadeScale);
+	VoxelDrawSystem::Reset();
+
+	Matrix3D layer_matrix = matrix;
+	for (unsigned layer = 0; layer < voxlib->Get_Layer_Count(); layer++) {
+		if (motlib != NULL) {
+			layer_matrix = matrix * motlib->Get_Layer_Matrix(layer, frame);
+		}
+		VoxelDrawSystem::Prep_For_Object(voxlib, layer, 0, VoxelCameraMatrix * layer_matrix);
+	}
+}
+
+
+// A body picture of a type with DisableVoxelCache=yes, found by every input of its rendering. The picture lives in VoxelStaticBuffer.
+struct ExactVoxelPicture
+{
+	GpuVoxelPrepKey Key;
+	// NULL until the same inputs are drawn a second time, so a turning body leaves no pictures behind.
+	StaticBufferClass::Entry * Entry;
+};
+
+std::size_t const EXACT_VOXEL_PICTURE_LIMIT = 4096;
+
+std::unordered_map<std::uint64_t, ExactVoxelPicture> ExactVoxelPictures;
+unsigned ExactVoxelPicturesGeneration = 0;
+
+bool IsExactVoxelChecked = Environment_Is_Set("OPENYR_EXACT_VOXEL_CHECK");
+int ExactVoxelHits = 0;
+int ExactVoxelDifferences = 0;
+
+// Renders the body again and compares it with the picture kept for the same inputs.
+void Check_Exact_Voxel_Picture(StaticBufferClass::Entry const & kept, VoxelDataStruct const & voxeldata, Matrix3D const & matrix, int frame)
+{
+	static StaticBufferClass fresh_buffer(VOXEL_BITMAP_WIDTH * VOXEL_BITMAP_HEIGHT * 2);
+	fresh_buffer.Reset();
+	Prepare_Voxel_Body(voxeldata, matrix, frame);
+	StaticBufferClass::Entry const * const fresh = fresh_buffer.Add(*VoxelDrawSystem::Get_Surface(), VoxelDrawSystem::Render());
+	std::size_t const length = fresh != NULL ? fresh_buffer.Used() - sizeof(StaticBufferClass::Entry) : 0;
+	bool const same = fresh != NULL && fresh->X == kept.X && fresh->Y == kept.Y && fresh->Width == kept.Width && fresh->Height == kept.Height
+		&& (length == 0 || (VoxelStaticBuffer.Contains(kept.Data + length - 1) && std::memcmp(fresh->Data, kept.Data, length) == 0));
+	if (!same) {
+		ExactVoxelDifferences++;
+		DebugString("EXACT VOXEL CHECK DIFFERENCE frame %d\n", Frame);
+	}
+}
+
+// Returns the record of key, or NULL when key was not drawn since the pictures were last discarded; such a key is noted.
+ExactVoxelPicture * Find_Or_Note_Exact_Voxel_Picture(GpuVoxelPrepKey const & key)
+{
+	if (ExactVoxelPicturesGeneration != ObjectTypeClass::VoxelIndexGeneration) {
+		ExactVoxelPictures.clear();
+		ExactVoxelPicturesGeneration = ObjectTypeClass::VoxelIndexGeneration;
+	}
+	std::uint64_t const hash = GpuDraw_Prep_Key_Hash(key);
+	auto const found = ExactVoxelPictures.find(hash);
+	if (found != ExactVoxelPictures.end()) {
+		if (std::memcmp(&found->second.Key, &key, sizeof(key)) == 0) {
+			return(&found->second);
+		}
+		// Two keys with one hash share the record; the earlier picture stays in the buffer unused.
+		found->second = ExactVoxelPicture{ key, NULL };
+		return(NULL);
+	}
+	if (ExactVoxelPictures.size() >= EXACT_VOXEL_PICTURE_LIMIT) {
+		std::erase_if(ExactVoxelPictures, [](auto const & item) { return(item.second.Entry == NULL); });
+	}
+	if (ExactVoxelPictures.size() < EXACT_VOXEL_PICTURE_LIMIT) {
+		ExactVoxelPictures[hash] = ExactVoxelPicture{ key, NULL };
+	}
+	return(NULL);
+}
+
+}
+
+
+void Exact_Voxel_Check_Set(bool on)
+{
+	IsExactVoxelChecked = on;
+}
+
+
+ExactVoxelStats Exact_Voxel_Stats(void)
+{
+	int kept = 0;
+	if (ExactVoxelPicturesGeneration == ObjectTypeClass::VoxelIndexGeneration) {
+		for (auto const & item : ExactVoxelPictures) {
+			kept += item.second.Entry != NULL ? 1 : 0;
+		}
+	}
+	return(ExactVoxelStats{ kept, ExactVoxelHits, ExactVoxelDifferences });
+}
+
+
 /// <summary>
 /// Draws this object's voxel image.
 /// This routine picks the shape flags that suit the object's current visual character --
@@ -9674,13 +10016,43 @@ void TechnoClass::Draw_Voxel(VoxelDataStruct const & voxeldata, int frame, int k
 			return;
 		}
 		Perf_Count(smoothed ? PERF_COUNT_VOXEL_SMOOTH_MISS : PERF_COUNT_VOXEL_MISS);
-	} else {
+	}
+
+	/*
+	 * TechnoClass::DrawVoxel (0x706640) renders a type with DisableVoxelCache=yes on every draw. A picture
+	 * rendered from the same libraries, frame, matrix and light holds the same pixels, so it is kept from the
+	 * second draw with those inputs. A sinking body is clipped by the render path and is rendered as before.
+	 */
+	ExactVoxelPicture * exact = NULL;
+	bool const exact_wanted = key == -1 && TClass->IsDisableVoxelCache && UseVoxelCache && !GpuDraw_Voxels_Wanted() && !composited_voxel
+		&& !IsSinking && SinkingYOffset <= 0 && voxeldata.VoxLib != NULL;
+	if (exact_wanted) {
+		GpuVoxelPrepKey const exact_key = GpuDraw_Prep_Key(*voxeldata.VoxLib, voxeldata.MotLib, frame, matrix, VoxelLightSource, (float)Rule->VoxelSpecularStrength,
+			(float)Rule->VoxelShadeScale, Rule->VoxelSpecularFromView ? GPU_VOXEL_PREP_BODY_FROM_VIEW : GPU_VOXEL_PREP_BODY);
+		exact = Find_Or_Note_Exact_Voxel_Picture(exact_key);
+		if (exact != NULL && exact->Entry != NULL) {
+			Perf_Count(PERF_COUNT_VOXEL_HIT);
+			ExactVoxelHits++;
+			if (IsExactVoxelChecked) {
+				Check_Exact_Voxel_Picture(*exact->Entry, voxeldata, matrix, frame);
+			}
+			Techno_Blit_Voxel(*exact->Entry, point, cliprect, flags, brightness);
+			note_body(Rect(point.X + exact->Entry->X, point.Y + exact->Entry->Y, exact->Entry->Width, exact->Entry->Height));
+			return;
+		}
+	}
+	if (key == -1) {
 		Perf_Count(PERF_COUNT_VOXEL_UNCACHED);
 	}
 
 	SurfaceRegion region = Techno_Render_Voxel_Object(voxeldata, matrix, point, cliprect, frame, flags, brightness);
 	note_body(Rect(region.Point.X + point.X, region.Point.Y + point.Y, region.Bounds.Width, region.Bounds.Height));
 	UnitCompositeDirtyRect = Union(UnitCompositeDirtyRect, Rect(region.Point.X + point.X, region.Point.Y + point.Y, region.Bounds.Width, region.Bounds.Height));
+
+	// The shared buffer is left at least half free for the keyed pictures, as the turreted vehicle pictures leave it.
+	if (exact != NULL && VoxelStaticBuffer.Used() < VoxelStaticBuffer.Capacity() / 2) {
+		exact->Entry = VoxelStaticBuffer.Add(*VoxelDrawSystem::Get_Surface(), region);
+	}
 
 	if (key == -1) return;
 
@@ -9784,7 +10156,6 @@ bool TechnoClass::Techno_Draw_Cached_Voxel_Shadow(VoxelDataStruct const & voxeld
 /// <returns>Returns with the surface region the object was rendered into.</returns>
 SurfaceRegion TechnoClass::Techno_Render_Voxel_Object(VoxelDataStruct const & voxeldata, Matrix3D const & matrix, Point2D const & point, Rect const & xcliprect, int frame, ShapeFlags_Type flags, int brightness) const
 {
-	Matrix3D mtx = matrix;
 	Matrix3D mtx2 = matrix;
 
 	VoxelLibrary * voxlib = voxeldata.VoxLib;
@@ -9803,17 +10174,7 @@ SurfaceRegion TechnoClass::Techno_Render_Voxel_Object(VoxelDataStruct const & vo
 		prepared = GpuDraw_Find_Prepared(prep_key);
 	}
 	if (prepared == NULL) {
-		Matrix3D viewer_matrix = Rule->VoxelSpecularFromView ? Get_Isometric_View_Matrix() : mtx2;
-		VoxelDrawSystem::Precalculate_Light(voxlib, 0, 0, mtx2, viewer_matrix, VoxelLightSource, (float)Rule->VoxelSpecularStrength, (float)Rule->VoxelShadeScale);
-		VoxelDrawSystem::Reset();
-
-		for (unsigned layer = 0; layer < voxlib->Get_Layer_Count(); layer++) {
-			if (motlib != NULL) {
-				Matrix3D mtx3 = motlib->Get_Layer_Matrix(layer, frame);
-				mtx = mtx2 * mtx3;
-			}
-			VoxelDrawSystem::Prep_For_Object(voxlib, layer, 0, VoxelCameraMatrix * mtx);
-		}
+		Prepare_Voxel_Body(voxeldata, mtx2, frame);
 		if (gpu) {
 			prepared = GpuDraw_Capture_Prepared();
 		}
@@ -10553,6 +10914,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 
 	if (House == target) {
 		House = NULL;
+		Invalidate_Cell_Owners();
 	}
 
 	for (int i = 0; i < ATTACHED_PARTICLE_COUNT; i++) {
@@ -14222,8 +14584,7 @@ bool TechnoClass::Is_Sensed_By_Player(void) const
 		if (Session.ObiWan) {
 			return(true);
 		}
-		CellClass * cptr = &Map[Center_Coord()];
-		return(cptr->Is_Sensed(PlayerPtr));
+		return(Map.Is_Sensed(Center_Coord(), PlayerPtr));
 	}
 	return(false);
 }
@@ -14237,8 +14598,7 @@ bool TechnoClass::Is_Sensed_By_Player(void) const
 bool TechnoClass::Is_Sensed_By_House(HouseClass const * house) const
 {
 	if (house != NULL) {
-		CellClass * cptr = &Map[Center_Coord()];
-		return(cptr->Is_Sensed(house));
+		return(Map.Is_Sensed(Center_Coord(), house));
 	}
 	return(false);
 }

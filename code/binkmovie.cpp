@@ -31,6 +31,7 @@
 #include "goptions.h"
 #include "gscreen.h"
 #include "monotonic.h"
+#include "movies.h"
 #include "movieskip.h"
 #include "sdl/sdlwindow.h"
 #include "surface.h"
@@ -269,23 +270,29 @@ std::int64_t Frame_Time(BinkFileClass const & file, int frame)
 
 
 // Decodes and shows frames on time until the movie ends or the player skips it, pausing while the game
-// is out of focus. A frame that is already late when the next one is due is decoded but not shown.
+// is out of focus (unless a mod keeps movies playing, Keep_Movies_Playing_In_Background). A frame that is already late when the next one is due is decoded but not shown.
 void Play_Frames(char const * name, BinkFileClass const & file, BinkVideoDecoderClass & video, MovieSoundClass & sound, Surface * draw, Rect const & area, Rect const & source)
 {
 	BinkPixelFormatType const format = Pixel_Format(*draw);
 	int const frames = file.Frame_Count();
 	int frame = 0;
+	bool paused = false;
 	while (frame < frames) {
 		Main_Window_Pump_Events();
 		if (MovieSkip::Idle() || UIScript_Fullscreen_Tick()) {
 			break;
 		}
 
-		if (!GameInFocus) {
+		if (!GameInFocus && !Keep_Movies_Playing_In_Background()) {
+			if (!paused) {
+				paused = true;
+				DebugString("BINK %s: paused out of focus\n", name);
+			}
 			sound.Pause();
 			std::this_thread::sleep_for(std::chrono::milliseconds(33));
 			continue;
 		}
+		paused = false;
 		sound.Resume();
 
 		std::int64_t const now = sound.Now();

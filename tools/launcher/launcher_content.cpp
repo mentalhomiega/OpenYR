@@ -1570,4 +1570,61 @@ wchar_t const * State_Text(StateType state)
 	return L"Missing";
 }
 
+
+WorkerType::WorkerType(WorkType work)
+{
+	Thread = std::thread([this, work = std::move(work)]() {
+		work([this]() { return CancelRequested.load(); },
+			[this](std::wstring const & stage, std::uint64_t done, std::uint64_t total) {
+				std::lock_guard<std::mutex> const guard(Lock);
+				Stage = stage;
+				Done = done;
+				Total = total;
+				HasProgress = true;
+			});
+		IsFinished = true;
+	});
+}
+
+
+WorkerType::~WorkerType()
+{
+	Join();
+}
+
+
+void WorkerType::Cancel(void)
+{
+	CancelRequested = true;
+}
+
+
+bool WorkerType::Finished(void) const
+{
+	return IsFinished.load();
+}
+
+
+bool WorkerType::Take_Progress(std::wstring & stage, std::uint64_t & done, std::uint64_t & total)
+{
+	std::lock_guard<std::mutex> const guard(Lock);
+	if (!HasProgress) {
+		return false;
+	}
+	stage = Stage;
+	done = Done;
+	total = Total;
+	HasProgress = false;
+	return true;
+}
+
+
+void WorkerType::Join(void)
+{
+	if (Thread.joinable()) {
+		Thread.join();
+	}
+}
+
+
 }

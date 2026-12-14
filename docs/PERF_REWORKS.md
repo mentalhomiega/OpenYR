@@ -139,6 +139,8 @@ has become cheaper since, so logic is a larger share of a frame and the gain sho
   ring) and visits them in key order, running the after-ring stop test whenever the ring changes. The two cases that
   need every cell keep the walk: a computer house at a wall-destroying difficulty with nothing found yet, and
   locations with no cell. `scratch-agent/perf-logic-1204-notes.md` has the detail.
+  A first part is in the build since 2026-12-13: the scan takes the cells of each ring from the filter a word at a
+  time, in the order of the old walk ([PERFORMANCE.md](PERFORMANCE.md#target-scan-rings)).
 - *Structure upkeep.* After the measurement, the likely form is a compact array of the values the per-frame tests
   read (power state, timers due, flags), so that a structure with nothing due this frame costs one array read. This
   is the first hot path to move toward the entity-component shape of [DIRECTION.md](DIRECTION.md).
@@ -163,13 +165,7 @@ holders whose `Detach` changed anything with the holders the lists name. Log the
 save. Run it on `coop_paradoxPVP`, Unthinkable, Babel and the regress suite. Nothing uses the lists yet, so the game
 state cannot change.
 
-**First step, 2026-12-06.** The lists exist under the check switch and cover full removals as well as cloak
-broadcasts: each object lists the units, soldiers, aircraft, buildings, bullets and animations that point at it
-through any member a `Detach` clears, not only targets and destinations
-([PERFORMANCE.md](PERFORMANCE.md#referrer-lists)). On `coop_paradoxPVP` to frame 8,000 the walk made 293 million
-visits to those kinds for 61,130 cloak broadcasts and 117 million for 49,187 removals; the lists name 13,316 and
-7,984 holders. No holder that a visit changed was missing from a list there, on the ETOTAL intro, in a Mental Omega
-skirmish or in the regress scripts played under the check. Nothing reads the lists in play.
+**First step, 2026-12-06.** The lists exist under the check switch and cover full removals as well as cloak broadcasts: each object lists the units, soldiers, aircraft, buildings, bullets and animations that point at it through any member a `Detach` clears, not only targets and destinations. The visit counts and check results are in [PERFORMANCE.md](PERFORMANCE.md#referrer-lists). Nothing read the lists in play.
 
 What the second step still needs:
 
@@ -182,13 +178,7 @@ What the second step still needs:
 - The cost of keeping the lists with the check off is not measured: the lists are kept only under the check, in two
   hash tables. A list kept in the object, or indexed by heap ID, is the likely form for play.
 
-**Second step, 2026-12-06.** The broadcast for an object visits the listed holders, the short holder list and the
-object itself in tracker order, and the lists are always kept ([PERFORMANCE.md](PERFORMANCE.md#referrer-lists)).
-`detach` fell from 2.2 ms a frame to 0.23 ms on `coop_paradoxPVP` (4.0 to 0.29 ms with other games running) and
-from 0.16 to 0.02 ms on the ETOTAL intro, with the same state hashes; keeping the lists costs at most 0.05 and 0.023 ms a
-frame there. `OPENYR_REFERRER_WALK=1` brings the walk back. Still open from the list above: the `Detach` that
-changes only another object stays a reading, not a check. New: the short holder list is what `detach` now spends its
-time on, and particle systems, waves, alpha shapes and factories could be listed too.
+**Second step, 2026-12-06.** The broadcast for an object visits the listed holders, the short holder list and the object itself in tracker order, and the lists are always kept; `OPENYR_REFERRER_WALK=1` brings the walk back. `detach` fell to about a tenth of its time on `coop_paradoxPVP` and to about an eighth on the ETOTAL intro, with the same state hashes ([PERFORMANCE.md](PERFORMANCE.md#referrer-lists) has the figures and the cost of keeping the lists). Still open from the list above: the `Detach` that changes only another object stays a reading, not a check. New: the short holder list is what `detach` now spends its time on, and particle systems, waves, alpha shapes and factories could be listed too.
 
 **Expected gain.** Removal broadcast: most of `detach`, so up to 17% of logic on `coop_paradoxPVP` and 8% on the
 Mental Omega missions; the basis is the phase times above and the 2026-12-04 result that narrowing the broadcast for
@@ -253,14 +243,7 @@ save runs with the simulation thread stopped. The scene is not saved; a load fil
 - Selection and orders act on what the player sees, which is up to one game frame older than the simulation. Today
   the same holds between two draws of one frame.
 
-**Stage 1: the draw purity check.** `-DRAWPURECHECK=<interval>` on the command line,
-`OPENYR_DRAW_PURE_CHECK=<interval>` in the environment, or the autotest step `drawpurecheck <interval>` frames every
-draw (`GScreenClass::Render`), or every second one with 2 and so on, with two snapshots of the game state and
-compares them (`code/drawpure.cpp`). A snapshot is the save stream of the whole game
-(`Snapshot_Game_State`), without the values that follow the computer's clock and without the player's view, plus the
-sync checksum of every object. The random generator is in the snapshot. A `DRAW_PURE` line names each object and
-value a draw changed, with the source line that saves the value. `tests/autotest/draw-purity.txt` runs the check in
-regress and expects no change.
+**Stage 1: the draw purity check** (`code/drawpure.cpp`). The `drawpurecheck` autotest step, the command line and the environment variable ([AUTOTEST.md](AUTOTEST.md)) frame every draw (`GScreenClass::Render`) with two snapshots of the game state and compare them. A snapshot is the save stream of the whole game (`Snapshot_Game_State`), without the values that follow the computer's clock and without the player's view, plus the sync checksum of every object; the random generator is in the snapshot. `tests/autotest/draw-purity.txt` runs the check in regress and expects no change.
 
 What the check found drawing to write, and what we did:
 
@@ -365,16 +348,7 @@ view stay out of the item and are worked out by the draw: the screen position, t
 level of a deferred fade (below). Each place that draws the kind asks the scene for the object's item, hands both
 ways of drawing to `RenderCheck_Compare`, and draws from the item when there is one.
 
-**The render item check** (`code/rendercheck.h`). The autotest step `renderitemcheck 1`, or
-`OPENYR_RENDER_ITEM_CHECK=1` in the environment, makes each step of a draw pass for a converted object twice with
-nothing drawn, from the object and from the item, and compares the `Draw_Shape` calls of the two argument by
-argument. When they differ it fills a fresh item from the object and draws from that: equal calls mean the scene's
-item was stale, and unequal calls mean the item or its draw lacks a value. A `RENDER_ITEM DIFFERENCE` line is
-logged once for each kind of object, pass and cause, and `renderitemcheck 0` logs
-`RENDER_ITEM checked yes, draws that differed <n>, of them from a stale item <n>`, then a `RENDER_SCENE kind` line for
-each kind with the steps it compared, those that drew and those that differed. The check fills the scene even
-with `RenderItems=no`. `tests/autotest/render-items-terrain.txt`, `render-items-anims.txt` and `render-items-infantry.txt` run it in
-regress and expect no difference.
+**The render item check** (`code/rendercheck.h`). The `renderitemcheck` autotest step ([AUTOTEST.md](AUTOTEST.md)) makes each step of a draw pass for a converted object twice with nothing drawn, from the object and from the item, and compares the `Draw_Shape` calls argument by argument. When they differ it fills a fresh item from the object and draws from that, so a difference is either a stale item or an item or draw that lacks a value. The check fills the scene even with `RenderItems=no`. `tests/autotest/render-items-terrain.txt`, `render-items-anims.txt` and `render-items-infantry.txt` run it in regress and expect no difference.
 
 The check compares `Draw_Shape` calls and not the blits the GPU map pass records, because static terrain is drawn
 into the tile layer, which that pass does not record, and because the check must also run with `GpuRender=no`.

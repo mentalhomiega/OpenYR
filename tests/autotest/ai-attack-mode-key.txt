@@ -1,0 +1,15 @@
+; A computer house does not fire a super weapon whose SW.AITargeting is Attack, LowPower or LowPowerAttack, as in the real Mental Omega, where
+; the Psychic Flash (Attack) never activated in four long runs although the house was attacked. [General] AIAttackModesFire=yes gives the
+; old reading back: the Attack mode fires once the house has been attacked in the last minute. The mod folder gives
+; TestBat with SW.AITargeting=Attack.
+; Expected: with the key unset "fire 0" before and after `aimattacked`; once the key is yes "fire 1", since the house was attacked a few frames
+; ago. Before the key existed the unset group gave "fire 1" after `aimattacked`.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent94 -Script src-agent94/tests/autotest/ai-attack-mode-key.txt -Mods src-agent94/tests/autotest/ai-attack-mode-key -AICountries 5 -Seconds 60 -Filter "AUTOTEST   aim|Exception"
+10 command CenterBase
+20 grantai TestBat
+30 aimpick TestBat
+40 aimattacked
+50 aimpick TestBat
+60 rules ai-attack-mode-key/key.ini
+70 aimpick TestBat
+80 quit

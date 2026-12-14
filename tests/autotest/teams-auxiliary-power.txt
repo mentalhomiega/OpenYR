@@ -1,0 +1,13 @@
+; Auxiliary power (script line 65, Ares scripts page) adds the line's parameter to the permanent power of the team's house, and a
+; negative parameter drains it. A computer team of one soldier runs 65,250 and 65,-100, then succeeds.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent94 -Script src-agent94/tests/autotest/teams-auxiliary-power.txt -AICountries 1 -Seconds 90 -Filter "auxiliary power|Exception"
+; Expected: after frame 320 one "adds 250 auxiliary power" line and one "adds -100 auxiliary power" line for the team TSTAUXT, and no
+; "is not a known action" line. Before the line was run the team stayed on it and neither line appeared.
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+1 teamtrace 1
+300 spawn E1 52 92
+310 teamini teams-auxiliary-power.ini
+320 team TSTAUXT
+450 quit

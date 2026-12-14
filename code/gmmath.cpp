@@ -13,6 +13,7 @@
 #include "simmath.h"
 
 #include <array>
+#include <bit>
 #include <cmath>
 #include <cstring>
 #include <limits>
@@ -320,6 +321,48 @@ std::int32_t Low_Word_Truncated(double value)
 }
 
 
+namespace {
+
+// The table root of the single-precision number with this unbiased exponent and 23-bit mantissa.
+float Root_From_Single_Parts(int exponent, std::uint32_t mantissa)
+{
+	if ((exponent & 1) != 0) {
+		mantissa |= 0x800000u;
+	}
+	int const half = exponent >> 1;
+
+	std::uint32_t const result_bits = Sqrt_Table()[mantissa >> 10] + (std::uint32_t(half + 127) << 23);
+	float result = 0.0f;
+	std::memcpy(&result, &result_bits, sizeof(result));
+	return result;
+}
+
+
+// Components up to this size have squares that add up below 2^53, so every chopped product and sum of
+// Squared_Sum_2D and Squared_Sum_3D is exact for them.
+constexpr int EXACT_SQUARES_LIMIT = 1 << 25;
+
+bool Squares_Are_Exact(int x, int y, int z)
+{
+	return x > -EXACT_SQUARES_LIMIT && x < EXACT_SQUARES_LIMIT && y > -EXACT_SQUARES_LIMIT && y < EXACT_SQUARES_LIMIT && z > -EXACT_SQUARES_LIMIT && z < EXACT_SQUARES_LIMIT;
+}
+
+
+// int(Gamemd_Sqrt(double(sum))) for a whole number below 2^53, without floating-point arithmetic.
+int Whole_Root(std::uint64_t sum)
+{
+	if (sum == 0) {
+		return 0;
+	}
+	// The leading bit and the 23 bits below it are the number chopped to single precision.
+	int const exponent = int(std::bit_width(sum)) - 1;
+	std::uint64_t const leading = exponent >= 23 ? sum >> (exponent - 23) : sum << (23 - exponent);
+	return int(Root_From_Single_Parts(exponent, std::uint32_t(leading) & 0x7FFFFFu));
+}
+
+}
+
+
 float Gamemd_Sqrt(double value)
 {
 	if (value == 0.0) {
@@ -333,17 +376,7 @@ float Gamemd_Sqrt(double value)
 	std::uint32_t bits = 0;
 	std::memcpy(&bits, &single, sizeof(bits));
 
-	int const exponent = int(bits >> 23) - 127;
-	std::uint32_t mantissa = bits & 0x7FFFFFu;
-	if ((exponent & 1) != 0) {
-		mantissa |= 0x800000u;
-	}
-	int const half = exponent >> 1;
-
-	std::uint32_t const result_bits = Sqrt_Table()[mantissa >> 10] + (std::uint32_t(half + 127) << 23);
-	float result = 0.0f;
-	std::memcpy(&result, &result_bits, sizeof(result));
-	return result;
+	return Root_From_Single_Parts(int(bits >> 23) - 127, bits & 0x7FFFFFu);
 }
 
 
@@ -374,12 +407,18 @@ double Gamemd_Acos(double value)
 
 int Gamemd_Length_2D(int x, int y)
 {
+	if (Squares_Are_Exact(x, y, 0)) {
+		return Whole_Root(std::uint64_t(std::int64_t(x) * x) + std::uint64_t(std::int64_t(y) * y));
+	}
 	return int(Gamemd_Sqrt(Squared_Sum_2D(double(x), double(y))));
 }
 
 
 int Gamemd_Length_3D(int x, int y, int z)
 {
+	if (Squares_Are_Exact(x, y, z)) {
+		return Whole_Root(std::uint64_t(std::int64_t(x) * x) + std::uint64_t(std::int64_t(y) * y) + std::uint64_t(std::int64_t(z) * z));
+	}
 	return int(Gamemd_Sqrt(Squared_Sum_3D(double(x), double(y), double(z))));
 }
 

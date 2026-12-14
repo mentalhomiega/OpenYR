@@ -3590,7 +3590,8 @@ void Test_Display_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 		Rml::Element * stretch = document->GetElementById("stretch");
 		Check(stretch != nullptr, "the graphics screen has the movie switch");
 		if (stretch != nullptr) {
-			stretch->ScrollIntoView();
+			// The page holds more rows than the test window shows, so the switch is brought into view first.
+			stretch->ScrollIntoView(false);
 			context.Update();
 			Click(context, stretch);
 			presenter.Drain();

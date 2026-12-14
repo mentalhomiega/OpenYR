@@ -1,0 +1,47 @@
+; Mental Omega co-op map coop_ahypo played to its win. Forces what needs play (the triggers that wait on a unit to arrive, a building to exist or a local set by play, named below) with runtrigger and setlocal,
+; then destroys the buildings of both enemy seats every 150 frames so the map's own event 88 win chain springs: every later link (objective triggers, the win trigger and its final Win action) runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega. Four seats as the lobby sets them up for Co-Op Medium (the .ini holds them).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-coop-win-ahypo.txt -SpawnIni tests/autotest/mo-coop-win-ahypo.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 600 -Uncapped -Filter "AUTOTEST game over|Game end:|AUTOTEST trigger fired frame [0-9]+: \S+ \[(WIN|Win)|Exception"
+; Expected: a "Game end: ... win" line from the map's final WIN trigger and "AUTOTEST game over frame N: won".
+1 triggerlog 1
+330 runtrigger 01000092
+350 runtrigger 01000090
+370 runtrigger 01000108
+390 runtrigger 01000146
+1500 killhouse #2 1
+1500 killhouse #3 1
+1650 killhouse #2 1
+1650 killhouse #3 1
+1800 killhouse #2 1
+1800 killhouse #3 1
+1950 killhouse #2 1
+1950 killhouse #3 1
+2100 killhouse #2 1
+2100 killhouse #3 1
+2250 killhouse #2 1
+2250 killhouse #3 1
+2400 killhouse #2 1
+2400 killhouse #3 1
+2550 killhouse #2 1
+2550 killhouse #3 1
+2700 killhouse #2 1
+2700 killhouse #3 1
+2850 killhouse #2 1
+2850 killhouse #3 1
+3000 killhouse #2 1
+3000 killhouse #3 1
+3150 killhouse #2 1
+3150 killhouse #3 1
+3300 killhouse #2 1
+3300 killhouse #3 1
+3450 killhouse #2 1
+3450 killhouse #3 1
+3600 killhouse #2 1
+3600 killhouse #3 1
+3750 killhouse #2 1
+3750 killhouse #3 1
+3900 killhouse #2 1
+3900 killhouse #3 1
+4050 killhouse #2 1
+4050 killhouse #3 1
+4300 quit

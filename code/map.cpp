@@ -83,6 +83,7 @@
 #include "house.h"
 #include "houstype.h"
 #include "incdec.h"
+#include "envswitch.h"
 #include "inline.h"
 #include "isotype.h"
 #include "lcwpipe.h"
@@ -485,6 +486,7 @@ CellClass & MapClass::Off_Map_Cell(Cell const & cell) const
 
 
 unsigned CellOccupancyBits[MAP_CELL_TOTAL / 32];
+unsigned CellOccupancyColumnBits[MAP_CELL_TOTAL / 32];
 bool IsCellOccupancyStale = true;
 bool IsCellOccupancyChecked = false;
 
@@ -493,6 +495,14 @@ static bool Cell_Slot_Is_Empty(int slot)
 {
 	CellClass const * cell = Map.Array[slot];
 	return(cell != NULL && cell->Cell_Occupier(false) == NULL && cell->Cell_Occupier(true) == NULL);
+}
+
+
+static void Clear_Cell_Occupancy_Bits(unsigned slot)
+{
+	CellOccupancyBits[slot >> 5] &= ~(1u << (slot & 31));
+	unsigned const column_slot = slot / MAP_CELL_H + (slot % MAP_CELL_H) * MAP_CELL_W;
+	CellOccupancyColumnBits[column_slot >> 5] &= ~(1u << (column_slot & 31));
 }
 
 
@@ -509,10 +519,11 @@ void Refresh_Cell_Occupancy(void)
 	IsCellOccupancyChecked = check_env != NULL && check_env[0] == '1';
 
 	std::memset(CellOccupancyBits, 0xFF, sizeof(CellOccupancyBits));
+	std::memset(CellOccupancyColumnBits, 0xFF, sizeof(CellOccupancyColumnBits));
 	int const count = std::min<int>(Map.Array.Length(), MAP_CELL_TOTAL);
 	for (int slot = 0; slot < count; slot++) {
 		if (Cell_Slot_Is_Empty(slot)) {
-			CellOccupancyBits[slot >> 5] &= ~(1u << (slot & 31));
+			Clear_Cell_Occupancy_Bits((unsigned)slot);
 		}
 	}
 }
@@ -525,7 +536,7 @@ void Note_Cell_Read_Empty(Cell const & cell)
 {
 	unsigned const slot = (unsigned)(cell.X + cell.Y * MAP_CELL_H);
 	if (slot < (unsigned)std::min<int>(Map.Array.Length(), MAP_CELL_TOTAL) && Cell_Slot_Is_Empty(slot)) {
-		CellOccupancyBits[slot >> 5] &= ~(1u << (slot & 31));
+		Clear_Cell_Occupancy_Bits(slot);
 	}
 }
 
@@ -542,6 +553,276 @@ void Check_Cell_Skipped_Empty(Cell const & cell)
 	if (++checked % 5000000 == 0) {
 		DebugString("Cell occupancy check: %d skipped cells, %d differences\n", checked, differences);
 	}
+}
+
+
+unsigned CellMappedBits[MAP_CELL_TOTAL / 32];
+unsigned CellShroudedBits[MAP_CELL_TOTAL / 32];
+bool IsShroudFilterStale = true;
+// The house the shroud filter was made for, which is the local player of that time.
+static HouseClass const * ShroudFilterHouse = NULL;
+
+
+// Sets the two filter bits of a slot from the cell the map holds there. A cell whose own location is not the
+// slot's gets neither bit, so the slot is read.
+static void Set_Shroud_Filter_Bits(unsigned slot)
+{
+	unsigned const bit = 1u << (slot & 31);
+	CellMappedBits[slot >> 5] &= ~bit;
+	CellShroudedBits[slot >> 5] &= ~bit;
+	CellClass const * const cell = (int)slot < Map.Array.Length() ? Map.Array[slot] : NULL;
+	if (cell != NULL && (unsigned)(cell->CellID.X + cell->CellID.Y * MAP_CELL_H) == slot) {
+		(cell->IsMapped[ShroudFilterHouse] ? CellMappedBits : CellShroudedBits)[slot >> 5] |= bit;
+	}
+}
+
+
+/// <summary>
+/// Brings the shroud filter up to date with a cell whose IsMapped has just changed.
+/// </summary>
+void Note_Cell_Mapping(CellClass const & cell)
+{
+	if (IsShroudFilterStale) {
+		return;
+	}
+	unsigned const slot = (unsigned)(cell.CellID.X + cell.CellID.Y * MAP_CELL_H);
+	if (slot < MAP_CELL_TOTAL && (int)slot < Map.Array.Length() && Map.Array[slot] == &cell) {
+		Set_Shroud_Filter_Bits(slot);
+	} else {
+		// The scratch cell for locations off the map stands in for every slot without a cell.
+		Invalidate_Shroud_Filter();
+	}
+}
+
+
+/// <summary>
+/// Tells from the shroud filter whether the local player has mapped the cell of a slot, or nothing when the
+/// slot must be read. The filter is made again first when something invalidated it or the local player changed.
+/// </summary>
+static std::optional<bool> Shroud_Filter_Is_Mapped(int slot)
+{
+	if (slot < 0 || slot >= MAP_CELL_TOTAL) {
+		return(std::nullopt);
+	}
+	if (IsShroudFilterStale || ShroudFilterHouse != PlayerPtr) {
+		IsShroudFilterStale = false;
+		ShroudFilterHouse = PlayerPtr;
+		for (unsigned each = 0; each < MAP_CELL_TOTAL; each++) {
+			Set_Shroud_Filter_Bits(each);
+		}
+	}
+	unsigned const bit = 1u << (slot & 31);
+	if (CellMappedBits[slot >> 5] & bit) {
+		return(true);
+	}
+	if (CellShroudedBits[slot >> 5] & bit) {
+		return(false);
+	}
+	return(std::nullopt);
+}
+
+
+HouseSet CellOwners[MAP_CELL_TOTAL];
+bool IsCellOwnersStale = true;
+
+
+/// <summary>
+/// Makes the cell owner filter usable again when something invalidated it: every cell may then hold an object
+/// of every house, until a scan reads it.
+/// </summary>
+void Refresh_Cell_Owners(void)
+{
+	if (IsCellOwnersStale) {
+		IsCellOwnersStale = false;
+		std::fill(std::begin(CellOwners), std::end(CellOwners), HouseSet::All());
+	}
+}
+
+
+// The houses an object counts as in the cell owner filter: none for what is not a techno, its owner's, or all
+// of them for a techno without an owner.
+static HouseSet Owner_Set(ObjectClass const * object)
+{
+	TechnoClass const * const techno = Dynamic_Cast<TechnoClass const *>(object);
+	if (techno == NULL) {
+		return(HouseSet());
+	}
+	HouseClass const * const owner = techno->Owner_HouseClass();
+	if (owner == NULL) {
+		return(HouseSet::All());
+	}
+	HouseSet owners;
+	owners.Set(owner);
+	return(owners);
+}
+
+
+/// <summary>
+/// Adds the owner of an object to the cell owner filter for a cell whose occupier list it has just joined.
+/// </summary>
+void Note_Cell_Owner(Cell const & cell, ObjectClass const * object)
+{
+	unsigned const slot = (unsigned)(cell.X + cell.Y * MAP_CELL_H);
+	if (slot < MAP_CELL_TOTAL && !IsCellOwnersStale) {
+		CellOwners[slot] |= Owner_Set(object);
+	}
+}
+
+
+/// <summary>
+/// Reads the owners of everything in the two occupier lists of a cell, and puts them in the cell owner filter
+/// when the map holds the cell at its slot.
+/// </summary>
+/// <returns>The houses that own an object in the lists.</returns>
+HouseSet Read_Cell_Owners(CellClass const & cell)
+{
+	HouseSet owners;
+	for (bool bridge : {false, true}) {
+		for (ObjectClass const * object = cell.Cell_Occupier(bridge); object != NULL; object = object->Next) {
+			owners |= Owner_Set(object);
+		}
+	}
+	unsigned const slot = (unsigned)(cell.CellID.X + cell.CellID.Y * MAP_CELL_H);
+	if (slot < MAP_CELL_TOTAL && (int)slot < Map.Array.Length() && Map.Array[slot] == &cell && !IsCellOwnersStale) {
+		CellOwners[slot] = owners;
+	}
+	return(owners);
+}
+
+
+unsigned CellCloakBits[MAP_CELL_TOTAL / 32];
+unsigned CellSensorBits[MAP_CELL_TOTAL / 32];
+bool IsCellMarkFilterStale = true;
+
+
+// Sets or clears the bit of a slot in one bitmap of the cell mark filter.
+static void Set_Cell_Mark_Bit(unsigned * bits, unsigned slot, bool marked)
+{
+	unsigned const bit = 1u << (slot & 31);
+	if (marked) {
+		bits[slot >> 5] |= bit;
+	} else {
+		bits[slot >> 5] &= ~bit;
+	}
+}
+
+
+/// <summary>
+/// Brings one bitmap of the cell mark filter up to date with a cell: its bit is set when the cell is marked, and
+/// when the map does not hold this cell at the slot of its location.
+/// </summary>
+static void Note_Cell_Mark(unsigned * bits, CellClass const & cell, bool marked)
+{
+	if (IsCellMarkFilterStale) {
+		return;
+	}
+	unsigned const slot = (unsigned)(cell.CellID.X + cell.CellID.Y * MAP_CELL_H);
+	if (slot < MAP_CELL_TOTAL) {
+		Set_Cell_Mark_Bit(bits, slot, marked || (int)slot >= Map.Array.Length() || Map.Array[slot] != &cell);
+	}
+}
+
+
+void Note_Cell_Cloak(CellClass const & cell)
+{
+	Note_Cell_Mark(CellCloakBits, cell, cell.Is_Cloaked_By_Any());
+}
+
+
+void Note_Cell_Sensor(CellClass const & cell)
+{
+	Note_Cell_Mark(CellSensorBits, cell, cell.Is_Sensed_By_Any());
+}
+
+
+/// <summary>
+/// Tells from one bitmap of the cell mark filter whether a location has a cell that no house has marked. The
+/// filter is made again first when something invalidated it.
+/// </summary>
+static bool Cell_Is_Unmarked(unsigned const * bits, int x, int y)
+{
+	if (IsCellMarkFilterStale) {
+		IsCellMarkFilterStale = false;
+		std::memset(CellCloakBits, 0xFF, sizeof(CellCloakBits));
+		std::memset(CellSensorBits, 0xFF, sizeof(CellSensorBits));
+		int const count = std::min<int>(Map.Array.Length(), MAP_CELL_TOTAL);
+		for (int slot = 0; slot < count; slot++) {
+			if (Map.Array[slot] != NULL) {
+				Note_Cell_Cloak(*Map.Array[slot]);
+				Note_Cell_Sensor(*Map.Array[slot]);
+			}
+		}
+	}
+	int const slot = x + y * MAP_CELL_H;
+	return(slot >= 0 && slot < MAP_CELL_TOTAL && (bits[slot >> 5] & (1u << (slot & 31))) == 0);
+}
+
+
+// Whether OPENYR_CELL_MARK_CHECK=1 has every answer of the cell mark filter compared with the cell.
+static bool Cell_Marks_Checked(void)
+{
+	static bool const checked = Environment_Is_Set("OPENYR_CELL_MARK_CHECK");
+	return(checked);
+}
+
+
+static void Log_Cell_Mark_Difference(char const * what, int x, int y)
+{
+	DebugString("CELL MARK CHECK DIFFERENCE %s at %d,%d frame %d\n", what, x, y, Frame);
+}
+
+
+/// <summary>
+/// Determines if the house has cloaked the cell of a coordinate, as (*this)[coord].Is_Cloaked(house) does. The
+/// cell is read only when the cell mark filter does not know it to be uncloaked.
+/// </summary>
+bool MapClass::Is_Cloaked(Coord const & coord, HouseClass const * house) const
+{
+	int const x = coord.X / CELL_LEPTON_W;
+	int const y = coord.Y / CELL_LEPTON_H;
+	bool const unmarked = Cell_Is_Unmarked(CellCloakBits, x, y);
+	if (unmarked && !Cell_Marks_Checked()) {
+		return(false);
+	}
+	bool const cloaked = (*this)[coord].Is_Cloaked(house);
+	if (unmarked && cloaked) {
+		Log_Cell_Mark_Difference("cloak", x, y);
+	}
+	return(cloaked);
+}
+
+
+bool MapClass::Is_Cloaked(Cell const & cell, HouseClass const * house) const
+{
+	bool const unmarked = Cell_Is_Unmarked(CellCloakBits, cell.X, cell.Y);
+	if (unmarked && !Cell_Marks_Checked()) {
+		return(false);
+	}
+	bool const cloaked = (*this)[cell].Is_Cloaked(house);
+	if (unmarked && cloaked) {
+		Log_Cell_Mark_Difference("cloak", cell.X, cell.Y);
+	}
+	return(cloaked);
+}
+
+
+/// <summary>
+/// Determines if the house senses the cell of a coordinate, as (*this)[coord].Is_Sensed(house) does. The cell is
+/// read only when the cell mark filter does not know it to be unsensed.
+/// </summary>
+bool MapClass::Is_Sensed(Coord const & coord, HouseClass const * house) const
+{
+	int const x = coord.X / CELL_LEPTON_W;
+	int const y = coord.Y / CELL_LEPTON_H;
+	bool const unmarked = Cell_Is_Unmarked(CellSensorBits, x, y);
+	if (unmarked && !Cell_Marks_Checked()) {
+		return(false);
+	}
+	bool const sensed = (*this)[coord].Is_Sensed(house);
+	if (unmarked && sensed) {
+		Log_Cell_Mark_Difference("sensor", x, y);
+	}
+	return(sensed);
 }
 
 
@@ -939,6 +1220,8 @@ void MapClass::Set_Map_Dimensions(Rect const & rect, bool reset_cells, int cell_
 			}
 		}
 	}
+	// Lifting the objects above may have asked the cell filters, which the new cells make stale again.
+	Invalidate_Cell_Occupancy();
 
 	if (!reset_cells) {
 		Reset_Iterator();
@@ -988,6 +1271,7 @@ void MapClass::Set_Map_Dimensions(Rect const & rect, bool reset_cells, int cell_
 			}
 			cptr = Iterate();
 		}
+		Invalidate_Cell_Occupancy();
 
 		for (WAYPOINT const waypoint : Scen->Placed_Waypoints()) {
 			Scen->Set_Waypoint(waypoint, Scen->Get_Waypoint_Cell(waypoint) + cell);
@@ -1045,6 +1329,7 @@ void MapClass::Set_Map_Dimensions(Rect const & rect, bool reset_cells, int cell_
 				}
 			}
 		}
+		Invalidate_Cell_Occupancy();
 
 		Reset_Iterator();
 		cptr = Iterate();
@@ -2437,7 +2722,12 @@ int MapClass::Cell_Region(Cell const & cell)
  *=========================================================================*/
 int MapClass::Cell_Threat(Cell const & cell, HouseClass const & house)
 {
-	int threat = house.Regions[Map.Cell_Region(Map[cell].Fetch_CellID())].Threat_Value();
+	int const region = Map.Cell_Region(Map[cell].Fetch_CellID());
+	// Corner cutting reaches cells far off the map after a tunnel step, as in gamemd, whose read there lands on other fields of its house object. Ours would lie outside the object, so such a cell has no threat.
+	if (region < 0 || region >= MAP_TOTAL_REGIONS) {
+		return(0);
+	}
+	int threat = house.Regions[region].Threat_Value();
 
 #if NEVER
 	if (!threat && Map[cell].IsVisible) {
@@ -3202,8 +3492,8 @@ int MapClass::Get_Cell_Zone(Cell const & cell, MZoneType mzone, bool bridge)
 	} else {
 		p = &cell;
 	}
-	// A cell outside the playfield square has no zone record; gamemd reads past the table there.
-	int const index = Get_Cell_Zone_Index(*p);
+	// A cell outside the playfield square has no zone record; Get_Cell_Zone_Index would give it the nearest one.
+	int const index = Cell_Zone_Slot(*p);
 	if (index < 0 || index >= CellZoneCount) {
 		return(-1);
 	}
@@ -3224,26 +3514,46 @@ int MapClass::Get_Cell_Zone_ID(Cell const & cell)
 
 
 /// <summary>
-/// Converts a cell coordinate into a flat index into the CellZones array.
-/// Index = cell.X + cell.Y * (PlayRect.Height + PlayRect.Width + 1).
+/// Works out the slot a cell coordinate has in the zone tables, whether or not the cell lies inside them.
+/// Slot = cell.X + cell.Y * (PlayRect.Height + PlayRect.Width + 1). A cell off the playfield square
+/// has a slot below 0 or at CellZoneCount and over; use this to tell such a cell from one that has a record.
 /// </summary>
 /// <param name="cell">The cell to convert.</param>
-/// <returns>The flat array index for the cell.</returns>
-int MapClass::Get_Cell_Zone_Index(Cell const & cell)
+/// <returns>The slot of the cell, which may lie outside the tables.</returns>
+int MapClass::Cell_Zone_Slot(Cell const & cell) const
 {
 	return(cell.X + cell.Y * (PlayRect.Height + PlayRect.Width + 1));
 }
 
 
 /// <summary>
-/// Converts a cell coordinate into a flat index into the CellSubzones array.
-/// Index = cell.X + cell.Y * (PlayRect.Height + PlayRect.Width + 1).
+/// Converts a cell coordinate into a flat index into the CellZones array.
+/// Index = cell.X + cell.Y * (PlayRect.Height + PlayRect.Width + 1), held inside the table as gamemd does
+/// (MapClass::Get_Cell_Zone_Index, 0x56D3F0): a cell before the first record gets the first, and a cell past the
+/// last gets the last. Pathing reaches such a cell when an object's target stands off the playfield square.
 /// </summary>
 /// <param name="cell">The cell to convert.</param>
-/// <returns>The flat array index for the cell.</returns>
+/// <returns>The flat array index for the cell, always inside the table.</returns>
+int MapClass::Get_Cell_Zone_Index(Cell const & cell)
+{
+	int const slot = Cell_Zone_Slot(cell);
+	if (slot < 0) {
+		return(0);
+	}
+	return(slot >= CellZoneCount ? CellZoneCount - 1 : slot);
+}
+
+
+/// <summary>
+/// Converts a cell coordinate into a flat index into the CellSubzones array.
+/// The subzone table is laid out like the zone table, and gamemd uses the one index routine for both, so
+/// this holds the index inside the table the same way Get_Cell_Zone_Index does.
+/// </summary>
+/// <param name="cell">The cell to convert.</param>
+/// <returns>The flat array index for the cell, always inside the table.</returns>
 int MapClass::Get_Cell_Subzone_Index(Cell const & cell)
 {
-	return(cell.X + cell.Y * (PlayRect.Height + PlayRect.Width + 1));
+	return(Get_Cell_Zone_Index(cell));
 }
 
 
@@ -5986,6 +6296,7 @@ void MapClass::Shroud_The_Map(HouseClass * house)
 {
 	Reset_Iterator();
 	CellClass *cellptr = Iterate();
+	Invalidate_Shroud_Filter();
 
 	while (cellptr != NULL) {
 		cellptr->IsMapped.Clear(house);
@@ -11034,6 +11345,49 @@ bool MapClass::Is_Something_Nearby(Cell const & cell, int radius)
 /// </summary>
 /// <returns>bool; Is the coordinate still shrouded?</returns>
 bool MapClass::Is_Shrouded(Coord const & coord, HouseClass const * house)
+{
+	// The local player's answer comes from the shroud filter when it knows every cell the answer depends on.
+	std::optional<bool> const filtered = house == PlayerPtr ? Is_Shrouded_By_Filter(coord) : std::nullopt;
+	static bool const checked = Environment_Is_Set("OPENYR_SHROUD_CHECK");
+	if (filtered && !checked) {
+		return(*filtered);
+	}
+	bool const shrouded = Is_Shrouded_By_Cells(coord, house);
+	if (filtered && *filtered != shrouded) {
+		DebugString("SHROUD FILTER CHECK DIFFERENCE at %d,%d,%d frame %d\n", coord.X, coord.Y, coord.Z, Frame);
+	}
+	return(shrouded);
+}
+
+
+/// <summary>
+/// Is_Shrouded for the local player from the shroud filter, or nothing when a cell it needs must be read.
+/// The cells are the ones Is_Shrouded_By_Cells reads, found by their slots.
+/// </summary>
+std::optional<bool> MapClass::Is_Shrouded_By_Filter(Coord const & coord)
+{
+	int const level_height = coord.Z / LEVEL_LEPTON_H;
+	bool const odd = (level_height & 1) != 0;
+	int const offset = level_height / 2 + (odd ? 1 : 0);
+	Cell const cell = coord.As_Cell();
+	int const slot = (cell.X - offset) + (cell.Y - offset) * MAP_CELL_H;
+	std::optional<bool> const mapped = Shroud_Filter_Is_Mapped(slot);
+	if (!mapped) {
+		return(std::nullopt);
+	}
+	if (!odd || *mapped) {
+		return(!*mapped);
+	}
+	Cell const step = AdjacentCell[FACING_SE];
+	std::optional<bool> const next_mapped = Shroud_Filter_Is_Mapped(slot + step.X + step.Y * MAP_CELL_H);
+	if (!next_mapped) {
+		return(std::nullopt);
+	}
+	return(!*next_mapped);
+}
+
+
+bool MapClass::Is_Shrouded_By_Cells(Coord const & coord, HouseClass const * house)
 {
 	int level_height = coord.Z / LEVEL_LEPTON_H;
 	if ((level_height & 1) != 0) {

@@ -23,11 +23,14 @@
 #include "../../code/modchoice.h"
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -638,6 +641,54 @@ void Test_Shipped_Data(void)
 	Check(!content::Required_Missing(states), "a retail copy without a loose AUDIOMD.MIX has every required package");
 }
 
+
+// A job on a worker thread runs off the calling thread, keeps only its newest progress line, and stops when asked.
+void Test_Worker()
+{
+	std::thread::id job_thread;
+	content::WorkerType quick([&job_thread](std::function<bool()> const &, content::WorkerType::ProgressSinkType const & progress) {
+		job_thread = std::this_thread::get_id();
+		progress(L"Downloading", 10, 100);
+		progress(L"Checking", 20, 100);
+	});
+	quick.Join();
+	std::wstring stage;
+	std::uint64_t done = 0;
+	std::uint64_t total = 0;
+	Check(quick.Finished(), "a worker whose job returned is finished");
+	Check(job_thread != std::this_thread::get_id(), "the job ran on a thread of its own");
+	Check(quick.Take_Progress(stage, done, total) && stage == L"Checking" && done == 20 && total == 100, "the worker keeps the newest progress line");
+	Check(!quick.Take_Progress(stage, done, total), "a progress line is given once");
+
+	// A job that runs until it is cancelled leaves the caller free to ask for the stop.
+	std::atomic<int> rounds{0};
+	content::WorkerType slow([&rounds](std::function<bool()> const & cancelled, content::WorkerType::ProgressSinkType const & progress) {
+		while (!cancelled()) {
+			progress(L"Unpacking", rounds++, 0);
+			std::this_thread::sleep_for(std::chrono::milliseconds(5));
+		}
+	});
+	while (rounds.load() < 3) {
+		std::this_thread::sleep_for(std::chrono::milliseconds(5));
+	}
+	Check(!slow.Finished(), "a job that has not seen its cancel is still running");
+	slow.Cancel();
+	slow.Join();
+	Check(slow.Finished(), "a cancelled job ends");
+	Check(slow.Take_Progress(stage, done, total) && stage == L"Unpacking", "a cancelled job leaves its last progress line");
+
+	// The destructor waits for the job.
+	std::atomic<bool> ended{false};
+	{
+		content::WorkerType brief([&ended](std::function<bool()> const &, content::WorkerType::ProgressSinkType const &) {
+			std::this_thread::sleep_for(std::chrono::milliseconds(30));
+			ended = true;
+		});
+	}
+	Check(ended.load(), "dropping a worker waits for its job");
+}
+}
+
 }
 
 
@@ -654,6 +705,7 @@ int main()
 	Test_Mod_Actions();
 	Test_Describe();
 	Test_Shipped_Data();
+	Test_Worker();
 
 	if (Failures != 0) {
 		std::printf("%d check(s) failed.\n", Failures);

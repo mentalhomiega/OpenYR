@@ -37,6 +37,7 @@ The settings marked Debug are for testing. They are on the Debug tab, which show
 - Show power and harvester counters draws the power surplus and the harvesters at work beside the credits. A mod or map can show them whatever the setting says.
 - Separate tab for support powers is described on [its key page](../manual/content/keys/supportpowerstab--client-settings.md). The tab has a command that shows it, `SupportPowersTab`, with no default key.
 - Zoom out to a 4K view: see [`ZoomOutView`](../manual/content/keys/zoomoutview--client-settings.md).
+- Movies pause while the game window is out of focus, as in Yuri's Revenge, and the log line `BINK <name>: paused out of focus` shows it. There is no player setting for this. A mod keeps them playing with `[AudioVisual] KeepMoviesPlaying=yes` ([the rules key](../manual/content/keys/keepmoviesplaying--global-rules.md)), and `no` pauses them again; the key is not kept in saved games.
 - Show airstrike recharge: see [`AirstrikeRechargeCue`](../manual/content/keys/airstrikerechargecue--client-settings.md).
 - Cross on blocked building spots: see [`BlockedPlacementCross`](../manual/content/keys/blockedplacementcross--client-settings.md).
 - Original game font: see [`OriginalGameFont`](../manual/content/keys/originalgamefont--client-settings.md). The log line `Game font:` names the archive the font came from.

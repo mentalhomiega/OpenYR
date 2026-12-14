@@ -9,8 +9,12 @@
 
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <functional>
+#include <memory>
+#include <mutex>
+#include <thread>
 #include <string>
 #include <utility>
 #include <vector>
@@ -316,5 +320,43 @@ std::vector<std::wstring> Identify_Lines(DataType const & data, std::wstring con
 
 // The text for a state, used in the window and the log.
 wchar_t const * State_Text(StateType state);
+
+// A job run on a thread of its own, so the window that started it keeps handling messages. The job gets a
+// Cancelled test and a Progress sink to pass on to the work (an InstallOptionsType); the window's thread asks
+// Finished, takes the newest progress line with Take_Progress and calls Cancel when the player presses Cancel.
+// Only the newest progress line is kept, since a window draws no more than that. The destructor waits for the job.
+class WorkerType
+{
+	public:
+		using ProgressSinkType = std::function<void(std::wstring const & stage, std::uint64_t done, std::uint64_t total)>;
+		using WorkType = std::function<void(std::function<bool()> const & cancelled, ProgressSinkType const & progress)>;
+
+		explicit WorkerType(WorkType work);
+		~WorkerType();
+		WorkerType(WorkerType const &) = delete;
+		WorkerType & operator=(WorkerType const &) = delete;
+
+		// Asks the job to stop; its Cancelled test returns true from then on.
+		void Cancel(void);
+
+		// True once the job has returned.
+		bool Finished(void) const;
+
+		// Gives the newest progress line posted since the last call. False when there is none.
+		bool Take_Progress(std::wstring & stage, std::uint64_t & done, std::uint64_t & total);
+
+		// Waits for the job to return.
+		void Join(void);
+
+	private:
+		std::atomic<bool> CancelRequested{false};
+		std::atomic<bool> IsFinished{false};
+		std::mutex Lock;
+		bool HasProgress = false;
+		std::wstring Stage;
+		std::uint64_t Done = 0;
+		std::uint64_t Total = 0;
+		std::thread Thread;
+};
 
 }

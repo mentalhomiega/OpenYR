@@ -196,6 +196,11 @@ void Perf_End(PerfPhase phase);
 // Adds a time measured elsewhere to a phase of the current sample while recording is on.
 void Perf_Add_Time(PerfPhase phase, double milliseconds);
 
+// The clock the timed phases read, in ticks whose length Perf_Add_Ticks knows. For a caller that times many short
+// stretches itself while recording is on: it adds the difference of two reads to a phase.
+std::int64_t Perf_Ticks(void);
+void Perf_Add_Ticks(PerfPhase phase, std::int64_t ticks);
+
 // Adds to a counter while recording is on.
 inline void Perf_Count(PerfCounter counter, std::uint64_t amount = 1)
 {

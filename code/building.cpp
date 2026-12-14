@@ -137,6 +137,7 @@
 #include "draw.h"
 #include "drive.h"
 #include "dsurface.h"
+#include "envswitch.h"
 #include "event.h"
 #include "factory.h"
 #include "fog.h"
@@ -167,6 +168,7 @@
 #include "psystype.h"
 #include "playerdisplay.h"
 #include "queue.h"
+#include "referrers.h"
 #include "revent.h"
 #include "rules.h"
 #include "side.h"
@@ -199,6 +201,7 @@
 #include "weapon.h"
 
 #include "color.hh"
+#include "saleplace.h"
 #include "simmath.h"
 
 #include <algorithm>
@@ -2044,6 +2047,7 @@ void BuildingClass::AI(void)
 			// Yuri's Revenge has no idle animation for a wall, so rules that name none draw nothing and take no random number (BuildingClass::Update, 0x43FB20).
 			if (Rule->FirestormIdleAnim != NULL && frame != 10 && frame != 5 && Anims[BANIM_SPECIAL_TWO] == NULL && (Scen->RandomNumber() & MAX_FIRESTORM_WALL_FRAMES) == 0) {
 				Anims[BANIM_SPECIAL_TWO] = AnimClass::Held(new AnimClass(Rule->FirestormIdleAnim, PositionCoord - Coord(740,740,0), 0, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER|SHAPE_TRANSLUCENT50), -10), this);
+				Forget_Anim_Writes();
 			}
 		}
 	}
@@ -9883,6 +9887,7 @@ void BuildingClass::Create_Anim(char const * name, BAnimType anim, bool damaged,
 		}
 
 		Anims[anim] = AnimClass::Held(animptr, this);
+		Forget_Anim_Writes();
 
 		// A new animation starts paused, as BuildingClass::PlayAnim (0x451890) does, and faded like the others while a beam holds the structure.
 		animptr->Set_Paused(IsBeingWarpedOut);
@@ -10104,17 +10109,37 @@ void BuildingClass::Set_Anim_Damage_State(bool damaged)
 /// <param name="brightness">The brightness level to draw the animations at.</param>
 void BuildingClass::Set_Anim_Drawer(ConvertClass * drawer, int brightness)
 {
-	bool const palette = Palette_Converter() != NULL;
-	for (int i = 0; i < BANIM_COUNT; i++) {
-		AnimClass * anim = Anims[i];
-		if (anim != NULL) {
-			if (anim->Class->IsShouldUseCellDrawer || palette) {
+	bool const known = AnimWrites.IsDrawerKnown && AnimWrites.Drawer == drawer && AnimWrites.Brightness == brightness;
+	if (!known || Anim_Writes_Checked()) {
+		bool const palette = Palette_Converter() != NULL;
+		for (AnimClass * anim : Anims) {
+			if (anim != NULL && (anim->Class->IsShouldUseCellDrawer || palette)) {
+				if (known && (anim->AlternativeDrawer != drawer || anim->AlternativeBrightness != (unsigned)brightness)) {
+					Log_Anim_Write_Difference("drawer");
+				}
 				anim->AlternativeDrawer = drawer;
 				anim->AlternativeBrightness = brightness;
 			}
-			Set_Anim_Translucency(TranslucencyLevel);
 		}
+		AnimWrites.IsDrawerKnown = true;
+		AnimWrites.Drawer = drawer;
+		AnimWrites.Brightness = brightness;
 	}
+	Set_Anim_Translucency(TranslucencyLevel);
+}
+
+
+// Whether OPENYR_ANIM_WRITE_CHECK=1 has every call write the animations, known value or not.
+bool BuildingClass::Anim_Writes_Checked(void)
+{
+	static bool const checked = Environment_Is_Set("OPENYR_ANIM_WRITE_CHECK");
+	return(checked);
+}
+
+
+void BuildingClass::Log_Anim_Write_Difference(char const * what) const
+{
+	DebugString("ANIM WRITE CHECK DIFFERENCE %s of %s frame %d\n", what, Class->Name(), Frame);
 }
 
 
@@ -10226,12 +10251,22 @@ ConvertClass * BuildingClass::Tinted_Converter(ConvertClass * converter) const
 /// </summary>
 void BuildingClass::Update_Temporal_Anims(void)
 {
+	bool const warped = IsBeingWarpedOut;
+	bool const known = AnimWrites.IsWarpKnown && AnimWrites.IsWarped == warped;
+	if (known && !Anim_Writes_Checked()) {
+		return;
+	}
 	for (AnimClass * anim : Anims) {
 		if (anim != NULL) {
-			anim->Set_Paused(IsBeingWarpedOut);
-			anim->Set_Under_Temporal(IsBeingWarpedOut);
+			if (known && (anim->Is_Paused() != warped || anim->Is_Under_Temporal() != warped)) {
+				Log_Anim_Write_Difference("warp");
+			}
+			anim->Set_Paused(warped);
+			anim->Set_Under_Temporal(warped);
 		}
 	}
+	AnimWrites.IsWarpKnown = true;
+	AnimWrites.IsWarped = warped;
 }
 
 
@@ -10249,11 +10284,20 @@ void BuildingClass::Set_Anim_Translucency(int translucency)
 		trans = 16;
 	}
 
-	for (int i = 0; i < BANIM_COUNT; i++) {
-		if (Anims[i] != NULL) {
-			Anims[i]->TranslucencyLevel = trans;
+	bool const known = AnimWrites.IsTranslucencyKnown && AnimWrites.Translucency == trans;
+	if (known && !Anim_Writes_Checked()) {
+		return;
+	}
+	for (AnimClass * anim : Anims) {
+		if (anim != NULL) {
+			if (known && anim->TranslucencyLevel != trans) {
+				Log_Anim_Write_Difference("translucency");
+			}
+			anim->TranslucencyLevel = trans;
 		}
 	}
+	AnimWrites.IsTranslucencyKnown = true;
+	AnimWrites.Translucency = trans;
 }
 
 
@@ -10862,7 +10906,8 @@ bool BuildingClass::Release_Absorbed(void)
 /// begins, as BuildingClass::Mission_Selling (0x449C30) does: the nth passenger goes to the nth foundation cell
 /// (a soldier on the nearest free spot of that cell), facing the way the structure faces. A passenger that cannot
 /// be set down is recorded as destroyed and deleted. gamemd reads one foundation entry per passenger and goes on
-/// past the list's end when a structure holds more passengers than it has cells; we start the list again.
+/// past the list's end when a structure holds more passengers than it has cells; we start the list again
+/// (Sale_Passenger_Cell_Index in saleplace.h says what gamemd reads there).
 /// </summary>
 /// <param name="foundation">The foundation cells, as offsets from the structure's cell.</param>
 /// <param name="cells">How many foundation cells there are.</param>
@@ -10872,9 +10917,10 @@ void BuildingClass::Release_Passengers_On_Sale(Cell const * foundation, int cell
 	for (int index = 0; Held_Cargo().Is_Something_Attached(); index++) {
 		Held_Cargo().Attached_Object()->Remove_From_Team();
 		FootClass * passenger = Held_Cargo().Detach_Object();
-		Cell const cell = PositionCell + foundation[cells > 0 ? index % cells : 0];
+		int const slot = Sale_Passenger_Cell_Index(index, cells);
 		bool placed = false;
-		if (cells > 0 && Map.Is_Valid(cell)) {
+		Cell const cell = PositionCell + foundation[std::max(slot, 0)];
+		if (slot >= 0 && Map.Is_Valid(cell)) {
 			Coord coord = Map[cell].Center_Coord();
 			if (passenger->RTTI != RTTI_UNIT) {
 				coord = Map[cell].Closest_Free_Spot(coord + Coord(0, 36, 0), false);
@@ -11249,6 +11295,7 @@ void BuildingClass::Set_Garrison_House(HouseClass * newowner)
 
 	// Units that were heading for the structure, such as more soldiers coming to join, keep it as their goal.
 	House = newowner;
+	Invalidate_Cell_Owners();
 	IsOwnedByPlayer = (House == PlayerPtr);
 	newowner->Tracking_Active_Add(this, true);
 
@@ -12197,6 +12244,7 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(PadPassFrame);
 	if (stream.Is_Loading()) {
 		IsShieldTinted = false;
+		Forget_Anim_Writes();
 	}
 }
 
@@ -12526,6 +12574,7 @@ void BuildingClass::Create_Gap(void)
 	For_Each_Gap_Cell(this, [houses](CellClass & cell) {
 		cell.GapShrouded |= houses;
 		cell.IsMapped &= ~houses;
+		Note_Cell_Mapping(cell);
 		cell.IsVisible &= ~houses;
 		cell.IsFogMapped &= ~houses;
 		cell.IsFogVisible &= ~houses;
@@ -12946,6 +12995,7 @@ void BuildingClass::Update_FS_Wall_State(void)
 	} else if (Rule->FirestormActiveAnim != NULL) {
 		Anims[BANIM_SPECIAL_ONE] = AnimClass::Held(new AnimClass(Rule->FirestormActiveAnim, PositionCoord - Coord(CELL_LEPTON_W / 2, CELL_LEPTON_H / 2, 0), 1, 0, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), -10), this);
 		Anims[BANIM_SPECIAL_ONE]->IsFogged = IsFogged;
+		Forget_Anim_Writes();
 	}
 
 	if (active) {
@@ -14371,14 +14421,36 @@ bool BuildingClass::Is_Prism_Firer(void) const
 /// </summary>
 int BuildingClass::Overpowerer_Count(void) const
 {
-	// Only infantry overpower, and Infantry holds the same soldiers as Technos.
-	int count = 0;
-	for (InfantryClass const * infantry : Infantry) {
-		if (infantry->TarCom != this || infantry->IsInLimbo || infantry->Strength <= 0) continue;
-		WeaponTypeClass const * weapon = infantry->Get_Class_Weapon_Data(1)->Weapon;
-		if (weapon != NULL && weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsElectricAssault && (infantry->House == House || infantry->House->Is_Ally(House))) {
-			count++;
+	auto Overpowers = [this](InfantryClass const * infantry) {
+		if (infantry->TarCom != this || infantry->IsInLimbo || infantry->Strength <= 0) {
+			return(false);
 		}
+		WeaponTypeClass const * weapon = infantry->Get_Class_Weapon_Data(1)->Weapon;
+		return(weapon != NULL && weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsElectricAssault && (infantry->House == House || infantry->House->Is_Ally(House)));
+	};
+
+	// Only infantry overpower, and Infantry holds the same soldiers as Technos.
+	auto Count_Of_All = [&Overpowers](void) {
+		return((int)std::count_if(Infantry.begin(), Infantry.end(), Overpowers));
+	};
+	if (!Referrers_Drive_Removals()) {
+		return(Count_Of_All());
+	}
+
+	// A soldier that targets this structure is on its referrer list, so the list is asked when it is whole.
+	// OPENYR_OVERPOWER_CHECK=1 counts over every soldier as well and logs "OVERPOWER CHECK DIFFERENCE".
+	int count = 0;
+	std::vector<ReferrerEntry> const * const holders = Referrers_Of(this);
+	if (holders != NULL) {
+		for (ReferrerEntry const & entry : *holders) {
+			if (entry.Holder->Fetch_RTTI() == RTTI_INFANTRY && Overpowers(static_cast<InfantryClass const *>(entry.Holder))) {
+				count++;
+			}
+		}
+	}
+	static bool const checked = Environment_Is_Set("OPENYR_OVERPOWER_CHECK");
+	if (checked && count != Count_Of_All()) {
+		DebugString("OVERPOWER CHECK DIFFERENCE at %s frame %d\n", Class->Name(), Frame);
 	}
 	return(count);
 }

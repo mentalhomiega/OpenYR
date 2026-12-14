@@ -19,11 +19,72 @@
 #include <string>
 #include <vector>
 
+#if defined(_MSC_VER) && defined(_M_X64)
+#include <intrin.h>
+#define PERF_HAS_TIME_STAMP_COUNTER 1
+#endif
+
 bool Perf_Enabled = false;
 
 namespace {
 
 using Clock = std::chrono::steady_clock;
+
+/*
+ * The clock of Perf_Begin and Perf_End. Where the processor has a time stamp counter that runs at one rate
+ * on every core, a tick is one count of it, which costs a fraction of a steady_clock read; elsewhere a tick is
+ * a nanosecond of steady_clock. Phase_Nanoseconds converts.
+ */
+bool IsPhaseClockReady = false;
+bool IsPhaseClockCounter = false;
+double NanosecondsPerPhaseTick = 1.0;
+
+std::int64_t Phase_Ticks(void)
+{
+#if defined(PERF_HAS_TIME_STAMP_COUNTER)
+	if (IsPhaseClockCounter) {
+		return((std::int64_t)__rdtsc());
+	}
+#endif
+	return(std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now().time_since_epoch()).count());
+}
+
+double Phase_Nanoseconds(std::int64_t ticks)
+{
+	return((double)ticks * NanosecondsPerPhaseTick);
+}
+
+// Chooses the phase clock on the first call, which takes about two milliseconds where the counter is timed.
+void Ready_Phase_Clock(void)
+{
+	if (IsPhaseClockReady) {
+		return;
+	}
+	IsPhaseClockReady = true;
+#if defined(PERF_HAS_TIME_STAMP_COUNTER)
+	int info[4] = {};
+	__cpuid(info, (int)0x80000000u);
+	if ((unsigned)info[0] < 0x80000007u) {
+		return;
+	}
+	__cpuid(info, (int)0x80000007u);
+	bool const invariant = (info[3] & (1 << 8)) != 0;
+	if (!invariant) {
+		return;
+	}
+	Clock::time_point const start = Clock::now();
+	std::uint64_t const start_count = __rdtsc();
+	Clock::time_point now = start;
+	while (now - start < std::chrono::milliseconds(2)) {
+		now = Clock::now();
+	}
+	std::uint64_t const counted = __rdtsc() - start_count;
+	if (counted > 0) {
+		NanosecondsPerPhaseTick = (double)std::chrono::duration_cast<std::chrono::nanoseconds>(now - start).count() / (double)counted;
+		IsPhaseClockCounter = true;
+	}
+#endif
+}
 
 constexpr PerfPhase NO_PARENT = PERF_PHASE_COUNT;
 
@@ -93,8 +154,8 @@ constexpr int HISTORY_SAMPLES = 2048;
 
 struct PhaseState {
 	int Depth = 0;
-	Clock::time_point Started;
-	std::int64_t Accumulated = 0;	// nanoseconds, since the phase's last sample
+	std::int64_t Started = 0;	// Phase_Ticks at the outermost begin
+	std::int64_t Accumulated = 0;	// phase clock ticks, since the phase's last sample
 	std::vector<double> Samples;	// milliseconds, one per sample of the phase's domain, kept for the Perf lines
 	PerfRing<float> History{HISTORY_SAMPLES};
 };
@@ -144,11 +205,12 @@ void Clear_Second(Clock::time_point now)
 
 void Clear_State(void)
 {
+	Ready_Phase_Clock();
 	Clock::time_point const now = Clock::now();
 	for (PhaseState & state : Phases) {
 		// A phase still open keeps its depth so its PerfScope ends it balanced; its clock restarts here.
 		if (state.Depth > 0) {
-			state.Started = now;
+			state.Started = Phase_Ticks();
 		}
 		state.Accumulated = 0;
 		state.History.Clear();
@@ -175,7 +237,7 @@ void Push_Samples(PerfDomain domain)
 			continue;
 		}
 		PhaseState & state = Phases[phase];
-		double const milliseconds = (double)state.Accumulated / 1000000.0;
+		double const milliseconds = Phase_Nanoseconds(state.Accumulated) / 1000000.0;
 		if (logging) {
 			state.Samples.push_back(milliseconds);
 		}
@@ -402,7 +464,7 @@ void Perf_Begin(PerfPhase phase)
 {
 	PhaseState & state = Phases[phase];
 	if (state.Depth++ == 0) {
-		state.Started = Clock::now();
+		state.Started = Phase_Ticks();
 	}
 }
 
@@ -412,7 +474,21 @@ void Perf_End(PerfPhase phase)
 	PhaseState & state = Phases[phase];
 	// An end with no open begin leaves the depth at zero.
 	if (state.Depth > 0 && --state.Depth == 0) {
-		state.Accumulated += std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - state.Started).count();
+		state.Accumulated += Phase_Ticks() - state.Started;
+	}
+}
+
+
+std::int64_t Perf_Ticks(void)
+{
+	return(Phase_Ticks());
+}
+
+
+void Perf_Add_Ticks(PerfPhase phase, std::int64_t ticks)
+{
+	if (Perf_Enabled && ticks > 0) {
+		Phases[phase].Accumulated += ticks;
 	}
 }
 
@@ -420,7 +496,7 @@ void Perf_End(PerfPhase phase)
 void Perf_Add_Time(PerfPhase phase, double milliseconds)
 {
 	if (Perf_Enabled && milliseconds > 0.0) {
-		Phases[phase].Accumulated += (std::int64_t)(milliseconds * 1000000.0);
+		Phases[phase].Accumulated += (std::int64_t)(milliseconds * 1000000.0 / NanosecondsPerPhaseTick);
 	}
 }
 
@@ -436,7 +512,7 @@ void Perf_Frame_End(void)
 	}
 	LastFrameEnd = now;
 	HasLastFrameEnd = true;
-	Count_Slow_Logic(Phases[PERF_FRAME_LOGIC].Accumulated);
+	Count_Slow_Logic((std::int64_t)Phase_Nanoseconds(Phases[PERF_FRAME_LOGIC].Accumulated));
 	Push_Samples(PERF_DOMAIN_FRAME);
 	Tick();
 }

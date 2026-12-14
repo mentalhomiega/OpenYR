@@ -98,6 +98,7 @@
 #include "csf.h"
 #include "dbgprint.h"
 #include "autotest.h"
+#include "agentbridge.h"
 #include "theme.h"
 #include "tracker.h"
 #include "trigger.h"
@@ -1439,6 +1440,7 @@ bool TActionClass::TAction_TEXT_TRIGGER(HouseClass * , ObjectClass * , TriggerCl
 			color = scheme;
 		}
 	}
+	AgentBridge_Note_Message(message);
 	Session.Messages.Add_Message(NULL, 0, message, color, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), Rule->MessageDelay * TICKS_PER_MINUTE);
 	return(true);
 }
@@ -2032,9 +2034,7 @@ bool TActionClass::TAction_AUXILIARY_POWER(HouseClass * , ObjectClass * , Trigge
 		return(false);
 	}
 
-	int64_t const total = (int64_t)target->AuxiliaryPower + Extra;
-	target->AuxiliaryPower = (int)std::clamp<int64_t>(total, std::numeric_limits<int>::min(), std::numeric_limits<int>::max());
-	target->RecalcPower = true;
+	target->Add_Auxiliary_Power(Extra);
 	AUTOTEST_LOG("  auxiliary power %+d for %s, now %d\n", Extra, target->Class->Name(), target->AuxiliaryPower);
 	return(true);
 }
@@ -3849,6 +3849,7 @@ bool TActionClass::TAction_RESHROUD_AT(HouseClass * , ObjectClass * , TriggerCla
 				}
 				CellClass & cellptr = Map[cell];
 				cellptr.IsMapped.Clear(house);
+				Note_Cell_Mapping(cellptr);
 				cellptr.IsVisible.Clear(house);
 				cellptr.IsFogMapped.Clear(house);
 				cellptr.IsFogVisible.Clear(house);

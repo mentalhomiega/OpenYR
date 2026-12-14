@@ -275,7 +275,10 @@ void BuildingLightClass::AI(void)
 
 			if (found) {
 				owner_building->Tag->Spring(TEVENT_ENEMY_IN_SPOTLIGHT, owner_building);
-				owner_building->Tag->Spring(TEVENT_ENEMY_IN_SPOTLIGHT_REPEATING, owner_building);
+				// A volatile tag is removed from its objects when it springs, so the tag can be gone by now.
+				if (owner_building->IsActive && owner_building->Tag != NULL) {
+					owner_building->Tag->Spring(TEVENT_ENEMY_IN_SPOTLIGHT_REPEATING, owner_building);
+				}
 			}
 		}
 	}

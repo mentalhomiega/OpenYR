@@ -1141,6 +1141,7 @@ bool DisplayClass::Uncover_Cell(Cell const & cell, HouseClass * house, bool shro
 	}
 	if (shroud) {
 		cellptr->IsMapped.Set(house);
+		Note_Cell_Mapping(*cellptr);
 	}
 
 	if (shroud) {
@@ -3392,6 +3393,7 @@ void DisplayClass::Shroud_Cell(Cell const & cell, HouseClass * house)
 		bool const view = (house == PlayerPtr);
 
 		cellptr->IsMapped.Clear(house);
+		Note_Cell_Mapping(*cellptr);
 		cellptr->IsVisible.Clear(house);
 		if (view) {
 			TacticalMap->Flag_Cell(*cellptr);

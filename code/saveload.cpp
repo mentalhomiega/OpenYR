@@ -1239,6 +1239,8 @@ bool Load_Game(const char *file_name)
 		// What was loaded stays in the heaps until the next teardown, so the requests it
 		// registered must not be answered into it once the game that follows has moved on.
 		Swizzler.Discard();
+		// Its objects were never given their pointers, so the next teardown must not run their destructors.
+		Forget_Failed_Load_Objects();
 		return(false);
 	}
 	if (stream.Offset() != stream.Size()) {
@@ -1249,6 +1251,7 @@ bool Load_Game(const char *file_name)
 	std::string unresolved;
 	if (!Swizzler.Try_Resolve(unresolved)) {
 		DebugString("\t***** FAILED! (%s)\n", unresolved.c_str());
+		Forget_Failed_Load_Objects();
 		return(false);
 	}
 

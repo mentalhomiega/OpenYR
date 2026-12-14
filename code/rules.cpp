@@ -511,6 +511,7 @@ RulesClass::RulesClass(void) :
 	CameoLabelPlatesForce(FORCE_NONE),
 	AirstrikeRechargeCueForce(FORCE_NONE),
 	BlockedPlacementCrossForce(FORCE_NONE),
+	KeepMoviesPlayingForce(FORCE_NONE),
 	IsEnemyInsignia(true),
 	IsKeepAliveSet(false),
 	DeathWeapon(NULL),
@@ -1474,6 +1475,9 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 	if (ini.Is_Present(AUDIOVISUAL, "AirstrikeRechargeCue")) {
 		AirstrikeRechargeCueForce = Force_Choice(ini.Get_String(AUDIOVISUAL, "AirstrikeRechargeCue", ""));
 	}
+	if (ini.Is_Present(AUDIOVISUAL, "KeepMoviesPlaying")) {
+		KeepMoviesPlayingForce = Force_Choice(ini.Get_String(AUDIOVISUAL, "KeepMoviesPlaying", ""));
+	}
 	if (ini.Is_Present(AUDIOVISUAL, "BlockedPlacementCross")) {
 		BlockedPlacementCrossForce = Force_Choice(ini.Get_String(AUDIOVISUAL, "BlockedPlacementCross", ""));
 	}
@@ -2342,6 +2346,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		TeamDelays = ini.Get_IntList(GENERAL, "TeamDelays", TeamDelays);
 		IsFirestormTriggerHumans = ini.Get_Bool(GENERAL, "FirestormTriggerHumans", IsFirestormTriggerHumans);
 		IsTeamRetaliate = ini.Get_Bool(GENERAL, "TeamRetaliate", IsTeamRetaliate);
+		IsAIAttackModesFire = ini.Get_Bool(GENERAL, "AIAttackModesFire", IsAIAttackModesFire);
 		IsReadLateTypes = ini.Get_Bool(GENERAL, "ReadLateTypes", IsReadLateTypes);
 		IsAirstrikeRechargeAnyTarget = ini.Get_Bool(GENERAL, "AirstrikeRechargeAnyTarget", IsAirstrikeRechargeAnyTarget);
 		AlliedBaseDefenseCounts = ini.Get_IntList(GENERAL, "AlliedBaseDefenseCounts", AlliedBaseDefenseCounts);
@@ -4369,6 +4374,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsEnemyWrench);
 	stream.Serialize(GenericPrerequisites);
 	stream.Serialize(IsTeamRetaliate);
+	stream.Serialize(IsAIAttackModesFire);
 	stream.Serialize(IsFirestormTriggerHumans);
 	stream.Serialize(IsAirstrikeRechargeAnyTarget);
 	stream.Serialize(IsAllowParallelAIQueues);

@@ -617,6 +617,28 @@ HWND Label_Before(WindowStateType const & state, HWND button)
 }
 
 
+// Keeps the window alive while a job runs on its worker thread: shows each progress line the job posts and passes the
+// Cancel button on to the job. Returns when the job has returned.
+void Wait_For_Worker(WindowStateType & state, WorkerType & worker)
+{
+	while (!worker.Finished()) {
+		Pump();
+		if (state.CancelJob) {
+			worker.Cancel();
+		}
+		std::wstring stage;
+		std::uint64_t done = 0;
+		std::uint64_t total = 0;
+		if (worker.Take_Progress(stage, done, total)) {
+			Show_Progress(state, stage, done, total);
+		}
+		// Wakes for a message at once, and otherwise every 50 ms to look at the job again.
+		MsgWaitForMultipleObjects(0, nullptr, FALSE, 50, QS_ALLINPUT);
+	}
+	worker.Join();
+}
+
+
 void Run_Copy(WindowStateType & state, FoundSourceType const & source, OfferType const & offer, bool replace, HWND button)
 {
 	DataType const & data = *state.Request->Data;
@@ -728,14 +750,17 @@ void Install_Mod_Row(WindowStateType & state, std::size_t index, HWND button)
 
 	Begin_Job(state, button, Label_Before(state, button));
 
-	InstallOptionsType options;
-	options.Cancelled = [&state]() { return state.CancelJob; };
-	options.Progress = [&state](std::wstring const & stage, std::uint64_t done, std::uint64_t total) {
-		Show_Progress(state, stage, done, total);
-	};
-
+	// The download, the checksum and the unpack run on a thread of their own, so the window goes on handling
+	// messages (its Cancel button, a move or a close) between the blocking calls that report no progress.
 	std::wstring error;
-	ResultType const result = Install_Mod(mod, state.Request->Places, options, error);
+	ResultType result = ResultType::Failed;
+	WorkerType worker([&mod, &state, &error, &result](std::function<bool()> const & cancelled, WorkerType::ProgressSinkType const & progress) {
+		InstallOptionsType options;
+		options.Cancelled = cancelled;
+		options.Progress = progress;
+		result = Install_Mod(mod, state.Request->Places, options, error);
+	});
+	Wait_For_Worker(state, worker);
 	Log(state, L"Install " + mod.Id + (result == ResultType::Done ? L": done." : result == ResultType::Cancelled ? L": cancelled; the partial download is kept." : L": failed. " + error));
 	End_Job(state);
 	if (result == ResultType::Failed) {
