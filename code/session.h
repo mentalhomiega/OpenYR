@@ -894,4 +894,8 @@ extern SessionClass Session;
 // skirmish list is built.
 void Mount_Map_Packs(void);
 
+// A map's list name without its player count marks ("(4) Circuit Board" and "Circuit Board (2-4)" both give "circuitboard"), so the
+// two listings of one map compare equal.
+std::string Map_Name_Key(char const * description);
+
 /*************************** end of session.h ******************************/

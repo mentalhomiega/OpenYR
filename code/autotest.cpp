@@ -11001,13 +11001,50 @@ static void Maphelp_Step(StepType const & step)
 }
 
 
+// Whether two map file names are one map's files for different game modes: equal but for the last two letters of the name, or one of them
+// is the other with two letters added (XDustbowl and XDustbowlmw).
+static bool Same_Map_Family(char const * left, char const * right)
+{
+	std::string first = std::filesystem::path(left).stem().string();
+	std::string second = std::filesystem::path(right).stem().string();
+	if (first.size() > second.size()) {
+		first.swap(second);
+	}
+	if (first.size() < 3) {
+		return(stricmp(first.c_str(), second.c_str()) == 0);
+	}
+	std::string const trimmed = second.substr(0, second.size() - 2);
+	return(stricmp(first.c_str(), second.c_str()) == 0 || stricmp(first.c_str(), trimmed.c_str()) == 0
+		|| (first.size() == second.size() && stricmp(first.substr(0, first.size() - 2).c_str(), trimmed.c_str()) == 0));
+}
+
+
 static void Scenarios_Step(StepType const & step)
 {
-	// scenarios: the multiplayer list the skirmish setup offers, with each file's description and availability.
+	// scenarios: the multiplayer list the skirmish setup offers, with each file's description and availability, then each map the list
+	// shows more than once (same name apart from its player count marks).
+	// With "again" the list is read a second time first, as the lobby does when it opens again.
+	if (Session.Scenarios.Count() == 0 || step.Argument == "again") {
+		Session.Read_Scenario_Descriptions();
+		if (step.Argument == "again") {
+			Session.Read_Scenario_Descriptions();
+		}
+	}
 	DebugString("AUTOTEST   scenarios: %d listed, number %d is selected\n", Session.Scenarios.Count(), Session.Options.ScenarioIndex);
+	std::map<std::string, int> first;
+	int duplicates = 0;
 	for (int index = 0; index < Session.Scenarios.Count(); index++) {
 		DebugString("AUTOTEST   scenario %d: %s \"%s\" official %d on hand %d\n", index, Session.Scenarios[index]->Get_Filename(), Session.Scenarios[index]->Description(), (int)Session.Scenarios[index]->Get_Official(), (int)CCFileClass(Session.Scenarios[index]->Get_Filename()).Is_Available());
+		std::string const key = Map_Name_Key(Session.Scenarios[index]->Description());
+		auto const found = first.emplace(key, index);
+		// The stock list holds one file per game mode of a map (XMP05T4, XMP05DU, XMP05MW), told by the last two letters of the name; a map
+		// under two other files (CrctBrd.MAP and circuitboard.map) is the same map twice.
+		if (!found.second && !Same_Map_Family(Session.Scenarios[found.first->second]->Get_Filename(), Session.Scenarios[index]->Get_Filename())) {
+			duplicates++;
+			DebugString("AUTOTEST   scenario %d repeats %d: \"%s\"\n", index, found.first->second, Session.Scenarios[index]->Description());
+		}
 	}
+	DebugString("AUTOTEST   scenarios repeated: %d\n", duplicates);
 }
 
 

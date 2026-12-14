@@ -992,6 +992,23 @@ void Mount_Map_Packs(void)
 }
 
 
+std::string Map_Name_Key(char const * description)
+{
+	std::string key;
+	int depth = 0;
+	for (char const * c = description; *c != '\0'; c++) {
+		if (*c == '(') {
+			depth++;
+		} else if (*c == ')' && depth > 0) {
+			depth--;
+		} else if (depth == 0 && *c != ' ') {
+			key += (char)std::tolower((unsigned char)*c);
+		}
+	}
+	return(key);
+}
+
+
 // What the list needs from a loose .MAP file's Basic section.
 struct LooseMapInfo {
 	bool IsMultiplayer = false;
@@ -1309,6 +1326,17 @@ void SessionClass::Read_Scenario_Descriptions(void)
 				LooseMapInfo const & info = Loose_Map_Info(file_name);
 				if (info.IsMultiplayer) {
 					DebugString("Loose map %s: %s\n", file_name.c_str(), info.Name.c_str());
+					// The mod ships this map itself: the stock listing of the same map (a pack's or the packet's) gives way to it.
+					std::string const key = Map_Name_Key(info.Name.c_str());
+					for (int index = Scenarios.Count() - 1; index >= 0; index--) {
+						MultiMission const * const listed = Scenarios[index];
+						if (!loose_maps.contains(listed->Get_Filename()) && Map_Name_Key(listed->Description()) == key
+							&& stricmp(listed->Description(), info.Name.c_str()) != 0 && stricmp(listed->Get_Filename(), file_name.c_str()) != 0) {
+							DebugString("Scenario %s (%s) is left out: %s lists the same map\n", listed->Get_Filename(), listed->Description(), file_name.c_str());
+							delete Scenarios[index];
+							Scenarios.Delete_Index(index);
+						}
+					}
 					// An empty digest makes a guest match the map on its name and size; a digest no file holds never would.
 					Scenarios.Add(new MultiMission(file_name.c_str(), info.Name.c_str(), "", info.IsOfficial, false));
 					loose_maps.insert(file_name);
