@@ -44,6 +44,8 @@ void UIGameControlsPresenterClass::Execute(UIIntent const & intent)
 		State.EdgeScroll = (intent.Value != 0);
 	} else if (intent.Name == "hidden") {
 		State.ShowHidden = (intent.Value != 0);
+	} else if (intent.Name == "scriptedzoom") {
+		State.ScriptedCameraZoom = (intent.Value != 0);
 	} else if (intent.Name == "airpick") {
 		State.AircraftBodyPick = (intent.Value != 0);
 	} else if (intent.Name == "sidebarcounters") {
@@ -87,6 +89,7 @@ void UIGameControlsPresenterClass::Execute(UIIntent const & intent)
 		State.Coasting = true;
 		State.EdgeScroll = true;
 		State.ShowHidden = false;
+		State.ScriptedCameraZoom = true;
 		State.SimulateUnfocused = false;
 		State.ShowSidebarCounters = false;
 		State.DebugMode = false;
@@ -124,6 +127,9 @@ void UIGameControlsPresenterClass::Apply(void)
 	Service.Set_Scroll_Coasting(State.Coasting);
 	Service.Set_Edge_Scroll(State.EdgeScroll);
 	Service.Set_Show_Hidden(State.ShowHidden);
+	if (State.ScriptedCameraZoom != Start.ScriptedCameraZoom) {
+		Service.Set_Scripted_Camera_Zoom(State.ScriptedCameraZoom);
+	}
 	if (State.HasDifficulty) {
 		Service.Set_Difficulty(State.Difficulty);
 	}
@@ -225,6 +231,7 @@ class UIGameControlsViewClass : public UIRmlViewClass
 				&& model.Bind("leavelabel", &state.LeaveLabel)
 				&& model.Bind("extras", &state.Extras)
 				&& model.Bind("airpick", &state.AircraftBodyPick)
+				&& model.Bind("scriptedzoom", &state.ScriptedCameraZoom)
 				&& model.Bind("sidebarcounters", &state.ShowSidebarCounters)
 				&& model.Bind("background", &state.SimulateUnfocused)
 				&& model.Bind("debugmode", &state.DebugMode)

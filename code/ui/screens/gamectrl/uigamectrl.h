@@ -30,6 +30,7 @@ class UIGameControlsServiceClass
 		virtual void Set_Scroll_Coasting(bool on) = 0;
 		virtual void Set_Edge_Scroll(bool on) = 0;
 		virtual void Set_Show_Hidden(bool on) = 0;
+		virtual void Set_Scripted_Camera_Zoom(bool on) = 0;
 		virtual void Set_Difficulty(int difficulty) = 0;
 		virtual void Set_Simulate_Unfocused(bool on) = 0;
 		virtual void Set_Aircraft_Body_Pick(bool on) = 0;
@@ -53,6 +54,7 @@ struct UIGameControlsState
 	bool Coasting = false;
 	bool EdgeScroll = false;
 	bool ShowHidden = false;
+	bool ScriptedCameraZoom = true;
 	bool InGame = false;
 	bool HasSpeed = true;
 	// Whether the game lets this player set its speed at all (not a watcher or an Internet game), and whether the

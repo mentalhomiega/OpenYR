@@ -76,9 +76,8 @@ static double _AnchorScreenY = 0.0;
 static double _AnchorMapX = 0.0;
 static double _AnchorMapY = 0.0;
 
-// Whether a scripted scene has the player's zoom kept, and the zoom it is kept as, in ViewZoom units.
-static bool _ScriptedZoomSaved = false;
-static double _PlayerZoom = 1.0;
+// Whether a scripted scene that took the input away still holds the zoom.
+static bool _SceneInputLocked = false;
 
 // Whether GScreenClass::Render is drawing the map, and a zoom set meanwhile that waits for the next
 // Apply_Pending_View_Zoom, as Set_View_Zoom takes it.
@@ -585,7 +584,7 @@ double View_Zoom_Max(void)
 // The player's zoom while the menu battle runs at its own, see Hold_Player_View_Zoom.
 struct AsideZoom
 {
-	double View, Display, Target, GlideFrom, PlayerZoom;
+	double View, Display, Target, GlideFrom;
 	bool Gliding, ScriptedSaved, Scene;
 };
 static AsideZoom _Aside;
@@ -603,7 +602,7 @@ void Reset_View_Zoom(void)
 	_PendingZoomStep = 0.0;
 	_Gliding = false;
 	_GlideProgress = 1.0;
-	_ScriptedZoomSaved = false;
+	_SceneInputLocked = false;
 	_ZoomHeld = false;
 	_SceneZoom = false;
 }
@@ -644,7 +643,7 @@ void Hold_Player_View_Zoom(void)
 	if (_HasAside) {
 		return;
 	}
-	_Aside = AsideZoom{ ViewZoom, DisplayZoom, _TargetZoom, _GlideFrom, _PlayerZoom, _Gliding, _ScriptedZoomSaved, _SceneZoom };
+	_Aside = AsideZoom{ ViewZoom, DisplayZoom, _TargetZoom, _GlideFrom, _Gliding, _SceneInputLocked, _SceneZoom };
 	_HasAside = true;
 
 	double const drawn = ViewZoom;
@@ -655,7 +654,7 @@ void Hold_Player_View_Zoom(void)
 	_PendingZoomStep = 0.0;
 	_Gliding = false;
 	_GlideProgress = 1.0;
-	_ScriptedZoomSaved = false;
+	_SceneInputLocked = false;
 	_ZoomHeld = false;
 	_SceneZoom = false;
 	if (drawn != start) {
@@ -698,10 +697,9 @@ void Release_Player_View_Zoom(void)
 	DisplayZoom = _Aside.Display;
 	_TargetZoom = _Aside.Target;
 	_GlideFrom = _Aside.GlideFrom;
-	_PlayerZoom = _Aside.PlayerZoom;
 	_Gliding = _Aside.Gliding;
 	_GlideProgress = _Aside.Gliding ? 0.0 : 1.0;
-	_ScriptedZoomSaved = _Aside.ScriptedSaved;
+	_SceneInputLocked = _Aside.ScriptedSaved;
 	_SceneZoom = _Aside.Scene;
 	// A glide that was under way ends where it was headed, since its start time is gone.
 	if (_Gliding) {
@@ -869,9 +867,8 @@ void Scripted_View_Zoom(bool input_locked)
 	if (_HasAside) {
 		return;
 	}
-	if (input_locked && !_ScriptedZoomSaved) {
-		_ScriptedZoomSaved = true;
-		_PlayerZoom = _TargetZoom;
+	if (input_locked) {
+		_SceneInputLocked = true;
 	}
 
 	// ViewZoom is measured against the frame, so the view is ScreenTacticalRect.Height / ViewZoom map pixels
@@ -882,24 +879,26 @@ void Scripted_View_Zoom(bool input_locked)
 }
 
 
-void Restore_Player_View_Zoom(void)
+void Release_Scene_View_Zoom(void)
 {
-	if (!_ScriptedZoomSaved) {
+	if (!_SceneInputLocked) {
 		return;
 	}
-	_ScriptedZoomSaved = false;
-	SetScriptedZoomAtOnce(_PlayerZoom, false);
+	_SceneInputLocked = false;
+	// The view stays at the zoom the scene set, as a zoom of the player's own: one further out than a player may zoom is held
+	// to that limit (Debug mode lifts it), and the wheel works again.
+	SetScriptedZoomAtOnce(_TargetZoom, false);
 }
 
 
-void Forget_Player_View_Zoom(void)
+void Forget_Scene_View_Zoom(void)
 {
-	_ScriptedZoomSaved = false;
+	_SceneInputLocked = false;
 	_ZoomHeld = false;
 }
 
 
-bool Scripted_View_Zoom_Saved(void)
+bool Scripted_View_Zoom_Locked(void)
 {
-	return(_ScriptedZoomSaved);
+	return(_SceneInputLocked);
 }

@@ -1260,7 +1260,7 @@ void Clear_Scenario(void)
 	}
 
 	// A zoom kept for a scripted scene does not outlive the scenario it belongs to.
-	Forget_Player_View_Zoom();
+	Forget_Scene_View_Zoom();
 	LayerFade_Clear();
 	Path_Ahead_Clear();
 	RenderScene_Reset();

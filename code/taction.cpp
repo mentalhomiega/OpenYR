@@ -2403,7 +2403,7 @@ bool TActionClass::TAction_LOCK_INPUT(HouseClass * , ObjectClass * , TriggerClas
 bool TActionClass::TAction_UNLOCK_INPUT(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
 	Unlock_Scenario_Input();
-	Restore_Player_View_Zoom();
+	Release_Scene_View_Zoom();
 	return(true);
 }
 
@@ -2461,7 +2461,7 @@ bool TActionClass::TAction_ZOOM_OUT(HouseClass * , ObjectClass * , TriggerClass 
 	Keyboard->Clear();
 	IgnoreInput = Scen->IsInputLocked;
 	if (!Scen->IsInputLocked) {
-		Restore_Player_View_Zoom();
+		Release_Scene_View_Zoom();
 	}
 
 	Show_Mouse();

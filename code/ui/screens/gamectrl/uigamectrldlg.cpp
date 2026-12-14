@@ -96,6 +96,11 @@ class UIGameControlsEngineServiceClass : public UIGameControlsServiceClass
 			Options.ShowHidden = on;
 		}
 
+		virtual void Set_Scripted_Camera_Zoom(bool on) override
+		{
+			Options.ScriptedCameraZoom = on;
+		}
+
 		virtual void Set_Difficulty(int difficulty) override
 		{
 			Options.Difficulty = difficulty;
@@ -183,6 +188,7 @@ void UI_Game_Controls_State(UIGameControlsState & state)
 	state.Coasting = (Options.ScrollMethod == 0);
 	state.EdgeScroll = Options.AutoScroll;
 	state.ShowHidden = Options.ShowHidden;
+	state.ScriptedCameraZoom = Options.ScriptedCameraZoom;
 	state.InGame = GameActive;
 	// A watching house has no speed to set; gamemd hides the speed slider from its observer. With the classic speeds a
 	// campaign runs at one speed, as gamemd's does, so the slider is hidden there too.

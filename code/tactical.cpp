@@ -5236,7 +5236,7 @@ static void End_Chrono_Screen_Effect(void)
 	if (ChronoLockedInput) {
 		ChronoLockedInput = false;
 		Unlock_Scenario_Input();
-		Restore_Player_View_Zoom();
+		Release_Scene_View_Zoom();
 	}
 }
 

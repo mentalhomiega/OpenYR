@@ -969,7 +969,6 @@ class RecordingDisplayServiceClass : public UIDisplayServiceClass
 		virtual void Set_Brightness_Gamma(int brightness, int gamma) override { Calls.push_back("brightness gamma " + std::to_string(brightness) + " " + std::to_string(gamma)); }
 		virtual void Set_Player_Colors(int view) override { Calls.push_back("player colors " + std::to_string(view)); }
 		virtual void Set_Screen_Shake(bool on) override { Calls.push_back(on ? "shake on" : "shake off"); }
-		virtual void Set_Scripted_Camera_Zoom(bool on) override { Calls.push_back(on ? "scripted zoom on" : "scripted zoom off"); }
 		virtual void Set_Reduce_Motion(bool on) override { Calls.push_back(on ? "reduce motion on" : "reduce motion off"); }
 		virtual void Preview_Colour(int mode, int strength, int brightness, int gamma) override
 		{
@@ -1817,6 +1816,7 @@ class RecordingGameControlsServiceClass : public UIGameControlsServiceClass
 		virtual void Set_Tool_Tips(bool on) override { Calls.push_back(on ? "tooltips on" : "tooltips off"); }
 		virtual void Set_Scroll_Coasting(bool on) override { Calls.push_back(on ? "coasting on" : "coasting off"); }
 		virtual void Set_Show_Hidden(bool on) override { Calls.push_back(on ? "hidden on" : "hidden off"); }
+		virtual void Set_Scripted_Camera_Zoom(bool on) override { Calls.push_back(on ? "scripted zoom on" : "scripted zoom off"); }
 		virtual void Set_Edge_Scroll(bool on) override { Calls.push_back(on ? "edge on" : "edge off"); }
 		virtual void Set_Difficulty(int difficulty) override { Calls.push_back("difficulty " + std::to_string(difficulty)); }
 		virtual void Set_Simulate_Unfocused(bool on) override { Calls.push_back(on ? "background on" : "background off"); }
@@ -1920,6 +1920,26 @@ void Test_Game_Controls_Presenter(void)
 		Drive(presenter, "ok");
 		Check(service.Joined() == "scroll 0; detail 0; lines off; tooltips off; coasting off; edge off; hidden off; background on; autosave 0; save",
 			"accepting applies the changed background and autosave settings");
+	}
+
+	{
+		RecordingGameControlsServiceClass service;
+		UIGameControlsState state;
+		UIGameControlsPresenterClass presenter(service, state);
+		Check(presenter.State.ScriptedCameraZoom, "the cinematic zoom starts on");
+		Drive(presenter, "scriptedzoom", 0);
+		Check(!presenter.State.ScriptedCameraZoom && service.Calls.empty(), "the cinematic zoom switch is held until the player accepts");
+		Drive(presenter, "ok");
+		Check(service.Joined().find("scripted zoom off") != std::string::npos, "accepting applies the cinematic zoom switch");
+	}
+
+	{
+		RecordingGameControlsServiceClass service;
+		UIGameControlsState state;
+		state.ScriptedCameraZoom = false;
+		UIGameControlsPresenterClass presenter(service, state);
+		Drive(presenter, "reset");
+		Check(presenter.State.ScriptedCameraZoom, "reset to defaults turns the cinematic zoom on");
 	}
 
 	{
@@ -3531,6 +3551,7 @@ void Test_Display_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 		UIDisplayState state = Display_Fixture();
 		state.ShowFPS = true;
 		state.Fullscreen = false;
+		state.VSync = false;
 		state.SystemCursor = false;
 		UIDisplayPresenterClass presenter(service, state);
 		std::unique_ptr<UIViewClass> view = UI_Display_View(presenter);
@@ -3544,7 +3565,6 @@ void Test_Display_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 		if (reset != nullptr) {
 			Click(context, reset);
 			presenter.Drain();
-		state.VSync = false;
 		}
 		Check(!presenter.State.ShowFPS && presenter.State.Fullscreen && presenter.State.VSync && presenter.State.SystemCursor && service.Calls.empty(), "Reset to defaults puts the display settings back, full screen and vertical sync on, and applies nothing");
 		Check(!presenter.Result.has_value(), "Reset to defaults keeps the page open");
@@ -3626,10 +3646,8 @@ void Test_Display_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 		Check(presenter.State.ColorBlindMode == 0 && presenter.State.ColorBlindStrength == 100 && presenter.State.ScreenShake && service.Calls.back() == "preview 0 100 100 100", "Reset to defaults puts the accessibility settings back and shows them");
 
 		Send_Intent(presenter, "screenshake", 0);
-		Send_Intent(presenter, "scriptedzoom", 0);
 		Send_Intent(presenter, "ok");
-		Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && std::find(service.Calls.begin(), service.Calls.end(), std::string("shake off")) != service.Calls.end()
-			&& std::find(service.Calls.begin(), service.Calls.end(), std::string("scripted zoom off")) != service.Calls.end(), "OK saves the screen shake and scripted zoom switches");
+		Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && std::find(service.Calls.begin(), service.Calls.end(), std::string("shake off")) != service.Calls.end(), "OK saves the screen shake switch");
 
 		view->Release();
 		context.Update();
@@ -4024,7 +4042,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 		};
 
 		char const * const order[] = {
-			"colorblind", "colorblind-strength", "player-colors", "shake", "scripted-zoom", "reduce-motion", "footer-reset", "footer-cancel", "footer-ok"
+			"colorblind", "colorblind-strength", "player-colors", "shake", "reduce-motion", "footer-reset", "footer-cancel", "footer-ok"
 		};
 		bool in_order = true;
 		for (char const * id : order) {

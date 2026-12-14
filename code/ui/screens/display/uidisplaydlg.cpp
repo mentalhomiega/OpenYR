@@ -231,11 +231,6 @@ class UIDisplayEngineServiceClass : public UIDisplayServiceClass
 			Options.ScreenShake = on;
 		}
 
-		virtual void Set_Scripted_Camera_Zoom(bool on) override
-		{
-			Options.ScriptedCameraZoom = on;
-		}
-
 		virtual void Set_Reduce_Motion(bool on) override
 		{
 			Options.ReduceMotion = on;
@@ -573,7 +568,6 @@ void UI_Display_State(UIDisplayState & state)
 	state.DefaultPaperWhite = HDR_Resolve_Paper_White(0, HDR_Current_Display().SDRWhiteKnown, HDR_Current_Display().SDRWhiteNits);
 	state.DefaultPeakBrightness = HDR_Resolve_Peak(0, HDR_Current_Display().PeakNits, state.DefaultPaperWhite);
 	state.ScreenShake = Options.ScreenShake;
-	state.ScriptedCameraZoom = Options.ScriptedCameraZoom;
 	state.ReduceMotion = Options.ReduceMotion;
 	state.SidebarOpacityForced = Sidebar_Opacity_Forced();
 	state.SidebarOpacity = state.SidebarOpacityForced ? Sidebar_Opacity_In_Force() : Options.SidebarOpacity;
