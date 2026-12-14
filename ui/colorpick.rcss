@@ -8,7 +8,7 @@
  ******************************************************************************/
 
 /* The free color picker. The skirmish and network lobbies link this sheet and use the same markup.
-   The swatches are 100 dp wide, five to a row. The square is 136 dp wide and high (UI_COLOR_FIELD_DP in uicolorpick.h must match it). The panel fits
+   The square is 136 dp wide and high (UI_COLOR_FIELD_DP in uicolorpick.h must match it). The panel fits
    the network lobby's 391 dp frame, so the picker does not need to leave it. */
 
 /* The picker covers the lobby while it is open. */
@@ -39,7 +39,7 @@
 
 #presets { display: flex; flex-wrap: wrap; margin-top: 8dp; }
 /* The kit's button decorator is opaque, so a preset drops it to show its swatch. */
-.preset, .preset:active { width: 100dp; height: 28dp; margin: 2dp; padding: 3dp 2dp 0 2dp; text-align: center; white-space: normal; border: 1dp #000000; decorator: none; font-family: dlg-sans; font-size: 11dp; line-height: 11dp; color: #ffffff; }
+.preset, .preset:active { width: 78dp; height: 28dp; margin: 2dp; padding: 3dp 2dp 0 2dp; text-align: center; white-space: normal; border: 1dp #000000; decorator: none; font-family: dlg-sans; font-size: 11dp; line-height: 11dp; color: #ffffff; }
 /* A color another seat holds is slightly dimmed and underlined, so the caption stays readable; its caption says "(in use)" too, since the swatch alone does not show it. */
 .preset.taken { opacity: 0.75; text-decoration: underline; }
 /* The arrow keys move the focus through the presets; the focus mark is a white border. */
