@@ -121,6 +121,12 @@ struct ModType
 
 	// The most the archive may unpack to, in bytes. Zero means 16 GB.
 	std::uint64_t UnpackedLimit = 0;
+
+	// Files that identify the mod's own data, any one of them. An archive with no mod.ini that holds one is
+	// installed from the folder that holds it, with Manifest written as its mod.ini. Both are empty for a
+	// mod that has no manifest in the data file.
+	std::vector<std::wstring> Markers;
+	std::string Manifest;
 };
 
 struct DataType

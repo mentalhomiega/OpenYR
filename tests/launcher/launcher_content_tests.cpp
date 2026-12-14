@@ -564,6 +564,47 @@ void Test_Install_From_File(void)
 }
 
 
+void Test_Install_Official_Archive(void)
+{
+	fs::path const root = Fresh("official");
+	content::PlacesType const places = Places_For(root / "game");
+	content::InstallOptionsType options;
+	content::DataType data;
+	std::wstring error;
+	Check(content::Parse_Data(Read(SHIPPED_CONTENT_INI), data, error), "the shipped content.ini parses for the official archives");
+	content::ModType const * const mo = data.Find_Mod(L"MentalOmega");
+	content::ModType const * const gedo = data.Find_Mod(L"GedoEdition");
+	Check(mo != nullptr && gedo != nullptr && !mo->Manifest.empty() && !gedo->Manifest.empty(), "Mental Omega and Gedo carry a manifest and marker files");
+	if (mo == nullptr || gedo == nullptr) {
+		return;
+	}
+	fs::path const mo_target = root / "game" / "Mods" / "MentalOmega";
+	fs::path const gedo_target = root / "game" / "Mods" / "GedoEdition";
+
+	Write(root / "mo.zip", Make_Zip({{"THEMEMO.MIX", "t"}, {"expandmo94.mix", "e"}, {"INI/MentalOmegaMaps.ini", "m"}}));
+	Check(content::Install_Mod_From_Path(*mo, places, (root / "mo.zip").wstring(), options, error) == content::ResultType::Done, "a Mental Omega zip with no mod.ini installs");
+	std::string const written = Read(mo_target / "mod.ini");
+	Check(written.find("[Mod]\r\nName=Mental Omega\r\n") == 0 && written.find("Rules=RULESMO.INI") != std::string::npos && written.find("Theme=THEMEMO.MIX") != std::string::npos && fs::exists(mo_target / "INI" / "MentalOmegaMaps.ini"), "its mod.ini is written from the data file beside the files");
+
+	fs::remove_all(root / "game" / "Mods");
+	Write(root / "nested.zip", Make_Zip({{"Mental Omega 3.3.6/Mod/ThemeMO.mix", "t"}, {"Mental Omega 3.3.6/Mod/Resources/a.txt", "r"}, {"Mental Omega 3.3.6/Client/client.dll", "c"}}));
+	Check(content::Install_Mod_From_Path(*mo, places, (root / "nested.zip").wstring(), options, error) == content::ResultType::Done && fs::exists(mo_target / "mod.ini") && fs::exists(mo_target / "Resources" / "a.txt") && !fs::exists(mo_target / "client.dll"), "a nested archive installs from the folder that holds the marker file");
+
+	Write(root / "gedo.zip", Make_Zip({{"Gedo/GedoRules.ini", "r"}, {"Gedo/rulesmo.ini", "r"}, {"Gedo/a.map", "m"}}));
+	Check(content::Install_Mod_From_Path(*gedo, places, (root / "gedo.zip").wstring(), options, error) == content::ResultType::Done, "a Gedo zip with no mod.ini installs");
+	Check(Read(gedo_target / "mod.ini").find("Name=Mental Omega Gedo Edition") != std::string::npos && fs::exists(gedo_target / "a.map") && Read(gedo_target / "mod.ini").find("Theme=THEMEMO.MIX") == std::string::npos, "the Gedo mod.ini is its own");
+
+	Write(gedo_target / "keep.txt", "keep");
+	Write(root / "other.zip", Make_Zip({{"readme.txt", "hi"}}));
+	Check(content::Install_Mod_From_Path(*gedo, places, (root / "other.zip").wstring(), options, error) == content::ResultType::Failed && error.find(L"GedoRules.ini") != std::wstring::npos && fs::exists(gedo_target / "keep.txt"), "an archive that is not recognised is refused naming the expected files");
+
+	Write(root / "own.zip", Make_Zip({{"THEMEMO.MIX", "t"}, {"mod.ini", "[Mod]\r\nName=Own\r\n"}}));
+	Check(content::Install_Mod_From_Path(*mo, places, (root / "own.zip").wstring(), options, error) == content::ResultType::Done && Read(mo_target / "mod.ini") == "[Mod]\r\nName=Own\r\n", "an archive that has its own mod.ini keeps it");
+
+	fs::remove_all(root);
+}
+
+
 void Test_Mod_Actions(void)
 {
 	content::ModType mod;
@@ -701,6 +742,7 @@ int main()
 	Test_Zip();
 	Test_Install();
 	Test_Install_From_File();
+	Test_Install_Official_Archive();
 	Test_Mod_Actions();
 	Test_Describe();
 	Test_Shipped_Data();
