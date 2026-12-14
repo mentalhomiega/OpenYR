@@ -9,6 +9,8 @@
 
 #include "launcher_content_window.h"
 
+#include "launcher_report.h"
+
 #include "launcher_core.h"
 #include "launcher_system.h"
 #include "resource.h"
@@ -765,6 +767,7 @@ void Install_Mod_Row(WindowStateType & state, std::size_t index, HWND button)
 	End_Job(state);
 	if (result == ResultType::Failed) {
 		SetWindowTextW(state.Status, (L"The install failed. " + error + L" Nothing was changed.").c_str());
+		Offer_Install_Report(state.Request->Places.Install, L"Installing " + mod.Name + L" failed. " + error);
 	}
 }
 

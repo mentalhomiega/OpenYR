@@ -121,7 +121,8 @@ FilesType Snapshot(fs::path const & folder)
 {
 	FilesType all;
 	for (auto const & entry : fs::recursive_directory_iterator(folder)) {
-		if (entry.is_regular_file()) {
+		// The install log under Logs is written by every attempt and is not part of the install.
+		if (entry.is_regular_file() && fs::relative(entry.path(), folder).begin()->wstring() != L"Logs") {
 			all[fs::relative(entry.path(), folder).wstring()] = Read(entry.path());
 		}
 	}
@@ -329,12 +330,32 @@ void Test_Apply(void)
 
 }
 
+// An update killed half way is undone by the next run; one that had finished is left standing.
+void Test_Recover(void)
+{
+	fs::path folder = Make_Install("recover", L"beta34", {{L"OpenYRGame.exe", "engine1"}, {L"ui\\a.rml", "page"}});
+	fs::path const stage = folder / launcher::PatchStageFolder;
+	Write(folder / "OpenYRGame.exe", "engine2 half placed");
+	Write(stage / "old" / "OpenYRGame.exe", "engine1");
+	Write(stage / "old" / "ui" / "a.rml", "page");
+	Write(folder / "ui" / "a.rml", "new page");
+	Check(launcher::Recover_Patch(folder.wstring()) && Read(folder / "OpenYRGame.exe") == "engine1" && Read(folder / "ui" / "a.rml") == "page" && !fs::exists(stage), "a stopped update is undone: the old files are back and the stage folder is gone");
+	Check(!launcher::Recover_Patch(folder.wstring()), "and a second run finds nothing to undo");
+
+	Write(folder / "OpenYRGame.exe", "engine2");
+	Write(stage / "old" / "OpenYRGame.exe", "engine1");
+	Write(stage / "done.txt", "1");
+	Check(!launcher::Recover_Patch(folder.wstring()) && Read(folder / "OpenYRGame.exe") == "engine2" && !fs::exists(stage), "a finished update is kept and only its stage folder is removed");
+}
+
+
 int main()
 {
 	Test_File_List();
 	Test_Plan();
 	Test_Zip();
 	Test_Apply();
+	Test_Recover();
 
 	if (Failures != 0) {
 		std::printf("%d check(s) failed.\n", Failures);

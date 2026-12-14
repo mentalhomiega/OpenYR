@@ -250,7 +250,7 @@ Without switches the setup shows a wizard. These switches run it silently:
 | --- | --- |
 | `/S` | No window. The exit code is 0 on success, 1 on failure, 2 when the OpenYR folder cannot be used, and 4 when no Yuri's Revenge install was found or the one given is not one. The wizard exits with 3 when it is cancelled. |
 | `/YR=<folder>` | The Yuri's Revenge folder. Without it, the first install found is used. |
-| `/DIR=<folder>` | The OpenYR folder. The default is `%LOCALAPPDATA%\Programs\OpenYR`. |
+| `/DIR=<folder>` | The OpenYR folder. The default is `C:\Games\OpenYR` (`<system drive>\Games\OpenYR`), or an existing install under `%LOCALAPPDATA%\Programs\OpenYR`. |
 | `/DESKTOP=0` | No desktop shortcut. The default is to make one. |
 | `/DESKTOP=keep` | Refresh the desktop shortcut only when this install already has one. The launcher's update uses it. |
 | `/NOSHORTCUTS` | Write no Start Menu, desktop or Apps & Features entry. The tests use it. |

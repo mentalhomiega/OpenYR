@@ -21,7 +21,7 @@ def size_text(size):
 
 def summary(notice):
     """The line posted for one report. It names no player: those are in the logs, for staff only."""
-    kinds = {'crash': 'Crash', 'hang': 'Freeze', 'desync': 'Out-of-sync'}
+    kinds = {'crash': 'Crash', 'hang': 'Freeze', 'desync': 'Out-of-sync', 'install': 'Install log'}
     line = '%s report %s, build %s, %d files (%s), stored in `%s`' % (
         kinds.get(notice.get('kind'), 'Unknown'), notice.get('id', '?'), notice.get('commit', '?')[:12],
         len(notice.get('files', [])), size_text(int(notice.get('bytes', 0))), notice.get('folder', '?'))

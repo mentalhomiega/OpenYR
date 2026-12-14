@@ -10,6 +10,8 @@
 #include "launcher_patch.h"
 
 #include "launcher_core.h"
+#include "setup_files.h"
+#include "setup_log.h"
 #include "setup_names.h"
 #include "setup_system.h"
 
@@ -18,6 +20,9 @@
 
 #include <algorithm>
 #include <cwchar>
+#include <filesystem>
+
+namespace fs = std::filesystem;
 
 namespace launcher {
 namespace {
@@ -26,6 +31,7 @@ constexpr std::size_t MaxListedFiles = 5000;
 constexpr std::uint64_t MaxFileBytes = 256ull << 20;
 constexpr wchar_t const * const NewFolder = L"new";
 constexpr wchar_t const * const OldFolder = L"old";
+constexpr wchar_t const * const DoneMarker = L"done.txt";
 
 
 std::wstring Join(std::wstring const & folder, std::wstring const & name)
@@ -74,9 +80,17 @@ bool Matches(std::wstring const & path, FileEntryType const & entry)
 }
 
 
-bool Move_Into_Place(std::wstring const & from, std::wstring const & to)
+// Moves a file by way of the shared file layer: retried while a scanner holds it, and logged when it fails.
+bool Move_Into_Place(std::wstring const & from, std::wstring const & to, std::wstring * why = nullptr)
 {
-	return MoveFileExW(from.c_str(), to.c_str(), MOVEFILE_WRITE_THROUGH) != 0;
+	setup::FileFailureType failure;
+	if (setup::Move_File(from, to, false, setup::FileRetryMs, failure)) {
+		return true;
+	}
+	if (why != nullptr) {
+		*why = setup::Failure_Text(failure);
+	}
+	return false;
 }
 
 
@@ -131,8 +145,9 @@ bool Swap_File(std::wstring const & folder, std::wstring const & stage, std::wst
 	if (setup::Is_File(path)) {
 		std::wstring const old_root = Join(stage, OldFolder);
 		std::wstring const old_path = Join(old_root, name);
-		if (!Make_Parent(old_root, name) || !Move_Into_Place(path, old_path)) {
-			error = L"Could not move " + name + L" aside (error " + std::to_wstring(GetLastError()) + L"). Is OpenYR running?";
+		std::wstring why;
+		if (!Make_Parent(old_root, name) || !Move_Into_Place(path, old_path, &why)) {
+			error = L"Could not move " + name + L" aside. " + why + L" Is OpenYR running?";
 			return false;
 		}
 		step.MovedOld = true;
@@ -143,8 +158,9 @@ bool Swap_File(std::wstring const & folder, std::wstring const & stage, std::wst
 		return true;
 	}
 
-	if (!Make_Parent(folder, name) || !Move_Into_Place(Join(Join(stage, NewFolder), name), path)) {
-		error = L"Could not put the new " + name + L" in place (error " + std::to_wstring(GetLastError()) + L").";
+	std::wstring why;
+	if (!Make_Parent(folder, name) || !Move_Into_Place(Join(Join(stage, NewFolder), name), path, &why)) {
+		error = L"Could not put the new " + name + L" in place. " + why;
 		return false;
 	}
 	steps.back().Placed = true;
@@ -306,7 +322,7 @@ bool Load_Patch_Zip(std::string const & archive, std::vector<setup::PayloadFileT
 }
 
 
-bool Apply_Patch(std::wstring const & folder, FileListType const & target, PatchPlanType const & plan, std::vector<setup::PayloadFileType> const & payload, setup::InstalledType const & installed, std::wstring & error)
+static bool Apply_Patch_Steps(std::wstring const & folder, FileListType const & target, PatchPlanType const & plan, std::vector<setup::PayloadFileType> const & payload, setup::InstalledType const & installed, std::wstring & error)
 {
 	// Nothing is written until every changed file is in the patch and matches the list.
 	std::vector<setup::PayloadFileType const *> staged;
@@ -389,6 +405,8 @@ bool Apply_Patch(std::wstring const & folder, FileListType const & target, Patch
 		return false;
 	}
 
+	// From here the update stands: a run killed before the stage folder is gone must not undo it.
+	setup::Write_File_Replacing(Join(stage, DoneMarker), "1", 1, stage_error);
 	setup::Remove_Tree(stage, stage_error);
 	for (std::wstring const & name : plan.Removed) {
 		if (Same_Name(name, setup::LegacyGameExeName)) {
@@ -397,6 +415,73 @@ bool Apply_Patch(std::wstring const & folder, FileListType const & target, Patch
 		Remove_Empty_Parents(folder, name);
 	}
 	return true;
+}
+
+
+bool Recover_Patch(std::wstring const & folder)
+{
+	std::wstring const stage = Join(folder, PatchStageFolder);
+	if (!setup::Is_Directory(stage)) {
+		return false;
+	}
+
+	// An update that reached its end only has the stage folder left to remove. One that was killed earlier is undone: every
+	// file it moved aside goes back over what the update placed, so the install is the old build again, record included.
+	std::wstring const old_root = Join(stage, OldFolder);
+	bool undone = false;
+	if (!setup::Is_File(Join(stage, DoneMarker)) && setup::Is_Directory(old_root)) {
+		std::error_code walk;
+		std::vector<std::wstring> names;
+		for (fs::recursive_directory_iterator it(fs::path(setup::Long_Path(old_root)), walk), end; !walk && it != end; it.increment(walk)) {
+			std::error_code ignored;
+			if (it->is_regular_file(ignored)) {
+				names.push_back(fs::relative(it->path(), fs::path(setup::Long_Path(old_root))).wstring());
+			}
+		}
+		setup::FileFailureType failure;
+		for (std::wstring const & name : names) {
+			std::wstring const path = Join(folder, name);
+			setup::Delete_File(path, 1000, failure);
+			if (!Make_Parent(folder, name) || !setup::Move_File(Join(old_root, name), path, true, setup::FileRetryMs, failure)) {
+				setup::Log_Line(L"Could not put back " + name + L" after an update that was stopped.");
+				return false;	// The stage folder stays, so the next run tries again.
+			}
+		}
+		undone = true;
+		setup::Log_Line(L"Undid " + std::to_wstring(names.size()) + L" file(s) of an update that was stopped.");
+	}
+	std::wstring ignored_error;
+	setup::Remove_Tree(stage, ignored_error);
+	return undone;
+}
+
+
+bool Apply_Patch(std::wstring const & folder, FileListType const & target, PatchPlanType const & plan, std::vector<setup::PayloadFileType> const & payload, setup::InstalledType const & installed, std::wstring & error)
+{
+	setup::Log_Open(folder, L"update to build " + target.Build);
+	Recover_Patch(folder);
+
+	// Nothing is touched when the folder cannot take the update: the staged copies and the old files both need room.
+	setup::PreflightType check;
+	check.Folder = folder;
+	for (FileEntryType const & entry : plan.Changed) {
+		check.NeededBytes += entry.Size * 2;
+		check.LongestName = std::max(check.LongestName, entry.Path.size());
+	}
+	std::vector<std::wstring> const problems = setup::Preflight_Check(check);
+	if (!problems.empty()) {
+		error = setup::Preflight_Text(problems) + setup::Log_Pointer();
+		return false;
+	}
+
+	bool const ok = Apply_Patch_Steps(folder, target, plan, payload, installed, error);
+	if (ok) {
+		setup::Log_Line(L"Updated to build " + target.Build);
+	} else {
+		setup::Log_Line(L"Update failed: " + error);
+		error += setup::Log_Pointer();
+	}
+	return ok;
 }
 
 }

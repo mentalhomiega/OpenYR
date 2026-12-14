@@ -1,7 +1,7 @@
 """Receives the crash, freeze and out-of-sync reports the game sends.
 
 The game POSTs a zip (Content-Type: application/zip) with a one-line JSON note in the
-X-OpenYR-Report header: {"format":1,"id":...,"kind":"crash|hang|desync","commit":...,"time":...,
+X-OpenYR-Report header: {"format":1,"id":...,"kind":"crash|hang|desync|install","commit":...,"time":...,
 "session":...}. This server checks the size, the sender's rate and the zip, stores the report on
 disk, and leaves a notice in the notify folder for notify.py to post to the staff channel.
 
@@ -29,8 +29,8 @@ MAX_FILES = 32
 MAX_UNPACKED_BYTES = 64 * 1024 * 1024
 # Each sender address may send this many reports an hour.
 REPORTS_PER_HOUR = 10
-KINDS = ('crash', 'hang', 'desync')
-ID_PATTERN = re.compile(r'^[0-9]{8}-[0-9]{6}-(crash|hang|desync)-[0-9]+-[0-9]+$')
+KINDS = ('crash', 'hang', 'desync', 'install')
+ID_PATTERN = re.compile(r'^[0-9]{8}-[0-9]{6}-(crash|hang|desync|install)-[0-9]+-[0-9]+$')
 NAME_PATTERN = re.compile(r'^[A-Za-z0-9._ -]{1,128}$')
 
 

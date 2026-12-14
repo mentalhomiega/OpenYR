@@ -13,6 +13,8 @@
 #include "launcher_mods.h"
 #include "launcher_system.h"
 #include "setup_core.h"
+#include "setup_files.h"
+#include "setup_log.h"
 #include "setup_system.h"
 
 #include <miniz/miniz.h>
@@ -22,6 +24,7 @@
 #include <cwctype>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <map>
 #include <set>
 
@@ -652,9 +655,8 @@ std::wstring Sanitize(std::wstring name)
 
 bool Remove_All(std::wstring const & path)
 {
-	std::error_code error;
-	fs::remove_all(fs::path(path), error);
-	return !error;
+	setup::FileFailureType failure;
+	return setup::Remove_Folder(path, 2000, failure);
 }
 
 
@@ -1147,9 +1149,10 @@ ResultType Copy_Offer(DataType const & data, OfferType const & offer, std::wstri
 				ok = false;
 			}
 			if (ok && !cancelled) {
-				ok = MoveFileExW(part.c_str(), destination.c_str(), MOVEFILE_REPLACE_EXISTING) != FALSE;
+				setup::FileFailureType failure;
+				ok = setup::Move_File(part, destination, true, setup::FileRetryMs, failure);
 				if (!ok) {
-					error = L"Could not put " + destination + L" in place.";
+					error = L"Could not put " + destination + L" in place. " + setup::Failure_Text(failure);
 				}
 			}
 			if (!ok || cancelled) {
@@ -1293,97 +1296,6 @@ static std::wstring Join_Names(std::vector<std::wstring> const & names)
 }
 
 
-// The first file under `folder` that another program holds open or has locked against deletion (an antivirus
-// scan of a fresh download does), as a path below `folder`, or empty when none is found.
-static std::wstring Find_Blocked_File(fs::path const & folder)
-{
-	std::error_code failed;
-	for (fs::recursive_directory_iterator it(folder, failed), end; !failed && it != end; it.increment(failed)) {
-		std::error_code ignored;
-		if (!it->is_regular_file(ignored)) {
-			continue;
-		}
-		HANDLE const file = CreateFileW(it->path().c_str(), DELETE | GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
-		if (file == INVALID_HANDLE_VALUE) {
-			return fs::relative(it->path(), folder, ignored).wstring();
-		}
-		CloseHandle(file);
-	}
-	return std::wstring();
-}
-
-
-// Copies the folder tree `from` to `to`, naming the file that failed and its Windows error.
-static bool Copy_Folder_Tree(fs::path const & from, fs::path const & to, MoveFailureType & failure)
-{
-	std::error_code failed;
-	fs::create_directories(to, failed);
-	for (fs::recursive_directory_iterator it(from, failed); !failed && it != fs::recursive_directory_iterator(); it.increment(failed)) {
-		fs::path const target = to / fs::relative(it->path(), from);
-		std::error_code step;
-		if (it->is_directory(step)) {
-			fs::create_directories(target, step);
-		} else {
-			fs::copy_file(it->path(), target, fs::copy_options::overwrite_existing, step);
-		}
-		if (step) {
-			failure.Error = static_cast<unsigned long>(step.value());
-			failure.File = fs::relative(it->path(), from).wstring();
-			return false;
-		}
-	}
-	if (failed) {
-		failure.Error = static_cast<unsigned long>(failed.value());
-		return false;
-	}
-	return true;
-}
-
-
-bool Move_Folder(std::wstring const & from, std::wstring const & to, unsigned retry_ms, bool copy_fallback, MoveFailureType & failure)
-{
-	failure = MoveFailureType();
-	ULONGLONG const start = GetTickCount64();
-	for (;;) {
-		if (MoveFileExW(from.c_str(), to.c_str(), 0)) {
-			return true;
-		}
-		failure.Error = GetLastError();
-		bool const busy = failure.Error == ERROR_ACCESS_DENIED || failure.Error == ERROR_SHARING_VIOLATION || failure.Error == ERROR_LOCK_VIOLATION;
-		if (!busy || GetTickCount64() - start >= retry_ms) {
-			break;
-		}
-		Sleep(100);
-	}
-	failure.File = Find_Blocked_File(fs::path(from));
-	if (!copy_fallback) {
-		return false;
-	}
-
-	// A scanner can hold the folder while its files can still be read: copy them, then drop the staged folder.
-	MoveFailureType copy_failure;
-	if (!Copy_Folder_Tree(fs::path(from), fs::path(to), copy_failure)) {
-		Remove_All(to);
-		failure = copy_failure;
-		return false;
-	}
-	Remove_All(from);
-	failure = MoveFailureType();
-	return true;
-}
-
-
-// The words that tell the player what blocked a folder move: the Windows error, the file and the likely cause.
-static std::wstring Move_Failure_Text(MoveFailureType const & failure)
-{
-	std::wstring text = L"Windows error " + std::to_wstring(failure.Error);
-	if (!failure.File.empty()) {
-		text += L" on " + failure.File;
-	}
-	return text + L"; your antivirus may have blocked it.";
-}
-
-
 // Moves the unpacked mod to Mods\<Folder>, keeping the old folder in `old` until the move works. The mod
 // root is the unpack folder when it holds mod.ini, else its single top folder, else the folder that holds the
 // mod's marker files (the mod.ini is then written). Without any of these a download still installs from a
@@ -1432,19 +1344,19 @@ static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & place
 	std::wstring const target = places.Mods + L"\\" + mod.Folder;
 	fs::create_directories(fs::path(places.Mods), made);
 	bool const had_old = setup::Is_Directory(target);
-	MoveFailureType failure;
-	if (had_old && !Move_Folder(target, old, FolderMoveRetryMs, false, failure)) {
+	setup::FileFailureType failure;
+	if (had_old && !setup::Move_Folder(target, old, setup::FileRetryMs, false, failure)) {
 		Remove_All(unpack);
-		error = L"Could not move the installed " + mod.Name + L" aside. " + Move_Failure_Text(failure) + L" Is a file in it open?";
+		error = L"Could not move the installed " + mod.Name + L" aside. " + setup::Failure_Text(failure) + L" Is a file in it open?";
 		return ResultType::Failed;
 	}
-	if (!Move_Folder(root, target, FolderMoveRetryMs, true, failure)) {
+	if (!setup::Move_Folder(root, target, setup::FileRetryMs, true, failure)) {
 		if (had_old) {
-			Move_Folder(old, target, FolderMoveRetryMs, false, failure);
+			setup::Move_Folder(old, target, setup::FileRetryMs, false, failure);
 		}
-		MoveFailureType const reported = failure;
+		setup::FileFailureType const reported = failure;
 		Remove_All(unpack);
-		error = L"Could not put " + mod.Name + L" in " + places.Mods + L". " + Move_Failure_Text(reported);
+		error = L"Could not put " + mod.Name + L" in " + places.Mods + L". " + setup::Failure_Text(reported);
 		return ResultType::Failed;
 	}
 	return ResultType::Done;
@@ -1483,7 +1395,7 @@ static bool Copy_Mod_Folder(fs::path const & from, fs::path const & to, std::uin
 }
 
 
-ResultType Install_Mod_From_Path(ModType const & mod, PlacesType const & places, std::wstring const & path, InstallOptionsType const & options, std::wstring & error)
+static ResultType Install_Mod_From_Path_Steps(ModType const & mod, PlacesType const & places, std::wstring const & path, InstallOptionsType const & options, std::wstring & error)
 {
 	error.clear();
 	auto const progress = [&options](wchar_t const * stage) {
@@ -1507,7 +1419,7 @@ ResultType Install_Mod_From_Path(ModType const & mod, PlacesType const & places,
 		return ResultType::Failed;
 	}
 
-	std::wstring const stage = places.Data + L"\\" + DownloadFolder + L"\\" + Sanitize(mod.Id) + L"_file";
+	std::wstring const stage = places.Mods + L"\\" + DownloadFolder + L"\\" + Sanitize(mod.Id) + L"_file";
 	std::wstring const unpack = stage + L"\\unpack";
 	std::wstring const old = stage + L"\\old";
 	Remove_All(stage);
@@ -1533,12 +1445,12 @@ ResultType Install_Mod_From_Path(ModType const & mod, PlacesType const & places,
 	ResultType const swapped = Swap_In_Unpacked(mod, places, unpack, old, true, error);
 	Remove_All(stage);
 	std::error_code ignored;
-	fs::remove(fs::path(places.Data) / DownloadFolder, ignored);
+	fs::remove(fs::path(places.Mods) / DownloadFolder, ignored);
 	return swapped;
 }
 
 
-ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOptionsType const & options, std::wstring & error)
+static ResultType Install_Mod_Steps(ModType const & mod, PlacesType const & places, InstallOptionsType const & options, std::wstring & error)
 {
 	error.clear();
 	auto const cancelled = [&options]() { return options.Cancelled && options.Cancelled(); };
@@ -1572,8 +1484,8 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 	// An old copy left by an install that died between the two moves is put back before anything else.
 	if (setup::Is_Directory(old)) {
 		if (!setup::Is_Directory(target)) {
-			MoveFailureType restore_failure;
-			Move_Folder(old, target, FolderMoveRetryMs, false, restore_failure);
+			setup::FileFailureType restore_failure;
+			setup::Move_Folder(old, target, setup::FileRetryMs, false, restore_failure);
 		}
 		Remove_All(old);
 	}
@@ -1628,8 +1540,9 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 			error = L"The download is not the size the data file gives.";
 			return ResultType::Failed;
 		}
-		if (!MoveFileExW(part.c_str(), archive.c_str(), MOVEFILE_REPLACE_EXISTING)) {
-			error = L"Could not keep the download in " + stage + L".";
+		setup::FileFailureType keep_failure;
+		if (!setup::Move_File(part, archive, true, setup::FileRetryMs, keep_failure)) {
+			error = L"Could not keep the download in " + stage + L". " + setup::Failure_Text(keep_failure);
 			return ResultType::Failed;
 		}
 	}
@@ -1806,6 +1719,50 @@ void WorkerType::Join(void)
 	if (Thread.joinable()) {
 		Thread.join();
 	}
+}
+
+
+// Runs one mod install with the pre-flight check and the install log around it: every failure is written to
+// <install>\Logs\install-<date>.log and its message names that log.
+static ResultType Logged_Install(ModType const & mod, PlacesType const & places, std::uint64_t needed, std::wstring const & source, std::wstring & error, std::function<ResultType()> const & run)
+{
+	setup::Log_Open(places.Install, L"mod install " + mod.Name);
+	setup::Log_Line(L"Installing " + mod.Name + L" into " + places.Mods + (source.empty() ? std::wstring() : L" from " + source));
+
+	setup::PreflightType check;
+	check.Folder = places.Mods;
+	check.NeededBytes = needed;
+	check.LongestName = 100;
+	check.CheckRunning = false;
+	if (!source.empty() && setup::Is_File(source)) {
+		check.Sources.push_back(source);
+	}
+	std::vector<std::wstring> const problems = setup::Preflight_Check(check);
+	if (!problems.empty()) {
+		error = setup::Preflight_Text(problems) + setup::Log_Pointer();
+		return ResultType::Failed;
+	}
+
+	ResultType const result = run();
+	if (result == ResultType::Failed) {
+		setup::Log_Line(L"Failed: " + error);
+		error += setup::Log_Pointer();
+	} else {
+		setup::Log_Line(result == ResultType::Done ? L"Installed " + mod.Name : L"Cancelled");
+	}
+	return result;
+}
+
+
+ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOptionsType const & options, std::wstring & error)
+{
+	return Logged_Install(mod, places, mod.Size * 3, std::wstring(), error, [&]() { return Install_Mod_Steps(mod, places, options, error); });
+}
+
+
+ResultType Install_Mod_From_Path(ModType const & mod, PlacesType const & places, std::wstring const & path, InstallOptionsType const & options, std::wstring & error)
+{
+	return Logged_Install(mod, places, 0, path, error, [&]() { return Install_Mod_From_Path_Steps(mod, places, path, options, error); });
 }
 
 

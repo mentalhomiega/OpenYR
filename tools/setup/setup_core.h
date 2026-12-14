@@ -81,8 +81,15 @@ bool Is_Yuri_Folder(std::wstring const & folder);
 // The libraries a Steam folder lists in steamapps\libraryfolders.vdf, the Steam folder included.
 std::vector<std::wstring> Steam_Library_Folders(std::wstring const & steam_folder);
 
-// The folder OpenYR installs to unless the player picks another: %LOCALAPPDATA%\Programs\OpenYR.
+// The folder OpenYR installs to unless the player picks another: <system drive>\Games\OpenYR, or the install an earlier
+// setup made in %LOCALAPPDATA%\Programs\OpenYR when one is there (it is updated where it is).
 std::wstring Default_Install_Folder(void);
+
+// %LOCALAPPDATA%\Programs\OpenYR, where setups before the portable layout installed.
+std::wstring Legacy_Install_Folder(void);
+
+// <system drive>\Games\OpenYR: where a new install goes, and where an install under AppData is offered a move to.
+std::wstring Portable_Install_Folder(void);
 
 // Where the shortcuts and the Apps & Features entry go. An empty field takes the player's own folder.
 struct LocationType
@@ -156,6 +163,22 @@ struct UninstallType
 	// False leaves the shortcuts and the Apps & Features entry alone. The tests use it, as the install does.
 	bool Shortcuts = true;
 };
+
+struct MoveType
+{
+	std::wstring From;
+	std::wstring To;
+
+	// False writes no shortcut and no Apps & Features entry. The tests use it.
+	bool Shortcuts = true;
+	LocationType Where;
+};
+
+// Moves an install to another folder: its files, settings, saves and mods are copied and checked in the new folder, the
+// text of OPENTS.INI that names the old folder is changed to the new one, and the shortcuts and the Apps & Features entry
+// are pointed at the new folder. The old folder is left as it was, whole, until the caller removes it (the launcher that
+// is running from it cannot). On any failure the new folder is removed again and the old install is untouched.
+bool Move_Install(MoveType const & request, ReportType const & report, std::wstring & error);
 
 // Removes what the install record names, its shortcuts and its Apps & Features entry. Settings and
 // saves are removed only when DeleteData is set. OPENTS.INI keeps the player's own keys unless it is set.

@@ -14,7 +14,7 @@
  *
  *   /S                 silent
  *   /YR=<folder>       the Yuri's Revenge folder to use; the first one found when omitted
- *   /DIR=<folder>      the OpenYR folder; %LOCALAPPDATA%\Programs\OpenYR when omitted
+ *   /DIR=<folder>      the OpenYR folder; C:\Games\OpenYR when omitted
  *   /DESKTOP=0         no desktop shortcut (default: one)
  *   /DESKTOP=keep      refresh the desktop shortcut only if this install already has one
  *   /NOSHORTCUTS       no Start Menu, desktop or Apps & Features entries (for tests)

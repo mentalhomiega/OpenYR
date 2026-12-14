@@ -806,6 +806,89 @@ bool Ask_Update(std::wstring const & question)
 }
 
 
+bool Http_Post(std::wstring const & url, std::string const & body, std::wstring const & content_type, std::wstring const & header, unsigned timeout_ms, unsigned & status, std::wstring & error)
+{
+	status = 0;
+	URL_COMPONENTS parts{};
+	parts.dwStructSize = sizeof(parts);
+	wchar_t host[256] = {};
+	wchar_t path[2048] = {};
+	wchar_t extra[2048] = {};
+	parts.lpszHostName = host;
+	parts.dwHostNameLength = 256;
+	parts.lpszUrlPath = path;
+	parts.dwUrlPathLength = 2048;
+	parts.lpszExtraInfo = extra;
+	parts.dwExtraInfoLength = 2048;
+	if (!WinHttpCrackUrl(url.c_str(), 0, 0, &parts) || parts.nScheme != INTERNET_SCHEME_HTTPS) {
+		error = L"The report address is not a valid https:// address.";
+		return false;
+	}
+
+	HINTERNET const session = WinHttpOpen(L"OpenYR-Launcher/1.0 (+https://github.com/mentalhomiega/OpenYR)", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+	if (session == nullptr) {
+		error = L"Could not start the network connection.";
+		return false;
+	}
+	WinHttpSetTimeouts(session, timeout_ms, timeout_ms, timeout_ms, timeout_ms);
+	HINTERNET const connection = WinHttpConnect(session, host, parts.nPort, 0);
+	std::wstring const target = std::wstring(path) + extra;
+	HINTERNET const request = connection == nullptr ? nullptr : WinHttpOpenRequest(connection, L"POST", target.c_str(), nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE);
+	bool ok = request != nullptr;
+	if (ok) {
+		std::wstring const headers = L"Content-Type: " + content_type + L"\r\n" + header;
+		ok = WinHttpSendRequest(request, headers.c_str(), static_cast<DWORD>(headers.size()), const_cast<char *>(body.data()), static_cast<DWORD>(body.size()), static_cast<DWORD>(body.size()), 0)
+			&& WinHttpReceiveResponse(request, nullptr);
+		if (ok) {
+			DWORD code = 0;
+			DWORD size = sizeof(code);
+			if (WinHttpQueryHeaders(request, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &code, &size, WINHTTP_NO_HEADER_INDEX)) {
+				status = code;
+			}
+		} else {
+			error = L"No answer from " + std::wstring(host) + L".";
+		}
+	} else {
+		error = L"Could not reach " + std::wstring(host) + L".";
+	}
+	Close_Request(session, connection, request);
+	return ok;
+}
+
+
+bool Ask_Send(std::wstring const & instruction, std::wstring const & content, std::wstring const & detail, std::wstring const & yes_label, std::wstring const & no_label)
+{
+	if (Silent_Run) {
+		return false;
+	}
+
+	TASKDIALOG_BUTTON const buttons[] = {
+		{IDYES, yes_label.c_str()},
+		{IDNO, no_label.c_str()},
+	};
+
+	TASKDIALOGCONFIG config{};
+	config.cbSize = sizeof(config);
+	config.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_EXPAND_FOOTER_AREA | TDF_SIZE_TO_CONTENT;
+	config.pszWindowTitle = AppTitle;
+	config.pszMainIcon = TD_INFORMATION_ICON;
+	config.pszMainInstruction = instruction.c_str();
+	config.pszContent = content.c_str();
+	config.pszExpandedInformation = detail.c_str();
+	config.pszCollapsedControlText = L"Show what is sent";
+	config.pszExpandedControlText = L"Hide what is sent";
+	config.pButtons = buttons;
+	config.cButtons = 2;
+	config.nDefaultButton = IDNO;
+
+	int chosen = IDNO;
+	if (FAILED(TaskDialogIndirect(&config, &chosen, nullptr, nullptr))) {
+		return false;
+	}
+	return chosen == IDYES;
+}
+
+
 void Show_Message(std::wstring const & text, bool is_error)
 {
 	if (Silent_Run) {
