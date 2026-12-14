@@ -2662,7 +2662,40 @@ bool Weapons_Heal(TechnoClass const * techno)
 }
 
 
+/// <summary>
+/// Whether Passes_Candidate_Tests refuses the candidate as an ally without reading a cell. Every test ahead of the
+/// alliance test only refuses, so the answer is known from the alliance test once the three that read the map are
+/// out: the zone of a candidate on a bridge, the land under one for LandTargeting=2, and the sensors over a cloaked
+/// one. A healer, a renovator, an AttackFriendlies type and a berserk object do not refuse an ally there.
+/// </summary>
+bool TechnoClass::Refuses_Ally_Unread(TechnoClass const * object, int zone, bool engineer) const
+{
+	return(!IsBerzerk && !TClass->IsAttackFriendlies && !engineer && !Weapons_Heal(this)
+		&& (zone == -1 || !object->IsOnBridge) && TClass->LandTargeting != 2 && object->Cloak != CLOAKED
+		&& House->Is_Ally(object));
+}
+
+
 bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const
+{
+	// Most candidates of a scan near a base are allies, so they are refused ahead of the other tests.
+	// OPENYR_ALLY_CANDIDATE_CHECK=1 runs the tests for them as well and logs "ALLY CANDIDATE CHECK DIFFERENCE" when
+	// one passes or a test moves the scratch cell for locations off the map.
+	static bool const checked = Environment_Is_Set("OPENYR_ALLY_CANDIDATE_CHECK");
+	bool const refused = object != NULL && Refuses_Ally_Unread(object, zone, engineer);
+	if (refused && !checked) {
+		return(false);
+	}
+	Cell const scratch = checked ? Off_Map_Cell_Logic_Location() : Cell();
+	bool const passes = Passes_Candidate_Tests(method, mask, range, object, zone, engineer, object_index);
+	if (refused && (passes || scratch != Off_Map_Cell_Logic_Location())) {
+		DebugString("ALLY CANDIDATE CHECK DIFFERENCE %s for %s frame %d\n", object->TClass->Name(), TClass->Name(), Frame);
+	}
+	return(passes);
+}
+
+
+bool TechnoClass::Passes_Candidate_Tests(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const
 {
 	/*
 	**	An object in limbo can never be a valid target.
