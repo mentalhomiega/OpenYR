@@ -15,7 +15,7 @@ something breaks, looks wrong or behaves differently from the original game. See
 Run `OpenYR-beta<N>-Setup.exe`, the file in the package you were sent. It:
 
 1. Finds your Yuri's Revenge install in the registry, in the default Steam, Origin and EA App folders, or in a Steam library. If it finds more than one, it asks which to use. If it finds none, it asks you to browse to the folder that holds `ra2md.mix` and `ra2.mix`.
-2. Installs OpenYR to `%LOCALAPPDATA%\Programs\OpenYR`. You can choose another folder. No administrator rights are needed.
+2. Installs OpenYR to `C:\Games\OpenYR` (an existing install under `%LOCALAPPDATA%\Programs\OpenYR` is updated where it is). You can choose another folder; Program Files is refused. No administrator rights are needed.
 3. Makes a desktop shortcut, if you keep the box ticked, and a Start Menu entry, and lists OpenYR under Apps & Features.
 
 Start **OpenYR** from the desktop or the Start Menu. The shortcut starts `OpenYR.exe`, a small launcher that lets you pick a mod and then starts the game. OpenYR is 64-bit only, so it needs 64-bit Windows.
@@ -116,7 +116,7 @@ this with other testers, everyone on the same OpenYR build:
    folder, and this game closes.
 
    Without the page, double-click `CnCNet setup.bat` in the OpenYR folder, beside `OpenYRGame.exe`
-   (`%LOCALAPPDATA%\Programs\OpenYR` unless you chose another folder), and choose 1. It makes the
+   (`C:\Games\OpenYR` unless you chose another folder), and choose 1. It makes the
    same copy, asks before changing anything, and prints every file it changes.
 2. Players on the same home network can use a LAN lobby. Players in different places use a
    custom online lobby with a password. Never use ranked games or Quick Match with this build.

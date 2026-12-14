@@ -227,10 +227,6 @@ std::vector<std::wstring> Preflight_Check(PreflightType const & request)
 		} else {
 			CloseHandle(file);
 		}
-		if (!existed && problems.empty()) {
-			// Leave no folder behind; the install creates it again.
-			RemoveDirectoryW(Long_Path(folder).c_str());
-		}
 	}
 
 	// Free space on the volume of the folder.
@@ -276,6 +272,11 @@ std::vector<std::wstring> Preflight_Check(PreflightType const & request)
 			}
 			CloseHandle(snapshot);
 		}
+	}
+
+	// Leave no folder behind; the install creates it again. Only an empty folder can be removed.
+	if (!existed) {
+		RemoveDirectoryW(Long_Path(folder).c_str());
 	}
 
 	for (std::wstring const & problem : problems) {

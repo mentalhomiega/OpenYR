@@ -127,3 +127,13 @@ The shipped entries for Mental Omega and Mental Omega Gedo Edition have no `Down
 - `launcher_content_e2e.ps1` (ctest `launcher_content_e2e`) runs `OpenYR.exe` against fake folders: the state report, `/IDENTIFY`, the window drawn to a picture, the runs that must not show it, and a missing data file.
 
 The buttons, the folder dialog, the links and the picture's contents are checked by hand.
+
+## When an install fails
+
+The setup, the update patch and the mod install share one file layer (`tools/setup/setup_files.*`, design in [INSTALLER_REWORK.md](INSTALLER_REWORK.md)):
+
+- Before anything is written a pre-flight check tests that the folder can be written (a probe file), that the drive has room, that the path is short enough for the game (259 characters), that the sources can be read and that OpenYR is not running from the folder. Every problem is reported at once, in words, and nothing is changed.
+- A move or a delete retries for about five seconds when an antivirus scan or another program holds the file. A folder that cannot be renamed (held files, another drive) is copied, checked and the old one removed.
+- Files are staged inside the install folder (`Mods\.downloads` for mods), on the same drive as their destination.
+- A failed setup puts back the files it replaced and removes the ones it added. The install record is written last, so a stopped install is simply run again.
+- Every run appends to `Logs\install-<date>.log` in the install folder (or `%TEMP%\OpenYR-install-<date>.log` when the folder cannot be written). Error messages name the log.
