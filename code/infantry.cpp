@@ -3684,8 +3684,9 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 		return(ACTION_CAPTURE);
 	}
 
-	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->IsGrinding) {
-		// Over an allied grinder gamemd shows the refused cursor (InfantryClass::MouseOverObject, 0x51E3B0).
+	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->IsGrinding && House->Is_Ally(object)) {
+		// Over an allied grinder gamemd shows the refused cursor (InfantryClass::MouseOverObject, 0x51E3B0). The enter and refuse answers
+		// belong to allied structures only, so an enemy grinder stays an ordinary target and the attack order stands.
 		return(((BuildingClass const *)object)->House == House ? ACTION_ENTER : ACTION_NO_ENTER);
 	}
 
