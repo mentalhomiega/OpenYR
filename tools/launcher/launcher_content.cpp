@@ -1293,6 +1293,97 @@ static std::wstring Join_Names(std::vector<std::wstring> const & names)
 }
 
 
+// The first file under `folder` that another program holds open or has locked against deletion (an antivirus
+// scan of a fresh download does), as a path below `folder`, or empty when none is found.
+static std::wstring Find_Blocked_File(fs::path const & folder)
+{
+	std::error_code failed;
+	for (fs::recursive_directory_iterator it(folder, failed), end; !failed && it != end; it.increment(failed)) {
+		std::error_code ignored;
+		if (!it->is_regular_file(ignored)) {
+			continue;
+		}
+		HANDLE const file = CreateFileW(it->path().c_str(), DELETE | GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+		if (file == INVALID_HANDLE_VALUE) {
+			return fs::relative(it->path(), folder, ignored).wstring();
+		}
+		CloseHandle(file);
+	}
+	return std::wstring();
+}
+
+
+// Copies the folder tree `from` to `to`, naming the file that failed and its Windows error.
+static bool Copy_Folder_Tree(fs::path const & from, fs::path const & to, MoveFailureType & failure)
+{
+	std::error_code failed;
+	fs::create_directories(to, failed);
+	for (fs::recursive_directory_iterator it(from, failed); !failed && it != fs::recursive_directory_iterator(); it.increment(failed)) {
+		fs::path const target = to / fs::relative(it->path(), from);
+		std::error_code step;
+		if (it->is_directory(step)) {
+			fs::create_directories(target, step);
+		} else {
+			fs::copy_file(it->path(), target, fs::copy_options::overwrite_existing, step);
+		}
+		if (step) {
+			failure.Error = static_cast<unsigned long>(step.value());
+			failure.File = fs::relative(it->path(), from).wstring();
+			return false;
+		}
+	}
+	if (failed) {
+		failure.Error = static_cast<unsigned long>(failed.value());
+		return false;
+	}
+	return true;
+}
+
+
+bool Move_Folder(std::wstring const & from, std::wstring const & to, unsigned retry_ms, bool copy_fallback, MoveFailureType & failure)
+{
+	failure = MoveFailureType();
+	ULONGLONG const start = GetTickCount64();
+	for (;;) {
+		if (MoveFileExW(from.c_str(), to.c_str(), 0)) {
+			return true;
+		}
+		failure.Error = GetLastError();
+		bool const busy = failure.Error == ERROR_ACCESS_DENIED || failure.Error == ERROR_SHARING_VIOLATION || failure.Error == ERROR_LOCK_VIOLATION;
+		if (!busy || GetTickCount64() - start >= retry_ms) {
+			break;
+		}
+		Sleep(100);
+	}
+	failure.File = Find_Blocked_File(fs::path(from));
+	if (!copy_fallback) {
+		return false;
+	}
+
+	// A scanner can hold the folder while its files can still be read: copy them, then drop the staged folder.
+	MoveFailureType copy_failure;
+	if (!Copy_Folder_Tree(fs::path(from), fs::path(to), copy_failure)) {
+		Remove_All(to);
+		failure = copy_failure;
+		return false;
+	}
+	Remove_All(from);
+	failure = MoveFailureType();
+	return true;
+}
+
+
+// The words that tell the player what blocked a folder move: the Windows error, the file and the likely cause.
+static std::wstring Move_Failure_Text(MoveFailureType const & failure)
+{
+	std::wstring text = L"Windows error " + std::to_wstring(failure.Error);
+	if (!failure.File.empty()) {
+		text += L" on " + failure.File;
+	}
+	return text + L"; your antivirus may have blocked it.";
+}
+
+
 // Moves the unpacked mod to Mods\<Folder>, keeping the old folder in `old` until the move works. The mod
 // root is the unpack folder when it holds mod.ini, else its single top folder, else the folder that holds the
 // mod's marker files (the mod.ini is then written). Without any of these a download still installs from a
@@ -1341,17 +1432,19 @@ static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & place
 	std::wstring const target = places.Mods + L"\\" + mod.Folder;
 	fs::create_directories(fs::path(places.Mods), made);
 	bool const had_old = setup::Is_Directory(target);
-	if (had_old && !MoveFileExW(target.c_str(), old.c_str(), 0)) {
+	MoveFailureType failure;
+	if (had_old && !Move_Folder(target, old, FolderMoveRetryMs, false, failure)) {
 		Remove_All(unpack);
-		error = L"Could not move the installed " + mod.Name + L" aside. Is a file in it open?";
+		error = L"Could not move the installed " + mod.Name + L" aside. " + Move_Failure_Text(failure) + L" Is a file in it open?";
 		return ResultType::Failed;
 	}
-	if (!MoveFileExW(root.c_str(), target.c_str(), 0)) {
+	if (!Move_Folder(root, target, FolderMoveRetryMs, true, failure)) {
 		if (had_old) {
-			MoveFileExW(old.c_str(), target.c_str(), 0);
+			Move_Folder(old, target, FolderMoveRetryMs, false, failure);
 		}
+		MoveFailureType const reported = failure;
 		Remove_All(unpack);
-		error = L"Could not put " + mod.Name + L" in " + places.Mods + L".";
+		error = L"Could not put " + mod.Name + L" in " + places.Mods + L". " + Move_Failure_Text(reported);
 		return ResultType::Failed;
 	}
 	return ResultType::Done;
@@ -1479,7 +1572,8 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 	// An old copy left by an install that died between the two moves is put back before anything else.
 	if (setup::Is_Directory(old)) {
 		if (!setup::Is_Directory(target)) {
-			MoveFileExW(old.c_str(), target.c_str(), 0);
+			MoveFailureType restore_failure;
+			Move_Folder(old, target, FolderMoveRetryMs, false, restore_failure);
 		}
 		Remove_All(old);
 	}
