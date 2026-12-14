@@ -1,0 +1,15 @@
+; Asks for the threat value of cells far off the map and of one cell on it. The value comes from the house's table of regions, and
+; a cell off the map has a region number outside that table. On the Foehn mission The Remnant a path through a tunnel gave the
+; corner cutting such cells (11,-21 and others), and the read at that region number lay outside the house object and crashed the
+; game in MapClass::Cell_Threat. gamemd reads other fields of the house there, harmlessly and without meaning; the game now gives
+; such a cell no threat.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent104 -Script src-agent104/tests/autotest/cell-threat-off-map.txt -Seconds 120 -Filter "AUTOTEST   cellthreat|AUTOTEST quit|Exception"
+; Expected: every cellthreat line ends in 0 and the game plays on to the quit.
+1 reveal
+5 cellthreat 61 30
+5 cellthreat 11 -21
+5 cellthreat 17 -33
+5 cellthreat 13 -42
+5 cellthreat -3000 700
+5 cellthreat 3000 -3000
+60 quit

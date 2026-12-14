@@ -7662,19 +7662,40 @@ static void Airstrike_Step(StepType const & step)
 }
 
 
-static void Find_Path_For_Owner(StepType const & step, bool player_owned)
+static void For_Path_Foot(StepType const & step, bool player_owned, std::function<void(FootClass *)> const & action)
 {
 	For_Technos(
 		[&](TechnoClass const * techno) {
 			return(techno->Is_Foot() && (player_owned ? Is_Player_Techno_Named(techno, step.Argument)
 				: (!techno->IsInLimbo && Is_Techno_Named(techno, step.Argument) && !Is_Player_Object(techno))));
 		},
-		[&](TechnoClass * techno) {
-			FootClass * foot = static_cast<FootClass *>(techno);
+		[&](TechnoClass * techno) {action(static_cast<FootClass *>(techno));});
+}
+
+
+static void Find_Path_For_Owner(StepType const & step, bool player_owned)
+{
+	For_Path_Foot(step, player_owned, [&](FootClass * foot) {
 			FacingType moves[256];
 			PathStruct * path = Search.Find_Path(foot->Get_Cell(), Cell(step.X, step.Y), foot, moves, -1, MZONE_NONE, AStarClass::AVOIDANCE_NONE);
 			DebugString("AUTOTEST   findpath %s from %d,%d to %d,%d: %s\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y, step.X, step.Y, path != NULL ? "found" : "none");
 		});
+}
+
+
+// cellwalk <TypeID> x y: for each of the player's objects of that type, the walking distance Test_Cell_Walk estimates from its cell to the
+// cell (`none` when there is no route), and the slot the cell has in the zone tables, the record the game reads for it and the number of records.
+static void Cellwalk_Step(StepType const & step)
+{
+	For_Path_Foot(step, true, [&](FootClass * foot) {
+		Cell const to(step.X, step.Y);
+		int const walk = Search.Test_Cell_Walk(foot->Get_Cell(), to, foot, false, false, MZONE_NONE);
+		if (walk == INT_MAX) {
+			DebugString("AUTOTEST   cellwalk %s from %d,%d to %d,%d: none, slot %d record %d of %d\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y, step.X, step.Y, Map.Cell_Zone_Slot(to), Map.Get_Cell_Zone_Index(to), Map.CellZoneCount);
+		} else {
+			DebugString("AUTOTEST   cellwalk %s from %d,%d to %d,%d: %d, slot %d record %d of %d\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y, step.X, step.Y, walk, Map.Cell_Zone_Slot(to), Map.Get_Cell_Zone_Index(to), Map.CellZoneCount);
+		}
+	});
 }
 
 
@@ -7683,6 +7704,14 @@ static void Find_Path_For_Owner(StepType const & step, bool player_owned)
 static void Findpath_Step(StepType const & step)
 {
 	Find_Path_For_Owner(step, true);
+}
+
+
+// cellthreat x y: writes the player's house's threat value for the cell. A cell off the map has no region and so no threat.
+static void Cellthreat_Step(StepType const & step)
+{
+	Cell const cell = step.Argument_Cell();
+	DebugString("AUTOTEST   cellthreat %d,%d: %d\n", cell.X, cell.Y, Map.Cell_Threat(cell, *PlayerPtr));
 }
 
 
@@ -10692,6 +10721,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"placeat", Placeat_Step},
 		{"findpath", Findpath_Step},
 		{"enemyfindpath", Enemy_Findpath_Step},
+		{"cellthreat", Cellthreat_Step},
+		{"cellwalk", Cellwalk_Step},
 		{"removecrate", Remove_Crate_Step},
 		{"entergrid", Enter_Grid_Step},
 		{"move", [](StepType const & step) {Move(step.Argument, step.X, step.Y);}},
