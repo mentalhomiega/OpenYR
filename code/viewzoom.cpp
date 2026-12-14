@@ -21,6 +21,7 @@
 #include "dbgprint.h"
 #include "debugmode.h"
 #include "dsurface.h"
+#include "shellmap.h"
 #include "emissive.h"
 #include "emissive_surface.h"
 #include "ftimer.h"
@@ -525,7 +526,7 @@ static Point2D Zoom_Out_View_Limit(void)
 {
 	bool const wide = Options.ZoomOutView == ZOOM_OUT_VIEW_4K;
 	Point2D limit(wide ? 3840 : 2560, wide ? 2160 : 1440);
-	if (!Modern_Interface()) {
+	if (!Modern_Interface() && !Shellmap_Running()) {
 		limit -= Point2D(SidebarClass::SIDE_WIDTH, SidebarClass::COMMAND_BAR_HEIGHT);
 	}
 	return(limit);

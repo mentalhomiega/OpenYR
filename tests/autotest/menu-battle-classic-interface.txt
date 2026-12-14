@@ -1,0 +1,12 @@
+; The menus are the same whichever in-game interface is chosen, so the battle behind them runs with InterfaceStyle=Classic too, over the whole
+; screen with no sidebar or command bar. Expected: a "Menu battle: <map>" line, a viewstate line with battle 1 and the screen 1920x1080 (not the
+; classic column), a rising frame count, and in the shot menu-battle-classic no sidebar column at the right edge.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent118 -Script src-agent118/tests/autotest/menu-battle-classic-interface.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nInterfaceStyle=Classic`n[MenuBattle]`nInTests=yes`nMap=XMP29U2.MAP" -Filter 'Menu battle: |AUTOTEST viewstate|UISCRIPT battle rate|Exception'
+ui waitfor backdrop
+ui wait 4000
+ui battlerate start
+ui wait 3000
+ui battleview
+ui shot menu-battle-classic
+ui battlerate 1 100000
+ui quit

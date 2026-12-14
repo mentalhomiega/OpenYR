@@ -16,6 +16,7 @@
 #include "_logic.h"
 #include "_rect.h"
 #include "_rules.h"
+#include "_surface.h"
 #include "_map.h"
 #include "_tactica.h"
 #include "_timer.h"
@@ -30,6 +31,7 @@
 #include "goptions.h"
 #include "house.h"
 #include "hud.h"
+#include "init.h"
 #include "houstype.h"
 #include "loadprogress.h"
 #include "logic.h"
@@ -598,6 +600,20 @@ void Move_Camera(unsigned int now)
 }
 
 
+// The classic interface keeps a column for the sidebar and a strip for the command bar; the battle takes the whole screen, and the
+// menus' own layout comes back when it stops. Map_Under_Hud follows Shellmap_Running, so this is called after Running changes.
+void Refit_View_To_Interface(void)
+{
+	if (Modern_Interface() || Debug_Map || SidebarSurface == NULL) {
+		return;
+	}
+	Rect const view = Allocate_Tactical_Surfaces();
+	LogicalSurface = HiddenSurface;
+	Map.Set_View_Dimensions(view);
+	Map.Flag_To_Redraw(GS_REDRAW_ALL);
+}
+
+
 bool Load_Battle(void)
 {
 	char file[_MAX_PATH];
@@ -655,6 +671,7 @@ bool Load_Battle(void)
 		return(false);
 	}
 
+	Refit_View_To_Interface();
 	Started = timeGetTime();
 	LogicLag.Reset();
 	LastCamera = 0;
@@ -668,7 +685,7 @@ bool Load_Battle(void)
 
 bool Shellmap_Enabled(void)
 {
-	if (Options.IsClassicMenus || !Options.MenuBattle || !Modern_Interface() || Spawner_Is_Active()) {
+	if (Options.IsClassicMenus || !Options.MenuBattle || Spawner_Is_Active()) {
 		return(false);
 	}
 	if (AutoTest_Active() && !ConfigINI.Get_Bool("MenuBattle", "InTests", false)) {
@@ -712,6 +729,7 @@ void Shellmap_Stop(void)
 	Running = false;
 	if (!Restarting) {
 		Release_Player_View_Zoom();
+		Refit_View_To_Interface();
 	}
 	Video_Set_Map_Subpixel(0.0, 0.0);
 	Free_Players(Battle);
