@@ -3544,8 +3544,9 @@ void Test_Display_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 		if (reset != nullptr) {
 			Click(context, reset);
 			presenter.Drain();
+		state.VSync = false;
 		}
-		Check(!presenter.State.ShowFPS && presenter.State.Fullscreen && presenter.State.SystemCursor && service.Calls.empty(), "Reset to defaults puts the display settings back and applies nothing");
+		Check(!presenter.State.ShowFPS && presenter.State.Fullscreen && presenter.State.VSync && presenter.State.SystemCursor && service.Calls.empty(), "Reset to defaults puts the display settings back, full screen and vertical sync on, and applies nothing");
 		Check(!presenter.Result.has_value(), "Reset to defaults keeps the page open");
 
 		view->Release();
