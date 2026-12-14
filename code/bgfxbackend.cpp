@@ -1727,6 +1727,56 @@ void Backend_Set_VSync(bool vsync)
 
 
 /// <summary>
+/// Draws a layer that is shown larger than its own size and moved by the present shift, so that one pixel wide
+/// lines keep their look while it glides. A whole multiple of the layer's size is moved by whole pixels with point
+/// sampling. Any other size is magnified to the next whole multiple with point sampling and moved by the shift
+/// with linear sampling, as the pixel art filter does for the frame. False means nothing was submitted and the
+/// layer should be drawn the plain way.
+/// </summary>
+static bool Submit_Moving_Layer(bgfx::TextureHandle texture, BackendLayer const & layer, int texturewidth, int textureheight, QuadSource const & shown, unsigned int clamp)
+{
+	double const shownwidth = double(layer.ShownWidth) * texturewidth / layer.Width;
+	double const shownheight = double(layer.ShownHeight) * textureheight / layer.Height;
+	if (shownwidth <= 0.0 || shownheight <= 0.0) {
+		return(false);
+	}
+	double const scalex = layer.DestWidth / shownwidth;
+	double const scaley = layer.DestHeight / shownheight;
+	float const dx = (float)layer.DestX;
+	float const dy = (float)layer.DestY;
+	float const dw = (float)layer.DestWidth;
+	float const dh = (float)layer.DestHeight;
+	bool const whole = std::fabs(scalex - std::round(scalex)) < 0.001 && std::fabs(scaley - std::round(scaley)) < 0.001;
+
+	if (whole) {
+		float const savedx = _PresentShiftX;
+		float const savedy = _PresentShiftY;
+		_PresentShiftX = std::round(savedx);
+		_PresentShiftY = std::round(savedy);
+		bool const done = Submit_Shifted_Quad(VIEW_PRESENT, texture, dx, dy, dw, dh, clamp | BGFX_SAMPLER_POINT, false, false, shown);
+		_PresentShiftX = savedx;
+		_PresentShiftY = savedy;
+		return(done);
+	}
+
+	int const multiple = (int)std::ceil(std::max(scalex, scaley));
+	int const width = (int)std::lround(shownwidth) * multiple;
+	int const height = (int)std::lround(shownheight) * multiple;
+	if (!Ensure_Prescale_Target(width, height)) {
+		return(false);
+	}
+	bgfx::setViewFrameBuffer(VIEW_PRESCALE, _PrescaleTarget);
+	bgfx::setViewClear(VIEW_PRESCALE, BGFX_CLEAR_COLOR, 0x000000FF);
+	Set_View_Transform(VIEW_PRESCALE, _PrescaleWidth, _PrescaleHeight);
+	if (!Submit_Quad(VIEW_PRESCALE, texture, 0.0f, 0.0f, (float)width, (float)height, clamp | BGFX_SAMPLER_POINT, false, false, BGFX_INVALID_HANDLE, 0xFFFFFFFF, shown)) {
+		return(false);
+	}
+	bool const flipv = bgfx::getCaps()->originBottomLeft;
+	return(Submit_Shifted_Quad(VIEW_PRESENT, bgfx::getTexture(_PrescaleTarget), dx, dy, dw, dh, clamp, flipv));
+}
+
+
+/// <summary>
 /// Submits the layer and then the frame over it, with the frame's key pixels see-through. False
 /// means nothing was submitted and the frame should be presented without the layer.
 /// </summary>
@@ -1801,7 +1851,11 @@ static bool Present_With_Layer(void const * pixels, int pitch, int destx, int de
 	}
 
 	bool const layer_masked = _MaskView && bgfx::isValid(layermask);
-	if (!Submit_Shifted_Quad(VIEW_PRESENT, layer_masked ? layermask : layertexture, (float)layer.DestX, (float)layer.DestY, (float)layer.DestWidth, (float)layer.DestHeight, clamp | ((layer_shrunk || Present_Shift_Is_Fractional()) ? 0 : BGFX_SAMPLER_POINT), false, false, shown)) {
+	bool layer_drawn = false;
+	if (!layer_masked && !layer_shrunk && (_PresentShiftX != 0.0f || _PresentShiftY != 0.0f)) {
+		layer_drawn = Submit_Moving_Layer(layertexture, layer, layerwidth, layerheight, shown, clamp);
+	}
+	if (!layer_drawn && !Submit_Shifted_Quad(VIEW_PRESENT, layer_masked ? layermask : layertexture, (float)layer.DestX, (float)layer.DestY, (float)layer.DestWidth, (float)layer.DestHeight, clamp | ((layer_shrunk || Present_Shift_Is_Fractional()) ? 0 : BGFX_SAMPLER_POINT), false, false, shown)) {
 		return(false);
 	}
 	if (layer_masked) {

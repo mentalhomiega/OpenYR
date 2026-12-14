@@ -821,7 +821,10 @@ static void Present(void)
 	}
 
 	// The map is drawn at whole pixels, so the picture moves back by the part of the view position past them.
-	Backend_Set_Present_Shift((float)(-_MapSubpixelX * _ScaleInfo.ScaleX), (float)(-_MapSubpixelY * _ScaleInfo.ScaleY));
+	// That part is in map pixels, which a zoomed map shows larger than a window pixel.
+	double const shift_scale_x = (layerptr != NULL && _LayerShown.Width > 0) ? double(layerptr->DestWidth) / _LayerShown.Width : _ScaleInfo.ScaleX;
+	double const shift_scale_y = (layerptr != NULL && _LayerShown.Height > 0) ? double(layerptr->DestHeight) / _LayerShown.Height : _ScaleInfo.ScaleY;
+	Backend_Set_Present_Shift((float)(-_MapSubpixelX * shift_scale_x), (float)(-_MapSubpixelY * shift_scale_y));
 
 	bool presented = false;
 	{
