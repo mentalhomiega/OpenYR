@@ -20,7 +20,11 @@
 #picker-body { display: flex; position: relative; }
 #colorfield { width: 136dp; height: 136dp; border: 1dp #00000099; }
 #picker-side { display: flex; flex-direction: column; margin-left: 12dp; }
-#picker-value { width: 24dp; height: 100dp; }
+/* The brightness strip: the view paints the input's own decorator with the hue's gradient (see UIColorPickViewClass::Show_Picker),
+   so the track is clear and the thumb is a thin marker, a white bar with a black edge. */
+#picker-value { width: 24dp; height: 104dp; background-color: transparent; }
+#picker-value slidertrack { margin: 0; background-color: transparent; }
+#picker-value sliderbar { width: 22dp; height: 3dp; margin: 0; border: 1dp #000000; background-color: #ffffff; decorator: none; }
 #picker-chip { width: 48dp; height: 28dp; margin-top: 4dp; }
 
 /* The marker is a black ring with a white ring inside it. It takes no pointer input, so a drag still starts on the square. */
@@ -35,7 +39,7 @@
 
 #presets { display: flex; flex-wrap: wrap; margin-top: 8dp; }
 /* The kit's button decorator is opaque, so a preset drops it to show its swatch. */
-.preset, .preset:active { width: 78dp; height: 28dp; margin: 2dp; padding: 3dp 2dp 0 2dp; border: 1dp #000000; decorator: none; font-family: dlg-sans; font-size: 11dp; line-height: 11dp; color: #ffffff; }
+.preset, .preset:active { width: 78dp; height: 28dp; margin: 2dp; padding: 3dp 2dp 0 2dp; text-align: center; white-space: normal; border: 1dp #000000; decorator: none; font-family: dlg-sans; font-size: 11dp; line-height: 11dp; color: #ffffff; }
 /* A color another seat holds is slightly dimmed and underlined, so the caption stays readable; its caption says "(in use)" too, since the swatch alone does not show it. */
 .preset.taken { opacity: 0.75; text-decoration: underline; }
 /* The arrow keys move the focus through the presets; the focus mark is a white border. */

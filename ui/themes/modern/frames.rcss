@@ -174,3 +174,24 @@ input[type='checkbox'], input[type='range'] sliderbar, scrollbarvertical sliderb
 {
 	border-radius: 0dp;
 }
+
+/* The colour picker's panel is a cut-corner panel like the dialogs, over a dark fill so the lobby behind does not show through. */
+body #picker-panel
+{
+	padding: 18dp;
+	width: 560dp;
+	margin: -219dp 0 0 -280dp;
+	border: 0dp #00000000;
+	background-color: var(--t-ink);
+	decorator: ninepatch(panel, panel-inner);
+	image-color: var(--t-edge);
+}
+
+body #picker-panel > .caption
+{
+	font-size: 12dp;
+	font-weight: bold;
+	text-transform: uppercase;
+	letter-spacing: var(--k-track);
+	color: var(--t-caption);
+}

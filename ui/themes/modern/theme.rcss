@@ -631,6 +631,7 @@ body.titlemenu #content > button .hint
 	margin-top: 3dp;
 	font-size: 12dp;
 	line-height: 15dp;
+	white-space: normal;
 	color: var(--t-muted, #a99bc9);
 }
 
@@ -782,6 +783,18 @@ body.lobby #title, body.dlg #title, body.dlg-desync #header, body.missionbrowser
 	text-transform: none;
 	color: var(--t-muted, #a99bc9);
 	border-bottom: 1dp var(--t-edge-dim, #4d3d6b);
+}
+
+/* The preset bar stands in the title row above the rule under it, its controls centred on the heading's line. */
+body.lobby #presetbar
+{
+	top: -42dp;
+	height: 26dp;
+}
+
+body.lobby #presetbar button
+{
+	height: 22dp;
 }
 
 body.lobby #left
@@ -2773,12 +2786,19 @@ body.titlemenu.main.live #logo, body.titlemenu.main.tint-logo #logo
 	display: block;
 }
 
-/* The colour names on the picker's swatches take the smallest text size. */
+/* The colour names on the picker's swatches take the smallest text size and wrap to a second line when a name is wider than the swatch. */
 button.preset, button.preset:active
 {
 	font-size: var(--font-small);
-	line-height: 14dp;
-	padding-top: 6dp;
+	width: 100dp;
+	height: 32dp;
+	line-height: 12dp;
+	padding: 10dp 2dp 0 2dp;
+}
+
+button.preset.wraps, button.preset.wraps:active
+{
+	padding-top: 3dp;
 }
 
 /* The colour picker's buttons stand at its lower right like the buttons of every dialog: Back, then the

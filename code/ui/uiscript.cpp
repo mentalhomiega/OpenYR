@@ -475,6 +475,70 @@ bool Step_Audit(Rml::Context * context, UIStepType const & step, long long)
 
 
 
+// Tells whether an element holds text of its own, as opposed to only holding other elements.
+bool Has_Own_Text(Rml::Element * element)
+{
+	for (int child = 0; child < element->GetNumChildren(); child++) {
+		if (element->GetChild(child)->GetTagName() == "#text") {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+// Logs an AUTOTEST overflow line for each visible element with text of its own whose content reaches outside its box, and returns how many
+// there were. Scroll bars, sliders and boxes that scroll or clip their content are left out, since they overflow by design.
+int Log_Overflow_Element(Rml::Element * element, float dp, std::string const & screen)
+{
+	if (!element->IsVisible()) {
+		return(0);
+	}
+	std::string const tag = element->GetTagName();
+	if (tag.find("scrollbar") == 0 || tag.find("slider") == 0 || tag.find("select") == 0) {
+		return(0);
+	}
+
+	Rml::Style::Overflow const overflow = element->GetComputedValues().overflow_x();
+	int count = 0;
+	if (overflow == Rml::Style::Overflow::Visible && Has_Own_Text(element)) {
+		float const wide = element->GetScrollWidth() - element->GetClientWidth();
+		float const high = element->GetScrollHeight() - element->GetClientHeight();
+		if (wide > 1.0f || high > 1.0f) {
+			Rml::Vector2f const size = element->GetBox().GetSize(Rml::BoxArea::Border);
+			DebugString("AUTOTEST overflow %s <%s>%s%s box %.1fx%.1f over %.1f,%.1f \"%s\"\n", screen.c_str(), tag.c_str(),
+				element->GetId().empty() ? "" : "#", element->GetId().c_str(), size.x / dp, size.y / dp, std::max(wide, 0.0f) / dp,
+				std::max(high, 0.0f) / dp, Plain_Text(element).substr(0, 40).c_str());
+			count++;
+		}
+	}
+	if (overflow == Rml::Style::Overflow::Visible) {
+		for (int child = 0; child < element->GetNumChildren(); child++) {
+			count += Log_Overflow_Element(element->GetChild(child), dp, screen);
+		}
+	}
+	return(count);
+}
+
+
+// "overflow <name>" logs an AUTOTEST overflow line for each element of the visible screens whose text reaches outside its box, then
+// AUTOTEST overflow total <count> with the name.
+bool Step_Overflow(Rml::Context * context, UIStepType const & step, long long)
+{
+	float const dp = context->GetDensityIndependentPixelRatio();
+	int count = 0;
+	for (int index = 0; index < context->GetNumDocuments(); index++) {
+		Rml::ElementDocument * document = context->GetDocument(index);
+		if (document != nullptr && document->IsVisible()) {
+			count += Log_Overflow_Element(document, dp, step.Argument);
+		}
+	}
+	DebugString("AUTOTEST overflow total %s %d\n", step.Argument.c_str(), count);
+	return(false);
+}
+
+
+
 bool Step_Box(Rml::Context * context, UIStepType const & step, long long)
 {
 	Rml::Element * element = Find_Element(context, step.Argument);
@@ -1345,6 +1409,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"ids", Step_Ids},
 		{"box", Step_Box},
 		{"audit", Step_Audit},
+		{"overflow", Step_Overflow},
 		{"click", Step_Click},
 		{"set", Step_Set},
 		{"pointer", Step_Pointer},

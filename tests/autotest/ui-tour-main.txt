@@ -1,25 +1,29 @@
 ; Walks the title menu, Single Player, Multiplayer and Options with its pages, logging a shot and the audit lines of each screen.
 ; The shot and screen names end in the style and size given by the caller in the file name; edit them with sed for each run.
 ; The CnCNet page reads the fixture folders cncnet-tour/install and cncnet-tour/copy (the copy holds only its marker, so the page reads Repair copy), never this PC's CnCNet install, remembered choice or copy. regress.py puts the checkout's folder in for <src>; a run by hand needs the path written out.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent60 -Script src-agent60/tests/autotest/ui-tour-main.txt -Menus -MenuStyle Modern -Settings "[Options]`nMenuTheme=Soviet`n[CnCNet]`nInstall=<src>\tests\autotest\cncnet-tour\install`nDestination=<src>\tests\autotest\cncnet-tour\copy" -Width 1920 -Height 1080 -Seconds 240 -Filter "AUTOTEST audit|UISCRIPT (waitfor|press|click)|no such"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent60 -Script src-agent60/tests/autotest/ui-tour-main.txt -Menus -MenuStyle Modern -Settings "[Options]`nMenuTheme=Soviet`n[CnCNet]`nInstall=<src>\tests\autotest\cncnet-tour\install`nDestination=<src>\tests\autotest\cncnet-tour\copy" -Width 1920 -Height 1080 -Seconds 240 -Filter "AUTOTEST (audit|overflow)|UISCRIPT (waitfor|press|click)|no such"
 ui waitfor backdrop
 ui wait 2500
 ui shot TOUR-title
 ui audit title
+ui overflow title
 ui press Single Player
 ui wait 1500
 ui shot TOUR-single
 ui audit single
+ui overflow single
 ui press Back
 ui wait 1200
 ui press Multiplayer
 ui wait 1500
 ui shot TOUR-multi
 ui audit multi
+ui overflow multi
 ui press CnCNet client
 ui wait 2500
 ui shot TOUR-cncnet
 ui audit cncnet
+ui overflow cncnet
 ui press OK
 ui wait 1500
 ui press Back
@@ -28,40 +32,50 @@ ui press Options
 ui wait 1500
 ui shot TOUR-options
 ui audit options
+ui overflow options
 ui click tab-game
 ui wait 1000
 ui shot TOUR-opt-game
 ui audit opt-game
+ui overflow opt-game
 ui click tab-display
 ui wait 1000
 ui shot TOUR-opt-display
 ui audit opt-display
+ui overflow opt-display
 ui click tab-graphics
 ui wait 1000
 ui shot TOUR-opt-graphics
 ui audit opt-graphics
+ui overflow opt-graphics
 ui click tab-audio
 ui wait 1000
 ui shot TOUR-opt-audio
 ui audit opt-audio
+ui overflow opt-audio
 ui click tab-keyboard
 ui wait 1000
 ui shot TOUR-opt-keyboard
 ui audit opt-keyboard
+ui overflow opt-keyboard
 ui click tab-accessibility
 ui wait 1000
 ui shot TOUR-opt-access
 ui audit opt-access
+ui overflow opt-access
 ui click tab-interface
 ui wait 1000
 ui shot TOUR-opt-interface
 ui audit opt-interface
+ui overflow opt-interface
 ui click tab-performance
 ui wait 1000
 ui shot TOUR-opt-performance
 ui audit opt-performance
+ui overflow opt-performance
 ui click tab-mods
 ui wait 1000
 ui shot TOUR-opt-mods
 ui audit opt-mods
+ui overflow opt-mods
 ui quit

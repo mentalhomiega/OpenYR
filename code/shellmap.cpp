@@ -332,36 +332,51 @@ int Pick_Fitting(std::vector<int> & choices)
 }
 
 
+// The index of the listed map with this file name, or -1 when the map list does not have it.
+int Find_Listed_Map(char const * file)
+{
+	for (int index = 0; index < Session.Scenarios.Count(); index++) {
+		if (stricmp(Session.Scenarios[index]->Get_Filename(), file) == 0) {
+			return(index);
+		}
+	}
+	return(-1);
+}
+
+
+// Takes the map [MenuBattle] Map= names. A name the map list lacks, as with a map only a mod lists, is logged and the
+// battle takes an official map instead.
 int Pick_Map(int & starts)
 {
 	char forced[_MAX_PATH] = "";
 	ConfigINI.Get_String("MenuBattle", "Map", "", forced, sizeof(forced));
 
+	int forced_index = -1;
+	if (forced[0] != '\0') {
+		forced_index = Find_Listed_Map(forced);
+		if (forced_index < 0) {
+			DebugString("Menu battle: %s is not in the map list, so an official map is used\n", forced);
+		}
+	}
+
 	std::vector<int> choices;
-	for (int index = 0; index < Session.Scenarios.Count(); index++) {
-		MultiMission * mission = Session.Scenarios[index];
-		char const * file = mission->Get_Filename();
-		if (stricmp(file, RANDOM_MAP_FILE_NAME) == 0) {
-			continue;
-		}
-		if (forced[0] != '\0') {
-			if (stricmp(file, forced) == 0) {
-				choices.assign(1, index);
-				break;
+	if (forced_index >= 0) {
+		choices.assign(1, forced_index);
+	} else {
+		for (int index = 0; index < Session.Scenarios.Count(); index++) {
+			MultiMission * mission = Session.Scenarios[index];
+			if (stricmp(mission->Get_Filename(), RANDOM_MAP_FILE_NAME) == 0 || !mission->Get_Official()) {
+				continue;
 			}
-			continue;
+			choices.push_back(index);
 		}
-		if (!mission->Get_Official()) {
-			continue;
-		}
-		choices.push_back(index);
 	}
 
 	if (choices.empty()) {
 		return(-1);
 	}
 
-	int const index = forced[0] != '\0' ? choices.front() : Pick_Fitting(choices);
+	int const index = forced_index >= 0 ? choices.front() : Pick_Fitting(choices);
 	if (index < 0) {
 		return(-1);
 	}

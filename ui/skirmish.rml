@@ -128,7 +128,7 @@
 				<surface id="colorfield"/>
 				<span id="field-marker" data-attr-style="pickstyle"><span id="field-marker-core"></span></span>
 				<div id="picker-side">
-					<input type="range" id="picker-value" min="96" max="255" data-attr-value="pickvalue" data-event-change="queue('pickvalue', ev.value)"/>
+					<input type="range" id="picker-value" min="96" max="255" data-attr-value="351 - pickvalue" data-event-change="queue('pickvalue', 351 - ev.value)" desc="Brightness of the colour. Bright is at the top."/>
 					<span class="chip big" id="picker-chip" style="background-color: #000000"></span>
 				</div>
 				<div id="picker-info">
@@ -140,11 +140,11 @@
 				</div>
 			</div>
 			<div id="presets" class="grid">
-				<button class="preset" data-for="preset : pickpresets" data-class-taken="preset.taken" data-style-background-color="preset.color" data-style-color="preset.textcolor" data-event-click="queue('pickpreset', preset.value)">{{preset.caption}}</button>
+				<button class="preset" data-for="preset : pickpresets" data-class-taken="preset.taken" data-class-wraps="preset.wraps" data-style-background-color="preset.color" data-style-color="preset.textcolor" data-event-click="queue('pickpreset', preset.value)">{{preset.caption}}</button>
 			</div>
 			<span id="picker-notice">{{picknotice}}</span>
 			<div id="picker-buttons">
-				<button id="picker-use" class="big primary" data-event-click="queue('pickok')">Use this color</button>
+				<button id="picker-use" class="big primary" data-event-click="queue('pickok')">[[TXT_OK]]</button>
 				<button id="picker-back" class="big" data-event-click="queue('pickcancel')">[[TXT_CANCEL]]</button>
 			</div>
 		</div>

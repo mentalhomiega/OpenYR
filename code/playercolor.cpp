@@ -37,9 +37,9 @@ PlayerColorPreset const PRESETS[] = {
 	{"Dark grey", -1, 0x404040},
 	{"Light pink", -1, 0xFFAAD2},
 	{"Deep purple", -1, 0x5A1478},
-	{"Teal", -1, 0x008080},
-	{"Lime", -1, 0x96E61E},
-	{"Brown", -1, 0x78461E},
+	{"Dark teal", -1, 0x008080},
+	{"Chartreuse", -1, 0x96E61E},
+	{"Dark brown", -1, 0x78461E},
 	{"Safe blue", -1, 0x0072B2},
 	{"Safe orange", -1, 0xE69F00},
 	{"Safe sky blue", -1, 0x56B4E9},
@@ -218,6 +218,22 @@ RGBClass Player_Color_Preview(unsigned int packed)
 }
 
 
+namespace
+{
+
+/// The CIELAB Delta E 1976 between two colors as one view sees them.
+double View_Distance(RGBClass const & first, RGBClass const & second, Matrix3 const & view)
+{
+	double a[3];
+	double b[3];
+	To_Lab(first, view, a);
+	To_Lab(second, view, b);
+	return(std::sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2])));
+}
+
+}
+
+
 /// <summary>
 /// Measures how far apart two colors look to a viewer.
 /// The distance is the CIELAB Delta E 1976 between the colors, taken as seen with normal,
@@ -231,15 +247,19 @@ double Player_Color_Distance(RGBClass const & first, RGBClass const & second)
 {
 	double smallest = 1000000.0;
 	for (Matrix3 const & view : VIEWS) {
-		double a[3];
-		double b[3];
-		To_Lab(first, view, a);
-		To_Lab(second, view, b);
-
-		double const sum = (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]);
-		smallest = std::min(smallest, std::sqrt(sum));
+		smallest = std::min(smallest, View_Distance(first, second, view));
 	}
 	return(smallest);
+}
+
+
+/// <summary>
+/// Measures how far apart two colors look to a viewer with normal color vision, as the CIELAB
+/// Delta E 1976. Use it to name the nearest color; Player_Color_Distance is for telling seats apart.
+/// </summary>
+double Player_Color_Look_Distance(RGBClass const & first, RGBClass const & second)
+{
+	return(View_Distance(first, second, VIEWS[0]));
 }
 
 

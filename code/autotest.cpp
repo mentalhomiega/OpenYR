@@ -82,6 +82,7 @@
 #include "dbgprint.h"
 #include "event.h"
 #include "globals.h"
+#include "ui/hud/uihud.h"
 #include "loadscreen.h"
 #include "png.h"
 #include "goptions.h"
@@ -12272,7 +12273,7 @@ void AutoTest_Score_Shown(void)
 	if (!Active) {
 		return;
 	}
-	DebugString("AUTOTEST score screen shown frame %d\n", Frame);
+	DebugString("AUTOTEST score screen shown frame %d hud elements %d pointer %s\n", Frame, UIHud.Shown_Count(), MouseCursor->Is_Hidden() ? "hidden" : "shown");
 	Execute_Command("ScreenCapture");
 	Video_Present();
 }

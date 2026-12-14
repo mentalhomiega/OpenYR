@@ -69,6 +69,7 @@ HSVClass Player_Color_Unpack(unsigned int packed);
 RGBClass Player_Color_Preview(unsigned int packed);
 
 double Player_Color_Distance(RGBClass const & first, RGBClass const & second);
+double Player_Color_Look_Distance(RGBClass const & first, RGBClass const & second);
 bool Player_Color_Too_Close(RGBClass const & first, RGBClass const & second);
 
 HSVClass Player_Ramp_Entry(HSVClass const & base, int index);

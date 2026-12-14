@@ -37,6 +37,7 @@
 #include "stats.h"
 #include "surface.h"
 #include "theme.h"
+#include "ui/hud/uihud.h"
 
 #include "color.hh"
 
@@ -282,6 +283,7 @@ bool MultiScore::Multi_Presentation(void)
 	}
 
 	if (Init() == true) {
+		UIHudSuspendClass const hud_suspended;
 		Keyboard->Clear();
 		Call_Back();
 		MouseCursor->Release_Mouse();

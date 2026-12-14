@@ -30,6 +30,7 @@ bool UI_Register_Color_Structs(Rml::DataModelConstructor & model)
 	preset.RegisterMember("textcolor", &UIColorPresetOption::TextColor);
 	preset.RegisterMember("taken", &UIColorPresetOption::Taken);
 	preset.RegisterMember("caption", &UIColorPresetOption::Caption);
+	preset.RegisterMember("wraps", &UIColorPresetOption::Wraps);
 	Rml::StructHandle<UIColorRampStep> step = model.RegisterStruct<UIColorRampStep>();
 	if (!step) {
 		return(false);
@@ -94,6 +95,17 @@ void UIColorPickViewClass::Show_Picker(UIColorPickState const & picker)
 	if (chip != nullptr && picker.Swatch != ShownSwatch) {
 		chip->SetProperty("background-color", picker.Swatch);
 		ShownSwatch = picker.Swatch;
+	}
+	Rml::Element * strip = Document() != nullptr ? Document()->GetElementById("picker-value") : nullptr;
+	if (strip != nullptr) {
+		// The brightness strip shades the chosen hue and saturation from full brightness at the top to the lowest allowed at the bottom.
+		HSVClass const bright((unsigned char)picker.Hue, (unsigned char)picker.Saturation, 255);
+		HSVClass const dark((unsigned char)picker.Hue, (unsigned char)picker.Saturation, PLAYER_COLOR_MIN_VALUE);
+		std::string const gradient = "vertical-gradient(" + UI_Color_CSS(RGBClass(bright)) + " " + UI_Color_CSS(RGBClass(dark)) + ")";
+		if (gradient != ShownStrip) {
+			strip->SetProperty("decorator", gradient);
+			ShownStrip = gradient;
+		}
 	}
 	if (picker.Generation == PickerShown || Document() == nullptr) {
 		return;
