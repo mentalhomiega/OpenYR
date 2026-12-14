@@ -687,7 +687,6 @@ void Test_Worker()
 	}
 	Check(ended.load(), "dropping a worker waits for its job");
 }
-}
 
 }
 
