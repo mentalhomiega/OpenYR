@@ -365,6 +365,9 @@ class MapClass: public GScreenClass
 		/*
 		 * Fog and shroud
 		 */
+		bool Is_Cloaked(Coord const & coord, HouseClass const * house) const;
+		bool Is_Cloaked(Cell const & cell, HouseClass const * house) const;
+		bool Is_Sensed(Coord const & coord, HouseClass const * house) const;
 		bool Is_Shrouded(Coord const & coord);
 		bool Is_Shrouded(Coord const & coord, HouseClass const * house);
 		std::optional<bool> Is_Shrouded_By_Filter(Coord const & coord);
@@ -667,10 +670,29 @@ inline void Invalidate_Shroud_Filter(void)
 
 void Note_Cell_Mapping(CellClass const & cell);
 
+// Cell mark filter for MapClass::Is_Cloaked and Is_Sensed. A clear bit in CellCloakBits means the map holds a cell at
+// that slot and no house cloaks it; a clear bit in CellSensorBits means the same for sensing. A set bit says nothing:
+// the cell must be read. Any code that changes the CloakCount or SensorCount of a cell must call Note_Cell_Cloak or
+// Note_Cell_Sensor for it, or Invalidate_Cell_Marks after changing many. Invalidate_Cell_Occupancy invalidates this
+// filter too. OPENYR_CELL_MARK_CHECK=1 reads the cell behind every answer of the filter and logs
+// "CELL MARK CHECK DIFFERENCE" when it says otherwise.
+extern unsigned CellCloakBits[MAP_CELL_TOTAL / 32];
+extern unsigned CellSensorBits[MAP_CELL_TOTAL / 32];
+extern bool IsCellMarkFilterStale;
+
+inline void Invalidate_Cell_Marks(void)
+{
+	IsCellMarkFilterStale = true;
+}
+
+void Note_Cell_Cloak(CellClass const & cell);
+void Note_Cell_Sensor(CellClass const & cell);
+
 inline void Invalidate_Cell_Occupancy(void)
 {
 	IsCellOccupancyStale = true;
 	IsShroudFilterStale = true;
+	IsCellMarkFilterStale = true;
 }
 
 inline void Note_Cell_Occupied(Cell const & cell)

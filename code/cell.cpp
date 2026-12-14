@@ -4546,6 +4546,9 @@ void CellClass::Serialize(SaveStreamClass & stream)
 	}
 	stream.Serialize(CloakCount);
 	stream.Serialize(SensorCount);
+	if (stream.Is_Loading()) {
+		Invalidate_Cell_Marks();
+	}
 	stream.Serialize(DisguiseSensorCount);
 	stream.Serialize(OccupiedBy);
 	stream.Serialize(OccupyHeightsCoveringMe);
@@ -6264,6 +6267,24 @@ bool CellClass::Is_Cloaked(HouseClass const * house) const
 
 
 /// <summary>
+/// Determines if any house has cloaked this cell.
+/// </summary>
+bool CellClass::Is_Cloaked_By_Any(void) const
+{
+	return(CloakCount.Any_Of([](std::uint16_t count) {return(count != 0);}));
+}
+
+
+/// <summary>
+/// Determines if any house has a sensor covering this cell.
+/// </summary>
+bool CellClass::Is_Sensed_By_Any(void) const
+{
+	return(SensorCount.Any_Of([](std::int16_t count) {return(count > 0);}));
+}
+
+
+/// <summary>
 /// Determines if the house specified has a sensor covering this cell.
 /// A count below zero does not sense the cell.
 /// </summary>
@@ -6282,6 +6303,7 @@ bool CellClass::Add_Cloak(HouseClass const * house)
 {
 	bool const was_clear = CloakCount[house] == 0;
 	CloakCount[house] = 1;
+	Note_Cell_Cloak(*this);
 	return(was_clear);
 }
 
@@ -6294,6 +6316,7 @@ bool CellClass::Remove_Cloak(HouseClass const * house)
 {
 	bool const was_set = CloakCount[house] != 0;
 	CloakCount[house] = 0;
+	Note_Cell_Cloak(*this);
 	return(was_set);
 }
 
@@ -6305,7 +6328,9 @@ bool CellClass::Remove_Cloak(HouseClass const * house)
 /// <returns>bool; Was the cell not sensed by that house before?</returns>
 bool CellClass::Add_Sensor(HouseClass const * house)
 {
-	return(++SensorCount[house] == 1);
+	bool const first = ++SensorCount[house] == 1;
+	Note_Cell_Sensor(*this);
+	return(first);
 }
 
 
@@ -6316,7 +6341,9 @@ bool CellClass::Add_Sensor(HouseClass const * house)
 /// <returns>bool; Did the count reach zero?</returns>
 bool CellClass::Remove_Sensor(HouseClass const * house)
 {
-	return(--SensorCount[house] == 0);
+	bool const last = --SensorCount[house] == 0;
+	Note_Cell_Sensor(*this);
+	return(last);
 }
 
 

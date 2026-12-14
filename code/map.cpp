@@ -622,6 +622,142 @@ static std::optional<bool> Shroud_Filter_Is_Mapped(int slot)
 }
 
 
+unsigned CellCloakBits[MAP_CELL_TOTAL / 32];
+unsigned CellSensorBits[MAP_CELL_TOTAL / 32];
+bool IsCellMarkFilterStale = true;
+
+
+// Sets or clears the bit of a slot in one bitmap of the cell mark filter.
+static void Set_Cell_Mark_Bit(unsigned * bits, unsigned slot, bool marked)
+{
+	unsigned const bit = 1u << (slot & 31);
+	if (marked) {
+		bits[slot >> 5] |= bit;
+	} else {
+		bits[slot >> 5] &= ~bit;
+	}
+}
+
+
+/// <summary>
+/// Brings one bitmap of the cell mark filter up to date with a cell: its bit is set when the cell is marked, and
+/// when the map does not hold this cell at the slot of its location.
+/// </summary>
+static void Note_Cell_Mark(unsigned * bits, CellClass const & cell, bool marked)
+{
+	if (IsCellMarkFilterStale) {
+		return;
+	}
+	unsigned const slot = (unsigned)(cell.CellID.X + cell.CellID.Y * MAP_CELL_H);
+	if (slot < MAP_CELL_TOTAL) {
+		Set_Cell_Mark_Bit(bits, slot, marked || (int)slot >= Map.Array.Length() || Map.Array[slot] != &cell);
+	}
+}
+
+
+void Note_Cell_Cloak(CellClass const & cell)
+{
+	Note_Cell_Mark(CellCloakBits, cell, cell.Is_Cloaked_By_Any());
+}
+
+
+void Note_Cell_Sensor(CellClass const & cell)
+{
+	Note_Cell_Mark(CellSensorBits, cell, cell.Is_Sensed_By_Any());
+}
+
+
+/// <summary>
+/// Tells from one bitmap of the cell mark filter whether a location has a cell that no house has marked. The
+/// filter is made again first when something invalidated it.
+/// </summary>
+static bool Cell_Is_Unmarked(unsigned const * bits, int x, int y)
+{
+	if (IsCellMarkFilterStale) {
+		IsCellMarkFilterStale = false;
+		std::memset(CellCloakBits, 0xFF, sizeof(CellCloakBits));
+		std::memset(CellSensorBits, 0xFF, sizeof(CellSensorBits));
+		int const count = std::min<int>(Map.Array.Length(), MAP_CELL_TOTAL);
+		for (int slot = 0; slot < count; slot++) {
+			if (Map.Array[slot] != NULL) {
+				Note_Cell_Cloak(*Map.Array[slot]);
+				Note_Cell_Sensor(*Map.Array[slot]);
+			}
+		}
+	}
+	int const slot = x + y * MAP_CELL_H;
+	return(slot >= 0 && slot < MAP_CELL_TOTAL && (bits[slot >> 5] & (1u << (slot & 31))) == 0);
+}
+
+
+// Whether OPENYR_CELL_MARK_CHECK=1 has every answer of the cell mark filter compared with the cell.
+static bool Cell_Marks_Checked(void)
+{
+	static bool const checked = Environment_Is_Set("OPENYR_CELL_MARK_CHECK");
+	return(checked);
+}
+
+
+static void Log_Cell_Mark_Difference(char const * what, int x, int y)
+{
+	DebugString("CELL MARK CHECK DIFFERENCE %s at %d,%d frame %d\n", what, x, y, Frame);
+}
+
+
+/// <summary>
+/// Determines if the house has cloaked the cell of a coordinate, as (*this)[coord].Is_Cloaked(house) does. The
+/// cell is read only when the cell mark filter does not know it to be uncloaked.
+/// </summary>
+bool MapClass::Is_Cloaked(Coord const & coord, HouseClass const * house) const
+{
+	int const x = coord.X / CELL_LEPTON_W;
+	int const y = coord.Y / CELL_LEPTON_H;
+	bool const unmarked = Cell_Is_Unmarked(CellCloakBits, x, y);
+	if (unmarked && !Cell_Marks_Checked()) {
+		return(false);
+	}
+	bool const cloaked = (*this)[coord].Is_Cloaked(house);
+	if (unmarked && cloaked) {
+		Log_Cell_Mark_Difference("cloak", x, y);
+	}
+	return(cloaked);
+}
+
+
+bool MapClass::Is_Cloaked(Cell const & cell, HouseClass const * house) const
+{
+	bool const unmarked = Cell_Is_Unmarked(CellCloakBits, cell.X, cell.Y);
+	if (unmarked && !Cell_Marks_Checked()) {
+		return(false);
+	}
+	bool const cloaked = (*this)[cell].Is_Cloaked(house);
+	if (unmarked && cloaked) {
+		Log_Cell_Mark_Difference("cloak", cell.X, cell.Y);
+	}
+	return(cloaked);
+}
+
+
+/// <summary>
+/// Determines if the house senses the cell of a coordinate, as (*this)[coord].Is_Sensed(house) does. The cell is
+/// read only when the cell mark filter does not know it to be unsensed.
+/// </summary>
+bool MapClass::Is_Sensed(Coord const & coord, HouseClass const * house) const
+{
+	int const x = coord.X / CELL_LEPTON_W;
+	int const y = coord.Y / CELL_LEPTON_H;
+	bool const unmarked = Cell_Is_Unmarked(CellSensorBits, x, y);
+	if (unmarked && !Cell_Marks_Checked()) {
+		return(false);
+	}
+	bool const sensed = (*this)[coord].Is_Sensed(house);
+	if (unmarked && sensed) {
+		Log_Cell_Mark_Difference("sensor", x, y);
+	}
+	return(sensed);
+}
+
+
 /// <summary>
 /// Puts back the off-map cell's location as game logic last left it. Call it at the start of
 /// each frame's logic: the view's lookups between frames move that cell, and logic that keeps

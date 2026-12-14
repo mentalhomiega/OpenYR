@@ -599,6 +599,8 @@ class CellClass : public AbstractClass
 		virtual Coord As_Coord(void) const override;
 
 		bool Is_Cloaked(HouseClass const * house) const;
+		bool Is_Cloaked_By_Any(void) const;
+		bool Is_Sensed_By_Any(void) const;
 		bool Is_Covered(void) const;
 		bool Is_Sensed(HouseClass const * house) const;
 		bool Add_Cloak(HouseClass const * house);

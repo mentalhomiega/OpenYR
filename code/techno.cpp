@@ -2706,7 +2706,7 @@ bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int r
 	**	If the object is cloaked, then it isn't a legal target.
 	*/
 	if (object->Cloak == CLOAKED) {
-		if (!Map[object->Center_Coord()].Is_Sensed(House) && House != object->House) {
+		if (!Map.Is_Sensed(object->Center_Coord(), House) && House != object->House) {
 			return(false);
 		}
 	}
@@ -4663,13 +4663,13 @@ void TechnoClass::AI(void)
 	Cloaking_AI();
 
 	if (Cloak == UNCLOAKED) {
-		if (Map[Center_Coord()].Is_Cloaked(House)) {
+		if (Map.Is_Cloaked(Center_Coord(), House)) {
 			Try_To_Cloak();
 		}
 	}
 
 	if (Cloak == CLOAKED) {
-		if (!Map[Center_Coord()].Is_Cloaked(House)) {
+		if (!Map.Is_Cloaked(Center_Coord(), House)) {
 			Try_To_Cloak();
 		}
 	}
@@ -5019,9 +5019,9 @@ bool TechnoClass::Should_Uncloak(void) const
 		return(true);
 	}
 	if (Is_Self_Cloak_Blocked()) {
-		return(!Map[Center_Coord().As_Cell()].Is_Cloaked(House));
+		return(!Map.Is_Cloaked(Center_Coord().As_Cell(), House));
 	}
-	bool cloaked = Map[Center_Coord().As_Cell()].Is_Cloaked(House);
+	bool cloaked = Map.Is_Cloaked(Center_Coord().As_Cell(), House);
 	if (!(Is_Allowed_To_Recloak() || IsCloakable) || Is_Cloak_Suppressed()) {
 		if (Has_Ability(ABILITY_CLOAK)) return(false);
 		if (!cloaked) return(true);
@@ -5051,7 +5051,7 @@ bool TechnoClass::Is_Ready_To_Cloak(void) const
 	if (!TClass->IsCloakAllowed) {
 		return(false);
 	}
-	if (Is_Self_Cloak_Blocked() && !Map[Center_Coord().As_Cell()].Is_Cloaked(House)) {
+	if (Is_Self_Cloak_Blocked() && !Map.Is_Cloaked(Center_Coord().As_Cell(), House)) {
 		return(false);
 	}
 
@@ -5059,7 +5059,7 @@ bool TechnoClass::Is_Ready_To_Cloak(void) const
 	**	If the object cannot recloak, then it certainly is not allowed to start.
 	*/
 	if (!Is_Allowed_To_Recloak() && !Has_Ability(ABILITY_CLOAK)) {
-		if (!Map[Center_Coord().As_Cell()].Is_Cloaked(House) && !IsCloakable) {
+		if (!Map.Is_Cloaked(Center_Coord().As_Cell(), House) && !IsCloakable) {
 			return(false);
 		}
 	}
@@ -14442,8 +14442,7 @@ bool TechnoClass::Is_Sensed_By_Player(void) const
 		if (Session.ObiWan) {
 			return(true);
 		}
-		CellClass * cptr = &Map[Center_Coord()];
-		return(cptr->Is_Sensed(PlayerPtr));
+		return(Map.Is_Sensed(Center_Coord(), PlayerPtr));
 	}
 	return(false);
 }
@@ -14457,8 +14456,7 @@ bool TechnoClass::Is_Sensed_By_Player(void) const
 bool TechnoClass::Is_Sensed_By_House(HouseClass const * house) const
 {
 	if (house != NULL) {
-		CellClass * cptr = &Map[Center_Coord()];
-		return(cptr->Is_Sensed(house));
+		return(Map.Is_Sensed(Center_Coord(), house));
 	}
 	return(false);
 }
