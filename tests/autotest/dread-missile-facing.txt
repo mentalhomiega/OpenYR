@@ -1,0 +1,55 @@
+; A Dreadnought (DRED) on the XMP08T2 lake at 66,62 is turned west and strikes a pillbox (GAPILL) 18 cells south of it at
+; 66,80; a V3 launcher at 100,80 facing west strikes a tank 8 cells west. A missile flies along its own facing and pitch
+; (gamemd 0x662E16), and it keeps its launcher's facing until the cruise turns it to the target (0x6622C0, state 4).
+; So a Dreadnought missile launched while the ship faces west climbs westward (X falls, Y stays) for about three cells, then
+; turns toward the pillbox at its ROT at cruise height and hits it. Before the fix it slid south from the first frame of the
+; climb while its nose pointed west. The rocket lines give each missile's coordinate in leptons; the windowshots show the
+; missile, its trail, its takeoff smoke and its ground shadow.
+; Expected: both DMISL rocket lines keep Y within 100 of the launch value until frame 212; "Rocket: DMISL explodes at 66,80" twice;
+; "Rocket: V3ROCKET explodes at 92,80"; no Exception line.
+; Run: scripts/run_autotest.ps1 -Build agentNN -Script src-agentNN/tests/autotest/dread-missile-facing.txt -Map XMP08T2.MAP -Seconds 120 -Width 2560 -Height 1440 -Filter "AUTOTEST   rocket|Rocket: |Exception"
+10 command CenterBase
+30 reveal
+40 own DRED 66 62
+41 face 192 66 62
+42 own V3 100 80
+43 face 192 100 80
+44 neutral HTNK 92 80
+50 spawn GAPILL 66 80
+55 view 66 66
+60 strike DRED 66 80
+60 strike V3 92 80
+100 rocket DMISL
+130 rocket DMISL
+130 windowshot dread-facing-tilt
+150 rocket DMISL
+156 rocket DMISL
+160 rocket DMISL
+160 windowshot dread-facing-takeoff
+164 rocket DMISL
+168 rocket DMISL
+172 rocket DMISL
+172 windowshot dread-facing-climb
+176 rocket DMISL
+180 rocket DMISL
+184 rocket DMISL
+184 windowshot dread-facing-climb2
+188 rocket DMISL
+192 rocket DMISL
+196 rocket DMISL
+196 windowshot dread-facing-cruise
+200 rocket DMISL
+204 rocket DMISL
+208 rocket DMISL
+208 windowshot dread-facing-cruise2
+212 rocket DMISL
+216 rocket DMISL
+220 rocket DMISL
+220 windowshot dread-facing-dive
+224 rocket DMISL
+228 rocket DMISL
+232 rocket DMISL
+240 rocket DMISL
+250 rocket DMISL
+260 rocket DMISL
+420 quit

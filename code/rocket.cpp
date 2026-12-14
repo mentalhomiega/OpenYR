@@ -129,7 +129,8 @@ void RocketLocomotionClass::Stop_Moving(void)
 
 LayerType RocketLocomotionClass::In_Which_Layer(void)
 {
-	return(LAYER_TOP);
+	// gamemd's rocket locomotor answers the air layer (0x663460).
+	return(LAYER_AIR);
 }
 
 
@@ -138,7 +139,7 @@ Matrix3D RocketLocomotionClass::Build_Draw_Matrix(int * key, bool matrix)
 	Matrix3D mtx;
 	mtx.Make_Identity();
 	if (matrix) {
-		mtx.Rotate_Z(LinkedTo->SecondaryFacing.Current().As_Radian32());
+		mtx.Rotate_Z(LinkedTo->PrimaryFacing.Current().As_Radian32());
 		mtx.Rotate_Y(-CurrentPitch);
 	}
 	if (key != NULL) {
@@ -243,9 +244,10 @@ bool RocketLocomotionClass::Process(void)
 				CurrentPitch = float(angle * (1.0 - ratio) + rocket.PitchFinal * ratio * M_PI_2);
 			}
 			if (horizontal > 0.0) {
+				// The missile turns toward its target at its type's ROT; it does not snap round (gamemd 0x662CA2).
 				DirType const dir = Direction(position, DestinationCoord);
-				LinkedTo->PrimaryFacing.Set(dir);
-				LinkedTo->SecondaryFacing.Set(dir);
+				LinkedTo->PrimaryFacing.Set_Desired(dir);
+				LinkedTo->SecondaryFacing.Set_Desired(dir);
 			}
 			break;
 
@@ -278,17 +280,25 @@ bool RocketLocomotionClass::Process(void)
 
 
 /// <summary>
-/// Returns the point one body length ahead of the missile's centre along its facing and pitch, where it explodes
-/// (gamemd 0x663030 and 0x6620F0).
+/// Returns the point a distance ahead of the missile's centre along its body facing and pitch. gamemd works out both the
+/// nose and the next position this way, each axis truncated after the offset is added (0x661FE0 and 0x662E16).
+/// </summary>
+Coord RocketLocomotionClass::Ahead_Coord(int distance) const
+{
+	Coord const position = LinkedTo->Get_Coord();
+	int const flat = int(double(Gamemd_Cosine(CurrentPitch)) * distance);
+	Coord ahead = Move_Coord(position, LinkedTo->PrimaryFacing.Current(), flat);
+	ahead.Z = int(double(Gamemd_Sine(CurrentPitch)) * distance + position.Z);
+	return(ahead);
+}
+
+
+/// <summary>
+/// Returns the point one body length ahead of the missile's centre, where it explodes (gamemd 0x663030 and 0x6620F0).
 /// </summary>
 Coord RocketLocomotionClass::Nose_Coord(void) const
 {
-	int const length = Rocket_Settings(LinkedTo).BodyLength;
-	Coord const position = LinkedTo->Get_Coord();
-	int const flat = int(double(Gamemd_Cosine(CurrentPitch)) * length);
-	Coord nose = Move_Coord(position, LinkedTo->SecondaryFacing.Current(), flat);
-	nose.Z = int(double(Gamemd_Sine(CurrentPitch)) * length + position.Z);
-	return(nose);
+	return(Ahead_Coord(Rocket_Settings(LinkedTo).BodyLength));
 }
 
 
@@ -311,21 +321,13 @@ bool RocketLocomotionClass::Is_Impact_Due(void)
 }
 
 
+/// <summary>
+/// Moves the missile its whole-lepton speed ahead along its facing and pitch (gamemd 0x662E16). A climbing missile
+/// still faces the way its launcher did, so it flies that way until the cruise turns it toward its target.
+/// </summary>
 void RocketLocomotionClass::Move_Along(void)
 {
-	Coord const position = LinkedTo->Get_Coord();
-	double const dx = double(DestinationCoord.X - position.X);
-	double const dy = double(DestinationCoord.Y - position.Y);
-	double const horizontal = Sim_Hypot(dx, dy);
-	double const across = Sim_Cos(CurrentPitch) * CurrentSpeed;
-
-	Coord coord = position;
-	if (horizontal > 0.0) {
-		double const step = std::min(across, horizontal);
-		coord.X += int(dx / horizontal * step);
-		coord.Y += int(dy / horizontal * step);
-	}
-	coord.Z += int(Sim_Sin(CurrentPitch) * CurrentSpeed);
+	Coord const coord = Ahead_Coord(int(CurrentSpeed));
 
 	if (Map.In_Radar(coord.As_Cell())) {
 		LinkedTo->Mark(MARK_UP);
