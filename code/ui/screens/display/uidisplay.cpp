@@ -173,7 +173,6 @@ void UIDisplayPresenterClass::Reset_Page(void)
 		}
 		State.CursorScale = Index_Of(State.CursorScales, 0, State.CursorScale);
 		State.MenuTheme = Index_Of(State.MenuThemes, 0, State.MenuTheme);
-		State.MenuBattle = true;
 		State.SystemCursor = true;
 		State.Fullscreen = true;
 		State.VSync = true;
@@ -216,7 +215,6 @@ void UIDisplayPresenterClass::Reset_Page(void)
 		State.ColorBlindStrength = COLORBLIND_STRENGTH_MAX;
 		State.PlayerColors = Index_Of(State.PlayerColorChoices, 0, State.PlayerColors);
 		State.ScreenShake = true;
-		State.ScriptedCameraZoom = true;
 		State.ReduceMotion = false;
 		UI_Setting_Rows_Reset(State.AccessibilityRows);
 		Show_Colour_Preview();
@@ -294,9 +292,6 @@ void UIDisplayPresenterClass::Apply_Settings(void)
 	if (State.ScreenShake != Start.ScreenShake) {
 		Service.Set_Screen_Shake(State.ScreenShake);
 	}
-	if (State.ScriptedCameraZoom != Start.ScriptedCameraZoom) {
-		Service.Set_Scripted_Camera_Zoom(State.ScriptedCameraZoom);
-	}
 	if (State.ReduceMotion != Start.ReduceMotion) {
 		Service.Set_Reduce_Motion(State.ReduceMotion);
 	}
@@ -326,9 +321,6 @@ void UIDisplayPresenterClass::Apply_Settings(void)
 	}
 	if (Choice_Changed(State.MenuThemes, State.MenuTheme, Start.MenuTheme)) {
 		Service.Set_Menu_Theme(State.MenuThemes[State.MenuTheme].Value);
-	}
-	if (State.MenuBattle != Start.MenuBattle) {
-		Service.Set_Menu_Battle(State.MenuBattle);
 	}
 	if (Choice_Changed(State.Renderers, State.Renderer, Start.Renderer)) {
 		Service.Set_Renderer(State.Renderers[State.Renderer].Value);
@@ -407,12 +399,10 @@ const UIDisplayFlagIntentClass Flag_Intents[] = {
 	{ "bitmapfont", &UIDisplayState::BitmapSystemFont },
 	{ "showfps", &UIDisplayState::ShowFPS },
 	{ "screenshake", &UIDisplayState::ScreenShake },
-	{ "scriptedzoom", &UIDisplayState::ScriptedCameraZoom },
 	{ "reducemotion", &UIDisplayState::ReduceMotion },
 	{ "fullscreen", &UIDisplayState::Fullscreen },
 	{ "vsync", &UIDisplayState::VSync },
 	{ "integerscaling", &UIDisplayState::IntegerScaling },
-	{ "menubattle", &UIDisplayState::MenuBattle },
 };
 
 }
@@ -671,7 +661,6 @@ class UIDisplayViewClass : public UIRmlViewClass
 			Model.DirtyVariable("framerate");
 			Model.DirtyVariable("cursorscale");
 			Model.DirtyVariable("menutheme");
-			Model.DirtyVariable("menubattle");
 			Model.DirtyVariable("renderer");
 			Model.DirtyVariable("hdroutput");
 			Model.DirtyVariable("paperwhite");
@@ -680,7 +669,6 @@ class UIDisplayViewClass : public UIRmlViewClass
 			Model.DirtyVariable("colorblindmode");
 			Model.DirtyVariable("colorblindstrength");
 			Model.DirtyVariable("screenshake");
-			Model.DirtyVariable("scriptedzoom");
 			Model.DirtyVariable("reducemotion");
 			Update_Gamma_Label(Data.State);
 			Model.DirtyVariable("brightness");
@@ -749,7 +737,6 @@ class UIDisplayViewClass : public UIRmlViewClass
 				&& model.Bind("cursorscale", &state.CursorScale)
 				&& model.Bind("menuthemes", &state.MenuThemes)
 				&& model.Bind("menutheme", &state.MenuTheme)
-				&& model.Bind("menubattle", &state.MenuBattle)
 				&& model.Bind("renderers", &state.Renderers)
 				&& model.Bind("renderer", &state.Renderer)
 				&& model.Bind("hdroutputs", &state.HDROutputs)
@@ -764,7 +751,6 @@ class UIDisplayViewClass : public UIRmlViewClass
 				&& model.Bind("gamma", &state.Gamma)
 				&& model.Bind("gammalabel", &state.GammaLabel)
 				&& model.Bind("screenshake", &state.ScreenShake)
-				&& model.Bind("scriptedzoom", &state.ScriptedCameraZoom)
 				&& model.Bind("reducemotion", &state.ReduceMotion)
 				&& model.Bind("hdractive", &state.HDRActive)
 				&& model.Bind("hdroutputtip", &state.HDROutputTip)

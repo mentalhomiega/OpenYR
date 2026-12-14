@@ -18,7 +18,7 @@ when_omitted:
 
 The limiter acts only while the mix would pass its ceiling, reaches its lowest gain within 1.3 ms of a peak and recovers over about 0.2 s. It delays all sound by 1.3 ms. A mod can choose the mix for every player with [`SoundMix=`](/keys/soundmix/#scope-sounds) in its sound file, and that choice wins over this key.
 
-The Audio page shows the setting as the **Modern sound mix** switch. The mix changes only what the local player hears, never the game.
+The Debug tab of the settings (shown only while [Debug mode](/keys/debugmode/) is on) shows the setting as the **Modern sound mix** switch. The mix changes only what the local player hears, never the game.
 
 ```ini title="RA2MD.INI"
 [Audio]

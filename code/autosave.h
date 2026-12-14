@@ -22,14 +22,27 @@ class AutosaveClass
 		// One ring per kind of game. The client reads a slot back as a single digit.
 		static constexpr int SLOT_COUNT = 5;
 
+		// The frames in a second of the game at its normal speed.
+		static constexpr int NORMAL_FRAMES_PER_SECOND = 15;
+
 		enum class KindType {
 			Campaign,
 			Skirmish,
 		};
 
-		// An interval of zero or less turns automatic saves off.
+		// An interval of zero or less turns automatic saves off. Frames is what a launch file gives, shared by every
+		// machine of a network game. Seconds is the player's setting for a game of their own: real play time at the
+		// speed the game runs, so the game speed does not change it. Seconds takes the place of frames while it is set.
 		void Set_Interval(int frames);
+		void Set_Interval_Seconds(int seconds);
 		int Interval(void) const {return(IntervalFrames);}
+		int Interval_Seconds(void) const {return(IntervalSeconds);}
+
+		// Counts the play time that passed up to this frame, at the number of frames the game runs each second. Call it each frame.
+		void Tick(int frame, double frames_per_second);
+
+		// The whole seconds an interval of frames, as an older settings file wrote it, comes to at the game's normal 15 frames a second.
+		static int Seconds_From_Frames(int frames);
 
 		// Slots are counted from zero; one the ring does not hold starts the ring over.
 		void Seed_Slots(int campaign, int skirmish);
@@ -52,6 +65,9 @@ class AutosaveClass
 		static int Held_Slot(int slot);
 
 		int IntervalFrames = 0;
+		int IntervalSeconds = 0;
+		double PlaySeconds = 0.0;
+		int LastFrame = 0;
 		int NextFrame = -1;
 		bool IsArmed = false;
 		int CampaignSlot = 0;

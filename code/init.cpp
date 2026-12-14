@@ -510,7 +510,7 @@ int Init_Game(int , char * [])
 	*/
 	DebugString("Reading Game Settings\n");
 	Options.Load_Settings();
-	SaveManager.Autosave.Set_Interval(Options.AutoSaveInterval);
+	SaveManager.Autosave.Set_Interval_Seconds(Options.AutoSaveSeconds);
 	Startup_Mark("heaps, threads and settings");
 
 	/*

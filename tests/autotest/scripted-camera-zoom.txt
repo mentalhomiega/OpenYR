@@ -1,10 +1,10 @@
 ; Scripted camera zoom with the option on (the default). Waypoint 0 is cell 52,97 on the default skirmish map.
 ; The view starts at cell 30,30 and the player zooms out to the minimum. LOCK_INPUT (action 46) saves that zoom and
 ; zooms to the scene height (900 map pixels tall), CENTER_VIEWPOINT (action 48) scrolls to the waypoint while locked, and a
-; wheel step is ignored. UNLOCK_INPUT (action 47) sets back the saved zoom. A wheel step with input free still works.
+; wheel step is ignored. UNLOCK_INPUT (action 47) ends the scene and the view stays at the scene zoom (the scriptzoom after it shows 900 tall again, with the lock logged as 0). A wheel step with input free still works.
 ; A JUMP_CAMERA (action 112) and a CENTER_VIEWPOINT with input free set the scene zoom and keep it. A second LOCK_INPUT
-; while locked keeps the first saved zoom, ZOOM_OUT (action 50) while locked does not restore, and the chronoshift effect
-; locks, zooms and restores.
+; while locked keeps the first saved zoom, ZOOM_OUT (action 50) while locked ends nothing, and the chronoshift effect
+; locks, zooms and leaves the scene zoom.
 ; The scriptzoom lines log the zoom on screen, the map pixels the view shows (the scene zoom shows 900 tall) and the view centre.
 ; Run: scripts/run_autotest.ps1 -Build agent14 -Script src-agent14/tests/autotest/scripted-camera-zoom.txt -Width 1920 -Height 1080 -Seconds 120 -ShotDir "E:\Claude ra2 decomp\scratch-agent\scripted-camera-zoom\shots-1920" -Filter "AUTOTEST +(scriptzoom|scriptedzoom|zoom|trigaction|wheel|chrono)|Exception" -Settings "[Options]`nDebugMode=yes"
 1 glideclock

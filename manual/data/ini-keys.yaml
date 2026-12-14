@@ -7172,6 +7172,24 @@ AutoSaveInterval:
       source: code/options.cpp
       guard: null
     level: OptionsClass
+AutoSaveSeconds:
+  key: AutoSaveSeconds
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '720'
+      declared_in: OptionsClass
+      member: AutoSaveSeconds
+      source: code/options.cpp
+      guard: null
+    level: OptionsClass
 AutoScroll:
   key: AutoScroll
   scopes:

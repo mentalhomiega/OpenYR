@@ -26,7 +26,9 @@
 enum class SettingCondition
 {
 	NONE,
-	MODERN_INTERFACE
+	MODERN_INTERFACE,
+	// A mod's sound INI sets the sound mix, so the player's choice does not apply.
+	SOUND_MIX_FREE
 };
 
 
@@ -90,6 +92,9 @@ struct SettingPage
 	char const * Id = nullptr;
 	// The text of the page's tab and of its button in the options menu.
 	char const * Label = nullptr;
+	// A page of settings for testing: the settings screen offers it only while Debug mode is on. Its rows keep their
+	// values, and Reset to defaults resets them, while it is hidden.
+	bool DebugOnly = false;
 };
 
 

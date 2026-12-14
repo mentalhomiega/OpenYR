@@ -1,15 +1,25 @@
 # Settings
 
-Settings are in the options screens (Settings in the modern menu style): the tabs Game, Display, Graphics, Audio, Keyboard, Accessibility, Performance and Mods. They are saved in `RA2MD.INI` in the user folder, or in the file `[Files] Settings=` in `OPENTS.INI` names. A change applies when the page is closed with OK, unless its tip says "Applies at the next start." Key bindings are in [KEYBINDS.md](KEYBINDS.md), and the mod list is described in [LAUNCHER.md](LAUNCHER.md#the-mod-picker).
+Settings are in the options screens (Settings in the modern menu style): the tabs Game, Display, Graphics, Audio, Keyboard, Accessibility, Performance, Debug (only in Debug mode) and Mods. They are saved in `RA2MD.INI` in the user folder, or in the file `[Files] Settings=` in `OPENTS.INI` names. A change applies when the page is closed with OK, unless its tip says "Applies at the next start." Key bindings are in [KEYBINDS.md](KEYBINDS.md), and the mod list is described in [LAUNCHER.md](LAUNCHER.md#the-mod-picker).
 
 ## Settings a player looks for
+
+The settings marked Debug are for testing. They are on the Debug tab, which shows only while Debug mode is on (Game tab). With Debug mode off the tab is hidden, the settings keep the values stored in `RA2MD.INI` (the defaults when none), and Reset to defaults on the Game, Display or Audio tab resets them. A mod can still set the ones that a mod key forces. The Debug page is a page of the registry marked `.DebugOnly`.
 
 | Setting | Tab | Key | Default |
 |---|---|---|---|
 | Show power and harvester counters | Game | `[Options] ShowSidebarCounters` | off |
-| Separate tab for support powers | Game | `[Options] SupportPowersTab` | on |
 | Record replays | Game | `[Options] RecordReplays` | off |
 | Debug mode (for testing) | Game | `[Options] DebugMode` | off |
+| Show defence range when selected | Debug | `[Options] ShowDefenceRange` | on in the modern interface, off in the classic |
+| Select combat units first | Debug | `[Options] CombatSelectionFirst` | on |
+| Flat building placement grid | Debug | `[Options] FlatPlacementGrid` | on |
+| Separate tab for support powers | Debug | `[Options] SupportPowersTab` | on |
+| Dark plates behind cameo labels | Debug | `[Options] CameoLabelPlates` | on |
+| Sort Sidebar | Debug | `[Options] SidebarSorting` | on |
+| Original game speeds | Debug | `[Options] ClassicGameSpeeds` | off |
+| Battle behind the menus | Debug | `[Options] MenuBattle` | on |
+| Modern sound mix | Debug | `[Audio] SoundMix` (`Modern` or `Classic`) | Modern |
 | Modern in-game interface | Graphics | `[Options] InterfaceStyle` (`Modern` or `Classic`) | Modern |
 | Classic menu art | Graphics | `[Options] MenuStyle` (`Modern` or `Classic`) | Modern |
 | Motion smoothing | Graphics | `[Video] RenderFrameRate` | Match display |
@@ -19,7 +29,6 @@ Settings are in the options screens (Settings in the modern menu style): the tab
 | Original game font | Graphics | `[Options] OriginalGameFont` | on |
 | Glyph fallback | Graphics | `[Options] GlyphFallback` | on |
 | Colour-blind mode and strength | Accessibility | `[Video] ColorBlindMode`, `ColorBlindStrength` | off |
-| Modern sound mix | Audio | `[Audio] SoundMix` (`Modern` or `Classic`) | Modern |
 | Lower effects under speech | Audio | `[Audio] DuckEffects` | on |
 | Lobby sounds | Audio | `[Audio] LobbySounds` | on |
 | Render on a separate thread, Use the fastest graphics card, Parallel path searches, Path search threads | Performance | `[Video] RenderThread`, `[Video] FastestGpu`, `[Options] ParallelPaths`, `[Options] PathThreads` | off, on, off, Auto |

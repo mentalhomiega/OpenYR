@@ -37,7 +37,7 @@ std::vector<UISettingsTabEntry> UI_Settings_Tab_Bar(std::span<SettingPage const>
 	for (int index = 0; index < (int)pages.size(); index++) {
 		int const tab = UI_Settings_Declared_Tab(index);
 		if ((offered & UI_Tab_Bit(tab)) != 0) {
-			bar.push_back({ tab, pages[index].Id, pages[index].Label });
+			bar.push_back({ tab, pages[index].Id, pages[index].Label, pages[index].DebugOnly });
 		}
 	}
 	if ((offered & UI_Tab_Bit(UI_TAB_MODS)) != 0) {
@@ -47,10 +47,11 @@ std::vector<UISettingsTabEntry> UI_Settings_Tab_Bar(std::span<SettingPage const>
 }
 
 
-UISettingsHostPresenterClass::UISettingsHostPresenterClass(std::vector<UISettingsPageClass> pages, std::vector<UIPresenterClass *> presenters, std::vector<UISettingsTabEntry> bar, UISettingsTab first) :
+UISettingsHostPresenterClass::UISettingsHostPresenterClass(std::vector<UISettingsPageClass> pages, std::vector<UIPresenterClass *> presenters, std::vector<UISettingsTabEntry> bar, UISettingsTab first, std::function<bool(void)> debug_on) :
 	Pages(std::move(pages)),
 	Presenters(std::move(presenters)),
-	Bar(std::move(bar))
+	Bar(std::move(bar)),
+	Debug_On(std::move(debug_on))
 {
 	unsigned offered = 0;
 	for (UISettingsTabEntry const & entry : Bar) {
@@ -104,6 +105,11 @@ void UISettingsHostPresenterClass::Drain(void)
 			Finish(presenter);
 		}
 	}
+
+	// Debug mode switched on or off on the Game page shows or hides the Debug tab at once.
+	if (Debug_On && Debug_On() != Debug_Shown && !Pages.empty()) {
+		Retab_Pages(Pages[Current].Tab);
+	}
 }
 
 
@@ -145,8 +151,15 @@ int UISettingsHostPresenterClass::Index_Of(UISettingsTab tab) const
 
 void UISettingsHostPresenterClass::Retab_Pages(UISettingsTab tab)
 {
+	Debug_Shown = !Debug_On || Debug_On();
+	std::vector<UISettingsTabEntry> shown;
+	for (UISettingsTabEntry const & entry : Bar) {
+		if (Debug_Shown || !entry.DebugOnly) {
+			shown.push_back(entry);
+		}
+	}
 	for (UISettingsPageClass const & page : Pages) {
-		page.View->Set_Tab((int)tab, Bar);
+		page.View->Set_Tab((int)tab, shown);
 	}
 }
 

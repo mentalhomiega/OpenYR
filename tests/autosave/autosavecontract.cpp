@@ -131,6 +131,33 @@ int main(void)
 	}
 
 	/*
+	 * An interval in seconds is play time: the speed the game runs at does not change it, and an older
+	 * settings file's frames come to seconds at the normal 15 frames a second.
+	 */
+	{
+		Check(AutosaveClass::Seconds_From_Frames(10800) == 720 && AutosaveClass::Seconds_From_Frames(5400) == 360
+				&& AutosaveClass::Seconds_From_Frames(21600) == 1440, "the old frame choices come to 360, 720 and 1440 seconds");
+		Check(AutosaveClass::Seconds_From_Frames(0) == 0 && AutosaveClass::Seconds_From_Frames(-3) == 0, "no frames, or less, is off");
+
+		AutosaveClass autosave;
+		autosave.Set_Interval_Seconds(60);
+		autosave.Schedule(0);
+		// Thirty seconds at 15 frames a second, then 29 at 60 frames a second: 59 seconds of play.
+		autosave.Tick(450, 15.0);
+		autosave.Tick(450 + 29 * 60, 60.0);
+		Check(!autosave.Is_Due(450 + 29 * 60), "59 seconds of play, at whatever speeds, is not yet due");
+		autosave.Tick(450 + 30 * 60, 60.0);
+		Check(autosave.Is_Due(450 + 30 * 60), "60 seconds of play is due");
+
+		autosave.Schedule(5000);
+		Check(!autosave.Is_Due(5000), "a save starts the count again");
+		autosave.Set_Interval_Seconds(0);
+		autosave.Set_Interval(100);
+		autosave.Schedule(5000);
+		Check(!autosave.Is_Due(5099) && autosave.Is_Due(5100), "with no seconds, a launch file's frames count as before");
+	}
+
+	/*
 	 * Multiplayer saves are numbered in the pattern the client lists.
 	 */
 	{

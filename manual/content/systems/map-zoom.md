@@ -44,18 +44,15 @@ The [`ScreenCapture`](/commands/screencapture/) command saves the zoomed map alo
 
 ## Scripted scenes
 
-A scripted scene zooms the map view to [`ScriptedCameraHeight`](/keys/scriptedcameraheight/) map pixels tall, 900 by default, so the view shows the same height of map on any screen. The scene zoom is not held to the player's zoom-out limit, only to the zoom the game allows at all (0.5, or 0.75 in multiplayer) and the map's visible area. The width follows the screen's aspect ratio. The change is made at once on the next frame, without the glide the wheel uses. Near the edge of the map the view slides to the nearest place the edge allows, as the wheel zoom does.
+A scripted scene zooms the map view to [`ScriptedCameraHeight`](/keys/scriptedcameraheight/) map pixels tall, 900 by default, so the view shows the same height of map on any screen. While it runs, the scene zoom is not held to the player's zoom-out limit, only to the zoom the game allows at all (0.5, or 0.75 in multiplayer) and the map's visible area. The width follows the screen's aspect ratio. The change is made at once on the next frame, without the glide the wheel uses. Near the edge of the map the view slides to the nearest place the edge allows, as the wheel zoom does.
 
 The scene zoom applies when a trigger action takes the input away (Lock input), moves the camera (Center Camera at Waypoint, Center (Jump) Camera at Waypoint, or Jump Camera Home), or starts the Chrono Screen Effect. A team mission that centers the viewpoint applies it as well.
 
-How the player's zoom comes back depends on whether the action took the input:
-
-- When the input is taken, the player's zoom is kept. It comes back when Unlock input runs, when the chronoshift effect that took the input ends, or when Zoom out runs with the input free. A second lock while the input is still taken keeps the first zoom.
-- When the camera moves with the input free, the scene zoom stays. Nothing comes back, and the player zooms by hand.
+The view stays at the scene zoom when the scene ends; the player's earlier zoom does not come back. A scene ends when Unlock input runs, when the chronoshift effect that took the input ends, or when Zoom out runs with the input free. After that the zoom is the player's own: a zoom further out than the player may reach, past the limit above, is set to the nearest zoom the limit allows, and Debug mode lifts the limit. The player zooms by hand from there. A camera move with the input free also leaves the scene zoom in place.
 
 While the input is taken, the mouse wheel does not zoom the map. The Zoom in trigger action is a separate effect and does not change the scene zoom.
 
-[`ScriptedCameraZoom=no`](/keys/scriptedcamerazoom/) turns the scene zoom off. A save game does not hold the player's zoom. A game loaded in a locked scene keeps the zoom on screen when control returns.
+[`ScriptedCameraZoom=no`](/keys/scriptedcamerazoom/) turns the scene zoom off. A save game does not hold the scene. A game loaded in a locked scene keeps the zoom on screen when control returns.
 
 ## The main menu battle
 

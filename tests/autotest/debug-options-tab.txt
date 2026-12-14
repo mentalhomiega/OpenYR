@@ -1,0 +1,38 @@
+; Options with Debug mode off has no Debug tab and shows none of the testing rows; ticking Debug mode adds the tab at once, and the rows are on it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent108/tests/autotest/debug-options-tab.txt -Build agent108 -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 90 -ShotDir <dir> -Settings "[Options]`r`nDebugMode=no" -Filter "AUTOTEST (shown|setting)|UISCRIPT|no such|Exception"
+; Expected: before the tick every `ui shown` step finds no visible element (no AUTOTEST shown line) and `ui click tab-debug` finds no tab; on the Debug tab every row logs `AUTOTEST shown switch-... 1`.
+ui waitfor backdrop
+ui wait 2000
+ui press Options
+ui wait 1500
+ui click tab-game
+ui wait 1500
+; Debug off: there is no Debug tab to click, and the rows are hidden
+ui click tab-debug
+ui shown switch-show-defence-range
+ui shown switch-combat-selection-first
+ui shown switch-flat-placement-grid
+ui shown switch-support-powers-tab
+ui shown switch-cameo-label-plates
+ui shown switch-sidebar-sorting
+ui shown switch-classic-game-speeds
+ui shown switch-menu-battle
+ui shown switch-sound-mix
+ui setting ShowDefenceRange CombatSelectionFirst FlatPlacementGrid SupportPowersTab CameoLabelPlates SidebarSorting ClassicGameSpeeds MenuBattle SoundMix
+ui shot debug-tab-off
+; Debug on: the tab appears while the page is open
+ui click debug-mode
+ui wait 1000
+ui click tab-debug
+ui wait 1500
+ui shown switch-show-defence-range
+ui shown switch-combat-selection-first
+ui shown switch-flat-placement-grid
+ui shown switch-support-powers-tab
+ui shown switch-cameo-label-plates
+ui shown switch-sidebar-sorting
+ui shown switch-classic-game-speeds
+ui shown switch-menu-battle
+ui shown switch-sound-mix
+ui shot debug-tab-on
+ui quit

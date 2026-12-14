@@ -12,6 +12,7 @@
 #include "globals.h"
 #include "goptions.h"
 #include "optionsettings.h"
+#include "voc.h"
 #include "ui/screens/settingspage/uisettingspage.h"
 #include "ui/uienginehost.h"
 #include "ui/uishell.h"
@@ -27,11 +28,20 @@ class UISettingsPageEngineServiceClass : public UISettingsPageServiceClass
 		virtual void Set_Declared_Settings(std::vector<UISettingRow> const & rows) override
 		{
 			UI_Setting_Rows_Apply(Option_Settings(), rows, Options);
+			// The sound mix and the battle behind the menus are rows here; the engine follows the mix at once.
+			Apply_Sound_Mix();
 		}
 
 		virtual bool Condition_Met(SettingCondition condition) override
 		{
-			return(condition != SettingCondition::MODERN_INTERFACE || Options.IsModernInterfaceChosen);
+			switch (condition) {
+				case SettingCondition::MODERN_INTERFACE:
+					return(Options.IsModernInterfaceChosen);
+				case SettingCondition::SOUND_MIX_FREE:
+					return(!Sound_Mix_Forced());
+				default:
+					return(true);
+			}
 		}
 };
 

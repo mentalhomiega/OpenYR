@@ -53,8 +53,9 @@ class UISettingsHostPresenterClass : public UIPresenterClass
 {
 	public:
 		// The presenters are the distinct presenters the pages use; a presenter shared by pages appears once.
-		// The bar lists the tabs the screen offers, in their order.
-		UISettingsHostPresenterClass(std::vector<UISettingsPageClass> pages, std::vector<UIPresenterClass *> presenters, std::vector<UISettingsTabEntry> bar, UISettingsTab first);
+		// The bar lists the tabs the screen offers, in their order. The tabs marked DebugOnly show only while debug_on says
+		// Debug mode is on, and follow it as it changes; with none given they always show.
+		UISettingsHostPresenterClass(std::vector<UISettingsPageClass> pages, std::vector<UIPresenterClass *> presenters, std::vector<UISettingsTabEntry> bar, UISettingsTab first, std::function<bool(void)> debug_on = nullptr);
 
 		virtual void Execute(UIIntent const & intent) override;
 		virtual void Refresh(void) override;
@@ -82,7 +83,10 @@ class UISettingsHostPresenterClass : public UIPresenterClass
 		std::vector<UISettingsPageClass> Pages;
 		std::vector<UIPresenterClass *> Presenters;
 		std::vector<UISettingsTabEntry> Bar;
+		std::function<bool(void)> Debug_On;
 		int Current = 0;
+		// Whether the bar last drawn had the DebugOnly tabs.
+		bool Debug_Shown = true;
 };
 
 

@@ -96,9 +96,9 @@ class UIGameControlsEngineServiceClass : public UIGameControlsServiceClass
 			Options.ShowHidden = on;
 		}
 
-		virtual void Set_Show_Defence_Range(bool on) override
+		virtual void Set_Scripted_Camera_Zoom(bool on) override
 		{
-			Options.ShowDefenceRange = on;
+			Options.ScriptedCameraZoom = on;
 		}
 
 		virtual void Set_Difficulty(int difficulty) override
@@ -116,34 +116,9 @@ class UIGameControlsEngineServiceClass : public UIGameControlsServiceClass
 			Options.AircraftBodyPick = on;
 		}
 
-		virtual void Set_Flat_Placement_Grid(bool on) override
-		{
-			Options.FlatPlacementGrid = on;
-		}
-
 		virtual void Set_Show_Sidebar_Counters(bool on) override
 		{
 			Options.ShowSidebarCounters = on;
-		}
-
-		virtual void Set_Support_Powers_Tab(bool on) override
-		{
-			Options.SupportPowersTab = on;
-		}
-
-		virtual void Set_Cameo_Label_Plates(bool on) override
-		{
-			Options.CameoLabelPlates = on;
-		}
-
-		virtual void Set_Combat_Selection_First(bool on) override
-		{
-			Options.CombatSelectionFirst = on;
-		}
-
-		virtual void Set_Sidebar_Sorting(bool on) override
-		{
-			Options.SidebarSorting = on;
 		}
 
 		virtual void Set_Debug_Mode(bool on) override
@@ -161,13 +136,13 @@ class UIGameControlsEngineServiceClass : public UIGameControlsServiceClass
 			Options.ClassicGameSpeeds = on;
 		}
 
-		virtual void Set_Autosave_Interval(int frames) override
+		virtual void Set_Autosave_Interval(int seconds) override
 		{
-			Options.AutoSaveInterval = frames;
+			Options.AutoSaveSeconds = seconds;
 
 			// A launch file's interval stays in charge of the games it starts.
 			if (!Spawner_Is_Requested()) {
-				SaveManager.Autosave.Set_Interval(frames);
+				SaveManager.Autosave.Set_Interval_Seconds(seconds);
 				if (GameActive) {
 					SaveManager.Autosave.Schedule(Frame);
 				}
@@ -213,15 +188,13 @@ void UI_Game_Controls_State(UIGameControlsState & state)
 	state.Coasting = (Options.ScrollMethod == 0);
 	state.EdgeScroll = Options.AutoScroll;
 	state.ShowHidden = Options.ShowHidden;
-	state.ShowDefenceRange = Options.ShowDefenceRange;
-	state.ModernInterface = Options.IsModernInterfaceChosen;
+	state.ScriptedCameraZoom = Options.ScriptedCameraZoom;
 	state.InGame = GameActive;
 	// A watching house has no speed to set; gamemd hides the speed slider from its observer. With the classic speeds a
 	// campaign runs at one speed, as gamemd's does, so the slider is hidden there too.
 	state.SpeedAllowed = !(GameActive && (Session.Type == GAME_INTERNET || (PlayerPtr != NULL && PlayerPtr->Is_Watching())));
 	state.Campaign = GameActive && Session.Type == GAME_NORMAL;
 	state.ClassicSpeeds = Options.ClassicGameSpeeds;
-	state.HasSpeedTable = !GameActive || Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH;
 	state.HasSpeed = state.SpeedAllowed && !(state.Campaign && state.ClassicSpeeds);
 	state.HasDifficulty = !GameActive;
 	state.SoundEnabled = AudioEngine.Is_Available();
@@ -233,22 +206,19 @@ void UI_Game_Controls_State(UIGameControlsState & state)
 
 	state.SimulateUnfocused = Options.SimulateWhileUnfocused;
 	state.AircraftBodyPick = Options.AircraftBodyPick;
-	state.FlatPlacementGrid = Options.FlatPlacementGrid;
 	state.ShowSidebarCounters = Options.ShowSidebarCounters;
-	state.SupportPowersTab = Options.SupportPowersTab;
-	state.CameoLabelPlates = Options.CameoLabelPlates;
-	state.CombatSelectionFirst = Options.CombatSelectionFirst;
-	state.SidebarSorting = Options.SidebarSorting;
 	state.DebugMode = Options.DebugMode;
 	state.RecordReplays = Replay_Is_Recording_Enabled();
 
-	int const current = (Options.AutoSaveInterval > 0) ? Options.AutoSaveInterval : 0;
+	// Real play time: 120 seconds is two minutes, 720 the default, twelve.
+	int const current = (Options.AutoSaveSeconds > 0) ? Options.AutoSaveSeconds : 0;
 	state.Autosave = Fill_Choices(state.Autosaves, {
 		{0, "Off"},
-		{5400, "5400 frames"},
-		{10800, "10800 frames"},
-		{21600, "21600 frames"},
-	}, current, "%d frames");
+		{120, "120 seconds"},
+		{360, "360 seconds"},
+		{720, "720 seconds"},
+		{1440, "1440 seconds"},
+	}, current, "%d seconds");
 }
 
 

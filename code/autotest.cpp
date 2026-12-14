@@ -10253,7 +10253,7 @@ static void Scriptzoom_Step(StepType const &)
 {
 	Point2D const centre = TacticalMap != NULL ? TacticalMap->Get_Tactical_Position() : Point2D(0, 0);
 	DebugString("AUTOTEST scriptzoom frame %d drawn %.4f shown %.4f visible %.1fx%.1f centre %d,%d saved %d locked %d ignore %d\n", Frame, ViewZoom, DisplayZoom,
-		ScreenTacticalRect.Width / DisplayZoom, ScreenTacticalRect.Height / DisplayZoom, centre.X, centre.Y, (int)Scripted_View_Zoom_Saved(),
+		ScreenTacticalRect.Width / DisplayZoom, ScreenTacticalRect.Height / DisplayZoom, centre.X, centre.Y, (int)Scripted_View_Zoom_Locked(),
 		Scen != NULL ? (int)Scen->IsInputLocked : -1, (int)IgnoreInput);
 }
 

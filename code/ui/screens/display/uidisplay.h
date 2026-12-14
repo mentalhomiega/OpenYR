@@ -60,7 +60,6 @@ class UIDisplayServiceClass
 		virtual void Set_Frame_Rate(int rate) = 0;
 		virtual void Set_Cursor_Scale(int scale) = 0;
 		virtual void Set_Menu_Theme(int theme) = 0;
-		virtual void Set_Menu_Battle(bool on) = 0;
 		virtual void Set_Renderer(int renderer) = 0;
 		virtual void Set_HDR_Output(int mode) = 0;
 		virtual void Set_HDR_Paper_White(int nits) = 0;
@@ -70,7 +69,6 @@ class UIDisplayServiceClass
 		virtual void Set_Brightness_Gamma(int brightness, int gamma) = 0;
 		virtual void Set_Player_Colors(int view) = 0;
 		virtual void Set_Screen_Shake(bool on) = 0;
-		virtual void Set_Scripted_Camera_Zoom(bool on) = 0;
 		virtual void Set_Reduce_Motion(bool on) = 0;
 
 		// Shows the colour adjustment on the frame now, without saving it. Cancel puts the saved values back
@@ -126,8 +124,6 @@ struct UIDisplayState
 	int CursorScale = 0;
 	std::vector<UIChoice> MenuThemes;
 	int MenuTheme = 0;
-	// The battle drawn behind the modern menus, from the MenuBattle setting.
-	bool MenuBattle = true;
 	std::vector<UIChoice> Renderers;
 	int Renderer = 0;
 	std::vector<UIChoice> HDROutputs;
@@ -163,7 +159,6 @@ struct UIDisplayState
 	// Whether the screen-shake effect is on.
 	bool ScreenShake = true;
 	// Whether scripted scenes zoom the map view to one height, whatever zoom the player picked.
-	bool ScriptedCameraZoom = true;
 	// Whether the interface shows steady marks in place of pulses, flashes and transitions.
 	bool ReduceMotion = false;
 	// The automatic paper white and peak brightness, which Reset to defaults puts back, in nits.

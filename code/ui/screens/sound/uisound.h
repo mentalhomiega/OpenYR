@@ -38,7 +38,6 @@ class UISoundServiceClass
 		virtual void Set_Repeat(bool on) = 0;
 		// The playlist source: 0 stock and custom tracks, 1 stock only, 2 custom only.
 		virtual void Set_Custom_Music(int mode) = 0;
-		virtual void Set_Modern_Mix(bool on) = 0;
 		virtual void Set_Duck_Effects(bool on) = 0;
 		// The lobbies' cues (UILobbyCue). Screens that have no such switch keep the default.
 		virtual void Set_Lobby_Sounds(bool) {}
@@ -64,11 +63,9 @@ struct UISoundState
 	int Movie = 0;
 	bool Shuffle = false;
 	bool Repeat = false;
-	bool ModernMix = true;
 	bool DuckEffects = true;
 	bool LobbySounds = true;
 	// The mod's sound INI sets the switch, so the player's choice does not apply.
-	bool ModernMixLocked = false;
 	bool DuckEffectsLocked = false;
 	bool LobbySoundsLocked = false;
 	bool Enabled = false;

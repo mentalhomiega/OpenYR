@@ -185,11 +185,6 @@ class UIDisplayEngineServiceClass : public UIDisplayServiceClass
 			Options.MenuTheme = (theme <= 0 || theme > UI_Theme_Tint_Count()) ? std::string() : UI_Theme_Tint_Info(theme - 1).Id;
 		}
 
-		virtual void Set_Menu_Battle(bool on) override
-		{
-			Options.MenuBattle = on;
-		}
-
 		virtual void Set_HDR_Output(int mode) override
 		{
 			// The output is decided when the renderer starts.
@@ -234,11 +229,6 @@ class UIDisplayEngineServiceClass : public UIDisplayServiceClass
 		virtual void Set_Screen_Shake(bool on) override
 		{
 			Options.ScreenShake = on;
-		}
-
-		virtual void Set_Scripted_Camera_Zoom(bool on) override
-		{
-			Options.ScriptedCameraZoom = on;
 		}
 
 		virtual void Set_Reduce_Motion(bool on) override
@@ -558,7 +548,6 @@ void UI_Display_State(UIDisplayState & state)
 	if (!Options.MenuTheme.empty() && UI_Theme_Tint_Find(Options.MenuTheme) >= 0) {
 		state.MenuTheme = UI_Theme_Tint_Find(Options.MenuTheme) + 1;
 	}
-	state.MenuBattle = Options.MenuBattle;
 	state.Renderer = Fill_Choices(state.Renderers, {
 		{BACKEND_RENDERER_AUTO, "Auto"},
 		{BACKEND_RENDERER_D3D11, "Direct3D 11"},
@@ -579,7 +568,6 @@ void UI_Display_State(UIDisplayState & state)
 	state.DefaultPaperWhite = HDR_Resolve_Paper_White(0, HDR_Current_Display().SDRWhiteKnown, HDR_Current_Display().SDRWhiteNits);
 	state.DefaultPeakBrightness = HDR_Resolve_Peak(0, HDR_Current_Display().PeakNits, state.DefaultPaperWhite);
 	state.ScreenShake = Options.ScreenShake;
-	state.ScriptedCameraZoom = Options.ScriptedCameraZoom;
 	state.ReduceMotion = Options.ReduceMotion;
 	state.SidebarOpacityForced = Sidebar_Opacity_Forced();
 	state.SidebarOpacity = state.SidebarOpacityForced ? Sidebar_Opacity_In_Force() : Options.SidebarOpacity;

@@ -30,17 +30,12 @@ class UIGameControlsServiceClass
 		virtual void Set_Scroll_Coasting(bool on) = 0;
 		virtual void Set_Edge_Scroll(bool on) = 0;
 		virtual void Set_Show_Hidden(bool on) = 0;
-		virtual void Set_Show_Defence_Range(bool on) = 0;
+		virtual void Set_Scripted_Camera_Zoom(bool on) = 0;
 		virtual void Set_Difficulty(int difficulty) = 0;
 		virtual void Set_Simulate_Unfocused(bool on) = 0;
 		virtual void Set_Aircraft_Body_Pick(bool on) = 0;
-		virtual void Set_Flat_Placement_Grid(bool on) = 0;
 		virtual void Set_Show_Sidebar_Counters(bool on) = 0;
-		virtual void Set_Support_Powers_Tab(bool on) = 0;
-		virtual void Set_Cameo_Label_Plates(bool on) = 0;
-		virtual void Set_Combat_Selection_First(bool on) = 0;
-		virtual void Set_Sidebar_Sorting(bool on) = 0;
-		virtual void Set_Autosave_Interval(int frames) = 0;
+		virtual void Set_Autosave_Interval(int seconds) = 0;
 		virtual void Set_Debug_Mode(bool on) = 0;
 		virtual void Set_Record_Replays(bool on) = 0;
 		virtual void Set_Classic_Game_Speeds(bool on) = 0;
@@ -59,17 +54,14 @@ struct UIGameControlsState
 	bool Coasting = false;
 	bool EdgeScroll = false;
 	bool ShowHidden = false;
-	bool ShowDefenceRange = false;
-	// The interface style chosen in Display; the defence range ring starts on for Modern and off for Classic.
-	bool ModernInterface = false;
+	bool ScriptedCameraZoom = true;
 	bool InGame = false;
 	bool HasSpeed = true;
 	// Whether the game lets this player set its speed at all (not a watcher or an Internet game), and whether the
 	// game now running is a campaign. With ClassicGameSpeeds on, a campaign has a fixed speed and so no slider.
 	bool SpeedAllowed = true;
 	bool Campaign = false;
-	// The speed switch is hidden in a network game, which has one table.
-	bool HasSpeedTable = true;
+	// Set from the Debug tab's Original game speeds row; the page only follows it, for the slider and its labels.
 	bool ClassicSpeeds = false;
 	bool HasDifficulty = true;
 	bool SoundEnabled = false;
@@ -78,12 +70,7 @@ struct UIGameControlsState
 	bool Extras = false;
 	bool SimulateUnfocused = false;
 	bool AircraftBodyPick = true;
-	bool FlatPlacementGrid = true;
 	bool ShowSidebarCounters = false;
-	bool SupportPowersTab = true;
-	bool CameoLabelPlates = true;
-	bool CombatSelectionFirst = true;
-	bool SidebarSorting = false;
 	bool DebugMode = false;
 	bool RecordReplays = false;
 	std::vector<UIChoice> Autosaves;

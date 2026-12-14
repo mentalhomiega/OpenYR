@@ -21,6 +21,27 @@ void AutosaveClass::Set_Interval(int frames)
 }
 
 
+void AutosaveClass::Set_Interval_Seconds(int seconds)
+{
+	IntervalSeconds = seconds > 0 ? seconds : 0;
+}
+
+
+void AutosaveClass::Tick(int frame, double frames_per_second)
+{
+	if (frame > LastFrame && frames_per_second > 0) {
+		PlaySeconds += (frame - LastFrame) / frames_per_second;
+	}
+	LastFrame = frame;
+}
+
+
+int AutosaveClass::Seconds_From_Frames(int frames)
+{
+	return(frames > 0 ? (frames + NORMAL_FRAMES_PER_SECOND / 2) / NORMAL_FRAMES_PER_SECOND : 0);
+}
+
+
 void AutosaveClass::Seed_Slots(int campaign, int skirmish)
 {
 	CampaignSlot = Held_Slot(campaign);
@@ -31,12 +52,17 @@ void AutosaveClass::Seed_Slots(int campaign, int skirmish)
 void AutosaveClass::Schedule(int frame)
 {
 	NextFrame = IntervalFrames > 0 ? frame + IntervalFrames : -1;
+	PlaySeconds = 0.0;
+	LastFrame = frame;
 	IsArmed = false;
 }
 
 
 bool AutosaveClass::Is_Due(int frame) const
 {
+	if (IntervalSeconds > 0) {
+		return(!IsArmed && PlaySeconds >= IntervalSeconds);
+	}
 	return(!IsArmed && NextFrame >= 0 && frame >= NextFrame);
 }
 
