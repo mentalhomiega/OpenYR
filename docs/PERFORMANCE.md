@@ -1473,6 +1473,167 @@ cost one reset, is the change we would try first; it needs proof that nothing as
 - `TechnoClass::AI` itself, 5% to 6% on both scenes, spread over some thirty tests that are nearly always false.
 - The map-wide target scans and the marks of a large blast, as before.
 
+## Weapon refusals and the draw side, December 2026
+
+A fifth round on 2026-12-14 took the open items of
+[the section above](#animation-writes-cell-marks-and-allied-candidates-december-2026). We sampled the main thread
+first. The shares of the logic samples before the round:
+
+| What | ETOTAL | FCAPSULE |
+|---|---:|---:|
+| The logic loop itself: the loads ahead of the next object | 5.8% | 8.4% |
+| `TechnoClass::AI` itself | 3.5% | 4.3% |
+| `TechnoClass::Update_Radar_Position` | 4.5% | 7.8% |
+| of it `MapClass::In_Local_Radar` | 1.5% | 2.2% |
+| The candidate tests of the target scans (`Passes_Candidate_Tests`) | 5.7% | 9.9% |
+| of them `Is_Close_Enough` | 1.0% | 2.7% |
+| `BuildingClass::Update_Anim_Appearance` | 1.4% | 2.9% |
+| `BuildingClass::Cloaking_AI` | 1.6% | 2.9% |
+
+The largest single line was not one of the open items: it was the wait in the logic loop that
+[the loads ahead of the next object](#loads-ahead-of-the-next-object) had moved there.
+
+The 9 scenes, as in the sections above (3840x2160, furthest zoom a player can reach, no input, hidden, two runs
+of each build in turn). No regress ran; one or two game copies of other work ran beside each run, and the same
+build differed by up to 10% between its two runs, so differences of that size in this table are the load and not
+the change. The state hashes are the same on every scene.
+
+| Scene | | fps | ms/frame | logic | draw | present | upload | p99 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Mental Omega Epsilon 22 "Unthinkable" (ETOTAL), the headline | before | 200 | 5.03 | 2.24 | 2.37 | 0.66 | 0.41 | 8.9 |
+|  | after | 211 | 4.77 | 2.10 | 2.26 | 0.64 | 0.39 | 9.0 |
+| The same, `GpuVoxels=yes` | before | 167 | 5.97 | 2.32 | 3.22 | 1.16 | 0.68 | 10.2 |
+|  | after | 184 | 5.46 | 2.10 | 2.96 | 1.07 | 0.61 | 9.6 |
+| Mental Omega skirmish c_battlecity, five computer players | before | 525 | 1.91 | 0.55 | 1.22 | 0.44 | 0.24 | 3.7 |
+|  | after | 512 | 1.95 | 0.57 | 1.25 | 0.45 | 0.24 | 3.7 |
+| Mental Omega Special Ops "Time Capsule" (FCAPSULE), large and dark | before | 226 | 4.42 | 2.46 | 1.40 | 0.41 | 0.24 | 9.4 |
+|  | after | 218 | 4.67 | 2.58 | 1.48 | 0.43 | 0.26 | 9.3 |
+| Mental Omega FBEYOND, the mission with the most ships | before | 392 | 2.56 | 1.01 | 1.35 | 0.44 | 0.25 | 4.1 |
+|  | after | 435 | 2.30 | 0.88 | 1.23 | 0.39 | 0.22 | 3.7 |
+| Mental Omega ENIGHT, a night mission | before | 290 | 3.47 | 1.52 | 1.60 | 0.47 | 0.30 | 5.9 |
+|  | after | 291 | 3.45 | 1.50 | 1.59 | 0.46 | 0.30 | 5.9 |
+| Mental Omega skirmish octagonymega, seven computer players | before | 477 | 2.10 | 1.05 | 0.80 | 0.29 | 0.17 | 4.1 |
+|  | after | 497 | 2.04 | 1.02 | 0.78 | 0.28 | 0.17 | 3.8 |
+| Stock Allied mission 7 (ALL07SMD) | before | 1,034 | 0.97 | 0.21 | 0.68 | 0.29 | 0.18 | 1.6 |
+|  | after | 1,155 | 0.87 | 0.18 | 0.62 | 0.26 | 0.16 | 1.5 |
+| Stock Soviet mission 7 (SOV07TMD) | before | 849 | 1.18 | 0.42 | 0.65 | 0.27 | 0.16 | 1.9 |
+|  | after | 835 | 1.20 | 0.42 | 0.66 | 0.27 | 0.16 | 2.0 |
+
+To get under that spread we ran the two builds on the same scene at the same moment, six pairs a scene, start
+order swapped: the logic time after against before was 0.96 on FCAPSULE (0.87 to 1.02 over the pairs) and 1.02 on
+ETOTAL (0.94 to 1.13), where the change has nothing to act on. The gain of this round is small: about 3% of the
+logic on FCAPSULE.
+
+### The weapon's refusals ahead of the range test
+
+We counted which test refuses each candidate of a target scan over the 2,500 frames. On FCAPSULE 1,060 candidates
+a frame reach the tests, and 790 of them end at one test: the warhead of the weapon chosen against the candidate
+does not acquire its armor. Nearly all belong to the scans of one type, the Magnetron (`MAGNET`) of the house
+that holds the base. Its scans do not refuse allies, so the structures of its own base are candidates too, and all
+of them stand within its range. Each one went through the range test, with the line of fire, before the warhead
+refused it. [The section above](#open-after-this-round-2) took these candidates for objects of other houses; most
+are not.
+
+`Passes_Candidate_Tests` now asks the weapon first (`Weapon_Acquires`: the warhead's passive acquire and the
+weapon's Phobos target filters) and the range second (`Is_Within_Scan_Range`), when that order leaves the same
+state. A read of the map at a location with no cell moves the scratch cell, and a saved game holds where it is.
+So the new order is used only when neither test can move it: the scanner and the candidate each stand on a cell,
+at their position and at their centre (`Stands_On_Cells`, `MapClass::Holds_Cell`), and the projectile is not one
+that walls, cliffs or the ground stop, since such a shot reads the cells along its line (`Range_Test_Reads_Line`).
+The cells are looked for before the weapon is chosen, because the range test reads the candidate's cell before
+that. Only scans at the weapon's own range (a range of zero) with a weapon use it. Both tests only refuse, so a
+candidate passes or fails as before.
+
+`OPENYR_ACQUIRE_ORDER_CHECK=1` runs the range test for every candidate the weapon refused first and logs
+`ACQUIRE ORDER CHECK DIFFERENCE` when it moves the scratch cell.
+
+On FCAPSULE the candidate tests fell from 9.9% to 7.3% of the logic samples and `Is_Close_Enough` from 2.7% to
+1.1%. ETOTAL has few such candidates (two a frame) and shows no change from this.
+
+### A third step of loads, tried and left
+
+The logic loop asks for the first part of the object two turns ahead, and one turn ahead for the rest of it and
+for its cell. To find the cell it reads the cell array (one pointer for each of 262,144 locations), and that read
+waits for memory itself: 3.5% of the logic samples on FCAPSULE and 2.1% on ETOTAL sit on it.
+
+We tried loads in three steps, each one turn after the one before, so that no step reads what was asked for in the
+same turn: the first part of the object three turns ahead, the rest of it and the entries of the cell array two
+turns ahead, the cells one turn ahead. A structure also got the ground level of the cell under its centre, which
+its radar test (`MapClass::In_Local_Radar`) reads. In the samples the wait on the cell array fell to 0.3% on
+FCAPSULE, the loop itself from 8.4% to 6.4% and `In_Local_Radar` from 2.2% to 0.9%.
+
+The timed runs did not follow the samples. With the two builds running the same scene at the same moment, four
+pairs a scene, the logic time with the three steps against the time without them was 0.98 on ETOTAL, 1.00 on
+FCAPSULE, 1.02 on ENIGHT and 1.00 on octagony; a variant that looks each cell slot up once gave 0.99, 1.01, 1.00
+and 0.96. That is inside the spread of the pairs. The wait moved out of the loop's own line and the cost stayed:
+the loop already asks for some 43 lines of memory for a structure or vehicle and 11 for its cell each turn, and
+more requests per turn do not arrive sooner. We left the loop as it was. The work is kept on the branch
+`perf-1214b-loads`.
+
+### What we measured and left
+
+- `TechnoClass::Update_Radar_Position`, 4.5% on ETOTAL and 7.8% on FCAPSULE. Apart from the height of the cell
+  under a structure's centre no single read waits. The cost is the number of small tests for each of 2,800 to 4,600 objects a frame, about 80 ns an object. To
+  leave the routine out for an object we would have to know that none of its inputs changed: the shroud of three
+  cells, the local view, the cloak and fog state, the sensors, the radar's size and the house's alliances. We
+  found no key for that which is small enough to trust.
+- `BuildingClass::Update_Anim_Appearance`, 2.9% on FCAPSULE: 1.8% is `Anim_Converter`, the palette and tint of
+  the structure, worked out before the kept writes are compared. It reads the shroud for a tinted structure, so
+  leaving it out is exact only for a structure with no tint and no animation at all.
+- `TechnoClass::AI` itself and `BuildingClass::Cloaking_AI`: the samples are spread over the whole routine.
+  0.5% of the 4.3% is the call that fetches the type (`TClass`, two virtual calls each time).
+- Small accessors that are not inline (`Techno_Type_Class`, `Get_Coord`, `Fetch_RTTI`, `Center_Coord`,
+  `BuildingTypeClass::Height`, `Get_Mission` and about thirty more) hold 13% of the logic samples on ETOTAL and
+  18% on FCAPSULE between them. This is what the profile-guided build removes
+  ([PERF_REWORKS.md](PERF_REWORKS.md#profile-guided-and-link-time-build)); these runs use the plain build.
+- Heap allocation in the logic is below 1% on both scenes.
+
+### The draw side of ETOTAL
+
+Drawing now costs as much as the logic on the headline scene. Samples of the draw (present left out) on ETOTAL,
+as shares of the draw samples:
+
+| What | Share |
+|---|---:|
+| The map view (`Tactical::Render`) | 74% |
+| of it the walk of the objects (`Tactical::Draw_Objects`) | 61% |
+| Vehicles (`UnitClass::Draw_It`), nearly all voxel work | 24% |
+| of them the voxel shadows, kept and drawn | 11% |
+| Infantry | 7.4% |
+| Animations | 6.1% |
+| `Draw_Post_Render` (health bars, pips, lines) | 5.1% |
+| The depth adjustment of each object (`Draw_Z_Adjust`) | 4.9% |
+| The lights of structures (`BuildingLightClass::Draw_It`) | 4.4% |
+| The walk itself (`Draw_Objects`, own time) | 4.0% |
+| Terrain tiles | 4.0% |
+| The copy to the visible surface (`Update_Visible_Surface`) | 5.0% |
+| Messages and text labels (the bit font) | 4.6% |
+| Sidebar, nearly all of it the radar | 3.7% |
+| Sidebar panels | 2.8% |
+| The key fill of the map layer (`Fill_Map_Layer_Key`, a `Fill_Rect`) | 3.4% |
+
+By function, the largest self times are `XSurface::Fill_Rect` (5.1%, two thirds of it the key fill), the walk in
+`Draw_Objects` (4.0%), the lookup of an atlas image by pointer (`Atlas_Image`, 3.5%), `Draw_Tile` (3.4%),
+`VoxelLibrary::Render_Shadow` (3.0%), `Draw_Depth_Glow_Line` (3.0%, the structure lights) and
+`CellClass::Get_Height` (2.6%, asked for the height of each object above the ground).
+
+The present took a quarter of the samples of draw and present together. Of its samples 19% compare bytes to find
+what changed (`Bytes_Equal`), 11% are the texture update, 10% the write watch, 8% `Gpu_Blit_Order` and 6% a copy.
+
+### Open after this round
+
+- The draw side of ETOTAL: the voxel shadows of vehicles (11% of the draw), the depth adjustment of each object
+  (4.9%), the text of the messages and labels (4.6%), the atlas lookup (3.5%) and the key fill of the map layer
+  (3.4%).
+- `MapClass::Nearby_Location` from `FootClass::Approach_Target`, 3.4% of the logic on ETOTAL: about one call a
+  frame, and each reads some 1,150 cells before it finds a clear one.
+- The loads of the logic loop (5.8% and 8.4% of the logic): which of the 43 lines of an object and 11 of a cell
+  an AI turn reads. Fewer requests are the way on; a third step was not.
+- The weapon choice for the candidates of a scan (`What_Weapon_Should_I_Use`, 2.4% to 3.2%), which the new order
+  still runs for each candidate; and the type fetch (`TClass`) kept in the object.
+- `Update_Radar_Position` and `Update_Anim_Appearance`, as above; the map-wide target scans and the marks of a
+  large blast, as before.
+
 ## Build variants
 
 We measured four other ways to build the Release game against the plain 32-bit Release of the same source
