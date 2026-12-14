@@ -1078,6 +1078,9 @@ class TechnoClass :	public RadioClass,
 		bool Passes_Before_Disguise_Roll(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const;
 		bool Passes_Candidate_Tests(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const;
 		bool Refuses_Ally_Unread(TechnoClass const * object, int zone, bool engineer) const;
+		bool Is_Within_Scan_Range(int range, TechnoClass const * object, int which) const;
+		bool Weapon_Acquires(TechnoClass const * object, int which) const;
+		bool Range_Test_Reads_Line(int which) const;
 		bool Passes_Mirage_Roll(TechnoClass const * object) const;
 		bool Passes_After_Disguise_Roll(ThreatType method, TechnoClass const * object, bool engineer) const;
 		int Evaluate_Just_Cell(Cell const & cell) const;

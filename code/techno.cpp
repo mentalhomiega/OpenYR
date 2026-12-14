@@ -2637,7 +2637,16 @@ struct TargetScanState
 {
 	TechnoClass const * Scanner = NULL;
 	bool Heals = false;
+	bool StandsOnCells = false;
 };
+
+
+// Whether the map holds a cell where the object is and one under its centre, so that a read of the map at
+// either does not move the scratch cell for locations off the map.
+bool Stands_On_Cells(TechnoClass const * techno)
+{
+	return(Map.Holds_Cell(techno->PositionCoord) && Map.Holds_Cell(techno->Center_Coord()));
+}
 
 TargetScanState CurrentTargetScan;
 
@@ -2646,7 +2655,7 @@ class TargetScanScope
 	public:
 		explicit TargetScanScope(TechnoClass const * scanner) : Outer(CurrentTargetScan)
 		{
-			CurrentTargetScan = TargetScanState{ scanner, scanner->Combat_Damage() < 0 };
+			CurrentTargetScan = TargetScanState{ scanner, scanner->Combat_Damage() < 0, Stands_On_Cells(scanner) };
 		}
 		~TargetScanScope() { CurrentTargetScan = Outer; }
 
@@ -2657,6 +2666,11 @@ class TargetScanScope
 bool Weapons_Heal(TechnoClass const * techno)
 {
 	return(techno == CurrentTargetScan.Scanner ? CurrentTargetScan.Heals : techno->Combat_Damage() < 0);
+}
+
+bool Scanner_Stands_On_Cells(TechnoClass const * techno)
+{
+	return(techno == CurrentTargetScan.Scanner ? CurrentTargetScan.StandsOnCells : Stands_On_Cells(techno));
 }
 
 }
@@ -2673,6 +2687,56 @@ bool TechnoClass::Refuses_Ally_Unread(TechnoClass const * object, int zone, bool
 	return(!IsBerzerk && !TClass->IsAttackFriendlies && !engineer && !Weapons_Heal(this)
 		&& (zone == -1 || !object->IsOnBridge) && TClass->LandTargeting != 2 && object->Cloak != CLOAKED
 		&& House->Is_Ally(object));
+}
+
+
+/// <summary>
+/// The range test of a target scan: whether the candidate is within the range of the scan. A range of zero asks
+/// for the reach of the weapon chosen against the candidate, with a clear line past walls and cliffs
+/// (TechnoClass::IsCloseEnough through 0x6F7220), or for ThreatRange when the object has no weapon.
+/// </summary>
+/// <param name="which">The weapon chosen against the candidate. It is read only for a range of zero.</param>
+bool TechnoClass::Is_Within_Scan_Range(int range, TechnoClass const * object, int which) const
+{
+	// An airborne candidate is measured on the ground plane, a candidate on the ground in all three axes (TechnoClass::Evaluate_Object, 0x6F7CA0).
+	int const dist = object->In_Air() ? Point2D(Center_Coord()).Gamemd_Distance_To(Point2D(object->Center_Coord())) : Distance_To(object);
+	if (range > 0) {
+		return(dist <= range);
+	}
+	if (!Is_Weapon_Equipped()) {
+		return(dist <= TClass->ThreatRange);
+	}
+	return(Is_Close_Enough((TechnoClass *)object, which));
+}
+
+
+/// <summary>
+/// Whether the weapon chosen against a candidate of a target scan would pick it up: its warhead acquires the
+/// candidate's armor, and its CanTarget, CanTargetHouses and attached effect requirements allow the candidate (Phobos).
+/// </summary>
+bool TechnoClass::Weapon_Acquires(TechnoClass const * object, int which) const
+{
+	WeaponTypeClass const * weapon = Get_Class_Weapon_Data(which)->Weapon;
+	if (weapon == NULL) {
+		return(true);
+	}
+	if (weapon->WarheadPtr != NULL && !weapon->WarheadPtr->Can_Passive_Acquire(object->Targeting_Armor(weapon->WarheadPtr))) {
+		return(false);
+	}
+	return(weapon->Allows_Target(this, object));
+}
+
+
+/// <summary>
+/// Whether the range test of a weapon reads cells along the line of its shot: the projectile is one that walls,
+/// cliffs or the ground stop. Any other weapon has Is_Within_Scan_Range and Weapon_Acquires read the map only
+/// under the two objects, each at its position and at its centre.
+/// </summary>
+bool TechnoClass::Range_Test_Reads_Line(int which) const
+{
+	WeaponTypeClass const * weapon = Get_Class_Weapon_Data(which)->Weapon;
+	BulletTypeClass const * bullet = weapon != NULL ? weapon->Bullet : NULL;
+	return(bullet != NULL && (bullet->IsSubjectToWalls || bullet->IsSubjectToCliffs || bullet->IsSubjectToGround));
 }
 
 
@@ -2794,39 +2858,33 @@ bool TechnoClass::Passes_Candidate_Tests(ThreatType method, int mask, int range,
 	}
 
 	/*
-	**	If the object is further away than allowed, bail.
+	**	If the object is further away than allowed, bail. The weapon's own refusals follow the range test. They
+	**	come ahead of it when both tests read the map only where it holds a cell: neither then moves the scratch
+	**	cell for locations off the map, and a refusal leaves everything as the range test would have. The cells
+	**	are looked for before the weapon is chosen, as the range test reads the candidate's cell before that.
+	**	OPENYR_ACQUIRE_ORDER_CHECK=1 runs the range test for such a refusal as well and logs
+	**	"ACQUIRE ORDER CHECK DIFFERENCE" when it moves the scratch cell.
 	*/
-	if (range >= 0) {
-		// An airborne candidate is measured on the ground plane, a candidate on the ground in all three axes (TechnoClass::Evaluate_Object, 0x6F7CA0).
-		int const dist = object->In_Air() ? Point2D(Center_Coord()).Gamemd_Distance_To(Point2D(object->Center_Coord())) : Distance_To(object);
-		if (range > 0 && dist > range) {
-			return(false);
-		}
-
-		if (range == 0) {
-			if (!Is_Weapon_Equipped()) {
-				if (dist > TClass->ThreatRange) {
-					return(false);
-				}
-			} else {
-				// The weapon must also have a clear line past walls and cliffs (TechnoClass::IsCloseEnough through 0x6F7220).
-				int primary = weapon_index_for_object();
-				if (!Is_Close_Enough((TechnoClass *)object, primary)) {
-					return(false);
-				}
+	bool const weapon_first = range == 0 && Is_Weapon_Equipped() && Scanner_Stands_On_Cells(this) && Stands_On_Cells(object)
+		&& !Range_Test_Reads_Line(weapon_index_for_object());
+	if (weapon_first && !Weapon_Acquires(object, weapon_index_for_object())) {
+		static bool const checked = Environment_Is_Set("OPENYR_ACQUIRE_ORDER_CHECK");
+		if (checked) {
+			Cell const scratch = Off_Map_Cell_Logic_Location();
+			Is_Within_Scan_Range(range, object, weapon_index_for_object());
+			if (scratch != Off_Map_Cell_Logic_Location()) {
+				DebugString("ACQUIRE ORDER CHECK DIFFERENCE %s for %s frame %d\n", object->TClass->Name(), TClass->Name(), Frame);
 			}
 		}
+		return(false);
 	}
 
-	if (Is_Weapon_Equipped()) {
-		WeaponTypeClass const * weapon = Get_Class_Weapon_Data(weapon_index_for_object())->Weapon;
-		if (weapon != NULL && weapon->WarheadPtr != NULL && !weapon->WarheadPtr->Can_Passive_Acquire(object->Targeting_Armor(weapon->WarheadPtr))) {
-			return(false);
-		}
-		// A weapon whose CanTarget, CanTargetHouses or attached effect requirements refuse the object would not fire at it (Phobos).
-		if (weapon != NULL && !weapon->Allows_Target(this, object)) {
-			return(false);
-		}
+	if (range >= 0 && !Is_Within_Scan_Range(range, object, range == 0 && Is_Weapon_Equipped() ? weapon_index_for_object() : 0)) {
+		return(false);
+	}
+
+	if (!weapon_first && Is_Weapon_Equipped() && !Weapon_Acquires(object, weapon_index_for_object())) {
+		return(false);
 	}
 
 	/*
