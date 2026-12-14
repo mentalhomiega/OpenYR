@@ -107,6 +107,12 @@ class MapClass: public GScreenClass
 			return(Off_Map_Cell(cell));
 		}
 		CellClass & Off_Map_Cell(Cell const & cell) const;
+		// Whether the subscript operators find a cell under the coordinate, and so leave the scratch cell alone.
+		bool Holds_Cell(Coord const & coord) const
+		{
+			int const cellnum = coord.X / CELL_LEPTON_W + (coord.Y / CELL_LEPTON_H) * MAP_CELL_H;
+			return(cellnum >= 0 && cellnum < MAP_CELL_TOTAL && cellnum < Array.Length() && Array[cellnum] != NULL);
+		}
 		int ID(CellClass * ptr) {return(Array.ID(ptr));};
 		int ID(CellClass & ptr) {return(Array.ID(&ptr));};
 		bool Is_Valid(Cell const & cell);
