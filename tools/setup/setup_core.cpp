@@ -8,6 +8,9 @@
  ******************************************************************************/
 
 #include "setup_core.h"
+
+#include "setup_files.h"
+#include "setup_log.h"
 #include "setup_names.h"
 #include "setup_system.h"
 
@@ -120,6 +123,7 @@ bool Contains_Name(std::vector<std::wstring> const & names, std::wstring const &
 
 void Say(ReportType const & report, int percent, std::wstring const & line)
 {
+	Log_Line(line);
 	if (report) {
 		report(percent, line);
 	}
@@ -503,7 +507,8 @@ InstalledType Read_Installed(std::wstring const & folder)
 }
 
 
-bool Install_Package(InstallType const & request, std::vector<PayloadFileType> const & files, ReportType const & report, std::wstring & error)
+// Installs into the folder; a failure rolls back what was written. See Install_Package for the log and the checks around it.
+static bool Install_Package_Steps(InstallType const & request, std::vector<PayloadFileType> const & files, ReportType const & report, std::wstring & error)
 {
 	std::wstring const folder = Normalize_Path(request.Folder);
 	std::wstring const yuri = Normalize_Path(request.Yuri);
@@ -571,6 +576,26 @@ bool Install_Package(InstallType const & request, std::vector<PayloadFileType> c
 	BuildType const build = Package_Build(files);
 	InstalledType const previous = Read_Installed(folder);
 
+	// Everything that can be known in advance is checked before the first file is written, and all problems are told at once.
+	PreflightType check;
+	check.Folder = folder;
+	for (std::vector<PayloadFileType const *> const * list : {&programs, &defaults}) {
+		for (PayloadFileType const * file : *list) {
+			check.NeededBytes += file->Data.size() * 2;
+			check.LongestName = std::max(check.LongestName, file->Name.size());
+		}
+	}
+	if (!request.UninstallerSource.empty()) {
+		check.Sources.push_back(request.UninstallerSource);
+	}
+	std::vector<std::wstring> const problems = Preflight_Check(check);
+	if (!problems.empty()) {
+		error = Preflight_Text(problems);
+		return(false);
+	}
+
+	JournalType journal;
+
 	Say(report, 0, previous.Present ? L"Updating OpenYR in " + folder : L"Installing OpenYR to " + folder);
 	for (std::wstring const & name : previous.Refused) {
 		Say(report, -1, L"Ignored a line of the install record that is not one of OpenYR's files: " + name);
@@ -579,7 +604,9 @@ bool Install_Package(InstallType const & request, std::vector<PayloadFileType> c
 		error = L"Could not create " + folder + L".";
 		return(false);
 	}
+	Log_Attach(folder);
 
+	FileFailureType step_failure;
 	std::vector<std::wstring> written;
 	std::size_t index = 0;
 	for (PayloadFileType const * file : programs) {
@@ -592,10 +619,17 @@ bool Install_Package(InstallType const & request, std::vector<PayloadFileType> c
 			return(false);
 		}
 
+		if (!journal.Back_Up_File(path, step_failure)) {
+			error = Failure_Text(step_failure) + L" Close OpenYR if it is running, then run this setup again.";
+			journal.Rollback();
+			return(false);
+		}
+
 		if (!Write_File_Replacing(path, file->Data.data(), file->Data.size(), error)) {
 			if (_wcsicmp(file->Name.c_str(), GameName) == 0) {
-				error = L"Could not update OpenYRGame.exe. Close OpenYR if it is running, then run this setup again.";
+				error += L" Close OpenYR if it is running, then run this setup again.";
 			}
+			journal.Rollback();
 			return(false);
 		}
 
@@ -615,23 +649,10 @@ bool Install_Package(InstallType const & request, std::vector<PayloadFileType> c
 			return(false);
 		}
 
+		journal.Created_File(path);
 		if (!Write_File_Replacing(path, file->Data.data(), file->Data.size(), error)) {
+			journal.Rollback();
 			return(false);
-		}
-	}
-
-	// Files the previous build wrote that this one does not are removed.
-	for (std::wstring const & old : previous.Files) {
-		if (Contains_Name(written, old) || Crosses_Link(folder, old)) {
-			continue;
-		}
-
-		Delete_File_Forced(Join(folder, old));
-
-		std::wstring parent = Parent_Of(old);
-		while (!parent.empty()) {
-			Remove_Folder_If_Empty(Join(folder, parent));
-			parent = Parent_Of(parent);
 		}
 	}
 
@@ -651,7 +672,11 @@ bool Install_Package(InstallType const & request, std::vector<PayloadFileType> c
 			}
 
 			Say(report, 88, L"Writing the uninstaller");
-			if (!Write_File_Replacing(uninstaller, source.data(), size, error)) {
+			if (!journal.Back_Up_File(uninstaller, step_failure) || !Write_File_Replacing(uninstaller, source.data(), size, error)) {
+				if (error.empty()) {
+					error = Failure_Text(step_failure);
+				}
+				journal.Rollback();
 				return(false);
 			}
 		}
@@ -659,13 +684,38 @@ bool Install_Package(InstallType const & request, std::vector<PayloadFileType> c
 	}
 
 	Say(report, 90, L"Writing " + std::wstring(ConfigName));
-	if (!Write_File_Replacing(config_path, config.data(), config.size(), error)) {
+	if (!journal.Back_Up_File(config_path, step_failure) || !Write_File_Replacing(config_path, config.data(), config.size(), error)) {
+		if (error.empty()) {
+			error = Failure_Text(step_failure);
+		}
+		journal.Rollback();
 		return(false);
 	}
 
+	// The record goes last: an install that stops before it is simply run again.
 	Say(report, 92, L"Recording the install");
-	if (!Write_Record(folder, build, yuri, written, error)) {
+	if (!journal.Back_Up_File(Join(folder, RecordName), step_failure) || !Write_Record(folder, build, yuri, written, error)) {
+		if (error.empty()) {
+			error = Failure_Text(step_failure);
+		}
+		journal.Rollback();
 		return(false);
+	}
+	journal.Commit();
+
+	// Files the previous build wrote that this one does not are removed, now that the new build is in place.
+	for (std::wstring const & old : previous.Files) {
+		if (Contains_Name(written, old) || Crosses_Link(folder, old)) {
+			continue;
+		}
+
+		Delete_File_Forced(Join(folder, old));
+
+		std::wstring parent = Parent_Of(old);
+		while (!parent.empty()) {
+			Remove_Folder_If_Empty(Join(folder, parent));
+			parent = Parent_Of(parent);
+		}
 	}
 
 	// Shortcuts start the launcher, which checks for updates first. A package without one starts OpenYRGame.exe.
@@ -732,6 +782,25 @@ bool Install_Package(InstallType const & request, std::vector<PayloadFileType> c
 
 	Say(report, 100, previous.Present ? L"OpenYR was updated" : L"OpenYR was installed");
 	return(true);
+}
+
+
+bool Install_Package(InstallType const & request, std::vector<PayloadFileType> const & files, ReportType const & report, std::wstring & error)
+{
+	std::wstring const folder = Normalize_Path(request.Folder);
+	BuildType const build = Package_Build(files);
+	// The log goes in the folder only when the folder is one OpenYR may use; otherwise (a folder inside the game's, say) in %TEMP%.
+	bool const usable = Check_Install_Folder(folder, request.Yuri).empty();
+	Log_Open(usable ? folder : std::wstring(), L"setup: install or update to build " + build.Build);
+
+	bool const ok = Install_Package_Steps(request, files, report, error);
+	if (ok) {
+		Log_Line(L"Install finished.");
+	} else {
+		Log_Line(L"Install failed: " + error);
+		error += Log_Pointer();
+	}
+	return(ok);
 }
 
 
@@ -805,7 +874,7 @@ bool Uninstall_Package(UninstallType const & request, ReportType const & report,
 	// The player's own files stay unless asked for. Debug holds the game's log, which goes with them.
 	if (request.DeleteData) {
 		Say(report, 88, L"Removing settings and saves");
-		for (wchar_t const * name : {UserFolder, DebugFolder}) {
+		for (wchar_t const * name : {UserFolder, DebugFolder, LogsFolder}) {
 			std::wstring problem;
 			if (!Remove_Tree(Join(folder, name), problem)) {
 				error = problem;

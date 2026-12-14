@@ -23,6 +23,7 @@ inline constexpr wchar_t const * const ConfigName = L"OPENTS.INI";
 inline constexpr wchar_t const * const RecordName = L"openyr-install.ini";
 inline constexpr wchar_t const * const UserFolder = L"user";
 inline constexpr wchar_t const * const DebugFolder = L"Debug";
+inline constexpr wchar_t const * const LogsFolder = L"Logs";
 
 // The game executable. Builds before the rename shipped it as Game.exe, which NVIDIA's overlay mistakes for another game.
 // An update or setup over such an install installs the new name and removes the old one.
@@ -176,7 +177,7 @@ inline bool Is_Record_File_Name(std::wstring const & name)
 		return(false);
 	}
 
-	return(!names::Starts_With_No_Case(name, std::wstring(UserFolder) + L"\\") && !names::Starts_With_No_Case(name, std::wstring(DebugFolder) + L"\\"));
+	return(!names::Starts_With_No_Case(name, std::wstring(UserFolder) + L"\\") && !names::Starts_With_No_Case(name, std::wstring(DebugFolder) + L"\\") && !names::Starts_With_No_Case(name, std::wstring(LogsFolder) + L"\\"));
 }
 
 }

@@ -62,9 +62,9 @@ paths). Manual later: Windows Sandbox with a standard user, UAC on and Defender 
 ## Progress
 
 - [x] 1. This note
-- [ ] 2. Shared file layer, call sites replaced
-- [ ] 3. Pre-flight
-- [ ] 4. Install log (and a "Send report" for it, if the report uploader fits)
+- [x] 2. Shared file layer, call sites replaced
+- [x] 3. Pre-flight
+- [x] 4. Install log written by setup, update and mod install; "Send report" still open (see below)
 - [ ] 5. Portable default location, settings/saves/mods confirmed inside the folder
 - [ ] 6. check_install.ps1 cases
 - [ ] Later: offer to move an AppData install to the new folder; Windows Sandbox matrix

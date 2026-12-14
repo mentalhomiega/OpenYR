@@ -18,10 +18,13 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
 #include "setup_core.h"
+#include "setup_files.h"
+#include "setup_log.h"
 #include "setup_names.h"
 #include "setup_system.h"
 #include "testscratch.h"
@@ -886,6 +889,109 @@ void Test_Refusals(void)
 
 }
 
+// The shared file layer: long paths, retries while a file is held, the folder move, rollback, pre-flight and the log.
+void Test_File_Layer(void)
+{
+	std::wstring const base = Root + L"\\layer";
+	setup::Make_Folders(base);
+
+	Check(setup::Long_Path(L"C:\\a\\b") == L"\\\\?\\C:\\a\\b" && setup::Long_Path(L"\\\\?\\C:\\a") == L"\\\\?\\C:\\a" && setup::Long_Path(L"\\\\host\\share\\x") == L"\\\\?\\UNC\\host\\share\\x", "long paths get the extended prefix once");
+
+	// A path over MAX_PATH is written, moved and removed.
+	std::wstring deep = base + L"\\deep";
+	for (int level = 0; level < 12; level++) {
+		deep += L"\\twenty-characters-ok";
+	}
+	setup::Make_Folders(setup::Long_Path(deep));
+	std::wstring error;
+	Check(deep.size() > MAX_PATH && setup::Write_File_Replacing(deep + L"\\f.txt", "deep", 4, error), "a file below a path over 260 characters is written");
+	setup::FileFailureType failure;
+	Check(setup::Move_File(deep + L"\\f.txt", deep + L"\\g.txt", false, 100, failure) && setup::Is_File(setup::Long_Path(deep + L"\\g.txt")), "and moved");
+	Check(setup::Remove_Folder(base + L"\\deep", 1000, failure) && !setup::Is_Directory(base + L"\\deep"), "and the long tree is removed");
+
+	// A file another program holds is retried until it is released, then moved.
+	Make_File(base + L"\\held.txt", "held");
+	HANDLE held = CreateFileW((base + L"\\held.txt").c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+	Check(!setup::Move_File(base + L"\\held.txt", base + L"\\moved.txt", false, 200, failure) && setup::Is_Busy_Error(failure.Error) && failure.File == base + L"\\held.txt", "a held file fails after the retry time, naming the file and the error");
+	std::wstring const text = setup::Failure_Text(failure);
+	Check(text.find(L"held.txt") != std::wstring::npos && text.find(L"Windows error " + std::to_wstring(failure.Error)) != std::wstring::npos, "the failure text has the file and the Windows error");
+	std::thread release([&held] { Sleep(400); CloseHandle(held); });
+	Check(setup::Move_File(base + L"\\held.txt", base + L"\\moved.txt", false, 5000, failure) && Exists(base + L"\\moved.txt"), "a file released while the move retries is moved");
+	release.join();
+
+	// Replacing keeps going over a read-only target.
+	Make_File(base + L"\\ro.txt", "old");
+	SetFileAttributesW((base + L"\\ro.txt").c_str(), FILE_ATTRIBUTE_READONLY);
+	std::wstring write_ro;
+	Check((setup::Write_File_Replacing(base + L"\\ro.txt", "new", 3, write_ro) && Read_Text(base + L"\\ro.txt") == "new"), "a read-only file is replaced");
+
+	// A folder move: rename, then the copy fallback for a folder a scanner holds.
+	Make_File(base + L"\\src\\a\\1.txt", "one");
+	Make_File(base + L"\\src\\2.txt", "two");
+	Check(setup::Move_Folder(base + L"\\src", base + L"\\dst", 100, true, failure) && !setup::Is_Directory(base + L"\\src") && Read_Text(base + L"\\dst\\a\\1.txt") == "one", "a folder is moved");
+	HANDLE lock = CreateFileW((base + L"\\dst\\2.txt").c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+	Check(!setup::Move_Folder(base + L"\\dst", base + L"\\dst2", 150, false, failure) && failure.File == L"2.txt", "a locked file stops the rename and is named");
+	Check(setup::Move_Folder(base + L"\\dst", base + L"\\dst2", 150, true, failure) && Read_Text(base + L"\\dst2\\2.txt") == "two" && Read_Text(base + L"\\dst2\\a\\1.txt") == "one", "the copy fallback moves a folder whose file is held");
+	CloseHandle(lock);
+	Check(setup::Copy_Folder(base + L"\\dst2", base + L"\\copy", failure) && Read_Text(base + L"\\copy\\2.txt") == "two", "a folder tree is copied and checked");
+
+	// The journal puts replaced files back and removes created ones.
+	Make_File(base + L"\\j\\keep.txt", "before");
+	setup::JournalType journal;
+	Check(journal.Back_Up_File(base + L"\\j\\keep.txt", failure), "a file is backed up");
+	std::wstring write_error;
+	setup::Write_File_Replacing(base + L"\\j\\keep.txt", "after", 5, write_error);
+	Check(journal.Back_Up_File(base + L"\\j\\new.txt", failure), "a new file is journaled");
+	setup::Write_File_Replacing(base + L"\\j\\new.txt", "n", 1, write_error);
+	journal.Rollback();
+	Check(Read_Text(base + L"\\j\\keep.txt") == "before" && !Exists(base + L"\\j\\new.txt") && !Exists(base + L"\\j\\keep.txt.openyr-old"), "a rollback restores the old file and removes the new one");
+	setup::JournalType committed;
+	committed.Back_Up_File(base + L"\\j\\keep.txt", failure);
+	setup::Write_File_Replacing(base + L"\\j\\keep.txt", "kept", 4, write_error);
+	committed.Commit();
+	Check(Read_Text(base + L"\\j\\keep.txt") == "kept" && !Exists(base + L"\\j\\keep.txt.openyr-old"), "a commit keeps the new file and drops the backup");
+
+	// The log is held while its folder does not exist, then written there.
+	std::wstring const logged = base + L"\\logged";
+	Check(setup::Log_Open(logged, L"test").empty(), "a log for a missing folder is held");
+	setup::Log_Line(L"first line");
+	setup::Make_Folders(logged);
+	setup::Log_Attach(logged);
+	setup::Log_Line(L"second line");
+	std::string const log = Read_Text(setup::Log_Path());
+	Check(setup::Log_Path().find(logged + L"\\Logs\\install-") == 0 && log.find("first line") != std::string::npos && log.find("second line") != std::string::npos, "held lines are written to <folder>\\Logs\\install-<date>.log");
+
+	// Pre-flight: all problems at once, in words.
+	setup::PreflightType check;
+	check.Folder = base + L"\\ro.txt\\inside";
+	check.NeededBytes = ~static_cast<std::uint64_t>(0) / 2;
+	check.LongestName = 400;
+	check.Sources.push_back(base + L"\\missing-source.zip");
+	std::vector<std::wstring> const problems = setup::Preflight_Check(check);
+	Check(problems.size() == 4, "a folder in a file, no room, a long path and a missing source are four problems");
+	std::wstring const words = setup::Preflight_Text(problems);
+	Check(words.find(L"Nothing was changed") != std::wstring::npos && words.find(L"missing-source.zip") != std::wstring::npos, "and they are told together");
+	setup::PreflightType good;
+	good.Folder = base + L"\\fresh";
+	good.NeededBytes = 1000;
+	Check(setup::Preflight_Check(good).empty() && !setup::Is_Directory(base + L"\\fresh"), "a usable folder passes and is not left behind");
+	good.Folder = base;
+	Check(setup::Preflight_Check(good).empty(), "an existing folder passes");
+
+	// A setup run that fails its pre-flight changes nothing and names the log.
+	setup::InstallType request;
+	request.Yuri = Yuri;
+	request.Folder = base + L"\\ro.txt\\inside";
+	request.Shortcuts = false;
+	std::vector<PayloadFileType> files = {{L"OpenYRGame.exe", "exe"}};
+	std::wstring install_error;
+	Check(!setup::Install_Package(request, files, nullptr, install_error) && install_error.find(L"cannot") != std::wstring::npos, "an install into a place that cannot be made stops at the pre-flight");
+
+	std::wstring tree_error;
+	setup::Remove_Tree(base, tree_error);
+}
+
+
 int main()
 {
 	char temp[MAX_PATH];
@@ -929,6 +1035,7 @@ int main()
 	Test_Shortcuts();
 	Test_Config_File();
 	Test_Refusals();
+	Test_File_Layer();
 
 	Remove_Test_Keys();
 	std::wstring error;

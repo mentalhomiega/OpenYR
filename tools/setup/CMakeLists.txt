@@ -10,7 +10,9 @@ endif()
 
 add_library(OpenYRSetupCore STATIC
     setup_core.cpp
+    setup_files.cpp
     setup_find.cpp
+    setup_log.cpp
     setup_payload.cpp
     setup_system.cpp
 )

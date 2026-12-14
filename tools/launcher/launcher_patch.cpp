@@ -10,6 +10,8 @@
 #include "launcher_patch.h"
 
 #include "launcher_core.h"
+#include "setup_files.h"
+#include "setup_log.h"
 #include "setup_names.h"
 #include "setup_system.h"
 
@@ -74,9 +76,17 @@ bool Matches(std::wstring const & path, FileEntryType const & entry)
 }
 
 
-bool Move_Into_Place(std::wstring const & from, std::wstring const & to)
+// Moves a file by way of the shared file layer: retried while a scanner holds it, and logged when it fails.
+bool Move_Into_Place(std::wstring const & from, std::wstring const & to, std::wstring * why = nullptr)
 {
-	return MoveFileExW(from.c_str(), to.c_str(), MOVEFILE_WRITE_THROUGH) != 0;
+	setup::FileFailureType failure;
+	if (setup::Move_File(from, to, false, setup::FileRetryMs, failure)) {
+		return true;
+	}
+	if (why != nullptr) {
+		*why = setup::Failure_Text(failure);
+	}
+	return false;
 }
 
 
@@ -131,8 +141,9 @@ bool Swap_File(std::wstring const & folder, std::wstring const & stage, std::wst
 	if (setup::Is_File(path)) {
 		std::wstring const old_root = Join(stage, OldFolder);
 		std::wstring const old_path = Join(old_root, name);
-		if (!Make_Parent(old_root, name) || !Move_Into_Place(path, old_path)) {
-			error = L"Could not move " + name + L" aside (error " + std::to_wstring(GetLastError()) + L"). Is OpenYR running?";
+		std::wstring why;
+		if (!Make_Parent(old_root, name) || !Move_Into_Place(path, old_path, &why)) {
+			error = L"Could not move " + name + L" aside. " + why + L" Is OpenYR running?";
 			return false;
 		}
 		step.MovedOld = true;
@@ -143,8 +154,9 @@ bool Swap_File(std::wstring const & folder, std::wstring const & stage, std::wst
 		return true;
 	}
 
-	if (!Make_Parent(folder, name) || !Move_Into_Place(Join(Join(stage, NewFolder), name), path)) {
-		error = L"Could not put the new " + name + L" in place (error " + std::to_wstring(GetLastError()) + L").";
+	std::wstring why;
+	if (!Make_Parent(folder, name) || !Move_Into_Place(Join(Join(stage, NewFolder), name), path, &why)) {
+		error = L"Could not put the new " + name + L" in place. " + why;
 		return false;
 	}
 	steps.back().Placed = true;
@@ -306,7 +318,7 @@ bool Load_Patch_Zip(std::string const & archive, std::vector<setup::PayloadFileT
 }
 
 
-bool Apply_Patch(std::wstring const & folder, FileListType const & target, PatchPlanType const & plan, std::vector<setup::PayloadFileType> const & payload, setup::InstalledType const & installed, std::wstring & error)
+static bool Apply_Patch_Steps(std::wstring const & folder, FileListType const & target, PatchPlanType const & plan, std::vector<setup::PayloadFileType> const & payload, setup::InstalledType const & installed, std::wstring & error)
 {
 	// Nothing is written until every changed file is in the patch and matches the list.
 	std::vector<setup::PayloadFileType const *> staged;
@@ -397,6 +409,34 @@ bool Apply_Patch(std::wstring const & folder, FileListType const & target, Patch
 		Remove_Empty_Parents(folder, name);
 	}
 	return true;
+}
+
+
+bool Apply_Patch(std::wstring const & folder, FileListType const & target, PatchPlanType const & plan, std::vector<setup::PayloadFileType> const & payload, setup::InstalledType const & installed, std::wstring & error)
+{
+	setup::Log_Open(folder, L"update to build " + target.Build);
+
+	// Nothing is touched when the folder cannot take the update: the staged copies and the old files both need room.
+	setup::PreflightType check;
+	check.Folder = folder;
+	for (FileEntryType const & entry : plan.Changed) {
+		check.NeededBytes += entry.Size * 2;
+		check.LongestName = std::max(check.LongestName, entry.Path.size());
+	}
+	std::vector<std::wstring> const problems = setup::Preflight_Check(check);
+	if (!problems.empty()) {
+		error = setup::Preflight_Text(problems) + setup::Log_Pointer();
+		return false;
+	}
+
+	bool const ok = Apply_Patch_Steps(folder, target, plan, payload, installed, error);
+	if (ok) {
+		setup::Log_Line(L"Updated to build " + target.Build);
+	} else {
+		setup::Log_Line(L"Update failed: " + error);
+		error += setup::Log_Pointer();
+	}
+	return ok;
 }
 
 }

@@ -298,23 +298,6 @@ struct InstallOptionsType
 	unsigned Tries = 3;
 };
 
-// What stopped a folder move: the Windows error and the first file in the folder that was locked or could
-// not be copied (relative to the folder, empty when none was found).
-struct MoveFailureType
-{
-	unsigned long Error = 0;
-	std::wstring File;
-};
-
-// How long a folder move keeps trying while a scanner or another program holds a file in it.
-unsigned const FolderMoveRetryMs = 6000;
-
-// Moves a folder to a name that does not exist, retrying for retry_ms on access-denied and sharing errors.
-// With copy_fallback a move that still fails copies the folder tree and removes the source (an unremovable
-// locked file stays in the source). Returns false with `failure` filled when nothing could be put in place;
-// a failed copy leaves no partial `to`.
-bool Move_Folder(std::wstring const & from, std::wstring const & to, unsigned retry_ms, bool copy_fallback, MoveFailureType & failure);
-
 // Downloads the mod, checks its size and SHA-256, unpacks it in a staging folder inside the Mods folder
 // and swaps it in as Mods\<Folder>. The old folder is put back on any failure, and nothing but the partial
 // download, kept for a retry of the same download, is left behind. A mod with no Url fails.

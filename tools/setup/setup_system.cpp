@@ -9,6 +9,9 @@
 
 #include "setup_system.h"
 
+#include "setup_files.h"
+#include "setup_log.h"
+
 #include <objbase.h>
 #include <shlguid.h>
 #include <shlobj.h>
@@ -203,11 +206,17 @@ bool Registry_Delete_Tree(HKEY root, wchar_t const * subkey)
 bool Write_File_Replacing(std::wstring const & path, char const * data, std::size_t size, std::wstring & error)
 {
 	std::wstring const temp = path + L".openyr-new";
-	DeleteFileW(temp.c_str());
+	std::wstring const temp_wide = Long_Path(temp);
+	DeleteFileW(temp_wide.c_str());
 
-	HANDLE const file = CreateFileW(temp.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+	HANDLE const file = CreateFileW(temp_wide.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
 	if (file == INVALID_HANDLE_VALUE) {
-		error = L"Could not write " + path + L" (error " + std::to_wstring(GetLastError()) + L").";
+		FileFailureType failure;
+		failure.Error = GetLastError();
+		failure.Action = L"write";
+		failure.File = path;
+		error = Failure_Text(failure);
+		Log_Line(error);
 		return(false);
 	}
 
@@ -220,18 +229,26 @@ bool Write_File_Replacing(std::wstring const & path, char const * data, std::siz
 		done += wrote;
 	}
 
+	DWORD write_error = ok ? ERROR_SUCCESS : GetLastError();
 	ok = CloseHandle(file) && ok;
 	if (!ok) {
-		DeleteFileW(temp.c_str());
-		error = L"Could not write " + path + L" (error " + std::to_wstring(GetLastError()) + L").";
+		DeleteFileW(temp_wide.c_str());
+		FileFailureType failure;
+		failure.Error = write_error != ERROR_SUCCESS ? write_error : GetLastError();
+		failure.Action = L"write";
+		failure.File = path;
+		error = Failure_Text(failure) + L" Is the disk full?";
+		Log_Line(error);
 		return(false);
 	}
 
-	Clear_Read_Only(path);
-	if (!MoveFileExW(temp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
-		DWORD const status = GetLastError();
-		DeleteFileW(temp.c_str());
-		error = L"Could not replace " + path + L" (error " + std::to_wstring(status) + L").";
+	// Moved over the old file with the retries and the logging of the shared file layer.
+	FileFailureType failure;
+	if (!Move_File(temp, path, true, FileRetryMs, failure)) {
+		DeleteFileW(temp_wide.c_str());
+		failure.Action = L"replace";
+		failure.File = path;
+		error = Failure_Text(failure);
 		return(false);
 	}
 

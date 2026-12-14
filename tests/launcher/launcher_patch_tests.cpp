@@ -121,7 +121,8 @@ FilesType Snapshot(fs::path const & folder)
 {
 	FilesType all;
 	for (auto const & entry : fs::recursive_directory_iterator(folder)) {
-		if (entry.is_regular_file()) {
+		// The install log under Logs is written by every attempt and is not part of the install.
+		if (entry.is_regular_file() && fs::relative(entry.path(), folder).begin()->wstring() != L"Logs") {
 			all[fs::relative(entry.path(), folder).wstring()] = Read(entry.path());
 		}
 	}
