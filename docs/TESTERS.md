@@ -1,6 +1,6 @@
 # OpenYR play-test notes
 
-**Beta 36.1** (`OpenYR-beta36.1`), 14 December 2026
+**Beta 36.2** (`OpenYR-beta36.2`), 15 December 2026
 
 OpenYR is an open-source rebuild of the Red Alert 2: Yuri's Revenge engine. This build is the
 "modern" one: Yuri's Revenge as you know it, with a higher framerate, map zoom, new menus and
@@ -228,6 +228,19 @@ Copy the form below once for your details, and the issue block once per problem.
 
 ## What changed
 
+- **New in 36.2:**
+  - **Installer and mod install:**
+    - New installs go to `C:\Games\OpenYR` (or the drive you choose). Everything stays in that one folder: game,
+      settings, saves, mods and logs. No admin rights are needed and nothing goes to AppData.
+    - Installs in the old AppData folder are offered a move to the new folder once; "Not now" keeps it where it is.
+    - Installing works across drives and retries when antivirus is still scanning new files. A check runs first
+      and lists every problem before anything changes.
+    - Every install, update and mod install writes a log in `Logs`. If one fails, the message names the file and
+      the Windows error, and Send report uploads the log (only when you click it).
+    - An install or update that was stopped halfway is undone or finished the next time you start.
+  - **Menus:** the battle behind the menus also runs with the Classic in-game interface. With a mod, a map the mod
+    ships is listed once instead of twice. The version line reads the right beta.
+  - **In game:** fences and other thin map art no longer flicker while you scroll at 4K.
 - **New in 36.1:**
   - Installing Mental Omega or Gedo Edition from the official download (Install from file) works: the launcher
     recognises the mod by its own files and adds OpenYR's mod.ini itself.
