@@ -52,6 +52,7 @@
 #include "launcher_core.h"
 #include "launcher_mods.h"
 #include "launcher_patch.h"
+#include "launcher_report.h"
 #include "launcher_system.h"
 #include "setup_core.h"
 #include "setup_files.h"
@@ -97,6 +98,7 @@ struct OptionsType
 	// for /WAITFOR and removes the old folder.
 	std::wstring MoveTo;
 	std::wstring RemoveOld;
+	bool SendLog = false;
 	bool Tall = false;
 	std::optional<std::wstring> SetMod;
 	std::vector<std::wstring> GameArgs;
@@ -194,6 +196,8 @@ OptionsType Parse_Command_Line(int argc, wchar_t ** argv)
 			options.Folder = value;
 		} else if (Switch_Value(arg, L"/YR=", value)) {
 			options.Yuri = value;
+		} else if (_wcsicmp(arg.c_str(), L"/SENDLOG") == 0) {
+			options.SendLog = true;
 		} else if (Switch_Value(arg, L"/MOVEINSTALL=", value)) {
 			options.MoveTo = value;
 		} else if (Switch_Value(arg, L"/REMOVEOLD=", value)) {
@@ -769,6 +773,11 @@ int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::
 		}
 	}
 
+	if (options.SendLog) {
+		launcher::Offer_Install_Report(folder, L"You asked to send the install log.");
+		return 0;
+	}
+
 	if (!options.RemoveOld.empty()) {
 		Remove_Old_Install(options, folder, log);
 	} else if (Offer_Move(options, folder, log)) {
@@ -1086,6 +1095,7 @@ int Run_Update(OptionsType const & options)
 
 	std::wstring const reason = error.empty() ? L"the setup exit code is " + std::to_wstring(code) : error;
 	Tell(options, log, L"The update to " + label + L" did not finish (" + reason + L"). OpenYR will start the version you have. The log is " + log + L".", true);
+	launcher::Offer_Install_Report(options.Folder, L"The update to " + label + L" did not finish (" + reason + L").");
 	Start_Game(options, options.Folder, log);
 	launcher::Schedule_Folder_Removal(self_folder);
 	return 1;

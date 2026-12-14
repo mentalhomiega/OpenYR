@@ -99,6 +99,14 @@ void Set_Silent(bool silent);
 // The question before an update. True when the player chooses Yes. A silent run answers no.
 bool Ask_Update(std::wstring const & question);
 
+// Sends bytes to an https address with POST. `header` is one extra header line ending in \r\n, or empty. False with the
+// reason in error when no answer came; status is the HTTP status of the answer (0 when none).
+bool Http_Post(std::wstring const & url, std::string const & body, std::wstring const & content_type, std::wstring const & header, unsigned timeout_ms, unsigned & status, std::wstring & error);
+
+// A question with a body of text and a fold-out detail, for what is about to be sent. True when the player chooses the
+// first button; a silent run answers no.
+bool Ask_Send(std::wstring const & instruction, std::wstring const & content, std::wstring const & detail, std::wstring const & yes_label, std::wstring const & no_label);
+
 // A message box with the launcher's title. A silent run shows none.
 void Show_Message(std::wstring const & text, bool is_error);
 

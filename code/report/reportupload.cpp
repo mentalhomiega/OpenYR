@@ -224,6 +224,7 @@ char const * Report_Kind_Name(ReportKind kind)
 	switch (kind) {
 		case ReportKind::Hang:		return("hang");
 		case ReportKind::Desync:	return("desync");
+		case ReportKind::Install:	return("install");
 		default:					return("crash");
 	}
 }

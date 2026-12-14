@@ -25,9 +25,13 @@ set_target_properties(OpenYRLauncherCore PROPERTIES FOLDER "Tools")
 # The engine does not link it, so miniz's symbols stay out of OpenYRGame.exe.
 add_library(OpenYRLauncherPatch STATIC
     launcher_patch.cpp
+    # The game's report zip and note, which the install-log report reuses. It needs only miniz and headers.
+    "${CMAKE_SOURCE_DIR}/code/report/reportupload.cpp"
     "${CMAKE_SOURCE_DIR}/thirdparty/bgfx.cmake/bimg/3rdparty/tinyexr/deps/miniz/miniz.c"
 )
-target_include_directories(OpenYRLauncherPatch PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/thirdparty/bgfx.cmake/bimg/3rdparty/tinyexr/deps")
+# littleendian.h names a type Byte, which windows.h also declares; the engine does not include windows.h there.
+set_source_files_properties("${CMAKE_SOURCE_DIR}/code/report/reportupload.cpp" PROPERTIES COMPILE_OPTIONS "$<$<CXX_COMPILER_ID:MSVC>:/wd4459>")
+target_include_directories(OpenYRLauncherPatch PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/code" "${CMAKE_SOURCE_DIR}/thirdparty/bgfx.cmake/bimg/3rdparty/tinyexr/deps")
 target_compile_features(OpenYRLauncherPatch PUBLIC cxx_std_20)
 target_link_libraries(OpenYRLauncherPatch PUBLIC OpenYRLauncherCore OpenYRSetupCore bcrypt advapi32 shell32 ole32 uuid)
 target_compile_definitions(OpenYRLauncherPatch PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
@@ -47,7 +51,7 @@ set_target_properties(OpenYRLauncherSystem PROPERTIES FOLDER "Tools")
 
 # The content logic of the content window: the data file, package and mod states, sources, copying and the
 # mod download. It uses the setup's folder finder and miniz (through the patch library) to unpack zips.
-add_library(OpenYRLauncherContent STATIC launcher_content.cpp)
+add_library(OpenYRLauncherContent STATIC launcher_content.cpp launcher_report.cpp)
 target_include_directories(OpenYRLauncherContent PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(OpenYRLauncherContent PUBLIC cxx_std_20)
 target_link_libraries(OpenYRLauncherContent PUBLIC OpenYRLauncherSystem OpenYRLauncherPatch)

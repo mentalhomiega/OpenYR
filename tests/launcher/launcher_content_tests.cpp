@@ -19,6 +19,7 @@
 #include "setup_files.h"
 #include "launcher_core.h"
 #include "launcher_mods.h"
+#include "launcher_report.h"
 #include "launcher_patch.h"
 #include "launcher_system.h"
 #include "../../code/modchoice.h"
@@ -554,6 +555,30 @@ void Test_Move_Folder_Locked(void)
 }
 
 
+// The install log report: packed in the game's report format, with the end of the log shown before anything is sent.
+void Test_Install_Report(void)
+{
+	fs::path const root = Fresh("report");
+	launcher::InstallReportType report;
+	std::wstring error;
+	Check(!launcher::Build_Install_Report(root.wstring(), L"beta36", report, error) && !error.empty(), "no install log gives no report");
+
+	std::string log;
+	for (int line = 1; line <= 40; line++) {
+		log += "line " + std::to_string(line) + "\r\n";
+	}
+	Write(root / "Logs" / "install-20261213.log", "older");
+	Write(root / "Logs" / "install-20261214.log", log);
+	Write(root / "Logs" / "other.txt", "not a log");
+	Check(launcher::Build_Install_Report(root.wstring(), L"beta36", report, error), "a report is built from the install logs");
+	Check(report.Zip.size() > 30 && report.Zip.compare(0, 2, "PK") == 0, "it is a zip");
+	Check(report.Meta.find("\"kind\":\"install\"") != std::string::npos && report.Meta.find("\"commit\":\"beta36\"") != std::string::npos && report.Meta.find("-install-") != std::string::npos, "its note names the kind, the build and an id the server accepts");
+	Check(report.Summary.find(L"install-20261214.log") != std::wstring::npos && report.Summary.find(L"install-20261213.log") != std::wstring::npos && report.Summary.find(L"other.txt") == std::wstring::npos, "the summary lists the logs and only the logs");
+	Check(report.Preview.find(L"line 40") != std::wstring::npos && report.Preview.find(L"line 20") == std::wstring::npos, "the preview is the end of the newest log");
+	fs::remove_all(root);
+}
+
+
 void Test_Install_From_File(void)
 {
 	fs::path const root = Fresh("fromfile");
@@ -775,6 +800,7 @@ int main()
 	Test_Zip();
 	Test_Install();
 	Test_Install_From_File();
+	Test_Install_Report();
 	Test_Install_Official_Archive();
 	Test_Move_Folder_Locked();
 	Test_Mod_Actions();

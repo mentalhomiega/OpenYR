@@ -35,6 +35,7 @@ enum class ReportKind
 	Crash,
 	Hang,
 	Desync,
+	Install,	// An install, update or mod install log sent by the launcher, with the player's click.
 };
 
 // What to do with a report once it exists.

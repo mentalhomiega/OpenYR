@@ -33,6 +33,9 @@ def note(kind='crash', id_=None, session=None):
 
 
 class MetaTests(unittest.TestCase):
+    def test_accepts_install_logs(self):
+        self.assertEqual(receiver.parse_meta(note('install'))['kind'], 'install')
+
     def test_good_note(self):
         self.assertEqual(receiver.parse_meta(note())['kind'], 'crash')
 
