@@ -63,7 +63,7 @@ static std::string_view const STATE_STEPS[] = {
 	"triggercoverage", "trigaction", "tagevent", "tagtype", "trigactionline", "spyon", "infiltrate", "iq",
 	"crate", "crateat", "cratecensus", "occupy", "rank", "veterancy", "credits", "uimd", "ally", "transfer",
 	"beacontext", "savefields", "factories", "psychic", "psychiclines", "produceai", "findpath",
-	"enemyfindpath", "removecrate", "entergrid", "cmove", "hunt", "idle", "givemission", "repairmission",
+	"enemyfindpath", "cellthreat", "cellwalk", "removecrate", "entergrid", "cmove", "hunt", "idle", "givemission", "repairmission",
 	"harvestmission", "plantbomb", "plantbombany", "lineoffire", "embark", "counts", "missiontimer", "allies",
 	"listhouse", "soldierwatch", "allhunt", "enemies", "threatscan", "neutralstrike", "bunkers", "owners",
 	"beams", "lasers", "animemissive", "animpalette", "buildingpalette", "voxelfile", "cell", "offmapcell",
