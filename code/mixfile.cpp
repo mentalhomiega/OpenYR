@@ -83,6 +83,7 @@
 */
 //template<class T>
 List<MixFileClass *> MixFileClass::List;
+unsigned MixFileClass::RetrieveGeneration = 0;
 
 /// template class MixFileClass<CCFileClass>;
 
@@ -259,6 +260,7 @@ MixFileClass::MixFileClass(char const * filename, PKey const * key) :
 	**	Attach to list of mixfiles.
 	*/
 	List.Add_Tail(this);
+	RetrieveGeneration++;
 }
 
 
@@ -307,6 +309,8 @@ bool MixFileClass::Free(char const * filename)
  *=============================================================================================*/
 MixFileClass::~MixFileClass(void)
 {
+	RetrieveGeneration++;
+
 	/*
 	**	Deallocate any allocated memory.
 	*/
@@ -608,6 +612,8 @@ bool MixFileClass::Cache(char const * filename, Buffer const * buffer)
  *=============================================================================================*/
 bool MixFileClass::Cache(Buffer const * buffer)
 {
+	RetrieveGeneration++;
+
 	/*
 	**	If the mixfile is already cached, then no action needs to be performed.
 	*/
@@ -723,6 +729,7 @@ bool MixFileClass::Cache(Buffer const * buffer)
  *=============================================================================================*/
 void MixFileClass::Free(void)
 {
+	RetrieveGeneration++;
 	if (Data != NULL) {
 		TrueColour_Forget_Range(Data, (std::size_t)DataSize);
 		Shape_Memory_Retire(Data);
