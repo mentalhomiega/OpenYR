@@ -94,7 +94,7 @@ void UIGameControlsPresenterClass::Execute(UIIntent const & intent)
 		State.ClassicSpeeds = false;
 		Update_Speed_Shown();
 		for (int index = 0; index < (int)State.Autosaves.size(); index++) {
-			if (State.Autosaves[index].Value == 10800) {	// Options.AutoSaveInterval's default, in frames
+			if (State.Autosaves[index].Value == 720) {	// Options.AutoSaveSeconds's default
 				State.Autosave = index;
 			}
 		}
@@ -201,7 +201,7 @@ class UIGameControlsViewClass : public UIRmlViewClass
 		{
 			Dirty({"speed", "scroll", "detail", "difficulty", "lines", "tooltips", "coasting", "edge",
 				"hidden", "speedname", "scrollname", "detailname", "difficultyname",
-				"airpick", "sidebarcounters", "background", "debugmode", "replays", "autosave", "classicspeeds", "hasspeed"});
+				"airpick", "scriptedzoom", "sidebarcounters", "background", "debugmode", "replays", "autosave", "classicspeeds", "hasspeed"});
 		}
 
 	protected:

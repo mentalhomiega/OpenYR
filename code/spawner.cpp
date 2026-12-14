@@ -349,6 +349,8 @@ static void Spawner_Bind_Presentation(void)
 /// </summary>
 static void Spawner_Bind_Autosave(void)
 {
+	// A launch file counts in frames, which every machine of a network game shares.
+	SaveManager.Autosave.Set_Interval_Seconds(0);
 	SaveManager.Autosave.Set_Interval(SpawnConfig.AutoSaveInterval);
 	SaveManager.Autosave.Seed_Slots(SpawnConfig.NextCampaignAutoSave, SpawnConfig.NextSkirmishAutoSave);
 }
@@ -727,6 +729,7 @@ struct MenuStateType
 	int BuildLevel = 0;
 	int CustomSeed = 0;
 	int AutosaveInterval = 0;
+	int AutosaveSeconds = 0;
 	int CampaignSlot = 0;
 	int SkirmishSlot = 0;
 	bool AddonEnabled = false;
@@ -769,6 +772,7 @@ bool Spawner_Play_Replay(char const * path, bool & gameloaded)
 	MenuState.BuildLevel = BuildLevel;
 	MenuState.CustomSeed = CustomSeed;
 	MenuState.AutosaveInterval = SaveManager.Autosave.Interval();
+	MenuState.AutosaveSeconds = SaveManager.Autosave.Interval_Seconds();
 	MenuState.CampaignSlot = SaveManager.Autosave.Campaign_Slot();
 	MenuState.SkirmishSlot = SaveManager.Autosave.Skirmish_Slot();
 	MenuState.AddonEnabled = Addon_Enabled(ADDON_FIRESTORM);
@@ -824,6 +828,7 @@ void Spawner_Release(void)
 	BuildLevel = MenuState.BuildLevel;
 	CustomSeed = MenuState.CustomSeed;
 	SaveManager.Autosave.Set_Interval(MenuState.AutosaveInterval);
+	SaveManager.Autosave.Set_Interval_Seconds(MenuState.AutosaveSeconds);
 	SaveManager.Autosave.Seed_Slots(MenuState.CampaignSlot, MenuState.SkirmishSlot);
 	Disable_Addon(ADDON_ANY);
 	if (MenuState.AddonEnabled) {

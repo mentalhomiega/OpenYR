@@ -21,10 +21,12 @@
 #include "dbgprint.h"
 #include "gamedirs.h"
 #include "globals.h"
+#include "goptions.h"
 #include "ipxmgr.h"
 #include "language/language.h"
 #include "loaddlg.h"
 #include "msgbox.h"
+#include "nettiming.h"
 #include "netdlg.h"
 #include "netglobal.h"
 #include "rawfile.h"
@@ -56,6 +58,16 @@ static AutosaveClass::KindType Single_Player_Kind(void)
 
 // Not 0: every other notice takes that, and so does a chat line from the first house.
 static constexpr int SAVE_ANNOUNCEMENT_ID = -1;
+
+
+// The frames the game runs in a second at the player's speed, which turns the frames that pass into play time.
+static double Autosave_Frames_Per_Second(void)
+{
+	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
+		return(NetTiming::Frames_Per_Second(NetTiming::Solo_Frame_Period(Options.GameSpeed, Session.Type == GAME_NORMAL, Options.ClassicGameSpeeds)));
+	}
+	return(AutosaveClass::NORMAL_FRAMES_PER_SECOND);
+}
 
 
 void SaveManagerClass::Service(void)
@@ -284,6 +296,8 @@ bool SaveManagerClass::Is_Multiplayer_Saving_Allowed(void) const
 void SaveManagerClass::Autosave_Service(void)
 {
 	if (Session.Play) return;
+
+	Autosave.Tick(Frame, Autosave_Frames_Per_Second());
 
 	bool single = Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH;
 

@@ -1824,7 +1824,7 @@ class RecordingGameControlsServiceClass : public UIGameControlsServiceClass
 		virtual void Set_Classic_Game_Speeds(bool on) override { Calls.push_back(on ? "classic speeds on" : "classic speeds off"); }
 		virtual void Set_Aircraft_Body_Pick(bool on) override { Calls.push_back(on ? "airpick on" : "airpick off"); }
 		virtual void Set_Show_Sidebar_Counters(bool on) override { Calls.push_back(on ? "sidebar counters on" : "sidebar counters off"); }
-		virtual void Set_Autosave_Interval(int frames) override { Calls.push_back("autosave " + std::to_string(frames)); }
+		virtual void Set_Autosave_Interval(int seconds) override { Calls.push_back("autosave " + std::to_string(seconds)); }
 		virtual void Set_Debug_Mode(bool on) override { Calls.push_back(on ? "debug mode on" : "debug mode off"); }
 		virtual void Save(void) override { Calls.push_back("save"); }
 
@@ -1912,7 +1912,7 @@ void Test_Game_Controls_Presenter(void)
 		UIGameControlsState state;
 		state.HasSpeed = false;
 		state.HasDifficulty = false;
-		state.Autosaves = { { 0, "Off" }, { 5400, "5400 frames" }, { 10800, "10800 frames" } };
+		state.Autosaves = { { 0, "Off" }, { 360, "360 seconds" }, { 720, "720 seconds" } };
 		state.Autosave = 2;
 		UIGameControlsPresenterClass presenter(service, state);
 		Drive(presenter, "background", 1);
@@ -1957,7 +1957,7 @@ void Test_Game_Controls_Presenter(void)
 		UIGameControlsState state;
 		state.HasSpeed = false;
 		state.HasDifficulty = false;
-		state.Autosaves = { { 0, "Off" }, { 10800, "10800 frames" } };
+		state.Autosaves = { { 0, "Off" }, { 720, "720 seconds" } };
 		state.Autosave = 1;
 		UIGameControlsPresenterClass presenter(service, state);
 		Drive(presenter, "autosave", 7);

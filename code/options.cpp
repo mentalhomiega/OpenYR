@@ -58,6 +58,7 @@
 
 #include "always.h"
 
+#include "autosave.h"
 #include "options.h"
 #include "perfstat.h"
 
@@ -237,7 +238,7 @@ OptionsClass::OptionsClass(void) :
 	CameoLabelPlates(true),
 	SimulateWhileUnfocused(false),
 	TextBackgroundColor(12),
-	AutoSaveInterval(10800),
+	AutoSaveSeconds(720),
 	ScreenWidth(-1),
 	ScreenHeight(-1),
 	ScrollMethod(0),
@@ -715,9 +716,11 @@ void OptionsClass::Load_Settings(void)
 	TextBackgroundColor = ConfigINI.Get_Int("Options", "TextBackgroundColor", TextBackgroundColor);
 	DebugString("TextBackgroundColor = %d\n", TextBackgroundColor);
 
-	AutoSaveInterval = ConfigINI.Get_Int("Options", "AutoSaveInterval", AutoSaveInterval);
+	// An older settings file holds the interval as AutoSaveInterval, in frames; it is read once, as seconds, until the next save.
+	int const old_frames = ConfigINI.Get_Int("Options", "AutoSaveInterval", -1);
+	AutoSaveSeconds = ConfigINI.Get_Int("Options", "AutoSaveSeconds", old_frames >= 0 ? AutosaveClass::Seconds_From_Frames(old_frames) : AutoSaveSeconds);
 	ShiftQueueCount = std::max(1, ConfigINI.Get_Int("Options", "ShiftQueueCount", ShiftQueueCount));
-	DebugString("AutoSaveInterval = %d\n", AutoSaveInterval);
+	DebugString("AutoSaveSeconds = %d\n", AutoSaveSeconds);
 
 	ScreenWidth = ConfigINI.Get_Int("Video", "ScreenWidth", ScreenWidth);
 	ScreenHeight = ConfigINI.Get_Int("Video", "ScreenHeight", ScreenHeight);
@@ -911,7 +914,8 @@ void OptionsClass::Save_Settings (void)
 	ConfigINI.Put_Bool("Options", "SimulateWhileUnfocused", SimulateWhileUnfocused);
 	ConfigINI.Put_Bool("Options", "RecordReplays", Replay_Is_Recording_Enabled());
 	ConfigINI.Put_Int("Options", "TextBackgroundColor", TextBackgroundColor);
-	ConfigINI.Put_Int("Options", "AutoSaveInterval", AutoSaveInterval);
+	ConfigINI.Put_Int("Options", "AutoSaveSeconds", AutoSaveSeconds);
+	ConfigINI.Clear("Options", "AutoSaveInterval");
 	ConfigINI.Put_Int("Video", "ScreenWidth", ScreenWidth);
 	ConfigINI.Put_Int("Video", "ScreenHeight", ScreenHeight);
 	ConfigINI.Put_Bool("Video", "StretchMovies", StretchMovies);
