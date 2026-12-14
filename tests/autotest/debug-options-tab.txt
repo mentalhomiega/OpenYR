@@ -1,6 +1,6 @@
 ; Options with Debug mode off has no Debug tab and shows none of the testing rows; ticking Debug mode adds the tab at once, and the rows are on it.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent108/tests/autotest/debug-options-tab.txt -Build agent108 -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 90 -ShotDir <dir> -Settings "[Options]`r`nDebugMode=no" -Filter "AUTOTEST (shown|setting)|UISCRIPT|no such|Exception"
-; Expected: every `shown switch-*` line is 0 before the tick, 1 on the Debug tab; the tab button is missing before the tick.
+; Expected: before the tick every `ui shown` step finds no visible element (no AUTOTEST shown line) and `ui click tab-debug` finds no tab; on the Debug tab every row logs `AUTOTEST shown switch-... 1`.
 ui waitfor backdrop
 ui wait 2000
 ui press Options
