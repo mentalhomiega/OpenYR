@@ -11,6 +11,7 @@
 #include "strutil.h"
 
 #include <cctype>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 
@@ -21,9 +22,9 @@ void AutosaveClass::Set_Interval(int frames)
 }
 
 
-void AutosaveClass::Set_Interval_Seconds(int seconds)
+void AutosaveClass::Set_Interval_Minutes(int minutes)
 {
-	IntervalSeconds = seconds > 0 ? seconds : 0;
+	IntervalSeconds = minutes > 0 ? minutes * 60 : 0;
 }
 
 
@@ -36,9 +37,19 @@ void AutosaveClass::Tick(int frame, double frames_per_second)
 }
 
 
-int AutosaveClass::Seconds_From_Frames(int frames)
+int AutosaveClass::Minutes_From_Frames(int frames)
 {
-	return(frames > 0 ? (frames + NORMAL_FRAMES_PER_SECOND / 2) / NORMAL_FRAMES_PER_SECOND : 0);
+	if (frames <= 0) {
+		return(0);
+	}
+	double const minutes = double(frames) / NORMAL_FRAMES_PER_SECOND / 60.0;
+	int nearest = MINUTE_CHOICES[0];
+	for (int choice : MINUTE_CHOICES) {
+		if (std::abs(choice - minutes) < std::abs(nearest - minutes)) {
+			nearest = choice;
+		}
+	}
+	return(nearest);
 }
 
 

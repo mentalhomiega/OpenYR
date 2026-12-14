@@ -31,18 +31,21 @@ class AutosaveClass
 		};
 
 		// An interval of zero or less turns automatic saves off. Frames is what a launch file gives, shared by every
-		// machine of a network game. Seconds is the player's setting for a game of their own: real play time at the
-		// speed the game runs, so the game speed does not change it. Seconds takes the place of frames while it is set.
+		// machine of a network game. Minutes is the player's setting for a game of their own: real play time at the
+		// speed the game runs, so the game speed does not change it. Minutes takes the place of frames while it is set.
 		void Set_Interval(int frames);
-		void Set_Interval_Seconds(int seconds);
+		void Set_Interval_Minutes(int minutes);
 		int Interval(void) const {return(IntervalFrames);}
-		int Interval_Seconds(void) const {return(IntervalSeconds);}
+		int Interval_Minutes(void) const {return(IntervalSeconds / 60);}
 
 		// Counts the play time that passed up to this frame, at the number of frames the game runs each second. Call it each frame.
 		void Tick(int frame, double frames_per_second);
 
-		// The whole seconds an interval of frames, as an older settings file wrote it, comes to at the game's normal 15 frames a second.
-		static int Seconds_From_Frames(int frames);
+		// The minutes the settings offer: 5, 10, 15 and 30, with zero for off.
+		static constexpr int MINUTE_CHOICES[] = {5, 10, 15, 30};
+
+		// The choice an interval of frames, as an older settings file wrote it, is nearest to at the game's normal 15 frames a second.
+		static int Minutes_From_Frames(int frames);
 
 		// Slots are counted from zero; one the ring does not hold starts the ring over.
 		void Seed_Slots(int campaign, int skirmish);

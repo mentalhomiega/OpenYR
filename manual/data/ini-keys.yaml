@@ -7172,8 +7172,8 @@ AutoSaveInterval:
       source: code/options.cpp
       guard: null
     level: OptionsClass
-AutoSaveSeconds:
-  key: AutoSaveSeconds
+AutoSaveMinutes:
+  key: AutoSaveMinutes
   scopes:
   - applies_to:
     - client settings
@@ -7184,9 +7184,9 @@ AutoSaveSeconds:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '720'
+      default_candidate: '10'
       declared_in: OptionsClass
-      member: AutoSaveSeconds
+      member: AutoSaveMinutes
       source: code/options.cpp
       guard: null
     level: OptionsClass
