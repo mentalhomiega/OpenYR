@@ -385,8 +385,13 @@ int UIShellClass::Key_Modifiers(void) const
 }
 
 
+// In a game, the HUD panels leave the pointer to the game, so it keeps the game's own cursor over them. Only a modal screen
+// over the game takes the window's arrow.
 bool UIShellClass::Pointer_Owned(void) const
 {
+	if (Modals.empty() && Host.Game_Running()) {
+		return(false);
+	}
 	return(!Modals.empty() || Input.Has_UI_Mouse() || (MouseInside && Context->IsMouseInteracting()));
 }
 

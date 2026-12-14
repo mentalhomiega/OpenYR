@@ -18,6 +18,9 @@
 namespace
 {
 
+// The longest caption that fits on one line of a swatch.
+constexpr std::size_t PRESET_ONE_LINE_CHARS = 14;
+
 /// Sets the working hue, saturation and value from a packed color.
 void Load_HSV(UIColorPickState & state, unsigned int packed)
 {
@@ -62,7 +65,7 @@ int Shown_Count(void)
 	return(UI_Stock_Color_Count() + Player_Color_Preset_Count() - PLAYER_COLOR_SEATS);
 }
 
-ShownPreset Shown_At(int index)
+ShownPreset Raw_Shown_At(int index)
 {
 	if (index < UI_Stock_Color_Count()) {
 		std::string name = UI_Stock_Color_Name(index);
@@ -73,6 +76,21 @@ ShownPreset Shown_At(int index)
 	}
 	PlayerColorPreset const & preset = Player_Color_Preset_At(index - UI_Stock_Color_Count() + PLAYER_COLOR_SEATS);
 	return(ShownPreset{preset.Name, preset.Stock, preset.RGB});
+}
+
+// The preset at an index. A name an earlier preset already shows, such as a mod's stock color named like a free preset,
+// gets a number after it, so every swatch has its own name.
+ShownPreset Shown_At(int index)
+{
+	ShownPreset preset = Raw_Shown_At(index);
+	int copies = 1;
+	for (int earlier = 0; earlier < index; earlier++) {
+		copies += Raw_Shown_At(earlier).Name == preset.Name ? 1 : 0;
+	}
+	if (copies > 1) {
+		preset.Name += " " + std::to_string(copies);
+	}
+	return(preset);
 }
 
 // The color a preset's RGB value names, before the picker packs it.
@@ -113,14 +131,14 @@ bool Clashes_With(RGBClass const & candidate, bool candidate_custom, std::vector
 	return(false);
 }
 
-// The index below count whose color is closest to rgb, the first one on a tie. color_at(index) gives the color to compare.
+// The index below count whose color looks closest to rgb to a viewer with normal color vision, the first one on a tie. color_at(index) gives the color to compare.
 template <typename ColorAt>
 int Nearest_Index(RGBClass const & rgb, int count, ColorAt color_at)
 {
 	int nearest = 0;
 	double nearest_distance = 0.0;
 	for (int index = 0; index < count; index++) {
-		double const distance = Player_Color_Distance(rgb, color_at(index));
+		double const distance = Player_Color_Look_Distance(rgb, color_at(index));
 		if (index == 0 || distance < nearest_distance) {
 			nearest = index;
 			nearest_distance = distance;
@@ -130,9 +148,9 @@ int Nearest_Index(RGBClass const & rgb, int count, ColorAt color_at)
 }
 
 // The name of the stock lobby color that looks closest to a color.
-char const * Nearest_Standard_Name(RGBClass const & rgb)
+std::string Nearest_Standard_Name(RGBClass const & rgb)
 {
-	return(Player_Color_Preset_At(Nearest_Index(rgb, PLAYER_COLOR_SEATS, UI_Stock_Color_RGB)).Name);
+	return(Shown_At(Nearest_Index(rgb, UI_Stock_Color_Count(), UI_Stock_Color_RGB)).Name);
 }
 
 // Brings the swatch, the numbers, the nearest standard color and the remap ramp preview in line with the chosen color.
@@ -237,6 +255,7 @@ void UI_Color_Pick_Build_Presets(UIColorPickState & state)
 		UIColorPresetOption option;
 		option.Label = preset.Name;
 		option.Caption = preset.Name;
+		option.Wraps = option.Caption.size() > PRESET_ONE_LINE_CHARS;
 		option.Value = index;
 		option.Color = UI_Color_CSS(rgb);
 		option.TextColor = Label_Color(rgb);
@@ -255,7 +274,8 @@ void UI_Color_Pick_Mark_Taken(UIColorPickState & state, std::vector<UIColorPickR
 	for (UIColorPresetOption & option : state.Presets) {
 		ShownPreset const preset = Shown_At(option.Value);
 		option.Taken = Clashes_With(Preset_Applied(preset), preset.Stock < 0, rivals);
-		option.Caption = option.Taken ? option.Label + " (in use)" : option.Label;
+		option.Caption = option.Taken ? option.Label + " (in\xC2\xA0use)" : option.Label;
+		option.Wraps = option.Caption.size() > PRESET_ONE_LINE_CHARS;
 	}
 }
 

@@ -24,7 +24,7 @@
 // A preset as the picker lists it. Value is the preset's index in Player_Color_Preset_At.
 // TextColor is the label color that reads on Color: black on a light swatch, white otherwise.
 // Taken is set while another seat's color clashes with the preset. Caption is the text the button
-// shows: the label, with "(in use)" added while the preset is taken.
+// shows: the label, with "(in use)" added, its space unbreakable, while the preset is taken.
 struct UIColorPresetOption
 {
 	std::string Label;
@@ -33,6 +33,8 @@ struct UIColorPresetOption
 	std::string TextColor = "#ffffff";
 	bool Taken = false;
 	std::string Caption;
+	// Set when the caption is long enough to need a second line on a swatch.
+	bool Wraps = false;
 };
 
 // One step of the remap ramp preview, as a CSS color.

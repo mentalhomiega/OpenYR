@@ -23,7 +23,7 @@ struct UIColorPickState;
 bool UI_Register_Color_Structs(Rml::DataModelConstructor & model);
 
 // The view of a screen that offers the free color picker. It routes the color field's pointer input into the
-// picker and shows the picker's swatch and field.
+// picker and shows the picker's swatch, brightness strip and field.
 class UIColorPickViewClass : public UIRmlViewClass
 {
 	public:
@@ -41,5 +41,6 @@ class UIColorPickViewClass : public UIRmlViewClass
 
 		int PickerShown = -1;
 		std::string ShownSwatch;
+		std::string ShownStrip;
 		bool Dragging = false;
 };

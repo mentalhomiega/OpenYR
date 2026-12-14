@@ -7276,7 +7276,7 @@ void Test_Colour_Picker(Rml::Context & context, CountingSystemInterfaceClass & s
 	Rml::Element * presets = document->GetElementById("presets");
 	int captioned = 0;
 	for (int child = 0; presets != nullptr && child < presets->GetNumChildren(); child++) {
-		captioned += presets->GetChild(child)->GetInnerRML().find("(in use)") != std::string::npos ? 1 : 0;
+		captioned += presets->GetChild(child)->GetInnerRML().find("(in\xC2\xA0use)") != std::string::npos ? 1 : 0;
 	}
 	int taken_now = 0;
 	for (UIColorPresetOption const & option : presenter.State.Picker.Presets) {
