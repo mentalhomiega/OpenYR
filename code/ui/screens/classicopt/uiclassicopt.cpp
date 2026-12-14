@@ -36,7 +36,7 @@ void UIClassicOptionsPresenterClass::Execute(UIIntent const & intent)
 
 	if (intent.Name == "scroll" || intent.Name == "detail" || intent.Name == "difficulty"
 			|| intent.Name == "lines" || intent.Name == "tooltips" || intent.Name == "coasting" || intent.Name == "edge"
-			|| intent.Name == "hidden" || intent.Name == "defencerange" || intent.Name == "sidebarcounters") {
+			|| intent.Name == "hidden" || intent.Name == "sidebarcounters") {
 		Game.Execute(forwarded);
 
 	} else if (intent.Name == "music" || intent.Name == "sfx" || intent.Name == "voice" || intent.Name == "unit" || intent.Name == "movie") {
@@ -109,7 +109,7 @@ class UIClassicOptionsViewClass : public UIRmlViewClass
 		virtual void Sync(void) override
 		{
 			Dirty({"scroll", "detail", "difficulty", "lines", "tooltips", "coasting", "edge",
-				"hidden", "defencerange", "sidebarcounters", "scrollname", "detailname", "difficultyname", "music", "sfx",
+				"hidden", "sidebarcounters", "scrollname", "detailname", "difficultyname", "music", "sfx",
 				"voice", "unit", "movie", "selected", "stretch", "systemcursor", "classicmenus", "scale"});
 		}
 
@@ -141,7 +141,6 @@ class UIClassicOptionsViewClass : public UIRmlViewClass
 			labels.RegisterMember("tooltips", &UIClassicOptionsLabels::Tooltips);
 			labels.RegisterMember("targetlines", &UIClassicOptionsLabels::TargetLines);
 			labels.RegisterMember("showhidden", &UIClassicOptionsLabels::ShowHidden);
-			labels.RegisterMember("showdefencerange", &UIClassicOptionsLabels::ShowDefenceRange);
 			labels.RegisterMember("showsidebarcounters", &UIClassicOptionsLabels::ShowSidebarCounters);
 			labels.RegisterMember("keyboard", &UIClassicOptionsLabels::Keyboard);
 			labels.RegisterMember("mods", &UIClassicOptionsLabels::Mods);

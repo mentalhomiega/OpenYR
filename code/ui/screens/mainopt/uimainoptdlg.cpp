@@ -12,6 +12,8 @@
 #include "_surface.h"
 #include "_ui.h"
 #include "audio/audioengine.h"
+#include "globals.h"
+#include "goptions.h"
 #include "optionsettings.h"
 #include "surface.h"
 #include "ui/screens/mainopt/uimainopt.h"
@@ -26,7 +28,11 @@ void UI_Main_Options_State(UIMainOptionsState & state)
 	state.SoundEnabled = AudioEngine.Is_Available();
 	// The menu styles place the screen themselves, so it keeps the position its sheet gives it.
 	state.Top = -1;
+	// A page for testing is offered only in Debug mode.
 	for (SettingPage const & page : Option_Setting_Pages()) {
+		if (page.DebugOnly && !Options.DebugMode) {
+			continue;
+		}
 		state.Pages.push_back({ UI_TAB_NONE, page.Id, page.Label });
 	}
 }

@@ -143,9 +143,20 @@ void Build_Session(UISettingsSessionClass & session, unsigned offered, UISetting
 			}
 		}
 		Add_Presenter(session, pages);
+		for (UIPresenterClass * presenter : { (UIPresenterClass *)session.Game.get(), (UIPresenterClass *)session.Display.get(), (UIPresenterClass *)session.Sound.get() }) {
+			if (presenter != nullptr) {
+				presenter->On_Reset = [pages]() { pages->Reset_Debug_Pages(); };
+			}
+		}
 	}
 
-	session.Host = std::make_unique<UISettingsHostPresenterClass>(session.Pages, session.Presenters, UI_Settings_Tab_Bar(declared, offered), first);
+	// The Debug tab follows the Debug mode switch on the Game page.
+	std::function<bool(void)> debug_on;
+	if (session.Game) {
+		UIGameControlsPresenterClass const * game = session.Game.get();
+		debug_on = [game]() { return(game->State.DebugMode); };
+	}
+	session.Host = std::make_unique<UISettingsHostPresenterClass>(session.Pages, session.Presenters, UI_Settings_Tab_Bar(declared, offered), first, debug_on);
 	session.View = std::make_unique<UISettingsHostViewClass>(*session.Host);
 }
 

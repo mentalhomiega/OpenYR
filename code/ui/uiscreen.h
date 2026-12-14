@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <functional>
 #include <initializer_list>
 #include <optional>
 #include <string>
@@ -80,6 +81,8 @@ struct UISettingsTabEntry
 	int Tab = UI_TAB_NONE;
 	std::string Name;
 	std::string Label;
+	// Shown only while Debug mode is on.
+	bool DebugOnly = false;
 };
 
 
@@ -104,6 +107,9 @@ class UIPresenterClass
 		virtual void Refresh(void) = 0;
 
 		std::optional<UIResult> Result;
+
+		// Runs after this page handles Reset to defaults, so the tabbed Settings screen can reset the settings it moved to the Debug tab.
+		std::function<void(void)> On_Reset;
 
 		unsigned Settings_Tabs_Offered(void) const { return(Offered); }
 

@@ -173,7 +173,6 @@ void UIDisplayPresenterClass::Reset_Page(void)
 		}
 		State.CursorScale = Index_Of(State.CursorScales, 0, State.CursorScale);
 		State.MenuTheme = Index_Of(State.MenuThemes, 0, State.MenuTheme);
-		State.MenuBattle = true;
 		State.SystemCursor = true;
 		State.Fullscreen = true;
 		State.VSync = true;
@@ -327,9 +326,6 @@ void UIDisplayPresenterClass::Apply_Settings(void)
 	if (Choice_Changed(State.MenuThemes, State.MenuTheme, Start.MenuTheme)) {
 		Service.Set_Menu_Theme(State.MenuThemes[State.MenuTheme].Value);
 	}
-	if (State.MenuBattle != Start.MenuBattle) {
-		Service.Set_Menu_Battle(State.MenuBattle);
-	}
 	if (Choice_Changed(State.Renderers, State.Renderer, Start.Renderer)) {
 		Service.Set_Renderer(State.Renderers[State.Renderer].Value);
 	}
@@ -412,7 +408,6 @@ const UIDisplayFlagIntentClass Flag_Intents[] = {
 	{ "fullscreen", &UIDisplayState::Fullscreen },
 	{ "vsync", &UIDisplayState::VSync },
 	{ "integerscaling", &UIDisplayState::IntegerScaling },
-	{ "menubattle", &UIDisplayState::MenuBattle },
 };
 
 }
@@ -671,7 +666,6 @@ class UIDisplayViewClass : public UIRmlViewClass
 			Model.DirtyVariable("framerate");
 			Model.DirtyVariable("cursorscale");
 			Model.DirtyVariable("menutheme");
-			Model.DirtyVariable("menubattle");
 			Model.DirtyVariable("renderer");
 			Model.DirtyVariable("hdroutput");
 			Model.DirtyVariable("paperwhite");
@@ -749,7 +743,6 @@ class UIDisplayViewClass : public UIRmlViewClass
 				&& model.Bind("cursorscale", &state.CursorScale)
 				&& model.Bind("menuthemes", &state.MenuThemes)
 				&& model.Bind("menutheme", &state.MenuTheme)
-				&& model.Bind("menubattle", &state.MenuBattle)
 				&& model.Bind("renderers", &state.Renderers)
 				&& model.Bind("renderer", &state.Renderer)
 				&& model.Bind("hdroutputs", &state.HDROutputs)

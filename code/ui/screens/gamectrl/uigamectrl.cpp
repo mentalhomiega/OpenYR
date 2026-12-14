@@ -44,24 +44,12 @@ void UIGameControlsPresenterClass::Execute(UIIntent const & intent)
 		State.EdgeScroll = (intent.Value != 0);
 	} else if (intent.Name == "hidden") {
 		State.ShowHidden = (intent.Value != 0);
-	} else if (intent.Name == "defencerange") {
-		State.ShowDefenceRange = (intent.Value != 0);
 	} else if (intent.Name == "airpick") {
 		State.AircraftBodyPick = (intent.Value != 0);
-	} else if (intent.Name == "flatgrid") {
-		State.FlatPlacementGrid = (intent.Value != 0);
 	} else if (intent.Name == "sidebarcounters") {
 		State.ShowSidebarCounters = (intent.Value != 0);
-	} else if (intent.Name == "supportpowerstab") {
-		State.SupportPowersTab = (intent.Value != 0);
-	} else if (intent.Name == "cameoplates") {
-		State.CameoLabelPlates = (intent.Value != 0);
-	} else if (intent.Name == "combatfirst") {
-		State.CombatSelectionFirst = (intent.Value != 0);
 	} else if (intent.Name == "background") {
 		State.SimulateUnfocused = (intent.Value != 0);
-	} else if (intent.Name == "sorting") {
-		State.SidebarSorting = (intent.Value != 0);
 	} else if (intent.Name == "debugmode") {
 		State.DebugMode = (intent.Value != 0);
 	} else if (intent.Name == "replays") {
@@ -99,14 +87,8 @@ void UIGameControlsPresenterClass::Execute(UIIntent const & intent)
 		State.Coasting = true;
 		State.EdgeScroll = true;
 		State.ShowHidden = false;
-		State.ShowDefenceRange = State.ModernInterface;
 		State.SimulateUnfocused = false;
-		State.FlatPlacementGrid = true;
 		State.ShowSidebarCounters = false;
-		State.SupportPowersTab = true;
-		State.CameoLabelPlates = true;
-		State.CombatSelectionFirst = true;
-		State.SidebarSorting = true;
 		State.DebugMode = false;
 		State.RecordReplays = false;
 		State.ClassicSpeeds = false;
@@ -142,7 +124,6 @@ void UIGameControlsPresenterClass::Apply(void)
 	Service.Set_Scroll_Coasting(State.Coasting);
 	Service.Set_Edge_Scroll(State.EdgeScroll);
 	Service.Set_Show_Hidden(State.ShowHidden);
-	Service.Set_Show_Defence_Range(State.ShowDefenceRange);
 	if (State.HasDifficulty) {
 		Service.Set_Difficulty(State.Difficulty);
 	}
@@ -152,23 +133,8 @@ void UIGameControlsPresenterClass::Apply(void)
 	if (State.AircraftBodyPick != Start.AircraftBodyPick) {
 		Service.Set_Aircraft_Body_Pick(State.AircraftBodyPick);
 	}
-	if (State.FlatPlacementGrid != Start.FlatPlacementGrid) {
-		Service.Set_Flat_Placement_Grid(State.FlatPlacementGrid);
-	}
 	if (State.ShowSidebarCounters != Start.ShowSidebarCounters) {
 		Service.Set_Show_Sidebar_Counters(State.ShowSidebarCounters);
-	}
-	if (State.SupportPowersTab != Start.SupportPowersTab) {
-		Service.Set_Support_Powers_Tab(State.SupportPowersTab);
-	}
-	if (State.CameoLabelPlates != Start.CameoLabelPlates) {
-		Service.Set_Cameo_Label_Plates(State.CameoLabelPlates);
-	}
-	if (State.CombatSelectionFirst != Start.CombatSelectionFirst) {
-		Service.Set_Combat_Selection_First(State.CombatSelectionFirst);
-	}
-	if (State.SidebarSorting != Start.SidebarSorting) {
-		Service.Set_Sidebar_Sorting(State.SidebarSorting);
 	}
 	if (State.DebugMode != Start.DebugMode) {
 		Service.Set_Debug_Mode(State.DebugMode);
@@ -212,7 +178,6 @@ bool UI_Bind_Game_Controls(Rml::DataModelConstructor & model, UIGameControlsStat
 		&& model.Bind("coasting", &state.Coasting)
 		&& model.Bind("edge", &state.EdgeScroll)
 		&& model.Bind("hidden", &state.ShowHidden)
-		&& model.Bind("defencerange", &state.ShowDefenceRange)
 		&& model.Bind("hasdifficulty", &state.HasDifficulty)
 		&& model.Bind("scrollname", &state.ScrollName)
 		&& model.Bind("detailname", &state.DetailName)
@@ -235,8 +200,8 @@ class UIGameControlsViewClass : public UIRmlViewClass
 		virtual void Sync(void) override
 		{
 			Dirty({"speed", "scroll", "detail", "difficulty", "lines", "tooltips", "coasting", "edge",
-				"hidden", "defencerange", "speedname", "scrollname", "detailname", "difficultyname",
-				"airpick", "flatgrid", "sidebarcounters", "supportpowerstab", "cameoplates", "combatfirst", "background", "sorting", "debugmode", "replays", "autosave", "classicspeeds", "hasspeed"});
+				"hidden", "speedname", "scrollname", "detailname", "difficultyname",
+				"airpick", "sidebarcounters", "background", "debugmode", "replays", "autosave", "classicspeeds", "hasspeed"});
 		}
 
 	protected:
@@ -254,20 +219,14 @@ class UIGameControlsViewClass : public UIRmlViewClass
 				&& model.Bind("speed", &state.Speed)
 				&& model.Bind("ingame", &state.InGame)
 				&& model.Bind("hasspeed", &state.HasSpeed)
-				&& model.Bind("hasspeedtable", &state.HasSpeedTable)
 				&& model.Bind("classicspeeds", &state.ClassicSpeeds)
 				&& model.Bind("soundenabled", &state.SoundEnabled)
 				&& model.Bind("speedname", &state.SpeedName)
 				&& model.Bind("leavelabel", &state.LeaveLabel)
 				&& model.Bind("extras", &state.Extras)
 				&& model.Bind("airpick", &state.AircraftBodyPick)
-				&& model.Bind("flatgrid", &state.FlatPlacementGrid)
 				&& model.Bind("sidebarcounters", &state.ShowSidebarCounters)
-				&& model.Bind("supportpowerstab", &state.SupportPowersTab)
-				&& model.Bind("cameoplates", &state.CameoLabelPlates)
-				&& model.Bind("combatfirst", &state.CombatSelectionFirst)
 				&& model.Bind("background", &state.SimulateUnfocused)
-				&& model.Bind("sorting", &state.SidebarSorting)
 				&& model.Bind("debugmode", &state.DebugMode)
 				&& model.Bind("replays", &state.RecordReplays)
 				&& model.Bind("autosaves", &state.Autosaves)

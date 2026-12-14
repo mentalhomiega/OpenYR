@@ -869,7 +869,6 @@ class RecordingSoundServiceClass : public UISoundServiceClass
 		virtual void Set_Shuffle(bool on) override { Calls.push_back(on ? "shuffle on" : "shuffle off"); }
 		virtual void Set_Repeat(bool on) override { Calls.push_back(on ? "repeat on" : "repeat off"); }
 		virtual void Set_Custom_Music(int mode) override { Calls.push_back("custom music " + std::to_string(mode)); }
-		virtual void Set_Modern_Mix(bool on) override { Calls.push_back(on ? "modern mix on" : "modern mix off"); }
 		virtual void Set_Duck_Effects(bool on) override { Calls.push_back(on ? "duck on" : "duck off"); }
 		virtual std::vector<UISoundTrack> Tracks(void) override { return(ListedTracks); }
 		virtual void Play(int theme) override { Calls.push_back("play " + std::to_string(theme)); }
@@ -961,7 +960,6 @@ class RecordingDisplayServiceClass : public UIDisplayServiceClass
 		virtual void Set_Frame_Rate(int rate) override { Calls.push_back("frame rate " + std::to_string(rate)); }
 		virtual void Set_Cursor_Scale(int scale) override { Calls.push_back("cursor scale " + std::to_string(scale)); }
 		virtual void Set_Menu_Theme(int theme) override { Calls.push_back("menu theme " + std::to_string(theme)); }
-		virtual void Set_Menu_Battle(bool on) override { Calls.push_back("menu battle " + std::to_string((int)on)); }
 		virtual void Set_Renderer(int renderer) override { Calls.push_back("renderer " + std::to_string(renderer)); }
 		virtual void Set_HDR_Output(int mode) override { Calls.push_back("hdr output " + std::to_string(mode)); }
 		virtual void Set_HDR_Paper_White(int nits) override { Calls.push_back("hdr paper white " + std::to_string(nits)); }
@@ -1796,15 +1794,9 @@ void Test_Sound_Presenter(void)
 	Drive(presenter, "custommusic", -1);
 	Check(presenter.State.CustomMusic == 2 && service.Calls.empty(), "an unchanged or unknown playlist source does nothing");
 
-	Drive(presenter, "modernmix", 0);
 	Drive(presenter, "duckeffects", 0);
-	Check(!presenter.State.ModernMix && !presenter.State.DuckEffects && service.Joined() == "modern mix off; duck off", "the mix switches apply at once");
+	Check(!presenter.State.DuckEffects && service.Joined() == "duck off", "the duck switch applies at once");
 	service.Calls.clear();
-	presenter.State.ModernMixLocked = true;
-	Drive(presenter, "modernmix", 1);
-	Check(!presenter.State.ModernMix && service.Calls.empty(), "a mix the mod sets ignores the switch");
-	presenter.State.ModernMixLocked = false;
-	Drive(presenter, "modernmix", 1);
 	Drive(presenter, "duckeffects", 1);
 	service.Calls.clear();
 
@@ -1825,19 +1817,13 @@ class RecordingGameControlsServiceClass : public UIGameControlsServiceClass
 		virtual void Set_Tool_Tips(bool on) override { Calls.push_back(on ? "tooltips on" : "tooltips off"); }
 		virtual void Set_Scroll_Coasting(bool on) override { Calls.push_back(on ? "coasting on" : "coasting off"); }
 		virtual void Set_Show_Hidden(bool on) override { Calls.push_back(on ? "hidden on" : "hidden off"); }
-		virtual void Set_Show_Defence_Range(bool on) override { Calls.push_back(on ? "defencerange on" : "defencerange off"); }
 		virtual void Set_Edge_Scroll(bool on) override { Calls.push_back(on ? "edge on" : "edge off"); }
 		virtual void Set_Difficulty(int difficulty) override { Calls.push_back("difficulty " + std::to_string(difficulty)); }
 		virtual void Set_Simulate_Unfocused(bool on) override { Calls.push_back(on ? "background on" : "background off"); }
 		virtual void Set_Record_Replays(bool on) override { Calls.push_back(on ? "replays on" : "replays off"); }
 		virtual void Set_Classic_Game_Speeds(bool on) override { Calls.push_back(on ? "classic speeds on" : "classic speeds off"); }
 		virtual void Set_Aircraft_Body_Pick(bool on) override { Calls.push_back(on ? "airpick on" : "airpick off"); }
-		virtual void Set_Flat_Placement_Grid(bool on) override { Calls.push_back(on ? "flat grid on" : "flat grid off"); }
 		virtual void Set_Show_Sidebar_Counters(bool on) override { Calls.push_back(on ? "sidebar counters on" : "sidebar counters off"); }
-		virtual void Set_Support_Powers_Tab(bool on) override { Calls.push_back(on ? "support powers tab on" : "support powers tab off"); }
-		virtual void Set_Cameo_Label_Plates(bool on) override { Calls.push_back(on ? "cameo plates on" : "cameo plates off"); }
-		virtual void Set_Combat_Selection_First(bool on) override { Calls.push_back(on ? "combat first on" : "combat first off"); }
-		virtual void Set_Sidebar_Sorting(bool on) override { Calls.push_back(on ? "sorting on" : "sorting off"); }
 		virtual void Set_Autosave_Interval(int frames) override { Calls.push_back("autosave " + std::to_string(frames)); }
 		virtual void Set_Debug_Mode(bool on) override { Calls.push_back(on ? "debug mode on" : "debug mode off"); }
 		virtual void Save(void) override { Calls.push_back("save"); }
@@ -1891,7 +1877,7 @@ void Test_Game_Controls_Presenter(void)
 
 		Drive(presenter, "ok");
 		Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED, "OK accepts the game controls");
-		Check(service.Joined() == "speed 5; scroll 3; detail 2; lines off; tooltips off; coasting off; edge on; hidden off; defencerange off; difficulty 2; save", "OK applies the settings in the accept path's order and saves");
+		Check(service.Joined() == "speed 5; scroll 3; detail 2; lines off; tooltips off; coasting off; edge on; hidden off; difficulty 2; save", "OK applies the settings in the accept path's order and saves");
 	}
 
 	{
@@ -1908,7 +1894,7 @@ void Test_Game_Controls_Presenter(void)
 		presenter.State.SoundEnabled = true;
 		Drive(presenter, "sound");
 		Check(presenter.Result.has_value() && presenter.Next == UIGameControlsPresenterClass::NEXT_SOUND, "the Sound button accepts and names the sound options next");
-		Check(service.Joined() == "scroll 0; detail 0; lines off; tooltips off; coasting off; edge off; hidden off; defencerange off; save", "an Internet game applies no game speed and no difficulty");
+		Check(service.Joined() == "scroll 0; detail 0; lines off; tooltips off; coasting off; edge off; hidden off; save", "an Internet game applies no game speed and no difficulty");
 	}
 
 	{
@@ -1930,22 +1916,10 @@ void Test_Game_Controls_Presenter(void)
 		state.Autosave = 2;
 		UIGameControlsPresenterClass presenter(service, state);
 		Drive(presenter, "background", 1);
-		Drive(presenter, "sorting", 1);
 		Drive(presenter, "autosave", 0);
 		Drive(presenter, "ok");
-		Check(service.Joined() == "scroll 0; detail 0; lines off; tooltips off; coasting off; edge off; hidden off; defencerange off; background on; sorting on; autosave 0; save",
-			"accepting applies the changed background, sorting and autosave settings");
-	}
-
-	{
-		RecordingGameControlsServiceClass service;
-		UIGameControlsState state;
-		UIGameControlsPresenterClass presenter(service, state);
-		Drive(presenter, "flatgrid", 0);
-		Check(!presenter.State.FlatPlacementGrid && service.Calls.empty(), "the flat placement grid switch is held until the player accepts");
-		Drive(presenter, "combatfirst", 0);
-		Drive(presenter, "ok");
-		Check(service.Joined().find("flat grid off; combat first off; save") != std::string::npos, "accepting applies the flat placement grid and combat selection switches");
+		Check(service.Joined() == "scroll 0; detail 0; lines off; tooltips off; coasting off; edge off; hidden off; background on; autosave 0; save",
+			"accepting applies the changed background and autosave settings");
 	}
 
 	{
@@ -1972,47 +1946,6 @@ void Test_Game_Controls_Presenter(void)
 		RecordingGameControlsServiceClass service;
 		UIGameControlsState state;
 		UIGameControlsPresenterClass presenter(service, state);
-		Check(presenter.State.SupportPowersTab, "the support powers tab starts on");
-		Drive(presenter, "supportpowerstab", 0);
-		Check(!presenter.State.SupportPowersTab && service.Calls.empty(), "the support powers tab switch is held until the player accepts");
-		Drive(presenter, "ok");
-		Check(service.Joined().find("support powers tab off; save") != std::string::npos, "accepting applies the support powers tab switch");
-	}
-
-	{
-		RecordingGameControlsServiceClass service;
-		UIGameControlsState state;
-		UIGameControlsPresenterClass presenter(service, state);
-		Check(presenter.State.CameoLabelPlates, "the cameo label plates start on");
-		Drive(presenter, "cameoplates", 0);
-		Check(!presenter.State.CameoLabelPlates && service.Calls.empty(), "the cameo plates switch is held until the player accepts");
-		Drive(presenter, "ok");
-		Check(service.Joined().find("cameo plates off; save") != std::string::npos, "accepting applies the cameo plates switch");
-	}
-
-	{
-		RecordingGameControlsServiceClass service;
-		UIGameControlsState state;
-		state.SupportPowersTab = false;
-		UIGameControlsPresenterClass presenter(service, state);
-		Drive(presenter, "reset");
-		Check(presenter.State.SupportPowersTab, "reset to defaults turns the support powers tab on");
-	}
-
-	{
-		RecordingGameControlsServiceClass service;
-		UIGameControlsState state;
-		state.FlatPlacementGrid = false;
-		state.CombatSelectionFirst = false;
-		UIGameControlsPresenterClass presenter(service, state);
-		Drive(presenter, "reset");
-		Check(presenter.State.FlatPlacementGrid && presenter.State.CombatSelectionFirst, "reset to defaults turns both switches back on");
-	}
-
-	{
-		RecordingGameControlsServiceClass service;
-		UIGameControlsState state;
-		UIGameControlsPresenterClass presenter(service, state);
 		Drive(presenter, "debugmode", 1);
 		Check(presenter.State.DebugMode && service.Calls.empty(), "the debug mode switch is held until the player accepts");
 		Drive(presenter, "ok");
@@ -2024,13 +1957,12 @@ void Test_Game_Controls_Presenter(void)
 		UIGameControlsState state;
 		state.HasSpeed = false;
 		state.HasDifficulty = false;
-		state.SidebarSorting = true;
 		state.Autosaves = { { 0, "Off" }, { 10800, "10800 frames" } };
 		state.Autosave = 1;
 		UIGameControlsPresenterClass presenter(service, state);
 		Drive(presenter, "autosave", 7);
 		Drive(presenter, "ok");
-		Check(presenter.State.Autosave == 1 && service.Joined() == "scroll 0; detail 0; lines off; tooltips off; coasting off; edge off; hidden off; defencerange off; save",
+		Check(presenter.State.Autosave == 1 && service.Joined() == "scroll 0; detail 0; lines off; tooltips off; coasting off; edge off; hidden off; save",
 			"unchanged extra settings are not applied and an unknown autosave choice keeps the starting one");
 	}
 
@@ -3004,7 +2936,7 @@ void Test_Game_Controls_Screen(Rml::Context & context, CountingSystemInterfaceCl
 			Click(context, sound);
 			presenter.Drain();
 			Check(presenter.Result.has_value() && presenter.Next == UIGameControlsPresenterClass::NEXT_SOUND, "the Sound button accepts the screen and names the sound options next");
-			Check(service.Joined() == "speed 1; scroll 2; detail 1; lines off; tooltips on; coasting off; edge off; hidden off; defencerange off; save", "the Sound button applies the edited settings in order and saves");
+			Check(service.Joined() == "speed 1; scroll 2; detail 1; lines off; tooltips on; coasting off; edge off; hidden off; save", "the Sound button applies the edited settings in order and saves");
 		}
 
 		view->Release();
@@ -3110,7 +3042,7 @@ void Test_Game_Controls_Screen(Rml::Context & context, CountingSystemInterfaceCl
 		context.ProcessKeyUp(Rml::Input::KI_RETURN, 0);
 		context.Update();
 		presenter.Drain();
-		Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && service.Joined() == "scroll 2; detail 1; lines off; tooltips on; coasting off; edge off; hidden off; defencerange off; save", "Enter accepts the Internet screen without a game speed or a difficulty");
+		Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && service.Joined() == "scroll 2; detail 1; lines off; tooltips on; coasting off; edge off; hidden off; save", "Enter accepts the Internet screen without a game speed or a difficulty");
 
 		view->Release();
 		context.Update();
@@ -3996,8 +3928,6 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 		Check(focused("cursorscale"), "the pointer size follows the pointer switch");
 		Press(context, Rml::Input::KI_TAB);
 		Check(focused("menutheme"), "the menu colour follows the pointer size");
-		Press(context, Rml::Input::KI_TAB);
-		Check(focused("menu-battle"), "the menu battle switch follows the menu colour");
 		Press(context, Rml::Input::KI_TAB);
 		Check(focused("footer-reset"), "the footer's first stop is Reset to defaults");
 		Press(context, Rml::Input::KI_TAB);
@@ -5048,7 +4978,9 @@ void Test_Main_Options_Screen(Rml::Context & context, CountingSystemInterfaceCla
 		UIMainOptionsState state;
 		state.SoundEnabled = true;
 		for (SettingPage const & page : Option_Setting_Pages()) {
-			state.Pages.push_back({ UI_TAB_NONE, page.Id, page.Label });
+			if (!page.DebugOnly) {
+				state.Pages.push_back({ UI_TAB_NONE, page.Id, page.Label });
+			}
 		}
 		UIMainOptionsPresenterClass presenter(state);
 		std::unique_ptr<UIViewClass> view = UI_Main_Options_View(presenter);
@@ -5166,11 +5098,29 @@ void Test_Settings_Tab_Buttons(void)
 	bool const performance = bar.size() > std::size(builtin) && bar[std::size(builtin)].Name == "performance"
 		&& bar[std::size(builtin)].Label == "Performance" && bar[std::size(builtin)].Tab == UI_Settings_Declared_Tab(0);
 	Check(performance, "the declared Performance page follows them as a tab of its own");
-	Check(bar.back().Name == "mods" && bar.back().Tab == UI_TAB_MODS && bar[bar.size() - 2].Name == "performance", "the Mods tab comes after the Performance tab");
+	Check(bar.back().Name == "mods" && bar.back().Tab == UI_TAB_MODS && bar[bar.size() - 2].Name == "debug" && bar[bar.size() - 3].Name == "performance", "the Mods tab comes last, after the Debug tab and the Performance tab");
 
 	unsigned const offered = UI_Tab_Bit(UI_TAB_GAME) | UI_Tab_Bit(UI_TAB_AUDIO) | UI_Tab_Bit(UI_Settings_Declared_Tab(0));
 	std::vector<UISettingsTabEntry> const some = UI_Settings_Tab_Bar(Option_Setting_Pages(), offered);
 	Check(some.size() == 3 && some[0].Tab == UI_TAB_GAME && some[1].Tab == UI_TAB_AUDIO && some[2].Name == "performance", "a bar holds only the tabs offered");
+
+	bool debug_only = false;
+	for (UISettingsTabEntry const & entry : bar) {
+		debug_only = debug_only || (entry.Name == "debug" && entry.DebugOnly);
+		Check(entry.Name == "debug" || !entry.DebugOnly, "only the Debug tab is marked for Debug mode");
+	}
+	Check(debug_only, "the Debug tab is marked to show only in Debug mode");
+
+	std::vector<std::string> debug_labels;
+	for (UISettingRow const & row : UI_Setting_Rows(Option_Settings(), "debug", [](Setting<OptionsClass> const & setting) { return(setting.Default); })) {
+		if (row.Kind == UISettingRowKind::SWITCH) {
+			debug_labels.push_back(row.Label);
+		}
+	}
+	for (char const * label : { "Show defence range when selected", "Select combat units first", "Flat building placement grid", "Separate tab for support powers",
+			"Dark plates behind cameo labels", "Sort Sidebar", "Original game speeds", "Battle behind the menus", "Modern sound mix" }) {
+		Check(std::find(debug_labels.begin(), debug_labels.end(), label) != debug_labels.end(), (std::string("the Debug page holds ") + label).c_str());
+	}
 
 	std::vector<SettingPage> const many(40, SettingPage{ "page", "Page" });
 	Check(UI_Settings_Tab_Bar(many, ~0u).size() == 32, "a declared page past the 32 tabs a mask holds is left out");
@@ -5388,7 +5338,7 @@ void Test_Classic_Options_Screen(Rml::Context & context, CountingSystemInterface
 	Check(system.Problems == problems, "the classic options page raises no RmlUi warning or error");
 
 	Rml::ElementDocument * document = Rml(*view).Document();
-	char const * const ids[] = { "detail", "difficulty", "scroll", "music", "sfx", "voice", "unit", "movie", "tooltips", "lines", "hidden", "defencerange", "modes", "keyboard", "mods", "ok", "cancel", "scale" };
+	char const * const ids[] = { "detail", "difficulty", "scroll", "music", "sfx", "voice", "unit", "movie", "tooltips", "lines", "hidden", "modes", "keyboard", "mods", "ok", "cancel", "scale" };
 	for (char const * id : ids) {
 		Check(document != nullptr && document->GetElementById(id) != nullptr, (std::string("the classic options page has ") + id).c_str());
 	}
@@ -8980,7 +8930,7 @@ void Test_Shell(void)
 
 		Check(found && dragged && presenter.State.Speed == 0 && named == "Fastest", "the speed slider runs backwards, so dragging it to the far end takes the fastest setting");
 		Check(quiet, "a slider changes the screen without reaching the engine");
-		Check(service.Joined() == "speed 0; scroll 2; detail 1; lines off; tooltips on; coasting off; edge off; hidden off; defencerange off; difficulty 2; save", "the next-screen button applies every setting in one order and saves");
+		Check(service.Joined() == "speed 0; scroll 2; detail 1; lines off; tooltips on; coasting off; edge off; hidden off; difficulty 2; save", "the next-screen button applies every setting in one order and saves");
 		Check(presenter.Result.has_value() && presenter.Next == UIGameControlsPresenterClass::NEXT_SOUND, "and asks for the screen its button names");
 	}
 

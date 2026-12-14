@@ -78,12 +78,6 @@ void UISoundPresenterClass::Execute(UIIntent const & intent)
 			Service.Set_Shuffle(false);
 		}
 
-	} else if (intent.Name == "modernmix") {
-		if (!State.ModernMixLocked) {
-			State.ModernMix = (intent.Value != 0);
-			Service.Set_Modern_Mix(State.ModernMix);
-		}
-
 	} else if (intent.Name == "duckeffects") {
 		if (!State.DuckEffectsLocked) {
 			State.DuckEffects = (intent.Value != 0);
@@ -122,7 +116,7 @@ void UISoundPresenterClass::Execute(UIIntent const & intent)
 
 	} else if (intent.Name == "reset") {
 		// The levels Options starts from: music 0.5, sound 0.7 and voice 1.0, with unit voices and
-		// movies at the sound level, shuffle and repeat off, and the modern mix and the speech duck on.
+		// movies at the sound level, shuffle and repeat off, and the speech duck on.
 		Execute(UIIntent{ "score", Level_Of(0.5f), "" });
 		Execute(UIIntent{ "sound", Level_Of(0.7f), "" });
 		Execute(UIIntent{ "voice", Level_Of(1.0f), "" });
@@ -135,9 +129,6 @@ void UISoundPresenterClass::Execute(UIIntent const & intent)
 			Execute(UIIntent{ "repeat", 0, "" });
 		}
 		Execute(UIIntent{ "custommusic", 0, "" });
-		if (!State.ModernMix) {
-			Execute(UIIntent{ "modernmix", 1, "" });
-		}
 		if (!State.DuckEffects) {
 			Execute(UIIntent{ "duckeffects", 1, "" });
 		}
@@ -158,9 +149,6 @@ void UISoundPresenterClass::Execute(UIIntent const & intent)
 		}
 		if (State.CustomMusic != Start.CustomMusic) {
 			Service.Set_Custom_Music(Start.CustomMusic);
-		}
-		if (State.ModernMix != Start.ModernMix) {
-			Service.Set_Modern_Mix(Start.ModernMix);
 		}
 		if (State.DuckEffects != Start.DuckEffects) {
 			Service.Set_Duck_Effects(Start.DuckEffects);
@@ -231,7 +219,7 @@ class UISoundViewClass : public UIRmlViewClass
 		virtual void Sync(void) override
 		{
 			Dirty({"score", "sound", "voice", "unit", "movie", "shuffle", "repeat", "custommusic", "tracks",
-				"selected", "modernmix", "duckeffects", "lobbysounds"});
+				"selected", "duckeffects", "lobbysounds"});
 		}
 
 	protected:
@@ -262,9 +250,7 @@ class UISoundViewClass : public UIRmlViewClass
 				&& model.Bind("movie", &state.Movie)
 				&& model.Bind("shuffle", &state.Shuffle)
 				&& model.Bind("repeat", &state.Repeat)
-				&& model.Bind("modernmix", &state.ModernMix)
 				&& model.Bind("duckeffects", &state.DuckEffects)
-				&& model.Bind("modernmixlocked", &state.ModernMixLocked)
 				&& model.Bind("duckeffectslocked", &state.DuckEffectsLocked)
 				&& model.Bind("lobbysounds", &state.LobbySounds)
 				&& model.Bind("lobbysoundslocked", &state.LobbySoundsLocked)

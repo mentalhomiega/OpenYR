@@ -282,6 +282,13 @@ struct Old_Gpu
 	bool BlockedPlacementCross = true;
 	bool OriginalGameFont = true;
 	bool GlyphFallback = true;
+	bool ShowDefenceRange = true;
+	bool CombatSelectionFirst = true;
+	bool FlatPlacementGrid = true;
+	bool SupportPowersTab = true;
+	bool CameoLabelPlates = true;
+	bool SidebarSorting = true;
+	bool MenuBattle = true;
 	bool HudFramework = false;
 	int SidebarRows = 4;
 	int SidebarOpacity = 40;
@@ -331,6 +338,13 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.BlockedPlacementCross = ini.Get_Bool("Options", "BlockedPlacementCross", old.BlockedPlacementCross);
 	old.OriginalGameFont = ini.Get_Bool("Options", "OriginalGameFont", old.OriginalGameFont);
 	old.GlyphFallback = ini.Get_Bool("Options", "GlyphFallback", old.GlyphFallback);
+	old.ShowDefenceRange = ini.Get_Bool("Options", "ShowDefenceRange", old.ShowDefenceRange);
+	old.CombatSelectionFirst = ini.Get_Bool("Options", "CombatSelectionFirst", old.CombatSelectionFirst);
+	old.FlatPlacementGrid = ini.Get_Bool("Options", "FlatPlacementGrid", old.FlatPlacementGrid);
+	old.SupportPowersTab = ini.Get_Bool("Options", "SupportPowersTab", old.SupportPowersTab);
+	old.CameoLabelPlates = ini.Get_Bool("Options", "CameoLabelPlates", old.CameoLabelPlates);
+	old.SidebarSorting = ini.Get_Bool("Options", "SidebarSorting", old.SidebarSorting);
+	old.MenuBattle = ini.Get_Bool("Options", "MenuBattle", old.MenuBattle);
 	old.HudFramework = ini.Get_Bool("Options", "HudFramework", old.HudFramework);
 	old.SidebarRows = ini.Get_Int("Options", "SidebarRows", 4);
 	old.SidebarOpacity = std::clamp(ini.Get_Int("Options", "SidebarOpacity", 40), 0, 100);
@@ -377,6 +391,13 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Bool("Options", "BlockedPlacementCross", old.BlockedPlacementCross);
 	ini.Put_Bool("Options", "OriginalGameFont", old.OriginalGameFont);
 	ini.Put_Bool("Options", "GlyphFallback", old.GlyphFallback);
+	ini.Put_Bool("Options", "ShowDefenceRange", old.ShowDefenceRange);
+	ini.Put_Bool("Options", "CombatSelectionFirst", old.CombatSelectionFirst);
+	ini.Put_Bool("Options", "FlatPlacementGrid", old.FlatPlacementGrid);
+	ini.Put_Bool("Options", "SupportPowersTab", old.SupportPowersTab);
+	ini.Put_Bool("Options", "CameoLabelPlates", old.CameoLabelPlates);
+	ini.Put_Bool("Options", "SidebarSorting", old.SidebarSorting);
+	ini.Put_Bool("Options", "MenuBattle", old.MenuBattle);
 	ini.Put_Bool("Options", "HudFramework", old.HudFramework);
 	ini.Put_Int("Options", "SidebarRows", old.SidebarRows);
 	ini.Put_Int("Options", "SidebarOpacity", old.SidebarOpacity);
@@ -448,11 +469,11 @@ void Test_Real_Table(void)
 
 	std::vector<std::string> const old_order = {
 		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "GpuVoxelBatching", "GpuKeptFrames", "GpuKeptDraws", "RenderItems", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
-		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "OriginalGameFont", "GlyphFallback", "HudFramework",
+		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "OriginalGameFont", "GlyphFallback", "ShowDefenceRange", "CombatSelectionFirst", "FlatPlacementGrid", "SupportPowersTab", "CameoLabelPlates", "SidebarSorting", "MenuBattle", "HudFramework",
 		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts", "PanelArt", "HudScale",
 		"SoundMix", "DuckEffects", "LobbySounds",
 	};
-	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys, the airstrike cue, the HUD switches and the panel art, the game speed switch and the sound mix switches");
+	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys, the airstrike cue, the debug switches, the HUD switches and the panel art, the game speed switch and the sound mix switches");
 
 	std::vector<UISettingRow> rows = UI_Setting_Rows(settings, "graphics", [](Setting<OptionsClass> const & setting) { return(setting.Default); }, Option_Setting_Presets());
 	std::vector<std::string> labels;

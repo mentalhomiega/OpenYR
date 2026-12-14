@@ -62,6 +62,7 @@ constexpr char const * GPU_DRAWING = "Graphics card";
 constexpr char const * GPU_VOXELS = "Vehicles and aircraft";
 constexpr char const * VOXEL_DRAWING = "Vehicle details";
 constexpr char const * PERFORMANCE = "performance";
+constexpr char const * DEBUG = "debug";
 constexpr char const * RENDERING = "Rendering";
 constexpr char const * PATH_SEARCHES = "Path searches";
 
@@ -101,6 +102,7 @@ constexpr SettingPresetChoice Presets[] = {
 // To add a page, add an entry here and name its Id in the .Page of its rows.
 constexpr SettingPage Pages[] = {
 	{ .Id = PERFORMANCE, .Label = "Performance" },
+	{ .Id = DEBUG, .Label = "Debug", .DebugOnly = true },
 };
 
 
@@ -269,6 +271,52 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.NeedsRestart = true, .BeforeRenderer = true,
 	},
 	{
+		// The default is the modern interface's; the interface style load gives a classic one its own.
+		.Section = "Options", .Key = "ShowDefenceRange",
+		.Flag = &OptionsClass::ShowDefenceRange, .Default = true,
+		.Page = DEBUG, .Group = "Defences", .Label = "Show defence range when selected",
+		.Tip = "Draws the weapon range ring of a selected defence, for your own defences only.",
+	},
+	{
+		.Section = "Options", .Key = "CombatSelectionFirst",
+		.Flag = &OptionsClass::CombatSelectionFirst, .Default = true,
+		.Page = DEBUG, .Group = "Selection", .Label = "Select combat units first",
+		.Tip = "A selection box or Select View that holds combat units leaves out ore miners, engineers and other unarmed units. A box with only such units still selects them. Off selects everything the box holds, as Yuri's Revenge does.",
+	},
+	{
+		.Section = "Options", .Key = "FlatPlacementGrid",
+		.Flag = &OptionsClass::FlatPlacementGrid, .Default = true,
+		.Page = DEBUG, .Group = "Building placement", .Label = "Flat building placement grid",
+		.Tip = "Draws the squares that show where a building can go flat, at the height of the square under the pointer, instead of following slopes and cliffs. The modern interface style only; the classic style follows the ground as Yuri's Revenge does.",
+		.Condition = SettingCondition::MODERN_INTERFACE,
+	},
+	{
+		.Section = "Options", .Key = "SupportPowersTab",
+		.Flag = &OptionsClass::SupportPowersTab, .Default = true,
+		.Page = DEBUG, .Group = "Sidebar", .Label = "Separate tab for support powers",
+		.Tip = "Lists superweapons and support powers on a tab of their own beside the other build tabs, instead of among the defences. The modern interface style only; a mod can set this whatever you choose.",
+		.Condition = SettingCondition::MODERN_INTERFACE,
+	},
+	{
+		.Section = "Options", .Key = "CameoLabelPlates",
+		.Flag = &OptionsClass::CameoLabelPlates, .Default = true,
+		.Page = DEBUG, .Group = "Sidebar", .Label = "Dark plates behind cameo labels",
+		.Tip = "Sets the queued unit count and the Hold and Ready labels on a dark plate, so they read over any cameo. The modern interface style only; a mod can set this whatever you choose.",
+		.Condition = SettingCondition::MODERN_INTERFACE,
+	},
+	{
+		.Section = "Options", .Key = "SidebarSorting",
+		.Flag = &OptionsClass::SidebarSorting, .Default = true,
+		.Page = DEBUG, .Group = "Sidebar", .Label = "Sort Sidebar",
+		.Tip = "Keeps the sidebar cameos in a fixed order.",
+	},
+	{
+		.Section = "Options", .Key = "MenuBattle",
+		.Flag = &OptionsClass::MenuBattle, .Default = true,
+		.Page = DEBUG, .Group = "Menus", .Label = "Battle behind the menus",
+		.Tip = "Plays a computer battle behind the modern menus, in place of the title art. It stops when a game starts.",
+	},
+	{
 		.Section = "Options", .Key = "HudFramework",
 		.Flag = &OptionsClass::HudFramework, .Default = false,
 		.Page = "interface", .Group = "Experimental", .Label = "Document-drawn HUD (experimental)",
@@ -294,9 +342,10 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Flag = &OptionsClass::ShowFrameGraph, .Default = false,
 	},
 	{
-		// No row of its own: the game controls dialog shows it beside the Game Speed slider.
 		.Section = "Options", .Key = "ClassicGameSpeeds",
 		.Flag = &OptionsClass::ClassicGameSpeeds, .Default = false,
+		.Page = DEBUG, .Group = "Game speed", .Label = "Original game speeds",
+		.Tip = "Runs a campaign or skirmish at the frame rates of Yuri's Revenge's own single player game, 62.5 to 10.4 frames a second, with one fixed speed in a campaign. Off uses the rates of a multiplayer game, 60 to 10, and a speed slider in a campaign. Multiplayer is not affected.",
 	},
 	{
 		.Section = "Options", .Key = "HudSeparateParts",
@@ -322,9 +371,11 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Needs = "HudFramework", .Unit = "%",
 	},
 	{
-		// No row of its own here: the audio page shows it.
 		.Section = "Audio", .Key = "SoundMix",
 		.Number = &OptionsClass::SoundMix, .Default = SOUND_MIX_MODERN, .Names = SoundMix_Names,
+		.Page = DEBUG, .Group = "Sound", .Label = "Modern sound mix",
+		.Tip = "Keeps a busy battle clear: the loudest moments are turned down smoothly instead of distorting, more sounds play at once, and unit replies have voices of their own that weapons and explosions cannot take. Off mixes as the original game: sixteen sounds at most, shared by effects and replies. A mod can set this for every player.",
+		.Condition = SettingCondition::SOUND_MIX_FREE, .SwitchOn = SOUND_MIX_MODERN, .Off = SOUND_MIX_CLASSIC,
 	},
 	{
 		// No row of its own here: the audio page shows it.

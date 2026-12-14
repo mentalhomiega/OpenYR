@@ -666,9 +666,6 @@ void OptionsClass::Load_Settings(void)
 	SidebarCameoText = ConfigINI.Get_Bool("Options", "SidebarCameoText", SidebarCameoText);
 	DebugString("Sidebar Text is %s\n", On_Off(SidebarCameoText));
 
-	SidebarSorting = ConfigINI.Get_Bool("Options", "SidebarSorting", SidebarSorting);
-	DebugString("Sidebar Sorting is %s\n", On_Off(SidebarSorting));
-
 	ActionLines = ConfigINI.Get_Bool("Options", "UnitActionLines", ActionLines);
 	DebugString("ActionLines are %s\n", On_Off(ActionLines));
 
@@ -710,11 +707,7 @@ void OptionsClass::Load_Settings(void)
 	AircraftBodyPick = ConfigINI.Get_Bool("Options", "AircraftBodyPick", AircraftBodyPick);
 	DebugString("AircraftBodyPick is %s\n", On_Off(AircraftBodyPick));
 	PrioritySelectionFiltering = ConfigINI.Get_Bool("Options", "PrioritySelectionFiltering", PrioritySelectionFiltering);
-	CombatSelectionFirst = ConfigINI.Get_Bool("Options", "CombatSelectionFirst", CombatSelectionFirst);
-	FlatPlacementGrid = ConfigINI.Get_Bool("Options", "FlatPlacementGrid", FlatPlacementGrid);
 	ShowSidebarCounters = ConfigINI.Get_Bool("Options", "ShowSidebarCounters", ShowSidebarCounters);
-	SupportPowersTab = ConfigINI.Get_Bool("Options", "SupportPowersTab", SupportPowersTab);
-	CameoLabelPlates = ConfigINI.Get_Bool("Options", "CameoLabelPlates", CameoLabelPlates);
 
 	SimulateWhileUnfocused = ConfigINI.Get_Bool("Options", "SimulateWhileUnfocused", SimulateWhileUnfocused);
 	DebugString("SimulateWhileUnfocused is %s\n", On_Off(SimulateWhileUnfocused));
@@ -813,7 +806,6 @@ void OptionsClass::Load_Menu_Style(void)
 	if (stricmp(MenuTheme.c_str(), "Random") == 0) {
 		MenuTheme.clear();
 	}
-	MenuBattle = ConfigINI.Get_Bool("Options", "MenuBattle", MenuBattle);
 }
 
 
@@ -903,26 +895,19 @@ void OptionsClass::Save_Settings (void)
 	ConfigINI.Put_Bool("Options", "BitmapSystemFont", BitmapSystemFont);
 	ConfigINI.Put_Int("Options", "DetailLevel", DetailLevel);
 	ConfigINI.Put_Bool("Options", "SidebarCameoText", SidebarCameoText);
-	ConfigINI.Put_Bool("Options", "SidebarSorting", SidebarSorting);
 	ConfigINI.Put_Bool("Options", "UnitActionLines", ActionLines);
 	ConfigINI.Put_Bool("Options", "ShowHidden", ShowHidden);
-	ConfigINI.Put_Bool("Options", "ShowDefenceRange", ShowDefenceRange);
 	ConfigINI.Put_Bool("Options", "ScreenShake", ScreenShake);
 	ConfigINI.Put_Bool("Options", "ReduceMotion", ReduceMotion);
 	ConfigINI.Put_String("Options", "MenuStyle", IsClassicMenus ? "Classic" : "Modern");
 	ConfigINI.Put_String("Options", "MenuTheme", MenuTheme.empty() ? "Random" : MenuTheme.c_str());
-	ConfigINI.Put_Bool("Options", "MenuBattle", MenuBattle);
 	ConfigINI.Put_String("Options", "InterfaceStyle", IsModernInterfaceChosen ? "Modern" : "Classic");
 	ConfigINI.Put_Bool("Options", "DebugMode", DebugMode);
 	ConfigINI.Put_String("Options", "PlayerColors", Enum_Name(Player_Color_View_Names, PlayerColorView, "Default"));
 	ConfigINI.Put_Bool("Options", "ToolTips", ToolTips);
 	ConfigINI.Put_Bool("Options", "AircraftBodyPick", AircraftBodyPick);
 	ConfigINI.Put_Bool("Options", "PrioritySelectionFiltering", PrioritySelectionFiltering);
-	ConfigINI.Put_Bool("Options", "CombatSelectionFirst", CombatSelectionFirst);
-	ConfigINI.Put_Bool("Options", "FlatPlacementGrid", FlatPlacementGrid);
 	ConfigINI.Put_Bool("Options", "ShowSidebarCounters", ShowSidebarCounters);
-	ConfigINI.Put_Bool("Options", "SupportPowersTab", SupportPowersTab);
-	ConfigINI.Put_Bool("Options", "CameoLabelPlates", CameoLabelPlates);
 	ConfigINI.Put_Bool("Options", "SimulateWhileUnfocused", SimulateWhileUnfocused);
 	ConfigINI.Put_Bool("Options", "RecordReplays", Replay_Is_Recording_Enabled());
 	ConfigINI.Put_Int("Options", "TextBackgroundColor", TextBackgroundColor);

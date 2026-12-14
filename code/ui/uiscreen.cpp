@@ -83,6 +83,9 @@ void UIPresenterClass::Drain(void)
 			continue;
 		}
 		Execute(intent);
+		if (intent.Name == "reset" && On_Reset) {
+			On_Reset();
+		}
 	}
 }
 

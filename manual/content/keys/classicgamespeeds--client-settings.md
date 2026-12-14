@@ -7,7 +7,7 @@ when_omitted:
   kind: value
   value: "no"
 ---
-`ClassicGameSpeeds=yes` makes a campaign mission and a skirmish run at the frame lengths of Yuri's Revenge's own single player game. The key is read from the `[Options]` section of `RA2MD.INI`. The **Original game speeds** switch on the game controls dialog sets it, in a game and on the Game page of the settings.
+`ClassicGameSpeeds=yes` makes a campaign mission and a skirmish run at the frame lengths of Yuri's Revenge's own single player game. The key is read from the `[Options]` section of `RA2MD.INI`. The **Original game speeds** switch on the Debug tab of the settings (shown only while [Debug mode](/keys/debugmode/) is on) sets it. The Game Speed slider follows the stored value while the tab is hidden.
 
 Off, which is the default, a campaign and a skirmish use the same frame rates as a multiplayer game at every [`GameSpeed`](/keys/gamespeed/): 60, 45, 30, 20, 15, 12 and 10 frames a second for the values `0` to `6`. The campaign has its speed slider.
 

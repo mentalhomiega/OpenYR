@@ -40,6 +40,7 @@ struct UIDeclaredPage
 {
 	std::string Id;
 	std::string Label;
+	bool DebugOnly = false;
 	std::vector<UISettingRow> Rows;
 };
 
@@ -67,6 +68,8 @@ class UISettingsPagePresenterClass : public UIPresenterClass
 		void Show_Page(int index);
 		// The rows of the page at the index, with the values pending on it.
 		std::vector<UISettingRow> Rows_Of(int index) const;
+		// Puts the rows of the pages marked DebugOnly back to their defaults, as Reset to defaults on the Game page does.
+		void Reset_Debug_Pages(void);
 
 		UISettingsPageState State;
 
@@ -84,6 +87,7 @@ UIDeclaredPage UI_Declared_Page(std::span<Setting<Owner> const> settings, Settin
 	UIDeclaredPage declared;
 	declared.Id = page.Id;
 	declared.Label = page.Label;
+	declared.DebugOnly = page.DebugOnly;
 	declared.Rows = UI_Setting_Rows(settings, page.Id, [&owner](Setting<Owner> const & setting) { return(Setting_Value(setting, owner)); });
 	return(declared);
 }

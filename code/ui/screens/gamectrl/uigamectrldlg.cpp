@@ -96,11 +96,6 @@ class UIGameControlsEngineServiceClass : public UIGameControlsServiceClass
 			Options.ShowHidden = on;
 		}
 
-		virtual void Set_Show_Defence_Range(bool on) override
-		{
-			Options.ShowDefenceRange = on;
-		}
-
 		virtual void Set_Difficulty(int difficulty) override
 		{
 			Options.Difficulty = difficulty;
@@ -116,34 +111,9 @@ class UIGameControlsEngineServiceClass : public UIGameControlsServiceClass
 			Options.AircraftBodyPick = on;
 		}
 
-		virtual void Set_Flat_Placement_Grid(bool on) override
-		{
-			Options.FlatPlacementGrid = on;
-		}
-
 		virtual void Set_Show_Sidebar_Counters(bool on) override
 		{
 			Options.ShowSidebarCounters = on;
-		}
-
-		virtual void Set_Support_Powers_Tab(bool on) override
-		{
-			Options.SupportPowersTab = on;
-		}
-
-		virtual void Set_Cameo_Label_Plates(bool on) override
-		{
-			Options.CameoLabelPlates = on;
-		}
-
-		virtual void Set_Combat_Selection_First(bool on) override
-		{
-			Options.CombatSelectionFirst = on;
-		}
-
-		virtual void Set_Sidebar_Sorting(bool on) override
-		{
-			Options.SidebarSorting = on;
 		}
 
 		virtual void Set_Debug_Mode(bool on) override
@@ -213,15 +183,12 @@ void UI_Game_Controls_State(UIGameControlsState & state)
 	state.Coasting = (Options.ScrollMethod == 0);
 	state.EdgeScroll = Options.AutoScroll;
 	state.ShowHidden = Options.ShowHidden;
-	state.ShowDefenceRange = Options.ShowDefenceRange;
-	state.ModernInterface = Options.IsModernInterfaceChosen;
 	state.InGame = GameActive;
 	// A watching house has no speed to set; gamemd hides the speed slider from its observer. With the classic speeds a
 	// campaign runs at one speed, as gamemd's does, so the slider is hidden there too.
 	state.SpeedAllowed = !(GameActive && (Session.Type == GAME_INTERNET || (PlayerPtr != NULL && PlayerPtr->Is_Watching())));
 	state.Campaign = GameActive && Session.Type == GAME_NORMAL;
 	state.ClassicSpeeds = Options.ClassicGameSpeeds;
-	state.HasSpeedTable = !GameActive || Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH;
 	state.HasSpeed = state.SpeedAllowed && !(state.Campaign && state.ClassicSpeeds);
 	state.HasDifficulty = !GameActive;
 	state.SoundEnabled = AudioEngine.Is_Available();
@@ -233,12 +200,7 @@ void UI_Game_Controls_State(UIGameControlsState & state)
 
 	state.SimulateUnfocused = Options.SimulateWhileUnfocused;
 	state.AircraftBodyPick = Options.AircraftBodyPick;
-	state.FlatPlacementGrid = Options.FlatPlacementGrid;
 	state.ShowSidebarCounters = Options.ShowSidebarCounters;
-	state.SupportPowersTab = Options.SupportPowersTab;
-	state.CameoLabelPlates = Options.CameoLabelPlates;
-	state.CombatSelectionFirst = Options.CombatSelectionFirst;
-	state.SidebarSorting = Options.SidebarSorting;
 	state.DebugMode = Options.DebugMode;
 	state.RecordReplays = Replay_Is_Recording_Enabled();
 

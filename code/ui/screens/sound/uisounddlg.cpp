@@ -71,12 +71,6 @@ class UISoundEngineServiceClass : public UISoundServiceClass
 			Options.Set_Custom_Music((CustomMusicModeType)mode);
 		}
 
-		virtual void Set_Modern_Mix(bool on) override
-		{
-			Options.SoundMix = on ? SOUND_MIX_MODERN : SOUND_MIX_CLASSIC;
-			Apply_Sound_Mix();
-		}
-
 		virtual void Set_Duck_Effects(bool on) override
 		{
 			Options.DuckEffects = on;
@@ -146,9 +140,7 @@ void UI_Sound_State(UISoundState & state)
 	state.Shuffle = Options.IsScoreShuffle;
 	state.Repeat = Options.IsScoreRepeat;
 	state.CustomMusic = (int)Options.CustomMusic;
-	state.ModernMix = Modern_Sound_Mix_In_Force();
 	state.DuckEffects = Speech_Duck_In_Force();
-	state.ModernMixLocked = Sound_Mix_Forced();
 	state.DuckEffectsLocked = Speech_Duck_Forced();
 	state.LobbySounds = UI_Lobby_Sounds_In_Force();
 	state.LobbySoundsLocked = UI_Lobby_Sounds_Forced();

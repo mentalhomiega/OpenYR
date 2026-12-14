@@ -185,11 +185,6 @@ class UIDisplayEngineServiceClass : public UIDisplayServiceClass
 			Options.MenuTheme = (theme <= 0 || theme > UI_Theme_Tint_Count()) ? std::string() : UI_Theme_Tint_Info(theme - 1).Id;
 		}
 
-		virtual void Set_Menu_Battle(bool on) override
-		{
-			Options.MenuBattle = on;
-		}
-
 		virtual void Set_HDR_Output(int mode) override
 		{
 			// The output is decided when the renderer starts.
@@ -558,7 +553,6 @@ void UI_Display_State(UIDisplayState & state)
 	if (!Options.MenuTheme.empty() && UI_Theme_Tint_Find(Options.MenuTheme) >= 0) {
 		state.MenuTheme = UI_Theme_Tint_Find(Options.MenuTheme) + 1;
 	}
-	state.MenuBattle = Options.MenuBattle;
 	state.Renderer = Fill_Choices(state.Renderers, {
 		{BACKEND_RENDERER_AUTO, "Auto"},
 		{BACKEND_RENDERER_D3D11, "Direct3D 11"},

@@ -58,6 +58,17 @@ std::vector<UISettingRow> UISettingsPagePresenterClass::Rows_Of(int index) const
 }
 
 
+void UISettingsPagePresenterClass::Reset_Debug_Pages(void)
+{
+	for (std::size_t row = 0; row < State.Rows.size(); row++) {
+		if (State.Pages[State.RowPages[row]].DebugOnly) {
+			State.Rows[row].Value = State.Rows[row].Default;
+		}
+	}
+	Refresh_Rows();
+}
+
+
 void UISettingsPagePresenterClass::Execute(UIIntent const & intent)
 {
 	if (UI_Setting_Row_Execute(State.Rows, intent.Name, intent.Value)) {
