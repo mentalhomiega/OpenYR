@@ -667,6 +667,13 @@ std::string Do_Action(Action const & action)
 		} else if (action.Type == "sell") {
 			ok = techno->RTTI == RTTI_BUILDING;
 			if (ok) OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::SELL, TargetClass(techno)));
+		} else if (action.Type == "repair") {
+			// The repair wrench of the sidebar: a damaged structure that is not repairing starts to. The wrench toggles, so a structure that
+			// already repairs is left alone (the order is then a no-op, not a stop).
+			ok = techno->RTTI == RTTI_BUILDING && techno->Can_Repair();
+			if (ok && !static_cast<BuildingClass *>(techno)->IsRepairing) {
+				OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::REPAIR, TargetClass(techno)));
+			}
 		} else if (action.Type == "move") {
 			ok = techno->Is_Foot();
 			if (ok) techno->Player_Assign_Mission(MISSION_MOVE, NULL, &Map[cell]);
