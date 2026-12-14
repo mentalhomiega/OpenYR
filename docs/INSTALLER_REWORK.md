@@ -65,6 +65,8 @@ paths). Manual later: Windows Sandbox with a standard user, UAC on and Defender 
 - [x] 2. Shared file layer, call sites replaced
 - [x] 3. Pre-flight
 - [x] 4. Install log written by setup, update and mod install; "Send report" still open (see below)
-- [ ] 5. Portable default location, settings/saves/mods confirmed inside the folder
-- [ ] 6. check_install.ps1 cases
-- [ ] Later: offer to move an AppData install to the new folder; Windows Sandbox matrix
+- [x] 5. Portable default C:\Games\OpenYR (an AppData install is updated in place), Program Files refused, asInvoker for setup and launcher; the game and launcher write nothing to AppData (settings and saves in user\, mods in Mods\, staging in Mods\.downloads, logs in Logs\)
+- [x] 6. check_install.ps1 cases (scripts\check_install.ps1 lives in the root checkout repo, not in OpenYR): other drive (real D: here), read-only target, held file with retry and with a clear failure, accented and long paths
+- [ ] Later: offer to move an AppData install to the new folder (Legacy_Install_Folder() is ready for it); Windows Sandbox matrix
+- [ ] Later: "Send report" for install logs (the report uploader is inside the game, code/report; the launcher would need its own POST to the report server)
+- [ ] Later: staging of the setup's own files and the patch's staging folder still sit in the install folder (same volume, fine); a journal that survives a killed process (a stopped install is re-run today)
