@@ -622,6 +622,74 @@ static std::optional<bool> Shroud_Filter_Is_Mapped(int slot)
 }
 
 
+HouseSet CellOwners[MAP_CELL_TOTAL];
+bool IsCellOwnersStale = true;
+
+
+/// <summary>
+/// Makes the cell owner filter usable again when something invalidated it: every cell may then hold an object
+/// of every house, until a scan reads it.
+/// </summary>
+void Refresh_Cell_Owners(void)
+{
+	if (IsCellOwnersStale) {
+		IsCellOwnersStale = false;
+		std::fill(std::begin(CellOwners), std::end(CellOwners), HouseSet::All());
+	}
+}
+
+
+// The houses an object counts as in the cell owner filter: none for what is not a techno, its owner's, or all
+// of them for a techno without an owner.
+static HouseSet Owner_Set(ObjectClass const * object)
+{
+	TechnoClass const * const techno = Dynamic_Cast<TechnoClass const *>(object);
+	if (techno == NULL) {
+		return(HouseSet());
+	}
+	HouseClass const * const owner = techno->Owner_HouseClass();
+	if (owner == NULL) {
+		return(HouseSet::All());
+	}
+	HouseSet owners;
+	owners.Set(owner);
+	return(owners);
+}
+
+
+/// <summary>
+/// Adds the owner of an object to the cell owner filter for a cell whose occupier list it has just joined.
+/// </summary>
+void Note_Cell_Owner(Cell const & cell, ObjectClass const * object)
+{
+	unsigned const slot = (unsigned)(cell.X + cell.Y * MAP_CELL_H);
+	if (slot < MAP_CELL_TOTAL && !IsCellOwnersStale) {
+		CellOwners[slot] |= Owner_Set(object);
+	}
+}
+
+
+/// <summary>
+/// Reads the owners of everything in the two occupier lists of a cell, and puts them in the cell owner filter
+/// when the map holds the cell at its slot.
+/// </summary>
+/// <returns>The houses that own an object in the lists.</returns>
+HouseSet Read_Cell_Owners(CellClass const & cell)
+{
+	HouseSet owners;
+	for (bool bridge : {false, true}) {
+		for (ObjectClass const * object = cell.Cell_Occupier(bridge); object != NULL; object = object->Next) {
+			owners |= Owner_Set(object);
+		}
+	}
+	unsigned const slot = (unsigned)(cell.CellID.X + cell.CellID.Y * MAP_CELL_H);
+	if (slot < MAP_CELL_TOTAL && (int)slot < Map.Array.Length() && Map.Array[slot] == &cell && !IsCellOwnersStale) {
+		CellOwners[slot] = owners;
+	}
+	return(owners);
+}
+
+
 unsigned CellCloakBits[MAP_CELL_TOTAL / 32];
 unsigned CellSensorBits[MAP_CELL_TOTAL / 32];
 bool IsCellMarkFilterStale = true;

@@ -3198,6 +3198,23 @@ bool TechnoClass::Evaluate_Object(ThreatType method, int mask, int range, Techno
  *   06/19/1995 JLB : Created.                                                                 *
  *   09/22/1995 JLB : Zone checking enabled.                                                   *
  *=============================================================================================*/
+bool TechnoClass::Is_Mind_Controlled_Passenger(void) const
+{
+	return(Transporter != NULL && Transporter->TClass->IsOpenTopped && Transporter->MindControlledBy != NULL);
+}
+
+
+/// <summary>
+/// Whether Evaluate_Cell finds nothing for this object in a cell whose occupiers all belong to its house or to
+/// allies of it. Evaluate_Cell stops on an ally, and Passes_Before_Disguise_Roll lets one pass, only for a healer,
+/// a renovator, an AttackFriendlies type, a berserk object and a mind-controlled passenger.
+/// </summary>
+bool TechnoClass::Scan_Passes_Allied_Cells(void) const
+{
+	return(!Weapons_Heal(this) && !Is_Renovator() && !TClass->IsAttackFriendlies && !IsBerzerk && !Is_Mind_Controlled_Passenger());
+}
+
+
 bool TechnoClass::Evaluate_Cell(ThreatType method, int mask, Cell const & cell, int range, TechnoClass const * * object, int & value, int zone) const
 {
 	BStart(BENCH_EVAL_CELL);
@@ -3221,7 +3238,7 @@ bool TechnoClass::Evaluate_Cell(ThreatType method, int mask, Cell const & cell, 
 	}
 
 	// A mind-controlled passenger of an open-topped transport stops on allies rather than enemies (TechnoClass::Evaluate_Cell, 0x6F8960).
-	bool const mc_passenger = Transporter != NULL && Transporter->TClass->IsOpenTopped && Transporter->MindControlledBy != NULL;
+	bool const mc_passenger = Is_Mind_Controlled_Passenger();
 
 	ObjectClass const * tentative = cellptr->Cell_Occupier(true);
 	TechnoClass * tech = NULL;
@@ -3625,12 +3642,27 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 		int Cells = 0;
 		~RingCellCount() { Perf_Count(PERF_COUNT_RING_CELLS, Cells); }
 	} visited;
+	// The cell owner filter passes over a cell that holds only this object's side, when that leaves nothing to find.
+	static bool const owners_checked = Environment_Is_Set("OPENYR_CELL_OWNER_CHECK");
+	Refresh_Cell_Owners();
+	bool const passes_allies = Scan_Passes_Allied_Cells();
+	HouseSet const allies = House->Allied_Houses();
 	auto Visit_Cell_Occupiers = [&](Cell const & newcell) {
+		bool const passed = passes_allies && allies != HouseSet::All() && Cell_May_Be_Owned_By(newcell).Is_Within(allies);
+		if (passed && !owners_checked) {
+			return;
+		}
 		CellClass const & cellref = Map[newcell];
 		bool const occupied = cellref.Cell_Occupier(false) != NULL || cellref.Cell_Occupier(true) != NULL;
+		HouseSet const noted = Cell_May_Be_Owned_By(newcell);
+		Cell const scratch = Off_Map_Cell_Logic_Location();
+		bool const evaluated = occupied && Evaluate_Cell(method, mask, newcell, range, &object, value, zone);
+		if (owners_checked && ((passed && (evaluated || scratch != Off_Map_Cell_Logic_Location())) || !Read_Cell_Owners(cellref).Is_Within(noted))) {
+			DebugString("CELL OWNER CHECK DIFFERENCE at %d,%d for %s frame %d\n", newcell.X, newcell.Y, TClass->Name(), Frame);
+		}
 		if (!occupied) {
 			Note_Cell_Read_Empty(newcell);
-		} else if (Evaluate_Cell(method, mask, newcell, range, &object, value, zone)) {
+		} else if (evaluated) {
 			if (object != NULL && (!onlyenemy || object->House->HeapID == House->Enemy) &&
 			(!(method & THREAT_ALLIES) || House->Is_Ally(object->House))) {
 				if (bestval < value) {
@@ -3638,6 +3670,9 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 					bestval = value;
 				}
 			}
+		} else if (passes_allies) {
+			// Nothing was found among owners the filter took for possible enemies, so it may be out of date.
+			Read_Cell_Owners(cellref);
 		}
 	};
 	auto Visit_Ring_Cell = [&](Cell const & newcell) {
@@ -7606,6 +7641,7 @@ bool TechnoClass::Captured(HouseClass * newowner)
 		**	Change ownership now.
 		*/
 		House = newowner;
+		Invalidate_Cell_Owners();
 		IsOwnedByPlayer = (House == PlayerPtr);
 
 		newowner->Tracking_Active_Add(this, true);
@@ -7745,6 +7781,7 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 	}
 
 	House = newowner;
+	Invalidate_Cell_Owners();
 	IsOwnedByPlayer = (House == PlayerPtr);
 	OriginallyOwnedByHouse = NULL;
 	newowner->Tracking_Active_Add(this, true);
@@ -7774,6 +7811,7 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 void TechnoClass::Set_Owner(HouseClass * newowner)
 {
 	House = newowner;
+	Invalidate_Cell_Owners();
 	IsOwnedByPlayer = newowner == PlayerPtr;
 }
 
@@ -10785,6 +10823,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 
 	if (House == target) {
 		House = NULL;
+		Invalidate_Cell_Owners();
 	}
 
 	for (int i = 0; i < ATTACHED_PARTICLE_COUNT; i++) {

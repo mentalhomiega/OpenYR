@@ -1071,6 +1071,8 @@ class TechnoClass :	public RadioClass,
 		bool Is_Culled_By(WarheadTypeClass const * warhead, TechnoClass const * firer) const;
 		void Convert_On_Promotion(int rank);
 		bool Evaluate_Cell(ThreatType method, int mask, Cell const & cell, int range, TechnoClass const ** object, int & value, int zone=0) const;
+		bool Is_Mind_Controlled_Passenger(void) const;
+		bool Scan_Passes_Allied_Cells(void) const;
 		bool Evaluate_Object(ThreatType method, int mask, int range, TechnoClass const * object, int & value, int zone=-1, Coord const & coord=COORD_NONE) const;
 		bool Is_Repelled_Civilian(TechnoClass const * object) const;
 		bool Passes_Before_Disguise_Roll(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const;

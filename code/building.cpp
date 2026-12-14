@@ -11295,6 +11295,7 @@ void BuildingClass::Set_Garrison_House(HouseClass * newowner)
 
 	// Units that were heading for the structure, such as more soldiers coming to join, keep it as their goal.
 	House = newowner;
+	Invalidate_Cell_Owners();
 	IsOwnedByPlayer = (House == PlayerPtr);
 	newowner->Tracking_Active_Add(this, true);
 

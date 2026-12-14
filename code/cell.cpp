@@ -1732,21 +1732,22 @@ void CellClass::Occupy_Down(ObjectClass * object, bool bridge)
 			assert(optr->RTTI != RTTI_BUILDING);
 			optr = optr->Next;
 		}
+		// A building at the end of the list ends the list of each cell it stands in, and they all gain the new one.
+		if (optr->RTTI == RTTI_BUILDING) {
+			Invalidate_Cell_Owners();
+		}
 		Set_Ref(optr, optr->Next, object);
 		Set_Ref(object, object->Next, NULL);
-	} else if (bridge) {
-		if (optr == NULL || optr->Next != object) {
-			Set_Ref(object, object->Next, optr);
-			BridgeOccupierPtr = object;
-			Note_Cell_Occupied(CellID);
+	} else if (optr == NULL || optr->Next != object) {
+		// An object still linked into another list takes that list along to this one's objects.
+		if (object->Next != NULL) {
+			Invalidate_Cell_Owners();
 		}
-	} else {
-		if (optr == NULL || optr->Next != object) {
-			Set_Ref(object, object->Next, optr);
-			OccupierPtr = object;
-			Note_Cell_Occupied(CellID);
-		}
+		Set_Ref(object, object->Next, optr);
+		(bridge ? BridgeOccupierPtr : OccupierPtr) = object;
+		Note_Cell_Occupied(CellID);
 	}
+	Note_Cell_Owner(CellID, object);
 
 	/*
 	**	If being placed down on a visible square, then flag this

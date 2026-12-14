@@ -50,6 +50,11 @@ class HouseSet
 		void Clear(void) {Bits = 0;}
 		bool Any(void) const {return(Bits != 0);}
 
+		// The set of every house there can be.
+		static constexpr HouseSet All(void) {return(HouseSet(~std::uint64_t(0)));}
+		// Whether every house of this set is in the other.
+		bool Is_Within(HouseSet other) const {return((Bits & ~other.Bits) == 0);}
+
 		HouseSet operator&(HouseSet other) const {return(HouseSet(Bits & other.Bits));}
 		HouseSet operator|(HouseSet other) const {return(HouseSet(Bits | other.Bits));}
 		HouseSet operator~(void) const {return(HouseSet(~Bits));}
