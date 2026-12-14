@@ -541,13 +541,13 @@ void ScoreClass::Presentation(void)
 	}
 	Stage.Present(whole);
 
-	AutoTest_Score_Shown();
-
 	// The game may have hidden the pointer more than once before the score, so it is shown until it appears.
 	Show_Mouse();
 	for (int attempts = 0; attempts < 16 && MouseCursor->Is_Hidden(); attempts++) {
 		Show_Mouse();
 	}
+	AutoTest_Score_Shown();
+
 	Wait_For_Click(emblem, emblem_box, button, frame, modern);
 	Hide_Mouse();
 
