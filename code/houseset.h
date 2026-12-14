@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cassert>
 #include <concepts>
@@ -48,6 +49,11 @@ class HouseSet
 
 		void Clear(void) {Bits = 0;}
 		bool Any(void) const {return(Bits != 0);}
+
+		// The set of every house there can be.
+		static constexpr HouseSet All(void) {return(HouseSet(~std::uint64_t(0)));}
+		// Whether every house of this set is in the other.
+		bool Is_Within(HouseSet other) const {return((Bits & ~other.Bits) == 0);}
 
 		HouseSet operator&(HouseSet other) const {return(HouseSet(Bits & other.Bits));}
 		HouseSet operator|(HouseSet other) const {return(HouseSet(Bits | other.Bits));}
@@ -154,6 +160,10 @@ class HouseArray
 		T const & operator[](H const * house) const {return(Values[House_Slot(house)]);}
 
 		void Fill(T const & value) {Values.fill(value);}
+
+		// Whether the value of any house passes the test.
+		template<typename P>
+		bool Any_Of(P test) const {return(std::any_of(Values.begin(), Values.end(), test));}
 
 		// Writes only the non-default slots, since most houses hold nothing in most cells.
 		template<typename S>

@@ -37,6 +37,7 @@
 #include "gscreen.h"
 #include "rect.h"
 #include "vector.h"
+#include "houseset.h"
 
 #include "house.hh"
 #include "isotype.hh"
@@ -365,6 +366,9 @@ class MapClass: public GScreenClass
 		/*
 		 * Fog and shroud
 		 */
+		bool Is_Cloaked(Coord const & coord, HouseClass const * house) const;
+		bool Is_Cloaked(Cell const & cell, HouseClass const * house) const;
+		bool Is_Sensed(Coord const & coord, HouseClass const * house) const;
 		bool Is_Shrouded(Coord const & coord);
 		bool Is_Shrouded(Coord const & coord, HouseClass const * house);
 		std::optional<bool> Is_Shrouded_By_Filter(Coord const & coord);
@@ -667,10 +671,56 @@ inline void Invalidate_Shroud_Filter(void)
 
 void Note_Cell_Mapping(CellClass const & cell);
 
+// Cell mark filter for MapClass::Is_Cloaked and Is_Sensed. A clear bit in CellCloakBits means the map holds a cell at
+// that slot and no house cloaks it; a clear bit in CellSensorBits means the same for sensing. A set bit says nothing:
+// the cell must be read. Any code that changes the CloakCount or SensorCount of a cell must call Note_Cell_Cloak or
+// Note_Cell_Sensor for it, or Invalidate_Cell_Marks after changing many. Invalidate_Cell_Occupancy invalidates this
+// filter too. OPENYR_CELL_MARK_CHECK=1 reads the cell behind every answer of the filter and logs
+// "CELL MARK CHECK DIFFERENCE" when it says otherwise.
+extern unsigned CellCloakBits[MAP_CELL_TOTAL / 32];
+extern unsigned CellSensorBits[MAP_CELL_TOTAL / 32];
+extern bool IsCellMarkFilterStale;
+
+inline void Invalidate_Cell_Marks(void)
+{
+	IsCellMarkFilterStale = true;
+}
+
+void Note_Cell_Cloak(CellClass const & cell);
+void Note_Cell_Sensor(CellClass const & cell);
+
+// Cell owner filter for target scans. CellOwners has, for each slot, the houses that may own an object in the
+// occupier lists of the cell there, a list being every object reached from its first by Next. An object without a
+// house counts as every house. A house in the set says nothing; a house not in it owns nothing in the lists.
+// CellClass::Occupy_Down notes what it adds. Any code that changes the owner of an object, or links an object
+// into a list another way, must call Invalidate_Cell_Owners. Invalidate_Cell_Occupancy invalidates this filter
+// too. OPENYR_CELL_OWNER_CHECK=1 has a scan evaluate every cell it would pass over and compare the filter with
+// the lists of every cell it visits; a difference logs "CELL OWNER CHECK DIFFERENCE".
+extern HouseSet CellOwners[MAP_CELL_TOTAL];
+extern bool IsCellOwnersStale;
+
+inline void Invalidate_Cell_Owners(void)
+{
+	IsCellOwnersStale = true;
+}
+
+void Refresh_Cell_Owners(void);
+void Note_Cell_Owner(Cell const & cell, ObjectClass const * object);
+HouseSet Read_Cell_Owners(CellClass const & cell);
+
+// Call Refresh_Cell_Owners before the first test of a scan.
+inline HouseSet Cell_May_Be_Owned_By(Cell const & cell)
+{
+	unsigned const slot = (unsigned)(cell.X + cell.Y * MAP_CELL_H);
+	return(slot < MAP_CELL_TOTAL ? CellOwners[slot] : HouseSet::All());
+}
+
 inline void Invalidate_Cell_Occupancy(void)
 {
 	IsCellOccupancyStale = true;
 	IsShroudFilterStale = true;
+	IsCellMarkFilterStale = true;
+	IsCellOwnersStale = true;
 }
 
 inline void Note_Cell_Occupied(Cell const & cell)

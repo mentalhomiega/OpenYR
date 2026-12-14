@@ -478,6 +478,22 @@ class BuildingClass : public TechnoClass
 		// Whether the animations were last drawn with the Force Shield tint. Not saved; a load clears it and the next AI sets it again.
 		bool IsShieldTinted;
 
+		// What was last written to every animation in Anims: the drawer and brightness of Set_Anim_Drawer, the level of
+		// Set_Anim_Translucency and the flag of Update_Temporal_Anims. A call that would write a known value again leaves
+		// the animations alone. Forget_Anim_Writes after any store to Anims. Not saved; a load forgets them.
+		// OPENYR_ANIM_WRITE_CHECK=1 reads the animations at each call left out and logs "ANIM WRITE CHECK DIFFERENCE".
+		struct AnimWritesType
+		{
+			bool IsDrawerKnown = false;
+			bool IsTranslucencyKnown = false;
+			bool IsWarpKnown = false;
+			bool IsWarped = false;
+			ConvertClass * Drawer = nullptr;
+			int Brightness = 0;
+			int Translucency = 0;
+		} AnimWrites;
+		void Forget_Anim_Writes(void) {AnimWrites = AnimWritesType();}
+
 		// Whether the structure was under the Iron Curtain at its last AI. Not saved; the AI sets it again.
 		bool IsCurtainDrawn;
 		// ProduceCashDisplay text state: cash paid since the last text and the frame that text was shown. Display only, so not saved.
@@ -807,6 +823,8 @@ class BuildingClass : public TechnoClass
 		ConvertClass * Anim_Converter(void) const;
 		void Update_Temporal_Anims(void);
 		void Set_Anim_Translucency(int translucency);
+		static bool Anim_Writes_Checked(void);
+		void Log_Anim_Write_Difference(char const * what) const;
 		bool Anim_Active(BAnimType anim) { return(Anims[anim] != NULL); }
 		void Update_Refinery_Smoke_Systems(void);
 		void Start_Psi_Warning(void);

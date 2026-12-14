@@ -2662,7 +2662,40 @@ bool Weapons_Heal(TechnoClass const * techno)
 }
 
 
+/// <summary>
+/// Whether Passes_Candidate_Tests refuses the candidate as an ally without reading a cell. Every test ahead of the
+/// alliance test only refuses, so the answer is known from the alliance test once the three that read the map are
+/// out: the zone of a candidate on a bridge, the land under one for LandTargeting=2, and the sensors over a cloaked
+/// one. A healer, a renovator, an AttackFriendlies type and a berserk object do not refuse an ally there.
+/// </summary>
+bool TechnoClass::Refuses_Ally_Unread(TechnoClass const * object, int zone, bool engineer) const
+{
+	return(!IsBerzerk && !TClass->IsAttackFriendlies && !engineer && !Weapons_Heal(this)
+		&& (zone == -1 || !object->IsOnBridge) && TClass->LandTargeting != 2 && object->Cloak != CLOAKED
+		&& House->Is_Ally(object));
+}
+
+
 bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const
+{
+	// Most candidates of a scan near a base are allies, so they are refused ahead of the other tests.
+	// OPENYR_ALLY_CANDIDATE_CHECK=1 runs the tests for them as well and logs "ALLY CANDIDATE CHECK DIFFERENCE" when
+	// one passes or a test moves the scratch cell for locations off the map.
+	static bool const checked = Environment_Is_Set("OPENYR_ALLY_CANDIDATE_CHECK");
+	bool const refused = object != NULL && Refuses_Ally_Unread(object, zone, engineer);
+	if (refused && !checked) {
+		return(false);
+	}
+	Cell const scratch = checked ? Off_Map_Cell_Logic_Location() : Cell();
+	bool const passes = Passes_Candidate_Tests(method, mask, range, object, zone, engineer, object_index);
+	if (refused && (passes || scratch != Off_Map_Cell_Logic_Location())) {
+		DebugString("ALLY CANDIDATE CHECK DIFFERENCE %s for %s frame %d\n", object->TClass->Name(), TClass->Name(), Frame);
+	}
+	return(passes);
+}
+
+
+bool TechnoClass::Passes_Candidate_Tests(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const
 {
 	/*
 	**	An object in limbo can never be a valid target.
@@ -2706,7 +2739,7 @@ bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int r
 	**	If the object is cloaked, then it isn't a legal target.
 	*/
 	if (object->Cloak == CLOAKED) {
-		if (!Map[object->Center_Coord()].Is_Sensed(House) && House != object->House) {
+		if (!Map.Is_Sensed(object->Center_Coord(), House) && House != object->House) {
 			return(false);
 		}
 	}
@@ -3198,6 +3231,23 @@ bool TechnoClass::Evaluate_Object(ThreatType method, int mask, int range, Techno
  *   06/19/1995 JLB : Created.                                                                 *
  *   09/22/1995 JLB : Zone checking enabled.                                                   *
  *=============================================================================================*/
+bool TechnoClass::Is_Mind_Controlled_Passenger(void) const
+{
+	return(Transporter != NULL && Transporter->TClass->IsOpenTopped && Transporter->MindControlledBy != NULL);
+}
+
+
+/// <summary>
+/// Whether Evaluate_Cell finds nothing for this object in a cell whose occupiers all belong to its house or to
+/// allies of it. Evaluate_Cell stops on an ally, and Passes_Before_Disguise_Roll lets one pass, only for a healer,
+/// a renovator, an AttackFriendlies type, a berserk object and a mind-controlled passenger.
+/// </summary>
+bool TechnoClass::Scan_Passes_Allied_Cells(void) const
+{
+	return(!Weapons_Heal(this) && !Is_Renovator() && !TClass->IsAttackFriendlies && !IsBerzerk && !Is_Mind_Controlled_Passenger());
+}
+
+
 bool TechnoClass::Evaluate_Cell(ThreatType method, int mask, Cell const & cell, int range, TechnoClass const * * object, int & value, int zone) const
 {
 	BStart(BENCH_EVAL_CELL);
@@ -3221,7 +3271,7 @@ bool TechnoClass::Evaluate_Cell(ThreatType method, int mask, Cell const & cell, 
 	}
 
 	// A mind-controlled passenger of an open-topped transport stops on allies rather than enemies (TechnoClass::Evaluate_Cell, 0x6F8960).
-	bool const mc_passenger = Transporter != NULL && Transporter->TClass->IsOpenTopped && Transporter->MindControlledBy != NULL;
+	bool const mc_passenger = Is_Mind_Controlled_Passenger();
 
 	ObjectClass const * tentative = cellptr->Cell_Occupier(true);
 	TechnoClass * tech = NULL;
@@ -3625,12 +3675,27 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 		int Cells = 0;
 		~RingCellCount() { Perf_Count(PERF_COUNT_RING_CELLS, Cells); }
 	} visited;
+	// The cell owner filter passes over a cell that holds only this object's side, when that leaves nothing to find.
+	static bool const owners_checked = Environment_Is_Set("OPENYR_CELL_OWNER_CHECK");
+	Refresh_Cell_Owners();
+	bool const passes_allies = Scan_Passes_Allied_Cells();
+	HouseSet const allies = House->Allied_Houses();
 	auto Visit_Cell_Occupiers = [&](Cell const & newcell) {
+		bool const passed = passes_allies && allies != HouseSet::All() && Cell_May_Be_Owned_By(newcell).Is_Within(allies);
+		if (passed && !owners_checked) {
+			return;
+		}
 		CellClass const & cellref = Map[newcell];
 		bool const occupied = cellref.Cell_Occupier(false) != NULL || cellref.Cell_Occupier(true) != NULL;
+		HouseSet const noted = Cell_May_Be_Owned_By(newcell);
+		Cell const scratch = Off_Map_Cell_Logic_Location();
+		bool const evaluated = occupied && Evaluate_Cell(method, mask, newcell, range, &object, value, zone);
+		if (owners_checked && ((passed && (evaluated || scratch != Off_Map_Cell_Logic_Location())) || !Read_Cell_Owners(cellref).Is_Within(noted))) {
+			DebugString("CELL OWNER CHECK DIFFERENCE at %d,%d for %s frame %d\n", newcell.X, newcell.Y, TClass->Name(), Frame);
+		}
 		if (!occupied) {
 			Note_Cell_Read_Empty(newcell);
-		} else if (Evaluate_Cell(method, mask, newcell, range, &object, value, zone)) {
+		} else if (evaluated) {
 			if (object != NULL && (!onlyenemy || object->House->HeapID == House->Enemy) &&
 			(!(method & THREAT_ALLIES) || House->Is_Ally(object->House))) {
 				if (bestval < value) {
@@ -3638,6 +3703,9 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 					bestval = value;
 				}
 			}
+		} else if (passes_allies) {
+			// Nothing was found among owners the filter took for possible enemies, so it may be out of date.
+			Read_Cell_Owners(cellref);
 		}
 	};
 	auto Visit_Ring_Cell = [&](Cell const & newcell) {
@@ -4663,13 +4731,13 @@ void TechnoClass::AI(void)
 	Cloaking_AI();
 
 	if (Cloak == UNCLOAKED) {
-		if (Map[Center_Coord()].Is_Cloaked(House)) {
+		if (Map.Is_Cloaked(Center_Coord(), House)) {
 			Try_To_Cloak();
 		}
 	}
 
 	if (Cloak == CLOAKED) {
-		if (!Map[Center_Coord()].Is_Cloaked(House)) {
+		if (!Map.Is_Cloaked(Center_Coord(), House)) {
 			Try_To_Cloak();
 		}
 	}
@@ -5019,9 +5087,9 @@ bool TechnoClass::Should_Uncloak(void) const
 		return(true);
 	}
 	if (Is_Self_Cloak_Blocked()) {
-		return(!Map[Center_Coord().As_Cell()].Is_Cloaked(House));
+		return(!Map.Is_Cloaked(Center_Coord().As_Cell(), House));
 	}
-	bool cloaked = Map[Center_Coord().As_Cell()].Is_Cloaked(House);
+	bool cloaked = Map.Is_Cloaked(Center_Coord().As_Cell(), House);
 	if (!(Is_Allowed_To_Recloak() || IsCloakable) || Is_Cloak_Suppressed()) {
 		if (Has_Ability(ABILITY_CLOAK)) return(false);
 		if (!cloaked) return(true);
@@ -5051,7 +5119,7 @@ bool TechnoClass::Is_Ready_To_Cloak(void) const
 	if (!TClass->IsCloakAllowed) {
 		return(false);
 	}
-	if (Is_Self_Cloak_Blocked() && !Map[Center_Coord().As_Cell()].Is_Cloaked(House)) {
+	if (Is_Self_Cloak_Blocked() && !Map.Is_Cloaked(Center_Coord().As_Cell(), House)) {
 		return(false);
 	}
 
@@ -5059,7 +5127,7 @@ bool TechnoClass::Is_Ready_To_Cloak(void) const
 	**	If the object cannot recloak, then it certainly is not allowed to start.
 	*/
 	if (!Is_Allowed_To_Recloak() && !Has_Ability(ABILITY_CLOAK)) {
-		if (!Map[Center_Coord().As_Cell()].Is_Cloaked(House) && !IsCloakable) {
+		if (!Map.Is_Cloaked(Center_Coord().As_Cell(), House) && !IsCloakable) {
 			return(false);
 		}
 	}
@@ -7606,6 +7674,7 @@ bool TechnoClass::Captured(HouseClass * newowner)
 		**	Change ownership now.
 		*/
 		House = newowner;
+		Invalidate_Cell_Owners();
 		IsOwnedByPlayer = (House == PlayerPtr);
 
 		newowner->Tracking_Active_Add(this, true);
@@ -7745,6 +7814,7 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 	}
 
 	House = newowner;
+	Invalidate_Cell_Owners();
 	IsOwnedByPlayer = (House == PlayerPtr);
 	OriginallyOwnedByHouse = NULL;
 	newowner->Tracking_Active_Add(this, true);
@@ -7774,6 +7844,7 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 void TechnoClass::Set_Owner(HouseClass * newowner)
 {
 	House = newowner;
+	Invalidate_Cell_Owners();
 	IsOwnedByPlayer = newowner == PlayerPtr;
 }
 
@@ -10785,6 +10856,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 
 	if (House == target) {
 		House = NULL;
+		Invalidate_Cell_Owners();
 	}
 
 	for (int i = 0; i < ATTACHED_PARTICLE_COUNT; i++) {
@@ -14442,8 +14514,7 @@ bool TechnoClass::Is_Sensed_By_Player(void) const
 		if (Session.ObiWan) {
 			return(true);
 		}
-		CellClass * cptr = &Map[Center_Coord()];
-		return(cptr->Is_Sensed(PlayerPtr));
+		return(Map.Is_Sensed(Center_Coord(), PlayerPtr));
 	}
 	return(false);
 }
@@ -14457,8 +14528,7 @@ bool TechnoClass::Is_Sensed_By_Player(void) const
 bool TechnoClass::Is_Sensed_By_House(HouseClass const * house) const
 {
 	if (house != NULL) {
-		CellClass * cptr = &Map[Center_Coord()];
-		return(cptr->Is_Sensed(house));
+		return(Map.Is_Sensed(Center_Coord(), house));
 	}
 	return(false);
 }
