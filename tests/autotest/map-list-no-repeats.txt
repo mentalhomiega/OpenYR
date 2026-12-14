@@ -1,0 +1,6 @@
+; The skirmish map list names each map once: the stock list holds one file per game mode of a map, but a map must not come under two
+; different files (the stock Circuit Board pack CrctBrd.MAP and a mod's circuitboard.map). The step reads the list twice, as the lobby does when
+; it opens again. Expected: "scenarios repeated: 0".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent118 -Script src-agent118/tests/autotest/map-list-no-repeats.txt -Map XMP04T8.MAP -AIPlayers 0 -Seconds 60 -Filter "AUTOTEST   scenarios|repeats"
+30 scenarios again
+40 quit

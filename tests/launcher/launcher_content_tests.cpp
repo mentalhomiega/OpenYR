@@ -521,6 +521,38 @@ void Test_Install(void)
 }
 
 
+// A file another program holds open (as an antivirus scan does) stops a folder rename: the move falls back to
+// copying, and when that fails too the error names the file.
+void Test_Move_Folder_Locked(void)
+{
+	fs::path const root = Fresh("movelock");
+	Write(root / "a" / "mod.ini", "[Mod]\n");
+	Write(root / "a" / "Syringe.exe", "exe");
+	HANDLE const held = CreateFileW((root / "a" / "Syringe.exe").c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+	Check(held != INVALID_HANDLE_VALUE, "the test holds a file open");
+
+	content::MoveFailureType failure;
+	Check(!content::Move_Folder((root / "a").wstring(), (root / "b").wstring(), 300, false, failure) && failure.Error != 0 && failure.File == L"Syringe.exe", "a locked file stops the move and is named");
+	Check(fs::exists(root / "a" / "mod.ini") && !fs::exists(root / "b"), "a refused move leaves the folder where it was");
+
+	Check(content::Move_Folder((root / "a").wstring(), (root / "b").wstring(), 300, true, failure), "the copy fallback puts a readable locked folder in place");
+	Check(Read(root / "b" / "Syringe.exe") == "exe" && fs::exists(root / "b" / "mod.ini"), "the copy holds every file");
+	CloseHandle(held);
+
+	Write(root / "c" / "x.txt", "x");
+	Check(content::Move_Folder((root / "c").wstring(), (root / "d").wstring(), 300, true, failure) && !fs::exists(root / "c") && fs::exists(root / "d" / "x.txt"), "an unlocked folder just moves");
+
+	// A file nobody may read fails the copy too: nothing partial is left and the file is named.
+	Write(root / "e" / "ok.txt", "ok");
+	Write(root / "e" / "Bad.dll", "bad");
+	HANDLE const closed = CreateFileW((root / "e" / "Bad.dll").c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+	Check(!content::Move_Folder((root / "e").wstring(), (root / "f").wstring(), 300, true, failure) && failure.File == L"Bad.dll" && failure.Error != 0 && !fs::exists(root / "f"), "an unreadable locked file fails the copy, is named and leaves nothing behind");
+	CloseHandle(closed);
+
+	fs::remove_all(root);
+}
+
+
 void Test_Install_From_File(void)
 {
 	fs::path const root = Fresh("fromfile");
@@ -743,6 +775,7 @@ int main()
 	Test_Install();
 	Test_Install_From_File();
 	Test_Install_Official_Archive();
+	Test_Move_Folder_Locked();
 	Test_Mod_Actions();
 	Test_Describe();
 	Test_Shipped_Data();

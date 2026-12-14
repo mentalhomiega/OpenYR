@@ -32,6 +32,7 @@
 #include "rgb565.h"
 #include "houstype.h"
 #include "side.h"
+#include "shellmap.h"
 #include "sidebar.h"
 #include "superbar.h"
 #include "hsv.h"
@@ -73,7 +74,8 @@ bool Classic_Hud_Floats(void)
 
 bool Map_Under_Hud(void)
 {
-	return(Modern_Interface() || Classic_Hud_Floats());
+	// The menu battle fills the screen whichever in-game interface is chosen; the classic sidebar column is not drawn behind the menus.
+	return(Modern_Interface() || Classic_Hud_Floats() || Shellmap_Running());
 }
 
 
@@ -144,7 +146,7 @@ void Classic_View_Follow_Sidebar(void)
 	// The surfaces can be older than the view: start-up allocates them before the settings of a match apply.
 	bool const whole = ScreenTacticalRect.Width == VisibleRect.Width && CompositeSurface->Get_Width() == VisibleRect.Width;
 	bool const column = ScreenTacticalRect.Width < VisibleRect.Width && CompositeSurface->Get_Width() < VisibleRect.Width;
-	bool const floats = Classic_Hud_Floats();
+	bool const floats = Map_Under_Hud();
 	if ((floats && whole) || (!floats && column)) {
 		return;
 	}
