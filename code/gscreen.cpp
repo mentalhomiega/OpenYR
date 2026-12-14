@@ -855,6 +855,8 @@ void GScreenClass::Render(void)
 		}
 		Video_Set_Map_Layer(NULL, Rect(), Rect(), Rect());
 	}
+	Point2D const view_position = TacticalMap->Get_Tactical_Position();
+	Video_Note_Map_View(view_position.X, view_position.Y, Shown_Map_Rect().Width);
 
 	{
 		PerfScope ui_scope(PERF_DRAW_UI);

@@ -1852,7 +1852,7 @@ static bool Present_With_Layer(void const * pixels, int pitch, int destx, int de
 
 	bool const layer_masked = _MaskView && bgfx::isValid(layermask);
 	bool layer_drawn = false;
-	if (!layer_masked && !layer_shrunk && (_PresentShiftX != 0.0f || _PresentShiftY != 0.0f)) {
+	if (!layer_masked && !layer_shrunk && (layer.Moving || _PresentShiftX != 0.0f || _PresentShiftY != 0.0f)) {
 		layer_drawn = Submit_Moving_Layer(layertexture, layer, layerwidth, layerheight, shown, clamp);
 	}
 	if (!layer_drawn && !Submit_Shifted_Quad(VIEW_PRESENT, layer_masked ? layermask : layertexture, (float)layer.DestX, (float)layer.DestY, (float)layer.DestWidth, (float)layer.DestHeight, clamp | ((layer_shrunk || Present_Shift_Is_Fractional()) ? 0 : BGFX_SAMPLER_POINT), false, false, shown)) {

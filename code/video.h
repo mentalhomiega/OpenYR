@@ -126,6 +126,7 @@ void Video_Drop_Map_Layer(void);
 // Sets how far past whole pixels the map is drawn, in frame pixels, for the presents that follow. The
 // presenter moves the map back by that amount, so a view between whole pixels glides. Zero is the default.
 void Video_Set_Map_Subpixel(double x, double y);
+void Video_Note_Map_View(int x, int y, int shownwidth);
 
 void Video_Present_If_Dirty(void);
 // Notes that a copy changed only the eighths of the visible surface rows that the entries name (Tile_Row_Eighths in
