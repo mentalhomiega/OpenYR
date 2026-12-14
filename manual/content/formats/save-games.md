@@ -62,7 +62,7 @@ A save reports its outcome in the message list. A save the player asked for show
 
 ## Automatic saves
 
-The game also saves at a fixed interval. A game started from the menu uses [`AutoSaveSeconds`](/keys/autosaveseconds/), counted in seconds of play,, and a [client-launched](/formats/spawn-ini/#automatic-saves) game uses the interval in its launch file. The interval starts over after every completed save, whoever requested it, and whenever a scenario starts, restarts or is loaded. A new, restarted or resumed game therefore waits a full interval before its first automatic save.
+The game also saves at a fixed interval. A game started from the menu uses [`AutoSaveMinutes`](/keys/autosaveminutes/), counted in minutes of play,, and a [client-launched](/formats/spawn-ini/#automatic-saves) game uses the interval in its launch file. The interval starts over after every completed save, whoever requested it, and whenever a scenario starts, restarts or is loaded. A new, restarted or resumed game therefore waits a full interval before its first automatic save.
 
 When the interval runs out, `Auto-saving...` appears in the message list. The save is written at the end of the next frame, after that line has been drawn. The same line then changes to `Game auto-saved.` or `The game could not be auto-saved.`, so a timed save leaves one line in the list whatever its outcome. In a game against other machines, the `Auto-saving...` line is not replaced when the save [joins a player's save](#when-the-file-is-written), or when saving is disabled or a load is scheduled before the save is written.
 
@@ -70,7 +70,7 @@ A campaign writes `AUTOSAVE1.SAV` through `AUTOSAVE5.SAV` in turn and then start
 
 Every save records the next number of both sequences, and loading a save continues both from there. Otherwise the game keeps its place in each sequence for as long as it runs. A new game started from the menu therefore continues where the last automatic save left off and does not overwrite it. A client-launched game starts at the numbers its launch file names.
 
-In a game against other machines, timed saves run only when a launch file set the interval. A match started from the menu has no timed saves, because each player's `AutoSaveSeconds` can differ and every machine must save at the same frame. In a client-launched match, each machine writes the next [numbered save](#numbered-multiplayer-saves), described as `Multiplayer Game (Auto-Save)`, without the saving box a manual save shows. Timed saves stop once multiplayer saving is disabled for the match.
+In a game against other machines, timed saves run only when a launch file set the interval. A match started from the menu has no timed saves, because each player's `AutoSaveMinutes` can differ and every machine must save at the same frame. In a client-launched match, each machine writes the next [numbered save](#numbered-multiplayer-saves), described as `Multiplayer Game (Auto-Save)`, without the saving box a manual save shows. Timed saves stop once multiplayer saving is disabled for the match.
 
 ## Quick saves
 

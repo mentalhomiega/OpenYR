@@ -9,6 +9,7 @@ The settings marked Debug are for testing. They are on the Debug tab, which show
 | Setting | Tab | Key | Default |
 |---|---|---|---|
 | Show power and harvester counters | Game | `[Options] ShowSidebarCounters` | off |
+| Autosave (Off, 5, 10, 15, 30 minutes of play) | Game | `[Options] AutoSaveMinutes` | 10 |
 | Record replays | Game | `[Options] RecordReplays` | off |
 | Debug mode (for testing) | Game | `[Options] DebugMode` | off |
 | Show defence range when selected | Debug | `[Options] ShowDefenceRange` | on in the modern interface, off in the classic |

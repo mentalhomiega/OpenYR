@@ -238,7 +238,7 @@ OptionsClass::OptionsClass(void) :
 	CameoLabelPlates(true),
 	SimulateWhileUnfocused(false),
 	TextBackgroundColor(12),
-	AutoSaveSeconds(720),
+	AutoSaveMinutes(10),
 	ScreenWidth(-1),
 	ScreenHeight(-1),
 	ScrollMethod(0),
@@ -716,11 +716,11 @@ void OptionsClass::Load_Settings(void)
 	TextBackgroundColor = ConfigINI.Get_Int("Options", "TextBackgroundColor", TextBackgroundColor);
 	DebugString("TextBackgroundColor = %d\n", TextBackgroundColor);
 
-	// An older settings file holds the interval as AutoSaveInterval, in frames; it is read once, as seconds, until the next save.
+	// An older settings file holds the interval as AutoSaveInterval, in frames; it is read once, as the nearest choice in minutes, until the next save.
 	int const old_frames = ConfigINI.Get_Int("Options", "AutoSaveInterval", -1);
-	AutoSaveSeconds = ConfigINI.Get_Int("Options", "AutoSaveSeconds", old_frames >= 0 ? AutosaveClass::Seconds_From_Frames(old_frames) : AutoSaveSeconds);
+	AutoSaveMinutes = ConfigINI.Get_Int("Options", "AutoSaveMinutes", old_frames >= 0 ? AutosaveClass::Minutes_From_Frames(old_frames) : AutoSaveMinutes);
 	ShiftQueueCount = std::max(1, ConfigINI.Get_Int("Options", "ShiftQueueCount", ShiftQueueCount));
-	DebugString("AutoSaveSeconds = %d\n", AutoSaveSeconds);
+	DebugString("AutoSaveMinutes = %d\n", AutoSaveMinutes);
 
 	ScreenWidth = ConfigINI.Get_Int("Video", "ScreenWidth", ScreenWidth);
 	ScreenHeight = ConfigINI.Get_Int("Video", "ScreenHeight", ScreenHeight);
@@ -914,7 +914,7 @@ void OptionsClass::Save_Settings (void)
 	ConfigINI.Put_Bool("Options", "SimulateWhileUnfocused", SimulateWhileUnfocused);
 	ConfigINI.Put_Bool("Options", "RecordReplays", Replay_Is_Recording_Enabled());
 	ConfigINI.Put_Int("Options", "TextBackgroundColor", TextBackgroundColor);
-	ConfigINI.Put_Int("Options", "AutoSaveSeconds", AutoSaveSeconds);
+	ConfigINI.Put_Int("Options", "AutoSaveMinutes", AutoSaveMinutes);
 	ConfigINI.Clear("Options", "AutoSaveInterval");
 	ConfigINI.Put_Int("Video", "ScreenWidth", ScreenWidth);
 	ConfigINI.Put_Int("Video", "ScreenHeight", ScreenHeight);

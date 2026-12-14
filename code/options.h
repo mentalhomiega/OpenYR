@@ -295,10 +295,10 @@ class OptionsClass {
 		int TextBackgroundColor;
 
 		/*
-		 * Seconds of play between automatic saves of a game started from the menu, or zero for none.
+		 * Minutes of play between automatic saves of a game started from the menu, or zero for none.
 		 * A launch file's own interval, in frames, takes its place.
 		 */
-		int AutoSaveSeconds;
+		int AutoSaveMinutes;
 
 		/*
 		 * These are the dimensions of the game screen, expressed in pixels. The tactical

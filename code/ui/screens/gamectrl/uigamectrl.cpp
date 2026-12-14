@@ -97,7 +97,7 @@ void UIGameControlsPresenterClass::Execute(UIIntent const & intent)
 		State.ClassicSpeeds = false;
 		Update_Speed_Shown();
 		for (int index = 0; index < (int)State.Autosaves.size(); index++) {
-			if (State.Autosaves[index].Value == 720) {	// Options.AutoSaveSeconds's default
+			if (State.Autosaves[index].Value == 10) {	// Options.AutoSaveMinutes's default
 				State.Autosave = index;
 			}
 		}

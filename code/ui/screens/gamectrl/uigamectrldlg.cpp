@@ -136,13 +136,13 @@ class UIGameControlsEngineServiceClass : public UIGameControlsServiceClass
 			Options.ClassicGameSpeeds = on;
 		}
 
-		virtual void Set_Autosave_Interval(int seconds) override
+		virtual void Set_Autosave_Interval(int minutes) override
 		{
-			Options.AutoSaveSeconds = seconds;
+			Options.AutoSaveMinutes = minutes;
 
 			// A launch file's interval stays in charge of the games it starts.
 			if (!Spawner_Is_Requested()) {
-				SaveManager.Autosave.Set_Interval_Seconds(seconds);
+				SaveManager.Autosave.Set_Interval_Minutes(minutes);
 				if (GameActive) {
 					SaveManager.Autosave.Schedule(Frame);
 				}
@@ -210,15 +210,15 @@ void UI_Game_Controls_State(UIGameControlsState & state)
 	state.DebugMode = Options.DebugMode;
 	state.RecordReplays = Replay_Is_Recording_Enabled();
 
-	// Real play time: 120 seconds is two minutes, 720 the default, twelve.
-	int const current = (Options.AutoSaveSeconds > 0) ? Options.AutoSaveSeconds : 0;
+	// Real play time, in minutes; 10 is the default.
+	int const current = (Options.AutoSaveMinutes > 0) ? Options.AutoSaveMinutes : 0;
 	state.Autosave = Fill_Choices(state.Autosaves, {
 		{0, "Off"},
-		{120, "120 seconds"},
-		{360, "360 seconds"},
-		{720, "720 seconds"},
-		{1440, "1440 seconds"},
-	}, current, "%d seconds");
+		{5, "5 minutes"},
+		{10, "10 minutes"},
+		{15, "15 minutes"},
+		{30, "30 minutes"},
+	}, current, "%d minutes");
 }
 
 

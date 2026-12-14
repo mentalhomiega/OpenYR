@@ -131,16 +131,17 @@ int main(void)
 	}
 
 	/*
-	 * An interval in seconds is play time: the speed the game runs at does not change it, and an older
-	 * settings file's frames come to seconds at the normal 15 frames a second.
+	 * An interval in minutes is play time: the speed the game runs at does not change it, and an older
+	 * settings file's frames come to the nearest choice in minutes at the normal 15 frames a second.
 	 */
 	{
-		Check(AutosaveClass::Seconds_From_Frames(10800) == 720 && AutosaveClass::Seconds_From_Frames(5400) == 360
-				&& AutosaveClass::Seconds_From_Frames(21600) == 1440, "the old frame choices come to 360, 720 and 1440 seconds");
-		Check(AutosaveClass::Seconds_From_Frames(0) == 0 && AutosaveClass::Seconds_From_Frames(-3) == 0, "no frames, or less, is off");
+		Check(AutosaveClass::Minutes_From_Frames(10800) == 10 && AutosaveClass::Minutes_From_Frames(5400) == 5
+				&& AutosaveClass::Minutes_From_Frames(21600) == 30, "the old frame choices come to 5, 10 and 30 minutes");
+		Check(AutosaveClass::Minutes_From_Frames(13500) == 15 && AutosaveClass::Minutes_From_Frames(100000) == 30 && AutosaveClass::Minutes_From_Frames(1) == 5, "any other frame count comes to the nearest choice");
+		Check(AutosaveClass::Minutes_From_Frames(0) == 0 && AutosaveClass::Minutes_From_Frames(-3) == 0, "no frames, or less, is off");
 
 		AutosaveClass autosave;
-		autosave.Set_Interval_Seconds(60);
+		autosave.Set_Interval_Minutes(1);
 		autosave.Schedule(0);
 		// Thirty seconds at 15 frames a second, then 29 at 60 frames a second: 59 seconds of play.
 		autosave.Tick(450, 15.0);
@@ -151,10 +152,10 @@ int main(void)
 
 		autosave.Schedule(5000);
 		Check(!autosave.Is_Due(5000), "a save starts the count again");
-		autosave.Set_Interval_Seconds(0);
+		autosave.Set_Interval_Minutes(0);
 		autosave.Set_Interval(100);
 		autosave.Schedule(5000);
-		Check(!autosave.Is_Due(5099) && autosave.Is_Due(5100), "with no seconds, a launch file's frames count as before");
+		Check(!autosave.Is_Due(5099) && autosave.Is_Due(5100), "with no minutes, a launch file's frames count as before");
 	}
 
 	/*
