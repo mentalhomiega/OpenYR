@@ -98,7 +98,7 @@ The download keeps the launcher's rules: `https://` only, TLS 1.2 or later, no r
 A mod with no `DownloadUrl` offers From file... in its row. With no link either, the row has only Install from file..., and its note says there is no download link yet. The button offers a zip file or an unpacked folder.
 
 1. A zip goes through the same unpack as a download, with the same checks: an entry that would leave the folder or a total over `UnpackedLimit` fails the whole install. A folder is copied under the same size limit; links in it are skipped.
-2. The mod root is the top of the zip or folder when it holds `mod.ini`, otherwise its single top folder when that holds `mod.ini`. With no `mod.ini` in either place the install is refused and nothing changes.
+2. The mod root is the top of the zip or folder when it holds `mod.ini`, otherwise its single top folder when that holds `mod.ini`. If neither holds one, the mod's own files decide: when the data file gives the mod `Marker=` files (any one) and a manifest, the folder within three levels that holds a marker file becomes the root, and OpenYR writes its `mod.ini` there from the manifest (`Ini.<Section>.<Key>=<value>` lines of the mod's entry in `content.ini`, the only copy of the template). The official Mental Omega and Gedo downloads have no `mod.ini`, so they install this way. With no `mod.ini` and no marker file the install is refused, naming the expected files, and nothing changes.
 3. The mod root is swapped in as `Mods\<Folder>` as for a download: an installed folder is moved aside and put back on any failure.
 
 A player can also put the folder in `Mods\<Folder>` by hand; the window then shows the mod as installed. Open mod folder opens `Mods`.

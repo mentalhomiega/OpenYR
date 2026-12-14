@@ -299,6 +299,34 @@ bool Read_Source(SectionType const & section, DataType & data, std::wstring & er
 }
 
 
+// The mod.ini OpenYR writes for a mod whose archive has none. Each Ini.<Section>.<Key>=<value> line of the
+// mod's data entry becomes <Key>=<value> under [<Section>], in order.
+std::string Render_Manifest(SectionType const & section)
+{
+	std::vector<std::wstring> order;
+	std::map<std::wstring, std::wstring> body;
+	for (auto const & item : section.Items) {
+		if (!Starts_With(item.first, L"Ini.")) {
+			continue;
+		}
+		std::size_t const dot = item.first.find(L'.', 4);
+		if (dot == std::wstring::npos || dot == 4 || dot + 1 == item.first.size()) {
+			continue;
+		}
+		std::wstring const name = item.first.substr(4, dot - 4);
+		if (body.find(name) == body.end()) {
+			order.push_back(name);
+		}
+		body[name] += item.first.substr(dot + 1) + L"=" + item.second + L"\r\n";
+	}
+	std::wstring text;
+	for (std::wstring const & name : order) {
+		text += (text.empty() ? L"[" : L"\r\n[") + name + L"]\r\n" + body[name];
+	}
+	return Wide_To_Utf8(text);
+}
+
+
 bool Read_Mod(SectionType const & section, DataType & data, std::wstring & error)
 {
 	ModType mod;
@@ -347,6 +375,9 @@ bool Read_Mod(SectionType const & section, DataType & data, std::wstring & error
 		}
 		Parse_Number(section.Get(L"UnpackedLimit"), mod.UnpackedLimit);
 	}
+
+	mod.Markers = Split(section.Get(L"Marker"), L',');
+	mod.Manifest = Render_Manifest(section);
 
 	data.Mods.push_back(mod);
 	return true;
@@ -1221,9 +1252,51 @@ bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std
 }
 
 
+// The shallowest folder within three levels of `unpack` that holds one of the mod's marker files, or empty.
+// Needs a manifest in the data file as well as markers.
+static std::wstring Find_Marker_Folder(ModType const & mod, std::wstring const & unpack)
+{
+	if (mod.Markers.empty() || mod.Manifest.empty()) {
+		return std::wstring();
+	}
+	std::wstring best;
+	int best_depth = 99;
+	std::error_code failed;
+	for (fs::recursive_directory_iterator it(fs::path(unpack), failed), end; !failed && it != end; it.increment(failed)) {
+		int const depth = it.depth();
+		if (depth > 3) {
+			it.disable_recursion_pending();
+			continue;
+		}
+		std::error_code ignored;
+		if (!it->is_regular_file(ignored) || depth >= best_depth) {
+			continue;
+		}
+		for (std::wstring const & marker : mod.Markers) {
+			if (Same_Text(it->path().filename().wstring(), marker)) {
+				best = it->path().parent_path().wstring();
+				best_depth = depth;
+			}
+		}
+	}
+	return best;
+}
+
+
+static std::wstring Join_Names(std::vector<std::wstring> const & names)
+{
+	std::wstring text;
+	for (std::wstring const & name : names) {
+		text += (text.empty() ? L"" : L", ") + name;
+	}
+	return text;
+}
+
+
 // Moves the unpacked mod to Mods\<Folder>, keeping the old folder in `old` until the move works. The mod
-// root is the unpack folder when it holds mod.ini, else its single top folder. Without a mod.ini a download
-// still installs from a single top folder, but a manual install (require_ini) is refused.
+// root is the unpack folder when it holds mod.ini, else its single top folder, else the folder that holds the
+// mod's marker files (the mod.ini is then written). Without any of these a download still installs from a
+// single top folder, but a manual install (require_ini) is refused.
 static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & places, std::wstring const & unpack, std::wstring const & old, bool require_ini, std::wstring & error)
 {
 	std::error_code made;
@@ -1244,10 +1317,25 @@ static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & place
 	} else if (top_folder) {
 		root = entries.front().wstring();
 	}
-	if (require_ini && !fs::exists(fs::path(root) / L"mod.ini", made)) {
-		Remove_All(unpack);
-		error = L"There is no mod.ini at the top of the file or in its single top folder, so it does not look like a mod.";
-		return ResultType::Failed;
+	if (!fs::exists(fs::path(root) / L"mod.ini", made)) {
+		// An official archive has no mod.ini of ours: the mod is known by its own files and gets ours.
+		std::wstring const found = Find_Marker_Folder(mod, unpack);
+		if (!found.empty()) {
+			std::ofstream manifest(fs::path(found) / L"mod.ini", std::ios::binary | std::ios::trunc);
+			manifest << mod.Manifest;
+			if (!manifest.flush()) {
+				Remove_All(unpack);
+				error = L"Could not write the mod.ini of " + mod.Name + L".";
+				return ResultType::Failed;
+			}
+			root = found;
+		} else if (require_ini) {
+			Remove_All(unpack);
+			error = mod.Markers.empty()
+				? L"There is no mod.ini at the top of the file or in its single top folder, so it does not look like a mod."
+				: L"It does not look like " + mod.Name + L": there is no mod.ini and none of " + Join_Names(mod.Markers) + L" near the top of the file.";
+			return ResultType::Failed;
+		}
 	}
 
 	std::wstring const target = places.Mods + L"\\" + mod.Folder;
