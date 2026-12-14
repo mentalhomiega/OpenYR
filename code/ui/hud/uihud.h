@@ -205,16 +205,33 @@ class UIHudClass
 		// Is the element's document up, so that the code that drew the same thing leaves it out?
 		bool Replaces(char const * name) const;
 
+		// How many elements are on the screen now.
+		int Shown_Count(void) const;
+
 		// Gives an intent a document queued to the element that takes it.
 		void Execute(UIIntent const & intent);
 
 		void Shutdown(void);
+
+		// Takes every element off the screen while a full-screen screen such as the mission score stands over the game,
+		// and puts them back when it is lifted. Calls nest.
+		void Suspend(bool suspended);
 
 	private:
 		bool Changed = false;
 };
 
 extern UIHudClass UIHud;
+
+// Suspends the HUD for as long as it lives.
+class UIHudSuspendClass
+{
+	public:
+		UIHudSuspendClass(void) {UIHud.Suspend(true);}
+		~UIHudSuspendClass(void) {UIHud.Suspend(false);}
+		UIHudSuspendClass(UIHudSuspendClass const &) = delete;
+		UIHudSuspendClass & operator=(UIHudSuspendClass const &) = delete;
+};
 
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Timers(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Messages(UIPresenterClass & presenter);

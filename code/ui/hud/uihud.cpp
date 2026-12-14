@@ -31,6 +31,7 @@
 
 #include <RmlUi/Core/ElementDocument.h>
 
+#include <algorithm>
 #include <cmath>
 #include <iterator>
 #include <string_view>
@@ -257,10 +258,12 @@ bool Game_Font_Ready(void)
 }
 
 
-// A match is on screen: the game runs and it is not the title menu's battle.
+int SuspendDepth = 0;
+
+// A match is on screen: the game runs, it is not the title menu's battle, and no full-screen screen has suspended the HUD.
 bool Match_On_Screen(void)
 {
-	return(GameActive && !Shellmap_Running());
+	return(GameActive && !Shellmap_Running() && SuspendDepth == 0);
 }
 
 
@@ -346,6 +349,24 @@ void UIHudClass::Update(void)
 		Perf_Count(PERF_COUNT_HUD_CHANGES);
 		Changed = true;
 	}
+}
+
+
+int UIHudClass::Shown_Count(void) const
+{
+	int count = 0;
+	for (UIHudSlot const & slot : Slots) {
+		count += slot.Shown ? 1 : 0;
+	}
+	return(count);
+}
+
+
+void UIHudClass::Suspend(bool suspended)
+{
+	SuspendDepth = std::max(0, SuspendDepth + (suspended ? 1 : -1));
+	Update();
+	Video_Mark_Overlay_Dirty();
 }
 
 

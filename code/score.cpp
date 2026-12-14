@@ -16,6 +16,7 @@
 #include "score.h"
 
 #include "_keyboar.h"
+#include "_map.h"
 #include "_rules.h"
 #include "_surface.h"
 #include "_timer.h"
@@ -38,6 +39,7 @@
 #include "stimer.h"
 #include "surface.h"
 #include "theme.h"
+#include "ui/hud/uihud.h"
 #include "winstub.h"
 
 #include <algorithm>
@@ -475,7 +477,10 @@ void ScoreClass::Presentation(void)
 		return;
 	}
 
+	// The score replaces the map view, so the HUD's panels and texts come off the screen and the pointer is the game's normal one.
+	UIHudSuspendClass const hud_suspended;
 	Hide_Mouse();
+	Map.Override_Mouse_Shape(MOUSE_NORMAL, false);
 	Keyboard->Clear();
 	Stage.Clear_Screen();
 
@@ -538,7 +543,11 @@ void ScoreClass::Presentation(void)
 
 	AutoTest_Score_Shown();
 
+	// The game may have hidden the pointer more than once before the score, so it is shown until it appears.
 	Show_Mouse();
+	for (int attempts = 0; attempts < 16 && MouseCursor->Is_Hidden(); attempts++) {
+		Show_Mouse();
+	}
 	Wait_For_Click(emblem, emblem_box, button, frame, modern);
 	Hide_Mouse();
 
@@ -552,6 +561,7 @@ void ScoreClass::Presentation(void)
 
 	Stage.Clear_Screen();
 	Show_Mouse();
+	Map.Revert_Mouse_Shape();
 	Keyboard->Clear();
 }
 
