@@ -83,6 +83,7 @@
 #include "house.h"
 #include "houstype.h"
 #include "incdec.h"
+#include "envswitch.h"
 #include "inline.h"
 #include "isotype.h"
 #include "lcwpipe.h"
@@ -555,6 +556,72 @@ void Check_Cell_Skipped_Empty(Cell const & cell)
 }
 
 
+unsigned CellMappedBits[MAP_CELL_TOTAL / 32];
+unsigned CellShroudedBits[MAP_CELL_TOTAL / 32];
+bool IsShroudFilterStale = true;
+// The house the shroud filter was made for, which is the local player of that time.
+static HouseClass const * ShroudFilterHouse = NULL;
+
+
+// Sets the two filter bits of a slot from the cell the map holds there. A cell whose own location is not the
+// slot's gets neither bit, so the slot is read.
+static void Set_Shroud_Filter_Bits(unsigned slot)
+{
+	unsigned const bit = 1u << (slot & 31);
+	CellMappedBits[slot >> 5] &= ~bit;
+	CellShroudedBits[slot >> 5] &= ~bit;
+	CellClass const * const cell = (int)slot < Map.Array.Length() ? Map.Array[slot] : NULL;
+	if (cell != NULL && (unsigned)(cell->CellID.X + cell->CellID.Y * MAP_CELL_H) == slot) {
+		(cell->IsMapped[ShroudFilterHouse] ? CellMappedBits : CellShroudedBits)[slot >> 5] |= bit;
+	}
+}
+
+
+/// <summary>
+/// Brings the shroud filter up to date with a cell whose IsMapped has just changed.
+/// </summary>
+void Note_Cell_Mapping(CellClass const & cell)
+{
+	if (IsShroudFilterStale) {
+		return;
+	}
+	unsigned const slot = (unsigned)(cell.CellID.X + cell.CellID.Y * MAP_CELL_H);
+	if (slot < MAP_CELL_TOTAL && (int)slot < Map.Array.Length() && Map.Array[slot] == &cell) {
+		Set_Shroud_Filter_Bits(slot);
+	} else {
+		// The scratch cell for locations off the map stands in for every slot without a cell.
+		Invalidate_Shroud_Filter();
+	}
+}
+
+
+/// <summary>
+/// Tells from the shroud filter whether the local player has mapped the cell of a slot, or nothing when the
+/// slot must be read. The filter is made again first when something invalidated it or the local player changed.
+/// </summary>
+static std::optional<bool> Shroud_Filter_Is_Mapped(int slot)
+{
+	if (slot < 0 || slot >= MAP_CELL_TOTAL) {
+		return(std::nullopt);
+	}
+	if (IsShroudFilterStale || ShroudFilterHouse != PlayerPtr) {
+		IsShroudFilterStale = false;
+		ShroudFilterHouse = PlayerPtr;
+		for (unsigned each = 0; each < MAP_CELL_TOTAL; each++) {
+			Set_Shroud_Filter_Bits(each);
+		}
+	}
+	unsigned const bit = 1u << (slot & 31);
+	if (CellMappedBits[slot >> 5] & bit) {
+		return(true);
+	}
+	if (CellShroudedBits[slot >> 5] & bit) {
+		return(false);
+	}
+	return(std::nullopt);
+}
+
+
 /// <summary>
 /// Puts back the off-map cell's location as game logic last left it. Call it at the start of
 /// each frame's logic: the view's lookups between frames move that cell, and logic that keeps
@@ -949,6 +1016,8 @@ void MapClass::Set_Map_Dimensions(Rect const & rect, bool reset_cells, int cell_
 			}
 		}
 	}
+	// Lifting the objects above may have asked the cell filters, which the new cells make stale again.
+	Invalidate_Cell_Occupancy();
 
 	if (!reset_cells) {
 		Reset_Iterator();
@@ -998,6 +1067,7 @@ void MapClass::Set_Map_Dimensions(Rect const & rect, bool reset_cells, int cell_
 			}
 			cptr = Iterate();
 		}
+		Invalidate_Cell_Occupancy();
 
 		for (WAYPOINT const waypoint : Scen->Placed_Waypoints()) {
 			Scen->Set_Waypoint(waypoint, Scen->Get_Waypoint_Cell(waypoint) + cell);
@@ -1055,6 +1125,7 @@ void MapClass::Set_Map_Dimensions(Rect const & rect, bool reset_cells, int cell_
 				}
 			}
 		}
+		Invalidate_Cell_Occupancy();
 
 		Reset_Iterator();
 		cptr = Iterate();
@@ -5988,6 +6059,7 @@ void MapClass::Shroud_The_Map(HouseClass * house)
 {
 	Reset_Iterator();
 	CellClass *cellptr = Iterate();
+	Invalidate_Shroud_Filter();
 
 	while (cellptr != NULL) {
 		cellptr->IsMapped.Clear(house);
@@ -11036,6 +11108,49 @@ bool MapClass::Is_Something_Nearby(Cell const & cell, int radius)
 /// </summary>
 /// <returns>bool; Is the coordinate still shrouded?</returns>
 bool MapClass::Is_Shrouded(Coord const & coord, HouseClass const * house)
+{
+	// The local player's answer comes from the shroud filter when it knows every cell the answer depends on.
+	std::optional<bool> const filtered = house == PlayerPtr ? Is_Shrouded_By_Filter(coord) : std::nullopt;
+	static bool const checked = Environment_Is_Set("OPENYR_SHROUD_CHECK");
+	if (filtered && !checked) {
+		return(*filtered);
+	}
+	bool const shrouded = Is_Shrouded_By_Cells(coord, house);
+	if (filtered && *filtered != shrouded) {
+		DebugString("SHROUD FILTER CHECK DIFFERENCE at %d,%d,%d frame %d\n", coord.X, coord.Y, coord.Z, Frame);
+	}
+	return(shrouded);
+}
+
+
+/// <summary>
+/// Is_Shrouded for the local player from the shroud filter, or nothing when a cell it needs must be read.
+/// The cells are the ones Is_Shrouded_By_Cells reads, found by their slots.
+/// </summary>
+std::optional<bool> MapClass::Is_Shrouded_By_Filter(Coord const & coord)
+{
+	int const level_height = coord.Z / LEVEL_LEPTON_H;
+	bool const odd = (level_height & 1) != 0;
+	int const offset = level_height / 2 + (odd ? 1 : 0);
+	Cell const cell = coord.As_Cell();
+	int const slot = (cell.X - offset) + (cell.Y - offset) * MAP_CELL_H;
+	std::optional<bool> const mapped = Shroud_Filter_Is_Mapped(slot);
+	if (!mapped) {
+		return(std::nullopt);
+	}
+	if (!odd || *mapped) {
+		return(!*mapped);
+	}
+	Cell const step = AdjacentCell[FACING_SE];
+	std::optional<bool> const next_mapped = Shroud_Filter_Is_Mapped(slot + step.X + step.Y * MAP_CELL_H);
+	if (!next_mapped) {
+		return(std::nullopt);
+	}
+	return(!*next_mapped);
+}
+
+
+bool MapClass::Is_Shrouded_By_Cells(Coord const & coord, HouseClass const * house)
 {
 	int level_height = coord.Z / LEVEL_LEPTON_H;
 	if ((level_height & 1) != 0) {

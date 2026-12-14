@@ -106,6 +106,35 @@ namespace CellSpread
 		return(std::max(ax, ay) + std::min(ax, ay) / 2);
 	}
 
+	// Whether the table lists the offset, at any radius.
+	inline bool Is_Table_Cell(int x, int y)
+	{
+		int const size = 2 * CELL_SPREAD_MAX + 1;
+		static std::vector<bool> const listed = [size]() {
+			std::vector<bool> made((size_t)size * size, false);
+			for (int index = 0; index < Count(CELL_SPREAD_MAX); index++) {
+				made[(size_t)(Table[index].Y + CELL_SPREAD_MAX) * size + (Table[index].X + CELL_SPREAD_MAX)] = true;
+			}
+			return(made);
+		}();
+		return(std::abs(x) <= CELL_SPREAD_MAX && std::abs(y) <= CELL_SPREAD_MAX && listed[(size_t)(y + CELL_SPREAD_MAX) * size + (x + CELL_SPREAD_MAX)]);
+	}
+
+	// Whether Cells_Beyond_Table lists the offset for the radius.
+	inline bool Is_Beyond_Table(int x, int y, int radius)
+	{
+		return(Octagonal_Distance(x, y) <= radius && !Is_Table_Cell(x, y));
+	}
+
+	// Puts offsets that are in order of rows, and of columns within a row, in the order of Cells_Beyond_Table:
+	// nearest first, and those of one distance as they were.
+	inline void Sort_Nearest_First(std::vector<Extra> & offsets)
+	{
+		std::stable_sort(offsets.begin(), offsets.end(), [](Extra const & a, Extra const & b) {
+			return(Octagonal_Distance(a.X, a.Y) < Octagonal_Distance(b.X, b.Y));
+		});
+	}
+
 	// The cells within radius of a blast that the table does not list, nearest first, for a radius above
 	// CELL_SPREAD_MAX. Each cell appears once and none is a table entry. The list of a radius is made on the first
 	// call and kept, so only one thread may call this.
@@ -120,21 +149,14 @@ namespace CellSpread
 		if (radius <= CELL_SPREAD_MAX) {
 			return(extra);
 		}
-		int const size = 2 * radius + 1;
-		std::vector<bool> listed((size_t)size * size, false);
-		for (int index = 0; index < Count(CELL_SPREAD_MAX); index++) {
-			listed[(size_t)(Table[index].Y + radius) * size + (Table[index].X + radius)] = true;
-		}
 		for (int y = -radius; y <= radius; y++) {
 			for (int x = -radius; x <= radius; x++) {
-				if (Octagonal_Distance(x, y) <= radius && !listed[(size_t)(y + radius) * size + (x + radius)]) {
+				if (Is_Beyond_Table(x, y, radius)) {
 					extra.push_back({x, y});
 				}
 			}
 		}
-		std::stable_sort(extra.begin(), extra.end(), [](Extra const & a, Extra const & b) {
-			return(Octagonal_Distance(a.X, a.Y) < Octagonal_Distance(b.X, b.Y));
-		});
+		Sort_Nearest_First(extra);
 		return(extra);
 	}
 }

@@ -16,6 +16,7 @@
 #include "building.h"
 #include "cell.h"
 #include "dbgprint.h"
+#include "envswitch.h"
 #include "foot.h"
 #include "globals.h"
 #include "house.h"
@@ -34,6 +35,7 @@
 #include "simmath.h"
 
 #include <algorithm>
+#include <vector>
 
 
 /// <summary>
@@ -54,7 +56,7 @@ JumpjetLocomotionClass::JumpjetLocomotionClass(void) :
 	CurrentWobble(0.0),
 	IsLanding(false)
 {
-
+	All_Jumpjets().push_back(this);
 }
 
 
@@ -63,7 +65,23 @@ JumpjetLocomotionClass::JumpjetLocomotionClass(void) :
 /// </summary>
 JumpjetLocomotionClass::~JumpjetLocomotionClass(void)
 {
+	std::vector<JumpjetLocomotionClass const *> & all = All_Jumpjets();
+	std::vector<JumpjetLocomotionClass const *>::iterator const found = std::find(all.begin(), all.end(), this);
+	if (found != all.end()) {
+		*found = all.back();
+		all.pop_back();
+	}
+}
 
+
+/// <summary>
+/// Every jumpjet locomotor that exists, in no order that means anything. The list is never destroyed, so a
+/// locomotor that outlives the other statics at exit can still leave it.
+/// </summary>
+std::vector<JumpjetLocomotionClass const *> & JumpjetLocomotionClass::All_Jumpjets(void)
+{
+	static std::vector<JumpjetLocomotionClass const *> * const all = new std::vector<JumpjetLocomotionClass const *>;
+	return(*all);
 }
 
 
@@ -694,6 +712,31 @@ bool JumpjetLocomotionClass::Let_Go_At_Arrival(void)
 /// <returns>bool; Is the cell held by a jumpjet other than this one?</returns>
 bool JumpjetLocomotionClass::Cell_Claimed_By_Other(Cell const & cell) const
 {
+	// Only an object that moves by a jumpjet locomotor can hold a cell, so the locomotors are asked and not every
+	// object. The answer is one yes or no, so their order does not matter.
+	bool claimed = false;
+	for (JumpjetLocomotionClass const * jumpjet : All_Jumpjets()) {
+		FootClass const * foot = jumpjet->LinkedTo;
+		if (foot != NULL && foot != LinkedTo && foot->Locomotion.get() == jumpjet && jumpjet->Holds_Cell(foot, cell)) {
+			claimed = true;
+			break;
+		}
+	}
+
+	static bool const checked = Environment_Is_Set("OPENYR_JUMPJET_CHECK");
+	if (checked && claimed != Cell_Claimed_By_Other_Object(cell)) {
+		DebugString("JUMPJET CLAIM CHECK DIFFERENCE at %d,%d frame %d\n", cell.X, cell.Y, Frame);
+	}
+	return(claimed);
+}
+
+
+/// <summary>
+/// Cell_Claimed_By_Other by a walk over every object, which OPENYR_JUMPJET_CHECK=1 compares with the walk
+/// over the locomotors.
+/// </summary>
+bool JumpjetLocomotionClass::Cell_Claimed_By_Other_Object(Cell const & cell) const
+{
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass const * techno = Technos[index];
 		if (techno == NULL || !techno->Is_Foot()) {
@@ -701,25 +744,34 @@ bool JumpjetLocomotionClass::Cell_Claimed_By_Other(Cell const & cell) const
 		}
 
 		FootClass const * foot = static_cast<FootClass const *>(techno);
-		if (foot == LinkedTo || !foot->IsActive || foot->IsInLimbo || foot->Locomotion == NULL) {
+		if (foot == LinkedTo || foot->Locomotion == NULL) {
 			continue;
 		}
 
 		JumpjetLocomotionClass const * jumpjet = Locomotor_As<JumpjetLocomotionClass const>(foot->Locomotion.get());
-		if (jumpjet == NULL || (jumpjet->CurrentState != GROUNDED && jumpjet->CurrentState != HOVERING)) {
-			continue;
-		}
-
-		// A hovering unit that has reached its destination still counts as moving, so only one with somewhere else to go is passed over.
-		if (jumpjet->IsMoving && Point2D(jumpjet->HeadToCoord) != Point2D(foot->PositionCoord)) {
-			continue;
-		}
-
-		if (foot->Get_Cell() == cell) {
+		if (jumpjet != NULL && jumpjet->Holds_Cell(foot, cell)) {
 			return(true);
 		}
 	}
 	return(false);
+}
+
+
+/// <summary>
+/// Tells whether the object, which moves by this locomotor, holds the cell.
+/// </summary>
+bool JumpjetLocomotionClass::Holds_Cell(FootClass const * foot, Cell const & cell) const
+{
+	if (!foot->IsActive || foot->IsInLimbo || (CurrentState != GROUNDED && CurrentState != HOVERING)) {
+		return(false);
+	}
+
+	// A hovering unit that has reached its destination still counts as moving, so only one with somewhere else to go is passed over.
+	if (IsMoving && Point2D(HeadToCoord) != Point2D(foot->PositionCoord)) {
+		return(false);
+	}
+
+	return(foot->Get_Cell() == cell);
 }
 
 

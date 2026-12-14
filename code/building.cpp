@@ -137,6 +137,7 @@
 #include "draw.h"
 #include "drive.h"
 #include "dsurface.h"
+#include "envswitch.h"
 #include "event.h"
 #include "factory.h"
 #include "fog.h"
@@ -167,6 +168,7 @@
 #include "psystype.h"
 #include "playerdisplay.h"
 #include "queue.h"
+#include "referrers.h"
 #include "revent.h"
 #include "rules.h"
 #include "side.h"
@@ -12529,6 +12531,7 @@ void BuildingClass::Create_Gap(void)
 	For_Each_Gap_Cell(this, [houses](CellClass & cell) {
 		cell.GapShrouded |= houses;
 		cell.IsMapped &= ~houses;
+		Note_Cell_Mapping(cell);
 		cell.IsVisible &= ~houses;
 		cell.IsFogMapped &= ~houses;
 		cell.IsFogVisible &= ~houses;
@@ -14374,14 +14377,36 @@ bool BuildingClass::Is_Prism_Firer(void) const
 /// </summary>
 int BuildingClass::Overpowerer_Count(void) const
 {
-	// Only infantry overpower, and Infantry holds the same soldiers as Technos.
-	int count = 0;
-	for (InfantryClass const * infantry : Infantry) {
-		if (infantry->TarCom != this || infantry->IsInLimbo || infantry->Strength <= 0) continue;
-		WeaponTypeClass const * weapon = infantry->Get_Class_Weapon_Data(1)->Weapon;
-		if (weapon != NULL && weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsElectricAssault && (infantry->House == House || infantry->House->Is_Ally(House))) {
-			count++;
+	auto Overpowers = [this](InfantryClass const * infantry) {
+		if (infantry->TarCom != this || infantry->IsInLimbo || infantry->Strength <= 0) {
+			return(false);
 		}
+		WeaponTypeClass const * weapon = infantry->Get_Class_Weapon_Data(1)->Weapon;
+		return(weapon != NULL && weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsElectricAssault && (infantry->House == House || infantry->House->Is_Ally(House)));
+	};
+
+	// Only infantry overpower, and Infantry holds the same soldiers as Technos.
+	auto Count_Of_All = [&Overpowers](void) {
+		return((int)std::count_if(Infantry.begin(), Infantry.end(), Overpowers));
+	};
+	if (!Referrers_Drive_Removals()) {
+		return(Count_Of_All());
+	}
+
+	// A soldier that targets this structure is on its referrer list, so the list is asked when it is whole.
+	// OPENYR_OVERPOWER_CHECK=1 counts over every soldier as well and logs "OVERPOWER CHECK DIFFERENCE".
+	int count = 0;
+	std::vector<ReferrerEntry> const * const holders = Referrers_Of(this);
+	if (holders != NULL) {
+		for (ReferrerEntry const & entry : *holders) {
+			if (entry.Holder->Fetch_RTTI() == RTTI_INFANTRY && Overpowers(static_cast<InfantryClass const *>(entry.Holder))) {
+				count++;
+			}
+		}
+	}
+	static bool const checked = Environment_Is_Set("OPENYR_OVERPOWER_CHECK");
+	if (checked && count != Count_Of_All()) {
+		DebugString("OVERPOWER CHECK DIFFERENCE at %s frame %d\n", Class->Name(), Frame);
 	}
 	return(count);
 }
