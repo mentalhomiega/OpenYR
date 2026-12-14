@@ -1,6 +1,6 @@
 # OpenYR play-test notes
 
-**Beta 35.3** (`OpenYR-beta35.3`), 8 December 2026
+**Beta 36** (`OpenYR-beta36`), 14 December 2026
 
 OpenYR is an open-source rebuild of the Red Alert 2: Yuri's Revenge engine. This build is the
 "modern" one: Yuri's Revenge as you know it, with a higher framerate, map zoom, new menus and
@@ -228,7 +228,25 @@ Copy the form below once for your details, and the issue block once per problem.
 
 ## What changed
 
-- **Since Beta 35.3 (in development):**
+- **New in 36:**
+  - **Menus and settings:**
+    - Options for testing (defence range, selection order, flat placement grid, separate support-power tab, label
+      plates, sidebar sort, original game speeds, battle behind the menus, modern sound mix) moved to a Debug tab
+      that shows only with Debug mode on.
+    - Autosave is set in minutes (Off, 5, 10, 15, 30; default 10).
+    - The cinematic zoom switch is on the Game page, and the camera keeps a scene's zoom after the scene ends.
+    - Menu text wraps inside its buttons; the colour picker has the menu frame, an OK button, a brightness strip,
+      distinct colour names and a correct "closest standard colour".
+    - The battle behind the menus starts again when the saved map is not in the map list.
+  - **In game:**
+    - The game's own cursor stays on over the sidebar and command bar.
+    - The mission score screen hides the sidebar and shows the cursor, so all score values are readable.
+    - Fences and other thin objects no longer flicker while the camera moves.
+    - Dreadnought and V3 missiles fly along their nose and turn toward the target as in Yuri's Revenge, cast a
+      ground shadow, and no longer point backwards.
+    - Soldiers and Rocketeers ordered onto an enemy Grinder attack it instead of refusing.
+    - Faster drawing on large maps (about 150 to 250 fps in our worst-case test at 4K), and crash fixes for units
+      pathing near the map edge.
   - **Game file name:**
     - The game is `OpenYRGame.exe`, not `Game.exe`, so NVIDIA ShadowPlay and GeForce Experience no longer take it
       for another game. The setup and the launcher's update install the new name and remove the old file. A
@@ -257,9 +275,10 @@ Copy the form below once for your details, and the issue block once per problem.
     - A computer team that follows a queued route no longer crashes the game when it reaches a route point whose
       target has just gone.
     - No Spawn Previews hides the start markers on the loading screen.
-  - **Saves:** the save version is now 187, so saves from Beta 35.3 and earlier do not load. Every player in a
+  - **Saves:** the save version is now 188, so saves from Beta 35.3 and earlier do not load. Every player in a
     multiplayer game needs this build.
   - **Known issues:**
+    - With Windows HDR on, a dark box can show around a Dreadnought missile in its launch smoke.
     - We have not seen a computer player fire the Risen Monolith or the Flame Tower in a long run yet.
     - The CnCNet room and the LAN lobby with Mental Omega are untested. A LAN game of one person and one computer
       player hung after Go in a check.
