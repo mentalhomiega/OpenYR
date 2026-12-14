@@ -909,6 +909,12 @@ void Test_File_Layer(void)
 	Check(setup::Move_File(deep + L"\\f.txt", deep + L"\\g.txt", false, 100, failure) && setup::Is_File(setup::Long_Path(deep + L"\\g.txt")), "and moved");
 	Check(setup::Remove_Folder(base + L"\\deep", 1000, failure) && !setup::Is_Directory(base + L"\\deep"), "and the long tree is removed");
 
+	// The default folder is portable: not under AppData and not in Program Files (an install an earlier setup made is the one exception).
+	std::wstring const default_folder = setup::Default_Install_Folder();
+	Check(default_folder == setup::Legacy_Install_Folder() || default_folder.substr(1) == L":\\Games\\OpenYR", "the default install folder is <drive>:\\Games\\OpenYR");
+	std::wstring const program_files = setup::Known_Folder(FOLDERID_ProgramFiles);
+	Check(program_files.empty() || !setup::Check_Install_Folder(program_files + L"\\OpenYR", Yuri).empty(), "Program Files is refused as an install folder");
+
 	// A file another program holds is retried until it is released, then moved.
 	Make_File(base + L"\\held.txt", "held");
 	HANDLE held = CreateFileW((base + L"\\held.txt").c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);

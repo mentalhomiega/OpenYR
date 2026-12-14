@@ -389,13 +389,30 @@ bool Is_Plain_Text(std::wstring const & text)
 }
 
 
-std::wstring Default_Install_Folder(void)
+std::wstring Legacy_Install_Folder(void)
 {
 	std::wstring const local = Known_Folder(FOLDERID_LocalAppData);
 	if (local.empty()) {
 		return(std::wstring());
 	}
 	return(local + L"\\Programs\\OpenYR");
+}
+
+
+std::wstring Default_Install_Folder(void)
+{
+	// An install an earlier setup made under AppData keeps being updated where it is.
+	std::wstring const legacy = Legacy_Install_Folder();
+	if (!legacy.empty() && Read_Installed(legacy).Present) {
+		return(legacy);
+	}
+
+	// Otherwise one folder on the system drive, away from AppData, Program Files and anything that needs administrator rights.
+	std::wstring drive = Known_Folder(FOLDERID_Windows).substr(0, 2);
+	if (drive.size() != 2 || drive[1] != L':') {
+		drive = L"C:";
+	}
+	return(drive + L"\\Games\\OpenYR");
 }
 
 
@@ -431,6 +448,13 @@ std::wstring Check_Install_Folder(std::wstring const & folder_text, std::wstring
 
 		if (Same_Path(folder, yuri) || Is_Inside(folder, yuri)) {
 			return(L"OpenYR cannot be installed inside the Yuri's Revenge folder. Choose another folder.");
+		}
+	}
+
+	for (REFKNOWNFOLDERID id : {FOLDERID_ProgramFiles, FOLDERID_ProgramFilesX86, FOLDERID_Windows}) {
+		std::wstring const protected_folder = Known_Folder(id);
+		if (!protected_folder.empty() && (Is_Inside(folder, protected_folder))) {
+			return(L"Program Files and Windows need administrator rights. Choose a folder such as C:\\Games\\OpenYR.");
 		}
 	}
 

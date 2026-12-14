@@ -81,8 +81,12 @@ bool Is_Yuri_Folder(std::wstring const & folder);
 // The libraries a Steam folder lists in steamapps\libraryfolders.vdf, the Steam folder included.
 std::vector<std::wstring> Steam_Library_Folders(std::wstring const & steam_folder);
 
-// The folder OpenYR installs to unless the player picks another: %LOCALAPPDATA%\Programs\OpenYR.
+// The folder OpenYR installs to unless the player picks another: <system drive>\Games\OpenYR, or the install an earlier
+// setup made in %LOCALAPPDATA%\Programs\OpenYR when one is there (it is updated where it is).
 std::wstring Default_Install_Folder(void);
+
+// %LOCALAPPDATA%\Programs\OpenYR, where setups before the portable layout installed.
+std::wstring Legacy_Install_Folder(void);
 
 // Where the shortcuts and the Apps & Features entry go. An empty field takes the player's own folder.
 struct LocationType
