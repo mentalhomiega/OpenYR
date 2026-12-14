@@ -106,6 +106,9 @@ struct BackendLayer
 
 	// The picture is the GPU map texture (gpumap.h) instead of Pixels.
 	bool Gpu;
+
+	// The view is moving, so thin lines must keep their look from one present to the next (Submit_Moving_Layer).
+	bool Moving;
 };
 
 // Emissive masks for the frame and the layer, one byte per pixel laid out like their pictures. A

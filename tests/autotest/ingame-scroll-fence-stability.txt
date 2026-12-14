@@ -1,0 +1,119 @@
+; Scrolling the view in a game must not make one pixel wide art, such as fences, wires and road lines, flicker at a zoom that is not a whole number. Fence pieces are placed
+; in a city, the view is moved by one map pixel on each of 40 steps, as a scroll does, and a picture is saved after each (`windowshot scroll00` to `scroll39`).
+; At 3840x2160 the map is shown at 1.40625 times its size beside the sidebar. A still view keeps point sampling; while the view moves the presenter magnifies the map to
+; the next whole multiple and smooths it down, so thin lines keep their look. A zoom of a whole number must move exactly as before.
+; Expected: `python -I scripts/fence_flicker.py <Screenshots folder> scroll 300 150 2800 1100 --steps --max-strong 1.6` prints a strong share near 1.1% and exits 0
+; (the share was 2.1% when the map was point sampled while it moved).
+; Run: scripts/run_autotest.ps1 -Build agent119 -Script src-agent119/tests/autotest/ingame-scroll-fence-stability.txt -AIPlayers 0 -Width 3840 -Height 2160 -Seconds 100 -Filter "AUTOTEST zoom|Exception"
+5 reveal
+40 wall GAWALL 56 40
+41 wall GAWALL 57 40
+42 wall GAWALL 58 40
+43 wall GAWALL 59 40
+44 wall GAWALL 60 40
+45 wall GAWALL 61 40
+46 wall GAWALL 62 40
+47 wall GAWALL 63 40
+48 wall GAWALL 64 40
+49 wall GAWALL 65 40
+50 wall GAWALL 66 40
+51 wall GAWALL 67 40
+52 wall GAWALL 68 40
+53 wall GAWALL 69 40
+54 wall GAWALL 62 34
+55 wall GAWALL 62 35
+56 wall GAWALL 62 36
+57 wall GAWALL 62 37
+58 wall GAWALL 62 38
+59 wall GAWALL 62 39
+60 wall GAWALL 62 40
+61 wall GAWALL 62 41
+62 wall GAWALL 62 42
+63 wall GAWALL 62 43
+64 wall GAWALL 62 44
+65 wall GAWALL 62 45
+66 wall GAWALL 62 46
+67 wall GAWALL 62 47
+70 view 62 40
+73 zoomlevel
+80 panview -1 0
+82 windowshot scroll00
+84 panview -1 0
+86 windowshot scroll01
+88 panview -1 0
+90 windowshot scroll02
+92 panview -1 0
+94 windowshot scroll03
+96 panview -1 0
+98 windowshot scroll04
+100 panview -1 0
+102 windowshot scroll05
+104 panview -1 0
+106 windowshot scroll06
+108 panview -1 0
+110 windowshot scroll07
+112 panview -1 0
+114 windowshot scroll08
+116 panview -1 0
+118 windowshot scroll09
+120 panview -1 0
+122 windowshot scroll10
+124 panview -1 0
+126 windowshot scroll11
+128 panview -1 0
+130 windowshot scroll12
+132 panview -1 0
+134 windowshot scroll13
+136 panview -1 0
+138 windowshot scroll14
+140 panview -1 0
+142 windowshot scroll15
+144 panview -1 0
+146 windowshot scroll16
+148 panview -1 0
+150 windowshot scroll17
+152 panview -1 0
+154 windowshot scroll18
+156 panview -1 0
+158 windowshot scroll19
+160 panview -1 0
+162 windowshot scroll20
+164 panview -1 0
+166 windowshot scroll21
+168 panview -1 0
+170 windowshot scroll22
+172 panview -1 0
+174 windowshot scroll23
+176 panview -1 0
+178 windowshot scroll24
+180 panview -1 0
+182 windowshot scroll25
+184 panview -1 0
+186 windowshot scroll26
+188 panview -1 0
+190 windowshot scroll27
+192 panview -1 0
+194 windowshot scroll28
+196 panview -1 0
+198 windowshot scroll29
+200 panview -1 0
+202 windowshot scroll30
+204 panview -1 0
+206 windowshot scroll31
+208 panview -1 0
+210 windowshot scroll32
+212 panview -1 0
+214 windowshot scroll33
+216 panview -1 0
+218 windowshot scroll34
+220 panview -1 0
+222 windowshot scroll35
+224 panview -1 0
+226 windowshot scroll36
+228 panview -1 0
+230 windowshot scroll37
+232 panview -1 0
+234 windowshot scroll38
+236 panview -1 0
+238 windowshot scroll39
+260 quit

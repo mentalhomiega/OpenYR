@@ -95,6 +95,14 @@ constexpr unsigned int VIDEO_MAP_DROP_HOLD_MS = 100;
 constexpr unsigned int VIDEO_MAP_DROP_KEEP_MS = 2000;
 
 // Part of a view position past its whole pixels, in frame pixels, from Video_Set_Map_Subpixel.
+// The map view's position and shown width as the last draw left them, and when they last changed.
+static int _MapViewX = 0;
+static int _MapViewY = 0;
+static int _MapViewShownWidth = 0;
+static unsigned int _MapViewMovedTime = 0;
+static bool _MapViewMoved = false;
+// How long after the view stopped the map is still drawn the way a moving one is, so that it settles once.
+static unsigned int const MAP_MOVING_MS = 150;
 static double _MapSubpixelX = 0.0;
 static double _MapSubpixelY = 0.0;
 
@@ -556,6 +564,23 @@ void Video_Set_Map_Subpixel(double x, double y)
 }
 
 
+/// <summary>
+/// Records the map view's position and the width of the map it shows, as the draw that was just made had them.
+/// While either changes, and for a moment after, the presenter keeps one pixel wide lines steady at a zoom that
+/// is not a whole number, which point sampling alone makes thin and thick as the view moves.
+/// </summary>
+void Video_Note_Map_View(int x, int y, int shownwidth)
+{
+	if (!_MapViewMoved || x != _MapViewX || y != _MapViewY || shownwidth != _MapViewShownWidth) {
+		_MapViewMovedTime = timeGetTime();
+		_MapViewMoved = true;
+		_MapViewX = x;
+		_MapViewY = y;
+		_MapViewShownWidth = shownwidth;
+	}
+}
+
+
 void Video_Set_Layer_Tint(int index, int red, int green, int blue, int opacity)
 {
 	auto const channel = [](int value) {
@@ -655,6 +680,7 @@ static void Layer_Destination(BackendLayer & layer)
 	layer.DestY = _ScaleInfo.DestY + (int)(_LayerDest.Y * _ScaleInfo.ScaleY);
 	layer.DestWidth = _ScaleInfo.DestX + (int)((_LayerDest.X + _LayerDest.Width) * _ScaleInfo.ScaleX) - layer.DestX;
 	layer.DestHeight = _ScaleInfo.DestY + (int)((_LayerDest.Y + _LayerDest.Height) * _ScaleInfo.ScaleY) - layer.DestY;
+	layer.Moving = _MapViewMoved && timeGetTime() - _MapViewMovedTime < MAP_MOVING_MS;
 }
 
 
@@ -778,6 +804,11 @@ static void Present(void)
 		layer.Pitch = 0;
 		Layer_Destination(layer);
 		layerptr = &layer;
+	}
+
+	// A moving view is shown once more after it stops, so that the map settles to its still look.
+	if (layerptr != NULL && layer.Moving) {
+		_Dirty.Mark_Game();
 	}
 
 	// Masks are passed only while they are kept; the layer's mask follows the layer picture when it is fresh.
