@@ -948,6 +948,16 @@ void Test_File_Layer(void)
 	Check(setup::Move_File(deep + L"\\f.txt", deep + L"\\g.txt", false, 100, failure) && setup::Is_File(setup::Long_Path(deep + L"\\g.txt")), "and moved");
 	Check(setup::Remove_Folder(base + L"\\deep", 1000, failure) && !setup::Is_Directory(base + L"\\deep"), "and the long tree is removed");
 
+	// A filter keeps the listed files, case ignored, and removes the rest with the folders it empties.
+	std::vector<std::wstring> const keep = {L"*.mix", L"INI\\Maps.ini", L"a?.map"};
+	Check(setup::Path_Matches(keep, L"Sub/X.MIX") && setup::Path_Matches(keep, L"ini/maps.INI") && setup::Path_Matches(keep, L"A1.map") && !setup::Path_Matches(keep, L"a12.map") && !setup::Path_Matches(keep, L"INI\\other.ini"), "paths match the patterns with either slash and any case");
+	Check(setup::Path_Matches_Below({L"INI\\Maps.ini"}, L"Mod\\INI\\Maps.ini") && !setup::Path_Matches_Below({L"INI\\Maps.ini"}, L"Mod\\Maps.ini"), "a path also matches below a folder");
+	for (wchar_t const * name : {L"\\a.mix", L"\\INI\\maps.ini", L"\\INI\\other.ini", L"\\Pack\\p.map", L"\\keep.txt"}) {
+		Make_File(base + L"\\filter" + name, "x");
+	}
+	setup::FilterResultType filtered;
+	Check(setup::Keep_Matching_Files(base + L"\\filter", keep, {L"keep.txt"}, filtered, failure) && filtered.Kept == 3 && filtered.Skipped.size() == 2 && setup::Is_File(base + L"\\filter\\a.mix") && setup::Is_File(base + L"\\filter\\keep.txt") && !setup::Is_File(base + L"\\filter\\INI\\other.ini") && !setup::Is_Directory(base + L"\\filter\\Pack"), "a folder keeps the listed files and loses the others");
+
 	// The default folder is portable: not under AppData and not in Program Files (an install an earlier setup made is the one exception).
 	std::wstring const default_folder = setup::Default_Install_Folder();
 	Check(default_folder == setup::Legacy_Install_Folder() || default_folder.substr(1) == L":\\Games\\OpenYR", "the default install folder is <drive>:\\Games\\OpenYR");

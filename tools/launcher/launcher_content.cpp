@@ -380,6 +380,8 @@ bool Read_Mod(SectionType const & section, DataType & data, std::wstring & error
 	}
 
 	mod.Markers = Split(section.Get(L"Marker"), L',');
+	mod.Require = section.All(L"Require");
+	mod.Flatten = section.All(L"Flatten");
 	mod.Manifest = Render_Manifest(section);
 
 	data.Mods.push_back(mod);
@@ -736,7 +738,8 @@ bool Parse_Data(std::string const & text, DataType & data, std::wstring & error)
 	data = DataType();
 	error.clear();
 
-	for (SectionType const & section : Read_Sections(text)) {
+	std::vector<SectionType> const sections = Read_Sections(text);
+	for (SectionType const & section : sections) {
 		bool ok = true;
 		if (Starts_With(section.Name, L"Package.")) {
 			ok = Read_Package(section, data, error);
@@ -748,6 +751,24 @@ bool Parse_Data(std::string const & text, DataType & data, std::wstring & error)
 		if (!ok) {
 			data = DataType();
 			return false;
+		}
+	}
+
+	// [Files.<Id>] lists the files of the mod <Id>, one File= line each.
+	for (SectionType const & section : sections) {
+		if (!Starts_With(section.Name, L"Files.")) {
+			continue;
+		}
+		ModType * mod = nullptr;
+		for (ModType & candidate : data.Mods) {
+			if (Same_Text(candidate.Id, section.Name.substr(6))) {
+				mod = &candidate;
+			}
+		}
+		if (mod == nullptr) {
+			data.Warnings.push_back(L"[" + section.Name + L"] is for a mod the data file does not list and is ignored.");
+		} else {
+			mod->Files = section.All(L"File");
 		}
 	}
 
@@ -1296,6 +1317,58 @@ static std::wstring Join_Names(std::vector<std::wstring> const & names)
 }
 
 
+// Keeps only the mod's own files in the unpacked mod root (the Files list of its data entry; nothing is done for a
+// mod without one) and logs what was skipped. Fails, removing the unpack folder, when a required file is missing.
+static bool Keep_Mod_Files(ModType const & mod, std::wstring const & root, std::wstring const & unpack, std::wstring & error)
+{
+	if (mod.Files.empty()) {
+		return true;
+	}
+	setup::FilterResultType result;
+	setup::FileFailureType failure;
+	if (!setup::Keep_Matching_Files(root, mod.Files, {L"mod.ini"}, result, failure)) {
+		Remove_All(unpack);
+		error = L"Could not leave out the files that are not part of " + mod.Name + L". " + setup::Failure_Text(failure);
+		return false;
+	}
+	setup::Log_Line(L"Kept " + std::to_wstring(result.Kept) + L" files of " + mod.Name + L", skipped " + std::to_wstring(result.Skipped.size()) + L" that are not part of it.");
+	for (std::wstring const & name : result.Skipped) {
+		setup::Log_Line(L"  skipped " + name);
+	}
+
+	if (!mod.Flatten.empty()) {
+		std::vector<std::wstring> moved, kept;
+		if (!setup::Flatten_Matching_Files(root, mod.Flatten, moved, kept, failure)) {
+			Remove_All(unpack);
+			error = L"Could not move the files of " + mod.Name + L" to its folder. " + setup::Failure_Text(failure);
+			return false;
+		}
+		setup::Log_Line(L"Moved " + std::to_wstring(moved.size()) + L" files up to the top of the mod folder, left " + std::to_wstring(kept.size()) + L" where a file of that name already was.");
+		for (std::wstring const & name : kept) {
+			setup::Log_Line(L"  left " + name);
+		}
+	}
+
+	std::vector<std::wstring> missing;
+	for (std::wstring const & need : mod.Require) {
+		bool found = false;
+		std::error_code ignored;
+		for (fs::recursive_directory_iterator it(fs::path(root), ignored), end; !ignored && it != end && !found; it.increment(ignored)) {
+			found = it->is_regular_file(ignored) && setup::Path_Matches({need}, fs::relative(it->path(), fs::path(root), ignored).wstring());
+		}
+		if (!found) {
+			missing.push_back(need);
+		}
+	}
+	if (!missing.empty()) {
+		Remove_All(unpack);
+		error = L"This does not have all of " + mod.Name + L". Missing: " + Join_Names(missing) + L".";
+		return false;
+	}
+	return true;
+}
+
+
 // Moves the unpacked mod to Mods\<Folder>, keeping the old folder in `old` until the move works. The mod
 // root is the unpack folder when it holds mod.ini, else its single top folder, else the folder that holds the
 // mod's marker files (the mod.ini is then written). Without any of these a download still installs from a
@@ -1341,6 +1414,10 @@ static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & place
 		}
 	}
 
+	if (!Keep_Mod_Files(mod, root, unpack, error)) {
+		return ResultType::Failed;
+	}
+
 	std::wstring const target = places.Mods + L"\\" + mod.Folder;
 	fs::create_directories(fs::path(places.Mods), made);
 	bool const had_old = setup::Is_Directory(target);
@@ -1365,10 +1442,11 @@ static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & place
 
 // Copies a mod folder the player chose into the empty folder `to`, failing past the size limit. Links and
 // anything that is neither a file nor a folder are skipped.
-static bool Copy_Mod_Folder(fs::path const & from, fs::path const & to, std::uint64_t limit, std::wstring & error)
+static bool Copy_Mod_Folder(ModType const & mod, fs::path const & from, fs::path const & to, std::uint64_t limit, std::wstring & error)
 {
 	std::error_code failed;
 	std::uint64_t total = 0;
+	std::vector<std::wstring> left_out;
 	for (fs::recursive_directory_iterator it(from, failed), end; !failed && it != end; it.increment(failed)) {
 		fs::directory_entry const & entry = *it;
 		fs::path const target = to / fs::relative(entry.path(), from);
@@ -1378,6 +1456,12 @@ static bool Copy_Mod_Folder(fs::path const & from, fs::path const & to, std::uin
 		if (entry.is_directory(failed)) {
 			fs::create_directories(target, failed);
 		} else if (entry.is_regular_file(failed)) {
+			// Files that are not the mod's are not even copied. The exact filter runs on the mod root afterwards.
+			fs::path const below = fs::relative(entry.path(), from);
+			if (!mod.Files.empty() && !Same_Text(below.filename().wstring(), L"mod.ini") && !setup::Path_Matches_Below(mod.Files, below.wstring())) {
+				left_out.push_back(below.wstring());
+				continue;
+			}
 			total += entry.file_size(failed);
 			if (total > limit) {
 				error = L"The folder holds more than " + Download_Size_Text(limit) + L".";
@@ -1390,6 +1474,12 @@ static bool Copy_Mod_Folder(fs::path const & from, fs::path const & to, std::uin
 	if (failed) {
 		error = L"Could not copy " + from.wstring() + L".";
 		return false;
+	}
+	if (!left_out.empty()) {
+		setup::Log_Line(L"Did not copy " + std::to_wstring(left_out.size()) + L" files of " + from.wstring() + L" that are not part of " + mod.Name + L".");
+		for (std::wstring const & name : left_out) {
+			setup::Log_Line(L"  skipped " + name);
+		}
 	}
 	return true;
 }
@@ -1431,7 +1521,7 @@ static ResultType Install_Mod_From_Path_Steps(ModType const & mod, PlacesType co
 
 	progress(is_folder ? L"Copying" : L"Unpacking");
 	bool const unpacked = is_folder
-		? Copy_Mod_Folder(fs::path(path), fs::path(unpack), mod.UnpackedLimit != 0 ? mod.UnpackedLimit : DefaultUnpackedLimit, error)
+		? Copy_Mod_Folder(mod, fs::path(path), fs::path(unpack), mod.UnpackedLimit != 0 ? mod.UnpackedLimit : DefaultUnpackedLimit, error)
 		: Extract_Zip(path, unpack, mod.UnpackedLimit, error);
 	if (!unpacked) {
 		Remove_All(stage);
