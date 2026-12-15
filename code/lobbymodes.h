@@ -325,11 +325,11 @@ class LobbyDeclarationsClass
 		std::string Choice_Digits(LobbyChoiceType const & choice) const;
 		bool Choice_From_Digits(std::string_view mode, std::string_view digits, LobbyChoiceType & choice) const;
 
-		// A choice by name, so a room and its guests need not declare the same lists: for each option the person set, a
-		// token of a four character code made from the option's name and one base 36 digit (short, since a chat line is
-		// limited). Choice_From_Tokens reads the mode's name and the tokens against these declarations and returns
-		// empty, or why it cannot: the mode or an option is not declared, or a value is out of range. An option the
-		// tokens leave out keeps its declared default.
+		// A choice by name, so a room and its guests need not declare the same lists: a token for every declared option,
+		// of a four character code made from its name and one base 36 digit for its value, default or not (short, since a
+		// chat line is limited). Choice_From_Tokens reads the mode's name and the tokens against these declarations and
+		// returns empty, or why it cannot: the mode or a sent option is not declared, a value is out of range, or an option
+		// here that writes a launch key or applies a file is not in the host's. Other options here take their default.
 		std::string Choice_Tokens(LobbyChoiceType const & choice) const;
 		std::string Choice_From_Tokens(std::string_view mode, std::string_view tokens, LobbyChoiceType & choice) const;
 

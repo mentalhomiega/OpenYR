@@ -912,7 +912,7 @@ std::string LobbyDeclarationsClass::Choice_Tokens(LobbyChoiceType const & choice
 {
 	std::string tokens;
 	for (LobbyOptionType const & option : Options) {
-		int const value = choice.Value_Of(option.Name, -1);
+		int const value = choice.Value_Of(option.Name, option.Default);
 		if (value >= 0 && value < 36) {
 			tokens += Option_Code(option.Name);
 			tokens.push_back(BASE36[value]);
@@ -945,6 +945,17 @@ std::string LobbyDeclarationsClass::Choice_From_Tokens(std::string_view mode, st
 			return("The host's option '" + option->Name + "' has a value your mod files do not allow.");
 		}
 		choice.Set(option->Name, value);
+	}
+	// An option this machine declares that the host does not changes the game when it writes a key or applies a file.
+	for (LobbyOptionType const & option : Options) {
+		std::string const code = Option_Code(option.Name);
+		bool sent = false;
+		for (std::size_t at = 0; at < tokens.size(); at += TOKEN_LENGTH) {
+			sent = sent || tokens.substr(at, 4) == code;
+		}
+		if (!sent && (!option.LaunchKey.empty() || !option.Overlay.empty())) {
+			return("Your mod files have the option '" + option.Name + "', which the host's do not.");
+		}
 	}
 	return(std::string());
 }

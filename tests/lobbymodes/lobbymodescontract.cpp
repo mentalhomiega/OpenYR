@@ -377,6 +377,13 @@ void Check_Differing_Declarations(void)
 	Check(richer.Signature() != host.Signature(), "the guest's declarations differ");
 	Check(richer.Choice_From_Tokens("Standard", tokens, read).empty() && read.Values.size() == choice.Values.size() && read.Value_Of("chkExtraOption", -1) == -1,
 		"a guest with extra modes and options reads the choice, and the extra option keeps its default");
+	LobbyChoiceType bare;
+	bare.Mode = "Standard";
+	Check(host.Choice_Tokens(bare).size() == host.Options.size() * 5, "the host sends a token for every declared option, set or not");
+	LobbyDeclarationsClass keyed = richer;
+	keyed.Options.back().LaunchKey = "ExtraKey";
+	std::string const keyedWhy = keyed.Choice_From_Tokens("Standard", tokens, read);
+	Check(keyedWhy.find("'chkExtraOption'") != std::string::npos, "a guest option that writes a launch key and is not the host's is refused and named");
 
 	// The guest lacks the host's mode.
 	LobbyDeclarationsClass fewerModes = host;
