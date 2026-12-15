@@ -1,0 +1,13 @@
+; A light shape belongs to an animation whose type has an alpha image. When the animation ends its shape must go too; a shape left
+; behind kept a pointer to the freed animation, and a save that held it could not be loaded ("pointers could not be remapped").
+; Expected: alphashapes 3 at frame 105, alphashapes 0 at frame 400, and after a save and load no "SWIZZLE" line and alphashapes 0.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent124 -Script src-agent124/tests/autotest/alpha-shape-anim-gone.txt -Mods MentalOmega -Seconds 120 -Uncapped -Filter "AUTOTEST alphashapes|SWIZZLE|LOADING GAME|Exception"
+100 playanim BOIDMUZZLE 60 60
+100 playanim BOIDMUZZLE 62 60
+100 playanim BOIDMUZZLE 64 60
+105 alphashapes
+400 alphashapes
+410 command QuickSave
+420 command QuickLoad
+430 alphashapes
+500 quit

@@ -155,6 +155,7 @@
 #include "overlay.h"
 #include "overtype.h"
 #include "vein.h"
+#include "alphashp.h"
 #include "anim.h"
 #include "voc.h"
 #include "uicontrol.h"
@@ -9227,6 +9228,14 @@ static void Playanim_Step(StepType const & step)
 	}
 }
 
+// alphashapes: how many light shapes exist. The shape of an animation with an alpha image must go when the animation does.
+static void Alphashapes_Step(StepType const &)
+{
+	DebugString("AUTOTEST alphashapes %d\n", AlphaShapes.Count());
+}
+
+
+
 
 // blackout <frames>: a spy's power blackout of that many frames on the player's house.
 static void Blackout_Step(StepType const & step)
@@ -11527,6 +11536,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"unitstate", Unitstate_Step},
 		{"rockerlink", Rockerlink_Step},
 		{"playanim", Playanim_Step},
+		{"alphashapes", Alphashapes_Step},
 		{"blackout", Blackout_Step},
 		{"emp", Emp_Step},
 		{"cameos", Cameos_Step},
