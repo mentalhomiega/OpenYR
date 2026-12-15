@@ -668,7 +668,7 @@ void Test_Install_Official_Archive(void)
 	}
 	Check(content::Install_Mod_From_Path(*mo, places, mine.wstring(), options, error) == content::ResultType::Done, "a player's Mental Omega folder installs");
 	bool const wanted = fs::exists(mo_target / "THEMEMO.MIX") && fs::exists(mo_target / "expandmo95.mix") && fs::exists(mo_target / "expandmo95.mix") && fs::exists(mo_target / "INI" / "MentalOmegaMaps.ini")
-		&& fs::exists(mo_target / "Resources" / "GameOptions.ini") && fs::exists(mo_target / "actionreaction.map") && fs::exists(mo_target / "RULESMO.INI") && fs::exists(mo_target / "mod.ini") && fs::exists(mo_target / "MapsMO" / "Standard" / "zzz.map") && fs::exists(mo_target / "MapsMO" / "Standard" / "zzz.png") && fs::exists(mo_target / "Resources" / "110pxbtn.png") && fs::exists(mo_target / "mapsmo03.mix");
+		&& fs::exists(mo_target / "Resources" / "GameOptions.ini") && fs::exists(mo_target / "actionreaction.map") && fs::exists(mo_target / "RULESMO.INI") && fs::exists(mo_target / "mod.ini") && fs::exists(mo_target / "zzz.map") && !fs::exists(mo_target / "MapsMO") && !fs::exists(mo_target / "zzz.png") && fs::exists(mo_target / "Resources" / "110pxbtn.png") && fs::exists(mo_target / "mapsmo03.mix");
 	bool const unwanted = fs::exists(mo_target / "Rynderack") || fs::exists(mo_target / "rynderack2.map") || fs::exists(mo_target / "expandmd01.mix") || fs::exists(mo_target / "Rynderack.mix")
 		|| fs::exists(mo_target / "Client") || fs::exists(mo_target / "Saves") || fs::exists(mo_target / "Screenshots") || fs::exists(mo_target / "gamemd.exe") || fs::exists(mo_target / "notes.txt")
 		|| fs::exists(mo_target / "Client") || fs::exists(mo_target / "Resources" / "Binaries") || fs::exists(mo_target / "MOVIES01.MIX") || fs::exists(mo_target / "Mods");

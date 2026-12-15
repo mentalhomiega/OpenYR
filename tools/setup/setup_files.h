@@ -84,6 +84,11 @@ struct FilterResultType
 // cannot be removed.
 bool Keep_Matching_Files(std::wstring const & folder, std::vector<std::wstring> const & patterns, std::vector<std::wstring> const & always, FilterResultType & result, FileFailureType & failure);
 
+// Moves every file below the folder that matches one of the patterns up into the folder itself, under its own file name, and
+// removes the folders that empties. A file whose name is already taken there stays where it is and is named in `kept`.
+// `moved` gets the relative paths of the files that moved. False when a move fails.
+bool Flatten_Matching_Files(std::wstring const & folder, std::vector<std::wstring> const & patterns, std::vector<std::wstring> & moved, std::vector<std::wstring> & kept, FileFailureType & failure);
+
 // What a step created or replaced, so a failure can undo it. Rollback restores replaced files from their backups and
 // removes created files and folders, newest first. Commit drops the backups.
 class JournalType

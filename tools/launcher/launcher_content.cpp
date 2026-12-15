@@ -381,6 +381,7 @@ bool Read_Mod(SectionType const & section, DataType & data, std::wstring & error
 
 	mod.Markers = Split(section.Get(L"Marker"), L',');
 	mod.Require = section.All(L"Require");
+	mod.Flatten = section.All(L"Flatten");
 	mod.Manifest = Render_Manifest(section);
 
 	data.Mods.push_back(mod);
@@ -1333,6 +1334,19 @@ static bool Keep_Mod_Files(ModType const & mod, std::wstring const & root, std::
 	setup::Log_Line(L"Kept " + std::to_wstring(result.Kept) + L" files of " + mod.Name + L", skipped " + std::to_wstring(result.Skipped.size()) + L" that are not part of it.");
 	for (std::wstring const & name : result.Skipped) {
 		setup::Log_Line(L"  skipped " + name);
+	}
+
+	if (!mod.Flatten.empty()) {
+		std::vector<std::wstring> moved, kept;
+		if (!setup::Flatten_Matching_Files(root, mod.Flatten, moved, kept, failure)) {
+			Remove_All(unpack);
+			error = L"Could not move the files of " + mod.Name + L" to its folder. " + setup::Failure_Text(failure);
+			return false;
+		}
+		setup::Log_Line(L"Moved " + std::to_wstring(moved.size()) + L" files up to the top of the mod folder, left " + std::to_wstring(kept.size()) + L" where a file of that name already was.");
+		for (std::wstring const & name : kept) {
+			setup::Log_Line(L"  left " + name);
+		}
 	}
 
 	std::vector<std::wstring> missing;

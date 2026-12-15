@@ -354,6 +354,48 @@ bool Keep_Matching_Files(std::wstring const & folder, std::vector<std::wstring> 
 }
 
 
+bool Flatten_Matching_Files(std::wstring const & folder, std::vector<std::wstring> const & patterns, std::vector<std::wstring> & moved, std::vector<std::wstring> & kept, FileFailureType & failure)
+{
+	moved.clear();
+	kept.clear();
+	failure = FileFailureType();
+	std::vector<std::wstring> found;
+	std::error_code error;
+	fs::path const base(Long_Path(folder));
+	for (fs::recursive_directory_iterator it(base, error), end; !error && it != end; it.increment(error)) {
+		std::error_code ignored;
+		if (it->is_regular_file(ignored) && it->path().parent_path() != base && Path_Matches(patterns, fs::relative(it->path(), base, ignored).wstring())) {
+			found.push_back(fs::relative(it->path(), base, ignored).wstring());
+		}
+	}
+	for (std::wstring const & relative : found) {
+		fs::path const to = base / fs::path(relative).filename();
+		std::error_code ignored;
+		if (fs::exists(to, ignored)) {
+			kept.push_back(relative);
+		} else if (!Move_File((base / relative).wstring(), to.wstring(), false, FileRetryMs, failure)) {
+			return false;
+		} else {
+			moved.push_back(relative);
+		}
+	}
+	std::vector<fs::path> folders;
+	for (fs::recursive_directory_iterator it(base, error), end; !error && it != end; it.increment(error)) {
+		std::error_code ignored;
+		if (it->is_directory(ignored)) {
+			folders.push_back(it->path());
+		}
+	}
+	for (auto it = folders.rbegin(); it != folders.rend(); ++it) {
+		std::error_code ignored;
+		if (fs::is_empty(*it, ignored)) {
+			fs::remove(*it, ignored);
+		}
+	}
+	return true;
+}
+
+
 bool Remove_Folder(std::wstring const & folder, unsigned retry_ms, FileFailureType & failure)
 {
 	failure = FileFailureType();
