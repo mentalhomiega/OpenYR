@@ -325,8 +325,20 @@ class LobbyDeclarationsClass
 		std::string Choice_Digits(LobbyChoiceType const & choice) const;
 		bool Choice_From_Digits(std::string_view mode, std::string_view digits, LobbyChoiceType & choice) const;
 
-		// A choice as the one line a LAN lobby sends: "L", the signature as eight hex digits, the digits, then the mode's
-		// name, apart by '|'. Network_Read checks a line against these declarations and the mods' own files.
+		// A choice by name, so a room and its guests need not declare the same lists: for each option the person set, a
+		// token of a four character code made from the option's name and one base 36 digit (short, since a chat line is
+		// limited). Choice_From_Tokens reads the mode's name and the tokens against these declarations and returns
+		// empty, or why it cannot: the mode or an option is not declared, or a value is out of range. An option the
+		// tokens leave out keeps its declared default.
+		std::string Choice_Tokens(LobbyChoiceType const & choice) const;
+		std::string Choice_From_Tokens(std::string_view mode, std::string_view tokens, LobbyChoiceType & choice) const;
+
+		// The signature and the mode and option counts as text, for a room to send and a log to show both sides' files.
+		std::string Declared_Text(void) const;
+
+		// A choice as the one line a LAN lobby sends: "LN", Declared_Text, the tokens, then the mode's name, apart by
+		// '|'. Network_Read also reads the earlier line, "L", the signature, the digits, the mode, which needs equal
+		// declarations. It gives why a line differs in problem when that is not null.
 		std::string Network_Text(LobbyChoiceType const & choice) const;
 		enum class NetworkReadType
 		{
@@ -334,9 +346,10 @@ class LobbyDeclarationsClass
 			MALFORMED,
 			SIGNATURE,
 			UNKNOWN_MODE,
+			DIFFERENT,
 			UNPLAYABLE,
 		};
-		NetworkReadType Network_Read(std::string_view text, LobbyChoiceType & choice) const;
+		NetworkReadType Network_Read(std::string_view text, LobbyChoiceType & choice, std::string * problem = nullptr) const;
 
 		std::vector<LobbyModeType> Modes;
 		std::vector<LobbyOptionType> Options;

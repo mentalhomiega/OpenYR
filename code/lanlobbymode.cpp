@@ -137,17 +137,21 @@ bool Lan_Lobby_Take_Text(char const * text)
 	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
 	LobbyChoiceType choice;
 	using ReadType = LobbyDeclarationsClass::NetworkReadType;
-	ReadType const read = lobby.Is_Empty() ? ReadType::UNKNOWN_MODE : lobby.Network_Read(text, choice);
+	std::string why;
+	ReadType const read = lobby.Is_Empty() ? ReadType::UNKNOWN_MODE : lobby.Network_Read(text, choice, &why);
 
 	std::string problem;
 	switch (read) {
 		case ReadType::OK:
 			break;
 		case ReadType::UNKNOWN_MODE:
-			problem = "The host plays a game mode that your copy of the mod does not declare. Install the host's mod files.";
+			problem = why.empty() ? "The host plays a game mode that your copy of the mod does not declare. Install the host's mod files." : why;
 			break;
 		case ReadType::UNPLAYABLE:
 			problem = "The host's game mode " + choice.Mode + " cannot be played here. " + lobby.Modes[lobby.Find_Mode(choice.Mode)].Problem;
+			break;
+		case ReadType::DIFFERENT:
+			problem = why;
 			break;
 		default:
 			problem = "Your game mode and option files differ from the host's. Install the same mod files as the host.";
@@ -160,6 +164,7 @@ bool Lan_Lobby_Take_Text(char const * text)
 	GuestProblem = problem;
 	bool const changed = GuestChoice.To_Text() + "|" + GuestProblem != before;
 	if (changed) {
+		DebugString("[Lobby] LAN lobby files: the host sent \"%.40s\", this machine declares %s\n", text, lobby.Declared_Text().c_str());
 		DebugString("[Lobby] The LAN host's game mode is \"%s\", choice %s%s%s\n", choice.Mode.c_str(), GuestChoice.To_Text().c_str(),
 			problem.empty() ? "" : "; problem: ", problem.c_str());
 	}
