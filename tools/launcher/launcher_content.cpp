@@ -1432,6 +1432,7 @@ static bool Copy_Mod_Folder(ModType const & mod, fs::path const & from, fs::path
 {
 	std::error_code failed;
 	std::uint64_t total = 0;
+	std::vector<std::wstring> left_out;
 	for (fs::recursive_directory_iterator it(from, failed), end; !failed && it != end; it.increment(failed)) {
 		fs::directory_entry const & entry = *it;
 		fs::path const target = to / fs::relative(entry.path(), from);
@@ -1444,6 +1445,7 @@ static bool Copy_Mod_Folder(ModType const & mod, fs::path const & from, fs::path
 			// Files that are not the mod's are not even copied. The exact filter runs on the mod root afterwards.
 			fs::path const below = fs::relative(entry.path(), from);
 			if (!mod.Files.empty() && !Same_Text(below.filename().wstring(), L"mod.ini") && !setup::Path_Matches_Below(mod.Files, below.wstring())) {
+				left_out.push_back(below.wstring());
 				continue;
 			}
 			total += entry.file_size(failed);
@@ -1458,6 +1460,12 @@ static bool Copy_Mod_Folder(ModType const & mod, fs::path const & from, fs::path
 	if (failed) {
 		error = L"Could not copy " + from.wstring() + L".";
 		return false;
+	}
+	if (!left_out.empty()) {
+		setup::Log_Line(L"Did not copy " + std::to_wstring(left_out.size()) + L" files of " + from.wstring() + L" that are not part of " + mod.Name + L".");
+		for (std::wstring const & name : left_out) {
+			setup::Log_Line(L"  skipped " + name);
+		}
 	}
 	return true;
 }
