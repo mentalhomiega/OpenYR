@@ -10,9 +10,12 @@ Usage:
 
 The official download is also played from a CnCNet-client folder, where the mod's files sit beside the game's own
 and the client's. Name that folder with --client to take names from it as well:
-    --folder MapsMO          every file below MapsMO\\ (a folder only the mod owns), written as the pattern MapsMO\\*
+    --folder INI             every file below INI\\ (a folder only the mod owns), written as the pattern INI\\*
     --names Resources        the files below Resources\\ by name, minus --skip-ext, --skip-dir and --skip-name entries
-    --root "*mo*.mix"        the files of the client folder's top level that match (a pattern, listed by name)
+    --root "thememo.mix"        the files of the client folder's top level that match (a pattern, listed by name)
+
+Mental Omega 3.3.6 as shipped (the CnCNet client folder is game (mental omega)):
+    py scripts/gen_mod_files.py --mod MentalOmega --source game/Mods/MentalOmega --extra "expandmo*.mix" --extra THEMEMO.MIX --extra RA2MO.ini --extra "MapsMO\\*.map" --client "game (mental omega)" --folder INI --names Resources --skip-ext .exe --skip-ext .dll --skip-ext .dylib --skip-ext .so --skip-ext .1 --skip-ext .0 --skip-ext .xnb --skip-ext .txt --skip-dir Binaries --skip-dir XNABinaries --skip-name "*ddraw*" --skip-name "dxwnd*" --skip-name "aqrit*" --skip-name "qres*" --root "expandmo*.mix" --root "mapsmo*.mix" --root "movmo*.mix" --root "multimo.mix" --root "thememo.mix" --root "ra2mo.ini"
 
 The list is every file below the source folder (names only, nothing is copied), plus the loose INI names the
 mod's own mod.ini [Files] section points at, plus each --extra pattern. mod.ini and backups are left out (the
