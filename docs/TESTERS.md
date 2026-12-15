@@ -1,6 +1,6 @@
 # OpenYR play-test notes
 
-**Beta 36.2** (`OpenYR-beta36.2`), 15 December 2026
+**Beta 36.3** (`OpenYR-beta36.3`), 15 December 2026
 
 OpenYR is an open-source rebuild of the Red Alert 2: Yuri's Revenge engine. This build is the
 "modern" one: Yuri's Revenge as you know it, with a higher framerate, map zoom, new menus and
@@ -228,6 +228,14 @@ Copy the form below once for your details, and the issue block once per problem.
 
 ## What changed
 
+- **New in 36.3:**
+  - **Multiplayer with Mental Omega:** games start when players have slightly different Mental Omega files, as
+    long as everyone has the chosen mode and options. If something is really missing, the message names it.
+  - **Installing Mental Omega from a folder:** only Mental Omega's own files are copied (no mission packs, CnCNet
+    client, saves or programs). The install log lists what was left out.
+  - **Saves:** loading a save no longer re-reads every model from disk (much faster with Mental Omega). Saves made
+    after some Mental Omega effects ended could not be loaded; they load now. A failed load no longer crashes
+    the battle behind the menus.
 - **New in 36.2:**
   - **Installer and mod install:**
     - New installs go to `C:\Games\OpenYR` (or the drive you choose). Everything stays in that one folder: game,
