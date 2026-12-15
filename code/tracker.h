@@ -35,6 +35,9 @@ extern DynamicVectorClass<AbstractClass *> ObjectPtrTracker;
 // Adds a holder to ObjectPtrTracker or takes it out again. Every addition and removal goes through these.
 void Track_Object_Holder(AbstractClass * holder);
 void Untrack_Object_Holder(AbstractClass * holder);
+
+// Drops every tracked holder at once, for objects that were abandoned without their destructors.
+void Forget_Object_Holders(void);
 extern DynamicVectorClass<AbstractClass *> AbstractTypePtrTracker;
 extern DynamicVectorClass<AbstractClass *> TagPtrTracker;
 extern DynamicVectorClass<AbstractClass *> TriggerPtrTracker;

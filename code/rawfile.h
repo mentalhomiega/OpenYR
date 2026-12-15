@@ -228,6 +228,9 @@ inline bool RawFileClass::Is_Open(void) const
  * listings are dropped when the outermost one ends. Without a scope, and outside Windows, every
  * probe opens the file.
  */
+// Counts the probes that tried to open a file on disk instead of being answered by a listing.
+unsigned int File_Probe_Open_Count(void);
+
 class FileProbeScope
 {
 	public:

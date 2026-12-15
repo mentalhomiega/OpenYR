@@ -41,8 +41,10 @@ class AlphaShapeClass : public AbstractClass
 		virtual RTTIType Fetch_RTTI(void) const override;
 		virtual void Compute_CRC(CRCEngine &) const override;
 		virtual void Detach(AbstractClass const * target, bool all = true) override;
+		virtual void Post_Load(void) override;
 
 		static void Update_All(void);
+		static void Detach_All(AbstractClass const * target);
 		static void Draw_In_Area(Point2D const & point, Rect const & cliprect);
 		static void Draw_All(Rect const & rect);
 		static void Calculate_Brightness_Table(void);

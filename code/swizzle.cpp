@@ -124,7 +124,7 @@ SwizzleIDType SwizzleManagerClass::ID_Of(void const * pointer)
 /// <param name="ownertype">The type of the record being read, for the failure report.</param>
 /// <param name="ownerid">The swizzle ID of the record being read.</param>
 /// <param name="slottype">The type the pointer slot names.</param>
-void SwizzleManagerClass::Swizzle(void ** pointer, SwizzleIDType id, char const * ownertype, SwizzleIDType ownerid, char const * slottype, char const * file, unsigned int line)
+void SwizzleManagerClass::Swizzle(void ** pointer, SwizzleIDType id, char const * ownertype, SwizzleIDType ownerid, char const * slottype, char const * file, unsigned int line, bool optional)
 {
 	if (pointer == NULL) {
 		return;
@@ -141,6 +141,7 @@ void SwizzleManagerClass::Swizzle(void ** pointer, SwizzleIDType id, char const 
 	}
 
 	RequestTable.emplace_back(id, pointer, ownertype, ownerid, slottype, file, line);
+	RequestTable.back().Optional = optional;
 
 	*pointer = NULL;
 }
@@ -198,6 +199,7 @@ bool SwizzleManagerClass::Try_Resolve(std::string & problem)
 	}
 
 	int orphans = 0;
+	int dropped = 0;
 	SwizzleRequestClass const * first_orphan = NULL;
 
 	for (SwizzleRequestClass const & request : RequestTable) {
@@ -207,6 +209,12 @@ bool SwizzleManagerClass::Try_Resolve(std::string & problem)
 
 		if (entry != PointerTable.end() && entry->ID == request.ID) {
 			*(void **)request.Pointer = entry->Pointer;
+			continue;
+		}
+
+		if (request.Optional) {
+			*(void **)request.Pointer = nullptr;
+			dropped++;
 			continue;
 		}
 
@@ -222,6 +230,10 @@ bool SwizzleManagerClass::Try_Resolve(std::string & problem)
 			first_orphan = &request;
 		}
 		orphans++;
+	}
+
+	if (dropped > 0) {
+		DebugString("SWIZZLE: %d optional pointer(s) named objects the save does not hold and were cleared.\n", dropped);
 	}
 
 	if (orphans > 0) {

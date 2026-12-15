@@ -51,6 +51,7 @@
 #include "super.h"
 #include "bullet.h"
 #include "bullettype.h"
+#include "alphashp.h"
 #include "anim.h"
 #include "animtype.h"
 #include "aircraft.h"
@@ -1083,6 +1084,10 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 			}
 		}
 
+		// An animation with an alpha image owns a light shape the tracker does not list.
+		if (anim->Class_Of()->AlphaImageData != NULL) {
+			AlphaShapeClass::Detach_All(target);
+		}
 		// A giant squid's grapple animation is held by its parasite, which the tracker does not list.
 		Detach_Grapple_Holders(target);
 		/*
@@ -1279,4 +1284,16 @@ void Process_Deferred_Deletion(void)
 			++index;
 		}
 	}
+}
+
+
+void Forget_Object_Holders(void)
+{
+	ObjectPtrTracker.Clear();
+	ObjectHolderRtti.clear();
+	ObjectHolderOrders.clear();
+	FewObjectHolders.clear();
+	HolderOrdersRemoved.clear();
+	SortedHolders = 0;
+	ObjectHolderChanges++;
 }

@@ -8486,6 +8486,8 @@ void Forget_Failed_Load_Objects(void)
 	}
 	Logic.Init();
 
+	Technos.Clear();
+	CurrentObject.Clear();
 	Bullets.Clear();
 	Objects.Clear();
 	Infantry.Clear();
@@ -8515,7 +8517,7 @@ void Forget_Failed_Load_Objects(void)
 	FoggedObjectClass::FoggyObjects.Clear();
 
 	// The holders and pointees the lists name were among the objects let go.
-	ObjectPtrTracker.Clear();
+	Forget_Object_Holders();
 	AbstractTypePtrTracker.Clear();
 	TagTypePtrTracker.Clear();
 	TriggerTypePtrTracker.Clear();

@@ -153,6 +153,7 @@
 #include "psydom.h"
 #include "radsite.h"
 #include "rawfile.h"
+#include <chrono>
 
 #include <cstdio>
 #include <memory>
@@ -704,7 +705,6 @@ static bool Get_All(SaveStreamClass & stream, bool save_net)
 		return(false);
 	}
 
-	probes.reset();
 	Load_Progress_Step("Reading the map...", SAVE_STEP_MAP);
 	if (!Map.Load(stream)) {
 		return(false);
@@ -897,6 +897,9 @@ static bool Get_All(SaveStreamClass & stream, bool save_net)
 			return(false);
 		}
 	}
+
+	// The types read their art as they load, so the probe listings stay until every record is in.
+	probes.reset();
 
 	Map.Flag_To_Redraw(GS_REDRAW_ALL);
 
@@ -1187,6 +1190,8 @@ void Load_Forget_Unplayable(void)
 bool Load_Game(const char *file_name)
 {
 	LoadProgressScopeClass const notice("Loading...");
+	auto const load_start = std::chrono::steady_clock::now();
+	unsigned int const probes_before = File_Probe_Open_Count();
 	Load_Progress_Step("Reading the saved game...", SAVE_STEP_FILE);
 	DebugString("\nLOADING GAME [%s]\n", file_name);
 
@@ -1290,7 +1295,9 @@ bool Load_Game(const char *file_name)
 		}
 	}
 
-	DebugString("LOADING GAME [%s] - Complete\n\n", file_name);
+	DebugString("LOADING GAME [%s] - Complete\n", file_name);
+	DebugString("Load took %lld ms with %u file probes opened\n\n",
+		(long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - load_start).count(), File_Probe_Open_Count() - probes_before);
 	return(true);
 }
 
