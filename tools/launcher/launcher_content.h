@@ -127,6 +127,12 @@ struct ModType
 	// mod that has no manifest in the data file.
 	std::vector<std::wstring> Markers;
 	std::string Manifest;
+
+	// The files that belong to the mod, from its [Files.<Id>] section: paths below the mod's folder, with * and ?,
+	// case ignored. An install from a folder or archive copies only these (and mod.ini); everything else is skipped
+	// and logged. Empty means no filter. Require names files (patterns) that must be among them, or the install fails.
+	std::vector<std::wstring> Files;
+	std::vector<std::wstring> Require;
 };
 
 struct DataType

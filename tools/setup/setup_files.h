@@ -64,6 +64,26 @@ bool Remove_Folder(std::wstring const & folder, unsigned retry_ms, FileFailureTy
 // The first file below the folder that another program holds locked against deletion, relative to it, or empty.
 std::wstring Find_Blocked_File(std::wstring const & folder);
 
+// True when the path (below a folder, either slash) matches one of the patterns. * matches any run of characters,
+// ? one character, both also across folders; case does not matter.
+bool Path_Matches(std::vector<std::wstring> const & patterns, std::wstring const & relative);
+
+// Like Path_Matches, but also true when only the end of the path matches (below any of its folders). For a copy
+// that starts before the mod's own root folder is known; the exact filter runs once it is.
+bool Path_Matches_Below(std::vector<std::wstring> const & patterns, std::wstring const & relative);
+
+// What Keep_Matching_Files left out.
+struct FilterResultType
+{
+	std::vector<std::wstring> Skipped;	// relative paths of the files removed
+	std::size_t Kept = 0;
+};
+
+// Deletes every file below the folder that matches none of the patterns (and the folders that end up empty). The
+// files named in `always` (paths below the folder) stay. Nothing outside the folder is touched. False when a file
+// cannot be removed.
+bool Keep_Matching_Files(std::wstring const & folder, std::vector<std::wstring> const & patterns, std::vector<std::wstring> const & always, FilterResultType & result, FileFailureType & failure);
+
 // What a step created or replaced, so a failure can undo it. Rollback restores replaced files from their backups and
 // removes created files and folders, newest first. Commit drops the backups.
 class JournalType
