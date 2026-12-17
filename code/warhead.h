@@ -606,6 +606,10 @@ class WarheadTypeClass : public AbstractTypeClass
 		// Does this warhead make a pulse at the blast point, as EMEffect=yes does without EMP.Duration under stock rules?
 		bool Is_EM_Pulse(void) const;
 
+		// Does a blast of this warhead reach the objects in its spread when the shot carries no damage? Webby, AllowZeroDamage,
+		// an attached effect and an EMP.Duration are effects that need no damage, as Mental Omega's zero damage hacking weapons use.
+		bool Reaches_At_Zero_Damage(void) const;
+
 		// The animation an infantryman not marked NotHuman=yes dies with when this warhead kills him, in place of InfDeath (Ares
 		// InfDeathAnim). An animation with MakeInfantry mutates him into that infantry type for the killer's house.
 		AnimTypeClass const * InfDeathAnim;

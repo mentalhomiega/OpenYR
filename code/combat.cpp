@@ -771,9 +771,9 @@ bool Explosion_Damage(Coord const & coord, int strength, TechnoClass * source, W
 		IonBlastClass::Ripple(coord, warhead->IonRipple);
 	}
 
-	// A warhead that attaches an effect reaches the objects in its spread even with no damage to deal: Ares applies
-	// the effect where the warhead goes off, whatever the damage is.
-	if (!strength && !warhead->IsWebby && !warhead->IsAllowZeroDamage && !warhead->AttachEffect.Is_Defined()) return(false);
+	// A warhead whose effect needs no damage (an attached effect, an EMP.Duration, webs) reaches the objects in its spread
+	// even with none to deal.
+	if (!strength && !warhead->Reaches_At_Zero_Damage()) return(false);
 
 	/*
 	 * The blast reaches CellSpread cells. Every object in that reach is listed with its distance

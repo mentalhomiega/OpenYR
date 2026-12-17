@@ -7950,7 +7950,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	 * to one point even when it is zero (TechnoClass::ReceiveDamage, 0x701900); a Webby hit
 	 * carries no damage and stays at zero.
 	 */
-	if (!forced && !negative && !(damage == 0 && warhead != NULL && (warhead->IsWebby || warhead->IsAllowZeroDamage || warhead->AttachEffect.Is_Defined()))) {
+	if (!forced && !negative && !(damage == 0 && warhead != NULL && warhead->Reaches_At_Zero_Damage())) {
 		// An attached effect with an armor multiplier of zero or less takes all the damage away, which is how a mod
 		// makes an object invulnerable for the effect's time; dividing by it would give no number at all.
 		double const effect_armor = AttachedEffects.Armor_Multiplier(this, warhead, sourcehouse != NULL ? sourcehouse : (source != NULL ? source->House : NULL));

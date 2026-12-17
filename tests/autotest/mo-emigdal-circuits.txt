@@ -1,0 +1,19 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent124 -Script src-agent124/tests/autotest/mo-emigdal-circuits.txt -Mods MentalOmega -Map EMIGDAL.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST   action|AUTOTEST fire|trigger fired frame [0-9]+: C_|Exception"
+; Needs the Mental Omega files in game\Mods\MentalOmega. In the Epsilon mission EMIGDAL (Babel), the player hacks the nine Warp Circuits
+; (SP_GAPOST) with an Infiltrator (INTRUDERX1). Its weapon SP_Infiltrator has Damage=0, and its warhead SP_InfiltratorWH only has EMP.Duration=1
+; and Versus.sp_gapost=100%. The hit springs the circuit's Paralyzed event (62), which toggles the circuit and its neighbours.
+; The script does what the map does before the puzzle: Latin declares war on PsiCorps (action 38, so the player may attack the circuits) and the
+; view changes to the circuit area (action 40, so the circuits lie inside the local map).
+; Expected: "action INTRUDERX1 on SP_GAPOST: Attack", then "fire frame ... INTRUDERX1 weapon SP_Infiltrator" and, in the same frame, "trigger fired
+; ... C_1_1__ [Cube] 01 1" followed by C_OFF__ and, 15 frames later, C_1_2_1, C_2_2_1, C_3_2_1 and C_ON___. Before the fix the zero damage shot never
+; reached the circuit, so no C_ trigger fired.
+1 detaillog 0
+1 triggerlog 1
+1 firelog 1
+5 reveal
+10 trigaction 38@Latin_House 6 0
+12 trigactionline 1,40,0,0,143,7,55,186,A
+20 own INTRUDERX1 283 124
+40 select INTRUDERX1
+45 clickon INTRUDERX1 281 122
+200 quit
