@@ -1668,9 +1668,9 @@ void TeamClass::Calc_Center(AbstractClass *& center, AbstractClass *& close_memb
 
 			/*
 			**	If the center location is impassable, then just pick the location of
-			**	one of the team members.
+			**	one of the team members (TeamClass::Calc_Center, 0x6EAEE0).
 			*/
-			if (closest->Can_Enter_Cell((CellClass *)center) == MOVE_OK) {
+			if (closest->Can_Enter_Cell((CellClass *)center) != MOVE_OK) {
 				center = closest;
 			}
 		}
