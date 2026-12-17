@@ -6274,6 +6274,9 @@ void UnitClass::Overrun_Square(Cell const & cell, bool threaten)
 						**	Record credit for the kill(s)
 						*/
 						Sound_Effect(object->Class_Of()->CrushSound, PositionCoord);
+						if (object->Is_Techno() && TraceDamageType != NULL && static_cast<TechnoClass const *>(object)->TClass == TraceDamageType) {
+							DebugString("DAMAGETRACE frame %d %s cell %d,%d crushed by %s of %s\n", Frame, TraceDamageType->Name(), object->Get_Cell().X, object->Get_Cell().Y, Class->Name(), House->Class->Name());
+						}
 						object->Record_The_Kill(this);
 						object->Mark(MARK_UP);
 						object->Limbo();

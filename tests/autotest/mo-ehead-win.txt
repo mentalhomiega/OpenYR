@@ -1,0 +1,33 @@
+; Mental Omega Epsilon A2 Machinehead [EHEAD]: the player's win by a scripted play.
+; Forced: triggers 01000904/942/948/980 run, tags 01001059/01001066 killed, CNTR killed; the paradrop of Libra (01000763) is waited for first. Not forced: the endings and the win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-ehead-win.txt -Mods MentalOmega -Map EHEAD.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: AUTOTEST game over: won at frame 5869 (ENDING18).
+1 triggerlog 1
+2 detaillog 0
+; node 01000904 "[Ob1/F]All AirBase Captured": HOUSE_OWNS_TECH 4,NAAIR
+1650 runtrigger 01000904
+1652 waittrigger 01000920 9000
+; node 01000942 "[Ob2]FOX Ready": HOUSE_OWNS_TECH 16,FOX
+1654 runtrigger 01000942
+1656 waittrigger 01000944 9000
+; node 01000948 "[Ob2]CNTR Under Attack": FIRST_DAMAGED_ANY 0
+1658 runtrigger 01000948
+1660 waittrigger 01000774 9000
+; node 01000980 "[Ob3]Libra Flash": ENTERED_OR_OVERFLOWN 6
+1661 waittrigger 01000763 9000
+1661 where LIBRA
+1662 runtrigger 01000980
+1664 waittrigger 01001002 9000
+; node 01001058 "[Ob3]IronCurtainDestroyed": DESTROYED_ANY 0
+1666 killtag 01001059
+1668 waittrigger 01001058 900
+1670 waittrigger 01001002 9000
+; node 01001065 "[Ob3]All IronDragon Destroyed": DESTROYED_ANY 0
+1672 killtag 01001066
+1674 waittrigger 01001065 900
+1676 waittrigger 01001148 9000
+; node 01001172 "[Ob3/2]CNTR Destroyed": TECH_NOT_EXIST 0,CNTR
+1678 kill CNTR
+1680 waittrigger 01001172 900
+1682 waittrigger 01001255 12000
+2284 quit

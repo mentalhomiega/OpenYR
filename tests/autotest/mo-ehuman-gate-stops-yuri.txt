@@ -1,0 +1,12 @@
+; Mental Omega Epsilon A1 Human Shield [EHUMAN]: the first long move of the Yuris, from 93,184 to the waypoint 56 cell 148,132, ends at 137,114 in Guard. It is not a short partial path: the path runs through the closed gate NAGATE_B (house Computer) at 138,112, the soldier's next step is a cell with an enemy object that can be destroyed, so WalkLocomotionClass::Movement_AI overrides the mission to Attack that gate, a Yuri has nothing to hurt a gate with, and the attack ends in Guard with no destination left. A second order from the same cell ends the same way while the gate stays shut; the win script's three re-issued orders get through once the three NAWEAP have been captured and the USSR base has changed hands.
+; Forced: DebugInvulnerable (the first Yuri is not shot on the way).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-ehuman-gate-stops-yuri.txt -Mods MentalOmega -Map EHUMAN.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST   (where|infstate) YURI|AUTOTEST wait done|Exception"
+; Expected: where YURI shows both Yuris at 137,114 in mission Guard with no nav at frame 2700, and again at frame 2800 after a second move order.
+1 triggerlog 0
+2 detaillog 0
+3 command DebugInvulnerable
+1000 move YURI 148 132
+2700 where YURI
+2701 move YURI 148 132
+2800 where YURI
+2810 quit

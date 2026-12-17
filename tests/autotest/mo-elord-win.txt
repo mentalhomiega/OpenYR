@@ -1,0 +1,12 @@
+; Mental Omega Epsilon A1 Warranty Void [ELORD]: the player's win by a scripted play.
+; Forced: an engineer placed beside the Psychic Beacon at 132,180 (the long trip is skipped). Not forced: the capture trigger and the win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-elord-win.txt -Mods MentalOmega -Map ELORD.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 1348 by trigger 01000139 [WIN]/3.End Scenario.
+; ELORD (Epsilon 3, Warranty Void): FORCED: an engineer is placed beside the Psychic Beacon (132,180) (the long trip is skipped). The capture and the win run for real.
+1 triggerlog 1
+2 detaillog 0
+700 grantunit YENGINEER 130 183
+1000 capture YENGINEER 132 180
+1002 waittrigger 01000135 2000
+1004 waittrigger 01000139 6000
+1006 quit
