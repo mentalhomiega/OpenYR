@@ -1,0 +1,112 @@
+; Mental Omega Soviet 08: Death from Above (SDEATH) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sdeath.txt -Mods MentalOmega -Map SDEATH.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [ObComplete]Win
+; Forced: the Chinese ally AI never builds its Construction Yard (NACNST) and Missile Silo (NAMISL) in this run, so both are placed for the Chinese house (house list position 5) on land near the Mercury site; the Mercury (GAMERC) is destroyed after trigger 01000108 arms. Everything after that runs by itself.
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000060 4000
+10 houseunit NACNST@#5 165 20
+12 houseunit NAMISL@#5 171 20
+15 houseunit NACNST@#5 160 30
+17 houseunit NAMISL@#5 166 30
+20 houseunit NACNST@#5 150 40
+22 houseunit NAMISL@#5 156 40
+25 houseunit NACNST@#5 170 35
+27 houseunit NAMISL@#5 176 35
+30 houseunit NACNST@#5 155 15
+32 houseunit NAMISL@#5 161 15
+35 houseunit NACNST@#5 140 30
+37 houseunit NAMISL@#5 146 30
+40 houseunit NACNST@#5 130 25
+42 houseunit NAMISL@#5 136 25
+45 houseunit NACNST@#5 120 40
+47 houseunit NAMISL@#5 126 40
+110 kill GAMERC
+510 houseunit NACNST@#5 165 20
+512 houseunit NAMISL@#5 171 20
+515 houseunit NACNST@#5 160 30
+517 houseunit NAMISL@#5 166 30
+520 houseunit NACNST@#5 150 40
+522 houseunit NAMISL@#5 156 40
+525 houseunit NACNST@#5 170 35
+527 houseunit NAMISL@#5 176 35
+530 houseunit NACNST@#5 155 15
+532 houseunit NAMISL@#5 161 15
+535 houseunit NACNST@#5 140 30
+537 houseunit NAMISL@#5 146 30
+540 houseunit NACNST@#5 130 25
+542 houseunit NAMISL@#5 136 25
+545 houseunit NACNST@#5 120 40
+547 houseunit NAMISL@#5 126 40
+610 kill GAMERC
+1010 houseunit NACNST@#5 165 20
+1012 houseunit NAMISL@#5 171 20
+1015 houseunit NACNST@#5 160 30
+1017 houseunit NAMISL@#5 166 30
+1020 houseunit NACNST@#5 150 40
+1022 houseunit NAMISL@#5 156 40
+1025 houseunit NACNST@#5 170 35
+1027 houseunit NAMISL@#5 176 35
+1030 houseunit NACNST@#5 155 15
+1032 houseunit NAMISL@#5 161 15
+1035 houseunit NACNST@#5 140 30
+1037 houseunit NAMISL@#5 146 30
+1040 houseunit NACNST@#5 130 25
+1042 houseunit NAMISL@#5 136 25
+1045 houseunit NACNST@#5 120 40
+1047 houseunit NAMISL@#5 126 40
+1110 kill GAMERC
+1510 houseunit NACNST@#5 165 20
+1512 houseunit NAMISL@#5 171 20
+1515 houseunit NACNST@#5 160 30
+1517 houseunit NAMISL@#5 166 30
+1520 houseunit NACNST@#5 150 40
+1522 houseunit NAMISL@#5 156 40
+1525 houseunit NACNST@#5 170 35
+1527 houseunit NAMISL@#5 176 35
+1530 houseunit NACNST@#5 155 15
+1532 houseunit NAMISL@#5 161 15
+1535 houseunit NACNST@#5 140 30
+1537 houseunit NAMISL@#5 146 30
+1540 houseunit NACNST@#5 130 25
+1542 houseunit NAMISL@#5 136 25
+1545 houseunit NACNST@#5 120 40
+1547 houseunit NAMISL@#5 126 40
+1610 kill GAMERC
+2010 houseunit NACNST@#5 165 20
+2012 houseunit NAMISL@#5 171 20
+2015 houseunit NACNST@#5 160 30
+2017 houseunit NAMISL@#5 166 30
+2020 houseunit NACNST@#5 150 40
+2022 houseunit NAMISL@#5 156 40
+2025 houseunit NACNST@#5 170 35
+2027 houseunit NAMISL@#5 176 35
+2030 houseunit NACNST@#5 155 15
+2032 houseunit NAMISL@#5 161 15
+2035 houseunit NACNST@#5 140 30
+2037 houseunit NAMISL@#5 146 30
+2040 houseunit NACNST@#5 130 25
+2042 houseunit NAMISL@#5 136 25
+2045 houseunit NACNST@#5 120 40
+2047 houseunit NAMISL@#5 126 40
+2110 kill GAMERC
+2510 houseunit NACNST@#5 165 20
+2512 houseunit NAMISL@#5 171 20
+2515 houseunit NACNST@#5 160 30
+2517 houseunit NAMISL@#5 166 30
+2520 houseunit NACNST@#5 150 40
+2522 houseunit NAMISL@#5 156 40
+2525 houseunit NACNST@#5 170 35
+2527 houseunit NAMISL@#5 176 35
+2530 houseunit NACNST@#5 155 15
+2532 houseunit NAMISL@#5 161 15
+2535 houseunit NACNST@#5 140 30
+2537 houseunit NAMISL@#5 146 30
+2540 houseunit NACNST@#5 130 25
+2542 houseunit NAMISL@#5 136 25
+2545 houseunit NACNST@#5 120 40
+2547 houseunit NAMISL@#5 126 40
+2610 kill GAMERC
+3300 waittrigger 01000426 3000
+300 quit

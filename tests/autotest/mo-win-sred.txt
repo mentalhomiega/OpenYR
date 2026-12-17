@@ -1,0 +1,52 @@
+; Mental Omega Soviet 19: Power Hunger (SRED) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sred.txt -Mods MentalOmega -Map SRED.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [SUCCESS]HQ Capture-4
+; forced-win script for SRED, generated from the trigger chain
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000085 4000
+;; r0 01001399 touch_object PLAYER_ENTERED HINATECH at 97,37 (engineer SENGINEER spawned beside it and ordered in)
+10 own SENGINEER 94 37
+40 capture SENGINEER 97 37
+
+270 own SENGINEER 94 37
+300 capture SENGINEER 97 37
+
+530 own SENGINEER 94 37
+560 capture SENGINEER 97 37
+
+790 own SENGINEER 94 37
+820 capture SENGINEER 97 37
+
+1050 own SENGINEER 94 37
+1080 capture SENGINEER 97 37
+
+1310 own SENGINEER 94 37
+1340 capture SENGINEER 97 37
+
+1570 own SENGINEER 94 37
+1600 capture SENGINEER 97 37
+
+1830 own SENGINEER 94 37
+1860 capture SENGINEER 97 37
+
+2090 own SENGINEER 94 37
+2120 capture SENGINEER 97 37
+
+2350 own SENGINEER 94 37
+2380 capture SENGINEER 97 37
+
+2610 own SENGINEER 94 37
+2640 capture SENGINEER 97 37
+
+2870 own SENGINEER 94 37
+2900 capture SENGINEER 97 37
+
+3130 own SENGINEER 94 37
+3160 capture SENGINEER 97 37
+
+3390 own SENGINEER 94 37
+3420 capture SENGINEER 97 37
+3650 waittrigger 01001422 1500
+300 quit
