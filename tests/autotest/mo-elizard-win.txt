@@ -1,8 +1,8 @@
-; Mental Omega Epsilon A2 Lizard Brain [ELIZARD]: the player's win by a scripted play.
+; Mental Omega Epsilon Act Two: Lizard Brain [ELIZARD]: the player's win by a scripted play.
 ; Forced: DebugInvulnerable (Europeans' Patriot SAMs and Guardian GIs kill the pods on the way, a prototype dies near 140,127), and the Europeans' Chrono Tanks (CHRTNK) destroyed as they appear (a temporal hit erases a prototype whatever DebugInvulnerable says). Not forced: the five prototypes drive themselves to the tunnel, the five arrival triggers, the objective and the win.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script tests/autotest/mo-elizard-win.txt -Mods MentalOmega -Map ELIZARD.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
 ; Expected: Game end: win at frame 3560 by trigger 01000221 [WIN]/2. End Scenario.
-; ELIZARD (Epsilon A2, Lizard Brain): the five prototypes (Utopia, Basilisk, Tyrant, Opus, Colossus) start in the east and must come within 5 cells of waypoint 33 (17,83, the tunnel; the cell itself is impassable for the hover pod, so 20,83 is the target). Input unlocks at frame 450. Each arrival sets a local; all five give 01000173 and the win 01000221.
+; ELIZARD (Epsilon Act Two, Lizard Brain): the five prototypes (Utopia, Basilisk, Tyrant, Opus, Colossus) start in the east and must come within 5 cells of waypoint 33 (17,83, the tunnel; the cell itself is impassable for the hover pod, so 20,83 is the target). Input unlocks at frame 450. Each arrival sets a local; all five give 01000173 and the win 01000221.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
