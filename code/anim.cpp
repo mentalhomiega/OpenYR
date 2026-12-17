@@ -187,6 +187,14 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 {
 	Create_ID();
 	Sync_Record_Anim(*this, coord, (unsigned)(uintptr_t)_ReturnAddress());
+
+	// gamemd's AnimClass constructor (0x421EA0) skips the whole setup of an animation that has no type and un-inits it, so a call
+	// that passes none, such as an explosion whose warhead names no animation, makes an animation that dies at once. Ours never
+	// joins the animation list, which every walk of the list reads the type of.
+	if (Class == NULL) {
+		BASECLASS::Delete_Me();
+		return;
+	}
 	Anims.Add(this);
 	IsActive = true;
 
@@ -378,7 +386,9 @@ AnimClass::~AnimClass(void)
 
 	AbstractTypePtrTracker.Delete(this);
 
-	Class->Free_Image();
+	if (Class != NULL) {
+		Class->Free_Image();
+	}
 
 	Set_Ref(this, xObject, NULL);
 	Class = 0;
@@ -1896,7 +1906,7 @@ ObjectTypeClass const * AnimClass::Class_Of(void) const
 /// <returns>bool; Was the animation removed from the map?</returns>
 bool AnimClass::Limbo(void)
 {
-	if (Class->IsVeins) {
+	if (Class != NULL && Class->IsVeins) {
 		Map[(Coord const &)PositionCoord].IsAnimAttached = false;
 	}
 
