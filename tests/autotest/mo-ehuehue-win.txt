@@ -1,0 +1,154 @@
+; Mental Omega Epsilon 14 Huehuecoyotl [EHUEHUE]: the player's win by a scripted play.
+; Forced: the Latin dogs and terror drones that kill the infiltrators killed every 100 frames during the infiltration, the nine Ob2 base structure types killed (no attacker), and from the Stallion call all enemy units and structures killed in sweeps so Rahn (ASSN) can cross the map. Not forced: the infiltration of the NACLON, the objective chain, Rahn boarding the Stallion (clickon: Enter) and the ending.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-ehuehue-win.txt -Mods MentalOmega -Map EHUEHUE.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 7059 by trigger 01000496 [END]4 True End.
+; EHUEHUE (Epsilon 14, Huehuecoyotl): Rahn (ASSN, tagged: his death loses) is created after objective 1 and must reach the Stallion (SHAD, Headquaters) 140 cells away; the enemy lines kill him, hence the sweeps. Step frames are on a clock that stops during waits.
+1 triggerlog 1
+2 detaillog 0
+1300 waittrigger 01000134 600
+1301 capture INTRUDER 95 191 2
+1320 kill DOG
+1320 kill DRON
+1420 kill DOG
+1420 kill DRON
+1520 kill DOG
+1520 kill DRON
+1620 kill DOG
+1620 kill DRON
+1720 kill DOG
+1720 kill DRON
+1820 kill DOG
+1820 kill DRON
+1920 kill DOG
+1920 kill DRON
+2020 kill DOG
+2020 kill DRON
+2120 kill DOG
+2120 kill DRON
+2220 kill DOG
+2220 kill DRON
+2320 kill DOG
+2320 kill DRON
+2420 kill DOG
+2420 kill DRON
+2520 kill DOG
+2520 kill DRON
+2620 kill DOG
+2620 kill DRON
+2720 kill DOG
+2720 kill DRON
+2900 waittrigger 01000191 4000
+2901 waittrigger 01000163 600
+2902 waittrigger 01000181 3000
+2903 kill NAHAND
+2903 kill NAWEAP
+2903 kill NACNST
+2903 kill NAAIR
+2903 kill NARADR
+2903 kill NAPRIS
+2903 kill NATECHC
+2903 kill NAINDP
+2903 kill NANRCT
+2904 waittrigger 01000295 600
+2905 waittrigger 01000484 2000
+2906 clickon ASSN 98 56
+2906 kill CACHIG03
+2906 killhouse Chinese_House 1
+2906 killhouse Latin_House 1
+2906 killhouse USSR_House 1
+2906 killhouse Europeans_House 1
+2906 killhouse UnitedStates_House 1
+2906 killhouse Pacific_House 1
+2910 killhouse Latin_House 2
+2910 killhouse Chinese_House 2
+2910 killhouse USSR_House 2
+2910 killhouse Europeans_House 2
+2910 killhouse UnitedStates_House 2
+2910 killhouse Pacific_House 2
+2970 killhouse Latin_House 2
+2970 killhouse Chinese_House 2
+2970 killhouse USSR_House 2
+2970 killhouse Europeans_House 2
+2970 killhouse UnitedStates_House 2
+2970 killhouse Pacific_House 2
+3030 killhouse Latin_House 2
+3030 killhouse Chinese_House 2
+3030 killhouse USSR_House 2
+3030 killhouse Europeans_House 2
+3030 killhouse UnitedStates_House 2
+3030 killhouse Pacific_House 2
+3090 killhouse Latin_House 2
+3090 killhouse Chinese_House 2
+3090 killhouse USSR_House 2
+3090 killhouse Europeans_House 2
+3090 killhouse UnitedStates_House 2
+3090 killhouse Pacific_House 2
+3150 killhouse Latin_House 2
+3150 killhouse Chinese_House 2
+3150 killhouse USSR_House 2
+3150 killhouse Europeans_House 2
+3150 killhouse UnitedStates_House 2
+3150 killhouse Pacific_House 2
+3210 killhouse Latin_House 2
+3210 killhouse Chinese_House 2
+3210 killhouse USSR_House 2
+3210 killhouse Europeans_House 2
+3210 killhouse UnitedStates_House 2
+3210 killhouse Pacific_House 2
+3270 killhouse Latin_House 2
+3270 killhouse Chinese_House 2
+3270 killhouse USSR_House 2
+3270 killhouse Europeans_House 2
+3270 killhouse UnitedStates_House 2
+3270 killhouse Pacific_House 2
+3330 killhouse Latin_House 2
+3330 killhouse Chinese_House 2
+3330 killhouse USSR_House 2
+3330 killhouse Europeans_House 2
+3330 killhouse UnitedStates_House 2
+3330 killhouse Pacific_House 2
+3390 killhouse Latin_House 2
+3390 killhouse Chinese_House 2
+3390 killhouse USSR_House 2
+3390 killhouse Europeans_House 2
+3390 killhouse UnitedStates_House 2
+3390 killhouse Pacific_House 2
+3450 killhouse Latin_House 2
+3450 killhouse Chinese_House 2
+3450 killhouse USSR_House 2
+3450 killhouse Europeans_House 2
+3450 killhouse UnitedStates_House 2
+3450 killhouse Pacific_House 2
+3510 killhouse Latin_House 2
+3510 killhouse Chinese_House 2
+3510 killhouse USSR_House 2
+3510 killhouse Europeans_House 2
+3510 killhouse UnitedStates_House 2
+3510 killhouse Pacific_House 2
+3570 killhouse Latin_House 2
+3570 killhouse Chinese_House 2
+3570 killhouse USSR_House 2
+3570 killhouse Europeans_House 2
+3570 killhouse UnitedStates_House 2
+3570 killhouse Pacific_House 2
+3630 killhouse Latin_House 2
+3630 killhouse Chinese_House 2
+3630 killhouse USSR_House 2
+3630 killhouse Europeans_House 2
+3630 killhouse UnitedStates_House 2
+3630 killhouse Pacific_House 2
+3690 killhouse Latin_House 2
+3690 killhouse Chinese_House 2
+3690 killhouse USSR_House 2
+3690 killhouse Europeans_House 2
+3690 killhouse UnitedStates_House 2
+3690 killhouse Pacific_House 2
+3750 killhouse Latin_House 2
+3750 killhouse Chinese_House 2
+3750 killhouse USSR_House 2
+3750 killhouse Europeans_House 2
+3750 killhouse UnitedStates_House 2
+3750 killhouse Pacific_House 2
+3800 waittrigger 01000488 3000
+3801 waittrigger 01000496 1500
+3802 quit

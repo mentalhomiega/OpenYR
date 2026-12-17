@@ -1,0 +1,11 @@
+; Mental Omega Epsilon 06 Landlocked [ELAND]: the player's win by a scripted play.
+; Forced: every Yuri construction yard (YACNST) destroyed with no attacker instead of the assault. Not forced: the 'conyard gone' objective trigger and the win 10 s later.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-eland-win.txt -Mods MentalOmega -Map ELAND.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 1151 by trigger 01000079 [Win]2.Win.
+; ELAND (Epsilon 06, Landlocked): the one objective is TECHTYPE_DOES_NOT_EXIST YACNST, which counts every house, so a conyard the player owned would also have to go; the map gives the player none.
+1 triggerlog 1
+2 detaillog 0
+1000 kill YACNST
+1002 waittrigger 01000089 300
+1004 waittrigger 01000079 600
+1006 quit

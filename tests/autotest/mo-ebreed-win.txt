@@ -1,0 +1,19 @@
+; Mental Omega Epsilon 15 Memory Dealer [EBREED]: the player's win by a scripted play.
+; Forced: the starting engineer replaced by two placed beside the Russia2 conyard (the 100-cell walk through the Soviet base is skipped) and the Soviet laser turrets (NALASR) next to the conyard killed (they kill an engineer in 80 frames). Not forced: the capture, the sellout trigger 01000312, the objective chain and the win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-ebreed-win.txt -Mods MentalOmega -Map EBREED.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 1279 by trigger 01000229 [Win] - End Scenario.
+; EBREED (Epsilon 15, Memory Dealer): the capture of the PsiCorps2 conyard (trigger 01000139) enables the USSR sellout trigger, which needs every USSR factory gone; the YATECH junction exists from the start, so the win follows 10 s later.
+1 triggerlog 1
+2 detaillog 0
+10 kill YENGINEER 1
+990 kill NALASR
+1000 grantunit YENGINEER 64 68
+1002 grantunit YENGINEER 65 68
+1100 capture YENGINEER 65 66
+1102 waittrigger 01000139 1500
+1104 waittrigger 01000159 300
+1106 killhouse USSR_House 0
+1108 waittrigger 01000312 600
+1110 waittrigger 01000183 600
+1112 waittrigger 01000229 600
+1114 quit

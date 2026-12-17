@@ -6900,7 +6900,7 @@ static void Action_Probe(StepType const & step, bool click)
 	ObjectClass * target = Techno_Over_Cell(Cell(step.X, step.Y));
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
-		if (techno->House == PlayerPtr && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+		if (Is_Player_Or_Control_Object(techno) && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
 			ActionType const action = target != NULL ? techno->What_Action(target, false) : ACTION_NONE;
 			TechnoClass const * victim = dynamic_cast<TechnoClass const *>(target);
 			DebugString("AUTOTEST   action %s on %s: %s (bomb planted at %d)\n", techno->TClass->Name(), target != NULL ? target->Class_Of()->Name() : "-", ActionName[action],
