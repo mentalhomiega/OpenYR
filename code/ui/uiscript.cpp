@@ -188,6 +188,16 @@ Rml::Element * Find_Button(Rml::Context * context, std::string const & label)
 }
 
 
+// A label ending in * matches any text that starts with the rest of it, for a row whose count changes with saved progress.
+bool Text_Matches(std::string const & text, std::string const & label)
+{
+	if (!label.empty() && label.back() == '*') {
+		return(strnicmp(text.c_str(), label.c_str(), label.size() - 1) == 0);
+	}
+	return(Equals_No_Case(text, label));
+}
+
+
 // The innermost visible element whose text is the label, such as one row of a list.
 Rml::Element * Find_Text(Rml::Element * element, std::string const & label)
 {
@@ -200,7 +210,7 @@ Rml::Element * Find_Text(Rml::Element * element, std::string const & label)
 			return(found);
 		}
 	}
-	if (Equals_No_Case(Plain_Text(element), label) || Equals_No_Case(Own_Text(element), label)) {
+	if (Text_Matches(Plain_Text(element), label) || Text_Matches(Own_Text(element), label)) {
 		return(element);
 	}
 	return(nullptr);
@@ -1558,7 +1568,7 @@ bool UIScript_Pending(void)
 /// xbutton (an element id and 1 or 2: a press of Mouse 4 or Mouse 5 at its centre, through the window events),
 /// wclick (an element id: a left click at its centre, through the window events),
 /// press (a button's label, ignoring case), choose (the text of a list row or drop-down entry, or "id|text" to look only
-/// inside the element with that id), key (escape, return, tab, space, page up or down, an arrow, a letter, a digit, shift
+/// inside the element with that id; text ending in * matches a start), key (escape, return, tab, space, page up or down, an arrow, a letter, a digit, shift
 /// or ctrl, with ctrl+, shift+ or alt+ in front to hold that key),
 /// style (a selector and a style property: logs the property's value as the style sheets set it), frames (logs the game frame count and the clock), battlerate (start, or the lowest and highest frames a second the menu battle may have run at since the start: logs PASS or FAIL), keydown and keyup (a key name, pressed or released, with the
 /// shift, ctrl and alt keys that keydown holds), inside (an element id and optionally a container id: logs whether the element lies wholly inside the container, or the screen), shot (a name for a .tga in the screenshots folder), ids (logs the ids and buttons of every

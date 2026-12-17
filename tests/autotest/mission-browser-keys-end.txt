@@ -1,7 +1,7 @@
 ; Mission browser keys in debug mode, where the Testing group shows (mission-browser-testing-hidden.txt covers the other modes): Down stops at the last visible mission instead of opening the closed Testing group below it, and Up,
 ; Page Down and End keep to the visible missions too. Each `AUTOTEST selected missions` line names the selected row, in order:
 ; the Allied mission, then the Soviet one (the last visible) for Down, a second Down, Page Down and End, then the Allied one for Up.
-; After the group is opened with the mouse, Down goes on to the Soviet mission, and End ends on the group's last row, whose name is
+; The group header ends in the saved progress, so the step names it by its start (`[+] Testing (*`). After the group is opened with the mouse, Down goes on to the Soviet mission, and End ends on the group's last row, whose name is
 ; the map's own name ([Basic] Name) or else its file name without the extension (SOV07TMD).
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent57 -Script src-agent57/tests/autotest/mission-browser-keys-end.txt -Menus -MenuStyle Modern -Settings "[Options]`nDebugMode=yes" -Width 1280 -Height 720 -Seconds 100 -Filter "AUTOTEST selected|UISCRIPT key|Exception"
 ui waitfor backdrop
@@ -28,7 +28,7 @@ ui shot mission-browser-keys-end-closed
 ui key up
 ui wait 300
 ui selected missions
-ui choose [+] Testing (0 / 12 completed)
+ui choose [+] Testing (*
 ui wait 600
 ui key down
 ui wait 300
