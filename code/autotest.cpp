@@ -1903,7 +1903,7 @@ static void Randommap_Step(StepType const &)
 
 
 /// <summary>
-/// Finds the house a script names: "player", a spawn name, country name or IniName (an underscore stands for a space), or #n for the house at position n.
+/// Finds the house a script names: "player", a spawn name, country name or IniName, or #n for the house at position n. A name with a real underscore such as RU_Forces matches first; otherwise an underscore stands for a space.
 /// </summary>
 /// <param name="name">The name as the script writes it.</param>
 /// <returns>Returns the house, or NULL when no house has that name.</returns>
@@ -1912,19 +1912,29 @@ static HouseClass * Named_House(std::string name)
 	if (stricmp(name.c_str(), "player") == 0) {
 		return(PlayerPtr);
 	}
-	std::replace(name.begin(), name.end(), '_', ' ');
 	if (!name.empty() && name[0] == '#') {
 		int const position = std::atoi(name.c_str() + 1);
 		return(position >= 0 && position < Houses.Count() ? Houses[position] : NULL);
 	}
-	HouseClass * owner = House_From_Name(name.c_str());
-	// A skirmish's computer players are found by their names in the lobby, such as "Medium AI".
-	for (int index = 0; owner == NULL && index < Houses.Count(); index++) {
-		if (stricmp(Houses[index]->IniName, name.c_str()) == 0) {
-			owner = Houses[index];
+	std::string spaced = name;
+	std::replace(spaced.begin(), spaced.end(), '_', ' ');
+	for (int pass = 0; pass < 2; pass++) {
+		std::string const & wanted = pass == 0 ? name : spaced;
+		if (pass == 1 && spaced == name) {
+			break;
+		}
+		HouseClass * owner = House_From_Name(wanted.c_str());
+		// A skirmish's computer players are found by their names in the lobby, such as "Medium AI".
+		for (int index = 0; owner == NULL && index < Houses.Count(); index++) {
+			if (stricmp(Houses[index]->IniName, wanted.c_str()) == 0) {
+				owner = Houses[index];
+			}
+		}
+		if (owner != NULL) {
+			return(owner);
 		}
 	}
-	return(owner);
+	return(NULL);
 }
 
 
