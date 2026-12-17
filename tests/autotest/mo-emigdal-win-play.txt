@@ -1,0 +1,185 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent100 -Script src-agent100/tests/autotest/mo-emigdal-win-play.txt -Mods MentalOmega -Map EMIGDAL.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Filter "AUTOTEST   action|AUTOTEST message|AUTOTEST game over|trigger fired frame [0-9]+: (E_E_3__|01004149|01004625|01002732)|Exception"
+; Needs the Mental Omega files in game\Mods\MentalOmega. Plays Epsilon 24: Babel (EMIGDAL) from the start with real orders.
+; Forced: DebugInvulnerable until Ob5 ends (the Infiltrators die to the base defences in Ob5 and Libra dies at once to the Chrono Tanks);
+; `kill CHRTNK` every 60 frames in Ob2 (a Chrono Tank erases Libra in about ten frames); `setlocal 24 1` for the Ob4 Paradox hit;
+; `kill GAWEAT` for the Ob5 Weather Controller; `own INTRUDERX1` beside the second and third Conductors (their puzzle rooms are not played).
+; Real orders: Libra walk, the Ob5 infiltrations, the Ob6 symmetry puzzle (Infiltrators hit the circuits), the two control panels,
+; the Shadow Ring deploy, the Warp Circuit grid and the first Conductor.
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+5640 kill CHRTNK
+5641 select LIBRA
+5643 move LIBRA 188 219
+5700 kill CHRTNK
+5701 select LIBRA
+5703 move LIBRA 188 219
+5760 kill CHRTNK
+5761 select LIBRA
+5763 move LIBRA 188 219
+5820 kill CHRTNK
+5821 select LIBRA
+5823 move LIBRA 188 219
+5880 kill CHRTNK
+5881 select LIBRA
+5883 move LIBRA 188 219
+5940 kill CHRTNK
+5941 select LIBRA
+5943 move LIBRA 188 219
+6000 kill CHRTNK
+6001 select LIBRA
+6003 move LIBRA 188 219
+6060 kill CHRTNK
+6061 select LIBRA
+6063 move LIBRA 188 219
+6120 kill CHRTNK
+6121 select LIBRA
+6123 move LIBRA 188 219
+6180 kill CHRTNK
+6181 select LIBRA
+6183 move LIBRA 188 219
+6240 kill CHRTNK
+6241 select LIBRA
+6243 move LIBRA 188 219
+6300 kill CHRTNK
+6301 select LIBRA
+6303 move LIBRA 188 219
+6360 kill CHRTNK
+6361 select LIBRA
+6363 move LIBRA 188 219
+6420 kill CHRTNK
+6421 select LIBRA
+6423 move LIBRA 188 219
+6480 kill CHRTNK
+6481 select LIBRA
+6483 move LIBRA 188 219
+6540 kill CHRTNK
+6541 select LIBRA
+6543 move LIBRA 188 219
+6600 kill CHRTNK
+6601 select LIBRA
+6603 move LIBRA 188 219
+6660 kill CHRTNK
+6661 select LIBRA
+6663 move LIBRA 188 219
+6720 kill CHRTNK
+6721 select LIBRA
+6723 move LIBRA 188 219
+6780 kill CHRTNK
+6781 select LIBRA
+6783 move LIBRA 188 219
+6840 kill CHRTNK
+6841 select LIBRA
+6843 move LIBRA 188 219
+6900 kill CHRTNK
+6901 select LIBRA
+6903 move LIBRA 188 219
+6960 kill CHRTNK
+6961 select LIBRA
+6963 move LIBRA 188 219
+7020 kill CHRTNK
+7021 select LIBRA
+7023 move LIBRA 188 219
+7080 kill CHRTNK
+7081 select LIBRA
+7083 move LIBRA 188 219
+7140 kill CHRTNK
+7141 select LIBRA
+7143 move LIBRA 188 219
+7200 kill CHRTNK
+7201 select LIBRA
+7203 move LIBRA 188 219
+7260 kill CHRTNK
+7261 select LIBRA
+7263 move LIBRA 188 219
+7320 kill CHRTNK
+7321 select LIBRA
+7323 move LIBRA 188 219
+7380 kill CHRTNK
+7381 select LIBRA
+7383 move LIBRA 188 219
+7440 kill CHRTNK
+7441 select LIBRA
+7443 move LIBRA 188 219
+7500 kill CHRTNK
+7501 select LIBRA
+7503 move LIBRA 188 219
+7560 kill CHRTNK
+7561 select LIBRA
+7563 move LIBRA 188 219
+7620 kill CHRTNK
+7621 select LIBRA
+7623 move LIBRA 188 219
+7680 kill CHRTNK
+7681 select LIBRA
+7683 move LIBRA 188 219
+7740 kill CHRTNK
+7741 select LIBRA
+7743 move LIBRA 188 219
+7800 kill CHRTNK
+7801 select LIBRA
+7803 move LIBRA 188 219
+7860 kill CHRTNK
+7861 select LIBRA
+7863 move LIBRA 188 219
+7920 kill CHRTNK
+7921 select LIBRA
+7923 move LIBRA 188 219
+7980 kill CHRTNK
+7981 select LIBRA
+7983 move LIBRA 188 219
+8040 kill CHRTNK
+8041 select LIBRA
+8043 move LIBRA 188 219
+8100 kill CHRTNK
+8101 select LIBRA
+8103 move LIBRA 188 219
+8160 kill CHRTNK
+8161 select LIBRA
+8163 move LIBRA 188 219
+8220 kill CHRTNK
+8221 select LIBRA
+8223 move LIBRA 188 219
+8280 kill CHRTNK
+8281 select LIBRA
+8283 move LIBRA 188 219
+22900 setlocal 24 1
+37600 capture INTRUDER 115 241 1
+37610 waittrigger 01002836 6000
+37620 capture INTRUDER 95 256 1
+37630 waittrigger 01002831 6000
+37640 capture INTRUDER 130 310 1
+37650 waittrigger 01002841 6000
+47650 command DebugInvulnerable
+47700 kill GAWEAT
+47710 waittrigger S_I_3__ 15000
+50328 clickon INTRUDERX1 357 217
+50328 clickon INTRUDERX2 365 213
+50328 clickon INTRUDERX3 369 213
+50728 clickon INTRUDERX1 357 217
+50728 clickon INTRUDERX2 365 213
+50728 clickon INTRUDERX3 369 213
+51128 clickon INTRUDERX1 361 213
+51128 clickon INTRUDERX2 365 209
+51128 clickon INTRUDERX3 369 209
+51528 clickon INTRUDERX1 361 213
+51528 clickon INTRUDERX2 365 209
+51528 clickon INTRUDERX3 369 209
+52118 move INTRUDERX2 322 210
+52118 move INTRUDERX3 342 148
+53418 capture INTRUDERX1 307 164 1
+55118 move INTRUDERX2 283 124
+55718 select INTRUDERX2
+55719 command DeployObject
+55758 move INTRUDERX2 283 124
+57318 clickon INTRUDERX2 281 122
+57818 clickon INTRUDERX2 281 130
+58318 clickon INTRUDERX2 285 126
+58818 clickon INTRUDERX2 289 122
+59318 clickon INTRUDERX2 289 130
+60018 own INTRUDERX1 234 125
+60068 capture INTRUDERX1 232 123 1
+60518 own INTRUDERX1 188 61
+60568 capture INTRUDERX1 186 59 1
+61918 where STARDUSTB
+61928 quit
