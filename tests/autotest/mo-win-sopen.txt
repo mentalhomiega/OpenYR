@@ -1,4 +1,4 @@
-; Mental Omega Soviet 08: Open Season (Volkov evacuation) (SOPEN) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Mental Omega Soviet 10: The Lunatic (SOPEN) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sopen.txt -Mods MentalOmega -Map SOPEN.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
 ; Expected: game over: won from [OBJ2C]/3.Win

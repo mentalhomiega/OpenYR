@@ -1,0 +1,822 @@
+; Mental Omega Soviet 13: The Raven (SRAVEN) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sraven.txt -Mods MentalOmega -Map SRAVEN.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [Ending] 9. FIN
+; forced-win script for SRAVEN, generated from the trigger chain
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000523 4000
+;; r0 01000142 cell PLAYER_ENTERED  at 110,147
+10 own E1 110 147
+;; r0 01000906 destroy tagged NARADR at 103,157
+40 killtag 01000907
+;; r0 01000906 destroy tagged NADRON at 109,165
+70 killtag 01000907
+;; r0 01000906 destroy tagged NAFLAK at 115,157
+100 killtag 01000907
+;; r0 01000906 destroy tagged TESLA at 114,156
+130 killtag 01000907
+;; r0 01000906 destroy tagged NAPOWR at 110,156
+160 killtag 01000907
+;; r0 01000906 destroy tagged NAPOWR at 112,170
+190 killtag 01000907
+;; r0 01000906 destroy tagged TESLA at 107,156
+220 killtag 01000907
+;; r0 01000906 destroy tagged NAPOWR at 110,159
+250 killtag 01000907
+;; r0 01000906 destroy tagged NAPOWR at 103,162
+280 killtag 01000907
+;; r0 01000906 destroy tagged E1 at 116,157
+310 killtag 01000907
+;; r0 01000906 destroy tagged E1 at 116,156
+340 killtag 01000907
+;; r0 01000906 destroy tagged GGI at 106,157
+370 killtag 01000907
+;; r0 01000906 destroy tagged GGI at 113,156
+400 killtag 01000907
+;; r0 01000906 destroy tagged E1 at 113,156
+430 killtag 01000907
+;; r0 01000906 destroy tagged GGI at 116,157
+460 killtag 01000907
+;; r0 01000906 destroy tagged E1 at 108,156
+490 killtag 01000907
+;; r0 01000906 destroy tagged E1 at 108,156
+520 killtag 01000907
+;; r0 01000906 destroy tagged E1 at 116,156
+550 killtag 01000907
+;; r0 01000906 destroy tagged ENFO at 108,157
+580 killtag 01000907
+;; r0 01000906 destroy tagged ENFO at 113,157
+610 killtag 01000907
+;; r0 01000906 destroy tagged ENFO at 116,158
+640 killtag 01000907
+;; r0 01000906 destroy tagged ENFO at 117,157
+670 killtag 01000907
+;; r0 01000906 destroy tagged RIOT at 117,158
+700 killtag 01000907
+;; r0 01000906 destroy tagged RIOT at 109,157
+730 killtag 01000907
+;; r0 01000767 no factories UnitedStates
+760 killhouse UnitedStates 1
+;; r0 01000769 no factories Europeans
+790 killhouse Europeans 1
+;; r0 01000771 no factories Pacific
+820 killhouse Pacific 1
+;; r0 01000978 no factories UnitedStates2
+850 killhouse UnitedStates2 1
+
+1080 own E1 110 147
+
+1110 killtag 01000907
+
+1140 killtag 01000907
+
+1170 killtag 01000907
+
+1200 killtag 01000907
+
+1230 killtag 01000907
+
+1260 killtag 01000907
+
+1290 killtag 01000907
+
+1320 killtag 01000907
+
+1350 killtag 01000907
+
+1380 killtag 01000907
+
+1410 killtag 01000907
+
+1440 killtag 01000907
+
+1470 killtag 01000907
+
+1500 killtag 01000907
+
+1530 killtag 01000907
+
+1560 killtag 01000907
+
+1590 killtag 01000907
+
+1620 killtag 01000907
+
+1650 killtag 01000907
+
+1680 killtag 01000907
+
+1710 killtag 01000907
+
+1740 killtag 01000907
+
+1770 killtag 01000907
+
+1800 killtag 01000907
+
+1830 killhouse UnitedStates 1
+
+1860 killhouse Europeans 1
+
+1890 killhouse Pacific 1
+
+1920 killhouse UnitedStates2 1
+
+2150 own E1 110 147
+
+2180 killtag 01000907
+
+2210 killtag 01000907
+
+2240 killtag 01000907
+
+2270 killtag 01000907
+
+2300 killtag 01000907
+
+2330 killtag 01000907
+
+2360 killtag 01000907
+
+2390 killtag 01000907
+
+2420 killtag 01000907
+
+2450 killtag 01000907
+
+2480 killtag 01000907
+
+2510 killtag 01000907
+
+2540 killtag 01000907
+
+2570 killtag 01000907
+
+2600 killtag 01000907
+
+2630 killtag 01000907
+
+2660 killtag 01000907
+
+2690 killtag 01000907
+
+2720 killtag 01000907
+
+2750 killtag 01000907
+
+2780 killtag 01000907
+
+2810 killtag 01000907
+
+2840 killtag 01000907
+
+2870 killtag 01000907
+
+2900 killhouse UnitedStates 1
+
+2930 killhouse Europeans 1
+
+2960 killhouse Pacific 1
+
+2990 killhouse UnitedStates2 1
+
+3220 own E1 110 147
+
+3250 killtag 01000907
+
+3280 killtag 01000907
+
+3310 killtag 01000907
+
+3340 killtag 01000907
+
+3370 killtag 01000907
+
+3400 killtag 01000907
+
+3430 killtag 01000907
+
+3460 killtag 01000907
+
+3490 killtag 01000907
+
+3520 killtag 01000907
+
+3550 killtag 01000907
+
+3580 killtag 01000907
+
+3610 killtag 01000907
+
+3640 killtag 01000907
+
+3670 killtag 01000907
+
+3700 killtag 01000907
+
+3730 killtag 01000907
+
+3760 killtag 01000907
+
+3790 killtag 01000907
+
+3820 killtag 01000907
+
+3850 killtag 01000907
+
+3880 killtag 01000907
+
+3910 killtag 01000907
+
+3940 killtag 01000907
+
+3970 killhouse UnitedStates 1
+
+4000 killhouse Europeans 1
+
+4030 killhouse Pacific 1
+
+4060 killhouse UnitedStates2 1
+
+4290 own E1 110 147
+
+4320 killtag 01000907
+
+4350 killtag 01000907
+
+4380 killtag 01000907
+
+4410 killtag 01000907
+
+4440 killtag 01000907
+
+4470 killtag 01000907
+
+4500 killtag 01000907
+
+4530 killtag 01000907
+
+4560 killtag 01000907
+
+4590 killtag 01000907
+
+4620 killtag 01000907
+
+4650 killtag 01000907
+
+4680 killtag 01000907
+
+4710 killtag 01000907
+
+4740 killtag 01000907
+
+4770 killtag 01000907
+
+4800 killtag 01000907
+
+4830 killtag 01000907
+
+4860 killtag 01000907
+
+4890 killtag 01000907
+
+4920 killtag 01000907
+
+4950 killtag 01000907
+
+4980 killtag 01000907
+
+5010 killtag 01000907
+
+5040 killhouse UnitedStates 1
+
+5070 killhouse Europeans 1
+
+5100 killhouse Pacific 1
+
+5130 killhouse UnitedStates2 1
+
+5360 own E1 110 147
+
+5390 killtag 01000907
+
+5420 killtag 01000907
+
+5450 killtag 01000907
+
+5480 killtag 01000907
+
+5510 killtag 01000907
+
+5540 killtag 01000907
+
+5570 killtag 01000907
+
+5600 killtag 01000907
+
+5630 killtag 01000907
+
+5660 killtag 01000907
+
+5690 killtag 01000907
+
+5720 killtag 01000907
+
+5750 killtag 01000907
+
+5780 killtag 01000907
+
+5810 killtag 01000907
+
+5840 killtag 01000907
+
+5870 killtag 01000907
+
+5900 killtag 01000907
+
+5930 killtag 01000907
+
+5960 killtag 01000907
+
+5990 killtag 01000907
+
+6020 killtag 01000907
+
+6050 killtag 01000907
+
+6080 killtag 01000907
+
+6110 killhouse UnitedStates 1
+
+6140 killhouse Europeans 1
+
+6170 killhouse Pacific 1
+
+6200 killhouse UnitedStates2 1
+
+6430 own E1 110 147
+
+6460 killtag 01000907
+
+6490 killtag 01000907
+
+6520 killtag 01000907
+
+6550 killtag 01000907
+
+6580 killtag 01000907
+
+6610 killtag 01000907
+
+6640 killtag 01000907
+
+6670 killtag 01000907
+
+6700 killtag 01000907
+
+6730 killtag 01000907
+
+6760 killtag 01000907
+
+6790 killtag 01000907
+
+6820 killtag 01000907
+
+6850 killtag 01000907
+
+6880 killtag 01000907
+
+6910 killtag 01000907
+
+6940 killtag 01000907
+
+6970 killtag 01000907
+
+7000 killtag 01000907
+
+7030 killtag 01000907
+
+7060 killtag 01000907
+
+7090 killtag 01000907
+
+7120 killtag 01000907
+
+7150 killtag 01000907
+
+7180 killhouse UnitedStates 1
+
+7210 killhouse Europeans 1
+
+7240 killhouse Pacific 1
+
+7270 killhouse UnitedStates2 1
+
+7500 own E1 110 147
+
+7530 killtag 01000907
+
+7560 killtag 01000907
+
+7590 killtag 01000907
+
+7620 killtag 01000907
+
+7650 killtag 01000907
+
+7680 killtag 01000907
+
+7710 killtag 01000907
+
+7740 killtag 01000907
+
+7770 killtag 01000907
+
+7800 killtag 01000907
+
+7830 killtag 01000907
+
+7860 killtag 01000907
+
+7890 killtag 01000907
+
+7920 killtag 01000907
+
+7950 killtag 01000907
+
+7980 killtag 01000907
+
+8010 killtag 01000907
+
+8040 killtag 01000907
+
+8070 killtag 01000907
+
+8100 killtag 01000907
+
+8130 killtag 01000907
+
+8160 killtag 01000907
+
+8190 killtag 01000907
+
+8220 killtag 01000907
+
+8250 killhouse UnitedStates 1
+
+8280 killhouse Europeans 1
+
+8310 killhouse Pacific 1
+
+8340 killhouse UnitedStates2 1
+
+8570 own E1 110 147
+
+8600 killtag 01000907
+
+8630 killtag 01000907
+
+8660 killtag 01000907
+
+8690 killtag 01000907
+
+8720 killtag 01000907
+
+8750 killtag 01000907
+
+8780 killtag 01000907
+
+8810 killtag 01000907
+
+8840 killtag 01000907
+
+8870 killtag 01000907
+
+8900 killtag 01000907
+
+8930 killtag 01000907
+
+8960 killtag 01000907
+
+8990 killtag 01000907
+
+9020 killtag 01000907
+
+9050 killtag 01000907
+
+9080 killtag 01000907
+
+9110 killtag 01000907
+
+9140 killtag 01000907
+
+9170 killtag 01000907
+
+9200 killtag 01000907
+
+9230 killtag 01000907
+
+9260 killtag 01000907
+
+9290 killtag 01000907
+
+9320 killhouse UnitedStates 1
+
+9350 killhouse Europeans 1
+
+9380 killhouse Pacific 1
+
+9410 killhouse UnitedStates2 1
+
+9640 own E1 110 147
+
+9670 killtag 01000907
+
+9700 killtag 01000907
+
+9730 killtag 01000907
+
+9760 killtag 01000907
+
+9790 killtag 01000907
+
+9820 killtag 01000907
+
+9850 killtag 01000907
+
+9880 killtag 01000907
+
+9910 killtag 01000907
+
+9940 killtag 01000907
+
+9970 killtag 01000907
+
+10000 killtag 01000907
+
+10030 killtag 01000907
+
+10060 killtag 01000907
+
+10090 killtag 01000907
+
+10120 killtag 01000907
+
+10150 killtag 01000907
+
+10180 killtag 01000907
+
+10210 killtag 01000907
+
+10240 killtag 01000907
+
+10270 killtag 01000907
+
+10300 killtag 01000907
+
+10330 killtag 01000907
+
+10360 killtag 01000907
+
+10390 killhouse UnitedStates 1
+
+10420 killhouse Europeans 1
+
+10450 killhouse Pacific 1
+
+10480 killhouse UnitedStates2 1
+
+10710 own E1 110 147
+
+10740 killtag 01000907
+
+10770 killtag 01000907
+
+10800 killtag 01000907
+
+10830 killtag 01000907
+
+10860 killtag 01000907
+
+10890 killtag 01000907
+
+10920 killtag 01000907
+
+10950 killtag 01000907
+
+10980 killtag 01000907
+
+11010 killtag 01000907
+
+11040 killtag 01000907
+
+11070 killtag 01000907
+
+11100 killtag 01000907
+
+11130 killtag 01000907
+
+11160 killtag 01000907
+
+11190 killtag 01000907
+
+11220 killtag 01000907
+
+11250 killtag 01000907
+
+11280 killtag 01000907
+
+11310 killtag 01000907
+
+11340 killtag 01000907
+
+11370 killtag 01000907
+
+11400 killtag 01000907
+
+11430 killtag 01000907
+
+11460 killhouse UnitedStates 1
+
+11490 killhouse Europeans 1
+
+11520 killhouse Pacific 1
+
+11550 killhouse UnitedStates2 1
+
+11780 own E1 110 147
+
+11810 killtag 01000907
+
+11840 killtag 01000907
+
+11870 killtag 01000907
+
+11900 killtag 01000907
+
+11930 killtag 01000907
+
+11960 killtag 01000907
+
+11990 killtag 01000907
+
+12020 killtag 01000907
+
+12050 killtag 01000907
+
+12080 killtag 01000907
+
+12110 killtag 01000907
+
+12140 killtag 01000907
+
+12170 killtag 01000907
+
+12200 killtag 01000907
+
+12230 killtag 01000907
+
+12260 killtag 01000907
+
+12290 killtag 01000907
+
+12320 killtag 01000907
+
+12350 killtag 01000907
+
+12380 killtag 01000907
+
+12410 killtag 01000907
+
+12440 killtag 01000907
+
+12470 killtag 01000907
+
+12500 killtag 01000907
+
+12530 killhouse UnitedStates 1
+
+12560 killhouse Europeans 1
+
+12590 killhouse Pacific 1
+
+12620 killhouse UnitedStates2 1
+
+12850 own E1 110 147
+
+12880 killtag 01000907
+
+12910 killtag 01000907
+
+12940 killtag 01000907
+
+12970 killtag 01000907
+
+13000 killtag 01000907
+
+13030 killtag 01000907
+
+13060 killtag 01000907
+
+13090 killtag 01000907
+
+13120 killtag 01000907
+
+13150 killtag 01000907
+
+13180 killtag 01000907
+
+13210 killtag 01000907
+
+13240 killtag 01000907
+
+13270 killtag 01000907
+
+13300 killtag 01000907
+
+13330 killtag 01000907
+
+13360 killtag 01000907
+
+13390 killtag 01000907
+
+13420 killtag 01000907
+
+13450 killtag 01000907
+
+13480 killtag 01000907
+
+13510 killtag 01000907
+
+13540 killtag 01000907
+
+13570 killtag 01000907
+
+13600 killhouse UnitedStates 1
+
+13630 killhouse Europeans 1
+
+13660 killhouse Pacific 1
+
+13690 killhouse UnitedStates2 1
+
+13920 own E1 110 147
+
+13950 killtag 01000907
+
+13980 killtag 01000907
+
+14010 killtag 01000907
+
+14040 killtag 01000907
+
+14070 killtag 01000907
+
+14100 killtag 01000907
+
+14130 killtag 01000907
+
+14160 killtag 01000907
+
+14190 killtag 01000907
+
+14220 killtag 01000907
+
+14250 killtag 01000907
+
+14280 killtag 01000907
+
+14310 killtag 01000907
+
+14340 killtag 01000907
+
+14370 killtag 01000907
+
+14400 killtag 01000907
+
+14430 killtag 01000907
+
+14460 killtag 01000907
+
+14490 killtag 01000907
+
+14520 killtag 01000907
+
+14550 killtag 01000907
+
+14580 killtag 01000907
+
+14610 killtag 01000907
+
+14640 killtag 01000907
+
+14670 killhouse UnitedStates 1
+
+14700 killhouse Europeans 1
+
+14730 killhouse Pacific 1
+
+14760 killhouse UnitedStates2 1
+14990 waittrigger 01000689 1500
+300 quit

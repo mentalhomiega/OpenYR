@@ -1,0 +1,766 @@
+; Mental Omega Special Ops: Dawnbreaker (SDAWN) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sdawn.txt -Mods MentalOmega -Map SDAWN.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from 4-Win Victory
+; forced-win script for SDAWN, generated from the trigger chain
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000046 4000
+;; r0 01000006 no factories Chinese
+10 killhouse Chinese 1
+;; r0 01000006 destroy NAINDP
+40 kill NAINDP
+;; r0 01000006 destroy NAMISL
+70 kill NAMISL
+;; r0 01000006 destroy NARADR
+100 kill NARADR
+;; r0 01000006 destroy NAPRIS
+130 kill NAPRIS
+;; r0 01000006 destroy NANRCT
+160 kill NANRCT
+;; r0 01000656 no factories PsiCorps
+190 killhouse PsiCorps 1
+;; r0 01000656 destroy YAPSIS
+220 kill YAPSIS
+;; r0 01000656 destroy YATECH
+250 kill YATECH
+;; r0 01000656 destroy NACLON
+280 kill NACLON
+;; r0 01000656 destroy YAPPET
+310 kill YAPPET
+;; r0 01000656 destroy NANRCT
+340 kill NANRCT
+;; r0 01000656 destroy YAVULT
+370 kill YAVULT
+;; r0 01000656 destroy YAGNTC
+400 kill YAGNTC
+;; r0 01000658 no factories PsiCorps1
+430 killhouse PsiCorps1 1
+;; r0 01000658 destroy YAPSIS
+460 kill YAPSIS
+;; r0 01000658 destroy YATECH
+490 kill YATECH
+;; r0 01000658 destroy NACLON
+520 kill NACLON
+;; r0 01000658 destroy YAVULT
+550 kill YAVULT
+;; r0 01000658 destroy YACXST
+580 kill YACXST
+;; r0 01000658 destroy NANRCT
+610 kill NANRCT
+;; r0 01000660 no factories PsiCorps2
+640 killhouse PsiCorps2 1
+;; r0 01000660 destroy YAPSIS
+670 kill YAPSIS
+;; r0 01000660 destroy YATECH
+700 kill YATECH
+;; r0 01000660 destroy NACLON
+730 kill NACLON
+;; r0 01000660 destroy YAVULT
+760 kill YAVULT
+;; r0 01000660 destroy YACXST
+790 kill YACXST
+
+1020 killhouse Chinese 1
+
+1050 kill NAINDP
+
+1080 kill NAMISL
+
+1110 kill NARADR
+
+1140 kill NAPRIS
+
+1170 kill NANRCT
+
+1200 killhouse PsiCorps 1
+
+1230 kill YAPSIS
+
+1260 kill YATECH
+
+1290 kill NACLON
+
+1320 kill YAPPET
+
+1350 kill NANRCT
+
+1380 kill YAVULT
+
+1410 kill YAGNTC
+
+1440 killhouse PsiCorps1 1
+
+1470 kill YAPSIS
+
+1500 kill YATECH
+
+1530 kill NACLON
+
+1560 kill YAVULT
+
+1590 kill YACXST
+
+1620 kill NANRCT
+
+1650 killhouse PsiCorps2 1
+
+1680 kill YAPSIS
+
+1710 kill YATECH
+
+1740 kill NACLON
+
+1770 kill YAVULT
+
+1800 kill YACXST
+
+2030 killhouse Chinese 1
+
+2060 kill NAINDP
+
+2090 kill NAMISL
+
+2120 kill NARADR
+
+2150 kill NAPRIS
+
+2180 kill NANRCT
+
+2210 killhouse PsiCorps 1
+
+2240 kill YAPSIS
+
+2270 kill YATECH
+
+2300 kill NACLON
+
+2330 kill YAPPET
+
+2360 kill NANRCT
+
+2390 kill YAVULT
+
+2420 kill YAGNTC
+
+2450 killhouse PsiCorps1 1
+
+2480 kill YAPSIS
+
+2510 kill YATECH
+
+2540 kill NACLON
+
+2570 kill YAVULT
+
+2600 kill YACXST
+
+2630 kill NANRCT
+
+2660 killhouse PsiCorps2 1
+
+2690 kill YAPSIS
+
+2720 kill YATECH
+
+2750 kill NACLON
+
+2780 kill YAVULT
+
+2810 kill YACXST
+
+3040 killhouse Chinese 1
+
+3070 kill NAINDP
+
+3100 kill NAMISL
+
+3130 kill NARADR
+
+3160 kill NAPRIS
+
+3190 kill NANRCT
+
+3220 killhouse PsiCorps 1
+
+3250 kill YAPSIS
+
+3280 kill YATECH
+
+3310 kill NACLON
+
+3340 kill YAPPET
+
+3370 kill NANRCT
+
+3400 kill YAVULT
+
+3430 kill YAGNTC
+
+3460 killhouse PsiCorps1 1
+
+3490 kill YAPSIS
+
+3520 kill YATECH
+
+3550 kill NACLON
+
+3580 kill YAVULT
+
+3610 kill YACXST
+
+3640 kill NANRCT
+
+3670 killhouse PsiCorps2 1
+
+3700 kill YAPSIS
+
+3730 kill YATECH
+
+3760 kill NACLON
+
+3790 kill YAVULT
+
+3820 kill YACXST
+
+4050 killhouse Chinese 1
+
+4080 kill NAINDP
+
+4110 kill NAMISL
+
+4140 kill NARADR
+
+4170 kill NAPRIS
+
+4200 kill NANRCT
+
+4230 killhouse PsiCorps 1
+
+4260 kill YAPSIS
+
+4290 kill YATECH
+
+4320 kill NACLON
+
+4350 kill YAPPET
+
+4380 kill NANRCT
+
+4410 kill YAVULT
+
+4440 kill YAGNTC
+
+4470 killhouse PsiCorps1 1
+
+4500 kill YAPSIS
+
+4530 kill YATECH
+
+4560 kill NACLON
+
+4590 kill YAVULT
+
+4620 kill YACXST
+
+4650 kill NANRCT
+
+4680 killhouse PsiCorps2 1
+
+4710 kill YAPSIS
+
+4740 kill YATECH
+
+4770 kill NACLON
+
+4800 kill YAVULT
+
+4830 kill YACXST
+
+5060 killhouse Chinese 1
+
+5090 kill NAINDP
+
+5120 kill NAMISL
+
+5150 kill NARADR
+
+5180 kill NAPRIS
+
+5210 kill NANRCT
+
+5240 killhouse PsiCorps 1
+
+5270 kill YAPSIS
+
+5300 kill YATECH
+
+5330 kill NACLON
+
+5360 kill YAPPET
+
+5390 kill NANRCT
+
+5420 kill YAVULT
+
+5450 kill YAGNTC
+
+5480 killhouse PsiCorps1 1
+
+5510 kill YAPSIS
+
+5540 kill YATECH
+
+5570 kill NACLON
+
+5600 kill YAVULT
+
+5630 kill YACXST
+
+5660 kill NANRCT
+
+5690 killhouse PsiCorps2 1
+
+5720 kill YAPSIS
+
+5750 kill YATECH
+
+5780 kill NACLON
+
+5810 kill YAVULT
+
+5840 kill YACXST
+
+6070 killhouse Chinese 1
+
+6100 kill NAINDP
+
+6130 kill NAMISL
+
+6160 kill NARADR
+
+6190 kill NAPRIS
+
+6220 kill NANRCT
+
+6250 killhouse PsiCorps 1
+
+6280 kill YAPSIS
+
+6310 kill YATECH
+
+6340 kill NACLON
+
+6370 kill YAPPET
+
+6400 kill NANRCT
+
+6430 kill YAVULT
+
+6460 kill YAGNTC
+
+6490 killhouse PsiCorps1 1
+
+6520 kill YAPSIS
+
+6550 kill YATECH
+
+6580 kill NACLON
+
+6610 kill YAVULT
+
+6640 kill YACXST
+
+6670 kill NANRCT
+
+6700 killhouse PsiCorps2 1
+
+6730 kill YAPSIS
+
+6760 kill YATECH
+
+6790 kill NACLON
+
+6820 kill YAVULT
+
+6850 kill YACXST
+
+7080 killhouse Chinese 1
+
+7110 kill NAINDP
+
+7140 kill NAMISL
+
+7170 kill NARADR
+
+7200 kill NAPRIS
+
+7230 kill NANRCT
+
+7260 killhouse PsiCorps 1
+
+7290 kill YAPSIS
+
+7320 kill YATECH
+
+7350 kill NACLON
+
+7380 kill YAPPET
+
+7410 kill NANRCT
+
+7440 kill YAVULT
+
+7470 kill YAGNTC
+
+7500 killhouse PsiCorps1 1
+
+7530 kill YAPSIS
+
+7560 kill YATECH
+
+7590 kill NACLON
+
+7620 kill YAVULT
+
+7650 kill YACXST
+
+7680 kill NANRCT
+
+7710 killhouse PsiCorps2 1
+
+7740 kill YAPSIS
+
+7770 kill YATECH
+
+7800 kill NACLON
+
+7830 kill YAVULT
+
+7860 kill YACXST
+
+8090 killhouse Chinese 1
+
+8120 kill NAINDP
+
+8150 kill NAMISL
+
+8180 kill NARADR
+
+8210 kill NAPRIS
+
+8240 kill NANRCT
+
+8270 killhouse PsiCorps 1
+
+8300 kill YAPSIS
+
+8330 kill YATECH
+
+8360 kill NACLON
+
+8390 kill YAPPET
+
+8420 kill NANRCT
+
+8450 kill YAVULT
+
+8480 kill YAGNTC
+
+8510 killhouse PsiCorps1 1
+
+8540 kill YAPSIS
+
+8570 kill YATECH
+
+8600 kill NACLON
+
+8630 kill YAVULT
+
+8660 kill YACXST
+
+8690 kill NANRCT
+
+8720 killhouse PsiCorps2 1
+
+8750 kill YAPSIS
+
+8780 kill YATECH
+
+8810 kill NACLON
+
+8840 kill YAVULT
+
+8870 kill YACXST
+
+9100 killhouse Chinese 1
+
+9130 kill NAINDP
+
+9160 kill NAMISL
+
+9190 kill NARADR
+
+9220 kill NAPRIS
+
+9250 kill NANRCT
+
+9280 killhouse PsiCorps 1
+
+9310 kill YAPSIS
+
+9340 kill YATECH
+
+9370 kill NACLON
+
+9400 kill YAPPET
+
+9430 kill NANRCT
+
+9460 kill YAVULT
+
+9490 kill YAGNTC
+
+9520 killhouse PsiCorps1 1
+
+9550 kill YAPSIS
+
+9580 kill YATECH
+
+9610 kill NACLON
+
+9640 kill YAVULT
+
+9670 kill YACXST
+
+9700 kill NANRCT
+
+9730 killhouse PsiCorps2 1
+
+9760 kill YAPSIS
+
+9790 kill YATECH
+
+9820 kill NACLON
+
+9850 kill YAVULT
+
+9880 kill YACXST
+
+10110 killhouse Chinese 1
+
+10140 kill NAINDP
+
+10170 kill NAMISL
+
+10200 kill NARADR
+
+10230 kill NAPRIS
+
+10260 kill NANRCT
+
+10290 killhouse PsiCorps 1
+
+10320 kill YAPSIS
+
+10350 kill YATECH
+
+10380 kill NACLON
+
+10410 kill YAPPET
+
+10440 kill NANRCT
+
+10470 kill YAVULT
+
+10500 kill YAGNTC
+
+10530 killhouse PsiCorps1 1
+
+10560 kill YAPSIS
+
+10590 kill YATECH
+
+10620 kill NACLON
+
+10650 kill YAVULT
+
+10680 kill YACXST
+
+10710 kill NANRCT
+
+10740 killhouse PsiCorps2 1
+
+10770 kill YAPSIS
+
+10800 kill YATECH
+
+10830 kill NACLON
+
+10860 kill YAVULT
+
+10890 kill YACXST
+
+11120 killhouse Chinese 1
+
+11150 kill NAINDP
+
+11180 kill NAMISL
+
+11210 kill NARADR
+
+11240 kill NAPRIS
+
+11270 kill NANRCT
+
+11300 killhouse PsiCorps 1
+
+11330 kill YAPSIS
+
+11360 kill YATECH
+
+11390 kill NACLON
+
+11420 kill YAPPET
+
+11450 kill NANRCT
+
+11480 kill YAVULT
+
+11510 kill YAGNTC
+
+11540 killhouse PsiCorps1 1
+
+11570 kill YAPSIS
+
+11600 kill YATECH
+
+11630 kill NACLON
+
+11660 kill YAVULT
+
+11690 kill YACXST
+
+11720 kill NANRCT
+
+11750 killhouse PsiCorps2 1
+
+11780 kill YAPSIS
+
+11810 kill YATECH
+
+11840 kill NACLON
+
+11870 kill YAVULT
+
+11900 kill YACXST
+
+12130 killhouse Chinese 1
+
+12160 kill NAINDP
+
+12190 kill NAMISL
+
+12220 kill NARADR
+
+12250 kill NAPRIS
+
+12280 kill NANRCT
+
+12310 killhouse PsiCorps 1
+
+12340 kill YAPSIS
+
+12370 kill YATECH
+
+12400 kill NACLON
+
+12430 kill YAPPET
+
+12460 kill NANRCT
+
+12490 kill YAVULT
+
+12520 kill YAGNTC
+
+12550 killhouse PsiCorps1 1
+
+12580 kill YAPSIS
+
+12610 kill YATECH
+
+12640 kill NACLON
+
+12670 kill YAVULT
+
+12700 kill YACXST
+
+12730 kill NANRCT
+
+12760 killhouse PsiCorps2 1
+
+12790 kill YAPSIS
+
+12820 kill YATECH
+
+12850 kill NACLON
+
+12880 kill YAVULT
+
+12910 kill YACXST
+
+13140 killhouse Chinese 1
+
+13170 kill NAINDP
+
+13200 kill NAMISL
+
+13230 kill NARADR
+
+13260 kill NAPRIS
+
+13290 kill NANRCT
+
+13320 killhouse PsiCorps 1
+
+13350 kill YAPSIS
+
+13380 kill YATECH
+
+13410 kill NACLON
+
+13440 kill YAPPET
+
+13470 kill NANRCT
+
+13500 kill YAVULT
+
+13530 kill YAGNTC
+
+13560 killhouse PsiCorps1 1
+
+13590 kill YAPSIS
+
+13620 kill YATECH
+
+13650 kill NACLON
+
+13680 kill YAVULT
+
+13710 kill YACXST
+
+13740 kill NANRCT
+
+13770 killhouse PsiCorps2 1
+
+13800 kill YAPSIS
+
+13830 kill YATECH
+
+13860 kill NACLON
+
+13890 kill YAVULT
+
+13920 kill YACXST
+14150 waittrigger 01000598 1500
+300 quit

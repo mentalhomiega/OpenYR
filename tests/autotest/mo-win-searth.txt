@@ -1,0 +1,292 @@
+; Mental Omega Soviet 22: Earthrise (SEARTH) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-searth.txt -Mods MentalOmega -Map SEARTH.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [WIN]/3. End Scenario
+; forced-win script for SEARTH, generated from the trigger chain
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000058 4000
+;; r0 01000349 no factories PsiCorps
+10 killhouse PsiCorps 1
+;; r0 01000349 destroy YAVULT
+40 kill YAVULT
+;; r0 01000349 destroy YAPSIS
+70 kill YAPSIS
+;; r0 01000349 destroy YATECH
+100 kill YATECH
+;; r0 01000349 destroy YACOMD
+130 kill YACOMD
+;; r0 01000349 destroy NACLON
+160 kill NACLON
+;; r0 01000349 destroy YAPPET
+190 kill YAPPET
+;; r0 01000349 destroy NANRCT
+220 kill NANRCT
+;; r0 01000349 destroy YAROCK
+250 kill YAROCK
+;; r0 01000311 destroy house Guild2
+280 killhouse Guild2 0
+;; r0 01000315 own YAROCK
+;; r0 01000315 UNHANDLED capture_asset TECHTYPE_EXISTS YAROCK  at -1,-1
+
+510 killhouse PsiCorps 1
+
+540 kill YAVULT
+
+570 kill YAPSIS
+
+600 kill YATECH
+
+630 kill YACOMD
+
+660 kill NACLON
+
+690 kill YAPPET
+
+720 kill NANRCT
+
+750 kill YAROCK
+
+780 killhouse Guild2 0
+
+1010 killhouse PsiCorps 1
+
+1040 kill YAVULT
+
+1070 kill YAPSIS
+
+1100 kill YATECH
+
+1130 kill YACOMD
+
+1160 kill NACLON
+
+1190 kill YAPPET
+
+1220 kill NANRCT
+
+1250 kill YAROCK
+
+1280 killhouse Guild2 0
+
+1510 killhouse PsiCorps 1
+
+1540 kill YAVULT
+
+1570 kill YAPSIS
+
+1600 kill YATECH
+
+1630 kill YACOMD
+
+1660 kill NACLON
+
+1690 kill YAPPET
+
+1720 kill NANRCT
+
+1750 kill YAROCK
+
+1780 killhouse Guild2 0
+
+2010 killhouse PsiCorps 1
+
+2040 kill YAVULT
+
+2070 kill YAPSIS
+
+2100 kill YATECH
+
+2130 kill YACOMD
+
+2160 kill NACLON
+
+2190 kill YAPPET
+
+2220 kill NANRCT
+
+2250 kill YAROCK
+
+2280 killhouse Guild2 0
+
+2510 killhouse PsiCorps 1
+
+2540 kill YAVULT
+
+2570 kill YAPSIS
+
+2600 kill YATECH
+
+2630 kill YACOMD
+
+2660 kill NACLON
+
+2690 kill YAPPET
+
+2720 kill NANRCT
+
+2750 kill YAROCK
+
+2780 killhouse Guild2 0
+
+3010 killhouse PsiCorps 1
+
+3040 kill YAVULT
+
+3070 kill YAPSIS
+
+3100 kill YATECH
+
+3130 kill YACOMD
+
+3160 kill NACLON
+
+3190 kill YAPPET
+
+3220 kill NANRCT
+
+3250 kill YAROCK
+
+3280 killhouse Guild2 0
+
+3510 killhouse PsiCorps 1
+
+3540 kill YAVULT
+
+3570 kill YAPSIS
+
+3600 kill YATECH
+
+3630 kill YACOMD
+
+3660 kill NACLON
+
+3690 kill YAPPET
+
+3720 kill NANRCT
+
+3750 kill YAROCK
+
+3780 killhouse Guild2 0
+
+4010 killhouse PsiCorps 1
+
+4040 kill YAVULT
+
+4070 kill YAPSIS
+
+4100 kill YATECH
+
+4130 kill YACOMD
+
+4160 kill NACLON
+
+4190 kill YAPPET
+
+4220 kill NANRCT
+
+4250 kill YAROCK
+
+4280 killhouse Guild2 0
+
+4510 killhouse PsiCorps 1
+
+4540 kill YAVULT
+
+4570 kill YAPSIS
+
+4600 kill YATECH
+
+4630 kill YACOMD
+
+4660 kill NACLON
+
+4690 kill YAPPET
+
+4720 kill NANRCT
+
+4750 kill YAROCK
+
+4780 killhouse Guild2 0
+
+5010 killhouse PsiCorps 1
+
+5040 kill YAVULT
+
+5070 kill YAPSIS
+
+5100 kill YATECH
+
+5130 kill YACOMD
+
+5160 kill NACLON
+
+5190 kill YAPPET
+
+5220 kill NANRCT
+
+5250 kill YAROCK
+
+5280 killhouse Guild2 0
+
+5510 killhouse PsiCorps 1
+
+5540 kill YAVULT
+
+5570 kill YAPSIS
+
+5600 kill YATECH
+
+5630 kill YACOMD
+
+5660 kill NACLON
+
+5690 kill YAPPET
+
+5720 kill NANRCT
+
+5750 kill YAROCK
+
+5780 killhouse Guild2 0
+
+6010 killhouse PsiCorps 1
+
+6040 kill YAVULT
+
+6070 kill YAPSIS
+
+6100 kill YATECH
+
+6130 kill YACOMD
+
+6160 kill NACLON
+
+6190 kill YAPPET
+
+6220 kill NANRCT
+
+6250 kill YAROCK
+
+6280 killhouse Guild2 0
+
+6510 killhouse PsiCorps 1
+
+6540 kill YAVULT
+
+6570 kill YAPSIS
+
+6600 kill YATECH
+
+6630 kill YACOMD
+
+6660 kill NACLON
+
+6690 kill YAPPET
+
+6720 kill NANRCT
+
+6750 kill YAROCK
+
+6780 killhouse Guild2 0
+7010 waittrigger 01000315 1500
+300 quit
