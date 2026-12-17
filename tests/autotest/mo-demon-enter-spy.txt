@@ -1,0 +1,12 @@
+; Mental Omega Allied Special Op: Digital Demon (ADEMON). Which order springs the assembly's tag (trigger 126, event PLAYER_ENTERED on CAKANE05)? A scientist the player owns, given `enter` at
+; the assembly, walks to its edge and drops to Guard when its Enter mission finds nothing to dock with (FootClass::Mission_Enter, 0x4D9290); no tag is sprung. A scientist of the Europeans
+; (PlayerControl, not the player's house) is not ordered by `enter` at all. `spy` (the capture order) walks in and infiltrates: trigger 126 is sprung at 2752.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-demon-enter-spy.txt -Mods MentalOmega -Map ADEMON.MAP -Campaign -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "AUTOTEST (enter|spy)|hutaction SSRV on|sprung 01000126|Exception|AUTOTEST quit"
+1 triggerlog 1
+2610 houseunit SSRV@#0 99 34
+2615 hutaction SSRV 100 32
+2640 enter SSRV 100 32
+2660 houseunit SSRV@#1 99 36
+2661 enter SSRV 100 32
+2700 spy SSRV 100 32
+2900 quit
