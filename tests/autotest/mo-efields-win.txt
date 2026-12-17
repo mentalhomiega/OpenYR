@@ -1,0 +1,64 @@
+; Mental Omega Epsilon 09 Killing Fields [EFIELDS]: the player's win by a scripted play.
+; Forced: the NASPOT watch towers, the Pacific house with the CAPP (objective 4) and the Latin structures destroyed without an attacker, the Riot Police, Latin, LC2 and LC3 units that hunt Rashidi killed in two sweeps (the escort an army would give), and two E1 placed beside the Rashidi building. Not forced: objectives 1 and 2, Rashidi's walk to the airfield, the plane's change of house, boarding (clickon: Enter) and the win by the lift-off fuse.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-efields-win.txt -Mods MentalOmega -Map EFIELDS.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 3643 by trigger 01000054 [Win]Escape Plane 5: Victory Fuse.
+; EFIELDS (Epsilon 09, Killing Fields): clickon needs the engine to order objects of the PlayerControl house RashidiPlayer (autotest fix in this commit series); a killhouse of the Latin units would also kill the CIVP plane, so the sweeps are by type. Script steps run on a clock that stops during waits, so the frames here are not game frames.
+1 triggerlog 1
+2 detaillog 0
+3 damagetrace RHAD
+500 kill NASPOTA
+500 kill NASPOTB
+500 kill NASPOTC
+500 kill NASPOTD
+500 kill NASPOTE
+500 kill NASPOTF
+500 kill NASPOTG
+500 kill NASPOTH
+500 kill NASPOTI
+500 kill NASPOTJ
+500 kill NASPOTK
+500 kill NASPOTL
+500 kill NASPOTM
+502 waittrigger 01000027 600
+504 waittrigger 01000366 1500
+1100 grantunit E1 36 100
+1101 grantunit E1 36 101
+1131 planmove E1 38 102
+1132 waittrigger 01000049 1500
+1700 killhouse Pacific_House 0
+1700 kill CAPP
+1701 killhouse Latin_House 1
+1702 move RHAD 75 112
+1750 kill SHK
+1750 kill E2
+1750 kill E1
+1750 kill JTNK
+1750 kill RIOT
+1750 kill DOG
+1750 kill TERROR
+1750 kill FLAMER
+1750 kill ENGINEER
+1750 kill SNIPE
+1750 kill FLAKT
+1750 kill SCHP
+1750 kill NCHF
+1750 kill HTNK
+2300 kill SHK
+2300 kill E2
+2300 kill E1
+2300 kill JTNK
+2300 kill RIOT
+2300 kill DOG
+2300 kill TERROR
+2300 kill FLAMER
+2300 kill ENGINEER
+2300 kill SNIPE
+2300 kill FLAKT
+2300 kill SCHP
+2300 kill NCHF
+2300 kill HTNK
+2400 waittrigger 01000064 1500
+2402 clickon RHAD 76 114
+2403 waittrigger 01000127 1500
+2404 waittrigger 01000054 2000
+2405 quit
