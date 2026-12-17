@@ -56,7 +56,7 @@ static std::string_view const EVENT_STEPS[] = {
 
 static std::string_view const STATE_STEPS[] = {
 	"aistrike", "cellattack", "wrench", "radial", "canmove", "attackvoice", "exp", "fall", "flash",
-	"forceshield", "link", "lose", "paralyze", "tilecells", "shield", "bridge", "bridgecensus", "wallcensus",
+	"forceshield", "link", "lose", "paralyze", "tilecells", "shield", "bridge", "bridgecensus", "wallcensus", "clearwalls",
 	"bridgearea", "bridgeunit", "bridgeobj", "repairbridge", "bridgehit", "bridgehut", "bridgedecks",
 	"concretehit", "bridgefix", "passable", "targetaction", "enemystrike", "enemymove", "cloudcheck",
 	"crushcheck", "settarget", "threat", "hutc4", "c4watch", "airborne", "rocket", "spawns", "waypoint",

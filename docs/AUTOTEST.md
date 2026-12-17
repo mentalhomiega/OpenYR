@@ -205,7 +205,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `exp <TypeID>` | writes the experience of the player's objects of that type |
 | `fall <TypeID> <height>` | puts the player's objects of that type that high in the air, falling, with or without a parachute as the type's animations decide |
 | `flash <TypeID>` | writes the flash count of each object of that type, whoever owns it |
-| `forceshield <TypeID> <frames>` | puts the player's objects of that type under the Force Shield for that many frames, as the superweapon does, and writes the frames each has left |
+| `forceshield <TypeID> <frames>` | puts the objects of that type that the player or an ally owns under the Force Shield for that many frames, as the superweapon does, and writes the frames each has left. Infantry get the shield set directly, because the real shield destroys a soldier (`InfantryClass::IronCurtain`, 0x522600) |
 | `paralyze <TypeID> <frames>` | holds the player's foot objects of that type still for that many frames, as a Giant Squid's grip does (`ParalysisTimer`), and writes the timer |
 | `graphic <TypeID>` | writes the art name the type draws and reads its art keys from |
 | `lighting` | writes the ambient light now and wanted, whether a storm or dominator blast lights the map, and the tint the tile palette wears |
@@ -362,6 +362,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `bridgecensus` | writes each bridge deck overlay on the map with its flags, then how many high and railway decks are flagged, and how many low-bridge and concrete-bridge overlays there are, and the cell of each concrete-bridge overlay |
 | `bridgearea x y` | writes the bridge tile, overlay and flags of each cell within four cells of x,y |
 | `wallcensus` | writes each overlay type the rules mark as a wall, with the wall overlays the scenario's OverlayPack names (outside the radar counted apart) and the ones the loaded map holds, and whether the type has an image and a cell animation |
+| `clearwalls [OverlayType]` | destroys every wall overlay of that type on the map, or every wall when no type is given, as shells would, and writes `clearwalls <type>: <n> cells`. A test uses it to take away the walls a mission leaves between a soldier and its goal |
 | `repairbridge x y` | writes what MapClass::Can_Repair_Bridge says about the cell |
 | `bridgehit x y` | damages the bridge on the cell as a weapon impact does (MapClass::Damage_Bridge) and writes whether a span came down |
 | `bridgehut x y` | brings the bridge near the cell down as a bridge repair hut's C4 does (MapClass::Destroy_Bridge_At) |
