@@ -318,6 +318,15 @@ lines in the file.
   software's rounding. An antialiased laser blends each pixel from its own colour, while the software
   blends some pixels from their neighbour's. An additive laser glow that saturates a channel stops at
   white in that channel, while the software hands the excess to the other channels.
+- A plain sloped line from `XSurface::Draw_Line`, such as the action line of a selected unit, is one
+  solid fill drawn as a parallelogram one pixel deep (`GpuBlit::Slant`, `code/linestrip.h`), so it
+  takes no room in the pixel arena however long it is. The parallelogram's corners are whole 1/256
+  pixels and hold the centres of exactly the pixels the software line plots, so with a pass scale of 1
+  the GPU draws the same pixels. A few pixels at each end lie outside it, about one for each 256 pixels
+  of the line's length, and are recorded as line pixels. With a pass scale above 1 the parallelogram is drawn at the target's resolution, so its
+  steps are one target pixel high. Horizontal, vertical and dashed lines are recorded as line pixels.
+  `tests/autotest/gpu-action-lines.txt` compares the GPU's lines with the software's, and
+  `tests/autotest/perf-mass-move-lines.txt` checks that 390 lines across a 3840x2160 view stay on the GPU.
 - A sonic or magnetron wave lifts each shifted pixel from the picture as it stood before the wave.
   The software lifts some pixels from ones the wave has already shifted, so the ripple can differ by
   a pixel. A pass with more than 8 waves is drawn in software.

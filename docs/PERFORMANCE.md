@@ -1732,6 +1732,33 @@ what changed (`Bytes_Equal`), 11% are the texture update, 10% the write watch, 8
 - `Update_Radar_Position` and `Update_Anim_Appearance`, as above; the map-wide target scans and the marks of a
   large blast, as before.
 
+## Action lines of a large group, December 2026
+
+An order to a large selection at the furthest zoom dropped the game to about 17 pictures a second for the 25
+frames the action lines show. Each line was recorded as runs of 64 pixels, and each run took its bounding
+rectangle in the pass's pixel arena, up to 64 by 64 bytes. The lines of 390 units across a 3840x2160 view filled
+the arena past its 16 MB limit, so the GPU refused each of those passes (`GPU_RENDER ... arena size`) and the
+software drew them.
+
+A plain sloped line is now one solid fill drawn as a parallelogram ([GPU_MAP.md](GPU_MAP.md#limits)), which takes
+no arena room. `tests/autotest/perf-mass-move-lines.txt` is the scene: 390 selected units on XMP04T8 at 3840x2160
+with `ZoomOutView=4K`, ordered across the view twice. Three runs each, 2026-12-17; the frame interval is 22.22 ms
+when the game keeps its pace:
+
+| 26 game frames after the order | Before | After |
+|---|---|---|
+| Frame interval, first order, average / worst run | 40.6 / 85.4 ms | 22.3 / 26.5 ms |
+| Frame interval, second order, average / worst run | 60.8 / 104.0 ms | 22.3 / 24.7 ms |
+| Longest time between presents, first / second order | 67.2 / 90.7 ms | 28.2 / 16.0 ms |
+| Presents in the window, first / second order | 27 / 27 | 121 to 141 / 104 to 118 |
+| `draw.total` in the second after the second order, average | 57.3 to 58.8 ms | 1.97 to 2.34 ms |
+| `draw.gpumap` in that second, average | 44.4 to 45.8 ms | 0.01 ms |
+| `draw.overlay` in that second, average | 5.2 to 5.4 ms | 0.00 to 0.01 ms |
+| Passes drawn in software | 25 for each order | 0 |
+
+The frame that takes the order still has one long logic step, 11 to 24 ms in these runs, for the routes of 390
+units; it is the same before and after.
+
 ## Build variants
 
 We measured four other ways to build the Release game against the plain 32-bit Release of the same source

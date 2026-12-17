@@ -57,6 +57,7 @@
 #include <vector>
 
 bool (*Draw_Line_Record)(Surface const & surface, int color, std::vector<Point2D> const & pixels) = NULL;
+bool (*Draw_Slope_Record)(Surface const & surface, int color, Point2D const & start, Point2D const & end, bool & drawn) = NULL;
 
 
 /***********************************************************************************************
@@ -135,7 +136,17 @@ bool XSurface::Draw_Line(Rect const & xcliprect, Point2D const & startpoint, Poi
 	void * buffer = Lock(start);
 	if (buffer != NULL) {
 
-		LinePixelSink sink(*this, color, buffer, start, bpp);
+		bool recorded = false;
+		if (bpp == 2 && Draw_Slope_Record != NULL && start.X != end.X && start.Y != end.Y) {
+			bool drawn = false;
+			recorded = Draw_Slope_Record(*this, color, start, end, drawn);
+			if (drawn) {
+				Unlock();
+				return(true);
+			}
+		}
+
+		LinePixelSink sink(*this, color, buffer, start, bpp, !recorded);
 		auto const put = [&](unsigned short * pixel) { sink.Put(pixel); };
 
 		if (start.Y == end.Y) {
