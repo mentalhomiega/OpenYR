@@ -9521,6 +9521,25 @@ static void Wall_Step(StepType const & step)
 }
 
 
+// clearwalls [OverlayType]: destroys every wall overlay of that type on the map, or every wall when no type is given, as
+// shells would, and writes how many cells it cleared. A test uses it to take away the walls a mission leaves between a
+// soldier and its goal.
+static void Clearwalls_Step(StepType const & step)
+{
+	int cleared = 0;
+	for (int cell = 0; cell < MAP_CELL_TOTAL; cell++) {
+		Cell const where(cell % MAP_CELL_W, cell / MAP_CELL_W);
+		if (!Map.Is_Valid(where)) continue;
+		CellClass & cellptr = Map[where];
+		if (cellptr.Overlay == OVERLAY_NONE || !OverlayTypes[cellptr.Overlay]->IsWall) continue;
+		if (!step.Argument.empty() && stricmp(OverlayTypes[cellptr.Overlay]->Name(), step.Argument.c_str()) != 0) continue;
+		cellptr.Reduce_Wall(-1);
+		cleared++;
+	}
+	DebugString("AUTOTEST   clearwalls %s: %d cells\n", step.Argument.c_str(), cleared);
+}
+
+
 // ewall <OverlayType> x y: builds a section of that wall on that cell, owned by the first computer house with a
 // construction yard that the player is not allied with, as enemy does for a structure.
 static void Ewall_Step(StepType const & step)
@@ -10921,12 +10940,19 @@ static void Flash_Step(StepType const & step)
 
 static void Forceshield_Step(StepType const & step)
 {
-	// forceshield <TypeID> <frames>: puts the player's objects of that type under the Force Shield for that many frames, as the superweapon does,
-	// and writes the frames each has left.
+	// forceshield <TypeID> <frames>: puts the objects of that type owned by the player or an ally under the Force Shield for that many
+	// frames, as the superweapon does, and writes the frames each has left.
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
-		if (techno->House == PlayerPtr && !techno->IsInLimbo && techno->Strength > 0 && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
-			techno->Iron_Curtain(step.X, PlayerPtr, true);
+		if ((techno->House == PlayerPtr || techno->House->Is_Ally(PlayerPtr)) && !techno->IsInLimbo && techno->Strength > 0 && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+			if (techno->What_Am_I() == RTTI_INFANTRY) {
+				// Gamemd's infantry Iron_Curtain destroys the soldier (0x522600), so a test shield is set directly.
+				techno->IronCurtainTimer = step.X;
+				techno->IronTintStage = 0;
+				techno->IsForceShielded = true;
+			} else {
+				techno->Iron_Curtain(step.X, PlayerPtr, true);
+			}
 			DebugString("AUTOTEST   forceshield %s at %d,%d for %d: %d frames left, shielded %d\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, step.X, (int)techno->IronCurtainTimer, (int)techno->IsForceShielded);
 		}
 	}
@@ -11581,6 +11607,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"anims", Anims_Step},
 		{"wall", Wall_Step},
 		{"ewall", Ewall_Step},
+		{"clearwalls", Clearwalls_Step},
 		{"holdmove", Holdmove_Step},
 		{"combatfirst", Combatfirst_Step},
 		{"record", Record_Step},
