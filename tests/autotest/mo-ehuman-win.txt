@@ -1,0 +1,27 @@
+; Mental Omega Epsilon A1 Human Shield [EHUMAN]: the player's win by a scripted play.
+; Forced: DebugInvulnerable, one engineer placed beside each of the three USSR NAWEAP, and the Yuris' move re-issued when it stops at 137,114. Not forced: the three entries, the objective chain and the win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-ehuman-win.txt -Mods MentalOmega -Map EHUMAN.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 5042 by trigger 01000145 [WIN]/2.Mission Accomplished.
+; EHUMAN (Epsilon 6, Human Shield): FORCED: DebugInvulnerable; one engineer placed beside each of the three USSR NAWEAP (122,44 / 161,77 / 141,118), outside their sandbags. The Yuris (they keep the Borillo team tag) walk to waypoint 56 (148,132) for real; the move is given again when it stops at 137,114 (engine lead). The three entries (tag ENTERED_BY), the objective chain and the win run for real.
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+1500 grantunit SENGINEER 126 47
+1502 capture SENGINEER 122 44
+1504 waittrigger 01000122 1500
+1506 grantunit SENGINEER 161 81
+1508 capture SENGINEER 161 77
+1510 waittrigger 01000124 1500
+1512 grantunit SENGINEER 146 119
+1514 capture SENGINEER 141 118
+1516 waittrigger 01000126 1500
+1518 waittrigger 01000139 3000
+1520 move YURI 148 132
+1521 waitcell YURI 148 132 4 2500
+1522 move YURI 148 132
+1523 waitcell YURI 148 132 4 2500
+1524 move YURI 148 132
+1525 waitcell YURI 148 132 4 2500
+1530 waittrigger 01000143 600
+1531 waittrigger 01000145 3000
+1532 quit

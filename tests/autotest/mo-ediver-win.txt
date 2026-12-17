@@ -1,0 +1,18 @@
+; Mental Omega Epsilon A2 Divergence [EDIVER]: the player's win by a scripted play.
+; Forced: two engineers placed beside the USSR Chronosphere 14,124 and the three enemy bases killed by killhouse. Not forced: the capture, the house change, the objective chain and the win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-ediver-win.txt -Mods MentalOmega -Map EDIVER.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 2022 by trigger 01000216 [WIN]/3. End Scenario.
+; EDIVER (Epsilon 4, Divergence): FORCED: an engineer is placed beside the USSR Chronosphere (GAPDOX 14,124), and the three enemy bases are destroyed by killhouse. The capture, the house change, the objective and the win run for real.
+1 triggerlog 1
+2 detaillog 0
+1500 grantunit SENGINEER 16 128
+1502 grantunit SENGINEER 17 128
+1600 capture SENGINEER 14 124
+1602 waittrigger 01000317 1500
+1604 waittrigger 01000193 1500
+1800 killhouse USSR_House 1
+1802 killhouse Latin_House 1
+1804 killhouse Europeans_House 1
+1806 waittrigger 01000325 1500
+1808 waittrigger 01000216 6000
+1810 quit
