@@ -1,7 +1,7 @@
-; Mental Omega Soviet 14: Awake and Alive (SAWAKE). The Kirov airship ZEP (PoweredBy=GATECH) is placed on Harmless, which is not recruitable. gamemd's Deactivate and Reactivate both put an object on Guard (0x70FC90, 0x70FBE0, via 0x70F850), so it is on Guard once it shuts down for want of power and stays recruitable when power returns.
+; Mental Omega Soviet 14: Awake and Alive (SAWAKE). The Kirov airship ZEP (PoweredBy=GATECH) is placed on Harmless, which is not recruitable. Real Mental Omega (read from memory, frames 1 to 76): Harmless, then Sleep when it shuts down for want of power (frame 15), then Guard when power returns (frame 75), so it stays recruitable. gamemd's Deactivate and Reactivate put an object on Guard (0x70FC90, 0x70FBE0, via 0x70F850); the Ares PoweredBy path leaves it on Sleep while it is off.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-sawake-zep-guard.txt -Mods MentalOmega -Map SAWAKE.MAP -Campaign -Width 640 -Height 480 -Seconds 100 -Uncapped -Filter "AUTOTEST   where ZEP|Powered unit|sprung 01000599"
-; Expected: where ZEP prints mission Guard at frames 5, 100 and 1200 (it printed Harmless before the fix); trigger 01000599 (convert the GATECH) springs and "Powered unit: ZEP starts up" is logged
+; Expected: where ZEP prints mission Sleep at frames 5, 100 and 400 and Guard at 1200 (Harmless before the fix, Guard throughout before the Sleep change); trigger 01000599 (convert the GATECH) springs at frame 135 and "Powered unit: ZEP starts up" is logged
 1 triggerlog 1
 5 where ZEP
 60 runtrigger 01000605

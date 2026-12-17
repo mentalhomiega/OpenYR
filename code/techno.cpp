@@ -4459,6 +4459,11 @@ void TechnoClass::Powered_Unit_AI(void)
 				if (IsSelected) {
 					Unselect();
 				}
+				// Real Mental Omega (Ares PoweredBy) leaves the unit on Sleep, not Guard, while it is off: a ZEP read from memory went
+				// Harmless, Sleep when its power was missing, Guard when it returned.
+				if (foot != NULL && powered_by) {
+					Force_Mission(MISSION_SLEEP);
+				}
 				if (foot != NULL && foot->Locomotion != NULL) {
 					foot->Locomotion->Power_Off();
 				}

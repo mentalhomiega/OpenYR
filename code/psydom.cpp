@@ -38,6 +38,7 @@
 #include "techno.h"
 #include "techtype.h"
 #include "vector.h"
+#include "warhead.h"
 
 #include <algorithm>
 
@@ -231,6 +232,9 @@ void PsychicDominatorClass::Fire(void)
 		return;
 	}
 
+	// Real Mental Omega's Psychic Beacon (SW.Warhead with MindControl=yes, SW.AffectsTarget=all) takes the enemy structures in range too,
+	// the ImmuneToPsionics ones among them: its Soviet 05 map hands the player the CASHGIVE marker that way (read from the real game).
+	bool const takes_structures = keys != nullptr && keys->Warhead != NULL && keys->Warhead->IsMindControl;
 	DynamicVectorClass<TechnoClass *> captured;
 	auto consider = [&](Cell const & where) {
 		if (!Map.In_Radar(where)) return;
@@ -238,14 +242,18 @@ void PsychicDominatorClass::Fire(void)
 		for (ObjectClass * object = Map[where].Cell_Occupier(); object != NULL; object = object->Next) {
 			if (!object->Is_Techno()) continue;
 			TechnoClass * techno = (TechnoClass *)object;
-			if (!Can_Be_Dominated(techno, keys)) continue;
+			bool const structure = techno->RTTI == RTTI_BUILDING;
+			if (structure ? !(takes_structures && !techno->Is_Iron_Curtained()) : !Can_Be_Dominated(techno, keys)) continue;
 			if (keys != nullptr) {
 				HouseClass const * victim = techno->Owner_HouseClass();
 				if (victim != NULL && !SuperRules::House_Passes(keys->AffectsHouse, victim == Owner, Owner->Is_Ally(victim))) continue;
-				SuperRules::Occupant const kind = techno->RTTI == RTTI_INFANTRY ? SuperRules::Occupant::Infantry : SuperRules::Occupant::Unit;
+				SuperRules::Occupant const kind = structure ? SuperRules::Occupant::Building : techno->RTTI == RTTI_INFANTRY ? SuperRules::Occupant::Infantry : SuperRules::Occupant::Unit;
 				if (!SuperRules::Target_Passes(keys->Affected_Targets(SuperRules::TARGET_INFANTRY | SuperRules::TARGET_UNITS), water, kind)) continue;
 			}
-			captured.Add(techno);
+			// A structure shows in every cell it covers.
+			if (captured.ID(techno) == -1) {
+				captured.Add(techno);
+			}
 		}
 	};
 	if (keys != nullptr && keys->AreaIsSet) {
@@ -272,6 +280,9 @@ void PsychicDominatorClass::Fire(void)
 			techno->MindControlledBy->CaptureManager->Free_Unit(techno);
 		}
 		techno->Set_Owning_House(Owner, true);
+		if (techno->RTTI == RTTI_BUILDING) {
+			continue;
+		}
 		techno->IsPermaControlled = keys == nullptr || keys->DominatorPermanentCapture;
 		if (control != NULL) {
 			Attach_Control_Ring(techno, control);
