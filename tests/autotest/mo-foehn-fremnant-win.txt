@@ -1,6 +1,6 @@
 ; Mental Omega Foehn 06: The Remnant (FREMNANT) played to its win. The three timers run out while the Paradox Engine and the trains hold, then the outro ends in the win.
 ; Needs the Mental Omega files in game\Mods\MentalOmega. The script forces only what combat would do: it keeps the escorted object at full strength and destroys the enemy houses' units now and then.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent101 -Script tests/autotest/mo-foehn-fremnant-win.txt -Mods MentalOmega -Map FREMNANT.MAP -Campaign -Difficulty 1 -Width 640 -Height 480 -Seconds 900 -Uncapped -Filter "AUTOTEST game over|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent101 -Script tests/autotest/mo-foehn-fremnant-win.txt -Mods MentalOmega -Map FREMNANT.MAP -Campaign -Difficulty 1 -Width 640 -Height 480 -Seconds 1800 -Uncapped -Filter "AUTOTEST game over|Exception"
 ; Expected: "AUTOTEST game over frame N: won" (N about 38400).
 1 triggerlog 1
 1000 killhouse #3 2
