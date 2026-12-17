@@ -8509,6 +8509,8 @@ void Forget_Failed_Load_Objects(void)
 	Sides.Clear();
 	Teams.Clear();
 	Houses.Clear();
+	// Each house deletes its own super weapons, so the global list would keep the failed load's unresolved ones.
+	SuperWeapons.Clear();
 	Scripts.Clear();
 	LightSources.Clear();
 	SpotLights.Clear();
