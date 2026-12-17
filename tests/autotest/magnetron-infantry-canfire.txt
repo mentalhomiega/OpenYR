@@ -1,0 +1,14 @@
+; A Magnetron (TELE) never fires at infantry. gamemd's TechnoClass::GetFireError (0x6FC0B0) answers FIRE_ILLEGAL for a locomotor
+; warhead against an Organic target, whatever its armor, and infantry types are Organic by default. DNOB has light armor, which the
+; Magnetron's warhead would otherwise hit. A Rhino (HTNK) beside them is the control.
+; Expected: the E1 (58 40) and DNOB (58 44) canfire lines give fire 5 (FIRE_ILLEGAL); the Rhino at 58 42 gives 2 (FIRE_FACING: in range, the turret must still turn).
+; Run: scripts/run_autotest.ps1 -Build agent123 -Script src-agent123/tests/autotest/magnetron-infantry-canfire.txt -Seconds 60 -Filter "AUTOTEST   canfire|Exception"
+300 own TELE 54 40
+301 spawn E1 58 40
+302 spawn HTNK 58 42
+303 spawn DNOB 58 44
+304 reveal
+320 canfire TELE 58 40
+321 canfire TELE 58 42
+322 canfire TELE 58 44
+330 quit
