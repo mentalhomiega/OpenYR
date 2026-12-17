@@ -1,0 +1,61 @@
+; Campaign win check for Soviet 4 (Yuri's Revenge) played through: no setlocal. Forty Rhino tanks (grantunit) stand in for the army a player would build; they drive to Romanov at 138,66,
+; and the tanks shoot the Yuri who mind controls him ("Romanov Found!" 1257, "Romanov Captured" about 2866, "Free Romanov" and "Romanov Free" about 2849 once that Yuri dies).
+; The Yuri base is the one forced step (killhouse YuriCountry 1 at 3300, buildings only), then Romanov (Germans, a house the player controls) is ordered to the airport cells at 103,17:
+; "It's Over!" (5650) starts the helicopter, its team sets local 29 and "Romanov Flies Away 2" wins. Fewer tanks lose to mind control: sixteen all fall and the mission is lost.
+; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-sov04-play.txt -Campaign -Map SOV04DMD.MAP -Width 800 -Height 600 -Seconds 600 -Filter "AUTOTEST +(sprung|win|game over)|Exception"
+; The ui lines click through the briefing page; the mission needs a window of at least 800x600.
+ui briefing
+10 grantunit HTNK 70 144
+11 grantunit HTNK 72 144
+12 grantunit HTNK 74 144
+13 grantunit HTNK 76 144
+14 grantunit HTNK 78 144
+15 grantunit HTNK 80 144
+16 grantunit HTNK 82 144
+17 grantunit HTNK 84 144
+18 grantunit HTNK 86 144
+19 grantunit HTNK 88 144
+20 grantunit HTNK 70 146
+21 grantunit HTNK 72 146
+22 grantunit HTNK 74 146
+23 grantunit HTNK 76 146
+24 grantunit HTNK 78 146
+25 grantunit HTNK 80 146
+26 grantunit HTNK 82 146
+27 grantunit HTNK 84 146
+28 grantunit HTNK 86 146
+29 grantunit HTNK 88 146
+30 grantunit HTNK 70 148
+31 grantunit HTNK 72 148
+32 grantunit HTNK 74 148
+33 grantunit HTNK 76 148
+34 grantunit HTNK 78 148
+35 grantunit HTNK 80 148
+36 grantunit HTNK 82 148
+37 grantunit HTNK 84 148
+38 grantunit HTNK 86 148
+39 grantunit HTNK 88 148
+40 grantunit HTNK 70 150
+41 grantunit HTNK 72 150
+42 grantunit HTNK 74 150
+43 grantunit HTNK 76 150
+44 grantunit HTNK 78 150
+45 grantunit HTNK 80 150
+46 grantunit HTNK 82 150
+47 grantunit HTNK 84 150
+48 grantunit HTNK 86 150
+49 grantunit HTNK 88 150
+100 move HTNK 138 66
+3300 killhouse YuriCountry 1
+3500 move RMNV 103 17
+3700 move RMNV 103 17
+3900 move RMNV 103 17
+4100 move RMNV 103 17
+4300 move RMNV 103 17
+4500 move RMNV 103 17
+4700 move RMNV 103 17
+4900 move RMNV 103 17
+5100 move RMNV 103 17
+5300 move RMNV 103 17
+5500 move RMNV 103 17
+7000 quit
