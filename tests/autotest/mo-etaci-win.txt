@@ -1,0 +1,13 @@
+; Mental Omega Epsilon Special Op: Taciturn [ETACI]: the player's win by a scripted play.
+; Forced: the kill of the spy Vladimir X (killtag 01000103: one of the player's objects is the attacker). The Adept Yuri sent against him with strikeobj does nothing in 1500 frames. Not forced: the trigger chain and the win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script tests/autotest/mo-etaci-win.txt -Mods MentalOmega -Map ETACI.MAP -Campaign -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 1140 by trigger 01000140 [Win] Real Win.
+; ETACI (Special Op, Taciturn): the tagged infantry VLADIMIRX (Chinese House, 168,141) dying springs 01000102 (DESTROYED_ANY_X), then 104 -> 138 -> 140 give the win. Losing the Adept (YURI) or Ivan, or the spy escaping (local 4), fails the mission.
+1 triggerlog 1
+2 detaillog 0
+900 killtag 01000103
+902 waittrigger 01000102 300
+904 waittrigger 01000104 300
+906 waittrigger 01000138 300
+908 waittrigger 01000140 300
+910 quit
