@@ -1,21 +1,108 @@
-; Mental Omega Soviet 03: Happy Birthday (SHBD) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Mental Omega Soviet 03 Happy Birthday (SHBD) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-shbd.txt -Mods MentalOmega -Map SHBD.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
-; Expected: Game end win from [WIN]/Total Win2 and game over: won (frame 2411 when written)
-; forced: radar built (runtrigger 01000112), Morales at waypoint 68 (runtrigger 01000122), airbase object destroyed (killtag), Alamo and President killed, US destroyed.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/mo-win-shbd.txt -Mods MentalOmega -Map SHBD.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: Game end: Latin House win at frame 4701 from [WIN]/Total Win2 (01000166), then game over: won
+; Forced: radar built (runtrigger 01000112), the street barrels destroyed at the start so the walk is survivable, Europeans/United States defenders kept destroyed along the route, the airbase object destroyed (killtag), Alamo and President killed. Real: Morales walks from 44,46 to waypoint 68 (119,62), springing Morales at position on his own.
 1 triggerlog 1
 1 detaillog 0
 1 waittrigger 01000030 4000
 10 runtrigger 01000112
 20 waittrigger 01000116 2000
-5 runtrigger 01000122
+1 kill CARRELS
+1 kill CAMISC01
+1 kill CAMISC02
+1 kill CAMISC0X
+1 kill CAMISC01B
+1 kill CAMISC02B
+5 planmove MORALES 119 62
+30 killhouse Europeans 0
+30 killhouse UnitedStates 2
+90 killhouse Europeans 0
+90 killhouse UnitedStates 2
+150 killhouse Europeans 0
+150 killhouse UnitedStates 2
+210 killhouse Europeans 0
+210 killhouse UnitedStates 2
+270 killhouse Europeans 0
+270 killhouse UnitedStates 2
+330 killhouse Europeans 0
+330 killhouse UnitedStates 2
+390 killhouse Europeans 0
+390 killhouse UnitedStates 2
+450 killhouse Europeans 0
+450 killhouse UnitedStates 2
+510 killhouse Europeans 0
+510 killhouse UnitedStates 2
+570 killhouse Europeans 0
+570 killhouse UnitedStates 2
+630 killhouse Europeans 0
+630 killhouse UnitedStates 2
+690 killhouse Europeans 0
+690 killhouse UnitedStates 2
+750 killhouse Europeans 0
+750 killhouse UnitedStates 2
+810 killhouse Europeans 0
+810 killhouse UnitedStates 2
+870 killhouse Europeans 0
+870 killhouse UnitedStates 2
+930 killhouse Europeans 0
+930 killhouse UnitedStates 2
+990 killhouse Europeans 0
+990 killhouse UnitedStates 2
+1050 killhouse Europeans 0
+1050 killhouse UnitedStates 2
+1110 killhouse Europeans 0
+1110 killhouse UnitedStates 2
+1170 killhouse Europeans 0
+1170 killhouse UnitedStates 2
+1230 killhouse Europeans 0
+1230 killhouse UnitedStates 2
+1290 killhouse Europeans 0
+1290 killhouse UnitedStates 2
+1350 killhouse Europeans 0
+1350 killhouse UnitedStates 2
+1410 killhouse Europeans 0
+1410 killhouse UnitedStates 2
+1470 killhouse Europeans 0
+1470 killhouse UnitedStates 2
+1530 killhouse Europeans 0
+1530 killhouse UnitedStates 2
+1590 killhouse Europeans 0
+1590 killhouse UnitedStates 2
+1650 killhouse Europeans 0
+1650 killhouse UnitedStates 2
+1710 killhouse Europeans 0
+1710 killhouse UnitedStates 2
+1770 killhouse Europeans 0
+1770 killhouse UnitedStates 2
+1830 killhouse Europeans 0
+1830 killhouse UnitedStates 2
+1890 killhouse Europeans 0
+1890 killhouse UnitedStates 2
+1950 killhouse Europeans 0
+1950 killhouse UnitedStates 2
+2010 killhouse Europeans 0
+2010 killhouse UnitedStates 2
+2070 killhouse Europeans 0
+2070 killhouse UnitedStates 2
+2130 killhouse Europeans 0
+2130 killhouse UnitedStates 2
+2190 killhouse Europeans 0
+2190 killhouse UnitedStates 2
+2250 killhouse Europeans 0
+2250 killhouse UnitedStates 2
+2310 killhouse Europeans 0
+2310 killhouse UnitedStates 2
+2370 killhouse Europeans 0
+2370 killhouse UnitedStates 2
+2400 waittrigger 01000122 8000
 10 killtag 01000137
-20 waittrigger 01000147 1000
+20 waittrigger 01000147 8000
 10 kill CATEXS02
-20 waittrigger 01000152 2000
+20 waittrigger 01000152 8000
 10 kill PRES
 60 kill PRES
-200 waittrigger 01000158 2000
+200 waittrigger 01000158 8000
 10 killhouse UnitedStates 0
 60 killhouse UnitedStates 0
 120 killhouse UnitedStates 0

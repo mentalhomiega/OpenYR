@@ -1,17 +1,48 @@
-; Mental Omega Soviet 01: Bleed Red (SBLEED) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Mental Omega Soviet 01 Bleed Red (SBLEED) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sbleed.txt -Mods MentalOmega -Map SBLEED.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
-; Expected: a Game end win line from [Ob3] Finale 3 and AUTOTEST game over: won (frame 2040 when written)
-; forced: statue destroyed (killtag), Guild2 buildings destroyed, left bridge entered (runtrigger 01000206: Boris house enters CABHUT), then US buildings and everything destroyed
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/mo-win-sbleed.txt -Mods MentalOmega -Map SBLEED.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: AUTOTEST game over ... won (frame 2784), Win action of trigger 01000269
+; Forced: statue, Guild2 and Guild1 destroyed, US infantry/vehicles and the rest of the US destroyed. Real: the Boris-house engineer drops in and captures the left bridge hut (capture ... control orders PlayerControl houses), springing Left Bridge Secured.
 1 triggerlog 1
 1 detaillog 0
 1 waittrigger 01000051 3000
 5 killtag 01000060
 60 killhouse Guild2 1
-80 runtrigger 01000206
-100 waittrigger 01000394 3000
+100 killhouse Guild1 0
+300 killhouse UnitedStates 2
+330 killhouse UnitedStates 2
+360 killhouse UnitedStates 2
+390 killhouse UnitedStates 2
+420 killhouse UnitedStates 2
+450 killhouse UnitedStates 2
+480 killhouse UnitedStates 2
+510 killhouse UnitedStates 2
+540 killhouse UnitedStates 2
+560 capture SENGINEER 76 147 control
+570 killhouse UnitedStates 2
+600 killhouse UnitedStates 2
+630 killhouse UnitedStates 2
+660 killhouse UnitedStates 2
+690 killhouse UnitedStates 2
+700 where SENGINEER
+720 killhouse UnitedStates 2
+750 killhouse UnitedStates 2
+780 killhouse UnitedStates 2
+810 killhouse UnitedStates 2
+840 killhouse UnitedStates 2
+870 killhouse UnitedStates 2
+900 killhouse UnitedStates 2
+900 where SENGINEER
+930 killhouse UnitedStates 2
+960 killhouse UnitedStates 2
+990 killhouse UnitedStates 2
+1020 killhouse UnitedStates 2
+1050 killhouse UnitedStates 2
+1080 killhouse UnitedStates 2
+1100 where SENGINEER
+1200 waittrigger 01000394 3000
 5 killhouse UnitedStates 1
 60 killhouse UnitedStates 0
 60 killhouse UnitedStates 0
-200 waittrigger 01000269 1000
-300 quit
+200 waittrigger 01000269 1500
+1800 quit

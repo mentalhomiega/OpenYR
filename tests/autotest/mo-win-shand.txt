@@ -1,0 +1,329 @@
+; Mental Omega Soviet 23 Death's Hand (SHAND) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/mo-win-shand.txt -Mods MentalOmega -Map SHAND.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [Ending]5d.Win (frame 20562 when written); the Kremlin is never killed outright
+; Forced: all Iron Curtain devices destroyed (the puzzle solved by brute force), Volkov destroyed (no Chitzkoi fight), Yuri's vessels and the Epsilon houses destroyed after the Kremlin has fallen. Real: the Kremlin is damaged to yellow by hits, which springs Kremlin Got Damaged and Volkov Out, and it collapses by the map's own trigger once Volkov is gone. Hit sizes matter: three 3200 point hits leave it at 3050 without the yellow event springing; the 3200, 2000, 100 sequence does.
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000633 20000
+;; forced: every Iron Curtain device (NAIRON2 to NAIRON8, tagged one included) destroyed, so the Kremlin's curtain loops stop (the puzzle solved by brute force)
+5 kill NAIRON2
+5 kill NAIRON3
+5 kill NAIRON4
+5 kill NAIRON5
+5 kill NAIRON6
+5 kill NAIRON7
+5 kill NAIRON8
+5 killtag 01003277
+105 kill NAIRON2
+105 kill NAIRON3
+105 kill NAIRON4
+105 kill NAIRON5
+105 kill NAIRON6
+105 kill NAIRON7
+105 kill NAIRON8
+105 killtag 01003277
+205 kill NAIRON2
+205 kill NAIRON3
+205 kill NAIRON4
+205 kill NAIRON5
+205 kill NAIRON6
+205 kill NAIRON7
+205 kill NAIRON8
+205 killtag 01003277
+305 kill NAIRON2
+305 kill NAIRON3
+305 kill NAIRON4
+305 kill NAIRON5
+305 kill NAIRON6
+305 kill NAIRON7
+305 kill NAIRON8
+305 killtag 01003277
+405 kill NAIRON2
+405 kill NAIRON3
+405 kill NAIRON4
+405 kill NAIRON5
+405 kill NAIRON6
+405 kill NAIRON7
+405 kill NAIRON8
+405 killtag 01003277
+505 kill NAIRON2
+505 kill NAIRON3
+505 kill NAIRON4
+505 kill NAIRON5
+505 kill NAIRON6
+505 kill NAIRON7
+505 kill NAIRON8
+505 killtag 01003277
+605 kill NAIRON2
+605 kill NAIRON3
+605 kill NAIRON4
+605 kill NAIRON5
+605 kill NAIRON6
+605 kill NAIRON7
+605 kill NAIRON8
+605 killtag 01003277
+705 kill NAIRON2
+705 kill NAIRON3
+705 kill NAIRON4
+705 kill NAIRON5
+705 kill NAIRON6
+705 kill NAIRON7
+705 kill NAIRON8
+705 killtag 01003277
+;; real: the Kremlin is hit with high explosive until it enters yellow, which springs Kremlin Got Damaged and Volkov Out
+1305 hit CARUS03:HE 3200
+1315 hit CARUS03:HE 2000
+1325 hit CARUS03:HE 100
+1805 waittrigger 01000846 2000
+;; forced: Volkov (the source of the last curtain) destroyed instead of fought with Chitzkoi
+100 kill VOLKOV
+;; real: the Kremlin is hit until it collapses
+400 hit CARUS03:HE 3200
+420 hit CARUS03:HE 3200
+440 hit CARUS03:HE 3200
+460 hit CARUS03:HE 3200
+480 hit CARUS03:HE 3200
+500 hit CARUS03:HE 3200
+;; forced: Yuri's vessels and the Epsilon forces destroyed, round after round
+1500 kill YURIX2
+1510 kill DRIL2
+1520 kill YHVR
+1530 killhouse PsiCorps 0
+1540 killhouse Revive 0
+1550 killhouse EpsilonFront 0
+1760 kill YURIX2
+1770 kill DRIL2
+1780 kill YHVR
+1790 killhouse PsiCorps 0
+1800 killhouse Revive 0
+1810 killhouse EpsilonFront 0
+2020 kill YURIX2
+2030 kill DRIL2
+2040 kill YHVR
+2050 killhouse PsiCorps 0
+2060 killhouse Revive 0
+2070 killhouse EpsilonFront 0
+2280 kill YURIX2
+2290 kill DRIL2
+2300 kill YHVR
+2310 killhouse PsiCorps 0
+2320 killhouse Revive 0
+2330 killhouse EpsilonFront 0
+2540 kill YURIX2
+2550 kill DRIL2
+2560 kill YHVR
+2570 killhouse PsiCorps 0
+2580 killhouse Revive 0
+2590 killhouse EpsilonFront 0
+2800 kill YURIX2
+2810 kill DRIL2
+2820 kill YHVR
+2830 killhouse PsiCorps 0
+2840 killhouse Revive 0
+2850 killhouse EpsilonFront 0
+3060 kill YURIX2
+3070 kill DRIL2
+3080 kill YHVR
+3090 killhouse PsiCorps 0
+3100 killhouse Revive 0
+3110 killhouse EpsilonFront 0
+3320 kill YURIX2
+3330 kill DRIL2
+3340 kill YHVR
+3350 killhouse PsiCorps 0
+3360 killhouse Revive 0
+3370 killhouse EpsilonFront 0
+3580 kill YURIX2
+3590 kill DRIL2
+3600 kill YHVR
+3610 killhouse PsiCorps 0
+3620 killhouse Revive 0
+3630 killhouse EpsilonFront 0
+3840 kill YURIX2
+3850 kill DRIL2
+3860 kill YHVR
+3870 killhouse PsiCorps 0
+3880 killhouse Revive 0
+3890 killhouse EpsilonFront 0
+4100 kill YURIX2
+4110 kill DRIL2
+4120 kill YHVR
+4130 killhouse PsiCorps 0
+4140 killhouse Revive 0
+4150 killhouse EpsilonFront 0
+4360 kill YURIX2
+4370 kill DRIL2
+4380 kill YHVR
+4390 killhouse PsiCorps 0
+4400 killhouse Revive 0
+4410 killhouse EpsilonFront 0
+4620 kill YURIX2
+4630 kill DRIL2
+4640 kill YHVR
+4650 killhouse PsiCorps 0
+4660 killhouse Revive 0
+4670 killhouse EpsilonFront 0
+4880 kill YURIX2
+4890 kill DRIL2
+4900 kill YHVR
+4910 killhouse PsiCorps 0
+4920 killhouse Revive 0
+4930 killhouse EpsilonFront 0
+5140 kill YURIX2
+5150 kill DRIL2
+5160 kill YHVR
+5170 killhouse PsiCorps 0
+5180 killhouse Revive 0
+5190 killhouse EpsilonFront 0
+5400 kill YURIX2
+5410 kill DRIL2
+5420 kill YHVR
+5430 killhouse PsiCorps 0
+5440 killhouse Revive 0
+5450 killhouse EpsilonFront 0
+5660 kill YURIX2
+5670 kill DRIL2
+5680 kill YHVR
+5690 killhouse PsiCorps 0
+5700 killhouse Revive 0
+5710 killhouse EpsilonFront 0
+5920 kill YURIX2
+5930 kill DRIL2
+5940 kill YHVR
+5950 killhouse PsiCorps 0
+5960 killhouse Revive 0
+5970 killhouse EpsilonFront 0
+6180 kill YURIX2
+6190 kill DRIL2
+6200 kill YHVR
+6210 killhouse PsiCorps 0
+6220 killhouse Revive 0
+6230 killhouse EpsilonFront 0
+6440 kill YURIX2
+6450 kill DRIL2
+6460 kill YHVR
+6470 killhouse PsiCorps 0
+6480 killhouse Revive 0
+6490 killhouse EpsilonFront 0
+6700 kill YURIX2
+6710 kill DRIL2
+6720 kill YHVR
+6730 killhouse PsiCorps 0
+6740 killhouse Revive 0
+6750 killhouse EpsilonFront 0
+6960 kill YURIX2
+6970 kill DRIL2
+6980 kill YHVR
+6990 killhouse PsiCorps 0
+7000 killhouse Revive 0
+7010 killhouse EpsilonFront 0
+7220 kill YURIX2
+7230 kill DRIL2
+7240 kill YHVR
+7250 killhouse PsiCorps 0
+7260 killhouse Revive 0
+7270 killhouse EpsilonFront 0
+7480 kill YURIX2
+7490 kill DRIL2
+7500 kill YHVR
+7510 killhouse PsiCorps 0
+7520 killhouse Revive 0
+7530 killhouse EpsilonFront 0
+7740 kill YURIX2
+7750 kill DRIL2
+7760 kill YHVR
+7770 killhouse PsiCorps 0
+7780 killhouse Revive 0
+7790 killhouse EpsilonFront 0
+8000 kill YURIX2
+8010 kill DRIL2
+8020 kill YHVR
+8030 killhouse PsiCorps 0
+8040 killhouse Revive 0
+8050 killhouse EpsilonFront 0
+8260 kill YURIX2
+8270 kill DRIL2
+8280 kill YHVR
+8290 killhouse PsiCorps 0
+8300 killhouse Revive 0
+8310 killhouse EpsilonFront 0
+8520 kill YURIX2
+8530 kill DRIL2
+8540 kill YHVR
+8550 killhouse PsiCorps 0
+8560 killhouse Revive 0
+8570 killhouse EpsilonFront 0
+8780 kill YURIX2
+8790 kill DRIL2
+8800 kill YHVR
+8810 killhouse PsiCorps 0
+8820 killhouse Revive 0
+8830 killhouse EpsilonFront 0
+9040 kill YURIX2
+9050 kill DRIL2
+9060 kill YHVR
+9070 killhouse PsiCorps 0
+9080 killhouse Revive 0
+9090 killhouse EpsilonFront 0
+9300 kill YURIX2
+9310 kill DRIL2
+9320 kill YHVR
+9330 killhouse PsiCorps 0
+9340 killhouse Revive 0
+9350 killhouse EpsilonFront 0
+9560 kill YURIX2
+9570 kill DRIL2
+9580 kill YHVR
+9590 killhouse PsiCorps 0
+9600 killhouse Revive 0
+9610 killhouse EpsilonFront 0
+9820 kill YURIX2
+9830 kill DRIL2
+9840 kill YHVR
+9850 killhouse PsiCorps 0
+9860 killhouse Revive 0
+9870 killhouse EpsilonFront 0
+10080 kill YURIX2
+10090 kill DRIL2
+10100 kill YHVR
+10110 killhouse PsiCorps 0
+10120 killhouse Revive 0
+10130 killhouse EpsilonFront 0
+10340 kill YURIX2
+10350 kill DRIL2
+10360 kill YHVR
+10370 killhouse PsiCorps 0
+10380 killhouse Revive 0
+10390 killhouse EpsilonFront 0
+10600 kill YURIX2
+10610 kill DRIL2
+10620 kill YHVR
+10630 killhouse PsiCorps 0
+10640 killhouse Revive 0
+10650 killhouse EpsilonFront 0
+10860 kill YURIX2
+10870 kill DRIL2
+10880 kill YHVR
+10890 killhouse PsiCorps 0
+10900 killhouse Revive 0
+10910 killhouse EpsilonFront 0
+11120 kill YURIX2
+11130 kill DRIL2
+11140 kill YHVR
+11150 killhouse PsiCorps 0
+11160 killhouse Revive 0
+11170 killhouse EpsilonFront 0
+11380 kill YURIX2
+11390 kill DRIL2
+11400 kill YHVR
+11410 killhouse PsiCorps 0
+11420 killhouse Revive 0
+11430 killhouse EpsilonFront 0
+11640 kill YURIX2
+11650 kill DRIL2
+11660 kill YHVR
+11670 killhouse PsiCorps 0
+11680 killhouse Revive 0
+11690 killhouse EpsilonFront 0
+12400 quit
