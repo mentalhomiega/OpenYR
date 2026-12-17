@@ -1,0 +1,13 @@
+; Mental Omega Epsilon A1 Accelerated [EACCEL]: the player's win by a scripted play.
+; Forced: the order of the kills (the Europeans' structures, then their units).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-eaccel-win.txt -Mods MentalOmega -Map EACCEL.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 1458 by trigger 01000190 [WIN]/3.End Scenario.
+; EACCEL (Epsilon, Accelerated): FORCED: only the order of the kills (the Europeans' structures, then their units). The cannon-count objective, the Euro-destroyed trigger and the win run for real.
+1 triggerlog 1
+2 detaillog 0
+1000 killhouse Europeans_House 1
+1002 waittrigger 01000038 600
+1004 killhouse Europeans_House 2
+1006 waittrigger 01000186 1500
+1008 waittrigger 01000190 1500
+1010 quit
