@@ -33,6 +33,7 @@
 104 windowmove 800 715
 105 windowrelease 800 715
 106 release 01
+107 windowmove 640 450
 130 selected
 150 windowpress 500 324
 151 hold 01
