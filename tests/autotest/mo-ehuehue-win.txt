@@ -1,6 +1,10 @@
+; Mental Omega Epsilon 14 Huehuecoyotl [EHUEHUE]: the player's win by a scripted play.
+; Forced: the Latin dogs and terror drones that kill the infiltrators killed every 100 frames during the infiltration, the nine Ob2 base structure types killed (no attacker), and from the Stallion call all enemy units and structures killed in sweeps so Rahn (ASSN) can cross the map. Not forced: the infiltration of the NACLON, the objective chain, Rahn boarding the Stallion (clickon: Enter) and the ending.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-ehuehue-win.txt -Mods MentalOmega -Map EHUEHUE.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 7059 by trigger 01000496 [END]4 True End.
+; EHUEHUE (Epsilon 14, Huehuecoyotl): Rahn (ASSN, tagged: his death loses) is created after objective 1 and must reach the Stallion (SHAD, Headquaters) 140 cells away; the enemy lines kill him, hence the sweeps. Step frames are on a clock that stops during waits.
 1 triggerlog 1
 2 detaillog 0
-5 damagetrace ASSN
 1300 waittrigger 01000134 600
 1301 capture INTRUDER 95 191 2
 1320 kill DOG
@@ -48,50 +52,103 @@
 2904 waittrigger 01000295 600
 2905 waittrigger 01000484 2000
 2906 clickon ASSN 98 56
-2910 kill SHK
-2910 kill CACHIG03
-2950 kill SHK
-2950 kill CACHIG03
-2970 kill SHK
-2970 kill CACHIG03
-2990 kill SHK
-2990 kill CACHIG03
-3030 kill SHK
-3030 kill CACHIG03
-3030 kill SHK
-3030 kill CACHIG03
-3070 kill SHK
-3070 kill CACHIG03
-3090 kill SHK
-3090 kill CACHIG03
-3110 kill SHK
-3110 kill CACHIG03
-3150 kill SHK
-3150 kill CACHIG03
-3150 kill SHK
-3150 kill CACHIG03
-3190 kill SHK
-3190 kill CACHIG03
-3210 kill SHK
-3210 kill CACHIG03
-3270 kill SHK
-3270 kill CACHIG03
-3330 kill SHK
-3330 kill CACHIG03
-3390 kill SHK
-3390 kill CACHIG03
-3450 kill SHK
-3450 kill CACHIG03
-3510 kill SHK
-3510 kill CACHIG03
-3570 kill SHK
-3570 kill CACHIG03
-3630 kill SHK
-3630 kill CACHIG03
-3690 kill SHK
-3690 kill CACHIG03
-3750 kill SHK
-3750 kill CACHIG03
+2906 kill CACHIG03
+2906 killhouse Chinese_House 1
+2906 killhouse Latin_House 1
+2906 killhouse USSR_House 1
+2906 killhouse Europeans_House 1
+2906 killhouse UnitedStates_House 1
+2906 killhouse Pacific_House 1
+2910 killhouse Latin_House 2
+2910 killhouse Chinese_House 2
+2910 killhouse USSR_House 2
+2910 killhouse Europeans_House 2
+2910 killhouse UnitedStates_House 2
+2910 killhouse Pacific_House 2
+2970 killhouse Latin_House 2
+2970 killhouse Chinese_House 2
+2970 killhouse USSR_House 2
+2970 killhouse Europeans_House 2
+2970 killhouse UnitedStates_House 2
+2970 killhouse Pacific_House 2
+3030 killhouse Latin_House 2
+3030 killhouse Chinese_House 2
+3030 killhouse USSR_House 2
+3030 killhouse Europeans_House 2
+3030 killhouse UnitedStates_House 2
+3030 killhouse Pacific_House 2
+3090 killhouse Latin_House 2
+3090 killhouse Chinese_House 2
+3090 killhouse USSR_House 2
+3090 killhouse Europeans_House 2
+3090 killhouse UnitedStates_House 2
+3090 killhouse Pacific_House 2
+3150 killhouse Latin_House 2
+3150 killhouse Chinese_House 2
+3150 killhouse USSR_House 2
+3150 killhouse Europeans_House 2
+3150 killhouse UnitedStates_House 2
+3150 killhouse Pacific_House 2
+3210 killhouse Latin_House 2
+3210 killhouse Chinese_House 2
+3210 killhouse USSR_House 2
+3210 killhouse Europeans_House 2
+3210 killhouse UnitedStates_House 2
+3210 killhouse Pacific_House 2
+3270 killhouse Latin_House 2
+3270 killhouse Chinese_House 2
+3270 killhouse USSR_House 2
+3270 killhouse Europeans_House 2
+3270 killhouse UnitedStates_House 2
+3270 killhouse Pacific_House 2
+3330 killhouse Latin_House 2
+3330 killhouse Chinese_House 2
+3330 killhouse USSR_House 2
+3330 killhouse Europeans_House 2
+3330 killhouse UnitedStates_House 2
+3330 killhouse Pacific_House 2
+3390 killhouse Latin_House 2
+3390 killhouse Chinese_House 2
+3390 killhouse USSR_House 2
+3390 killhouse Europeans_House 2
+3390 killhouse UnitedStates_House 2
+3390 killhouse Pacific_House 2
+3450 killhouse Latin_House 2
+3450 killhouse Chinese_House 2
+3450 killhouse USSR_House 2
+3450 killhouse Europeans_House 2
+3450 killhouse UnitedStates_House 2
+3450 killhouse Pacific_House 2
+3510 killhouse Latin_House 2
+3510 killhouse Chinese_House 2
+3510 killhouse USSR_House 2
+3510 killhouse Europeans_House 2
+3510 killhouse UnitedStates_House 2
+3510 killhouse Pacific_House 2
+3570 killhouse Latin_House 2
+3570 killhouse Chinese_House 2
+3570 killhouse USSR_House 2
+3570 killhouse Europeans_House 2
+3570 killhouse UnitedStates_House 2
+3570 killhouse Pacific_House 2
+3630 killhouse Latin_House 2
+3630 killhouse Chinese_House 2
+3630 killhouse USSR_House 2
+3630 killhouse Europeans_House 2
+3630 killhouse UnitedStates_House 2
+3630 killhouse Pacific_House 2
+3690 killhouse Latin_House 2
+3690 killhouse Chinese_House 2
+3690 killhouse USSR_House 2
+3690 killhouse Europeans_House 2
+3690 killhouse UnitedStates_House 2
+3690 killhouse Pacific_House 2
+3750 killhouse Latin_House 2
+3750 killhouse Chinese_House 2
+3750 killhouse USSR_House 2
+3750 killhouse Europeans_House 2
+3750 killhouse UnitedStates_House 2
+3750 killhouse Pacific_House 2
 3800 waittrigger 01000488 3000
 3801 waittrigger 01000496 1500
 3802 quit
