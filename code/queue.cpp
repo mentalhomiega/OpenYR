@@ -839,10 +839,10 @@ static void Queue_AI_Multiplayer(void)
 	// Once a second the debug log keeps the checksum and its parts, so the logs of two machines that went out of
 	// sync show the frame and the part of the game where they first differed, with the sync log off too.
 	if (Frame > 0 && (Frame & 63) == 0) {
-		DebugString("SYNC check frame %d crc %08x parts inf=%08x unit=%08x bld=%08x map=%08x logic=%08x rng=%08x counts inf=%u unit=%u bld=%u logic=%u\n",
+		DebugString("SYNC check frame %d crc %08x parts inf=%08x unit=%08x bld=%08x map=%08x logic=%08x rng=%08x counts inf=%u unit=%u bld=%u logic=%u shroud=%08x\n",
 			Frame, GameCRC, CurrentFrameDetail.Prefix[0], CurrentFrameDetail.Prefix[1], CurrentFrameDetail.Prefix[2], CurrentFrameDetail.Prefix[3],
 			CurrentFrameDetail.Prefix[4], CurrentFrameDetail.Prefix[5], CurrentFrameDetail.Count[0], CurrentFrameDetail.Count[1],
-			CurrentFrameDetail.Count[2], CurrentFrameDetail.Count[3]);
+			CurrentFrameDetail.Count[2], CurrentFrameDetail.Count[3], Sync_Shroud_Digest());
 	}
 
 	Log_Sync_Frame();

@@ -91,6 +91,7 @@
 #include "waypoint.h"
 #include "weapon.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <float.h>
@@ -153,6 +154,26 @@ static std::string Mods_Description(void)
 		return("none");
 	}
 	return(names + " [" + ModSync::Encode(signature) + "]");
+}
+
+
+/// <summary>
+/// Folds the map-visibility sets of every cell into one checksum.
+/// </summary>
+/// <returns>unsigned; The checksum, the same on two machines whose houses see the same cells.</returns>
+unsigned Sync_Shroud_Digest(void)
+{
+	CRCEngine crc;
+	int const count = std::min<int>(Map.Array.Length(), MAP_CELL_TOTAL);
+	for (int index = 0; index < count; index++) {
+		CellClass const * cell = Map.Array[index];
+		if (cell != NULL) {
+			cell->IsMapped.Compute_CRC(crc);
+			cell->IsVisible.Compute_CRC(crc);
+			cell->IsFogVisible.Compute_CRC(crc);
+		}
+	}
+	return((unsigned)crc());
 }
 
 
@@ -390,6 +411,7 @@ void Print_CRCs(EventClass const * events, int count, unsigned const * crc_ring,
 	}
 
 	fprintf(fp, "\n----- Frame checksum ring (newest first) -----\n");
+	fprintf(fp, "Shroud digest now (not in the checksum): %08x\n", Sync_Shroud_Digest());
 	{
 		int const mask = (int)ring_size - 1;
 		int const filled = (Frame + 1 < (int)ring_size) ? (Frame + 1) : (int)ring_size;
