@@ -6328,13 +6328,21 @@ static void Voxelshade_Step(StepType const & step)
 }
 
 
-// hurtany <TypeID> <percent>: like hurt, for the objects of that type on the map whoever owns them. A test that escorts
-// an object of a computer or PlayerControl house uses it to keep that object alive without a healer.
+// hurtany <TypeID> <percent> [player|ally|<HouseID>]: like hurt, for the objects of that type on the map whoever owns them. A test
+// that escorts an object of a computer or PlayerControl house uses it to keep that object alive without a healer. The optional
+// word limits it to the player's own objects, to the player's and its allies', or to the house with that ID.
 static void Hurt_Any_Step(StepType const & step)
 {
 	int percent = step.X;
+	std::string const owner = step.Words.size() > 4 ? step.Words[4] : "";
+	auto owned = [&owner](TechnoClass const * techno) {
+		if (owner.empty()) return(true);
+		if (stricmp(owner.c_str(), "player") == 0) return(techno->House == PlayerPtr);
+		if (stricmp(owner.c_str(), "ally") == 0) return(techno->House == PlayerPtr || techno->House->Is_Ally(PlayerPtr));
+		return(stricmp(techno->House->Class->Name(), owner.c_str()) == 0);
+	};
 	For_Technos(
-		[&](TechnoClass * techno) {return(Is_Techno_On_Map_Named(techno, step.Argument) && techno->Strength > 0);},
+		[&](TechnoClass * techno) {return(Is_Techno_On_Map_Named(techno, step.Argument) && techno->Strength > 0 && owned(techno));},
 		[&](TechnoClass * techno) {techno->Strength = std::max(1, techno->TClass->MaxStrength * percent / 100);});
 }
 
