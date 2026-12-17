@@ -5138,7 +5138,7 @@ void Test_Settings_Tab_Buttons(void)
 		}
 	}
 	for (char const * label : { "Show defence range when selected", "Select combat units first", "Flat building placement grid", "Separate tab for support powers",
-			"Dark plates behind cameo labels", "Sort Sidebar", "Original game speeds", "Battle behind the menus", "Modern sound mix" }) {
+			"Dark plates behind cameo labels", "Sort Sidebar", "Original game speeds", "Battle behind the menus", "Modern sound mix", "Keep movies playing in the background" }) {
 		Check(std::find(debug_labels.begin(), debug_labels.end(), label) != debug_labels.end(), (std::string("the Debug page holds ") + label).c_str());
 	}
 

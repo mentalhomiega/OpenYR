@@ -393,15 +393,14 @@ bool Movie_Is_Playing(void)
 
 
 /// <summary>
-/// Whether a movie goes on playing while the window is out of focus. Only [AudioVisual] KeepMoviesPlaying=yes in the rules or
-/// a mod's overlay keeps it playing; left unset, or set to no, the movie pauses as gamemd does. A network game's movie ignores
-/// the window's focus regardless (see movie.cpp).
+/// Whether a movie goes on playing while the window is out of focus: [AudioVisual] KeepMoviesPlaying in the rules or a mod's overlay
+/// decides when it is yes or no, and the player's KeepMoviesPlaying option otherwise. Off pauses the movie, as gamemd does.
 /// </summary>
 /// <returns>bool; Does the movie play on without the window's focus?</returns>
 bool Keep_Movies_Playing_In_Background(void)
 {
 	int const force = Rule != NULL ? Rule->KeepMoviesPlayingForce : FORCE_NONE;
-	return(force == 1);
+	return(force == FORCE_NONE ? Options.KeepMoviesPlaying : force != 0);
 }
 
 

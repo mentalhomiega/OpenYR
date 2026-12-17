@@ -9,4 +9,4 @@ targets:
 credit: [MentalHomiega]
 ---
 
-A movie pauses when the game window loses focus, as it does in Yuri's Revenge, and a mod can keep it playing with `[AudioVisual] KeepMoviesPlaying=yes`. The game logs "paused out of focus" when it pauses a movie. There is no player setting for this.
+A new Debug tab setting, Keep movies playing in the background, lets a Bink movie play on when the game window loses focus. It is off by default, so a movie pauses as it does in Yuri's Revenge, and a mod can force it either way. The game logs "paused out of focus" when it pauses a movie.
