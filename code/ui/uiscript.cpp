@@ -1002,19 +1002,28 @@ bool Step_Selected(Rml::Context * context, UIStepType const & step, long long)
 }
 
 
+// The two elements a step names by id, with the ids for its log line.
+struct ElementPair
+{
+	std::string FirstId;
+	std::string SecondId;
+	Rml::Element * First = nullptr;
+	Rml::Element * Second = nullptr;
+};
+
+
 // Reads the two element ids that open a step's argument, then the number that may follow them, and finds both elements. Logs the missing
 // one and returns false when either is absent.
-bool Find_Element_Pair(Rml::Context * context, UIStepType const & step, std::string & first_id, std::string & second_id, float * number,
-	Rml::Element *& first, Rml::Element *& second)
+bool Find_Element_Pair(Rml::Context * context, UIStepType const & step, ElementPair & pair, float * number = nullptr)
 {
 	std::istringstream fields(step.Argument);
-	fields >> first_id >> second_id;
+	fields >> pair.FirstId >> pair.SecondId;
 	if (number != nullptr) {
 		fields >> *number;
 	}
-	first = Find_Element(context, first_id);
-	second = Find_Element(context, second_id);
-	if (first == nullptr || second == nullptr) {
+	pair.First = Find_Element(context, pair.FirstId);
+	pair.Second = Find_Element(context, pair.SecondId);
+	if (pair.First == nullptr || pair.Second == nullptr) {
 		Log_No_Element(step, "");
 		return(false);
 	}
@@ -1025,17 +1034,16 @@ bool Find_Element_Pair(Rml::Context * context, UIStepType const & step, std::str
 // "id id" logs whether the two elements' right edges lie within a pixel of each other: AUTOTEST rightedge <id> <id>: 1 or 0.
 bool Step_Rightedge(Rml::Context * context, UIStepType const & step, long long)
 {
-	std::string first_id;
-	std::string second_id;
-	Rml::Element * first = nullptr;
-	Rml::Element * second = nullptr;
-	if (!Find_Element_Pair(context, step, first_id, second_id, nullptr, first, second)) {
+	ElementPair pair;
+	if (!Find_Element_Pair(context, step, pair)) {
 		return(false);
 	}
+	Rml::Element * const first = pair.First;
+	Rml::Element * const second = pair.Second;
 
 	float const first_edge = first->GetAbsoluteOffset(Rml::BoxArea::Border).x + first->GetBox().GetSize(Rml::BoxArea::Border).x;
 	float const second_edge = second->GetAbsoluteOffset(Rml::BoxArea::Border).x + second->GetBox().GetSize(Rml::BoxArea::Border).x;
-	DebugString("AUTOTEST rightedge %s %.0f %s %.0f: %d\n", first_id.c_str(), first_edge, second_id.c_str(), second_edge,
+	DebugString("AUTOTEST rightedge %s %.0f %s %.0f: %d\n", pair.FirstId.c_str(), first_edge, pair.SecondId.c_str(), second_edge,
 		std::fabs(first_edge - second_edge) <= 1.0f ? 1 : 0);
 	return(false);
 }
@@ -1045,19 +1053,18 @@ bool Step_Rightedge(Rml::Context * context, UIStepType const & step, long long)
 // least the minimum: AUTOTEST gap <id> <id> <gap>dp (min <minimum>dp): 1 or 0.
 bool Step_Gap(Rml::Context * context, UIStepType const & step, long long)
 {
-	std::string first_id;
-	std::string second_id;
+	ElementPair pair;
 	float minimum = 0.0f;
-	Rml::Element * first = nullptr;
-	Rml::Element * second = nullptr;
-	if (!Find_Element_Pair(context, step, first_id, second_id, &minimum, first, second)) {
+	if (!Find_Element_Pair(context, step, pair, &minimum)) {
 		return(false);
 	}
+	Rml::Element * const first = pair.First;
+	Rml::Element * const second = pair.Second;
 
 	float const ratio = context->GetDensityIndependentPixelRatio();
 	float const bottom = first->GetAbsoluteOffset(Rml::BoxArea::Border).y + first->GetBox().GetSize(Rml::BoxArea::Border).y;
 	float const gap = (second->GetAbsoluteOffset(Rml::BoxArea::Border).y - bottom) / ratio;
-	DebugString("AUTOTEST gap %s %s %.0fdp (min %.0fdp): %d\n", first_id.c_str(), second_id.c_str(), gap, minimum, gap >= minimum ? 1 : 0);
+	DebugString("AUTOTEST gap %s %s %.0fdp (min %.0fdp): %d\n", pair.FirstId.c_str(), pair.SecondId.c_str(), gap, minimum, gap >= minimum ? 1 : 0);
 	return(false);
 }
 
@@ -1065,20 +1072,19 @@ bool Step_Gap(Rml::Context * context, UIStepType const & step, long long)
 // "id id" logs how far the second element's horizontal centre lies from the first's, in dp, and the first's width as a share of the second's.
 bool Step_Centred(Rml::Context * context, UIStepType const & step, long long)
 {
-	std::string first_id;
-	std::string second_id;
-	Rml::Element * first = nullptr;
-	Rml::Element * second = nullptr;
-	if (!Find_Element_Pair(context, step, first_id, second_id, nullptr, first, second)) {
+	ElementPair pair;
+	if (!Find_Element_Pair(context, step, pair)) {
 		return(false);
 	}
+	Rml::Element * const first = pair.First;
+	Rml::Element * const second = pair.Second;
 
 	float const ratio = context->GetDensityIndependentPixelRatio();
 	Rml::Vector2f const a_size = first->GetBox().GetSize(Rml::BoxArea::Border);
 	Rml::Vector2f const b_size = second->GetBox().GetSize(Rml::BoxArea::Border);
 	float const a_centre = first->GetAbsoluteOffset(Rml::BoxArea::Border).x + a_size.x / 2.0f;
 	float const b_centre = second->GetAbsoluteOffset(Rml::BoxArea::Border).x + b_size.x / 2.0f;
-	DebugString("AUTOTEST centred %s %s off %.1fdp width %.0f%%\n", first_id.c_str(), second_id.c_str(), (a_centre - b_centre) / ratio,
+	DebugString("AUTOTEST centred %s %s off %.1fdp width %.0f%%\n", pair.FirstId.c_str(), pair.SecondId.c_str(), (a_centre - b_centre) / ratio,
 		b_size.x > 0.0f ? a_size.x * 100.0f / b_size.x : 0.0f);
 	return(false);
 }
@@ -1087,19 +1093,18 @@ bool Step_Centred(Rml::Context * context, UIStepType const & step, long long)
 // "id id" logs the size in dp of two elements and whether they match: AUTOTEST samesize <id> <w>x<h>dp | <id> <w>x<h>dp: 1 or 0.
 bool Step_Samesize(Rml::Context * context, UIStepType const & step, long long)
 {
-	std::string first_id;
-	std::string second_id;
-	Rml::Element * first = nullptr;
-	Rml::Element * second = nullptr;
-	if (!Find_Element_Pair(context, step, first_id, second_id, nullptr, first, second)) {
+	ElementPair pair;
+	if (!Find_Element_Pair(context, step, pair)) {
 		return(false);
 	}
+	Rml::Element * const first = pair.First;
+	Rml::Element * const second = pair.Second;
 
 	float const ratio = context->GetDensityIndependentPixelRatio();
 	Rml::Vector2f const a = first->GetBox().GetSize(Rml::BoxArea::Border) / ratio;
 	Rml::Vector2f const b = second->GetBox().GetSize(Rml::BoxArea::Border) / ratio;
 	bool const same = std::fabs(a.x - b.x) < 0.6f && std::fabs(a.y - b.y) < 0.6f;
-	DebugString("AUTOTEST samesize %s %.0fx%.0fdp | %s %.0fx%.0fdp: %d\n", first_id.c_str(), a.x, a.y, second_id.c_str(), b.x, b.y, same ? 1 : 0);
+	DebugString("AUTOTEST samesize %s %.0fx%.0fdp | %s %.0fx%.0fdp: %d\n", pair.FirstId.c_str(), a.x, a.y, pair.SecondId.c_str(), b.x, b.y, same ? 1 : 0);
 	return(false);
 }
 
@@ -1107,18 +1112,17 @@ bool Step_Samesize(Rml::Context * context, UIStepType const & step, long long)
 // "id id" logs whether the first element lies left of the second on one row: AUTOTEST order <id> <id> left: 1 or 0.
 bool Step_Order(Rml::Context * context, UIStepType const & step, long long)
 {
-	std::string first_id;
-	std::string second_id;
-	Rml::Element * first = nullptr;
-	Rml::Element * second = nullptr;
-	if (!Find_Element_Pair(context, step, first_id, second_id, nullptr, first, second)) {
+	ElementPair pair;
+	if (!Find_Element_Pair(context, step, pair)) {
 		return(false);
 	}
+	Rml::Element * const first = pair.First;
+	Rml::Element * const second = pair.Second;
 
 	Rml::Vector2f const a = first->GetAbsoluteOffset(Rml::BoxArea::Border);
 	Rml::Vector2f const b = second->GetAbsoluteOffset(Rml::BoxArea::Border);
 	bool const left = a.x + first->GetBox().GetSize(Rml::BoxArea::Border).x <= b.x + 0.5f && std::fabs(a.y - b.y) < 20.0f;
-	DebugString("AUTOTEST order %s %s left: %d\n", first_id.c_str(), second_id.c_str(), left ? 1 : 0);
+	DebugString("AUTOTEST order %s %s left: %d\n", pair.FirstId.c_str(), pair.SecondId.c_str(), left ? 1 : 0);
 	return(false);
 }
 
