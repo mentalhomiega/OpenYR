@@ -256,6 +256,7 @@ RulesClass::RulesClass(void) :
 	IsDecloakDamagedTargets(true),
 	IsAmphibiousUnload(false),
 	IsNoQueueUpToUnload(false),
+	IsUnloadNearbyOnly(false),
 	IsExtendedAircraftMissions(false),
 	ExtendedAircraftMissionsUnlandDamage(-1),
 	IsNoQueueUpToEnter(false),
@@ -2426,6 +2427,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsDecloakDamagedTargets = ini.Get_Bool(GENERAL, "DecloakDamagedTargets", IsDecloakDamagedTargets);
 		IsAmphibiousUnload = ini.Get_Bool(GENERAL, "AmphibiousUnload", IsAmphibiousUnload);
 		IsNoQueueUpToUnload = ini.Get_Bool(GENERAL, "NoQueueUpToUnload", IsNoQueueUpToUnload);
+		IsUnloadNearbyOnly = ini.Get_Bool(GENERAL, "UnloadNearbyOnly", IsUnloadNearbyOnly);
 		IsExtendedAircraftMissions = ini.Get_Bool(GENERAL, "ExtendedAircraftMissions", IsExtendedAircraftMissions);
 		ExtendedAircraftMissionsUnlandDamage = ini.Get_Int(GENERAL, "ExtendedAircraftMissions.UnlandDamage", ExtendedAircraftMissionsUnlandDamage);
 		IsNoQueueUpToEnter = ini.Get_Bool(GENERAL, "NoQueueUpToEnter", IsNoQueueUpToEnter);
@@ -4170,6 +4172,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsDecloakDamagedTargets);
 	stream.Serialize(IsAmphibiousUnload);
 	stream.Serialize(IsNoQueueUpToUnload);
+	stream.Serialize(IsUnloadNearbyOnly);
 	stream.Serialize(IsExtendedAircraftMissions);
 	stream.Serialize(ExtendedAircraftMissionsUnlandDamage);
 	stream.Serialize(IsNoQueueUpToEnter);

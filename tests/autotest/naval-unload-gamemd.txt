@@ -1,0 +1,39 @@
+; A Soviet Amphibious Transport (SAPC, Hover, Naval=yes) carrying a Rhino and a War Miner is ordered to unload on Lostlake.mmx, with stock rules.
+; The passengers are put aboard with embark. gamemd's UnitClass::Mission_Unload (0x73D630, MissionStatus 0) sends a transport that stands on a
+; water cell with no destination to the nearest wheel-passable cell found by MapClass::NearByLocation (0x56DC20, rings out to 32 cells), and it unloads there.
+; 1. Beside the shore (water cell 82,45) it sails to land at 82,54 and the Rhino and the War Miner get out beside it.
+; 2. In open water (88,45) it does the same: it sails to 82,54 and unloads there (the 3x3 rule, UnloadNearbyOnly, would cancel).
+; naval-unload-water.txt pins the same scene with UnloadNearbyOnly=yes.
+; Run: scripts/run_autotest.ps1 -Build agent105 -Map Lostlake.mmx -Country 8 -Script src-agent105/tests/autotest/naval-unload-gamemd.txt -Settings "[Options]<newline>DebugMode=yes" -Seconds 300 -Filter "AUTOTEST   where|AUTOTEST unload|Exception"
+30 command CenterBase
+35 reveal
+36 command DebugRevealMap
+50 own SAPC 82 45
+300 embark SAPC HTNK
+301 embark SAPC SMIN
+460 where SAPC
+461 where HTNK
+462 where SMIN
+480 unload 82 45
+700 where SAPC
+701 where HTNK
+702 where SMIN
+720 kill HTNK 1
+721 kill SMIN 1
+730 kill SAPC 1
+740 own SAPC 82 45
+900 embark SAPC HTNK
+901 embark SAPC SMIN
+950 select SAPC
+951 order SAPC 88 45
+1100 where SAPC
+1101 where HTNK
+1102 where SMIN
+1120 unload 88 45
+1300 where SAPC
+1301 where HTNK
+1302 where SMIN
+1500 where SAPC
+1501 where HTNK
+1502 where SMIN
+1600 quit

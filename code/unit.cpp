@@ -4095,10 +4095,10 @@ int UnitClass::Unload_Passengers(void)
 	switch (Status) {
 		case INITIAL_CHECK:
 			{
-				// A jump jet transport in the air lands on its own cell or one of the eight around it before it unloads, and the
-				// unload is cancelled when none of them fits (a tester's request; UnitClass::Mission_Unload, 0x73D630, has no such search).
+				// UnloadNearbyOnly (a tester's request): a jump jet transport in the air lands on its own cell or one of the eight
+				// around it before it unloads, and the unload is cancelled when none of them fits.
 				JumpjetLocomotionClass const * jumpjet = Locomotor_As<JumpjetLocomotionClass const>(Locomotion.get());
-				if (jumpjet != NULL && jumpjet->Is_Stopped_Aloft()) {
+				if (Rule->IsUnloadNearbyOnly && jumpjet != NULL && jumpjet->Is_Stopped_Aloft()) {
 					Cell const landing = Nearby_Landing_Cell(true);
 					if (landing == CELL_NONE) {
 						Assign_Mission(MISSION_GUARD);
@@ -4111,8 +4111,21 @@ int UnitClass::Unload_Passengers(void)
 					return(10);
 				}
 			}
-			if (Locomotion->Is_Moving()) {
-				return(10);
+			// A jump jet that has arrived and hovers still counts as under orders to move, so it is not waited for.
+			{
+				JumpjetLocomotionClass const * hover = Locomotor_As<JumpjetLocomotionClass const>(Locomotion.get());
+				if (Locomotion->Is_Moving() && !(hover != NULL && hover->Is_Stopped_Aloft())) {
+					return(10);
+				}
+			}
+			// As UnitClass::Mission_Unload (0x73D630, status 0): a transport that stands on water with no destination goes to the
+			// nearest land cell a wheeled unit can use (MapClass::NearByLocation, up to 32 cells out) and unloads there.
+			if (!Rule->IsUnloadNearbyOnly && NavCom == NULL && Map[Get_Cell()].Land_Type() == LAND_WATER) {
+				Cell const shore = Map.Nearby_Location(Get_Cell(), SPEED_WHEEL, -1, MZONE_NORMAL, false, Point2D(1, 1), false, false, false, true);
+				if (shore != CELL_NONE) {
+					Assign_Destination(&Map[shore]);
+					return(10);
+				}
 			}
 			dir = Desired_Load_Dir(NULL, cell);
 			if (Cargo.How_Many() && cell != CELL_NONE) {
