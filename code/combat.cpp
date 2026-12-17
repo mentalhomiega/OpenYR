@@ -638,11 +638,16 @@ static void Apply_Blast_Terrain_Effects(Coord const & coord, CellClass * cellptr
 	}
 
 	if (warhead->Particle) {
+		// Only the global system holds the poison cloud. Any other gas-type system (a mod's light, rage or barrier effect)
+		// gets a system of its own, which retires when its particles are gone, as it holds a different particle type.
 		ParticleSystemClass * psys;
-		if (warhead->Particle->BehavesLike == PSYS_BEHAVIOR_GAS) {
+		if (GasSystem != NULL && warhead->Particle == GasSystem->Class) {
 			psys = GasSystem;
 		} else {
 			psys = new ParticleSystemClass(warhead->Particle, coord);
+			if (psys->Class->BehavesLike == PSYS_BEHAVIOR_GAS) {
+				psys->Delete_Me();
+			}
 		}
 		ParticleClass * particle = psys->Spawn_Held_Particle(coord, coord);
 		if (particle != NULL) {

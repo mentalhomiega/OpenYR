@@ -474,6 +474,7 @@ RulesClass::RulesClass(void) :
 	OccupyDamageMultiplier(1.0),
 	OpenToppedDamageMultiplier(1.0),
 	BerserkROFMultiplier(0.5),
+	CrushSpeed(0.2),
 	OpenToppedRangeBonus(0),
 	OpenTransportRangeBonus(0),
 	OpenTransportDamageMultiplier(1.0),
@@ -1819,6 +1820,7 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 		OccupyDamageMultiplier = Truncate_To_Single(ini.Get_Double(COMBATDAMAGE, "OccupyDamageMultiplier", OccupyDamageMultiplier));
 		OpenToppedDamageMultiplier = Truncate_To_Single(ini.Get_Double(COMBATDAMAGE, "OpenToppedDamageMultiplier", OpenToppedDamageMultiplier));
 		BerserkROFMultiplier = Truncate_To_Single(ini.Get_Double(COMBATDAMAGE, "BerserkROFMultiplier", BerserkROFMultiplier));
+		CrushSpeed = ini.Get_Double(COMBATDAMAGE, "CrushSpeed", CrushSpeed);
 		OpenToppedRangeBonus = ini.Get_Int(COMBATDAMAGE, "OpenToppedRangeBonus", OpenToppedRangeBonus);
 		OpenTransportRangeBonus = ini.Get_Int(COMBATDAMAGE, "OpenTransport.RangeBonus", OpenTransportRangeBonus);
 		OpenTransportDamageMultiplier = ini.Get_Float(COMBATDAMAGE, "OpenTransport.DamageMultiplier", OpenTransportDamageMultiplier);
@@ -3505,6 +3507,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(OccupyDamageMultiplier);
 	stream.Serialize(OpenToppedDamageMultiplier);
 	stream.Serialize(BerserkROFMultiplier);
+	stream.Serialize(CrushSpeed);
 	stream.Serialize(OpenToppedRangeBonus);
 	stream.Serialize(OpenTransportRangeBonus);
 	stream.Serialize(OpenTransportDamageMultiplier);

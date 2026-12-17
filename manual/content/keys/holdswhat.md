@@ -22,7 +22,7 @@ SpawnSparkPercentage=1
 A name that no particle declares is registered as a new, blank particle type. A misspelled name therefore gives a system whose particles have no artwork, no damage and a life of one frame.
 
 :::caution[A gas system named by a warhead does not use this key]
-An ordinary blast from a warhead whose [`Particle`](/keys/particle/) names a system with [`BehavesLike=Gas`](/keys/behaveslike/#scope-particlesystemtype) releases its particle into the scenario's shared gas cloud. That particle comes from the shared cloud's `HoldsWhat`, so this key on the named system has no effect on that path.
+An ordinary blast from a warhead whose [`Particle`](/keys/particle/) names `GasCloudSys` releases its particle into the scenario's shared gas cloud, which holds that same type, so the particle is the one `GasCloudSys` names. Every other system a warhead names releases its own `HoldsWhat` particle.
 :::
 
 :::danger[`HoldsWhat=<none>` crashes a spark or railgun system]

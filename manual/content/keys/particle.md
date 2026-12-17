@@ -14,7 +14,7 @@ An ordinary blast from this warhead creates a particle system of the named type 
 Particle=MyGasSys ; example ParticleSystemType
 ```
 
-A type with [`BehavesLike=Gas`](/keys/behaveslike/#scope-particlesystemtype) works differently. The blast creates no system and releases one particle into the scenario's [shared gas cloud](/systems/particle-systems/#systems-that-no-attachment-holds) instead. That particle comes from the gas cloud's `HoldsWhat`, so the named type's `HoldsWhat` is not used.
+The one exception is `GasCloudSys`, the type of the scenario's [shared gas cloud](/systems/particle-systems/#systems-that-no-attachment-holds), which the stock `Gas` and `VirusGas` warheads name. A blast whose `Particle` is `GasCloudSys` creates no system and releases its particle into the shared cloud. Any other [`BehavesLike=Gas`](/keys/behaveslike/#scope-particlesystemtype) type is built like a smoke or fire type and ends once its last particle has expired.
 
 A [`Webby=yes`](/keys/webby/) warhead creates one system of the named type in every cell its web covers, and releases one particle from each. It does this for a `Gas` type too.
 

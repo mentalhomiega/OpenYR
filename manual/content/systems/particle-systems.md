@@ -237,7 +237,7 @@ Two global settings reach only some behaviors. [`WindDirection`](/keys/winddirec
 
 These systems belong to no object:
 
-- a warhead's [`Particle`](/keys/particle/), built at each impact, except that a `Gas` system joins the shared gas cloud described below;
+- a warhead's [`Particle`](/keys/particle/), built at each impact, except that `GasCloudSys` joins the shared gas cloud described below;
 - a [`Webby=yes`](/keys/webby/) warhead's `Particle`, built in every cell the web covers;
 - an exploding barrel's [`BarrelParticle`](/keys/barrelparticle/), built on one blast in four;
 - the system the [Particle anim at...](/mapping/actions/taction-particle-anim/) action places on the ground at a waypoint.
@@ -248,11 +248,11 @@ Two more are tied to an object but fill no hold. A piece of debris builds its [`
 
 Two systems are named by the engine, not by any key. A mod configures them only through sections with these exact names:
 
-- `GasCloudSys` is the scenario's shared gas cloud. The game builds it once as the scenario starts, at cell `10,10`, and it never moves. Every warhead whose `Particle` system has `BehavesLike=Gas` releases its particle into this cloud instead of building a system of its own. That particle comes from the cloud's `HoldsWhat`, not from the system the warhead names, and the cloud's turn ages and moves every such particle in the match. Veinhole monsters release their gas into it as well.
+- `GasCloudSys` is the scenario's shared gas cloud. The game builds it once as the scenario starts, at cell `10,10`, and it never moves. Every warhead whose `Particle` is `GasCloudSys` releases its particle into this cloud instead of building a system of its own, and the cloud's turn ages and moves every such particle in the match. Veinhole monsters release their gas into it as well.
 - `GasPuffSys` is the puff a levitating vehicle leaves behind as it accelerates. Each puff builds a new system.
 
 :::danger[Keep the shared gas cloud alive]
-The game never rebuilds `GasCloudSys`. Once it is removed, the next detonation of a warhead with a `Gas` [`Particle`](/keys/particle/) system crashes the game, and so does the next gas release from a veinhole monster. Two things can remove the cloud during a match:
+The game never rebuilds `GasCloudSys`. Once it is removed, the next gas release from a veinhole monster crashes the game, and a warhead whose [`Particle`](/keys/particle/) is `GasCloudSys` builds a system of its own. Two things can remove the cloud during a match:
 
 - a positive [`Lifetime`](/keys/lifetime/) in the `[GasCloudSys]` section;
 - a [Remove particle anim at...](/mapping/actions/taction-remove-particle-anim/) action whose waypoint is cell `10,10`.

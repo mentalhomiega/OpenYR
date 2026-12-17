@@ -1,0 +1,23 @@
+; CrushSpeed (gamemd's 0.2) holds a vehicle with Accelerates=yes to that fraction of its full speed while it crushes sandbags (DriveLocomotionClass movement, 0x4B0F20).
+; crush-sandbag-speed.ini makes the Rhino (HTNK) accelerate like a Mental Omega vehicle. It drives east along row 44 through three sandbags (GASAND) at x 63 with the
+; default CrushSpeed, then it drives south in the open, CrushSpeed=1.0 is read at frame 400, and it drives west along row 52 through three sandbags at x 63.
+; The sample lines give its position every 5 frames: x moves about 98 leptons in 5 frames in the open and about 23 while crushing at 0.2.
+; Expected: on the east leg, x moves 23 or 24 leptons per 5 frames for four sample steps from frame 150 on, on the west leg never less than 90 per 5 frames after the start.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent123 -Script src-agent123/tests/autotest/crush-sandbag-speed.txt -Seconds 120 -Country 8 -Filter "AUTOTEST sample|Exception"
+2 rules crush-sandbag-speed.ini
+30 command CenterBase
+35 reveal
+40 own HTNK 56 44
+45 ewall GASAND 63 43
+46 ewall GASAND 63 44
+47 ewall GASAND 63 45
+48 ewall GASAND 63 51
+49 ewall GASAND 63 52
+50 ewall GASAND 63 53
+50 sample HTNK 5
+60 move HTNK 70 44
+400 rules crush-sandbag-speed-full.ini
+410 move HTNK 70 52
+560 move HTNK 56 52
+900 sample HTNK 0
+910 quit

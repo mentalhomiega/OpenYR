@@ -1,0 +1,23 @@
+; A warhead's Particle= spawns its particle in a system of the warhead's own type (Explosion_Damage, 0x489F60 creates a new ParticleSystemClass of that type).
+; Mental Omega gives several warheads a gas-behaviour system that holds a different particle (ChaosTouchSys, RageSys and BarrierSys hold DefaultPart). These
+; spawned GasCloud1, the weather cloud picture, because every gas-behaviour system was sent to the global poison cloud system. VirusGas (GasCloudSys) keeps it.
+; Expected: after the VirusGas blast "particles GasCloud1" shows 1 particle; after each of the other three blasts "particles DefaultPart" shows the particle
+; of that blast, and "particles GasCloud1" still shows 1.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent123 -Script src-agent123/tests/autotest/mo-gas-warhead-particle.txt -Mods MentalOmega -Seconds 60 -Filter "AUTOTEST   (particles|partsys)|AUTOTEST frame|Exception"
+5 view 60 60
+6 reveal
+50 blast VirusGas 60 60
+50 particles GasCloud1
+54 blast ChaosTouchWH 64 60
+54 particles DefaultPart
+54 particles GasCloud1
+55 blast RageInductorWH 68 60
+55 particles DefaultPart
+55 particles GasCloud1
+56 blast KineticBarrierWH 72 60
+56 particles DefaultPart
+56 particles GasCloud1
+56 partsys
+57 windowshot mo-gas-warhead-particle
+75 quit

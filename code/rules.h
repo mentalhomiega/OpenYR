@@ -207,6 +207,9 @@ class RulesClass
 		// BerserkROFMultiplier (Ares): a berserk object's reload time is multiplied by this.
 		double BerserkROFMultiplier;
 
+		// CrushSpeed: the fraction of its full speed that a vehicle with Accelerates=yes is held to while it crushes sandbags (gamemd's 0.2).
+		double CrushSpeed;
+
 		// A passenger firing from inside an open-topped transport reaches this many cells farther.
 		int OpenToppedRangeBonus;
 
