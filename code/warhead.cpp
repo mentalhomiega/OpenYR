@@ -1151,6 +1151,12 @@ bool WarheadTypeClass::Is_EM_Pulse(void) const
 }
 
 
+bool WarheadTypeClass::Reaches_At_Zero_Damage(void) const
+{
+	return(IsWebby || IsAllowZeroDamage || AttachEffect.Is_Defined() || EMPDuration != 0);
+}
+
+
 bool WarheadTypeClass::Is_Death_Weapon_Suppressed(TechnoTypeClass const * type) const
 {
 	RTTIType const kind = type->Fetch_RTTI();
