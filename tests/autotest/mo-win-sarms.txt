@@ -1,0 +1,2780 @@
+; Mental Omega Special Ops Brothers in Arms (SARMS) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/mo-win-sarms.txt -Mods MentalOmega -Map SARMS.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [5-Win victory] (frame 13160 when written)
+; Forced: the leaking reactor tag 01000246 destroyed; a Krukov and a Reznov placed beside the Kamaz at 90,210 (the real colonels must cross the Latin base) and Krukov really boards it; the second boarding trigger 01000297 run (its tag 01000298 is attached to no object in the map); then every later goal of the chain forced as generated. No PsiCorps object is destroyed before the Kamaz has loaded, because that destroys the truck and springs [1-Truck Lose].
+1 triggerlog 1
+1 detaillog 0
+;; forced: the leaking reactor (tag 01000246) falls, which starts the Kamaz flow
+1100 killtag 01000246
+;; forced: a Krukov is placed beside the Kamaz at 90,210 (the real colonels would have to cross the Latin base); he really boards it
+1300 own KRUKOV 88 208
+1300 own REZNOV 88 209
+1400 enter KRUKOV 90 210
+;; forced: the second boarding (Load2 trigger 01000297 is on a tag that no object carries in this map)
+1900 runtrigger 01000297
+2000 waittrigger 01000264 3000
+;; r0 forced: every object of PsiCorps, ScorpionCell, Headquaters, Guild1, Guild2, Guild3, PsiCorps1, PsiCorps2 destroyed at the start of each round
+10 killhouse PsiCorps 0
+40 killhouse ScorpionCell 0
+70 killhouse Headquaters 0
+100 killhouse Guild1 0
+130 killhouse Guild2 0
+160 killhouse Guild3 0
+190 killhouse PsiCorps1 0
+220 killhouse PsiCorps2 0
+;; r0 01000337 destroy house Guild1
+250 killhouse Guild1 0
+;; r0 01000397 destroy house Guild3
+280 killhouse Guild3 0
+;; r0 01000431 destroy house Guild2
+310 killhouse Guild2 0
+;; r0 01000941 own NACNST
+;; r0 01000957 destroy NAFIST
+340 kill NAFIST
+;; r0 01000959 destroy NAFIST
+370 kill NAFIST
+;; r0 01000961 destroy NAFIST
+400 kill NAFIST
+;; r0 01000963 destroy YAWEAP
+430 kill YAWEAP
+;; r0 01000965 destroy YAWEAP
+460 kill YAWEAP
+;; r0 01000967 destroy YAWEAP
+490 kill YAWEAP
+;; r0 01000947 destroy NAPSYA
+520 kill NAPSYA
+;; r0 01000888 destroy YAPPET
+550 kill YAPPET
+;; r0 01001372 touch_object ANY YAPPET at 83,118 (engineer SENGINEER spawned beside it and ordered in)
+580 own SENGINEER 80 118
+610 capture SENGINEER 83 118
+;; r0 01001495 touch_object ANY YAPPET at 135,26 (engineer SENGINEER spawned beside it and ordered in)
+640 own SENGINEER 132 26
+670 capture SENGINEER 135 26
+;; r0 01001497 touch_object ANY YAPPET at 129,191 (engineer SENGINEER spawned beside it and ordered in)
+700 own SENGINEER 126 191
+730 capture SENGINEER 129 191
+;; r0 01001004 no factories PsiCorps
+760 killhouse PsiCorps 1
+;; r0 01001004 destroy YAPSIS
+790 kill YAPSIS
+;; r0 01001004 destroy YATECH
+820 kill YATECH
+;; r0 01001004 destroy NACLON
+850 kill NACLON
+;; r0 01001004 destroy YAPPET
+880 kill YAPPET
+;; r0 01001004 destroy YAGNTC
+910 kill YAGNTC
+;; r0 01001004 destroy NAEMPS
+940 kill NAEMPS
+;; r0 01001004 destroy YAVULT
+970 kill YAVULT
+;; r0 01001004 destroy NAPSYA
+1000 kill NAPSYA
+;; r0 01001004 destroy NAFIST
+1030 kill NAFIST
+;; r0 01001006 no factories PsiCorps1
+1060 killhouse PsiCorps1 1
+;; r0 01001006 destroy YAPSIS
+1090 kill YAPSIS
+;; r0 01001006 destroy YATECH
+1120 kill YATECH
+;; r0 01001006 destroy NACLON
+1150 kill NACLON
+;; r0 01001006 destroy YAPPET
+1180 kill YAPPET
+;; r0 01001006 destroy YAGNTC
+1210 kill YAGNTC
+;; r0 01001006 destroy YAVULT
+1240 kill YAVULT
+;; r0 01001006 destroy NAFIST
+1270 kill NAFIST
+;; r0 01001008 no factories PsiCorps2
+1300 killhouse PsiCorps2 1
+;; r0 01001008 destroy YAPSIS
+1330 kill YAPSIS
+;; r0 01001008 destroy YATECH
+1360 kill YATECH
+;; r0 01001008 destroy NACLON
+1390 kill NACLON
+;; r0 01001008 destroy YAPPET
+1420 kill YAPPET
+;; r0 01001008 destroy YAGNTC
+1450 kill YAGNTC
+;; r0 01001008 destroy YAVULT
+1480 kill YAVULT
+;; r0 01001008 destroy NAFIST
+1510 kill NAFIST
+
+1740 killhouse PsiCorps 0
+1770 killhouse ScorpionCell 0
+1800 killhouse Headquaters 0
+1830 killhouse Guild1 0
+1860 killhouse Guild2 0
+1890 killhouse Guild3 0
+1920 killhouse PsiCorps1 0
+1950 killhouse PsiCorps2 0
+
+1980 killhouse Guild1 0
+
+2010 killhouse Guild3 0
+
+2040 killhouse Guild2 0
+
+2070 kill NAFIST
+
+2100 kill NAFIST
+
+2130 kill NAFIST
+
+2160 kill YAWEAP
+
+2190 kill YAWEAP
+
+2220 kill YAWEAP
+
+2250 kill NAPSYA
+
+2280 kill YAPPET
+
+2310 own SENGINEER 80 118
+2340 capture SENGINEER 83 118
+
+2370 own SENGINEER 132 26
+2400 capture SENGINEER 135 26
+
+2430 own SENGINEER 126 191
+2460 capture SENGINEER 129 191
+
+2490 killhouse PsiCorps 1
+
+2520 kill YAPSIS
+
+2550 kill YATECH
+
+2580 kill NACLON
+
+2610 kill YAPPET
+
+2640 kill YAGNTC
+
+2670 kill NAEMPS
+
+2700 kill YAVULT
+
+2730 kill NAPSYA
+
+2760 kill NAFIST
+
+2790 killhouse PsiCorps1 1
+
+2820 kill YAPSIS
+
+2850 kill YATECH
+
+2880 kill NACLON
+
+2910 kill YAPPET
+
+2940 kill YAGNTC
+
+2970 kill YAVULT
+
+3000 kill NAFIST
+
+3030 killhouse PsiCorps2 1
+
+3060 kill YAPSIS
+
+3090 kill YATECH
+
+3120 kill NACLON
+
+3150 kill YAPPET
+
+3180 kill YAGNTC
+
+3210 kill YAVULT
+
+3240 kill NAFIST
+
+3470 killhouse PsiCorps 0
+3500 killhouse ScorpionCell 0
+3530 killhouse Headquaters 0
+3560 killhouse Guild1 0
+3590 killhouse Guild2 0
+3620 killhouse Guild3 0
+3650 killhouse PsiCorps1 0
+3680 killhouse PsiCorps2 0
+
+3710 killhouse Guild1 0
+
+3740 killhouse Guild3 0
+
+3770 killhouse Guild2 0
+
+3800 kill NAFIST
+
+3830 kill NAFIST
+
+3860 kill NAFIST
+
+3890 kill YAWEAP
+
+3920 kill YAWEAP
+
+3950 kill YAWEAP
+
+3980 kill NAPSYA
+
+4010 kill YAPPET
+
+4040 own SENGINEER 80 118
+4070 capture SENGINEER 83 118
+
+4100 own SENGINEER 132 26
+4130 capture SENGINEER 135 26
+
+4160 own SENGINEER 126 191
+4190 capture SENGINEER 129 191
+
+4220 killhouse PsiCorps 1
+
+4250 kill YAPSIS
+
+4280 kill YATECH
+
+4310 kill NACLON
+
+4340 kill YAPPET
+
+4370 kill YAGNTC
+
+4400 kill NAEMPS
+
+4430 kill YAVULT
+
+4460 kill NAPSYA
+
+4490 kill NAFIST
+
+4520 killhouse PsiCorps1 1
+
+4550 kill YAPSIS
+
+4580 kill YATECH
+
+4610 kill NACLON
+
+4640 kill YAPPET
+
+4670 kill YAGNTC
+
+4700 kill YAVULT
+
+4730 kill NAFIST
+
+4760 killhouse PsiCorps2 1
+
+4790 kill YAPSIS
+
+4820 kill YATECH
+
+4850 kill NACLON
+
+4880 kill YAPPET
+
+4910 kill YAGNTC
+
+4940 kill YAVULT
+
+4970 kill NAFIST
+
+5200 killhouse PsiCorps 0
+5230 killhouse ScorpionCell 0
+5260 killhouse Headquaters 0
+5290 killhouse Guild1 0
+5320 killhouse Guild2 0
+5350 killhouse Guild3 0
+5380 killhouse PsiCorps1 0
+5410 killhouse PsiCorps2 0
+
+5440 killhouse Guild1 0
+
+5470 killhouse Guild3 0
+
+5500 killhouse Guild2 0
+
+5530 kill NAFIST
+
+5560 kill NAFIST
+
+5590 kill NAFIST
+
+5620 kill YAWEAP
+
+5650 kill YAWEAP
+
+5680 kill YAWEAP
+
+5710 kill NAPSYA
+
+5740 kill YAPPET
+
+5770 own SENGINEER 80 118
+5800 capture SENGINEER 83 118
+
+5830 own SENGINEER 132 26
+5860 capture SENGINEER 135 26
+
+5890 own SENGINEER 126 191
+5920 capture SENGINEER 129 191
+
+5950 killhouse PsiCorps 1
+
+5980 kill YAPSIS
+
+6010 kill YATECH
+
+6040 kill NACLON
+
+6070 kill YAPPET
+
+6100 kill YAGNTC
+
+6130 kill NAEMPS
+
+6160 kill YAVULT
+
+6190 kill NAPSYA
+
+6220 kill NAFIST
+
+6250 killhouse PsiCorps1 1
+
+6280 kill YAPSIS
+
+6310 kill YATECH
+
+6340 kill NACLON
+
+6370 kill YAPPET
+
+6400 kill YAGNTC
+
+6430 kill YAVULT
+
+6460 kill NAFIST
+
+6490 killhouse PsiCorps2 1
+
+6520 kill YAPSIS
+
+6550 kill YATECH
+
+6580 kill NACLON
+
+6610 kill YAPPET
+
+6640 kill YAGNTC
+
+6670 kill YAVULT
+
+6700 kill NAFIST
+
+6930 killhouse PsiCorps 0
+6960 killhouse ScorpionCell 0
+6990 killhouse Headquaters 0
+7020 killhouse Guild1 0
+7050 killhouse Guild2 0
+7080 killhouse Guild3 0
+7110 killhouse PsiCorps1 0
+7140 killhouse PsiCorps2 0
+
+7170 killhouse Guild1 0
+
+7200 killhouse Guild3 0
+
+7230 killhouse Guild2 0
+
+7260 kill NAFIST
+
+7290 kill NAFIST
+
+7320 kill NAFIST
+
+7350 kill YAWEAP
+
+7380 kill YAWEAP
+
+7410 kill YAWEAP
+
+7440 kill NAPSYA
+
+7470 kill YAPPET
+
+7500 own SENGINEER 80 118
+7530 capture SENGINEER 83 118
+
+7560 own SENGINEER 132 26
+7590 capture SENGINEER 135 26
+
+7620 own SENGINEER 126 191
+7650 capture SENGINEER 129 191
+
+7680 killhouse PsiCorps 1
+
+7710 kill YAPSIS
+
+7740 kill YATECH
+
+7770 kill NACLON
+
+7800 kill YAPPET
+
+7830 kill YAGNTC
+
+7860 kill NAEMPS
+
+7890 kill YAVULT
+
+7920 kill NAPSYA
+
+7950 kill NAFIST
+
+7980 killhouse PsiCorps1 1
+
+8010 kill YAPSIS
+
+8040 kill YATECH
+
+8070 kill NACLON
+
+8100 kill YAPPET
+
+8130 kill YAGNTC
+
+8160 kill YAVULT
+
+8190 kill NAFIST
+
+8220 killhouse PsiCorps2 1
+
+8250 kill YAPSIS
+
+8280 kill YATECH
+
+8310 kill NACLON
+
+8340 kill YAPPET
+
+8370 kill YAGNTC
+
+8400 kill YAVULT
+
+8430 kill NAFIST
+
+8660 killhouse PsiCorps 0
+8690 killhouse ScorpionCell 0
+8720 killhouse Headquaters 0
+8750 killhouse Guild1 0
+8780 killhouse Guild2 0
+8810 killhouse Guild3 0
+8840 killhouse PsiCorps1 0
+8870 killhouse PsiCorps2 0
+
+8900 killhouse Guild1 0
+
+8930 killhouse Guild3 0
+
+8960 killhouse Guild2 0
+
+8990 kill NAFIST
+
+9020 kill NAFIST
+
+9050 kill NAFIST
+
+9080 kill YAWEAP
+
+9110 kill YAWEAP
+
+9140 kill YAWEAP
+
+9170 kill NAPSYA
+
+9200 kill YAPPET
+
+9230 own SENGINEER 80 118
+9260 capture SENGINEER 83 118
+
+9290 own SENGINEER 132 26
+9320 capture SENGINEER 135 26
+
+9350 own SENGINEER 126 191
+9380 capture SENGINEER 129 191
+
+9410 killhouse PsiCorps 1
+
+9440 kill YAPSIS
+
+9470 kill YATECH
+
+9500 kill NACLON
+
+9530 kill YAPPET
+
+9560 kill YAGNTC
+
+9590 kill NAEMPS
+
+9620 kill YAVULT
+
+9650 kill NAPSYA
+
+9680 kill NAFIST
+
+9710 killhouse PsiCorps1 1
+
+9740 kill YAPSIS
+
+9770 kill YATECH
+
+9800 kill NACLON
+
+9830 kill YAPPET
+
+9860 kill YAGNTC
+
+9890 kill YAVULT
+
+9920 kill NAFIST
+
+9950 killhouse PsiCorps2 1
+
+9980 kill YAPSIS
+
+10010 kill YATECH
+
+10040 kill NACLON
+
+10070 kill YAPPET
+
+10100 kill YAGNTC
+
+10130 kill YAVULT
+
+10160 kill NAFIST
+
+10390 killhouse PsiCorps 0
+10420 killhouse ScorpionCell 0
+10450 killhouse Headquaters 0
+10480 killhouse Guild1 0
+10510 killhouse Guild2 0
+10540 killhouse Guild3 0
+10570 killhouse PsiCorps1 0
+10600 killhouse PsiCorps2 0
+
+10630 killhouse Guild1 0
+
+10660 killhouse Guild3 0
+
+10690 killhouse Guild2 0
+
+10720 kill NAFIST
+
+10750 kill NAFIST
+
+10780 kill NAFIST
+
+10810 kill YAWEAP
+
+10840 kill YAWEAP
+
+10870 kill YAWEAP
+
+10900 kill NAPSYA
+
+10930 kill YAPPET
+
+10960 own SENGINEER 80 118
+10990 capture SENGINEER 83 118
+
+11020 own SENGINEER 132 26
+11050 capture SENGINEER 135 26
+
+11080 own SENGINEER 126 191
+11110 capture SENGINEER 129 191
+
+11140 killhouse PsiCorps 1
+
+11170 kill YAPSIS
+
+11200 kill YATECH
+
+11230 kill NACLON
+
+11260 kill YAPPET
+
+11290 kill YAGNTC
+
+11320 kill NAEMPS
+
+11350 kill YAVULT
+
+11380 kill NAPSYA
+
+11410 kill NAFIST
+
+11440 killhouse PsiCorps1 1
+
+11470 kill YAPSIS
+
+11500 kill YATECH
+
+11530 kill NACLON
+
+11560 kill YAPPET
+
+11590 kill YAGNTC
+
+11620 kill YAVULT
+
+11650 kill NAFIST
+
+11680 killhouse PsiCorps2 1
+
+11710 kill YAPSIS
+
+11740 kill YATECH
+
+11770 kill NACLON
+
+11800 kill YAPPET
+
+11830 kill YAGNTC
+
+11860 kill YAVULT
+
+11890 kill NAFIST
+
+12120 killhouse PsiCorps 0
+12150 killhouse ScorpionCell 0
+12180 killhouse Headquaters 0
+12210 killhouse Guild1 0
+12240 killhouse Guild2 0
+12270 killhouse Guild3 0
+12300 killhouse PsiCorps1 0
+12330 killhouse PsiCorps2 0
+
+12360 killhouse Guild1 0
+
+12390 killhouse Guild3 0
+
+12420 killhouse Guild2 0
+
+12450 kill NAFIST
+
+12480 kill NAFIST
+
+12510 kill NAFIST
+
+12540 kill YAWEAP
+
+12570 kill YAWEAP
+
+12600 kill YAWEAP
+
+12630 kill NAPSYA
+
+12660 kill YAPPET
+
+12690 own SENGINEER 80 118
+12720 capture SENGINEER 83 118
+
+12750 own SENGINEER 132 26
+12780 capture SENGINEER 135 26
+
+12810 own SENGINEER 126 191
+12840 capture SENGINEER 129 191
+
+12870 killhouse PsiCorps 1
+
+12900 kill YAPSIS
+
+12930 kill YATECH
+
+12960 kill NACLON
+
+12990 kill YAPPET
+
+13020 kill YAGNTC
+
+13050 kill NAEMPS
+
+13080 kill YAVULT
+
+13110 kill NAPSYA
+
+13140 kill NAFIST
+
+13170 killhouse PsiCorps1 1
+
+13200 kill YAPSIS
+
+13230 kill YATECH
+
+13260 kill NACLON
+
+13290 kill YAPPET
+
+13320 kill YAGNTC
+
+13350 kill YAVULT
+
+13380 kill NAFIST
+
+13410 killhouse PsiCorps2 1
+
+13440 kill YAPSIS
+
+13470 kill YATECH
+
+13500 kill NACLON
+
+13530 kill YAPPET
+
+13560 kill YAGNTC
+
+13590 kill YAVULT
+
+13620 kill NAFIST
+
+13850 killhouse PsiCorps 0
+13880 killhouse ScorpionCell 0
+13910 killhouse Headquaters 0
+13940 killhouse Guild1 0
+13970 killhouse Guild2 0
+14000 killhouse Guild3 0
+14030 killhouse PsiCorps1 0
+14060 killhouse PsiCorps2 0
+
+14090 killhouse Guild1 0
+
+14120 killhouse Guild3 0
+
+14150 killhouse Guild2 0
+
+14180 kill NAFIST
+
+14210 kill NAFIST
+
+14240 kill NAFIST
+
+14270 kill YAWEAP
+
+14300 kill YAWEAP
+
+14330 kill YAWEAP
+
+14360 kill NAPSYA
+
+14390 kill YAPPET
+
+14420 own SENGINEER 80 118
+14450 capture SENGINEER 83 118
+
+14480 own SENGINEER 132 26
+14510 capture SENGINEER 135 26
+
+14540 own SENGINEER 126 191
+14570 capture SENGINEER 129 191
+
+14600 killhouse PsiCorps 1
+
+14630 kill YAPSIS
+
+14660 kill YATECH
+
+14690 kill NACLON
+
+14720 kill YAPPET
+
+14750 kill YAGNTC
+
+14780 kill NAEMPS
+
+14810 kill YAVULT
+
+14840 kill NAPSYA
+
+14870 kill NAFIST
+
+14900 killhouse PsiCorps1 1
+
+14930 kill YAPSIS
+
+14960 kill YATECH
+
+14990 kill NACLON
+
+15020 kill YAPPET
+
+15050 kill YAGNTC
+
+15080 kill YAVULT
+
+15110 kill NAFIST
+
+15140 killhouse PsiCorps2 1
+
+15170 kill YAPSIS
+
+15200 kill YATECH
+
+15230 kill NACLON
+
+15260 kill YAPPET
+
+15290 kill YAGNTC
+
+15320 kill YAVULT
+
+15350 kill NAFIST
+
+15580 killhouse PsiCorps 0
+15610 killhouse ScorpionCell 0
+15640 killhouse Headquaters 0
+15670 killhouse Guild1 0
+15700 killhouse Guild2 0
+15730 killhouse Guild3 0
+15760 killhouse PsiCorps1 0
+15790 killhouse PsiCorps2 0
+
+15820 killhouse Guild1 0
+
+15850 killhouse Guild3 0
+
+15880 killhouse Guild2 0
+
+15910 kill NAFIST
+
+15940 kill NAFIST
+
+15970 kill NAFIST
+
+16000 kill YAWEAP
+
+16030 kill YAWEAP
+
+16060 kill YAWEAP
+
+16090 kill NAPSYA
+
+16120 kill YAPPET
+
+16150 own SENGINEER 80 118
+16180 capture SENGINEER 83 118
+
+16210 own SENGINEER 132 26
+16240 capture SENGINEER 135 26
+
+16270 own SENGINEER 126 191
+16300 capture SENGINEER 129 191
+
+16330 killhouse PsiCorps 1
+
+16360 kill YAPSIS
+
+16390 kill YATECH
+
+16420 kill NACLON
+
+16450 kill YAPPET
+
+16480 kill YAGNTC
+
+16510 kill NAEMPS
+
+16540 kill YAVULT
+
+16570 kill NAPSYA
+
+16600 kill NAFIST
+
+16630 killhouse PsiCorps1 1
+
+16660 kill YAPSIS
+
+16690 kill YATECH
+
+16720 kill NACLON
+
+16750 kill YAPPET
+
+16780 kill YAGNTC
+
+16810 kill YAVULT
+
+16840 kill NAFIST
+
+16870 killhouse PsiCorps2 1
+
+16900 kill YAPSIS
+
+16930 kill YATECH
+
+16960 kill NACLON
+
+16990 kill YAPPET
+
+17020 kill YAGNTC
+
+17050 kill YAVULT
+
+17080 kill NAFIST
+
+17310 killhouse PsiCorps 0
+17340 killhouse ScorpionCell 0
+17370 killhouse Headquaters 0
+17400 killhouse Guild1 0
+17430 killhouse Guild2 0
+17460 killhouse Guild3 0
+17490 killhouse PsiCorps1 0
+17520 killhouse PsiCorps2 0
+
+17550 killhouse Guild1 0
+
+17580 killhouse Guild3 0
+
+17610 killhouse Guild2 0
+
+17640 kill NAFIST
+
+17670 kill NAFIST
+
+17700 kill NAFIST
+
+17730 kill YAWEAP
+
+17760 kill YAWEAP
+
+17790 kill YAWEAP
+
+17820 kill NAPSYA
+
+17850 kill YAPPET
+
+17880 own SENGINEER 80 118
+17910 capture SENGINEER 83 118
+
+17940 own SENGINEER 132 26
+17970 capture SENGINEER 135 26
+
+18000 own SENGINEER 126 191
+18030 capture SENGINEER 129 191
+
+18060 killhouse PsiCorps 1
+
+18090 kill YAPSIS
+
+18120 kill YATECH
+
+18150 kill NACLON
+
+18180 kill YAPPET
+
+18210 kill YAGNTC
+
+18240 kill NAEMPS
+
+18270 kill YAVULT
+
+18300 kill NAPSYA
+
+18330 kill NAFIST
+
+18360 killhouse PsiCorps1 1
+
+18390 kill YAPSIS
+
+18420 kill YATECH
+
+18450 kill NACLON
+
+18480 kill YAPPET
+
+18510 kill YAGNTC
+
+18540 kill YAVULT
+
+18570 kill NAFIST
+
+18600 killhouse PsiCorps2 1
+
+18630 kill YAPSIS
+
+18660 kill YATECH
+
+18690 kill NACLON
+
+18720 kill YAPPET
+
+18750 kill YAGNTC
+
+18780 kill YAVULT
+
+18810 kill NAFIST
+
+19040 killhouse PsiCorps 0
+19070 killhouse ScorpionCell 0
+19100 killhouse Headquaters 0
+19130 killhouse Guild1 0
+19160 killhouse Guild2 0
+19190 killhouse Guild3 0
+19220 killhouse PsiCorps1 0
+19250 killhouse PsiCorps2 0
+
+19280 killhouse Guild1 0
+
+19310 killhouse Guild3 0
+
+19340 killhouse Guild2 0
+
+19370 kill NAFIST
+
+19400 kill NAFIST
+
+19430 kill NAFIST
+
+19460 kill YAWEAP
+
+19490 kill YAWEAP
+
+19520 kill YAWEAP
+
+19550 kill NAPSYA
+
+19580 kill YAPPET
+
+19610 own SENGINEER 80 118
+19640 capture SENGINEER 83 118
+
+19670 own SENGINEER 132 26
+19700 capture SENGINEER 135 26
+
+19730 own SENGINEER 126 191
+19760 capture SENGINEER 129 191
+
+19790 killhouse PsiCorps 1
+
+19820 kill YAPSIS
+
+19850 kill YATECH
+
+19880 kill NACLON
+
+19910 kill YAPPET
+
+19940 kill YAGNTC
+
+19970 kill NAEMPS
+
+20000 kill YAVULT
+
+20030 kill NAPSYA
+
+20060 kill NAFIST
+
+20090 killhouse PsiCorps1 1
+
+20120 kill YAPSIS
+
+20150 kill YATECH
+
+20180 kill NACLON
+
+20210 kill YAPPET
+
+20240 kill YAGNTC
+
+20270 kill YAVULT
+
+20300 kill NAFIST
+
+20330 killhouse PsiCorps2 1
+
+20360 kill YAPSIS
+
+20390 kill YATECH
+
+20420 kill NACLON
+
+20450 kill YAPPET
+
+20480 kill YAGNTC
+
+20510 kill YAVULT
+
+20540 kill NAFIST
+
+20770 killhouse PsiCorps 0
+20800 killhouse ScorpionCell 0
+20830 killhouse Headquaters 0
+20860 killhouse Guild1 0
+20890 killhouse Guild2 0
+20920 killhouse Guild3 0
+20950 killhouse PsiCorps1 0
+20980 killhouse PsiCorps2 0
+
+21010 killhouse Guild1 0
+
+21040 killhouse Guild3 0
+
+21070 killhouse Guild2 0
+
+21100 kill NAFIST
+
+21130 kill NAFIST
+
+21160 kill NAFIST
+
+21190 kill YAWEAP
+
+21220 kill YAWEAP
+
+21250 kill YAWEAP
+
+21280 kill NAPSYA
+
+21310 kill YAPPET
+
+21340 own SENGINEER 80 118
+21370 capture SENGINEER 83 118
+
+21400 own SENGINEER 132 26
+21430 capture SENGINEER 135 26
+
+21460 own SENGINEER 126 191
+21490 capture SENGINEER 129 191
+
+21520 killhouse PsiCorps 1
+
+21550 kill YAPSIS
+
+21580 kill YATECH
+
+21610 kill NACLON
+
+21640 kill YAPPET
+
+21670 kill YAGNTC
+
+21700 kill NAEMPS
+
+21730 kill YAVULT
+
+21760 kill NAPSYA
+
+21790 kill NAFIST
+
+21820 killhouse PsiCorps1 1
+
+21850 kill YAPSIS
+
+21880 kill YATECH
+
+21910 kill NACLON
+
+21940 kill YAPPET
+
+21970 kill YAGNTC
+
+22000 kill YAVULT
+
+22030 kill NAFIST
+
+22060 killhouse PsiCorps2 1
+
+22090 kill YAPSIS
+
+22120 kill YATECH
+
+22150 kill NACLON
+
+22180 kill YAPPET
+
+22210 kill YAGNTC
+
+22240 kill YAVULT
+
+22270 kill NAFIST
+
+22500 killhouse PsiCorps 0
+22530 killhouse ScorpionCell 0
+22560 killhouse Headquaters 0
+22590 killhouse Guild1 0
+22620 killhouse Guild2 0
+22650 killhouse Guild3 0
+22680 killhouse PsiCorps1 0
+22710 killhouse PsiCorps2 0
+
+22740 killhouse Guild1 0
+
+22770 killhouse Guild3 0
+
+22800 killhouse Guild2 0
+
+22830 kill NAFIST
+
+22860 kill NAFIST
+
+22890 kill NAFIST
+
+22920 kill YAWEAP
+
+22950 kill YAWEAP
+
+22980 kill YAWEAP
+
+23010 kill NAPSYA
+
+23040 kill YAPPET
+
+23070 own SENGINEER 80 118
+23100 capture SENGINEER 83 118
+
+23130 own SENGINEER 132 26
+23160 capture SENGINEER 135 26
+
+23190 own SENGINEER 126 191
+23220 capture SENGINEER 129 191
+
+23250 killhouse PsiCorps 1
+
+23280 kill YAPSIS
+
+23310 kill YATECH
+
+23340 kill NACLON
+
+23370 kill YAPPET
+
+23400 kill YAGNTC
+
+23430 kill NAEMPS
+
+23460 kill YAVULT
+
+23490 kill NAPSYA
+
+23520 kill NAFIST
+
+23550 killhouse PsiCorps1 1
+
+23580 kill YAPSIS
+
+23610 kill YATECH
+
+23640 kill NACLON
+
+23670 kill YAPPET
+
+23700 kill YAGNTC
+
+23730 kill YAVULT
+
+23760 kill NAFIST
+
+23790 killhouse PsiCorps2 1
+
+23820 kill YAPSIS
+
+23850 kill YATECH
+
+23880 kill NACLON
+
+23910 kill YAPPET
+
+23940 kill YAGNTC
+
+23970 kill YAVULT
+
+24000 kill NAFIST
+
+24230 killhouse PsiCorps 0
+24260 killhouse ScorpionCell 0
+24290 killhouse Headquaters 0
+24320 killhouse Guild1 0
+24350 killhouse Guild2 0
+24380 killhouse Guild3 0
+24410 killhouse PsiCorps1 0
+24440 killhouse PsiCorps2 0
+
+24470 killhouse Guild1 0
+
+24500 killhouse Guild3 0
+
+24530 killhouse Guild2 0
+
+24560 kill NAFIST
+
+24590 kill NAFIST
+
+24620 kill NAFIST
+
+24650 kill YAWEAP
+
+24680 kill YAWEAP
+
+24710 kill YAWEAP
+
+24740 kill NAPSYA
+
+24770 kill YAPPET
+
+24800 own SENGINEER 80 118
+24830 capture SENGINEER 83 118
+
+24860 own SENGINEER 132 26
+24890 capture SENGINEER 135 26
+
+24920 own SENGINEER 126 191
+24950 capture SENGINEER 129 191
+
+24980 killhouse PsiCorps 1
+
+25010 kill YAPSIS
+
+25040 kill YATECH
+
+25070 kill NACLON
+
+25100 kill YAPPET
+
+25130 kill YAGNTC
+
+25160 kill NAEMPS
+
+25190 kill YAVULT
+
+25220 kill NAPSYA
+
+25250 kill NAFIST
+
+25280 killhouse PsiCorps1 1
+
+25310 kill YAPSIS
+
+25340 kill YATECH
+
+25370 kill NACLON
+
+25400 kill YAPPET
+
+25430 kill YAGNTC
+
+25460 kill YAVULT
+
+25490 kill NAFIST
+
+25520 killhouse PsiCorps2 1
+
+25550 kill YAPSIS
+
+25580 kill YATECH
+
+25610 kill NACLON
+
+25640 kill YAPPET
+
+25670 kill YAGNTC
+
+25700 kill YAVULT
+
+25730 kill NAFIST
+
+25960 killhouse PsiCorps 0
+25990 killhouse ScorpionCell 0
+26020 killhouse Headquaters 0
+26050 killhouse Guild1 0
+26080 killhouse Guild2 0
+26110 killhouse Guild3 0
+26140 killhouse PsiCorps1 0
+26170 killhouse PsiCorps2 0
+
+26200 killhouse Guild1 0
+
+26230 killhouse Guild3 0
+
+26260 killhouse Guild2 0
+
+26290 kill NAFIST
+
+26320 kill NAFIST
+
+26350 kill NAFIST
+
+26380 kill YAWEAP
+
+26410 kill YAWEAP
+
+26440 kill YAWEAP
+
+26470 kill NAPSYA
+
+26500 kill YAPPET
+
+26530 own SENGINEER 80 118
+26560 capture SENGINEER 83 118
+
+26590 own SENGINEER 132 26
+26620 capture SENGINEER 135 26
+
+26650 own SENGINEER 126 191
+26680 capture SENGINEER 129 191
+
+26710 killhouse PsiCorps 1
+
+26740 kill YAPSIS
+
+26770 kill YATECH
+
+26800 kill NACLON
+
+26830 kill YAPPET
+
+26860 kill YAGNTC
+
+26890 kill NAEMPS
+
+26920 kill YAVULT
+
+26950 kill NAPSYA
+
+26980 kill NAFIST
+
+27010 killhouse PsiCorps1 1
+
+27040 kill YAPSIS
+
+27070 kill YATECH
+
+27100 kill NACLON
+
+27130 kill YAPPET
+
+27160 kill YAGNTC
+
+27190 kill YAVULT
+
+27220 kill NAFIST
+
+27250 killhouse PsiCorps2 1
+
+27280 kill YAPSIS
+
+27310 kill YATECH
+
+27340 kill NACLON
+
+27370 kill YAPPET
+
+27400 kill YAGNTC
+
+27430 kill YAVULT
+
+27460 kill NAFIST
+
+27690 killhouse PsiCorps 0
+27720 killhouse ScorpionCell 0
+27750 killhouse Headquaters 0
+27780 killhouse Guild1 0
+27810 killhouse Guild2 0
+27840 killhouse Guild3 0
+27870 killhouse PsiCorps1 0
+27900 killhouse PsiCorps2 0
+
+27930 killhouse Guild1 0
+
+27960 killhouse Guild3 0
+
+27990 killhouse Guild2 0
+
+28020 kill NAFIST
+
+28050 kill NAFIST
+
+28080 kill NAFIST
+
+28110 kill YAWEAP
+
+28140 kill YAWEAP
+
+28170 kill YAWEAP
+
+28200 kill NAPSYA
+
+28230 kill YAPPET
+
+28260 own SENGINEER 80 118
+28290 capture SENGINEER 83 118
+
+28320 own SENGINEER 132 26
+28350 capture SENGINEER 135 26
+
+28380 own SENGINEER 126 191
+28410 capture SENGINEER 129 191
+
+28440 killhouse PsiCorps 1
+
+28470 kill YAPSIS
+
+28500 kill YATECH
+
+28530 kill NACLON
+
+28560 kill YAPPET
+
+28590 kill YAGNTC
+
+28620 kill NAEMPS
+
+28650 kill YAVULT
+
+28680 kill NAPSYA
+
+28710 kill NAFIST
+
+28740 killhouse PsiCorps1 1
+
+28770 kill YAPSIS
+
+28800 kill YATECH
+
+28830 kill NACLON
+
+28860 kill YAPPET
+
+28890 kill YAGNTC
+
+28920 kill YAVULT
+
+28950 kill NAFIST
+
+28980 killhouse PsiCorps2 1
+
+29010 kill YAPSIS
+
+29040 kill YATECH
+
+29070 kill NACLON
+
+29100 kill YAPPET
+
+29130 kill YAGNTC
+
+29160 kill YAVULT
+
+29190 kill NAFIST
+
+29420 killhouse PsiCorps 0
+29450 killhouse ScorpionCell 0
+29480 killhouse Headquaters 0
+29510 killhouse Guild1 0
+29540 killhouse Guild2 0
+29570 killhouse Guild3 0
+29600 killhouse PsiCorps1 0
+29630 killhouse PsiCorps2 0
+
+29660 killhouse Guild1 0
+
+29690 killhouse Guild3 0
+
+29720 killhouse Guild2 0
+
+29750 kill NAFIST
+
+29780 kill NAFIST
+
+29810 kill NAFIST
+
+29840 kill YAWEAP
+
+29870 kill YAWEAP
+
+29900 kill YAWEAP
+
+29930 kill NAPSYA
+
+29960 kill YAPPET
+
+29990 own SENGINEER 80 118
+30020 capture SENGINEER 83 118
+
+30050 own SENGINEER 132 26
+30080 capture SENGINEER 135 26
+
+30110 own SENGINEER 126 191
+30140 capture SENGINEER 129 191
+
+30170 killhouse PsiCorps 1
+
+30200 kill YAPSIS
+
+30230 kill YATECH
+
+30260 kill NACLON
+
+30290 kill YAPPET
+
+30320 kill YAGNTC
+
+30350 kill NAEMPS
+
+30380 kill YAVULT
+
+30410 kill NAPSYA
+
+30440 kill NAFIST
+
+30470 killhouse PsiCorps1 1
+
+30500 kill YAPSIS
+
+30530 kill YATECH
+
+30560 kill NACLON
+
+30590 kill YAPPET
+
+30620 kill YAGNTC
+
+30650 kill YAVULT
+
+30680 kill NAFIST
+
+30710 killhouse PsiCorps2 1
+
+30740 kill YAPSIS
+
+30770 kill YATECH
+
+30800 kill NACLON
+
+30830 kill YAPPET
+
+30860 kill YAGNTC
+
+30890 kill YAVULT
+
+30920 kill NAFIST
+
+31150 killhouse PsiCorps 0
+31180 killhouse ScorpionCell 0
+31210 killhouse Headquaters 0
+31240 killhouse Guild1 0
+31270 killhouse Guild2 0
+31300 killhouse Guild3 0
+31330 killhouse PsiCorps1 0
+31360 killhouse PsiCorps2 0
+
+31390 killhouse Guild1 0
+
+31420 killhouse Guild3 0
+
+31450 killhouse Guild2 0
+
+31480 kill NAFIST
+
+31510 kill NAFIST
+
+31540 kill NAFIST
+
+31570 kill YAWEAP
+
+31600 kill YAWEAP
+
+31630 kill YAWEAP
+
+31660 kill NAPSYA
+
+31690 kill YAPPET
+
+31720 own SENGINEER 80 118
+31750 capture SENGINEER 83 118
+
+31780 own SENGINEER 132 26
+31810 capture SENGINEER 135 26
+
+31840 own SENGINEER 126 191
+31870 capture SENGINEER 129 191
+
+31900 killhouse PsiCorps 1
+
+31930 kill YAPSIS
+
+31960 kill YATECH
+
+31990 kill NACLON
+
+32020 kill YAPPET
+
+32050 kill YAGNTC
+
+32080 kill NAEMPS
+
+32110 kill YAVULT
+
+32140 kill NAPSYA
+
+32170 kill NAFIST
+
+32200 killhouse PsiCorps1 1
+
+32230 kill YAPSIS
+
+32260 kill YATECH
+
+32290 kill NACLON
+
+32320 kill YAPPET
+
+32350 kill YAGNTC
+
+32380 kill YAVULT
+
+32410 kill NAFIST
+
+32440 killhouse PsiCorps2 1
+
+32470 kill YAPSIS
+
+32500 kill YATECH
+
+32530 kill NACLON
+
+32560 kill YAPPET
+
+32590 kill YAGNTC
+
+32620 kill YAVULT
+
+32650 kill NAFIST
+
+32880 killhouse PsiCorps 0
+32910 killhouse ScorpionCell 0
+32940 killhouse Headquaters 0
+32970 killhouse Guild1 0
+33000 killhouse Guild2 0
+33030 killhouse Guild3 0
+33060 killhouse PsiCorps1 0
+33090 killhouse PsiCorps2 0
+
+33120 killhouse Guild1 0
+
+33150 killhouse Guild3 0
+
+33180 killhouse Guild2 0
+
+33210 kill NAFIST
+
+33240 kill NAFIST
+
+33270 kill NAFIST
+
+33300 kill YAWEAP
+
+33330 kill YAWEAP
+
+33360 kill YAWEAP
+
+33390 kill NAPSYA
+
+33420 kill YAPPET
+
+33450 own SENGINEER 80 118
+33480 capture SENGINEER 83 118
+
+33510 own SENGINEER 132 26
+33540 capture SENGINEER 135 26
+
+33570 own SENGINEER 126 191
+33600 capture SENGINEER 129 191
+
+33630 killhouse PsiCorps 1
+
+33660 kill YAPSIS
+
+33690 kill YATECH
+
+33720 kill NACLON
+
+33750 kill YAPPET
+
+33780 kill YAGNTC
+
+33810 kill NAEMPS
+
+33840 kill YAVULT
+
+33870 kill NAPSYA
+
+33900 kill NAFIST
+
+33930 killhouse PsiCorps1 1
+
+33960 kill YAPSIS
+
+33990 kill YATECH
+
+34020 kill NACLON
+
+34050 kill YAPPET
+
+34080 kill YAGNTC
+
+34110 kill YAVULT
+
+34140 kill NAFIST
+
+34170 killhouse PsiCorps2 1
+
+34200 kill YAPSIS
+
+34230 kill YATECH
+
+34260 kill NACLON
+
+34290 kill YAPPET
+
+34320 kill YAGNTC
+
+34350 kill YAVULT
+
+34380 kill NAFIST
+
+34610 killhouse PsiCorps 0
+34640 killhouse ScorpionCell 0
+34670 killhouse Headquaters 0
+34700 killhouse Guild1 0
+34730 killhouse Guild2 0
+34760 killhouse Guild3 0
+34790 killhouse PsiCorps1 0
+34820 killhouse PsiCorps2 0
+
+34850 killhouse Guild1 0
+
+34880 killhouse Guild3 0
+
+34910 killhouse Guild2 0
+
+34940 kill NAFIST
+
+34970 kill NAFIST
+
+35000 kill NAFIST
+
+35030 kill YAWEAP
+
+35060 kill YAWEAP
+
+35090 kill YAWEAP
+
+35120 kill NAPSYA
+
+35150 kill YAPPET
+
+35180 own SENGINEER 80 118
+35210 capture SENGINEER 83 118
+
+35240 own SENGINEER 132 26
+35270 capture SENGINEER 135 26
+
+35300 own SENGINEER 126 191
+35330 capture SENGINEER 129 191
+
+35360 killhouse PsiCorps 1
+
+35390 kill YAPSIS
+
+35420 kill YATECH
+
+35450 kill NACLON
+
+35480 kill YAPPET
+
+35510 kill YAGNTC
+
+35540 kill NAEMPS
+
+35570 kill YAVULT
+
+35600 kill NAPSYA
+
+35630 kill NAFIST
+
+35660 killhouse PsiCorps1 1
+
+35690 kill YAPSIS
+
+35720 kill YATECH
+
+35750 kill NACLON
+
+35780 kill YAPPET
+
+35810 kill YAGNTC
+
+35840 kill YAVULT
+
+35870 kill NAFIST
+
+35900 killhouse PsiCorps2 1
+
+35930 kill YAPSIS
+
+35960 kill YATECH
+
+35990 kill NACLON
+
+36020 kill YAPPET
+
+36050 kill YAGNTC
+
+36080 kill YAVULT
+
+36110 kill NAFIST
+
+36340 killhouse PsiCorps 0
+36370 killhouse ScorpionCell 0
+36400 killhouse Headquaters 0
+36430 killhouse Guild1 0
+36460 killhouse Guild2 0
+36490 killhouse Guild3 0
+36520 killhouse PsiCorps1 0
+36550 killhouse PsiCorps2 0
+
+36580 killhouse Guild1 0
+
+36610 killhouse Guild3 0
+
+36640 killhouse Guild2 0
+
+36670 kill NAFIST
+
+36700 kill NAFIST
+
+36730 kill NAFIST
+
+36760 kill YAWEAP
+
+36790 kill YAWEAP
+
+36820 kill YAWEAP
+
+36850 kill NAPSYA
+
+36880 kill YAPPET
+
+36910 own SENGINEER 80 118
+36940 capture SENGINEER 83 118
+
+36970 own SENGINEER 132 26
+37000 capture SENGINEER 135 26
+
+37030 own SENGINEER 126 191
+37060 capture SENGINEER 129 191
+
+37090 killhouse PsiCorps 1
+
+37120 kill YAPSIS
+
+37150 kill YATECH
+
+37180 kill NACLON
+
+37210 kill YAPPET
+
+37240 kill YAGNTC
+
+37270 kill NAEMPS
+
+37300 kill YAVULT
+
+37330 kill NAPSYA
+
+37360 kill NAFIST
+
+37390 killhouse PsiCorps1 1
+
+37420 kill YAPSIS
+
+37450 kill YATECH
+
+37480 kill NACLON
+
+37510 kill YAPPET
+
+37540 kill YAGNTC
+
+37570 kill YAVULT
+
+37600 kill NAFIST
+
+37630 killhouse PsiCorps2 1
+
+37660 kill YAPSIS
+
+37690 kill YATECH
+
+37720 kill NACLON
+
+37750 kill YAPPET
+
+37780 kill YAGNTC
+
+37810 kill YAVULT
+
+37840 kill NAFIST
+
+38070 killhouse PsiCorps 0
+38100 killhouse ScorpionCell 0
+38130 killhouse Headquaters 0
+38160 killhouse Guild1 0
+38190 killhouse Guild2 0
+38220 killhouse Guild3 0
+38250 killhouse PsiCorps1 0
+38280 killhouse PsiCorps2 0
+
+38310 killhouse Guild1 0
+
+38340 killhouse Guild3 0
+
+38370 killhouse Guild2 0
+
+38400 kill NAFIST
+
+38430 kill NAFIST
+
+38460 kill NAFIST
+
+38490 kill YAWEAP
+
+38520 kill YAWEAP
+
+38550 kill YAWEAP
+
+38580 kill NAPSYA
+
+38610 kill YAPPET
+
+38640 own SENGINEER 80 118
+38670 capture SENGINEER 83 118
+
+38700 own SENGINEER 132 26
+38730 capture SENGINEER 135 26
+
+38760 own SENGINEER 126 191
+38790 capture SENGINEER 129 191
+
+38820 killhouse PsiCorps 1
+
+38850 kill YAPSIS
+
+38880 kill YATECH
+
+38910 kill NACLON
+
+38940 kill YAPPET
+
+38970 kill YAGNTC
+
+39000 kill NAEMPS
+
+39030 kill YAVULT
+
+39060 kill NAPSYA
+
+39090 kill NAFIST
+
+39120 killhouse PsiCorps1 1
+
+39150 kill YAPSIS
+
+39180 kill YATECH
+
+39210 kill NACLON
+
+39240 kill YAPPET
+
+39270 kill YAGNTC
+
+39300 kill YAVULT
+
+39330 kill NAFIST
+
+39360 killhouse PsiCorps2 1
+
+39390 kill YAPSIS
+
+39420 kill YATECH
+
+39450 kill NACLON
+
+39480 kill YAPPET
+
+39510 kill YAGNTC
+
+39540 kill YAVULT
+
+39570 kill NAFIST
+
+39800 killhouse PsiCorps 0
+39830 killhouse ScorpionCell 0
+39860 killhouse Headquaters 0
+39890 killhouse Guild1 0
+39920 killhouse Guild2 0
+39950 killhouse Guild3 0
+39980 killhouse PsiCorps1 0
+40010 killhouse PsiCorps2 0
+
+40040 killhouse Guild1 0
+
+40070 killhouse Guild3 0
+
+40100 killhouse Guild2 0
+
+40130 kill NAFIST
+
+40160 kill NAFIST
+
+40190 kill NAFIST
+
+40220 kill YAWEAP
+
+40250 kill YAWEAP
+
+40280 kill YAWEAP
+
+40310 kill NAPSYA
+
+40340 kill YAPPET
+
+40370 own SENGINEER 80 118
+40400 capture SENGINEER 83 118
+
+40430 own SENGINEER 132 26
+40460 capture SENGINEER 135 26
+
+40490 own SENGINEER 126 191
+40520 capture SENGINEER 129 191
+
+40550 killhouse PsiCorps 1
+
+40580 kill YAPSIS
+
+40610 kill YATECH
+
+40640 kill NACLON
+
+40670 kill YAPPET
+
+40700 kill YAGNTC
+
+40730 kill NAEMPS
+
+40760 kill YAVULT
+
+40790 kill NAPSYA
+
+40820 kill NAFIST
+
+40850 killhouse PsiCorps1 1
+
+40880 kill YAPSIS
+
+40910 kill YATECH
+
+40940 kill NACLON
+
+40970 kill YAPPET
+
+41000 kill YAGNTC
+
+41030 kill YAVULT
+
+41060 kill NAFIST
+
+41090 killhouse PsiCorps2 1
+
+41120 kill YAPSIS
+
+41150 kill YATECH
+
+41180 kill NACLON
+
+41210 kill YAPPET
+
+41240 kill YAGNTC
+
+41270 kill YAVULT
+
+41300 kill NAFIST
+
+41530 killhouse PsiCorps 0
+41560 killhouse ScorpionCell 0
+41590 killhouse Headquaters 0
+41620 killhouse Guild1 0
+41650 killhouse Guild2 0
+41680 killhouse Guild3 0
+41710 killhouse PsiCorps1 0
+41740 killhouse PsiCorps2 0
+
+41770 killhouse Guild1 0
+
+41800 killhouse Guild3 0
+
+41830 killhouse Guild2 0
+
+41860 kill NAFIST
+
+41890 kill NAFIST
+
+41920 kill NAFIST
+
+41950 kill YAWEAP
+
+41980 kill YAWEAP
+
+42010 kill YAWEAP
+
+42040 kill NAPSYA
+
+42070 kill YAPPET
+
+42100 own SENGINEER 80 118
+42130 capture SENGINEER 83 118
+
+42160 own SENGINEER 132 26
+42190 capture SENGINEER 135 26
+
+42220 own SENGINEER 126 191
+42250 capture SENGINEER 129 191
+
+42280 killhouse PsiCorps 1
+
+42310 kill YAPSIS
+
+42340 kill YATECH
+
+42370 kill NACLON
+
+42400 kill YAPPET
+
+42430 kill YAGNTC
+
+42460 kill NAEMPS
+
+42490 kill YAVULT
+
+42520 kill NAPSYA
+
+42550 kill NAFIST
+
+42580 killhouse PsiCorps1 1
+
+42610 kill YAPSIS
+
+42640 kill YATECH
+
+42670 kill NACLON
+
+42700 kill YAPPET
+
+42730 kill YAGNTC
+
+42760 kill YAVULT
+
+42790 kill NAFIST
+
+42820 killhouse PsiCorps2 1
+
+42850 kill YAPSIS
+
+42880 kill YATECH
+
+42910 kill NACLON
+
+42940 kill YAPPET
+
+42970 kill YAGNTC
+
+43000 kill YAVULT
+
+43030 kill NAFIST
+
+43260 killhouse PsiCorps 0
+43290 killhouse ScorpionCell 0
+43320 killhouse Headquaters 0
+43350 killhouse Guild1 0
+43380 killhouse Guild2 0
+43410 killhouse Guild3 0
+43440 killhouse PsiCorps1 0
+43470 killhouse PsiCorps2 0
+
+43500 killhouse Guild1 0
+
+43530 killhouse Guild3 0
+
+43560 killhouse Guild2 0
+
+43590 kill NAFIST
+
+43620 kill NAFIST
+
+43650 kill NAFIST
+
+43680 kill YAWEAP
+
+43710 kill YAWEAP
+
+43740 kill YAWEAP
+
+43770 kill NAPSYA
+
+43800 kill YAPPET
+
+43830 own SENGINEER 80 118
+43860 capture SENGINEER 83 118
+
+43890 own SENGINEER 132 26
+43920 capture SENGINEER 135 26
+
+43950 own SENGINEER 126 191
+43980 capture SENGINEER 129 191
+
+44010 killhouse PsiCorps 1
+
+44040 kill YAPSIS
+
+44070 kill YATECH
+
+44100 kill NACLON
+
+44130 kill YAPPET
+
+44160 kill YAGNTC
+
+44190 kill NAEMPS
+
+44220 kill YAVULT
+
+44250 kill NAPSYA
+
+44280 kill NAFIST
+
+44310 killhouse PsiCorps1 1
+
+44340 kill YAPSIS
+
+44370 kill YATECH
+
+44400 kill NACLON
+
+44430 kill YAPPET
+
+44460 kill YAGNTC
+
+44490 kill YAVULT
+
+44520 kill NAFIST
+
+44550 killhouse PsiCorps2 1
+
+44580 kill YAPSIS
+
+44610 kill YATECH
+
+44640 kill NACLON
+
+44670 kill YAPPET
+
+44700 kill YAGNTC
+
+44730 kill YAVULT
+
+44760 kill NAFIST
+
+44990 killhouse PsiCorps 0
+45020 killhouse ScorpionCell 0
+45050 killhouse Headquaters 0
+45080 killhouse Guild1 0
+45110 killhouse Guild2 0
+45140 killhouse Guild3 0
+45170 killhouse PsiCorps1 0
+45200 killhouse PsiCorps2 0
+
+45230 killhouse Guild1 0
+
+45260 killhouse Guild3 0
+
+45290 killhouse Guild2 0
+
+45320 kill NAFIST
+
+45350 kill NAFIST
+
+45380 kill NAFIST
+
+45410 kill YAWEAP
+
+45440 kill YAWEAP
+
+45470 kill YAWEAP
+
+45500 kill NAPSYA
+
+45530 kill YAPPET
+
+45560 own SENGINEER 80 118
+45590 capture SENGINEER 83 118
+
+45620 own SENGINEER 132 26
+45650 capture SENGINEER 135 26
+
+45680 own SENGINEER 126 191
+45710 capture SENGINEER 129 191
+
+45740 killhouse PsiCorps 1
+
+45770 kill YAPSIS
+
+45800 kill YATECH
+
+45830 kill NACLON
+
+45860 kill YAPPET
+
+45890 kill YAGNTC
+
+45920 kill NAEMPS
+
+45950 kill YAVULT
+
+45980 kill NAPSYA
+
+46010 kill NAFIST
+
+46040 killhouse PsiCorps1 1
+
+46070 kill YAPSIS
+
+46100 kill YATECH
+
+46130 kill NACLON
+
+46160 kill YAPPET
+
+46190 kill YAGNTC
+
+46220 kill YAVULT
+
+46250 kill NAFIST
+
+46280 killhouse PsiCorps2 1
+
+46310 kill YAPSIS
+
+46340 kill YATECH
+
+46370 kill NACLON
+
+46400 kill YAPPET
+
+46430 kill YAGNTC
+
+46460 kill YAVULT
+
+46490 kill NAFIST
+
+46720 killhouse PsiCorps 0
+46750 killhouse ScorpionCell 0
+46780 killhouse Headquaters 0
+46810 killhouse Guild1 0
+46840 killhouse Guild2 0
+46870 killhouse Guild3 0
+46900 killhouse PsiCorps1 0
+46930 killhouse PsiCorps2 0
+
+46960 killhouse Guild1 0
+
+46990 killhouse Guild3 0
+
+47020 killhouse Guild2 0
+
+47050 kill NAFIST
+
+47080 kill NAFIST
+
+47110 kill NAFIST
+
+47140 kill YAWEAP
+
+47170 kill YAWEAP
+
+47200 kill YAWEAP
+
+47230 kill NAPSYA
+
+47260 kill YAPPET
+
+47290 own SENGINEER 80 118
+47320 capture SENGINEER 83 118
+
+47350 own SENGINEER 132 26
+47380 capture SENGINEER 135 26
+
+47410 own SENGINEER 126 191
+47440 capture SENGINEER 129 191
+
+47470 killhouse PsiCorps 1
+
+47500 kill YAPSIS
+
+47530 kill YATECH
+
+47560 kill NACLON
+
+47590 kill YAPPET
+
+47620 kill YAGNTC
+
+47650 kill NAEMPS
+
+47680 kill YAVULT
+
+47710 kill NAPSYA
+
+47740 kill NAFIST
+
+47770 killhouse PsiCorps1 1
+
+47800 kill YAPSIS
+
+47830 kill YATECH
+
+47860 kill NACLON
+
+47890 kill YAPPET
+
+47920 kill YAGNTC
+
+47950 kill YAVULT
+
+47980 kill NAFIST
+
+48010 killhouse PsiCorps2 1
+
+48040 kill YAPSIS
+
+48070 kill YATECH
+
+48100 kill NACLON
+
+48130 kill YAPPET
+
+48160 kill YAGNTC
+
+48190 kill YAVULT
+
+48220 kill NAFIST
+
+48450 killhouse PsiCorps 0
+48480 killhouse ScorpionCell 0
+48510 killhouse Headquaters 0
+48540 killhouse Guild1 0
+48570 killhouse Guild2 0
+48600 killhouse Guild3 0
+48630 killhouse PsiCorps1 0
+48660 killhouse PsiCorps2 0
+
+48690 killhouse Guild1 0
+
+48720 killhouse Guild3 0
+
+48750 killhouse Guild2 0
+
+48780 kill NAFIST
+
+48810 kill NAFIST
+
+48840 kill NAFIST
+
+48870 kill YAWEAP
+
+48900 kill YAWEAP
+
+48930 kill YAWEAP
+
+48960 kill NAPSYA
+
+48990 kill YAPPET
+
+49020 own SENGINEER 80 118
+49050 capture SENGINEER 83 118
+
+49080 own SENGINEER 132 26
+49110 capture SENGINEER 135 26
+
+49140 own SENGINEER 126 191
+49170 capture SENGINEER 129 191
+
+49200 killhouse PsiCorps 1
+
+49230 kill YAPSIS
+
+49260 kill YATECH
+
+49290 kill NACLON
+
+49320 kill YAPPET
+
+49350 kill YAGNTC
+
+49380 kill NAEMPS
+
+49410 kill YAVULT
+
+49440 kill NAPSYA
+
+49470 kill NAFIST
+
+49500 killhouse PsiCorps1 1
+
+49530 kill YAPSIS
+
+49560 kill YATECH
+
+49590 kill NACLON
+
+49620 kill YAPPET
+
+49650 kill YAGNTC
+
+49680 kill YAVULT
+
+49710 kill NAFIST
+
+49740 killhouse PsiCorps2 1
+
+49770 kill YAPSIS
+
+49800 kill YATECH
+
+49830 kill NACLON
+
+49860 kill YAPPET
+
+49890 kill YAGNTC
+
+49920 kill YAVULT
+
+49950 kill NAFIST
+
+50180 killhouse PsiCorps 0
+50210 killhouse ScorpionCell 0
+50240 killhouse Headquaters 0
+50270 killhouse Guild1 0
+50300 killhouse Guild2 0
+50330 killhouse Guild3 0
+50360 killhouse PsiCorps1 0
+50390 killhouse PsiCorps2 0
+
+50420 killhouse Guild1 0
+
+50450 killhouse Guild3 0
+
+50480 killhouse Guild2 0
+
+50510 kill NAFIST
+
+50540 kill NAFIST
+
+50570 kill NAFIST
+
+50600 kill YAWEAP
+
+50630 kill YAWEAP
+
+50660 kill YAWEAP
+
+50690 kill NAPSYA
+
+50720 kill YAPPET
+
+50750 own SENGINEER 80 118
+50780 capture SENGINEER 83 118
+
+50810 own SENGINEER 132 26
+50840 capture SENGINEER 135 26
+
+50870 own SENGINEER 126 191
+50900 capture SENGINEER 129 191
+
+50930 killhouse PsiCorps 1
+
+50960 kill YAPSIS
+
+50990 kill YATECH
+
+51020 kill NACLON
+
+51050 kill YAPPET
+
+51080 kill YAGNTC
+
+51110 kill NAEMPS
+
+51140 kill YAVULT
+
+51170 kill NAPSYA
+
+51200 kill NAFIST
+
+51230 killhouse PsiCorps1 1
+
+51260 kill YAPSIS
+
+51290 kill YATECH
+
+51320 kill NACLON
+
+51350 kill YAPPET
+
+51380 kill YAGNTC
+
+51410 kill YAVULT
+
+51440 kill NAFIST
+
+51470 killhouse PsiCorps2 1
+
+51500 kill YAPSIS
+
+51530 kill YATECH
+
+51560 kill NACLON
+
+51590 kill YAPPET
+
+51620 kill YAGNTC
+
+51650 kill YAVULT
+
+51680 kill NAFIST
+51910 waittrigger 01000983 1500
+300 quit
+9000 quit
