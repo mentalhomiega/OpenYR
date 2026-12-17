@@ -263,6 +263,17 @@ void AttachedEffectsClass::Compute_CRC(CRCEngine & crc) const
 }
 
 
+std::string AttachedEffectsClass::Describe(void) const
+{
+	std::string text;
+	for (EffectStruct const & effect : Effects) {
+		char const * name = effect.Warhead != nullptr ? effect.Warhead->Name() : (effect.Techno != nullptr ? effect.Techno->Name() : "?");
+		text += std::string(text.empty() ? "" : ",") + name + ":" + std::to_string(effect.Remaining);
+	}
+	return(text);
+}
+
+
 double AttachedEffectsClass::Product(double AttachEffectTypeClass::* member) const
 {
 	double value = 1.0;

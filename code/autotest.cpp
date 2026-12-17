@@ -8745,6 +8745,24 @@ static void Where_Step(StepType const & step)
 }
 
 
+// wherewalk <TypeID>: each foot object of that type, whoever owns it, with its current and queued mission, the destination and next
+// cell its locomotor holds, whether it is really stepping, its current speed with the bias and the attached effects' multiplier, and the frames left on its path delays. For a unit that stands still on a move.
+static void Wherewalk_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass const * techno) {return(techno->Is_Foot() && Is_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass const * techno) {
+			FootClass const * foot = static_cast<FootClass const *>(techno);
+			Coord const dest = foot->Locomotion->Destination();
+			Coord const head = foot->Locomotion->Head_To_Coord();
+			DebugString("AUTOTEST   wherewalk %s of %s cell %d,%d mission %s queued %s moving %d really %d dest %d,%d head %d,%d speed %d current %d bias %.3f effects %.3f pathdelay %d blockage %d\n", techno->TClass->Name(), techno->House->Class->Name(), techno->Get_Cell().X, techno->Get_Cell().Y,
+				MissionClass::Mission_Name(foot->CurrentMission), MissionClass::Mission_Name(foot->MissionQueue), (int)foot->Locomotion->Is_Moving(), (int)foot->Locomotion->Is_Really_Moving_Now(),
+				dest == COORD_NONE ? -1 : dest.As_Cell().X, dest == COORD_NONE ? -1 : dest.As_Cell().Y, head == COORD_NONE ? -1 : head.As_Cell().X, head == COORD_NONE ? -1 : head.As_Cell().Y,
+				(int)foot->Speed, const_cast<FootClass *>(foot)->Current_Speed(), (double)foot->SpeedBias, (double)foot->AttachedEffects.Speed_Multiplier(), (int)foot->PathDelay, (int)foot->BlockagePathDelay);
+		});
+}
+
+
 // turretcoord <TypeID>: the body and turret facings, TurretOffset and mounting that Turret_Coord(0) is built from.
 static void Turretcoord_Step(StepType const & step)
 {
@@ -9168,9 +9186,9 @@ static void Effects_Step(StepType const & step)
 		[&](TechnoClass * techno) {
 			AttachedEffectsClass const & effects = techno->AttachedEffects;
 			int const speed = techno->Is_Foot() ? static_cast<FootClass *>(techno)->Current_Speed() : 0;
-			DebugString("AUTOTEST   effects %s of %s: count %d speed x%.3f armor x%.3f firepower x%.3f rof x%.3f cloakable %d | bias armor %.3f speed %.3f firepower %.3f | speed %d strength %d arm %d limbo %d\n",
+			DebugString("AUTOTEST   effects %s of %s: count %d speed x%.3f armor x%.3f firepower x%.3f rof x%.3f cloakable %d | bias armor %.3f speed %.3f firepower %.3f | speed %d strength %d arm %d limbo %d from %s\n",
 				techno->TClass->Name(), techno->House->Class->Name(), effects.Count(), effects.Speed_Multiplier(), effects.Armor_Multiplier(),
-				effects.Firepower_Multiplier(), effects.ROF_Multiplier(), (int)effects.Is_Cloakable(), techno->ArmorBias, techno->Is_Foot() ? static_cast<FootClass *>(techno)->SpeedBias : 1.0, techno->FirepowerBias, speed, (int)techno->Strength, (int)techno->Arm, (int)techno->IsInLimbo);
+				effects.Firepower_Multiplier(), effects.ROF_Multiplier(), (int)effects.Is_Cloakable(), techno->ArmorBias, techno->Is_Foot() ? static_cast<FootClass *>(techno)->SpeedBias : 1.0, techno->FirepowerBias, speed, (int)techno->Strength, (int)techno->Arm, (int)techno->IsInLimbo, effects.Describe().c_str());
 		});
 }
 
@@ -11978,6 +11996,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"spots", Spots_Step},
 		{"airstrike", Airstrike_Step},
 		{"where", Where_Step},
+		{"wherewalk", Wherewalk_Step},
 		{"queued", Queued_Step},
 		{"canload", Canload_Step},
 		{"turretcoord", Turretcoord_Step},

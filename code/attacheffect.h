@@ -84,6 +84,9 @@ class AttachedEffectsClass
 
 		int Count(void) const {return(int(Effects.size()));}
 
+		// The IDs of the warheads and types the effects come from, with the frames each has left, for a test log.
+		std::string Describe(void) const;
+
 		// The products of the multipliers of every attached effect.
 		double Speed_Multiplier(void) const;
 		double Armor_Multiplier(void) const;
