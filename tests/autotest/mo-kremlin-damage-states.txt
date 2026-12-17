@@ -1,0 +1,11 @@
+; Mental Omega Soviet 23 Death's Hand (SHAND): hits on the Kremlin (CARUS03, Strength 6100, ConditionRed 35%) show which damage state each hit crosses.
+; A hit from above half strength to below half raises Enter Yellow; a hit that also passes ConditionRed raises Enter Red instead (ObjectClass::Take_Damage, gamemd 0x5F5390). So the second 3200 high explosive hit (2079 points after armor, 4021 to 1942) raises no yellow event, where a 2000 point hit from 4021 (to 2721) does.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/mo-kremlin-damage-states.txt -Mods MentalOmega -Map SHAND.MAP -Campaign -Width 640 -Height 480 -Seconds 60 -Uncapped -Filter "AUTOTEST   hit |where CARUS03 of"
+; Expected: hit strengths 4021, 1942; strength 3050 at frame 70 (self-heal ceiling, SelfHealing.Max=50%); hit strength 971 at frame 200
+1 detaillog 0
+20 hit CARUS03:HE 3200
+40 hit CARUS03:HE 3200
+70 where CARUS03
+200 hit CARUS03:HE 3200
+400 quit
