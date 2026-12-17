@@ -1,0 +1,10 @@
+; Mental Omega Epsilon A1 Think Different [ETHINK]: DebugInvulnerable blocks damage only. A vehicle that crushes a soldier removes it without a hit (UnitClass crush loop), so the Pacific base still kills the player's walking engineers with the cheat on.
+; Forced: DebugInvulnerable; the engineers walk to the Grand Tech (capture order at 1500) and are not helped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-ethink-crush.txt -Mods MentalOmega -Map ETHINK.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "DAMAGETRACE.*crushed|Exception|AUTOTEST wait done"
+; Expected: two DAMAGETRACE lines at frame 3546, "SENGINEER cell 109,126 crushed by HOWI of Pacific House" (two engineers die in one cell although the cheat is on).
+1 triggerlog 0
+2 detaillog 0
+3 command DebugInvulnerable
+4 damagetrace SENGINEER
+1500 capture SENGINEER 122 27
+3560 quit
