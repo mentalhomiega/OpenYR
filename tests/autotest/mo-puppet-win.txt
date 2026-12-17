@@ -1,0 +1,140 @@
+; Mental Omega Allied mission APUPPET (Allied 14 Puppet Master): forced events a player would cause, then the mission win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-puppet-win.txt -Mods MentalOmega -Map APUPPET.MAP -Campaign -Width 640 -Height 480 -Seconds 60 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+1 triggerlog 1
+600 killhouse PsiCorps 1
+600 kill NAPSYA
+600 kill NAPSYA
+600 kill NAPSYB2
+900 killhouse PsiCorps 1
+900 kill NAPSYA
+900 kill NAPSYB2
+1200 killhouse PsiCorps 1
+1200 kill NAPSYA
+1200 kill NAPSYB2
+1500 killhouse PsiCorps 1
+1500 kill NAPSYA
+1500 kill NAPSYB2
+1800 killhouse PsiCorps 1
+1800 kill NAPSYA
+1800 kill NAPSYB2
+2100 killhouse PsiCorps 1
+2100 kill NAPSYA
+2100 kill NAPSYB2
+2400 killhouse PsiCorps 1
+2400 kill NAPSYA
+2400 kill NAPSYB2
+2700 killhouse PsiCorps 1
+2700 kill NAPSYA
+2700 kill NAPSYB2
+3000 killhouse PsiCorps 1
+3000 kill NAPSYA
+3000 kill NAPSYB2
+3300 killhouse PsiCorps 1
+3300 kill NAPSYA
+3300 kill NAPSYB2
+3600 killhouse PsiCorps 1
+3600 kill NAPSYA
+3600 kill NAPSYB2
+3900 killhouse PsiCorps 1
+3900 kill NAPSYA
+3900 kill NAPSYB2
+4200 killhouse PsiCorps 1
+4200 kill NAPSYA
+4200 kill NAPSYB2
+4500 killhouse PsiCorps 1
+4500 kill NAPSYA
+4500 kill NAPSYB2
+4800 killhouse PsiCorps 1
+4800 kill NAPSYA
+4800 kill NAPSYB2
+5100 killhouse PsiCorps 1
+5100 kill NAPSYA
+5100 kill NAPSYB2
+5400 killhouse PsiCorps 1
+5400 kill NAPSYA
+5400 kill NAPSYB2
+5700 killhouse PsiCorps 1
+5700 kill NAPSYA
+5700 kill NAPSYB2
+6000 killhouse PsiCorps 1
+6000 kill NAPSYA
+6000 kill NAPSYB2
+6300 killhouse PsiCorps 1
+6300 kill NAPSYA
+6300 kill NAPSYB2
+6600 killhouse PsiCorps 1
+6600 kill NAPSYA
+6600 kill NAPSYB2
+6900 killhouse PsiCorps 1
+6900 kill NAPSYA
+6900 kill NAPSYB2
+7200 killhouse PsiCorps 1
+7200 kill NAPSYA
+7200 kill NAPSYB2
+7500 killhouse PsiCorps 1
+7500 kill NAPSYA
+7500 kill NAPSYB2
+7800 killhouse PsiCorps 1
+7800 kill NAPSYA
+7800 kill NAPSYB2
+8100 killhouse PsiCorps 1
+8100 kill NAPSYA
+8100 kill NAPSYB2
+8400 killhouse PsiCorps 1
+8400 kill NAPSYA
+8400 kill NAPSYB2
+8700 killhouse PsiCorps 1
+8700 kill NAPSYA
+8700 kill NAPSYB2
+9000 killhouse PsiCorps 1
+9000 kill NAPSYA
+9000 kill NAPSYB2
+9300 killhouse PsiCorps 1
+9300 kill NAPSYA
+9300 kill NAPSYB2
+9600 killhouse PsiCorps 1
+9600 kill NAPSYA
+9600 kill NAPSYB2
+9900 killhouse PsiCorps 1
+9900 kill NAPSYA
+9900 kill NAPSYB2
+10200 killhouse PsiCorps 1
+10200 kill NAPSYA
+10200 kill NAPSYB2
+10500 killhouse PsiCorps 1
+10500 kill NAPSYA
+10500 kill NAPSYB2
+10800 killhouse PsiCorps 1
+10800 kill NAPSYA
+10800 kill NAPSYB2
+11100 killhouse PsiCorps 1
+11100 kill NAPSYA
+11100 kill NAPSYB2
+11400 killhouse PsiCorps 1
+11400 kill NAPSYA
+11400 kill NAPSYB2
+11700 killhouse PsiCorps 1
+11700 kill NAPSYA
+11700 kill NAPSYB2
+12000 killhouse PsiCorps 1
+12000 kill NAPSYA
+12000 kill NAPSYB2
+12300 killhouse PsiCorps 1
+12300 kill NAPSYA
+12300 kill NAPSYB2
+12600 killhouse PsiCorps 1
+12600 kill NAPSYA
+12600 kill NAPSYB2
+12900 killhouse PsiCorps 1
+12900 kill NAPSYA
+12900 kill NAPSYB2
+13200 killhouse PsiCorps 1
+13200 kill NAPSYA
+13200 kill NAPSYB2
+13500 killhouse PsiCorps 1
+13500 kill NAPSYA
+13500 kill NAPSYB2
+13800 killhouse PsiCorps 1
+13800 kill NAPSYA
+13800 kill NAPSYB2
+15000 quit
