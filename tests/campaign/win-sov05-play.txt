@@ -1,0 +1,18 @@
+; Campaign win check for Soviet 5 (Yuri's Revenge, SOV05UMD.MAP) on Normal, played with real orders: no kills are forced.
+; The map's win on Easy and Normal follows the death of Yuri's Naval Yard (the "Sub Pen" tag at 136,149): Destroyed_Sub Pen enables _Win Conditions_Ez/Med,
+; which runs Completed_Obj 2, SP2.0 to SP2.3 (the camera goes to the Iris) and _Winner. On Hard the win also waits for every Yuri land unit to die (see win-sov05-hard-play.txt).
+; Eight Dreadnoughts (the ships a Soviet Naval Yard would build) are granted in the water south of the pen and shell the Naval Yard with strikeobj, as a click on it would.
+; What stays forced: only the eight Dreadnoughts are granted. The starting fleet is not used: it must sail round the island past the Boomer submarines.
+; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-sov05-play.txt -Campaign -Map SOV05UMD.MAP -Width 800 -Height 600 -Seconds 600 -Uncapped -Filter "AUTOTEST +(sprung|win|game over)|Exception"
+; The ui lines click through the briefing page; the mission needs a window of at least 800x600.
+ui briefing
+2000 grantunit DRED 140 175
+2001 grantunit DRED 138 170
+2002 grantunit DRED 130 170
+2003 grantunit DRED 134 166
+2004 grantunit DRED 125 165
+2005 grantunit DRED 142 178
+2006 grantunit DRED 128 175
+2007 grantunit DRED 136 174
+2100 strikeobj YAYARD 136 149 3 naval DRED
+6000 quit
