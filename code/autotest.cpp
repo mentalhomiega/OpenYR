@@ -7568,7 +7568,7 @@ static void Capture_Step(StepType const & step)
 	DebugString("AUTOTEST capture %s -> %s\n", step.Argument.c_str(), building != NULL ? building->Class->Name() : "(none)");
 	for (int index = 0; building != NULL && index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
-		if (techno->Is_Foot() && techno->House == PlayerPtr && !techno->IsInLimbo && techno->Get_Mission() != MISSION_CAPTURE && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+		if (techno->Is_Foot() && Is_Player_Or_Control_Object(techno) && !techno->IsInLimbo && techno->Get_Mission() != MISSION_CAPTURE && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
 			techno->Assign_Mission(MISSION_CAPTURE);
 			techno->Assign_Destination(building);
 		}
