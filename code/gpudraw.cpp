@@ -473,6 +473,7 @@ static GpuBlit & Add_Blit(BlitDesc const & desc, int x, int y, int width, int he
 	blit.ZWrap = zwrap;
 	blit.AlphaLevel = alpha;
 	blit.Colour = -1;
+	blit.Slant = 0;
 	blit.Brighten = -1;
 	blit.Line = -1;
 	blit.LineKind = GPU_LINE_SHADED;
@@ -845,6 +846,18 @@ static void Replay(std::vector<unsigned short> & picture)
 {
 	for (GpuBlit const & blit : _List.Blits) {
 		GpuBlitClass const blitclass = blit.Class();
+		if (blitclass == GPU_BLIT_FILL && blit.Slant != 0) {
+			int x0, y0, x1, y1;
+			LineStrip const strip = blit.Slant_Strip(x0, y0, x1, y1);
+			for (int index = strip.First; index < strip.First + strip.Count; index++) {
+				int x, y;
+				Line_Pixel(x0, y0, x1, y1, index, x, y);
+				if (unsigned short * const target = Picture_At(picture, x, y)) {
+					*target = (unsigned short)blit.Colour;
+				}
+			}
+			continue;
+		}
 		if (blitclass == GPU_BLIT_FILL) {
 			Rect const fill = Intersect(_Area, Rect(blit.X, blit.Y, blit.Width, blit.Height));
 			for (int y = fill.Y; y < fill.Y + fill.Height; y++) {
@@ -1243,6 +1256,19 @@ bool GpuDraw_Is_Recording(Surface const & surface)
 }
 
 
+static void Start_Line_Pixels(GpuLineKind kind, int colour, int extra, int const * tint)
+{
+	_LinePixels.clear();
+	_LineKind = kind;
+	_LineColour = colour + (tint != NULL ? GPU_WAVE_CUSTOM : 0);
+	_LineFade = extra;
+	std::fill(_LineTint, _LineTint + 6, 0);
+	if (tint != NULL) {
+		std::copy(tint, tint + 6, _LineTint);
+	}
+}
+
+
 /// <summary>
 /// Starts recording a line that surface has just been locked for; the lock is not counted as an
 /// unsupported draw. Returns false when surface is not the recorded target.
@@ -1254,14 +1280,7 @@ bool GpuDraw_Line_Begin(Surface const & surface, GpuLineKind kind, int colour, i
 	}
 	_Locks--;
 	Mark_Lock_Recorded();
-	_LinePixels.clear();
-	_LineKind = kind;
-	_LineColour = colour + (tint != NULL ? GPU_WAVE_CUSTOM : 0);
-	_LineFade = extra;
-	std::fill(_LineTint, _LineTint + 6, 0);
-	if (tint != NULL) {
-		std::copy(tint, tint + 6, _LineTint);
-	}
+	Start_Line_Pixels(kind, colour, extra, tint);
 	return(true);
 }
 
@@ -1339,6 +1358,39 @@ static bool Record_Plain_Line(Surface const & surface, int color, std::vector<Po
 	}
 	GpuDraw_Line_End();
 	return(_Render);
+}
+
+
+// Adds the pixels first to last - 1 of a sloped line as plain line pixels.
+static void Add_Line_Pixels(int colour, Point2D const & start, Point2D const & end, int first, int last)
+{
+	Start_Line_Pixels(GPU_LINE_SHADED, colour, 256, NULL);
+	for (int index = first; index < last; index++) {
+		int x, y;
+		Line_Pixel(start.X, start.Y, end.X, end.Y, index, x, y);
+		GpuDraw_Line_Pixel(x, y, 127);
+	}
+	GpuDraw_Line_End();
+}
+
+
+// Records a sloped line as one slanted fill over its strip, with the few pixels before and after the strip as
+// line pixels, so a long line takes no room in the pixel arena.
+static bool Record_Sloped_Line(Surface const & surface, int color, Point2D const & start, Point2D const & end, bool & drawn)
+{
+	LineStrip strip;
+	if (&surface != _Target || !Line_Strip(start.X, start.Y, end.X, end.Y, strip)) {
+		return(false);
+	}
+	_Locks--;
+	Mark_Lock_Recorded();
+	Add_Line_Pixels(color, start, end, 0, strip.First);
+	GpuBlit & blit = Add_Special_Blit(start.X, std::min(start.Y, end.Y), end.X - start.X + 1, std::abs(end.Y - start.Y) + 1, false);
+	blit.Colour = (unsigned short)color;
+	blit.Slant = end.Y > start.Y ? 1 : -1;
+	Add_Line_Pixels(color, start, end, strip.First + strip.Count, Line_Pixel_Count(start.X, start.Y, end.X, end.Y));
+	drawn = _Render;
+	return(true);
 }
 
 
@@ -2634,6 +2686,7 @@ void GpuDraw_Begin(Surface & target, Rect const & area, bool render)
 	Blit_Record_RLE = Record_RLE;
 	Blit_Record_Bit = Record_Bit;
 	Draw_Line_Record = Record_Plain_Line;
+	Draw_Slope_Record = Record_Sloped_Line;
 	Begin_Mask_List(target);
 }
 
@@ -2652,6 +2705,7 @@ bool GpuDraw_End(void)
 	Blit_Record_RLE = NULL;
 	Blit_Record_Bit = NULL;
 	Draw_Line_Record = NULL;
+	Draw_Slope_Record = NULL;
 	Surface_Lock_Hook = NULL;
 	End_Mask_List();
 	// Each blit locks the target once and the object pass locks it once around the whole pass.

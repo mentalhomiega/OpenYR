@@ -1,0 +1,125 @@
+; Action lines drawn by the GPU match the software's: 100 of the player's units on XMP04T8 at 1920x1080 with ZoomOutView=4K, selected with
+; a drag box and ordered to six places in turn, so long lines at many slopes show from frame 241 to 371. gpucheck draws each recorded
+; pass on the GPU and compares it with the software's picture. The filter keeps a GPU_DIFF line only when a pixel differs by more
+; than one step of a 565 channel, as a line pixel in the wrong place would; none shows.
+; Run: scripts/run_autotest.ps1 -Build agent122 -Script src-agent122/tests/autotest/gpu-action-lines.txt -Map XMP04T8.MAP -AIPlayers 0 -Width 1920 -Height 1080 -Seconds 240 -Settings "[Video]`nGpuRender=no`nZoomOutView=4K" -Filter "AUTOTEST   selected|GPU_DIFF.* over1 [1-9]|Exception|: quit"
+1 view 95 119
+2 reveal
+3 grantunit E1 76 100
+3 grantunit MTNK 76 104
+3 grantunit E1 76 108
+3 grantunit MTNK 76 112
+3 grantunit E1 76 116
+3 grantunit MTNK 76 120
+3 grantunit E1 76 124
+3 grantunit MTNK 76 128
+3 grantunit E1 76 132
+3 grantunit MTNK 76 136
+3 grantunit MTNK 80 100
+3 grantunit E1 80 104
+3 grantunit MTNK 80 108
+3 grantunit E1 80 112
+3 grantunit MTNK 80 116
+3 grantunit E1 80 120
+3 grantunit MTNK 80 124
+3 grantunit E1 80 128
+3 grantunit MTNK 80 132
+3 grantunit E1 80 136
+3 grantunit E1 84 100
+3 grantunit MTNK 84 104
+3 grantunit E1 84 108
+3 grantunit MTNK 84 112
+3 grantunit E1 84 116
+3 grantunit MTNK 84 120
+3 grantunit E1 84 124
+3 grantunit MTNK 84 128
+3 grantunit E1 84 132
+3 grantunit MTNK 84 136
+3 grantunit MTNK 88 100
+3 grantunit E1 88 104
+3 grantunit MTNK 88 108
+3 grantunit E1 88 112
+3 grantunit MTNK 88 116
+3 grantunit E1 88 120
+3 grantunit MTNK 88 124
+3 grantunit E1 88 128
+3 grantunit MTNK 88 132
+3 grantunit E1 88 136
+3 grantunit E1 92 100
+3 grantunit MTNK 92 104
+3 grantunit E1 92 108
+3 grantunit MTNK 92 112
+3 grantunit E1 92 116
+3 grantunit MTNK 92 120
+3 grantunit E1 92 124
+3 grantunit MTNK 92 128
+3 grantunit E1 92 132
+3 grantunit MTNK 92 136
+3 grantunit MTNK 96 100
+3 grantunit E1 96 104
+3 grantunit MTNK 96 108
+3 grantunit E1 96 112
+3 grantunit MTNK 96 116
+3 grantunit E1 96 120
+3 grantunit MTNK 96 124
+3 grantunit E1 96 128
+3 grantunit MTNK 96 132
+3 grantunit E1 96 136
+3 grantunit E1 100 100
+3 grantunit MTNK 100 104
+3 grantunit E1 100 108
+3 grantunit MTNK 100 112
+3 grantunit E1 100 116
+3 grantunit MTNK 100 120
+3 grantunit E1 100 124
+3 grantunit MTNK 100 128
+3 grantunit E1 100 132
+3 grantunit MTNK 100 136
+3 grantunit MTNK 104 100
+3 grantunit E1 104 104
+3 grantunit MTNK 104 108
+3 grantunit E1 104 112
+3 grantunit MTNK 104 116
+3 grantunit E1 104 120
+3 grantunit MTNK 104 124
+3 grantunit E1 104 128
+3 grantunit MTNK 104 132
+3 grantunit E1 104 136
+3 grantunit E1 108 100
+3 grantunit MTNK 108 104
+3 grantunit E1 108 108
+3 grantunit MTNK 108 112
+3 grantunit E1 108 116
+3 grantunit MTNK 108 120
+3 grantunit E1 108 124
+3 grantunit MTNK 108 128
+3 grantunit E1 108 132
+3 grantunit MTNK 108 136
+3 grantunit MTNK 112 100
+3 grantunit E1 112 104
+3 grantunit MTNK 112 108
+3 grantunit E1 112 112
+3 grantunit MTNK 112 116
+3 grantunit E1 112 120
+3 grantunit MTNK 112 124
+3 grantunit E1 112 128
+3 grantunit MTNK 112 132
+3 grantunit E1 112 136
+20 zoom 0.1
+121 windowpress 250 150
+122 hold 01
+123 windowmove 750 500
+124 windowmove 1650 950
+125 windowmove 1650 950
+126 windowrelease 1650 950
+127 release 01
+130 selected
+200 gpucheck 1
+241 windowclick 1650 125
+262 windowclick 150 950
+283 windowclick 1700 900
+304 windowclick 200 200
+325 windowclick 960 60
+346 windowclick 100 540
+380 gpucheck 0
+400 quit

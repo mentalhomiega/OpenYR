@@ -12,6 +12,7 @@
 #include "blitter.h"
 #include "draw.hh"
 #include "drawkey.h"
+#include "linestrip.h"
 #include "point.h"
 #include "rect.h"
 #include "voxdrsys.h"
@@ -99,6 +100,11 @@ struct GpuBlit
 	// The 565 colour of a solid fill, which the GPU writes untested; -1 for a blit.
 	int Colour;
 
+	// For a solid fill that is a sloped line in place of a rectangle: 1 when the line runs down from the
+	// left end of the box X, Y, Width, Height to its right end, -1 when it runs up, 0 for a rectangle.
+	// The fill then covers the pixels of the line's strip (linestrip.h) and nothing else.
+	int Slant;
+
 	// For a spot light, the channels it leaves alone as SpotLightClass disable flags; Pixels then
 	// holds its brightness shape. -1 for anything else.
 	int Brighten;
@@ -154,6 +160,18 @@ struct GpuBlit
 			return(GPU_BLIT_LINE);
 		}
 		return(Desc.Kind == BlitDesc::DARKEN ? GPU_BLIT_SHADOW : GPU_BLIT_IMAGE);
+	}
+
+	// The strip of a slanted fill's line and the line's ends, left end first.
+	LineStrip Slant_Strip(int & x0, int & y0, int & x1, int & y1) const
+	{
+		x0 = X;
+		x1 = X + Width - 1;
+		y0 = Slant > 0 ? Y : Y + Height - 1;
+		y1 = Slant > 0 ? Y + Height - 1 : Y;
+		LineStrip strip = {};
+		Line_Strip(x0, y0, x1, y1, strip);
+		return(strip);
 	}
 };
 
