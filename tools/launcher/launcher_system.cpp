@@ -18,7 +18,10 @@
 #include <winhttp.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cwchar>
+#include <mutex>
+#include <thread>
 #include <vector>
 
 namespace launcher {
@@ -91,6 +94,10 @@ struct RequestType
 	std::wstring ContentRange;
 	std::uint64_t ContentLength = 0;
 
+	// Guards the hop's handles, which another thread may close to abort a blocked call (see Abort).
+	std::mutex Guard;
+	bool Aborted = false;
+
 	RequestType(void) = default;
 	RequestType(RequestType const &) = delete;
 	RequestType & operator = (RequestType const &) = delete;
@@ -103,7 +110,33 @@ struct RequestType
 		}
 	}
 
+	// Closes the hop's handles from any thread. A call blocked on them fails at once, and no later hop opens.
+	void Abort(void)
+	{
+		std::lock_guard<std::mutex> const lock(Guard);
+		Aborted = true;
+		Close_Handles();
+	}
+
+	// Stores a new handle of the hop; after an Abort the handle is closed instead and false is returned.
+	bool Adopt(HINTERNET & slot, HINTERNET handle)
+	{
+		std::lock_guard<std::mutex> const lock(Guard);
+		if (handle != nullptr && Aborted) {
+			WinHttpCloseHandle(handle);
+			handle = nullptr;
+		}
+		slot = handle;
+		return handle != nullptr;
+	}
+
 	void Close_Hop(void)
+	{
+		std::lock_guard<std::mutex> const lock(Guard);
+		Close_Handles();
+	}
+
+	void Close_Handles(void)
 	{
 		if (Request != nullptr) {
 			WinHttpCloseHandle(Request);
@@ -217,8 +250,7 @@ bool Open_Request(std::wstring const & first_url, TimeoutsType const & timeouts,
 		failure.Host = host;
 
 		result.Close_Hop();
-		result.Connection = WinHttpConnect(result.Session, host, parts.nPort, 0);
-		if (result.Connection == nullptr) {
+		if (!result.Adopt(result.Connection, WinHttpConnect(result.Session, host, parts.nPort, 0))) {
 			failure.Step = NetStepType::Connect;
 			failure.Code = GetLastError();
 			return false;
@@ -226,8 +258,7 @@ bool Open_Request(std::wstring const & first_url, TimeoutsType const & timeouts,
 
 		DWORD const flags = parts.nScheme == INTERNET_SCHEME_HTTPS ? WINHTTP_FLAG_SECURE : 0;
 		std::wstring const target = std::wstring(path) + extra;
-		result.Request = WinHttpOpenRequest(result.Connection, L"GET", target.c_str(), nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, flags);
-		if (result.Request == nullptr) {
+		if (!result.Adopt(result.Request, WinHttpOpenRequest(result.Connection, L"GET", target.c_str(), nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, flags))) {
 			failure.Step = NetStepType::Connect;
 			failure.Code = GetLastError();
 			return false;
@@ -443,6 +474,44 @@ std::uint64_t File_Size(std::wstring const & name)
 }
 
 
+// Aborts a request when the caller's cancel test turns true, so a call blocked in WinHTTP (a slow answer, a stalled
+// body) ends at once instead of after its timeout. Stops watching when destroyed.
+class CancelWatchType
+{
+	public:
+		CancelWatchType(RequestType & request, std::function<bool()> const & cancelled)
+		{
+			if (!cancelled) {
+				return;
+			}
+			Thread = std::thread([this, &request, cancelled]() {
+				while (!Stop) {
+					if (cancelled()) {
+						request.Abort();
+						return;
+					}
+					Sleep(50);
+				}
+			});
+		}
+
+		~CancelWatchType()
+		{
+			Stop = true;
+			if (Thread.joinable()) {
+				Thread.join();
+			}
+		}
+
+		CancelWatchType(CancelWatchType const &) = delete;
+		CancelWatchType & operator = (CancelWatchType const &) = delete;
+
+	private:
+		std::atomic<bool> Stop{false};
+		std::thread Thread;
+};
+
+
 // One try at a download. With Resume set, a partial file at the path is continued by a range request.
 AttemptType Download_Once(std::wstring const & source, std::wstring const & path, DownloadOptionsType const & options, ProgressType const & progress, ProxyModeType mode, NetFailureType & failure, std::wstring & error)
 {
@@ -456,6 +525,7 @@ AttemptType Download_Once(std::wstring const & source, std::wstring const & path
 	}
 
 	RequestType request;
+	CancelWatchType const watch(request, Source_Kind(source) == SourceType::LocalFile ? std::function<bool()>() : options.Cancelled);
 	HANDLE input = INVALID_HANDLE_VALUE;
 	std::uint64_t total = 0;
 
@@ -478,6 +548,10 @@ AttemptType Download_Once(std::wstring const & source, std::wstring const & path
 		SetFilePointerEx(input, at, nullptr, FILE_BEGIN);
 	} else {
 		if (!Open_Request(source, DownloadTimeouts, mode, L"*/*", have, request, failure)) {
+			if (cancelled()) {
+				error = L"Cancelled.";
+				return AttemptType::Stopped;
+			}
 			return AttemptType::Network;
 		}
 
@@ -574,6 +648,11 @@ AttemptType Download_Once(std::wstring const & source, std::wstring const & path
 			break;
 		}
 		progress(done, total);
+	}
+
+	if (result == AttemptType::Network && cancelled()) {
+		error = L"Cancelled.";
+		result = AttemptType::Stopped;
 	}
 
 	bool const closed = CloseHandle(file) != 0;

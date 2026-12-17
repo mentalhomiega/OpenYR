@@ -184,6 +184,12 @@ try {
 	$text = if (Test-Path -LiteralPath $log) { [IO.File]::ReadAllText($log) } else { '' }
 	Check ($text -match 'checksum file is not a SHA-256 digest' -and $text -notmatch 'was not installed: .*(host|stopped)') 'a setup cut once and finished by the retry reaches the checksum step'
 
+	# Cancel while the server stalls mid-body: the blocked read is aborted at once, not after the 60 s receive timeout.
+	$clock = [Diagnostics.Stopwatch]::StartNew()
+	$run = Download 'stallcancel.bin' 'cancel=2000'
+	$clock.Stop()
+	Check (-not $run.Ok -and $run.Error -match 'Cancelled' -and $clock.Elapsed.TotalSeconds -lt 20 -and (Get-Requests '/stallcancel.bin').Count -eq 1) 'a cancel aborts a download blocked on a stalled server within seconds, without a retry'
+
 	# The long cases last: a stall past the receive timeout, and a body that is always short.
 	$run = Download 'stall.bin'
 	$requests = Get-Requests '/stall.bin'

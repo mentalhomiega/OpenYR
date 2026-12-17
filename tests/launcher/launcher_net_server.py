@@ -111,6 +111,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
 		elif path == "/drop-norange.bin":
 			# Cut once, then a server that ignores Range and sends the whole file.
 			self.send_whole(cut_at=700 * 1024) if number == 1 else self.send_whole(honour_range=False)
+		elif path == "/stallcancel.bin":
+			# Stalls on every try, so only a cancel ends the download early.
+			self.send_whole(stall_at=900 * 1024)
 		elif path == "/stall.bin":
 			self.send_whole(stall_at=900 * 1024) if number == 1 else self.send_whole()
 		elif path == "/reset.bin":
