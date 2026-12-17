@@ -1,0 +1,27 @@
+; The hold of a Soviet Amphibious Transport (SAPC: Passengers=12, SizeLimit=6) takes passengers by the sum of their Size, not by count.
+; Four Size 3 tanks fill it: the fifth (TNKD) and any infantry that arrives after the fourth tank are refused (UnitClass CAN_LOAD,
+; 0x73758A: Passengers < cargo Size + the passenger's Size, or SizeLimit < Size, answers no). The transport stands on land at 36,110 and
+; the five tanks start on the land west of it; they are clicked in turn, and the slow War Miner (SMIN) arrives after the others,
+; so with five tanks the last to arrive is left outside. Expected: four of the five tanks have limbo 1, one is outside.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent8 -Map Lostlake.mmx -Country 8 -Script src-agent8/tests/autotest/amphib-transport-capacity.txt -Settings "[Options]<newline>DebugMode=yes" -Seconds 600 -Filter "AUTOTEST|Exception"
+30 command CenterBase
+35 reveal
+36 command DebugRevealMap
+50 own SAPC 36 110
+51 own HTNK 34 109
+52 own MTNK 35 109
+53 own MGTK 34 110
+54 own SMIN 34 111
+55 own TNKD 35 111
+300 clickon HTNK 36 110
+301 clickon MTNK 36 110
+302 clickon MGTK 36 110
+303 clickon SMIN 36 110
+304 clickon TNKD 36 110
+1200 where SAPC
+1201 where HTNK
+1202 where MTNK
+1203 where MGTK
+1204 where SMIN
+1205 where TNKD
+1206 quit
