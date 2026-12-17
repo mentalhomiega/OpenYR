@@ -3424,6 +3424,16 @@ void UnitClass::Unit_Draw_Shape(Point2D xdrawpoint, Rect xcliprect, int brightne
 		return;
 	}
 
+	// A type whose shape file did not load draws nothing.
+	if (shapefile == NULL) {
+		static UnitTypeClass const * reported = NULL;
+		if (reported != Class) {
+			reported = Class;
+			DebugString("Unit %s has no shape file to draw\n", Class->Name());
+		}
+		return;
+	}
+
 	// A disguised body is drawn at facing 0 (UnitClass::DrawAsSHP, 0x73C5F0). gamemd indexes facings
 	// only at 8; 16, 32 and 64 are an OpenTS extension.
 	shapenum = (MirageType == NULL) ? Shape_Facing_Index(PrimaryFacing.Current(), Class->Facings) : 0;
