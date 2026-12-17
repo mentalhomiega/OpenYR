@@ -6042,6 +6042,17 @@ static void Voxelshade_Step(StepType const & step)
 }
 
 
+// hurtany <TypeID> <percent>: like hurt, for the objects of that type on the map whoever owns them. A test that escorts
+// an object of a computer or PlayerControl house uses it to keep that object alive without a healer.
+static void Hurt_Any_Step(StepType const & step)
+{
+	int percent = step.X;
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_Techno_On_Map_Named(techno, step.Argument) && techno->Strength > 0);},
+		[&](TechnoClass * techno) {techno->Strength = std::max(1, techno->TClass->MaxStrength * percent / 100);});
+}
+
+
 // hurt <TypeID> <percent>: sets the strength of the player's objects of that type to that share.
 static void Hurt_Step(StepType const & step)
 {
@@ -11375,6 +11386,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"barrelpitch", Barrelpitch_Step},
 		{"voxelshade", Voxelshade_Step},
 		{"hurt", Hurt_Step},
+		{"hurtany", Hurt_Any_Step},
 		{"hurtat", Hurt_At_Step},
 		{"warpout", Warpout_Step},
 		{"cover", Cover_Step},
