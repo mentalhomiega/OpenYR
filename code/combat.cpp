@@ -227,6 +227,7 @@ static void Damage_Bridge_Span(Cell const & cell, CellClass * cellptr, Coord con
 struct BlastHit {
 	ObjectClass * Object;
 	int Distance;
+	bool EffectsOnly = false;	// The firer, which takes the warhead's attached effect but no damage.
 };
 
 
@@ -437,7 +438,13 @@ static void Collect_Cell_Hits(Coord const & coord, int strength, TechnoClass * s
 		 * the blast is CrushWarhead's. Harvesters are spared in a scenario that protects them.
 		 */
 		for (ObjectClass * object = cptr->Cell_Occupier(isbridge); object != NULL; object = object->Next) {
-			if (object == source && !source->TClass->IsDamageSelf && warhead != Rule->CrushWarhead) continue;
+			if (object == source && !source->TClass->IsDamageSelf && warhead != Rule->CrushWarhead) {
+				// The firer is spared the damage but still gets an attached effect, such as a shadow ring that cloaks the firer (Ares).
+				if (warhead->AttachEffect.Is_Defined()) {
+					hits.push_back({object, (object->Target_Coord() - coord).Gamemd_Length(), true});
+				}
+				continue;
+			}
 			if (!object->IsActive) continue;
 			if (object->RTTI == RTTI_UNIT && Scen->Special.IsHarvesterImmune && Rule->HarvesterUnit.Is_In_List((UnitTypeClass *)object->Class_Of())) continue;
 			if (spare_infantry_of != NULL && object->RTTI == RTTI_INFANTRY && spare_infantry_of->Is_Ally(((InfantryClass *)object)->House)) continue;
@@ -488,6 +495,12 @@ static void Deal_Blast_Damage(std::vector<BlastHit> const & hits, Coord const & 
 		int distance = hit.Distance;
 		if (object->RTTI == RTTI_AIRCRAFT && object->In_Air()) {
 			distance /= 2;
+		}
+		if (hit.EffectsOnly) {
+			if (object->Is_Techno() && distance <= range) {
+				((TechnoClass *)object)->Attach_Warhead_Effects_To_Self(warhead);
+			}
+			continue;
 		}
 		if (object->Strength > 0 && object->IsDown && !object->IsInLimbo && distance <= range) {
 			int damage = strength;

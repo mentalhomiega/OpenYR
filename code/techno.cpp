@@ -7912,6 +7912,23 @@ void TechnoClass::Set_Owner(HouseClass * newowner)
 /// it does any damage. Returns true when Take_Damage must return RESULT_NONE without applying
 /// the hit. keep_zero leaves a hit of no damage at zero instead of raising it to one point.
 /// </summary>
+/// <summary>
+/// Attaches the warhead's effect to this object when it fired the warhead itself. The damage skips the firer, but
+/// the effect follows the usual rules: the armor needs a nonzero Verses and an owner-affecting warhead.
+/// </summary>
+void TechnoClass::Attach_Warhead_Effects_To_Self(WarheadTypeClass const * warhead)
+{
+	bool const spared = WarheadRules::Warhead_Spares_House(true, true, warhead->IsAffectsOwner, warhead->IsAffectsAllies);
+	if (spared || Strength <= 0 || warhead->Versus(TClass->Armor) == 0.0) {
+		return;
+	}
+	if (Is_Iron_Curtained() && !warhead->AttachEffect.IsPenetratesIronCurtain) {
+		return;
+	}
+	AttachedEffects.Attach(this, warhead);
+}
+
+
 bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * & warhead, TechnoClass * source, bool & forced, bool negative, HouseClass * sourcehouse, bool & effects_apply, bool keep_zero)
 {
 	DamageWarhead = warhead;
