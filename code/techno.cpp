@@ -4420,6 +4420,18 @@ bool TechnoClass::Has_Operator(void) const
 }
 
 
+/// <summary>
+/// Drops the destination, target and remembered cell and takes up Guard at once (TechnoClass::Guard, 0x70F850).
+/// </summary>
+void TechnoClass::Stop_And_Guard(void)
+{
+	Assign_Destination(NULL);
+	Assign_Target(NULL);
+	ArchiveTarget = NULL;
+	Force_Mission(MISSION_GUARD);
+}
+
+
 void TechnoClass::Powered_Unit_AI(void)
 {
 	// A PoweredUnit object shuts down while its owner has no working control structure for its
@@ -4436,15 +4448,19 @@ void TechnoClass::Powered_Unit_AI(void)
 		if (off != IsDeactivated) {
 			IsDeactivated = off;
 			FootClass * foot = Is_Foot() ? (FootClass *)this : NULL;
+			// Both TechnoClass::Deactivate (0x70FC90) and Reactivate (0x70FBE0) put the object on Guard first, which also ends a
+			// map-given Harmless or Sleep mission: that is how a PoweredBy unit placed on Harmless becomes recruitable once power returns.
+			if (foot != NULL) {
+				Stop_And_Guard();
+			}
 			if (off) {
 				DebugString("Powered unit: %s shuts down\n", TClass->Name());
 				Sound_Effect(TClass->DeactivateSound, Center_Coord());
-				Assign_Target(NULL);
-				if (foot != NULL) {
-					foot->Assign_Destination(NULL);
-					if (foot->Locomotion != NULL) {
-						foot->Locomotion->Power_Off();
-					}
+				if (IsSelected) {
+					Unselect();
+				}
+				if (foot != NULL && foot->Locomotion != NULL) {
+					foot->Locomotion->Power_Off();
 				}
 			} else {
 				DebugString("Powered unit: %s starts up\n", TClass->Name());

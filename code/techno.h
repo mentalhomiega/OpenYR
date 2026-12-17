@@ -1011,6 +1011,7 @@ class TechnoClass :	public RadioClass,
 		void Credit_Let_Go_Kill(ObjectClass * victim, bool fallback_to_self);
 		void Release_Warp(void);
 		void Powered_Unit_AI(void);
+		void Stop_And_Guard(void);
 		bool Has_Operator(void) const;
 		void Spring_Kill_Events(bool credited);
 		void Spring_Destroyed_By_House(TechnoClass * source, HouseClass const * house);
