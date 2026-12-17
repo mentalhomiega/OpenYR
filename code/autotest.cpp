@@ -709,8 +709,8 @@ static void Place_Step(StepType const & step)
 		OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::PLACE, kind, type->Fetch_Heap_ID(), CELL_NONE));
 		return;
 	}
-	if (type == NULL || type->Fetch_RTTI() != RTTI_BUILDINGTYPE || PlayerPtr->ConYards.Count() == 0) {
-		DebugString("AUTOTEST place %s: no structure type or no construction yard\n", name.c_str());
+	if (type == NULL || type->Fetch_RTTI() != RTTI_BUILDINGTYPE) {
+		DebugString("AUTOTEST place %s: no structure type\n", name.c_str());
 		return;
 	}
 
@@ -732,8 +732,8 @@ static void Placeat_Step(StepType const & step)
 	int const x = step.X;
 	int const y = step.Y;
 	TechnoTypeClass const * type = Find_Type(name);
-	if (type == NULL || type->Fetch_RTTI() != RTTI_BUILDINGTYPE || PlayerPtr->ConYards.Count() == 0) {
-		DebugString("AUTOTEST placeat %s: no structure type or no construction yard\n", name.c_str());
+	if (type == NULL || type->Fetch_RTTI() != RTTI_BUILDINGTYPE) {
+		DebugString("AUTOTEST placeat %s: no structure type\n", name.c_str());
 		return;
 	}
 	BuildingTypeClass const * building = (BuildingTypeClass const *)type;
