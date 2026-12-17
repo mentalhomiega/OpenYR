@@ -749,6 +749,7 @@ bool Offer_Move(OptionsType const & options, std::wstring const & folder, std::w
 int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::wstring const & log, ConfigType const & config)
 {
 	Say(options, log, L"Launcher in " + folder + L".");
+	launcher::Set_Network_Log([&options, &log](std::wstring const & line) { Say(options, log, L"Network: " + line); });
 
 	if (options.UpdateNow && !Wait_For_Game(options, log)) {
 		Tell(options, log, L"OpenYR did not close, so the update did not start.", true);
@@ -987,6 +988,7 @@ int Run_Update(OptionsType const & options)
 	std::wstring error;
 
 	Say(options, log, L"Update copy for " + label + L" in " + self_folder + L".");
+	launcher::Set_Network_Log([&options, &log](std::wstring const & line) { Say(options, log, L"Network: " + line); });
 
 	// A quiet run draws no window; the progress methods do nothing without one.
 	launcher::ProgressWindowType window;
@@ -1049,7 +1051,7 @@ int Run_Update(OptionsType const & options)
 
 	if (!ok) {
 		window.Close();
-		Tell(options, log, L"The update to " + label + L" was not installed: " + error + L" OpenYR will start the version you have.", true);
+		Tell(options, log, L"The update to " + label + L" was not installed: " + error + L" OpenYR will start the version you have. Details are in " + log + L".", true);
 		Start_Game(options, options.Folder, log);
 		launcher::Schedule_Folder_Removal(self_folder);
 		return 1;
