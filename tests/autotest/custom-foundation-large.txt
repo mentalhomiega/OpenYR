@@ -1,0 +1,14 @@
+; A custom foundation larger than 31 cells occupies every one of its cells. The custom-foundation-large-rules mod gives the Allied Power
+; Plant (GAPOWR) a 7 by 6 foundation, 42 cells. Create Building sets it down at waypoint 1 (65,20); the structure on the last cell of its
+; last row (71,25) is read at frame 60. The occupy list was once copied into a list of 32 cells, so only the first 31 were occupied.
+; Expected: wpcell 600 at 71,25 names GAPOWR and so does the first cell (65,20); before the fix the far corner showed none.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent100 -Script src-agent100/tests/autotest/custom-foundation-large.txt -Map XMP29U2.MAP -Mods src-agent100/tests/autotest/custom-foundation-large-rules -Seconds 60 -Filter "AUTOTEST   wpcell|Exception"
+30 command CenterBase
+55 trigactionline 1,125,10,GAPOWR,0,0,0,0,B
+56 wpset 600 65 20
+57 wpcell 600
+58 wpset 600 71 25
+59 wpcell 600
+60 wpset 600 72 25
+61 wpcell 600
+70 quit

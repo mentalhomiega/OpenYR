@@ -1442,8 +1442,8 @@ bool FootClass::Type_Change_Fits_Transport(TechnoTypeClass const * type) const
 /// <summary>
 /// Turns this object into another type of its own kind where it stands. It keeps its owner, rank, mission, team,
 /// selection and place, and the same share of its health; ammo above the new type's maximum is cut. A type with
-/// another locomotor is refused, because the locomotor of an object is built with it. So is one that would gain a
-/// mind control, temporal or parasite weapon the object has no manager for, or that its transport no longer takes.
+/// another locomotor gets a fresh one where the object stands. A type that would gain a mind control, temporal or
+/// parasite weapon the object has no manager for is refused, and so is one that its transport no longer takes.
 /// The owner's prerequisites are checked again after a change.
 /// </summary>
 /// <param name="type">The new type, which the caller has checked is of this object's kind.</param>
@@ -1455,11 +1455,6 @@ bool FootClass::Convert_Class(TechnoTypeClass const * type, void (* set_class)(F
 	if (type == NULL || type == old_type) {
 		return(false);
 	}
-	if (std::memcmp(&type->Locomotor, &old_type->Locomotor, sizeof(type->Locomotor)) != 0) {
-		DebugString("Convert: %s cannot become %s, which has another locomotor\n", old_type->Name(), type->Name());
-		return(false);
-	}
-
 	if (!Type_Change_Keeps_Weapon_Managers(type)) {
 		DebugString("Convert: %s cannot become %s, which has a mind control, temporal or parasite weapon it lacks\n", old_type->Name(), type->Name());
 		return(false);
@@ -1474,6 +1469,9 @@ bool FootClass::Convert_Class(TechnoTypeClass const * type, void (* set_class)(F
 		House->Tracking_Remove(this);
 	}
 	set_class(*this, type);
+	if (std::memcmp(&type->Locomotor, &old_type->Locomotor, sizeof(type->Locomotor)) != 0) {
+		Replace_Locomotor();
+	}
 	if (House != NULL) {
 		House->Tracking_Add(this);
 		House->IsRecalcNeeded = true;
@@ -1491,6 +1489,26 @@ bool FootClass::Convert_Class(TechnoTypeClass const * type, void (* set_class)(F
 		Map.Flag_To_Redraw(GS_REDRAW_DIRTY);
 	}
 	return(true);
+}
+
+
+/// <summary>
+/// Gives the object a fresh locomotor of the kind its type now names, where it stands, and drops the old one with
+/// its move, as a type conversion to a type with another locomotor does (Ares).
+/// </summary>
+void FootClass::Replace_Locomotor(void)
+{
+	Locomotion->Mark_All_Occupation_Bits(0);
+	Locomotion->Stop_Movement_Animation();
+	Locomotion = Create_Locomotor(TClass->Locomotor);
+	Locomotion->Link_To_Object(this);
+	Locomotion->Unlimbo();
+	if (IonStormClass::Is_Ion_Storm_Active() && Locomotion->Is_Ion_Sensitive()) {
+		Locomotion->Power_Off();
+	} else {
+		Locomotion->Power_On();
+	}
+	Assign_Destination(NULL);
 }
 
 

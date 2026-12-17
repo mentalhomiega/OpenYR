@@ -3773,14 +3773,15 @@ static void Waypoint_Step(StepType const & step)
 }
 
 
-// wpcell <n>: the cell of the map's waypoint n, or that it is not set.
+// wpcell <n>: the cell of the map's waypoint n, the structure on it and the object a team line that targets what stands on a waypoint finds there, or that it is not set.
 static void Wpcell_Step(StepType const & step)
 {
 	int const number = step.Argument_Int();
 	if (Scen->Is_Valid_Waypoint(number)) {
 		Cell const cell = Scen->Get_Waypoint_Cell(number);
 		BuildingClass * building = Map[cell].Cell_Building();
-		DebugString("AUTOTEST   wpcell %d at %d,%d building %s\n", number, cell.X, cell.Y, building != NULL ? building->Class->Name() : "-");
+		ObjectClass * object = Map[cell].Cell_Object(Point2D(0, 0), Map[cell].IsUnderBridge);
+		DebugString("AUTOTEST   wpcell %d at %d,%d building %s object %s\n", number, cell.X, cell.Y, building != NULL ? building->Class->Name() : "-", object != NULL ? object->Class_Of()->Name() : "-");
 	} else {
 		DebugString("AUTOTEST   wpcell %d not set\n", number);
 	}
@@ -7004,16 +7005,30 @@ static void Versus_Step(StepType const & step)
 }
 
 
+// Hits the object for that much unforced damage and writes what it left.
+static void Damage_Techno(TechnoClass * techno, int damage)
+{
+	techno->Take_Damage(damage, 0, Rule->C4Warhead, NULL, false);
+	DebugString("AUTOTEST   damage %s at %d,%d took %d strength %d curtain %d\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, damage, (int)techno->Strength, (int)techno->IronCurtainTimer);
+}
+
+
 // damage <TypeID> <amount>: hits every player object of the type for that much unforced damage.
 static void Damage_Step(StepType const & step)
 {
 	For_Technos(
 		[&](TechnoClass * techno) {return(Is_Player_Techno_Named(techno, step.Argument) && techno->Strength > 0);},
-		[&](TechnoClass * techno) {
-			int damage = step.X;
-			techno->Take_Damage(damage, 0, Rule->C4Warhead, NULL, false);
-			DebugString("AUTOTEST   damage %s at %d,%d took %d strength %d curtain %d\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, damage, (int)techno->Strength, (int)techno->IronCurtainTimer);
-		});
+		[&](TechnoClass * techno) {Damage_Techno(techno, step.X);});
+}
+
+
+// damageany <TypeID> <amount>: like damage, for the objects of that type on the map whoever owns them, so a trigger's
+// damage events (entering yellow or red) spring as a weapon's hit would, which hurtany does not.
+static void Damage_Any_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_Techno_On_Map_Named(techno, step.Argument) && techno->Strength > 0);},
+		[&](TechnoClass * techno) {Damage_Techno(techno, step.X);});
 }
 
 
@@ -11874,6 +11889,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"exportpal", Exportpal_Step},
 		{"versus", Versus_Step},
 		{"damage", Damage_Step},
+		{"damageany", Damage_Any_Step},
 		{"hollow", Hollow_Step},
 		{"rule", Rule_Step},
 		{"disguise", Disguise_Step},

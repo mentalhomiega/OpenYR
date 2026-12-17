@@ -1637,9 +1637,7 @@ static void Adjust_Building_Cover(MapClass & map, Cell const & cell, BuildingCla
 	// A cell reached from two foundation cells is covered once; offsets are folded into a 16 by 16 grid.
 	bool seen[16][16] = {};
 
-	Cell xlist[32];
-	List_Copy(building->Occupy_List(), ARRAY_SIZE(xlist), xlist);
-	for (Cell const * list = xlist; *list != REFRESH_EOL; list++) {
+	for (Cell const * list = building->Occupy_List(); *list != REFRESH_EOL; list++) {
 		for (int step = 0; step < depth; step++) {
 			Cell target(cell.X + list->X - step, cell.Y + list->Y - step);
 			if (target.X < 0 || target.Y < 0) {
@@ -1690,9 +1688,7 @@ void MapClass::Place_Down(Cell const & cell, ObjectClass * object)
 	if (!object) return;
 
 	if (object->Class_Of()->IsFootprint && object->In_Which_Layer() == LAYER_GROUND)  {
-		Cell xlist[32];
-		List_Copy(object->Occupy_List(), ARRAY_SIZE(xlist), xlist);
-		Cell const * list = xlist;
+		Cell const * list = object->Occupy_List();
 		while (*list != REFRESH_EOL) {
 			Cell newcell = cell + *list++;
 			if (Is_Valid(newcell)) {
@@ -1730,9 +1726,7 @@ void MapClass::Pick_Up(Cell const & cell, ObjectClass * object)
 	if (!object) return;
 
 	if (object->Class_Of()->IsFootprint && object->In_Which_Layer() == LAYER_GROUND)  {
-		Cell xlist[32];
-		List_Copy(object->Occupy_List(), ARRAY_SIZE(xlist), xlist);
-		Cell const * list = xlist;
+		Cell const * list = object->Occupy_List();
 		while (*list != REFRESH_EOL) {
 			Cell newcell = cell + *list++;
 			if (Is_Valid(newcell)) {

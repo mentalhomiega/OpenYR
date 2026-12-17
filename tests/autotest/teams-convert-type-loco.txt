@@ -1,0 +1,19 @@
+; Convert type (script line 68) now also turns a vehicle into a type with another locomotor (Ares type conversion): a Grizzly (MTNK,
+; Drive) with Convert.Script=CMIN becomes a Chrono Miner (Teleport locomotor) at frame 320 and is not refused. The FV stays (no key).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent100 -Script src-agent100/tests/autotest/teams-convert-type-loco.txt -AICountries 1 -Seconds 90 -Filter "AUTOTEST   where (MTNK|CMIN|FV)|Convert:|Exception"
+; Expected: "where MTNK" at 310 and 315, a "Convert: MTNK becomes CMIN" line after 320, then "where CMIN" at 330, and no MTNK left.
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+1 teamtrace 1
+300 spawn MTNK 52 92
+301 spawn FV 53 92
+305 rules teams-convert-type-loco-rules.ini
+310 teamini teams-convert-type-loco.ini
+315 where MTNK
+320 team TSTCVT
+330 where CMIN
+330 where MTNK
+330 where FV
+400 where CMIN
+450 quit

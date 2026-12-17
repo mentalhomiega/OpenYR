@@ -584,6 +584,7 @@ class FootClass : public TechnoClass
 		bool Type_Change_Keeps_Weapon_Managers(TechnoTypeClass const * type) const;
 		bool Type_Change_Fits_Transport(TechnoTypeClass const * type) const;
 		void Teleport_To(Coord dest);
+		void Replace_Locomotor(void);
 		// Starts a chronosphere warp that holds the object on its cell and then lands it at dest.
 		void Begin_Chrono_Warp(Coord dest);
 		// A chrono reinforcement is placed on the map, prepared with Begin_Chrono_Arrival, and then set going with Start_Chrono_Arrival.
