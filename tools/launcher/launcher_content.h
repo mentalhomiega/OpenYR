@@ -335,6 +335,11 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 // top folder; with no mod.ini at that root the install is refused. An old folder is put back on any failure.
 ResultType Install_Mod_From_Path(ModType const & mod, PlacesType const & places, std::wstring const & path, InstallOptionsType const & options, std::wstring & error);
 
+// Cleans up after an install that was killed: puts an old mod folder back when its mod folder is gone and
+// removes half-unpacked staging folders. A partial download kept for a retry stays. Returns true when
+// anything was found. The launcher calls it before it shows the content window.
+bool Recover_Mod_Installs(DataType const & data, PlacesType const & places);
+
 // Unpacks a zip into an existing empty folder. An entry that would leave the folder, or a total larger
 // than the limit, fails the whole unpack. When keep_going returns false (checked per entry and per block)
 // the unpack stops: the result is false with an empty error.

@@ -10,7 +10,7 @@
 // Runs the launcher's real download and feed code on one address and prints what happened, for
 // launcher_net_e2e.ps1. The script sets OPENYR_TEST_LOOPBACK_HTTP=1 and serves the address from this machine.
 //
-//   launcher_net_probe download <url> <file> [resume]
+//   launcher_net_probe download <url> <file> [resume | cancel=<ms>]
 //   launcher_net_probe feed <url>
 //
 // Output lines: the network log, then RESULT=ok or RESULT=fail, ERROR=<text>, BYTES=<size of the file or the text>.
@@ -38,6 +38,10 @@ int wmain(int argc, wchar_t ** argv)
 	if (mode == L"download" && argc >= 4) {
 		launcher::DownloadOptionsType options;
 		options.Resume = argc >= 5 && std::wstring(argv[4]) == L"resume";
+		if (argc >= 5 && std::wstring(argv[4]).rfind(L"cancel=", 0) == 0) {
+			ULONGLONG const stop_at = GetTickCount64() + std::stoul(std::wstring(argv[4]).substr(7));
+			options.Cancelled = [stop_at]() { return GetTickCount64() >= stop_at; };
+		}
 		ok = launcher::Download_To_File(argv[2], argv[3], options, [](std::uint64_t, std::uint64_t) {}, error);
 		WIN32_FILE_ATTRIBUTE_DATA info{};
 		if (GetFileAttributesExW(argv[3], GetFileExInfoStandard, &info)) {
