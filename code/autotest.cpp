@@ -4868,6 +4868,14 @@ static void Attackmoveobject_Step(StepType const & step)
 }
 
 
+// attackmovecell <TypeID> x y: the player's soldiers and vehicles of that type attack-move to the cell, as a click on the ground
+// with the attack-move command armed gives them.
+static void Attackmovecell_Step(StepType const & step)
+{
+	Plan_Order_Step(step, "attackmovecell", MISSION_ATTACK_MOVE, NULL, &Map[Cell(step.X, step.Y)]);
+}
+
+
 // planmove <TypeID> x y: the player's objects of that type are given a move to the cell, as a click on the ground
 // gives them. While planning is on, the move is recorded as a planned leg, so the next leg of the plan follows it.
 static void Planmove_Step(StepType const & step)
@@ -11419,6 +11427,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"attack", Attack_Step},
 		{"strike", Strike_Step},
 		{"attackmoveobject", Attackmoveobject_Step},
+		{"attackmovecell", Attackmovecell_Step},
 		{"planmove", Planmove_Step},
 		{"plantbomb", Plantbomb_Step},
 		{"plantbombany", Plantbombany_Step},
