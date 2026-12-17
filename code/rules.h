@@ -608,8 +608,8 @@ class RulesClass
 		// FORCE_NONE leaves it to the player's BlockedPlacementCross option.
 		int BlockedPlacementCrossForce;
 
-		// [AudioVisual] KeepMoviesPlaying in the rules or a mod's overlay: 1 keeps movies playing when the window loses focus, 0 or
-		// FORCE_NONE pauses them as gamemd does. Not kept in saved games: a movie is not part of a game's state, and
+		// [AudioVisual] KeepMoviesPlaying in the rules or a mod's overlay: 1 or 0 forces movies to play on, or to pause, when the window loses focus,
+		// FORCE_NONE leaves it to the player's KeepMoviesPlaying option. Not kept in saved games: a movie is not part of a game's state, and
 		// every mission reads the rules again.
 		int KeepMoviesPlayingForce;
 

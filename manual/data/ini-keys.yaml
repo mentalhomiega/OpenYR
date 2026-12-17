@@ -34486,7 +34486,7 @@ KeepMoviesPlaying:
       kind: literal
       name: AudioVisual
     value_type: string
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: ''
       declared_in: RulesClass
@@ -34494,6 +34494,21 @@ KeepMoviesPlaying:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: OptionsClass
+      member: KeepMoviesPlaying
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
 KeepWarheadVerses:
   key: KeepWarheadVerses
   scopes:

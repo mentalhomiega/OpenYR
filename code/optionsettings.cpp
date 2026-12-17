@@ -271,6 +271,12 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.NeedsRestart = true, .BeforeRenderer = true,
 	},
 	{
+		.Section = "Options", .Key = "KeepMoviesPlaying",
+		.Flag = &OptionsClass::KeepMoviesPlaying, .Default = false,
+		.Page = DEBUG, .Group = "Movies", .Label = "Keep movies playing in the background",
+		.Tip = "Lets a movie go on playing when the game window loses focus. Off pauses it until the window is back, as the original game does. A mod can turn it on or off for every player.",
+	},
+	{
 		// The default is the modern interface's; the interface style load gives a classic one its own.
 		.Section = "Options", .Key = "ShowDefenceRange",
 		.Flag = &OptionsClass::ShowDefenceRange, .Default = true,
