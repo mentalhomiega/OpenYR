@@ -29,7 +29,7 @@ Laser=yes
 LaserColor=25,20,255
 ```
 
-`Gas`, `WeakGas` and `Web` systems treat their particles identically. They differ in one place: an ordinary blast from a warhead whose [`Particle`](/keys/particle/) names a `Gas` system releases its particle into the scenario's shared gas cloud and builds no system of its own. A `WeakGas` or `Web` system named there is built normally.
+`Gas`, `WeakGas` and `Web` systems treat their particles identically. They differ in one place: an ordinary blast from a warhead whose [`Particle`](/keys/particle/) names `GasCloudSys` releases its particle into the scenario's shared gas cloud and builds no system of its own. Every other system a warhead names, whatever its behavior, is built at the impact.
 
 A damaged object picks its sparks from the `Spark` entries of its [`DamageParticleSystems`](/keys/damageparticlesystems/) and its smoke from the `Smoke` entries. An entry with any other behavior is never used.
 

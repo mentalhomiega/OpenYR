@@ -30,5 +30,5 @@ The count drops by one on each of the system's turns, and the system ends only w
 :::
 
 :::danger[Leave `Lifetime` unset on `GasCloudSys`]
-The scenario's shared gas cloud is never rebuilt. A positive `Lifetime` in its section removes the cloud once its last particle expires, and the next gas warhead or veinhole gas release after that crashes the game. [Keep the shared gas cloud alive](/systems/particle-systems/#systems-that-no-attachment-holds) has the details.
+The scenario's shared gas cloud is never rebuilt. A positive `Lifetime` in its section removes the cloud once its last particle expires, and the next veinhole gas release after that crashes the game. [Keep the shared gas cloud alive](/systems/particle-systems/#systems-that-no-attachment-holds) has the details.
 :::
