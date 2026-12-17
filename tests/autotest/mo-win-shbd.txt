@@ -1,0 +1,23 @@
+; Mental Omega Soviet 03: Happy Birthday (SHBD) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-shbd.txt -Mods MentalOmega -Map SHBD.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: Game end win from [WIN]/Total Win2 and game over: won (frame 2411 when written)
+; forced: radar built (runtrigger 01000112), Morales at waypoint 68 (runtrigger 01000122), airbase object destroyed (killtag), Alamo and President killed, US destroyed.
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000030 4000
+10 runtrigger 01000112
+20 waittrigger 01000116 2000
+5 runtrigger 01000122
+10 killtag 01000137
+20 waittrigger 01000147 1000
+10 kill CATEXS02
+20 waittrigger 01000152 2000
+10 kill PRES
+60 kill PRES
+200 waittrigger 01000158 2000
+10 killhouse UnitedStates 0
+60 killhouse UnitedStates 0
+120 killhouse UnitedStates 0
+400 waittrigger 01000166 3000
+300 quit

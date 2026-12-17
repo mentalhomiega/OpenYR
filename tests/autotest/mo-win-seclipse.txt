@@ -1,0 +1,682 @@
+; Mental Omega Special Ops: Eclipse (SECLIPSE) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-seclipse.txt -Mods MentalOmega -Map SECLIPSE.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [WIN] 5.Real Win
+; forced-win script for SECLIPSE, generated from the trigger chain
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000043 4000
+;; r0 01000182 destroy GASCPF
+10 kill GASCPF
+;; r0 01000183 destroy GASCPF
+40 kill GASCPF
+;; r0 01000209 destroy GASCPF
+70 kill GASCPF
+;; r0 01000210 destroy GASCPF
+100 kill GASCPF
+;; r0 01000216 destroy GASCPF
+130 kill GASCPF
+;; r0 01000217 destroy GASCPF
+160 kill GASCPF
+;; r0 01000241 destroy GACNST
+190 kill GACNST
+;; r0 01000241 destroy GATECH
+220 kill GATECH
+;; r0 01000241 destroy GAOREP
+250 kill GAOREP
+;; r0 01000241 destroy GADEPO
+280 kill GADEPO
+;; r0 01000241 destroy GAPILE
+310 kill GAPILE
+;; r0 01000241 destroy GAWEAP
+340 kill GAWEAP
+;; r0 01000241 destroy GAAIRC
+370 kill GAAIRC
+;; r0 01000241 destroy GAWEAPB
+400 kill GAWEAPB
+;; r0 01000243 destroy GACNST
+430 kill GACNST
+;; r0 01000243 destroy GATECH
+460 kill GATECH
+;; r0 01000243 destroy GAOREP
+490 kill GAOREP
+;; r0 01000243 destroy GADEPO
+520 kill GADEPO
+;; r0 01000243 destroy GAPILE
+550 kill GAPILE
+;; r0 01000243 destroy GAWEAP
+580 kill GAWEAP
+;; r0 01000243 destroy GAAIRC
+610 kill GAAIRC
+;; r0 01000243 destroy GAWEAPB
+640 kill GAWEAPB
+;; r0 01000245 destroy GABSTA
+670 kill GABSTA
+;; r0 01000245 destroy house Guild1
+700 killhouse Guild1 0
+
+930 kill GASCPF
+
+960 kill GASCPF
+
+990 kill GASCPF
+
+1020 kill GASCPF
+
+1050 kill GASCPF
+
+1080 kill GASCPF
+
+1110 kill GACNST
+
+1140 kill GATECH
+
+1170 kill GAOREP
+
+1200 kill GADEPO
+
+1230 kill GAPILE
+
+1260 kill GAWEAP
+
+1290 kill GAAIRC
+
+1320 kill GAWEAPB
+
+1350 kill GACNST
+
+1380 kill GATECH
+
+1410 kill GAOREP
+
+1440 kill GADEPO
+
+1470 kill GAPILE
+
+1500 kill GAWEAP
+
+1530 kill GAAIRC
+
+1560 kill GAWEAPB
+
+1590 kill GABSTA
+
+1620 killhouse Guild1 0
+
+1850 kill GASCPF
+
+1880 kill GASCPF
+
+1910 kill GASCPF
+
+1940 kill GASCPF
+
+1970 kill GASCPF
+
+2000 kill GASCPF
+
+2030 kill GACNST
+
+2060 kill GATECH
+
+2090 kill GAOREP
+
+2120 kill GADEPO
+
+2150 kill GAPILE
+
+2180 kill GAWEAP
+
+2210 kill GAAIRC
+
+2240 kill GAWEAPB
+
+2270 kill GACNST
+
+2300 kill GATECH
+
+2330 kill GAOREP
+
+2360 kill GADEPO
+
+2390 kill GAPILE
+
+2420 kill GAWEAP
+
+2450 kill GAAIRC
+
+2480 kill GAWEAPB
+
+2510 kill GABSTA
+
+2540 killhouse Guild1 0
+
+2770 kill GASCPF
+
+2800 kill GASCPF
+
+2830 kill GASCPF
+
+2860 kill GASCPF
+
+2890 kill GASCPF
+
+2920 kill GASCPF
+
+2950 kill GACNST
+
+2980 kill GATECH
+
+3010 kill GAOREP
+
+3040 kill GADEPO
+
+3070 kill GAPILE
+
+3100 kill GAWEAP
+
+3130 kill GAAIRC
+
+3160 kill GAWEAPB
+
+3190 kill GACNST
+
+3220 kill GATECH
+
+3250 kill GAOREP
+
+3280 kill GADEPO
+
+3310 kill GAPILE
+
+3340 kill GAWEAP
+
+3370 kill GAAIRC
+
+3400 kill GAWEAPB
+
+3430 kill GABSTA
+
+3460 killhouse Guild1 0
+
+3690 kill GASCPF
+
+3720 kill GASCPF
+
+3750 kill GASCPF
+
+3780 kill GASCPF
+
+3810 kill GASCPF
+
+3840 kill GASCPF
+
+3870 kill GACNST
+
+3900 kill GATECH
+
+3930 kill GAOREP
+
+3960 kill GADEPO
+
+3990 kill GAPILE
+
+4020 kill GAWEAP
+
+4050 kill GAAIRC
+
+4080 kill GAWEAPB
+
+4110 kill GACNST
+
+4140 kill GATECH
+
+4170 kill GAOREP
+
+4200 kill GADEPO
+
+4230 kill GAPILE
+
+4260 kill GAWEAP
+
+4290 kill GAAIRC
+
+4320 kill GAWEAPB
+
+4350 kill GABSTA
+
+4380 killhouse Guild1 0
+
+4610 kill GASCPF
+
+4640 kill GASCPF
+
+4670 kill GASCPF
+
+4700 kill GASCPF
+
+4730 kill GASCPF
+
+4760 kill GASCPF
+
+4790 kill GACNST
+
+4820 kill GATECH
+
+4850 kill GAOREP
+
+4880 kill GADEPO
+
+4910 kill GAPILE
+
+4940 kill GAWEAP
+
+4970 kill GAAIRC
+
+5000 kill GAWEAPB
+
+5030 kill GACNST
+
+5060 kill GATECH
+
+5090 kill GAOREP
+
+5120 kill GADEPO
+
+5150 kill GAPILE
+
+5180 kill GAWEAP
+
+5210 kill GAAIRC
+
+5240 kill GAWEAPB
+
+5270 kill GABSTA
+
+5300 killhouse Guild1 0
+
+5530 kill GASCPF
+
+5560 kill GASCPF
+
+5590 kill GASCPF
+
+5620 kill GASCPF
+
+5650 kill GASCPF
+
+5680 kill GASCPF
+
+5710 kill GACNST
+
+5740 kill GATECH
+
+5770 kill GAOREP
+
+5800 kill GADEPO
+
+5830 kill GAPILE
+
+5860 kill GAWEAP
+
+5890 kill GAAIRC
+
+5920 kill GAWEAPB
+
+5950 kill GACNST
+
+5980 kill GATECH
+
+6010 kill GAOREP
+
+6040 kill GADEPO
+
+6070 kill GAPILE
+
+6100 kill GAWEAP
+
+6130 kill GAAIRC
+
+6160 kill GAWEAPB
+
+6190 kill GABSTA
+
+6220 killhouse Guild1 0
+
+6450 kill GASCPF
+
+6480 kill GASCPF
+
+6510 kill GASCPF
+
+6540 kill GASCPF
+
+6570 kill GASCPF
+
+6600 kill GASCPF
+
+6630 kill GACNST
+
+6660 kill GATECH
+
+6690 kill GAOREP
+
+6720 kill GADEPO
+
+6750 kill GAPILE
+
+6780 kill GAWEAP
+
+6810 kill GAAIRC
+
+6840 kill GAWEAPB
+
+6870 kill GACNST
+
+6900 kill GATECH
+
+6930 kill GAOREP
+
+6960 kill GADEPO
+
+6990 kill GAPILE
+
+7020 kill GAWEAP
+
+7050 kill GAAIRC
+
+7080 kill GAWEAPB
+
+7110 kill GABSTA
+
+7140 killhouse Guild1 0
+
+7370 kill GASCPF
+
+7400 kill GASCPF
+
+7430 kill GASCPF
+
+7460 kill GASCPF
+
+7490 kill GASCPF
+
+7520 kill GASCPF
+
+7550 kill GACNST
+
+7580 kill GATECH
+
+7610 kill GAOREP
+
+7640 kill GADEPO
+
+7670 kill GAPILE
+
+7700 kill GAWEAP
+
+7730 kill GAAIRC
+
+7760 kill GAWEAPB
+
+7790 kill GACNST
+
+7820 kill GATECH
+
+7850 kill GAOREP
+
+7880 kill GADEPO
+
+7910 kill GAPILE
+
+7940 kill GAWEAP
+
+7970 kill GAAIRC
+
+8000 kill GAWEAPB
+
+8030 kill GABSTA
+
+8060 killhouse Guild1 0
+
+8290 kill GASCPF
+
+8320 kill GASCPF
+
+8350 kill GASCPF
+
+8380 kill GASCPF
+
+8410 kill GASCPF
+
+8440 kill GASCPF
+
+8470 kill GACNST
+
+8500 kill GATECH
+
+8530 kill GAOREP
+
+8560 kill GADEPO
+
+8590 kill GAPILE
+
+8620 kill GAWEAP
+
+8650 kill GAAIRC
+
+8680 kill GAWEAPB
+
+8710 kill GACNST
+
+8740 kill GATECH
+
+8770 kill GAOREP
+
+8800 kill GADEPO
+
+8830 kill GAPILE
+
+8860 kill GAWEAP
+
+8890 kill GAAIRC
+
+8920 kill GAWEAPB
+
+8950 kill GABSTA
+
+8980 killhouse Guild1 0
+
+9210 kill GASCPF
+
+9240 kill GASCPF
+
+9270 kill GASCPF
+
+9300 kill GASCPF
+
+9330 kill GASCPF
+
+9360 kill GASCPF
+
+9390 kill GACNST
+
+9420 kill GATECH
+
+9450 kill GAOREP
+
+9480 kill GADEPO
+
+9510 kill GAPILE
+
+9540 kill GAWEAP
+
+9570 kill GAAIRC
+
+9600 kill GAWEAPB
+
+9630 kill GACNST
+
+9660 kill GATECH
+
+9690 kill GAOREP
+
+9720 kill GADEPO
+
+9750 kill GAPILE
+
+9780 kill GAWEAP
+
+9810 kill GAAIRC
+
+9840 kill GAWEAPB
+
+9870 kill GABSTA
+
+9900 killhouse Guild1 0
+
+10130 kill GASCPF
+
+10160 kill GASCPF
+
+10190 kill GASCPF
+
+10220 kill GASCPF
+
+10250 kill GASCPF
+
+10280 kill GASCPF
+
+10310 kill GACNST
+
+10340 kill GATECH
+
+10370 kill GAOREP
+
+10400 kill GADEPO
+
+10430 kill GAPILE
+
+10460 kill GAWEAP
+
+10490 kill GAAIRC
+
+10520 kill GAWEAPB
+
+10550 kill GACNST
+
+10580 kill GATECH
+
+10610 kill GAOREP
+
+10640 kill GADEPO
+
+10670 kill GAPILE
+
+10700 kill GAWEAP
+
+10730 kill GAAIRC
+
+10760 kill GAWEAPB
+
+10790 kill GABSTA
+
+10820 killhouse Guild1 0
+
+11050 kill GASCPF
+
+11080 kill GASCPF
+
+11110 kill GASCPF
+
+11140 kill GASCPF
+
+11170 kill GASCPF
+
+11200 kill GASCPF
+
+11230 kill GACNST
+
+11260 kill GATECH
+
+11290 kill GAOREP
+
+11320 kill GADEPO
+
+11350 kill GAPILE
+
+11380 kill GAWEAP
+
+11410 kill GAAIRC
+
+11440 kill GAWEAPB
+
+11470 kill GACNST
+
+11500 kill GATECH
+
+11530 kill GAOREP
+
+11560 kill GADEPO
+
+11590 kill GAPILE
+
+11620 kill GAWEAP
+
+11650 kill GAAIRC
+
+11680 kill GAWEAPB
+
+11710 kill GABSTA
+
+11740 killhouse Guild1 0
+
+11970 kill GASCPF
+
+12000 kill GASCPF
+
+12030 kill GASCPF
+
+12060 kill GASCPF
+
+12090 kill GASCPF
+
+12120 kill GASCPF
+
+12150 kill GACNST
+
+12180 kill GATECH
+
+12210 kill GAOREP
+
+12240 kill GADEPO
+
+12270 kill GAPILE
+
+12300 kill GAWEAP
+
+12330 kill GAAIRC
+
+12360 kill GAWEAPB
+
+12390 kill GACNST
+
+12420 kill GATECH
+
+12450 kill GAOREP
+
+12480 kill GADEPO
+
+12510 kill GAPILE
+
+12540 kill GAWEAP
+
+12570 kill GAAIRC
+
+12600 kill GAWEAPB
+
+12630 kill GABSTA
+
+12660 killhouse Guild1 0
+12890 waittrigger 01000249 1500
+300 quit

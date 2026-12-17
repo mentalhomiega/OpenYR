@@ -1,0 +1,22 @@
+; Mental Omega Soviet 02: Golden Gate (SGGATE) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sggate.txt -Mods MentalOmega -Map SGGATE.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [WIN]/3.Accomplished (frame 1712 when written); forced: the island Aeroblazes and Patriots, then every US object, destroyed
+; forced-win script for SGGATE, generated from the trigger chain
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000024 4000
+;; r0 01000225 destroy AERO
+10 kill AERO
+;; r0 01000225 destroy NASAM2
+40 kill NASAM2
+;; r0 01000108 destroy house UnitedStates
+70 killhouse UnitedStates 0
+
+250 kill AERO
+
+280 kill NASAM2
+
+310 killhouse UnitedStates 0
+490 waittrigger 01000229 1500
+300 quit

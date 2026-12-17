@@ -1,0 +1,338 @@
+; Mental Omega Special Ops: Archetype (SARCHE) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sarche.txt -Mods MentalOmega -Map SARCHE.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [WIN]/1.End Scenario
+; Real: the engineer walks into the tech center at 98,104 (the surviving one of three) and the Kamaz truck drives to waypoint 39 at 21,121; the 300 second hold-out then runs by itself. Forced: all hostile houses (not Latin: Morales is theirs) destroyed at the start and every 300 frames (a perfect defence); the engineer is spawned next to the tech center.
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000060 4000
+5 killhouse UnitedStates 0
+5 killhouse Europeans 0
+5 killhouse Pacific 0
+5 killhouse Chinese 0
+5 killhouse PsiCorps 0
+5 killhouse ScorpionCell 0
+5 killhouse Headquaters 0
+5 killhouse Guild1 0
+5 killhouse Guild2 0
+5 killhouse Guild3 0
+10 own SENGINEER 95 104
+40 capture SENGINEER 98 104
+700 waittrigger 01000106 3000
+10 move KAMAZ 21 121
+110 move KAMAZ 21 121
+210 move KAMAZ 21 121
+300 killhouse UnitedStates 0
+300 killhouse Europeans 0
+300 killhouse Pacific 0
+300 killhouse Chinese 0
+300 killhouse PsiCorps 0
+300 killhouse ScorpionCell 0
+300 killhouse Headquaters 0
+300 killhouse Guild1 0
+300 killhouse Guild2 0
+300 killhouse Guild3 0
+310 move KAMAZ 21 121
+410 move KAMAZ 21 121
+510 move KAMAZ 21 121
+600 killhouse UnitedStates 0
+600 killhouse Europeans 0
+600 killhouse Pacific 0
+600 killhouse Chinese 0
+600 killhouse PsiCorps 0
+600 killhouse ScorpionCell 0
+600 killhouse Headquaters 0
+600 killhouse Guild1 0
+600 killhouse Guild2 0
+600 killhouse Guild3 0
+610 move KAMAZ 21 121
+710 move KAMAZ 21 121
+810 move KAMAZ 21 121
+900 killhouse UnitedStates 0
+900 killhouse Europeans 0
+900 killhouse Pacific 0
+900 killhouse Chinese 0
+900 killhouse PsiCorps 0
+900 killhouse ScorpionCell 0
+900 killhouse Headquaters 0
+900 killhouse Guild1 0
+900 killhouse Guild2 0
+900 killhouse Guild3 0
+910 move KAMAZ 21 121
+1010 move KAMAZ 21 121
+1110 move KAMAZ 21 121
+1200 killhouse UnitedStates 0
+1200 killhouse Europeans 0
+1200 killhouse Pacific 0
+1200 killhouse Chinese 0
+1200 killhouse PsiCorps 0
+1200 killhouse ScorpionCell 0
+1200 killhouse Headquaters 0
+1200 killhouse Guild1 0
+1200 killhouse Guild2 0
+1200 killhouse Guild3 0
+1210 move KAMAZ 21 121
+1310 move KAMAZ 21 121
+1410 move KAMAZ 21 121
+1500 killhouse UnitedStates 0
+1500 killhouse Europeans 0
+1500 killhouse Pacific 0
+1500 killhouse Chinese 0
+1500 killhouse PsiCorps 0
+1500 killhouse ScorpionCell 0
+1500 killhouse Headquaters 0
+1500 killhouse Guild1 0
+1500 killhouse Guild2 0
+1500 killhouse Guild3 0
+1510 move KAMAZ 21 121
+1610 move KAMAZ 21 121
+1710 move KAMAZ 21 121
+1800 killhouse UnitedStates 0
+1800 killhouse Europeans 0
+1800 killhouse Pacific 0
+1800 killhouse Chinese 0
+1800 killhouse PsiCorps 0
+1800 killhouse ScorpionCell 0
+1800 killhouse Headquaters 0
+1800 killhouse Guild1 0
+1800 killhouse Guild2 0
+1800 killhouse Guild3 0
+1810 move KAMAZ 21 121
+1910 move KAMAZ 21 121
+2010 move KAMAZ 21 121
+2100 killhouse UnitedStates 0
+2100 killhouse Europeans 0
+2100 killhouse Pacific 0
+2100 killhouse Chinese 0
+2100 killhouse PsiCorps 0
+2100 killhouse ScorpionCell 0
+2100 killhouse Headquaters 0
+2100 killhouse Guild1 0
+2100 killhouse Guild2 0
+2100 killhouse Guild3 0
+2110 move KAMAZ 21 121
+2210 move KAMAZ 21 121
+2310 move KAMAZ 21 121
+2400 killhouse UnitedStates 0
+2400 killhouse Europeans 0
+2400 killhouse Pacific 0
+2400 killhouse Chinese 0
+2400 killhouse PsiCorps 0
+2400 killhouse ScorpionCell 0
+2400 killhouse Headquaters 0
+2400 killhouse Guild1 0
+2400 killhouse Guild2 0
+2400 killhouse Guild3 0
+2410 move KAMAZ 21 121
+2700 killhouse UnitedStates 0
+2700 killhouse Europeans 0
+2700 killhouse Pacific 0
+2700 killhouse Chinese 0
+2700 killhouse PsiCorps 0
+2700 killhouse ScorpionCell 0
+2700 killhouse Headquaters 0
+2700 killhouse Guild1 0
+2700 killhouse Guild2 0
+2700 killhouse Guild3 0
+3000 killhouse UnitedStates 0
+3000 killhouse Europeans 0
+3000 killhouse Pacific 0
+3000 killhouse Chinese 0
+3000 killhouse PsiCorps 0
+3000 killhouse ScorpionCell 0
+3000 killhouse Headquaters 0
+3000 killhouse Guild1 0
+3000 killhouse Guild2 0
+3000 killhouse Guild3 0
+3300 killhouse UnitedStates 0
+3300 killhouse Europeans 0
+3300 killhouse Pacific 0
+3300 killhouse Chinese 0
+3300 killhouse PsiCorps 0
+3300 killhouse ScorpionCell 0
+3300 killhouse Headquaters 0
+3300 killhouse Guild1 0
+3300 killhouse Guild2 0
+3300 killhouse Guild3 0
+3600 killhouse UnitedStates 0
+3600 killhouse Europeans 0
+3600 killhouse Pacific 0
+3600 killhouse Chinese 0
+3600 killhouse PsiCorps 0
+3600 killhouse ScorpionCell 0
+3600 killhouse Headquaters 0
+3600 killhouse Guild1 0
+3600 killhouse Guild2 0
+3600 killhouse Guild3 0
+3900 killhouse UnitedStates 0
+3900 killhouse Europeans 0
+3900 killhouse Pacific 0
+3900 killhouse Chinese 0
+3900 killhouse PsiCorps 0
+3900 killhouse ScorpionCell 0
+3900 killhouse Headquaters 0
+3900 killhouse Guild1 0
+3900 killhouse Guild2 0
+3900 killhouse Guild3 0
+4200 killhouse UnitedStates 0
+4200 killhouse Europeans 0
+4200 killhouse Pacific 0
+4200 killhouse Chinese 0
+4200 killhouse PsiCorps 0
+4200 killhouse ScorpionCell 0
+4200 killhouse Headquaters 0
+4200 killhouse Guild1 0
+4200 killhouse Guild2 0
+4200 killhouse Guild3 0
+4500 killhouse UnitedStates 0
+4500 killhouse Europeans 0
+4500 killhouse Pacific 0
+4500 killhouse Chinese 0
+4500 killhouse PsiCorps 0
+4500 killhouse ScorpionCell 0
+4500 killhouse Headquaters 0
+4500 killhouse Guild1 0
+4500 killhouse Guild2 0
+4500 killhouse Guild3 0
+4800 killhouse UnitedStates 0
+4800 killhouse Europeans 0
+4800 killhouse Pacific 0
+4800 killhouse Chinese 0
+4800 killhouse PsiCorps 0
+4800 killhouse ScorpionCell 0
+4800 killhouse Headquaters 0
+4800 killhouse Guild1 0
+4800 killhouse Guild2 0
+4800 killhouse Guild3 0
+5100 killhouse UnitedStates 0
+5100 killhouse Europeans 0
+5100 killhouse Pacific 0
+5100 killhouse Chinese 0
+5100 killhouse PsiCorps 0
+5100 killhouse ScorpionCell 0
+5100 killhouse Headquaters 0
+5100 killhouse Guild1 0
+5100 killhouse Guild2 0
+5100 killhouse Guild3 0
+5400 killhouse UnitedStates 0
+5400 killhouse Europeans 0
+5400 killhouse Pacific 0
+5400 killhouse Chinese 0
+5400 killhouse PsiCorps 0
+5400 killhouse ScorpionCell 0
+5400 killhouse Headquaters 0
+5400 killhouse Guild1 0
+5400 killhouse Guild2 0
+5400 killhouse Guild3 0
+5700 killhouse UnitedStates 0
+5700 killhouse Europeans 0
+5700 killhouse Pacific 0
+5700 killhouse Chinese 0
+5700 killhouse PsiCorps 0
+5700 killhouse ScorpionCell 0
+5700 killhouse Headquaters 0
+5700 killhouse Guild1 0
+5700 killhouse Guild2 0
+5700 killhouse Guild3 0
+6000 killhouse UnitedStates 0
+6000 killhouse Europeans 0
+6000 killhouse Pacific 0
+6000 killhouse Chinese 0
+6000 killhouse PsiCorps 0
+6000 killhouse ScorpionCell 0
+6000 killhouse Headquaters 0
+6000 killhouse Guild1 0
+6000 killhouse Guild2 0
+6000 killhouse Guild3 0
+6300 killhouse UnitedStates 0
+6300 killhouse Europeans 0
+6300 killhouse Pacific 0
+6300 killhouse Chinese 0
+6300 killhouse PsiCorps 0
+6300 killhouse ScorpionCell 0
+6300 killhouse Headquaters 0
+6300 killhouse Guild1 0
+6300 killhouse Guild2 0
+6300 killhouse Guild3 0
+6600 killhouse UnitedStates 0
+6600 killhouse Europeans 0
+6600 killhouse Pacific 0
+6600 killhouse Chinese 0
+6600 killhouse PsiCorps 0
+6600 killhouse ScorpionCell 0
+6600 killhouse Headquaters 0
+6600 killhouse Guild1 0
+6600 killhouse Guild2 0
+6600 killhouse Guild3 0
+6900 killhouse UnitedStates 0
+6900 killhouse Europeans 0
+6900 killhouse Pacific 0
+6900 killhouse Chinese 0
+6900 killhouse PsiCorps 0
+6900 killhouse ScorpionCell 0
+6900 killhouse Headquaters 0
+6900 killhouse Guild1 0
+6900 killhouse Guild2 0
+6900 killhouse Guild3 0
+7200 killhouse UnitedStates 0
+7200 killhouse Europeans 0
+7200 killhouse Pacific 0
+7200 killhouse Chinese 0
+7200 killhouse PsiCorps 0
+7200 killhouse ScorpionCell 0
+7200 killhouse Headquaters 0
+7200 killhouse Guild1 0
+7200 killhouse Guild2 0
+7200 killhouse Guild3 0
+7500 killhouse UnitedStates 0
+7500 killhouse Europeans 0
+7500 killhouse Pacific 0
+7500 killhouse Chinese 0
+7500 killhouse PsiCorps 0
+7500 killhouse ScorpionCell 0
+7500 killhouse Headquaters 0
+7500 killhouse Guild1 0
+7500 killhouse Guild2 0
+7500 killhouse Guild3 0
+7800 killhouse UnitedStates 0
+7800 killhouse Europeans 0
+7800 killhouse Pacific 0
+7800 killhouse Chinese 0
+7800 killhouse PsiCorps 0
+7800 killhouse ScorpionCell 0
+7800 killhouse Headquaters 0
+7800 killhouse Guild1 0
+7800 killhouse Guild2 0
+7800 killhouse Guild3 0
+8100 killhouse UnitedStates 0
+8100 killhouse Europeans 0
+8100 killhouse Pacific 0
+8100 killhouse Chinese 0
+8100 killhouse PsiCorps 0
+8100 killhouse ScorpionCell 0
+8100 killhouse Headquaters 0
+8100 killhouse Guild1 0
+8100 killhouse Guild2 0
+8100 killhouse Guild3 0
+8400 killhouse UnitedStates 0
+8400 killhouse Europeans 0
+8400 killhouse Pacific 0
+8400 killhouse Chinese 0
+8400 killhouse PsiCorps 0
+8400 killhouse ScorpionCell 0
+8400 killhouse Headquaters 0
+8400 killhouse Guild1 0
+8400 killhouse Guild2 0
+8400 killhouse Guild3 0
+8700 killhouse UnitedStates 0
+8700 killhouse Europeans 0
+8700 killhouse Pacific 0
+8700 killhouse Chinese 0
+8700 killhouse PsiCorps 0
+8700 killhouse ScorpionCell 0
+8700 killhouse Headquaters 0
+8700 killhouse Guild1 0
+8700 killhouse Guild2 0
+8700 killhouse Guild3 0
+9100 waittrigger 01000128 3000
+300 quit

@@ -1,0 +1,52 @@
+; Mental Omega Soviet 16: Firewalking (SFIRE) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sfire.txt -Mods MentalOmega -Map SFIRE.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [WIN]WIN
+; forced-win script for SFIRE, generated from the trigger chain
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000150 4000
+;; r0 01000436 touch_object PLAYER_ENTERED NAPSYA at 53,69 (engineer SENGINEER spawned beside it and ordered in)
+10 own SENGINEER 50 69
+40 capture SENGINEER 53 69
+
+270 own SENGINEER 50 69
+300 capture SENGINEER 53 69
+
+530 own SENGINEER 50 69
+560 capture SENGINEER 53 69
+
+790 own SENGINEER 50 69
+820 capture SENGINEER 53 69
+
+1050 own SENGINEER 50 69
+1080 capture SENGINEER 53 69
+
+1310 own SENGINEER 50 69
+1340 capture SENGINEER 53 69
+
+1570 own SENGINEER 50 69
+1600 capture SENGINEER 53 69
+
+1830 own SENGINEER 50 69
+1860 capture SENGINEER 53 69
+
+2090 own SENGINEER 50 69
+2120 capture SENGINEER 53 69
+
+2350 own SENGINEER 50 69
+2380 capture SENGINEER 53 69
+
+2610 own SENGINEER 50 69
+2640 capture SENGINEER 53 69
+
+2870 own SENGINEER 50 69
+2900 capture SENGINEER 53 69
+
+3130 own SENGINEER 50 69
+3160 capture SENGINEER 53 69
+
+3390 own SENGINEER 50 69
+3420 capture SENGINEER 53 69
+3650 waittrigger 01000444 1500
+300 quit

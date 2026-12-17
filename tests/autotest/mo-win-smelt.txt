@@ -1,0 +1,28 @@
+; Mental Omega Soviet 21: Meltdown (SMELT) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-smelt.txt -Mods MentalOmega -Map SMELT.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [WIN]/3.End Scenario
+; Forced: the Psychic Dominators (YAPPET) destroyed and the two launch pad captures 01000096 and 01000100 run as triggers (the real engineers walk 150 cells through the PsiCorps base; a spawned one dies to its defenders).
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000034 4000
+10 kill YAPPET
+40 runtrigger 01000096
+70 runtrigger 01000100
+410 kill YAPPET
+440 runtrigger 01000096
+470 runtrigger 01000100
+810 kill YAPPET
+840 runtrigger 01000096
+870 runtrigger 01000100
+1210 kill YAPPET
+1240 runtrigger 01000096
+1270 runtrigger 01000100
+1610 kill YAPPET
+1640 runtrigger 01000096
+1670 runtrigger 01000100
+2010 kill YAPPET
+2040 runtrigger 01000096
+2070 runtrigger 01000100
+2600 waittrigger 01000112 3000
+300 quit

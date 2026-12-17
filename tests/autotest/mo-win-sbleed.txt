@@ -1,0 +1,17 @@
+; Mental Omega Soviet 01: Bleed Red (SBLEED) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sbleed.txt -Mods MentalOmega -Map SBLEED.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: a Game end win line from [Ob3] Finale 3 and AUTOTEST game over: won (frame 2040 when written)
+; forced: statue destroyed (killtag), Guild2 buildings destroyed, left bridge entered (runtrigger 01000206: Boris house enters CABHUT), then US buildings and everything destroyed
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000051 3000
+5 killtag 01000060
+60 killhouse Guild2 1
+80 runtrigger 01000206
+100 waittrigger 01000394 3000
+5 killhouse UnitedStates 1
+60 killhouse UnitedStates 0
+60 killhouse UnitedStates 0
+200 waittrigger 01000269 1000
+300 quit

@@ -1,0 +1,47 @@
+; Mental Omega Soviet 04: Side Effect (SSIDE) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sside.txt -Mods MentalOmega -Map SSIDE.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [Win]3.Mission Accomplished (frame 6363 when written)
+; forced: after the Pacific invasion starts (timer 01000002), every Pacific, Guild1 and Guild3 object is destroyed every 100 frames (the player would sink the fleet and clear the guild bases)
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000379 4000
+1 waittrigger 01000002 9000
+10 killhouse Pacific 0
+20 killhouse Guild1 0
+30 killhouse Guild3 0
+110 killhouse Pacific 0
+120 killhouse Guild1 0
+130 killhouse Guild3 0
+210 killhouse Pacific 0
+220 killhouse Guild1 0
+230 killhouse Guild3 0
+310 killhouse Pacific 0
+320 killhouse Guild1 0
+330 killhouse Guild3 0
+410 killhouse Pacific 0
+420 killhouse Guild1 0
+430 killhouse Guild3 0
+510 killhouse Pacific 0
+520 killhouse Guild1 0
+530 killhouse Guild3 0
+610 killhouse Pacific 0
+620 killhouse Guild1 0
+630 killhouse Guild3 0
+710 killhouse Pacific 0
+720 killhouse Guild1 0
+730 killhouse Guild3 0
+810 killhouse Pacific 0
+820 killhouse Guild1 0
+830 killhouse Guild3 0
+910 killhouse Pacific 0
+920 killhouse Guild1 0
+930 killhouse Guild3 0
+1010 killhouse Pacific 0
+1020 killhouse Guild1 0
+1030 killhouse Guild3 0
+1110 killhouse Pacific 0
+1120 killhouse Guild1 0
+1130 killhouse Guild3 0
+1210 waittrigger 01000051 1500
+300 quit
