@@ -474,7 +474,7 @@ RulesClass::RulesClass(void) :
 	OccupyDamageMultiplier(1.0),
 	OpenToppedDamageMultiplier(1.0),
 	BerserkROFMultiplier(0.5),
-	CrushSpeed(0.2),
+	CrushSpeed(1.0),
 	OpenToppedRangeBonus(0),
 	OpenTransportRangeBonus(0),
 	OpenTransportDamageMultiplier(1.0),
