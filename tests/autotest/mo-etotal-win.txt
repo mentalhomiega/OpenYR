@@ -1,0 +1,20 @@
+; Mental Omega Epsilon A2 Mission: Unthinkable [ETOTAL]: the player's win by a scripted play.
+; Forced: the Chronosphere GAPDOX and Libra under the Force Shield (the Allied fleets would destroy the Chronosphere at about frame 16300, which fails the mission, and kill Libra on her way), and the destruction of every building of the three Allied houses (Europeans, EuroAlliance2, EuroAlliance3), as the player's attack on their bases would do. Not forced: the Armada's arrival, the Paradox Engine's time freeze (its 400 second timer), the switch to Libra, the Ob4 chain and the win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent108 -Script tests/autotest/mo-etotal-win.txt -Mods MentalOmega -Map ETOTAL.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 15776 by trigger 01000686 [WIN]Actually win.
+; ETOTAL (Unthinkable): the three Allied houses having no factories sets locals 16, 17 and 18, which complete 01000980 and bring the Paradox Engine's Armada (01000954 -> 573). Detecting the Engine STARDUSTB starts 01000623, whose 400 second timer starts the time freeze (625 -> 627 -> 629 -> 645 -> 647 -> 655 -> 657 -> 659 -> 663), and the player then commands Libra (HQ house). Libra entering the dummy MDUMMY2 at 124,248 springs 01000677, which creates the team 01000683 whose script sets local 12, then 684 and the win 686. The other team that sets local 12, 01000662 (Rahn), never gets its ASSN: that team is Autocreate and the map's ASSN is not autocreate-recruitable, as in gamemd's recruit test.
+1 triggerlog 1
+2 detaillog 0
+30 forceshield GAPDOX 90000
+6000 killhouse Europeans_House 1
+6002 killhouse EuroAlliance2_House 1
+6004 killhouse EuroAlliance3_House 1
+6010 waittrigger 01000980 600
+6012 waittrigger 01000587 600
+6014 waittrigger 01000625 9000
+6016 waittrigger 01000663 3000
+6018 forceshield LIBRA 20000
+6020 enter LIBRA 124 248
+6022 waittrigger 01000677 4000
+6024 waittrigger 01000686 1000
+6026 quit
