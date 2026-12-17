@@ -100,7 +100,8 @@ class UnitClass : public FootClass
 		bool IsLandingToDeploy;
 		int SimpleDeployFrame;
 		int Simple_Deploy_AI(void);
-		Cell Nearby_Landing_Cell(bool include_own) const;
+		Cell Nearby_Landing_Cell(void) const;
+		SpeedType Unload_Speed(void) const;
 		bool Convert_To(UnitTypeClass const * type);
 
 		// The passenger count a gunner vehicle last acted on.

@@ -245,6 +245,8 @@ Copy the form below once for your details, and the issue block once per problem.
     - Mental Omega units with poison or energy clouds show their own effect instead of a grey weather cloud.
     - Ordering hundreds of units at full zoom-out no longer causes a lag spike.
     - Classic interface: super weapon timers sit above the bottom command strip instead of under it.
+    - Transports unload as in the original game: an amphibious transport or Night Hawk over water travels to the
+      nearest shore and unloads there.
   - **Menus:** Mental Omega shows its logo on the Classic title screen.
 - **New in 36.2:**
   - **Installer and mod install:**

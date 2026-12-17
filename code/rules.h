@@ -2677,10 +2677,6 @@ class RulesClass
 		bool IsAmphibiousUnload;
 		bool IsNoQueueUpToUnload;
 
-		// UnloadNearbyOnly: a transport unloads only onto the cells around it (a jump jet one lands on a free cell beside it first), and the
-		// order is cancelled when none fits. Off, as gamemd, a transport standing on water sails to the nearest land cell, up to 32 cells away.
-		bool IsUnloadNearbyOnly;
-
 		// NoQueueUpToEnter, NoQueueUpToEnter.BoardDistance (leptons) and AmphibiousEnter (Phobos), for types that do not set them: a passenger
 		// boards a vehicle transport once it is within the board distance, and boards one that stands on water.
 		// ExtendedAircraftMissions and ExtendedAircraftMissions.UnlandDamage (Phobos), for aircraft types that do not set them.
