@@ -1,0 +1,57 @@
+; Mental Omega Allied Special Op: Gridlock (AGRID). The Rocket Control Units (YARCON 118,212 and 124,212) lie outside the playable area until trigger 545 ('1-Map', TIME 19 s = frame 285,
+; RESIZE_PLAYER_VIEW) widens it. Before that, Zone_Reset marks the cells beyond the local rectangle PASSABLE_OUTSIDE, so the route search from the engineers at 119,209 to 118,212 finds none and
+; Basic_Path drops the engineer's destination one frame after the capture order (FootClass::AI -> Basic_Path -> Assign_Destination(NULL)); the order is not ignored by a timer. From frame 285 the
+; search finds the way and the same order works. findpath at 250 and 284 says none, at 285 found; a capture at 255 leaves the engineer on Guard (SOLDIER lines), one at 300 sends it (mission Capture).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-grid-capture-area.txt -Mods MentalOmega -Map AGRID.MAP -Campaign -Width 640 -Height 480 -Seconds 60 -Uncapped -Filter "findpath ENGINEER from|AUTOTEST capture|AUTOTEST SOLDIER frame (25[5-9]|26[0-1]|30[0-9]) |sprung 01000545|Exception|AUTOTEST quit"
+1 triggerlog 1
+150 killhouse PsiCorps 2
+150 killhouse Latin 2
+150 killhouse PC2 2
+150 killhouse PC3 2
+150 kill YAGGUN
+150 kill YARAIL
+150 kill YARIFTAI
+150 kill YAPSIS
+150 kill NACLON
+150 kill YAHADE
+160 killhouse PsiCorps 2
+160 killhouse Latin 2
+160 killhouse PC2 2
+160 killhouse PC3 2
+170 killhouse PsiCorps 2
+170 killhouse Latin 2
+170 killhouse PC2 2
+170 killhouse PC3 2
+180 killhouse PsiCorps 2
+180 killhouse Latin 2
+180 killhouse PC2 2
+180 killhouse PC3 2
+190 killhouse PsiCorps 2
+190 killhouse Latin 2
+190 killhouse PC2 2
+190 killhouse PC3 2
+200 killhouse PsiCorps 2
+200 killhouse Latin 2
+200 killhouse PC2 2
+200 killhouse PC3 2
+200 grantunit ENGINEER 119 209
+200 grantunit ENGINEER 123 209
+201 soldierwatch ENGINEER
+220 killhouse PsiCorps 2
+220 killhouse Latin 2
+220 killhouse PC2 2
+220 killhouse PC3 2
+230 killhouse PsiCorps 2
+230 killhouse Latin 2
+230 killhouse PC2 2
+230 killhouse PC3 2
+240 killhouse PsiCorps 2
+240 killhouse Latin 2
+240 killhouse PC2 2
+240 killhouse PC3 2
+250 findpath ENGINEER 118 212
+255 capture ENGINEER 118 212 1
+284 findpath ENGINEER 118 212
+285 findpath ENGINEER 118 212
+300 capture ENGINEER 118 212 1
+310 quit

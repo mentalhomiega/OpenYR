@@ -5102,8 +5102,9 @@ static void Log_Load_Watch(void)
 		if (!transport->IsActive || stricmp(transport->Class->Name(), LoadWatchType.c_str()) != 0) {
 			continue;
 		}
-		DebugString("AUTOTEST LOADWATCH frame %d transport %d cell %d,%d mission %s contact %d cargo %d nav %d\n", Frame, index, transport->Get_Cell().X, transport->Get_Cell().Y,
-			MissionClass::Mission_Name(transport->Get_Mission()), (int)transport->In_Radio_Contact(), transport->Cargo.How_Many(), (int)(transport->NavCom != NULL));
+		DebugString("AUTOTEST LOADWATCH frame %d transport %d cell %d,%d mission %s contact %d cargo %d nav %d house %s moving %d rotating %d tethered %d height %d\n", Frame, index, transport->Get_Cell().X, transport->Get_Cell().Y,
+			MissionClass::Mission_Name(transport->Get_Mission()), (int)transport->In_Radio_Contact(), transport->Cargo.How_Many(), (int)(transport->NavCom != NULL),
+			transport->House->Class->Name(), (int)transport->Locomotion->Is_Moving(), (int)transport->IsRotating, (int)transport->IsTethered, (int)transport->Get_Height());
 		if (transport->Team != NULL && ((Frame % 10) == 0 || (Frame >= 110 && Frame <= 180))) {
 			std::string members;
 			for (FootClass const * member = transport->Team->Member; member != NULL; member = member->Member) {
