@@ -1,0 +1,18 @@
+; Mental Omega Epsilon 13 The Conqueror [EDILEMMA]: the player's win by a scripted play.
+; Forced: the three objective targets destroyed without an attacker (the NANRCT reactors, the ICBM silos, Romanov RMNV). Not forced: the three objectives, the Romanov chase and the ending chain to the win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-edilemma-win.txt -Mods MentalOmega -Map EDILEMMA.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 3220 by trigger 01000438 [Ending] 5 WIN.
+; EDILEMMA (Epsilon 13, The Conqueror): each objective completes on a TECHTYPE_DOES_NOT_EXIST event, so a kill with no attacker is enough.
+1 triggerlog 1
+2 detaillog 0
+500 waittrigger 01000081 3000
+502 kill NANRCT
+504 waittrigger 01000085 600
+506 waittrigger 01000158 4000
+508 kill ICBM
+510 waittrigger 01000162 1500
+512 waittrigger 01000423 4000
+514 kill RMNV
+516 waittrigger 01000425 1500
+518 waittrigger 01000438 3000
+520 quit
