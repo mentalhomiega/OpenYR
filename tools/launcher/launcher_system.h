@@ -26,9 +26,12 @@ namespace launcher {
 // Reads a file into memory, false when it cannot be read or is larger than the limit.
 bool Read_Bytes(std::wstring const & path, std::string & bytes, std::uint64_t limit);
 
-// The text of a feed: an https:// URL is fetched with a short timeout; a local path is read. False with
-// the reason in error.
-bool Fetch_Text(std::wstring const & source, std::string & body, std::wstring & error);
+// The text of a feed: an https:// URL is fetched with short timeouts and up to `attempts` tries; a local path is
+// read. False with the reason in error (the host, the step and the cause, see Describe_Net_Failure).
+bool Fetch_Text(std::wstring const & source, std::string & body, std::wstring & error, unsigned attempts = 2);
+
+// Where the download code writes what it does (each try, each redirect, each failure with its host and error code), for the install log. Pass an empty function to stop.
+void Set_Network_Log(std::function<void(std::wstring const &)> const & sink);
 
 // Receives the bytes done and the total (zero when unknown). It may pump messages.
 using ProgressType = std::function<void(std::uint64_t done, std::uint64_t total)>;
@@ -36,7 +39,7 @@ using ProgressType = std::function<void(std::uint64_t done, std::uint64_t total)
 // Like ProgressType, but returning false stops the work (a cancel).
 using ContinueType = std::function<bool(std::uint64_t done, std::uint64_t total)>;
 
-// Copies a download to a file, or a local file. The file is removed when the download fails.
+// Copies a download to a file, or a local file, with the retries of Download_To_File. The file is removed when the download fails.
 bool Download_File(std::wstring const & source, std::wstring const & path, ProgressType const & progress, std::wstring & error);
 
 // How Download_To_File fetches. The defaults are the update's.
@@ -56,8 +59,11 @@ struct DownloadOptionsType
 };
 
 // Fetches an https:// URL or copies a local file to the path, in blocks, so a cancel takes effect at the next one.
-// Without Resume the file is removed when the download fails. With it, a server that cannot send a range
-// restarts the file, and a failed download leaves the part for the next try.
+// A redirect is followed one hop at a time, so an error names the host that failed. A try that fails for a reason
+// that can pass (a timeout, a dropped connection, a busy server) is repeated up to MaxDownloadAttempts times with
+// a growing wait, continuing the part already on disk by a range request when the server allows it, and the proxy
+// settings alternate between tries. Without Resume the file is removed when the download fails. With it, a failed
+// download leaves the part for the next try.
 bool Download_To_File(std::wstring const & source, std::wstring const & path, DownloadOptionsType const & options, ProgressType const & progress, std::wstring & error);
 
 // The SHA-256 digest of a file, in lower-case hex. When keep_going returns false the check stops, and the

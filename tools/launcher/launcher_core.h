@@ -148,7 +148,8 @@ UpdateType Decide_Update(std::wstring const & installed, ReleaseType const & rel
 // beta that qualifies.
 UpdateType Evaluate_Feed(std::wstring const & installed, std::wstring const & feed, std::string const & body, unsigned patch_max_percent = DefaultPatchMaxPercent, bool offer_experimental = true);
 
-// Where a feed or download comes from: an https:// URL, an absolute local path, or something refused.
+// Where a feed or download comes from: an https:// URL, an absolute local path, or something refused. (The tests also
+// reach a loopback http:// server when OPENYR_TEST_LOOPBACK_HTTP=1; it counts as Https.)
 enum class SourceType { Https, LocalFile, Refused };
 SourceType Source_Kind(std::wstring const & url);
 
@@ -173,6 +174,82 @@ inline constexpr std::uint64_t DownloadLimit = 512ull * 1024 * 1024;
 // True when a download of the declared length (zero when the server gave none) that has received the
 // given number of bytes is within the limit and has not passed its declared length.
 bool Download_Size_Allowed(std::uint64_t declared, std::uint64_t received);
+
+// What the launcher was doing when a network request failed. The download code fills one in, and the
+// functions below turn it into the line the player and the log get.
+enum class NetStepType { Connect, Answer, Read, Redirect };
+
+struct NetFailureType
+{
+	// The host that failed. After a redirect this is the host the redirect named, not the one in the address.
+	std::wstring Host;
+
+	// The file being fetched, for the message. May be empty.
+	std::wstring Item;
+
+	NetStepType Step = NetStepType::Connect;
+
+	// The WinHTTP or Windows error code, or zero when the server answered.
+	std::uint32_t Code = 0;
+
+	// The HTTP status when the server answered with a refusal, or zero.
+	unsigned Status = 0;
+};
+
+// The short words for a WinHTTP error code ("timed out", "the connection was reset"), or "error N" for one we do not know.
+std::wstring Net_Error_Text(std::uint32_t code);
+
+// One plain sentence for the dialog: what failed, from which host, and why. The step and error code go in the log line, see Net_Failure_Detail.
+std::wstring Describe_Net_Failure(NetFailureType const & failure);
+
+// The same failure with the step and the codes, for the log.
+std::wstring Net_Failure_Detail(NetFailureType const & failure);
+
+// True when another try can help: a timeout, a dropped or reset connection, a name that did not resolve,
+// a cut-off download, or a server that is busy (408, 429, 5xx). A refusal (403, 404), a bad certificate or
+// a bad address stays the same on the next try.
+bool Is_Retryable_Failure(NetFailureType const & failure);
+
+// How many tries a download gets, and the wait in milliseconds before try number `next_attempt` (2 is the
+// first retry): 2 s, 6 s, then 15 s.
+inline constexpr unsigned MaxDownloadAttempts = 4;
+unsigned Retry_Delay_Ms(unsigned next_attempt);
+
+// What to do with a partial file after the server answered a request that asked to continue at `have`.
+enum class ResumeActionType
+{
+	// Write the body after the bytes already on disk.
+	Append,
+	// Throw the partial file away and write the body from its start: the server sent the whole file, or no usable range.
+	Restart,
+	// The file on disk is already the whole file.
+	Complete,
+	// The answer does not fit the partial file (another size or another start); the partial file must go and the download start again.
+	Discard
+};
+
+struct ResumeDecisionType
+{
+	ResumeActionType Action = ResumeActionType::Restart;
+
+	// The size of the whole file when the answer tells it, or zero.
+	std::uint64_t Total = 0;
+};
+
+// Decides from the status of the answer (200, 206 or 416), its Content-Range header text (may be empty), the
+// length the answer announced for its body (zero when none) and the bytes already on disk.
+ResumeDecisionType Plan_Resume(std::uint64_t have, unsigned status, std::wstring const & content_range, std::uint64_t body_length);
+
+// The file name at the end of a URL's path, without the query, for messages.
+std::wstring Url_File_Name(std::wstring const & url);
+
+// True for a redirect status that carries a Location (301, 302, 303, 307, 308).
+bool Is_Redirect_Status(unsigned status);
+
+// Joins a Location header to the address that sent it: an absolute https:// address is kept; a path
+// beginning with / is put on the sender's host. Empty when the result is not https, so a redirect
+// to plain http is refused (see Source_Kind).
+std::wstring Resolve_Redirect(std::wstring const & from_url, std::wstring const & location);
 
 // The OpenYR settings the launcher reads from OPENTS.INI.
 struct ConfigType
