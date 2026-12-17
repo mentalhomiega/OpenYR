@@ -1,0 +1,343 @@
+; Campaign win check for Soviet 6 (Yuri's Revenge, SOV06LMD.MAP) played with real orders: no kills are forced.
+; 120 granted tanks (40 Apocalypse, 40 Rhino; grantunit stands in for the army the player would build) attack-move onto every American, Alliance and Yuri
+; structure in turn, nearest first. Destroying them all sets off the Fire Sale and the mission is won when the Fire Sale countdown ends.
+; What stays forced: only the 120 tanks are granted. The player is the Soviets (-Country 8).
+; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-sov06-play.txt -Campaign -Country 8 -Map SOV06LMD.MAP -Width 800 -Height 600 -Seconds 1500 -Filter "AUTOTEST +(sprung|win|game over)|Exception"
+; The ui lines click through the briefing page; the mission needs a window of at least 800x600.
+ui briefing
+101 grantunit APOC 108 136
+102 grantunit APOC 110 136
+103 grantunit APOC 112 136
+104 grantunit APOC 114 136
+105 grantunit APOC 116 136
+106 grantunit APOC 118 136
+107 grantunit APOC 120 136
+108 grantunit APOC 122 136
+109 grantunit APOC 124 136
+110 grantunit APOC 126 136
+111 grantunit APOC 108 138
+112 grantunit APOC 110 138
+113 grantunit APOC 112 138
+114 grantunit APOC 114 138
+115 grantunit APOC 116 138
+116 grantunit APOC 118 138
+117 grantunit APOC 120 138
+118 grantunit APOC 122 138
+119 grantunit APOC 124 138
+120 grantunit APOC 126 138
+121 grantunit APOC 108 140
+122 grantunit APOC 110 140
+123 grantunit APOC 112 140
+124 grantunit APOC 114 140
+125 grantunit APOC 116 140
+126 grantunit APOC 118 140
+127 grantunit APOC 120 140
+128 grantunit APOC 122 140
+129 grantunit APOC 124 140
+130 grantunit APOC 126 140
+131 grantunit APOC 108 142
+132 grantunit APOC 110 142
+133 grantunit APOC 112 142
+134 grantunit APOC 114 142
+135 grantunit APOC 116 142
+136 grantunit APOC 118 142
+137 grantunit APOC 120 142
+138 grantunit APOC 122 142
+139 grantunit APOC 124 142
+140 grantunit APOC 126 142
+141 grantunit APOC 108 144
+142 grantunit APOC 110 144
+143 grantunit APOC 112 144
+144 grantunit APOC 114 144
+145 grantunit APOC 116 144
+146 grantunit APOC 118 144
+147 grantunit APOC 120 144
+148 grantunit APOC 122 144
+149 grantunit APOC 124 144
+150 grantunit APOC 126 144
+151 grantunit APOC 108 146
+152 grantunit APOC 110 146
+153 grantunit APOC 112 146
+154 grantunit APOC 114 146
+155 grantunit APOC 116 146
+156 grantunit APOC 118 146
+157 grantunit APOC 120 146
+158 grantunit APOC 122 146
+159 grantunit APOC 124 146
+160 grantunit APOC 126 146
+161 grantunit HTNK 108 136
+162 grantunit HTNK 110 136
+163 grantunit HTNK 112 136
+164 grantunit HTNK 114 136
+165 grantunit HTNK 116 136
+166 grantunit HTNK 118 136
+167 grantunit HTNK 120 136
+168 grantunit HTNK 122 136
+169 grantunit HTNK 124 136
+170 grantunit HTNK 126 136
+171 grantunit HTNK 108 138
+172 grantunit HTNK 110 138
+173 grantunit HTNK 112 138
+174 grantunit HTNK 114 138
+175 grantunit HTNK 116 138
+176 grantunit HTNK 118 138
+177 grantunit HTNK 120 138
+178 grantunit HTNK 122 138
+179 grantunit HTNK 124 138
+180 grantunit HTNK 126 138
+181 grantunit HTNK 108 140
+182 grantunit HTNK 110 140
+183 grantunit HTNK 112 140
+184 grantunit HTNK 114 140
+185 grantunit HTNK 116 140
+186 grantunit HTNK 118 140
+187 grantunit HTNK 120 140
+188 grantunit HTNK 122 140
+189 grantunit HTNK 124 140
+190 grantunit HTNK 126 140
+191 grantunit HTNK 108 142
+192 grantunit HTNK 110 142
+193 grantunit HTNK 112 142
+194 grantunit HTNK 114 142
+195 grantunit HTNK 116 142
+196 grantunit HTNK 118 142
+197 grantunit HTNK 120 142
+198 grantunit HTNK 122 142
+199 grantunit HTNK 124 142
+200 grantunit HTNK 126 142
+201 grantunit HTNK 108 144
+202 grantunit HTNK 110 144
+203 grantunit HTNK 112 144
+204 grantunit HTNK 114 144
+205 grantunit HTNK 116 144
+206 grantunit HTNK 118 144
+207 grantunit HTNK 120 144
+208 grantunit HTNK 122 144
+209 grantunit HTNK 124 144
+210 grantunit HTNK 126 144
+211 grantunit HTNK 108 146
+212 grantunit HTNK 110 146
+213 grantunit HTNK 112 146
+214 grantunit HTNK 114 146
+215 grantunit HTNK 116 146
+216 grantunit HTNK 118 146
+217 grantunit HTNK 120 146
+218 grantunit HTNK 122 146
+219 grantunit HTNK 124 146
+220 grantunit HTNK 126 146
+1 attackmoveobject APOC 81 108
+1 attackmoveobject HTNK 81 108
+0 waitgone YAPSYT 81 108 0 2500
+1 attackmoveobject APOC 77 110
+1 attackmoveobject HTNK 77 110
+0 waitgone YAPOWR 77 110 0 2500
+1 attackmoveobject APOC 77 106
+1 attackmoveobject HTNK 77 106
+0 waitgone YAPOWR 77 106 0 2500
+1 attackmoveobject APOC 73 106
+1 attackmoveobject HTNK 73 106
+0 waitgone YABRCK 73 106 0 2500
+1 attackmoveobject APOC 74 102
+1 attackmoveobject HTNK 74 102
+0 waitgone YAGGUN 74 102 0 2500
+1 attackmoveobject APOC 77 101
+1 attackmoveobject HTNK 77 101
+0 waitgone YAWEAP 77 101 0 2500
+1 attackmoveobject APOC 74 98
+1 attackmoveobject HTNK 74 98
+0 waitgone YATECH 74 98 0 2500
+1 attackmoveobject APOC 74 93
+1 attackmoveobject HTNK 74 93
+0 waitgone YAPOWR 74 93 0 2500
+1 attackmoveobject APOC 71 93
+1 attackmoveobject HTNK 71 93
+0 waitgone YAPOWR 71 93 0 2500
+1 attackmoveobject APOC 69 95
+1 attackmoveobject HTNK 69 95
+0 waitgone YAPSYT 69 95 0 2500
+1 attackmoveobject APOC 66 95
+1 attackmoveobject HTNK 66 95
+0 waitgone YAPOWR 66 95 0 2500
+1 attackmoveobject APOC 65 99
+1 attackmoveobject HTNK 65 99
+0 waitgone YAPOWR 65 99 0 2500
+1 attackmoveobject APOC 69 100
+1 attackmoveobject HTNK 69 100
+0 waitgone YACNST 69 100 0 2500
+1 attackmoveobject APOC 77 92
+1 attackmoveobject HTNK 77 92
+0 waitgone YAPSYT 77 92 0 2500
+1 attackmoveobject APOC 84 102
+1 attackmoveobject HTNK 84 102
+0 waitgone YAPSYT 84 102 0 2500
+1 attackmoveobject APOC 84 66
+1 attackmoveobject HTNK 84 66
+0 waitgone YAGGUN 84 66 0 2500
+1 attackmoveobject APOC 81 64
+1 attackmoveobject HTNK 81 64
+0 waitgone YAGGUN 81 64 0 2500
+1 attackmoveobject APOC 84 62
+1 attackmoveobject HTNK 84 62
+0 waitgone YAPOWR 84 62 0 2500
+1 attackmoveobject APOC 88 61
+1 attackmoveobject HTNK 88 61
+0 waitgone YAPOWR 88 61 0 2500
+1 attackmoveobject APOC 88 56
+1 attackmoveobject HTNK 88 56
+0 waitgone YABRCK 88 56 0 2500
+1 attackmoveobject APOC 87 53
+1 attackmoveobject HTNK 87 53
+0 waitgone YATECH 87 53 0 2500
+1 attackmoveobject APOC 83 57
+1 attackmoveobject HTNK 83 57
+0 waitgone YAPSYT 83 57 0 2500
+1 attackmoveobject APOC 78 58
+1 attackmoveobject HTNK 78 58
+0 waitgone YAPOWR 78 58 0 2500
+1 attackmoveobject APOC 76 54
+1 attackmoveobject HTNK 76 54
+0 waitgone YAGGUN 76 54 0 2500
+1 attackmoveobject APOC 76 51
+1 attackmoveobject HTNK 76 51
+0 waitgone YAPOWR 76 51 0 2500
+1 attackmoveobject APOC 79 50
+1 attackmoveobject HTNK 79 50
+0 waitgone YAWEAP 79 50 0 2500
+1 attackmoveobject APOC 81 47
+1 attackmoveobject HTNK 81 47
+0 waitgone YAPOWR 81 47 0 2500
+1 attackmoveobject APOC 77 45
+1 attackmoveobject HTNK 77 45
+0 waitgone YAGGUN 77 45 0 2500
+1 attackmoveobject APOC 94 61
+1 attackmoveobject HTNK 94 61
+0 waitgone YAGGUN 94 61 0 2500
+1 attackmoveobject APOC 90 66
+1 attackmoveobject HTNK 90 66
+0 waitgone YAGGUN 90 66 0 2500
+1 attackmoveobject APOC 55 38
+1 attackmoveobject HTNK 55 38
+0 waitgone YAGGUN 55 38 0 2500
+1 attackmoveobject APOC 57 32
+1 attackmoveobject HTNK 57 32
+0 waitgone YAGGUN 57 32 0 2500
+1 attackmoveobject APOC 53 28
+1 attackmoveobject HTNK 53 28
+0 waitgone YAPSYT 53 28 0 2500
+1 attackmoveobject APOC 59 24
+1 attackmoveobject HTNK 59 24
+0 waitgone YAPOWR 59 24 0 2500
+1 attackmoveobject APOC 63 28
+1 attackmoveobject HTNK 63 28
+0 waitgone YAGGUN 63 28 0 2500
+1 attackmoveobject APOC 48 21
+1 attackmoveobject HTNK 48 21
+0 waitgone YAPOWR 48 21 0 2500
+1 attackmoveobject APOC 49 18
+1 attackmoveobject HTNK 49 18
+0 waitgone YAGGUN 49 18 0 2500
+1 attackmoveobject APOC 44 18
+1 attackmoveobject HTNK 44 18
+0 waitgone YAGGUN 44 18 0 2500
+1 attackmoveobject APOC 45 14
+1 attackmoveobject HTNK 45 14
+0 waitgone YACOMD 45 14 0 2500
+1 attackmoveobject APOC 40 16
+1 attackmoveobject HTNK 40 16
+0 waitgone YAPOWR 40 16 0 2500
+1 attackmoveobject APOC 36 19
+1 attackmoveobject HTNK 36 19
+0 waitgone NACLON 36 19 0 2500
+1 attackmoveobject APOC 36 25
+1 attackmoveobject HTNK 36 25
+0 waitgone YAWEAP 36 25 0 2500
+1 attackmoveobject APOC 34 28
+1 attackmoveobject HTNK 34 28
+0 waitgone YAPOWR 34 28 0 2500
+1 attackmoveobject APOC 32 25
+1 attackmoveobject HTNK 32 25
+0 waitgone YAGGUN 32 25 0 2500
+1 attackmoveobject APOC 28 26
+1 attackmoveobject HTNK 28 26
+0 waitgone YACNST 28 26 0 2500
+1 attackmoveobject APOC 27 30
+1 attackmoveobject HTNK 27 30
+0 waitgone YAGGUN 27 30 0 2500
+1 attackmoveobject APOC 24 31
+1 attackmoveobject HTNK 24 31
+0 waitgone NACLON 24 31 0 2500
+1 attackmoveobject APOC 22 35
+1 attackmoveobject HTNK 22 35
+0 waitgone YATECH 22 35 0 2500
+1 attackmoveobject APOC 18 34
+1 attackmoveobject HTNK 18 34
+0 waitgone YAPOWR 18 34 0 2500
+1 attackmoveobject APOC 16 38
+1 attackmoveobject HTNK 16 38
+0 waitgone YAGRND 16 38 0 2500
+1 attackmoveobject APOC 12 44
+1 attackmoveobject HTNK 12 44
+0 waitgone YAPOWR 12 44 0 2500
+1 attackmoveobject APOC 20 48
+1 attackmoveobject HTNK 20 48
+0 waitgone YAPOWR 20 48 0 2500
+1 attackmoveobject APOC 23 46
+1 attackmoveobject HTNK 23 46
+0 waitgone YABRCK 23 46 0 2500
+1 attackmoveobject APOC 25 43
+1 attackmoveobject HTNK 25 43
+0 waitgone YAGGUN 25 43 0 2500
+1 attackmoveobject APOC 26 39
+1 attackmoveobject HTNK 26 39
+0 waitgone YAPOWR 26 39 0 2500
+1 attackmoveobject APOC 31 41
+1 attackmoveobject HTNK 31 41
+0 waitgone NAPSIS 31 41 0 2500
+1 attackmoveobject APOC 30 35
+1 attackmoveobject HTNK 30 35
+0 waitgone YAPOWR 30 35 0 2500
+1 attackmoveobject APOC 37 35
+1 attackmoveobject HTNK 37 35
+0 waitgone YAGGUN 37 35 0 2500
+1 attackmoveobject APOC 37 38
+1 attackmoveobject HTNK 37 38
+0 waitgone YAPOWR 37 38 0 2500
+1 attackmoveobject APOC 43 34
+1 attackmoveobject HTNK 43 34
+0 waitgone YAPSYT 43 34 0 2500
+1 attackmoveobject APOC 47 39
+1 attackmoveobject HTNK 47 39
+0 waitgone YAPOWR 47 39 0 2500
+1 attackmoveobject APOC 50 43
+1 attackmoveobject HTNK 50 43
+0 waitgone YAGGUN 50 43 0 2500
+1 attackmoveobject APOC 44 44
+1 attackmoveobject HTNK 44 44
+0 waitgone YAGGUN 44 44 0 2500
+1 attackmoveobject APOC 41 47
+1 attackmoveobject HTNK 41 47
+0 waitgone YAPSYT 41 47 0 2500
+1 attackmoveobject APOC 38 53
+1 attackmoveobject HTNK 38 53
+0 waitgone YAGGUN 38 53 0 2500
+1 attackmoveobject APOC 31 61
+1 attackmoveobject HTNK 31 61
+0 waitgone YAGGUN 31 61 0 2500
+1 attackmoveobject APOC 26 60
+1 attackmoveobject HTNK 26 60
+0 waitgone YAPOWR 26 60 0 2500
+1 attackmoveobject APOC 27 54
+1 attackmoveobject HTNK 27 54
+0 waitgone YAPSYT 27 54 0 2500
+1 attackmoveobject APOC 20 52
+1 attackmoveobject HTNK 20 52
+0 waitgone YAGGUN 20 52 0 2500
+1 attackmoveobject APOC 29 47
+1 attackmoveobject HTNK 29 47
+0 waitgone YAPOWR 29 47 0 2500
+1 attackmoveobject APOC 40 16
+1 attackmoveobject HTNK 40 16
+0 waitgone YAPOWR 40 16 0 2500
+0 waittrigger 08BEB06C 300
+0 waittrigger 068847BC 3000
+500 quit
