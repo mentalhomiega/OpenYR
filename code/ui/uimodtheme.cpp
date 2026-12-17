@@ -315,6 +315,18 @@ UIModTheme const * UI_Mod_Theme(void)
 }
 
 
+std::string UI_Mod_Theme_Logo(void)
+{
+	UIModTheme const * found = nullptr;
+	for (ModClass const & mod : Active_Mods()) {
+		if (!mod.MenuTheme.Logo.empty()) {
+			found = &mod.MenuTheme;
+		}
+	}
+	return((found == nullptr || !found->Force.value_or(true)) ? std::string() : found->Logo);
+}
+
+
 std::vector<std::pair<std::string, std::string>> UI_Mod_Theme_Tokens(UIModTheme const & theme)
 {
 	std::map<std::string, std::string> values;

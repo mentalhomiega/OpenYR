@@ -94,6 +94,10 @@ UIModTheme UI_Mod_Theme_Read(INIClass const & ini, std::string const & folder);
 // Classic. Null for none.
 UIModTheme const * UI_Mod_Theme(void);
 
+// The logo picture of the last active mod whose theme has one, unless its Force=no turns the theme off; empty for none. Unlike
+// UI_Mod_Theme it answers in the Classic style, which draws the logo where the title art is missing.
+std::string UI_Mod_Theme_Logo(void);
+
 // The --t- colour variables the theme sets over the tint in force, as name and CSS colour.
 std::vector<std::pair<std::string, std::string>> UI_Mod_Theme_Tokens(UIModTheme const & theme);
 
