@@ -1085,7 +1085,7 @@ void Detach_This_From_All(AbstractClass const * target, bool all)
 		}
 
 		// An animation with an alpha image owns a light shape the tracker does not list.
-		if (anim->Class_Of()->AlphaImageData != NULL) {
+		if (anim->Class_Of() != NULL && anim->Class_Of()->AlphaImageData != NULL) {
 			AlphaShapeClass::Detach_All(target);
 		}
 		// A giant squid's grapple animation is held by its parasite, which the tracker does not list.
