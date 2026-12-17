@@ -1,0 +1,615 @@
+; Mental Omega Allied Special Op: Obstinate (AOBST): the group walks 60 cells north (attackmovecell in four legs, Tanya 150 frames behind) and the riot troops, snipers and Tanya force-fire the allied Chinese Psychic Beacon (Objective 1, trigger 204). A soldier stepping on the tagged cells at the Stallion (153,130) turns it into a Guild1 aircraft (trigger 263); it flies to the island (move SHAD), where a spy (PRES, a spy in this map) is sent in on each lab (Pandora Hub, trigger 239; Allied Tech Center, trigger 241), then Objective 3 (YAPSIS, YATECH, NACLON, YAVULT, the PsiCorps buildings and the dreadnoughts HCRUIS) and the win 331. Forced: PsiCorps, ScorpionCell, Headquaters, USSR and Latin units killed (visible ones every 120 frames on the walk, all of them every 15 frames while the Stallion flies), the Tesla coils, SAM sites, grand cannons and navy near the route killed every 100 frames, the Stallion force-shielded, the soldier at the cell tag and both spies granted at their places (walking 100 cells past the Scorpion Cell base is out of reach; boarding the landed Stallion was not played), the Objective 3 buildings killed.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent104 -Script tests/autotest/mo-obst-win.txt -Mods MentalOmega -Map AOBST.MAP -Campaign -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+1 triggerlog 1
+1360 attackmovecell RIOT 55 120
+1360 attackmovecell SNIPE 55 120
+1360 attackmovecell AMEDIC 55 120
+1360 killhouse PsiCorps 3
+1360 killhouse ScorpionCell 3
+1360 killhouse Headquaters 3
+1480 killhouse PsiCorps 3
+1480 killhouse ScorpionCell 3
+1480 killhouse Headquaters 3
+1510 attackmovecell TANY 55 120
+1600 killhouse PsiCorps 3
+1600 killhouse ScorpionCell 3
+1600 killhouse Headquaters 3
+1720 killhouse PsiCorps 3
+1720 killhouse ScorpionCell 3
+1720 killhouse Headquaters 3
+1840 killhouse PsiCorps 3
+1840 killhouse ScorpionCell 3
+1840 killhouse Headquaters 3
+1900 attackmovecell RIOT 55 104
+1900 attackmovecell SNIPE 55 104
+1900 attackmovecell AMEDIC 55 104
+1960 killhouse PsiCorps 3
+1960 killhouse ScorpionCell 3
+1960 killhouse Headquaters 3
+2050 attackmovecell TANY 55 104
+2080 killhouse PsiCorps 3
+2080 killhouse ScorpionCell 3
+2080 killhouse Headquaters 3
+2200 killhouse PsiCorps 3
+2200 killhouse ScorpionCell 3
+2200 killhouse Headquaters 3
+2320 killhouse PsiCorps 3
+2320 killhouse ScorpionCell 3
+2320 killhouse Headquaters 3
+2400 attackmovecell RIOT 55 92
+2400 attackmovecell SNIPE 55 92
+2400 attackmovecell AMEDIC 55 92
+2440 killhouse PsiCorps 3
+2440 killhouse ScorpionCell 3
+2440 killhouse Headquaters 3
+2550 attackmovecell TANY 55 92
+2560 killhouse PsiCorps 3
+2560 killhouse ScorpionCell 3
+2560 killhouse Headquaters 3
+2680 killhouse PsiCorps 3
+2680 killhouse ScorpionCell 3
+2680 killhouse Headquaters 3
+2800 killhouse PsiCorps 3
+2800 killhouse ScorpionCell 3
+2800 killhouse Headquaters 3
+2920 killhouse PsiCorps 3
+2920 killhouse ScorpionCell 3
+2920 killhouse Headquaters 3
+3000 attackmovecell RIOT 55 86
+3000 attackmovecell SNIPE 55 86
+3000 attackmovecell AMEDIC 55 86
+3040 killhouse PsiCorps 3
+3040 killhouse ScorpionCell 3
+3040 killhouse Headquaters 3
+3150 attackmovecell TANY 55 86
+3160 killhouse PsiCorps 3
+3160 killhouse ScorpionCell 3
+3160 killhouse Headquaters 3
+3280 killhouse PsiCorps 3
+3280 killhouse ScorpionCell 3
+3280 killhouse Headquaters 3
+3300 forceattack RIOT 55 83
+3300 forceattack SNIPE 55 83
+3300 forceattack TANY 55 83
+3500 kill ATESLA
+3500 kill NASAM
+3500 kill YAGGUN
+3500 kill CASAM
+3500 kill GAPILL
+3500 kill AEGIS
+3500 kill DEST
+3500 kill SQD
+3500 kill SLED
+3500 killhouse ScorpionCell 2
+3500 killhouse PsiCorps 2
+3500 killhouse USSR 2
+3515 killhouse ScorpionCell 2
+3515 killhouse PsiCorps 2
+3515 killhouse USSR 2
+3530 killhouse ScorpionCell 2
+3530 killhouse PsiCorps 2
+3530 killhouse USSR 2
+3545 killhouse ScorpionCell 2
+3545 killhouse PsiCorps 2
+3545 killhouse USSR 2
+3560 killhouse ScorpionCell 2
+3560 killhouse PsiCorps 2
+3560 killhouse USSR 2
+3575 killhouse ScorpionCell 2
+3575 killhouse PsiCorps 2
+3575 killhouse USSR 2
+3590 killhouse ScorpionCell 2
+3590 killhouse PsiCorps 2
+3590 killhouse USSR 2
+3600 kill ATESLA
+3600 kill NASAM
+3600 kill YAGGUN
+3600 kill CASAM
+3600 kill GAPILL
+3600 kill AEGIS
+3600 kill DEST
+3600 kill SQD
+3600 kill SLED
+3600 grantunit E1 153 134
+3605 killhouse ScorpionCell 2
+3605 killhouse PsiCorps 2
+3605 killhouse USSR 2
+3620 killhouse ScorpionCell 2
+3620 killhouse PsiCorps 2
+3620 killhouse USSR 2
+3620 planmove E1 153 130
+3635 killhouse ScorpionCell 2
+3635 killhouse PsiCorps 2
+3635 killhouse USSR 2
+3650 killhouse ScorpionCell 2
+3650 killhouse PsiCorps 2
+3650 killhouse USSR 2
+3665 killhouse ScorpionCell 2
+3665 killhouse PsiCorps 2
+3665 killhouse USSR 2
+3680 killhouse ScorpionCell 2
+3680 killhouse PsiCorps 2
+3680 killhouse USSR 2
+3695 killhouse ScorpionCell 2
+3695 killhouse PsiCorps 2
+3695 killhouse USSR 2
+3700 kill ATESLA
+3700 kill NASAM
+3700 kill YAGGUN
+3700 kill CASAM
+3700 kill GAPILL
+3700 kill AEGIS
+3700 kill DEST
+3700 kill SQD
+3700 kill SLED
+3710 killhouse ScorpionCell 2
+3710 killhouse PsiCorps 2
+3710 killhouse USSR 2
+3725 killhouse ScorpionCell 2
+3725 killhouse PsiCorps 2
+3725 killhouse USSR 2
+3740 killhouse ScorpionCell 2
+3740 killhouse PsiCorps 2
+3740 killhouse USSR 2
+3755 killhouse ScorpionCell 2
+3755 killhouse PsiCorps 2
+3755 killhouse USSR 2
+3770 killhouse ScorpionCell 2
+3770 killhouse PsiCorps 2
+3770 killhouse USSR 2
+3785 killhouse ScorpionCell 2
+3785 killhouse PsiCorps 2
+3785 killhouse USSR 2
+3800 kill ATESLA
+3800 kill NASAM
+3800 kill YAGGUN
+3800 kill CASAM
+3800 kill GAPILL
+3800 kill AEGIS
+3800 kill DEST
+3800 kill SQD
+3800 kill SLED
+3800 killhouse ScorpionCell 2
+3800 killhouse PsiCorps 2
+3800 killhouse USSR 2
+3815 killhouse ScorpionCell 2
+3815 killhouse PsiCorps 2
+3815 killhouse USSR 2
+3830 killhouse ScorpionCell 2
+3830 killhouse PsiCorps 2
+3830 killhouse USSR 2
+3845 killhouse ScorpionCell 2
+3845 killhouse PsiCorps 2
+3845 killhouse USSR 2
+3860 killhouse ScorpionCell 2
+3860 killhouse PsiCorps 2
+3860 killhouse USSR 2
+3875 killhouse ScorpionCell 2
+3875 killhouse PsiCorps 2
+3875 killhouse USSR 2
+3890 killhouse ScorpionCell 2
+3890 killhouse PsiCorps 2
+3890 killhouse USSR 2
+3900 kill ATESLA
+3900 kill NASAM
+3900 kill YAGGUN
+3900 kill CASAM
+3900 kill GAPILL
+3900 kill AEGIS
+3900 kill DEST
+3900 kill SQD
+3900 kill SLED
+3905 killhouse ScorpionCell 2
+3905 killhouse PsiCorps 2
+3905 killhouse USSR 2
+3920 killhouse ScorpionCell 2
+3920 killhouse PsiCorps 2
+3920 killhouse USSR 2
+3935 killhouse ScorpionCell 2
+3935 killhouse PsiCorps 2
+3935 killhouse USSR 2
+3950 killhouse ScorpionCell 2
+3950 killhouse PsiCorps 2
+3950 killhouse USSR 2
+3965 killhouse ScorpionCell 2
+3965 killhouse PsiCorps 2
+3965 killhouse USSR 2
+3980 killhouse ScorpionCell 2
+3980 killhouse PsiCorps 2
+3980 killhouse USSR 2
+3995 killhouse ScorpionCell 2
+3995 killhouse PsiCorps 2
+3995 killhouse USSR 2
+4000 kill ATESLA
+4000 kill NASAM
+4000 kill YAGGUN
+4000 kill CASAM
+4000 kill GAPILL
+4000 kill AEGIS
+4000 kill DEST
+4000 kill SQD
+4000 kill SLED
+4010 killhouse ScorpionCell 2
+4010 killhouse PsiCorps 2
+4010 killhouse USSR 2
+4025 killhouse ScorpionCell 2
+4025 killhouse PsiCorps 2
+4025 killhouse USSR 2
+4040 killhouse ScorpionCell 2
+4040 killhouse PsiCorps 2
+4040 killhouse USSR 2
+4055 killhouse ScorpionCell 2
+4055 killhouse PsiCorps 2
+4055 killhouse USSR 2
+4070 killhouse ScorpionCell 2
+4070 killhouse PsiCorps 2
+4070 killhouse USSR 2
+4085 killhouse ScorpionCell 2
+4085 killhouse PsiCorps 2
+4085 killhouse USSR 2
+4100 kill ATESLA
+4100 kill NASAM
+4100 kill YAGGUN
+4100 kill CASAM
+4100 kill GAPILL
+4100 kill AEGIS
+4100 kill DEST
+4100 kill SQD
+4100 kill SLED
+4100 killhouse ScorpionCell 2
+4100 killhouse PsiCorps 2
+4100 killhouse USSR 2
+4115 killhouse ScorpionCell 2
+4115 killhouse PsiCorps 2
+4115 killhouse USSR 2
+4120 forceshield SHAD 1500
+4130 killhouse ScorpionCell 2
+4130 killhouse PsiCorps 2
+4130 killhouse USSR 2
+4145 killhouse ScorpionCell 2
+4145 killhouse PsiCorps 2
+4145 killhouse USSR 2
+4150 move SHAD 110 182
+4160 killhouse ScorpionCell 2
+4160 killhouse PsiCorps 2
+4160 killhouse USSR 2
+4175 killhouse ScorpionCell 2
+4175 killhouse PsiCorps 2
+4175 killhouse USSR 2
+4190 killhouse ScorpionCell 2
+4190 killhouse PsiCorps 2
+4190 killhouse USSR 2
+4200 kill ATESLA
+4200 kill NASAM
+4200 kill YAGGUN
+4200 kill CASAM
+4200 kill GAPILL
+4200 kill AEGIS
+4200 kill DEST
+4200 kill SQD
+4200 kill SLED
+4205 killhouse ScorpionCell 2
+4205 killhouse PsiCorps 2
+4205 killhouse USSR 2
+4220 killhouse ScorpionCell 2
+4220 killhouse PsiCorps 2
+4220 killhouse USSR 2
+4235 killhouse ScorpionCell 2
+4235 killhouse PsiCorps 2
+4235 killhouse USSR 2
+4250 killhouse ScorpionCell 2
+4250 killhouse PsiCorps 2
+4250 killhouse USSR 2
+4265 killhouse ScorpionCell 2
+4265 killhouse PsiCorps 2
+4265 killhouse USSR 2
+4280 killhouse ScorpionCell 2
+4280 killhouse PsiCorps 2
+4280 killhouse USSR 2
+4295 killhouse ScorpionCell 2
+4295 killhouse PsiCorps 2
+4295 killhouse USSR 2
+4300 kill ATESLA
+4300 kill NASAM
+4300 kill YAGGUN
+4300 kill CASAM
+4300 kill GAPILL
+4300 kill AEGIS
+4300 kill DEST
+4300 kill SQD
+4300 kill SLED
+4310 killhouse ScorpionCell 2
+4310 killhouse PsiCorps 2
+4310 killhouse USSR 2
+4325 killhouse ScorpionCell 2
+4325 killhouse PsiCorps 2
+4325 killhouse USSR 2
+4340 killhouse ScorpionCell 2
+4340 killhouse PsiCorps 2
+4340 killhouse USSR 2
+4355 killhouse ScorpionCell 2
+4355 killhouse PsiCorps 2
+4355 killhouse USSR 2
+4370 killhouse ScorpionCell 2
+4370 killhouse PsiCorps 2
+4370 killhouse USSR 2
+4385 killhouse ScorpionCell 2
+4385 killhouse PsiCorps 2
+4385 killhouse USSR 2
+4400 kill ATESLA
+4400 kill NASAM
+4400 kill YAGGUN
+4400 kill CASAM
+4400 kill GAPILL
+4400 kill AEGIS
+4400 kill DEST
+4400 kill SQD
+4400 kill SLED
+4400 killhouse ScorpionCell 2
+4400 killhouse PsiCorps 2
+4400 killhouse USSR 2
+4415 killhouse ScorpionCell 2
+4415 killhouse PsiCorps 2
+4415 killhouse USSR 2
+4430 killhouse ScorpionCell 2
+4430 killhouse PsiCorps 2
+4430 killhouse USSR 2
+4445 killhouse ScorpionCell 2
+4445 killhouse PsiCorps 2
+4445 killhouse USSR 2
+4460 killhouse ScorpionCell 2
+4460 killhouse PsiCorps 2
+4460 killhouse USSR 2
+4475 killhouse ScorpionCell 2
+4475 killhouse PsiCorps 2
+4475 killhouse USSR 2
+4490 killhouse ScorpionCell 2
+4490 killhouse PsiCorps 2
+4490 killhouse USSR 2
+4500 kill ATESLA
+4500 kill NASAM
+4500 kill YAGGUN
+4500 kill CASAM
+4500 kill GAPILL
+4500 kill AEGIS
+4500 kill DEST
+4500 kill SQD
+4500 kill SLED
+4505 killhouse ScorpionCell 2
+4505 killhouse PsiCorps 2
+4505 killhouse USSR 2
+4520 killhouse ScorpionCell 2
+4520 killhouse PsiCorps 2
+4520 killhouse USSR 2
+4535 killhouse ScorpionCell 2
+4535 killhouse PsiCorps 2
+4535 killhouse USSR 2
+4550 killhouse ScorpionCell 2
+4550 killhouse PsiCorps 2
+4550 killhouse USSR 2
+4565 killhouse ScorpionCell 2
+4565 killhouse PsiCorps 2
+4565 killhouse USSR 2
+4580 killhouse ScorpionCell 2
+4580 killhouse PsiCorps 2
+4580 killhouse USSR 2
+4595 killhouse ScorpionCell 2
+4595 killhouse PsiCorps 2
+4595 killhouse USSR 2
+4600 kill ATESLA
+4600 kill NASAM
+4600 kill YAGGUN
+4600 kill CASAM
+4600 kill GAPILL
+4600 kill AEGIS
+4600 kill DEST
+4600 kill SQD
+4600 kill SLED
+4610 killhouse ScorpionCell 2
+4610 killhouse PsiCorps 2
+4610 killhouse USSR 2
+4625 killhouse ScorpionCell 2
+4625 killhouse PsiCorps 2
+4625 killhouse USSR 2
+4640 killhouse ScorpionCell 2
+4640 killhouse PsiCorps 2
+4640 killhouse USSR 2
+4655 killhouse ScorpionCell 2
+4655 killhouse PsiCorps 2
+4655 killhouse USSR 2
+4670 killhouse ScorpionCell 2
+4670 killhouse PsiCorps 2
+4670 killhouse USSR 2
+4685 killhouse ScorpionCell 2
+4685 killhouse PsiCorps 2
+4685 killhouse USSR 2
+4700 kill ATESLA
+4700 kill NASAM
+4700 kill YAGGUN
+4700 kill CASAM
+4700 kill GAPILL
+4700 kill AEGIS
+4700 kill DEST
+4700 kill SQD
+4700 kill SLED
+4700 killhouse ScorpionCell 2
+4700 killhouse PsiCorps 2
+4700 killhouse USSR 2
+4715 killhouse ScorpionCell 2
+4715 killhouse PsiCorps 2
+4715 killhouse USSR 2
+4730 killhouse ScorpionCell 2
+4730 killhouse PsiCorps 2
+4730 killhouse USSR 2
+4745 killhouse ScorpionCell 2
+4745 killhouse PsiCorps 2
+4745 killhouse USSR 2
+4760 killhouse ScorpionCell 2
+4760 killhouse PsiCorps 2
+4760 killhouse USSR 2
+4775 killhouse ScorpionCell 2
+4775 killhouse PsiCorps 2
+4775 killhouse USSR 2
+4790 killhouse ScorpionCell 2
+4790 killhouse PsiCorps 2
+4790 killhouse USSR 2
+4800 kill ATESLA
+4800 kill NASAM
+4800 kill YAGGUN
+4800 kill CASAM
+4800 kill GAPILL
+4800 kill AEGIS
+4800 kill DEST
+4800 kill SQD
+4800 kill SLED
+4805 killhouse ScorpionCell 2
+4805 killhouse PsiCorps 2
+4805 killhouse USSR 2
+4820 killhouse ScorpionCell 2
+4820 killhouse PsiCorps 2
+4820 killhouse USSR 2
+4835 killhouse ScorpionCell 2
+4835 killhouse PsiCorps 2
+4835 killhouse USSR 2
+4850 killhouse ScorpionCell 2
+4850 killhouse PsiCorps 2
+4850 killhouse USSR 2
+4865 killhouse ScorpionCell 2
+4865 killhouse PsiCorps 2
+4865 killhouse USSR 2
+4880 killhouse ScorpionCell 2
+4880 killhouse PsiCorps 2
+4880 killhouse USSR 2
+4895 killhouse ScorpionCell 2
+4895 killhouse PsiCorps 2
+4895 killhouse USSR 2
+4900 kill ATESLA
+4900 kill NASAM
+4900 kill YAGGUN
+4900 kill CASAM
+4900 kill GAPILL
+4900 kill AEGIS
+4900 kill DEST
+4900 kill SQD
+4900 kill SLED
+4900 grantunit PRES 110 183
+4910 killhouse ScorpionCell 2
+4910 killhouse PsiCorps 2
+4910 killhouse USSR 2
+4925 killhouse ScorpionCell 2
+4925 killhouse PsiCorps 2
+4925 killhouse USSR 2
+4940 killhouse ScorpionCell 2
+4940 killhouse PsiCorps 2
+4940 killhouse USSR 2
+4950 spy PRES 108 181
+4955 killhouse ScorpionCell 2
+4955 killhouse PsiCorps 2
+4955 killhouse USSR 2
+4970 killhouse ScorpionCell 2
+4970 killhouse PsiCorps 2
+4970 killhouse USSR 2
+4985 killhouse ScorpionCell 2
+4985 killhouse PsiCorps 2
+4985 killhouse USSR 2
+5000 kill ATESLA
+5000 kill NASAM
+5000 kill YAGGUN
+5000 kill CASAM
+5000 kill GAPILL
+5000 kill AEGIS
+5000 kill DEST
+5000 kill SQD
+5000 kill SLED
+5000 killhouse ScorpionCell 2
+5000 killhouse PsiCorps 2
+5000 killhouse USSR 2
+5015 killhouse ScorpionCell 2
+5015 killhouse PsiCorps 2
+5015 killhouse USSR 2
+5030 killhouse ScorpionCell 2
+5030 killhouse PsiCorps 2
+5030 killhouse USSR 2
+5045 killhouse ScorpionCell 2
+5045 killhouse PsiCorps 2
+5045 killhouse USSR 2
+5060 killhouse ScorpionCell 2
+5060 killhouse PsiCorps 2
+5060 killhouse USSR 2
+5075 killhouse ScorpionCell 2
+5075 killhouse PsiCorps 2
+5075 killhouse USSR 2
+5090 killhouse ScorpionCell 2
+5090 killhouse PsiCorps 2
+5090 killhouse USSR 2
+5100 kill ATESLA
+5100 kill NASAM
+5100 kill YAGGUN
+5100 kill CASAM
+5100 kill GAPILL
+5100 kill AEGIS
+5100 kill DEST
+5100 kill SQD
+5100 kill SLED
+5105 killhouse ScorpionCell 2
+5105 killhouse PsiCorps 2
+5105 killhouse USSR 2
+5120 killhouse ScorpionCell 2
+5120 killhouse PsiCorps 2
+5120 killhouse USSR 2
+5135 killhouse ScorpionCell 2
+5135 killhouse PsiCorps 2
+5135 killhouse USSR 2
+5150 killhouse ScorpionCell 2
+5150 killhouse PsiCorps 2
+5150 killhouse USSR 2
+5165 killhouse ScorpionCell 2
+5165 killhouse PsiCorps 2
+5165 killhouse USSR 2
+5180 killhouse ScorpionCell 2
+5180 killhouse PsiCorps 2
+5180 killhouse USSR 2
+5195 killhouse ScorpionCell 2
+5195 killhouse PsiCorps 2
+5195 killhouse USSR 2
+5300 grantunit PRES 119 195
+5350 spy PRES 118 193
+5700 kill YAPSIS
+5700 kill YATECH
+5700 kill NACLON
+5700 kill HCRUIS
+5700 kill YAVULT
+5700 killhouse PsiCorps 1
+5750 kill HCRUIS
+5850 kill HCRUIS
+5950 kill HCRUIS
+6050 kill HCRUIS
+6150 kill HCRUIS
+6250 kill HCRUIS
+6350 kill HCRUIS
+6450 kill HCRUIS
+6550 kill HCRUIS
+6650 kill HCRUIS
+6750 kill HCRUIS
+6850 kill HCRUIS
+6950 kill HCRUIS
+7050 kill HCRUIS
+7150 kill HCRUIS
+7250 kill HCRUIS
+7350 kill HCRUIS
+7450 kill HCRUIS
+7550 kill HCRUIS
+7650 kill HCRUIS
+7750 kill HCRUIS
+7850 kill HCRUIS
+7950 kill HCRUIS
+8050 kill HCRUIS
+8150 kill HCRUIS
+8250 kill HCRUIS
+8350 kill HCRUIS
+8450 kill HCRUIS
+8550 kill HCRUIS
+8650 kill HCRUIS
+8750 kill HCRUIS
+8850 kill HCRUIS
+8950 kill HCRUIS
