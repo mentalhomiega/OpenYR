@@ -1,0 +1,77 @@
+; Mental Omega Epsilon A2 Lizard Brain [ELIZARD]: the player's win by a scripted play.
+; Forced: DebugInvulnerable (Europeans' Patriot SAMs and Guardian GIs kill the pods on the way, a prototype dies near 140,127), and the Europeans' Chrono Tanks (CHRTNK) destroyed as they appear (a temporal hit erases a prototype whatever DebugInvulnerable says). Not forced: the five prototypes drive themselves to the tunnel, the five arrival triggers, the objective and the win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script tests/autotest/mo-elizard-win.txt -Mods MentalOmega -Map ELIZARD.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 3560 by trigger 01000221 [WIN]/2. End Scenario.
+; ELIZARD (Epsilon A2, Lizard Brain): the five prototypes (Utopia, Basilisk, Tyrant, Opus, Colossus) start in the east and must come within 5 cells of waypoint 33 (17,83, the tunnel; the cell itself is impassable for the hover pod, so 20,83 is the target). Input unlocks at frame 450. Each arrival sets a local; all five give 01000173 and the win 01000221.
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+470 planmove UTOPIA 20 83
+470 planmove BASIL 20 83
+470 planmove SCAV 20 83
+470 planmove STNK 20 83
+470 planmove DEVO 20 83
+1100 kill CHRTNK
+1140 kill CHRTNK
+1180 kill CHRTNK
+1220 kill CHRTNK
+1260 kill CHRTNK
+1300 kill CHRTNK
+1340 kill CHRTNK
+1380 kill CHRTNK
+1420 kill CHRTNK
+1460 kill CHRTNK
+1500 kill CHRTNK
+1540 kill CHRTNK
+1580 kill CHRTNK
+1620 kill CHRTNK
+1660 kill CHRTNK
+1700 kill CHRTNK
+1740 kill CHRTNK
+1780 kill CHRTNK
+1820 kill CHRTNK
+1860 kill CHRTNK
+1900 kill CHRTNK
+1940 kill CHRTNK
+1980 kill CHRTNK
+2020 kill CHRTNK
+2060 kill CHRTNK
+2100 kill CHRTNK
+2140 kill CHRTNK
+2180 kill CHRTNK
+2220 kill CHRTNK
+2260 kill CHRTNK
+2300 kill CHRTNK
+2340 kill CHRTNK
+2380 kill CHRTNK
+2420 kill CHRTNK
+2460 kill CHRTNK
+2500 kill CHRTNK
+2540 kill CHRTNK
+2580 kill CHRTNK
+2620 kill CHRTNK
+2660 kill CHRTNK
+2700 kill CHRTNK
+2740 kill CHRTNK
+2780 kill CHRTNK
+2820 kill CHRTNK
+2860 kill CHRTNK
+2900 kill CHRTNK
+2940 kill CHRTNK
+2980 kill CHRTNK
+3020 kill CHRTNK
+3060 kill CHRTNK
+3100 kill CHRTNK
+3140 kill CHRTNK
+3180 kill CHRTNK
+3220 kill CHRTNK
+3260 kill CHRTNK
+3300 kill CHRTNK
+3340 kill CHRTNK
+3380 kill CHRTNK
+3420 kill CHRTNK
+3460 kill CHRTNK
+3500 kill CHRTNK
+3540 kill CHRTNK
+3560 waittrigger 01000221 1500
+3562 quit
