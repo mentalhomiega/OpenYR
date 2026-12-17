@@ -7550,14 +7550,17 @@ static void Typecounts_Step(StepType const &)
 }
 
 
-// capture <TypeID> x y: sends the player's objects of that type that are not already capturing into the structure on that cell.
+// capture <TypeID> x y [count]: sends the player's objects of that type that are not already capturing into the structure on that cell,
+// or only the first count of them, as a player who clicks the structure with one selected soldier does.
 static void Capture_Step(StepType const & step)
 {
+	int remaining = step.Words.size() > 5 ? std::atoi(step.Words[5].c_str()) : -1;
 	BuildingClass * building = Map[Cell(step.X, step.Y)].Cell_Building();
 	DebugString("AUTOTEST capture %s -> %s\n", step.Argument.c_str(), building != NULL ? building->Class->Name() : "(none)");
 	for (int index = 0; building != NULL && index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
-		if (techno->Is_Foot() && techno->House == PlayerPtr && !techno->IsInLimbo && techno->Get_Mission() != MISSION_CAPTURE && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+		if (remaining != 0 && techno->Is_Foot() && techno->House == PlayerPtr && !techno->IsInLimbo && techno->Get_Mission() != MISSION_CAPTURE && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+			remaining--;
 			techno->Assign_Mission(MISSION_CAPTURE);
 			techno->Assign_Destination(building);
 		}

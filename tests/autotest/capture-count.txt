@@ -1,0 +1,10 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent100 -Script src-agent100/tests/autotest/capture-count.txt -Mods MentalOmega -Map EMIGDAL.MAP -Campaign -Width 640 -Height 480 -Seconds 120 -Uncapped -Filter "AUTOTEST capture|AUTOTEST   where|Exception"
+; Needs the Mental Omega files in game\Mods\MentalOmega. The capture step takes an optional count: "capture INTRUDERX1 307 164 1" sends only
+; the first of the player's two Infiltrators to the Conductor (GACOND) on that cell, as a player does with one soldier selected.
+; Expected: "capture INTRUDERX1 -> GACOND", then one INTRUDERX1 on mission Capture and the other on Guard.
+1 detaillog 0
+5 own INTRUDERX1 283 124
+5 own INTRUDERX1 285 124
+20 capture INTRUDERX1 307 164 1
+40 where INTRUDERX1
+60 quit
