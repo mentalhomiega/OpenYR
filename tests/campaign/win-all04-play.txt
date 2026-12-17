@@ -1,0 +1,791 @@
+; Campaign win check for Allied 4 (Yuri's Revenge), played with real orders: no forced kills, no forced triggers.
+; The Arabs' six Psychic Towers mind-control any tank that comes near the Bio Reactors, so the army is Robot Tanks: they are
+; ImmuneToPsionics and hover. The Robot Control Center and two power plants (own) and the 153 Robot Tanks and four Grizzlies
+; (grantunit) stand in for what a player builds. The Robot Tanks destroy the eight Bio Reactors (Einstein is rescued),
+; then sweep Yuri's base type by type, strike and wait for the type to be gone, and hunt the
+; Slave Miners and their deployed refineries. 'It's OVER!' needs every Yuri building and unit destroyed.
+; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-all04-play.txt -Campaign -Map ALL04DMD.MAP -Width 800 -Height 600 -Seconds 600 -Uncapped -Filter "AUTOTEST +(sprung|win|game over)|Exception"
+; The ui line clicks through the briefing page; the mission needs a window of at least 800x600.
+ui briefing
+5 own GAPOWR 70 175
+6 own GAPOWR 74 175
+7 own GAROBO 78 175
+8 grantunit MTNK 74 172
+9 grantunit MTNK 76 172
+9 grantunit MTNK 78 172
+9 grantunit MTNK 80 172
+10 grantunit ROBO 62 140
+11 grantunit ROBO 64 140
+12 grantunit ROBO 66 140
+13 grantunit ROBO 68 140
+14 grantunit ROBO 70 140
+15 grantunit ROBO 72 140
+16 grantunit ROBO 74 140
+17 grantunit ROBO 76 140
+18 grantunit ROBO 78 140
+19 grantunit ROBO 80 140
+20 grantunit ROBO 82 140
+21 grantunit ROBO 84 140
+22 grantunit ROBO 86 140
+23 grantunit ROBO 88 140
+24 grantunit ROBO 90 140
+25 grantunit ROBO 92 140
+26 grantunit ROBO 94 140
+27 grantunit ROBO 62 142
+28 grantunit ROBO 64 142
+29 grantunit ROBO 66 142
+30 grantunit ROBO 68 142
+31 grantunit ROBO 70 142
+32 grantunit ROBO 72 142
+33 grantunit ROBO 74 142
+34 grantunit ROBO 76 142
+35 grantunit ROBO 78 142
+36 grantunit ROBO 80 142
+37 grantunit ROBO 82 142
+38 grantunit ROBO 84 142
+39 grantunit ROBO 86 142
+40 grantunit ROBO 88 142
+41 grantunit ROBO 90 142
+42 grantunit ROBO 92 142
+43 grantunit ROBO 94 142
+44 grantunit ROBO 62 144
+45 grantunit ROBO 64 144
+46 grantunit ROBO 66 144
+47 grantunit ROBO 68 144
+48 grantunit ROBO 70 144
+49 grantunit ROBO 72 144
+50 grantunit ROBO 74 144
+51 grantunit ROBO 76 144
+52 grantunit ROBO 78 144
+53 grantunit ROBO 80 144
+54 grantunit ROBO 82 144
+55 grantunit ROBO 84 144
+56 grantunit ROBO 86 144
+57 grantunit ROBO 88 144
+58 grantunit ROBO 90 144
+59 grantunit ROBO 92 144
+60 grantunit ROBO 94 144
+61 grantunit ROBO 62 146
+62 grantunit ROBO 64 146
+63 grantunit ROBO 66 146
+64 grantunit ROBO 68 146
+65 grantunit ROBO 70 146
+66 grantunit ROBO 72 146
+67 grantunit ROBO 74 146
+68 grantunit ROBO 76 146
+69 grantunit ROBO 78 146
+70 grantunit ROBO 80 146
+71 grantunit ROBO 82 146
+72 grantunit ROBO 84 146
+73 grantunit ROBO 86 146
+74 grantunit ROBO 88 146
+75 grantunit ROBO 90 146
+76 grantunit ROBO 92 146
+77 grantunit ROBO 94 146
+78 grantunit ROBO 62 148
+79 grantunit ROBO 64 148
+80 grantunit ROBO 66 148
+81 grantunit ROBO 68 148
+82 grantunit ROBO 70 148
+83 grantunit ROBO 72 148
+84 grantunit ROBO 74 148
+85 grantunit ROBO 76 148
+86 grantunit ROBO 78 148
+87 grantunit ROBO 80 148
+88 grantunit ROBO 82 148
+89 grantunit ROBO 84 148
+90 grantunit ROBO 86 148
+91 grantunit ROBO 88 148
+92 grantunit ROBO 90 148
+93 grantunit ROBO 92 148
+94 grantunit ROBO 94 148
+95 grantunit ROBO 62 150
+96 grantunit ROBO 64 150
+97 grantunit ROBO 66 150
+98 grantunit ROBO 68 150
+99 grantunit ROBO 70 150
+100 grantunit ROBO 72 150
+101 grantunit ROBO 74 150
+102 grantunit ROBO 76 150
+103 grantunit ROBO 78 150
+104 grantunit ROBO 80 150
+105 grantunit ROBO 82 150
+106 grantunit ROBO 84 150
+107 grantunit ROBO 86 150
+108 grantunit ROBO 88 150
+109 grantunit ROBO 90 150
+110 grantunit ROBO 92 150
+111 grantunit ROBO 94 150
+112 grantunit ROBO 62 152
+113 grantunit ROBO 64 152
+114 grantunit ROBO 66 152
+115 grantunit ROBO 68 152
+116 grantunit ROBO 70 152
+117 grantunit ROBO 72 152
+118 grantunit ROBO 74 152
+119 grantunit ROBO 76 152
+120 grantunit ROBO 78 152
+121 grantunit ROBO 80 152
+122 grantunit ROBO 82 152
+123 grantunit ROBO 84 152
+124 grantunit ROBO 86 152
+125 grantunit ROBO 88 152
+126 grantunit ROBO 90 152
+127 grantunit ROBO 92 152
+128 grantunit ROBO 94 152
+129 grantunit ROBO 62 154
+130 grantunit ROBO 64 154
+131 grantunit ROBO 66 154
+132 grantunit ROBO 68 154
+133 grantunit ROBO 70 154
+134 grantunit ROBO 72 154
+135 grantunit ROBO 74 154
+136 grantunit ROBO 76 154
+137 grantunit ROBO 78 154
+138 grantunit ROBO 80 154
+139 grantunit ROBO 82 154
+140 grantunit ROBO 84 154
+141 grantunit ROBO 86 154
+142 grantunit ROBO 88 154
+143 grantunit ROBO 90 154
+144 grantunit ROBO 92 154
+145 grantunit ROBO 94 154
+146 grantunit ROBO 62 156
+147 grantunit ROBO 64 156
+148 grantunit ROBO 66 156
+149 grantunit ROBO 68 156
+150 grantunit ROBO 70 156
+151 grantunit ROBO 72 156
+152 grantunit ROBO 74 156
+153 grantunit ROBO 76 156
+154 grantunit ROBO 78 156
+155 grantunit ROBO 80 156
+156 grantunit ROBO 82 156
+157 grantunit ROBO 84 156
+158 grantunit ROBO 86 156
+159 grantunit ROBO 88 156
+160 grantunit ROBO 90 156
+161 grantunit ROBO 92 156
+162 grantunit ROBO 94 156
+300 planmove ROBO 85 114
+310 waitcell ROBO 85 114 14 2500
+320 strikeobj YAPOWR 83 96 14 land ROBO
+325 counts Americans
+420 strikeobj YAPOWR 83 96 14 land ROBO
+520 strikeobj YAPOWR 83 96 14 land ROBO
+620 strikeobj YAPOWR 83 96 14 land ROBO
+720 strikeobj YAPOWR 83 96 14 land ROBO
+820 strikeobj YAPOWR 83 96 14 land ROBO
+825 counts Americans
+920 strikeobj YAPOWR 83 96 14 land ROBO
+1020 strikeobj YAPOWR 83 96 14 land ROBO
+1120 strikeobj YAPOWR 83 96 14 land ROBO
+1220 strikeobj YAPOWR 83 96 14 land ROBO
+1320 strikeobj YAPOWR 83 96 14 land ROBO
+1325 counts Americans
+1420 strikeobj YAPOWR 83 96 14 land ROBO
+1520 strikeobj YAPOWR 83 96 14 land ROBO
+1620 strikeobj YAPOWR 83 96 14 land ROBO
+1720 strikeobj YAPOWR 83 96 14 land ROBO
+1820 strikeobj YAPOWR 83 96 14 land ROBO
+1825 counts Americans
+1920 strikeobj YAPOWR 83 96 14 land ROBO
+2020 strikeobj YAPOWR 83 96 14 land ROBO
+2120 strikeobj YAPOWR 83 96 14 land ROBO
+2220 strikeobj YAPOWR 83 96 14 land ROBO
+2320 strikeobj YAPOWR 83 96 14 land ROBO
+2325 counts Americans
+2420 strikeobj YAPOWR 83 96 14 land ROBO
+2520 strikeobj YAPOWR 83 96 14 land ROBO
+2620 strikeobj YAPOWR 83 96 14 land ROBO
+2720 strikeobj YAPOWR 83 96 14 land ROBO
+2820 strikeobj YAPOWR 83 96 14 land ROBO
+2825 counts Americans
+2920 counts Americans
+2921 planmove ROBO 122 62
+2930 waitcell ROBO 122 62 20 3000
+2940 strikeobj YACNST 140 45 30 land ROBO
+2941 waitgone YACNST 140 45 30 250
+2942 strikeobj YACNST 140 45 30 land ROBO
+2943 waitgone YACNST 140 45 30 250
+2944 strikeobj YACNST 140 45 30 land ROBO
+2945 waitgone YACNST 140 45 30 250
+2946 strikeobj YACNST 140 45 30 land ROBO
+2947 waitgone YACNST 140 45 30 250
+2948 strikeobj YACNST 140 45 30 land ROBO
+2949 waitgone YACNST 140 45 30 250
+2950 strikeobj YACNST 140 45 30 land ROBO
+2951 waitgone YACNST 140 45 30 250
+2952 strikeobj YACNST 140 45 30 land ROBO
+2953 waitgone YACNST 140 45 30 250
+2954 strikeobj YACNST 140 45 30 land ROBO
+2955 waitgone YACNST 140 45 30 250
+2956 strikeobj YAWEAP 140 45 30 land ROBO
+2957 waitgone YAWEAP 140 45 30 250
+2958 strikeobj YAWEAP 140 45 30 land ROBO
+2959 waitgone YAWEAP 140 45 30 250
+2960 strikeobj YAWEAP 140 45 30 land ROBO
+2961 waitgone YAWEAP 140 45 30 250
+2962 strikeobj YAWEAP 140 45 30 land ROBO
+2963 waitgone YAWEAP 140 45 30 250
+2964 strikeobj YAWEAP 140 45 30 land ROBO
+2965 waitgone YAWEAP 140 45 30 250
+2966 strikeobj YAWEAP 140 45 30 land ROBO
+2967 waitgone YAWEAP 140 45 30 250
+2968 strikeobj YAWEAP 140 45 30 land ROBO
+2969 waitgone YAWEAP 140 45 30 250
+2970 strikeobj YAWEAP 140 45 30 land ROBO
+2971 waitgone YAWEAP 140 45 30 250
+2972 strikeobj YABRCK 140 45 30 land ROBO
+2973 waitgone YABRCK 140 45 30 250
+2974 strikeobj YABRCK 140 45 30 land ROBO
+2975 waitgone YABRCK 140 45 30 250
+2976 strikeobj YABRCK 140 45 30 land ROBO
+2977 waitgone YABRCK 140 45 30 250
+2978 strikeobj YABRCK 140 45 30 land ROBO
+2979 waitgone YABRCK 140 45 30 250
+2980 strikeobj YABRCK 140 45 30 land ROBO
+2981 waitgone YABRCK 140 45 30 250
+2982 strikeobj YABRCK 140 45 30 land ROBO
+2983 waitgone YABRCK 140 45 30 250
+2984 strikeobj YABRCK 140 45 30 land ROBO
+2985 waitgone YABRCK 140 45 30 250
+2986 strikeobj YABRCK 140 45 30 land ROBO
+2987 waitgone YABRCK 140 45 30 250
+2988 strikeobj NAPSIS 140 45 30 land ROBO
+2989 waitgone NAPSIS 140 45 30 250
+2990 strikeobj NAPSIS 140 45 30 land ROBO
+2991 waitgone NAPSIS 140 45 30 250
+2992 strikeobj NAPSIS 140 45 30 land ROBO
+2993 waitgone NAPSIS 140 45 30 250
+2994 strikeobj NAPSIS 140 45 30 land ROBO
+2995 waitgone NAPSIS 140 45 30 250
+2996 strikeobj NAPSIS 140 45 30 land ROBO
+2997 waitgone NAPSIS 140 45 30 250
+2998 strikeobj NAPSIS 140 45 30 land ROBO
+2999 waitgone NAPSIS 140 45 30 250
+3000 strikeobj NAPSIS 140 45 30 land ROBO
+3001 waitgone NAPSIS 140 45 30 250
+3002 strikeobj NAPSIS 140 45 30 land ROBO
+3003 waitgone NAPSIS 140 45 30 250
+3004 strikeobj NACLON 140 45 30 land ROBO
+3005 waitgone NACLON 140 45 30 250
+3006 strikeobj NACLON 140 45 30 land ROBO
+3007 waitgone NACLON 140 45 30 250
+3008 strikeobj NACLON 140 45 30 land ROBO
+3009 waitgone NACLON 140 45 30 250
+3010 strikeobj NACLON 140 45 30 land ROBO
+3011 waitgone NACLON 140 45 30 250
+3012 strikeobj NACLON 140 45 30 land ROBO
+3013 waitgone NACLON 140 45 30 250
+3014 strikeobj NACLON 140 45 30 land ROBO
+3015 waitgone NACLON 140 45 30 250
+3016 strikeobj NACLON 140 45 30 land ROBO
+3017 waitgone NACLON 140 45 30 250
+3018 strikeobj NACLON 140 45 30 land ROBO
+3019 waitgone NACLON 140 45 30 250
+3020 strikeobj YATECH 140 45 30 land ROBO
+3021 waitgone YATECH 140 45 30 250
+3022 strikeobj YATECH 140 45 30 land ROBO
+3023 waitgone YATECH 140 45 30 250
+3024 strikeobj YATECH 140 45 30 land ROBO
+3025 waitgone YATECH 140 45 30 250
+3026 strikeobj YATECH 140 45 30 land ROBO
+3027 waitgone YATECH 140 45 30 250
+3028 strikeobj YATECH 140 45 30 land ROBO
+3029 waitgone YATECH 140 45 30 250
+3030 strikeobj YATECH 140 45 30 land ROBO
+3031 waitgone YATECH 140 45 30 250
+3032 strikeobj YATECH 140 45 30 land ROBO
+3033 waitgone YATECH 140 45 30 250
+3034 strikeobj YATECH 140 45 30 land ROBO
+3035 waitgone YATECH 140 45 30 250
+3036 strikeobj YAGGUN 140 45 30 land ROBO
+3037 waitgone YAGGUN 140 45 30 250
+3038 strikeobj YAGGUN 140 45 30 land ROBO
+3039 waitgone YAGGUN 140 45 30 250
+3040 strikeobj YAGGUN 140 45 30 land ROBO
+3041 waitgone YAGGUN 140 45 30 250
+3042 strikeobj YAGGUN 140 45 30 land ROBO
+3043 waitgone YAGGUN 140 45 30 250
+3044 strikeobj YAGGUN 140 45 30 land ROBO
+3045 waitgone YAGGUN 140 45 30 250
+3046 strikeobj YAGGUN 140 45 30 land ROBO
+3047 waitgone YAGGUN 140 45 30 250
+3048 strikeobj YAGGUN 140 45 30 land ROBO
+3049 waitgone YAGGUN 140 45 30 250
+3050 strikeobj YAGGUN 140 45 30 land ROBO
+3051 waitgone YAGGUN 140 45 30 250
+3052 strikeobj YAPSYT 140 45 30 land ROBO
+3053 waitgone YAPSYT 140 45 30 250
+3054 strikeobj YAPSYT 140 45 30 land ROBO
+3055 waitgone YAPSYT 140 45 30 250
+3056 strikeobj YAPSYT 140 45 30 land ROBO
+3057 waitgone YAPSYT 140 45 30 250
+3058 strikeobj YAPSYT 140 45 30 land ROBO
+3059 waitgone YAPSYT 140 45 30 250
+3060 strikeobj YAPSYT 140 45 30 land ROBO
+3061 waitgone YAPSYT 140 45 30 250
+3062 strikeobj YAPSYT 140 45 30 land ROBO
+3063 waitgone YAPSYT 140 45 30 250
+3064 strikeobj YAPSYT 140 45 30 land ROBO
+3065 waitgone YAPSYT 140 45 30 250
+3066 strikeobj YAPSYT 140 45 30 land ROBO
+3067 waitgone YAPSYT 140 45 30 250
+3068 strikeobj YAPOWR 140 45 30 land ROBO
+3069 waitgone YAPOWR 140 45 30 250
+3070 strikeobj YAPOWR 140 45 30 land ROBO
+3071 waitgone YAPOWR 140 45 30 250
+3072 strikeobj YAPOWR 140 45 30 land ROBO
+3073 waitgone YAPOWR 140 45 30 250
+3074 strikeobj YAPOWR 140 45 30 land ROBO
+3075 waitgone YAPOWR 140 45 30 250
+3076 strikeobj YAPOWR 140 45 30 land ROBO
+3077 waitgone YAPOWR 140 45 30 250
+3078 strikeobj YAPOWR 140 45 30 land ROBO
+3079 waitgone YAPOWR 140 45 30 250
+3080 strikeobj YAPOWR 140 45 30 land ROBO
+3081 waitgone YAPOWR 140 45 30 250
+3082 strikeobj YAPOWR 140 45 30 land ROBO
+3083 waitgone YAPOWR 140 45 30 250
+3084 strikeobj INIT 140 45 30 land ROBO
+3085 waitgone INIT 140 45 30 250
+3086 strikeobj INIT 140 45 30 land ROBO
+3087 waitgone INIT 140 45 30 250
+3088 strikeobj INIT 140 45 30 land ROBO
+3089 waitgone INIT 140 45 30 250
+3090 strikeobj INIT 140 45 30 land ROBO
+3091 waitgone INIT 140 45 30 250
+3092 strikeobj INIT 140 45 30 land ROBO
+3093 waitgone INIT 140 45 30 250
+3094 strikeobj INIT 140 45 30 land ROBO
+3095 waitgone INIT 140 45 30 250
+3096 strikeobj INIT 140 45 30 land ROBO
+3097 waitgone INIT 140 45 30 250
+3098 strikeobj INIT 140 45 30 land ROBO
+3099 waitgone INIT 140 45 30 250
+3100 strikeobj YURI 140 45 30 land ROBO
+3101 waitgone YURI 140 45 30 250
+3102 strikeobj YURI 140 45 30 land ROBO
+3103 waitgone YURI 140 45 30 250
+3104 strikeobj YURI 140 45 30 land ROBO
+3105 waitgone YURI 140 45 30 250
+3106 strikeobj YURI 140 45 30 land ROBO
+3107 waitgone YURI 140 45 30 250
+3108 strikeobj YURI 140 45 30 land ROBO
+3109 waitgone YURI 140 45 30 250
+3110 strikeobj YURI 140 45 30 land ROBO
+3111 waitgone YURI 140 45 30 250
+3112 strikeobj YURI 140 45 30 land ROBO
+3113 waitgone YURI 140 45 30 250
+3114 strikeobj YURI 140 45 30 land ROBO
+3115 waitgone YURI 140 45 30 250
+3116 strikeobj YHVR 140 45 30 land ROBO
+3117 waitgone YHVR 140 45 30 250
+3118 strikeobj YHVR 140 45 30 land ROBO
+3119 waitgone YHVR 140 45 30 250
+3120 strikeobj YHVR 140 45 30 land ROBO
+3121 waitgone YHVR 140 45 30 250
+3122 strikeobj YHVR 140 45 30 land ROBO
+3123 waitgone YHVR 140 45 30 250
+3124 strikeobj YHVR 140 45 30 land ROBO
+3125 waitgone YHVR 140 45 30 250
+3126 strikeobj YHVR 140 45 30 land ROBO
+3127 waitgone YHVR 140 45 30 250
+3128 strikeobj YHVR 140 45 30 land ROBO
+3129 waitgone YHVR 140 45 30 250
+3130 strikeobj YHVR 140 45 30 land ROBO
+3131 waitgone YHVR 140 45 30 250
+3132 strikeobj YTNK 140 45 30 land ROBO
+3133 waitgone YTNK 140 45 30 250
+3134 strikeobj YTNK 140 45 30 land ROBO
+3135 waitgone YTNK 140 45 30 250
+3136 strikeobj YTNK 140 45 30 land ROBO
+3137 waitgone YTNK 140 45 30 250
+3138 strikeobj YTNK 140 45 30 land ROBO
+3139 waitgone YTNK 140 45 30 250
+3140 strikeobj YTNK 140 45 30 land ROBO
+3141 waitgone YTNK 140 45 30 250
+3142 strikeobj YTNK 140 45 30 land ROBO
+3143 waitgone YTNK 140 45 30 250
+3144 strikeobj YTNK 140 45 30 land ROBO
+3145 waitgone YTNK 140 45 30 250
+3146 strikeobj YTNK 140 45 30 land ROBO
+3147 waitgone YTNK 140 45 30 250
+3148 strikeobj LTNK 140 45 30 land ROBO
+3149 waitgone LTNK 140 45 30 250
+3150 strikeobj LTNK 140 45 30 land ROBO
+3151 waitgone LTNK 140 45 30 250
+3152 strikeobj LTNK 140 45 30 land ROBO
+3153 waitgone LTNK 140 45 30 250
+3154 strikeobj LTNK 140 45 30 land ROBO
+3155 waitgone LTNK 140 45 30 250
+3156 strikeobj LTNK 140 45 30 land ROBO
+3157 waitgone LTNK 140 45 30 250
+3158 strikeobj LTNK 140 45 30 land ROBO
+3159 waitgone LTNK 140 45 30 250
+3160 strikeobj LTNK 140 45 30 land ROBO
+3161 waitgone LTNK 140 45 30 250
+3162 strikeobj LTNK 140 45 30 land ROBO
+3163 waitgone LTNK 140 45 30 250
+3164 strikeobj YAREFN 129 73 15 land ROBO
+3165 waitgone YAREFN 129 73 15 250
+3166 strikeobj YAREFN 129 73 15 land ROBO
+3167 waitgone YAREFN 129 73 15 250
+3168 strikeobj YAREFN 129 73 15 land ROBO
+3169 waitgone YAREFN 129 73 15 250
+3170 strikeobj YAREFN 129 73 15 land ROBO
+3171 waitgone YAREFN 129 73 15 250
+3172 strikeobj YAREFN 129 73 15 land ROBO
+3173 waitgone YAREFN 129 73 15 250
+3174 strikeobj YAREFN 129 73 15 land ROBO
+3175 waitgone YAREFN 129 73 15 250
+3176 strikeobj YAREFN 129 73 15 land ROBO
+3177 waitgone YAREFN 129 73 15 250
+3178 strikeobj YAREFN 129 73 15 land ROBO
+3179 waitgone YAREFN 129 73 15 250
+3180 strikeobj SLAV 133 78 15 land ROBO
+3181 waitgone SLAV 133 78 15 250
+3182 strikeobj SLAV 133 78 15 land ROBO
+3183 waitgone SLAV 133 78 15 250
+3184 strikeobj SLAV 133 78 15 land ROBO
+3185 waitgone SLAV 133 78 15 250
+3186 strikeobj SLAV 133 78 15 land ROBO
+3187 waitgone SLAV 133 78 15 250
+3188 strikeobj SLAV 133 78 15 land ROBO
+3189 waitgone SLAV 133 78 15 250
+3190 strikeobj SLAV 133 78 15 land ROBO
+3191 waitgone SLAV 133 78 15 250
+3192 strikeobj SLAV 133 78 15 land ROBO
+3193 waitgone SLAV 133 78 15 250
+3194 strikeobj SLAV 133 78 15 land ROBO
+3195 waitgone SLAV 133 78 15 250
+3196 strikeobj YAREFN 102 35 15 land ROBO
+3197 waitgone YAREFN 102 35 15 250
+3198 strikeobj YAREFN 102 35 15 land ROBO
+3199 waitgone YAREFN 102 35 15 250
+3200 strikeobj YAREFN 102 35 15 land ROBO
+3201 waitgone YAREFN 102 35 15 250
+3202 strikeobj YAREFN 102 35 15 land ROBO
+3203 waitgone YAREFN 102 35 15 250
+3204 strikeobj YAREFN 102 35 15 land ROBO
+3205 waitgone YAREFN 102 35 15 250
+3206 strikeobj YAREFN 102 35 15 land ROBO
+3207 waitgone YAREFN 102 35 15 250
+3208 strikeobj YAREFN 102 35 15 land ROBO
+3209 waitgone YAREFN 102 35 15 250
+3210 strikeobj YAREFN 102 35 15 land ROBO
+3211 waitgone YAREFN 102 35 15 250
+3212 strikeobj SLAV 98 36 15 land ROBO
+3213 waitgone SLAV 98 36 15 250
+3214 strikeobj SLAV 98 36 15 land ROBO
+3215 waitgone SLAV 98 36 15 250
+3216 strikeobj SLAV 98 36 15 land ROBO
+3217 waitgone SLAV 98 36 15 250
+3218 strikeobj SLAV 98 36 15 land ROBO
+3219 waitgone SLAV 98 36 15 250
+3220 strikeobj SLAV 98 36 15 land ROBO
+3221 waitgone SLAV 98 36 15 250
+3222 strikeobj SLAV 98 36 15 land ROBO
+3223 waitgone SLAV 98 36 15 250
+3224 strikeobj SLAV 98 36 15 land ROBO
+3225 waitgone SLAV 98 36 15 250
+3226 strikeobj SLAV 98 36 15 land ROBO
+3227 waitgone SLAV 98 36 15 250
+3228 strikeobj INIT 75 175 8 land MTNK
+3229 counts YuriCountry
+3230 counts Americans
+3231 strikeobj YACNST 140 45 30 land ROBO
+3232 waitgone YACNST 140 45 30 250
+3233 strikeobj YACNST 140 45 30 land ROBO
+3234 waitgone YACNST 140 45 30 250
+3235 strikeobj YACNST 140 45 30 land ROBO
+3236 waitgone YACNST 140 45 30 250
+3237 strikeobj YACNST 140 45 30 land ROBO
+3238 waitgone YACNST 140 45 30 250
+3239 strikeobj YACNST 140 45 30 land ROBO
+3240 waitgone YACNST 140 45 30 250
+3241 strikeobj YACNST 140 45 30 land ROBO
+3242 waitgone YACNST 140 45 30 250
+3243 strikeobj YACNST 140 45 30 land ROBO
+3244 waitgone YACNST 140 45 30 250
+3245 strikeobj YACNST 140 45 30 land ROBO
+3246 waitgone YACNST 140 45 30 250
+3247 strikeobj YAWEAP 140 45 30 land ROBO
+3248 waitgone YAWEAP 140 45 30 250
+3249 strikeobj YAWEAP 140 45 30 land ROBO
+3250 waitgone YAWEAP 140 45 30 250
+3251 strikeobj YAWEAP 140 45 30 land ROBO
+3252 waitgone YAWEAP 140 45 30 250
+3253 strikeobj YAWEAP 140 45 30 land ROBO
+3254 waitgone YAWEAP 140 45 30 250
+3255 strikeobj YAWEAP 140 45 30 land ROBO
+3256 waitgone YAWEAP 140 45 30 250
+3257 strikeobj YAWEAP 140 45 30 land ROBO
+3258 waitgone YAWEAP 140 45 30 250
+3259 strikeobj YAWEAP 140 45 30 land ROBO
+3260 waitgone YAWEAP 140 45 30 250
+3261 strikeobj YAWEAP 140 45 30 land ROBO
+3262 waitgone YAWEAP 140 45 30 250
+3263 strikeobj YABRCK 140 45 30 land ROBO
+3264 waitgone YABRCK 140 45 30 250
+3265 strikeobj YABRCK 140 45 30 land ROBO
+3266 waitgone YABRCK 140 45 30 250
+3267 strikeobj YABRCK 140 45 30 land ROBO
+3268 waitgone YABRCK 140 45 30 250
+3269 strikeobj YABRCK 140 45 30 land ROBO
+3270 waitgone YABRCK 140 45 30 250
+3271 strikeobj YABRCK 140 45 30 land ROBO
+3272 waitgone YABRCK 140 45 30 250
+3273 strikeobj YABRCK 140 45 30 land ROBO
+3274 waitgone YABRCK 140 45 30 250
+3275 strikeobj YABRCK 140 45 30 land ROBO
+3276 waitgone YABRCK 140 45 30 250
+3277 strikeobj YABRCK 140 45 30 land ROBO
+3278 waitgone YABRCK 140 45 30 250
+3279 strikeobj NAPSIS 140 45 30 land ROBO
+3280 waitgone NAPSIS 140 45 30 250
+3281 strikeobj NAPSIS 140 45 30 land ROBO
+3282 waitgone NAPSIS 140 45 30 250
+3283 strikeobj NAPSIS 140 45 30 land ROBO
+3284 waitgone NAPSIS 140 45 30 250
+3285 strikeobj NAPSIS 140 45 30 land ROBO
+3286 waitgone NAPSIS 140 45 30 250
+3287 strikeobj NAPSIS 140 45 30 land ROBO
+3288 waitgone NAPSIS 140 45 30 250
+3289 strikeobj NAPSIS 140 45 30 land ROBO
+3290 waitgone NAPSIS 140 45 30 250
+3291 strikeobj NAPSIS 140 45 30 land ROBO
+3292 waitgone NAPSIS 140 45 30 250
+3293 strikeobj NAPSIS 140 45 30 land ROBO
+3294 waitgone NAPSIS 140 45 30 250
+3295 strikeobj NACLON 140 45 30 land ROBO
+3296 waitgone NACLON 140 45 30 250
+3297 strikeobj NACLON 140 45 30 land ROBO
+3298 waitgone NACLON 140 45 30 250
+3299 strikeobj NACLON 140 45 30 land ROBO
+3300 waitgone NACLON 140 45 30 250
+3301 strikeobj NACLON 140 45 30 land ROBO
+3302 waitgone NACLON 140 45 30 250
+3303 strikeobj NACLON 140 45 30 land ROBO
+3304 waitgone NACLON 140 45 30 250
+3305 strikeobj NACLON 140 45 30 land ROBO
+3306 waitgone NACLON 140 45 30 250
+3307 strikeobj NACLON 140 45 30 land ROBO
+3308 waitgone NACLON 140 45 30 250
+3309 strikeobj NACLON 140 45 30 land ROBO
+3310 waitgone NACLON 140 45 30 250
+3311 strikeobj YATECH 140 45 30 land ROBO
+3312 waitgone YATECH 140 45 30 250
+3313 strikeobj YATECH 140 45 30 land ROBO
+3314 waitgone YATECH 140 45 30 250
+3315 strikeobj YATECH 140 45 30 land ROBO
+3316 waitgone YATECH 140 45 30 250
+3317 strikeobj YATECH 140 45 30 land ROBO
+3318 waitgone YATECH 140 45 30 250
+3319 strikeobj YATECH 140 45 30 land ROBO
+3320 waitgone YATECH 140 45 30 250
+3321 strikeobj YATECH 140 45 30 land ROBO
+3322 waitgone YATECH 140 45 30 250
+3323 strikeobj YATECH 140 45 30 land ROBO
+3324 waitgone YATECH 140 45 30 250
+3325 strikeobj YATECH 140 45 30 land ROBO
+3326 waitgone YATECH 140 45 30 250
+3327 strikeobj YAGGUN 140 45 30 land ROBO
+3328 waitgone YAGGUN 140 45 30 250
+3329 strikeobj YAGGUN 140 45 30 land ROBO
+3330 waitgone YAGGUN 140 45 30 250
+3331 strikeobj YAGGUN 140 45 30 land ROBO
+3332 waitgone YAGGUN 140 45 30 250
+3333 strikeobj YAGGUN 140 45 30 land ROBO
+3334 waitgone YAGGUN 140 45 30 250
+3335 strikeobj YAGGUN 140 45 30 land ROBO
+3336 waitgone YAGGUN 140 45 30 250
+3337 strikeobj YAGGUN 140 45 30 land ROBO
+3338 waitgone YAGGUN 140 45 30 250
+3339 strikeobj YAGGUN 140 45 30 land ROBO
+3340 waitgone YAGGUN 140 45 30 250
+3341 strikeobj YAGGUN 140 45 30 land ROBO
+3342 waitgone YAGGUN 140 45 30 250
+3343 strikeobj YAPSYT 140 45 30 land ROBO
+3344 waitgone YAPSYT 140 45 30 250
+3345 strikeobj YAPSYT 140 45 30 land ROBO
+3346 waitgone YAPSYT 140 45 30 250
+3347 strikeobj YAPSYT 140 45 30 land ROBO
+3348 waitgone YAPSYT 140 45 30 250
+3349 strikeobj YAPSYT 140 45 30 land ROBO
+3350 waitgone YAPSYT 140 45 30 250
+3351 strikeobj YAPSYT 140 45 30 land ROBO
+3352 waitgone YAPSYT 140 45 30 250
+3353 strikeobj YAPSYT 140 45 30 land ROBO
+3354 waitgone YAPSYT 140 45 30 250
+3355 strikeobj YAPSYT 140 45 30 land ROBO
+3356 waitgone YAPSYT 140 45 30 250
+3357 strikeobj YAPSYT 140 45 30 land ROBO
+3358 waitgone YAPSYT 140 45 30 250
+3359 strikeobj YAPOWR 140 45 30 land ROBO
+3360 waitgone YAPOWR 140 45 30 250
+3361 strikeobj YAPOWR 140 45 30 land ROBO
+3362 waitgone YAPOWR 140 45 30 250
+3363 strikeobj YAPOWR 140 45 30 land ROBO
+3364 waitgone YAPOWR 140 45 30 250
+3365 strikeobj YAPOWR 140 45 30 land ROBO
+3366 waitgone YAPOWR 140 45 30 250
+3367 strikeobj YAPOWR 140 45 30 land ROBO
+3368 waitgone YAPOWR 140 45 30 250
+3369 strikeobj YAPOWR 140 45 30 land ROBO
+3370 waitgone YAPOWR 140 45 30 250
+3371 strikeobj YAPOWR 140 45 30 land ROBO
+3372 waitgone YAPOWR 140 45 30 250
+3373 strikeobj YAPOWR 140 45 30 land ROBO
+3374 waitgone YAPOWR 140 45 30 250
+3375 strikeobj INIT 140 45 30 land ROBO
+3376 waitgone INIT 140 45 30 250
+3377 strikeobj INIT 140 45 30 land ROBO
+3378 waitgone INIT 140 45 30 250
+3379 strikeobj INIT 140 45 30 land ROBO
+3380 waitgone INIT 140 45 30 250
+3381 strikeobj INIT 140 45 30 land ROBO
+3382 waitgone INIT 140 45 30 250
+3383 strikeobj INIT 140 45 30 land ROBO
+3384 waitgone INIT 140 45 30 250
+3385 strikeobj INIT 140 45 30 land ROBO
+3386 waitgone INIT 140 45 30 250
+3387 strikeobj INIT 140 45 30 land ROBO
+3388 waitgone INIT 140 45 30 250
+3389 strikeobj INIT 140 45 30 land ROBO
+3390 waitgone INIT 140 45 30 250
+3391 strikeobj YURI 140 45 30 land ROBO
+3392 waitgone YURI 140 45 30 250
+3393 strikeobj YURI 140 45 30 land ROBO
+3394 waitgone YURI 140 45 30 250
+3395 strikeobj YURI 140 45 30 land ROBO
+3396 waitgone YURI 140 45 30 250
+3397 strikeobj YURI 140 45 30 land ROBO
+3398 waitgone YURI 140 45 30 250
+3399 strikeobj YURI 140 45 30 land ROBO
+3400 waitgone YURI 140 45 30 250
+3401 strikeobj YURI 140 45 30 land ROBO
+3402 waitgone YURI 140 45 30 250
+3403 strikeobj YURI 140 45 30 land ROBO
+3404 waitgone YURI 140 45 30 250
+3405 strikeobj YURI 140 45 30 land ROBO
+3406 waitgone YURI 140 45 30 250
+3407 strikeobj YHVR 140 45 30 land ROBO
+3408 waitgone YHVR 140 45 30 250
+3409 strikeobj YHVR 140 45 30 land ROBO
+3410 waitgone YHVR 140 45 30 250
+3411 strikeobj YHVR 140 45 30 land ROBO
+3412 waitgone YHVR 140 45 30 250
+3413 strikeobj YHVR 140 45 30 land ROBO
+3414 waitgone YHVR 140 45 30 250
+3415 strikeobj YHVR 140 45 30 land ROBO
+3416 waitgone YHVR 140 45 30 250
+3417 strikeobj YHVR 140 45 30 land ROBO
+3418 waitgone YHVR 140 45 30 250
+3419 strikeobj YHVR 140 45 30 land ROBO
+3420 waitgone YHVR 140 45 30 250
+3421 strikeobj YHVR 140 45 30 land ROBO
+3422 waitgone YHVR 140 45 30 250
+3423 strikeobj YTNK 140 45 30 land ROBO
+3424 waitgone YTNK 140 45 30 250
+3425 strikeobj YTNK 140 45 30 land ROBO
+3426 waitgone YTNK 140 45 30 250
+3427 strikeobj YTNK 140 45 30 land ROBO
+3428 waitgone YTNK 140 45 30 250
+3429 strikeobj YTNK 140 45 30 land ROBO
+3430 waitgone YTNK 140 45 30 250
+3431 strikeobj YTNK 140 45 30 land ROBO
+3432 waitgone YTNK 140 45 30 250
+3433 strikeobj YTNK 140 45 30 land ROBO
+3434 waitgone YTNK 140 45 30 250
+3435 strikeobj YTNK 140 45 30 land ROBO
+3436 waitgone YTNK 140 45 30 250
+3437 strikeobj YTNK 140 45 30 land ROBO
+3438 waitgone YTNK 140 45 30 250
+3439 strikeobj LTNK 140 45 30 land ROBO
+3440 waitgone LTNK 140 45 30 250
+3441 strikeobj LTNK 140 45 30 land ROBO
+3442 waitgone LTNK 140 45 30 250
+3443 strikeobj LTNK 140 45 30 land ROBO
+3444 waitgone LTNK 140 45 30 250
+3445 strikeobj LTNK 140 45 30 land ROBO
+3446 waitgone LTNK 140 45 30 250
+3447 strikeobj LTNK 140 45 30 land ROBO
+3448 waitgone LTNK 140 45 30 250
+3449 strikeobj LTNK 140 45 30 land ROBO
+3450 waitgone LTNK 140 45 30 250
+3451 strikeobj LTNK 140 45 30 land ROBO
+3452 waitgone LTNK 140 45 30 250
+3453 strikeobj LTNK 140 45 30 land ROBO
+3454 waitgone LTNK 140 45 30 250
+3455 strikeobj YAREFN 129 73 15 land ROBO
+3456 waitgone YAREFN 129 73 15 250
+3457 strikeobj YAREFN 129 73 15 land ROBO
+3458 waitgone YAREFN 129 73 15 250
+3459 strikeobj YAREFN 129 73 15 land ROBO
+3460 waitgone YAREFN 129 73 15 250
+3461 strikeobj YAREFN 129 73 15 land ROBO
+3462 waitgone YAREFN 129 73 15 250
+3463 strikeobj YAREFN 129 73 15 land ROBO
+3464 waitgone YAREFN 129 73 15 250
+3465 strikeobj YAREFN 129 73 15 land ROBO
+3466 waitgone YAREFN 129 73 15 250
+3467 strikeobj YAREFN 129 73 15 land ROBO
+3468 waitgone YAREFN 129 73 15 250
+3469 strikeobj YAREFN 129 73 15 land ROBO
+3470 waitgone YAREFN 129 73 15 250
+3471 strikeobj SLAV 133 78 15 land ROBO
+3472 waitgone SLAV 133 78 15 250
+3473 strikeobj SLAV 133 78 15 land ROBO
+3474 waitgone SLAV 133 78 15 250
+3475 strikeobj SLAV 133 78 15 land ROBO
+3476 waitgone SLAV 133 78 15 250
+3477 strikeobj SLAV 133 78 15 land ROBO
+3478 waitgone SLAV 133 78 15 250
+3479 strikeobj SLAV 133 78 15 land ROBO
+3480 waitgone SLAV 133 78 15 250
+3481 strikeobj SLAV 133 78 15 land ROBO
+3482 waitgone SLAV 133 78 15 250
+3483 strikeobj SLAV 133 78 15 land ROBO
+3484 waitgone SLAV 133 78 15 250
+3485 strikeobj SLAV 133 78 15 land ROBO
+3486 waitgone SLAV 133 78 15 250
+3487 strikeobj YAREFN 102 35 15 land ROBO
+3488 waitgone YAREFN 102 35 15 250
+3489 strikeobj YAREFN 102 35 15 land ROBO
+3490 waitgone YAREFN 102 35 15 250
+3491 strikeobj YAREFN 102 35 15 land ROBO
+3492 waitgone YAREFN 102 35 15 250
+3493 strikeobj YAREFN 102 35 15 land ROBO
+3494 waitgone YAREFN 102 35 15 250
+3495 strikeobj YAREFN 102 35 15 land ROBO
+3496 waitgone YAREFN 102 35 15 250
+3497 strikeobj YAREFN 102 35 15 land ROBO
+3498 waitgone YAREFN 102 35 15 250
+3499 strikeobj YAREFN 102 35 15 land ROBO
+3500 waitgone YAREFN 102 35 15 250
+3501 strikeobj YAREFN 102 35 15 land ROBO
+3502 waitgone YAREFN 102 35 15 250
+3503 strikeobj SLAV 98 36 15 land ROBO
+3504 waitgone SLAV 98 36 15 250
+3505 strikeobj SLAV 98 36 15 land ROBO
+3506 waitgone SLAV 98 36 15 250
+3507 strikeobj SLAV 98 36 15 land ROBO
+3508 waitgone SLAV 98 36 15 250
+3509 strikeobj SLAV 98 36 15 land ROBO
+3510 waitgone SLAV 98 36 15 250
+3511 strikeobj SLAV 98 36 15 land ROBO
+3512 waitgone SLAV 98 36 15 250
+3513 strikeobj SLAV 98 36 15 land ROBO
+3514 waitgone SLAV 98 36 15 250
+3515 strikeobj SLAV 98 36 15 land ROBO
+3516 waitgone SLAV 98 36 15 250
+3517 strikeobj SLAV 98 36 15 land ROBO
+3518 waitgone SLAV 98 36 15 250
+3519 strikeobj INIT 75 175 8 land MTNK
+3520 counts YuriCountry
+3521 counts Americans
+3522 counts YuriCountry
+3523 listhouse YuriCountry
+3532 quit
