@@ -1,0 +1,15 @@
+; Mental Omega Soviet 07: Idle Gossip (SIDLE) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sidle.txt -Mods MentalOmega -Map SIDLE.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [WIN]3.End (frame 4698 when written); the saboteurs really walk to the tower and infiltrate it
+; real: the saboteurs walk to the Comm Tower at 45,101 and infiltrate it (objective 1, trigger 01000043). Forced: both Comm Towers destroyed (kill CAACOM) once objective 2 is announced.
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000053 3000
+5 capture SBTR 45 101
+10 waittrigger 01000043 9000
+10 waittrigger 01000090 9000
+10 kill CAACOM
+100 kill CAACOM
+200 waittrigger 01000110 3000
+300 quit
