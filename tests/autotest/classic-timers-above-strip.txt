@@ -1,0 +1,6 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent119 -Script src-agent119/tests/autotest/classic-timers-above-strip.txt -Width 1280 -Height 720 -Seconds 60 -Settings "[Options]`nInterfaceStyle=Classic`nHudFramework=yes" -Filter "AUTOTEST hudlayout (frame|map|command-bar|timers)|Exception"
+; The classic superweapon timers stand above the command strip, not over it. At 1280x720 the strip is 0,688 1112x32, so the timers element ends at y 688 or higher.
+; Expected: with no timer lines the timers document stands at 1109,688 0x0, as its bottom edge sits on the strip's top edge.
+10 view 56 40
+20 hudlayout
+30 quit
