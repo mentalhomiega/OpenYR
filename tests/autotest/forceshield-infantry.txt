@@ -1,0 +1,7 @@
+; forceshield on soldiers: the step sets the shield on an infantry directly, because the real Iron Curtain and Force Shield destroy a soldier (gamemd InfantryClass::IronCurtain, 0x522600). The conscript of the player must log "300 frames left, shielded 1" and the next frames must not destroy it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/forceshield-infantry.txt -Seconds 40 -Filter "AUTOTEST   (forceshield|where E1)|Exception"
+30 command CenterBase
+100 own E1 56 40
+150 forceshield E1 300
+170 where E1
+200 quit

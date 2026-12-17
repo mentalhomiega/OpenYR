@@ -1,0 +1,25 @@
+; Mental Omega Allied mission AZEROSIGNAL (Allied 09 Zero Signal): the three Latin GADOME relays stand inside NAWALL rings and an engineer is unarmed, so it cannot enter a wall cell and gives up the capture order (gamemd FootClass path failure: SetDestination(NULL), Guard mission).
+; Forced: the Soviet base and the Latin soldiers are destroyed, the NAWALL walls are cleared, each relay is hurt below the engineers' capture level (35%) and an engineer is placed beside it. Not forced: the engineers' walk, the three captures, the relay triggers and the win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script tests/autotest/mo-azerosignal-win.txt -Mods MentalOmega -Map AZEROSIGNAL.MAP -Campaign -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+1 triggerlog 1
+20 killhouse USSR 0
+25 killhouse Latin 2
+50 clearwalls NAWALL
+100 hurtat 68 106 30
+140 grantunit ENGINEER 65 106
+152 capture ENGINEER 68 106
+170 killhouse USSR 0
+175 killhouse Latin 2
+300 hurtat 129 53 30
+300 grantunit ENGINEER 126 54
+312 capture ENGINEER 129 53
+320 killhouse USSR 0
+325 killhouse Latin 2
+470 killhouse USSR 0
+475 killhouse Latin 2
+500 hurtat 167 101 30
+500 grantunit ENGINEER 165 102
+512 capture ENGINEER 167 101
+620 killhouse USSR 0
+625 killhouse Latin 2
+1500 quit
