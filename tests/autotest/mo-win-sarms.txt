@@ -7,8 +7,9 @@
 1 detaillog 0
 ;; forced: the leaking reactor (tag 01000246) falls, which starts the Kamaz flow
 1100 killtag 01000246
-;; forced: a Krukov is placed beside the Kamaz at 90,210 (the real colonels would have to cross the Latin base); he really boards it
+;; forced: a Krukov and a Reznov are placed beside the Kamaz at 90,210 (the real colonels would have to cross the Latin base); Krukov really boards it
 1300 own KRUKOV 88 208
+1300 own REZNOV 88 207
 1400 enter KRUKOV 90 210
 ;; forced: the second boarding. Load2 (01000297) is linked to Load1 on the Kamaz's own tag 01000296 and springs when an object of the Pacific house boards; the Reznov that script 'Reznov-PF' hands to Pacific is far away, so the trigger is run directly
 1900 runtrigger 01000297
