@@ -4948,12 +4948,24 @@ static void Planguard_Step(StepType const & step)
 // outcome: FootClass::Active_Click_With(ACTION_ATTACK) with the object or cell as the target.
 static void Forceattack_Step(StepType const & step)
 {
+	bool control = false;
+	int radius = -1;
+	for (size_t word = 5; word < step.Words.size(); word++) {
+		if (stricmp(step.Words[word].c_str(), "control") == 0) {
+			control = true;
+		} else {
+			radius = std::atoi(step.Words[word].c_str());
+		}
+	}
 	Cell const cell(step.X, step.Y);
 	TechnoClass * over = Techno_Over_Cell(cell);
 	AbstractClass * target = over != NULL ? static_cast<AbstractClass *>(over) : static_cast<AbstractClass *>(&Map[cell]);
 	PlanningRecordScope const recording(Map.IsPlanningMode);
 	For_Technos(
-		[&](TechnoClass * techno) {return(Is_Player_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {
+			bool const named = control ? Is_Player_Or_Control_Foot_Named(techno, step.Argument) : Is_Player_Techno_Named(techno, step.Argument);
+			return(named && (radius < 0 || ::Distance(techno->Center_Coord(), target->Center_Coord()) <= radius * CELL_LEPTON_W));
+		},
 		[&](TechnoClass * techno) {
 			DebugString("AUTOTEST   forceattack %s at %d,%d on %s (fire %d)\n", techno->TClass->Name(), step.X, step.Y, over != NULL ? over->TClass->Name() : "ground", (int)techno->Can_Player_Fire());
 			if (techno->Can_Player_Fire()) {

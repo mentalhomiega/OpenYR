@@ -11050,11 +11050,23 @@ bool TechnoClass::Abduct(AbstractClass * target, WeaponTypeClass const * weapon)
 	if (weapon->AbductAnim != NULL) {
 		new AnimClass(weapon->AbductAnim, victim->Center_Coord());
 	}
+
+	// Ares's abduction events: 72 before 71 on the victim, while its tag is still attached.
+	if (victim->IsActive && victim->Tag != NULL && victim->Tag->Has_Event(TEVENT_ABDUCTED_BY_HOUSE)) {
+		victim->Tag->Spring(TEVENT_ABDUCTED_BY_HOUSE, victim, CELL_NONE, false, this);
+	}
+	if (victim->IsActive && victim->Tag != NULL && victim->Tag->Has_Event(TEVENT_ABDUCTED)) {
+		victim->Tag->Spring(TEVENT_ABDUCTED, victim, CELL_NONE, false, this);
+	}
+	if (!victim->IsActive || victim->IsInLimbo) return(false);
+
+	// The victim leaves its team before it changes owner: TeamClass::Remove detaches the team's tag from the member of a computer house,
+	// so the owner change springs no destroyed-any event on it. A mission that wins by abducting its clones depends on that, as
+	// the clones' "killed" trigger would otherwise end it (Mental Omega Parasomnia).
+	victim->Remove_From_Team();
 	if (weapon->IsAbductChangeOwner && !victim->Is_Immune_To_Psionics()) {
 		victim->Set_Owning_House(House, false);
 	}
-
-	victim->Remove_From_Team();
 	victim->Assign_Target(NULL);
 	victim->Assign_Destination(NULL);
 	if (victim->In_Radio_Contact()) {
@@ -11071,13 +11083,7 @@ bool TechnoClass::Abduct(AbstractClass * target, WeaponTypeClass const * weapon)
 		DebugString("AUTOTEST abducted %s into %s, owner %s, %d of %d room used\n", victim->TClass->Name(), TClass->Name(), victim->House->Class->Name(), Cargo.Total_Size(), TClass->Max_Passengers());
 	}
 
-	// Ares's abduction events: 72 before 71 on the victim, then 73 on the abductor.
-	if (victim->IsActive && victim->Tag != NULL && victim->Tag->Has_Event(TEVENT_ABDUCTED_BY_HOUSE)) {
-		victim->Tag->Spring(TEVENT_ABDUCTED_BY_HOUSE, victim, CELL_NONE, false, this);
-	}
-	if (victim->IsActive && victim->Tag != NULL && victim->Tag->Has_Event(TEVENT_ABDUCTED)) {
-		victim->Tag->Spring(TEVENT_ABDUCTED, victim, CELL_NONE, false, this);
-	}
+	// Event 73 on the abductor.
 	if (IsActive && Tag != NULL && Tag->Has_Event(TEVENT_ABDUCTS_SOMETHING)) {
 		Tag->Spring(TEVENT_ABDUCTS_SOMETHING, this, CELL_NONE, false, this);
 	}
