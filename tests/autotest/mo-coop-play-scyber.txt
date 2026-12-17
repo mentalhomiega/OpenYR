@@ -1,0 +1,17 @@
+; Mental Omega co-op map coop_scyber (Cyborg) played to its win, mostly forced and named. The heroes Reznov (seat A) and Krukov (seat B) start in the middle of an ambush: Chinese infantry and dogs hit Reznov from frame 1470 on,
+; and he walks into the Tesla Coils and Laser at 89,104 (Hunt) and dies at frame 2084 even when healed every 5 frames and the enemy units are killed every 10 frames, which springs [Lose] Reznov Dies (01000204).
+; So a run needs: [Lose] Disable (01000206, entered-by seat B) run with runtrigger, so the two hero-loss triggers are off. The saboteur entries (entered-by 4475 and 4476 on the cell tags at 103..117,30) are forced with runtrigger
+; of 01000014 and 01000222, the Atomheart capture (01000079, entered-by any) and the field bureau infiltration (01000256) and the barrels (01000180) too. The timer chain of Obj 2 then runs by itself (frames 3090..3660), and the last step
+; is forced: the Kamaz truck (KAMAZ, 146,105, Hunt) is killed, which is the techtype-none event of [Obj 3] Win 01 (01000487).
+; Needs the Mental Omega files in game\Mods\MentalOmega. Four seats as the lobby sets them up for Co-Op Medium (the .ini holds them).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-coop-play-scyber.txt -SpawnIni tests/autotest/mo-coop-play-scyber.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 400 -Uncapped -Filter "AUTOTEST game over|Game end:|sprung 010004(87|97)|Exception"
+; Expected: sprung 01000487 and 01000497, "Game end: USSR win at frame 3900" and "AUTOTEST game over frame N: won".
+1 triggerlog 1
+1480 runtrigger 01000206
+1700 runtrigger 01000014
+1710 runtrigger 01000222
+3000 runtrigger 01000079
+3100 runtrigger 01000256
+3200 runtrigger 01000180
+3400 kill KAMAZ
+8000 quit

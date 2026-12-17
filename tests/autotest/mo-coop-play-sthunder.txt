@@ -1,0 +1,27 @@
+; Mental Omega co-op map coop_sthunder (Super Thor) played to its win. Real play: after the intro the starting army (seat A) force-attacks the first Super Thor at 188,121 and kills it, then
+; the war factory (GAWEAPB) at 145,117. Forced, named: the other two Super Thors and the other war factories (kill STHOR, kill GAWEAPB), as the rest of the map is out of reach of the starting army
+; (the Europeans' defences wipe it out). Triggers 01000021 and 01000023 then set locals 2 and 3, [Obj] Complete (01000114) springs and the map's own chain ends in the win.
+; Needs the Mental Omega files in game\Mods\MentalOmega. Four seats as the lobby sets them up for Co-Op Medium (the .ini holds them).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-coop-play-sthunder.txt -SpawnIni tests/autotest/mo-coop-play-sthunder.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 900 -Uncapped -Filter "AUTOTEST game over|Game end:|AUTOTEST trigger fired frame [0-9]+: \S+ \[(WIN|Win|Glob\] Actual Win)|sprung 01000114|waitgone|Exception"
+; Expected: "wait done" for both waitgone lines (the real kills), "sprung 01000114" and "AUTOTEST game over frame N: won".
+1 triggerlog 1
+1290 waittrigger 01000056 3000
+5 forceattack HTNK 188 121
+5 forceattack TTNK 188 121
+5 forceattack SDRN 188 121
+5 forceattack BOREK 188 121
+5 forceattack MAMM 188 121
+5 forceattack VOLKOV 188 121
+5 forceattack CHITZ 188 121
+10 waitgone STHOR 188 121 3 3000
+20 forceattack HTNK 145 117
+20 forceattack TTNK 145 117
+20 forceattack SDRN 145 117
+20 forceattack BOREK 145 117
+20 forceattack MAMM 145 117
+20 forceattack VOLKOV 145 117
+20 forceattack CHITZ 145 117
+30 waitgone GAWEAPB 145 117 3 3000
+200 kill STHOR
+200 kill GAWEAPB
+3000 quit
