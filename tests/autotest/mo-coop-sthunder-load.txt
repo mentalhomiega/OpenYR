@@ -4,8 +4,11 @@
 ; then never finished their Load line, local variables 5 and 9 stayed clear and trigger 01000072 never sprang. In gamemd the Super Thors stand on Guard while loading, the locals are set at
 ; frames 344 and 389, and [Intro]3: SThor (01000072) springs in frame 457 or just after.
 ; Needs the Mental Omega files in game\Mods\MentalOmega. Four seats as the lobby sets them up for Co-Op Medium (the .ini holds them).
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-coop-sthunder-load.txt -SpawnIni tests/autotest/mo-coop-sthunder-load.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "sprung 01000072|sprung 01000074|where STHOR|Exception|AUTOTEST quit"
-; Expected: "sprung 01000072 '[Intro]3: SThor'" before frame 600; "where STHOR" at frame 300 shows all three on Guard with no destination; no Exception line.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent122 -Script tests/autotest/mo-coop-sthunder-load.txt -SpawnIni tests/autotest/mo-coop-sthunder-load.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "sprung 010000|LOADWATCH.* local|where STHOR|Exception|AUTOTEST quit"
+; A Super Thor is a BalloonHover jumpjet: a team Move step ends for it once it is inside the stray distance, though it still holds its destination while it climbs (gamemd 0x6EBEE5, TechnoType byte +0xD6A).
+; Without that the Move of teams B and C never finished, so locals 10, 7 and 6 (Ready for Patrol) were never set. In gamemd local 10 is set at frame 358 or 405, 7 at 584, 6 at 1143.
+; Expected: locals 10 (about frame 404), 7 (about 581) and 6 (about 1127) are set; "sprung 01000072 '[Intro]3: SThor'" before frame 600; "where STHOR" at frame 300 shows all three on Guard with no destination; no Exception line.
 1 triggerlog 1
+1 loadwatch 1300 STHOR
 300 where STHOR
-700 quit
+1300 quit

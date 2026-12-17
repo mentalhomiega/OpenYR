@@ -2017,8 +2017,12 @@ void TeamClass::Coordinate_Move(void)
 						**	mission commences. Without this, the team will prematurely
 						**	start on the next mission even when all members aren't yet
 						**	in their proper spot.
+						**
+						**	A BalloonHover unit (a jumpjet that holds its height) within its stray
+						**	distance is the exception: it may still hold a destination, and the movement is
+						**	finished all the same (gamemd 0x6EBEE5, TechnoType byte +0xD6A).
 						*/
-						if (unit->NavCom != NULL) {
+						if (unit->NavCom != NULL && !(unit->TClass->IsBalloonHover && dist < stray)) {
 							finished = false;
 						}
 					}

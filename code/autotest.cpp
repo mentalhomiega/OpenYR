@@ -5051,6 +5051,76 @@ static void Log_Soldiers(void)
 }
 
 
+// loadwatch <last frame> <TransportTypeID>: until that frame, each game frame writes one LOADWATCH line for each transport of that type (its mission, whether it is in
+// radio contact, passengers aboard and destination), one for every soldier on an Enter mission, and a line whenever a scenario local variable changes. It shows
+// when each boarding starts and ends, to compare with gamemd's own timeline (scratch-agent/queue-1216/a107/sample_sthor.py).
+static int LoadWatchLast = -1;
+static std::string LoadWatchType;
+
+
+static void Loadwatch_Step(StepType const & step)
+{
+	LoadWatchLast = step.Argument_Int();
+	LoadWatchType = Word(step.Words, 3);
+	DebugString("AUTOTEST loadwatch until frame %d for %s\n", LoadWatchLast, LoadWatchType.c_str());
+}
+
+
+static void Log_Load_Watch(void)
+{
+	static bool locals[SCEN_LOCAL_COUNT];
+	for (int index = 0; index < SCEN_LOCAL_COUNT; index++) {
+		if (Scen->LocalFlags[index].Value != locals[index]) {
+			locals[index] = Scen->LocalFlags[index].Value;
+			DebugString("AUTOTEST LOADWATCH frame %d local %d now %d\n", Frame, index, (int)locals[index]);
+		}
+	}
+	for (int index = 0; index < Units.Count(); index++) {
+		UnitClass const * transport = Units[index];
+		if (!transport->IsActive || stricmp(transport->Class->Name(), LoadWatchType.c_str()) != 0) {
+			continue;
+		}
+		DebugString("AUTOTEST LOADWATCH frame %d transport %d cell %d,%d mission %s contact %d cargo %d nav %d\n", Frame, index, transport->Get_Cell().X, transport->Get_Cell().Y,
+			MissionClass::Mission_Name(transport->Get_Mission()), (int)transport->In_Radio_Contact(), transport->Cargo.How_Many(), (int)(transport->NavCom != NULL));
+		if (transport->Team != NULL && ((Frame % 10) == 0 || (Frame >= 110 && Frame <= 180))) {
+			std::string members;
+			for (FootClass const * member = transport->Team->Member; member != NULL; member = member->Member) {
+				char text[64];
+				std::snprintf(text, sizeof(text), " %s/%d/init%d/%s", member->TClass->Name(), (int)member->Get_Cell().X, (int)member->IsInitiated, MissionClass::Mission_Name(member->Get_Mission()));
+				members += text;
+			}
+			DebugString("AUTOTEST LOADWATCH frame %d team of transport %d:%s\n", Frame, index, members.c_str());
+		}
+	}
+	static int hidden_soldiers = -1, hidden_vehicles = -1;
+	int soldiers = 0, vehicles = 0;
+	for (int index = 0; index < Infantry.Count(); index++) {
+		InfantryClass const * soldier = Infantry[index];
+		if (!soldier->IsActive) {
+			continue;
+		}
+		soldiers += soldier->IsInLimbo;
+		if (soldier->Get_Mission() != MISSION_ENTER || soldier->IsInLimbo) {
+			continue;
+		}
+		DebugString("AUTOTEST LOADWATCH frame %d soldier %d %s house %s cell %d,%d nav %d moving %d contact %d\n", Frame, index, soldier->Class->Name(), soldier->House->Class->Name(),
+			soldier->Get_Cell().X, soldier->Get_Cell().Y, (int)(soldier->NavCom != NULL), (int)soldier->Locomotion->Is_Moving(), (int)soldier->In_Radio_Contact());
+	}
+	for (int index = 0; index < Units.Count(); index++) {
+		UnitClass const * vehicle = Units[index];
+		if (!vehicle->IsActive || stricmp(vehicle->Class->Name(), LoadWatchType.c_str()) == 0) {
+			continue;
+		}
+		vehicles += vehicle->IsInLimbo;
+	}
+	if (soldiers != hidden_soldiers || vehicles != hidden_vehicles) {
+		hidden_soldiers = soldiers;
+		hidden_vehicles = vehicles;
+		DebugString("AUTOTEST LOADWATCH frame %d hidden soldiers %d vehicles %d\n", Frame, soldiers, vehicles);
+	}
+}
+
+
 // listhouse <House>: writes every object the house has in the object list, limbo'd or not, with what holds it,
 // then the land, naval and infantry counts the land-units event reads and the ones the objects add up to.
 static void Listhouse_Step(StepType const & step)
@@ -11361,6 +11431,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"allies", Allies_Step},
 		{"listhouse", Listhouse_Step},
 		{"soldierwatch", Soldierwatch_Step},
+		{"loadwatch", Loadwatch_Step},
 		{"allhunt", Allhunt_Step},
 		{"enemies", Enemies_Step},
 		{"threatscan", Threatscan_Step},
@@ -12379,6 +12450,9 @@ void AutoTest_Frame(void)
 	C4_Watch_Frame();
 	if (!SoldierWatchType.empty()) {
 		Log_Soldiers();
+	}
+	if (Frame <= LoadWatchLast) {
+		Log_Load_Watch();
 	}
 
 	if (!FollowType.empty() && (Frame % 15) == 0) {
