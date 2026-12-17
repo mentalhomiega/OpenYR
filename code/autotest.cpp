@@ -452,6 +452,10 @@ int WaitShift = 0;
 // The index of the step whose arguments were last checked, so a wait's problems are logged once.
 std::size_t WaitChecked = static_cast<std::size_t>(-1);
 
+// The frame the wait at the front of the script began waiting. A wait whose authored frame has passed
+// (steps listed before it ran late) times out from here, not from its authored frame.
+int WaitBegan = 0;
+
 // Whether each trigger spring is logged, and how many times each trigger type has sprung this run.
 bool TriggerLog = false;
 std::map<TriggerTypeClass const *, int> TriggerSprings;
@@ -2353,7 +2357,7 @@ bool Wait_Met(std::vector<std::string> const & words)
 bool Wait_Over(StepType const & step)
 {
 	int const timeout = Number(step.Words, Wait_Timeout_Word(step.Command), Wait_Default_Timeout);
-	int const start = step.Frame + WaitShift;
+	int const start = std::max(step.Frame + WaitShift, WaitBegan);
 	bool const met = Wait_Met(step.Words);
 	if (!met && Frame < start + timeout) {
 		return(false);
@@ -5750,8 +5754,8 @@ static void Enter_Step(StepType const & step)
 		bool const owned = enemy_enters ? (techno->House != PlayerPtr && !techno->House->Is_Ally(PlayerPtr)) :
 			ally_enters ? (techno->House != PlayerPtr && techno->House->Is_Ally(PlayerPtr)) : techno->House == PlayerPtr;
 		if (techno->Is_Foot() && owned && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
-			techno->Assign_Mission(MISSION_ENTER);
-			techno->Assign_Destination(building);
+			// The order a click on the structure gives (FootClass::Active_Click_With ACTION_ENTER), which starts the radio contact a transport needs.
+			techno->Player_Assign_Mission(MISSION_ENTER, NULL, building);
 		}
 	}
 }
@@ -12448,6 +12452,7 @@ void AutoTest_Frame(void)
 		if (Is_Wait_Command(step.Command)) {
 			if (WaitChecked != Next) {
 				WaitChecked = Next;
+				WaitBegan = Frame;
 				std::string const problem = Wait_Problem(step.Words);
 				if (!problem.empty()) {
 					DebugString("AUTOTEST wait problem: %s: %s\n", problem.c_str(), step.Line.c_str());

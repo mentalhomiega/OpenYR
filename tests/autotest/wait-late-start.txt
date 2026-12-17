@@ -1,0 +1,10 @@
+; A wait that the script reaches after its authored frame counts its timeout from the frame it starts waiting. Run with -Campaign -Map ALL01UMD.MAP.
+; The first wait times out at frame 210 and moves the later lines 200 frames, so the plain step at 300 runs at frame 500.
+; The second wait is authored at 20 (frame 220) but starts at frame 500, so it times out at frame 600 and the line after it runs at frame 600.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/wait-late-start.txt -Map ALL01UMD.MAP -Campaign -Width 640 -Height 480 -Seconds 60 -Uncapped -Filter "AUTOTEST frame|wait timed out"
+; Expected: frame 500: where NOSUCH, wait timed out, frame 600: where NOSUCH
+10 waitcell NOSUCHTYPE 1 1 1 200
+300 where NOSUCH
+20 waitcell NOSUCHTYPE 1 1 1 100
+5 where NOSUCH
+700 quit
