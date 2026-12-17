@@ -1,0 +1,17 @@
+; Mental Omega Soviet 05: Peace Treaty (SPEACE) played to the peaceful ending: the Cash Generator CASHGIVE is captured by a Soviet Engineer built in the barracks the Chinese base hands over.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-speace-peaceful.txt -Mods MentalOmega -Map SPEACE.MAP -Campaign -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|sprung 01000012"
+; Expected: game over: won from Finale3 (frame 2105 when written); 01000012 Win enabler springs once the player owns CASHGIVE
+; real: the beacon is built through the sidebar (produce + place), the Chinese base becomes the player's (trigger 01000149, frame ~1510) and the SENGINEER is produced in its NAHAND (it cannot be built earlier: the barracks is still Chinese). Forced: the Europeans are killed (arena cleared) and the engineer is spawned at 84,213 inside the pocket around CASHGIVE; engineers placed at 90,205 or 84,211, or sent from the base, find no path to the building (open question: how the player reaches the pocket).
+1 detaillog 0
+1 waittrigger 01000062 3000
+5 killhouse Europeans 0
+60 waittrigger 01000000 1000
+60 produce NAPSYB
+650 place NAPSYB
+100 waittrigger 01000149 3000
+20 produce SENGINEER
+400 own SENGINEER 84 213
+10 capture SENGINEER 84 216
+60 waittrigger 01000103 3000
+300 quit

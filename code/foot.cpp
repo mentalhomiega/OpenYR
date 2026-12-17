@@ -4687,6 +4687,16 @@ void FootClass::AI(void)
 		IsLocked = true;
 	}
 
+	// As FootClass::Update (0x4DA530): every 16th frame an object in the air raises the entered-or-overflown event on the tag of the cell
+	// below it. A jump jet or hover flier that stays aloft never runs the once-per-cell step (that is Per_Cell_Process, at a landing),
+	// so this is how a Kirov crossing a tagged cell trips it.
+	if (IsActive && !IsInLimbo && (Frame & 15) == 0 && In_Air()) {
+		TagClass * const cell_tag = Map[Get_Cell()].Tag;
+		if (cell_tag != NULL) {
+			cell_tag->Spring(TEVENT_ENTERED_OR_OVERFLOWN, this, Get_Cell());
+		}
+	}
+
 	if (IsActive) {
 		IsIdle = false;
 
