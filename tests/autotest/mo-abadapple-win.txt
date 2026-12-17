@@ -1,0 +1,134 @@
+; Mental Omega Allied mission Allied 05 Bad Apple (ABADAPPLE): forced: crossing the river (granted tanks attack the task force, granted engineers), laser towers and USSR defenders killed, beacon hurt to the engineer capture level, walls of the power plant compounds killed, then the mission win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-abadapple-win.txt -Mods MentalOmega -Map ABADAPPLE.MAP -Campaign -Width 640 -Height 480 -Seconds 250 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+1 triggerlog 1
+1500 grantunit ABRM 97 225
+1500 grantunit ABRM 99 225
+1520 strike ABRM 100 229
+1800 killhouse HostileTF 2
+1950 killhouse HostileTF 2
+2100 killhouse HostileTF 2
+2250 killhouse HostileTF 2
+2400 killhouse HostileTF 2
+2550 killhouse HostileTF 2
+2700 killhouse HostileTF 2
+2850 killhouse HostileTF 2
+3000 killhouse HostileTF 2
+3150 killhouse HostileTF 2
+3300 killhouse HostileTF 2
+3450 killhouse HostileTF 2
+3500 kill NALASR
+3600 grantunit ENGINEER 125 66
+3650 hurtat 138 64 20
+3700 capture ENGINEER 138 64
+3750 killhouse USSR 2
+3800 capture ENGINEER 138 64
+3850 killhouse USSR 2
+3900 capture ENGINEER 138 64
+3950 killhouse USSR 2
+4000 capture ENGINEER 138 64
+4050 killhouse USSR 2
+4100 capture ENGINEER 138 64
+4150 killhouse USSR 2
+4200 capture ENGINEER 138 64
+4250 killhouse USSR 2
+4300 capture ENGINEER 138 64
+4350 killhouse USSR 2
+4450 killhouse USSR 2
+4550 killhouse USSR 2
+4650 killhouse USSR 2
+4750 killhouse USSR 2
+4850 killhouse USSR 2
+4950 killhouse USSR 2
+5000 killhouse Latin 1
+5010 killhouse USSR 1
+5050 killhouse USSR 2
+5050 grantunit ENGINEER 94 128
+5052 capture ENGINEER 96 128
+5150 killhouse USSR 2
+5250 killhouse USSR 2
+5350 killhouse USSR 2
+5350 grantunit ENGINEER 119 187
+5352 capture ENGINEER 121 187
+5450 killhouse USSR 2
+5550 killhouse USSR 2
+5650 killhouse USSR 2
+5650 grantunit ENGINEER 175 150
+5652 capture ENGINEER 177 150
+5750 killhouse USSR 2
+5850 killhouse USSR 2
+5950 killhouse USSR 2
+5950 grantunit ENGINEER 52 185
+5952 capture ENGINEER 54 185
+6000 dump
+6050 killhouse USSR 2
+6150 killhouse USSR 2
+6250 killhouse USSR 2
+6250 grantunit ENGINEER 190 70
+6252 capture ENGINEER 192 70
+6350 killhouse USSR 2
+6450 killhouse USSR 2
+6550 killhouse USSR 2
+6550 grantunit ENGINEER 140 20
+6552 capture ENGINEER 142 20
+6650 killhouse USSR 2
+6750 killhouse USSR 2
+6850 killhouse USSR 2
+6850 grantunit ENGINEER 112 216
+6852 capture ENGINEER 114 216
+6950 killhouse USSR 2
+7000 dump
+7050 killhouse USSR 2
+7150 killhouse USSR 2
+7250 killhouse USSR 2
+7350 killhouse USSR 2
+7450 killhouse USSR 2
+7550 killhouse USSR 2
+7650 killhouse USSR 2
+7750 killhouse USSR 2
+7850 killhouse USSR 2
+7950 killhouse USSR 2
+8000 dump
+8050 killhouse USSR 2
+8150 killhouse USSR 2
+8250 killhouse USSR 2
+8350 killhouse USSR 2
+8450 killhouse USSR 2
+8550 killhouse USSR 2
+8650 killhouse USSR 2
+8750 killhouse USSR 2
+8850 killhouse USSR 2
+8950 killhouse USSR 2
+9000 dump
+9050 killhouse USSR 2
+9150 killhouse USSR 2
+9250 killhouse USSR 2
+9350 killhouse USSR 2
+9450 killhouse USSR 2
+9550 killhouse USSR 2
+9650 killhouse USSR 2
+9750 killhouse USSR 2
+9850 killhouse USSR 2
+9950 killhouse USSR 2
+10000 dump
+10050 killhouse USSR 2
+10150 killhouse USSR 2
+10250 killhouse USSR 2
+10350 killhouse USSR 2
+10450 killhouse USSR 2
+10550 killhouse USSR 2
+10650 killhouse USSR 2
+10750 killhouse USSR 2
+10850 killhouse USSR 2
+10950 killhouse USSR 2
+11050 killhouse USSR 2
+11150 killhouse USSR 2
+11250 killhouse USSR 2
+11350 killhouse USSR 2
+11450 killhouse USSR 2
+11550 killhouse USSR 2
+11650 killhouse USSR 2
+11750 killhouse USSR 2
+11850 killhouse USSR 2
+11950 killhouse USSR 2
+12000 dump
+16000 quit

@@ -7561,16 +7561,26 @@ static void Typecounts_Step(StepType const &)
 }
 
 
-// capture <TypeID> x y [count]: sends the player's objects of that type that are not already capturing into the structure on that cell,
-// or only the first count of them, as a player who clicks the structure with one selected soldier does.
+// capture <TypeID> x y [count] [control]: sends the player's objects of that type that are not already capturing into the structure on
+// that cell, or only the first count of them, as a player who clicks the structure with one selected soldier does. A trailing
+// "control" also orders the objects of a house the map marks PlayerControl=yes, as a player's click does.
 static void Capture_Step(StepType const & step)
 {
-	int remaining = step.Words.size() > 5 ? std::atoi(step.Words[5].c_str()) : -1;
+	int remaining = -1;
+	bool control = false;
+	for (size_t word = 5; word < step.Words.size(); word++) {
+		if (stricmp(step.Words[word].c_str(), "control") == 0) {
+			control = true;
+		} else {
+			remaining = std::atoi(step.Words[word].c_str());
+		}
+	}
 	BuildingClass * building = Map[Cell(step.X, step.Y)].Cell_Building();
 	DebugString("AUTOTEST capture %s -> %s\n", step.Argument.c_str(), building != NULL ? building->Class->Name() : "(none)");
 	for (int index = 0; building != NULL && index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
-		if (remaining != 0 && techno->Is_Foot() && techno->House == PlayerPtr && !techno->IsInLimbo && techno->Get_Mission() != MISSION_CAPTURE && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+		bool const ours = control ? Is_Player_Or_Control_Object(techno) : Is_Player_Object(techno);
+		if (remaining != 0 && techno->Is_Foot() && ours && !techno->IsInLimbo && techno->Get_Mission() != MISSION_CAPTURE && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
 			remaining--;
 			techno->Assign_Mission(MISSION_CAPTURE);
 			techno->Assign_Destination(building);

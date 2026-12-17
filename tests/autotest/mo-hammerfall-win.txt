@@ -1,0 +1,44 @@
+; Mental Omega Allied mission Allied 07 Hammerfall (AHAMMERFALL): the Guild2 engineer captures the old airbase with the capture step's new control word while the squad escorts it and USSR units are killed; forced: a granted spy infiltrates the mining facility (the spies cannot cross the second river), the facility and the four hangars are destroyed, then the mission win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-hammerfall-win.txt -Mods MentalOmega -Map AHAMMERFALL.MAP -Campaign -Width 640 -Height 480 -Seconds 250 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+1 triggerlog 1
+100 move E1 140 176
+500 capture ENGINEER 129 164 control
+700 killhouse USSR 2
+740 killhouse USSR 2
+780 killhouse USSR 2
+820 killhouse USSR 2
+860 killhouse USSR 2
+900 killhouse USSR 2
+940 killhouse USSR 2
+980 killhouse USSR 2
+1020 killhouse USSR 2
+1060 killhouse USSR 2
+1100 killhouse USSR 2
+1140 killhouse USSR 2
+1180 killhouse USSR 2
+1220 killhouse USSR 2
+1260 killhouse USSR 2
+1300 killhouse USSR 2
+1700 grantunit SPY 54 90
+1710 capture SPY 56 90
+1900 capture SPY 56 90
+2300 capture SPY 56 90
+3000 kill CAMINF
+3300 kill CAMINF
+3600 kill CAMINF
+3900 kill CAMINF
+4200 kill CAMINF
+4500 kill CAMINF
+4800 kill CAMINF
+5100 kill CAMINF
+5400 kill CAMINF
+5700 kill CAHALL02N
+6000 kill CAHALL02N
+6300 kill CAHALL02N
+6600 kill CAHALL02N
+6900 kill CAHALL02N
+7200 kill CAHALL02N
+7500 kill CAHALL02N
+7800 kill CAHALL02N
+8100 kill CAHALL02N
+9000 quit
