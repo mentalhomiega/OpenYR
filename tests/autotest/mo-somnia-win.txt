@@ -1,0 +1,174 @@
+; Mental Omega Allied Special Op: Parasomnia (ASOMNIA): killing a YABIO structure frees a Libra clone (a PsiCorps team member whose tag springs "Clones Killed", trigger 1680, on a destroyed-any event); a Chrono Prison of the ChronoPrison house (PlayerControl, Abductor.ChangeOwner=yes) must abduct each clone. Abducting a clone leaves its team before the owner change, so TeamClass::Remove detaches the tag from the computer house's member and the owner change springs no destroyed-any event: trigger 1680 must never fire (the log has no "Clones Killed" line) and the win chain 1723 -> 1692 -> 586 -> 1766 ends in a win.
+; Forced: four CHRPs per YABIO are placed beside each structure (houseunit CHRP@#21, 96 in all, shielded), the 24 YABIOs are destroyed one at a time 300 frames apart (killtag, one clone each), and the CHRPs within 4 cells are ordered to force-attack the new clone (forceattack with control, which orders a PlayerControl house's units). Expected: 24 "AUTOTEST abducted LIBRC2 into CHRP" lines, no "Clones Killed", "Win action of trigger 01001766" around frame 8270.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent104 -Script tests/autotest/mo-somnia-win.txt -Mods MentalOmega -Map ASOMNIA.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Filter "AUTOTEST abducted|AUTOTEST trigger fired.*(Clones Killed|Win)|AUTOTEST game over|Game end:|Exception"
+1 triggerlog 1
+500 houseunit CHRP@#21 204 39
+501 houseunit CHRP@#21 204 41
+502 houseunit CHRP@#21 204 43
+503 houseunit CHRP@#21 207 40
+504 houseunit CHRP@#21 200 40
+505 houseunit CHRP@#21 201 39
+506 houseunit CHRP@#21 201 37
+507 houseunit CHRP@#21 201 43
+508 houseunit CHRP@#21 204 34
+509 houseunit CHRP@#21 204 36
+510 houseunit CHRP@#21 204 32
+511 houseunit CHRP@#21 207 35
+512 houseunit CHRP@#21 200 35
+513 houseunit CHRP@#21 201 34
+514 houseunit CHRP@#21 201 32
+515 houseunit CHRP@#21 198 35
+516 houseunit CHRP@#21 209 40
+517 houseunit CHRP@#21 210 39
+518 houseunit CHRP@#21 210 37
+519 houseunit CHRP@#21 210 43
+520 houseunit CHRP@#21 213 39
+521 houseunit CHRP@#21 213 41
+522 houseunit CHRP@#21 213 43
+523 houseunit CHRP@#21 216 40
+524 houseunit CHRP@#21 213 34
+525 houseunit CHRP@#21 213 36
+526 houseunit CHRP@#21 213 32
+527 houseunit CHRP@#21 216 35
+528 houseunit CHRP@#21 209 35
+529 houseunit CHRP@#21 210 34
+530 houseunit CHRP@#21 210 32
+531 houseunit CHRP@#21 208 32
+532 houseunit CHRP@#21 95 142
+533 houseunit CHRP@#21 95 143
+534 houseunit CHRP@#21 96 145
+535 houseunit CHRP@#21 93 142
+536 houseunit CHRP@#21 99 142
+537 houseunit CHRP@#21 99 143
+538 houseunit CHRP@#21 98 145
+539 houseunit CHRP@#21 101 142
+540 houseunit CHRP@#21 95 139
+541 houseunit CHRP@#21 95 138
+542 houseunit CHRP@#21 96 136
+543 houseunit CHRP@#21 93 139
+544 houseunit CHRP@#21 99 139
+545 houseunit CHRP@#21 99 138
+546 houseunit CHRP@#21 98 136
+547 houseunit CHRP@#21 101 139
+548 houseunit CHRP@#21 95 133
+549 houseunit CHRP@#21 95 134
+550 houseunit CHRP@#21 93 133
+551 houseunit CHRP@#21 94 136
+552 houseunit CHRP@#21 99 133
+553 houseunit CHRP@#21 99 134
+554 houseunit CHRP@#21 101 133
+555 houseunit CHRP@#21 100 136
+556 houseunit CHRP@#21 95 130
+557 houseunit CHRP@#21 95 129
+558 houseunit CHRP@#21 96 127
+559 houseunit CHRP@#21 93 130
+560 houseunit CHRP@#21 99 130
+561 houseunit CHRP@#21 99 129
+562 houseunit CHRP@#21 98 127
+563 houseunit CHRP@#21 101 130
+564 houseunit CHRP@#21 314 135
+565 houseunit CHRP@#21 315 134
+566 houseunit CHRP@#21 315 132
+567 houseunit CHRP@#21 312 135
+568 houseunit CHRP@#21 318 134
+569 houseunit CHRP@#21 319 135
+570 houseunit CHRP@#21 318 132
+571 houseunit CHRP@#21 321 135
+572 houseunit CHRP@#21 314 144
+573 houseunit CHRP@#21 315 143
+574 houseunit CHRP@#21 315 141
+575 houseunit CHRP@#21 312 144
+576 houseunit CHRP@#21 318 143
+577 houseunit CHRP@#21 319 144
+578 houseunit CHRP@#21 318 141
+579 houseunit CHRP@#21 321 144
+580 houseunit CHRP@#21 314 147
+581 houseunit CHRP@#21 315 148
+582 houseunit CHRP@#21 315 150
+583 houseunit CHRP@#21 312 147
+584 houseunit CHRP@#21 318 148
+585 houseunit CHRP@#21 319 147
+586 houseunit CHRP@#21 318 150
+587 houseunit CHRP@#21 321 147
+588 houseunit CHRP@#21 314 138
+589 houseunit CHRP@#21 315 139
+590 houseunit CHRP@#21 312 138
+591 houseunit CHRP@#21 313 141
+592 houseunit CHRP@#21 318 139
+593 houseunit CHRP@#21 319 138
+594 houseunit CHRP@#21 321 138
+595 houseunit CHRP@#21 320 141
+601 forceshield CHRP 1500
+1100 killtag 01001065
+1103 forceattack CHRP 204 40 control 4
+1106 forceattack CHRP 204 40 control 4
+1400 killtag 01001058
+1403 forceattack CHRP 201 40 control 4
+1406 forceattack CHRP 201 40 control 4
+1700 killtag 01001044
+1703 forceattack CHRP 204 35 control 4
+1706 forceattack CHRP 204 35 control 4
+2000 killtag 01001037
+2003 forceattack CHRP 201 35 control 4
+2006 forceattack CHRP 201 35 control 4
+2300 killtag 01001137
+2303 forceattack CHRP 210 40 control 4
+2306 forceattack CHRP 210 40 control 4
+2600 killtag 01001144
+2603 forceattack CHRP 213 40 control 4
+2606 forceattack CHRP 213 40 control 4
+2900 killtag 01001123
+2903 forceattack CHRP 213 35 control 4
+2906 forceattack CHRP 213 35 control 4
+3200 killtag 01001116
+3203 forceattack CHRP 210 35 control 4
+3206 forceattack CHRP 210 35 control 4
+3500 killtag 01000830
+3503 forceattack CHRP 96 142 control 4
+3506 forceattack CHRP 96 142 control 4
+3800 killtag 01000837
+3803 forceattack CHRP 98 142 control 4
+3806 forceattack CHRP 98 142 control 4
+4100 killtag 01000844
+4103 forceattack CHRP 96 139 control 4
+4106 forceattack CHRP 96 139 control 4
+4400 killtag 01000851
+4403 forceattack CHRP 98 139 control 4
+4406 forceattack CHRP 98 139 control 4
+4700 killtag 01000858
+4703 forceattack CHRP 96 133 control 4
+4706 forceattack CHRP 96 133 control 4
+5000 killtag 01000865
+5003 forceattack CHRP 98 133 control 4
+5006 forceattack CHRP 98 133 control 4
+5300 killtag 01000872
+5303 forceattack CHRP 96 130 control 4
+5306 forceattack CHRP 96 130 control 4
+5600 killtag 01000879
+5603 forceattack CHRP 98 130 control 4
+5606 forceattack CHRP 98 130 control 4
+5900 killtag 01000970
+5903 forceattack CHRP 315 135 control 4
+5906 forceattack CHRP 315 135 control 4
+6200 killtag 01000984
+6203 forceattack CHRP 318 135 control 4
+6206 forceattack CHRP 318 135 control 4
+6500 killtag 01000905
+6503 forceattack CHRP 315 144 control 4
+6506 forceattack CHRP 315 144 control 4
+6800 killtag 01000919
+6803 forceattack CHRP 318 144 control 4
+6806 forceattack CHRP 318 144 control 4
+7100 killtag 01000911
+7103 forceattack CHRP 315 147 control 4
+7106 forceattack CHRP 315 147 control 4
+7400 killtag 01000926
+7403 forceattack CHRP 318 147 control 4
+7406 forceattack CHRP 318 147 control 4
+7700 killtag 01000963
+7703 forceattack CHRP 315 138 control 4
+7706 forceattack CHRP 315 138 control 4
+8000 killtag 01000977
+8003 forceattack CHRP 318 138 control 4
+8006 forceattack CHRP 318 138 control 4
+8700 quit
