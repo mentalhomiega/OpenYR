@@ -1,0 +1,1141 @@
+; Campaign win check for Allied 7 (Yuri's Revenge), played with real orders instead of killhouse.
+; The land the player starts on is cut off from Yuri's bases by water and cliffs. The map's own way across is the
+; Chrono Corps reinforcement: once the player owns a Soviet Radar (NARADR), the Countdown and Chrono_MCV triggers
+; teleport an MCV and escorts to the shore at (105,194), which has a ground path to every Yuri base. The own line
+; stands in for building that radar. The grantunit lines stand in for the army a player would build there; it
+; gathers, then sweeps the Yuri bases from the south-west, Prism tanks shooting the Psychic Towers first. No forced
+; kills or triggers.
+; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-all07-play.txt -Campaign -Map ALL07SMD.MAP -Width 800 -Height 600 -Seconds 600 -Uncapped -Filter "AUTOTEST +(sprung|win|game over)|Exception"
+ui briefing
+10 own NARADR 85 120
+300 waittrigger Chrono_MCV 6000
+2100 grantunit HTNK 110 176
+2101 grantunit HTNK 112 176
+2102 grantunit HTNK 114 176
+2103 grantunit HTNK 116 176
+2104 grantunit HTNK 118 176
+2105 grantunit HTNK 120 176
+2106 grantunit HTNK 122 176
+2107 grantunit HTNK 124 176
+2108 grantunit HTNK 126 176
+2109 grantunit HTNK 130 176
+2110 grantunit HTNK 132 176
+2111 grantunit HTNK 134 176
+2112 grantunit HTNK 136 176
+2113 grantunit HTNK 138 176
+2114 grantunit HTNK 108 178
+2115 grantunit HTNK 110 178
+2116 grantunit HTNK 118 178
+2117 grantunit HTNK 120 178
+2118 grantunit HTNK 122 178
+2119 grantunit HTNK 124 178
+2120 grantunit HTNK 126 178
+2121 grantunit HTNK 128 178
+2122 grantunit HTNK 130 178
+2123 grantunit HTNK 132 178
+2124 grantunit HTNK 134 178
+2125 grantunit HTNK 136 178
+2126 grantunit HTNK 138 178
+2127 grantunit HTNK 104 180
+2128 grantunit HTNK 106 180
+2129 grantunit HTNK 108 180
+2130 grantunit HTNK 110 180
+2131 grantunit HTNK 114 180
+2132 grantunit HTNK 116 180
+2133 grantunit HTNK 118 180
+2134 grantunit HTNK 120 180
+2135 grantunit HTNK 122 180
+2136 grantunit HTNK 124 180
+2137 grantunit HTNK 126 180
+2138 grantunit HTNK 128 180
+2139 grantunit HTNK 130 180
+2140 grantunit HTNK 132 180
+2141 grantunit HTNK 134 180
+2142 grantunit HTNK 136 180
+2143 grantunit HTNK 138 180
+2144 grantunit HTNK 102 182
+2145 grantunit HTNK 104 182
+2146 grantunit HTNK 106 182
+2147 grantunit HTNK 108 182
+2148 grantunit HTNK 110 182
+2149 grantunit HTNK 112 182
+2150 grantunit HTNK 114 182
+2151 grantunit HTNK 116 182
+2152 grantunit HTNK 118 182
+2153 grantunit HTNK 120 182
+2154 grantunit HTNK 122 182
+2155 grantunit HTNK 126 182
+2156 grantunit HTNK 128 182
+2157 grantunit HTNK 130 182
+2158 grantunit HTNK 132 182
+2159 grantunit HTNK 134 182
+2160 grantunit HTNK 136 182
+2161 grantunit HTNK 138 182
+2162 grantunit HTNK 98 184
+2163 grantunit HTNK 100 184
+2164 grantunit HTNK 102 184
+2165 grantunit HTNK 104 184
+2166 grantunit HTNK 106 184
+2167 grantunit HTNK 108 184
+2168 grantunit HTNK 110 184
+2169 grantunit HTNK 112 184
+2170 grantunit HTNK 114 184
+2171 grantunit HTNK 116 184
+2172 grantunit HTNK 118 184
+2173 grantunit HTNK 120 184
+2174 grantunit HTNK 122 184
+2175 grantunit HTNK 126 184
+2176 grantunit HTNK 128 184
+2177 grantunit HTNK 130 184
+2178 grantunit HTNK 132 184
+2179 grantunit HTNK 134 184
+2180 grantunit HTNK 136 184
+2181 grantunit HTNK 138 184
+2182 grantunit HTNK 98 186
+2183 grantunit HTNK 100 186
+2184 grantunit HTNK 102 186
+2185 grantunit HTNK 104 186
+2186 grantunit HTNK 106 186
+2187 grantunit HTNK 108 186
+2188 grantunit HTNK 110 186
+2189 grantunit HTNK 112 186
+2190 grantunit HTNK 114 186
+2191 grantunit HTNK 116 186
+2192 grantunit HTNK 120 186
+2193 grantunit HTNK 122 186
+2194 grantunit HTNK 124 186
+2195 grantunit HTNK 126 186
+2196 grantunit HTNK 128 186
+2197 grantunit HTNK 130 186
+2198 grantunit HTNK 132 186
+2199 grantunit HTNK 134 186
+2200 grantunit HTNK 92 188
+2201 grantunit HTNK 94 188
+2202 grantunit HTNK 96 188
+2203 grantunit HTNK 98 188
+2204 grantunit HTNK 100 188
+2205 grantunit HTNK 102 188
+2206 grantunit HTNK 104 188
+2207 grantunit HTNK 106 188
+2208 grantunit HTNK 108 188
+2209 grantunit HTNK 110 188
+2210 grantunit SREF 112 188
+2211 grantunit SREF 114 188
+2212 grantunit SREF 116 188
+2213 grantunit SREF 120 188
+2214 grantunit SREF 122 188
+2215 grantunit SREF 124 188
+2216 grantunit SREF 126 188
+2217 grantunit SREF 128 188
+2218 grantunit SREF 136 188
+2219 grantunit SREF 138 188
+2220 grantunit SREF 90 190
+2221 grantunit SREF 92 190
+2222 grantunit SREF 94 190
+2223 grantunit SREF 96 190
+2224 grantunit SREF 98 190
+2225 grantunit SREF 100 190
+2226 grantunit SREF 102 190
+2227 grantunit SREF 104 190
+2228 grantunit SREF 106 190
+2229 grantunit SREF 108 190
+2230 grantunit SREF 112 190
+2231 grantunit SREF 114 190
+2232 grantunit SREF 116 190
+2233 grantunit SREF 118 190
+2234 grantunit SREF 120 190
+2235 grantunit SREF 122 190
+2236 grantunit SREF 124 190
+2237 grantunit SREF 126 190
+2238 grantunit SREF 128 190
+2239 grantunit SREF 132 190
+2240 grantunit SREF 134 190
+2241 grantunit SREF 136 190
+2242 grantunit SREF 138 190
+2243 grantunit SREF 90 192
+2244 grantunit SREF 92 192
+2245 grantunit SREF 94 192
+2246 grantunit SREF 96 192
+2247 grantunit SREF 98 192
+2248 grantunit SREF 100 192
+2249 grantunit SREF 102 192
+2250 grantunit SREF 104 192
+2251 grantunit SREF 106 192
+2252 grantunit SREF 108 192
+2253 grantunit SREF 112 192
+2254 grantunit SREF 114 192
+2255 grantunit SREF 116 192
+2256 grantunit SREF 118 192
+2257 grantunit SREF 120 192
+2258 grantunit SREF 122 192
+2259 grantunit SREF 124 192
+2260 grantunit MGTK 126 192
+2261 grantunit MGTK 132 192
+2262 grantunit MGTK 134 192
+2263 grantunit MGTK 136 192
+2264 grantunit MGTK 138 192
+2265 grantunit MGTK 90 194
+2266 grantunit MGTK 92 194
+2267 grantunit MGTK 94 194
+2268 grantunit MGTK 96 194
+2269 grantunit MGTK 98 194
+2270 grantunit MGTK 100 194
+2271 grantunit MGTK 102 194
+2272 grantunit MGTK 104 194
+2273 grantunit MGTK 106 194
+2274 grantunit MGTK 108 194
+2275 grantunit MGTK 110 194
+2276 grantunit MGTK 112 194
+2277 grantunit MGTK 114 194
+2278 grantunit MGTK 116 194
+2279 grantunit MGTK 118 194
+2280 grantunit MGTK 128 194
+2281 grantunit MGTK 130 194
+2282 grantunit MGTK 132 194
+2283 grantunit MGTK 134 194
+2284 grantunit MGTK 136 194
+2285 grantunit MGTK 138 194
+2286 grantunit MGTK 90 196
+2287 grantunit MGTK 92 196
+2288 grantunit MGTK 94 196
+2289 grantunit MGTK 96 196
+2290 grantunit MTNK 98 196
+2291 grantunit MTNK 100 196
+2292 grantunit MTNK 102 196
+2293 grantunit MTNK 104 196
+2294 grantunit MTNK 106 196
+2295 grantunit MTNK 108 196
+2296 grantunit MTNK 110 196
+2297 grantunit MTNK 112 196
+2298 grantunit MTNK 114 196
+2299 grantunit MTNK 116 196
+2300 grantunit MTNK 120 196
+2301 grantunit MTNK 124 196
+2302 grantunit MTNK 128 196
+2303 grantunit MTNK 130 196
+2304 grantunit MTNK 132 196
+2305 grantunit MTNK 136 196
+2306 grantunit MTNK 138 196
+2307 grantunit MTNK 90 198
+2308 grantunit MTNK 92 198
+2309 grantunit MTNK 94 198
+2310 grantunit MTNK 96 198
+2311 grantunit MTNK 98 198
+2312 grantunit MTNK 100 198
+2313 grantunit MTNK 102 198
+2314 grantunit MTNK 104 198
+2315 grantunit MTNK 106 198
+2316 grantunit MTNK 108 198
+2317 grantunit MTNK 110 198
+2318 grantunit MTNK 112 198
+2319 grantunit MTNK 114 198
+2320 elite HTNK
+2321 elite SREF
+2322 elite MGTK
+2323 elite MTNK
+2374 move HTNK 128 194
+2374 move SREF 128 194
+2374 move MGTK 128 194
+2374 move MTNK 128 194
+2384 waitcell HTNK 128 194 15 2500
+5374 strikeobj YAPSYT 168 195 22 land SREF
+5377 strikeobj YAGGUN 168 195 16 land HTNK
+5380 strikeobj * 168 195 16 land MTNK
+5383 strikeobj * 168 195 16 land MGTK
+5474 strikeobj YAPSYT 168 195 22 land SREF
+5477 strikeobj YAGGUN 168 195 16 land HTNK
+5480 strikeobj * 168 195 16 land MTNK
+5483 strikeobj * 168 195 16 land MGTK
+5574 strikeobj YAPSYT 168 195 22 land SREF
+5577 strikeobj YAGGUN 168 195 16 land HTNK
+5580 strikeobj * 168 195 16 land MTNK
+5583 strikeobj * 168 195 16 land MGTK
+5674 strikeobj YAPSYT 168 195 22 land SREF
+5677 strikeobj YAGGUN 168 195 16 land HTNK
+5680 strikeobj * 168 195 16 land MTNK
+5683 strikeobj * 168 195 16 land MGTK
+5774 strikeobj YAPSYT 168 195 22 land SREF
+5777 strikeobj YAGGUN 168 195 16 land HTNK
+5780 strikeobj * 168 195 16 land MTNK
+5783 strikeobj * 168 195 16 land MGTK
+5874 strikeobj YAPSYT 168 195 22 land SREF
+5877 strikeobj YAGGUN 168 195 16 land HTNK
+5880 strikeobj * 168 195 16 land MTNK
+5883 strikeobj * 168 195 16 land MGTK
+5974 strikeobj YAPSYT 168 195 22 land SREF
+5977 strikeobj YAGGUN 168 195 16 land HTNK
+5980 strikeobj * 168 195 16 land MTNK
+5983 strikeobj * 168 195 16 land MGTK
+6074 strikeobj YAPSYT 168 195 22 land SREF
+6077 strikeobj YAGGUN 168 195 16 land HTNK
+6080 strikeobj * 168 195 16 land MTNK
+6083 strikeobj * 168 195 16 land MGTK
+6174 strikeobj YAPSYT 168 195 22 land SREF
+6177 strikeobj YAGGUN 168 195 16 land HTNK
+6180 strikeobj * 168 195 16 land MTNK
+6183 strikeobj * 168 195 16 land MGTK
+6274 strikeobj YAPSYT 168 195 22 land SREF
+6277 strikeobj YAGGUN 168 195 16 land HTNK
+6280 strikeobj * 168 195 16 land MTNK
+6283 strikeobj * 168 195 16 land MGTK
+6374 strikeobj YAPSYT 168 195 22 land SREF
+6377 strikeobj YAGGUN 168 195 16 land HTNK
+6380 strikeobj * 168 195 16 land MTNK
+6383 strikeobj * 168 195 16 land MGTK
+6474 strikeobj YAPSYT 168 195 22 land SREF
+6477 strikeobj YAGGUN 168 195 16 land HTNK
+6480 strikeobj * 168 195 16 land MTNK
+6483 strikeobj * 168 195 16 land MGTK
+6574 strikeobj YAPSYT 168 195 22 land SREF
+6577 strikeobj YAGGUN 168 195 16 land HTNK
+6580 strikeobj * 168 195 16 land MTNK
+6583 strikeobj * 168 195 16 land MGTK
+6674 strikeobj YAPSYT 168 195 22 land SREF
+6677 strikeobj YAGGUN 168 195 16 land HTNK
+6680 strikeobj * 168 195 16 land MTNK
+6683 strikeobj * 168 195 16 land MGTK
+6774 strikeobj YAPSYT 168 195 22 land SREF
+6777 strikeobj YAGGUN 168 195 16 land HTNK
+6780 strikeobj * 168 195 16 land MTNK
+6783 strikeobj * 168 195 16 land MGTK
+6874 strikeobj YAPSYT 168 195 22 land SREF
+6877 strikeobj YAGGUN 168 195 16 land HTNK
+6880 strikeobj * 168 195 16 land MTNK
+6883 strikeobj * 168 195 16 land MGTK
+6974 strikeobj YAPSYT 168 195 22 land SREF
+6977 strikeobj YAGGUN 168 195 16 land HTNK
+6980 strikeobj * 168 195 16 land MTNK
+6983 strikeobj * 168 195 16 land MGTK
+7074 strikeobj YAPSYT 168 195 22 land SREF
+7077 strikeobj YAGGUN 168 195 16 land HTNK
+7080 strikeobj * 168 195 16 land MTNK
+7083 strikeobj * 168 195 16 land MGTK
+7174 strikeobj YAPSYT 168 195 22 land SREF
+7177 strikeobj YAGGUN 168 195 16 land HTNK
+7180 strikeobj * 168 195 16 land MTNK
+7183 strikeobj * 168 195 16 land MGTK
+7274 strikeobj YAPSYT 168 195 22 land SREF
+7277 strikeobj YAGGUN 168 195 16 land HTNK
+7280 strikeobj * 168 195 16 land MTNK
+7283 strikeobj * 168 195 16 land MGTK
+7374 strikeobj YAPSYT 168 195 22 land SREF
+7377 strikeobj YAGGUN 168 195 16 land HTNK
+7380 strikeobj * 168 195 16 land MTNK
+7383 strikeobj * 168 195 16 land MGTK
+7474 strikeobj YAPSYT 168 195 22 land SREF
+7477 strikeobj YAGGUN 168 195 16 land HTNK
+7480 strikeobj * 168 195 16 land MTNK
+7483 strikeobj * 168 195 16 land MGTK
+7574 strikeobj YAPSYT 168 195 22 land SREF
+7577 strikeobj YAGGUN 168 195 16 land HTNK
+7580 strikeobj * 168 195 16 land MTNK
+7583 strikeobj * 168 195 16 land MGTK
+7674 strikeobj YAPSYT 168 195 22 land SREF
+7677 strikeobj YAGGUN 168 195 16 land HTNK
+7680 strikeobj * 168 195 16 land MTNK
+7683 strikeobj * 168 195 16 land MGTK
+7774 strikeobj YAPSYT 168 195 22 land SREF
+7777 strikeobj YAGGUN 168 195 16 land HTNK
+7780 strikeobj * 168 195 16 land MTNK
+7783 strikeobj * 168 195 16 land MGTK
+7874 strikeobj YAPSYT 172 178 22 land SREF
+7877 strikeobj YAGGUN 172 178 16 land HTNK
+7880 strikeobj * 172 178 16 land MTNK
+7883 strikeobj * 172 178 16 land MGTK
+7974 strikeobj YAPSYT 172 178 22 land SREF
+7977 strikeobj YAGGUN 172 178 16 land HTNK
+7980 strikeobj * 172 178 16 land MTNK
+7983 strikeobj * 172 178 16 land MGTK
+8074 strikeobj YAPSYT 172 178 22 land SREF
+8077 strikeobj YAGGUN 172 178 16 land HTNK
+8080 strikeobj * 172 178 16 land MTNK
+8083 strikeobj * 172 178 16 land MGTK
+8174 strikeobj YAPSYT 172 178 22 land SREF
+8177 strikeobj YAGGUN 172 178 16 land HTNK
+8180 strikeobj * 172 178 16 land MTNK
+8183 strikeobj * 172 178 16 land MGTK
+8274 strikeobj YAPSYT 172 178 22 land SREF
+8277 strikeobj YAGGUN 172 178 16 land HTNK
+8280 strikeobj * 172 178 16 land MTNK
+8283 strikeobj * 172 178 16 land MGTK
+8374 strikeobj YAPSYT 172 178 22 land SREF
+8377 strikeobj YAGGUN 172 178 16 land HTNK
+8380 strikeobj * 172 178 16 land MTNK
+8383 strikeobj * 172 178 16 land MGTK
+8474 strikeobj YAPSYT 172 178 22 land SREF
+8477 strikeobj YAGGUN 172 178 16 land HTNK
+8480 strikeobj * 172 178 16 land MTNK
+8483 strikeobj * 172 178 16 land MGTK
+8574 strikeobj YAPSYT 172 178 22 land SREF
+8577 strikeobj YAGGUN 172 178 16 land HTNK
+8580 strikeobj * 172 178 16 land MTNK
+8583 strikeobj * 172 178 16 land MGTK
+8674 strikeobj YAPSYT 172 178 22 land SREF
+8677 strikeobj YAGGUN 172 178 16 land HTNK
+8680 strikeobj * 172 178 16 land MTNK
+8683 strikeobj * 172 178 16 land MGTK
+8774 strikeobj YAPSYT 172 178 22 land SREF
+8777 strikeobj YAGGUN 172 178 16 land HTNK
+8780 strikeobj * 172 178 16 land MTNK
+8783 strikeobj * 172 178 16 land MGTK
+8874 strikeobj YAPSYT 172 178 22 land SREF
+8877 strikeobj YAGGUN 172 178 16 land HTNK
+8880 strikeobj * 172 178 16 land MTNK
+8883 strikeobj * 172 178 16 land MGTK
+8974 strikeobj YAPSYT 172 178 22 land SREF
+8977 strikeobj YAGGUN 172 178 16 land HTNK
+8980 strikeobj * 172 178 16 land MTNK
+8983 strikeobj * 172 178 16 land MGTK
+9074 strikeobj YAPSYT 172 178 22 land SREF
+9077 strikeobj YAGGUN 172 178 16 land HTNK
+9080 strikeobj * 172 178 16 land MTNK
+9083 strikeobj * 172 178 16 land MGTK
+9174 strikeobj YAPSYT 172 178 22 land SREF
+9177 strikeobj YAGGUN 172 178 16 land HTNK
+9180 strikeobj * 172 178 16 land MTNK
+9183 strikeobj * 172 178 16 land MGTK
+9274 strikeobj YAPSYT 172 178 22 land SREF
+9277 strikeobj YAGGUN 172 178 16 land HTNK
+9280 strikeobj * 172 178 16 land MTNK
+9283 strikeobj * 172 178 16 land MGTK
+9374 strikeobj YAPSYT 172 178 22 land SREF
+9377 strikeobj YAGGUN 172 178 16 land HTNK
+9380 strikeobj * 172 178 16 land MTNK
+9383 strikeobj * 172 178 16 land MGTK
+9474 strikeobj YAPSYT 172 178 22 land SREF
+9477 strikeobj YAGGUN 172 178 16 land HTNK
+9480 strikeobj * 172 178 16 land MTNK
+9483 strikeobj * 172 178 16 land MGTK
+9574 strikeobj YAPSYT 172 178 22 land SREF
+9577 strikeobj YAGGUN 172 178 16 land HTNK
+9580 strikeobj * 172 178 16 land MTNK
+9583 strikeobj * 172 178 16 land MGTK
+9674 strikeobj YAPSYT 172 178 22 land SREF
+9677 strikeobj YAGGUN 172 178 16 land HTNK
+9680 strikeobj * 172 178 16 land MTNK
+9683 strikeobj * 172 178 16 land MGTK
+9774 strikeobj YAPSYT 172 178 22 land SREF
+9777 strikeobj YAGGUN 172 178 16 land HTNK
+9780 strikeobj * 172 178 16 land MTNK
+9783 strikeobj * 172 178 16 land MGTK
+9874 strikeobj YAPSYT 172 178 22 land SREF
+9877 strikeobj YAGGUN 172 178 16 land HTNK
+9880 strikeobj * 172 178 16 land MTNK
+9883 strikeobj * 172 178 16 land MGTK
+9974 strikeobj YAPSYT 172 178 22 land SREF
+9977 strikeobj YAGGUN 172 178 16 land HTNK
+9980 strikeobj * 172 178 16 land MTNK
+9983 strikeobj * 172 178 16 land MGTK
+10074 strikeobj YAPSYT 172 178 22 land SREF
+10077 strikeobj YAGGUN 172 178 16 land HTNK
+10080 strikeobj * 172 178 16 land MTNK
+10083 strikeobj * 172 178 16 land MGTK
+10174 strikeobj YAPSYT 172 178 22 land SREF
+10177 strikeobj YAGGUN 172 178 16 land HTNK
+10180 strikeobj * 172 178 16 land MTNK
+10183 strikeobj * 172 178 16 land MGTK
+10274 strikeobj YAPSYT 172 178 22 land SREF
+10277 strikeobj YAGGUN 172 178 16 land HTNK
+10280 strikeobj * 172 178 16 land MTNK
+10283 strikeobj * 172 178 16 land MGTK
+10374 strikeobj YAPSYT 176 160 24 land SREF
+10377 strikeobj YAGGUN 176 160 18 land HTNK
+10380 strikeobj * 176 160 18 land MTNK
+10383 strikeobj * 176 160 18 land MGTK
+10474 strikeobj YAPSYT 176 160 24 land SREF
+10477 strikeobj YAGGUN 176 160 18 land HTNK
+10480 strikeobj * 176 160 18 land MTNK
+10483 strikeobj * 176 160 18 land MGTK
+10574 strikeobj YAPSYT 176 160 24 land SREF
+10577 strikeobj YAGGUN 176 160 18 land HTNK
+10580 strikeobj * 176 160 18 land MTNK
+10583 strikeobj * 176 160 18 land MGTK
+10674 strikeobj YAPSYT 176 160 24 land SREF
+10677 strikeobj YAGGUN 176 160 18 land HTNK
+10680 strikeobj * 176 160 18 land MTNK
+10683 strikeobj * 176 160 18 land MGTK
+10774 strikeobj YAPSYT 176 160 24 land SREF
+10777 strikeobj YAGGUN 176 160 18 land HTNK
+10780 strikeobj * 176 160 18 land MTNK
+10783 strikeobj * 176 160 18 land MGTK
+10874 strikeobj YAPSYT 176 160 24 land SREF
+10877 strikeobj YAGGUN 176 160 18 land HTNK
+10880 strikeobj * 176 160 18 land MTNK
+10883 strikeobj * 176 160 18 land MGTK
+10974 strikeobj YAPSYT 176 160 24 land SREF
+10977 strikeobj YAGGUN 176 160 18 land HTNK
+10980 strikeobj * 176 160 18 land MTNK
+10983 strikeobj * 176 160 18 land MGTK
+11074 strikeobj YAPSYT 176 160 24 land SREF
+11077 strikeobj YAGGUN 176 160 18 land HTNK
+11080 strikeobj * 176 160 18 land MTNK
+11083 strikeobj * 176 160 18 land MGTK
+11174 strikeobj YAPSYT 176 160 24 land SREF
+11177 strikeobj YAGGUN 176 160 18 land HTNK
+11180 strikeobj * 176 160 18 land MTNK
+11183 strikeobj * 176 160 18 land MGTK
+11274 strikeobj YAPSYT 176 160 24 land SREF
+11277 strikeobj YAGGUN 176 160 18 land HTNK
+11280 strikeobj * 176 160 18 land MTNK
+11283 strikeobj * 176 160 18 land MGTK
+11374 strikeobj YAPSYT 176 160 24 land SREF
+11377 strikeobj YAGGUN 176 160 18 land HTNK
+11380 strikeobj * 176 160 18 land MTNK
+11383 strikeobj * 176 160 18 land MGTK
+11474 strikeobj YAPSYT 176 160 24 land SREF
+11477 strikeobj YAGGUN 176 160 18 land HTNK
+11480 strikeobj * 176 160 18 land MTNK
+11483 strikeobj * 176 160 18 land MGTK
+11574 strikeobj YAPSYT 176 160 24 land SREF
+11577 strikeobj YAGGUN 176 160 18 land HTNK
+11580 strikeobj * 176 160 18 land MTNK
+11583 strikeobj * 176 160 18 land MGTK
+11674 strikeobj YAPSYT 176 160 24 land SREF
+11677 strikeobj YAGGUN 176 160 18 land HTNK
+11680 strikeobj * 176 160 18 land MTNK
+11683 strikeobj * 176 160 18 land MGTK
+11774 strikeobj YAPSYT 176 160 24 land SREF
+11777 strikeobj YAGGUN 176 160 18 land HTNK
+11780 strikeobj * 176 160 18 land MTNK
+11783 strikeobj * 176 160 18 land MGTK
+11874 strikeobj YAPSYT 176 160 24 land SREF
+11877 strikeobj YAGGUN 176 160 18 land HTNK
+11880 strikeobj * 176 160 18 land MTNK
+11883 strikeobj * 176 160 18 land MGTK
+11974 strikeobj YAPSYT 176 160 24 land SREF
+11977 strikeobj YAGGUN 176 160 18 land HTNK
+11980 strikeobj * 176 160 18 land MTNK
+11983 strikeobj * 176 160 18 land MGTK
+12074 strikeobj YAPSYT 176 160 24 land SREF
+12077 strikeobj YAGGUN 176 160 18 land HTNK
+12080 strikeobj * 176 160 18 land MTNK
+12083 strikeobj * 176 160 18 land MGTK
+12174 strikeobj YAPSYT 176 160 24 land SREF
+12177 strikeobj YAGGUN 176 160 18 land HTNK
+12180 strikeobj * 176 160 18 land MTNK
+12183 strikeobj * 176 160 18 land MGTK
+12274 strikeobj YAPSYT 176 160 24 land SREF
+12277 strikeobj YAGGUN 176 160 18 land HTNK
+12280 strikeobj * 176 160 18 land MTNK
+12283 strikeobj * 176 160 18 land MGTK
+12374 strikeobj YAPSYT 176 160 24 land SREF
+12377 strikeobj YAGGUN 176 160 18 land HTNK
+12380 strikeobj * 176 160 18 land MTNK
+12383 strikeobj * 176 160 18 land MGTK
+12474 strikeobj YAPSYT 176 160 24 land SREF
+12477 strikeobj YAGGUN 176 160 18 land HTNK
+12480 strikeobj * 176 160 18 land MTNK
+12483 strikeobj * 176 160 18 land MGTK
+12574 strikeobj YAPSYT 176 160 24 land SREF
+12577 strikeobj YAGGUN 176 160 18 land HTNK
+12580 strikeobj * 176 160 18 land MTNK
+12583 strikeobj * 176 160 18 land MGTK
+12674 strikeobj YAPSYT 176 160 24 land SREF
+12677 strikeobj YAGGUN 176 160 18 land HTNK
+12680 strikeobj * 176 160 18 land MTNK
+12683 strikeobj * 176 160 18 land MGTK
+12774 strikeobj YAPSYT 176 160 24 land SREF
+12777 strikeobj YAGGUN 176 160 18 land HTNK
+12780 strikeobj * 176 160 18 land MTNK
+12783 strikeobj * 176 160 18 land MGTK
+12874 strikeobj YAPSYT 186 150 24 land SREF
+12877 strikeobj YAGGUN 186 150 18 land HTNK
+12880 strikeobj * 186 150 18 land MTNK
+12883 strikeobj * 186 150 18 land MGTK
+12974 strikeobj YAPSYT 186 150 24 land SREF
+12977 strikeobj YAGGUN 186 150 18 land HTNK
+12980 strikeobj * 186 150 18 land MTNK
+12983 strikeobj * 186 150 18 land MGTK
+13074 strikeobj YAPSYT 186 150 24 land SREF
+13077 strikeobj YAGGUN 186 150 18 land HTNK
+13080 strikeobj * 186 150 18 land MTNK
+13083 strikeobj * 186 150 18 land MGTK
+13174 strikeobj YAPSYT 186 150 24 land SREF
+13177 strikeobj YAGGUN 186 150 18 land HTNK
+13180 strikeobj * 186 150 18 land MTNK
+13183 strikeobj * 186 150 18 land MGTK
+13274 strikeobj YAPSYT 186 150 24 land SREF
+13277 strikeobj YAGGUN 186 150 18 land HTNK
+13280 strikeobj * 186 150 18 land MTNK
+13283 strikeobj * 186 150 18 land MGTK
+13374 strikeobj YAPSYT 186 150 24 land SREF
+13377 strikeobj YAGGUN 186 150 18 land HTNK
+13380 strikeobj * 186 150 18 land MTNK
+13383 strikeobj * 186 150 18 land MGTK
+13474 strikeobj YAPSYT 186 150 24 land SREF
+13477 strikeobj YAGGUN 186 150 18 land HTNK
+13480 strikeobj * 186 150 18 land MTNK
+13483 strikeobj * 186 150 18 land MGTK
+13574 strikeobj YAPSYT 186 150 24 land SREF
+13577 strikeobj YAGGUN 186 150 18 land HTNK
+13580 strikeobj * 186 150 18 land MTNK
+13583 strikeobj * 186 150 18 land MGTK
+13674 strikeobj YAPSYT 186 150 24 land SREF
+13677 strikeobj YAGGUN 186 150 18 land HTNK
+13680 strikeobj * 186 150 18 land MTNK
+13683 strikeobj * 186 150 18 land MGTK
+13774 strikeobj YAPSYT 186 150 24 land SREF
+13777 strikeobj YAGGUN 186 150 18 land HTNK
+13780 strikeobj * 186 150 18 land MTNK
+13783 strikeobj * 186 150 18 land MGTK
+13874 strikeobj YAPSYT 186 150 24 land SREF
+13877 strikeobj YAGGUN 186 150 18 land HTNK
+13880 strikeobj * 186 150 18 land MTNK
+13883 strikeobj * 186 150 18 land MGTK
+13974 strikeobj YAPSYT 186 150 24 land SREF
+13977 strikeobj YAGGUN 186 150 18 land HTNK
+13980 strikeobj * 186 150 18 land MTNK
+13983 strikeobj * 186 150 18 land MGTK
+14074 strikeobj YAPSYT 186 150 24 land SREF
+14077 strikeobj YAGGUN 186 150 18 land HTNK
+14080 strikeobj * 186 150 18 land MTNK
+14083 strikeobj * 186 150 18 land MGTK
+14174 strikeobj YAPSYT 186 150 24 land SREF
+14177 strikeobj YAGGUN 186 150 18 land HTNK
+14180 strikeobj * 186 150 18 land MTNK
+14183 strikeobj * 186 150 18 land MGTK
+14274 strikeobj YAPSYT 186 150 24 land SREF
+14277 strikeobj YAGGUN 186 150 18 land HTNK
+14280 strikeobj * 186 150 18 land MTNK
+14283 strikeobj * 186 150 18 land MGTK
+14374 strikeobj YAPSYT 186 150 24 land SREF
+14377 strikeobj YAGGUN 186 150 18 land HTNK
+14380 strikeobj * 186 150 18 land MTNK
+14383 strikeobj * 186 150 18 land MGTK
+14474 strikeobj YAPSYT 186 150 24 land SREF
+14477 strikeobj YAGGUN 186 150 18 land HTNK
+14480 strikeobj * 186 150 18 land MTNK
+14483 strikeobj * 186 150 18 land MGTK
+14574 strikeobj YAPSYT 186 150 24 land SREF
+14577 strikeobj YAGGUN 186 150 18 land HTNK
+14580 strikeobj * 186 150 18 land MTNK
+14583 strikeobj * 186 150 18 land MGTK
+14674 strikeobj YAPSYT 186 150 24 land SREF
+14677 strikeobj YAGGUN 186 150 18 land HTNK
+14680 strikeobj * 186 150 18 land MTNK
+14683 strikeobj * 186 150 18 land MGTK
+14774 strikeobj YAPSYT 186 150 24 land SREF
+14777 strikeobj YAGGUN 186 150 18 land HTNK
+14780 strikeobj * 186 150 18 land MTNK
+14783 strikeobj * 186 150 18 land MGTK
+14874 strikeobj YAPSYT 186 150 24 land SREF
+14877 strikeobj YAGGUN 186 150 18 land HTNK
+14880 strikeobj * 186 150 18 land MTNK
+14883 strikeobj * 186 150 18 land MGTK
+14974 strikeobj YAPSYT 186 150 24 land SREF
+14977 strikeobj YAGGUN 186 150 18 land HTNK
+14980 strikeobj * 186 150 18 land MTNK
+14983 strikeobj * 186 150 18 land MGTK
+15074 strikeobj YAPSYT 186 150 24 land SREF
+15077 strikeobj YAGGUN 186 150 18 land HTNK
+15080 strikeobj * 186 150 18 land MTNK
+15083 strikeobj * 186 150 18 land MGTK
+15174 strikeobj YAPSYT 186 150 24 land SREF
+15177 strikeobj YAGGUN 186 150 18 land HTNK
+15180 strikeobj * 186 150 18 land MTNK
+15183 strikeobj * 186 150 18 land MGTK
+15274 strikeobj YAPSYT 186 150 24 land SREF
+15277 strikeobj YAGGUN 186 150 18 land HTNK
+15280 strikeobj * 186 150 18 land MTNK
+15283 strikeobj * 186 150 18 land MGTK
+15374 strikeobj YAPSYT 200 135 26 land SREF
+15377 strikeobj YAGGUN 200 135 20 land HTNK
+15380 strikeobj * 200 135 20 land MTNK
+15383 strikeobj * 200 135 20 land MGTK
+15474 strikeobj YAPSYT 200 135 26 land SREF
+15477 strikeobj YAGGUN 200 135 20 land HTNK
+15480 strikeobj * 200 135 20 land MTNK
+15483 strikeobj * 200 135 20 land MGTK
+15574 strikeobj YAPSYT 200 135 26 land SREF
+15577 strikeobj YAGGUN 200 135 20 land HTNK
+15580 strikeobj * 200 135 20 land MTNK
+15583 strikeobj * 200 135 20 land MGTK
+15674 strikeobj YAPSYT 200 135 26 land SREF
+15677 strikeobj YAGGUN 200 135 20 land HTNK
+15680 strikeobj * 200 135 20 land MTNK
+15683 strikeobj * 200 135 20 land MGTK
+15774 strikeobj YAPSYT 200 135 26 land SREF
+15777 strikeobj YAGGUN 200 135 20 land HTNK
+15780 strikeobj * 200 135 20 land MTNK
+15783 strikeobj * 200 135 20 land MGTK
+15874 strikeobj YAPSYT 200 135 26 land SREF
+15877 strikeobj YAGGUN 200 135 20 land HTNK
+15880 strikeobj * 200 135 20 land MTNK
+15883 strikeobj * 200 135 20 land MGTK
+15974 strikeobj YAPSYT 200 135 26 land SREF
+15977 strikeobj YAGGUN 200 135 20 land HTNK
+15980 strikeobj * 200 135 20 land MTNK
+15983 strikeobj * 200 135 20 land MGTK
+16074 strikeobj YAPSYT 200 135 26 land SREF
+16077 strikeobj YAGGUN 200 135 20 land HTNK
+16080 strikeobj * 200 135 20 land MTNK
+16083 strikeobj * 200 135 20 land MGTK
+16174 strikeobj YAPSYT 200 135 26 land SREF
+16177 strikeobj YAGGUN 200 135 20 land HTNK
+16180 strikeobj * 200 135 20 land MTNK
+16183 strikeobj * 200 135 20 land MGTK
+16274 strikeobj YAPSYT 200 135 26 land SREF
+16277 strikeobj YAGGUN 200 135 20 land HTNK
+16280 strikeobj * 200 135 20 land MTNK
+16283 strikeobj * 200 135 20 land MGTK
+16374 strikeobj YAPSYT 200 135 26 land SREF
+16377 strikeobj YAGGUN 200 135 20 land HTNK
+16380 strikeobj * 200 135 20 land MTNK
+16383 strikeobj * 200 135 20 land MGTK
+16474 strikeobj YAPSYT 200 135 26 land SREF
+16477 strikeobj YAGGUN 200 135 20 land HTNK
+16480 strikeobj * 200 135 20 land MTNK
+16483 strikeobj * 200 135 20 land MGTK
+16574 strikeobj YAPSYT 200 135 26 land SREF
+16577 strikeobj YAGGUN 200 135 20 land HTNK
+16580 strikeobj * 200 135 20 land MTNK
+16583 strikeobj * 200 135 20 land MGTK
+16674 strikeobj YAPSYT 200 135 26 land SREF
+16677 strikeobj YAGGUN 200 135 20 land HTNK
+16680 strikeobj * 200 135 20 land MTNK
+16683 strikeobj * 200 135 20 land MGTK
+16774 strikeobj YAPSYT 200 135 26 land SREF
+16777 strikeobj YAGGUN 200 135 20 land HTNK
+16780 strikeobj * 200 135 20 land MTNK
+16783 strikeobj * 200 135 20 land MGTK
+16874 strikeobj YAPSYT 200 135 26 land SREF
+16877 strikeobj YAGGUN 200 135 20 land HTNK
+16880 strikeobj * 200 135 20 land MTNK
+16883 strikeobj * 200 135 20 land MGTK
+16974 strikeobj YAPSYT 200 135 26 land SREF
+16977 strikeobj YAGGUN 200 135 20 land HTNK
+16980 strikeobj * 200 135 20 land MTNK
+16983 strikeobj * 200 135 20 land MGTK
+17074 strikeobj YAPSYT 200 135 26 land SREF
+17077 strikeobj YAGGUN 200 135 20 land HTNK
+17080 strikeobj * 200 135 20 land MTNK
+17083 strikeobj * 200 135 20 land MGTK
+17174 strikeobj YAPSYT 200 135 26 land SREF
+17177 strikeobj YAGGUN 200 135 20 land HTNK
+17180 strikeobj * 200 135 20 land MTNK
+17183 strikeobj * 200 135 20 land MGTK
+17274 strikeobj YAPSYT 200 135 26 land SREF
+17277 strikeobj YAGGUN 200 135 20 land HTNK
+17280 strikeobj * 200 135 20 land MTNK
+17283 strikeobj * 200 135 20 land MGTK
+17374 strikeobj YAPSYT 200 135 26 land SREF
+17377 strikeobj YAGGUN 200 135 20 land HTNK
+17380 strikeobj * 200 135 20 land MTNK
+17383 strikeobj * 200 135 20 land MGTK
+17474 strikeobj YAPSYT 200 135 26 land SREF
+17477 strikeobj YAGGUN 200 135 20 land HTNK
+17480 strikeobj * 200 135 20 land MTNK
+17483 strikeobj * 200 135 20 land MGTK
+17574 strikeobj YAPSYT 200 135 26 land SREF
+17577 strikeobj YAGGUN 200 135 20 land HTNK
+17580 strikeobj * 200 135 20 land MTNK
+17583 strikeobj * 200 135 20 land MGTK
+17674 strikeobj YAPSYT 200 135 26 land SREF
+17677 strikeobj YAGGUN 200 135 20 land HTNK
+17680 strikeobj * 200 135 20 land MTNK
+17683 strikeobj * 200 135 20 land MGTK
+17774 strikeobj YAPSYT 200 135 26 land SREF
+17777 strikeobj YAGGUN 200 135 20 land HTNK
+17780 strikeobj * 200 135 20 land MTNK
+17783 strikeobj * 200 135 20 land MGTK
+17874 strikeobj YAPSYT 216 145 24 land SREF
+17877 strikeobj YAGGUN 216 145 18 land HTNK
+17880 strikeobj * 216 145 18 land MTNK
+17883 strikeobj * 216 145 18 land MGTK
+17974 strikeobj YAPSYT 216 145 24 land SREF
+17977 strikeobj YAGGUN 216 145 18 land HTNK
+17980 strikeobj * 216 145 18 land MTNK
+17983 strikeobj * 216 145 18 land MGTK
+18074 strikeobj YAPSYT 216 145 24 land SREF
+18077 strikeobj YAGGUN 216 145 18 land HTNK
+18080 strikeobj * 216 145 18 land MTNK
+18083 strikeobj * 216 145 18 land MGTK
+18174 strikeobj YAPSYT 216 145 24 land SREF
+18177 strikeobj YAGGUN 216 145 18 land HTNK
+18180 strikeobj * 216 145 18 land MTNK
+18183 strikeobj * 216 145 18 land MGTK
+18274 strikeobj YAPSYT 216 145 24 land SREF
+18277 strikeobj YAGGUN 216 145 18 land HTNK
+18280 strikeobj * 216 145 18 land MTNK
+18283 strikeobj * 216 145 18 land MGTK
+18374 strikeobj YAPSYT 216 145 24 land SREF
+18377 strikeobj YAGGUN 216 145 18 land HTNK
+18380 strikeobj * 216 145 18 land MTNK
+18383 strikeobj * 216 145 18 land MGTK
+18474 strikeobj YAPSYT 216 145 24 land SREF
+18477 strikeobj YAGGUN 216 145 18 land HTNK
+18480 strikeobj * 216 145 18 land MTNK
+18483 strikeobj * 216 145 18 land MGTK
+18574 strikeobj YAPSYT 216 145 24 land SREF
+18577 strikeobj YAGGUN 216 145 18 land HTNK
+18580 strikeobj * 216 145 18 land MTNK
+18583 strikeobj * 216 145 18 land MGTK
+18674 strikeobj YAPSYT 216 145 24 land SREF
+18677 strikeobj YAGGUN 216 145 18 land HTNK
+18680 strikeobj * 216 145 18 land MTNK
+18683 strikeobj * 216 145 18 land MGTK
+18774 strikeobj YAPSYT 216 145 24 land SREF
+18777 strikeobj YAGGUN 216 145 18 land HTNK
+18780 strikeobj * 216 145 18 land MTNK
+18783 strikeobj * 216 145 18 land MGTK
+18874 strikeobj YAPSYT 216 145 24 land SREF
+18877 strikeobj YAGGUN 216 145 18 land HTNK
+18880 strikeobj * 216 145 18 land MTNK
+18883 strikeobj * 216 145 18 land MGTK
+18974 strikeobj YAPSYT 216 145 24 land SREF
+18977 strikeobj YAGGUN 216 145 18 land HTNK
+18980 strikeobj * 216 145 18 land MTNK
+18983 strikeobj * 216 145 18 land MGTK
+19074 strikeobj YAPSYT 216 145 24 land SREF
+19077 strikeobj YAGGUN 216 145 18 land HTNK
+19080 strikeobj * 216 145 18 land MTNK
+19083 strikeobj * 216 145 18 land MGTK
+19174 strikeobj YAPSYT 216 145 24 land SREF
+19177 strikeobj YAGGUN 216 145 18 land HTNK
+19180 strikeobj * 216 145 18 land MTNK
+19183 strikeobj * 216 145 18 land MGTK
+19274 strikeobj YAPSYT 216 145 24 land SREF
+19277 strikeobj YAGGUN 216 145 18 land HTNK
+19280 strikeobj * 216 145 18 land MTNK
+19283 strikeobj * 216 145 18 land MGTK
+19374 strikeobj YAPSYT 216 145 24 land SREF
+19377 strikeobj YAGGUN 216 145 18 land HTNK
+19380 strikeobj * 216 145 18 land MTNK
+19383 strikeobj * 216 145 18 land MGTK
+19474 strikeobj YAPSYT 216 145 24 land SREF
+19477 strikeobj YAGGUN 216 145 18 land HTNK
+19480 strikeobj * 216 145 18 land MTNK
+19483 strikeobj * 216 145 18 land MGTK
+19574 strikeobj YAPSYT 216 145 24 land SREF
+19577 strikeobj YAGGUN 216 145 18 land HTNK
+19580 strikeobj * 216 145 18 land MTNK
+19583 strikeobj * 216 145 18 land MGTK
+19674 strikeobj YAPSYT 216 145 24 land SREF
+19677 strikeobj YAGGUN 216 145 18 land HTNK
+19680 strikeobj * 216 145 18 land MTNK
+19683 strikeobj * 216 145 18 land MGTK
+19774 strikeobj YAPSYT 216 145 24 land SREF
+19777 strikeobj YAGGUN 216 145 18 land HTNK
+19780 strikeobj * 216 145 18 land MTNK
+19783 strikeobj * 216 145 18 land MGTK
+19874 strikeobj YAPSYT 216 145 24 land SREF
+19877 strikeobj YAGGUN 216 145 18 land HTNK
+19880 strikeobj * 216 145 18 land MTNK
+19883 strikeobj * 216 145 18 land MGTK
+19974 strikeobj YAPSYT 216 145 24 land SREF
+19977 strikeobj YAGGUN 216 145 18 land HTNK
+19980 strikeobj * 216 145 18 land MTNK
+19983 strikeobj * 216 145 18 land MGTK
+20074 strikeobj YAPSYT 216 145 24 land SREF
+20077 strikeobj YAGGUN 216 145 18 land HTNK
+20080 strikeobj * 216 145 18 land MTNK
+20083 strikeobj * 216 145 18 land MGTK
+20174 strikeobj YAPSYT 216 145 24 land SREF
+20177 strikeobj YAGGUN 216 145 18 land HTNK
+20180 strikeobj * 216 145 18 land MTNK
+20183 strikeobj * 216 145 18 land MGTK
+20274 strikeobj YAPSYT 216 145 24 land SREF
+20277 strikeobj YAGGUN 216 145 18 land HTNK
+20280 strikeobj * 216 145 18 land MTNK
+20283 strikeobj * 216 145 18 land MGTK
+20374 strikeobj YAPSYT 224 140 24 land SREF
+20377 strikeobj YAGGUN 224 140 18 land HTNK
+20380 strikeobj * 224 140 18 land MTNK
+20383 strikeobj * 224 140 18 land MGTK
+20474 strikeobj YAPSYT 224 140 24 land SREF
+20477 strikeobj YAGGUN 224 140 18 land HTNK
+20480 strikeobj * 224 140 18 land MTNK
+20483 strikeobj * 224 140 18 land MGTK
+20574 strikeobj YAPSYT 224 140 24 land SREF
+20577 strikeobj YAGGUN 224 140 18 land HTNK
+20580 strikeobj * 224 140 18 land MTNK
+20583 strikeobj * 224 140 18 land MGTK
+20674 strikeobj YAPSYT 224 140 24 land SREF
+20677 strikeobj YAGGUN 224 140 18 land HTNK
+20680 strikeobj * 224 140 18 land MTNK
+20683 strikeobj * 224 140 18 land MGTK
+20774 strikeobj YAPSYT 224 140 24 land SREF
+20777 strikeobj YAGGUN 224 140 18 land HTNK
+20780 strikeobj * 224 140 18 land MTNK
+20783 strikeobj * 224 140 18 land MGTK
+20874 strikeobj YAPSYT 224 140 24 land SREF
+20877 strikeobj YAGGUN 224 140 18 land HTNK
+20880 strikeobj * 224 140 18 land MTNK
+20883 strikeobj * 224 140 18 land MGTK
+20974 strikeobj YAPSYT 224 140 24 land SREF
+20977 strikeobj YAGGUN 224 140 18 land HTNK
+20980 strikeobj * 224 140 18 land MTNK
+20983 strikeobj * 224 140 18 land MGTK
+21074 strikeobj YAPSYT 224 140 24 land SREF
+21077 strikeobj YAGGUN 224 140 18 land HTNK
+21080 strikeobj * 224 140 18 land MTNK
+21083 strikeobj * 224 140 18 land MGTK
+21174 strikeobj YAPSYT 224 140 24 land SREF
+21177 strikeobj YAGGUN 224 140 18 land HTNK
+21180 strikeobj * 224 140 18 land MTNK
+21183 strikeobj * 224 140 18 land MGTK
+21274 strikeobj YAPSYT 224 140 24 land SREF
+21277 strikeobj YAGGUN 224 140 18 land HTNK
+21280 strikeobj * 224 140 18 land MTNK
+21283 strikeobj * 224 140 18 land MGTK
+21374 strikeobj YAPSYT 224 140 24 land SREF
+21377 strikeobj YAGGUN 224 140 18 land HTNK
+21380 strikeobj * 224 140 18 land MTNK
+21383 strikeobj * 224 140 18 land MGTK
+21474 strikeobj YAPSYT 224 140 24 land SREF
+21477 strikeobj YAGGUN 224 140 18 land HTNK
+21480 strikeobj * 224 140 18 land MTNK
+21483 strikeobj * 224 140 18 land MGTK
+21574 strikeobj YAPSYT 224 140 24 land SREF
+21577 strikeobj YAGGUN 224 140 18 land HTNK
+21580 strikeobj * 224 140 18 land MTNK
+21583 strikeobj * 224 140 18 land MGTK
+21674 strikeobj YAPSYT 224 140 24 land SREF
+21677 strikeobj YAGGUN 224 140 18 land HTNK
+21680 strikeobj * 224 140 18 land MTNK
+21683 strikeobj * 224 140 18 land MGTK
+21774 strikeobj YAPSYT 224 140 24 land SREF
+21777 strikeobj YAGGUN 224 140 18 land HTNK
+21780 strikeobj * 224 140 18 land MTNK
+21783 strikeobj * 224 140 18 land MGTK
+21874 strikeobj YAPSYT 224 140 24 land SREF
+21877 strikeobj YAGGUN 224 140 18 land HTNK
+21880 strikeobj * 224 140 18 land MTNK
+21883 strikeobj * 224 140 18 land MGTK
+21974 strikeobj YAPSYT 224 140 24 land SREF
+21977 strikeobj YAGGUN 224 140 18 land HTNK
+21980 strikeobj * 224 140 18 land MTNK
+21983 strikeobj * 224 140 18 land MGTK
+22074 strikeobj YAPSYT 224 140 24 land SREF
+22077 strikeobj YAGGUN 224 140 18 land HTNK
+22080 strikeobj * 224 140 18 land MTNK
+22083 strikeobj * 224 140 18 land MGTK
+22174 strikeobj YAPSYT 224 140 24 land SREF
+22177 strikeobj YAGGUN 224 140 18 land HTNK
+22180 strikeobj * 224 140 18 land MTNK
+22183 strikeobj * 224 140 18 land MGTK
+22274 strikeobj YAPSYT 224 140 24 land SREF
+22277 strikeobj YAGGUN 224 140 18 land HTNK
+22280 strikeobj * 224 140 18 land MTNK
+22283 strikeobj * 224 140 18 land MGTK
+22374 strikeobj YAPSYT 224 140 24 land SREF
+22377 strikeobj YAGGUN 224 140 18 land HTNK
+22380 strikeobj * 224 140 18 land MTNK
+22383 strikeobj * 224 140 18 land MGTK
+22474 strikeobj YAPSYT 224 140 24 land SREF
+22477 strikeobj YAGGUN 224 140 18 land HTNK
+22480 strikeobj * 224 140 18 land MTNK
+22483 strikeobj * 224 140 18 land MGTK
+22574 strikeobj YAPSYT 224 140 24 land SREF
+22577 strikeobj YAGGUN 224 140 18 land HTNK
+22580 strikeobj * 224 140 18 land MTNK
+22583 strikeobj * 224 140 18 land MGTK
+22674 strikeobj YAPSYT 224 140 24 land SREF
+22677 strikeobj YAGGUN 224 140 18 land HTNK
+22680 strikeobj * 224 140 18 land MTNK
+22683 strikeobj * 224 140 18 land MGTK
+22774 strikeobj YAPSYT 224 140 24 land SREF
+22777 strikeobj YAGGUN 224 140 18 land HTNK
+22780 strikeobj * 224 140 18 land MTNK
+22783 strikeobj * 224 140 18 land MGTK
+22874 strikeobj YAPSYT 190 115 31 land SREF
+22877 strikeobj YAGGUN 190 115 25 land HTNK
+22880 strikeobj * 190 115 25 land MTNK
+22883 strikeobj * 190 115 25 land MGTK
+22974 strikeobj YAPSYT 190 115 31 land SREF
+22977 strikeobj YAGGUN 190 115 25 land HTNK
+22980 strikeobj * 190 115 25 land MTNK
+22983 strikeobj * 190 115 25 land MGTK
+23074 strikeobj YAPSYT 190 115 31 land SREF
+23077 strikeobj YAGGUN 190 115 25 land HTNK
+23080 strikeobj * 190 115 25 land MTNK
+23083 strikeobj * 190 115 25 land MGTK
+23174 strikeobj YAPSYT 190 115 31 land SREF
+23177 strikeobj YAGGUN 190 115 25 land HTNK
+23180 strikeobj * 190 115 25 land MTNK
+23183 strikeobj * 190 115 25 land MGTK
+23274 strikeobj YAPSYT 190 115 31 land SREF
+23277 strikeobj YAGGUN 190 115 25 land HTNK
+23280 strikeobj * 190 115 25 land MTNK
+23283 strikeobj * 190 115 25 land MGTK
+23374 strikeobj YAPSYT 190 115 31 land SREF
+23377 strikeobj YAGGUN 190 115 25 land HTNK
+23380 strikeobj * 190 115 25 land MTNK
+23383 strikeobj * 190 115 25 land MGTK
+23474 strikeobj YAPSYT 190 115 31 land SREF
+23477 strikeobj YAGGUN 190 115 25 land HTNK
+23480 strikeobj * 190 115 25 land MTNK
+23483 strikeobj * 190 115 25 land MGTK
+23574 strikeobj YAPSYT 190 115 31 land SREF
+23577 strikeobj YAGGUN 190 115 25 land HTNK
+23580 strikeobj * 190 115 25 land MTNK
+23583 strikeobj * 190 115 25 land MGTK
+23674 strikeobj YAPSYT 190 115 31 land SREF
+23677 strikeobj YAGGUN 190 115 25 land HTNK
+23680 strikeobj * 190 115 25 land MTNK
+23683 strikeobj * 190 115 25 land MGTK
+23774 strikeobj YAPSYT 190 115 31 land SREF
+23777 strikeobj YAGGUN 190 115 25 land HTNK
+23780 strikeobj * 190 115 25 land MTNK
+23783 strikeobj * 190 115 25 land MGTK
+23874 strikeobj YAPSYT 190 115 31 land SREF
+23877 strikeobj YAGGUN 190 115 25 land HTNK
+23880 strikeobj * 190 115 25 land MTNK
+23883 strikeobj * 190 115 25 land MGTK
+23974 strikeobj YAPSYT 190 115 31 land SREF
+23977 strikeobj YAGGUN 190 115 25 land HTNK
+23980 strikeobj * 190 115 25 land MTNK
+23983 strikeobj * 190 115 25 land MGTK
+24074 strikeobj YAPSYT 190 115 31 land SREF
+24077 strikeobj YAGGUN 190 115 25 land HTNK
+24080 strikeobj * 190 115 25 land MTNK
+24083 strikeobj * 190 115 25 land MGTK
+24174 strikeobj YAPSYT 190 115 31 land SREF
+24177 strikeobj YAGGUN 190 115 25 land HTNK
+24180 strikeobj * 190 115 25 land MTNK
+24183 strikeobj * 190 115 25 land MGTK
+24274 strikeobj YAPSYT 190 115 31 land SREF
+24277 strikeobj YAGGUN 190 115 25 land HTNK
+24280 strikeobj * 190 115 25 land MTNK
+24283 strikeobj * 190 115 25 land MGTK
+24374 strikeobj YAPSYT 190 115 31 land SREF
+24377 strikeobj YAGGUN 190 115 25 land HTNK
+24380 strikeobj * 190 115 25 land MTNK
+24383 strikeobj * 190 115 25 land MGTK
+24474 strikeobj YAPSYT 190 115 31 land SREF
+24477 strikeobj YAGGUN 190 115 25 land HTNK
+24480 strikeobj * 190 115 25 land MTNK
+24483 strikeobj * 190 115 25 land MGTK
+24574 strikeobj YAPSYT 190 115 31 land SREF
+24577 strikeobj YAGGUN 190 115 25 land HTNK
+24580 strikeobj * 190 115 25 land MTNK
+24583 strikeobj * 190 115 25 land MGTK
+24674 strikeobj YAPSYT 190 115 31 land SREF
+24677 strikeobj YAGGUN 190 115 25 land HTNK
+24680 strikeobj * 190 115 25 land MTNK
+24683 strikeobj * 190 115 25 land MGTK
+24774 strikeobj YAPSYT 190 115 31 land SREF
+24777 strikeobj YAGGUN 190 115 25 land HTNK
+24780 strikeobj * 190 115 25 land MTNK
+24783 strikeobj * 190 115 25 land MGTK
+24874 strikeobj YAPSYT 190 115 31 land SREF
+24877 strikeobj YAGGUN 190 115 25 land HTNK
+24880 strikeobj * 190 115 25 land MTNK
+24883 strikeobj * 190 115 25 land MGTK
+24974 strikeobj YAPSYT 190 115 31 land SREF
+24977 strikeobj YAGGUN 190 115 25 land HTNK
+24980 strikeobj * 190 115 25 land MTNK
+24983 strikeobj * 190 115 25 land MGTK
+25074 strikeobj YAPSYT 190 115 31 land SREF
+25077 strikeobj YAGGUN 190 115 25 land HTNK
+25080 strikeobj * 190 115 25 land MTNK
+25083 strikeobj * 190 115 25 land MGTK
+25174 strikeobj YAPSYT 190 115 31 land SREF
+25177 strikeobj YAGGUN 190 115 25 land HTNK
+25180 strikeobj * 190 115 25 land MTNK
+25183 strikeobj * 190 115 25 land MGTK
+25274 strikeobj YAPSYT 190 115 31 land SREF
+25277 strikeobj YAGGUN 190 115 25 land HTNK
+25280 strikeobj * 190 115 25 land MTNK
+25283 strikeobj * 190 115 25 land MGTK
+25374 strikeobj YAPSYT 170 120 31 land SREF
+25377 strikeobj YAGGUN 170 120 25 land HTNK
+25380 strikeobj * 170 120 25 land MTNK
+25383 strikeobj * 170 120 25 land MGTK
+25474 strikeobj YAPSYT 170 120 31 land SREF
+25477 strikeobj YAGGUN 170 120 25 land HTNK
+25480 strikeobj * 170 120 25 land MTNK
+25483 strikeobj * 170 120 25 land MGTK
+25574 strikeobj YAPSYT 170 120 31 land SREF
+25577 strikeobj YAGGUN 170 120 25 land HTNK
+25580 strikeobj * 170 120 25 land MTNK
+25583 strikeobj * 170 120 25 land MGTK
+25674 strikeobj YAPSYT 170 120 31 land SREF
+25677 strikeobj YAGGUN 170 120 25 land HTNK
+25680 strikeobj * 170 120 25 land MTNK
+25683 strikeobj * 170 120 25 land MGTK
+25774 strikeobj YAPSYT 170 120 31 land SREF
+25777 strikeobj YAGGUN 170 120 25 land HTNK
+25780 strikeobj * 170 120 25 land MTNK
+25783 strikeobj * 170 120 25 land MGTK
+25874 strikeobj YAPSYT 170 120 31 land SREF
+25877 strikeobj YAGGUN 170 120 25 land HTNK
+25880 strikeobj * 170 120 25 land MTNK
+25883 strikeobj * 170 120 25 land MGTK
+25974 strikeobj YAPSYT 170 120 31 land SREF
+25977 strikeobj YAGGUN 170 120 25 land HTNK
+25980 strikeobj * 170 120 25 land MTNK
+25983 strikeobj * 170 120 25 land MGTK
+26074 strikeobj YAPSYT 170 120 31 land SREF
+26077 strikeobj YAGGUN 170 120 25 land HTNK
+26080 strikeobj * 170 120 25 land MTNK
+26083 strikeobj * 170 120 25 land MGTK
+26174 strikeobj YAPSYT 170 120 31 land SREF
+26177 strikeobj YAGGUN 170 120 25 land HTNK
+26180 strikeobj * 170 120 25 land MTNK
+26183 strikeobj * 170 120 25 land MGTK
+26274 strikeobj YAPSYT 170 120 31 land SREF
+26277 strikeobj YAGGUN 170 120 25 land HTNK
+26280 strikeobj * 170 120 25 land MTNK
+26283 strikeobj * 170 120 25 land MGTK
+26374 strikeobj YAPSYT 170 120 31 land SREF
+26377 strikeobj YAGGUN 170 120 25 land HTNK
+26380 strikeobj * 170 120 25 land MTNK
+26383 strikeobj * 170 120 25 land MGTK
+26474 strikeobj YAPSYT 170 120 31 land SREF
+26477 strikeobj YAGGUN 170 120 25 land HTNK
+26480 strikeobj * 170 120 25 land MTNK
+26483 strikeobj * 170 120 25 land MGTK
+26574 strikeobj YAPSYT 170 120 31 land SREF
+26577 strikeobj YAGGUN 170 120 25 land HTNK
+26580 strikeobj * 170 120 25 land MTNK
+26583 strikeobj * 170 120 25 land MGTK
+26674 strikeobj YAPSYT 170 120 31 land SREF
+26677 strikeobj YAGGUN 170 120 25 land HTNK
+26680 strikeobj * 170 120 25 land MTNK
+26683 strikeobj * 170 120 25 land MGTK
+26774 strikeobj YAPSYT 170 120 31 land SREF
+26777 strikeobj YAGGUN 170 120 25 land HTNK
+26780 strikeobj * 170 120 25 land MTNK
+26783 strikeobj * 170 120 25 land MGTK
+26874 strikeobj YAPSYT 170 120 31 land SREF
+26877 strikeobj YAGGUN 170 120 25 land HTNK
+26880 strikeobj * 170 120 25 land MTNK
+26883 strikeobj * 170 120 25 land MGTK
+26974 strikeobj YAPSYT 170 120 31 land SREF
+26977 strikeobj YAGGUN 170 120 25 land HTNK
+26980 strikeobj * 170 120 25 land MTNK
+26983 strikeobj * 170 120 25 land MGTK
+27074 strikeobj YAPSYT 170 120 31 land SREF
+27077 strikeobj YAGGUN 170 120 25 land HTNK
+27080 strikeobj * 170 120 25 land MTNK
+27083 strikeobj * 170 120 25 land MGTK
+27174 strikeobj YAPSYT 170 120 31 land SREF
+27177 strikeobj YAGGUN 170 120 25 land HTNK
+27180 strikeobj * 170 120 25 land MTNK
+27183 strikeobj * 170 120 25 land MGTK
+27274 strikeobj YAPSYT 170 120 31 land SREF
+27277 strikeobj YAGGUN 170 120 25 land HTNK
+27280 strikeobj * 170 120 25 land MTNK
+27283 strikeobj * 170 120 25 land MGTK
+27374 strikeobj YAPSYT 170 120 31 land SREF
+27377 strikeobj YAGGUN 170 120 25 land HTNK
+27380 strikeobj * 170 120 25 land MTNK
+27383 strikeobj * 170 120 25 land MGTK
+27474 strikeobj YAPSYT 170 120 31 land SREF
+27477 strikeobj YAGGUN 170 120 25 land HTNK
+27480 strikeobj * 170 120 25 land MTNK
+27483 strikeobj * 170 120 25 land MGTK
+27574 strikeobj YAPSYT 170 120 31 land SREF
+27577 strikeobj YAGGUN 170 120 25 land HTNK
+27580 strikeobj * 170 120 25 land MTNK
+27583 strikeobj * 170 120 25 land MGTK
+27674 strikeobj YAPSYT 170 120 31 land SREF
+27677 strikeobj YAGGUN 170 120 25 land HTNK
+27680 strikeobj * 170 120 25 land MTNK
+27683 strikeobj * 170 120 25 land MGTK
+27774 strikeobj YAPSYT 170 120 31 land SREF
+27777 strikeobj YAGGUN 170 120 25 land HTNK
+27780 strikeobj * 170 120 25 land MTNK
+27783 strikeobj * 170 120 25 land MGTK
+28374 quit
