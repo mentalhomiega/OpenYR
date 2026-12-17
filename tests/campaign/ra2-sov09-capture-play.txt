@@ -1,0 +1,20 @@
+; Played part of Soviet 9 (Red Alert 2): the steps a player takes before the President, with no forced kills or triggers. It does not end in a win; see win-ra2-sov09.txt for the win,
+; which still places eight Yuri Primes beside the President (houseunit) because the mission's own two Yuri Clones die to the SEAL guards before they reach him.
+; The two Yuri Clones that drop at the west edge (house Africans, which the player controls: PlayerControl=yes) walk north to the Allied corner base and mind control its rifleman and
+; its two British Engineers. The Engineers capture the Battle Lab and the Barracks, which "Battle Lab Captured" and "Captured Barracks" hand to the player (Confederation). Their
+; Barracks and Lab then let the player train Spies (prerequisite GAPILE,GATECH), as the mission's hint "Order spies to enter power plants to sabotage base power" says.
+; Expected: both capture triggers spring, "counts Confederation" at frame 3300 shows two buildings and at least one Spy, and the run ends by quit (no win).
+; Run: scripts/run_autotest.ps1 -Script tests/campaign/ra2-sov09-capture-play.txt -Campaign -Map SOV09U.MAP -Mods tests/autotest/ra2-campaigns -Width 800 -Height 600 -Seconds 100 -Filter "AUTOTEST +(sprung|win|game over|wait|counts)|Exception"
+; The ui briefing step clicks through the briefing page, waiting for it to show; the mission needs a window of at least 800x600.
+0 requirera2
+ui briefing
+1 triggerlog 1
+870 move YURI 31 59
+1250 strikeobj E1 33 51 4 all YURI
+1700 strikeobj ENGINEER 30 46 4 all YURI
+1950 spy ENGINEER 31 44
+2150 spy ENGINEER 33 48
+2400 produce SPY
+3300 counts Confederation
+3301 counts Africans
+3400 quit
