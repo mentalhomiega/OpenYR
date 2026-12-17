@@ -5,10 +5,12 @@
 ; The Technician is placed on the Control Center's cell tag at frame 100, and Control Centers 2 and 3 are set down with the two locals the Saboteurs' infiltration sets.
 ; Expected: Reach ROCC, Timer Start, Timer Stop, Capture - ROCC, Capture - WF, Take Control X-0 spring; GASCPF and GAWEAPB at 127,185 and 125,178 belong to Chinese2
 ; (the War Factory to Europeans while the Technician decodes); 20 AHVYBOT "start up" and they belong to Chinese.
+; Forced: the Technician is under the Force Shield for 300 frames after it is placed. The Pacific Front infantry on guard shoot it as soon as it appears, and any change to the random stream moved their first hit before it reached the cell tag.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent56 -Script src-agent56/tests/campaign/mo-seclipse-control-center.txt -Campaign -Map SECLIPSE.MAP -Mods MentalOmega -Width 800 -Height 600 -Seconds 120 -Uncapped -Filter "AUTOTEST trigger fired frame [0-9]+: 0100(0164|0177|0170|0179|0494|0225|0231) |AUTOTEST   where (GASCPF|GAWEAPB|AHVYBOT) of (Chinese2|Europeans|Chinese) |Powered unit: AHVYBOT starts up|AUTOTEST frame|Exception"
 ui briefing
 1 triggerlog 1
 100 houseunit EINS@USSR 128 186
+101 forceshield EINS 300
 2400 where GAWEAPB
 2400 log decoded
 2600 where GAWEAPB
