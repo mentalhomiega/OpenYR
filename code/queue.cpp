@@ -198,8 +198,8 @@
 // CRC[] is a record of our last 32 game CRC's.
 //---------------------------------------------------------------------------
 static unsigned int GameCRC;
-// GameCRC as it stood after each part of Compute_Game_CRC (infantry, units, buildings, map layers, logic list, random
-// number), and how many objects each part counted. The out-of-sync report lists them beside the checksum, so two
+// GameCRC as it stood after each part of Compute_Game_CRC (infantry, units, buildings, houses, map layers, logic list,
+// random number), and how many objects each part counted. The out-of-sync report lists them beside the checksum, so two
 // machines' reports name the part that diverged first.
 static SyncFrameDetail CurrentFrameDetail;
 static unsigned int CRC[256] =
@@ -839,9 +839,9 @@ static void Queue_AI_Multiplayer(void)
 	// Once a second the debug log keeps the checksum and its parts, so the logs of two machines that went out of
 	// sync show the frame and the part of the game where they first differed, with the sync log off too.
 	if (Frame > 0 && (Frame & 63) == 0) {
-		DebugString("SYNC check frame %d crc %08x parts inf=%08x unit=%08x bld=%08x map=%08x logic=%08x rng=%08x counts inf=%u unit=%u bld=%u logic=%u shroud=%08x\n",
+		DebugString("SYNC check frame %d crc %08x parts inf=%08x unit=%08x bld=%08x house=%08x map=%08x logic=%08x rng=%08x counts inf=%u unit=%u bld=%u logic=%u shroud=%08x\n",
 			Frame, GameCRC, CurrentFrameDetail.Prefix[0], CurrentFrameDetail.Prefix[1], CurrentFrameDetail.Prefix[2], CurrentFrameDetail.Prefix[3],
-			CurrentFrameDetail.Prefix[4], CurrentFrameDetail.Prefix[5], CurrentFrameDetail.Count[0], CurrentFrameDetail.Count[1],
+			CurrentFrameDetail.Prefix[4], CurrentFrameDetail.Prefix[5], CurrentFrameDetail.Prefix[6], CurrentFrameDetail.Count[0], CurrentFrameDetail.Count[1],
 			CurrentFrameDetail.Count[2], CurrentFrameDetail.Count[3], Sync_Shroud_Digest());
 	}
 
@@ -3963,6 +3963,16 @@ static void Compute_Game_CRC(void)
 	CurrentFrameDetail.Count[2] = (unsigned)Buildings.Count();
 
 	//------------------------------------------------------------------------
+	// Houses: whether the whole map is revealed to them (gamemd folds in the same flag, a house's
+	// MapIsClear byte, so a one-sided reveal or reshroud is caught)
+	//------------------------------------------------------------------------
+	for (i = 0; i < Houses.Count(); i++) {
+		Add_CRC (&GameCRC, (unsigned)Houses[i]->IsVisionary);
+	}
+
+	CurrentFrameDetail.Prefix[3] = GameCRC;
+
+	//------------------------------------------------------------------------
 	// Map Layers
 	//------------------------------------------------------------------------
 	for (i = 0; i < LAYER_COUNT; i++) {
@@ -3975,7 +3985,7 @@ static void Compute_Game_CRC(void)
 		}
 	}
 
-	CurrentFrameDetail.Prefix[3] = GameCRC;
+	CurrentFrameDetail.Prefix[4] = GameCRC;
 
 	//------------------------------------------------------------------------
 	// Logic Layers
@@ -3988,14 +3998,14 @@ static void Compute_Game_CRC(void)
 		Add_CRC (&GameCRC, (int)objp->PositionCoord.As_Int() + (int)objp->RTTI);
 	}
 
-	CurrentFrameDetail.Prefix[4] = GameCRC;
+	CurrentFrameDetail.Prefix[5] = GameCRC;
 	CurrentFrameDetail.Count[3] = (unsigned)Logic.Count();
 
 	//------------------------------------------------------------------------
 	//	A random #
 	//------------------------------------------------------------------------
 	Add_CRC(&GameCRC, Scen->RandomNumber);
-	CurrentFrameDetail.Prefix[5] = GameCRC;
+	CurrentFrameDetail.Prefix[6] = GameCRC;
 
 }	/* end of Compute_Game_CRC */
 
