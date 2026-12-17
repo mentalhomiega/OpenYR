@@ -1,0 +1,29 @@
+; A computer-owned Chrono Miner (CMIN) works the ore beside its refinery on the default skirmish map. Thunder reported (Mayday, 2026-10-13) that
+; enemy Chrono Miners teleport cell by cell instead of only to the refinery. gamemd's miner teleports once per trip, when it is full and
+; heads for the dock (UnitClass::Update_Teleporter_Locomotor); between trips it drives on the ground.
+; Expected: exactly two "warp order CMIN" lines in 1800 frames (frames 618 and 1470), each to the dock cell 65,27, one per load, and the "where CMIN" lines
+; show it on the ore field, driving between warps, never stepping a cell at a time through teleports.
+; Run: scripts/run_autotest.ps1 -Build agent123 -Script src-agent123/tests/autotest/chrono-miner-ai-harvest.txt -Seconds 200 -Filter "AUTOTEST   (warp order|where CMIN)|Harvester: frame|Exception"
+1 reveal
+2 view 62 30
+41 enemy GAREFN 62 26
+43 enemy CMIN 63 31
+60 where CMIN
+100 where CMIN
+200 where CMIN
+300 where CMIN
+400 where CMIN
+500 where CMIN
+600 where CMIN
+700 where CMIN
+800 where CMIN
+900 where CMIN
+1000 where CMIN
+1100 where CMIN
+1200 where CMIN
+1300 where CMIN
+1400 where CMIN
+1500 where CMIN
+1600 where CMIN
+1700 where CMIN
+1800 quit
