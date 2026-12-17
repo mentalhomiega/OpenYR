@@ -1,0 +1,11 @@
+; Mental Omega co-op map coop_sthunder, intro with no input. The Super Thor teams B and C (01000133, 01000152) each hold a Super Thor and its garrison. A team's centre is the average place of
+; its initiated members, or the nearest member itself when the average cell is blocked (gamemd TeamClass::Calc_Center, 0x6EAEE0). With the test inverted, the centre of a team of one Super Thor was
+; a cell three cells away, the team regrouped the transport there, and the garrison was refused because a moving transport on a Move mission refuses docking (0x737430, case 0xe). The teams
+; then never finished their Load line, local variables 5 and 9 stayed clear and trigger 01000072 never sprang. In gamemd the Super Thors stand on Guard while loading, the locals are set at
+; frames 344 and 389, and [Intro]3: SThor (01000072) springs in frame 457 or just after.
+; Needs the Mental Omega files in game\Mods\MentalOmega. Four seats as the lobby sets them up for Co-Op Medium (the .ini holds them).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-coop-sthunder-load.txt -SpawnIni tests/autotest/mo-coop-sthunder-load.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "sprung 01000072|sprung 01000074|where STHOR|Exception|AUTOTEST quit"
+; Expected: "sprung 01000072 '[Intro]3: SThor'" before frame 600; "where STHOR" at frame 300 shows all three on Guard with no destination; no Exception line.
+1 triggerlog 1
+300 where STHOR
+700 quit
