@@ -192,6 +192,7 @@
 #include <cmath>
 #include <cstdint>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 char const * const UnitClass::INI_NAME = "Units";
@@ -3426,9 +3427,8 @@ void UnitClass::Unit_Draw_Shape(Point2D xdrawpoint, Rect xcliprect, int brightne
 
 	// A type whose shape file did not load draws nothing.
 	if (shapefile == NULL) {
-		static UnitTypeClass const * reported = NULL;
-		if (reported != Class) {
-			reported = Class;
+		static std::unordered_set<UnitTypeClass const *> reported;
+		if (reported.insert(Class).second) {
 			DebugString("Unit %s has no shape file to draw\n", Class->Name());
 		}
 		return;
