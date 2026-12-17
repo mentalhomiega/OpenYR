@@ -887,18 +887,27 @@ static void Apply_Tint(Rml::ElementDocument & document, UIMenuTint const & tint,
 
 
 /// <summary>
-/// Prints the name the classic style shows in place of missing title art on a document that has the place for it. The document
-/// remembers the name, so a pass that changes nothing costs one comparison.
+/// Fills the place the classic style gives missing title art, on a document that has it: with the mod theme's logo when there
+/// is one, else with the mod's name. The document remembers what it shows, so a pass that changes nothing costs one comparison.
 /// </summary>
-static void Show_Title_Art_Name(Rml::ElementDocument & document, std::string const & name)
+static void Show_Title_Art_Stand_In(Rml::ElementDocument & document, std::string const & name, std::string const & logo)
 {
 	Rml::Element * place = document.GetElementById("stage-name");
-	if (place == nullptr || document.GetAttribute<Rml::String>("data-stagename", "") == name) {
+	Rml::Element * art = document.GetElementById("stage-art");
+	std::string const shown = logo.empty() ? name : "logo:" + logo;
+	if (place == nullptr || art == nullptr || document.GetAttribute<Rml::String>("data-stagename", "") == shown) {
 		return;
 	}
 
-	document.SetAttribute("data-stagename", name);
-	place->SetInnerRML(Rml::StringUtilities::EncodeRml(name));
+	document.SetAttribute("data-stagename", shown);
+	place->SetInnerRML(logo.empty() ? Rml::StringUtilities::EncodeRml(name) : Rml::String());
+	if (logo.empty()) {
+		art->RemoveProperty("decorator");
+		place->RemoveProperty("display");
+	} else {
+		art->SetProperty("decorator", "image(" + logo + " contain center), vertical-gradient(#2e2828 #0d0a0a)");
+		place->SetProperty("display", "none");
+	}
 }
 
 
@@ -996,7 +1005,7 @@ void UIShellClass::Tick(void)
 			document->SetClass("live", live);
 			document->SetClass("no-title-art", no_title_art);
 			if (no_title_art) {
-				Show_Title_Art_Name(*document, Host.Title_Art_Name());
+				Show_Title_Art_Stand_In(*document, Host.Title_Art_Name(), Host.Title_Art_Logo());
 			}
 			// The tints that are off go first: they all set the same colour variables, so a tint taken off after the one put on would
 			// clear the new colours.

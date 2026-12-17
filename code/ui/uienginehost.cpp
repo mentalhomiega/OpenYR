@@ -349,6 +349,11 @@ class UIEngineHostClass : public UIShellHostClass
 			return(mods.empty() || mods.back().Name.empty() ? std::string("OpenYR") : mods.back().Name);
 		}
 
+		virtual std::string Title_Art_Logo(void) const override
+		{
+			return(UI_Mod_Theme_Logo());
+		}
+
 		virtual void Log(char const * text) override
 		{
 			DebugString("%s", text);

@@ -89,6 +89,9 @@ class UIShellHostClass
 		// The name the classic style prints in the title art's place when the art is missing: the mod in force, else the game's.
 		virtual std::string Title_Art_Name(void) const { return(std::string()); }
 
+		// The mod theme's logo picture, which the classic style draws in the title art's place when the art is missing; empty when there is none.
+		virtual std::string Title_Art_Logo(void) const { return(std::string()); }
+
 		// Brings the data of the HUD documents up to date before an interface pass.
 		virtual void Update_Hud(void) {}
 };
