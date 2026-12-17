@@ -9,9 +9,8 @@
 1100 killtag 01000246
 ;; forced: a Krukov is placed beside the Kamaz at 90,210 (the real colonels would have to cross the Latin base); he really boards it
 1300 own KRUKOV 88 208
-1300 own REZNOV 88 209
 1400 enter KRUKOV 90 210
-;; forced: the second boarding (Load2 trigger 01000297 is on a tag that no object carries in this map)
+;; forced: the second boarding. Load2 (01000297) is linked to Load1 on the Kamaz's own tag 01000296 and springs when an object of the Pacific house boards; the Reznov that script 'Reznov-PF' hands to Pacific is far away, so the trigger is run directly
 1900 runtrigger 01000297
 2000 waittrigger 01000264 3000
 ;; r0 forced: every object of PsiCorps, ScorpionCell, Headquaters, Guild1, Guild2, Guild3, PsiCorps1, PsiCorps2 destroyed at the start of each round
