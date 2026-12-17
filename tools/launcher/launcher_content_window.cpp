@@ -832,14 +832,15 @@ void Install_Mod_File(WindowStateType & state, std::size_t index, HWND button, s
 
 	Begin_Job(state, button, button != nullptr ? Label_Before(state, button) : nullptr);
 
-	InstallOptionsType options;
-	options.Cancelled = [&state]() { return state.CancelJob; };
-	options.Progress = [&state](std::wstring const & stage, std::uint64_t done, std::uint64_t total) {
-		Show_Progress(state, stage, done, total);
-	};
-
 	std::wstring error;
-	ResultType const result = Install_Mod_From_Path(mod, state.Request->Places, path, options, error);
+	ResultType result = ResultType::Failed;
+	WorkerType worker([&mod, &state, &path, &error, &result](std::function<bool()> const & cancelled, WorkerType::ProgressSinkType const & progress) {
+		InstallOptionsType options;
+		options.Cancelled = cancelled;
+		options.Progress = progress;
+		result = Install_Mod_From_Path(mod, state.Request->Places, path, options, error);
+	});
+	Wait_For_Worker(state, worker);
 	Log(state, L"Install " + mod.Id + L" from " + path + (result == ResultType::Done ? L": done." : result == ResultType::Cancelled ? L": cancelled." : L": failed. " + error));
 	End_Job(state);
 	if (result == ResultType::Failed) {
@@ -1164,6 +1165,7 @@ ContentWindowResultType Show_Content_Window(ContentWindowRequestType & request)
 		fonts = false;
 	}
 
+	Recover_Mod_Installs(*request.Data, request.Places);
 	Refresh_Model(state);
 	Detect(state);
 	Refresh_Model(state);

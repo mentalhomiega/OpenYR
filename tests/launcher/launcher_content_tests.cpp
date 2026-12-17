@@ -555,6 +555,69 @@ void Test_Move_Folder_Locked(void)
 }
 
 
+// A cancel during the unpack of a chosen zip or folder stops it, keeps the installed mod and removes the staging.
+void Test_Install_From_File_Cancel(void)
+{
+	fs::path const root = Fresh("fromfilecancel");
+	content::PlacesType const places = Places_For(root / "game");
+	content::ModType mod;
+	mod.Id = L"Gedo";
+	mod.Name = L"Gedo";
+	mod.Folder = L"GedoMod";
+	fs::path const target = root / "game" / "Mods" / "GedoMod";
+	Write(target / "keep.txt", "keep");
+
+	Write(root / "z.zip", Make_Zip({{"mod.ini", "[Mod]\nName=G\n"}, {"a.txt", "a"}, {"b.txt", "b"}}));
+	std::atomic<int> polls{0};
+	content::InstallOptionsType options;
+	options.Cancelled = [&polls]() { return ++polls > 2; };
+	std::wstring error;
+	Check(content::Install_Mod_From_Path(mod, places, (root / "z.zip").wstring(), options, error) == content::ResultType::Cancelled, "a cancel while unpacking a zip ends the install as cancelled");
+	Check(fs::exists(target / "keep.txt") && !fs::exists(target / "a.txt"), "a cancelled install keeps the installed mod");
+	Check(!fs::exists(root / "game" / "Mods" / content::DownloadFolder), "a cancelled install leaves no staging");
+
+	Write(root / "src" / "mod.ini", "[Mod]\nName=F\n");
+	Write(root / "src" / "d.txt", "data");
+	polls = 0;
+	Check(content::Install_Mod_From_Path(mod, places, (root / "src").wstring(), options, error) == content::ResultType::Cancelled, "a cancel while copying a folder ends the install as cancelled");
+	Check(fs::exists(target / "keep.txt") && !fs::exists(root / "game" / "Mods" / content::DownloadFolder), "a cancelled folder install keeps the mod and leaves no staging");
+
+	fs::remove_all(root);
+}
+
+
+// Staging left by a killed install is cleaned up and an old mod folder set aside by it is put back.
+void Test_Recover_Mod_Installs(void)
+{
+	fs::path const root = Fresh("recovermods");
+	content::PlacesType const places = Places_For(root / "game");
+	content::DataType data;
+	content::ModType mod;
+	mod.Id = L"Gedo";
+	mod.Name = L"Gedo";
+	mod.Folder = L"GedoMod";
+	data.Mods.push_back(mod);
+
+	fs::path const stage = root / "game" / "Mods" / content::DownloadFolder;
+	Check(!content::Recover_Mod_Installs(data, places), "nothing to recover without a staging folder");
+
+	Write(stage / "Gedo_file" / "old" / "mod.ini", "[Mod]\nName=Old\n");
+	Write(stage / "Gedo_file" / "unpack" / "half.bin", "half");
+	Check(content::Recover_Mod_Installs(data, places), "a killed install is found");
+	Check(Read(root / "game" / "Mods" / "GedoMod" / "mod.ini") == "[Mod]\nName=Old\n", "the old mod folder is put back when the mod folder is gone");
+	Check(!fs::exists(stage), "the staging of a file install is removed");
+
+	Write(stage / "Gedo" / "package.part", "partial");
+	Write(stage / "Gedo" / "unpack" / "half.bin", "half");
+	Write(stage / "Gedo" / "old" / "mod.ini", "[Mod]\nName=Older\n");
+	Check(content::Recover_Mod_Installs(data, places), "a killed download install is found");
+	Check(Read(root / "game" / "Mods" / "GedoMod" / "mod.ini") == "[Mod]\nName=Old\n", "an old folder does not replace a mod folder that is there");
+	Check(fs::exists(stage / "Gedo" / "package.part") && !fs::exists(stage / "Gedo" / "unpack") && !fs::exists(stage / "Gedo" / "old"), "the partial download is kept and the half unpack is removed");
+
+	fs::remove_all(root);
+}
+
+
 // The install log report: packed in the game's report format, with the end of the log shown before anything is sent.
 void Test_Install_Report(void)
 {
@@ -824,6 +887,8 @@ int main()
 	Test_Zip();
 	Test_Install();
 	Test_Install_From_File();
+	Test_Install_From_File_Cancel();
+	Test_Recover_Mod_Installs();
 	Test_Install_Report();
 	Test_Install_Official_Archive();
 	Test_Move_Folder_Locked();

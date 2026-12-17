@@ -1441,14 +1441,18 @@ static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & place
 
 
 // Copies a mod folder the player chose into the empty folder `to`, failing past the size limit. Links and
-// anything that is neither a file nor a folder are skipped.
-static bool Copy_Mod_Folder(ModType const & mod, fs::path const & from, fs::path const & to, std::uint64_t limit, std::wstring & error)
+// anything that is neither a file nor a folder are skipped. When keep_going returns false (checked per entry)
+// the copy stops with an empty error.
+static bool Copy_Mod_Folder(ModType const & mod, fs::path const & from, fs::path const & to, std::uint64_t limit, std::wstring & error, ContinueType const & keep_going)
 {
 	std::error_code failed;
 	std::uint64_t total = 0;
 	std::vector<std::wstring> left_out;
 	for (fs::recursive_directory_iterator it(from, failed), end; !failed && it != end; it.increment(failed)) {
 		fs::directory_entry const & entry = *it;
+		if (keep_going && !keep_going(total, 0)) {
+			return false;
+		}
 		fs::path const target = to / fs::relative(entry.path(), from);
 		if (entry.is_symlink(failed)) {
 			continue;
@@ -1485,6 +1489,33 @@ static bool Copy_Mod_Folder(ModType const & mod, fs::path const & from, fs::path
 }
 
 
+// A keep-going test for a long step: reports the stage at most once per megabyte and stops when the install is cancelled.
+static ContinueType Progress_Gate(InstallOptionsType const & options, wchar_t const * stage)
+{
+	return [&options, stage, reported = std::uint64_t(0)](std::uint64_t done, std::uint64_t total) mutable {
+		if (options.Progress && (done < reported || done - reported >= (1u << 20))) {
+			reported = done;
+			options.Progress(stage, done, total);
+		}
+		return !(options.Cancelled && options.Cancelled());
+	};
+}
+
+
+// Puts the old mod folder an install set aside back when the mod folder is gone, then removes what is left of it.
+static void Restore_Old_Folder(std::wstring const & old, std::wstring const & target)
+{
+	if (!setup::Is_Directory(old)) {
+		return;
+	}
+	if (!setup::Is_Directory(target)) {
+		setup::FileFailureType failure;
+		setup::Move_Folder(old, target, setup::FileRetryMs, false, failure);
+	}
+	Remove_All(old);
+}
+
+
 static ResultType Install_Mod_From_Path_Steps(ModType const & mod, PlacesType const & places, std::wstring const & path, InstallOptionsType const & options, std::wstring & error)
 {
 	error.clear();
@@ -1512,6 +1543,7 @@ static ResultType Install_Mod_From_Path_Steps(ModType const & mod, PlacesType co
 	std::wstring const stage = places.Mods + L"\\" + DownloadFolder + L"\\" + Sanitize(mod.Id) + L"_file";
 	std::wstring const unpack = stage + L"\\unpack";
 	std::wstring const old = stage + L"\\old";
+	Restore_Old_Folder(old, places.Mods + L"\\" + mod.Folder);
 	Remove_All(stage);
 	fs::create_directories(fs::path(unpack), made);
 	if (made) {
@@ -1519,13 +1551,15 @@ static ResultType Install_Mod_From_Path_Steps(ModType const & mod, PlacesType co
 		return ResultType::Failed;
 	}
 
-	progress(is_folder ? L"Copying" : L"Unpacking");
+	wchar_t const * const stage_name = is_folder ? L"Copying" : L"Unpacking";
+	progress(stage_name);
+	auto const keep_going = Progress_Gate(options, stage_name);
 	bool const unpacked = is_folder
-		? Copy_Mod_Folder(mod, fs::path(path), fs::path(unpack), mod.UnpackedLimit != 0 ? mod.UnpackedLimit : DefaultUnpackedLimit, error)
-		: Extract_Zip(path, unpack, mod.UnpackedLimit, error);
+		? Copy_Mod_Folder(mod, fs::path(path), fs::path(unpack), mod.UnpackedLimit != 0 ? mod.UnpackedLimit : DefaultUnpackedLimit, error, keep_going)
+		: Extract_Zip(path, unpack, mod.UnpackedLimit, error, keep_going);
 	if (!unpacked) {
 		Remove_All(stage);
-		return ResultType::Failed;
+		return error.empty() && options.Cancelled && options.Cancelled() ? ResultType::Cancelled : ResultType::Failed;
 	}
 	if (options.Cancelled && options.Cancelled()) {
 		Remove_All(stage);
@@ -1572,13 +1606,7 @@ static ResultType Install_Mod_Steps(ModType const & mod, PlacesType const & plac
 	Remove_All(unpack);
 
 	// An old copy left by an install that died between the two moves is put back before anything else.
-	if (setup::Is_Directory(old)) {
-		if (!setup::Is_Directory(target)) {
-			setup::FileFailureType restore_failure;
-			setup::Move_Folder(old, target, setup::FileRetryMs, false, restore_failure);
-		}
-		Remove_All(old);
-	}
+	Restore_Old_Folder(old, target);
 
 	// A part or archive kept from an earlier try only counts for the same download.
 	std::wstring const key_file = stage + L"\\package.key";
@@ -1834,6 +1862,8 @@ static ResultType Logged_Install(ModType const & mod, PlacesType const & places,
 	}
 
 	ResultType const result = run();
+	std::error_code ignored;
+	fs::remove(fs::path(places.Mods) / DownloadFolder, ignored);
 	if (result == ResultType::Failed) {
 		setup::Log_Line(L"Failed: " + error);
 		error += setup::Log_Pointer();
@@ -1853,6 +1883,39 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 ResultType Install_Mod_From_Path(ModType const & mod, PlacesType const & places, std::wstring const & path, InstallOptionsType const & options, std::wstring & error)
 {
 	return Logged_Install(mod, places, 0, path, error, [&]() { return Install_Mod_From_Path_Steps(mod, places, path, options, error); });
+}
+
+
+bool Recover_Mod_Installs(DataType const & data, PlacesType const & places)
+{
+	std::wstring const root = places.Mods + L"\\" + DownloadFolder;
+	if (!setup::Is_Directory(root)) {
+		return false;
+	}
+
+	bool recovered = false;
+	for (ModType const & mod : data.Mods) {
+		std::wstring const target = places.Mods + L"\\" + mod.Folder;
+		for (wchar_t const * suffix : {L"", L"_file"}) {
+			std::wstring const stage = root + L"\\" + Sanitize(mod.Id) + suffix;
+			if (!setup::Is_Directory(stage)) {
+				continue;
+			}
+			recovered = true;
+			if (Single_Folder_Name(mod.Folder)) {
+				Restore_Old_Folder(stage + L"\\old", target);
+			}
+			Remove_All(stage + L"\\unpack");
+			if (suffix[0] != L'\0') {
+				Remove_All(stage);
+			}
+		}
+	}
+
+	// Only an empty folder goes; a download kept for a retry stays.
+	std::error_code ignored;
+	fs::remove(fs::path(root), ignored);
+	return recovered;
 }
 
 

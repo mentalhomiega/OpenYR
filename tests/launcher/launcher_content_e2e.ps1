@@ -131,6 +131,16 @@ New-Zip (Join-Path $root 'bad.zip') @{ 'readme.txt' = 'no mod here' }
 $refused = Run @('/CONTENT', '/NOGAME', ('/INSTALLMODFILE=Quiet,' + (Join-Path $root 'bad.zip')), "/CONTENTSHOT=$root/refused.bmp") 'refused'
 Check ($refused.Log -match 'Install Quiet from .*bad.zip: failed' -and (Test-Path "$mods/mod.ini")) 'a zip with no mod.ini is refused and the installed mod stays'
 
+# An install that was killed between its two moves: the old mod folder is in the staging folder and the mod
+# folder is gone. Opening the window puts it back and clears the half unpack.
+$staging = Join-Path $install 'Mods/openyr-download.tmp/Quiet_file'
+New-Item -ItemType Directory -Force -Path "$staging/unpack" | Out-Null
+Set-Content "$staging/unpack/half.bin" 'half'
+Move-Item $mods "$staging/old"
+$recovered = Run @('/CONTENT', '/NOGAME', "/CONTENTSHOT=$root/recovered.bmp") 'recovered'
+Check ((Test-Path "$mods/mod.ini") -and (Test-Path "$mods/art/a.txt")) 'opening the window puts back the mod folder a killed install set aside'
+Check (-not (Test-Path (Join-Path $install 'Mods/openyr-download.tmp'))) 'and clears the half unpack'
+
 # No data file: the launcher goes on as before.
 Remove-Item "$install\content.ini"
 $none = Run @('/NOGAME', '/NOPICKER') 'none'
