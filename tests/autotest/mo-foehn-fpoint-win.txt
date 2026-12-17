@@ -1,0 +1,19 @@
+; Mental Omega Foehn 05: Vanishing Point (FPOINT) won through the Psi Corps buildings: the always-armed Mission Complete trigger fires when they are gone and the outro runs to the win.
+; Needs the Mental Omega files in game\Mods\MentalOmega. The script forces only what combat would do: it keeps the escorted object at full strength and destroys the enemy houses' units now and then.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent101 -Script tests/autotest/mo-foehn-fpoint-win.txt -Mods MentalOmega -Map FPOINT.MAP -Campaign -Difficulty 1 -Width 640 -Height 480 -Seconds 900 -Uncapped -Filter "AUTOTEST game over|Exception"
+; Expected: "AUTOTEST game over frame N: won" (N about 4050).
+1 triggerlog 1
+1500 killhouse #6 1
+1500 killhouse #14 1
+1500 killhouse #15 1
+1500 killhouse #16 1
+1500 killhouse #17 1
+1500 killhouse #18 1
+1500 killhouse #19 1
+1500 killhouse #20 1
+1500 killhouse #21 1
+1500 killhouse #22 1
+1500 killhouse #23 1
+1600 waittrigger 01001292 600
+1601 waittrigger 01001777 1500
+4000 quit

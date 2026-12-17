@@ -1,0 +1,777 @@
+; Mental Omega Foehn 03: Tainted Empire (FEMPIRE) played to its win. Yunru is led into the base, both comm towers are captured by engineers, the domination structures and the Psi Corps bases are destroyed.
+; Needs the Mental Omega files in game\Mods\MentalOmega. The script forces only what combat would do: it keeps the escorted object at full strength and destroys the enemy houses' units now and then.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent101 -Script tests/autotest/mo-foehn-fempire-win.txt -Mods MentalOmega -Map FEMPIRE.MAP -Campaign -Difficulty 1 -Width 640 -Height 480 -Seconds 900 -Uncapped -Filter "AUTOTEST game over|Exception"
+; Expected: "AUTOTEST game over frame N: won" (N about 15250).
+1 triggerlog 1
+1000 move ARMA 44 121
+1000 killhouse #17 2
+1000 killhouse #23 2
+1000 killhouse #14 2
+1040 killhouse #17 2
+1040 killhouse #23 2
+1040 killhouse #14 2
+1080 killhouse #17 2
+1080 killhouse #23 2
+1080 killhouse #14 2
+1100 move ARMA 44 121
+1120 killhouse #17 2
+1120 killhouse #23 2
+1120 killhouse #14 2
+1160 killhouse #17 2
+1160 killhouse #23 2
+1160 killhouse #14 2
+1200 move ARMA 44 121
+1200 killhouse #17 2
+1200 killhouse #23 2
+1200 killhouse #14 2
+1240 killhouse #17 2
+1240 killhouse #23 2
+1240 killhouse #14 2
+1280 killhouse #17 2
+1280 killhouse #23 2
+1280 killhouse #14 2
+1300 move ARMA 44 121
+1320 killhouse #17 2
+1320 killhouse #23 2
+1320 killhouse #14 2
+1360 killhouse #17 2
+1360 killhouse #23 2
+1360 killhouse #14 2
+1400 move ARMA 44 121
+1400 killhouse #17 2
+1400 killhouse #23 2
+1400 killhouse #14 2
+1440 killhouse #17 2
+1440 killhouse #23 2
+1440 killhouse #14 2
+1480 killhouse #17 2
+1480 killhouse #23 2
+1480 killhouse #14 2
+1500 move ARMA 44 121
+1520 killhouse #17 2
+1520 killhouse #23 2
+1520 killhouse #14 2
+1560 killhouse #17 2
+1560 killhouse #23 2
+1560 killhouse #14 2
+1600 killhouse #17 2
+1600 killhouse #23 2
+1600 killhouse #14 2
+1640 killhouse #17 2
+1640 killhouse #23 2
+1640 killhouse #14 2
+1680 killhouse #17 2
+1680 killhouse #23 2
+1680 killhouse #14 2
+1720 killhouse #17 2
+1720 killhouse #23 2
+1720 killhouse #14 2
+1760 killhouse #17 2
+1760 killhouse #23 2
+1760 killhouse #14 2
+1800 killhouse #17 2
+1800 killhouse #23 2
+1800 killhouse #14 2
+1840 killhouse #17 2
+1840 killhouse #23 2
+1840 killhouse #14 2
+1880 killhouse #17 2
+1880 killhouse #23 2
+1880 killhouse #14 2
+1900 hurtany YUNRU 100
+1910 hurtany YUNRU 100
+1920 hurtany YUNRU 100
+1920 killhouse #17 2
+1920 killhouse #23 2
+1920 killhouse #14 2
+1930 hurtany YUNRU 100
+1940 hurtany YUNRU 100
+1950 hurtany YUNRU 100
+1960 hurtany YUNRU 100
+1960 killhouse #17 2
+1960 killhouse #23 2
+1960 killhouse #14 2
+1970 hurtany YUNRU 100
+1980 hurtany YUNRU 100
+1990 hurtany YUNRU 100
+2000 hurtany YUNRU 100
+2000 killhouse #17 2
+2000 killhouse #23 2
+2000 killhouse #14 2
+2010 hurtany YUNRU 100
+2020 hurtany YUNRU 100
+2030 hurtany YUNRU 100
+2040 hurtany YUNRU 100
+2040 killhouse #17 2
+2040 killhouse #23 2
+2040 killhouse #14 2
+2050 hurtany YUNRU 100
+2060 hurtany YUNRU 100
+2070 hurtany YUNRU 100
+2080 hurtany YUNRU 100
+2080 killhouse #17 2
+2080 killhouse #23 2
+2080 killhouse #14 2
+2090 hurtany YUNRU 100
+2100 cmove YUNRU 70 140
+2100 hurtany YUNRU 100
+2110 hurtany YUNRU 100
+2120 hurtany YUNRU 100
+2120 killhouse #17 2
+2120 killhouse #23 2
+2120 killhouse #14 2
+2130 hurtany YUNRU 100
+2140 hurtany YUNRU 100
+2150 hurtany YUNRU 100
+2160 hurtany YUNRU 100
+2160 killhouse #17 2
+2160 killhouse #23 2
+2160 killhouse #14 2
+2170 hurtany YUNRU 100
+2180 hurtany YUNRU 100
+2190 hurtany YUNRU 100
+2200 cmove YUNRU 70 140
+2200 hurtany YUNRU 100
+2200 killhouse #17 2
+2200 killhouse #23 2
+2200 killhouse #14 2
+2210 hurtany YUNRU 100
+2220 hurtany YUNRU 100
+2230 hurtany YUNRU 100
+2240 hurtany YUNRU 100
+2240 killhouse #17 2
+2240 killhouse #23 2
+2240 killhouse #14 2
+2250 hurtany YUNRU 100
+2260 hurtany YUNRU 100
+2270 hurtany YUNRU 100
+2280 hurtany YUNRU 100
+2280 killhouse #17 2
+2280 killhouse #23 2
+2280 killhouse #14 2
+2290 hurtany YUNRU 100
+2300 cmove YUNRU 70 140
+2300 hurtany YUNRU 100
+2310 hurtany YUNRU 100
+2320 hurtany YUNRU 100
+2320 killhouse #17 2
+2320 killhouse #23 2
+2320 killhouse #14 2
+2330 hurtany YUNRU 100
+2340 hurtany YUNRU 100
+2350 hurtany YUNRU 100
+2360 hurtany YUNRU 100
+2360 killhouse #17 2
+2360 killhouse #23 2
+2360 killhouse #14 2
+2370 hurtany YUNRU 100
+2380 hurtany YUNRU 100
+2390 hurtany YUNRU 100
+2400 cmove YUNRU 70 140
+2400 hurtany YUNRU 100
+2400 killhouse #17 2
+2400 killhouse #23 2
+2400 killhouse #14 2
+2410 hurtany YUNRU 100
+2420 hurtany YUNRU 100
+2430 hurtany YUNRU 100
+2440 hurtany YUNRU 100
+2440 killhouse #17 2
+2440 killhouse #23 2
+2440 killhouse #14 2
+2450 hurtany YUNRU 100
+2460 hurtany YUNRU 100
+2470 hurtany YUNRU 100
+2480 hurtany YUNRU 100
+2480 killhouse #17 2
+2480 killhouse #23 2
+2480 killhouse #14 2
+2490 hurtany YUNRU 100
+2500 cmove YUNRU 70 140
+2500 hurtany YUNRU 100
+2510 hurtany YUNRU 100
+2520 hurtany YUNRU 100
+2520 killhouse #17 2
+2520 killhouse #23 2
+2520 killhouse #14 2
+2530 hurtany YUNRU 100
+2540 hurtany YUNRU 100
+2550 hurtany YUNRU 100
+2560 hurtany YUNRU 100
+2560 killhouse #17 2
+2560 killhouse #23 2
+2560 killhouse #14 2
+2570 hurtany YUNRU 100
+2580 hurtany YUNRU 100
+2590 hurtany YUNRU 100
+2600 cmove YUNRU 70 140
+2600 hurtany YUNRU 100
+2600 killhouse #17 2
+2600 killhouse #23 2
+2600 killhouse #14 2
+2610 hurtany YUNRU 100
+2620 hurtany YUNRU 100
+2630 hurtany YUNRU 100
+2640 hurtany YUNRU 100
+2640 killhouse #17 2
+2640 killhouse #23 2
+2640 killhouse #14 2
+2650 hurtany YUNRU 100
+2660 hurtany YUNRU 100
+2670 hurtany YUNRU 100
+2680 hurtany YUNRU 100
+2680 killhouse #17 2
+2680 killhouse #23 2
+2680 killhouse #14 2
+2690 hurtany YUNRU 100
+2700 cmove YUNRU 70 140
+2700 hurtany YUNRU 100
+2710 hurtany YUNRU 100
+2720 hurtany YUNRU 100
+2720 killhouse #17 2
+2720 killhouse #23 2
+2720 killhouse #14 2
+2730 hurtany YUNRU 100
+2740 hurtany YUNRU 100
+2750 hurtany YUNRU 100
+2760 hurtany YUNRU 100
+2760 killhouse #17 2
+2760 killhouse #23 2
+2760 killhouse #14 2
+2770 hurtany YUNRU 100
+2780 hurtany YUNRU 100
+2790 hurtany YUNRU 100
+2800 cmove YUNRU 70 140
+2800 hurtany YUNRU 100
+2800 killhouse #17 2
+2800 killhouse #23 2
+2800 killhouse #14 2
+2810 hurtany YUNRU 100
+2820 hurtany YUNRU 100
+2830 hurtany YUNRU 100
+2840 hurtany YUNRU 100
+2840 killhouse #17 2
+2840 killhouse #23 2
+2840 killhouse #14 2
+2850 hurtany YUNRU 100
+2860 hurtany YUNRU 100
+2870 hurtany YUNRU 100
+2880 hurtany YUNRU 100
+2880 killhouse #17 2
+2880 killhouse #23 2
+2880 killhouse #14 2
+2890 hurtany YUNRU 100
+2900 cmove YUNRU 70 140
+2900 hurtany YUNRU 100
+2910 hurtany YUNRU 100
+2920 hurtany YUNRU 100
+2920 killhouse #17 2
+2920 killhouse #23 2
+2930 hurtany YUNRU 100
+2940 hurtany YUNRU 100
+2950 hurtany YUNRU 100
+2960 hurtany YUNRU 100
+2960 killhouse #17 2
+2960 killhouse #23 2
+2970 hurtany YUNRU 100
+2980 hurtany YUNRU 100
+2990 hurtany YUNRU 100
+3000 cmove YUNRU 70 140
+3000 hurtany YUNRU 100
+3000 killhouse #17 2
+3000 killhouse #23 2
+3010 hurtany YUNRU 100
+3020 hurtany YUNRU 100
+3030 hurtany YUNRU 100
+3040 hurtany YUNRU 100
+3040 killhouse #17 2
+3040 killhouse #23 2
+3050 hurtany YUNRU 100
+3060 hurtany YUNRU 100
+3070 hurtany YUNRU 100
+3080 hurtany YUNRU 100
+3080 killhouse #17 2
+3080 killhouse #23 2
+3090 hurtany YUNRU 100
+3100 cmove YUNRU 70 140
+3100 hurtany YUNRU 100
+3110 hurtany YUNRU 100
+3120 hurtany YUNRU 100
+3120 killhouse #17 2
+3120 killhouse #23 2
+3130 hurtany YUNRU 100
+3140 hurtany YUNRU 100
+3150 hurtany YUNRU 100
+3160 hurtany YUNRU 100
+3160 killhouse #17 2
+3160 killhouse #23 2
+3170 hurtany YUNRU 100
+3180 hurtany YUNRU 100
+3190 hurtany YUNRU 100
+3200 cmove YUNRU 70 140
+3200 hurtany YUNRU 100
+3200 killhouse #17 2
+3200 killhouse #23 2
+3200 killhouse #14 2
+3210 hurtany YUNRU 100
+3220 hurtany YUNRU 100
+3230 hurtany YUNRU 100
+3240 hurtany YUNRU 100
+3240 killhouse #17 2
+3240 killhouse #23 2
+3240 killhouse #14 2
+3250 hurtany YUNRU 100
+3260 hurtany YUNRU 100
+3270 hurtany YUNRU 100
+3280 hurtany YUNRU 100
+3280 killhouse #17 2
+3280 killhouse #23 2
+3280 killhouse #14 2
+3290 hurtany YUNRU 100
+3300 cmove YUNRU 70 140
+3300 hurtany YUNRU 100
+3310 hurtany YUNRU 100
+3320 hurtany YUNRU 100
+3320 killhouse #17 2
+3320 killhouse #23 2
+3320 killhouse #14 2
+3330 hurtany YUNRU 100
+3340 hurtany YUNRU 100
+3350 hurtany YUNRU 100
+3360 hurtany YUNRU 100
+3360 killhouse #17 2
+3360 killhouse #23 2
+3360 killhouse #14 2
+3370 hurtany YUNRU 100
+3380 hurtany YUNRU 100
+3390 hurtany YUNRU 100
+3400 cmove YUNRU 70 140
+3400 hurtany YUNRU 100
+3400 killhouse #17 2
+3400 killhouse #23 2
+3400 killhouse #14 2
+3410 hurtany YUNRU 100
+3420 hurtany YUNRU 100
+3430 hurtany YUNRU 100
+3440 hurtany YUNRU 100
+3440 killhouse #17 2
+3440 killhouse #23 2
+3440 killhouse #14 2
+3450 hurtany YUNRU 100
+3460 hurtany YUNRU 100
+3470 hurtany YUNRU 100
+3480 hurtany YUNRU 100
+3480 killhouse #17 2
+3480 killhouse #23 2
+3480 killhouse #14 2
+3490 hurtany YUNRU 100
+3500 cmove YUNRU 70 140
+3500 hurtany YUNRU 100
+3510 hurtany YUNRU 100
+3520 hurtany YUNRU 100
+3520 killhouse #17 2
+3520 killhouse #23 2
+3520 killhouse #14 2
+3530 hurtany YUNRU 100
+3540 hurtany YUNRU 100
+3550 hurtany YUNRU 100
+3560 hurtany YUNRU 100
+3560 killhouse #17 2
+3560 killhouse #23 2
+3560 killhouse #14 2
+3570 hurtany YUNRU 100
+3580 hurtany YUNRU 100
+3590 hurtany YUNRU 100
+3600 cmove YUNRU 70 140
+3600 hurtany YUNRU 100
+3600 killhouse #17 2
+3600 killhouse #23 2
+3600 killhouse #14 2
+3610 hurtany YUNRU 100
+3620 hurtany YUNRU 100
+3630 hurtany YUNRU 100
+3640 hurtany YUNRU 100
+3640 killhouse #17 2
+3640 killhouse #23 2
+3640 killhouse #14 2
+3650 hurtany YUNRU 100
+3660 hurtany YUNRU 100
+3670 hurtany YUNRU 100
+3680 hurtany YUNRU 100
+3680 killhouse #17 2
+3680 killhouse #23 2
+3680 killhouse #14 2
+3690 hurtany YUNRU 100
+3700 cmove YUNRU 70 140
+3700 hurtany YUNRU 100
+3710 hurtany YUNRU 100
+3720 hurtany YUNRU 100
+3720 killhouse #17 2
+3720 killhouse #23 2
+3720 killhouse #14 2
+3730 hurtany YUNRU 100
+3740 hurtany YUNRU 100
+3750 hurtany YUNRU 100
+3760 hurtany YUNRU 100
+3760 killhouse #17 2
+3760 killhouse #23 2
+3760 killhouse #14 2
+3770 hurtany YUNRU 100
+3780 hurtany YUNRU 100
+3790 hurtany YUNRU 100
+3800 cmove YUNRU 70 140
+3800 hurtany YUNRU 100
+3800 killhouse #17 2
+3800 killhouse #23 2
+3800 killhouse #14 2
+3810 hurtany YUNRU 100
+3820 hurtany YUNRU 100
+3830 hurtany YUNRU 100
+3840 hurtany YUNRU 100
+3840 killhouse #17 2
+3840 killhouse #23 2
+3840 killhouse #14 2
+3850 hurtany YUNRU 100
+3860 hurtany YUNRU 100
+3870 hurtany YUNRU 100
+3880 hurtany YUNRU 100
+3880 killhouse #17 2
+3880 killhouse #23 2
+3880 killhouse #14 2
+3890 hurtany YUNRU 100
+3900 cmove YUNRU 70 140
+3900 hurtany YUNRU 100
+3910 hurtany YUNRU 100
+3920 hurtany YUNRU 100
+3920 killhouse #17 2
+3920 killhouse #23 2
+3920 killhouse #14 2
+3930 hurtany YUNRU 100
+3940 hurtany YUNRU 100
+3950 hurtany YUNRU 100
+3960 hurtany YUNRU 100
+3960 killhouse #17 2
+3960 killhouse #23 2
+3960 killhouse #14 2
+3970 hurtany YUNRU 100
+3980 hurtany YUNRU 100
+3990 hurtany YUNRU 100
+4000 cmove YUNRU 70 140
+4000 hurtany YUNRU 100
+4000 killhouse #17 2
+4000 killhouse #23 2
+4000 killhouse #14 2
+4010 hurtany YUNRU 100
+4020 hurtany YUNRU 100
+4030 hurtany YUNRU 100
+4040 hurtany YUNRU 100
+4040 killhouse #17 2
+4040 killhouse #23 2
+4040 killhouse #14 2
+4050 hurtany YUNRU 100
+4060 hurtany YUNRU 100
+4070 hurtany YUNRU 100
+4080 hurtany YUNRU 100
+4080 killhouse #17 2
+4080 killhouse #23 2
+4080 killhouse #14 2
+4090 hurtany YUNRU 100
+4100 cmove YUNRU 70 140
+4100 hurtany YUNRU 100
+4110 hurtany YUNRU 100
+4120 hurtany YUNRU 100
+4120 killhouse #17 2
+4120 killhouse #23 2
+4120 killhouse #14 2
+4130 hurtany YUNRU 100
+4140 hurtany YUNRU 100
+4150 hurtany YUNRU 100
+4160 hurtany YUNRU 100
+4160 killhouse #17 2
+4160 killhouse #23 2
+4160 killhouse #14 2
+4170 hurtany YUNRU 100
+4180 hurtany YUNRU 100
+4190 hurtany YUNRU 100
+4200 cmove YUNRU 70 140
+4200 hurtany YUNRU 100
+4200 killhouse #17 2
+4200 killhouse #23 2
+4200 killhouse #14 2
+4210 hurtany YUNRU 100
+4220 hurtany YUNRU 100
+4230 hurtany YUNRU 100
+4240 hurtany YUNRU 100
+4240 killhouse #17 2
+4240 killhouse #23 2
+4240 killhouse #14 2
+4250 hurtany YUNRU 100
+4260 hurtany YUNRU 100
+4270 hurtany YUNRU 100
+4280 hurtany YUNRU 100
+4280 killhouse #17 2
+4280 killhouse #23 2
+4280 killhouse #14 2
+4290 hurtany YUNRU 100
+4300 cmove YUNRU 70 140
+4300 hurtany YUNRU 100
+4310 hurtany YUNRU 100
+4320 hurtany YUNRU 100
+4320 killhouse #17 2
+4320 killhouse #23 2
+4320 killhouse #14 2
+4330 hurtany YUNRU 100
+4340 hurtany YUNRU 100
+4350 hurtany YUNRU 100
+4360 hurtany YUNRU 100
+4360 killhouse #17 2
+4360 killhouse #23 2
+4360 killhouse #14 2
+4370 hurtany YUNRU 100
+4380 hurtany YUNRU 100
+4390 hurtany YUNRU 100
+4400 cmove YUNRU 70 140
+4400 hurtany YUNRU 100
+4400 killhouse #17 2
+4400 killhouse #23 2
+4400 killhouse #14 2
+4410 hurtany YUNRU 100
+4420 hurtany YUNRU 100
+4430 hurtany YUNRU 100
+4440 hurtany YUNRU 100
+4440 killhouse #17 2
+4440 killhouse #23 2
+4440 killhouse #14 2
+4450 hurtany YUNRU 100
+4460 hurtany YUNRU 100
+4470 hurtany YUNRU 100
+4480 hurtany YUNRU 100
+4480 killhouse #17 2
+4480 killhouse #23 2
+4480 killhouse #14 2
+4490 hurtany YUNRU 100
+4500 cmove YUNRU 70 140
+4500 hurtany YUNRU 100
+4510 hurtany YUNRU 100
+4520 hurtany YUNRU 100
+4520 killhouse #17 2
+4520 killhouse #23 2
+4520 killhouse #14 2
+4530 hurtany YUNRU 100
+4540 hurtany YUNRU 100
+4550 hurtany YUNRU 100
+4560 hurtany YUNRU 100
+4560 killhouse #17 2
+4560 killhouse #23 2
+4560 killhouse #14 2
+4570 hurtany YUNRU 100
+4580 hurtany YUNRU 100
+4590 hurtany YUNRU 100
+4600 cmove YUNRU 70 140
+4600 hurtany YUNRU 100
+4600 killhouse #17 2
+4600 killhouse #23 2
+4600 killhouse #14 2
+4610 hurtany YUNRU 100
+4620 hurtany YUNRU 100
+4630 hurtany YUNRU 100
+4640 hurtany YUNRU 100
+4640 killhouse #17 2
+4640 killhouse #23 2
+4640 killhouse #14 2
+4650 hurtany YUNRU 100
+4660 hurtany YUNRU 100
+4670 hurtany YUNRU 100
+4680 hurtany YUNRU 100
+4680 killhouse #17 2
+4680 killhouse #23 2
+4680 killhouse #14 2
+4690 hurtany YUNRU 100
+4700 cmove YUNRU 70 140
+4700 hurtany YUNRU 100
+4710 hurtany YUNRU 100
+4720 hurtany YUNRU 100
+4720 killhouse #17 2
+4720 killhouse #23 2
+4720 killhouse #14 2
+4730 hurtany YUNRU 100
+4740 hurtany YUNRU 100
+4750 hurtany YUNRU 100
+4760 hurtany YUNRU 100
+4760 killhouse #17 2
+4760 killhouse #23 2
+4760 killhouse #14 2
+4770 hurtany YUNRU 100
+4780 hurtany YUNRU 100
+4790 hurtany YUNRU 100
+4800 cmove YUNRU 70 140
+4800 hurtany YUNRU 100
+4800 killhouse #17 2
+4800 killhouse #23 2
+4800 killhouse #14 2
+4810 hurtany YUNRU 100
+4820 hurtany YUNRU 100
+4830 hurtany YUNRU 100
+4840 hurtany YUNRU 100
+4840 killhouse #17 2
+4840 killhouse #23 2
+4840 killhouse #14 2
+4850 hurtany YUNRU 100
+4860 hurtany YUNRU 100
+4870 hurtany YUNRU 100
+4880 hurtany YUNRU 100
+4880 killhouse #17 2
+4880 killhouse #23 2
+4880 killhouse #14 2
+4890 hurtany YUNRU 100
+4900 cmove YUNRU 70 140
+4900 hurtany YUNRU 100
+4910 hurtany YUNRU 100
+4920 hurtany YUNRU 100
+4920 killhouse #17 2
+4920 killhouse #23 2
+4920 killhouse #14 2
+4930 hurtany YUNRU 100
+4940 hurtany YUNRU 100
+4950 hurtany YUNRU 100
+4960 hurtany YUNRU 100
+4960 killhouse #17 2
+4960 killhouse #23 2
+4960 killhouse #14 2
+4970 hurtany YUNRU 100
+4980 hurtany YUNRU 100
+4990 hurtany YUNRU 100
+5000 cmove YUNRU 70 140
+5000 hurtany YUNRU 100
+5000 killhouse #17 2
+5000 killhouse #23 2
+5000 killhouse #14 2
+5010 hurtany YUNRU 100
+5020 hurtany YUNRU 100
+5030 hurtany YUNRU 100
+5040 hurtany YUNRU 100
+5040 killhouse #17 2
+5040 killhouse #23 2
+5040 killhouse #14 2
+5050 hurtany YUNRU 100
+5060 hurtany YUNRU 100
+5070 hurtany YUNRU 100
+5080 hurtany YUNRU 100
+5080 killhouse #17 2
+5080 killhouse #23 2
+5080 killhouse #14 2
+5090 hurtany YUNRU 100
+5100 cmove YUNRU 70 140
+5100 hurtany YUNRU 100
+5120 killhouse #17 2
+5120 killhouse #23 2
+5120 killhouse #14 2
+5160 killhouse #17 2
+5160 killhouse #23 2
+5160 killhouse #14 2
+5200 killhouse #17 2
+5200 killhouse #23 2
+5200 killhouse #14 2
+5240 killhouse #17 2
+5240 killhouse #23 2
+5240 killhouse #14 2
+5280 killhouse #17 2
+5280 killhouse #23 2
+5280 killhouse #14 2
+5320 killhouse #17 2
+5320 killhouse #23 2
+5320 killhouse #14 2
+5360 killhouse #17 2
+5360 killhouse #23 2
+5360 killhouse #14 2
+5400 killhouse #17 2
+5400 killhouse #23 2
+5400 killhouse #14 2
+5440 killhouse #17 2
+5440 killhouse #23 2
+5440 killhouse #14 2
+5480 killhouse #17 2
+5480 killhouse #23 2
+5480 killhouse #14 2
+5500 killhouse #6 2
+5500 killhouse #18 2
+5500 killhouse #5 2
+5530 killhouse #6 2
+5530 killhouse #18 2
+5530 killhouse #5 2
+5560 kill YAGGUN
+5560 kill YARAIL
+5560 kill YAPOWRB
+5560 kill YASPOT
+5560 kill YAPSYT
+5560 kill YAHADE
+5560 kill YABRCK
+5560 kill NACLON
+5560 kill YAGATE_A
+5560 kill YAGATE_B
+5560 kill YARIREFN
+5560 kill YAPSIS
+5560 kill YAGRND
+5560 kill YAAIRF
+5560 kill GAPOST
+5560 kill FATRAP
+5560 killhouse #6 2
+5560 killhouse #18 2
+5560 killhouse #5 2
+5590 killhouse #6 2
+5590 killhouse #18 2
+5590 killhouse #5 2
+5620 killhouse #6 2
+5620 killhouse #18 2
+5620 killhouse #5 2
+5650 killhouse #6 2
+5650 killhouse #18 2
+5650 killhouse #5 2
+5660 kill YAGGUN
+5660 kill YARAIL
+5660 kill YAPOWRB
+5660 kill YASPOT
+5660 kill YAPSYT
+5660 kill YAHADE
+5660 kill YABRCK
+5660 kill NACLON
+5660 kill YAGATE_A
+5660 kill YAGATE_B
+5660 kill YARIREFN
+5660 kill YAPSIS
+5660 kill YAGRND
+5660 kill YAAIRF
+5660 kill GAPOST
+5660 kill FATRAP
+5680 killhouse #6 2
+5680 killhouse #18 2
+5680 killhouse #5 2
+5700 blast ion:1000 137 27
+5710 killhouse #6 2
+5710 killhouse #18 2
+5710 killhouse #5 2
+5710 own SENGINEER 137 29
+5740 killhouse #6 2
+5740 killhouse #18 2
+5740 killhouse #5 2
+5750 capture SENGINEER 137 25
+5751 waittrigger 01000369 600
+5752 blast ion:1000 239 129
+5753 blast ion:1000 240 129
+5754 blast ion:1000 238 129
+5760 own SENGINEER 239 131
+5800 capture SENGINEER 239 127
+5801 waittrigger 01000371 900
+5802 waittrigger 01000530 6000
+5803 waittrigger 01000534 6000
+5804 killhouse #25 1
+5805 killhouse #26 1
+5806 killhouse #6 1
+5807 killhouse #18 1
+5808 killhouse #8 1
+5809 waittrigger 01000687 1500
+5810 waittrigger 01000689 1500
+5811 waittrigger 01000691 1500
+5812 waittrigger 01001224 1500
+5813 waittrigger 01000385 1500
+5814 quit
