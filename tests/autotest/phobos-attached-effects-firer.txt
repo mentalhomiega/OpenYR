@@ -1,0 +1,13 @@
+; An attached effect from a warhead also lands on the object that fired it when the blast reaches it, though the
+; shell does no damage to its own firer. The overlay phobos-attached-effects-firer.ini gives the player's Rhino tank a
+; wide shell that attaches TestMark (Duration=100); it fires at an enemy Grizzly tank two cells away.
+; Expected: one "attached effect TestMark on HTNK duration 100" line besides the one on MTNK, from the first shot on.
+; Without the fix only the MTNK line appears.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent100 -Script src-agent100/tests/autotest/phobos-attached-effects-firer.txt -Seconds 60 -Filter "AUTOTEST +attached effect|Exception"
+10 rules phobos-attached-effects-firer.ini
+30 command CenterBase
+35 reveal
+41 grantunit HTNK 56 30
+42 enemy MTNK 58 30
+60 forceattack HTNK 58 30
+200 quit

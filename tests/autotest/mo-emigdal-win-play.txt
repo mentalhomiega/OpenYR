@@ -1,8 +1,9 @@
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent100 -Script src-agent100/tests/autotest/mo-emigdal-win-play.txt -Mods MentalOmega -Map EMIGDAL.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Filter "AUTOTEST   action|AUTOTEST message|AUTOTEST game over|trigger fired frame [0-9]+: (E_E_3__|01004149|01004625|01002732)|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent100 -Script src-agent100/tests/autotest/mo-emigdal-win-play.txt -Mods MentalOmega -Map EMIGDAL.MAP -Campaign -Width 640 -Height 480 -Settings "[Options]<newline>DebugMode=yes" -Seconds 900 -Uncapped -Filter "AUTOTEST   action|AUTOTEST message|AUTOTEST game over|trigger fired frame [0-9]+: (E_E_3__|01004420|01004149|01004625|01002732)|Exception"
 ; Needs the Mental Omega files in game\Mods\MentalOmega. Plays Epsilon 24: Babel (EMIGDAL) from the start with real orders.
 ; Forced: DebugInvulnerable until Ob5 ends (the Infiltrators die to the base defences in Ob5 and Libra dies at once to the Chrono Tanks);
 ; `kill CHRTNK` every 60 frames in Ob2 (a Chrono Tank erases Libra in about ten frames); `setlocal 24 1` for the Ob4 Paradox hit;
 ; `kill GAWEAT` for the Ob5 Weather Controller; `own INTRUDERX1` beside the second and third Conductors (their puzzle rooms are not played).
+; Ends when Ob7 is received (Ob6 Complete, End 1/2, Ob7-Intro ran); the Ob7 finale is not played (see emigdal-playthrough-notes).
 ; Real orders: Libra walk, the Ob5 infiltrations, the Ob6 symmetry puzzle (Infiltrators hit the circuits), the two control panels,
 ; the Shadow Ring deploy, the Warp Circuit grid and the first Conductor.
 1 triggerlog 1
@@ -181,5 +182,6 @@
 60068 capture INTRUDERX1 232 123 1
 60518 own INTRUDERX1 188 61
 60568 capture INTRUDERX1 186 59 1
-61918 where STARDUSTB
-61928 quit
+61918 waittrigger 01004420 9000
+61928 where STARDUSTE
+61938 quit
