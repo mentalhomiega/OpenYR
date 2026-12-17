@@ -1,4 +1,4 @@
-; hurtany with a house word: the player's conscript (125 strength) is hurt to 62, healed to 125 by hurtany E1 100 ally, left at 125 by a house that does not exist, and set to 25 by hurtany E1 20 player.
+; hurtany with a house word: the player's conscript (125 strength) is hurt to 62, healed to 125 by hurtany E1 100 ally, left at 125 by a house that does not exist, and set to 25 by hurtany E1 20 player and left at 25 by hurtany E1 100 enemy.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent101 -Script src-agent101/tests/autotest/hurtany-house.txt -Seconds 40 -Filter "AUTOTEST   (where E1|hurtany)|Exception"
 30 command CenterBase
 100 own E1 56 40
@@ -10,4 +10,6 @@
 160 where E1
 170 hurtany E1 20 player
 180 where E1
+190 hurtany E1 100 enemy
+195 where E1
 200 quit

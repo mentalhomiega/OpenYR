@@ -6328,9 +6328,9 @@ static void Voxelshade_Step(StepType const & step)
 }
 
 
-// hurtany <TypeID> <percent> [player|ally|<HouseID>]: like hurt, for the objects of that type on the map whoever owns them. A test
+// hurtany <TypeID> <percent> [player|ally|enemy|<HouseID>]: like hurt, for the objects of that type on the map whoever owns them. A test
 // that escorts an object of a computer or PlayerControl house uses it to keep that object alive without a healer. The optional
-// word limits it to the player's own objects, to the player's and its allies', or to the house with that ID.
+// word limits it to the player's own objects, to the player's and its allies', to everyone else's, or to the house with that ID.
 static void Hurt_Any_Step(StepType const & step)
 {
 	int percent = step.X;
@@ -6339,6 +6339,7 @@ static void Hurt_Any_Step(StepType const & step)
 		if (owner.empty()) return(true);
 		if (stricmp(owner.c_str(), "player") == 0) return(techno->House == PlayerPtr);
 		if (stricmp(owner.c_str(), "ally") == 0) return(techno->House == PlayerPtr || techno->House->Is_Ally(PlayerPtr));
+		if (stricmp(owner.c_str(), "enemy") == 0) return(techno->House != PlayerPtr && !techno->House->Is_Ally(PlayerPtr));
 		return(stricmp(techno->House->Class->Name(), owner.c_str()) == 0);
 	};
 	For_Technos(
