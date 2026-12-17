@@ -421,7 +421,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `action <TypeID> x y` | writes what the player's object of that type would do when clicked on the object standing on that cell |
 | `clickon <TypeID> x y` | clicks the player's object of that type on the object standing on that cell, as the player would with it selected |
 | `enter <TypeID> x y [enemy\|ally]` | sends the player's soldiers or vehicles of that type into the structure on that cell; with `enemy` or `ally`, those of an enemy or an ally of the player instead |
-| `capture <TypeID> x y` | sends the player's idle objects of that type to capture or infiltrate the structure on that cell |
+| `capture <TypeID> x y [count]` | sends the player's idle objects of that type, or only the first `count` of them, to capture or infiltrate the structure on that cell |
 | `tabflash` | writes which tabs of the modern sidebar panel flash, one bit per tab |
 | `ambient <TypeID>` | writes the ambient sound each object of that type has attached |
 | `trails` | writes how many line trails exist and how many of their places still show |
