@@ -1,0 +1,9 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent119 -Script src-agent119/tests/autotest/mo-shand-seat-b-selection.txt -SpawnIni src-agent119/tests/autotest/mo-shand-seat-b-selection.ini -Mods GedoEdition -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST   selectowners|Exception"
+; Death's Hand (coop_shand, Gedo Edition) with one human in seat B and two computer seats. The intro keeps the input locked until frame 2400 and then
+; looks at the base at waypoint 113 (cell 36,132), which belongs to seat A. Only the objects of a player controlled house can be selected by
+; a click or a drag; Select() alone does not check that, so the line to read is "control".
+; Expected: input locked 1 at frame 1000 and 0 at frame 2500. At frame 2500 the units around the base at 36,132 are owned by seat A: with the human in seat A they show
+; human 1 control 1 local 1; with the human in seat B they show human 0 control 0 local 0, so they cannot be selected by the player (as in gamemd, 0x50B6F0 and 0x6F32D0).
+1000 selectowners 36 132 15
+2500 selectowners 36 132 15
+2501 quit

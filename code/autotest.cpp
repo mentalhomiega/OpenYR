@@ -4766,6 +4766,32 @@ static void Selectany_Step(StepType const & step)
 }
 
 
+// selectowners [x y radius]: for every living vehicle and infantryman on the map, counts how the local player's selection treats it,
+// grouped by owner seat (the house's index and spawn waypoint), whether the owner is human or player controlled, whether the
+// object has entered the playfield, and whether Select() took it. Given a cell and a radius, only the objects within that many cells
+// of it are counted. The selection is cleared afterwards.
+static void Selectowners_Step(StepType const & step)
+{
+	DebugString("AUTOTEST   selectowners frame %d inputlocked %d ignoreinput %d\n", Frame, Scen != NULL ? (int)Scen->IsInputLocked : -1, (int)IgnoreInput);
+	std::map<std::string, int> counts;
+	For_Technos(
+		[&](TechnoClass * techno) {return(!techno->IsInLimbo && techno->Strength > 0 && (techno->RTTI == RTTI_UNIT || techno->RTTI == RTTI_INFANTRY) && (step.Argument.empty() || (abs(techno->Get_Cell().X - step.Argument_Int()) <= step.Y && abs(techno->Get_Cell().Y - step.X) <= step.Y)));},
+		[&](TechnoClass * techno) {
+			bool const selected = techno->Select();
+			if (selected) {
+				techno->Unselect();
+			}
+			char line[160];
+			std::snprintf(line, sizeof(line), "owner %d start %d human %d control %d local %d locked %d discovered %d selected %d", (int)techno->House->HeapID, techno->House->SpawnWaypoint,
+				(int)techno->House->IsHuman, (int)techno->House->Is_Player_Control(), (int)(techno->House == PlayerPtr), (int)techno->IsLocked, (int)techno->DiscoveredBy[PlayerPtr], (int)selected);
+			counts[line]++;
+		});
+	for (auto const & entry : counts) {
+		DebugString("AUTOTEST   selectowners %s count %d\n", entry.first.c_str(), entry.second);
+	}
+}
+
+
 static void Produce_Step(StepType const & step)
 {
 	TechnoTypeClass const * type = Find_Type(step.Argument);
@@ -11249,6 +11275,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"select", Select_Step},
 		{"selectadd", Selectadd_Step},
 		{"selectany", Selectany_Step},
+		{"selectowners", Selectowners_Step},
 		{"psychic", Psychic_Step},
 		{"psychiclines", Psychiclines_Step},
 		{"produce", Produce_Step},
