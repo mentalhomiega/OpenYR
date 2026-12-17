@@ -418,9 +418,9 @@ void Print_CRCs(EventClass const * events, int count, unsigned const * crc_ring,
 		for (i = 0; i < filled; i++) {
 			int const frame = Frame - i;
 			SyncFrameDetail const & detail = FrameDetails[frame & mask];
-			fprintf(fp, "Frame %d slot %3d %08x  parts inf=%08x unit=%08x bld=%08x map=%08x logic=%08x rng=%08x  counts inf=%u unit=%u bld=%u logic=%u\n",
+			fprintf(fp, "Frame %d slot %3d %08x  parts inf=%08x unit=%08x bld=%08x house=%08x map=%08x logic=%08x rng=%08x  counts inf=%u unit=%u bld=%u logic=%u\n",
 				frame, frame & mask, crc_ring[frame & mask], detail.Prefix[0], detail.Prefix[1], detail.Prefix[2], detail.Prefix[3],
-				detail.Prefix[4], detail.Prefix[5], detail.Count[0], detail.Count[1], detail.Count[2], detail.Count[3]);
+				detail.Prefix[4], detail.Prefix[5], detail.Prefix[6], detail.Count[0], detail.Count[1], detail.Count[2], detail.Count[3]);
 		}
 	}
 
