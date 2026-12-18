@@ -1,0 +1,6 @@
+; Plays back the replay more-players-16-saveload.txt recorded of a 16-house match: the object checksums every 5 frames equal those of the recording.
+; Run more-players-16-record.txt first (a replay is refused by another build). Expected: each statecrc line equals the same frame's line of the recording; REPLAY result MATCH.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/more-players-16-replay.txt -Map XMP04T8.MAP -AIPlayers 15 -Width 800 -Height 600 -Seconds 150 -Uncapped -Filter "AUTOTEST   statecrc|REPLAY|esync|Exception"
+0 playreplay more16.rep
+5 statecrc 5
+340 quit

@@ -1,0 +1,8 @@
+; A 16-house match saved and loaded: the object checksums logged every 5 frames repeat for the frames after the save, so the 16 houses came back whole.
+; Expected: the statecrc lines for frames 405 to 445 appear twice with the same values (before the quick load at 450 and after it); no Exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/more-players-16-saveload.txt -Map XMP04T8.MAP -AIPlayers 15 -Width 800 -Height 600 -Seconds 150 -Uncapped -Filter "AUTOTEST   statecrc|LOADING GAME|Exception"
+0 recordreplay more16.rep
+5 statecrc 5
+401 command QuickSave
+450 command QuickLoad
+520 quit

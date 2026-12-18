@@ -19,6 +19,7 @@
 #include "netglobal.h"
 #include "netshare.h"
 #include "playercolor.h"
+#include "scheme.h"
 #include "session.h"
 #include "scheme.h"
 #include "uicontrol.h"
@@ -220,6 +221,10 @@ int Lobby_Color_Scheme(int index)
 	UILobbyColorType const & slot = UIControls.LobbyColors[index];
 	if (slot.Scheme.empty() && index < (int)Mod_Colors().size()) {
 		return(Mod_Color_Scheme(index));
+	}
+	// A skirmish seats up to sixteen, so a default extra color is drawn in its own swatch: the rules' schemes repeat the stock ones.
+	if (slot.Scheme.empty() && index >= PLAYER_COLOR_SEATS && index >= (int)Mod_Colors().size() && Session.Type == GAME_SKIRMISH) {
+		return(Custom_Color_Scheme_Index(Player_Color_From_RGB(Lobby_Color_RGB(index))));
 	}
 	std::string const & name = !slot.Scheme.empty() ? slot.Scheme : std::string(index >= PLAYER_COLOR_SEATS ? EXTRA_COLORS[index - PLAYER_COLOR_SEATS].Scheme : "");
 	int const scheme = Lit_Scheme(name);

@@ -1,0 +1,5 @@
+; Sixteen houses on an 8-start-or-fewer map, then the same count of refineries a match of 8 reaches. Logs startcheck at 9000 and 15000.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/more-players-refineries.txt -Map XMP04T8.MAP -AIPlayers 15 -Width 800 -Height 600 -Seconds 200 -Uncapped -Filter "AUTOTEST   startcheck|Exception"
+9000 startcheck
+15000 startcheck
+15001 quit
