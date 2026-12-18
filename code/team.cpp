@@ -1646,10 +1646,13 @@ void TeamClass::Calc_Center(AbstractClass *& center, AbstractClass *& close_memb
 				**	Keep a record of the team member that is nearest to the team's
 				**	target.
 				*/
-				int try_dist = team_member->Relative_Distance(Target);
-				if (!dist || try_dist < dist) {
-					dist = try_dist;
-					closest = team_member;
+				// A naval transport is never the nearest member (TeamClass::Calc_Center, 0x6EAEE0).
+				if (team_member->TClass->MaxPassengers < 1 || !team_member->TClass->IsNaval) {
+					int try_dist = team_member->Relative_Distance(Target);
+					if (!dist || try_dist < dist) {
+						dist = try_dist;
+						closest = team_member;
+					}
 				}
 			}
 
@@ -1665,6 +1668,10 @@ void TeamClass::Calc_Center(AbstractClass *& center, AbstractClass *& close_memb
 			y /= quantity;
 			Coord coord = Coord((int)x, (int)y);
 			center = &Map[coord];
+
+			if (closest == NULL) {
+				closest = Member;
+			}
 
 			/*
 			**	If the center location is impassable, then just pick the location of
