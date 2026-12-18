@@ -216,11 +216,18 @@ These are missing on purpose for now; no need to report them.
 
 ## Reporting a problem
 
+The quickest way: press Escape in the game and choose **Report a Problem**. The same button is on the
+result screen after a match. It puts the logs in one zip and copies it, so Ctrl+V attaches it to a message in
+Discord. The zip stays in the `Reports` folder; nothing is sent by itself. After a crash, a freeze or an
+out-of-sync match, choose **Copy for Discord** in the question that appears. When a match goes out of sync, we
+need the file from **every** player.
+
 Send each problem with:
 
 - **What you did**, step by step, and the map or mission.
 - **What you expected** and **what happened**.
 - **A screenshot**, if you can.
+- **The zip from Report a Problem.** Without it:
 - **The game's log:** the newest file in the `Debug` folder next to `OpenYRGame.exe`.
 - **After a crash:** the newest folder in `Exceptions` next to `OpenYRGame.exe`.
 
@@ -228,6 +235,32 @@ Copy the form below once for your details, and the issue block once per problem.
 
 ## What changed
 
+- **New in 36.4:**
+  - **Multiplayer:**
+    - Hosts see Mental Omega's own maps again, also when the mod folder was copied in as downloaded.
+    - Units no longer jump forward and back while the game waits for another player.
+    - The menu during a match has a new layout, with the players, their response times and the connection.
+      The battle keeps moving behind it (`LiveMenuBackground=no` under `[Options]` holds the picture still).
+    - A new result screen follows a skirmish or network match. Classic menus keep the original one.
+    - Sync problems are noticed from the first frame, and the log says more about how they started.
+  - **Support powers (Mental Omega):**
+    - Tank Drop, Bloodhounds, Terror Drop, Repair Drone, Sweeper Drop and the reinforcement pad deliver their units.
+    - Missile Strike and Boid Blitz hit the target instead of exploding over the silo.
+    - Mercury Strike and Backwarp no longer swap.
+    - Powers whose warhead does no damage, or heals, take effect.
+  - **Missions (Mental Omega):**
+    - Soviet 23: Fatal Impact [SFATAL] is back in the mission list.
+    - We played through nearly every campaign and co-op mission with test scripts and fixed the triggers, boarding,
+      mind control and unit orders that stopped some of them.
+    - Stalin's Fist repairs vehicles again.
+  - **In game:**
+    - New aircraft appear on any airfield with a free pad instead of flying in from the map edge.
+    - Grand Cannon barrels no longer hang in front of the turret.
+    - Transports unload exactly as in the original game.
+    - A crash caused by an animation without a type is fixed.
+    - Miners that were unloading in a save from an older build are counted again.
+  - **Reporting:** Report a Problem in the menu during a game puts everything we need in one file. See
+    [Reporting a problem](#reporting-a-problem).
 - **New in 36.3:**
   - **Multiplayer with Mental Omega:** games start when players have slightly different Mental Omega files, as
     long as everyone has the chosen mode and options. If something is really missing, the message names it.
