@@ -185,7 +185,7 @@ std::vector<DebugListEntry> Debug_List_Entries(DebugTab tab, std::string const &
 	if (tab == DebugTab::AI) {
 		for (int index = 0; index < Houses.Count(); index++) {
 			HouseClass * house = Houses[index];
-			if (house == PlayerPtr || house->Is_Human_Player() || stricmp(house->Class->Name(), "Special") == 0 || stricmp(house->Class->Name(), "Neutral") == 0) {
+			if (!Debug_Is_Computer(house)) {
 				continue;
 			}
 			DebugListEntry entry;

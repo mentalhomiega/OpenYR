@@ -77,6 +77,7 @@ void Debug_Add_Credits(int amount);
 // The debug console's AI controls. A computer house that is stopped does not start production, or does not start attacks (no new
 // attack teams, no new targets for its objects and no superweapon strikes). Both are false unless Debug_Mode_Active().
 bool Debug_Ai_Stopped(HouseClass const * house, bool attacking);
+bool Debug_Is_Computer(HouseClass const * house);
 bool Debug_Ai_Is_Stopped(HouseClass const * house, bool attacking);
 void Debug_Ai_Set(HouseClass * house, bool attacking, bool on);
 void Debug_Ai_Stop_All(void);

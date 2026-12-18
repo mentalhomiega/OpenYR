@@ -300,8 +300,9 @@ body.hud-modern .t
 	gap: 6em;
 }
 
-.preset
+.cell .preset
 {
+	width: auto;
 	flex: 1 1 auto;
 	padding: 0 5em;
 }
@@ -375,7 +376,7 @@ body.hud-modern .t
 .entry
 {
 	justify-content: flex-start;
-	height: 54em;
+	height: 44em;
 	padding-left: 3em;
 }
 
@@ -383,8 +384,8 @@ body.hud-modern .t
 {
 	position: relative;
 	display: block;
-	width: 64em;
-	height: 48em;
+	width: 54em;
+	height: 40em;
 	flex: none;
 	pointer-events: none;
 }
@@ -393,7 +394,7 @@ body.hud-modern .t
 {
 	display: block;
 	box-sizing: border-box;
-	width: 145em;
+	width: 155em;
 	padding: 0 2em 0 5em;
 	pointer-events: none;
 }
@@ -414,9 +415,10 @@ body .names .id
 /* The search box: a chip that reads as typing by its bar and its underscore, not by colour. */
 .search
 {
+	display: block;
 	float: left;
-	justify-content: flex-start;
 	width: 250em;
+	padding-top: 5em;
 	margin: -2em 0 0 6em;
 }
 

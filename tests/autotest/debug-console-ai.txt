@@ -26,7 +26,7 @@
 600 debugview
 605 hudclick debug-ai-build-1
 900 debugview
-910 hudclick debug-aistop
+910 hudclick debug-item-aistop
 915 debugview
 920 hudclick debug-reset
 925 debugview

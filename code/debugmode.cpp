@@ -348,11 +348,16 @@ std::vector<HouseClass const *> & Stopped_List(bool attacking)
 	return(attacking ? Stopped_Attacking : Stopped_Building);
 }
 
-bool Is_Computer(HouseClass const * house)
-{
-	return(house != NULL && house != PlayerPtr && !house->Is_Human_Player());
 }
 
+
+/// <summary>
+/// Is the house a computer player the AI tab lists? The Neutral and Special houses are not.
+/// </summary>
+bool Debug_Is_Computer(HouseClass const * house)
+{
+	return(house != NULL && house != PlayerPtr && !house->Is_Human_Player()
+		&& stricmp(house->Class->Name(), "Special") != 0 && stricmp(house->Class->Name(), "Neutral") != 0);
 }
 
 
@@ -371,7 +376,7 @@ bool Debug_Ai_Stopped(HouseClass const * house, bool attacking)
 
 void Debug_Ai_Set(HouseClass * house, bool attacking, bool on)
 {
-	if (!Debug_Mode_Active() || !Is_Computer(house)) {
+	if (!Debug_Mode_Active() || !Debug_Is_Computer(house)) {
 		return;
 	}
 	std::vector<HouseClass const *> & list = Stopped_List(attacking);
