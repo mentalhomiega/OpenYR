@@ -23,7 +23,6 @@ The settings marked Debug are for testing. They are on the Debug tab, which show
 | Battle behind the menus | Debug | `[Options] MenuBattle` | on |
 | Modern sound mix | Debug | `[Audio] SoundMix` (`Modern` or `Classic`) | Modern |
 | Modern in-game interface | Graphics | `[Options] InterfaceStyle` (`Modern` or `Classic`) | Modern |
-| Classic menu art | Graphics | `[Options] MenuStyle` (`Modern` or `Classic`) | Modern |
 | Motion smoothing | Graphics | `[Video] RenderFrameRate` | Match display |
 | Zoom out to a 4K view | Graphics | `[Video] ZoomOutView` (`Original` or `4K`) | `Original` |
 | Show airstrike recharge | Graphics | `[Options] AirstrikeRechargeCue` | on |

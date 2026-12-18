@@ -67,6 +67,7 @@
 #include "_map.h"
 #include "_rules.h"
 #include "audio/audioengine.h"
+#include "autotest.h"
 #include "ccfile.h"
 #include "ccrand.h"
 #include "command.h"
@@ -802,7 +803,8 @@ void OptionsClass::Load_Menu_Style(void)
 {
 	char menustyle[32];
 	ConfigINI.Get_String("Options", "MenuStyle", "Modern", menustyle, sizeof(menustyle));
-	IsClassicMenus = (stricmp(menustyle, "Classic") == 0);
+	// The classic screens wait for a rework, so only Debug mode and the scripted tests show them.
+	IsClassicMenus = stricmp(menustyle, "Classic") == 0 && (ConfigINI.Get_Bool("Options", "DebugMode", false) || AutoTest_Active());
 
 	// The name of a tint a mod adds may not be known yet, so it is kept as written and found when the menus are drawn.
 	MenuTheme = ConfigINI.Get_String("Options", "MenuTheme", "Random");

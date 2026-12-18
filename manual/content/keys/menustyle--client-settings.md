@@ -16,10 +16,10 @@ when_omitted:
 
 Both styles scale with the window. `Modern` is laid out for 1280 by 720, so it is drawn one and a half times as large at 1920 by 1080 and three times as large at 3840 by 2160. `Classic` is laid out for 800 by 600 and is centered, with black bars at the sides on a wide screen.
 
-A name other than `Classic` is read as `Modern`, and the setting is written back to `RA2MD.INI` that way.
+The classic screens are hidden until they are reworked. `Classic` counts only when [`DebugMode=yes`](/keys/debugmode/) is set too. Without it, and for any other name, the game uses `Modern` and writes that back to `RA2MD.INI`.
 
 In `Modern`, New Campaign opens one browser that lists every campaign mission, grouped by Yuri's Revenge and Red Alert 2 and by side. `Classic` keeps the campaign list and its Mission Select screen. The browser remembers the mission last selected in `[Options] LastMission=`.
 
-The display options screen has the same choice as its "Classic menu art" switch. Accepting that screen changes the style at once, and leaving the options menu saves the setting to `RA2MD.INI`.
+The Settings screen of the modern style does not offer this choice. The classic options page has a "Classic menu art" switch that returns to the modern menus.
 
 The files each style draws with are in the [UI files](/systems/ui-files/#menu-styles).
