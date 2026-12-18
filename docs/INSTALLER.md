@@ -8,20 +8,19 @@ OpenYR is installed by `OpenYR-Setup.exe`, which installs OpenYR only. It does n
 2. **Sources found on this PC.** The First Decade, the EA app or Origin, Steam, original discs, and folders the player chose with Browse. Each row names what the source offers and whether its files were verified. Copy missing files copies what the game lacks from that source.
 3. **Footer.** Play OpenYR, and a line that says which required package is missing. Play is unavailable while a required package is missing.
 
-Each state has a text label and an icon shape: a circle with a check (installed), a triangle with an exclamation mark (missing), a circle with an up arrow (update available), an open folder outline (a place to look for files). Colour is not used to tell them apart. The window is drawn in the style of the game's menus with the shared paint helper `tools/common/ui_paint.*`, which the setup and the mod picker use as well. It is scaled to the monitor's dpi, every button can be reached with Tab and pressed with Enter or Space, and Escape closes it.
+Each state has a text label and an icon shape: a circle with a check (installed), a triangle with an exclamation mark (missing), a circle with an up arrow (update available), an open folder outline (a place to look for files). Colour is not used to tell them apart. The window is drawn in the style of the game's menus with the shared paint helper `tools/common/ui_paint.*`, which the setup uses as well. It is scaled to the monitor's dpi, every button can be reached with Tab and pressed with Enter or Space, and Escape closes it.
 
 We never download Red Alert 2 or Yuri's Revenge files. Package files are copied from the player's own copy of the game.
 
 ## When the window opens
 
-- When a required package is missing, before the mod picker, unless the run is `/QUIET`, `/CHECKONLY` or `/NOCONTENT`.
+- When a required package is missing, unless the run is `/QUIET`, `/CHECKONLY` or `/NOCONTENT`.
 - With `/CONTENT`, whatever is installed.
 - From the Start Menu entry "OpenYR game files", which runs `OpenYR.exe /CONTENT /NOGAME`. The setup writes it with the other shortcuts and the uninstaller removes it. An update removes the entry "OpenYR content and mods" that earlier setups wrote, and the uninstaller removes either.
-- From the mod picker's Game files... button.
 
 With `/CONTENT /NOGAME` the window is a way in on its own, also while the game runs: closing it ends the run and nothing starts, and Play OpenYR does not start the game.
 
-Play OpenYR continues to the mod picker and the game. Closing the window ends the run.
+Play OpenYR starts the game. Closing the window ends the run.
 
 A launcher with no `content.ini` beside it logs that and goes on without the window.
 ## Where files go
@@ -29,7 +28,7 @@ A launcher with no `content.ini` beside it logs that and goes on without the win
 | What | Where |
 | --- | --- |
 | Package files | The install folder, beside `OpenYRGame.exe`. The game looks there before any other folder. The player's own copy of the game, named by `DataDirectory=`, is read and never written. |
-| Mods | `Mods\<folder>` in the install folder, beside `OpenYRGame.exe`. The game and the mod picker read it before the `Mods` folder of the data directory. The game's Options > Mods page installs into it. |
+| Mods | `Mods\<folder>` in the install folder, beside `OpenYRGame.exe`. The game reads it before the `Mods` folder of the data directory. The game's Options > Mods page installs into it. |
 
 A package counts as installed when its files are in the install folder or the data directory. A `-DATADIR=` argument replaces the data directory for the check.
 

@@ -82,14 +82,14 @@ $identify = Run @("/IDENTIFY=$root\disc") 'identify'
 Check ($identify.Out -match 'Id=ra2.mix,\d+,[0-9a-f]{64}') '/IDENTIFY writes Id lines'
 
 $shot = "$root\window.png"
-$window = Run @(('/CONTENTSHOT=' + $shot), '/CONTENTTALL', '/NOGAME', '/NOPICKER') 'window'
+$window = Run @(('/CONTENTSHOT=' + $shot), '/CONTENTTALL', '/NOGAME') 'window'
 Check ($window.Log -match 'A required package is missing, so the content window opens') 'a missing required package opens the window'
 Check ((Test-Path $shot) -and (Get-Item $shot).Length -gt 5000) 'the window was drawn and saved as a picture'
 Check ($window.Log -match 'The content window was closed. Nothing is started.') 'closing the window ends the run'
 
 if ($env:OPENYR_SHOT_DIR) { Copy-Item $shot (Join-Path $env:OPENYR_SHOT_DIR 'content-window.png') }
 
-$quiet = Run @('/QUIET', '/NOGAME', '/NOPICKER') 'quiet'
+$quiet = Run @('/QUIET', '/NOGAME') 'quiet'
 Check ($quiet.Log -match 'The content window is not shown on this run') '/QUIET never opens the window'
 
 # Everything required is present: no window unless asked for.
@@ -98,9 +98,9 @@ Set-Content "$install\language.mix" 'b'
 Set-Content "$install\ra2md.mix" 'c'
 Set-Content "$install\langmd.mix" 'd'
 Set-Content "$install\audio.mix" 'e'
-$ready = Run @('/NOGAME', '/NOPICKER') 'ready'
+$ready = Run @('/NOGAME') 'ready'
 Check ($ready.Log -match 'All required game content is installed') 'with the required packages present the window stays closed'
-$asked = Run @('/CONTENT', '/NOGAME', '/NOPICKER', "/CONTENTSHOT=$root\asked.png") 'asked'
+$asked = Run @('/CONTENT', '/NOGAME', "/CONTENTSHOT=$root\asked.png") 'asked'
 Check ($asked.Log -match 'The content window opens \(/CONTENT\)' -and (Test-Path "$root\asked.png")) '/CONTENT opens it on demand'
 
 # /CONTENT /NOGAME is a way in on its own: the window closes and nothing starts.
@@ -143,7 +143,7 @@ Check (-not (Test-Path (Join-Path $install 'Mods/openyr-download.tmp'))) 'and cl
 
 # No data file: the launcher goes on as before.
 Remove-Item "$install\content.ini"
-$none = Run @('/NOGAME', '/NOPICKER') 'none'
+$none = Run @('/NOGAME') 'none'
 Check ($none.Code -eq 0 -and $none.Log -match 'No content data file') 'a missing data file is logged and the launcher goes on'
 
 Remove-Item $root -Recurse -Force

@@ -10,7 +10,6 @@
 #include "launcher_content.h"
 
 #include "launcher_core.h"
-#include "launcher_mods.h"
 #include "launcher_system.h"
 #include "setup_core.h"
 #include "setup_files.h"
@@ -821,14 +820,14 @@ bool Name_Matches(std::wstring const & pattern, std::wstring const & name)
 
 PlacesType Work_Out_Places(std::string const & opents_ini, std::wstring const & install, std::wstring const & data_override)
 {
-	ModPlaceType const place = Mod_Place(opents_ini, fs::path(install));
-
 	PlacesType places;
 	places.Install = setup::Normalize_Path(install);
-	fs::path data = place.Data;
-	if (!data_override.empty()) {
-		data = fs::path(data_override).is_absolute() ? fs::path(data_override) : fs::path(install) / data_override;
+	std::wstring configured = data_override;
+	if (configured.empty()) {
+		Ini_Value(Ansi_To_Wide(opents_ini), L"Paths", L"DataDirectory", configured);
 	}
+	// A relative folder is taken from the install folder, and an absolute one replaces it.
+	fs::path const data = fs::path(install) / configured;
 	places.Data = setup::Normalize_Path(data.wstring());
 	places.Mods = places.Install + L"\\Mods";
 	if (!Same_Text(places.Data, places.Install)) {
@@ -989,9 +988,9 @@ std::vector<ModStatusType> Mod_States(DataType const & data, PlacesType const & 
 
 			std::ifstream file(fs::path(where(mod)) / "mod.ini", std::ios::binary);
 			std::string manifest((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-			std::string version;
-			if (Ini_Read_Text(manifest, "Mod", "Version", version) && !version.empty()) {
-				status.InstalledVersion = Ansi_To_Wide(version);
+			std::wstring version;
+			if (Ini_Value(Ansi_To_Wide(manifest), L"Mod", L"Version", version) && !version.empty()) {
+				status.InstalledVersion = version;
 				if (!mod.Version.empty() && Compare_Versions(status.InstalledVersion, mod.Version) < 0) {
 					status.State = StateType::UpdateAvailable;
 				}
@@ -2046,8 +2045,8 @@ bool Identify_Mod(DataType const & data, std::wstring const & path, std::wstring
 	mod = ModType();
 	mod.Id = folder;
 	mod.Folder = folder;
-	std::string name;
-	mod.Name = Ini_Read_Text(*manifest, "Mod", "Name", name) && !name.empty() ? Ansi_To_Wide(name) : folder;
+	std::wstring name;
+	mod.Name = Ini_Value(Ansi_To_Wide(*manifest), L"Mod", L"Name", name) && !name.empty() ? name : folder;
 	return true;
 }
 

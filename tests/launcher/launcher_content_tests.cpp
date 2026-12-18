@@ -18,7 +18,6 @@
 #include "launcher_content.h"
 #include "setup_files.h"
 #include "launcher_core.h"
-#include "launcher_mods.h"
 #include "launcher_report.h"
 #include "launcher_patch.h"
 #include "launcher_system.h"
@@ -483,11 +482,6 @@ void Test_Install(void)
 	Check(fs::exists(staged / "package.part") && !fs::exists(root / "yr"), "the partial download is in the install's Mods folder and nothing is written to the data directory");
 	Check(fs::path(split.Mods).root_name() == staged.root_name() && staged.wstring().rfind(split.Mods, 0) == 0, "the staging folder is on the same volume as Mods");
 	Check(std::string(ModStagingFolder) == fs::path(content::DownloadFolder).string(), "the launcher and the game skip the same folder name");
-
-	// The staging folder is not a mod.
-	Write(root / "game" / "Mods" / "RealMod" / "mod.ini", "[Mod]\nName=Real\n");
-	launcher::ModPickerType const picker = launcher::Build_Mod_Picker(launcher::Mod_Place(std::string(), root / "game"), std::string());
-	Check(picker.Options.size() == 2 && picker.Options[1].Entry == "RealMod", "the mod list leaves out the staging folder");
 
 	// A part kept for a different download is discarded: resumed, it would corrupt the new file.
 	std::string const other = Make_Zip({{"mod.ini", "[Mod]\nName=B\n"}, {"data.bin", Noise(3 * 1024 * 1024)}});

@@ -28,9 +28,6 @@ class UIModsServiceClass
 		// Writes the list as the player's Mods= setting; false when the settings file cannot be written.
 		virtual bool Save(std::string const & list) = 0;
 
-		// Whether the launcher asks which mod to use each time it starts, and the setting that says so.
-		virtual bool Ask_For_Mod(void) = 0;
-		virtual bool Save_Ask_For_Mod(bool ask) = 0;
 		virtual std::string File_Name(void) = 0;
 
 		// Opens the launcher's game files window; false when it cannot start.
@@ -79,7 +76,6 @@ struct UIModsState
 	bool CanToggle = false;
 	bool CanRaise = false;
 	bool CanLower = false;
-	bool AskForMod = true;
 
 	// The button that gets the selected mod, its download or its page; hidden when it has neither.
 	bool CanGet = false;
@@ -116,8 +112,6 @@ class UIModsPresenterClass : public UIPresenterClass
 		void Finish_Install(ModInstallResultType const & result);
 		ModOfferType const * Selected_Offer(void) const;
 		ModOfferType const * Offer_For(ModChoiceType const & mod) const;
-
-		bool AskedOriginally = true;
 
 		// The mods that can be installed. One that is not installed has a row with the id -1 - its index.
 		std::vector<ModOfferType> Offers;

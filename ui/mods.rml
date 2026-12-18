@@ -24,7 +24,6 @@
 		<div id="folder">{{folder}}</div>
 	</div>
 	<p id="status" data-class-problem="problem">{{status}}</p>
-	<label class="check setting" id="ask"><span class="caption">Ask which mod to use when OpenYR starts</span><input type="checkbox" id="askbox" data-attrif-checked="askformod" data-event-click="queue('ask')"/></label>
 	<div class="install" id="install" data-if="!asking &amp;&amp; !installing">
 		<button id="fromzip" class="mid" data-event-click="queue('fromzip')">Install from zip...</button>
 		<button id="fromfolder" class="mid" data-event-click="queue('fromfolder')">Install from folder...</button>

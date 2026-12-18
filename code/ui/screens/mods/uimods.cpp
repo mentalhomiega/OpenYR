@@ -36,8 +36,6 @@ UIModsPresenterClass::UIModsPresenterClass(UIModsServiceClass & service, ModChoi
 	if (!Choice.Mods().empty()) {
 		State.Selected = Choice.Mods().front().Id;
 	}
-	AskedOriginally = Service.Ask_For_Mod();
-	State.AskForMod = AskedOriginally;
 	Show();
 }
 
@@ -194,9 +192,6 @@ void UIModsPresenterClass::Execute(UIIntent const & intent)
 	} else if (intent.Name == "move") {
 		Choice.Move(State.Selected, intent.Value);
 
-	} else if (intent.Name == "ask") {
-		State.AskForMod = !State.AskForMod;
-
 	} else if (intent.Name == "content") {
 		bool const opened = Service.Open_Content();
 		Say(opened ? UI_MODS_CONTENT_HINT : UI_MODS_CONTENT_FAILED, !opened);
@@ -222,9 +217,8 @@ void UIModsPresenterClass::Execute(UIIntent const & intent)
 
 	} else if (intent.Name == "ok") {
 		bool const list_changed = Choice.Is_Changed();
-		bool const ask_changed = State.AskForMod != AskedOriginally;
 
-		if ((!list_changed || Service.Save(Choice.List())) && (!ask_changed || Service.Save_Ask_For_Mod(State.AskForMod))) {
+		if (!list_changed || Service.Save(Choice.List())) {
 			Saved = list_changed;
 			Result = UI_RESULT_ACCEPTED;
 		} else {
@@ -390,8 +384,7 @@ class UIModsViewClass : public UIRmlViewClass
 				&& model.Bind("asking", &state.Asking)
 				&& model.Bind("installing", &state.Installing)
 				&& model.Bind("installtext", &state.InstallText)
-				&& model.Bind("installpercent", &state.InstallPercent)
-				&& model.Bind("askformod", &state.AskForMod));
+				&& model.Bind("installpercent", &state.InstallPercent));
 		}
 
 	private:
