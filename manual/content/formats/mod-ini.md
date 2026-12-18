@@ -280,7 +280,7 @@ CustomMapModes=Standard,No Bases
 
 | Key | Meaning |
 | --- | --- |
-| `Maps` | The client's map list file: its `[GameModes]`, one section per mode, `[MultiMaps]` and one section per map |
+| `Maps` | The client's map list file: its `[GameModes]`, one section per mode, `[MultiMaps]` and one section per map. A map's file may lie in the folder the list gives, such as `MapsMO\Standard`, or at the top of the mod's folder, which is searched first |
 | `Options` | The client's game options file, whose `[SkirmishLobby]` lists the check boxes and drop-downs the skirmish lobby shows, and whose `[MultiplayerGameLobby]` lists those of the CnCNet room. Its `[RandomSelectors]` section names choices such as `Any Soviets=3,4,5` that every lobby adds to its country lists: each stands for the listed countries, counted from 0 in the list's order. The skirmish lobby picks one at random when the match starts; the LAN lobby and the room pick one when the player chooses the name. Its `[MPColors]` section (`Name=red,green,blue,index`) names the colors the lobbies offer, eight to sixteen of them |
 | `CustomMapModes` | The modes that also offer maps the map list does not name, such as the game's own maps. Without it, such maps are offered in no mode. |
 | `LegacyMapCode` | `yes` (the default) lets a mode whose own map code file is missing use the file its section's `CustomIniPath` names, when the `INI/Map Code` folder holds it. `no` leaves such a mode unavailable. |

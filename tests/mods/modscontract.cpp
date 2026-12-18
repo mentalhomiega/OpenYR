@@ -519,6 +519,28 @@ void Test_Install_Folder(void)
 }
 
 
+void Test_Map_Folders(void)
+{
+	Reset();
+	Make_Directory(Root + "\\Mods");
+	Make_Directory(Root + "\\Mods\\Mapped");
+	Make_Directory(Root + "\\Mods\\Mapped\\MapsMO");
+	Make_Directory(Root + "\\Mods\\Mapped\\MapsMO\\Standard");
+	Write_File(Root + "\\Mods\\Mapped\\mod.ini", "[Mod]\nName=Mapped\n[Lobby]\nMaps=Maps.ini\n");
+	Write_File(Root + "\\Mods\\Mapped\\Maps.ini", "[MultiMaps]\n0=MapsMO\\Standard\\below\n1=MapsMO\\Standard\\both\n2=MapsMO\\Absent\\gone\n");
+	Write_File(Root + "\\Mods\\Mapped\\MapsMO\\Standard\\below.map", "below");
+	Write_File(Root + "\\Mods\\Mapped\\MapsMO\\Standard\\both.map", "below");
+	Write_File(Root + "\\Mods\\Mapped\\both.map", "top");
+	Init_Mods("Mapped");
+
+	Check(CDFileClass("below.map").Is_Available(), "a map in a folder the map list names is found by its name");
+	Check(!CDFileClass("gone.map").Is_Available(), "a listed map with no file stays missing");
+	Check_Text(CDFileClass("both.map").File_Name(), "Mods\\Mapped\\both.map", "a map at the top of the mod folder is found first");
+	Check_List(Search_Files("*.map"), {"below.map", "both.map"}, "and a scan lists each map once");
+	Check(CDFileClass::Priority_Path(1) != NULL && CDFileClass::Priority_Path(2) == NULL, "a folder the mod lacks is not searched");
+}
+
+
 void Test_No_Mods(void)
 {
 	Reset();
@@ -584,6 +606,7 @@ int main(void)
 	Test_Choice_Rules();
 	Test_Player_Mod_List();
 	Test_Install_Folder();
+	Test_Map_Folders();
 	Test_No_Mods();
 
 	Reset();

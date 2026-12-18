@@ -420,6 +420,12 @@ void Check_Map_Names(void)
 	Check(Lobby_Map_Name("", "[8] Eight", "a.map") == "Eight", "the map's own name is used without a declaration");
 	Check(Lobby_Map_Name("Allied 01: Dead Gardens", "Dead Gardens", "a.map") == "Allied 01: Dead Gardens", "the declaration wins over the map's own name");
 	Check(Lobby_Map_Name("", "\xE9\x9A\x8F\xE6\x9C\xBA", "Alaman.map") == "Alaman", "a name the font cannot draw gives way to the file name");
+	LobbyIniClass listed;
+	listed.Parse("[MultiMaps]\n0=MapsMO\\Standard\\alpha\n1=mapsmo/standard/beta\n2=MapsMO\\Cooperative\\coop_one\n3=loose\n4=..\\outside\\map\n5=C:\\maps\\map\n6=\\rooted\\map\n7=\n");
+	std::vector<std::string> const folders = Lobby_Map_Folders(listed);
+	Check(folders.size() == 2 && folders[0] == "MapsMO/Standard/" && folders[1] == "MapsMO/Cooperative/", "each map folder is listed once, and none outside the mod folder");
+	Check(Lobby_Map_Folders(LobbyIniClass()).empty(), "a list without maps names no folder");
+
 	Check(Lobby_Map_Name("", "", "MapsMO/Standard/BloodFeudTwo.map") == "Blood Feud Two", "the file name is read as words");
 	Check(Lobby_Map_Name("", "No Name", "MapsMO/a_hill_to_die_on.map") == "A Hill To Die On", "a placeholder name gives way to a cleaned file name");
 	Check(Lobby_Map_Name("", "<none>", "Moon_Walk.map") == "Moon Walk", "<none> is a placeholder");

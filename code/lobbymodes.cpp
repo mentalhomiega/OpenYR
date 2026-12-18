@@ -1119,3 +1119,29 @@ std::string Lobby_Map_File(std::string_view path)
 {
 	return(Lower(Base_Name(path)) + ".map");
 }
+
+
+std::vector<std::string> Lobby_Map_Folders(LobbyIniClass const & maps)
+{
+	std::vector<std::string> folders;
+	LobbyIniClass::SectionType const * const list = maps.Find("MultiMaps");
+	if (list == nullptr) {
+		return(folders);
+	}
+	for (LobbyIniClass::EntryType const & entry : list->Entries) {
+		std::string folder = entry.Value;
+		std::replace(folder.begin(), folder.end(), '\\', '/');
+		std::size_t const slash = folder.rfind('/');
+		if (slash == std::string::npos) {
+			continue;
+		}
+		folder.resize(slash + 1);
+		if (folder.front() == '/' || folder.find(':') != std::string::npos || folder.find("..") != std::string::npos) {
+			continue;
+		}
+		if (std::none_of(folders.begin(), folders.end(), [&folder](std::string const & known) { return(Equals_No_Case(known, folder)); })) {
+			folders.push_back(folder);
+		}
+	}
+	return(folders);
+}

@@ -372,6 +372,10 @@ std::string Lobby_Map_Name(std::string_view declared, std::string_view own, std:
 // The file name a map path declares, lower case with .map added: Maps\Standard\Example gives example.map.
 std::string Lobby_Map_File(std::string_view path);
 
+// The folders a map list ([MultiMaps]) names, each once and in list order, with forward slashes and a slash at the end.
+// A map at the top of the mod folder adds none, and neither does a path that could leave the mod folder.
+std::vector<std::string> Lobby_Map_Folders(LobbyIniClass const & maps);
+
 // Reads a file an overlay names, from the declaration folder. False when it cannot be read.
 using LobbyIniLoader = std::function<bool(std::string const & path, LobbyIniClass & ini)>;
 
