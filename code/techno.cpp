@@ -2223,6 +2223,7 @@ bool TechnoClass::Unlimbo(Coord const & coord, Dir256 dir)
 		House->Tracking_Active_Add(this, false);
 		PrimaryFacing.Set(dir);
 		BarrelPitch.Set(DIR_E << 8);
+		BarrelPitch.Set_Desired(DirType(DIR_E) - DirType(Dir256(TClass->FireAngle)));
 		// A soldier's idle mode can order a jump, which then clears its destination cell (TechnoClass::Unlimbo, 0x6F6E1B).
 		IsBeingPlaced = (RTTI == RTTI_INFANTRY);
 		Enter_Idle_Mode(true);
@@ -4684,30 +4685,10 @@ void TechnoClass::AI(void)
 		}
 	}
 
-	// A vehicle's barrel is not aimed at its target. gamemd sets it only when the vehicle is placed (TechnoClass::Unlimbo,
-	// 0x6F6DAF) and when it deploys (UnitClass::TryToDeploy, 0x739819), so it rests at FireAngle otherwise.
-	if (TarCom != NULL && PrimaryWeapon != NULL && RTTI != RTTI_UNIT) {
-		BarrelPitch.Set_Desired(Barrel_Pitch(TarCom));
-		if (RTTI != RTTI_BUILDING || !PrimaryWeapon->IsLaser) {
-			Coord coord = Predict_Target_Coord() - Turret_Coord();
-			WeaponDataStruct const * wdata = Get_Class_Weapon_Data(0);
-			WeaponTypeClass const * weapon = wdata->Weapon;
-			double gravity = Rule->Gravity;
-			BulletTypeClass const * bullet = weapon->Bullet;
-			if (bullet != NULL && bullet->IsFloater) {
-				gravity = Get_Floater_Gravity();
-			}
-			DirType dir;
-			if (Calculate_Projectile_Pitch(Should_Use_High_Arc(0), weapon->MaxSpeed, Gamemd_Length_2D(coord.X, coord.Y), coord.Z, gravity, dir)) {
-				BarrelPitch.Set_Desired(dir);
-			} else {
-				BarrelPitch.Set_Desired(DirType(DIR_E) - DirType(Dir256(TClass->FireAngle)));
-			}
-		}
-	} else {
-		if (RTTI != RTTI_BUILDING && Mission != MISSION_UNLOAD) {
-			BarrelPitch.Set_Desired(DirType(DIR_E) - DirType(Dir256(TClass->FireAngle)));
-		}
+	// A barrel is not aimed at its target. gamemd raises it to FireAngle when the object is placed (TechnoClass::Unlimbo,
+	// 0x6F6DAF), and only an EM pulse cannon aims it after that (BuildingClass::Mission_Missile, 0x44C980).
+	if (RTTI != RTTI_BUILDING && Mission != MISSION_UNLOAD) {
+		BarrelPitch.Set_Desired(DirType(DIR_E) - DirType(Dir256(TClass->FireAngle)));
 	}
 
 	Door.AI();
@@ -6599,10 +6580,6 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		target_coord = object->Target_Coord();
 	} else {
 		target_coord = target->As_Coord();
-	}
-
-	if (RTTI != RTTI_UNIT) {
-		BarrelPitch.Set_Desired(Barrel_Pitch(target));
 	}
 
 	/*

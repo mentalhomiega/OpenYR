@@ -1,0 +1,16 @@
+; A defence keeps its barrel at its FireAngle rest tilt while it fires at a target, near or far, and after it. The
+; Mental Omega Grand Cannon's barrel stood well clear of its turret when the barrel was tilted down at a near target.
+; Run with Mental Omega: the pictures show the barrel seated in the turret each time.
+30 reveal
+40 own GAPOWR 50 50
+41 own GAPOWR 54 50
+50 own GTGCAN 62 62
+60 view 62 62
+200 command ScreenCapture
+210 spawn HTNK 72 62
+500 command ScreenCapture
+510 kill HTNK
+520 spawn HTNK 67 62
+800 command ScreenCapture
+810 kill HTNK
+900 command ScreenCapture
