@@ -7184,9 +7184,9 @@ AutoSaveInterval:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '10800'
+      default_candidate: null
       declared_in: OptionsClass
-      member: AutoSaveInterval
+      member: old_frames
       source: code/options.cpp
       guard: null
     level: OptionsClass
@@ -10755,21 +10755,6 @@ CameoLabelPlates:
       guard: null
     level: RulesClass
   - applies_to:
-    - client settings
-    file: ra2md.ini
-    section:
-      kind: literal
-      name: Options
-    value_type: boolean
-    status: needs_review
-    _provenance:
-      default_candidate: 'yes'
-      declared_in: OptionsClass
-      member: CameoLabelPlates
-      source: code/options.cpp
-      guard: null
-    level: OptionsClass
-  - applies_to:
     - UI controls
     file: ui.ini
     section:
@@ -10784,6 +10769,21 @@ CameoLabelPlates:
       source: code/uicontrol.cpp
       guard: null
     level: UIControlsClass
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: OptionsClass
+      member: CameoLabelPlates
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
 CameoPCX:
   key: CameoPCX
   scopes:
@@ -13741,7 +13741,7 @@ CombatSelectionFirst:
       default_candidate: 'yes'
       declared_in: OptionsClass
       member: CombatSelectionFirst
-      source: code/options.cpp
+      source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
 CompEasyBonus:
@@ -15929,6 +15929,24 @@ CrushSound:
       source: code/objtype.cpp
       guard: null
     level: ObjectTypeClass
+CrushSpeed:
+  key: CrushSpeed
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: RulesClass
+      member: CrushSpeed
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 CrushWarhead:
   key: CrushWarhead
   scopes:
@@ -24852,6 +24870,40 @@ File.LoadScreenPAL:
       source: code/houstype.cpp
       guard: null
     level: HouseTypeClass
+File.LoadScreenWide:
+  key: File.LoadScreenWide
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: HouseTypeClass
+      member: LoadScreenWideFile
+      source: code/houstype.cpp
+      guard: null
+    level: HouseTypeClass
+File.LoadScreenWidePAL:
+  key: File.LoadScreenWidePAL
+  scopes:
+  - applies_to: *id005
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: HouseTypeClass
+      member: LoadScreenWidePalette
+      source: code/houstype.cpp
+      guard: null
+    level: HouseTypeClass
 File.ObserverBackground:
   key: File.ObserverBackground
   scopes:
@@ -25764,7 +25816,7 @@ FlatPlacementGrid:
       default_candidate: 'yes'
       declared_in: OptionsClass
       member: FlatPlacementGrid
-      source: code/options.cpp
+      source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
 FlightLevel:
@@ -36261,6 +36313,24 @@ ListIndex:
       source: code/houstype.cpp
       guard: null
     level: HouseTypeClass
+LiveMenuBackground:
+  key: LiveMenuBackground
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: OptionsClass
+      member: LiveMenuBackground
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
 LoadScreenText.Brief:
   key: LoadScreenText.Brief
   scopes:
@@ -36394,6 +36464,24 @@ Lobber:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+LobbySounds:
+  key: LobbySounds
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Audio
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: OptionsClass
+      member: LobbySounds
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
 LocalSize:
   key: LocalSize
   scopes:
@@ -37709,7 +37797,7 @@ MenuBattle:
       default_candidate: 'yes'
       declared_in: OptionsClass
       member: MenuBattle
-      source: code/options.cpp
+      source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
 MenuBattleViewHeight:
@@ -37779,7 +37867,7 @@ MenuTheme:
     _provenance:
       default_candidate: Random
       declared_in: OptionsClass
-      member: null
+      member: MenuTheme
       source: code/options.cpp
       guard: null
     level: OptionsClass
@@ -54473,7 +54561,7 @@ ShowDefenceRange:
       default_candidate: 'yes'
       declared_in: OptionsClass
       member: ShowDefenceRange
-      source: code/options.cpp
+      source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
 ShowFPS:
@@ -54953,7 +55041,7 @@ SidebarSorting:
       default_candidate: 'yes'
       declared_in: OptionsClass
       member: SidebarSorting
-      source: code/options.cpp
+      source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
 Sight:
@@ -60666,21 +60754,6 @@ SupportPowersTab:
       guard: null
     level: RulesClass
   - applies_to:
-    - client settings
-    file: ra2md.ini
-    section:
-      kind: literal
-      name: Options
-    value_type: boolean
-    status: needs_review
-    _provenance:
-      default_candidate: 'yes'
-      declared_in: OptionsClass
-      member: SupportPowersTab
-      source: code/options.cpp
-      guard: null
-    level: OptionsClass
-  - applies_to:
     - UI controls
     file: ui.ini
     section:
@@ -60695,6 +60768,21 @@ SupportPowersTab:
       source: code/uicontrol.cpp
       guard: null
     level: UIControlsClass
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: OptionsClass
+      member: SupportPowersTab
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
 SuppressReflectDamage:
   key: SuppressReflectDamage
   scopes:

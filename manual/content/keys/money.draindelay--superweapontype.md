@@ -8,7 +8,7 @@ when_omitted:
   value: "0"
 ---
 
-While a weapon with `UseChargeDrain=yes` is switched on, its owner is paid [`Money.DrainAmount`](/keys/money.drainamount--superweapontype/) whenever the weapon's remaining active time, in frames, is a multiple of this delay and above zero. The count runs back from the end of the active period, as the amount's page describes. A delay of 0 or less turns the payments off.
+While a weapon with `UseChargeDrain=yes` is switched on, its owner is paid [`Money.DrainAmount`](/keys/money.drainamount/) whenever the weapon's remaining active time, in frames, is a multiple of this delay and above zero. The count runs back from the end of the active period, as the amount's page describes. A delay of 0 or less turns the payments off.
 
 ```ini title="rulesmd.ini"
 [MyDrainer] ; example SuperWeaponType
