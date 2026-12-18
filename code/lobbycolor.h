@@ -21,6 +21,9 @@
 
 int Lobby_Color_Count(void);
 
+// The colors a match seats: more than the lobby offers in a skirmish.
+int Match_Color_Count(void);
+
 // The swatch the lobby draws for a color index, which is clamped to the colors listed.
 RGBClass Lobby_Color_RGB(int index);
 // The same swatch as a Windows COLORREF.

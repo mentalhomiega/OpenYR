@@ -214,6 +214,24 @@ site_exclusions:
     classification: excluded
     reason: A setting of a map's Header section, documented with the start position rules on the starting forces page rather than as game data.
 
+  - path: code/scenario.cpp
+    function: Read_Scenario_INI
+    keys: [StartWaypoints]
+    classification: excluded
+    reason: A setting of a map's Basic section, documented with the start positions of a match of more than eight players in docs/MULTIPLAYER_MODES.md rather than as game data.
+
+  - path: code/netshare.cpp
+    function: Read_Scenario_Waypoints
+    keys: [StartWaypoints]
+    classification: excluded
+    reason: The same map setting, read here to list the numbered starts a skirmish screen offers.
+
+  - path: code/netshare.cpp
+    function: Scenario_Start_Spots
+    keys: [StartWaypoints]
+    classification: excluded
+    reason: The same map setting, read here to place the numbered starts on the map preview.
+
   - path: code/deploymentconfig.cpp
     function: DeploymentConfigClass::Read_INI
     keys: [SearchPaths, Mods, DataDirectory, UserDirectory, CarryScenarioFile, Settings]

@@ -1582,7 +1582,7 @@ int SessionClass::Color_Index_To_Scheme(int id)
 	if (id >= 0 && id < (int)sizeof(_table)) {
 		return(_table[id]);
 	}
-	if (id >= (int)sizeof(_table) && id < Lobby_Color_Count()) {
+	if (id >= (int)sizeof(_table) && id < Match_Color_Count()) {
 		return(_table[id % (int)(sizeof(_table) - 1)]);
 	}
 	return(id);

@@ -96,7 +96,7 @@ char const _Skirmish[] =
 	"\n"
 	"[SpawnLocations]\n"
 	"Multi1=3\n"
-	"Multi2=9\n"
+	"Multi2=99\n"
 	"Multi3=-2\n"
 	"\n"
 	"[Multi1_Alliances]\n"
@@ -799,10 +799,19 @@ int main(void)
 			"Name=Commander\n"
 			"Side=0\n"
 			"Color=0\n"
-			"AIPlayers=8\n";
+			"AIPlayers=16\n";
 		Check(!Judge(crowded, sizeof(crowded) - 1, 2, 8, fault) &&
-			fault.find("8") != std::string::npos && fault.find("7") != std::string::npos,
+			fault.find("16") != std::string::npos && fault.find("15") != std::string::npos,
 			"more computer players than seats names both counts");
+
+		char const large[] =
+			"[Settings]\n"
+			"Name=Commander\n"
+			"Side=0\n"
+			"Color=0\n"
+			"AIPlayers=15\n";
+		Check(Judge(large, sizeof(large) - 1, 2, 8, fault),
+			"a match of one person and fifteen computer players is played");
 
 		char const negative[] =
 			"[Settings]\n"
