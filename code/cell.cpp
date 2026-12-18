@@ -137,6 +137,7 @@
 #include "vein.h"
 #include "vox.h"
 #include "warhead.h"
+#include "armortypes.h"
 
 #include "bench.hh"
 #include "ramp.hh"
@@ -501,23 +502,28 @@ RGBClass CellClass::Cell_Color(void) const
 		 * Non-tiberium overlays draw with their own radar color.
 		 */
 		if (!otype->IsTiberium) {
-			if (overlay >= OVERLAY_LOWBRIDGE_01 && overlay <= OVERLAY_LOWBRIDGE_26) {
-				return(OverlayTypes[overlay]->Get_Radar_Color(1));
+			// A mod under Ares rules marks the overlays that stay off the radar (blocking pallets, crates, rocks) with RadarInvisible, and
+			// their artwork carries editor colours such as magenta. Those cells draw as the ground under them.
+			bool const hidden = otype->IsStealthy && Are_Ares_Rules();
+			if (!hidden) {
+				if (overlay >= OVERLAY_LOWBRIDGE_01 && overlay <= OVERLAY_LOWBRIDGE_26) {
+					return(OverlayTypes[overlay]->Get_Radar_Color(1));
+				}
+				return(OverlayTypes[overlay]->Get_Radar_Color(OverlayData));
 			}
-			return(OverlayTypes[overlay]->Get_Radar_Color(OverlayData));
-		}
+		} else {
+			/*
+			 * Tiberium overlays that have a cell animation use the animation's palette color.
+			 */
+			if (otype->CellAnim != NULL) {
+				ShapeSet * shape = (ShapeSet *)otype->CellAnim->Get_Image_Data();
+				return(shape->Get_Color(OverlayData));
+			}
 
-		/*
-		 * Tiberium overlays that have a cell animation use the animation's palette color.
-		 */
-		if (otype->CellAnim != NULL) {
-			ShapeSet * shape = (ShapeSet *)otype->CellAnim->Get_Image_Data();
-			return(shape->Get_Color(OverlayData));
-		}
-
-		// Ore and gems without a cell animation draw in one fixed light olive, whatever their artwork or RadarColor says (0x47C204).
-		if (Which_Tiberium_Type(overlay) != TIBERIUM_NONE) {
-			return(RGBClass(170, 170, 130));
+			// Ore and gems without a cell animation draw in one fixed light olive, whatever their artwork or RadarColor says (0x47C204).
+			if (Which_Tiberium_Type(overlay) != TIBERIUM_NONE) {
+				return(RGBClass(170, 170, 130));
+			}
 		}
 	}
 

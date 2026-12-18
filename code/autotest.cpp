@@ -5792,6 +5792,37 @@ static void Cell_Step(StepType const & step)
 }
 
 
+// radarscan <red> <green> <blue>: lists the cells whose radar colour is that colour (the first 40 and the count), each with
+// its tile number, sub-tile, overlay and overlay data, so a stray colour on the minimap can be traced to its source.
+static void Radarscan_Step(StepType const & step)
+{
+	auto const word = [&](std::size_t index) {return(step.Words.size() > index ? std::atoi(step.Words[index].c_str()) : 0);};
+	int const red = word(2);
+	int const green = word(3);
+	int const blue = word(4);
+	int count = 0;
+	for (int y = 0; y < MAP_CELL_H; y++) {
+		for (int x = 0; x < MAP_CELL_W; x++) {
+			Cell const cell(x, y);
+			if (!Map.In_Radar(cell)) {
+				continue;
+			}
+			CellClass const & cellptr = Map[cell];
+			RGBClass const color = cellptr.Cell_Color();
+			if (color.Get_Red() != red || color.Get_Green() != green || color.Get_Blue() != blue) {
+				continue;
+			}
+			if (count < 40) {
+				DebugString("AUTOTEST   radarscan cell %d,%d tile %d subtile %d overlay %d data %d terrain %d bridge %d\n", x, y, (int)cellptr.ITType, (int)cellptr.SubTile,
+					(int)cellptr.Overlay, (int)cellptr.OverlayData, cellptr.Cell_Terrain() != NULL ? 1 : 0, (int)cellptr.IsUnderBridge);
+			}
+			count++;
+		}
+	}
+	DebugString("AUTOTEST   radarscan %d,%d,%d cells %d\n", red, green, blue, count);
+}
+
+
 // shroudhash [cells]: logs, for each house a player sees through, how many cells it has mapped and fog-mapped and a
 // checksum of its shroud and fog over the whole map. Every copy of a network game must log the same lines. With
 // cells, it also logs each cell the house has any shroud or fog bit of, with the mapped, visible, fog-mapped and
@@ -11740,6 +11771,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"xbutton", Xbutton_Step},
 		{"mapclick", Mapclick_Step},
 		{"cell", Cell_Step},
+		{"radarscan", Radarscan_Step},
 		{"shroudhash", Shroudhash_Step},
 		{"offmapcell", Offmapcell_Step},
 		{"water", Water_Step},

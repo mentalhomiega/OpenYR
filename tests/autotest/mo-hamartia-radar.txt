@@ -1,0 +1,8 @@
+; Mental Omega Allied mission Hamartia (AHAMARTIA): the radar colours of the lunar terrain. A tester saw magenta dots and blocks on the minimap. The mod's
+; PALET01 and PALET04 "Block Base" overlays (RadarInvisible=yes) have editor colours in their artwork, magenta (252,0,252) and red (208,0,0); under Ares
+; rules they stay off the radar, so no cell may draw those colours. "radarscan" counts the cells with a given colour.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent103 -Script tests/autotest/mo-hamartia-radar.txt -Mods MentalOmega -Map AHAMARTIA.MAP -Campaign -Width 640 -Height 480 -Seconds 60 -Uncapped -Filter "AUTOTEST   radarscan|Exception"
+; Expected: "radarscan 252,0,252 cells 0" and "radarscan 208,0,0 cells 0" (3134 and 4252 cells before the fix).
+10 radarscan 252 0 252
+10 radarscan 208 0 0
+20 quit
