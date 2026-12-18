@@ -4605,7 +4605,7 @@ static void Beacon_Step(StepType const & step)
 		Beacon_Delete_Selected();
 		DebugString("AUTOTEST   beacon delete queued\n");
 	} else if (step.Argument == "list") {
-		for (int house = 0; house < MAX_PLAYERS; house++) {
+		for (int house = 0; house < MAX_MATCH_HOUSES; house++) {
 			for (int slot = 0; slot < BEACONS_PER_HOUSE; slot++) {
 				BeaconClass const * beacon = Beacons.Get(house, slot);
 				if (beacon != NULL) {

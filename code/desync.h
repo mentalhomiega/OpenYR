@@ -44,8 +44,8 @@ class DesyncClass
 
 		static bool Is_House(int house);
 
-		std::int64_t LastHeard[MAX_PLAYERS] = {};
+		std::int64_t LastHeard[MAX_NETWORK_PLAYERS] = {};
 		std::int64_t LastHeartbeat = 0;
-		bool HasLeft[MAX_PLAYERS] = {};
-		std::string LeftName[MAX_PLAYERS];
+		bool HasLeft[MAX_NETWORK_PLAYERS] = {};
+		std::string LeftName[MAX_NETWORK_PLAYERS];
 };

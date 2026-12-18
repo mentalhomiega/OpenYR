@@ -77,7 +77,7 @@ class BeaconManagerClass
 		template<typename Fn>
 		void For_Each_Visible(Fn && fn) const
 		{
-			for (int house = 0; house < MAX_PLAYERS; house++) {
+			for (int house = 0; house < MAX_MATCH_HOUSES; house++) {
 				for (int slot = 0; slot < BEACONS_PER_HOUSE; slot++) {
 					BeaconClass * beacon = Get(house, slot);
 					if (beacon != NULL && Visible_To_Player(beacon)) {
@@ -93,7 +93,7 @@ class BeaconManagerClass
 		void Clear(void);
 
 	private:
-		BeaconClass * Slots[MAX_PLAYERS][BEACONS_PER_HOUSE];
+		BeaconClass * Slots[MAX_MATCH_HOUSES][BEACONS_PER_HOUSE];
 
 		void Announce(int house, BeaconClass const & beacon);
 };

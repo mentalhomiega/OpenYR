@@ -106,7 +106,7 @@
 namespace {
 	int LastReportFrame = -1;
 	int ReportsThisSession = 0;
-	bool OutOfSyncPlayer[MAX_PLAYERS] = {};
+	bool OutOfSyncPlayer[MAX_NETWORK_PLAYERS] = {};
 	// The last 256 frames' checksum parts; the report lists them beside the checksum ring.
 	SyncFrameDetail FrameDetails[256];
 	constexpr int SYNC_REPORT_MAX_AGE_DAYS = 30;
@@ -201,7 +201,7 @@ void Sync_Report_Reset(void)
 /// </summary>
 bool Sync_Is_Out_Of_Sync(int house_id)
 {
-	if (house_id < 0 || house_id >= MAX_PLAYERS) {
+	if (house_id < 0 || house_id >= MAX_NETWORK_PLAYERS) {
 		return(false);
 	}
 	return(OutOfSyncPlayer[house_id]);
@@ -214,7 +214,7 @@ bool Sync_Is_Out_Of_Sync(int house_id)
 /// </summary>
 void Sync_Mark_Out_Of_Sync(int house_id)
 {
-	if (house_id < 0 || house_id >= MAX_PLAYERS) {
+	if (house_id < 0 || house_id >= MAX_NETWORK_PLAYERS) {
 		return;
 	}
 	OutOfSyncPlayer[house_id] = true;
@@ -396,7 +396,7 @@ void Print_CRCs(EventClass const * events, int count, unsigned const * crc_ring,
 	fprintf(fp, "Timing policy: %s\n", Session.NetworkTimingAdaptive ? "Adaptive" : "Gamemd");
 	fprintf(fp, "Timing master house: %d (announced %d)\n", Session.Master_Player_ID(), Session.MasterPlayerID);
 
-	for (i = 0; i < MAX_PLAYERS; i++) {
+	for (i = 0; i < MAX_NETWORK_PLAYERS; i++) {
 		MPStatsType *stat = &Session.ConnectionStats[i];
 		if (*stat->Name != '\0') {
 			fprintf(fp, "\nName: %s\n", stat->Name);

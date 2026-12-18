@@ -2905,8 +2905,8 @@ void Assign_Houses(void)
 		color_used[i] = false;
 	}
 
-	bool assigned[MAX_PLAYERS];
-	for (i = 0; i < MAX_PLAYERS; i++) {
+	bool assigned[MAX_NETWORK_PLAYERS];
+	for (i = 0; i < MAX_NETWORK_PLAYERS; i++) {
 		assigned[i] = false;
 	}
 
@@ -3231,7 +3231,7 @@ static void Read_Spawn_Houses(CCINIClass const & ini)
 /// <remarks>Calling this again leaves every house that already holds a position alone.</remarks>
 static void Assign_Start_Positions(bool official)
 {
-	static_assert(SPAWN_HOUSE_COUNT == MAX_PLAYERS, "a spawn house names a multiplayer start position");
+	static_assert(SPAWN_HOUSE_COUNT == DEFAULT_START_WAYPOINTS, "a spawn house names a multiplayer start position");
 
 	/*
 	 * Only a playing house holds a position, whatever a launch file wrote for a spectator's seat.
@@ -3263,18 +3263,18 @@ static void Assign_Start_Positions(bool official)
 		}
 	}
 
-	int look_for = MAX_PLAYERS;
+	int look_for = DEFAULT_START_WAYPOINTS;
 	if (official && !choices) {
 		int placed = 0;
-		while (placed < MAX_PLAYERS && Scen->Is_Valid_Waypoint(placed)) {
+		while (placed < DEFAULT_START_WAYPOINTS && Scen->Is_Valid_Waypoint(placed)) {
 			placed++;
 		}
 		look_for = std::max(placed, playing);
 	}
 
-	bool open[MAX_PLAYERS];
-	bool held[MAX_PLAYERS];
-	for (int spot = 0; spot < MAX_PLAYERS; spot++) {
+	bool open[DEFAULT_START_WAYPOINTS];
+	bool held[DEFAULT_START_WAYPOINTS];
+	for (int spot = 0; spot < DEFAULT_START_WAYPOINTS; spot++) {
 		open[spot] = spot < look_for && Scen->Is_Valid_Waypoint(spot);
 		held[spot] = false;
 	}
@@ -3289,7 +3289,7 @@ static void Assign_Start_Positions(bool official)
 		if (spot < 0) {
 			continue;
 		}
-		if (spot < MAX_PLAYERS && open[spot]) {
+		if (spot < DEFAULT_START_WAYPOINTS && open[spot]) {
 			open[spot] = false;
 			held[spot] = true;
 		} else {
@@ -3304,7 +3304,7 @@ static void Assign_Start_Positions(bool official)
 		}
 
 		bool anyone = false;
-		for (int spot = 0; spot < MAX_PLAYERS; spot++) {
+		for (int spot = 0; spot < DEFAULT_START_WAYPOINTS; spot++) {
 			anyone = anyone || held[spot];
 		}
 
@@ -3315,7 +3315,7 @@ static void Assign_Start_Positions(bool official)
 		 * computer player takes the first free position after them (gamemd's slot 49, 0x5C2DE0).
 		 */
 		if (MPMode_Is_Cooperative()) {
-			int const reserved = std::clamp(CoopHumanStartSpots, 1, MAX_PLAYERS);
+			int const reserved = std::clamp(CoopHumanStartSpots, 1, DEFAULT_START_WAYPOINTS);
 			if (housep->Is_Human_Player()) {
 				int const first = Random_Pick(0, reserved - 1);
 				for (int step = 0; step < reserved && best == -1; step++) {
@@ -3325,7 +3325,7 @@ static void Assign_Start_Positions(bool official)
 					}
 				}
 			} else {
-				for (int spot = reserved; spot < MAX_PLAYERS && best == -1; spot++) {
+				for (int spot = reserved; spot < DEFAULT_START_WAYPOINTS && best == -1; spot++) {
 					if (open[spot]) {
 						best = spot;
 					}
@@ -3334,9 +3334,9 @@ static void Assign_Start_Positions(bool official)
 		}
 
 		if (best == -1 && !anyone) {
-			int candidates[MAX_PLAYERS];
+			int candidates[DEFAULT_START_WAYPOINTS];
 			int count = 0;
-			for (int spot = 0; spot < MAX_PLAYERS; spot++) {
+			for (int spot = 0; spot < DEFAULT_START_WAYPOINTS; spot++) {
 				if (open[spot]) {
 					candidates[count++] = spot;
 				}
@@ -3346,12 +3346,12 @@ static void Assign_Start_Positions(bool official)
 			}
 		} else if (best == -1) {
 			int bestvalue = 0;
-			for (int spot = 0; spot < MAX_PLAYERS; spot++) {
+			for (int spot = 0; spot < DEFAULT_START_WAYPOINTS; spot++) {
 				if (!open[spot]) {
 					continue;
 				}
 				int score = 0;
-				for (int other = 0; other < MAX_PLAYERS; other++) {
+				for (int other = 0; other < DEFAULT_START_WAYPOINTS; other++) {
 					if (held[other]) {
 						score += Gamemd_Distance(Scen->Get_Waypoint_Cell(spot), Scen->Get_Waypoint_Cell(other));
 					}

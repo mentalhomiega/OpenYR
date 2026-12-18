@@ -11,6 +11,7 @@
 
 #include "ui/uimappins.h"
 #include "dict.h"
+#include "playercolor.h"
 #include "globals.h"
 #include "preview.h"
 #include "wstring.h"
@@ -72,7 +73,7 @@ constexpr int RANDOM_MAP_DIGEST_SIZE = 12;
 void CalcRandomMapDigest(char * digest, int bufsize);
 int CreateRandomMap(void);
 
-extern COLORREF PlayerColorTable[MAX_PLAYERS];
+extern COLORREF PlayerColorTable[PLAYER_COLOR_SEATS];
 
 /*
  * These are the predefined colors that PMessagePrintf displays its messages in.

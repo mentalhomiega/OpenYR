@@ -66,7 +66,7 @@ ProgressScreenClass::ProgressScreenClass(void)
 	Percentage = -1;
 	Reached = -1;
 	Printed = -1;
-	for (int i = 0; i < MAX_PLAYERS; i++) {
+	for (int i = 0; i < MAX_MATCH_HOUSES; i++) {
 		PlayerProgress[i] = 0;
 	}
 }

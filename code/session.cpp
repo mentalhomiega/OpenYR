@@ -231,7 +231,7 @@ SessionClass::SessionClass(void)
 	SawGameCompletion = false;
 	OutOfSync = false;
 
-	MaxPlayers = MAX_PLAYERS;
+	MaxPlayers = MAX_NETWORK_PLAYERS;
 	NumPlayers = 0;
 
 	FrameSendRate = DEFAULT_FRAME_SEND_RATE;

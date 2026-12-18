@@ -106,7 +106,7 @@ namespace NetGlobal
 		int SenderPlayerID = -1;
 		int SenderPlayerColor = -1;
 		int MasterPlayerID = -1;
-		std::array<bool, MAX_PLAYERS> ActivePlayers = {};
+		std::array<bool, MAX_NETWORK_PLAYERS> ActivePlayers = {};
 	};
 
 

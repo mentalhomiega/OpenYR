@@ -388,7 +388,7 @@ class MapSeedClass : public LoadOptionsClass
 		int WaterAmount;
 
 		/*
-		 * This is the number of players the map is built for (2 - MAX_PLAYERS). It fixes how
+		 * This is the number of players the map is built for (2 - DEFAULT_START_WAYPOINTS). It fixes how
 		 * many starting points must be found and, with the size settings, how large the
 		 * playfield is.
 		 */

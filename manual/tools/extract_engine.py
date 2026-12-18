@@ -1358,7 +1358,7 @@ KNOWN_DEFAULTS = {
     "DIFF_NORMAL": "1",
     "DIR_N": "0",
     "CALL_WAIT_CUSTOM": "3",
-    "MAX_PLAYERS": "8",
+    "MAX_NETWORK_PLAYERS": "8",
     "ClassID_TeleportLocomotion": "the Teleport locomotor",
     "CELL_LEPTON_W": "256",
     "4*CELL_LEPTON_W": "1024",

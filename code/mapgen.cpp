@@ -3732,8 +3732,8 @@ void MapSeedClass::Fixup_Settings(void)
 		WaterAmount = 0;
 	}
 
-	if (NumPlayers > MAX_PLAYERS) {
-		NumPlayers = MAX_PLAYERS;
+	if (NumPlayers > DEFAULT_START_WAYPOINTS) {
+		NumPlayers = DEFAULT_START_WAYPOINTS;
 	} else if (NumPlayers < 2) {
 		NumPlayers = 2;
 	}

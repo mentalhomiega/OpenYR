@@ -12,7 +12,7 @@
 
 void DesyncClass::Begin(std::int64_t now)
 {
-	for (int house = 0; house < MAX_PLAYERS; house++) {
+	for (int house = 0; house < MAX_NETWORK_PLAYERS; house++) {
 		LastHeard[house] = now;
 		HasLeft[house] = false;
 		LeftName[house].clear();
@@ -73,5 +73,5 @@ char const * DesyncClass::Left_Name(int house) const
 
 bool DesyncClass::Is_House(int house)
 {
-	return(house >= 0 && house < MAX_PLAYERS);
+	return(house >= 0 && house < MAX_NETWORK_PLAYERS);
 }

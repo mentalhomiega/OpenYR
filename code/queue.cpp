@@ -282,9 +282,9 @@ FrameSyncStruct::FrameSyncStruct(void)
 //........................................................................
 // Frame-sync'ing variables
 //........................................................................
-FrameSyncStruct SyncBarFrameSync[MAX_PLAYERS - 1];
+FrameSyncStruct SyncBarFrameSync[MAX_NETWORK_PLAYERS - 1];
 BasicTimerClass<SystemTimerClass> SentFrameSyncTimer;
-FrameSyncStruct TheirFrameSync[MAX_PLAYERS - 1];
+FrameSyncStruct TheirFrameSync[MAX_NETWORK_PLAYERS - 1];
 unsigned short SentCommandCount;								// # cmds I've sent out
 // Frame of the previous Execute_DoList call; a send-period decrease can skip an event's frame.
 static int LastExecutedFrame = -1;
@@ -857,7 +857,7 @@ static void Queue_AI_Multiplayer(void)
 		//.....................................................................
 		// Initialize static locals
 		//.....................................................................
-		for (i = 0; i < MAX_PLAYERS - 1; i++) {
+		for (i = 0; i < MAX_NETWORK_PLAYERS - 1; i++) {
 			TheirFrameSync[i].frame = -1;
 			TheirFrameSync[i].sent = 0;
 			TheirFrameSync[i].recv = 0;
@@ -926,7 +926,7 @@ static void Queue_AI_Multiplayer(void)
 		//	waiting for MIX files to load; we would have fallen through, but
 		//	their frame # would still be -1).
 		//.....................................................................
-		for (i = 0; i < MAX_PLAYERS - 1; i++) {
+		for (i = 0; i < MAX_NETWORK_PLAYERS - 1; i++) {
 			Session.PlayerLatency[i] = 0;
 			TheirFrameSync[i].frame = 0;
 		}
@@ -1388,7 +1388,7 @@ static RetcodeType Wait_For_Players(int first_time, ConnManClass *net,
 			 */
 			for (int i = 0; i < Session.Players.Count(); i++) {
 				int const player_id = Session.Players[i]->Player.ID;
-				if (player_id < 0 || player_id >= MAX_PLAYERS) {
+				if (player_id < 0 || player_id >= MAX_NETWORK_PLAYERS) {
 					continue;
 				}
 
@@ -2220,7 +2220,7 @@ static UIReconnectState Reconnect_Notice(FrameSyncStruct * their, int num_conn, 
 {
 	UIReconnectState state;
 
-	for (int index = 0; index < Session.Players.Count() && index < MAX_PLAYERS; index++) {
+	for (int index = 0; index < Session.Players.Count() && index < MAX_NETWORK_PLAYERS; index++) {
 		UIReconnectPlayer player;
 		player.Name = Session.Shown_Name(Session.Players[index]->Player.ID, Session.Players[index]->Name);
 
@@ -2365,7 +2365,7 @@ static int Process_Reconnect_Dialog(CDTimerClass<SystemTimerClass> *timeout_time
 /// <returns>The matching current player, or NULL when the ID is not active.</returns>
 static NodeNameType * Current_Player_From_ID(int player)
 {
-	if (player < 0 || player >= MAX_PLAYERS) {
+	if (player < 0 || player >= MAX_NETWORK_PLAYERS) {
 		return(NULL);
 	}
 
@@ -2384,12 +2384,12 @@ static NodeNameType * Current_Player_From_ID(int player)
 /// </summary>
 static bool Kick_Vote_Already_Cast(int kicker, int kickee)
 {
-	if (kicker < 0 || kicker >= MAX_PLAYERS || kickee < 0 || kickee >= MAX_PLAYERS) {
+	if (kicker < 0 || kicker >= MAX_NETWORK_PLAYERS || kickee < 0 || kickee >= MAX_NETWORK_PLAYERS) {
 		return(false);
 	}
 
 	int const votes = Session.KickVoteCount[kickee];
-	if (votes < 0 || votes > MAX_PLAYERS) {
+	if (votes < 0 || votes > MAX_NETWORK_PLAYERS) {
 		return(false);
 	}
 	for (int index = 0; index < votes; index++) {
@@ -2424,7 +2424,7 @@ static bool Kick_Proposal_Already_Pending(int kicker, int kickee)
 /// <param name="player">The stable player ID leaving the current session.</param>
 void Forget_Kick_Player(int player)
 {
-	if (player < 0 || player >= MAX_PLAYERS) {
+	if (player < 0 || player >= MAX_NETWORK_PLAYERS) {
 		return;
 	}
 
@@ -2438,11 +2438,11 @@ void Forget_Kick_Player(int player)
 		}
 	}
 
-	for (int target = 0; target < MAX_PLAYERS; target++) {
-		int retained[MAX_PLAYERS];
+	for (int target = 0; target < MAX_NETWORK_PLAYERS; target++) {
+		int retained[MAX_NETWORK_PLAYERS];
 		int retained_count = 0;
 		int const votes = Session.KickVoteCount[target];
-		if (target != player && votes >= 0 && votes <= MAX_PLAYERS) {
+		if (target != player && votes >= 0 && votes <= MAX_NETWORK_PLAYERS) {
 			for (int index = 0; index < votes; index++) {
 				int const voter = Session.KickVoteWho[target][index];
 				if (voter != player && Current_Player_From_ID(voter) != NULL) {
@@ -2530,7 +2530,7 @@ NetGlobal::DecodeError Kick_Packet_Received(int kicker, int kickee)
 		|| Kick_Proposal_Already_Pending(kicker, kickee)) {
 		return(NetGlobal::DecodeError::DUPLICATE_KICK_PROPOSAL);
 	}
-	if (Session.KickProposals.Count() >= MAX_PLAYERS * MAX_PLAYERS) {
+	if (Session.KickProposals.Count() >= MAX_NETWORK_PLAYERS * MAX_NETWORK_PLAYERS) {
 		return(NetGlobal::DecodeError::KICK_PROPOSAL_QUEUE_FULL);
 	}
 
@@ -2570,7 +2570,7 @@ bool Cast_Kick_Vote(int kicker, int kickee)
 	}
 
 	int votes = Session.KickVoteCount[kickee];
-	if (votes < 0 || votes >= MAX_PLAYERS) {
+	if (votes < 0 || votes >= MAX_NETWORK_PLAYERS) {
 		return(false);
 	}
 
@@ -3400,7 +3400,7 @@ static int Execute_DoList(int max_houses, HousesType base_house,
 	//------------------------------------------------------------------------
 	if (skip_crc == NULL || *skip_crc == 0) {
 
-		EventClass mismatches[MAX_PLAYERS];
+		EventClass mismatches[MAX_NETWORK_PLAYERS];
 		int mismatch_count = 0;
 
 		for (j = 0; j < (int)DoList.size(); j++) {
@@ -3418,7 +3418,7 @@ static int Execute_DoList(int max_houses, HousesType base_house,
 			// reaches the heap or the out-of-sync flags.
 			//..................................................................
 			if (!NetSemantic::Index_Is_Valid(DoList[j].ID, Houses.Count())
-				|| DoList[j].ID >= MAX_PLAYERS
+				|| DoList[j].ID >= MAX_NETWORK_PLAYERS
 				|| Sync_Is_Out_Of_Sync(DoList[j].ID)) {
 				continue;
 			}
@@ -3467,7 +3467,7 @@ static int Execute_DoList(int max_houses, HousesType base_house,
 			} else {
 				switch (DesyncDialog.Run()) {
 					case DesyncDialogClass::OutcomeType::Continue:
-						for (int id = 0; id < MAX_PLAYERS; id++) {
+						for (int id = 0; id < MAX_NETWORK_PLAYERS; id++) {
 							if (Sync_Is_Out_Of_Sync(id) && net->Connection_Index(id) >= 0) {
 								Destroy_Connection_And_Frame_Sync(id, -1);
 							}
