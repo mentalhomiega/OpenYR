@@ -649,17 +649,7 @@ int Init_Game(int , char * [])
 	Session.GamesPlayed = 0;
 	Session.NumScores = 0;
 	Session.CurGame = 0;
-	for (int i = 0; i < MAX_MULTI_NAMES; i++) {
-		Session.Score[i].Name[0] = '\0';
-		Session.Score[i].Wins = 0;
-		// -1 = this player didn't play this round
-		for (int j = 0; j < MAX_MULTI_GAMES; j++) {
-			Session.Score[i].Kills[j] = -1;
-			Session.Score[i].Lost[j] = -1;
-			Session.Score[i].Built[j] = -1;
-			Session.Score[i].Score[j] = -1;
-		}
-	}
+	Session.Score.clear();
 
 	/*
 	**	Copy the title screen's palette into the GamePalette & OriginalPalette,
@@ -1036,8 +1026,8 @@ restart:
 	**	Init multiplayer game scores.  Let Wins accumulate; just init the current
 	**	Kills for this game.  Kills of -1 means this player didn't play this round.
 	*/
-	for (int i = 0; i < MAX_MULTI_GAMES; i++) {
-		Session.Score[i].Kills[Session.CurGame] = -1;
+	for (MPlayerScoreType & score : Session.Score) {
+		score.Kills[Session.CurGame] = -1;
 	}
 
 	/*

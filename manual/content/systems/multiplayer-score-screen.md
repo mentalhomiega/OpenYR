@@ -14,9 +14,15 @@ related:
 
 Skirmish and network matches end at this screen instead of the campaign score screen. Every player sees it when the match ends, whether they won or lost. A defeated player keeps watching the match while another human player is still undefeated, and sees the screen when the match ends. The match also ends once no human player is left undefeated, even while computer players fight on, so in a skirmish the player's defeat ends it at once. A recorded game being played back skips the screen.
 
-Click, or press Space or Escape, to close the screen. If the launch file enables [multiplayer movies](/systems/multiplayer-movies/), the map's win or lose movie then plays. After that, a match started from the game's menu returns to the menu, and a match [a client launched](/formats/spawn-ini/) exits the game.
+Press Continue, Space, Enter or Escape to close the screen; in the classic [menu style](/keys/menustyle/#scope-client-settings), a click anywhere closes it too. If the launch file enables [multiplayer movies](/systems/multiplayer-movies/), the map's win or lose movie then plays. After that, a match started from the game's menu returns to the menu, and a match [a client launched](/formats/spawn-ini/) exits the game.
 
-The title reads Skirmish Score in a skirmish and Multiplayer Score in a network match. The picture and the row bands come from the art of the player's side. The first side in the rules' `[Sides]` list uses the `MPA` art, the second uses `MPS`, and any other side uses `MPY`. A side's own section can name the picture ([`MultiplayerScore.Background`](/keys/multiplayerscore.background/)), the palette ([`MultiplayerScore.Palette`](/keys/multiplayerscore.palette/)) and the bands ([`MultiplayerScore.Bars`](/keys/multiplayerscore.bars/)). The screen plays the `SCORE` theme, or the side's [`MultiplayerScore.WinTheme`](/keys/multiplayerscore.wintheme/) after a win and [`MultiplayerScore.LoseTheme`](/keys/multiplayerscore.losetheme/) after a loss. At a render width of 640 the picture is the small one. The screen mounts `NTRLMD.MIX` and `NEUTRAL.MIX` while it is shown, because that is where Yuri's Revenge keeps the neutral art, and releases them when it closes.
+## The two styles
+
+The [menu style](/keys/menustyle/#scope-client-settings) decides how the result is drawn. Both styles list the same houses and figures, play the same theme and read Skirmish Score in a skirmish and Multiplayer Score in a network match.
+
+The modern style shows a panel over the battlefield as the match left it. The panel is headed Victory, Defeat or, for an observer, Match over, and names the map. Each row adds the house's country, its color and whether it won, and the player's own row is highlighted. Report a Problem saves the match's logs in one file without leaving the screen. More than eight houses are listed on shorter rows, and more than sixteen scroll.
+
+The classic style draws Yuri's Revenge's score screen. The picture and the row bands come from the art of the player's side. The first side in the rules' `[Sides]` list uses the `MPA` art, the second uses `MPS`, and any other side uses `MPY`. A side's own section can name the picture ([`MultiplayerScore.Background`](/keys/multiplayerscore.background/)), the palette ([`MultiplayerScore.Palette`](/keys/multiplayerscore.palette/)) and the bands ([`MultiplayerScore.Bars`](/keys/multiplayerscore.bars/)). The screen plays the `SCORE` theme, or the side's [`MultiplayerScore.WinTheme`](/keys/multiplayerscore.wintheme/) after a win and [`MultiplayerScore.LoseTheme`](/keys/multiplayerscore.losetheme/) after a loss. At a render width of 640 the picture is the small one. The screen mounts `NTRLMD.MIX` and `NEUTRAL.MIX` while it is shown, because that is where Yuri's Revenge keeps the neutral art, and releases them when it closes.
 
 ## Who is listed
 
@@ -26,7 +32,7 @@ Each row shows the house's name in the match, computer players included. With [`
 
 Undefeated houses are listed first, then defeated ones. Within each group, the house with the higher score ranks first.
 
-Each row's band is the side's bar art and does not take the house's color.
+In the classic style, each row's band is the side's bar art and does not take the house's color. The art has eight bands, so more than eight houses are written on closer lines over them.
 
 ## What each column holds
 

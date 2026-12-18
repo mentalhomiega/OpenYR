@@ -8,3 +8,5 @@ when_omitted:
 ---
 
 Write the file name with its `.PAL` extension. The palette is loaded before the picture is drawn and stays in force for the screen's text. Each band file carries its own palette. See [`MultiplayerScore.Background`](/keys/multiplayerscore.background/).
+
+Only the classic [menu style](/keys/menustyle/#scope-client-settings) draws this screen with it. The modern style shows the battlefield behind a panel instead.

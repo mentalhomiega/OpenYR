@@ -17,6 +17,8 @@
 
 #include "_keyboar.h"
 #include "_surface.h"
+#include "_tactica.h"
+#include "_map.h"
 #include "autotest.h"
 #include "ccrand.h"
 #include "conquer.h"
@@ -24,6 +26,7 @@
 #include "dbgprint.h"
 #include "dsurface.h"
 #include "globals.h"
+#include "goptions.h"
 #include "side.h"
 #include "houstype.h"
 #include "incdec.h"
@@ -36,7 +39,10 @@
 #include "session.h"
 #include "stats.h"
 #include "surface.h"
+#include "tactical.h"
 #include "theme.h"
+#include "ui/screens/colorpick/uicolorpick.h"
+#include "ui/screens/score/uiscore.h"
 #include "ui/hud/uihud.h"
 
 #include "color.hh"
@@ -45,6 +51,7 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <vector>
 
 
 namespace {
@@ -54,7 +61,7 @@ namespace {
  * 800 by 600 stage. A band sits behind the Game and Time line, one behind the headings, and one
  * behind each player row, and each player row's text sits 4 units below its band.
  */
-constexpr int MAX_ROWS = 8;
+constexpr int BAND_ROWS = 8;
 constexpr int BAND_X = 63;
 constexpr int BAND_WIDTH = 293;
 constexpr int BAND_HEIGHT = 22;
@@ -84,7 +91,7 @@ Rect const PICTURE_RECT(0, 0, 632, 568);
 /*
  * The table is every band and figure a player row uses, and the counting animation redraws it.
  */
-Rect const TABLE_RECT = ScoreStageClass::Dialog_Rect(BAND_X, TOP_BAND_Y, BAND_WIDTH, PLAYER_BAND_Y + BAND_HEIGHT * MAX_ROWS - TOP_BAND_Y);
+Rect const TABLE_RECT = ScoreStageClass::Dialog_Rect(BAND_X, TOP_BAND_Y, BAND_WIDTH, PLAYER_BAND_Y + BAND_HEIGHT * BAND_ROWS - TOP_BAND_Y);
 
 Rect const BUTTON_RECT = ScoreStageClass::Dialog_Rect(425, 326, 108, 23);
 Rect const PROMPT_RECT = ScoreStageClass::Dialog_Rect(2, 353, 303, 14);
@@ -99,9 +106,11 @@ int Right_Edge(Column const & column)
 	return(ScoreStageClass::Dialog_X(column.X + column.Width));
 }
 
+// More players than the picture has bands share the same height on closer rows.
 int Row_Text_Y(int row)
 {
-	return(ScoreStageClass::Dialog_Y(PLAYER_TEXT_Y + BAND_HEIGHT * row));
+	int const rows = std::max(BAND_ROWS, Session.NumScores);
+	return(ScoreStageClass::Dialog_Y(PLAYER_BAND_Y + ((PLAYER_TEXT_Y - PLAYER_BAND_Y) + BAND_HEIGHT * row) * BAND_ROWS / rows));
 }
 
 /// <summary>
@@ -124,6 +133,20 @@ inline void Format_Time(char * buffer, unsigned time)
 		std::string format = Fetch_String_UTF8("TXT_TIME_FORMAT_HOURS");
 		sprintf(buffer, format.c_str(), hours, minutes, time);
 	}
+}
+
+
+// The house a score record was tallied for: Tally_Score gives each scored house the next record, in house order.
+HouseClass const * Scored_House(MPlayerScoreType const & score)
+{
+	int record = (int)(&score - Session.Score.data());
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass const * const house = Houses[index];
+		if (house != NULL && !house->Class->IsMultiplayPassive && !house->IsObserver && record-- == 0) {
+			return(house);
+		}
+	}
+	return(NULL);
 }
 
 
@@ -173,9 +196,11 @@ class MultiScore : public MSEngine
 		void Process_Scores(void);
 
 		bool Single_Presentation(HouseClass *house);
-		bool Multi_Presentation(void);
+		bool Multi_Presentation(bool won);
 
 	private:
+		bool Show_Modern(bool won);
+		void Show_Classic(void);
 		void Draw_Picture(void);
 		void Draw_Static(void);
 		void Set_Row_Color(int row);
@@ -185,7 +210,7 @@ class MultiScore : public MSEngine
 		void Print_Prompt(void);
 
 		ScoreStageClass Stage;
-		MPlayerScoreType * Scores[MAX_PLAYERS];
+		std::vector<MPlayerScoreType *> Scores;
 };
 
 
@@ -208,9 +233,10 @@ bool Single_Score_Presentation(HouseClass *house)
 /// This routine is called when a multiplayer or skirmish game has finished, in order to show the
 /// players how the round went.
 /// </summary>
-void Multi_Score_Presentation(void)
+/// <param name="won">Did the match end in a win for this player? A player who surrendered lost without being defeated.</param>
+void Multi_Score_Presentation(bool won)
 {
-	MultiScore().Multi_Presentation();
+	MultiScore().Multi_Presentation(won);
 	Keyboard->Clear();
 }
 
@@ -222,9 +248,6 @@ void Multi_Score_Presentation(void)
 MultiScore::MultiScore(void) :
 	MSEngine()
 {
-	for (int i = 0; i < MAX_PLAYERS; i++) {
-		Scores[i] = NULL;
-	}
 }
 
 
@@ -251,11 +274,13 @@ bool MultiScore::Single_Presentation(HouseClass * house)
 
 	int bestScore = 0;
 	int bestIndex = -1;
+	int record = 0;
 
 	for (int i = 0; i < Houses.Count(); i++) {
 		if (Houses[i] != NULL && !Houses[i]->Class->IsMultiplayPassive && !Houses[i]->IsObserver) {
-			if (bestIndex == -1 || bestScore < Session.Score[i].Score[0]) {
-				bestScore = Session.Score[i].Score[0];
+			int const score = Session.Score[record++].Score[0];
+			if (bestIndex == -1 || bestScore < score) {
+				bestScore = score;
 				bestIndex = i;
 			}
 		}
@@ -276,7 +301,7 @@ bool MultiScore::Single_Presentation(HouseClass * house)
 /// </summary>
 /// <returns>bool; Was the presentation run? It is refused if there is no surface to
 /// present on.</returns>
-bool MultiScore::Multi_Presentation(void)
+bool MultiScore::Multi_Presentation(bool won)
 {
 	if (AlternateSurface == NULL || HiddenSurface == NULL) {
 		return(false);
@@ -289,26 +314,18 @@ bool MultiScore::Multi_Presentation(void)
 		MouseCursor->Release_Mouse();
 		MouseCursor->Hide_Mouse();
 
-		Stage.Clear_Screen();
 		Theme.Stop();
 
 		// The side may name a different theme for a win and for a loss; each defaults to SCORE.
 		SideClass const * own = ScoreStageClass::Player_Side();
-		bool const won = PlayerPtr != NULL && !PlayerPtr->IsDefeated;
-		Theme.Play_Song(ScoreStageClass::Score_Theme(own == NULL ? std::string() : (won ? own->MultiplayerScoreWinTheme : own->MultiplayerScoreLoseTheme)));
+		bool const standing = PlayerPtr != NULL && !PlayerPtr->IsDefeated;
+		Theme.Play_Song(ScoreStageClass::Score_Theme(own == NULL ? std::string() : (standing ? own->MultiplayerScoreWinTheme : own->MultiplayerScoreLoseTheme)));
 
 		Tally_Score();
 		Process_Scores();
-		Draw_Static();
-		Print_Player_Names();
-		Print_Figures();
-		Print_Prompt();
-
-		AutoTest_Score_Shown();
-
-		MouseCursor->Show_Mouse();
-		User_Input();
-		MouseCursor->Hide_Mouse();
+		if (Options.IsClassicMenus || !Show_Modern(won)) {
+			Show_Classic();
+		}
 
 		Stage.Clear_Screen();
 		Theme.Stop(true);
@@ -320,6 +337,85 @@ bool MultiScore::Multi_Presentation(void)
 		MouseCursor->Capture_Mouse();
 	}
 	return(true);
+}
+
+
+/// <summary>
+/// Shows the result in the modern menu style, over the battlefield as the match left it.
+/// </summary>
+/// <returns>bool; Was the screen shown?</returns>
+bool MultiScore::Show_Modern(bool won)
+{
+	UIScoreState state;
+	bool const observer = PlayerPtr == NULL || PlayerPtr->IsObserver;
+	state.Result = observer ? "Match over" : (won ? "Victory" : "Defeat");
+	state.Title = Fetch_String_UTF8(Session.Type == GAME_SKIRMISH ? "GUI:SkirmishScore" : "GUI:MultiplayerScore");
+	state.Map = Session.Options.ScenarioDescription;
+
+	char buffer[256];
+	sprintf(buffer, Fetch_String_UTF8("TXT_GAME").c_str(), Session.Type == GAME_INTERNET ? WestwoodOnline_GameID : Session.GamesPlayed);
+	state.Game = buffer;
+	Format_Time(buffer, Scen->ElapsedTimer / 60);
+	state.Time = buffer;
+
+	state.PlayerHeading = Fetch_String_UTF8("GUI:Player");
+	state.KillsHeading = Fetch_String_UTF8("GUI:Kills");
+	state.LossesHeading = Fetch_String_UTF8("GUI:Losses");
+	state.BuiltHeading = Fetch_String_UTF8("GUI:Built");
+	state.ScoreHeading = Fetch_String_UTF8("GUI:Score");
+	state.ContinueCaption = Fetch_String_UTF8("GUI:Continue");
+
+	for (int index = 0; index < Session.NumScores; index++) {
+		MPlayerScoreType const & score = *Scores[index];
+		UIScorePlayer player;
+		player.Rank = std::to_string(index + 1);
+		player.Name = score.Name;
+		player.Winner = score.Wins > 0;
+		player.ChipStyle = "background-color: " + UI_Color_CSS(ColorSchemes[score.Scheme]->HSV);
+		player.Kills = score.Kills[0];
+		player.Losses = score.Lost[0];
+		player.Built = score.Built[0];
+		player.Score = score.Score[0];
+		if (HouseClass const * const house = Scored_House(score)) {
+			player.Local = house == PlayerPtr;
+			player.Country = house->Class->Full_Name();
+			if (player.Local && !won) {
+				player.Winner = false;
+			}
+		}
+		player.Outcome = player.Winner ? "Winner" : "Defeated";
+		state.Players.push_back(player);
+	}
+
+	// Draws the battlefield again without the banner that announced the end of the match.
+	TacticalMap->Clear_Caption_Text();
+	Map.Flag_To_Redraw(GS_REDRAW_ALL);
+	Map.Render();
+
+	MouseCursor->Show_Mouse();
+	bool const shown = UI_Score_Dialog(state);
+	MouseCursor->Hide_Mouse();
+	return(shown);
+}
+
+
+/// <summary>
+/// Shows the result as the original does: the side's picture with the table on it, counted up, until
+/// the player dismisses it.
+/// </summary>
+void MultiScore::Show_Classic(void)
+{
+	Stage.Clear_Screen();
+	Draw_Static();
+	Print_Player_Names();
+	Print_Figures();
+	Print_Prompt();
+
+	AutoTest_Score_Shown();
+
+	MouseCursor->Show_Mouse();
+	User_Input();
+	MouseCursor->Hide_Mouse();
 }
 
 
@@ -457,7 +553,7 @@ void MultiScore::Draw_Static(void)
 
 	char const side = ScoreStageClass::Side_Letter();
 	char name[64];
-	for (int band = 0; band < MAX_ROWS + 2; band++) {
+	for (int band = 0; band < BAND_ROWS + 2; band++) {
 		Band_Name(name, sizeof(name), side, band + 1);
 		int const y = band == 0 ? TOP_BAND_Y : (band == 1 ? HEADING_BAND_Y : PLAYER_BAND_Y + BAND_HEIGHT * (band - 2));
 		Stage.Draw_Band(name, ScoreStageClass::Dialog_X(BAND_X), ScoreStageClass::Dialog_Y(y));
@@ -526,7 +622,7 @@ void MultiScore::Print_Player_Names(void)
 	int const left = Left_Edge(NAME_COLUMN);
 	int const right = Right_Edge(SCORE_COLUMN);
 
-	for (int i = 0; i < Session.NumScores && i < MAX_ROWS; i++) {
+	for (int i = 0; i < Session.NumScores; i++) {
 		int const y = Row_Text_Y(i);
 		Set_Row_Color(i);
 		Stage.Print_Left(Scores[i]->Name, left, y);
@@ -571,7 +667,7 @@ void MultiScore::Print_Figures(void)
 	// Draws every row. Figures scale by figure_step / steps and the score by score_step / steps.
 	auto draw_table = [this](int figure_step, int score_step) {
 		Stage.Restore(TABLE_RECT);
-		for (int i = 0; i < Session.NumScores && i < MAX_ROWS; i++) {
+		for (int i = 0; i < Session.NumScores; i++) {
 			Print_Row(i, Scores[i]->Kills[0] * figure_step / steps, Scores[i]->Lost[0] * figure_step / steps, Scores[i]->Built[0] * figure_step / steps, Scores[i]->Score[0] * score_step / steps);
 		}
 		Stage.Present(TABLE_RECT);
@@ -619,6 +715,7 @@ void MultiScore::Tally_Score(void)
 	int i;
 
 	Session.NumScores = 0;
+	Session.Score.clear();
 
 	/*
 	 * The economy column measures each house against whoever spent most, so that figure is
@@ -648,9 +745,10 @@ void MultiScore::Tally_Score(void)
 		}
 
 		/*
-		**	Just add this player to the end of the array, if there's room
+		**	Just add this player to the end of the array
 		*/
 		score_index = Session.NumScores++;
+		Session.Score.emplace_back();
 
 		/*
 		**	Initialize this new score entry
@@ -756,14 +854,13 @@ void MultiScore::Process_Scores(void)
 {
 	int i, j;
 
-	memset(Scores, 0, sizeof(Scores));
-
-	for (i = 0; i < Session.NumScores; i++) {
-		Scores[i] = &Session.Score[i];
+	Scores.clear();
+	for (MPlayerScoreType & score : Session.Score) {
+		Scores.push_back(&score);
 	}
 
 	if (Session.NumScores > 1) {
-		qsort(Scores, Session.NumScores, sizeof(MPlayerScoreType *), Sort_Scores);
+		qsort(Scores.data(), Session.NumScores, sizeof(MPlayerScoreType *), Sort_Scores);
 	}
 
 	int totalPoints = 0;

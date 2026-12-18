@@ -12,4 +12,4 @@
 class HouseClass;
 
 bool Single_Score_Presentation(HouseClass * house);
-void Multi_Score_Presentation(void);
+void Multi_Score_Presentation(bool won);

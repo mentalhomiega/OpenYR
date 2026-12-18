@@ -886,7 +886,7 @@ void TabClass::Release_Command_Strip(void)
 /// </summary>
 void TabClass::Draw_Command_Bar(void)
 {
-	if (SpacerShape == NULL || ButtonBackShape == NULL || RightCapShape == NULL || CompositeSurface == NULL) {
+	if (SpacerShape == NULL || ButtonBackShape == NULL || RightCapShape == NULL || CompositeSurface == NULL || UIHud.Is_Suspended()) {
 		return;
 	}
 

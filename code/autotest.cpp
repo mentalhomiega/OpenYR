@@ -12702,8 +12702,13 @@ void AutoTest_Score_Shown(void)
 		return;
 	}
 	DebugString("AUTOTEST score screen shown frame %d hud elements %d pointer %s\n", Frame, UIHud.Shown_Count(), MouseCursor->Is_Hidden() ? "hidden" : "shown");
-	Execute_Command("ScreenCapture");
-	Video_Present();
+	if (Backend_Request_Window_Capture(Screenshot_Name("score.tga").c_str())) {
+		unsigned int const started = timeGetTime();
+		do {
+			Video_Present();
+			Sleep(1);
+		} while (Backend_Window_Capture_Pending() && timeGetTime() - started < Capture_Timeout);
+	}
 }
 
 

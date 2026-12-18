@@ -1436,7 +1436,7 @@ void Do_Win(void)
 			if (Session.SkipScoreScreen) {
 				DebugString("Passing over the score screen.\n");
 			} else {
-				Multi_Score_Presentation();
+				Multi_Score_Presentation(true);
 			}
 
 			Session.CurGame++;
@@ -1627,7 +1627,7 @@ void Do_Lose(void)
 			if (Session.SkipScoreScreen) {
 				DebugString("Passing over the score screen.\n");
 			} else {
-				Multi_Score_Presentation();
+				Multi_Score_Presentation(false);
 			}
 
 			Session.CurGame++;

@@ -53,6 +53,7 @@
 
 #include <optional>
 #include <string>
+#include <vector>
 
 //---------------------------------------------------------------------------
 // Forward declarations
@@ -99,7 +100,6 @@ class SaveStreamClass;
 //...........................................................................
 // Values to control the multiplayer score screen
 //...........................................................................
-#define	MAX_MULTI_NAMES	8		// max # names (rows) on the score screen
 #define	MAX_MULTI_GAMES	4		// max # games (columns) on the score screen
 
 //...........................................................................
@@ -817,7 +817,7 @@ class SessionClass
 		//.....................................................................
 		// This is the multiplayer scorekeeping system
 		//.....................................................................
-		MPlayerScoreType Score[MAX_MULTI_NAMES];
+		std::vector<MPlayerScoreType> Score;
 		int GamesPlayed;		// # games played this run
 		int NumScores;			// # active entries in MPlayerScore
 		int Winner;				// index of winner of last game

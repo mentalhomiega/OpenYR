@@ -62,6 +62,7 @@ opents_add_test(UIShell
         ui/screens/netlobby/uinetlobby.cpp
         ui/screens/savegame/uisavegame.cpp
         ui/screens/scenario/uiscenario.cpp
+        ui/screens/score/uiscore.cpp
         ui/screens/skirmish/uiskirmish.cpp
         ui/uimappins.cpp
         ui/screens/hudsettings/uihudsettings.cpp

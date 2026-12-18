@@ -362,6 +362,12 @@ int UIHudClass::Shown_Count(void) const
 }
 
 
+bool UIHudClass::Is_Suspended(void) const
+{
+	return(SuspendDepth > 0);
+}
+
+
 void UIHudClass::Suspend(bool suspended)
 {
 	SuspendDepth = std::max(0, SuspendDepth + (suspended ? 1 : -1));

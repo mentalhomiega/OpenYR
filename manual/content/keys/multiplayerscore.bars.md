@@ -13,3 +13,5 @@ The screen draws ten bands, numbered from `01`: the title, the headings and the 
 [GDI]
 MultiplayerScore.Bars=mpnone.pcx
 ```
+
+Only the classic [menu style](/keys/menustyle/#scope-client-settings) draws this screen with it. The modern style shows the battlefield behind a panel instead.
