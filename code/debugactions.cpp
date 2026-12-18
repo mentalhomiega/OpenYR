@@ -82,6 +82,8 @@ DebugAction const Actions[] = {
 	DebugAction{"spawncount", DebugTab::SPAWNER, "Choose a type and click the map", "Count", "How many each click places.", DebugActionKind::CHOICE, false, false, 0, COUNTS, nullptr,
 		[](int value) {Debug_Spawn_Set_Count(value);}, Debug_Spawn_Count, [](int value) {return(std::to_string(value));}, nullptr, false, true},
 
+	Button("aistop", DebugTab::AI, "All computer players", "Stop all", "Every computer player stops building and attacking.", [](int) {Debug_Ai_Stop_All();}),
+
 	Button("superready", DebugTab::SUPERWEAPONS, "Your superweapons", "All ready now", "Charges every superweapon you have.", Cheat_Run<DebugCheat::CHARGE_SUPERWEAPONS>),
 };
 

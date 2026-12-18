@@ -197,6 +197,8 @@ class UIHudDebugClass : public UIHudElementClass
 			row.RegisterMember("slot", &DebugViewRow::Slot);
 			row.RegisterMember("label", &DebugViewRow::Label);
 			row.RegisterMember("detail", &DebugViewRow::Detail);
+			row.RegisterMember("stop_build", &DebugViewRow::StopBuild);
+			row.RegisterMember("stop_attack", &DebugViewRow::StopAttack);
 			model.RegisterArray<std::vector<DebugViewRow>>();
 			list.RegisterMember("shown", &DebugViewList::Shown);
 			list.RegisterMember("title", &DebugViewList::Title);
@@ -204,6 +206,8 @@ class UIHudDebugClass : public UIHudElementClass
 			list.RegisterMember("page_text", &DebugViewList::PageText);
 			list.RegisterMember("count", &DebugViewList::Count);
 			list.RegisterMember("paged", &DebugViewList::Paged);
+			list.RegisterMember("ai", &DebugViewList::Ai);
+			list.RegisterMember("empty", &DebugViewList::Empty);
 			list.RegisterMember("searchable", &DebugViewList::Searchable);
 			list.RegisterMember("search", &DebugViewList::Search);
 			list.RegisterMember("typing", &DebugViewList::Typing);

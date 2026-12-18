@@ -171,6 +171,7 @@
 #include "combat.h"
 #include "data.h"
 #include "dbgprint.h"
+#include "debugmode.h"
 #include "ovrlight.h"
 #include "dialog.h"
 #include "draw.h"
@@ -5684,6 +5685,10 @@ static bool Is_Spawn_In_Attack_Run(TechnoClass const * techno)
  *=============================================================================================*/
 void TechnoClass::Assign_Target(AbstractClass * target)
 {
+	if (target != NULL && Debug_Ai_Stopped(House, true)) {
+		target = NULL;
+	}
+
 	// Infantry record their own assignment before calling here, and buildings are not recorded.
 	RTTIType const rtti = Fetch_RTTI();
 	if (rtti != RTTI_INFANTRY && rtti != RTTI_BUILDING) {

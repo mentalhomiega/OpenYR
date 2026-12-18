@@ -16,6 +16,7 @@
 #include "data.h"
 #include "debugconsole.h"
 #include "debugspawn.h"
+#include "houstype.h"
 #include "dbgprint.h"
 #include "dialog.h"
 #include "globals.h"
@@ -336,6 +337,92 @@ int Debug_Scaled_Damage(TechnoClass const * source, int damage)
 }
 
 
+namespace
+{
+
+std::vector<HouseClass const *> Stopped_Building;
+std::vector<HouseClass const *> Stopped_Attacking;
+
+std::vector<HouseClass const *> & Stopped_List(bool attacking)
+{
+	return(attacking ? Stopped_Attacking : Stopped_Building);
+}
+
+bool Is_Computer(HouseClass const * house)
+{
+	return(house != NULL && house != PlayerPtr && !house->Is_Human_Player());
+}
+
+}
+
+
+bool Debug_Ai_Is_Stopped(HouseClass const * house, bool attacking)
+{
+	std::vector<HouseClass const *> const & list = Stopped_List(attacking);
+	return(std::find(list.begin(), list.end(), house) != list.end());
+}
+
+
+bool Debug_Ai_Stopped(HouseClass const * house, bool attacking)
+{
+	return((!Stopped_Building.empty() || !Stopped_Attacking.empty()) && Debug_Mode_Active() && Debug_Ai_Is_Stopped(house, attacking));
+}
+
+
+void Debug_Ai_Set(HouseClass * house, bool attacking, bool on)
+{
+	if (!Debug_Mode_Active() || !Is_Computer(house)) {
+		return;
+	}
+	std::vector<HouseClass const *> & list = Stopped_List(attacking);
+	list.erase(std::remove(list.begin(), list.end(), house), list.end());
+	if (on) {
+		list.push_back(house);
+		// What the house's objects are aiming at now stops with the order.
+		for (int index = 0; attacking && index < Technos.Count(); index++) {
+			TechnoClass * techno = Technos[index];
+			if (techno->House == house && !techno->IsInLimbo && techno->TarCom != NULL) {
+				techno->Assign_Target(NULL);
+			}
+		}
+	}
+}
+
+
+void Debug_Ai_Stop_All(void)
+{
+	for (int index = 0; index < Houses.Count(); index++) {
+		Debug_Ai_Set(Houses[index], false, true);
+		Debug_Ai_Set(Houses[index], true, true);
+	}
+}
+
+
+void Debug_Ai_Clear(void)
+{
+	Stopped_Building.clear();
+	Stopped_Attacking.clear();
+}
+
+
+int Debug_Ai_Count(bool attacking)
+{
+	return((int)Stopped_List(attacking).size());
+}
+
+
+void Debug_Give_Credits(HouseClass * house, int amount)
+{
+	if (!Debug_Mode_Active() || !GameActive || house == NULL) {
+		return;
+	}
+	house->Credits += amount;
+	char text[160];
+	std::snprintf(text, sizeof(text), "Debug: %d credits given to %s", amount, house->Class->Name());
+	Show_Cheat_Message(text);
+}
+
+
 void Debug_Add_Credits(int amount)
 {
 	if (!Debug_Mode_Active() || !GameActive || PlayerPtr == NULL) {
@@ -389,6 +476,7 @@ void Debug_Cheats_Off(void)
 		}
 	}
 	Damage_Multiplier = 1;
+	Debug_Ai_Clear();
 	Show_Cheat_Message("Debug: all cheats off");
 }
 
@@ -445,6 +533,7 @@ void Debug_Cheats_Reset(void)
 	}
 	Reveal_By_Cheat = false;
 	Damage_Multiplier = 1;
+	Debug_Ai_Clear();
 	Debug_Spawn_Reset();
 	Debug_Console_Close();
 }

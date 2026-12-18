@@ -44,6 +44,11 @@ void Debug_Damage_Multiplier_Set(int multiplier) {Multiplier = multiplier;}
 void Debug_Add_Credits(int amount) {Credits += amount;}
 void Debug_Reveal_Map_Once(void) {RevealOnce++;}
 void Debug_Heal_All(void) {HealAll++;}
+int StoppedBuilding = 0;
+int StoppedAttacking = 0;
+int AiStopAll = 0;
+void Debug_Ai_Stop_All(void) {AiStopAll++;}
+int Debug_Ai_Count(bool attacking) {return(attacking ? StoppedAttacking : StoppedBuilding);}
 void Debug_Promote_All(void) {PromoteAll++;}
 void Debug_Cheats_Off(void)
 {
@@ -67,6 +72,8 @@ void Debug_List_Draw(DebugTab, int, Surface &, Point2D const &) {}
 int Debug_Spawn_Owner_Count(void) {return(3);}
 std::string Debug_Spawn_Owner_Name(int owner) {return(owner == 0 ? "You" : "House" + std::to_string(owner));}
 std::string Debug_List_Pick(DebugTab, int id) {Picked = id; return("Gave " + std::to_string(id));}
+std::string AiAct;
+std::string Debug_Ai_Act(std::string const & what, int id) {AiAct = what + std::to_string(id); return("Did " + what);}
 
 
 static int failures = 0;
@@ -266,6 +273,20 @@ int main(void)
 	Debug_Console_Act("close", 0, "");
 	Check("closing stops the placing", Debug_Spawn_Armed() == -1);
 	Debug_Console_Toggle();
+	Debug_Console_Set_Tab(DebugTab::AI);
+	view = Debug_Console_View();
+	Check("the AI tab shows its list with a note when it is empty", view.List.Shown && view.List.Ai && view.List.Empty == "No computer players in this game.");
+	Debug_Console_Act("aibuild", 3, "");
+	Check("an AI switch reaches the game with the row and answers in the footer", AiAct == "build3" && Debug_Console_View().Active == "Did build");
+	Debug_Console_Act("aigive", 2, "");
+	Check("a give reaches the game", AiAct == "give2");
+	Debug_Console_Act("run", 0, "aistop");
+	Check("Stop all runs", AiStopAll == 1);
+	StoppedBuilding = 2;
+	StoppedAttacking = 1;
+	Check("the footer counts what is stopped", Debug_Console_Active_Text() == "AI building stopped (2), AI attacking stopped (1)");
+	StoppedBuilding = 0;
+	StoppedAttacking = 0;
 	Debug_Console_Set_Tab(DebugTab::GENERAL);
 	Check("a tab without a list shows none", !Debug_Console_View().List.Shown);
 

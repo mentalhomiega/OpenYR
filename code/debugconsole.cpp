@@ -217,6 +217,11 @@ std::string Debug_Console_Active_Text(void)
 			text += (text.empty() ? "" : ", ") + std::string(action.Label) + " " + std::to_string(action.Value()) + "x";
 		}
 	}
+	for (bool attacking : {false, true}) {
+		if (Debug_Ai_Count(attacking) > 0) {
+			text += (text.empty() ? "" : ", ") + std::string(attacking ? "AI attacking stopped" : "AI building stopped") + " (" + std::to_string(Debug_Ai_Count(attacking)) + ")";
+		}
+	}
 	return(text.empty() ? "none" : text);
 }
 
@@ -249,19 +254,24 @@ DebugView Debug_Console_View(void)
 		view.Question = std::string(action != nullptr ? action->Label : "Do this") + "?";
 	}
 	std::vector<DebugListEntry> const entries = Debug_List_Entries(Tab, Search);
-	if (Tab == DebugTab::SPAWNER || !entries.empty()) {
-		int const pages = std::max(1, ((int)entries.size() + DEBUG_LIST_SLOTS - 1) / DEBUG_LIST_SLOTS);
+	if (Tab == DebugTab::SPAWNER || Tab == DebugTab::AI || !entries.empty()) {
+		int const slots = Tab == DebugTab::AI ? DEBUG_AI_SLOTS : DEBUG_LIST_SLOTS;
+		int const pages = std::max(1, ((int)entries.size() + slots - 1) / slots);
 		Page = std::clamp(Page, 0, pages - 1);
 		view.List.Shown = true;
-		view.List.Title = Tab == DebugTab::SPAWNER ? "Types" : "All superweapon types";
+		view.List.Title = Tab == DebugTab::SPAWNER ? "Types" : Tab == DebugTab::AI ? "Computer players" : "All superweapon types";
+		view.List.Ai = Tab == DebugTab::AI;
+		if (entries.empty() && Tab == DebugTab::AI) {
+			view.List.Empty = "No computer players in this game.";
+		}
 		view.List.Searchable = Tab == DebugTab::SPAWNER;
 		view.List.Search = Search;
 		view.List.Typing = Typing;
 		view.List.Paged = pages > 1;
 		view.List.PageText = std::to_string(Page + 1) + " / " + std::to_string(pages);
-		for (int slot = 0; slot < DEBUG_LIST_SLOTS && Page * DEBUG_LIST_SLOTS + slot < (int)entries.size(); slot++) {
-			DebugListEntry const & entry = entries[Page * DEBUG_LIST_SLOTS + slot];
-			view.List.Rows.push_back(DebugViewRow{entry.Id, slot, entry.Label, entry.Detail});
+		for (int slot = 0; slot < slots && Page * slots + slot < (int)entries.size(); slot++) {
+			DebugListEntry const & entry = entries[Page * slots + slot];
+			view.List.Rows.push_back(DebugViewRow{entry.Id, slot, entry.Label, entry.Detail, entry.StopBuild, entry.StopAttack});
 		}
 		view.List.Count = (int)view.List.Rows.size();
 	}
@@ -301,6 +311,8 @@ bool Debug_Console_Act(std::string const & name, int value, std::string const & 
 		action->Run(std::clamp(action->Value() + value, Choice_Limit(*action, false), Choice_Limit(*action, true)));
 	} else if (name == "page") {
 		Page = std::max(0, Page + value);
+	} else if (name == "aibuild" || name == "aiattack" || name == "aigive") {
+		Note = Debug_Ai_Act(name.substr(2), value);
 	} else if (name == "search") {
 		Typing = true;
 	} else if (name == "pick") {

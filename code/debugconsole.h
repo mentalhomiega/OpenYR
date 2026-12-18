@@ -76,6 +76,8 @@ struct DebugListEntry
 	int Id = 0;
 	std::string Label;
 	std::string Detail;
+	bool StopBuild = false;			// An AI row: the player's building is stopped.
+	bool StopAttack = false;
 };
 
 
@@ -86,6 +88,8 @@ struct DebugViewRow
 	int Slot = 0;
 	std::string Label;
 	std::string Detail;
+	bool StopBuild = false;
+	bool StopAttack = false;
 
 	bool operator==(DebugViewRow const &) const = default;
 };
@@ -98,6 +102,8 @@ struct DebugViewList
 	std::string Title;
 	std::vector<DebugViewRow> Rows;
 	std::string PageText;			// "1 / 3".
+	bool Ai = false;				// The rows are computer players, shown with their own switches.
+	std::string Empty;				// What to say when the list has no row.
 	bool Searchable = false;
 	std::string Search;				// What the search box holds.
 	bool Typing = false;			// Keys go to the search box.
@@ -145,11 +151,12 @@ DebugView Debug_Console_View(void);
 
 // Does what a click on the window queued: "show" (Value is the tab number), "run" (Text is an action id), "choose" and "step"
 // (Text is the id of a choice, Value the number or the step), "yes" and "no" (answer a confirmation), "alloff" (Reset All),
-// "page" (Value is 1 or -1), "pick" (Value is the id of a list entry), "search" (starts typing in the search box) and "close". Returns false for a name it does not know.
+// "page" (Value is 1 or -1), "pick" (Value is the id of a list entry), "search" (starts typing in the search box), "aibuild", "aiattack" and "aigive" (Value is the id of a computer player's row) and "close". Returns false for a name it does not know.
 bool Debug_Console_Act(std::string const & name, int value, std::string const & text);
 
 // The number of entries of a list the window shows at once, and the size of a cameo in the sheet the window draws them on.
 constexpr int DEBUG_LIST_SLOTS = 8;
+constexpr int DEBUG_AI_SLOTS = 4;
 constexpr int DEBUG_CAMEO_WIDTH = 64;
 constexpr int DEBUG_CAMEO_HEIGHT = 48;
 
@@ -157,6 +164,9 @@ constexpr int DEBUG_CAMEO_HEIGHT = 48;
 std::vector<DebugListEntry> Debug_List_Entries(DebugTab tab, std::string const & search);
 void Debug_List_Draw(DebugTab tab, int id, class Surface & surface, class Point2D const & at);
 std::string Debug_List_Pick(DebugTab tab, int id);
+
+// The AI tab's row controls: what is "build", "attack" or "give", and the id of the row's entry. Returns the answer for the footer.
+std::string Debug_Ai_Act(std::string const & what, int id);
 
 // The search box of the Unit spawner tab. Keys go to it from a click on it until Enter, Escape or another click; Debug_Console_Type
 // takes one character and Debug_Console_Backspace removes the last.

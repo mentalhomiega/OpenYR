@@ -182,6 +182,22 @@ std::vector<DebugListEntry> Debug_List_Entries(DebugTab tab, std::string const &
 {
 	std::vector<DebugListEntry> entries;
 	std::string const search = Lower(search_text);
+	if (tab == DebugTab::AI) {
+		for (int index = 0; index < Houses.Count(); index++) {
+			HouseClass * house = Houses[index];
+			if (house == PlayerPtr || house->Is_Human_Player() || stricmp(house->Class->Name(), "Special") == 0 || stricmp(house->Class->Name(), "Neutral") == 0) {
+				continue;
+			}
+			DebugListEntry entry;
+			entry.Id = index;
+			entry.Label = house->Class->Name();
+			entry.Detail = "$" + std::to_string(house->Available_Money()) + " - " + std::to_string(house->CurUnits + house->CurInfantry + house->CurAircraft) + " units, " + std::to_string(house->CurBuildings) + " structures" + (house->IsDefeated ? " - defeated" : "");
+			entry.StopBuild = Debug_Ai_Is_Stopped(house, false);
+			entry.StopAttack = Debug_Ai_Is_Stopped(house, true);
+			entries.push_back(entry);
+		}
+		return(entries);
+	}
 	if (tab == DebugTab::SPAWNER) {
 		DebugSpawnFilter const filter = Debug_Spawn_Filter();
 		if (filter == DebugSpawnFilter::ALL || filter == DebugSpawnFilter::INFANTRY) {
@@ -253,6 +269,24 @@ std::string Debug_List_Pick(DebugTab tab, int id)
 	}
 	Debug_Spawn_Arm(id);
 	return(std::string("Click the map to place ") + type->Full_Name() + ". Right click or Escape stops.");
+}
+
+
+std::string Debug_Ai_Act(std::string const & what, int id)
+{
+	HouseClass * house = id >= 0 && id < Houses.Count() ? Houses[id] : NULL;
+	if (house == NULL) {
+		return("No such player.");
+	}
+	std::string const name = house->Class->Name();
+	if (what == "give") {
+		Debug_Give_Credits(house, 10000);
+		return("Gave " + name + " $10,000.");
+	}
+	bool const attacking = what == "attack";
+	bool const on = !Debug_Ai_Is_Stopped(house, attacking);
+	Debug_Ai_Set(house, attacking, on);
+	return(name + (attacking ? (on ? " stopped attacking." : " attacks again.") : (on ? " stopped building." : " builds again.")));
 }
 
 

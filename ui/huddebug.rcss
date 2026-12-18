@@ -237,6 +237,7 @@ body.hud-modern .t
 /* The badge reads ON or OFF, the lit half on a pale face with dark text. */
 .badge
 {
+	flex: none;
 	display: block;
 	position: relative;
 	width: 62em;
@@ -424,4 +425,47 @@ body.hud-modern .t
 {
 	display: block;
 	image-color: #ffffff38;
+}
+
+/* A computer player's row: its name and figures above its switches. */
+.airow
+{
+	height: 56em;
+	background-color: #0a0d12a0;
+}
+
+.aihead
+{
+	display: block;
+	height: 22em;
+	padding-left: 4em;
+}
+
+.aihead .t
+{
+	display: inline-block;
+	text-align: left;
+}
+
+.aihead .id
+{
+	margin-left: 10em;
+	color: #ffffffa0;
+}
+
+.aibtns
+{
+	display: flex;
+	gap: 6em;
+}
+
+.cell .aisw
+{
+	width: 172em;
+	padding: 0 4em 0 8em;
+}
+
+.cell .aigive
+{
+	width: 80em;
 }

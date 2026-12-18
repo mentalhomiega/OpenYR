@@ -74,6 +74,18 @@ int Debug_Scaled_Damage(TechnoClass const * source, int damage);
 // Gives the player credits. Does nothing unless Debug_Mode_Active().
 void Debug_Add_Credits(int amount);
 
+// The debug console's AI controls. A computer house that is stopped does not start production, or does not start attacks (no new
+// attack teams, no new targets for its objects and no superweapon strikes). Both are false unless Debug_Mode_Active().
+bool Debug_Ai_Stopped(HouseClass const * house, bool attacking);
+bool Debug_Ai_Is_Stopped(HouseClass const * house, bool attacking);
+void Debug_Ai_Set(HouseClass * house, bool attacking, bool on);
+void Debug_Ai_Stop_All(void);
+void Debug_Ai_Clear(void);
+int Debug_Ai_Count(bool attacking);
+
+// Gives any house credits, and says so. Does nothing unless Debug_Mode_Active().
+void Debug_Give_Credits(HouseClass * house, int amount);
+
 // Uncovers the player's map once, as a reveal action does; it stays uncovered.
 void Debug_Reveal_Map_Once(void);
 
