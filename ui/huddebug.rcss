@@ -340,7 +340,7 @@ body.hud-modern .t
 .listhead
 {
 	position: relative;
-	height: 20em;
+	height: 24em;
 }
 
 .pager
@@ -397,4 +397,31 @@ body.hud-modern .t
 .names .id
 {
 	color: #ffffffa0;
+}
+
+/* The search box: a chip that reads as typing by its bar and its underscore, not by colour. */
+.search
+{
+	float: left;
+	width: 250em;
+	margin: -2em 0 0 6em;
+}
+
+.search .t
+{
+	text-transform: none;
+	letter-spacing: 0;
+	text-align: left;
+	padding-left: 8em;
+}
+
+.search.typing .mark
+{
+	display: block;
+}
+
+.search.typing .chip-hover
+{
+	display: block;
+	image-color: #ffffff38;
 }

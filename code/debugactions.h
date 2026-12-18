@@ -13,6 +13,7 @@
 #pragma once
 
 #include <span>
+#include <string>
 
 
 // The tabs of the debug console, in the order they are shown.
@@ -51,6 +52,10 @@ struct DebugAction
 	bool (*Is_On)(void);			// Switches only.
 	void (*Run)(int);
 	int (*Value)(void);				// Choices only.
+	std::string (*Text)(int);		// Choices only: the words for a value, or null for the value and an x.
+	int (*Top)(void);				// Choices only: the highest value, or null for the highest of the Choices.
+	bool No_Presets;				// Choices only: no row of buttons, one for each of the Choices.
+	bool No_Stepper;				// Choices only: no minus and plus buttons.
 };
 
 

@@ -87,6 +87,7 @@
 #include "mapparse.h"
 
 #include "display.h"
+#include "debugspawn.h"
 
 #include "_alpha.h"
 #include "_astar.h"
@@ -1747,6 +1748,10 @@ void DisplayClass::Mouse_Right_Press(Point2D const & point)
 /// </summary>
 void DisplayClass::Mouse_Right_Release(Point2D const & point)
 {
+	if (Debug_Spawn_Cancel()) {
+		Set_Default_Mouse(MOUSE_NORMAL, Map.IsSmall);
+		return;
+	}
 	if (PendingObjectPtr && PendingObjectPtr->Is_Techno()) {
 		//PendingObjectPtr->Transmit_Message(RADIO_OVER_OUT);
 		PendingObjectPtr = NULL;
@@ -2255,6 +2260,12 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 		}
 	} attack_move_scope;
 
+	// The debug console's spawner takes the click while it has a type to place.
+	if (Debug_Spawn_Armed() >= 0 && Debug_Spawn_Click(cell.X, cell.Y)) {
+		IsTentative = false;
+		return;
+	}
+
 	// A replay is watched, not played: a click selects and inspects, and places, sells, repairs and targets nothing.
 	if (Replay_Is_Playing()) {
 		if (PendingObjectPtr || IsPlaceBeaconMode) {
@@ -2559,7 +2570,7 @@ static void Select_Band_Caught(void)
  *=============================================================================================*/
 void DisplayClass::Mouse_Left_Press(Point2D const & point)
 {
-	if (!IsRepairMode && !IsPowerMode && !IsSellMode && IsTargettingMode == SUPER_NONE && !PendingObject && !IsPlaceBeaconMode) {
+	if (!IsRepairMode && !IsPowerMode && !IsSellMode && IsTargettingMode == SUPER_NONE && !PendingObject && !IsPlaceBeaconMode && Debug_Spawn_Armed() < 0) {
 		IsTentative = true;
 		BandX = point.X;
 		BandY = point.Y;

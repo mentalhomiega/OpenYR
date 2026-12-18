@@ -21,6 +21,7 @@
 #include "autotest.h"
 #include "cctooltip.h"
 #include "dbgprint.h"
+#include "debugconsole.h"
 #include "globals.h"
 #include "goptions.h"
 #include "gscreen.h"
@@ -146,6 +147,10 @@ static bool Handle_Event(WindowEvent const & event)
 {
 	if (ToolTips != NULL) {
 		ToolTips->Handle_Window_Event(event);
+	}
+
+	if (Debug_Console_Take(event)) {
+		return(true);
 	}
 
 	bool const taken = UIShell.Handle_Window_Event(event);

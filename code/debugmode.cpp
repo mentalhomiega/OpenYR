@@ -15,6 +15,7 @@
 #include "_rules.h"
 #include "data.h"
 #include "debugconsole.h"
+#include "debugspawn.h"
 #include "dbgprint.h"
 #include "dialog.h"
 #include "globals.h"
@@ -444,6 +445,7 @@ void Debug_Cheats_Reset(void)
 	}
 	Reveal_By_Cheat = false;
 	Damage_Multiplier = 1;
+	Debug_Spawn_Reset();
 	Debug_Console_Close();
 }
 

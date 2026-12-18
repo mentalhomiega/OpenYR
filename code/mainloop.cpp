@@ -15,6 +15,7 @@
 #include "cinematic.h"
 
 #include "mainloop.h"
+#include "debugspawn.h"
 
 #include "_bench.h"
 #include "_command.h"
@@ -880,6 +881,12 @@ void Keyboard_Process(KeyNumType & input)
 	**	For network, process user input for inter-player messages.
 	*/
 	Message_Input(input);
+
+	// Escape ends the debug console's placing before the options screen gets it.
+	if (input == KN_ESC && Debug_Spawn_Cancel()) {
+		input = KN_NONE;
+		return;
+	}
 
 	/*
 	**	The VK_BIT must be stripped from the "plain" value of the key so that a comparison to

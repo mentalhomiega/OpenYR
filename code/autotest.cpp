@@ -5575,6 +5575,9 @@ static void Debugview_Step(StepType const &)
 			DebugString("AUTOTEST   debugview %s / %s %s %s value %d\n", group.Title.c_str(), item.Id.c_str(), item.Kind.c_str(), item.State.empty() ? "-" : item.State.c_str(), item.Value);
 		}
 	}
+	if (view.List.Searchable) {
+		DebugString("AUTOTEST   debugview search '%s' typing %d\n", view.List.Search.c_str(), (int)view.List.Typing);
+	}
 	for (DebugViewRow const & row : view.List.Rows) {
 		DebugString("AUTOTEST   debugview list %s slot %d id %d %s / %s\n", view.List.PageText.c_str(), row.Slot, row.Id, row.Label.c_str(), row.Detail.c_str());
 	}

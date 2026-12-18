@@ -181,6 +181,8 @@ class UIHudDebugClass : public UIHudElementClass
 			item.RegisterMember("on", &DebugViewItem::On);
 			item.RegisterMember("wide", &DebugViewItem::Wide);
 			item.RegisterMember("asking", &DebugViewItem::Asking);
+			item.RegisterMember("presets", &DebugViewItem::Presets);
+			item.RegisterMember("stepper", &DebugViewItem::Stepper);
 			item.RegisterMember("value", &DebugViewItem::Value);
 			item.RegisterMember("value_text", &DebugViewItem::ValueText);
 			item.RegisterMember("choices", &DebugViewItem::Choices);
@@ -202,6 +204,9 @@ class UIHudDebugClass : public UIHudElementClass
 			list.RegisterMember("page_text", &DebugViewList::PageText);
 			list.RegisterMember("count", &DebugViewList::Count);
 			list.RegisterMember("paged", &DebugViewList::Paged);
+			list.RegisterMember("searchable", &DebugViewList::Searchable);
+			list.RegisterMember("search", &DebugViewList::Search);
+			list.RegisterMember("typing", &DebugViewList::Typing);
 
 			Rml::StructHandle<DebugViewGroup> group = model.RegisterStruct<DebugViewGroup>();
 			if (!group) {

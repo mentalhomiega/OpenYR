@@ -12,6 +12,7 @@
 #include "debugconsole.h"
 
 #include "debugmode.h"
+#include "debugspawn.h"
 
 #include <algorithm>
 
@@ -34,6 +35,14 @@ std::string Asking;
 // The page of the shown list, and what the last click on a list answered.
 int Page = 0;
 std::string Note;
+std::string Search;
+bool Typing = false;
+
+
+std::string Choice_Text(DebugAction const & action, int value)
+{
+	return(action.Text != nullptr ? action.Text(value) : std::to_string(value) + "x");
+}
 
 
 DebugViewItem Item_Of(DebugAction const & action)
@@ -58,9 +67,11 @@ DebugViewItem Item_Of(DebugAction const & action)
 		case DebugActionKind::CHOICE:
 			item.Kind = "choice";
 			item.Value = action.Value();
-			item.ValueText = std::to_string(item.Value) + "x";
+			item.Presets = !action.No_Presets;
+			item.Stepper = !action.No_Stepper;
+			item.ValueText = Choice_Text(action, item.Value);
 			for (int value : action.Choices) {
-				item.Choices.push_back(DebugViewChoice{value, std::to_string(value) + "x", value == item.Value});
+				item.Choices.push_back(DebugViewChoice{value, Choice_Text(action, value), value == item.Value});
 			}
 			break;
 	}
@@ -70,6 +81,9 @@ DebugViewItem Item_Of(DebugAction const & action)
 
 int Choice_Limit(DebugAction const & action, bool top)
 {
+	if (top && action.Top != nullptr) {
+		return(action.Top());
+	}
 	return(top ? *std::max_element(action.Choices.begin(), action.Choices.end()) : *std::min_element(action.Choices.begin(), action.Choices.end()));
 }
 
@@ -96,6 +110,8 @@ void Debug_Console_Close(void)
 {
 	Open = false;
 	Asking.clear();
+	Typing = false;
+	Debug_Spawn_Cancel();
 	Note.clear();
 	CoverWidth = 0;
 	CoverHeight = 0;
@@ -115,6 +131,7 @@ void Debug_Console_Set_Tab(DebugTab tab)
 		Asking.clear();
 		Page = 0;
 		Note.clear();
+		Typing = false;
 	}
 }
 
@@ -148,13 +165,55 @@ bool Debug_Console_Covers(int x, int y)
 }
 
 
+bool Debug_Console_Typing(void)
+{
+	return(Typing && Debug_Console_Open() && Tab == DebugTab::SPAWNER);
+}
+
+
+void Debug_Console_Type(int character)
+{
+	if (character >= 32 && character < 127 && Search.size() < 24) {
+		Search += (char)character;
+		Page = 0;
+	}
+}
+
+
+void Debug_Console_Backspace(void)
+{
+	if (!Search.empty()) {
+		Search.pop_back();
+		Page = 0;
+	}
+}
+
+
+void Debug_Console_End_Typing(void)
+{
+	Typing = false;
+}
+
+
+std::string const & Debug_Console_Search(void)
+{
+	return(Search);
+}
+
+
+void Debug_Console_Say(std::string const & text)
+{
+	Note = text;
+}
+
+
 std::string Debug_Console_Active_Text(void)
 {
 	std::string text;
 	for (DebugAction const & action : Debug_Actions()) {
 		if (action.Kind == DebugActionKind::SWITCH && action.Is_On()) {
 			text += (text.empty() ? "" : ", ") + std::string(action.Label);
-		} else if (action.Kind == DebugActionKind::CHOICE && action.Value() != 1) {
+		} else if (action.Kind == DebugActionKind::CHOICE && action.Text == nullptr && action.Value() != 1) {
 			text += (text.empty() ? "" : ", ") + std::string(action.Label) + " " + std::to_string(action.Value()) + "x";
 		}
 	}
@@ -189,12 +248,15 @@ DebugView Debug_Console_View(void)
 		DebugAction const * action = Debug_Action_Find(Asking.c_str());
 		view.Question = std::string(action != nullptr ? action->Label : "Do this") + "?";
 	}
-	std::vector<DebugListEntry> const entries = Debug_List_Entries(Tab);
-	if (!entries.empty()) {
-		int const pages = ((int)entries.size() + DEBUG_LIST_SLOTS - 1) / DEBUG_LIST_SLOTS;
+	std::vector<DebugListEntry> const entries = Debug_List_Entries(Tab, Search);
+	if (Tab == DebugTab::SPAWNER || !entries.empty()) {
+		int const pages = std::max(1, ((int)entries.size() + DEBUG_LIST_SLOTS - 1) / DEBUG_LIST_SLOTS);
 		Page = std::clamp(Page, 0, pages - 1);
 		view.List.Shown = true;
-		view.List.Title = "All superweapon types";
+		view.List.Title = Tab == DebugTab::SPAWNER ? "Types" : "All superweapon types";
+		view.List.Searchable = Tab == DebugTab::SPAWNER;
+		view.List.Search = Search;
+		view.List.Typing = Typing;
 		view.List.Paged = pages > 1;
 		view.List.PageText = std::to_string(Page + 1) + " / " + std::to_string(pages);
 		for (int slot = 0; slot < DEBUG_LIST_SLOTS && Page * DEBUG_LIST_SLOTS + slot < (int)entries.size(); slot++) {
@@ -203,7 +265,13 @@ DebugView Debug_Console_View(void)
 		}
 		view.List.Count = (int)view.List.Rows.size();
 	}
-	view.Active = Note.empty() ? "Active: " + Debug_Console_Active_Text() : Note;
+	if (!Note.empty()) {
+		view.Active = Note;
+	} else if (Debug_Spawn_Armed() >= 0) {
+		view.Active = "Click the map to place. Right click or Escape stops.";
+	} else {
+		view.Active = "Active: " + Debug_Console_Active_Text();
+	}
 	return(view);
 }
 
@@ -213,6 +281,9 @@ bool Debug_Console_Act(std::string const & name, int value, std::string const & 
 	DebugAction const * action = text.empty() ? nullptr : Debug_Action_Find(text.c_str());
 	if (name != "page" && name != "pick") {
 		Note.clear();
+	}
+	if (name != "search") {
+		Typing = false;
 	}
 	if (name == "show") {
 		Debug_Console_Set_Tab((DebugTab)value);
@@ -230,6 +301,8 @@ bool Debug_Console_Act(std::string const & name, int value, std::string const & 
 		action->Run(std::clamp(action->Value() + value, Choice_Limit(*action, false), Choice_Limit(*action, true)));
 	} else if (name == "page") {
 		Page = std::max(0, Page + value);
+	} else if (name == "search") {
+		Typing = true;
 	} else if (name == "pick") {
 		Note = Debug_List_Pick(Tab, value);
 	} else if (name == "yes") {

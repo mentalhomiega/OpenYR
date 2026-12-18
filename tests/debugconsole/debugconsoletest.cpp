@@ -15,6 +15,7 @@
 #include <string>
 
 #include "debugconsole.h"
+#include "debugspawn.h"
 #include "debugmode.h"
 
 
@@ -54,7 +55,7 @@ void Debug_Cheats_Off(void)
 
 int Picked = -1;
 
-std::vector<DebugListEntry> Debug_List_Entries(DebugTab tab)
+std::vector<DebugListEntry> Debug_List_Entries(DebugTab tab, std::string const &)
 {
 	std::vector<DebugListEntry> entries;
 	for (int index = 0; tab == DebugTab::SUPERWEAPONS && index < 11; index++) {
@@ -63,6 +64,8 @@ std::vector<DebugListEntry> Debug_List_Entries(DebugTab tab)
 	return(entries);
 }
 void Debug_List_Draw(DebugTab, int, Surface &, Point2D const &) {}
+int Debug_Spawn_Owner_Count(void) {return(3);}
+std::string Debug_Spawn_Owner_Name(int owner) {return(owner == 0 ? "You" : "House" + std::to_string(owner));}
 std::string Debug_List_Pick(DebugTab, int id) {Picked = id; return("Gave " + std::to_string(id));}
 
 
@@ -239,6 +242,30 @@ int main(void)
 	Check("a pick reaches the tab and its answer shows in the footer", Picked == 103 && view.Active == "Gave 103");
 	Debug_Console_Act("run", 0, "superready");
 	Check("the next action clears the answer", Debug_Console_View().Active == "Active: none");
+	Debug_Console_Set_Tab(DebugTab::SPAWNER);
+	Debug_Console_Act("choose", 3, "spawnfilter");
+	Debug_Console_Act("choose", 5, "spawncount");
+	Debug_Console_Act("step", 1, "spawnowner");
+	Debug_Console_Act("step", 1, "spawnowner");
+	Debug_Console_Act("step", 1, "spawnowner");
+	view = Debug_Console_View();
+	DebugViewItem const * owner = Find(view, "spawnowner");
+	Check("the spawner choices are kept", Debug_Spawn_Filter() == DebugSpawnFilter::AIRCRAFT && Debug_Spawn_Count() == 5);
+	Check("the owner steps stop at the last player", Debug_Spawn_Owner() == 2 && owner != nullptr && owner->ValueText == "House2" && owner->Presets == false && owner->Stepper == true);
+	Check("a filter shows presets without a stepper", Find(view, "spawnfilter")->Presets && !Find(view, "spawnfilter")->Stepper && Find(view, "spawnfilter")->ValueText == "Aircraft");
+	Check("the spawner choices are not listed as active", view.Active == "Active: none");
+	Check("the search box takes keys only after a click on it", !Debug_Console_Typing());
+	Debug_Console_Act("search", 0, "");
+	Debug_Console_Type('t'); Debug_Console_Type('a'); Debug_Console_Type(7); Debug_Console_Backspace(); Debug_Console_Type('n');
+	view = Debug_Console_View();
+	Check("typing fills the search box and a click elsewhere ends it", Debug_Console_Typing() && view.List.Typing && view.List.Search == "tn");
+	Debug_Console_Act("page", 1, "");
+	Check("a click on the window ends the typing", !Debug_Console_Typing());
+	Debug_Spawn_Arm(200009);
+	Check("a tab shows the armed text and Close stops the placing", Debug_Console_View().Active.find("Click the map") == 0);
+	Debug_Console_Act("close", 0, "");
+	Check("closing stops the placing", Debug_Spawn_Armed() == -1);
+	Debug_Console_Toggle();
 	Debug_Console_Set_Tab(DebugTab::GENERAL);
 	Check("a tab without a list shows none", !Debug_Console_View().List.Shown);
 

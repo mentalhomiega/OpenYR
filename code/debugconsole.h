@@ -51,6 +51,8 @@ struct DebugViewItem
 	bool On = false;
 	bool Wide = false;
 	bool Asking = false;			// The console waits for a yes to this button.
+	bool Presets = true;			// A choice shows a button for each of its values.
+	bool Stepper = true;			// A choice shows minus and plus buttons.
 	int Value = 0;
 	std::string ValueText;
 	std::vector<DebugViewChoice> Choices;
@@ -96,6 +98,9 @@ struct DebugViewList
 	std::string Title;
 	std::vector<DebugViewRow> Rows;
 	std::string PageText;			// "1 / 3".
+	bool Searchable = false;
+	std::string Search;				// What the search box holds.
+	bool Typing = false;			// Keys go to the search box.
 	int Count = 0;					// Rows.size(), for the document's slots.
 	bool Paged = false;
 
@@ -140,7 +145,7 @@ DebugView Debug_Console_View(void);
 
 // Does what a click on the window queued: "show" (Value is the tab number), "run" (Text is an action id), "choose" and "step"
 // (Text is the id of a choice, Value the number or the step), "yes" and "no" (answer a confirmation), "alloff" (Reset All),
-// "page" (Value is 1 or -1), "pick" (Value is the id of a list entry) and "close". Returns false for a name it does not know.
+// "page" (Value is 1 or -1), "pick" (Value is the id of a list entry), "search" (starts typing in the search box) and "close". Returns false for a name it does not know.
 bool Debug_Console_Act(std::string const & name, int value, std::string const & text);
 
 // The number of entries of a list the window shows at once, and the size of a cameo in the sheet the window draws them on.
@@ -149,9 +154,23 @@ constexpr int DEBUG_CAMEO_WIDTH = 64;
 constexpr int DEBUG_CAMEO_HEIGHT = 48;
 
 // What the game gives the console for the tab's list. They are defined in debuglists.cpp; a test supplies its own.
-std::vector<DebugListEntry> Debug_List_Entries(DebugTab tab);
+std::vector<DebugListEntry> Debug_List_Entries(DebugTab tab, std::string const & search);
 void Debug_List_Draw(DebugTab tab, int id, class Surface & surface, class Point2D const & at);
 std::string Debug_List_Pick(DebugTab tab, int id);
+
+// The search box of the Unit spawner tab. Keys go to it from a click on it until Enter, Escape or another click; Debug_Console_Type
+// takes one character and Debug_Console_Backspace removes the last.
+bool Debug_Console_Typing(void);
+void Debug_Console_Type(int character);
+void Debug_Console_Backspace(void);
+void Debug_Console_End_Typing(void);
+std::string const & Debug_Console_Search(void);
+
+// Gives the console a window event while it has the keys. True when it used the event.
+bool Debug_Console_Take(struct WindowEvent const & event);
+
+// Puts the text in the footer in place of the "Active:" line until the next click on the window.
+void Debug_Console_Say(std::string const & text);
 
 // The names of the switches that are on, and the multiplier when it is not 1, as the footer lists them.
 std::string Debug_Console_Active_Text(void);
