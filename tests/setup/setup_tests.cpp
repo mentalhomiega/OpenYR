@@ -27,6 +27,7 @@
 #include "setup_log.h"
 #include "setup_names.h"
 #include "setup_system.h"
+#include "setup_wizard.h"
 #include "testscratch.h"
 
 namespace {
@@ -523,6 +524,8 @@ void Test_Install_And_Uninstall(void)
 	std::string const yuri_before = Snapshot(Yuri);
 	std::string const yuri_ini_before = Read_Text(Path_Of(Yuri, L"RA2MD.INI"));
 
+	setup::Make_Folders(Path_Of(Programs, L"OpenYR"));
+	Check(setup::Create_Shortcut(Path_Of(Programs, L"OpenYR\\OpenYR content and mods.lnk"), Path_Of(folder, L"OpenYR.exe"), folder, Path_Of(folder, L"OpenYR.exe"), 0, L"old", error, L"/CONTENT /NOGAME"), "the entry of an earlier setup is in place");
 	Check(Install(folder, version1, true, error), "a fresh install succeeds");
 	Check(Read_Text(Path_Of(folder, L"OpenYRGame.exe")) == "engine v1", "OpenYRGame.exe is the package's");
 	Check(Exists(Path_Of(folder, L"Language.dll")) && Exists(Path_Of(folder, L"ui\\theme.txt")), "Language.dll and ui are installed");
@@ -547,7 +550,8 @@ void Test_Install_And_Uninstall(void)
 	Check(setup::Shortcut_Target(Path_Of(Programs, L"OpenYR\\OpenYR.lnk"), target) && setup::Same_Path(target, Path_Of(folder, L"OpenYR.exe")), "the Start Menu entry starts the launcher");
 	Check(setup::Shortcut_Target(Path_Of(Desktop, L"OpenYR.lnk"), target) && setup::Same_Path(target, Path_Of(folder, L"OpenYR.exe")), "the desktop shortcut starts the launcher");
 	std::wstring arguments;
-	Check(setup::Shortcut_Target(Path_Of(Programs, L"OpenYR\\OpenYR content and mods.lnk"), target, &arguments) && setup::Same_Path(target, Path_Of(folder, L"OpenYR.exe")) && arguments == L"/CONTENT /NOGAME", "the Start Menu has an entry that opens the content window without the game");
+	Check(setup::Shortcut_Target(Path_Of(Programs, L"OpenYR\\OpenYR game files.lnk"), target, &arguments) && setup::Same_Path(target, Path_Of(folder, L"OpenYR.exe")) && arguments == L"/CONTENT /NOGAME", "the Start Menu has an entry that opens the game files window without the game");
+	Check(!Exists(Path_Of(Programs, L"OpenYR\\OpenYR content and mods.lnk")), "an entry named OpenYR content and mods from an earlier setup is removed by the update");
 	Check(Read_Text(Path_Of(folder, L"Uninstall OpenYR.exe")).size() == 4096, "the uninstaller is the stub's bytes, without a package");
 	Check(Exists(Path_Of(Desktop, L"OpenYR.lnk")), "the desktop shortcut is made when asked for");
 
@@ -581,7 +585,7 @@ void Test_Install_And_Uninstall(void)
 	Check(!Exists(Path_Of(folder, L"OPENTS.INI")) && !Exists(Path_Of(folder, L"openyr-install.ini")), "uninstall removes the configuration and the record");
 	Check(!Exists(Path_Of(Desktop, L"OpenYR.lnk")), "uninstall removes the desktop shortcut");
 	Check(!Exists(Path_Of(Programs, L"OpenYR\\OpenYR.lnk")), "uninstall removes the Start Menu entry");
-	Check(!Exists(Path_Of(Programs, L"OpenYR\\OpenYR content and mods.lnk")) && !Exists(Path_Of(Programs, L"OpenYR")), "uninstall removes the content entry and the empty Start Menu folder");
+	Check(!Exists(Path_Of(Programs, L"OpenYR\\OpenYR game files.lnk")) && !Exists(Path_Of(Programs, L"OpenYR")), "uninstall removes the content entry and the empty Start Menu folder");
 	Check(!setup::Registry_String(HKEY_CURRENT_USER, 0, TestKey.c_str(), L"DisplayName", version), "uninstall removes the Apps & Features entry");
 	Check(Read_Text(Path_Of(folder, L"user\\RA2MD.INI")) == "[Video]\r\nScreenWidth=1920\r\n", "uninstall keeps the player's settings");
 	Check(Read_Text(Path_Of(folder, L"user\\Saved Games\\mission.sav")) == "a save", "uninstall keeps the player's saves");
@@ -801,7 +805,7 @@ void Test_Shortcuts(void)
 	setup::Delete_File_Forced(desktop_link);
 	Check(Install_Keeping_Desktop(folder, no_launcher, false, error), "a package without the launcher installs");
 	Check(setup::Shortcut_Target(desktop_link, target) && setup::Same_Path(target, game), "without a launcher the shortcut starts OpenYRGame.exe");
-	Check(!Exists(Path_Of(Programs, L"OpenYR\\OpenYR content and mods.lnk")), "without a launcher there is no content entry");
+	Check(!Exists(Path_Of(Programs, L"OpenYR\\OpenYR game files.lnk")), "without a launcher there is no content entry");
 
 	Check(Install_Keeping_Desktop(folder, Package("engine", "beta23", false, false), true, error), "an update that keeps the desktop shortcut succeeds");
 	Check(setup::Shortcut_Target(desktop_link, target) && setup::Same_Path(target, launcher), "the kept shortcut is refreshed to start the launcher");
@@ -1063,6 +1067,38 @@ void Test_File_Layer(void)
 }
 
 
+// The windowed setup and uninstall write the Start Menu, desktop and Apps & Features entries unless /NOSHORTCUTS cleared
+// Shortcuts, so the switch has to reach the requests they hand to the install and uninstall code.
+void Test_No_Shortcuts_Switch(void)
+{
+	wchar_t program[] = L"OpenYR-Setup.exe";
+	wchar_t plain[] = L"/DIR=C:\\Games\\OpenYR";
+	wchar_t off[] = L"/NOSHORTCUTS";
+	wchar_t off_dash[] = L"-noshortcuts";
+	wchar_t * with_switch[] = {program, plain, off};
+	wchar_t * with_dash[] = {program, off_dash};
+	wchar_t * without_switch[] = {program, plain};
+
+	setup::AppOptionsType const kept = setup::Parse_Command_Line(2, without_switch);
+	Check(kept.Shortcuts, "without /NOSHORTCUTS the setup writes its shortcuts");
+	Check(setup::Install_Request(kept, L"C:\\Yuri", L"C:\\Games\\OpenYR", true).Shortcuts, "the install request keeps shortcuts on");
+
+	// Git Bash turns /NOSHORTCUTS into a path; the parser keeps what it did not know, and the setup refuses to start with it.
+	wchar_t mangled[] = L"C:/Program Files/Git/NOSHORTCUTS";
+	wchar_t * with_mangled[] = {program, mangled};
+	setup::AppOptionsType const unknown = setup::Parse_Command_Line(2, with_mangled);
+	Check(unknown.Shortcuts && unknown.Unknown.size() == 1, "an argument the parser does not know is kept in Unknown");
+	wchar_t shot[] = L"/SHOTDIR=C:\\Shots";
+	wchar_t * with_shot[] = {program, shot};
+	Check(!setup::Parse_Command_Line(2, with_shot).Shortcuts, "a picture run never writes shortcuts");
+
+	for (setup::AppOptionsType const & options : {setup::Parse_Command_Line(3, with_switch), setup::Parse_Command_Line(2, with_dash)}) {
+		Check(!options.Shortcuts, "/NOSHORTCUTS clears Shortcuts");
+		Check(!setup::Install_Request(options, L"C:\\Yuri", L"C:\\Games\\OpenYR", true).Shortcuts, "/NOSHORTCUTS reaches the install request");
+		Check(!setup::Uninstall_Request(options, L"C:\\Games\\OpenYR", false).Shortcuts, "/NOSHORTCUTS reaches the uninstall request");
+	}
+}
+
 int main()
 {
 	char temp[MAX_PATH];
@@ -1108,6 +1144,7 @@ int main()
 	Test_Refusals();
 	Test_File_Layer();
 	Test_Move_Install();
+	Test_No_Shortcuts_Switch();
 
 	Remove_Test_Keys();
 	std::wstring error;

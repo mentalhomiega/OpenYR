@@ -27,6 +27,9 @@ struct AppOptionsType
 	bool DesktopKeep = false;
 	bool Shortcuts = true;
 
+	// Arguments the parser did not know. A silent or picture run refuses to start with any.
+	std::vector<std::wstring> Unknown;
+
 	std::wstring Yuri;
 	std::wstring Folder;
 	std::wstring LogFile;
@@ -46,11 +49,15 @@ struct AppOptionsType
 	bool RunsFromInstall = false;
 };
 
+// Reads the command line. /NOSHORTCUTS clears Shortcuts, which every install and uninstall request below carries.
+AppOptionsType Parse_Command_Line(int argc, wchar_t ** argv);
+
+// The requests the wizard and the silent run hand to Install_Package and Uninstall_Package.
+InstallType Install_Request(AppOptionsType const & options, std::wstring const & yuri, std::wstring const & folder, bool desktop);
+UninstallType Uninstall_Request(AppOptionsType const & options, std::wstring const & folder, bool delete_data);
+
 // Runs the window: the install or the uninstall wizard. Returns the process exit code.
 int Run_Window(AppOptionsType & options);
-
-// Writes the window's own client area to a PNG file. Used by /SHOTDIR for the screenshots.
-bool Save_Window_Png(HWND window, std::wstring const & path, std::wstring & error);
 
 // Starts a detached cmd that removes this uninstaller and its folder once this process has exited.
 void Schedule_Self_Removal(std::wstring const & folder, std::wstring const & self);

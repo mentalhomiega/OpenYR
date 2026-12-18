@@ -56,6 +56,15 @@ int Dpi_For_Window(HWND window);
 // The outer size of a window with this client size and style at this dpi.
 SIZE Window_Size_For_Client(int client_width, int client_height, DWORD style, DWORD ex_style, int dpi);
 
+// Writes the windows client area to a PNG file, for the screenshots the setup and the content window take on request.
+bool Save_Window_Png(HWND window, std::wstring const & path, std::wstring & error);
+
+// Resizes the window until its client area is exactly this size, whatever dpi its frame was measured at.
+void Fit_Client_Size(HWND window, int client_width, int client_height);
+
+// Hides the window from the screen while it keeps being drawn, so PrintWindow still saves its picture. For the picture runs.
+void Cloak_Window(HWND window);
+
 // The title bar in the dark colours, where the system supports it.
 void Dark_Title_Bar(HWND window);
 

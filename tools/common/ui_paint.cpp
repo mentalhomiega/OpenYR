@@ -10,6 +10,8 @@
 #include "ui_paint.h"
 
 #include <commctrl.h>
+#include <objbase.h>
+#include <wincodec.h>
 
 #include <algorithm>
 #include <cwchar>
@@ -96,6 +98,33 @@ SIZE Window_Size_For_Client(int client_width, int client_height, DWORD style, DW
 		AdjustWindowRectEx(&frame, style, FALSE, ex_style);
 	}
 	return SIZE{frame.right - frame.left, frame.bottom - frame.top};
+}
+
+
+void Fit_Client_Size(HWND window, int client_width, int client_height)
+{
+	RECT client{};
+	RECT outer{};
+	GetClientRect(window, &client);
+	GetWindowRect(window, &outer);
+	int const width = (outer.right - outer.left) + (client_width - client.right);
+	int const height = (outer.bottom - outer.top) + (client_height - client.bottom);
+	SetWindowPos(window, nullptr, 0, 0, width, height, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
+
+void Cloak_Window(HWND window)
+{
+	HMODULE const dwm = LoadLibraryExW(L"dwmapi.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+	if (dwm == nullptr) {
+		return;
+	}
+	auto const set = reinterpret_cast<HRESULT (WINAPI *)(HWND, DWORD, void const *, DWORD)>(reinterpret_cast<void *>(GetProcAddress(dwm, "DwmSetWindowAttribute")));
+	if (set != nullptr) {
+		BOOL const cloaked = TRUE;
+		set(window, 13, &cloaked, sizeof(cloaked));
+	}
+	FreeLibrary(dwm);
 }
 
 
@@ -231,7 +260,7 @@ void Draw_Check_Mark(HDC dc, RECT const & rect, COLORREF colour, int line)
 
 void Draw_Field(HDC dc, RECT const & rect, bool focused, int dpi)
 {
-	Draw_Frame(dc, rect, Scale(5, dpi), focused ? Palette().AccentStrong : Palette().EdgeDim, Palette().Field, focused ? Line_Width(dpi) + 1 : Line_Width(dpi));
+	Draw_Frame(dc, rect, Scale(5, dpi), focused ? Palette().AccentStrong : Palette().Edge, Palette().Field, focused ? Line_Width(dpi) + 1 : Line_Width(dpi));
 }
 
 
@@ -514,6 +543,78 @@ HBRUSH Colour_Static(HDC dc, COLORREF background, COLORREF text)
 	SetBkColor(dc, background);
 	SetBkMode(dc, OPAQUE);
 	return Brush(background);
+}
+
+
+
+bool Save_Window_Png(HWND window, std::wstring const & path, std::wstring & error)
+{
+	RECT client{};
+	GetClientRect(window, &client);
+	int const width = client.right - client.left;
+	int const height = client.bottom - client.top;
+	if (width <= 0 || height <= 0) {
+		error = L"The window has no size.";
+		return(false);
+	}
+
+	HDC const screen = GetDC(window);
+	HDC const memory = CreateCompatibleDC(screen);
+	HBITMAP const bitmap = CreateCompatibleBitmap(screen, width, height);
+	HGDIOBJ const old = SelectObject(memory, bitmap);
+	PrintWindow(window, memory, PW_CLIENTONLY | 0x00000002);
+	SelectObject(memory, old);
+	DeleteDC(memory);
+	ReleaseDC(window, screen);
+
+	HRESULT const com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+	IWICImagingFactory * factory = nullptr;
+	if (FAILED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory)))) {
+		DeleteObject(bitmap);
+		if (SUCCEEDED(com)) {
+			CoUninitialize();
+		}
+		error = L"Windows Imaging Component is not available.";
+		return(false);
+	}
+
+	bool ok = false;
+	IWICBitmap * wic = nullptr;
+	IWICStream * stream = nullptr;
+	IWICBitmapEncoder * encoder = nullptr;
+	IWICBitmapFrameEncode * frame = nullptr;
+	IPropertyBag2 * options = nullptr;
+
+	if (SUCCEEDED(factory->CreateBitmapFromHBITMAP(bitmap, nullptr, WICBitmapIgnoreAlpha, &wic))
+		&& SUCCEEDED(factory->CreateStream(&stream))
+		&& SUCCEEDED(stream->InitializeFromFilename(path.c_str(), GENERIC_WRITE))
+		&& SUCCEEDED(factory->CreateEncoder(GUID_ContainerFormatPng, nullptr, &encoder))
+		&& SUCCEEDED(encoder->Initialize(stream, WICBitmapEncoderNoCache))
+		&& SUCCEEDED(encoder->CreateNewFrame(&frame, &options))
+		&& SUCCEEDED(frame->Initialize(options))
+		&& SUCCEEDED(frame->SetSize(static_cast<UINT>(width), static_cast<UINT>(height)))) {
+		WICPixelFormatGUID format = GUID_WICPixelFormat32bppBGR;
+		ok = SUCCEEDED(frame->SetPixelFormat(&format))
+			&& SUCCEEDED(frame->WriteSource(wic, nullptr))
+			&& SUCCEEDED(frame->Commit())
+			&& SUCCEEDED(encoder->Commit());
+	}
+
+	if (!ok) {
+		error = L"Could not save " + path;
+	}
+
+	if (options != nullptr) options->Release();
+	if (frame != nullptr) frame->Release();
+	if (encoder != nullptr) encoder->Release();
+	if (stream != nullptr) stream->Release();
+	if (wic != nullptr) wic->Release();
+	factory->Release();
+	DeleteObject(bitmap);
+	if (SUCCEEDED(com)) {
+		CoUninitialize();
+	}
+	return(ok);
 }
 
 }

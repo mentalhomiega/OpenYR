@@ -13,6 +13,7 @@ add_library(OpenYRSetupCore STATIC
     setup_files.cpp
     setup_find.cpp
     setup_log.cpp
+    setup_options.cpp
     setup_payload.cpp
     setup_system.cpp
 )
@@ -48,6 +49,6 @@ target_include_directories(OpenYRUiPaint PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../
 target_compile_features(OpenYRUiPaint PUBLIC cxx_std_20)
 target_compile_definitions(OpenYRUiPaint PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 target_compile_options(OpenYRUiPaint PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8 /EHsc /W4>)
-target_link_libraries(OpenYRUiPaint PUBLIC comctl32 gdi32 user32)
+target_link_libraries(OpenYRUiPaint PUBLIC comctl32 gdi32 user32 ole32 uuid windowscodecs)
 set_property(TARGET OpenYRUiPaint PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 set_target_properties(OpenYRUiPaint PROPERTIES FOLDER "Tools")

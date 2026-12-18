@@ -19,17 +19,12 @@
 #include <objbase.h>
 #include <shellapi.h>
 #include <shobjidl.h>
-#include <wincodec.h>
 
 #include <algorithm>
 #include <cstdio>
 #include <cwchar>
 #include <string>
 #include <vector>
-
-#ifndef PW_RENDERFULLCONTENT
-#define PW_RENDERFULLCONTENT 0x00000002
-#endif
 
 namespace setup {
 namespace {
@@ -203,7 +198,7 @@ class WizardType
 		bool Create_Window(void);
 		void Create_Pages(void);
 		HWND Add_Control(PageType page, wchar_t const * kind, wchar_t const * text, DWORD style, int x, int y, int width, int height, int id = 0);
-		void Place_Title_And_Body(PageType page, wchar_t const * title);
+		void Place_Title_And_Body(PageType page, wchar_t const * title, int body_height = 180);
 		int Scale(int value) const;
 		void Apply_Dpi(int dpi);
 		void Paint(HDC dc, RECT const &client);
@@ -227,6 +222,7 @@ class WizardType
 		void On_Install(void);
 		void On_Uninstall(void);
 		void On_Finish(void);
+		void Message(std::wstring const & text, UINT icon);
 		void Report(int percent, std::wstring const & line);
 		void Pump_Messages(void);
 		void Shot_Tick(void);
@@ -271,6 +267,7 @@ class WizardType
 		bool Busy;
 		bool Shot_Done;
 		bool Shot_Progress;
+		bool Modal;
 		int ExitCode;
 		int Dpi;
 		std::wstring Left_Behind;
@@ -296,7 +293,7 @@ WizardType::WizardType(AppOptionsType & options)
 	: Options(options), Window(nullptr), Back(nullptr), Next(nullptr), Cancel(nullptr), FindList(nullptr),
 	  FindStatus(nullptr), LocationEdit(nullptr), LocationStatus(nullptr), DesktopCheck(nullptr), StartCheck(nullptr),
 	  DeleteDataCheck(nullptr), ProgressBar(nullptr), ShowLog(nullptr), SendReport(nullptr), LocationOk(true), Page(PageType::Welcome),
-	  Busy(false), Shot_Done(false), Shot_Progress(false), ExitCode(0), Dpi(96)
+	  Busy(false), Shot_Done(false), Shot_Progress(false), Modal(false), ExitCode(0), Dpi(96)
 {
 	for (int index = 0; index < static_cast<int>(PageType::Count); index++) {
 		Title[index] = nullptr;
@@ -329,20 +326,28 @@ bool WizardType::Create_Window(void)
 	cls.lpszClassName = WindowClass;
 	RegisterClassExW(&cls);
 
+	// A picture run is cloaked (drawn but not shown), never active and out of the taskbar, so it cannot take the keyboard or cover anything.
+	bool const shot = !Options.ShotFolder.empty();
 	DWORD const style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
-	Window = CreateWindowExW(0, WindowClass, AppTitle, style, CW_USEDEFAULT, CW_USEDEFAULT, 100, 100, nullptr, nullptr, cls.hInstance, this);
+	DWORD const ex_style = shot ? WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW : 0;
+	Window = CreateWindowExW(ex_style, WindowClass, AppTitle, style, CW_USEDEFAULT, CW_USEDEFAULT, 100, 100, nullptr, nullptr, cls.hInstance, this);
 	if (Window == nullptr) {
 		return(false);
 	}
 
 	// The window is made at the system's size, then sized and centred for the dpi of the monitor it opened on.
 	Dpi = uipaint::Dpi_For_Window(Window);
-	SIZE const size = uipaint::Window_Size_For_Client(Scale(ClientWidth), Scale(ClientHeight), style, 0, Dpi);
+	SIZE const size = uipaint::Window_Size_For_Client(Scale(ClientWidth), Scale(ClientHeight), style, ex_style, Dpi);
 	RECT work{};
 	SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0);
-	SetWindowPos(Window, nullptr, work.left + ((work.right - work.left) - size.cx) / 2, work.top + ((work.bottom - work.top) - size.cy) / 2,
-		size.cx, size.cy, SWP_NOZORDER | SWP_NOACTIVATE);
+	int const left = work.left + ((work.right - work.left) - size.cx) / 2;
+	int const top = work.top + ((work.bottom - work.top) - size.cy) / 2;
+	SetWindowPos(Window, nullptr, left, top, size.cx, size.cy, SWP_NOZORDER | SWP_NOACTIVATE);
 	uipaint::Dark_Title_Bar(Window);
+	if (shot) {
+		uipaint::Cloak_Window(Window);
+	}
+	uipaint::Fit_Client_Size(Window, Scale(ClientWidth), Scale(ClientHeight));
 
 	uipaint::Make_Fonts(Fonts, Dpi);
 	Create_Pages();
@@ -364,14 +369,14 @@ HWND WizardType::Add_Control(PageType page, wchar_t const * kind, wchar_t const 
 }
 
 
-void WizardType::Place_Title_And_Body(PageType page, wchar_t const * title)
+void WizardType::Place_Title_And_Body(PageType page, wchar_t const * title, int body_height)
 {
 	int const index = static_cast<int>(page);
 
 	Title[index] = Add_Control(page, L"STATIC", title, SS_LEFT, 40, 74, 560, 32);
 	SendMessageW(Title[index], WM_SETFONT, reinterpret_cast<WPARAM>(Fonts.Title), TRUE);
 
-	Body[index] = Add_Control(page, L"STATIC", L"", SS_LEFT, 40, 122, 560, 180);
+	Body[index] = Add_Control(page, L"STATIC", L"", SS_LEFT, 40, 122, 560, body_height);
 }
 
 
@@ -384,14 +389,14 @@ void WizardType::Create_Pages(void)
 	Place_Title_And_Body(PageType::Welcome, L"Set up OpenYR");
 
 	// Find: the Yuri's Revenge installs the search found, or a folder to browse to.
-	Place_Title_And_Body(PageType::Find, L"Find Yuri's Revenge");
+	Place_Title_And_Body(PageType::Find, L"Find Yuri's Revenge", 44);
 	FindList = Add_Control(PageType::Find, L"LISTBOX", L"", WS_VSCROLL | WS_TABSTOP | LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS, 44, 174, 552, 100, IdFindList);
 	SendMessageW(FindList, LB_SETITEMHEIGHT, 0, uipaint::Row_Height(Dpi));
 	Add_Control(PageType::Find, L"BUTTON", L"Browse...", push, 40, 284, 130, 30, IdBrowseFind);
 	FindStatus = Add_Control(PageType::Find, L"STATIC", L"", SS_LEFT, 40, 320, 560, 34);
 
 	// Location: where OpenYR goes, the desktop shortcut, and what an install here would do.
-	Place_Title_And_Body(PageType::Location, L"Where to install OpenYR");
+	Place_Title_And_Body(PageType::Location, L"Where to install OpenYR", 56);
 	Add_Control(PageType::Location, L"STATIC", L"Install folder", SS_LEFT, 40, 184, 300, 18);
 	LocationEdit = Add_Control(PageType::Location, L"EDIT", L"", WS_TABSTOP | ES_AUTOHSCROLL, 50, 213, 420, 20, IdLocationEdit);
 	Add_Control(PageType::Location, L"BUTTON", L"Browse...", push, 492, 206, 108, 32, IdBrowseLocation);
@@ -400,23 +405,23 @@ void WizardType::Create_Pages(void)
 	LocationStatus = Add_Control(PageType::Location, L"STATIC", L"", SS_LEFT, 40, 284, 560, 68, IdLocationEdit + 100);
 
 	// Progress: the step being done and the bar.
-	Place_Title_And_Body(PageType::Progress, L"Installing OpenYR");
+	Place_Title_And_Body(PageType::Progress, L"Installing OpenYR", 60);
 	ProgressBar = Add_Control(PageType::Progress, L"STATIC", L"", SS_OWNERDRAW, 40, 190, 560, 30, IdProgressBar);
 
 	// Done: what was installed, and whether to start the game.
-	Place_Title_And_Body(PageType::Done, L"OpenYR is installed");
+	Place_Title_And_Body(PageType::Done, L"OpenYR is installed", 186);
 	StartCheck = Add_Control(PageType::Done, L"BUTTON", L"Start OpenYR", check, 40, 316, 560, 24, IdStart);
 	uipaint::Set_Checked(StartCheck, true);
 	uipaint::Set_Checked(DesktopCheck, Options.Desktop);
 
 	// Uninstall: a confirmation with the one choice about the player's own files.
-	Place_Title_And_Body(PageType::UninstallConfirm, L"Uninstall OpenYR");
+	Place_Title_And_Body(PageType::UninstallConfirm, L"Uninstall OpenYR", 170);
 	DeleteDataCheck = Add_Control(PageType::UninstallConfirm, L"BUTTON", L"Also delete my settings, saves and Debug log (default: keep them)", check, 40, 300, 560, 40, IdDeleteData);
 
 	Place_Title_And_Body(PageType::UninstallDone, L"OpenYR is removed");
 
 	// The error page: what failed, the log, and a way to send it.
-	Place_Title_And_Body(PageType::Failed, L"OpenYR could not be installed");
+	Place_Title_And_Body(PageType::Failed, L"OpenYR could not be installed", 186);
 	ShowLog = Add_Control(PageType::Failed, L"BUTTON", L"Show log", push, 40, 316, 130, 32, IdShowLog);
 	SendReport = Add_Control(PageType::Failed, L"BUTTON", L"Send report", push, 180, 316, 130, 32, IdSendReport);
 
@@ -700,11 +705,10 @@ void WizardType::Show_Page(PageType page)
 	} else if (page == PageType::Failed) {
 		focus = ShowLog;
 	}
-	if (!Busy && IsWindowEnabled(focus)) {
+	if (!Busy && Options.ShotFolder.empty() && IsWindowEnabled(focus)) {
 		SetFocus(focus);
 	}
-	InvalidateRect(Window, nullptr, FALSE);
-	UpdateWindow(Window);
+	RedrawWindow(Window, nullptr, nullptr, RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW);
 	Pump_Messages();
 }
 
@@ -803,6 +807,7 @@ void WizardType::Refresh_Page_Text(void)
 				if (!Log_Path().empty()) {
 					text += L"\r\n\r\nThe install log is " + Log_Path() + L".";
 				}
+				text += L"\r\n\r\nAdd mods from Options > Mods in the game.";
 				Set_Text(Title[index], Before.Present ? L"OpenYR is updated" : L"OpenYR is installed");
 				Set_Text(Body[index], text.c_str());
 			}
@@ -908,6 +913,7 @@ void WizardType::Add_Yuri(std::wstring const & folder, std::wstring const & sour
 int WizardType::Run(void)
 {
 	if (!Create_Window()) {
+		Log_Line(Options.LogFile, L"The setup window could not be created (Windows error " + std::to_wstring(GetLastError()) + L").");
 		return(1);
 	}
 
@@ -944,14 +950,14 @@ int WizardType::Run(void)
 		Show_Page(PageType::UninstallConfirm);
 	} else {
 		if (!Options.HasPackage) {
-			MessageBoxW(nullptr, L"This setup has no OpenYR package inside it. Download the setup again, or build it with scripts\\package_modern.ps1.", AppTitle, MB_ICONERROR | MB_OK);
+			Message(L"This setup has no OpenYR package inside it. Download the setup again, or build it with scripts\\package_modern.ps1.", MB_ICONERROR);
 			DestroyWindow(Window);
 			return(1);
 		}
 		Show_Page(PageType::Welcome);
 	}
 
-	ShowWindow(Window, SW_SHOW);
+	ShowWindow(Window, Options.ShotFolder.empty() ? SW_SHOW : SW_SHOWNOACTIVATE);
 	UpdateWindow(Window);
 
 	if (!Options.ShotFolder.empty()) {
@@ -1107,6 +1113,9 @@ LRESULT WizardType::Handle(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 
 void WizardType::On_Next(void)
 {
+	if (Busy || Modal) {
+		return;
+	}
 	switch (Page) {
 		case PageType::Welcome:
 			Show_Page(PageType::Find);
@@ -1116,7 +1125,7 @@ void WizardType::On_Next(void)
 			{
 				std::wstring const chosen = Selected_Yuri();
 				if (chosen.empty() || !Is_Yuri_Folder(chosen)) {
-					MessageBoxW(Window, L"Choose a Yuri's Revenge folder: one that holds ra2md.mix and ra2.mix.", AppTitle, MB_ICONWARNING | MB_OK);
+					Message(L"Choose a Yuri's Revenge folder: one that holds ra2md.mix and ra2.mix.", MB_ICONWARNING);
 					return;
 				}
 				Yuri = chosen;
@@ -1151,6 +1160,9 @@ void WizardType::On_Next(void)
 
 void WizardType::On_Back(void)
 {
+	if (Busy || Modal) {
+		return;
+	}
 	if (Page == PageType::Location) {
 		Show_Page(PageType::Find);
 	} else if (Page == PageType::Find) {
@@ -1184,8 +1196,7 @@ void WizardType::On_Browse_Find(void)
 	}
 
 	if (!Is_Yuri_Folder(folder)) {
-		MessageBoxW(Window, (L"That folder does not hold ra2md.mix and ra2.mix:\r\n\r\n" + folder).c_str(), AppTitle, MB_ICONWARNING |	// The page already shows the problem, in plain words, and keeps Install off.
-	if (!problem.empty()) {
+		Message((L"That folder does not hold ra2md.mix and ra2.mix:\r\n\r\n" + folder).c_str(), MB_ICONWARNING);
 		return;
 	}
 
@@ -1218,8 +1229,8 @@ void WizardType::On_Install(void)
 {
 	std::wstring const folder = Location_Folder();
 	std::wstring const problem = Check_Install_Folder(folder, Yuri);
+	// A folder that cannot be used is already shown on the page, with Install off.
 	if (!problem.empty()) {
-		MessageBoxW(Window, problem.c_str(), AppTitle, MB_ICONWARNING | MB_OK);
 		return;
 	}
 
@@ -1231,12 +1242,7 @@ void WizardType::On_Install(void)
 	Busy = true;
 	Show_Page(PageType::Progress);
 
-	InstallType request;
-	request.Yuri = Yuri;
-	request.Folder = folder;
-	request.Desktop = desktop;
-	request.UninstallerSource = Options.Self;
-	request.UninstallerBytes = Options.StubBytes;
+	InstallType const request = Install_Request(Options, Yuri, folder, desktop);
 
 	std::wstring error;
 	bool const ok = Install_Package(request, Options.Files, [this](int percent, std::wstring const & line) {
@@ -1247,9 +1253,6 @@ void WizardType::On_Install(void)
 	if (!ok) {
 		ExitCode = 1;
 		Show_Failed(error);
-		return;
-	}| MB_OK);
-		Show_Page(PageType::Location);
 		return;
 	}
 
@@ -1263,10 +1266,8 @@ void WizardType::On_Uninstall(void)
 	Busy = true;
 	Show_Page(PageType::Progress);
 
-	UninstallType request;
-	request.Folder = folder;
-	request.DeleteData = uipaint::Is_Checked(DeleteDataCheck);
-	Options.DeleteData = request.DeleteData;
+	Options.DeleteData = uipaint::Is_Checked(DeleteDataCheck);
+	UninstallType const request = Uninstall_Request(Options, folder, Options.DeleteData);
 
 	std::wstring error;
 	std::vector<std::wstring> left;
@@ -1286,7 +1287,7 @@ void WizardType::On_Uninstall(void)
 	Left_Behind = remaining;
 
 	if (!ok && !error.empty()) {
-		MessageBoxW(Window, error.c_str(), AppTitle, MB_ICONERROR | MB_OK);
+		Message(error.c_str(), MB_ICONERROR);
 	}
 	Show_Page(PageType::UninstallDone);
 }
@@ -1298,7 +1299,7 @@ void WizardType::On_Finish(void)
 		if (uipaint::Is_Checked(StartCheck)) {
 			std::wstring error;
 			if (!Launch_Game(Options.Folder, error)) {
-				MessageBoxW(Window, error.c_str(), AppTitle, MB_ICONERROR | MB_OK);
+				Message(error.c_str(), MB_ICONERROR);
 			}
 		}
 	}
@@ -1308,6 +1309,25 @@ void WizardType::On_Finish(void)
 	}
 
 	DestroyWindow(Window);
+}
+
+
+// One message box at a time. A picture run (/SHOTDIR) has no player to answer it, so it logs the text and ends with exit code 5.
+void WizardType::Message(std::wstring const & text, UINT icon)
+{
+	if (!Options.ShotFolder.empty()) {
+		Log_Line(Options.LogFile, L"A message box would open: " + text);
+		ExitCode = 5;
+		Shot_Done = true;
+		DestroyWindow(Window);
+		return;
+	}
+	if (Modal) {
+		return;
+	}
+	Modal = true;
+	MessageBoxW(Window, text.c_str(), AppTitle, icon | MB_OK);
+	Modal = false;
 }
 
 
@@ -1350,7 +1370,7 @@ void WizardType::Capture(PageType page)
 	}
 	std::wstring const path = Options.ShotFolder + L"\\" + name + L".png";
 	Make_Folders(Options.ShotFolder);
-	if (!Save_Window_Png(Window, path, error)) {
+	if (!uipaint::Save_Window_Png(Window, path, error)) {
 		Log_Line(Options.LogFile, L"Screenshot failed: " + error);
 	}
 }
@@ -1362,7 +1382,7 @@ void WizardType::Capture(PageType page)
  */
 void WizardType::Shot_Tick(void)
 {
-	if (Busy || Shot_Done) {
+	if (Busy || Modal || Shot_Done) {
 		return;
 	}
 
@@ -1372,19 +1392,34 @@ void WizardType::Shot_Tick(void)
 
 	Capture(Page);
 
+	// A folder that cannot be used leaves Install off, so the walk ends here.
+	if (Page == PageType::Location && !LocationOk) {
+		Log_Line(Options.LogFile, L"The install folder cannot be used: " + Check_Install_Folder(Location_Folder(), Yuri));
+		ExitCode = 6;
+		Shot_Done = true;
+		DestroyWindow(Window);
+		return;
+	}
+
+	// The uninstall pages are drawn without removing anything: the progress page shows a sample line.
+	if (Page == PageType::UninstallConfirm) {
+		Shot_Done = true;
+		Busy = true;
+		Show_Page(PageType::Progress);
+		Report(55, L"Removing the program files");
+		Busy = false;
+		Show_Page(PageType::UninstallDone);
+		Capture(PageType::UninstallDone);
+		DestroyWindow(Window);
+		return;
+	}
+
 	if (Page == PageType::Done) {
 		// The error page is shown once with a sample message, so it is saved too.
 		Show_Failed(L"Could not put the game files in C:\\Games\\OpenYR (Windows error 5: Access is denied) while replacing OpenYRGame.exe. A program may be holding the file open.");
 		Capture(PageType::Failed);
 		Shot_Done = true;
 		DestroyWindow(Window);
-		return;
-	}
-
-	// The uninstall ends through its finish step, so a copy running from the install folder removes itself.
-	if (Page == PageType::UninstallDone) {
-		Shot_Done = true;
-		On_Finish();
 		return;
 	}
 
@@ -1398,71 +1433,6 @@ int Run_Window(AppOptionsType & options)
 {
 	WizardType wizard(options);
 	return(wizard.Run());
-}
-
-
-bool Save_Window_Png(HWND window, std::wstring const & path, std::wstring & error)
-{
-	RECT client{};
-	GetClientRect(window, &client);
-	int const width = client.right - client.left;
-	int const height = client.bottom - client.top;
-	if (width <= 0 || height <= 0) {
-		error = L"The window has no size.";
-		return(false);
-	}
-
-	HDC const screen = GetDC(window);
-	HDC const memory = CreateCompatibleDC(screen);
-	HBITMAP const bitmap = CreateCompatibleBitmap(screen, width, height);
-	HGDIOBJ const old = SelectObject(memory, bitmap);
-	PrintWindow(window, memory, PW_CLIENTONLY | PW_RENDERFULLCONTENT);
-	SelectObject(memory, old);
-	DeleteDC(memory);
-	ReleaseDC(window, screen);
-
-	ComScopeType com;
-	IWICImagingFactory * factory = nullptr;
-	if (FAILED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory)))) {
-		DeleteObject(bitmap);
-		error = L"Windows Imaging Component is not available.";
-		return(false);
-	}
-
-	bool ok = false;
-	IWICBitmap * wic = nullptr;
-	IWICStream * stream = nullptr;
-	IWICBitmapEncoder * encoder = nullptr;
-	IWICBitmapFrameEncode * frame = nullptr;
-	IPropertyBag2 * options = nullptr;
-
-	if (SUCCEEDED(factory->CreateBitmapFromHBITMAP(bitmap, nullptr, WICBitmapIgnoreAlpha, &wic))
-		&& SUCCEEDED(factory->CreateStream(&stream))
-		&& SUCCEEDED(stream->InitializeFromFilename(path.c_str(), GENERIC_WRITE))
-		&& SUCCEEDED(factory->CreateEncoder(GUID_ContainerFormatPng, nullptr, &encoder))
-		&& SUCCEEDED(encoder->Initialize(stream, WICBitmapEncoderNoCache))
-		&& SUCCEEDED(encoder->CreateNewFrame(&frame, &options))
-		&& SUCCEEDED(frame->Initialize(options))
-		&& SUCCEEDED(frame->SetSize(static_cast<UINT>(width), static_cast<UINT>(height)))) {
-		WICPixelFormatGUID format = GUID_WICPixelFormat32bppBGR;
-		ok = SUCCEEDED(frame->SetPixelFormat(&format))
-			&& SUCCEEDED(frame->WriteSource(wic, nullptr))
-			&& SUCCEEDED(frame->Commit())
-			&& SUCCEEDED(encoder->Commit());
-	}
-
-	if (!ok) {
-		error = L"Could not save " + path;
-	}
-
-	if (options != nullptr) options->Release();
-	if (frame != nullptr) frame->Release();
-	if (encoder != nullptr) encoder->Release();
-	if (stream != nullptr) stream->Release();
-	if (wic != nullptr) wic->Release();
-	factory->Release();
-	DeleteObject(bitmap);
-	return(ok);
 }
 
 
