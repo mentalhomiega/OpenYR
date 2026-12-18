@@ -27,13 +27,8 @@ struct ContentWindowRequestType
 	// Receives a line for the launcher's log.
 	std::function<void(std::wstring const &)> Log;
 
-	// For the tests: save a picture of the window to this .bmp once it is drawn, then close it.
+	// For the tests: save a picture of the window to this .png once it is drawn, then close it. The window is not shown and never takes the focus.
 	std::wstring ScreenshotPath;
-
-	// For the tests: install this mod (an id) from the zip or folder at InstallFilePath as soon as the
-	// window is drawn, without the file dialog.
-	std::wstring InstallFileMod;
-	std::wstring InstallFilePath;
 
 	// For the tests: open tall enough to show every section, even on a small screen.
 	bool Tall = false;
@@ -41,16 +36,12 @@ struct ContentWindowRequestType
 
 struct ContentWindowResultType
 {
-	// The player pressed Play OpenYR, or Play on a mod.
+	// The player pressed Play OpenYR.
 	bool Play = false;
-
-	// Set with a mod's Play: the folder name under Mods that the player chose.
-	bool ModChosen = false;
-	std::wstring Mod;
 };
 
-// Shows the content window and waits for it to close. The window works without the game: it lists the
-// game packages, the sources on this PC and the community mods, and copies or installs what the player asks.
+// Shows the game files window and waits for it to close. The window works without the game: it lists the
+// game packages and the sources on this PC, and copies what the player asks. Mods are installed in the game.
 ContentWindowResultType Show_Content_Window(ContentWindowRequestType & request);
 
 }

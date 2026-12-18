@@ -425,6 +425,36 @@ bool Load_Content(OptionsType const & options, std::wstring const & folder, std:
 }
 
 
+// /INSTALLMODFILE=<id>,<zip or folder>: installs that mod from the file without a window. The scripts that check installs use it;
+// players install mods from Options > Mods in the game.
+void Install_Mod_File(OptionsType const & options, std::wstring const & log, ContentRunType & run)
+{
+	std::size_t const comma = options.InstallModFile.find(L',');
+	if (comma == std::wstring::npos) {
+		Tell(options, log, L"/INSTALLMODFILE needs <mod id>,<zip or folder>.", true);
+		return;
+	}
+	std::wstring const id = options.InstallModFile.substr(0, comma);
+	std::wstring const path = options.InstallModFile.substr(comma + 1);
+	launcher::content::ModType const * mod = nullptr;
+	for (launcher::content::ModType const & candidate : run.Data.Mods) {
+		if (candidate.Id == id) {
+			mod = &candidate;
+		}
+	}
+	if (mod == nullptr) {
+		Tell(options, log, L"The content data file lists no mod " + id + L".", true);
+		return;
+	}
+
+	launcher::content::Recover_Mod_Installs(run.Data, run.Places);
+	launcher::content::InstallOptionsType install;
+	std::wstring error;
+	launcher::content::ResultType const result = launcher::content::Install_Mod_From_Path(*mod, run.Places, path, install, error);
+	Say(options, log, L"Install " + id + L" from " + path + (result == launcher::content::ResultType::Done ? L": done." : result == launcher::content::ResultType::Cancelled ? L": cancelled." : L": failed. " + error));
+}
+
+
 // Shows the content window. The choice goes to the caller, which starts the game or stops.
 launcher::ContentWindowResultType Show_Content(OptionsType const & options, std::wstring const & log, ContentRunType & run)
 {
@@ -434,11 +464,6 @@ launcher::ContentWindowResultType Show_Content(OptionsType const & options, std:
 	request.Log = [&log](std::wstring const & line) { launcher::Append_Log(log, line); };
 	request.ScreenshotPath = options.Shot;
 	request.Tall = options.Tall;
-	std::size_t const comma = options.InstallModFile.find(L',');
-	if (comma != std::wstring::npos) {
-		request.InstallFileMod = options.InstallModFile.substr(0, comma);
-		request.InstallFilePath = options.InstallModFile.substr(comma + 1);
-	}
 	return launcher::Show_Content_Window(request);
 }
 
@@ -453,19 +478,6 @@ bool Store_Mod_Settings(OptionsType const & options, std::wstring const & log, l
 
 	Tell(options, log, L"OpenYR could not save your mod choice. " + launcher::Ansi_To_Wide(error) + L" The game starts with the mods it had.", true);
 	return false;
-}
-
-
-// Writes the player's Mods= for a mod chosen in the content window.
-void Store_Chosen_Mod(OptionsType const & options, std::wstring const & folder, std::wstring const & log, std::wstring const & mod)
-{
-	std::string ini;
-	launcher::Read_Bytes(folder + L"\\OPENTS.INI", ini, IniLimit);
-	launcher::ModPlaceType const place = launcher::Mod_Place(ini, std::filesystem::path(folder));
-	std::string const list = launcher::Wide_To_Ansi(mod);
-	if (Store_Mod_Settings(options, log, place, list, std::nullopt)) {
-		Say(options, log, L"Mods= is " + Mods_Text(list) + L" (chosen in the content window).");
-	}
 }
 
 
@@ -545,9 +557,6 @@ bool Choose_Mod(OptionsType const & options, std::wstring const & folder, std::w
 		// The content window may have installed a mod, so the picker is built again when it closes.
 		launcher::ContentWindowResultType const chosen = Show_Content(options, log, *content);
 		if (chosen.Play) {
-			if (chosen.ModChosen) {
-				Store_Chosen_Mod(options, folder, log, chosen.Mod);
-			}
 			return true;
 		}
 		picker = launcher::Build_Mod_Picker(place, settings.List);
@@ -584,9 +593,9 @@ bool Choose_Mod(OptionsType const & options, std::wstring const & folder, std::w
  * is over: the player closed the window without playing, or a switch only reports. Loaded says whether
  * the data file was read, and mod_chosen that the window chose the mod to play.
  */
-bool Content_Step(OptionsType const & options, std::wstring const & folder, std::wstring const & log, ContentRunType & run, bool & loaded, bool & mod_chosen)
+bool Content_Step(OptionsType const & options, std::wstring const & folder, std::wstring const & log, ContentRunType & run, bool & loaded)
 {
-	bool const asked = options.Content || options.ContentState || !options.Identify.empty();
+	bool const asked = options.Content || options.ContentState || !options.Identify.empty() || !options.InstallModFile.empty();
 	loaded = false;
 	if (!asked && (options.NoContent || options.Quiet || options.CheckOnly)) {
 		Say(options, log, L"The content window is not shown on this run.");
@@ -600,6 +609,11 @@ bool Content_Step(OptionsType const & options, std::wstring const & folder, std:
 		return !asked;
 	}
 	loaded = true;
+
+	if (!options.InstallModFile.empty()) {
+		Install_Mod_File(options, log, run);
+		return false;
+	}
 
 	if (!options.Identify.empty()) {
 		for (std::wstring const & line : launcher::content::Identify_Lines(run.Data, options.Identify)) {
@@ -629,10 +643,6 @@ bool Content_Step(OptionsType const & options, std::wstring const & folder, std:
 	if (!chosen.Play) {
 		Say(options, log, L"The content window was closed. Nothing is started.");
 		return false;
-	}
-	if (chosen.ModChosen) {
-		Store_Chosen_Mod(options, folder, log, chosen.Mod);
-		mod_chosen = true;
 	}
 	return true;
 }
@@ -787,8 +797,7 @@ int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::
 
 	ContentRunType content;
 	bool content_loaded = false;
-	bool mod_chosen = false;
-	if (!options.UpdateNow && !Content_Step(options, folder, log, content, content_loaded, mod_chosen)) {
+	if (!options.UpdateNow && !Content_Step(options, folder, log, content, content_loaded)) {
 		return 0;
 	}
 
@@ -797,7 +806,7 @@ int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::
 		return 0;
 	}
 
-	if (!options.UpdateNow && !mod_chosen && !Choose_Mod(options, folder, log, content_loaded ? &content : nullptr)) {
+	if (!options.UpdateNow && !Choose_Mod(options, folder, log, content_loaded ? &content : nullptr)) {
 		return 0;
 	}
 
