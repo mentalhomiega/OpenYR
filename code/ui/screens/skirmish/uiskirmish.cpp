@@ -103,16 +103,6 @@ UISkirmishPresenterClass::UISkirmishPresenterClass(UISkirmishServiceClass & serv
 	Service(service)
 {
 	Take_Presets("");
-
-	// A remembered setup with players past the map's starts brings its extra rows back.
-	int last_player = 0;
-	for (int row = 1; row < (int)State.Slots.size(); row++) {
-		if (State.Slots[row].Kind >= UI_SKIRMISH_SLOT_EASY) {
-			last_player = row;
-		}
-	}
-	int const base = State.Starts.size() > 1 ? (int)State.Starts.size() - 1 : State.Rows;
-	State.ExtraRows = std::max(State.ExtraRows, last_player + 1 - base);
 	Settle_Slots();
 }
 

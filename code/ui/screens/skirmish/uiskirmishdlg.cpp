@@ -1020,6 +1020,16 @@ void UI_Skirmish_State(UISkirmishState & state)
 	state.OwnKept = false;
 	Apply_Layout(state);
 
+	// A remembered setup with players past the map's numbered starts brings its extra rows back.
+	int last_player = 0;
+	for (int row = 1; row < (int)state.Slots.size(); row++) {
+		if (state.Slots[row].Kind >= UI_SKIRMISH_SLOT_EASY) {
+			last_player = row;
+		}
+	}
+	int const base = state.Starts.size() > 1 ? (int)state.Starts.size() - 1 : state.Rows;
+	state.ExtraRows = std::max(0, last_player + 1 - base);
+
 	Clear_Vector(&Session.Players);
 	Clear_Vector(&Session.Computers);
 
