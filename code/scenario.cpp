@@ -207,6 +207,7 @@
 #include "bench.hh"
 #include "psydom.h"
 #include "radsite.h"
+#include "ramp.hh"
 #include "rawfile.h"
 #include "rulescheck.h"
 #include "typelookup.h"
@@ -3175,6 +3176,33 @@ static void Append_Open_Start_Positions(DynamicVectorClass<Cell> & waypts, int &
 
 
 /// <summary>
+/// Can a construction yard deploy from this cell, with a cell to spare on each side? The ground must be level and hold no
+/// ore, overlay or object. Is_Clear_To_Build passes every cell while the scenario loads, so it cannot answer this here.
+/// </summary>
+static bool Takes_Start_Building(Cell const & start)
+{
+	// The yard covers four cells along each axis, from one cell north-west of the start.
+	constexpr int FIRST = -2;
+	constexpr int LAST = 3;
+
+	int const level = Map[start].Height;
+	for (int y = FIRST; y <= LAST; y++) {
+		for (int x = FIRST; x <= LAST; x++) {
+			Cell const spot(start.X + x, start.Y + y);
+			if (!Map.In_Local_Radar(spot)) {
+				return(false);
+			}
+			CellClass const & cell = Map[spot];
+			if (cell.Height != level || cell.Ramp != RAMP_NONE || cell.Overlay != OVERLAY_NONE || cell.Cell_Object() != NULL || !::Ground[cell.Land_Type()].Build) {
+				return(false);
+			}
+		}
+	}
+	return(true);
+}
+
+
+/// <summary>
 /// Makes up a shortfall of starting locations in a match of more houses than the eight the old
 /// positions served: each house takes the open ground furthest from every start held so far, in
 /// the land the first held start can reach, with ore within sight where the map has any. The
@@ -3184,7 +3212,7 @@ static void Append_Open_Start_Positions(DynamicVectorClass<Cell> & waypts, int &
 static void Append_Spread_Start_Positions(DynamicVectorClass<Cell> & waypts, int & usable, int wanted)
 {
 	constexpr int BLOCK = 8;			// The open square a construction yard and its neighbours need.
-	constexpr int GRID = 4;				// Spacing of the cells looked at.
+	constexpr int GRID = 2;				// Spacing of the cells looked at.
 	constexpr int START_IN_BLOCK = 3;	// The start is cell 3 along each axis of the block.
 	constexpr int ORE_REACH = 12;
 
@@ -3208,14 +3236,8 @@ static void Append_Spread_Start_Positions(DynamicVectorClass<Cell> & waypts, int
 				continue;
 			}
 
-			// Ground that is not level will not take a building.
-			int const level = Map[Cell(x + START_IN_BLOCK, y + START_IN_BLOCK)].Height;
-			bool flat = true;
-			for (int step = 0; step <= BLOCK - 1 && flat; step += BLOCK - 1) {
-				flat = abs(int(Map[Cell(x + step, y)].Height) - level) < 2 && abs(int(Map[Cell(x, y + step)].Height) - level) < 2;
-			}
 			Cell const start(x + START_IN_BLOCK, y + START_IN_BLOCK);
-			if (!flat || (reference != CELL_NONE && !Map.Is_Same_Cell_Zone(reference, start))) {
+			if (!Takes_Start_Building(start) || (reference != CELL_NONE && !Map.Is_Same_Cell_Zone(reference, start))) {
 				continue;
 			}
 

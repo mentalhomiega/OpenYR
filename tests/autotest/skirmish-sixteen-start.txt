@@ -1,0 +1,57 @@
+; Starts a 16-player skirmish from the lobby on a map with fewer numbered starts: the seats added with Add Seat must reach the battle.
+; Expected: "startcheck total houses 16 yards 15" after the OK press, so each computer player found ground that takes its yard.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/skirmish-sixteen-start.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST|no such"
+ui waitfor backdrop
+ui wait 2000
+ui press Single Player
+ui wait 1500
+ui press Skirmish
+ui wait 3000
+ui press Change Map
+ui wait 2000
+ui set search territorial
+ui wait 800
+ui key return
+ui wait 1500
+ui count .slot
+ui press Add Seat
+ui press Add Seat
+ui wait 500
+ui count .slot
+ui set kind1 3
+ui set kind2 4
+ui set kind3 2
+ui wait 500
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui wait 500
+ui set kind4 3
+ui set kind5 4
+ui set kind6 2
+ui set kind7 3
+ui set kind8 4
+ui set kind9 2
+ui set kind10 3
+ui set kind11 4
+ui set kind12 2
+ui set kind13 3
+ui set kind14 4
+ui set kind15 2
+ui wait 800
+ui count .slot
+ui shot lobby16-before
+ui press OK
+ui wait 4000
+ui shot lobby16-after
+200 startcheck
+210 quit

@@ -877,7 +877,8 @@ class UISkirmishEngineServiceClass : public UISkirmishServiceClass
 		virtual bool Can_Start(UISkirmishState const & state) override
 		{
 			int waypoints = RandomMapWaypointCount(Session.Options.ScenarioIndex);
-			if (waypoints >= state.Computer_Count() + 1) {
+			// The seats added by hand start on open ground, so they count beside the map's numbered starts.
+			if (waypoints > 0 && waypoints + state.ExtraRows >= state.Computer_Count() + 1) {
 				return(true);
 			}
 
