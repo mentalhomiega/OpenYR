@@ -7054,7 +7054,7 @@ static void Check_Skirmish_Layout(Rml::Context & context, CountingSystemInterfac
 		state.Starts.push_back(start);
 	}
 	state.Slots.resize(UI_SKIRMISH_MAX_SLOTS);
-	for (int row = 1; row < UI_SKIRMISH_MAX_SLOTS; row++) {
+	for (int row = 1; row < DEFAULT_START_WAYPOINTS; row++) {
 		state.Slots[row].Kind = UI_SKIRMISH_SLOT_HARD;
 		state.Slots[row].Side = 1;
 	}
@@ -7108,7 +7108,7 @@ static void Check_Skirmish_Layout(Rml::Context & context, CountingSystemInterfac
 		stacked = stacked && top >= bottom - 0.5f;
 		bottom = top + row->GetBox().GetSize(Rml::BoxArea::Border).y;
 	}
-	Check(stacked && shown == UI_SKIRMISH_MAX_SLOTS, (name + " stacks the eight rows without overlap").c_str());
+	Check(stacked && shown == DEFAULT_START_WAYPOINTS, (name + " stacks the eight rows without overlap").c_str());
 
 	Rml::Element * switches = document->GetElementById("switches");
 	Rml::Element * players = document->GetElementById("players");

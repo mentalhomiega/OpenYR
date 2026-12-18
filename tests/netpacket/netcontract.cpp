@@ -1277,9 +1277,9 @@ void Test_Lobby_Input_Limits(void)
 	}
 
 	// The roster.
-	Check(NetGlobal::Roster_Has_Room(0, 8) && NetGlobal::Roster_Has_Room(MAX_PLAYERS - 1, 8), "a roster below the limit takes a player");
-	Check(!NetGlobal::Roster_Has_Room(MAX_PLAYERS, 8), "a full roster of the most players takes no more");
-	Check(!NetGlobal::Roster_Has_Room(MAX_PLAYERS, 1000), "a map that offers more seats than MAX_PLAYERS does not widen the roster");
+	Check(NetGlobal::Roster_Has_Room(0, 8) && NetGlobal::Roster_Has_Room(MAX_NETWORK_PLAYERS - 1, 8), "a roster below the limit takes a player");
+	Check(!NetGlobal::Roster_Has_Room(MAX_NETWORK_PLAYERS, 8), "a full roster of the most players takes no more");
+	Check(!NetGlobal::Roster_Has_Room(MAX_NETWORK_PLAYERS, 1000), "a map that offers more seats than MAX_NETWORK_PLAYERS does not widen the roster");
 	Check(!NetGlobal::Roster_Has_Room(2, 2) && NetGlobal::Roster_Has_Room(1, 2), "the roster stops at the seats the map offers");
 	Check(!NetGlobal::Roster_Has_Room(-1, 8) && !NetGlobal::Roster_Has_Room(0, 0) && !NetGlobal::Roster_Has_Room(0, -5), "a negative count or no seats takes no player");
 

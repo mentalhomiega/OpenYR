@@ -1,0 +1,58 @@
+; Fills the skirmish lobby from 2 seats up to 16 on a map with few numbered starts. Add Seat adds a row past the map's starts, the list scrolls,
+; and the screen says how many players start on open ground.
+; Expected: ui count .slot reads 2, then 4 after two Add Seat presses, then 16; the start note appears once more play than the map has starts.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/skirmish-lobby-16.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST (count|text)"
+ui waitfor backdrop
+ui wait 2000
+ui press Single Player
+ui wait 1500
+ui press Skirmish
+ui wait 3000
+ui press Change Map
+ui wait 2000
+ui set search territorial
+ui wait 800
+ui key return
+ui wait 1500
+ui count .slot
+ui shot lobby16-start
+ui press Add Seat
+ui press Add Seat
+ui wait 500
+ui count .slot
+ui set kind1 3
+ui set kind2 4
+ui set kind3 2
+ui wait 500
+ui text #startnote
+ui shot lobby16-4
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui press Add Seat
+ui wait 500
+ui set kind4 3
+ui set kind5 4
+ui set kind6 2
+ui set kind7 3
+ui set kind8 4
+ui set kind9 2
+ui set kind10 3
+ui set kind11 4
+ui set kind12 2
+ui set kind13 3
+ui set kind14 4
+ui set kind15 2
+ui wait 800
+ui count .slot
+ui text #startnote
+ui shot lobby16-16
+ui quit

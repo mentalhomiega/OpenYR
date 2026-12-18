@@ -930,3 +930,9 @@ body.lobby #presetbar
 	position: static;
 	margin-top: 4dp;
 }
+
+/* The classic skirmish lobby keeps its eight seats; more players come with the modern menus. */
+body[data-model="skirmish"] #seatbar
+{
+	display: none;
+}

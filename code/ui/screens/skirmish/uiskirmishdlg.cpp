@@ -459,13 +459,13 @@ static void Fill_Starts(UISkirmishState & state)
 	random.Label = "Random";
 	state.Starts.push_back(random);
 
-	for (int waypoint : RandomMapStartPositions(Session.Options.ScenarioIndex)) {
+	for (int waypoint : RandomMapStartPositions(Session.Options.ScenarioIndex, MAX_START_WAYPOINTS)) {
 		UISkirmishOption option;
 		option.Label = std::to_string(waypoint + 1);
 		option.Value = waypoint + 1;
 		state.Starts.push_back(option);
 	}
-	state.PinSpots = Scenario_Start_Spots(Session.Options.ScenarioIndex);
+	state.PinSpots = Scenario_Start_Spots(Session.Options.ScenarioIndex, MAX_START_WAYPOINTS);
 }
 
 

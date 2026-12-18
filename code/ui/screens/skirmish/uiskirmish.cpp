@@ -103,6 +103,16 @@ UISkirmishPresenterClass::UISkirmishPresenterClass(UISkirmishServiceClass & serv
 	Service(service)
 {
 	Take_Presets("");
+
+	// A remembered setup with players past the map's starts brings its extra rows back.
+	int last_player = 0;
+	for (int row = 1; row < (int)State.Slots.size(); row++) {
+		if (State.Slots[row].Kind >= UI_SKIRMISH_SLOT_EASY) {
+			last_player = row;
+		}
+	}
+	int const base = State.Starts.size() > 1 ? (int)State.Starts.size() - 1 : State.Rows;
+	State.ExtraRows = std::max(State.ExtraRows, last_player + 1 - base);
 	Settle_Slots();
 }
 
@@ -140,7 +150,11 @@ void UISkirmishPresenterClass::Settle_Slots(void)
 
 	state.Slots.resize(UI_SKIRMISH_MAX_SLOTS);
 	state.Rows = state.Starts.size() > 1 ? (int)state.Starts.size() - 1 : state.Rows;
+
+	// A match of more players than the map has numbered starts adds rows by hand, up to sixteen.
 	state.Rows = Clamp_Low_Wins(state.Rows, 2, UI_SKIRMISH_MAX_SLOTS);
+	state.ExtraRows = std::clamp(state.ExtraRows, 0, UI_SKIRMISH_MAX_SLOTS - state.Rows);
+	state.Rows += state.ExtraRows;
 
 	for (int row = 0; row < UI_SKIRMISH_MAX_SLOTS; row++) {
 		UISkirmishSlot & slot = state.Slots[row];
@@ -195,6 +209,13 @@ void UISkirmishPresenterClass::Settle_Slots(void)
 		std::string const stock = slot.Color < (int)state.Colors.size() ? state.Colors[slot.Color].Label : std::string();
 		slot.ColorName = UI_Color_Button_Name(stock, slot.Custom);
 		slot.ColorTip = UI_Color_Name(stock, slot.Custom);
+	}
+
+	int const numbered = state.Starts.empty() ? 0 : (int)state.Starts.size() - 1;
+	int const playing = state.Computer_Count() + 1;
+	state.StartNote.clear();
+	if (numbered > 0 && playing > numbered) {
+		state.StartNote = "This map has " + std::to_string(numbered) + " numbered start positions. The other " + std::to_string(playing - numbered) + " players start on open ground.";
 	}
 
 	Settle_Pins();
@@ -352,6 +373,14 @@ void UISkirmishPresenterClass::Execute(UIIntent const & intent)
 			Service.Settle_Lobby(State, true);
 			Settle_Slots();
 		}
+	} else if (intent.Name == "moreseats" || intent.Name == "fewerseats") {
+		if (intent.Name == "fewerseats" && State.ExtraRows > 0) {
+			State.Slots[State.Rows - 1].Kind = UI_SKIRMISH_SLOT_OPEN;
+			State.ExtraRows--;
+		} else if (intent.Name == "moreseats") {
+			State.ExtraRows++;
+		}
+		Settle_Slots();
 	} else if (intent.Name == "handle") {
 		State.Handle = intent.Text;
 	} else if (intent.Name == "slotkind") {
@@ -732,7 +761,9 @@ class UISkirmishViewClass : public UIColorPickViewClass
 				&& live("modetip", &state.ModeTip)
 				&& live("slots", &state.Slots)
 				&& live("rows", &state.Rows)
+				&& live("extrarows", &state.ExtraRows)
 				&& live("notice", &state.Notice)
+				&& live("startnote", &state.StartNote)
 				&& live("mapname", &state.MapName)
 				&& live("bases", &state.Bases)
 				&& live("crates", &state.Crates)
