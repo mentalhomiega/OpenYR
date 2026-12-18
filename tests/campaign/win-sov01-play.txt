@@ -3,7 +3,7 @@
 ; Part 2: the landing party is joined by 44 Rhino tanks (grantunit stands in for the army a player would not otherwise have) and attack-moves onto the four Prism towers of the Time Machine.
 ; Part 3: the tanks escort the Soviet engineers, which capture the tech power plants one at a time until the power is full. The Time Machine takes the force to the Jurassic, then to San Francisco.
 ; Part 4: the army walks into the Soviet base, four granted Dreadnoughts (the Naval Yard's ships) shell the Psychic Dominator on Yuri's island, and the win follows.
-; What stays forced: the army and the Dreadnoughts are granted; everything else is orders. The 4 plants D, E, F and C are enough for POWER_FULL; the other two are not needed.
+; What stays forced: the army and the Dreadnoughts are granted; the captured plants are set to full health (hurt), and Engineers are granted to take back a plant the Arabs recaptured, standing in for a repair crew and a second Engineer party; everything else is orders. The shielded Engineers (forceshield) stand in for an escort that keeps them alive. The army clears the Allied tanks that gather at the plants. The 4 plants D, E, F and C are enough for POWER_FULL; the other two are not needed.
 ; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-sov01-play.txt -Campaign -Map SOV01UMD.MAP -Width 800 -Height 600 -Seconds 3000 -Filter "AUTOTEST +(sprung|win|game over)|Exception"
 ; The ui lines click through the briefing page; the mission needs a window of at least 800x600.
 ui briefing
@@ -37,6 +37,12 @@ ui briefing
 0 waitgone GTGCAN 74 97 3 300
 0 strikeobj GTGCAN 74 97 3 all
 0 waitgone GTGCAN 74 97 3 300
+0 strikeobj DEST 66 88 12 all
+0 waitgone DEST 66 88 12 300
+0 strikeobj DEST 66 88 12 all
+0 waitgone DEST 66 88 12 300
+0 strikeobj DEST 66 88 12 all
+0 waitgone DEST 66 88 12 300
 0 waittrigger 0B752F3C 300
 0 waittrigger 0B92C6AC 600
 1001 grantunit HTNK 70 68
@@ -124,6 +130,7 @@ ui briefing
 1 move DOG 114 111
 1 move SAPC 114 111
 300 move SENGINEER 114 111
+301 forceshield SENGINEER 1500
 0 waitcell HTNK 114 111 8 1200
 0 waitcell SENGINEER 114 111 8 600
 1 capture SENGINEER 112 113
@@ -136,6 +143,7 @@ ui briefing
 1 move DOG 130 114
 1 move SAPC 130 114
 300 move SENGINEER 130 114
+301 forceshield SENGINEER 1500
 0 waitcell HTNK 130 114 8 1200
 0 waitcell SENGINEER 130 114 8 600
 1 capture SENGINEER 128 116
@@ -148,6 +156,7 @@ ui briefing
 1 move DOG 121 84
 1 move SAPC 121 84
 300 move SENGINEER 121 84
+301 forceshield SENGINEER 1500
 0 waitcell HTNK 121 84 8 1200
 0 waitcell SENGINEER 121 84 8 600
 1 capture SENGINEER 119 82
@@ -160,10 +169,33 @@ ui briefing
 1 move DOG 93 114
 1 move SAPC 93 114
 300 move SENGINEER 93 114
+301 forceshield SENGINEER 1500
 0 waitcell HTNK 93 114 8 1200
 0 waitcell SENGINEER 93 114 8 600
 1 capture SENGINEER 91 116
 0 waitowns player GAPOWRC 1 1200
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
+0 strikeobj MTNK 113 113 8 land HTNK
+0 waitgone MTNK 113 113 8 900
+0 strikeobj MTNK 113 113 8 land HTNK
+0 waitgone MTNK 113 113 8 600
+0 strikeobj MTNK 128 116 8 land HTNK
+0 waitgone MTNK 128 116 8 900
+0 strikeobj MTNK 128 116 8 land HTNK
+0 waitgone MTNK 128 116 8 600
+1 grantunit SENGINEER 126 118
+1 capture SENGINEER 128 116 1
+0 waitowns player GAPOWRE 1 400
+1 grantunit SENGINEER 117 84
+1 capture SENGINEER 119 82 1
+0 waitowns player GAPOWRF 1 400
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
 0 waittrigger 0BDE024C 600
 0 waittrigger 09040ADC 5000
 101 move HTNK 101 110
