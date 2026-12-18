@@ -6,7 +6,8 @@
 ; does) and a dug-in GI shoots from beyond a GI's range, so a stream of GIs walking past them is shot down. The east pair (54,49) goes first because the
 ; walk to the rest passes it, then the ones at 42,51, 42,55 and 42,59. Then the Construction Yard (attack E1, twelve orders 400 frames apart, as about
 ; seven GIs are left and Red repairs it) and each building that is left (strikeobj).
-; Expected: "AUTOTEST game over frame 49306: won".
+; One Red GI gathers at the base and shoots the Construction Yard from frame 7600 on; the first GIs are ordered onto it six times (strikeobj at 46,32).
+; Expected: "AUTOTEST game over frame 49066: won".
 ; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-trn02.txt -Campaign -Map TRN02T.MAP -Mods tests/autotest/ra2-campaigns -Width 800 -Height 600 -Seconds 900 -Filter "AUTOTEST +(sprung|win|game over|wait)|Exception"
 ; The ui briefing step clicks through the briefing page, waiting for it to show; the mission needs a window of at least 800x600.
 ui briefing
@@ -56,6 +57,12 @@ ui briefing
 6509 produce E1
 6510 produce E1
 6511 produce E1
+7000 strikeobj E1 46 32 8 all
+7250 strikeobj E1 46 32 8 all
+7500 strikeobj E1 46 32 8 all
+7750 strikeobj E1 46 32 8 all
+8000 strikeobj E1 46 32 8 all
+8250 strikeobj E1 46 32 8 all
 9500 produce E1
 9501 produce E1
 9502 produce E1
