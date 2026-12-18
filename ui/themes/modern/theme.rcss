@@ -2042,8 +2042,8 @@ body.dlg-gameopt #reveal
 body.dlg-gameopt.match #reveal
 {
 	width: 720dp;
-	height: 428dp;
-	margin-top: -214dp;
+	height: 456dp;
+	margin-top: -228dp;
 }
 
 body.dlg-gameopt #content > #report
@@ -2083,11 +2083,14 @@ body.dlg-gameopt.match #content > #players
 	left: 364dp;
 	top: 66dp;
 	width: 324dp;
+	max-height: 384dp;
+	overflow-y: auto;
 }
 
 body.dlg-gameopt.internet #content > #players
 {
 	top: 142dp;
+	max-height: 308dp;
 }
 
 body.dlg-gameopt #players .heading
@@ -2967,3 +2970,27 @@ button.preset.wraps, button.preset.wraps:active
 	margin-left: var(--gap-3);
 	margin-right: 0;
 }
+
+/* More than eight players: the seats run down two columns of eight and the box grows to hold them. */
+body.dlg-reconnect.many #reveal { height: 564dp; margin-top: -282dp; }
+body.dlg-reconnect.many #seats { height: 564dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(1) { left: 32dp; top: 24dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(2) { left: 32dp; top: 64dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(3) { left: 32dp; top: 104dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(4) { left: 32dp; top: 144dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(5) { left: 32dp; top: 184dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(6) { left: 32dp; top: 224dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(7) { left: 32dp; top: 264dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(8) { left: 32dp; top: 304dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(9) { left: 304dp; top: 24dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(10) { left: 304dp; top: 64dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(11) { left: 304dp; top: 104dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(12) { left: 304dp; top: 144dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(13) { left: 304dp; top: 184dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(14) { left: 304dp; top: 224dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(15) { left: 304dp; top: 264dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(16) { left: 304dp; top: 304dp; }
+body.dlg-reconnect.many #timeremaining { top: 344dp; }
+body.dlg-reconnect.many #messages { top: 372dp; }
+body.dlg-reconnect.many #cancel { top: 508dp; }
+

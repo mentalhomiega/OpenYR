@@ -638,7 +638,7 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 			Sync_Shared();
 			Dirty({"host", "side", "sidetip", "teams", "team", "starts", "start", "colorname", "colortip", "colorstyle",
 				"mapname", "bases", "crates", "shortgame", "allies", "truce", "fog", "bridges", "engineer",
-				"redeploy", "speed", "seatrow", "seatnote", "extraseats", "canaddseat", "canremoveseat", "aiplayers", "ailevel", "ailocked", "sides", "units", "tech", "credits", "canaccept", "cango",
+				"redeploy", "speed", "seatrow", "seatnote", "extraseats", "canaddseat", "canremoveseat", "aiplayersmax", "aiplayers", "ailevel", "ailocked", "sides", "units", "tech", "credits", "canaccept", "cango",
 				"declared", "modes", "mode", "modetip", "settingrows", "pins"});
 			Dirty_Color_Picker(Model);
 

@@ -1,0 +1,24 @@
+; The guest half of lan-guest-16-host.txt. Joins Hosty's LAN game, shows the seats and the open-ground note a guest sees, and presses Accept.
+; Start it about 25 seconds after the host, from a second build folder (-Build agent1250, a copy of agent125).
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent1250 -Script src-agent125/tests/autotest/lan-guest-16-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST text|lan16|Exception"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1 (see above).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Guesty
+ui wait 22000
+ui choose Hosty's Game
+ui wait 800
+ui press Join
+ui waitfor accept 30
+ui wait 26000
+ui text #seatnote
+ui shot guest16-lobby
+ui press Accept
+ui wait 2500
+
+300 log lan16 frame 300
+900 quit

@@ -99,3 +99,27 @@
 }
 
 #cancel { left: 33dp; top: 316dp; width: 442dp; }
+
+/* More than eight players: the seats run down two columns of eight and the rest of the box moves down. */
+body.many #reveal { height: 475dp; margin-top: -237dp; }
+body.many #seats { height: 475dp; }
+body.many #seats > .seat:nth-child(1) { left: 33dp; top: 19dp; }
+body.many #seats > .seat:nth-child(2) { left: 33dp; top: 48dp; }
+body.many #seats > .seat:nth-child(3) { left: 33dp; top: 78dp; }
+body.many #seats > .seat:nth-child(4) { left: 33dp; top: 107dp; }
+body.many #seats > .seat:nth-child(5) { left: 33dp; top: 136dp; }
+body.many #seats > .seat:nth-child(6) { left: 33dp; top: 166dp; }
+body.many #seats > .seat:nth-child(7) { left: 33dp; top: 195dp; }
+body.many #seats > .seat:nth-child(8) { left: 33dp; top: 224dp; }
+body.many #seats > .seat:nth-child(9) { left: 262dp; top: 19dp; }
+body.many #seats > .seat:nth-child(10) { left: 262dp; top: 48dp; }
+body.many #seats > .seat:nth-child(11) { left: 262dp; top: 78dp; }
+body.many #seats > .seat:nth-child(12) { left: 262dp; top: 107dp; }
+body.many #seats > .seat:nth-child(13) { left: 262dp; top: 136dp; }
+body.many #seats > .seat:nth-child(14) { left: 262dp; top: 166dp; }
+body.many #seats > .seat:nth-child(15) { left: 262dp; top: 195dp; }
+body.many #seats > .seat:nth-child(16) { left: 262dp; top: 224dp; }
+body.many #timeremaining { top: 260dp; }
+body.many #messages { top: 284dp; }
+body.many #cancel { top: 433dp; }
+

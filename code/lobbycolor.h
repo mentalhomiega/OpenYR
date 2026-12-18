@@ -21,6 +21,9 @@
 
 int Lobby_Color_Count(void);
 
+// Offers all sixteen colors to a launch file that seats more people than a CnCNet room holds; a LAN game always offers them.
+void Lobby_Colors_Widen(bool wide);
+
 // The colors a match seats: more than the lobby offers in a skirmish.
 int Match_Color_Count(void);
 

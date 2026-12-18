@@ -125,6 +125,25 @@ int Lit_Scheme(std::string const & name)
 }
 
 
+namespace {
+
+bool WideLaunch = false;
+
+// A LAN game holds up to 16 people, who need a color each, so its lobby offers all sixteen.
+bool Offers_All_Colors(void)
+{
+	return(WideLaunch || Session.Type == GAME_IPX);
+}
+
+}
+
+
+void Lobby_Colors_Widen(bool wide)
+{
+	WideLaunch = wide;
+}
+
+
 /// <summary>
 /// Gives the number of colors the lobbies offer: the eight stock colors, or the count the UI
 /// file's [Colors] section sets, from 8 to 16.
@@ -134,6 +153,9 @@ int Lobby_Color_Count(void)
 	int count = std::clamp(UIControls.LobbyColorCount, (int)PLAYER_COLOR_SEATS, (int)PLAYER_COLOR_LISTED_MAX);
 	if (!Mod_Colors().empty()) {
 		count = std::clamp((int)Mod_Colors().size(), (int)PLAYER_COLOR_SEATS, (int)PLAYER_COLOR_LISTED_MAX);
+	}
+	if (Offers_All_Colors()) {
+		count = PLAYER_COLOR_LISTED_MAX;
 	}
 	NetGlobal::Set_Color_Limit(count);
 	return(count);
@@ -222,8 +244,8 @@ int Lobby_Color_Scheme(int index)
 	if (slot.Scheme.empty() && index < (int)Mod_Colors().size()) {
 		return(Mod_Color_Scheme(index));
 	}
-	// A skirmish seats up to sixteen, so a default extra color is drawn in its own swatch: the rules' schemes repeat the stock ones.
-	if (slot.Scheme.empty() && index >= PLAYER_COLOR_SEATS && index >= (int)Mod_Colors().size() && Session.Type == GAME_SKIRMISH) {
+	// A skirmish or LAN game seats up to sixteen, so a default extra color is drawn in its own swatch: the rules' schemes repeat the stock ones.
+	if (slot.Scheme.empty() && index >= PLAYER_COLOR_SEATS && index >= (int)Mod_Colors().size() && (Session.Type == GAME_SKIRMISH || Offers_All_Colors())) {
 		return(Custom_Color_Scheme_Index(Player_Color_From_RGB(Lobby_Color_RGB(index))));
 	}
 	std::string const & name = !slot.Scheme.empty() ? slot.Scheme : std::string(index >= PLAYER_COLOR_SEATS ? EXTRA_COLORS[index - PLAYER_COLOR_SEATS].Scheme : "");

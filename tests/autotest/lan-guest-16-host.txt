@@ -1,0 +1,36 @@
+; The host half of lan-guest-16-guest.txt: hosts a LAN game named Hosty on a two-start map, adds seats and 12 computer players, waits for the
+; guest to join and accept, and presses Go! for a match of 13 players (two people). Run both halves at once (see the guest script).
+; Expected: the guest's lobby shows the host's computer players and the open-ground note; both copies log "lan16 frame 300" from inside the match.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/lan-guest-16-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Filter "lan16|LAN seats|Exception"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1 (see above).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Hosty
+ui wait 500
+ui click new
+ui waitfor color-pick 60
+ui wait 500
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui wait 800
+ui set aiplayers 11
+ui wait 70000
+ui shot host-guest-accepted
+ui click go
+ui wait 1500
+
+300 log lan16 frame 300
+900 quit

@@ -66,6 +66,7 @@ class UIReconnectViewClass : public UIRmlViewClass
 			if (document == nullptr) {
 				return;
 			}
+			document->SetClass("many", Data.State.Players.size() > 8);
 
 			for (std::size_t index = 0; index < Data.State.Players.size(); index++) {
 				UIReconnectPlayer const & player = Data.State.Players[index];

@@ -304,9 +304,16 @@ class UINetLobbyEngineServiceClass : public UINetLobbyServiceClass
 
 
 // The start positions of the host's map, or -1 when they are not known without reading the generated map again.
+// A guest's own scenario index is not the host's choice, so the map is found by the file name the host announced.
 static int Map_Start_Count(void)
 {
-	int const index = Session.Options.ScenarioIndex;
+	int index = Session.Options.ScenarioIndex;
+	for (int each = 0; each < Session.Scenarios.Count() && Session.ScenarioFileName[0] != '\0'; each++) {
+		if (stricmp(Session.Scenarios[each]->Get_Filename(), Session.ScenarioFileName) == 0) {
+			index = each;
+			break;
+		}
+	}
 	if (index < 0 || index >= Session.Scenarios.Count() || stricmp(Session.Scenarios[index]->Get_Filename(), RANDOM_MAP_FILE_NAME) == 0) {
 		return(-1);
 	}

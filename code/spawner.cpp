@@ -971,6 +971,7 @@ bool Spawner_Prepare(bool & gameloaded)
 	} else {
 		SpawnMode = Spawner_Resolve_Mode("the match");
 
+		Lobby_Colors_Widen(SpawnConfig.HumanCount > MAX_CNCNET_PLAYERS);
 		std::string fault;
 		if (!SpawnConfig.Is_Playable(HouseTypes.Count(), Lobby_Color_Count(), fault)) {
 			return(Spawner_Refuse("%s", fault.c_str()));
