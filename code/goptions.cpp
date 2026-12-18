@@ -40,6 +40,7 @@
 #include "_xmouse.h"
 #include "data.h"
 #include "language/language.h"
+#include "report/reportsend.h"
 #include "restate.h"
 #include "scenario.h"
 #include "ui/screens/abort/uiabort.h"
@@ -63,6 +64,10 @@ void Game_Options_Dialog(void)
 	switch (choice) {
 		case UI_GAME_OPTIONS_CONTROLS:
 			SpecialDialog = SDLG_SETTINGS;
+			break;
+
+		case UI_GAME_OPTIONS_REPORT:
+			Report_Save_For_Player();
 			break;
 
 		case UI_GAME_OPTIONS_ABORT:

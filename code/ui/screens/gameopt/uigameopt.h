@@ -26,6 +26,7 @@ enum UIGameOptionsChoice
 	UI_GAME_OPTIONS_SAVE,
 	UI_GAME_OPTIONS_LOAD,
 	UI_GAME_OPTIONS_DELETE,
+	UI_GAME_OPTIONS_REPORT,
 	UI_GAME_OPTIONS_ABORT,
 };
 
@@ -38,9 +39,20 @@ class UIGameOptionsServiceClass
 	public:
 		virtual ~UIGameOptionsServiceClass(void) = default;
 		virtual void Read(UIGameOptionsState & state) = 0;
+
+		// Brings the players and the connection up to date in a network match; nothing else in the state changes.
+		virtual void Read_Match(UIGameOptionsState &) {}
 		virtual void Save(void) = 0;
 		virtual void Delete(void) = 0;
 		virtual bool Load(void) = 0;
+};
+
+
+struct UIGameOptionsPlayer
+{
+	std::string Name;
+	std::string Status;
+	std::string ChipStyle;
 };
 
 
@@ -52,6 +64,10 @@ struct UIGameOptionsState
 	bool LoadEnabled = true;
 	bool SaveEnabled = true;
 	bool DeleteEnabled = true;
+	std::string AbortCaption = "Abort Mission";
+	std::string ResumeCaption = "Resume Mission";
+
+	std::vector<UIGameOptionsPlayer> Players;
 
 	int Speed = 0;
 	std::vector<std::string> SpeedNames;

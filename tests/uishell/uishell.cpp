@@ -3540,7 +3540,7 @@ void Test_Display_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 		Check(Fixture_Row(presenter.State, "GraphicsQuality")->Value == 3, "ticking the vehicle switch by hand makes the graphics quality read Custom");
 		Drive(presenter, "ok");
 		long const applied = std::count_if(service.Calls.begin(), service.Calls.end(), [](std::string const & call) { return(call.rfind("declared settings", 0) == 0); });
-		Check(applied == 1 && std::find(service.Calls.begin(), service.Calls.end(), "declared settings 11000000000") != service.Calls.end(), "accepting applies the declared switches together");
+		Check(applied == 1 && std::find(service.Calls.begin(), service.Calls.end(), "declared settings 110000000000") != service.Calls.end(), "accepting applies the declared switches together");
 
 		view->Release();
 		context.Update();
@@ -3985,7 +3985,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 
 		// The Advanced rows are skipped while the fold is closed.
 		char const * const order[] = {
-			"graphics-quality", "advanced", "perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "original-game-font", "glyph-fallback", "filter", "integer-scaling", "framerate", "stretch", "modern-interface", "sidebar-rows", "sidebar-opacity", "classic-menus",
+			"graphics-quality", "advanced", "perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "live-menu-background", "original-game-font", "glyph-fallback", "filter", "integer-scaling", "framerate", "stretch", "modern-interface", "sidebar-rows", "sidebar-opacity", "classic-menus",
 			"bitmap-font", "hdr", "highlights", "paper-white", "peak-brightness", "brightness", "gamma", "renderer",
 			"footer-reset", "footer-cancel", "footer-ok"
 		};
@@ -4008,7 +4008,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 		Check(Fixture_Row(presenter.State, "Advanced")->Value == 1, "Enter on the Advanced button opens it");
 		char const * const open_order[] = {
 			"gpu-render", "gpu-voxels", "gpu-voxel-smooth", "gpu-voxel-subpixel", "gpu-voxel-scale", "steady-voxel-placement", "shadow-stacking",
-			"perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "original-game-font", "glyph-fallback", "filter"
+			"perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "live-menu-background", "original-game-font", "glyph-fallback", "filter"
 		};
 		in_order = true;
 		for (char const * id : open_order) {
@@ -6009,6 +6009,50 @@ void Test_Game_Options_Screen(Rml::Context & context, CountingSystemInterfaceCla
 	Check(!presenter.State.LoadEnabled && load != nullptr && erase != nullptr && load->IsClassSet("disabled") && erase->IsClassSet("disabled"), "a delete that leaves no saves takes the presses away on the same pass");
 
 	view->Release();
+	context.Update();
+
+	// The menu of an internet match: a button must never reach into the next one, and no text of the second column into the first.
+	class MatchServiceClass : public RecordingGameOptionsServiceClass
+	{
+		public:
+			virtual void Read_Match(UIGameOptionsState & state) override { state.Players = { {"Host", "You", "background-color: #ff0000"}, {"Guest", "48 ms", "background-color: #0000ff"} }; }
+	};
+	MatchServiceClass match_service;
+	UIGameOptionsState match;
+	match.Solo = false;
+	match.Internet = true;
+	match.SpeedNames = { "Slowest", "Fastest" };
+	match.ConnectionName = "Fast (auto)";
+	match.AbortCaption = "Leave Match";
+	match.ResumeCaption = "Resume Match";
+	UIGameOptionsPresenterClass match_presenter(match_service, match);
+	std::unique_ptr<UIViewClass> match_view = UI_Game_Options_View(match_presenter);
+	Check(Rml(*match_view).Prepare(context), "the match menu prepares against the test context");
+	match_view->Show(true);
+	match_presenter.State.Speed = 1;
+	match_presenter.Refresh();
+	match_view->Sync();
+	context.Update();
+	context.Render();
+	Check(system.Problems == problems, "the match menu raises no RmlUi warning or error");
+	Check(match_presenter.State.Players.size() == 2 && match_presenter.State.Speed == 1, "a refresh brings the players and keeps the picked game speed");
+
+	Rml::ElementDocument * match_document = Rml(*match_view).Document();
+	float bottom = 0.0f;
+	bool apart = match_document != nullptr;
+	for (char const * id : {"controls", "load", "save", "report", "abort", "resume"}) {
+		Rml::Element * button = match_document != nullptr ? match_document->GetElementById(id) : nullptr;
+		if (button != nullptr && !button->IsVisible()) {
+			continue;		// The classic style has no report button.
+		}
+		apart = apart && button != nullptr && button->GetAbsoluteOffset(Rml::BoxArea::Border).y >= bottom;
+		if (button != nullptr) {
+			bottom = button->GetAbsoluteOffset(Rml::BoxArea::Border).y + button->GetBox().GetSize(Rml::BoxArea::Border).y;
+		}
+	}
+	Check(apart, "the match menu's buttons do not overlap");
+
+	match_view->Release();
 	context.Update();
 }
 

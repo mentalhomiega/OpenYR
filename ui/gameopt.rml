@@ -13,15 +13,21 @@
 	<link type="text/template" href="dialog.rml"/>
 	<link type="text/rcss" href="gameopt.rcss"/>
 </head>
-<body class="dlg dlg-gameopt" template="dialog" data-model="gameopt" data-class-solo="solo" data-class-internet="internet" data-class-flat="!internet">
+<body class="dlg dlg-gameopt" template="dialog" data-model="gameopt" data-class-solo="solo" data-class-match="!solo" data-class-internet="internet">
 	<p id="title">Game Options</p>
 	<button id="controls" class="big" data-event-click="queue('controls')">Game Controls</button>
 	<button id="briefing" class="big" data-if="solo" data-class-disabled="!briefingenabled" data-event-click="queue('briefing')">Restate Briefing</button>
 	<button id="load" class="big" data-if="solo || internet" data-class-disabled="!loadenabled" data-event-click="queue('load')">Load Game</button>
 	<button id="save" class="big" data-if="solo || internet" data-class-disabled="!saveenabled" data-event-click="queue('save')">Save Game</button>
 	<button id="delete" class="big" data-if="solo" data-class-disabled="!deleteenabled" data-event-click="queue('delete')">Delete Game</button>
-	<button id="abort" class="big" data-event-click="queue('abort')">Abort Mission</button>
-	<button id="resume" class="big primary" data-event-click="queue('resume')">Resume Mission</button>
+	<button id="report" class="big" data-event-click="queue('report')">Report a Problem</button>
+	<button id="abort" class="big" data-event-click="queue('abort')">{{abortcaption}}</button>
+	<button id="resume" class="big primary" data-event-click="queue('resume')">{{resumecaption}}</button>
+
+	<div id="players" data-if="!solo">
+		<p class="heading">Players</p>
+		<div class="player" data-for="player : players"><span class="chip" data-attr-style="player.chip"></span><span class="name">{{player.name}}</span><span class="status">{{player.status}}</span></div>
+	</div>
 
 	<div id="timing" class="group" data-if="internet">
 		<div class="rule"><span></span><label>Internet Game Controls</label><span></span></div>

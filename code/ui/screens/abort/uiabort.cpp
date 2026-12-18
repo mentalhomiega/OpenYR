@@ -57,7 +57,9 @@ class UIAbortViewClass : public UIRmlViewClass
 	protected:
 		virtual bool Bind(Rml::DataModelConstructor & model) override
 		{
-			return(model.Bind("restartcaption", &Data.State.RestartCaption)
+			return(model.Bind("question", &Data.State.Question)
+				&& model.Bind("abortcaption", &Data.State.AbortCaption)
+				&& model.Bind("restartcaption", &Data.State.RestartCaption)
 				&& model.Bind("restartenabled", &Data.State.RestartEnabled));
 		}
 
