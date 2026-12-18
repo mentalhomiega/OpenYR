@@ -235,6 +235,21 @@ Copy the form below once for your details, and the issue block once per problem.
 
 ## What changed
 
+- **New in 37:**
+  - Every player in a match needs 37; it does not play with 36.x.
+  - **Skirmish with up to 16 players:**
+    - Add Seat and Remove Seat add or remove players past the ones the map was made for.
+    - Extra players start on open ground, as far from the others as possible. On a small map some may not fit;
+      a message says who sits out.
+    - LAN and online matches still take at most 8 players.
+  - **Installing:**
+    - There is a new setup program in the style of the game, which also repairs and removes OpenYR.
+    - Mods are now installed in the game, on the Mods page of Options, from a folder or a zip. The
+      launcher no longer asks which mod to play.
+  - **Menus:** the classic menus are hidden until we rework them.
+  - **Debug mode:** Ctrl+Shift+C opens a debug console in single-player games, with money, build, damage,
+    super weapon, unit and computer player tools.
+  - **Computer players:** naval transports no longer lead a landing team, as in the original game.
 - **New in 36.4:**
   - This build is experimental: the full regression run is still going, so tell us about anything that looks off.
   - Every player in a match needs 36.4; it does not play with 36.3.
