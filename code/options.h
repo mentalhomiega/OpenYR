@@ -399,6 +399,9 @@ class OptionsClass {
 		// Draws stock art that the original data draws wrongly the way it was meant to look (stockartfixes.h). Read when the rules are read.
 		bool StockArtFixes;
 
+		// Keeps the battlefield drawn behind the in-game menus of a network match, which runs on under them.
+		bool LiveMenuBackground;
+
 		// Runs the graphics device on its own thread; read at startup (docs/RENDER_THREAD.md).
 		bool RenderThread;
 		bool FastestGpu;

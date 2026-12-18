@@ -485,6 +485,17 @@ void Rounding_Test_Set(char const * mode)
 }
 
 
+static void Render_Match_View(void)
+{
+	Update_Fogged_Objects();
+	if (!AgentBridge_Skip_Render()) {
+		std::int64_t const render_start = Monotonic_Nanoseconds();
+		Map.Render();
+		Note_Render_Cost((Monotonic_Nanoseconds() - render_start) / 1e6);
+	}
+}
+
+
 /***********************************************************************************************
  * Main_Loop -- This is the main game loop (as a single loop).                                 *
  *                                                                                             *
@@ -642,14 +653,12 @@ bool Main_Loop(void)
 				Ipx.Store_Stats();
 			}
 			Apply_Pending_View_Zoom();
-			Update_Fogged_Objects();
-			if (!AgentBridge_Skip_Render()) {
-				std::int64_t const render_start = Monotonic_Nanoseconds();
-				Map.Render();
-				Note_Render_Cost((Monotonic_Nanoseconds() - render_start) / 1e6);
-			}
+			Render_Match_View();
 		} else {
 			Hotkey_Reset_Pending();
+			if (Options.LiveMenuBackground && GameInFocus && UIShell.Screen_Shown()) {
+				Render_Match_View();
+			}
 		}
 	}
 
