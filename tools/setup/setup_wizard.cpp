@@ -1359,6 +1359,7 @@ void WizardType::Capture(PageType page)
 	}
 	std::wstring const path = Options.ShotFolder + L"\\" + name + L".png";
 	Make_Folders(Options.ShotFolder);
+	RedrawWindow(Window, nullptr, nullptr, RDW_UPDATENOW | RDW_ALLCHILDREN | RDW_INVALIDATE | RDW_ERASE);
 	if (!uipaint::Save_Window_Png(Window, path, error)) {
 		Log_Line(Options.LogFile, L"Screenshot failed: " + error);
 	}
