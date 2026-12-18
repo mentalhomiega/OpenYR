@@ -1,0 +1,11 @@
+; Mental Omega Allied mission Hamartia (AHAMARTIA): the Paradox Engine at low health. A tester reported a softlock when the Paradox Engine reaches low health, so this plays the Obj3 flight with the engine forced to 20 percent: the red-health tag springs "Paradox Armor", the engine still reaches its waypoint, sets local 65 ("Paradox Escape"), Obj3 ends and Obj4 starts ("19.BattleControlOnline"). Forced: the Obj3 flight is started by its Armada trigger, the Guild1 alliance triggers run (the Paradox's house is allied with the AI houses that would shoot it), and the engine is set to 20 percent while it flies.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-hamartia-obj3.txt -Mods MentalOmega -Map AHAMARTIA.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|waittrigger"
+1 triggerlog 1
+300 runtrigger 01004158
+300 runtrigger 01004160
+300 runtrigger 01003756
+1500 hurtany STARDUSTC 20
+1500 waittrigger 01003875 600
+1500 waittrigger 01003806 600
+1500 waittrigger 01000866 6000
+6000 quit
