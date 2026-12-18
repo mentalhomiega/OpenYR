@@ -681,7 +681,6 @@ void OptionsClass::Load_Settings(void)
 	ToolTips = ConfigINI.Get_Bool("Options", "ToolTips", ToolTips);
 	DebugString("ToolTips are %s\n", On_Off(ToolTips));
 
-	DebugMode = ConfigINI.Get_Bool("Options", "DebugMode", DebugMode);
 	DebugString("DebugMode is %s\n", On_Off(DebugMode));
 
 	char playercolors[32];
@@ -796,15 +795,17 @@ void OptionsClass::Load_Settings(void)
 
 
 /// <summary>
-/// Reads the menu style from the settings file. Startup calls it before the menus are made,
+/// Reads Debug mode and the menu style from the settings file. Startup calls it before the menus are made,
 /// since the style decides their scale.
 /// </summary>
 void OptionsClass::Load_Menu_Style(void)
 {
+	DebugMode = ConfigINI.Get_Bool("Options", "DebugMode", DebugMode);
+
 	char menustyle[32];
 	ConfigINI.Get_String("Options", "MenuStyle", "Modern", menustyle, sizeof(menustyle));
 	// The classic screens wait for a rework, so only Debug mode and the scripted tests show them.
-	IsClassicMenus = stricmp(menustyle, "Classic") == 0 && (ConfigINI.Get_Bool("Options", "DebugMode", false) || AutoTest_Active());
+	IsClassicMenus = stricmp(menustyle, "Classic") == 0 && (DebugMode || AutoTest_Active());
 
 	// The name of a tint a mod adds may not be known yet, so it is kept as written and found when the menus are drawn.
 	MenuTheme = ConfigINI.Get_String("Options", "MenuTheme", "Random");

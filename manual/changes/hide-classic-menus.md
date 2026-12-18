@@ -1,11 +1,12 @@
 ---
 title: Hide the classic menus
-category: change
+category: feature
 release: 0.2.0
 targets:
   - type: key
     id: MenuStyle
     scope: client-settings
+    effect: changed
 credit: [MentalHomiega]
 ---
 
