@@ -22,7 +22,7 @@ set_target_properties(OpenYRLauncherCore PROPERTIES FOLDER "Tools")
 
 # The file-level update: the file list, the patch zip and the swap with rollback. It uses the setup's
 # install record and file helpers and miniz (from bimg, as the engine does) to read deflated patch zips.
-# The engine does not link it, so miniz's symbols stay out of OpenYRGame.exe.
+# The engine links it for the Mods page and takes miniz and reportupload.cpp from its own sources.
 add_library(OpenYRLauncherPatch STATIC
     launcher_patch.cpp
     # The game's report zip and note, which the install-log report reuses. It needs only miniz and headers.
@@ -40,7 +40,8 @@ set_property(TARGET OpenYRLauncherPatch PROPERTY MSVC_RUNTIME_LIBRARY "MultiThre
 set_target_properties(OpenYRLauncherPatch PROPERTIES FOLDER "Tools")
 
 # The launcher's Windows work (WinHTTP download, SHA-256, dialogs), a library so the tests can run the real download.
-add_library(OpenYRLauncherSystem STATIC launcher_system.cpp)
+# launcher_dialogs.cpp needs the common controls of the launcher's manifest, so the game must not call it.
+add_library(OpenYRLauncherSystem STATIC launcher_system.cpp launcher_dialogs.cpp)
 target_include_directories(OpenYRLauncherSystem PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(OpenYRLauncherSystem PUBLIC cxx_std_20)
 target_link_libraries(OpenYRLauncherSystem PUBLIC OpenYRLauncherCore OpenYRSetupCore comctl32 winhttp bcrypt user32 gdi32 shell32 advapi32)

@@ -88,6 +88,9 @@ bool Make_Update_Folder(std::wstring & folder, std::wstring & error);
 // Starts a command line in a folder. The process handle is returned in info and must be closed.
 bool Start_Process(std::wstring const & command_line, std::wstring const & folder, DWORD flags, PROCESS_INFORMATION & info, std::wstring & error);
 
+// Handles the window messages that are waiting.
+void Pump_Messages(void);
+
 // Waits for a process while keeping the window responsive. False on timeout; code is the exit code.
 bool Wait_For_Process(HANDLE process, DWORD timeout_ms, DWORD & code);
 
