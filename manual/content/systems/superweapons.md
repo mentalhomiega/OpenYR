@@ -812,7 +812,7 @@ An EM pulse granted by the [Add 1-time special weapon](/mapping/actions/taction-
 
 A `Type=GenericWarhead` weapon detonates [`SW.Warhead=`](/keys/sw.warhead/) on the target cell for [`SW.Damage=`](/keys/sw.damage/), as a bullet's impact would. Everything in the warhead's spread takes damage, credited to the firing house. The warhead's explosion animation plays, and the map takes the warhead's lighting when the warhead is [`Bright=yes`](/keys/bright/).
 
-A weapon with no `SW.Warhead=`, or with `SW.Damage=` of 0 or less, does nothing when fired. Other behaviors read these two keys in their own ways, and each key's page lists them.
+A weapon with no `SW.Warhead=` does nothing when fired. With `SW.Damage=` of 0 or less, the warhead's attached effects still apply, but no explosion animation or lighting is shown. Other behaviors read these two keys in their own ways, and each key's page lists them.
 
 ### Unit delivery
 

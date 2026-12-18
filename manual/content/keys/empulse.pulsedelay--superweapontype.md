@@ -1,14 +1,14 @@
 ---
 key: EMPulse.PulseDelay
 scope: superweapontype
-summary: "Reads how long a cannon waits before it fires; it has no effect yet."
+summary: "Sets how many frames a cannon waits before it fires."
 see_also: ["system:superweapons"]
 when_omitted:
   kind: value
   value: "32"
 ---
 
-The value is stored. Cannons keep the stock delay.
+The wait starts once the cannon faces the target and its [charge animation](/keys/empulse.pulseball/) starts. A value below 1 waits one frame.
 
 ```ini title="rulesmd.ini"
 [MySpecial] ; example SuperWeaponType

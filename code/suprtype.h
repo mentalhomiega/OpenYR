@@ -65,6 +65,10 @@ class SuperWeaponTypeClass : public AbstractTypeClass
 		bool Is_Inhibited_At(HouseClass const * house, Cell const & cell) const;
 		bool Has_Designator_At(HouseClass const * house, Cell const & cell) const;
 
+		// Does a structure of this type fire this EM pulse? EMPulse.Cannons decides when it lists any. Otherwise the cannons
+		// that grant the weapon fire it, or every cannon when no cannon grants it.
+		bool Fires_From(BuildingTypeClass const * type) const;
+
 		// The cursor for an action while this weapon is being aimed; the stock cursor stands when the weapon names none.
 		MouseType Mouse_For(ActionType action, MouseType stock) const;
 

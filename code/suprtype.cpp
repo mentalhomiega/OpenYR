@@ -592,6 +592,26 @@ SuperWeaponTypeClass * SuperWeaponTypeClass::Find_Or_Make(const char *name)
 }
 
 
+bool SuperWeaponTypeClass::Fires_From(BuildingTypeClass const * type) const
+{
+	if (!type->IsEMPulseCannon) {
+		return(false);
+	}
+	if (Keys.EMPulseCannons.Count() != 0) {
+		return(Keys.Allows_Cannon(type));
+	}
+	if (type->Grants_Super_Weapon(HeapID)) {
+		return(true);
+	}
+	for (int index = 0; index < BuildingTypes.Count(); index++) {
+		if (BuildingTypes[index]->IsEMPulseCannon && BuildingTypes[index]->Grants_Super_Weapon(HeapID)) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
 /// <summary>
 /// Determines the action to perform when this super weapon is aimed at a target.
 /// Most super weapons simply report the action their rules entry names. The EM pulse is
@@ -633,7 +653,7 @@ ActionType SuperWeaponTypeClass::Stock_Action(Cell const & cell, ObjectClass * o
 
 	for (int i = 0; i < Buildings.Count(); i++) {
 		BuildingClass * building = Buildings[i];
-		if (building->Class->IsEMPulseCannon && building->House == PlayerPtr && building->Is_Powered_On() && Keys.Allows_Cannon(building->Class)) {
+		if (building->Class->IsEMPulseCannon && building->House == PlayerPtr && building->Is_Powered_On() && Fires_From(building->Class)) {
 			if (building->Distance(target) < mindist) {
 				mindist = building->Distance(target);
 				cannon = building;

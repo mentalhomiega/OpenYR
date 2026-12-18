@@ -7379,10 +7379,12 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 			DONE
 		};
 
+		Cell const pulse_target = EMPulseTarget != CELL_NONE ? EMPulseTarget : House->EMPDest;
+
 		switch (Status) {
 			case INITIAL: {
-					DirType aim_direction = Aim_Direction(&Map[House->EMPDest]);
-					DirType barrel_pitch = Barrel_Pitch(&Map[House->EMPDest]);
+					DirType aim_direction = Aim_Direction(&Map[pulse_target]);
+					DirType barrel_pitch = Barrel_Pitch(&Map[pulse_target]);
 
 					if (DIR_MIN < (PrimaryFacing.Current() - aim_direction)) {
 						PrimaryFacing.Set_Desired(aim_direction);
@@ -7396,25 +7398,32 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 				}
 				return(1);
 
-			case EM_PULSE:
-				// A mod that defines no PULSBALL animation gets no charge-up effect.
-				if (Anim_From_Name("PULSBALL") != ANIM_NONE) {
-					new AnimClass(AnimTypes[Anim_From_Name("PULSBALL")], Turret_Coord(0));
+			case EM_PULSE: {
+					// EMPulse.PulseBall and EMPulse.PulseDelay; a mod without a PULSBALL animation gets no charge-up effect by default.
+					SuperWeaponTypeClass const * launched = LastSuperWeaponIndex != -1 ? SuperWeaponTypes[LastSuperWeaponIndex] : NULL;
+					bool const keyed = launched != NULL && launched->Type == SUPER_EM_PULSE;
+					AnimTypeClass const * ball = keyed ? launched->Keys.EMPulsePulseBall : NULL;
+					if (ball == NULL && !(keyed && launched->Keys.EMPulseNoPulseBall) && Anim_From_Name("PULSBALL") != ANIM_NONE) {
+						ball = AnimTypes[Anim_From_Name("PULSBALL")];
+					}
+					if (ball != NULL) {
+						new AnimClass(ball, Turret_Coord(0));
+					}
+					Status = FIRE;
+					return(keyed ? std::max(1, launched->Keys.EMPulsePulseDelay) : 32);
 				}
-				Status = FIRE;
-				return(32);
 
 			case FIRE: {
 					WeaponTypeClass const * weap = PrimaryWeapon;
-					CellClass * targ = &Map[House->EMPDest];
-					CellClass * targ2 = &Map[House->EMPDest];
+					CellClass * targ = &Map[pulse_target];
+					CellClass * targ2 = &Map[pulse_target];
 
-					if (!Debug_Map && House->EMPDest != CELL_NONE) {
+					if (!Debug_Map && pulse_target != CELL_NONE) {
 						BarrelPitch.Set_Desired(Barrel_Pitch(targ));
 
 						Coord fire = Turret_Coord(0);
-						Map.Get_Height_GL(House->EMPDest); /// result discarded
-						DirType yaw = ::Direction(fire, House->EMPDest.As_Coord());
+						Map.Get_Height_GL(pulse_target); /// result discarded
+						DirType yaw = ::Direction(fire, pulse_target.As_Coord());
 						MPHType speed = Calculate_Projectile_Speed(Distance(targ), Rule->Gravity);
 
 						BulletClass * bullet = Create_Bullet(weap->Bullet, targ, this, weap->Attack, weap->WarheadPtr, 3 * speed / 4, weap->IsBright);
