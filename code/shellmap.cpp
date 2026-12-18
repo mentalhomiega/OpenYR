@@ -245,7 +245,7 @@ MapLayout Map_Layout(char const * file)
 
 		// A waypoint is the cell's Y * 1000 + X. The cell's pixel is the isometric projection of it.
 		std::vector<Point2D> spots;
-		for (int number = 0; number < MAX_PLAYERS; number++) {
+		for (int number = 0; number < DEFAULT_START_WAYPOINTS; number++) {
 			char key[16];
 			std::snprintf(key, sizeof(key), "%d", number);
 			int const value = ini.Get_Int("Waypoints", key, -1);

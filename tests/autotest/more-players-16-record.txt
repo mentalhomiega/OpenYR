@@ -1,0 +1,5 @@
+; Records a short 16-house skirmish for more-players-16-replay.txt to play back. Run it first with the build under test.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/more-players-16-record.txt -Map XMP04T8.MAP -AIPlayers 15 -Width 800 -Height 600 -Seconds 100 -Uncapped -Filter "AUTOTEST   statecrc|Exception"
+0 recordreplay more16.rep
+5 statecrc 5
+300 quit

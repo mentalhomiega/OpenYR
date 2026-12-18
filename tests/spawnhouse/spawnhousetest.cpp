@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstring>
 
+#include "playerlimits.h"
 #include "spawnhouse.h"
 
 namespace {
@@ -119,6 +120,17 @@ int main(void)
 		Check(Spawn_House_Type(-1) == HOUSE_NONE && Spawn_House_Type(SPAWN_HOUSE_COUNT) == HOUSE_NONE &&
 			Spawn_House_Name(-1) == nullptr && Spawn_House_Name(SPAWN_HOUSE_COUNT) == nullptr,
 			"a start waypoint outside 0..7 has no number and no name");
+	}
+
+	/*
+	 * The three limits that were once one number stay apart: a network game is not widened by a larger match.
+	 */
+	{
+		Check(MAX_NETWORK_PLAYERS == 8, "a network game still seats at most 8 people");
+		Check(MAX_MATCH_HOUSES == 16 && MAX_MATCH_HOUSES >= MAX_NETWORK_PLAYERS, "a match holds up to 16 houses");
+		Check(DEFAULT_START_WAYPOINTS == SPAWN_HOUSE_COUNT, "the default start waypoints are the named spawn houses");
+		Check(MAX_START_WAYPOINTS >= DEFAULT_START_WAYPOINTS && MAX_START_WAYPOINTS <= MAX_MATCH_HOUSES,
+			"a map may declare up to 16 start waypoints, no more than a match holds");
 	}
 
 	return Failures == 0 ? 0 : 1;

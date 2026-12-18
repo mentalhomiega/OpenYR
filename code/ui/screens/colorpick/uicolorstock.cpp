@@ -32,7 +32,7 @@ RGBClass UI_Stock_Color_RGB(int index)
 /// </summary>
 int UI_Stock_Color_Count(void)
 {
-	return(Lobby_Color_Count());
+	return(Match_Color_Count());
 }
 
 

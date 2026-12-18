@@ -4607,7 +4607,7 @@ static void Beacon_Step(StepType const & step)
 		Beacon_Delete_Selected();
 		DebugString("AUTOTEST   beacon delete queued\n");
 	} else if (step.Argument == "list") {
-		for (int house = 0; house < MAX_PLAYERS; house++) {
+		for (int house = 0; house < MAX_MATCH_HOUSES; house++) {
 			for (int slot = 0; slot < BEACONS_PER_HOUSE; slot++) {
 				BeaconClass const * beacon = Beacons.Get(house, slot);
 				if (beacon != NULL) {
@@ -9089,6 +9089,46 @@ static void Plan_Step(StepType const &)
 }
 
 
+// startcheck: one line per playing house with its start cell and land, whether it holds a construction yard and a
+// refinery, and its structure count; then the number of houses with each, for the more-than-eight-players tests.
+static void Startcheck_Step(StepType const &)
+{
+	int houses = 0, yards = 0, refineries = 0, wet = 0, sat_out = 0;
+	for (int house = 0; house < Houses.Count(); house++) {
+		HouseClass * owner = Houses[house];
+		if (owner->Class->IsMultiplayPassive) {
+			continue;
+		}
+		if (owner->IsObserver) {
+			sat_out++;
+			continue;
+		}
+		bool yard = false, refinery = false;
+		int buildings = 0;
+		for (int index = 0; index < Technos.Count(); index++) {
+			TechnoClass const * techno = Technos[index];
+			if (techno->House != owner || techno->IsInLimbo || techno->Strength <= 0 || techno->What_Am_I() != RTTI_BUILDING) {
+				continue;
+			}
+			BuildingTypeClass const * type = static_cast<BuildingClass const *>(techno)->Class;
+			buildings++;
+			yard = yard || type->IsConstructionYard;
+			refinery = refinery || type->IsRefinery;
+		}
+		Cell const start = owner->BaseSpawnCell;
+		LandType const land = Map.In_Radar(start) ? Map[start].Land_Type() : LAND_CLEAR;
+		bool const water = land == LAND_WATER || land == LAND_ROCK;
+		houses++;
+		yards += yard;
+		refineries += refinery;
+		wet += water;
+		DebugString("AUTOTEST   startcheck %s waypoint %d cell %d,%d land %d yard %d refinery %d buildings %d\n",
+			(char const *)owner->IniName, owner->SpawnWaypoint, start.X, start.Y, (int)land, (int)yard, (int)refinery, buildings);
+	}
+	DebugString("AUTOTEST   startcheck total houses %d yards %d refineries %d onwater %d sitout %d\n", houses, yards, refineries, wet, sat_out);
+}
+
+
 // aisummary: one line per computer house with its base, power, harvesters, army, kills, losses and the structure it builds.
 static void Aisummary_Step(StepType const &)
 {
@@ -11806,6 +11846,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"seq", Seq_Step},
 		{"plan", Plan_Step},
 		{"aisummary", Aisummary_Step},
+		{"startcheck", Startcheck_Step},
 		{"team", Team_Step},
 		{"teamtrace", Teamtrace_Step},
 		{"damagetrace", Damagetrace_Step},

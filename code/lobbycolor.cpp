@@ -20,6 +20,8 @@
 #include "netshare.h"
 #include "playercolor.h"
 #include "scheme.h"
+#include "session.h"
+#include "scheme.h"
 #include "uicontrol.h"
 #include "_uicontrol.h"
 
@@ -47,7 +49,7 @@ ExtraColorType const EXTRA_COLORS[PLAYER_COLOR_LISTED_MAX - PLAYER_COLOR_SEATS] 
 	{189, 85, 0, "Red", "STT:PlayerColorBrown"},
 	{128, 128, 128, "Grey", "STT:PlayerColorCharcoal"},
 	{255, 255, 255, "LightGrey", ""},
-	{255, 255, 255, "LightGrey", ""},
+	{40, 70, 170, "DarkBlue", ""},
 };
 
 // The colors the declaring mod lists in its options file's [MPColors], or none when it lists fewer than the eight stock ones.
@@ -60,7 +62,7 @@ std::vector<LobbyColorType> const & Mod_Colors(void)
 
 int Clamped(int index)
 {
-	return(std::clamp(index, 0, Lobby_Color_Count() - 1));
+	return(std::clamp(index, 0, Match_Color_Count() - 1));
 }
 
 // The scheme a mod color is drawn in: the rules' color closest to the swatch. The rules list the multiplayer colors first,
@@ -138,6 +140,17 @@ int Lobby_Color_Count(void)
 }
 
 
+/// <summary>
+/// Gives the number of colors a match can seat: all the listed ones in a skirmish, which holds up to
+/// sixteen houses, and the lobby's count otherwise, since a network packet carries only those.
+/// </summary>
+int Match_Color_Count(void)
+{
+	int const lobby = Lobby_Color_Count();
+	return(Session.Type == GAME_SKIRMISH ? std::max(lobby, static_cast<int>(PLAYER_COLOR_LISTED_MAX)) : lobby);
+}
+
+
 RGBClass Lobby_Color_RGB(int index)
 {
 	index = Clamped(index);
@@ -202,12 +215,16 @@ std::string Lobby_Color_Name(int index)
 /// </summary>
 int Lobby_Color_Scheme(int index)
 {
-	if (index < 0 || index >= Lobby_Color_Count()) {
+	if (index < 0 || index >= Match_Color_Count()) {
 		return(-1);
 	}
 	UILobbyColorType const & slot = UIControls.LobbyColors[index];
 	if (slot.Scheme.empty() && index < (int)Mod_Colors().size()) {
 		return(Mod_Color_Scheme(index));
+	}
+	// A skirmish seats up to sixteen, so a default extra color is drawn in its own swatch: the rules' schemes repeat the stock ones.
+	if (slot.Scheme.empty() && index >= PLAYER_COLOR_SEATS && index >= (int)Mod_Colors().size() && Session.Type == GAME_SKIRMISH) {
+		return(Custom_Color_Scheme_Index(Player_Color_From_RGB(Lobby_Color_RGB(index))));
 	}
 	std::string const & name = !slot.Scheme.empty() ? slot.Scheme : std::string(index >= PLAYER_COLOR_SEATS ? EXTRA_COLORS[index - PLAYER_COLOR_SEATS].Scheme : "");
 	int const scheme = Lit_Scheme(name);

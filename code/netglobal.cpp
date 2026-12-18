@@ -137,7 +137,7 @@ namespace NetGlobal
 				case 17:	// GameSpeed, repeated
 					return(value >= 0 && value <= GAMEOPT_MAX_GAME_SPEED);
 				case 13:	// AIPlayers
-					return(value >= 0 && value <= MAX_PLAYERS);
+					return(value >= 0 && value <= MAX_NETWORK_PLAYERS);
 				case 14:	// AIDifficulty
 					return(value >= 0 && value < GAMEOPT_DIFFICULTY_COUNT);
 				default:
@@ -548,7 +548,7 @@ namespace NetGlobal
 			return(DecodeError::INVALID_GAMEOPT);
 		}
 
-		for (int player = 0; player < MAX_PLAYERS; player++) {
+		for (int player = 0; player < MAX_NETWORK_PLAYERS; player++) {
 			if (std::strtok(NULL, ",:") == NULL) break;
 			char * house = std::strtok(NULL, ",:");
 			if (house == NULL) break;
@@ -674,10 +674,10 @@ namespace NetGlobal
 
 
 	/// <summary>Whether the roster has a seat for another player.</summary>
-	/// <param name="seats">The seats the map offers; the roster never exceeds MAX_PLAYERS whatever it says.</param>
+	/// <param name="seats">The seats the map offers; the roster never exceeds MAX_NETWORK_PLAYERS whatever it says.</param>
 	bool Roster_Has_Room(int count, int seats) noexcept
 	{
-		return(count >= 0 && count < std::min(seats, static_cast<int>(MAX_PLAYERS)));
+		return(count >= 0 && count < std::min(seats, static_cast<int>(MAX_NETWORK_PLAYERS)));
 	}
 
 

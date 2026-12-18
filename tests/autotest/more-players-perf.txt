@@ -1,0 +1,7 @@
+; Speed of a 16-house match against an 8-house one on the same map: the mean game frame time over frames 9000 to 9600 (ten game minutes in), uncapped.
+; Run once with -AIPlayers 7 and once with -AIPlayers 15; the numbers depend on the machine.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/more-players-perf.txt -Map XMP04T8.MAP -AIPlayers 15 -Width 800 -Height 600 -Seconds 300 -Uncapped -Filter "AUTOTEST   perfwindow|Exception"
+1 perflog 1
+9000 perfwindow start tenminutes
+9600 perfwindow report tenminutes
+9601 quit

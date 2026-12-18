@@ -41,6 +41,7 @@
 #include "utf8.h"
 #include "wdtnet.h"
 #include "worlddom.h"
+#include "startspots.h"
 #include "wstring.h"
 #include "xpipe.h"
 #include "xstraw.h"
@@ -70,7 +71,7 @@ const COLORREF ColorNoJoin     = RGB(128, 128, 128);            /// 0x00808080
  */
 int IsColorChangePending;
 
-COLORREF PlayerColorTable[MAX_PLAYERS] = {
+COLORREF PlayerColorTable[PLAYER_COLOR_SEATS] = {
 	RGB(255, 223, 94),	/// 0x005EDFFF
 	RGB(255, 26, 20),	/// 0x00141AFF
 	RGB(39, 60, 179),	/// 0x00B33C27
@@ -597,7 +598,7 @@ bool DecodePubGameopt(char * options, char * name)
 		PMessagePrintf(-1, "Gameopt parse failed");
 	}
 
-	for (int i = 0; i < MAX_PLAYERS; i++) {
+	for (int i = 0; i < MAX_NETWORK_PLAYERS; i++) {
 		token = strtok(NULL, ",:");
 		if (token == NULL) break;
 		char * handle = token;
@@ -687,7 +688,7 @@ bool DecodePubGameopt(char * options, char * name)
 
 // Sets numbers to the waypoint numbers the scenario places, in ascending order, and declared_players
 // to its RandomMap NumPlayers. Returns false when the scenario cannot be read; the outputs are then empty or zero.
-static bool Read_Scenario_Waypoints(int index, std::vector<int> & numbers, int & declared_players)
+static bool Read_Scenario_Waypoints(int index, std::vector<int> & numbers, int & declared_players, int limit = MAX_NETWORK_PLAYERS)
 {
 	numbers.clear();
 	declared_players = 0;
@@ -702,7 +703,11 @@ static bool Read_Scenario_Waypoints(int index, std::vector<int> & numbers, int &
 		return(false);
 	}
 
-	for (int i = 0; i < MAX_PLAYERS; i++) {
+	// A network lobby keeps to its eight; a larger limit follows what the map declares.
+	if (limit > MAX_NETWORK_PLAYERS) {
+		limit = std::min(limit, Start_Waypoint_Count(ini.Get_Int("Basic", "StartWaypoints", DEFAULT_START_WAYPOINTS)));
+	}
+	for (int i = 0; i < limit; i++) {
 		char wp[32];
 		sprintf(wp, "%d", i);
 		if (ini.Get_Int("Waypoints", wp, -1) != -1) {
@@ -754,16 +759,16 @@ int RandomMapWaypointCount(int index)
 /// </summary>
 /// <param name="index">Index into the multiplayer scenario list.</param>
 /// <returns>The waypoint numbers in ascending order; empty if the scenario could not be read.</returns>
-std::vector<int> RandomMapStartPositions(int index)
+std::vector<int> RandomMapStartPositions(int index, int limit)
 {
 	std::vector<int> positions;
 	int declared_players = 0;
-	if (!Read_Scenario_Waypoints(index, positions, declared_players)) {
+	if (!Read_Scenario_Waypoints(index, positions, declared_players, limit)) {
 		return(positions);
 	}
 
 	if (positions.empty()) {
-		int const count = std::min(declared_players, (int)MAX_PLAYERS);
+		int const count = std::min(declared_players, (int)MAX_NETWORK_PLAYERS);
 		for (int i = 0; i < count; i++) {
 			positions.push_back(i);
 		}
@@ -773,7 +778,7 @@ std::vector<int> RandomMapStartPositions(int index)
 }
 
 
-std::vector<UIMapPinSpot> Scenario_Start_Spots(int index)
+std::vector<UIMapPinSpot> Scenario_Start_Spots(int index, int limit)
 {
 	std::vector<UIMapPinSpot> spots;
 	if (index < 0 || index >= Session.Scenarios.Count()) {
@@ -798,7 +803,10 @@ std::vector<UIMapPinSpot> Scenario_Start_Spots(int index)
 		return(spots);
 	}
 
-	for (int number = 0; number < MAX_PLAYERS; number++) {
+	if (limit > MAX_NETWORK_PLAYERS) {
+		limit = std::min(limit, Start_Waypoint_Count(ini.Get_Int("Basic", "StartWaypoints", DEFAULT_START_WAYPOINTS)));
+	}
+	for (int number = 0; number < limit; number++) {
 		int const waypoint = ini.Get_Int("Waypoints", std::to_string(number).c_str(), -1);
 		if (waypoint >= 0) {
 			spots.push_back(UI_Map_Pin_Spot(number + 1, waypoint % 1000, waypoint / 1000, size[2], local[0], local[1], local[2], local[3]));
@@ -1140,7 +1148,7 @@ void Send_Preview_To_Guests(void)
 
 		if (response_timer) {
 			IPXAddressClass sender_address;
-			bool responses[MAX_PLAYERS];
+			bool responses[MAX_NETWORK_PLAYERS];
 			memset(responses, 0, sizeof(responses));
 			int num_responses = 0;
 

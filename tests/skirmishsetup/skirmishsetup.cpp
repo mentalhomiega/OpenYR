@@ -105,7 +105,7 @@ UISkirmishPresenterClass Restore(int start_spots, char const * const (&texts)[UI
 {
 	UISkirmishState state = Lobby_State(start_spots);
 	for (int row = 0; row < UI_SKIRMISH_MAX_SLOTS; row++) {
-		UI_Skirmish_Slot_Parse(state, row, texts[row]);
+		UI_Skirmish_Slot_Parse(state, row, texts[row] != nullptr ? texts[row] : "");
 	}
 	static NoServiceClass service;
 	return(UISkirmishPresenterClass(service, std::move(state)));

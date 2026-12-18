@@ -68,6 +68,31 @@
 	padding: 6dp 6dp 4dp 6dp;
 }
 
+/* Eight rows show at once; a match of more players scrolls. */
+#slotlist
+{
+	max-height: 272dp;
+	overflow-y: auto;
+}
+
+#seatbar
+{
+	display: flex;
+	align-items: center;
+	height: 26dp;
+	margin-top: 4dp;
+}
+
+.seatbutton
+{
+	margin-right: 10dp;
+}
+
+#startnote
+{
+	color: #ffcc66;
+}
+
 #headings, .slot
 {
 	display: flex;

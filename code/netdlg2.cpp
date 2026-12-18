@@ -1197,7 +1197,7 @@ bool Net2Remote_Connect(void)
 				Call_Back();
 			}
 
-			int responses[MAX_PLAYERS];
+			int responses[MAX_NETWORK_PLAYERS];
 			memset(responses, 0, sizeof(responses));
 			int num_responses = 0;
 			bool send_scenario = false;
@@ -1209,7 +1209,7 @@ bool Net2Remote_Connect(void)
 				Call_Back();
 				int retcode = Ipx.Get_Global_Message(&Session.GPacket, sizeof(Session.GPacket), &Session.GPacketlen, &Session.GAddress, &Session.GProductID);
 				if (retcode && Session.GProductID == IPXGlobalConnClass::COMMAND_AND_CONQUER2) {
-					for (int i = 1; i < Session.Players.Count() && i < MAX_PLAYERS; i++) {
+					for (int i = 1; i < Session.Players.Count() && i < MAX_NETWORK_PLAYERS; i++) {
 						if (Session.Players[i]->Address == Session.GAddress) {
 							if (!responses[i]) {
 								if (Session.GPacket.Command == NET_REQ_SCENARIO) {
@@ -1232,7 +1232,7 @@ bool Net2Remote_Connect(void)
 			if (send_scenario) {
 				memset(Session.ScenarioRequests, 0, sizeof(Session.ScenarioRequests));
 				Session.RequestCount = 0;
-				for (int i = 1; i < Session.Players.Count() && i < MAX_PLAYERS; i++) {
+				for (int i = 1; i < Session.Players.Count() && i < MAX_NETWORK_PLAYERS; i++) {
 					if (responses[i] == NET_REQ_SCENARIO) {
 						Session.ScenarioRequests[Session.RequestCount++] = i;
 					}
@@ -1887,7 +1887,7 @@ static void Get_Join_Responses(void)
 			// ignored, as is one that reuses a listed name from another address or finds
 			// the roster full.
 			//.....................................................................
-			if (Net2LobbyPhase == NET2_LOBBY_HOST || !NetGlobal::Roster_Has_Room(Session.Players.Count(), MAX_PLAYERS)) {
+			if (Net2LobbyPhase == NET2_LOBBY_HOST || !NetGlobal::Roster_Has_Room(Session.Players.Count(), MAX_NETWORK_PLAYERS)) {
 				found = 1;
 			}
 			for (i = 0; i < Session.Players.Count(); i++) {

@@ -1,0 +1,7 @@
+; Sixteen houses on a 2-player map. The two numbered starts and as much open ground as the map holds are used; a house with
+; no ground left sits out with a message, and the game does not crash.
+; Expected: startcheck total houses + sitout 16 with houses at least 2, onwater 0.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/more-players-16-small.txt -Map XMP29U2.MAP -AIPlayers 15 -Width 800 -Height 600 -Seconds 300 -Uncapped -Filter "AUTOTEST   startcheck|Exception|start position|Spread|sits out"
+10 startcheck
+4000 startcheck
+4001 quit

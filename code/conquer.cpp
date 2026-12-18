@@ -644,9 +644,9 @@ static void Record_Global_Packet_Rejection(NetGlobal::DecodeError error)
 /// <summary>Resolves a registered packet source.</summary>
 static NodeNameType * Session_Member_From_Address(IPXAddressClass const & address, int & player_index, NetGlobal::DecodeError & error)
 {
-	std::array<NetGlobal::Endpoint, MAX_PLAYERS> endpoints = {};
-	std::array<NodeNameType *, MAX_PLAYERS> players = {};
-	std::array<int, MAX_PLAYERS> player_indices = {};
+	std::array<NetGlobal::Endpoint, MAX_NETWORK_PLAYERS> endpoints = {};
+	std::array<NodeNameType *, MAX_NETWORK_PLAYERS> players = {};
+	std::array<int, MAX_NETWORK_PLAYERS> player_indices = {};
 	std::size_t count = 0;
 
 	player_index = -1;
@@ -1529,7 +1529,7 @@ void Print_MP_Stats(void)
 				}
 			}
 
-			for (int i = 0; i < MAX_PLAYERS; i++) {
+			for (int i = 0; i < MAX_NETWORK_PLAYERS; i++) {
 
 				MPStatsType &stats = Session.ConnectionStats[i];;
 				if (stats.Name[0] == '\0') {

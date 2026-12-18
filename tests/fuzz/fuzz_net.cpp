@@ -159,7 +159,7 @@ void Read_Options(char const * text)
 		digest_buffer[digest_buffer.size() - 1] = '\0';
 	}
 
-	for (int player = 0; player < MAX_PLAYERS; player++) {
+	for (int player = 0; player < MAX_NETWORK_PLAYERS; player++) {
 		token = std::strtok(NULL, ",:");
 		if (token == NULL) break;
 		token = std::strtok(NULL, ",:");

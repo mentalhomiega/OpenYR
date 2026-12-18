@@ -11,6 +11,7 @@
 
 #include "ui/uimappins.h"
 #include "dict.h"
+#include "playercolor.h"
 #include "globals.h"
 #include "preview.h"
 #include "wstring.h"
@@ -43,11 +44,11 @@ void Send_Preview_To_Guests(void);
 int CountAliveTeams(HouseClass * house);
 
 int RandomMapWaypointCount(int index);
-std::vector<int> RandomMapStartPositions(int index);
+std::vector<int> RandomMapStartPositions(int index, int limit = MAX_NETWORK_PLAYERS);
 
 /// Where each numbered start of the multiplayer scenario with that index lies on the map's preview picture, in numbered
 /// order. Empty for a map that places none, such as a generated one, or that cannot be read.
-std::vector<UIMapPinSpot> Scenario_Start_Spots(int index);
+std::vector<UIMapPinSpot> Scenario_Start_Spots(int index, int limit = MAX_NETWORK_PLAYERS);
 
 /// The same for the scenario with that file name, read again only when the name changes.
 std::vector<UIMapPinSpot> const & Scenario_Start_Spots_Named(char const * file_name);
@@ -72,7 +73,7 @@ constexpr int RANDOM_MAP_DIGEST_SIZE = 12;
 void CalcRandomMapDigest(char * digest, int bufsize);
 int CreateRandomMap(void);
 
-extern COLORREF PlayerColorTable[MAX_PLAYERS];
+extern COLORREF PlayerColorTable[PLAYER_COLOR_SEATS];
 
 /*
  * These are the predefined colors that PMessagePrintf displays its messages in.

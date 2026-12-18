@@ -11,6 +11,7 @@
 #pragma once
 
 #include "house.hh"
+#include "playerlimits.h"
 #include "nettiming.h"
 
 #include <array>
@@ -33,7 +34,8 @@ class SpawnerConfigClass
 		static constexpr int SCHEMA_VERSION = 8;
 
 		// One seat per house a match may hold, and the fifty scenario flags the engine keeps.
-		static constexpr int SLOT_COUNT = 8;
+		// Only the first MAX_NETWORK_PLAYERS seats may be people; the rest are computer players.
+		static constexpr int SLOT_COUNT = MAX_MATCH_HOUSES;
 		static constexpr int GLOBAL_FLAG_COUNT = 50;
 
 		// Resume overrides the rest: a saved game carries its own type, options and houses.
@@ -56,6 +58,8 @@ class SpawnerConfigClass
 		 * becomes, which is what alliances and start positions name.
 		 */
 		struct SlotType {
+			SlotType() { Alliances.fill(-1); }
+
 			OccupancyType Occupancy = OccupancyType::Empty;
 			std::string Name;
 			int Color = -1;
@@ -65,7 +69,7 @@ class SpawnerConfigClass
 			int Handicap = -1;
 			bool IsSpectator = false;
 			int StartingPosition = -1;
-			std::array<int, SLOT_COUNT> Alliances = {-1, -1, -1, -1, -1, -1, -1, -1};
+			std::array<int, SLOT_COUNT> Alliances;
 			std::string Address = "0.0.0.0";
 			int Port = 0;
 		};

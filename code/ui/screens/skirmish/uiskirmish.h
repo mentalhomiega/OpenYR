@@ -10,6 +10,7 @@
 #pragma once
 
 #include "lobbymodes.h"
+#include "playerlimits.h"
 #include "ui/uimappins.h"
 #include "ui/uipreview.h"
 #include "ui/screens/colorpick/uicolorpick.h"
@@ -44,7 +45,7 @@ enum UISkirmishSlotKind
 	UI_SKIRMISH_SLOT_KINDS,
 };
 
-int const UI_SKIRMISH_MAX_SLOTS = 8;
+int const UI_SKIRMISH_MAX_SLOTS = MAX_MATCH_HOUSES;
 
 // A lobby row's key is this followed by the declared option's name, which keeps its intent apart from the screen's own.
 inline constexpr char UI_SKIRMISH_LOBBY_KEY[] = "LobbyOption";
@@ -125,7 +126,11 @@ struct UISkirmishState
 	/// Always UI_SKIRMISH_MAX_SLOTS entries, of which the first Rows show.
 	std::vector<UISkirmishSlot> Slots;
 	int Rows = 2;
+	/// Rows added past the map's numbered starts, for a match of more players than the map has starts.
+	int ExtraRows = 0;
 	std::string Notice;
+	/// Says how many players start on open ground because the map has fewer numbered starts; empty when none do.
+	std::string StartNote;
 
 	std::string MapName;
 	UIMapPreviewImage Preview;

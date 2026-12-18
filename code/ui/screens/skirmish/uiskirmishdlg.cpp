@@ -459,13 +459,13 @@ static void Fill_Starts(UISkirmishState & state)
 	random.Label = "Random";
 	state.Starts.push_back(random);
 
-	for (int waypoint : RandomMapStartPositions(Session.Options.ScenarioIndex)) {
+	for (int waypoint : RandomMapStartPositions(Session.Options.ScenarioIndex, MAX_START_WAYPOINTS)) {
 		UISkirmishOption option;
 		option.Label = std::to_string(waypoint + 1);
 		option.Value = waypoint + 1;
 		state.Starts.push_back(option);
 	}
-	state.PinSpots = Scenario_Start_Spots(Session.Options.ScenarioIndex);
+	state.PinSpots = Scenario_Start_Spots(Session.Options.ScenarioIndex, MAX_START_WAYPOINTS);
 }
 
 
@@ -1019,6 +1019,16 @@ void UI_Skirmish_State(UISkirmishState & state)
 	// Fill_Lobby's layout pass ran on empty rows; the player's rows are kept only from here.
 	state.OwnKept = false;
 	Apply_Layout(state);
+
+	// A remembered setup with players past the map's numbered starts brings its extra rows back.
+	int last_player = 0;
+	for (int row = 1; row < (int)state.Slots.size(); row++) {
+		if (state.Slots[row].Kind >= UI_SKIRMISH_SLOT_EASY) {
+			last_player = row;
+		}
+	}
+	int const base = state.Starts.size() > 1 ? (int)state.Starts.size() - 1 : state.Rows;
+	state.ExtraRows = std::max(0, last_player + 1 - base);
 
 	Clear_Vector(&Session.Players);
 	Clear_Vector(&Session.Computers);

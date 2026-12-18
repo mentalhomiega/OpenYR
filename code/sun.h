@@ -119,8 +119,7 @@
 
 #define MAX_LOG_LEVEL		10
 
-// Maximum number of multi players possible.
-#define	MAX_PLAYERS						8		// max # of players we can have
+#include "playerlimits.h"
 
 enum {
 	MAX_TEAM_CLASSCOUNT=6,

@@ -92,7 +92,7 @@ bool BeaconManagerClass::Is_Valid_Location(xCoord const & where) const
 
 bool BeaconManagerClass::Has_Free_Slot(int house) const
 {
-	if (house < 0 || house >= MAX_PLAYERS) {
+	if (house < 0 || house >= MAX_MATCH_HOUSES) {
 		return(false);
 	}
 
@@ -160,7 +160,7 @@ bool BeaconManagerClass::Set_Text(int house, int slot, char const * text, int le
 
 BeaconClass * BeaconManagerClass::Get(int house, int slot) const
 {
-	if (house < 0 || house >= MAX_PLAYERS || slot < 0 || slot >= BEACONS_PER_HOUSE) {
+	if (house < 0 || house >= MAX_MATCH_HOUSES || slot < 0 || slot >= BEACONS_PER_HOUSE) {
 		return(NULL);
 	}
 	return(Slots[house][slot]);

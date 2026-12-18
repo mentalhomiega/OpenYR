@@ -302,7 +302,7 @@ void Send_Statistics_Packet(void)
 	/*
 	**
 	*/
-	HouseClass *houses[MAX_PLAYERS];
+	HouseClass *houses[MAX_NETWORK_PLAYERS];
 	for (int h = 0; h < Houses.Count(); h++) {
 		HouseClass *ptr = Houses[h];
 		if (ptr->IsHuman && !ptr->IsObserver) {
@@ -361,7 +361,7 @@ void Send_Statistics_Packet(void)
 	/*
 	 * Game completion status.
 	 */
-	int completion[MAX_PLAYERS];
+	int completion[MAX_NETWORK_PLAYERS];
 	for (i = 0; i < playercount; i++) {
 		if (!Session.SawGameCompletion) {
 			completion[i] = (1 << COMPLETION_NO);

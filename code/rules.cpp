@@ -240,7 +240,7 @@ RulesClass::RulesClass(void) :
 	DropZoneRadius(4*CELL_LEPTON_W),
 	MessageDelay(.6),
 	SavourDelay(.03),
-	MaxPlayers(MAX_PLAYERS),
+	MaxPlayers(MAX_NETWORK_PLAYERS),
 	BaseDefenseDelay(.25),
 	SuspendPriority(20),
 	SuspendDelay(2),

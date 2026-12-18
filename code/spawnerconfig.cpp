@@ -195,7 +195,7 @@ void SpawnerConfigClass::Read_Slots(INIClass const & ini)
 		std::string section = index == 0 ? SETTINGS : "Other" + std::to_string(index);
 
 		SlotType & slot = staging[index];
-		if (ini.Section_Present(section.c_str())) {
+		if (index < MAX_NETWORK_PLAYERS && ini.Section_Present(section.c_str())) {
 			slot.Occupancy = OccupancyType::Human;
 			// A seat is judged and ordered by the name the game keeps, the same on every machine.
 			std::string name = Read_Text(ini, section.c_str(), "Name", "");
@@ -364,7 +364,14 @@ int SpawnerConfigClass::Session_Identity_CRC(void) const
 		crc(flag);
 	}
 
-	for (SlotType const & slot : Slots) {
+	// The seats past the eighth count only when the match holds them, so the identity of a match of eight or fewer is unchanged.
+	for (int index = 0; index < SLOT_COUNT; index++) {
+		SlotType const & slot = Slots[index];
+		bool const past_network = index >= MAX_NETWORK_PLAYERS;
+		if (past_network && slot.Occupancy == OccupancyType::Empty) {
+			continue;
+		}
+
 		crc(static_cast<int>(slot.Occupancy));
 		crc(slot.Color);
 		crc(slot.Country);
@@ -372,8 +379,12 @@ int SpawnerConfigClass::Session_Identity_CRC(void) const
 		crc(slot.IsSpectator);
 		crc(slot.StartingPosition);
 
-		for (int ally : slot.Alliances) {
-			crc(ally);
+		bool further = false;
+		for (int ally = MAX_NETWORK_PLAYERS; ally < SLOT_COUNT; ally++) {
+			further = further || slot.Alliances[ally] != -1;
+		}
+		for (int ally = 0; ally < (further ? SLOT_COUNT : MAX_NETWORK_PLAYERS); ally++) {
+			crc(slot.Alliances[ally]);
 		}
 	}
 

@@ -40,7 +40,7 @@
 #include "msglist.h"
 #include "nettiming.h"
 #include "special.h"
-#include "sun.h" /// needed for MAX_PLAYERS
+#include "sun.h" /// needed for MAX_NETWORK_PLAYERS
 #include "typelist.h"
 #include "version.h"
 #include "win.h"
@@ -718,7 +718,7 @@ class SessionClass
 		 * These are the network statistics gathered for each player over the course of the
 		 * game. They feed the network diagnostics display and the sync bug report.
 		 */
-		MPStatsType ConnectionStats[MAX_PLAYERS];
+		MPStatsType ConnectionStats[MAX_NETWORK_PLAYERS];
 
 		/*
 		 * These identify the host of an internet game, the machine that hands the network
@@ -783,7 +783,7 @@ class SessionClass
 		unsigned int ScenarioFileLength;
 		bool ScenarioIsOfficial;
 
-		char ScenarioRequests[MAX_PLAYERS];		//Which players requested scenario files
+		char ScenarioRequests[MAX_NETWORK_PLAYERS];		//Which players requested scenario files
 		int  RequestCount;
 		IPXAddressClass	HostAddress;
 
@@ -797,13 +797,13 @@ class SessionClass
 		 * These are the numbers of votes cast to kick each player out of the game. A player
 		 * is dropped once every other player has voted against him.
 		 */
-		int KickVoteCount[MAX_PLAYERS];
+		int KickVoteCount[MAX_NETWORK_PLAYERS];
 
 		/*
 		 * These record who has voted to kick each player, so that nobody gets to vote against
 		 * the same victim twice.
 		 */
-		int KickVoteWho[MAX_PLAYERS][MAX_PLAYERS];
+		int KickVoteWho[MAX_NETWORK_PLAYERS][MAX_NETWORK_PLAYERS];
 
 		//.....................................................................
 		// This is the multiplayer messaging system
@@ -870,7 +870,7 @@ class SessionClass
 		 * These are the numbers of frames each remote player is running behind this machine.
 		 * The main loop slows its network send rate when the worst of them grows too large.
 		 */
-		int PlayerLatency[MAX_PLAYERS];
+		int PlayerLatency[MAX_NETWORK_PLAYERS];
 
 		int LatencyFudge; // Legacy synchronized option retained for event and replay compatibility.
 

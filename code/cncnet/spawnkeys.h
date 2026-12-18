@@ -13,5 +13,8 @@
 // The SPAWN.INI alliance keys in slot order; readers and writers of SPAWN.INI must share this order.
 inline constexpr char const * const SPAWN_ALLY_KEYS[] = {
 	"HouseAllyOne", "HouseAllyTwo", "HouseAllyThree", "HouseAllyFour",
-	"HouseAllyFive", "HouseAllySix", "HouseAllySeven", "HouseAllyEight"
+	"HouseAllyFive", "HouseAllySix", "HouseAllySeven", "HouseAllyEight",
+	// The keys from the ninth on are ours: a seat past the eighth is a computer player of a larger match, never the client's.
+	"HouseAllyNine", "HouseAllyTen", "HouseAllyEleven", "HouseAllyTwelve",
+	"HouseAllyThirteen", "HouseAllyFourteen", "HouseAllyFifteen", "HouseAllySixteen"
 };

@@ -48,7 +48,7 @@ ViewSchemes Schemes;
 void Build_Schemes(void)
 {
 	// The color-blind safe colors cover the first eight lobby colors; a color after them keeps its own scheme.
-	Schemes.Count = Lobby_Color_Count();
+	Schemes.Count = Match_Color_Count();
 	for (int seat = 0; seat < Schemes.Count; seat++) {
 		Schemes.Stock[seat] = Session.Color_Index_To_Scheme(seat);
 		Schemes.Safe[seat] = seat < PLAYER_COLOR_SEATS ? Custom_Color_Scheme_Index(Player_Color_From_RGB(UIControls.ColorBlindSafeColors[seat])) : Schemes.Stock[seat];

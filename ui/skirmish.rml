@@ -28,6 +28,7 @@
 					<span class="caption col-start">Start</span>
 					<span class="caption col-team">Team</span>
 				</div>
+				<div id="slotlist">
 				<div class="slot" data-for="slot, row : slots" data-if="slot.shown" data-class-off="!slot.active">
 					<div class="cell col-player">
 						<input type="text" class="handle" desc="Your name, as it shows in the game." data-if="row == 0" maxlength="11" data-value="handle" data-event-change="queue('handle', ev.value)"/>
@@ -54,6 +55,12 @@
 						</select>
 					</div>
 				</div>
+				</div>
+			</div>
+			<div id="seatbar">
+				<button id="moreseats" class="seatbutton" data-if="rows < 16" desc="Adds a seat, for a match of more players than the map has numbered starts. The extra players start on open ground." data-event-click="queue('moreseats')">Add Seat</button>
+				<button id="fewerseats" class="seatbutton" data-if="extrarows > 0" desc="Takes the last added seat away." data-event-click="queue('fewerseats')">Remove Seat</button>
+				<span id="startnote">{{startnote}}</span>
 			</div>
 			<div id="presetbar" data-if="presetson">
 				<span class="caption" id="presetcap">Presets<span class="colon">:</span></span>

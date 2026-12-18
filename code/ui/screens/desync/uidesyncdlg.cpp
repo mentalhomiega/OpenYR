@@ -42,7 +42,7 @@ class UIDesyncEngineServiceClass : public UIDesyncServiceClass
 			state.Players.clear();
 
 			int const master = Session.Master_Player_ID();
-			for (int house = 0; house < MAX_PLAYERS && house < Houses.Count(); house++) {
+			for (int house = 0; house < MAX_NETWORK_PLAYERS && house < Houses.Count(); house++) {
 				HouseClass const * housep = Houses[house];
 				bool const left = DesyncDialog.Has_Left(house);
 

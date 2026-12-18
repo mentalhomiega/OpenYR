@@ -179,3 +179,13 @@ The lobby's own team defaults are not established. Slot 12 returns 3 when `Allie
 - `AllyChangeAllowed` is in the Team Game file. The constructor does not read it, and its reader was not located.
 - The per-mode options the client sends for Unholy Alliance and Free For All are not established. The Yuri's Revenge entries of its configuration were not in the readable repositories. The `GameMode` key and its meaning match the CnCNet spawner's reader.
 - Whether a computer house starts allied in Unholy Alliance under the lobby's team defaults is not established. The port does not ally computer houses.
+
+## Matches of more than eight players
+
+A skirmish takes one person and up to fifteen computer players. A LAN or CnCNet game still takes at most eight people, and its packets do not change.
+
+A map names its numbered start positions with the waypoints `0` to `7`. A map made for more players may say how many of its waypoints are starts with `StartWaypoints=` in `[Basic]`, from 1 to 16; it is 8 when the map says nothing. Waypoints past that count stay ordinary waypoints, because the maps that exist use them for scripts.
+
+A house that no numbered position holds starts on open ground. With eight or fewer players this is the old random choice. With more, each such house takes the open 8 by 8 square, flat, reachable by land from the first start, that lies furthest from every start taken so far, and a square with ore within 12 cells wins over one without. The search reads the map alone, so every machine reaches the same cells and no random number is drawn. When the map has no room left, the houses that remain sit out with a message.
+
+A launch file (`SPAWN.INI`) may seat up to 16 houses: `Multi1` to `Multi16` in `[HouseCountries]`, `[HouseColors]`, `[HouseHandicaps]` and `[SpawnLocations]`, and `HouseAllyNine` to `HouseAllySixteen` in `[MultiN_Alliances]`. Only the first eight seats may be people. A match of eight or fewer keeps its session identity.

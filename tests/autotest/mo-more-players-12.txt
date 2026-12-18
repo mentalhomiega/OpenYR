@@ -1,0 +1,6 @@
+; Mental Omega with 12 houses (the player and 11 computers): every house starts on land with a construction yard.
+; Expected: startcheck total houses 12, onwater 0; no Exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/mo-more-players-12.txt -Mods MentalOmega -Map avalanche.map -Country 0 -AICountries 1,5,7,9,0,8,1,5,7,9,0 -AIPlayers 11 -Uncapped -Width 800 -Height 600 -Seconds 300 -Filter "AUTOTEST   startcheck total|Exception"
+2000 startcheck
+6000 startcheck
+6001 quit

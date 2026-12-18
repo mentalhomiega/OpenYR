@@ -1,0 +1,7 @@
+; Sixteen houses (the player and 15 computers) on an 8-player map: every house starts on land with a construction yard, and the
+; refineries follow within a few minutes. The houses past the eight numbered starts begin on open ground the game finds.
+; Expected: startcheck total houses 16, onwater 0, sitout 0; at frame 9000 yards 16 and refineries 16.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/more-players-16.txt -Map XMP04T8.MAP -AIPlayers 15 -Width 800 -Height 600 -Seconds 400 -Uncapped -Filter "AUTOTEST   startcheck|Exception|start position|Spread"
+10 startcheck
+9000 startcheck
+9001 quit

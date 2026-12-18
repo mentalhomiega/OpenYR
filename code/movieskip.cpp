@@ -56,7 +56,7 @@ namespace MovieSkip
 			bool IsActive = false;
 			unsigned int Movie = 0;
 			unsigned int Instance = 0;
-			std::array<bool, MAX_PLAYERS> Votes = {};
+			std::array<bool, MAX_NETWORK_PLAYERS> Votes = {};
 			CDTimerClass<SystemTimerClass> ServiceTimer;
 			CDTimerClass<SystemTimerClass> StatusTimer;
 		};
@@ -81,7 +81,7 @@ namespace MovieSkip
 				return(-1);
 			}
 			int const id = Session.Players[0]->Player.ID;
-			return(id >= 0 && id < MAX_PLAYERS ? id : -1);
+			return(id >= 0 && id < MAX_NETWORK_PLAYERS ? id : -1);
 		}
 
 
@@ -148,7 +148,7 @@ namespace MovieSkip
 			for (int index = 0; index < Session.Players.Count(); index++) {
 				NodeNameType const * node = Session.Players[index];
 				int const id = node != NULL ? node->Player.ID : -1;
-				if (id < 0 || id >= MAX_PLAYERS) {
+				if (id < 0 || id >= MAX_NETWORK_PLAYERS) {
 					continue;
 				}
 				players++;
@@ -255,7 +255,7 @@ namespace MovieSkip
 			return;
 		}
 
-		if (player < 0 || player >= MAX_PLAYERS || packet.MovieSkip.Vote == 0 || State.Votes[player]) {
+		if (player < 0 || player >= MAX_NETWORK_PLAYERS || packet.MovieSkip.Vote == 0 || State.Votes[player]) {
 			return;
 		}
 		State.Votes[player] = true;

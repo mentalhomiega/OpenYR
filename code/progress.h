@@ -55,7 +55,7 @@ class ProgressScreenClass
 		 * far, one slot per player. A slot is measured against MainProgress rather than
 		 * against a hundred, so the bar drawn for it is the ratio of the two.
 		 */
-		double PlayerProgress[MAX_PLAYERS];
+		double PlayerProgress[MAX_MATCH_HOUSES];
 
 		/*
 		 * This is the total amount of work that the job under way amounts to. Every player's

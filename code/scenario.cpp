@@ -169,6 +169,7 @@
 #include "session.h"
 #include "smudge.h"
 #include "spawnhouse.h"
+#include "startspots.h"
 #include "super.h"
 #include "stats.h"
 #include "surface.h"
@@ -224,6 +225,9 @@ CDTimerClass<SystemTimerClass> ScenUnusedTimer;
 // How many of a map's first start positions the map keeps for people in a Cooperative match, from
 // [Header] NumCoopHumanStartSpots. The computer players start at the positions after them.
 static int CoopHumanStartSpots = 4;
+
+// How many numbered start waypoints the loaded map offers, from [Basic] StartWaypoints.
+static int StartWaypointLimit = DEFAULT_START_WAYPOINTS;
 static void Assign_Start_Positions(bool official);
 static void Read_Spawn_Houses(CCINIClass const & ini);
 static void Create_Units(bool official);
@@ -2478,6 +2482,7 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 	// Owners are resolved as objects are read, so start positions are settled ahead of them.
 	if (Session.Type != GAME_NORMAL && !is_mapgen && !Debug_Map) {
 		CoopHumanStartSpots = ini.Get_Int("Header", "NumCoopHumanStartSpots", 4);
+		StartWaypointLimit = Start_Waypoint_Count(ini.Get_Int("Basic", "StartWaypoints", DEFAULT_START_WAYPOINTS));
 		Assign_Start_Positions(official);
 		Read_Spawn_Houses(ini);
 	}
@@ -2905,8 +2910,8 @@ void Assign_Houses(void)
 		color_used[i] = false;
 	}
 
-	bool assigned[MAX_PLAYERS];
-	for (i = 0; i < MAX_PLAYERS; i++) {
+	bool assigned[MAX_NETWORK_PLAYERS];
+	for (i = 0; i < MAX_NETWORK_PLAYERS; i++) {
 		assigned[i] = false;
 	}
 
@@ -3022,10 +3027,20 @@ void Assign_Houses(void)
 
 		// Pick a color for this house; keep looping until we find one.
 		int color = -1;
-		for (;;) {
-			color = Random_Pick(0, Lobby_Color_Count() - 1);
-			if (color_used[color] == false) {
-				break;
+		bool pool_free = false;
+		for (int candidate = 0; candidate < Lobby_Color_Count(); candidate++) {
+			pool_free = pool_free || !color_used[candidate];
+		}
+		if (pool_free) {
+			for (;;) {
+				color = Random_Pick(0, Lobby_Color_Count() - 1);
+				if (color_used[color] == false) {
+					break;
+				}
+			}
+		} else {
+			// A match of more houses than the lobby has colors takes the next unused one.
+			for (color = 0; color < Match_Color_Count() - 1 && color_used[color]; color++) {
 			}
 		}
 
@@ -3160,6 +3175,91 @@ static void Append_Open_Start_Positions(DynamicVectorClass<Cell> & waypts, int &
 
 
 /// <summary>
+/// Makes up a shortfall of starting locations in a match of more houses than the eight the old
+/// positions served: each house takes the open ground furthest from every start held so far, in
+/// the land the first held start can reach, with ore within sight where the map has any. The
+/// search reads the map alone, so every machine settles on the same cells. Fewer cells than
+/// wanted are appended when the map has no more room.
+/// </summary>
+static void Append_Spread_Start_Positions(DynamicVectorClass<Cell> & waypts, int & usable, int wanted)
+{
+	constexpr int BLOCK = 8;			// The open square a construction yard and its neighbours need.
+	constexpr int GRID = 4;				// Spacing of the cells looked at.
+	constexpr int START_IN_BLOCK = 3;	// The start is cell 3 along each axis of the block.
+	constexpr int ORE_REACH = 12;
+
+	std::vector<StartCandidate> held;
+	for (int index = 0; index < Houses.Count(); index++) {
+		if (Houses[index]->SpawnWaypoint >= 0) {
+			Cell const cell = Scen->Get_Waypoint_Cell(Houses[index]->SpawnWaypoint);
+			held.push_back({cell.X, cell.Y, false});
+		}
+	}
+	Cell reference = CELL_NONE;
+	if (!held.empty()) {
+		reference = Cell(held[0].X, held[0].Y);
+	}
+
+	std::vector<StartCandidate> candidates;
+	for (int y = Map.MapRect.Y; y + BLOCK <= Map.MapRect.Y + Map.MapRect.Height; y += GRID) {
+		for (int x = Map.MapRect.X; x + BLOCK <= Map.MapRect.X + Map.MapRect.Width; x += GRID) {
+			Cell const corner(x, y);
+			if (!Map.In_Local_Radar(Rect(x, y, BLOCK, BLOCK)) || !Map.Is_Clear_To_Move(corner, BLOCK, BLOCK, SPEED_TRACK, -1, MZONE_NORMAL, -1, false, false)) {
+				continue;
+			}
+
+			// Ground that is not level will not take a building.
+			int const level = Map[Cell(x + START_IN_BLOCK, y + START_IN_BLOCK)].Height;
+			bool flat = true;
+			for (int step = 0; step <= BLOCK - 1 && flat; step += BLOCK - 1) {
+				flat = abs(int(Map[Cell(x + step, y)].Height) - level) < 2 && abs(int(Map[Cell(x, y + step)].Height) - level) < 2;
+			}
+			Cell const start(x + START_IN_BLOCK, y + START_IN_BLOCK);
+			if (!flat || (reference != CELL_NONE && !Map.Is_Same_Cell_Zone(reference, start))) {
+				continue;
+			}
+
+			bool ore = false;
+			for (int oy = -ORE_REACH; oy <= ORE_REACH && !ore; oy++) {
+				for (int ox = -ORE_REACH; ox <= ORE_REACH && !ore; ox++) {
+					Cell const nearby(start.X + ox, start.Y + oy);
+					ore = Map.In_Radar(nearby) && Map[nearby].Tiberium_Value() > 0;
+				}
+			}
+			candidates.push_back({start.X, start.Y, ore});
+		}
+	}
+
+	while (usable < wanted) {
+		int const pick = Pick_Start_Candidate(candidates, held, BLOCK);
+		if (pick < 0) {
+			DebugString("Multiplayer start positions: the map has room for no more than %d further houses\n", usable);
+			return;
+		}
+		Cell const start(candidates[pick].X, candidates[pick].Y);
+		held.push_back(candidates[pick]);
+		waypts.Add(start);
+		usable++;
+		DebugString("Spread multiplayer start added at cell %d,%d%s\n", start.X, start.Y, candidates[pick].Ore ? " near ore" : "");
+	}
+}
+
+
+/// <summary>
+/// Takes a house out of the match when the map has no ground left to start it on, and says so.
+/// </summary>
+static void Seat_Out_For_No_Room(HouseClass * housep)
+{
+	housep->IsObserver = true;
+	housep->IsDefeated = true;
+	DebugString("House %s has no start position left on this map and sits out\n", (char const *)housep->IniName);
+	char text[128];
+	std::snprintf(text, sizeof(text), "The map has no room for %s; it sits out.", (char const *)housep->IniName);
+	Session.Messages.Add_Message(NULL, 0, text, House_Display_Scheme(PlayerPtr), TextPrintType(TPF_USE_GRAD_PAL | TPF_FULLSHADOW | TPF_6PT_GRAD), TICKS_PER_SECOND * 10);
+}
+
+
+/// <summary>
 /// Allies the house with whoever the section names: a spawn house, or every playing house
 /// of a country. One way, as a campaign house record is.
 /// </summary>
@@ -3231,7 +3331,7 @@ static void Read_Spawn_Houses(CCINIClass const & ini)
 /// <remarks>Calling this again leaves every house that already holds a position alone.</remarks>
 static void Assign_Start_Positions(bool official)
 {
-	static_assert(SPAWN_HOUSE_COUNT == MAX_PLAYERS, "a spawn house names a multiplayer start position");
+	static_assert(SPAWN_HOUSE_COUNT == DEFAULT_START_WAYPOINTS, "a spawn house names a multiplayer start position");
 
 	/*
 	 * Only a playing house holds a position, whatever a launch file wrote for a spectator's seat.
@@ -3263,18 +3363,19 @@ static void Assign_Start_Positions(bool official)
 		}
 	}
 
-	int look_for = MAX_PLAYERS;
+	int const limit = StartWaypointLimit;
+	int look_for = limit;
 	if (official && !choices) {
 		int placed = 0;
-		while (placed < MAX_PLAYERS && Scen->Is_Valid_Waypoint(placed)) {
+		while (placed < limit && Scen->Is_Valid_Waypoint(placed)) {
 			placed++;
 		}
 		look_for = std::max(placed, playing);
 	}
 
-	bool open[MAX_PLAYERS];
-	bool held[MAX_PLAYERS];
-	for (int spot = 0; spot < MAX_PLAYERS; spot++) {
+	bool open[MAX_START_WAYPOINTS];
+	bool held[MAX_START_WAYPOINTS];
+	for (int spot = 0; spot < limit; spot++) {
 		open[spot] = spot < look_for && Scen->Is_Valid_Waypoint(spot);
 		held[spot] = false;
 	}
@@ -3289,7 +3390,7 @@ static void Assign_Start_Positions(bool official)
 		if (spot < 0) {
 			continue;
 		}
-		if (spot < MAX_PLAYERS && open[spot]) {
+		if (spot < limit && open[spot]) {
 			open[spot] = false;
 			held[spot] = true;
 		} else {
@@ -3304,7 +3405,7 @@ static void Assign_Start_Positions(bool official)
 		}
 
 		bool anyone = false;
-		for (int spot = 0; spot < MAX_PLAYERS; spot++) {
+		for (int spot = 0; spot < limit; spot++) {
 			anyone = anyone || held[spot];
 		}
 
@@ -3315,7 +3416,7 @@ static void Assign_Start_Positions(bool official)
 		 * computer player takes the first free position after them (gamemd's slot 49, 0x5C2DE0).
 		 */
 		if (MPMode_Is_Cooperative()) {
-			int const reserved = std::clamp(CoopHumanStartSpots, 1, MAX_PLAYERS);
+			int const reserved = std::clamp(CoopHumanStartSpots, 1, limit);
 			if (housep->Is_Human_Player()) {
 				int const first = Random_Pick(0, reserved - 1);
 				for (int step = 0; step < reserved && best == -1; step++) {
@@ -3325,7 +3426,7 @@ static void Assign_Start_Positions(bool official)
 					}
 				}
 			} else {
-				for (int spot = reserved; spot < MAX_PLAYERS && best == -1; spot++) {
+				for (int spot = reserved; spot < limit && best == -1; spot++) {
 					if (open[spot]) {
 						best = spot;
 					}
@@ -3334,9 +3435,9 @@ static void Assign_Start_Positions(bool official)
 		}
 
 		if (best == -1 && !anyone) {
-			int candidates[MAX_PLAYERS];
+			int candidates[MAX_START_WAYPOINTS];
 			int count = 0;
-			for (int spot = 0; spot < MAX_PLAYERS; spot++) {
+			for (int spot = 0; spot < limit; spot++) {
 				if (open[spot]) {
 					candidates[count++] = spot;
 				}
@@ -3346,12 +3447,12 @@ static void Assign_Start_Positions(bool official)
 			}
 		} else if (best == -1) {
 			int bestvalue = 0;
-			for (int spot = 0; spot < MAX_PLAYERS; spot++) {
+			for (int spot = 0; spot < limit; spot++) {
 				if (!open[spot]) {
 					continue;
 				}
 				int score = 0;
-				for (int other = 0; other < MAX_PLAYERS; other++) {
+				for (int other = 0; other < limit; other++) {
 					if (held[other]) {
 						score += Gamemd_Distance(Scen->Get_Waypoint_Cell(spot), Scen->Get_Waypoint_Cell(other));
 					}
@@ -3482,13 +3583,21 @@ static void Create_Units(bool official)
 	DynamicVectorClass<Cell> open_ground;
 	int usable = 0;
 	int wanted = 0;
+	int playing = 0;
 	for (int index = 0; index < Houses.Count(); index++) {
 		HouseClass * housep = Houses[index];
-		if (!housep->IsObserver && !housep->Class->IsMultiplayPassive && housep->SpawnWaypoint < 0) {
-			wanted++;
+		if (!housep->IsObserver && !housep->Class->IsMultiplayPassive) {
+			playing++;
+			if (housep->SpawnWaypoint < 0) {
+				wanted++;
+			}
 		}
 	}
-	Append_Open_Start_Positions(open_ground, usable, wanted);
+	if (playing > MAX_NETWORK_PLAYERS) {
+		Append_Spread_Start_Positions(open_ground, usable, wanted);
+	} else {
+		Append_Open_Start_Positions(open_ground, usable, wanted);
+	}
 	int next_open = 0;
 
 	DynamicVectorClass<Cell> homes;
@@ -3506,6 +3615,11 @@ static void Create_Units(bool official)
 		HouseClass * hptr = Houses[house];
 
 		if (hptr->Class->IsMultiplayPassive || hptr->IsObserver) continue;
+
+		if (hptr->SpawnWaypoint < 0 && next_open >= open_ground.Count()) {
+			Seat_Out_For_No_Room(hptr);
+			continue;
+		}
 
 		DebugString("Generating units for house %d (%s)\n", (int)house, (char const *)hptr->Class->IniName);
 
