@@ -144,7 +144,8 @@ body.hud-modern .t
 
 .tab
 {
-	flex: 1 1 0;
+	flex: 1 1 auto;
+	padding: 0 6em;
 	height: 24em;
 }
 
@@ -301,7 +302,8 @@ body.hud-modern .t
 
 .preset
 {
-	flex: 1 1 0;
+	flex: 1 1 auto;
+	padding: 0 5em;
 }
 
 #footer
@@ -364,6 +366,12 @@ body.hud-modern .t
 	width: 50em;
 }
 
+.pagetext .t
+{
+	text-align: center;
+	letter-spacing: 0;
+}
+
 .entry
 {
 	justify-content: flex-start;
@@ -384,8 +392,9 @@ body.hud-modern .t
 .names
 {
 	display: block;
-	width: 138em;
-	padding-left: 6em;
+	box-sizing: border-box;
+	width: 145em;
+	padding: 0 2em 0 5em;
 	pointer-events: none;
 }
 
@@ -393,10 +402,12 @@ body.hud-modern .t
 {
 	text-align: left;
 	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
-.names .id
+body .names .id
 {
+	font-weight: normal;
 	color: #ffffffa0;
 }
 
@@ -404,6 +415,7 @@ body.hud-modern .t
 .search
 {
 	float: left;
+	justify-content: flex-start;
 	width: 250em;
 	margin: -2em 0 0 6em;
 }
