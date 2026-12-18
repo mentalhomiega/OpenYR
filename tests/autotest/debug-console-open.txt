@@ -1,0 +1,10 @@
+; The debug console window opens over a skirmish with Debug mode on, shows the General tab, and does not open without it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent122 -Script src-agent122/tests/autotest/debug-console-open.txt -Width 1920 -Height 1080 -Seconds 90 -Country 0 -Settings "[Options]`r`nDebugMode=yes" -ShotDir scratch-agent/debug-console -Filter "AUTOTEST|UIHud|Exception"
+30 command CenterBase
+40 debugconsole status
+60 debugconsole open
+90 debugconsole status
+91 debugview
+92 debugparts
+100 windowshot console-general
+120 quit

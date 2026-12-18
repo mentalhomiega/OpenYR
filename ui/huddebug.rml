@@ -1,0 +1,61 @@
+<!--
+	*************************************************************************
+	                              O P E N  T S
+	*************************************************************************
+	SPDX-License-Identifier: GPL-3.0-or-later
+	Copyright 2026 OpenTS contributors
+
+	See LICENSE.md for applicable additional terms and warranty disclaimers.
+-->
+<rml>
+<head>
+	<title>Debug console</title>
+	<link type="text/rcss" href="hud.rcss"/>
+	<link type="text/rcss" href="hudlook.rcss"/>
+	<link type="text/rcss" href="huddebug.rcss"/>
+</head>
+<!-- The body's font size is one pixel of the game's frame at the interface scale, so every length is in em; a text sets its own size (text, text_big). -->
+<body data-model="huddebug" data-style-font-size="unit">
+	<div id="window" data-style-left="left" data-style-top="top" data-style-width="width" data-style-height="height">
+		<div class="frame chrome">
+			<div class="chrome-fill" data-style-image-color="fill" data-style-opacity="fill_opacity"></div>
+			<div class="chrome-edge" data-style-image-color="border"></div>
+		</div>
+		<div id="titlebar">
+			<div id="title"><div class="t" data-style-font-size="text_big" data-style-color="caption">DEBUG CONSOLE</div></div>
+			<div id="credits" class="chip"><div class="chip-fill" data-style-image-color="well"></div><div class="chip-line" data-style-image-color="border"></div><div class="t" data-style-font-size="text">{{credits}}</div></div>
+			<div id="close" class="chip button" title="Close" data-event-click="queue('close')"><div class="chip-fill" data-style-image-color="well"></div><div class="chip-line" data-style-image-color="border"></div><div class="chip-hover"></div><div class="t" data-style-font-size="text">X</div></div>
+		</div>
+		<div id="tabs">
+			<div class="chip button tab" data-for="tab : tabs" data-attr-id="'tab-' + tab.index" data-class-active="tab.active" data-event-click="queue('show', tab.index)"><div class="chip-fill" data-style-image-color="well"></div><div class="chip-line" data-style-image-color="border"></div><div class="chip-hover"></div><div class="mark"></div><div class="t" data-style-font-size="text_small">{{tab.label}}</div></div>
+		</div>
+		<div id="content">
+			<div class="group" data-for="group : groups">
+				<div class="heading"><div class="t" data-style-font-size="text_small" data-style-color="caption">{{group.title}}</div></div>
+				<div class="rows">
+					<div data-for="item : group.items" class="cell" data-class-wide="item.wide || item.kind == 'choice'">
+						<div data-if="item.kind == 'button'" class="chip button" data-attr-id="'item-' + item.id" data-attr-title="item.tip" data-class-asking="item.asking" data-event-click="queue('run', 0, item.id)"><div class="chip-fill" data-style-image-color="well"></div><div class="chip-line" data-style-image-color="border"></div><div class="chip-hover"></div><div class="t" data-style-font-size="text">{{item.label}}</div></div>
+						<div data-if="item.kind == 'switch'" class="chip button switch" data-attr-id="'item-' + item.id" data-attr-title="item.tip" data-class-on="item.on" data-event-click="queue('run', 0, item.id)"><div class="chip-fill" data-style-image-color="well"></div><div class="chip-line" data-style-image-color="border"></div><div class="chip-hover"></div><div class="t label" data-style-font-size="text">{{item.label}}</div><div class="badge"><div class="half lit-on" data-class-lit="item.on"><div class="t" data-style-font-size="text_small">ON</div></div><div class="half lit-off" data-class-lit="!item.on"><div class="t" data-style-font-size="text_small">OFF</div></div></div></div>
+						<div data-if="item.kind == 'choice'" class="choice" data-attr-id="'item-' + item.id" data-attr-title="item.tip">
+							<div class="stepper">
+								<div class="chip button step" data-attr-id="'minus-' + item.id" data-event-click="queue('step', -1, item.id)"><div class="chip-fill" data-style-image-color="well"></div><div class="chip-line" data-style-image-color="border"></div><div class="chip-hover"></div><div class="t" data-style-font-size="text_big">-</div></div>
+								<div class="chip number"><div class="chip-fill" data-style-image-color="well"></div><div class="chip-line" data-style-image-color="border"></div><div class="t" data-style-font-size="text_big">{{item.value_text}}</div></div>
+								<div class="chip button step" data-attr-id="'plus-' + item.id" data-event-click="queue('step', 1, item.id)"><div class="chip-fill" data-style-image-color="well"></div><div class="chip-line" data-style-image-color="border"></div><div class="chip-hover"></div><div class="t" data-style-font-size="text_big">+</div></div>
+							</div>
+							<div class="presets">
+								<div class="chip button preset" data-for="choice : item.choices" data-attr-id="'choice-' + item.id + '-' + choice.value" data-class-lit="choice.on" data-event-click="queue('choose', choice.value, item.id)"><div class="chip-fill" data-style-image-color="well"></div><div class="chip-line" data-style-image-color="border"></div><div class="chip-hover"></div><div class="mark"></div><div class="t" data-style-font-size="text">{{choice.label}}</div></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div id="footer">
+			<div id="status" class="chip"><div class="chip-fill" data-style-image-color="well"></div><div class="chip-line" data-style-image-color="border"></div><div class="t" data-style-font-size="text" data-if="question == ''">{{active}}</div><div class="t" data-style-font-size="text" data-if="question != ''">{{question}}</div></div>
+			<div id="reset" class="chip button" data-if="question == ''" data-event-click="queue('alloff')"><div class="chip-fill" data-style-image-color="well"></div><div class="chip-line" data-style-image-color="border"></div><div class="chip-hover"></div><div class="t" data-style-font-size="text">Reset All</div></div>
+			<div id="yes" class="chip button answer" data-if="question != ''" data-event-click="queue('yes')"><div class="chip-fill" data-style-image-color="well"></div><div class="chip-line" data-style-image-color="border"></div><div class="chip-hover"></div><div class="t" data-style-font-size="text">Yes</div></div>
+			<div id="no" class="chip button answer" data-if="question != ''" data-event-click="queue('no')"><div class="chip-fill" data-style-image-color="well"></div><div class="chip-line" data-style-image-color="border"></div><div class="chip-hover"></div><div class="t" data-style-font-size="text">No</div></div>
+		</div>
+	</div>
+</body>
+</rml>

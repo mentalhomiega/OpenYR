@@ -1,0 +1,337 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+/* The debug console (docs/INGAME_UI.md, "Debug console"): a window in the Bracket look, placed and sized from the model in window
+   pixels. Every length is in em of the body's font size, one pixel of the game's frame. A switch shows its state by the words
+   ON and OFF and by which half of its badge is lit, and a chosen preset by its bar and its filled face, never by colour alone. */
+#window
+{
+	position: absolute;
+	display: block;
+	pointer-events: auto;
+}
+
+.t
+{
+	display: block;
+	white-space: nowrap;
+	text-align: center;
+	color: #ffffff;
+	pointer-events: none;
+}
+
+body.hud-modern .t
+{
+	font-weight: bold;
+}
+
+.chip .t
+{
+	position: relative;
+}
+
+.heading .t
+{
+	text-align: left;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+}
+
+/* A chip: the well colour inside a line in the side's colour, in the cut-corner shape of the panels. */
+.chip
+{
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	height: 26em;
+}
+
+.chip-fill,
+.chip-line,
+.chip-hover
+{
+	position: absolute;
+	display: block;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	pointer-events: none;
+}
+
+.chip-fill
+{
+	decorator: ninepatch(chip-fill, chip-fill-inner, 6em);
+}
+
+.chip-line
+{
+	decorator: ninepatch(chip-line, chip-line-inner, 6em);
+}
+
+.chip-hover
+{
+	display: none;
+	decorator: ninepatch(chip-fill, chip-fill-inner, 6em);
+	image-color: #ffffff38;
+}
+
+.button
+{
+	pointer-events: auto;
+}
+
+.button:hover .chip-hover
+{
+	display: block;
+}
+
+.button:active .chip-hover
+{
+	display: block;
+	image-color: #ffffff60;
+}
+
+#titlebar
+{
+	position: absolute;
+	display: flex;
+	align-items: center;
+	left: 10em;
+	right: 10em;
+	top: 8em;
+	height: 26em;
+	pointer-events: auto;
+}
+
+#title
+{
+	flex: 1 1 auto;
+	text-align: left;
+	letter-spacing: 2px;
+	padding-left: 6em;
+}
+
+#credits
+{
+	width: 96em;
+	margin-right: 6em;
+}
+
+#close
+{
+	width: 30em;
+}
+
+#tabs
+{
+	position: absolute;
+	display: flex;
+	gap: 4em;
+	left: 10em;
+	right: 10em;
+	top: 40em;
+	height: 24em;
+}
+
+.tab
+{
+	flex: 1 1 0;
+	height: 24em;
+}
+
+/* The shown tab and a chosen preset carry a bar along their top edge and a brighter face. */
+.mark
+{
+	display: none;
+	position: absolute;
+	left: 8em;
+	right: 8em;
+	top: 2em;
+	height: 3em;
+	background-color: #ffffff;
+	pointer-events: none;
+}
+
+.tab.active .mark,
+.preset.lit .mark
+{
+	display: block;
+}
+
+.tab.active .chip-hover,
+.preset.lit .chip-hover
+{
+	display: block;
+	image-color: #ffffff48;
+}
+
+#content
+{
+	position: absolute;
+	display: block;
+	left: 10em;
+	right: 10em;
+	top: 72em;
+	bottom: 44em;
+	overflow: hidden;
+}
+
+.group
+{
+	display: block;
+	margin-bottom: 8em;
+}
+
+.heading
+{
+	height: 14em;
+	margin-bottom: 3em;
+	padding-left: 2em;
+}
+
+.rows
+{
+	display: block;
+	width: 452em;
+	overflow: hidden;
+}
+
+.cell
+{
+	display: block;
+	float: left;
+	width: 214em;
+	margin: 0 8em 6em 0;
+}
+
+.cell.wide
+{
+	width: 436em;
+}
+
+.cell .chip
+{
+	width: 100%;
+}
+
+.switch
+{
+	justify-content: space-between;
+	padding: 0 4em 0 10em;
+}
+
+.label
+{
+	text-align: left;
+}
+
+/* The badge reads ON or OFF, the lit half on a pale face with dark text. */
+.badge
+{
+	display: block;
+	position: relative;
+	width: 62em;
+	height: 18em;
+	pointer-events: none;
+}
+
+.half
+{
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	float: left;
+	width: 31em;
+	height: 18em;
+	background-color: #00000060;
+}
+
+.half .t
+{
+	color: #ffffff90;
+}
+
+.half.lit
+{
+	background-color: #e8eef8;
+}
+
+.half.lit .t
+{
+	color: #05080c;
+}
+
+.choice
+{
+	display: block;
+}
+
+.stepper
+{
+	display: flex;
+	gap: 6em;
+	margin-bottom: 6em;
+}
+
+.step
+{
+	width: 40em;
+}
+
+.number
+{
+	width: 96em;
+}
+
+.presets
+{
+	display: flex;
+	gap: 6em;
+}
+
+.preset
+{
+	flex: 1 1 0;
+}
+
+#footer
+{
+	position: absolute;
+	display: flex;
+	gap: 6em;
+	left: 10em;
+	right: 10em;
+	bottom: 8em;
+	height: 26em;
+}
+
+#status
+{
+	flex: 1 1 auto;
+	justify-content: flex-start;
+	padding: 0 10em;
+}
+
+#status .t
+{
+	text-align: left;
+}
+
+#reset
+{
+	width: 100em;
+}
+
+.answer
+{
+	width: 64em;
+}

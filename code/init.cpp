@@ -121,6 +121,7 @@
 #include "custompalette.h"
 #include "data.h"
 #include "dbgprint.h"
+#include "debugconsole.h"
 #include "debugmode.h"
 #include "deploymentconfig.h"
 #include "dialog.h"
@@ -7012,6 +7013,31 @@ class DebugFastForwardCommandClass : public CommandClass
 
 
 /// <summary>
+/// Opens or closes the debug console window. It opens only while Debug mode is on.
+/// </summary>
+class DebugConsoleCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("DebugConsole");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Debug console");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String(TXT_DEBUG_CATEGORY));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Opens or closes the debug console window, which holds the debug cheats. Works only with Debug mode on.");
+		}
+
+		virtual void Execute(void) const {
+			Debug_Console_Toggle();
+		}
+};
+
+
+/// <summary>
 /// Shows or hides the network diagnostics display. The display is drawn only in an IPX or
 /// Internet game, and the command only changes whether it is drawn.
 /// </summary>
@@ -7747,6 +7773,9 @@ static void Init_Commands(void)
 	CommandClass * debugfastforwardcmd = new DebugFastForwardCommandClass;
 	AllCommands.Add(debugfastforwardcmd);
 
+	CommandClass * debugconsolecmd = new DebugConsoleCommandClass;
+	AllCommands.Add(debugconsolecmd);
+
 	AllCommands.Add(new MultiplayerDebugCommandClass);
 
 	Init_Hotkeys();
@@ -7774,6 +7803,7 @@ static void Init_Commands(void)
 	Claim_Debug_Key(KN_E, debugpromotecmd);
 	Claim_Debug_Key(KN_D, debugdestroycmd);
 	Claim_Debug_Key(KN_F, debugfastforwardcmd);
+	Claim_Debug_Key(KN_C, debugconsolecmd);
 
 	Apply_Hotkeys();
 }

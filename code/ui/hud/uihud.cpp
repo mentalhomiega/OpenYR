@@ -13,6 +13,8 @@
 
 #include "_ui.h"
 #include "bitfont.h"
+#include "debugconsole.h"
+#include "debugmode.h"
 #include "dbgprint.h"
 #include "dialog.h"
 #include "globals.h"
@@ -29,6 +31,7 @@
 #undef GetFirstChild
 #undef GetNextSibling
 
+#include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
 
 #include <algorithm>
@@ -237,6 +240,9 @@ struct UIHudSlot
 
 UIHudPresenterClass Presenter;
 UIHudSlot Slots[std::size(Entries)];
+
+// The debug console window, up while Debug_Console_Open() holds. It is not an entry of the table: the player places it.
+UIHudSlot ConsoleSlot;
 bool GameFontReady = false;
 
 // Gives the document engine the game's bitmap font, once, so that the classic interface style's documents print in the
@@ -284,6 +290,44 @@ UIHudFrameType Current_Frame(void)
 	frame.Height = scale.DestHeight;
 	frame.Scale = (float)scale.ScaleX;
 	return(frame);
+}
+
+
+// Puts the debug console window up or takes it down for the console's state, and updates it. Returns true when its document
+// changed.
+bool Update_Console(HudLayoutClass & layout)
+{
+	if (!Debug_Mode_Active()) {
+		Debug_Console_Close();
+	}
+	if (!Match_On_Screen() || !Debug_Console_Open()) {
+		bool const hidden = ConsoleSlot.Shown;
+		if (hidden) {
+			UIShell.Hide_Hud(*ConsoleSlot.Element);
+			DebugString("UIHud: debug console hidden\n");
+		}
+		ConsoleSlot = UIHudSlot();
+		return(hidden);
+	}
+
+	Presenter.Drain();
+	bool changed = false;
+	if (!ConsoleSlot.Shown && !ConsoleSlot.Failed) {
+		ConsoleSlot.Element = UI_Hud_Make_Debug_Console(Presenter);
+		ConsoleSlot.Shown = UIShell.Show_Hud(*ConsoleSlot.Element);
+		ConsoleSlot.Failed = !ConsoleSlot.Shown;
+		DebugString(ConsoleSlot.Shown ? "UIHud: debug console shown\n" : "UIHud: debug console could not be shown\n");
+		changed = ConsoleSlot.Shown;
+		if (ConsoleSlot.Shown) {
+			ConsoleSlot.Element->Raise();
+		}
+	}
+	if (ConsoleSlot.Shown) {
+		bool const bitmap_font = !Hud_Current_Input(true).Modern && Game_Font_Ready();
+		changed |= ConsoleSlot.Element->Set_Font(bitmap_font);
+		changed |= ConsoleSlot.Element->Update(Current_Frame(), layout);
+	}
+	return(changed);
 }
 
 }
@@ -345,6 +389,7 @@ void UIHudClass::Update(void)
 			changed |= slot.Element->Update(frame, layout);
 		}
 	}
+	changed |= Update_Console(layout);
 	if (changed) {
 		Perf_Count(PERF_COUNT_HUD_CHANGES);
 		Changed = true;
@@ -359,6 +404,30 @@ int UIHudClass::Shown_Count(void) const
 		count += slot.Shown ? 1 : 0;
 	}
 	return(count);
+}
+
+
+std::vector<UIHudPart> UIHudClass::Debug_Console_Parts(void) const
+{
+	std::vector<UIHudPart> parts;
+	if (!ConsoleSlot.Shown) {
+		return(parts);
+	}
+	float const scale = Current_Frame().Scale;
+	std::vector<Rml::Element *> pending{ConsoleSlot.Element->Document()};
+	while (!pending.empty()) {
+		Rml::Element * element = pending.back();
+		pending.pop_back();
+		for (int child = 0; child < element->GetNumChildren(); child++) {
+			pending.push_back(element->GetChild(child));
+		}
+		Rml::Vector2f const size = element->GetBox().GetSize(Rml::BoxArea::Border);
+		if (!element->GetId().empty() && size.x > 0.0f && size.y > 0.0f && element->IsVisible(true)) {
+			Rml::Vector2f const at = element->GetAbsoluteOffset(Rml::BoxArea::Border);
+			parts.push_back(UIHudPart{element->GetId(), Rect((int)std::lround(at.x / scale), (int)std::lround(at.y / scale), (int)std::lround(size.x / scale), (int)std::lround(size.y / scale))});
+		}
+	}
+	return(parts);
 }
 
 
@@ -401,6 +470,9 @@ void UIHudClass::Execute(UIIntent const & intent)
 			return;
 		}
 	}
+	if (ConsoleSlot.Shown) {
+		ConsoleSlot.Element->Handle(intent);
+	}
 }
 
 
@@ -423,5 +495,9 @@ void UIHudClass::Shutdown(void)
 		}
 		slot = UIHudSlot();
 	}
+	if (ConsoleSlot.Shown) {
+		UIShell.Hide_Hud(*ConsoleSlot.Element);
+	}
+	ConsoleSlot = UIHudSlot();
 	GameFontReady = false;
 }

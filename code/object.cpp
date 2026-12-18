@@ -1717,6 +1717,7 @@ ResultType ObjectClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 		damage = 0;
 		return(RESULT_NONE);
 	}
+	damage = Debug_Scaled_Damage(source, damage);
 
 	ResultType result = RESULT_NONE;
 	int oldstrength = Strength;

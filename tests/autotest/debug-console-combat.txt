@@ -1,0 +1,54 @@
+; The Combat tab of the debug console, worked by clicks on the window in a skirmish with Debug mode on: two E1 and an E2 of the
+; player, and an enemy HTNK as the target of the damage multiplier.
+; Expected: Heal all friendly takes the strengths of E1 and E2 from 50 to 125 (strength 50 is 40 percent); Selected to elite with
+; the E1 selected gives them rank 2 and leaves the E2 at rank 0, and All units to elite then raises the E2 to rank 2; a hit by the
+; player's E1 on the HTNK takes 10 strength at 1x and 100 at 10x; plus steps to 11x, 100x does not go above 100 and 1x does not go
+; below 1; Godmode leaves the E2 at 125 after a damage of 500; with the E1 selected, Heal selected restores them to 125 and
+; Destroy selected removes them (no "count E1" line, "count E2" 1).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent122 -Script src-agent122/tests/autotest/debug-console-combat.txt -Width 1920 -Height 1080 -Seconds 150 -Settings "[Options]`r`nDebugMode=yes" -Filter "AUTOTEST|Debug cheat|Exception"
+30 command CenterBase
+40 own E1 60 36
+41 own E1 60 40
+42 own E2 60 44
+43 enemy HTNK 80 60
+50 hurt E1 40
+51 hurt E2 40
+60 debugconsole open
+65 hudclick debug-tab-1
+70 effects E1
+71 effects E2
+80 hudclick debug-item-healall
+90 effects E1
+91 effects E2
+100 select E1
+105 hudclick debug-item-elitesel
+110 veterancy E1
+111 veterancy E2
+112 hudclick debug-item-eliteall
+114 veterancy E2
+120 hit HTNK:AP@E1 10
+125 hudclick debug-choice-damage-10
+126 debugview
+130 hit HTNK:AP@E1 10
+135 hudclick debug-plus-damage
+136 debugview
+140 hudclick debug-choice-damage-100
+141 hudclick debug-plus-damage
+142 debugview
+143 hudclick debug-choice-damage-1
+144 hudclick debug-minus-damage
+145 debugview
+150 hudclick debug-item-godmode
+152 debugview
+155 damage E2 500
+160 effects E2
+165 hudclick debug-item-godmode
+170 hurt E1 30
+172 select E1
+175 hudclick debug-item-healsel
+180 effects E1
+210 select E1
+215 hudclick debug-item-destroysel
+220 count E1
+221 count E2
+240 quit

@@ -126,6 +126,8 @@
 #include "sidecounters.h"
 #include "superbar.h"
 #include "_uicontrol.h"
+#include "debugconsole.h"
+#include "debugmode.h"
 #include "hud.h"
 #include "hudart.h"
 #include "hudlayout.h"
@@ -5455,6 +5457,9 @@ static std::vector<PanelPart> Pointer_Parts(void)
 	for (TabClass::CommandBarButton const & button : TabClass::Command_Bar_Buttons()) {
 		parts.push_back(PanelPart{std::string("command-") + button.Name, button.Box, button.Disabled});
 	}
+	for (UIHudPart const & part : UIHud.Debug_Console_Parts()) {
+		parts.push_back(PanelPart{"debug-" + part.Name, part.Box, false});
+	}
 	return(parts);
 }
 
@@ -5533,6 +5538,54 @@ static void Hudmove_Step(StepType const & step)
 	DebugString("AUTOTEST   hudmove %s at %d,%d\n", name.c_str(), point.X, point.Y);
 	Game_Point_To_Window(point);
 	Move_Pointer(point.X, point.Y);
+}
+
+
+// debugconsole <open|close|toggle|tab N|move X Y|status>: works the debug console window as its key and its buttons do, and
+// writes whether it is open, its tab, its place in frame pixels and the box it covers. The window opens only in a game with
+// Debug mode on.
+static void Debugconsole_Step(StepType const & step)
+{
+	std::string const verb = Word(step.Words, 2);
+	if (verb == "open" && !Debug_Console_Open()) {
+		Debug_Console_Toggle();
+	} else if (verb == "close") {
+		Debug_Console_Close();
+	} else if (verb == "toggle") {
+		Debug_Console_Toggle();
+	} else if (verb == "tab") {
+		Debug_Console_Set_Tab((DebugTab)std::atoi(Word(step.Words, 3).c_str()));
+	} else if (verb == "move") {
+		Debug_Console_Move(std::atoi(Word(step.Words, 3).c_str()), std::atoi(Word(step.Words, 4).c_str()));
+	}
+	int x;
+	int y;
+	Debug_Console_Place(x, y);
+	DebugString("AUTOTEST   debugconsole %s open %d tab %d at %d,%d mode %d\n", verb.c_str(), Debug_Console_Open() ? 1 : 0, (int)Debug_Console_Tab(), x, y, Debug_Mode_Active() ? 1 : 0);
+}
+
+
+// debugview: writes what the debug console shows on its tab: each row as "<group> / <id> <kind> <state>", the footer and the
+// question of a confirmation.
+static void Debugview_Step(StepType const &)
+{
+	DebugView const view = Debug_Console_View();
+	for (DebugViewGroup const & group : view.Groups) {
+		for (DebugViewItem const & item : group.Items) {
+			DebugString("AUTOTEST   debugview %s / %s %s %s value %d\n", group.Title.c_str(), item.Id.c_str(), item.Kind.c_str(), item.State.empty() ? "-" : item.State.c_str(), item.Value);
+		}
+	}
+	DebugString("AUTOTEST   debugview footer '%s' question '%s' multiplier %d\n", view.Active.c_str(), view.Question.c_str(), Debug_Damage_Multiplier());
+}
+
+
+// debugparts: writes each element of the debug console's document that has an id, with its box in frame pixels, as the names
+// hudclick and hudmove take after "debug-".
+static void Debugparts_Step(StepType const &)
+{
+	for (UIHudPart const & part : UIHud.Debug_Console_Parts()) {
+		DebugString("AUTOTEST   debugpart %s %d,%d %dx%d\n", part.Name.c_str(), part.Box.X, part.Box.Y, part.Box.Width, part.Box.Height);
+	}
 }
 
 
@@ -11606,6 +11659,9 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"messageclose", Messageclose_Step},
 		{"messagelines", Messagelines_Step},
 		{"hudtexts", Hudtexts_Step},
+		{"debugconsole", Debugconsole_Step},
+		{"debugview", Debugview_Step},
+		{"debugparts", Debugparts_Step},
 		{"hudclasses", Hudclasses_Step},
 		{"hudfont", Hudfont_Step},
 		{"hudlayout", Hudlayout_Step},

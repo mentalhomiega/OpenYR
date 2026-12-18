@@ -189,6 +189,14 @@ std::string UI_Hud_Unit(float scale);
 int UI_Hud_Text_Height(TextPrintType font);
 
 
+// A named box of a document, in frame pixels.
+struct UIHudPart
+{
+	std::string Name;
+	Rect Box;
+};
+
+
 class UIHudClass
 {
 	public:
@@ -207,6 +215,10 @@ class UIHudClass
 
 		// How many elements are on the screen now.
 		int Shown_Count(void) const;
+
+		// The elements of the debug console's document that have an id, with their boxes in frame pixels, for the autotest
+		// steps that click them. Empty while the window is down.
+		std::vector<UIHudPart> Debug_Console_Parts(void) const;
 
 		// Gives an intent a document queued to the element that takes it.
 		void Execute(UIIntent const & intent);
@@ -244,6 +256,7 @@ std::unique_ptr<UIHudElementClass> UI_Hud_Make_Command_Strip(UIPresenterClass & 
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Credits(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Tooltip(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Replay(UIPresenterClass & presenter);
+std::unique_ptr<UIHudElementClass> UI_Hud_Make_Debug_Console(UIPresenterClass & presenter);
 bool UI_Hud_Fps_Wanted(void);
 bool UI_Hud_Replay_Wanted(void);
 bool UI_Hud_Command_Bar_Wanted(void);
