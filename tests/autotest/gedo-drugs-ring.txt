@@ -1,0 +1,32 @@
+; Gedo Edition (Mental Omega rules): the Regen Drugs, Wonder Drugs and Shadow Ring support powers are GenericWarhead weapons whose
+; SW.Damage is -1 or unset. Their warheads attach an effect (AttachEffect.*): the drugs show the REGEN animation, whose damage under
+; RegenHealWH heals infantry; the ring makes the target cloakable (AttachEffect.Cloakable). A GenericWarhead with damage of zero or
+; less used to do nothing, so none of the three had any effect. Three hurt GIs (E1, 40%) stand on 50,44, 58,44 and 74,44 and a hurt
+; tank (MTNK) on 66,44. The drugs hit the GI on 50,44 and 58,44, the ring the tank.
+; Expected: strength 54 for every GI and 180 for the tank at frame 100; at 400 and 700 the GIs on 50,44 and 58,44 have strength 135
+; (healed to full), the untouched GI on 74,44 still has 54, and the tank is cloaked (`visual MTNK` character 3, recloak 1).
+; Run: scripts/run_autotest.ps1 -Build agent104 -Script tests/autotest/gedo-drugs-ring.txt -Mods GedoEdition -Seconds 150 -Uncapped -Filter "AUTOTEST frame (100|400|700):|AUTOTEST   (where|visual)"
+30 command CenterBase
+35 reveal
+40 view 60 44
+45 own E1 50 44
+46 own E1 58 44
+47 own MTNK 66 44
+48 own E1 74 44
+49 own NACLON 40 30
+50 credits 20000
+60 hurtany MTNK 40
+61 hurtany E1 40
+100 where MTNK
+100 where E1
+120 supercameo RegenDrugsSpecial
+121 fire RegenDrugsSpecial 50 44
+130 supercameo WonderDrugsSpecial
+131 fire WonderDrugsSpecial 58 44
+140 supercameo IllusionSpecial
+141 fire IllusionSpecial 66 44
+400 where MTNK
+400 where E1
+700 where MTNK
+700 where E1
+701 quit
