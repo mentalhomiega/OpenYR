@@ -109,6 +109,12 @@ int Row_Height(int dpi);
 void Draw_Progress(DRAWITEMSTRUCT const & item, int dpi, HFONT font, COLORREF backdrop);
 void Set_Progress(HWND bar, int percent);
 
+// The top of a window: the icon at 16,12, the name in spread capitals and the subtitle under it, at 96 dpi positions.
+void Draw_Header(HDC dc, int dpi, FontsType const & fonts, int icon_resource, std::wstring const & name, std::wstring const & subtitle);
+
+// Gives a scroll bar or list the dark look of the menus, where the system supports it.
+void Dark_Scroll_Bars(HWND control);
+
 // Makes a button repaint when the pointer enters and leaves it. Call once for every owner-draw button.
 void Make_Hover(HWND button);
 

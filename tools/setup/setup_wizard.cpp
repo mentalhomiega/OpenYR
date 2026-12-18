@@ -521,18 +521,7 @@ void WizardType::Paint(HDC dc, RECT const & client)
 	uipaint::Fill(dc, client, colours.Ink);
 
 	// The header: the icon, the name and the steps.
-	HICON const icon = static_cast<HICON>(LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDI_OPENYR), IMAGE_ICON, Scale(32), Scale(32), LR_DEFAULTCOLOR));
-	if (icon != nullptr) {
-		DrawIconEx(dc, Scale(16), Scale(12), icon, Scale(32), Scale(32), 0, nullptr, DI_NORMAL);
-		DestroyIcon(icon);
-	}
-	RECT name{Scale(58), Scale(11), Scale(300), Scale(29)};
-	uipaint::Draw_Caps(dc, Options.Uninstall ? L"OpenYR Uninstall" : L"OpenYR Setup", name, Fonts.Bold, colours.TextHot, Dpi);
-	RECT sub{Scale(58), Scale(28), Scale(300), Scale(46)};
-	SelectObject(dc, Fonts.Body);
-	SetBkMode(dc, TRANSPARENT);
-	SetTextColor(dc, colours.Muted);
-	DrawTextW(dc, L"Red Alert 2: Yuri's Revenge", -1, &sub, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX);
+	uipaint::Draw_Header(dc, Dpi, Fonts, IDI_OPENYR, Options.Uninstall ? L"OpenYR Uninstall" : L"OpenYR Setup", L"Red Alert 2: Yuri's Revenge");
 
 	std::vector<std::wstring> steps = {L"Welcome", L"Game", L"Folder", L"Install", L"Done"};
 	if (Options.Uninstall) {

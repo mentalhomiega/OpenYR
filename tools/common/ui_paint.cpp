@@ -508,6 +508,37 @@ LRESULT CALLBACK Hover_Procedure(HWND window, UINT message, WPARAM wparam, LPARA
 }
 
 
+void Draw_Header(HDC dc, int dpi, FontsType const & fonts, int icon_resource, std::wstring const & name, std::wstring const & subtitle)
+{
+	HICON const icon = static_cast<HICON>(LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(icon_resource), IMAGE_ICON, Scale(32, dpi), Scale(32, dpi), LR_DEFAULTCOLOR));
+	if (icon != nullptr) {
+		DrawIconEx(dc, Scale(16, dpi), Scale(12, dpi), icon, Scale(32, dpi), Scale(32, dpi), 0, nullptr, DI_NORMAL);
+		DestroyIcon(icon);
+	}
+	RECT title{Scale(58, dpi), Scale(11, dpi), Scale(400, dpi), Scale(29, dpi)};
+	Draw_Caps(dc, name, title, fonts.Bold, Palette().TextHot, dpi);
+	RECT sub{Scale(58, dpi), Scale(28, dpi), Scale(400, dpi), Scale(46, dpi)};
+	SelectObject(dc, fonts.Body);
+	SetBkMode(dc, TRANSPARENT);
+	SetTextColor(dc, Palette().Muted);
+	DrawTextW(dc, subtitle.c_str(), -1, &sub, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX);
+}
+
+
+void Dark_Scroll_Bars(HWND control)
+{
+	HMODULE const theme = LoadLibraryExW(L"uxtheme.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+	if (theme == nullptr) {
+		return;
+	}
+	auto const set = reinterpret_cast<HRESULT (WINAPI *)(HWND, LPCWSTR, LPCWSTR)>(reinterpret_cast<void *>(GetProcAddress(theme, "SetWindowTheme")));
+	if (set != nullptr) {
+		set(control, L"DarkMode_Explorer", nullptr);
+	}
+	FreeLibrary(theme);
+}
+
+
 void Make_Hover(HWND button)
 {
 	SetWindowSubclass(button, Hover_Procedure, 1, 0);
