@@ -1161,6 +1161,7 @@ class HouseClass : public AbstractClass
 		void Tracking_Add(TechnoClass * techno);
 		void Tracking_Absorb(TechnoClass * techno);
 		void Tracking_Release(TechnoClass * techno);
+		static void Post_Load_Game(void);
 		void Tracking_Active_Remove(TechnoClass * techno, bool bycapture);
 		void Tracking_Active_Add(TechnoClass * techno, bool bycapture);
 		void Active_Remove(TechnoClass const * techno);

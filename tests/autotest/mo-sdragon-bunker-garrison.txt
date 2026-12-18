@@ -1,0 +1,8 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent103 -Script src-agent103/tests/autotest/mo-sdragon-bunker-garrison.txt -Mods MentalOmega -Map SDRAGON.MAP -Campaign -Difficulty 1 -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "AUTOTEST   garrison NABNKR|Exception"
+; Mental Omega Soviet campaign SDRAGON (Dragonstorm). The map reinforces a Chinese team of conscripts and flak troopers beside each Battle Bunker, and the team's script is one
+; attack-waypoint line on the bunker's cell, which is how the map fills the bunker. A computer's soldier keeps an allied target when it can garrison the structure
+; (TechnoClass::Update, 0x6FA39D), and InfantryClass::Mission_Attack (0x51F3E0) then turns the attack into a capture, so the soldier walks in. We cleared every allied target but an
+; engineer's, so the soldiers stood on the waypoint cell and the bunkers stayed empty.
+; Expected: by frame 1800 the eight Chinese Battle Bunkers show occupants 6/6 (before the fix all 11 Battle Bunkers showed occupants 0/6 at every frame); the three USSR ones stay empty.
+1800 garrisons
+1801 quit

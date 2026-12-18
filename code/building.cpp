@@ -13901,19 +13901,15 @@ int BuildingClass::Get_Collateral_Damage(void) const
 
 /// <summary>
 /// Is this building really a vehicle that happens to be deployed?
-/// A building that can undeploy back into a unit is counted as a vehicle rather than as a
-/// structure. The construction yard is the deliberate exception to this.
+/// A building that can undeploy back into a unit and covers a single cell is counted as a
+/// vehicle rather than as a structure (BuildingClass::IsStrange, 0x457620). A larger deployed
+/// building such as a construction yard or a mod's Stalin's Fist stays a structure, so it can
+/// be repaired and targeted like one.
 /// </summary>
 /// <returns>bool; Should this building be treated as a vehicle?</returns>
 bool BuildingClass::Considered_Vehicle(void) const
 {
-	if (Class->UndeploysInto == NULL) {
-		return(false);
-	}
-	if (Class->IsConstructionYard) {
-		return(false);
-	}
-	return(true);
+	return(Class->Is_Single_Cell_Vehicle());
 }
 
 

@@ -4125,6 +4125,19 @@ bool InfantryClass::Try_Capture_Building_Target(void)
 }
 
 
+/// <summary>
+/// Does a computer's soldier keep the allied target it holds? Only an engineer does, or a soldier that can garrison the
+/// structure it targets (TechnoClass::Update, 0x6FA39D).
+/// </summary>
+bool InfantryClass::Keeps_Allied_Target(void) const
+{
+	if (Class->IsEngineer) {
+		return(true);
+	}
+	return(TarCom != NULL && TarCom->RTTI == RTTI_BUILDING && ((BuildingClass const *)TarCom)->Can_Be_Occupied_By(this));
+}
+
+
 /***********************************************************************************************
  * InfantryClass::What_Action -- Determines what action to perform for the cell specified.     *
  *                                                                                             *
