@@ -418,7 +418,7 @@ body .names .id
 	display: block;
 	float: left;
 	width: 250em;
-	padding-top: 5em;
+	padding: 5em 0 0 8em;
 	margin: -2em 0 0 6em;
 }
 
@@ -427,7 +427,6 @@ body .names .id
 	text-transform: none;
 	letter-spacing: 0;
 	text-align: left;
-	padding-left: 8em;
 }
 
 .search.typing .mark
