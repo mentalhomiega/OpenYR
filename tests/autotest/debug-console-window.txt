@@ -1,0 +1,37 @@
+; The debug console window's place: it opens centred, the title bar drags it, it stays on the screen, the place and the tab are kept
+; when it is closed and opened again, and the map takes no click inside it. At 1920x1080 the window is 460x440 frame pixels.
+; Expected: status at 730,320 on opening; 430,180 after the first drag; 0,0 after a drag past the top left corner; 1460,640 after a drag
+; past the bottom right corner; the same place and tab 1 after a close and an open; "over map 0" with the pointer inside the window
+; and "over map 1" outside it; a click inside the window leaves the E1 selected and its mission unchanged.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent122 -Script src-agent122/tests/autotest/debug-console-window.txt -Width 1920 -Height 1080 -Seconds 120 -Settings "[Options]`r`nDebugMode=yes" -Filter "AUTOTEST|Exception"
+30 command CenterBase
+40 own E1 60 36
+50 select E1
+60 debugconsole open
+70 debugconsole status
+75 windowpress 800 340
+76 windowmove 700 300
+80 windowmove 500 200
+85 windowrelease 500 200
+90 debugconsole status
+100 windowpress 600 190
+101 windowmove 300 100
+102 windowmove 0 0
+105 windowrelease 0 0
+110 debugconsole status
+120 windowpress 20 12
+121 windowmove 1000 600
+122 windowmove 1900 1070
+125 windowrelease 1900 1070
+130 debugconsole status
+135 hudclick debug-tab-1
+140 debugconsole close
+145 debugconsole status
+150 debugconsole open
+155 debugconsole status
+160 windowmove 1600 700
+161 placement
+165 windowmove 200 200
+166 placement
+170 selected
+180 quit

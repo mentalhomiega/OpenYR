@@ -1121,6 +1121,26 @@ document binds a fixed read-only data model: the credits, the power made and use
 lines, and the player's side and colour. It would take no scripts and write nothing to the game. The table would need room
 for entries beyond `HudElementId`, which its arrays and the settings sections do not have yet.
 
+## Debug console
+
+The debug console is a window over the running game that works the cheats of `code/debugmode.cpp`. It opens only while `Debug_Mode_Active()` holds, which is single-player games with the Debug mode setting on, and it closes when that stops. The game keeps running behind it, and `Point_Over_Map` takes no map click inside it. The key command `DebugConsole` (Ctrl+Shift+C), its X button and the Open debug console button on the Debug tab of the settings open and close it; the button shows only while a game runs, and acts as OK on the page before it opens the window.
+
+| Part | File | What it does |
+|---|---|---|
+| Action table | `code/debugactions.cpp` | One row for each switch, button or choice, with its tab, group, label, tip and the functions that read and run it. The window, the keys' cheats and the tests use the same rows. |
+| Presenter | `code/debugconsole.cpp` | Builds the view of the shown tab, answers the window's clicks (`show`, `run`, `choose`, `step`, `yes`, `no`, `alloff`, `page`, `pick`, `search`, `aibuild`, `aiattack`, `aigive`, `close`) and keeps the tab, the page, the window's place and the search text for the session. It has no engine types, so `tests/debugconsole` runs it alone. |
+| Lists | `code/debuglists.cpp` | What the Superweapons, Unit spawner and AI tabs list, how each cameo is drawn, and what a click does. |
+| Spawner | `code/debugspawn.cpp` | The filter, owner, count and armed type. `Debug_Spawn_Click` places the type; the map's left click, right click and Escape go to it first while a type is armed. |
+| Window | `code/ui/hud/uihuddebug.cpp`, `ui/huddebug.rml`, `ui/huddebug.rcss` | The document in the Bracket look, 460x440 frame pixels, placed from the model and dragged by its title bar. It is not an entry of the HUD element table, so a mod's `hudlayout` file cannot move it. |
+
+The tabs are General, Combat, Superweapons, Unit spawner and AI. A switch shows its state as the word ON or OFF and by which half of its badge is lit, and a chosen preset by a bar and a brighter face, never by colour alone. The footer shows `Active:` and the cheats that are on, or the answer to the last click on a list, or the reason a placement was refused. Reset All turns every switch off and the multiplier to 1x.
+
+Cameos are drawn from the game's own cameo shapes or PCX pictures onto one sheet of eight slots and sent to the document's picture elements, so they follow the palette and the interface scale. The sheet is redrawn when the page or the tab changes.
+
+The console keeps nothing in saves, and `Debug_Cheats_Reset` clears it on a new game and a load. With every switch off no new random number is drawn and no checksum changes: the damage multiplier returns early at 1x, and the AI checks return early while no computer player is stopped.
+
+At interface scales that are not whole numbers the document uses the next whole pixel size for its lengths, so the window is somewhat wider in frame pixels than 460 and is clamped to the frame as before.
+
 ## Checks
 
 We check the interface in game with screenshots from the autotest runner (`-ShotDir`) at 1920x1080

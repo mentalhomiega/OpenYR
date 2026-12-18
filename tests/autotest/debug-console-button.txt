@@ -1,0 +1,18 @@
+; The settings Debug tab's Open debug console button, in a skirmish with Debug mode on. Expected: the button (footer-console) has a box
+; on the Debug tab only; a click on it closes the menu and opens the console (the log line "UIHud: debug console shown" follows the click). Without
+; Debug mode there is no Debug tab and no button.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent122 -Script src-agent122/tests/autotest/debug-console-button.txt -Width 1920 -Height 1080 -Seconds 120 -Settings "[Options]`r`nDebugMode=yes" -Filter "UIHud|UISCRIPT|no such|Exception"
+10 command CenterBase
+60 options
+ui wait 5000
+ui press Game Controls
+ui wait 1500
+ui box footer-console
+ui click tab-debug
+ui wait 800
+ui box footer-console
+ui shot settings-debug-tab
+ui click footer-console
+ui wait 1500
+ui wait 1000
+ui quit

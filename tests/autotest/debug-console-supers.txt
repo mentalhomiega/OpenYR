@@ -1,0 +1,20 @@
+; The Superweapons tab of the debug console: the list of every superweapon type with its cameo, and a click that gives the player the
+; weapon ready to fire. Allied player in a skirmish with Debug mode on.
+; Expected: "debugview list" lines name the types of the page with their ids; before the click "supers" lists no weapon of the
+; player; after the click on the first entry the player has it with "ready 1 ... present 1", and the footer says it is ready to
+; fire; All ready now charges it when it is charging again.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent122 -Script src-agent122/tests/autotest/debug-console-supers.txt -Width 1920 -Height 1080 -Seconds 120 -Settings "[Options]`r`nDebugMode=yes" -Filter "AUTOTEST|Exception"
+30 command CenterBase
+60 debugconsole open
+65 hudclick debug-tab-2
+70 debugview
+
+75 supers
+80 windowshot console-supers
+85 hudclick debug-page-next
+90 debugview
+95 hudclick debug-page-prev
+100 hudclick debug-entry-0
+110 debugview
+115 supers
+120 quit

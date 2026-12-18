@@ -14,6 +14,9 @@
 #include "_map.h"
 #include "_rules.h"
 #include "data.h"
+#include "debugconsole.h"
+#include "debugspawn.h"
+#include "houstype.h"
 #include "dbgprint.h"
 #include "dialog.h"
 #include "globals.h"
@@ -30,6 +33,8 @@
 #include "super.h"
 #include "techno.h"
 
+#include <algorithm>
+#include <climits>
 #include <cstdio>
 #include <vector>
 
@@ -45,6 +50,9 @@ bool Cheat_On[(int)DebugCheat::COUNT];
 
 // Records the first use of each cheat in a game, so that a bug report from a cheated game shows it.
 bool Cheat_Logged[(int)DebugCheat::COUNT];
+
+// The factor the player's units' damage is multiplied by.
+int Damage_Multiplier = 1;
 
 // Set when the reveal cheat uncovered the player's map, so that turning it off covers the map again.
 bool Reveal_By_Cheat = false;
@@ -158,10 +166,24 @@ bool Still_Selected(ObjectClass const * object)
 }
 
 
-// Restores each selected object to full strength. A negative hit would not do this for a CanC4=no building, which takes a point of damage instead.
-void Heal_Selected(void)
+// The player's objects, and with allies the objects of the player's allies, copied so that a cheat can act on them while the list changes.
+std::vector<ObjectClass *> Player_Objects(bool with_allies)
 {
-	std::vector<ObjectClass *> const objects = Player_Selection();
+	std::vector<ObjectClass *> objects;
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass * techno = Technos[index];
+		HouseClass const * owner = techno->Owner_HouseClass();
+		if (owner != NULL && (owner == PlayerPtr || (with_allies && PlayerPtr->Is_Ally(owner)))) {
+			objects.push_back(techno);
+		}
+	}
+	return(objects);
+}
+
+
+// Restores each object to full strength. A negative hit would not do this for a CanC4=no building, which takes a point of damage instead.
+void Heal_Objects(std::vector<ObjectClass *> const & objects)
+{
 	for (ObjectClass * object : objects) {
 		if (object->Is_Techno() && object->Strength > 0) {
 			((TechnoClass *)object)->Renovate();
@@ -170,10 +192,9 @@ void Heal_Selected(void)
 }
 
 
-// Makes each selected trainable object elite, as a promotion trigger does.
-void Promote_Selected(void)
+// Makes each trainable object elite, as a promotion trigger does.
+void Promote_Objects(std::vector<ObjectClass *> const & objects)
 {
-	std::vector<ObjectClass *> const objects = Player_Selection();
 	for (ObjectClass * object : objects) {
 		if (object->Is_Techno()) {
 			TechnoClass * techno = (TechnoClass *)object;
@@ -254,24 +275,209 @@ void Debug_Top_Up_Credits(HouseClass * house)
 }
 
 
-void Debug_Cheat_Toggle(DebugCheat cheat)
+// Puts a toggle in a state, without the message.
+static void Apply_Toggle(DebugCheat cheat, bool on)
 {
-	if (Is_One_Shot(cheat) || !Debug_Mode_Active() || !GameActive || PlayerPtr == NULL) {
-		return;
-	}
-
 	int const index = (int)cheat;
-	bool const on = !Cheat_On[index];
 	Cheat_On[index] = on;
 	Log_First_Use(cheat);
 
 	if (Cheat_Table[index].On_Toggle != NULL) {
 		Cheat_Table[index].On_Toggle(on);
 	}
+}
+
+
+void Debug_Cheat_Toggle(DebugCheat cheat)
+{
+	if (Is_One_Shot(cheat) || !Debug_Mode_Active() || !GameActive || PlayerPtr == NULL) {
+		return;
+	}
+	Debug_Cheat_Set(cheat, !Cheat_On[(int)cheat]);
+}
+
+
+void Debug_Cheat_Set(DebugCheat cheat, bool on)
+{
+	if (Is_One_Shot(cheat) || !Debug_Mode_Active() || !GameActive || PlayerPtr == NULL || Cheat_On[(int)cheat] == on) {
+		return;
+	}
+	Apply_Toggle(cheat, on);
 
 	char text[160];
-	std::snprintf(text, sizeof(text), Fetch_String(TXT_DEBUG_TOGGLE), Fetch_String(Cheat_Table[index].Name_TXT), Fetch_String(on ? TXT_DEBUG_ON : TXT_DEBUG_OFF));
+	std::snprintf(text, sizeof(text), Fetch_String(TXT_DEBUG_TOGGLE), Fetch_String(Cheat_Table[(int)cheat].Name_TXT), Fetch_String(on ? TXT_DEBUG_ON : TXT_DEBUG_OFF));
 	Show_Cheat_Message(text);
+}
+
+
+int Debug_Damage_Multiplier(void)
+{
+	return(Debug_Mode_Active() ? Damage_Multiplier : 1);
+}
+
+
+void Debug_Damage_Multiplier_Set(int multiplier)
+{
+	if (!Debug_Mode_Active()) {
+		return;
+	}
+	Damage_Multiplier = std::clamp(multiplier, 1, DEBUG_DAMAGE_MULTIPLIER_MAX);
+	char text[160];
+	std::snprintf(text, sizeof(text), "Debug: damage multiplier %dx", Damage_Multiplier);
+	Show_Cheat_Message(text);
+}
+
+
+int Debug_Scaled_Damage(TechnoClass const * source, int damage)
+{
+	if (Damage_Multiplier == 1 || damage <= 0 || source == NULL || !Debug_Mode_Active() || source->Owner_HouseClass() != PlayerPtr) {
+		return(damage);
+	}
+	return((int)std::min<long long>((long long)damage * Damage_Multiplier, INT_MAX / 4));
+}
+
+
+namespace
+{
+
+std::vector<HouseClass const *> Stopped_Building;
+std::vector<HouseClass const *> Stopped_Attacking;
+
+std::vector<HouseClass const *> & Stopped_List(bool attacking)
+{
+	return(attacking ? Stopped_Attacking : Stopped_Building);
+}
+
+bool Is_Computer(HouseClass const * house)
+{
+	return(house != NULL && house != PlayerPtr && !house->Is_Human_Player());
+}
+
+}
+
+
+bool Debug_Ai_Is_Stopped(HouseClass const * house, bool attacking)
+{
+	std::vector<HouseClass const *> const & list = Stopped_List(attacking);
+	return(std::find(list.begin(), list.end(), house) != list.end());
+}
+
+
+bool Debug_Ai_Stopped(HouseClass const * house, bool attacking)
+{
+	return((!Stopped_Building.empty() || !Stopped_Attacking.empty()) && Debug_Mode_Active() && Debug_Ai_Is_Stopped(house, attacking));
+}
+
+
+void Debug_Ai_Set(HouseClass * house, bool attacking, bool on)
+{
+	if (!Debug_Mode_Active() || !Is_Computer(house)) {
+		return;
+	}
+	std::vector<HouseClass const *> & list = Stopped_List(attacking);
+	list.erase(std::remove(list.begin(), list.end(), house), list.end());
+	if (on) {
+		list.push_back(house);
+		// What the house's objects are aiming at now stops with the order.
+		for (int index = 0; attacking && index < Technos.Count(); index++) {
+			TechnoClass * techno = Technos[index];
+			if (techno->House == house && !techno->IsInLimbo && techno->TarCom != NULL) {
+				techno->Assign_Target(NULL);
+			}
+		}
+	}
+}
+
+
+void Debug_Ai_Stop_All(void)
+{
+	for (int index = 0; index < Houses.Count(); index++) {
+		Debug_Ai_Set(Houses[index], false, true);
+		Debug_Ai_Set(Houses[index], true, true);
+	}
+}
+
+
+void Debug_Ai_Clear(void)
+{
+	Stopped_Building.clear();
+	Stopped_Attacking.clear();
+}
+
+
+int Debug_Ai_Count(bool attacking)
+{
+	return((int)Stopped_List(attacking).size());
+}
+
+
+void Debug_Give_Credits(HouseClass * house, int amount)
+{
+	if (!Debug_Mode_Active() || !GameActive || house == NULL) {
+		return;
+	}
+	house->Credits += amount;
+	char text[160];
+	std::snprintf(text, sizeof(text), "Debug: %d credits given to %s", amount, house->Class->Name());
+	Show_Cheat_Message(text);
+}
+
+
+void Debug_Add_Credits(int amount)
+{
+	if (!Debug_Mode_Active() || !GameActive || PlayerPtr == NULL) {
+		return;
+	}
+	PlayerPtr->Credits += amount;
+	char text[160];
+	std::snprintf(text, sizeof(text), "Debug: %d credits added", amount);
+	Show_Cheat_Message(text);
+}
+
+
+void Debug_Reveal_Map_Once(void)
+{
+	if (!Debug_Mode_Active() || !GameActive || PlayerPtr == NULL) {
+		return;
+	}
+	Map.Reveal_The_Map(PlayerPtr, true);
+	Show_Cheat_Message("Debug: map revealed");
+}
+
+
+void Debug_Heal_All(void)
+{
+	if (!Debug_Mode_Active() || !GameActive || PlayerPtr == NULL) {
+		return;
+	}
+	Heal_Objects(Player_Objects(true));
+	Show_Cheat_Message("Debug: all friendly units healed");
+}
+
+
+void Debug_Promote_All(void)
+{
+	if (!Debug_Mode_Active() || !GameActive || PlayerPtr == NULL) {
+		return;
+	}
+	Promote_Objects(Player_Objects(false));
+	Show_Cheat_Message("Debug: all units made elite");
+}
+
+
+void Debug_Cheats_Off(void)
+{
+	if (!Debug_Mode_Active() || !GameActive || PlayerPtr == NULL) {
+		return;
+	}
+	for (int index = 0; index < (int)DebugCheat::COUNT; index++) {
+		if (!Is_One_Shot((DebugCheat)index) && Cheat_On[index]) {
+			Apply_Toggle((DebugCheat)index, false);
+		}
+	}
+	Damage_Multiplier = 1;
+	Debug_Ai_Clear();
+	Show_Cheat_Message("Debug: all cheats off");
 }
 
 
@@ -298,11 +504,11 @@ void Debug_Cheat_Run(DebugCheat cheat)
 			break;
 
 		case DebugCheat::HEAL_SELECTED:
-			Heal_Selected();
+			Heal_Objects(Player_Selection());
 			break;
 
 		case DebugCheat::PROMOTE_SELECTED:
-			Promote_Selected();
+			Promote_Objects(Player_Selection());
 			break;
 
 		case DebugCheat::DESTROY_SELECTED:
@@ -326,6 +532,16 @@ void Debug_Cheats_Reset(void)
 		Cheat_Logged[index] = false;
 	}
 	Reveal_By_Cheat = false;
+	Damage_Multiplier = 1;
+	Debug_Ai_Clear();
+	Debug_Spawn_Reset();
+	Debug_Console_Close();
+}
+
+
+bool Debug_Console_Available(void)
+{
+	return(Debug_Mode_Active() && GameActive && PlayerPtr != NULL);
 }
 
 

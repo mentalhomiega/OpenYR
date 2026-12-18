@@ -1,0 +1,45 @@
+; The Unit spawner tab of the debug console, worked by typing and clicking in a skirmish with Debug mode on (Allied player).
+; Expected: typing "grizz" in the search box leaves the Grizzly Tank in the list; a click on its cameo arms it (footer "Click the map to
+; place"); a click on a free cell places one for the player (count MTNK 1, footer "Placed 1 Grizzly Tank for You."); with the count
+; set to 5 the next click places five more (count 6); with the owner on the next player they belong to that house; a click on a power
+; plant's cell is refused ("The ground there is blocked." and no new tank); a right click and then Escape each end the placing and
+; the footer goes back to the Active line; while the search box has the keys the key "c" adds a letter and starts no game command.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent122 -Script src-agent122/tests/autotest/debug-console-spawner.txt -Width 1920 -Height 1080 -Seconds 150 -Settings "[Options]`r`nDebugMode=yes" -Filter "AUTOTEST|Exception"
+30 command CenterBase
+40 own GAPOWR 60 30
+60 debugconsole open
+62 debugconsole move 1400 40
+65 hudclick debug-tab-3
+70 debugview
+75 hudclick debug-search
+80 wintype grizz
+85 debugview
+86 windowshot console-spawner
+90 hudclick debug-cam0
+95 debugview
+100 windowcell click 64 36
+110 count MTNK
+111 debugview
+115 hudclick debug-choice-spawncount-5
+120 windowcell click 64 40
+130 count MTNK
+131 debugview
+135 hudclick debug-plus-spawnowner
+136 hudclick debug-cam0
+140 windowcell click 64 44
+150 count MTNK
+151 debugview
+155 windowcell click 60 30
+160 count MTNK
+161 debugview
+165 windowrightclick 900 700
+170 debugview
+175 hudclick debug-cam0
+180 winkey 27
+185 debugview
+190 hudclick debug-search
+195 wintype c
+200 debugview
+205 winkey 13
+210 debugview
+220 quit

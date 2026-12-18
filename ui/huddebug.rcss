@@ -1,0 +1,483 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+/* The debug console (docs/INGAME_UI.md, "Debug console"): a window in the Bracket look, placed and sized from the model in window
+   pixels. Every length is in em of the body's font size, one pixel of the game's frame. A switch shows its state by the words
+   ON and OFF and by which half of its badge is lit, and a chosen preset by its bar and its filled face, never by colour alone. */
+#window
+{
+	position: absolute;
+	display: block;
+	pointer-events: auto;
+}
+
+.t
+{
+	display: block;
+	white-space: nowrap;
+	text-align: center;
+	color: #ffffff;
+	pointer-events: none;
+}
+
+body.hud-modern .t
+{
+	font-weight: bold;
+}
+
+.chip .t
+{
+	position: relative;
+}
+
+.heading .t
+{
+	text-align: left;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+}
+
+/* A chip: the well colour inside a line in the side's colour, in the cut-corner shape of the panels. */
+.chip
+{
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	height: 26em;
+}
+
+.chip-fill,
+.chip-line,
+.chip-hover
+{
+	position: absolute;
+	display: block;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	pointer-events: none;
+}
+
+.chip-fill
+{
+	decorator: ninepatch(chip-fill, chip-fill-inner, 6em);
+}
+
+.chip-line
+{
+	decorator: ninepatch(chip-line, chip-line-inner, 6em);
+}
+
+.chip-hover
+{
+	display: none;
+	decorator: ninepatch(chip-fill, chip-fill-inner, 6em);
+	image-color: #ffffff38;
+}
+
+.button
+{
+	pointer-events: auto;
+}
+
+.button:hover .chip-hover
+{
+	display: block;
+}
+
+.button:active .chip-hover
+{
+	display: block;
+	image-color: #ffffff60;
+}
+
+#titlebar
+{
+	position: absolute;
+	display: flex;
+	align-items: center;
+	left: 10em;
+	right: 10em;
+	top: 8em;
+	height: 26em;
+	pointer-events: auto;
+}
+
+#title
+{
+	flex: 1 1 auto;
+	text-align: left;
+	letter-spacing: 2px;
+	padding-left: 6em;
+}
+
+#credits
+{
+	width: 96em;
+	margin-right: 6em;
+}
+
+#close
+{
+	width: 30em;
+}
+
+#tabs
+{
+	position: absolute;
+	display: flex;
+	gap: 4em;
+	left: 10em;
+	right: 10em;
+	top: 40em;
+	height: 24em;
+}
+
+.tab
+{
+	flex: 1 1 auto;
+	padding: 0 6em;
+	height: 24em;
+}
+
+/* The shown tab and a chosen preset carry a bar along their top edge and a brighter face. */
+.mark
+{
+	display: none;
+	position: absolute;
+	left: 8em;
+	right: 8em;
+	top: 2em;
+	height: 3em;
+	background-color: #ffffff;
+	pointer-events: none;
+}
+
+.tab.active .mark,
+.preset.lit .mark
+{
+	display: block;
+}
+
+.tab.active .chip-hover,
+.preset.lit .chip-hover
+{
+	display: block;
+	image-color: #ffffff48;
+}
+
+#content
+{
+	position: absolute;
+	display: block;
+	left: 10em;
+	right: 10em;
+	top: 72em;
+	bottom: 44em;
+	overflow: hidden;
+}
+
+.group
+{
+	display: block;
+	margin-bottom: 8em;
+}
+
+.heading
+{
+	height: 14em;
+	margin-bottom: 3em;
+	padding-left: 2em;
+}
+
+.rows
+{
+	display: block;
+	width: 452em;
+	overflow: hidden;
+}
+
+.cell
+{
+	display: block;
+	float: left;
+	width: 214em;
+	margin: 0 8em 6em 0;
+}
+
+.cell.wide
+{
+	width: 436em;
+}
+
+.cell .chip
+{
+	width: 100%;
+}
+
+.switch
+{
+	justify-content: space-between;
+	padding: 0 4em 0 10em;
+}
+
+.label
+{
+	text-align: left;
+}
+
+/* The badge reads ON or OFF, the lit half on a pale face with dark text. */
+.badge
+{
+	flex: none;
+	display: block;
+	position: relative;
+	width: 62em;
+	height: 18em;
+	pointer-events: none;
+}
+
+.half
+{
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	float: left;
+	width: 31em;
+	height: 18em;
+	background-color: #00000060;
+}
+
+.half .t
+{
+	color: #ffffff90;
+}
+
+.half.lit
+{
+	background-color: #e8eef8;
+}
+
+.half.lit .t
+{
+	color: #05080c;
+}
+
+.choice
+{
+	display: block;
+}
+
+.stepper
+{
+	display: flex;
+	gap: 6em;
+	margin-bottom: 6em;
+}
+
+.step
+{
+	width: 40em;
+}
+
+.number
+{
+	width: 96em;
+}
+
+.presets
+{
+	display: flex;
+	gap: 6em;
+}
+
+.preset
+{
+	flex: 1 1 auto;
+	padding: 0 5em;
+}
+
+#footer
+{
+	position: absolute;
+	display: flex;
+	gap: 6em;
+	left: 10em;
+	right: 10em;
+	bottom: 8em;
+	height: 26em;
+}
+
+#status
+{
+	flex: 1 1 auto;
+	justify-content: flex-start;
+	padding: 0 10em;
+}
+
+#status .t
+{
+	text-align: left;
+}
+
+#reset
+{
+	width: 100em;
+}
+
+.answer
+{
+	width: 64em;
+}
+
+/* A list entry: the cameo, the name and the id under it. */
+.listhead
+{
+	position: relative;
+	height: 24em;
+}
+
+.pager
+{
+	float: right;
+	display: flex;
+	align-items: center;
+	margin-right: 8em;
+	height: 20em;
+}
+
+.pagebtn
+{
+	width: 30em;
+	height: 20em;
+}
+
+.pagetext
+{
+	width: 50em;
+}
+
+.pagetext .t
+{
+	text-align: center;
+	letter-spacing: 0;
+}
+
+.entry
+{
+	justify-content: flex-start;
+	height: 54em;
+	padding-left: 3em;
+}
+
+.cameo
+{
+	position: relative;
+	display: block;
+	width: 64em;
+	height: 48em;
+	flex: none;
+	pointer-events: none;
+}
+
+.names
+{
+	display: block;
+	box-sizing: border-box;
+	width: 145em;
+	padding: 0 2em 0 5em;
+	pointer-events: none;
+}
+
+.names .t
+{
+	text-align: left;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+body .names .id
+{
+	font-weight: normal;
+	color: #ffffffa0;
+}
+
+/* The search box: a chip that reads as typing by its bar and its underscore, not by colour. */
+.search
+{
+	float: left;
+	justify-content: flex-start;
+	width: 250em;
+	margin: -2em 0 0 6em;
+}
+
+.search .t
+{
+	text-transform: none;
+	letter-spacing: 0;
+	text-align: left;
+	padding-left: 8em;
+}
+
+.search.typing .mark
+{
+	display: block;
+}
+
+.search.typing .chip-hover
+{
+	display: block;
+	image-color: #ffffff38;
+}
+
+/* A computer player's row: its name and figures above its switches. */
+.airow
+{
+	height: 56em;
+	background-color: #0a0d12a0;
+}
+
+.aihead
+{
+	display: block;
+	height: 22em;
+	padding-left: 4em;
+}
+
+.aihead .t
+{
+	display: inline-block;
+	text-align: left;
+}
+
+.aihead .id
+{
+	margin-left: 10em;
+	color: #ffffffa0;
+}
+
+.aibtns
+{
+	display: flex;
+	gap: 6em;
+}
+
+.cell .aisw
+{
+	width: 172em;
+	padding: 0 4em 0 8em;
+}
+
+.cell .aigive
+{
+	width: 80em;
+}

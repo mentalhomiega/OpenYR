@@ -1676,7 +1676,7 @@ void HouseClass::AI(void)
 	**	Create teams for this house if necessary.
 	** (Use the same timer for some extra capture-the-flag logic.)
 	*/
-	if (/*!IsAlerted &&*/ !TeamTime) {
+	if (/*!IsAlerted &&*/ !TeamTime && !Debug_Ai_Stopped(this, true)) {
 
 		SUGGESTED_TEAM_LIST team = Suggested_New_Team(false);
 		if (team.Count() > 0) {
@@ -5542,6 +5542,8 @@ BaseNodeClass * HouseClass::Next_Buildable_Node(void)
  *=============================================================================================*/
 int HouseClass::AI_Building(void)
 {
+	if (Debug_Ai_Stopped(this, false)) return(TICKS_PER_SECOND);
+
 	enum {
 		WALL = -3,
 		STOP = -2,
@@ -5767,6 +5769,8 @@ static void Deduct_Recruitable(DynamicVectorClass<T *> const & objects, HouseCla
  *=============================================================================================*/
 int HouseClass::AI_Unit(void)
 {
+	if (Debug_Ai_Stopped(this, false)) return(TICKS_PER_SECOND);
+
 	if (BuildUnit != UNIT_NONE) return(TICKS_PER_SECOND);
 
 	int ref = Count_Owned(ABQuantity, Rule->BuildRefinery);
@@ -5897,6 +5901,8 @@ int HouseClass::AI_Unit(void)
  *=============================================================================================*/
 int HouseClass::AI_Infantry(void)
 {
+	if (Debug_Ai_Stopped(this, false)) return(TICKS_PER_SECOND);
+
 	if (BuildInfantry != INFANTRY_NONE) return(TICKS_PER_SECOND);
 
 	std::vector<int> counter(InfantryTypes.Count(), 0);
@@ -5993,6 +5999,8 @@ int HouseClass::AI_Infantry(void)
  *=============================================================================================*/
 int HouseClass::AI_Aircraft(void)
 {
+	if (Debug_Ai_Stopped(this, false)) return(TICKS_PER_SECOND);
+
 	if (BuildAircraft != AIRCRAFT_NONE) return(TICKS_PER_SECOND);
 
 	std::vector<int> counter(AircraftTypes.Count(), 0);
@@ -10633,6 +10641,8 @@ void HouseClass::Fire_Super_At(SuperClass * super, Cell const & cell)
 /// </summary>
 void HouseClass::AI_Super_Weapons(void)
 {
+	if (Debug_Ai_Stopped(this, true)) return;
+
 	if (!Is_Human_Player()) {
 		for (int i = 0; i < SuperWeapon.Count(); i++) {
 			SuperClass * super = SuperWeapon[i];

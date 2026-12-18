@@ -1,0 +1,16 @@
+; The debug console does not open in a network game, and its key is Ctrl+Shift+C. Run with Debug mode on:
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent122 -Script src-agent122/tests/autotest/debug-console-gate.txt -Width 1920 -Height 1080 -Seconds 120 -Settings "[Options]`r`nDebugMode=yes" -Filter "AUTOTEST|Exception"
+; Expected: hotkey 835 writes DebugConsole; the command opens the window in the skirmish ("open 1") and closes it again; after
+; lansession the same command and the open step leave it closed ("open 0 ... mode 0"), and no window is shown (no "UIHud: debug
+; console shown" line after frame 100). Run it again without -Settings: the window never opens ("mode 0" throughout).
+30 command CenterBase
+40 hotkey 835
+50 command DebugConsole
+60 debugconsole status
+70 command DebugConsole
+80 debugconsole status
+90 lansession
+100 command DebugConsole
+110 debugconsole open
+120 debugconsole status
+130 quit

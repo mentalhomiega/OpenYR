@@ -20,6 +20,7 @@
 #include "_surface.h"
 #include "bsurface.h"
 #include "csf.h"
+#include "debugconsole.h"
 #include "deploymentconfig.h"
 #include "dsurface.h"
 #include "emissive.h"
@@ -123,7 +124,7 @@ bool Point_Over_Map(Point2D const & point)
 	if (!ScreenTacticalRect.Is_Point_Within(point)) {
 		return(false);
 	}
-	if (Super_Bar_Blocks_Point(point)) {
+	if (Super_Bar_Blocks_Point(point) || Debug_Console_Covers(point.X, point.Y)) {
 		return(false);
 	}
 	if (!Map_Under_Hud()) {

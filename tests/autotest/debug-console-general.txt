@@ -1,0 +1,27 @@
+; The General tab of the debug console, worked by clicks on the window in a skirmish with Debug mode on. Expected: the credits go from
+; 5000 to 15000 with Add 10,000; Infinite money reads ON and tops 10 credits up to 100000; Win mission asks "Win mission?" and
+; runs only after Yes; Reset All turns the switch off ("Active: none") ; the footer lists what is on.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent122 -Script src-agent122/tests/autotest/debug-console-general.txt -Width 1920 -Height 1080 -Seconds 120 -Settings "[Options]`r`nDebugMode=yes" -Filter "AUTOTEST|Debug cheat|Exception"
+30 command CenterBase
+60 debugconsole open
+70 credits 5000
+75 dump
+80 hudclick debug-item-credits10k
+90 dump
+100 hudclick debug-item-money
+105 debugview
+110 credits 10
+160 dump
+170 hudclick debug-item-unlock
+175 debugview
+180 hudclick debug-item-win
+185 debugview
+190 hudclick debug-no
+195 debugview
+200 hudclick debug-reset
+205 debugview
+206 dump
+210 hudclick debug-item-win
+215 debugview
+220 hudclick debug-yes
+400 quit

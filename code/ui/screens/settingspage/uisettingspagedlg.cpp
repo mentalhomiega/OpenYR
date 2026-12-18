@@ -10,6 +10,8 @@
 #include "always.h"
 
 #include "globals.h"
+#include "debugconsole.h"
+#include "debugmode.h"
 #include "goptions.h"
 #include "optionsettings.h"
 #include "voc.h"
@@ -30,6 +32,18 @@ class UISettingsPageEngineServiceClass : public UISettingsPageServiceClass
 			UI_Setting_Rows_Apply(Option_Settings(), rows, Options);
 			// The sound mix and the battle behind the menus are rows here; the engine follows the mix at once.
 			Apply_Sound_Mix();
+		}
+
+		virtual bool Debug_Console_Offered(void) override
+		{
+			return(Debug_Console_Available());
+		}
+
+		virtual void Open_Debug_Console(void) override
+		{
+			if (!Debug_Console_Open()) {
+				Debug_Console_Toggle();
+			}
 		}
 
 		virtual bool Condition_Met(SettingCondition condition) override
