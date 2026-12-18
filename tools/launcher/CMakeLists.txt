@@ -70,7 +70,7 @@ add_executable(OpenYRLauncher WIN32
 target_compile_features(OpenYRLauncher PRIVATE cxx_std_20)
 target_compile_definitions(OpenYRLauncher PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 target_compile_options(OpenYRLauncher PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8 /EHsc /W4>)
-target_link_libraries(OpenYRLauncher PRIVATE OpenYRLauncherCore OpenYRLauncherPatch OpenYRLauncherSystem OpenYRLauncherContent comctl32 winhttp bcrypt user32 gdi32 shell32 advapi32)
+target_link_libraries(OpenYRLauncher PRIVATE OpenYRUiPaint OpenYRLauncherCore OpenYRLauncherPatch OpenYRLauncherSystem OpenYRLauncherContent comctl32 winhttp bcrypt user32 gdi32 shell32 advapi32)
 set_property(TARGET OpenYRLauncher PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 set_target_properties(OpenYRLauncher PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"

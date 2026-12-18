@@ -31,7 +31,7 @@ add_executable(OpenYRSetup WIN32
 target_compile_features(OpenYRSetup PRIVATE cxx_std_20)
 target_compile_definitions(OpenYRSetup PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 target_compile_options(OpenYRSetup PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8 /EHsc /W4>)
-target_link_libraries(OpenYRSetup PRIVATE OpenYRSetupCore comctl32 gdi32 user32 shell32 ole32 advapi32 uuid windowscodecs)
+target_link_libraries(OpenYRSetup PRIVATE OpenYRSetupCore OpenYRUiPaint comctl32 gdi32 user32 shell32 ole32 advapi32 uuid windowscodecs)
 set_property(TARGET OpenYRSetup PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 set_target_properties(OpenYRSetup PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
@@ -41,3 +41,13 @@ set_target_properties(OpenYRSetup PROPERTIES
 target_include_directories(OpenYRSetup PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../common")
 # LOAD_LIBRARY_SEARCH_SYSTEM32 for the DLLs Windows loads before WinMain; see tools/common/dll_search.h.
 target_link_options(OpenYRSetup PRIVATE /MANIFEST:NO $<$<CXX_COMPILER_ID:MSVC>:/DEPENDENTLOADFLAG:${OPENTS_DEPENDENT_LOAD_FLAG}>)
+
+# The paint helper both the setup and the launcher's content window draw with: the modern menu style in plain GDI.
+add_library(OpenYRUiPaint STATIC "${CMAKE_CURRENT_SOURCE_DIR}/../common/ui_paint.cpp")
+target_include_directories(OpenYRUiPaint PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../common")
+target_compile_features(OpenYRUiPaint PUBLIC cxx_std_20)
+target_compile_definitions(OpenYRUiPaint PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_compile_options(OpenYRUiPaint PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8 /EHsc /W4>)
+target_link_libraries(OpenYRUiPaint PUBLIC comctl32 gdi32 user32)
+set_property(TARGET OpenYRUiPaint PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+set_target_properties(OpenYRUiPaint PROPERTIES FOLDER "Tools")
