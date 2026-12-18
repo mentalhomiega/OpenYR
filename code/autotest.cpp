@@ -10216,6 +10216,44 @@ static void Blendprobe_Step(StepType const & step)
 }
 
 
+// The places the objects of one type are drawn at, over every map draw between two drawnpath steps.
+struct DrawnPathType
+{
+	std::string Type;
+	struct DrawnType
+	{
+		Point2D Place;
+		// The body's and the turret's drawn facing, and the one each turns to.
+		short Facing[2];
+		short Wanted[2];
+	};
+	std::map<int, DrawnType> Last;
+	int Draws = 0;
+	int Turns = 0;
+	int TurnedBack = 0;
+	int Moves = 0;
+	int Backward = 0;
+	int Furthest = 0;
+};
+static DrawnPathType DrawnPath;
+
+
+// drawnpath <TypeID|all>: starts following where the units of the type are drawn and which way they face. drawnpath end:
+// logs how many draws there were, how many moved or turned a unit, and how many took one back against its way by 2 pixels
+// or more, or against its turn by half a 256th of a circle or more.
+static void Drawnpath_Step(StepType const & step)
+{
+	if (stricmp(step.Argument.c_str(), "end") == 0) {
+		DebugString("AUTOTEST drawnpath %s draws %d moves %d backward %d furthest %d turns %d turned back %d\n",
+			DrawnPath.Type.c_str(), DrawnPath.Draws, DrawnPath.Moves, DrawnPath.Backward, DrawnPath.Furthest, DrawnPath.Turns, DrawnPath.TurnedBack);
+		DrawnPath = DrawnPathType();
+		return;
+	}
+	DrawnPath = DrawnPathType();
+	DrawnPath.Type = step.Argument;
+}
+
+
 // Reads an uncompressed true colour TGA, as the window capture writes it. False when the file is missing or of another kind.
 static bool Read_Tga(std::string const & path, int & width, int & height, std::vector<unsigned char> & pixels)
 {
@@ -11776,6 +11814,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"windowshot", Windowshot_Step},
 		{"blendshot", Blendshot_Step},
 		{"blendprobe", Blendprobe_Step},
+		{"drawnpath", Drawnpath_Step},
 		{"windowcompare", Windowcompare_Step},
 		{"rightdrag", Rightdrag_Step},
 		{"windowdark", Windowdark_Step},
@@ -11816,6 +11855,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"pace", Pace_Step},
 		{"paceprobe", Paceprobe_Step},
 		{"slowframe", Slowframe_Step},
+		{"framelength", [](StepType const & step) {Pacing_Set_Extra(std::atof(step.Argument.c_str()));}},
 		{"uploadverify", Uploadverify_Step},
 		{"keyrect", Keyrect_Step},
 		{"stretchprobe", Stretchprobe_Step},
@@ -12028,6 +12068,47 @@ void AutoTest_Frame_Dump_Present(void)
 	}
 	FrameDumpCount++;
 	FrameDumpLast = now;
+}
+
+
+void AutoTest_Note_Map_Draw(void)
+{
+	if (!Active || DrawnPath.Type.empty()) {
+		return;
+	}
+	DrawnPath.Draws++;
+	For_Technos(
+		[&](TechnoClass * techno) {return(techno->Is_Foot() && !techno->IsInLimbo && techno->RenderPrevCoord != COORD_NONE
+			&& (DrawnPath.Type == "all" || Is_Techno_Named(techno, DrawnPath.Type)));},
+		[&](TechnoClass * techno) {
+			Point2D const current = TacticalMap->Coord_To_Pixel_Absolute(techno->Render_Coord());
+			Point2D const way = current - TacticalMap->Coord_To_Pixel_Absolute(techno->RenderPrevCoord);
+			DrawnPathType::DrawnType const drawn = {current + techno->Render_Blend_Offset(),
+				{(short)techno->PrimaryFacing.Current().Facing, (short)techno->SecondaryFacing.Current().Facing},
+				{(short)techno->PrimaryFacing.Desired().Facing, (short)techno->SecondaryFacing.Desired().Facing}};
+			auto const found = DrawnPath.Last.find(techno->ID);
+			if (found != DrawnPath.Last.end()) {
+				DrawnPathType::DrawnType const & last = found->second;
+				if (last.Place != drawn.Place) {
+					Point2D const moved = drawn.Place - last.Place;
+					DrawnPath.Moves++;
+					int const length = (int)std::hypot(moved.X, moved.Y);
+					if (moved.X * way.X + moved.Y * way.Y < 0 && length >= 2) {
+						DrawnPath.Backward++;
+						DrawnPath.Furthest = std::max(DrawnPath.Furthest, length);
+					}
+				}
+				for (int part = 0; part < 2; part++) {
+					int const turned = (short)(drawn.Facing[part] - last.Facing[part]);
+					int const left = (short)(drawn.Wanted[part] - last.Facing[part]);
+					if (turned != 0 && drawn.Wanted[part] == last.Wanted[part]) {
+						DrawnPath.Turns++;
+						DrawnPath.TurnedBack += std::abs(turned) >= 128 && (turned < 0) != (left < 0);
+					}
+				}
+			}
+			DrawnPath.Last[techno->ID] = drawn;
+		});
 }
 
 

@@ -32,7 +32,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"audiodump", "volume", "soundmix", "duckeffects", "playsound", "music", "movie", "ranking", "skipscore",
 	"zoomlevel", "gpumemory", "devicelost", "devicestate", "minimised", "texturecheck", "mapbuffers",
 	"spareplanes", "zoom", "interfacescale", "wheel", "viewstate", "shellmaps", "options", "windowshot",
-	"blendshot", "blendprobe", "windowcompare", "windowdark", "windowred", "laserpin", "glideclock",
+	"blendshot", "blendprobe", "drawnpath", "windowcompare", "windowdark", "windowred", "laserpin", "glideclock",
 	"overlaypresent", "scriptedzoom", "defencerange", "sidebarcounters", "supportpowerstab", "cameoplates",
 	"supertab", "interfacestyle", "existflags", "tabfit", "sidebarrows", "msgpanel", "superlabel",
 	"scriptzoom", "cinematic", "typecrc", "hashparts", "perflog", "perfoverlay", "perfwindow", "missiontext", "glyphs",
@@ -89,7 +89,7 @@ static std::string_view const STATE_STEPS[] = {
 	"buildtrace", "teams", "banims", "banimstate", "poweronline", "bshape", "bshadow", "infstate", "unitstate",
 	"rockerlink", "playanim", "blackout", "emp", "defeat", "houseobjects", "shortgame", "matchoptions",
 	"observer", "anims", "alphashapes", "selectowners", "wall", "ewall", "holdmove", "dump", "lansession", "orphanload", "sceneheight", "statedump",
-	"gamespeed", "classicspeeds", "slowframe", "syncrec", "stall", "loadstall", "rounding",
+	"gamespeed", "classicspeeds", "slowframe", "framelength", "syncrec", "stall", "loadstall", "rounding",
 };
 
 

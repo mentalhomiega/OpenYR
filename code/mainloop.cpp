@@ -238,6 +238,16 @@ static int Target_Frame_Rate(void)
 	return(Session.Play ? 0 : Session.DesiredFrameRate);
 }
 
+// Nanoseconds an autotest adds to every network game frame.
+static std::int64_t PacingExtra = 0;
+
+
+void Pacing_Set_Extra(double milliseconds)
+{
+	PacingExtra = std::llround(milliseconds * 1e6);
+}
+
+
 /// <summary>
 /// How long a game frame lasts, or zero for no limit. A campaign or skirmish takes it from the game speed in the
 /// network table, or with ClassicGameSpeeds from gamemd's solo table, where a campaign runs at one length.
@@ -251,7 +261,9 @@ static NetTiming::FramePeriod Target_Frame_Period(void)
 		}
 		return(NetTiming::Solo_Frame_Period(Options.GameSpeed, Session.Type == GAME_NORMAL, Options.ClassicGameSpeeds));
 	}
-	return(NetTiming::Frame_Period_For_Rate(Target_Frame_Rate()));
+	NetTiming::FramePeriod period = NetTiming::Frame_Period_For_Rate(Target_Frame_Rate());
+	period.Nanoseconds += PacingExtra * period.Frames;
+	return(period);
 }
 
 /// <summary>
@@ -578,6 +590,7 @@ bool Main_Loop(void)
 		if (Session.Type == GAME_INTERNET) {
 			wait += NetTiming::Gamemd_Local_Pacing(Session.MaxAhead, Session.NetworkPeerLag);
 		}
+		wait += static_cast<NetTiming::Milliseconds>(PacingExtra / 1000000);
 		FrameTimer = wait;
 		FineFrame = false;
 	} else {
