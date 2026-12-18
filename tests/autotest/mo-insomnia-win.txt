@@ -1,0 +1,13 @@
+; Mental Omega Allied mission Insomnia (AINSOMNIA): the win trigger waits for the Guild1, Guild2, Guild3 and the two Dominator houses to have lost their buildings and for the Fire Sale triggers of the Psi Corps, Headquarters and Scorpion Cell houses (no factories, the listed buildings gone, and no YAPPET psychic amplifier anywhere) to set their locals. A script cannot lead the army through these bases, so at frame 3000 every object of the three computer houses is destroyed (killhouse), as are the Guild houses' and the YAPPET structures on the map (kill YAPPET). The Condition Met, Cheer and Reshroud steps then run by themselves. Forced: all enemy bases. Open: the base log shows 166 hierarchical-search misses (A* without HS) from computer teams sent between water and land cells; no player order is involved.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-insomnia-win.txt -Mods MentalOmega -Map AINSOMNIA.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+1 triggerlog 1
+3000 killhouse Guild1 0
+3000 killhouse Guild2 0
+3000 killhouse Guild3 0
+3000 killhouse Dominator1 0
+3000 killhouse Dominator2 0
+3000 killhouse PsiCorps 0
+3000 killhouse Headquaters 0
+3000 killhouse ScorpionCell 0
+3001 kill YAPPET
+12000 quit
