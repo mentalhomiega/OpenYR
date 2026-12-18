@@ -618,7 +618,7 @@ The silo opens its door and launches the missile on the same frame, without wait
 
 The launch also puts the stock `PSIWARN` animation on the target cell, on the same frame the door starts to open. Its [`PsiWarning=yes`](/keys/psiwarning/) setting limits who sees it: a player sees the warning only when that player is not allied with the launching house and has a powered structure with [`PsychicDetectionRadius=`](/keys/psychicdetectionradius/#scope-buildingtype) covering the cell. The warning passes to the missile bullet when the bullet is created. It is removed when that bullet is removed, which happens when the bullet explodes. For a [`NukeMaker=yes`](/keys/nukemaker/) missile, that is at its detonation altitude, so the warning clears before the payload lands. Destroying or selling the silo does not remove the warning.
 
-In Yuri's Revenge the missile is a [`Vertical=yes`](/keys/vertical/) projectile with a [`NukeMaker=yes`](/keys/nukemaker/) warhead. It climbs off the top of the screen and explodes at its [`DetonationAltitude`](/keys/detonationaltitude/), and the `NukePayload` weapon's projectile then falls onto the target from the same height and deals the payload's damage. The payload carries the weapon's [`RadLevel`](/keys/radlevel/), so its blast leaves [radiation](/systems/radiation/) on the target. A payload whose warhead is named `NUKE` first plays the `NUKEBALL` animation where it lands, and its damage goes off when that animation ends. The map flashes when the animation starts: its light level jumps to twice daylight with a warm tint for 30 frames (the warhead's [`NukeFlash.Duration`](/keys/nukeflash.duration/)), then returns over about 15 more, at the pace [`NukeAmbientChangeRate`](/keys/nukeambientchangerate/) sets.
+In Yuri's Revenge the missile is a [`Vertical=yes`](/keys/vertical/) projectile with a [`NukeMaker=yes`](/keys/nukemaker/) warhead. It climbs off the top of the screen and explodes at its [`DetonationAltitude`](/keys/detonationaltitude/), and the projectile of the weapon [`Nuke.Payload=`](/keys/nuke.payload/#scope-superweapontype) names, or of `NukePayload` without that key, then falls onto the target from the same height and deals the payload's damage. [`SW.Damage=`](/keys/sw.damage/#scope-superweapontype) and [`SW.Warhead=`](/keys/sw.warhead/#scope-superweapontype) replace the payload's own. The payload carries the weapon's [`RadLevel`](/keys/radlevel/), so its blast leaves [radiation](/systems/radiation/) on the target. A payload whose warhead is named `NUKE` first plays the `NUKEBALL` animation where it lands, and its damage goes off when that animation ends. The map flashes when the animation starts: its light level jumps to twice daylight with a warm tint for 30 frames (the warhead's [`NukeFlash.Duration`](/keys/nukeflash.duration/)), then returns over about 15 more, at the pace [`NukeAmbientChangeRate`](/keys/nukeambientchangerate/) sets.
 
 ```ini title="rulesmd.ini"
 [NukeSpecial]
@@ -729,7 +729,7 @@ Structures, objects in the air or under the Iron Curtain, and types with [`Immun
 
 ### Paradrops
 
-A `Type=ParaDrop` or `Type=AmerParaDrop` weapon calls in cargo planes that drop infantry by parachute around the target cell. A shot aimed at water lands at the nearest cell infantry can enter, if that cell is dry.
+A `Type=ParaDrop` or `Type=AmerParaDrop` weapon calls in cargo planes that drop infantry, or the infantry and vehicles [`ParaDrop.Types=`](/keys/paradrop.types/) lists, by parachute around the target cell. A shot aimed at water lands at the nearest cell infantry can enter, if that cell is dry.
 
 The infantry come from a pair of `[General]` lists, one naming the types and one the number of each:
 
@@ -757,7 +757,7 @@ The planes fly in from the firing house's [`Edge`](/keys/edge/), which is north 
 
 A plane that leaves the radius with paratroopers still aboard turns back for another pass. It gives up after five passes in a row in which nobody could jump. A plane that is empty or has given up flies back to its own edge and leaves the map.
 
-A paratrooper of a player's house guards where it lands; one of a computer house hunts.
+A soldier of a player's house guards where it lands; one of a computer house hunts. A vehicle gets no order from the drop.
 
 ### Spy plane
 

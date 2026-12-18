@@ -1,0 +1,11 @@
+; A paradrop weapon's ParaDrop.Types may name vehicles. One plane drops two MTNK and three E1, and each tank lands in the middle of a cell and guards.
+; Expected: after the drop the player has two MTNK and three E1 near 64,38, with mission Guard. Before the fix no tank came.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/sw-vehicle-paradrop.txt -Seconds 60 -Uncapped -Filter "AUTOTEST   where|AUTOTEST count|Exception"
+10 rules sw-vehicle-paradrop.ini
+30 command CenterBase
+40 grant ParaDropSpecial
+50 fire ParaDropSpecial 64 38
+900 count PDPLANE
+900 where MTNK
+900 where E1
+910 quit

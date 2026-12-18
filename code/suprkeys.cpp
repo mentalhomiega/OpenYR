@@ -780,6 +780,18 @@ unsigned SuperWeaponKeys::Affected_Targets(unsigned fallback) const
 }
 
 
+int SuperWeaponKeys::Payload_Damage(WeaponTypeClass const & payload) const
+{
+	return(Damage >= 0 ? Damage : payload.Attack);
+}
+
+
+WarheadTypeClass const * SuperWeaponKeys::Payload_Warhead(WeaponTypeClass const & payload) const
+{
+	return(Warhead != NULL ? Warhead : payload.WarheadPtr);
+}
+
+
 bool SuperWeaponKeys::Allows_Cannon(BuildingTypeClass const * type) const
 {
 	if (EMPulseCannons.Count() == 0) {

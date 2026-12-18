@@ -342,6 +342,10 @@ struct SuperWeaponKeys
 	// May this building fire the EMPulse weapon? Every cannon may when the weapon lists none.
 	bool Allows_Cannon(BuildingTypeClass const * type) const;
 
+	// The damage and warhead of a missile weapon's payload: SW.Damage and SW.Warhead when the weapon sets them, else the payload's own.
+	int Payload_Damage(WeaponTypeClass const & payload) const;
+	WarheadTypeClass const * Payload_Warhead(WeaponTypeClass const & payload) const;
+
 	// Does the weapon name no restriction on where it may be aimed?
 	bool Has_Target_Rules(void) const;
 

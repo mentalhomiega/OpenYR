@@ -7305,12 +7305,13 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 					//Cell cell = Cell( Cell_X(center), 1);
 					AbstractClass * targ = &Map[House->NukeDest];
 					SuperWeaponTypeClass const * launched = SuperWeaponTypes[LastSuperWeaponIndex];
-					WeaponTypeClass const * weap = launched->Keys.NukePayload != NULL ? launched->Keys.NukePayload : launched->Weapon;
-					// A weapon with no payload launches nothing.
+					// The WeaponType missile climbs and drops Nuke.Payload on the target (BulletClass::Nuke_Maker). With neither, nothing is launched.
+					WeaponTypeClass const * weap = launched->Weapon != NULL ? launched->Weapon : launched->Keys.NukePayload;
 					BulletClass * bullet = NULL;
 					if (weap != NULL) {
-						WarheadTypeClass const * warhead = launched->Keys.Warhead != NULL ? launched->Keys.Warhead : weap->WarheadPtr;
-						int const strike_damage = launched->Keys.Damage >= 0 ? launched->Keys.Damage : weap->Attack;
+						bool const carrier = weap->WarheadPtr != NULL && weap->WarheadPtr->IsNukeMaker;
+						WarheadTypeClass const * warhead = carrier ? weap->WarheadPtr : launched->Keys.Payload_Warhead(*weap);
+						int const strike_damage = carrier ? weap->Attack : launched->Keys.Payload_Damage(*weap);
 						bullet = Create_Bullet(weap->Bullet, targ, this, strike_damage, warhead, MPH_LIGHT_SPEED, true);
 					}
 					if (bullet) {

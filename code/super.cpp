@@ -1038,7 +1038,7 @@ void SuperClass::Force_Shield(Cell const & cell)
 
 
 // Puts up to number new soldiers of the type, owned by house, into the carrier's hold; it stops at the first that cannot be made.
-static void Board_Troopers(AircraftClass & carrier, InfantryTypeClass const & type, int number, HouseClass * house)
+static void Board_Troopers(AircraftClass & carrier, TechnoTypeClass const & type, int number, HouseClass * house)
 {
 	for (int count = 0; count < number; count++) {
 		FootClass * trooper = static_cast<FootClass *>(type.Create_One_Of(house));
@@ -1139,14 +1139,13 @@ void SuperClass::Paradrop(Cell const & cell) const
 				for (int index = 0; index < entries; index++) {
 					TechnoTypeClass const * type = plan.Types != NULL ? (*plan.Types)[index] : (*infantry)[index];
 					int const number = plan.Types != NULL ? (*plan.Num)[index] : (*counts)[index];
-					if (type == NULL || type->Fetch_RTTI() != RTTI_INFANTRYTYPE) {
+					if (type == NULL || (type->Fetch_RTTI() != RTTI_INFANTRYTYPE && type->Fetch_RTTI() != RTTI_UNITTYPE)) {
 						continue;
 					}
-					InfantryTypeClass const * trooper_type = static_cast<InfantryTypeClass const *>(type);
 					if (carrier == NULL) {
-						carrier = House->Send_Plane(aircraft, MISSION_PARADROP_APPROACH, target, trooper_type, number);
+						carrier = House->Send_Plane(aircraft, MISSION_PARADROP_APPROACH, target, type, number);
 					} else {
-						Board_Troopers(*carrier, *trooper_type, number, House);
+						Board_Troopers(*carrier, *type, number, House);
 					}
 				}
 			}
@@ -1719,12 +1718,9 @@ void SuperClass::Place(Cell const & cell, bool player)
 					WeaponTypeClass const * wtype = Class->Type == SUPER_CHEM_MISSILE ? WeaponTypeClass::Find_Declared("ChemLauncher")
 						: (Class->Keys.NukePayload != NULL ? Class->Keys.NukePayload : WeaponTypeClass::Find_Declared("NukePayload"));
 
-					// SW.Damage and SW.Warhead replace the payload's own when the weapon sets them.
 					BulletClass * bullet = NULL;
 					if (wtype != NULL && wtype->Bullet != NULL) {
-						int const strike_damage = Class->Keys.Damage >= 0 ? Class->Keys.Damage : wtype->Attack;
-						WarheadTypeClass const * strike_warhead = Class->Keys.Warhead != NULL ? Class->Keys.Warhead : wtype->WarheadPtr;
-						bullet = Create_Bullet(wtype->Bullet, &Map[start], NULL, strike_damage, strike_warhead, wtype->MaxSpeed, false);
+						bullet = Create_Bullet(wtype->Bullet, &Map[start], NULL, Class->Keys.Payload_Damage(*wtype), Class->Keys.Payload_Warhead(*wtype), wtype->MaxSpeed, false);
 					}
 					if (bullet != NULL) {
 						bullet->Weapon = wtype;
