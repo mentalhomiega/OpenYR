@@ -10,6 +10,7 @@
 #pragma once
 
 #include "modchoice.h"
+#include "modinstall.h"
 #include "ui/uiscreen.h"
 
 #include <memory>
@@ -32,8 +33,22 @@ class UIModsServiceClass
 		virtual bool Save_Ask_For_Mod(bool ask) = 0;
 		virtual std::string File_Name(void) = 0;
 
-		// Opens the launcher's content window; false when it cannot start.
+		// Opens the launcher's game files window; false when it cannot start.
 		virtual bool Open_Content(void) = 0;
+
+		// The folders in the Mods folders as they are now.
+		virtual std::vector<ModChoiceType> Found(void) = 0;
+
+		// The install calls of modinstall.h.
+		virtual std::vector<ModOfferType> Offers(void) = 0;
+		virtual bool Open_Page(std::string const & id) = 0;
+		virtual std::string Pick_Source(bool folder) = 0;
+		virtual ModSourceType Identify_Source(std::string const & path, std::string const & preferred) = 0;
+		virtual bool Install_From(std::string const & path, std::string const & preferred) = 0;
+		virtual bool Install_Download(std::string const & id) = 0;
+		virtual void Cancel_Install(void) = 0;
+		virtual ModInstallStateType Install_State(void) = 0;
+		virtual bool Take_Install_Result(ModInstallResultType & result) = 0;
 };
 
 
@@ -46,6 +61,9 @@ struct UIModRow
 	std::string Note;
 	bool On = false;
 	bool Locked = false;
+
+	// A mod that can be installed but is not; it has no check box to tick.
+	bool Missing = false;
 };
 
 
@@ -63,9 +81,16 @@ struct UIModsState
 	bool CanLower = false;
 	bool AskForMod = true;
 
-	// Set by the Get mods and game content button; the status line then says what happened.
-	bool ContentOpened = false;
-	bool ContentFailed = false;
+	// The button that gets the selected mod, its download or its page; hidden when it has neither.
+	bool CanGet = false;
+	std::string GetCaption;
+
+	// The row below the list shows one of three things: the install buttons, the question whether to replace an
+	// installed mod, or the running install with its progress.
+	bool Asking = false;
+	bool Installing = false;
+	std::string InstallText;
+	int InstallPercent = 0;
 };
 
 
@@ -84,8 +109,24 @@ class UIModsPresenterClass : public UIPresenterClass
 
 	private:
 		void Show(void);
+		void Say(std::string const & message, bool problem = false);
+		void Get_Selected(void);
+		void Take_Source(bool folder);
+		void Start(bool started);
+		void Finish_Install(ModInstallResultType const & result);
+		ModOfferType const * Selected_Offer(void) const;
+		ModOfferType const * Offer_For(ModChoiceType const & mod) const;
 
 		bool AskedOriginally = true;
+
+		// The mods that can be installed. One that is not installed has a row with the id -1 - its index.
+		std::vector<ModOfferType> Offers;
+
+		// The chosen zip or folder that waits for the answer whether to replace the installed mod.
+		ModSourceType Waiting;
+
+		// What the last action came to, shown until the next one.
+		std::string Message;
 
 		UIModsServiceClass & Service;
 };

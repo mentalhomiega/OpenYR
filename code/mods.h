@@ -122,6 +122,9 @@ void Clear_Mod_List(INIClass & settings);
 
 ModChoiceClass Mod_Choices(char const * list, std::string const & datadirectory);
 
+// The folders in the Mods folders as they are now, for ModChoiceClass::Add_Found.
+std::vector<ModChoiceType> Found_Mod_Choices(std::string const & datadirectory);
+
 void Init_Mods(char const * list);
 void Clear_Mods(void);
 

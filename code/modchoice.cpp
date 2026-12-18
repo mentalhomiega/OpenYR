@@ -168,6 +168,32 @@ ModChoiceClass::ModChoiceClass(std::vector<ModChoiceType> const & listed, std::v
 }
 
 
+void ModChoiceClass::Add_Found(std::vector<ModChoiceType> const & found)
+{
+	int id = 0;
+	for (ModChoiceType const & mod : Entries) {
+		id = std::max(id, mod.Id);
+	}
+
+	for (ModChoiceType mod : found) {
+		std::string const key = Folder_Key(mod.Folder);
+		auto const same = std::find_if(Entries.begin(), Entries.end(), [&key](ModChoiceType const & entry) { return(Folder_Key(entry.Folder) == key); });
+		if (same != Entries.end()) {
+			same->Name = mod.Name;
+			same->Description = mod.Description;
+			same->Found = true;
+			continue;
+		}
+		mod.Id = ++id;
+		mod.Listed = false;
+		mod.CommandLine = false;
+		Entries.push_back(mod);
+	}
+
+	Arrange();
+}
+
+
 ModChoiceType const * ModChoiceClass::Find(int id) const
 {
 	int const index = Index_Of(id);

@@ -104,6 +104,14 @@ A mod with no `DownloadUrl` offers From file... in its row. With no link either,
 
 A player can also put the folder in `Mods\<Folder>` by hand; the window then shows the mod as installed. Open mod folder opens `Mods`.
 
+## Installing from the Mods page
+
+The game installs mods itself: the Mods page (`code/ui/screens/mods`) lists the mods of `content.ini` that are not installed and offers Install from zip..., Install from folder..., and the mod's download or page. `code/modinstall.h` runs the calls described above (`Install_Mod`, `Install_Mod_From_Path`) from the library `OpenYRLauncherContent`, which the game links, on a worker thread that goes on when the page closes. One install runs at a time.
+
+The player picks a file, not a mod, so `Identify_Mod` works out which mod it holds. A mod of the data file is known by its `Marker=` files; a file that holds the markers of two, such as a client folder with Mental Omega and Gedo, counts as the one selected in the list. Any other mod needs a `mod.ini` at the top or in the single top folder, and installs whole, under the name of that folder, the chosen folder or the zip. An install over a mod that is in force is refused, because the game has its archives open; an install over any other mod asks first.
+
+`ui modsource <path>` in a menu script gives the next Install button its path, so `tests/autotest/settings-mods-install.txt` runs an install without the file dialog. It installs `tests/autotest/mods-install`.
+
 ## ModDB
 
 The shipped entries for Mental Omega and Mental Omega Gedo Edition have no `DownloadUrl`. Their Install button opens the ModDB page in the default browser, and From file... installs what the player downloads there. We add a download only after ModDB's terms allow an automated download and the mod's team agrees.

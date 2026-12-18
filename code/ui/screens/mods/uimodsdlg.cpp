@@ -79,6 +79,17 @@ class UIModsEngineServiceClass : public UIModsServiceClass
 			return(Content_Window_Open());
 		}
 
+		virtual std::vector<ModChoiceType> Found(void) override { return(Found_Mod_Choices(Data_Directory())); }
+		virtual std::vector<ModOfferType> Offers(void) override { return(Mod_Offers()); }
+		virtual bool Open_Page(std::string const & id) override { return(Mod_Open_Page(id)); }
+		virtual std::string Pick_Source(bool folder) override { return(Mod_Pick_Source(folder)); }
+		virtual ModSourceType Identify_Source(std::string const & path, std::string const & preferred) override { return(Mod_Identify_Source(path, preferred)); }
+		virtual bool Install_From(std::string const & path, std::string const & preferred) override { return(Mod_Install_From(path, preferred)); }
+		virtual bool Install_Download(std::string const & id) override { return(Mod_Install_Download(id)); }
+		virtual void Cancel_Install(void) override { Mod_Install_Cancel(); }
+		virtual ModInstallStateType Install_State(void) override { return(Mod_Install_State()); }
+		virtual bool Take_Install_Result(ModInstallResultType & result) override { return(Mod_Install_Take_Result(result)); }
+
 		virtual std::string File_Name(void) override
 		{
 			char const * user = CDFileClass::User_Path();
@@ -100,6 +111,11 @@ UIModsServiceClass & UI_Mods_Service(void)
 // Tells the player the saved mod list needs a restart and offers to do it now.
 static void Offer_Restart(void)
 {
+	// A restart would cut a running install off.
+	if (Mod_Install_State().Busy) {
+		WWMessageBox()._Process("The new mod list takes effect when the game restarts. A mod is still installing, so let it finish first.", 0, "OK");
+		return;
+	}
 	if (WWMessageBox()._Process("The new mod list takes effect when the game restarts.", 0, "Restart now", "Later") == 0 && Restart_Game_Start()) {
 		Restart_Game_Leave();
 	}

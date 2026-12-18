@@ -335,6 +335,16 @@ void Put_Mod_List(INIClass & settings, std::string const & list)
 }
 
 
+std::vector<ModChoiceType> Found_Mod_Choices(std::string const & datadirectory)
+{
+	std::vector<ModChoiceType> found;
+	for (ModClass const & mod : Find_Mods(datadirectory)) {
+		found.push_back(Choice_Of(mod, Mod_Folder_Own_Name(mod.Folder)));
+	}
+	return(found);
+}
+
+
 /// <summary>
 /// Gathers what the Mods screen offers: the mods the list names, those the command line
 /// names, and every folder in the Mods folder of the data directory. A folder found there
@@ -344,12 +354,7 @@ void Put_Mod_List(INIClass & settings, std::string const & list)
 /// <param name="datadirectory">The data directory, empty or ending in a separator.</param>
 ModChoiceClass Mod_Choices(char const * list, std::string const & datadirectory)
 {
-	std::vector<ModChoiceType> found;
-	for (ModClass const & mod : Find_Mods(datadirectory)) {
-		found.push_back(Choice_Of(mod, Mod_Folder_Own_Name(mod.Folder)));
-	}
-
-	return(ModChoiceClass(Named_Choices(Parse_Mod_List(list), datadirectory), Named_Choices(CommandLineMods, datadirectory), found));
+	return(ModChoiceClass(Named_Choices(Parse_Mod_List(list), datadirectory), Named_Choices(CommandLineMods, datadirectory), Found_Mod_Choices(datadirectory)));
 }
 
 

@@ -21,6 +21,9 @@
 
 bool AutoTest_Active(void);
 
+// A path a step reads from disk: a relative one lies below the script's folder.
+std::string AutoTest_Input_Path(std::string const & path);
+
 // -AUTOTEST-UNCAPPED lets an unattended run play without the frame limit. Each tick does the same work.
 void AutoTest_Set_Uncapped(void);
 bool AutoTest_Uncapped(void);

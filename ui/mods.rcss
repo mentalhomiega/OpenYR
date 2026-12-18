@@ -51,6 +51,11 @@
 	tab-index: none;
 }
 
+#mods .item.missing input
+{
+	visibility: hidden;
+}
+
 #mods .place
 {
 	flex: 0 0 auto;
@@ -124,11 +129,62 @@
 	margin: 0 8dp 0 1dp;
 }
 
+/* The install buttons, the question whether to replace a mod and the running install take the same row. */
+.install
+{
+	display: flex;
+	align-items: center;
+	height: 24dp;
+	margin-top: 8dp;
+}
+
+.install button
+{
+	flex: 0 0 auto;
+	width: 120dp;
+	margin-right: 6dp;
+	white-space: nowrap;
+}
+
+#fromfolder
+{
+	width: 136dp;
+}
+
 #getcontent
 {
-	margin-top: 8dp;
-	width: 270dp;
+	margin-left: auto;
+	margin-right: 0;
+	width: 100dp;
+}
+
+#get
+{
+	width: 100dp;
+}
+
+#work
+{
+	flex: 1 1 0;
+	margin-right: 12dp;
+}
+
+#installtext
+{
+	height: 14dp;
+	line-height: 14dp;
 	white-space: nowrap;
+	overflow: hidden;
+}
+
+#installbar
+{
+	height: 8dp;
+}
+
+#installing button
+{
+	margin-right: 0;
 }
 
 #buttons

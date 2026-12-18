@@ -1714,6 +1714,45 @@ body.page-mods #ask input
 	margin: 0 12dp 0 0;
 }
 
+body.page-mods .install
+{
+	height: var(--btn-mid);
+	margin-top: 10dp;
+}
+
+body.page-mods .install button
+{
+	width: 150dp;
+	margin-right: 8dp;
+}
+
+body.page-mods #install #fromfolder
+{
+	width: 176dp;
+}
+
+body.page-mods #install #get
+{
+	width: 130dp;
+}
+
+body.page-mods #install #getcontent
+{
+	width: 136dp;
+	margin-right: 0;
+}
+
+body.page-mods #installtext
+{
+	height: 18dp;
+	line-height: 18dp;
+}
+
+body.page-mods #installing #stop
+{
+	margin-right: 0;
+}
+
 body.page-mods #buttons
 {
 	margin-top: 14dp;

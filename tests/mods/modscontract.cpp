@@ -427,6 +427,15 @@ void Test_Choice_Rules(void)
 	Check(!ModChoiceClass::Is_Listable("A;B") && !ModChoiceClass::Is_Listable(" A") && !ModChoiceClass::Is_Listable("A ") && !ModChoiceClass::Is_Listable(""),
 		"a semicolon, an outer space or an empty name cannot");
 
+	ModChoiceClass grown({two}, {}, {one, two});
+	int const before = grown.Mods()[0].Id;
+	Check(grown.Toggle(grown.Mods()[1].Id), "an unsaved change is made");
+	ModChoiceType renamed = two;
+	renamed.Name = "Two again";
+	grown.Add_Found({comma, one, renamed});
+	Check_List(Choice_Names(grown), {"Two again", "One", "A,B"}, "a folder found later joins the mods that are off, and a known one takes its new name");
+	Check(grown.Mods()[0].Id == before && grown.Mods()[2].Id != before && grown.Is_Changed(), "the mods keep their numbers and the change stays unsaved");
+
 	ModChoiceClass empty;
 	Check(empty.Mods().empty() && empty.List().empty() && !empty.Is_Changed() && !empty.Toggle(1), "an empty choice offers nothing");
 }

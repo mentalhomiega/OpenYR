@@ -16,7 +16,7 @@
 <body template="dialog" class="settings-backdrop page-mods" data-model="mods">
 	<p id="title">Mods</p>
 	<div id="mods" class="list"><div class="rows">
-		<div class="item" data-for="row : rows" data-attr-id="row.key" data-class-selected="row.id == selected" data-event-click="queue('select', row.id)"><input type="checkbox" data-attr-id="row.key + '-on'" data-attrif-checked="row.on" data-attrif-disabled="row.locked" data-event-click="queue('toggle', row.id)"/><span class="place">{{row.place}}</span><span class="name">{{row.name}}</span><span class="note">{{row.note}}</span></div>
+		<div class="item" data-for="row : rows" data-attr-id="row.key" data-class-selected="row.id == selected" data-class-missing="row.missing" data-event-click="queue('select', row.id)"><input type="checkbox" data-attr-id="row.key + '-on'" data-attrif-checked="row.on" data-attrif-disabled="row.locked" data-event-click="queue('toggle', row.id)"/><span class="place">{{row.place}}</span><span class="name">{{row.name}}</span><span class="note">{{row.note}}</span></div>
 	</div></div>
 	<div class="group" id="about">
 		<div class="rule"><span></span><label>Description:</label><span></span></div>
@@ -25,7 +25,20 @@
 	</div>
 	<p id="status" data-class-problem="problem">{{status}}</p>
 	<label class="check setting" id="ask"><span class="caption">Ask which mod to use when OpenYR starts</span><input type="checkbox" id="askbox" data-attrif-checked="askformod" data-event-click="queue('ask')"/></label>
-	<button id="getcontent" class="big" data-event-click="queue('content')">Get mods and game content...</button>
+	<div class="install" id="install" data-if="!asking &amp;&amp; !installing">
+		<button id="fromzip" class="mid" data-event-click="queue('fromzip')">Install from zip...</button>
+		<button id="fromfolder" class="mid" data-event-click="queue('fromfolder')">Install from folder...</button>
+		<button id="get" class="mid" data-if="canget" data-event-click="queue('get')">{{getcaption}}</button>
+		<button id="getcontent" class="mid" data-event-click="queue('content')">Game files...</button>
+	</div>
+	<div class="install" id="replacing" data-if="asking &amp;&amp; !installing">
+		<button id="replace" class="mid primary" data-event-click="queue('replace')">Replace</button>
+		<button id="keep" class="mid" data-event-click="queue('keep')">Keep</button>
+	</div>
+	<div class="install" id="installing" data-if="installing">
+		<div id="work"><p id="installtext">{{installtext}}</p><progress id="installbar" max="100" direction="right" data-attr-value="installpercent"/></div>
+		<button id="stop" class="mid" data-event-click="queue('stop')">Stop</button>
+	</div>
 	<div id="buttons">
 		<button id="toggle" class="big" data-class-disabled="!cantoggle" data-event-click="queue('toggle', selected)">{{togglecaption}}</button>
 		<button id="up" class="big" data-class-disabled="!canraise" data-event-click="queue('move', -1)">Move Up</button>
