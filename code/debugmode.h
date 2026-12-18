@@ -100,5 +100,8 @@ void Debug_Cheats_Off(void);
 // starts or loads.
 void Debug_Cheats_Reset(void);
 
+// Is a game running with Debug mode on, so that the debug console can open? The settings' Debug tab offers its button only then.
+bool Debug_Console_Available(void);
+
 // Sets the Debug mode setting. Turning it off turns every cheat off.
 void Debug_Mode_Set(bool on);

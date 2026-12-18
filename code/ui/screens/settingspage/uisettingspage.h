@@ -32,6 +32,9 @@ class UISettingsPageServiceClass
 		// Writes the rows to the settings they were built from.
 		virtual void Set_Declared_Settings(std::vector<UISettingRow> const & rows) = 0;
 		virtual bool Condition_Met(SettingCondition condition) = 0;
+		// The Debug tab's Open debug console button: whether it is offered now, and what it does.
+		virtual bool Debug_Console_Offered(void) {return(false);}
+		virtual void Open_Debug_Console(void) {}
 };
 
 
@@ -77,6 +80,10 @@ class UISettingsPagePresenterClass : public UIPresenterClass
 		void Refresh_Rows(void);
 
 		UISettingsPageServiceClass & Service;
+
+	public:
+		// True while the Debug tab is shown and the console can open.
+		bool Console_Button(void) const;
 };
 
 

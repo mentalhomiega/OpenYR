@@ -539,6 +539,12 @@ void Debug_Cheats_Reset(void)
 }
 
 
+bool Debug_Console_Available(void)
+{
+	return(Debug_Mode_Active() && GameActive && PlayerPtr != NULL);
+}
+
+
 void Debug_Mode_Set(bool on)
 {
 	bool const full_power = Debug_Cheat_Active(DebugCheat::FULL_POWER);

@@ -90,9 +90,25 @@ void UISettingsPagePresenterClass::Execute(UIIntent const & intent)
 		}
 		Result = UI_RESULT_ACCEPTED;
 
+	} else if (intent.Name == "console") {
+		// The button applies the page as OK does, so that the menu closing leaves nothing pending, and then opens the window.
+		if (Console_Button()) {
+			if (UI_Setting_Rows_Changed(State.Rows)) {
+				Service.Set_Declared_Settings(State.Rows);
+			}
+			Service.Open_Debug_Console();
+			Result = UI_RESULT_ACCEPTED;
+		}
+
 	} else if (intent.Name == "cancel") {
 		Result = UI_RESULT_CANCELLED;
 	}
+}
+
+
+bool UISettingsPagePresenterClass::Console_Button(void) const
+{
+	return(Index_In_Range(State.Shown, State.Pages.size()) && State.Pages[State.Shown].DebugOnly && Service.Debug_Console_Offered());
 }
 
 
@@ -127,6 +143,8 @@ class UISettingsPageViewClass : public UIRmlViewClass
 		virtual void Sync(void) override
 		{
 			Dirty({"settingrows"});
+			ConsoleButton = Data.Console_Button();
+			Dirty({"console_button"});
 
 			// The description of a row on the page left behind does not belong to the page now shown.
 			Rml::Element * description = (Document() != nullptr) ? Document()->GetElementById("description") : nullptr;
@@ -139,7 +157,7 @@ class UISettingsPageViewClass : public UIRmlViewClass
 	protected:
 		virtual bool Bind(Rml::DataModelConstructor & model) override
 		{
-			return(UI_Rml_Setting_Rows_Bind(model, "settingrows", Data.State.Rows));
+			return(UI_Rml_Setting_Rows_Bind(model, "settingrows", Data.State.Rows) && model.Bind("console_button", &ConsoleButton));
 		}
 
 		virtual void Loaded(void) override
@@ -155,6 +173,7 @@ class UISettingsPageViewClass : public UIRmlViewClass
 		UISettingsPagePresenterClass & Data;
 		Rml::String Prompt;
 		int Described = 0;
+		bool ConsoleButton = false;
 };
 
 }
