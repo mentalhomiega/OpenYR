@@ -330,6 +330,17 @@ The LAN lobby treats every packet as input from an untrusted machine. No packet 
 
 A host that runs a mod with `MPUnitCount` above 100 is refused by its guests; the lobby's own limit is 10.
 
+## Players per match
+
+A LAN match holds up to 16 players: MAX_NETWORK_PLAYERS people, and in all MAX_MATCH_HOUSES houses with computer players. A CnCNet room holds at most MAX_CNCNET_PLAYERS (8) players, and its lobby neither offers nor accepts more. A launch file may seat up to 16 people.
+
+No packet has a per-player array. The roster travels as name, house and colour in the game options text, which stays under MAX_GAMEOPT_LENGTH with 16 players. Event IDs are house indexes, so 16 fit.
+
+The network version carries a revision in its top byte (NETWORK_REVISION in ersion.h). A build with another revision is refused as too old or too new, so builds from before 16-player LAN cannot join. The peer check used by CnCNet compares PeerCheck::Network_Build and is unchanged.
+
+The match size is the smaller of the rules [Maximums] Players (default 16) and the map's numbered starts plus the seats the host added. Players past the numbered starts start on open ground, from the same spread on every copy. A LAN game offers all 16 colours; a CnCNet match keeps 8.
+
+Measured with scripts/run_netsync_many.ps1: 2 people and 14 computer players ran 6671 common ticks in sync, 9 people 6381 ticks in sync, and 16 people with one leaving at 50 s kept the other 15 in sync to tick 1900.
 ## Stall analysis
 
 We read the two tester logs from `tester-inbox\files\mp-host-1014` and `mp-thunder-1014`. Both are from build `9737a743`, which predates the master fix. That build started at 30 fps and sent no timing event, so both copies ran with look-ahead 6 and send period 2 for the whole match. The order-delay lines show delays of 6 and 7 frames.
