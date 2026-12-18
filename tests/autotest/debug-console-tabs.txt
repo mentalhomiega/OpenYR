@@ -1,8 +1,18 @@
-; Pictures of the debug console's tabs. Run once for each side (-Country 0 Allied, 8 Soviet, 9 Yuri) with a shot directory:
+; Pictures of the debug console's five tabs. Run once for each side (-Country 0 Allied, 8 Soviet, 9 Yuri) and once with InterfaceStyle=Classic:
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent122 -Script src-agent122/tests/autotest/debug-console-tabs.txt -Width 1920 -Height 1080 -Seconds 90 -Country 0 -Settings "[Options]`r`nDebugMode=yes" -ShotDir scratch-agent/debug-console -Filter "AUTOTEST|UIHud|Exception"
 30 command CenterBase
 60 debugconsole open
 100 windowshot console-general
 110 hudclick debug-tab-1
 130 windowshot console-combat
-150 quit
+140 hudclick debug-tab-2
+160 windowshot console-supers
+170 hudclick debug-tab-3
+175 hudclick debug-search
+178 wintype tank
+180 hudclick debug-tab-4
+181 hudclick debug-tab-3
+200 windowshot console-spawner
+210 hudclick debug-tab-4
+240 windowshot console-ai
+250 quit
