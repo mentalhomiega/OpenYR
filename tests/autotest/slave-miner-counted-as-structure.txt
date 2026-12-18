@@ -1,0 +1,15 @@
+; A deployed Slave Miner (YAREFN, 2x2, UndeploysInto) counts as a structure of its house, as in gamemd (BuildingClass::IsStrange, 0x457620,
+; is true only for a 1x1 one), and the counts are the same after a save and a load.
+; Expected: units 2 buildings 2 before the save and after the load, then buildings 1 and units still 2 once the miner is destroyed.
+; A save from Beta 36.3, which holds units 3 buildings 1 here, also reads units 2 buildings 2 after the load; no script covers that.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent103 -Script src-agent103/tests/autotest/slave-miner-counted-as-structure.txt -Map XMP08T2.MAP -Width 800 -Height 600 -Seconds 90 -Filter "AUTOTEST|SAVING GAME|LOADING GAME|Exception"
+10 own GAPOWR 88 62
+12 own YAREFN 95 69
+14 grantunit MTNK 96 62
+60 counts Americans
+70 command QuickSave
+80 command QuickLoad
+100 counts Americans
+110 kill YAREFN 1
+140 counts Americans
+150 quit

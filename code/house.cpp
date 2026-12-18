@@ -8003,6 +8003,32 @@ void HouseClass::Tracking_Release(TechnoClass * techno)
 
 
 /// <summary>
+/// Moves deployed vehicles larger than one cell, such as a Slave Miner, from each house's unit count to its structure count
+/// when the save comes from a build that counted them as units (Beta 36.3 and earlier). Other saves are left as they are.
+/// </summary>
+void HouseClass::Post_Load_Game(void)
+{
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass * house = Houses[index];
+		int structures = 0;
+		int deployed = 0;
+		for (int i = 0; i < Buildings.Count(); i++) {
+			BuildingClass const * b = Buildings[i];
+			if (b->House != house || !Is_Scored(b) || b->Considered_Vehicle()) continue;
+			structures++;
+			if (b->Class->UndeploysInto != NULL && !b->Class->IsConstructionYard) {
+				deployed++;
+			}
+		}
+		if (deployed > 0 && house->CurBuildings == structures - deployed) {
+			house->CurBuildings += deployed;
+			house->CurUnits -= deployed;
+		}
+	}
+}
+
+
+/// <summary>
 /// Fetches the house starting at a numbered start position.
 /// </summary>
 /// <returns>The house holding that position, or NULL while nobody does. An observer or a
