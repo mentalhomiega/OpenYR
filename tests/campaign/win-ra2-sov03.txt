@@ -5,7 +5,8 @@
 ; Before the engineers come, the tanks clear the Allied tanks, rifle infantry and FV that guard the lab (strikeobj, then waitgone). Left alone, the guards shot the engineers on the way in.
 ; The tanks leave the lab for 102,32 before the engineers get in: the beacon takes the lab's place, and when the tanks
 ; were still crossing those cells it was never placed and the mission was lost.
-; Expected: "AUTOTEST game over frame N: won" (frame 20398 in the last run).
+; The capture orders stop once an engineer is in the lab: a spare engineer sent again while the lab is being sold stands where the beacon goes, and it is never built.
+; Expected: "AUTOTEST game over frame N: won" (frame 20286 in the last run).
 ; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-ra2-sov03.txt -Campaign -Map SOV03U.MAP -Mods tests/autotest/ra2-campaigns -Width 800 -Height 600 -Seconds 600 -Filter "AUTOTEST +(sprung|win|game over|wait|counts)|Exception"
 ; The ui briefing step clicks through the briefing page, waiting for it to show; the mission needs a window of at least 800x600.
 0 requirera2
@@ -128,87 +129,5 @@ ui briefing
 14300 move APOC 102 32
 14500 capture SENGINEER 101 27
 14800 capture SENGINEER 101 27
-15100 capture SENGINEER 101 27
-15400 capture SENGINEER 101 27
-15700 capture SENGINEER 101 27
-16000 capture SENGINEER 101 27
-16300 capture SENGINEER 101 27
-16600 capture SENGINEER 101 27
-16900 capture SENGINEER 101 27
-17200 capture SENGINEER 101 27
-17500 capture SENGINEER 101 27
-17800 capture SENGINEER 101 27
-18100 capture SENGINEER 101 27
-18400 capture SENGINEER 101 27
-18700 capture SENGINEER 101 27
-19000 capture SENGINEER 101 27
+14801 waittrigger 09AC9C20 3000
 19000 counts player
-19300 capture SENGINEER 101 27
-19600 capture SENGINEER 101 27
-19900 capture SENGINEER 101 27
-20200 capture SENGINEER 101 27
-20500 capture SENGINEER 101 27
-20800 capture SENGINEER 101 27
-21100 capture SENGINEER 101 27
-21400 capture SENGINEER 101 27
-21700 capture SENGINEER 101 27
-22000 capture SENGINEER 101 27
-22300 capture SENGINEER 101 27
-22600 capture SENGINEER 101 27
-22900 capture SENGINEER 101 27
-23200 capture SENGINEER 101 27
-23500 capture SENGINEER 101 27
-23800 capture SENGINEER 101 27
-24100 capture SENGINEER 101 27
-24400 capture SENGINEER 101 27
-24700 capture SENGINEER 101 27
-25000 capture SENGINEER 101 27
-25300 capture SENGINEER 101 27
-25600 capture SENGINEER 101 27
-25900 capture SENGINEER 101 27
-26200 capture SENGINEER 101 27
-26500 capture SENGINEER 101 27
-26800 capture SENGINEER 101 27
-27100 capture SENGINEER 101 27
-27400 capture SENGINEER 101 27
-27700 capture SENGINEER 101 27
-28000 capture SENGINEER 101 27
-28300 capture SENGINEER 101 27
-28600 capture SENGINEER 101 27
-28900 capture SENGINEER 101 27
-29200 capture SENGINEER 101 27
-29500 capture SENGINEER 101 27
-29800 capture SENGINEER 101 27
-30100 capture SENGINEER 101 27
-30400 capture SENGINEER 101 27
-30700 capture SENGINEER 101 27
-31000 capture SENGINEER 101 27
-31300 capture SENGINEER 101 27
-31600 capture SENGINEER 101 27
-31900 capture SENGINEER 101 27
-32200 capture SENGINEER 101 27
-32500 capture SENGINEER 101 27
-32800 capture SENGINEER 101 27
-33100 capture SENGINEER 101 27
-33400 capture SENGINEER 101 27
-33700 capture SENGINEER 101 27
-34000 capture SENGINEER 101 27
-34300 capture SENGINEER 101 27
-34600 capture SENGINEER 101 27
-34900 capture SENGINEER 101 27
-35200 capture SENGINEER 101 27
-35500 capture SENGINEER 101 27
-35800 capture SENGINEER 101 27
-36100 capture SENGINEER 101 27
-36400 capture SENGINEER 101 27
-36700 capture SENGINEER 101 27
-37000 capture SENGINEER 101 27
-37300 capture SENGINEER 101 27
-37600 capture SENGINEER 101 27
-37900 capture SENGINEER 101 27
-38200 capture SENGINEER 101 27
-38500 capture SENGINEER 101 27
-38800 capture SENGINEER 101 27
-39100 capture SENGINEER 101 27
-39400 capture SENGINEER 101 27
-39700 capture SENGINEER 101 27

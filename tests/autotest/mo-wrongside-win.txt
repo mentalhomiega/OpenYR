@@ -1,6 +1,7 @@
-; Mental Omega Allied mission Allied 08 Wrong Side (AWRONGSIDE): the player's three Ghosts (Europeans, PlayerControl house granted by the intro reinforcements) walk to the radar compound; forced: every USSR combat unit except the missile trucks is killed so the Ghosts survive, then the ICBM trucks are killed, then the mission win.
+; Mental Omega Allied mission Allied 08 Wrong Side (AWRONGSIDE): the player's three Ghosts (Europeans, PlayerControl house granted by the intro reinforcements) walk to the radar compound; forced: the Ghosts are shielded (forceshield), every USSR combat unit except the missile trucks is killed so the Ghosts survive, then the ICBM trucks are killed, then the mission win.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-wrongside-win.txt -Mods MentalOmega -Map AWRONGSIDE.MAP -Campaign -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
 1 triggerlog 1
+380 forceshield GHOST 220
 400 move GHOST 127 89
 400 kill E2
 400 kill SHK
@@ -18,6 +19,7 @@
 400 kill SCAR
 400 kill DOG
 400 kill DESO
+580 forceshield GHOST 220
 700 kill E2
 700 kill SHK
 700 kill FLAMER
@@ -34,6 +36,8 @@
 700 kill SCAR
 700 kill DOG
 700 kill DESO
+780 forceshield GHOST 220
+980 forceshield GHOST 220
 1000 kill E2
 1000 kill SHK
 1000 kill FLAMER
@@ -51,6 +55,7 @@
 1000 kill DOG
 1000 kill DESO
 1000 where GHOST
+1180 forceshield GHOST 220
 1300 kill E2
 1300 kill SHK
 1300 kill FLAMER
@@ -67,6 +72,8 @@
 1300 kill SCAR
 1300 kill DOG
 1300 kill DESO
+1380 forceshield GHOST 220
+1580 forceshield GHOST 220
 1600 kill E2
 1600 kill SHK
 1600 kill FLAMER
@@ -83,12 +90,34 @@
 1600 kill SCAR
 1600 kill DOG
 1600 kill DESO
+1780 forceshield GHOST 220
+1980 forceshield GHOST 220
 2000 where GHOST
+2180 forceshield GHOST 220
+2380 forceshield GHOST 220
+2580 forceshield GHOST 220
+2780 forceshield GHOST 220
+2980 forceshield GHOST 220
 3000 where GHOST
+3180 forceshield GHOST 220
 3300 kill ICBM
 3300 kill ICBMWO
+3380 forceshield GHOST 220
 3500 kill ICBM
 3500 kill ICBMWO
+3580 forceshield GHOST 220
 3700 kill ICBM
 3700 kill ICBMWO
+3780 forceshield GHOST 220
+3980 forceshield GHOST 220
+4180 forceshield GHOST 220
+4380 forceshield GHOST 220
+4580 forceshield GHOST 220
+4780 forceshield GHOST 220
+4980 forceshield GHOST 220
+5180 forceshield GHOST 220
+5380 forceshield GHOST 220
+5580 forceshield GHOST 220
+5780 forceshield GHOST 220
+5980 forceshield GHOST 220
 6000 quit

@@ -2,7 +2,8 @@
 ; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-ra2-sov07-hard.txt -Campaign -Map SOV07S.MAP -Mods tests/autotest/ra2-campaigns -Difficulty 2 -Width 800 -Height 600 -Seconds 1500 -Filter "AUTOTEST +(sprung|win|game over|wait|counts)|Exception"
 ; Three things threaten the lab. Allied Harriers (the 5 at frame 25000 and the 2 of the last wave) fly in from 96,139 and bomb it, so 20 Flak Tracks stand on their route (82-88,92-96 and 78-84,78-80), a second set granted at 38100 for the last wave, after the first set has been worn down. Prism tanks (SREF) outrange the Apocalypse tanks and fire at the lab from the east and north, so 12 Rhinos (HTNK) are granted at frame 60 and 16 more at 38120. From frame 9000 they are sent every 300 frames against a Prism tank within 12 cells of the lab, and from 30000 against the nearest one (strikeobj SREF ... HTNK); the enemy's own tanks hit hard enough to wear the Flak Tracks down early.
 ; From frame 38400 the Rhinos strike every 100 frames to clear "Massive Last Attempt". Once "PlayerWin1" is enabled at frame 38250, BadGuy1 must have no unit left ("UNITS_DEAD"): its two Engineers at 41,81 and 98,21 hunt from frame 40500 and are struck from frame 41000, and so is a Sniper of its "Sniper/GI" team that may be left standing near 58,66 once the team's script ends.
-; Expected: "AUTOTEST game over frame N: won" (frame 41517 in the last run).
+; From 32400 to 33800 the Rhinos strike every 100 frames: at 300 the Prism tanks of that wave got three shots at the lab and destroyed it.
+; Expected: "AUTOTEST game over frame N: won" (frame 54045 in the last run).
 ; The ui briefing step clicks through the briefing page, waiting for it to show; the mission needs a window of at least 800x600.
 0 requirera2
 ui briefing
@@ -174,10 +175,20 @@ ui briefing
 32023 grantunit HTNK 84 56
 32100 strikeobj SREF 100 72 100 land HTNK
 32400 strikeobj SREF 100 72 100 land HTNK
+32500 strikeobj SREF 100 72 100 land HTNK
+32600 strikeobj SREF 100 72 100 land HTNK
 32700 strikeobj SREF 100 72 100 land HTNK
+32800 strikeobj SREF 100 72 100 land HTNK
+32900 strikeobj SREF 100 72 100 land HTNK
 33000 strikeobj SREF 100 72 100 land HTNK
+33100 strikeobj SREF 100 72 100 land HTNK
+33200 strikeobj SREF 100 72 100 land HTNK
 33300 strikeobj SREF 100 72 100 land HTNK
+33400 strikeobj SREF 100 72 100 land HTNK
+33500 strikeobj SREF 100 72 100 land HTNK
 33600 strikeobj SREF 100 72 100 land HTNK
+33700 strikeobj SREF 100 72 100 land HTNK
+33800 strikeobj SREF 100 72 100 land HTNK
 33900 strikeobj SREF 100 72 100 land HTNK
 34200 strikeobj SREF 100 72 100 land HTNK
 34500 strikeobj SREF 100 72 100 land HTNK

@@ -1,4 +1,5 @@
 ; Mental Omega Allied Special Op: Digital Demon (ADEMON): three Kanegawa assemblies (tags 127, 283, 339 at 100,32 / 67,137 / 109,181) are infiltrated by a scientist (SSRV, Europeans, a spy) and each holds a wave-defence extraction (A and C 180 s timers, B a short one); once all three are out (locals 1, 3, 5 -> 450 -> 452 -> 454 -> 561) the final objective starts: the scientist (595), the tech truck AMWB (604), the Hailstorm VCARR (606) and Norio ARMR (582) must reach the exit cells on the east edge and the Shinbot must be destroyed (536, local 15), then 610 -> 612 -> ... -> 622 Mission Accomplished.
+; Norio is sent back and forth between 212,118 and 214,118 from frame 14200: the exit fires when she walks over its cell, and an order to 214,118 alone can stop her on 214,119.
 ; Forced: the scientist the map sends walks the 100 cells alone and stalled at 36,94 in a probe, so a scientist is placed next to each assembly with houseunit and sent in with spy; Chinese, Traitor1 and Traitor2 units that are visible are killed every 100 frames and the scientist, truck, Hailstorm and Norio are shielded so the waves cannot end the mission; SHINBOT is killed with kill; the escapees are moved to the exits with move (their houses are PlayerControl).
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent104 -Script tests/autotest/mo-demon-win.txt -Mods MentalOmega -Map ADEMON.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
 1 triggerlog 1
@@ -636,7 +637,7 @@
 14200 move SSRV 209 130
 14200 move AMWB 209 130
 14200 move VCARR 209 130
-14200 move ARMR 214 118
+14200 move ARMR 212 118
 14240 forceshield SSRV 220
 14240 forceshield AMWB 220
 14240 forceshield VCARR 220
@@ -674,7 +675,7 @@
 14800 move SSRV 209 130
 14800 move AMWB 209 130
 14800 move VCARR 209 130
-14800 move ARMR 214 118
+14800 move ARMR 212 118
 14840 forceshield SSRV 220
 14840 forceshield AMWB 220
 14840 forceshield VCARR 220
@@ -712,7 +713,7 @@
 15400 move SSRV 209 130
 15400 move AMWB 209 130
 15400 move VCARR 209 130
-15400 move ARMR 214 118
+15400 move ARMR 212 118
 15440 forceshield SSRV 220
 15440 forceshield AMWB 220
 15440 forceshield VCARR 220
@@ -750,7 +751,7 @@
 16000 move SSRV 209 130
 16000 move AMWB 209 130
 16000 move VCARR 209 130
-16000 move ARMR 214 118
+16000 move ARMR 212 118
 16040 forceshield SSRV 220
 16040 forceshield AMWB 220
 16040 forceshield VCARR 220
@@ -788,7 +789,7 @@
 16600 move SSRV 209 130
 16600 move AMWB 209 130
 16600 move VCARR 209 130
-16600 move ARMR 214 118
+16600 move ARMR 212 118
 16640 forceshield SSRV 220
 16640 forceshield AMWB 220
 16640 forceshield VCARR 220
@@ -826,7 +827,7 @@
 17200 move SSRV 209 130
 17200 move AMWB 209 130
 17200 move VCARR 209 130
-17200 move ARMR 214 118
+17200 move ARMR 212 118
 17240 forceshield SSRV 220
 17240 forceshield AMWB 220
 17240 forceshield VCARR 220
@@ -864,7 +865,7 @@
 17800 move SSRV 209 130
 17800 move AMWB 209 130
 17800 move VCARR 209 130
-17800 move ARMR 214 118
+17800 move ARMR 212 118
 17840 forceshield SSRV 220
 17840 forceshield AMWB 220
 17840 forceshield VCARR 220
@@ -902,7 +903,7 @@
 18400 move SSRV 209 130
 18400 move AMWB 209 130
 18400 move VCARR 209 130
-18400 move ARMR 214 118
+18400 move ARMR 212 118
 18440 forceshield SSRV 220
 18440 forceshield AMWB 220
 18440 forceshield VCARR 220
