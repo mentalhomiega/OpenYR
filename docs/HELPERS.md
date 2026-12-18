@@ -408,6 +408,9 @@ a default and returns it when the section or entry is missing.
 | `Queue_Produce(type, id, count)` | `sidebar.h` | Announces production and sends the player's PRODUCE event `count` times. |
 | `AutoTest_Place_For_Agent(name, at_cell, x, y)`, `AutoTest_Find_Type(name)` | `agentbridge.h` | Queue the player's PLACE event for a finished type on a cell, or near the first construction yard, and return `ok` or the reason it was refused; find a building, vehicle, soldier or aircraft type by name. The `place` step and the agent bridge share them. |
 | `Do_Reinforcements(team, waypoint)` | `reinf.h` | Brings in a team. |
+| `Debug_Actions()`, `Debug_Action_Find(id)` | `debugactions.h` | The table of the debug console's actions: one row per switch, button or choice, read by the window, the tests and the autotest steps. A new cheat is a row. |
+| `Debug_Ai_Stopped(house, attacking)` | `debugmode.h` | Whether the debug console has stopped a computer house from starting production or attacks; the AI code asks it before doing either. |
+| `Debug_List_Entries(tab, search)`, `Debug_List_Draw(...)`, `Debug_List_Pick(...)` | `debuglists.cpp` | What the debug console's list tabs show, how each cameo is drawn on its sheet and what a click does. |
 | `HouseClass::Add_Auxiliary_Power(amount)` | `house.h` | Adds to (or, negative, drains) a house's permanent power and asks for a power recount; the trigger action and the script line of Ares's Auxiliary Power both use it. |
 | `InfantryClass::Can_Take_Vehicle(vehicle)` | `infantry.h` | Whether a vehicle thief or a CanDrive soldier may go and take that enemy vehicle over. |
 | `Spawn_Named_Anim(name, coord, ...)`, `Spawn_Wake(where)` | `anim.h` | Create an animation by name, or a wake. |

@@ -16,6 +16,17 @@
 #include "winstub.h"
 
 
+namespace
+{
+
+// The Windows virtual-key numbers of the keys the search box answers to.
+constexpr int KEY_BACKSPACE = 0x08;
+constexpr int KEY_ENTER = 0x0D;
+constexpr int KEY_ESCAPE = 0x1B;
+
+}
+
+
 /// <summary>
 /// Takes the keys and the characters that belong to the console's search box while it has the keys, so that none reaches the game's
 /// hotkeys. A mouse press outside the window ends the typing and is left for the game.
@@ -27,9 +38,9 @@ bool Debug_Console_Take(WindowEvent const & event)
 	}
 	switch (event.Type) {
 		case WINDOW_EVENT_KEY_DOWN:
-			if (event.VirtualKey == VK_BACK) {
+			if (event.VirtualKey == KEY_BACKSPACE) {
 				Debug_Console_Backspace();
-			} else if ((event.VirtualKey == VK_RETURN || event.VirtualKey == VK_ESCAPE) && !event.Repeat) {
+			} else if ((event.VirtualKey == KEY_ENTER || event.VirtualKey == KEY_ESCAPE) && !event.Repeat) {
 				Debug_Console_End_Typing();
 			}
 			return(true);

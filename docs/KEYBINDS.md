@@ -191,6 +191,7 @@ The file's `[Defaults] Version=` records the build that wrote it. The current ve
 | `ChatToAll` | Chat | none | Enter (13) | OpenTS only; default kept |
 | `ChatToAllies` | Chat | none | Backspace (8) | OpenTS only; default kept |
 | `DebugChargeSuperweapons` | Debug | none | none | OpenTS only; Ctrl+Shift+K (843) when the file binds neither the command nor the key; works only with Debug mode on |
+| `DebugConsole` | Debug | none | none | OpenTS only; Ctrl+Shift+C (835) when the file binds neither the command nor the key; works only with Debug mode on |
 | `DebugDestroySelected` | Debug | none | none | OpenTS only; Ctrl+Shift+D (836) when the file binds neither the command nor the key; works only with Debug mode on |
 | `DebugFastForward` | Debug | none | none | OpenTS only; Ctrl+Shift+F (838) when the file binds neither the command nor the key; works only with Debug mode on |
 | `DebugFullPower` | Debug | none | none | OpenTS only; Ctrl+Shift+O (847) when the file binds neither the command nor the key; works only with Debug mode on |

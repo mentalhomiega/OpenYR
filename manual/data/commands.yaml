@@ -2696,6 +2696,22 @@ registered_commands:
     source: code/init.cpp
     class: DebugFastForwardCommandClass
     guard: null
+- id: DebugConsole
+  route_id: debugconsole
+  kind: registered
+  title: Debug console
+  description: Opens or closes the debug console window, which holds the debug cheats. Works only with
+    Debug mode on.
+  category: Debug
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: DebugConsoleCommandClass
+    guard: null
 - id: MultiplayerDebug
   route_id: multiplayerdebug
   kind: registered
