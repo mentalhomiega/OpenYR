@@ -644,12 +644,13 @@ double SuperClass::Drain_Ratio(void) const
 /// <summary>
 /// Detonates the weapon's SW.Warhead at the cell with SW.Damage, as a bullet's impact would: damage
 /// to everything in the warhead's spread, the warhead's explosion animation, and its lighting. A
-/// weapon without a warhead, or with damage of zero or less, does nothing.
+/// weapon without a warhead does nothing. Damage of zero or less still reaches the warhead's effects (an AttachEffect, as
+/// Mental Omega's Shadow Ring and drugs use), and a negative damage heals through a negative Verses.
 /// </summary>
 void SuperClass::Generic_Warhead(Cell const & cell) const
 {
 	SuperWeaponKeys const & keys = Class->Keys;
-	if (keys.Warhead == NULL || keys.Damage <= 0 || !Map.In_Radar(cell)) {
+	if (keys.Warhead == NULL || !Map.In_Radar(cell)) {
 		return;
 	}
 
@@ -661,11 +662,11 @@ void SuperClass::Generic_Warhead(Cell const & cell) const
 
 	Explosion_Damage(coord, keys.Damage, NULL, keys.Warhead, true, House);
 
-	AnimTypeClass const * anim = Combat_Anim(keys.Damage, keys.Warhead, Map[cell].Land_Type(), coord);
+	AnimTypeClass const * anim = keys.Damage > 0 ? Combat_Anim(keys.Damage, keys.Warhead, Map[cell].Land_Type(), coord) : NULL;
 	if (anim != NULL) {
 		new AnimClass(anim, coord, 0, 1, ShapeFlags_Type(SHAPE_ZGRAD | SHAPE_WIN_REL | SHAPE_CENTER), Get_Explosion_Z(coord));
 	}
-	if (keys.Warhead->IsBright) {
+	if (keys.Warhead->IsBright && keys.Damage > 0) {
 		Combat_Lighting(coord, keys.Damage, keys.Warhead, true, 0);
 	}
 }
