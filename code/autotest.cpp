@@ -4707,6 +4707,32 @@ static void Planstate_Step(StepType const & step)
 }
 
 
+// planplaces <TypeName>: for each of the player's units of that type, the cell of every planned order in order, then how many different cells the first orders name.
+static void Planplaces_Step(StepType const & step)
+{
+	std::set<int> first_cells;
+	for (int index = 0; index < Feet.Count(); index++) {
+		FootClass const * foot = Feet[index];
+		if (foot->House != PlayerPtr || stricmp(foot->TClass->Name(), step.Argument.c_str()) != 0) {
+			continue;
+		}
+		std::string places;
+		for (int order = 0; order < foot->PlannedOrders.Count(); order++) {
+			Coord coord;
+			if (Planned_Place_Coord(foot->PlannedOrders[order].Place(), coord)) {
+				Cell const cell = coord.As_Cell();
+				places += " " + std::to_string(cell.X) + "," + std::to_string(cell.Y);
+				if (order == 0) {
+					first_cells.insert(cell.X * 1000 + cell.Y);
+				}
+			}
+		}
+		DebugString("AUTOTEST   planplaces %s at %d,%d:%s\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y, places.c_str());
+	}
+	DebugString("AUTOTEST   planplaces %s: %d different first places\n", step.Argument.c_str(), (int)first_cells.size());
+}
+
+
 // savefields <TypeName>: lists what a save has to carry that the rules and types set: the rule flags, the emissive and Ivan
 // image keys, the turret bob and palette of unit types, the player's low power announcement, and for the player's units of that type
 // the mirage look frame and the turret and barrel recoil. A save and a load in between must leave every line as it was.
@@ -11639,6 +11665,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"beacon", Beacon_Step},
 		{"beacontext", Beacontext_Step},
 		{"planstate", Planstate_Step},
+		{"planplaces", Planplaces_Step},
 		{"savefields", Savefields_Step},
 		{"primary", Primary_Step},
 		{"factories", Factories_Step},

@@ -4261,7 +4261,7 @@ void DisplayClass::Serialize(SaveStreamClass & stream)
 /// Performs the player's order upon the currently selected objects.
 /// This routine is called when the player clicks on the tactical map while something is
 /// selected. Every selected object is told to act upon the target. A group ordered to move
-/// is spread out around the destination so that the units do not all pile onto one cell.
+/// is spread out around the destination so that the units do not all pile onto one cell. A planned move gives every unit the clicked cell.
 /// </summary>
 /// <param name="object">The object clicked upon, or NULL if the click landed on the ground.</param>
 /// <param name="cell">The cell that was clicked upon.</param>
@@ -4383,7 +4383,8 @@ void DisplayClass::Active_Click(ObjectClass * object, Cell cell, ActionType acti
 				FootClass * mover = (FootClass *)movers[index];
 				Cell assigned_cell = cell;
 
-				if (index == 0) {
+				// A planned move gives every unit the clicked cell, as gamemd does (0x4AE750), so each planned place is that cell.
+				if (index == 0 || (IsPlanningMode && !command_issued[index])) {
 					movers[index]->Active_Click_With(movers[index]->What_Action(cell), cell, false);
 					Map[cell].IsToGrowVeins = true;
 					command_issued[index] = true;
