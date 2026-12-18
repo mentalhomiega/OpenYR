@@ -335,6 +335,12 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 // top folder; with no mod.ini at that root the install is refused. An old folder is put back on any failure.
 ResultType Install_Mod_From_Path(ModType const & mod, PlacesType const & places, std::wstring const & path, InstallOptionsType const & options, std::wstring & error);
 
+// Which mod a zip or folder the player chose holds, as Install_Mod_From_Path takes it. A mod of the data file is known
+// by its Marker files; when several match, the one with the id `preferred` is taken, else the first. Anything else
+// needs a mod.ini at its top or in its single top folder, which names the mod; its Mods folder is then named after
+// that top folder, the chosen folder or the zip. False with the reason when it does not look like a mod.
+bool Identify_Mod(DataType const & data, std::wstring const & path, std::wstring const & preferred, ModType & mod, std::wstring & error);
+
 // Cleans up after an install that was killed: puts an old mod folder back when its mod folder is gone and
 // removes half-unpacked staging folders. A partial download kept for a retry stays. Returns true when
 // anything was found. The launcher calls it before it shows the content window.

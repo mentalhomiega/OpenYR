@@ -34,6 +34,12 @@ namespace {
 namespace fs = std::filesystem;
 
 std::uint64_t const DefaultUnpackedLimit = 16ull * 1024 * 1024 * 1024;
+
+// A mod.ini larger than this is not read when a chosen file is looked into.
+std::uint64_t const ManifestLimit = 256 * 1024;
+
+// How many folders deep a mod's marker files are looked for.
+int const MarkerDepth = 3;
 wchar_t const * const PartSuffix = L".openyr-part";
 
 
@@ -1288,7 +1294,7 @@ static std::wstring Find_Marker_Folder(ModType const & mod, std::wstring const &
 	std::error_code failed;
 	for (fs::recursive_directory_iterator it(fs::path(unpack), failed), end; !failed && it != end; it.increment(failed)) {
 		int const depth = it.depth();
-		if (depth > 3) {
+		if (depth > MarkerDepth) {
 			it.disable_recursion_pending();
 			continue;
 		}
@@ -1883,6 +1889,166 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 ResultType Install_Mod_From_Path(ModType const & mod, PlacesType const & places, std::wstring const & path, InstallOptionsType const & options, std::wstring & error)
 {
 	return Logged_Install(mod, places, 0, path, error, [&]() { return Install_Mod_From_Path_Steps(mod, places, path, options, error); });
+}
+
+
+// The files near the top of a zip or folder, as relative paths with /, and the text of the first mod.ini that counts.
+struct ListingType
+{
+	std::vector<std::wstring> Files;
+	std::map<std::wstring, std::string> Manifests;
+};
+
+
+static bool Is_Manifest(fs::path const & relative)
+{
+	return Same_Text(relative.filename().wstring(), L"mod.ini") && std::distance(relative.begin(), relative.end()) <= 2;
+}
+
+
+static bool List_Zip(std::wstring const & path, ListingType & listing, std::wstring & error)
+{
+	FILE * source = nullptr;
+	if (_wfopen_s(&source, path.c_str(), L"rb") != 0 || source == nullptr) {
+		error = L"Could not open " + path + L".";
+		return false;
+	}
+	mz_zip_archive zip{};
+	if (!mz_zip_reader_init_cfile(&zip, source, 0, 0)) {
+		fclose(source);
+		error = L"That file is not a zip file. Unpack it first, then use the folder.";
+		return false;
+	}
+	for (mz_uint index = 0; index < mz_zip_reader_get_num_files(&zip); index++) {
+		mz_zip_archive_file_stat stat{};
+		if (!mz_zip_reader_file_stat(&zip, index, &stat) || mz_zip_reader_is_file_a_directory(&zip, index)) {
+			continue;
+		}
+		fs::path const relative = Safe_Entry_Path(stat.m_filename);
+		if (relative.empty()) {
+			continue;
+		}
+		listing.Files.push_back(relative.generic_wstring());
+		if (Is_Manifest(relative) && stat.m_uncomp_size <= ManifestLimit) {
+			std::string text(static_cast<std::size_t>(stat.m_uncomp_size), '\0');
+			if (text.empty() || mz_zip_reader_extract_to_mem(&zip, index, text.data(), text.size(), 0)) {
+				listing.Manifests[relative.generic_wstring()] = text;
+			}
+		}
+	}
+	mz_zip_reader_end(&zip);
+	fclose(source);
+	return true;
+}
+
+
+static void List_Folder(std::wstring const & path, ListingType & listing)
+{
+	std::error_code failed;
+	for (fs::recursive_directory_iterator it(fs::path(path), failed), end; !failed && it != end; it.increment(failed)) {
+		if (it.depth() >= MarkerDepth) {
+			it.disable_recursion_pending();
+		}
+		std::error_code ignored;
+		if (!it->is_regular_file(ignored)) {
+			continue;
+		}
+		fs::path const relative = fs::relative(it->path(), fs::path(path), ignored);
+		listing.Files.push_back(relative.generic_wstring());
+		if (Is_Manifest(relative) && it->file_size(ignored) <= ManifestLimit) {
+			std::ifstream file(it->path(), std::ios::binary);
+			listing.Manifests[relative.generic_wstring()] = std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+		}
+	}
+}
+
+
+static bool Holds_Marker(ModType const & mod, ListingType const & listing)
+{
+	if (mod.Manifest.empty()) {
+		return false;
+	}
+	for (std::wstring const & name : listing.Files) {
+		if (std::count(name.begin(), name.end(), L'/') > MarkerDepth) {
+			continue;
+		}
+		std::wstring const file = fs::path(name).filename().wstring();
+		for (std::wstring const & marker : mod.Markers) {
+			if (Same_Text(file, marker)) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+/// <summary>
+/// Works out which mod a chosen zip or folder holds. A mod of the data file is known by its marker files; any other
+/// needs a mod.ini at the top or in the single top folder, and takes its Mods folder name from that folder or the zip.
+/// </summary>
+bool Identify_Mod(DataType const & data, std::wstring const & path, std::wstring const & preferred, ModType & mod, std::wstring & error)
+{
+	error.clear();
+	bool const is_folder = setup::Is_Directory(path);
+	ListingType listing;
+	if (is_folder) {
+		List_Folder(path, listing);
+	} else if (!setup::Is_File(path)) {
+		error = L"Could not find " + path + L".";
+		return false;
+	} else if (!List_Zip(path, listing, error)) {
+		return false;
+	}
+
+	ModType const * known = nullptr;
+	for (ModType const & candidate : data.Mods) {
+		if (Holds_Marker(candidate, listing) && (known == nullptr || Same_Text(candidate.Id, preferred))) {
+			known = &candidate;
+		}
+	}
+	if (known != nullptr) {
+		mod = *known;
+		return true;
+	}
+
+	std::wstring top;
+	bool single = !listing.Files.empty();
+	for (std::wstring const & name : listing.Files) {
+		std::size_t const slash = name.find(L'/');
+		std::wstring const first = slash == std::wstring::npos ? std::wstring() : name.substr(0, slash);
+		single = single && !first.empty() && (top.empty() || Same_Text(top, first));
+		top = first;
+	}
+
+	std::string const * manifest = nullptr;
+	for (auto const & entry : listing.Manifests) {
+		bool const at_top = entry.first.find(L'/') == std::wstring::npos;
+		if (at_top || (single && manifest == nullptr)) {
+			manifest = &entry.second;
+		}
+	}
+	if (manifest == nullptr) {
+		error = L"That does not look like a mod: there is no mod.ini at its top, and it is not a mod OpenYR knows.";
+		return false;
+	}
+
+	fs::path const chosen = setup::Normalize_Path(path);
+	std::wstring folder = single ? top : is_folder ? chosen.filename().wstring() : chosen.stem().wstring();
+	// Mods= separates its names with commas, and a semicolon starts a comment there.
+	std::replace_if(folder.begin(), folder.end(), [](wchar_t c) { return c == L',' || c == L';'; }, L'_');
+	folder = Trim(folder);
+	if (!Single_Folder_Name(folder)) {
+		error = L"The folder of the mod has no usable name.";
+		return false;
+	}
+
+	mod = ModType();
+	mod.Id = folder;
+	mod.Folder = folder;
+	std::string name;
+	mod.Name = Ini_Read_Text(*manifest, "Mod", "Name", name) && !name.empty() ? Ansi_To_Wide(name) : folder;
+	return true;
 }
 
 

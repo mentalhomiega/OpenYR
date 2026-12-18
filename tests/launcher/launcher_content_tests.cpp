@@ -685,6 +685,44 @@ void Test_Install_From_File(void)
 }
 
 
+void Test_Identify_Mod(void)
+{
+	fs::path const root = Fresh("identify");
+	content::DataType data;
+	std::wstring error;
+	Check(content::Parse_Data(std::string(SampleData) + "[Mod.Big]\nName=Big\nFolder=Big\nMarker=big.mix\nIni.Mod.Name=Big\n[Mod.Over]\nName=Over\nFolder=Over\nMarker=over.ini\nIni.Mod.Name=Over\n", data, error), "the data file with marked mods parses");
+
+	content::ModType mod;
+	Write(root / "any.zip", Make_Zip({{"Client/Sub/BIG.MIX", "x"}, {"readme.txt", "x"}}));
+	Check(content::Identify_Mod(data, (root / "any.zip").wstring(), L"", mod, error) && mod.Id == L"Big" && !mod.Manifest.empty(), "a known mod is found by its marker file, without regard to case");
+
+	Write(root / "both" / "big.mix", "x");
+	Write(root / "both" / "over.ini", "x");
+	Check(content::Identify_Mod(data, (root / "both").wstring(), L"", mod, error) && mod.Id == L"Big", "of two known mods the first is taken");
+	Check(content::Identify_Mod(data, (root / "both").wstring(), L"Over", mod, error) && mod.Id == L"Over", "or the preferred one");
+	Check(content::Identify_Mod(data, (root / "any.zip").wstring(), L"Over", mod, error) && mod.Id == L"Big", "a preferred mod that is not in it does not count");
+
+	Write(root / "download-1.zip", Make_Zip({{"High Tech/mod.ini", "[Mod]\nName=High Tech Deluxe\n"}, {"High Tech/rules.ini", "x"}}));
+	Check(content::Identify_Mod(data, (root / "download-1.zip").wstring(), L"", mod, error) && mod.Folder == L"High Tech" && mod.Name == L"High Tech Deluxe", "another mod is named by its mod.ini and its top folder");
+	Write(root / "Flat, Mod.zip", Make_Zip({{"mod.ini", "[Mod]\n"}, {"maps/a.map", "x"}}));
+	Check(content::Identify_Mod(data, (root / "Flat, Mod.zip").wstring(), L"", mod, error) && mod.Folder == L"Flat_ Mod" && mod.Name == L"Flat_ Mod", "with its files at the top it takes the zip's name, without the comma Mods= cannot hold");
+	Write(root / "MyMod" / "mod.ini", "[Mod]\nName=Mine\n");
+	Check(content::Identify_Mod(data, (root / "MyMod").wstring() + L"\\", L"", mod, error) && mod.Folder == L"MyMod" && mod.Name == L"Mine", "a folder gives its own name");
+
+	content::PlacesType const places = Places_For(root / "game");
+	content::InstallOptionsType options;
+	Check(content::Install_Mod_From_Path(mod, places, (root / "MyMod").wstring(), options, error) == content::ResultType::Done && fs::exists(root / "game" / "Mods" / "MyMod" / "mod.ini"), "what it finds installs");
+
+	Write(root / "plain.zip", Make_Zip({{"readme.txt", "x"}, {"deep/er/mod.ini", "[Mod]\n"}}));
+	Check(!content::Identify_Mod(data, (root / "plain.zip").wstring(), L"", mod, error) && error.find(L"mod.ini") != std::wstring::npos, "a zip with no mod.ini near its top is refused");
+	Write(root / "mod.rar", "Rar!");
+	Check(!content::Identify_Mod(data, (root / "mod.rar").wstring(), L"", mod, error) && error.find(L"not a zip") != std::wstring::npos, "an archive that is not a zip says to unpack it");
+	Check(!content::Identify_Mod(data, (root / "none.zip").wstring(), L"", mod, error) && !error.empty(), "a missing file is refused");
+
+	fs::remove_all(root);
+}
+
+
 void Test_Install_Official_Archive(void)
 {
 	fs::path const root = Fresh("official");
@@ -887,6 +925,7 @@ int main()
 	Test_Zip();
 	Test_Install();
 	Test_Install_From_File();
+	Test_Identify_Mod();
 	Test_Install_From_File_Cancel();
 	Test_Recover_Mod_Installs();
 	Test_Install_Report();
