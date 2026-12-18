@@ -75,6 +75,10 @@ class ModChoiceClass
 
 		int Place(int id) const;
 
+		// Takes in the folders found since: a new one joins as a mod that is off, and a known one takes the name,
+		// description and existence given. The list and its order stay as the player has them.
+		void Add_Found(std::vector<ModChoiceType> const & found);
+
 		bool Can_Toggle(int id) const;
 		bool Can_Move(int id, int step) const;
 		bool Toggle(int id);

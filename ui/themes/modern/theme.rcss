@@ -1702,16 +1702,43 @@ body.page-mods #status.problem
 	padding-left: 8dp;
 }
 
-body.page-mods #ask
+body.page-mods .install
 {
-	height: 24dp;
-	margin-top: 8dp;
-	line-height: 22dp;
+	height: var(--btn-mid);
+	margin-top: 10dp;
 }
 
-body.page-mods #ask input
+body.page-mods .install button
 {
-	margin: 0 12dp 0 0;
+	width: 150dp;
+	margin-right: 8dp;
+}
+
+body.page-mods #install #fromfolder
+{
+	width: 176dp;
+}
+
+body.page-mods #install #get
+{
+	width: 130dp;
+}
+
+body.page-mods #install #getcontent
+{
+	width: 136dp;
+	margin-right: 0;
+}
+
+body.page-mods #installtext
+{
+	height: 18dp;
+	line-height: 18dp;
+}
+
+body.page-mods #installing #stop
+{
+	margin-right: 0;
 }
 
 body.page-mods #buttons

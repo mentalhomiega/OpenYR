@@ -23,9 +23,6 @@
  *   /NOGAME              do not start OpenYRGame.exe (for the tests)
  *   /QUIET               no message boxes; the log still has the text (for the tests)
  *   /NOSHORTCUTS         the setup writes no shortcuts or registry entries (for the tests)
- *   /NOPICKER            do not show the mod picker this time
- *   /PICKER              show the mod picker even when the player turned it off
- *   /SETMOD=<list>       set the player's Mods= to the list without asking ("" for no mods), then go on
  *   /CONTENT             open the content window (game packages, sources, mods) even when nothing is missing
  *   /NOCONTENT           do not open the content window this time, even when a required package is missing
  *   /CONTENTSTATE        write the state of every package, source and mod to the log and standard output, show nothing
@@ -50,7 +47,6 @@
 #include "launcher_content.h"
 #include "launcher_content_window.h"
 #include "launcher_core.h"
-#include "launcher_mods.h"
 #include "launcher_patch.h"
 #include "launcher_report.h"
 #include "launcher_system.h"
@@ -64,7 +60,6 @@
 
 #include <algorithm>
 #include <filesystem>
-#include <optional>
 #include <string>
 #include <vector>
 
@@ -84,8 +79,6 @@ struct OptionsType
 	bool NoGame = false;
 	bool Quiet = false;
 	bool NoShortcuts = false;
-	bool NoPicker = false;
-	bool Picker = false;
 	bool Content = false;
 	bool NoContent = false;
 	bool ContentState = false;
@@ -100,7 +93,6 @@ struct OptionsType
 	std::wstring RemoveOld;
 	bool SendLog = false;
 	bool Tall = false;
-	std::optional<std::wstring> SetMod;
 	std::vector<std::wstring> GameArgs;
 
 	// Set when the game asked for the update: the process to wait for.
@@ -157,10 +149,6 @@ OptionsType Parse_Command_Line(int argc, wchar_t ** argv)
 			options.Quiet = true;
 		} else if (_wcsicmp(arg.c_str(), L"/NOSHORTCUTS") == 0) {
 			options.NoShortcuts = true;
-		} else if (_wcsicmp(arg.c_str(), L"/NOPICKER") == 0) {
-			options.NoPicker = true;
-		} else if (_wcsicmp(arg.c_str(), L"/PICKER") == 0) {
-			options.Picker = true;
 		} else if (_wcsicmp(arg.c_str(), L"/CONTENT") == 0) {
 			options.Content = true;
 		} else if (_wcsicmp(arg.c_str(), L"/NOCONTENT") == 0) {
@@ -177,8 +165,6 @@ OptionsType Parse_Command_Line(int argc, wchar_t ** argv)
 			options.InstallModFile = value;
 		} else if (Switch_Value(arg, L"/CONTENTSHOT=", value)) {
 			options.Shot = value;
-		} else if (Switch_Value(arg, L"/SETMOD=", value)) {
-			options.SetMod = value;
 		} else if (Switch_Value(arg, launcher::UpdateNowSwitch, value)) {
 			options.UpdateNow = launcher::Parse_Process_Id(value, options.GameProcess);
 		} else if (Switch_Value(arg, L"/UPDATE=", value)) {
@@ -361,27 +347,6 @@ int Start_Update(OptionsType const & options, std::wstring const & folder, std::
 }
 
 
-// True when the game would take its mods or its folders from an argument the picker cannot see.
-bool Arguments_Decide_Mods(OptionsType const & options, std::wstring & which)
-{
-	for (std::wstring const & arg : options.GameArgs) {
-		for (wchar_t const * name : {L"-MOD=", L"-DATADIR=", L"-USERDIR="}) {
-			if (_wcsnicmp(arg.c_str(), name, wcslen(name)) == 0) {
-				which = name;
-				return true;
-			}
-		}
-	}
-	return false;
-}
-
-
-std::wstring Mods_Text(std::string const & list)
-{
-	return list.empty() ? std::wstring(L"no mods") : launcher::Ansi_To_Wide(list);
-}
-
-
 // The content data and where things are, loaded for this run.
 struct ContentRunType
 {
@@ -425,6 +390,36 @@ bool Load_Content(OptionsType const & options, std::wstring const & folder, std:
 }
 
 
+// /INSTALLMODFILE=<id>,<zip or folder>: installs that mod from the file without a window. The scripts that check installs use it;
+// players install mods from Options > Mods in the game.
+void Install_Mod_File(OptionsType const & options, std::wstring const & log, ContentRunType & run)
+{
+	std::size_t const comma = options.InstallModFile.find(L',');
+	if (comma == std::wstring::npos) {
+		Tell(options, log, L"/INSTALLMODFILE needs <mod id>,<zip or folder>.", true);
+		return;
+	}
+	std::wstring const id = options.InstallModFile.substr(0, comma);
+	std::wstring const path = options.InstallModFile.substr(comma + 1);
+	launcher::content::ModType const * mod = nullptr;
+	for (launcher::content::ModType const & candidate : run.Data.Mods) {
+		if (candidate.Id == id) {
+			mod = &candidate;
+		}
+	}
+	if (mod == nullptr) {
+		Tell(options, log, L"The content data file lists no mod " + id + L".", true);
+		return;
+	}
+
+	launcher::content::Recover_Mod_Installs(run.Data, run.Places);
+	launcher::content::InstallOptionsType install;
+	std::wstring error;
+	launcher::content::ResultType const result = launcher::content::Install_Mod_From_Path(*mod, run.Places, path, install, error);
+	Say(options, log, L"Install " + id + L" from " + path + (result == launcher::content::ResultType::Done ? L": done." : result == launcher::content::ResultType::Cancelled ? L": cancelled." : L": failed. " + error));
+}
+
+
 // Shows the content window. The choice goes to the caller, which starts the game or stops.
 launcher::ContentWindowResultType Show_Content(OptionsType const & options, std::wstring const & log, ContentRunType & run)
 {
@@ -434,172 +429,35 @@ launcher::ContentWindowResultType Show_Content(OptionsType const & options, std:
 	request.Log = [&log](std::wstring const & line) { launcher::Append_Log(log, line); };
 	request.ScreenshotPath = options.Shot;
 	request.Tall = options.Tall;
-	std::size_t const comma = options.InstallModFile.find(L',');
-	if (comma != std::wstring::npos) {
-		request.InstallFileMod = options.InstallModFile.substr(0, comma);
-		request.InstallFilePath = options.InstallModFile.substr(comma + 1);
-	}
 	return launcher::Show_Content_Window(request);
-}
-
-
-// Writes the choice and logs it; false, after telling the player, when the settings file cannot be written.
-bool Store_Mod_Settings(OptionsType const & options, std::wstring const & log, launcher::ModPlaceType const & place, std::optional<std::string> const & list, std::optional<bool> const & ask)
-{
-	std::string error;
-	if (launcher::Write_Mod_Settings(place, list, ask, error)) {
-		return true;
-	}
-
-	Tell(options, log, L"OpenYR could not save your mod choice. " + launcher::Ansi_To_Wide(error) + L" The game starts with the mods it had.", true);
-	return false;
-}
-
-
-// Writes the player's Mods= for a mod chosen in the content window.
-void Store_Chosen_Mod(OptionsType const & options, std::wstring const & folder, std::wstring const & log, std::wstring const & mod)
-{
-	std::string ini;
-	launcher::Read_Bytes(folder + L"\\OPENTS.INI", ini, IniLimit);
-	launcher::ModPlaceType const place = launcher::Mod_Place(ini, std::filesystem::path(folder));
-	std::string const list = launcher::Wide_To_Ansi(mod);
-	if (Store_Mod_Settings(options, log, place, list, std::nullopt)) {
-		Say(options, log, L"Mods= is " + Mods_Text(list) + L" (chosen in the content window).");
-	}
-}
-
-
-/*
- * Lets the player pick the mod before the game starts, or applies /SETMOD. The choice goes to the
- * player's settings file, where the game's Mods screen reads and writes it. Returns false when the
- * player cancelled and nothing should start.
- */
-bool Choose_Mod(OptionsType const & options, std::wstring const & folder, std::wstring const & log, ContentRunType * content)
-{
-	std::wstring which;
-	if (Arguments_Decide_Mods(options, which)) {
-		Say(options, log, L"The mod picker is skipped: the arguments for the game contain " + which + L".");
-		return true;
-	}
-
-	if (!options.SetMod && (options.NoPicker || options.Quiet)) {
-		Say(options, log, options.NoPicker ? L"The mod picker is skipped (/NOPICKER)." : L"The mod picker is skipped (/QUIET).");
-		return true;
-	}
-
-	std::string ini;
-	launcher::Read_Bytes(folder + L"\\OPENTS.INI", ini, IniLimit);
-	launcher::ModPlaceType const place = launcher::Mod_Place(ini, std::filesystem::path(folder));
-	launcher::ModSettingsType const settings = launcher::Read_Mod_Settings(place);
-
-	if (options.SetMod) {
-		std::string const list = launcher::Wide_To_Ansi(*options.SetMod);
-		if (options.CheckOnly) {
-			Say(options, log, L"CHECKONLY: would set Mods= to " + Mods_Text(list) + L" in " + place.Install.wstring() + L".");
-			return true;
-		}
-		if (Store_Mod_Settings(options, log, place, list, std::nullopt)) {
-			Say(options, log, L"Mods= is set to " + Mods_Text(list) + L" in " + settings.WritePath.wstring() + L".");
-		}
-		return true;
-	}
-
-	if (!options.Picker && !settings.AskForMod) {
-		Say(options, log, L"The mod picker is off ([Launcher] ModPicker=no in the player's settings).");
-		return true;
-	}
-
-	launcher::ModPickerType picker = launcher::Build_Mod_Picker(place, settings.List);
-	if (!picker.Worth_Showing() && content == nullptr) {
-		Say(options, log, L"The mod picker is skipped: there is no mod folder in " + (place.Install / "Mods").wstring() + L" or " + (place.Data / "Mods").wstring() + L".");
-		return true;
-	}
-
-	if (options.CheckOnly) {
-		Say(options, log, L"CHECKONLY: would show the mod picker with " + std::to_wstring(picker.Options.size()) + L" choices.");
-		return true;
-	}
-
-	launcher::ModPickerRequestType request;
-	request.DontAskAgain = !settings.AskForMod;
-	request.ContentButton = content != nullptr;
-	request.Selected = picker.Selected;
-
-	for (;;) {
-		request.Names.clear();
-		request.Descriptions.clear();
-		for (launcher::ModOptionType const & option : picker.Options) {
-			request.Names.push_back(launcher::Ansi_To_Wide(option.Name));
-			request.Descriptions.push_back(launcher::Ansi_To_Wide(option.Description));
-		}
-		request.OpenContent = false;
-
-		if (launcher::Show_Mod_Picker(request)) {
-			break;
-		}
-		if (!request.OpenContent || content == nullptr) {
-			Say(options, log, L"The mod picker was cancelled. Nothing is started.");
-			return false;
-		}
-
-		// The content window may have installed a mod, so the picker is built again when it closes.
-		launcher::ContentWindowResultType const chosen = Show_Content(options, log, *content);
-		if (chosen.Play) {
-			if (chosen.ModChosen) {
-				Store_Chosen_Mod(options, folder, log, chosen.Mod);
-			}
-			return true;
-		}
-		picker = launcher::Build_Mod_Picker(place, settings.List);
-		request.Selected = std::min(request.Selected, static_cast<int>(picker.Options.size()) - 1);
-	}
-
-	std::string const list = launcher::Option_Mod_List(picker, request.Selected, settings.List);
-	bool const keep = picker.Options[request.Selected].Kind == launcher::ModOptionType::KindType::Keep;
-	bool const ask_changed = request.DontAskAgain == settings.AskForMod;
-
-	std::optional<std::string> new_list;
-	if (!keep) {
-		new_list = list;
-	}
-	std::optional<bool> new_ask;
-	if (ask_changed) {
-		new_ask = !request.DontAskAgain;
-	}
-
-	if (new_list || new_ask) {
-		if (Store_Mod_Settings(options, log, place, new_list, new_ask)) {
-			Say(options, log, L"Mods= is " + Mods_Text(list) + (request.DontAskAgain ? L"; the picker is off." : L"."));
-		}
-	} else {
-		Say(options, log, L"The mods stay as they were: " + Mods_Text(list) + L".");
-	}
-	return true;
 }
 
 
 /*
  * The content window and the content switches. It opens when the player asks (/CONTENT) or a required
  * package is missing, unless the run is quiet, check-only or told not to. Returns false when the run
- * is over: the player closed the window without playing, or a switch only reports. Loaded says whether
- * the data file was read, and mod_chosen that the window chose the mod to play.
+ * is over: the player closed the window without playing, or a switch only reports.
  */
-bool Content_Step(OptionsType const & options, std::wstring const & folder, std::wstring const & log, ContentRunType & run, bool & loaded, bool & mod_chosen)
+bool Content_Step(OptionsType const & options, std::wstring const & folder, std::wstring const & log)
 {
-	bool const asked = options.Content || options.ContentState || !options.Identify.empty();
-	loaded = false;
+	bool const asked = options.Content || options.ContentState || !options.Identify.empty() || !options.InstallModFile.empty();
 	if (!asked && (options.NoContent || options.Quiet || options.CheckOnly)) {
 		Say(options, log, L"The content window is not shown on this run.");
 		return true;
 	}
 
+	ContentRunType run;
 	if (!Load_Content(options, folder, log, run)) {
 		if (asked) {
 			Tell(options, log, L"OpenYR has no content data file (content.ini), so there is nothing to show.", true);
 		}
 		return !asked;
 	}
-	loaded = true;
+
+	if (!options.InstallModFile.empty()) {
+		Install_Mod_File(options, log, run);
+		return false;
+	}
 
 	if (!options.Identify.empty()) {
 		for (std::wstring const & line : launcher::content::Identify_Lines(run.Data, options.Identify)) {
@@ -629,10 +487,6 @@ bool Content_Step(OptionsType const & options, std::wstring const & folder, std:
 	if (!chosen.Play) {
 		Say(options, log, L"The content window was closed. Nothing is started.");
 		return false;
-	}
-	if (chosen.ModChosen) {
-		Store_Chosen_Mod(options, folder, log, chosen.Mod);
-		mod_chosen = true;
 	}
 	return true;
 }
@@ -725,7 +579,7 @@ bool Offer_Move(OptionsType const & options, std::wstring const & folder, std::w
 	std::wstring command = launcher::Quote_Argument(target + L"\\" + std::wstring(L"OpenYR.exe"));
 	command += L" " + launcher::Quote_Argument(L"/REMOVEOLD=" + folder);
 	command += L" " + launcher::Quote_Argument(L"/WAITFOR=" + std::to_wstring(GetCurrentProcessId()));
-	for (std::pair<bool, wchar_t const *> const & flag : {std::pair<bool, wchar_t const *>{options.Quiet, L"/QUIET"}, {options.NoGame, L"/NOGAME"}, {options.NoPicker, L"/NOPICKER"}, {options.NoContent, L"/NOCONTENT"}, {options.NoShortcuts, L"/NOSHORTCUTS"}}) {
+	for (std::pair<bool, wchar_t const *> const & flag : {std::pair<bool, wchar_t const *>{options.Quiet, L"/QUIET"}, {options.NoGame, L"/NOGAME"}, {options.NoContent, L"/NOCONTENT"}, {options.NoShortcuts, L"/NOSHORTCUTS"}}) {
 		if (flag.first) {
 			command += L" " + std::wstring(flag.second);
 		}
@@ -785,19 +639,12 @@ int Run_Launcher(OptionsType const & options, std::wstring const & folder, std::
 		return 0;
 	}
 
-	ContentRunType content;
-	bool content_loaded = false;
-	bool mod_chosen = false;
-	if (!options.UpdateNow && !Content_Step(options, folder, log, content, content_loaded, mod_chosen)) {
+	if (!options.UpdateNow && !Content_Step(options, folder, log)) {
 		return 0;
 	}
 
 	if (content_only) {
 		Say(options, log, L"Content only (/CONTENT /NOGAME): nothing is started.");
-		return 0;
-	}
-
-	if (!options.UpdateNow && !mod_chosen && !Choose_Mod(options, folder, log, content_loaded ? &content : nullptr)) {
 		return 0;
 	}
 

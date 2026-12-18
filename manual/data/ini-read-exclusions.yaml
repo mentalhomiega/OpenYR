@@ -226,12 +226,6 @@ site_exclusions:
     classification: excluded
     reason: Each is a setting of the deployment's own file or of a mod folder's mod.ini, documented as those formats rather than as game data.
 
-  - path: code/ui/screens/mods/uimodsdlg.cpp
-    function: <file-scope>
-    keys: [ModPicker]
-    classification: excluded
-    reason: A setting of the deployment's own settings file, documented on the Mods page.
-
   - path: code/campaign.cpp
     function: Stray_Section
     keys: [Scenario]

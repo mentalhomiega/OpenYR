@@ -9,19 +9,16 @@
 
 #include "launcher_content_window.h"
 
-#include "launcher_report.h"
-
 #include "launcher_core.h"
 #include "launcher_system.h"
 #include "resource.h"
+#include "ui_paint.h"
 
 #include <commctrl.h>
-#include <commdlg.h>
 #include <shellapi.h>
 #include <shlobj.h>
 
 #include <algorithm>
-#include <filesystem>
 #include <map>
 
 namespace launcher {
@@ -31,23 +28,50 @@ using namespace content;
 
 wchar_t const * const WindowClass = L"OpenYRContentWindow";
 wchar_t const * const PaneClass = L"OpenYRContentPane";
+wchar_t const * const WindowTitle = L"OpenYR game files";
 
 enum ControlIdType {
-	IdPlay = 1,
-	IdOpenMods,
-	IdStatus,
+	IdPlay = IDOK,
+	IdClose = IDCANCEL,
+	IdStatus = 3,
 	IdFirstDynamic = 1000,
 };
 
-enum class ActionType { None, Detect, Browse, CopyPackage, CopySource, ModInstall, ModInstallFile, ModPlay, Cancel };
+enum class ActionType { None, Detect, Browse, CopyPackage, CopySource, Cancel };
 
 struct ActionEntryType
 {
 	ActionType Kind = ActionType::None;
 	std::size_t Index = 0;
+
+	// The text that shows the progress of the job this button started.
+	HWND Label = nullptr;
 };
 
-enum class IconType { Installed, Missing, Update, NotInstalled };
+enum class IconType { Installed, Missing, Update, Folder };
+
+enum class DecorType { Icon, Heading };
+
+struct DecorEntryType
+{
+	DecorType Kind = DecorType::Icon;
+	IconType Icon = IconType::Installed;
+};
+
+enum class RoleType { Normal, Muted };
+
+// Layout in pixels at 96 dpi.
+int const ClientWidth = 806;
+int const ClientHeight = 590;
+int const TallClientHeight = 800;
+int const PanelInset = 16;
+int const HeaderHeight = 60;
+int const FooterHeight = 70;
+int const PaneMarginX = 6;
+int const PaneMarginY = 14;
+
+// The right edge of the rows inside the pane, which leaves room for the scroll bar.
+int const RowRight = 728;
 
 struct WindowStateType
 {
@@ -57,28 +81,22 @@ struct WindowStateType
 	HWND Window = nullptr;
 	HWND Pane = nullptr;
 	HWND Play = nullptr;
-	HWND OpenMods = nullptr;
 	HWND Status = nullptr;
 
-	HFONT Font = nullptr;
-	HFONT Bold = nullptr;
-	HFONT Heading = nullptr;
+	uipaint::FontsType Fonts;
 	int Dpi = 96;
 
 	std::vector<HWND> Controls;
 	std::map<int, ActionEntryType> Actions;
-	std::map<int, IconType> Icons;
+	std::map<int, DecorEntryType> Decor;
+	std::map<HWND, RoleType> Roles;
 	int NextId = IdFirstDynamic;
 	int ContentHeight = 0;
 
 	std::vector<PackageStatusType> Packages;
-	std::vector<ModStatusType> Mods;
 	std::vector<FoundSourceType> Sources;
 	std::vector<std::wstring> Browsed;
 
-	// The control that shows the running job's progress and the button that cancels it.
-	HWND JobText = nullptr;
-	HWND JobButton = nullptr;
 	bool Busy = false;
 	bool CancelJob = false;
 	bool CloseAfterJob = false;
@@ -88,7 +106,7 @@ struct WindowStateType
 
 int Scale(WindowStateType const & state, int value)
 {
-	return MulDiv(value, state.Dpi, 96);
+	return uipaint::Scale(value, state.Dpi);
 }
 
 
@@ -110,24 +128,17 @@ void Pump(void)
 }
 
 
-HWND Add_Control(WindowStateType & state, HWND parent, wchar_t const * type, wchar_t const * text, DWORD style, int x, int y, int width, int height, int id, HFONT font)
-{
-	HWND const control = CreateWindowExW(0, type, text, WS_CHILD | WS_VISIBLE | style,
-		Scale(state, x), Scale(state, y), Scale(state, width), Scale(state, height),
-		parent, reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), GetModuleHandleW(nullptr), nullptr);
-	if (control != nullptr) {
-		SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(font), TRUE);
-	}
-	return control;
-}
-
-
 // A control in the scrolling pane, at the pane's own coordinates.
 HWND Add_Row_Control(WindowStateType & state, wchar_t const * type, wchar_t const * text, DWORD style, int x, int y, int width, int height, HFONT font, int * id_out = nullptr)
 {
 	int const id = state.NextId++;
-	HWND const control = Add_Control(state, state.Pane, type, text, style, x, y, width, height, id, font);
-	state.Controls.push_back(control);
+	HWND const control = CreateWindowExW(0, type, text, WS_CHILD | WS_VISIBLE | style,
+		Scale(state, x), Scale(state, y), Scale(state, width), Scale(state, height),
+		state.Pane, reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), GetModuleHandleW(nullptr), nullptr);
+	if (control != nullptr) {
+		SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(font), TRUE);
+		state.Controls.push_back(control);
+	}
 	if (id_out != nullptr) {
 		*id_out = id;
 	}
@@ -135,17 +146,20 @@ HWND Add_Row_Control(WindowStateType & state, wchar_t const * type, wchar_t cons
 }
 
 
-HWND Text(WindowStateType & state, std::wstring const & text, int x, int y, int width, int height, HFONT font, DWORD style = SS_LEFT | SS_NOPREFIX)
+HWND Text(WindowStateType & state, std::wstring const & text, int x, int y, int width, int height, HFONT font, RoleType role = RoleType::Normal, DWORD style = SS_LEFT | SS_NOPREFIX)
 {
-	return Add_Row_Control(state, L"STATIC", text.c_str(), style, x, y, width, height, font);
+	HWND const control = Add_Row_Control(state, L"STATIC", text.c_str(), style, x, y, width, height, font);
+	state.Roles[control] = role;
+	return control;
 }
 
 
-HWND Button(WindowStateType & state, std::wstring const & text, int x, int y, int width, ActionType kind, std::size_t index, bool enabled = true)
+HWND Button(WindowStateType & state, std::wstring const & text, int x, int y, int width, ActionType kind, std::size_t index, bool enabled = true, HWND label = nullptr)
 {
 	int id = 0;
-	HWND const button = Add_Row_Control(state, L"BUTTON", text.c_str(), WS_TABSTOP | BS_PUSHBUTTON, x, y, width, 26, state.Font, &id);
-	state.Actions[id] = {kind, index};
+	HWND const button = Add_Row_Control(state, L"BUTTON", text.c_str(), WS_TABSTOP | BS_OWNERDRAW, x, y, width, 30, state.Fonts.Body, &id);
+	state.Actions[id] = {kind, index, label};
+	uipaint::Make_Hover(button);
 	if (!enabled) {
 		EnableWindow(button, FALSE);
 	}
@@ -156,12 +170,20 @@ HWND Button(WindowStateType & state, std::wstring const & text, int x, int y, in
 void Icon(WindowStateType & state, IconType kind, int x, int y)
 {
 	int id = 0;
-	Add_Row_Control(state, L"STATIC", L"", SS_OWNERDRAW, x, y, 24, 24, state.Font, &id);
-	state.Icons[id] = kind;
+	Add_Row_Control(state, L"STATIC", L"", SS_OWNERDRAW, x, y, 24, 24, state.Fonts.Body, &id);
+	state.Decor[id] = {DecorType::Icon, kind};
 }
 
 
-IconType Icon_For(StateType state, bool is_mod)
+void Heading(WindowStateType & state, std::wstring const & text, int y)
+{
+	int id = 0;
+	Add_Row_Control(state, L"STATIC", text.c_str(), SS_OWNERDRAW, 6, y, RowRight - 6, 26, state.Fonts.Caps, &id);
+	state.Decor[id] = {DecorType::Heading, IconType::Installed};
+}
+
+
+IconType Icon_For(StateType state)
 {
 	switch (state) {
 		case StateType::Installed:
@@ -171,44 +193,42 @@ IconType Icon_For(StateType state, bool is_mod)
 		case StateType::Missing:
 			break;
 	}
-	return is_mod ? IconType::NotInstalled : IconType::Missing;
+	return IconType::Missing;
 }
 
 
-std::wstring State_Label(StateType state, bool is_mod)
+// The icons differ in shape, so the state never rests on colour: a circle with a tick is installed, a triangle with a
+// bar is missing, a circle with an arrow is an update, an open folder outline is a place to look.
+void Draw_Icon(DRAWITEMSTRUCT const & item, IconType kind, int dpi)
 {
-	return (is_mod && state == StateType::Missing) ? std::wstring(L"Not installed") : std::wstring(State_Text(state));
-}
-
-
-void Draw_Icon(DRAWITEMSTRUCT const & item, IconType kind)
-{
+	uipaint::PaletteType const & colours = uipaint::Palette();
 	HDC const dc = item.hDC;
 	RECT const box = item.rcItem;
+	uipaint::Fill(dc, box, colours.Panel);
+
 	int const size = std::min(box.right - box.left, box.bottom - box.top);
-	int const left = box.left + 2;
-	int const top = box.top + 2;
-	int const right = box.left + size - 2;
-	int const bottom = box.top + size - 2;
+	int const line = std::max(2, uipaint::Scale(2, dpi));
+	int const left = box.left + line;
+	int const top = box.top + line;
+	int const right = box.left + size - line;
+	int const bottom = box.top + size - line;
 	int const mid_x = (left + right) / 2;
 	int const mid_y = (top + bottom) / 2;
 
-	FillRect(dc, &box, GetSysColorBrush(COLOR_BTNFACE));
-	COLORREF const ink = GetSysColor(COLOR_WINDOWTEXT);
-	HPEN const pen = CreatePen(PS_SOLID, std::max(2, size / 10), ink);
+	COLORREF const ink = kind == IconType::Missing ? colours.AccentStrong : (kind == IconType::Folder ? colours.Muted : colours.Text);
+	LOGBRUSH const solid{BS_SOLID, ink, 0};
+	HPEN const pen = ExtCreatePen(PS_GEOMETRIC | PS_SOLID | PS_ENDCAP_FLAT | PS_JOIN_MITER, static_cast<DWORD>(line), &solid, 0, nullptr);
 	HGDIOBJ const old_pen = SelectObject(dc, pen);
 	HGDIOBJ const old_brush = SelectObject(dc, GetStockObject(NULL_BRUSH));
 
 	switch (kind) {
 		case IconType::Installed: {
-			// A circle with a check mark.
 			Ellipse(dc, left, top, right, bottom);
-			POINT const check[] = {{left + size / 5 + 1, mid_y}, {mid_x - 1, bottom - size / 4 - 1}, {right - size / 5 - 1, top + size / 4 + 1}};
-			Polyline(dc, check, 3);
+			RECT const tick{left + size / 5, mid_y - size / 6, right - size / 5, bottom - size / 5};
+			uipaint::Draw_Check_Mark(dc, tick, ink, line);
 			break;
 		}
 		case IconType::Missing: {
-			// A triangle with an exclamation mark.
 			POINT const triangle[] = {{mid_x, top}, {right, bottom}, {left, bottom}, {mid_x, top}};
 			Polyline(dc, triangle, 4);
 			MoveToEx(dc, mid_x, top + size / 3, nullptr);
@@ -217,7 +237,6 @@ void Draw_Icon(DRAWITEMSTRUCT const & item, IconType kind)
 			break;
 		}
 		case IconType::Update: {
-			// A circle with an up arrow.
 			Ellipse(dc, left, top, right, bottom);
 			MoveToEx(dc, mid_x, bottom - size / 4, nullptr);
 			LineTo(dc, mid_x, top + size / 4);
@@ -225,13 +244,9 @@ void Draw_Icon(DRAWITEMSTRUCT const & item, IconType kind)
 			Polyline(dc, head, 3);
 			break;
 		}
-		case IconType::NotInstalled: {
-			// A square with a plus sign.
-			Rectangle(dc, left, top, right, bottom);
-			MoveToEx(dc, mid_x, top + size / 4, nullptr);
-			LineTo(dc, mid_x, bottom - size / 4);
-			MoveToEx(dc, left + size / 4, mid_y, nullptr);
-			LineTo(dc, right - size / 4, mid_y);
+		case IconType::Folder: {
+			POINT const outline[] = {{left, bottom}, {left, top + size / 5}, {mid_x - size / 8, top + size / 5}, {mid_x, top + size / 8}, {right, top + size / 8}, {right, bottom}, {left, bottom}};
+			Polyline(dc, outline, 7);
 			break;
 		}
 	}
@@ -239,6 +254,22 @@ void Draw_Icon(DRAWITEMSTRUCT const & item, IconType kind)
 	SelectObject(dc, old_brush);
 	SelectObject(dc, old_pen);
 	DeleteObject(pen);
+}
+
+
+// A small bold heading in capitals with a rule under it, as the menus draw theirs.
+void Draw_Heading(DRAWITEMSTRUCT const & item, HFONT font, int dpi)
+{
+	uipaint::PaletteType const & colours = uipaint::Palette();
+	wchar_t text[128] = {};
+	GetWindowTextW(item.hwndItem, text, 128);
+
+	uipaint::Fill(item.hDC, item.rcItem, colours.Panel);
+	RECT label = item.rcItem;
+	label.bottom -= uipaint::Scale(5, dpi);
+	uipaint::Draw_Caps(item.hDC, text, label, font, colours.Caption, dpi, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+	RECT rule{item.rcItem.left, item.rcItem.bottom - std::max(1, uipaint::Scale(1, dpi)), item.rcItem.right, item.rcItem.bottom};
+	uipaint::Fill(item.hDC, rule, colours.EdgeDim);
 }
 
 
@@ -301,7 +332,6 @@ void Refresh_Model(WindowStateType & state)
 {
 	ContentWindowRequestType const & request = *state.Request;
 	state.Packages = Package_States(*request.Data, request.Places);
-	state.Mods = Mod_States(*request.Data, request.Places);
 }
 
 
@@ -324,9 +354,9 @@ void Clear_Rows(WindowStateType & state)
 	}
 	state.Controls.clear();
 	state.Actions.clear();
-	state.Icons.clear();
+	state.Decor.clear();
+	state.Roles.clear();
 	state.NextId = IdFirstDynamic;
-	state.JobText = state.JobButton = nullptr;
 }
 
 
@@ -338,7 +368,7 @@ void Set_Scroll_Range(WindowStateType & state)
 	info.cbSize = sizeof(info);
 	info.fMask = SIF_RANGE | SIF_PAGE | SIF_POS;
 	info.nMin = 0;
-	info.nMax = Scale(state, state.ContentHeight);
+	info.nMax = Scale(state, state.ContentHeight) - 1;
 	info.nPage = static_cast<UINT>(client.bottom);
 	info.nPos = 0;
 	SetScrollInfo(state.Pane, SB_VERT, &info, TRUE);
@@ -349,17 +379,17 @@ void Build_Rows(WindowStateType & state)
 {
 	Clear_Rows(state);
 	DataType const & data = *state.Request->Data;
-	int y = 6;
+	int y = 4;
 
-	// Game content.
-	Text(state, L"Game content", 10, y, 300, 24, state.Heading);
-	Button(state, L"Detect installations", 640, y - 2, 140, ActionType::Detect, 0);
+	// The game's own packages.
+	Heading(state, L"Game files", y);
+	Button(state, L"Detect installations", RowRight - 150, y - 2, 150, ActionType::Detect, 0);
+	y += 36;
+	Text(state, L"OpenYR copies these files from your own copy of the game. We never download Red Alert 2 or Yuri's Revenge.", 6, y, RowRight - 6, 20, state.Fonts.Body, RoleType::Muted);
 	y += 30;
-	Text(state, L"OpenYR copies these files from your own copy of the game. We never download Red Alert 2 or Yuri's Revenge.", 10, y, 770, 20, state.Font);
-	y += 28;
 
 	if (state.Packages.empty()) {
-		Text(state, L"The data file lists no game packages.", 10, y, 700, 20, state.Font);
+		Text(state, L"The data file lists no game packages.", 6, y, 700, 20, state.Fonts.Body);
 		y += 28;
 	}
 
@@ -367,50 +397,47 @@ void Build_Rows(WindowStateType & state)
 		PackageStatusType const & status = state.Packages[index];
 		PackageType const & package = *status.Package;
 
-		Icon(state, Icon_For(status.State, false), 10, y + 4);
-		Text(state, package.Name, 48, y, 400, 20, state.Bold);
-		Text(state, package.Description, 48, y + 20, 420, 34, state.Font);
-		Text(state, package.Required ? L"Required" : L"Optional", 480, y + 2, 70, 20, state.Font);
-
-		HWND const label = Text(state, State_Label(status.State, false), 556, y + 2, 112, 20, state.Bold);
-		(void)label;
+		Icon(state, Icon_For(status.State), 6, y + 4);
+		Text(state, package.Name, 44, y, 396, 20, state.Fonts.Bold);
+		Text(state, package.Description, 44, y + 22, 396, 36, state.Fonts.Body, RoleType::Muted);
+		Text(state, package.Required ? L"Required" : L"Optional", 446, y + 2, 74, 20, state.Fonts.Body, RoleType::Muted);
+		HWND const label = Text(state, std::wstring(State_Text(status.State)), 520, y + 2, 100, 20, state.Fonts.Bold);
 
 		auto const offers = Offers_For(state, status);
 		if (status.State != StateType::Installed) {
 			if (!offers.empty()) {
-				Button(state, L"Copy from source", 676, y, 106, ActionType::CopyPackage, index);
+				Button(state, L"Copy from source", RowRight - 110, y, 110, ActionType::CopyPackage, index, true, label);
 			} else {
-				Text(state, L"No source found", 676, y + 2, 106, 20, state.Font);
+				Text(state, L"No source found", RowRight - 110, y + 2, 110, 20, state.Fonts.Body, RoleType::Muted);
 			}
 		}
-		y += 62;
+		y += 66;
 	}
 
-	// Sources.
-	y += 6;
-	Text(state, L"Sources found on this PC", 10, y, 400, 24, state.Heading);
+	// The copies of the game that were found.
+	y += 8;
+	Heading(state, L"Sources found on this PC", y);
+	y += 36;
+	Text(state, L"A source is recognised by the contents of its files, not by its name.", 6, y, RowRight - 6, 20, state.Fonts.Body, RoleType::Muted);
 	y += 30;
-	Text(state, L"A source is recognised by the contents of its files, not by its name.", 10, y, 770, 20, state.Font);
-	y += 28;
 
 	if (state.Sources.empty()) {
-		Text(state, L"No copy of the game was found. Insert a disc and press Detect installations, or choose a folder.", 10, y, 770, 20, state.Font);
-		y += 28;
+		Text(state, L"No copy of the game was found. Insert a disc and press Detect installations, or choose a folder.", 6, y, RowRight - 6, 20, state.Fonts.Body);
+		y += 30;
 	}
 
 	for (std::size_t index = 0; index < state.Sources.size(); index++) {
 		FoundSourceType const & source = state.Sources[index];
 		bool const mismatch = source.Verify == VerifyType::Mismatch;
 
-		Icon(state, mismatch ? IconType::Missing : IconType::Installed, 10, y + 4);
-		Text(state, source.Name, 48, y, 400, 20, state.Bold);
-		Text(state, source.Folder, 48, y + 20, 520, 18, state.Font, SS_LEFT | SS_NOPREFIX | SS_PATHELLIPSIS);
+		Icon(state, mismatch ? IconType::Missing : IconType::Installed, 6, y + 4);
+		Text(state, source.Name, 44, y, 400, 20, state.Fonts.Bold);
+		Text(state, source.Folder, 44, y + 22, 540, 18, state.Fonts.Body, RoleType::Muted, SS_LEFT | SS_NOPREFIX | SS_PATHELLIPSIS);
 
 		std::wstring offers;
 		bool useful = false;
 		for (OfferType const & offer : source.Offers) {
-			DataType const & d = data;
-			PackageType const * const package = d.Find_Package(offer.PackageId);
+			PackageType const * const package = data.Find_Package(offer.PackageId);
 			PackageStatusType const * const status = Package_Status(state, offer.PackageId);
 			offers += (offers.empty() ? L"" : L", ") + (package != nullptr ? package->Name : offer.PackageId);
 			useful = useful || (status != nullptr && status->State != StateType::Installed);
@@ -421,104 +448,19 @@ void Build_Rows(WindowStateType & state)
 		} else if (mismatch) {
 			verify = L"Not recognised: its files differ from the known copy";
 		}
-		Text(state, mismatch ? verify : L"Offers " + offers + L". " + verify + L".", 48, y + 38, 640, 18, state.Font, SS_LEFT | SS_NOPREFIX | SS_PATHELLIPSIS);
+		Text(state, mismatch ? verify : L"Offers " + offers + L". " + verify + L".", 44, y + 42, 540, 18, state.Fonts.Body, RoleType::Muted, SS_LEFT | SS_NOPREFIX | SS_PATHELLIPSIS);
 
 		if (!mismatch) {
-			Button(state, L"Copy missing files", 650, y + 4, 132, ActionType::CopySource, index, useful);
+			Button(state, L"Copy missing files", RowRight - 140, y + 4, 140, ActionType::CopySource, index, useful);
 		}
-		y += 64;
+		y += 68;
 	}
 
-	Icon(state, IconType::NotInstalled, 10, y + 2);
-	Text(state, L"Another folder", 48, y, 400, 20, state.Bold);
-	Text(state, L"Choose a folder that holds your game files, such as a copy on another drive.", 48, y + 20, 520, 18, state.Font);
-	Button(state, L"Browse...", 650, y + 2, 132, ActionType::Browse, 0);
-	y += 52;
-
-	// Mods.
-	y += 6;
-	Text(state, L"Mods (community works)", 10, y, 400, 24, state.Heading);
-	y += 30;
-	Text(state, L"Mods are made by their own teams. Each row links to the team's pages.", 10, y, 770, 20, state.Font);
-	y += 28;
-
-	if (state.Mods.empty()) {
-		Text(state, L"The data file lists no mods.", 10, y, 700, 20, state.Font);
-		y += 28;
-	}
-
-	bool const game_ready = Missing_Required_Names(state).empty();
-	for (std::size_t index = 0; index < state.Mods.size(); index++) {
-		ModStatusType const & status = state.Mods[index];
-		ModType const & mod = *status.Mod;
-
-		Icon(state, Icon_For(status.State, true), 10, y + 4);
-
-		std::wstring title = mod.Name;
-		std::wstring details;
-		if (!mod.Version.empty()) {
-			details = L"Version " + mod.Version;
-		}
-		if (!mod.Author.empty()) {
-			details += (details.empty() ? L"" : L", ") + std::wstring(L"by ") + mod.Author;
-		}
-		Text(state, title, 48, y, 500, 20, state.Bold);
-		if (!details.empty() && !status.InstalledVersion.empty() && status.State == StateType::UpdateAvailable) {
-			details += L" (you have " + status.InstalledVersion + L")";
-		}
-
-		if (!mod.Links.empty()) {
-			std::wstring links;
-			for (LinkType const & link : mod.Links) {
-				links += (links.empty() ? L"" : L"   ") + std::wstring(L"<a href=\"") + link.Url + L"\">" + link.Label + L"</a>";
-			}
-			Add_Row_Control(state, L"SysLink", links.c_str(), WS_TABSTOP, 48, y + 20, 520, 20, state.Font);
-		}
-
-		std::wstring note;
-		if (!mod.Needs.empty()) {
-			note = L"Needs ";
-			for (std::size_t need = 0; need < mod.Needs.size(); need++) {
-				ModType const * const other = data.Find_Mod(mod.Needs[need]);
-				note += (need == 0 ? L"" : L", ") + (other != nullptr ? other->Name : mod.Needs[need]);
-			}
-			note += status.MissingNeeds.empty() ? L"." : L" (not installed).";
-		}
-		if (status.State == StateType::Missing && mod.Url.empty()) {
-			note += (note.empty() ? L"" : L" ") + Mod_Install_Note(mod);
-		}
-		if (!mod.Description.empty()) {
-			note = mod.Description + (note.empty() ? L"" : L" ") + note;
-		}
-		if (!details.empty()) {
-			note = details + L". " + note;
-		}
-		Text(state, note, 48, mod.Links.empty() ? y + 22 : y + 42, 600, mod.Links.empty() ? 60 : 44, state.Font);
-
-		Text(state, State_Label(status.State, true), 556, y + 2, 112, 20, state.Bold);
-		HWND const state_text = state.Controls.back();
-		(void)state_text;
-
-		bool const can_play = status.State != StateType::Missing && status.MissingNeeds.empty() && game_ready;
-		std::vector<ModActionType> const actions = Mod_Actions(status);
-		bool const update = status.State == StateType::UpdateAvailable;
-		for (std::size_t slot = 0; slot < actions.size(); slot++) {
-			int const top = y + static_cast<int>(slot) * 30;
-			switch (actions[slot]) {
-				case ModActionType::Download:
-				case ModActionType::OpenPage:
-					Button(state, update ? L"Update" : L"Install", 676, top, 106, ActionType::ModInstall, index);
-					break;
-				case ModActionType::FromFile:
-					Button(state, actions.size() == 1 ? L"Install from file..." : L"From file...", 676, top, 106, ActionType::ModInstallFile, index);
-					break;
-				case ModActionType::Play:
-					Button(state, L"Play", 676, top, 106, ActionType::ModPlay, index, can_play);
-					break;
-			}
-		}
-		y += 86;
-	}
+	Icon(state, IconType::Folder, 6, y + 2);
+	Text(state, L"Another folder", 44, y, 400, 20, state.Fonts.Bold);
+	Text(state, L"Choose a folder that holds your game files, such as a copy on another drive.", 44, y + 22, 540, 18, state.Fonts.Body, RoleType::Muted);
+	Button(state, L"Browse...", RowRight - 140, y + 2, 140, ActionType::Browse, 0);
+	y += 56;
 
 	state.ContentHeight = y + 10;
 	Set_Scroll_Range(state);
@@ -526,6 +468,7 @@ void Build_Rows(WindowStateType & state)
 	std::wstring const missing = Missing_Required_Names(state);
 	EnableWindow(state.Play, missing.empty());
 	SetWindowTextW(state.Status, missing.empty() ? L"" : (L"Play is unavailable: " + missing + L" missing. Copy them from a source above.").c_str());
+	InvalidateRect(state.Window, nullptr, FALSE);
 	InvalidateRect(state.Pane, nullptr, TRUE);
 }
 
@@ -550,24 +493,46 @@ void Scroll_To(WindowStateType & state, int position)
 }
 
 
+// Scrolls the pane just far enough to show a control the keyboard moved to.
+void Ensure_Visible(WindowStateType & state, HWND control)
+{
+	RECT rect{};
+	GetWindowRect(control, &rect);
+	POINT top_left{rect.left, rect.top};
+	POINT bottom_right{rect.right, rect.bottom};
+	ScreenToClient(state.Pane, &top_left);
+	ScreenToClient(state.Pane, &bottom_right);
+
+	RECT client{};
+	GetClientRect(state.Pane, &client);
+	SCROLLINFO info{};
+	info.cbSize = sizeof(info);
+	info.fMask = SIF_POS;
+	GetScrollInfo(state.Pane, SB_VERT, &info);
+
+	int const margin = Scale(state, 8);
+	if (top_left.y < 0) {
+		Scroll_To(state, info.nPos + top_left.y - margin);
+	} else if (bottom_right.y > client.bottom) {
+		Scroll_To(state, info.nPos + bottom_right.y - client.bottom + margin);
+	}
+}
+
+
 // Disables every row control except the button of the running job, which becomes Cancel.
-void Begin_Job(WindowStateType & state, HWND button, HWND text)
+void Begin_Job(WindowStateType & state, HWND button)
 {
 	state.Busy = true;
 	state.CancelJob = false;
-	state.JobText = text;
-	state.JobButton = button;
 
 	for (HWND control : state.Controls) {
 		EnableWindow(control, FALSE);
 	}
 	EnableWindow(state.Play, FALSE);
-	EnableWindow(state.OpenMods, FALSE);
 	if (button != nullptr) {
 		SetWindowTextW(button, L"Cancel");
 		EnableWindow(button, TRUE);
-		int const id = GetDlgCtrlID(button);
-		state.Actions[id] = {ActionType::Cancel, 0};
+		state.Actions[GetDlgCtrlID(button)].Kind = ActionType::Cancel;
 	}
 }
 
@@ -575,7 +540,6 @@ void Begin_Job(WindowStateType & state, HWND button, HWND text)
 void End_Job(WindowStateType & state)
 {
 	state.Busy = false;
-	state.JobText = state.JobButton = nullptr;
 	Refresh_Model(state);
 	Build_Rows(state);
 	if (state.CloseAfterJob) {
@@ -584,72 +548,29 @@ void End_Job(WindowStateType & state)
 }
 
 
-void Show_Progress(WindowStateType & state, std::wstring const & stage, std::uint64_t done, std::uint64_t total)
+void Show_Progress(WindowStateType & state, HWND label, std::wstring const & stage, std::uint64_t done, std::uint64_t total)
 {
 	std::wstring text = stage;
 	if (total != 0) {
 		text += L" " + std::to_wstring(done * 100 / total) + L"%";
 	}
-	if (state.JobText != nullptr) {
-		SetWindowTextW(state.JobText, text.c_str());
+	if (label != nullptr) {
+		SetWindowTextW(label, text.c_str());
 	}
 	SetWindowTextW(state.Status, total != 0 ? (stage + L": " + Download_Size_Text(done) + L" of " + Download_Size_Text(total)).c_str() : stage.c_str());
 	Pump();
 }
 
 
-// The state label and the button of a row, found from the button's position in the controls list.
-HWND Label_Before(WindowStateType const & state, HWND button)
-{
-	// A row adds its state label shortly before its button, so the nearest earlier bold static is it.
-	auto at = std::find(state.Controls.begin(), state.Controls.end(), button);
-	while (at != state.Controls.begin()) {
-		--at;
-		wchar_t cls[16] = {};
-		GetClassNameW(*at, cls, 16);
-		RECT rect{};
-		GetWindowRect(*at, &rect);
-		POINT corner{rect.left, rect.top};
-		ScreenToClient(state.Pane, &corner);
-		if (_wcsicmp(cls, L"Static") == 0 && corner.x >= Scale(state, 550) && corner.x < Scale(state, 600)) {
-			return *at;
-		}
-	}
-	return nullptr;
-}
-
-
-// Keeps the window alive while a job runs on its worker thread: shows each progress line the job posts and passes the
-// Cancel button on to the job. Returns when the job has returned.
-void Wait_For_Worker(WindowStateType & state, WorkerType & worker)
-{
-	while (!worker.Finished()) {
-		Pump();
-		if (state.CancelJob) {
-			worker.Cancel();
-		}
-		std::wstring stage;
-		std::uint64_t done = 0;
-		std::uint64_t total = 0;
-		if (worker.Take_Progress(stage, done, total)) {
-			Show_Progress(state, stage, done, total);
-		}
-		// Wakes for a message at once, and otherwise every 50 ms to look at the job again.
-		MsgWaitForMultipleObjects(0, nullptr, FALSE, 50, QS_ALLINPUT);
-	}
-	worker.Join();
-}
-
-
-void Run_Copy(WindowStateType & state, FoundSourceType const & source, OfferType const & offer, bool replace, HWND button)
+void Run_Copy(WindowStateType & state, FoundSourceType const & source, OfferType const & offer, bool replace, HWND button, HWND label)
 {
 	DataType const & data = *state.Request->Data;
-	Begin_Job(state, button, button != nullptr ? Label_Before(state, button) : nullptr);
+	Begin_Job(state, button);
 
 	CopyOptionsType options;
 	options.Cancelled = [&state]() { return state.CancelJob; };
-	options.Progress = [&state](std::wstring const & name, std::uint64_t done, std::uint64_t total) {
-		Show_Progress(state, L"Copying " + name, done, total);
+	options.Progress = [&state, label](std::wstring const & name, std::uint64_t done, std::uint64_t total) {
+		Show_Progress(state, label, L"Copying " + name, done, total);
 	};
 
 	std::wstring error;
@@ -663,7 +584,7 @@ void Run_Copy(WindowStateType & state, FoundSourceType const & source, OfferType
 }
 
 
-void Copy_Package(WindowStateType & state, std::size_t index, HWND button)
+void Copy_Package(WindowStateType & state, std::size_t index, HWND button, HWND label)
 {
 	PackageStatusType const & status = state.Packages[index];
 	auto const offers = Offers_For(state, status);
@@ -691,15 +612,14 @@ void Copy_Package(WindowStateType & state, std::size_t index, HWND button)
 	// The status and offers are copied first: the job rebuilds the rows.
 	FoundSourceType const source = state.Sources[offers[chosen].first];
 	OfferType const offer = *offers[chosen].second;
-	Run_Copy(state, source, offer, status.State == StateType::UpdateAvailable, button);
+	Run_Copy(state, source, offer, status.State == StateType::UpdateAvailable, button, label);
 }
 
 
 void Copy_Source(WindowStateType & state, std::size_t index, HWND button)
 {
 	FoundSourceType const source = state.Sources[index];
-	Begin_Job(state, button, nullptr);
-	state.Busy = false;
+	Begin_Job(state, button);
 
 	std::vector<OfferType> todo;
 	for (OfferType const & offer : source.Offers) {
@@ -709,11 +629,10 @@ void Copy_Source(WindowStateType & state, std::size_t index, HWND button)
 		}
 	}
 
-	state.Busy = true;
 	CopyOptionsType options;
 	options.Cancelled = [&state]() { return state.CancelJob; };
 	options.Progress = [&state](std::wstring const & name, std::uint64_t done, std::uint64_t total) {
-		Show_Progress(state, L"Copying " + name, done, total);
+		Show_Progress(state, nullptr, L"Copying " + name, done, total);
 	};
 
 	std::wstring error;
@@ -728,125 +647,6 @@ void Copy_Source(WindowStateType & state, std::size_t index, HWND button)
 	End_Job(state);
 	if (result == ResultType::Failed) {
 		SetWindowTextW(state.Status, (L"The copy failed. " + error).c_str());
-	}
-}
-
-
-void Open_Link(HWND owner, std::wstring const & url)
-{
-	if (url.size() > 8 && _wcsnicmp(url.c_str(), L"https://", 8) == 0) {
-		ShellExecuteW(owner, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
-	}
-}
-
-
-void Install_Mod_Row(WindowStateType & state, std::size_t index, HWND button)
-{
-	ModType const mod = *state.Mods[index].Mod;
-	if (mod.Url.empty()) {
-		std::wstring const page = Mod_Page(mod);
-		Log(state, L"Install " + mod.Id + L": no download in the data file; opening " + page);
-		Open_Link(state.Window, page);
-		return;
-	}
-
-	Begin_Job(state, button, Label_Before(state, button));
-
-	// The download, the checksum and the unpack run on a thread of their own, so the window goes on handling
-	// messages (its Cancel button, a move or a close) between the blocking calls that report no progress.
-	std::wstring error;
-	ResultType result = ResultType::Failed;
-	WorkerType worker([&mod, &state, &error, &result](std::function<bool()> const & cancelled, WorkerType::ProgressSinkType const & progress) {
-		InstallOptionsType options;
-		options.Cancelled = cancelled;
-		options.Progress = progress;
-		result = Install_Mod(mod, state.Request->Places, options, error);
-	});
-	Wait_For_Worker(state, worker);
-	Log(state, L"Install " + mod.Id + (result == ResultType::Done ? L": done." : result == ResultType::Cancelled ? L": cancelled; the partial download is kept." : L": failed. " + error));
-	End_Job(state);
-	if (result == ResultType::Failed) {
-		SetWindowTextW(state.Status, (L"The install failed. " + error + L" Nothing was changed.").c_str());
-		Offer_Install_Report(state.Request->Places.Install, L"Installing " + mod.Name + L" failed. " + error);
-	}
-}
-
-
-// A zip the player picks, or empty when the dialog is cancelled.
-std::wstring Choose_Zip(WindowStateType const & state, std::wstring const & mod_name)
-{
-	wchar_t file[MAX_PATH] = {};
-	std::wstring const title = L"Choose the zip file for " + mod_name;
-	wchar_t const filter[] = L"Zip files (*.zip)\0*.zip\0All files\0*.*\0";
-	OPENFILENAMEW dialog{};
-	dialog.lStructSize = sizeof(dialog);
-	dialog.hwndOwner = state.Window;
-	dialog.lpstrFilter = filter;
-	dialog.lpstrFile = file;
-	dialog.nMaxFile = MAX_PATH;
-	dialog.lpstrTitle = title.c_str();
-	dialog.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_HIDEREADONLY | OFN_NOCHANGEDIR;
-	return GetOpenFileNameW(&dialog) ? std::wstring(file) : std::wstring();
-}
-
-
-// A folder the player picks, or empty when the dialog is cancelled.
-std::wstring Choose_Mod_Folder(WindowStateType const & state, std::wstring const & mod_name)
-{
-	std::wstring const title = L"Choose the unpacked folder for " + mod_name;
-	BROWSEINFOW info{};
-	info.hwndOwner = state.Window;
-	info.lpszTitle = title.c_str();
-	info.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
-	PIDLIST_ABSOLUTE const picked = SHBrowseForFolderW(&info);
-	if (picked == nullptr) {
-		return std::wstring();
-	}
-	wchar_t path[MAX_PATH] = {};
-	bool const ok = SHGetPathFromIDListW(picked, path) != FALSE;
-	CoTaskMemFree(const_cast<ITEMIDLIST *>(picked));
-	return ok ? std::wstring(path) : std::wstring();
-}
-
-
-// Installs the mod from a zip or folder. The path is asked for when empty.
-void Install_Mod_File(WindowStateType & state, std::size_t index, HWND button, std::wstring path)
-{
-	ModType const mod = *state.Mods[index].Mod;
-	if (path.empty()) {
-		HMENU const menu = CreatePopupMenu();
-		AppendMenuW(menu, MF_STRING, 1, L"A zip file...");
-		AppendMenuW(menu, MF_STRING, 2, L"An unpacked folder...");
-		RECT rect{};
-		GetWindowRect(button, &rect);
-		int const pick = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_LEFTALIGN | TPM_TOPALIGN, rect.left, rect.bottom, 0, state.Window, nullptr);
-		DestroyMenu(menu);
-		if (pick == 0) {
-			return;
-		}
-		path = pick == 1 ? Choose_Zip(state, mod.Name) : Choose_Mod_Folder(state, mod.Name);
-		if (path.empty()) {
-			return;
-		}
-	}
-
-	Begin_Job(state, button, button != nullptr ? Label_Before(state, button) : nullptr);
-
-	std::wstring error;
-	ResultType result = ResultType::Failed;
-	WorkerType worker([&mod, &state, &path, &error, &result](std::function<bool()> const & cancelled, WorkerType::ProgressSinkType const & progress) {
-		InstallOptionsType options;
-		options.Cancelled = cancelled;
-		options.Progress = progress;
-		result = Install_Mod_From_Path(mod, state.Request->Places, path, options, error);
-	});
-	Wait_For_Worker(state, worker);
-	Log(state, L"Install " + mod.Id + L" from " + path + (result == ResultType::Done ? L": done." : result == ResultType::Cancelled ? L": cancelled." : L": failed. " + error));
-	End_Job(state);
-	if (result == ResultType::Failed) {
-		SetWindowTextW(state.Status, (L"The install failed. " + error + L" Nothing was changed.").c_str());
-	} else if (result == ResultType::Done) {
-		SetWindowTextW(state.Status, (mod.Name + L" is installed.").c_str());
 	}
 }
 
@@ -909,22 +709,10 @@ void Handle_Action(WindowStateType & state, int id)
 			Browse(state);
 			break;
 		case ActionType::CopyPackage:
-			Copy_Package(state, action.Index, button);
+			Copy_Package(state, action.Index, button, action.Label);
 			break;
 		case ActionType::CopySource:
 			Copy_Source(state, action.Index, button);
-			break;
-		case ActionType::ModInstall:
-			Install_Mod_Row(state, action.Index, button);
-			break;
-		case ActionType::ModInstallFile:
-			Install_Mod_File(state, action.Index, button, std::wstring());
-			break;
-		case ActionType::ModPlay:
-			state.Result.Play = true;
-			state.Result.ModChosen = true;
-			state.Result.Mod = state.Mods[action.Index].Mod->Folder;
-			state.Done = true;
 			break;
 		case ActionType::None:
 		case ActionType::Cancel:
@@ -933,50 +721,67 @@ void Handle_Action(WindowStateType & state, int id)
 }
 
 
-bool Save_Window_Bitmap(HWND window, std::wstring const & path)
+void Layout(WindowStateType & state)
 {
-	RECT rect{};
-	GetWindowRect(window, &rect);
-	int const width = rect.right - rect.left;
-	int const height = rect.bottom - rect.top;
+	RECT client{};
+	GetClientRect(state.Window, &client);
+	int const pane_left = Scale(state, PanelInset + PaneMarginX);
+	int const pane_top = Scale(state, HeaderHeight + PaneMarginY);
+	int const pane_width = client.right - 2 * pane_left;
+	int const pane_height = client.bottom - Scale(state, FooterHeight) - Scale(state, PaneMarginY) - pane_top;
+	SetWindowPos(state.Pane, nullptr, pane_left, pane_top, pane_width, pane_height, SWP_NOZORDER);
+	SetWindowPos(state.Play, nullptr, client.right - Scale(state, 16 + 160), client.bottom - Scale(state, 54), Scale(state, 160), Scale(state, 38), SWP_NOZORDER);
+	SetWindowPos(state.Status, nullptr, Scale(state, 20), client.bottom - Scale(state, 54), client.right - Scale(state, 220), Scale(state, 38), SWP_NOZORDER);
+	Set_Scroll_Range(state);
+}
 
-	HDC const screen = GetDC(nullptr);
-	HDC const memory = CreateCompatibleDC(screen);
-	BITMAPINFO info{};
-	info.bmiHeader.biSize = sizeof(info.bmiHeader);
-	info.bmiHeader.biWidth = width;
-	info.bmiHeader.biHeight = -height;
-	info.bmiHeader.biPlanes = 1;
-	info.bmiHeader.biBitCount = 32;
-	info.bmiHeader.biCompression = BI_RGB;
-	void * bits = nullptr;
-	HBITMAP const bitmap = CreateDIBSection(screen, &info, DIB_RGB_COLORS, &bits, nullptr, 0);
-	HGDIOBJ const old = SelectObject(memory, bitmap);
-	bool ok = bitmap != nullptr && PrintWindow(window, memory, PW_RENDERFULLCONTENT) != FALSE;
 
-	if (ok) {
-		BITMAPFILEHEADER file{};
-		DWORD const image = static_cast<DWORD>(width) * static_cast<DWORD>(height) * 4;
-		file.bfType = 0x4D42;
-		file.bfOffBits = sizeof(file) + sizeof(info.bmiHeader);
-		file.bfSize = file.bfOffBits + image;
+// The window behind its controls: the backdrop, the header and the panel that holds the pane.
+void Paint(WindowStateType const & state, HDC dc, RECT const & client)
+{
+	uipaint::PaletteType const & colours = uipaint::Palette();
+	uipaint::Fill(dc, client, colours.Ink);
+	uipaint::Draw_Header(dc, state.Dpi, state.Fonts, IDI_OPENYR, L"OpenYR game files", L"Red Alert 2: Yuri's Revenge");
 
-		HANDLE const out = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-		ok = out != INVALID_HANDLE_VALUE;
-		if (ok) {
-			DWORD wrote = 0;
-			WriteFile(out, &file, sizeof(file), &wrote, nullptr);
-			WriteFile(out, &info.bmiHeader, sizeof(info.bmiHeader), &wrote, nullptr);
-			WriteFile(out, bits, image, &wrote, nullptr);
-			CloseHandle(out);
-		}
+	int const line = std::max(1, Scale(state, 2) / 2 + (state.Dpi >= 144 ? 1 : 0));
+	RECT const panel{Scale(state, PanelInset), Scale(state, HeaderHeight), client.right - Scale(state, PanelInset), client.bottom - Scale(state, FooterHeight)};
+	uipaint::Draw_Frame(dc, panel, Scale(state, 14), colours.Edge, colours.Panel, line + 1);
+}
+
+
+void Draw_Item(WindowStateType & state, DRAWITEMSTRUCT const & item)
+{
+	uipaint::PaletteType const & colours = uipaint::Palette();
+	if (item.CtlID == IdPlay) {
+		uipaint::Draw_Button(item, state.Dpi, state.Fonts.Bold, colours.Ink, true);
+		return;
 	}
 
-	SelectObject(memory, old);
-	DeleteObject(bitmap);
-	DeleteDC(memory);
-	ReleaseDC(nullptr, screen);
-	return ok;
+	auto const decor = state.Decor.find(static_cast<int>(item.CtlID));
+	if (decor != state.Decor.end()) {
+		if (decor->second.Kind == DecorType::Icon) {
+			Draw_Icon(item, decor->second.Icon, state.Dpi);
+		} else {
+			Draw_Heading(item, state.Fonts.Caps, state.Dpi);
+		}
+		return;
+	}
+
+	if (state.Actions.count(static_cast<int>(item.CtlID)) != 0) {
+		uipaint::Draw_Button(item, state.Dpi, state.Fonts.Body, colours.Panel, false);
+	}
+}
+
+
+HBRUSH Colour_For(WindowStateType const & state, HDC dc, HWND control)
+{
+	uipaint::PaletteType const & colours = uipaint::Palette();
+	if (control == state.Status) {
+		return uipaint::Colour_Static(dc, colours.Ink, colours.TextHot);
+	}
+	auto const role = state.Roles.find(control);
+	bool const muted = role != state.Roles.end() && role->second == RoleType::Muted;
+	return uipaint::Colour_Static(dc, colours.Panel, muted ? colours.Muted : colours.Text);
 }
 
 
@@ -985,6 +790,13 @@ LRESULT CALLBACK Pane_Procedure(HWND window, UINT message, WPARAM wparam, LPARAM
 	WindowStateType * const state = reinterpret_cast<WindowStateType *>(GetWindowLongPtrW(window, GWLP_USERDATA));
 
 	switch (message) {
+		case WM_ERASEBKGND: {
+			RECT client{};
+			GetClientRect(window, &client);
+			uipaint::Fill(reinterpret_cast<HDC>(wparam), client, uipaint::Palette().Panel);
+			return 1;
+		}
+
 		case WM_VSCROLL:
 			if (state != nullptr) {
 				SCROLLINFO info{};
@@ -1017,9 +829,9 @@ LRESULT CALLBACK Pane_Procedure(HWND window, UINT message, WPARAM wparam, LPARAM
 			return 0;
 
 		case WM_COMMAND:
-		case WM_NOTIFY:
 		case WM_DRAWITEM:
-			// The controls report to the main window, which owns the actions.
+		case WM_CTLCOLORSTATIC:
+			// The controls report to the main window, which owns the actions and the colours.
 			return SendMessageW(GetParent(window), message, wparam, lparam);
 
 		default:
@@ -1034,52 +846,60 @@ LRESULT CALLBACK Window_Procedure(HWND window, UINT message, WPARAM wparam, LPAR
 	WindowStateType * const state = reinterpret_cast<WindowStateType *>(GetWindowLongPtrW(window, GWLP_USERDATA));
 
 	switch (message) {
+		case WM_ERASEBKGND:
+			return 1;
+
+		case WM_PAINT: {
+			PAINTSTRUCT paint{};
+			HDC const dc = BeginPaint(window, &paint);
+			if (state != nullptr) {
+				RECT client{};
+				GetClientRect(window, &client);
+
+				// Drawn off screen and copied once, so a repaint does not flicker.
+				HDC const memory = CreateCompatibleDC(dc);
+				HBITMAP const bitmap = CreateCompatibleBitmap(dc, client.right, client.bottom);
+				HGDIOBJ const old = SelectObject(memory, bitmap);
+				Paint(*state, memory, client);
+				BitBlt(dc, 0, 0, client.right, client.bottom, memory, 0, 0, SRCCOPY);
+				SelectObject(memory, old);
+				DeleteObject(bitmap);
+				DeleteDC(memory);
+			}
+			EndPaint(window, &paint);
+			return 0;
+		}
+
+		case WM_CTLCOLORSTATIC:
+			if (state != nullptr) {
+				return reinterpret_cast<LRESULT>(Colour_For(*state, reinterpret_cast<HDC>(wparam), reinterpret_cast<HWND>(lparam)));
+			}
+			break;
+
 		case WM_COMMAND:
 			if (state != nullptr && HIWORD(wparam) == BN_CLICKED) {
 				int const id = LOWORD(wparam);
 				if (id == IdPlay && !state->Busy) {
 					state->Result.Play = true;
 					state->Done = true;
-				} else if (id == IdOpenMods && !state->Busy) {
-					std::error_code ignored;
-					std::filesystem::create_directories(std::filesystem::path(state->Request->Places.Mods), ignored);
-					ShellExecuteW(window, L"open", state->Request->Places.Mods.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+				} else if (id == IdClose) {
+					SendMessageW(window, WM_CLOSE, 0, 0);
 				} else if (id >= IdFirstDynamic) {
 					Handle_Action(*state, id);
 				}
 			}
 			return 0;
 
-		case WM_NOTIFY: {
-			NMHDR const * const header = reinterpret_cast<NMHDR const *>(lparam);
-			if (state != nullptr && (header->code == NM_CLICK || header->code == NM_RETURN) && !state->Busy) {
-				NMLINK const * const link = reinterpret_cast<NMLINK const *>(lparam);
-				Open_Link(window, link->item.szUrl);
-			}
-			return 0;
-		}
-
 		case WM_DRAWITEM:
 			if (state != nullptr) {
-				DRAWITEMSTRUCT const * const item = reinterpret_cast<DRAWITEMSTRUCT const *>(lparam);
-				auto const icon = state->Icons.find(static_cast<int>(item->CtlID));
-				if (icon != state->Icons.end()) {
-					Draw_Icon(*item, icon->second);
-					return TRUE;
-				}
+				Draw_Item(*state, *reinterpret_cast<DRAWITEMSTRUCT const *>(lparam));
+				return TRUE;
 			}
 			break;
 
 		case WM_SIZE:
 			if (state != nullptr && state->Pane != nullptr && wparam != SIZE_MINIMIZED) {
-				RECT client{};
-				GetClientRect(window, &client);
-				int const footer = Scale(*state, 60);
-				SetWindowPos(state->Pane, nullptr, 0, 0, client.right, client.bottom - footer, SWP_NOZORDER);
-				SetWindowPos(state->Play, nullptr, client.right - Scale(*state, 150), client.bottom - Scale(*state, 46), Scale(*state, 136), Scale(*state, 32), SWP_NOZORDER);
-				SetWindowPos(state->OpenMods, nullptr, Scale(*state, 12), client.bottom - Scale(*state, 46), Scale(*state, 140), Scale(*state, 32), SWP_NOZORDER);
-				SetWindowPos(state->Status, nullptr, Scale(*state, 166), client.bottom - Scale(*state, 44), client.right - Scale(*state, 330), Scale(*state, 36), SWP_NOZORDER);
-				Set_Scroll_Range(*state);
+				Layout(*state);
 			}
 			return 0;
 
@@ -1115,7 +935,7 @@ bool Register_Classes(void)
 	window.hInstance = instance;
 	window.hCursor = LoadCursorW(nullptr, IDC_ARROW);
 	window.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(IDI_OPENYR));
-	window.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_BTNFACE + 1);
+	window.hbrBackground = nullptr;
 	window.lpszClassName = WindowClass;
 
 	WNDCLASSEXW pane = window;
@@ -1137,103 +957,106 @@ ContentWindowResultType Show_Content_Window(ContentWindowRequestType & request)
 		return none;
 	}
 
-	INITCOMMONCONTROLSEX controls{sizeof(controls), ICC_LINK_CLASS | ICC_STANDARD_CLASSES};
+	INITCOMMONCONTROLSEX controls{sizeof(controls), ICC_STANDARD_CLASSES};
 	InitCommonControlsEx(&controls);
 	OleInitialize(nullptr);
 
 	WindowStateType state;
 	state.Request = &request;
-
-	HDC const screen = GetDC(nullptr);
-	state.Dpi = GetDeviceCaps(screen, LOGPIXELSY);
-	ReleaseDC(nullptr, screen);
-
-	NONCLIENTMETRICSW metrics{};
-	metrics.cbSize = sizeof(metrics);
-	bool fonts = SystemParametersInfoW(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0) != FALSE;
-	if (fonts) {
-		state.Font = CreateFontIndirectW(&metrics.lfMessageFont);
-		LOGFONTW bold = metrics.lfMessageFont;
-		bold.lfWeight = FW_BOLD;
-		state.Bold = CreateFontIndirectW(&bold);
-		LOGFONTW heading = bold;
-		heading.lfHeight = heading.lfHeight * 13 / 10;
-		state.Heading = CreateFontIndirectW(&heading);
-	}
-	if (state.Font == nullptr || state.Bold == nullptr || state.Heading == nullptr) {
-		state.Font = state.Bold = state.Heading = static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
-		fonts = false;
-	}
+	state.Dpi = uipaint::Dpi_For_Window(nullptr);
+	uipaint::Make_Fonts(state.Fonts, state.Dpi);
 
 	Recover_Mod_Installs(*request.Data, request.Places);
 	Refresh_Model(state);
 	Detect(state);
 	Refresh_Model(state);
 
+	// A picture run is cloaked (drawn but not shown) and never takes the focus.
+	bool const shot = !request.ScreenshotPath.empty();
 	DWORD const style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+	DWORD const ex_style = WS_EX_CONTROLPARENT | (shot ? WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW : 0);
 	RECT work{};
 	SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0);
 
-	// A picture of the window shows every section, so its window is taller.
-	int const wanted_client_height = Scale(state, request.Tall ? 1000 : 720);
-	RECT frame{0, 0, Scale(state, 806), wanted_client_height};
-	AdjustWindowRectEx(&frame, style, FALSE, WS_EX_CONTROLPARENT);
-	int const width = frame.right - frame.left;
-	int height = frame.bottom - frame.top;
+	int client_height = Scale(state, request.Tall ? TallClientHeight : ClientHeight);
+	SIZE size = uipaint::Window_Size_For_Client(Scale(state, ClientWidth), client_height, style, ex_style, state.Dpi);
 	int const available = (work.bottom - work.top) - Scale(state, 20);
-	if (height > available) {
-		height = available;
+	if (size.cy > available && !shot) {
+		client_height -= size.cy - available;
+		size.cy = available;
 	}
+	int const width = size.cx;
+	int const height = size.cy;
 	int const left = work.left + ((work.right - work.left) - width) / 2;
 	int const top = work.top + ((work.bottom - work.top) - height) / 2;
 
-	state.Window = CreateWindowExW(WS_EX_CONTROLPARENT, WindowClass, L"OpenYR - Game content and mods", style, left, top, width, height, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+	state.Window = CreateWindowExW(ex_style, WindowClass, WindowTitle, style, left, top, width, height, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
 	if (state.Window == nullptr) {
+		uipaint::Free_Fonts(state.Fonts);
 		return none;
 	}
 	SetWindowLongPtrW(state.Window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&state));
+	uipaint::Dark_Title_Bar(state.Window);
+	if (shot) {
+		uipaint::Cloak_Window(state.Window);
+	}
+	uipaint::Fit_Client_Size(state.Window, Scale(state, ClientWidth), client_height);
 
-	state.Pane = CreateWindowExW(0, PaneClass, L"", WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_CLIPCHILDREN, 0, 0, 100, 100, state.Window, nullptr, GetModuleHandleW(nullptr), nullptr);
+	state.Pane = CreateWindowExW(WS_EX_CONTROLPARENT, PaneClass, L"", WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_CLIPCHILDREN, 0, 0, 100, 100, state.Window, nullptr, GetModuleHandleW(nullptr), nullptr);
 	SetWindowLongPtrW(state.Pane, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&state));
-	state.OpenMods = Add_Control(state, state.Window, L"BUTTON", L"Open mod folder", WS_TABSTOP | BS_PUSHBUTTON, 0, 0, 10, 10, IdOpenMods, state.Font);
-	state.Status = Add_Control(state, state.Window, L"STATIC", L"", SS_LEFT | SS_NOPREFIX, 0, 0, 10, 10, IdStatus, state.Font);
-	state.Play = Add_Control(state, state.Window, L"BUTTON", L"Play OpenYR", WS_TABSTOP | BS_DEFPUSHBUTTON, 0, 0, 10, 10, IdPlay, state.Bold);
+	uipaint::Dark_Scroll_Bars(state.Pane);
+	state.Status = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE | SS_LEFT | SS_NOPREFIX, 0, 0, 10, 10, state.Window, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IdStatus)), GetModuleHandleW(nullptr), nullptr);
+	SendMessageW(state.Status, WM_SETFONT, reinterpret_cast<WPARAM>(state.Fonts.Body), TRUE);
+	state.Play = CreateWindowExW(0, L"BUTTON", L"Play OpenYR", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, 0, 0, 10, 10, state.Window, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IdPlay)), GetModuleHandleW(nullptr), nullptr);
+	SendMessageW(state.Play, WM_SETFONT, reinterpret_cast<WPARAM>(state.Fonts.Bold), TRUE);
+	uipaint::Make_Hover(state.Play);
+	SendMessageW(state.Window, DM_SETDEFID, IdPlay, 0);
 
-	RECT client{};
-	GetClientRect(state.Window, &client);
-	SendMessageW(state.Window, WM_SIZE, SIZE_RESTORED, MAKELPARAM(client.right, client.bottom));
+	Layout(state);
 	Build_Rows(state);
 
-	ShowWindow(state.Window, SW_SHOW);
-	SetForegroundWindow(state.Window);
+	ShowWindow(state.Window, shot ? SW_SHOWNOACTIVATE : SW_SHOW);
+	if (!shot) {
+		SetForegroundWindow(state.Window);
+		if (IsWindowEnabled(state.Play)) {
+			SetFocus(state.Play);
+		}
+	}
 	UpdateWindow(state.Window);
 
-	if (!request.InstallFileMod.empty()) {
-		for (std::size_t index = 0; index < state.Mods.size(); index++) {
-			if (state.Mods[index].Mod->Id == request.InstallFileMod) {
-				Install_Mod_File(state, index, nullptr, request.InstallFilePath);
-			}
-		}
-		state.Done = state.Done || request.ScreenshotPath.empty();
-	}
-
-	bool shot_taken = request.ScreenshotPath.empty();
+	bool shot_taken = !shot;
 	int shot_delay = 0;
+	HWND last_focus = nullptr;
 	MSG message;
 	while (!state.Done) {
 		if (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) {
 			if (message.message == WM_QUIT) {
 				break;
 			}
+			// Enter presses the row button that has the focus; the owner-drawn buttons are not push buttons to the dialog code.
+			HWND const pressed = GetFocus();
+			if (message.message == WM_KEYDOWN && message.wParam == VK_RETURN && pressed != nullptr && GetParent(pressed) == state.Pane && IsWindowEnabled(pressed)) {
+				SendMessageW(pressed, BM_CLICK, 0, 0);
+				continue;
+			}
 			if (!IsDialogMessageW(state.Window, &message)) {
 				TranslateMessage(&message);
 				DispatchMessageW(&message);
 			}
+
+			HWND const focus = GetFocus();
+			if (focus != last_focus && focus != nullptr && GetParent(focus) == state.Pane) {
+				Ensure_Visible(state, focus);
+			}
+			last_focus = focus;
 			continue;
 		}
 
 		if (!shot_taken && ++shot_delay > 20) {
-			Save_Window_Bitmap(state.Window, request.ScreenshotPath);
+			std::wstring error;
+			if (!uipaint::Save_Window_Png(state.Window, request.ScreenshotPath, error)) {
+				Log(state, L"The picture could not be saved: " + error);
+			}
 			shot_taken = true;
 			state.Done = true;
 		}
@@ -1241,11 +1064,7 @@ ContentWindowResultType Show_Content_Window(ContentWindowRequestType & request)
 	}
 
 	DestroyWindow(state.Window);
-	if (fonts) {
-		DeleteObject(state.Font);
-		DeleteObject(state.Bold);
-		DeleteObject(state.Heading);
-	}
+	uipaint::Free_Fonts(state.Fonts);
 	OleUninitialize();
 	return state.Result;
 }

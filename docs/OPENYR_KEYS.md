@@ -280,7 +280,6 @@ Example:
 ```ini
 [Options]
 InterfaceStyle=Modern
-MenuStyle=Classic
 SidebarRows=4
 SyncLog=no
 

@@ -1,5 +1,5 @@
-# Runs OpenYR.exe against fake game folders and a test content.ini: the state report, the content window
-# (saved as a picture by /CONTENTSHOT, which closes it) and the runs that must not show it. It starts no
+# Runs OpenYR.exe against fake game folders and a test content.ini: the state report, the game files window
+# (saved as a picture by /CONTENTSHOT, which closes it; the window is never shown or activated) and the runs that must not show it. It starts no
 # game, shows no window the script does not close, and writes only under a temporary folder.
 param(
 	[Parameter(Mandatory = $true)][string]$Launcher
@@ -81,15 +81,15 @@ Check ($state.Out -match 'Mod Quiet: Not installed; needs Test mod; no download,
 $identify = Run @("/IDENTIFY=$root\disc") 'identify'
 Check ($identify.Out -match 'Id=ra2.mix,\d+,[0-9a-f]{64}') '/IDENTIFY writes Id lines'
 
-$shot = "$root\window.bmp"
-$window = Run @(('/CONTENTSHOT=' + $shot), '/CONTENTTALL', '/NOGAME', '/NOPICKER') 'window'
+$shot = "$root\window.png"
+$window = Run @(('/CONTENTSHOT=' + $shot), '/CONTENTTALL', '/NOGAME') 'window'
 Check ($window.Log -match 'A required package is missing, so the content window opens') 'a missing required package opens the window'
-Check ((Test-Path $shot) -and (Get-Item $shot).Length -gt 10000) 'the window was drawn and saved as a picture'
+Check ((Test-Path $shot) -and (Get-Item $shot).Length -gt 5000) 'the window was drawn and saved as a picture'
 Check ($window.Log -match 'The content window was closed. Nothing is started.') 'closing the window ends the run'
 
-if ($env:OPENYR_SHOT_DIR) { Copy-Item $shot (Join-Path $env:OPENYR_SHOT_DIR 'content-window.bmp') }
+if ($env:OPENYR_SHOT_DIR) { Copy-Item $shot (Join-Path $env:OPENYR_SHOT_DIR 'content-window.png') }
 
-$quiet = Run @('/QUIET', '/NOGAME', '/NOPICKER') 'quiet'
+$quiet = Run @('/QUIET', '/NOGAME') 'quiet'
 Check ($quiet.Log -match 'The content window is not shown on this run') '/QUIET never opens the window'
 
 # Everything required is present: no window unless asked for.
@@ -98,16 +98,16 @@ Set-Content "$install\language.mix" 'b'
 Set-Content "$install\ra2md.mix" 'c'
 Set-Content "$install\langmd.mix" 'd'
 Set-Content "$install\audio.mix" 'e'
-$ready = Run @('/NOGAME', '/NOPICKER') 'ready'
+$ready = Run @('/NOGAME') 'ready'
 Check ($ready.Log -match 'All required game content is installed') 'with the required packages present the window stays closed'
-$asked = Run @('/CONTENT', '/NOGAME', '/NOPICKER', "/CONTENTSHOT=$root\asked.bmp") 'asked'
-Check ($asked.Log -match 'The content window opens \(/CONTENT\)' -and (Test-Path "$root\asked.bmp")) '/CONTENT opens it on demand'
+$asked = Run @('/CONTENT', '/NOGAME', "/CONTENTSHOT=$root\asked.png") 'asked'
+Check ($asked.Log -match 'The content window opens \(/CONTENT\)' -and (Test-Path "$root\asked.png")) '/CONTENT opens it on demand'
 
 # /CONTENT /NOGAME is a way in on its own: the window closes and nothing starts.
-$only = Run @('/CONTENT', '/NOGAME', "/CONTENTSHOT=$root/only.bmp") 'only'
+$only = Run @('/CONTENT', '/NOGAME', "/CONTENTSHOT=$root/only.png") 'only'
 Check ($only.Code -eq 0 -and $only.Log -match 'The content window opens' -and $only.Log -match 'Nothing is started' -and $only.Log -notmatch 'Not starting OpenYRGame.exe') '/CONTENT /NOGAME ends with the window and starts nothing'
 
-# Install from file, without the dialog: a zip with a top folder, then one that has no mod.ini.
+# Install from file, without a window: a zip with a top folder, then one that has no mod.ini.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 function New-Zip([string]$path, [hashtable]$files) {
 	if (Test-Path $path) { Remove-Item $path }
@@ -122,13 +122,13 @@ function New-Zip([string]$path, [hashtable]$files) {
 }
 $mods = Join-Path $install 'Mods/QuietMod'
 New-Zip (Join-Path $root 'quiet.zip') @{ 'QuietPack/mod.ini' = "[Mod]`r`nName=Quiet mod`r`nVersion=4.0.1`r`n"; 'QuietPack/art/a.txt' = 'art' }
-$filed = Run @('/CONTENT', '/NOGAME', ('/INSTALLMODFILE=Quiet,' + (Join-Path $root 'quiet.zip')), "/CONTENTSHOT=$root/filed.bmp", '/CONTENTTALL') 'filed'
+$filed = Run @('/CONTENT', '/NOGAME', ('/INSTALLMODFILE=Quiet,' + (Join-Path $root 'quiet.zip'))) 'filed'
 Check ($filed.Log -match 'Install Quiet from .*quiet.zip: done' -and (Test-Path "$mods/mod.ini") -and (Test-Path "$mods/art/a.txt")) 'Install from file unpacks the zip into Mods/<Folder>'
 Check (-not (Test-Path "$install/openyr-download.tmp")) 'and leaves no staging folder'
-if ($env:OPENYR_SHOT_DIR) { Copy-Item "$root/filed.bmp" (Join-Path $env:OPENYR_SHOT_DIR 'content-window-installed.bmp') }
+Check ($filed.Code -eq 0 -and $filed.Log -notmatch 'The content window opens') 'and shows no window'
 
 New-Zip (Join-Path $root 'bad.zip') @{ 'readme.txt' = 'no mod here' }
-$refused = Run @('/CONTENT', '/NOGAME', ('/INSTALLMODFILE=Quiet,' + (Join-Path $root 'bad.zip')), "/CONTENTSHOT=$root/refused.bmp") 'refused'
+$refused = Run @('/CONTENT', '/NOGAME', ('/INSTALLMODFILE=Quiet,' + (Join-Path $root 'bad.zip'))) 'refused'
 Check ($refused.Log -match 'Install Quiet from .*bad.zip: failed' -and (Test-Path "$mods/mod.ini")) 'a zip with no mod.ini is refused and the installed mod stays'
 
 # An install that was killed between its two moves: the old mod folder is in the staging folder and the mod
@@ -137,13 +137,13 @@ $staging = Join-Path $install 'Mods/openyr-download.tmp/Quiet_file'
 New-Item -ItemType Directory -Force -Path "$staging/unpack" | Out-Null
 Set-Content "$staging/unpack/half.bin" 'half'
 Move-Item $mods "$staging/old"
-$recovered = Run @('/CONTENT', '/NOGAME', "/CONTENTSHOT=$root/recovered.bmp") 'recovered'
+$recovered = Run @('/CONTENT', '/NOGAME', "/CONTENTSHOT=$root/recovered.png") 'recovered'
 Check ((Test-Path "$mods/mod.ini") -and (Test-Path "$mods/art/a.txt")) 'opening the window puts back the mod folder a killed install set aside'
 Check (-not (Test-Path (Join-Path $install 'Mods/openyr-download.tmp'))) 'and clears the half unpack'
 
 # No data file: the launcher goes on as before.
 Remove-Item "$install\content.ini"
-$none = Run @('/NOGAME', '/NOPICKER') 'none'
+$none = Run @('/NOGAME') 'none'
 Check ($none.Code -eq 0 -and $none.Log -match 'No content data file') 'a missing data file is logged and the launcher goes on'
 
 Remove-Item $root -Recurse -Force

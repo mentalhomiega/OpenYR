@@ -258,8 +258,10 @@ Without switches the setup shows a wizard. These switches run it silently:
 | `/UNINSTALL` | Remove OpenYR from `/DIR`, or from the folder the setup runs in. |
 | `/DELETEDATA` | With `/UNINSTALL`, also delete the settings, saves and Debug log. |
 | `/LOG=<file>` | Append what the run did to a file. |
-| `/SHOTDIR=<folder>` | Save a PNG of each wizard page as it is shown. |
+| `/SHOTDIR=<folder>` | Save a PNG of each wizard page, walking the pages by itself. The window is not shown on screen and never takes the focus, no shortcut or registry entry is written, nothing is installed or removed for the uninstall pages, and a message that would open a box is logged and ends the run with exit code 5 (6 when the install folder cannot be used). |
 | `/PAYLOAD=<folder>` | Install from a package folder instead of the one inside the executable. |
+
+With `/S` or `/SHOTDIR` the setup refuses an argument it does not know, writes it to the log and exits with 2, so a switch that a shell rewrote cannot be ignored. Git Bash rewrites `/NOSHORTCUTS` into a path; run the setup from PowerShell or set `MSYS_NO_PATHCONV=1`.
 
 An install writes to the OpenYR folder, the player's Start Menu and desktop, and the Apps & Features key. It writes nothing to the Yuri's Revenge folder and needs no administrator rights.
 

@@ -5,7 +5,7 @@ Player and modder documentation is under [manual/](../manual/README.md). This fo
 ## Players and testers
 
 - [Play-test notes](TESTERS.md) — installing a play-test build, the settings and cheats testers use, what changed in each build, known issues, and the report form.
-- [The launcher and beta updates](LAUNCHER.md) — `OpenYR.exe`, the mod picker, the update check, the `OPENTS.INI` keys and switches it reads, and the release assets.
+- [The launcher and beta updates](LAUNCHER.md) — `OpenYR.exe`, the update check, the `OPENTS.INI` keys and switches it reads, and the release assets.
 - [The content window](INSTALLER.md) — the `OpenYR.exe` window that shows what OpenYR needs to run, the state of each item and how to fix it.
 - [Settings](SETTINGS.md) — where each setting is on the options screens, its key and default, and the settings registry behind it.
 - [Keyboard defaults](KEYBINDS.md) — the Classic and Modern control schemes and every command's default key.

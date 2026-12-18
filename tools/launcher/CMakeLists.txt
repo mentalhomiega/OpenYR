@@ -8,9 +8,6 @@ endif()
 
 add_library(OpenYRLauncherCore STATIC
     launcher_core.cpp
-    launcher_mods.cpp
-    # The game's mod list and choice rules, compiled here so the picker writes the list the game reads.
-    "${CMAKE_SOURCE_DIR}/code/modchoice.cpp"
 )
 target_include_directories(OpenYRLauncherCore PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(OpenYRLauncherCore PUBLIC cxx_std_20)
@@ -22,7 +19,7 @@ set_target_properties(OpenYRLauncherCore PROPERTIES FOLDER "Tools")
 
 # The file-level update: the file list, the patch zip and the swap with rollback. It uses the setup's
 # install record and file helpers and miniz (from bimg, as the engine does) to read deflated patch zips.
-# The engine does not link it, so miniz's symbols stay out of OpenYRGame.exe.
+# The engine links it for the Mods page and takes miniz and reportupload.cpp from its own sources.
 add_library(OpenYRLauncherPatch STATIC
     launcher_patch.cpp
     # The game's report zip and note, which the install-log report reuses. It needs only miniz and headers.
@@ -40,7 +37,8 @@ set_property(TARGET OpenYRLauncherPatch PROPERTY MSVC_RUNTIME_LIBRARY "MultiThre
 set_target_properties(OpenYRLauncherPatch PROPERTIES FOLDER "Tools")
 
 # The launcher's Windows work (WinHTTP download, SHA-256, dialogs), a library so the tests can run the real download.
-add_library(OpenYRLauncherSystem STATIC launcher_system.cpp)
+# launcher_dialogs.cpp needs the common controls of the launcher's manifest, so the game must not call it.
+add_library(OpenYRLauncherSystem STATIC launcher_system.cpp launcher_dialogs.cpp)
 target_include_directories(OpenYRLauncherSystem PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(OpenYRLauncherSystem PUBLIC cxx_std_20)
 target_link_libraries(OpenYRLauncherSystem PUBLIC OpenYRLauncherCore OpenYRSetupCore comctl32 winhttp bcrypt user32 gdi32 shell32 advapi32)
@@ -63,14 +61,13 @@ set_target_properties(OpenYRLauncherContent PROPERTIES FOLDER "Tools")
 # OpenYR.exe: the launcher's window, WinHTTP, BCrypt and the process code, on top of the core library.
 add_executable(OpenYRLauncher WIN32
     launcher_main.cpp
-    launcher_picker.cpp
     launcher_content_window.cpp
     launcher.rc
 )
 target_compile_features(OpenYRLauncher PRIVATE cxx_std_20)
 target_compile_definitions(OpenYRLauncher PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 target_compile_options(OpenYRLauncher PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8 /EHsc /W4>)
-target_link_libraries(OpenYRLauncher PRIVATE OpenYRLauncherCore OpenYRLauncherPatch OpenYRLauncherSystem OpenYRLauncherContent comctl32 winhttp bcrypt user32 gdi32 shell32 advapi32)
+target_link_libraries(OpenYRLauncher PRIVATE OpenYRUiPaint OpenYRLauncherCore OpenYRLauncherPatch OpenYRLauncherSystem OpenYRLauncherContent comctl32 winhttp bcrypt user32 gdi32 shell32 advapi32)
 set_property(TARGET OpenYRLauncher PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 set_target_properties(OpenYRLauncher PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"

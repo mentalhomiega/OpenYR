@@ -1,16 +1,15 @@
 # The OpenYR launcher and beta updates
 
-`OpenYR.exe` is the launcher the setup program (`OpenYR-beta<N>-Setup.exe`) installs beside `OpenYRGame.exe`. The setup is the supported way to install and update; the zip is a fallback and has no install record, so the game offers no updates for it. The Start Menu and desktop shortcuts start it. It starts `OpenYRGame.exe` with the same arguments. Before that it lets the player pick a mod. It never starts a second game while one from the install is running.
+`OpenYR.exe` is the launcher the setup program (`OpenYR-beta<N>-Setup.exe`) installs beside `OpenYRGame.exe`. The setup is the supported way to install and update; the zip is a fallback and has no install record, so the game offers no updates for it. The Start Menu and desktop shortcuts start it. It starts `OpenYRGame.exe` with the same arguments. It does not ask about mods: the player picks them on the Mods page of the game's Options. It never starts a second game while one from the install is running.
 
 The game checks our GitHub releases for a newer beta and offers it on its title menus. We never update without the player pressing Update, and the check never delays the menus.
 
 ## When something goes wrong
 
-- Every run of the launcher appends to `user\OpenYR-Launcher.log` in the install folder ([Logs](#logs)). Send that file with a report about an update or the mod picker.
+- Every run of the launcher appends to `user\OpenYR-Launcher.log` in the install folder ([Logs](#logs)). Send that file with a report about an update.
 - The game's own update lines (`UPDATE feed failed`, `UPDATE offered`, `UPDATE not offered`) are in the newest file of the `Debug` folder.
 - To stop update checks, set `Check=no` under `[Update]` in `OPENTS.INI`. The game and the launcher still start.
 - A failed update leaves the installed version as it was and starts it. Run the newest `OpenYR-beta<N>-Setup.exe` over the install to update by hand; settings and saves are kept.
-- To stop the mod picker from opening, tick "Do not ask again" in it, or turn off "Ask which mod to use when OpenYR starts" on the in-game Mods page. The launcher's `/PICKER` switch shows it again for one run.
 
 ## The game executable's name
 
@@ -74,29 +73,6 @@ We publish each tester build as a GitHub pre-release first and clear the flag on
 
 With `[Update] AskInLauncher=yes`, the launcher checks the feed before it starts the game, and asks "Beta 23 is available (you have Beta 22, 3.1 MB download). Update now?" with the buttons Yes and Not now. Not now, or closing the question, starts the installed version. A Yes continues as in step 3 above. The game still shows its own panel.
 
-## The mod picker
-
-The picker is a window that lists "Yuri's Revenge (no mods)" and every folder in the `Mods` folder of the install folder and of the data directory, by the mod's name from its `mod.ini` or, without one, the folder's name. Selecting a row shows the mod's description. Play saves the choice and goes on; Cancel, the close button and Escape end the run.
-
-The picker opens on the mods now in force, which are the `Mods=` list under `[Options]` in the player's settings or, when the settings have none, `[Paths] Mods=` in `OPENTS.INI`. A list that is not exactly no mods or one mod from the `Mods` folder, such as several mods, a folder that does not exist or a mod outside the `Mods` folders, adds a first row, "Keep the current mods", which is selected. Playing with that row leaves the list as it is. Picking any other row replaces the whole list with that one choice, so the picker never reorders or drops mods unless the player picks another row.
-
-When `content.ini` is beside the launcher, the picker has a Content button that opens the content window ([INSTALLER.md](INSTALLER.md)) and returns to the picker when it closes.
-
-The picker is not shown, and the log says why, when:
-
-- `/QUIET`, `/CHECKONLY` or `/NOPICKER` is given.
-- The arguments for the game contain `-MOD=`, `-DATADIR=` or `-USERDIR=`, which decide the mods or the folders the picker would read.
-- The player ticked "Do not ask again". `/PICKER` shows it anyway.
-- There is no mod folder and the list in force is empty, so there is nothing to pick.
-
-### Where the choice is stored
-
-The launcher writes the choice as `Mods=` under `[Options]` in the settings file the game writes: `RA2MD.INI` (or the file `[Files] Settings=` names) in the user directory. It changes that line alone and keeps every other line and its line ends. When the user directory has no copy, the new file starts from the copy the game would read, in the install folder or the data directory. Choosing no mods writes `Mods=,`, which overrides a list in `OPENTS.INI`, as the in-game Mods page does.
-
-The in-game Mods page and the picker read and write the same key with the same rules, so each shows what the other chose. A mod chosen in the launcher is in force the next time `OpenYRGame.exe` starts, and a list saved in the game is the picker's starting point. The launcher compiles `code/modchoice.cpp`, the code behind the in-game page, for the list syntax and the rules for which folder names a list can hold. A folder whose name holds a comma or semicolon, or starts or ends with a space, is not offered.
-
-"Do not ask again" writes `ModPicker=no` under `[Launcher]` in the same file. The launcher and the game read the value as a boolean: a value starting with `N`, `F` or `0` is no, and anything else, or no key, is yes. The in-game Mods page has a check box, "Ask which mod to use when OpenYR starts", for the same setting.
-
 ## Settings in OPENTS.INI
 
 | Key | Default | Effect |
@@ -107,8 +83,8 @@ The in-game Mods page and the picker read and write the same key with the same r
 | `[Update] OfferExperimental=` | `yes` | `no`, `0`, `off` or `false` stops pre-releases from being offered. |
 | `[Update] PatchMaxPercent=` | `80` | A patch is used only when its size is at most this percent of the setup's. `0` turns patches off, and the update always downloads the setup. A value that is not a number from 0 to 100 reads as 80. |
 | `[Paths] DataDirectory=` | set by the setup | The Yuri's Revenge folder. The update passes it to the setup. |
-| `[Paths] UserDirectory=` | `user` | The folder for settings, saves and the launcher log. A relative path is taken from the install folder. The mod picker writes its choice to the settings file in this folder, and beside `OpenYRGame.exe` when the key is absent, as the game does. |
-| `[Paths] Mods=` | empty | The mods used while the player's settings hold no list. The picker reads it and never writes it. |
+| `[Paths] UserDirectory=` | `user` | The folder for settings, saves and the launcher log. A relative path is taken from the install folder. |
+| `[Paths] Mods=` | empty | The mods used while the player's settings hold no list. |
 | `[Files] Settings=` | `RA2MD.INI` | The name of the player's settings file. |
 
 The launcher reads comments as the game does: a `;` ends the value, so `Check=no ; skip` reads as `no`. When a key appears twice, the launcher takes the first. The setup keeps every other line of `OPENTS.INI` when it installs or updates, so these keys survive an update.
@@ -125,14 +101,11 @@ The launcher passes any argument it does not know to `OpenYRGame.exe`, and so do
 | `/NOGAME` | Does not start `OpenYRGame.exe`. |
 | `/QUIET` | Shows no message box and asks no question. The log keeps the text. |
 | `/NOSHORTCUTS` | Passed to the setup on an update. The setup writes no shortcuts or registry entry. |
-| `/NOPICKER` | Does not show the mod picker this run. |
-| `/PICKER` | Shows the mod picker even when "Do not ask again" is ticked. |
-| `/SETMOD=<list>` | Sets the player's `Mods=` list without asking (`""` for no mods) and goes on. |
-| `/CONTENT`, `/NOCONTENT`, `/CONTENTSTATE`, `/CONTENTDATA=<file>`, `/IDENTIFY=<folder>` | The content window for the game's packages and the community mods; see [INSTALLER.md](INSTALLER.md). |
-| `/INSTALLMODFILE=<id>,<zip or folder>` | For the tests: installs a mod from a file in the content window without the dialog. `/CONTENT /NOGAME` opens the window alone; see [INSTALLER.md](INSTALLER.md). |
+| `/CONTENT`, `/NOCONTENT`, `/CONTENTSTATE`, `/CONTENTDATA=<file>`, `/IDENTIFY=<folder>` | The game files window for the game's packages and the places that have them; see [INSTALLER.md](INSTALLER.md). |
+| `/INSTALLMODFILE=<id>,<zip or folder>` | For the scripts that check installs: installs a mod from a file with no window and ends the run. `/CONTENT /NOGAME` opens the game files window alone; see [INSTALLER.md](INSTALLER.md). |
 | `/UPDATENOW=<pid>` | The game with that process id asked for the update. The launcher waits for it to close, then updates without a question. The game passes it; do not pass it by hand. |
 
-`/QUIET`, `/NOGAME`, `/NOSHORTCUTS` and `/SETMOD=` are for the tests; `/NOGAME` alone shows the picker, which makes it the way to look at the picker without starting the game. `/CHECKONLY` is for checking a feed.
+`/QUIET`, `/NOGAME` and `/NOSHORTCUTS` are for the tests. `/CHECKONLY` is for checking a feed.
 
 The update copy also takes switches the launcher writes itself: `/UPDATE=`, `/SETUPURL=`, `/SUMURL=`, `/PATCHURL=`, `/FILESURL=`, `/FOLDER=`, `/YR=` and `/WAITFOR=`. Do not pass them by hand.
 
@@ -172,17 +145,16 @@ Each run appends to `user\OpenYR-Launcher.log`: the feed it read, the decision, 
 ## Tests
 
 - `LauncherTests` (ctest `launcher`) covers the beta names, the JSON feed, the asset choice, the checksum file, the update decision, the INI keys, the process id and the update-now command, and argument quoting.
-- `LauncherModsTests` (ctest `launchermods`) covers the INI text the launcher reads and edits, the settings and mod folders it finds, the choices the picker offers and their agreement with the game's `ModChoiceClass`.
 - `LauncherPatchTests` (ctest `launcherpatch`) covers the file list, the plan against files on disk (changed, missing, damaged, removed), reading stored and deflated patch zips, applying a patch, a file whose digest does not match (nothing changes), a patch with a missing or wrong-sized file, a rollback when a file cannot be replaced, and the install record after a patch. `LauncherTests` also covers choosing the patch for the installed build, the size limit, and the https rules for the new assets.
-- `launcher_e2e.ps1` (ctest `launcher_e2e`) installs a fake beta22, reads a local feed, runs a check-only pass, runs the update asked for in the game (`/UPDATENOW`) against a feed with nothing newer and against beta23, runs the update copy against a bad checksum, a setup that refuses the Yuri's Revenge folder, and a good download, then checks the install and `/SETMOD`. It then updates beta23 to a beta24 by patch, using the packager's own file list code, and to a beta25 whose patch has a file that fails the list, which falls back to the setup. It starts no game and shows no dialog. It writes only under a temporary folder.
+- `launcher_e2e.ps1` (ctest `launcher_e2e`) installs a fake beta22, reads a local feed, runs a check-only pass, runs the update asked for in the game (`/UPDATENOW`) against a feed with nothing newer and against beta23, runs the update copy against a bad checksum, a setup that refuses the Yuri's Revenge folder, and a good download, then checks the install. It then updates beta23 to a beta24 by patch, using the packager's own file list code, and to a beta25 whose patch has a file that fails the list, which falls back to the setup. It starts no game and shows no dialog. It writes only under a temporary folder.
 
 - `launcher_net_e2e.ps1` (ctest `launcher_net_e2e`) runs the real download and feed code and the update copy against a local Python server (`launcher_net_server.py`, loopback `http://` accepted only with `OPENYR_TEST_LOOPBACK_HTTP=1`) that cuts a download, stalls past the idle timeout, ignores `Range`, redirects to another host name, resets connections, answers 503, 403 and 404, and always ends short. It checks the retry counts, the range requests, the error wording and the `Network:` lines in the log. It skips (exit 77) without Python 3 and takes about three minutes. `LauncherTests` covers the error mapping, which failures are retried, the resume decision and the redirect rules.
 
 - `tests/autotest/update-panel-menu.txt` gives the title menu inline release text through the `ui updatecheck <build> <feed>` step, and checks the log lines for an offer, no offer and a missing feed, with a screenshot of the panel and the Later button. It does not press Update.
 
-- `LauncherContentTests` (ctest `launchercontent`) and `launcher_content_e2e.ps1` (ctest `launcher_content_e2e`) cover the content window's logic and switches; see [INSTALLER.md](INSTALLER.md).
+- `LauncherContentTests` (ctest `launchercontent`) and `launcher_content_e2e.ps1` (ctest `launcher_content_e2e`) cover the game files window's logic and switches; see [INSTALLER.md](INSTALLER.md).
 
-The picker window, the question dialog, a running game, the Update button and the progress window are not covered by these tests. Check them by hand when the launcher or the panel changes.
+The question dialog, a running game, the Update button and the progress window are not covered by these tests. Check them by hand when the launcher or the panel changes.
 
 ## Open questions
 

@@ -1528,14 +1528,45 @@ class RecordingModsServiceClass : public UIModsServiceClass
 	public:
 		std::vector<std::string> Saved;
 		bool Writable = true;
-		bool Asked = true;
-		std::vector<bool> SavedAsk;
 
 		virtual bool Save(std::string const & list) override { Saved.push_back(list); return(Writable); }
-		virtual bool Ask_For_Mod(void) override { return(Asked); }
-		virtual bool Save_Ask_For_Mod(bool ask) override { SavedAsk.push_back(ask); return(Writable); }
 		virtual std::string File_Name(void) override { return("D:\\Users\\Player\\RA2MD.INI"); }
 		virtual bool Open_Content(void) override { ContentOpened++; return(ContentWorks); }
+
+		virtual std::vector<ModChoiceType> Found(void) override { return(OnDisk); }
+		virtual std::vector<ModOfferType> Offers(void) override { return(Known); }
+		virtual bool Open_Page(std::string const & id) override { Pages.push_back(id); return(true); }
+		virtual std::string Pick_Source(bool folder) override { PickedFolder = folder; return(Picked); }
+		virtual ModSourceType Identify_Source(std::string const & path, std::string const & preferred) override { Preferred = preferred; ModSourceType source = Source; source.Path = path; return(source); }
+		virtual bool Install_From(std::string const & path, std::string const &) override { Installs.push_back(path); Install.Busy = true; return(true); }
+		virtual bool Install_Download(std::string const & id) override { Installs.push_back("download " + id); Install.Busy = true; return(true); }
+		virtual void Cancel_Install(void) override { Cancels++; }
+		virtual ModInstallStateType Install_State(void) override { return(Install); }
+		virtual bool Take_Install_Result(ModInstallResultType & result) override
+		{
+			if (Install.Busy || !Ended) {
+				return(false);
+			}
+			Ended = false;
+			result = Outcome;
+			return(true);
+		}
+
+		// Ends the running install with this result.
+		void End_Install(ModInstallResultType const & result) { Install = ModInstallStateType(); Outcome = result; Ended = true; }
+
+		std::vector<ModChoiceType> OnDisk;
+		std::vector<ModOfferType> Known;
+		std::vector<std::string> Pages;
+		std::vector<std::string> Installs;
+		std::string Picked;
+		std::string Preferred;
+		bool PickedFolder = false;
+		ModSourceType Source;
+		ModInstallStateType Install;
+		ModInstallResultType Outcome;
+		bool Ended = false;
+		int Cancels = 0;
 
 		int ContentOpened = 0;
 		bool ContentWorks = true;
@@ -1576,6 +1607,20 @@ std::vector<std::string> Mod_Row_Names(UIModsState const & state)
 		names.push_back(row.Name);
 	}
 	return(names);
+}
+
+
+ModOfferType Offer_Fixture(char const * id, char const * name, bool installed)
+{
+	ModOfferType offer;
+	offer.Id = id;
+	offer.Name = name;
+	offer.Description = std::string(name) + " is a big mod.";
+	offer.Folder = id;
+	offer.Note = "Not installed. Get it from its page.";
+	offer.Installed = installed;
+	offer.HasPage = true;
+	return(offer);
 }
 
 
@@ -1658,35 +1703,6 @@ void Test_Mods_Presenter(void)
 
 	{
 		RecordingModsServiceClass service;
-		service.Asked = false;
-		UIModsPresenterClass presenter(service, Mods_Fixture());
-		Check(!presenter.State.AskForMod, "the launcher check box starts as the settings have it");
-		Drive(presenter, "ask");
-		Check(presenter.State.AskForMod && service.SavedAsk.empty(), "clicking it changes the choice only");
-		Drive(presenter, "ok");
-		Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && !presenter.Saved && service.Saved.empty() && service.SavedAsk == std::vector<bool>{ true }, "OK saves the launcher setting alone, which needs no restart");
-	}
-
-	{
-		RecordingModsServiceClass service;
-		UIModsPresenterClass presenter(service, Mods_Fixture());
-		Drive(presenter, "ask");
-		Drive(presenter, "ask");
-		Drive(presenter, "ok");
-		Check(service.SavedAsk.empty() && service.Saved.empty(), "turning the check box back saves nothing");
-	}
-
-	{
-		RecordingModsServiceClass service;
-		service.Writable = false;
-		UIModsPresenterClass presenter(service, Mods_Fixture());
-		Drive(presenter, "ask");
-		Drive(presenter, "ok");
-		Check(!presenter.Result.has_value() && presenter.State.Problem, "a launcher setting that cannot be saved keeps the screen open");
-	}
-
-	{
-		RecordingModsServiceClass service;
 		UIModsPresenterClass presenter(service, ModChoiceClass());
 		Check(presenter.State.Rows.empty() && presenter.State.Selected == 0 && !presenter.State.CanToggle && presenter.State.Description.empty(), "with no mods the screen lists nothing and selects nothing");
 		Drive(presenter, "toggle", 0);
@@ -1699,13 +1715,113 @@ void Test_Mods_Presenter(void)
 		RecordingModsServiceClass service;
 		UIModsPresenterClass presenter(service, Mods_Fixture());
 		Drive(presenter, "content");
-		Check(service.ContentOpened == 1 && presenter.State.ContentOpened && !presenter.Result.has_value() && presenter.State.Status.find("after a restart") != std::string::npos, "Get mods and game content starts the launcher, keeps the screen open and says a restart is needed");
+		Check(service.ContentOpened == 1 && !presenter.Result.has_value() && presenter.State.Status.find("window is open") != std::string::npos, "Game files starts the launcher and keeps the screen open");
 		Drive(presenter, "toggle", presenter.State.Selected);
-		Check(!presenter.State.ContentOpened, "the note goes with the next action");
+		Check(presenter.State.Status.find("window is open") == std::string::npos, "the note goes with the next action");
 		service.ContentWorks = false;
 		Drive(presenter, "content");
-		Check(presenter.State.ContentFailed && presenter.State.Status.find("could not start") != std::string::npos, "a launcher that cannot start is reported");
+		Check(presenter.State.Problem && presenter.State.Status.find("could not start") != std::string::npos, "a launcher that cannot start is reported");
 	}
+}
+
+
+void Test_Mods_Install(void)
+{
+	RecordingModsServiceClass service;
+	service.Known = { Offer_Fixture("HighTech", "High Tech", true), Offer_Fixture("MentalOmega", "Mental Omega", false) };
+	service.Known[0].Update = true;
+	UIModsPresenterClass presenter(service, Mods_Fixture());
+	UIModsState const & state = presenter.State;
+
+	Check(state.Rows.size() == 6 && state.Rows[0].Note == "update available", "a known mod with a newer version says so on its row");
+	Check(state.Rows.size() == 6 && state.Rows[5].Name == "Mental Omega" && state.Rows[5].Note == "not installed" && state.Rows[5].Missing && state.Rows[5].Id < 0 && state.Rows[5].Key == "get-MentalOmega", "a known mod that is not installed comes last");
+	Check(state.CanGet && state.GetCaption == "Open page...", "a mod with an update offers its page");
+
+	int const missing = state.Rows[5].Id;
+	Drive(presenter, "select", missing);
+	Check(state.Selected == missing && !state.CanToggle && !state.CanRaise && !state.CanLower && state.CanGet, "a mod that is not installed can be selected and got, and not turned on");
+	Check(state.Description == "Mental Omega is a big mod." && state.Status == "Not installed. Get it from its page.", "its description and how to get it show");
+	Drive(presenter, "toggle", missing);
+	Check(presenter.Choice.List() == "HighTech,Gone", "toggling it changes nothing");
+
+	Drive(presenter, "get");
+	Check(service.Pages == std::vector<std::string>{ "MentalOmega" } && service.Installs.empty() && state.Status.find("browser") != std::string::npos, "getting a mod with no download opens its page and says what comes next");
+
+	Drive(presenter, "fromzip");
+	Check(service.Installs.empty() && !state.Installing && !service.PickedFolder, "a cancelled file dialog does nothing");
+
+	service.Picked = "D:\\Downloads\\readme.zip";
+	service.Source.Error = "That does not look like a mod.";
+	Drive(presenter, "fromzip");
+	Check(service.Installs.empty() && state.Problem && state.Status == "That does not look like a mod.", "a file that is not a mod is refused with the reason");
+
+	service.Picked = "D:\\Downloads\\mo.zip";
+	service.Source = ModSourceType();
+	service.Source.Name = "Mental Omega";
+	Drive(presenter, "fromfolder");
+	Check(service.PickedFolder && service.Preferred == "MentalOmega" && service.Installs == std::vector<std::string>{ "D:\\Downloads\\mo.zip" } && state.Installing, "a mod installs at once, with the selected mod as the one to look for");
+
+	Drive(presenter, "fromzip");
+	Check(service.Installs.size() == 1, "a second install does not start while one runs");
+	service.Install.Stage = "Unpacking Mental Omega";
+	service.Install.Percent = 40;
+	presenter.Refresh();
+	Check(state.Installing && state.InstallPercent == 40 && state.InstallText == "Unpacking Mental Omega (40%)", "the progress shows");
+	Drive(presenter, "stop");
+	Check(service.Cancels == 1 && state.Installing, "Stop asks the install to end and waits for it");
+
+	ModInstallResultType result;
+	result.Name = "Mental Omega";
+	result.Folder = "MentalOmega";
+	result.Result = ModInstallResultType::CANCELLED;
+	service.End_Install(result);
+	presenter.Refresh();
+	Check(!state.Installing && state.Selected == missing && state.Status.find("cancelled") != std::string::npos && !state.Problem, "a cancelled install leaves the list as it was");
+
+	Drive(presenter, "toggle", state.Rows[4].Id);
+	std::string const list = presenter.Choice.List();
+	Drive(presenter, "select", missing);
+	Drive(presenter, "fromzip");
+	result.Result = ModInstallResultType::DONE;
+	service.Known[1].Installed = true;
+	service.OnDisk = { Mod_Fixture("HighTech", "High Tech", "Adds a laser tank."), Mod_Fixture("MentalOmega", "Mental Omega", "The mod.") };
+	service.End_Install(result);
+	presenter.Refresh();
+	ModChoiceType const * const installed = presenter.Choice.Find(state.Selected);
+	Check(installed != nullptr && installed->Entry == "MentalOmega" && state.CanToggle && state.ToggleCaption == "Turn On" && state.Rows.size() == 6, "the installed mod is listed once, selected and ready to turn on");
+	Check(presenter.Choice.List() == list && presenter.Choice.Is_Changed(), "the changes made before stay");
+	Check(state.Status.find("Turn it on") != std::string::npos, "and the screen says what to do next");
+
+	service.Source.Replaces = true;
+	Drive(presenter, "fromzip");
+	Check(state.Asking && service.Installs.size() == 2 && state.Status.find("Replace it") != std::string::npos, "a mod that is installed is not replaced without asking");
+	Drive(presenter, "keep");
+	Check(!state.Asking && service.Installs.size() == 2, "Keep leaves it");
+	Drive(presenter, "replace");
+	Check(service.Installs.size() == 2, "Replace without a question does nothing");
+	Drive(presenter, "fromzip");
+	Drive(presenter, "replace");
+	Check(!state.Asking && service.Installs.size() == 3 && state.Installing, "Replace installs it");
+
+	result.Result = ModInstallResultType::FAILED;
+	result.Error = "The disk is full.";
+	service.End_Install(result);
+	presenter.Refresh();
+	Check(state.Problem && state.Status == "Mental Omega was not installed. The disk is full.", "a failed install gives the reason");
+
+	service.Known[1].Installed = false;
+	service.Known[1].CanDownload = true;
+	UIModsPresenterClass downloads(service, Mods_Fixture());
+	Drive(downloads, "select", -2);
+	Check(downloads.State.GetCaption == "Download", "a mod with a download offers it");
+	Drive(downloads, "get");
+	Check(service.Installs.back() == "download MentalOmega" && downloads.State.Installing, "and it starts at once");
+
+	UIModsPresenterClass again(service, Mods_Fixture());
+	Check(again.State.Installing, "a page opened while a mod installs shows it");
+	service.End_Install(result);
+	again.Refresh();
+	Check(!again.State.Installing, "and takes its result");
 }
 
 
@@ -3986,7 +4102,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 
 		// The Advanced rows are skipped while the fold is closed.
 		char const * const order[] = {
-			"graphics-quality", "advanced", "perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "live-menu-background", "original-game-font", "glyph-fallback", "filter", "integer-scaling", "framerate", "stretch", "modern-interface", "sidebar-rows", "sidebar-opacity", "classic-menus",
+			"graphics-quality", "advanced", "perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "live-menu-background", "original-game-font", "glyph-fallback", "filter", "integer-scaling", "framerate", "stretch", "modern-interface", "sidebar-rows", "sidebar-opacity",
 			"bitmap-font", "hdr", "highlights", "paper-white", "peak-brightness", "brightness", "gamma", "renderer",
 			"footer-reset", "footer-cancel", "footer-ok"
 		};
@@ -9471,6 +9587,7 @@ int main(void)
 	Test_Keyboard_Refusals();
 	Test_Keyboard_Reset_Notice();
 	Test_Mods_Presenter();
+	Test_Mods_Install();
 	Test_Settings_Tabs_Presenter();
 	Test_Settings_Host();
 	Test_Declared_Pages_Presenter();

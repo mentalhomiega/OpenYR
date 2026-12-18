@@ -18,10 +18,10 @@ Run `OpenYR-beta<N>-Setup.exe`, the file in the package you were sent. It:
 2. Installs OpenYR to `C:\Games\OpenYR` (an existing install under `%LOCALAPPDATA%\Programs\OpenYR` is updated where it is). You can choose another folder; Program Files is refused. No administrator rights are needed.
 3. Makes a desktop shortcut, if you keep the box ticked, and a Start Menu entry, and lists OpenYR under Apps & Features.
 
-Start **OpenYR** from the desktop or the Start Menu. The shortcut starts `OpenYR.exe`, a small launcher that lets you pick a mod and then starts the game. OpenYR is 64-bit only, so it needs 64-bit Windows.
+Start **OpenYR** from the desktop or the Start Menu. The shortcut starts `OpenYR.exe`, a small launcher that starts the game. You choose mods in the game, under Options > Mods. OpenYR is 64-bit only, so it needs 64-bit Windows.
 
 - **Your files:** your Yuri's Revenge folder is not changed. Settings and saves are in the `user` folder inside the OpenYR folder, and the settings file is `user\RA2MD.INI`. Running a newer setup over an install keeps them.
-- **Content window:** if a required Yuri's Revenge file is missing, the launcher opens a window that lists the game packages, the places on this PC that hold your files (Steam, the EA app, the First Decade, discs, or a folder you choose) and the community mods. It copies what is missing from your own copy and never downloads game files. The mod picker's Content button opens it again. Mods go in the `Mods` folder of the OpenYR folder.
+- **Content window:** if a required Yuri's Revenge file is missing, the launcher opens a window that lists the game packages, the places on this PC that hold your files (Steam, the EA app, the First Decade, discs, or a folder you choose). It copies what is missing from your own copy and never downloads game files. The Start Menu entry "OpenYR game files" opens it again.
 - **Updates:** the game offers a newer beta in a panel at the top right of the title menus. Press Update to install it; it downloads only the files that changed. Later hides the panel until the next start. Updates keep your settings and saves. To turn the check off, add `[Update]` with `Check=no` to `OPENTS.INI` in the OpenYR folder.
 - **Removing it:** use Apps & Features. The uninstaller asks whether to delete your settings and saves, and keeps them unless you say so.
 
@@ -32,7 +32,7 @@ Start **OpenYR** from the desktop or the Start Menu. The shortcut starts `OpenYR
 Press Options in the main menu. The tabs are Game, Display, Graphics, Interface, Audio, Keyboard, Accessibility, Performance and Mods.
 
 - **Zoom** the map with the mouse wheel. By default it zooms out as far as the original game shows at 2560x1440. Graphics > "Zoom out to a 4K view" allows the 3840x2160 view, which is the furthest any setting goes. Debug mode lifts the limit in a single-player game.
-- **Menu style:** Graphics > "Classic menu art" switches between the new look and Yuri's Revenge's original menu screens. Graphics > "Modern in-game interface" switches the in-game sidebar.
+- **In-game sidebar:** Graphics > "Modern in-game interface" switches between the new sidebar and the original one. The original menu screens are hidden until they are reworked.
 - **Smooth movement:** Graphics > "Motion smoothing" draws extra pictures between game frames so units glide. "Off" draws one picture for each game frame, as the original does. Gameplay is the same either way.
 - **4K screens:** the sidebar, command bar and tooltips are drawn larger on tall screens (2x at 2160p) while the map keeps full detail. Display > "UI scale" changes it.
 - **Counters:** Game > "Show power and harvester counters" (off by default) shows the power surplus and the harvesters at work beside the credits.
@@ -45,7 +45,7 @@ Press Options in the main menu. The tabs are Game, Display, Graphics, Interface,
 - **Glyph fallback:** Graphics > "Glyph fallback" (on by default, applies at the next start) draws characters the game font lacks, such as Chinese, Japanese, Korean, Cyrillic and Greek, from a font installed on your computer instead of as question marks. A mod can force it for every player.
 - **Keys:** Keyboard picks the Classic scheme (Yuri's Revenge's keys) or the Modern one, and rebinds any command.
 - **Experimental builds:** the update panel also offers a build marked "(experimental)" that is still going through our full test run. Press Later to stay on your build, or set `OfferExperimental=no` under `[Update]` in `OPENTS.INI` to stop these offers.
-- **Mods:** put a mod in `Mods\<name>\` in the OpenYR folder (a `Mods` folder inside your Yuri's Revenge folder is searched too, and the OpenYR folder wins), then turn it on in Options > Mods and restart. Many keys that Ares and Phobos add for mods such as Mental Omega are read; they do nothing in stock data. A mod can name its own music archive and its own base files.
+- **Mods:** put a mod in `Mods\<name>\` in the OpenYR folder (a `Mods` folder inside your Yuri's Revenge folder is searched too, and the OpenYR folder wins), or install it from Options > Mods, then turn it on there and restart. Many keys that Ares and Phobos add for mods such as Mental Omega are read; they do nothing in stock data. A mod can name its own music archive and its own base files.
 
 ## Jump straight to a campaign mission
 

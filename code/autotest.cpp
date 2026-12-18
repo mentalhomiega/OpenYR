@@ -265,7 +265,7 @@ static std::string AutoTest_Folder_Of(char const * filename)
 }
 
 // A path that a step reads from disk: a relative one is taken from the script's folder, a rooted one is kept as written.
-static std::string AutoTest_Input_Path(std::string const & path)
+std::string AutoTest_Input_Path(std::string const & path)
 {
 	std::filesystem::path const given(path);
 	if (AutoTest_Script_Folder.empty() || given.has_root_name() || given.has_root_directory()) {
