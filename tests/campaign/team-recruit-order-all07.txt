@@ -1,0 +1,18 @@
+; Scripted teams take a player's ships and the move order is dropped (Allied 7, ALL07T). The mission creates 'Aegis Flashers' (the two Aegis Cruisers) at frame 150 and a carrier team at frame 375 for the player's house. A team that has just reached full strength regroups (TeamClass::Update 0x6E9140 into the regroup at 0x6EB870): a member near the team's centre gets Guard and loses its destination (Assign_Mission Guard, SetDestination NULL), as in gamemd. TeamClass::Can_Add (0x6EA610) accepts a ship that is on a Move order, since the mission test reads the current mission and Move is recruitable.
+; The expected lines: before frame 150 the Aegis have the Move order to 100,203 (nav 100,203); at 156 both are Guard (or Move with nav -1,-1 until the queued Guard takes) with no destination; the carriers keep their order until frame 375 and lose it by 390. A fresh order after the team forms (frame 200, 400) is kept, because the team is gone or the order frees the member (EventClass::Execute 0x4C6CB0 calls LiberateMember).
+; Run: scripts/run_autotest.ps1 -Script tests/campaign/team-recruit-order-all07.txt -Campaign -Map ALL07T.MAP -Mods tests/autotest/ra2-campaigns -Width 800 -Height 600 -Seconds 60 -Filter "AUTOTEST +(sprung|where AEGIS|where CARRIER)|Exception"
+0 requirera2
+ui briefing
+1 triggerlog 1
+100 move AEGIS 100 203
+100 move CARRIER 100 203
+149 where AEGIS
+149 where CARRIER
+156 where AEGIS
+156 where CARRIER
+200 move AEGIS 100 203
+210 where AEGIS
+374 where CARRIER
+390 where CARRIER
+400 move CARRIER 100 203
+410 where CARRIER

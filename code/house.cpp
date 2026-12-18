@@ -3113,7 +3113,7 @@ ProdFailType HouseClass::Begin_Production(RTTIType type, int id, bool resume)
 		if (who != NULL) {
 			onhold = true;
 		} else {
-			DebugString("Request to Begin_Production of '%s' was rejected. No-one can build.\n", (const char *)tech->GivenName);
+			DebugString("Frame %d: %s's request to Begin_Production of '%s' was rejected. No-one can build.\n", Frame, Class->Name(), (const char *)tech->GivenName);
 			return(PROD_CANT);
 		}
 	}
@@ -3137,7 +3137,7 @@ ProdFailType HouseClass::Begin_Production(RTTIType type, int id, bool resume)
 	*/
 	if (fptr != NULL) {
 		if (fptr->Is_Building() && type == RTTI_BUILDINGTYPE && !Rule->IsBuildingProductionQueue) {
-			DebugString("Request to Begin_Production of '%s' was rejected. Cannot queue buildings.\n", (const char *)tech->GivenName);
+			DebugString("Frame %d: %s's request to Begin_Production of '%s' was rejected. Cannot queue buildings.\n", Frame, Class->Name(), (const char *)tech->GivenName);
 			return(PROD_CANT);
 		}
 	}
@@ -3176,7 +3176,7 @@ ProdFailType HouseClass::Begin_Production(RTTIType type, int id, bool resume)
 		return(PROD_OK);
 	}
 
-	DebugString("Request to Begin_Production of '%s' was rejected. Factory was unable to create the requested object\n", (char const *)tech->GivenName);
+	DebugString("Frame %d: %s's request to Begin_Production of '%s' was rejected. Factory was unable to create the requested object\n", Frame, Class->Name(), (char const *)tech->GivenName);
 
 	if (fptr->QueuedObjects.Count() == 0 && fptr->Object == NULL) {
 		DebugString("type=%d\n", type);
@@ -7137,7 +7137,6 @@ void HouseClass::Restore_Starting_Forces(void)
 		StartingObjectType const & start = StartingObjects[index];
 		TechnoClass * object = NULL;
 
-		ScenarioInitScope scenario_init;
 		TechnoTypeClass const * type = Fetch_Techno_Type((RTTIType)start.Kind, start.Type);
 		if (type != NULL) {
 			object = static_cast<TechnoClass *>(type->Create_One_Of(this));
@@ -8000,6 +7999,32 @@ void HouseClass::Tracking_Release(TechnoClass * techno)
 	if (techno->RTTI != RTTI_INFANTRY) return;
 	if (!Is_Scored(techno)) return;
 	Count_Owned_Infantry(techno, CurInfantry);
+}
+
+
+/// <summary>
+/// Moves deployed vehicles larger than one cell, such as a Slave Miner, from each house's unit count to its structure count
+/// when the save comes from a build that counted them as units (Beta 36.3 and earlier). Other saves are left as they are.
+/// </summary>
+void HouseClass::Post_Load_Game(void)
+{
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass * house = Houses[index];
+		int structures = 0;
+		int deployed = 0;
+		for (int i = 0; i < Buildings.Count(); i++) {
+			BuildingClass const * b = Buildings[i];
+			if (b->House != house || !Is_Scored(b) || b->Considered_Vehicle()) continue;
+			structures++;
+			if (b->Class->UndeploysInto != NULL && !b->Class->IsConstructionYard) {
+				deployed++;
+			}
+		}
+		if (deployed > 0 && house->CurBuildings == structures - deployed) {
+			house->CurBuildings += deployed;
+			house->CurUnits -= deployed;
+		}
+	}
 }
 
 
@@ -10863,11 +10888,11 @@ void HouseClass::Update_Base_Edge(BuildingClass const * factory)
 /// <summary>
 /// Brings one plane of the type in from this house's map edge, or from the start cell when one is
 /// given, to carry out the mission against the target object, or the target cell without one,
-/// carrying count infantry of the type given and the cargo chain given
+/// carrying count soldiers or vehicles of the type given and the cargo chain given
 /// (HouseClass::SendParadropPlanes, 0x65E660). Returns the plane, or NULL when it cannot be placed;
 /// the cargo is then left as it was.
 /// </summary>
-AircraftClass * HouseClass::Send_Plane(AircraftTypeClass const * type, MissionType mission, Cell const & target, InfantryTypeClass const * infantry, int count, AbstractClass * target_object, FootClass * cargo, Cell const & start)
+AircraftClass * HouseClass::Send_Plane(AircraftTypeClass const * type, MissionType mission, Cell const & target, TechnoTypeClass const * passengers, int count, AbstractClass * target_object, FootClass * cargo, Cell const & start)
 {
 	Cell const cell = start != CELL_NONE ? start : Map.Calculated_Cell(Entry_Edge(), CELL_NONE, CELL_NONE, SPEED_WINGED);
 	if (type == NULL || cell == CELL_NONE) {
@@ -10898,10 +10923,10 @@ AircraftClass * HouseClass::Send_Plane(AircraftTypeClass const * type, MissionTy
 	plane->Assign_Target(target_object != NULL ? target_object : &Map[target]);
 	plane->Assign_Mission(mission);
 
-	if (infantry != NULL) {
+	if (passengers != NULL) {
 		plane->Passenger = true;
 		for (int index = 0; index < count; index++) {
-			FootClass * trooper = static_cast<FootClass *>(infantry->Create_One_Of(this));
+			FootClass * trooper = static_cast<FootClass *>(passengers->Create_One_Of(this));
 			if (trooper == NULL) {
 				break;
 			}

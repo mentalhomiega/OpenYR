@@ -1,0 +1,17 @@
+; Mental Omega Epsilon Act Two: Obsidian Sands [ESANDS]: the player's win by a scripted play.
+; Forced: kills only (all structures of the three Scorpion Cell houses die at once, with one of the player's objects as the attacker). Not forced: the Palace-destroyed chain, the three sell-out triggers, the objective and the win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script tests/autotest/mo-esands-win.txt -Mods MentalOmega -Map ESANDS.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 613 by trigger 01000129 [WIN]/3.Win.
+; ESANDS (Epsilon Act Two, Obsidian Sands): the Palace CAAZIZ (ScorpionCell House, 41,119) dying springs 01000121, which enables the sell-out triggers of ScorpionCell (246), ScorpionCellB (248) and ScorpionCellC (250). Each fires when its house has no factories and none of the listed buildings and sets a local; the three locals give 01000125 and, ten ticks later, 01000129.
+1 triggerlog 1
+2 detaillog 0
+300 killhouse ScorpionCell_House 1
+302 waittrigger 01000121 600
+304 killhouse ScorpionCellB_House 1
+306 killhouse ScorpionCellC_House 1
+314 waittrigger 01000246 900
+316 waittrigger 01000248 900
+318 waittrigger 01000250 900
+320 waittrigger 01000125 900
+322 waittrigger 01000129 900
+324 quit

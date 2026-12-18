@@ -1426,6 +1426,9 @@ IMAGE_WITHOUT_FALLBACK_READERS = frozenset({'BulletTypeClass'})
 
 
 def _section_variables(declared_in):
+    # CampaignClass::Read_INI reads its own section, or the unlisted one Stray_Section finds for it.
+    if declared_in == 'CampaignClass':
+        return {'section': section_selectors.identifier('campaign')}
     if declared_in not in IMAGE_WITHOUT_FALLBACK_READERS:
         return None
     return {

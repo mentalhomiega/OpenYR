@@ -644,12 +644,13 @@ double SuperClass::Drain_Ratio(void) const
 /// <summary>
 /// Detonates the weapon's SW.Warhead at the cell with SW.Damage, as a bullet's impact would: damage
 /// to everything in the warhead's spread, the warhead's explosion animation, and its lighting. A
-/// weapon without a warhead, or with damage of zero or less, does nothing.
+/// weapon without a warhead does nothing. Damage of zero or less still applies the warhead's attached
+/// effects, but shows no explosion animation or lighting.
 /// </summary>
 void SuperClass::Generic_Warhead(Cell const & cell) const
 {
 	SuperWeaponKeys const & keys = Class->Keys;
-	if (keys.Warhead == NULL || keys.Damage <= 0 || !Map.In_Radar(cell)) {
+	if (keys.Warhead == NULL || !Map.In_Radar(cell)) {
 		return;
 	}
 
@@ -661,11 +662,11 @@ void SuperClass::Generic_Warhead(Cell const & cell) const
 
 	Explosion_Damage(coord, keys.Damage, NULL, keys.Warhead, true, House);
 
-	AnimTypeClass const * anim = Combat_Anim(keys.Damage, keys.Warhead, Map[cell].Land_Type(), coord);
+	AnimTypeClass const * anim = keys.Damage > 0 ? Combat_Anim(keys.Damage, keys.Warhead, Map[cell].Land_Type(), coord) : NULL;
 	if (anim != NULL) {
 		new AnimClass(anim, coord, 0, 1, ShapeFlags_Type(SHAPE_ZGRAD | SHAPE_WIN_REL | SHAPE_CENTER), Get_Explosion_Z(coord));
 	}
-	if (keys.Warhead->IsBright) {
+	if (keys.Warhead->IsBright && keys.Damage > 0) {
 		Combat_Lighting(coord, keys.Damage, keys.Warhead, true, 0);
 	}
 }
@@ -859,8 +860,7 @@ void SuperClass::Hunter_Seeker_Launch(void) const
 
 /// <summary>
 /// Orders the house's EM pulse cannons to fire at the cell: the SW.MaxCount nearest powered cannons
-/// of the types EMPulse.Cannons lists (any pulse cannon when it lists none). All of them aim at the
-/// cell the house last gave an EM pulse. A house with no such cannon fires nothing.
+/// of the types Fires_From accepts. A house with no such cannon fires nothing.
 /// </summary>
 void SuperClass::EM_Pulse_Launch(Cell const & cell) const
 {
@@ -874,7 +874,7 @@ void SuperClass::EM_Pulse_Launch(Cell const & cell) const
 	std::vector<Site> sites;
 	for (int index = 0; index < Buildings.Count(); index++) {
 		BuildingClass * building = Buildings[index];
-		if (!building->IsInLimbo && building->Class->IsEMPulseCannon && building->House == House && building->Is_Powered_On() && keys.Allows_Cannon(building->Class)) {
+		if (!building->IsInLimbo && building->Class->IsEMPulseCannon && building->House == House && building->Is_Powered_On() && Class->Fires_From(building->Class)) {
 			sites.push_back({building, building->Distance(target)});
 		}
 	}
@@ -896,6 +896,8 @@ void SuperClass::EM_Pulse_Launch(Cell const & cell) const
 			}
 			continue;
 		}
+		cannon->LastSuperWeaponIndex = Class->HeapID;
+		cannon->EMPulseTarget = cell;
 		cannon->Assign_Mission(MISSION_MISSILE);
 		cannon->Commence();
 	}

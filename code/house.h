@@ -965,7 +965,7 @@ class HouseClass : public AbstractClass
 		SourceType Opposite_Base_Edge(void) const;
 		SourceType Starting_Edge(void) const;
 		void Update_Base_Edge(BuildingClass const * factory);
-		AircraftClass * Send_Plane(AircraftTypeClass const * type, MissionType mission, Cell const & target, InfantryTypeClass const * infantry = NULL, int count = 0, AbstractClass * target_object = NULL, FootClass * cargo = NULL, Cell const & start = CELL_NONE);
+		AircraftClass * Send_Plane(AircraftTypeClass const * type, MissionType mission, Cell const & target, TechnoTypeClass const * passengers = NULL, int count = 0, AbstractClass * target_object = NULL, FootClass * cargo = NULL, Cell const & start = CELL_NONE);
 		Cell Pick_Mutator_Target(void);
 		Cell Pick_Dominator_Target(void);
 		bool Flag_Attach(Cell const & cell, bool set_home = false);
@@ -1161,6 +1161,7 @@ class HouseClass : public AbstractClass
 		void Tracking_Add(TechnoClass * techno);
 		void Tracking_Absorb(TechnoClass * techno);
 		void Tracking_Release(TechnoClass * techno);
+		static void Post_Load_Game(void);
 		void Tracking_Active_Remove(TechnoClass * techno, bool bycapture);
 		void Tracking_Active_Add(TechnoClass * techno, bool bycapture);
 		void Active_Remove(TechnoClass const * techno);

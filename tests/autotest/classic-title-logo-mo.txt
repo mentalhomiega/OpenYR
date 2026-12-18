@@ -1,0 +1,11 @@
+; Classic menu style on a mod whose title picture has no art (Mental Omega) and whose menu theme brings a Logo: the logo stands
+; in the art's place, over the dark gradient, and the mod's name is not printed (`AUTOTEST shown stage-name` is 0). The logo is scaled to fit
+; the 632 by 568 dp art area and centred in it, over the dark gradient (the test logo is a yellow frame round a green block; `AUTOTEST style #stage-art decorator` names the logo).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent123 -Script src-agent123/tests/autotest/classic-title-logo-mo.txt -Menus -MenuStyle Classic -Mods MentalOmega,src-agent123/tests/autotest/menu-theme-logo-only -Settings "[Options]`nMenuTheme=Soviet" -Width 1920 -Height 1080 -Seconds 100 -Filter "Title picture|MenuTheme|AUTOTEST shown|Exception"
+ui waitfor backdrop
+ui wait 2500
+ui shown stage-name
+ui style #stage-name display
+ui style #stage-art decorator
+ui shot classic-title-logo-mo
+ui quit

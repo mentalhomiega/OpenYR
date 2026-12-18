@@ -1,0 +1,2 @@
+; House flag divergence, side B: does nothing, so its player's map stays hidden. See house-reveal-diverge-side-a.txt.
+1 log netsync side B: leaves the map alone

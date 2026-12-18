@@ -60,11 +60,12 @@ A superweapon declared [`Type=EMPulse`](/keys/type/#scope-superweapontype) fires
 - it belongs to the firing house;
 - it is on the map, not in [limbo](/glossary/#limbo);
 - its type sets [`EMPulseCannon=yes`](/keys/empulsecannon/);
+- it is of a type that fires this superweapon: one that [`EMPulse.Cannons=`](/keys/empulse.cannons/) lists or, with no list, one that grants the superweapon. Without a list, when no `EMPulseCannon=yes` type grants the superweapon, every such type fires it;
 - it is [operational](/systems/power/#defenses): not stunned, not switched off, and not idled by low power.
 
 If no structure qualifies, nothing is fired, but the superweapon's charge is still spent. [Superweapons](/systems/superweapons/#em-pulse) covers why a one-time EM pulse never launches.
 
-Each house holds one pulse target. A second launch before a cannon has fired therefore sends that cannon's shot to the new target.
+Each cannon keeps its own target. A second launch from the same cannon before it has fired sends the shot to the new target. The target is not saved: after loading a game saved between the launch and the shot, the cannon fires at the cell of the house's last EM pulse launch.
 
 Give the superweapon [`Action=EMPulse`](/keys/action/#scope-superweapontype) so the player can aim it. A click on the in-range cursor fires the first superweapon that declares `Action=EMPulse`, so two EM pulse superweapons cannot be aimed separately.
 
@@ -72,7 +73,7 @@ While the player aims an EM pulse superweapon, the cursor shows the in-range for
 
 A click on the out-of-range cursor fires the first superweapon that declares `Action=EMPulseRange`, and launches nothing if none does. The launch has no range limit of its own, so an EM pulse superweapon declared `Action=EMPulseRange` fires at any distance.
 
-The chosen cannon turns toward the target and creates the hard-coded animation `PULSBALL` at its mounting, or no animation when the rules define no animation of that name. Thirty-two frames later it fires its primary weapon at the target, and the pulse comes from that weapon's warhead. [`EMPulseWarhead`](/keys/empulsewarhead/) and [`EMPulseProjectile`](/keys/empulseprojectile/) in `[SpecialWeapons]` have no effect.
+The chosen cannon turns toward the target and creates the animation [`EMPulse.PulseBall=`](/keys/empulse.pulseball/) names at its mounting. After [`EMPulse.PulseDelay=`](/keys/empulse.pulsedelay/) frames it fires its primary weapon at the target, and the pulse comes from that weapon's warhead. [`EMPulseWarhead`](/keys/empulsewarhead/) and [`EMPulseProjectile`](/keys/empulseprojectile/) in `[SpecialWeapons]` have no effect.
 
 ### Mobile EMP vehicle
 

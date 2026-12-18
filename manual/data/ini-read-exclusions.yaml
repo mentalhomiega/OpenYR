@@ -222,7 +222,7 @@ site_exclusions:
 
   - path: code/deploymentconfig.cpp
     function: DeploymentConfigClass::Read_Mod_INI
-    keys: [Rules, RulesExpansion, Art, ArtExpansion, RA2Art, RA2Rules, RA2Eva, RA2Audio, AI, AIExpansion, Sound, SoundExpansion, Theme, ThemeExpansion, Eva, Battle, BattleExpansion, LanguageRules, LanguageRulesExpansion, MultiplayerRules, MultiplayerRulesExpansion, Tutorial, UI, Mission, MapSelect, TheaterSuffix, Keyboard, Scheme, Game, ExpandPrefix, CachePrefix, FollowMenuButtons, OriginalGameFont, GlyphFallback, SidebarOpacity]
+    keys: [Rules, RulesExpansion, Art, ArtExpansion, RA2Art, RA2Rules, RA2Eva, RA2Audio, AI, AIExpansion, Sound, SoundExpansion, Theme, ThemeExpansion, Eva, Battle, BattleExpansion, LanguageRules, LanguageRulesExpansion, MultiplayerRules, MultiplayerRulesExpansion, Tutorial, UI, Mission, MapSelect, TheaterSuffix, Keyboard, Scheme, Game, ExpandPrefix, CachePrefix, FollowMenuButtons, OriginalGameFont, GlyphFallback, SidebarOpacity, Sounds, MapFavorites, SideFill, SideFillBlur, SideFillBrightness, HiResPictures, NativeBars, NativeFlags, Progress, Presets]
     classification: excluded
     reason: Each is a setting of the deployment's own file or of a mod folder's mod.ini, documented as those formats rather than as game data.
 
@@ -231,6 +231,13 @@ site_exclusions:
     keys: [ModPicker]
     classification: excluded
     reason: A setting of the deployment's own settings file, documented on the Mods page.
+
+  - path: code/campaign.cpp
+    function: Stray_Section
+    keys: [Scenario]
+    classification: duplicate
+    canonical_key: Scenario
+    reason: A listed campaign with no section of its own is found through the Scenario setting of an unlisted one; CampaignClass::Read_INI owns the key.
 
   - path: code/session.cpp
     function: Loose_Map_Info
@@ -255,15 +262,33 @@ site_exclusions:
 
   - path: code/mods.cpp
     function: Read_Manifest
-    keys: [Name, Description, CustomMapModes, LegacyMapCode, UnplayableModes, CoopEnemiesAllied, TidyMapNames]
+    keys: [Name, Description, CustomMapModes, LegacyMapCode, UnplayableModes, CoopEnemiesAllied, TidyMapNames, JoinWrappedLines]
     classification: excluded
     reason: Each is a setting of a mod folder's own mod.ini, documented as that format rather than as game data.
 
-  - path: code/mods.cpp
-    function: Mission_List_Path
-    keys: [List]
+  - path: code/loadscreen.cpp
+    function: LoadScreenClass::Begin_Campaign
+    keys: [LSWideBkgdName, LSWideBkgdPal]
     classification: excluded
-    reason: A setting of a mod folder's own mod.ini, documented as that format rather than as game data.
+    reason: Each is a setting of a mission's section in MISSIONMD.INI, documented as that format rather than as game data.
+
+  - path: code/ui/uimodtheme.cpp
+    function: Read_Client_Colours
+    keys: [MainMenuTheme]
+    classification: excluded
+    reason: The CnCNet client's own settings file names its menu music here; a mod's menu theme reads it, and it is not authored game data.
+
+  - path: code/ui/uimodtheme.cpp
+    function: Read_Logo_Settings
+    keys: [LogoAlign, LogoOffset, LogoScale, LogoGap]
+    classification: excluded
+    reason: Each is a setting of a mod folder's own mod.ini, documented as that format rather than as game data.
+
+  - path: code/ui/uimodtheme.cpp
+    function: UI_Mod_Theme_Read
+    keys: [ClientIni, Name, Force, MenuMusic, ButtonSlice, PanelSlice]
+    classification: excluded
+    reason: Each is a setting of a mod folder's own mod.ini, documented as that format rather than as game data.
 
   - path: code/spawnerconfig.cpp
     function: SpawnerConfigClass::Read_Slots
@@ -320,13 +345,13 @@ site_exclusions:
     classification: excluded
     reason: The map a host last picked in a LAN lobby, which the lobby writes to [LAN] when a map is picked; it is remembered state, not a setting.
   - path: code/ui/screens/skirmish/uiskirmishdlg.cpp
-    function: Load_Memory
+    function: Read_Setup
     keys: [Map]
     classification: excluded
     reason: The setup the skirmish screen remembers in [Skirmish], which the screen writes when it closes; the skirmish setup page owns it, and a launch file does not use it.
 
   - path: code/ui/screens/skirmish/uiskirmishdlg.cpp
-    function: Load_Memory
+    function: Read_Setup
     keys: [Lobby]
     classification: excluded
     reason: The lobby the skirmish screen remembers in [Skirmish], which the screen writes when it closes; the skirmish setup page owns it, and a launch file does not use it.

@@ -1,0 +1,102 @@
+; A failed load must not break the loads and missions that follow it. Plays Red Alert 2 Allied 1, saves on frame 1500, aborts to the main menu on
+; frame 1800 and then, through Single Player, Load Saved Game: fails a load (ui failload: its pointer resolution is forced to fail after the load took
+; the running game down), loads the save for real, aborts to the menu, loads it a third time, aborts again, fails another load, cancels back to the main
+; menu and starts a new campaign mission. Every step after a failure needs the next Clear_Scenario to find nothing of the failed load.
+; Expected: two "FAILED! (a pointer was forced to have no owner)", two "LOADING GAME ... - Complete", a UISCRIPT frames line that shows the new mission
+; running, and no Exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/campaign/save-load-menu-failed-twice.txt -Menus -MenuStyle Modern -Mods tests/campaign/ra2-then-yr -Width 1280 -Height 720 -Seconds 600 -Settings "[MenuBattle]`nInTests=yes" -Filter "SAVING GAME|LOADING GAME|FAILED|Menu battle: |UISCRIPT (frames|click cancel)|Exception"
+0 continuelose
+1500 command QuickSave
+1800 command Options
+2100 command Options
+2400 command Options
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui press New Campaign
+ui waitfor missions
+ui wait 800
+ui choose Operation: Lone Guardian
+ui wait 800
+ui press Play
+ui waitfor more
+ui briefing
+ui waitfor abort 200
+ui wait 500
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui wait 1500
+ui waitfor stamp
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui failload
+ui press Load Saved Game
+ui waitfor files
+ui wait 800
+ui click accept
+ui wait 3000
+ui press OK
+ui wait 1500
+ui click cancel
+ui wait 3000
+ui press Single Player
+ui wait 1200
+ui press Load Saved Game
+ui waitfor files
+ui wait 800
+ui click accept
+ui waitfor abort 200
+ui wait 500
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui wait 1500
+ui waitfor stamp
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui press Load Saved Game
+ui waitfor files
+ui wait 800
+ui click accept
+ui waitfor abort 200
+ui wait 500
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui wait 1500
+ui waitfor stamp
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui failload
+ui press Load Saved Game
+ui waitfor files
+ui wait 800
+ui click accept
+ui wait 3000
+ui press OK
+ui wait 1500
+ui click cancel
+ui wait 3000
+ui press Single Player
+ui wait 1200
+ui press New Campaign
+ui waitfor missions
+ui wait 800
+ui choose Operation: Lone Guardian
+ui wait 800
+ui press Play
+ui waitfor more
+ui briefing
+ui wait 3000
+ui frames
+ui wait 20000
+ui frames
+ui quit

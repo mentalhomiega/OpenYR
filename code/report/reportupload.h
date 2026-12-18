@@ -154,6 +154,13 @@ bool Report_Queue(std::filesystem::path const & pending, std::string const & id,
 // The ids waiting in the folder, oldest first: each has both its files.
 std::vector<std::string> Report_Pending_Ids(std::filesystem::path const & pending);
 
+// Moves a report that cannot be sent from the waiting folder to the kept folder as <id>.zip, so that the player can
+// still hand it over. When the move fails the report stays in the waiting folder.
+bool Report_Keep_Unsent(std::filesystem::path const & pending, std::filesystem::path const & kept, std::string const & id);
+
+// Adds a file to the list unless it is already there, or is not one a report takes. Returns whether it was added.
+bool Report_Add_File(std::vector<ReportFileType> & files, std::filesystem::path const & path);
+
 // Removes a report from the waiting folder, with its count of failed starts.
 void Report_Remove_Pending(std::filesystem::path const & pending, std::string const & id);
 

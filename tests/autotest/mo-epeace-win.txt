@@ -1,0 +1,14 @@
+; Mental Omega Epsilon A1 Peacekeeper [EPEACE]: the player's win by a scripted play.
+; Forced: the two sniper towers and the dogs beside the Grand Tech killed, and an engineer placed at 93,37 inside the wall ring. Not forced: the entry trigger 01000238 and the win chain.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-epeace-win.txt -Mods MentalOmega -Map EPEACE.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 2525 by trigger 01000313 [Finale]8:Win.
+; EPEACE (Epsilon 5, Peacekeeper): FORCED: the two sniper towers and the dogs beside the GATECH are killed and an engineer is placed at 93,37 inside the wall ring (cell 93,38 is a wall) (the starting Yuri Prime is stuck behind the US gate at 118,172, see ENGINE-LEADS.md). The entry (tag ENTERED_BY) and the win chain run for real.
+1 triggerlog 1
+2 detaillog 0
+1600 kill GASNPR
+1601 kill ADOG
+1610 grantunit SENGINEER 93 37
+1700 capture SENGINEER 93 34
+1702 waittrigger 01000238 2000
+1704 waittrigger 01000313 12000
+1706 quit

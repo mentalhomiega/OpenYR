@@ -555,6 +555,69 @@ void Test_Move_Folder_Locked(void)
 }
 
 
+// A cancel during the unpack of a chosen zip or folder stops it, keeps the installed mod and removes the staging.
+void Test_Install_From_File_Cancel(void)
+{
+	fs::path const root = Fresh("fromfilecancel");
+	content::PlacesType const places = Places_For(root / "game");
+	content::ModType mod;
+	mod.Id = L"Gedo";
+	mod.Name = L"Gedo";
+	mod.Folder = L"GedoMod";
+	fs::path const target = root / "game" / "Mods" / "GedoMod";
+	Write(target / "keep.txt", "keep");
+
+	Write(root / "z.zip", Make_Zip({{"mod.ini", "[Mod]\nName=G\n"}, {"a.txt", "a"}, {"b.txt", "b"}}));
+	std::atomic<int> polls{0};
+	content::InstallOptionsType options;
+	options.Cancelled = [&polls]() { return ++polls > 2; };
+	std::wstring error;
+	Check(content::Install_Mod_From_Path(mod, places, (root / "z.zip").wstring(), options, error) == content::ResultType::Cancelled, "a cancel while unpacking a zip ends the install as cancelled");
+	Check(fs::exists(target / "keep.txt") && !fs::exists(target / "a.txt"), "a cancelled install keeps the installed mod");
+	Check(!fs::exists(root / "game" / "Mods" / content::DownloadFolder), "a cancelled install leaves no staging");
+
+	Write(root / "src" / "mod.ini", "[Mod]\nName=F\n");
+	Write(root / "src" / "d.txt", "data");
+	polls = 0;
+	Check(content::Install_Mod_From_Path(mod, places, (root / "src").wstring(), options, error) == content::ResultType::Cancelled, "a cancel while copying a folder ends the install as cancelled");
+	Check(fs::exists(target / "keep.txt") && !fs::exists(root / "game" / "Mods" / content::DownloadFolder), "a cancelled folder install keeps the mod and leaves no staging");
+
+	fs::remove_all(root);
+}
+
+
+// Staging left by a killed install is cleaned up and an old mod folder set aside by it is put back.
+void Test_Recover_Mod_Installs(void)
+{
+	fs::path const root = Fresh("recovermods");
+	content::PlacesType const places = Places_For(root / "game");
+	content::DataType data;
+	content::ModType mod;
+	mod.Id = L"Gedo";
+	mod.Name = L"Gedo";
+	mod.Folder = L"GedoMod";
+	data.Mods.push_back(mod);
+
+	fs::path const stage = root / "game" / "Mods" / content::DownloadFolder;
+	Check(!content::Recover_Mod_Installs(data, places), "nothing to recover without a staging folder");
+
+	Write(stage / "Gedo_file" / "old" / "mod.ini", "[Mod]\nName=Old\n");
+	Write(stage / "Gedo_file" / "unpack" / "half.bin", "half");
+	Check(content::Recover_Mod_Installs(data, places), "a killed install is found");
+	Check(Read(root / "game" / "Mods" / "GedoMod" / "mod.ini") == "[Mod]\nName=Old\n", "the old mod folder is put back when the mod folder is gone");
+	Check(!fs::exists(stage), "the staging of a file install is removed");
+
+	Write(stage / "Gedo" / "package.part", "partial");
+	Write(stage / "Gedo" / "unpack" / "half.bin", "half");
+	Write(stage / "Gedo" / "old" / "mod.ini", "[Mod]\nName=Older\n");
+	Check(content::Recover_Mod_Installs(data, places), "a killed download install is found");
+	Check(Read(root / "game" / "Mods" / "GedoMod" / "mod.ini") == "[Mod]\nName=Old\n", "an old folder does not replace a mod folder that is there");
+	Check(fs::exists(stage / "Gedo" / "package.part") && !fs::exists(stage / "Gedo" / "unpack") && !fs::exists(stage / "Gedo" / "old"), "the partial download is kept and the half unpack is removed");
+
+	fs::remove_all(root);
+}
+
+
 // The install log report: packed in the game's report format, with the end of the log shown before anything is sent.
 void Test_Install_Report(void)
 {
@@ -639,25 +702,49 @@ void Test_Install_Official_Archive(void)
 	fs::path const mo_target = root / "game" / "Mods" / "MentalOmega";
 	fs::path const gedo_target = root / "game" / "Mods" / "GedoEdition";
 
-	Write(root / "mo.zip", Make_Zip({{"THEMEMO.MIX", "t"}, {"expandmo94.mix", "e"}, {"INI/MentalOmegaMaps.ini", "m"}}));
+	Write(root / "mo.zip", Make_Zip({{"THEMEMO.MIX", "t"}, {"expandmo95.mix", "e"}, {"INI/MentalOmegaMaps.ini", "m"}, {"Resources/GameOptions.ini", "o"}}));
 	Check(content::Install_Mod_From_Path(*mo, places, (root / "mo.zip").wstring(), options, error) == content::ResultType::Done, "a Mental Omega zip with no mod.ini installs");
 	std::string const written = Read(mo_target / "mod.ini");
 	Check(written.find("[Mod]\r\nName=Mental Omega\r\n") == 0 && written.find("Rules=RULESMO.INI") != std::string::npos && written.find("Theme=THEMEMO.MIX") != std::string::npos && fs::exists(mo_target / "INI" / "MentalOmegaMaps.ini"), "its mod.ini is written from the data file beside the files");
 
 	fs::remove_all(root / "game" / "Mods");
-	Write(root / "nested.zip", Make_Zip({{"Mental Omega 3.3.6/Mod/ThemeMO.mix", "t"}, {"Mental Omega 3.3.6/Mod/Resources/a.txt", "r"}, {"Mental Omega 3.3.6/Client/client.dll", "c"}}));
-	Check(content::Install_Mod_From_Path(*mo, places, (root / "nested.zip").wstring(), options, error) == content::ResultType::Done && fs::exists(mo_target / "mod.ini") && fs::exists(mo_target / "Resources" / "a.txt") && !fs::exists(mo_target / "client.dll"), "a nested archive installs from the folder that holds the marker file");
+	Write(root / "nested.zip", Make_Zip({{"Mental Omega 3.3.6/Mod/ThemeMO.mix", "t"}, {"Mental Omega 3.3.6/Mod/EXPANDMO94.MIX", "e"}, {"Mental Omega 3.3.6/Mod/INI/MentalOmegaMaps.ini", "m"}, {"Mental Omega 3.3.6/Mod/Resources/GameOptions.ini", "r"}, {"Mental Omega 3.3.6/Client/client.dll", "c"}}));
+	Check(content::Install_Mod_From_Path(*mo, places, (root / "nested.zip").wstring(), options, error) == content::ResultType::Done && fs::exists(mo_target / "mod.ini") && fs::exists(mo_target / "Resources" / "GameOptions.ini") && !fs::exists(mo_target / "client.dll"), "a nested archive installs from the folder that holds the marker file");
 
-	Write(root / "gedo.zip", Make_Zip({{"Gedo/GedoRules.ini", "r"}, {"Gedo/rulesmo.ini", "r"}, {"Gedo/a.map", "m"}}));
+	Write(root / "gedo.zip", Make_Zip({{"Gedo/GedoRules.ini", "r"}, {"Gedo/GedoArt.ini", "r"}, {"Gedo/GedoSound.ini", "r"}, {"Gedo/rulesmo.ini", "r"}, {"Gedo/2PHardSurvival.map", "m"}}));
 	Check(content::Install_Mod_From_Path(*gedo, places, (root / "gedo.zip").wstring(), options, error) == content::ResultType::Done, "a Gedo zip with no mod.ini installs");
-	Check(Read(gedo_target / "mod.ini").find("Name=Mental Omega Gedo Edition") != std::string::npos && fs::exists(gedo_target / "a.map") && Read(gedo_target / "mod.ini").find("Theme=THEMEMO.MIX") == std::string::npos, "the Gedo mod.ini is its own");
+	Check(Read(gedo_target / "mod.ini").find("Name=Mental Omega Gedo Edition") != std::string::npos && fs::exists(gedo_target / "2PHardSurvival.map") && Read(gedo_target / "mod.ini").find("Theme=THEMEMO.MIX") == std::string::npos, "the Gedo mod.ini is its own");
 
 	Write(gedo_target / "keep.txt", "keep");
 	Write(root / "other.zip", Make_Zip({{"readme.txt", "hi"}}));
 	Check(content::Install_Mod_From_Path(*gedo, places, (root / "other.zip").wstring(), options, error) == content::ResultType::Failed && error.find(L"GedoRules.ini") != std::wstring::npos && fs::exists(gedo_target / "keep.txt"), "an archive that is not recognised is refused naming the expected files");
 
-	Write(root / "own.zip", Make_Zip({{"THEMEMO.MIX", "t"}, {"mod.ini", "[Mod]\r\nName=Own\r\n"}}));
+	Write(root / "own.zip", Make_Zip({{"THEMEMO.MIX", "t"}, {"expandmo95.mix", "e"}, {"INI/MentalOmegaMaps.ini", "m"}, {"Resources/GameOptions.ini", "o"}, {"mod.ini", "[Mod]\r\nName=Own\r\n"}}));
 	Check(content::Install_Mod_From_Path(*mo, places, (root / "own.zip").wstring(), options, error) == content::ResultType::Done && Read(mo_target / "mod.ini") == "[Mod]\r\nName=Own\r\n", "an archive that has its own mod.ini keeps it");
+
+	// A player's own Mental Omega folder: the mod's files sit among a mission pack, client files, saves and screenshots.
+	fs::remove_all(root / "game" / "Mods");
+	fs::path const mine = root / "mine";
+	for (char const * name : {"THEMEMO.MIX", "EXPANDMO94.MIX", "expandmo95.mix", "INI/MentalOmegaMaps.ini", "Resources/GameOptions.ini", "actionreaction.map", "RULESMO.INI",
+		"Rynderack/rynderack1.map", "rynderack2.map", "expandmd01.mix", "Rynderack.mix", "Client/client.dll", "Saves/save1.sav", "Screenshots/shot.png", "gamemd.exe", "notes.txt", "INI/Rynderack.ini", "MapsMO/Standard/zzz.map", "MapsMO/Standard/zzz.png", "Resources/110pxbtn.png", "Resources/Binaries/ClientCore.dll", "mapsmo03.mix", "MOVIES01.MIX", "Mods/true/x.txt"}) {
+		Write(mine / name, "x");
+	}
+	Check(content::Install_Mod_From_Path(*mo, places, mine.wstring(), options, error) == content::ResultType::Done, "a player's Mental Omega folder installs");
+	bool const wanted = fs::exists(mo_target / "THEMEMO.MIX") && fs::exists(mo_target / "expandmo95.mix") && fs::exists(mo_target / "expandmo95.mix") && fs::exists(mo_target / "INI" / "MentalOmegaMaps.ini")
+		&& fs::exists(mo_target / "Resources" / "GameOptions.ini") && fs::exists(mo_target / "actionreaction.map") && fs::exists(mo_target / "RULESMO.INI") && fs::exists(mo_target / "mod.ini") && fs::exists(mo_target / "zzz.map") && !fs::exists(mo_target / "MapsMO") && !fs::exists(mo_target / "zzz.png") && fs::exists(mo_target / "Resources" / "110pxbtn.png") && fs::exists(mo_target / "mapsmo03.mix");
+	bool const unwanted = fs::exists(mo_target / "Rynderack") || fs::exists(mo_target / "rynderack2.map") || fs::exists(mo_target / "expandmd01.mix") || fs::exists(mo_target / "Rynderack.mix")
+		|| fs::exists(mo_target / "Client") || fs::exists(mo_target / "Saves") || fs::exists(mo_target / "Screenshots") || fs::exists(mo_target / "gamemd.exe") || fs::exists(mo_target / "notes.txt")
+		|| fs::exists(mo_target / "Client") || fs::exists(mo_target / "Resources" / "Binaries") || fs::exists(mo_target / "MOVIES01.MIX") || fs::exists(mo_target / "Mods");
+	Check(wanted && !unwanted, "only the Mental Omega files of a player's folder are installed, not the mission pack or other files");
+
+	// The same filter applies to an archive of that folder.
+	Write(root / "mine.zip", Make_Zip({{"THEMEMO.MIX", "t"}, {"expandmo95.mix", "e"}, {"INI/MentalOmegaMaps.ini", "m"}, {"Resources/GameOptions.ini", "o"}, {"rynderack2.map", "x"}, {"Client/client.dll", "c"}}));
+	Check(content::Install_Mod_From_Path(*mo, places, (root / "mine.zip").wstring(), options, error) == content::ResultType::Done && fs::exists(mo_target / "THEMEMO.MIX") && !fs::exists(mo_target / "rynderack2.map") && !fs::exists(mo_target / "Client"), "an archive is filtered the same way");
+
+	// Missing required files are named and the installed copy stays.
+	Write(mo_target / "keep.txt", "keep");
+	Write(root / "thin.zip", Make_Zip({{"THEMEMO.MIX", "t"}, {"expandmo95.mix", "e"}, {"rynderack2.map", "x"}}));
+	Check(content::Install_Mod_From_Path(*mo, places, (root / "thin.zip").wstring(), options, error) == content::ResultType::Failed && error.find(L"GameOptions.ini") != std::wstring::npos && error.find(L"MentalOmegaMaps.ini") != std::wstring::npos && fs::exists(mo_target / "keep.txt"), "an install missing required files names them and keeps the installed mod");
 
 	fs::remove_all(root);
 }
@@ -800,6 +887,8 @@ int main()
 	Test_Zip();
 	Test_Install();
 	Test_Install_From_File();
+	Test_Install_From_File_Cancel();
+	Test_Recover_Mod_Installs();
 	Test_Install_Report();
 	Test_Install_Official_Archive();
 	Test_Move_Folder_Locked();

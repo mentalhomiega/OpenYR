@@ -16,14 +16,18 @@
 #include "globals.h"
 #include "goptions.h"
 #include "house.h"
+#include "ipxmgr.h"
 #include "language/language.h"
 #include "loaddlg.h"
 #include "nettiming.h"
 #include "options.h"
+#include "playerdisplay.h"
 #include "queue.h"
 #include "savemgr.h"
 #include "scenario.h"
 #include "session.h"
+#include "stimer.h"
+#include "ui/screens/colorpick/uicolorpick.h"
 #include "ui/screens/gameopt/uigameopt.h"
 #include "ui/uienginehost.h"
 #include "ui/uishell.h"
@@ -31,10 +35,66 @@
 
 #include <cstdio>
 #include <cstring>
+#include <string>
 
 
 namespace
 {
+
+std::string Player_Status(HouseClass const & house)
+{
+	if (house.IsDefeated) {
+		return("Defeated");
+	}
+	if (house.Is_Watching()) {
+		return("Watching");
+	}
+	if (&house == PlayerPtr) {
+		return("You");
+	}
+	int const index = Ipx.Connection_Index(house.HeapID);
+	if (index == ConnManClass::CONNECTION_NONE) {
+		return("Not connected");
+	}
+	int const milliseconds = (int)Ipx.Avg_Response_Time(index) * TIMER_TICK_MILLISECONDS;
+	return(milliseconds > 0 ? std::to_string(milliseconds) + " ms" : std::string("-"));
+}
+
+
+void Read_Players(UIGameOptionsState & state)
+{
+	state.Players.clear();
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass const * const house = Houses[index];
+		if (house != NULL && house->IsHuman) {
+			state.Players.push_back({Session.Shown_Name(house), Player_Status(*house), "background-color: " + UI_Color_CSS(House_Display_RGB(house))});
+		}
+	}
+}
+
+
+void Read_Connection(UIGameOptionsState & state)
+{
+	if (!state.Internet) {
+		return;
+	}
+
+	NetTiming::TimingSettings const settings = Session.Network_Quality_Settings();
+	NetTiming::ConnectionQuality const quality = NetTiming::Connection_Quality_For_Settings(settings);
+	unsigned int const rung = (settings.FrameSendRate >= NetTiming::MINIMUM_TIMING_RUNG
+		&& settings.FrameSendRate <= NetTiming::MAXIMUM_TIMING_RUNG)
+		? settings.FrameSendRate : NetTiming::MAXIMUM_TIMING_RUNG;
+
+	state.ConnectionLowest = (int)NetTiming::MINIMUM_TIMING_RUNG;
+	state.ConnectionHighest = (int)NetTiming::MAXIMUM_TIMING_RUNG;
+	state.Connection = (int)(NetTiming::MINIMUM_TIMING_RUNG + NetTiming::MAXIMUM_TIMING_RUNG - rung);
+
+	char label[64];
+	std::snprintf(label, sizeof(label), Fetch_String(TXT_CONNECTION_QUALITY_RUNG),
+		Fetch_String(Network_Quality_Text_ID(quality)));
+	state.ConnectionName = label;
+}
+
 
 class UIGameOptionsEngineServiceClass : public UIGameOptionsServiceClass
 {
@@ -42,6 +102,12 @@ class UIGameOptionsEngineServiceClass : public UIGameOptionsServiceClass
 		virtual void Read(UIGameOptionsState & state) override
 		{
 			UI_Game_Options_State(state);
+		}
+
+		virtual void Read_Match(UIGameOptionsState & state) override
+		{
+			Read_Players(state);
+			Read_Connection(state);
 		}
 
 		virtual void Save(void) override
@@ -78,9 +144,13 @@ void UI_Game_Options_State(UIGameOptionsState & state)
 		state.DeleteEnabled = present;
 		state.BriefingEnabled = (Session.Type != GAME_SKIRMISH);
 	} else {
+		state.AbortCaption = "Leave Match";
+		state.ResumeCaption = "Resume Match";
 		state.SaveEnabled = SaveManager.Is_Multiplayer_Saving_Allowed();
 		state.LoadEnabled = SaveManager.Multiplayer_Load_Is_Allowed()
 			&& MultiplayerLoadOptionsClass().Files_Present();
+		Read_Players(state);
+		Read_Connection(state);
 	}
 
 	if (!state.Internet) {
@@ -91,21 +161,6 @@ void UI_Game_Options_State(UIGameOptionsState & state)
 		state.SpeedNames.push_back(Fetch_String(GameSpeedNames[index]));
 	}
 	state.Speed = OptionsClass::Slider_From_Speed(Options.GameSpeed);
-
-	NetTiming::TimingSettings const settings = Session.Network_Quality_Settings();
-	NetTiming::ConnectionQuality const quality = NetTiming::Connection_Quality_For_Settings(settings);
-	unsigned int const rung = (settings.FrameSendRate >= NetTiming::MINIMUM_TIMING_RUNG
-		&& settings.FrameSendRate <= NetTiming::MAXIMUM_TIMING_RUNG)
-		? settings.FrameSendRate : NetTiming::MAXIMUM_TIMING_RUNG;
-
-	state.ConnectionLowest = (int)NetTiming::MINIMUM_TIMING_RUNG;
-	state.ConnectionHighest = (int)NetTiming::MAXIMUM_TIMING_RUNG;
-	state.Connection = (int)(NetTiming::MINIMUM_TIMING_RUNG + NetTiming::MAXIMUM_TIMING_RUNG - rung);
-
-	char label[64];
-	std::snprintf(label, sizeof(label), Fetch_String(TXT_CONNECTION_QUALITY_RUNG),
-		Fetch_String(Network_Quality_Text_ID(quality)));
-	state.ConnectionName = label;
 }
 
 

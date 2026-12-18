@@ -997,7 +997,7 @@ void JumpjetLocomotionClass::Process_Descent(void)
 	// A deploying unit whose landing is blocked or on water tries only the cells around it, and cancels the deploy when none fits.
 	if (stop && deploy_landing) {
 		UnitClass * unit = static_cast<UnitClass *>(LinkedTo);
-		Cell const landing = unit->Nearby_Landing_Cell(false);
+		Cell const landing = unit->Nearby_Landing_Cell();
 		if (landing != CELL_NONE) {
 			Move_To(Map[landing].Center_Coord());
 		} else {

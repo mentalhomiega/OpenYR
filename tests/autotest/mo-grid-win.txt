@@ -1,0 +1,242 @@
+; Mental Omega Allied Special Op: Gridlock (AGRID): the chain to the win is short: entering both Rocket Control Units (YARCON at 118,212 and 124,212, tags 607 and 614) sets locals 83 and 84, trigger 533 enables 539, then 374 (Objective 2 Complete), 461 and the win 469 nine seconds later; the missile-timer triggers only add a loss when it runs out. Forced: two engineers granted next to the units (the army starts 170 cells north in the Epsilon area) and ordered in with capture, the PsiCorps, Latin, PC2 and PC3 units killed every 10 frames and their YAGGUN, YARAIL, YARIFTAI, YAPSIS, NACLON and YAHADE structures killed (a player fights through that base).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent104 -Script tests/autotest/mo-grid-win.txt -Mods MentalOmega -Map AGRID.MAP -Campaign -Width 640 -Height 480 -Seconds 90 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+1 triggerlog 1
+150 killhouse PsiCorps 2
+150 killhouse Latin 2
+150 killhouse PC2 2
+150 killhouse PC3 2
+150 kill YAGGUN
+150 kill YARAIL
+150 kill YARIFTAI
+150 kill YAPSIS
+150 kill NACLON
+150 kill YAHADE
+160 killhouse PsiCorps 2
+160 killhouse Latin 2
+160 killhouse PC2 2
+160 killhouse PC3 2
+170 killhouse PsiCorps 2
+170 killhouse Latin 2
+170 killhouse PC2 2
+170 killhouse PC3 2
+180 killhouse PsiCorps 2
+180 killhouse Latin 2
+180 killhouse PC2 2
+180 killhouse PC3 2
+190 killhouse PsiCorps 2
+190 killhouse Latin 2
+190 killhouse PC2 2
+190 killhouse PC3 2
+200 killhouse PsiCorps 2
+200 killhouse Latin 2
+200 killhouse PC2 2
+200 killhouse PC3 2
+200 grantunit ENGINEER 119 209
+200 grantunit ENGINEER 123 209
+220 killhouse PsiCorps 2
+220 killhouse Latin 2
+220 killhouse PC2 2
+220 killhouse PC3 2
+230 killhouse PsiCorps 2
+230 killhouse Latin 2
+230 killhouse PC2 2
+230 killhouse PC3 2
+240 killhouse PsiCorps 2
+240 killhouse Latin 2
+240 killhouse PC2 2
+240 killhouse PC3 2
+250 killhouse PsiCorps 2
+250 killhouse Latin 2
+250 killhouse PC2 2
+250 killhouse PC3 2
+250 kill YAGGUN
+250 kill YARAIL
+250 kill YARIFTAI
+250 kill YAPSIS
+250 kill NACLON
+250 kill YAHADE
+260 killhouse PsiCorps 2
+260 killhouse Latin 2
+260 killhouse PC2 2
+260 killhouse PC3 2
+270 killhouse PsiCorps 2
+270 killhouse Latin 2
+270 killhouse PC2 2
+270 killhouse PC3 2
+280 killhouse PsiCorps 2
+280 killhouse Latin 2
+280 killhouse PC2 2
+280 killhouse PC3 2
+290 killhouse PsiCorps 2
+290 killhouse Latin 2
+290 killhouse PC2 2
+290 killhouse PC3 2
+300 capture ENGINEER 118 212 1
+300 killhouse PsiCorps 2
+300 killhouse Latin 2
+300 killhouse PC2 2
+300 killhouse PC3 2
+301 capture ENGINEER 124 212 1
+310 killhouse PsiCorps 2
+310 killhouse Latin 2
+310 killhouse PC2 2
+310 killhouse PC3 2
+320 killhouse PsiCorps 2
+320 killhouse Latin 2
+320 killhouse PC2 2
+320 killhouse PC3 2
+330 killhouse PsiCorps 2
+330 killhouse Latin 2
+330 killhouse PC2 2
+330 killhouse PC3 2
+340 killhouse PsiCorps 2
+340 killhouse Latin 2
+340 killhouse PC2 2
+340 killhouse PC3 2
+350 killhouse PsiCorps 2
+350 killhouse Latin 2
+350 killhouse PC2 2
+350 killhouse PC3 2
+350 kill YAGGUN
+350 kill YARAIL
+350 kill YARIFTAI
+350 kill YAPSIS
+350 kill NACLON
+350 kill YAHADE
+360 killhouse PsiCorps 2
+360 killhouse Latin 2
+360 killhouse PC2 2
+360 killhouse PC3 2
+370 killhouse PsiCorps 2
+370 killhouse Latin 2
+370 killhouse PC2 2
+370 killhouse PC3 2
+380 killhouse PsiCorps 2
+380 killhouse Latin 2
+380 killhouse PC2 2
+380 killhouse PC3 2
+390 killhouse PsiCorps 2
+390 killhouse Latin 2
+390 killhouse PC2 2
+390 killhouse PC3 2
+400 killhouse PsiCorps 2
+400 killhouse Latin 2
+400 killhouse PC2 2
+400 killhouse PC3 2
+410 killhouse PsiCorps 2
+410 killhouse Latin 2
+410 killhouse PC2 2
+410 killhouse PC3 2
+420 killhouse PsiCorps 2
+420 killhouse Latin 2
+420 killhouse PC2 2
+420 killhouse PC3 2
+430 killhouse PsiCorps 2
+430 killhouse Latin 2
+430 killhouse PC2 2
+430 killhouse PC3 2
+440 killhouse PsiCorps 2
+440 killhouse Latin 2
+440 killhouse PC2 2
+440 killhouse PC3 2
+450 killhouse PsiCorps 2
+450 killhouse Latin 2
+450 killhouse PC2 2
+450 killhouse PC3 2
+460 killhouse PsiCorps 2
+460 killhouse Latin 2
+460 killhouse PC2 2
+460 killhouse PC3 2
+470 killhouse PsiCorps 2
+470 killhouse Latin 2
+470 killhouse PC2 2
+470 killhouse PC3 2
+480 killhouse PsiCorps 2
+480 killhouse Latin 2
+480 killhouse PC2 2
+480 killhouse PC3 2
+490 killhouse PsiCorps 2
+490 killhouse Latin 2
+490 killhouse PC2 2
+490 killhouse PC3 2
+500 killhouse PsiCorps 2
+500 killhouse Latin 2
+500 killhouse PC2 2
+500 killhouse PC3 2
+510 killhouse PsiCorps 2
+510 killhouse Latin 2
+510 killhouse PC2 2
+510 killhouse PC3 2
+520 killhouse PsiCorps 2
+520 killhouse Latin 2
+520 killhouse PC2 2
+520 killhouse PC3 2
+530 killhouse PsiCorps 2
+530 killhouse Latin 2
+530 killhouse PC2 2
+530 killhouse PC3 2
+540 killhouse PsiCorps 2
+540 killhouse Latin 2
+540 killhouse PC2 2
+540 killhouse PC3 2
+550 killhouse PsiCorps 2
+550 killhouse Latin 2
+550 killhouse PC2 2
+550 killhouse PC3 2
+560 killhouse PsiCorps 2
+560 killhouse Latin 2
+560 killhouse PC2 2
+560 killhouse PC3 2
+570 killhouse PsiCorps 2
+570 killhouse Latin 2
+570 killhouse PC2 2
+570 killhouse PC3 2
+580 killhouse PsiCorps 2
+580 killhouse Latin 2
+580 killhouse PC2 2
+580 killhouse PC3 2
+590 killhouse PsiCorps 2
+590 killhouse Latin 2
+590 killhouse PC2 2
+590 killhouse PC3 2
+600 killhouse PsiCorps 2
+600 killhouse Latin 2
+600 killhouse PC2 2
+600 killhouse PC3 2
+610 killhouse PsiCorps 2
+610 killhouse Latin 2
+610 killhouse PC2 2
+610 killhouse PC3 2
+620 killhouse PsiCorps 2
+620 killhouse Latin 2
+620 killhouse PC2 2
+620 killhouse PC3 2
+630 killhouse PsiCorps 2
+630 killhouse Latin 2
+630 killhouse PC2 2
+630 killhouse PC3 2
+640 killhouse PsiCorps 2
+640 killhouse Latin 2
+640 killhouse PC2 2
+640 killhouse PC3 2
+650 killhouse PsiCorps 2
+650 killhouse Latin 2
+650 killhouse PC2 2
+650 killhouse PC3 2
+660 killhouse PsiCorps 2
+660 killhouse Latin 2
+660 killhouse PC2 2
+660 killhouse PC3 2
+670 killhouse PsiCorps 2
+670 killhouse Latin 2
+670 killhouse PC2 2
+670 killhouse PC3 2
+680 killhouse PsiCorps 2
+680 killhouse Latin 2
+680 killhouse PC2 2
+680 killhouse PC3 2
+690 killhouse PsiCorps 2
+690 killhouse Latin 2
+690 killhouse PC2 2
+690 killhouse PC3 2
+1200 quit

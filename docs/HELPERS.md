@@ -94,6 +94,7 @@ needs them.
 | `Add_To_Palette(palette, red, green, blue)` | `scheme.h` | Adds an amount to every entry of a palette, each gun held at 255. |
 | `Tinted_Drawer(drawer, red, green, blue)` | `custompalette.h` | A cached copy of a plain drawer with colours added to its palette; the drawer's palette is recorded with `Remember_Drawer_Palette`. |
 | `Cameo_Palette_Drawer(filename)` | `custompalette.h` | The drawer for a sidebar cameo's palette file (Ares `CameoPalette`, `SidebarPalette`), or `CameoDrawer` for an empty name or a missing file. |
+| `Line_Pixel_Count(x0, y0, x1, y1)`, `Line_Pixel(..., index, x, y)`, `Line_Strip(..., strip)` | `linestrip.h` | The pixels `XSurface::Draw_Line` plots for a sloped line, by place in plot order, and the parallelogram whose rasterised pixels are a run of them. Use them before walking a line's pixels again outside the line drawer. |
 | `Gpu_Blit_Order(blits, width, height)` | `gpuorder.h` | The order to draw rectangles in so that those of one state follow each other and none moves across one it touches. Use it before adding another way to group the draws of a GPU pass. |
 | `Bytes_Equal(a, b, count)`, `Bytes_Are_Zero(values, count)`, `Bytes_Are_All(values, count, value)` | `tilediff.h` | Compare a run of bytes with another, with zero or with one value 64 and 16 bytes at a time. Use them for picture and plane rows, where the inlined `std::memcmp` of the 32-bit build compares 4 bytes at a time. |
 | `GpuDrawObjectScope(object, part)`, `DrawKey_Check_Is_On()`, `DrawKey_Set_Check(enabled)` | `gpudraw.h`, `drawkey.h` | Marks what the map pass records in a scope as one draw of an object, for the draw key check, which compares it with the object's draw in the pass before ([GPU_MAP.md](GPU_MAP.md#draw-keys)). Wrap any new place that draws an object of the object layers. |
@@ -194,7 +195,8 @@ fixed-point class.
 | `Map_Cell_Index(cell)`, `Map_Cell_Count()` | `astar.h` | Flat index of a cell and the cell total. |
 | `Follow_Path(cell, count, path)` | `astar.h` | The cell reached by following a move list. Tunnel moves are followed to their far mouth. |
 | `Planned_Place_Coord(place, coord)` | `planning.h` | The map position of a planned order's place, on the ground or bridge deck for a cell, where the planning overlay draws its node. False when the place names nothing. |
-| `UnitClass::Nearby_Landing_Cell(include_own)` | `unit.h` | A land cell a flying vehicle can come down on: its own cell when asked, then the eight around it; `CELL_NONE` when none fits. |
+| `UnitClass::Unload_Speed()` | `unit.h` | The speed type that decides which cells passengers unload onto: foot, or the first passenger's own for an AmphibiousUnload transport. |
+| `UnitClass::Nearby_Landing_Cell()` | `unit.h` | A land cell a flying vehicle can come down on among the eight around it; `CELL_NONE` when none fits. |
 | `Scen->Get_Waypoint_Cell(n)`, `Scen->Is_Valid_Waypoint(n)`, `Scen->Placed_Waypoints()` | `scenario.h` | A map waypoint's cell (`CELL_NONE` when not placed, for any number, including those past 701 that Phobos maps place), and the placed numbers in ascending order. Walk `Placed_Waypoints()`, not `0` to `WAYPT_COUNT`. |
 | `Waypoint_To_Name(n)`, `Waypoint_From_Name(text)` | `waypoint.h` | Between a waypoint number and its letter label (`A`, `AA`, `AAA` for 702). |
 | `Spawn_House_Waypoint(name)`, `Spawn_House_Waypoint(house, house_type_count)` | `spawnhouse.h` | Start waypoint 0 to 7 of a `Spawn1`..`Spawn8` house, or -1. A number 50 to 57 is a house type, not a position, when that many types exist. |
@@ -476,7 +478,7 @@ a default and returns it when the section or entry is missing.
 | `AircraftClass::Airstrike_Caller()` | `aircraft.h` | The object whose airstrike the plane flies in, or NULL when it is in none. |
 | `Original_Game_Font_In_Force()`, `Original_Game_Font_Forced()`, `Read_Game_Font(image, source)` | `gamefont.h` | Whether the original game font is wanted (a mod's `[Display] OriginalGameFont=` force, else the player's option), whether a mod forces it, and the `GAME.FNT` image from the base game's archives or from the first archive that has it. |
 | `Glyph_Fallback_In_Force()`, `Glyph_Fallback_Forced()`, `Make_Glyph_Fallback(height)` | `gamefont.h` | Whether missing game font characters are drawn from a system font (a mod's `[Display] GlyphFallback=` force, else the player's option), whether a mod forces it, and the glyph cache the fonts share. |
-| `Keep_Movies_Playing_In_Background()` | `movies.h` | Whether a movie plays on while the window is out of focus: only the `[AudioVisual] KeepMoviesPlaying=yes` force rules set; off by default, so a movie pauses. |
+| `Keep_Movies_Playing_In_Background()` | `movies.h` | Whether a movie plays on while the window is out of focus: the `[AudioVisual] KeepMoviesPlaying` force, else the player's option. |
 | `Show_Airstrike_Recharge_Cue()` | `techno.h` | Whether the player sees the airstrike recharge cue: the `[AudioVisual] AirstrikeRechargeCue` force, else the player's option. |
 | `Opposite_Difficulty(d)`, `Computer_Difficulty_Name(d)` | `diff.hh` | The computer difficulty paired with a human one, and its lobby name. |
 | `Key_Bits(shift, ctrl, alt)`, `Key_Bits_From_Window(mods)` | `keyboard.h` | The `WWKEY_*_BIT` modifier bits. |

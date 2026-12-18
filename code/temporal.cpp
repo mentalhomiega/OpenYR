@@ -122,7 +122,7 @@ void TemporalClass::Fire(TechnoClass * target)
 			WarpRemaining = (int)(((1.0 - factor) * target->TClass->MaxStrength + factor * target->Strength) * 10.0);
 		}
 		if (AutoTest_Active()) {
-			DebugString("AUTOTEST warp start %s strength %d warp %d\n", target->TClass->Name(), target->Strength, WarpRemaining);
+			DebugString("AUTOTEST warp start %s strength %d warp %d by %s\n", target->TClass->Name(), target->Strength, WarpRemaining, Owner->TClass->Name());
 		}
 		bool const malicious = fired == nullptr || fired->WarheadPtr == nullptr || fired->WarheadPtr->IsMalicious;
 		if (malicious && target->RTTI == RTTI_UNIT && ((UnitClass *)target)->Class->IsToHarvest && target->House == PlayerPtr) {

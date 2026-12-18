@@ -1,0 +1,14 @@
+; Mental Omega Allied Special Op: Digital Demon (ADEMON). The scientist the map sends (SSRV, Europeans) walks to 24,108 and waits. Ordered at 2600 to 99,33 next to the first assembly (a cell the
+; entergrid check reaches), it walks to 36,94 and stops on Guard: the route search fails five times inside its corridor and gamemd then gives up (docs: PathUnrestrictedFallback, the route search's retries).
+; At 3300 the key PathUnrestrictedFallback is switched on and the order repeated: the scientist then passes 36,94 and is at 51,90 or further by 3600, still on a Move mission. Watched through SOLDIER lines at 3280 to 3310 and 3600 to 3610.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-demon-path-stall.txt -Mods MentalOmega -Map ADEMON.MAP -Campaign -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "AUTOTEST SOLDIER frame (329[0-9]|36[0-9]{2}) |AUTOTEST rule|Exception|AUTOTEST quit"
+1 triggerlog 1
+2600 forceshield SSRV 5000
+2600 move SSRV 99 33
+3280 soldierwatch SSRV
+3300 rule PathUnrestrictedFallback 1
+3300 move SSRV 99 33
+3310 soldierwatch -
+3590 soldierwatch SSRV
+3610 soldierwatch -
+3700 quit

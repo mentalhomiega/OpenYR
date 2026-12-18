@@ -1011,6 +1011,7 @@ class TechnoClass :	public RadioClass,
 		void Credit_Let_Go_Kill(ObjectClass * victim, bool fallback_to_self);
 		void Release_Warp(void);
 		void Powered_Unit_AI(void);
+		void Stop_And_Guard(void);
 		bool Has_Operator(void) const;
 		void Spring_Kill_Events(bool credited);
 		void Spring_Destroyed_By_House(TechnoClass * source, HouseClass const * house);
@@ -1185,6 +1186,7 @@ class TechnoClass :	public RadioClass,
 		void Start_Turret_Recoil(void);
 		void Turret_Recoil_AI(void);
 		bool Is_Iron_Curtained(void) const {return(IronCurtainTimer > 0);}
+		void Attach_Warhead_Effects_To_Self(WarheadTypeClass const * warhead);
 		virtual void Iron_Curtain(int duration, HouseClass * source, bool force_shield);
 		bool Is_Immune_To_Iron_Curtain(bool force_shield) const;
 		bool Uses_No_Ammo_Weapon(void) const;

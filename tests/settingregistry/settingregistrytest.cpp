@@ -280,8 +280,10 @@ struct Old_Gpu
 	int ZoomOutView = ZOOM_OUT_VIEW_ORIGINAL;
 	bool AirstrikeRechargeCue = true;
 	bool BlockedPlacementCross = true;
+	bool LiveMenuBackground = true;
 	bool OriginalGameFont = true;
 	bool GlyphFallback = true;
+	bool KeepMoviesPlaying = false;
 	bool ShowDefenceRange = true;
 	bool CombatSelectionFirst = true;
 	bool FlatPlacementGrid = true;
@@ -336,8 +338,10 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.ZoomOutView = Enum_From_Name(ZoomOut_Names, name, ZOOM_OUT_VIEW_ORIGINAL);
 	old.AirstrikeRechargeCue = ini.Get_Bool("Options", "AirstrikeRechargeCue", old.AirstrikeRechargeCue);
 	old.BlockedPlacementCross = ini.Get_Bool("Options", "BlockedPlacementCross", old.BlockedPlacementCross);
+	old.LiveMenuBackground = ini.Get_Bool("Options", "LiveMenuBackground", old.LiveMenuBackground);
 	old.OriginalGameFont = ini.Get_Bool("Options", "OriginalGameFont", old.OriginalGameFont);
 	old.GlyphFallback = ini.Get_Bool("Options", "GlyphFallback", old.GlyphFallback);
+	old.KeepMoviesPlaying = ini.Get_Bool("Options", "KeepMoviesPlaying", old.KeepMoviesPlaying);
 	old.ShowDefenceRange = ini.Get_Bool("Options", "ShowDefenceRange", old.ShowDefenceRange);
 	old.CombatSelectionFirst = ini.Get_Bool("Options", "CombatSelectionFirst", old.CombatSelectionFirst);
 	old.FlatPlacementGrid = ini.Get_Bool("Options", "FlatPlacementGrid", old.FlatPlacementGrid);
@@ -389,8 +393,10 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_String("Video", "ZoomOutView", Enum_Name(ZoomOut_Names, old.ZoomOutView, "Original"));
 	ini.Put_Bool("Options", "AirstrikeRechargeCue", old.AirstrikeRechargeCue);
 	ini.Put_Bool("Options", "BlockedPlacementCross", old.BlockedPlacementCross);
+	ini.Put_Bool("Options", "LiveMenuBackground", old.LiveMenuBackground);
 	ini.Put_Bool("Options", "OriginalGameFont", old.OriginalGameFont);
 	ini.Put_Bool("Options", "GlyphFallback", old.GlyphFallback);
+	ini.Put_Bool("Options", "KeepMoviesPlaying", old.KeepMoviesPlaying);
 	ini.Put_Bool("Options", "ShowDefenceRange", old.ShowDefenceRange);
 	ini.Put_Bool("Options", "CombatSelectionFirst", old.CombatSelectionFirst);
 	ini.Put_Bool("Options", "FlatPlacementGrid", old.FlatPlacementGrid);
@@ -469,7 +475,7 @@ void Test_Real_Table(void)
 
 	std::vector<std::string> const old_order = {
 		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "GpuVoxelBatching", "GpuKeptFrames", "GpuKeptDraws", "RenderItems", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
-		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "OriginalGameFont", "GlyphFallback", "ShowDefenceRange", "CombatSelectionFirst", "FlatPlacementGrid", "SupportPowersTab", "CameoLabelPlates", "SidebarSorting", "MenuBattle", "HudFramework",
+		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "LiveMenuBackground", "OriginalGameFont", "GlyphFallback", "KeepMoviesPlaying", "ShowDefenceRange", "CombatSelectionFirst", "FlatPlacementGrid", "SupportPowersTab", "CameoLabelPlates", "SidebarSorting", "MenuBattle", "HudFramework",
 		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts", "PanelArt", "HudScale",
 		"SoundMix", "DuckEffects", "LobbySounds",
 	};
@@ -487,7 +493,7 @@ void Test_Real_Table(void)
 		"Vehicle details", "Steady vehicle placement", "Darker overlapping shadows",
 		"Diagnostics", "Performance overlay",
 		"Camera", "Zoom out to a 4K view",
-		"Interface", "Show airstrike recharge", "Original game font", "Glyph fallback",
+		"Interface", "Show airstrike recharge", "Live battlefield behind menus", "Original game font", "Glyph fallback",
 	};
 	for (std::string const & label : labels) {
 		Check(label != "Stock art" && label != "Fix stock art", "the Graphics page has no stock art row");

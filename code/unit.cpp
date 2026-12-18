@@ -192,6 +192,7 @@
 #include <cmath>
 #include <cstdint>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 char const * const UnitClass::INI_NAME = "Units";
@@ -3424,6 +3425,15 @@ void UnitClass::Unit_Draw_Shape(Point2D xdrawpoint, Rect xcliprect, int brightne
 		return;
 	}
 
+	// A type whose shape file did not load draws nothing.
+	if (shapefile == NULL) {
+		static std::unordered_set<UnitTypeClass const *> reported;
+		if (reported.insert(Class).second) {
+			DebugString("Unit %s has no shape file to draw\n", Class->Name());
+		}
+		return;
+	}
+
 	// A disguised body is drawn at facing 0 (UnitClass::DrawAsSHP, 0x73C5F0). gamemd indexes facings
 	// only at 8; 16, 32 and 64 are an OpenTS extension.
 	shapenum = (MirageType == NULL) ? Shape_Facing_Index(PrimaryFacing.Current(), Class->Facings) : 0;
@@ -4084,25 +4094,21 @@ int UnitClass::Unload_Passengers(void)
 	/// derives from RA's UNIT_TRUCK
 	switch (Status) {
 		case INITIAL_CHECK:
+			// A jump jet that has arrived and hovers still counts as under orders to move, so it is not waited for.
 			{
-				// A jump jet transport in the air lands on its own cell or one of the eight around it before it unloads, and the
-				// unload is cancelled when none of them fits (a tester's request; UnitClass::Mission_Unload, 0x73D630, has no such search).
-				JumpjetLocomotionClass const * jumpjet = Locomotor_As<JumpjetLocomotionClass const>(Locomotion.get());
-				if (jumpjet != NULL && jumpjet->Is_Stopped_Aloft()) {
-					Cell const landing = Nearby_Landing_Cell(true);
-					if (landing == CELL_NONE) {
-						Assign_Mission(MISSION_GUARD);
-						break;
-					}
-					Assign_Target(NULL);
-					if (landing != Get_Cell() || !Locomotion->Is_Moving()) {
-						Assign_Destination(&Map[landing]);
-					}
+				JumpjetLocomotionClass const * hover = Locomotor_As<JumpjetLocomotionClass const>(Locomotion.get());
+				if (Locomotion->Is_Moving() && !(hover != NULL && hover->Is_Stopped_Aloft())) {
 					return(10);
 				}
 			}
-			if (Locomotion->Is_Moving()) {
-				return(10);
+			// As UnitClass::Mission_Unload (0x73D630, status 0): a transport that stands on water with no destination goes to the
+			// nearest land cell a wheeled unit can use (MapClass::NearByLocation, up to 32 cells out) and unloads there.
+			if (NavCom == NULL && Map[Get_Cell()].Land_Type() == LAND_WATER && Ground[LAND_WATER].Cost[Unload_Speed()] == 0) {
+				Cell const shore = Map.Nearby_Location(Get_Cell(), SPEED_WHEEL, -1, MZONE_NORMAL, false, Point2D(1, 1), false, false, false, true);
+				if (shore != CELL_NONE) {
+					Assign_Destination(&Map[shore]);
+					return(10);
+				}
 			}
 			dir = Desired_Load_Dir(NULL, cell);
 			if (Cargo.How_Many() && cell != CELL_NONE) {
@@ -5619,12 +5625,7 @@ FacingType UnitClass::Desired_Load_Dir(ObjectClass * passenger, Cell & moveto) c
 			value = (passenger->Can_Enter_Cell(&Map[cellnum], face, Get_Cell_Height()) == MOVE_OK || passenger->PositionCell == cellnum) ? 128 : -128;
 		} else {
 			CellClass * cell = &Map[Cell(cellnum)];
-			// An AmphibiousUnload transport lets its first passenger's own speed type decide which cells can take it.
-			SpeedType unload_speed = SPEED_FOOT;
-			if ((Class->AmphibiousUnload != -1 ? Class->AmphibiousUnload != 0 : Rule->IsAmphibiousUnload) && Cargo.Attached_Object() != NULL && Cargo.Attached_Object()->Is_Foot()) {
-				unload_speed = ((FootClass const *)Cargo.Attached_Object())->TClass->Speed;
-			}
-			if (Ground[cell->Land_Type()].Cost[unload_speed] == 0 || cell->Flag.Occupy.Building || cell->Flag.Occupy.Vehicle || cell->Flag.Occupy.Monolith || (cell->Flag.Composite & 0x01F) == 0x01F) {
+			if (Ground[cell->Land_Type()].Cost[Unload_Speed()] == 0 || cell->Flag.Occupy.Building || cell->Flag.Occupy.Vehicle || cell->Flag.Occupy.Monolith || (cell->Flag.Composite & 0x01F) == 0x01F) {
 				value = -128;
 			} else {
 				if (cell->Cell_Techno() && !House->Is_Ally(cell->Cell_Techno())) {
@@ -6274,6 +6275,9 @@ void UnitClass::Overrun_Square(Cell const & cell, bool threaten)
 						**	Record credit for the kill(s)
 						*/
 						Sound_Effect(object->Class_Of()->CrushSound, PositionCoord);
+						if (object->Is_Techno() && TraceDamageType != NULL && static_cast<TechnoClass const *>(object)->TClass == TraceDamageType) {
+							DebugString("DAMAGETRACE frame %d %s cell %d,%d crushed by %s of %s\n", Frame, TraceDamageType->Name(), object->Get_Cell().X, object->Get_Cell().Y, Class->Name(), House->Class->Name());
+						}
 						object->Record_The_Kill(this);
 						object->Mark(MARK_UP);
 						object->Limbo();
@@ -8195,11 +8199,24 @@ int UnitClass::Simple_Deploy_AI(void)
 
 
 /// <summary>
-/// Finds a land cell a flying unit can come down on: its own cell when include_own is set, then the
+/// The speed type that decides which cells passengers can leave onto: foot, or the first passenger's own when this is an
+/// AmphibiousUnload transport.
+/// </summary>
+SpeedType UnitClass::Unload_Speed(void) const
+{
+	if ((Class->AmphibiousUnload != -1 ? Class->AmphibiousUnload != 0 : Rule->IsAmphibiousUnload) && Cargo.Attached_Object() != NULL && Cargo.Attached_Object()->Is_Foot()) {
+		return(((FootClass const *)Cargo.Attached_Object())->TClass->Speed);
+	}
+	return(SPEED_FOOT);
+}
+
+
+/// <summary>
+/// Finds a land cell a flying unit can come down on among the
 /// eight cells around it. A cell fits when it is land, not under a bridge, open to the unit and holds no other object.
 /// </summary>
 /// <returns>Cell; The landing cell, or CELL_NONE when none of those cells fits.</returns>
-Cell UnitClass::Nearby_Landing_Cell(bool include_own) const
+Cell UnitClass::Nearby_Landing_Cell(void) const
 {
 	auto const fits = [this](Cell const & cell) {
 		CellClass * cellptr = &Map[cell];
@@ -8213,9 +8230,6 @@ Cell UnitClass::Nearby_Landing_Cell(bool include_own) const
 	};
 
 	Cell const here = Get_Cell();
-	if (include_own && fits(here)) {
-		return(here);
-	}
 	for (FacingType face = FACING_N; face < FACING_COUNT; face++) {
 		Cell const cell = Adjacent_Cell(here, face);
 		if (fits(cell)) {

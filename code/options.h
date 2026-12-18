@@ -399,6 +399,9 @@ class OptionsClass {
 		// Draws stock art that the original data draws wrongly the way it was meant to look (stockartfixes.h). Read when the rules are read.
 		bool StockArtFixes;
 
+		// Keeps the battlefield drawn behind the in-game menus of a network match, which runs on under them.
+		bool LiveMenuBackground;
+
 		// Runs the graphics device on its own thread; read at startup (docs/RENDER_THREAD.md).
 		bool RenderThread;
 		bool FastestGpu;
@@ -440,6 +443,10 @@ class OptionsClass {
 		bool LobbySounds;
 		// Shows that the player's airstrike is recharging when a designator marks a target (Show_Airstrike_Recharge_Cue).
 		bool AirstrikeRechargeCue;
+
+		// Keeps a movie playing while the game window is not in focus, as a movie of a network game does in gamemd, instead of pausing it
+		// (Keep_Movies_Playing_In_Background). A mod's [AudioVisual] KeepMoviesPlaying= overrides it.
+		bool KeepMoviesPlaying;
 
 		// Draws a cross over each cell where the pending building cannot be placed, so placement does not rest on colour alone (Show_Blocked_Placement_Cross).
 		bool BlockedPlacementCross;

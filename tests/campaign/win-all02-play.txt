@@ -1,0 +1,643 @@
+; Campaign win check for Allied 2 (Yuri's Revenge), played with real orders instead of forced kills.
+; The grantunit lines stand in for the army a player would build from the MCV; every kill is a real strikeobj
+; attack by elite tanks that first drive across the map. The four Grinders go down on the way, then Yuri's bases.
+; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-all02-play.txt -Campaign -Map ALL02UMD.MAP -Width 800 -Height 600 -Seconds 600 -Uncapped -Filter "AUTOTEST +(sprung|win|game over)|Exception"
+ui briefing
+10 grantunit MTNK 150 118
+11 grantunit MTNK 152 118
+12 grantunit MTNK 154 118
+13 grantunit MTNK 156 118
+14 grantunit MTNK 158 118
+15 grantunit MTNK 160 118
+16 grantunit MTNK 162 118
+17 grantunit MTNK 164 118
+18 grantunit MTNK 166 118
+19 grantunit MTNK 168 118
+20 grantunit MTNK 170 118
+21 grantunit MTNK 172 118
+22 grantunit MTNK 174 118
+23 grantunit MTNK 150 120
+24 grantunit MTNK 152 120
+25 grantunit MTNK 154 120
+26 grantunit MTNK 156 120
+27 grantunit MTNK 158 120
+28 grantunit MTNK 160 120
+29 grantunit MTNK 162 120
+30 grantunit MTNK 164 120
+31 grantunit MTNK 166 120
+32 grantunit MTNK 168 120
+33 grantunit MTNK 170 120
+34 grantunit MTNK 172 120
+35 grantunit MTNK 174 120
+36 grantunit MTNK 150 122
+37 grantunit MTNK 152 122
+38 grantunit MTNK 154 122
+39 grantunit MTNK 156 122
+40 grantunit MTNK 158 122
+41 grantunit MTNK 160 122
+42 grantunit MTNK 162 122
+43 grantunit MTNK 164 122
+44 grantunit MTNK 166 122
+45 grantunit MTNK 168 122
+46 grantunit MTNK 170 122
+47 grantunit MTNK 172 122
+48 grantunit MTNK 174 122
+49 grantunit MTNK 150 124
+50 grantunit MTNK 152 124
+51 grantunit MTNK 154 124
+52 grantunit MTNK 156 124
+53 grantunit MTNK 158 124
+54 grantunit MTNK 160 124
+55 grantunit MTNK 162 124
+56 grantunit MTNK 164 124
+57 grantunit MTNK 166 124
+58 grantunit MTNK 168 124
+59 grantunit MTNK 170 124
+60 grantunit MTNK 172 124
+61 grantunit MTNK 174 124
+62 grantunit MTNK 150 126
+63 grantunit MTNK 152 126
+64 grantunit MTNK 154 126
+65 grantunit MTNK 156 126
+66 grantunit MTNK 158 126
+67 grantunit MTNK 160 126
+68 grantunit MTNK 162 126
+69 grantunit MTNK 164 126
+70 grantunit MGTK 166 126
+71 grantunit MGTK 168 126
+72 grantunit MGTK 170 126
+73 grantunit MGTK 172 126
+74 grantunit MGTK 174 126
+75 grantunit MGTK 150 128
+76 grantunit MGTK 152 128
+77 grantunit MGTK 154 128
+78 grantunit MGTK 156 128
+79 grantunit MGTK 158 128
+80 grantunit MGTK 160 128
+81 grantunit MGTK 162 128
+82 grantunit MGTK 164 128
+83 grantunit MGTK 166 128
+84 grantunit MGTK 168 128
+85 grantunit MGTK 170 128
+86 grantunit MGTK 172 128
+87 grantunit MGTK 174 128
+88 grantunit MGTK 150 130
+89 grantunit MGTK 152 130
+90 grantunit MGTK 154 130
+91 grantunit MGTK 156 130
+92 grantunit MGTK 158 130
+93 grantunit MGTK 160 130
+94 grantunit MGTK 162 130
+95 grantunit MGTK 164 130
+96 grantunit MGTK 166 130
+97 grantunit MGTK 168 130
+98 grantunit MGTK 170 130
+99 grantunit MGTK 172 130
+100 grantunit MGTK 174 130
+101 grantunit MGTK 150 132
+102 grantunit MGTK 152 132
+103 grantunit MGTK 154 132
+104 grantunit MGTK 156 132
+105 grantunit MGTK 158 132
+106 grantunit MGTK 160 132
+107 grantunit MGTK 162 132
+108 grantunit MGTK 164 132
+109 grantunit MGTK 166 132
+110 grantunit MGTK 168 132
+111 grantunit MGTK 170 132
+112 grantunit MGTK 172 132
+113 grantunit MGTK 174 132
+114 elite MTNK
+115 elite MGTK
+300 move MTNK 193 102
+301 move MGTK 193 102
+310 waitcell MTNK 193 102 14 3000
+320 strikeobj YAGRND 193 102 25 land MTNK
+323 strikeobj YAGRND 193 102 25 land MGTK
+420 strikeobj YAGRND 193 102 25 land MTNK
+423 strikeobj YAGRND 193 102 25 land MGTK
+520 strikeobj YAGRND 193 102 25 land MTNK
+523 strikeobj YAGRND 193 102 25 land MGTK
+620 strikeobj YAGRND 193 102 25 land MTNK
+623 strikeobj YAGRND 193 102 25 land MGTK
+720 strikeobj YAGRND 193 102 25 land MTNK
+723 strikeobj YAGRND 193 102 25 land MGTK
+820 strikeobj YAGRND 193 102 25 land MTNK
+823 strikeobj YAGRND 193 102 25 land MGTK
+920 strikeobj YAGRND 193 102 25 land MTNK
+923 strikeobj YAGRND 193 102 25 land MGTK
+1020 strikeobj YAGRND 193 102 25 land MTNK
+1023 strikeobj YAGRND 193 102 25 land MGTK
+1120 strikeobj YAGRND 193 102 25 land MTNK
+1123 strikeobj YAGRND 193 102 25 land MGTK
+1220 strikeobj YAGRND 193 102 25 land MTNK
+1223 strikeobj YAGRND 193 102 25 land MGTK
+1320 strikeobj YAGRND 193 102 25 land MTNK
+1323 strikeobj YAGRND 193 102 25 land MGTK
+1420 strikeobj YAGRND 193 102 25 land MTNK
+1423 strikeobj YAGRND 193 102 25 land MGTK
+1520 strikeobj YAGRND 193 102 25 land MTNK
+1523 strikeobj YAGRND 193 102 25 land MGTK
+1620 strikeobj YAGRND 193 102 25 land MTNK
+1623 strikeobj YAGRND 193 102 25 land MGTK
+1720 strikeobj YAGRND 193 102 25 land MTNK
+1723 strikeobj YAGRND 193 102 25 land MGTK
+1820 strikeobj YAGRND 193 102 25 land MTNK
+1823 strikeobj YAGRND 193 102 25 land MGTK
+1920 strikeobj YAGRND 193 102 25 land MTNK
+1923 strikeobj YAGRND 193 102 25 land MGTK
+2020 strikeobj YAGRND 193 102 25 land MTNK
+2023 strikeobj YAGRND 193 102 25 land MGTK
+2120 strikeobj YAGRND 193 102 25 land MTNK
+2123 strikeobj YAGRND 193 102 25 land MGTK
+2220 strikeobj YAGRND 193 102 25 land MTNK
+2223 strikeobj YAGRND 193 102 25 land MGTK
+2320 strikeobj YAGRND 193 102 25 land MTNK
+2323 strikeobj YAGRND 193 102 25 land MGTK
+2420 strikeobj YAGRND 193 102 25 land MTNK
+2423 strikeobj YAGRND 193 102 25 land MGTK
+2520 strikeobj YAGRND 193 102 25 land MTNK
+2523 strikeobj YAGRND 193 102 25 land MGTK
+2620 strikeobj YAGRND 193 102 25 land MTNK
+2623 strikeobj YAGRND 193 102 25 land MGTK
+2720 strikeobj YAGRND 193 102 25 land MTNK
+2723 strikeobj YAGRND 193 102 25 land MGTK
+2830 move MTNK 151 69
+2831 move MGTK 151 69
+2840 waitcell MTNK 151 69 14 3000
+2850 strikeobj YAGRND 151 69 25 land MTNK
+2853 strikeobj YAGRND 151 69 25 land MGTK
+2950 strikeobj YAGRND 151 69 25 land MTNK
+2953 strikeobj YAGRND 151 69 25 land MGTK
+3050 strikeobj YAGRND 151 69 25 land MTNK
+3053 strikeobj YAGRND 151 69 25 land MGTK
+3150 strikeobj YAGRND 151 69 25 land MTNK
+3153 strikeobj YAGRND 151 69 25 land MGTK
+3250 strikeobj YAGRND 151 69 25 land MTNK
+3253 strikeobj YAGRND 151 69 25 land MGTK
+3350 strikeobj YAGRND 151 69 25 land MTNK
+3353 strikeobj YAGRND 151 69 25 land MGTK
+3450 strikeobj YAGRND 151 69 25 land MTNK
+3453 strikeobj YAGRND 151 69 25 land MGTK
+3550 strikeobj YAGRND 151 69 25 land MTNK
+3553 strikeobj YAGRND 151 69 25 land MGTK
+3650 strikeobj YAGRND 151 69 25 land MTNK
+3653 strikeobj YAGRND 151 69 25 land MGTK
+3750 strikeobj YAGRND 151 69 25 land MTNK
+3753 strikeobj YAGRND 151 69 25 land MGTK
+3850 strikeobj YAGRND 151 69 25 land MTNK
+3853 strikeobj YAGRND 151 69 25 land MGTK
+3950 strikeobj YAGRND 151 69 25 land MTNK
+3953 strikeobj YAGRND 151 69 25 land MGTK
+4050 strikeobj YAGRND 151 69 25 land MTNK
+4053 strikeobj YAGRND 151 69 25 land MGTK
+4150 strikeobj YAGRND 151 69 25 land MTNK
+4153 strikeobj YAGRND 151 69 25 land MGTK
+4250 strikeobj YAGRND 151 69 25 land MTNK
+4253 strikeobj YAGRND 151 69 25 land MGTK
+4350 strikeobj YAGRND 151 69 25 land MTNK
+4353 strikeobj YAGRND 151 69 25 land MGTK
+4450 strikeobj YAGRND 151 69 25 land MTNK
+4453 strikeobj YAGRND 151 69 25 land MGTK
+4550 strikeobj YAGRND 151 69 25 land MTNK
+4553 strikeobj YAGRND 151 69 25 land MGTK
+4650 strikeobj YAGRND 151 69 25 land MTNK
+4653 strikeobj YAGRND 151 69 25 land MGTK
+4750 strikeobj YAGRND 151 69 25 land MTNK
+4753 strikeobj YAGRND 151 69 25 land MGTK
+4850 strikeobj YAGRND 151 69 25 land MTNK
+4853 strikeobj YAGRND 151 69 25 land MGTK
+4950 strikeobj YAGRND 151 69 25 land MTNK
+4953 strikeobj YAGRND 151 69 25 land MGTK
+5050 strikeobj YAGRND 151 69 25 land MTNK
+5053 strikeobj YAGRND 151 69 25 land MGTK
+5150 strikeobj YAGRND 151 69 25 land MTNK
+5153 strikeobj YAGRND 151 69 25 land MGTK
+5250 strikeobj YAGRND 151 69 25 land MTNK
+5253 strikeobj YAGRND 151 69 25 land MGTK
+5360 move MTNK 128 78
+5361 move MGTK 128 78
+5370 waitcell MTNK 128 78 14 3000
+5380 strikeobj YAGRND 128 78 25 land MTNK
+5383 strikeobj YAGRND 128 78 25 land MGTK
+5480 strikeobj YAGRND 128 78 25 land MTNK
+5483 strikeobj YAGRND 128 78 25 land MGTK
+5580 strikeobj YAGRND 128 78 25 land MTNK
+5583 strikeobj YAGRND 128 78 25 land MGTK
+5680 strikeobj YAGRND 128 78 25 land MTNK
+5683 strikeobj YAGRND 128 78 25 land MGTK
+5780 strikeobj YAGRND 128 78 25 land MTNK
+5783 strikeobj YAGRND 128 78 25 land MGTK
+5880 strikeobj YAGRND 128 78 25 land MTNK
+5883 strikeobj YAGRND 128 78 25 land MGTK
+5980 strikeobj YAGRND 128 78 25 land MTNK
+5983 strikeobj YAGRND 128 78 25 land MGTK
+6080 strikeobj YAGRND 128 78 25 land MTNK
+6083 strikeobj YAGRND 128 78 25 land MGTK
+6180 strikeobj YAGRND 128 78 25 land MTNK
+6183 strikeobj YAGRND 128 78 25 land MGTK
+6280 strikeobj YAGRND 128 78 25 land MTNK
+6283 strikeobj YAGRND 128 78 25 land MGTK
+6380 strikeobj YAGRND 128 78 25 land MTNK
+6383 strikeobj YAGRND 128 78 25 land MGTK
+6480 strikeobj YAGRND 128 78 25 land MTNK
+6483 strikeobj YAGRND 128 78 25 land MGTK
+6580 strikeobj YAGRND 128 78 25 land MTNK
+6583 strikeobj YAGRND 128 78 25 land MGTK
+6680 strikeobj YAGRND 128 78 25 land MTNK
+6683 strikeobj YAGRND 128 78 25 land MGTK
+6780 strikeobj YAGRND 128 78 25 land MTNK
+6783 strikeobj YAGRND 128 78 25 land MGTK
+6880 strikeobj YAGRND 128 78 25 land MTNK
+6883 strikeobj YAGRND 128 78 25 land MGTK
+6980 strikeobj YAGRND 128 78 25 land MTNK
+6983 strikeobj YAGRND 128 78 25 land MGTK
+7080 strikeobj YAGRND 128 78 25 land MTNK
+7083 strikeobj YAGRND 128 78 25 land MGTK
+7180 strikeobj YAGRND 128 78 25 land MTNK
+7183 strikeobj YAGRND 128 78 25 land MGTK
+7280 strikeobj YAGRND 128 78 25 land MTNK
+7283 strikeobj YAGRND 128 78 25 land MGTK
+7380 strikeobj YAGRND 128 78 25 land MTNK
+7383 strikeobj YAGRND 128 78 25 land MGTK
+7480 strikeobj YAGRND 128 78 25 land MTNK
+7483 strikeobj YAGRND 128 78 25 land MGTK
+7580 strikeobj YAGRND 128 78 25 land MTNK
+7583 strikeobj YAGRND 128 78 25 land MGTK
+7680 strikeobj YAGRND 128 78 25 land MTNK
+7683 strikeobj YAGRND 128 78 25 land MGTK
+7780 strikeobj YAGRND 128 78 25 land MTNK
+7783 strikeobj YAGRND 128 78 25 land MGTK
+7890 move MTNK 104 127
+7891 move MGTK 104 127
+7900 waitcell MTNK 104 127 14 3000
+7910 strikeobj YAGRND 104 127 25 land MTNK
+7913 strikeobj YAGRND 104 127 25 land MGTK
+8010 strikeobj YAGRND 104 127 25 land MTNK
+8013 strikeobj YAGRND 104 127 25 land MGTK
+8110 strikeobj YAGRND 104 127 25 land MTNK
+8113 strikeobj YAGRND 104 127 25 land MGTK
+8210 strikeobj YAGRND 104 127 25 land MTNK
+8213 strikeobj YAGRND 104 127 25 land MGTK
+8310 strikeobj YAGRND 104 127 25 land MTNK
+8313 strikeobj YAGRND 104 127 25 land MGTK
+8410 strikeobj YAGRND 104 127 25 land MTNK
+8413 strikeobj YAGRND 104 127 25 land MGTK
+8510 strikeobj YAGRND 104 127 25 land MTNK
+8513 strikeobj YAGRND 104 127 25 land MGTK
+8610 strikeobj YAGRND 104 127 25 land MTNK
+8613 strikeobj YAGRND 104 127 25 land MGTK
+8710 strikeobj YAGRND 104 127 25 land MTNK
+8713 strikeobj YAGRND 104 127 25 land MGTK
+8810 strikeobj YAGRND 104 127 25 land MTNK
+8813 strikeobj YAGRND 104 127 25 land MGTK
+8910 strikeobj YAGRND 104 127 25 land MTNK
+8913 strikeobj YAGRND 104 127 25 land MGTK
+9010 strikeobj YAGRND 104 127 25 land MTNK
+9013 strikeobj YAGRND 104 127 25 land MGTK
+9110 strikeobj YAGRND 104 127 25 land MTNK
+9113 strikeobj YAGRND 104 127 25 land MGTK
+9210 strikeobj YAGRND 104 127 25 land MTNK
+9213 strikeobj YAGRND 104 127 25 land MGTK
+9310 strikeobj YAGRND 104 127 25 land MTNK
+9313 strikeobj YAGRND 104 127 25 land MGTK
+9410 strikeobj YAGRND 104 127 25 land MTNK
+9413 strikeobj YAGRND 104 127 25 land MGTK
+9510 strikeobj YAGRND 104 127 25 land MTNK
+9513 strikeobj YAGRND 104 127 25 land MGTK
+9610 strikeobj YAGRND 104 127 25 land MTNK
+9613 strikeobj YAGRND 104 127 25 land MGTK
+9710 strikeobj YAGRND 104 127 25 land MTNK
+9713 strikeobj YAGRND 104 127 25 land MGTK
+9810 strikeobj YAGRND 104 127 25 land MTNK
+9813 strikeobj YAGRND 104 127 25 land MGTK
+9910 strikeobj YAGRND 104 127 25 land MTNK
+9913 strikeobj YAGRND 104 127 25 land MGTK
+10010 strikeobj YAGRND 104 127 25 land MTNK
+10013 strikeobj YAGRND 104 127 25 land MGTK
+10110 strikeobj YAGRND 104 127 25 land MTNK
+10113 strikeobj YAGRND 104 127 25 land MGTK
+10210 strikeobj YAGRND 104 127 25 land MTNK
+10213 strikeobj YAGRND 104 127 25 land MGTK
+10310 strikeobj YAGRND 104 127 25 land MTNK
+10313 strikeobj YAGRND 104 127 25 land MGTK
+10420 move MTNK 100 100
+10421 move MGTK 100 100
+10430 waitcell MTNK 100 100 14 3000
+10440 strikeobj * 100 100 40 land MTNK
+10443 strikeobj * 100 100 40 land MGTK
+10540 strikeobj * 100 100 40 land MTNK
+10543 strikeobj * 100 100 40 land MGTK
+10640 strikeobj * 100 100 40 land MTNK
+10643 strikeobj * 100 100 40 land MGTK
+10740 strikeobj * 100 100 40 land MTNK
+10743 strikeobj * 100 100 40 land MGTK
+10840 strikeobj * 100 100 40 land MTNK
+10843 strikeobj * 100 100 40 land MGTK
+10940 strikeobj * 100 100 40 land MTNK
+10943 strikeobj * 100 100 40 land MGTK
+11040 strikeobj * 100 100 40 land MTNK
+11043 strikeobj * 100 100 40 land MGTK
+11140 strikeobj * 100 100 40 land MTNK
+11143 strikeobj * 100 100 40 land MGTK
+11240 strikeobj * 100 100 40 land MTNK
+11243 strikeobj * 100 100 40 land MGTK
+11340 strikeobj * 100 100 40 land MTNK
+11343 strikeobj * 100 100 40 land MGTK
+11440 strikeobj * 100 100 40 land MTNK
+11443 strikeobj * 100 100 40 land MGTK
+11540 strikeobj * 100 100 40 land MTNK
+11543 strikeobj * 100 100 40 land MGTK
+11640 strikeobj * 100 100 40 land MTNK
+11643 strikeobj * 100 100 40 land MGTK
+11740 strikeobj * 100 100 40 land MTNK
+11743 strikeobj * 100 100 40 land MGTK
+11840 strikeobj * 100 100 40 land MTNK
+11843 strikeobj * 100 100 40 land MGTK
+11940 strikeobj * 100 100 40 land MTNK
+11943 strikeobj * 100 100 40 land MGTK
+12040 strikeobj * 100 100 40 land MTNK
+12043 strikeobj * 100 100 40 land MGTK
+12140 strikeobj * 100 100 40 land MTNK
+12143 strikeobj * 100 100 40 land MGTK
+12240 strikeobj * 100 100 40 land MTNK
+12243 strikeobj * 100 100 40 land MGTK
+12340 strikeobj * 100 100 40 land MTNK
+12343 strikeobj * 100 100 40 land MGTK
+12440 strikeobj * 100 100 40 land MTNK
+12443 strikeobj * 100 100 40 land MGTK
+12540 strikeobj * 100 100 40 land MTNK
+12543 strikeobj * 100 100 40 land MGTK
+12640 strikeobj * 100 100 40 land MTNK
+12643 strikeobj * 100 100 40 land MGTK
+12740 strikeobj * 100 100 40 land MTNK
+12743 strikeobj * 100 100 40 land MGTK
+12840 strikeobj * 100 100 40 land MTNK
+12843 strikeobj * 100 100 40 land MGTK
+12950 move MTNK 80 80
+12951 move MGTK 80 80
+12960 waitcell MTNK 80 80 14 3000
+12970 strikeobj * 80 80 40 land MTNK
+12973 strikeobj * 80 80 40 land MGTK
+13070 strikeobj * 80 80 40 land MTNK
+13073 strikeobj * 80 80 40 land MGTK
+13170 strikeobj * 80 80 40 land MTNK
+13173 strikeobj * 80 80 40 land MGTK
+13270 strikeobj * 80 80 40 land MTNK
+13273 strikeobj * 80 80 40 land MGTK
+13370 strikeobj * 80 80 40 land MTNK
+13373 strikeobj * 80 80 40 land MGTK
+13470 strikeobj * 80 80 40 land MTNK
+13473 strikeobj * 80 80 40 land MGTK
+13570 strikeobj * 80 80 40 land MTNK
+13573 strikeobj * 80 80 40 land MGTK
+13670 strikeobj * 80 80 40 land MTNK
+13673 strikeobj * 80 80 40 land MGTK
+13770 strikeobj * 80 80 40 land MTNK
+13773 strikeobj * 80 80 40 land MGTK
+13870 strikeobj * 80 80 40 land MTNK
+13873 strikeobj * 80 80 40 land MGTK
+13970 strikeobj * 80 80 40 land MTNK
+13973 strikeobj * 80 80 40 land MGTK
+14070 strikeobj * 80 80 40 land MTNK
+14073 strikeobj * 80 80 40 land MGTK
+14170 strikeobj * 80 80 40 land MTNK
+14173 strikeobj * 80 80 40 land MGTK
+14270 strikeobj * 80 80 40 land MTNK
+14273 strikeobj * 80 80 40 land MGTK
+14370 strikeobj * 80 80 40 land MTNK
+14373 strikeobj * 80 80 40 land MGTK
+14470 strikeobj * 80 80 40 land MTNK
+14473 strikeobj * 80 80 40 land MGTK
+14570 strikeobj * 80 80 40 land MTNK
+14573 strikeobj * 80 80 40 land MGTK
+14670 strikeobj * 80 80 40 land MTNK
+14673 strikeobj * 80 80 40 land MGTK
+14770 strikeobj * 80 80 40 land MTNK
+14773 strikeobj * 80 80 40 land MGTK
+14870 strikeobj * 80 80 40 land MTNK
+14873 strikeobj * 80 80 40 land MGTK
+14970 strikeobj * 80 80 40 land MTNK
+14973 strikeobj * 80 80 40 land MGTK
+15070 strikeobj * 80 80 40 land MTNK
+15073 strikeobj * 80 80 40 land MGTK
+15170 strikeobj * 80 80 40 land MTNK
+15173 strikeobj * 80 80 40 land MGTK
+15270 strikeobj * 80 80 40 land MTNK
+15273 strikeobj * 80 80 40 land MGTK
+15370 strikeobj * 80 80 40 land MTNK
+15373 strikeobj * 80 80 40 land MGTK
+15480 move MTNK 70 90
+15481 move MGTK 70 90
+15490 waitcell MTNK 70 90 14 3000
+15500 strikeobj * 70 90 40 land MTNK
+15503 strikeobj * 70 90 40 land MGTK
+15600 strikeobj * 70 90 40 land MTNK
+15603 strikeobj * 70 90 40 land MGTK
+15700 strikeobj * 70 90 40 land MTNK
+15703 strikeobj * 70 90 40 land MGTK
+15800 strikeobj * 70 90 40 land MTNK
+15803 strikeobj * 70 90 40 land MGTK
+15900 strikeobj * 70 90 40 land MTNK
+15903 strikeobj * 70 90 40 land MGTK
+16000 strikeobj * 70 90 40 land MTNK
+16003 strikeobj * 70 90 40 land MGTK
+16100 strikeobj * 70 90 40 land MTNK
+16103 strikeobj * 70 90 40 land MGTK
+16200 strikeobj * 70 90 40 land MTNK
+16203 strikeobj * 70 90 40 land MGTK
+16300 strikeobj * 70 90 40 land MTNK
+16303 strikeobj * 70 90 40 land MGTK
+16400 strikeobj * 70 90 40 land MTNK
+16403 strikeobj * 70 90 40 land MGTK
+16500 strikeobj * 70 90 40 land MTNK
+16503 strikeobj * 70 90 40 land MGTK
+16600 strikeobj * 70 90 40 land MTNK
+16603 strikeobj * 70 90 40 land MGTK
+16700 strikeobj * 70 90 40 land MTNK
+16703 strikeobj * 70 90 40 land MGTK
+16800 strikeobj * 70 90 40 land MTNK
+16803 strikeobj * 70 90 40 land MGTK
+16900 strikeobj * 70 90 40 land MTNK
+16903 strikeobj * 70 90 40 land MGTK
+17000 strikeobj * 70 90 40 land MTNK
+17003 strikeobj * 70 90 40 land MGTK
+17100 strikeobj * 70 90 40 land MTNK
+17103 strikeobj * 70 90 40 land MGTK
+17200 strikeobj * 70 90 40 land MTNK
+17203 strikeobj * 70 90 40 land MGTK
+17300 strikeobj * 70 90 40 land MTNK
+17303 strikeobj * 70 90 40 land MGTK
+17400 strikeobj * 70 90 40 land MTNK
+17403 strikeobj * 70 90 40 land MGTK
+17500 strikeobj * 70 90 40 land MTNK
+17503 strikeobj * 70 90 40 land MGTK
+17600 strikeobj * 70 90 40 land MTNK
+17603 strikeobj * 70 90 40 land MGTK
+17700 strikeobj * 70 90 40 land MTNK
+17703 strikeobj * 70 90 40 land MGTK
+17800 strikeobj * 70 90 40 land MTNK
+17803 strikeobj * 70 90 40 land MGTK
+17900 strikeobj * 70 90 40 land MTNK
+17903 strikeobj * 70 90 40 land MGTK
+18010 move MTNK 50 115
+18011 move MGTK 50 115
+18020 waitcell MTNK 50 115 14 3000
+18030 strikeobj * 50 115 40 land MTNK
+18033 strikeobj * 50 115 40 land MGTK
+18130 strikeobj * 50 115 40 land MTNK
+18133 strikeobj * 50 115 40 land MGTK
+18230 strikeobj * 50 115 40 land MTNK
+18233 strikeobj * 50 115 40 land MGTK
+18330 strikeobj * 50 115 40 land MTNK
+18333 strikeobj * 50 115 40 land MGTK
+18430 strikeobj * 50 115 40 land MTNK
+18433 strikeobj * 50 115 40 land MGTK
+18530 strikeobj * 50 115 40 land MTNK
+18533 strikeobj * 50 115 40 land MGTK
+18630 strikeobj * 50 115 40 land MTNK
+18633 strikeobj * 50 115 40 land MGTK
+18730 strikeobj * 50 115 40 land MTNK
+18733 strikeobj * 50 115 40 land MGTK
+18830 strikeobj * 50 115 40 land MTNK
+18833 strikeobj * 50 115 40 land MGTK
+18930 strikeobj * 50 115 40 land MTNK
+18933 strikeobj * 50 115 40 land MGTK
+19030 strikeobj * 50 115 40 land MTNK
+19033 strikeobj * 50 115 40 land MGTK
+19130 strikeobj * 50 115 40 land MTNK
+19133 strikeobj * 50 115 40 land MGTK
+19230 strikeobj * 50 115 40 land MTNK
+19233 strikeobj * 50 115 40 land MGTK
+19330 strikeobj * 50 115 40 land MTNK
+19333 strikeobj * 50 115 40 land MGTK
+19430 strikeobj * 50 115 40 land MTNK
+19433 strikeobj * 50 115 40 land MGTK
+19530 strikeobj * 50 115 40 land MTNK
+19533 strikeobj * 50 115 40 land MGTK
+19630 strikeobj * 50 115 40 land MTNK
+19633 strikeobj * 50 115 40 land MGTK
+19730 strikeobj * 50 115 40 land MTNK
+19733 strikeobj * 50 115 40 land MGTK
+19830 strikeobj * 50 115 40 land MTNK
+19833 strikeobj * 50 115 40 land MGTK
+19930 strikeobj * 50 115 40 land MTNK
+19933 strikeobj * 50 115 40 land MGTK
+20030 strikeobj * 50 115 40 land MTNK
+20033 strikeobj * 50 115 40 land MGTK
+20130 strikeobj * 50 115 40 land MTNK
+20133 strikeobj * 50 115 40 land MGTK
+20230 strikeobj * 50 115 40 land MTNK
+20233 strikeobj * 50 115 40 land MGTK
+20330 strikeobj * 50 115 40 land MTNK
+20333 strikeobj * 50 115 40 land MGTK
+20430 strikeobj * 50 115 40 land MTNK
+20433 strikeobj * 50 115 40 land MGTK
+20540 move MTNK 30 125
+20541 move MGTK 30 125
+20550 waitcell MTNK 30 125 14 3000
+20560 strikeobj * 30 125 40 land MTNK
+20563 strikeobj * 30 125 40 land MGTK
+20660 strikeobj * 30 125 40 land MTNK
+20663 strikeobj * 30 125 40 land MGTK
+20760 strikeobj * 30 125 40 land MTNK
+20763 strikeobj * 30 125 40 land MGTK
+20860 strikeobj * 30 125 40 land MTNK
+20863 strikeobj * 30 125 40 land MGTK
+20960 strikeobj * 30 125 40 land MTNK
+20963 strikeobj * 30 125 40 land MGTK
+21060 strikeobj * 30 125 40 land MTNK
+21063 strikeobj * 30 125 40 land MGTK
+21160 strikeobj * 30 125 40 land MTNK
+21163 strikeobj * 30 125 40 land MGTK
+21260 strikeobj * 30 125 40 land MTNK
+21263 strikeobj * 30 125 40 land MGTK
+21360 strikeobj * 30 125 40 land MTNK
+21363 strikeobj * 30 125 40 land MGTK
+21460 strikeobj * 30 125 40 land MTNK
+21463 strikeobj * 30 125 40 land MGTK
+21560 strikeobj * 30 125 40 land MTNK
+21563 strikeobj * 30 125 40 land MGTK
+21660 strikeobj * 30 125 40 land MTNK
+21663 strikeobj * 30 125 40 land MGTK
+21760 strikeobj * 30 125 40 land MTNK
+21763 strikeobj * 30 125 40 land MGTK
+21860 strikeobj * 30 125 40 land MTNK
+21863 strikeobj * 30 125 40 land MGTK
+21960 strikeobj * 30 125 40 land MTNK
+21963 strikeobj * 30 125 40 land MGTK
+22060 strikeobj * 30 125 40 land MTNK
+22063 strikeobj * 30 125 40 land MGTK
+22160 strikeobj * 30 125 40 land MTNK
+22163 strikeobj * 30 125 40 land MGTK
+22260 strikeobj * 30 125 40 land MTNK
+22263 strikeobj * 30 125 40 land MGTK
+22360 strikeobj * 30 125 40 land MTNK
+22363 strikeobj * 30 125 40 land MGTK
+22460 strikeobj * 30 125 40 land MTNK
+22463 strikeobj * 30 125 40 land MGTK
+22560 strikeobj * 30 125 40 land MTNK
+22563 strikeobj * 30 125 40 land MGTK
+22660 strikeobj * 30 125 40 land MTNK
+22663 strikeobj * 30 125 40 land MGTK
+22760 strikeobj * 30 125 40 land MTNK
+22763 strikeobj * 30 125 40 land MGTK
+22860 strikeobj * 30 125 40 land MTNK
+22863 strikeobj * 30 125 40 land MGTK
+22960 strikeobj * 30 125 40 land MTNK
+22963 strikeobj * 30 125 40 land MGTK
+23070 move MTNK 40 128
+23071 move MGTK 40 128
+23080 waitcell MTNK 40 128 14 3000
+23090 strikeobj * 40 128 40 land MTNK
+23093 strikeobj * 40 128 40 land MGTK
+23190 strikeobj * 40 128 40 land MTNK
+23193 strikeobj * 40 128 40 land MGTK
+23290 strikeobj * 40 128 40 land MTNK
+23293 strikeobj * 40 128 40 land MGTK
+23390 strikeobj * 40 128 40 land MTNK
+23393 strikeobj * 40 128 40 land MGTK
+23490 strikeobj * 40 128 40 land MTNK
+23493 strikeobj * 40 128 40 land MGTK
+23590 strikeobj * 40 128 40 land MTNK
+23593 strikeobj * 40 128 40 land MGTK
+23690 strikeobj * 40 128 40 land MTNK
+23693 strikeobj * 40 128 40 land MGTK
+23790 strikeobj * 40 128 40 land MTNK
+23793 strikeobj * 40 128 40 land MGTK
+23890 strikeobj * 40 128 40 land MTNK
+23893 strikeobj * 40 128 40 land MGTK
+23990 strikeobj * 40 128 40 land MTNK
+23993 strikeobj * 40 128 40 land MGTK
+24090 strikeobj * 40 128 40 land MTNK
+24093 strikeobj * 40 128 40 land MGTK
+24190 strikeobj * 40 128 40 land MTNK
+24193 strikeobj * 40 128 40 land MGTK
+24290 strikeobj * 40 128 40 land MTNK
+24293 strikeobj * 40 128 40 land MGTK
+24390 strikeobj * 40 128 40 land MTNK
+24393 strikeobj * 40 128 40 land MGTK
+24490 strikeobj * 40 128 40 land MTNK
+24493 strikeobj * 40 128 40 land MGTK
+24590 strikeobj * 40 128 40 land MTNK
+24593 strikeobj * 40 128 40 land MGTK
+24690 strikeobj * 40 128 40 land MTNK
+24693 strikeobj * 40 128 40 land MGTK
+24790 strikeobj * 40 128 40 land MTNK
+24793 strikeobj * 40 128 40 land MGTK
+24890 strikeobj * 40 128 40 land MTNK
+24893 strikeobj * 40 128 40 land MGTK
+24990 strikeobj * 40 128 40 land MTNK
+24993 strikeobj * 40 128 40 land MGTK
+25090 strikeobj * 40 128 40 land MTNK
+25093 strikeobj * 40 128 40 land MGTK
+25190 strikeobj * 40 128 40 land MTNK
+25193 strikeobj * 40 128 40 land MGTK
+25290 strikeobj * 40 128 40 land MTNK
+25293 strikeobj * 40 128 40 land MGTK
+25390 strikeobj * 40 128 40 land MTNK
+25393 strikeobj * 40 128 40 land MGTK
+25490 strikeobj * 40 128 40 land MTNK
+25493 strikeobj * 40 128 40 land MGTK
+25600 listhouse Americans
+25620 quit

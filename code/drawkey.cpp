@@ -599,7 +599,7 @@ KeyBlit Blit_Of(GpuDrawList const & list, GpuBlit const & blit)
 	f[KEY_LINE] = (std::uint64_t)blit.Line;
 	f[KEY_LINE_KIND] = (std::uint64_t)blit.LineKind;
 	f[KEY_FADE] = (std::uint64_t)blit.Fade;
-	f[KEY_FLAGS] = (std::uint64_t)((blit.NoPixels ? 1 : 0) | (blit.Cloaked ? 2 : 0));
+	f[KEY_FLAGS] = (std::uint64_t)((blit.NoPixels ? 1 : 0) | (blit.Cloaked ? 2 : 0) | (blit.Slant > 0 ? 4 : 0) | (blit.Slant < 0 ? 8 : 0));
 	f[KEY_PREDATOR] = (std::uint64_t)blit.Predator;
 	f[KEY_Z_NUMERATOR] = (std::uint64_t)blit.ZNumerator;
 	f[KEY_Z_DENOMINATOR] = (std::uint64_t)blit.ZDenominator;

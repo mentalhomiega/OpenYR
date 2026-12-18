@@ -16,3 +16,5 @@ MultiplayerScore.Palette=mpsscrnlf.pal
 ```
 
 The side is the one the local player played. A file that cannot be found leaves the picture's box empty.
+
+Only the classic [menu style](/keys/menustyle/#scope-client-settings) draws this screen with it. The modern style shows the battlefield behind a panel instead.

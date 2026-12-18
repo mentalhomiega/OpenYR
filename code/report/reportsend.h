@@ -20,6 +20,10 @@ void Report_Startup(void);
 // match is over.
 void Report_Note_Desync(char const * sync_path);
 
+// Puts this run's log, its out-of-sync files and its crash and freeze files in one zip in the user folder's Reports
+// folder, copies that file to the clipboard and tells the player how to hand it over. Nothing is sent.
+void Report_Save_For_Player(void);
+
 // Asks about an out-of-sync report noted during the match that just ended,
 // and about any hang the watchdog caught during it, then sends.
 void Report_After_Match(void);

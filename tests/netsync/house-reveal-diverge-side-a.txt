@@ -1,0 +1,8 @@
+; House flag divergence, side A, for scripts/run_netsync.ps1, with side B running house-reveal-diverge-side-b.txt.
+; Side A reveals the whole map to its player at frame 100 and side B does not, so the copies disagree on that house's map-revealed flag.
+; gamemd folds that flag (a house's MapIsClear byte, Game::ComputeFrameCRC at 0x0064dab0) into the frame check value, and so do we.
+; Positions, facings and the shroud are the same on both copies, so only the flag can make the check values differ. The run must end as
+; a desync (exit code 3). Without the flag in the check value the copies stay IN SYNC.
+; Run: scripts/run_netsync.ps1 -Build agent122 -Map XMP08T2.MAP -AI 0 -ScriptA src-agent122/tests/netsync/house-reveal-diverge-side-a.txt -ScriptB src-agent122/tests/netsync/house-reveal-diverge-side-b.txt -Seconds 60
+1 log netsync side A: reveals the map on this copy only
+100 reveal

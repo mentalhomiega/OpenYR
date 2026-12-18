@@ -11,6 +11,7 @@
 
 #include <bcrypt.h>
 #include <sddl.h>
+#include <winhttp.h>
 
 #include <algorithm>
 #include <cstdio>
@@ -753,9 +754,25 @@ UpdateType Evaluate_Feed(std::wstring const & installed, std::wstring const & fe
 }
 
 
+namespace {
+
+// The tests serve fake releases over plain http on this machine. That is accepted only for a loopback
+// address and only when the test sets OPENYR_TEST_LOOPBACK_HTTP=1.
+bool Is_Test_Loopback_Http(std::wstring const & url)
+{
+	if (_wcsnicmp(url.c_str(), L"http://127.0.0.1:", 17) != 0 && _wcsnicmp(url.c_str(), L"http://localhost:", 17) != 0) {
+		return false;
+	}
+	wchar_t value[4] = {};
+	return GetEnvironmentVariableW(L"OPENYR_TEST_LOOPBACK_HTTP", value, 4) != 0 && value[0] == L'1';
+}
+
+}
+
+
 SourceType Source_Kind(std::wstring const & url)
 {
-	if (_wcsnicmp(url.c_str(), L"https://", 8) == 0 && url.size() > 8) {
+	if ((_wcsnicmp(url.c_str(), L"https://", 8) == 0 && url.size() > 8) || Is_Test_Loopback_Http(url)) {
 		return SourceType::Https;
 	}
 
@@ -792,6 +809,285 @@ bool Download_Size_Allowed(std::uint64_t declared, std::uint64_t received)
 		return false;
 	}
 	return declared == 0 || received <= declared;
+}
+
+
+std::wstring Net_Error_Text(std::uint32_t code)
+{
+	switch (code) {
+		case ERROR_WINHTTP_TIMEOUT:
+			return L"timed out";
+		case ERROR_WINHTTP_NAME_NOT_RESOLVED:
+			return L"the name was not found (DNS)";
+		case ERROR_WINHTTP_CANNOT_CONNECT:
+			return L"the connection was refused or blocked";
+		case ERROR_WINHTTP_CONNECTION_ERROR:
+			return L"the connection was dropped";
+		case ERROR_WINHTTP_SECURE_FAILURE:
+		case ERROR_WINHTTP_SECURE_CHANNEL_ERROR:
+			return L"the secure connection failed (TLS)";
+		case ERROR_WINHTTP_SECURE_CERT_DATE_INVALID:
+		case ERROR_WINHTTP_SECURE_CERT_CN_INVALID:
+		case ERROR_WINHTTP_SECURE_INVALID_CA:
+		case ERROR_WINHTTP_SECURE_CERT_REV_FAILED:
+		case ERROR_WINHTTP_SECURE_INVALID_CERT:
+		case ERROR_WINHTTP_SECURE_CERT_REVOKED:
+		case ERROR_WINHTTP_SECURE_CERT_WRONG_USAGE:
+			return L"the certificate was not accepted";
+		case ERROR_WINHTTP_INVALID_SERVER_RESPONSE:
+			return L"the answer was not valid";
+		case ERROR_WINHTTP_AUTODETECTION_FAILED:
+		case ERROR_WINHTTP_UNABLE_TO_DOWNLOAD_SCRIPT:
+		case ERROR_WINHTTP_AUTO_PROXY_SERVICE_ERROR:
+			return L"the proxy settings could not be used";
+		case ERROR_WINHTTP_REDIRECT_FAILED:
+			return L"the redirect was refused";
+		case ERROR_WINHTTP_INVALID_URL:
+		case ERROR_WINHTTP_UNRECOGNIZED_SCHEME:
+			return L"the address is not valid";
+		case ERROR_WINHTTP_OPERATION_CANCELLED:
+			return L"the request was cancelled";
+		case ERROR_WINHTTP_LOGIN_FAILURE:
+		case ERROR_WINHTTP_CLIENT_AUTH_CERT_NEEDED:
+			return L"the network asked for a sign-in";
+		default:
+			return L"error " + std::to_wstring(code);
+	}
+}
+
+
+namespace {
+
+wchar_t const * Step_Text(NetStepType step)
+{
+	switch (step) {
+		case NetStepType::Connect:
+			return L"connecting";
+		case NetStepType::Answer:
+			return L"waiting for the answer";
+		case NetStepType::Read:
+			return L"downloading";
+		case NetStepType::Redirect:
+			return L"following a redirect";
+	}
+	return L"";
+}
+
+std::wstring Status_Text(unsigned status)
+{
+	switch (status) {
+		case 403:
+			return L"refused the request (status 403, often a rate limit; try again in an hour)";
+		case 404:
+			return L"does not have the file (status 404)";
+		case 429:
+			return L"asked us to slow down (status 429)";
+		case 500:
+		case 502:
+		case 503:
+		case 504:
+			return L"is having trouble (status " + std::to_wstring(status) + L")";
+		default:
+			return L"answered with status " + std::to_wstring(status);
+	}
+}
+
+}
+
+
+std::wstring Describe_Net_Failure(NetFailureType const & failure)
+{
+	std::wstring const host = failure.Host.empty() ? std::wstring(L"the server") : failure.Host;
+	std::wstring const item = failure.Item.empty() ? std::wstring() : failure.Item + L" from ";
+	if (failure.Status != 0) {
+		return host + L" " + Status_Text(failure.Status) + L" for " + (failure.Item.empty() ? std::wstring(L"the request") : failure.Item) + L".";
+	}
+	if (failure.Code == 0) {
+		return L"The download from " + host + L" stopped before it was complete.";
+	}
+	return L"Could not get " + item + host + L": " + Net_Error_Text(failure.Code) + L".";
+}
+
+
+std::wstring Net_Failure_Detail(NetFailureType const & failure)
+{
+	std::wstring text = L"host " + failure.Host + L", while " + Step_Text(failure.Step);
+	if (!failure.Item.empty()) {
+		text += L", file " + failure.Item;
+	}
+	if (failure.Code != 0) {
+		text += L", WinHTTP error " + std::to_wstring(failure.Code) + L" (" + Net_Error_Text(failure.Code) + L")";
+	}
+	if (failure.Status != 0) {
+		text += L", HTTP status " + std::to_wstring(failure.Status);
+	}
+	return text;
+}
+
+
+bool Is_Retryable_Failure(NetFailureType const & failure)
+{
+	if (failure.Status != 0) {
+		return failure.Status == 408 || failure.Status == 429 || failure.Status == 500 || failure.Status == 502 || failure.Status == 503 || failure.Status == 504;
+	}
+
+	switch (failure.Code) {
+		case ERROR_WINHTTP_SECURE_CERT_DATE_INVALID:
+		case ERROR_WINHTTP_SECURE_CERT_CN_INVALID:
+		case ERROR_WINHTTP_SECURE_INVALID_CA:
+		case ERROR_WINHTTP_SECURE_CERT_REV_FAILED:
+		case ERROR_WINHTTP_SECURE_INVALID_CERT:
+		case ERROR_WINHTTP_SECURE_CERT_REVOKED:
+		case ERROR_WINHTTP_SECURE_CERT_WRONG_USAGE:
+		case ERROR_WINHTTP_INVALID_URL:
+		case ERROR_WINHTTP_UNRECOGNIZED_SCHEME:
+		case ERROR_WINHTTP_REDIRECT_FAILED:
+		case ERROR_WINHTTP_OPERATION_CANCELLED:
+		case ERROR_WINHTTP_LOGIN_FAILURE:
+		case ERROR_WINHTTP_CLIENT_AUTH_CERT_NEEDED:
+			return false;
+		default:
+			return true;
+	}
+}
+
+
+unsigned Retry_Delay_Ms(unsigned next_attempt)
+{
+	switch (next_attempt) {
+		case 0:
+		case 1:
+			return 0;
+		case 2:
+			return 2000;
+		case 3:
+			return 6000;
+		default:
+			return 15000;
+	}
+}
+
+
+namespace {
+
+// Reads "bytes first-last/total" or "bytes */total". total stays 0 for "*".
+bool Parse_Content_Range(std::wstring const & text, std::uint64_t & first, std::uint64_t & total, bool & has_first)
+{
+	first = total = 0;
+	has_first = false;
+	wchar_t const * at = text.c_str();
+	if (_wcsnicmp(at, L"bytes", 5) != 0) {
+		return false;
+	}
+	at += 5;
+	while (*at == L' ') {
+		at++;
+	}
+
+	wchar_t * end = nullptr;
+	if (*at == L'*') {
+		at++;
+	} else {
+		first = _wcstoui64(at, &end, 10);
+		if (end == at || *end != L'-') {
+			return false;
+		}
+		has_first = true;
+		at = end + 1;
+		_wcstoui64(at, &end, 10);
+		if (end == at) {
+			return false;
+		}
+		at = end;
+	}
+
+	if (*at != L'/') {
+		return false;
+	}
+	at++;
+	if (*at != L'*') {
+		total = _wcstoui64(at, &end, 10);
+		if (end == at) {
+			return false;
+		}
+	}
+	return true;
+}
+
+}
+
+
+ResumeDecisionType Plan_Resume(std::uint64_t have, unsigned status, std::wstring const & content_range, std::uint64_t body_length)
+{
+	ResumeDecisionType decision;
+	if (status == 200) {
+		decision.Action = ResumeActionType::Restart;
+		decision.Total = body_length;
+		return decision;
+	}
+
+	std::uint64_t first = 0;
+	std::uint64_t total = 0;
+	bool has_first = false;
+	bool const parsed = Parse_Content_Range(content_range, first, total, has_first);
+
+	if (status == 416) {
+		decision.Action = parsed && !has_first && have != 0 && total == have ? ResumeActionType::Complete : ResumeActionType::Discard;
+		decision.Total = total;
+		return decision;
+	}
+
+	if (status == 206 && parsed && has_first && first == have) {
+		decision.Action = have == 0 ? ResumeActionType::Restart : ResumeActionType::Append;
+		decision.Total = total != 0 ? total : (body_length != 0 ? have + body_length : 0);
+		if (total != 0 && body_length != 0 && have + body_length != total) {
+			decision.Action = ResumeActionType::Discard;
+		}
+		return decision;
+	}
+
+	decision.Action = ResumeActionType::Discard;
+	return decision;
+}
+
+
+std::wstring Url_File_Name(std::wstring const & url)
+{
+	std::wstring path = url.substr(0, url.find_first_of(L"?#"));
+	std::wstring::size_type const slash = path.find_last_of(L'/');
+	if (slash == std::wstring::npos || slash + 1 >= path.size()) {
+		return std::wstring();
+	}
+	return path.substr(slash + 1);
+}
+
+
+bool Is_Redirect_Status(unsigned status)
+{
+	return status == 301 || status == 302 || status == 303 || status == 307 || status == 308;
+}
+
+
+std::wstring Resolve_Redirect(std::wstring const & from_url, std::wstring const & location)
+{
+	std::wstring result;
+	std::wstring::size_type const scheme_end = from_url.find(L"://");
+	std::wstring::size_type const path_start = scheme_end == std::wstring::npos ? std::wstring::npos : from_url.find(L'/', scheme_end + 3);
+	std::wstring const origin = scheme_end == std::wstring::npos ? std::wstring() : from_url.substr(0, path_start);
+
+	std::wstring::size_type const colon = location.find(L"://");
+	if (colon != std::wstring::npos && colon > 0 && location.find(L'/') == colon + 1) {
+		result = location;
+	} else if (location.compare(0, 2, L"//") == 0 && scheme_end != std::wstring::npos) {
+		result = from_url.substr(0, scheme_end + 1) + location;
+	} else if (!location.empty() && location[0] == L'/') {
+		result = origin + location;
+	} else if (!location.empty() && path_start != std::wstring::npos) {
+		std::wstring const base = from_url.substr(0, from_url.find_first_of(L"?#"));
+		result = base.substr(0, base.find_last_of(L'/') + 1) + location;
+	}
+
+	return Source_Kind(result) == SourceType::Https ? result : std::wstring();
 }
 
 

@@ -56,6 +56,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include "swizzle.h"
 
 namespace {
 
@@ -187,6 +188,16 @@ Rml::Element * Find_Button(Rml::Context * context, std::string const & label)
 }
 
 
+// A label ending in * matches any text that starts with the rest of it, for a row whose count changes with saved progress.
+bool Text_Matches(std::string const & text, std::string const & label)
+{
+	if (!label.empty() && label.back() == '*') {
+		return(strnicmp(text.c_str(), label.c_str(), label.size() - 1) == 0);
+	}
+	return(Equals_No_Case(text, label));
+}
+
+
 // The innermost visible element whose text is the label, such as one row of a list.
 Rml::Element * Find_Text(Rml::Element * element, std::string const & label)
 {
@@ -199,7 +210,7 @@ Rml::Element * Find_Text(Rml::Element * element, std::string const & label)
 			return(found);
 		}
 	}
-	if (Equals_No_Case(Plain_Text(element), label) || Equals_No_Case(Own_Text(element), label)) {
+	if (Text_Matches(Plain_Text(element), label) || Text_Matches(Own_Text(element), label)) {
 		return(element);
 	}
 	return(nullptr);
@@ -991,19 +1002,28 @@ bool Step_Selected(Rml::Context * context, UIStepType const & step, long long)
 }
 
 
+// The two elements a step names by id, with the ids for its log line.
+struct ElementPair
+{
+	std::string FirstId;
+	std::string SecondId;
+	Rml::Element * First = nullptr;
+	Rml::Element * Second = nullptr;
+};
+
+
 // Reads the two element ids that open a step's argument, then the number that may follow them, and finds both elements. Logs the missing
 // one and returns false when either is absent.
-bool Find_Element_Pair(Rml::Context * context, UIStepType const & step, std::string & first_id, std::string & second_id, float * number,
-	Rml::Element *& first, Rml::Element *& second)
+bool Find_Element_Pair(Rml::Context * context, UIStepType const & step, ElementPair & pair, float * number = nullptr)
 {
 	std::istringstream fields(step.Argument);
-	fields >> first_id >> second_id;
+	fields >> pair.FirstId >> pair.SecondId;
 	if (number != nullptr) {
 		fields >> *number;
 	}
-	first = Find_Element(context, first_id);
-	second = Find_Element(context, second_id);
-	if (first == nullptr || second == nullptr) {
+	pair.First = Find_Element(context, pair.FirstId);
+	pair.Second = Find_Element(context, pair.SecondId);
+	if (pair.First == nullptr || pair.Second == nullptr) {
 		Log_No_Element(step, "");
 		return(false);
 	}
@@ -1014,17 +1034,16 @@ bool Find_Element_Pair(Rml::Context * context, UIStepType const & step, std::str
 // "id id" logs whether the two elements' right edges lie within a pixel of each other: AUTOTEST rightedge <id> <id>: 1 or 0.
 bool Step_Rightedge(Rml::Context * context, UIStepType const & step, long long)
 {
-	std::string first_id;
-	std::string second_id;
-	Rml::Element * first = nullptr;
-	Rml::Element * second = nullptr;
-	if (!Find_Element_Pair(context, step, first_id, second_id, nullptr, first, second)) {
+	ElementPair pair;
+	if (!Find_Element_Pair(context, step, pair)) {
 		return(false);
 	}
+	Rml::Element * const first = pair.First;
+	Rml::Element * const second = pair.Second;
 
 	float const first_edge = first->GetAbsoluteOffset(Rml::BoxArea::Border).x + first->GetBox().GetSize(Rml::BoxArea::Border).x;
 	float const second_edge = second->GetAbsoluteOffset(Rml::BoxArea::Border).x + second->GetBox().GetSize(Rml::BoxArea::Border).x;
-	DebugString("AUTOTEST rightedge %s %.0f %s %.0f: %d\n", first_id.c_str(), first_edge, second_id.c_str(), second_edge,
+	DebugString("AUTOTEST rightedge %s %.0f %s %.0f: %d\n", pair.FirstId.c_str(), first_edge, pair.SecondId.c_str(), second_edge,
 		std::fabs(first_edge - second_edge) <= 1.0f ? 1 : 0);
 	return(false);
 }
@@ -1034,19 +1053,18 @@ bool Step_Rightedge(Rml::Context * context, UIStepType const & step, long long)
 // least the minimum: AUTOTEST gap <id> <id> <gap>dp (min <minimum>dp): 1 or 0.
 bool Step_Gap(Rml::Context * context, UIStepType const & step, long long)
 {
-	std::string first_id;
-	std::string second_id;
+	ElementPair pair;
 	float minimum = 0.0f;
-	Rml::Element * first = nullptr;
-	Rml::Element * second = nullptr;
-	if (!Find_Element_Pair(context, step, first_id, second_id, &minimum, first, second)) {
+	if (!Find_Element_Pair(context, step, pair, &minimum)) {
 		return(false);
 	}
+	Rml::Element * const first = pair.First;
+	Rml::Element * const second = pair.Second;
 
 	float const ratio = context->GetDensityIndependentPixelRatio();
 	float const bottom = first->GetAbsoluteOffset(Rml::BoxArea::Border).y + first->GetBox().GetSize(Rml::BoxArea::Border).y;
 	float const gap = (second->GetAbsoluteOffset(Rml::BoxArea::Border).y - bottom) / ratio;
-	DebugString("AUTOTEST gap %s %s %.0fdp (min %.0fdp): %d\n", first_id.c_str(), second_id.c_str(), gap, minimum, gap >= minimum ? 1 : 0);
+	DebugString("AUTOTEST gap %s %s %.0fdp (min %.0fdp): %d\n", pair.FirstId.c_str(), pair.SecondId.c_str(), gap, minimum, gap >= minimum ? 1 : 0);
 	return(false);
 }
 
@@ -1054,20 +1072,19 @@ bool Step_Gap(Rml::Context * context, UIStepType const & step, long long)
 // "id id" logs how far the second element's horizontal centre lies from the first's, in dp, and the first's width as a share of the second's.
 bool Step_Centred(Rml::Context * context, UIStepType const & step, long long)
 {
-	std::string first_id;
-	std::string second_id;
-	Rml::Element * first = nullptr;
-	Rml::Element * second = nullptr;
-	if (!Find_Element_Pair(context, step, first_id, second_id, nullptr, first, second)) {
+	ElementPair pair;
+	if (!Find_Element_Pair(context, step, pair)) {
 		return(false);
 	}
+	Rml::Element * const first = pair.First;
+	Rml::Element * const second = pair.Second;
 
 	float const ratio = context->GetDensityIndependentPixelRatio();
 	Rml::Vector2f const a_size = first->GetBox().GetSize(Rml::BoxArea::Border);
 	Rml::Vector2f const b_size = second->GetBox().GetSize(Rml::BoxArea::Border);
 	float const a_centre = first->GetAbsoluteOffset(Rml::BoxArea::Border).x + a_size.x / 2.0f;
 	float const b_centre = second->GetAbsoluteOffset(Rml::BoxArea::Border).x + b_size.x / 2.0f;
-	DebugString("AUTOTEST centred %s %s off %.1fdp width %.0f%%\n", first_id.c_str(), second_id.c_str(), (a_centre - b_centre) / ratio,
+	DebugString("AUTOTEST centred %s %s off %.1fdp width %.0f%%\n", pair.FirstId.c_str(), pair.SecondId.c_str(), (a_centre - b_centre) / ratio,
 		b_size.x > 0.0f ? a_size.x * 100.0f / b_size.x : 0.0f);
 	return(false);
 }
@@ -1076,19 +1093,18 @@ bool Step_Centred(Rml::Context * context, UIStepType const & step, long long)
 // "id id" logs the size in dp of two elements and whether they match: AUTOTEST samesize <id> <w>x<h>dp | <id> <w>x<h>dp: 1 or 0.
 bool Step_Samesize(Rml::Context * context, UIStepType const & step, long long)
 {
-	std::string first_id;
-	std::string second_id;
-	Rml::Element * first = nullptr;
-	Rml::Element * second = nullptr;
-	if (!Find_Element_Pair(context, step, first_id, second_id, nullptr, first, second)) {
+	ElementPair pair;
+	if (!Find_Element_Pair(context, step, pair)) {
 		return(false);
 	}
+	Rml::Element * const first = pair.First;
+	Rml::Element * const second = pair.Second;
 
 	float const ratio = context->GetDensityIndependentPixelRatio();
 	Rml::Vector2f const a = first->GetBox().GetSize(Rml::BoxArea::Border) / ratio;
 	Rml::Vector2f const b = second->GetBox().GetSize(Rml::BoxArea::Border) / ratio;
 	bool const same = std::fabs(a.x - b.x) < 0.6f && std::fabs(a.y - b.y) < 0.6f;
-	DebugString("AUTOTEST samesize %s %.0fx%.0fdp | %s %.0fx%.0fdp: %d\n", first_id.c_str(), a.x, a.y, second_id.c_str(), b.x, b.y, same ? 1 : 0);
+	DebugString("AUTOTEST samesize %s %.0fx%.0fdp | %s %.0fx%.0fdp: %d\n", pair.FirstId.c_str(), a.x, a.y, pair.SecondId.c_str(), b.x, b.y, same ? 1 : 0);
 	return(false);
 }
 
@@ -1096,18 +1112,17 @@ bool Step_Samesize(Rml::Context * context, UIStepType const & step, long long)
 // "id id" logs whether the first element lies left of the second on one row: AUTOTEST order <id> <id> left: 1 or 0.
 bool Step_Order(Rml::Context * context, UIStepType const & step, long long)
 {
-	std::string first_id;
-	std::string second_id;
-	Rml::Element * first = nullptr;
-	Rml::Element * second = nullptr;
-	if (!Find_Element_Pair(context, step, first_id, second_id, nullptr, first, second)) {
+	ElementPair pair;
+	if (!Find_Element_Pair(context, step, pair)) {
 		return(false);
 	}
+	Rml::Element * const first = pair.First;
+	Rml::Element * const second = pair.Second;
 
 	Rml::Vector2f const a = first->GetAbsoluteOffset(Rml::BoxArea::Border);
 	Rml::Vector2f const b = second->GetAbsoluteOffset(Rml::BoxArea::Border);
 	bool const left = a.x + first->GetBox().GetSize(Rml::BoxArea::Border).x <= b.x + 0.5f && std::fabs(a.y - b.y) < 20.0f;
-	DebugString("AUTOTEST order %s %s left: %d\n", first_id.c_str(), second_id.c_str(), left ? 1 : 0);
+	DebugString("AUTOTEST order %s %s left: %d\n", pair.FirstId.c_str(), pair.SecondId.c_str(), left ? 1 : 0);
 	return(false);
 }
 
@@ -1392,6 +1407,14 @@ bool Step_Framedump(Rml::Context *, UIStepType const & step, long long)
 }
 
 
+// The next save load fails after it has taken the running game down, as a save with an orphan pointer does.
+bool Step_Failload(Rml::Context *, UIStepType const &, long long)
+{
+	Swizzler.Fail_Next_Resolve();
+	return(false);
+}
+
+
 bool Step_Quit(Rml::Context *, UIStepType const &, long long)
 {
 	DebugString("UISCRIPT quit\n");
@@ -1463,6 +1486,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"minimised", Step_Minimised},
 		{"preview", Step_Preview},
 		{"framedump", Step_Framedump},
+		{"failload", Step_Failload},
 		{"quit", Step_Quit},
 	};
 	for (auto const & entry : handlers) {
@@ -1548,7 +1572,7 @@ bool UIScript_Pending(void)
 /// xbutton (an element id and 1 or 2: a press of Mouse 4 or Mouse 5 at its centre, through the window events),
 /// wclick (an element id: a left click at its centre, through the window events),
 /// press (a button's label, ignoring case), choose (the text of a list row or drop-down entry, or "id|text" to look only
-/// inside the element with that id), key (escape, return, tab, space, page up or down, an arrow, a letter, a digit, shift
+/// inside the element with that id; text ending in * matches a start), key (escape, return, tab, space, page up or down, an arrow, a letter, a digit, shift
 /// or ctrl, with ctrl+, shift+ or alt+ in front to hold that key),
 /// style (a selector and a style property: logs the property's value as the style sheets set it), frames (logs the game frame count and the clock), battlerate (start, or the lowest and highest frames a second the menu battle may have run at since the start: logs PASS or FAIL), keydown and keyup (a key name, pressed or released, with the
 /// shift, ctrl and alt keys that keydown holds), inside (an element id and optionally a container id: logs whether the element lies wholly inside the container, or the screen), shot (a name for a .tga in the screenshots folder), ids (logs the ids and buttons of every
@@ -1557,7 +1581,7 @@ bool UIScript_Pending(void)
 /// without pumping messages, for testing the hang watchdog), command (runs the registered command of that
 /// name, as its key does; the in-game script's command step cannot run while a replay is paused), updatecheck (an installed
 /// build such as beta33 and a local feed file, separated by a space: starts the update check the title menus start from the
-/// install record), battleoutcome (defeat, or nothing: logs the menu battle's houses flagged to win or lose), battleview (logs the menu battle's view zoom, map view size and speed), preview (opens the dialog of that name with sample data: message, confirm, version, abort, desync, desync-wait, reconnect or reconnect-hide) and quit.
+/// install record), battleoutcome (defeat, or nothing: logs the menu battle's houses flagged to win or lose), battleview (logs the menu battle's view zoom, map view size and speed), preview (opens the dialog of that name with sample data: message, confirm, version, abort, desync, desync-wait, reconnect or reconnect-hide), failload (the next save load fails after it took the running game down) and quit.
 /// </summary>
 void UIScript_Tick(Rml::Context * context)
 {

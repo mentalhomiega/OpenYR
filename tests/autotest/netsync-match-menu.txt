@@ -1,0 +1,12 @@
+; The in-game menu of a network match over a battle that goes on behind it: the player opens the menu, the frame counter keeps
+; moving while it is open, a press on Resume leaves it, and both copies stay in step.
+; Run: scripts/run_netsync.ps1 -Build agent28 -ScriptA src-agent28/tests/autotest/netsync-match-menu.txt -AI 2 -InterfaceStyle Modern -Width 1280 -Height 720 -Seconds 30
+ui waitfor resume
+ui wait 2500
+ui shot match-menu
+ui problems
+ui wait 2500
+ui shot match-menu-later
+ui click resume
+60 hudclick options
+600 modes

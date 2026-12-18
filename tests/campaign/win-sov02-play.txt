@@ -1,0 +1,50 @@
+; Campaign win check for Soviet 2 (Yuri's Revenge, SOV02SMD.MAP) played with real orders: no kills are forced.
+; 18 granted Rhino tanks (grantunit stands in for the army the player would bring) and the starting troops attack-move onto Einstein's laboratory,
+; then onto the Chronosphere. The mission wins when both are gone.
+; What stays forced: only the 18 Rhino tanks are granted. The attack orders are what a player gives.
+; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-sov02-play.txt -Campaign -Map SOV02SMD.MAP -Width 800 -Height 600 -Seconds 600 -Filter "AUTOTEST +(sprung|win|game over)|Exception"
+; The ui lines click through the briefing page; the mission needs a window of at least 800x600.
+ui briefing
+101 grantunit HTNK 108 122
+102 grantunit HTNK 110 122
+103 grantunit HTNK 112 122
+104 grantunit HTNK 114 122
+105 grantunit HTNK 116 122
+106 grantunit HTNK 118 122
+107 grantunit HTNK 120 122
+108 grantunit HTNK 122 122
+109 grantunit HTNK 124 122
+110 grantunit HTNK 108 124
+111 grantunit HTNK 110 124
+112 grantunit HTNK 112 124
+113 grantunit HTNK 114 124
+114 grantunit HTNK 116 124
+115 grantunit HTNK 118 124
+116 grantunit HTNK 120 124
+117 grantunit HTNK 122 124
+118 grantunit HTNK 124 124
+119 grantunit HTNK 108 126
+120 grantunit HTNK 110 126
+121 grantunit HTNK 112 126
+122 grantunit HTNK 114 126
+123 grantunit HTNK 116 126
+124 grantunit HTNK 118 126
+125 grantunit HTNK 120 126
+126 grantunit HTNK 122 126
+127 grantunit HTNK 124 126
+200 attackmoveobject HTNK 99 173
+200 attackmoveobject V3 99 173
+200 attackmoveobject HTK 99 173
+200 attackmoveobject E2 99 173
+200 attackmoveobject DOG 99 173
+0 waittrigger 0439777C 4000
+1 attackmoveobject HTNK 98 177
+1 attackmoveobject V3 98 177
+1 attackmoveobject HTK 98 177
+1 attackmoveobject E2 98 177
+1 attackmoveobject DOG 98 177
+0 waitgone GACSPH 98 177 1 3000
+0 waittrigger 07B14C3C 300
+0 waittrigger 0A3C3B8C 300
+0 waittrigger 0439C2CC 600
+800 quit

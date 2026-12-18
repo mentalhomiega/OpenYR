@@ -260,6 +260,24 @@ class SaveStreamClass
 		}
 
 		/*
+		 * A pointer whose object may be missing from the save. A load that finds no such object
+		 * leaves the slot empty instead of failing.
+		 */
+		template<SwizzleTarget T>
+		void Serialize_Optional(T * & pointer, std::source_location const & where = std::source_location::current())
+		{
+			if (Visitor != nullptr || !Is_Loading()) {
+				Serialize(pointer, where);
+				return;
+			}
+			SwizzleIDType id = 0;
+			Serialize_Bytes(&id, sizeof(id), where);
+			if (!Was_Error()) {
+				Swizzler.Swizzle((void **)&pointer, id, OwnerType, OwnerID, typeid(T).name(), where.file_name(), where.line(), true);
+			}
+		}
+
+		/*
 		 * Anything that describes its own members.
 		 */
 		template<typename T> requires (HasSerializeMember<T> && !HasSerializeMemberWhere<T>)

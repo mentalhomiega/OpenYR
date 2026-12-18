@@ -426,6 +426,17 @@ void Test_Queue(fs::path const & root)
 	Check(Report_Pending_Ids(pending).size() == 1 && !fs::exists(pending / (ids[0] + ".zip")) && !fs::exists(pending / (ids[0] + ".tries")),
 		"a sent or dropped report leaves the folder with its count");
 	Check(Report_Count_Failed_Start(pending, ids[1]) == 1, "the next report starts its count at one");
+
+	fs::path const kept = pending / "kept";
+	Check(Report_Keep_Unsent(pending, kept, ids[1]) && fs::exists(kept / (ids[1] + ".zip")), "a report that cannot be sent is kept");
+	Check(Report_Pending_Ids(pending).empty() && !fs::exists(pending / (ids[1] + ".tries")), "a kept report is no longer waiting");
+	Check(!Report_Keep_Unsent(pending, kept, ids[1]), "a report that is not waiting cannot be kept");
+
+	std::vector<ReportFileType> files;
+	Check(!Report_Add_File(files, kept / (ids[1] + ".zip")), "a file a report does not take is not added");
+	fs::path const log = kept / "DEBUG_1.LOG";
+	std::ofstream(log) << "line";
+	Check(Report_Add_File(files, log) && !Report_Add_File(files, log) && files.size() == 1, "a log is added once");
 }
 
 

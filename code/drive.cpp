@@ -934,7 +934,7 @@ bool DriveLocomotionClass::While_Moving(bool just_started)
 			}
 
 			if (LinkedTo->IsCrushing) {
-				TargetSpeed = std::min(TargetSpeed, 0.2);
+				TargetSpeed = std::min(TargetSpeed, Rule->CrushSpeed);
 				LinkedTo->Set_Speed(TargetSpeed);
 			} else if (forced_speed) {
 				LinkedTo->Set_Speed(speed);

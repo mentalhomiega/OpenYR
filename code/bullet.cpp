@@ -2469,7 +2469,7 @@ bool BulletClass::Start_Pre_Impact_Anim(void)
 
 
 /// <summary>
-/// Drops the NukePayload weapon's projectile on this projectile's target, as
+/// Drops the launching super weapon's Nuke.Payload, or the NukePayload weapon, on this projectile's target, as
 /// BulletClass::NukeMaker (0x46B310) does. The payload starts DetonationAltitude leptons
 /// (this projectile's) above the target's cell and falls straight down.
 /// </summary>
@@ -2478,7 +2478,8 @@ void BulletClass::Nuke_Maker(void)
 	if (TarCom == NULL) {
 		return;
 	}
-	WeaponTypeClass const * weapon = WeaponTypeClass::Find_Declared("NukePayload");
+	SuperWeaponKeys const * const keys = NukeSuper >= 0 && NukeSuper < SuperWeaponTypes.Count() ? &SuperWeaponTypes[NukeSuper]->Keys : NULL;
+	WeaponTypeClass const * weapon = keys != NULL && keys->NukePayload != NULL ? keys->NukePayload : WeaponTypeClass::Find_Declared("NukePayload");
 	if (weapon == NULL || weapon->Bullet == NULL) {
 		return;
 	}
@@ -2486,7 +2487,9 @@ void BulletClass::Nuke_Maker(void)
 	Coord coord = Map[TarCom->Center_Coord()].Center_Coord();
 	coord.Z += Class->DetonationAltitude;
 
-	BulletClass * bullet = Create_Bullet(weapon->Bullet, TarCom, Payback, weapon->Attack, weapon->WarheadPtr, weapon->MaxSpeed, true);
+	int const strike_damage = keys != NULL ? keys->Payload_Damage(*weapon) : weapon->Attack;
+	WarheadTypeClass const * strike_warhead = keys != NULL ? keys->Payload_Warhead(*weapon) : weapon->WarheadPtr;
+	BulletClass * bullet = Create_Bullet(weapon->Bullet, TarCom, Payback, strike_damage, strike_warhead, weapon->MaxSpeed, true);
 	if (bullet != NULL) {
 		// The payload keeps its weapon, so its blast leaves the weapon's RadLevel behind (0x46B310).
 		bullet->Weapon = weapon;

@@ -43,6 +43,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "autotest.h"
 #include "perfstat.h"
 
 #include "gscreen.h"
@@ -737,6 +738,7 @@ static void Draw_Replay_Label(Surface & surface)
 void GScreenClass::Render(void)
 {
 	BStart(BENCH_GSCREEN_RENDER);
+	AutoTest_Note_Map_Draw();
 	RenderScene_Prepare_Draw();
 	DrawPureScope pure_scope;
 	PerfDrawSample draw_sample;

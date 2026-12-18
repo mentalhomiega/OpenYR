@@ -1,0 +1,17 @@
+; Mental Omega Epsilon A1 Shipwrecked [ESHIP]: the player's win by a scripted play.
+; Forced: only the order of the kills (the player's units kill the Europeans once the conyard changes hands, then the carrier and the United States house). Not forced: the conyard hand-over, the objective chain and the win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-eship-win.txt -Mods MentalOmega -Map ESHIP.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 2462 by trigger 01000158 [WIN]/3.End.
+; ESHIP (Epsilon 1, Shipwrecked): kill steps only, after the conyard changes hands at frame 632.
+1 triggerlog 1
+2 detaillog 0
+1000 killhouse Europeans_House 0
+1002 waittrigger 01000026 1500
+1004 waittrigger 01000036 3000
+1006 kill CARRIER
+1008 waittrigger 01000121 1500
+1010 waittrigger 01000145 3000
+1012 killhouse UnitedStates_House 1
+1014 waittrigger 01000154 1500
+1016 waittrigger 01000158 3000
+1018 quit

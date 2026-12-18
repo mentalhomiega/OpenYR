@@ -78,6 +78,31 @@ CampaignType CampaignClass::From_Name(char const * name)
 }
 
 
+// The section that describes a listed campaign with no section of its own: one no [Battles] entry lists whose Scenario=
+// names the map <name>.map. Mental Omega lists SFATAL and describes it in [SFATAP]. Returns NULL when there is none.
+static char const * Stray_Section(CCINIClass const & ini, char const * name)
+{
+	std::string const map = std::string(name) + ".map";
+	for (int index = 0; index < ini.Section_Count(); index++) {
+		char const * const section = ini.Section_Name(index);
+		std::string archive;
+		std::string file;
+		Campaign_Split_Scenario(ini.Get_String(section, "Scenario"), archive, file);
+		if (stricmp(file.c_str(), map.c_str()) != 0) {
+			continue;
+		}
+		bool listed = false;
+		for (int entry = 0; entry < ini.Entry_Count("Battles") && !listed; entry++) {
+			listed = stricmp(ini.Get_String("Battles", ini.Get_Entry("Battles", entry)).c_str(), section) == 0;
+		}
+		if (!listed) {
+			return(section);
+		}
+	}
+	return(NULL);
+}
+
+
 /// <summary>
 /// Fetches this campaign's settings from the rules.
 /// This routine picks up the disc the campaign lives on, the scenario it starts
@@ -88,24 +113,25 @@ CampaignType CampaignClass::From_Name(char const * name)
 /// <returns>bool; Was the campaign found and read?</returns>
 bool CampaignClass::Read_INI(CCINIClass const & ini)
 {
-	if (BASECLASS::Read_INI(ini)) {
-		CDNumber = ini.Get_Int(IniName, "CD", CDNumber);
-		FinalMovie = ini.Get_VQType(IniName, "FinalMovie", FinalMovie);
-		if (ini.Is_Present(IniName, "Scenario")) {
-			std::string archive;
-			std::string file;
-			Campaign_Split_Scenario(ini.Get_String(IniName, "Scenario"), archive, file);
-			ScenarioArchive = archive;
-			std::snprintf(ScenarioName, sizeof(ScenarioName), "%s", file.c_str());
-			strupr(ScenarioName);
-		}
-		ini.Get_String(IniName, "Description", Description, Description, sizeof(Description));
-		RequiredAddon = ini.Get_Int(IniName, "RequiredAddon", RequiredAddon);
-		DebugOnly = ini.Get_Bool(IniName, "DebugOnly", DebugOnly);
-		Summary = ini.Get_String(IniName, "Summary", Summary.c_str());
-		return(true);
+	char const * const section = BASECLASS::Read_INI(ini) ? IniName.c_str() : Stray_Section(ini, IniName);
+	if (section == NULL) {
+		return(false);
 	}
-	return(false);
+	CDNumber = ini.Get_Int(section, "CD", CDNumber);
+	FinalMovie = ini.Get_VQType(section, "FinalMovie", FinalMovie);
+	if (ini.Is_Present(section, "Scenario")) {
+		std::string archive;
+		std::string file;
+		Campaign_Split_Scenario(ini.Get_String(section, "Scenario"), archive, file);
+		ScenarioArchive = archive;
+		std::snprintf(ScenarioName, sizeof(ScenarioName), "%s", file.c_str());
+		strupr(ScenarioName);
+	}
+	ini.Get_String(section, "Description", Description, Description, sizeof(Description));
+	RequiredAddon = ini.Get_Int(section, "RequiredAddon", RequiredAddon);
+	DebugOnly = ini.Get_Bool(section, "DebugOnly", DebugOnly);
+	Summary = ini.Get_String(section, "Summary", Summary.c_str());
+	return(true);
 }
 
 

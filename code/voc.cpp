@@ -400,6 +400,10 @@ AudioHandle Sound_Effect(VocType voc, Coord const & coord, AudioHandle * handle,
 
 AudioHandle Unit_Voice_Effect(VocType voc, Coord const & coord)
 {
+	if (voc != VOC_NONE) {
+		Cell const cell = coord.As_Cell();
+		DebugString("Voice: %s at %d,%d\n", Voc_Name(voc), cell.X, cell.Y);
+	}
 	if (!Unit_Voice_Audible()) {
 		return(AudioHandle());
 	}

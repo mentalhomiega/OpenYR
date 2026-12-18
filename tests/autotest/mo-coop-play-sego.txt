@@ -1,0 +1,15 @@
+; Mental Omega co-op map coop_sego played to its win. The neutral ROBO at 110,29 (an unseen, cloaked unit with no image, beyond a hundred cells of enemy base) carries the tag of [OBJ] Yunru Infiltrates (first damage
+; of any kind). Forced, named: its first damage is a HE blast on its cell (our units cannot target it, and the army sent there is shot down on the way, so no attacker is needed: the first-damage event
+; springs without a source). Yunru's two health steps are then real damage with damage steps (half, then quarter health, triggers 01000425 and 01000451), and the walk to waypoint 113 (205,111) is a real planned move.
+; Needs the Mental Omega files in game\Mods\MentalOmega. Four seats as the lobby sets them up for Co-Op Medium (the .ini holds them).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-coop-play-sego.txt -SpawnIni tests/autotest/mo-coop-play-sego.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|sprung 010006(16|48|54)|sprung 010004(25|51)|Exception"
+; Expected: sprung 01000616, 01000425, 01000451, 01000648 and 01000654 in that order, then "Game end: ... win" and "AUTOTEST game over frame N: won".
+1 triggerlog 1
+1600 waittrigger 01000226 3000
+1610 blast HE:60 110 29
+1700 waittrigger 01000616 600
+1710 damage YUNRU 400
+1760 damage YUNRU 200
+1800 planmove YUNRU 205 111
+1900 waittrigger 01000654 3000
+3500 quit

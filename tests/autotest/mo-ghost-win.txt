@@ -1,0 +1,199 @@
+; Mental Omega Allied mission Allied 16 Ghost Hunt (AGHOST): forced: the psychic amplifier (NAPSYA) is killed every 300 frames, the Scorpion Cell buildings and units, the hostile Europeans hunters and the PsiCorps shadows are killed; the win trigger announces only after the Shadows are dead, so the earlier 'Objective Achieved' is not the end, then the mission win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-ghost-win.txt -Mods MentalOmega -Map AGHOST.MAP -Campaign -Width 640 -Height 480 -Seconds 150 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+1 triggerlog 1
+600 kill NAPSYA
+900 kill NAPSYA
+900 killhouse ScorpionCell 1
+1200 kill NAPSYA
+1200 killhouse ScorpionCell 1
+1200 killhouse Europeans 2
+1230 killhouse ScorpionCell 2
+1230 killhouse Europeans 2
+1260 killhouse ScorpionCell 2
+1260 killhouse Europeans 2
+1290 killhouse ScorpionCell 2
+1290 killhouse Europeans 2
+1320 killhouse ScorpionCell 2
+1320 killhouse Europeans 2
+1350 killhouse ScorpionCell 2
+1350 killhouse Europeans 2
+1380 killhouse ScorpionCell 2
+1380 killhouse Europeans 2
+1410 killhouse ScorpionCell 2
+1410 killhouse Europeans 2
+1440 killhouse ScorpionCell 2
+1440 killhouse Europeans 2
+1470 killhouse ScorpionCell 2
+1470 killhouse Europeans 2
+1500 kill NAPSYA
+1500 killhouse ScorpionCell 1
+1500 killhouse ScorpionCell 2
+1500 killhouse Europeans 2
+1530 killhouse ScorpionCell 2
+1530 killhouse Europeans 2
+1560 killhouse ScorpionCell 2
+1560 killhouse Europeans 2
+1590 killhouse ScorpionCell 2
+1590 killhouse Europeans 2
+1620 killhouse ScorpionCell 2
+1620 killhouse Europeans 2
+1650 killhouse ScorpionCell 2
+1650 killhouse Europeans 2
+1680 killhouse ScorpionCell 2
+1680 killhouse Europeans 2
+1710 killhouse ScorpionCell 2
+1710 killhouse Europeans 2
+1740 killhouse ScorpionCell 2
+1740 killhouse Europeans 2
+1770 killhouse ScorpionCell 2
+1770 killhouse Europeans 2
+1800 kill NAPSYA
+1800 killhouse ScorpionCell 1
+1800 killhouse ScorpionCell 2
+1800 killhouse Europeans 2
+1830 killhouse ScorpionCell 2
+1830 killhouse Europeans 2
+1860 killhouse ScorpionCell 2
+1860 killhouse Europeans 2
+1890 killhouse ScorpionCell 2
+1890 killhouse Europeans 2
+1920 killhouse ScorpionCell 2
+1920 killhouse Europeans 2
+1950 killhouse ScorpionCell 2
+1950 killhouse PsiCorps 0
+1950 killhouse Europeans 2
+1980 killhouse ScorpionCell 2
+1980 killhouse PsiCorps 0
+1980 killhouse Europeans 2
+2010 killhouse ScorpionCell 2
+2010 killhouse PsiCorps 0
+2010 killhouse Europeans 2
+2040 killhouse ScorpionCell 2
+2040 killhouse PsiCorps 0
+2040 killhouse Europeans 2
+2070 killhouse ScorpionCell 2
+2070 killhouse PsiCorps 0
+2070 killhouse Europeans 2
+2100 kill NAPSYA
+2100 killhouse ScorpionCell 1
+2100 killhouse ScorpionCell 2
+2100 killhouse PsiCorps 0
+2100 killhouse Europeans 2
+2130 killhouse ScorpionCell 2
+2130 killhouse PsiCorps 0
+2130 killhouse Europeans 2
+2160 killhouse ScorpionCell 2
+2160 killhouse PsiCorps 0
+2160 killhouse Europeans 2
+2190 killhouse ScorpionCell 2
+2190 killhouse PsiCorps 0
+2190 killhouse Europeans 2
+2220 killhouse ScorpionCell 2
+2220 killhouse PsiCorps 0
+2220 killhouse Europeans 2
+2250 killhouse ScorpionCell 2
+2250 killhouse PsiCorps 0
+2250 killhouse Europeans 2
+2280 killhouse ScorpionCell 2
+2280 killhouse PsiCorps 0
+2280 killhouse Europeans 2
+2310 killhouse ScorpionCell 2
+2310 killhouse PsiCorps 0
+2310 killhouse Europeans 2
+2340 killhouse ScorpionCell 2
+2340 killhouse PsiCorps 0
+2340 killhouse Europeans 2
+2370 killhouse ScorpionCell 2
+2370 killhouse PsiCorps 0
+2370 killhouse Europeans 2
+2400 kill NAPSYA
+2400 killhouse ScorpionCell 1
+2400 killhouse ScorpionCell 2
+2400 killhouse PsiCorps 0
+2400 killhouse Europeans 2
+2430 killhouse ScorpionCell 2
+2430 killhouse PsiCorps 0
+2430 killhouse Europeans 2
+2460 killhouse ScorpionCell 2
+2460 killhouse PsiCorps 0
+2460 killhouse Europeans 2
+2490 killhouse ScorpionCell 2
+2490 killhouse PsiCorps 0
+2490 killhouse Europeans 2
+2700 kill NAPSYA
+2700 killhouse ScorpionCell 1
+3000 kill NAPSYA
+3000 killhouse ScorpionCell 1
+3000 quit
+3300 kill NAPSYA
+3300 killhouse ScorpionCell 1
+3600 kill NAPSYA
+3600 killhouse ScorpionCell 1
+3900 kill NAPSYA
+3900 killhouse ScorpionCell 1
+4200 kill NAPSYA
+4200 killhouse ScorpionCell 1
+4500 kill NAPSYA
+4500 killhouse ScorpionCell 1
+4800 kill NAPSYA
+4800 killhouse ScorpionCell 1
+5100 kill NAPSYA
+5100 killhouse ScorpionCell 1
+5400 kill NAPSYA
+5400 killhouse ScorpionCell 1
+5700 kill NAPSYA
+5700 killhouse ScorpionCell 1
+6000 kill NAPSYA
+6000 killhouse ScorpionCell 1
+6300 kill NAPSYA
+6300 killhouse ScorpionCell 1
+6600 kill NAPSYA
+6600 killhouse ScorpionCell 1
+6900 kill NAPSYA
+6900 killhouse ScorpionCell 1
+7200 kill NAPSYA
+7200 killhouse ScorpionCell 1
+7500 kill NAPSYA
+7500 killhouse ScorpionCell 1
+7800 kill NAPSYA
+7800 killhouse ScorpionCell 1
+8100 kill NAPSYA
+8100 killhouse ScorpionCell 1
+8400 kill NAPSYA
+8400 killhouse ScorpionCell 1
+8700 kill NAPSYA
+8700 killhouse ScorpionCell 1
+9000 kill NAPSYA
+9000 killhouse ScorpionCell 1
+9300 kill NAPSYA
+9300 killhouse ScorpionCell 1
+9600 kill NAPSYA
+9600 killhouse ScorpionCell 1
+9900 kill NAPSYA
+9900 killhouse ScorpionCell 1
+10200 kill NAPSYA
+10200 killhouse ScorpionCell 1
+10500 kill NAPSYA
+10500 killhouse ScorpionCell 1
+10800 kill NAPSYA
+10800 killhouse ScorpionCell 1
+11100 kill NAPSYA
+11100 killhouse ScorpionCell 1
+11400 kill NAPSYA
+11400 killhouse ScorpionCell 1
+11700 kill NAPSYA
+11700 killhouse ScorpionCell 1
+12000 kill NAPSYA
+12000 killhouse ScorpionCell 1
+12300 kill NAPSYA
+12300 killhouse ScorpionCell 1
+12600 kill NAPSYA
+12600 killhouse ScorpionCell 1
+12900 kill NAPSYA
+12900 killhouse ScorpionCell 1
+13200 kill NAPSYA
+13200 killhouse ScorpionCell 1
+13500 kill NAPSYA
+13500 killhouse ScorpionCell 1
+13800 kill NAPSYA
+13800 killhouse ScorpionCell 1

@@ -1,0 +1,75 @@
+; Mental Omega Soviet 05: Peace Treaty (SPEACE) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-speace.txt -Mods MentalOmega -Map SPEACE.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from Finale3 (frame 5105 when written); the beacon is built through produce and place (the placement-only dummy DUMMYDUMMY stands in for the yard)
+; Soviet 05: arena cleared (Europeans killed), the Psychic Beacon built through the sidebar (produce + place), then the three US houses destroyed (alternate ending, [Finale Alter]); forced: the kills.
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000062 3000
+5 killhouse Europeans 0
+60 waittrigger 01000000 1000
+60 produce NAPSYB
+650 place NAPSYB
+100 waittrigger 01000093 9000
+5 killhouse UnitedStates 1
+10 killhouse UnitedStates 2
+15 killhouse US 1
+20 killhouse US 2
+25 killhouse USA 1
+30 killhouse USA 2
+95 killhouse UnitedStates 1
+100 killhouse UnitedStates 2
+105 killhouse US 1
+110 killhouse US 2
+115 killhouse USA 1
+120 killhouse USA 2
+185 killhouse UnitedStates 1
+190 killhouse UnitedStates 2
+195 killhouse US 1
+200 killhouse US 2
+205 killhouse USA 1
+210 killhouse USA 2
+275 killhouse UnitedStates 1
+280 killhouse UnitedStates 2
+285 killhouse US 1
+290 killhouse US 2
+295 killhouse USA 1
+300 killhouse USA 2
+365 killhouse UnitedStates 1
+370 killhouse UnitedStates 2
+375 killhouse US 1
+380 killhouse US 2
+385 killhouse USA 1
+390 killhouse USA 2
+455 killhouse UnitedStates 1
+460 killhouse UnitedStates 2
+465 killhouse US 1
+470 killhouse US 2
+475 killhouse USA 1
+480 killhouse USA 2
+545 killhouse UnitedStates 1
+550 killhouse UnitedStates 2
+555 killhouse US 1
+560 killhouse US 2
+565 killhouse USA 1
+570 killhouse USA 2
+635 killhouse UnitedStates 1
+640 killhouse UnitedStates 2
+645 killhouse US 1
+650 killhouse US 2
+655 killhouse USA 1
+660 killhouse USA 2
+725 killhouse UnitedStates 1
+730 killhouse UnitedStates 2
+735 killhouse US 1
+740 killhouse US 2
+745 killhouse USA 1
+750 killhouse USA 2
+815 killhouse UnitedStates 1
+820 killhouse UnitedStates 2
+825 killhouse US 1
+830 killhouse US 2
+835 killhouse USA 1
+840 killhouse USA 2
+905 waittrigger 01000103 3000
+300 quit

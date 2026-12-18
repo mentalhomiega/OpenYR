@@ -216,6 +216,7 @@ class UIHudClass
 		// Takes every element off the screen while a full-screen screen such as the mission score stands over the game,
 		// and puts them back when it is lifted. Calls nest.
 		void Suspend(bool suspended);
+		bool Is_Suspended(void) const;
 
 	private:
 		bool Changed = false;

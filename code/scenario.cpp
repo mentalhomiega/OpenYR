@@ -1212,6 +1212,7 @@ void Fill_In_Data(void)
 void Post_Load_Game(void)
 {
 	BuildingTypeClass::Post_Load_Game();
+	HouseClass::Post_Load_Game();
 	TiberiumClass::Post_Load_Game();
 	VeinholeMonsterClass::Init(Scen->Theater);
 	Rebuild_Grapple_Holders();
@@ -1435,7 +1436,7 @@ void Do_Win(void)
 			if (Session.SkipScoreScreen) {
 				DebugString("Passing over the score screen.\n");
 			} else {
-				Multi_Score_Presentation();
+				Multi_Score_Presentation(true);
 			}
 
 			Session.CurGame++;
@@ -1626,7 +1627,7 @@ void Do_Lose(void)
 			if (Session.SkipScoreScreen) {
 				DebugString("Passing over the score screen.\n");
 			} else {
-				Multi_Score_Presentation();
+				Multi_Score_Presentation(false);
 			}
 
 			Session.CurGame++;
@@ -3684,6 +3685,8 @@ static void Create_Units(bool official)
 
 		hptr->Center = Coord(centroid);
 	}
+	DebugString("[Match] %s loaded: next object %08x, %d buildings, %d units, %d infantry, %d terrain, %d anims, %d triggers, %d anim types\n",
+		Scen->ScenarioName, Scen->UniqueID, Buildings.Count(), Units.Count(), Infantry.Count(), Terrains.Count(), Anims.Count(), Triggers.Count(), AnimTypes.Count());
 	DebugString("Finished unit generation. Random number is %d\n", Random_Pick(0, 65535));
 
 }

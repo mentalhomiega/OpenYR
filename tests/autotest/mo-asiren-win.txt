@@ -1,0 +1,11 @@
+; Mental Omega Allied mission ASIREN (Allied 13 The Mermaid): Tanya cannot cross the city's walls (her weapon is NotAWeapon, a rookie's, and no Wall=yes warhead), so the script takes the walls away, shields her for the walk and sends her into the Archon.
+; Forced: clearwalls (the player has nothing that breaks walls), forceshield on Tanya. Not forced: her walk, the enter order, the Tanya enters Archon trigger and the win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script tests/autotest/mo-asiren-win.txt -Mods MentalOmega -Map ASIREN.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST   findpath|AUTOTEST   clearwalls"
+1 triggerlog 1
+540 enemyfindpath TANY 75 16
+540 clearwalls
+545 forceshield TANY 30000
+550 enemyfindpath TANY 75 16
+560 move TANY 76 17
+2900 enter TANY 75 15 ally
+4500 quit

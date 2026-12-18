@@ -1668,9 +1668,9 @@ void TeamClass::Calc_Center(AbstractClass *& center, AbstractClass *& close_memb
 
 			/*
 			**	If the center location is impassable, then just pick the location of
-			**	one of the team members.
+			**	one of the team members (TeamClass::Calc_Center, 0x6EAEE0).
 			*/
-			if (closest->Can_Enter_Cell((CellClass *)center) == MOVE_OK) {
+			if (closest->Can_Enter_Cell((CellClass *)center) != MOVE_OK) {
 				center = closest;
 			}
 		}
@@ -2017,8 +2017,12 @@ void TeamClass::Coordinate_Move(void)
 						**	mission commences. Without this, the team will prematurely
 						**	start on the next mission even when all members aren't yet
 						**	in their proper spot.
+						**
+						**	A BalloonHover unit (a jumpjet that holds its height) within its stray
+						**	distance is the exception: it may still hold a destination, and the movement is
+						**	finished all the same (gamemd 0x6EBEE5, TechnoType byte +0xD6A).
 						*/
-						if (unit->NavCom != NULL) {
+						if (unit->NavCom != NULL && !(unit->TClass->IsBalloonHover && dist < stray)) {
 							finished = false;
 						}
 					}

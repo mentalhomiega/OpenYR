@@ -1,0 +1,23 @@
+; Mental Omega Epsilon Special Op: Fallen Ashes [EASHES]: the player's win by a scripted play.
+; Kills only (the tagged Dome 1 must die by an attacker: killtag). Not forced: the triggers and the win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-eashes-win.txt -Mods MentalOmega -Map EASHES.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 2125 by trigger 01000176 [Victory]6.Win.
+; EASHES (Epsilon 7, Ashes to Ashes): kills only. The tagged Dome 1 must die by an attacker (killtag): a `kill` (no attacker) does not spring the Destroyed event, as in gamemd (RegisterDestruction 0x702D40 credits a killer first). The old script killed the dome with `kill NADOME` first, so triggers 01000156 -> 01000016 and the later firesale chain never ran.
+1 triggerlog 1
+2 detaillog 0
+1650 killtag 01000157
+1652 waittrigger 01000156 300
+1654 kill NADOME
+1656 kill VLADIMIRX
+1658 waittrigger 01000043 900
+1660 waittrigger 01000336 9000
+1662 killhouse LC2_House 1
+1664 waittrigger 01000037 900
+1666 killhouse UnitedStates_House 1
+1668 killhouse LC3_House 1
+1670 waittrigger 01000016 900
+1672 waittrigger 01000112 9000
+1674 killhouse Latin_House 1
+1676 waittrigger 01000041 900
+1678 waittrigger 01000176 12000
+1680 quit

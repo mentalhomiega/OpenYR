@@ -156,6 +156,10 @@ class BuildingClass : public TechnoClass
 		 */
 		int LastSuperWeaponIndex;
 
+		// The cell this EM pulse cannon fires at. It is not saved: a game saved between the order and the shot fires at
+		// the house's EMPDest after loading.
+		Cell EMPulseTarget = CELL_NONE;
+
 		/*
 		 * This is the lettered turret variant that this building displays. A turret drawn as
 		 * artwork rather than as a voxel has one variant per facing group, and this picks

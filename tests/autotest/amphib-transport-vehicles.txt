@@ -1,73 +1,81 @@
 ; Vehicles and infantry boarding a Soviet Amphibious Transport (SAPC: Passengers=12, SizeLimit=6, Hover, Naval=yes).
-; Three trials on Lostlake.mmx, each with a War Miner (SMIN), a Rhino (HTNK), a Size 3 tank (MGTK) and a rifleman (E1, Size 1).
-; The transport stands on land (78,45), on a beach cell (80,47, a shore piece) and on open water (82,45). Each trial's enter
-; order reaches every player object of its type that is outside, so objects that did not board are killed before the next
-; trial. Boarded objects are in limbo and are not killed. The terrain of each transport cell is logged.
-; Run from the repository root (the debug cheats are needed for DebugRevealMap):
+; Three trials on Lostlake.mmx, each with a War Miner (SMIN), a Rhino (HTNK), a Size 3 tank (MGTK) and a rifleman (E1, Size 1):
+; ten places in all, so they fit together. The transport stands on land (36,110), on a shore piece (42,112, not walkable for a
+; ground unit) and on open water (44,112); the passengers start on the land west of it. Every cell lies inside the playfield:
+; a cell such as 78,45 is outside it, has no zone, and an object there cannot path (the earlier version of this test used such cells).
+; Each passenger gets the order that a click on the transport gives (clickon), not the enter step, which skips the queue-up.
+; Land trial: all four board. A transport on land stays put and the passengers walk to it.
+; Shore and water trials: the transport is idle on a cell the passengers cannot reach, so it drives to the first passenger and
+; answers its docking message; that passenger drops its enter order (FootClass::Mission_Enter, 0x4D9290). The first click wave
+; therefore boards nobody, and MGTK and E1 get NoEnter because the transport is already moving (a moving transport takes no one).
+; The second wave clicks the transport where it stopped; every passenger that reaches it boards (limbo 1 in the where lines).
+; The loading decision is UnitClass's radio CAN_LOAD case (0x73758A) and DOCKING case (0x7377D8, water test 0x73796B).
+; Objects that did not board are killed, and the transport with its cargo, before the next trial.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent8 -Map Lostlake.mmx -Country 8 -Script src-agent8/tests/autotest/amphib-transport-vehicles.txt -Settings "[Options]<newline>DebugMode=yes" -Seconds 900 -Filter "AUTOTEST|Exception"
-; Read each object's "where" line: limbo 1 means it boarded. The loading decision is UnitClass's radio CAN_LOAD case
-; (0x73758A) and DOCKING case (0x7377D8); neither tests the vehicle type or the terrain under the transport.
-; Observed on the final build: HTNK and SMIN board the beach and the water transport; MGTK and E1 stay outside those trials,
-; which is the open part of the radio handshake. In the land trial no passenger left its starting cell (Guard), so that
-; result is not a load result: the start cells may be cut off from the transport, and the layout has not been checked.
-; Each trial waits 600 frames after its enter orders before the where lines: a passenger that boards in time has limbo 1, and one that does not
-; has stopped or reached its final mission by then, so the log no longer depends on how far a unit had walked at a fixed earlier frame.
 30 command CenterBase
 35 reveal
 36 command DebugRevealMap
-40 terrain 78 45
-41 terrain 80 47
-42 terrain 82 45
-50 own SAPC 78 45
-51 own HTNK 74 44
-52 own SMIN 74 45
-53 own MGTK 74 46
-54 own E1 74 43
-300 enter HTNK 78 45
-301 enter SMIN 78 45
-302 enter MGTK 78 45
-303 enter E1 78 45
-900 where SAPC
-901 where HTNK
-902 where SMIN
-903 where MGTK
-904 where E1
-910 kill HTNK 1
-911 kill SMIN 1
-912 kill MGTK 1
-913 kill E1 1
-1100 own SAPC 80 47
-1101 own HTNK 78 46
-1102 own SMIN 78 47
-1103 own MGTK 79 44
-1104 own E1 77 46
-1120 terrain 80 47
-1130 enter HTNK 80 47
-1131 enter SMIN 80 47
-1132 enter MGTK 80 47
-1133 enter E1 80 47
-1730 where SAPC
-1731 where HTNK
-1732 where SMIN
-1733 where MGTK
-1734 where E1
-1740 kill HTNK 1
-1741 kill SMIN 1
-1742 kill MGTK 1
-1743 kill E1 1
-1900 own SAPC 82 45
-1901 own HTNK 80 44
-1902 own SMIN 80 43
-1903 own MGTK 81 44
-1904 own E1 81 43
-1920 terrain 82 45
-1930 enter HTNK 82 45
-1931 enter SMIN 82 45
-1932 enter MGTK 82 45
-1933 enter E1 82 45
-2530 where SAPC
-2531 where HTNK
-2532 where SMIN
-2533 where MGTK
-2534 where E1
-2600 quit
+40 terrain 36 110
+41 terrain 42 112
+42 terrain 44 112
+50 own SAPC 36 110
+51 own HTNK 34 109
+52 own SMIN 34 111
+53 own MGTK 35 109
+54 own E1 35 111
+300 clickon HTNK 36 110
+301 clickon SMIN 36 110
+302 clickon MGTK 36 110
+303 clickon E1 36 110
+1200 where SAPC
+1201 where HTNK
+1202 where SMIN
+1203 where MGTK
+1204 where E1
+1210 kill SAPC 1
+1211 kill HTNK 1
+1212 kill SMIN 1
+1213 kill MGTK 1
+1214 kill E1 1
+1300 own SAPC 42 112
+1301 own HTNK 38 110
+1302 own SMIN 38 111
+1303 own MGTK 38 112
+1304 own E1 37 112
+1600 clickon HTNK 42 112
+1601 clickon SMIN 42 112
+1602 clickon MGTK 42 112
+1603 clickon E1 42 112
+2000 clickon HTNK 39 111
+2001 clickon SMIN 39 111
+2002 clickon MGTK 39 111
+2003 clickon E1 39 111
+2500 where SAPC
+2501 where HTNK
+2502 where SMIN
+2503 where MGTK
+2504 where E1
+2510 kill SAPC 1
+2511 kill HTNK 1
+2512 kill SMIN 1
+2513 kill MGTK 1
+2514 kill E1 1
+2600 own SAPC 44 112
+2601 own HTNK 40 110
+2602 own SMIN 40 111
+2603 own MGTK 40 112
+2604 own E1 41 112
+2900 clickon HTNK 44 112
+2901 clickon SMIN 44 112
+2902 clickon MGTK 44 112
+2903 clickon E1 44 112
+3300 clickon HTNK 41 110
+3301 clickon SMIN 41 110
+3302 clickon MGTK 41 110
+3303 clickon E1 41 110
+3800 where SAPC
+3801 where HTNK
+3802 where SMIN
+3803 where MGTK
+3804 where E1
+3900 quit

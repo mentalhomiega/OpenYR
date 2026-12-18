@@ -1,0 +1,12 @@
+; Mental Omega Epsilon 17 Godsend [EGODSEND]: the player's win by a scripted play.
+; Forced: the Final Shield Command (the tagged GASCEA at 100,37) destroyed by one of the player's objects (killtag) instead of a base assault. Not forced: the outro chain (siren, hangar, freeze, colours) and the win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-egodsend-win.txt -Mods MentalOmega -Map EGODSEND.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 2171 by trigger 01000086 [OUTRO]/5.End Scenario (Announce Win).
+; EGODSEND (Epsilon 17, Godsend): the only objective is that building; the loss is Irkalla (GOTTER) dying. The win is ANNOUNCE_WIN 20 s after the outro starts.
+1 triggerlog 1
+2 detaillog 0
+1300 killtag 01000075
+1302 waittrigger 01000074 300
+1304 waittrigger 01000061 600
+1306 waittrigger 01000086 3000
+1308 quit

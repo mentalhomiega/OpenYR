@@ -32,7 +32,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"audiodump", "volume", "soundmix", "duckeffects", "playsound", "music", "movie", "ranking", "skipscore",
 	"zoomlevel", "gpumemory", "devicelost", "devicestate", "minimised", "texturecheck", "mapbuffers",
 	"spareplanes", "zoom", "interfacescale", "wheel", "viewstate", "shellmaps", "options", "windowshot",
-	"blendshot", "blendprobe", "windowcompare", "windowdark", "windowred", "laserpin", "glideclock",
+	"blendshot", "blendprobe", "drawnpath", "windowcompare", "windowdark", "windowred", "laserpin", "glideclock",
 	"overlaypresent", "scriptedzoom", "defencerange", "sidebarcounters", "supportpowerstab", "cameoplates",
 	"supertab", "interfacestyle", "existflags", "tabfit", "sidebarrows", "msgpanel", "superlabel",
 	"scriptzoom", "cinematic", "typecrc", "hashparts", "perflog", "perfoverlay", "perfwindow", "missiontext", "glyphs",
@@ -48,7 +48,7 @@ static std::string_view const EVENT_STEPS[] = {
 	"hutclick", "wpsend", "cursor", "stop", "strikeobj", "key", "hold", "release", "winkey", "wintype",
 	"alliance", "sell", "repairon", "superbarclick", "superbarfire", "poweroff", "rally", "rallyclick",
 	"beacon", "primary", "command", "produce", "place", "placeat", "move", "order", "attack", "strike",
-	"attackmoveobject", "planmove", "planguard", "forceattack", "click", "windowclick", "commandbutton",
+	"attackmoveobject", "attackmovecell", "planmove", "planguard", "forceattack", "click", "windowclick", "commandbutton",
 	"windowdouble", "windowpress", "windowrelease", "windowcell", "xbutton", "mapclick", "spy", "fire",
 	"clickcell", "clickcameo", "cameopress", "rightdrag",
 	"hudclick", "windowrightclick",
@@ -56,7 +56,7 @@ static std::string_view const EVENT_STEPS[] = {
 
 static std::string_view const STATE_STEPS[] = {
 	"aistrike", "cellattack", "wrench", "radial", "canmove", "attackvoice", "exp", "fall", "flash",
-	"forceshield", "link", "lose", "paralyze", "tilecells", "shield", "bridge", "bridgecensus", "wallcensus",
+	"forceshield", "link", "lose", "paralyze", "tilecells", "shield", "bridge", "bridgecensus", "wallcensus", "clearwalls",
 	"bridgearea", "bridgeunit", "bridgeobj", "repairbridge", "bridgehit", "bridgehut", "bridgedecks",
 	"concretehit", "bridgefix", "passable", "targetaction", "enemystrike", "enemymove", "cloudcheck",
 	"crushcheck", "settarget", "threat", "hutc4", "c4watch", "airborne", "rocket", "spawns", "waypoint",
@@ -69,11 +69,11 @@ static std::string_view const STATE_STEPS[] = {
 	"beacontext", "savefields", "factories", "psychic", "psychiclines", "produceai", "findpath",
 	"enemyfindpath", "cellthreat", "cellwalk", "removecrate", "entergrid", "cmove", "hunt", "idle", "givemission", "repairmission",
 	"harvestmission", "plantbomb", "plantbombany", "lineoffire", "embark", "counts", "missiontimer", "allies",
-	"listhouse", "soldierwatch", "allhunt", "enemies", "threatscan", "neutralstrike", "bunkers", "owners",
+	"listhouse", "soldierwatch", "loadwatch", "allhunt", "enemies", "threatscan", "neutralstrike", "bunkers", "owners",
 	"beams", "lasers", "animemissive", "animpalette", "buildingpalette", "voxelfile", "cell", "offmapcell",
 	"water", "terrain", "raise", "landscan", "enter", "grinder", "teamspy", "unload", "garrisons", "radar",
 	"radarall", "radarblip", "stripfill", "spawn", "grantunit", "houseunit", "own", "neutral", "enemy", "face",
-	"turretface", "pitch", "barrelpitch", "voxelshade", "hurt", "hurtat", "warpout", "cover", "hiddenmarker",
+	"turretface", "pitch", "barrelpitch", "voxelshade", "hurt", "hurtany", "hurtat", "warpout", "cover", "hiddenmarker",
 	"reveal", "grant", "supercameo", "enable", "grantai", "chargeai", "timers", "nukeflash", "aimcell",
 	"aimpick", "aimattacked", "rules", "reload", "art", "damage", "hollow", "rule", "disguise", "disguiseas", "action",
 	"clickon", "hit", "elite", "load", "longsave", "usersettings", "loadgems", "canrepair", "candemolish",
@@ -88,8 +88,8 @@ static std::string_view const STATE_STEPS[] = {
 	"radlevel", "quantity", "effects", "seq", "plan", "aisummary", "team", "teamtrace", "damagetrace",
 	"buildtrace", "teams", "banims", "banimstate", "poweronline", "bshape", "bshadow", "infstate", "unitstate",
 	"rockerlink", "playanim", "blackout", "emp", "defeat", "houseobjects", "shortgame", "matchoptions",
-	"observer", "anims", "wall", "ewall", "holdmove", "dump", "lansession", "orphanload", "sceneheight", "statedump",
-	"gamespeed", "classicspeeds", "slowframe", "syncrec", "stall", "loadstall", "rounding",
+	"observer", "anims", "alphashapes", "selectowners", "wall", "ewall", "holdmove", "dump", "lansession", "orphanload", "sceneheight", "statedump",
+	"gamespeed", "classicspeeds", "slowframe", "framelength", "syncrec", "stall", "loadstall", "rounding",
 };
 
 

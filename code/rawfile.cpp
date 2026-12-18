@@ -97,6 +97,7 @@ struct ProbeListings
 };
 
 ProbeListings Listings;
+std::atomic<unsigned int> ProbeOpens{0};
 
 
 std::string Upper_Ascii(std::string_view text)
@@ -535,6 +536,7 @@ bool RawFileClass::Is_Available(int forced)
 		return(false);
 	}
 	Startup_Note_Probe(Filename);
+	ProbeOpens++;
 	Handle = fopen(Filename, "r");
 	if (Handle == nullptr) {
 		return(false);
@@ -1235,4 +1237,10 @@ int RawFileClass::Raw_Seek(int pos, int dir)
 	**	bytes the file contains.
 	*/
 	return(pos);
+}
+
+
+unsigned int File_Probe_Open_Count(void)
+{
+	return(ProbeOpens);
 }

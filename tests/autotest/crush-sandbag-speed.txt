@@ -1,0 +1,24 @@
+; CrushSpeed is the fraction of its full speed a vehicle with Accelerates=yes is held to while it crushes sandbags (GASAND). The default is 1.0: runs of the real Yuri's Revenge
+; (stock and Mental Omega-like acceleration keys) and of the real Mental Omega 3.3.6 crossed a sandbag line with no 0.2 crawl, and our build with 1.0 matched them within a frame.
+; The 0.2 of the drive code (0x4B0F20) is still available as a key value. crush-sandbag-speed.ini makes the Rhino (HTNK) accelerate like a Mental Omega vehicle. It drives east along row 44
+; through three sandbags (GASAND) at x 63 with the default CrushSpeed, then it drives south in the open, CrushSpeed=0.2 is read at frame 400, and it drives west along row 52 through three sandbags at x 63.
+; The sample lines give its position every 5 frames: x moves about 118 leptons in 5 frames at full speed and about 23 while crushing at 0.2.
+; Expected: on the east leg x moves 110 to 125 leptons per 5 frames at every sample from frame 80 to 210 (full speed through the sandbags); on the west leg it moves 23 or 24 leptons per 5 frames for four sample steps (frames 650 to 665) while it crushes at 0.2.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent119 -Script src-agent119/tests/autotest/crush-sandbag-speed.txt -Seconds 120 -Country 8 -Filter "AUTOTEST sample|Exception"
+2 rules crush-sandbag-speed.ini
+30 command CenterBase
+35 reveal
+40 own HTNK 56 44
+45 ewall GASAND 63 43
+46 ewall GASAND 63 44
+47 ewall GASAND 63 45
+48 ewall GASAND 63 51
+49 ewall GASAND 63 52
+50 ewall GASAND 63 53
+50 sample HTNK 5
+60 move HTNK 70 44
+400 rules crush-sandbag-speed-slow.ini
+410 move HTNK 70 52
+560 move HTNK 56 52
+900 sample HTNK 0
+910 quit

@@ -1,0 +1,340 @@
+; Campaign win check for Allied 3 (Yuri's Revenge), played with real orders instead of killtag.
+; The grantunit lines stand in for reinforcements; the elite tanks drive to Yuri's missile launcher and
+; destroy it with strikeobj attacks, which sprung Nuke_Gone and WeWin by themselves.
+; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-all03-play.txt -Campaign -Map ALL03UMD.MAP -Width 800 -Height 600 -Seconds 300 -Uncapped -Filter "AUTOTEST +(sprung|win|game over)|Exception"
+ui briefing
+10 grantunit MTNK 100 124
+11 grantunit MTNK 102 124
+12 grantunit MTNK 104 124
+13 grantunit MTNK 106 124
+14 grantunit MTNK 108 124
+15 grantunit MTNK 110 124
+16 grantunit MTNK 100 126
+17 grantunit MTNK 102 126
+18 grantunit MTNK 104 126
+19 grantunit MTNK 106 126
+20 grantunit MTNK 108 126
+21 grantunit MTNK 110 126
+22 grantunit MTNK 100 128
+23 grantunit MTNK 102 128
+24 grantunit MTNK 104 128
+25 grantunit MTNK 106 128
+26 grantunit MTNK 108 128
+27 grantunit MTNK 110 128
+28 grantunit MTNK 100 130
+29 grantunit MTNK 102 130
+30 grantunit MTNK 104 130
+31 grantunit MTNK 106 130
+32 grantunit MTNK 108 130
+33 grantunit MTNK 110 130
+34 grantunit MTNK 100 132
+35 grantunit MTNK 102 132
+36 grantunit MTNK 104 132
+37 grantunit MTNK 106 132
+38 grantunit MTNK 108 132
+39 grantunit MTNK 110 132
+40 grantunit MTNK 100 134
+41 grantunit MTNK 102 134
+42 grantunit MTNK 104 134
+43 grantunit MTNK 106 134
+44 grantunit MTNK 108 134
+45 grantunit MTNK 110 134
+46 grantunit MTNK 100 136
+47 grantunit MTNK 102 136
+48 grantunit MTNK 104 136
+49 grantunit MTNK 106 136
+50 grantunit MTNK 108 136
+51 grantunit MTNK 110 136
+52 grantunit MTNK 104 104
+53 grantunit MTNK 106 104
+54 grantunit MTNK 108 104
+55 grantunit MTNK 110 104
+56 grantunit MTNK 112 104
+57 grantunit MTNK 104 106
+58 grantunit MTNK 106 106
+59 grantunit MTNK 108 106
+60 grantunit MTNK 110 106
+61 grantunit MTNK 112 106
+62 grantunit MTNK 104 108
+63 grantunit MTNK 106 108
+64 grantunit MTNK 108 108
+65 grantunit MTNK 110 108
+66 grantunit MGTK 112 108
+67 grantunit MGTK 104 110
+68 grantunit MGTK 106 110
+69 grantunit MGTK 108 110
+70 grantunit MGTK 110 110
+71 grantunit MGTK 112 110
+72 grantunit MGTK 104 112
+73 grantunit MGTK 106 112
+74 grantunit MGTK 108 112
+75 grantunit MGTK 110 112
+76 grantunit MGTK 112 112
+77 grantunit MGTK 104 114
+78 grantunit MGTK 106 114
+79 grantunit MGTK 108 114
+80 grantunit MGTK 110 114
+81 grantunit MGTK 112 114
+82 grantunit MGTK 104 116
+83 grantunit MGTK 106 116
+84 grantunit MGTK 108 116
+85 grantunit MGTK 110 116
+86 grantunit MGTK 112 116
+87 grantunit MGTK 104 118
+88 grantunit MGTK 106 118
+89 grantunit MGTK 108 118
+90 grantunit MGTK 110 118
+91 grantunit MGTK 112 118
+92 elite MTNK
+93 elite MGTK
+300 move MTNK 75 100
+301 move MGTK 75 100
+310 waitcell MTNK 75 100 14 3000
+320 strikeobj * 75 100 30 land MTNK
+323 strikeobj * 75 100 30 land MGTK
+420 strikeobj * 75 100 30 land MTNK
+423 strikeobj * 75 100 30 land MGTK
+520 strikeobj * 75 100 30 land MTNK
+523 strikeobj * 75 100 30 land MGTK
+620 strikeobj * 75 100 30 land MTNK
+623 strikeobj * 75 100 30 land MGTK
+720 strikeobj * 75 100 30 land MTNK
+723 strikeobj * 75 100 30 land MGTK
+820 strikeobj * 75 100 30 land MTNK
+823 strikeobj * 75 100 30 land MGTK
+920 strikeobj * 75 100 30 land MTNK
+923 strikeobj * 75 100 30 land MGTK
+1020 strikeobj * 75 100 30 land MTNK
+1023 strikeobj * 75 100 30 land MGTK
+1120 strikeobj * 75 100 30 land MTNK
+1123 strikeobj * 75 100 30 land MGTK
+1220 strikeobj * 75 100 30 land MTNK
+1223 strikeobj * 75 100 30 land MGTK
+1320 strikeobj * 75 100 30 land MTNK
+1323 strikeobj * 75 100 30 land MGTK
+1420 strikeobj * 75 100 30 land MTNK
+1423 strikeobj * 75 100 30 land MGTK
+1520 strikeobj * 75 100 30 land MTNK
+1523 strikeobj * 75 100 30 land MGTK
+1620 strikeobj * 75 100 30 land MTNK
+1623 strikeobj * 75 100 30 land MGTK
+1720 strikeobj * 75 100 30 land MTNK
+1723 strikeobj * 75 100 30 land MGTK
+1820 strikeobj * 75 100 30 land MTNK
+1823 strikeobj * 75 100 30 land MGTK
+1920 strikeobj * 75 100 30 land MTNK
+1923 strikeobj * 75 100 30 land MGTK
+2020 strikeobj * 75 100 30 land MTNK
+2023 strikeobj * 75 100 30 land MGTK
+2120 strikeobj * 75 100 30 land MTNK
+2123 strikeobj * 75 100 30 land MGTK
+2220 strikeobj * 75 100 30 land MTNK
+2223 strikeobj * 75 100 30 land MGTK
+2320 move MTNK 60 92
+2321 move MGTK 60 92
+2330 waitcell MTNK 60 92 14 3000
+2340 strikeobj * 60 92 30 land MTNK
+2343 strikeobj * 60 92 30 land MGTK
+2440 strikeobj * 60 92 30 land MTNK
+2443 strikeobj * 60 92 30 land MGTK
+2540 strikeobj * 60 92 30 land MTNK
+2543 strikeobj * 60 92 30 land MGTK
+2640 strikeobj * 60 92 30 land MTNK
+2643 strikeobj * 60 92 30 land MGTK
+2740 strikeobj * 60 92 30 land MTNK
+2743 strikeobj * 60 92 30 land MGTK
+2840 strikeobj * 60 92 30 land MTNK
+2843 strikeobj * 60 92 30 land MGTK
+2940 strikeobj * 60 92 30 land MTNK
+2943 strikeobj * 60 92 30 land MGTK
+3040 strikeobj * 60 92 30 land MTNK
+3043 strikeobj * 60 92 30 land MGTK
+3140 strikeobj * 60 92 30 land MTNK
+3143 strikeobj * 60 92 30 land MGTK
+3240 strikeobj * 60 92 30 land MTNK
+3243 strikeobj * 60 92 30 land MGTK
+3340 strikeobj * 60 92 30 land MTNK
+3343 strikeobj * 60 92 30 land MGTK
+3440 strikeobj * 60 92 30 land MTNK
+3443 strikeobj * 60 92 30 land MGTK
+3540 strikeobj * 60 92 30 land MTNK
+3543 strikeobj * 60 92 30 land MGTK
+3640 strikeobj * 60 92 30 land MTNK
+3643 strikeobj * 60 92 30 land MGTK
+3740 strikeobj * 60 92 30 land MTNK
+3743 strikeobj * 60 92 30 land MGTK
+3840 strikeobj * 60 92 30 land MTNK
+3843 strikeobj * 60 92 30 land MGTK
+3940 strikeobj * 60 92 30 land MTNK
+3943 strikeobj * 60 92 30 land MGTK
+4040 strikeobj * 60 92 30 land MTNK
+4043 strikeobj * 60 92 30 land MGTK
+4140 strikeobj * 60 92 30 land MTNK
+4143 strikeobj * 60 92 30 land MGTK
+4240 strikeobj * 60 92 30 land MTNK
+4243 strikeobj * 60 92 30 land MGTK
+4340 move MTNK 50 90
+4341 move MGTK 50 90
+4350 waitcell MTNK 50 90 14 3000
+4360 strikeobj * 50 90 20 land MTNK
+4363 strikeobj * 50 90 20 land MGTK
+4460 strikeobj * 50 90 20 land MTNK
+4463 strikeobj * 50 90 20 land MGTK
+4560 strikeobj * 50 90 20 land MTNK
+4563 strikeobj * 50 90 20 land MGTK
+4660 strikeobj * 50 90 20 land MTNK
+4663 strikeobj * 50 90 20 land MGTK
+4760 strikeobj * 50 90 20 land MTNK
+4763 strikeobj * 50 90 20 land MGTK
+4860 strikeobj * 50 90 20 land MTNK
+4863 strikeobj * 50 90 20 land MGTK
+4960 strikeobj * 50 90 20 land MTNK
+4963 strikeobj * 50 90 20 land MGTK
+5060 strikeobj * 50 90 20 land MTNK
+5063 strikeobj * 50 90 20 land MGTK
+5160 strikeobj * 50 90 20 land MTNK
+5163 strikeobj * 50 90 20 land MGTK
+5260 strikeobj * 50 90 20 land MTNK
+5263 strikeobj * 50 90 20 land MGTK
+5360 strikeobj * 50 90 20 land MTNK
+5363 strikeobj * 50 90 20 land MGTK
+5460 strikeobj * 50 90 20 land MTNK
+5463 strikeobj * 50 90 20 land MGTK
+5560 strikeobj * 50 90 20 land MTNK
+5563 strikeobj * 50 90 20 land MGTK
+5660 strikeobj * 50 90 20 land MTNK
+5663 strikeobj * 50 90 20 land MGTK
+5760 strikeobj * 50 90 20 land MTNK
+5763 strikeobj * 50 90 20 land MGTK
+5860 strikeobj * 50 90 20 land MTNK
+5863 strikeobj * 50 90 20 land MGTK
+5960 strikeobj * 50 90 20 land MTNK
+5963 strikeobj * 50 90 20 land MGTK
+6060 strikeobj * 50 90 20 land MTNK
+6063 strikeobj * 50 90 20 land MGTK
+6160 strikeobj * 50 90 20 land MTNK
+6163 strikeobj * 50 90 20 land MGTK
+6260 strikeobj * 50 90 20 land MTNK
+6263 strikeobj * 50 90 20 land MGTK
+6360 strikeobj NAMISL 48 89 25 land MTNK
+6363 strikeobj NAMISL 48 89 25 land MGTK
+6460 strikeobj NAMISL 48 89 25 land MTNK
+6463 strikeobj NAMISL 48 89 25 land MGTK
+6560 strikeobj NAMISL 48 89 25 land MTNK
+6563 strikeobj NAMISL 48 89 25 land MGTK
+6660 strikeobj NAMISL 48 89 25 land MTNK
+6663 strikeobj NAMISL 48 89 25 land MGTK
+6760 strikeobj NAMISL 48 89 25 land MTNK
+6763 strikeobj NAMISL 48 89 25 land MGTK
+6860 strikeobj NAMISL 48 89 25 land MTNK
+6863 strikeobj NAMISL 48 89 25 land MGTK
+6960 strikeobj NAMISL 48 89 25 land MTNK
+6963 strikeobj NAMISL 48 89 25 land MGTK
+7060 strikeobj NAMISL 48 89 25 land MTNK
+7063 strikeobj NAMISL 48 89 25 land MGTK
+7160 strikeobj NAMISL 48 89 25 land MTNK
+7163 strikeobj NAMISL 48 89 25 land MGTK
+7260 strikeobj NAMISL 48 89 25 land MTNK
+7263 strikeobj NAMISL 48 89 25 land MGTK
+7360 strikeobj NAMISL 48 89 25 land MTNK
+7363 strikeobj NAMISL 48 89 25 land MGTK
+7460 strikeobj NAMISL 48 89 25 land MTNK
+7463 strikeobj NAMISL 48 89 25 land MGTK
+7560 strikeobj NAMISL 48 89 25 land MTNK
+7563 strikeobj NAMISL 48 89 25 land MGTK
+7660 strikeobj NAMISL 48 89 25 land MTNK
+7663 strikeobj NAMISL 48 89 25 land MGTK
+7760 strikeobj NAMISL 48 89 25 land MTNK
+7763 strikeobj NAMISL 48 89 25 land MGTK
+7860 strikeobj NAMISL 48 89 25 land MTNK
+7863 strikeobj NAMISL 48 89 25 land MGTK
+7960 strikeobj NAMISL 48 89 25 land MTNK
+7963 strikeobj NAMISL 48 89 25 land MGTK
+8060 strikeobj NAMISL 48 89 25 land MTNK
+8063 strikeobj NAMISL 48 89 25 land MGTK
+8160 strikeobj NAMISL 48 89 25 land MTNK
+8163 strikeobj NAMISL 48 89 25 land MGTK
+8260 strikeobj NAMISL 48 89 25 land MTNK
+8263 strikeobj NAMISL 48 89 25 land MGTK
+8360 strikeobj NAMISL 48 89 25 land MTNK
+8363 strikeobj NAMISL 48 89 25 land MGTK
+8460 strikeobj NAMISL 48 89 25 land MTNK
+8463 strikeobj NAMISL 48 89 25 land MGTK
+8560 strikeobj NAMISL 48 89 25 land MTNK
+8563 strikeobj NAMISL 48 89 25 land MGTK
+8660 strikeobj NAMISL 48 89 25 land MTNK
+8663 strikeobj NAMISL 48 89 25 land MGTK
+8760 strikeobj NAMISL 48 89 25 land MTNK
+8763 strikeobj NAMISL 48 89 25 land MGTK
+8860 strikeobj NAMISL 48 89 25 land MTNK
+8863 strikeobj NAMISL 48 89 25 land MGTK
+8960 strikeobj NAMISL 48 89 25 land MTNK
+8963 strikeobj NAMISL 48 89 25 land MGTK
+9060 strikeobj NAMISL 48 89 25 land MTNK
+9063 strikeobj NAMISL 48 89 25 land MGTK
+9160 strikeobj NAMISL 48 89 25 land MTNK
+9163 strikeobj NAMISL 48 89 25 land MGTK
+9260 strikeobj NAMISL 48 89 25 land MTNK
+9263 strikeobj NAMISL 48 89 25 land MGTK
+9360 strikeobj NAMISL 48 89 25 land MTNK
+9363 strikeobj NAMISL 48 89 25 land MGTK
+9460 strikeobj NAMISL 48 89 25 land MTNK
+9463 strikeobj NAMISL 48 89 25 land MGTK
+9560 strikeobj NAMISL 48 89 25 land MTNK
+9563 strikeobj NAMISL 48 89 25 land MGTK
+9660 strikeobj NAMISL 48 89 25 land MTNK
+9663 strikeobj NAMISL 48 89 25 land MGTK
+9760 strikeobj NAMISL 48 89 25 land MTNK
+9763 strikeobj NAMISL 48 89 25 land MGTK
+9860 strikeobj NAMISL 48 89 25 land MTNK
+9863 strikeobj NAMISL 48 89 25 land MGTK
+9960 strikeobj NAMISL 48 89 25 land MTNK
+9963 strikeobj NAMISL 48 89 25 land MGTK
+10060 strikeobj NAMISL 48 89 25 land MTNK
+10063 strikeobj NAMISL 48 89 25 land MGTK
+10160 strikeobj NAMISL 48 89 25 land MTNK
+10163 strikeobj NAMISL 48 89 25 land MGTK
+10260 strikeobj NAMISL 48 89 25 land MTNK
+10263 strikeobj NAMISL 48 89 25 land MGTK
+10360 strikeobj NAMISL 48 89 25 land MTNK
+10363 strikeobj NAMISL 48 89 25 land MGTK
+10460 strikeobj NAMISL 48 89 25 land MTNK
+10463 strikeobj NAMISL 48 89 25 land MGTK
+10560 strikeobj NAMISL 48 89 25 land MTNK
+10563 strikeobj NAMISL 48 89 25 land MGTK
+10660 strikeobj NAMISL 48 89 25 land MTNK
+10663 strikeobj NAMISL 48 89 25 land MGTK
+10760 strikeobj NAMISL 48 89 25 land MTNK
+10763 strikeobj NAMISL 48 89 25 land MGTK
+10860 strikeobj NAMISL 48 89 25 land MTNK
+10863 strikeobj NAMISL 48 89 25 land MGTK
+10960 strikeobj NAMISL 48 89 25 land MTNK
+10963 strikeobj NAMISL 48 89 25 land MGTK
+11060 strikeobj NAMISL 48 89 25 land MTNK
+11063 strikeobj NAMISL 48 89 25 land MGTK
+11160 strikeobj NAMISL 48 89 25 land MTNK
+11163 strikeobj NAMISL 48 89 25 land MGTK
+11260 strikeobj NAMISL 48 89 25 land MTNK
+11263 strikeobj NAMISL 48 89 25 land MGTK
+11360 strikeobj NAMISL 48 89 25 land MTNK
+11363 strikeobj NAMISL 48 89 25 land MGTK
+11460 strikeobj NAMISL 48 89 25 land MTNK
+11463 strikeobj NAMISL 48 89 25 land MGTK
+11560 strikeobj NAMISL 48 89 25 land MTNK
+11563 strikeobj NAMISL 48 89 25 land MGTK
+11660 strikeobj NAMISL 48 89 25 land MTNK
+11663 strikeobj NAMISL 48 89 25 land MGTK
+11760 strikeobj NAMISL 48 89 25 land MTNK
+11763 strikeobj NAMISL 48 89 25 land MGTK
+11860 strikeobj NAMISL 48 89 25 land MTNK
+11863 strikeobj NAMISL 48 89 25 land MGTK
+11960 strikeobj NAMISL 48 89 25 land MTNK
+11963 strikeobj NAMISL 48 89 25 land MGTK
+12060 strikeobj NAMISL 48 89 25 land MTNK
+12063 strikeobj NAMISL 48 89 25 land MGTK
+12160 strikeobj NAMISL 48 89 25 land MTNK
+12163 strikeobj NAMISL 48 89 25 land MGTK
+12260 strikeobj NAMISL 48 89 25 land MTNK
+12263 strikeobj NAMISL 48 89 25 land MGTK
+12360 listhouse Americans
+12370 quit

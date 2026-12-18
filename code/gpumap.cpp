@@ -966,6 +966,27 @@ static void Set_Quad(MapVertex * vertex, Rect const & area, int x, int y, int wi
 }
 
 
+// The quad of a slanted fill. Its corners are whole 1/256 pixels, which a float holds exactly, so the
+// rasteriser's edges are the strip's.
+static void Set_Strip_Quad(MapVertex * vertex, Rect const & area, LineStrip const & strip, float const * t1, float const * t2, float const * t3)
+{
+	static int const order[6] = { 0, 1, 2, 0, 2, 3 };
+	for (int i = 0; i < 6; i++) {
+		int const * corner = strip.Corner[order[i]];
+		MapVertex & v = vertex[i];
+		v.X = (float)(corner[0] - 256 * area.X) / 256.0f;
+		v.Y = (float)(corner[1] - 256 * area.Y) / 256.0f;
+		v.T0[0] = 0.0f;
+		v.T0[1] = 0.0f;
+		v.T0[2] = v.X;
+		v.T0[3] = v.Y;
+		std::memcpy(v.T1, t1, sizeof(v.T1));
+		std::memcpy(v.T2, t2, sizeof(v.T2));
+		std::memcpy(v.T3, t3, sizeof(v.T3));
+	}
+}
+
+
 // Allocates quads quads in buffer with the first covering all of area, or returns NULL when the transient vertex
 // buffer has no room for them.
 static MapVertex * Alloc_Area_Quads(bgfx::TransientVertexBuffer & buffer, Rect const & area, int quads)
@@ -1643,6 +1664,11 @@ static std::vector<int> Fill_Pass_Vertices(GpuDrawList const & list, std::vector
 			float const t1[4] = { (float)blit.Colour, 1.0f, 0.0f, -1.0f };
 			float const t2[4] = { 0.0f, 0.0f, 1.0f, 0.0f };
 			float const t3[4] = { 0.0f, -1.0f, (float)KIND_PIXEL, 0.0f };
+			if (blit.Slant != 0) {
+				int x0, y0, x1, y1;
+				Set_Strip_Quad(vertex + (i + 1) * 6, area, blit.Slant_Strip(x0, y0, x1, y1), t1, t2, t3);
+				continue;
+			}
 			Set_Quad(vertex + (i + 1) * 6, area, blit.X, blit.Y, blit.Width, blit.Height, t1, t2, t3);
 			continue;
 		}

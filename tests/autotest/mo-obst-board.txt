@@ -1,0 +1,134 @@
+; Mental Omega Allied Special Op: Obstinate (AOBST). The Stallion (SHAD) at 153,135 belongs to Special House until a soldier stands on the tagged cells next to it (trigger 263, 120 frames
+; after PLAYER_ENTERED) turns it into a Guild1 aircraft. Special House does not ally with the player, so the transport refuses RADIO_CAN_LOAD (UnitClass, techno ally check) and a soldier
+; sent in with `enter` stands beside it: at 3660, as a Special aircraft, the transport has no contact and cargo 0 to the end of the Special period. The house changes by 3750 (Guild1 allies
+; with the player), and three fresh soldiers ordered in at 3900 make contact (3950) and board: cargo 2 at 4000, 3 at 4100. The walk and the kills before 3600 are those of mo-obst-win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-obst-board.txt -Mods MentalOmega -Map AOBST.MAP -Campaign -Width 640 -Height 480 -Seconds 120 -Uncapped -Filter "LOADWATCH frame (36[5-9]0|3700|3750|3900|3950|4000|4100|4300) transport|AUTOTEST enter|Exception|AUTOTEST quit"
+1 triggerlog 1
+1360 attackmovecell RIOT 55 120
+1360 attackmovecell SNIPE 55 120
+1360 attackmovecell AMEDIC 55 120
+1360 killhouse PsiCorps 3
+1360 killhouse ScorpionCell 3
+1360 killhouse Headquaters 3
+1480 killhouse PsiCorps 3
+1480 killhouse ScorpionCell 3
+1480 killhouse Headquaters 3
+1510 attackmovecell TANY 55 120
+1600 killhouse PsiCorps 3
+1600 killhouse ScorpionCell 3
+1600 killhouse Headquaters 3
+1720 killhouse PsiCorps 3
+1720 killhouse ScorpionCell 3
+1720 killhouse Headquaters 3
+1840 killhouse PsiCorps 3
+1840 killhouse ScorpionCell 3
+1840 killhouse Headquaters 3
+1900 attackmovecell RIOT 55 104
+1900 attackmovecell SNIPE 55 104
+1900 attackmovecell AMEDIC 55 104
+1960 killhouse PsiCorps 3
+1960 killhouse ScorpionCell 3
+1960 killhouse Headquaters 3
+2050 attackmovecell TANY 55 104
+2080 killhouse PsiCorps 3
+2080 killhouse ScorpionCell 3
+2080 killhouse Headquaters 3
+2200 killhouse PsiCorps 3
+2200 killhouse ScorpionCell 3
+2200 killhouse Headquaters 3
+2320 killhouse PsiCorps 3
+2320 killhouse ScorpionCell 3
+2320 killhouse Headquaters 3
+2400 attackmovecell RIOT 55 92
+2400 attackmovecell SNIPE 55 92
+2400 attackmovecell AMEDIC 55 92
+2440 killhouse PsiCorps 3
+2440 killhouse ScorpionCell 3
+2440 killhouse Headquaters 3
+2550 attackmovecell TANY 55 92
+2560 killhouse PsiCorps 3
+2560 killhouse ScorpionCell 3
+2560 killhouse Headquaters 3
+2680 killhouse PsiCorps 3
+2680 killhouse ScorpionCell 3
+2680 killhouse Headquaters 3
+2800 killhouse PsiCorps 3
+2800 killhouse ScorpionCell 3
+2800 killhouse Headquaters 3
+2920 killhouse PsiCorps 3
+2920 killhouse ScorpionCell 3
+2920 killhouse Headquaters 3
+3000 attackmovecell RIOT 55 86
+3000 attackmovecell SNIPE 55 86
+3000 attackmovecell AMEDIC 55 86
+3040 killhouse PsiCorps 3
+3040 killhouse ScorpionCell 3
+3040 killhouse Headquaters 3
+3150 attackmovecell TANY 55 86
+3160 killhouse PsiCorps 3
+3160 killhouse ScorpionCell 3
+3160 killhouse Headquaters 3
+3280 killhouse PsiCorps 3
+3280 killhouse ScorpionCell 3
+3280 killhouse Headquaters 3
+3300 forceattack RIOT 55 83
+3300 forceattack SNIPE 55 83
+3300 forceattack TANY 55 83
+3500 kill ATESLA
+3500 kill NASAM
+3500 kill YAGGUN
+3500 kill CASAM
+3500 kill GAPILL
+3500 kill AEGIS
+3500 kill DEST
+3500 kill SQD
+3500 kill SLED
+3500 killhouse ScorpionCell 2
+3500 killhouse PsiCorps 2
+3500 killhouse USSR 2
+3515 killhouse ScorpionCell 2
+3515 killhouse PsiCorps 2
+3515 killhouse USSR 2
+3530 killhouse ScorpionCell 2
+3530 killhouse PsiCorps 2
+3530 killhouse USSR 2
+3545 killhouse ScorpionCell 2
+3545 killhouse PsiCorps 2
+3545 killhouse USSR 2
+3560 killhouse ScorpionCell 2
+3560 killhouse PsiCorps 2
+3560 killhouse USSR 2
+3575 killhouse ScorpionCell 2
+3575 killhouse PsiCorps 2
+3575 killhouse USSR 2
+3590 killhouse ScorpionCell 2
+3590 killhouse PsiCorps 2
+3590 killhouse USSR 2
+3600 kill ATESLA
+3600 kill NASAM
+3600 kill YAGGUN
+3600 kill CASAM
+3600 kill GAPILL
+3600 kill AEGIS
+3600 kill DEST
+3600 kill SQD
+3600 kill SLED
+3600 grantunit E1 153 134
+3605 killhouse ScorpionCell 2
+3605 killhouse PsiCorps 2
+3605 killhouse USSR 2
+3620 killhouse ScorpionCell 2
+3620 killhouse PsiCorps 2
+3620 killhouse USSR 2
+3620 planmove E1 153 130
+3640 grantunit E1 152 133
+3640 grantunit E1 154 133
+3650 loadwatch 4300 SHAD
+3660 enter E1 153 135
+3661 forceshield SHAD 1500
+3880 kill E1
+3890 grantunit E1 152 133
+3890 grantunit E1 154 133
+3890 grantunit E1 153 133
+3900 enter E1 153 135
+4300 quit

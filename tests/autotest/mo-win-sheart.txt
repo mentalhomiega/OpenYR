@@ -1,0 +1,178 @@
+; Mental Omega Soviet 18: Heartwork (SHEART) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sheart.txt -Mods MentalOmega -Map SHEART.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [WIN]Player Win
+; forced-win script for SHEART, generated from the trigger chain
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000085 4000
+;; r0 01000382 destroy tagged CYBO at 37,92
+10 killtag 01000383
+;; r0 01000298 destroy tagged NANANA at 136,214
+40 killtag 01000299
+;; r0 01000364 destroy tagged NANANA at 32,104
+70 killtag 01000365
+;; r0 01000384 destroy tagged CYBO at 41,91
+100 killtag 01000385
+;; r0 01000405 destroy tagged NANANA at 109,95
+130 killtag 01000406
+;; r0 01000425 destroy COVE
+160 kill COVE
+
+390 killtag 01000383
+
+420 killtag 01000299
+
+450 killtag 01000365
+
+480 killtag 01000385
+
+510 killtag 01000406
+
+540 kill COVE
+
+770 killtag 01000383
+
+800 killtag 01000299
+
+830 killtag 01000365
+
+860 killtag 01000385
+
+890 killtag 01000406
+
+920 kill COVE
+
+1150 killtag 01000383
+
+1180 killtag 01000299
+
+1210 killtag 01000365
+
+1240 killtag 01000385
+
+1270 killtag 01000406
+
+1300 kill COVE
+
+1530 killtag 01000383
+
+1560 killtag 01000299
+
+1590 killtag 01000365
+
+1620 killtag 01000385
+
+1650 killtag 01000406
+
+1680 kill COVE
+
+1910 killtag 01000383
+
+1940 killtag 01000299
+
+1970 killtag 01000365
+
+2000 killtag 01000385
+
+2030 killtag 01000406
+
+2060 kill COVE
+
+2290 killtag 01000383
+
+2320 killtag 01000299
+
+2350 killtag 01000365
+
+2380 killtag 01000385
+
+2410 killtag 01000406
+
+2440 kill COVE
+
+2670 killtag 01000383
+
+2700 killtag 01000299
+
+2730 killtag 01000365
+
+2760 killtag 01000385
+
+2790 killtag 01000406
+
+2820 kill COVE
+
+3050 killtag 01000383
+
+3080 killtag 01000299
+
+3110 killtag 01000365
+
+3140 killtag 01000385
+
+3170 killtag 01000406
+
+3200 kill COVE
+
+3430 killtag 01000383
+
+3460 killtag 01000299
+
+3490 killtag 01000365
+
+3520 killtag 01000385
+
+3550 killtag 01000406
+
+3580 kill COVE
+
+3810 killtag 01000383
+
+3840 killtag 01000299
+
+3870 killtag 01000365
+
+3900 killtag 01000385
+
+3930 killtag 01000406
+
+3960 kill COVE
+
+4190 killtag 01000383
+
+4220 killtag 01000299
+
+4250 killtag 01000365
+
+4280 killtag 01000385
+
+4310 killtag 01000406
+
+4340 kill COVE
+
+4570 killtag 01000383
+
+4600 killtag 01000299
+
+4630 killtag 01000365
+
+4660 killtag 01000385
+
+4690 killtag 01000406
+
+4720 kill COVE
+
+4950 killtag 01000383
+
+4980 killtag 01000299
+
+5010 killtag 01000365
+
+5040 killtag 01000385
+
+5070 killtag 01000406
+
+5100 kill COVE
+5330 waittrigger 01000423 1500
+300 quit

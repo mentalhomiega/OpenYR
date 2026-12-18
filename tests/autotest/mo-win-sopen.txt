@@ -1,0 +1,264 @@
+; Mental Omega Soviet 10: The Lunatic (SOPEN) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sopen.txt -Mods MentalOmega -Map SOPEN.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [OBJ2C]/3.Win
+; Real: Volkov walks to 86,172 (move), then is told to enter the evacuation plane at 85,173 (an enter order given from far away makes the plane drive out to meet him and they pass each other). Forced: the Psychic Beacon destroyed (kill NAPSYB) and every Europeans, Chinese, Pacific and US unit killed every 90 frames (an escort).
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000022 4000
+10 kill NAPSYB
+50 waittrigger 01000095 3000
+5 move VOLKOV 86 172
+15 killhouse Europeans 2
+15 killhouse Chinese 2
+15 killhouse Pacific 2
+15 killhouse UnitedStates 2
+16 where VOLKOV
+17 where CIVP
+105 killhouse Europeans 2
+105 killhouse Chinese 2
+105 killhouse Pacific 2
+105 killhouse UnitedStates 2
+166 where VOLKOV
+167 where CIVP
+195 killhouse Europeans 2
+195 killhouse Chinese 2
+195 killhouse Pacific 2
+195 killhouse UnitedStates 2
+285 killhouse Europeans 2
+285 killhouse Chinese 2
+285 killhouse Pacific 2
+285 killhouse UnitedStates 2
+316 where VOLKOV
+317 where CIVP
+375 killhouse Europeans 2
+375 killhouse Chinese 2
+375 killhouse Pacific 2
+375 killhouse UnitedStates 2
+465 killhouse Europeans 2
+465 killhouse Chinese 2
+465 killhouse Pacific 2
+465 killhouse UnitedStates 2
+466 where VOLKOV
+467 where CIVP
+555 killhouse Europeans 2
+555 killhouse Chinese 2
+555 killhouse Pacific 2
+555 killhouse UnitedStates 2
+616 where VOLKOV
+617 where CIVP
+645 killhouse Europeans 2
+645 killhouse Chinese 2
+645 killhouse Pacific 2
+645 killhouse UnitedStates 2
+735 killhouse Europeans 2
+735 killhouse Chinese 2
+735 killhouse Pacific 2
+735 killhouse UnitedStates 2
+766 where VOLKOV
+767 where CIVP
+825 killhouse Europeans 2
+825 killhouse Chinese 2
+825 killhouse Pacific 2
+825 killhouse UnitedStates 2
+915 killhouse Europeans 2
+915 killhouse Chinese 2
+915 killhouse Pacific 2
+915 killhouse UnitedStates 2
+916 where VOLKOV
+917 where CIVP
+1005 killhouse Europeans 2
+1005 killhouse Chinese 2
+1005 killhouse Pacific 2
+1005 killhouse UnitedStates 2
+1066 where VOLKOV
+1067 where CIVP
+1095 killhouse Europeans 2
+1095 killhouse Chinese 2
+1095 killhouse Pacific 2
+1095 killhouse UnitedStates 2
+1185 killhouse Europeans 2
+1185 killhouse Chinese 2
+1185 killhouse Pacific 2
+1185 killhouse UnitedStates 2
+1216 where VOLKOV
+1217 where CIVP
+1275 killhouse Europeans 2
+1275 killhouse Chinese 2
+1275 killhouse Pacific 2
+1275 killhouse UnitedStates 2
+1365 killhouse Europeans 2
+1365 killhouse Chinese 2
+1365 killhouse Pacific 2
+1365 killhouse UnitedStates 2
+1366 where VOLKOV
+1367 where CIVP
+1455 killhouse Europeans 2
+1455 killhouse Chinese 2
+1455 killhouse Pacific 2
+1455 killhouse UnitedStates 2
+1516 where VOLKOV
+1517 where CIVP
+1545 killhouse Europeans 2
+1545 killhouse Chinese 2
+1545 killhouse Pacific 2
+1545 killhouse UnitedStates 2
+1635 killhouse Europeans 2
+1635 killhouse Chinese 2
+1635 killhouse Pacific 2
+1635 killhouse UnitedStates 2
+1666 where VOLKOV
+1667 where CIVP
+1725 killhouse Europeans 2
+1725 killhouse Chinese 2
+1725 killhouse Pacific 2
+1725 killhouse UnitedStates 2
+1815 killhouse Europeans 2
+1815 killhouse Chinese 2
+1815 killhouse Pacific 2
+1815 killhouse UnitedStates 2
+1816 where VOLKOV
+1817 where CIVP
+1905 killhouse Europeans 2
+1905 killhouse Chinese 2
+1905 killhouse Pacific 2
+1905 killhouse UnitedStates 2
+1966 where VOLKOV
+1967 where CIVP
+1995 killhouse Europeans 2
+1995 killhouse Chinese 2
+1995 killhouse Pacific 2
+1995 killhouse UnitedStates 2
+2085 killhouse Europeans 2
+2085 killhouse Chinese 2
+2085 killhouse Pacific 2
+2085 killhouse UnitedStates 2
+2116 where VOLKOV
+2117 where CIVP
+2175 killhouse Europeans 2
+2175 killhouse Chinese 2
+2175 killhouse Pacific 2
+2175 killhouse UnitedStates 2
+2265 killhouse Europeans 2
+2265 killhouse Chinese 2
+2265 killhouse Pacific 2
+2265 killhouse UnitedStates 2
+2266 where VOLKOV
+2267 where CIVP
+2355 killhouse Europeans 2
+2355 killhouse Chinese 2
+2355 killhouse Pacific 2
+2355 killhouse UnitedStates 2
+2400 enter VOLKOV 85 173
+2416 where VOLKOV
+2417 where CIVP
+2445 killhouse Europeans 2
+2445 killhouse Chinese 2
+2445 killhouse Pacific 2
+2445 killhouse UnitedStates 2
+2535 killhouse Europeans 2
+2535 killhouse Chinese 2
+2535 killhouse Pacific 2
+2535 killhouse UnitedStates 2
+2566 where VOLKOV
+2567 where CIVP
+2625 killhouse Europeans 2
+2625 killhouse Chinese 2
+2625 killhouse Pacific 2
+2625 killhouse UnitedStates 2
+2715 killhouse Europeans 2
+2715 killhouse Chinese 2
+2715 killhouse Pacific 2
+2715 killhouse UnitedStates 2
+2716 where VOLKOV
+2717 where CIVP
+2805 killhouse Europeans 2
+2805 killhouse Chinese 2
+2805 killhouse Pacific 2
+2805 killhouse UnitedStates 2
+2866 where VOLKOV
+2867 where CIVP
+2895 killhouse Europeans 2
+2895 killhouse Chinese 2
+2895 killhouse Pacific 2
+2895 killhouse UnitedStates 2
+2985 killhouse Europeans 2
+2985 killhouse Chinese 2
+2985 killhouse Pacific 2
+2985 killhouse UnitedStates 2
+3016 where VOLKOV
+3017 where CIVP
+3075 killhouse Europeans 2
+3075 killhouse Chinese 2
+3075 killhouse Pacific 2
+3075 killhouse UnitedStates 2
+3165 killhouse Europeans 2
+3165 killhouse Chinese 2
+3165 killhouse Pacific 2
+3165 killhouse UnitedStates 2
+3166 where VOLKOV
+3167 where CIVP
+3255 killhouse Europeans 2
+3255 killhouse Chinese 2
+3255 killhouse Pacific 2
+3255 killhouse UnitedStates 2
+3316 where VOLKOV
+3317 where CIVP
+3345 killhouse Europeans 2
+3345 killhouse Chinese 2
+3345 killhouse Pacific 2
+3345 killhouse UnitedStates 2
+3435 killhouse Europeans 2
+3435 killhouse Chinese 2
+3435 killhouse Pacific 2
+3435 killhouse UnitedStates 2
+3466 where VOLKOV
+3467 where CIVP
+3525 killhouse Europeans 2
+3525 killhouse Chinese 2
+3525 killhouse Pacific 2
+3525 killhouse UnitedStates 2
+3615 killhouse Europeans 2
+3615 killhouse Chinese 2
+3615 killhouse Pacific 2
+3615 killhouse UnitedStates 2
+3616 where VOLKOV
+3617 where CIVP
+3705 killhouse Europeans 2
+3705 killhouse Chinese 2
+3705 killhouse Pacific 2
+3705 killhouse UnitedStates 2
+3766 where VOLKOV
+3767 where CIVP
+3795 killhouse Europeans 2
+3795 killhouse Chinese 2
+3795 killhouse Pacific 2
+3795 killhouse UnitedStates 2
+3885 killhouse Europeans 2
+3885 killhouse Chinese 2
+3885 killhouse Pacific 2
+3885 killhouse UnitedStates 2
+3916 where VOLKOV
+3917 where CIVP
+3975 killhouse Europeans 2
+3975 killhouse Chinese 2
+3975 killhouse Pacific 2
+3975 killhouse UnitedStates 2
+4065 killhouse Europeans 2
+4065 killhouse Chinese 2
+4065 killhouse Pacific 2
+4065 killhouse UnitedStates 2
+4066 where VOLKOV
+4067 where CIVP
+4155 killhouse Europeans 2
+4155 killhouse Chinese 2
+4155 killhouse Pacific 2
+4155 killhouse UnitedStates 2
+4216 where VOLKOV
+4217 where CIVP
+4245 killhouse Europeans 2
+4245 killhouse Chinese 2
+4245 killhouse Pacific 2
+4245 killhouse UnitedStates 2
+4400 waittrigger 01000099 3000
+300 quit

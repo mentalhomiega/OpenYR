@@ -1,0 +1,12 @@
+; A silo weapon with Nuke.Payload launches its WeaponType missile, which drops the payload on the target with SW.Damage.
+; Expected: GiantNukeUp explodes high above the silo, "nuke payload released" follows, and GiantNukeDown explodes at the target, 64,38,
+; with warhead HE and damage 150. Before the fix GiantNukeDown itself went up and exploded above the silo.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/sw-silo-payload.txt -Seconds 60 -Uncapped -Filter "AUTOTEST (missile|nuke|explode)|Exception"
+10 rules sw-silo-payload.ini
+30 command CenterBase
+35 own GAPOWR 58 30
+36 own GAPOWR 61 30
+40 own NAMISL 58 34
+100 grant NukeSpecial
+110 fire NukeSpecial 64 38
+700 quit

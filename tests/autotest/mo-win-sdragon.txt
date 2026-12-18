@@ -1,0 +1,598 @@
+; Mental Omega Soviet 12: Dragonstorm (SDRAGON) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sdragon.txt -Mods MentalOmega -Map SDRAGON.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [WIN]/4.End Scenario
+; forced-win script for SDRAGON, generated from the trigger chain
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000029 4000
+;; r0 01000171 destroy house Chinese
+10 killhouse Chinese 0
+;; r0 01000340 destroy NATEK
+40 kill NATEK
+;; r0 01000340 destroy NAIRON
+70 kill NAIRON
+;; r0 01000340 destroy NARADR
+100 kill NARADR
+;; r0 01000340 destroy NAINDP
+130 kill NAINDP
+;; r0 01000340 destroy NAWEAP
+160 kill NAWEAP
+;; r0 01000340 destroy NANRCT
+190 kill NANRCT
+;; r0 01000340 destroy NACNST
+220 kill NACNST
+;; r0 01000340 destroy NAAIR
+250 kill NAAIR
+;; r0 01000340 destroy NAHAND
+280 kill NAHAND
+;; r0 01000340 destroy NAEMPS
+310 kill NAEMPS
+;; r0 01000340 destroy NAPRIS
+340 kill NAPRIS
+;; r0 01000342 destroy GATECH
+370 kill GATECH
+;; r0 01000342 destroy GASCPF
+400 kill GASCPF
+;; r0 01000342 destroy GAOREP
+430 kill GAOREP
+;; r0 01000342 destroy NAMISL
+460 kill NAMISL
+;; r0 01000342 destroy GACNST
+490 kill GACNST
+;; r0 01000342 destroy GAPILE
+520 kill GAPILE
+;; r0 01000342 destroy GAWEAP
+550 kill GAWEAP
+;; r0 01000342 destroy GAAIRC
+580 kill GAAIRC
+;; r0 01000342 destroy GADEPO
+610 kill GADEPO
+
+840 killhouse Chinese 0
+
+870 kill NATEK
+
+900 kill NAIRON
+
+930 kill NARADR
+
+960 kill NAINDP
+
+990 kill NAWEAP
+
+1020 kill NANRCT
+
+1050 kill NACNST
+
+1080 kill NAAIR
+
+1110 kill NAHAND
+
+1140 kill NAEMPS
+
+1170 kill NAPRIS
+
+1200 kill GATECH
+
+1230 kill GASCPF
+
+1260 kill GAOREP
+
+1290 kill NAMISL
+
+1320 kill GACNST
+
+1350 kill GAPILE
+
+1380 kill GAWEAP
+
+1410 kill GAAIRC
+
+1440 kill GADEPO
+
+1670 killhouse Chinese 0
+
+1700 kill NATEK
+
+1730 kill NAIRON
+
+1760 kill NARADR
+
+1790 kill NAINDP
+
+1820 kill NAWEAP
+
+1850 kill NANRCT
+
+1880 kill NACNST
+
+1910 kill NAAIR
+
+1940 kill NAHAND
+
+1970 kill NAEMPS
+
+2000 kill NAPRIS
+
+2030 kill GATECH
+
+2060 kill GASCPF
+
+2090 kill GAOREP
+
+2120 kill NAMISL
+
+2150 kill GACNST
+
+2180 kill GAPILE
+
+2210 kill GAWEAP
+
+2240 kill GAAIRC
+
+2270 kill GADEPO
+
+2500 killhouse Chinese 0
+
+2530 kill NATEK
+
+2560 kill NAIRON
+
+2590 kill NARADR
+
+2620 kill NAINDP
+
+2650 kill NAWEAP
+
+2680 kill NANRCT
+
+2710 kill NACNST
+
+2740 kill NAAIR
+
+2770 kill NAHAND
+
+2800 kill NAEMPS
+
+2830 kill NAPRIS
+
+2860 kill GATECH
+
+2890 kill GASCPF
+
+2920 kill GAOREP
+
+2950 kill NAMISL
+
+2980 kill GACNST
+
+3010 kill GAPILE
+
+3040 kill GAWEAP
+
+3070 kill GAAIRC
+
+3100 kill GADEPO
+
+3330 killhouse Chinese 0
+
+3360 kill NATEK
+
+3390 kill NAIRON
+
+3420 kill NARADR
+
+3450 kill NAINDP
+
+3480 kill NAWEAP
+
+3510 kill NANRCT
+
+3540 kill NACNST
+
+3570 kill NAAIR
+
+3600 kill NAHAND
+
+3630 kill NAEMPS
+
+3660 kill NAPRIS
+
+3690 kill GATECH
+
+3720 kill GASCPF
+
+3750 kill GAOREP
+
+3780 kill NAMISL
+
+3810 kill GACNST
+
+3840 kill GAPILE
+
+3870 kill GAWEAP
+
+3900 kill GAAIRC
+
+3930 kill GADEPO
+
+4160 killhouse Chinese 0
+
+4190 kill NATEK
+
+4220 kill NAIRON
+
+4250 kill NARADR
+
+4280 kill NAINDP
+
+4310 kill NAWEAP
+
+4340 kill NANRCT
+
+4370 kill NACNST
+
+4400 kill NAAIR
+
+4430 kill NAHAND
+
+4460 kill NAEMPS
+
+4490 kill NAPRIS
+
+4520 kill GATECH
+
+4550 kill GASCPF
+
+4580 kill GAOREP
+
+4610 kill NAMISL
+
+4640 kill GACNST
+
+4670 kill GAPILE
+
+4700 kill GAWEAP
+
+4730 kill GAAIRC
+
+4760 kill GADEPO
+
+4990 killhouse Chinese 0
+
+5020 kill NATEK
+
+5050 kill NAIRON
+
+5080 kill NARADR
+
+5110 kill NAINDP
+
+5140 kill NAWEAP
+
+5170 kill NANRCT
+
+5200 kill NACNST
+
+5230 kill NAAIR
+
+5260 kill NAHAND
+
+5290 kill NAEMPS
+
+5320 kill NAPRIS
+
+5350 kill GATECH
+
+5380 kill GASCPF
+
+5410 kill GAOREP
+
+5440 kill NAMISL
+
+5470 kill GACNST
+
+5500 kill GAPILE
+
+5530 kill GAWEAP
+
+5560 kill GAAIRC
+
+5590 kill GADEPO
+
+5820 killhouse Chinese 0
+
+5850 kill NATEK
+
+5880 kill NAIRON
+
+5910 kill NARADR
+
+5940 kill NAINDP
+
+5970 kill NAWEAP
+
+6000 kill NANRCT
+
+6030 kill NACNST
+
+6060 kill NAAIR
+
+6090 kill NAHAND
+
+6120 kill NAEMPS
+
+6150 kill NAPRIS
+
+6180 kill GATECH
+
+6210 kill GASCPF
+
+6240 kill GAOREP
+
+6270 kill NAMISL
+
+6300 kill GACNST
+
+6330 kill GAPILE
+
+6360 kill GAWEAP
+
+6390 kill GAAIRC
+
+6420 kill GADEPO
+
+6650 killhouse Chinese 0
+
+6680 kill NATEK
+
+6710 kill NAIRON
+
+6740 kill NARADR
+
+6770 kill NAINDP
+
+6800 kill NAWEAP
+
+6830 kill NANRCT
+
+6860 kill NACNST
+
+6890 kill NAAIR
+
+6920 kill NAHAND
+
+6950 kill NAEMPS
+
+6980 kill NAPRIS
+
+7010 kill GATECH
+
+7040 kill GASCPF
+
+7070 kill GAOREP
+
+7100 kill NAMISL
+
+7130 kill GACNST
+
+7160 kill GAPILE
+
+7190 kill GAWEAP
+
+7220 kill GAAIRC
+
+7250 kill GADEPO
+
+7480 killhouse Chinese 0
+
+7510 kill NATEK
+
+7540 kill NAIRON
+
+7570 kill NARADR
+
+7600 kill NAINDP
+
+7630 kill NAWEAP
+
+7660 kill NANRCT
+
+7690 kill NACNST
+
+7720 kill NAAIR
+
+7750 kill NAHAND
+
+7780 kill NAEMPS
+
+7810 kill NAPRIS
+
+7840 kill GATECH
+
+7870 kill GASCPF
+
+7900 kill GAOREP
+
+7930 kill NAMISL
+
+7960 kill GACNST
+
+7990 kill GAPILE
+
+8020 kill GAWEAP
+
+8050 kill GAAIRC
+
+8080 kill GADEPO
+
+8310 killhouse Chinese 0
+
+8340 kill NATEK
+
+8370 kill NAIRON
+
+8400 kill NARADR
+
+8430 kill NAINDP
+
+8460 kill NAWEAP
+
+8490 kill NANRCT
+
+8520 kill NACNST
+
+8550 kill NAAIR
+
+8580 kill NAHAND
+
+8610 kill NAEMPS
+
+8640 kill NAPRIS
+
+8670 kill GATECH
+
+8700 kill GASCPF
+
+8730 kill GAOREP
+
+8760 kill NAMISL
+
+8790 kill GACNST
+
+8820 kill GAPILE
+
+8850 kill GAWEAP
+
+8880 kill GAAIRC
+
+8910 kill GADEPO
+
+9140 killhouse Chinese 0
+
+9170 kill NATEK
+
+9200 kill NAIRON
+
+9230 kill NARADR
+
+9260 kill NAINDP
+
+9290 kill NAWEAP
+
+9320 kill NANRCT
+
+9350 kill NACNST
+
+9380 kill NAAIR
+
+9410 kill NAHAND
+
+9440 kill NAEMPS
+
+9470 kill NAPRIS
+
+9500 kill GATECH
+
+9530 kill GASCPF
+
+9560 kill GAOREP
+
+9590 kill NAMISL
+
+9620 kill GACNST
+
+9650 kill GAPILE
+
+9680 kill GAWEAP
+
+9710 kill GAAIRC
+
+9740 kill GADEPO
+
+9970 killhouse Chinese 0
+
+10000 kill NATEK
+
+10030 kill NAIRON
+
+10060 kill NARADR
+
+10090 kill NAINDP
+
+10120 kill NAWEAP
+
+10150 kill NANRCT
+
+10180 kill NACNST
+
+10210 kill NAAIR
+
+10240 kill NAHAND
+
+10270 kill NAEMPS
+
+10300 kill NAPRIS
+
+10330 kill GATECH
+
+10360 kill GASCPF
+
+10390 kill GAOREP
+
+10420 kill NAMISL
+
+10450 kill GACNST
+
+10480 kill GAPILE
+
+10510 kill GAWEAP
+
+10540 kill GAAIRC
+
+10570 kill GADEPO
+
+10800 killhouse Chinese 0
+
+10830 kill NATEK
+
+10860 kill NAIRON
+
+10890 kill NARADR
+
+10920 kill NAINDP
+
+10950 kill NAWEAP
+
+10980 kill NANRCT
+
+11010 kill NACNST
+
+11040 kill NAAIR
+
+11070 kill NAHAND
+
+11100 kill NAEMPS
+
+11130 kill NAPRIS
+
+11160 kill GATECH
+
+11190 kill GASCPF
+
+11220 kill GAOREP
+
+11250 kill NAMISL
+
+11280 kill GACNST
+
+11310 kill GAPILE
+
+11340 kill GAWEAP
+
+11370 kill GAAIRC
+
+11400 kill GADEPO
+11630 waittrigger 01000167 1500
+300 quit

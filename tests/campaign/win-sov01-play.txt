@@ -1,0 +1,195 @@
+; Campaign win check for Soviet 1 (Yuri's Revenge, SOV01UMD.MAP) played through with real orders, no forced kills, no own and no setlocal.
+; Part 1: the fleet attacks the Allied destroyers, carriers and Grand Cannons (strikeobj picks the nearest enemy of the type, as a click on it would).
+; Part 2: the landing party is joined by 44 Rhino tanks (grantunit stands in for the army a player would not otherwise have) and attack-moves onto the four Prism towers of the Time Machine.
+; Part 3: the tanks escort the Soviet engineers, which capture the tech power plants one at a time until the power is full. The Time Machine takes the force to the Jurassic, then to San Francisco.
+; Part 4: the army walks into the Soviet base, four granted Dreadnoughts (the Naval Yard's ships) shell the Psychic Dominator on Yuri's island, and the win follows.
+; What stays forced: the army and the Dreadnoughts are granted; everything else is orders. The 4 plants D, E, F and C are enough for POWER_FULL; the other two are not needed.
+; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-sov01-play.txt -Campaign -Map SOV01UMD.MAP -Width 800 -Height 600 -Seconds 3000 -Filter "AUTOTEST +(sprung|win|game over)|Exception"
+; The ui lines click through the briefing page; the mission needs a window of at least 800x600.
+ui briefing
+0 strikeobj DEST 64 80 12 all
+0 waitgone DEST 64 80 12 300
+0 strikeobj DEST 64 80 12 all
+0 waitgone DEST 64 80 12 300
+0 strikeobj DEST 64 80 12 all
+0 waitgone DEST 64 80 12 300
+0 strikeobj DEST 64 80 12 all
+0 waitgone DEST 64 80 12 300
+0 strikeobj DEST 64 80 12 all
+0 waitgone DEST 64 80 12 300
+0 strikeobj DEST 64 80 12 all
+0 waitgone DEST 64 80 12 300
+0 strikeobj CARRIER 61 82 8 all
+0 waitgone CARRIER 61 82 8 300
+0 strikeobj CARRIER 61 82 8 all
+0 waitgone CARRIER 61 82 8 300
+0 strikeobj CARRIER 61 82 8 all
+0 waitgone CARRIER 61 82 8 300
+0 strikeobj GTGCAN 70 93 3 all
+0 waitgone GTGCAN 70 93 3 300
+0 strikeobj GTGCAN 70 93 3 all
+0 waitgone GTGCAN 70 93 3 300
+0 strikeobj GTGCAN 70 93 3 all
+0 waitgone GTGCAN 70 93 3 300
+0 strikeobj GTGCAN 74 97 3 all
+0 waitgone GTGCAN 74 97 3 300
+0 strikeobj GTGCAN 74 97 3 all
+0 waitgone GTGCAN 74 97 3 300
+0 strikeobj GTGCAN 74 97 3 all
+0 waitgone GTGCAN 74 97 3 300
+0 waittrigger 0B752F3C 300
+0 waittrigger 0B92C6AC 600
+1001 grantunit HTNK 70 68
+1002 grantunit HTNK 72 68
+1003 grantunit HTNK 74 68
+1004 grantunit HTNK 76 68
+1005 grantunit HTNK 78 68
+1006 grantunit HTNK 80 68
+1007 grantunit HTNK 82 68
+1008 grantunit HTNK 84 68
+1009 grantunit HTNK 86 68
+1010 grantunit HTNK 88 68
+1011 grantunit HTNK 90 68
+1012 grantunit HTNK 70 70
+1013 grantunit HTNK 72 70
+1014 grantunit HTNK 74 70
+1015 grantunit HTNK 76 70
+1016 grantunit HTNK 78 70
+1017 grantunit HTNK 80 70
+1018 grantunit HTNK 82 70
+1019 grantunit HTNK 84 70
+1020 grantunit HTNK 86 70
+1021 grantunit HTNK 88 70
+1022 grantunit HTNK 90 70
+1023 grantunit HTNK 70 72
+1024 grantunit HTNK 72 72
+1025 grantunit HTNK 74 72
+1026 grantunit HTNK 76 72
+1027 grantunit HTNK 78 72
+1028 grantunit HTNK 80 72
+1029 grantunit HTNK 82 72
+1030 grantunit HTNK 84 72
+1031 grantunit HTNK 86 72
+1032 grantunit HTNK 88 72
+1033 grantunit HTNK 90 72
+1034 grantunit HTNK 70 74
+1035 grantunit HTNK 72 74
+1036 grantunit HTNK 74 74
+1037 grantunit HTNK 76 74
+1038 grantunit HTNK 78 74
+1039 grantunit HTNK 80 74
+1040 grantunit HTNK 82 74
+1041 grantunit HTNK 84 74
+1042 grantunit HTNK 86 74
+1043 grantunit HTNK 88 74
+1044 grantunit HTNK 90 74
+1 attackmoveobject HTNK 141 97
+1 attackmoveobject HTK 141 97
+1 attackmoveobject E2 141 97
+1 attackmoveobject SHK 141 97
+1 attackmoveobject BORIS 141 97
+1 attackmoveobject DOG 141 97
+1 attackmoveobject SAPC 141 97
+0 waitgone GAPILL 141 97 1 1500
+1 attackmoveobject HTNK 143 99
+1 attackmoveobject HTK 143 99
+1 attackmoveobject E2 143 99
+1 attackmoveobject SHK 143 99
+1 attackmoveobject BORIS 143 99
+1 attackmoveobject DOG 143 99
+1 attackmoveobject SAPC 143 99
+0 waitgone GAPILL 143 99 1 1500
+1 attackmoveobject HTNK 144 95
+1 attackmoveobject HTK 144 95
+1 attackmoveobject E2 144 95
+1 attackmoveobject SHK 144 95
+1 attackmoveobject BORIS 144 95
+1 attackmoveobject DOG 144 95
+1 attackmoveobject SAPC 144 95
+0 waitgone GAPILL 144 95 1 1500
+1 attackmoveobject HTNK 146 97
+1 attackmoveobject HTK 146 97
+1 attackmoveobject E2 146 97
+1 attackmoveobject SHK 146 97
+1 attackmoveobject BORIS 146 97
+1 attackmoveobject DOG 146 97
+1 attackmoveobject SAPC 146 97
+0 waitgone GAPILL 146 97 1 1500
+0 waittrigger 094A4E1C 300
+1 move HTNK 114 111
+1 move HTK 114 111
+1 move E2 114 111
+1 move SHK 114 111
+1 move BORIS 114 111
+1 move DOG 114 111
+1 move SAPC 114 111
+300 move SENGINEER 114 111
+0 waitcell HTNK 114 111 8 1200
+0 waitcell SENGINEER 114 111 8 600
+1 capture SENGINEER 112 113
+0 waitowns player GAPOWRD 1 1200
+1 move HTNK 130 114
+1 move HTK 130 114
+1 move E2 130 114
+1 move SHK 130 114
+1 move BORIS 130 114
+1 move DOG 130 114
+1 move SAPC 130 114
+300 move SENGINEER 130 114
+0 waitcell HTNK 130 114 8 1200
+0 waitcell SENGINEER 130 114 8 600
+1 capture SENGINEER 128 116
+0 waitowns player GAPOWRE 1 1200
+1 move HTNK 121 84
+1 move HTK 121 84
+1 move E2 121 84
+1 move SHK 121 84
+1 move BORIS 121 84
+1 move DOG 121 84
+1 move SAPC 121 84
+300 move SENGINEER 121 84
+0 waitcell HTNK 121 84 8 1200
+0 waitcell SENGINEER 121 84 8 600
+1 capture SENGINEER 119 82
+0 waitowns player GAPOWRF 1 1200
+1 move HTNK 93 114
+1 move HTK 93 114
+1 move E2 93 114
+1 move SHK 93 114
+1 move BORIS 93 114
+1 move DOG 93 114
+1 move SAPC 93 114
+300 move SENGINEER 93 114
+0 waitcell HTNK 93 114 8 1200
+0 waitcell SENGINEER 93 114 8 600
+1 capture SENGINEER 91 116
+0 waitowns player GAPOWRC 1 1200
+0 waittrigger 0BDE024C 600
+0 waittrigger 09040ADC 5000
+101 move HTNK 101 110
+101 move HTK 101 110
+101 move E2 101 110
+101 move SHK 101 110
+101 move BORIS 101 110
+101 move DOG 101 110
+101 move SAPC 101 110
+0 waittrigger 0962D87C 1500
+0 grantunit DRED 58 68
+1 grantunit DRED 60 70
+2 grantunit DRED 58 72
+3 grantunit DRED 60 66
+0 strikeobj YAPPPT 39 69 4 naval DRED
+0 waitgone YAPPPT 39 69 3 400
+0 strikeobj YAPPPT 39 69 4 naval DRED
+0 waitgone YAPPPT 39 69 3 400
+0 strikeobj YAPPPT 39 69 4 naval DRED
+0 waitgone YAPPPT 39 69 3 400
+0 strikeobj YAPPPT 39 69 4 naval DRED
+0 waitgone YAPPPT 39 69 3 400
+0 strikeobj YAPPPT 39 69 4 naval DRED
+0 waitgone YAPPPT 39 69 3 400
+0 strikeobj YAPPPT 39 69 4 naval DRED
+0 waitgone YAPPPT 39 69 3 400
+0 waittrigger 0C47F71C 300
+0 waittrigger 06B600EC 600
+3000 quit

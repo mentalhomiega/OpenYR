@@ -257,6 +257,12 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Tip = "Draws a white cross over each cell where the building you are placing cannot go, so a blocked spot differs from a valid one by shape and not only by red and green. A mod or map can turn it on or off for every player.",
 	},
 	{
+		.Section = "Options", .Key = "LiveMenuBackground",
+		.Flag = &OptionsClass::LiveMenuBackground, .Default = true,
+		.Page = GRAPHICS, .Group = "Interface", .Label = "Live battlefield behind menus",
+		.Tip = "A multiplayer match carries on while a menu is open. On shows the battlefield moving behind the menu. Off holds the picture still until you return to the match.",
+	},
+	{
 		.Section = "Options", .Key = "OriginalGameFont",
 		.Flag = &OptionsClass::OriginalGameFont, .Default = true,
 		.Page = GRAPHICS, .Group = "Interface", .Label = "Original game font",
@@ -269,6 +275,12 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Page = GRAPHICS, .Group = "Interface", .Label = "Glyph fallback",
 		.Tip = "Draws characters the game font lacks, such as Chinese, Japanese, Korean, Cyrillic and Greek letters, from a font installed on this computer instead of as question marks. Characters the game font has keep their original shape. A mod can force it on or off for every player.",
 		.NeedsRestart = true, .BeforeRenderer = true,
+	},
+	{
+		.Section = "Options", .Key = "KeepMoviesPlaying",
+		.Flag = &OptionsClass::KeepMoviesPlaying, .Default = false,
+		.Page = DEBUG, .Group = "Movies", .Label = "Keep movies playing in the background",
+		.Tip = "Lets a movie go on playing when the game window loses focus. Off pauses it until the window is back, as the original game does. A mod can turn it on or off for every player.",
 	},
 	{
 		// The default is the modern interface's; the interface style load gives a classic one its own.

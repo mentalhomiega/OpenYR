@@ -1,0 +1,7 @@
+; Mental Omega co-op map coop_sthunder, past the frame-840 Easter egg trigger. Its Lightning strike action (90) calls Combat_Anim with a warhead whose explosion set is empty, which
+; returns no animation type; the animation constructor must then make an animation that dies at once, as gamemd's does, and not read through the missing type.
+; Needs the Mental Omega files in game\Mods\MentalOmega. Four seats as the lobby sets them up for Co-Op Medium (the .ini holds them).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent103 -Script tests/autotest/mo-coop-sthunder-egg.txt -SpawnIni tests/autotest/mo-coop-sthunder-egg.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "sprung 01000249|Exception|AUTOTEST quit"
+; Expected: "AUTOTEST   sprung 01000249 '[EGG] Anim' frame 840" and no Exception line; the game then runs on to the quit at frame 1200.
+1 triggerlog 1
+1200 quit

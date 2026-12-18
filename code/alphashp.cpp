@@ -132,7 +132,7 @@ void AlphaShapeClass::Serialize(SaveStreamClass & stream)
 {
 	BASECLASS::Serialize(stream);
 
-	stream.Serialize(Owner);
+	stream.Serialize_Optional(Owner);
 	stream.Serialize(DrawRect);
 	// ImageData -- fetched again from the owner's type the next time the shape is drawn.
 	stream.Serialize(IsToDelete);
@@ -149,6 +149,20 @@ void AlphaShapeClass::Serialize(SaveStreamClass & stream)
 void AlphaShapeClass::Detach(AbstractClass const * target, bool all)
 {
 	if (target == Owner) {
+		Owner = NULL;
+		IsToDelete = true;
+	}
+}
+
+
+/// <summary>
+/// Flags a shape whose owner the save did not hold, so the next logic frame removes it.
+/// </summary>
+void AlphaShapeClass::Post_Load(void)
+{
+	BASECLASS::Post_Load();
+
+	if (Owner == NULL) {
 		IsToDelete = true;
 	}
 }
@@ -233,6 +247,9 @@ void AlphaShapeClass::Draw_In_Area(Point2D const & point, Rect const & cliprect)
 				int dy = r4.Y - r3.Y;
 
 				ShapeSet const * shape = AlphaShapes[i]->ImageData;
+				if (shape == NULL) {
+					continue;
+				}
 				Rect shape_rect = shape->Get_Rect(0);
 
 				int top = std::max(r4.Y, shape_rect.Y + r1.Y);
@@ -309,9 +326,12 @@ void AlphaShapeClass::Draw_All(Rect const & cliprect)
 				int y1 = r1.Y;
 
 				ShapeSet const * shape = AlphaShapes[i]->ImageData;
-				if (shape == NULL) {
+				if (shape == NULL && AlphaShapes[i]->Owner != NULL) {
 					AlphaShapes[i]->ImageData = (ShapeSet const *)AlphaShapes[i]->Owner->Class_Of()->AlphaImageData;
 					shape = AlphaShapes[i]->ImageData;
+				}
+				if (shape == NULL) {
+					continue;
 				}
 				Rect shape_rect = shape->Get_Rect(0);
 
@@ -373,5 +393,16 @@ void AlphaShapeClass::Calculate_Brightness_Table(void)
 		int high = i / 256;
 		int brightness = std::max(0, std::min(255, low * high / 127));
 		BrightnessTable[high][low] = brightness;
+	}
+}
+
+
+/// <summary>
+/// Flags every shape owned by the object leaving the game and clears its owner pointer.
+/// </summary>
+void AlphaShapeClass::Detach_All(AbstractClass const * target)
+{
+	for (int i = 0; i < AlphaShapes.Count(); i++) {
+		AlphaShapes[i]->Detach(target);
 	}
 }

@@ -18,6 +18,7 @@ The settings marked Debug are for testing. They are on the Debug tab, which show
 | Separate tab for support powers | Debug | `[Options] SupportPowersTab` | on |
 | Dark plates behind cameo labels | Debug | `[Options] CameoLabelPlates` | on |
 | Sort Sidebar | Debug | `[Options] SidebarSorting` | on |
+| Keep movies playing in the background | Debug | `[Options] KeepMoviesPlaying` | off |
 | Original game speeds | Debug | `[Options] ClassicGameSpeeds` | off |
 | Battle behind the menus | Debug | `[Options] MenuBattle` | on |
 | Modern sound mix | Debug | `[Audio] SoundMix` (`Modern` or `Classic`) | Modern |
@@ -37,7 +38,7 @@ The settings marked Debug are for testing. They are on the Debug tab, which show
 - Show power and harvester counters draws the power surplus and the harvesters at work beside the credits. A mod or map can show them whatever the setting says.
 - Separate tab for support powers is described on [its key page](../manual/content/keys/supportpowerstab--client-settings.md). The tab has a command that shows it, `SupportPowersTab`, with no default key.
 - Zoom out to a 4K view: see [`ZoomOutView`](../manual/content/keys/zoomoutview--client-settings.md).
-- Movies pause while the game window is out of focus, as in Yuri's Revenge, and the log line `BINK <name>: paused out of focus` shows it. There is no player setting for this. A mod keeps them playing with `[AudioVisual] KeepMoviesPlaying=yes` ([the rules key](../manual/content/keys/keepmoviesplaying--global-rules.md)), and `no` pauses them again; the key is not kept in saved games.
+- Keep movies playing in the background: see [`KeepMoviesPlaying`](../manual/content/keys/keepmoviesplaying--client-settings.md). Off pauses a movie while the window is out of focus, as Yuri's Revenge does, and the log line `BINK <name>: paused out of focus` shows it. A mod forces it either way with `[AudioVisual] KeepMoviesPlaying=yes` or `no` ([the rules key](../manual/content/keys/keepmoviesplaying--global-rules.md)); the force wins over the player's choice and is not kept in saved games.
 - Show airstrike recharge: see [`AirstrikeRechargeCue`](../manual/content/keys/airstrikerechargecue--client-settings.md).
 - Cross on blocked building spots: see [`BlockedPlacementCross`](../manual/content/keys/blockedplacementcross--client-settings.md).
 - Original game font: see [`OriginalGameFont`](../manual/content/keys/originalgamefont--client-settings.md). The log line `Game font:` names the archive the font came from.
@@ -200,7 +201,7 @@ writes every row back when any value changed, then calls `Apply_HDR_Highlights`.
 
 ## Converted settings
 
-Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`, `GpuVoxelScale`, `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `RenderItems`, `SteadyVoxelPlacement`, `ShadowStacking`, `StockArtFixes`, `RenderThread`, `FastestGpu`, `PerfOverlay`, `ZoomOutView`, `ShowFPS` and `ShowFrameGraph`. Under `[Options]`: `ParallelPaths`, `PathThreads`, `ClassicGameSpeeds`, `AirstrikeRechargeCue`, `OriginalGameFont`, `GlyphFallback`, `BlockedPlacementCross`, `HudFramework`, `HudSeparateParts`, `PanelArt`, `HudScale`, `SidebarRows` and `SidebarOpacity`. Under `[Audio]`: `SoundMix`, `DuckEffects` and `LobbySounds`. The preset choice `GraphicsQuality` is declared too, with no key.
+Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`, `GpuVoxelScale`, `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `RenderItems`, `SteadyVoxelPlacement`, `ShadowStacking`, `StockArtFixes`, `RenderThread`, `FastestGpu`, `PerfOverlay`, `ZoomOutView`, `ShowFPS` and `ShowFrameGraph`. Under `[Options]`: `ParallelPaths`, `PathThreads`, `ClassicGameSpeeds`, `AirstrikeRechargeCue`, `KeepMoviesPlaying`, `OriginalGameFont`, `GlyphFallback`, `BlockedPlacementCross`, `HudFramework`, `HudSeparateParts`, `PanelArt`, `HudScale`, `SidebarRows` and `SidebarOpacity`. Under `[Audio]`: `SoundMix`, `DuckEffects` and `LobbySounds`. The preset choice `GraphicsQuality` is declared too, with no key.
 
 - `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `RenderItems`, `StockArtFixes` and `ClassicGameSpeeds` have no row. The game controls dialog shows the `ClassicGameSpeeds` switch beside the speed slider, and it changes only the frame length of a solo game. `StockArtFixes` is read from the settings file only, at the next start.
 - `RenderThread` and `FastestGpu` are rows of the Performance page, as are the path search keys `ParallelPaths` and `PathThreads`.

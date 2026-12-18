@@ -1,0 +1,53 @@
+; No unit in a two-player match is drawn back along its way, or turned back against its turn, while the game waits for the
+; other player's data. Seven units of house #0 (tracks, hover, soldiers, a flyer) drive lanes, reverse, turn corners and aim
+; on the move; side B's frames are a little longer, so side A waits part of almost every frame.
+;   scripts/run_netsync.ps1 -Build agent28 -AI 0 -GameSpeed 0 -RenderFrameRate 240 -Tunnel -LatencyMs 12 -JitterMs 4 -Seconds 20
+;     -SettingsLines "FrameSendRate=1","MaxAhead=7","HostTiming=yes" -ScriptA src-agent28/tests/autotest/drawn-path-netsync.txt
+;     -ScriptB src-agent28/tests/autotest/drawn-path-netsync-slow.txt -KeepDir <folder>
+; Expected: side A's log reads "AUTOTEST drawnpath all ... backward 0 furthest 0 ... turned back 0" with more than 1000 moves, and the
+; match stays IN SYNC. Before the wait drew units part way, the same match counted hundreds of backward moves.
+12 houseunit GAPOWR@#0 80 36
+13 houseunit GAPOWR@#0 80 40
+14 houseunit GAPOWR@#0 80 44
+15 houseunit GAROBO@#0 84 38
+20 reveal #0
+22 houseunit MTNK@#0 57 50
+23 houseunit HTNK@#0 57 52
+24 houseunit ROBO@#0 57 54
+25 houseunit E1@#0 57 56
+26 houseunit DOG@#0 58 49
+27 houseunit HARV@#0 60 55
+28 houseunit JUMPJET@#0 60 48
+150 view 64 52
+228 order JUMPJET 71 56
+230 order MTNK 70 50
+232 order HTNK 70 52
+234 order ROBO 70 54
+236 order E1 66 56
+238 order DOG 71 49
+240 order HARV 71 55
+240 drawnpath all
+300 houseunit E2@#1 66 58
+301 houseunit E2@#1 62 58
+320 order JUMPJET 58 50
+330 order ROBO 62 48
+330 order DOG 58 57
+350 order MTNK 58 50
+380 order HTNK 57 52
+400 order E1 58 55
+410 order ROBO 57 54
+410 order JUMPJET 70 48
+420 houseunit E2@#1 60 47
+421 houseunit E2@#1 68 47
+430 order DOG 71 56
+430 order HARV 61 50
+450 order MTNK 64 55
+480 order ROBO 70 52
+500 order HTNK 66 56
+500 order JUMPJET 60 57
+520 order E1 66 51
+520 order DOG 58 49
+530 order MTNK 70 50
+540 houseunit E2@#1 66 58
+541 houseunit E2@#1 71 53
+641 drawnpath end

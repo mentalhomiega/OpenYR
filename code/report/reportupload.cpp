@@ -497,6 +497,31 @@ std::vector<std::string> Report_Pending_Ids(fs::path const & pending)
 }
 
 
+bool Report_Keep_Unsent(fs::path const & pending, fs::path const & kept, std::string const & id)
+{
+	std::error_code error;
+	fs::create_directories(kept, error);
+	fs::rename(pending / (id + ".zip"), kept / (id + ".zip"), error);
+	if (error) {
+		return(false);
+	}
+	Report_Remove_Pending(pending, id);
+	return(true);
+}
+
+
+bool Report_Add_File(std::vector<ReportFileType> & files, fs::path const & path)
+{
+	ReportFileType file;
+	if (!Report_File_Entry(path, file)
+		|| std::any_of(files.begin(), files.end(), [&](ReportFileType const & have) { return(have.Path == path); })) {
+		return(false);
+	}
+	files.push_back(file);
+	return(true);
+}
+
+
 void Report_Remove_Pending(fs::path const & pending, std::string const & id)
 {
 	std::error_code error;

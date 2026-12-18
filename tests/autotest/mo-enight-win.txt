@@ -1,0 +1,14 @@
+; Mental Omega Epsilon Special Op: Nightcrawler [ENIGHT]: the player's win by a scripted play.
+; Forced: DebugInvulnerable (the Guild and Pacific rushes destroy the Psychic Amplifier at frame 5010 and fail the mission without it), and a reveal (the neutral target CTARGET must be discovered before it can be selected). Not forced: the selection, the objective chain, the 900 second timer, the finale and the win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script tests/autotest/mo-enight-win.txt -Mods MentalOmega -Map ENIGHT.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 13473 by trigger 01000094 [Finale]6. You win.
+; ENIGHT (Special Op, Nightcrawler): selecting the neutral CTARGET at 200,207 (trigger 01000604) reactivates the Psychic Amplifier (01000072), starts Ob3 (01000122) and the 900 second timer (01000076). When it expires 01000078 -> 080 -> 088 -> 090 -> 094 give the win. The amplifier must survive, and not three beacons may fall.
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+300 reveal
+400 selectany CTARGET
+402 waittrigger 01000076 600
+404 waittrigger 01000078 40000
+406 waittrigger 01000094 3000
+408 quit

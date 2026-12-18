@@ -1,0 +1,39 @@
+<!--
+	*************************************************************************
+	                              O P E N  T S
+	*************************************************************************
+	SPDX-License-Identifier: GPL-3.0-or-later
+	Copyright 2026 OpenTS contributors
+
+	See LICENSE.md for applicable additional terms and warranty disclaimers.
+-->
+<rml>
+<head>
+	<title>Match result</title>
+	<link type="text/template" href="dialog.rml"/>
+	<link type="text/rcss" href="score.rcss"/>
+</head>
+<body class="dlg dlg-score" template="dialog" data-model="score">
+	<div id="result">{{result}}</div>
+	<div id="match"><span id="match-title">{{title}}</span><span id="match-map">{{map}}</span><span id="match-game">{{game}}</span><span id="match-time">{{time}}</span></div>
+
+	<div id="heads"><span class="col-player">{{headplayer}}</span><span class="col-figure">{{headkills}}</span><span class="col-figure">{{headlosses}}</span><span class="col-figure">{{headbuilt}}</span><span class="col-score">{{headscore}}</span></div>
+	<div id="table">
+		<div class="row" data-for="player : players" data-class-local="player.local" data-class-winner="player.winner">
+			<span class="rank">{{player.rank}}</span>
+			<span class="chip" data-attr-style="player.chip"></span>
+			<div class="who"><div class="name">{{player.name}}</div><div class="country">{{player.country}}</div></div>
+			<span class="outcome">{{player.outcome}}</span>
+			<span class="col-figure">{{player.kills}}</span>
+			<span class="col-figure">{{player.losses}}</span>
+			<span class="col-figure">{{player.built}}%</span>
+			<div class="col-score"><div class="number">{{player.score}}</div><div class="bar"><div class="lit" data-attr-style="player.bar"></div></div></div>
+		</div>
+	</div>
+
+	<div id="actions">
+		<button id="report" class="big" data-event-click="queue('report')">Report a Problem</button>
+		<button id="continue" class="big primary" data-event-click="queue('continue')">{{continuecaption}}</button>
+	</div>
+</body>
+</rml>

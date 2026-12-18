@@ -1,0 +1,7 @@
+; Mental Omega co-op map coop_epain (Hold) played to its win with no input and nothing forced: the player's side only has to hold out. The mission timer (01000895, 36 minutes on Medium, started at the begin of the
+; map) runs out and [Win] Obj Complete (01000674), [Win] Text (01000676) and [Win] (01000672: time and at least one NATECHR, the Soviet Tech Center at 44,78 that stands through the whole run) follow.
+; Needs the Mental Omega files in game\Mods\MentalOmega. Four seats as the lobby sets them up for Co-Op Medium (the .ini holds them).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-coop-play-epain.txt -SpawnIni tests/autotest/mo-coop-play-epain.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 900 -Uncapped -Filter "AUTOTEST game over|Game end:|sprung 010006(72|74|76)|Exception"
+; Expected: sprung 01000674, 01000676 and 01000672 around frame 34000 to 34200, then "Game end: ... win" and "AUTOTEST game over frame N: won".
+1 triggerlog 1
+40000 quit

@@ -27,6 +27,8 @@ enum UIAbortChoice
 
 struct UIAbortState
 {
+	std::string Question = "Do you want to abort the mission?";
+	std::string AbortCaption = "Abort";
 	std::string RestartCaption;
 	bool RestartEnabled = true;
 };

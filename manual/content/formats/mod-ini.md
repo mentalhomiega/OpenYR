@@ -145,7 +145,7 @@ A mod gives the modern menus its own look with a `[MenuTheme]` section. The them
 | `Panel` | The fill of the panels, lists and pop-ups. The game makes the darker fills of fields and the shade over the background from it. |
 | `Disabled` | The text colour of a disabled control. A disabled control stays flat and dim, so it never relies on this colour alone. |
 | `ClientIni` | A CnCNet client's colours file, such as `Resources\DTACnCNetClient.ini`, a path in the mod folder. Its `[General]` keys `UILabelColor`, `AltUIColor`, `AltUIBackgroundColor` and `DisabledButtonColor` give `Text`, `AltText`, `Panel` and `Disabled`, and its `MainMenuTheme` gives `MenuMusic`, unless the section gives them itself. The file is read when the game starts; if it is missing, those colours keep the default. |
-| `Logo` | A picture that shows above the main menu's panel in place of the game's logo. Only the part of the picture that is not transparent is drawn, with its proportions kept. |
+| `Logo` | A picture that shows above the main menu's panel in place of the game's logo. Only the part of the picture that is not transparent is drawn, with its proportions kept. The Classic menu style has no such panel and ignores the theme; where a mod's title picture has no art, it shows the logo, scaled to fit, in the title art's place, or else the mod's name. |
 | `LogoAlign` | `left`, `center` (the default) or `right`: which edge of the panel the logo lines up with. |
 | `LogoOffset` | `x,y` in dp that moves the logo from there, up to 400 either way. Default `0,0`. |
 | `LogoScale` | The logo's width as a percent of the panel's width, from 20 to 130. Default 120. |
@@ -280,7 +280,7 @@ CustomMapModes=Standard,No Bases
 
 | Key | Meaning |
 | --- | --- |
-| `Maps` | The client's map list file: its `[GameModes]`, one section per mode, `[MultiMaps]` and one section per map |
+| `Maps` | The client's map list file: its `[GameModes]`, one section per mode, `[MultiMaps]` and one section per map. A map's file may lie in the folder the list gives, such as `MapsMO\Standard`, or at the top of the mod's folder, which is searched first |
 | `Options` | The client's game options file, whose `[SkirmishLobby]` lists the check boxes and drop-downs the skirmish lobby shows, and whose `[MultiplayerGameLobby]` lists those of the CnCNet room. Its `[RandomSelectors]` section names choices such as `Any Soviets=3,4,5` that every lobby adds to its country lists: each stands for the listed countries, counted from 0 in the list's order. The skirmish lobby picks one at random when the match starts; the LAN lobby and the room pick one when the player chooses the name. Its `[MPColors]` section (`Name=red,green,blue,index`) names the colors the lobbies offer, eight to sixteen of them |
 | `CustomMapModes` | The modes that also offer maps the map list does not name, such as the game's own maps. Without it, such maps are offered in no mode. |
 | `LegacyMapCode` | `yes` (the default) lets a mode whose own map code file is missing use the file its section's `CustomIniPath` names, when the `INI/Map Code` folder holds it. `no` leaves such a mode unavailable. |

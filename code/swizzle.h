@@ -62,6 +62,9 @@ class SwizzleRequestClass
 		char const * SlotType;
 		char const * File;
 		unsigned int Line;
+
+		// An unanswered request clears the pointer and lets the load go on.
+		bool Optional = false;
 };
 
 
@@ -79,7 +82,7 @@ class SwizzleManagerClass
 		void Begin_Save(void);
 		SwizzleIDType ID_Of(void const * pointer);
 
-		void Swizzle(void ** pointer, SwizzleIDType id, char const * ownertype = nullptr, SwizzleIDType ownerid = 0, char const * slottype = nullptr, char const * file = nullptr, unsigned int line = 0);
+		void Swizzle(void ** pointer, SwizzleIDType id, char const * ownertype = nullptr, SwizzleIDType ownerid = 0, char const * slottype = nullptr, char const * file = nullptr, unsigned int line = 0, bool optional = false);
 		void Here_I_Am(SwizzleIDType id, void * pointer);
 
 		void Resolve(void);

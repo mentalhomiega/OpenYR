@@ -1,0 +1,13 @@
+; Mental Omega co-op map coop_ecor played to its win. Real play was tried first: Rahn (the Assassin ASSN, tagged by team 01000012) walks 160 cells toward waypoint 40 (100,23) and is killed by a Chinese DRON's Parasite hit (raw 500,
+; forced) near 87,78 even while healed every 15 frames, so the walk to waypoint 40 and then to waypoint 112 (200,130) is forced here, named: [Ob1 to Ob2] Ob1 Complete (01000273, near-waypoint 40) and [Win] Ob2 Complete
+; (01000291, near-waypoint 112) are run with runtrigger. The last step is real: a second Assassin put down beside the cell tag walks onto 200,130, which springs [Win] Ob2 Complete 02 (01000356, entered-by seat A) and the win trigger.
+; Needs the Mental Omega files in game\Mods\MentalOmega. Four seats as the lobby sets them up for Co-Op Medium (the .ini holds them).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-coop-play-ecor.txt -SpawnIni tests/autotest/mo-coop-play-ecor.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|sprung 010002(73|81|91|93)|sprung 01000356|Exception"
+; Expected: sprung 01000356 and 01000293, "Game end: ... win" and "AUTOTEST game over frame N: won".
+1 triggerlog 1
+1300 runtrigger 01000273
+1310 runtrigger 01000281
+1320 runtrigger 01000291
+1400 own ASSN 197 130
+1410 planmove ASSN 200 130
+3000 quit

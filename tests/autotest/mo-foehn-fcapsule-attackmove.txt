@@ -1,0 +1,7 @@
+; Mental Omega Foehn Special Ops C19: Time Capsule (FCAPSULE). The `attackmovecell` step gives the five infantry types of the start group an attack-move to a cell, as a click on the ground with the attack-move command armed does; the where lines show the order (attackmove to).
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent101 -Script tests/autotest/mo-foehn-fcapsule-attackmove.txt -Mods MentalOmega -Map FCAPSULE.MAP -Campaign -Difficulty 1 -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST   (attackmovecell|where SHK of Guild1)|Exception"
+; Expected: the SHK lines at frame 2720 show "attackmove to 213,184" on the player's shock troopers.
+2700 attackmovecell SHK 213 184
+2720 where SHK
+2800 quit

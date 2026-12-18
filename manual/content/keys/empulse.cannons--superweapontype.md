@@ -5,7 +5,7 @@ summary: "Lists the structures that fire this EM pulse."
 see_also: ["system:superweapons"]
 when_omitted:
   kind: computed
-  note: "Every EMPulseCannon=yes structure"
+  note: "The EMPulseCannon=yes structures that grant the weapon, or every one when none grants it"
 ---
 
 Only powered structures of these types fire, up to [`SW.MaxCount=`](/keys/sw.maxcount/) of them, nearest the target first. The same list limits which cannons the targeting cursor tests for range.

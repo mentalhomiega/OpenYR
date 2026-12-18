@@ -1,0 +1,7948 @@
+; Mental Omega Soviet 20: Thread of Dread (STHREAD) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sthread.txt -Mods MentalOmega -Map STHREAD.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [ENDING]/3. End Scenario
+; forced-win script for STHREAD, generated from the trigger chain
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000045 4000
+;; r0 01000065 touch_object PLAYER_ENTERED CACORE at 27,119 (engineer SENGINEER spawned beside it and ordered in)
+10 own SENGINEER 24 119
+40 capture SENGINEER 27 119
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 88,126 (engineer SENGINEER spawned beside it and ordered in)
+70 own SENGINEER 85 126
+100 capture SENGINEER 88 126
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 91,125 (engineer SENGINEER spawned beside it and ordered in)
+130 own SENGINEER 88 125
+160 capture SENGINEER 91 125
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 87,123 (engineer SENGINEER spawned beside it and ordered in)
+190 own SENGINEER 84 123
+220 capture SENGINEER 87 123
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 90,121 (engineer SENGINEER spawned beside it and ordered in)
+250 own SENGINEER 87 121
+280 capture SENGINEER 90 121
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 87,119 (engineer SENGINEER spawned beside it and ordered in)
+310 own SENGINEER 84 119
+340 capture SENGINEER 87 119
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 92,120 (engineer SENGINEER spawned beside it and ordered in)
+370 own SENGINEER 89 120
+400 capture SENGINEER 92 120
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 92,128 (engineer SENGINEER spawned beside it and ordered in)
+430 own SENGINEER 89 128
+460 capture SENGINEER 92 128
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 71,101 (engineer SENGINEER spawned beside it and ordered in)
+490 own SENGINEER 68 101
+520 capture SENGINEER 71 101
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 74,102 (engineer SENGINEER spawned beside it and ordered in)
+550 own SENGINEER 71 102
+580 capture SENGINEER 74 102
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 74,100 (engineer SENGINEER spawned beside it and ordered in)
+610 own SENGINEER 71 100
+640 capture SENGINEER 74 100
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 77,102 (engineer SENGINEER spawned beside it and ordered in)
+670 own SENGINEER 74 102
+700 capture SENGINEER 77 102
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 76,99 (engineer SENGINEER spawned beside it and ordered in)
+730 own SENGINEER 73 99
+760 capture SENGINEER 76 99
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 79,101 (engineer SENGINEER spawned beside it and ordered in)
+790 own SENGINEER 76 101
+820 capture SENGINEER 79 101
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 74,98 (engineer SENGINEER spawned beside it and ordered in)
+850 own SENGINEER 71 98
+880 capture SENGINEER 74 98
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 77,97 (engineer SENGINEER spawned beside it and ordered in)
+910 own SENGINEER 74 97
+940 capture SENGINEER 77 97
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 77,94 (engineer SENGINEER spawned beside it and ordered in)
+970 own SENGINEER 74 94
+1000 capture SENGINEER 77 94
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 76,92 (engineer SENGINEER spawned beside it and ordered in)
+1030 own SENGINEER 73 92
+1060 capture SENGINEER 76 92
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 79,92 (engineer SENGINEER spawned beside it and ordered in)
+1090 own SENGINEER 76 92
+1120 capture SENGINEER 79 92
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 76,90 (engineer SENGINEER spawned beside it and ordered in)
+1150 own SENGINEER 73 90
+1180 capture SENGINEER 76 90
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 79,88 (engineer SENGINEER spawned beside it and ordered in)
+1210 own SENGINEER 76 88
+1240 capture SENGINEER 79 88
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 82,90 (engineer SENGINEER spawned beside it and ordered in)
+1270 own SENGINEER 79 90
+1300 capture SENGINEER 82 90
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 76,87 (engineer SENGINEER spawned beside it and ordered in)
+1330 own SENGINEER 73 87
+1360 capture SENGINEER 76 87
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 77,85 (engineer SENGINEER spawned beside it and ordered in)
+1390 own SENGINEER 74 85
+1420 capture SENGINEER 77 85
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 75,84 (engineer SENGINEER spawned beside it and ordered in)
+1450 own SENGINEER 72 84
+1480 capture SENGINEER 75 84
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 78,82 (engineer SENGINEER spawned beside it and ordered in)
+1510 own SENGINEER 75 82
+1540 capture SENGINEER 78 82
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 70,80 (engineer SENGINEER spawned beside it and ordered in)
+1570 own SENGINEER 67 80
+1600 capture SENGINEER 70 80
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 71,77 (engineer SENGINEER spawned beside it and ordered in)
+1630 own SENGINEER 68 77
+1660 capture SENGINEER 71 77
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 72,78 (engineer SENGINEER spawned beside it and ordered in)
+1690 own SENGINEER 69 78
+1720 capture SENGINEER 72 78
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 72,74 (engineer SENGINEER spawned beside it and ordered in)
+1750 own SENGINEER 69 74
+1780 capture SENGINEER 72 74
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 67,76 (engineer SENGINEER spawned beside it and ordered in)
+1810 own SENGINEER 64 76
+1840 capture SENGINEER 67 76
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 68,78 (engineer SENGINEER spawned beside it and ordered in)
+1870 own SENGINEER 65 78
+1900 capture SENGINEER 68 78
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 63,75 (engineer SENGINEER spawned beside it and ordered in)
+1930 own SENGINEER 60 75
+1960 capture SENGINEER 63 75
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 63,77 (engineer SENGINEER spawned beside it and ordered in)
+1990 own SENGINEER 60 77
+2020 capture SENGINEER 63 77
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 59,75 (engineer SENGINEER spawned beside it and ordered in)
+2050 own SENGINEER 56 75
+2080 capture SENGINEER 59 75
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 61,78 (engineer SENGINEER spawned beside it and ordered in)
+2110 own SENGINEER 58 78
+2140 capture SENGINEER 61 78
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 56,79 (engineer SENGINEER spawned beside it and ordered in)
+2170 own SENGINEER 53 79
+2200 capture SENGINEER 56 79
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 57,77 (engineer SENGINEER spawned beside it and ordered in)
+2230 own SENGINEER 54 77
+2260 capture SENGINEER 57 77
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 58,80 (engineer SENGINEER spawned beside it and ordered in)
+2290 own SENGINEER 55 80
+2320 capture SENGINEER 58 80
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 54,81 (engineer SENGINEER spawned beside it and ordered in)
+2350 own SENGINEER 51 81
+2380 capture SENGINEER 54 81
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 52,83 (engineer SENGINEER spawned beside it and ordered in)
+2410 own SENGINEER 49 83
+2440 capture SENGINEER 52 83
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 55,156 (engineer SENGINEER spawned beside it and ordered in)
+2470 own SENGINEER 52 156
+2500 capture SENGINEER 55 156
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 57,161 (engineer SENGINEER spawned beside it and ordered in)
+2530 own SENGINEER 54 161
+2560 capture SENGINEER 57 161
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 56,164 (engineer SENGINEER spawned beside it and ordered in)
+2590 own SENGINEER 53 164
+2620 capture SENGINEER 56 164
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 61,165 (engineer SENGINEER spawned beside it and ordered in)
+2650 own SENGINEER 58 165
+2680 capture SENGINEER 61 165
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 59,163 (engineer SENGINEER spawned beside it and ordered in)
+2710 own SENGINEER 56 163
+2740 capture SENGINEER 59 163
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 64,165 (engineer SENGINEER spawned beside it and ordered in)
+2770 own SENGINEER 61 165
+2800 capture SENGINEER 64 165
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 64,163 (engineer SENGINEER spawned beside it and ordered in)
+2830 own SENGINEER 61 163
+2860 capture SENGINEER 64 163
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 68,166 (engineer SENGINEER spawned beside it and ordered in)
+2890 own SENGINEER 65 166
+2920 capture SENGINEER 68 166
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 69,164 (engineer SENGINEER spawned beside it and ordered in)
+2950 own SENGINEER 66 164
+2980 capture SENGINEER 69 164
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 70,162 (engineer SENGINEER spawned beside it and ordered in)
+3010 own SENGINEER 67 162
+3040 capture SENGINEER 70 162
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 72,164 (engineer SENGINEER spawned beside it and ordered in)
+3070 own SENGINEER 69 164
+3100 capture SENGINEER 72 164
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 75,164 (engineer SENGINEER spawned beside it and ordered in)
+3130 own SENGINEER 72 164
+3160 capture SENGINEER 75 164
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 77,163 (engineer SENGINEER spawned beside it and ordered in)
+3190 own SENGINEER 74 163
+3220 capture SENGINEER 77 163
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 77,162 (engineer SENGINEER spawned beside it and ordered in)
+3250 own SENGINEER 74 162
+3280 capture SENGINEER 77 162
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 75,160 (engineer SENGINEER spawned beside it and ordered in)
+3310 own SENGINEER 72 160
+3340 capture SENGINEER 75 160
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 78,161 (engineer SENGINEER spawned beside it and ordered in)
+3370 own SENGINEER 75 161
+3400 capture SENGINEER 78 161
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 76,158 (engineer SENGINEER spawned beside it and ordered in)
+3430 own SENGINEER 73 158
+3460 capture SENGINEER 76 158
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 74,158 (engineer SENGINEER spawned beside it and ordered in)
+3490 own SENGINEER 71 158
+3520 capture SENGINEER 74 158
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 78,157 (engineer SENGINEER spawned beside it and ordered in)
+3550 own SENGINEER 75 157
+3580 capture SENGINEER 78 157
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 80,159 (engineer SENGINEER spawned beside it and ordered in)
+3610 own SENGINEER 77 159
+3640 capture SENGINEER 80 159
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 79,155 (engineer SENGINEER spawned beside it and ordered in)
+3670 own SENGINEER 76 155
+3700 capture SENGINEER 79 155
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 76,154 (engineer SENGINEER spawned beside it and ordered in)
+3730 own SENGINEER 73 154
+3760 capture SENGINEER 76 154
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 75,152 (engineer SENGINEER spawned beside it and ordered in)
+3790 own SENGINEER 72 152
+3820 capture SENGINEER 75 152
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 78,152 (engineer SENGINEER spawned beside it and ordered in)
+3850 own SENGINEER 75 152
+3880 capture SENGINEER 78 152
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 81,152 (engineer SENGINEER spawned beside it and ordered in)
+3910 own SENGINEER 78 152
+3940 capture SENGINEER 81 152
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 77,149 (engineer SENGINEER spawned beside it and ordered in)
+3970 own SENGINEER 74 149
+4000 capture SENGINEER 77 149
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 77,145 (engineer SENGINEER spawned beside it and ordered in)
+4030 own SENGINEER 74 145
+4060 capture SENGINEER 77 145
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 79,146 (engineer SENGINEER spawned beside it and ordered in)
+4090 own SENGINEER 76 146
+4120 capture SENGINEER 79 146
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 77,143 (engineer SENGINEER spawned beside it and ordered in)
+4150 own SENGINEER 74 143
+4180 capture SENGINEER 77 143
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 74,144 (engineer SENGINEER spawned beside it and ordered in)
+4210 own SENGINEER 71 144
+4240 capture SENGINEER 74 144
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 71,142 (engineer SENGINEER spawned beside it and ordered in)
+4270 own SENGINEER 68 142
+4300 capture SENGINEER 71 142
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 73,140 (engineer SENGINEER spawned beside it and ordered in)
+4330 own SENGINEER 70 140
+4360 capture SENGINEER 73 140
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 68,140 (engineer SENGINEER spawned beside it and ordered in)
+4390 own SENGINEER 65 140
+4420 capture SENGINEER 68 140
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 71,167 (engineer SENGINEER spawned beside it and ordered in)
+4450 own SENGINEER 68 167
+4480 capture SENGINEER 71 167
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 81,156 (engineer SENGINEER spawned beside it and ordered in)
+4510 own SENGINEER 78 156
+4540 capture SENGINEER 81 156
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 74,148 (engineer SENGINEER spawned beside it and ordered in)
+4570 own SENGINEER 71 148
+4600 capture SENGINEER 74 148
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 32,124 (engineer SENGINEER spawned beside it and ordered in)
+4630 own SENGINEER 29 124
+4660 capture SENGINEER 32 124
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 32,123 (engineer SENGINEER spawned beside it and ordered in)
+4690 own SENGINEER 29 123
+4720 capture SENGINEER 32 123
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 32,122 (engineer SENGINEER spawned beside it and ordered in)
+4750 own SENGINEER 29 122
+4780 capture SENGINEER 32 122
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 32,121 (engineer SENGINEER spawned beside it and ordered in)
+4810 own SENGINEER 29 121
+4840 capture SENGINEER 32 121
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 32,120 (engineer SENGINEER spawned beside it and ordered in)
+4870 own SENGINEER 29 120
+4900 capture SENGINEER 32 120
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 32,119 (engineer SENGINEER spawned beside it and ordered in)
+4930 own SENGINEER 29 119
+4960 capture SENGINEER 32 119
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 32,118 (engineer SENGINEER spawned beside it and ordered in)
+4990 own SENGINEER 29 118
+5020 capture SENGINEER 32 118
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 32,117 (engineer SENGINEER spawned beside it and ordered in)
+5050 own SENGINEER 29 117
+5080 capture SENGINEER 32 117
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 31,117 (engineer SENGINEER spawned beside it and ordered in)
+5110 own SENGINEER 28 117
+5140 capture SENGINEER 31 117
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 30,117 (engineer SENGINEER spawned beside it and ordered in)
+5170 own SENGINEER 27 117
+5200 capture SENGINEER 30 117
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 29,117 (engineer SENGINEER spawned beside it and ordered in)
+5230 own SENGINEER 26 117
+5260 capture SENGINEER 29 117
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 28,117 (engineer SENGINEER spawned beside it and ordered in)
+5290 own SENGINEER 25 117
+5320 capture SENGINEER 28 117
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 27,117 (engineer SENGINEER spawned beside it and ordered in)
+5350 own SENGINEER 24 117
+5380 capture SENGINEER 27 117
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 26,117 (engineer SENGINEER spawned beside it and ordered in)
+5410 own SENGINEER 23 117
+5440 capture SENGINEER 26 117
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 25,117 (engineer SENGINEER spawned beside it and ordered in)
+5470 own SENGINEER 22 117
+5500 capture SENGINEER 25 117
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 25,118 (engineer SENGINEER spawned beside it and ordered in)
+5530 own SENGINEER 22 118
+5560 capture SENGINEER 25 118
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 25,119 (engineer SENGINEER spawned beside it and ordered in)
+5590 own SENGINEER 22 119
+5620 capture SENGINEER 25 119
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 25,120 (engineer SENGINEER spawned beside it and ordered in)
+5650 own SENGINEER 22 120
+5680 capture SENGINEER 25 120
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 25,121 (engineer SENGINEER spawned beside it and ordered in)
+5710 own SENGINEER 22 121
+5740 capture SENGINEER 25 121
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 25,122 (engineer SENGINEER spawned beside it and ordered in)
+5770 own SENGINEER 22 122
+5800 capture SENGINEER 25 122
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 25,123 (engineer SENGINEER spawned beside it and ordered in)
+5830 own SENGINEER 22 123
+5860 capture SENGINEER 25 123
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 25,124 (engineer SENGINEER spawned beside it and ordered in)
+5890 own SENGINEER 22 124
+5920 capture SENGINEER 25 124
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 26,124 (engineer SENGINEER spawned beside it and ordered in)
+5950 own SENGINEER 23 124
+5980 capture SENGINEER 26 124
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 27,124 (engineer SENGINEER spawned beside it and ordered in)
+6010 own SENGINEER 24 124
+6040 capture SENGINEER 27 124
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 28,124 (engineer SENGINEER spawned beside it and ordered in)
+6070 own SENGINEER 25 124
+6100 capture SENGINEER 28 124
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 29,124 (engineer SENGINEER spawned beside it and ordered in)
+6130 own SENGINEER 26 124
+6160 capture SENGINEER 29 124
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 30,124 (engineer SENGINEER spawned beside it and ordered in)
+6190 own SENGINEER 27 124
+6220 capture SENGINEER 30 124
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 31,124 (engineer SENGINEER spawned beside it and ordered in)
+6250 own SENGINEER 28 124
+6280 capture SENGINEER 31 124
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 33,123 (engineer SENGINEER spawned beside it and ordered in)
+6310 own SENGINEER 30 123
+6340 capture SENGINEER 33 123
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 33,122 (engineer SENGINEER spawned beside it and ordered in)
+6370 own SENGINEER 30 122
+6400 capture SENGINEER 33 122
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 33,121 (engineer SENGINEER spawned beside it and ordered in)
+6430 own SENGINEER 30 121
+6460 capture SENGINEER 33 121
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 33,120 (engineer SENGINEER spawned beside it and ordered in)
+6490 own SENGINEER 30 120
+6520 capture SENGINEER 33 120
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 33,119 (engineer SENGINEER spawned beside it and ordered in)
+6550 own SENGINEER 30 119
+6580 capture SENGINEER 33 119
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 33,118 (engineer SENGINEER spawned beside it and ordered in)
+6610 own SENGINEER 30 118
+6640 capture SENGINEER 33 118
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 31,116 (engineer SENGINEER spawned beside it and ordered in)
+6670 own SENGINEER 28 116
+6700 capture SENGINEER 31 116
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 26,116 (engineer SENGINEER spawned beside it and ordered in)
+6730 own SENGINEER 23 116
+6760 capture SENGINEER 26 116
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 26,125 (engineer SENGINEER spawned beside it and ordered in)
+6790 own SENGINEER 23 125
+6820 capture SENGINEER 26 125
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 31,125 (engineer SENGINEER spawned beside it and ordered in)
+6850 own SENGINEER 28 125
+6880 capture SENGINEER 31 125
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 87,144 (engineer SENGINEER spawned beside it and ordered in)
+6910 own SENGINEER 84 144
+6940 capture SENGINEER 87 144
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 84,143 (engineer SENGINEER spawned beside it and ordered in)
+6970 own SENGINEER 81 143
+7000 capture SENGINEER 84 143
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 94,124 (engineer SENGINEER spawned beside it and ordered in)
+7030 own SENGINEER 91 124
+7060 capture SENGINEER 94 124
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 76,167 (engineer SENGINEER spawned beside it and ordered in)
+7090 own SENGINEER 73 167
+7120 capture SENGINEER 76 167
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 79,166 (engineer SENGINEER spawned beside it and ordered in)
+7150 own SENGINEER 76 166
+7180 capture SENGINEER 79 166
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 76,170 (engineer SENGINEER spawned beside it and ordered in)
+7210 own SENGINEER 73 170
+7240 capture SENGINEER 76 170
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 74,171 (engineer SENGINEER spawned beside it and ordered in)
+7270 own SENGINEER 71 171
+7300 capture SENGINEER 74 171
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 72,172 (engineer SENGINEER spawned beside it and ordered in)
+7330 own SENGINEER 69 172
+7360 capture SENGINEER 72 172
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 79,163 (engineer SENGINEER spawned beside it and ordered in)
+7390 own SENGINEER 76 163
+7420 capture SENGINEER 79 163
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 79,164 (engineer SENGINEER spawned beside it and ordered in)
+7450 own SENGINEER 76 164
+7480 capture SENGINEER 79 164
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 81,163 (engineer SENGINEER spawned beside it and ordered in)
+7510 own SENGINEER 78 163
+7540 capture SENGINEER 81 163
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 82,164 (engineer SENGINEER spawned beside it and ordered in)
+7570 own SENGINEER 79 164
+7600 capture SENGINEER 82 164
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 83,163 (engineer SENGINEER spawned beside it and ordered in)
+7630 own SENGINEER 80 163
+7660 capture SENGINEER 83 163
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 81,161 (engineer SENGINEER spawned beside it and ordered in)
+7690 own SENGINEER 78 161
+7720 capture SENGINEER 81 161
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 84,160 (engineer SENGINEER spawned beside it and ordered in)
+7750 own SENGINEER 81 160
+7780 capture SENGINEER 84 160
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 85,160 (engineer SENGINEER spawned beside it and ordered in)
+7810 own SENGINEER 82 160
+7840 capture SENGINEER 85 160
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 85,157 (engineer SENGINEER spawned beside it and ordered in)
+7870 own SENGINEER 82 157
+7900 capture SENGINEER 85 157
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 83,156 (engineer SENGINEER spawned beside it and ordered in)
+7930 own SENGINEER 80 156
+7960 capture SENGINEER 83 156
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 83,155 (engineer SENGINEER spawned beside it and ordered in)
+7990 own SENGINEER 80 155
+8020 capture SENGINEER 83 155
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 83,154 (engineer SENGINEER spawned beside it and ordered in)
+8050 own SENGINEER 80 154
+8080 capture SENGINEER 83 154
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 84,155 (engineer SENGINEER spawned beside it and ordered in)
+8110 own SENGINEER 81 155
+8140 capture SENGINEER 84 155
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 80,86 (engineer SENGINEER spawned beside it and ordered in)
+8170 own SENGINEER 77 86
+8200 capture SENGINEER 80 86
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 82,88 (engineer SENGINEER spawned beside it and ordered in)
+8230 own SENGINEER 79 88
+8260 capture SENGINEER 82 88
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 85,87 (engineer SENGINEER spawned beside it and ordered in)
+8290 own SENGINEER 82 87
+8320 capture SENGINEER 85 87
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 86,86 (engineer SENGINEER spawned beside it and ordered in)
+8350 own SENGINEER 83 86
+8380 capture SENGINEER 86 86
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 88,88 (engineer SENGINEER spawned beside it and ordered in)
+8410 own SENGINEER 85 88
+8440 capture SENGINEER 88 88
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 88,85 (engineer SENGINEER spawned beside it and ordered in)
+8470 own SENGINEER 85 85
+8500 capture SENGINEER 88 85
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 81,83 (engineer SENGINEER spawned beside it and ordered in)
+8530 own SENGINEER 78 83
+8560 capture SENGINEER 81 83
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 81,80 (engineer SENGINEER spawned beside it and ordered in)
+8590 own SENGINEER 78 80
+8620 capture SENGINEER 81 80
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 80,78 (engineer SENGINEER spawned beside it and ordered in)
+8650 own SENGINEER 77 78
+8680 capture SENGINEER 80 78
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 86,90 (engineer SENGINEER spawned beside it and ordered in)
+8710 own SENGINEER 83 90
+8740 capture SENGINEER 86 90
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 77,76 (engineer SENGINEER spawned beside it and ordered in)
+8770 own SENGINEER 74 76
+8800 capture SENGINEER 77 76
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 76,72 (engineer SENGINEER spawned beside it and ordered in)
+8830 own SENGINEER 73 72
+8860 capture SENGINEER 76 72
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 73,71 (engineer SENGINEER spawned beside it and ordered in)
+8890 own SENGINEER 70 71
+8920 capture SENGINEER 73 71
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 71,71 (engineer SENGINEER spawned beside it and ordered in)
+8950 own SENGINEER 68 71
+8980 capture SENGINEER 71 71
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 72,69 (engineer SENGINEER spawned beside it and ordered in)
+9010 own SENGINEER 69 69
+9040 capture SENGINEER 72 69
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 68,67 (engineer SENGINEER spawned beside it and ordered in)
+9070 own SENGINEER 65 67
+9100 capture SENGINEER 68 67
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 82,142 (engineer SENGINEER spawned beside it and ordered in)
+9130 own SENGINEER 79 142
+9160 capture SENGINEER 82 142
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 83,140 (engineer SENGINEER spawned beside it and ordered in)
+9190 own SENGINEER 80 140
+9220 capture SENGINEER 83 140
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 87,141 (engineer SENGINEER spawned beside it and ordered in)
+9250 own SENGINEER 84 141
+9280 capture SENGINEER 87 141
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 82,137 (engineer SENGINEER spawned beside it and ordered in)
+9310 own SENGINEER 79 137
+9340 capture SENGINEER 82 137
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 84,135 (engineer SENGINEER spawned beside it and ordered in)
+9370 own SENGINEER 81 135
+9400 capture SENGINEER 84 135
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 87,136 (engineer SENGINEER spawned beside it and ordered in)
+9430 own SENGINEER 84 136
+9460 capture SENGINEER 87 136
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 85,133 (engineer SENGINEER spawned beside it and ordered in)
+9490 own SENGINEER 82 133
+9520 capture SENGINEER 85 133
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 87,132 (engineer SENGINEER spawned beside it and ordered in)
+9550 own SENGINEER 84 132
+9580 capture SENGINEER 87 132
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 88,130 (engineer SENGINEER spawned beside it and ordered in)
+9610 own SENGINEER 85 130
+9640 capture SENGINEER 88 130
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 90,111 (engineer SENGINEER spawned beside it and ordered in)
+9670 own SENGINEER 87 111
+9700 capture SENGINEER 90 111
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 87,108 (engineer SENGINEER spawned beside it and ordered in)
+9730 own SENGINEER 84 108
+9760 capture SENGINEER 87 108
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 85,106 (engineer SENGINEER spawned beside it and ordered in)
+9790 own SENGINEER 82 106
+9820 capture SENGINEER 85 106
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 83,105 (engineer SENGINEER spawned beside it and ordered in)
+9850 own SENGINEER 80 105
+9880 capture SENGINEER 83 105
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 88,103 (engineer SENGINEER spawned beside it and ordered in)
+9910 own SENGINEER 85 103
+9940 capture SENGINEER 88 103
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 89,105 (engineer SENGINEER spawned beside it and ordered in)
+9970 own SENGINEER 86 105
+10000 capture SENGINEER 89 105
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 86,102 (engineer SENGINEER spawned beside it and ordered in)
+10030 own SENGINEER 83 102
+10060 capture SENGINEER 86 102
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 87,98 (engineer SENGINEER spawned beside it and ordered in)
+10090 own SENGINEER 84 98
+10120 capture SENGINEER 87 98
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 90,101 (engineer SENGINEER spawned beside it and ordered in)
+10150 own SENGINEER 87 101
+10180 capture SENGINEER 90 101
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 84,98 (engineer SENGINEER spawned beside it and ordered in)
+10210 own SENGINEER 81 98
+10240 capture SENGINEER 84 98
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 86,96 (engineer SENGINEER spawned beside it and ordered in)
+10270 own SENGINEER 83 96
+10300 capture SENGINEER 86 96
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 84,94 (engineer SENGINEER spawned beside it and ordered in)
+10330 own SENGINEER 81 94
+10360 capture SENGINEER 84 94
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 66,72 (engineer SENGINEER spawned beside it and ordered in)
+10390 own SENGINEER 63 72
+10420 capture SENGINEER 66 72
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 63,71 (engineer SENGINEER spawned beside it and ordered in)
+10450 own SENGINEER 60 71
+10480 capture SENGINEER 63 71
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 63,170 (engineer SENGINEER spawned beside it and ordered in)
+10510 own SENGINEER 60 170
+10540 capture SENGINEER 63 170
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 66,172 (engineer SENGINEER spawned beside it and ordered in)
+10570 own SENGINEER 63 172
+10600 capture SENGINEER 66 172
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 64,68 (engineer SENGINEER spawned beside it and ordered in)
+10630 own SENGINEER 61 68
+10660 capture SENGINEER 64 68
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 88,117 (engineer SENGINEER spawned beside it and ordered in)
+10690 own SENGINEER 85 117
+10720 capture SENGINEER 88 117
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 85,117 (engineer SENGINEER spawned beside it and ordered in)
+10750 own SENGINEER 82 117
+10780 capture SENGINEER 85 117
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 83,121 (engineer SENGINEER spawned beside it and ordered in)
+10810 own SENGINEER 80 121
+10840 capture SENGINEER 83 121
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 83,126 (engineer SENGINEER spawned beside it and ordered in)
+10870 own SENGINEER 80 126
+10900 capture SENGINEER 83 126
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 88,114 (engineer SENGINEER spawned beside it and ordered in)
+10930 own SENGINEER 85 114
+10960 capture SENGINEER 88 114
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 85,113 (engineer SENGINEER spawned beside it and ordered in)
+10990 own SENGINEER 82 113
+11020 capture SENGINEER 85 113
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 91,115 (engineer SENGINEER spawned beside it and ordered in)
+11050 own SENGINEER 88 115
+11080 capture SENGINEER 91 115
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 94,118 (engineer SENGINEER spawned beside it and ordered in)
+11110 own SENGINEER 91 118
+11140 capture SENGINEER 94 118
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 91,117 (engineer SENGINEER spawned beside it and ordered in)
+11170 own SENGINEER 88 117
+11200 capture SENGINEER 91 117
+;; r0 01000065 touch_object PLAYER_ENTERED NATRAP at 82,114 (engineer SENGINEER spawned beside it and ordered in)
+11230 own SENGINEER 79 114
+11260 capture SENGINEER 82 114
+;; r0 01000065 touch_object PLAYER_ENTERED CANMIN at 62,173 (engineer SENGINEER spawned beside it and ordered in)
+11290 own SENGINEER 59 173
+11320 capture SENGINEER 62 173
+
+11550 own SENGINEER 24 119
+11580 capture SENGINEER 27 119
+
+11610 own SENGINEER 85 126
+11640 capture SENGINEER 88 126
+
+11670 own SENGINEER 88 125
+11700 capture SENGINEER 91 125
+
+11730 own SENGINEER 84 123
+11760 capture SENGINEER 87 123
+
+11790 own SENGINEER 87 121
+11820 capture SENGINEER 90 121
+
+11850 own SENGINEER 84 119
+11880 capture SENGINEER 87 119
+
+11910 own SENGINEER 89 120
+11940 capture SENGINEER 92 120
+
+11970 own SENGINEER 89 128
+12000 capture SENGINEER 92 128
+
+12030 own SENGINEER 68 101
+12060 capture SENGINEER 71 101
+
+12090 own SENGINEER 71 102
+12120 capture SENGINEER 74 102
+
+12150 own SENGINEER 71 100
+12180 capture SENGINEER 74 100
+
+12210 own SENGINEER 74 102
+12240 capture SENGINEER 77 102
+
+12270 own SENGINEER 73 99
+12300 capture SENGINEER 76 99
+
+12330 own SENGINEER 76 101
+12360 capture SENGINEER 79 101
+
+12390 own SENGINEER 71 98
+12420 capture SENGINEER 74 98
+
+12450 own SENGINEER 74 97
+12480 capture SENGINEER 77 97
+
+12510 own SENGINEER 74 94
+12540 capture SENGINEER 77 94
+
+12570 own SENGINEER 73 92
+12600 capture SENGINEER 76 92
+
+12630 own SENGINEER 76 92
+12660 capture SENGINEER 79 92
+
+12690 own SENGINEER 73 90
+12720 capture SENGINEER 76 90
+
+12750 own SENGINEER 76 88
+12780 capture SENGINEER 79 88
+
+12810 own SENGINEER 79 90
+12840 capture SENGINEER 82 90
+
+12870 own SENGINEER 73 87
+12900 capture SENGINEER 76 87
+
+12930 own SENGINEER 74 85
+12960 capture SENGINEER 77 85
+
+12990 own SENGINEER 72 84
+13020 capture SENGINEER 75 84
+
+13050 own SENGINEER 75 82
+13080 capture SENGINEER 78 82
+
+13110 own SENGINEER 67 80
+13140 capture SENGINEER 70 80
+
+13170 own SENGINEER 68 77
+13200 capture SENGINEER 71 77
+
+13230 own SENGINEER 69 78
+13260 capture SENGINEER 72 78
+
+13290 own SENGINEER 69 74
+13320 capture SENGINEER 72 74
+
+13350 own SENGINEER 64 76
+13380 capture SENGINEER 67 76
+
+13410 own SENGINEER 65 78
+13440 capture SENGINEER 68 78
+
+13470 own SENGINEER 60 75
+13500 capture SENGINEER 63 75
+
+13530 own SENGINEER 60 77
+13560 capture SENGINEER 63 77
+
+13590 own SENGINEER 56 75
+13620 capture SENGINEER 59 75
+
+13650 own SENGINEER 58 78
+13680 capture SENGINEER 61 78
+
+13710 own SENGINEER 53 79
+13740 capture SENGINEER 56 79
+
+13770 own SENGINEER 54 77
+13800 capture SENGINEER 57 77
+
+13830 own SENGINEER 55 80
+13860 capture SENGINEER 58 80
+
+13890 own SENGINEER 51 81
+13920 capture SENGINEER 54 81
+
+13950 own SENGINEER 49 83
+13980 capture SENGINEER 52 83
+
+14010 own SENGINEER 52 156
+14040 capture SENGINEER 55 156
+
+14070 own SENGINEER 54 161
+14100 capture SENGINEER 57 161
+
+14130 own SENGINEER 53 164
+14160 capture SENGINEER 56 164
+
+14190 own SENGINEER 58 165
+14220 capture SENGINEER 61 165
+
+14250 own SENGINEER 56 163
+14280 capture SENGINEER 59 163
+
+14310 own SENGINEER 61 165
+14340 capture SENGINEER 64 165
+
+14370 own SENGINEER 61 163
+14400 capture SENGINEER 64 163
+
+14430 own SENGINEER 65 166
+14460 capture SENGINEER 68 166
+
+14490 own SENGINEER 66 164
+14520 capture SENGINEER 69 164
+
+14550 own SENGINEER 67 162
+14580 capture SENGINEER 70 162
+
+14610 own SENGINEER 69 164
+14640 capture SENGINEER 72 164
+
+14670 own SENGINEER 72 164
+14700 capture SENGINEER 75 164
+
+14730 own SENGINEER 74 163
+14760 capture SENGINEER 77 163
+
+14790 own SENGINEER 74 162
+14820 capture SENGINEER 77 162
+
+14850 own SENGINEER 72 160
+14880 capture SENGINEER 75 160
+
+14910 own SENGINEER 75 161
+14940 capture SENGINEER 78 161
+
+14970 own SENGINEER 73 158
+15000 capture SENGINEER 76 158
+
+15030 own SENGINEER 71 158
+15060 capture SENGINEER 74 158
+
+15090 own SENGINEER 75 157
+15120 capture SENGINEER 78 157
+
+15150 own SENGINEER 77 159
+15180 capture SENGINEER 80 159
+
+15210 own SENGINEER 76 155
+15240 capture SENGINEER 79 155
+
+15270 own SENGINEER 73 154
+15300 capture SENGINEER 76 154
+
+15330 own SENGINEER 72 152
+15360 capture SENGINEER 75 152
+
+15390 own SENGINEER 75 152
+15420 capture SENGINEER 78 152
+
+15450 own SENGINEER 78 152
+15480 capture SENGINEER 81 152
+
+15510 own SENGINEER 74 149
+15540 capture SENGINEER 77 149
+
+15570 own SENGINEER 74 145
+15600 capture SENGINEER 77 145
+
+15630 own SENGINEER 76 146
+15660 capture SENGINEER 79 146
+
+15690 own SENGINEER 74 143
+15720 capture SENGINEER 77 143
+
+15750 own SENGINEER 71 144
+15780 capture SENGINEER 74 144
+
+15810 own SENGINEER 68 142
+15840 capture SENGINEER 71 142
+
+15870 own SENGINEER 70 140
+15900 capture SENGINEER 73 140
+
+15930 own SENGINEER 65 140
+15960 capture SENGINEER 68 140
+
+15990 own SENGINEER 68 167
+16020 capture SENGINEER 71 167
+
+16050 own SENGINEER 78 156
+16080 capture SENGINEER 81 156
+
+16110 own SENGINEER 71 148
+16140 capture SENGINEER 74 148
+
+16170 own SENGINEER 29 124
+16200 capture SENGINEER 32 124
+
+16230 own SENGINEER 29 123
+16260 capture SENGINEER 32 123
+
+16290 own SENGINEER 29 122
+16320 capture SENGINEER 32 122
+
+16350 own SENGINEER 29 121
+16380 capture SENGINEER 32 121
+
+16410 own SENGINEER 29 120
+16440 capture SENGINEER 32 120
+
+16470 own SENGINEER 29 119
+16500 capture SENGINEER 32 119
+
+16530 own SENGINEER 29 118
+16560 capture SENGINEER 32 118
+
+16590 own SENGINEER 29 117
+16620 capture SENGINEER 32 117
+
+16650 own SENGINEER 28 117
+16680 capture SENGINEER 31 117
+
+16710 own SENGINEER 27 117
+16740 capture SENGINEER 30 117
+
+16770 own SENGINEER 26 117
+16800 capture SENGINEER 29 117
+
+16830 own SENGINEER 25 117
+16860 capture SENGINEER 28 117
+
+16890 own SENGINEER 24 117
+16920 capture SENGINEER 27 117
+
+16950 own SENGINEER 23 117
+16980 capture SENGINEER 26 117
+
+17010 own SENGINEER 22 117
+17040 capture SENGINEER 25 117
+
+17070 own SENGINEER 22 118
+17100 capture SENGINEER 25 118
+
+17130 own SENGINEER 22 119
+17160 capture SENGINEER 25 119
+
+17190 own SENGINEER 22 120
+17220 capture SENGINEER 25 120
+
+17250 own SENGINEER 22 121
+17280 capture SENGINEER 25 121
+
+17310 own SENGINEER 22 122
+17340 capture SENGINEER 25 122
+
+17370 own SENGINEER 22 123
+17400 capture SENGINEER 25 123
+
+17430 own SENGINEER 22 124
+17460 capture SENGINEER 25 124
+
+17490 own SENGINEER 23 124
+17520 capture SENGINEER 26 124
+
+17550 own SENGINEER 24 124
+17580 capture SENGINEER 27 124
+
+17610 own SENGINEER 25 124
+17640 capture SENGINEER 28 124
+
+17670 own SENGINEER 26 124
+17700 capture SENGINEER 29 124
+
+17730 own SENGINEER 27 124
+17760 capture SENGINEER 30 124
+
+17790 own SENGINEER 28 124
+17820 capture SENGINEER 31 124
+
+17850 own SENGINEER 30 123
+17880 capture SENGINEER 33 123
+
+17910 own SENGINEER 30 122
+17940 capture SENGINEER 33 122
+
+17970 own SENGINEER 30 121
+18000 capture SENGINEER 33 121
+
+18030 own SENGINEER 30 120
+18060 capture SENGINEER 33 120
+
+18090 own SENGINEER 30 119
+18120 capture SENGINEER 33 119
+
+18150 own SENGINEER 30 118
+18180 capture SENGINEER 33 118
+
+18210 own SENGINEER 28 116
+18240 capture SENGINEER 31 116
+
+18270 own SENGINEER 23 116
+18300 capture SENGINEER 26 116
+
+18330 own SENGINEER 23 125
+18360 capture SENGINEER 26 125
+
+18390 own SENGINEER 28 125
+18420 capture SENGINEER 31 125
+
+18450 own SENGINEER 84 144
+18480 capture SENGINEER 87 144
+
+18510 own SENGINEER 81 143
+18540 capture SENGINEER 84 143
+
+18570 own SENGINEER 91 124
+18600 capture SENGINEER 94 124
+
+18630 own SENGINEER 73 167
+18660 capture SENGINEER 76 167
+
+18690 own SENGINEER 76 166
+18720 capture SENGINEER 79 166
+
+18750 own SENGINEER 73 170
+18780 capture SENGINEER 76 170
+
+18810 own SENGINEER 71 171
+18840 capture SENGINEER 74 171
+
+18870 own SENGINEER 69 172
+18900 capture SENGINEER 72 172
+
+18930 own SENGINEER 76 163
+18960 capture SENGINEER 79 163
+
+18990 own SENGINEER 76 164
+19020 capture SENGINEER 79 164
+
+19050 own SENGINEER 78 163
+19080 capture SENGINEER 81 163
+
+19110 own SENGINEER 79 164
+19140 capture SENGINEER 82 164
+
+19170 own SENGINEER 80 163
+19200 capture SENGINEER 83 163
+
+19230 own SENGINEER 78 161
+19260 capture SENGINEER 81 161
+
+19290 own SENGINEER 81 160
+19320 capture SENGINEER 84 160
+
+19350 own SENGINEER 82 160
+19380 capture SENGINEER 85 160
+
+19410 own SENGINEER 82 157
+19440 capture SENGINEER 85 157
+
+19470 own SENGINEER 80 156
+19500 capture SENGINEER 83 156
+
+19530 own SENGINEER 80 155
+19560 capture SENGINEER 83 155
+
+19590 own SENGINEER 80 154
+19620 capture SENGINEER 83 154
+
+19650 own SENGINEER 81 155
+19680 capture SENGINEER 84 155
+
+19710 own SENGINEER 77 86
+19740 capture SENGINEER 80 86
+
+19770 own SENGINEER 79 88
+19800 capture SENGINEER 82 88
+
+19830 own SENGINEER 82 87
+19860 capture SENGINEER 85 87
+
+19890 own SENGINEER 83 86
+19920 capture SENGINEER 86 86
+
+19950 own SENGINEER 85 88
+19980 capture SENGINEER 88 88
+
+20010 own SENGINEER 85 85
+20040 capture SENGINEER 88 85
+
+20070 own SENGINEER 78 83
+20100 capture SENGINEER 81 83
+
+20130 own SENGINEER 78 80
+20160 capture SENGINEER 81 80
+
+20190 own SENGINEER 77 78
+20220 capture SENGINEER 80 78
+
+20250 own SENGINEER 83 90
+20280 capture SENGINEER 86 90
+
+20310 own SENGINEER 74 76
+20340 capture SENGINEER 77 76
+
+20370 own SENGINEER 73 72
+20400 capture SENGINEER 76 72
+
+20430 own SENGINEER 70 71
+20460 capture SENGINEER 73 71
+
+20490 own SENGINEER 68 71
+20520 capture SENGINEER 71 71
+
+20550 own SENGINEER 69 69
+20580 capture SENGINEER 72 69
+
+20610 own SENGINEER 65 67
+20640 capture SENGINEER 68 67
+
+20670 own SENGINEER 79 142
+20700 capture SENGINEER 82 142
+
+20730 own SENGINEER 80 140
+20760 capture SENGINEER 83 140
+
+20790 own SENGINEER 84 141
+20820 capture SENGINEER 87 141
+
+20850 own SENGINEER 79 137
+20880 capture SENGINEER 82 137
+
+20910 own SENGINEER 81 135
+20940 capture SENGINEER 84 135
+
+20970 own SENGINEER 84 136
+21000 capture SENGINEER 87 136
+
+21030 own SENGINEER 82 133
+21060 capture SENGINEER 85 133
+
+21090 own SENGINEER 84 132
+21120 capture SENGINEER 87 132
+
+21150 own SENGINEER 85 130
+21180 capture SENGINEER 88 130
+
+21210 own SENGINEER 87 111
+21240 capture SENGINEER 90 111
+
+21270 own SENGINEER 84 108
+21300 capture SENGINEER 87 108
+
+21330 own SENGINEER 82 106
+21360 capture SENGINEER 85 106
+
+21390 own SENGINEER 80 105
+21420 capture SENGINEER 83 105
+
+21450 own SENGINEER 85 103
+21480 capture SENGINEER 88 103
+
+21510 own SENGINEER 86 105
+21540 capture SENGINEER 89 105
+
+21570 own SENGINEER 83 102
+21600 capture SENGINEER 86 102
+
+21630 own SENGINEER 84 98
+21660 capture SENGINEER 87 98
+
+21690 own SENGINEER 87 101
+21720 capture SENGINEER 90 101
+
+21750 own SENGINEER 81 98
+21780 capture SENGINEER 84 98
+
+21810 own SENGINEER 83 96
+21840 capture SENGINEER 86 96
+
+21870 own SENGINEER 81 94
+21900 capture SENGINEER 84 94
+
+21930 own SENGINEER 63 72
+21960 capture SENGINEER 66 72
+
+21990 own SENGINEER 60 71
+22020 capture SENGINEER 63 71
+
+22050 own SENGINEER 60 170
+22080 capture SENGINEER 63 170
+
+22110 own SENGINEER 63 172
+22140 capture SENGINEER 66 172
+
+22170 own SENGINEER 61 68
+22200 capture SENGINEER 64 68
+
+22230 own SENGINEER 85 117
+22260 capture SENGINEER 88 117
+
+22290 own SENGINEER 82 117
+22320 capture SENGINEER 85 117
+
+22350 own SENGINEER 80 121
+22380 capture SENGINEER 83 121
+
+22410 own SENGINEER 80 126
+22440 capture SENGINEER 83 126
+
+22470 own SENGINEER 85 114
+22500 capture SENGINEER 88 114
+
+22530 own SENGINEER 82 113
+22560 capture SENGINEER 85 113
+
+22590 own SENGINEER 88 115
+22620 capture SENGINEER 91 115
+
+22650 own SENGINEER 91 118
+22680 capture SENGINEER 94 118
+
+22710 own SENGINEER 88 117
+22740 capture SENGINEER 91 117
+
+22770 own SENGINEER 79 114
+22800 capture SENGINEER 82 114
+
+22830 own SENGINEER 59 173
+22860 capture SENGINEER 62 173
+
+23090 own SENGINEER 24 119
+23120 capture SENGINEER 27 119
+
+23150 own SENGINEER 85 126
+23180 capture SENGINEER 88 126
+
+23210 own SENGINEER 88 125
+23240 capture SENGINEER 91 125
+
+23270 own SENGINEER 84 123
+23300 capture SENGINEER 87 123
+
+23330 own SENGINEER 87 121
+23360 capture SENGINEER 90 121
+
+23390 own SENGINEER 84 119
+23420 capture SENGINEER 87 119
+
+23450 own SENGINEER 89 120
+23480 capture SENGINEER 92 120
+
+23510 own SENGINEER 89 128
+23540 capture SENGINEER 92 128
+
+23570 own SENGINEER 68 101
+23600 capture SENGINEER 71 101
+
+23630 own SENGINEER 71 102
+23660 capture SENGINEER 74 102
+
+23690 own SENGINEER 71 100
+23720 capture SENGINEER 74 100
+
+23750 own SENGINEER 74 102
+23780 capture SENGINEER 77 102
+
+23810 own SENGINEER 73 99
+23840 capture SENGINEER 76 99
+
+23870 own SENGINEER 76 101
+23900 capture SENGINEER 79 101
+
+23930 own SENGINEER 71 98
+23960 capture SENGINEER 74 98
+
+23990 own SENGINEER 74 97
+24020 capture SENGINEER 77 97
+
+24050 own SENGINEER 74 94
+24080 capture SENGINEER 77 94
+
+24110 own SENGINEER 73 92
+24140 capture SENGINEER 76 92
+
+24170 own SENGINEER 76 92
+24200 capture SENGINEER 79 92
+
+24230 own SENGINEER 73 90
+24260 capture SENGINEER 76 90
+
+24290 own SENGINEER 76 88
+24320 capture SENGINEER 79 88
+
+24350 own SENGINEER 79 90
+24380 capture SENGINEER 82 90
+
+24410 own SENGINEER 73 87
+24440 capture SENGINEER 76 87
+
+24470 own SENGINEER 74 85
+24500 capture SENGINEER 77 85
+
+24530 own SENGINEER 72 84
+24560 capture SENGINEER 75 84
+
+24590 own SENGINEER 75 82
+24620 capture SENGINEER 78 82
+
+24650 own SENGINEER 67 80
+24680 capture SENGINEER 70 80
+
+24710 own SENGINEER 68 77
+24740 capture SENGINEER 71 77
+
+24770 own SENGINEER 69 78
+24800 capture SENGINEER 72 78
+
+24830 own SENGINEER 69 74
+24860 capture SENGINEER 72 74
+
+24890 own SENGINEER 64 76
+24920 capture SENGINEER 67 76
+
+24950 own SENGINEER 65 78
+24980 capture SENGINEER 68 78
+
+25010 own SENGINEER 60 75
+25040 capture SENGINEER 63 75
+
+25070 own SENGINEER 60 77
+25100 capture SENGINEER 63 77
+
+25130 own SENGINEER 56 75
+25160 capture SENGINEER 59 75
+
+25190 own SENGINEER 58 78
+25220 capture SENGINEER 61 78
+
+25250 own SENGINEER 53 79
+25280 capture SENGINEER 56 79
+
+25310 own SENGINEER 54 77
+25340 capture SENGINEER 57 77
+
+25370 own SENGINEER 55 80
+25400 capture SENGINEER 58 80
+
+25430 own SENGINEER 51 81
+25460 capture SENGINEER 54 81
+
+25490 own SENGINEER 49 83
+25520 capture SENGINEER 52 83
+
+25550 own SENGINEER 52 156
+25580 capture SENGINEER 55 156
+
+25610 own SENGINEER 54 161
+25640 capture SENGINEER 57 161
+
+25670 own SENGINEER 53 164
+25700 capture SENGINEER 56 164
+
+25730 own SENGINEER 58 165
+25760 capture SENGINEER 61 165
+
+25790 own SENGINEER 56 163
+25820 capture SENGINEER 59 163
+
+25850 own SENGINEER 61 165
+25880 capture SENGINEER 64 165
+
+25910 own SENGINEER 61 163
+25940 capture SENGINEER 64 163
+
+25970 own SENGINEER 65 166
+26000 capture SENGINEER 68 166
+
+26030 own SENGINEER 66 164
+26060 capture SENGINEER 69 164
+
+26090 own SENGINEER 67 162
+26120 capture SENGINEER 70 162
+
+26150 own SENGINEER 69 164
+26180 capture SENGINEER 72 164
+
+26210 own SENGINEER 72 164
+26240 capture SENGINEER 75 164
+
+26270 own SENGINEER 74 163
+26300 capture SENGINEER 77 163
+
+26330 own SENGINEER 74 162
+26360 capture SENGINEER 77 162
+
+26390 own SENGINEER 72 160
+26420 capture SENGINEER 75 160
+
+26450 own SENGINEER 75 161
+26480 capture SENGINEER 78 161
+
+26510 own SENGINEER 73 158
+26540 capture SENGINEER 76 158
+
+26570 own SENGINEER 71 158
+26600 capture SENGINEER 74 158
+
+26630 own SENGINEER 75 157
+26660 capture SENGINEER 78 157
+
+26690 own SENGINEER 77 159
+26720 capture SENGINEER 80 159
+
+26750 own SENGINEER 76 155
+26780 capture SENGINEER 79 155
+
+26810 own SENGINEER 73 154
+26840 capture SENGINEER 76 154
+
+26870 own SENGINEER 72 152
+26900 capture SENGINEER 75 152
+
+26930 own SENGINEER 75 152
+26960 capture SENGINEER 78 152
+
+26990 own SENGINEER 78 152
+27020 capture SENGINEER 81 152
+
+27050 own SENGINEER 74 149
+27080 capture SENGINEER 77 149
+
+27110 own SENGINEER 74 145
+27140 capture SENGINEER 77 145
+
+27170 own SENGINEER 76 146
+27200 capture SENGINEER 79 146
+
+27230 own SENGINEER 74 143
+27260 capture SENGINEER 77 143
+
+27290 own SENGINEER 71 144
+27320 capture SENGINEER 74 144
+
+27350 own SENGINEER 68 142
+27380 capture SENGINEER 71 142
+
+27410 own SENGINEER 70 140
+27440 capture SENGINEER 73 140
+
+27470 own SENGINEER 65 140
+27500 capture SENGINEER 68 140
+
+27530 own SENGINEER 68 167
+27560 capture SENGINEER 71 167
+
+27590 own SENGINEER 78 156
+27620 capture SENGINEER 81 156
+
+27650 own SENGINEER 71 148
+27680 capture SENGINEER 74 148
+
+27710 own SENGINEER 29 124
+27740 capture SENGINEER 32 124
+
+27770 own SENGINEER 29 123
+27800 capture SENGINEER 32 123
+
+27830 own SENGINEER 29 122
+27860 capture SENGINEER 32 122
+
+27890 own SENGINEER 29 121
+27920 capture SENGINEER 32 121
+
+27950 own SENGINEER 29 120
+27980 capture SENGINEER 32 120
+
+28010 own SENGINEER 29 119
+28040 capture SENGINEER 32 119
+
+28070 own SENGINEER 29 118
+28100 capture SENGINEER 32 118
+
+28130 own SENGINEER 29 117
+28160 capture SENGINEER 32 117
+
+28190 own SENGINEER 28 117
+28220 capture SENGINEER 31 117
+
+28250 own SENGINEER 27 117
+28280 capture SENGINEER 30 117
+
+28310 own SENGINEER 26 117
+28340 capture SENGINEER 29 117
+
+28370 own SENGINEER 25 117
+28400 capture SENGINEER 28 117
+
+28430 own SENGINEER 24 117
+28460 capture SENGINEER 27 117
+
+28490 own SENGINEER 23 117
+28520 capture SENGINEER 26 117
+
+28550 own SENGINEER 22 117
+28580 capture SENGINEER 25 117
+
+28610 own SENGINEER 22 118
+28640 capture SENGINEER 25 118
+
+28670 own SENGINEER 22 119
+28700 capture SENGINEER 25 119
+
+28730 own SENGINEER 22 120
+28760 capture SENGINEER 25 120
+
+28790 own SENGINEER 22 121
+28820 capture SENGINEER 25 121
+
+28850 own SENGINEER 22 122
+28880 capture SENGINEER 25 122
+
+28910 own SENGINEER 22 123
+28940 capture SENGINEER 25 123
+
+28970 own SENGINEER 22 124
+29000 capture SENGINEER 25 124
+
+29030 own SENGINEER 23 124
+29060 capture SENGINEER 26 124
+
+29090 own SENGINEER 24 124
+29120 capture SENGINEER 27 124
+
+29150 own SENGINEER 25 124
+29180 capture SENGINEER 28 124
+
+29210 own SENGINEER 26 124
+29240 capture SENGINEER 29 124
+
+29270 own SENGINEER 27 124
+29300 capture SENGINEER 30 124
+
+29330 own SENGINEER 28 124
+29360 capture SENGINEER 31 124
+
+29390 own SENGINEER 30 123
+29420 capture SENGINEER 33 123
+
+29450 own SENGINEER 30 122
+29480 capture SENGINEER 33 122
+
+29510 own SENGINEER 30 121
+29540 capture SENGINEER 33 121
+
+29570 own SENGINEER 30 120
+29600 capture SENGINEER 33 120
+
+29630 own SENGINEER 30 119
+29660 capture SENGINEER 33 119
+
+29690 own SENGINEER 30 118
+29720 capture SENGINEER 33 118
+
+29750 own SENGINEER 28 116
+29780 capture SENGINEER 31 116
+
+29810 own SENGINEER 23 116
+29840 capture SENGINEER 26 116
+
+29870 own SENGINEER 23 125
+29900 capture SENGINEER 26 125
+
+29930 own SENGINEER 28 125
+29960 capture SENGINEER 31 125
+
+29990 own SENGINEER 84 144
+30020 capture SENGINEER 87 144
+
+30050 own SENGINEER 81 143
+30080 capture SENGINEER 84 143
+
+30110 own SENGINEER 91 124
+30140 capture SENGINEER 94 124
+
+30170 own SENGINEER 73 167
+30200 capture SENGINEER 76 167
+
+30230 own SENGINEER 76 166
+30260 capture SENGINEER 79 166
+
+30290 own SENGINEER 73 170
+30320 capture SENGINEER 76 170
+
+30350 own SENGINEER 71 171
+30380 capture SENGINEER 74 171
+
+30410 own SENGINEER 69 172
+30440 capture SENGINEER 72 172
+
+30470 own SENGINEER 76 163
+30500 capture SENGINEER 79 163
+
+30530 own SENGINEER 76 164
+30560 capture SENGINEER 79 164
+
+30590 own SENGINEER 78 163
+30620 capture SENGINEER 81 163
+
+30650 own SENGINEER 79 164
+30680 capture SENGINEER 82 164
+
+30710 own SENGINEER 80 163
+30740 capture SENGINEER 83 163
+
+30770 own SENGINEER 78 161
+30800 capture SENGINEER 81 161
+
+30830 own SENGINEER 81 160
+30860 capture SENGINEER 84 160
+
+30890 own SENGINEER 82 160
+30920 capture SENGINEER 85 160
+
+30950 own SENGINEER 82 157
+30980 capture SENGINEER 85 157
+
+31010 own SENGINEER 80 156
+31040 capture SENGINEER 83 156
+
+31070 own SENGINEER 80 155
+31100 capture SENGINEER 83 155
+
+31130 own SENGINEER 80 154
+31160 capture SENGINEER 83 154
+
+31190 own SENGINEER 81 155
+31220 capture SENGINEER 84 155
+
+31250 own SENGINEER 77 86
+31280 capture SENGINEER 80 86
+
+31310 own SENGINEER 79 88
+31340 capture SENGINEER 82 88
+
+31370 own SENGINEER 82 87
+31400 capture SENGINEER 85 87
+
+31430 own SENGINEER 83 86
+31460 capture SENGINEER 86 86
+
+31490 own SENGINEER 85 88
+31520 capture SENGINEER 88 88
+
+31550 own SENGINEER 85 85
+31580 capture SENGINEER 88 85
+
+31610 own SENGINEER 78 83
+31640 capture SENGINEER 81 83
+
+31670 own SENGINEER 78 80
+31700 capture SENGINEER 81 80
+
+31730 own SENGINEER 77 78
+31760 capture SENGINEER 80 78
+
+31790 own SENGINEER 83 90
+31820 capture SENGINEER 86 90
+
+31850 own SENGINEER 74 76
+31880 capture SENGINEER 77 76
+
+31910 own SENGINEER 73 72
+31940 capture SENGINEER 76 72
+
+31970 own SENGINEER 70 71
+32000 capture SENGINEER 73 71
+
+32030 own SENGINEER 68 71
+32060 capture SENGINEER 71 71
+
+32090 own SENGINEER 69 69
+32120 capture SENGINEER 72 69
+
+32150 own SENGINEER 65 67
+32180 capture SENGINEER 68 67
+
+32210 own SENGINEER 79 142
+32240 capture SENGINEER 82 142
+
+32270 own SENGINEER 80 140
+32300 capture SENGINEER 83 140
+
+32330 own SENGINEER 84 141
+32360 capture SENGINEER 87 141
+
+32390 own SENGINEER 79 137
+32420 capture SENGINEER 82 137
+
+32450 own SENGINEER 81 135
+32480 capture SENGINEER 84 135
+
+32510 own SENGINEER 84 136
+32540 capture SENGINEER 87 136
+
+32570 own SENGINEER 82 133
+32600 capture SENGINEER 85 133
+
+32630 own SENGINEER 84 132
+32660 capture SENGINEER 87 132
+
+32690 own SENGINEER 85 130
+32720 capture SENGINEER 88 130
+
+32750 own SENGINEER 87 111
+32780 capture SENGINEER 90 111
+
+32810 own SENGINEER 84 108
+32840 capture SENGINEER 87 108
+
+32870 own SENGINEER 82 106
+32900 capture SENGINEER 85 106
+
+32930 own SENGINEER 80 105
+32960 capture SENGINEER 83 105
+
+32990 own SENGINEER 85 103
+33020 capture SENGINEER 88 103
+
+33050 own SENGINEER 86 105
+33080 capture SENGINEER 89 105
+
+33110 own SENGINEER 83 102
+33140 capture SENGINEER 86 102
+
+33170 own SENGINEER 84 98
+33200 capture SENGINEER 87 98
+
+33230 own SENGINEER 87 101
+33260 capture SENGINEER 90 101
+
+33290 own SENGINEER 81 98
+33320 capture SENGINEER 84 98
+
+33350 own SENGINEER 83 96
+33380 capture SENGINEER 86 96
+
+33410 own SENGINEER 81 94
+33440 capture SENGINEER 84 94
+
+33470 own SENGINEER 63 72
+33500 capture SENGINEER 66 72
+
+33530 own SENGINEER 60 71
+33560 capture SENGINEER 63 71
+
+33590 own SENGINEER 60 170
+33620 capture SENGINEER 63 170
+
+33650 own SENGINEER 63 172
+33680 capture SENGINEER 66 172
+
+33710 own SENGINEER 61 68
+33740 capture SENGINEER 64 68
+
+33770 own SENGINEER 85 117
+33800 capture SENGINEER 88 117
+
+33830 own SENGINEER 82 117
+33860 capture SENGINEER 85 117
+
+33890 own SENGINEER 80 121
+33920 capture SENGINEER 83 121
+
+33950 own SENGINEER 80 126
+33980 capture SENGINEER 83 126
+
+34010 own SENGINEER 85 114
+34040 capture SENGINEER 88 114
+
+34070 own SENGINEER 82 113
+34100 capture SENGINEER 85 113
+
+34130 own SENGINEER 88 115
+34160 capture SENGINEER 91 115
+
+34190 own SENGINEER 91 118
+34220 capture SENGINEER 94 118
+
+34250 own SENGINEER 88 117
+34280 capture SENGINEER 91 117
+
+34310 own SENGINEER 79 114
+34340 capture SENGINEER 82 114
+
+34370 own SENGINEER 59 173
+34400 capture SENGINEER 62 173
+
+34630 own SENGINEER 24 119
+34660 capture SENGINEER 27 119
+
+34690 own SENGINEER 85 126
+34720 capture SENGINEER 88 126
+
+34750 own SENGINEER 88 125
+34780 capture SENGINEER 91 125
+
+34810 own SENGINEER 84 123
+34840 capture SENGINEER 87 123
+
+34870 own SENGINEER 87 121
+34900 capture SENGINEER 90 121
+
+34930 own SENGINEER 84 119
+34960 capture SENGINEER 87 119
+
+34990 own SENGINEER 89 120
+35020 capture SENGINEER 92 120
+
+35050 own SENGINEER 89 128
+35080 capture SENGINEER 92 128
+
+35110 own SENGINEER 68 101
+35140 capture SENGINEER 71 101
+
+35170 own SENGINEER 71 102
+35200 capture SENGINEER 74 102
+
+35230 own SENGINEER 71 100
+35260 capture SENGINEER 74 100
+
+35290 own SENGINEER 74 102
+35320 capture SENGINEER 77 102
+
+35350 own SENGINEER 73 99
+35380 capture SENGINEER 76 99
+
+35410 own SENGINEER 76 101
+35440 capture SENGINEER 79 101
+
+35470 own SENGINEER 71 98
+35500 capture SENGINEER 74 98
+
+35530 own SENGINEER 74 97
+35560 capture SENGINEER 77 97
+
+35590 own SENGINEER 74 94
+35620 capture SENGINEER 77 94
+
+35650 own SENGINEER 73 92
+35680 capture SENGINEER 76 92
+
+35710 own SENGINEER 76 92
+35740 capture SENGINEER 79 92
+
+35770 own SENGINEER 73 90
+35800 capture SENGINEER 76 90
+
+35830 own SENGINEER 76 88
+35860 capture SENGINEER 79 88
+
+35890 own SENGINEER 79 90
+35920 capture SENGINEER 82 90
+
+35950 own SENGINEER 73 87
+35980 capture SENGINEER 76 87
+
+36010 own SENGINEER 74 85
+36040 capture SENGINEER 77 85
+
+36070 own SENGINEER 72 84
+36100 capture SENGINEER 75 84
+
+36130 own SENGINEER 75 82
+36160 capture SENGINEER 78 82
+
+36190 own SENGINEER 67 80
+36220 capture SENGINEER 70 80
+
+36250 own SENGINEER 68 77
+36280 capture SENGINEER 71 77
+
+36310 own SENGINEER 69 78
+36340 capture SENGINEER 72 78
+
+36370 own SENGINEER 69 74
+36400 capture SENGINEER 72 74
+
+36430 own SENGINEER 64 76
+36460 capture SENGINEER 67 76
+
+36490 own SENGINEER 65 78
+36520 capture SENGINEER 68 78
+
+36550 own SENGINEER 60 75
+36580 capture SENGINEER 63 75
+
+36610 own SENGINEER 60 77
+36640 capture SENGINEER 63 77
+
+36670 own SENGINEER 56 75
+36700 capture SENGINEER 59 75
+
+36730 own SENGINEER 58 78
+36760 capture SENGINEER 61 78
+
+36790 own SENGINEER 53 79
+36820 capture SENGINEER 56 79
+
+36850 own SENGINEER 54 77
+36880 capture SENGINEER 57 77
+
+36910 own SENGINEER 55 80
+36940 capture SENGINEER 58 80
+
+36970 own SENGINEER 51 81
+37000 capture SENGINEER 54 81
+
+37030 own SENGINEER 49 83
+37060 capture SENGINEER 52 83
+
+37090 own SENGINEER 52 156
+37120 capture SENGINEER 55 156
+
+37150 own SENGINEER 54 161
+37180 capture SENGINEER 57 161
+
+37210 own SENGINEER 53 164
+37240 capture SENGINEER 56 164
+
+37270 own SENGINEER 58 165
+37300 capture SENGINEER 61 165
+
+37330 own SENGINEER 56 163
+37360 capture SENGINEER 59 163
+
+37390 own SENGINEER 61 165
+37420 capture SENGINEER 64 165
+
+37450 own SENGINEER 61 163
+37480 capture SENGINEER 64 163
+
+37510 own SENGINEER 65 166
+37540 capture SENGINEER 68 166
+
+37570 own SENGINEER 66 164
+37600 capture SENGINEER 69 164
+
+37630 own SENGINEER 67 162
+37660 capture SENGINEER 70 162
+
+37690 own SENGINEER 69 164
+37720 capture SENGINEER 72 164
+
+37750 own SENGINEER 72 164
+37780 capture SENGINEER 75 164
+
+37810 own SENGINEER 74 163
+37840 capture SENGINEER 77 163
+
+37870 own SENGINEER 74 162
+37900 capture SENGINEER 77 162
+
+37930 own SENGINEER 72 160
+37960 capture SENGINEER 75 160
+
+37990 own SENGINEER 75 161
+38020 capture SENGINEER 78 161
+
+38050 own SENGINEER 73 158
+38080 capture SENGINEER 76 158
+
+38110 own SENGINEER 71 158
+38140 capture SENGINEER 74 158
+
+38170 own SENGINEER 75 157
+38200 capture SENGINEER 78 157
+
+38230 own SENGINEER 77 159
+38260 capture SENGINEER 80 159
+
+38290 own SENGINEER 76 155
+38320 capture SENGINEER 79 155
+
+38350 own SENGINEER 73 154
+38380 capture SENGINEER 76 154
+
+38410 own SENGINEER 72 152
+38440 capture SENGINEER 75 152
+
+38470 own SENGINEER 75 152
+38500 capture SENGINEER 78 152
+
+38530 own SENGINEER 78 152
+38560 capture SENGINEER 81 152
+
+38590 own SENGINEER 74 149
+38620 capture SENGINEER 77 149
+
+38650 own SENGINEER 74 145
+38680 capture SENGINEER 77 145
+
+38710 own SENGINEER 76 146
+38740 capture SENGINEER 79 146
+
+38770 own SENGINEER 74 143
+38800 capture SENGINEER 77 143
+
+38830 own SENGINEER 71 144
+38860 capture SENGINEER 74 144
+
+38890 own SENGINEER 68 142
+38920 capture SENGINEER 71 142
+
+38950 own SENGINEER 70 140
+38980 capture SENGINEER 73 140
+
+39010 own SENGINEER 65 140
+39040 capture SENGINEER 68 140
+
+39070 own SENGINEER 68 167
+39100 capture SENGINEER 71 167
+
+39130 own SENGINEER 78 156
+39160 capture SENGINEER 81 156
+
+39190 own SENGINEER 71 148
+39220 capture SENGINEER 74 148
+
+39250 own SENGINEER 29 124
+39280 capture SENGINEER 32 124
+
+39310 own SENGINEER 29 123
+39340 capture SENGINEER 32 123
+
+39370 own SENGINEER 29 122
+39400 capture SENGINEER 32 122
+
+39430 own SENGINEER 29 121
+39460 capture SENGINEER 32 121
+
+39490 own SENGINEER 29 120
+39520 capture SENGINEER 32 120
+
+39550 own SENGINEER 29 119
+39580 capture SENGINEER 32 119
+
+39610 own SENGINEER 29 118
+39640 capture SENGINEER 32 118
+
+39670 own SENGINEER 29 117
+39700 capture SENGINEER 32 117
+
+39730 own SENGINEER 28 117
+39760 capture SENGINEER 31 117
+
+39790 own SENGINEER 27 117
+39820 capture SENGINEER 30 117
+
+39850 own SENGINEER 26 117
+39880 capture SENGINEER 29 117
+
+39910 own SENGINEER 25 117
+39940 capture SENGINEER 28 117
+
+39970 own SENGINEER 24 117
+40000 capture SENGINEER 27 117
+
+40030 own SENGINEER 23 117
+40060 capture SENGINEER 26 117
+
+40090 own SENGINEER 22 117
+40120 capture SENGINEER 25 117
+
+40150 own SENGINEER 22 118
+40180 capture SENGINEER 25 118
+
+40210 own SENGINEER 22 119
+40240 capture SENGINEER 25 119
+
+40270 own SENGINEER 22 120
+40300 capture SENGINEER 25 120
+
+40330 own SENGINEER 22 121
+40360 capture SENGINEER 25 121
+
+40390 own SENGINEER 22 122
+40420 capture SENGINEER 25 122
+
+40450 own SENGINEER 22 123
+40480 capture SENGINEER 25 123
+
+40510 own SENGINEER 22 124
+40540 capture SENGINEER 25 124
+
+40570 own SENGINEER 23 124
+40600 capture SENGINEER 26 124
+
+40630 own SENGINEER 24 124
+40660 capture SENGINEER 27 124
+
+40690 own SENGINEER 25 124
+40720 capture SENGINEER 28 124
+
+40750 own SENGINEER 26 124
+40780 capture SENGINEER 29 124
+
+40810 own SENGINEER 27 124
+40840 capture SENGINEER 30 124
+
+40870 own SENGINEER 28 124
+40900 capture SENGINEER 31 124
+
+40930 own SENGINEER 30 123
+40960 capture SENGINEER 33 123
+
+40990 own SENGINEER 30 122
+41020 capture SENGINEER 33 122
+
+41050 own SENGINEER 30 121
+41080 capture SENGINEER 33 121
+
+41110 own SENGINEER 30 120
+41140 capture SENGINEER 33 120
+
+41170 own SENGINEER 30 119
+41200 capture SENGINEER 33 119
+
+41230 own SENGINEER 30 118
+41260 capture SENGINEER 33 118
+
+41290 own SENGINEER 28 116
+41320 capture SENGINEER 31 116
+
+41350 own SENGINEER 23 116
+41380 capture SENGINEER 26 116
+
+41410 own SENGINEER 23 125
+41440 capture SENGINEER 26 125
+
+41470 own SENGINEER 28 125
+41500 capture SENGINEER 31 125
+
+41530 own SENGINEER 84 144
+41560 capture SENGINEER 87 144
+
+41590 own SENGINEER 81 143
+41620 capture SENGINEER 84 143
+
+41650 own SENGINEER 91 124
+41680 capture SENGINEER 94 124
+
+41710 own SENGINEER 73 167
+41740 capture SENGINEER 76 167
+
+41770 own SENGINEER 76 166
+41800 capture SENGINEER 79 166
+
+41830 own SENGINEER 73 170
+41860 capture SENGINEER 76 170
+
+41890 own SENGINEER 71 171
+41920 capture SENGINEER 74 171
+
+41950 own SENGINEER 69 172
+41980 capture SENGINEER 72 172
+
+42010 own SENGINEER 76 163
+42040 capture SENGINEER 79 163
+
+42070 own SENGINEER 76 164
+42100 capture SENGINEER 79 164
+
+42130 own SENGINEER 78 163
+42160 capture SENGINEER 81 163
+
+42190 own SENGINEER 79 164
+42220 capture SENGINEER 82 164
+
+42250 own SENGINEER 80 163
+42280 capture SENGINEER 83 163
+
+42310 own SENGINEER 78 161
+42340 capture SENGINEER 81 161
+
+42370 own SENGINEER 81 160
+42400 capture SENGINEER 84 160
+
+42430 own SENGINEER 82 160
+42460 capture SENGINEER 85 160
+
+42490 own SENGINEER 82 157
+42520 capture SENGINEER 85 157
+
+42550 own SENGINEER 80 156
+42580 capture SENGINEER 83 156
+
+42610 own SENGINEER 80 155
+42640 capture SENGINEER 83 155
+
+42670 own SENGINEER 80 154
+42700 capture SENGINEER 83 154
+
+42730 own SENGINEER 81 155
+42760 capture SENGINEER 84 155
+
+42790 own SENGINEER 77 86
+42820 capture SENGINEER 80 86
+
+42850 own SENGINEER 79 88
+42880 capture SENGINEER 82 88
+
+42910 own SENGINEER 82 87
+42940 capture SENGINEER 85 87
+
+42970 own SENGINEER 83 86
+43000 capture SENGINEER 86 86
+
+43030 own SENGINEER 85 88
+43060 capture SENGINEER 88 88
+
+43090 own SENGINEER 85 85
+43120 capture SENGINEER 88 85
+
+43150 own SENGINEER 78 83
+43180 capture SENGINEER 81 83
+
+43210 own SENGINEER 78 80
+43240 capture SENGINEER 81 80
+
+43270 own SENGINEER 77 78
+43300 capture SENGINEER 80 78
+
+43330 own SENGINEER 83 90
+43360 capture SENGINEER 86 90
+
+43390 own SENGINEER 74 76
+43420 capture SENGINEER 77 76
+
+43450 own SENGINEER 73 72
+43480 capture SENGINEER 76 72
+
+43510 own SENGINEER 70 71
+43540 capture SENGINEER 73 71
+
+43570 own SENGINEER 68 71
+43600 capture SENGINEER 71 71
+
+43630 own SENGINEER 69 69
+43660 capture SENGINEER 72 69
+
+43690 own SENGINEER 65 67
+43720 capture SENGINEER 68 67
+
+43750 own SENGINEER 79 142
+43780 capture SENGINEER 82 142
+
+43810 own SENGINEER 80 140
+43840 capture SENGINEER 83 140
+
+43870 own SENGINEER 84 141
+43900 capture SENGINEER 87 141
+
+43930 own SENGINEER 79 137
+43960 capture SENGINEER 82 137
+
+43990 own SENGINEER 81 135
+44020 capture SENGINEER 84 135
+
+44050 own SENGINEER 84 136
+44080 capture SENGINEER 87 136
+
+44110 own SENGINEER 82 133
+44140 capture SENGINEER 85 133
+
+44170 own SENGINEER 84 132
+44200 capture SENGINEER 87 132
+
+44230 own SENGINEER 85 130
+44260 capture SENGINEER 88 130
+
+44290 own SENGINEER 87 111
+44320 capture SENGINEER 90 111
+
+44350 own SENGINEER 84 108
+44380 capture SENGINEER 87 108
+
+44410 own SENGINEER 82 106
+44440 capture SENGINEER 85 106
+
+44470 own SENGINEER 80 105
+44500 capture SENGINEER 83 105
+
+44530 own SENGINEER 85 103
+44560 capture SENGINEER 88 103
+
+44590 own SENGINEER 86 105
+44620 capture SENGINEER 89 105
+
+44650 own SENGINEER 83 102
+44680 capture SENGINEER 86 102
+
+44710 own SENGINEER 84 98
+44740 capture SENGINEER 87 98
+
+44770 own SENGINEER 87 101
+44800 capture SENGINEER 90 101
+
+44830 own SENGINEER 81 98
+44860 capture SENGINEER 84 98
+
+44890 own SENGINEER 83 96
+44920 capture SENGINEER 86 96
+
+44950 own SENGINEER 81 94
+44980 capture SENGINEER 84 94
+
+45010 own SENGINEER 63 72
+45040 capture SENGINEER 66 72
+
+45070 own SENGINEER 60 71
+45100 capture SENGINEER 63 71
+
+45130 own SENGINEER 60 170
+45160 capture SENGINEER 63 170
+
+45190 own SENGINEER 63 172
+45220 capture SENGINEER 66 172
+
+45250 own SENGINEER 61 68
+45280 capture SENGINEER 64 68
+
+45310 own SENGINEER 85 117
+45340 capture SENGINEER 88 117
+
+45370 own SENGINEER 82 117
+45400 capture SENGINEER 85 117
+
+45430 own SENGINEER 80 121
+45460 capture SENGINEER 83 121
+
+45490 own SENGINEER 80 126
+45520 capture SENGINEER 83 126
+
+45550 own SENGINEER 85 114
+45580 capture SENGINEER 88 114
+
+45610 own SENGINEER 82 113
+45640 capture SENGINEER 85 113
+
+45670 own SENGINEER 88 115
+45700 capture SENGINEER 91 115
+
+45730 own SENGINEER 91 118
+45760 capture SENGINEER 94 118
+
+45790 own SENGINEER 88 117
+45820 capture SENGINEER 91 117
+
+45850 own SENGINEER 79 114
+45880 capture SENGINEER 82 114
+
+45910 own SENGINEER 59 173
+45940 capture SENGINEER 62 173
+
+46170 own SENGINEER 24 119
+46200 capture SENGINEER 27 119
+
+46230 own SENGINEER 85 126
+46260 capture SENGINEER 88 126
+
+46290 own SENGINEER 88 125
+46320 capture SENGINEER 91 125
+
+46350 own SENGINEER 84 123
+46380 capture SENGINEER 87 123
+
+46410 own SENGINEER 87 121
+46440 capture SENGINEER 90 121
+
+46470 own SENGINEER 84 119
+46500 capture SENGINEER 87 119
+
+46530 own SENGINEER 89 120
+46560 capture SENGINEER 92 120
+
+46590 own SENGINEER 89 128
+46620 capture SENGINEER 92 128
+
+46650 own SENGINEER 68 101
+46680 capture SENGINEER 71 101
+
+46710 own SENGINEER 71 102
+46740 capture SENGINEER 74 102
+
+46770 own SENGINEER 71 100
+46800 capture SENGINEER 74 100
+
+46830 own SENGINEER 74 102
+46860 capture SENGINEER 77 102
+
+46890 own SENGINEER 73 99
+46920 capture SENGINEER 76 99
+
+46950 own SENGINEER 76 101
+46980 capture SENGINEER 79 101
+
+47010 own SENGINEER 71 98
+47040 capture SENGINEER 74 98
+
+47070 own SENGINEER 74 97
+47100 capture SENGINEER 77 97
+
+47130 own SENGINEER 74 94
+47160 capture SENGINEER 77 94
+
+47190 own SENGINEER 73 92
+47220 capture SENGINEER 76 92
+
+47250 own SENGINEER 76 92
+47280 capture SENGINEER 79 92
+
+47310 own SENGINEER 73 90
+47340 capture SENGINEER 76 90
+
+47370 own SENGINEER 76 88
+47400 capture SENGINEER 79 88
+
+47430 own SENGINEER 79 90
+47460 capture SENGINEER 82 90
+
+47490 own SENGINEER 73 87
+47520 capture SENGINEER 76 87
+
+47550 own SENGINEER 74 85
+47580 capture SENGINEER 77 85
+
+47610 own SENGINEER 72 84
+47640 capture SENGINEER 75 84
+
+47670 own SENGINEER 75 82
+47700 capture SENGINEER 78 82
+
+47730 own SENGINEER 67 80
+47760 capture SENGINEER 70 80
+
+47790 own SENGINEER 68 77
+47820 capture SENGINEER 71 77
+
+47850 own SENGINEER 69 78
+47880 capture SENGINEER 72 78
+
+47910 own SENGINEER 69 74
+47940 capture SENGINEER 72 74
+
+47970 own SENGINEER 64 76
+48000 capture SENGINEER 67 76
+
+48030 own SENGINEER 65 78
+48060 capture SENGINEER 68 78
+
+48090 own SENGINEER 60 75
+48120 capture SENGINEER 63 75
+
+48150 own SENGINEER 60 77
+48180 capture SENGINEER 63 77
+
+48210 own SENGINEER 56 75
+48240 capture SENGINEER 59 75
+
+48270 own SENGINEER 58 78
+48300 capture SENGINEER 61 78
+
+48330 own SENGINEER 53 79
+48360 capture SENGINEER 56 79
+
+48390 own SENGINEER 54 77
+48420 capture SENGINEER 57 77
+
+48450 own SENGINEER 55 80
+48480 capture SENGINEER 58 80
+
+48510 own SENGINEER 51 81
+48540 capture SENGINEER 54 81
+
+48570 own SENGINEER 49 83
+48600 capture SENGINEER 52 83
+
+48630 own SENGINEER 52 156
+48660 capture SENGINEER 55 156
+
+48690 own SENGINEER 54 161
+48720 capture SENGINEER 57 161
+
+48750 own SENGINEER 53 164
+48780 capture SENGINEER 56 164
+
+48810 own SENGINEER 58 165
+48840 capture SENGINEER 61 165
+
+48870 own SENGINEER 56 163
+48900 capture SENGINEER 59 163
+
+48930 own SENGINEER 61 165
+48960 capture SENGINEER 64 165
+
+48990 own SENGINEER 61 163
+49020 capture SENGINEER 64 163
+
+49050 own SENGINEER 65 166
+49080 capture SENGINEER 68 166
+
+49110 own SENGINEER 66 164
+49140 capture SENGINEER 69 164
+
+49170 own SENGINEER 67 162
+49200 capture SENGINEER 70 162
+
+49230 own SENGINEER 69 164
+49260 capture SENGINEER 72 164
+
+49290 own SENGINEER 72 164
+49320 capture SENGINEER 75 164
+
+49350 own SENGINEER 74 163
+49380 capture SENGINEER 77 163
+
+49410 own SENGINEER 74 162
+49440 capture SENGINEER 77 162
+
+49470 own SENGINEER 72 160
+49500 capture SENGINEER 75 160
+
+49530 own SENGINEER 75 161
+49560 capture SENGINEER 78 161
+
+49590 own SENGINEER 73 158
+49620 capture SENGINEER 76 158
+
+49650 own SENGINEER 71 158
+49680 capture SENGINEER 74 158
+
+49710 own SENGINEER 75 157
+49740 capture SENGINEER 78 157
+
+49770 own SENGINEER 77 159
+49800 capture SENGINEER 80 159
+
+49830 own SENGINEER 76 155
+49860 capture SENGINEER 79 155
+
+49890 own SENGINEER 73 154
+49920 capture SENGINEER 76 154
+
+49950 own SENGINEER 72 152
+49980 capture SENGINEER 75 152
+
+50010 own SENGINEER 75 152
+50040 capture SENGINEER 78 152
+
+50070 own SENGINEER 78 152
+50100 capture SENGINEER 81 152
+
+50130 own SENGINEER 74 149
+50160 capture SENGINEER 77 149
+
+50190 own SENGINEER 74 145
+50220 capture SENGINEER 77 145
+
+50250 own SENGINEER 76 146
+50280 capture SENGINEER 79 146
+
+50310 own SENGINEER 74 143
+50340 capture SENGINEER 77 143
+
+50370 own SENGINEER 71 144
+50400 capture SENGINEER 74 144
+
+50430 own SENGINEER 68 142
+50460 capture SENGINEER 71 142
+
+50490 own SENGINEER 70 140
+50520 capture SENGINEER 73 140
+
+50550 own SENGINEER 65 140
+50580 capture SENGINEER 68 140
+
+50610 own SENGINEER 68 167
+50640 capture SENGINEER 71 167
+
+50670 own SENGINEER 78 156
+50700 capture SENGINEER 81 156
+
+50730 own SENGINEER 71 148
+50760 capture SENGINEER 74 148
+
+50790 own SENGINEER 29 124
+50820 capture SENGINEER 32 124
+
+50850 own SENGINEER 29 123
+50880 capture SENGINEER 32 123
+
+50910 own SENGINEER 29 122
+50940 capture SENGINEER 32 122
+
+50970 own SENGINEER 29 121
+51000 capture SENGINEER 32 121
+
+51030 own SENGINEER 29 120
+51060 capture SENGINEER 32 120
+
+51090 own SENGINEER 29 119
+51120 capture SENGINEER 32 119
+
+51150 own SENGINEER 29 118
+51180 capture SENGINEER 32 118
+
+51210 own SENGINEER 29 117
+51240 capture SENGINEER 32 117
+
+51270 own SENGINEER 28 117
+51300 capture SENGINEER 31 117
+
+51330 own SENGINEER 27 117
+51360 capture SENGINEER 30 117
+
+51390 own SENGINEER 26 117
+51420 capture SENGINEER 29 117
+
+51450 own SENGINEER 25 117
+51480 capture SENGINEER 28 117
+
+51510 own SENGINEER 24 117
+51540 capture SENGINEER 27 117
+
+51570 own SENGINEER 23 117
+51600 capture SENGINEER 26 117
+
+51630 own SENGINEER 22 117
+51660 capture SENGINEER 25 117
+
+51690 own SENGINEER 22 118
+51720 capture SENGINEER 25 118
+
+51750 own SENGINEER 22 119
+51780 capture SENGINEER 25 119
+
+51810 own SENGINEER 22 120
+51840 capture SENGINEER 25 120
+
+51870 own SENGINEER 22 121
+51900 capture SENGINEER 25 121
+
+51930 own SENGINEER 22 122
+51960 capture SENGINEER 25 122
+
+51990 own SENGINEER 22 123
+52020 capture SENGINEER 25 123
+
+52050 own SENGINEER 22 124
+52080 capture SENGINEER 25 124
+
+52110 own SENGINEER 23 124
+52140 capture SENGINEER 26 124
+
+52170 own SENGINEER 24 124
+52200 capture SENGINEER 27 124
+
+52230 own SENGINEER 25 124
+52260 capture SENGINEER 28 124
+
+52290 own SENGINEER 26 124
+52320 capture SENGINEER 29 124
+
+52350 own SENGINEER 27 124
+52380 capture SENGINEER 30 124
+
+52410 own SENGINEER 28 124
+52440 capture SENGINEER 31 124
+
+52470 own SENGINEER 30 123
+52500 capture SENGINEER 33 123
+
+52530 own SENGINEER 30 122
+52560 capture SENGINEER 33 122
+
+52590 own SENGINEER 30 121
+52620 capture SENGINEER 33 121
+
+52650 own SENGINEER 30 120
+52680 capture SENGINEER 33 120
+
+52710 own SENGINEER 30 119
+52740 capture SENGINEER 33 119
+
+52770 own SENGINEER 30 118
+52800 capture SENGINEER 33 118
+
+52830 own SENGINEER 28 116
+52860 capture SENGINEER 31 116
+
+52890 own SENGINEER 23 116
+52920 capture SENGINEER 26 116
+
+52950 own SENGINEER 23 125
+52980 capture SENGINEER 26 125
+
+53010 own SENGINEER 28 125
+53040 capture SENGINEER 31 125
+
+53070 own SENGINEER 84 144
+53100 capture SENGINEER 87 144
+
+53130 own SENGINEER 81 143
+53160 capture SENGINEER 84 143
+
+53190 own SENGINEER 91 124
+53220 capture SENGINEER 94 124
+
+53250 own SENGINEER 73 167
+53280 capture SENGINEER 76 167
+
+53310 own SENGINEER 76 166
+53340 capture SENGINEER 79 166
+
+53370 own SENGINEER 73 170
+53400 capture SENGINEER 76 170
+
+53430 own SENGINEER 71 171
+53460 capture SENGINEER 74 171
+
+53490 own SENGINEER 69 172
+53520 capture SENGINEER 72 172
+
+53550 own SENGINEER 76 163
+53580 capture SENGINEER 79 163
+
+53610 own SENGINEER 76 164
+53640 capture SENGINEER 79 164
+
+53670 own SENGINEER 78 163
+53700 capture SENGINEER 81 163
+
+53730 own SENGINEER 79 164
+53760 capture SENGINEER 82 164
+
+53790 own SENGINEER 80 163
+53820 capture SENGINEER 83 163
+
+53850 own SENGINEER 78 161
+53880 capture SENGINEER 81 161
+
+53910 own SENGINEER 81 160
+53940 capture SENGINEER 84 160
+
+53970 own SENGINEER 82 160
+54000 capture SENGINEER 85 160
+
+54030 own SENGINEER 82 157
+54060 capture SENGINEER 85 157
+
+54090 own SENGINEER 80 156
+54120 capture SENGINEER 83 156
+
+54150 own SENGINEER 80 155
+54180 capture SENGINEER 83 155
+
+54210 own SENGINEER 80 154
+54240 capture SENGINEER 83 154
+
+54270 own SENGINEER 81 155
+54300 capture SENGINEER 84 155
+
+54330 own SENGINEER 77 86
+54360 capture SENGINEER 80 86
+
+54390 own SENGINEER 79 88
+54420 capture SENGINEER 82 88
+
+54450 own SENGINEER 82 87
+54480 capture SENGINEER 85 87
+
+54510 own SENGINEER 83 86
+54540 capture SENGINEER 86 86
+
+54570 own SENGINEER 85 88
+54600 capture SENGINEER 88 88
+
+54630 own SENGINEER 85 85
+54660 capture SENGINEER 88 85
+
+54690 own SENGINEER 78 83
+54720 capture SENGINEER 81 83
+
+54750 own SENGINEER 78 80
+54780 capture SENGINEER 81 80
+
+54810 own SENGINEER 77 78
+54840 capture SENGINEER 80 78
+
+54870 own SENGINEER 83 90
+54900 capture SENGINEER 86 90
+
+54930 own SENGINEER 74 76
+54960 capture SENGINEER 77 76
+
+54990 own SENGINEER 73 72
+55020 capture SENGINEER 76 72
+
+55050 own SENGINEER 70 71
+55080 capture SENGINEER 73 71
+
+55110 own SENGINEER 68 71
+55140 capture SENGINEER 71 71
+
+55170 own SENGINEER 69 69
+55200 capture SENGINEER 72 69
+
+55230 own SENGINEER 65 67
+55260 capture SENGINEER 68 67
+
+55290 own SENGINEER 79 142
+55320 capture SENGINEER 82 142
+
+55350 own SENGINEER 80 140
+55380 capture SENGINEER 83 140
+
+55410 own SENGINEER 84 141
+55440 capture SENGINEER 87 141
+
+55470 own SENGINEER 79 137
+55500 capture SENGINEER 82 137
+
+55530 own SENGINEER 81 135
+55560 capture SENGINEER 84 135
+
+55590 own SENGINEER 84 136
+55620 capture SENGINEER 87 136
+
+55650 own SENGINEER 82 133
+55680 capture SENGINEER 85 133
+
+55710 own SENGINEER 84 132
+55740 capture SENGINEER 87 132
+
+55770 own SENGINEER 85 130
+55800 capture SENGINEER 88 130
+
+55830 own SENGINEER 87 111
+55860 capture SENGINEER 90 111
+
+55890 own SENGINEER 84 108
+55920 capture SENGINEER 87 108
+
+55950 own SENGINEER 82 106
+55980 capture SENGINEER 85 106
+
+56010 own SENGINEER 80 105
+56040 capture SENGINEER 83 105
+
+56070 own SENGINEER 85 103
+56100 capture SENGINEER 88 103
+
+56130 own SENGINEER 86 105
+56160 capture SENGINEER 89 105
+
+56190 own SENGINEER 83 102
+56220 capture SENGINEER 86 102
+
+56250 own SENGINEER 84 98
+56280 capture SENGINEER 87 98
+
+56310 own SENGINEER 87 101
+56340 capture SENGINEER 90 101
+
+56370 own SENGINEER 81 98
+56400 capture SENGINEER 84 98
+
+56430 own SENGINEER 83 96
+56460 capture SENGINEER 86 96
+
+56490 own SENGINEER 81 94
+56520 capture SENGINEER 84 94
+
+56550 own SENGINEER 63 72
+56580 capture SENGINEER 66 72
+
+56610 own SENGINEER 60 71
+56640 capture SENGINEER 63 71
+
+56670 own SENGINEER 60 170
+56700 capture SENGINEER 63 170
+
+56730 own SENGINEER 63 172
+56760 capture SENGINEER 66 172
+
+56790 own SENGINEER 61 68
+56820 capture SENGINEER 64 68
+
+56850 own SENGINEER 85 117
+56880 capture SENGINEER 88 117
+
+56910 own SENGINEER 82 117
+56940 capture SENGINEER 85 117
+
+56970 own SENGINEER 80 121
+57000 capture SENGINEER 83 121
+
+57030 own SENGINEER 80 126
+57060 capture SENGINEER 83 126
+
+57090 own SENGINEER 85 114
+57120 capture SENGINEER 88 114
+
+57150 own SENGINEER 82 113
+57180 capture SENGINEER 85 113
+
+57210 own SENGINEER 88 115
+57240 capture SENGINEER 91 115
+
+57270 own SENGINEER 91 118
+57300 capture SENGINEER 94 118
+
+57330 own SENGINEER 88 117
+57360 capture SENGINEER 91 117
+
+57390 own SENGINEER 79 114
+57420 capture SENGINEER 82 114
+
+57450 own SENGINEER 59 173
+57480 capture SENGINEER 62 173
+
+57710 own SENGINEER 24 119
+57740 capture SENGINEER 27 119
+
+57770 own SENGINEER 85 126
+57800 capture SENGINEER 88 126
+
+57830 own SENGINEER 88 125
+57860 capture SENGINEER 91 125
+
+57890 own SENGINEER 84 123
+57920 capture SENGINEER 87 123
+
+57950 own SENGINEER 87 121
+57980 capture SENGINEER 90 121
+
+58010 own SENGINEER 84 119
+58040 capture SENGINEER 87 119
+
+58070 own SENGINEER 89 120
+58100 capture SENGINEER 92 120
+
+58130 own SENGINEER 89 128
+58160 capture SENGINEER 92 128
+
+58190 own SENGINEER 68 101
+58220 capture SENGINEER 71 101
+
+58250 own SENGINEER 71 102
+58280 capture SENGINEER 74 102
+
+58310 own SENGINEER 71 100
+58340 capture SENGINEER 74 100
+
+58370 own SENGINEER 74 102
+58400 capture SENGINEER 77 102
+
+58430 own SENGINEER 73 99
+58460 capture SENGINEER 76 99
+
+58490 own SENGINEER 76 101
+58520 capture SENGINEER 79 101
+
+58550 own SENGINEER 71 98
+58580 capture SENGINEER 74 98
+
+58610 own SENGINEER 74 97
+58640 capture SENGINEER 77 97
+
+58670 own SENGINEER 74 94
+58700 capture SENGINEER 77 94
+
+58730 own SENGINEER 73 92
+58760 capture SENGINEER 76 92
+
+58790 own SENGINEER 76 92
+58820 capture SENGINEER 79 92
+
+58850 own SENGINEER 73 90
+58880 capture SENGINEER 76 90
+
+58910 own SENGINEER 76 88
+58940 capture SENGINEER 79 88
+
+58970 own SENGINEER 79 90
+59000 capture SENGINEER 82 90
+
+59030 own SENGINEER 73 87
+59060 capture SENGINEER 76 87
+
+59090 own SENGINEER 74 85
+59120 capture SENGINEER 77 85
+
+59150 own SENGINEER 72 84
+59180 capture SENGINEER 75 84
+
+59210 own SENGINEER 75 82
+59240 capture SENGINEER 78 82
+
+59270 own SENGINEER 67 80
+59300 capture SENGINEER 70 80
+
+59330 own SENGINEER 68 77
+59360 capture SENGINEER 71 77
+
+59390 own SENGINEER 69 78
+59420 capture SENGINEER 72 78
+
+59450 own SENGINEER 69 74
+59480 capture SENGINEER 72 74
+
+59510 own SENGINEER 64 76
+59540 capture SENGINEER 67 76
+
+59570 own SENGINEER 65 78
+59600 capture SENGINEER 68 78
+
+59630 own SENGINEER 60 75
+59660 capture SENGINEER 63 75
+
+59690 own SENGINEER 60 77
+59720 capture SENGINEER 63 77
+
+59750 own SENGINEER 56 75
+59780 capture SENGINEER 59 75
+
+59810 own SENGINEER 58 78
+59840 capture SENGINEER 61 78
+
+59870 own SENGINEER 53 79
+59900 capture SENGINEER 56 79
+
+59930 own SENGINEER 54 77
+59960 capture SENGINEER 57 77
+
+59990 own SENGINEER 55 80
+60020 capture SENGINEER 58 80
+
+60050 own SENGINEER 51 81
+60080 capture SENGINEER 54 81
+
+60110 own SENGINEER 49 83
+60140 capture SENGINEER 52 83
+
+60170 own SENGINEER 52 156
+60200 capture SENGINEER 55 156
+
+60230 own SENGINEER 54 161
+60260 capture SENGINEER 57 161
+
+60290 own SENGINEER 53 164
+60320 capture SENGINEER 56 164
+
+60350 own SENGINEER 58 165
+60380 capture SENGINEER 61 165
+
+60410 own SENGINEER 56 163
+60440 capture SENGINEER 59 163
+
+60470 own SENGINEER 61 165
+60500 capture SENGINEER 64 165
+
+60530 own SENGINEER 61 163
+60560 capture SENGINEER 64 163
+
+60590 own SENGINEER 65 166
+60620 capture SENGINEER 68 166
+
+60650 own SENGINEER 66 164
+60680 capture SENGINEER 69 164
+
+60710 own SENGINEER 67 162
+60740 capture SENGINEER 70 162
+
+60770 own SENGINEER 69 164
+60800 capture SENGINEER 72 164
+
+60830 own SENGINEER 72 164
+60860 capture SENGINEER 75 164
+
+60890 own SENGINEER 74 163
+60920 capture SENGINEER 77 163
+
+60950 own SENGINEER 74 162
+60980 capture SENGINEER 77 162
+
+61010 own SENGINEER 72 160
+61040 capture SENGINEER 75 160
+
+61070 own SENGINEER 75 161
+61100 capture SENGINEER 78 161
+
+61130 own SENGINEER 73 158
+61160 capture SENGINEER 76 158
+
+61190 own SENGINEER 71 158
+61220 capture SENGINEER 74 158
+
+61250 own SENGINEER 75 157
+61280 capture SENGINEER 78 157
+
+61310 own SENGINEER 77 159
+61340 capture SENGINEER 80 159
+
+61370 own SENGINEER 76 155
+61400 capture SENGINEER 79 155
+
+61430 own SENGINEER 73 154
+61460 capture SENGINEER 76 154
+
+61490 own SENGINEER 72 152
+61520 capture SENGINEER 75 152
+
+61550 own SENGINEER 75 152
+61580 capture SENGINEER 78 152
+
+61610 own SENGINEER 78 152
+61640 capture SENGINEER 81 152
+
+61670 own SENGINEER 74 149
+61700 capture SENGINEER 77 149
+
+61730 own SENGINEER 74 145
+61760 capture SENGINEER 77 145
+
+61790 own SENGINEER 76 146
+61820 capture SENGINEER 79 146
+
+61850 own SENGINEER 74 143
+61880 capture SENGINEER 77 143
+
+61910 own SENGINEER 71 144
+61940 capture SENGINEER 74 144
+
+61970 own SENGINEER 68 142
+62000 capture SENGINEER 71 142
+
+62030 own SENGINEER 70 140
+62060 capture SENGINEER 73 140
+
+62090 own SENGINEER 65 140
+62120 capture SENGINEER 68 140
+
+62150 own SENGINEER 68 167
+62180 capture SENGINEER 71 167
+
+62210 own SENGINEER 78 156
+62240 capture SENGINEER 81 156
+
+62270 own SENGINEER 71 148
+62300 capture SENGINEER 74 148
+
+62330 own SENGINEER 29 124
+62360 capture SENGINEER 32 124
+
+62390 own SENGINEER 29 123
+62420 capture SENGINEER 32 123
+
+62450 own SENGINEER 29 122
+62480 capture SENGINEER 32 122
+
+62510 own SENGINEER 29 121
+62540 capture SENGINEER 32 121
+
+62570 own SENGINEER 29 120
+62600 capture SENGINEER 32 120
+
+62630 own SENGINEER 29 119
+62660 capture SENGINEER 32 119
+
+62690 own SENGINEER 29 118
+62720 capture SENGINEER 32 118
+
+62750 own SENGINEER 29 117
+62780 capture SENGINEER 32 117
+
+62810 own SENGINEER 28 117
+62840 capture SENGINEER 31 117
+
+62870 own SENGINEER 27 117
+62900 capture SENGINEER 30 117
+
+62930 own SENGINEER 26 117
+62960 capture SENGINEER 29 117
+
+62990 own SENGINEER 25 117
+63020 capture SENGINEER 28 117
+
+63050 own SENGINEER 24 117
+63080 capture SENGINEER 27 117
+
+63110 own SENGINEER 23 117
+63140 capture SENGINEER 26 117
+
+63170 own SENGINEER 22 117
+63200 capture SENGINEER 25 117
+
+63230 own SENGINEER 22 118
+63260 capture SENGINEER 25 118
+
+63290 own SENGINEER 22 119
+63320 capture SENGINEER 25 119
+
+63350 own SENGINEER 22 120
+63380 capture SENGINEER 25 120
+
+63410 own SENGINEER 22 121
+63440 capture SENGINEER 25 121
+
+63470 own SENGINEER 22 122
+63500 capture SENGINEER 25 122
+
+63530 own SENGINEER 22 123
+63560 capture SENGINEER 25 123
+
+63590 own SENGINEER 22 124
+63620 capture SENGINEER 25 124
+
+63650 own SENGINEER 23 124
+63680 capture SENGINEER 26 124
+
+63710 own SENGINEER 24 124
+63740 capture SENGINEER 27 124
+
+63770 own SENGINEER 25 124
+63800 capture SENGINEER 28 124
+
+63830 own SENGINEER 26 124
+63860 capture SENGINEER 29 124
+
+63890 own SENGINEER 27 124
+63920 capture SENGINEER 30 124
+
+63950 own SENGINEER 28 124
+63980 capture SENGINEER 31 124
+
+64010 own SENGINEER 30 123
+64040 capture SENGINEER 33 123
+
+64070 own SENGINEER 30 122
+64100 capture SENGINEER 33 122
+
+64130 own SENGINEER 30 121
+64160 capture SENGINEER 33 121
+
+64190 own SENGINEER 30 120
+64220 capture SENGINEER 33 120
+
+64250 own SENGINEER 30 119
+64280 capture SENGINEER 33 119
+
+64310 own SENGINEER 30 118
+64340 capture SENGINEER 33 118
+
+64370 own SENGINEER 28 116
+64400 capture SENGINEER 31 116
+
+64430 own SENGINEER 23 116
+64460 capture SENGINEER 26 116
+
+64490 own SENGINEER 23 125
+64520 capture SENGINEER 26 125
+
+64550 own SENGINEER 28 125
+64580 capture SENGINEER 31 125
+
+64610 own SENGINEER 84 144
+64640 capture SENGINEER 87 144
+
+64670 own SENGINEER 81 143
+64700 capture SENGINEER 84 143
+
+64730 own SENGINEER 91 124
+64760 capture SENGINEER 94 124
+
+64790 own SENGINEER 73 167
+64820 capture SENGINEER 76 167
+
+64850 own SENGINEER 76 166
+64880 capture SENGINEER 79 166
+
+64910 own SENGINEER 73 170
+64940 capture SENGINEER 76 170
+
+64970 own SENGINEER 71 171
+65000 capture SENGINEER 74 171
+
+65030 own SENGINEER 69 172
+65060 capture SENGINEER 72 172
+
+65090 own SENGINEER 76 163
+65120 capture SENGINEER 79 163
+
+65150 own SENGINEER 76 164
+65180 capture SENGINEER 79 164
+
+65210 own SENGINEER 78 163
+65240 capture SENGINEER 81 163
+
+65270 own SENGINEER 79 164
+65300 capture SENGINEER 82 164
+
+65330 own SENGINEER 80 163
+65360 capture SENGINEER 83 163
+
+65390 own SENGINEER 78 161
+65420 capture SENGINEER 81 161
+
+65450 own SENGINEER 81 160
+65480 capture SENGINEER 84 160
+
+65510 own SENGINEER 82 160
+65540 capture SENGINEER 85 160
+
+65570 own SENGINEER 82 157
+65600 capture SENGINEER 85 157
+
+65630 own SENGINEER 80 156
+65660 capture SENGINEER 83 156
+
+65690 own SENGINEER 80 155
+65720 capture SENGINEER 83 155
+
+65750 own SENGINEER 80 154
+65780 capture SENGINEER 83 154
+
+65810 own SENGINEER 81 155
+65840 capture SENGINEER 84 155
+
+65870 own SENGINEER 77 86
+65900 capture SENGINEER 80 86
+
+65930 own SENGINEER 79 88
+65960 capture SENGINEER 82 88
+
+65990 own SENGINEER 82 87
+66020 capture SENGINEER 85 87
+
+66050 own SENGINEER 83 86
+66080 capture SENGINEER 86 86
+
+66110 own SENGINEER 85 88
+66140 capture SENGINEER 88 88
+
+66170 own SENGINEER 85 85
+66200 capture SENGINEER 88 85
+
+66230 own SENGINEER 78 83
+66260 capture SENGINEER 81 83
+
+66290 own SENGINEER 78 80
+66320 capture SENGINEER 81 80
+
+66350 own SENGINEER 77 78
+66380 capture SENGINEER 80 78
+
+66410 own SENGINEER 83 90
+66440 capture SENGINEER 86 90
+
+66470 own SENGINEER 74 76
+66500 capture SENGINEER 77 76
+
+66530 own SENGINEER 73 72
+66560 capture SENGINEER 76 72
+
+66590 own SENGINEER 70 71
+66620 capture SENGINEER 73 71
+
+66650 own SENGINEER 68 71
+66680 capture SENGINEER 71 71
+
+66710 own SENGINEER 69 69
+66740 capture SENGINEER 72 69
+
+66770 own SENGINEER 65 67
+66800 capture SENGINEER 68 67
+
+66830 own SENGINEER 79 142
+66860 capture SENGINEER 82 142
+
+66890 own SENGINEER 80 140
+66920 capture SENGINEER 83 140
+
+66950 own SENGINEER 84 141
+66980 capture SENGINEER 87 141
+
+67010 own SENGINEER 79 137
+67040 capture SENGINEER 82 137
+
+67070 own SENGINEER 81 135
+67100 capture SENGINEER 84 135
+
+67130 own SENGINEER 84 136
+67160 capture SENGINEER 87 136
+
+67190 own SENGINEER 82 133
+67220 capture SENGINEER 85 133
+
+67250 own SENGINEER 84 132
+67280 capture SENGINEER 87 132
+
+67310 own SENGINEER 85 130
+67340 capture SENGINEER 88 130
+
+67370 own SENGINEER 87 111
+67400 capture SENGINEER 90 111
+
+67430 own SENGINEER 84 108
+67460 capture SENGINEER 87 108
+
+67490 own SENGINEER 82 106
+67520 capture SENGINEER 85 106
+
+67550 own SENGINEER 80 105
+67580 capture SENGINEER 83 105
+
+67610 own SENGINEER 85 103
+67640 capture SENGINEER 88 103
+
+67670 own SENGINEER 86 105
+67700 capture SENGINEER 89 105
+
+67730 own SENGINEER 83 102
+67760 capture SENGINEER 86 102
+
+67790 own SENGINEER 84 98
+67820 capture SENGINEER 87 98
+
+67850 own SENGINEER 87 101
+67880 capture SENGINEER 90 101
+
+67910 own SENGINEER 81 98
+67940 capture SENGINEER 84 98
+
+67970 own SENGINEER 83 96
+68000 capture SENGINEER 86 96
+
+68030 own SENGINEER 81 94
+68060 capture SENGINEER 84 94
+
+68090 own SENGINEER 63 72
+68120 capture SENGINEER 66 72
+
+68150 own SENGINEER 60 71
+68180 capture SENGINEER 63 71
+
+68210 own SENGINEER 60 170
+68240 capture SENGINEER 63 170
+
+68270 own SENGINEER 63 172
+68300 capture SENGINEER 66 172
+
+68330 own SENGINEER 61 68
+68360 capture SENGINEER 64 68
+
+68390 own SENGINEER 85 117
+68420 capture SENGINEER 88 117
+
+68450 own SENGINEER 82 117
+68480 capture SENGINEER 85 117
+
+68510 own SENGINEER 80 121
+68540 capture SENGINEER 83 121
+
+68570 own SENGINEER 80 126
+68600 capture SENGINEER 83 126
+
+68630 own SENGINEER 85 114
+68660 capture SENGINEER 88 114
+
+68690 own SENGINEER 82 113
+68720 capture SENGINEER 85 113
+
+68750 own SENGINEER 88 115
+68780 capture SENGINEER 91 115
+
+68810 own SENGINEER 91 118
+68840 capture SENGINEER 94 118
+
+68870 own SENGINEER 88 117
+68900 capture SENGINEER 91 117
+
+68930 own SENGINEER 79 114
+68960 capture SENGINEER 82 114
+
+68990 own SENGINEER 59 173
+69020 capture SENGINEER 62 173
+
+69250 own SENGINEER 24 119
+69280 capture SENGINEER 27 119
+
+69310 own SENGINEER 85 126
+69340 capture SENGINEER 88 126
+
+69370 own SENGINEER 88 125
+69400 capture SENGINEER 91 125
+
+69430 own SENGINEER 84 123
+69460 capture SENGINEER 87 123
+
+69490 own SENGINEER 87 121
+69520 capture SENGINEER 90 121
+
+69550 own SENGINEER 84 119
+69580 capture SENGINEER 87 119
+
+69610 own SENGINEER 89 120
+69640 capture SENGINEER 92 120
+
+69670 own SENGINEER 89 128
+69700 capture SENGINEER 92 128
+
+69730 own SENGINEER 68 101
+69760 capture SENGINEER 71 101
+
+69790 own SENGINEER 71 102
+69820 capture SENGINEER 74 102
+
+69850 own SENGINEER 71 100
+69880 capture SENGINEER 74 100
+
+69910 own SENGINEER 74 102
+69940 capture SENGINEER 77 102
+
+69970 own SENGINEER 73 99
+70000 capture SENGINEER 76 99
+
+70030 own SENGINEER 76 101
+70060 capture SENGINEER 79 101
+
+70090 own SENGINEER 71 98
+70120 capture SENGINEER 74 98
+
+70150 own SENGINEER 74 97
+70180 capture SENGINEER 77 97
+
+70210 own SENGINEER 74 94
+70240 capture SENGINEER 77 94
+
+70270 own SENGINEER 73 92
+70300 capture SENGINEER 76 92
+
+70330 own SENGINEER 76 92
+70360 capture SENGINEER 79 92
+
+70390 own SENGINEER 73 90
+70420 capture SENGINEER 76 90
+
+70450 own SENGINEER 76 88
+70480 capture SENGINEER 79 88
+
+70510 own SENGINEER 79 90
+70540 capture SENGINEER 82 90
+
+70570 own SENGINEER 73 87
+70600 capture SENGINEER 76 87
+
+70630 own SENGINEER 74 85
+70660 capture SENGINEER 77 85
+
+70690 own SENGINEER 72 84
+70720 capture SENGINEER 75 84
+
+70750 own SENGINEER 75 82
+70780 capture SENGINEER 78 82
+
+70810 own SENGINEER 67 80
+70840 capture SENGINEER 70 80
+
+70870 own SENGINEER 68 77
+70900 capture SENGINEER 71 77
+
+70930 own SENGINEER 69 78
+70960 capture SENGINEER 72 78
+
+70990 own SENGINEER 69 74
+71020 capture SENGINEER 72 74
+
+71050 own SENGINEER 64 76
+71080 capture SENGINEER 67 76
+
+71110 own SENGINEER 65 78
+71140 capture SENGINEER 68 78
+
+71170 own SENGINEER 60 75
+71200 capture SENGINEER 63 75
+
+71230 own SENGINEER 60 77
+71260 capture SENGINEER 63 77
+
+71290 own SENGINEER 56 75
+71320 capture SENGINEER 59 75
+
+71350 own SENGINEER 58 78
+71380 capture SENGINEER 61 78
+
+71410 own SENGINEER 53 79
+71440 capture SENGINEER 56 79
+
+71470 own SENGINEER 54 77
+71500 capture SENGINEER 57 77
+
+71530 own SENGINEER 55 80
+71560 capture SENGINEER 58 80
+
+71590 own SENGINEER 51 81
+71620 capture SENGINEER 54 81
+
+71650 own SENGINEER 49 83
+71680 capture SENGINEER 52 83
+
+71710 own SENGINEER 52 156
+71740 capture SENGINEER 55 156
+
+71770 own SENGINEER 54 161
+71800 capture SENGINEER 57 161
+
+71830 own SENGINEER 53 164
+71860 capture SENGINEER 56 164
+
+71890 own SENGINEER 58 165
+71920 capture SENGINEER 61 165
+
+71950 own SENGINEER 56 163
+71980 capture SENGINEER 59 163
+
+72010 own SENGINEER 61 165
+72040 capture SENGINEER 64 165
+
+72070 own SENGINEER 61 163
+72100 capture SENGINEER 64 163
+
+72130 own SENGINEER 65 166
+72160 capture SENGINEER 68 166
+
+72190 own SENGINEER 66 164
+72220 capture SENGINEER 69 164
+
+72250 own SENGINEER 67 162
+72280 capture SENGINEER 70 162
+
+72310 own SENGINEER 69 164
+72340 capture SENGINEER 72 164
+
+72370 own SENGINEER 72 164
+72400 capture SENGINEER 75 164
+
+72430 own SENGINEER 74 163
+72460 capture SENGINEER 77 163
+
+72490 own SENGINEER 74 162
+72520 capture SENGINEER 77 162
+
+72550 own SENGINEER 72 160
+72580 capture SENGINEER 75 160
+
+72610 own SENGINEER 75 161
+72640 capture SENGINEER 78 161
+
+72670 own SENGINEER 73 158
+72700 capture SENGINEER 76 158
+
+72730 own SENGINEER 71 158
+72760 capture SENGINEER 74 158
+
+72790 own SENGINEER 75 157
+72820 capture SENGINEER 78 157
+
+72850 own SENGINEER 77 159
+72880 capture SENGINEER 80 159
+
+72910 own SENGINEER 76 155
+72940 capture SENGINEER 79 155
+
+72970 own SENGINEER 73 154
+73000 capture SENGINEER 76 154
+
+73030 own SENGINEER 72 152
+73060 capture SENGINEER 75 152
+
+73090 own SENGINEER 75 152
+73120 capture SENGINEER 78 152
+
+73150 own SENGINEER 78 152
+73180 capture SENGINEER 81 152
+
+73210 own SENGINEER 74 149
+73240 capture SENGINEER 77 149
+
+73270 own SENGINEER 74 145
+73300 capture SENGINEER 77 145
+
+73330 own SENGINEER 76 146
+73360 capture SENGINEER 79 146
+
+73390 own SENGINEER 74 143
+73420 capture SENGINEER 77 143
+
+73450 own SENGINEER 71 144
+73480 capture SENGINEER 74 144
+
+73510 own SENGINEER 68 142
+73540 capture SENGINEER 71 142
+
+73570 own SENGINEER 70 140
+73600 capture SENGINEER 73 140
+
+73630 own SENGINEER 65 140
+73660 capture SENGINEER 68 140
+
+73690 own SENGINEER 68 167
+73720 capture SENGINEER 71 167
+
+73750 own SENGINEER 78 156
+73780 capture SENGINEER 81 156
+
+73810 own SENGINEER 71 148
+73840 capture SENGINEER 74 148
+
+73870 own SENGINEER 29 124
+73900 capture SENGINEER 32 124
+
+73930 own SENGINEER 29 123
+73960 capture SENGINEER 32 123
+
+73990 own SENGINEER 29 122
+74020 capture SENGINEER 32 122
+
+74050 own SENGINEER 29 121
+74080 capture SENGINEER 32 121
+
+74110 own SENGINEER 29 120
+74140 capture SENGINEER 32 120
+
+74170 own SENGINEER 29 119
+74200 capture SENGINEER 32 119
+
+74230 own SENGINEER 29 118
+74260 capture SENGINEER 32 118
+
+74290 own SENGINEER 29 117
+74320 capture SENGINEER 32 117
+
+74350 own SENGINEER 28 117
+74380 capture SENGINEER 31 117
+
+74410 own SENGINEER 27 117
+74440 capture SENGINEER 30 117
+
+74470 own SENGINEER 26 117
+74500 capture SENGINEER 29 117
+
+74530 own SENGINEER 25 117
+74560 capture SENGINEER 28 117
+
+74590 own SENGINEER 24 117
+74620 capture SENGINEER 27 117
+
+74650 own SENGINEER 23 117
+74680 capture SENGINEER 26 117
+
+74710 own SENGINEER 22 117
+74740 capture SENGINEER 25 117
+
+74770 own SENGINEER 22 118
+74800 capture SENGINEER 25 118
+
+74830 own SENGINEER 22 119
+74860 capture SENGINEER 25 119
+
+74890 own SENGINEER 22 120
+74920 capture SENGINEER 25 120
+
+74950 own SENGINEER 22 121
+74980 capture SENGINEER 25 121
+
+75010 own SENGINEER 22 122
+75040 capture SENGINEER 25 122
+
+75070 own SENGINEER 22 123
+75100 capture SENGINEER 25 123
+
+75130 own SENGINEER 22 124
+75160 capture SENGINEER 25 124
+
+75190 own SENGINEER 23 124
+75220 capture SENGINEER 26 124
+
+75250 own SENGINEER 24 124
+75280 capture SENGINEER 27 124
+
+75310 own SENGINEER 25 124
+75340 capture SENGINEER 28 124
+
+75370 own SENGINEER 26 124
+75400 capture SENGINEER 29 124
+
+75430 own SENGINEER 27 124
+75460 capture SENGINEER 30 124
+
+75490 own SENGINEER 28 124
+75520 capture SENGINEER 31 124
+
+75550 own SENGINEER 30 123
+75580 capture SENGINEER 33 123
+
+75610 own SENGINEER 30 122
+75640 capture SENGINEER 33 122
+
+75670 own SENGINEER 30 121
+75700 capture SENGINEER 33 121
+
+75730 own SENGINEER 30 120
+75760 capture SENGINEER 33 120
+
+75790 own SENGINEER 30 119
+75820 capture SENGINEER 33 119
+
+75850 own SENGINEER 30 118
+75880 capture SENGINEER 33 118
+
+75910 own SENGINEER 28 116
+75940 capture SENGINEER 31 116
+
+75970 own SENGINEER 23 116
+76000 capture SENGINEER 26 116
+
+76030 own SENGINEER 23 125
+76060 capture SENGINEER 26 125
+
+76090 own SENGINEER 28 125
+76120 capture SENGINEER 31 125
+
+76150 own SENGINEER 84 144
+76180 capture SENGINEER 87 144
+
+76210 own SENGINEER 81 143
+76240 capture SENGINEER 84 143
+
+76270 own SENGINEER 91 124
+76300 capture SENGINEER 94 124
+
+76330 own SENGINEER 73 167
+76360 capture SENGINEER 76 167
+
+76390 own SENGINEER 76 166
+76420 capture SENGINEER 79 166
+
+76450 own SENGINEER 73 170
+76480 capture SENGINEER 76 170
+
+76510 own SENGINEER 71 171
+76540 capture SENGINEER 74 171
+
+76570 own SENGINEER 69 172
+76600 capture SENGINEER 72 172
+
+76630 own SENGINEER 76 163
+76660 capture SENGINEER 79 163
+
+76690 own SENGINEER 76 164
+76720 capture SENGINEER 79 164
+
+76750 own SENGINEER 78 163
+76780 capture SENGINEER 81 163
+
+76810 own SENGINEER 79 164
+76840 capture SENGINEER 82 164
+
+76870 own SENGINEER 80 163
+76900 capture SENGINEER 83 163
+
+76930 own SENGINEER 78 161
+76960 capture SENGINEER 81 161
+
+76990 own SENGINEER 81 160
+77020 capture SENGINEER 84 160
+
+77050 own SENGINEER 82 160
+77080 capture SENGINEER 85 160
+
+77110 own SENGINEER 82 157
+77140 capture SENGINEER 85 157
+
+77170 own SENGINEER 80 156
+77200 capture SENGINEER 83 156
+
+77230 own SENGINEER 80 155
+77260 capture SENGINEER 83 155
+
+77290 own SENGINEER 80 154
+77320 capture SENGINEER 83 154
+
+77350 own SENGINEER 81 155
+77380 capture SENGINEER 84 155
+
+77410 own SENGINEER 77 86
+77440 capture SENGINEER 80 86
+
+77470 own SENGINEER 79 88
+77500 capture SENGINEER 82 88
+
+77530 own SENGINEER 82 87
+77560 capture SENGINEER 85 87
+
+77590 own SENGINEER 83 86
+77620 capture SENGINEER 86 86
+
+77650 own SENGINEER 85 88
+77680 capture SENGINEER 88 88
+
+77710 own SENGINEER 85 85
+77740 capture SENGINEER 88 85
+
+77770 own SENGINEER 78 83
+77800 capture SENGINEER 81 83
+
+77830 own SENGINEER 78 80
+77860 capture SENGINEER 81 80
+
+77890 own SENGINEER 77 78
+77920 capture SENGINEER 80 78
+
+77950 own SENGINEER 83 90
+77980 capture SENGINEER 86 90
+
+78010 own SENGINEER 74 76
+78040 capture SENGINEER 77 76
+
+78070 own SENGINEER 73 72
+78100 capture SENGINEER 76 72
+
+78130 own SENGINEER 70 71
+78160 capture SENGINEER 73 71
+
+78190 own SENGINEER 68 71
+78220 capture SENGINEER 71 71
+
+78250 own SENGINEER 69 69
+78280 capture SENGINEER 72 69
+
+78310 own SENGINEER 65 67
+78340 capture SENGINEER 68 67
+
+78370 own SENGINEER 79 142
+78400 capture SENGINEER 82 142
+
+78430 own SENGINEER 80 140
+78460 capture SENGINEER 83 140
+
+78490 own SENGINEER 84 141
+78520 capture SENGINEER 87 141
+
+78550 own SENGINEER 79 137
+78580 capture SENGINEER 82 137
+
+78610 own SENGINEER 81 135
+78640 capture SENGINEER 84 135
+
+78670 own SENGINEER 84 136
+78700 capture SENGINEER 87 136
+
+78730 own SENGINEER 82 133
+78760 capture SENGINEER 85 133
+
+78790 own SENGINEER 84 132
+78820 capture SENGINEER 87 132
+
+78850 own SENGINEER 85 130
+78880 capture SENGINEER 88 130
+
+78910 own SENGINEER 87 111
+78940 capture SENGINEER 90 111
+
+78970 own SENGINEER 84 108
+79000 capture SENGINEER 87 108
+
+79030 own SENGINEER 82 106
+79060 capture SENGINEER 85 106
+
+79090 own SENGINEER 80 105
+79120 capture SENGINEER 83 105
+
+79150 own SENGINEER 85 103
+79180 capture SENGINEER 88 103
+
+79210 own SENGINEER 86 105
+79240 capture SENGINEER 89 105
+
+79270 own SENGINEER 83 102
+79300 capture SENGINEER 86 102
+
+79330 own SENGINEER 84 98
+79360 capture SENGINEER 87 98
+
+79390 own SENGINEER 87 101
+79420 capture SENGINEER 90 101
+
+79450 own SENGINEER 81 98
+79480 capture SENGINEER 84 98
+
+79510 own SENGINEER 83 96
+79540 capture SENGINEER 86 96
+
+79570 own SENGINEER 81 94
+79600 capture SENGINEER 84 94
+
+79630 own SENGINEER 63 72
+79660 capture SENGINEER 66 72
+
+79690 own SENGINEER 60 71
+79720 capture SENGINEER 63 71
+
+79750 own SENGINEER 60 170
+79780 capture SENGINEER 63 170
+
+79810 own SENGINEER 63 172
+79840 capture SENGINEER 66 172
+
+79870 own SENGINEER 61 68
+79900 capture SENGINEER 64 68
+
+79930 own SENGINEER 85 117
+79960 capture SENGINEER 88 117
+
+79990 own SENGINEER 82 117
+80020 capture SENGINEER 85 117
+
+80050 own SENGINEER 80 121
+80080 capture SENGINEER 83 121
+
+80110 own SENGINEER 80 126
+80140 capture SENGINEER 83 126
+
+80170 own SENGINEER 85 114
+80200 capture SENGINEER 88 114
+
+80230 own SENGINEER 82 113
+80260 capture SENGINEER 85 113
+
+80290 own SENGINEER 88 115
+80320 capture SENGINEER 91 115
+
+80350 own SENGINEER 91 118
+80380 capture SENGINEER 94 118
+
+80410 own SENGINEER 88 117
+80440 capture SENGINEER 91 117
+
+80470 own SENGINEER 79 114
+80500 capture SENGINEER 82 114
+
+80530 own SENGINEER 59 173
+80560 capture SENGINEER 62 173
+
+80790 own SENGINEER 24 119
+80820 capture SENGINEER 27 119
+
+80850 own SENGINEER 85 126
+80880 capture SENGINEER 88 126
+
+80910 own SENGINEER 88 125
+80940 capture SENGINEER 91 125
+
+80970 own SENGINEER 84 123
+81000 capture SENGINEER 87 123
+
+81030 own SENGINEER 87 121
+81060 capture SENGINEER 90 121
+
+81090 own SENGINEER 84 119
+81120 capture SENGINEER 87 119
+
+81150 own SENGINEER 89 120
+81180 capture SENGINEER 92 120
+
+81210 own SENGINEER 89 128
+81240 capture SENGINEER 92 128
+
+81270 own SENGINEER 68 101
+81300 capture SENGINEER 71 101
+
+81330 own SENGINEER 71 102
+81360 capture SENGINEER 74 102
+
+81390 own SENGINEER 71 100
+81420 capture SENGINEER 74 100
+
+81450 own SENGINEER 74 102
+81480 capture SENGINEER 77 102
+
+81510 own SENGINEER 73 99
+81540 capture SENGINEER 76 99
+
+81570 own SENGINEER 76 101
+81600 capture SENGINEER 79 101
+
+81630 own SENGINEER 71 98
+81660 capture SENGINEER 74 98
+
+81690 own SENGINEER 74 97
+81720 capture SENGINEER 77 97
+
+81750 own SENGINEER 74 94
+81780 capture SENGINEER 77 94
+
+81810 own SENGINEER 73 92
+81840 capture SENGINEER 76 92
+
+81870 own SENGINEER 76 92
+81900 capture SENGINEER 79 92
+
+81930 own SENGINEER 73 90
+81960 capture SENGINEER 76 90
+
+81990 own SENGINEER 76 88
+82020 capture SENGINEER 79 88
+
+82050 own SENGINEER 79 90
+82080 capture SENGINEER 82 90
+
+82110 own SENGINEER 73 87
+82140 capture SENGINEER 76 87
+
+82170 own SENGINEER 74 85
+82200 capture SENGINEER 77 85
+
+82230 own SENGINEER 72 84
+82260 capture SENGINEER 75 84
+
+82290 own SENGINEER 75 82
+82320 capture SENGINEER 78 82
+
+82350 own SENGINEER 67 80
+82380 capture SENGINEER 70 80
+
+82410 own SENGINEER 68 77
+82440 capture SENGINEER 71 77
+
+82470 own SENGINEER 69 78
+82500 capture SENGINEER 72 78
+
+82530 own SENGINEER 69 74
+82560 capture SENGINEER 72 74
+
+82590 own SENGINEER 64 76
+82620 capture SENGINEER 67 76
+
+82650 own SENGINEER 65 78
+82680 capture SENGINEER 68 78
+
+82710 own SENGINEER 60 75
+82740 capture SENGINEER 63 75
+
+82770 own SENGINEER 60 77
+82800 capture SENGINEER 63 77
+
+82830 own SENGINEER 56 75
+82860 capture SENGINEER 59 75
+
+82890 own SENGINEER 58 78
+82920 capture SENGINEER 61 78
+
+82950 own SENGINEER 53 79
+82980 capture SENGINEER 56 79
+
+83010 own SENGINEER 54 77
+83040 capture SENGINEER 57 77
+
+83070 own SENGINEER 55 80
+83100 capture SENGINEER 58 80
+
+83130 own SENGINEER 51 81
+83160 capture SENGINEER 54 81
+
+83190 own SENGINEER 49 83
+83220 capture SENGINEER 52 83
+
+83250 own SENGINEER 52 156
+83280 capture SENGINEER 55 156
+
+83310 own SENGINEER 54 161
+83340 capture SENGINEER 57 161
+
+83370 own SENGINEER 53 164
+83400 capture SENGINEER 56 164
+
+83430 own SENGINEER 58 165
+83460 capture SENGINEER 61 165
+
+83490 own SENGINEER 56 163
+83520 capture SENGINEER 59 163
+
+83550 own SENGINEER 61 165
+83580 capture SENGINEER 64 165
+
+83610 own SENGINEER 61 163
+83640 capture SENGINEER 64 163
+
+83670 own SENGINEER 65 166
+83700 capture SENGINEER 68 166
+
+83730 own SENGINEER 66 164
+83760 capture SENGINEER 69 164
+
+83790 own SENGINEER 67 162
+83820 capture SENGINEER 70 162
+
+83850 own SENGINEER 69 164
+83880 capture SENGINEER 72 164
+
+83910 own SENGINEER 72 164
+83940 capture SENGINEER 75 164
+
+83970 own SENGINEER 74 163
+84000 capture SENGINEER 77 163
+
+84030 own SENGINEER 74 162
+84060 capture SENGINEER 77 162
+
+84090 own SENGINEER 72 160
+84120 capture SENGINEER 75 160
+
+84150 own SENGINEER 75 161
+84180 capture SENGINEER 78 161
+
+84210 own SENGINEER 73 158
+84240 capture SENGINEER 76 158
+
+84270 own SENGINEER 71 158
+84300 capture SENGINEER 74 158
+
+84330 own SENGINEER 75 157
+84360 capture SENGINEER 78 157
+
+84390 own SENGINEER 77 159
+84420 capture SENGINEER 80 159
+
+84450 own SENGINEER 76 155
+84480 capture SENGINEER 79 155
+
+84510 own SENGINEER 73 154
+84540 capture SENGINEER 76 154
+
+84570 own SENGINEER 72 152
+84600 capture SENGINEER 75 152
+
+84630 own SENGINEER 75 152
+84660 capture SENGINEER 78 152
+
+84690 own SENGINEER 78 152
+84720 capture SENGINEER 81 152
+
+84750 own SENGINEER 74 149
+84780 capture SENGINEER 77 149
+
+84810 own SENGINEER 74 145
+84840 capture SENGINEER 77 145
+
+84870 own SENGINEER 76 146
+84900 capture SENGINEER 79 146
+
+84930 own SENGINEER 74 143
+84960 capture SENGINEER 77 143
+
+84990 own SENGINEER 71 144
+85020 capture SENGINEER 74 144
+
+85050 own SENGINEER 68 142
+85080 capture SENGINEER 71 142
+
+85110 own SENGINEER 70 140
+85140 capture SENGINEER 73 140
+
+85170 own SENGINEER 65 140
+85200 capture SENGINEER 68 140
+
+85230 own SENGINEER 68 167
+85260 capture SENGINEER 71 167
+
+85290 own SENGINEER 78 156
+85320 capture SENGINEER 81 156
+
+85350 own SENGINEER 71 148
+85380 capture SENGINEER 74 148
+
+85410 own SENGINEER 29 124
+85440 capture SENGINEER 32 124
+
+85470 own SENGINEER 29 123
+85500 capture SENGINEER 32 123
+
+85530 own SENGINEER 29 122
+85560 capture SENGINEER 32 122
+
+85590 own SENGINEER 29 121
+85620 capture SENGINEER 32 121
+
+85650 own SENGINEER 29 120
+85680 capture SENGINEER 32 120
+
+85710 own SENGINEER 29 119
+85740 capture SENGINEER 32 119
+
+85770 own SENGINEER 29 118
+85800 capture SENGINEER 32 118
+
+85830 own SENGINEER 29 117
+85860 capture SENGINEER 32 117
+
+85890 own SENGINEER 28 117
+85920 capture SENGINEER 31 117
+
+85950 own SENGINEER 27 117
+85980 capture SENGINEER 30 117
+
+86010 own SENGINEER 26 117
+86040 capture SENGINEER 29 117
+
+86070 own SENGINEER 25 117
+86100 capture SENGINEER 28 117
+
+86130 own SENGINEER 24 117
+86160 capture SENGINEER 27 117
+
+86190 own SENGINEER 23 117
+86220 capture SENGINEER 26 117
+
+86250 own SENGINEER 22 117
+86280 capture SENGINEER 25 117
+
+86310 own SENGINEER 22 118
+86340 capture SENGINEER 25 118
+
+86370 own SENGINEER 22 119
+86400 capture SENGINEER 25 119
+
+86430 own SENGINEER 22 120
+86460 capture SENGINEER 25 120
+
+86490 own SENGINEER 22 121
+86520 capture SENGINEER 25 121
+
+86550 own SENGINEER 22 122
+86580 capture SENGINEER 25 122
+
+86610 own SENGINEER 22 123
+86640 capture SENGINEER 25 123
+
+86670 own SENGINEER 22 124
+86700 capture SENGINEER 25 124
+
+86730 own SENGINEER 23 124
+86760 capture SENGINEER 26 124
+
+86790 own SENGINEER 24 124
+86820 capture SENGINEER 27 124
+
+86850 own SENGINEER 25 124
+86880 capture SENGINEER 28 124
+
+86910 own SENGINEER 26 124
+86940 capture SENGINEER 29 124
+
+86970 own SENGINEER 27 124
+87000 capture SENGINEER 30 124
+
+87030 own SENGINEER 28 124
+87060 capture SENGINEER 31 124
+
+87090 own SENGINEER 30 123
+87120 capture SENGINEER 33 123
+
+87150 own SENGINEER 30 122
+87180 capture SENGINEER 33 122
+
+87210 own SENGINEER 30 121
+87240 capture SENGINEER 33 121
+
+87270 own SENGINEER 30 120
+87300 capture SENGINEER 33 120
+
+87330 own SENGINEER 30 119
+87360 capture SENGINEER 33 119
+
+87390 own SENGINEER 30 118
+87420 capture SENGINEER 33 118
+
+87450 own SENGINEER 28 116
+87480 capture SENGINEER 31 116
+
+87510 own SENGINEER 23 116
+87540 capture SENGINEER 26 116
+
+87570 own SENGINEER 23 125
+87600 capture SENGINEER 26 125
+
+87630 own SENGINEER 28 125
+87660 capture SENGINEER 31 125
+
+87690 own SENGINEER 84 144
+87720 capture SENGINEER 87 144
+
+87750 own SENGINEER 81 143
+87780 capture SENGINEER 84 143
+
+87810 own SENGINEER 91 124
+87840 capture SENGINEER 94 124
+
+87870 own SENGINEER 73 167
+87900 capture SENGINEER 76 167
+
+87930 own SENGINEER 76 166
+87960 capture SENGINEER 79 166
+
+87990 own SENGINEER 73 170
+88020 capture SENGINEER 76 170
+
+88050 own SENGINEER 71 171
+88080 capture SENGINEER 74 171
+
+88110 own SENGINEER 69 172
+88140 capture SENGINEER 72 172
+
+88170 own SENGINEER 76 163
+88200 capture SENGINEER 79 163
+
+88230 own SENGINEER 76 164
+88260 capture SENGINEER 79 164
+
+88290 own SENGINEER 78 163
+88320 capture SENGINEER 81 163
+
+88350 own SENGINEER 79 164
+88380 capture SENGINEER 82 164
+
+88410 own SENGINEER 80 163
+88440 capture SENGINEER 83 163
+
+88470 own SENGINEER 78 161
+88500 capture SENGINEER 81 161
+
+88530 own SENGINEER 81 160
+88560 capture SENGINEER 84 160
+
+88590 own SENGINEER 82 160
+88620 capture SENGINEER 85 160
+
+88650 own SENGINEER 82 157
+88680 capture SENGINEER 85 157
+
+88710 own SENGINEER 80 156
+88740 capture SENGINEER 83 156
+
+88770 own SENGINEER 80 155
+88800 capture SENGINEER 83 155
+
+88830 own SENGINEER 80 154
+88860 capture SENGINEER 83 154
+
+88890 own SENGINEER 81 155
+88920 capture SENGINEER 84 155
+
+88950 own SENGINEER 77 86
+88980 capture SENGINEER 80 86
+
+89010 own SENGINEER 79 88
+89040 capture SENGINEER 82 88
+
+89070 own SENGINEER 82 87
+89100 capture SENGINEER 85 87
+
+89130 own SENGINEER 83 86
+89160 capture SENGINEER 86 86
+
+89190 own SENGINEER 85 88
+89220 capture SENGINEER 88 88
+
+89250 own SENGINEER 85 85
+89280 capture SENGINEER 88 85
+
+89310 own SENGINEER 78 83
+89340 capture SENGINEER 81 83
+
+89370 own SENGINEER 78 80
+89400 capture SENGINEER 81 80
+
+89430 own SENGINEER 77 78
+89460 capture SENGINEER 80 78
+
+89490 own SENGINEER 83 90
+89520 capture SENGINEER 86 90
+
+89550 own SENGINEER 74 76
+89580 capture SENGINEER 77 76
+
+89610 own SENGINEER 73 72
+89640 capture SENGINEER 76 72
+
+89670 own SENGINEER 70 71
+89700 capture SENGINEER 73 71
+
+89730 own SENGINEER 68 71
+89760 capture SENGINEER 71 71
+
+89790 own SENGINEER 69 69
+89820 capture SENGINEER 72 69
+
+89850 own SENGINEER 65 67
+89880 capture SENGINEER 68 67
+
+89910 own SENGINEER 79 142
+89940 capture SENGINEER 82 142
+
+89970 own SENGINEER 80 140
+90000 capture SENGINEER 83 140
+
+90030 own SENGINEER 84 141
+90060 capture SENGINEER 87 141
+
+90090 own SENGINEER 79 137
+90120 capture SENGINEER 82 137
+
+90150 own SENGINEER 81 135
+90180 capture SENGINEER 84 135
+
+90210 own SENGINEER 84 136
+90240 capture SENGINEER 87 136
+
+90270 own SENGINEER 82 133
+90300 capture SENGINEER 85 133
+
+90330 own SENGINEER 84 132
+90360 capture SENGINEER 87 132
+
+90390 own SENGINEER 85 130
+90420 capture SENGINEER 88 130
+
+90450 own SENGINEER 87 111
+90480 capture SENGINEER 90 111
+
+90510 own SENGINEER 84 108
+90540 capture SENGINEER 87 108
+
+90570 own SENGINEER 82 106
+90600 capture SENGINEER 85 106
+
+90630 own SENGINEER 80 105
+90660 capture SENGINEER 83 105
+
+90690 own SENGINEER 85 103
+90720 capture SENGINEER 88 103
+
+90750 own SENGINEER 86 105
+90780 capture SENGINEER 89 105
+
+90810 own SENGINEER 83 102
+90840 capture SENGINEER 86 102
+
+90870 own SENGINEER 84 98
+90900 capture SENGINEER 87 98
+
+90930 own SENGINEER 87 101
+90960 capture SENGINEER 90 101
+
+90990 own SENGINEER 81 98
+91020 capture SENGINEER 84 98
+
+91050 own SENGINEER 83 96
+91080 capture SENGINEER 86 96
+
+91110 own SENGINEER 81 94
+91140 capture SENGINEER 84 94
+
+91170 own SENGINEER 63 72
+91200 capture SENGINEER 66 72
+
+91230 own SENGINEER 60 71
+91260 capture SENGINEER 63 71
+
+91290 own SENGINEER 60 170
+91320 capture SENGINEER 63 170
+
+91350 own SENGINEER 63 172
+91380 capture SENGINEER 66 172
+
+91410 own SENGINEER 61 68
+91440 capture SENGINEER 64 68
+
+91470 own SENGINEER 85 117
+91500 capture SENGINEER 88 117
+
+91530 own SENGINEER 82 117
+91560 capture SENGINEER 85 117
+
+91590 own SENGINEER 80 121
+91620 capture SENGINEER 83 121
+
+91650 own SENGINEER 80 126
+91680 capture SENGINEER 83 126
+
+91710 own SENGINEER 85 114
+91740 capture SENGINEER 88 114
+
+91770 own SENGINEER 82 113
+91800 capture SENGINEER 85 113
+
+91830 own SENGINEER 88 115
+91860 capture SENGINEER 91 115
+
+91890 own SENGINEER 91 118
+91920 capture SENGINEER 94 118
+
+91950 own SENGINEER 88 117
+91980 capture SENGINEER 91 117
+
+92010 own SENGINEER 79 114
+92040 capture SENGINEER 82 114
+
+92070 own SENGINEER 59 173
+92100 capture SENGINEER 62 173
+
+92330 own SENGINEER 24 119
+92360 capture SENGINEER 27 119
+
+92390 own SENGINEER 85 126
+92420 capture SENGINEER 88 126
+
+92450 own SENGINEER 88 125
+92480 capture SENGINEER 91 125
+
+92510 own SENGINEER 84 123
+92540 capture SENGINEER 87 123
+
+92570 own SENGINEER 87 121
+92600 capture SENGINEER 90 121
+
+92630 own SENGINEER 84 119
+92660 capture SENGINEER 87 119
+
+92690 own SENGINEER 89 120
+92720 capture SENGINEER 92 120
+
+92750 own SENGINEER 89 128
+92780 capture SENGINEER 92 128
+
+92810 own SENGINEER 68 101
+92840 capture SENGINEER 71 101
+
+92870 own SENGINEER 71 102
+92900 capture SENGINEER 74 102
+
+92930 own SENGINEER 71 100
+92960 capture SENGINEER 74 100
+
+92990 own SENGINEER 74 102
+93020 capture SENGINEER 77 102
+
+93050 own SENGINEER 73 99
+93080 capture SENGINEER 76 99
+
+93110 own SENGINEER 76 101
+93140 capture SENGINEER 79 101
+
+93170 own SENGINEER 71 98
+93200 capture SENGINEER 74 98
+
+93230 own SENGINEER 74 97
+93260 capture SENGINEER 77 97
+
+93290 own SENGINEER 74 94
+93320 capture SENGINEER 77 94
+
+93350 own SENGINEER 73 92
+93380 capture SENGINEER 76 92
+
+93410 own SENGINEER 76 92
+93440 capture SENGINEER 79 92
+
+93470 own SENGINEER 73 90
+93500 capture SENGINEER 76 90
+
+93530 own SENGINEER 76 88
+93560 capture SENGINEER 79 88
+
+93590 own SENGINEER 79 90
+93620 capture SENGINEER 82 90
+
+93650 own SENGINEER 73 87
+93680 capture SENGINEER 76 87
+
+93710 own SENGINEER 74 85
+93740 capture SENGINEER 77 85
+
+93770 own SENGINEER 72 84
+93800 capture SENGINEER 75 84
+
+93830 own SENGINEER 75 82
+93860 capture SENGINEER 78 82
+
+93890 own SENGINEER 67 80
+93920 capture SENGINEER 70 80
+
+93950 own SENGINEER 68 77
+93980 capture SENGINEER 71 77
+
+94010 own SENGINEER 69 78
+94040 capture SENGINEER 72 78
+
+94070 own SENGINEER 69 74
+94100 capture SENGINEER 72 74
+
+94130 own SENGINEER 64 76
+94160 capture SENGINEER 67 76
+
+94190 own SENGINEER 65 78
+94220 capture SENGINEER 68 78
+
+94250 own SENGINEER 60 75
+94280 capture SENGINEER 63 75
+
+94310 own SENGINEER 60 77
+94340 capture SENGINEER 63 77
+
+94370 own SENGINEER 56 75
+94400 capture SENGINEER 59 75
+
+94430 own SENGINEER 58 78
+94460 capture SENGINEER 61 78
+
+94490 own SENGINEER 53 79
+94520 capture SENGINEER 56 79
+
+94550 own SENGINEER 54 77
+94580 capture SENGINEER 57 77
+
+94610 own SENGINEER 55 80
+94640 capture SENGINEER 58 80
+
+94670 own SENGINEER 51 81
+94700 capture SENGINEER 54 81
+
+94730 own SENGINEER 49 83
+94760 capture SENGINEER 52 83
+
+94790 own SENGINEER 52 156
+94820 capture SENGINEER 55 156
+
+94850 own SENGINEER 54 161
+94880 capture SENGINEER 57 161
+
+94910 own SENGINEER 53 164
+94940 capture SENGINEER 56 164
+
+94970 own SENGINEER 58 165
+95000 capture SENGINEER 61 165
+
+95030 own SENGINEER 56 163
+95060 capture SENGINEER 59 163
+
+95090 own SENGINEER 61 165
+95120 capture SENGINEER 64 165
+
+95150 own SENGINEER 61 163
+95180 capture SENGINEER 64 163
+
+95210 own SENGINEER 65 166
+95240 capture SENGINEER 68 166
+
+95270 own SENGINEER 66 164
+95300 capture SENGINEER 69 164
+
+95330 own SENGINEER 67 162
+95360 capture SENGINEER 70 162
+
+95390 own SENGINEER 69 164
+95420 capture SENGINEER 72 164
+
+95450 own SENGINEER 72 164
+95480 capture SENGINEER 75 164
+
+95510 own SENGINEER 74 163
+95540 capture SENGINEER 77 163
+
+95570 own SENGINEER 74 162
+95600 capture SENGINEER 77 162
+
+95630 own SENGINEER 72 160
+95660 capture SENGINEER 75 160
+
+95690 own SENGINEER 75 161
+95720 capture SENGINEER 78 161
+
+95750 own SENGINEER 73 158
+95780 capture SENGINEER 76 158
+
+95810 own SENGINEER 71 158
+95840 capture SENGINEER 74 158
+
+95870 own SENGINEER 75 157
+95900 capture SENGINEER 78 157
+
+95930 own SENGINEER 77 159
+95960 capture SENGINEER 80 159
+
+95990 own SENGINEER 76 155
+96020 capture SENGINEER 79 155
+
+96050 own SENGINEER 73 154
+96080 capture SENGINEER 76 154
+
+96110 own SENGINEER 72 152
+96140 capture SENGINEER 75 152
+
+96170 own SENGINEER 75 152
+96200 capture SENGINEER 78 152
+
+96230 own SENGINEER 78 152
+96260 capture SENGINEER 81 152
+
+96290 own SENGINEER 74 149
+96320 capture SENGINEER 77 149
+
+96350 own SENGINEER 74 145
+96380 capture SENGINEER 77 145
+
+96410 own SENGINEER 76 146
+96440 capture SENGINEER 79 146
+
+96470 own SENGINEER 74 143
+96500 capture SENGINEER 77 143
+
+96530 own SENGINEER 71 144
+96560 capture SENGINEER 74 144
+
+96590 own SENGINEER 68 142
+96620 capture SENGINEER 71 142
+
+96650 own SENGINEER 70 140
+96680 capture SENGINEER 73 140
+
+96710 own SENGINEER 65 140
+96740 capture SENGINEER 68 140
+
+96770 own SENGINEER 68 167
+96800 capture SENGINEER 71 167
+
+96830 own SENGINEER 78 156
+96860 capture SENGINEER 81 156
+
+96890 own SENGINEER 71 148
+96920 capture SENGINEER 74 148
+
+96950 own SENGINEER 29 124
+96980 capture SENGINEER 32 124
+
+97010 own SENGINEER 29 123
+97040 capture SENGINEER 32 123
+
+97070 own SENGINEER 29 122
+97100 capture SENGINEER 32 122
+
+97130 own SENGINEER 29 121
+97160 capture SENGINEER 32 121
+
+97190 own SENGINEER 29 120
+97220 capture SENGINEER 32 120
+
+97250 own SENGINEER 29 119
+97280 capture SENGINEER 32 119
+
+97310 own SENGINEER 29 118
+97340 capture SENGINEER 32 118
+
+97370 own SENGINEER 29 117
+97400 capture SENGINEER 32 117
+
+97430 own SENGINEER 28 117
+97460 capture SENGINEER 31 117
+
+97490 own SENGINEER 27 117
+97520 capture SENGINEER 30 117
+
+97550 own SENGINEER 26 117
+97580 capture SENGINEER 29 117
+
+97610 own SENGINEER 25 117
+97640 capture SENGINEER 28 117
+
+97670 own SENGINEER 24 117
+97700 capture SENGINEER 27 117
+
+97730 own SENGINEER 23 117
+97760 capture SENGINEER 26 117
+
+97790 own SENGINEER 22 117
+97820 capture SENGINEER 25 117
+
+97850 own SENGINEER 22 118
+97880 capture SENGINEER 25 118
+
+97910 own SENGINEER 22 119
+97940 capture SENGINEER 25 119
+
+97970 own SENGINEER 22 120
+98000 capture SENGINEER 25 120
+
+98030 own SENGINEER 22 121
+98060 capture SENGINEER 25 121
+
+98090 own SENGINEER 22 122
+98120 capture SENGINEER 25 122
+
+98150 own SENGINEER 22 123
+98180 capture SENGINEER 25 123
+
+98210 own SENGINEER 22 124
+98240 capture SENGINEER 25 124
+
+98270 own SENGINEER 23 124
+98300 capture SENGINEER 26 124
+
+98330 own SENGINEER 24 124
+98360 capture SENGINEER 27 124
+
+98390 own SENGINEER 25 124
+98420 capture SENGINEER 28 124
+
+98450 own SENGINEER 26 124
+98480 capture SENGINEER 29 124
+
+98510 own SENGINEER 27 124
+98540 capture SENGINEER 30 124
+
+98570 own SENGINEER 28 124
+98600 capture SENGINEER 31 124
+
+98630 own SENGINEER 30 123
+98660 capture SENGINEER 33 123
+
+98690 own SENGINEER 30 122
+98720 capture SENGINEER 33 122
+
+98750 own SENGINEER 30 121
+98780 capture SENGINEER 33 121
+
+98810 own SENGINEER 30 120
+98840 capture SENGINEER 33 120
+
+98870 own SENGINEER 30 119
+98900 capture SENGINEER 33 119
+
+98930 own SENGINEER 30 118
+98960 capture SENGINEER 33 118
+
+98990 own SENGINEER 28 116
+99020 capture SENGINEER 31 116
+
+99050 own SENGINEER 23 116
+99080 capture SENGINEER 26 116
+
+99110 own SENGINEER 23 125
+99140 capture SENGINEER 26 125
+
+99170 own SENGINEER 28 125
+99200 capture SENGINEER 31 125
+
+99230 own SENGINEER 84 144
+99260 capture SENGINEER 87 144
+
+99290 own SENGINEER 81 143
+99320 capture SENGINEER 84 143
+
+99350 own SENGINEER 91 124
+99380 capture SENGINEER 94 124
+
+99410 own SENGINEER 73 167
+99440 capture SENGINEER 76 167
+
+99470 own SENGINEER 76 166
+99500 capture SENGINEER 79 166
+
+99530 own SENGINEER 73 170
+99560 capture SENGINEER 76 170
+
+99590 own SENGINEER 71 171
+99620 capture SENGINEER 74 171
+
+99650 own SENGINEER 69 172
+99680 capture SENGINEER 72 172
+
+99710 own SENGINEER 76 163
+99740 capture SENGINEER 79 163
+
+99770 own SENGINEER 76 164
+99800 capture SENGINEER 79 164
+
+99830 own SENGINEER 78 163
+99860 capture SENGINEER 81 163
+
+99890 own SENGINEER 79 164
+99920 capture SENGINEER 82 164
+
+99950 own SENGINEER 80 163
+99980 capture SENGINEER 83 163
+
+100010 own SENGINEER 78 161
+100040 capture SENGINEER 81 161
+
+100070 own SENGINEER 81 160
+100100 capture SENGINEER 84 160
+
+100130 own SENGINEER 82 160
+100160 capture SENGINEER 85 160
+
+100190 own SENGINEER 82 157
+100220 capture SENGINEER 85 157
+
+100250 own SENGINEER 80 156
+100280 capture SENGINEER 83 156
+
+100310 own SENGINEER 80 155
+100340 capture SENGINEER 83 155
+
+100370 own SENGINEER 80 154
+100400 capture SENGINEER 83 154
+
+100430 own SENGINEER 81 155
+100460 capture SENGINEER 84 155
+
+100490 own SENGINEER 77 86
+100520 capture SENGINEER 80 86
+
+100550 own SENGINEER 79 88
+100580 capture SENGINEER 82 88
+
+100610 own SENGINEER 82 87
+100640 capture SENGINEER 85 87
+
+100670 own SENGINEER 83 86
+100700 capture SENGINEER 86 86
+
+100730 own SENGINEER 85 88
+100760 capture SENGINEER 88 88
+
+100790 own SENGINEER 85 85
+100820 capture SENGINEER 88 85
+
+100850 own SENGINEER 78 83
+100880 capture SENGINEER 81 83
+
+100910 own SENGINEER 78 80
+100940 capture SENGINEER 81 80
+
+100970 own SENGINEER 77 78
+101000 capture SENGINEER 80 78
+
+101030 own SENGINEER 83 90
+101060 capture SENGINEER 86 90
+
+101090 own SENGINEER 74 76
+101120 capture SENGINEER 77 76
+
+101150 own SENGINEER 73 72
+101180 capture SENGINEER 76 72
+
+101210 own SENGINEER 70 71
+101240 capture SENGINEER 73 71
+
+101270 own SENGINEER 68 71
+101300 capture SENGINEER 71 71
+
+101330 own SENGINEER 69 69
+101360 capture SENGINEER 72 69
+
+101390 own SENGINEER 65 67
+101420 capture SENGINEER 68 67
+
+101450 own SENGINEER 79 142
+101480 capture SENGINEER 82 142
+
+101510 own SENGINEER 80 140
+101540 capture SENGINEER 83 140
+
+101570 own SENGINEER 84 141
+101600 capture SENGINEER 87 141
+
+101630 own SENGINEER 79 137
+101660 capture SENGINEER 82 137
+
+101690 own SENGINEER 81 135
+101720 capture SENGINEER 84 135
+
+101750 own SENGINEER 84 136
+101780 capture SENGINEER 87 136
+
+101810 own SENGINEER 82 133
+101840 capture SENGINEER 85 133
+
+101870 own SENGINEER 84 132
+101900 capture SENGINEER 87 132
+
+101930 own SENGINEER 85 130
+101960 capture SENGINEER 88 130
+
+101990 own SENGINEER 87 111
+102020 capture SENGINEER 90 111
+
+102050 own SENGINEER 84 108
+102080 capture SENGINEER 87 108
+
+102110 own SENGINEER 82 106
+102140 capture SENGINEER 85 106
+
+102170 own SENGINEER 80 105
+102200 capture SENGINEER 83 105
+
+102230 own SENGINEER 85 103
+102260 capture SENGINEER 88 103
+
+102290 own SENGINEER 86 105
+102320 capture SENGINEER 89 105
+
+102350 own SENGINEER 83 102
+102380 capture SENGINEER 86 102
+
+102410 own SENGINEER 84 98
+102440 capture SENGINEER 87 98
+
+102470 own SENGINEER 87 101
+102500 capture SENGINEER 90 101
+
+102530 own SENGINEER 81 98
+102560 capture SENGINEER 84 98
+
+102590 own SENGINEER 83 96
+102620 capture SENGINEER 86 96
+
+102650 own SENGINEER 81 94
+102680 capture SENGINEER 84 94
+
+102710 own SENGINEER 63 72
+102740 capture SENGINEER 66 72
+
+102770 own SENGINEER 60 71
+102800 capture SENGINEER 63 71
+
+102830 own SENGINEER 60 170
+102860 capture SENGINEER 63 170
+
+102890 own SENGINEER 63 172
+102920 capture SENGINEER 66 172
+
+102950 own SENGINEER 61 68
+102980 capture SENGINEER 64 68
+
+103010 own SENGINEER 85 117
+103040 capture SENGINEER 88 117
+
+103070 own SENGINEER 82 117
+103100 capture SENGINEER 85 117
+
+103130 own SENGINEER 80 121
+103160 capture SENGINEER 83 121
+
+103190 own SENGINEER 80 126
+103220 capture SENGINEER 83 126
+
+103250 own SENGINEER 85 114
+103280 capture SENGINEER 88 114
+
+103310 own SENGINEER 82 113
+103340 capture SENGINEER 85 113
+
+103370 own SENGINEER 88 115
+103400 capture SENGINEER 91 115
+
+103430 own SENGINEER 91 118
+103460 capture SENGINEER 94 118
+
+103490 own SENGINEER 88 117
+103520 capture SENGINEER 91 117
+
+103550 own SENGINEER 79 114
+103580 capture SENGINEER 82 114
+
+103610 own SENGINEER 59 173
+103640 capture SENGINEER 62 173
+
+103870 own SENGINEER 24 119
+103900 capture SENGINEER 27 119
+
+103930 own SENGINEER 85 126
+103960 capture SENGINEER 88 126
+
+103990 own SENGINEER 88 125
+104020 capture SENGINEER 91 125
+
+104050 own SENGINEER 84 123
+104080 capture SENGINEER 87 123
+
+104110 own SENGINEER 87 121
+104140 capture SENGINEER 90 121
+
+104170 own SENGINEER 84 119
+104200 capture SENGINEER 87 119
+
+104230 own SENGINEER 89 120
+104260 capture SENGINEER 92 120
+
+104290 own SENGINEER 89 128
+104320 capture SENGINEER 92 128
+
+104350 own SENGINEER 68 101
+104380 capture SENGINEER 71 101
+
+104410 own SENGINEER 71 102
+104440 capture SENGINEER 74 102
+
+104470 own SENGINEER 71 100
+104500 capture SENGINEER 74 100
+
+104530 own SENGINEER 74 102
+104560 capture SENGINEER 77 102
+
+104590 own SENGINEER 73 99
+104620 capture SENGINEER 76 99
+
+104650 own SENGINEER 76 101
+104680 capture SENGINEER 79 101
+
+104710 own SENGINEER 71 98
+104740 capture SENGINEER 74 98
+
+104770 own SENGINEER 74 97
+104800 capture SENGINEER 77 97
+
+104830 own SENGINEER 74 94
+104860 capture SENGINEER 77 94
+
+104890 own SENGINEER 73 92
+104920 capture SENGINEER 76 92
+
+104950 own SENGINEER 76 92
+104980 capture SENGINEER 79 92
+
+105010 own SENGINEER 73 90
+105040 capture SENGINEER 76 90
+
+105070 own SENGINEER 76 88
+105100 capture SENGINEER 79 88
+
+105130 own SENGINEER 79 90
+105160 capture SENGINEER 82 90
+
+105190 own SENGINEER 73 87
+105220 capture SENGINEER 76 87
+
+105250 own SENGINEER 74 85
+105280 capture SENGINEER 77 85
+
+105310 own SENGINEER 72 84
+105340 capture SENGINEER 75 84
+
+105370 own SENGINEER 75 82
+105400 capture SENGINEER 78 82
+
+105430 own SENGINEER 67 80
+105460 capture SENGINEER 70 80
+
+105490 own SENGINEER 68 77
+105520 capture SENGINEER 71 77
+
+105550 own SENGINEER 69 78
+105580 capture SENGINEER 72 78
+
+105610 own SENGINEER 69 74
+105640 capture SENGINEER 72 74
+
+105670 own SENGINEER 64 76
+105700 capture SENGINEER 67 76
+
+105730 own SENGINEER 65 78
+105760 capture SENGINEER 68 78
+
+105790 own SENGINEER 60 75
+105820 capture SENGINEER 63 75
+
+105850 own SENGINEER 60 77
+105880 capture SENGINEER 63 77
+
+105910 own SENGINEER 56 75
+105940 capture SENGINEER 59 75
+
+105970 own SENGINEER 58 78
+106000 capture SENGINEER 61 78
+
+106030 own SENGINEER 53 79
+106060 capture SENGINEER 56 79
+
+106090 own SENGINEER 54 77
+106120 capture SENGINEER 57 77
+
+106150 own SENGINEER 55 80
+106180 capture SENGINEER 58 80
+
+106210 own SENGINEER 51 81
+106240 capture SENGINEER 54 81
+
+106270 own SENGINEER 49 83
+106300 capture SENGINEER 52 83
+
+106330 own SENGINEER 52 156
+106360 capture SENGINEER 55 156
+
+106390 own SENGINEER 54 161
+106420 capture SENGINEER 57 161
+
+106450 own SENGINEER 53 164
+106480 capture SENGINEER 56 164
+
+106510 own SENGINEER 58 165
+106540 capture SENGINEER 61 165
+
+106570 own SENGINEER 56 163
+106600 capture SENGINEER 59 163
+
+106630 own SENGINEER 61 165
+106660 capture SENGINEER 64 165
+
+106690 own SENGINEER 61 163
+106720 capture SENGINEER 64 163
+
+106750 own SENGINEER 65 166
+106780 capture SENGINEER 68 166
+
+106810 own SENGINEER 66 164
+106840 capture SENGINEER 69 164
+
+106870 own SENGINEER 67 162
+106900 capture SENGINEER 70 162
+
+106930 own SENGINEER 69 164
+106960 capture SENGINEER 72 164
+
+106990 own SENGINEER 72 164
+107020 capture SENGINEER 75 164
+
+107050 own SENGINEER 74 163
+107080 capture SENGINEER 77 163
+
+107110 own SENGINEER 74 162
+107140 capture SENGINEER 77 162
+
+107170 own SENGINEER 72 160
+107200 capture SENGINEER 75 160
+
+107230 own SENGINEER 75 161
+107260 capture SENGINEER 78 161
+
+107290 own SENGINEER 73 158
+107320 capture SENGINEER 76 158
+
+107350 own SENGINEER 71 158
+107380 capture SENGINEER 74 158
+
+107410 own SENGINEER 75 157
+107440 capture SENGINEER 78 157
+
+107470 own SENGINEER 77 159
+107500 capture SENGINEER 80 159
+
+107530 own SENGINEER 76 155
+107560 capture SENGINEER 79 155
+
+107590 own SENGINEER 73 154
+107620 capture SENGINEER 76 154
+
+107650 own SENGINEER 72 152
+107680 capture SENGINEER 75 152
+
+107710 own SENGINEER 75 152
+107740 capture SENGINEER 78 152
+
+107770 own SENGINEER 78 152
+107800 capture SENGINEER 81 152
+
+107830 own SENGINEER 74 149
+107860 capture SENGINEER 77 149
+
+107890 own SENGINEER 74 145
+107920 capture SENGINEER 77 145
+
+107950 own SENGINEER 76 146
+107980 capture SENGINEER 79 146
+
+108010 own SENGINEER 74 143
+108040 capture SENGINEER 77 143
+
+108070 own SENGINEER 71 144
+108100 capture SENGINEER 74 144
+
+108130 own SENGINEER 68 142
+108160 capture SENGINEER 71 142
+
+108190 own SENGINEER 70 140
+108220 capture SENGINEER 73 140
+
+108250 own SENGINEER 65 140
+108280 capture SENGINEER 68 140
+
+108310 own SENGINEER 68 167
+108340 capture SENGINEER 71 167
+
+108370 own SENGINEER 78 156
+108400 capture SENGINEER 81 156
+
+108430 own SENGINEER 71 148
+108460 capture SENGINEER 74 148
+
+108490 own SENGINEER 29 124
+108520 capture SENGINEER 32 124
+
+108550 own SENGINEER 29 123
+108580 capture SENGINEER 32 123
+
+108610 own SENGINEER 29 122
+108640 capture SENGINEER 32 122
+
+108670 own SENGINEER 29 121
+108700 capture SENGINEER 32 121
+
+108730 own SENGINEER 29 120
+108760 capture SENGINEER 32 120
+
+108790 own SENGINEER 29 119
+108820 capture SENGINEER 32 119
+
+108850 own SENGINEER 29 118
+108880 capture SENGINEER 32 118
+
+108910 own SENGINEER 29 117
+108940 capture SENGINEER 32 117
+
+108970 own SENGINEER 28 117
+109000 capture SENGINEER 31 117
+
+109030 own SENGINEER 27 117
+109060 capture SENGINEER 30 117
+
+109090 own SENGINEER 26 117
+109120 capture SENGINEER 29 117
+
+109150 own SENGINEER 25 117
+109180 capture SENGINEER 28 117
+
+109210 own SENGINEER 24 117
+109240 capture SENGINEER 27 117
+
+109270 own SENGINEER 23 117
+109300 capture SENGINEER 26 117
+
+109330 own SENGINEER 22 117
+109360 capture SENGINEER 25 117
+
+109390 own SENGINEER 22 118
+109420 capture SENGINEER 25 118
+
+109450 own SENGINEER 22 119
+109480 capture SENGINEER 25 119
+
+109510 own SENGINEER 22 120
+109540 capture SENGINEER 25 120
+
+109570 own SENGINEER 22 121
+109600 capture SENGINEER 25 121
+
+109630 own SENGINEER 22 122
+109660 capture SENGINEER 25 122
+
+109690 own SENGINEER 22 123
+109720 capture SENGINEER 25 123
+
+109750 own SENGINEER 22 124
+109780 capture SENGINEER 25 124
+
+109810 own SENGINEER 23 124
+109840 capture SENGINEER 26 124
+
+109870 own SENGINEER 24 124
+109900 capture SENGINEER 27 124
+
+109930 own SENGINEER 25 124
+109960 capture SENGINEER 28 124
+
+109990 own SENGINEER 26 124
+110020 capture SENGINEER 29 124
+
+110050 own SENGINEER 27 124
+110080 capture SENGINEER 30 124
+
+110110 own SENGINEER 28 124
+110140 capture SENGINEER 31 124
+
+110170 own SENGINEER 30 123
+110200 capture SENGINEER 33 123
+
+110230 own SENGINEER 30 122
+110260 capture SENGINEER 33 122
+
+110290 own SENGINEER 30 121
+110320 capture SENGINEER 33 121
+
+110350 own SENGINEER 30 120
+110380 capture SENGINEER 33 120
+
+110410 own SENGINEER 30 119
+110440 capture SENGINEER 33 119
+
+110470 own SENGINEER 30 118
+110500 capture SENGINEER 33 118
+
+110530 own SENGINEER 28 116
+110560 capture SENGINEER 31 116
+
+110590 own SENGINEER 23 116
+110620 capture SENGINEER 26 116
+
+110650 own SENGINEER 23 125
+110680 capture SENGINEER 26 125
+
+110710 own SENGINEER 28 125
+110740 capture SENGINEER 31 125
+
+110770 own SENGINEER 84 144
+110800 capture SENGINEER 87 144
+
+110830 own SENGINEER 81 143
+110860 capture SENGINEER 84 143
+
+110890 own SENGINEER 91 124
+110920 capture SENGINEER 94 124
+
+110950 own SENGINEER 73 167
+110980 capture SENGINEER 76 167
+
+111010 own SENGINEER 76 166
+111040 capture SENGINEER 79 166
+
+111070 own SENGINEER 73 170
+111100 capture SENGINEER 76 170
+
+111130 own SENGINEER 71 171
+111160 capture SENGINEER 74 171
+
+111190 own SENGINEER 69 172
+111220 capture SENGINEER 72 172
+
+111250 own SENGINEER 76 163
+111280 capture SENGINEER 79 163
+
+111310 own SENGINEER 76 164
+111340 capture SENGINEER 79 164
+
+111370 own SENGINEER 78 163
+111400 capture SENGINEER 81 163
+
+111430 own SENGINEER 79 164
+111460 capture SENGINEER 82 164
+
+111490 own SENGINEER 80 163
+111520 capture SENGINEER 83 163
+
+111550 own SENGINEER 78 161
+111580 capture SENGINEER 81 161
+
+111610 own SENGINEER 81 160
+111640 capture SENGINEER 84 160
+
+111670 own SENGINEER 82 160
+111700 capture SENGINEER 85 160
+
+111730 own SENGINEER 82 157
+111760 capture SENGINEER 85 157
+
+111790 own SENGINEER 80 156
+111820 capture SENGINEER 83 156
+
+111850 own SENGINEER 80 155
+111880 capture SENGINEER 83 155
+
+111910 own SENGINEER 80 154
+111940 capture SENGINEER 83 154
+
+111970 own SENGINEER 81 155
+112000 capture SENGINEER 84 155
+
+112030 own SENGINEER 77 86
+112060 capture SENGINEER 80 86
+
+112090 own SENGINEER 79 88
+112120 capture SENGINEER 82 88
+
+112150 own SENGINEER 82 87
+112180 capture SENGINEER 85 87
+
+112210 own SENGINEER 83 86
+112240 capture SENGINEER 86 86
+
+112270 own SENGINEER 85 88
+112300 capture SENGINEER 88 88
+
+112330 own SENGINEER 85 85
+112360 capture SENGINEER 88 85
+
+112390 own SENGINEER 78 83
+112420 capture SENGINEER 81 83
+
+112450 own SENGINEER 78 80
+112480 capture SENGINEER 81 80
+
+112510 own SENGINEER 77 78
+112540 capture SENGINEER 80 78
+
+112570 own SENGINEER 83 90
+112600 capture SENGINEER 86 90
+
+112630 own SENGINEER 74 76
+112660 capture SENGINEER 77 76
+
+112690 own SENGINEER 73 72
+112720 capture SENGINEER 76 72
+
+112750 own SENGINEER 70 71
+112780 capture SENGINEER 73 71
+
+112810 own SENGINEER 68 71
+112840 capture SENGINEER 71 71
+
+112870 own SENGINEER 69 69
+112900 capture SENGINEER 72 69
+
+112930 own SENGINEER 65 67
+112960 capture SENGINEER 68 67
+
+112990 own SENGINEER 79 142
+113020 capture SENGINEER 82 142
+
+113050 own SENGINEER 80 140
+113080 capture SENGINEER 83 140
+
+113110 own SENGINEER 84 141
+113140 capture SENGINEER 87 141
+
+113170 own SENGINEER 79 137
+113200 capture SENGINEER 82 137
+
+113230 own SENGINEER 81 135
+113260 capture SENGINEER 84 135
+
+113290 own SENGINEER 84 136
+113320 capture SENGINEER 87 136
+
+113350 own SENGINEER 82 133
+113380 capture SENGINEER 85 133
+
+113410 own SENGINEER 84 132
+113440 capture SENGINEER 87 132
+
+113470 own SENGINEER 85 130
+113500 capture SENGINEER 88 130
+
+113530 own SENGINEER 87 111
+113560 capture SENGINEER 90 111
+
+113590 own SENGINEER 84 108
+113620 capture SENGINEER 87 108
+
+113650 own SENGINEER 82 106
+113680 capture SENGINEER 85 106
+
+113710 own SENGINEER 80 105
+113740 capture SENGINEER 83 105
+
+113770 own SENGINEER 85 103
+113800 capture SENGINEER 88 103
+
+113830 own SENGINEER 86 105
+113860 capture SENGINEER 89 105
+
+113890 own SENGINEER 83 102
+113920 capture SENGINEER 86 102
+
+113950 own SENGINEER 84 98
+113980 capture SENGINEER 87 98
+
+114010 own SENGINEER 87 101
+114040 capture SENGINEER 90 101
+
+114070 own SENGINEER 81 98
+114100 capture SENGINEER 84 98
+
+114130 own SENGINEER 83 96
+114160 capture SENGINEER 86 96
+
+114190 own SENGINEER 81 94
+114220 capture SENGINEER 84 94
+
+114250 own SENGINEER 63 72
+114280 capture SENGINEER 66 72
+
+114310 own SENGINEER 60 71
+114340 capture SENGINEER 63 71
+
+114370 own SENGINEER 60 170
+114400 capture SENGINEER 63 170
+
+114430 own SENGINEER 63 172
+114460 capture SENGINEER 66 172
+
+114490 own SENGINEER 61 68
+114520 capture SENGINEER 64 68
+
+114550 own SENGINEER 85 117
+114580 capture SENGINEER 88 117
+
+114610 own SENGINEER 82 117
+114640 capture SENGINEER 85 117
+
+114670 own SENGINEER 80 121
+114700 capture SENGINEER 83 121
+
+114730 own SENGINEER 80 126
+114760 capture SENGINEER 83 126
+
+114790 own SENGINEER 85 114
+114820 capture SENGINEER 88 114
+
+114850 own SENGINEER 82 113
+114880 capture SENGINEER 85 113
+
+114910 own SENGINEER 88 115
+114940 capture SENGINEER 91 115
+
+114970 own SENGINEER 91 118
+115000 capture SENGINEER 94 118
+
+115030 own SENGINEER 88 117
+115060 capture SENGINEER 91 117
+
+115090 own SENGINEER 79 114
+115120 capture SENGINEER 82 114
+
+115150 own SENGINEER 59 173
+115180 capture SENGINEER 62 173
+
+115410 own SENGINEER 24 119
+115440 capture SENGINEER 27 119
+
+115470 own SENGINEER 85 126
+115500 capture SENGINEER 88 126
+
+115530 own SENGINEER 88 125
+115560 capture SENGINEER 91 125
+
+115590 own SENGINEER 84 123
+115620 capture SENGINEER 87 123
+
+115650 own SENGINEER 87 121
+115680 capture SENGINEER 90 121
+
+115710 own SENGINEER 84 119
+115740 capture SENGINEER 87 119
+
+115770 own SENGINEER 89 120
+115800 capture SENGINEER 92 120
+
+115830 own SENGINEER 89 128
+115860 capture SENGINEER 92 128
+
+115890 own SENGINEER 68 101
+115920 capture SENGINEER 71 101
+
+115950 own SENGINEER 71 102
+115980 capture SENGINEER 74 102
+
+116010 own SENGINEER 71 100
+116040 capture SENGINEER 74 100
+
+116070 own SENGINEER 74 102
+116100 capture SENGINEER 77 102
+
+116130 own SENGINEER 73 99
+116160 capture SENGINEER 76 99
+
+116190 own SENGINEER 76 101
+116220 capture SENGINEER 79 101
+
+116250 own SENGINEER 71 98
+116280 capture SENGINEER 74 98
+
+116310 own SENGINEER 74 97
+116340 capture SENGINEER 77 97
+
+116370 own SENGINEER 74 94
+116400 capture SENGINEER 77 94
+
+116430 own SENGINEER 73 92
+116460 capture SENGINEER 76 92
+
+116490 own SENGINEER 76 92
+116520 capture SENGINEER 79 92
+
+116550 own SENGINEER 73 90
+116580 capture SENGINEER 76 90
+
+116610 own SENGINEER 76 88
+116640 capture SENGINEER 79 88
+
+116670 own SENGINEER 79 90
+116700 capture SENGINEER 82 90
+
+116730 own SENGINEER 73 87
+116760 capture SENGINEER 76 87
+
+116790 own SENGINEER 74 85
+116820 capture SENGINEER 77 85
+
+116850 own SENGINEER 72 84
+116880 capture SENGINEER 75 84
+
+116910 own SENGINEER 75 82
+116940 capture SENGINEER 78 82
+
+116970 own SENGINEER 67 80
+117000 capture SENGINEER 70 80
+
+117030 own SENGINEER 68 77
+117060 capture SENGINEER 71 77
+
+117090 own SENGINEER 69 78
+117120 capture SENGINEER 72 78
+
+117150 own SENGINEER 69 74
+117180 capture SENGINEER 72 74
+
+117210 own SENGINEER 64 76
+117240 capture SENGINEER 67 76
+
+117270 own SENGINEER 65 78
+117300 capture SENGINEER 68 78
+
+117330 own SENGINEER 60 75
+117360 capture SENGINEER 63 75
+
+117390 own SENGINEER 60 77
+117420 capture SENGINEER 63 77
+
+117450 own SENGINEER 56 75
+117480 capture SENGINEER 59 75
+
+117510 own SENGINEER 58 78
+117540 capture SENGINEER 61 78
+
+117570 own SENGINEER 53 79
+117600 capture SENGINEER 56 79
+
+117630 own SENGINEER 54 77
+117660 capture SENGINEER 57 77
+
+117690 own SENGINEER 55 80
+117720 capture SENGINEER 58 80
+
+117750 own SENGINEER 51 81
+117780 capture SENGINEER 54 81
+
+117810 own SENGINEER 49 83
+117840 capture SENGINEER 52 83
+
+117870 own SENGINEER 52 156
+117900 capture SENGINEER 55 156
+
+117930 own SENGINEER 54 161
+117960 capture SENGINEER 57 161
+
+117990 own SENGINEER 53 164
+118020 capture SENGINEER 56 164
+
+118050 own SENGINEER 58 165
+118080 capture SENGINEER 61 165
+
+118110 own SENGINEER 56 163
+118140 capture SENGINEER 59 163
+
+118170 own SENGINEER 61 165
+118200 capture SENGINEER 64 165
+
+118230 own SENGINEER 61 163
+118260 capture SENGINEER 64 163
+
+118290 own SENGINEER 65 166
+118320 capture SENGINEER 68 166
+
+118350 own SENGINEER 66 164
+118380 capture SENGINEER 69 164
+
+118410 own SENGINEER 67 162
+118440 capture SENGINEER 70 162
+
+118470 own SENGINEER 69 164
+118500 capture SENGINEER 72 164
+
+118530 own SENGINEER 72 164
+118560 capture SENGINEER 75 164
+
+118590 own SENGINEER 74 163
+118620 capture SENGINEER 77 163
+
+118650 own SENGINEER 74 162
+118680 capture SENGINEER 77 162
+
+118710 own SENGINEER 72 160
+118740 capture SENGINEER 75 160
+
+118770 own SENGINEER 75 161
+118800 capture SENGINEER 78 161
+
+118830 own SENGINEER 73 158
+118860 capture SENGINEER 76 158
+
+118890 own SENGINEER 71 158
+118920 capture SENGINEER 74 158
+
+118950 own SENGINEER 75 157
+118980 capture SENGINEER 78 157
+
+119010 own SENGINEER 77 159
+119040 capture SENGINEER 80 159
+
+119070 own SENGINEER 76 155
+119100 capture SENGINEER 79 155
+
+119130 own SENGINEER 73 154
+119160 capture SENGINEER 76 154
+
+119190 own SENGINEER 72 152
+119220 capture SENGINEER 75 152
+
+119250 own SENGINEER 75 152
+119280 capture SENGINEER 78 152
+
+119310 own SENGINEER 78 152
+119340 capture SENGINEER 81 152
+
+119370 own SENGINEER 74 149
+119400 capture SENGINEER 77 149
+
+119430 own SENGINEER 74 145
+119460 capture SENGINEER 77 145
+
+119490 own SENGINEER 76 146
+119520 capture SENGINEER 79 146
+
+119550 own SENGINEER 74 143
+119580 capture SENGINEER 77 143
+
+119610 own SENGINEER 71 144
+119640 capture SENGINEER 74 144
+
+119670 own SENGINEER 68 142
+119700 capture SENGINEER 71 142
+
+119730 own SENGINEER 70 140
+119760 capture SENGINEER 73 140
+
+119790 own SENGINEER 65 140
+119820 capture SENGINEER 68 140
+
+119850 own SENGINEER 68 167
+119880 capture SENGINEER 71 167
+
+119910 own SENGINEER 78 156
+119940 capture SENGINEER 81 156
+
+119970 own SENGINEER 71 148
+120000 capture SENGINEER 74 148
+
+120030 own SENGINEER 29 124
+120060 capture SENGINEER 32 124
+
+120090 own SENGINEER 29 123
+120120 capture SENGINEER 32 123
+
+120150 own SENGINEER 29 122
+120180 capture SENGINEER 32 122
+
+120210 own SENGINEER 29 121
+120240 capture SENGINEER 32 121
+
+120270 own SENGINEER 29 120
+120300 capture SENGINEER 32 120
+
+120330 own SENGINEER 29 119
+120360 capture SENGINEER 32 119
+
+120390 own SENGINEER 29 118
+120420 capture SENGINEER 32 118
+
+120450 own SENGINEER 29 117
+120480 capture SENGINEER 32 117
+
+120510 own SENGINEER 28 117
+120540 capture SENGINEER 31 117
+
+120570 own SENGINEER 27 117
+120600 capture SENGINEER 30 117
+
+120630 own SENGINEER 26 117
+120660 capture SENGINEER 29 117
+
+120690 own SENGINEER 25 117
+120720 capture SENGINEER 28 117
+
+120750 own SENGINEER 24 117
+120780 capture SENGINEER 27 117
+
+120810 own SENGINEER 23 117
+120840 capture SENGINEER 26 117
+
+120870 own SENGINEER 22 117
+120900 capture SENGINEER 25 117
+
+120930 own SENGINEER 22 118
+120960 capture SENGINEER 25 118
+
+120990 own SENGINEER 22 119
+121020 capture SENGINEER 25 119
+
+121050 own SENGINEER 22 120
+121080 capture SENGINEER 25 120
+
+121110 own SENGINEER 22 121
+121140 capture SENGINEER 25 121
+
+121170 own SENGINEER 22 122
+121200 capture SENGINEER 25 122
+
+121230 own SENGINEER 22 123
+121260 capture SENGINEER 25 123
+
+121290 own SENGINEER 22 124
+121320 capture SENGINEER 25 124
+
+121350 own SENGINEER 23 124
+121380 capture SENGINEER 26 124
+
+121410 own SENGINEER 24 124
+121440 capture SENGINEER 27 124
+
+121470 own SENGINEER 25 124
+121500 capture SENGINEER 28 124
+
+121530 own SENGINEER 26 124
+121560 capture SENGINEER 29 124
+
+121590 own SENGINEER 27 124
+121620 capture SENGINEER 30 124
+
+121650 own SENGINEER 28 124
+121680 capture SENGINEER 31 124
+
+121710 own SENGINEER 30 123
+121740 capture SENGINEER 33 123
+
+121770 own SENGINEER 30 122
+121800 capture SENGINEER 33 122
+
+121830 own SENGINEER 30 121
+121860 capture SENGINEER 33 121
+
+121890 own SENGINEER 30 120
+121920 capture SENGINEER 33 120
+
+121950 own SENGINEER 30 119
+121980 capture SENGINEER 33 119
+
+122010 own SENGINEER 30 118
+122040 capture SENGINEER 33 118
+
+122070 own SENGINEER 28 116
+122100 capture SENGINEER 31 116
+
+122130 own SENGINEER 23 116
+122160 capture SENGINEER 26 116
+
+122190 own SENGINEER 23 125
+122220 capture SENGINEER 26 125
+
+122250 own SENGINEER 28 125
+122280 capture SENGINEER 31 125
+
+122310 own SENGINEER 84 144
+122340 capture SENGINEER 87 144
+
+122370 own SENGINEER 81 143
+122400 capture SENGINEER 84 143
+
+122430 own SENGINEER 91 124
+122460 capture SENGINEER 94 124
+
+122490 own SENGINEER 73 167
+122520 capture SENGINEER 76 167
+
+122550 own SENGINEER 76 166
+122580 capture SENGINEER 79 166
+
+122610 own SENGINEER 73 170
+122640 capture SENGINEER 76 170
+
+122670 own SENGINEER 71 171
+122700 capture SENGINEER 74 171
+
+122730 own SENGINEER 69 172
+122760 capture SENGINEER 72 172
+
+122790 own SENGINEER 76 163
+122820 capture SENGINEER 79 163
+
+122850 own SENGINEER 76 164
+122880 capture SENGINEER 79 164
+
+122910 own SENGINEER 78 163
+122940 capture SENGINEER 81 163
+
+122970 own SENGINEER 79 164
+123000 capture SENGINEER 82 164
+
+123030 own SENGINEER 80 163
+123060 capture SENGINEER 83 163
+
+123090 own SENGINEER 78 161
+123120 capture SENGINEER 81 161
+
+123150 own SENGINEER 81 160
+123180 capture SENGINEER 84 160
+
+123210 own SENGINEER 82 160
+123240 capture SENGINEER 85 160
+
+123270 own SENGINEER 82 157
+123300 capture SENGINEER 85 157
+
+123330 own SENGINEER 80 156
+123360 capture SENGINEER 83 156
+
+123390 own SENGINEER 80 155
+123420 capture SENGINEER 83 155
+
+123450 own SENGINEER 80 154
+123480 capture SENGINEER 83 154
+
+123510 own SENGINEER 81 155
+123540 capture SENGINEER 84 155
+
+123570 own SENGINEER 77 86
+123600 capture SENGINEER 80 86
+
+123630 own SENGINEER 79 88
+123660 capture SENGINEER 82 88
+
+123690 own SENGINEER 82 87
+123720 capture SENGINEER 85 87
+
+123750 own SENGINEER 83 86
+123780 capture SENGINEER 86 86
+
+123810 own SENGINEER 85 88
+123840 capture SENGINEER 88 88
+
+123870 own SENGINEER 85 85
+123900 capture SENGINEER 88 85
+
+123930 own SENGINEER 78 83
+123960 capture SENGINEER 81 83
+
+123990 own SENGINEER 78 80
+124020 capture SENGINEER 81 80
+
+124050 own SENGINEER 77 78
+124080 capture SENGINEER 80 78
+
+124110 own SENGINEER 83 90
+124140 capture SENGINEER 86 90
+
+124170 own SENGINEER 74 76
+124200 capture SENGINEER 77 76
+
+124230 own SENGINEER 73 72
+124260 capture SENGINEER 76 72
+
+124290 own SENGINEER 70 71
+124320 capture SENGINEER 73 71
+
+124350 own SENGINEER 68 71
+124380 capture SENGINEER 71 71
+
+124410 own SENGINEER 69 69
+124440 capture SENGINEER 72 69
+
+124470 own SENGINEER 65 67
+124500 capture SENGINEER 68 67
+
+124530 own SENGINEER 79 142
+124560 capture SENGINEER 82 142
+
+124590 own SENGINEER 80 140
+124620 capture SENGINEER 83 140
+
+124650 own SENGINEER 84 141
+124680 capture SENGINEER 87 141
+
+124710 own SENGINEER 79 137
+124740 capture SENGINEER 82 137
+
+124770 own SENGINEER 81 135
+124800 capture SENGINEER 84 135
+
+124830 own SENGINEER 84 136
+124860 capture SENGINEER 87 136
+
+124890 own SENGINEER 82 133
+124920 capture SENGINEER 85 133
+
+124950 own SENGINEER 84 132
+124980 capture SENGINEER 87 132
+
+125010 own SENGINEER 85 130
+125040 capture SENGINEER 88 130
+
+125070 own SENGINEER 87 111
+125100 capture SENGINEER 90 111
+
+125130 own SENGINEER 84 108
+125160 capture SENGINEER 87 108
+
+125190 own SENGINEER 82 106
+125220 capture SENGINEER 85 106
+
+125250 own SENGINEER 80 105
+125280 capture SENGINEER 83 105
+
+125310 own SENGINEER 85 103
+125340 capture SENGINEER 88 103
+
+125370 own SENGINEER 86 105
+125400 capture SENGINEER 89 105
+
+125430 own SENGINEER 83 102
+125460 capture SENGINEER 86 102
+
+125490 own SENGINEER 84 98
+125520 capture SENGINEER 87 98
+
+125550 own SENGINEER 87 101
+125580 capture SENGINEER 90 101
+
+125610 own SENGINEER 81 98
+125640 capture SENGINEER 84 98
+
+125670 own SENGINEER 83 96
+125700 capture SENGINEER 86 96
+
+125730 own SENGINEER 81 94
+125760 capture SENGINEER 84 94
+
+125790 own SENGINEER 63 72
+125820 capture SENGINEER 66 72
+
+125850 own SENGINEER 60 71
+125880 capture SENGINEER 63 71
+
+125910 own SENGINEER 60 170
+125940 capture SENGINEER 63 170
+
+125970 own SENGINEER 63 172
+126000 capture SENGINEER 66 172
+
+126030 own SENGINEER 61 68
+126060 capture SENGINEER 64 68
+
+126090 own SENGINEER 85 117
+126120 capture SENGINEER 88 117
+
+126150 own SENGINEER 82 117
+126180 capture SENGINEER 85 117
+
+126210 own SENGINEER 80 121
+126240 capture SENGINEER 83 121
+
+126270 own SENGINEER 80 126
+126300 capture SENGINEER 83 126
+
+126330 own SENGINEER 85 114
+126360 capture SENGINEER 88 114
+
+126390 own SENGINEER 82 113
+126420 capture SENGINEER 85 113
+
+126450 own SENGINEER 88 115
+126480 capture SENGINEER 91 115
+
+126510 own SENGINEER 91 118
+126540 capture SENGINEER 94 118
+
+126570 own SENGINEER 88 117
+126600 capture SENGINEER 91 117
+
+126630 own SENGINEER 79 114
+126660 capture SENGINEER 82 114
+
+126690 own SENGINEER 59 173
+126720 capture SENGINEER 62 173
+
+126950 own SENGINEER 24 119
+126980 capture SENGINEER 27 119
+
+127010 own SENGINEER 85 126
+127040 capture SENGINEER 88 126
+
+127070 own SENGINEER 88 125
+127100 capture SENGINEER 91 125
+
+127130 own SENGINEER 84 123
+127160 capture SENGINEER 87 123
+
+127190 own SENGINEER 87 121
+127220 capture SENGINEER 90 121
+
+127250 own SENGINEER 84 119
+127280 capture SENGINEER 87 119
+
+127310 own SENGINEER 89 120
+127340 capture SENGINEER 92 120
+
+127370 own SENGINEER 89 128
+127400 capture SENGINEER 92 128
+
+127430 own SENGINEER 68 101
+127460 capture SENGINEER 71 101
+
+127490 own SENGINEER 71 102
+127520 capture SENGINEER 74 102
+
+127550 own SENGINEER 71 100
+127580 capture SENGINEER 74 100
+
+127610 own SENGINEER 74 102
+127640 capture SENGINEER 77 102
+
+127670 own SENGINEER 73 99
+127700 capture SENGINEER 76 99
+
+127730 own SENGINEER 76 101
+127760 capture SENGINEER 79 101
+
+127790 own SENGINEER 71 98
+127820 capture SENGINEER 74 98
+
+127850 own SENGINEER 74 97
+127880 capture SENGINEER 77 97
+
+127910 own SENGINEER 74 94
+127940 capture SENGINEER 77 94
+
+127970 own SENGINEER 73 92
+128000 capture SENGINEER 76 92
+
+128030 own SENGINEER 76 92
+128060 capture SENGINEER 79 92
+
+128090 own SENGINEER 73 90
+128120 capture SENGINEER 76 90
+
+128150 own SENGINEER 76 88
+128180 capture SENGINEER 79 88
+
+128210 own SENGINEER 79 90
+128240 capture SENGINEER 82 90
+
+128270 own SENGINEER 73 87
+128300 capture SENGINEER 76 87
+
+128330 own SENGINEER 74 85
+128360 capture SENGINEER 77 85
+
+128390 own SENGINEER 72 84
+128420 capture SENGINEER 75 84
+
+128450 own SENGINEER 75 82
+128480 capture SENGINEER 78 82
+
+128510 own SENGINEER 67 80
+128540 capture SENGINEER 70 80
+
+128570 own SENGINEER 68 77
+128600 capture SENGINEER 71 77
+
+128630 own SENGINEER 69 78
+128660 capture SENGINEER 72 78
+
+128690 own SENGINEER 69 74
+128720 capture SENGINEER 72 74
+
+128750 own SENGINEER 64 76
+128780 capture SENGINEER 67 76
+
+128810 own SENGINEER 65 78
+128840 capture SENGINEER 68 78
+
+128870 own SENGINEER 60 75
+128900 capture SENGINEER 63 75
+
+128930 own SENGINEER 60 77
+128960 capture SENGINEER 63 77
+
+128990 own SENGINEER 56 75
+129020 capture SENGINEER 59 75
+
+129050 own SENGINEER 58 78
+129080 capture SENGINEER 61 78
+
+129110 own SENGINEER 53 79
+129140 capture SENGINEER 56 79
+
+129170 own SENGINEER 54 77
+129200 capture SENGINEER 57 77
+
+129230 own SENGINEER 55 80
+129260 capture SENGINEER 58 80
+
+129290 own SENGINEER 51 81
+129320 capture SENGINEER 54 81
+
+129350 own SENGINEER 49 83
+129380 capture SENGINEER 52 83
+
+129410 own SENGINEER 52 156
+129440 capture SENGINEER 55 156
+
+129470 own SENGINEER 54 161
+129500 capture SENGINEER 57 161
+
+129530 own SENGINEER 53 164
+129560 capture SENGINEER 56 164
+
+129590 own SENGINEER 58 165
+129620 capture SENGINEER 61 165
+
+129650 own SENGINEER 56 163
+129680 capture SENGINEER 59 163
+
+129710 own SENGINEER 61 165
+129740 capture SENGINEER 64 165
+
+129770 own SENGINEER 61 163
+129800 capture SENGINEER 64 163
+
+129830 own SENGINEER 65 166
+129860 capture SENGINEER 68 166
+
+129890 own SENGINEER 66 164
+129920 capture SENGINEER 69 164
+
+129950 own SENGINEER 67 162
+129980 capture SENGINEER 70 162
+
+130010 own SENGINEER 69 164
+130040 capture SENGINEER 72 164
+
+130070 own SENGINEER 72 164
+130100 capture SENGINEER 75 164
+
+130130 own SENGINEER 74 163
+130160 capture SENGINEER 77 163
+
+130190 own SENGINEER 74 162
+130220 capture SENGINEER 77 162
+
+130250 own SENGINEER 72 160
+130280 capture SENGINEER 75 160
+
+130310 own SENGINEER 75 161
+130340 capture SENGINEER 78 161
+
+130370 own SENGINEER 73 158
+130400 capture SENGINEER 76 158
+
+130430 own SENGINEER 71 158
+130460 capture SENGINEER 74 158
+
+130490 own SENGINEER 75 157
+130520 capture SENGINEER 78 157
+
+130550 own SENGINEER 77 159
+130580 capture SENGINEER 80 159
+
+130610 own SENGINEER 76 155
+130640 capture SENGINEER 79 155
+
+130670 own SENGINEER 73 154
+130700 capture SENGINEER 76 154
+
+130730 own SENGINEER 72 152
+130760 capture SENGINEER 75 152
+
+130790 own SENGINEER 75 152
+130820 capture SENGINEER 78 152
+
+130850 own SENGINEER 78 152
+130880 capture SENGINEER 81 152
+
+130910 own SENGINEER 74 149
+130940 capture SENGINEER 77 149
+
+130970 own SENGINEER 74 145
+131000 capture SENGINEER 77 145
+
+131030 own SENGINEER 76 146
+131060 capture SENGINEER 79 146
+
+131090 own SENGINEER 74 143
+131120 capture SENGINEER 77 143
+
+131150 own SENGINEER 71 144
+131180 capture SENGINEER 74 144
+
+131210 own SENGINEER 68 142
+131240 capture SENGINEER 71 142
+
+131270 own SENGINEER 70 140
+131300 capture SENGINEER 73 140
+
+131330 own SENGINEER 65 140
+131360 capture SENGINEER 68 140
+
+131390 own SENGINEER 68 167
+131420 capture SENGINEER 71 167
+
+131450 own SENGINEER 78 156
+131480 capture SENGINEER 81 156
+
+131510 own SENGINEER 71 148
+131540 capture SENGINEER 74 148
+
+131570 own SENGINEER 29 124
+131600 capture SENGINEER 32 124
+
+131630 own SENGINEER 29 123
+131660 capture SENGINEER 32 123
+
+131690 own SENGINEER 29 122
+131720 capture SENGINEER 32 122
+
+131750 own SENGINEER 29 121
+131780 capture SENGINEER 32 121
+
+131810 own SENGINEER 29 120
+131840 capture SENGINEER 32 120
+
+131870 own SENGINEER 29 119
+131900 capture SENGINEER 32 119
+
+131930 own SENGINEER 29 118
+131960 capture SENGINEER 32 118
+
+131990 own SENGINEER 29 117
+132020 capture SENGINEER 32 117
+
+132050 own SENGINEER 28 117
+132080 capture SENGINEER 31 117
+
+132110 own SENGINEER 27 117
+132140 capture SENGINEER 30 117
+
+132170 own SENGINEER 26 117
+132200 capture SENGINEER 29 117
+
+132230 own SENGINEER 25 117
+132260 capture SENGINEER 28 117
+
+132290 own SENGINEER 24 117
+132320 capture SENGINEER 27 117
+
+132350 own SENGINEER 23 117
+132380 capture SENGINEER 26 117
+
+132410 own SENGINEER 22 117
+132440 capture SENGINEER 25 117
+
+132470 own SENGINEER 22 118
+132500 capture SENGINEER 25 118
+
+132530 own SENGINEER 22 119
+132560 capture SENGINEER 25 119
+
+132590 own SENGINEER 22 120
+132620 capture SENGINEER 25 120
+
+132650 own SENGINEER 22 121
+132680 capture SENGINEER 25 121
+
+132710 own SENGINEER 22 122
+132740 capture SENGINEER 25 122
+
+132770 own SENGINEER 22 123
+132800 capture SENGINEER 25 123
+
+132830 own SENGINEER 22 124
+132860 capture SENGINEER 25 124
+
+132890 own SENGINEER 23 124
+132920 capture SENGINEER 26 124
+
+132950 own SENGINEER 24 124
+132980 capture SENGINEER 27 124
+
+133010 own SENGINEER 25 124
+133040 capture SENGINEER 28 124
+
+133070 own SENGINEER 26 124
+133100 capture SENGINEER 29 124
+
+133130 own SENGINEER 27 124
+133160 capture SENGINEER 30 124
+
+133190 own SENGINEER 28 124
+133220 capture SENGINEER 31 124
+
+133250 own SENGINEER 30 123
+133280 capture SENGINEER 33 123
+
+133310 own SENGINEER 30 122
+133340 capture SENGINEER 33 122
+
+133370 own SENGINEER 30 121
+133400 capture SENGINEER 33 121
+
+133430 own SENGINEER 30 120
+133460 capture SENGINEER 33 120
+
+133490 own SENGINEER 30 119
+133520 capture SENGINEER 33 119
+
+133550 own SENGINEER 30 118
+133580 capture SENGINEER 33 118
+
+133610 own SENGINEER 28 116
+133640 capture SENGINEER 31 116
+
+133670 own SENGINEER 23 116
+133700 capture SENGINEER 26 116
+
+133730 own SENGINEER 23 125
+133760 capture SENGINEER 26 125
+
+133790 own SENGINEER 28 125
+133820 capture SENGINEER 31 125
+
+133850 own SENGINEER 84 144
+133880 capture SENGINEER 87 144
+
+133910 own SENGINEER 81 143
+133940 capture SENGINEER 84 143
+
+133970 own SENGINEER 91 124
+134000 capture SENGINEER 94 124
+
+134030 own SENGINEER 73 167
+134060 capture SENGINEER 76 167
+
+134090 own SENGINEER 76 166
+134120 capture SENGINEER 79 166
+
+134150 own SENGINEER 73 170
+134180 capture SENGINEER 76 170
+
+134210 own SENGINEER 71 171
+134240 capture SENGINEER 74 171
+
+134270 own SENGINEER 69 172
+134300 capture SENGINEER 72 172
+
+134330 own SENGINEER 76 163
+134360 capture SENGINEER 79 163
+
+134390 own SENGINEER 76 164
+134420 capture SENGINEER 79 164
+
+134450 own SENGINEER 78 163
+134480 capture SENGINEER 81 163
+
+134510 own SENGINEER 79 164
+134540 capture SENGINEER 82 164
+
+134570 own SENGINEER 80 163
+134600 capture SENGINEER 83 163
+
+134630 own SENGINEER 78 161
+134660 capture SENGINEER 81 161
+
+134690 own SENGINEER 81 160
+134720 capture SENGINEER 84 160
+
+134750 own SENGINEER 82 160
+134780 capture SENGINEER 85 160
+
+134810 own SENGINEER 82 157
+134840 capture SENGINEER 85 157
+
+134870 own SENGINEER 80 156
+134900 capture SENGINEER 83 156
+
+134930 own SENGINEER 80 155
+134960 capture SENGINEER 83 155
+
+134990 own SENGINEER 80 154
+135020 capture SENGINEER 83 154
+
+135050 own SENGINEER 81 155
+135080 capture SENGINEER 84 155
+
+135110 own SENGINEER 77 86
+135140 capture SENGINEER 80 86
+
+135170 own SENGINEER 79 88
+135200 capture SENGINEER 82 88
+
+135230 own SENGINEER 82 87
+135260 capture SENGINEER 85 87
+
+135290 own SENGINEER 83 86
+135320 capture SENGINEER 86 86
+
+135350 own SENGINEER 85 88
+135380 capture SENGINEER 88 88
+
+135410 own SENGINEER 85 85
+135440 capture SENGINEER 88 85
+
+135470 own SENGINEER 78 83
+135500 capture SENGINEER 81 83
+
+135530 own SENGINEER 78 80
+135560 capture SENGINEER 81 80
+
+135590 own SENGINEER 77 78
+135620 capture SENGINEER 80 78
+
+135650 own SENGINEER 83 90
+135680 capture SENGINEER 86 90
+
+135710 own SENGINEER 74 76
+135740 capture SENGINEER 77 76
+
+135770 own SENGINEER 73 72
+135800 capture SENGINEER 76 72
+
+135830 own SENGINEER 70 71
+135860 capture SENGINEER 73 71
+
+135890 own SENGINEER 68 71
+135920 capture SENGINEER 71 71
+
+135950 own SENGINEER 69 69
+135980 capture SENGINEER 72 69
+
+136010 own SENGINEER 65 67
+136040 capture SENGINEER 68 67
+
+136070 own SENGINEER 79 142
+136100 capture SENGINEER 82 142
+
+136130 own SENGINEER 80 140
+136160 capture SENGINEER 83 140
+
+136190 own SENGINEER 84 141
+136220 capture SENGINEER 87 141
+
+136250 own SENGINEER 79 137
+136280 capture SENGINEER 82 137
+
+136310 own SENGINEER 81 135
+136340 capture SENGINEER 84 135
+
+136370 own SENGINEER 84 136
+136400 capture SENGINEER 87 136
+
+136430 own SENGINEER 82 133
+136460 capture SENGINEER 85 133
+
+136490 own SENGINEER 84 132
+136520 capture SENGINEER 87 132
+
+136550 own SENGINEER 85 130
+136580 capture SENGINEER 88 130
+
+136610 own SENGINEER 87 111
+136640 capture SENGINEER 90 111
+
+136670 own SENGINEER 84 108
+136700 capture SENGINEER 87 108
+
+136730 own SENGINEER 82 106
+136760 capture SENGINEER 85 106
+
+136790 own SENGINEER 80 105
+136820 capture SENGINEER 83 105
+
+136850 own SENGINEER 85 103
+136880 capture SENGINEER 88 103
+
+136910 own SENGINEER 86 105
+136940 capture SENGINEER 89 105
+
+136970 own SENGINEER 83 102
+137000 capture SENGINEER 86 102
+
+137030 own SENGINEER 84 98
+137060 capture SENGINEER 87 98
+
+137090 own SENGINEER 87 101
+137120 capture SENGINEER 90 101
+
+137150 own SENGINEER 81 98
+137180 capture SENGINEER 84 98
+
+137210 own SENGINEER 83 96
+137240 capture SENGINEER 86 96
+
+137270 own SENGINEER 81 94
+137300 capture SENGINEER 84 94
+
+137330 own SENGINEER 63 72
+137360 capture SENGINEER 66 72
+
+137390 own SENGINEER 60 71
+137420 capture SENGINEER 63 71
+
+137450 own SENGINEER 60 170
+137480 capture SENGINEER 63 170
+
+137510 own SENGINEER 63 172
+137540 capture SENGINEER 66 172
+
+137570 own SENGINEER 61 68
+137600 capture SENGINEER 64 68
+
+137630 own SENGINEER 85 117
+137660 capture SENGINEER 88 117
+
+137690 own SENGINEER 82 117
+137720 capture SENGINEER 85 117
+
+137750 own SENGINEER 80 121
+137780 capture SENGINEER 83 121
+
+137810 own SENGINEER 80 126
+137840 capture SENGINEER 83 126
+
+137870 own SENGINEER 85 114
+137900 capture SENGINEER 88 114
+
+137930 own SENGINEER 82 113
+137960 capture SENGINEER 85 113
+
+137990 own SENGINEER 88 115
+138020 capture SENGINEER 91 115
+
+138050 own SENGINEER 91 118
+138080 capture SENGINEER 94 118
+
+138110 own SENGINEER 88 117
+138140 capture SENGINEER 91 117
+
+138170 own SENGINEER 79 114
+138200 capture SENGINEER 82 114
+
+138230 own SENGINEER 59 173
+138260 capture SENGINEER 62 173
+
+138490 own SENGINEER 24 119
+138520 capture SENGINEER 27 119
+
+138550 own SENGINEER 85 126
+138580 capture SENGINEER 88 126
+
+138610 own SENGINEER 88 125
+138640 capture SENGINEER 91 125
+
+138670 own SENGINEER 84 123
+138700 capture SENGINEER 87 123
+
+138730 own SENGINEER 87 121
+138760 capture SENGINEER 90 121
+
+138790 own SENGINEER 84 119
+138820 capture SENGINEER 87 119
+
+138850 own SENGINEER 89 120
+138880 capture SENGINEER 92 120
+
+138910 own SENGINEER 89 128
+138940 capture SENGINEER 92 128
+
+138970 own SENGINEER 68 101
+139000 capture SENGINEER 71 101
+
+139030 own SENGINEER 71 102
+139060 capture SENGINEER 74 102
+
+139090 own SENGINEER 71 100
+139120 capture SENGINEER 74 100
+
+139150 own SENGINEER 74 102
+139180 capture SENGINEER 77 102
+
+139210 own SENGINEER 73 99
+139240 capture SENGINEER 76 99
+
+139270 own SENGINEER 76 101
+139300 capture SENGINEER 79 101
+
+139330 own SENGINEER 71 98
+139360 capture SENGINEER 74 98
+
+139390 own SENGINEER 74 97
+139420 capture SENGINEER 77 97
+
+139450 own SENGINEER 74 94
+139480 capture SENGINEER 77 94
+
+139510 own SENGINEER 73 92
+139540 capture SENGINEER 76 92
+
+139570 own SENGINEER 76 92
+139600 capture SENGINEER 79 92
+
+139630 own SENGINEER 73 90
+139660 capture SENGINEER 76 90
+
+139690 own SENGINEER 76 88
+139720 capture SENGINEER 79 88
+
+139750 own SENGINEER 79 90
+139780 capture SENGINEER 82 90
+
+139810 own SENGINEER 73 87
+139840 capture SENGINEER 76 87
+
+139870 own SENGINEER 74 85
+139900 capture SENGINEER 77 85
+
+139930 own SENGINEER 72 84
+139960 capture SENGINEER 75 84
+
+139990 own SENGINEER 75 82
+140020 capture SENGINEER 78 82
+
+140050 own SENGINEER 67 80
+140080 capture SENGINEER 70 80
+
+140110 own SENGINEER 68 77
+140140 capture SENGINEER 71 77
+
+140170 own SENGINEER 69 78
+140200 capture SENGINEER 72 78
+
+140230 own SENGINEER 69 74
+140260 capture SENGINEER 72 74
+
+140290 own SENGINEER 64 76
+140320 capture SENGINEER 67 76
+
+140350 own SENGINEER 65 78
+140380 capture SENGINEER 68 78
+
+140410 own SENGINEER 60 75
+140440 capture SENGINEER 63 75
+
+140470 own SENGINEER 60 77
+140500 capture SENGINEER 63 77
+
+140530 own SENGINEER 56 75
+140560 capture SENGINEER 59 75
+
+140590 own SENGINEER 58 78
+140620 capture SENGINEER 61 78
+
+140650 own SENGINEER 53 79
+140680 capture SENGINEER 56 79
+
+140710 own SENGINEER 54 77
+140740 capture SENGINEER 57 77
+
+140770 own SENGINEER 55 80
+140800 capture SENGINEER 58 80
+
+140830 own SENGINEER 51 81
+140860 capture SENGINEER 54 81
+
+140890 own SENGINEER 49 83
+140920 capture SENGINEER 52 83
+
+140950 own SENGINEER 52 156
+140980 capture SENGINEER 55 156
+
+141010 own SENGINEER 54 161
+141040 capture SENGINEER 57 161
+
+141070 own SENGINEER 53 164
+141100 capture SENGINEER 56 164
+
+141130 own SENGINEER 58 165
+141160 capture SENGINEER 61 165
+
+141190 own SENGINEER 56 163
+141220 capture SENGINEER 59 163
+
+141250 own SENGINEER 61 165
+141280 capture SENGINEER 64 165
+
+141310 own SENGINEER 61 163
+141340 capture SENGINEER 64 163
+
+141370 own SENGINEER 65 166
+141400 capture SENGINEER 68 166
+
+141430 own SENGINEER 66 164
+141460 capture SENGINEER 69 164
+
+141490 own SENGINEER 67 162
+141520 capture SENGINEER 70 162
+
+141550 own SENGINEER 69 164
+141580 capture SENGINEER 72 164
+
+141610 own SENGINEER 72 164
+141640 capture SENGINEER 75 164
+
+141670 own SENGINEER 74 163
+141700 capture SENGINEER 77 163
+
+141730 own SENGINEER 74 162
+141760 capture SENGINEER 77 162
+
+141790 own SENGINEER 72 160
+141820 capture SENGINEER 75 160
+
+141850 own SENGINEER 75 161
+141880 capture SENGINEER 78 161
+
+141910 own SENGINEER 73 158
+141940 capture SENGINEER 76 158
+
+141970 own SENGINEER 71 158
+142000 capture SENGINEER 74 158
+
+142030 own SENGINEER 75 157
+142060 capture SENGINEER 78 157
+
+142090 own SENGINEER 77 159
+142120 capture SENGINEER 80 159
+
+142150 own SENGINEER 76 155
+142180 capture SENGINEER 79 155
+
+142210 own SENGINEER 73 154
+142240 capture SENGINEER 76 154
+
+142270 own SENGINEER 72 152
+142300 capture SENGINEER 75 152
+
+142330 own SENGINEER 75 152
+142360 capture SENGINEER 78 152
+
+142390 own SENGINEER 78 152
+142420 capture SENGINEER 81 152
+
+142450 own SENGINEER 74 149
+142480 capture SENGINEER 77 149
+
+142510 own SENGINEER 74 145
+142540 capture SENGINEER 77 145
+
+142570 own SENGINEER 76 146
+142600 capture SENGINEER 79 146
+
+142630 own SENGINEER 74 143
+142660 capture SENGINEER 77 143
+
+142690 own SENGINEER 71 144
+142720 capture SENGINEER 74 144
+
+142750 own SENGINEER 68 142
+142780 capture SENGINEER 71 142
+
+142810 own SENGINEER 70 140
+142840 capture SENGINEER 73 140
+
+142870 own SENGINEER 65 140
+142900 capture SENGINEER 68 140
+
+142930 own SENGINEER 68 167
+142960 capture SENGINEER 71 167
+
+142990 own SENGINEER 78 156
+143020 capture SENGINEER 81 156
+
+143050 own SENGINEER 71 148
+143080 capture SENGINEER 74 148
+
+143110 own SENGINEER 29 124
+143140 capture SENGINEER 32 124
+
+143170 own SENGINEER 29 123
+143200 capture SENGINEER 32 123
+
+143230 own SENGINEER 29 122
+143260 capture SENGINEER 32 122
+
+143290 own SENGINEER 29 121
+143320 capture SENGINEER 32 121
+
+143350 own SENGINEER 29 120
+143380 capture SENGINEER 32 120
+
+143410 own SENGINEER 29 119
+143440 capture SENGINEER 32 119
+
+143470 own SENGINEER 29 118
+143500 capture SENGINEER 32 118
+
+143530 own SENGINEER 29 117
+143560 capture SENGINEER 32 117
+
+143590 own SENGINEER 28 117
+143620 capture SENGINEER 31 117
+
+143650 own SENGINEER 27 117
+143680 capture SENGINEER 30 117
+
+143710 own SENGINEER 26 117
+143740 capture SENGINEER 29 117
+
+143770 own SENGINEER 25 117
+143800 capture SENGINEER 28 117
+
+143830 own SENGINEER 24 117
+143860 capture SENGINEER 27 117
+
+143890 own SENGINEER 23 117
+143920 capture SENGINEER 26 117
+
+143950 own SENGINEER 22 117
+143980 capture SENGINEER 25 117
+
+144010 own SENGINEER 22 118
+144040 capture SENGINEER 25 118
+
+144070 own SENGINEER 22 119
+144100 capture SENGINEER 25 119
+
+144130 own SENGINEER 22 120
+144160 capture SENGINEER 25 120
+
+144190 own SENGINEER 22 121
+144220 capture SENGINEER 25 121
+
+144250 own SENGINEER 22 122
+144280 capture SENGINEER 25 122
+
+144310 own SENGINEER 22 123
+144340 capture SENGINEER 25 123
+
+144370 own SENGINEER 22 124
+144400 capture SENGINEER 25 124
+
+144430 own SENGINEER 23 124
+144460 capture SENGINEER 26 124
+
+144490 own SENGINEER 24 124
+144520 capture SENGINEER 27 124
+
+144550 own SENGINEER 25 124
+144580 capture SENGINEER 28 124
+
+144610 own SENGINEER 26 124
+144640 capture SENGINEER 29 124
+
+144670 own SENGINEER 27 124
+144700 capture SENGINEER 30 124
+
+144730 own SENGINEER 28 124
+144760 capture SENGINEER 31 124
+
+144790 own SENGINEER 30 123
+144820 capture SENGINEER 33 123
+
+144850 own SENGINEER 30 122
+144880 capture SENGINEER 33 122
+
+144910 own SENGINEER 30 121
+144940 capture SENGINEER 33 121
+
+144970 own SENGINEER 30 120
+145000 capture SENGINEER 33 120
+
+145030 own SENGINEER 30 119
+145060 capture SENGINEER 33 119
+
+145090 own SENGINEER 30 118
+145120 capture SENGINEER 33 118
+
+145150 own SENGINEER 28 116
+145180 capture SENGINEER 31 116
+
+145210 own SENGINEER 23 116
+145240 capture SENGINEER 26 116
+
+145270 own SENGINEER 23 125
+145300 capture SENGINEER 26 125
+
+145330 own SENGINEER 28 125
+145360 capture SENGINEER 31 125
+
+145390 own SENGINEER 84 144
+145420 capture SENGINEER 87 144
+
+145450 own SENGINEER 81 143
+145480 capture SENGINEER 84 143
+
+145510 own SENGINEER 91 124
+145540 capture SENGINEER 94 124
+
+145570 own SENGINEER 73 167
+145600 capture SENGINEER 76 167
+
+145630 own SENGINEER 76 166
+145660 capture SENGINEER 79 166
+
+145690 own SENGINEER 73 170
+145720 capture SENGINEER 76 170
+
+145750 own SENGINEER 71 171
+145780 capture SENGINEER 74 171
+
+145810 own SENGINEER 69 172
+145840 capture SENGINEER 72 172
+
+145870 own SENGINEER 76 163
+145900 capture SENGINEER 79 163
+
+145930 own SENGINEER 76 164
+145960 capture SENGINEER 79 164
+
+145990 own SENGINEER 78 163
+146020 capture SENGINEER 81 163
+
+146050 own SENGINEER 79 164
+146080 capture SENGINEER 82 164
+
+146110 own SENGINEER 80 163
+146140 capture SENGINEER 83 163
+
+146170 own SENGINEER 78 161
+146200 capture SENGINEER 81 161
+
+146230 own SENGINEER 81 160
+146260 capture SENGINEER 84 160
+
+146290 own SENGINEER 82 160
+146320 capture SENGINEER 85 160
+
+146350 own SENGINEER 82 157
+146380 capture SENGINEER 85 157
+
+146410 own SENGINEER 80 156
+146440 capture SENGINEER 83 156
+
+146470 own SENGINEER 80 155
+146500 capture SENGINEER 83 155
+
+146530 own SENGINEER 80 154
+146560 capture SENGINEER 83 154
+
+146590 own SENGINEER 81 155
+146620 capture SENGINEER 84 155
+
+146650 own SENGINEER 77 86
+146680 capture SENGINEER 80 86
+
+146710 own SENGINEER 79 88
+146740 capture SENGINEER 82 88
+
+146770 own SENGINEER 82 87
+146800 capture SENGINEER 85 87
+
+146830 own SENGINEER 83 86
+146860 capture SENGINEER 86 86
+
+146890 own SENGINEER 85 88
+146920 capture SENGINEER 88 88
+
+146950 own SENGINEER 85 85
+146980 capture SENGINEER 88 85
+
+147010 own SENGINEER 78 83
+147040 capture SENGINEER 81 83
+
+147070 own SENGINEER 78 80
+147100 capture SENGINEER 81 80
+
+147130 own SENGINEER 77 78
+147160 capture SENGINEER 80 78
+
+147190 own SENGINEER 83 90
+147220 capture SENGINEER 86 90
+
+147250 own SENGINEER 74 76
+147280 capture SENGINEER 77 76
+
+147310 own SENGINEER 73 72
+147340 capture SENGINEER 76 72
+
+147370 own SENGINEER 70 71
+147400 capture SENGINEER 73 71
+
+147430 own SENGINEER 68 71
+147460 capture SENGINEER 71 71
+
+147490 own SENGINEER 69 69
+147520 capture SENGINEER 72 69
+
+147550 own SENGINEER 65 67
+147580 capture SENGINEER 68 67
+
+147610 own SENGINEER 79 142
+147640 capture SENGINEER 82 142
+
+147670 own SENGINEER 80 140
+147700 capture SENGINEER 83 140
+
+147730 own SENGINEER 84 141
+147760 capture SENGINEER 87 141
+
+147790 own SENGINEER 79 137
+147820 capture SENGINEER 82 137
+
+147850 own SENGINEER 81 135
+147880 capture SENGINEER 84 135
+
+147910 own SENGINEER 84 136
+147940 capture SENGINEER 87 136
+
+147970 own SENGINEER 82 133
+148000 capture SENGINEER 85 133
+
+148030 own SENGINEER 84 132
+148060 capture SENGINEER 87 132
+
+148090 own SENGINEER 85 130
+148120 capture SENGINEER 88 130
+
+148150 own SENGINEER 87 111
+148180 capture SENGINEER 90 111
+
+148210 own SENGINEER 84 108
+148240 capture SENGINEER 87 108
+
+148270 own SENGINEER 82 106
+148300 capture SENGINEER 85 106
+
+148330 own SENGINEER 80 105
+148360 capture SENGINEER 83 105
+
+148390 own SENGINEER 85 103
+148420 capture SENGINEER 88 103
+
+148450 own SENGINEER 86 105
+148480 capture SENGINEER 89 105
+
+148510 own SENGINEER 83 102
+148540 capture SENGINEER 86 102
+
+148570 own SENGINEER 84 98
+148600 capture SENGINEER 87 98
+
+148630 own SENGINEER 87 101
+148660 capture SENGINEER 90 101
+
+148690 own SENGINEER 81 98
+148720 capture SENGINEER 84 98
+
+148750 own SENGINEER 83 96
+148780 capture SENGINEER 86 96
+
+148810 own SENGINEER 81 94
+148840 capture SENGINEER 84 94
+
+148870 own SENGINEER 63 72
+148900 capture SENGINEER 66 72
+
+148930 own SENGINEER 60 71
+148960 capture SENGINEER 63 71
+
+148990 own SENGINEER 60 170
+149020 capture SENGINEER 63 170
+
+149050 own SENGINEER 63 172
+149080 capture SENGINEER 66 172
+
+149110 own SENGINEER 61 68
+149140 capture SENGINEER 64 68
+
+149170 own SENGINEER 85 117
+149200 capture SENGINEER 88 117
+
+149230 own SENGINEER 82 117
+149260 capture SENGINEER 85 117
+
+149290 own SENGINEER 80 121
+149320 capture SENGINEER 83 121
+
+149350 own SENGINEER 80 126
+149380 capture SENGINEER 83 126
+
+149410 own SENGINEER 85 114
+149440 capture SENGINEER 88 114
+
+149470 own SENGINEER 82 113
+149500 capture SENGINEER 85 113
+
+149530 own SENGINEER 88 115
+149560 capture SENGINEER 91 115
+
+149590 own SENGINEER 91 118
+149620 capture SENGINEER 94 118
+
+149650 own SENGINEER 88 117
+149680 capture SENGINEER 91 117
+
+149710 own SENGINEER 79 114
+149740 capture SENGINEER 82 114
+
+149770 own SENGINEER 59 173
+149800 capture SENGINEER 62 173
+
+150030 own SENGINEER 24 119
+150060 capture SENGINEER 27 119
+
+150090 own SENGINEER 85 126
+150120 capture SENGINEER 88 126
+
+150150 own SENGINEER 88 125
+150180 capture SENGINEER 91 125
+
+150210 own SENGINEER 84 123
+150240 capture SENGINEER 87 123
+
+150270 own SENGINEER 87 121
+150300 capture SENGINEER 90 121
+
+150330 own SENGINEER 84 119
+150360 capture SENGINEER 87 119
+
+150390 own SENGINEER 89 120
+150420 capture SENGINEER 92 120
+
+150450 own SENGINEER 89 128
+150480 capture SENGINEER 92 128
+
+150510 own SENGINEER 68 101
+150540 capture SENGINEER 71 101
+
+150570 own SENGINEER 71 102
+150600 capture SENGINEER 74 102
+
+150630 own SENGINEER 71 100
+150660 capture SENGINEER 74 100
+
+150690 own SENGINEER 74 102
+150720 capture SENGINEER 77 102
+
+150750 own SENGINEER 73 99
+150780 capture SENGINEER 76 99
+
+150810 own SENGINEER 76 101
+150840 capture SENGINEER 79 101
+
+150870 own SENGINEER 71 98
+150900 capture SENGINEER 74 98
+
+150930 own SENGINEER 74 97
+150960 capture SENGINEER 77 97
+
+150990 own SENGINEER 74 94
+151020 capture SENGINEER 77 94
+
+151050 own SENGINEER 73 92
+151080 capture SENGINEER 76 92
+
+151110 own SENGINEER 76 92
+151140 capture SENGINEER 79 92
+
+151170 own SENGINEER 73 90
+151200 capture SENGINEER 76 90
+
+151230 own SENGINEER 76 88
+151260 capture SENGINEER 79 88
+
+151290 own SENGINEER 79 90
+151320 capture SENGINEER 82 90
+
+151350 own SENGINEER 73 87
+151380 capture SENGINEER 76 87
+
+151410 own SENGINEER 74 85
+151440 capture SENGINEER 77 85
+
+151470 own SENGINEER 72 84
+151500 capture SENGINEER 75 84
+
+151530 own SENGINEER 75 82
+151560 capture SENGINEER 78 82
+
+151590 own SENGINEER 67 80
+151620 capture SENGINEER 70 80
+
+151650 own SENGINEER 68 77
+151680 capture SENGINEER 71 77
+
+151710 own SENGINEER 69 78
+151740 capture SENGINEER 72 78
+
+151770 own SENGINEER 69 74
+151800 capture SENGINEER 72 74
+
+151830 own SENGINEER 64 76
+151860 capture SENGINEER 67 76
+
+151890 own SENGINEER 65 78
+151920 capture SENGINEER 68 78
+
+151950 own SENGINEER 60 75
+151980 capture SENGINEER 63 75
+
+152010 own SENGINEER 60 77
+152040 capture SENGINEER 63 77
+
+152070 own SENGINEER 56 75
+152100 capture SENGINEER 59 75
+
+152130 own SENGINEER 58 78
+152160 capture SENGINEER 61 78
+
+152190 own SENGINEER 53 79
+152220 capture SENGINEER 56 79
+
+152250 own SENGINEER 54 77
+152280 capture SENGINEER 57 77
+
+152310 own SENGINEER 55 80
+152340 capture SENGINEER 58 80
+
+152370 own SENGINEER 51 81
+152400 capture SENGINEER 54 81
+
+152430 own SENGINEER 49 83
+152460 capture SENGINEER 52 83
+
+152490 own SENGINEER 52 156
+152520 capture SENGINEER 55 156
+
+152550 own SENGINEER 54 161
+152580 capture SENGINEER 57 161
+
+152610 own SENGINEER 53 164
+152640 capture SENGINEER 56 164
+
+152670 own SENGINEER 58 165
+152700 capture SENGINEER 61 165
+
+152730 own SENGINEER 56 163
+152760 capture SENGINEER 59 163
+
+152790 own SENGINEER 61 165
+152820 capture SENGINEER 64 165
+
+152850 own SENGINEER 61 163
+152880 capture SENGINEER 64 163
+
+152910 own SENGINEER 65 166
+152940 capture SENGINEER 68 166
+
+152970 own SENGINEER 66 164
+153000 capture SENGINEER 69 164
+
+153030 own SENGINEER 67 162
+153060 capture SENGINEER 70 162
+
+153090 own SENGINEER 69 164
+153120 capture SENGINEER 72 164
+
+153150 own SENGINEER 72 164
+153180 capture SENGINEER 75 164
+
+153210 own SENGINEER 74 163
+153240 capture SENGINEER 77 163
+
+153270 own SENGINEER 74 162
+153300 capture SENGINEER 77 162
+
+153330 own SENGINEER 72 160
+153360 capture SENGINEER 75 160
+
+153390 own SENGINEER 75 161
+153420 capture SENGINEER 78 161
+
+153450 own SENGINEER 73 158
+153480 capture SENGINEER 76 158
+
+153510 own SENGINEER 71 158
+153540 capture SENGINEER 74 158
+
+153570 own SENGINEER 75 157
+153600 capture SENGINEER 78 157
+
+153630 own SENGINEER 77 159
+153660 capture SENGINEER 80 159
+
+153690 own SENGINEER 76 155
+153720 capture SENGINEER 79 155
+
+153750 own SENGINEER 73 154
+153780 capture SENGINEER 76 154
+
+153810 own SENGINEER 72 152
+153840 capture SENGINEER 75 152
+
+153870 own SENGINEER 75 152
+153900 capture SENGINEER 78 152
+
+153930 own SENGINEER 78 152
+153960 capture SENGINEER 81 152
+
+153990 own SENGINEER 74 149
+154020 capture SENGINEER 77 149
+
+154050 own SENGINEER 74 145
+154080 capture SENGINEER 77 145
+
+154110 own SENGINEER 76 146
+154140 capture SENGINEER 79 146
+
+154170 own SENGINEER 74 143
+154200 capture SENGINEER 77 143
+
+154230 own SENGINEER 71 144
+154260 capture SENGINEER 74 144
+
+154290 own SENGINEER 68 142
+154320 capture SENGINEER 71 142
+
+154350 own SENGINEER 70 140
+154380 capture SENGINEER 73 140
+
+154410 own SENGINEER 65 140
+154440 capture SENGINEER 68 140
+
+154470 own SENGINEER 68 167
+154500 capture SENGINEER 71 167
+
+154530 own SENGINEER 78 156
+154560 capture SENGINEER 81 156
+
+154590 own SENGINEER 71 148
+154620 capture SENGINEER 74 148
+
+154650 own SENGINEER 29 124
+154680 capture SENGINEER 32 124
+
+154710 own SENGINEER 29 123
+154740 capture SENGINEER 32 123
+
+154770 own SENGINEER 29 122
+154800 capture SENGINEER 32 122
+
+154830 own SENGINEER 29 121
+154860 capture SENGINEER 32 121
+
+154890 own SENGINEER 29 120
+154920 capture SENGINEER 32 120
+
+154950 own SENGINEER 29 119
+154980 capture SENGINEER 32 119
+
+155010 own SENGINEER 29 118
+155040 capture SENGINEER 32 118
+
+155070 own SENGINEER 29 117
+155100 capture SENGINEER 32 117
+
+155130 own SENGINEER 28 117
+155160 capture SENGINEER 31 117
+
+155190 own SENGINEER 27 117
+155220 capture SENGINEER 30 117
+
+155250 own SENGINEER 26 117
+155280 capture SENGINEER 29 117
+
+155310 own SENGINEER 25 117
+155340 capture SENGINEER 28 117
+
+155370 own SENGINEER 24 117
+155400 capture SENGINEER 27 117
+
+155430 own SENGINEER 23 117
+155460 capture SENGINEER 26 117
+
+155490 own SENGINEER 22 117
+155520 capture SENGINEER 25 117
+
+155550 own SENGINEER 22 118
+155580 capture SENGINEER 25 118
+
+155610 own SENGINEER 22 119
+155640 capture SENGINEER 25 119
+
+155670 own SENGINEER 22 120
+155700 capture SENGINEER 25 120
+
+155730 own SENGINEER 22 121
+155760 capture SENGINEER 25 121
+
+155790 own SENGINEER 22 122
+155820 capture SENGINEER 25 122
+
+155850 own SENGINEER 22 123
+155880 capture SENGINEER 25 123
+
+155910 own SENGINEER 22 124
+155940 capture SENGINEER 25 124
+
+155970 own SENGINEER 23 124
+156000 capture SENGINEER 26 124
+
+156030 own SENGINEER 24 124
+156060 capture SENGINEER 27 124
+
+156090 own SENGINEER 25 124
+156120 capture SENGINEER 28 124
+
+156150 own SENGINEER 26 124
+156180 capture SENGINEER 29 124
+
+156210 own SENGINEER 27 124
+156240 capture SENGINEER 30 124
+
+156270 own SENGINEER 28 124
+156300 capture SENGINEER 31 124
+
+156330 own SENGINEER 30 123
+156360 capture SENGINEER 33 123
+
+156390 own SENGINEER 30 122
+156420 capture SENGINEER 33 122
+
+156450 own SENGINEER 30 121
+156480 capture SENGINEER 33 121
+
+156510 own SENGINEER 30 120
+156540 capture SENGINEER 33 120
+
+156570 own SENGINEER 30 119
+156600 capture SENGINEER 33 119
+
+156630 own SENGINEER 30 118
+156660 capture SENGINEER 33 118
+
+156690 own SENGINEER 28 116
+156720 capture SENGINEER 31 116
+
+156750 own SENGINEER 23 116
+156780 capture SENGINEER 26 116
+
+156810 own SENGINEER 23 125
+156840 capture SENGINEER 26 125
+
+156870 own SENGINEER 28 125
+156900 capture SENGINEER 31 125
+
+156930 own SENGINEER 84 144
+156960 capture SENGINEER 87 144
+
+156990 own SENGINEER 81 143
+157020 capture SENGINEER 84 143
+
+157050 own SENGINEER 91 124
+157080 capture SENGINEER 94 124
+
+157110 own SENGINEER 73 167
+157140 capture SENGINEER 76 167
+
+157170 own SENGINEER 76 166
+157200 capture SENGINEER 79 166
+
+157230 own SENGINEER 73 170
+157260 capture SENGINEER 76 170
+
+157290 own SENGINEER 71 171
+157320 capture SENGINEER 74 171
+
+157350 own SENGINEER 69 172
+157380 capture SENGINEER 72 172
+
+157410 own SENGINEER 76 163
+157440 capture SENGINEER 79 163
+
+157470 own SENGINEER 76 164
+157500 capture SENGINEER 79 164
+
+157530 own SENGINEER 78 163
+157560 capture SENGINEER 81 163
+
+157590 own SENGINEER 79 164
+157620 capture SENGINEER 82 164
+
+157650 own SENGINEER 80 163
+157680 capture SENGINEER 83 163
+
+157710 own SENGINEER 78 161
+157740 capture SENGINEER 81 161
+
+157770 own SENGINEER 81 160
+157800 capture SENGINEER 84 160
+
+157830 own SENGINEER 82 160
+157860 capture SENGINEER 85 160
+
+157890 own SENGINEER 82 157
+157920 capture SENGINEER 85 157
+
+157950 own SENGINEER 80 156
+157980 capture SENGINEER 83 156
+
+158010 own SENGINEER 80 155
+158040 capture SENGINEER 83 155
+
+158070 own SENGINEER 80 154
+158100 capture SENGINEER 83 154
+
+158130 own SENGINEER 81 155
+158160 capture SENGINEER 84 155
+
+158190 own SENGINEER 77 86
+158220 capture SENGINEER 80 86
+
+158250 own SENGINEER 79 88
+158280 capture SENGINEER 82 88
+
+158310 own SENGINEER 82 87
+158340 capture SENGINEER 85 87
+
+158370 own SENGINEER 83 86
+158400 capture SENGINEER 86 86
+
+158430 own SENGINEER 85 88
+158460 capture SENGINEER 88 88
+
+158490 own SENGINEER 85 85
+158520 capture SENGINEER 88 85
+
+158550 own SENGINEER 78 83
+158580 capture SENGINEER 81 83
+
+158610 own SENGINEER 78 80
+158640 capture SENGINEER 81 80
+
+158670 own SENGINEER 77 78
+158700 capture SENGINEER 80 78
+
+158730 own SENGINEER 83 90
+158760 capture SENGINEER 86 90
+
+158790 own SENGINEER 74 76
+158820 capture SENGINEER 77 76
+
+158850 own SENGINEER 73 72
+158880 capture SENGINEER 76 72
+
+158910 own SENGINEER 70 71
+158940 capture SENGINEER 73 71
+
+158970 own SENGINEER 68 71
+159000 capture SENGINEER 71 71
+
+159030 own SENGINEER 69 69
+159060 capture SENGINEER 72 69
+
+159090 own SENGINEER 65 67
+159120 capture SENGINEER 68 67
+
+159150 own SENGINEER 79 142
+159180 capture SENGINEER 82 142
+
+159210 own SENGINEER 80 140
+159240 capture SENGINEER 83 140
+
+159270 own SENGINEER 84 141
+159300 capture SENGINEER 87 141
+
+159330 own SENGINEER 79 137
+159360 capture SENGINEER 82 137
+
+159390 own SENGINEER 81 135
+159420 capture SENGINEER 84 135
+
+159450 own SENGINEER 84 136
+159480 capture SENGINEER 87 136
+
+159510 own SENGINEER 82 133
+159540 capture SENGINEER 85 133
+
+159570 own SENGINEER 84 132
+159600 capture SENGINEER 87 132
+
+159630 own SENGINEER 85 130
+159660 capture SENGINEER 88 130
+
+159690 own SENGINEER 87 111
+159720 capture SENGINEER 90 111
+
+159750 own SENGINEER 84 108
+159780 capture SENGINEER 87 108
+
+159810 own SENGINEER 82 106
+159840 capture SENGINEER 85 106
+
+159870 own SENGINEER 80 105
+159900 capture SENGINEER 83 105
+
+159930 own SENGINEER 85 103
+159960 capture SENGINEER 88 103
+
+159990 own SENGINEER 86 105
+160020 capture SENGINEER 89 105
+
+160050 own SENGINEER 83 102
+160080 capture SENGINEER 86 102
+
+160110 own SENGINEER 84 98
+160140 capture SENGINEER 87 98
+
+160170 own SENGINEER 87 101
+160200 capture SENGINEER 90 101
+
+160230 own SENGINEER 81 98
+160260 capture SENGINEER 84 98
+
+160290 own SENGINEER 83 96
+160320 capture SENGINEER 86 96
+
+160350 own SENGINEER 81 94
+160380 capture SENGINEER 84 94
+
+160410 own SENGINEER 63 72
+160440 capture SENGINEER 66 72
+
+160470 own SENGINEER 60 71
+160500 capture SENGINEER 63 71
+
+160530 own SENGINEER 60 170
+160560 capture SENGINEER 63 170
+
+160590 own SENGINEER 63 172
+160620 capture SENGINEER 66 172
+
+160650 own SENGINEER 61 68
+160680 capture SENGINEER 64 68
+
+160710 own SENGINEER 85 117
+160740 capture SENGINEER 88 117
+
+160770 own SENGINEER 82 117
+160800 capture SENGINEER 85 117
+
+160830 own SENGINEER 80 121
+160860 capture SENGINEER 83 121
+
+160890 own SENGINEER 80 126
+160920 capture SENGINEER 83 126
+
+160950 own SENGINEER 85 114
+160980 capture SENGINEER 88 114
+
+161010 own SENGINEER 82 113
+161040 capture SENGINEER 85 113
+
+161070 own SENGINEER 88 115
+161100 capture SENGINEER 91 115
+
+161130 own SENGINEER 91 118
+161160 capture SENGINEER 94 118
+
+161190 own SENGINEER 88 117
+161220 capture SENGINEER 91 117
+
+161250 own SENGINEER 79 114
+161280 capture SENGINEER 82 114
+
+161310 own SENGINEER 59 173
+161340 capture SENGINEER 62 173
+161570 waittrigger 01000091 1500
+300 quit

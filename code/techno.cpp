@@ -2223,6 +2223,7 @@ bool TechnoClass::Unlimbo(Coord const & coord, Dir256 dir)
 		House->Tracking_Active_Add(this, false);
 		PrimaryFacing.Set(dir);
 		BarrelPitch.Set(DIR_E << 8);
+		BarrelPitch.Set_Desired(DirType(DIR_E) - DirType(Dir256(TClass->FireAngle)));
 		// A soldier's idle mode can order a jump, which then clears its destination cell (TechnoClass::Unlimbo, 0x6F6E1B).
 		IsBeingPlaced = (RTTI == RTTI_INFANTRY);
 		Enter_Idle_Mode(true);
@@ -4420,6 +4421,18 @@ bool TechnoClass::Has_Operator(void) const
 }
 
 
+/// <summary>
+/// Drops the destination, target and remembered cell and takes up Guard at once (TechnoClass::Guard, 0x70F850).
+/// </summary>
+void TechnoClass::Stop_And_Guard(void)
+{
+	Assign_Destination(NULL);
+	Assign_Target(NULL);
+	ArchiveTarget = NULL;
+	Force_Mission(MISSION_GUARD);
+}
+
+
 void TechnoClass::Powered_Unit_AI(void)
 {
 	// A PoweredUnit object shuts down while its owner has no working control structure for its
@@ -4436,15 +4449,24 @@ void TechnoClass::Powered_Unit_AI(void)
 		if (off != IsDeactivated) {
 			IsDeactivated = off;
 			FootClass * foot = Is_Foot() ? (FootClass *)this : NULL;
+			// Both TechnoClass::Deactivate (0x70FC90) and Reactivate (0x70FBE0) put the object on Guard first, which also ends a
+			// map-given Harmless or Sleep mission: that is how a PoweredBy unit placed on Harmless becomes recruitable once power returns.
+			if (foot != NULL) {
+				Stop_And_Guard();
+			}
 			if (off) {
 				DebugString("Powered unit: %s shuts down\n", TClass->Name());
 				Sound_Effect(TClass->DeactivateSound, Center_Coord());
-				Assign_Target(NULL);
-				if (foot != NULL) {
-					foot->Assign_Destination(NULL);
-					if (foot->Locomotion != NULL) {
-						foot->Locomotion->Power_Off();
-					}
+				if (IsSelected) {
+					Unselect();
+				}
+				// Real Mental Omega (Ares PoweredBy) leaves the unit on Sleep, not Guard, while it is off: a ZEP read from memory went
+				// Harmless, Sleep when its power was missing, Guard when it returned.
+				if (foot != NULL && powered_by) {
+					Force_Mission(MISSION_SLEEP);
+				}
+				if (foot != NULL && foot->Locomotion != NULL) {
+					foot->Locomotion->Power_Off();
 				}
 			} else {
 				DebugString("Powered unit: %s starts up\n", TClass->Name());
@@ -4655,36 +4677,18 @@ void TechnoClass::AI(void)
 		CurrentRank = reached;
 	}
 
+	// A computer's soldier keeps an allied target only when it is an engineer or can garrison the structure it names, such as the
+	// bunker a team's attack-waypoint line points at (TechnoClass::Update, 0x6FA39D).
 	if (!House->Is_Human_Player() && TarCom != NULL && House->Is_Ally(TarCom)) {
-		if (RTTI != RTTI_AIRCRAFT && (RTTI != RTTI_INFANTRY || !((InfantryClass *)this)->Class->IsEngineer)) {
+		if (RTTI != RTTI_AIRCRAFT && (RTTI != RTTI_INFANTRY || !((InfantryClass const *)this)->Keeps_Allied_Target())) {
 			Assign_Target(NULL);
 		}
 	}
 
-	// A vehicle's barrel is not aimed at its target. gamemd sets it only when the vehicle is placed (TechnoClass::Unlimbo,
-	// 0x6F6DAF) and when it deploys (UnitClass::TryToDeploy, 0x739819), so it rests at FireAngle otherwise.
-	if (TarCom != NULL && PrimaryWeapon != NULL && RTTI != RTTI_UNIT) {
-		BarrelPitch.Set_Desired(Barrel_Pitch(TarCom));
-		if (RTTI != RTTI_BUILDING || !PrimaryWeapon->IsLaser) {
-			Coord coord = Predict_Target_Coord() - Turret_Coord();
-			WeaponDataStruct const * wdata = Get_Class_Weapon_Data(0);
-			WeaponTypeClass const * weapon = wdata->Weapon;
-			double gravity = Rule->Gravity;
-			BulletTypeClass const * bullet = weapon->Bullet;
-			if (bullet != NULL && bullet->IsFloater) {
-				gravity = Get_Floater_Gravity();
-			}
-			DirType dir;
-			if (Calculate_Projectile_Pitch(Should_Use_High_Arc(0), weapon->MaxSpeed, Gamemd_Length_2D(coord.X, coord.Y), coord.Z, gravity, dir)) {
-				BarrelPitch.Set_Desired(dir);
-			} else {
-				BarrelPitch.Set_Desired(DirType(DIR_E) - DirType(Dir256(TClass->FireAngle)));
-			}
-		}
-	} else {
-		if (RTTI != RTTI_BUILDING && Mission != MISSION_UNLOAD) {
-			BarrelPitch.Set_Desired(DirType(DIR_E) - DirType(Dir256(TClass->FireAngle)));
-		}
+	// A barrel is not aimed at its target. gamemd raises it to FireAngle when the object is placed (TechnoClass::Unlimbo,
+	// 0x6F6DAF), and only an EM pulse cannon aims it after that (BuildingClass::Mission_Missile, 0x44C980).
+	if (RTTI != RTTI_BUILDING && Mission != MISSION_UNLOAD) {
+		BarrelPitch.Set_Desired(DirType(DIR_E) - DirType(Dir256(TClass->FireAngle)));
 	}
 
 	Door.AI();
@@ -6578,10 +6582,6 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		target_coord = target->As_Coord();
 	}
 
-	if (RTTI != RTTI_UNIT) {
-		BarrelPitch.Set_Desired(Barrel_Pitch(target));
-	}
-
 	/*
 	**	Get the location where the projectile should appear.
 	*/
@@ -7912,6 +7912,23 @@ void TechnoClass::Set_Owner(HouseClass * newowner)
 /// it does any damage. Returns true when Take_Damage must return RESULT_NONE without applying
 /// the hit. keep_zero leaves a hit of no damage at zero instead of raising it to one point.
 /// </summary>
+/// <summary>
+/// Attaches the warhead's effect to this object when it fired the warhead itself. The damage skips the firer, but
+/// the effect follows the usual rules: the armor needs a nonzero Verses and an owner-affecting warhead.
+/// </summary>
+void TechnoClass::Attach_Warhead_Effects_To_Self(WarheadTypeClass const * warhead)
+{
+	bool const spared = WarheadRules::Warhead_Spares_House(true, true, warhead->IsAffectsOwner, warhead->IsAffectsAllies);
+	if (spared || Strength <= 0 || warhead->Versus(TClass->Armor) == 0.0) {
+		return;
+	}
+	if (Is_Iron_Curtained() && !warhead->AttachEffect.IsPenetratesIronCurtain) {
+		return;
+	}
+	AttachedEffects.Attach(this, warhead);
+}
+
+
 bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * & warhead, TechnoClass * source, bool & forced, bool negative, HouseClass * sourcehouse, bool & effects_apply, bool keep_zero)
 {
 	DamageWarhead = warhead;
@@ -7950,7 +7967,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	 * to one point even when it is zero (TechnoClass::ReceiveDamage, 0x701900); a Webby hit
 	 * carries no damage and stays at zero.
 	 */
-	if (!forced && !negative && !(damage == 0 && warhead != NULL && (warhead->IsWebby || warhead->IsAllowZeroDamage || warhead->AttachEffect.Is_Defined()))) {
+	if (!forced && !negative && !(damage == 0 && warhead != NULL && warhead->Reaches_At_Zero_Damage())) {
 		// An attached effect with an armor multiplier of zero or less takes all the damage away, which is how a mod
 		// makes an object invulnerable for the effect's time; dividing by it would give no number at all.
 		double const effect_armor = AttachedEffects.Armor_Multiplier(this, warhead, sourcehouse != NULL ? sourcehouse : (source != NULL ? source->House : NULL));
@@ -11012,11 +11029,23 @@ bool TechnoClass::Abduct(AbstractClass * target, WeaponTypeClass const * weapon)
 	if (weapon->AbductAnim != NULL) {
 		new AnimClass(weapon->AbductAnim, victim->Center_Coord());
 	}
+
+	// Ares's abduction events: 72 before 71 on the victim, while its tag is still attached.
+	if (victim->IsActive && victim->Tag != NULL && victim->Tag->Has_Event(TEVENT_ABDUCTED_BY_HOUSE)) {
+		victim->Tag->Spring(TEVENT_ABDUCTED_BY_HOUSE, victim, CELL_NONE, false, this);
+	}
+	if (victim->IsActive && victim->Tag != NULL && victim->Tag->Has_Event(TEVENT_ABDUCTED)) {
+		victim->Tag->Spring(TEVENT_ABDUCTED, victim, CELL_NONE, false, this);
+	}
+	if (!victim->IsActive || victim->IsInLimbo) return(false);
+
+	// The victim leaves its team before it changes owner: TeamClass::Remove detaches the team's tag from the member of a computer house,
+	// so the owner change springs no destroyed-any event on it. A mission that wins by abducting its clones depends on that, as
+	// the clones' "killed" trigger would otherwise end it (Mental Omega Parasomnia).
+	victim->Remove_From_Team();
 	if (weapon->IsAbductChangeOwner && !victim->Is_Immune_To_Psionics()) {
 		victim->Set_Owning_House(House, false);
 	}
-
-	victim->Remove_From_Team();
 	victim->Assign_Target(NULL);
 	victim->Assign_Destination(NULL);
 	if (victim->In_Radio_Contact()) {
@@ -11033,13 +11062,7 @@ bool TechnoClass::Abduct(AbstractClass * target, WeaponTypeClass const * weapon)
 		DebugString("AUTOTEST abducted %s into %s, owner %s, %d of %d room used\n", victim->TClass->Name(), TClass->Name(), victim->House->Class->Name(), Cargo.Total_Size(), TClass->Max_Passengers());
 	}
 
-	// Ares's abduction events: 72 before 71 on the victim, then 73 on the abductor.
-	if (victim->IsActive && victim->Tag != NULL && victim->Tag->Has_Event(TEVENT_ABDUCTED_BY_HOUSE)) {
-		victim->Tag->Spring(TEVENT_ABDUCTED_BY_HOUSE, victim, CELL_NONE, false, this);
-	}
-	if (victim->IsActive && victim->Tag != NULL && victim->Tag->Has_Event(TEVENT_ABDUCTED)) {
-		victim->Tag->Spring(TEVENT_ABDUCTED, victim, CELL_NONE, false, this);
-	}
+	// Event 73 on the abductor.
 	if (IsActive && Tag != NULL && Tag->Has_Event(TEVENT_ABDUCTS_SOMETHING)) {
 		Tag->Spring(TEVENT_ABDUCTS_SOMETHING, this, CELL_NONE, false, this);
 	}

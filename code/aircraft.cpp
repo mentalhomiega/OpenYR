@@ -4621,7 +4621,7 @@ int AircraftClass::Do_MISSION_PARADROP_OVERFLY(void)
 
 
 /// <summary>
-/// Drops the first paratrooper aboard half a cell to one side of the plane's path, alternating
+/// Drops the first passenger aboard, a soldier or a vehicle, half a cell to one side of the plane's path, alternating
 /// sides by the parity of Ammo (AircraftClass::Unload_Passenger_Paradrop, 0x415C60). Both the
 /// overfly mission and Fire use it. A paratrooper stays aboard when the cell below cannot be
 /// entered, or lies outside the usable area while ParadropInUsableArea is set. A drop gives the
@@ -4639,7 +4639,7 @@ void AircraftClass::Drop_Paratrooper(void)
 	CellClass * cellptr = &Map[drop];
 	bool const usable = !Rule->ParadropInUsableArea || Map.In_Local_Radar(cellptr);
 	if (usable && passenger->Can_Enter_Cell(cellptr) == MOVE_OK) {
-		Coord spot = cellptr->Closest_Free_Spot(drop);
+		Coord spot = passenger->RTTI == RTTI_INFANTRY ? cellptr->Closest_Free_Spot(drop) : cellptr->Center_Coord();
 		if (spot != COORD_NONE) {
 			spot.Z = PositionCoord.Z;
 			if (passenger->Paradrop(spot)) {

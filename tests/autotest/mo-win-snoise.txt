@@ -1,0 +1,38 @@
+; Mental Omega Special Ops: Noise Severe (SNOISE) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-snoise.txt -Mods MentalOmega -Map SNOISE.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [Ob2]Actually Win
+; forced-win script for SNOISE, generated from the trigger chain
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000029 4000
+;; r0 01000345 destroy tagged NAPSYB at 50,147
+10 killtag 01000346
+
+240 killtag 01000346
+
+470 killtag 01000346
+
+700 killtag 01000346
+
+930 killtag 01000346
+
+1160 killtag 01000346
+
+1390 killtag 01000346
+
+1620 killtag 01000346
+
+1850 killtag 01000346
+
+2080 killtag 01000346
+
+2310 killtag 01000346
+
+2540 killtag 01000346
+
+2770 killtag 01000346
+
+3000 killtag 01000346
+3230 waittrigger 01000351 1500
+300 quit

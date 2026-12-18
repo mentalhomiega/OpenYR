@@ -1,0 +1,57 @@
+; Campaign win check for Soviet 7 (Yuri's Revenge, SOV07TMD.MAP) played with real orders: no kills are forced.
+; 40 granted Rhino tanks (grantunit stands in for the army the player would bring) and the starting troops attack-move across the map onto Yuri's Castle
+; (the mission wins when the castle is destroyed). Enemy defences and Yuri's base are fought on the way by the attack-move.
+; What stays forced: only the 40 Rhino tanks are granted.
+; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-sov07-play.txt -Campaign -Map SOV07TMD.MAP -Width 800 -Height 600 -Seconds 900 -Filter "AUTOTEST +(sprung|win|game over)|Exception"
+; The ui lines click through the briefing page; the mission needs a window of at least 800x600.
+ui briefing
+101 grantunit HTNK 146 150
+102 grantunit HTNK 148 150
+103 grantunit HTNK 150 150
+104 grantunit HTNK 152 150
+105 grantunit HTNK 154 150
+106 grantunit HTNK 156 150
+107 grantunit HTNK 158 150
+108 grantunit HTNK 160 150
+109 grantunit HTNK 162 150
+110 grantunit HTNK 164 150
+111 grantunit HTNK 146 152
+112 grantunit HTNK 148 152
+113 grantunit HTNK 150 152
+114 grantunit HTNK 152 152
+115 grantunit HTNK 154 152
+116 grantunit HTNK 156 152
+117 grantunit HTNK 158 152
+118 grantunit HTNK 160 152
+119 grantunit HTNK 162 152
+120 grantunit HTNK 164 152
+121 grantunit HTNK 146 154
+122 grantunit HTNK 148 154
+123 grantunit HTNK 150 154
+124 grantunit HTNK 152 154
+125 grantunit HTNK 154 154
+126 grantunit HTNK 156 154
+127 grantunit HTNK 158 154
+128 grantunit HTNK 160 154
+129 grantunit HTNK 162 154
+130 grantunit HTNK 164 154
+131 grantunit HTNK 146 156
+132 grantunit HTNK 148 156
+133 grantunit HTNK 150 156
+134 grantunit HTNK 152 156
+135 grantunit HTNK 154 156
+136 grantunit HTNK 156 156
+137 grantunit HTNK 158 156
+138 grantunit HTNK 160 156
+139 grantunit HTNK 162 156
+140 grantunit HTNK 164 156
+300 attackmoveobject HTNK 65 67
+300 attackmoveobject TTNK 65 67
+300 attackmoveobject HTK 65 67
+300 attackmoveobject E2 65 67
+300 attackmoveobject DOG 65 67
+300 attackmoveobject FV 65 67
+300 attackmoveobject SAPC 65 67
+0 waitgone CATRAN03 65 67 1 9000
+0 waittrigger 05BC8BAC 300
+1200 quit

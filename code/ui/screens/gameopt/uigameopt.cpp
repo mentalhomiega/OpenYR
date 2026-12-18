@@ -56,6 +56,9 @@ void UIGameOptionsPresenterClass::Execute(UIIntent const & intent)
 			Service.Delete();
 			Service.Read(State);
 		}
+	} else if (intent.Name == "report") {
+		Choice = UI_GAME_OPTIONS_REPORT;
+		Result = UI_RESULT_ACCEPTED;
 	} else if (intent.Name == "abort") {
 		Choice = UI_GAME_OPTIONS_ABORT;
 		Result = UI_RESULT_ACCEPTED;
@@ -72,6 +75,9 @@ void UIGameOptionsPresenterClass::Execute(UIIntent const & intent)
 
 void UIGameOptionsPresenterClass::Refresh(void)
 {
+	if (!State.Solo) {
+		Service.Read_Match(State);
+	}
 }
 
 
@@ -102,8 +108,20 @@ class UIGameOptionsViewClass : public UIRmlViewClass
 	protected:
 		virtual bool Bind(Rml::DataModelConstructor & model) override
 		{
+			Rml::StructHandle<UIGameOptionsPlayer> player = model.RegisterStruct<UIGameOptionsPlayer>();
+			if (!player) {
+				return(false);
+			}
+			player.RegisterMember("name", &UIGameOptionsPlayer::Name);
+			player.RegisterMember("status", &UIGameOptionsPlayer::Status);
+			player.RegisterMember("chip", &UIGameOptionsPlayer::ChipStyle);
+
 			UIGameOptionsState & state = Data.State;
-			return(model.Bind("solo", &state.Solo)
+			return(model.RegisterArray<std::vector<UIGameOptionsPlayer>>()
+				&& model.Bind("players", &state.Players)
+				&& model.Bind("abortcaption", &state.AbortCaption)
+				&& model.Bind("resumecaption", &state.ResumeCaption)
+				&& model.Bind("solo", &state.Solo)
 				&& model.Bind("internet", &state.Internet)
 				&& model.Bind("briefingenabled", &state.BriefingEnabled)
 				&& model.Bind("loadenabled", &state.LoadEnabled)

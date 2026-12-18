@@ -1,0 +1,15 @@
+; A Psychic Tower (YAPSYT, MultipleMindControlTower, Damage=3) holds at most three units: the capture manager has as many slots as the weapon's
+; Damage (TechnoClass::Init, 0x6F3F40) and a full manager takes no more (CaptureManagerClass::CanCapture, 0x471C90). Five unarmed player
+; Engineers stand within the range of an enemy tower that has a power plant, so nothing dies and no slot is freed.
+; Expected: three "mind control ENGINEER taken" lines, one per tower shot (ROF 100), and no fourth before the quit at frame 700.
+; Run: scripts/run_autotest.ps1 -Script tests/autotest/mind-control-tower-capacity.txt -Width 800 -Height 600 -Seconds 90 -Country 8 -Filter "mind control|Exception"
+30 command CenterBase
+35 reveal
+40 enemy NAPOWR 72 40
+41 enemy YAPSYT 64 36
+50 own ENGINEER 64 41
+51 own ENGINEER 66 41
+52 own ENGINEER 62 41
+53 own ENGINEER 60 41
+54 own ENGINEER 68 41
+700 quit

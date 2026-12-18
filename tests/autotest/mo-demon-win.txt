@@ -1,0 +1,940 @@
+; Mental Omega Allied Special Op: Digital Demon (ADEMON): three Kanegawa assemblies (tags 127, 283, 339 at 100,32 / 67,137 / 109,181) are infiltrated by a scientist (SSRV, Europeans, a spy) and each holds a wave-defence extraction (A and C 180 s timers, B a short one); once all three are out (locals 1, 3, 5 -> 450 -> 452 -> 454 -> 561) the final objective starts: the scientist (595), the tech truck AMWB (604), the Hailstorm VCARR (606) and Norio ARMR (582) must reach the exit cells on the east edge and the Shinbot must be destroyed (536, local 15), then 610 -> 612 -> ... -> 622 Mission Accomplished.
+; Forced: the scientist the map sends walks the 100 cells alone and stalled at 36,94 in a probe, so a scientist is placed next to each assembly with houseunit and sent in with spy; Chinese, Traitor1 and Traitor2 units that are visible are killed every 100 frames and the scientist, truck, Hailstorm and Norio are shielded so the waves cannot end the mission; SHINBOT is killed with kill; the escapees are moved to the exits with move (their houses are PlayerControl).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent104 -Script tests/autotest/mo-demon-win.txt -Mods MentalOmega -Map ADEMON.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+1 triggerlog 1
+2600 kill SSRV
+2610 houseunit SSRV@#1 99 34
+2640 spy SSRV 100 32
+2640 forceshield SSRV 220
+2640 forceshield AMWB 220
+2640 forceshield VCARR 220
+2640 forceshield ARMR 220
+2640 killhouse Chinese 3
+2640 killhouse Traitor1 3
+2640 killhouse Traitor2 3
+2740 killhouse Chinese 3
+2740 killhouse Traitor1 3
+2740 killhouse Traitor2 3
+2760 spy SSRV 100 32
+2840 forceshield SSRV 220
+2840 forceshield AMWB 220
+2840 forceshield VCARR 220
+2840 forceshield ARMR 220
+2840 killhouse Chinese 3
+2840 killhouse Traitor1 3
+2840 killhouse Traitor2 3
+2880 spy SSRV 100 32
+2940 killhouse Chinese 3
+2940 killhouse Traitor1 3
+2940 killhouse Traitor2 3
+3000 spy SSRV 100 32
+3040 forceshield SSRV 220
+3040 forceshield AMWB 220
+3040 forceshield VCARR 220
+3040 forceshield ARMR 220
+3040 killhouse Chinese 3
+3040 killhouse Traitor1 3
+3040 killhouse Traitor2 3
+3120 spy SSRV 100 32
+3140 killhouse Chinese 3
+3140 killhouse Traitor1 3
+3140 killhouse Traitor2 3
+3240 spy SSRV 100 32
+3240 forceshield SSRV 220
+3240 forceshield AMWB 220
+3240 forceshield VCARR 220
+3240 forceshield ARMR 220
+3240 killhouse Chinese 3
+3240 killhouse Traitor1 3
+3240 killhouse Traitor2 3
+3340 killhouse Chinese 3
+3340 killhouse Traitor1 3
+3340 killhouse Traitor2 3
+3360 spy SSRV 100 32
+3440 forceshield SSRV 220
+3440 forceshield AMWB 220
+3440 forceshield VCARR 220
+3440 forceshield ARMR 220
+3440 killhouse Chinese 3
+3440 killhouse Traitor1 3
+3440 killhouse Traitor2 3
+3480 spy SSRV 100 32
+3540 killhouse Chinese 3
+3540 killhouse Traitor1 3
+3540 killhouse Traitor2 3
+3600 spy SSRV 100 32
+3640 forceshield SSRV 220
+3640 forceshield AMWB 220
+3640 forceshield VCARR 220
+3640 forceshield ARMR 220
+3640 killhouse Chinese 3
+3640 killhouse Traitor1 3
+3640 killhouse Traitor2 3
+3720 spy SSRV 100 32
+3740 killhouse Chinese 3
+3740 killhouse Traitor1 3
+3740 killhouse Traitor2 3
+3840 forceshield SSRV 220
+3840 forceshield AMWB 220
+3840 forceshield VCARR 220
+3840 forceshield ARMR 220
+3840 killhouse Chinese 3
+3840 killhouse Traitor1 3
+3840 killhouse Traitor2 3
+3940 killhouse Chinese 3
+3940 killhouse Traitor1 3
+3940 killhouse Traitor2 3
+4040 forceshield SSRV 220
+4040 forceshield AMWB 220
+4040 forceshield VCARR 220
+4040 forceshield ARMR 220
+4040 killhouse Chinese 3
+4040 killhouse Traitor1 3
+4040 killhouse Traitor2 3
+4140 killhouse Chinese 3
+4140 killhouse Traitor1 3
+4140 killhouse Traitor2 3
+4240 forceshield SSRV 220
+4240 forceshield AMWB 220
+4240 forceshield VCARR 220
+4240 forceshield ARMR 220
+4240 killhouse Chinese 3
+4240 killhouse Traitor1 3
+4240 killhouse Traitor2 3
+4340 killhouse Chinese 3
+4340 killhouse Traitor1 3
+4340 killhouse Traitor2 3
+4440 forceshield SSRV 220
+4440 forceshield AMWB 220
+4440 forceshield VCARR 220
+4440 forceshield ARMR 220
+4440 killhouse Chinese 3
+4440 killhouse Traitor1 3
+4440 killhouse Traitor2 3
+4540 killhouse Chinese 3
+4540 killhouse Traitor1 3
+4540 killhouse Traitor2 3
+4640 forceshield SSRV 220
+4640 forceshield AMWB 220
+4640 forceshield VCARR 220
+4640 forceshield ARMR 220
+4640 killhouse Chinese 3
+4640 killhouse Traitor1 3
+4640 killhouse Traitor2 3
+4740 killhouse Chinese 3
+4740 killhouse Traitor1 3
+4740 killhouse Traitor2 3
+4840 forceshield SSRV 220
+4840 forceshield AMWB 220
+4840 forceshield VCARR 220
+4840 forceshield ARMR 220
+4840 killhouse Chinese 3
+4840 killhouse Traitor1 3
+4840 killhouse Traitor2 3
+4940 killhouse Chinese 3
+4940 killhouse Traitor1 3
+4940 killhouse Traitor2 3
+5040 forceshield SSRV 220
+5040 forceshield AMWB 220
+5040 forceshield VCARR 220
+5040 forceshield ARMR 220
+5040 killhouse Chinese 3
+5040 killhouse Traitor1 3
+5040 killhouse Traitor2 3
+5140 killhouse Chinese 3
+5140 killhouse Traitor1 3
+5140 killhouse Traitor2 3
+5240 forceshield SSRV 220
+5240 forceshield AMWB 220
+5240 forceshield VCARR 220
+5240 forceshield ARMR 220
+5240 killhouse Chinese 3
+5240 killhouse Traitor1 3
+5240 killhouse Traitor2 3
+5340 killhouse Chinese 3
+5340 killhouse Traitor1 3
+5340 killhouse Traitor2 3
+5440 forceshield SSRV 220
+5440 forceshield AMWB 220
+5440 forceshield VCARR 220
+5440 forceshield ARMR 220
+5440 killhouse Chinese 3
+5440 killhouse Traitor1 3
+5440 killhouse Traitor2 3
+5540 killhouse Chinese 3
+5540 killhouse Traitor1 3
+5540 killhouse Traitor2 3
+5600 houseunit SSRV@#1 68 140
+5630 spy SSRV 67 137
+5640 forceshield SSRV 220
+5640 forceshield AMWB 220
+5640 forceshield VCARR 220
+5640 forceshield ARMR 220
+5640 killhouse Chinese 3
+5640 killhouse Traitor1 3
+5640 killhouse Traitor2 3
+5740 killhouse Chinese 3
+5740 killhouse Traitor1 3
+5740 killhouse Traitor2 3
+5750 spy SSRV 67 137
+5840 forceshield SSRV 220
+5840 forceshield AMWB 220
+5840 forceshield VCARR 220
+5840 forceshield ARMR 220
+5840 killhouse Chinese 3
+5840 killhouse Traitor1 3
+5840 killhouse Traitor2 3
+5870 spy SSRV 67 137
+5940 killhouse Chinese 3
+5940 killhouse Traitor1 3
+5940 killhouse Traitor2 3
+5990 spy SSRV 67 137
+6040 forceshield SSRV 220
+6040 forceshield AMWB 220
+6040 forceshield VCARR 220
+6040 forceshield ARMR 220
+6040 killhouse Chinese 3
+6040 killhouse Traitor1 3
+6040 killhouse Traitor2 3
+6110 spy SSRV 67 137
+6140 killhouse Chinese 3
+6140 killhouse Traitor1 3
+6140 killhouse Traitor2 3
+6230 spy SSRV 67 137
+6240 forceshield SSRV 220
+6240 forceshield AMWB 220
+6240 forceshield VCARR 220
+6240 forceshield ARMR 220
+6240 killhouse Chinese 3
+6240 killhouse Traitor1 3
+6240 killhouse Traitor2 3
+6340 killhouse Chinese 3
+6340 killhouse Traitor1 3
+6340 killhouse Traitor2 3
+6350 spy SSRV 67 137
+6440 forceshield SSRV 220
+6440 forceshield AMWB 220
+6440 forceshield VCARR 220
+6440 forceshield ARMR 220
+6440 killhouse Chinese 3
+6440 killhouse Traitor1 3
+6440 killhouse Traitor2 3
+6470 spy SSRV 67 137
+6540 killhouse Chinese 3
+6540 killhouse Traitor1 3
+6540 killhouse Traitor2 3
+6590 spy SSRV 67 137
+6640 forceshield SSRV 220
+6640 forceshield AMWB 220
+6640 forceshield VCARR 220
+6640 forceshield ARMR 220
+6640 killhouse Chinese 3
+6640 killhouse Traitor1 3
+6640 killhouse Traitor2 3
+6710 spy SSRV 67 137
+6740 killhouse Chinese 3
+6740 killhouse Traitor1 3
+6740 killhouse Traitor2 3
+6840 forceshield SSRV 220
+6840 forceshield AMWB 220
+6840 forceshield VCARR 220
+6840 forceshield ARMR 220
+6840 killhouse Chinese 3
+6840 killhouse Traitor1 3
+6840 killhouse Traitor2 3
+6940 killhouse Chinese 3
+6940 killhouse Traitor1 3
+6940 killhouse Traitor2 3
+7040 forceshield SSRV 220
+7040 forceshield AMWB 220
+7040 forceshield VCARR 220
+7040 forceshield ARMR 220
+7040 killhouse Chinese 3
+7040 killhouse Traitor1 3
+7040 killhouse Traitor2 3
+7140 killhouse Chinese 3
+7140 killhouse Traitor1 3
+7140 killhouse Traitor2 3
+7240 forceshield SSRV 220
+7240 forceshield AMWB 220
+7240 forceshield VCARR 220
+7240 forceshield ARMR 220
+7240 killhouse Chinese 3
+7240 killhouse Traitor1 3
+7240 killhouse Traitor2 3
+7340 killhouse Chinese 3
+7340 killhouse Traitor1 3
+7340 killhouse Traitor2 3
+7440 forceshield SSRV 220
+7440 forceshield AMWB 220
+7440 forceshield VCARR 220
+7440 forceshield ARMR 220
+7440 killhouse Chinese 3
+7440 killhouse Traitor1 3
+7440 killhouse Traitor2 3
+7540 killhouse Chinese 3
+7540 killhouse Traitor1 3
+7540 killhouse Traitor2 3
+7640 forceshield SSRV 220
+7640 forceshield AMWB 220
+7640 forceshield VCARR 220
+7640 forceshield ARMR 220
+7640 killhouse Chinese 3
+7640 killhouse Traitor1 3
+7640 killhouse Traitor2 3
+7740 killhouse Chinese 3
+7740 killhouse Traitor1 3
+7740 killhouse Traitor2 3
+7840 forceshield SSRV 220
+7840 forceshield AMWB 220
+7840 forceshield VCARR 220
+7840 forceshield ARMR 220
+7840 killhouse Chinese 3
+7840 killhouse Traitor1 3
+7840 killhouse Traitor2 3
+7940 killhouse Chinese 3
+7940 killhouse Traitor1 3
+7940 killhouse Traitor2 3
+8040 forceshield SSRV 220
+8040 forceshield AMWB 220
+8040 forceshield VCARR 220
+8040 forceshield ARMR 220
+8040 killhouse Chinese 3
+8040 killhouse Traitor1 3
+8040 killhouse Traitor2 3
+8140 killhouse Chinese 3
+8140 killhouse Traitor1 3
+8140 killhouse Traitor2 3
+8240 forceshield SSRV 220
+8240 forceshield AMWB 220
+8240 forceshield VCARR 220
+8240 forceshield ARMR 220
+8240 killhouse Chinese 3
+8240 killhouse Traitor1 3
+8240 killhouse Traitor2 3
+8340 killhouse Chinese 3
+8340 killhouse Traitor1 3
+8340 killhouse Traitor2 3
+8440 forceshield SSRV 220
+8440 forceshield AMWB 220
+8440 forceshield VCARR 220
+8440 forceshield ARMR 220
+8440 killhouse Chinese 3
+8440 killhouse Traitor1 3
+8440 killhouse Traitor2 3
+8540 killhouse Chinese 3
+8540 killhouse Traitor1 3
+8540 killhouse Traitor2 3
+8640 forceshield SSRV 220
+8640 forceshield AMWB 220
+8640 forceshield VCARR 220
+8640 forceshield ARMR 220
+8640 killhouse Chinese 3
+8640 killhouse Traitor1 3
+8640 killhouse Traitor2 3
+8700 houseunit SSRV@#1 110 184
+8730 spy SSRV 109 181
+8740 killhouse Chinese 3
+8740 killhouse Traitor1 3
+8740 killhouse Traitor2 3
+8840 forceshield SSRV 220
+8840 forceshield AMWB 220
+8840 forceshield VCARR 220
+8840 forceshield ARMR 220
+8840 killhouse Chinese 3
+8840 killhouse Traitor1 3
+8840 killhouse Traitor2 3
+8850 spy SSRV 109 181
+8940 killhouse Chinese 3
+8940 killhouse Traitor1 3
+8940 killhouse Traitor2 3
+8970 spy SSRV 109 181
+9040 forceshield SSRV 220
+9040 forceshield AMWB 220
+9040 forceshield VCARR 220
+9040 forceshield ARMR 220
+9040 killhouse Chinese 3
+9040 killhouse Traitor1 3
+9040 killhouse Traitor2 3
+9090 spy SSRV 109 181
+9140 killhouse Chinese 3
+9140 killhouse Traitor1 3
+9140 killhouse Traitor2 3
+9210 spy SSRV 109 181
+9240 forceshield SSRV 220
+9240 forceshield AMWB 220
+9240 forceshield VCARR 220
+9240 forceshield ARMR 220
+9240 killhouse Chinese 3
+9240 killhouse Traitor1 3
+9240 killhouse Traitor2 3
+9330 spy SSRV 109 181
+9340 killhouse Chinese 3
+9340 killhouse Traitor1 3
+9340 killhouse Traitor2 3
+9440 forceshield SSRV 220
+9440 forceshield AMWB 220
+9440 forceshield VCARR 220
+9440 forceshield ARMR 220
+9440 killhouse Chinese 3
+9440 killhouse Traitor1 3
+9440 killhouse Traitor2 3
+9450 spy SSRV 109 181
+9540 killhouse Chinese 3
+9540 killhouse Traitor1 3
+9540 killhouse Traitor2 3
+9570 spy SSRV 109 181
+9640 forceshield SSRV 220
+9640 forceshield AMWB 220
+9640 forceshield VCARR 220
+9640 forceshield ARMR 220
+9640 killhouse Chinese 3
+9640 killhouse Traitor1 3
+9640 killhouse Traitor2 3
+9690 spy SSRV 109 181
+9740 killhouse Chinese 3
+9740 killhouse Traitor1 3
+9740 killhouse Traitor2 3
+9810 spy SSRV 109 181
+9840 forceshield SSRV 220
+9840 forceshield AMWB 220
+9840 forceshield VCARR 220
+9840 forceshield ARMR 220
+9840 killhouse Chinese 3
+9840 killhouse Traitor1 3
+9840 killhouse Traitor2 3
+9940 killhouse Chinese 3
+9940 killhouse Traitor1 3
+9940 killhouse Traitor2 3
+10040 forceshield SSRV 220
+10040 forceshield AMWB 220
+10040 forceshield VCARR 220
+10040 forceshield ARMR 220
+10040 killhouse Chinese 3
+10040 killhouse Traitor1 3
+10040 killhouse Traitor2 3
+10140 killhouse Chinese 3
+10140 killhouse Traitor1 3
+10140 killhouse Traitor2 3
+10240 forceshield SSRV 220
+10240 forceshield AMWB 220
+10240 forceshield VCARR 220
+10240 forceshield ARMR 220
+10240 killhouse Chinese 3
+10240 killhouse Traitor1 3
+10240 killhouse Traitor2 3
+10340 killhouse Chinese 3
+10340 killhouse Traitor1 3
+10340 killhouse Traitor2 3
+10440 forceshield SSRV 220
+10440 forceshield AMWB 220
+10440 forceshield VCARR 220
+10440 forceshield ARMR 220
+10440 killhouse Chinese 3
+10440 killhouse Traitor1 3
+10440 killhouse Traitor2 3
+10540 killhouse Chinese 3
+10540 killhouse Traitor1 3
+10540 killhouse Traitor2 3
+10640 forceshield SSRV 220
+10640 forceshield AMWB 220
+10640 forceshield VCARR 220
+10640 forceshield ARMR 220
+10640 killhouse Chinese 3
+10640 killhouse Traitor1 3
+10640 killhouse Traitor2 3
+10740 killhouse Chinese 3
+10740 killhouse Traitor1 3
+10740 killhouse Traitor2 3
+10840 forceshield SSRV 220
+10840 forceshield AMWB 220
+10840 forceshield VCARR 220
+10840 forceshield ARMR 220
+10840 killhouse Chinese 3
+10840 killhouse Traitor1 3
+10840 killhouse Traitor2 3
+10940 killhouse Chinese 3
+10940 killhouse Traitor1 3
+10940 killhouse Traitor2 3
+11040 forceshield SSRV 220
+11040 forceshield AMWB 220
+11040 forceshield VCARR 220
+11040 forceshield ARMR 220
+11040 killhouse Chinese 3
+11040 killhouse Traitor1 3
+11040 killhouse Traitor2 3
+11140 killhouse Chinese 3
+11140 killhouse Traitor1 3
+11140 killhouse Traitor2 3
+11240 forceshield SSRV 220
+11240 forceshield AMWB 220
+11240 forceshield VCARR 220
+11240 forceshield ARMR 220
+11240 killhouse Chinese 3
+11240 killhouse Traitor1 3
+11240 killhouse Traitor2 3
+11340 killhouse Chinese 3
+11340 killhouse Traitor1 3
+11340 killhouse Traitor2 3
+11440 forceshield SSRV 220
+11440 forceshield AMWB 220
+11440 forceshield VCARR 220
+11440 forceshield ARMR 220
+11440 killhouse Chinese 3
+11440 killhouse Traitor1 3
+11440 killhouse Traitor2 3
+11540 killhouse Chinese 3
+11540 killhouse Traitor1 3
+11540 killhouse Traitor2 3
+11640 forceshield SSRV 220
+11640 forceshield AMWB 220
+11640 forceshield VCARR 220
+11640 forceshield ARMR 220
+11640 killhouse Chinese 3
+11640 killhouse Traitor1 3
+11640 killhouse Traitor2 3
+11740 killhouse Chinese 3
+11740 killhouse Traitor1 3
+11740 killhouse Traitor2 3
+11840 forceshield SSRV 220
+11840 forceshield AMWB 220
+11840 forceshield VCARR 220
+11840 forceshield ARMR 220
+11840 killhouse Chinese 3
+11840 killhouse Traitor1 3
+11840 killhouse Traitor2 3
+11940 killhouse Chinese 3
+11940 killhouse Traitor1 3
+11940 killhouse Traitor2 3
+12040 forceshield SSRV 220
+12040 forceshield AMWB 220
+12040 forceshield VCARR 220
+12040 forceshield ARMR 220
+12040 killhouse Chinese 3
+12040 killhouse Traitor1 3
+12040 killhouse Traitor2 3
+12140 killhouse Chinese 3
+12140 killhouse Traitor1 3
+12140 killhouse Traitor2 3
+12240 forceshield SSRV 220
+12240 forceshield AMWB 220
+12240 forceshield VCARR 220
+12240 forceshield ARMR 220
+12240 killhouse Chinese 3
+12240 killhouse Traitor1 3
+12240 killhouse Traitor2 3
+12340 killhouse Chinese 3
+12340 killhouse Traitor1 3
+12340 killhouse Traitor2 3
+12440 forceshield SSRV 220
+12440 forceshield AMWB 220
+12440 forceshield VCARR 220
+12440 forceshield ARMR 220
+12440 killhouse Chinese 3
+12440 killhouse Traitor1 3
+12440 killhouse Traitor2 3
+12540 killhouse Chinese 3
+12540 killhouse Traitor1 3
+12540 killhouse Traitor2 3
+12640 forceshield SSRV 220
+12640 forceshield AMWB 220
+12640 forceshield VCARR 220
+12640 forceshield ARMR 220
+12640 killhouse Chinese 3
+12640 killhouse Traitor1 3
+12640 killhouse Traitor2 3
+12740 killhouse Chinese 3
+12740 killhouse Traitor1 3
+12740 killhouse Traitor2 3
+12840 forceshield SSRV 220
+12840 forceshield AMWB 220
+12840 forceshield VCARR 220
+12840 forceshield ARMR 220
+12840 killhouse Chinese 3
+12840 killhouse Traitor1 3
+12840 killhouse Traitor2 3
+12900 kill SHINBOT
+12940 killhouse Chinese 3
+12940 killhouse Traitor1 3
+12940 killhouse Traitor2 3
+13000 move SSRV 209 130
+13000 move AMWB 209 130
+13000 move VCARR 209 130
+13000 move ARMR 214 118
+13040 forceshield SSRV 220
+13040 forceshield AMWB 220
+13040 forceshield VCARR 220
+13040 forceshield ARMR 220
+13040 killhouse Chinese 3
+13040 killhouse Traitor1 3
+13040 killhouse Traitor2 3
+13140 killhouse Chinese 3
+13140 killhouse Traitor1 3
+13140 killhouse Traitor2 3
+13240 forceshield SSRV 220
+13240 forceshield AMWB 220
+13240 forceshield VCARR 220
+13240 forceshield ARMR 220
+13240 killhouse Chinese 3
+13240 killhouse Traitor1 3
+13240 killhouse Traitor2 3
+13300 move SSRV 209 130
+13300 move AMWB 209 130
+13300 move VCARR 209 130
+13300 move ARMR 214 118
+13340 killhouse Chinese 3
+13340 killhouse Traitor1 3
+13340 killhouse Traitor2 3
+13440 forceshield SSRV 220
+13440 forceshield AMWB 220
+13440 forceshield VCARR 220
+13440 forceshield ARMR 220
+13440 killhouse Chinese 3
+13440 killhouse Traitor1 3
+13440 killhouse Traitor2 3
+13540 killhouse Chinese 3
+13540 killhouse Traitor1 3
+13540 killhouse Traitor2 3
+13600 move SSRV 209 130
+13600 move AMWB 209 130
+13600 move VCARR 209 130
+13600 move ARMR 214 118
+13640 forceshield SSRV 220
+13640 forceshield AMWB 220
+13640 forceshield VCARR 220
+13640 forceshield ARMR 220
+13640 killhouse Chinese 3
+13640 killhouse Traitor1 3
+13640 killhouse Traitor2 3
+13740 killhouse Chinese 3
+13740 killhouse Traitor1 3
+13740 killhouse Traitor2 3
+13840 forceshield SSRV 220
+13840 forceshield AMWB 220
+13840 forceshield VCARR 220
+13840 forceshield ARMR 220
+13840 killhouse Chinese 3
+13840 killhouse Traitor1 3
+13840 killhouse Traitor2 3
+13900 move SSRV 209 130
+13900 move AMWB 209 130
+13900 move VCARR 209 130
+13900 move ARMR 214 118
+13940 killhouse Chinese 3
+13940 killhouse Traitor1 3
+13940 killhouse Traitor2 3
+14040 forceshield SSRV 220
+14040 forceshield AMWB 220
+14040 forceshield VCARR 220
+14040 forceshield ARMR 220
+14040 killhouse Chinese 3
+14040 killhouse Traitor1 3
+14040 killhouse Traitor2 3
+14140 killhouse Chinese 3
+14140 killhouse Traitor1 3
+14140 killhouse Traitor2 3
+14200 move SSRV 209 130
+14200 move AMWB 209 130
+14200 move VCARR 209 130
+14200 move ARMR 214 118
+14240 forceshield SSRV 220
+14240 forceshield AMWB 220
+14240 forceshield VCARR 220
+14240 forceshield ARMR 220
+14240 killhouse Chinese 3
+14240 killhouse Traitor1 3
+14240 killhouse Traitor2 3
+14340 killhouse Chinese 3
+14340 killhouse Traitor1 3
+14340 killhouse Traitor2 3
+14440 forceshield SSRV 220
+14440 forceshield AMWB 220
+14440 forceshield VCARR 220
+14440 forceshield ARMR 220
+14440 killhouse Chinese 3
+14440 killhouse Traitor1 3
+14440 killhouse Traitor2 3
+14500 move SSRV 209 130
+14500 move AMWB 209 130
+14500 move VCARR 209 130
+14500 move ARMR 214 118
+14540 killhouse Chinese 3
+14540 killhouse Traitor1 3
+14540 killhouse Traitor2 3
+14640 forceshield SSRV 220
+14640 forceshield AMWB 220
+14640 forceshield VCARR 220
+14640 forceshield ARMR 220
+14640 killhouse Chinese 3
+14640 killhouse Traitor1 3
+14640 killhouse Traitor2 3
+14740 killhouse Chinese 3
+14740 killhouse Traitor1 3
+14740 killhouse Traitor2 3
+14800 move SSRV 209 130
+14800 move AMWB 209 130
+14800 move VCARR 209 130
+14800 move ARMR 214 118
+14840 forceshield SSRV 220
+14840 forceshield AMWB 220
+14840 forceshield VCARR 220
+14840 forceshield ARMR 220
+14840 killhouse Chinese 3
+14840 killhouse Traitor1 3
+14840 killhouse Traitor2 3
+14940 killhouse Chinese 3
+14940 killhouse Traitor1 3
+14940 killhouse Traitor2 3
+15040 forceshield SSRV 220
+15040 forceshield AMWB 220
+15040 forceshield VCARR 220
+15040 forceshield ARMR 220
+15040 killhouse Chinese 3
+15040 killhouse Traitor1 3
+15040 killhouse Traitor2 3
+15100 move SSRV 209 130
+15100 move AMWB 209 130
+15100 move VCARR 209 130
+15100 move ARMR 214 118
+15140 killhouse Chinese 3
+15140 killhouse Traitor1 3
+15140 killhouse Traitor2 3
+15240 forceshield SSRV 220
+15240 forceshield AMWB 220
+15240 forceshield VCARR 220
+15240 forceshield ARMR 220
+15240 killhouse Chinese 3
+15240 killhouse Traitor1 3
+15240 killhouse Traitor2 3
+15340 killhouse Chinese 3
+15340 killhouse Traitor1 3
+15340 killhouse Traitor2 3
+15400 move SSRV 209 130
+15400 move AMWB 209 130
+15400 move VCARR 209 130
+15400 move ARMR 214 118
+15440 forceshield SSRV 220
+15440 forceshield AMWB 220
+15440 forceshield VCARR 220
+15440 forceshield ARMR 220
+15440 killhouse Chinese 3
+15440 killhouse Traitor1 3
+15440 killhouse Traitor2 3
+15540 killhouse Chinese 3
+15540 killhouse Traitor1 3
+15540 killhouse Traitor2 3
+15640 forceshield SSRV 220
+15640 forceshield AMWB 220
+15640 forceshield VCARR 220
+15640 forceshield ARMR 220
+15640 killhouse Chinese 3
+15640 killhouse Traitor1 3
+15640 killhouse Traitor2 3
+15700 move SSRV 209 130
+15700 move AMWB 209 130
+15700 move VCARR 209 130
+15700 move ARMR 214 118
+15740 killhouse Chinese 3
+15740 killhouse Traitor1 3
+15740 killhouse Traitor2 3
+15840 forceshield SSRV 220
+15840 forceshield AMWB 220
+15840 forceshield VCARR 220
+15840 forceshield ARMR 220
+15840 killhouse Chinese 3
+15840 killhouse Traitor1 3
+15840 killhouse Traitor2 3
+15940 killhouse Chinese 3
+15940 killhouse Traitor1 3
+15940 killhouse Traitor2 3
+16000 move SSRV 209 130
+16000 move AMWB 209 130
+16000 move VCARR 209 130
+16000 move ARMR 214 118
+16040 forceshield SSRV 220
+16040 forceshield AMWB 220
+16040 forceshield VCARR 220
+16040 forceshield ARMR 220
+16040 killhouse Chinese 3
+16040 killhouse Traitor1 3
+16040 killhouse Traitor2 3
+16140 killhouse Chinese 3
+16140 killhouse Traitor1 3
+16140 killhouse Traitor2 3
+16240 forceshield SSRV 220
+16240 forceshield AMWB 220
+16240 forceshield VCARR 220
+16240 forceshield ARMR 220
+16240 killhouse Chinese 3
+16240 killhouse Traitor1 3
+16240 killhouse Traitor2 3
+16300 move SSRV 209 130
+16300 move AMWB 209 130
+16300 move VCARR 209 130
+16300 move ARMR 214 118
+16340 killhouse Chinese 3
+16340 killhouse Traitor1 3
+16340 killhouse Traitor2 3
+16440 forceshield SSRV 220
+16440 forceshield AMWB 220
+16440 forceshield VCARR 220
+16440 forceshield ARMR 220
+16440 killhouse Chinese 3
+16440 killhouse Traitor1 3
+16440 killhouse Traitor2 3
+16540 killhouse Chinese 3
+16540 killhouse Traitor1 3
+16540 killhouse Traitor2 3
+16600 move SSRV 209 130
+16600 move AMWB 209 130
+16600 move VCARR 209 130
+16600 move ARMR 214 118
+16640 forceshield SSRV 220
+16640 forceshield AMWB 220
+16640 forceshield VCARR 220
+16640 forceshield ARMR 220
+16640 killhouse Chinese 3
+16640 killhouse Traitor1 3
+16640 killhouse Traitor2 3
+16740 killhouse Chinese 3
+16740 killhouse Traitor1 3
+16740 killhouse Traitor2 3
+16840 forceshield SSRV 220
+16840 forceshield AMWB 220
+16840 forceshield VCARR 220
+16840 forceshield ARMR 220
+16840 killhouse Chinese 3
+16840 killhouse Traitor1 3
+16840 killhouse Traitor2 3
+16900 move SSRV 209 130
+16900 move AMWB 209 130
+16900 move VCARR 209 130
+16900 move ARMR 214 118
+16940 killhouse Chinese 3
+16940 killhouse Traitor1 3
+16940 killhouse Traitor2 3
+17040 forceshield SSRV 220
+17040 forceshield AMWB 220
+17040 forceshield VCARR 220
+17040 forceshield ARMR 220
+17040 killhouse Chinese 3
+17040 killhouse Traitor1 3
+17040 killhouse Traitor2 3
+17140 killhouse Chinese 3
+17140 killhouse Traitor1 3
+17140 killhouse Traitor2 3
+17200 move SSRV 209 130
+17200 move AMWB 209 130
+17200 move VCARR 209 130
+17200 move ARMR 214 118
+17240 forceshield SSRV 220
+17240 forceshield AMWB 220
+17240 forceshield VCARR 220
+17240 forceshield ARMR 220
+17240 killhouse Chinese 3
+17240 killhouse Traitor1 3
+17240 killhouse Traitor2 3
+17340 killhouse Chinese 3
+17340 killhouse Traitor1 3
+17340 killhouse Traitor2 3
+17440 forceshield SSRV 220
+17440 forceshield AMWB 220
+17440 forceshield VCARR 220
+17440 forceshield ARMR 220
+17440 killhouse Chinese 3
+17440 killhouse Traitor1 3
+17440 killhouse Traitor2 3
+17500 move SSRV 209 130
+17500 move AMWB 209 130
+17500 move VCARR 209 130
+17500 move ARMR 214 118
+17540 killhouse Chinese 3
+17540 killhouse Traitor1 3
+17540 killhouse Traitor2 3
+17640 forceshield SSRV 220
+17640 forceshield AMWB 220
+17640 forceshield VCARR 220
+17640 forceshield ARMR 220
+17640 killhouse Chinese 3
+17640 killhouse Traitor1 3
+17640 killhouse Traitor2 3
+17740 killhouse Chinese 3
+17740 killhouse Traitor1 3
+17740 killhouse Traitor2 3
+17800 move SSRV 209 130
+17800 move AMWB 209 130
+17800 move VCARR 209 130
+17800 move ARMR 214 118
+17840 forceshield SSRV 220
+17840 forceshield AMWB 220
+17840 forceshield VCARR 220
+17840 forceshield ARMR 220
+17840 killhouse Chinese 3
+17840 killhouse Traitor1 3
+17840 killhouse Traitor2 3
+17940 killhouse Chinese 3
+17940 killhouse Traitor1 3
+17940 killhouse Traitor2 3
+18040 forceshield SSRV 220
+18040 forceshield AMWB 220
+18040 forceshield VCARR 220
+18040 forceshield ARMR 220
+18040 killhouse Chinese 3
+18040 killhouse Traitor1 3
+18040 killhouse Traitor2 3
+18100 move SSRV 209 130
+18100 move AMWB 209 130
+18100 move VCARR 209 130
+18100 move ARMR 214 118
+18140 killhouse Chinese 3
+18140 killhouse Traitor1 3
+18140 killhouse Traitor2 3
+18240 forceshield SSRV 220
+18240 forceshield AMWB 220
+18240 forceshield VCARR 220
+18240 forceshield ARMR 220
+18240 killhouse Chinese 3
+18240 killhouse Traitor1 3
+18240 killhouse Traitor2 3
+18340 killhouse Chinese 3
+18340 killhouse Traitor1 3
+18340 killhouse Traitor2 3
+18400 move SSRV 209 130
+18400 move AMWB 209 130
+18400 move VCARR 209 130
+18400 move ARMR 214 118
+18440 forceshield SSRV 220
+18440 forceshield AMWB 220
+18440 forceshield VCARR 220
+18440 forceshield ARMR 220
+18440 killhouse Chinese 3
+18440 killhouse Traitor1 3
+18440 killhouse Traitor2 3
+18540 killhouse Chinese 3
+18540 killhouse Traitor1 3
+18540 killhouse Traitor2 3
+18640 forceshield SSRV 220
+18640 forceshield AMWB 220
+18640 forceshield VCARR 220
+18640 forceshield ARMR 220
+18640 killhouse Chinese 3
+18640 killhouse Traitor1 3
+18640 killhouse Traitor2 3
+18700 move SSRV 209 130
+18700 move AMWB 209 130
+18700 move VCARR 209 130
+18700 move ARMR 214 118
+18740 killhouse Chinese 3
+18740 killhouse Traitor1 3
+18740 killhouse Traitor2 3
+18840 forceshield SSRV 220
+18840 forceshield AMWB 220
+18840 forceshield VCARR 220
+18840 forceshield ARMR 220
+18840 killhouse Chinese 3
+18840 killhouse Traitor1 3
+18840 killhouse Traitor2 3
+18940 killhouse Chinese 3
+18940 killhouse Traitor1 3
+18940 killhouse Traitor2 3
+19000 quit

@@ -932,6 +932,9 @@
 #define TXT_REPORT_KIND_CRASH           4561
 #define TXT_REPORT_KIND_HANG            4562
 #define TXT_REPORT_KIND_DESYNC          4563
+#define TXT_REPORT_SAVE                 4564
+#define TXT_REPORT_SAVED                4565
+#define TXT_REPORT_SAVE_FAILED          4566
 #define IDC_LADDER_TYPE                 1043
 #define IDC_LADDER_LOCATION             1044
 #define IDC_FINDGAME_LOCATION           1046

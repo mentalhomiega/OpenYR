@@ -190,8 +190,8 @@ bool Lobby_Offered(void)
 
 std::string Lobby_Signature_Text(LobbyDeclarationsClass const & lobby)
 {
-	char text[16];
-	std::snprintf(text, sizeof(text), "%08x", lobby.Signature());
+	char text[48];
+	std::snprintf(text, sizeof(text), "%s", lobby.Declared_Text().c_str());
 	return(text);
 }
 
@@ -210,8 +210,31 @@ void Add_Lobby_Options(std::map<std::string, std::string> & options)
 	}
 	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
 	options[CNCNET_OPTION_LOBBY_MODE] = HostLobbyChoice.Mode;
-	options[CNCNET_OPTION_LOBBY_VALUES] = lobby.Choice_Digits(HostLobbyChoice);
+	options[CNCNET_OPTION_LOBBY_CHOICE] = lobby.Choice_Tokens(HostLobbyChoice);
 	options[CNCNET_OPTION_LOBBY_SIGNATURE] = Lobby_Signature_Text(lobby);
+}
+
+
+// The host's lobby choice in the room's options, read against this machine's declarations: by name, or, from a host
+// that sends the earlier digits, by position when both declare the same files. Empty when read, or why not.
+std::string Read_Lobby_Choice(std::map<std::string, std::string> const & options, LobbyDeclarationsClass const & lobby, LobbyChoiceType & choice)
+{
+	choice = LobbyChoiceType();
+	auto const mode = options.find(CNCNET_OPTION_LOBBY_MODE);
+	auto const names = options.find(CNCNET_OPTION_LOBBY_CHOICE);
+	if (mode == options.end()) {
+		return(std::string());
+	}
+	if (names != options.end()) {
+		return(lobby.Choice_From_Tokens(mode->second, names->second, choice));
+	}
+	auto const signature = options.find(CNCNET_OPTION_LOBBY_SIGNATURE);
+	auto const values = options.find(CNCNET_OPTION_LOBBY_VALUES);
+	if (signature == options.end() || signature->second.substr(0, 8) != Lobby_Signature_Text(lobby).substr(0, 8)
+		|| values == options.end() || !lobby.Choice_From_Digits(mode->second, values->second, choice)) {
+		return("Your game mode and option files differ from the host's. Install the same mod files as the host.");
+	}
+	return(std::string());
 }
 
 
@@ -224,15 +247,16 @@ std::string Lobby_Problem(std::map<std::string, std::string> const & options)
 		return(std::string());
 	}
 	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
-	auto const signature = options.find(CNCNET_OPTION_LOBBY_SIGNATURE);
-	auto const values = options.find(CNCNET_OPTION_LOBBY_VALUES);
 	LobbyChoiceType choice;
 	if (lobby.Is_Empty()) {
 		return("The host plays game modes (" + mode->second + ") that your copy of the mod does not declare. Install the host's mod files.");
 	}
-	if (signature == options.end() || signature->second != Lobby_Signature_Text(lobby)
-		|| values == options.end() || !lobby.Choice_From_Digits(mode->second, values->second, choice)) {
-		return("Your game mode and option files differ from the host's. Install the same mod files as the host.");
+	std::string const problem = Read_Lobby_Choice(options, lobby, choice);
+	if (!problem.empty()) {
+		auto const host = options.find(CNCNET_OPTION_LOBBY_SIGNATURE);
+		DebugString("[CnCNet] Lobby files: the host declares %s, this machine %s; %s\n", host == options.end() ? "nothing" : host->second.c_str(),
+			lobby.Declared_Text().c_str(), problem.c_str());
+		return(problem);
 	}
 	int const place = lobby.Find_Mode(choice.Mode);
 	if (!lobby.Mode_Is_Playable(place)) {
@@ -276,10 +300,9 @@ CnCNetLobbyLaunchType Lobby_Launch(std::map<std::string, std::string> const & op
 	CnCNetLobbyLaunchType launch;
 	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
 	auto const mode = options.find(CNCNET_OPTION_LOBBY_MODE);
-	auto const values = options.find(CNCNET_OPTION_LOBBY_VALUES);
 	auto const map = options.find(CNCNET_OPTION_MAP);
 	LobbyChoiceType choice;
-	if (mode == options.end() || values == options.end() || map == options.end() || !lobby.Choice_From_Digits(mode->second, values->second, choice)) {
+	if (mode == options.end() || map == options.end() || !Read_Lobby_Choice(options, lobby, choice).empty()) {
 		return(launch);
 	}
 	launch.Keys.emplace_back("UIGameMode", choice.Mode);
@@ -610,7 +633,7 @@ void CnCNetRoomServiceClass::Take_Options(std::map<std::string, std::string> con
 	GuestLobby = LobbyChoiceType();
 	LobbyProblem = Lobby_Problem(values);
 	if (values.find(CNCNET_OPTION_LOBBY_MODE) != values.end() && LobbyProblem.empty()) {
-		Mod_Lobby_Network().Choice_From_Digits(values.at(CNCNET_OPTION_LOBBY_MODE), values.at(CNCNET_OPTION_LOBBY_VALUES), GuestLobby);
+		Read_Lobby_Choice(values, Mod_Lobby_Network(), GuestLobby);
 	}
 	if (GuestLobby.To_Text() != before || !LobbyProblem.empty()) {
 		DebugString("[CnCNet] The host's game mode is \"%s\", choice %s%s%s\n", GuestLobby.Mode.c_str(), GuestLobby.To_Text().c_str(),

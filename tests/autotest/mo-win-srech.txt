@@ -1,0 +1,94 @@
+; Mental Omega Soviet 06: Recharger (SRECH) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-srech.txt -Mods MentalOmega -Map SRECH.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Expected: game over: won from [WIN]/End (frame 1440 when written); forced: CAPARS01 and every European and US object destroyed, repeated until the objectives arm
+; forced-win script for SRECH, generated from the trigger chain
+1 triggerlog 1
+1 detaillog 0
+1 waittrigger 01000015 4000
+;; r0 01000074 destroy CAPARS01
+10 kill CAPARS01
+;; r0 01000115 destroy house Europeans
+40 killhouse Europeans 0
+;; r0 01000115 destroy house UnitedStates
+70 killhouse UnitedStates 0
+
+300 kill CAPARS01
+
+330 killhouse Europeans 0
+
+360 killhouse UnitedStates 0
+
+590 kill CAPARS01
+
+620 killhouse Europeans 0
+
+650 killhouse UnitedStates 0
+
+880 kill CAPARS01
+
+910 killhouse Europeans 0
+
+940 killhouse UnitedStates 0
+
+1170 kill CAPARS01
+
+1200 killhouse Europeans 0
+
+1230 killhouse UnitedStates 0
+
+1460 kill CAPARS01
+
+1490 killhouse Europeans 0
+
+1520 killhouse UnitedStates 0
+
+1750 kill CAPARS01
+
+1780 killhouse Europeans 0
+
+1810 killhouse UnitedStates 0
+
+2040 kill CAPARS01
+
+2070 killhouse Europeans 0
+
+2100 killhouse UnitedStates 0
+
+2330 kill CAPARS01
+
+2360 killhouse Europeans 0
+
+2390 killhouse UnitedStates 0
+
+2620 kill CAPARS01
+
+2650 killhouse Europeans 0
+
+2680 killhouse UnitedStates 0
+
+2910 kill CAPARS01
+
+2940 killhouse Europeans 0
+
+2970 killhouse UnitedStates 0
+
+3200 kill CAPARS01
+
+3230 killhouse Europeans 0
+
+3260 killhouse UnitedStates 0
+
+3490 kill CAPARS01
+
+3520 killhouse Europeans 0
+
+3550 killhouse UnitedStates 0
+
+3780 kill CAPARS01
+
+3810 killhouse Europeans 0
+
+3840 killhouse UnitedStates 0
+4070 waittrigger 01000117 1500
+300 quit

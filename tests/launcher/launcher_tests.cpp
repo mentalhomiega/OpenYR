@@ -677,6 +677,124 @@ void Test_Dll_Search(void)
 }
 
 
+void Test_Net_Failures(void)
+{
+	using launcher::NetFailureType;
+	using launcher::NetStepType;
+
+	NetFailureType timeout;
+	timeout.Host = L"release-assets.githubusercontent.com";
+	timeout.Item = L"OpenYR-beta36.2-Setup.exe";
+	timeout.Step = NetStepType::Answer;
+	timeout.Code = 12002;
+	std::wstring const text = launcher::Describe_Net_Failure(timeout);
+	Check(text.find(L"release-assets.githubusercontent.com") != std::wstring::npos && text.find(L"timed out") != std::wstring::npos && text.find(L"OpenYR-beta36.2-Setup.exe") != std::wstring::npos,
+		"a timeout names the host that failed, the file and the cause");
+	Check(text.find(L"No answer") == std::wstring::npos, "the old catch-all wording is gone");
+	std::wstring const detail = launcher::Net_Failure_Detail(timeout);
+	Check(detail.find(L"waiting for the answer") != std::wstring::npos && detail.find(L"12002") != std::wstring::npos, "the log line has the step and the WinHTTP code");
+
+	Check(launcher::Net_Error_Text(12007).find(L"DNS") != std::wstring::npos, "12007 reads as a name that was not found");
+	Check(launcher::Net_Error_Text(12031) == L"the connection was dropped" || launcher::Net_Error_Text(12031).find(L"error 12031") != std::wstring::npos, "12031 has a reading");
+	Check(launcher::Net_Error_Text(12157).find(L"TLS") != std::wstring::npos, "12157 reads as a TLS failure");
+	Check(launcher::Net_Error_Text(12178).find(L"proxy") != std::wstring::npos, "12178 reads as a proxy problem");
+	Check(launcher::Net_Error_Text(99999) == L"error 99999", "an unknown code is shown as its number");
+
+	NetFailureType refused;
+	refused.Host = L"api.github.com";
+	refused.Status = 403;
+	Check(launcher::Describe_Net_Failure(refused).find(L"rate limit") != std::wstring::npos && launcher::Describe_Net_Failure(refused).find(L"403") != std::wstring::npos, "403 mentions the rate limit and the status");
+	NetFailureType cut;
+	cut.Host = L"github.com";
+	Check(launcher::Describe_Net_Failure(cut).find(L"stopped before it was complete") != std::wstring::npos, "a cut-off body says the download stopped");
+
+	// Which failures another try can fix.
+	auto const retry = [](std::uint32_t code, unsigned status) {
+		NetFailureType failure;
+		failure.Code = code;
+		failure.Status = status;
+		return launcher::Is_Retryable_Failure(failure);
+	};
+	Check(retry(12002, 0) && retry(12007, 0) && retry(12029, 0) && retry(12030, 0) && retry(12031, 0) && retry(12152, 0) && retry(0, 0), "timeouts, DNS, refused, dropped, reset and cut-off bodies are retried");
+	Check(retry(0, 502) && retry(0, 503) && retry(0, 504) && retry(0, 429) && retry(0, 408) && retry(0, 500), "busy-server statuses are retried");
+	Check(!retry(0, 403) && !retry(0, 404) && !retry(0, 401) && !retry(0, 410), "refusals and missing files are not retried");
+	Check(!retry(12037, 0) && !retry(12044, 0) && !retry(12045, 0) && !retry(12169, 0) && !retry(12005, 0), "certificate and address errors are not retried");
+	Check(launcher::MaxDownloadAttempts == 4, "a download gets four tries");
+	Check(launcher::Retry_Delay_Ms(1) == 0 && launcher::Retry_Delay_Ms(2) == 2000 && launcher::Retry_Delay_Ms(3) == 6000 && launcher::Retry_Delay_Ms(4) == 15000, "the wait grows: 2 s, 6 s, 15 s");
+}
+
+
+void Test_Resume_And_Redirects(void)
+{
+	using launcher::ResumeActionType;
+	auto const plan = [](std::uint64_t have, unsigned status, wchar_t const * range, std::uint64_t length) {
+		return launcher::Plan_Resume(have, status, range, length);
+	};
+
+	launcher::ResumeDecisionType d = plan(0, 200, L"", 5000);
+	Check(d.Action == ResumeActionType::Restart && d.Total == 5000, "a first download writes from the start and knows its size");
+	d = plan(1000, 206, L"bytes 1000-4999/5000", 4000);
+	Check(d.Action == ResumeActionType::Append && d.Total == 5000, "a range answer that starts where the part ends is appended");
+	d = plan(1000, 200, L"", 5000);
+	Check(d.Action == ResumeActionType::Restart && d.Total == 5000, "a server that ignores the range sends the whole file, which restarts it");
+	d = plan(1000, 206, L"bytes 2000-4999/5000", 3000);
+	Check(d.Action == ResumeActionType::Discard, "a range that starts elsewhere is refused");
+	d = plan(1000, 206, L"", 4000);
+	Check(d.Action == ResumeActionType::Discard, "a range answer without Content-Range is refused");
+	d = plan(1000, 206, L"bytes 1000-4999/6000", 4000);
+	Check(d.Action == ResumeActionType::Discard, "a body that does not reach the stated end is refused");
+	d = plan(5000, 416, L"bytes */5000", 0);
+	Check(d.Action == ResumeActionType::Complete && d.Total == 5000, "416 with the part equal to the whole file means it is complete");
+	d = plan(5000, 416, L"bytes */7000", 0);
+	Check(d.Action == ResumeActionType::Discard, "416 for another size discards the part");
+	d = plan(1000, 206, L"bytes 1000-4999/*", 4000);
+	Check(d.Action == ResumeActionType::Append && d.Total == 5000, "an unknown total is taken from the body length");
+	d = plan(1000, 404, L"", 0);
+	Check(d.Action == ResumeActionType::Discard, "any other status discards the part");
+
+	Check(launcher::Url_File_Name(L"https://github.com/mentalhomiega/OpenYR/releases/download/beta36.2/OpenYR-beta36.2-Setup.exe") == L"OpenYR-beta36.2-Setup.exe", "the file name is the end of the path");
+	Check(launcher::Url_File_Name(L"https://x.test/a/b.zip?token=1/2#top") == L"b.zip", "a query is not part of the file name");
+
+	Check(launcher::Is_Redirect_Status(302) && launcher::Is_Redirect_Status(301) && launcher::Is_Redirect_Status(307) && launcher::Is_Redirect_Status(308) && launcher::Is_Redirect_Status(303), "the redirect statuses");
+	Check(!launcher::Is_Redirect_Status(200) && !launcher::Is_Redirect_Status(304) && !launcher::Is_Redirect_Status(404), "other statuses are not redirects");
+
+	std::wstring const from = L"https://github.com/mentalhomiega/OpenYR/releases/download/beta36.2/a.exe";
+	Check(launcher::Resolve_Redirect(from, L"https://release-assets.githubusercontent.com/x/y?sig=1://2") == L"https://release-assets.githubusercontent.com/x/y?sig=1://2", "an absolute https redirect is kept");
+	Check(launcher::Resolve_Redirect(from, L"/other/path?q=http://a") == L"https://github.com/other/path?q=http://a", "a path redirect stays on the host, even with :// in its query");
+	Check(launcher::Resolve_Redirect(from, L"b.exe") == L"https://github.com/mentalhomiega/OpenYR/releases/download/beta36.2/b.exe", "a relative redirect joins the folder");
+	Check(launcher::Resolve_Redirect(from, L"//cdn.test/c.exe") == L"https://cdn.test/c.exe", "a scheme-relative redirect takes https");
+	Check(launcher::Resolve_Redirect(from, L"http://evil.test/a.exe").empty(), "a redirect to plain http is refused");
+	Check(launcher::Resolve_Redirect(from, L"ftp://evil.test/a.exe").empty() && launcher::Resolve_Redirect(from, L"").empty(), "other schemes and an empty Location are refused");
+	Check(launcher::Resolve_Redirect(from, L"C:\\Windows\\win.ini").compare(0, 19, L"https://github.com/") == 0, "a local-looking path stays a path on the sending host");
+	Check(launcher::Source_Kind(L"http://127.0.0.1:8080/a") == launcher::SourceType::Refused, "loopback http is refused unless the test switch is set");
+}
+
+
+void Test_Patch_Versus_Full(void)
+{
+	// The release lists patches from the two previous builds only, so a 35.x player has none and gets the full setup.
+	auto const asset = [](std::wstring const & name, std::uint64_t size) {
+		launcher::AssetType a;
+		a.Name = name;
+		a.Url = L"https://github.com/mentalhomiega/OpenYR/releases/download/beta36.2/" + name;
+		a.Size = size;
+		return a;
+	};
+	launcher::ReleaseType release;
+	release.Tag = L"beta36.2";
+	release.Assets = {asset(L"OpenYR-beta36.2-Setup.exe", 100000000), asset(L"OpenYR-beta36.2-Setup.exe.sha256", 90), asset(L"OpenYR-beta36.2-files.json", 40000),
+		asset(L"OpenYR-beta36.2-patch-from-beta36.1.zip", 5000000), asset(L"OpenYR-beta36.2-patch-from-beta36.zip", 9000000)};
+
+	launcher::UpdateType update = launcher::Decide_Update(L"beta36.1", release);
+	Check(update.Offer && update.UsePatch && update.DownloadBytes == 5000000, "a player one build back gets the small patch");
+	update = launcher::Decide_Update(L"beta35.2", release);
+	Check(update.Offer && !update.UsePatch && update.DownloadBytes == 100000000 && update.Setup.Name == L"OpenYR-beta36.2-Setup.exe", "a 35.x player has no patch and is offered the full setup");
+	Check(update.Reason.find(L"available") != std::wstring::npos, "that is a normal offer, not an error");
+	release.Assets[3].Size = 90000000;
+	update = launcher::Decide_Update(L"beta36.1", release);
+	Check(update.Offer && !update.UsePatch, "a patch that saves too little falls back to the full setup");
+}
+
 void Test_Text(void)
 {
 	Check(launcher::Utf8_To_Wide("caf\xC3\xA9") == L"caf\u00E9", "UTF-8 text converts to wide text");
@@ -702,6 +820,9 @@ int main()
 	Test_Update_Folder();
 	Test_Private_Folder();
 	Test_Text();
+	Test_Net_Failures();
+	Test_Resume_And_Redirects();
+	Test_Patch_Versus_Full();
 	Test_Dll_Search();
 
 	if (Failures != 0) {

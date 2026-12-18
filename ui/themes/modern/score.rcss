@@ -1,0 +1,307 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+/* The result of a match, in the modern menu style. The classic style draws the original score screen. */
+body.dlg-score #reveal
+{
+	top: 50%;
+	width: 720dp;
+}
+
+/* The battlefield, as the match left it, shows behind the panel. */
+body.dlg-score #screen-bg
+{
+	background-color: transparent;
+}
+
+body.dlg-score #screen-art
+{
+	display: none;
+}
+
+body.dlg-score #screen-shade
+{
+	background-color: #000000b0;
+	decorator: none;
+}
+
+/* The panel fits its rows. */
+body.dlg-score.rows-1 #reveal { height: 222dp; margin-top: -111dp; }
+body.dlg-score.rows-2 #reveal { height: 262dp; margin-top: -131dp; }
+body.dlg-score.rows-3 #reveal { height: 302dp; margin-top: -151dp; }
+body.dlg-score.rows-4 #reveal { height: 342dp; margin-top: -171dp; }
+body.dlg-score.rows-5 #reveal { height: 382dp; margin-top: -191dp; }
+body.dlg-score.rows-6 #reveal { height: 422dp; margin-top: -211dp; }
+body.dlg-score.rows-7 #reveal { height: 462dp; margin-top: -231dp; }
+body.dlg-score.rows-8 #reveal { height: 502dp; margin-top: -251dp; }
+body.dlg-score.rows-9 #reveal { height: 416dp; margin-top: -208dp; }
+body.dlg-score.rows-10 #reveal { height: 442dp; margin-top: -221dp; }
+body.dlg-score.rows-11 #reveal { height: 468dp; margin-top: -234dp; }
+body.dlg-score.rows-12 #reveal { height: 494dp; margin-top: -247dp; }
+body.dlg-score.rows-13 #reveal { height: 520dp; margin-top: -260dp; }
+body.dlg-score.rows-14 #reveal { height: 546dp; margin-top: -273dp; }
+body.dlg-score.rows-15 #reveal { height: 572dp; margin-top: -286dp; }
+body.dlg-score.rows-16 #reveal { height: 598dp; margin-top: -299dp; }
+
+/* More than sixteen rows scroll. */
+body.dlg-score #table
+{
+	max-height: 416dp;
+	overflow-y: auto;
+}
+
+body.dlg-score #content
+{
+	position: relative;
+	padding: 18dp 24dp 0 24dp;
+}
+
+#result
+{
+	height: 36dp;
+	line-height: 34dp;
+	font-size: 28dp;
+	font-weight: bold;
+	text-transform: uppercase;
+	letter-spacing: 3dp;
+	color: var(--t-text-hot);
+}
+
+#match
+{
+	display: flex;
+	flex-direction: row;
+	height: 24dp;
+	line-height: 20dp;
+	font-size: 14dp;
+	color: var(--t-caption);
+	border-bottom: 1dp var(--t-edge-dim);
+}
+
+#match-title, #match-game
+{
+	flex: 0 0 auto;
+	margin-right: 16dp;
+}
+
+#match-map
+{
+	flex: 1 1 0;
+	height: 20dp;
+	margin-right: 16dp;
+	overflow: hidden;
+	white-space: nowrap;
+	color: var(--t-text);
+}
+
+#match-time
+{
+	flex: 0 0 auto;
+}
+
+#heads
+{
+	display: flex;
+	flex-direction: row;
+	height: 28dp;
+	line-height: 28dp;
+	padding: 0 12dp 0 12dp;
+	font-size: 12dp;
+	font-weight: bold;
+	color: var(--t-muted);
+}
+
+#heads .col-player
+{
+	flex: 1 1 0;
+	padding-left: 44dp;
+}
+
+.row
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	box-sizing: border-box;
+	height: 38dp;
+	margin-bottom: 2dp;
+	padding: 0 12dp 0 12dp;
+	background-color: var(--t-field);
+	border-left: 3dp #00000000;
+}
+
+/* The player at this computer: a lighter row with a bar at its left. */
+.row.local
+{
+	background-color: var(--t-face-top);
+	border-left: 3dp var(--t-accent);
+}
+
+.rank
+{
+	flex: 0 0 auto;
+	width: 24dp;
+	color: var(--t-muted);
+}
+
+.row .chip
+{
+	flex: 0 0 auto;
+	width: 8dp;
+	height: 26dp;
+	margin-right: 9dp;
+	border: 1dp #000000;
+}
+
+.who
+{
+	flex: 1 1 0;
+	height: 34dp;
+	overflow: hidden;
+	white-space: nowrap;
+}
+
+.who .name
+{
+	height: 19dp;
+	line-height: 19dp;
+	font-size: 16dp;
+	color: var(--t-text);
+}
+
+.who .country
+{
+	height: 15dp;
+	line-height: 14dp;
+	font-size: 12dp;
+	color: var(--t-muted);
+}
+
+.outcome
+{
+	flex: 0 0 auto;
+	width: 78dp;
+	font-size: 13dp;
+	color: var(--t-muted);
+}
+
+.row.winner .outcome
+{
+	font-weight: bold;
+	color: var(--t-accent-strong);
+}
+
+.col-figure
+{
+	flex: 0 0 auto;
+	width: 72dp;
+	text-align: right;
+}
+
+.col-score
+{
+	flex: 0 0 auto;
+	width: 124dp;
+	text-align: right;
+}
+
+.col-score .number
+{
+	height: 20dp;
+	line-height: 20dp;
+	font-weight: bold;
+	color: var(--t-text-hot);
+}
+
+.col-score .bar
+{
+	height: 4dp;
+	margin: 3dp 0 0 24dp;
+	background-color: var(--t-track);
+}
+
+.col-score .lit
+{
+	height: 4dp;
+	background-color: var(--t-accent);
+}
+
+/* The headings stay over their columns beside the scroll bar. */
+body.scrolled #heads
+{
+	padding-right: 32dp;
+}
+
+/* Nine or more players: one line each, the country after the name. */
+body.compact .row
+{
+	height: 24dp;
+}
+
+body.compact .row .chip
+{
+	height: 16dp;
+}
+
+body.compact .who
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	height: 24dp;
+}
+
+body.compact .who .name
+{
+	flex: 0 1 auto;
+	margin-right: 10dp;
+	overflow: hidden;
+	font-size: 14dp;
+}
+
+body.compact .who .country
+{
+	flex: 0 0 auto;
+}
+
+body.compact .row .col-score
+{
+	display: flex;
+	flex-direction: row-reverse;
+	align-items: center;
+}
+
+body.compact .col-score .number
+{
+	flex: 0 0 auto;
+	width: 56dp;
+}
+
+body.compact .col-score .bar
+{
+	flex: 1 1 0;
+	margin: 0 0 0 24dp;
+}
+
+#actions
+{
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	height: 40dp;
+	margin-top: 16dp;
+}
+
+body.dlg-score #actions button
+{
+	position: static;
+	width: 200dp;
+	height: var(--btn-big);
+	margin: 0;
+}

@@ -238,6 +238,16 @@ static int Target_Frame_Rate(void)
 	return(Session.Play ? 0 : Session.DesiredFrameRate);
 }
 
+// Nanoseconds an autotest adds to every network game frame.
+static std::int64_t PacingExtra = 0;
+
+
+void Pacing_Set_Extra(double milliseconds)
+{
+	PacingExtra = std::llround(milliseconds * 1e6);
+}
+
+
 /// <summary>
 /// How long a game frame lasts, or zero for no limit. A campaign or skirmish takes it from the game speed in the
 /// network table, or with ClassicGameSpeeds from gamemd's solo table, where a campaign runs at one length.
@@ -251,7 +261,9 @@ static NetTiming::FramePeriod Target_Frame_Period(void)
 		}
 		return(NetTiming::Solo_Frame_Period(Options.GameSpeed, Session.Type == GAME_NORMAL, Options.ClassicGameSpeeds));
 	}
-	return(NetTiming::Frame_Period_For_Rate(Target_Frame_Rate()));
+	NetTiming::FramePeriod period = NetTiming::Frame_Period_For_Rate(Target_Frame_Rate());
+	period.Nanoseconds += PacingExtra * period.Frames;
+	return(period);
 }
 
 /// <summary>
@@ -377,6 +389,32 @@ static double Frame_Time_Left(void)
 }
 
 
+// The time that was left in the frame when its logic ended, over which moving objects are drawn along their move.
+static double RenderPeriod = 1.0;
+
+
+static double Render_Progress(void)
+{
+	return(std::clamp(1.0 - Frame_Time_Left() / RenderPeriod, 0.0, 1.0));
+}
+
+
+/// <summary>
+/// Draws the map while the frame waits for the other players. The frame's logic has run but the frame is not counted yet,
+/// so moving objects are drawn as far along their move as Sync_Delay goes on from.
+/// </summary>
+void Render_While_Waiting(void)
+{
+	if (Options.Render_Frame_Rate() > 0) {
+		RenderBlend = Render_Progress();
+		RenderFrameLead = 1;
+	}
+	Map.Render();
+	RenderBlend = 1.0;
+	RenderFrameLead = 0;
+}
+
+
 /// <summary>
 /// Gives the processor back until the time given on the nanosecond clock, or until the frame ends if that is sooner.
 /// Out of focus nothing is drawn, so the wait is a millisecond sleep.
@@ -444,6 +482,17 @@ void Rounding_Test_Set(char const * mode)
 	}
 	unsigned int ignored = 0;
 	_controlfp_s(&ignored, bits, _MCW_RC);
+}
+
+
+static void Render_Match_View(void)
+{
+	Update_Fogged_Objects();
+	if (!AgentBridge_Skip_Render()) {
+		std::int64_t const render_start = Monotonic_Nanoseconds();
+		Map.Render();
+		Note_Render_Cost((Monotonic_Nanoseconds() - render_start) / 1e6);
+	}
 }
 
 
@@ -578,6 +627,7 @@ bool Main_Loop(void)
 		if (Session.Type == GAME_INTERNET) {
 			wait += NetTiming::Gamemd_Local_Pacing(Session.MaxAhead, Session.NetworkPeerLag);
 		}
+		wait += static_cast<NetTiming::Milliseconds>(PacingExtra / 1000000);
 		FrameTimer = wait;
 		FineFrame = false;
 	} else {
@@ -603,14 +653,12 @@ bool Main_Loop(void)
 				Ipx.Store_Stats();
 			}
 			Apply_Pending_View_Zoom();
-			Update_Fogged_Objects();
-			if (!AgentBridge_Skip_Render()) {
-				std::int64_t const render_start = Monotonic_Nanoseconds();
-				Map.Render();
-				Note_Render_Cost((Monotonic_Nanoseconds() - render_start) / 1e6);
-			}
+			Render_Match_View();
 		} else {
 			Hotkey_Reset_Pending();
+			if (Options.LiveMenuBackground && GameInFocus && UIShell.Screen_Shown()) {
+				Render_Match_View();
+			}
 		}
 	}
 
@@ -647,6 +695,7 @@ bool Main_Loop(void)
 		Restore_Off_Map_Cell_Location();
 		Logic.AI();
 	}
+	RenderPeriod = std::max(Frame_Time_Left(), 1.0);
 	AutoTest_Frame();
 
 	/*
@@ -950,7 +999,6 @@ void Sync_Delay(void)
 		static unsigned int stat_wait = 0;
 		stat_frames++;
 		stat_wait += (unsigned int)std::max(Frame_Time_Left(), 0.0);
-		double const period = std::max(Frame_Time_Left(), 1.0);
 		std::int64_t const spacing = 1000000000 / render_frame_rate;
 		std::int64_t next_draw = Monotonic_Nanoseconds();
 		bool skipped_slot = false;
@@ -970,7 +1018,7 @@ void Sync_Delay(void)
 					Map.Input(input, x, y);
 					Keyboard_Process(input);
 					TacticalMap->AI();
-					RenderBlend = std::clamp(1.0 - left / period, 0.0, 1.0);
+					RenderBlend = Render_Progress();
 					Map.Render();
 					RenderBlend = 1.0;
 					Note_Render_Cost((Monotonic_Nanoseconds() - now) / 1e6);

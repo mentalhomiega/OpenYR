@@ -1,5 +1,5 @@
-; A mod forcing KeepMoviesPlaying=yes keeps movies playing out of focus.
-; A Bink movie plays from the menus, the game window is counted as out of focus for a moment while it plays, then back in. Expected log: no "paused out of focus" line, since the mod forces [AudioVisual] KeepMoviesPlaying=yes.
+; A mod forcing KeepMoviesPlaying=yes keeps movies playing out of focus even when the player has the setting off.
+; A Bink movie plays from the menus, the game window is counted as out of focus for a moment while it plays, then back in. Expected log: no "paused out of focus" line, since the mod forces [AudioVisual] KeepMoviesPlaying=yes over the player setting, which is off.
 ; The run takes about 20 seconds: the movie runs 12.7 seconds and a pause adds the time the window is out.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent70 -Script src-agent70/tests/autotest/bink-movie-focus-mod-on.txt -Menus -MenuStyle Modern -Width 800 -Height 600 -Seconds 90 -Filter "UISCRIPT focus|BINK|Exception" -Mods src-agent70/tests/autotest/bink-movie-focus-mod-on
 ui waitfor backdrop

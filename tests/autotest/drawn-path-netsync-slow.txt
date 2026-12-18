@@ -1,0 +1,20 @@
+; Side B of drawn-path-netsync.txt: the same objects, with game frames 1 ms longer.
+10 framelength 1
+12 houseunit GAPOWR@#0 80 36
+13 houseunit GAPOWR@#0 80 40
+14 houseunit GAPOWR@#0 80 44
+15 houseunit GAROBO@#0 84 38
+20 reveal #0
+22 houseunit MTNK@#0 57 50
+23 houseunit HTNK@#0 57 52
+24 houseunit ROBO@#0 57 54
+25 houseunit E1@#0 57 56
+26 houseunit DOG@#0 58 49
+27 houseunit HARV@#0 60 55
+28 houseunit JUMPJET@#0 60 48
+300 houseunit E2@#1 66 58
+301 houseunit E2@#1 62 58
+420 houseunit E2@#1 60 47
+421 houseunit E2@#1 68 47
+540 houseunit E2@#1 66 58
+541 houseunit E2@#1 71 53

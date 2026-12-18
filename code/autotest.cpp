@@ -155,6 +155,7 @@
 #include "overlay.h"
 #include "overtype.h"
 #include "vein.h"
+#include "alphashp.h"
 #include "anim.h"
 #include "voc.h"
 #include "uicontrol.h"
@@ -451,6 +452,10 @@ int WaitShift = 0;
 // The index of the step whose arguments were last checked, so a wait's problems are logged once.
 std::size_t WaitChecked = static_cast<std::size_t>(-1);
 
+// The frame the wait at the front of the script began waiting. A wait whose authored frame has passed
+// (steps listed before it ran late) times out from here, not from its authored frame.
+int WaitBegan = 0;
+
 // Whether each trigger spring is logged, and how many times each trigger type has sprung this run.
 bool TriggerLog = false;
 std::map<TriggerTypeClass const *, int> TriggerSprings;
@@ -708,8 +713,8 @@ static void Place_Step(StepType const & step)
 		OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::PLACE, kind, type->Fetch_Heap_ID(), CELL_NONE));
 		return;
 	}
-	if (type == NULL || type->Fetch_RTTI() != RTTI_BUILDINGTYPE || PlayerPtr->ConYards.Count() == 0) {
-		DebugString("AUTOTEST place %s: no structure type or no construction yard\n", name.c_str());
+	if (type == NULL || type->Fetch_RTTI() != RTTI_BUILDINGTYPE) {
+		DebugString("AUTOTEST place %s: no structure type\n", name.c_str());
 		return;
 	}
 
@@ -731,8 +736,8 @@ static void Placeat_Step(StepType const & step)
 	int const x = step.X;
 	int const y = step.Y;
 	TechnoTypeClass const * type = Find_Type(name);
-	if (type == NULL || type->Fetch_RTTI() != RTTI_BUILDINGTYPE || PlayerPtr->ConYards.Count() == 0) {
-		DebugString("AUTOTEST placeat %s: no structure type or no construction yard\n", name.c_str());
+	if (type == NULL || type->Fetch_RTTI() != RTTI_BUILDINGTYPE) {
+		DebugString("AUTOTEST placeat %s: no structure type\n", name.c_str());
 		return;
 	}
 	BuildingTypeClass const * building = (BuildingTypeClass const *)type;
@@ -1902,7 +1907,7 @@ static void Randommap_Step(StepType const &)
 
 
 /// <summary>
-/// Finds the house a script names: "player", a spawn name, country name or IniName (an underscore stands for a space), or #n for the house at position n.
+/// Finds the house a script names: "player", a spawn name, country name or IniName, or #n for the house at position n. A name with a real underscore such as RU_Forces matches first; otherwise an underscore stands for a space.
 /// </summary>
 /// <param name="name">The name as the script writes it.</param>
 /// <returns>Returns the house, or NULL when no house has that name.</returns>
@@ -1911,19 +1916,29 @@ static HouseClass * Named_House(std::string name)
 	if (stricmp(name.c_str(), "player") == 0) {
 		return(PlayerPtr);
 	}
-	std::replace(name.begin(), name.end(), '_', ' ');
 	if (!name.empty() && name[0] == '#') {
 		int const position = std::atoi(name.c_str() + 1);
 		return(position >= 0 && position < Houses.Count() ? Houses[position] : NULL);
 	}
-	HouseClass * owner = House_From_Name(name.c_str());
-	// A skirmish's computer players are found by their names in the lobby, such as "Medium AI".
-	for (int index = 0; owner == NULL && index < Houses.Count(); index++) {
-		if (stricmp(Houses[index]->IniName, name.c_str()) == 0) {
-			owner = Houses[index];
+	std::string spaced = name;
+	std::replace(spaced.begin(), spaced.end(), '_', ' ');
+	for (int pass = 0; pass < 2; pass++) {
+		std::string const & wanted = pass == 0 ? name : spaced;
+		if (pass == 1 && spaced == name) {
+			break;
+		}
+		HouseClass * owner = House_From_Name(wanted.c_str());
+		// A skirmish's computer players are found by their names in the lobby, such as "Medium AI".
+		for (int index = 0; owner == NULL && index < Houses.Count(); index++) {
+			if (stricmp(Houses[index]->IniName, wanted.c_str()) == 0) {
+				owner = Houses[index];
+			}
+		}
+		if (owner != NULL) {
+			return(owner);
 		}
 	}
-	return(owner);
+	return(NULL);
 }
 
 
@@ -2342,7 +2357,7 @@ bool Wait_Met(std::vector<std::string> const & words)
 bool Wait_Over(StepType const & step)
 {
 	int const timeout = Number(step.Words, Wait_Timeout_Word(step.Command), Wait_Default_Timeout);
-	int const start = step.Frame + WaitShift;
+	int const start = std::max(step.Frame + WaitShift, WaitBegan);
 	bool const met = Wait_Met(step.Words);
 	if (!met && Frame < start + timeout) {
 		return(false);
@@ -4765,6 +4780,32 @@ static void Selectany_Step(StepType const & step)
 }
 
 
+// selectowners [x y radius]: for every living vehicle and infantryman on the map, counts how the local player's selection treats it,
+// grouped by owner seat (the house's index and spawn waypoint), whether the owner is human or player controlled, whether the
+// object has entered the playfield, and whether Select() took it. Given a cell and a radius, only the objects within that many cells
+// of it are counted. The selection is cleared afterwards.
+static void Selectowners_Step(StepType const & step)
+{
+	DebugString("AUTOTEST   selectowners frame %d inputlocked %d ignoreinput %d\n", Frame, Scen != NULL ? (int)Scen->IsInputLocked : -1, (int)IgnoreInput);
+	std::map<std::string, int> counts;
+	For_Technos(
+		[&](TechnoClass * techno) {return(!techno->IsInLimbo && techno->Strength > 0 && (techno->RTTI == RTTI_UNIT || techno->RTTI == RTTI_INFANTRY) && (step.Argument.empty() || (abs(techno->Get_Cell().X - step.Argument_Int()) <= step.Y && abs(techno->Get_Cell().Y - step.X) <= step.Y)));},
+		[&](TechnoClass * techno) {
+			bool const selected = techno->Select();
+			if (selected) {
+				techno->Unselect();
+			}
+			char line[160];
+			std::snprintf(line, sizeof(line), "owner %d start %d human %d control %d local %d locked %d discovered %d selected %d", (int)techno->House->HeapID, techno->House->SpawnWaypoint,
+				(int)techno->House->IsHuman, (int)techno->House->Is_Player_Control(), (int)(techno->House == PlayerPtr), (int)techno->IsLocked, (int)techno->DiscoveredBy[PlayerPtr], (int)selected);
+			counts[line]++;
+		});
+	for (auto const & entry : counts) {
+		DebugString("AUTOTEST   selectowners %s count %d\n", entry.first.c_str(), entry.second);
+	}
+}
+
+
 static void Produce_Step(StepType const & step)
 {
 	TechnoTypeClass const * type = Find_Type(step.Argument);
@@ -4841,6 +4882,14 @@ static void Attackmoveobject_Step(StepType const & step)
 }
 
 
+// attackmovecell <TypeID> x y: the player's soldiers and vehicles of that type attack-move to the cell, as a click on the ground
+// with the attack-move command armed gives them.
+static void Attackmovecell_Step(StepType const & step)
+{
+	Plan_Order_Step(step, "attackmovecell", MISSION_ATTACK_MOVE, NULL, &Map[Cell(step.X, step.Y)]);
+}
+
+
 // planmove <TypeID> x y: the player's objects of that type are given a move to the cell, as a click on the ground
 // gives them. While planning is on, the move is recorded as a planned leg, so the next leg of the plan follows it.
 static void Planmove_Step(StepType const & step)
@@ -4899,12 +4948,24 @@ static void Planguard_Step(StepType const & step)
 // outcome: FootClass::Active_Click_With(ACTION_ATTACK) with the object or cell as the target.
 static void Forceattack_Step(StepType const & step)
 {
+	bool control = false;
+	int radius = -1;
+	for (size_t word = 5; word < step.Words.size(); word++) {
+		if (stricmp(step.Words[word].c_str(), "control") == 0) {
+			control = true;
+		} else {
+			radius = std::atoi(step.Words[word].c_str());
+		}
+	}
 	Cell const cell(step.X, step.Y);
 	TechnoClass * over = Techno_Over_Cell(cell);
 	AbstractClass * target = over != NULL ? static_cast<AbstractClass *>(over) : static_cast<AbstractClass *>(&Map[cell]);
 	PlanningRecordScope const recording(Map.IsPlanningMode);
 	For_Technos(
-		[&](TechnoClass * techno) {return(Is_Player_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {
+			bool const named = control ? Is_Player_Or_Control_Foot_Named(techno, step.Argument) : Is_Player_Techno_Named(techno, step.Argument);
+			return(named && (radius < 0 || ::Distance(techno->Center_Coord(), target->Center_Coord()) <= radius * CELL_LEPTON_W));
+		},
 		[&](TechnoClass * techno) {
 			DebugString("AUTOTEST   forceattack %s at %d,%d on %s (fire %d)\n", techno->TClass->Name(), step.X, step.Y, over != NULL ? over->TClass->Name() : "ground", (int)techno->Can_Player_Fire());
 			if (techno->Can_Player_Fire()) {
@@ -5020,6 +5081,77 @@ static void Log_Soldiers(void)
 		DebugString("AUTOTEST SOLDIER frame %d obj %d %s house %s limbo %d cell %d,%d coord %d,%d,%d mission %s queue %s nav %d moving %d strength %d\n", Frame, index,
 			soldier->Class->Name(), soldier->House->Class->Name(), (int)soldier->IsInLimbo, (int)soldier->Get_Cell().X, (int)soldier->Get_Cell().Y, where.X, where.Y, where.Z,
 			MissionClass::Mission_Name(soldier->Get_Mission()), MissionClass::Mission_Name(soldier->MissionQueue), (int)(soldier->NavCom != NULL), (int)soldier->Locomotion->Is_Moving(), soldier->Strength);
+	}
+}
+
+
+// loadwatch <last frame> <TransportTypeID>: until that frame, each game frame writes one LOADWATCH line for each transport of that type (its mission, whether it is in
+// radio contact, passengers aboard and destination), one for every soldier on an Enter mission, and a line whenever a scenario local variable changes. It shows
+// when each boarding starts and ends, to compare with gamemd's own timeline (scratch-agent/queue-1216/a107/sample_sthor.py).
+static int LoadWatchLast = -1;
+static std::string LoadWatchType;
+
+
+static void Loadwatch_Step(StepType const & step)
+{
+	LoadWatchLast = step.Argument_Int();
+	LoadWatchType = Word(step.Words, 3);
+	DebugString("AUTOTEST loadwatch until frame %d for %s\n", LoadWatchLast, LoadWatchType.c_str());
+}
+
+
+static void Log_Load_Watch(void)
+{
+	static bool locals[SCEN_LOCAL_COUNT];
+	for (int index = 0; index < SCEN_LOCAL_COUNT; index++) {
+		if (Scen->LocalFlags[index].Value != locals[index]) {
+			locals[index] = Scen->LocalFlags[index].Value;
+			DebugString("AUTOTEST LOADWATCH frame %d local %d now %d\n", Frame, index, (int)locals[index]);
+		}
+	}
+	for (int index = 0; index < Units.Count(); index++) {
+		UnitClass const * transport = Units[index];
+		if (!transport->IsActive || stricmp(transport->Class->Name(), LoadWatchType.c_str()) != 0) {
+			continue;
+		}
+		DebugString("AUTOTEST LOADWATCH frame %d transport %d cell %d,%d mission %s contact %d cargo %d nav %d house %s moving %d rotating %d tethered %d height %d\n", Frame, index, transport->Get_Cell().X, transport->Get_Cell().Y,
+			MissionClass::Mission_Name(transport->Get_Mission()), (int)transport->In_Radio_Contact(), transport->Cargo.How_Many(), (int)(transport->NavCom != NULL),
+			transport->House->Class->Name(), (int)transport->Locomotion->Is_Moving(), (int)transport->IsRotating, (int)transport->IsTethered, (int)transport->Get_Height());
+		if (transport->Team != NULL && ((Frame % 10) == 0 || (Frame >= 110 && Frame <= 180))) {
+			std::string members;
+			for (FootClass const * member = transport->Team->Member; member != NULL; member = member->Member) {
+				char text[64];
+				std::snprintf(text, sizeof(text), " %s/%d/init%d/%s", member->TClass->Name(), (int)member->Get_Cell().X, (int)member->IsInitiated, MissionClass::Mission_Name(member->Get_Mission()));
+				members += text;
+			}
+			DebugString("AUTOTEST LOADWATCH frame %d team of transport %d:%s\n", Frame, index, members.c_str());
+		}
+	}
+	static int hidden_soldiers = -1, hidden_vehicles = -1;
+	int soldiers = 0, vehicles = 0;
+	for (int index = 0; index < Infantry.Count(); index++) {
+		InfantryClass const * soldier = Infantry[index];
+		if (!soldier->IsActive) {
+			continue;
+		}
+		soldiers += soldier->IsInLimbo;
+		if (soldier->Get_Mission() != MISSION_ENTER || soldier->IsInLimbo) {
+			continue;
+		}
+		DebugString("AUTOTEST LOADWATCH frame %d soldier %d %s house %s cell %d,%d nav %d moving %d contact %d\n", Frame, index, soldier->Class->Name(), soldier->House->Class->Name(),
+			soldier->Get_Cell().X, soldier->Get_Cell().Y, (int)(soldier->NavCom != NULL), (int)soldier->Locomotion->Is_Moving(), (int)soldier->In_Radio_Contact());
+	}
+	for (int index = 0; index < Units.Count(); index++) {
+		UnitClass const * vehicle = Units[index];
+		if (!vehicle->IsActive || stricmp(vehicle->Class->Name(), LoadWatchType.c_str()) == 0) {
+			continue;
+		}
+		vehicles += vehicle->IsInLimbo;
+	}
+	if (soldiers != hidden_soldiers || vehicles != hidden_vehicles) {
+		hidden_soldiers = soldiers;
+		hidden_vehicles = vehicles;
+		DebugString("AUTOTEST LOADWATCH frame %d hidden soldiers %d vehicles %d\n", Frame, soldiers, vehicles);
 	}
 }
 
@@ -5635,8 +5767,8 @@ static void Enter_Step(StepType const & step)
 		bool const owned = enemy_enters ? (techno->House != PlayerPtr && !techno->House->Is_Ally(PlayerPtr)) :
 			ally_enters ? (techno->House != PlayerPtr && techno->House->Is_Ally(PlayerPtr)) : techno->House == PlayerPtr;
 		if (techno->Is_Foot() && owned && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
-			techno->Assign_Mission(MISSION_ENTER);
-			techno->Assign_Destination(building);
+			// The order a click on the structure gives (FootClass::Active_Click_With ACTION_ENTER), which starts the radio contact a transport needs.
+			techno->Player_Assign_Mission(MISSION_ENTER, NULL, building);
 		}
 	}
 }
@@ -6012,6 +6144,17 @@ static void Voxelshade_Step(StepType const & step)
 			}
 		}
 	}
+}
+
+
+// hurtany <TypeID> <percent>: like hurt, for the objects of that type on the map whoever owns them. A test that escorts
+// an object of a computer or PlayerControl house uses it to keep that object alive without a healer.
+static void Hurt_Any_Step(StepType const & step)
+{
+	int percent = step.X;
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_Techno_On_Map_Named(techno, step.Argument) && techno->Strength > 0);},
+		[&](TechnoClass * techno) {techno->Strength = std::max(1, techno->TClass->MaxStrength * percent / 100);});
 }
 
 
@@ -6770,7 +6913,7 @@ static void Action_Probe(StepType const & step, bool click)
 	ObjectClass * target = Techno_Over_Cell(Cell(step.X, step.Y));
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
-		if (techno->House == PlayerPtr && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+		if (Is_Player_Or_Control_Object(techno) && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
 			ActionType const action = target != NULL ? techno->What_Action(target, false) : ACTION_NONE;
 			TechnoClass const * victim = dynamic_cast<TechnoClass const *>(target);
 			DebugString("AUTOTEST   action %s on %s: %s (bomb planted at %d)\n", techno->TClass->Name(), target != NULL ? target->Class_Of()->Name() : "-", ActionName[action],
@@ -7523,14 +7666,27 @@ static void Typecounts_Step(StepType const &)
 }
 
 
-// capture <TypeID> x y: sends the player's objects of that type that are not already capturing into the structure on that cell.
+// capture <TypeID> x y [count] [control]: sends the player's objects of that type that are not already capturing into the structure on
+// that cell, or only the first count of them, as a player who clicks the structure with one selected soldier does. A trailing
+// "control" also orders the objects of a house the map marks PlayerControl=yes, as a player's click does.
 static void Capture_Step(StepType const & step)
 {
+	int remaining = -1;
+	bool control = false;
+	for (size_t word = 5; word < step.Words.size(); word++) {
+		if (stricmp(step.Words[word].c_str(), "control") == 0) {
+			control = true;
+		} else {
+			remaining = std::atoi(step.Words[word].c_str());
+		}
+	}
 	BuildingClass * building = Map[Cell(step.X, step.Y)].Cell_Building();
 	DebugString("AUTOTEST capture %s -> %s\n", step.Argument.c_str(), building != NULL ? building->Class->Name() : "(none)");
 	for (int index = 0; building != NULL && index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
-		if (techno->Is_Foot() && techno->House == PlayerPtr && !techno->IsInLimbo && techno->Get_Mission() != MISSION_CAPTURE && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+		bool const ours = control ? Is_Player_Or_Control_Object(techno) : Is_Player_Object(techno);
+		if (remaining != 0 && techno->Is_Foot() && ours && !techno->IsInLimbo && techno->Get_Mission() != MISSION_CAPTURE && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+			remaining--;
 			techno->Assign_Mission(MISSION_CAPTURE);
 			techno->Assign_Destination(building);
 		}
@@ -9227,6 +9383,14 @@ static void Playanim_Step(StepType const & step)
 	}
 }
 
+// alphashapes: how many light shapes exist. The shape of an animation with an alpha image must go when the animation does.
+static void Alphashapes_Step(StepType const &)
+{
+	DebugString("AUTOTEST alphashapes %d\n", AlphaShapes.Count());
+}
+
+
+
 
 // blackout <frames>: a spy's power blackout of that many frames on the player's house.
 static void Blackout_Step(StepType const & step)
@@ -9483,6 +9647,25 @@ static void Wall_Step(StepType const & step)
 		new OverlayClass(OverlayTypes[type], Cell(step.X, step.Y), HousesType(PlayerPtr->HeapID));
 		DebugString("AUTOTEST wall %s at %d,%d: overlay %d\n", step.Argument.c_str(), step.X, step.Y, (int)Map[Cell(step.X, step.Y)].Overlay);
 	}
+}
+
+
+// clearwalls [OverlayType]: destroys every wall overlay of that type on the map, or every wall when no type is given, as
+// shells would, and writes how many cells it cleared. A test uses it to take away the walls a mission leaves between a
+// soldier and its goal.
+static void Clearwalls_Step(StepType const & step)
+{
+	int cleared = 0;
+	for (int cell = 0; cell < MAP_CELL_TOTAL; cell++) {
+		Cell const where(cell % MAP_CELL_W, cell / MAP_CELL_W);
+		if (!Map.Is_Valid(where)) continue;
+		CellClass & cellptr = Map[where];
+		if (cellptr.Overlay == OVERLAY_NONE || !OverlayTypes[cellptr.Overlay]->IsWall) continue;
+		if (!step.Argument.empty() && stricmp(OverlayTypes[cellptr.Overlay]->Name(), step.Argument.c_str()) != 0) continue;
+		cellptr.Reduce_Wall(-1);
+		cleared++;
+	}
+	DebugString("AUTOTEST   clearwalls %s: %d cells\n", step.Argument.c_str(), cleared);
 }
 
 
@@ -10030,6 +10213,44 @@ static void Blendprobe_Step(StepType const & step)
 			}
 		});
 	RenderBlend = saved;
+}
+
+
+// The places the objects of one type are drawn at, over every map draw between two drawnpath steps.
+struct DrawnPathType
+{
+	std::string Type;
+	struct DrawnType
+	{
+		Point2D Place;
+		// The body's and the turret's drawn facing, and the one each turns to.
+		short Facing[2];
+		short Wanted[2];
+	};
+	std::map<int, DrawnType> Last;
+	int Draws = 0;
+	int Turns = 0;
+	int TurnedBack = 0;
+	int Moves = 0;
+	int Backward = 0;
+	int Furthest = 0;
+};
+static DrawnPathType DrawnPath;
+
+
+// drawnpath <TypeID|all>: starts following where the units of the type are drawn and which way they face. drawnpath end:
+// logs how many draws there were, how many moved or turned a unit, and how many took one back against its way by 2 pixels
+// or more, or against its turn by half a 256th of a circle or more.
+static void Drawnpath_Step(StepType const & step)
+{
+	if (stricmp(step.Argument.c_str(), "end") == 0) {
+		DebugString("AUTOTEST drawnpath %s draws %d moves %d backward %d furthest %d turns %d turned back %d\n",
+			DrawnPath.Type.c_str(), DrawnPath.Draws, DrawnPath.Moves, DrawnPath.Backward, DrawnPath.Furthest, DrawnPath.Turns, DrawnPath.TurnedBack);
+		DrawnPath = DrawnPathType();
+		return;
+	}
+	DrawnPath = DrawnPathType();
+	DrawnPath.Type = step.Argument;
 }
 
 
@@ -10886,12 +11107,19 @@ static void Flash_Step(StepType const & step)
 
 static void Forceshield_Step(StepType const & step)
 {
-	// forceshield <TypeID> <frames>: puts the player's objects of that type under the Force Shield for that many frames, as the superweapon does,
-	// and writes the frames each has left.
+	// forceshield <TypeID> <frames>: puts the objects of that type owned by the player or an ally under the Force Shield for that many
+	// frames, as the superweapon does, and writes the frames each has left.
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
-		if (techno->House == PlayerPtr && !techno->IsInLimbo && techno->Strength > 0 && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
-			techno->Iron_Curtain(step.X, PlayerPtr, true);
+		if ((techno->House == PlayerPtr || techno->House->Is_Ally(PlayerPtr)) && !techno->IsInLimbo && techno->Strength > 0 && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+			if (techno->What_Am_I() == RTTI_INFANTRY) {
+				// Gamemd's infantry Iron_Curtain destroys the soldier (0x522600), so a test shield is set directly.
+				techno->IronCurtainTimer = step.X;
+				techno->IronTintStage = 0;
+				techno->IsForceShielded = true;
+			} else {
+				techno->Iron_Curtain(step.X, PlayerPtr, true);
+			}
 			DebugString("AUTOTEST   forceshield %s at %d,%d for %d: %d frames left, shielded %d\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, step.X, (int)techno->IronCurtainTimer, (int)techno->IsForceShielded);
 		}
 	}
@@ -11240,6 +11468,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"select", Select_Step},
 		{"selectadd", Selectadd_Step},
 		{"selectany", Selectany_Step},
+		{"selectowners", Selectowners_Step},
 		{"psychic", Psychic_Step},
 		{"psychiclines", Psychiclines_Step},
 		{"produce", Produce_Step},
@@ -11263,6 +11492,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"attack", Attack_Step},
 		{"strike", Strike_Step},
 		{"attackmoveobject", Attackmoveobject_Step},
+		{"attackmovecell", Attackmovecell_Step},
 		{"planmove", Planmove_Step},
 		{"plantbomb", Plantbomb_Step},
 		{"plantbombany", Plantbombany_Step},
@@ -11275,6 +11505,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"allies", Allies_Step},
 		{"listhouse", Listhouse_Step},
 		{"soldierwatch", Soldierwatch_Step},
+		{"loadwatch", Loadwatch_Step},
 		{"allhunt", Allhunt_Step},
 		{"enemies", Enemies_Step},
 		{"threatscan", Threatscan_Step},
@@ -11339,6 +11570,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"barrelpitch", Barrelpitch_Step},
 		{"voxelshade", Voxelshade_Step},
 		{"hurt", Hurt_Step},
+		{"hurtany", Hurt_Any_Step},
 		{"hurtat", Hurt_At_Step},
 		{"warpout", Warpout_Step},
 		{"cover", Cover_Step},
@@ -11527,6 +11759,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"unitstate", Unitstate_Step},
 		{"rockerlink", Rockerlink_Step},
 		{"playanim", Playanim_Step},
+		{"alphashapes", Alphashapes_Step},
 		{"blackout", Blackout_Step},
 		{"emp", Emp_Step},
 		{"cameos", Cameos_Step},
@@ -11544,6 +11777,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"anims", Anims_Step},
 		{"wall", Wall_Step},
 		{"ewall", Ewall_Step},
+		{"clearwalls", Clearwalls_Step},
 		{"holdmove", Holdmove_Step},
 		{"combatfirst", Combatfirst_Step},
 		{"record", Record_Step},
@@ -11580,6 +11814,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"windowshot", Windowshot_Step},
 		{"blendshot", Blendshot_Step},
 		{"blendprobe", Blendprobe_Step},
+		{"drawnpath", Drawnpath_Step},
 		{"windowcompare", Windowcompare_Step},
 		{"rightdrag", Rightdrag_Step},
 		{"windowdark", Windowdark_Step},
@@ -11620,6 +11855,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"pace", Pace_Step},
 		{"paceprobe", Paceprobe_Step},
 		{"slowframe", Slowframe_Step},
+		{"framelength", [](StepType const & step) {Pacing_Set_Extra(std::atof(step.Argument.c_str()));}},
 		{"uploadverify", Uploadverify_Step},
 		{"keyrect", Keyrect_Step},
 		{"stretchprobe", Stretchprobe_Step},
@@ -11832,6 +12068,47 @@ void AutoTest_Frame_Dump_Present(void)
 	}
 	FrameDumpCount++;
 	FrameDumpLast = now;
+}
+
+
+void AutoTest_Note_Map_Draw(void)
+{
+	if (!Active || DrawnPath.Type.empty()) {
+		return;
+	}
+	DrawnPath.Draws++;
+	For_Technos(
+		[&](TechnoClass * techno) {return(techno->Is_Foot() && !techno->IsInLimbo && techno->RenderPrevCoord != COORD_NONE
+			&& (DrawnPath.Type == "all" || Is_Techno_Named(techno, DrawnPath.Type)));},
+		[&](TechnoClass * techno) {
+			Point2D const current = TacticalMap->Coord_To_Pixel_Absolute(techno->Render_Coord());
+			Point2D const way = current - TacticalMap->Coord_To_Pixel_Absolute(techno->RenderPrevCoord);
+			DrawnPathType::DrawnType const drawn = {current + techno->Render_Blend_Offset(),
+				{(short)techno->PrimaryFacing.Current().Facing, (short)techno->SecondaryFacing.Current().Facing},
+				{(short)techno->PrimaryFacing.Desired().Facing, (short)techno->SecondaryFacing.Desired().Facing}};
+			auto const found = DrawnPath.Last.find(techno->ID);
+			if (found != DrawnPath.Last.end()) {
+				DrawnPathType::DrawnType const & last = found->second;
+				if (last.Place != drawn.Place) {
+					Point2D const moved = drawn.Place - last.Place;
+					DrawnPath.Moves++;
+					int const length = (int)std::hypot(moved.X, moved.Y);
+					if (moved.X * way.X + moved.Y * way.Y < 0 && length >= 2) {
+						DrawnPath.Backward++;
+						DrawnPath.Furthest = std::max(DrawnPath.Furthest, length);
+					}
+				}
+				for (int part = 0; part < 2; part++) {
+					int const turned = (short)(drawn.Facing[part] - last.Facing[part]);
+					int const left = (short)(drawn.Wanted[part] - last.Facing[part]);
+					if (turned != 0 && drawn.Wanted[part] == last.Wanted[part]) {
+						DrawnPath.Turns++;
+						DrawnPath.TurnedBack += std::abs(turned) >= 128 && (turned < 0) != (left < 0);
+					}
+				}
+			}
+			DrawnPath.Last[techno->ID] = drawn;
+		});
 }
 
 
@@ -12269,6 +12546,7 @@ void AutoTest_Frame(void)
 		if (Is_Wait_Command(step.Command)) {
 			if (WaitChecked != Next) {
 				WaitChecked = Next;
+				WaitBegan = Frame;
 				std::string const problem = Wait_Problem(step.Words);
 				if (!problem.empty()) {
 					DebugString("AUTOTEST wait problem: %s: %s\n", problem.c_str(), step.Line.c_str());
@@ -12290,6 +12568,9 @@ void AutoTest_Frame(void)
 	C4_Watch_Frame();
 	if (!SoldierWatchType.empty()) {
 		Log_Soldiers();
+	}
+	if (Frame <= LoadWatchLast) {
+		Log_Load_Watch();
 	}
 
 	if (!FollowType.empty() && (Frame % 15) == 0) {
@@ -12421,8 +12702,13 @@ void AutoTest_Score_Shown(void)
 		return;
 	}
 	DebugString("AUTOTEST score screen shown frame %d hud elements %d pointer %s\n", Frame, UIHud.Shown_Count(), MouseCursor->Is_Hidden() ? "hidden" : "shown");
-	Execute_Command("ScreenCapture");
-	Video_Present();
+	if (Backend_Request_Window_Capture(Screenshot_Name("score.tga").c_str())) {
+		unsigned int const started = timeGetTime();
+		do {
+			Video_Present();
+			Sleep(1);
+		} while (Backend_Window_Capture_Pending() && timeGetTime() - started < Capture_Timeout);
+	}
 }
 
 

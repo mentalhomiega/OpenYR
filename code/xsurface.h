@@ -156,20 +156,25 @@ bool Clip_Line_To_Rect(Point2D & point1, Point2D & point2, Rect const & rect);
 // coordinates; a true result means the hook draws them and the line writes nothing.
 extern bool (*Draw_Line_Record)(Surface const & surface, int color, std::vector<Point2D> const & pixels);
 
+// While set, Draw_Line on a 16-bit surface offers each sloped line to this hook before it plots, with the
+// line's clipped ends in surface coordinates, start left of end. A true result means the hook recorded the
+// line, so Draw_Line_Record gets none of its pixels; the line then writes them itself unless drawn was set.
+extern bool (*Draw_Slope_Record)(Surface const & surface, int color, Point2D const & start, Point2D const & end, bool & drawn);
+
 
 /// <summary>
 /// Holds the pixels of one 16-bit line while it is drawn.
 /// When the GPU map pass records lines, Put collects each pixel position and Flush hands them
 /// to the recorder. Otherwise Put writes the pixel at once. Flush also writes the pixels itself
-/// when the recorder declines them.
+/// when the recorder declines them. With record false, Put always writes the pixel at once.
 /// </summary>
 class LinePixelSink
 {
 	public:
-		LinePixelSink(XSurface & surface, int color, void const * first, Point2D const & start, int bpp) :
+		LinePixelSink(XSurface & surface, int color, void const * first, Point2D const & start, int bpp, bool record = true) :
 			Surface(surface),
 			Color(color),
-			Collect(bpp == 2 && Draw_Line_Record != NULL),
+			Collect(record && bpp == 2 && Draw_Line_Record != NULL),
 			Origin((char const *)first - start.Y * surface.Stride() - start.X * bpp)
 		{
 		}

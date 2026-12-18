@@ -878,35 +878,131 @@ std::string Signature_Text(unsigned int signature)
 	return(text);
 }
 
+
+char const BASE36[] = "0123456789abcdefghijklmnopqrstuvwxyz";
+constexpr std::size_t TOKEN_LENGTH = 5;
+
+
+// Four base 36 characters from the option's name, so a room can send the option by name in few bytes.
+std::string Option_Code(std::string_view name)
+{
+	unsigned int hash = 2166136261u;
+	for (char ch : name) {
+		hash = (hash ^ (unsigned char)std::tolower((unsigned char)ch)) * 16777619u;
+	}
+	hash %= 36u * 36u * 36u * 36u;
+	std::string code(4, '0');
+	for (int index = 3; index >= 0; index--) {
+		code[index] = BASE36[hash % 36u];
+		hash /= 36u;
+	}
+	return(code);
+}
+
+}
+
+
+std::string LobbyDeclarationsClass::Declared_Text(void) const
+{
+	return(Signature_Text(Signature()) + "." + std::to_string(Modes.size()) + "." + std::to_string(Options.size()));
+}
+
+
+std::string LobbyDeclarationsClass::Choice_Tokens(LobbyChoiceType const & choice) const
+{
+	std::string tokens;
+	for (LobbyOptionType const & option : Options) {
+		int const value = choice.Value_Of(option.Name, option.Default);
+		if (value >= 0 && value < 36) {
+			tokens += Option_Code(option.Name);
+			tokens.push_back(BASE36[value]);
+		}
+	}
+	return(tokens);
+}
+
+
+std::string LobbyDeclarationsClass::Choice_From_Tokens(std::string_view mode, std::string_view tokens, LobbyChoiceType & choice) const
+{
+	choice = LobbyChoiceType();
+	int const found = Find_Mode(mode);
+	if (found < 0) {
+		return("The host's game mode '" + std::string(mode) + "' is missing from your mod files.");
+	}
+	if (tokens.size() % TOKEN_LENGTH != 0) {
+		return("The host's game options could not be read.");
+	}
+	choice.Mode = Modes[found].Name;
+	for (std::size_t at = 0; at < tokens.size(); at += TOKEN_LENGTH) {
+		std::string_view const code = tokens.substr(at, 4);
+		char const ch = (char)std::tolower((unsigned char)tokens[at + 4]);
+		int const value = ch >= '0' && ch <= '9' ? ch - '0' : ch >= 'a' && ch <= 'z' ? ch - 'a' + 10 : -1;
+		auto const option = std::find_if(Options.begin(), Options.end(), [code](LobbyOptionType const & each) { return(Option_Code(each.Name) == code); });
+		if (option == Options.end()) {
+			return("The host's option with code '" + std::string(code) + "' is missing from your mod files.");
+		}
+		if (value < 0 || value >= option->Value_Count()) {
+			return("The host's option '" + option->Name + "' has a value your mod files do not allow.");
+		}
+		choice.Set(option->Name, value);
+	}
+	// An option this machine declares that the host does not changes the game when it writes a key or applies a file.
+	for (LobbyOptionType const & option : Options) {
+		std::string const code = Option_Code(option.Name);
+		bool sent = false;
+		for (std::size_t at = 0; at < tokens.size(); at += TOKEN_LENGTH) {
+			sent = sent || tokens.substr(at, 4) == code;
+		}
+		if (!sent && (!option.LaunchKey.empty() || !option.Overlay.empty())) {
+			return("Your mod files have the option '" + option.Name + "', which the host's do not.");
+		}
+	}
+	return(std::string());
 }
 
 
 std::string LobbyDeclarationsClass::Network_Text(LobbyChoiceType const & choice) const
 {
-	return("L" + Signature_Text(Signature()) + "|" + Choice_Digits(choice) + "|" + choice.Mode);
+	return("LN" + Declared_Text() + "|" + Choice_Tokens(choice) + "|" + choice.Mode);
 }
 
 
-LobbyDeclarationsClass::NetworkReadType LobbyDeclarationsClass::Network_Read(std::string_view text, LobbyChoiceType & choice) const
+LobbyDeclarationsClass::NetworkReadType LobbyDeclarationsClass::Network_Read(std::string_view text, LobbyChoiceType & choice, std::string * problem) const
 {
 	choice = LobbyChoiceType();
 	std::size_t const first = text.find('|');
 	std::size_t const second = first == std::string_view::npos ? first : text.find('|', first + 1);
-	if (text.empty() || text.front() != 'L' || first != 9 || second == std::string_view::npos) {
+	if (text.empty() || text.front() != 'L' || second == std::string_view::npos) {
 		return(NetworkReadType::MALFORMED);
-	}
-	if (text.substr(1, 8) != Signature_Text(Signature())) {
-		return(NetworkReadType::SIGNATURE);
 	}
 	std::string_view const mode = text.substr(second + 1);
-	int const found = Find_Mode(mode);
-	if (found < 0) {
-		return(NetworkReadType::UNKNOWN_MODE);
+	std::string_view const body = text.substr(first + 1, second - first - 1);
+
+	if (text.size() > 1 && text[1] == 'N') {
+		// By name: the mode and each option the host set, read against these declarations.
+		std::string const why = Choice_From_Tokens(mode, body, choice);
+		if (!why.empty()) {
+			if (problem != nullptr) {
+				*problem = why;
+			}
+			return(Find_Mode(mode) < 0 ? NetworkReadType::UNKNOWN_MODE : NetworkReadType::DIFFERENT);
+		}
+	} else {
+		// The earlier form: the signature must match, and the options are read by position.
+		if (first != 9) {
+			return(NetworkReadType::MALFORMED);
+		}
+		if (text.substr(1, 8) != Signature_Text(Signature())) {
+			return(NetworkReadType::SIGNATURE);
+		}
+		if (Find_Mode(mode) < 0) {
+			return(NetworkReadType::UNKNOWN_MODE);
+		}
+		if (!Choice_From_Digits(mode, body, choice)) {
+			return(NetworkReadType::MALFORMED);
+		}
 	}
-	if (!Choice_From_Digits(mode, text.substr(first + 1, second - first - 1), choice)) {
-		return(NetworkReadType::MALFORMED);
-	}
-	return(Mode_Is_Playable(found) ? NetworkReadType::OK : NetworkReadType::UNPLAYABLE);
+	return(Mode_Is_Playable(Find_Mode(mode)) ? NetworkReadType::OK : NetworkReadType::UNPLAYABLE);
 }
 
 
@@ -1022,4 +1118,30 @@ std::vector<std::string> LobbyDeclarationsClass::Overlays(LobbyChoiceType const 
 std::string Lobby_Map_File(std::string_view path)
 {
 	return(Lower(Base_Name(path)) + ".map");
+}
+
+
+std::vector<std::string> Lobby_Map_Folders(LobbyIniClass const & maps)
+{
+	std::vector<std::string> folders;
+	LobbyIniClass::SectionType const * const list = maps.Find("MultiMaps");
+	if (list == nullptr) {
+		return(folders);
+	}
+	for (LobbyIniClass::EntryType const & entry : list->Entries) {
+		std::string folder = entry.Value;
+		std::replace(folder.begin(), folder.end(), '\\', '/');
+		std::size_t const slash = folder.rfind('/');
+		if (slash == std::string::npos) {
+			continue;
+		}
+		folder.resize(slash + 1);
+		if (folder.front() == '/' || folder.find(':') != std::string::npos || folder.find("..") != std::string::npos) {
+			continue;
+		}
+		if (std::none_of(folders.begin(), folders.end(), [&folder](std::string const & known) { return(Equals_No_Case(known, folder)); })) {
+			folders.push_back(folder);
+		}
+	}
+	return(folders);
 }

@@ -325,8 +325,20 @@ class LobbyDeclarationsClass
 		std::string Choice_Digits(LobbyChoiceType const & choice) const;
 		bool Choice_From_Digits(std::string_view mode, std::string_view digits, LobbyChoiceType & choice) const;
 
-		// A choice as the one line a LAN lobby sends: "L", the signature as eight hex digits, the digits, then the mode's
-		// name, apart by '|'. Network_Read checks a line against these declarations and the mods' own files.
+		// A choice by name, so a room and its guests need not declare the same lists: a token for every declared option,
+		// of a four character code made from its name and one base 36 digit for its value, default or not (short, since a
+		// chat line is limited). Choice_From_Tokens reads the mode's name and the tokens against these declarations and
+		// returns empty, or why it cannot: the mode or a sent option is not declared, a value is out of range, or an option
+		// here that writes a launch key or applies a file is not in the host's. Other options here take their default.
+		std::string Choice_Tokens(LobbyChoiceType const & choice) const;
+		std::string Choice_From_Tokens(std::string_view mode, std::string_view tokens, LobbyChoiceType & choice) const;
+
+		// The signature and the mode and option counts as text, for a room to send and a log to show both sides' files.
+		std::string Declared_Text(void) const;
+
+		// A choice as the one line a LAN lobby sends: "LN", Declared_Text, the tokens, then the mode's name, apart by
+		// '|'. Network_Read also reads the earlier line, "L", the signature, the digits, the mode, which needs equal
+		// declarations. It gives why a line differs in problem when that is not null.
 		std::string Network_Text(LobbyChoiceType const & choice) const;
 		enum class NetworkReadType
 		{
@@ -334,9 +346,10 @@ class LobbyDeclarationsClass
 			MALFORMED,
 			SIGNATURE,
 			UNKNOWN_MODE,
+			DIFFERENT,
 			UNPLAYABLE,
 		};
-		NetworkReadType Network_Read(std::string_view text, LobbyChoiceType & choice) const;
+		NetworkReadType Network_Read(std::string_view text, LobbyChoiceType & choice, std::string * problem = nullptr) const;
 
 		std::vector<LobbyModeType> Modes;
 		std::vector<LobbyOptionType> Options;
@@ -358,6 +371,10 @@ std::string Lobby_Map_Name(std::string_view declared, std::string_view own, std:
 
 // The file name a map path declares, lower case with .map added: Maps\Standard\Example gives example.map.
 std::string Lobby_Map_File(std::string_view path);
+
+// The folders a map list ([MultiMaps]) names, each once and in list order, with forward slashes and a slash at the end.
+// A map at the top of the mod folder adds none, and neither does a path that could leave the mod folder.
+std::vector<std::string> Lobby_Map_Folders(LobbyIniClass const & maps);
 
 // Reads a file an overlay names, from the declaration folder. False when it cannot be read.
 using LobbyIniLoader = std::function<bool(std::string const & path, LobbyIniClass & ini)>;

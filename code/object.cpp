@@ -2924,6 +2924,7 @@ bool ObjectClass::Not_Underground(void) const
 
 
 double RenderBlend = 1.0;
+int RenderFrameLead = 0;
 unsigned int RenderBlendShifts = 0;
 
 

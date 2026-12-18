@@ -59,3 +59,21 @@ add_test(NAME setup_mo_mod
         -File "${CMAKE_CURRENT_SOURCE_DIR}/setup_mo_mod_test.ps1"
         -Script "${CMAKE_SOURCE_DIR}/scripts/setup_mo_mod.ps1"
 )
+
+# The real download and feed code run on one address, for launcher_net_e2e.ps1.
+add_executable(LauncherNetProbe launcher_net_probe.cpp)
+target_compile_features(LauncherNetProbe PRIVATE cxx_std_20)
+target_compile_definitions(LauncherNetProbe PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_compile_options(LauncherNetProbe PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8 /EHsc /W4>)
+target_link_libraries(LauncherNetProbe PRIVATE OpenYRLauncherSystem advapi32 shell32)
+set_property(TARGET LauncherNetProbe PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+set_target_properties(LauncherNetProbe PROPERTIES FOLDER "Tests")
+
+# The launcher against a local server that stalls, drops, redirects and refuses (Python 3 is needed; the test skips without it).
+add_test(NAME launcher_net_e2e
+    COMMAND powershell.exe -NoProfile -ExecutionPolicy Bypass
+        -File "${CMAKE_CURRENT_SOURCE_DIR}/launcher_net_e2e.ps1"
+        -Probe "$<TARGET_FILE:LauncherNetProbe>"
+        -Launcher "$<TARGET_FILE:OpenYRLauncher>"
+)
+set_tests_properties(launcher_net_e2e PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600)

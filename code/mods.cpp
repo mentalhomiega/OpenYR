@@ -16,6 +16,7 @@
 #include "dbgprint.h"
 #include "gamedirs.h"
 #include "ini.h"
+#include "lobbymodes.h"
 #include "rawfile.h"
 #include "strutil.h"
 
@@ -373,6 +374,29 @@ static void Log_Overlay(char const * what, std::string const & path)
 
 
 /// <summary>
+/// Adds the folders the mod's lobby map list names to the search, such as Mental Omega's MapsMO\Standard. A map is
+/// opened by its file name alone, so a map below the top of the mod folder is found only this way.
+/// </summary>
+static void Add_Map_Folders(ModClass const & mod)
+{
+	LobbyIniClass maps;
+	if (mod.LobbyMapsFile.empty() || !maps.Load(mod.LobbyMapsFile)) {
+		return;
+	}
+
+	for (std::string const & relative : Lobby_Map_Folders(maps)) {
+		std::string folder = mod.Folder + relative;
+		std::replace(folder.begin(), folder.end(), '/', (char)std::filesystem::path::preferred_separator);
+		std::error_code error;
+		if (std::filesystem::is_directory(folder, error)) {
+			CDFileClass::Add_Priority_Drive(folder.c_str());
+			DebugString("[Mods] Maps are also read from %s\n", folder.c_str());
+		}
+	}
+}
+
+
+/// <summary>
 /// Makes the mods the list names, followed by those the command line names, the mods in force.
 /// Each mod's folder is searched for game files ahead of the game's own directories, a later
 /// mod's ahead of an earlier one's. A mod whose folder does not exist is logged and skipped,
@@ -411,6 +435,8 @@ void Init_Mods(char const * list)
 
 		ModClass const mod = Read_Mod(folder);
 
+		// The last folder added is searched first, so a map at the top of the mod folder is found before one in a map folder.
+		Add_Map_Folders(mod);
 		CDFileClass::Add_Priority_Drive(mod.Folder.c_str());
 		Mods.push_back(mod);
 

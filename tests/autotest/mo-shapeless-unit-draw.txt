@@ -1,0 +1,12 @@
+; Needs the Mental Omega files in game\Mods\MentalOmega. SP_HOWI (like MDUMMY2 and MDUMMY3) is a unit type with no shape file.
+; Drawing it read a null shape set in UnitClass::Unit_Draw_Shape, so Beta 36.3 crashed in EREALITY (Reality Check) as soon as one
+; came into view (Thunder, 17 Dec, while moving Libra). Expected: the units are placed and in view for 60 frames with no exception,
+; and the log has one "has no shape file to draw" line per type.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent103 -Script tests/autotest/mo-shapeless-unit-draw.txt -Mods MentalOmega -Map EREALITY.MAP -Campaign -Width 640 -Height 480 -Seconds 120 -Uncapped -Filter "AUTOTEST spawn|no shape file|Exception|AUTOTEST wait done"
+10 reveal
+20 spawn SP_HOWI 190 212
+20 spawn MDUMMY2 192 212
+20 spawn MDUMMY3 194 212
+25 view 192 212
+30 view 192 212
+90 quit

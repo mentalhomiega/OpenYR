@@ -127,6 +127,16 @@ struct ModType
 	// mod that has no manifest in the data file.
 	std::vector<std::wstring> Markers;
 	std::string Manifest;
+
+	// The files that belong to the mod, from its [Files.<Id>] section: paths below the mod's folder, with * and ?,
+	// case ignored. An install from a folder or archive copies only these (and mod.ini); everything else is skipped
+	// and logged. Empty means no filter. Require names files (patterns) that must be among them, or the install fails.
+	std::vector<std::wstring> Files;
+	std::vector<std::wstring> Require;
+
+	// Files (patterns, as Files) that are moved up to the top of the mod's folder when installed from a folder or archive.
+	// The CnCNet client keeps Mental Omega's maps in MapsMO\<kind>\, while the game opens a map by its name in the mod folder.
+	std::vector<std::wstring> Flatten;
 };
 
 struct DataType
@@ -324,6 +334,11 @@ ResultType Install_Mod(ModType const & mod, PlacesType const & places, InstallOp
 // checks of a download. The mod root is the top of the zip (or folder) when it holds mod.ini, else its single
 // top folder; with no mod.ini at that root the install is refused. An old folder is put back on any failure.
 ResultType Install_Mod_From_Path(ModType const & mod, PlacesType const & places, std::wstring const & path, InstallOptionsType const & options, std::wstring & error);
+
+// Cleans up after an install that was killed: puts an old mod folder back when its mod folder is gone and
+// removes half-unpacked staging folders. A partial download kept for a retry stays. Returns true when
+// anything was found. The launcher calls it before it shows the content window.
+bool Recover_Mod_Installs(DataType const & data, PlacesType const & places);
 
 // Unpacks a zip into an existing empty folder. An entry that would leave the folder, or a total larger
 // than the limit, fails the whole unpack. When keep_going returns false (checked per entry and per block)

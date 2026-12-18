@@ -1,0 +1,67 @@
+; Mental Omega Allied mission AEAGLESFLY (Allied 02 Eagle's Fly): forced events a player would cause, then the mission win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-eaglesfly-win.txt -Mods MentalOmega -Map AEAGLESFLY.MAP -Campaign -Width 640 -Height 480 -Seconds 150 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+1 triggerlog 1
+200 killhouse USSR 2
+300 killhouse USSR 2
+400 killhouse USSR 2
+500 killhouse USSR 2
+600 killhouse USSR 2
+700 killhouse USSR 2
+800 killhouse USSR 2
+900 killhouse USSR 2
+1000 killhouse USSR 2
+1100 killhouse USSR 2
+1200 killhouse USSR 2
+1300 killhouse USSR 2
+1400 killhouse USSR 2
+1500 killhouse USSR 2
+1600 killhouse USSR 2
+1700 killhouse USSR 2
+1800 killhouse USSR 2
+1900 killhouse USSR 2
+2000 killhouse USSR 2
+2100 killhouse USSR 2
+2200 killhouse USSR 2
+2300 killhouse USSR 2
+2400 killhouse USSR 2
+2500 killhouse USSR 2
+2600 killhouse USSR 2
+2700 killhouse USSR 2
+2800 killhouse USSR 2
+2900 killhouse USSR 2
+3000 killhouse USSR 2
+3100 killhouse USSR 2
+3200 killhouse USSR 2
+3300 killhouse USSR 2
+3500 grantunit ENGINEER 84 133
+3600 capture ENGINEER 83 131
+3700 where ENGINEER
+3800 killhouse USSR 1
+4000 killhouse USSR 0
+4300 killhouse USSR 0
+4600 killhouse USSR 0
+4900 killhouse USSR 0
+5200 killhouse USSR 0
+5500 killhouse USSR 0
+5800 killhouse USSR 0
+6100 killhouse USSR 0
+6400 killhouse USSR 0
+6700 killhouse USSR 0
+7000 killhouse USSR 0
+7300 killhouse USSR 0
+7600 killhouse USSR 0
+7900 killhouse USSR 0
+8200 killhouse USSR 0
+8500 killhouse USSR 0
+8800 killhouse USSR 0
+9100 killhouse USSR 0
+9400 killhouse USSR 0
+9700 killhouse USSR 0
+10000 killhouse USSR 0
+10300 killhouse USSR 0
+10600 killhouse USSR 0
+10900 killhouse USSR 0
+11200 killhouse USSR 0
+11500 killhouse USSR 0
+11800 killhouse USSR 0
+14000 quit

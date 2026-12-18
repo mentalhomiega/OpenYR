@@ -13,7 +13,7 @@ written for us. A game in which no mod declares any keeps both lobbies exactly a
 | `Maps=`, the map list (`MentalOmegaMaps.ini`) | `[GameModes]`: the mode names, in order. One section per mode: `UIName`, `MapCodeIniName` (or `MapCodeININame`), `ForcedOptions`, `ForcedSpawnIniOptions`, `MultiplayerOnly`, `HumanPlayersOnly`. `[MultiMaps]` and one section per map: `Description`, `GameModes`, `ForcedOptions`, `ForcedSpawnIniOptions`, `Credits`, `UnitCount`, `Bases`. |
 | `Options=`, the game options (`GameOptions.ini`) | `[SkirmishLobby]` (the skirmish lobby) or `[MultiplayerGameLobby]` (the CnCNet room) `CheckBoxes` and `DropDowns`, one section per control, `[ForcedSpawnIniOptions]`, `[RandomSelectors]` and `[MPColors]`. A check box: `Text`, `ToolTip`, `Checked`, `SpawnIniOption`, `CustomIniPath`, `Reversed`, `EnabledSpawnIniValue`, `DisabledSpawnIniValue`, `Visible`. A drop-down: `OptionName`, `ToolTip`, `Items`, `ItemLabels`, `DefaultIndex`, `DataWriteMode`, `SpawnIniOption`, `Visible`. |
 
-Every path in the files, such as `INI\Game Options\Stolen Tech.ini`, is taken from the mod's folder.
+Every path in the files, such as `INI\Game Options\Stolen Tech.ini`, is taken from the mod's folder. A map is opened by its file name alone, so the folders `[MultiMaps]` names are added to the file search when the mod starts, after the top of the mod's folder.
 `scripts/setup_mo_mod.ps1` copies Mental Omega's files into the mod folder in their own folders and writes the
 `[Lobby]` section, with `CustomMapModes=` taken from the client's `AllowedCustomGameModes`. A mod folder that has the
 files but no `[Lobby]` section has no modes in either lobby, so a mod folder made by hand needs the section too.

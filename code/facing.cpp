@@ -45,6 +45,7 @@
 
 
 extern double RenderBlend;
+extern int RenderFrameLead;
 
 
 /***********************************************************************************************
@@ -157,8 +158,8 @@ DirType FacingClass::Current(void) const
 
 		if (rot > 0) {
 			// Between game frames, drawing reads the facing part way back toward the previous frame's; game logic always runs with RenderBlend at 1.
-			if (RenderBlend < 1.0) {
-				double const frames = std::min<double>(RotationTimer + (1.0 - RenderBlend), rot);
+			if (RenderBlend < 1.0 || RenderFrameLead != 0) {
+				double const frames = std::clamp<double>(RotationTimer - RenderFrameLead + (1.0 - RenderBlend), 0.0, rot);
 				dir.Facing -= (short)(frames * (diff / rot));
 			} else {
 				dir.Facing -= RotationTimer * (diff / rot);

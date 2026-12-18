@@ -1,0 +1,6 @@
+; Mental Omega Allied mission ABMIND (Allied 06 Brainmind): forced events a player would cause, then the mission win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-bmind-win.txt -Mods MentalOmega -Map ABMIND.MAP -Campaign -Width 640 -Height 480 -Seconds 60 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+1 triggerlog 1
+600 kill NAPSYA
+1500 kill NAPSYA
+9000 quit

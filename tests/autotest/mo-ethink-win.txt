@@ -1,0 +1,17 @@
+; Mental Omega Epsilon A1 Think Different [ETHINK]: the player's win by a scripted play.
+; Forced: DebugInvulnerable, two engineers placed beside the Grand Tech (the walk through the Pacific base is skipped) and the Pacific gate GAGATE_C at 123,29 destroyed (engineers cannot break it and it keeps them out). Not forced: the capture, the objective, ALL_DESTROYED Pacific and the win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-ethink-win.txt -Mods MentalOmega -Map ETHINK.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
+; Expected: Game end: win at frame 2395 by trigger 01000066 [WIN]/3.End Scenario.
+; ETHINK (Epsilon 2, Think Different): FORCED: DebugInvulnerable, and two engineers are placed beside the GATECH (the walk through the Pacific base is skipped). The capture, the objective and the win run for real.
+1 triggerlog 1
+3 command DebugInvulnerable
+2 detaillog 0
+1204 grantunit SENGINEER 120 31
+1206 grantunit SENGINEER 121 31
+1490 kill GAGATE_C
+1500 capture SENGINEER 122 27
+1502 waittrigger 01000046 3000
+1504 killhouse Pacific_House 0
+1506 waittrigger 01000062 1500
+1508 waittrigger 01000066 6000
+1510 quit

@@ -243,12 +243,12 @@ constexpr HudElementType Elements[] = {
 		.Settings = ALL_SETTINGS, .FollowsHudScale = true, .Layer = LAYER_COMMAND_BAR, .TakesClicks = true,
 	},
 	{
-		// The superweapon and mission timers, the first line lowest. Classic stands them in the bottom right of the map, left of the sidebar.
+		// The superweapon and mission timers, the first line lowest. Classic stands them in the bottom right of the map, left of the sidebar and above the command strip.
 		.Id = HUD_TIMERS, .Name = "timers", .Label = "Superweapon timers",
 		.Description = "The superweapon and mission countdowns.",
 		.Kind = HudKind::DOCUMENT,
 		.Modern = Laid_Out(At(HUD_SCREEN, START, START, HUD_MARGIN, Measured(HudMeasure::TIMER_WIDTH)), At(HUD_SCREEN, END, END, -TIMERS_ABOVE_BOTTOM, Measured(HudMeasure::TIMER_HEIGHT))),
-		.Classic = Laid_Out(At(HUD_SCREEN, END, END, -(SidebarClass::SIDE_WIDTH + CLASSIC_TIMERS_INSET), Measured(HudMeasure::TIMER_WIDTH)), At(HUD_SCREEN, END, END, 0, Measured(HudMeasure::TIMER_HEIGHT))),
+		.Classic = Laid_Out(At(HUD_SCREEN, END, END, -(SidebarClass::SIDE_WIDTH + CLASSIC_TIMERS_INSET), Measured(HudMeasure::TIMER_WIDTH)), At(HUD_SCREEN, END, END, -SidebarClass::COMMAND_BAR_HEIGHT, Measured(HudMeasure::TIMER_HEIGHT))),
 		.Settings = ALL_SETTINGS, .FollowsHudScale = true, .Layer = LAYER_TIMERS,
 	},
 	{

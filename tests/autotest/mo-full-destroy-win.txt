@@ -1,0 +1,10 @@
+; Mental Omega Allied Special Op: Fullmetal (AFULL), the other win (trigger 172, then 105 and 109): every building of PsiCorps, PC2, ScorpionCell, SC2 and UnitedStates2 gone and no Psychic Dominator (YAPPET) or NAFIST left. Forced: all of those destroyed at once with killhouse and kill (the player would fight through four bases).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent104 -Script tests/autotest/mo-full-destroy-win.txt -Mods MentalOmega -Map AFULL.MAP -Campaign -Width 640 -Height 480 -Seconds 90 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+1 triggerlog 1
+1500 killhouse PsiCorps 1
+1500 killhouse PC2 1
+1500 killhouse ScorpionCell 1
+1500 killhouse SC2 1
+1500 killhouse UnitedStates2 1
+1500 kill YAPPET
+1500 kill NAFIST

@@ -1,0 +1,9 @@
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent103 -Script src-agent103/tests/autotest/mo-fist-repair.txt -SpawnIni src-agent103/tests/autotest/mo-fist-repair.ini -Mods GedoEdition -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "AUTOTEST   canrepair|AUTOTEST   own|Exception"
+; Deployed Stalin's Fist (NAFIST, a 5x3 building that undeploys into a mobile war factory) in Gedo Edition. gamemd counts a building as a vehicle only when it
+; undeploys and covers a single cell (BuildingClass::IsStrange, 0x457620, via BuildingTypeClass::IsVehicle, 0x465D40), so the wrench and engineers can repair it.
+; Expected: canrepair NAFIST 1 after the building is hurt to half health (before the fix it printed 0).
+2600 own NAFIST 44 120
+2610 reveal
+2620 hurt NAFIST 50
+2630 canrepair 44 120
+2640 quit

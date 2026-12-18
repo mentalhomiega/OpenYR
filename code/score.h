@@ -38,4 +38,4 @@ class ScoreClass {
 };
 
 
-void Multi_Score_Presentation(void);
+void Multi_Score_Presentation(bool won);

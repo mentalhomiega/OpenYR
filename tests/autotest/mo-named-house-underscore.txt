@@ -1,0 +1,5 @@
+; Mental Omega Allied 11 Panic (APANIC): killhouse finds houses whose INI name has a real underscore (RU_Forces, CN_Forces) and still takes an underscore as a space; each must kill more than 0 objects.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-named-house-underscore.txt -Mods MentalOmega -Map APANIC.MAP -Campaign -Width 640 -Height 480 -Seconds 60 -Uncapped -Filter "killhouse|Exception"
+600 killhouse RU_Forces 2
+600 killhouse CN_Forces 2
+610 quit

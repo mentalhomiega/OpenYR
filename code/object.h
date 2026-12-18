@@ -438,6 +438,8 @@ class ObjectClass : public AbstractClass
 
 // How far drawing has moved from the previous game frame toward the current one, 0 to 1.
 extern double RenderBlend;
+// 1 for a draw made after a frame's logic and before the frame is counted, else 0.
+extern int RenderFrameLead;
 extern unsigned int RenderBlendShifts;
 
 

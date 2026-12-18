@@ -327,11 +327,89 @@ void Check_Network_Line(void)
 	choice.Mode = "Co-Op MO2.0 Easy";
 	Check(lobby.Network_Read(lobby.Network_Text(choice), read) == ReadType::UNPLAYABLE, "a LAN line for a mode whose file is missing here is unplayable");
 	choice.Mode = "Standard";
-	std::string line = lobby.Network_Text(choice);
-	line[1] = line[1] == '0' ? '1' : '0';
-	Check(lobby.Network_Read(line, read) == ReadType::SIGNATURE, "a LAN line from other declarations is refused");
 	Check(lobby.Network_Read("Lzzzz", read) == ReadType::MALFORMED, "a short line is malformed");
-	Check(lobby.Network_Read(lobby.Network_Text(choice) + "x", read) == ReadType::UNKNOWN_MODE, "a mode that is not declared is refused");
+	std::string why;
+	Check(lobby.Network_Read(lobby.Network_Text(choice) + "x", read, &why) == ReadType::UNKNOWN_MODE && why.find("'Standardx'") != std::string::npos,
+		"a mode that is not declared is refused and named");
+
+	// The earlier line, with a signature and one digit per option, is still read when the declarations are the same.
+	std::string old = "L" + std::string(8, '0') + "|" + lobby.Choice_Digits(choice) + "|" + choice.Mode;
+	Check(lobby.Network_Read(old, read) == ReadType::SIGNATURE, "an earlier line from other declarations is refused");
+	char sig[16];
+	std::snprintf(sig, sizeof(sig), "%08x", lobby.Signature());
+	old = "L" + std::string(sig) + "|" + lobby.Choice_Digits(choice) + "|" + choice.Mode;
+	Check(lobby.Network_Read(old, read) == ReadType::OK && read.Mode == "Standard", "an earlier line from equal declarations is still read");
+}
+
+
+// A host and a guest whose files differ: the choice goes by name, so only what the host chose has to exist on both.
+void Check_Differing_Declarations(void)
+{
+	LobbyDeclarationsClass host = Client_Declarations();
+	for (char const * name : {"chkAlpha", "cmbSpeed", "chkGamma"}) {
+		LobbyOptionType option;
+		option.Name = name;
+		if (name[0] == 'c') {
+			option.Kind = LobbyOptionKind::LIST;
+			option.Items = {"a", "b", "c", "d"};
+		}
+		host.Options.push_back(option);
+	}
+	Check(!host.Options.empty() && host.Modes.size() > 1, "the test declarations have modes and options");
+	LobbyChoiceType choice;
+	choice.Mode = "Standard";
+	for (LobbyOptionType const & option : host.Options) {
+		choice.Set(option.Name, option.Value_Count() - 1);
+	}
+	std::string const tokens = host.Choice_Tokens(choice);
+
+	LobbyChoiceType read;
+	Check(host.Choice_From_Tokens("Standard", tokens, read).empty() && read.Values.size() == choice.Values.size(), "equal declarations read the whole choice");
+
+	// The guest declares more modes and options than the host.
+	LobbyDeclarationsClass richer = host;
+	LobbyModeType extra = host.Modes[0];
+	extra.Name = "Extra Mode";
+	richer.Modes.push_back(extra);
+	LobbyOptionType option = host.Options[0];
+	option.Name = "chkExtraOption";
+	richer.Options.push_back(option);
+	Check(richer.Signature() != host.Signature(), "the guest's declarations differ");
+	Check(richer.Choice_From_Tokens("Standard", tokens, read).empty() && read.Values.size() == choice.Values.size() && read.Value_Of("chkExtraOption", -1) == -1,
+		"a guest with extra modes and options reads the choice, and the extra option keeps its default");
+	LobbyChoiceType bare;
+	bare.Mode = "Standard";
+	Check(host.Choice_Tokens(bare).size() == host.Options.size() * 5, "the host sends a token for every declared option, set or not");
+	LobbyDeclarationsClass keyed = richer;
+	keyed.Options.back().LaunchKey = "ExtraKey";
+	std::string const keyedWhy = keyed.Choice_From_Tokens("Standard", tokens, read);
+	Check(keyedWhy.find("'chkExtraOption'") != std::string::npos, "a guest option that writes a launch key and is not the host's is refused and named");
+
+	// The guest lacks the host's mode.
+	LobbyDeclarationsClass fewerModes = host;
+	fewerModes.Modes.erase(fewerModes.Modes.begin() + host.Find_Mode("Standard"));
+	std::string why = fewerModes.Choice_From_Tokens("Standard", tokens, read);
+	Check(why.find("'Standard'") != std::string::npos, "a guest that lacks the host's mode is told its name");
+
+	// The guest lacks an option the host set.
+	LobbyDeclarationsClass fewerOptions = host;
+	fewerOptions.Options.pop_back();
+	why = fewerOptions.Choice_From_Tokens("Standard", tokens, read);
+	Check(!why.empty() && why.find("missing") != std::string::npos, "a guest that lacks an option the host set refuses");
+
+	// The guest's option has fewer values than the host's choice.
+	LobbyDeclarationsClass narrower = host;
+	for (LobbyOptionType & each : narrower.Options) {
+		if (each.Value_Count() > 2) {
+			each.Items.resize(2);
+			why = narrower.Choice_From_Tokens("Standard", tokens, read);
+			Check(why.find("'" + each.Name + "'") != std::string::npos, "a value out of range is refused and the option named");
+			break;
+		}
+	}
+
+	// Over a line, a differing guest reads it by name.
+	Check(richer.Network_Read(host.Network_Text(choice), read) == LobbyDeclarationsClass::NetworkReadType::OK, "a LAN line is read by a guest with other declarations");
 }
 
 
@@ -342,6 +420,12 @@ void Check_Map_Names(void)
 	Check(Lobby_Map_Name("", "[8] Eight", "a.map") == "Eight", "the map's own name is used without a declaration");
 	Check(Lobby_Map_Name("Allied 01: Dead Gardens", "Dead Gardens", "a.map") == "Allied 01: Dead Gardens", "the declaration wins over the map's own name");
 	Check(Lobby_Map_Name("", "\xE9\x9A\x8F\xE6\x9C\xBA", "Alaman.map") == "Alaman", "a name the font cannot draw gives way to the file name");
+	LobbyIniClass listed;
+	listed.Parse("[MultiMaps]\n0=MapsMO\\Standard\\alpha\n1=mapsmo/standard/beta\n2=MapsMO\\Cooperative\\coop_one\n3=loose\n4=..\\outside\\map\n5=C:\\maps\\map\n6=\\rooted\\map\n7=\n");
+	std::vector<std::string> const folders = Lobby_Map_Folders(listed);
+	Check(folders.size() == 2 && folders[0] == "MapsMO/Standard/" && folders[1] == "MapsMO/Cooperative/", "each map folder is listed once, and none outside the mod folder");
+	Check(Lobby_Map_Folders(LobbyIniClass()).empty(), "a list without maps names no folder");
+
 	Check(Lobby_Map_Name("", "", "MapsMO/Standard/BloodFeudTwo.map") == "Blood Feud Two", "the file name is read as words");
 	Check(Lobby_Map_Name("", "No Name", "MapsMO/a_hill_to_die_on.map") == "A Hill To Die On", "a placeholder name gives way to a cleaned file name");
 	Check(Lobby_Map_Name("", "<none>", "Moon_Walk.map") == "Moon Walk", "<none> is a placeholder");
@@ -593,6 +677,7 @@ int main(void)
 	Check_Missing_Map_Files();
 	Check_Map_Named_Modes();
 	Check_Network_Line();
+	Check_Differing_Declarations();
 	Check_Map_Names();
 	Check_Co_Op_Layout();
 

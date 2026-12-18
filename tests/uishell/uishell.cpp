@@ -40,6 +40,7 @@
 #include "ui/screens/restate/uirestate.h"
 #include "ui/screens/savegame/uisavegame.h"
 #include "ui/screens/scenario/uiscenario.h"
+#include "ui/screens/score/uiscore.h"
 #include "ui/screens/skirmish/uiskirmish.h"
 #include "ui/screens/hudsettings/uihudsettings.h"
 #include "ui/screens/settingspage/uisettingspage.h"
@@ -3540,7 +3541,7 @@ void Test_Display_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 		Check(Fixture_Row(presenter.State, "GraphicsQuality")->Value == 3, "ticking the vehicle switch by hand makes the graphics quality read Custom");
 		Drive(presenter, "ok");
 		long const applied = std::count_if(service.Calls.begin(), service.Calls.end(), [](std::string const & call) { return(call.rfind("declared settings", 0) == 0); });
-		Check(applied == 1 && std::find(service.Calls.begin(), service.Calls.end(), "declared settings 11000000000") != service.Calls.end(), "accepting applies the declared switches together");
+		Check(applied == 1 && std::find(service.Calls.begin(), service.Calls.end(), "declared settings 110000000000") != service.Calls.end(), "accepting applies the declared switches together");
 
 		view->Release();
 		context.Update();
@@ -3985,7 +3986,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 
 		// The Advanced rows are skipped while the fold is closed.
 		char const * const order[] = {
-			"graphics-quality", "advanced", "perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "original-game-font", "glyph-fallback", "filter", "integer-scaling", "framerate", "stretch", "modern-interface", "sidebar-rows", "sidebar-opacity", "classic-menus",
+			"graphics-quality", "advanced", "perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "live-menu-background", "original-game-font", "glyph-fallback", "filter", "integer-scaling", "framerate", "stretch", "modern-interface", "sidebar-rows", "sidebar-opacity", "classic-menus",
 			"bitmap-font", "hdr", "highlights", "paper-white", "peak-brightness", "brightness", "gamma", "renderer",
 			"footer-reset", "footer-cancel", "footer-ok"
 		};
@@ -4008,7 +4009,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 		Check(Fixture_Row(presenter.State, "Advanced")->Value == 1, "Enter on the Advanced button opens it");
 		char const * const open_order[] = {
 			"gpu-render", "gpu-voxels", "gpu-voxel-smooth", "gpu-voxel-subpixel", "gpu-voxel-scale", "steady-voxel-placement", "shadow-stacking",
-			"perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "original-game-font", "glyph-fallback", "filter"
+			"perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "live-menu-background", "original-game-font", "glyph-fallback", "filter"
 		};
 		in_order = true;
 		for (char const * id : open_order) {
@@ -5138,7 +5139,7 @@ void Test_Settings_Tab_Buttons(void)
 		}
 	}
 	for (char const * label : { "Show defence range when selected", "Select combat units first", "Flat building placement grid", "Separate tab for support powers",
-			"Dark plates behind cameo labels", "Sort Sidebar", "Original game speeds", "Battle behind the menus", "Modern sound mix" }) {
+			"Dark plates behind cameo labels", "Sort Sidebar", "Original game speeds", "Battle behind the menus", "Modern sound mix", "Keep movies playing in the background" }) {
 		Check(std::find(debug_labels.begin(), debug_labels.end(), label) != debug_labels.end(), (std::string("the Debug page holds ") + label).c_str());
 	}
 
@@ -6009,6 +6010,50 @@ void Test_Game_Options_Screen(Rml::Context & context, CountingSystemInterfaceCla
 	Check(!presenter.State.LoadEnabled && load != nullptr && erase != nullptr && load->IsClassSet("disabled") && erase->IsClassSet("disabled"), "a delete that leaves no saves takes the presses away on the same pass");
 
 	view->Release();
+	context.Update();
+
+	// The menu of an internet match: a button must never reach into the next one, and no text of the second column into the first.
+	class MatchServiceClass : public RecordingGameOptionsServiceClass
+	{
+		public:
+			virtual void Read_Match(UIGameOptionsState & state) override { state.Players = { {"Host", "You", "background-color: #ff0000"}, {"Guest", "48 ms", "background-color: #0000ff"} }; }
+	};
+	MatchServiceClass match_service;
+	UIGameOptionsState match;
+	match.Solo = false;
+	match.Internet = true;
+	match.SpeedNames = { "Slowest", "Fastest" };
+	match.ConnectionName = "Fast (auto)";
+	match.AbortCaption = "Leave Match";
+	match.ResumeCaption = "Resume Match";
+	UIGameOptionsPresenterClass match_presenter(match_service, match);
+	std::unique_ptr<UIViewClass> match_view = UI_Game_Options_View(match_presenter);
+	Check(Rml(*match_view).Prepare(context), "the match menu prepares against the test context");
+	match_view->Show(true);
+	match_presenter.State.Speed = 1;
+	match_presenter.Refresh();
+	match_view->Sync();
+	context.Update();
+	context.Render();
+	Check(system.Problems == problems, "the match menu raises no RmlUi warning or error");
+	Check(match_presenter.State.Players.size() == 2 && match_presenter.State.Speed == 1, "a refresh brings the players and keeps the picked game speed");
+
+	Rml::ElementDocument * match_document = Rml(*match_view).Document();
+	float bottom = 0.0f;
+	bool apart = match_document != nullptr;
+	for (char const * id : {"controls", "load", "save", "report", "abort", "resume"}) {
+		Rml::Element * button = match_document != nullptr ? match_document->GetElementById(id) : nullptr;
+		if (button != nullptr && !button->IsVisible()) {
+			continue;		// The classic style has no report button.
+		}
+		apart = apart && button != nullptr && button->GetAbsoluteOffset(Rml::BoxArea::Border).y >= bottom;
+		if (button != nullptr) {
+			bottom = button->GetAbsoluteOffset(Rml::BoxArea::Border).y + button->GetBox().GetSize(Rml::BoxArea::Border).y;
+		}
+	}
+	Check(apart, "the match menu's buttons do not overlap");
+
+	match_view->Release();
 	context.Update();
 }
 
@@ -6968,12 +7013,11 @@ static void Collect_Outside(Rml::Element * element, Rml::Vector2f low, Rml::Vect
 }
 
 
-// Lays the setup out the way a menu style does: the style's own files laid over the shipped ones, in
-// a context the size the style is designed for, with every seat a map could hold in use.
-static void Check_Skirmish_Layout(Rml::Context & context, CountingSystemInterfaceClass & system, char const * style, int width, int height, Rml::Vector2f panel)
+// Makes the current directory a folder with a menu style's own files laid over the shipped ones, and gives back the one it was.
+static std::filesystem::path Enter_Style_Folder(std::string const & name, char const * style)
 {
 	std::filesystem::path const shipped(OPENTS_UI_DIR);
-	std::filesystem::path const folder = TestScratch::Folder(std::string("skirmish-") + style);
+	std::filesystem::path const folder = TestScratch::Folder(name);
 	for (std::filesystem::path const & from : {shipped, shipped / "themes" / style}) {
 		for (std::filesystem::directory_entry const & entry : std::filesystem::directory_iterator(from)) {
 			if (entry.is_regular_file()) {
@@ -6986,6 +7030,15 @@ static void Check_Skirmish_Layout(Rml::Context & context, CountingSystemInterfac
 	std::filesystem::current_path(folder);
 	Rml::Factory::ClearStyleSheetCache();
 	Rml::Factory::ClearTemplateCache();
+	return(before);
+}
+
+
+// Lays the setup out the way a menu style does: the style's own files laid over the shipped ones, in
+// a context the size the style is designed for, with every seat a map could hold in use.
+static void Check_Skirmish_Layout(Rml::Context & context, CountingSystemInterfaceClass & system, char const * style, int width, int height, Rml::Vector2f panel)
+{
+	std::filesystem::path const before = Enter_Style_Folder(std::string("skirmish-") + style, style);
 	context.SetDimensions(Rml::Vector2i(width, height));
 
 	std::string const name = std::string("the ") + style + " menu style";
@@ -7066,11 +7119,107 @@ static void Check_Skirmish_Layout(Rml::Context & context, CountingSystemInterfac
 	view->Release();
 	context.Update();
 
+	std::filesystem::path const folder = std::filesystem::current_path();
 	std::filesystem::current_path(before);
+	std::filesystem::remove_all(folder);
 	Rml::Factory::ClearStyleSheetCache();
 	Rml::Factory::ClearTemplateCache();
 	context.SetDimensions(Rml::Vector2i(1280, 800));
+}
+
+
+void Test_Score_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
+{
+	std::filesystem::path const before = Enter_Style_Folder("score-modern", "modern");
+	Rml::Vector2i const size = context.GetDimensions();
+
+	for (int count : {1, 2, 8, 9, 14, 16, 20}) {
+		std::string const name = "the result of " + std::to_string(count) + " players";
+		int const problems = system.Problems;
+
+		UIScoreState state;
+		state.Result = "Victory";
+		state.Title = "Multiplayer Score";
+		state.Map = "A map with a name long enough to reach the game's number and the time of the match";
+		state.Game = "Game: 12";
+		state.Time = "01:23:45";
+		state.PlayerHeading = "Player";
+		state.KillsHeading = "Kills";
+		state.LossesHeading = "Losses";
+		state.BuiltHeading = "Built";
+		state.ScoreHeading = "Score";
+		state.ContinueCaption = "Continue";
+		for (int index = 0; index < count; index++) {
+			UIScorePlayer player;
+			player.Rank = std::to_string(index + 1);
+			player.Name = "A player with a long name";
+			player.Country = "Great Britain";
+			player.Outcome = index == 0 ? "Winner" : "Defeated";
+			player.ChipStyle = "background-color: #ff0000";
+			player.Winner = index == 0;
+			player.Local = index == 0;
+			player.Kills = 1000;
+			player.Losses = 500;
+			player.Built = 100;
+			player.Score = 40000 / (index + 1);
+			state.Players.push_back(player);
+		}
+
+		FakeClockClass clock;
+		int reports = 0;
+		UIScorePresenterClass presenter(state, clock, [&reports]() { reports++; });
+		std::unique_ptr<UIViewClass> view = UI_Score_View(presenter);
+		Check(Rml(*view).Prepare(context), (name + " prepares against the test context").c_str());
+		view->Show(true);
+		presenter.Refresh();
+		Check(presenter.State.Players[0].KillsShown == 0 && !presenter.Counted(), (name + " starts from zero").c_str());
+		clock.Now = 600;
+		presenter.Refresh();
+		Check(presenter.State.Players[0].KillsShown == 500 && !presenter.Counted(), (name + " is half counted at half the time").c_str());
+		clock.Now = 5000;
+		presenter.Refresh();
+		Check(presenter.State.Players[0].KillsShown == 1000 && presenter.State.Players[0].ScoreShown == 40000 && presenter.Counted(), (name + " ends on the final figures").c_str());
+		view->Sync();
+		context.Update();
+		context.Render();
+		Check(system.Problems == problems, (name + " raises no RmlUi warning or error").c_str());
+
+		Rml::ElementDocument * document = Rml(*view).Document();
+		Rml::Element * content = document->GetElementById("content");
+		Rml::Element * actions = document->GetElementById("actions");
+		Rml::Element * reveal = document->GetElementById("reveal");
+		bool inside = content != nullptr && actions != nullptr && reveal != nullptr;
+		if (inside) {
+			float const bottom = actions->GetAbsoluteOffset(Rml::BoxArea::Border).y + actions->GetBox().GetSize(Rml::BoxArea::Border).y;
+			float const floor = reveal->GetAbsoluteOffset(Rml::BoxArea::Border).y + reveal->GetBox().GetSize(Rml::BoxArea::Border).y;
+			inside = bottom <= floor - 8.0f && floor - bottom < 32.0f;
+		}
+		Check(inside, (name + " fit the panel, with the buttons at its foot").c_str());
+
+		Rml::Element * heading = document->QuerySelector("#heads .col-score");
+		Rml::Element * figure = document->QuerySelector(".row .col-score .number");
+		bool aligned = heading != nullptr && figure != nullptr;
+		if (aligned) {
+			float const heading_right = heading->GetAbsoluteOffset(Rml::BoxArea::Border).x + heading->GetBox().GetSize(Rml::BoxArea::Border).x;
+			float const figure_right = figure->GetAbsoluteOffset(Rml::BoxArea::Border).x + figure->GetBox().GetSize(Rml::BoxArea::Border).x;
+			aligned = std::abs(heading_right - figure_right) < 3.0f;
+		}
+		Check(aligned, (name + " keep the Score heading over its column").c_str());
+
+		Drive(presenter, "report");
+		Check(reports == 1 && !presenter.Result.has_value(), "reporting a problem leaves the result on the screen");
+		Drive(presenter, "continue");
+		Check(presenter.Result == UI_RESULT_ACCEPTED, "Continue leaves the result");
+		view->Release();
+		context.Update();
+	}
+
+	context.SetDimensions(size);
+	std::filesystem::path const folder = std::filesystem::current_path();
+	std::filesystem::current_path(before);
 	std::filesystem::remove_all(folder);
+	Rml::Factory::ClearStyleSheetCache();
+	Rml::Factory::ClearTemplateCache();
 }
 
 
@@ -7926,6 +8075,7 @@ void Test_Documents(void)
 		Test_Version_Screen(*context, system);
 		Test_Credits_Screen(*context, system);
 		Test_Save_Game_Screen(*context, system);
+		Test_Score_Screen(*context, system);
 		Test_Game_Options_Screen(*context, system);
 		Test_Message_Box_Screen(*context, system);
 		Test_Sound_Screen(*context, system);
