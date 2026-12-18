@@ -4676,8 +4676,10 @@ void TechnoClass::AI(void)
 		CurrentRank = reached;
 	}
 
+	// A computer's soldier keeps an allied target only when it is an engineer or can garrison the structure it names, such as the
+	// bunker a team's attack-waypoint line points at (TechnoClass::Update, 0x6FA39D).
 	if (!House->Is_Human_Player() && TarCom != NULL && House->Is_Ally(TarCom)) {
-		if (RTTI != RTTI_AIRCRAFT && (RTTI != RTTI_INFANTRY || !((InfantryClass *)this)->Class->IsEngineer)) {
+		if (RTTI != RTTI_AIRCRAFT && (RTTI != RTTI_INFANTRY || !((InfantryClass const *)this)->Keeps_Allied_Target())) {
 			Assign_Target(NULL);
 		}
 	}

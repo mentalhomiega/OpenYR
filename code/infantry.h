@@ -157,6 +157,7 @@ class InfantryClass : public FootClass
 		bool Can_Infiltrate(BuildingClass const * building) const;
 		// Sends this soldier to capture TarCom when it is a building the soldier can take; returns true when it did.
 		bool Try_Capture_Building_Target(void);
+		bool Keeps_Allied_Target(void) const;
 		// Does a disguised soldier, such as a spy, look like a soldier of that house to this house (InfantryClass::IsDisguisedAs, 0x5227F0)?
 		bool Is_Disguised_As(HouseClass const * house) const;
 		bool Can_Cheer(void) const;
