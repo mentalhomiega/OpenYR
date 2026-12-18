@@ -1,9 +1,8 @@
 ; Campaign win check for Allied 4, played as a player would: the Bio Reactors fall (Einstein), the Psychic Dominator
 ; dies, then Yuri's base buildings and every unit and soldier in it are destroyed, type after type, in sweeps. The two Yuri
-; Slave Miners deploy into Yuri Ore Refineries far from the base (cells 128,72 and 101,34) and a player never goes there.
-; The Destroyed All event of the game (HouseClass counts at 0x5564 and 0x5578 read by the event at 0x71f189) counts the
-; buildings that are not deployed harvesters, and the units and soldiers that stand out of limbo, so a deployed refinery
-; does not hold the mission up. Expected: "AUTOTEST game over frame N: won", with the two refineries still standing.
+; Slave Miners deploy into Yuri Ore Refineries far from the base (cells 128,72 and 101,34). A deployed 2x2 miner counts as a structure, as in gamemd
+; (BuildingClass::IsStrange, 0x457620, is true only for a 1x1 one), so the Destroyed All event of the game (HouseClass counts at 0x5564 and 0x5578 read by the event
+; at 0x71f189) waits for the two refineries too, and the player has to go there. Here they are destroyed with the rest. Expected: "AUTOTEST game over frame N: won".
 ; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-all04-remote-refineries.txt -Campaign -Map ALL04DMD.MAP -Width 800 -Height 600 -Seconds 300 -Filter "AUTOTEST +(win|game over|counts|killtag)|Exception"
 ; The ui lines click through the briefing page; the mission needs a window of at least 800x600.
 ui briefing
@@ -25,6 +24,7 @@ ui briefing
 340 kill SMIN
 340 kill INIT
 340 kill YURI
+340 kill YAREFN
 400 kill INIT
 400 kill YURI
 400 kill YTNK
