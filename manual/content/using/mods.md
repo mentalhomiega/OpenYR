@@ -58,6 +58,21 @@ A listed mod whose folder does not exist is marked *not found* and has no number
 
 OK writes the list as `Mods=` under `[Options]` in the player's `RA2MD.INI`, which is in the [user data directory](/using/game-data/#keeping-the-data-somewhere-else) when [`-USERDIR`](/using/command-line/user-directory/) names one. The file's other settings are kept, and the game data directory is never written to, so players who share one data directory keep separate lists. Turning every mod off writes `Mods=,` rather than removing the key, so the choice overrides a list in `OPENTS.INI`. If the file cannot be written, the screen stays open and names the file.
 
+### Installing a mod
+
+The Mods screen installs a mod from a zip file or an unpacked folder. Mods the game knows, such as Mental Omega, are listed even when they are not installed, at the end of the list and marked *not installed*.
+
+1. Get the mod. For a mod marked *not installed*, select it and choose **Open page...** to open its page in your browser and download it there, or **Download** when the game can fetch it itself.
+2. Choose **Install from zip...** and pick the file, or **Install from folder...** and pick a folder that is already unpacked. The game reads zip files only, so unpack a `.rar` or `.7z` file first.
+3. Wait for the progress bar. **Stop** cancels the install and leaves everything as it was. Leaving the screen does not stop the install.
+4. Tick the mod, press **OK**, and restart.
+
+The mod goes in the `Mods` folder of the game's own directory. A mod the game knows gets its usual folder and, when the download has none, a `mod.ini`. Any other mod needs a [`mod.ini`](/formats/mod-ini/) at the top of the zip or in its single top folder; its folder in `Mods` is named after that top folder, or after the zip or chosen folder when the files are at the top. Anything else is refused with the reason, and nothing changes.
+
+When the mod is installed already, the screen asks before it replaces the installed copy. A mod that is on cannot be replaced, because the game is using its files: turn it off, restart, and install it then. If an install fails, the old copy is put back, and the message names the log in the `Logs` folder.
+
+**Game files...** opens the launcher's window that copies missing Yuri's Revenge files from your own copy of the game.
+
 ### The launcher picker
 
 `OpenYR.exe`, the launcher the setup installs, shows a window before it starts the game. It lists "Yuri's Revenge (no mods)" and every folder in the `Mods` folders of the game's own directory and the game data directory, with the name and description from each [`mod.ini`](/formats/mod-ini/). Select one and choose **Play** to start with that mod alone. **Cancel** starts nothing.
