@@ -4101,8 +4101,7 @@ int UnitClass::Unload_Passengers(void)
 					return(10);
 				}
 			}
-			// As UnitClass::Mission_Unload (0x73D630, status 0): a transport that stands on water with no destination goes to the
-			// nearest land cell a wheeled unit can use (MapClass::NearByLocation, up to 32 cells out) and unloads there.
+			// A transport that stands on water with no destination goes to the nearest land cell and unloads there (UnitClass::Mission_Unload, 0x73D630).
 			if (NavCom == NULL && Map[Get_Cell()].Land_Type() == LAND_WATER && Ground[LAND_WATER].Cost[Unload_Speed()] == 0) {
 				Cell const shore = Map.Nearby_Location(Get_Cell(), SPEED_WHEEL, -1, MZONE_NORMAL, false, Point2D(1, 1), false, false, false, true);
 				if (shore != CELL_NONE) {

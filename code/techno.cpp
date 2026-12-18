@@ -4449,8 +4449,7 @@ void TechnoClass::Powered_Unit_AI(void)
 		if (off != IsDeactivated) {
 			IsDeactivated = off;
 			FootClass * foot = Is_Foot() ? (FootClass *)this : NULL;
-			// Both TechnoClass::Deactivate (0x70FC90) and Reactivate (0x70FBE0) put the object on Guard first, which also ends a
-			// map-given Harmless or Sleep mission: that is how a PoweredBy unit placed on Harmless becomes recruitable once power returns.
+			// Losing and regaining power both end a map-given Harmless or Sleep mission (0x70FC90, 0x70FBE0), so teams can recruit the unit after.
 			if (foot != NULL) {
 				Stop_And_Guard();
 			}
@@ -4460,8 +4459,7 @@ void TechnoClass::Powered_Unit_AI(void)
 				if (IsSelected) {
 					Unselect();
 				}
-				// Real Mental Omega (Ares PoweredBy) leaves the unit on Sleep, not Guard, while it is off: a ZEP read from memory went
-				// Harmless, Sleep when its power was missing, Guard when it returned.
+				// An Ares PoweredBy unit stays on Sleep while its power is missing, as observed in Mental Omega.
 				if (foot != NULL && powered_by) {
 					Force_Mission(MISSION_SLEEP);
 				}
@@ -11039,9 +11037,7 @@ bool TechnoClass::Abduct(AbstractClass * target, WeaponTypeClass const * weapon)
 	}
 	if (!victim->IsActive || victim->IsInLimbo) return(false);
 
-	// The victim leaves its team before it changes owner: TeamClass::Remove detaches the team's tag from the member of a computer house,
-	// so the owner change springs no destroyed-any event on it. A mission that wins by abducting its clones depends on that, as
-	// the clones' "killed" trigger would otherwise end it (Mental Omega Parasomnia).
+	// The victim leaves its team, and so loses the team's tag, before it changes owner, or the change would spring the tag's destroyed event.
 	victim->Remove_From_Team();
 	if (weapon->IsAbductChangeOwner && !victim->Is_Immune_To_Psionics()) {
 		victim->Set_Owning_House(House, false);

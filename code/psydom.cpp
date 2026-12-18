@@ -232,8 +232,7 @@ void PsychicDominatorClass::Fire(void)
 		return;
 	}
 
-	// Real Mental Omega's Psychic Beacon (SW.Warhead with MindControl=yes, SW.AffectsTarget=all) takes the enemy structures in range too,
-	// the ImmuneToPsionics ones among them: its Soviet 05 map hands the player the CASHGIVE marker that way (read from the real game).
+	// With a mind-control SW.Warhead the weapon takes enemy structures too, even ImmuneToPsionics ones, as Mental Omega's Psychic Beacon does.
 	bool const takes_structures = keys != nullptr && keys->Warhead != NULL && keys->Warhead->IsMindControl;
 	DynamicVectorClass<TechnoClass *> captured;
 	auto consider = [&](Cell const & where) {
