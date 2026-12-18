@@ -688,7 +688,7 @@ bool DecodePubGameopt(char * options, char * name)
 
 // Sets numbers to the waypoint numbers the scenario places, in ascending order, and declared_players
 // to its RandomMap NumPlayers. Returns false when the scenario cannot be read; the outputs are then empty or zero.
-static bool Read_Scenario_Waypoints(int index, std::vector<int> & numbers, int & declared_players, int limit = MAX_NETWORK_PLAYERS)
+static bool Read_Scenario_Waypoints(int index, std::vector<int> & numbers, int & declared_players, int limit = DEFAULT_START_WAYPOINTS)
 {
 	numbers.clear();
 	declared_players = 0;
@@ -703,8 +703,8 @@ static bool Read_Scenario_Waypoints(int index, std::vector<int> & numbers, int &
 		return(false);
 	}
 
-	// A network lobby keeps to its eight; a larger limit follows what the map declares.
-	if (limit > MAX_NETWORK_PLAYERS) {
+	// A lobby keeps to the default eight starts; a larger limit follows what the map declares.
+	if (limit > DEFAULT_START_WAYPOINTS) {
 		limit = std::min(limit, Start_Waypoint_Count(ini.Get_Int("Basic", "StartWaypoints", DEFAULT_START_WAYPOINTS)));
 	}
 	for (int i = 0; i < limit; i++) {
@@ -742,7 +742,7 @@ int RandomMapWaypointCount(int index)
 
 	std::vector<int> numbers;
 	int declared_players = 0;
-	if (!Read_Scenario_Waypoints(index, numbers, declared_players)) {
+	if (!Read_Scenario_Waypoints(index, numbers, declared_players, MAX_START_WAYPOINTS)) {
 		return(0);
 	}
 	int const count = numbers.empty() ? declared_players : static_cast<int>(numbers.size());
@@ -768,7 +768,7 @@ std::vector<int> RandomMapStartPositions(int index, int limit)
 	}
 
 	if (positions.empty()) {
-		int const count = std::min(declared_players, (int)MAX_NETWORK_PLAYERS);
+		int const count = std::min(declared_players, (int)DEFAULT_START_WAYPOINTS);
 		for (int i = 0; i < count; i++) {
 			positions.push_back(i);
 		}
@@ -803,7 +803,7 @@ std::vector<UIMapPinSpot> Scenario_Start_Spots(int index, int limit)
 		return(spots);
 	}
 
-	if (limit > MAX_NETWORK_PLAYERS) {
+	if (limit > DEFAULT_START_WAYPOINTS) {
 		limit = std::min(limit, Start_Waypoint_Count(ini.Get_Int("Basic", "StartWaypoints", DEFAULT_START_WAYPOINTS)));
 	}
 	for (int number = 0; number < limit; number++) {

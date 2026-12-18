@@ -123,11 +123,11 @@ int main(void)
 	}
 
 	/*
-	 * The three limits that were once one number stay apart: a network game is not widened by a larger match.
+	 * The three limits that were once one number stay apart: a CnCNet room is not widened by a LAN game.
 	 */
 	{
-		Check(MAX_NETWORK_PLAYERS == 8, "a network game still seats at most 8 people");
-		Check(MAX_MATCH_HOUSES == 16 && MAX_MATCH_HOUSES >= MAX_NETWORK_PLAYERS, "a match holds up to 16 houses");
+		Check(MAX_NETWORK_PLAYERS == 16 && MAX_CNCNET_PLAYERS == 8, "a LAN game seats 16 people and a CnCNet room 8");
+		Check(MAX_MATCH_HOUSES == 16 && MAX_MATCH_HOUSES >= MAX_NETWORK_PLAYERS && MAX_NETWORK_PLAYERS >= MAX_CNCNET_PLAYERS, "a match holds up to 16 houses");
 		Check(DEFAULT_START_WAYPOINTS == SPAWN_HOUSE_COUNT, "the default start waypoints are the named spawn houses");
 		Check(MAX_START_WAYPOINTS >= DEFAULT_START_WAYPOINTS && MAX_START_WAYPOINTS <= MAX_MATCH_HOUSES,
 			"a map may declare up to 16 start waypoints, no more than a match holds");

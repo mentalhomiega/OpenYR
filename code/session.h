@@ -667,6 +667,9 @@ class SessionClass
 		int MaxPlayers;
 		int NumPlayers;
 
+		// Seats the host of a LAN game added past the map's numbered starts; those players start on open ground.
+		int ExtraSeats;
+
 		//.....................................................................
 		// Frame-sync'ing timing variables
 		// 'MaxAhead' is the number of frames ahead of this one to execute

@@ -241,7 +241,10 @@ Copy the form below once for your details, and the issue block once per problem.
     - Add Seat and Remove Seat add or remove players past the ones the map was made for.
     - Extra players start on open ground, as far from the others as possible. On a small map some may not fit;
       a message says who sits out.
-    - LAN and online matches still take at most 8 players.
+    - **LAN games with up to 16 players:** people and computer players in any mix. The host's lobby has Add Seat and
+      Remove Seat, and a note says how many players start on open ground. A mod or map that sets a lower player limit
+      keeps it. Players on 36.x cannot join a 37 LAN game.
+    - CnCNet rooms still take at most 8 players.
   - **Installing:**
     - There is a new setup program in the style of the game, which also repairs and removes OpenYR.
     - Mods are now installed in the game, on the Mods page of Options, from a folder or a zip. The

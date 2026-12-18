@@ -11,11 +11,15 @@
 #pragma once
 
 /*
- * Three limits that once shared the number 8. Keep them apart: a network packet or a saved roster
- * is sized by the first, a match's houses by the second, a map's numbered starts by the others.
+ * Limits that once shared the number 8. Keep them apart: a network packet or a saved roster is sized by
+ * the first, the CnCNet lobby by the second, a match's houses by the third, a map's starts by the others.
  */
-// People in one LAN or CnCNet game; a packet or a saved roster is sized by this.
-#define	MAX_NETWORK_PLAYERS				8
+// People in one LAN game, the most any network structure holds.
+#define	MAX_NETWORK_PLAYERS				16
+// People in one CnCNet room; its lobby neither offers nor accepts more.
+#define	MAX_CNCNET_PLAYERS				8
+// Players the in-game chat keys reach: F1 to the seventh player, F8 everyone.
+#define	CHAT_HOTKEY_COUNT				8
 // Playing houses in one match: the people and the computer players together.
 #define	MAX_MATCH_HOUSES				16
 // Numbered start waypoints a map offers unless its [Basic] StartWaypoints says more, and the most it may say.

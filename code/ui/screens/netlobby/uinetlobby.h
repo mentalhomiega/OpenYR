@@ -201,6 +201,13 @@ struct UINetLobbyState
 	int GameSpeed = 0;
 	int AIPlayers = 0;
 	int AIPlayersMax = 7;
+	/// LAN lobby only. The seat row shows the seats the host added past the map's numbered starts, the buttons that add
+	/// and remove one (the host's), and a note when players start on open ground. A CnCNet room shows none of it.
+	bool SeatRow = false;
+	int ExtraSeats = 0;
+	bool CanAddSeat = false;
+	bool CanRemoveSeat = false;
+	std::string SeatNote;
 	int AILevel = 0;
 	/// A co-op or challenge map fixes the computer players and their level, so the host cannot change them.
 	bool AILocked = false;
@@ -264,6 +271,8 @@ class UINetLobbyServiceClass
 		virtual void Set_Start(int) {}
 		virtual void Set_Switch(UINetSwitch which, bool on) = 0;
 		virtual void Set_Slider(UINetSlider which, int value) = 0;
+		/// The host asks for this many seats past the map's numbered starts (LAN only).
+		virtual void Set_Extra_Seats(int) {}
 		/// The host picked the mode at this place in State.Modes, or changed a lobby row; the service reads the rows' values.
 		virtual void Set_Lobby_Mode(int) {}
 		virtual void Set_Lobby_Rows(std::vector<UISettingRow> const &) {}

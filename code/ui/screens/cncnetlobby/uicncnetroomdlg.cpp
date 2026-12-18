@@ -173,7 +173,7 @@ std::vector<int> const & Map_Starts(char const * name)
 int Map_Player_Limit(void)
 {
 	std::vector<int> const & starts = Map_Starts(Session.ScenarioFileName);
-	return(starts.empty() ? MAX_NETWORK_PLAYERS : std::min(static_cast<int>(starts.size()), static_cast<int>(MAX_NETWORK_PLAYERS)));
+	return(starts.empty() ? MAX_CNCNET_PLAYERS : std::min(static_cast<int>(starts.size()), static_cast<int>(MAX_CNCNET_PLAYERS)));
 }
 
 
@@ -681,7 +681,7 @@ void CnCNetRoomServiceClass::Publish(void)
 {
 	if (TheRoom.Is_Host()) {
 		std::vector<int> const & starts = Map_Starts(Session.ScenarioFileName);
-		int const limit = starts.empty() ? MAX_NETWORK_PLAYERS : starts.back() + 1;
+		int const limit = starts.empty() ? MAX_CNCNET_PLAYERS : starts.back() + 1;
 		if (limit != StartLimit || Map_Player_Limit() != PlayerLimit) {
 			StartLimit = limit;
 			PlayerLimit = Map_Player_Limit();

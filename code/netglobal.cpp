@@ -137,7 +137,7 @@ namespace NetGlobal
 				case 17:	// GameSpeed, repeated
 					return(value >= 0 && value <= GAMEOPT_MAX_GAME_SPEED);
 				case 13:	// AIPlayers
-					return(value >= 0 && value <= MAX_NETWORK_PLAYERS);
+					return(value >= 0 && value <= MAX_MATCH_HOUSES);
 				case 14:	// AIDifficulty
 					return(value >= 0 && value < GAMEOPT_DIFFICULTY_COUNT);
 				default:

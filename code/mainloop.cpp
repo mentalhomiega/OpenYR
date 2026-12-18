@@ -1148,14 +1148,14 @@ void Message_Input(KeyNumType &input)
 	**	'to' portion.  At the other end, the buffer allocated to display the
 	**	message must be MAX_MESSAGE_LENGTH plus the size of "From: xxx (house)".
 	*/
-	if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH && input >= KN_F1 && input < (KN_F1 + Session.MaxPlayers) && !Session.Messages.Is_Edit()) {
+	if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH && input >= KN_F1 && input < (KN_F1 + CHAT_HOTKEY_COUNT) && !Session.Messages.Is_Edit()) {
 		if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
 			/*
 			**	For a network game:
 			**	F1-F7 = "To <name> (house):" (only allowed if we're not in ObiWan mode)
 			**	F8 = "To All:"
 			*/
-			if (input==(KN_F1 + Session.MaxPlayers - 1)) {
+			if (input==(KN_F1 + CHAT_HOTKEY_COUNT - 1)) {
 				Chat_Begin(ChatScopeType::Everyone);
 			} else if ((input - KN_F1) < Ipx.Num_Connections()) {
 				Chat_Begin(ChatScopeType::Player, Ipx.Connection_ID(input - KN_F1));

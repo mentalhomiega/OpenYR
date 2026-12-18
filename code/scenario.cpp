@@ -3593,7 +3593,7 @@ static void Create_Units(bool official)
 			}
 		}
 	}
-	if (playing > MAX_NETWORK_PLAYERS) {
+	if (playing > DEFAULT_START_WAYPOINTS) {
 		Append_Spread_Start_Positions(open_ground, usable, wanted);
 	} else {
 		Append_Open_Start_Positions(open_ground, usable, wanted);

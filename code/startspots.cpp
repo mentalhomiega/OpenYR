@@ -54,3 +54,23 @@ int Pick_Start_Candidate(std::vector<StartCandidate> const & candidates, std::ve
 	}
 	return(best);
 }
+
+
+LanSeatCounts Lan_Seat_Counts(int numbered_starts, int extra_asked, int rules_players, int people, bool humans_only)
+{
+	LanSeatCounts counts;
+	int const limit = std::clamp(rules_players, 1, static_cast<int>(MAX_MATCH_HOUSES));
+	int const starts = numbered_starts >= 0 ? numbered_starts : DEFAULT_START_WAYPOINTS;
+
+	counts.ExtraMax = std::max(0, limit - starts);
+	counts.Extra = std::clamp(extra_asked, 0, counts.ExtraMax);
+	counts.Total = std::min(limit, starts + counts.Extra);
+	counts.ComputersMax = humans_only ? 0 : std::max(0, counts.Total - people);
+	return(counts);
+}
+
+
+int Open_Ground_Starts(int numbered_starts, int playing)
+{
+	return(numbered_starts > 0 && playing > numbered_starts ? playing - numbered_starts : 0);
+}

@@ -112,6 +112,15 @@
 #players { left: 27dp; top: 91dp; width: 226dp; height: 110dp; }
 
 .guest #cap-players { left: 27dp; top: 68dp; }
+
+/* The LAN lobby gives the player list a row for a note that players start on open ground, and the host two seat buttons. */
+body.seatrow #players { height: 96dp; }
+.guest.seatrow #players { height: 97dp; }
+#seatnote { display: block; left: 27dp; top: 189dp; width: 226dp; height: 12dp; line-height: 12dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 10dp; color: #ffd27a; }
+.guest #seatnote { top: 190dp; }
+#seatbar { left: 85dp; top: 62dp; width: 170dp; height: 22dp; display: flex; }
+#seatbar button { position: relative; left: auto; top: auto; flex: none; width: auto; height: 22dp; margin: 0 2dp 0 0; padding: 0 6dp; font-size: 11dp; }
+#seatbar button.disabled { opacity: 0.4; }
 .guest #players { height: 111dp; }
 
 #players .item

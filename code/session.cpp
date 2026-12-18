@@ -233,6 +233,7 @@ SessionClass::SessionClass(void)
 
 	MaxPlayers = MAX_NETWORK_PLAYERS;
 	NumPlayers = 0;
+	ExtraSeats = 0;
 
 	FrameSendRate = DEFAULT_FRAME_SEND_RATE;
 

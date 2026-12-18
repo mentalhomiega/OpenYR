@@ -28,6 +28,7 @@
 #include "netdlg.h"
 #include "netdlg2.h"
 #include "netshare.h"
+#include "startspots.h"
 #include "options.h"
 #include "ui/uilobbyrows.h"
 #include "rules.h"
@@ -290,6 +291,7 @@ class UINetLobbyEngineServiceClass : public UINetLobbyServiceClass
 		virtual void Set_Color(int index, unsigned int custom) override;
 		virtual void Set_Switch(UINetSwitch which, bool on) override;
 		virtual void Set_Slider(UINetSlider which, int value) override;
+		virtual void Set_Extra_Seats(int seats) override;
 		virtual void Set_Lobby_Mode(int index) override;
 		virtual void Set_Lobby_Rows(std::vector<UISettingRow> const & rows) override;
 		virtual void Kick(std::vector<std::string> const & names) override;
@@ -314,16 +316,20 @@ static int Map_Start_Count(void)
 
 
 // Says why the host cannot start yet, as Net2Can_Start would complain in the chat, or keeps the note given when nothing blocks.
-static std::string Host_Start_Problem(std::string const & note, int starts)
+static std::string Host_Start_Problem(std::string const & note, int starts, LanSeatCounts const & seats)
 {
 	int const people = Session.Players.Count();
 	int const computers = Session.Options.AIPlayers;
 	if (people < 2 && computers == 0) {
 		return("Go! waits for another player to join, or for AI Players above 0.");
 	}
-	if (starts >= 0 && people + computers > starts) {
-		return("This map has " + std::to_string(starts) + " start positions, too few for " + std::to_string(people) + " people and "
-			+ std::to_string(computers) + " computer players. Pick a larger map.");
+	if (starts >= 0 && people + computers > seats.Total) {
+		std::string const who = std::to_string(people) + " people and " + std::to_string(computers) + " computer players. ";
+		if (seats.Extra < seats.ExtraMax) {
+			return("This map has " + std::to_string(starts) + " numbered start positions, too few for " + who
+				+ "Add Seat starts more players on open ground, or pick a larger map.");
+		}
+		return("This map seats " + std::to_string(seats.Total) + " players, too few for " + who + "Pick a larger map.");
 	}
 	for (int index = 0; index < people; index++) {
 		NodeNameType const * who = Session.Players[index];
@@ -466,11 +472,23 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 		humans_only = mode >= 0 && lobby.Modes[mode].HumanPlayersOnly;
 		state.StartNote = state.Host ? std::string() : Lan_Lobby_Guest_Problem();
 	}
-	// The computer players take start positions too, so the map's starts less the people cap them, as in the skirmish lobby.
+	// The computer players take start positions too, so the map's starts, with the seats the host added, less the people cap
+	// them, and a mod's player limit caps the whole match.
 	int const starts = Map_Start_Count();
-	int computers_max = humans_only ? 0 : 6;
-	if (state.Host && starts >= 0) {
-		computers_max = std::min(computers_max, std::max(0, starts - Session.Players.Count()));
+	LanSeatCounts const seats = Lan_Seat_Counts(starts, Session.ExtraSeats, Session.MaxPlayers, Session.Players.Count(), humans_only);
+	if (state.Host) {
+		Session.ExtraSeats = seats.Extra;
+	}
+	int const computers_max = state.Host ? seats.ComputersMax : std::max(seats.ComputersMax, Session.Options.AIPlayers);
+	state.SeatRow = true;
+	state.ExtraSeats = seats.Extra;
+	state.CanAddSeat = state.Host && seats.Extra < seats.ExtraMax;
+	state.CanRemoveSeat = state.Host && seats.Extra > 0;
+	state.SeatNote.clear();
+	int const open_ground = Open_Ground_Starts(starts, Session.Players.Count() + Session.Options.AIPlayers);
+	if (open_ground > 0) {
+		state.SeatNote = std::to_string(open_ground) + " of " + std::to_string(Session.Players.Count() + Session.Options.AIPlayers)
+			+ " players start on open ground: the map has " + std::to_string(starts) + " numbered starts.";
 	}
 	if (state.Host && !layout.Coop && Session.Options.AIPlayers > computers_max) {
 		Session.Options.AIPlayers = computers_max;
@@ -492,7 +510,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 			? std::string("Press Accept when you are ready.") : "Waiting for " + std::string(Session.GameName) + " to start the game.");
 	}
 	if (state.Kind == UI_NET_LOBBY_HOST) {
-		state.StartNote = Host_Start_Problem(state.StartNote, starts);
+		state.StartNote = Host_Start_Problem(state.StartNote, starts, seats);
 		state.CanGo = state.StartNote.empty();
 	}
 }
@@ -567,6 +585,16 @@ void UINetLobbyEngineServiceClass::Set_Slider(UINetSlider which, int value)
 		return;
 	}
 
+	PumpGameopts(1, 0);
+}
+
+
+void UINetLobbyEngineServiceClass::Set_Extra_Seats(int seats)
+{
+	if (Net2LobbyPhase != NET2_LOBBY_HOST) {
+		return;
+	}
+	Session.ExtraSeats = std::max(0, seats);
 	PumpGameopts(1, 0);
 }
 

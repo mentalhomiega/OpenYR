@@ -114,6 +114,7 @@
 ********************************* Includes **********************************
 */
 #include "connmgr.h"
+#include "playerlimits.h"
 #include "ipxaddr.h"
 #include "ipxconn.h"
 #include "ipxgconn.h"
@@ -125,7 +126,7 @@
 This is the maximum number of connections supported.  Just change this
 value to support more.
 ---------------------------------------------------------------------------*/
-#define	CONNECT_MAX			7
+#define	CONNECT_MAX			(MAX_NETWORK_PLAYERS - 1)
 
 /*
 ***************************** Class Declaration *****************************

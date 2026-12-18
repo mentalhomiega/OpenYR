@@ -1178,7 +1178,7 @@ void Test_Gameopt_Text(void)
 		NetGlobal::DecodeError::INVALID_GAMEOPT, "the repeated game speed is checked too");
 	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,3,0,0,6,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,",
 		NetGlobal::DecodeError::INVALID_GAMEOPT, "a difficulty past the last one is refused");
-	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,9,1,0,0,6,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,",
+	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,17,1,0,0,6,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,",
 		NetGlobal::DecodeError::INVALID_GAMEOPT, "more AI players than the seats are refused");
 	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,4,2,",
 		NetGlobal::DecodeError::INVALID_HOUSE, "a seat with a house past the last house type is refused");
@@ -1277,7 +1277,7 @@ void Test_Lobby_Input_Limits(void)
 	}
 
 	// The roster.
-	Check(NetGlobal::Roster_Has_Room(0, 8) && NetGlobal::Roster_Has_Room(MAX_NETWORK_PLAYERS - 1, 8), "a roster below the limit takes a player");
+	Check(NetGlobal::Roster_Has_Room(0, 8) && NetGlobal::Roster_Has_Room(7, 8) && NetGlobal::Roster_Has_Room(MAX_NETWORK_PLAYERS - 1, MAX_NETWORK_PLAYERS), "a roster below the limit takes a player");
 	Check(!NetGlobal::Roster_Has_Room(MAX_NETWORK_PLAYERS, 8), "a full roster of the most players takes no more");
 	Check(!NetGlobal::Roster_Has_Room(MAX_NETWORK_PLAYERS, 1000), "a map that offers more seats than MAX_NETWORK_PLAYERS does not widen the roster");
 	Check(!NetGlobal::Roster_Has_Room(2, 2) && NetGlobal::Roster_Has_Room(1, 2), "the roster stops at the seats the map offers");

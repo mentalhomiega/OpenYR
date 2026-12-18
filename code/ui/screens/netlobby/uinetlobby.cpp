@@ -229,6 +229,14 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 		Toggle(UI_NET_REDEPLOY, intent.Value != 0);
 	} else if (intent.Name == "speed") {
 		Move(UI_NET_SPEED, intent.Value);
+	} else if (intent.Name == "moreseats") {
+		if (State.CanAddSeat) {
+			Service.Set_Extra_Seats(State.ExtraSeats + 1);
+		}
+	} else if (intent.Name == "fewerseats") {
+		if (State.CanRemoveSeat) {
+			Service.Set_Extra_Seats(State.ExtraSeats - 1);
+		}
 	} else if (intent.Name == "aiplayers") {
 		Move(UI_NET_AI_PLAYERS, intent.Value);
 	} else if (intent.Name == "ailevel") {
@@ -621,6 +629,7 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 				Document()->SetClass("host", Data.State.Kind == UI_NET_LOBBY_HOST);
 				Document()->SetClass("guest", Data.State.Kind != UI_NET_LOBBY_HOST);
 				Document()->SetClass("teams", Data.State.HasTeams);
+				Document()->SetClass("seatrow", Data.State.SeatRow);
 			}
 		}
 
@@ -629,7 +638,7 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 			Sync_Shared();
 			Dirty({"host", "side", "sidetip", "teams", "team", "starts", "start", "colorname", "colortip", "colorstyle",
 				"mapname", "bases", "crates", "shortgame", "allies", "truce", "fog", "bridges", "engineer",
-				"redeploy", "speed", "aiplayers", "ailevel", "ailocked", "sides", "units", "tech", "credits", "canaccept", "cango",
+				"redeploy", "speed", "seatrow", "seatnote", "extraseats", "canaddseat", "canremoveseat", "aiplayers", "ailevel", "ailocked", "sides", "units", "tech", "credits", "canaccept", "cango",
 				"declared", "modes", "mode", "modetip", "settingrows", "pins"});
 			Dirty_Color_Picker(Model);
 
@@ -688,6 +697,11 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 				&& model.Bind("engineer", &state.MultiEngineer)
 				&& model.Bind("redeploy", &state.Redeploy)
 				&& model.Bind("speed", &state.GameSpeed)
+				&& model.Bind("seatrow", &state.SeatRow)
+				&& model.Bind("seatnote", &state.SeatNote)
+				&& model.Bind("extraseats", &state.ExtraSeats)
+				&& model.Bind("canaddseat", &state.CanAddSeat)
+				&& model.Bind("canremoveseat", &state.CanRemoveSeat)
 				&& model.Bind("aiplayers", &state.AIPlayers)
 				&& model.Bind("aiplayersmax", &state.AIPlayersMax)
 				&& model.Bind("ailevel", &state.AILevel)

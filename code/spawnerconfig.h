@@ -34,7 +34,7 @@ class SpawnerConfigClass
 		static constexpr int SCHEMA_VERSION = 8;
 
 		// One seat per house a match may hold, and the fifty scenario flags the engine keeps.
-		// Only the first MAX_NETWORK_PLAYERS seats may be people; the rest are computer players.
+		// Only the first MAX_NETWORK_PLAYERS seats may be people; the rest are computer players. A CnCNet room holds MAX_CNCNET_PLAYERS.
 		static constexpr int SLOT_COUNT = MAX_MATCH_HOUSES;
 		static constexpr int GLOBAL_FLAG_COUNT = 50;
 

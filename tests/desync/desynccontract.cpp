@@ -45,7 +45,7 @@ int main(void)
 		desync.Heard(2, 20000);
 		Check(!desync.Is_Silent(2, 20000 + DesyncClass::HEARTBEAT_TIMEOUT_MS), "a heartbeat pushes the timeout out");
 		Check(desync.Is_Silent(3, 20000 + DesyncClass::HEARTBEAT_TIMEOUT_MS), "another house keeps its own clock");
-		Check(!desync.Is_Silent(8, 999999), "a house outside the table is never silent");
+		Check(!desync.Is_Silent(MAX_NETWORK_PLAYERS, 999999), "a house outside the table is never silent");
 		Check(!desync.Is_Silent(-1, 999999), "a negative house is never silent");
 	}
 
@@ -73,7 +73,7 @@ int main(void)
 		desync.Mark_Left(4, "");
 		Check(std::strcmp(desync.Left_Name(4), "Rampa") == 0, "an empty name does not replace the kept one");
 		Check(!desync.Has_Left(1), "an unmarked house has not left");
-		Check(std::strcmp(desync.Left_Name(9), "") == 0, "a house outside the table has no name");
+		Check(std::strcmp(desync.Left_Name(MAX_NETWORK_PLAYERS + 1), "") == 0, "a house outside the table has no name");
 		desync.Begin(1);
 		Check(!desync.Has_Left(4) && desync.Left_Name(4)[0] == '\0', "Begin forgets who left");
 	}

@@ -43,6 +43,7 @@
 #include "netglobal.h"
 #include "netsemantic.h"
 #include "netshare.h"
+#include "startspots.h"
 #include "playercolor.h"
 #include "nettiming.h"
 #include "newmenu.h"
@@ -582,8 +583,9 @@ bool Net2Can_Start(void)
 		}
 	}
 
-	int waypoints = RandomMapWaypointCount(Session.Options.ScenarioIndex);
-	if (waypoints < Session.Players.Count() + Session.Options.AIPlayers) {
+	int const waypoints = RandomMapWaypointCount(Session.Options.ScenarioIndex);
+	int const seats = Lan_Seat_Counts(waypoints, Session.ExtraSeats, Session.MaxPlayers, Session.Players.Count(), false).Total;
+	if (seats < Session.Players.Count() + Session.Options.AIPlayers) {
 		PMessagePrintf(-1, Fetch_String(TXT_SCENARIO_TOO_SMALL));
 		ok = false;
 	}

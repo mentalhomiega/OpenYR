@@ -110,12 +110,18 @@ class VersionClass {
 			MINOR_VERSION = (OPENTS_VERSION_MINOR << 8) | OPENTS_VERSION_PATCH
 		};
 
+		// The network revision, raised whenever what a LAN lobby or match sends changes meaning, so an older build is refused as too old or too new.
+		// Revision 1: LAN games of up to 16 people and computer players.
+		enum NetworkRevisionEnum {
+			NETWORK_REVISION = 1
+		};
+
 		// The versions this program will connect to. A prerelease is not distinguished
 		// here, so a prerelease and its final release connect to each other.
 		enum VersionRangeEnum {
 			// ajw - We can only play against same version.
-			MIN_VERSION = OPENTS_VERSION_PACKED,
-			MAX_VERSION = OPENTS_VERSION_PACKED
+			MIN_VERSION = OPENTS_VERSION_PACKED | (NETWORK_REVISION << 24),
+			MAX_VERSION = OPENTS_VERSION_PACKED | (NETWORK_REVISION << 24)
 		};
 
 		//.....................................................................

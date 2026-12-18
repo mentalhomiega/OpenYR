@@ -364,10 +364,10 @@ int SpawnerConfigClass::Session_Identity_CRC(void) const
 		crc(flag);
 	}
 
-	// The seats past the eighth count only when the match holds them, so the identity of a match of eight or fewer is unchanged.
+	// The seats past the CnCNet limit count only when the match holds them, so the identity of a match of eight or fewer is unchanged.
 	for (int index = 0; index < SLOT_COUNT; index++) {
 		SlotType const & slot = Slots[index];
-		bool const past_network = index >= MAX_NETWORK_PLAYERS;
+		bool const past_network = index >= MAX_CNCNET_PLAYERS;
 		if (past_network && slot.Occupancy == OccupancyType::Empty) {
 			continue;
 		}
@@ -380,10 +380,10 @@ int SpawnerConfigClass::Session_Identity_CRC(void) const
 		crc(slot.StartingPosition);
 
 		bool further = false;
-		for (int ally = MAX_NETWORK_PLAYERS; ally < SLOT_COUNT; ally++) {
+		for (int ally = MAX_CNCNET_PLAYERS; ally < SLOT_COUNT; ally++) {
 			further = further || slot.Alliances[ally] != -1;
 		}
-		for (int ally = 0; ally < (further ? SLOT_COUNT : MAX_NETWORK_PLAYERS); ally++) {
+		for (int ally = 0; ally < (further ? SLOT_COUNT : MAX_CNCNET_PLAYERS); ally++) {
 			crc(slot.Alliances[ally]);
 		}
 	}
