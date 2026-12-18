@@ -821,12 +821,12 @@ static void Queue_AI_Multiplayer(void)
 	Compute_Game_CRC();
 
 	/*
-	**	A deliberate mismatch waits for the startup suppression to expire, or the checksum
+	**	A deliberate mismatch waits for a frame whose checksum is sent, or the one
 	**	it corrupts is never compared. The house number keeps two armed machines from
 	**	corrupting themselves identically, which would leave them in sync with each other.
 	*/
 	if (Session.ForceDesyncFrame >= 1 && Frame >= Session.ForceDesyncFrame
-		&& !Session.LoadGame && skip_crc == 0) {
+		&& !Session.LoadGame && skip_crc == 0 && Frame % std::max<int>(Session.FrameSendRate, 1) == 0) {
 
 		Session.ForceDesyncFrame = -1;
 		GameCRC ^= 0x5A5A5A5Au + (unsigned int)(PlayerPtr != NULL ? PlayerPtr->HeapID : 0);
