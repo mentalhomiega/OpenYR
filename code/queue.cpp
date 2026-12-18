@@ -1570,7 +1570,7 @@ static RetcodeType Wait_For_Players(int first_time, ConnManClass *net,
 			if (input)
 				Keyboard_Process(input);
 			TacticalMap->AI();
-			Map.Render();
+			Render_While_Waiting();
 		} else if (!first_time) {
 			UI_Serve_Screen();
 		}
