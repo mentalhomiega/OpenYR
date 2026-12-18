@@ -15,6 +15,7 @@
 #include "ui/hud/uihud.h"
 
 #include "_xmouse.h"
+#include "bsurface.h"
 #include "debugconsole.h"
 #include "debugmode.h"
 #include "house.h"
@@ -32,6 +33,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 
 
 namespace
@@ -46,6 +48,7 @@ struct UIHudDebugState
 	std::vector<DebugViewTab> Tabs;
 	std::vector<DebugViewGroup> Groups;
 	std::string Active;
+	DebugViewList List;
 	std::string Question;
 	std::string Credits;
 	std::string Left;
@@ -120,6 +123,7 @@ class UIHudDebugClass : public UIHudElementClass
 			bool changed = Assign(State.Tabs, view.Tabs, "tabs");
 			changed |= Assign(State.Groups, view.Groups, "groups");
 			changed |= Assign(State.Active, view.Active, "active");
+			changed |= Assign(State.List, view.List, "list");
 			changed |= Assign(State.Question, view.Question, "question");
 			changed |= Assign(State.Credits, PlayerPtr != NULL ? Credits_Text(PlayerPtr->Credits) : std::string(), "credits");
 			changed |= Assign(State.Left, UI_Hud_Pixels((float)x, scale), "left");
@@ -135,6 +139,7 @@ class UIHudDebugClass : public UIHudElementClass
 			changed |= Assign(State.Well, UI_Color_CSS(Hud_Well_Color()), "well");
 			changed |= Assign(State.Caption, UI_Color_CSS(Hud_Active_Color()), "caption");
 			changed |= Assign(State.FillOpacity, std::max(0.6f, Sidebar_Opacity_In_Force() / 100.0f), "fill_opacity");
+			changed |= Show_Cameos(view.List);
 			return(changed);
 		}
 
@@ -181,6 +186,23 @@ class UIHudDebugClass : public UIHudElementClass
 			item.RegisterMember("choices", &DebugViewItem::Choices);
 			model.RegisterArray<std::vector<DebugViewItem>>();
 
+			Rml::StructHandle<DebugViewRow> row = model.RegisterStruct<DebugViewRow>();
+			Rml::StructHandle<DebugViewList> list = model.RegisterStruct<DebugViewList>();
+			if (!row || !list) {
+				return(false);
+			}
+			row.RegisterMember("id", &DebugViewRow::Id);
+			row.RegisterMember("slot", &DebugViewRow::Slot);
+			row.RegisterMember("label", &DebugViewRow::Label);
+			row.RegisterMember("detail", &DebugViewRow::Detail);
+			model.RegisterArray<std::vector<DebugViewRow>>();
+			list.RegisterMember("shown", &DebugViewList::Shown);
+			list.RegisterMember("title", &DebugViewList::Title);
+			list.RegisterMember("rows", &DebugViewList::Rows);
+			list.RegisterMember("page_text", &DebugViewList::PageText);
+			list.RegisterMember("count", &DebugViewList::Count);
+			list.RegisterMember("paged", &DebugViewList::Paged);
+
 			Rml::StructHandle<DebugViewGroup> group = model.RegisterStruct<DebugViewGroup>();
 			if (!group) {
 				return(false);
@@ -192,6 +214,7 @@ class UIHudDebugClass : public UIHudElementClass
 				&& model.RegisterArray<std::vector<DebugViewGroup>>()
 				&& model.Bind("tabs", &State.Tabs)
 				&& model.Bind("groups", &State.Groups)
+				&& model.Bind("list", &State.List)
 				&& model.Bind("active", &State.Active)
 				&& model.Bind("question", &State.Question)
 				&& model.Bind("credits", &State.Credits)
@@ -214,6 +237,10 @@ class UIHudDebugClass : public UIHudElementClass
 		{
 			UIHudElementClass::Loaded();
 			Document()->AddEventListener(Rml::EventId::Mouseup, this, true);
+			for (UIHudPictureClass & picture : Pictures) {
+				picture.Attach(Surface_Element(picture.Id));
+			}
+			Drawn.clear();
 		}
 
 		// A press on the title bar, outside its buttons, starts a drag that the mouse's place carries until the button is let go.
@@ -233,6 +260,42 @@ class UIHudDebugClass : public UIHudElementClass
 		}
 
 	private:
+		// Draws the cameos of the shown page on the sheet and sends each to its element when it changed. True when any was sent.
+		bool Show_Cameos(DebugViewList const & list)
+		{
+			std::vector<int> ids;
+			for (DebugViewRow const & row : list.Rows) {
+				ids.push_back(row.Id);
+			}
+			DebugTab const tab = Debug_Console_Tab();
+			if (ids != Drawn || tab != DrawnTab) {
+				Drawn = ids;
+				DrawnTab = tab;
+				Settle = 4;
+				{
+					SurfaceLock lock(Sheet);
+					unsigned char * pixels = lock.As<unsigned char>();
+					if (pixels != NULL) {
+						std::memset(pixels, 0, (size_t)Sheet.Stride() * Sheet.Get_Height());
+					}
+				}
+				for (DebugViewRow const & row : list.Rows) {
+					Debug_List_Draw(tab, row.Id, Sheet, Point2D(0, row.Slot * DEBUG_CAMEO_HEIGHT));
+				}
+			}
+			bool sent = false;
+			// The elements of a page that just came show only after the document has laid them out, so the first frames send again.
+			bool const resend = Settle > 0;
+			Settle = std::max(0, Settle - 1);
+			for (DebugViewRow const & row : list.Rows) {
+				if (resend) {
+					Pictures[row.Slot].Resend();
+				}
+				sent |= Pictures[row.Slot].Show(Rect(0, row.Slot * DEBUG_CAMEO_HEIGHT, DEBUG_CAMEO_WIDTH, DEBUG_CAMEO_HEIGHT));
+			}
+			return(sent);
+		}
+
 		bool On_Title_Bar(Rml::Element * element) const
 		{
 			bool bar = false;
@@ -246,6 +309,14 @@ class UIHudDebugClass : public UIHudElementClass
 		}
 
 		UIHudDebugState State;
+		BSurface Sheet{DEBUG_CAMEO_WIDTH, DEBUG_CAMEO_HEIGHT * DEBUG_LIST_SLOTS, 2};
+		Surface * SheetPointer = &Sheet;
+#define DEBUG_CAMEO(id) {id, HudPictureType::CLASSIC, &SheetPointer}
+		UIHudPictureClass Pictures[DEBUG_LIST_SLOTS] = {DEBUG_CAMEO("cam0"), DEBUG_CAMEO("cam1"), DEBUG_CAMEO("cam2"), DEBUG_CAMEO("cam3"), DEBUG_CAMEO("cam4"), DEBUG_CAMEO("cam5"), DEBUG_CAMEO("cam6"), DEBUG_CAMEO("cam7")};
+#undef DEBUG_CAMEO
+		std::vector<int> Drawn;
+		int Settle = 0;
+		DebugTab DrawnTab = DebugTab::COUNT;
 		bool Dragging = false;
 		int GrabX = 0;
 		int GrabY = 0;

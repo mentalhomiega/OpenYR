@@ -31,6 +31,10 @@ int CoverHeight = 0;
 // The id of the button that waits for a yes, or empty.
 std::string Asking;
 
+// The page of the shown list, and what the last click on a list answered.
+int Page = 0;
+std::string Note;
+
 
 DebugViewItem Item_Of(DebugAction const & action)
 {
@@ -92,6 +96,7 @@ void Debug_Console_Close(void)
 {
 	Open = false;
 	Asking.clear();
+	Note.clear();
 	CoverWidth = 0;
 	CoverHeight = 0;
 }
@@ -108,6 +113,8 @@ void Debug_Console_Set_Tab(DebugTab tab)
 	if (tab != Tab && (int)tab >= 0 && (int)tab < (int)DebugTab::COUNT) {
 		Tab = tab;
 		Asking.clear();
+		Page = 0;
+		Note.clear();
 	}
 }
 
@@ -182,7 +189,21 @@ DebugView Debug_Console_View(void)
 		DebugAction const * action = Debug_Action_Find(Asking.c_str());
 		view.Question = std::string(action != nullptr ? action->Label : "Do this") + "?";
 	}
-	view.Active = "Active: " + Debug_Console_Active_Text();
+	std::vector<DebugListEntry> const entries = Debug_List_Entries(Tab);
+	if (!entries.empty()) {
+		int const pages = ((int)entries.size() + DEBUG_LIST_SLOTS - 1) / DEBUG_LIST_SLOTS;
+		Page = std::clamp(Page, 0, pages - 1);
+		view.List.Shown = true;
+		view.List.Title = "All superweapon types";
+		view.List.Paged = pages > 1;
+		view.List.PageText = std::to_string(Page + 1) + " / " + std::to_string(pages);
+		for (int slot = 0; slot < DEBUG_LIST_SLOTS && Page * DEBUG_LIST_SLOTS + slot < (int)entries.size(); slot++) {
+			DebugListEntry const & entry = entries[Page * DEBUG_LIST_SLOTS + slot];
+			view.List.Rows.push_back(DebugViewRow{entry.Id, slot, entry.Label, entry.Detail});
+		}
+		view.List.Count = (int)view.List.Rows.size();
+	}
+	view.Active = Note.empty() ? "Active: " + Debug_Console_Active_Text() : Note;
 	return(view);
 }
 
@@ -190,6 +211,9 @@ DebugView Debug_Console_View(void)
 bool Debug_Console_Act(std::string const & name, int value, std::string const & text)
 {
 	DebugAction const * action = text.empty() ? nullptr : Debug_Action_Find(text.c_str());
+	if (name != "page" && name != "pick") {
+		Note.clear();
+	}
 	if (name == "show") {
 		Debug_Console_Set_Tab((DebugTab)value);
 	} else if (name == "run" && action != nullptr && action->Run != nullptr) {
@@ -204,6 +228,10 @@ bool Debug_Console_Act(std::string const & name, int value, std::string const & 
 		action->Run(std::clamp(value, Choice_Limit(*action, false), Choice_Limit(*action, true)));
 	} else if (name == "step" && action != nullptr && action->Kind == DebugActionKind::CHOICE) {
 		action->Run(std::clamp(action->Value() + value, Choice_Limit(*action, false), Choice_Limit(*action, true)));
+	} else if (name == "page") {
+		Page = std::max(0, Page + value);
+	} else if (name == "pick") {
+		Note = Debug_List_Pick(Tab, value);
 	} else if (name == "yes") {
 		DebugAction const * asked = Asking.empty() ? nullptr : Debug_Action_Find(Asking.c_str());
 		Asking.clear();
@@ -214,6 +242,7 @@ bool Debug_Console_Act(std::string const & name, int value, std::string const & 
 		Asking.clear();
 	} else if (name == "alloff") {
 		Asking.clear();
+		Note.clear();
 		Debug_Cheats_Off();
 	} else if (name == "close") {
 		Debug_Console_Close();

@@ -5575,6 +5575,9 @@ static void Debugview_Step(StepType const &)
 			DebugString("AUTOTEST   debugview %s / %s %s %s value %d\n", group.Title.c_str(), item.Id.c_str(), item.Kind.c_str(), item.State.empty() ? "-" : item.State.c_str(), item.Value);
 		}
 	}
+	for (DebugViewRow const & row : view.List.Rows) {
+		DebugString("AUTOTEST   debugview list %s slot %d id %d %s / %s\n", view.List.PageText.c_str(), row.Slot, row.Id, row.Label.c_str(), row.Detail.c_str());
+	}
 	DebugString("AUTOTEST   debugview footer '%s' question '%s' multiplier %d\n", view.Active.c_str(), view.Question.c_str(), Debug_Damage_Multiplier());
 }
 

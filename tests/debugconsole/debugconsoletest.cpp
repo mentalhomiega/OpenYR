@@ -52,6 +52,20 @@ void Debug_Cheats_Off(void)
 }
 
 
+int Picked = -1;
+
+std::vector<DebugListEntry> Debug_List_Entries(DebugTab tab)
+{
+	std::vector<DebugListEntry> entries;
+	for (int index = 0; tab == DebugTab::SUPERWEAPONS && index < 11; index++) {
+		entries.push_back(DebugListEntry{index + 100, "Weapon " + std::to_string(index), "ID" + std::to_string(index)});
+	}
+	return(entries);
+}
+void Debug_List_Draw(DebugTab, int, Surface &, Point2D const &) {}
+std::string Debug_List_Pick(DebugTab, int id) {Picked = id; return("Gave " + std::to_string(id));}
+
+
 static int failures = 0;
 
 static void Check(char const * what, bool ok)
@@ -207,6 +221,26 @@ int main(void)
 	Debug_Console_Toggle();
 	Debug_Console_Place(x, y);
 	Check("the place and the tab survive a close", x == 40 && y == 50 && Debug_Console_Tab() == DebugTab::COMBAT);
+
+	Debug_Console_Set_Tab(DebugTab::SUPERWEAPONS);
+	view = Debug_Console_View();
+	Check("a tab with a list shows a page of eight", view.List.Shown && view.List.Count == 8 && view.List.Rows[0].Id == 100 && view.List.Paged && view.List.PageText == "1 / 2");
+	Debug_Console_Act("page", 1, "");
+	view = Debug_Console_View();
+	Check("the next page holds the rest", view.List.Count == 3 && view.List.Rows[0].Id == 108 && view.List.Rows[0].Slot == 0 && view.List.PageText == "2 / 2");
+	Debug_Console_Act("page", 1, "");
+	view = Debug_Console_View();
+	Check("the page stops at the last", view.List.PageText == "2 / 2");
+	Debug_Console_Act("page", -5, "");
+	view = Debug_Console_View();
+	Check("the page stops at the first", view.List.PageText == "1 / 2");
+	Debug_Console_Act("pick", 103, "");
+	view = Debug_Console_View();
+	Check("a pick reaches the tab and its answer shows in the footer", Picked == 103 && view.Active == "Gave 103");
+	Debug_Console_Act("run", 0, "superready");
+	Check("the next action clears the answer", Debug_Console_View().Active == "Active: none");
+	Debug_Console_Set_Tab(DebugTab::GENERAL);
+	Check("a tab without a list shows none", !Debug_Console_View().List.Shown);
 
 	return failures == 0 ? 0 : 1;
 }

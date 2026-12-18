@@ -68,11 +68,47 @@ struct DebugViewGroup
 };
 
 
+// One entry of a tab's list: the number the tab's code knows it by, the name shown and the line under it.
+struct DebugListEntry
+{
+	int Id = 0;
+	std::string Label;
+	std::string Detail;
+};
+
+
+// One shown entry of the list's page, and the slot of the cameo sheet that holds its picture.
+struct DebugViewRow
+{
+	int Id = 0;
+	int Slot = 0;
+	std::string Label;
+	std::string Detail;
+
+	bool operator==(DebugViewRow const &) const = default;
+};
+
+
+// The page of a tab's list that is shown. A tab without a list has Shown false.
+struct DebugViewList
+{
+	bool Shown = false;
+	std::string Title;
+	std::vector<DebugViewRow> Rows;
+	std::string PageText;			// "1 / 3".
+	int Count = 0;					// Rows.size(), for the document's slots.
+	bool Paged = false;
+
+	bool operator==(DebugViewList const &) const = default;
+};
+
+
 struct DebugView
 {
+	DebugViewList List;
 	std::vector<DebugViewTab> Tabs;
 	std::vector<DebugViewGroup> Groups;
-	std::string Active;				// "Active: ..." line of the footer.
+	std::string Active;				// "Active: ..." line of the footer, or the answer to the last click on a list.
 	std::string Question;			// The question of a confirmation, or empty.
 
 	bool operator==(DebugView const &) const = default;
@@ -103,9 +139,19 @@ bool Debug_Console_Covers(int x, int y);
 DebugView Debug_Console_View(void);
 
 // Does what a click on the window queued: "show" (Value is the tab number), "run" (Text is an action id), "choose" and "step"
-// (Text is the id of a choice, Value the number or the step), "yes" and "no" (answer a confirmation), "alloff" (Reset All) and
-// "close". Returns false for a name it does not know.
+// (Text is the id of a choice, Value the number or the step), "yes" and "no" (answer a confirmation), "alloff" (Reset All),
+// "page" (Value is 1 or -1), "pick" (Value is the id of a list entry) and "close". Returns false for a name it does not know.
 bool Debug_Console_Act(std::string const & name, int value, std::string const & text);
+
+// The number of entries of a list the window shows at once, and the size of a cameo in the sheet the window draws them on.
+constexpr int DEBUG_LIST_SLOTS = 8;
+constexpr int DEBUG_CAMEO_WIDTH = 64;
+constexpr int DEBUG_CAMEO_HEIGHT = 48;
+
+// What the game gives the console for the tab's list. They are defined in debuglists.cpp; a test supplies its own.
+std::vector<DebugListEntry> Debug_List_Entries(DebugTab tab);
+void Debug_List_Draw(DebugTab tab, int id, class Surface & surface, class Point2D const & at);
+std::string Debug_List_Pick(DebugTab tab, int id);
 
 // The names of the switches that are on, and the multiplier when it is not 1, as the footer lists them.
 std::string Debug_Console_Active_Text(void);

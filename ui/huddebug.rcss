@@ -335,3 +335,66 @@ body.hud-modern .t
 {
 	width: 64em;
 }
+
+/* A list entry: the cameo, the name and the id under it. */
+.listhead
+{
+	position: relative;
+	height: 20em;
+}
+
+.pager
+{
+	float: right;
+	display: flex;
+	align-items: center;
+	margin-right: 8em;
+	height: 20em;
+}
+
+.pagebtn
+{
+	width: 30em;
+	height: 20em;
+}
+
+.pagetext
+{
+	width: 50em;
+}
+
+.entry
+{
+	justify-content: flex-start;
+	height: 54em;
+	padding-left: 3em;
+}
+
+.cameo
+{
+	position: relative;
+	display: block;
+	width: 64em;
+	height: 48em;
+	flex: none;
+	pointer-events: none;
+}
+
+.names
+{
+	display: block;
+	width: 138em;
+	padding-left: 6em;
+	pointer-events: none;
+}
+
+.names .t
+{
+	text-align: left;
+	overflow: hidden;
+}
+
+.names .id
+{
+	color: #ffffffa0;
+}
