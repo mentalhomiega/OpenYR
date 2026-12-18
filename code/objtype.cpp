@@ -361,7 +361,6 @@ bool ObjectTypeClass::Can_Be_Built_At(BuildingClass const * building, bool needs
 BuildingClass * ObjectTypeClass::Who_Can_Build_Me(bool intheory, bool needsnopower, bool legal, HouseClass * house) const
 {
 	BuildingClass * freebuilding = NULL;
-	BuildingClass * anybuilding = NULL;
 
 	for (int index = 0; index < Buildings.Count(); index++) {
 		BuildingClass * building = Buildings[index];
@@ -369,11 +368,8 @@ BuildingClass * ObjectTypeClass::Who_Can_Build_Me(bool intheory, bool needsnopow
 
 		if (Can_Be_Built_At(building, needsnopower, legal, house)) {
 
-			/*
-			**	HACK ALERT: Helipads can build aircraft and airstrips can build
-			**	fixed wing craft only.
-			*/
-			if (intheory || !building->In_Radio_Contact() || RTTI != RTTI_AIRCRAFTTYPE) {
+			// An airfield whose pads are all taken cannot release an aircraft onto one, so it is passed over for one with room.
+			if (intheory || RTTI != RTTI_AIRCRAFTTYPE || building->Has_Free_Link(NULL)) {
 
 				// Naval units come only from naval factories, and everything else only from other factories.
 				bool const naval = RTTI == RTTI_UNITTYPE && ((TechnoTypeClass const *)this)->IsNaval;
@@ -381,20 +377,11 @@ BuildingClass * ObjectTypeClass::Who_Can_Build_Me(bool intheory, bool needsnopow
 
 				if (building->IsLeader) return(building);
 				freebuilding = building;
-			} else {
-				AircraftTypeClass * air = (AircraftTypeClass *)this;
-				if (air->RTTI == RTTI_AIRCRAFTTYPE) {
-					anybuilding = building;
-				}
 			}
 		}
 	}
 
-	if (freebuilding != NULL) {
-		return(freebuilding);
-	}
-
-	return(anybuilding);
+	return(freebuilding);
 }
 
 
