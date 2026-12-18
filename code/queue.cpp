@@ -862,7 +862,7 @@ static void Queue_AI_Multiplayer(void)
 			TheirFrameSync[i].sent = 0;
 			TheirFrameSync[i].recv = 0;
 		}
-		skip_crc = Frame + ARRAY_SIZE(CRC);
+		skip_crc = Session.LoadGame ? Frame + ARRAY_SIZE(CRC) : 1;
 		SentCommandCount = 0;
 		LastExecutedFrame = Frame - 1;
 		LastRoundTripProbeFrame = Frame - ROUND_TRIP_PROBE_FRAMES;
@@ -3408,7 +3408,8 @@ static int Execute_DoList(int max_houses, HousesType base_house,
 			if (DoList[j].Type != EventClass::FRAMEINFO
 				|| DoList[j].Frame != Frame
 				|| DoList[j].IsExecuted
-				|| DoList[j].Data.FrameInfo.Delay >= ARRAY_SIZE(CRC)) {
+				|| DoList[j].Data.FrameInfo.Delay >= ARRAY_SIZE(CRC)
+				|| DoList[j].Frame - (int)DoList[j].Data.FrameInfo.Delay < 1) {
 				continue;
 			}
 
