@@ -26,6 +26,7 @@
 
 #include <atomic>
 #include <cstdio>
+#include <cstring>
 #include <ctime>
 #include <filesystem>
 #include <fstream>
@@ -37,6 +38,7 @@
 
 #if defined(_WIN32)
 #include <windows.h>
+#include <shlobj.h>
 #endif
 
 
@@ -47,6 +49,12 @@ namespace {
 
 // The out-of-sync report this seat wrote during the match now running, if any.
 std::string PendingDesyncPath;
+
+// Every out-of-sync report this seat wrote during this run.
+std::vector<fs::path> RunDesyncPaths;
+
+// When this run began, to tell its crash and freeze folders from older ones.
+fs::file_time_type const RunStart = fs::file_time_type::clock::now();
 
 // Both are never freed: the sender thread may still be inside an upload when the game exits.
 
@@ -84,6 +92,13 @@ SettingsType Read_Settings(void)
 fs::path Pending_Folder(void)
 {
 	return(fs::path(User_Directory()) / "Reports" / "pending");
+}
+
+
+// Zips the player can hand over: those they saved, and those that could not be sent.
+fs::path Kept_Folder(void)
+{
+	return(fs::path(User_Directory()) / "Reports");
 }
 
 
@@ -135,6 +150,69 @@ char const * Kind_Text(ReportKind kind)
 }
 
 
+// Puts the file on the clipboard as a copied file, which a chat program takes as an attachment on Ctrl+V.
+bool Copy_File_To_Clipboard(fs::path const & path)
+{
+#if defined(_WIN32)
+	std::error_code error;
+	std::wstring const name = fs::absolute(path, error).wstring();
+	std::size_t const bytes = sizeof(DROPFILES) + (name.size() + 2) * sizeof(wchar_t);
+	HGLOBAL const memory = GlobalAlloc(GHND, bytes);
+	if (memory == nullptr) {
+		return(false);
+	}
+	DROPFILES * const drop = static_cast<DROPFILES *>(GlobalLock(memory));
+	drop->pFiles = sizeof(DROPFILES);
+	drop->fWide = TRUE;
+	std::memcpy(drop + 1, name.data(), name.size() * sizeof(wchar_t));
+	GlobalUnlock(memory);
+
+	bool copied = false;
+	if (OpenClipboard(nullptr)) {
+		EmptyClipboard();
+		copied = SetClipboardData(CF_HDROP, memory) != nullptr;
+		CloseClipboard();
+	}
+	if (!copied) {
+		GlobalFree(memory);
+	}
+	return(copied);
+#else
+	(void)path;
+	return(false);
+#endif
+}
+
+
+void Tell_Player(int text, std::string const & detail)
+{
+	std::vector<char> message(detail.size() + 1024);
+	std::snprintf(message.data(), message.size(), Fetch_String(text), detail.c_str());
+	WWMessageBox().Process(message.data(), TXT_OK);
+}
+
+
+/// <summary>
+/// Writes the zip to the kept folder, copies it to the clipboard and tells the player where it is.
+/// Returns false, after telling the player why, when the file cannot be written.
+/// </summary>
+bool Hand_Over(std::string const & id, std::string const & zip)
+{
+	std::error_code error;
+	fs::create_directories(Kept_Folder(), error);
+	fs::path const path = Kept_Folder() / (id + ".zip");
+	if (!Write_Disk_File(path, zip)) {
+		DebugString("Report: could not save %s\n", id.c_str());
+		Tell_Player(TXT_REPORT_SAVE_FAILED, path.string());
+		return(false);
+	}
+	bool const copied = Copy_File_To_Clipboard(path);
+	DebugString("Report: saved %s (%u bytes), %s\n", id.c_str(), static_cast<unsigned>(zip.size()), copied ? "copied" : "not copied");
+	Tell_Player(TXT_REPORT_SAVED, path.string());
+	return(true);
+}
+
+
 /// <summary>
 /// Settles one report: builds its zip, asks if the settings say to, then queues it. Returns
 /// true when it was queued.
@@ -163,7 +241,12 @@ bool Offer_Report(SettingsType const & settings, ReportKind kind, std::vector<Re
 		std::string const list = Report_File_List_Text(kept, left_out, zip.size());
 		std::vector<char> message(list.size() + 1024);
 		std::snprintf(message.data(), message.size(), Fetch_String(TXT_REPORT_ASK), Kind_Text(kind), list.c_str());
-		if (WWMessageBox().Process(message.data(), TXT_REPORT_SEND, TXT_REPORT_DONT_SEND) != 0) {
+		int const choice = WWMessageBox().Process(message.data(), TXT_REPORT_SEND, TXT_REPORT_DONT_SEND, TXT_REPORT_SAVE);
+		if (choice == 2) {
+			Hand_Over(New_Report_Id(kind), zip);
+			return(false);
+		}
+		if (choice != 0) {
 			DebugString("Report: the player chose not to send the %s report\n", Report_Kind_Name(kind));
 			return(false);
 		}
@@ -203,7 +286,7 @@ void Start_Sender(SettingsType const & settings)
 		return;
 	}
 	// The thread works on its own copies, so that nothing it reads goes away under it at exit.
-	std::thread([url = settings.URL, pending = Pending_Folder()]() {
+	std::thread([url = settings.URL, pending = Pending_Folder(), kept = Kept_Folder()]() {
 		for (std::string const & id : Report_Pending_Ids(pending)) {
 			std::string zip;
 			std::string meta;
@@ -223,14 +306,14 @@ void Start_Sender(SettingsType const & settings)
 				continue;
 			}
 			if (result == ReportSendResult::Refused) {
-				DebugString("Report: %s refused, dropped with no retry: %s\n", id.c_str(), error.c_str());
-				Report_Remove_Pending(pending, id);
+				DebugString("Report: %s refused, kept in the Reports folder: %s\n", id.c_str(), error.c_str());
+				Report_Keep_Unsent(pending, kept, id);
 				continue;
 			}
 			// A failure counts once per run, so a run that sends several times is still one game start.
 			if (FailedThisRun.insert(id).second && Report_Count_Failed_Start(pending, id) >= REPORT_MAX_FAILED_STARTS) {
-				DebugString("Report: %s not sent after %d game starts, dropped: %s\n", id.c_str(), REPORT_MAX_FAILED_STARTS, error.c_str());
-				Report_Remove_Pending(pending, id);
+				DebugString("Report: %s not sent after %d game starts, kept in the Reports folder: %s\n", id.c_str(), REPORT_MAX_FAILED_STARTS, error.c_str());
+				Report_Keep_Unsent(pending, kept, id);
 				continue;
 			}
 			DebugString("Report: %s not sent, will try again next start: %s\n", id.c_str(), error.c_str());
@@ -255,7 +338,38 @@ void Report_Note_Desync(char const * sync_path)
 {
 	if (sync_path != NULL) {
 		PendingDesyncPath = sync_path;
+		RunDesyncPaths.push_back(sync_path);
 	}
+}
+
+
+void Report_Save_For_Player(void)
+{
+	std::vector<ReportFileType> files;
+	Report_Add_File(files, fs::path(Debug_Log_File_Name()));
+	for (fs::path const & path : RunDesyncPaths) {
+		Report_Add_File(files, path);
+	}
+	std::error_code error;
+	for (fs::directory_iterator it(Exceptions_Folder(), error), end; !error && it != end; it.increment(error)) {
+		std::error_code time_error;
+		if (it->is_directory(time_error) && it->last_write_time(time_error) >= RunStart && !time_error) {
+			for (ReportFileType const & file : Report_Folder_Files(it->path())) {
+				files.push_back(file);
+			}
+		}
+	}
+
+	std::vector<ReportFileType> kept;
+	std::vector<ReportFileType> left_out;
+	std::string zip;
+	std::string reason;
+	if (!Report_Build_Zip(files, REPORT_MAX_BYTES, kept, left_out, zip, reason) || kept.empty()) {
+		DebugString("Report: could not build the player's report: %s\n", reason.c_str());
+		Tell_Player(TXT_REPORT_SAVE_FAILED, reason);
+		return;
+	}
+	Hand_Over("OpenYR-report-" + Utc_Text("%Y%m%d-%H%M%S"), zip);
 }
 
 

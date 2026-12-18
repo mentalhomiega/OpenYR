@@ -1404,6 +1404,9 @@ void EventClass::Execute(void)
 
 		case DEPLOY:
 			techno = Data.Target.Whom.As_Techno();
+			if (techno == NULL) {
+				DebugString("Frame %d: house %d's deploy order names an object this machine does not have\n", ::Frame, (int)ID);
+			}
 			Clear_Planning(techno);
 			if (techno != NULL && techno->IsActive && !techno->IsInLimbo && !techno->IsTethered && techno->StunDuration == 0) {
 

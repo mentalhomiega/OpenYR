@@ -3113,7 +3113,7 @@ ProdFailType HouseClass::Begin_Production(RTTIType type, int id, bool resume)
 		if (who != NULL) {
 			onhold = true;
 		} else {
-			DebugString("Request to Begin_Production of '%s' was rejected. No-one can build.\n", (const char *)tech->GivenName);
+			DebugString("Frame %d: %s's request to Begin_Production of '%s' was rejected. No-one can build.\n", Frame, Class->Name(), (const char *)tech->GivenName);
 			return(PROD_CANT);
 		}
 	}
@@ -3137,7 +3137,7 @@ ProdFailType HouseClass::Begin_Production(RTTIType type, int id, bool resume)
 	*/
 	if (fptr != NULL) {
 		if (fptr->Is_Building() && type == RTTI_BUILDINGTYPE && !Rule->IsBuildingProductionQueue) {
-			DebugString("Request to Begin_Production of '%s' was rejected. Cannot queue buildings.\n", (const char *)tech->GivenName);
+			DebugString("Frame %d: %s's request to Begin_Production of '%s' was rejected. Cannot queue buildings.\n", Frame, Class->Name(), (const char *)tech->GivenName);
 			return(PROD_CANT);
 		}
 	}
@@ -3176,7 +3176,7 @@ ProdFailType HouseClass::Begin_Production(RTTIType type, int id, bool resume)
 		return(PROD_OK);
 	}
 
-	DebugString("Request to Begin_Production of '%s' was rejected. Factory was unable to create the requested object\n", (char const *)tech->GivenName);
+	DebugString("Frame %d: %s's request to Begin_Production of '%s' was rejected. Factory was unable to create the requested object\n", Frame, Class->Name(), (char const *)tech->GivenName);
 
 	if (fptr->QueuedObjects.Count() == 0 && fptr->Object == NULL) {
 		DebugString("type=%d\n", type);

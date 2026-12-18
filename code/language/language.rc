@@ -1139,6 +1139,9 @@ BEGIN
     TXT_REPORT_KIND_CRASH   "crash"
     TXT_REPORT_KIND_HANG    "freeze"
     TXT_REPORT_KIND_DESYNC  "out-of-sync"
+    TXT_REPORT_SAVE         "Copy for Discord"
+    TXT_REPORT_SAVED        "The report is one file, and it is copied.\n\nIn our Discord, click the message box of #bug-reports, press Ctrl+V and say what went wrong.\n\nThe file is also kept here:\n%s\n\nIt contains player nicknames and details of this PC."
+    TXT_REPORT_SAVE_FAILED  "The report could not be saved.\n\n%s"
     TXT_DEBUG_FAST_FORWARD_DESC "Runs the game without the frame limit that the game speed sets, so it runs much faster. Each tick does the same work as usual. Works only with Debug mode on in single-player games."
 END
 

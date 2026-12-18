@@ -3685,6 +3685,8 @@ static void Create_Units(bool official)
 
 		hptr->Center = Coord(centroid);
 	}
+	DebugString("[Match] %s loaded: next object %08x, %d buildings, %d units, %d infantry, %d terrain, %d anims, %d triggers, %d anim types\n",
+		Scen->ScenarioName, Scen->UniqueID, Buildings.Count(), Units.Count(), Infantry.Count(), Terrains.Count(), Anims.Count(), Triggers.Count(), AnimTypes.Count());
 	DebugString("Finished unit generation. Random number is %d\n", Random_Pick(0, 65535));
 
 }
