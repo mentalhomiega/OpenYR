@@ -1,0 +1,22 @@
+; The mission browser with no mission pack on (Yuri's Revenge): the switch is there, Campaign lists the game's missions as
+; before, and Custom says "No mission packs" with the line "Turn one on in Options, Mods." and has Play off (`AUTOTEST disabled play 1`).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent125/tests/autotest/mission-packs-none.txt -Build agent125 -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST ui problems|AUTOTEST disabled|AUTOTEST selected|Mission browser|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui press New Campaign
+ui waitfor missions
+ui wait 1500
+ui disabled play
+ui shot packs-none-campaign
+ui press Custom
+ui wait 800
+ui shot packs-none-custom
+ui disabled play
+ui problems
+ui press Campaign
+ui wait 800
+ui selected missions
+ui disabled play
+ui quit

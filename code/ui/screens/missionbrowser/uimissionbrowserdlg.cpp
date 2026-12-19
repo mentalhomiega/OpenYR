@@ -177,44 +177,30 @@ std::string Mission_Title(CampaignClass const & campaign, CCINIClass const & ra2
 
 
 /// <summary>
-/// Lists the campaigns that can be offered and the mission each starts. A campaign whose map is one list already holds is
-/// left out, so a campaign listed by two battle files appears once; a testing campaign gives way to a regular one. A mod's
-/// mission list, when it has one, then orders and groups them.
+/// Adds the campaigns of the main game (an empty pack) or of one mission pack that can be offered, and the mission each
+/// starts. A campaign whose map is one the state already holds for the same pack is left out, so a campaign listed by two
+/// battle files appears once; a testing campaign gives way to a regular one.
 /// </summary>
-UIMissionBrowserState Mission_Browser_State(void)
+void Add_Missions(UIMissionBrowserState & state, std::string const & pack, CCINIClass const & ra2_missions)
 {
-	UIMissionBrowserState state;
-
-	CCINIClass ra2_missions;
-	CCFileClass ra2_file("MISSION.INI");
-	if (ra2_file.Is_Available()) {
-		ra2_missions.Load(ra2_file, false);
-	}
-
-	std::vector<std::string> const difficulty_names = UI_Difficulty_Names();
-	for (int level = 0; level < (int)difficulty_names.size(); level++) {
-		UIChoice option;
-		option.Label = difficulty_names[level];
-		option.Value = level;
-		state.Difficulties.push_back(option);
-	}
-	state.Difficulty = Options.Difficulty;
-	state.ShowIds = Options.DebugMode;
-	state.ShowProgress = UI_Mission_Progress_In_Force();
-
 	for (int index = 0; index < Campaigns.Count(); index++) {
 		CampaignClass * campaign = Campaigns[index];
-		if (!Campaign_Is_Offered(campaign)) {
+		if (campaign == NULL || _stricmp(campaign->Pack.c_str(), pack.c_str()) != 0 || !Campaign_Is_Offered(campaign)) {
 			continue;
 		}
 
+		// The map is looked for in the pack's files, so two packs' maps of one name each answer for their own mission.
+		Use_Campaign_Files_Of(index);
+
 		UIBrowserMission mission;
 		mission.Key = campaign->Name();
+		mission.Pack = pack;
 		mission.Map = campaign->ScenarioName;
 		mission.Campaign = index;
 		mission.Group = Group_Of(*campaign);
-		mission.Completed = UI_Mission_Is_Won(mission.Map.c_str());
-		mission.WonLevel = UI_Mission_Won_Level(mission.Map.c_str());
+		std::string const progress = Campaign_Progress_Key(index, mission.Map);
+		mission.Completed = UI_Mission_Is_Won(progress.c_str());
+		mission.WonLevel = UI_Mission_Won_Level(progress.c_str());
 
 		std::string map_name;
 		Read_Map_Basic(mission.Map.c_str(), map_name, mission.Ending);
@@ -229,7 +215,7 @@ UIMissionBrowserState Mission_Browser_State(void)
 
 		int existing = -1;
 		for (int mine = 0; mine < (int)state.Missions.size(); mine++) {
-			if (_stricmp(state.Missions[mine].Map.c_str(), mission.Map.c_str()) == 0) {
+			if (_stricmp(state.Missions[mine].Map.c_str(), mission.Map.c_str()) == 0 && _stricmp(state.Missions[mine].Pack.c_str(), pack.c_str()) == 0) {
 				existing = mine;
 			}
 		}
@@ -239,6 +225,33 @@ UIMissionBrowserState Mission_Browser_State(void)
 			state.Missions[existing] = mission;
 		}
 	}
+}
+
+
+/// <summary>
+/// The testing campaigns, kept for testing only and named by their map files, show only in debug mode, the way the identifiers
+/// do. A mod's list places a mission in a group of its own, which keeps it. A game with nothing else to offer shows them.
+/// </summary>
+void Hide_Testing_Missions(UIMissionBrowserState & state)
+{
+	if (Options.DebugMode) {
+		return;
+	}
+	auto const is_testing = [](UIBrowserMission const & mission) {
+		return(mission.Group == UI_BROWSER_TESTING && mission.ListGroup < 0);
+	};
+	if (!std::all_of(state.Missions.begin(), state.Missions.end(), is_testing)) {
+		state.Missions.erase(std::remove_if(state.Missions.begin(), state.Missions.end(), is_testing), state.Missions.end());
+	}
+}
+
+
+/// <summary>
+/// The Campaign side: the missions of the main game, which a mod's mission list (not a mission pack's) then orders and groups.
+/// </summary>
+void Build_Campaign_Side(UIMissionBrowserState & state, CCINIClass const & ra2_missions)
+{
+	Add_Missions(state, std::string(), ra2_missions);
 
 	// A mod's mission list, in the CnCNet client's format, gives the groups, order, names and descriptions.
 	std::string const list_file = Active_Mission_List_File();
@@ -270,30 +283,113 @@ UIMissionBrowserState Mission_Browser_State(void)
 			(int)groups.Groups.Headings.size(), (int)groups.Epilogues.size());
 	}
 
-	// The testing campaigns, kept for testing only and named by their map files, show only in debug mode, the way the identifiers
-	// do. A mod's list places a mission in a group of its own, which keeps it. A game with nothing else to offer shows them.
-	if (!Options.DebugMode) {
-		auto const is_testing = [](UIBrowserMission const & mission) {
-			return(mission.Group == UI_BROWSER_TESTING && mission.ListGroup < 0);
-		};
-		if (!std::all_of(state.Missions.begin(), state.Missions.end(), is_testing)) {
-			state.Missions.erase(std::remove_if(state.Missions.begin(), state.Missions.end(), is_testing), state.Missions.end());
-		}
+	Hide_Testing_Missions(state);
+	if (state.Missions.empty()) {
+		state.Empty = "No missions";
+	}
+}
+
+
+/// <summary>
+/// The Custom side: the missions of every active mission pack, each pack's under headings that carry its name, read from the
+/// pack's own mission list and grouping.
+/// </summary>
+void Build_Custom_Side(UIMissionBrowserState & state, CCINIClass const & ra2_missions)
+{
+	std::vector<ModClass> const packs = Active_Mission_Packs();
+	for (ModClass const & pack : packs) {
+		Add_Missions(state, pack.Folder, ra2_missions);
 	}
 
-	// The mission chosen last time is selected again; otherwise the first mission that can start is.
+	for (ModClass const & pack : packs) {
+		if (!pack.MissionListFile.empty()) {
+			MissionListType const list = UI_Mission_Browser_Name_Pack_List(Mission_List_Load(pack.MissionListFile, pack.MissionListJoinWraps), pack.Name);
+			int const placed = UI_Mission_Browser_Apply_List(state, list, pack.Folder);
+			DebugString("Mission browser: pack %s lists %d missions, %d of them placed.\n", pack.Name.c_str(), (int)list.Missions.size(), placed);
+		}
+		if (!pack.MissionGroupsFile.empty()) {
+			MissionGroupsType groups = Mission_Groups_Load(pack.MissionGroupsFile);
+			groups.Groups = UI_Mission_Browser_Name_Pack_List(groups.Groups, pack.Name);
+			int const placed = UI_Mission_Browser_Apply_Groups(state, groups, pack.Folder);
+			DebugString("Mission browser: pack %s groups %d missions and names %d epilogues.\n", pack.Name.c_str(), placed, (int)groups.Epilogues.size());
+		}
+		UI_Mission_Browser_Place_Rest(state, pack.Folder, pack.Name);
+	}
+
+	Hide_Testing_Missions(state);
+	if (packs.empty()) {
+		state.Empty = "No mission packs";
+		state.EmptyNote = "Turn one on in Options, Mods.";
+	} else if (state.Missions.empty()) {
+		state.Empty = "No missions";
+	}
+}
+
+
+/// <summary>
+/// Selects the mission chosen last time on a side, and says whether the side holds it. Without it the first mission that can
+/// start is selected.
+/// </summary>
+bool Select_Remembered(UIMissionBrowserState & state)
+{
 	for (int index = 0; index < (int)state.Missions.size(); index++) {
 		if (_stricmp(state.Missions[index].Key.c_str(), Options.LastMission.c_str()) == 0) {
 			state.Selected = index;
-			break;
+			return(true);
 		}
 	}
-	if (state.Selected < 0) {
-		state.Selected = UI_Mission_Browser_First_Playable(state);
+	state.Selected = UI_Mission_Browser_First_Playable(state);
+	return(false);
+}
+
+
+/// <summary>
+/// Lists the missions on both sides of the browser, the main game's (Campaign) and the mission packs' (Custom). The mission
+/// chosen last time is selected again on the side that holds it, which opens first; each side otherwise selects its first
+/// mission that can start.
+/// </summary>
+UIMissionBrowserState Mission_Browser_State(void)
+{
+	UIMissionBrowserState campaign;
+
+	CCINIClass ra2_missions;
+	CCFileClass ra2_file("MISSION.INI");
+	if (ra2_file.Is_Available()) {
+		ra2_missions.Load(ra2_file, false);
 	}
 
-	UI_Mission_Browser_Build_Groups(state);
-	return(state);
+	std::vector<std::string> const difficulty_names = UI_Difficulty_Names();
+	for (int level = 0; level < (int)difficulty_names.size(); level++) {
+		UIChoice option;
+		option.Label = difficulty_names[level];
+		option.Value = level;
+		campaign.Difficulties.push_back(option);
+	}
+	campaign.Difficulty = Options.Difficulty;
+	campaign.ShowIds = Options.DebugMode;
+	campaign.ShowProgress = UI_Mission_Progress_In_Force();
+
+	UIMissionBrowserState custom;
+	Build_Campaign_Side(campaign, ra2_missions);
+	Build_Custom_Side(custom, ra2_missions);
+	Restore_Mod_File_Order();
+
+	bool const in_campaign = Select_Remembered(campaign);
+	bool const in_custom = Select_Remembered(custom);
+	UI_Mission_Browser_Build_Groups(campaign);
+	UI_Mission_Browser_Build_Groups(custom);
+
+	// The side on show is the one that holds the remembered mission; the other keeps its own selection for the toggle.
+	UIMissionBrowserState & shown = (in_custom && !in_campaign) ? custom : campaign;
+	UIMissionBrowserState & hidden = (&shown == &custom) ? campaign : custom;
+	shown.Custom = (&shown == &custom);
+	shown.Other.Missions = std::move(hidden.Missions);
+	shown.Other.Groups = std::move(hidden.Groups);
+	shown.Other.ListHeadings = std::move(hidden.ListHeadings);
+	shown.Other.Selected = hidden.Selected;
+	shown.Other.Empty = hidden.Empty;
+	shown.Other.EmptyNote = hidden.EmptyNote;
+	return(std::move(shown));
 }
 
 
@@ -396,6 +492,7 @@ class UIMissionBrowserEngineServiceClass : public UIMissionBrowserServiceClass
 		virtual void Show_Mission(UIMissionBrowserState & state, int index) override
 		{
 			UIBrowserMission const & mission = state.Missions[index];
+			Use_Campaign_Files_Of(mission.Campaign);
 			state.Briefing = Mission_Briefing(mission.Map.c_str());
 			if (!Mission_Loading_Picture(*Campaigns[mission.Campaign], mission.Map.c_str(), state.Preview)) {
 				UI_Map_File_Preview_Image(mission.Map.c_str(), state.Preview);
@@ -415,7 +512,7 @@ class UIMissionBrowserEngineServiceClass : public UIMissionBrowserServiceClass
 std::optional<int> UI_Mission_Browser_Dialog(void)
 {
 	UIMissionBrowserState state = Mission_Browser_State();
-	if (state.Missions.empty()) {
+	if (state.Missions.empty() && state.Other.Missions.empty()) {
 		DebugString("Mission browser: no campaign can be offered\n");
 		return(std::nullopt);
 	}
@@ -424,6 +521,7 @@ std::optional<int> UI_Mission_Browser_Dialog(void)
 	UIMissionBrowserPresenterClass presenter(service, state);
 	std::unique_ptr<UIViewClass> view = UI_Mission_Browser_View(presenter);
 	bool const played = UI_Run_Modal(*view) == UI_RESULT_ACCEPTED && presenter.Picked.has_value();
+	Restore_Mod_File_Order();
 
 	UIMissionBrowserState const & final_state = presenter.State;
 	if (Index_In_Range(final_state.Selected, final_state.Missions.size())) {

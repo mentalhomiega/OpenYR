@@ -142,7 +142,7 @@ namespace
 /// a heading keeps it and its place, ahead of the ones placed now. With names the list's title, description and Enabled= also
 /// replace the mission's own. Returns how many missions the list placed.
 /// </summary>
-int Place_Missions(UIMissionBrowserState & state, MissionListType const & list, bool names)
+int Place_Missions(UIMissionBrowserState & state, MissionListType const & list, bool names, std::string const & pack)
 {
 	int const base = (int)state.ListHeadings.size();
 	state.ListHeadings.insert(state.ListHeadings.end(), list.Headings.begin(), list.Headings.end());
@@ -160,7 +160,7 @@ int Place_Missions(UIMissionBrowserState & state, MissionListType const & list, 
 	for (MissionListMissionType const & entry : list.Missions) {
 		for (int index = 0; index < (int)state.Missions.size(); index++) {
 			UIBrowserMission & mission = state.Missions[index];
-			if (placed[index] || _stricmp(mission.Map.c_str(), entry.Scenario.c_str()) != 0) {
+			if (placed[index] || _stricmp(mission.Pack.c_str(), pack.c_str()) != 0 || _stricmp(mission.Map.c_str(), entry.Scenario.c_str()) != 0) {
 				continue;
 			}
 
@@ -192,28 +192,75 @@ int Place_Missions(UIMissionBrowserState & state, MissionListType const & list, 
 }
 
 
-int UI_Mission_Browser_Apply_List(UIMissionBrowserState & state, MissionListType const & list)
+int UI_Mission_Browser_Apply_List(UIMissionBrowserState & state, MissionListType const & list, std::string const & pack)
 {
-	return(Place_Missions(state, list, true));
+	return(Place_Missions(state, list, true, pack));
 }
 
 
-int UI_Mission_Browser_Apply_Groups(UIMissionBrowserState & state, MissionGroupsType const & groups)
+int UI_Mission_Browser_Apply_Groups(UIMissionBrowserState & state, MissionGroupsType const & groups, std::string const & pack)
 {
-	std::erase_if(state.Missions, [&groups](UIBrowserMission const & mission) {
-		return(std::any_of(groups.Epilogues.begin(), groups.Epilogues.end(), [&mission](MissionEpilogueType const & epilogue) {
-			return(_stricmp(mission.Map.c_str(), epilogue.Scenario.c_str()) == 0);
-		}));
+	std::erase_if(state.Missions, [&groups, &pack](UIBrowserMission const & mission) {
+		return(_stricmp(mission.Pack.c_str(), pack.c_str()) == 0
+			&& std::any_of(groups.Epilogues.begin(), groups.Epilogues.end(), [&mission](MissionEpilogueType const & epilogue) {
+				return(_stricmp(mission.Map.c_str(), epilogue.Scenario.c_str()) == 0);
+			}));
 	});
 	// The mod's grouping data wins over the heading an earlier list gave a mission.
 	for (UIBrowserMission & mission : state.Missions) {
-		if (std::any_of(groups.Groups.Missions.begin(), groups.Groups.Missions.end(), [&mission](MissionListMissionType const & entry) {
-			return(_stricmp(mission.Map.c_str(), entry.Scenario.c_str()) == 0);
-		})) {
+		if (_stricmp(mission.Pack.c_str(), pack.c_str()) == 0
+			&& std::any_of(groups.Groups.Missions.begin(), groups.Groups.Missions.end(), [&mission](MissionListMissionType const & entry) {
+				return(_stricmp(mission.Map.c_str(), entry.Scenario.c_str()) == 0);
+			})) {
 			mission.ListGroup = -1;
 		}
 	}
-	return(Place_Missions(state, groups.Groups, false));
+	return(Place_Missions(state, groups.Groups, false, pack));
+}
+
+
+MissionListType UI_Mission_Browser_Name_Pack_List(MissionListType list, std::string const & pack_name)
+{
+	if (list.Headings.size() <= 1) {
+		list.Headings.assign(1, pack_name);
+		for (MissionListMissionType & mission : list.Missions) {
+			mission.Heading = 0;
+		}
+		return(list);
+	}
+	for (std::string & heading : list.Headings) {
+		heading = pack_name + ": " + heading;
+	}
+	return(list);
+}
+
+
+void UI_Mission_Browser_Place_Rest(UIMissionBrowserState & state, std::string const & pack, std::string const & pack_name)
+{
+	int heading = -1;
+	for (UIBrowserMission & mission : state.Missions) {
+		if (_stricmp(mission.Pack.c_str(), pack.c_str()) != 0 || mission.ListGroup >= 0) {
+			continue;
+		}
+		if (heading < 0) {
+			state.ListHeadings.push_back(pack_name);
+			heading = (int)state.ListHeadings.size() - 1;
+		}
+		mission.ListGroup = heading;
+	}
+}
+
+
+void UI_Mission_Browser_Switch_Side(UIMissionBrowserState & state)
+{
+	std::swap(state.Missions, state.Other.Missions);
+	std::swap(state.Groups, state.Other.Groups);
+	std::swap(state.ListHeadings, state.Other.ListHeadings);
+	std::swap(state.Selected, state.Other.Selected);
+	std::swap(state.Empty, state.Other.Empty);
+	std::swap(state.EmptyNote, state.Other.EmptyNote);
+	state.Custom = !state.Custom;
+	UI_Mission_Browser_Layout(state);
 }
 
 
@@ -345,7 +392,7 @@ UIMissionBrowserPresenterClass::UIMissionBrowserPresenterClass(UIMissionBrowserS
 	if (Index_In_Range(State.Selected, State.Missions.size())) {
 		Select(State.Selected);
 	} else {
-		State.Notice = "Pick a mission to start it.";
+		State.Notice = State.Missions.empty() ? std::string() : std::string("Pick a mission to start it.");
 	}
 }
 
@@ -377,6 +424,10 @@ void UIMissionBrowserPresenterClass::Execute(UIIntent const & intent)
 		if (Index_In_Range(intent.Value, State.Difficulties.size())) {
 			State.Difficulty = State.Difficulties[intent.Value].Value;
 		}
+	} else if (intent.Name == "side") {
+		if ((intent.Value != 0) != State.Custom) {
+			Switch_Side();
+		}
 	} else if (intent.Name == "ok") {
 		if (Index_In_Range(State.Selected, State.Missions.size()) && State.Missions[State.Selected].Playable) {
 			Picked = State.Missions[State.Selected].Campaign;
@@ -403,6 +454,7 @@ void UIMissionBrowserPresenterClass::Select(int index)
 	}
 
 	State.Selected = index;
+	State.HasMission = true;
 	UIBrowserMission const & mission = State.Missions[index];
 	State.Subtitle = Index_In_Range(mission.ListGroup, State.ListHeadings.size()) ? State.ListHeadings[mission.ListGroup]
 		: std::string(UI_Mission_Browser_Group_Title(mission.Group));
@@ -422,6 +474,34 @@ void UIMissionBrowserPresenterClass::Select(int index)
 		State.Paragraphs.push_back(State.Briefing);
 	}
 	UI_Mission_Browser_Layout(State);
+}
+
+
+/// <summary>
+/// Shows the other side of the list, with the mission last selected on it; a side with none selected shows no briefing.
+/// </summary>
+void UIMissionBrowserPresenterClass::Switch_Side(void)
+{
+	UI_Mission_Browser_Switch_Side(State);
+	if (Index_In_Range(State.Selected, State.Missions.size())) {
+		Select(State.Selected);
+		return;
+	}
+
+	State.HasMission = false;
+	State.Playable = false;
+	State.Subtitle.clear();
+	State.Title.clear();
+	State.MapName.clear();
+	State.Briefing.clear();
+	State.Paragraphs.clear();
+	State.Notice.clear();
+	State.Won.clear();
+	State.WonMedal = UI_MEDAL_NONE;
+	int const generation = State.Preview.Generation + 1;
+	State.Preview = UIMapPreviewImage();
+	State.Preview.Generation = generation;
+	State.HasPreview = false;
 }
 
 

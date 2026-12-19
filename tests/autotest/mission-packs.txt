@@ -1,0 +1,50 @@
+; The mission browser with two made-up mission packs on (Yuri's Revenge): the Campaign side lists the game's missions and
+; none of the packs', the Custom side lists both packs' missions under headings that carry the pack's name (Alpha has two
+; headings, Beta one, Gamma a battle file and no mission list), the toggle goes both ways with the mouse, the keys (Ctrl+Right and Ctrl+Left
+; from anywhere, Left and Right on a part of the switch) and keeps each side's own selection. Beta's and Gamma's map files have the same name as Alpha's first one.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent125/tests/autotest/mission-packs.txt -Build agent125 -Menus -MenuStyle Modern -Mods "src-agent125/tests/autotest/mission-packs/PackA,src-agent125/tests/autotest/mission-packs/PackB,src-agent125/tests/autotest/mission-packs/PackC" -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST ui problems|AUTOTEST selected|UISCRIPT choose|UISCRIPT press|Mission browser|\[Mods\]|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui press New Campaign
+ui waitfor missions
+ui wait 1500
+ui shot packs-campaign
+ui problems
+ui selected missions
+ui press Custom
+ui wait 800
+ui shot packs-custom
+ui problems
+ui selected missions
+ui choose [-] Alpha Pack: Part One (0 / 1 completed)
+ui choose Beta 01: Landfall
+ui wait 500
+ui selected missions
+ui press Campaign
+ui wait 800
+ui selected missions
+ui shot packs-back
+ui press Custom
+ui wait 800
+ui selected missions
+ui shot packs-custom-again
+ui press Campaign
+ui wait 500
+ui key ctrl+right
+ui wait 500
+ui selected missions
+ui shot packs-key-ctrl-right
+ui key left
+ui wait 500
+ui selected missions
+ui key right
+ui wait 500
+ui selected missions
+ui key ctrl+left
+ui wait 500
+ui selected missions
+ui key escape
+ui wait 800
+ui quit

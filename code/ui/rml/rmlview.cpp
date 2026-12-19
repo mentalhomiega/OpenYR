@@ -209,6 +209,48 @@ void UIRmlViewClass::Apply_Tabs(void)
 /// on the page, and the arrow keys while a tab has the focus. The tabs follow the order of the bar.
 /// </summary>
 /// <returns>bool; Was the key a tab change?</returns>
+/// <summary>
+/// Moves a two-part switch (buttons of the class segment) with the keys: Left and Right on a part, or Ctrl with Left or Right
+/// anywhere on the page, press the part that is not on show and give it the focus.
+/// </summary>
+bool UIRmlViewClass::Step_Segment(Rml::Event & event, int key)
+{
+	if (Doc == nullptr || (key != Rml::Input::KI_LEFT && key != Rml::Input::KI_RIGHT)) {
+		return(false);
+	}
+
+	Rml::Element * target = event.GetTargetElement();
+	bool const ctrl = event.GetParameter<bool>("ctrl_key", false);
+	if (!ctrl && (target == nullptr || !target->IsClassSet("segment"))) {
+		return(false);
+	}
+
+	Rml::ElementList parts;
+	Doc->GetElementsByClassName(parts, "segment");
+	if (parts.size() < 2) {
+		return(false);
+	}
+
+	Rml::Element * wanted = nullptr;
+	for (std::size_t index = 0; index < parts.size(); index++) {
+		if (!parts[index]->IsClassSet("selected")) {
+			continue;
+		}
+		std::size_t const next = (key == Rml::Input::KI_RIGHT) ? index + 1 : index - 1;
+		wanted = next < parts.size() ? parts[next] : nullptr;
+		break;
+	}
+	if (wanted == nullptr) {
+		return(false);
+	}
+
+	wanted->Focus();
+	Click_From_Key();
+	wanted->Click();
+	return(true);
+}
+
+
 bool UIRmlViewClass::Step_Tab(Rml::Event & event, int key)
 {
 	if (Tab_Of_View() == UI_TAB_NONE || ViewBar.empty()) {
@@ -1151,6 +1193,11 @@ void UIRmlViewClass::ProcessEvent(Rml::Event & event)
 	}
 
 	if (Step_Tab(event, key)) {
+		event.StopPropagation();
+		return;
+	}
+
+	if (Step_Segment(event, key)) {
 		event.StopPropagation();
 		return;
 	}

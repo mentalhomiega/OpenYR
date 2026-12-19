@@ -117,6 +117,30 @@ void Test_Progress(std::filesystem::path const & folder)
 	Expect(UI_User_File_Load_Record((folder / "None.ini").string(), loaded, aside) == UIUserFileLoad::MISSING, "a missing file is not damage");
 }
 
+
+// A mission pack's win is kept under the pack's folder name before the map, so two packs' maps of one name do not share a star,
+// and a file written before packs keeps its plain keys.
+void Test_Pack_Keys(std::filesystem::path const & folder)
+{
+	UIMissionProgressClass progress;
+	Expect(progress.Note_Won("PackA/mission01.map", 1), "a pack's win is recorded");
+	Expect(progress.Is_Won("packa/MISSION01.MAP") && !progress.Is_Won("PackB/mission01.map") && !progress.Is_Won("mission01.map"),
+		"the same map name in another pack, or in the main game, is not won");
+	Expect(progress.Note_Won("mission01.map", 2) && progress.Level("PackA/mission01.map") == 1 && progress.Level("mission01.map") == 2,
+		"the main game's win keeps its own level");
+
+	std::string const path = (folder / "PackProgress.ini").string();
+	Expect(UI_User_File_Write(path, progress.Save()), "a record with pack keys is written");
+	UIMissionProgressClass loaded;
+	std::string aside;
+	Expect(UI_User_File_Load_Record(path, loaded, aside) == UIUserFileLoad::OK && loaded.Count() == 2 && loaded.Level("packa/mission01.map") == 1
+		&& loaded.Level("mission01.map") == 2, "pack keys survive the file");
+
+	Put_File(path, "[Format]\nVersion=2\n[Won]\n1=all01umd.map\n[Difficulty]\nall01umd.map=2\n");
+	Expect(UI_User_File_Load_Record(path, loaded, aside) == UIUserFileLoad::OK && loaded.Level("ALL01UMD.MAP") == 2 && !loaded.Is_Won("PackA/all01umd.map"),
+		"a file from before packs loads, and its wins stay the main game's");
+}
+
 }
 
 
@@ -125,6 +149,7 @@ int main()
 	std::filesystem::path const folder = TestScratch::Folder("missionprogress");
 	Test_File_Format(folder);
 	Test_Progress(folder);
+	Test_Pack_Keys(folder);
 	std::error_code ignored;
 	std::filesystem::remove_all(folder, ignored);
 

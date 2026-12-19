@@ -16,12 +16,15 @@
 #include "ccini.h"
 #include "crc.h"
 #include "globals.h"
+#include "modchoice.h"
+#include "mods.h"
 #include "savestream.h"
 #include "scenario.h"
 #include "sun.h"
 #include "tracker.h"
 #include "vector.h"
 
+#include <algorithm>
 #include <cassert>
 #include <cstdio>
 #include <string>
@@ -103,6 +106,20 @@ static char const * Stray_Section(CCINIClass const & ini, char const * name)
 }
 
 
+// The number of a mission pack among the active packs, counting from one, which names the pack's campaigns.
+static int Pack_Number(std::string const & folder)
+{
+	int number = 0;
+	for (ModClass const & pack : Active_Mission_Packs()) {
+		number++;
+		if (Equals_No_Case(pack.Folder, folder)) {
+			return(number);
+		}
+	}
+	return(0);
+}
+
+
 /// <summary>
 /// Fetches this campaign's settings from the rules.
 /// This routine picks up the disc the campaign lives on, the scenario it starts
@@ -113,7 +130,12 @@ static char const * Stray_Section(CCINIClass const & ini, char const * name)
 /// <returns>bool; Was the campaign found and read?</returns>
 bool CampaignClass::Read_INI(CCINIClass const & ini)
 {
-	char const * const section = BASECLASS::Read_INI(ini) ? IniName.c_str() : Stray_Section(ini, IniName);
+	char const * section = NULL;
+	if (!Section.empty()) {
+		section = ini.Section_Present(Section.c_str()) ? Section.c_str() : NULL;
+	} else {
+		section = BASECLASS::Read_INI(ini) ? IniName.c_str() : Stray_Section(ini, IniName);
+	}
 	if (section == NULL) {
 		return(false);
 	}
@@ -142,7 +164,7 @@ bool CampaignClass::Read_INI(CCINIClass const & ini)
 /// campaign fetch its own settings.
 /// </summary>
 /// <param name="ini">The rules database to read the campaign list from.</param>
-void Read_Battle_INI(CCINIClass const & ini)
+void Read_Battle_INI(CCINIClass const & ini, std::string const & pack)
 {
 	char name[32];
 
@@ -152,17 +174,47 @@ void Read_Battle_INI(CCINIClass const & ini)
 
 		ini.Get_String("Battles", ini.Get_Entry("Battles", index), "", name, sizeof(name));
 
-		CampaignType ctype = CampaignClass::From_Name(name);
+		// A pack's campaign is known by the pack's number and its section name, which fit the name's 23 characters.
+		std::string known = name;
+		if (!pack.empty()) {
+			known = std::to_string(Pack_Number(pack)) + "." + name;
+			known.resize(std::min<std::size_t>(known.size(), 23));
+		}
+
+		CampaignType ctype = CampaignClass::From_Name(known.c_str());
 		CampaignClass * campaign;
 
 		if (ctype == CAMPAIGN_NONE) {
-			campaign = new CampaignClass(name);
+			campaign = new CampaignClass(known.c_str());
+			if (!pack.empty()) {
+				campaign->Pack = pack;
+				campaign->Section = name;
+			}
 		} else {
 			campaign = Campaigns[ctype];
 		}
 
 		campaign->Read_INI(ini);
 	}
+}
+
+
+void Use_Campaign_Files_Of(int campaign)
+{
+	if (campaign >= 0 && campaign < Campaigns.Count() && Campaigns[campaign] != NULL) {
+		Use_Campaign_Files(Campaigns[campaign]->Pack);
+	} else {
+		Restore_Mod_File_Order();
+	}
+}
+
+
+std::string Campaign_Progress_Key(int campaign, std::string const & map)
+{
+	if (campaign < 0 || campaign >= Campaigns.Count() || Campaigns[campaign] == NULL || Campaigns[campaign]->Pack.empty()) {
+		return(map);
+	}
+	return(Mod_Folder_Own_Name(Campaigns[campaign]->Pack) + "/" + map);
 }
 
 

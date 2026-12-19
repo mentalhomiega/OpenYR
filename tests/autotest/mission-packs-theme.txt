@@ -1,0 +1,17 @@
+; The Campaign | Custom switch in the blue Allied menu theme, both sides, with three made-up mission packs on.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent125/tests/autotest/mission-packs-theme.txt -Build agent125 -Menus -MenuStyle Modern -Mods "src-agent125/tests/autotest/mission-packs/PackA,src-agent125/tests/autotest/mission-packs/PackB,src-agent125/tests/autotest/mission-packs/PackC" -Width 1920 -Height 1080 -Seconds 90 -Filter "AUTOTEST ui problems|Exception"
+ui theme Allied
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui press New Campaign
+ui waitfor missions
+ui wait 1500
+ui shot packs-theme-campaign
+ui problems
+ui press Custom
+ui wait 800
+ui shot packs-theme-custom
+ui problems
+ui quit

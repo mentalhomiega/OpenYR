@@ -89,6 +89,10 @@ class ModClass
 		// for none. Without the key it is INI\MissionGroups.ini in the folder when one is there; Groups=no turns it off.
 		std::string MissionGroupsFile;
 
+		// For a mission pack, the file whose [Battles] section lists the campaigns it adds, as a full path: [Files] Battle=
+		// in the pack's folder, else the pack's mission list when it has one. Empty when the pack names none.
+		std::string BattleFile;
+
 		// [MenuTheme]: the look the mod gives the modern menus; empty when the mod declares none.
 		UIModTheme MenuTheme;
 
@@ -130,20 +134,36 @@ void Clear_Mods(void);
 // The mods in force, in the order they are read; a later one overrides an earlier one.
 std::vector<ModClass> const & Active_Mods(void);
 
-// The client mission list of the last active mod that has one, or an empty string.
+// The mods in force whose kind is missions, in the order they are read. A pack's missions have a list of their own, and a
+// pack's battle file, mission list and grouping are read apart from the other mods'.
+std::vector<ModClass> Active_Mission_Packs(void);
+
+// The pack whose folder this is, or nothing when no active mission pack has it.
+ModClass const * Active_Mission_Pack(std::string const & folder);
+
+// Makes the files a campaign mission opens come from the pack with this folder first, or, for a main game mission (an empty
+// folder), from the mods other than the packs. The other packs' folders are left out of the search, so two packs that
+// have a map of one name each start their own. Nothing changes while no mission pack is active.
+void Use_Campaign_Files(std::string const & pack_folder);
+
+// Puts the search back as the mods gave it, after Use_Campaign_Files.
+void Restore_Mod_File_Order(void);
+
+// The client mission list of the last active mod that has one, other than a mission pack, or an empty string.
 std::string Active_Mission_List_File(void);
 
 // Whether the mod that gave the mission list wants its wrapped description lines joined.
 bool Active_Mission_List_Joins_Wraps(void);
 
-// The grouping file of the last active mod that has one, or an empty string.
+// The grouping file of the last active mod that has one, other than a mission pack, or an empty string.
 std::string Active_Mission_Groups_File(void);
 
 // The epilogues the active grouping file declares, which the Movies list offers; empty when there is none.
 std::vector<MissionEpilogueType> Active_Mission_Epilogues(void);
 
 // Whether the active grouping file declares the map as an epilogue, a map the Movies list offers and no mission list does.
-bool Mission_Is_Epilogue(char const * scenario);
+// With the folder of a mission pack, the pack's own grouping file answers.
+bool Mission_Is_Epilogue(char const * scenario, std::string const & pack_folder = std::string());
 
 /*
  * Makes the file names and archive prefixes the active mods give in [Files], [Palettes] and

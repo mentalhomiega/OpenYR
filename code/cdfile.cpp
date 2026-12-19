@@ -314,6 +314,18 @@ void CDFileClass::Add_Priority_Drive(char const * path)
 }
 
 
+std::vector<std::string> CDFileClass::Priority_Drives(void)
+{
+	return(PriorityPaths);
+}
+
+
+void CDFileClass::Set_Priority_Drives(std::vector<std::string> const & paths)
+{
+	PriorityPaths = paths;
+}
+
+
 /// <summary>
 /// Reports the priority directory at a position, counting from zero in the order the
 /// directories are searched.
