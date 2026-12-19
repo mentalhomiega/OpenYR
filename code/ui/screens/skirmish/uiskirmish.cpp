@@ -8,6 +8,7 @@
  ******************************************************************************/
 
 #include "ui/screens/skirmish/uiskirmish.h"
+#include "spectators.h"
 
 #include "ui/rml/rmlsettingrows.h"
 #include "ui/rml/rmlview.h"
@@ -86,6 +87,18 @@ int UISkirmishState::Computer_Count(void) const
 		}
 	}
 	return(count);
+}
+
+
+bool UISkirmishState::Watching(void) const
+{
+	return(!Slots.empty() && Index_In_Range(Slots[0].Side, Sides.size()) && Sides[Slots[0].Side].Watch);
+}
+
+
+bool UISkirmishState::Is_Playing(int row) const
+{
+	return(Is_Active(row) && !(row == 0 && Watching()));
 }
 
 
@@ -181,10 +194,15 @@ void UISkirmishPresenterClass::Settle_Slots(void)
 		UISkirmishSlot & slot = state.Slots[row];
 		slot.Shown = row < state.Rows;
 		slot.Active = state.Is_Active(row);
+		slot.Playing = state.Is_Playing(row);
+		if (row == 0 && !slot.Playing) {
+			slot.Start = 0;
+			slot.Team = 0;
+		}
 
-		if (slot.Start > 0 && slot.Active && !slot.Locked) {
+		if (slot.Start > 0 && slot.Playing && !slot.Locked) {
 			for (int other = 0; other < row; other++) {
-				if (state.Slots[other].Active && state.Slots[other].Start == slot.Start) {
+				if (state.Slots[other].Playing && state.Slots[other].Start == slot.Start) {
 					slot.Start = 0;
 				}
 			}
@@ -199,10 +217,15 @@ void UISkirmishPresenterClass::Settle_Slots(void)
 		std::string const stock = slot.Color < (int)state.Colors.size() ? state.Colors[slot.Color].Label : std::string();
 		slot.ColorName = UI_Color_Button_Name(stock, slot.Custom);
 		slot.ColorTip = UI_Color_Name(stock, slot.Custom);
+		if (!slot.Playing && slot.Active) {
+			slot.Swatch.clear();
+			slot.ColorName = Spectator_Word();
+			slot.ColorTip = "A spectator takes no colour.";
+		}
 	}
 
 	int const numbered = state.Starts.empty() ? 0 : (int)state.Starts.size() - 1;
-	int const playing = state.Computer_Count() + 1;
+	int const playing = state.Computer_Count() + (state.Watching() ? 0 : 1);
 	state.StartNote.clear();
 	if (numbered > 0 && playing > numbered) {
 		state.StartNote = "This map has " + std::to_string(numbered) + " numbered start positions. The other " + std::to_string(playing - numbered) + " players start on open ground.";
@@ -225,7 +248,7 @@ void UISkirmishPresenterClass::Settle_Pins(void)
 		std::string color;
 		for (int row = 0; row < state.Rows && occupant.empty(); row++) {
 			UISkirmishSlot const & slot = state.Slots[row];
-			if (state.Is_Active(row) && slot.Start > 0 && slot.Start < (int)state.Starts.size() && state.Starts[slot.Start].Value == spot.Number) {
+			if (state.Is_Playing(row) && slot.Start > 0 && slot.Start < (int)state.Starts.size() && state.Starts[slot.Start].Value == spot.Number) {
 				occupant = row == 0 ? (state.Handle.empty() ? std::string("You") : state.Handle) : state.Kinds[slot.Kind].Label + " computer";
 				color = slot.Swatch;
 			}
@@ -265,7 +288,7 @@ void UISkirmishPresenterClass::Choose(int row, int field, int index)
 		case FIELD_START:
 			if (Index_In_Range(index, state.Starts.size()) && !state.Starts[index].Disabled && !state.StartsLocked) {
 				for (int other = 0; index > 0 && other < state.Rows; other++) {
-					if (other != row && state.Is_Active(other) && state.Slots[other].Start == index) {
+					if (other != row && state.Is_Playing(other) && state.Slots[other].Start == index) {
 						state.Slots[other].Start = slot.Start;
 					}
 				}
@@ -320,6 +343,17 @@ bool UISkirmishPresenterClass::Judge_Setup(void)
 {
 	UISkirmishState & state = State;
 
+	if (state.Watching()) {
+		std::vector<int> teams;
+		for (int row = 1; row < state.Rows; row++) {
+			if (state.Is_Active(row)) {
+				teams.push_back(state.Slots[row].Team == 0 ? -1 : state.Slots[row].Team);
+			}
+		}
+		state.Notice = Sides_Problem(Fighting_Sides(teams, 0), 1);
+		return(state.Notice.empty());
+	}
+
 	if (state.Computer_Count() == 0) {
 		state.Notice.clear();
 		return(true);
@@ -328,7 +362,7 @@ bool UISkirmishPresenterClass::Judge_Setup(void)
 	int shared = -1;
 	bool alone = false;
 	for (int row = 0; row < state.Rows; row++) {
-		if (!state.Is_Active(row)) {
+		if (!state.Is_Playing(row)) {
 			continue;
 		}
 
@@ -578,7 +612,8 @@ std::string UI_Skirmish_Slot_Text(UISkirmishState const & state, int row)
 	}
 
 	UISkirmishSlot const & slot = state.Slots[row];
-	int const side = slot.Side < (int)state.Sides.size() ? state.Sides[slot.Side].Value : -1;
+	// A spectator is not remembered: the next lobby opens with Random.
+	int const side = slot.Side < (int)state.Sides.size() && !state.Sides[slot.Side].Watch ? state.Sides[slot.Side].Value : -1;
 	int const start = slot.Start < (int)state.Starts.size() ? state.Starts[slot.Start].Value : 0;
 
 	char text[64];
@@ -697,8 +732,10 @@ class UISkirmishViewClass : public UIColorPickViewClass
 			option.RegisterMember("color", &UISkirmishOption::Color);
 			option.RegisterMember("tip", &UISkirmishOption::Tip);
 			option.RegisterMember("disabled", &UISkirmishOption::Disabled);
+			option.RegisterMember("watch", &UISkirmishOption::Watch);
 
 			slot.RegisterMember("kind", &UISkirmishSlot::Kind);
+			slot.RegisterMember("playing", &UISkirmishSlot::Playing);
 			slot.RegisterMember("side", &UISkirmishSlot::Side);
 			slot.RegisterMember("color", &UISkirmishSlot::Color);
 			slot.RegisterMember("start", &UISkirmishSlot::Start);

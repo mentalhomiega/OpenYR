@@ -460,6 +460,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	state.Sides.clear();
 	state.Side = 0;
 	bool const watching = Net2Is_Watching(0);
+	state.Watching = watching;
 	UI_Fill_Multiplay_Sides(state.Sides, watching ? -1 : Session.House, &state.Side);
 	for (UINetOption & side : state.Sides) {
 		side.Disabled = layout.Coop && !layout.Side_Allowed(side.Value);

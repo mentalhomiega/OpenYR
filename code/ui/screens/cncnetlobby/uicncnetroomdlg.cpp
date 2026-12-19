@@ -842,7 +842,8 @@ void CnCNetRoomServiceClass::Fill_Sides(UINetLobbyState & state, CnCNetRoomPlaye
 	UINetOption watch;
 	watch.Label = Spectator_Word();
 	watch.Value = CNCNET_SPECTATOR_SIDE;
-	if (self != nullptr && self->Side == CNCNET_SPECTATOR_SIDE) {
+	state.Watching = self != nullptr && self->Side == CNCNET_SPECTATOR_SIDE;
+	if (state.Watching) {
 		state.Side = static_cast<int>(state.Sides.size());
 	}
 	// The row stays listed with the choice off, greyed, so the box keeps its places.

@@ -80,6 +80,8 @@ struct UISkirmishOption
 	std::string Tip;
 	/// Shown but not pickable, such as a game mode whose files the mod lacks.
 	bool Disabled = false;
+	/// The country box's Spectator choice, which only the person's own row offers.
+	bool Watch = false;
 };
 
 
@@ -105,6 +107,8 @@ struct UISkirmishSlot
 	/// the swatch and the color name in step.
 	bool Shown = false;
 	bool Active = false;
+	/// Does the row take a start, a color and a team? The person's row does not while they watch.
+	bool Playing = false;
 	std::string Swatch;
 	/// What the row's color button says, and its hover tip with the full name of a free color.
 	std::string ColorName;
@@ -190,6 +194,9 @@ struct UISkirmishState
 
 	int Computer_Count(void) const;
 	bool Is_Active(int row) const;
+	/// Whether the person's row has chosen Spectator, and whether a row's seat plays in the match.
+	bool Watching(void) const;
+	bool Is_Playing(int row) const;
 };
 
 

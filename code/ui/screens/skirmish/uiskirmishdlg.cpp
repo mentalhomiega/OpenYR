@@ -35,6 +35,7 @@
 #include "scenario.h"
 #include "session.h"
 #include "spawner.h"
+#include "spectators.h"
 #include "strutil.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 #include "ui/screens/scenario/uiscenario.h"
@@ -118,6 +119,10 @@ static int Slot_Start(UISkirmishState const & state, UISkirmishSlot const & slot
 	// A numbered start is the map's waypoint of that number plus one; none leaves the game to draw.
 	return(slot.Start > 0 && slot.Start < (int)state.Starts.size() ? state.Starts[slot.Start].Value - 1 : -1);
 }
+
+
+// The value of the Spectator choice in the country list; it stays clear of Random, the countries and the mod's selectors.
+static int const SKIRMISH_WATCH_VALUE = -1000;
 
 
 static int Slot_Side(UISkirmishState const & state, UISkirmishSlot const & slot)
@@ -343,12 +348,12 @@ static void Seat_Players(UISkirmishState const & state)
 	unsigned mask[UI_SKIRMISH_MAX_SLOTS];
 	for (int row = 0; row < UI_SKIRMISH_MAX_SLOTS; row++) {
 		mask[row] = 0;
-		if (seat[row] < 0 || state.Slots[row].Team == 0) {
+		if (seat[row] < 0 || !state.Is_Playing(row) || state.Slots[row].Team == 0) {
 			continue;
 		}
 
 		for (int other = 0; other < UI_SKIRMISH_MAX_SLOTS; other++) {
-			if (other != row && seat[other] >= 0 && state.Slots[other].Team == state.Slots[row].Team) {
+			if (other != row && seat[other] >= 0 && state.Is_Playing(other) && state.Slots[other].Team == state.Slots[row].Team) {
 				mask[row] |= 1u << seat[other];
 			}
 		}
@@ -359,17 +364,19 @@ static void Seat_Players(UISkirmishState const & state)
 		std::strcpy(who->Name, Session.Handle);
 
 		// The choice of a country at random is made here, away from the game's own random numbers.
-		int side = Slot_Side(state, state.Slots[0]);
+		bool const watching = state.Watching();
+		int side = watching ? -1 : Slot_Side(state, state.Slots[0]);
 		if (side < 0) {
 			side = Pick_Side(state, side, Session.House);
 		}
 		Session.House = side;
+		who->Player.IsObserver = watching;
 
 		who->Player.House = side;
 		who->Player.Color = Session.ColorIdx;
 		who->Player.CustomColor = Session.CustomColor;
 		who->Player.ProcessTime = -1;
-		who->Player.SpawnChoice = Slot_Start(state, state.Slots[0]);
+		who->Player.SpawnChoice = watching ? -1 : Slot_Start(state, state.Slots[0]);
 		who->Player.AlliesMask = mask[0];
 		Session.Players.Add(who);
 	}
@@ -878,7 +885,7 @@ class UISkirmishEngineServiceClass : public UISkirmishServiceClass
 		{
 			int waypoints = RandomMapWaypointCount(Session.Options.ScenarioIndex);
 			// The seats added by hand start on open ground, so they count beside the map's numbered starts.
-			if (waypoints > 0 && waypoints + state.ExtraRows >= state.Computer_Count() + 1) {
+			if (waypoints > 0 && waypoints + state.ExtraRows >= state.Computer_Count() + (state.Watching() ? 0 : 1)) {
 				return(true);
 			}
 
@@ -918,6 +925,12 @@ static void Fill_Choice_Tables(UISkirmishState & state)
 	random.Value = -1;
 	state.Sides.push_back(random);
 	UI_Fill_Multiplay_Sides(state.Sides, -1);
+	UISkirmishOption watch;
+	watch.Label = Spectator_Word();
+	watch.Value = SKIRMISH_WATCH_VALUE;
+	watch.Watch = true;
+	watch.Tip = "Watch the computer players play, with the whole map in view.";
+	state.Sides.push_back(watch);
 	Add_Random_Selectors(state.Sides);
 
 	UI_Color_Pick_Build_Presets(state.Picker);

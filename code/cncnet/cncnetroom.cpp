@@ -871,6 +871,12 @@ void CnCNetRoomClass::Request_Setup(int side, int color, int start, int team)
 	if (!IsHost) {
 		Send_CTCP(REQUEST, std::to_string(side) + "," + std::to_string(color) + "," + std::to_string(start) + "," + std::to_string(team),
 			"oyrreq:" + Config.Channel);
+		// The choice shows at once; the host's next player list confirms it or puts the old one back.
+		CnCNetRoomPlayerType * mine = Player(Config.OwnNick);
+		if (mine != nullptr && Setup_Allowed(*mine, side, color, start, team)) {
+			Apply_Setup(*mine, side, color, start, team);
+			Changed();
+		}
 		return;
 	}
 	CnCNetRoomPlayerType * self = Player(Config.OwnNick);

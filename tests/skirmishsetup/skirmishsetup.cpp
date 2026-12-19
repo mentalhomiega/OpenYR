@@ -66,6 +66,11 @@ UISkirmishState Lobby_State(int start_spots)
 		side.Value = value;
 		state.Sides.push_back(side);
 	}
+	UISkirmishOption watch;
+	watch.Label = "Spectator";
+	watch.Value = -1000;
+	watch.Watch = true;
+	state.Sides.push_back(watch);
 
 	for (int index = 0; index < 8; index++) {
 		UISkirmishOption color;
@@ -189,6 +194,31 @@ int main(void)
 	{
 		UISkirmishPresenterClass presenter = Restore(0, FOUR_PLAYERS);
 		Check(presenter.State.Rows == 2, "a map with no start spots shows the default rows");
+	}
+
+	// A person who watches takes no start or team, and the match needs two computer sides that can fight.
+	{
+		char const * const watching[UI_SKIRMISH_MAX_SLOTS] = {
+			"0,-1000,0,2,1,0", "3,11,1,2,1,0", "4,10,2,3,2,0", "2,-1,3,4,2,0", "", "", "", "",
+		};
+		UISkirmishPresenterClass presenter = Restore(4, watching);
+		Check(presenter.State.Watching() && !presenter.State.Is_Playing(0) && presenter.State.Is_Playing(1), "a person who picks Spectator does not play");
+		Check(presenter.State.Slots[0].Start == 0 && presenter.State.Slots[0].Team == 0 && !presenter.State.Slots[0].Playing,
+			"a spectator keeps no start or team");
+		Check(presenter.State.Slots[0].ColorName == "Spectator" && presenter.State.Slots[0].Swatch.empty(), "a spectator's row shows no colour");
+		Check(UI_Skirmish_Slot_Text(presenter.State, 0) == "0,-1,0,0,0,0", "a spectator is not remembered for the next lobby");
+		presenter.Execute(UIIntent{"ok", 0, ""});
+		Check(presenter.Choice == UI_SKIRMISH_START && presenter.State.Notice.empty(), "three computers on two teams can start with a spectator");
+
+		char const * const lone[UI_SKIRMISH_MAX_SLOTS] = {"0,-1000,0,0,0,0", "3,11,1,2,1,0", "", "", "", "", "", ""};
+		UISkirmishPresenterClass one = Restore(4, lone);
+		one.Execute(UIIntent{"ok", 0, ""});
+		Check(one.Choice != UI_SKIRMISH_START && one.State.Notice.find("only one") != std::string::npos, "one computer player is not a match to watch");
+
+		char const * const allied[UI_SKIRMISH_MAX_SLOTS] = {"0,-1000,0,0,0,0", "3,11,1,2,1,0", "4,10,2,3,1,0", "", "", "", "", ""};
+		UISkirmishPresenterClass team = Restore(4, allied);
+		team.Execute(UIIntent{"ok", 0, ""});
+		Check(team.Choice != UI_SKIRMISH_START, "computer players on one team are one side");
 	}
 
 	std::printf("skirmishsetup: %d checks, %d failures\n", Checked, Failures);

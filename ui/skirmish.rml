@@ -38,19 +38,19 @@
 					</div>
 					<div class="cell col-side">
 						<select class="pick side" data-attr-id="'side' + row" data-attrif-disabled="!slot.active || slot.locked" data-attr-tip="sides[slot.side].tip" data-attr-desc="slot.locked ? slot.note : 'The country this seat plays. Random picks one when the game starts.'" data-event-change="queue('slotside', row, ev.value)">
-							<option data-for="entry : sides" data-attr-value="it_index" data-attrif-selected="it_index == slot.side" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
+							<option data-for="entry : sides" data-attr-value="it_index" data-if="!entry.watch || row == 0" data-attrif-selected="it_index == slot.side" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
 						</select>
 					</div>
 					<div class="cell col-color">
-						<button class="colour-button" data-attr-id="'swatch' + row" data-attrif-disabled="!slot.active || slot.locked" data-attr-tip="slot.colortip" data-attr-desc="slot.locked ? slot.note : 'The colour of this seat. Opens the colour picker.'" data-event-click="queue('pickopen', row)"><span class="chip" data-style-background-color="slot.swatch"></span><span class="colour-name">{{slot.colorname}}</span></button>
+						<button class="colour-button" data-attr-id="'swatch' + row" data-attrif-disabled="!slot.playing || slot.locked" data-attr-tip="slot.colortip" data-attr-desc="slot.locked ? slot.note : 'The colour of this seat. Opens the colour picker.'" data-event-click="queue('pickopen', row)"><span class="chip" data-style-background-color="slot.swatch"></span><span class="colour-name">{{slot.colorname}}</span></button>
 					</div>
 					<div class="cell col-start">
-						<select class="pick start" data-attr-id="'start' + row" data-attrif-disabled="!slot.active || slot.locked || startslocked" data-attr-desc="slot.locked ? slot.note : 'Where this seat starts on the map. Random picks a free start when the game starts.'" data-event-change="queue('slotstart', row, ev.value)">
+						<select class="pick start" data-attr-id="'start' + row" data-attrif-disabled="!slot.playing || slot.locked || startslocked" data-attr-desc="slot.locked ? slot.note : 'Where this seat starts on the map. Random picks a free start when the game starts.'" data-event-change="queue('slotstart', row, ev.value)">
 							<option data-for="entry : starts" data-attr-value="it_index" data-attrif-selected="it_index == slot.start">{{entry.label}}</option>
 						</select>
 					</div>
 					<div class="cell col-team">
-						<select class="pick team" data-attr-id="'team' + row" data-attrif-disabled="!slot.active || slot.locked || teamslocked" data-attr-desc="slot.locked ? slot.note : 'Seats on the same team are allies.'" data-event-change="queue('slotteam', row, ev.value)">
+						<select class="pick team" data-attr-id="'team' + row" data-attrif-disabled="!slot.playing || slot.locked || teamslocked" data-attr-desc="slot.locked ? slot.note : 'Seats on the same team are allies.'" data-event-change="queue('slotteam', row, ev.value)">
 							<option data-for="entry : teams" data-attr-value="it_index" data-attrif-selected="it_index == slot.team">{{entry.label}}</option>
 						</select>
 					</div>

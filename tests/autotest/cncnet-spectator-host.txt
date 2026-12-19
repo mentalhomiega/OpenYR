@@ -1,0 +1,36 @@
+; The host of a CnCNet room with one player and one spectator, on the local stand-ins. The host hosts a room, waits for
+; cncnet-spectator-guest.txt (a player) and cncnet-spectator-watch.txt (a spectator, in the room's Spectator choice) to join and
+; get ready, reads the players list and the start note, and presses Go!. The three copies then play the match in child copies that run
+; cncnet-force-start-child.txt with the sync log on: the player's children must agree, and the spectator's child must log IsSpectator.
+; Start the stand-ins first (no live server is ever used):
+;   python -I scripts/cncnet_irc_standin.py --port 16668 --bots 0 --game-version 9.3.5
+;   python -I scripts/cncnet_tunnel_relay.py --relay-port 50000
+; Run the three copies at the same time, the second and third from copies of the build folder (run_autotest -BinDir), each with
+;   -Menus -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16668`nTunnel=127.0.0.1:50000`nHostMap=XMP29U2.MAP`nNick=Hosty`nMatchArguments=-AUTOTEST=<path to cncnet-force-start-child.txt> -SYNCLOG"
+; (the guest takes Nick=Guesty, the spectator Nick=Watchy). The path has no spaces.
+; Manual: needs the local CnCNet stand-ins started by hand (see above) and two more copies of the build folder.
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 500
+ui press Host game
+ui waitfor go 60
+ui wait 70000
+ui text #players
+ui text #startnote
+ui shot spectator-host-room
+ui click go
+ui wait 5000
+ui wait 100000
+ui text #startnote
+ui text #players
+ui shot spectator-host-after
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

@@ -1,0 +1,22 @@
+; The player who joins lan-spectator-host.txt; see that file for how to run the three copies. Joins Hosty's LAN game and accepts.
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Guesty
+ui wait 22000
+ui choose Hosty's Game
+ui wait 800
+ui press Join
+ui waitfor accept 30
+ui wait 1000
+ui click accept
+ui wait 3000
+ui text #players
+ui shot lan-spectator-guest-room
+ui wait 60000
+
+300 log spectator frame 300
+1500 quit

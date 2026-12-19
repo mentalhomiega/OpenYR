@@ -178,6 +178,8 @@ struct UINetLobbyState
 	std::string ColorName;
 	std::string ColorTip;
 	std::string ColorStyle;
+	/// Is this person watching? The color button then says so and shows no swatch.
+	bool Watching = false;
 	UIColorPickState Picker;
 	/// The colors of the other players, for the picker's duplicate check.
 	std::vector<UIColorPickRival> Rivals;
