@@ -1,0 +1,6 @@
+; Two copies of the game build the 16-player random map from the same seed and play 16 houses (2 people, 14 computers) in step. A copy
+; builds the map from its own seed file, so a difference in the generator shows as a desync.
+; Expected: RESULT: IN SYNC over the common ticks (6621 in the run recorded).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_netsync.ps1 -Build agent125 -Map RMGBIG16.MAP -Mods "<full path of src-agent125\tests\autotest\rmg-maps>" -AI 6 -SettingsLines "AIPlayers=14" -Seconds 150 -Uncapped
+; Manual: runs two game copies through run_netsync.ps1, and a mod folder given as a full path.
+10 quit

@@ -117,6 +117,8 @@
 #include "saveload.h"
 #include "syncrechook.h"
 #include "scenario.h"
+#include "fnv.h"
+#include "ramp.hh"
 #include "shapeset.h"
 #include "script.h"
 #include "super.h"
@@ -1905,6 +1907,68 @@ static void Randommap_Step(StepType const &)
 	DebugString("AUTOTEST   randommap trees %d other terrain %d lamps %d, %d more trees allowed\n", trees, Terrains.Count() - trees, lamps, RandomMapGen.TreesLeft);
 	DebugString("AUTOTEST   randommap settings checksum %08X rules checksum %08X\n", (unsigned)RandomMapGen.Settings.Unique_ID(),
 		(unsigned)RulesClass::Get_Rule_Unique_ID());
+
+	// A fingerprint of the generated terrain, so two builds can be shown to make the same map from one seed.
+	std::uint32_t hash = FNV_BASIS;
+	Map.Reset_Iterator();
+	for (CellClass * cell = Map.Iterate(); cell != NULL; cell = Map.Iterate()) {
+		if (Map.In_Radar(cell->Fetch_CellID())) {
+			hash = Fnv_Add_U32(hash, (std::uint32_t)cell->Fetch_CellID().As_Int());
+			hash = Fnv_Add_U32(hash, (std::uint32_t)(cell->Height | (cell->Ramp << 8) | (cell->Overlay << 16)));
+			hash = Fnv_Add_U32(hash, (std::uint32_t)(cell->ITType | (cell->SubTile << 16) | (cell->OverlayData << 24)));
+		}
+	}
+	for (int index = 0; index < Terrains.Count(); index++) {
+		hash = Fnv_Add_U32(hash, (std::uint32_t)Terrains[index]->Get_Cell().As_Int());
+	}
+	for (int number = 0; number < MAX_START_WAYPOINTS; number++) {
+		hash = Fnv_Add_U32(hash, Scen->Is_Valid_Waypoint(number) ? (std::uint32_t)Scen->Get_Waypoint_Cell(number).As_Int() : 0xFFFFFFFFu);
+	}
+
+	// The numbered starts: ground for a yard (a cell holding ore counts as level), reach, nearest ore and spread.
+	int starts = 0;
+	int level = 0;
+	int reach = 0;
+	int ore_far = 0;
+	int ore_sum = 0;
+	int nearest_pair = 100000;
+	Cell first = CELL_NONE;
+	for (int number = 0; number < MAX_START_WAYPOINTS && Scen->Is_Valid_Waypoint(number); number++) {
+		Cell const start = Scen->Get_Waypoint_Cell(number);
+		starts++;
+		if (first == CELL_NONE) {
+			first = start;
+		}
+		bool flat = true;
+		for (int y = -2; y <= 3; y++) {
+			for (int x = -2; x <= 3; x++) {
+				CellClass const & beside = Map[Cell(start.X + x, start.Y + y)];
+				flat = flat && Map.In_Radar(beside.Fetch_CellID()) && beside.Height == Map[start].Height && beside.Ramp == RAMP_NONE && (::Ground[beside.Land_Type()].Build || beside.Tiberium_Value() > 0);
+			}
+		}
+		level += flat ? 1 : 0;
+		reach += Map.Is_Same_Cell_Zone(first, start) ? 1 : 0;
+		int ore = 99;
+		for (int radius = 0; radius < 99 && ore == 99; radius++) {
+			for (int y = -radius; y <= radius && ore == 99; y++) {
+				for (int x = -radius; x <= radius; x++) {
+					Cell const spot(start.X + x, start.Y + y);
+					if (std::max(std::abs(x), std::abs(y)) == radius && Map.In_Radar(spot) && Map[spot].Tiberium_Value() > 0) {
+						ore = radius;
+						break;
+					}
+				}
+			}
+		}
+		ore_far = std::max(ore_far, ore);
+		ore_sum += ore;
+		for (int other = 0; other < number; other++) {
+			Cell const there = Scen->Get_Waypoint_Cell(other);
+			nearest_pair = std::min(nearest_pair, std::max(std::abs(start.X - there.X), std::abs(start.Y - there.Y)));
+		}
+	}
+	DebugString("AUTOTEST   randommap map %d,%d starts %d level %d reach %d ore max %d mean %d closest pair %d fingerprint %08X\n",
+		Map.PlayRect.Width, Map.PlayRect.Height, starts, level, reach, ore_far, starts > 0 ? ore_sum / starts : 0, nearest_pair, (unsigned)hash);
 }
 
 

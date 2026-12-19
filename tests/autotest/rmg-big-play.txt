@@ -1,0 +1,7 @@
+; Sixteen houses (the player and 15 computers) on the 16-player random map of rmg-big-starts.txt: every house starts at its own numbered start
+; and the computers deploy a construction yard on it. The player's own yard comes from its MCV, so it is not counted.
+; Expected: startcheck total houses 16, onwater 0, sitout 0; at frame 9000 yards 15 and refineries 15.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/rmg-big-play.txt -Mods src-agent125/tests/autotest/rmg-maps -Map RMGBIG16.MAP -AIPlayers 15 -Width 800 -Height 600 -Seconds 400 -Uncapped -Filter "AUTOTEST   startcheck total|Exception|start position|sit"
+10 startcheck
+9000 startcheck
+9001 quit

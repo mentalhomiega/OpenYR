@@ -250,6 +250,9 @@ Copy the form below once for your details, and the issue block once per problem.
       computer players can be mixed up to 16.
     - A ninth person can join only while everyone in the room is on the host's build. The CnCNet client's own
       rooms still take 8.
+  - **Random maps for up to 16 players:** the random map screen offers 2 to 16 players. A map for 9 to 16 players is
+    larger, so each player has the room an 8-player map gives, and it has that many numbered starts. Maps for 2 to 8
+    players are unchanged.
   - **Watching a match:** choose Spectator as your side in the skirmish screen, the LAN lobby or the CnCNet room.
     A spectator takes no start, colour or team and does not use up a seat. The whole map is visible, and a match
     needs two sides that can fight; the start note says when it has only one. The result screen and the match menu
