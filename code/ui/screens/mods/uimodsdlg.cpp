@@ -66,6 +66,15 @@ class UIModsEngineServiceClass : public UIModsServiceClass
 		virtual ModInstallStateType Install_State(void) override { return(Mod_Install_State()); }
 		virtual bool Take_Install_Result(ModInstallResultType & result) override { return(Mod_Install_Take_Result(result)); }
 
+		virtual void List_Begin(void) override { Mod_List_Begin(); }
+		virtual ModListViewType List(std::string const & search) override { return(Mod_List_View(search)); }
+		virtual bool List_Open(std::string const & id, bool website) override { return(Mod_List_Open(id, website)); }
+		virtual bool Install_Listed(std::string const & id) override { return(Mod_Install_Listed(id)); }
+		virtual void Downloads_Begin(void) override { Mod_Downloads_Begin(); }
+		virtual void Downloads_End(void) override { Mod_Downloads_End(); }
+		virtual ModDownloadType Downloads_Poll(void) override { return(Mod_Downloads_Poll()); }
+		virtual void Downloads_Dismiss(std::string const & path) override { Mod_Downloads_Dismiss(path); }
+
 		virtual std::string File_Name(void) override
 		{
 			char const * user = CDFileClass::User_Path();

@@ -49,7 +49,7 @@ set_target_properties(OpenYRLauncherSystem PROPERTIES FOLDER "Tools")
 
 # The content logic of the content window: the data file, package and mod states, sources, copying and the
 # mod download. It uses the setup's folder finder and miniz (through the patch library) to unpack zips.
-add_library(OpenYRLauncherContent STATIC launcher_content.cpp launcher_report.cpp)
+add_library(OpenYRLauncherContent STATIC launcher_content.cpp launcher_modlist.cpp launcher_report.cpp)
 target_include_directories(OpenYRLauncherContent PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(OpenYRLauncherContent PUBLIC cxx_std_20)
 target_link_libraries(OpenYRLauncherContent PUBLIC OpenYRLauncherSystem OpenYRLauncherPatch)
@@ -78,5 +78,7 @@ target_include_directories(OpenYRLauncher PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/.
 # The content window reads content.ini beside OpenYR.exe.
 add_custom_command(TARGET OpenYRLauncher POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/content.ini" "$<TARGET_FILE_DIR:OpenYRLauncher>/content.ini")
+add_custom_command(TARGET OpenYRLauncher POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/modlist.ini" "$<TARGET_FILE_DIR:OpenYRLauncher>/modlist.ini")
 # LOAD_LIBRARY_SEARCH_SYSTEM32 for the DLLs Windows loads before WinMain; see tools/common/dll_search.h.
 target_link_options(OpenYRLauncher PRIVATE /MANIFEST:NO $<$<CXX_COMPILER_ID:MSVC>:/DEPENDENTLOADFLAG:${OPENTS_DEPENDENT_LOAD_FLAG}>)

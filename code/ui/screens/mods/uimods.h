@@ -46,6 +46,16 @@ class UIModsServiceClass
 		virtual void Cancel_Install(void) = 0;
 		virtual ModInstallStateType Install_State(void) = 0;
 		virtual bool Take_Install_Result(ModInstallResultType & result) = 0;
+
+		// The Browse view: the mod list, a direct download of an entry, and the watch on the Downloads folder.
+		virtual void List_Begin(void) = 0;
+		virtual ModListViewType List(std::string const & search) = 0;
+		virtual bool List_Open(std::string const & id, bool website) = 0;
+		virtual bool Install_Listed(std::string const & id) = 0;
+		virtual void Downloads_Begin(void) = 0;
+		virtual void Downloads_End(void) = 0;
+		virtual ModDownloadType Downloads_Poll(void) = 0;
+		virtual void Downloads_Dismiss(std::string const & path) = 0;
 };
 
 
@@ -61,6 +71,17 @@ struct UIModRow
 
 	// A mod that can be installed but is not; it has no check box to tick.
 	bool Missing = false;
+};
+
+
+// A row of the Browse list. Id is the index in the entries shown.
+struct UIModBrowseRow
+{
+	int Id = 0;
+	std::string Key;
+	std::string Name;
+	std::string Version;
+	std::string Status;
 };
 
 
@@ -87,6 +108,22 @@ struct UIModsState
 	bool Installing = false;
 	std::string InstallText;
 	int InstallPercent = 0;
+
+	// The Browse view replaces the list of installed mods. Status words are written out (Installed, Update available),
+	// not only coloured.
+	bool Browsing = false;
+	std::vector<UIModBrowseRow> BrowseRows;
+	int BrowseSelected = -1;
+	std::string Search;
+	std::string BrowseNote;
+	std::string BrowseFacts;
+	std::string BrowseTested;
+	std::string BrowseLinks;
+	bool CanWebsite = false;
+
+	// Get opened the mod's page and the game is watching Downloads; Offering asks about the finished file.
+	bool Waiting = false;
+	bool Offering = false;
 };
 
 
@@ -110,6 +147,15 @@ class UIModsPresenterClass : public UIPresenterClass
 		void Take_Source(bool folder);
 		void Start(bool started);
 		void Finish_Install(ModInstallResultType const & result);
+		void Use_Source(std::string const & path);
+		void Reload_List(void);
+		void Poll_Downloads(void);
+		bool Execute_Browse(UIIntent const & intent);
+		void Get_Listed(void);
+		void Stop_Waiting(void);
+		void Show_Browse(void);
+		std::string Preferred_Id(void) const;
+		ModListEntryType const * Selected_Entry(void) const;
 		ModOfferType const * Selected_Offer(void) const;
 		ModOfferType const * Offer_For(ModChoiceType const & mod) const;
 
@@ -118,6 +164,14 @@ class UIModsPresenterClass : public UIPresenterClass
 
 		// The chosen zip or folder that waits for the answer whether to replace the installed mod.
 		ModSourceType Waiting;
+
+		// The Browse list as last read, and the finished download that waits for the player's answer.
+		ModListViewType List;
+		std::string SelectedEntry;
+		std::string OfferPath;
+		std::string OfferText;
+		bool Downloading = false;
+		unsigned Frames = 0;
 
 		// What the last action came to, shown until the next one.
 		std::string Message;

@@ -1377,6 +1377,66 @@ bool Step_Modsource(Rml::Context *, UIStepType const & step, long long)
 }
 
 
+// "<address or path>": the Browse view reads the mod list from there instead of the address in content.ini, and the
+// links it would open are logged. Without an argument the normal address returns.
+bool Step_Modlist(Rml::Context *, UIStepType const & step, long long)
+{
+	bool const text = step.Argument.rfind("http", 0) == 0 || step.Argument == "forget" || step.Argument.empty();
+	std::error_code error;
+	Mod_List_Test(text ? step.Argument : std::filesystem::absolute(AutoTest_Input_Path(step.Argument), error).string());
+	return(false);
+}
+
+
+std::filesystem::path ModDownloadsFolder;
+
+// "<path>": the Browse view watches this folder, below the script's folder, instead of the Downloads folder. "temp" is a
+// new empty folder in the temporary folder.
+bool Step_Moddownloads(Rml::Context *, UIStepType const & step, long long)
+{
+	std::error_code error;
+	if (step.Argument == "temp") {
+		ModDownloadsFolder = std::filesystem::temp_directory_path(error) / "openyr-mod-downloads-test";
+		std::filesystem::remove_all(ModDownloadsFolder, error);
+		std::filesystem::create_directories(ModDownloadsFolder, error);
+	} else if (!step.Argument.empty()) {
+		ModDownloadsFolder = std::filesystem::absolute(AutoTest_Input_Path(step.Argument), error);
+	} else {
+		ModDownloadsFolder.clear();
+	}
+	Mod_Downloads_Test(ModDownloadsFolder.string());
+	return(false);
+}
+
+
+// "<file>": starts a download in the watched folder, as a browser does, by copying the file there under the name
+// <file>.crdownload. "finish" renames every .crdownload file there to its final name.
+bool Step_Moddrop(Rml::Context *, UIStepType const & step, long long)
+{
+	std::error_code error;
+	if (ModDownloadsFolder.empty()) {
+		DebugString("UISCRIPT moddrop needs moddownloads first\n");
+		return(false);
+	}
+	if (step.Argument == "finish") {
+		std::vector<std::filesystem::path> partial;
+		for (std::filesystem::directory_iterator it(ModDownloadsFolder, error), end; !error && it != end; it.increment(error)) {
+			if (it->path().extension() == ".crdownload") {
+				partial.push_back(it->path());
+			}
+		}
+		for (std::filesystem::path const & path : partial) {
+			std::filesystem::path done = path;
+			std::filesystem::rename(path, done.replace_extension(), error);
+		}
+	} else {
+		std::filesystem::path const source = std::filesystem::absolute(AutoTest_Input_Path(step.Argument), error);
+		std::filesystem::copy_file(source, ModDownloadsFolder / (source.filename().string() + ".crdownload"), std::filesystem::copy_options::overwrite_existing, error);
+	}
+	return(false);
+}
+
+
 // "[refusals]": the next present reports a lost graphics device, and the next refusals restarts fail.
 bool Step_Devicelost(Rml::Context *, UIStepType const & step, long long)
 {
@@ -1492,6 +1552,9 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"hudtexts", Step_Hudtexts},
 		{"battleview", Step_Battleview},
 		{"modsource", Step_Modsource},
+		{"modlist", Step_Modlist},
+		{"moddownloads", Step_Moddownloads},
+		{"moddrop", Step_Moddrop},
 		{"updatecheck", Step_Updatecheck},
 		{"devicelost", Step_Devicelost},
 		{"devicestate", Step_Devicestate},

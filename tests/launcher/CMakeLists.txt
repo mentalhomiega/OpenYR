@@ -25,7 +25,7 @@ opents_add_test(LauncherContentTests
     NAME launchercontent
     SOURCES launcher_content_tests.cpp
     INCLUDES "${CMAKE_SOURCE_DIR}/tools/common"
-    DEFINITIONS "SHIPPED_CONTENT_INI=\"${CMAKE_SOURCE_DIR}/tools/launcher/content.ini\""
+    DEFINITIONS "SHIPPED_CONTENT_INI=\"${CMAKE_SOURCE_DIR}/tools/launcher/content.ini\"" "SHIPPED_MODLIST_INI=\"${CMAKE_SOURCE_DIR}/tools/launcher/modlist.ini\""
     LIBRARIES OpenYRLauncherContent advapi32 shell32 ole32 uuid
 )
 

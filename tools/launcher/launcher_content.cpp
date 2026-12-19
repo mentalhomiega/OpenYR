@@ -345,6 +345,8 @@ bool Read_Mod(SectionType const & section, DataType & data, std::wstring & error
 	mod.Description = section.Get(L"Description");
 	mod.Folder = section.Get(L"Folder");
 	mod.Needs = Split(section.Get(L"Needs"), L',');
+	mod.Tested = Yes(section.Get(L"Tested"));
+	Parse_Number(section.Get(L"ApproxSize"), mod.ListSize);
 
 	if (mod.Id.empty() || mod.Name.empty() || !Single_Folder_Name(mod.Folder)) {
 		error = L"[" + section.Name + L"] needs a name and a Folder that is a single folder name.";
@@ -752,6 +754,13 @@ bool Parse_Data(std::string const & text, DataType & data, std::wstring & error)
 			ok = Read_Source(section, data, error);
 		} else if (Starts_With(section.Name, L"Mod.")) {
 			ok = Read_Mod(section, data, error);
+		} else if (Same_Text(section.Name, L"List")) {
+			std::wstring const url = section.Get(L"Url");
+			if (Https_Link(url)) {
+				data.ListUrl = url;
+			} else if (!url.empty()) {
+				data.Warnings.push_back(L"[List] Url is not an https:// address and is ignored.");
+			}
 		}
 		if (!ok) {
 			data = DataType();
@@ -783,6 +792,123 @@ bool Parse_Data(std::string const & text, DataType & data, std::wstring & error)
 				data.Warnings.push_back(L"Mod " + mod.Id + L" needs " + need + L", which the data file does not list.");
 			}
 		}
+	}
+	return true;
+}
+
+
+namespace {
+
+// Control characters out, then cut to the cap.
+std::wstring Cap_Text(std::wstring const & text, std::size_t cap)
+{
+	std::wstring result;
+	for (wchar_t c : text) {
+		if (c >= L' ' && c != 0x7f && result.size() < cap) {
+			result += c;
+		}
+	}
+	return result;
+}
+
+
+bool Safe_List_Id(std::wstring const & id)
+{
+	return !id.empty() && id.size() <= 40 && std::all_of(id.begin(), id.end(), [](wchar_t c) {
+		return (c >= L'a' && c <= L'z') || (c >= L'A' && c <= L'Z') || (c >= L'0' && c <= L'9') || c == L'-' || c == L'_';
+	});
+}
+
+}
+
+
+bool Parse_Mod_List(std::string const & text, ModListType & list, std::wstring & error)
+{
+	list = ModListType();
+	error.clear();
+	if (text.size() > ModListMaxBytes) {
+		error = L"The mod list is larger than " + std::to_wstring(ModListMaxBytes / 1024) + L" KB.";
+		return false;
+	}
+	if (text.find('\0') != std::string::npos) {
+		error = L"The mod list is not text.";
+		return false;
+	}
+
+	std::vector<SectionType> const sections = Read_Sections(text);
+	bool versioned = false;
+	for (SectionType const & section : sections) {
+		if (Same_Text(section.Name, L"List") && Parse_Number(section.Get(L"Version"), list.Version) && list.Version > 0) {
+			versioned = true;
+		}
+	}
+	if (!versioned) {
+		error = L"The mod list has no [List] Version line.";
+		return false;
+	}
+
+	std::size_t entries = 0;
+	for (SectionType section : sections) {
+		if (!Starts_With(section.Name, L"Mod.")) {
+			continue;
+		}
+		if (++entries > ModListMaxEntries) {
+			list.Warnings.push_back(L"Entries past the first " + std::to_wstring(ModListMaxEntries) + L" are ignored.");
+			break;
+		}
+
+		std::wstring const id = section.Name.substr(4);
+		if (!Safe_List_Id(id)) {
+			list.Warnings.push_back(L"[" + Cap_Text(section.Name, 60) + L"] has an id that is not 1 to 40 letters, digits, - or _ and is dropped.");
+			continue;
+		}
+
+		// An unusable download is left out and the entry stays; Read_Mod would refuse the whole entry.
+		std::wstring const url = section.Get(L"DownloadUrl");
+		std::uint64_t size = 0;
+		bool const download = Https_Link(url) && Parse_Number(section.Get(L"DownloadSize"), size) && size > 0 && Is_Hex_Digest(Wide_To_Utf8(Lower(section.Get(L"DownloadSha256"))));
+		section.Items.erase(std::remove_if(section.Items.begin(), section.Items.end(), [download](auto const & item) {
+			return Starts_With(item.first, L"Ini.") || Same_Text(item.first, L"Marker") || Same_Text(item.first, L"Require") || Same_Text(item.first, L"Flatten")
+				|| (!download && (Same_Text(item.first, L"DownloadUrl") || Same_Text(item.first, L"DownloadSize") || Same_Text(item.first, L"DownloadSha256")));
+		}), section.Items.end());
+		if (!url.empty() && !download) {
+			list.Warnings.push_back(L"[" + id + L"] has a download without an https:// address, a size and a SHA-256, so it has none.");
+		}
+
+		DataType one;
+		std::wstring problem;
+		if (!Read_Mod(section, one, problem)) {
+			list.Warnings.push_back(problem + L" It is dropped.");
+			continue;
+		}
+		ModType mod = one.Mods.front();
+		if (Same_Text(mod.Folder, DownloadFolder) || mod.Folder.size() > 64 || std::any_of(mod.Folder.begin(), mod.Folder.end(), [](wchar_t c) { return c < L' '; })) {
+			list.Warnings.push_back(L"[" + id + L"] has a Folder that is not allowed and is dropped.");
+			continue;
+		}
+		bool duplicate = false;
+		for (ModType const & seen : list.Mods) {
+			duplicate = duplicate || Same_Text(seen.Id, mod.Id);
+		}
+		if (duplicate) {
+			list.Warnings.push_back(L"[" + id + L"] appears twice; the second is dropped.");
+			continue;
+		}
+
+		mod.Name = Cap_Text(mod.Name, 60);
+		mod.Author = Cap_Text(mod.Author, 60);
+		mod.Version = Cap_Text(mod.Version, 20);
+		mod.Description = Cap_Text(mod.Description, 240);
+		mod.Needs.clear();
+		mod.Links.erase(std::remove_if(mod.Links.begin(), mod.Links.end(), [](LinkType const & link) { return link.Url.size() > 300; }), mod.Links.end());
+		if (mod.ModDbPage.size() > 300) {
+			mod.ModDbPage.clear();
+		}
+		if (mod.Name.empty()) {
+			list.Warnings.push_back(L"[" + id + L"] has no usable name and is dropped.");
+			continue;
+		}
+		list.Mods.push_back(mod);
 	}
 	return true;
 }

@@ -77,6 +77,7 @@ The required files are those `OpenYRGame.exe` mounts at startup that retail copi
 | `Needs` | Comma-separated mod ids. A mod whose needs are not installed has Play unavailable and the row says what is missing. |
 | `Website`, `ModDB`, `Community` | `https://` links, shown in this order. Install opens the ModDB page when the mod has no download; with no ModDB page it opens the first link. |
 | `DownloadUrl`, `DownloadSize`, `DownloadSha256` | The download. All three are required together. The URL is `https://` or an absolute local path (used by the tests). |
+| `Tested`, `ApproxSize` | Only the mod list reads them: `Tested=yes` shows Tested with OpenYR, and `ApproxSize` is the size in bytes shown when the entry has no download. |
 | `UnpackedLimit` | The most the zip may unpack to, in bytes. The default is 16 GB. |
 
 A mod unpacked into `Mods` by hand is detected as installed without any of this. The state check also detects a mod in the `Mods` folder of a separate data directory, and reads its version there. A mod in both places is detected from the install folder. Update and Install always write to the install folder, which then takes precedence over the older copy; the older copy is not touched.
@@ -111,6 +112,20 @@ The game installs mods itself: the Mods page (`code/ui/screens/mods`) lists the 
 The player picks a file, not a mod, so `Identify_Mod` works out which mod it holds. A mod of the data file is known by its `Marker=` files; a file that holds the markers of two, such as a client folder with Mental Omega and Gedo, counts as the one selected in the list. Any other mod needs a `mod.ini` at the top or in the single top folder, and installs whole, under the name of that folder, the chosen folder or the zip. An install over a mod that is in force is refused, because the game has its archives open; an install over any other mod asks first.
 
 `ui modsource <path>` in a menu script gives the next Install button its path, so `tests/autotest/settings-mods-install.txt` runs an install without the file dialog. It installs `tests/autotest/mods-install`.
+
+## Browsing mods in the game
+
+The Mods page has a Browse mods... view that lists mods from our own mod list, with a search box. Each row shows the name and version, and Installed or Update available when the Mods folder has the mod. The details show the author, version, size, description, the links, and Tested with OpenYR or Not tested yet.
+
+The list is `tools/launcher/modlist.ini`, a copy of which ships beside `content.ini`. It uses the entry format of `[Mod.<Id>]` above, plus a `[List]` section with `Version=<number>`, and the keys `Tested=yes` and `ApproxSize=<bytes>` (shown as the size when there is no download). It lists only mods that `content.ini` lists. `[List]` `Url=` in `content.ini` is the https address of the online copy.
+
+When Browse opens, the game fetches the online copy on a thread and shows the copy with the highest `Version` among the online, saved and shipped ones, the online copy first on a tie. A usable online copy is kept as `modlist-saved.ini` beside the game unless the saved copy is newer. An address that does not answer, or a copy that is too large, has no `[List] Version`, or is not text, leaves the other copies in use and the line under the list says why.
+
+The list is read as untrusted text (`Parse_Mod_List`): at most 256 KB and 200 entries; ids of 1 to 40 letters, digits, `-` and `_`; a `Folder` that is a single folder name; names and descriptions cut to 60 and 240 characters with control characters removed; only `https://` links; and a download only with an `https://` address, a size and a SHA-256. An entry that breaks the id or folder rule is dropped and logged as `MODS list ...`; one with a bad link or download keeps its other fields.
+
+Get installs the entry's direct download when it has one. Otherwise it opens the mod's page (ModDB, else its first link) in the player's browser. The game never contacts ModDB itself. While Browse is open the game then watches the Windows Downloads folder (the known folder, read with `SHGetKnownFolderPath`) twice a second for a file that was created after Get was pressed, is not a browser's unfinished file (`.crdownload`, `.part`, `.tmp` and similar), and has kept its size and time for 1.5 seconds. A finished `.zip` is offered by name and size, and nothing is installed, opened or deleted until the player presses Install; Not now leaves it alone. The offer then goes through the same checks as Install from zip. A `.7z` or `.rar` is not opened: the page says to unpack it and press Install from folder. An `.exe` or `.msi` installer is never run: the page says so and points to Install from folder. Install from zip... and Install from folder... stay as they were.
+
+Tests: `ui modlist <path or https address>` points Browse at another list and logs the links it would open instead of opening them (`ui modlist forget` deletes the test copy of the saved list), `ui moddownloads temp` watches a new temporary folder, and `ui moddrop <file>` then `ui moddrop finish` plays a browser's download into it. `tests/autotest/settings-mods-browse.txt` walks the list, the search, Get, the wait, the offer and an install; `settings-mods-browse-lists.txt` covers a missing, a broken, a good and a saved list. `OPENYR_TEST_LOOPBACK_HTTP=1` lets the list address be `http://127.0.0.1:<port>/...` for a local server.
 
 ## ModDB
 

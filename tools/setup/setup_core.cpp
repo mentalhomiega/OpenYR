@@ -58,6 +58,7 @@ KindType Classify(std::wstring const & name)
 		GameExeName,
 		L"OpenYR.exe",
 		L"content.ini",
+		L"modlist.ini",
 		L"Language.dll",
 		L"LICENSE.md",
 		L"TESTERS.md",

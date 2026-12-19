@@ -18,13 +18,18 @@
 #include "gamedirs.h"
 #include "launcher_content.h"
 #include "launcher_core.h"
+#include "launcher_modlist.h"
 #include "launcher_system.h"
 #include "mods.h"
 
 #include <algorithm>
+#include <atomic>
 #include <memory>
+#include <thread>
 
+#include <knownfolders.h>
 #include <shellapi.h>
+#include <shlobj.h>
 #include <shobjidl.h>
 
 
@@ -204,9 +209,356 @@ bool Mod_Open_Page(std::string const & id)
 }
 
 
+namespace {
+
+// The online list, fetched on a thread. The game thread reads Body and Error only after Done is set.
+struct ListFetchType
+{
+	std::atomic<bool> Done{false};
+	std::string Body;
+	std::string Error;
+};
+
+struct BrowseType
+{
+	std::shared_ptr<ListFetchType> Fetch;
+	bool HaveOnline = false;
+	content::ModListType Online;
+	content::ModListType Saved;
+	content::ModListType Shipped;
+	bool HaveSaved = false;
+	bool HaveShipped = false;
+	std::string Problem;
+	std::string TestUrl;
+	bool TestLinks = false;
+	std::wstring TestDownloads;
+	content::DownloadWatchType Watch;
+	bool Watching = false;
+	ModDownloadType LastPoll;
+	ULONGLONG PolledAt = 0;
+};
+
+BrowseType Browse;
+
+std::wstring const ShippedListName = L"modlist.ini";
+
+
+// The tests keep their own saved copy, so that a test run leaves the player's alone.
+std::wstring Saved_List_Path(void)
+{
+	return Game_Folder() + (Browse.TestUrl.empty() ? L"\\modlist-saved.ini" : L"\\modlist-saved-test.ini");
+}
+
+// The copy of the list that is shown: the highest version, the online copy first on a tie.
+content::ModListType const * Chosen_List(std::string & source)
+{
+	content::ModListType const * const lists[] = {Browse.HaveOnline ? &Browse.Online : nullptr, Browse.HaveSaved ? &Browse.Saved : nullptr, Browse.HaveShipped ? &Browse.Shipped : nullptr};
+	char const * const names[] = {"online list", "saved copy of the list", "list that came with the game"};
+	std::vector<std::uint64_t> versions;
+	for (content::ModListType const * list : lists) {
+		versions.push_back(list != nullptr ? list->Version : 0);
+	}
+	int const best = content::Newest_List(versions);
+	if (best < 0 || lists[best] == nullptr) {
+		source.clear();
+		return nullptr;
+	}
+	source = std::string(names[best]) + ", version " + std::to_string(lists[best]->Version);
+	return lists[best];
+}
+
+
+bool Read_List_File(std::wstring const & path, content::ModListType & list)
+{
+	std::string text;
+	std::wstring error;
+	if (!launcher::Read_Bytes(path, text, content::ModListMaxBytes) || !content::Parse_Mod_List(text, list, error)) {
+		return false;
+	}
+	for (std::wstring const & warning : list.Warnings) {
+		DebugString("MODS list %s\n", Wide_To_Utf8(warning).c_str());
+	}
+	return true;
+}
+
+
+// Keeps the online list as the saved copy, through a temporary file so that a failure leaves the old copy.
+void Save_List(std::wstring const & path, std::string const & text)
+{
+	std::wstring const temporary = path + L".tmp";
+	HANDLE const file = CreateFileW(temporary.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+	if (file == INVALID_HANDLE_VALUE) {
+		return;
+	}
+	DWORD written = 0;
+	bool const ok = WriteFile(file, text.data(), (DWORD)text.size(), &written, nullptr) && written == text.size();
+	CloseHandle(file);
+	if (!ok || !MoveFileExW(temporary.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING)) {
+		DeleteFileW(temporary.c_str());
+	}
+}
+
+
+std::wstring Downloads_Folder(void)
+{
+	if (!Browse.TestDownloads.empty()) {
+		return Browse.TestDownloads;
+	}
+	PWSTR known = nullptr;
+	std::wstring folder;
+	if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Downloads, KF_FLAG_DEFAULT, nullptr, &known))) {
+		folder = known;
+	}
+	CoTaskMemFree(known);
+	return folder;
+}
+
+
+std::string Size_Text(std::uint64_t bytes)
+{
+	return bytes == 0 ? std::string() : Wide_To_Utf8(launcher::Download_Size_Text(bytes));
+}
+
+
+bool Open_Link(std::wstring const & url)
+{
+	if (Browse.TestLinks) {
+		DebugString("MODS would open %s\n", Wide_To_Utf8(url).c_str());
+		return true;
+	}
+	DebugString("MODS opening %s\n", Wide_To_Utf8(url).c_str());
+	return reinterpret_cast<INT_PTR>(ShellExecuteW(MainWindow, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL)) > 32;
+}
+
+}
+
+
 void Mod_Pick_Next(std::string const & path)
 {
 	NextPick = path;
+}
+
+
+/// <summary>
+/// Reads the shipped and saved copies of the mod list and starts fetching the online copy. Calling it again starts a new fetch.
+/// </summary>
+void Mod_List_Begin(void)
+{
+	SetupType const setup = Read_Setup();
+	std::wstring const folder = Game_Folder();
+	Browse.HaveOnline = false;
+	Browse.Problem.clear();
+	Browse.HaveShipped = Read_List_File(folder + L"\\" + ShippedListName, Browse.Shipped);
+	Browse.HaveSaved = Read_List_File(Saved_List_Path(), Browse.Saved);
+
+	std::wstring const url = Browse.TestUrl.empty() ? setup.Data.ListUrl : Utf8_To_Wide(Browse.TestUrl);
+	Browse.Fetch.reset();
+	if (url.empty()) {
+		Browse.Problem = "No online list is set up.";
+		return;
+	}
+
+	auto const fetch = std::make_shared<ListFetchType>();
+	Browse.Fetch = fetch;
+	std::thread([fetch, url]() {
+		std::string body;
+		std::wstring error;
+		if (!launcher::Fetch_Text(url, body, error, 2)) {
+			fetch->Error = Wide_To_Utf8(error).empty() ? "The list could not be read." : Wide_To_Utf8(error);
+		} else {
+			fetch->Body = std::move(body);
+		}
+		fetch->Done = true;
+	}).detach();
+}
+
+
+/// <summary>
+/// Gives the mod list with each mod's state in the Mods folder. An online copy that arrives is used when its version is not
+/// below the others and is kept as the saved copy; a broken or unreachable one leaves the others and says why.
+/// </summary>
+ModListViewType Mod_List_View(std::string const & search)
+{
+	if (Browse.Fetch && Browse.Fetch->Done) {
+		std::shared_ptr<ListFetchType> const fetch = std::move(Browse.Fetch);
+		std::wstring error = Utf8_To_Wide(fetch->Error);
+		if (error.empty() && !content::Parse_Mod_List(fetch->Body, Browse.Online, error)) {
+			error = L"The online list was not usable: " + error;
+		}
+		if (!error.empty()) {
+			Browse.Problem = Wide_To_Utf8(error);
+			DebugString("MODS online list failed: %s\n", Browse.Problem.c_str());
+		} else {
+			Browse.HaveOnline = true;
+			for (std::wstring const & warning : Browse.Online.Warnings) {
+				DebugString("MODS online list %s\n", Wide_To_Utf8(warning).c_str());
+			}
+			if (!Browse.HaveSaved || Browse.Online.Version >= Browse.Saved.Version) {
+				Save_List(Saved_List_Path(), fetch->Body);
+				Browse.Saved = Browse.Online;
+				Browse.HaveSaved = true;
+			}
+		}
+	}
+
+	ModListViewType view;
+	view.Loading = Browse.Fetch != nullptr;
+	view.Problem = Browse.Problem;
+	content::ModListType const * const list = Chosen_List(view.Source);
+	if (list == nullptr) {
+		return view;
+	}
+
+	SetupType const setup = Read_Setup();
+	content::DataType listed;
+	listed.Mods = list->Mods;
+	view.Total = (int)list->Mods.size();
+	std::wstring const words = Utf8_To_Wide(search);
+	for (content::ModStatusType const & status : content::Mod_States(listed, setup.Places)) {
+		content::ModType const & mod = *status.Mod;
+		if (!content::Mod_Matches_Search(mod, words)) {
+			continue;
+		}
+		ModListEntryType entry;
+		entry.Id = Wide_To_Utf8(mod.Id);
+		entry.Name = Wide_To_Utf8(mod.Name);
+		entry.Author = Wide_To_Utf8(mod.Author);
+		entry.Version = Wide_To_Utf8(mod.Version);
+		entry.Description = Wide_To_Utf8(mod.Description);
+		entry.Size = Size_Text(mod.Size != 0 ? mod.Size : mod.ListSize);
+		for (content::LinkType const & link : mod.Links) {
+			entry.Links += (entry.Links.empty() ? "" : ", ") + Wide_To_Utf8(link.Label);
+			entry.HasWebsite = entry.HasWebsite || link.Label == L"Website";
+		}
+		entry.Tested = mod.Tested;
+		entry.Installed = status.State != content::StateType::Missing;
+		entry.Update = status.State == content::StateType::UpdateAvailable;
+		entry.CanDownload = !mod.Url.empty();
+		entry.HasPage = !content::Mod_Page(mod).empty();
+		view.Entries.push_back(entry);
+	}
+	return view;
+}
+
+
+bool Mod_List_Open(std::string const & id, bool website)
+{
+	std::string source;
+	content::ModListType const * const list = Chosen_List(source);
+	if (list == nullptr) {
+		return false;
+	}
+	for (content::ModType const & mod : list->Mods) {
+		if (Wide_To_Utf8(mod.Id) != id) {
+			continue;
+		}
+		std::wstring page = content::Mod_Page(mod);
+		if (website) {
+			page.clear();
+			for (content::LinkType const & link : mod.Links) {
+				if (link.Label == L"Website") {
+					page = link.Url;
+				}
+			}
+		}
+		return !page.empty() && Open_Link(page);
+	}
+	return false;
+}
+
+
+bool Mod_Install_Listed(std::string const & id)
+{
+	std::string source;
+	content::ModListType const * const list = Chosen_List(source);
+	if (list == nullptr) {
+		return false;
+	}
+	SetupType const setup = Read_Setup();
+	for (content::ModType listed : list->Mods) {
+		if (Wide_To_Utf8(listed.Id) != id || listed.Url.empty()) {
+			continue;
+		}
+		// content.ini holds what the list leaves out: markers, the manifest and the file list.
+		content::ModType mod = listed;
+		if (content::ModType const * const known = setup.Data.Find_Mod(listed.Id)) {
+			mod = *known;
+			mod.Url = listed.Url;
+			mod.Size = listed.Size;
+			mod.Sha256 = listed.Sha256;
+		}
+		if (Is_Installed(setup.Places, mod.Folder) && Is_Active(mod.Folder)) {
+			return false;
+		}
+		return Start(mod, setup.Places, std::wstring());
+	}
+	return false;
+}
+
+
+void Mod_Downloads_Begin(void)
+{
+	FILETIME now;
+	GetSystemTimeAsFileTime(&now);
+	Browse.Watch.Begin(Downloads_Folder(), (static_cast<std::uint64_t>(now.dwHighDateTime) << 32) | now.dwLowDateTime);
+	Browse.Watching = true;
+	Browse.PolledAt = 0;
+	DebugString("MODS watching %s\n", Wide_To_Utf8(Downloads_Folder()).c_str());
+}
+
+
+void Mod_Downloads_End(void)
+{
+	Browse.Watching = false;
+}
+
+
+ModDownloadType Mod_Downloads_Poll(void)
+{
+	// The folder is read twice a second at most; between reads the last answer stands.
+	ULONGLONG const now = GetTickCount64();
+	if (!Browse.Watching) {
+		return ModDownloadType();
+	}
+	if (Browse.PolledAt != 0 && now - Browse.PolledAt < 500) {
+		return Browse.LastPoll;
+	}
+	Browse.PolledAt = now;
+	Browse.LastPoll = ModDownloadType();
+	ModDownloadType & result = Browse.LastPoll;
+	content::FoundDownloadType found;
+	if (!Browse.Watch.Poll(now, found, result.Active)) {
+		return result;
+	}
+	result.Kind = found.Kind == content::DownloadKindType::Zip ? ModDownloadType::ZIP : found.Kind == content::DownloadKindType::Packed ? ModDownloadType::PACKED : ModDownloadType::INSTALLER;
+	result.Path = Wide_To_Utf8(found.Path);
+	result.Name = Wide_To_Utf8(std::wstring(found.Path, found.Path.find_last_of(L'\\') + 1));
+	result.Size = Size_Text(found.Size);
+	return result;
+}
+
+
+void Mod_Downloads_Dismiss(std::string const & path)
+{
+	Browse.Watch.Dismiss(Utf8_To_Wide(path));
+	Browse.PolledAt = 0;
+}
+
+
+void Mod_List_Test(std::string const & url)
+{
+	if (url == "forget") {
+		DeleteFileW(Saved_List_Path().c_str());
+		return;
+	}
+	Browse.TestUrl = url;
+	Browse.TestLinks = !url.empty();
+}
+
+
+void Mod_Downloads_Test(std::string const & folder)
+{
+	Browse.TestDownloads = Utf8_To_Wide(folder);
 }
 
 
@@ -358,6 +710,16 @@ bool Mod_Install_Take_Result(ModInstallResultType & result)
 #else
 
 std::vector<ModOfferType> Mod_Offers(void) { return(std::vector<ModOfferType>()); }
+void Mod_List_Begin(void) {}
+ModListViewType Mod_List_View(std::string const &) { return(ModListViewType()); }
+bool Mod_List_Open(std::string const &, bool) { return(false); }
+bool Mod_Install_Listed(std::string const &) { return(false); }
+void Mod_Downloads_Begin(void) {}
+void Mod_Downloads_End(void) {}
+ModDownloadType Mod_Downloads_Poll(void) { return(ModDownloadType()); }
+void Mod_Downloads_Dismiss(std::string const &) {}
+void Mod_List_Test(std::string const &) {}
+void Mod_Downloads_Test(std::string const &) {}
 bool Mod_Open_Page(std::string const &) { return(false); }
 std::string Mod_Pick_Source(bool) { return(std::string()); }
 void Mod_Pick_Next(std::string const &) {}

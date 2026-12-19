@@ -254,6 +254,10 @@ Copy the form below once for your details, and the issue block once per problem.
     - There is a new setup program in the style of the game, which also repairs and removes OpenYR.
     - Mods are now installed in the game, on the Mods page of Options, from a folder or a zip. The
       launcher no longer asks which mod to play.
+    - The Mods page has a Browse mods... view with a search box, listing mods from our own list. Get opens the
+      mod's page in your browser. When the download finishes, the game finds it in your Downloads folder and asks
+      before installing it. It never installs, opens or deletes anything by itself. A .7z or .rar file has to be
+      unpacked first, then installed with Install from folder; installers (.exe) are never run.
   - **Menus:** the classic menus are hidden until we rework them.
   - **Debug mode:** Ctrl+Shift+C opens a debug console in single-player games, with money, build, damage,
     super weapon, unit and computer player tools.

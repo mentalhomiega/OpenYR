@@ -112,16 +112,30 @@ void UIModsPresenterClass::Get_Selected(void)
 }
 
 
-// Asks for a zip or folder and installs what it holds, after a question when that mod is installed already.
+// Asks for a zip or folder and installs it.
 void UIModsPresenterClass::Take_Source(bool folder)
 {
 	std::string const path = Service.Pick_Source(folder);
-	if (path.empty()) {
-		return;
+	if (!path.empty()) {
+		Use_Source(path);
 	}
+}
 
+
+std::string UIModsPresenterClass::Preferred_Id(void) const
+{
+	if (State.Browsing) {
+		return(SelectedEntry);
+	}
 	ModOfferType const * const offer = Selected_Offer();
-	std::string const preferred = (offer != nullptr) ? offer->Id : std::string();
+	return((offer != nullptr) ? offer->Id : std::string());
+}
+
+
+// Installs what the zip or folder holds, after a question when that mod is installed already.
+void UIModsPresenterClass::Use_Source(std::string const & path)
+{
+	std::string const preferred = Preferred_Id();
 	ModSourceType const source = Service.Identify_Source(path, preferred);
 	if (!source.Error.empty()) {
 		Say(source.Error, true);
@@ -140,6 +154,10 @@ void UIModsPresenterClass::Finish_Install(ModInstallResultType const & result)
 	State.Installing = false;
 	Offers = Service.Offers();
 	Choice.Add_Found(Service.Found());
+	Stop_Waiting();
+	if (State.Browsing) {
+		Reload_List();
+	}
 
 	for (ModChoiceType const & mod : Choice.Mods()) {
 		if (result.Result == ModInstallResultType::DONE && Same_Folder(Own_Name(mod.Folder), result.Folder)) {
@@ -209,10 +227,11 @@ void UIModsPresenterClass::Execute(UIIntent const & intent)
 			Take_Source(intent.Name == "fromfolder");
 		}
 
+	} else if (Execute_Browse(intent)) {
+
 	} else if (intent.Name == "replace") {
 		if (!State.Installing && !waiting.Path.empty()) {
-			ModOfferType const * const offer = Selected_Offer();
-			Start(Service.Install_From(waiting.Path, (offer != nullptr) ? offer->Id : std::string()));
+			Start(Service.Install_From(waiting.Path, Preferred_Id()));
 		}
 
 	} else if (intent.Name == "ok") {
@@ -220,12 +239,14 @@ void UIModsPresenterClass::Execute(UIIntent const & intent)
 
 		if (!list_changed || Service.Save(Choice.List())) {
 			Saved = list_changed;
+			Stop_Waiting();
 			Result = UI_RESULT_ACCEPTED;
 		} else {
 			Say("The list could not be saved to " + Service.File_Name() + ".", true);
 		}
 
 	} else if (intent.Name == "cancel") {
+		Stop_Waiting();
 		Result = UI_RESULT_CANCELLED;
 	}
 
@@ -233,9 +254,145 @@ void UIModsPresenterClass::Execute(UIIntent const & intent)
 }
 
 
+void UIModsPresenterClass::Reload_List(void)
+{
+	List = Service.List(State.Search);
+}
+
+
+void UIModsPresenterClass::Stop_Waiting(void)
+{
+	if (State.Waiting || State.Offering) {
+		Service.Downloads_End();
+	}
+	State.Waiting = false;
+	State.Offering = false;
+	Downloading = false;
+}
+
+
+ModListEntryType const * UIModsPresenterClass::Selected_Entry(void) const
+{
+	for (ModListEntryType const & entry : List.Entries) {
+		if (entry.Id == SelectedEntry) {
+			return(&entry);
+		}
+	}
+	return(nullptr);
+}
+
+
+// Opens the selected entry's page and starts watching Downloads, or installs its direct download.
+void UIModsPresenterClass::Get_Listed(void)
+{
+	ModListEntryType const * const entry = Selected_Entry();
+	if (entry == nullptr || (entry->Installed && !entry->Update)) {
+		return;
+	}
+	if (entry->CanDownload) {
+		Start(Service.Install_Listed(entry->Id));
+	} else if (entry->HasPage && Service.List_Open(entry->Id, false)) {
+		Service.Downloads_Begin();
+		State.Waiting = true;
+		State.Offering = false;
+	} else {
+		Say(UI_MODS_PAGE_FAILED, true);
+	}
+}
+
+
+// The Browse view's requests. False when the request is not one of them.
+bool UIModsPresenterClass::Execute_Browse(UIIntent const & intent)
+{
+	if (intent.Name == "browse") {
+		State.Browsing = true;
+		State.Search.clear();
+		SelectedEntry.clear();
+		Service.List_Begin();
+		Reload_List();
+	} else if (intent.Name == "back") {
+		Stop_Waiting();
+		State.Browsing = false;
+	} else if (intent.Name == "bselect") {
+		if (intent.Value >= 0 && intent.Value < (int)List.Entries.size()) {
+			SelectedEntry = List.Entries[intent.Value].Id;
+		}
+	} else if (intent.Name == "search") {
+		State.Search = intent.Text.substr(0, 60);
+		Reload_List();
+	} else if (intent.Name == "bget") {
+		if (!State.Installing) {
+			Get_Listed();
+		}
+	} else if (intent.Name == "bsite") {
+		ModListEntryType const * const entry = Selected_Entry();
+		if (entry != nullptr && !Service.List_Open(entry->Id, true)) {
+			Say(UI_MODS_PAGE_FAILED, true);
+		}
+	} else if (intent.Name == "bwait") {
+		Stop_Waiting();
+		Say("Stopped waiting for the download.");
+	} else if (intent.Name == "offeryes") {
+		if (State.Offering && !State.Installing) {
+			std::string const path = OfferPath;
+			Stop_Waiting();
+			Use_Source(path);
+		}
+	} else if (intent.Name == "offerno") {
+		if (State.Offering) {
+			Service.Downloads_Dismiss(OfferPath);
+			State.Offering = false;
+		}
+	} else {
+		return(false);
+	}
+	return(true);
+}
+
+
+// Looks for the file the player downloaded, and asks before installing it. A .7z, .rar or installer is never opened.
+void UIModsPresenterClass::Poll_Downloads(void)
+{
+	ModDownloadType const found = Service.Downloads_Poll();
+	Downloading = found.Active;
+	if (found.Kind == ModDownloadType::NONE) {
+		return;
+	}
+	if (found.Kind == ModDownloadType::ZIP) {
+		OfferPath = found.Path;
+		OfferText = "Found " + found.Name + " (" + found.Size + ") in your Downloads folder. Install it?";
+		State.Offering = true;
+		return;
+	}
+	Service.Downloads_Dismiss(found.Path);
+	if (found.Kind == ModDownloadType::PACKED) {
+		Say(found.Name + " is a packed file the game cannot open. Unpack it yourself, then press Install from folder.", true);
+	} else {
+		Say(found.Name + " is an installer. The game never runs installers. Unpack the mod yourself, then press Install from folder.", true);
+	}
+}
+
+
 void UIModsPresenterClass::Refresh(void)
 {
+	bool changed = false;
+	if (State.Browsing) {
+		// The list is read again now and then while the online copy loads.
+		if (List.Loading && (++Frames % 15) == 0) {
+			Reload_List();
+			changed = true;
+		}
+		if (State.Waiting && !State.Offering && !State.Installing && !State.Asking) {
+			bool const was_downloading = Downloading;
+			std::string const was_message = Message;
+			Poll_Downloads();
+			changed = changed || was_downloading != Downloading || State.Offering || was_message != Message;
+		}
+	}
 	if (!State.Installing) {
+		if (changed) {
+			Show();
+		}
 		return;
 	}
 
@@ -331,6 +488,74 @@ void UIModsPresenterClass::Show(void)
 	} else {
 		State.Status = Choice.Is_Changed() ? UI_MODS_CHANGED_HINT : UI_MODS_HINT;
 	}
+
+	if (State.Browsing) {
+		Show_Browse();
+	}
+}
+
+
+// The Browse view's rows, the selected entry's details and the line under them.
+void UIModsPresenterClass::Show_Browse(void)
+{
+	State.BrowseRows.clear();
+	int selected = -1;
+	for (int index = 0; index < (int)List.Entries.size(); index++) {
+		ModListEntryType const & entry = List.Entries[index];
+		UIModBrowseRow row;
+		row.Id = index;
+		row.Key = "browse-" + entry.Id;
+		row.Name = entry.Name;
+		row.Version = entry.Version.empty() ? std::string() : "v" + entry.Version;
+		row.Status = entry.Update ? "Update available" : entry.Installed ? "Installed" : std::string();
+		State.BrowseRows.push_back(row);
+		if (entry.Id == SelectedEntry) {
+			selected = index;
+		}
+	}
+	if (selected < 0 && !List.Entries.empty()) {
+		selected = 0;
+		SelectedEntry = List.Entries.front().Id;
+	}
+	State.BrowseSelected = selected;
+
+	ModListEntryType const * const entry = Selected_Entry();
+	State.Folder.clear();
+	State.BrowseFacts.clear();
+	State.BrowseTested.clear();
+	State.BrowseLinks.clear();
+	State.CanGet = false;
+	State.CanWebsite = false;
+	if (entry != nullptr) {
+		State.Description = entry->Description.empty() ? "This mod has no description." : entry->Description;
+		State.BrowseFacts = (entry->Author.empty() ? "Author not listed" : "By " + entry->Author) + "  |  "
+			+ (entry->Version.empty() ? "Version not listed" : "Version " + entry->Version) + "  |  "
+			+ (entry->Size.empty() ? "Size not listed" : entry->Size);
+		State.BrowseTested = entry->Tested ? "Tested with OpenYR" : "Not tested yet";
+		State.BrowseLinks = entry->Links.empty() ? "No links listed" : "Links: " + entry->Links;
+		State.CanGet = (!entry->Installed || entry->Update) && (entry->CanDownload || entry->HasPage);
+		State.GetCaption = entry->CanDownload ? "Download" : "Get...";
+		State.CanWebsite = entry->HasWebsite;
+	} else {
+		State.Description = List.Loading ? std::string() : (List.Total > 0 ? "No mod matches the search." : "The list has no mods.");
+	}
+
+	if (!Message.empty()) {
+		State.Status = Message;
+	} else if (State.Installing) {
+		State.Status = UI_MODS_INSTALL_HINT;
+	} else if (State.Offering) {
+		State.Status = OfferText;
+	} else if (State.Waiting) {
+		State.Status = Downloading ? "Waiting for the download. It is still in progress in your browser."
+			: "Waiting for the download. Save the file in your browser; the game looks in your Downloads folder.";
+	} else if (List.Loading) {
+		State.Status = "Loading the mod list...";
+	} else if (List.Source.empty()) {
+		State.Status = "No mod list is available." + (List.Problem.empty() ? std::string() : " " + List.Problem);
+	} else {
+		State.Status = "Showing the " + List.Source + "." + (List.Problem.empty() ? std::string() : " " + List.Problem);
+	}
 }
 
 
@@ -367,8 +592,29 @@ class UIModsViewClass : public UIRmlViewClass
 			row.RegisterMember("locked", &UIModRow::Locked);
 			row.RegisterMember("missing", &UIModRow::Missing);
 
+			Rml::StructHandle<UIModBrowseRow> browse = model.RegisterStruct<UIModBrowseRow>();
+			if (!browse) {
+				return(false);
+			}
+			browse.RegisterMember("id", &UIModBrowseRow::Id);
+			browse.RegisterMember("key", &UIModBrowseRow::Key);
+			browse.RegisterMember("name", &UIModBrowseRow::Name);
+			browse.RegisterMember("version", &UIModBrowseRow::Version);
+			browse.RegisterMember("status", &UIModBrowseRow::Status);
+
 			UIModsState & state = Data.State;
-			return(model.RegisterArray<std::vector<UIModRow>>()
+			return(model.RegisterArray<std::vector<UIModBrowseRow>>()
+				&& model.Bind("browsing", &state.Browsing)
+				&& model.Bind("browserows", &state.BrowseRows)
+				&& model.Bind("browseselected", &state.BrowseSelected)
+				&& model.Bind("search", &state.Search)
+				&& model.Bind("browsefacts", &state.BrowseFacts)
+				&& model.Bind("browsetested", &state.BrowseTested)
+				&& model.Bind("browselinks", &state.BrowseLinks)
+				&& model.Bind("canwebsite", &state.CanWebsite)
+				&& model.Bind("waiting", &state.Waiting)
+				&& model.Bind("offering", &state.Offering)
+				&& model.RegisterArray<std::vector<UIModRow>>()
 				&& model.Bind("rows", &state.Rows)
 				&& model.Bind("selected", &state.Selected)
 				&& model.Bind("description", &state.Description)

@@ -72,7 +72,91 @@ struct ModInstallResultType
 	std::string MissingNeeds;
 };
 
+// A mod of the Browse list. Installed and Update compare the list with the Mods folder.
+struct ModListEntryType
+{
+	std::string Id;
+	std::string Name;
+	std::string Author;
+	std::string Version;
+	std::string Description;
+
+	// "3.3 MB", or empty when the list gives no size.
+	std::string Size;
+
+	// The labels of its links, "Website, ModDB".
+	std::string Links;
+	bool Tested = false;
+	bool Installed = false;
+	bool Update = false;
+
+	// A direct download (https address and SHA-256 in the list), and a page that Get opens otherwise.
+	bool CanDownload = false;
+	bool HasPage = false;
+	bool HasWebsite = false;
+};
+
+struct ModListViewType
+{
+	// The entries that match the search words, in the list's order.
+	std::vector<ModListEntryType> Entries;
+
+	// How many entries the list has before the search.
+	int Total = 0;
+
+	// The online list is still being fetched.
+	bool Loading = false;
+
+	// Which copy is shown: "online list", "saved copy of the list" or "list that came with the game"; empty when none.
+	std::string Source;
+
+	// Why the online list was not used; empty when it was, or while it loads.
+	std::string Problem;
+};
+
+// What the Downloads folder holds that was finished since Mod_Downloads_Begin.
+struct ModDownloadType
+{
+	enum KindType { NONE, ZIP, PACKED, INSTALLER };
+
+	// A browser's unfinished file is in the folder.
+	bool Active = false;
+	KindType Kind = NONE;
+	std::string Path;
+	std::string Name;
+	std::string Size;
+};
+
 std::vector<ModOfferType> Mod_Offers(void);
+
+// Starts reading the Browse list: the shipped and saved copies at once, the online copy on a thread.
+void Mod_List_Begin(void);
+
+// The list as it stands now, narrowed by the search words. Picks up the online copy when it has arrived. It reads the
+// Mods folder, so call it when something changes, not every frame; ModListViewType::Loading says when to look again.
+ModListViewType Mod_List_View(std::string const & search);
+
+// Opens the page of a list entry (its ModDB page, else its first link), or its website. False when it has none.
+bool Mod_List_Open(std::string const & id, bool website);
+
+// Installs the direct download of a list entry. False when it has none or the mod is in use.
+bool Mod_Install_Listed(std::string const & id);
+
+// Starts watching the player's Downloads folder for a file finished from now on, and stops the watch.
+void Mod_Downloads_Begin(void);
+void Mod_Downloads_End(void);
+
+// The newest finished file the player has not turned down; Kind is NONE when there is none yet.
+ModDownloadType Mod_Downloads_Poll(void);
+
+// Leaves the file out of later polls.
+void Mod_Downloads_Dismiss(std::string const & path);
+
+// For the tests: the list address replaces the one in content.ini (and links are logged, not opened), and the folder
+// replaces the Downloads folder. An empty text restores the normal one. After a list address is set, "forget" deletes the
+// test copy of the saved list.
+void Mod_List_Test(std::string const & url);
+void Mod_Downloads_Test(std::string const & folder);
 
 // Opens the mod's page in the browser. False when it has none or the browser does not start.
 bool Mod_Open_Page(std::string const & id);

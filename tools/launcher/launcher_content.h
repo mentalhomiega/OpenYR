@@ -137,6 +137,11 @@ struct ModType
 	// Files (patterns, as Files) that are moved up to the top of the mod's folder when installed from a folder or archive.
 	// The CnCNet client keeps Mental Omega's maps in MapsMO\<kind>\, while the game opens a map by its name in the mod folder.
 	std::vector<std::wstring> Flatten;
+
+	// For the Browse list (docs/INSTALLER.md): whether we have played the mod with OpenYR, and its size in bytes as
+	// the list states it (ApproxSize=); Size is only the size of a direct download.
+	bool Tested = false;
+	std::uint64_t ListSize = 0;
 };
 
 struct DataType
@@ -144,6 +149,9 @@ struct DataType
 	std::vector<PackageType> Packages;
 	std::vector<SourceDefType> Sources;
 	std::vector<ModType> Mods;
+
+	// Url= under [List]: where the game fetches the online mod list; empty when there is none or it is not https://.
+	std::wstring ListUrl;
 
 	// Entries or values that were dropped, for the log.
 	std::vector<std::wstring> Warnings;
@@ -155,6 +163,24 @@ struct DataType
 // Reads content.ini (UTF-8). False with the reason when the text is unusable as a whole; an entry with a
 // bad link is kept without that link and noted in Warnings.
 bool Parse_Data(std::string const & text, DataType & data, std::wstring & error);
+
+// The most a mod list file may hold, in bytes, and the most entries read from it.
+inline constexpr std::size_t ModListMaxBytes = 256 * 1024;
+inline constexpr std::size_t ModListMaxEntries = 200;
+
+// A mod list: the [Mod.<Id>] entries of content.ini plus a [List] section with Version=<number>. Comes from the
+// network or a disk copy, so it is read as untrusted: an entry with an unsafe id or folder, or no name, is dropped;
+// text is cut to length caps; a link that is not https:// is dropped; a download is kept only with an https://
+// address, a size and a SHA-256 (otherwise the entry stays and has no download). Warnings say what was dropped.
+struct ModListType
+{
+	std::uint64_t Version = 0;
+	std::vector<ModType> Mods;
+	std::vector<std::wstring> Warnings;
+};
+
+// False with the reason when the text is too large, has no [List] Version line or is not a data file.
+bool Parse_Mod_List(std::string const & text, ModListType & list, std::wstring & error);
 
 // Wildcard match of a file name against a pattern with * and ?, ignoring case.
 bool Name_Matches(std::wstring const & pattern, std::wstring const & name);
