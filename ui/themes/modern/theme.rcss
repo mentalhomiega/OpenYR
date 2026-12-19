@@ -1028,8 +1028,8 @@ body.netgame #players { left: 28dp; top: 102dp; width: 592dp; height: 208dp; }
 body.netgame.teams #players { height: 168dp; }
 body.netgame #players .item { height: 24dp; line-height: 24dp; }
 body.netgame.seatrow #players { height: 208dp; }
-body.netgame #seatbar { left: 110dp; top: 58dp; width: 400dp; height: var(--btn-mid); }
-body.netgame #seatbar button { height: var(--btn-mid); width: auto; padding: 0 14dp; margin: 0 var(--gap-2) 0 0; font-size: var(--font-small); }
+body.netgame #seatbar { left: 110dp; top: 61dp; width: 400dp; height: 24dp; }
+body.netgame #seatbar button { height: 24dp; width: auto; padding: 4dp 14dp 0 14dp; margin: 0 var(--gap-2) 0 0; font-size: var(--font-small); }
 /* A room with a title (the CnCNet room) shows its title where the LAN room's seat buttons sit, so the buttons move to the
    right end of that row and the channel name, which the title's tip also gives, makes way for them. */
 body.netgame.titled #seatbar { left: 392dp; top: 62dp; width: 228dp; height: 22dp; }
