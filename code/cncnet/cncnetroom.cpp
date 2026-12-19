@@ -10,6 +10,7 @@
 #include "cncnet/cncnetroom.h"
 
 #include "cncnet/cncnetlobby.h"
+#include "cncnet/cncnetspawn.h"
 #include "cncnet/cncnetsha1.h"
 #include "cncnet/cncnettext.h"
 #include "forcestart.h"
@@ -144,6 +145,40 @@ CnCNetRoomPlayerType const * CnCNetRoomClass::Find_Player(std::string const & na
 		}
 	}
 	return(nullptr);
+}
+
+
+int CnCNetRoomClass::Playing_Count(void) const
+{
+	return(static_cast<int>(std::count_if(PlayerList.begin(), PlayerList.end(),
+		[](CnCNetRoomPlayerType const & player) { return(player.Side != CNCNET_SPECTATOR_SIDE); })));
+}
+
+
+int CnCNetRoomClass::Watching_Count(void) const
+{
+	return(static_cast<int>(PlayerList.size()) - Playing_Count());
+}
+
+
+bool CnCNetRoomClass::Spectators_On(void) const
+{
+	auto const found = OptionList.find(CNCNET_OPTION_SPECTATORS);
+	return(found == OptionList.end() || found->second != "0");
+}
+
+
+std::string CnCNetRoomClass::Sides_Note(void) const
+{
+	std::vector<int> teams;
+	for (CnCNetRoomPlayerType const & player : PlayerList) {
+		if (player.Side != CNCNET_SPECTATOR_SIDE) {
+			teams.push_back(player.Team);
+		}
+	}
+	auto const computers = OptionList.find(CNCNET_OPTION_AI_PLAYERS);
+	int const ai = computers == OptionList.end() ? 0 : std::max(0, To_Int(computers->second, 0));
+	return(Sides_Problem(Fighting_Sides(teams, ai), Watching_Count()));
 }
 
 
@@ -670,7 +705,7 @@ void CnCNetRoomClass::Seat_Waiting(uint64_t now)
 {
 	while (IsHost && !Waiting.empty() && CurrentStatus == CnCNetRoomStatus::IN_ROOM) {
 		WaitingType const next = Waiting.front();
-		if (static_cast<int>(PlayerList.size()) >= Config.Limits.MaxPlayers) {
+		if (static_cast<int>(PlayerList.size()) >= People_Cap()) {
 			Waiting.erase(Waiting.begin());
 			Refuse(next.Player.Name, "The room is full.");
 		} else if (Everyone_On_Host_Build()) {
@@ -689,7 +724,13 @@ void CnCNetRoomClass::Seat_Waiting(uint64_t now)
 
 void CnCNetRoomClass::Seat_Joiner(CnCNetRoomPlayerType player)
 {
-	for (int color = 0; color < Config.Limits.Colors && player.Color < 0; ++color) {
+	// A person who joins once the seats are taken watches.
+	bool const watches = Join_Role(Playing_Count(), Watching_Count(), Config.Limits.MaxPlayers, Spectators_On()) == JoinRole::WATCH;
+	if (watches) {
+		player.Side = CNCNET_SPECTATOR_SIDE;
+		player.Color = -1;
+	}
+	for (int color = 0; !watches && color < Config.Limits.Colors && player.Color < 0; ++color) {
 		if (Setup_Allowed(player, -1, color, -1, -1)) {
 			player.Color = color;
 		}
@@ -715,7 +756,7 @@ bool CnCNetRoomClass::Admit(CnCNetRoomPlayerType const & player)
 		Refuse(player.Name, "The game has already started.");
 		return(false);
 	}
-	if (static_cast<int>(PlayerList.size()) >= Config.Limits.MaxPlayers) {
+	if (static_cast<int>(PlayerList.size()) >= People_Cap()) {
 		Refuse(player.Name, "The room is full.");
 		return(false);
 	}
@@ -784,8 +825,18 @@ bool CnCNetRoomClass::Setup_Allowed(CnCNetRoomPlayerType const & player, int sid
 {
 	CnCNetRoomLimitsType const & limits = Config.Limits;
 	bool const spectator = side == CNCNET_SPECTATOR_SIDE;
-	if (spectator && (start != -1 || team != -1)) {
+	if (spectator && (start != -1 || team != -1 || !Spectators_On())) {
 		return(false);
+	}
+	// A seat is free when the players other than this one leave one.
+	if (!spectator) {
+		int others = 0;
+		for (CnCNetRoomPlayerType const & other : PlayerList) {
+			others += &other != &player && other.Side != CNCNET_SPECTATOR_SIDE;
+		}
+		if (player.Side == CNCNET_SPECTATOR_SIDE && !Seat_Free(others, limits.MaxPlayers)) {
+			return(false);
+		}
 	}
 	if ((!spectator && (side < -1 || side >= limits.Sides)) || color < -1 || color >= limits.Colors
 		|| start < -1 || start >= limits.Starts || team < -1 || team >= limits.Teams) {
@@ -795,7 +846,7 @@ bool CnCNetRoomClass::Setup_Allowed(CnCNetRoomPlayerType const & player, int sid
 		if (&other == &player) {
 			continue;
 		}
-		if ((color >= 0 && other.Color == color) || (start >= 0 && other.Start == start)) {
+		if ((color >= 0 && !spectator && other.Color == color) || (start >= 0 && other.Start == start)) {
 			return(false);
 		}
 	}
@@ -806,7 +857,7 @@ bool CnCNetRoomClass::Setup_Allowed(CnCNetRoomPlayerType const & player, int sid
 void CnCNetRoomClass::Apply_Setup(CnCNetRoomPlayerType & player, int side, int color, int start, int team)
 {
 	player.Side = side;
-	player.Color = color;
+	player.Color = side == CNCNET_SPECTATOR_SIDE ? -1 : color;
 	player.Start = start;
 	player.Team = team;
 }
@@ -820,6 +871,12 @@ void CnCNetRoomClass::Request_Setup(int side, int color, int start, int team)
 	if (!IsHost) {
 		Send_CTCP(REQUEST, std::to_string(side) + "," + std::to_string(color) + "," + std::to_string(start) + "," + std::to_string(team),
 			"oyrreq:" + Config.Channel);
+		// The choice shows at once; the host's next player list confirms it or puts the old one back.
+		CnCNetRoomPlayerType * mine = Player(Config.OwnNick);
+		if (mine != nullptr && Setup_Allowed(*mine, side, color, start, team)) {
+			Apply_Setup(*mine, side, color, start, team);
+			Changed();
+		}
 		return;
 	}
 	CnCNetRoomPlayerType * self = Player(Config.OwnNick);
@@ -856,6 +913,13 @@ void CnCNetRoomClass::Set_Options(std::map<std::string, std::string> options)
 		return;
 	}
 	OptionList = std::move(options);
+	if (!Spectators_On()) {
+		for (CnCNetRoomPlayerType & player : PlayerList) {
+			if (player.Side == CNCNET_SPECTATOR_SIDE) {
+				player.Side = -1;
+			}
+		}
+	}
 	Clear_Ready();
 	Changed();
 	Send_Options();
@@ -890,7 +954,7 @@ void CnCNetRoomClass::Send_Channel_Limit(void)
 	if (ChannelLimit == 0) {
 		return;
 	}
-	int const wanted = Wide_Room() ? Config.Limits.MaxPlayers : std::min(ChannelLimit, MAX_CNCNET_PLAYERS);
+	int const wanted = Spectator_Room() ? People_Cap() : Wide_Room() ? Config.Limits.MaxPlayers : std::min(ChannelLimit, MAX_CNCNET_PLAYERS);
 	if (wanted != ChannelLimit) {
 		ChannelLimit = wanted;
 		Outgoing.push_back({CnCNetRoomSendKind::MODE, Config.Channel, std::string(), std::string(), std::string(), {"+l", std::to_string(wanted)}});
@@ -1155,6 +1219,9 @@ void CnCNetRoomClass::Send_Options(void)
 
 void CnCNetRoomClass::Send_Players(void)
 {
+	if (IsHost) {
+		Send_Channel_Limit();
+	}
 	std::string const arguments = Encode_Players(PlayerList);
 	if (PlayerList.size() > MAX_CNCNET_PLAYERS) {
 		CnCNetRoomPiecesType const pieces = CnCNet_Split_Room_Text(Config.Channel, PLAYER_PIECE, arguments, '|', ++PieceSet);

@@ -9,6 +9,7 @@
 
 #include "ui/screens/netlobby/uinetlobby.h"
 
+#include "spectators.h"
 #include "ui/rml/rmlsettingrows.h"
 #include "ui/rml/rmlview.h"
 #include "ui/uiclamp.h"
@@ -52,6 +53,11 @@ static void Settle_Colour(UINetLobbyState & state)
 	std::string const swatch = state.CustomColor != 0 ? UI_Color_CSS(Player_Color_Preview(state.CustomColor))
 		: (listed ? state.Colors[state.Color].Color : std::string());
 	state.ColorStyle = swatch.empty() ? std::string() : "background-color: " + swatch;
+	if (state.Watching) {
+		state.ColorName = Spectator_Word();
+		state.ColorTip = "A spectator takes no colour.";
+		state.ColorStyle.clear();
+	}
 }
 
 

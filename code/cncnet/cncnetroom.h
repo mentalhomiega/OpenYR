@@ -17,6 +17,7 @@
 
 #include "cncnet/ircclient.h"
 #include "playerlimits.h"
+#include "spectators.h"
 
 #include <cstdint>
 #include <functional>
@@ -78,7 +79,7 @@ enum class CnCNetRoomStatus
 
 
 // The side of a player who watches the match; such a player has no start and no team.
-constexpr int CNCNET_SPECTATOR_SIDE = -3;
+constexpr int CNCNET_SPECTATOR_SIDE = LOBBY_SPECTATOR_SIDE;
 
 
 struct CnCNetRoomPlayerType
@@ -174,6 +175,15 @@ class CnCNetRoomClass
 		// The options as they were when the match started; later changes do not touch it.
 		std::map<std::string, std::string> const & Start_Options(void) const { return(StartOptions); }
 		CnCNetRoomPlayerType const * Find_Player(std::string const & name) const;
+
+		// People in the room who play and who watch, and whether the host lets people watch (Options key "Spectators").
+		int Playing_Count(void) const;
+		int Watching_Count(void) const;
+		bool Spectators_On(void) const;
+		// The people the room admits, players and spectators together.
+		int People_Cap(void) const { return(Room_People_Cap(Config.Limits.MaxPlayers, Spectators_On())); }
+		// Host only: whether the players and the computer players the options name make two sides that can fight.
+		std::string Sides_Note(void) const;
 		uint64_t Revision(void) const { return(Changes); }
 
 		// Why a listed player cannot play with this room's build, in plain words; empty when it can.
@@ -312,7 +322,9 @@ class CnCNetRoomClass
 		void Forget_Start(void);
 		void Seat_Waiting(uint64_t now);
 		bool Everyone_On_Host_Build(void) const;
-		bool Wide_Room(void) const { return(Config.Limits.MaxPlayers > MAX_CNCNET_PLAYERS); }
+		// A room whose seats are all taken, or that has a spectator, lets more people in than it has seats.
+		bool Spectator_Room(void) const { return(Spectators_On() && People_Cap() > MAX_CNCNET_PLAYERS && (Playing_Count() >= Config.Limits.MaxPlayers || Watching_Count() > 0)); }
+		bool Wide_Room(void) const { return(Config.Limits.MaxPlayers > MAX_CNCNET_PLAYERS || Spectator_Room()); }
 		void Send_Channel_Limit(void);
 		void Player_Left(std::string const & nick);
 		void Forget_Pending(std::string const & nick);

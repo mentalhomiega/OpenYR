@@ -54,6 +54,8 @@ struct UIScoreState
 	std::string BuiltHeading;
 	std::string ScoreHeading;
 	std::string ContinueCaption;
+	// The people who watched, in words ("Watching: Ann"); empty when nobody did.
+	std::string Watching;
 	std::vector<UIScorePlayer> Players;
 };
 

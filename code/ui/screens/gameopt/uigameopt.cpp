@@ -119,6 +119,7 @@ class UIGameOptionsViewClass : public UIRmlViewClass
 			UIGameOptionsState & state = Data.State;
 			return(model.RegisterArray<std::vector<UIGameOptionsPlayer>>()
 				&& model.Bind("players", &state.Players)
+				&& model.Bind("watchers", &state.Watchers)
 				&& model.Bind("abortcaption", &state.AbortCaption)
 				&& model.Bind("resumecaption", &state.ResumeCaption)
 				&& model.Bind("solo", &state.Solo)

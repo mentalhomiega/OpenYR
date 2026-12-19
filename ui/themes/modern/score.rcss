@@ -298,6 +298,17 @@ body.compact .col-score .bar
 	margin-top: 16dp;
 }
 
+#watching
+{
+	flex: 1 1 0;
+	height: 40dp;
+	line-height: 40dp;
+	padding: 0 12dp;
+	text-align: center;
+	overflow: hidden;
+	color: var(--t-muted, #a99bc9);
+}
+
 body.dlg-score #actions button
 {
 	position: static;

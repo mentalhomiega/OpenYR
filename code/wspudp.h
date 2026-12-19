@@ -45,6 +45,9 @@ constexpr int UDP_TUNNEL_HEADER_SIZE = 4;
 constexpr int UDP_CRC_SIZE = sizeof(unsigned int);
 
 
+// Is OPENYR_LAN_MEET=1 set, so that copies of the game on one PC act as separate LAN machines?
+bool Lan_Copies_Meet(void);
+
 /*
 **	Class to allow access to UDP specific portions of the Winsock interface.
 **

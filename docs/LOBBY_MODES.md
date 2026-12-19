@@ -65,7 +65,7 @@ restart applies the same overlays. The choice is part of the session identity on
 The lobby lists the declared modes in place of its sliders, apart from `MultiplayerOnly` modes, and the options as
 rows of the declared settings pattern (`code/ui/uisettingrows.*`, `ui/setting-rows.rml`) in place of its switches.
 A drop-down is the `CHOICE` row kind. A forced row is greyed and says "Set by <mode>" or "Set by the map" next to it,
-and its tip says the same. A `[RandomSelectors]` entry (`Any Soviets=3,4,5`) adds a name to each row's country list after Random that stands for the listed countries, counted from 0 in the list's order. A match picks one of them for the row when it starts, away from the game's random numbers, and the lobby remembers the name. The room and the LAN lobby list the same selectors after the countries (after Spectator in the room). Choosing one there settles on one of its countries at once, away from the game's random numbers, so the other players see that country; the box keeps showing the selector while that country is the player's own. The map picker lists the maps the mode offers: those whose `GameModes` name it, and the maps
+and its tip says the same. A `[RandomSelectors]` entry (`Any Soviets=3,4,5`) adds a name to each row's country list after Random that stands for the listed countries, counted from 0 in the list's order. A match picks one of them for the row when it starts, away from the game's random numbers, and the lobby remembers the name. The room and the LAN lobby list the same selectors after the countries (after Spectator in the room and the LAN lobby). Choosing one there settles on one of its countries at once, away from the game's random numbers, so the other players see that country; the box keeps showing the selector while that country is the player's own. The map picker lists the maps the mode offers: those whose `GameModes` name it, and the maps
 the list does not name when the mode is in `CustomMapModes`. Choosing a mode the shown map is not in moves the lobby
 to the first map on hand that the mode offers.
 
@@ -149,6 +149,41 @@ start note and cannot accept. A build from before this line does not know it, so
 
 Both machines apply the choice as the game starts: the launch keys for the map set the match options and the multiplayer
 mode, and the map's overlays merge as a skirmish's do. A mode whose `HumanPlayersOnly` is true sets the AI players to 0.
+
+## Spectators
+
+A person can choose Spectator in the skirmish screen, the LAN lobby and the CnCNet room, and then watches the match without
+playing. A spectator takes no start, colour or team, does not count toward the map's starts or the room's seats, and counts as
+a person in the room (up to 16 in a LAN game or CnCNet room). The row says Spectator in words in every list. The match uses the
+`IsSpectator` seat that the spawn file already described: the spectator's house sees the whole map, owns nothing and does not
+decide the result.
+
+The shared rules are in `code/spectators.*`: the 16-person cap, who joins as a player or a watcher, the count of sides that
+can fight, the "Watching:" line and the host's `/spectators on|off` command. A match needs two sides that can fight
+(a computer player is a side, and players of one team are one side); the start note says so when only one is left, but only
+in a room with a spectator in it, so the text of a room without spectators is unchanged.
+
+- Skirmish: Spectator is the last choice in the country list, after the selectors, on the person's row only. The choice is not remembered. The
+  row's start, colour and team are off and the colour button says Spectator. Go! needs two sides among the computer players.
+- CnCNet room: Spectator is side -3 (`CNCNET_SPECTATOR_SIDE`) in the room's player list; no colour, start or team travel with it.
+  A joiner who arrives when every seat is taken becomes a spectator. The host turns spectators off for the room with `/spectators off`,
+  which adds the option `Spectators=0` to the room options and puts spectators back on a side. The channel limit rises to 16 once
+  a room holds a spectator or more than eight seats; the ninth person on needs the same build as the host, as before. At the match the
+  settle step in `cncnetspawn.cpp` gives each spectator a colour after the players, so the spawn file's colours stay unique.
+- LAN lobby: the public player list writes house -3 for a spectator and the private request `R-3,<colour>` asks for it (`Net2_Host_Watch`,
+  `Net2_Host_Set_Watching`). The host sends `S1` or `S0` after the options to say whether spectators are allowed. A spectator keeps a
+  hidden unique colour, because houses are ordered by colour and every machine must order them alike. Seat counts use the players only.
+  Copies of the game on one PC share a serial number, which the host refuses past two copies; `OPENYR_LAN_MEET=1` lifts that for tests.
+- A mod turns spectators off for LAN and CnCNet with `Spectators=no` in `[Lobby]` of `mod.ini`; the host's command is then ignored.
+
+A match whose only people are spectators does not end at the first defeat as the original game does (`MPlayer_Defeated`): it plays
+until one side is left. A match with a person playing ends as before. A spectator cannot share control, vision or chat with a
+player: the house has no team and the chat scope of an observer stays the observers'. A player cannot become a spectator
+during the match. The result screen lists no row for a spectator and names the spectators on a Watching line; the match menu
+lists them under Watching, apart from the players.
+
+Tests: `tests/spectators`, the spectator group of `tests/cncnet/cncnettest.cpp`, `tests/skirmishsetup`, and the autotests
+`cncnet-spectator-*.txt`, `lan-spectator-*.txt` and `skirmish-spectator-win.txt`.
 
 ## Modes the mod cannot play
 

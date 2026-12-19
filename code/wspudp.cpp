@@ -53,8 +53,9 @@
 #include <set>
 
 // OPENYR_LAN_MEET=1 lets copies on one PC list each other's games: a later copy keeps broadcasting to the first copy's
-// port, and a copy drops only the packets from its own port. Tests of a LAN guest use it.
-static bool Lan_Copies_Meet(void)
+// port, and a copy drops only the packets from its own port. Copies on one PC share a serial number, so a host
+// that has this set also lets more than two of them join. Tests of a LAN guest use it.
+bool Lan_Copies_Meet(void)
 {
 	char const * const meet = std::getenv("OPENYR_LAN_MEET");
 	return(meet != nullptr && meet[0] == '1');

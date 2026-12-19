@@ -146,6 +146,9 @@ void DeploymentConfigClass::Read_Mod_INI(INIClass const & ini)
 	if (ini.Is_Present("Missions", "Progress")) {
 		MissionProgress = ini.Get_Bool("Missions", "Progress", true);
 	}
+	if (ini.Is_Present("Lobby", "Spectators")) {
+		LobbySpectators = ini.Get_Bool("Lobby", "Spectators", true);
+	}
 	if (ini.Is_Present("Lobby", "Presets")) {
 		LobbyPresets = ini.Get_Bool("Lobby", "Presets", true);
 	}

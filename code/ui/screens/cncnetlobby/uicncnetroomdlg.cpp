@@ -13,6 +13,8 @@
 
 #include "_rules.h"
 #include "_ui.h"
+#include "_deploymentconfig.h"
+#include "deploymentconfig.h"
 #include "autotest.h"
 #include "ccfile.h"
 #include "cncnet/cncnetgame.h"
@@ -43,6 +45,7 @@
 #include "playercolor.h"
 #include "rules.h"
 #include "sdl/sdlwindow.h"
+#include "spectators.h"
 #include "session.h"
 #include "shellmap.h"
 #include "startspots.h"
@@ -458,6 +461,7 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		std::string Start_Note(CnCNetRoomPlayerType const * self, bool map_ready) const;
 		std::string Force_Block(void) const;
 		bool Seats_Fit(void) const;
+		bool Spectators_Open(void) const { return(Spectators_Allowed(DeploymentConfig.LobbySpectators, SpectatorsHost)); }
 #if defined(_WIN32)
 		std::string Run_Child(CnCNetTunnelBridgeClass & bridge, CnCNetMatchType const & match);
 #endif
@@ -471,6 +475,8 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		uint64_t NextBroadcast = 0;
 		bool AskedSetup = false;
 		bool MapMissing = false;
+		// The host's choice of whether people may watch; a mod's [Lobby] Spectators key overrides it.
+		bool SpectatorsHost = true;
 		std::string ClosedReason;
 		std::string VerifiedRelay;
 		std::chrono::steady_clock::time_point NextRelayLookup;
@@ -707,6 +713,19 @@ void CnCNetRoomServiceClass::Take_Options(std::map<std::string, std::string> con
 /// </summary>
 bool CnCNetRoomServiceClass::Host_Command(char const * text)
 {
+	SpectatorCommandType const watch = Spectator_Command(text, SpectatorsHost);
+	if (watch.Recognised) {
+		if (!TheRoom.Is_Host()) {
+			Note("Only the host can allow or refuse spectators. Now: " + std::string(TheRoom.Spectators_On() ? "on." : "off."));
+			SpectatorsHost = TheRoom.Spectators_On();
+		} else if (DeploymentConfig.LobbySpectators.has_value()) {
+			Note("This mod sets spectators " + std::string(*DeploymentConfig.LobbySpectators ? "on." : "off."));
+		} else {
+			Note(watch.Message);
+			Publish();
+		}
+		return(true);
+	}
 	NetTiming::HostNetworkOptions trial = NetworkOptions;
 	NetTiming::HostCommandResult const result = NetTiming::Apply_Host_Command(text, trial);
 	if (!result.Recognised) {
@@ -747,6 +766,9 @@ void CnCNetRoomServiceClass::Publish(void)
 			TheRoom.Set_Limits(limits);
 		}
 		std::map<std::string, std::string> options = Session_Options();
+		if (!Spectators_Open()) {
+			options[CNCNET_OPTION_SPECTATORS] = "0";
+		}
 		for (auto const & entry : CnCNet_Network_Option_Values(NetworkOptions)) {
 			options[entry.first] = entry.second;
 		}
@@ -818,11 +840,14 @@ void CnCNetRoomServiceClass::Fill_Sides(UINetLobbyState & state, CnCNetRoomPlaye
 	state.Sides.push_back(random);
 	UI_Fill_Multiplay_Sides(state.Sides, self != nullptr ? self->Side : -1, &state.Side);
 	UINetOption watch;
-	watch.Label = "Spectator";
+	watch.Label = Spectator_Word();
 	watch.Value = CNCNET_SPECTATOR_SIDE;
-	if (self != nullptr && self->Side == CNCNET_SPECTATOR_SIDE) {
+	state.Watching = self != nullptr && self->Side == CNCNET_SPECTATOR_SIDE;
+	if (state.Watching) {
 		state.Side = static_cast<int>(state.Sides.size());
 	}
+	// The row stays listed with the choice off, greyed, so the box keeps its places.
+	watch.Disabled = !TheRoom.Spectators_On();
 	state.Sides.push_back(watch);
 	UI_Net_Add_Selectors(state);
 }
@@ -880,7 +905,8 @@ void CnCNetRoomServiceClass::Fill_Players(UINetLobbyState & state, CnCNetRoomPla
 		row.Color = (player.Color >= 0 && player.Color < Room_Color_Count()) ? Room_Color_Text(player.Color) : std::string(PLAIN);
 		if (player.Side == CNCNET_SPECTATOR_SIDE) {
 			row.House = "nodi.pcx";
-			row.Hint = "Spectator";
+			row.Hint = Spectator_Word();
+			row.ColorName.clear();
 		} else if (player.Side >= 0 && player.Side < HouseTypes.Count()) {
 			row.House = HouseTypes[player.Side]->Side == SIDE_GDI ? "gdii.pcx" : "nodi.pcx";
 			row.Hint = HouseTypes[player.Side]->Full_Name();
@@ -889,7 +915,7 @@ void CnCNetRoomServiceClass::Fill_Players(UINetLobbyState & state, CnCNetRoomPla
 			row.Hint = "Random";
 		}
 		if (player.Side == CNCNET_SPECTATOR_SIDE) {
-			row.Detail = "Watching";
+			row.Detail = Spectator_Word();
 		} else if (player.Team >= 0) {
 			row.Detail = std::string(1, static_cast<char>('A' + player.Team));
 		}
@@ -1123,6 +1149,9 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 		std::string const why = Force_Block();
 		return(waiting + (why.empty() ? " Force start goes ahead without them." : " Force start is off: " + why));
 	}
+	if (TheRoom.Watching_Count() > 0 && !TheRoom.Sides_Note().empty()) {
+		return(TheRoom.Sides_Note());
+	}
 	if (Playing_Count() + Session.Options.AIPlayers == 0) {
 		return("Nobody is set to play. Put a player on a side, or add an AI player.");
 	}
@@ -1353,7 +1382,8 @@ void CnCNetRoomServiceClass::Pick_Map(void)
 
 bool CnCNetRoomServiceClass::Seats_Fit(void) const
 {
-	return(Playing_Count() + Session.Options.AIPlayers > 0 && Playing_Count() + Session.Options.AIPlayers <= Map_Player_Limit());
+	return(Playing_Count() + Session.Options.AIPlayers > 0 && Playing_Count() + Session.Options.AIPlayers <= Map_Player_Limit()
+		&& (TheRoom.Watching_Count() == 0 || TheRoom.Sides_Note().empty()));
 }
 
 
@@ -1368,6 +1398,9 @@ std::string CnCNetRoomServiceClass::Force_Block(void) const
 		return(room);
 	}
 	if (!Seats_Fit()) {
+		if (TheRoom.Watching_Count() > 0 && !TheRoom.Sides_Note().empty()) {
+			return(TheRoom.Sides_Note());
+		}
 		return("This map holds " + std::to_string(Map_Player_Limit()) + " players. Remove players or AI players, or add seats.");
 	}
 	return(std::string());

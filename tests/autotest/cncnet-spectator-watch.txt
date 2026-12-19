@@ -1,0 +1,32 @@
+; The spectator who joins cncnet-spectator-host.txt; see that file for how to run the three copies. The spectator picks the room's
+; Spectator choice (the entry after the ten countries, so row 11), gets ready and watches the match.
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 32000
+ui choose Hosty's game
+ui wait 1000
+ui press Join
+ui wait 6000
+ui click side
+ui wait 600
+ui choose side|Spectator
+ui wait 800
+ui text #players
+ui wait 2500
+ui press Accept
+ui wait 3000
+ui text #players
+ui shot spectator-watch-room
+ui wait 110000
+ui text #players
+ui shot spectator-watch-after
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

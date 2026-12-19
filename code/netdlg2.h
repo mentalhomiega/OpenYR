@@ -51,6 +51,14 @@ void Net2Pick_Map(void);
 void Net2_Set_Map(int index);
 void Net2Join_Game(void);
 void Net2Host_Game(void);
+// Whether people may join the match to watch (the host's choice), how many of the roster play, and whether the person at a
+// roster index watches. Net2Take_Spectators keeps what a guest was told.
+bool Net2Spectators_Allowed(void);
+void Net2Take_Spectators(bool allowed);
+int Net2Playing_Count(void);
+// Host only: sets whether the host's own row watches. False when that is not allowed, or when no seat is free to play.
+bool Net2_Host_Watch(bool watching);
+bool Net2Is_Watching(int index);
 // Whether the host can start. With allow_unaccepted the guests who have not pressed Accept do not hold it back (the host's
 // Force start), but one that reported it cannot play (Net2SetAccept status 2) still does.
 bool Net2Can_Start(bool allow_unaccepted = false);

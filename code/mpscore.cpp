@@ -36,6 +36,7 @@
 #include "playerdisplay.h"
 #include "scheme.h"
 #include "scorestage.h"
+#include "spectators.h"
 #include "session.h"
 #include "stats.h"
 #include "surface.h"
@@ -386,6 +387,15 @@ bool MultiScore::Show_Modern(bool won)
 		player.Outcome = player.Winner ? "Winner" : "Defeated";
 		state.Players.push_back(player);
 	}
+
+	std::vector<std::string> watchers;
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass const * const house = Houses[index];
+		if (house != NULL && house->IsHuman && house->IsObserver) {
+			watchers.push_back(Session.Shown_Name(house));
+		}
+	}
+	state.Watching = Watching_Line(watchers);
 
 	// Draws the battlefield again without the banner that announced the end of the match.
 	TacticalMap->Clear_Caption_Text();

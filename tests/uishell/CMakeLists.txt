@@ -61,6 +61,7 @@ opents_add_test(UIShell
         ui/screens/msgbox/uimsgbox.cpp
         ui/screens/netlobby/uinetlobby.cpp
         forcestart.cpp
+        spectators.cpp
         ui/screens/savegame/uisavegame.cpp
         ui/screens/scenario/uiscenario.cpp
         ui/screens/score/uiscore.cpp

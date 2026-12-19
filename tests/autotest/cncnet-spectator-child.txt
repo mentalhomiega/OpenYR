@@ -1,0 +1,11 @@
+; The match that cncnet-spectator-host.txt starts in each copy's child. Every copy opens the in-game menu, whose player list shows the
+; spectator under "Watching" apart from the players, and closes it; the sync log must show the same check values in all three copies.
+; Run: through cncnet-spectator-host.txt (MatchArguments names this file).
+60 hudclick options
+ui waitfor resume 60
+ui wait 1500
+ui text #players
+ui shot spectator-match-menu
+ui click resume
+300 log spectator frame 300
+1500 quit

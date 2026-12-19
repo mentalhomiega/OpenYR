@@ -43,6 +43,9 @@ namespace
 
 std::string Player_Status(HouseClass const & house)
 {
+	if (house.IsObserver) {
+		return("Watching");
+	}
 	if (house.IsDefeated) {
 		return("Defeated");
 	}
@@ -64,10 +67,12 @@ std::string Player_Status(HouseClass const & house)
 void Read_Players(UIGameOptionsState & state)
 {
 	state.Players.clear();
+	state.Watchers.clear();
 	for (int index = 0; index < Houses.Count(); index++) {
 		HouseClass const * const house = Houses[index];
 		if (house != NULL && house->IsHuman) {
-			state.Players.push_back({Session.Shown_Name(house), Player_Status(*house), "background-color: " + UI_Color_CSS(House_Display_RGB(house))});
+			(house->IsObserver ? state.Watchers : state.Players).push_back(
+				{Session.Shown_Name(house), Player_Status(*house), "background-color: " + UI_Color_CSS(House_Display_RGB(house))});
 		}
 	}
 }

@@ -68,6 +68,8 @@ struct UIGameOptionsState
 	std::string ResumeCaption = "Resume Mission";
 
 	std::vector<UIGameOptionsPlayer> Players;
+	// The people who watch the match, listed apart from the players.
+	std::vector<UIGameOptionsPlayer> Watchers;
 
 	int Speed = 0;
 	std::vector<std::string> SpeedNames;
