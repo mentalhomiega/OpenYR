@@ -925,13 +925,14 @@ static void Fill_Choice_Tables(UISkirmishState & state)
 	random.Value = -1;
 	state.Sides.push_back(random);
 	UI_Fill_Multiplay_Sides(state.Sides, -1);
+	Add_Random_Selectors(state.Sides);
+	// Last, so that the places of a mod's selectors stay where they were.
 	UISkirmishOption watch;
 	watch.Label = Spectator_Word();
 	watch.Value = SKIRMISH_WATCH_VALUE;
 	watch.Watch = true;
 	watch.Tip = "Watch the computer players play, with the whole map in view.";
 	state.Sides.push_back(watch);
-	Add_Random_Selectors(state.Sides);
 
 	UI_Color_Pick_Build_Presets(state.Picker);
 	UI_Fill_Stock_Colors(state.Colors, UI_Stock_Color_Count());

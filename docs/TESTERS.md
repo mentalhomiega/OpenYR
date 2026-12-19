@@ -250,6 +250,10 @@ Copy the form below once for your details, and the issue block once per problem.
       computer players can be mixed up to 16.
     - A ninth person can join only while everyone in the room is on the host's build. The CnCNet client's own
       rooms still take 8.
+  - **Watching a match:** choose Spectator as your side in the skirmish screen, the LAN lobby or the CnCNet room.
+    A spectator takes no start, colour or team and does not use up a seat. The whole map is visible, and a match
+    needs two sides that can fight; the start note says when it has only one. The result screen and the match menu
+    list spectators apart from the players. A room's host turns spectators off with `/spectators off`.
   - **Force start:** when everyone has joined but some players have not pressed Accept, the host's Go! reads Force
     start in the CnCNet room and the LAN lobby. It asks first, naming who is not ready, and starts them with the
     side, colour, start and team they have now. It stays off, with the reason beside it, while a player lacks the
