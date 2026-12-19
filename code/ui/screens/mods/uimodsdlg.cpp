@@ -56,6 +56,7 @@ class UIModsEngineServiceClass : public UIModsServiceClass
 		}
 
 		virtual std::vector<ModChoiceType> Found(void) override { return(Found_Mod_Choices(Data_Directory())); }
+		virtual std::vector<ModKindEntryType> Kinds(void) override { return(Mod_Kinds()); }
 		virtual std::vector<ModOfferType> Offers(void) override { return(Mod_Offers()); }
 		virtual bool Open_Page(std::string const & id) override { return(Mod_Open_Page(id)); }
 		virtual std::string Pick_Source(bool folder) override { return(Mod_Pick_Source(folder)); }

@@ -171,6 +171,32 @@ bool Start(content::ModType const & mod, content::PlacesType const & places, std
 }
 
 
+namespace {
+
+// The mod a submod or mission pack goes on: the first mod its Needs names that the lists know.
+content::ModType const * Find_Parent(content::DataType const & first, content::DataType const & second, content::ModType const & mod)
+{
+	for (std::wstring const & need : mod.Needs) {
+		if (content::ModType const * const parent = first.Find_Mod(need)) {
+			return(parent);
+		}
+		if (content::ModType const * const parent = second.Find_Mod(need)) {
+			return(parent);
+		}
+	}
+	return(nullptr);
+}
+
+
+std::string Parent_Folder(content::DataType const & data, content::ModType const & mod)
+{
+	content::ModType const * const parent = Find_Parent(data, data, mod);
+	return((parent != nullptr) ? Wide_To_Ansi(parent->Folder) : std::string());
+}
+
+}
+
+
 /// <summary>
 /// Lists the mods content.ini names, installed or not, in the file's order.
 /// </summary>
@@ -186,6 +212,8 @@ std::vector<ModOfferType> Mod_Offers(void)
 		offer.Description = Wide_To_Utf8(mod.Description);
 		offer.Folder = Wide_To_Ansi(mod.Folder);
 		offer.Note = Offer_Note(mod);
+		offer.Kind = Mod_Kind_From_Text(Wide_To_Utf8(mod.Type));
+		offer.For = Parent_Folder(setup.Data, mod);
 		offer.Installed = status.State != content::StateType::Missing;
 		offer.Update = status.State == content::StateType::UpdateAvailable;
 		offer.CanDownload = !mod.Url.empty();
@@ -430,6 +458,12 @@ ModListViewType Mod_List_View(std::string const & search)
 			entry.Links += (entry.Links.empty() ? "" : ", ") + Wide_To_Utf8(link.Label);
 			entry.HasWebsite = entry.HasWebsite || link.Label == L"Website";
 		}
+		entry.Kind = Mod_Kind_From_Text(Wide_To_Utf8(mod.Type));
+		if (content::ModType const * const parent = Find_Parent(listed, setup.Data, mod)) {
+			entry.For = Wide_To_Ansi(parent->Folder);
+			entry.ForName = Wide_To_Utf8(parent->Name);
+			entry.ForInstalled = Is_Installed(setup.Places, parent->Folder);
+		}
 		entry.Tested = mod.Tested;
 		entry.Installed = status.State != content::StateType::Missing;
 		entry.Update = status.State == content::StateType::UpdateAvailable;
@@ -438,6 +472,46 @@ ModListViewType Mod_List_View(std::string const & search)
 		view.Entries.push_back(entry);
 	}
 	return view;
+}
+
+
+/// <summary>
+/// Gives the kind of each mod content.ini and the mod list (the chosen copy, else the one that came with the game) know.
+/// content.ini comes first, so it wins where both name a folder.
+/// </summary>
+std::vector<ModKindEntryType> Mod_Kinds(void)
+{
+	SetupType const setup = Read_Setup();
+	content::DataType listed;
+	std::string source;
+	if (content::ModListType const * const list = Chosen_List(source)) {
+		listed.Mods = list->Mods;
+	} else {
+		content::ModListType shipped;
+		if (Read_List_File(Game_Folder() + L"\\" + ShippedListName, shipped)) {
+			listed.Mods = shipped.Mods;
+		}
+	}
+
+	std::vector<ModKindEntryType> kinds;
+	auto add = [&kinds](content::DataType const & first, content::DataType const & second) {
+		for (content::ModType const & mod : first.Mods) {
+			ModKindEntryType entry;
+			entry.Folder = Wide_To_Ansi(mod.Folder);
+			bool const seen = std::any_of(kinds.begin(), kinds.end(), [&entry](ModKindEntryType const & other) { return(_stricmp(other.Folder.c_str(), entry.Folder.c_str()) == 0); });
+			if (seen) {
+				continue;
+			}
+			entry.Kind = Mod_Kind_From_Text(Wide_To_Utf8(mod.Type));
+			if (content::ModType const * const parent = Find_Parent(first, second, mod)) {
+				entry.For = Wide_To_Ansi(parent->Folder);
+			}
+			kinds.push_back(entry);
+		}
+	};
+	add(setup.Data, listed);
+	add(listed, setup.Data);
+	return(kinds);
 }
 
 
@@ -710,6 +784,7 @@ bool Mod_Install_Take_Result(ModInstallResultType & result)
 #else
 
 std::vector<ModOfferType> Mod_Offers(void) { return(std::vector<ModOfferType>()); }
+std::vector<ModKindEntryType> Mod_Kinds(void) { return(std::vector<ModKindEntryType>()); }
 void Mod_List_Begin(void) {}
 ModListViewType Mod_List_View(std::string const &) { return(ModListViewType()); }
 bool Mod_List_Open(std::string const &, bool) { return(false); }

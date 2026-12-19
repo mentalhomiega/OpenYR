@@ -41,7 +41,10 @@ needs them.
 | `Terminate_Path(path)` | `gamedirs.h` | Appends the platform separator unless the path is empty or already ends in `\`, `/` or `:`. |
 | `PeerCheck::Judge(here, there, who)` | `peercheck.h` | Compares two players' build, rules, art and AI identities and mods, and returns the coarsest difference with a message for the player. |
 | `PeerCheck::Network_Build(packed, arch)`, `PeerCheck::Describe_Build(build)` | `peercheck.h` | The build number network peers compare (version plus platform), and its text for a player, such as `0.2.0, 64-bit`. Use `Build_Number()` for this build's own. |
-| `Mod_Folder_Own_Name(folder)` | `mods.h` | The last part of a mod folder's path, with a trailing separator ignored. The mod list and the mod signature name a mod this way. |
+| `Mod_Folder_Own_Name(folder)` | `modchoice.h` | The last part of a mod folder's path, with a trailing separator ignored. The mod list and the mod signature name a mod this way, and a submod's `For=` is matched against it. |
+| `Mod_Kind_From_Text(text)`, `Mod_Kind_Word(kind)`, `Mod_Kind_Label(kind)` | `modchoice.h` | The kind of a mod (`total`, `submod`, `missions`, else ordinary): read strictly from `Type=`, written back, and the words the page shows. |
+| `ModChoiceClass::Plan_Toggle(id)`, `Plan_Yuri()`, `Rule_Note(id)`, `Role(mod)`, `Parent_Of(mod)` | `modchoice.h` | The rules of the Mods page (one main game, add-ons bring their game, order, what a change turns off). Put a new rule there, not in the page. |
+| `Mod_Kinds()`, `Apply_Mod_Kinds(data)` | `modinstall.h`, `mods.h` | The kind and parent folder content.ini and the mod list give a mod whose `mod.ini` names none, and how the mods in force take them. |
 | `Data_Directory()`, `User_Directory()` | `gamedirs.h` | The directories as applied. Each is empty or ends in a separator. Write nothing to the data directory. |
 | `User_File_Write_Name`, `Saved_Game_Name`, `Screenshot_Name`, `Replay_Name`, `Music_Folder` | `gamedirs.h` | Where a file the game writes belongs. Do not build these paths by hand. |
 | `Hires_Art_Folder(kind)` | `gamedirs.h` | The user directory's `HiRes/<kind>/` folder, ending in a separator, where converted high-resolution art goes. It is not made. |

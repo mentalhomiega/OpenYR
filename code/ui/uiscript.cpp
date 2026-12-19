@@ -1405,6 +1405,37 @@ bool Step_Updatecheck(Rml::Context *, UIStepType const & step, long long)
 }
 
 
+std::vector<std::filesystem::path> MadeMods;
+
+// "<folder>": copies each mod folder inside <folder>, below the script's folder, into the Mods folder beside the game, so the
+// Mods page can be tried with small made-up mods. "clean" removes the copies again.
+bool Step_Modsmake(Rml::Context *, UIStepType const & step, long long)
+{
+	std::error_code error;
+	for (std::filesystem::path const & made : MadeMods) {
+		std::filesystem::remove_all(made, error);
+	}
+	MadeMods.clear();
+	if (step.Argument == "clean" || step.Argument.empty()) {
+		return(false);
+	}
+
+	std::filesystem::path const source = std::filesystem::absolute(AutoTest_Input_Path(step.Argument), error);
+	std::filesystem::create_directories("Mods", error);
+	for (std::filesystem::directory_entry const & mod : std::filesystem::directory_iterator(source, error)) {
+		if (!mod.is_directory()) {
+			continue;
+		}
+		std::filesystem::path const target = std::filesystem::path("Mods") / mod.path().filename();
+		std::filesystem::remove_all(target, error);
+		std::filesystem::copy(mod.path(), target, std::filesystem::copy_options::recursive, error);
+		MadeMods.push_back(target);
+		DebugString("UISCRIPT made mod %s%s\n", mod.path().filename().string().c_str(), error ? " failed" : "");
+	}
+	return(false);
+}
+
+
 // "<path>": the Mods page's next Install from zip or folder takes this path, below the script's folder, without asking.
 bool Step_Modsource(Rml::Context *, UIStepType const & step, long long)
 {
@@ -1591,6 +1622,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"hudtexts", Step_Hudtexts},
 		{"battleview", Step_Battleview},
 		{"modsource", Step_Modsource},
+		{"modsmake", Step_Modsmake},
 		{"modlist", Step_Modlist},
 		{"moddownloads", Step_Moddownloads},
 		{"moddrop", Step_Moddrop},

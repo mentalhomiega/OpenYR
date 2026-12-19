@@ -11,9 +11,9 @@
 #reveal
 {
 	width: 660dp;
-	height: 424dp;
+	height: 462dp;
 	top: 50%;
-	margin-top: -212dp;
+	margin-top: -231dp;
 }
 
 #content
@@ -31,7 +31,7 @@
 #mods
 {
 	margin-top: 7dp;
-	height: 120dp;
+	height: 140dp;
 }
 
 /* Taller rows than the kit's, to hold a check box. */
@@ -51,9 +51,45 @@
 	tab-index: none;
 }
 
-#mods .item.missing input
+#mods .item.missing input, #mods .item.missing .radio
 {
 	visibility: hidden;
+}
+
+/* The round button of a main game: a ring, filled when the game is chosen. The add-ons have check boxes, so the two
+   kinds differ in shape as well as in the words on the row. */
+#mods .radio
+{
+	flex: 0 0 auto;
+	width: 12dp;
+	height: 12dp;
+	margin: 0 7dp 0 2dp;
+	border: 2dp #70ff00;
+	border-radius: 8dp;
+	background-color: #2b2b2b;
+}
+
+#mods .radio.on
+{
+	background-color: #70ff00;
+}
+
+#mods .item.child
+{
+	padding-left: 24dp;
+}
+
+#mods .item.header
+{
+	padding-left: 3dp;
+	color: #4eb6dc;
+}
+
+#mods .kind, #browselist .kind
+{
+	flex: 0 0 auto;
+	margin-left: 8dp;
+	color: #4eb6dc;
 }
 
 #mods .place
@@ -78,14 +114,23 @@
 
 #about
 {
-	margin-top: 15dp;
-	height: 92dp;
+	margin-top: 10dp;
+	height: 108dp;
 }
 
 #about.browsing
 {
 	margin-top: 8dp;
-	height: 110dp;
+	height: 124dp;
+}
+
+#kindline
+{
+	height: 16dp;
+	line-height: 16dp;
+	white-space: nowrap;
+	overflow: hidden;
+	color: #4eb6dc;
 }
 
 #facts, #verdict
@@ -113,6 +158,17 @@
 #searchlabel
 {
 	margin-right: 6dp;
+}
+
+#typelabel
+{
+	margin: 0 6dp 0 14dp;
+}
+
+#typefilter
+{
+	width: 170dp;
+	height: 22dp;
 }
 
 #search
@@ -159,7 +215,7 @@
 
 #description
 {
-	height: 48dp;
+	height: 36dp;
 	line-height: 16dp;
 	overflow: hidden;
 }

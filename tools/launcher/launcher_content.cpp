@@ -345,6 +345,9 @@ bool Read_Mod(SectionType const & section, DataType & data, std::wstring & error
 	mod.Description = section.Get(L"Description");
 	mod.Folder = section.Get(L"Folder");
 	mod.Needs = Split(section.Get(L"Needs"), L',');
+	mod.Needs.erase(std::remove_if(mod.Needs.begin(), mod.Needs.end(), [&mod](std::wstring const & need) { return Same_Text(need, mod.Id); }), mod.Needs.end());
+	std::wstring const type = Lower(section.Get(L"Type"));
+	mod.Type = (type == L"total" || type == L"submod" || type == L"missions") ? type : std::wstring();
 	mod.Tested = Yes(section.Get(L"Tested"));
 	Parse_Number(section.Get(L"ApproxSize"), mod.ListSize);
 
@@ -819,6 +822,20 @@ bool Safe_List_Id(std::wstring const & id)
 	});
 }
 
+
+// The ids a list entry says it needs: safe ones only, none naming the entry itself, each once, at most four.
+std::vector<std::wstring> Safe_Needs(ModType const & mod)
+{
+	std::vector<std::wstring> needs;
+	for (std::wstring const & need : mod.Needs) {
+		bool const seen = std::any_of(needs.begin(), needs.end(), [&need](std::wstring const & other) { return Same_Text(other, need); });
+		if (Safe_List_Id(need) && !Same_Text(need, mod.Id) && !seen && needs.size() < 4) {
+			needs.push_back(need);
+		}
+	}
+	return needs;
+}
+
 }
 
 
@@ -899,7 +916,7 @@ bool Parse_Mod_List(std::string const & text, ModListType & list, std::wstring &
 		mod.Author = Cap_Text(mod.Author, 60);
 		mod.Version = Cap_Text(mod.Version, 20);
 		mod.Description = Cap_Text(mod.Description, 240);
-		mod.Needs.clear();
+		mod.Needs = Safe_Needs(mod);
 		mod.Links.erase(std::remove_if(mod.Links.begin(), mod.Links.end(), [](LinkType const & link) { return link.Url.size() > 300; }), mod.Links.end());
 		if (mod.ModDbPage.size() > 300) {
 			mod.ModDbPage.clear();
