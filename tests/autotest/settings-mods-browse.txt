@@ -1,0 +1,81 @@
+; Browses the mod list on the Mods page: the list, search, Get, the wait for the download, the offer to install the
+; finished file, and the install. The list is a file and the Downloads folder a temporary one, so nothing is fetched and
+; the player's own Downloads and saved list are left alone. A browser's download is played by moddrop.
+; Run: scripts/run_autotest.ps1 -Script src-agent120/tests/autotest/settings-mods-browse.txt -Build agent120 -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter 'AUTOTEST|MODS|no such|Exception'
+ui waitfor backdrop
+ui wait 2000
+ui modlist mods-browse/list-good.ini
+ui modlist forget
+ui moddownloads temp
+ui press Options
+ui wait 1500
+ui click tab-mods
+ui wait 700
+ui inside browsebtn reveal
+ui click browsebtn
+ui wait 1500
+ui count #browselist .item
+ui text #status
+ui text #facts
+ui text #verdict
+ui inside search reveal
+ui inside bget reveal
+ui inside bsite reveal
+ui inside back reveal
+ui shot mods-browse-list
+ui set search Beta
+ui wait 400
+ui count #browselist .item
+ui text #verdict
+ui set search zzz
+ui wait 400
+ui count #browselist .item
+ui text #description
+ui set search
+ui wait 400
+ui click browse-Alpha
+ui wait 300
+ui text #verdict
+ui click bsite
+ui wait 300
+ui click bget
+ui wait 600
+ui text #status
+ui inside bwait reveal
+ui shot mods-browse-waiting
+ui click bwait
+ui wait 300
+ui text #status
+ui click browse-SampleMod
+ui wait 300
+ui click bget
+ui wait 600
+ui moddrop mods-browse/sample-mod.zip
+ui wait 2000
+ui text #status
+ui moddrop finish
+ui wait 4000
+ui text #status
+ui inside offeryes reveal
+ui inside offerno reveal
+ui shot mods-browse-offer
+ui click offerno
+ui wait 600
+ui text #status
+ui click bget
+ui wait 600
+ui moddrop mods-browse/sample-mod-again.zip
+ui wait 500
+ui moddrop finish
+ui wait 4000
+ui click offeryes
+ui wait 3000
+ui text #status
+ui shot mods-browse-installed
+ui text #browselist .selected
+ui click back
+ui wait 500
+ui inside fromzip reveal
+ui click cancel
+ui wait 1000
+ui quit

@@ -240,6 +240,7 @@ std::vector<PayloadFileType> Package(char const * engine, char const * build, bo
 	add("OpenYRGame.exe", engine);
 	add("OpenYR.exe", "launcher");
 	add("content.ini", "content");
+	add("modlist.ini", "modlist");
 	add("Language.dll", "language");
 	add("LICENSE.md", "licence");
 	add("TESTERS.md", "testers");
@@ -533,6 +534,7 @@ void Test_Install_And_Uninstall(void)
 	Check(Exists(Path_Of(folder, L"LICENSE.md")) && Exists(Path_Of(folder, L"TESTERS.md")), "LICENSE.md and TESTERS.md are installed");
 	Check(Exists(Path_Of(folder, L"CnCNet setup.bat")), "CnCNet setup.bat is installed");
 	Check(Exists(Path_Of(folder, L"content.ini")), "the launcher's content list is installed");
+	Check(Exists(Path_Of(folder, L"modlist.ini")), "the shipped mod list is installed");
 	Check(!Exists(Path_Of(folder, L"Play.bat")) && !Exists(Path_Of(folder, L"README.txt")), "the launchers and README are not installed");
 	Check(!Exists(Path_Of(folder, L"OPENYR-BUILD.txt")), "the build line is read from the package, not installed");
 	Check(Read_Text(Path_Of(folder, L"user\\RA2MD.INI")) == "[Intro]\r\nPlay=no\r\n", "the default settings are installed under user");
@@ -543,7 +545,7 @@ void Test_Install_And_Uninstall(void)
 
 	setup::InstalledType record = setup::Read_Installed(folder);
 	Check(record.Present && record.Build == L"2026-10-14i" && record.Commit == L"abc1234", "the record holds the build and commit");
-	Check(record.Files.size() == 10, "the record lists the nine program files and the uninstaller");
+	Check(record.Files.size() == 11, "the record lists the ten program files and the uninstaller");
 	Check(Exists(Path_Of(folder, L"OpenYR.exe")), "the launcher is installed beside OpenYRGame.exe");
 
 	std::wstring target;
@@ -634,7 +636,7 @@ void Test_Damaged_Record(void)
 	Make_File(Path_Of(folder, L"openyr-install.ini"), record);
 
 	setup::InstalledType const info = setup::Read_Installed(folder);
-	Check(info.Present && info.Files.size() == 9, "the record's eight program files and the uninstaller are still read");
+	Check(info.Present && info.Files.size() == 10, "the record's nine program files and the uninstaller are still read");
 	Check(info.Refused.size() == 6, "and the six damaged lines are set aside");
 
 	Check(Install(folder, files, false, error), "an update over a damaged record succeeds");

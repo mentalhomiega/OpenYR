@@ -10,7 +10,7 @@
 
 #reveal
 {
-	width: 560dp;
+	width: 660dp;
 	height: 424dp;
 	top: 50%;
 	margin-top: -212dp;
@@ -82,6 +82,81 @@
 	height: 92dp;
 }
 
+#about.browsing
+{
+	margin-top: 8dp;
+	height: 110dp;
+}
+
+#facts, #verdict
+{
+	margin-top: 3dp;
+	height: 16dp;
+	line-height: 16dp;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+#links
+{
+	margin-left: 24dp;
+}
+
+#searchrow
+{
+	display: flex;
+	align-items: center;
+	height: 22dp;
+	margin-top: 5dp;
+}
+
+#searchlabel
+{
+	margin-right: 6dp;
+}
+
+#search
+{
+	width: 220dp;
+	height: 21dp;
+	box-sizing: border-box;
+}
+
+#browselist
+{
+	margin-top: 4dp;
+	height: 92dp;
+}
+
+#browselist .item
+{
+	display: flex;
+	align-items: center;
+	height: 20dp;
+	line-height: 18dp;
+	white-space: nowrap;
+}
+
+#browselist .name
+{
+	flex: 1 1 0;
+	overflow: hidden;
+}
+
+#browselist .version
+{
+	flex: 0 0 auto;
+	margin-left: 8dp;
+}
+
+#browselist .note
+{
+	flex: 0 0 auto;
+	width: 120dp;
+	margin: 0 6dp 0 8dp;
+	text-align: right;
+}
+
 #description
 {
 	height: 48dp;
@@ -131,6 +206,18 @@
 #fromfolder
 {
 	width: 136dp;
+}
+
+#browsebtn
+{
+	width: 124dp;
+}
+
+#back
+{
+	margin-left: auto;
+	margin-right: 0;
+	width: 130dp;
 }
 
 #getcontent

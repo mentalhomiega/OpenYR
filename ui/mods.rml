@@ -15,20 +15,39 @@
 </head>
 <body template="dialog" class="settings-backdrop page-mods" data-model="mods">
 	<p id="title">Mods</p>
-	<div id="mods" class="list"><div class="rows">
+	<div id="mods" class="list" data-if="!browsing"><div class="rows">
 		<div class="item" data-for="row : rows" data-attr-id="row.key" data-class-selected="row.id == selected" data-class-missing="row.missing" data-event-click="queue('select', row.id)"><input type="checkbox" data-attr-id="row.key + '-on'" data-attrif-checked="row.on" data-attrif-disabled="row.locked" data-event-click="queue('toggle', row.id)"/><span class="place">{{row.place}}</span><span class="name">{{row.name}}</span><span class="note">{{row.note}}</span></div>
 	</div></div>
-	<div class="group" id="about">
+	<div id="browsepane" data-if="browsing">
+		<div id="searchrow"><span id="searchlabel">Search<span class="colon">:</span></span><input type="text" id="search" maxlength="60" tip="Search the names, authors and descriptions in the list" data-value="search" data-event-change="queue('search', 0, ev.value)"/></div>
+		<div id="browselist" class="list"><div class="rows">
+			<div class="item" data-for="b : browserows" data-attr-id="b.key" data-class-selected="b.id == browseselected" data-event-click="queue('bselect', b.id)"><span class="name">{{b.name}}</span><span class="version">{{b.version}}</span><span class="note">{{b.status}}</span></div>
+		</div></div>
+	</div>
+	<div class="group" id="about" data-class-browsing="browsing">
 		<div class="rule"><span></span><label>Description:</label><span></span></div>
 		<div id="description">{{description}}</div>
-		<div id="folder">{{folder}}</div>
+		<div id="folder" data-if="!browsing">{{folder}}</div>
+		<div id="facts" data-if="browsing">{{browsefacts}}</div>
+		<div id="verdict" data-if="browsing"><span id="tested">{{browsetested}}</span><span id="links">{{browselinks}}</span></div>
 	</div>
 	<p id="status" data-class-problem="problem">{{status}}</p>
-	<div class="install" id="install" data-if="!asking &amp;&amp; !installing">
+	<div class="install" id="install" data-if="!asking &amp;&amp; !installing &amp;&amp; !browsing">
 		<button id="fromzip" class="mid" data-event-click="queue('fromzip')">Install from zip...</button>
 		<button id="fromfolder" class="mid" data-event-click="queue('fromfolder')">Install from folder...</button>
 		<button id="get" class="mid" data-if="canget" data-event-click="queue('get')">{{getcaption}}</button>
+		<button id="browsebtn" class="mid" data-event-click="queue('browse')">Browse mods...</button>
 		<button id="getcontent" class="mid" data-event-click="queue('content')">Game files...</button>
+	</div>
+	<div class="install" id="browsebar" data-if="browsing &amp;&amp; !asking &amp;&amp; !installing &amp;&amp; !offering">
+		<button id="bget" class="mid" data-if="canget" data-event-click="queue('bget')">{{getcaption}}</button>
+		<button id="bsite" class="mid" data-if="canwebsite" data-event-click="queue('bsite')">Website...</button>
+		<button id="bwait" class="mid" data-if="waiting" data-event-click="queue('bwait')">Stop waiting</button>
+		<button id="back" class="mid" data-event-click="queue('back')">Back to my mods</button>
+	</div>
+	<div class="install" id="offerbar" data-if="browsing &amp;&amp; offering &amp;&amp; !asking &amp;&amp; !installing">
+		<button id="offeryes" class="mid primary" data-event-click="queue('offeryes')">Install</button>
+		<button id="offerno" class="mid" data-event-click="queue('offerno')">Not now</button>
 	</div>
 	<div class="install" id="replacing" data-if="asking &amp;&amp; !installing">
 		<button id="replace" class="mid primary" data-event-click="queue('replace')">Replace</button>
@@ -39,9 +58,9 @@
 		<button id="stop" class="mid" data-event-click="queue('stop')">Stop</button>
 	</div>
 	<div id="buttons">
-		<button id="toggle" class="big" data-class-disabled="!cantoggle" data-event-click="queue('toggle', selected)">{{togglecaption}}</button>
-		<button id="up" class="big" data-class-disabled="!canraise" data-event-click="queue('move', -1)">Move Up</button>
-		<button id="down" class="big" data-class-disabled="!canlower" data-event-click="queue('move', 1)">Move Down</button>
+		<button id="toggle" class="big" data-if="!browsing" data-class-disabled="!cantoggle" data-event-click="queue('toggle', selected)">{{togglecaption}}</button>
+		<button id="up" class="big" data-if="!browsing" data-class-disabled="!canraise" data-event-click="queue('move', -1)">Move Up</button>
+		<button id="down" class="big" data-if="!browsing" data-class-disabled="!canlower" data-event-click="queue('move', 1)">Move Down</button>
 		<div class="pair">
 			<button id="ok" class="big primary" data-event-click="queue('ok')">[[TXT_OK]]</button>
 			<button id="cancel" class="big" data-event-click="queue('cancel')">[[TXT_CANCEL]]</button>

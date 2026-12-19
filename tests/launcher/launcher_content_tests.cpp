@@ -18,6 +18,7 @@
 #include "launcher_content.h"
 #include "setup_files.h"
 #include "launcher_core.h"
+#include "launcher_modlist.h"
 #include "launcher_report.h"
 #include "launcher_patch.h"
 #include "launcher_system.h"
@@ -860,6 +861,158 @@ void Test_Shipped_Data(void)
 }
 
 
+std::string List_Text(std::string const & body, int version = 3)
+{
+	return "[List]\nVersion=" + std::to_string(version) + "\n" + body;
+}
+
+
+// The mod list is read as untrusted text: what is unsafe is dropped, and the rest is kept.
+void Test_Mod_List(void)
+{
+	content::ModListType list;
+	std::wstring error;
+	std::string const good =
+		"[Mod.Alpha]\nName=Alpha Mod\nAuthor=A. Author\nVersion=1.2\nFolder=Alpha\nDescription=Does things.\nWebsite=https://example.org/alpha\nModDB=https://www.moddb.com/mods/alpha\nTested=yes\nApproxSize=3145728\n"
+		"[Mod.Beta]\nName=Beta Mod\nFolder=Beta\n";
+	Check(content::Parse_Mod_List(List_Text(good, 7), list, error) && list.Version == 7 && list.Mods.size() == 2, "a good list is read with its version and entries");
+	Check(list.Mods.size() == 2 && list.Mods[0].Tested && !list.Mods[1].Tested && list.Mods[0].ListSize == 3145728 && list.Mods[0].Author == L"A. Author" && list.Mods[0].Links.size() == 2, "tested, size, author and links are read");
+	Check(content::Mod_Page(list.Mods[0]) == L"https://www.moddb.com/mods/alpha" && content::Mod_Page(list.Mods[1]).empty(), "the page is the ModDB link, and an entry may have none");
+
+	Check(!content::Parse_Mod_List(good, list, error) && !error.empty(), "a list with no version line is refused");
+	Check(!content::Parse_Mod_List("[List]\nVersion=0\n" + good, list, error), "version 0 is refused");
+	Check(!content::Parse_Mod_List("[List]\nVersion=abc\n" + good, list, error), "a version that is not a number is refused");
+	Check(!content::Parse_Mod_List("<html>Not found</html>", list, error), "a web page instead of the list is refused");
+	Check(!content::Parse_Mod_List(List_Text(good + std::string(content::ModListMaxBytes, ';')), list, error), "a list over the size cap is refused");
+	Check(!content::Parse_Mod_List(std::string("[List]\nVersion=1\n\0[Mod.A]", 25), list, error), "a list holding a NUL byte is refused");
+	Check(content::Parse_Mod_List(List_Text(""), list, error) && list.Mods.empty(), "a list with no mods is read as empty");
+
+	// Odd ids and folders drop the entry and nothing else.
+	std::string const odd =
+		"[Mod.a b]\nName=Space\nFolder=A\n"
+		"[Mod.a/b]\nName=Slash\nFolder=A\n"
+		"[Mod.." "\\x]\nName=Dots\nFolder=A\n"
+		"[Mod.0123456789012345678901234567890123456789X]\nName=Long\nFolder=A\n"
+		"[Mod.Up]\nName=Up\nFolder=..\\..\\Windows\n"
+		"[Mod.Deep]\nName=Deep\nFolder=a/b\n"
+		"[Mod.Drive]\nName=Drive\nFolder=C:\n"
+		"[Mod.Temp]\nName=Temp\nFolder=openyr-download.tmp\n"
+		"[Mod.NoName]\nFolder=NoName\n"
+		"[Mod.Fine_1-x]\nName=Fine\nFolder=Fine\n";
+	Check(content::Parse_Mod_List(List_Text(odd), list, error) && list.Mods.size() == 1 && list.Mods[0].Id == L"Fine_1-x" && list.Warnings.size() == 9, "entries with unsafe ids or folders are dropped and named in the warnings");
+	Check(content::Parse_Mod_List(List_Text("[Mod.Same]\nName=One\nFolder=A\n[Mod.same]\nName=Two\nFolder=B\n"), list, error) && list.Mods.size() == 1 && list.Mods[0].Name == L"One", "a repeated id is dropped");
+
+	// Links need https; a download needs https, a size and a digest.
+	std::string const digest(64, 'a');
+	std::string const links =
+		"[Mod.Web]\nName=Web\nFolder=Web\nWebsite=http://example.org/\nModDB=javascript:alert(1)\nCommunity=https://example.org/c\n"
+		"[Mod.Plain]\nName=Plain\nFolder=Plain\nDownloadUrl=http://example.org/p.zip\nDownloadSize=10\nDownloadSha256=" + digest + "\n"
+		"[Mod.Local]\nName=Local\nFolder=Local\nDownloadUrl=C:\\Windows\\win.ini\nDownloadSize=10\nDownloadSha256=" + digest + "\n"
+		"[Mod.NoHash]\nName=NoHash\nFolder=NoHash\nDownloadUrl=https://example.org/n.zip\nDownloadSize=10\n"
+		"[Mod.NoSize]\nName=NoSize\nFolder=NoSize\nDownloadUrl=https://example.org/n.zip\nDownloadSha256=" + digest + "\n"
+		"[Mod.Direct]\nName=Direct\nFolder=Direct\nDownloadUrl=https://example.org/d.zip\nDownloadSize=10\nDownloadSha256=" + digest + "\n";
+	Check(content::Parse_Mod_List(List_Text(links), list, error) && list.Mods.size() == 6, "an unusable link or download keeps the entry");
+	Check(list.Mods.size() == 6 && list.Mods[0].Links.size() == 1 && list.Mods[0].Links[0].Label == L"Community" && content::Mod_Page(list.Mods[0]) == L"https://example.org/c", "only https links stay");
+	Check(list.Mods.size() == 6 && list.Mods[1].Url.empty() && list.Mods[2].Url.empty() && list.Mods[3].Url.empty() && list.Mods[4].Url.empty(), "an http, local, unhashed or unsized download is dropped");
+	Check(list.Mods.size() == 6 && list.Mods[5].Url == L"https://example.org/d.zip" && list.Mods[5].Size == 10 && list.Mods[5].Sha256 == digest, "an https download with a size and digest stays");
+
+	// Text length caps and control characters.
+	std::string const long_text = "[Mod.Long]\nName=" + std::string(200, 'n') + "\nAuthor=" + std::string(200, 'a') + "\nDescription=" + std::string(1000, 'd') + "\nFolder=Long\n";
+	Check(content::Parse_Mod_List(List_Text(long_text), list, error) && list.Mods.size() == 1 && list.Mods[0].Name.size() == 60 && list.Mods[0].Author.size() == 60 && list.Mods[0].Description.size() == 240, "names, authors and descriptions are cut to their caps");
+	Check(content::Parse_Mod_List(List_Text("[Mod.Ctl]\nName=Bell\x07Name\nFolder=Ctl\n"), list, error) && list.Mods.size() == 1 && list.Mods[0].Name == L"BellName", "control characters are removed from text");
+
+	std::string many;
+	for (int index = 0; index < 250; index++) {
+		many += "[Mod.M" + std::to_string(index) + "]\nName=M\nFolder=M" + std::to_string(index) + "\n";
+	}
+	Check(content::Parse_Mod_List(List_Text(many), list, error) && list.Mods.size() == content::ModListMaxEntries, "only the first 200 entries are read");
+
+	// A newer version line wins; the first copy wins a tie.
+	Check(content::Newest_List({3, 5, 5}) == 1 && content::Newest_List({4, 2, 4}) == 0 && content::Newest_List({0, 0, 1}) == 2 && content::Newest_List({}) == -1, "the copy with the highest version is chosen, the first on a tie");
+}
+
+
+void Test_Mod_List_Search(void)
+{
+	content::ModType mod;
+	mod.Id = L"Alpha";
+	mod.Name = L"Alpha Mod";
+	mod.Author = L"Jane Doe";
+	mod.Description = L"A big rebalance of the Soviets.";
+	Check(content::Mod_Matches_Search(mod, L"") && content::Mod_Matches_Search(mod, L"   "), "an empty search matches every mod");
+	Check(content::Mod_Matches_Search(mod, L"alpha") && content::Mod_Matches_Search(mod, L"JANE") && content::Mod_Matches_Search(mod, L"soviets"), "a search matches the name, author and description in any case");
+	Check(content::Mod_Matches_Search(mod, L"big soviets") && !content::Mod_Matches_Search(mod, L"big allies"), "every word must match");
+	Check(!content::Mod_Matches_Search(mod, L"zeta"), "a word that is nowhere does not match");
+}
+
+
+void Test_Download_Watch(void)
+{
+	using content::DownloadKindType;
+	Check(content::Classify_Download(L"mod.ZIP") == DownloadKindType::Zip && content::Classify_Download(L"mod.7z") == DownloadKindType::Packed && content::Classify_Download(L"mod.rar") == DownloadKindType::Packed, "zip, 7z and rar files are told apart");
+	Check(content::Classify_Download(L"setup.exe") == DownloadKindType::Installer && content::Classify_Download(L"setup.msi") == DownloadKindType::Installer && content::Classify_Download(L"notes.txt") == DownloadKindType::Ignored, "installers are named and other files ignored");
+	Check(content::Classify_Download(L"mod.zip.crdownload") == DownloadKindType::Partial && content::Classify_Download(L"mod.zip.part") == DownloadKindType::Partial && content::Classify_Download(L"a.tmp") == DownloadKindType::Partial, "a browser's unfinished files are partial");
+
+	fs::path const folder = Fresh("downloads");
+	FILETIME now;
+	GetSystemTimeAsFileTime(&now);
+	std::uint64_t const start = (static_cast<std::uint64_t>(now.dwHighDateTime) << 32) | now.dwLowDateTime;
+	std::uint64_t const minute = 60ull * 10000000;
+
+	// Files from before the watch began do not count.
+	Write(folder / "old.zip", "old");
+	content::DownloadWatchType watch;
+	watch.Begin(folder.wstring(), start + minute);
+	content::FoundDownloadType found;
+	bool active = false;
+	Check(!watch.Poll(10000, found, active) && !watch.Poll(20000, found, active), "a file made before Get was pressed is never offered");
+
+	fs::remove(folder / "old.zip");
+	watch.Begin(folder.wstring(), start - minute);
+	Write(folder / "mod.zip.crdownload", "partial");
+	Check(!watch.Poll(100000, found, active) && active, "an unfinished download is noticed and not offered");
+	fs::remove(folder / "mod.zip.crdownload");
+	Write(folder / "mod.zip", "12345");
+	Write(folder / "empty.zip", "");
+	fs::create_directories(folder / "folder.zip");
+	Write(folder / "notes.txt", "x");
+	watch.Poll(200000, found, active);
+	Check(!watch.Poll(200000 + 1000, found, active), "a file is not offered before its size has stood still");
+	Check(watch.Poll(200000 + 1600, found, active) && fs::path(found.Path).filename() == "mod.zip" && found.Size == 5 && found.Kind == DownloadKindType::Zip && !active, "a file whose size has stood still is offered");
+
+	// A file that grows starts the wait again.
+	Write(folder / "mod.zip", "1234567890");
+	Check(!watch.Poll(300000, found, active) && !watch.Poll(300000 + 1000, found, active), "a growing file waits again");
+	Check(watch.Poll(300000 + 1700, found, active) && found.Size == 10, "and is offered once it stops");
+
+	watch.Dismiss(found.Path);
+	Check(!watch.Poll(400000, found, active), "a file the player turned down is not offered again");
+
+	Write(folder / "other.7z", "7z");
+	watch.Poll(500000, found, active);
+	Check(watch.Poll(500000 + 1600, found, active) && found.Kind == DownloadKindType::Packed, "a packed file is found and named as such");
+	Write(folder / "setup.exe", "MZ");
+	watch.Dismiss(found.Path);
+	watch.Poll(600000, found, active);
+	Check(watch.Poll(600000 + 1600, found, active) && found.Kind == DownloadKindType::Installer, "an installer is found and named as such");
+	fs::remove_all(folder);
+}
+
+// The shipped list parses, names only mods that content.ini knows, and the data file points at an https address.
+void Test_Shipped_Mod_List(void)
+{
+	content::DataType data;
+	content::ModListType list;
+	std::wstring error;
+	Check(content::Parse_Data(Read(SHIPPED_CONTENT_INI), data, error) && launcher::Source_Kind(data.ListUrl) == launcher::SourceType::Https && data.ListUrl.rfind(L"https://", 0) == 0, "content.ini names an https address for the mod list");
+	Check(content::Parse_Mod_List(Read(SHIPPED_MODLIST_INI), list, error) && list.Version > 0 && !list.Mods.empty() && list.Warnings.empty(), "the shipped mod list parses without warnings");
+	bool known = true;
+	for (content::ModType const & mod : list.Mods) {
+		known = known && data.Find_Mod(mod.Id) != nullptr;
+	}
+	Check(known, "the shipped mod list names only mods that content.ini lists");
+}
+
 // A job on a worker thread runs off the calling thread, keeps only its newest progress line, and stops when asked.
 void Test_Worker()
 {
@@ -929,6 +1082,10 @@ int main()
 	Test_Describe();
 	Test_Shipped_Data();
 	Test_Worker();
+	Test_Mod_List();
+	Test_Mod_List_Search();
+	Test_Download_Watch();
+	Test_Shipped_Mod_List();
 
 	if (Failures != 0) {
 		std::printf("%d check(s) failed.\n", Failures);

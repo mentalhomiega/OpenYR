@@ -1552,6 +1552,34 @@ class RecordingModsServiceClass : public UIModsServiceClass
 			return(true);
 		}
 
+		virtual void List_Begin(void) override { ListBegun++; }
+		virtual ModListViewType List(std::string const & search) override
+		{
+			Searches.push_back(search);
+			ModListViewType view = Listed;
+			view.Entries.clear();
+			for (ModListEntryType const & entry : Listed.Entries) {
+				if (search.empty() || entry.Name.find(search) != std::string::npos) {
+					view.Entries.push_back(entry);
+				}
+			}
+			return(view);
+		}
+		virtual bool List_Open(std::string const & id, bool website) override { Opened.push_back(id + (website ? " site" : " page")); return(true); }
+		virtual bool Install_Listed(std::string const & id) override { Installs.push_back("listed " + id); Install.Busy = true; return(true); }
+		virtual void Downloads_Begin(void) override { Watching = true; }
+		virtual void Downloads_End(void) override { Watching = false; }
+		virtual ModDownloadType Downloads_Poll(void) override { return(Watching ? Download : ModDownloadType()); }
+		virtual void Downloads_Dismiss(std::string const & path) override { Dismissed.push_back(path); Download = ModDownloadType(); }
+
+		ModListViewType Listed;
+		ModDownloadType Download;
+		std::vector<std::string> Searches;
+		std::vector<std::string> Opened;
+		std::vector<std::string> Dismissed;
+		bool Watching = false;
+		int ListBegun = 0;
+
 		// Ends the running install with this result.
 		void End_Install(ModInstallResultType const & result) { Install = ModInstallStateType(); Outcome = result; Ended = true; }
 
@@ -1824,6 +1852,121 @@ void Test_Mods_Install(void)
 	Check(!again.State.Installing, "and takes its result");
 }
 
+
+ModListEntryType List_Entry_Fixture(char const * id, char const * name, bool tested, bool installed)
+{
+	ModListEntryType entry;
+	entry.Id = id;
+	entry.Name = name;
+	entry.Author = "A. Author";
+	entry.Version = "2.0";
+	entry.Size = "3.0 MB";
+	entry.Links = "Website, ModDB";
+	entry.Description = std::string(name) + " changes everything.";
+	entry.Tested = tested;
+	entry.Installed = installed;
+	entry.HasPage = true;
+	entry.HasWebsite = true;
+	return(entry);
+}
+
+
+ModDownloadType Download_Fixture(ModDownloadType::KindType kind, char const * name)
+{
+	ModDownloadType download;
+	download.Kind = kind;
+	download.Name = name;
+	download.Path = std::string("D:\\Downloads\\") + name;
+	download.Size = "12.0 MB";
+	return(download);
+}
+
+
+void Test_Mods_Browse(void)
+{
+	RecordingModsServiceClass service;
+	service.Listed.Total = 3;
+	service.Listed.Loading = true;
+	service.Listed.Entries = { List_Entry_Fixture("Alpha", "Alpha Mod", true, false), List_Entry_Fixture("Beta", "Beta Mod", false, true), List_Entry_Fixture("Gamma", "Gamma Mod", false, true) };
+	service.Listed.Entries[2].Update = true;
+	UIModsPresenterClass presenter(service, Mods_Fixture());
+	UIModsState const & state = presenter.State;
+
+	Drive(presenter, "browse");
+	Check(state.Browsing && service.ListBegun == 1 && state.BrowseRows.size() == 3 && state.Status == "Loading the mod list...", "Browse opens the list and says it is loading");
+	Check(state.BrowseRows[0].Status.empty() && state.BrowseRows[1].Status == "Installed" && state.BrowseRows[2].Status == "Update available", "installed mods and updates are named in words");
+	Check(state.BrowseSelected == 0 && state.BrowseTested == "Tested with OpenYR" && state.BrowseLinks == "Links: Website, ModDB" && state.CanGet && state.CanWebsite && state.GetCaption == "Get...", "the first entry is selected with its facts and a Get button");
+	Check(state.BrowseFacts == "By A. Author  |  Version 2.0  |  3.0 MB", "author, version and size show");
+
+	service.Listed.Loading = false;
+	service.Listed.Source = "online list, version 3";
+	service.Listed.Problem = "Could not reach the online list.";
+	for (int frame = 0; frame < 15; frame++) {
+		presenter.Refresh();
+	}
+	Check(state.Status == "Showing the online list, version 3. Could not reach the online list.", "the line under the list names the copy shown and any problem");
+	Drive(presenter, "bselect", 1);
+	Check(state.BrowseSelected == 1 && state.BrowseTested == "Not tested yet" && !state.CanGet && state.Status.find("Could not reach") != std::string::npos, "an installed mod has no Get and a problem with the online copy is shown");
+	Drive(presenter, "bselect", 2);
+	Check(state.CanGet, "a mod with an update can be got");
+
+	Drive(presenter, "search", 0, "Alp");
+	Check(state.BrowseRows.size() == 1 && state.BrowseRows[0].Name == "Alpha Mod" && service.Searches.back() == "Alp", "the search narrows the list");
+	Drive(presenter, "search", 0, "zzz");
+	Check(state.BrowseRows.empty() && state.Description == "No mod matches the search.", "a search with no match says so");
+	Drive(presenter, "search", 0, "");
+
+	Drive(presenter, "bselect", 0);
+	Drive(presenter, "bget");
+	Check(service.Opened == std::vector<std::string>{ "Alpha page" } && state.Waiting && service.Watching && state.Status.find("Waiting for the download") == 0 && service.Installs.empty(), "Get opens the page and waits for the download");
+
+	// Nothing is offered until a finished file shows up.
+	presenter.Refresh();
+	Check(state.Waiting && !state.Offering, "nothing is offered before a file is there");
+	service.Download = Download_Fixture(ModDownloadType::ZIP, "alpha.zip");
+	presenter.Refresh();
+	Check(state.Offering && state.Status == "Found alpha.zip (12.0 MB) in your Downloads folder. Install it?" && service.Installs.empty(), "a finished zip is offered by name and size, and nothing installs by itself");
+	Drive(presenter, "offerno");
+	Check(!state.Offering && state.Waiting && service.Dismissed == std::vector<std::string>{ "D:\\Downloads\\alpha.zip" } && service.Installs.empty(), "Not now leaves the file alone and keeps waiting");
+
+	service.Download = Download_Fixture(ModDownloadType::PACKED, "alpha.7z");
+	presenter.Refresh();
+	Check(!state.Offering && state.Problem && state.Status.find("Install from folder") != std::string::npos && service.Installs.empty(), "a packed file is explained, not installed");
+	service.Download = Download_Fixture(ModDownloadType::INSTALLER, "alpha-setup.exe");
+	presenter.Refresh();
+	Check(!state.Offering && state.Problem && state.Status.find("never runs installers") != std::string::npos && service.Installs.empty(), "an installer is never run");
+
+	service.Download = Download_Fixture(ModDownloadType::ZIP, "alpha2.zip");
+	presenter.Refresh();
+	service.Source.Name = "Alpha Mod";
+	Drive(presenter, "offeryes");
+	Check(service.Installs == std::vector<std::string>{ "D:\\Downloads\\alpha2.zip" } && service.Preferred == "Alpha" && state.Installing && !state.Waiting && !service.Watching, "Install takes the file and looks for the selected mod");
+
+	ModInstallResultType result;
+	result.Name = "Alpha Mod";
+	result.Folder = "Alpha";
+	result.Result = ModInstallResultType::DONE;
+	service.End_Install(result);
+	presenter.Refresh();
+	Check(!state.Installing && state.Browsing, "the install ends and Browse stays open");
+
+	Drive(presenter, "bselect", 0);
+	Drive(presenter, "bget");
+	Drive(presenter, "bwait");
+	Check(!state.Waiting && !service.Watching && state.Status == "Stopped waiting for the download.", "Stop waiting ends the watch");
+	Drive(presenter, "bsite");
+	Check(service.Opened.back() == "Alpha site", "Website opens the website");
+
+	service.Listed.Entries[0].CanDownload = true;
+	Drive(presenter, "search", 0, "");
+	Drive(presenter, "bselect", 0);
+	Check(state.GetCaption == "Download", "an entry with a direct download says Download");
+	Drive(presenter, "bget");
+	Check(service.Installs.back() == "listed Alpha" && state.Installing, "and it starts the download at once");
+
+	Drive(presenter, "back");
+	Check(!state.Browsing && !state.Waiting, "Back returns to the installed mods");
+}
 
 void Test_Sound_Presenter(void)
 {
@@ -5665,7 +5808,7 @@ void Test_Mods_Screen(Rml::Context & context, CountingSystemInterfaceClass & sys
 
 		context.SetDensityIndependentPixelRatio(2.0f);
 		context.Update();
-		Check(reveal != nullptr && reveal->GetBox().GetSize(Rml::BoxArea::Border) == Rml::Vector2f(1120.0f, 848.0f), "the dialog is twice the size at twice the ratio");
+		Check(reveal != nullptr && reveal->GetBox().GetSize(Rml::BoxArea::Border) == Rml::Vector2f(1320.0f, 848.0f), "the dialog is twice the size at twice the ratio");
 		context.SetDensityIndependentPixelRatio(1.0f);
 		context.Update();
 
@@ -9588,6 +9731,7 @@ int main(void)
 	Test_Keyboard_Reset_Notice();
 	Test_Mods_Presenter();
 	Test_Mods_Install();
+	Test_Mods_Browse();
 	Test_Settings_Tabs_Presenter();
 	Test_Settings_Host();
 	Test_Declared_Pages_Presenter();
