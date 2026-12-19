@@ -14,6 +14,7 @@
 <head>
 	<title>Missions</title>
 	<link type="text/template" href="dialog.rml"/>
+	<link type="text/rcss" href="lobbyextras.rcss"/>
 	<link type="text/rcss" href="missionbrowser.rcss"/>
 </head>
 <body class="missionbrowser" template="dialog" data-model="missionbrowser">
@@ -21,7 +22,7 @@
 		<div id="list-column" class="frame">
 			<span class="caption" id="list-caption">Missions</span>
 			<div id="missions" class="list default-list"><div class="rows">
-				<div class="item" data-for="row : rows" data-class-header="row.header" data-class-collapsed="row.collapsed" data-class-padding="row.index < 0" data-class-selected="row.selected" data-class-disabled="row.disabled" data-event-click="queue('rowclick', it_index)" data-event-dblclick="queue('rowplay', it_index)"><span class="name">{{row.text}}</span><span class="status" data-if="row.status != ''">{{row.status}}</span></div>
+				<div class="item" data-for="row : rows" data-class-header="row.header" data-class-collapsed="row.collapsed" data-class-padding="row.index < 0" data-class-selected="row.selected" data-class-disabled="row.disabled" data-event-click="queue('rowclick', it_index)" data-event-dblclick="queue('rowplay', it_index)"><span class="medal" data-if="!row.header" data-class-outline="row.medal == 1" data-class-bronze="row.medal == 2" data-class-silver="row.medal == 3" data-class-gold="row.medal == 4"/><span class="name">{{row.text}}</span><span class="status" data-if="row.status != ''">{{row.status}}</span></div>
 			</div></div>
 		</div>
 		<div id="info-column">
@@ -31,7 +32,7 @@
 					<span class="caption" id="subtitle">{{subtitle}}</span>
 					<span class="caption" id="title">{{title}}</span>
 					<span class="caption" id="mapname" data-if="showids">{{mapname}}</span>
-					<span id="won" data-if="won != ''">{{won}}</span>
+					<div id="won" data-if="won != ''"><span class="medal" data-class-outline="wonmedal == 1" data-class-bronze="wonmedal == 2" data-class-silver="wonmedal == 3" data-class-gold="wonmedal == 4"/><span id="won-text">{{won}}</span></div>
 					<span id="notice" data-if="!playable">{{notice}}</span>
 				</div>
 			</div>

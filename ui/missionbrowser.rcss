@@ -72,7 +72,34 @@ body.missionbrowser #content
 	overflow: hidden;
 }
 
-/* The win in words, at the row's right edge. */
+/* The star of a won mission: bronze, silver or gold for the difficulty, an outline for a win with none on record. Every
+   mission keeps the star's place, so the names line up. The difficulty's name stands with it, so the colour is not the only
+   sign. */
+.medal
+{
+	display: inline-block;
+	flex: 0 0 auto;
+	width: 14dp;
+	height: 14dp;
+	margin: 3dp 6dp 0 0;
+}
+
+.medal.outline
+{
+	decorator: image(starline);
+	image-color: var(--t-muted, #c8c8c8);
+}
+
+.medal.bronze, .medal.silver, .medal.gold
+{
+	decorator: image(star);
+}
+
+.medal.bronze { image-color: #d2691e; }
+.medal.silver { image-color: #c9d0dc; }
+.medal.gold { image-color: #ffc830; }
+
+/* The name of the difficulty, at the row's right edge. */
 #missions .item .status
 {
 	flex: 0 0 auto;
@@ -169,8 +196,8 @@ body.missionbrowser #content
 
 #won
 {
-	display: block;
-	height: 18dp;
+	display: flex;
+	height: 20dp;
 	line-height: 18dp;
 	font-size: var(--font-small);
 }

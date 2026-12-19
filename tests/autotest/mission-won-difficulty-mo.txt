@@ -1,6 +1,6 @@
-; Needs Mental Omega. The mission browser says how each mission was won with the mod's data: the first epilogue won on Hard and then on
-; Easy still says "Won on Hard", the second, recorded with no difficulty, says "Won", and a mission not won says nothing. The same as
-; mission-won-difficulty.txt, on the missions the mod lists first.
+; Needs Mental Omega. The mission browser shows how each mission was won with the mod's data: the first epilogue, won on Hard and then on
+; Easy, keeps its gold star and says "Won on Hard"; the second, recorded with no difficulty, has an outlined star and says "Won"; Allied 1
+; and 3, won on Easy and Normal, have a bronze and a silver star; a mission not won has none.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent125/tests/autotest/mission-won-difficulty-mo.txt -Build agent125 -Menus -MenuStyle Modern -Mods MentalOmega -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST|Mission progress|Exception"
 ui waitfor backdrop
 ui wait 1500
@@ -11,6 +11,8 @@ ui forget
 ui won ALLEND.MAP 2
 ui won ALLEND.MAP 0
 ui won SOVEND.MAP
+ui won AREDDAWN.MAP 0
+ui won AROADTRIP.MAP 1
 ui waitbutton New Campaign 60
 ui press New Campaign
 ui waitfor missions
@@ -19,6 +21,10 @@ ui text #missions .item:nth-child(2)
 ui text #missions .item:nth-child(3)
 ui text #missions .item:nth-child(4)
 ui text #missions .item:nth-child(5)
+ui count #missions .medal.gold
+ui count #missions .medal.silver
+ui count #missions .medal.bronze
+ui count #missions .medal.outline
 ui text #won
 ui shot mission-won-difficulty
 ui click back

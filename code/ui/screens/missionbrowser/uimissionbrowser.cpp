@@ -86,17 +86,42 @@ int UI_Mission_Browser_First_Playable(UIMissionBrowserState const & state)
 }
 
 
+namespace
+{
+
+// The difficulty a mission was won on, or null when the win has none on record or the list no longer holds it.
+UIChoice const * Won_Difficulty(UIMissionBrowserState const & state, UIBrowserMission const & mission)
+{
+	for (UIChoice const & difficulty : state.Difficulties) {
+		if (difficulty.Value == mission.WonLevel) {
+			return(&difficulty);
+		}
+	}
+	return(nullptr);
+}
+
+}
+
+
 std::string UI_Mission_Browser_Won_Text(UIMissionBrowserState const & state, UIBrowserMission const & mission)
 {
 	if (!state.ShowProgress || !mission.Completed) {
 		return(std::string());
 	}
-	for (UIChoice const & difficulty : state.Difficulties) {
-		if (difficulty.Value == mission.WonLevel) {
-			return("Won on " + difficulty.Label);
-		}
+	UIChoice const * const difficulty = Won_Difficulty(state, mission);
+	return(difficulty == nullptr ? std::string("Won") : "Won on " + difficulty->Label);
+}
+
+
+UIMedalType UI_Mission_Browser_Medal(UIMissionBrowserState const & state, UIBrowserMission const & mission)
+{
+	if (!state.ShowProgress || !mission.Completed) {
+		return(UI_MEDAL_NONE);
 	}
-	return("Won");
+	if (Won_Difficulty(state, mission) == nullptr) {
+		return(UI_MEDAL_OUTLINE);
+	}
+	return(mission.WonLevel <= 0 ? UI_MEDAL_BRONZE : mission.WonLevel == 1 ? UI_MEDAL_SILVER : UI_MEDAL_GOLD);
 }
 
 
@@ -295,7 +320,11 @@ void UI_Mission_Browser_Layout(UIMissionBrowserState & state)
 			row.Selected = (index == state.Selected);
 			row.Disabled = !mission.Playable;
 			row.Text = mission.Title + (mission.Playable ? std::string() : std::string("  (cannot start)"));
-			row.Status = UI_Mission_Browser_Won_Text(state, mission);
+			row.Medal = UI_Mission_Browser_Medal(state, mission);
+			if (row.Medal != UI_MEDAL_NONE) {
+				UIChoice const * const difficulty = Won_Difficulty(state, mission);
+				row.Status = difficulty == nullptr ? std::string("Won") : difficulty->Label;
+			}
 			state.Rows.push_back(row);
 		}
 	}
@@ -382,6 +411,7 @@ void UIMissionBrowserPresenterClass::Select(int index)
 	State.Playable = mission.Playable;
 	State.Notice = mission.Playable ? std::string() : mission.Reason;
 	State.Won = UI_Mission_Browser_Won_Text(State, mission);
+	State.WonMedal = UI_Mission_Browser_Medal(State, mission);
 	Service.Show_Mission(State, index);
 	if (!mission.Description.empty()) {
 		State.Briefing = mission.Description;
