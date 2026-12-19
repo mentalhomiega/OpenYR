@@ -3,7 +3,8 @@
 ; and ends when one computer player is left.
 ; Expected: the person's colour button reads Spectator and the start and team boxes are disabled; at frame 300 the person's house has no units and no start; the match is still running after Alliance (frame 400) and Russians (frame 600)
 ; fall; it ends after YuriCountry falls at frame 900, with British the last side left. The person's loss carries on to the score screen (continuelose), which reads "Match over", lists no row for the person and names the person on its Watching line (the picture is score.tga). The run ends at -Seconds.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/skirmish-spectator-win.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 100 -Settings "[Skirmish]`nMap=XMP22S8.MAP" -Filter "AUTOTEST (game over|score|text|disabled)|Exception"
+; Regress: uncut the match ends after the last step.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent28 -Script src-agent28/tests/autotest/skirmish-spectator-win.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Uncapped -Seconds 60 -Settings "[Skirmish]`nMap=XMP22S8.MAP" -Filter "AUTOTEST (game over|score|text|disabled)|Exception"
 ui waitfor backdrop
 ui waitbutton Single Player 60
 ui press Single Player

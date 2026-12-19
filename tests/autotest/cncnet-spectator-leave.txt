@@ -1,5 +1,6 @@
 ; A spectator who joins cncnet-spectator-host.txt, picks Spectator and then leaves the room before the match, so the match starts
 ; with two players. Run it in place of cncnet-spectator-watch.txt; the host's "#players" then lists two people.
+; Manual: needs the matching host script in a second copy of the game.
 ui waitfor backdrop
 ui wait 2000
 ui press Multiplayer

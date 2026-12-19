@@ -1,4 +1,5 @@
 ; The player who joins cncnet-spectator-host.txt; see that file for how to run the three copies.
+; Manual: needs the matching host script in a second copy of the game.
 ui waitfor backdrop
 ui wait 2000
 ui press Multiplayer

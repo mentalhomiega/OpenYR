@@ -1,5 +1,6 @@
 ; A spectator who joins lan-spectator-host.txt, picks Spectator and then leaves the game before it starts, so the match starts with two
 ; players. Run it in place of lan-spectator-watch.txt; the host's "#players" then lists two people.
+; Manual: needs the matching host script in a second copy of the game.
 ui waitfor backdrop
 ui waitbutton Multiplayer 60
 ui press Multiplayer

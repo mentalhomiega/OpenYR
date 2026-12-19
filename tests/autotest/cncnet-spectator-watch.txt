@@ -1,5 +1,6 @@
 ; The spectator who joins cncnet-spectator-host.txt; see that file for how to run the three copies. The spectator picks the room's
 ; Spectator choice (the entry after the ten countries, so row 11), gets ready and watches the match.
+; Manual: needs the matching host script in a second copy of the game.
 ui waitfor backdrop
 ui wait 2000
 ui press Multiplayer

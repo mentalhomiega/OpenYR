@@ -1,5 +1,6 @@
 ; The spectator who joins lan-spectator-host.txt; see that file for how to run the two copies. Chooses Hosty's game (the list can show it late, so it tries three times), joins, picks the Spectator
 ; choice (the entry after the countries) and accepts.
+; Manual: needs the matching host script in a second copy of the game.
 ui waitfor backdrop
 ui waitbutton Multiplayer 60
 ui press Multiplayer
