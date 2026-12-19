@@ -98,6 +98,18 @@ struct UIBrowserGroup
 /// <summary>
 // One line of the list: a group header or a mission. Each line is one element of the list.
 /// </summary>
+// The star a won mission carries: bronze, silver and gold for the first, second and third difficulty, and an outline for a win
+// with no difficulty on record.
+enum UIMedalType
+{
+	UI_MEDAL_NONE,
+	UI_MEDAL_OUTLINE,
+	UI_MEDAL_BRONZE,
+	UI_MEDAL_SILVER,
+	UI_MEDAL_GOLD
+};
+
+
 struct UIBrowserRow
 {
 	bool Header = false;
@@ -113,7 +125,10 @@ struct UIBrowserRow
 	// The text, which carries the open or closed state of a header and the reason a mission is greyed out.
 	std::string Text;
 
-	// For a won mission, what it was won on in words ("Won on Hard"); empty for any other line.
+	// The star of a won mission; UI_MEDAL_NONE for any other line.
+	int Medal = UI_MEDAL_NONE;
+
+	// For a won mission, the name of the difficulty it was won on, or "Won" with none on record; empty for any other line.
 	std::string Status;
 };
 
@@ -147,6 +162,9 @@ struct UIMissionBrowserState
 
 	// The selected mission's win in words ("Won on Hard"); empty for a mission not won or while progress is not shown.
 	std::string Won;
+
+	// The selected mission's star, a UIMedalType.
+	int WonMedal = UI_MEDAL_NONE;
 
 	// Whether a group's header counts the missions won (the Mission progress setting).
 	bool ShowProgress = false;
@@ -216,6 +234,9 @@ void UI_Mission_Browser_Layout(UIMissionBrowserState & state);
 // included), or "Won" when no level is on record. Empty for a mission not won, or when the state does not show progress.
 /// </summary>
 std::string UI_Mission_Browser_Won_Text(UIMissionBrowserState const & state, UIBrowserMission const & mission);
+
+// The star a mission carries, under the same conditions as its win in words.
+UIMedalType UI_Mission_Browser_Medal(UIMissionBrowserState const & state, UIBrowserMission const & mission);
 
 /// <summary>
 // Returns the title a group header shows.

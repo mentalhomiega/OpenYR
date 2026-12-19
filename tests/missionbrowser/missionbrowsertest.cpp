@@ -282,6 +282,13 @@ void Test_Won_Text(void)
 	Check(UI_Mission_Browser_Won_Text(state, state.Missions[3]) == "Won on Easy", "a mission won on Easy says so");
 	Check(UI_Mission_Browser_Won_Text(state, state.Missions[1]) == "Won", "a win with no difficulty on record is just won");
 	Check(UI_Mission_Browser_Won_Text(state, state.Missions[2]).empty(), "a mission not won says nothing");
+	Check(UI_Mission_Browser_Medal(state, state.Missions[0]) == UI_MEDAL_GOLD, "a win on Hard carries a gold star");
+	Check(UI_Mission_Browser_Medal(state, state.Missions[3]) == UI_MEDAL_BRONZE, "a win on Easy carries a bronze star");
+	Check(UI_Mission_Browser_Medal(state, state.Missions[1]) == UI_MEDAL_OUTLINE, "a win with no difficulty on record carries an outline");
+	Check(UI_Mission_Browser_Medal(state, state.Missions[2]) == UI_MEDAL_NONE, "a mission not won carries no star");
+	state.Missions[3].WonLevel = 1;
+	Check(UI_Mission_Browser_Medal(state, state.Missions[3]) == UI_MEDAL_SILVER, "a win on Normal carries a silver star");
+	state.Missions[3].WonLevel = 0;
 
 	state.Difficulties = { UIChoice{0, "Cadet"}, UIChoice{1, "Officer"}, UIChoice{2, "General"} };
 	Check(UI_Mission_Browser_Won_Text(state, state.Missions[0]) == "Won on General", "a mod's own difficulty names are used");
@@ -292,10 +299,10 @@ void Test_Won_Text(void)
 	bool status_row = false;
 	for (UIBrowserRow const & row : state.Rows) {
 		if (!row.Header && row.Index == 3) {
-			status_row = (row.Status == "Won on Cadet");
+			status_row = (row.Status == "Cadet" && row.Medal == UI_MEDAL_BRONZE);
 		}
 	}
-	Check(status_row, "the row of a won mission carries its status");
+	Check(status_row, "the row of a won mission carries its star and difficulty");
 
 	FakeServiceClass service;
 	UIMissionBrowserPresenterClass presenter(service, state);
@@ -304,7 +311,8 @@ void Test_Won_Text(void)
 		"the details show the selected mission's win");
 
 	state.ShowProgress = false;
-	Check(UI_Mission_Browser_Won_Text(state, state.Missions[0]).empty(), "nothing is said when the mission progress setting is off");
+	Check(UI_Mission_Browser_Won_Text(state, state.Missions[0]).empty() && UI_Mission_Browser_Medal(state, state.Missions[0]) == UI_MEDAL_NONE,
+		"nothing is shown when the mission progress setting is off");
 }
 
 

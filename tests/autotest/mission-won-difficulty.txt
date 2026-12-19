@@ -1,4 +1,4 @@
-; The mission browser says how each mission was won: "Won on Hard" on the row and in the details, in words. A mission won on Hard and then
+; The mission browser shows how each mission was won: a gold star and "Hard" on the row and "Won on Hard" in the details. A mission won on Hard and then
 ; on Easy still says Hard; a mission recorded with no difficulty (a file from before) says just "Won"; a mission not won says nothing.
 ; The script clears the record, wins ALL01UMD.MAP on Hard then on Easy and SOV01UMD.MAP with no level as a game would, and reads the rows
 ; and the details line. The log should show "Won on Hard" for the first mission, "Won" for the second and nothing for the rest.
@@ -20,6 +20,8 @@ ui text #missions .item:nth-child(2)
 ui text #missions .item:nth-child(3)
 ui text #missions .item:nth-child(4)
 ui text #missions .item:nth-child(5)
+ui count #missions .medal.gold
+ui count #missions .medal.outline
 ui text #won
 ui shot mission-won-difficulty
 ui click back

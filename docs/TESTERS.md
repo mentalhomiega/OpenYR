@@ -262,8 +262,9 @@ Copy the form below once for your details, and the issue block once per problem.
     start in the CnCNet room and the LAN lobby. It asks first, naming who is not ready, and starts them with the
     side, colour, start and team they have now. It stays off, with the reason beside it, while a player lacks the
     map or files, is on another build, or is still joining. Auto-start still waits for everyone.
-  - **Mission list:** a won mission says how it was won in words, such as "Won on Hard", on its row and under its
-    title. Winning it again on an easier difficulty keeps Hard. Missions you won in an earlier build read "Won".
+  - **Mission list:** a won mission has a star: bronze for Easy, silver for Normal and gold for Hard, with the
+    difficulty's name at the end of the row. Winning it again on an easier difficulty keeps the better star. Missions
+    you won in an earlier build have an outlined star and read "Won".
   - **Statistics:** the main menu has a Statistics page, for this PC only, that shows games, wins and time for
     skirmish, LAN and online games and campaign missions, your favourite country, your best score, what you
     destroyed and lost, and your last ten matches. A mod has its own figures. A match counts when it finishes or
