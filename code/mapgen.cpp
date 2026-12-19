@@ -3020,7 +3020,8 @@ bool Generate_Starting_Points(void)
 
 		Cell c(0,0);
 
-		if (regions->Count() > 0) {
+		// Big maps take every other candidate from the whole map, as their large regions can all lie at one side.
+		if (regions->Count() > 0 && !(big && (attempts & 1) != 0)) {
 			c = MapRegionClass::Pick_Random_Clear_Cell_In_Zone(zone, (*regions)[Pick_Random_UInt(0, regions->Count() - 1)]);
 		} else {
 			c = MapRegionClass::Pick_Random_Clear_Map_Cell();
@@ -3077,7 +3078,8 @@ bool Generate_Starting_Points(void)
 /// Chooses a well spread out subset of the candidate cells.
 /// This routine is used to place the things that must not end up bunched together -- the
 /// player start points and the tiberium fields. Cells in different regions are reckoned
-/// further apart than they really are, so the picks favor separate pieces of ground.
+/// further apart than they really are, so the picks favor separate pieces of ground. A map
+/// for more than 8 players goes by the real distance, which keeps two starts from sharing a base.
 /// </summary>
 /// <param name="cells">The candidate cells to choose from.</param>
 /// <returns>Returns with a newly allocated list of the cells chosen. The caller owns it.</returns>
@@ -3085,6 +3087,7 @@ DynamicVectorClass<Cell> * Pick_Spread_Cells(DynamicVectorClass<Cell> & cells)
 {
 	double max_distance = -1.0;
 	int max_cell_index = -1;
+	double const region_bonus = RandomMapGen.SeedData.NumPlayers > DEFAULT_START_WAYPOINTS ? 0.0 : 20.0;
 	double layout_fraction = (double)RandomMapGen.SeedData.TiberiumLayout / 100.0;
 	int target_count = (int)(layout_fraction * 10.0 + (double)(RandomMapGen.SeedData.NumPlayers + 3));
 
@@ -3109,7 +3112,7 @@ DynamicVectorClass<Cell> * Pick_Spread_Cells(DynamicVectorClass<Cell> & cells)
 					int dy = c1y - c2.Y;
 					int region2 = MapRegionClass::CellData::Get_Region(c2);
 
-					double score = Sim_Sqrt((double)(dy * dy + dx * dx)) + (double)(region2 != region1 ? 20 : 0);
+					double score = Sim_Sqrt((double)(dy * dy + dx * dx)) + (region2 != region1 ? region_bonus : 0.0);
 
 					/*
 					 * The check against zero here is always true; the inner cursor
@@ -3148,7 +3151,7 @@ DynamicVectorClass<Cell> * Pick_Spread_Cells(DynamicVectorClass<Cell> & cells)
 				int dy = c1.Y - c2.Y;
 				int region2 = MapRegionClass::CellData::Get_Region(c2);
 
-				double score = Sim_Sqrt((double)(dy * dy + dx * dx)) + (double)(region2 != region1 ? 20 : 0);
+				double score = Sim_Sqrt((double)(dy * dy + dx * dx)) + (region2 != region1 ? region_bonus : 0.0);
 				if (score < min_score) {
 					min_score = score;
 				}
@@ -9599,9 +9602,13 @@ void MapGeneratorClass::Generate_Rural_Buildings(const Cell & cell)
 		"CA0021"
 	};
 
+	// Names in a row that the rules do not define before the settlement is left as it is.
+	constexpr int MAX_UNKNOWN_NAMES = 1000;
+
 	int count = Pick_Random_UInt(8, 12);
 	int tries = 0;
 	int placed = 0;
+	int unknown = 0;
 
 	int height = Map[cell].Height;
 
@@ -9625,7 +9632,12 @@ void MapGeneratorClass::Generate_Rural_Buildings(const Cell & cell)
 			}
 			int name_index = Pick_Random_UInt(min_building, max_building);
 			BuildingTypeClass * btype = Find_Type<BuildingTypeClass>(BuildingTypes, names[name_index]);
-			if (btype != NULL) {
+			if (btype == NULL) {
+				if (++unknown >= MAX_UNKNOWN_NAMES) {
+					break;
+				}
+			} else {
+				unknown = 0;
 				BuildingClass * building = new BuildingClass(btype, neutral);
 
 				int tries_here = 0;
