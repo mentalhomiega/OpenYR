@@ -1,6 +1,6 @@
 # OpenYR play-test notes
 
-**Beta 36.4 (experimental)** (`OpenYR-beta36.4`), 18 December 2026
+**Beta 36.4** (`OpenYR-beta36.4`), 18 December 2026
 
 OpenYR is an open-source rebuild of the Red Alert 2: Yuri's Revenge engine. This build is the
 "modern" one: Yuri's Revenge as you know it, with a higher framerate, map zoom, new menus and
@@ -255,7 +255,6 @@ Copy the form below once for your details, and the issue block once per problem.
     super weapon, unit and computer player tools.
   - **Computer players:** naval transports no longer lead a landing team, as in the original game.
 - **New in 36.4:**
-  - This build is experimental: the full regression run is still going, so tell us about anything that looks off.
   - Every player in a match needs 36.4; it does not play with 36.3.
   - **Multiplayer:**
     - Hosts see Mental Omega's own maps again, also when the mod folder was copied in as downloaded.
