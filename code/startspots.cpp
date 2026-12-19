@@ -56,9 +56,9 @@ int Pick_Start_Candidate(std::vector<StartCandidate> const & candidates, std::ve
 }
 
 
-LanSeatCounts Lan_Seat_Counts(int numbered_starts, int extra_asked, int rules_players, int people, bool humans_only)
+SeatCounts Seat_Counts(int numbered_starts, int extra_asked, int rules_players, int people, bool humans_only)
 {
-	LanSeatCounts counts;
+	SeatCounts counts;
 	int const limit = std::clamp(rules_players, 1, static_cast<int>(MAX_MATCH_HOUSES));
 	int const starts = numbered_starts >= 0 ? numbered_starts : DEFAULT_START_WAYPOINTS;
 

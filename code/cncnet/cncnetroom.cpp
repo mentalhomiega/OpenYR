@@ -30,6 +30,9 @@ char const * const REQUEST = "OYRREQ";
 char const * const READY = "OYRREADY";
 char const * const REFUSE = "OYRREFUSE";
 char const * const START = "OYRSTART";
+// The pieces of a roster or a start message too long for one line; see CnCNet_Split_Room_Text.
+char const * const PLAYER_PIECE = "OYRPLAYERP";
+char const * const START_PIECE = "OYRSTARTP";
 // START carries this digest of the host's options so a guest holding stale ones refuses the start.
 char const * const OPTIONS_DIGEST_KEY = "OptDigest";
 
@@ -143,6 +146,7 @@ void CnCNetRoomClass::Apply(IRCEventType const & event, uint64_t now)
 	if (CurrentStatus == CnCNetRoomStatus::CLOSED) {
 		return;
 	}
+	Now = now;
 	bool const here = CnCNetLobbyClass::Same_Nick(event.Channel, Config.Channel);
 	bool const own = CnCNetLobbyClass::Same_Nick(event.Nick, Config.OwnNick);
 
@@ -180,6 +184,7 @@ void CnCNetRoomClass::Apply(IRCEventType const & event, uint64_t now)
 		default:
 			break;
 	}
+	Seat_Waiting(now);
 }
 
 
@@ -192,8 +197,9 @@ void CnCNetRoomClass::Apply_Joined(IRCEventType const & event, bool here, bool o
 		JoinedAt = now;
 		if (IsHost) {
 			CurrentStatus = CnCNetRoomStatus::IN_ROOM;
+			ChannelLimit = Config.Limits.MaxPlayers;
 			Outgoing.push_back({CnCNetRoomSendKind::MODE, Config.Channel, std::string(),
-				std::string(), std::string(), {"+klnNs", Config.Key, std::to_string(Config.Limits.MaxPlayers)}});
+				std::string(), std::string(), {"+klnNs", Config.Key, std::to_string(ChannelLimit)}});
 		} else {
 			CurrentStatus = CnCNetRoomStatus::WAITING_HOST;
 			Send_CTCP(HELLO, std::to_string(CNCNET_ROOM_PROTOCOL) + ";" + Escape(Config.Build));
@@ -250,6 +256,11 @@ void CnCNetRoomClass::Apply_Nick_Changed(IRCEventType const & event, bool own)
 	for (PendingType & pending : Pending) {
 		if (CnCNetLobbyClass::Same_Nick(pending.Nick, event.Nick)) {
 			pending.Nick = event.Text;
+		}
+	}
+	for (WaitingType & waiting : Waiting) {
+		if (CnCNetLobbyClass::Same_Nick(waiting.Player.Name, event.Nick)) {
+			waiting.Player.Name = event.Text;
 		}
 	}
 	if (CnCNetRoomPlayerType * player = Player(event.Nick)) {
@@ -314,6 +325,18 @@ void CnCNetRoomClass::Host_Hello(IRCEventType const & event)
 	player.Name = event.Nick;
 	player.OpenYR = true;
 	player.Build = build;
+	if (static_cast<int>(PlayerList.size()) >= MAX_CNCNET_PLAYERS && Wide_Room()) {
+		// A joiner past the eighth was not seated at its join, since only its hello tells whether it runs our build.
+		if (player.Build != Config.Build) {
+			Refuse(player.Name, "A room of more than " + std::to_string(MAX_CNCNET_PLAYERS) + " players needs everyone on the host's OpenYR build.");
+		} else if (Is_Banned(player.Name) || IsLocked || CurrentStatus == CnCNetRoomStatus::STARTING) {
+			Admit(player);
+		} else if (std::none_of(Waiting.begin(), Waiting.end(), [&](WaitingType const & waiting) { return(CnCNetLobbyClass::Same_Nick(waiting.Player.Name, event.Nick)); })) {
+			Waiting.push_back({player, Now});
+			Seat_Waiting(Now);
+		}
+		return;
+	}
 	Admit(player);
 }
 
@@ -350,10 +373,14 @@ void CnCNetRoomClass::Guest_Message(IRCEventType const & event)
 		Guest_Options(event);
 	} else if (event.Command == PLAYERS) {
 		Guest_Players(event);
+	} else if (event.Command == PLAYER_PIECE) {
+		Guest_Player_Piece(event);
 	} else if (event.Command == REFUSE) {
 		Guest_Refuse(event);
 	} else if (event.Command == START && CurrentStatus == CnCNetRoomStatus::IN_ROOM) {
-		Guest_Start(event);
+		Guest_Start(event.Text);
+	} else if (event.Command == START_PIECE && CurrentStatus == CnCNetRoomStatus::IN_ROOM) {
+		Guest_Start_Piece(event);
 	}
 }
 
@@ -375,6 +402,25 @@ void CnCNetRoomClass::Guest_Players(IRCEventType const & event)
 }
 
 
+void CnCNetRoomClass::Guest_Player_Piece(IRCEventType const & event)
+{
+	std::string text;
+	if (PlayerPieces.Add(event.Text, '|', text)) {
+		PlayerList = Decode_Players(text);
+		Changed();
+	}
+}
+
+
+void CnCNetRoomClass::Guest_Start_Piece(IRCEventType const & event)
+{
+	std::string text;
+	if (StartPieces.Add(event.Text, ';', text)) {
+		Guest_Start(text);
+	}
+}
+
+
 void CnCNetRoomClass::Guest_Refuse(IRCEventType const & event)
 {
 	std::size_t const split = event.Text.find(';');
@@ -385,14 +431,14 @@ void CnCNetRoomClass::Guest_Refuse(IRCEventType const & event)
 }
 
 
-void CnCNetRoomClass::Guest_Start(IRCEventType const & event)
+void CnCNetRoomClass::Guest_Start(std::string const & text)
 {
 	CnCNetRoomPlayerType const * self = Find_Player(Config.OwnNick);
-	if (self == nullptr || !self->Ready || !CnCNetLobbyClass::Same_Nick(event.Nick, Config.HostNick) || Build_Differs_From_Host()
+	if (self == nullptr || !self->Ready || Build_Differs_From_Host()
 			|| (Config.Options_Playable && !Config.Options_Playable(OptionList))) {
 		return;
 	}
-	std::map<std::string, std::string> info = Decode_Map(event.Text);
+	std::map<std::string, std::string> info = Decode_Map(text);
 	// A START without a digest comes from an older build and is taken as before.
 	auto const digest = info.find(OPTIONS_DIGEST_KEY);
 	if (digest != info.end()) {
@@ -420,6 +466,7 @@ void CnCNetRoomClass::Guest_Start(IRCEventType const & event)
 void CnCNetRoomClass::Player_Left(std::string const & nick)
 {
 	Forget_Pending(nick);
+	std::erase_if(Waiting, [&](WaitingType const & waiting) { return(CnCNetLobbyClass::Same_Nick(waiting.Player.Name, nick)); });
 	if (!IsHost && CnCNetLobbyClass::Same_Nick(nick, Config.HostNick)) {
 		Close("The host left the room.");
 		return;
@@ -438,6 +485,7 @@ void CnCNetRoomClass::Player_Left(std::string const & nick)
 
 void CnCNetRoomClass::Tick(uint64_t now)
 {
+	Now = now;
 	if (CurrentStatus == CnCNetRoomStatus::WAITING_HOST && now - JoinedAt >= Config.HelloTimeoutMS) {
 		Send_Part();
 		Close("The host did not answer. The room may not be an OpenYR game.");
@@ -454,6 +502,39 @@ void CnCNetRoomClass::Tick(uint64_t now)
 		// since it joined; the refusal removes it, and the host cannot start while it is listed.
 		for (std::string const & nick : late) {
 			Refuse(nick, "This room needs OpenYR.");
+		}
+		Seat_Waiting(now);
+	}
+}
+
+
+bool CnCNetRoomClass::Everyone_On_Host_Build(void) const
+{
+	return(std::all_of(PlayerList.begin(), PlayerList.end(), [this](CnCNetRoomPlayerType const & player) { return(Build_Problem(player).empty()); }));
+}
+
+
+/// <summary>
+/// Seats the players who waited for a place beyond the eighth, in the order they said hello. A room above eight players
+/// is for builds of the host's own kind only, so they wait while any player listed has not proved to be on the host's
+/// build, and are refused when that takes longer than half the time a guest waits for an answer to its hello.
+/// </summary>
+void CnCNetRoomClass::Seat_Waiting(uint64_t now)
+{
+	while (IsHost && !Waiting.empty() && CurrentStatus == CnCNetRoomStatus::IN_ROOM) {
+		WaitingType const next = Waiting.front();
+		if (static_cast<int>(PlayerList.size()) >= Config.Limits.MaxPlayers) {
+			Waiting.erase(Waiting.begin());
+			Refuse(next.Player.Name, "The room is full.");
+		} else if (Everyone_On_Host_Build()) {
+			Waiting.erase(Waiting.begin());
+			Seat_Joiner(next.Player);
+		} else if (now - next.HelloAt >= Config.HelloTimeoutMS / 2) {
+			Waiting.erase(Waiting.begin());
+			Refuse(next.Player.Name, "A room of more than " + std::to_string(MAX_CNCNET_PLAYERS)
+				+ " players needs everyone in it on the host's OpenYR build, and somebody in this room is not yet.");
+		} else {
+			break;
 		}
 	}
 }
@@ -490,6 +571,10 @@ bool CnCNetRoomClass::Admit(CnCNetRoomPlayerType const & player)
 	if (static_cast<int>(PlayerList.size()) >= Config.Limits.MaxPlayers) {
 		Refuse(player.Name, "The room is full.");
 		return(false);
+	}
+	// A joiner past the eighth is not listed until its hello shows it runs the host's build; Host_Hello seats it.
+	if (static_cast<int>(PlayerList.size()) >= MAX_CNCNET_PLAYERS && !player.OpenYR) {
+		return(true);
 	}
 	Seat_Joiner(player);
 	return(true);
@@ -637,6 +722,7 @@ void CnCNetRoomClass::Set_Limits(CnCNetRoomLimitsType const & limits)
 		return;
 	}
 	Config.Limits = limits;
+	Send_Channel_Limit();
 	for (CnCNetRoomPlayerType & player : PlayerList) {
 		if (player.Side >= limits.Sides) player.Side = -1;
 		if (player.Color >= limits.Colors) player.Color = -1;
@@ -645,6 +731,23 @@ void CnCNetRoomClass::Set_Limits(CnCNetRoomLimitsType const & limits)
 	}
 	Changed();
 	Send_Players();
+}
+
+
+/// <summary>
+/// Keeps the channel's user limit at the room's seats when they pass MAX_CNCNET_PLAYERS, and sends nothing for a room
+/// of that many or fewer, whose limit stays as it was when the room opened.
+/// </summary>
+void CnCNetRoomClass::Send_Channel_Limit(void)
+{
+	if (ChannelLimit == 0) {
+		return;
+	}
+	int const wanted = Wide_Room() ? Config.Limits.MaxPlayers : std::min(ChannelLimit, MAX_CNCNET_PLAYERS);
+	if (wanted != ChannelLimit) {
+		ChannelLimit = wanted;
+		Outgoing.push_back({CnCNetRoomSendKind::MODE, Config.Channel, std::string(), std::string(), std::string(), {"+l", std::to_string(wanted)}});
+	}
 }
 
 
@@ -688,7 +791,7 @@ bool CnCNetRoomClass::Can_Start(void) const
 {
 	// Somebody in the channel who has not said hello may be a stock client, which cannot play this match.
 	// Options too long to send leave the guests on old ones, so the host cannot start until they fit again.
-	if (!IsHost || CurrentStatus != CnCNetRoomStatus::IN_ROOM || PlayerList.size() < 2 || !Pending.empty() || OptionsTooLong) {
+	if (!IsHost || CurrentStatus != CnCNetRoomStatus::IN_ROOM || PlayerList.size() < 2 || !Pending.empty() || !Waiting.empty() || OptionsTooLong) {
 		return(false);
 	}
 	// A player on another build, or not on OpenYR, holds the start back even when it is ready.
@@ -708,6 +811,21 @@ bool CnCNetRoomClass::Start(std::map<std::string, std::string> info)
 	std::map<std::string, std::string> wire = info;
 	wire[OPTIONS_DIGEST_KEY] = Options_Digest(OptionList);
 	std::string const arguments = Encode_Map(wire);
+	if (PlayerList.size() > MAX_CNCNET_PLAYERS) {
+		CnCNetRoomPiecesType const pieces = CnCNet_Split_Room_Text(Config.Channel, START_PIECE, arguments, ';', ++PieceSet);
+		if (!pieces.Problem.empty()) {
+			ProblemText = "The start message cannot be sent: " + pieces.Problem + " Use shorter player names or fewer players.";
+			return(false);
+		}
+		StartList = std::move(info);
+		StartOptions = OptionList;
+		CurrentStatus = CnCNetRoomStatus::STARTING;
+		Changed();
+		for (std::size_t index = 0; index < pieces.Pieces.size(); ++index) {
+			Send_CTCP(START_PIECE, pieces.Pieces[index], "oyrstart:" + Config.Channel + ":" + std::to_string(index));
+		}
+		return(true);
+	}
 	std::size_t const length = CnCNet_Room_Line_Length(Config.Channel, START, arguments);
 	if (length > CNCNET_ROOM_LINE_LIMIT) {
 		ProblemText = "The start message is " + std::to_string(length) + " bytes, over the " + std::to_string(CNCNET_ROOM_LINE_LIMIT)
@@ -805,6 +923,21 @@ void CnCNetRoomClass::Send_Options(void)
 void CnCNetRoomClass::Send_Players(void)
 {
 	std::string const arguments = Encode_Players(PlayerList);
+	if (PlayerList.size() > MAX_CNCNET_PLAYERS) {
+		CnCNetRoomPiecesType const pieces = CnCNet_Split_Room_Text(Config.Channel, PLAYER_PIECE, arguments, '|', ++PieceSet);
+		if (!pieces.Problem.empty()) {
+			if (!PlayersTooLong) {
+				PlayersTooLong = true;
+				ProblemText = "The player list cannot be sent: " + pieces.Problem + " Guests no longer see changes to it. Use shorter player names or fewer players.";
+			}
+			return;
+		}
+		PlayersTooLong = false;
+		for (std::size_t index = 0; index < pieces.Pieces.size(); ++index) {
+			Send_CTCP(PLAYER_PIECE, pieces.Pieces[index], "oyrplayers:" + Config.Channel + ":" + std::to_string(index));
+		}
+		return;
+	}
 	std::size_t const length = CnCNet_Room_Line_Length(Config.Channel, PLAYERS, arguments);
 	if (length > CNCNET_ROOM_LINE_LIMIT) {
 		// The host is told once per overlong list, not on every change.
@@ -984,6 +1117,92 @@ std::string CnCNet_Build_Short(std::string_view build)
 		return(std::string());
 	}
 	return(std::string(build.substr(0, slash)));
+}
+
+
+int CnCNet_Max_AI_Players(int seats)
+{
+	constexpr int CLASSIC_AI_PLAYERS = 6;
+	return(seats <= MAX_CNCNET_PLAYERS ? CLASSIC_AI_PLAYERS : std::clamp(seats - 2, CLASSIC_AI_PLAYERS, CNCNET_MAX_AI_PLAYERS));
+}
+
+
+CnCNetRoomPiecesType CnCNet_Split_Room_Text(std::string const & channel, std::string_view command, std::string_view text,
+	char separator, uint32_t set)
+{
+	// The index and count are two digits at most, so the longest header is "<set>;99;99;".
+	std::string const prefix = std::to_string(set) + ";";
+	std::string const worst_header = prefix + "99;99;";
+	std::vector<std::string> groups;
+	std::string group;
+	for (std::string_view item : Split_Views(text, separator)) {
+		std::string const joined = group.empty() ? std::string(item) : group + separator + std::string(item);
+		if (CnCNet_Room_Line_Length(channel, command, worst_header + joined) <= CNCNET_ROOM_LINE_LIMIT) {
+			group = joined;
+			continue;
+		}
+		if (group.empty() || CnCNet_Room_Line_Length(channel, command, worst_header + std::string(item)) > CNCNET_ROOM_LINE_LIMIT) {
+			CnCNetRoomPiecesType refused;
+			refused.Problem = "an entry is " + std::to_string(item.size()) + " bytes, more than fits one line.";
+			return(refused);
+		}
+		groups.push_back(group);
+		group = std::string(item);
+	}
+	if (!group.empty()) {
+		groups.push_back(group);
+	}
+	CnCNetRoomPiecesType result;
+	if (groups.size() > 99) {
+		result.Problem = "it would take " + std::to_string(groups.size()) + " lines.";
+		return(result);
+	}
+	for (std::size_t index = 0; index < groups.size(); ++index) {
+		result.Pieces.push_back(prefix + std::to_string(index) + ";" + std::to_string(groups.size()) + ";" + groups[index]);
+	}
+	return(result);
+}
+
+
+bool CnCNetRoomPiecesReaderClass::Add(std::string_view arguments, char separator, std::string & text)
+{
+	std::size_t const first = arguments.find(';');
+	std::size_t const second = first == std::string_view::npos ? first : arguments.find(';', first + 1);
+	std::size_t const third = second == std::string_view::npos ? second : arguments.find(';', second + 1);
+	if (third == std::string_view::npos) {
+		return(false);
+	}
+	std::optional<int> const set = Parse_Decimal_Int(arguments.substr(0, first));
+	std::optional<int> const index = Parse_Decimal_Int(arguments.substr(first + 1, second - first - 1));
+	std::optional<int> const count = Parse_Decimal_Int(arguments.substr(second + 1, third - second - 1));
+	if (!set || !index || !count || *count < 1 || *count > 99 || *index < 0 || *index >= *count) {
+		return(false);
+	}
+	uint32_t const number = static_cast<uint32_t>(*set);
+	if (Seen && number != Set && static_cast<int32_t>(number - Set) < 0) {
+		return(false);
+	}
+	if (!Seen || number != Set) {
+		Seen = true;
+		Done = false;
+		Set = number;
+		Parts.assign(*count, std::string());
+		Have.assign(*count, false);
+	}
+	if (Done || static_cast<int>(Parts.size()) != *count) {
+		return(false);
+	}
+	Parts[*index] = std::string(arguments.substr(third + 1));
+	Have[*index] = true;
+	if (std::find(Have.begin(), Have.end(), false) != Have.end()) {
+		return(false);
+	}
+	Done = true;
+	text.clear();
+	for (std::string const & part : Parts) {
+		text += (text.empty() ? "" : std::string(1, separator)) + part;
+	}
+	return(true);
 }
 
 

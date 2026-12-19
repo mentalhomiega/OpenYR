@@ -245,7 +245,11 @@ Copy the form below once for your details, and the issue block once per problem.
     - People and computer players can be mixed. The host's lobby has Add Seat and Remove Seat too, and a note
       says how many players start on open ground.
     - A mod or map that sets a lower player limit keeps it.
-    - CnCNet rooms still take at most 8 players.
+  - **CnCNet rooms with up to 16 players:**
+    - Rooms made in the game's own CnCNet lobby have Add Seat and Remove Seat like the LAN lobby, and people and
+      computer players can be mixed up to 16.
+    - A ninth person can join only while everyone in the room is on the host's build. The CnCNet client's own
+      rooms still take 8.
   - **Installing:**
     - There is a new setup program in the style of the game, which also repairs and removes OpenYR.
     - Mods are now installed in the game, on the Mods page of Options, from a folder or a zip. The

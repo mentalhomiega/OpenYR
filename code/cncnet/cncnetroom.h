@@ -16,6 +16,7 @@
 #pragma once
 
 #include "cncnet/ircclient.h"
+#include "playerlimits.h"
 
 #include <cstdint>
 #include <functional>
@@ -33,6 +34,37 @@ inline constexpr int CNCNET_ROOM_PROTOCOL = 1;
 // The longest room message line, in bytes, the host sends. A chat server cuts a relayed line at 512 bytes
 // after it adds the sender's prefix (60 to 80 bytes) and the line end, so a longer line arrives cut.
 inline constexpr std::size_t CNCNET_ROOM_LINE_LIMIT = 430;
+
+
+// The roster and the start message of a room above MAX_CNCNET_PLAYERS players travel in pieces, since 16 rows or
+// seats do not fit one line. A piece is "<set>;<index>;<count>;<text>"; the texts of one set's pieces, joined by the
+// separator, are the whole text. A room of MAX_CNCNET_PLAYERS or fewer sends the whole text in one line, as it always has.
+// A set number grows with each message, so a piece of an older set that arrives late is ignored.
+struct CnCNetRoomPiecesType
+{
+	std::vector<std::string> Pieces;
+	std::string Problem;        // Why the text could not be split, such as one item longer than a line; empty on success.
+};
+
+CnCNetRoomPiecesType CnCNet_Split_Room_Text(std::string const & channel, std::string_view command, std::string_view text,
+	char separator, uint32_t set);
+
+
+// Puts the pieces of one kind of room message back together, whatever order they arrive in. It follows the newest set it
+// has seen and drops pieces of older sets; a set with a piece missing stays incomplete until a newer set replaces it.
+class CnCNetRoomPiecesReaderClass
+{
+	public:
+		// True when this piece completed its set; the whole text is then in text.
+		bool Add(std::string_view arguments, char separator, std::string & text);
+
+	private:
+		uint32_t Set = 0;
+		bool Seen = false;
+		bool Done = false;
+		std::vector<std::string> Parts;
+		std::vector<bool> Have;
+};
 
 
 enum class CnCNetRoomStatus
@@ -70,6 +102,8 @@ struct CnCNetRoomLimitsType
 	int Colors = 8;
 	int Starts = 8;
 	int Teams = 4;
+	// The seats of the match, people and computer players together. A room holds more than MAX_CNCNET_PLAYERS people
+	// only while every player listed runs the host's build; see CnCNetRoomClass::Wide_Admission.
 	int MaxPlayers = 8;
 };
 
@@ -179,7 +213,7 @@ class CnCNetRoomClass
 		bool Auto_Start_Due(void) const { return(IsHost && AutoStart && Can_Start()); }
 
 		// Host only: how many people have joined the channel but not said hello yet; they hold the start back.
-		std::size_t Pending_Count(void) const { return(Pending.size()); }
+		std::size_t Pending_Count(void) const { return(Pending.size() + Waiting.size()); }
 
 		// False when the room cannot start or the start message would pass CNCNET_ROOM_LINE_LIMIT; Take_Problem
 		// then says why in the second case.
@@ -211,6 +245,14 @@ class CnCNetRoomClass
 			uint64_t JoinedAt;
 		};
 
+		// A player that said hello on the host's build while the room held MAX_CNCNET_PLAYERS and could grow; it is
+		// seated once every player listed has proved to be on the host's build.
+		struct WaitingType
+		{
+			CnCNetRoomPlayerType Player;
+			uint64_t HelloAt;
+		};
+
 		CnCNetRoomClass(void) = default;
 
 		void Apply_Joined(IRCEventType const & event, bool here, bool own, uint64_t now);
@@ -225,8 +267,14 @@ class CnCNetRoomClass
 		void Guest_Message(IRCEventType const & event);
 		void Guest_Options(IRCEventType const & event);
 		void Guest_Players(IRCEventType const & event);
+		void Guest_Player_Piece(IRCEventType const & event);
+		void Guest_Start_Piece(IRCEventType const & event);
 		void Guest_Refuse(IRCEventType const & event);
-		void Guest_Start(IRCEventType const & event);
+		void Guest_Start(std::string const & text);
+		void Seat_Waiting(uint64_t now);
+		bool Everyone_On_Host_Build(void) const;
+		bool Wide_Room(void) const { return(Config.Limits.MaxPlayers > MAX_CNCNET_PLAYERS); }
+		void Send_Channel_Limit(void);
 		void Player_Left(std::string const & nick);
 		void Forget_Pending(std::string const & nick);
 		void Refuse(std::string const & nick, std::string const & reason);
@@ -251,6 +299,12 @@ class CnCNetRoomClass
 		uint64_t JoinedAt = 0;
 		std::vector<CnCNetRoomPlayerType> PlayerList;
 		std::vector<PendingType> Pending;
+		std::vector<WaitingType> Waiting;
+		uint64_t Now = 0;
+		uint32_t PieceSet = 0;
+		int ChannelLimit = 0;
+		CnCNetRoomPiecesReaderClass PlayerPieces;
+		CnCNetRoomPiecesReaderClass StartPieces;
 		std::vector<std::string> BanList;
 		bool IsLocked = false;
 		bool AutoStart = false;
@@ -281,8 +335,13 @@ inline constexpr int CNCNET_MIN_UNIT_COUNT = 1;
 inline constexpr int CNCNET_MAX_UNIT_COUNT = 10;
 inline constexpr int CNCNET_MIN_TECH_LEVEL = 1;
 inline constexpr int CNCNET_MAX_GAME_SPEED = 6;
-inline constexpr int CNCNET_MAX_AI_PLAYERS = 6;
+inline constexpr int CNCNET_MAX_AI_PLAYERS = MAX_MATCH_HOUSES - 2;
 inline constexpr int CNCNET_MAX_AI_DIFFICULTY = 2;
+
+
+// The computer players a room of this many seats may hold: up to six when it holds MAX_CNCNET_PLAYERS or fewer, as it
+// always has, and every seat but two above that.
+int CnCNet_Max_AI_Players(int seats);
 
 
 // The rules' ceilings for credits and tech level, which the room options are held to.

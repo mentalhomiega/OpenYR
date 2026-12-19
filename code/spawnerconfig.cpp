@@ -410,6 +410,13 @@ int SpawnerConfigClass::Playable_Handicap(int asked)
 }
 
 
+bool SpawnerConfigClass::Humans_Need_Wide_Colors(void) const
+{
+	return(HumanCount > MAX_CNCNET_PLAYERS || std::any_of(Slots.begin(), Slots.end(),
+		[](SlotType const & slot) { return(slot.Occupancy == OccupancyType::Human && slot.Color >= PLAYER_COLOR_SEATS); }));
+}
+
+
 /// <summary>
 /// Judges whether this reading describes a game that can be played. The country and color
 /// counts are passed in because they come from the rules, which only a running game holds.

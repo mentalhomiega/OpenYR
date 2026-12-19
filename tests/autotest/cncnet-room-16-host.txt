@@ -1,0 +1,53 @@
+; The host half of a CnCNet room above eight seats on the local stand-ins: two people and 14 computer players. It hosts a room on a
+; two-start map, adds 14 seats and sets AI Players to 14, waits for cncnet-room-16-guest.txt to join and accept, and presses Go!.
+; Both copies play the match in a child copy that runs cncnet-room-16-child.txt with the sync log on; the two sync logs must agree.
+; Start the stand-ins first (no live server is ever used):
+;   python -I scripts/cncnet_irc_standin.py --port 16668 --bots 0 --game-version 9.3.5
+;   python -I scripts/cncnet_tunnel_relay.py --relay-port 50000
+; Run this copy and the guest copy at the same time, the guest from a copy of the build folder (run_autotest -BinDir), each with
+;   -Menus -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16668`nTunnel=127.0.0.1:50000`nHostMap=XMP29U2.MAP`nNick=Hosty`nMatchArguments=-AUTOTEST=<path to cncnet-room-16-child.txt> -SYNCLOG"
+; (the guest takes Nick=Guesty). The path has no spaces. Expected: "seatnote" names the players on open ground, "room16 frame 300" is
+; logged by both children, and the sync logs show the same check values.
+; Manual: needs the local CnCNet stand-ins started by hand (see above) and a second copy of the build folder.
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 500
+ui press Host game
+ui waitfor go 60
+ui wait 2000
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui wait 800
+ui set aiplayers 14
+ui wait 800
+ui text #seatnote
+ui text #startnote
+ui shot room16-host-seats
+ui wait 60000
+ui text #startnote
+ui shot room16-host-ready
+ui click go
+ui wait 5000
+ui wait 100000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

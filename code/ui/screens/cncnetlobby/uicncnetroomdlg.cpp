@@ -31,6 +31,7 @@
 #include "globals.h"
 #include "houstype.h"
 #include "language/language.h"
+#include "lobbycolor.h"
 #include "lobbymodes.h"
 #include "misc.h"
 #include "modlobby.h"
@@ -39,10 +40,12 @@
 #include "netshare.h"
 #include "nettiming.h"
 #include "opents_build.h"
+#include "playercolor.h"
 #include "rules.h"
 #include "sdl/sdlwindow.h"
 #include "session.h"
 #include "shellmap.h"
+#include "startspots.h"
 #include "strutil.h"
 #include "theme.h"
 #include "ui/screens/netlobby/uinetlobby.h"
@@ -169,12 +172,48 @@ std::vector<int> const & Map_Starts(char const * name)
 }
 
 
+// The seats of the current map: its numbered starts and the seats the host added, within the rules' limit. The people
+// count only decides how many computer players fit beside them.
+SeatCounts Room_Seat_Counts(int people, bool humans_only)
+{
+	std::vector<int> const & starts = Map_Starts(Session.ScenarioFileName);
+	return(Seat_Counts(starts.empty() ? -1 : static_cast<int>(starts.size()), Session.ExtraSeats, Session.MaxPlayers, people, humans_only));
+}
+
+
 // How many players, human and computer, the current map holds.
 int Map_Player_Limit(void)
 {
-	std::vector<int> const & starts = Map_Starts(Session.ScenarioFileName);
-	return(starts.empty() ? MAX_CNCNET_PLAYERS : std::min(static_cast<int>(starts.size()), static_cast<int>(MAX_CNCNET_PLAYERS)));
+	return(Room_Seat_Counts(0, false).Total);
 }
+
+
+// A room above MAX_CNCNET_PLAYERS seats offers all sixteen colors, since its people need one each.
+int Room_Color_Count(void)
+{
+	return(Map_Player_Limit() > MAX_CNCNET_PLAYERS ? std::min(PLAYER_COLOR_LISTED_MAX, UI_Stock_Color_Count()) : std::min(MAX_MPLAYER_COLORS, UI_Stock_Color_Count()));
+}
+
+
+// The text colour of a room color: the stock table's for the first eight, which the host's mods may recolour, and the
+// lobby's swatch for the rest.
+std::string Room_Color_Text(int color)
+{
+	return(color < MAX_MPLAYER_COLORS ? UI_Color_Text(PlayerColorTable[color]) : UI_Color_Text(Lobby_Color_Ref(color)));
+}
+
+
+// Puts the guest's or host's seat state back as a new room found it when the room screen ends.
+class RoomSeatGuardClass
+{
+	public:
+		RoomSeatGuardClass(void) { Session.ExtraSeats = 0; }
+		~RoomSeatGuardClass(void)
+		{
+			Session.ExtraSeats = 0;
+			Lobby_Colors_Widen(false);
+		}
+};
 
 
 // The host's choice of mode and options in a mod's declared lobby, kept for as long as the game runs so that a new room
@@ -383,6 +422,7 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		virtual void Set_Team(int index) override;
 		virtual void Set_Start(int index) override;
 		virtual void Set_Switch(UINetSwitch which, bool on) override;
+		virtual void Set_Extra_Seats(int seats) override;
 		virtual void Set_Slider(UINetSlider which, int value) override;
 		virtual void Set_Lobby_Mode(int index) override;
 		virtual void Set_Lobby_Rows(std::vector<UISettingRow> const & rows) override;
@@ -410,6 +450,8 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		bool Fill_Map_Status(UINetLobbyState & state);
 		void Fill_Options(UINetLobbyState & state);
 		void Fill_Lobby(UINetLobbyState & state);
+		void Fill_Seats(UINetLobbyState & state);
+		std::string Open_Ground_Note(void) const;
 		LobbyChoiceType const & Lobby_Choice(void) const { return(TheRoom.Is_Host() ? HostLobbyChoice : GuestLobby); }
 		void Own_Setup(int side, int color, int start, int team);
 		int Playing_Count(void) const;
@@ -558,6 +600,11 @@ void CnCNetRoomServiceClass::Broadcast(bool closed)
 	listing.GameMode = Lobby_Offered() && TheRoom.Is_Host() && !HostLobbyChoice.Mode.empty() ? HostLobbyChoice.Mode : "Standard";
 	listing.DynamicTunnel = true;
 	listing.MapSHA1 = Map_SHA1(Session.ScenarioFileName);
+	// A listing line the chat server would cut loses names from the end, down to the eight a room always listed.
+	while (listing.Players.size() > MAX_CNCNET_PLAYERS
+			&& CnCNet_Room_Line_Length(Setup.BroadcastChannel, "GAME", CnCNet_Format_Game_Listing(listing)) > CNCNET_ROOM_LINE_LIMIT) {
+		listing.Players.pop_back();
+	}
 	Network.Send_CTCP(Setup.BroadcastChannel, "GAME", CnCNet_Format_Game_Listing(listing), 40, "game:" + TheRoom.Channel());
 }
 
@@ -585,6 +632,9 @@ std::map<std::string, std::string> Session_Options(void)
 		{CNCNET_OPTION_TECH_LEVEL, std::to_string(BuildLevel)},
 		{CNCNET_OPTION_CREDITS, std::to_string(options.Credits)},
 	};
+	if (Session.ExtraSeats > 0) {
+		values[CNCNET_OPTION_EXTRA_SEATS] = std::to_string(Session.ExtraSeats);
+	}
 	Add_Lobby_Options(values);
 	return(values);
 }
@@ -623,6 +673,7 @@ void CnCNetRoomServiceClass::Take_Options(std::map<std::string, std::string> con
 	options.CrapEngineers = Option_Bool(values, CNCNET_OPTION_MULTI_ENGINEER, options.CrapEngineers);
 	options.MCVRedeploy = Option_Bool(values, CNCNET_OPTION_MCV_REDEPLOY, options.MCVRedeploy);
 	options.GameSpeed = CnCNet_Option_Number(values, CNCNET_OPTION_GAME_SPEED, options.GameSpeed, 0, CNCNET_MAX_GAME_SPEED);
+	Session.ExtraSeats = CnCNet_Option_Number(values, CNCNET_OPTION_EXTRA_SEATS, 0, 0, MAX_MATCH_HOUSES);
 	options.AIPlayers = CnCNet_Option_Number(values, CNCNET_OPTION_AI_PLAYERS, options.AIPlayers, 0, CNCNET_MAX_AI_PLAYERS);
 	options.AIDifficulty = static_cast<DiffType>(CnCNet_Option_Number(values, CNCNET_OPTION_AI_DIFFICULTY, options.AIDifficulty, 0, CNCNET_MAX_AI_DIFFICULTY));
 	options.UnitCount = CnCNet_Option_Number(values, CNCNET_OPTION_UNIT_COUNT, options.UnitCount, CNCNET_MIN_UNIT_COUNT, CNCNET_MAX_UNIT_COUNT);
@@ -681,13 +732,16 @@ void CnCNetRoomServiceClass::Publish(void)
 {
 	if (TheRoom.Is_Host()) {
 		std::vector<int> const & starts = Map_Starts(Session.ScenarioFileName);
+		Session.ExtraSeats = Room_Seat_Counts(Playing_Count(), false).Extra;
 		int const limit = starts.empty() ? MAX_CNCNET_PLAYERS : starts.back() + 1;
+		Lobby_Colors_Widen(Map_Player_Limit() > MAX_CNCNET_PLAYERS);
 		if (limit != StartLimit || Map_Player_Limit() != PlayerLimit) {
 			StartLimit = limit;
 			PlayerLimit = Map_Player_Limit();
 			CnCNetRoomLimitsType limits;
 			limits.Starts = limit;
 			limits.MaxPlayers = PlayerLimit;
+			limits.Colors = Room_Color_Count();
 			TheRoom.Set_Limits(limits);
 		}
 		std::map<std::string, std::string> options = Session_Options();
@@ -721,6 +775,7 @@ void CnCNetRoomServiceClass::Read(UINetLobbyState & state)
 	state.Game = 0;
 
 	CnCNetRoomPlayerType const * self = TheRoom.Find_Player(Setup.Nick);
+	Lobby_Colors_Widen(Map_Player_Limit() > MAX_CNCNET_PLAYERS);
 	Fill_Sides(state, self);
 	Fill_Colors_Teams_Starts(state, self);
 	Fill_Players(state, self);
@@ -728,6 +783,7 @@ void CnCNetRoomServiceClass::Read(UINetLobbyState & state)
 	bool const map_ready = Fill_Map_Status(state);
 	Fill_Options(state);
 	Fill_Lobby(state);
+	Fill_Seats(state);
 
 	state.CanAccept = !TheRoom.Is_Host() && TheRoom.Status() == CnCNetRoomStatus::IN_ROOM && self != nullptr && !self->Ready && map_ready
 		&& LobbyProblem.empty() && !TheRoom.Build_Differs_From_Host();
@@ -770,7 +826,7 @@ void CnCNetRoomServiceClass::Fill_Sides(UINetLobbyState & state, CnCNetRoomPlaye
 
 void CnCNetRoomServiceClass::Fill_Colors_Teams_Starts(UINetLobbyState & state, CnCNetRoomPlayerType const * self)
 {
-	UI_Fill_Stock_Colors(state.Colors, MAX_MPLAYER_COLORS);
+	UI_Fill_Stock_Colors(state.Colors, Room_Color_Count());
 	state.Color = (self != nullptr && self->Color >= 0 && self->Color < static_cast<int>(state.Colors.size())) ? self->Color : -1;
 	state.CustomColor = 0;
 	state.Rivals.clear();
@@ -817,7 +873,7 @@ void CnCNetRoomServiceClass::Fill_Players(UINetLobbyState & state, CnCNetRoomPla
 		}
 		row.ColorName = (player.Color >= 0 && player.Color < (int)state.Colors.size()) ? state.Colors[player.Color].Label : std::string("Random");
 		row.Set_Standing(player.Host, player.Ready);
-		row.Color = (player.Color >= 0 && player.Color < MAX_MPLAYER_COLORS) ? UI_Color_Text(PlayerColorTable[player.Color]) : std::string(PLAIN);
+		row.Color = (player.Color >= 0 && player.Color < Room_Color_Count()) ? Room_Color_Text(player.Color) : std::string(PLAIN);
 		if (player.Side == CNCNET_SPECTATOR_SIDE) {
 			row.House = "nodi.pcx";
 			row.Hint = "Spectator";
@@ -858,6 +914,10 @@ void CnCNetRoomServiceClass::Fill_Chat(UINetLobbyState & state)
 	if (TheRoom.Is_Host() && TheRoom.Status() == CnCNetRoomStatus::IN_ROOM) {
 		// The CnCNet admins' terms: the host tells players who join that this is an OpenYR game.
 		Add_Notice(state, "Reminder: this is an OpenYR game. Tell anyone who joins; a stock Yuri's Revenge client cannot play in it.");
+		if (Map_Player_Limit() > MAX_CNCNET_PLAYERS) {
+			Add_Notice(state, "This room seats " + std::to_string(Map_Player_Limit()) + " players. More than " + std::to_string(MAX_CNCNET_PLAYERS)
+				+ " people can join only while everyone in the room is on your OpenYR build.");
+		}
 		if (std::any_of(TheRoom.Players().begin(), TheRoom.Players().end(),
 				[&](CnCNetRoomPlayerType const & player) { return(!TheRoom.Build_Problem(player).empty()); })) {
 			Add_Notice(state, "The game cannot start until every player is on your OpenYR build. Remove the players with a note under their name.");
@@ -875,6 +935,9 @@ void CnCNetRoomServiceClass::Fill_Chat(UINetLobbyState & state)
 			Add_Notice(state, "Host commands: /FrameSendRate, /MaxAhead, /ProtocolVersion.");
 		}
 	}
+	if (TheRoom.Status() == CnCNetRoomStatus::IN_ROOM && !Open_Ground_Note().empty()) {
+		Add_Notice(state, Open_Ground_Note());
+	}
 	if (!TheRoom.Is_Host() && TheRoom.Build_Differs_From_Host()) {
 		Add_Notice(state, "Your OpenYR build differs from the host's. Update OpenYR to the host's build to play this game.");
 	}
@@ -889,8 +952,8 @@ void CnCNetRoomServiceClass::Fill_Chat(UINetLobbyState & state)
 				line.Text = entry.Nick + ": " + entry.Text;
 			}
 			CnCNetRoomPlayerType const * speaker = entry.Nick.empty() ? nullptr : TheRoom.Find_Player(entry.Nick);
-			line.Color = (speaker != nullptr && speaker->Color >= 0 && speaker->Color < MAX_MPLAYER_COLORS)
-				? UI_Color_Text(PlayerColorTable[speaker->Color]) : std::string(PLAIN);
+			line.Color = (speaker != nullptr && speaker->Color >= 0 && speaker->Color < Room_Color_Count())
+				? Room_Color_Text(speaker->Color) : std::string(PLAIN);
 			state.Chat.push_back(line);
 			if (entry.Kind != CnCNetLineKind::SYSTEM && !entry.Nick.empty() && !CnCNetLobbyClass::Same_Nick(entry.Nick, Setup.Nick)) {
 				state.LastSaid = line.Text;
@@ -938,11 +1001,48 @@ bool CnCNetRoomServiceClass::Fill_Map_Status(UINetLobbyState & state)
 
 void CnCNetRoomServiceClass::Fill_Options(UINetLobbyState & state)
 {
-	int const room = std::max(0, std::min(6, Map_Player_Limit() - Playing_Count()));
+	int const room = std::max(0, std::min(CnCNet_Max_AI_Players(Map_Player_Limit()), Map_Player_Limit() - Playing_Count()));
 	LobbyChoiceType const & choice = Lobby_Choice();
 	int const mode = Lobby_Offered() ? Lobby_Mode_Of(choice) : -1;
 	bool const humans_only = mode >= 0 && Mod_Lobby_Network().Modes[mode].HumanPlayersOnly;
 	UI_Net_Fill_Options(state, humans_only ? 0 : room, CNCNET_MIN_CREDITS);
+}
+
+
+/// <summary>
+/// The seat row of the LAN lobby: the seats the map's numbered starts give, the seats the host added past them with
+/// Add Seat and Remove Seat, and a note when players start on open ground. A guest sees the host's added seats.
+/// </summary>
+void CnCNetRoomServiceClass::Fill_Seats(UINetLobbyState & state)
+{
+	LobbyChoiceType const & choice = Lobby_Choice();
+	int const mode = Lobby_Offered() ? Lobby_Mode_Of(choice) : -1;
+	bool const humans_only = mode >= 0 && Mod_Lobby_Network().Modes[mode].HumanPlayersOnly;
+	SeatCounts const seats = Room_Seat_Counts(Playing_Count(), humans_only);
+	bool const open = TheRoom.Status() == CnCNetRoomStatus::IN_ROOM;
+	state.SeatRow = true;
+	state.ExtraSeats = seats.Extra;
+	state.CanAddSeat = TheRoom.Is_Host() && open && seats.Extra < seats.ExtraMax;
+	state.CanRemoveSeat = TheRoom.Is_Host() && open && seats.Extra > 0;
+	// The room has no free line for the seat note under its players, so the chat carries it.
+	state.SeatNote.clear();
+}
+
+
+/// <summary>
+/// Says how many players start on open ground because the map has fewer numbered starts, or nothing when none do.
+/// </summary>
+std::string CnCNetRoomServiceClass::Open_Ground_Note(void) const
+{
+	std::vector<int> const & starts = Map_Starts(Session.ScenarioFileName);
+	int const numbered = starts.empty() ? -1 : static_cast<int>(starts.size());
+	int const playing = Playing_Count() + Session.Options.AIPlayers;
+	int const open_ground = Open_Ground_Starts(numbered, playing);
+	if (open_ground <= 0) {
+		return(std::string());
+	}
+	return(std::to_string(open_ground) + " of " + std::to_string(playing) + " players start on open ground: the map has "
+		+ std::to_string(numbered) + " numbered starts.");
 }
 
 
@@ -1023,7 +1123,7 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 		return("Nobody is set to play. Put a player on a side, or add an AI player.");
 	}
 	if (Playing_Count() + Session.Options.AIPlayers > Map_Player_Limit()) {
-		return("This map holds " + std::to_string(Map_Player_Limit()) + " players. Remove players or AI players.");
+		return("This map holds " + std::to_string(Map_Player_Limit()) + " players. Add Seat starts more players on open ground, or remove players or AI players.");
 	}
 	return(TheRoom.Auto_Start() ? "Everyone is ready. The game starts now." : "Everyone is ready. Press Go! to start the game.");
 }
@@ -1083,7 +1183,7 @@ int CnCNetRoomServiceClass::Playing_Count(void) const
 
 void CnCNetRoomServiceClass::Set_Color(int index, unsigned int)
 {
-	if (index < 0 || index >= MAX_MPLAYER_COLORS) {
+	if (index < 0 || index >= Room_Color_Count()) {
 		return;
 	}
 	if (CnCNetRoomPlayerType const * self = TheRoom.Find_Player(Setup.Nick)) {
@@ -1137,6 +1237,16 @@ void CnCNetRoomServiceClass::Set_Slider(UINetSlider which, int value)
 	if (!UI_Net_Apply_Slider(which, value)) {
 		return;
 	}
+	Publish();
+}
+
+
+void CnCNetRoomServiceClass::Set_Extra_Seats(int seats)
+{
+	if (!TheRoom.Is_Host() || TheRoom.Status() != CnCNetRoomStatus::IN_ROOM) {
+		return;
+	}
+	Session.ExtraSeats = std::max(0, seats);
 	Publish();
 }
 
@@ -1336,7 +1446,7 @@ bool CnCNetRoomServiceClass::Begin_Match(std::string & error)
 		}
 	}
 	std::mt19937 random{std::random_device{}()};
-	CnCNetMatchType match = CnCNet_Settle_Match(TheRoom.Players(), sides, std::min(MAX_MPLAYER_COLORS, UI_Stock_Color_Count()),
+	CnCNetMatchType match = CnCNet_Settle_Match(TheRoom.Players(), sides, Room_Color_Count(),
 		Map_Starts(Session.ScenarioFileName),
 		std::string(address->Host), static_cast<uint16_t>(port), random, weights);
 	// Only the host's ping to the tunnel is known, so the guests' legs are taken to be as long as the host's.
@@ -1584,6 +1694,7 @@ UICnCNetRoomResult UI_CnCNet_Room_Dialog(CnCNetSessionClass & session, UICnCNetR
 		}
 	}
 
+	RoomSeatGuardClass seat_guard;
 	std::optional<GuestSetupGuardClass> guest_setup;
 	if (!setup.Host) {
 		guest_setup.emplace();

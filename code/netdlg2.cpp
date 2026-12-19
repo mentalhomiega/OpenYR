@@ -584,7 +584,7 @@ bool Net2Can_Start(void)
 	}
 
 	int const waypoints = RandomMapWaypointCount(Session.Options.ScenarioIndex);
-	int const seats = Lan_Seat_Counts(waypoints, Session.ExtraSeats, Session.MaxPlayers, Session.Players.Count(), false).Total;
+	int const seats = Seat_Counts(waypoints, Session.ExtraSeats, Session.MaxPlayers, Session.Players.Count(), false).Total;
 	if (seats < Session.Players.Count() + Session.Options.AIPlayers) {
 		PMessagePrintf(-1, Fetch_String(TXT_SCENARIO_TOO_SMALL));
 		ok = false;
