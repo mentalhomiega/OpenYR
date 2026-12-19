@@ -136,6 +136,7 @@
 #include "trigtype.h"
 #include "tube.h"
 #include "tutorial.h"
+#include "ui/uistats.h"
 #include "unit.h"
 #include "unittype.h"
 #include "vanim.h"
@@ -1281,6 +1282,7 @@ bool Load_Game(const char *file_name)
 	TacticalActive = true;
 	Sync_Recorder_Arm();
 	Sync_Report_Reset();
+	UI_Stats_Match_Started();
 	SaveManager.Autosave.Schedule(Frame);
 	LoadLeftGameUnplayable = false;
 

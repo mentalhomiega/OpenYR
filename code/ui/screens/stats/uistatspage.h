@@ -102,16 +102,16 @@ class UIStatsPagePresenterClass : public UIPresenterClass
 };
 
 
-/// Makes the page's figures from the scope. A scope with no matches, or none at all (null), gives the empty page.
+// Makes the page's figures from the scope. A scope with no matches, or none at all (null), gives the empty page.
 UIStatsPageState UI_Stats_Page_Build(UIStatsScopeType const * scope, std::string const & scope_name, std::string const & notice);
 
-/// A time as the page shows it: "42 s", "9 min" or "3 h 05 min".
+// A time as the page shows it: "42 s", "9 min" or "3 h 05 min".
 std::string UI_Stats_Format_Time(long long seconds);
 
-/// A count with a space between the thousands, as "12 345".
+// A count with a space between the thousands, as "12 345".
 std::string UI_Stats_Format_Count(long long count);
 
 std::unique_ptr<UIViewClass> UI_Stats_Page_View(UIStatsPagePresenterClass & presenter);
 
-/// Shows the player's statistics. Reset asks first and then forgets the figures of the game in force. Back or Escape closes the page.
+// Shows the player's statistics. Reset asks first and then forgets the figures of the game in force. Back or Escape closes the page.
 void UI_Stats_Page_Dialog(void);
