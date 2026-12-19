@@ -5,7 +5,7 @@
 ; and the E2 is killed at frame 165 instead of surviving it.
 ; Expected with the setting on: the two E1 strengths fall to about 40 percent at frame 50 and return to the
 ; full value at frame 90, while the E2 stays at about 40 percent, because only E1 is selected. Veterancy
-; shows rank 2 for both E1 after frame 130 and rank 0 for the E2. With invulnerable units on, the kill at frame
+; shows rank 1 for both E1 at frame 130 and rank 2 at frame 136 and rank 0 for the E2. With invulnerable units on, the kill at frame
 ; 165 leaves the E2 alive (count 1 at frame 166), so the kill does not get past the cheat. The destroy at frame 170
 ; removes both E1 (count 0 at frame 180) and the E2 still counts 1 at frame 181.
 40 own E1 60 36
@@ -25,6 +25,8 @@
 120 command DebugPromoteSelected
 130 veterancy E1
 131 veterancy E2
+133 command DebugPromoteSelected
+136 veterancy E1
 140 select E1
 150 count E1
 160 command DebugInvulnerable

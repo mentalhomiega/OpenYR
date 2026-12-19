@@ -20,7 +20,7 @@
 	<button id="load" class="big" data-if="solo || internet" data-class-disabled="!loadenabled" data-event-click="queue('load')">Load Game</button>
 	<button id="save" class="big" data-if="solo || internet" data-class-disabled="!saveenabled" data-event-click="queue('save')">Save Game</button>
 	<button id="delete" class="big" data-if="solo" data-class-disabled="!deleteenabled" data-event-click="queue('delete')">Delete Game</button>
-	<button id="report" class="big" data-event-click="queue('report')">Report a Problem</button>
+	<button id="report" class="big" data-event-click="queue('report')">Report Problem</button>
 	<button id="abort" class="big" data-event-click="queue('abort')">{{abortcaption}}</button>
 	<button id="resume" class="big primary" data-event-click="queue('resume')">{{resumecaption}}</button>
 

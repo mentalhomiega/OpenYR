@@ -39,7 +39,7 @@
 			</select></div>
 
 			<p class="section">Mixing</p>
-			<label class="check setting" id="switch-duckeffects" desc="Turns the sound effects down a little while EVA speaks or a unit answers your order, so the words stay clear. A mod can set this for every player."><span class="caption">Lower effects under speech</span><input type="checkbox" id="duckeffects" data-attrif-checked="duckeffects" data-attrif-disabled="!enabled || duckeffectslocked" data-event-click="queue('duckeffects', duckeffects ? 0 : 1)"/></label>
+			<label class="check setting" id="switch-duckeffects" desc="Turns the sound effects down a little while EVA speaks or a unit answers your order, so the words stay clear. A mod can set this for every player."><span class="caption">Speech priority</span><input type="checkbox" id="duckeffects" data-attrif-checked="duckeffects" data-attrif-disabled="!enabled || duckeffectslocked" data-event-click="queue('duckeffects', duckeffects ? 0 : 1)"/></label>
 
 			<p class="section">Multiplayer</p>
 			<label class="check setting" id="switch-lobbysounds" desc="Plays a short sound in the multiplayer lobbies when a player joins or leaves your room, when a message arrives and when the game is about to start. A mod can set this for every player."><span class="caption">Lobby sounds</span><input type="checkbox" id="lobbysounds" data-attrif-checked="lobbysounds" data-attrif-disabled="!enabled || lobbysoundslocked" data-event-click="queue('lobbysounds', lobbysounds ? 0 : 1)"/></label>
@@ -62,7 +62,7 @@
 		</div>
 		<div id="side">
 			<p id="side-title">Description</p>
-			<p id="description">Point at a setting or select it to read what it does.</p>
+			<p id="description">Select a setting for details.</p>
 		</div>
 	</div>
 	<div id="footer">

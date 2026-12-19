@@ -190,8 +190,8 @@ std::vector<DebugListEntry> Debug_List_Entries(DebugTab tab, std::string const &
 			}
 			DebugListEntry entry;
 			entry.Id = index;
-			entry.Label = house->Class->Name();
-			entry.Detail = "$" + std::to_string(house->Available_Money()) + " - " + std::to_string(house->CurUnits + house->CurInfantry + house->CurAircraft) + " units, " + std::to_string(house->CurBuildings) + " structures" + (house->IsDefeated ? " - defeated" : "");
+			entry.Label = Debug_House_Name(house);
+			entry.Detail = "$" + std::to_string(house->Available_Money()) + " - " + "Units: " + std::to_string(house->CurUnits + house->CurInfantry + house->CurAircraft) + " - Buildings: " + std::to_string(house->CurBuildings) + (house->IsDefeated ? " - defeated" : "");
 			entry.StopBuild = Debug_Ai_Is_Stopped(house, false);
 			entry.StopAttack = Debug_Ai_Is_Stopped(house, true);
 			entries.push_back(entry);
@@ -221,6 +221,10 @@ std::vector<DebugListEntry> Debug_List_Entries(DebugTab tab, std::string const &
 	if (tab == DebugTab::SUPERWEAPONS) {
 		for (int index = 0; index < SuperWeaponTypes.Count(); index++) {
 			SuperWeaponTypeClass const * type = SuperWeaponTypes[index];
+			// The chronosphere fires its second half itself.
+			if (type->Type == SUPER_CHRONO_WARP) {
+				continue;
+			}
 			entries.push_back(DebugListEntry{index, type->Full_Name(), type->Name()});
 		}
 	}
@@ -268,7 +272,7 @@ std::string Debug_List_Pick(DebugTab tab, int id)
 		return(std::string());
 	}
 	Debug_Spawn_Arm(id);
-	return(std::string("Click the map to place ") + type->Full_Name() + ". Right click or Escape stops.");
+	return(std::string("Click to place ") + type->Full_Name() + ". Right-click to stop.");
 }
 
 
@@ -278,7 +282,7 @@ std::string Debug_Ai_Act(std::string const & what, int id)
 	if (house == NULL) {
 		return("No such player.");
 	}
-	std::string const name = house->Class->Name();
+	std::string const name = Debug_House_Name(house);
 	if (what == "give") {
 		Debug_Give_Credits(house, 10000);
 		return("Gave " + name + " $10,000.");
@@ -306,7 +310,7 @@ std::string Debug_Spawn_Owner_Name(int owner)
 	if (house == NULL) {
 		return("None");
 	}
-	return(owner <= 0 ? "You" : house->Class->Name());
+	return(owner <= 0 ? std::string("You") : Debug_House_Name(house));
 }
 
 

@@ -1,7 +1,7 @@
 ---
 key: CombatSelectionFirst
 scope: client-settings
-label: Select combat units first
+label: Combat units first
 summary: "Whether a selection box or Select View that holds combat units leaves out the unarmed ones."
 see_also: [PrioritySelectionFiltering]
 when_omitted:

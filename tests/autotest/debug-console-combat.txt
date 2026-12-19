@@ -1,7 +1,8 @@
 ; The Combat tab of the debug console, worked by clicks on the window in a skirmish with Debug mode on: two E1 and an E2 of the
 ; player, and an enemy HTNK as the target of the damage multiplier.
-; Expected: Heal all friendly takes the strengths of E1 and E2 from 50 to 125 (strength 50 is 40 percent); Selected to elite with
-; the E1 selected gives them rank 2 and leaves the E2 at rank 0, and All units to elite then raises the E2 to rank 2; a hit by the
+; Expected: Heal all takes the strengths of E1 and E2 from 50 to 125 (strength 50 is 40 percent); Promote selected with
+; the E1 selected raises them to rank 1 and leaves the E2 at rank 0, Promote all then raises the E1 to rank 2 and the E2 to
+; rank 1, and a second Promote all raises the E2 to rank 2 and leaves the E1 there; a hit by the
 ; player's E1 on the HTNK takes 10 strength at 1x and 100 at 10x; plus steps to 11x, 100x does not go above 100 and 1x does not go
 ; below 1; Godmode leaves the E2 at 125 after a damage of 500; with the E1 selected, Heal selected restores them to 125 and
 ; Destroy selected removes them (no "count E1" line, "count E2" 1).
@@ -25,7 +26,11 @@
 110 veterancy E1
 111 veterancy E2
 112 hudclick debug-item-eliteall
+113 veterancy E1
 114 veterancy E2
+115 hudclick debug-item-eliteall
+117 veterancy E1
+118 veterancy E2
 120 hit HTNK:AP@E1 10
 125 hudclick debug-choice-damage-10
 126 debugview

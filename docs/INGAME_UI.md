@@ -1,4 +1,4 @@
-# Modern in-game interface
+# Modern interface
 
 This page describes the modern in-game interface: the map fills the screen, and the controls sit in
 compact framed panels over it, in the style of OpenRA. The classic Yuri's Revenge sidebar stays
@@ -519,7 +519,7 @@ is under Advanced on the Interface page, labelled as experimental; it is off by 
 The keys are those of every element (`OffsetX`, `OffsetY`, `Scale`, `Opacity`, `Visible`; see [Settings](#settings)), and a
 part's keys are written to the settings file only when they differ from the defaults.
 
-- **Place.** A part's offset counts from its place in the panel, so Reset this part puts it back in the panel. The panel stays the
+- **Place.** A part's offset counts from its place in the panel, so Reset part puts it back in the panel. The panel stays the
   group: moving or scaling the panel moves and scales every part, and a part moved on its own keeps its offset from its place in the
   panel. A part's `Scale` multiplies the panel's, held at the panel's top right corner. The panel's `Opacity` and `Visible` apply to
   every part on top of the part's own.
@@ -906,7 +906,7 @@ that places the panel's document. The elements are the ones whose table entry ha
 - **Modern style only.** The classic sidebar, the classic command strip and the classic credits ignore the value, as does the
   layout with no player settings (`HudLayoutInput::PlayerSettings` false), which the code-drawn counts and timers use.
 - **Without the framework.** The value needs `HudFramework=yes`: the old drawing ignores it. The buttons are greyed while the
-  switch is off. A change is previewed at once, undone by Back and kept by OK. Reset all parts leaves it as it is.
+  switch is off. A change is previewed at once, undone by Back and kept by OK. Reset all leaves it as it is.
 
 The script `hud-scale-layout` logs the layout at 100 and 150 percent, and `hud-scale-clicks` the panel's clicks and the band selection.
 
@@ -978,7 +978,7 @@ From the top:
   1280 x 720, size 100%, opacity 100%.", and after a drag that lined up, which line it lined up with. Then its size, opacity
   and shown controls, each only when the element's `Settings` field names it, from the same generated rows the settings file
   keys are made from; then the **Position** fold, closed when the page opens, with the horizontal and vertical position;
-  then Reset this part and Reset all parts;
+  then Reset part and Reset all;
 - **All parts**: the elements whose `Settings` field is not empty, in table order, named by `Label` (an entry without one gets
   its `Name` with the dashes turned to spaces). An element whose settings do nothing is dimmer and tagged "locked"; its reason shows only under Selected part.
   The build panel's parts are listed only while the `HudSeparateParts` switch on the page is ticked, under the build panel,
@@ -993,7 +993,7 @@ classic interface draws the element itself when its kind in the interface style 
 does not show the element when it is absent there, as the classic sidebar is in the modern style. The credits' settings apply
 in the classic style only, and the modern page gives the reason that the build panel shows them as part of its readouts.
 
-Reset this part puts back the picked element's defaults, and Reset all parts puts back every element's and every part's,
+Reset part puts back the picked element's defaults, and Reset all puts back every element's and every part's,
 whatever the list shows: the parts of the build panel and the elements the interface style does not show are reset too.
 Neither changes the two switches or the interface style. A reset is kept by OK and undone by Back, like any other change on
 the page.
@@ -1005,9 +1005,9 @@ the page.
 | Modern compact | Modern | Every element at its defaults. |
 | Classic sidebar | Classic | Every element at its defaults. |
 
-A preset puts every element back as Reset all parts does and picks its interface style. A preset reads as in use while the
+A preset puts every element back as Reset all does and picks its interface style. A preset reads as in use while the
 chosen style is its style and every element is at its defaults; a mod's defaults count as the defaults. The interface style is
-the choice of the Graphics page's Modern in-game interface box, so a preset changes that box and that page's quality preset
+the choice of the Graphics page's Modern interface box, so a preset changes that box and that page's quality preset
 follows it. The Interface page opened on its own, in the classic menu style, keeps the choice itself and OK writes it. The
 style takes effect as a change of that box does: when the settings close at the main menu, where the mock shows the chosen
 style at once, and on the way back to the main menu in a game, where the page says so and the stage keeps the running style.
@@ -1033,13 +1033,13 @@ to three rows. Below that the part above the footer scrolls. `interface-page-fit
 boxes with `ui inside`.
 
 The scripts `interface-reset-moved`, `interface-reset-parts-toggled`, `interface-reset-stored`, `interface-reset-dragged` and
-`interface-reset-drag-end` pin Reset all parts and Reset this part, with the parts switch ticked, unticked after the moves and
+`interface-reset-drag-end` pin Reset all and Reset part, with the parts switch ticked, unticked after the moves and
 off while the settings file already holds moved parts.
 
 The autotest menu steps `ui hudlayout`, `ui drag` and `ui settingsfile` check the page ([AUTOTEST.md](AUTOTEST.md)); the
 scripts are `interface-page-menu`, `interface-page-disabled`, `interface-page-ingame`, `interface-page-classic` and
 `interface-page-classic-ingame`, `interface-page-classic-sidebar`, `interface-page-dock`, `interface-arrange-menu` (a drag and
-a resize on the mock, Reset this part and the presets with the Graphics page's box) and `interface-arrange-keys` (the keys,
+a resize on the mock, Reset part and the presets with the Graphics page's box) and `interface-arrange-keys` (the keys,
 Tab and a drag that lines up with the command bar, in a game) in `tests/autotest/`, and the presenter's unit test in
 `tests/uishell`.
 
@@ -1093,7 +1093,7 @@ that limit. The log lists the first 100 findings of a file. The key list is chec
 `inicheck-catalog.tsv`. The test mods in `tests/autotest/hud-mod-*` show each case.
 
 The settings the player sees stand on top of the mod's defaults. A key the player has not changed takes the mod's
-default, Reset this part on the Interface page returns the mod's default, and a saved settings file leaves out a value
+default, Reset part on the Interface page returns the mod's default, and a saved settings file leaves out a value
 that equals the mod's default, so a mod's change of default reaches a player who never moved the element. A player's
 own value, including one equal to the built-in default, stays in the file.
 

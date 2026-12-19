@@ -16,7 +16,7 @@
 #include <vector>
 
 
-// "Player_ and Other_ are not ready. Start anyway?" for one, two or three names; from four, the first two and a count.
+// "Player_ and Other_ are not ready." for one, two or three names; from four, the first two and a count.
 std::string Force_Start_Question(std::vector<std::string> const & names);
 
 // "Alpha, Beta and Gamma", or "Alpha, Beta and 3 others" from four names on.

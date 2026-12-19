@@ -94,7 +94,7 @@
 		<p id="lobbytip"></p>
 	</div>
 
-	<span class="caption" id="cap-chat" data-if="hasteams">Chat (Enter sends)<span class="colon">:</span></span>
+	<span class="caption" id="cap-chat" data-if="hasteams">Chat<span class="colon">:</span></span>
 	<span id="netline" data-if="networkline != ''" data-attr-tip="networktip">{{networkline}}</span>
 	<div id="chat" class="list log"><div class="rows">
 		<p class="line" data-for="line : chat" data-style-color="line.color">{{line.text}}</p>
@@ -118,11 +118,11 @@
 	</div>
 	<div id="force" data-class-open="forceopen">
 		<div id="force-panel" class="frame">
-			<span class="caption">Start without waiting?</span>
+			<span class="caption">Force start?</span>
 			<span id="force-text">{{forcetext}}</span>
-			<span id="force-note">They start with the side, colour, start and team they have now.</span>
+			<span id="force-note">Their current side, colour, start and team are kept.</span>
 			<div id="force-buttons">
-				<button id="force-yes" class="big primary" data-event-click="queue('forceyes')">Start anyway</button>
+				<button id="force-yes" class="big primary" data-event-click="queue('forceyes')">Start</button>
 				<button id="force-no" class="big" data-event-click="queue('forceno')">Wait</button>
 			</div>
 		</div>

@@ -526,10 +526,10 @@ A command runs once the game frame reaches its frame, in file order.
 | `cursor <TypeID> x y` | selects the player's first object of that type alone, hovers it over the object standing on that cell, and writes the action and the mouse shape number it shows. The selection is cleared afterwards |
 | `damage <TypeID> <amount>` | hits every living object of that type the player owns for that much unforced damage, and writes its cell, the damage, its strength after and its Iron Curtain timer |
 | `defencerange <0\|1>` | Turns the Show defence range option off or on, as the options screen does, and writes the setting |
-| `sidebarcounters <0\|1>` | Turns the Show power and harvester counters option off or on, as the options screen does, and writes the setting |
+| `sidebarcounters <0\|1>` | Turns the Power and harvester counters option off or on, as the options screen does, and writes the setting |
 | `supercameo <SuperWeaponTypeID>` | Grants the player that super weapon, fully charged, and gives it a sidebar cameo, as a trigger action that grants a special does |
-| `cameoplates [0\|1]` | Turns the Dark plates behind cameo labels option off or on when given a value, as the options screen does, then writes the option and whether the sidebar draws the plates now (a rule or `uimd.ini` key can force them against the option; the classic sidebar never has them) |
-| `supportpowerstab <0\|1>` | Turns the Separate tab for support powers option off or on, as the options screen does, and writes the setting |
+| `cameoplates [0\|1]` | Turns the Cameo label plates option off or on when given a value, as the options screen does, then writes the option and whether the sidebar draws the plates now (a rule or `uimd.ini` key can force them against the option; the classic sidebar never has them) |
+| `supportpowerstab <0\|1>` | Turns the Support powers tab option off or on, as the options screen does, and writes the setting |
 | `sidebarrows <n>` | Sets the Sidebar rows setting and lays the modern build panel out again at once, as the Display page does. Writes the setting and the rows the screen shows |
 | `tabfit` | Writes the modern panel's rows, whether its tabs stand in a column or a row, and for each shown tab its rectangle in the panel and whether it lies inside the panel clear of the cameo grid and scroll arrows, then a total of the tabs that do |
 | `msgpanel` | Writes the screen column the build panel starts at while it floats over the view, the rightmost pixel the message text would reach unclipped, the message lines, and whether the text runs under the panel |

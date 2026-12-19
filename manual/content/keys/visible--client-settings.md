@@ -1,7 +1,7 @@
 ---
 key: Visible
 scope: client-settings
-label: Show this element
+label: Visible
 see_also: [Opacity, HudFramework]
 when_omitted:
   kind: value

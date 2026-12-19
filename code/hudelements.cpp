@@ -267,7 +267,7 @@ constexpr HudElementType Elements[] = {
 	},
 	{
 		// The ShowFPS counts: the render rate and the game rate.
-		.Id = HUD_FPS, .Name = "fps", .Label = "Frame rate counts",
+		.Id = HUD_FPS, .Name = "fps", .Label = "FPS counter",
 		.Description = "The frame rate numbers, shown while Show FPS is on.",
 		.Kind = HudKind::DOCUMENT,
 		.Modern = Fps_Placement, .Classic = Fps_Placement,
@@ -275,7 +275,7 @@ constexpr HudElementType Elements[] = {
 	},
 	{
 		// The ShowFrameGraph graph, under the counts. The game draws it on the frame.
-		.Id = HUD_FRAME_GRAPH, .Name = "frame-graph", .Label = "Frame time graph",
+		.Id = HUD_FRAME_GRAPH, .Name = "frame-graph", .Label = "Frame graph",
 		.Description = "The graph of recent frame times, shown while the frame graph is on.",
 		.Kind = HudKind::GAME,
 		.Modern = Frame_Graph_Placement, .Classic = Frame_Graph_Placement,

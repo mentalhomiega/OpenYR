@@ -39,8 +39,8 @@
 			</select></div>
 			<label class="check setting" id="switch-show-fps" desc="Shows the frames drawn each second in the corner of the screen."><span class="caption">Show FPS</span><input type="checkbox" id="show-fps" data-attrif-checked="showfps" data-event-click="queue('showfps', showfps ? 0 : 1)"/></label>
 
-			<p class="section">Mouse pointer</p>
-			<label class="check setting" id="switch-system-cursor" desc="Uses the pointer Windows draws, instead of the one the game draws."><span class="caption">Use the Windows pointer</span><input type="checkbox" id="system-cursor" data-attrif-checked="systemcursor" data-event-click="queue('systemcursor', systemcursor ? 0 : 1)"/></label>
+			<p class="section">Cursor</p>
+			<label class="check setting" id="switch-system-cursor" desc="Uses the pointer Windows draws, instead of the one the game draws."><span class="caption">Windows cursor</span><input type="checkbox" id="system-cursor" data-attrif-checked="systemcursor" data-event-click="queue('systemcursor', systemcursor ? 0 : 1)"/></label>
 			<div class="setting" id="cursorscale-row" desc="The size of the pointer the game draws."><span class="caption">Cursor size</span><select id="cursorscale" data-value="cursorscale" data-event-change="queue('cursorscale', ev.value)">
 				<option data-for="entry : cursorscales" data-attr-value="it_index">{{entry.label}}</option>
 			</select></div>
@@ -50,7 +50,7 @@
 		</div>
 		<div id="side">
 			<p id="side-title">Description</p>
-			<p id="description">Point at a setting or select it to read what it does.</p>
+			<p id="description">Select a setting for details.</p>
 		</div>
 	</div>
 	<div id="footer">

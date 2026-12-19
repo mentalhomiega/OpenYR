@@ -34,11 +34,11 @@ using Names = std::vector<std::string>;
 
 int main(void)
 {
-	Check(Force_Start_Question({"Player_"}) == "Player_ is not ready. Start anyway?", "one name");
-	Check(Force_Start_Question({"Player_", "Other_"}) == "Player_ and Other_ are not ready. Start anyway?", "two names");
-	Check(Force_Start_Question({"A", "B", "C"}) == "A, B and C are not ready. Start anyway?", "three names");
-	Check(Force_Start_Question({"A", "B", "C", "D"}) == "A, B and 2 others are not ready. Start anyway?", "four names count the rest");
-	Check(Force_Start_Question({"A", "B", "C", "D", "E", "F", "G"}) == "A, B and 5 others are not ready. Start anyway?", "seven names count the rest");
+	Check(Force_Start_Question({"Player_"}) == "Player_ is not ready.", "one name");
+	Check(Force_Start_Question({"Player_", "Other_"}) == "Player_ and Other_ are not ready.", "two names");
+	Check(Force_Start_Question({"A", "B", "C"}) == "A, B and C are not ready.", "three names");
+	Check(Force_Start_Question({"A", "B", "C", "D"}) == "A, B and 2 others are not ready.", "four names count the rest");
+	Check(Force_Start_Question({"A", "B", "C", "D", "E", "F", "G"}) == "A, B and 5 others are not ready.", "seven names count the rest");
 
 	Check(Force_Start_Covers({"A", "B"}, {"A"}), "a player who got ready is still covered");
 	Check(Force_Start_Covers({"A", "B"}, {}), "nobody left is covered");
@@ -51,10 +51,10 @@ int main(void)
 	ask.Open({});
 	Check(!ask.Is_Open(), "nobody to ask about stays closed");
 	ask.Open({"A", "B"});
-	Check(ask.Is_Open() && ask.Text() == "A and B are not ready. Start anyway?", "opens with the names");
+	Check(ask.Is_Open() && ask.Text() == "A and B are not ready.", "opens with the names");
 	Check(!ask.Update({"A", "B"}, true), "an unchanged list changes nothing");
-	Check(ask.Update({"A"}, true) && ask.Text() == "A is not ready. Start anyway?", "a player getting ready shortens the question");
-	Check(ask.Update({"A", "C"}, true) && ask.Names() == Names({"A", "C"}) && ask.Text() == "A and C are not ready. Start anyway?",
+	Check(ask.Update({"A"}, true) && ask.Text() == "A is not ready.", "a player getting ready shortens the question");
+	Check(ask.Update({"A", "C"}, true) && ask.Names() == Names({"A", "C"}) && ask.Text() == "A and C are not ready.",
 		"a new player not ready is named");
 	Check(ask.Update({"A", "C"}, false) && !ask.Is_Open(), "closes when the start can no longer be forced");
 	ask.Open({"A"});

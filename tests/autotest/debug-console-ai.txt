@@ -1,5 +1,5 @@
 ; The AI tab of the debug console, worked by clicks on the window in a skirmish with Debug mode on (Allied player, one computer player).
-; Expected: the tab lists the computer player with its credits and units; Give $10,000 raises its credits by 10000 (houses at
+; Expected: the tab lists the computer player with its credits and units; +$10,000 raises its credits by 10000 (houses at
 ; frames 60 and 66); with Stop building on from frame 58 its structure count stays at 2 until frame 600 and then, with it off again,
 ; rises ("units, N structures" at frame 900 is above 2); with Stop attacking on, an enemy E1 beside the player's E1 does not fire
 ; at it (its strength stays 125 at frame 200) and with it off again the enemy shoots (the player's E1 is hurt at frame 330); the
