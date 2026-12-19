@@ -2,6 +2,10 @@
 title: Mod browser on the Mods page
 category: feature
 release: 0.2.0
+targets:
+- type: system
+  id: ui-files
+  effect: changed
 credit: [MentalHomiega]
 ---
 
