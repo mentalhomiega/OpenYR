@@ -1655,6 +1655,238 @@ void Test_Room_Options_Line_Limit(void)
 }
 
 
+// A host whose room has opened and holds these players, each on the host's build, with the room widened to 16 seats.
+CnCNetRoomClass Wide_Host(std::vector<std::string> const & names, std::string const & build, bool ready)
+{
+	CnCNetRoomClass host = CnCNetRoomClass::Host(Room_Config(names[0], build), {{"Map", "Lake"}}, 0);
+	host.Apply(Room_Event(IRCEventKind::JOINED, names[0], ROOM), 0);
+	CnCNetRoomLimitsType limits;
+	limits.MaxPlayers = 16;
+	limits.Colors = 16;
+	limits.Starts = 16;
+	host.Set_Limits(limits);
+	for (std::size_t index = 1; index < names.size(); ++index) {
+		host.Apply(Room_Event(IRCEventKind::JOINED, names[index], ROOM), 100);
+		host.Apply(Room_Event(IRCEventKind::CTCP, names[index], ROOM, "OYRHELLO", "1;" + build), 110);
+		if (ready) {
+			host.Apply(Room_Event(IRCEventKind::CTCP, names[index], ROOM, "OYRREADY", "1"), 120);
+		}
+	}
+	return(host);
+}
+
+
+// The pieces of the last roster the host queued, in the order they were queued, as the CTCP messages the guests get.
+std::vector<CnCNetRoomSendType> Last_Roster(std::vector<CnCNetRoomSendType> const & sent, char const * command)
+{
+	std::vector<CnCNetRoomSendType> last;
+	std::string set;
+	for (CnCNetRoomSendType const & send : sent) {
+		if (send.Kind == CnCNetRoomSendKind::CTCP && send.Command == command) {
+			std::string const this_set = send.Text.substr(0, send.Text.find(';'));
+			if (this_set != set) {
+				set = this_set;
+				last.clear();
+			}
+			last.push_back(send);
+		}
+	}
+	return(last);
+}
+
+
+bool Sent_Mode(std::vector<CnCNetRoomSendType> const & sent, std::vector<std::string> const & modes)
+{
+	return(std::any_of(sent.begin(), sent.end(), [&](CnCNetRoomSendType const & send) { return(send.Kind == CnCNetRoomSendKind::MODE && send.Modes == modes); }));
+}
+
+
+// A guest's configuration in a room whose host has this nick.
+CnCNetRoomConfigType Guest_Config(std::string const & nick, std::string const & host, std::string const & build)
+{
+	CnCNetRoomConfigType config = Room_Config(nick, build);
+	config.HostNick = host;
+	return(config);
+}
+
+
+void Test_Wide_Room(void)
+{
+	std::string const build = CnCNet_Build_Identity("a48ea63", false, "x64", 0x20000);
+
+	// A room of eight or fewer sends the text it always has.
+	std::vector<std::string> const few = Long_Names(8, 15);
+	CnCNetRoomClass small = Full_Host(const_cast<std::vector<std::string> &>(few), true);
+	std::vector<CnCNetRoomSendType> sent = small.Take_Outgoing();
+	std::vector<CnCNetRoomSendType> roster = Last_Roster(sent, "OYRPLAYERS");
+	Check(roster.size() == 1 && roster[0].Text == CnCNetRoomClass::Encode_Players(small.Players()) && roster[0].QueueKey == std::string("oyrplayers:") + ROOM,
+		"wide room: eight players send one OYRPLAYERS line with its old queue key");
+	Check(!Sent_Command(sent, "OYRPLAYERP") && !Sent_Command(sent, "OYRSTARTP"), "wide room: eight players send no pieces");
+	std::vector<CnCNetRoomPlayerType> two(2);
+	two[0].Name = "Host";
+	two[0].Host = true;
+	two[0].OpenYR = true;
+	two[0].Build = "b1";
+	two[0].Color = 0;
+	two[1].Name = "Gu,est";
+	two[1].OpenYR = true;
+	two[1].Build = "b1";
+	two[1].Color = 1;
+	two[1].Ready = true;
+	Check(CnCNetRoomClass::Encode_Players(two) == "Host,-1,0,-1,-1,HO,b1|Gu%2Cest,-1,1,-1,-1,RO,b1", "wide room: the roster row text is unchanged");
+	std::mt19937 small_random(3);
+	std::map<std::string, std::string> const small_info = CnCNet_Match_Info(CnCNet_Settle_Match(small.Players(), {0, 1, 2}, 8, {0, 1, 2, 3, 4, 5, 6, 7}, "t.example", 50000, small_random));
+	Check(small.Start(small_info) && Sent_Command(small.Take_Outgoing(), "OYRSTART") && !Sent_Command(small.Take_Outgoing(), "OYRSTARTP"),
+		"wide room: eight players start with one OYRSTART line");
+
+	// The channel limit moves only when the seats pass eight.
+	CnCNetRoomClass limits = CnCNetRoomClass::Host(Room_Config("Host", build), {{"Map", "Lake"}}, 0);
+	limits.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	limits.Take_Outgoing();
+	CnCNetRoomLimitsType four;
+	four.MaxPlayers = 4;
+	limits.Set_Limits(four);
+	Check(!Sent(limits.Take_Outgoing(), CnCNetRoomSendKind::MODE, std::string()), "wide room: fewer seats leave the channel limit alone");
+	CnCNetRoomLimitsType twelve;
+	twelve.MaxPlayers = 12;
+	limits.Set_Limits(twelve);
+	sent = limits.Take_Outgoing();
+	Check(Sent_Mode(sent, {"+l", "12"}), "wide room: 12 seats raise the channel limit to 12");
+	limits.Set_Limits(four);
+	sent = limits.Take_Outgoing();
+	Check(Sent_Mode(sent, {"+l", "8"}), "wide room: fewer seats again bring the channel limit back to eight");
+
+	// Sixteen players with long nicks: the roster comes in pieces, each within the line limit.
+	std::vector<std::string> const names = Long_Names(16, 15);
+	CnCNetRoomClass host = Wide_Host(names, build, true);
+	sent = host.Take_Outgoing();
+	Check(host.Players().size() == 16, "wide room: 16 players on the host's build are seated");
+	roster = Last_Roster(sent, "OYRPLAYERP");
+	bool within = !roster.empty();
+	for (CnCNetRoomSendType const & piece : roster) {
+		within = within && CnCNet_Room_Line_Length(ROOM, piece.Command, piece.Text) <= CNCNET_ROOM_LINE_LIMIT;
+	}
+	Check(roster.size() >= 2 && within && !Sent_Command(host.Take_Outgoing(), "OYRPLAYERS"), "wide room: 16 long nicks split into several lines within the limit");
+
+	// A guest puts the roster together whatever order the pieces arrive in.
+	CnCNetRoomClass guest = CnCNetRoomClass::Guest(Guest_Config(names[5], names[0], build), 0);
+	guest.Apply(Room_Event(IRCEventKind::JOINED, names[5], ROOM), 0);
+	for (auto it = roster.rbegin(); it != roster.rend(); ++it) {
+		guest.Apply(Room_Event(IRCEventKind::CTCP, names[0], ROOM, it->Command, it->Text), 50);
+	}
+	Check(guest.Players().size() == 16 && CnCNetRoomClass::Encode_Players(guest.Players()) == CnCNetRoomClass::Encode_Players(host.Players()),
+		"wide room: pieces that arrive in reverse order give the host's roster");
+
+	// A set with a piece missing changes nothing, and a late piece of an older set is ignored.
+	CnCNetRoomClass other = CnCNetRoomClass::Guest(Guest_Config(names[6], names[0], build), 0);
+	other.Apply(Room_Event(IRCEventKind::JOINED, names[6], ROOM), 0);
+	for (std::size_t index = 0; index + 1 < roster.size(); ++index) {
+		other.Apply(Room_Event(IRCEventKind::CTCP, names[0], ROOM, roster[index].Command, roster[index].Text), 50);
+	}
+	Check(other.Players().empty(), "wide room: a roster with a piece missing is not taken");
+	host.Apply(Room_Event(IRCEventKind::CTCP, names[3], ROOM, "OYRREADY", "0"), 200);
+	std::vector<CnCNetRoomSendType> const newer = Last_Roster(host.Take_Outgoing(), "OYRPLAYERP");
+	for (CnCNetRoomSendType const & piece : newer) {
+		other.Apply(Room_Event(IRCEventKind::CTCP, names[0], ROOM, piece.Command, piece.Text), 210);
+	}
+	other.Apply(Room_Event(IRCEventKind::CTCP, names[0], ROOM, roster.back().Command, roster.back().Text), 220);
+	Check(other.Players().size() == 16 && !other.Players()[3].Ready && CnCNetRoomClass::Encode_Players(other.Players()) == CnCNetRoomClass::Encode_Players(host.Players()),
+		"wide room: the newer roster is taken and the late piece of the older one is ignored");
+
+	// Every guest ready, the start goes out in pieces within the limit and a guest reads it in any order.
+	std::vector<int> const sides{0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+	std::vector<int> starts;
+	for (int start = 0; start < 16; ++start) {
+		starts.push_back(start);
+	}
+	host.Apply(Room_Event(IRCEventKind::CTCP, names[3], ROOM, "OYRREADY", "1"), 230);
+	host.Take_Outgoing();
+	std::mt19937 random(11);
+	std::map<std::string, std::string> const info = CnCNet_Match_Info(CnCNet_Settle_Match(host.Players(), sides, 16, starts, "tunnel-eu.cncnet.example", 50001, random));
+	Check(host.Can_Start() && host.Start(info), "wide room: the host starts a room of 16");
+	sent = host.Take_Outgoing();
+	std::vector<CnCNetRoomSendType> const start_pieces = Last_Roster(sent, "OYRSTARTP");
+	bool start_within = !start_pieces.empty();
+	for (CnCNetRoomSendType const & piece : start_pieces) {
+		start_within = start_within && CnCNet_Room_Line_Length(ROOM, piece.Command, piece.Text) <= CNCNET_ROOM_LINE_LIMIT;
+	}
+	Check(start_pieces.size() >= 2 && start_within && !Sent_Command(sent, "OYRSTART"), "wide room: the start of 16 long nicks splits into lines within the limit");
+
+	// A guest in the room reads the roster, gets ready, and starts when the pieces have all arrived.
+	CnCNetRoomClass ready = CnCNetRoomClass::Guest(Guest_Config(names[2], names[0], build), 0);
+	ready.Apply(Room_Event(IRCEventKind::JOINED, names[2], ROOM), 0);
+	ready.Apply(Room_Event(IRCEventKind::CTCP, names[0], ROOM, "OYROPTS", "Map=Lake"), 1);
+	for (CnCNetRoomSendType const & piece : roster) {
+		ready.Apply(Room_Event(IRCEventKind::CTCP, names[0], ROOM, piece.Command, piece.Text), 2);
+	}
+	Check(ready.Find_Player(names[2]) != nullptr && ready.Find_Player(names[2])->Ready, "wide room: the guest's row says ready");
+	for (std::size_t index = start_pieces.size(); index-- > 0;) {
+		if (index != 0) {
+			ready.Apply(Room_Event(IRCEventKind::CTCP, names[0], ROOM, start_pieces[index].Command, start_pieces[index].Text), 300);
+		}
+	}
+	Check(ready.Status() == CnCNetRoomStatus::IN_ROOM, "wide room: a start missing a piece does not start the guest");
+	ready.Apply(Room_Event(IRCEventKind::CTCP, names[0], ROOM, start_pieces[0].Command, start_pieces[0].Text), 310);
+	CnCNetMatchType match;
+	Check(ready.Status() == CnCNetRoomStatus::STARTING && CnCNet_Read_Match(ready.Start_Info(), match) && match.Seats.size() == 16 && match.Seats[15].Name == names[15],
+		"wide room: the guest starts once every piece has arrived and reads all 16 seats");
+
+	// The ninth player: a build that differs, and a player that never says hello, are not seated in a room above eight.
+	CnCNetRoomClass crowd = Wide_Host(Long_Names(8, 10), build, false);
+	crowd.Take_Outgoing();
+	crowd.Apply(Room_Event(IRCEventKind::JOINED, "Stock", ROOM), 200);
+	Check(crowd.Players().size() == 8 && crowd.Pending_Count() == 1, "wide room: a ninth player that has not said hello is not listed yet");
+	crowd.Apply(Room_Event(IRCEventKind::JOINED, "Other", ROOM), 205);
+	crowd.Apply(Room_Event(IRCEventKind::CTCP, "Other", ROOM, "OYRHELLO", "1;" + CnCNet_Build_Identity("def5678", false, "x64", 0x20000)), 210);
+	sent = crowd.Take_Outgoing();
+	Check(crowd.Players().size() == 8 && Sent(sent, CnCNetRoomSendKind::KICK, "Other"), "wide room: another build is refused the ninth place");
+	crowd.Tick(200 + 30000);
+	sent = crowd.Take_Outgoing();
+	Check(crowd.Players().size() == 8 && Sent(sent, CnCNetRoomSendKind::KICK, "Stock") && crowd.Pending_Count() == 0,
+		"wide room: a ninth player that never says hello is refused after the hello time");
+	crowd.Apply(Room_Event(IRCEventKind::JOINED, "Nine", ROOM), 40000);
+	crowd.Apply(Room_Event(IRCEventKind::CTCP, "Nine", ROOM, "OYRHELLO", "1;" + build), 40010);
+	Check(crowd.Players().size() == 9 && crowd.Find_Player("Nine") != nullptr, "wide room: a ninth player on the host's build is seated");
+
+	// A player listed that is not known to be on the host's build keeps the room at eight.
+	CnCNetRoomClass mixed = CnCNetRoomClass::Host(Room_Config("Host", build), {{"Map", "Lake"}}, 0);
+	mixed.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	CnCNetRoomLimitsType sixteen;
+	sixteen.MaxPlayers = 16;
+	sixteen.Colors = 16;
+	mixed.Set_Limits(sixteen);
+	mixed.Apply(Room_Event(IRCEventKind::JOINED, "Stock", ROOM), 10);
+	for (int index = 1; index < 7; ++index) {
+		std::string const nick = "P" + std::to_string(index);
+		mixed.Apply(Room_Event(IRCEventKind::JOINED, nick, ROOM), 20);
+		mixed.Apply(Room_Event(IRCEventKind::CTCP, nick, ROOM, "OYRHELLO", "1;" + build), 21);
+	}
+	mixed.Take_Outgoing();
+	mixed.Apply(Room_Event(IRCEventKind::JOINED, "Nine", ROOM), 30);
+	mixed.Apply(Room_Event(IRCEventKind::CTCP, "Nine", ROOM, "OYRHELLO", "1;" + build), 31);
+	Check(mixed.Players().size() == 8 && mixed.Pending_Count() == 2, "wide room: the ninth waits while somebody listed has not shown a build");
+	mixed.Tick(31 + 20000);
+	sent = mixed.Take_Outgoing();
+	Check(mixed.Players().size() == 8 && Sent(sent, CnCNetRoomSendKind::KICK, "Nine") && Sent(sent, CnCNetRoomSendKind::KICK, "Stock"),
+		"wide room: with a stock client in the room the ninth is refused, and the stock client is removed after its hello time");
+
+	Check(CnCNet_Max_AI_Players(4) == 6 && CnCNet_Max_AI_Players(8) == 6 && CnCNet_Max_AI_Players(9) == 7 && CnCNet_Max_AI_Players(16) == 14,
+		"wide room: a room of eight keeps six computer players and a room of 16 holds 14");
+
+	// The launch file of 16 people on one team writes every alliance key but their own.
+	std::vector<CnCNetRoomPlayerType> team = host.Players();
+	for (CnCNetRoomPlayerType & player : team) {
+		player.Team = 0;
+	}
+	std::mt19937 team_random(5);
+	CnCNetMatchType const team_match = CnCNet_Settle_Match(team, sides, 16, starts, "127.0.0.1", 50000, team_random);
+	std::string const ini = CnCNet_Spawn_Ini(team_match, {{"AIPlayers", "14"}}, names[0], 9000, CnCNetRuleLimitsType{10000, 10});
+	Check(ini.find("PlayerCount=16") != std::string::npos && ini.find("[Other15]") != std::string::npos && ini.find("HouseAllyFifteen=") != std::string::npos
+		&& ini.find("HouseAllySixteen=") == std::string::npos && ini.find("AIPlayers=14") != std::string::npos,
+		"wide room: the launch file of 16 people holds 15 other seats, 15 allies each and 14 computer players");
+}
+
+
 void Test_Match_End_Marker(void)
 {
 	CnCNetRoomPlayerType host;
@@ -2025,6 +2257,7 @@ int main(void)
 	Test_Spawn();
 	Test_Room_Line_Limit();
 	Test_Room_Options_Line_Limit();
+	Test_Wide_Room();
 	Test_Match_End_Marker();
 	Test_TCP_Stop();
 	Test_Tunnel_Envelope();

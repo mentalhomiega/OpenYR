@@ -24,6 +24,8 @@ import random
 import time
 
 SERVER = 'standin.cncnet.test'
+# --cut-lines N: a relayed line is cut at N bytes with its line end, as a real chat server cuts it at 512 after it adds the sender's prefix.
+CUT_LINES = 0
 CHAT = '#cncnet-yr'
 BROADCAST = '#cncnet-yr-games'
 MAPS = [('Little Big Lake', 4), ('Heck Freezes Over', 4), ('Golden State Fwy', 6), ('Lake Blitz', 4),
@@ -83,8 +85,12 @@ class Client:
             self.bot.receive(line)
             return
         self.server.log('-> %s %s' % (self.nick or '?', line))
+        data = (line + '\r\n').encode('utf-8', 'replace')
+        if CUT_LINES and len(data) > CUT_LINES:
+            data = data[:CUT_LINES - 2] + b'\r\n'
+            self.server.log('   (cut at %d bytes)' % CUT_LINES)
         try:
-            self.writer.write((line + '\r\n').encode('utf-8', 'replace'))
+            self.writer.write(data)
         except Exception:
             pass
 
@@ -551,6 +557,7 @@ async def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--port', type=int, default=6667)
     parser.add_argument('--bots', type=int, default=3)
+    parser.add_argument('--cut-lines', type=int, default=0, help='cut each relayed line at this many bytes with its line end (a real server cuts at 512)')
     parser.add_argument('--game-version', default='1.001')
     parser.add_argument('--log', default='')
     parser.add_argument('--openyr-build', default='')
@@ -559,6 +566,8 @@ async def main():
     parser.add_argument('--guest-chat', default='', help='a line the joining guest bot says once in each room it is seated in')
     parser.add_argument('--guest-colour', type=int, default=None, help='the colour the hosting bot seats a joining player with (-1 is Random); the next free one when unset')
     args = parser.parse_args()
+    global CUT_LINES
+    CUT_LINES = args.cut_lines
 
     server = Server(args.log)
 

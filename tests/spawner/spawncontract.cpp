@@ -464,6 +464,9 @@ int main(void)
 		Check(config.Slots[0].Name == "First" && config.Slots[1].Name == "Second",
 			"the players are sorted into the order their houses are created in");
 		Check(config.LocalSlot == 1, "this machine knows which of the seats is its own");
+		Check(!config.Humans_Need_Wide_Colors(), "two people on the stock colors need no wider palette");
+		config.Slots[0].Color = 9;
+		Check(config.Humans_Need_Wide_Colors(), "a person on a color past the stock eight needs all sixteen");
 		Check(config.Slots[0].Address == "10.0.0.7" && config.Slots[0].Port == 50001,
 			"the other machine is read with the address it answers on");
 		Check(config.TunnelId == 50000 && config.ListenPort == 50000,

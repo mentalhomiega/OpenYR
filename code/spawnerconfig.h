@@ -85,6 +85,10 @@ class SpawnerConfigClass
 		// The rules' tables are handed in, so a reading can be judged without the game running.
 		bool Is_Playable(int countries, int colors, std::string & fault) const;
 
+		// Whether the people of this launch need the sixteen lobby colors: more of them than a CnCNet room holds, or
+		// a person on one of the colors past the stock eight. A launch of the stock client never does.
+		bool Humans_Need_Wide_Colors(void) const;
+
 		static int Playable_Handicap(int asked);
 
 		// What kind of game to start.

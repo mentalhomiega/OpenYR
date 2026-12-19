@@ -395,7 +395,7 @@ std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string
 		}
 		int ally = 0;
 		std::string section;
-		for (std::size_t friend_index = 0; friend_index < sorted.size() && ally < 8; ++friend_index) {
+		for (std::size_t friend_index = 0; friend_index < sorted.size() && ally < static_cast<int>(std::size(SPAWN_ALLY_KEYS)); ++friend_index) {
 			if (friend_index != index && sorted[friend_index]->Team == sorted[index]->Team) {
 				section += std::string(SPAWN_ALLY_KEYS[ally++]) + "=" + std::to_string(friend_index) + "\n";
 			}

@@ -1,0 +1,4 @@
+; The match a cncnet-room-16-host.txt test starts in its child copy: log a frame, then quit after 3300 ticks.
+0 log room16 frame 0
+300 log room16 frame 300
+3300 quit

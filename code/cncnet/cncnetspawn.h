@@ -42,6 +42,8 @@ inline constexpr char const * CNCNET_OPTION_AI_DIFFICULTY = "AIDifficulty";
 inline constexpr char const * CNCNET_OPTION_UNIT_COUNT = "UnitCount";
 inline constexpr char const * CNCNET_OPTION_TECH_LEVEL = "TechLevel";
 inline constexpr char const * CNCNET_OPTION_CREDITS = "Credits";
+// The seats the host added past the map's numbered starts; absent when none, so a room that adds none sends the text it always has.
+inline constexpr char const * CNCNET_OPTION_EXTRA_SEATS = "ExtraSeats";
 // A mod's declared lobby (docs/LOBBY_MODES.md): the chosen mode's name, the choice by name (a token for each option the
 // host set), and the declaration's signature and counts for the log. LobbyValues is the earlier, positional form.
 inline constexpr char const * CNCNET_OPTION_LOBBY_MODE = "LobbyMode";

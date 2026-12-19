@@ -1,0 +1,27 @@
+; The guest half of cncnet-room-16-host.txt; see that file for how to run both. It joins the host's room, logs the seats the host added
+; and accepts.
+; Manual: needs the local CnCNet stand-ins started by hand and a second copy of the build folder (see the host script).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 30000
+ui choose Hosty's game
+ui wait 1000
+ui press Join
+ui wait 8000
+ui text #seatnote
+ui count #players .item
+ui shot room16-guest-lobby
+ui press Accept
+ui wait 3000
+ui shot room16-guest-ready
+ui wait 100000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

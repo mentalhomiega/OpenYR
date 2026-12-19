@@ -1030,6 +1030,10 @@ body.netgame #players .item { height: 24dp; line-height: 24dp; }
 body.netgame.seatrow #players { height: 208dp; }
 body.netgame #seatbar { left: 110dp; top: 58dp; width: 400dp; height: var(--btn-mid); }
 body.netgame #seatbar button { height: var(--btn-mid); width: auto; padding: 0 14dp; margin: 0 var(--gap-2) 0 0; font-size: var(--font-small); }
+/* A room with a title (the CnCNet room) shows its title where the LAN room's seat buttons sit, so the buttons move to the
+   right end of that row and the channel name, which the title's tip also gives, makes way for them. */
+body.netgame.titled #seatbar { left: 392dp; width: 228dp; }
+body.netgame.titled.seatrow.host #roomchannel { display: none; }
 body.netgame #seatnote { left: 28dp; top: 311dp; width: 592dp; height: 15dp; line-height: 15dp; font-size: var(--font-small); }
 body.netgame #players .cell-mark { width: 24dp; margin-left: 6dp; }
 body.netgame #players .cell-house { width: 26dp; }

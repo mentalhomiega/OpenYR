@@ -630,6 +630,7 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 				Document()->SetClass("guest", Data.State.Kind != UI_NET_LOBBY_HOST);
 				Document()->SetClass("teams", Data.State.HasTeams);
 				Document()->SetClass("seatrow", Data.State.SeatRow);
+				Document()->SetClass("titled", !Data.State.RoomTitle.empty());
 			}
 		}
 

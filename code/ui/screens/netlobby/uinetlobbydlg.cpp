@@ -323,7 +323,7 @@ static int Map_Start_Count(void)
 
 
 // Says why the host cannot start yet, as Net2Can_Start would complain in the chat, or keeps the note given when nothing blocks.
-static std::string Host_Start_Problem(std::string const & note, int starts, LanSeatCounts const & seats)
+static std::string Host_Start_Problem(std::string const & note, int starts, SeatCounts const & seats)
 {
 	int const people = Session.Players.Count();
 	int const computers = Session.Options.AIPlayers;
@@ -482,7 +482,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	// The computer players take start positions too, so the map's starts, with the seats the host added, less the people cap
 	// them, and a mod's player limit caps the whole match.
 	int const starts = Map_Start_Count();
-	LanSeatCounts const seats = Lan_Seat_Counts(starts, Session.ExtraSeats, Session.MaxPlayers, Session.Players.Count(), humans_only);
+	SeatCounts const seats = Seat_Counts(starts, Session.ExtraSeats, Session.MaxPlayers, Session.Players.Count(), humans_only);
 	if (state.Host) {
 		Session.ExtraSeats = seats.Extra;
 	}

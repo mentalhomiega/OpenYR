@@ -92,19 +92,19 @@ int main()
 
 
 	{
-		LanSeatCounts const plain = Lan_Seat_Counts(8, 0, MAX_NETWORK_PLAYERS, 2, false);
+		SeatCounts const plain = Seat_Counts(8, 0, MAX_NETWORK_PLAYERS, 2, false);
 		Check(plain.Total == 8 && plain.Extra == 0 && plain.ComputersMax == 6, "an eight-start map seats eight, six of them computers beside two people");
-		LanSeatCounts const wide = Lan_Seat_Counts(8, 5, MAX_NETWORK_PLAYERS, 2, false);
+		SeatCounts const wide = Seat_Counts(8, 5, MAX_NETWORK_PLAYERS, 2, false);
 		Check(wide.Total == 13 && wide.Extra == 5 && wide.ComputersMax == 11, "five added seats make thirteen");
-		LanSeatCounts const most = Lan_Seat_Counts(8, 40, MAX_NETWORK_PLAYERS, 2, false);
+		SeatCounts const most = Seat_Counts(8, 40, MAX_NETWORK_PLAYERS, 2, false);
 		Check(most.Total == 16 && most.Extra == 8 && most.ExtraMax == 8 && most.ComputersMax == 14, "added seats stop at sixteen, two people and fourteen computers");
-		LanSeatCounts const modded = Lan_Seat_Counts(8, 4, 8, 3, false);
+		SeatCounts const modded = Seat_Counts(8, 4, 8, 3, false);
 		Check(modded.Total == 8 && modded.Extra == 0 && modded.ExtraMax == 0 && modded.ComputersMax == 5, "a mod that says 8 players keeps the match at 8");
-		LanSeatCounts const small = Lan_Seat_Counts(4, 0, 8, 2, false);
+		SeatCounts const small = Seat_Counts(4, 0, 8, 2, false);
 		Check(small.Total == 4 && small.ComputersMax == 2 && small.ExtraMax == 4, "a four-start map seats four and may grow to the mod's 8");
-		Check(Lan_Seat_Counts(-1, 0, 16, 2, false).Total == 8, "a map whose starts are unknown counts the default eight");
-		Check(Lan_Seat_Counts(8, 3, 16, 2, true).ComputersMax == 0, "a humans-only mode seats no computer players");
-		Check(Lan_Seat_Counts(8, -2, 16, 2, false).Extra == 0, "a negative ask adds nothing");
+		Check(Seat_Counts(-1, 0, 16, 2, false).Total == 8, "a map whose starts are unknown counts the default eight");
+		Check(Seat_Counts(8, 3, 16, 2, true).ComputersMax == 0, "a humans-only mode seats no computer players");
+		Check(Seat_Counts(8, -2, 16, 2, false).Extra == 0, "a negative ask adds nothing");
 		Check(Open_Ground_Starts(8, 8) == 0 && Open_Ground_Starts(8, 11) == 3 && Open_Ground_Starts(0, 6) == 0, "open-ground starts are the players past the numbered ones");
 	}
 	return Failures == 0 ? 0 : 1;
