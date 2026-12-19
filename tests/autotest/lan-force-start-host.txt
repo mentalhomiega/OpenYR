@@ -1,0 +1,33 @@
+; The host half of a LAN game where the guest never presses Accept (lan-force-start-guest.txt). The host hosts a game named Hosty, waits for
+; the guest, sees Go! read Force start, presses it, answers Wait and then Start anyway, and plays the match.
+; Expected: "#startnote" says Force start goes ahead, "#force-text" names Guesty, both copies log "force frame 300" from inside the match and,
+; with the sync log on, show the same check values.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/lan-force-start-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 200 -Filter "AUTOTEST (text|disabled|shown)|force|Exception" -Settings "[Options]`nSyncLog=yes"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1 (see above); the guest runs lan-force-start-guest.txt from a copy of the build folder (-BinDir).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Hosty
+ui wait 500
+ui click new
+ui waitfor color-pick 60
+ui wait 50000
+ui text #startnote
+ui text #go
+ui shot lan-force-host-room
+ui click go
+ui wait 1500
+ui text #force-text
+ui shot lan-force-host-question
+ui click force-no
+ui wait 1000
+ui click go
+ui wait 1000
+ui click force-yes
+ui wait 3000
+
+300 log force frame 300
+1500 quit

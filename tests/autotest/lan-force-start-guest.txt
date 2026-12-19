@@ -1,0 +1,21 @@
+; The guest half of lan-force-start-host.txt. Joins Hosty's LAN game and never presses Accept, so the host has to force the start. Start it
+; about 25 seconds after the host, from a copy of the build folder.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -BinDir <copy of bin\Release> -Script src-agent125/tests/autotest/lan-force-start-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 200 -Filter "AUTOTEST text|force|Exception" -Settings "[Options]`nSyncLog=yes"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1 (see above).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Guesty
+ui wait 22000
+ui choose Hosty's Game
+ui wait 800
+ui press Join
+ui waitfor accept 30
+ui wait 26000
+ui text #startnote
+
+300 log force frame 300
+1500 quit

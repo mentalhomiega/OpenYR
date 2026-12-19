@@ -1,0 +1,24 @@
+; The guest half of cncnet-force-start-host.txt; see that file for how to run both. The guest joins and never presses Accept, so the host
+; has to force the start. After the match it reads the room's chat for the line that says the host started without it.
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 30000
+ui choose Hosty's game
+ui wait 1000
+ui press Join
+ui wait 8000
+ui text #startnote
+ui shot force-guest-room
+ui wait 100000
+ui text #chat
+ui shot force-guest-after
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

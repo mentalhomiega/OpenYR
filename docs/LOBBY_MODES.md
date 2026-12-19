@@ -132,6 +132,8 @@ The list is `CnCNetIgnore.ini` in the user folder: a `[Format]` `Version=1` entr
 nicks. It holds nicks only and is kept between sessions. A nick matches without regard to case, with the chat network's
 folding of `[]\~` and `{}|^`.
 
+The host's Go! reads Force start while guests are not ready and the start can be forced; it asks first and names them. The messages and the rules are in NETCODE.md under Force start.
+
 The code: `CnCNetRoomClass::Ban_Player`, `Set_Locked`, `Set_Auto_Start` (`code/cncnet/cncnetroom.*`), `CnCNetIgnoreListClass`
 (`code/cncnet/cncnetignore.*`), `CnCNetLobbyClass::Set_Ignored`, and the file in `code/ui/uicncnetignore.*`.
 

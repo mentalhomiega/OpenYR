@@ -2352,6 +2352,7 @@ static void Get_Join_Responses(void)
 					continue;
 				}
 				if (Session.GPacket.Command == NET_GO && Session.Players.Count() > 0 && Session.Players[0]->Player.Status == 0) {
+					DebugString("[Lobby] The host started the match without waiting for this player to accept.\n");
 					PMessagePrintf(ColorSystem, "The host started the match without waiting for you to accept.");
 				}
 				if (Session.GPacket.Command == NET_GO) {

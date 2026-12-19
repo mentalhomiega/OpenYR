@@ -1,0 +1,29 @@
+; The refused case of cncnet-force-start-host.txt: the host's map is one the guest does not have (a loose map in the host's own user
+; folder), so Force start must stay off with the reason and no match may start. Run it like cncnet-force-start-host.txt with
+; HostMap=Possible.yrm in the host's settings and a copy of build/agent7-autotest-user/Possible.yrm in the host's user folder only; the
+; guest script is cncnet-force-start-guest.txt without its Accept (it has none), so the guest runs unchanged.
+; Expected: "#startnote" gives the guest's missing map as the reason, "#go" stays disabled, pressing it opens no question.
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 500
+ui press Host game
+ui waitfor go 60
+ui wait 50000
+ui text #startnote
+ui disabled go
+ui shot force-refused-host
+ui click go
+ui wait 1000
+ui shown force-panel
+ui shot force-refused-after
+ui wait 5000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

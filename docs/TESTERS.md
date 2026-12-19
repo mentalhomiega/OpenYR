@@ -250,6 +250,10 @@ Copy the form below once for your details, and the issue block once per problem.
       computer players can be mixed up to 16.
     - A ninth person can join only while everyone in the room is on the host's build. The CnCNet client's own
       rooms still take 8.
+  - **Force start:** when everyone has joined but some players have not pressed Accept, the host's Go! reads Force
+    start in the CnCNet room and the LAN lobby. It asks first, naming who is not ready, and starts them with the
+    side, colour, start and team they have now. It stays off, with the reason beside it, while a player lacks the
+    map or files, is on another build, or is still joining. Auto-start still waits for everyone.
   - **Installing:**
     - There is a new setup program in the style of the game, which also repairs and removes OpenYR.
     - Mods are now installed in the game, on the Mods page of Options, from a folder or a zip. The

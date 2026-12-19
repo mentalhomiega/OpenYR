@@ -1,0 +1,4 @@
+; The match a cncnet-force-start-host.txt test starts in its child copy: log a frame, then quit after 1500 ticks.
+0 log force frame 0
+300 log force frame 300
+1500 quit

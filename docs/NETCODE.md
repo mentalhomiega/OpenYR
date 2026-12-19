@@ -481,6 +481,24 @@ in milliseconds. The delay can be up to FSR − 1 frames longer.
 At 50, 100 and 200 ms with 45 fps the choice is rung 1, rung 1 and rung 3. Rung 1 keeps a 4-frame
 delay until the round trip passes 133 ms.
 
+## Force start
+
+The host of a CnCNet room or a LAN game can start while some guests are not ready. The button is the same as Go!, which reads Force start while there are guests who are not ready and the start can be forced; pressing it asks "Player_ and Other_ are not ready. Start anyway?" (from four names, "A, B and 2 others"). The question follows the list: a player who gets ready leaves it, a new player not ready is added, and it closes when nobody is left or the start can no longer be forced. The start itself checks the list again, so it never starts with a player the question did not name.
+
+**CnCNet room.** Three messages join the room's others; a build that lacks them ignores them, and such a build differs from ours, so it is blocked from the start anyway:
+
+| Message | From | Text |
+| --- | --- | --- |
+| `OYRFILES` | guest to host | the digest of the options it is about, then the reason it lacks the map or files, empty when it has them. Sent when the options change and when its answer changes, and rechecked every 2 seconds |
+| `OYRDECLINE` | guest to host | why this machine will not play the start it got |
+| `OYRABORT` | host to the room | why the match is cancelled |
+
+`OYRSTART` gains a `Forced` entry, the nicks of the guests who are not ready, only when there are any; a start with everyone ready is byte for byte the old one. The host can force when every guest is on its build, has reported files for the current options with nothing lacking, and no two players share a colour, and when the map holds the players. A guest that is not ready plays a start only when `Forced` names it, as a ready guest plays any start from the host; a start from anyone else is ignored. A guest that cannot play (build, files, options digest, the relay check, or later the map or SPAWN.INI) stays in the room, says why in its chat, and sends `OYRDECLINE`; the host, if the start is less than 60 seconds old, sends `OYRABORT`, ends its own match copy and each guest ends its own, and everybody is back in the room with the reason in the chat. A decline after 60 seconds is ignored, so a player who quits a running match cannot end it for the others.
+
+**LAN lobby.** A guest that has not accepted repeats `A0` every 2 seconds, or `A2` when it cannot play the host's game mode (its mod files are missing); the host keeps `A2` apart from the status, so the player still counts as not accepted. Force start is off while any player reported `A2`. The LAN lobby cannot know whether a guest has the map, because a guest fetches a map it lacks from the host, so a guest that cannot get it signs off when the start arrives and the host's chat says who left. A guest that did not accept and gets a start from the host plays it and says in its chat that the host started without it; one that cannot play it signs off. The host's wait for each guest's answer ends early when a guest signs off. A LAN game needs every machine on one build, so there are no older guests to handle.
+
+Measured with the local stand-ins (CnCNet, `tests/autotest/cncnet-force-start-host.txt`) and two copies with `OPENYR_LAN_MEET=1` (LAN, `lan-force-start-host.txt`): a guest that never accepted was forced into the match and both copies played 1500 ticks in sync, in each. With a map only the host has, the CnCNet host's Force start stayed off and named the guest.
+
 ## Peer check
 
 Every player of a launch-file network match, whether it came from the CnCNet client or from our built-in lobby, sends every other player a `NET_PEER_CHECK` message as soon as the network opens. The message carries the game build number, the identities of the rules, art and AI files, and the mod signature ([`code/modsync.h`](../code/modsync.h)), the same facts a LAN host compares when a player joins. Each machine keeps its own facts from that moment, so a rules overlay that the scenario loads later changes nothing.
