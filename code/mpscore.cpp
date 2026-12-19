@@ -137,6 +137,44 @@ inline void Format_Time(char * buffer, unsigned time)
 }
 
 
+}
+
+
+int Round_Score_Of(HouseClass const * house)
+{
+	int score = 0;
+
+	if (!house->IsDefeated) {
+		int total = 0;
+		int count = 0;
+		for (int i = 0; i < Houses.Count(); i++) {
+			HouseClass const * const other = Houses[i];
+			if (other != NULL && !other->Class->IsMultiplayPassive && !other->IsObserver && other != house) {
+				total += other->PointTotal;
+				count++;
+			}
+		}
+
+		if (count) {
+			total /= count;
+		}
+
+		if (total <= 200) {
+			total = 200;
+		}
+
+		score += total / 2;
+	}
+
+	if (house->PointTotal > 0) {
+		score += house->PointTotal;
+	}
+	return(score);
+}
+
+
+namespace {
+
 // The house a score record was tallied for: Tally_Score gives each scored house the next record, in house order.
 HouseClass const * Scored_House(MPlayerScoreType const & score)
 {
@@ -720,7 +758,6 @@ void MultiScore::Tally_Score(void)
 {
 	HousesType house;
 	HouseClass * hptr;
-	HouseClass * hptr2;
 	int score_index;
 	int i;
 
@@ -788,27 +825,6 @@ void MultiScore::Tally_Score(void)
 		if (!hptr->IsDefeated) {
 			Session.Score[score_index].Wins++;
 			Session.Winner = score_index;
-
-			int score = 0;
-			int count = 0;
-
-			for (int i = 0; i < Houses.Count(); i++) {
-				hptr2 = Houses[i];
-				if (hptr2 != NULL && !hptr2->Class->IsMultiplayPassive && !hptr2->IsObserver && hptr2 != hptr) {
-					score += hptr2->PointTotal;
-					count++;
-				}
-			}
-
-			if (count) {
-				score /= count;
-			}
-
-			if (score <= 200) {
-				score = 200;
-			}
-
-			Session.Score[score_index].Score[0] += score / 2;
 		}
 
 		/*
@@ -835,9 +851,7 @@ void MultiScore::Tally_Score(void)
 
 		Session.Score[score_index].Built[0] = (int)(build_economy * 100.0);
 
-		if (hptr->PointTotal > 0) {
-			Session.Score[score_index].Score[0] += hptr->PointTotal;
-		}
+		Session.Score[score_index].Score[0] = Round_Score_Of(hptr);
 
 		DebugString(
 			"%s: %s\n Scheme: %d\n Lost = %d\n Kills = %d\n Built = %d\n Score = %d\n",

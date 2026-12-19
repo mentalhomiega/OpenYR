@@ -1,0 +1,66 @@
+; The statistics page of the title menu. With no matches it says so in words and Reset is off. After five matches are added (as a game does
+; when they end) it shows the games, wins, losses, matches left and time of each kind, the favourite country, the best score, what was
+; destroyed and lost, and the matches in the order they ended. Reset asks first: Escape on the question keeps the figures, Yes forgets them.
+; The user folder of the test run holds the file, never the player's own.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent125/tests/autotest/stats-page.txt -Build agent125 -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui forgetstats
+ui waitbutton Statistics 60
+ui press Statistics
+ui waitfor scope
+ui wait 800
+ui text #scope
+ui text #empty
+ui disabled reset
+ui shot stats-empty
+ui click back
+ui wait 1200
+ui stat skirmish won Americans Dustbowl 5200 640
+ui stat skirmish lost Russians Dustbowl 1800 400
+ui stat network won Russians Hills_of_Doom 3400 1260
+ui stat campaign won Americans Allied_Campaign_-_Strength_of_Patriots - 1500
+ui stat skirmish left Russians Dustbowl 900 130
+ui press Statistics
+ui waitfor scope
+ui wait 800
+ui text #kinds .line:nth-child(1)
+ui text #kinds .line:nth-child(2)
+ui text #kinds .line:nth-child(3)
+ui text #kinds .line:nth-child(4)
+ui text #facts .fact:nth-child(1)
+ui text #facts .fact:nth-child(2)
+ui text #facts .fact:nth-child(3)
+ui text #facts .fact:nth-child(4)
+ui text #recent .line:nth-child(1)
+ui text #recent .line:nth-child(5)
+ui disabled reset
+ui shot stats-figures
+ui click back
+ui wait 1000
+ui stat skirmish won Cubans Hills_of_Doom 2100 700
+ui stat skirmish won Cubans Hills_of_Doom 2200 710
+ui stat skirmish lost Cubans Hills_of_Doom 700 300
+ui stat network lost Russians A_Map_Named_With_A_Very_Long_Title_That_Does_Not_Fit_The_Column 1200 800
+ui stat skirmish won Cubans Hills_of_Doom 2500 720
+ui stat campaign lost Americans Soviet_Campaign_-_March_of_Destruction - 900
+ui press Statistics
+ui waitfor scope
+ui wait 800
+ui text #recent .line:nth-child(10)
+ui text #facts .fact:nth-child(1)
+ui shot stats-full
+ui click reset
+ui wait 1200
+ui shot stats-reset-asks
+ui key escape
+ui wait 1200
+ui text #kinds .line:nth-child(1)
+ui click reset
+ui wait 1200
+ui press Yes
+ui wait 1200
+ui text #empty
+ui click back
+ui wait 1000
+ui quit

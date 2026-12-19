@@ -1,0 +1,9 @@
+; Leaving a mission by Restart Mission counts in the statistics as a match left, but only after two minutes of play. The first restart comes
+; after a few seconds and is not counted ("a match left too early"); the second comes after more than two minutes and is counted as an
+; exit, so the totals then read played 1, won 0. Each restart ends one game, and the mission starts again after each.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/campaign/stats-restart-left.txt -Campaign -Map ALL01UMD.MAP -Width 800 -Height 600 -Seconds 600 -Settings "[Statistics]`r`nInTests=yes" -Filter "AUTOTEST restart|Statistics: (counted|not counted)|Exception"
+; Regress: capped the two-minute rule needs more than two minutes of play
+ui briefing
+100 restart
+5600 restart
+5650 quit

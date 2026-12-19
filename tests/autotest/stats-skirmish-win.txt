@@ -1,0 +1,7 @@
+; A skirmish win is counted in the statistics: the score, what was destroyed and lost, the country and the time of the match, and the totals
+; so far. Autotest runs count only when [Statistics] InTests=yes, which this run sets; the user folder of a test run holds the file.
+; Expects "Statistics: counted a skirmish win as America" with played 1, won 1.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/stats-skirmish-win.txt -AIPlayers 1 -Width 800 -Height 600 -Seconds 300 -Uncapped -Settings "[Statistics]`r`nInTests=yes" -Filter "AUTOTEST game over|Statistics: (counted|not counted)|Exception"
+0 continuewin
+300 killhouse Africans 0
+1500 quit

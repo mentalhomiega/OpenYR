@@ -262,6 +262,13 @@ Copy the form below once for your details, and the issue block once per problem.
     start in the CnCNet room and the LAN lobby. It asks first, naming who is not ready, and starts them with the
     side, colour, start and team they have now. It stays off, with the reason beside it, while a player lacks the
     map or files, is on another build, or is still joining. Auto-start still waits for everyone.
+  - **Mission list:** a won mission says how it was won in words, such as "Won on Hard", on its row and under its
+    title. Winning it again on an easier difficulty keeps Hard. Missions you won in an earlier build read "Won".
+  - **Statistics:** the main menu has a Statistics page, for this PC only, that shows games, wins and time for
+    skirmish, LAN and online games and campaign missions, your favourite country, your best score, what you
+    destroyed and lost, and your last ten matches. A mod has its own figures. A match counts when it finishes or
+    when you leave it after two minutes; spectating, replays and matches that go out of sync do not count. Reset
+    asks first. The figures are in `Statistics.ini` in your user folder and are never sent anywhere.
   - **Installing:**
     - There is a new setup program in the style of the game, which also repairs and removes OpenYR.
     - Mods are now installed in the game, on the Mods page of Options, from a folder or a zip. The

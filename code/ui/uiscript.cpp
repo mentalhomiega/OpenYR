@@ -19,6 +19,7 @@
 #include "ui/uimapfavs.h"
 #include "ui/uimissionprogress.h"
 #include "ui/uishell.h"
+#include "ui/uistats.h"
 #include "ui/uitheme.h"
 #include "ui/rml/rmlkeys.h"
 #include "ui/rml/rmlsystem.h"
@@ -1301,6 +1302,40 @@ bool Step_Forget(Rml::Context *, UIStepType const &, long long)
 }
 
 
+// "stat <skirmish|network|campaign> <won|lost|left> <country> <map> <score or -> <seconds>" adds a match to the statistics, as a game
+// would when it ends, and "forgetstats" resets the figures of the game in force. An underscore in the map stands for a space.
+bool Step_Stat(Rml::Context *, UIStepType const & step, long long)
+{
+	std::istringstream words(step.Argument);
+	std::string kind, result, country, map, score;
+	long long seconds = 0;
+	words >> kind >> result >> country >> map >> score >> seconds;
+
+	UIStatsMatchType match;
+	match.Kind = kind == "campaign" ? UI_STATS_CAMPAIGN : kind == "network" ? UI_STATS_NETWORK : UI_STATS_SKIRMISH;
+	match.Result = result == "won" ? UI_STATS_WON : result == "lost" ? UI_STATS_LOST : UI_STATS_LEFT;
+	match.Country = country;
+	match.Map = map;
+	std::replace(match.Map.begin(), match.Map.end(), '_', ' ');
+	match.Score = score == "-" ? -1 : std::atoll(score.c_str());
+	match.Seconds = seconds;
+	match.Date = "2026-12-19";
+	match.UnitsDestroyed = 12;
+	match.BuildingsDestroyed = 3;
+	match.UnitsLost = 5;
+	match.BuildingsLost = 1;
+	UI_Stats_Add_For_Test(match);
+	return(false);
+}
+
+
+bool Step_Forgetstats(Rml::Context *, UIStepType const &, long long)
+{
+	UI_Stats_Reset();
+	return(false);
+}
+
+
 // "selector" logs how many elements of the visible screens a CSS selector finds: AUTOTEST count <selector> <n>.
 bool Step_Count(Rml::Context * context, UIStepType const & step, long long)
 {
@@ -1538,6 +1573,8 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"played", Step_Played},
 		{"won", Step_Won},
 		{"forget", Step_Forget},
+		{"stat", Step_Stat},
+		{"forgetstats", Step_Forgetstats},
 		{"selected", Step_Selected},
 		{"rightedge", Step_Rightedge},
 		{"gap", Step_Gap},

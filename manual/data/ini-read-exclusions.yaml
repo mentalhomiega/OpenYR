@@ -403,6 +403,11 @@ site_exclusions:
     keys: [InTests]
     classification: excluded
     reason: A switch the menu battle test scripts write with -Settings so the battle runs during a test; the manual does not document it.
+  - path: code/ui/uistatsstore.cpp
+    function: Counting_In_Tests
+    keys: [InTests]
+    classification: excluded
+    reason: A switch the statistics test scripts write with -Settings so a real autotest match is counted; the manual does not document it.
   - path: code/rulescheck.cpp
     function: Log_Report_Or_Kept
     keys: [KeepInTests]

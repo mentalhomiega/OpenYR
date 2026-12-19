@@ -1,0 +1,36 @@
+<!--
+	*************************************************************************
+	                              O P E N  T S
+	*************************************************************************
+	SPDX-License-Identifier: GPL-3.0-or-later
+	Copyright 2026 OpenTS contributors
+
+	See LICENSE.md for applicable additional terms and warranty disclaimers.
+
+	The statistics page: the games, wins and time of each kind of match, a few best and total figures, and the last ten matches.
+-->
+<rml>
+<head>
+	<title>Statistics</title>
+	<link type="text/template" href="dialog.rml"/>
+	<link type="text/rcss" href="stats.rcss"/>
+</head>
+<body class="dlg dlg-stats" template="dialog" data-model="stats">
+	<p id="title">{{title}}</p>
+	<p id="scope">{{scope}}</p>
+	<p id="notice" data-if="notice != ''">{{notice}}</p>
+	<p id="empty" data-if="empty != ''">{{empty}}</p>
+	<div id="figures" data-if="hasmatches">
+		<div id="kind-heads" class="heads"><span class="kind">{{kindheading}}</span><span class="num">{{playedheading}}</span><span class="num">{{wonheading}}</span><span class="num">{{lostheading}}</span><span class="num">{{leftheading}}</span><span class="time">{{timeheading}}</span></div>
+		<div id="kinds"><div class="line" data-for="row : kinds"><span class="kind">{{row.label}}</span><span class="num">{{row.played}}</span><span class="num">{{row.won}}</span><span class="num">{{row.lost}}</span><span class="num">{{row.left}}</span><span class="time">{{row.time}}</span></div></div>
+		<div id="facts"><div class="fact" data-for="row : facts"><span class="label">{{row.label}}</span><span class="value">{{row.value}}</span></div></div>
+		<p id="recent-heading">{{recentheading}}</p>
+		<div id="recent-heads" class="heads"><span class="date">{{dateheading}}</span><span class="mode">{{kindheading}}</span><span class="map">{{mapheading}}</span><span class="result">{{resultheading}}</span><span class="score">{{scoreheading}}</span></div>
+		<div id="recent"><div class="line" data-for="row : recent"><span class="date">{{row.date}}</span><span class="mode">{{row.mode}}</span><span class="map">{{row.map}}</span><span class="result">{{row.result}}</span><span class="score">{{row.score}}</span></div></div>
+	</div>
+	<div id="buttons">
+		<button id="reset" class="big" data-class-disabled="!hasmatches" data-event-click="queue('reset')">{{resetcaption}}</button>
+		<button id="back" class="big primary" data-event-click="queue('cancel')">{{backcaption}}</button>
+	</div>
+</body>
+</rml>

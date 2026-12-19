@@ -1,0 +1,192 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+/* The statistics page. Sizes are in dp, laid out for 1280x720. */
+
+body.dlg-stats #reveal
+{
+	width: 760dp;
+	height: 620dp;
+	top: 50%;
+	margin-top: -310dp;
+}
+
+body.dlg-stats #content
+{
+	padding: 19dp 33dp 0 33dp;
+}
+
+body.dlg-stats #title
+{
+	height: 18dp;
+	line-height: 17dp;
+	text-align: center;
+}
+
+body.dlg-stats #scope
+{
+	margin-top: 6dp;
+	height: 18dp;
+	line-height: 18dp;
+	text-align: center;
+	font-size: var(--font-small);
+}
+
+body.dlg-stats #notice
+{
+	margin-top: 4dp;
+	line-height: 17dp;
+	font-size: var(--font-small);
+	white-space: normal;
+}
+
+body.dlg-stats #empty
+{
+	margin-top: 60dp;
+	height: 372dp;
+	line-height: 22dp;
+	text-align: center;
+	white-space: normal;
+}
+
+body.dlg-stats .heads, body.dlg-stats .line, body.dlg-stats .fact
+{
+	display: flex;
+	align-items: center;
+	white-space: nowrap;
+}
+
+body.dlg-stats .heads
+{
+	height: 18dp;
+	line-height: 18dp;
+	margin-top: 8dp;
+	padding: 0 4dp;
+}
+
+body.dlg-stats .line
+{
+	height: 20dp;
+	line-height: 20dp;
+	padding: 0 4dp;
+}
+
+body.dlg-stats #kinds .line:last-child
+{
+	margin-top: 2dp;
+}
+
+body.dlg-stats .kind
+{
+	flex: 0 0 auto;
+	width: 190dp;
+}
+
+body.dlg-stats .num
+{
+	flex: 0 0 auto;
+	width: 80dp;
+	text-align: right;
+	margin-right: 10dp;
+}
+
+body.dlg-stats .time
+{
+	flex: 0 0 auto;
+	width: 100dp;
+	text-align: right;
+}
+
+body.dlg-stats #facts
+{
+	margin-top: 10dp;
+}
+
+body.dlg-stats .fact
+{
+	height: 22dp;
+	line-height: 22dp;
+	padding: 0 4dp;
+}
+
+body.dlg-stats .fact .label
+{
+	flex: 0 0 auto;
+	width: 190dp;
+}
+
+body.dlg-stats .fact .value
+{
+	flex: 1 1 0;
+	overflow: hidden;
+}
+
+body.dlg-stats #recent-heading
+{
+	margin-top: 12dp;
+	height: 18dp;
+	line-height: 18dp;
+}
+
+body.dlg-stats #recent-heads
+{
+	margin-top: 2dp;
+}
+
+/* The list keeps the room of ten rows, so the buttons stay where they are as matches are added. */
+body.dlg-stats #recent
+{
+	height: 200dp;
+}
+
+body.dlg-stats .date
+{
+	flex: 0 0 auto;
+	width: 96dp;
+}
+
+body.dlg-stats .mode
+{
+	flex: 0 0 auto;
+	width: 140dp;
+}
+
+body.dlg-stats .map
+{
+	flex: 1 1 0;
+	overflow: hidden;
+	margin-right: 8dp;
+}
+
+body.dlg-stats .result
+{
+	flex: 0 0 auto;
+	width: 56dp;
+}
+
+body.dlg-stats .score
+{
+	flex: 0 0 auto;
+	width: 80dp;
+	text-align: right;
+}
+
+body.dlg-stats #buttons
+{
+	display: flex;
+	margin-top: 12dp;
+	justify-content: center;
+}
+
+body.dlg-stats #buttons button
+{
+	width: 130dp;
+	margin: 0 18dp;
+	white-space: nowrap;
+}

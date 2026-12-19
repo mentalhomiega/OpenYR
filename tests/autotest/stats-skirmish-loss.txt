@@ -1,0 +1,7 @@
+; A skirmish loss is counted in the statistics. The person's only house is defeated, so the match is lost. Autotest runs count only when
+; [Statistics] InTests=yes, which this run sets.
+; Expects "Statistics: counted a skirmish loss as America" with the totals one game higher and no win added.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/stats-skirmish-loss.txt -AIPlayers 1 -Width 800 -Height 600 -Seconds 300 -Uncapped -Settings "[Statistics]`r`nInTests=yes" -Filter "AUTOTEST game over|Statistics: (counted|not counted)|Exception"
+0 continuelose
+300 defeat player
+1500 quit

@@ -215,6 +215,7 @@
 #include "mapgen.h"
 #include "ui/uimapfavs.h"
 #include "ui/uimissionprogress.h"
+#include "ui/uistats.h"
 #include <algorithm>
 #include <optional>
 #include <utility>
@@ -447,6 +448,7 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 	}
 
 	Scen->Campaign = campaign;
+	UI_Stats_Match_Started();
 
 	DebugString("\n----- Starting scnenario: %s -----\n", name);
 	DebugString("Player Count: %d\n", Session.Players.Count());
@@ -1427,6 +1429,7 @@ void Do_Win(void)
 	TacticalActive = false;
 
 	Scen->ElapsedTimer.Stop();
+	UI_Stats_Match_Ended(UI_STATS_WON);
 	Stop_Ingame_Movie();
 
 	Map.Set_Default_Mouse(MOUSE_NORMAL);
@@ -1606,6 +1609,7 @@ void Do_Lose(void)
 	TacticalActive = false;
 
 	Scen->ElapsedTimer.Stop();
+	UI_Stats_Match_Ended(UI_STATS_LOST);
 	Stop_Ingame_Movie();
 
 	Map.Set_Default_Mouse(MOUSE_NORMAL);
@@ -1727,6 +1731,7 @@ void Do_Restart(void)
 	TacticalActive = false;
 
 	Scen->ElapsedTimer.Stop();
+	UI_Stats_Match_Ended(UI_STATS_LEFT);
 	Stop_Ingame_Movie();
 
 	/*
@@ -1766,6 +1771,7 @@ void Do_Abort(void)
 	TacticalActive = false;
 
 	Scen->ElapsedTimer.Stop();
+	UI_Stats_Match_Ended(UI_STATS_LEFT);
 	Scen->Scenario = 1;
 
 	Stop_Ingame_Movie();
