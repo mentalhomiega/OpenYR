@@ -1,0 +1,23 @@
+; The mission browser on Mental Omega with no mission pack on: the Campaign side keeps the mod's own mission list groups and names, and the Custom
+; side says "No mission packs" with Play off (`AUTOTEST disabled play 1`). Mental Omega is read-only game data.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent125/tests/autotest/mission-packs-mo.txt -Build agent125 -Menus -MenuStyle Modern -Mods MentalOmega -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST ui problems|AUTOTEST disabled|AUTOTEST selected|Mission browser: .* lists|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton New Campaign 60
+ui press New Campaign
+ui waitfor missions
+ui wait 2000
+ui shot packs-mo-campaign
+ui problems
+ui disabled play
+ui press Custom
+ui wait 800
+ui shot packs-mo-custom
+ui disabled play
+ui press Campaign
+ui wait 800
+ui selected missions
+ui disabled play
+ui quit

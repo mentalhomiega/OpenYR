@@ -48,7 +48,7 @@ body.missionbrowser #content
 {
 	position: absolute;
 	top: 6dp;
-	right: 10dp;
+	right: 19dp;
 	display: flex;
 }
 
@@ -77,8 +77,8 @@ body.missionbrowser #content
 {
 	position: absolute;
 	top: 56dp;
-	left: 10dp;
-	right: 10dp;
+	left: 19dp;
+	right: 19dp;
 }
 
 #empty-title

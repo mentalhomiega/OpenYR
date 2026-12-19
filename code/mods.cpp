@@ -287,6 +287,7 @@ static ModChoiceType Choice_Of(ModClass const & mod, std::string const & entry)
 	choice.Kind = mod.Kind;
 	choice.For = mod.For;
 	choice.Declared = mod.Declared;
+	choice.ChangesRules = !mod.RulesFile.empty();
 	return(choice);
 }
 

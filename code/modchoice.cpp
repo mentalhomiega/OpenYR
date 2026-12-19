@@ -247,6 +247,7 @@ void ModChoiceClass::Add_Found(std::vector<ModChoiceType> const & found)
 			same->Kind = mod.Kind;
 			same->For = mod.For;
 			same->Declared = mod.Declared;
+			same->ChangesRules = mod.ChangesRules;
 			continue;
 		}
 		mod.Id = ++id;
@@ -520,7 +521,19 @@ bool ModChoiceClass::Choose_Yuri(void)
 }
 
 
+// The words a row shows beside an active mission pack that changes the rules, after any problem with its place.
 std::string ModChoiceClass::Rule_Note(int id) const
+{
+	std::string note = Rule_Problem(id);
+	ModChoiceType const * const mod = Find(id);
+	if (mod != nullptr && Is_On(*mod) && mod->ChangesRules && Role(*mod) == ModKindType::MISSIONS) {
+		note += note.empty() ? "Changes rules" : ", Changes rules";
+	}
+	return(note);
+}
+
+
+std::string ModChoiceClass::Rule_Problem(int id) const
 {
 	ModChoiceType const * const mod = Find(id);
 	if (mod == nullptr || !Is_On(*mod)) {
