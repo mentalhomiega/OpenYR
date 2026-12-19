@@ -61,6 +61,7 @@
 #include "utf8.h"
 #include "winstub.h"
 #include "wsproto.h"
+#include "wspudp.h"
 
 #include <algorithm>
 #include <chrono>
@@ -2682,9 +2683,11 @@ static void Get_Join_Responses(void)
 			}
 
 			//.....................................................................
-			// Reject if there are too many players
+			// Reject if there are too many people; spectators fill the room past its seats
 			//.....................................................................
-			else if (!resend && !NetGlobal::Roster_Has_Room(Session.Players.Count(), Session.MaxPlayers)) {
+			else if (!resend && !NetGlobal::Roster_Has_Room(Session.Players.Count(), Room_People_Cap(
+					Seat_Counts(RandomMapWaypointCount(Session.Options.ScenarioIndex), Session.ExtraSeats, Session.MaxPlayers, Session.Players.Count(), false).Total,
+					Net2Spectators_Allowed()))) {
 				memset (&packet, 0, sizeof(GlobalPacketType));
 				packet.Command = NET_REJECT_JOIN;
 				packet.Reject.Why = (int)REJECT_GAME_FULL;
@@ -2737,7 +2740,7 @@ static void Get_Join_Responses(void)
 				}
 			}
 
-			if (dups >= 2 && !resend) {
+			if (dups >= 2 && !resend && !Lan_Copies_Meet()) {
 				memset (&packet, 0, sizeof(GlobalPacketType));
 				packet.Command = NET_REJECT_JOIN;
 				packet.Reject.Why = (int)REJECT_DUPLICATE_SERIAL;

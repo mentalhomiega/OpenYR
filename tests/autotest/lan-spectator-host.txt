@@ -1,9 +1,13 @@
-; The host of a LAN game with one player and one spectator (lan-spectator-guest.txt joins as the player, lan-spectator-watch.txt as the
-; spectator, who picks the Spectator choice). The host hosts a game named Hosty, reads the players list and the start note, presses Go!, and
-; plays the match; the three copies log "spectator frame 300" from inside it and, with the sync log on, show the same check values.
-; Run each copy from its own folder (the second and third with -BinDir, a copy of bin\Release):
+; The host of a LAN game with one player, one computer player and one spectator (lan-spectator-watch.txt joins and picks the Spectator choice).
+; The host hosts a game named Hosty, adds one computer player, reads the players list and the start note, presses Go!, and plays the match;
+; both copies log "spectator frame 300" from inside it and, with the sync log on, show the same check values. The spectator's copy has a house
+; of its own that holds no units.
+; Changing the computer players clears the spectator's Accept, so the host starts with Force start.
+; With only one side the room says why Go! waits; the computer player is the second side.
+; Copies on one PC cannot tell a second remote copy from the first, so the match runs with two copies: the host and the spectator.
+; Run each copy from its own folder (the second with -BinDir, a copy of bin\Release):
 ;   $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/lan-spectator-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 200 -Filter "AUTOTEST (text|disabled|shown)|spectator|Exception" -Settings "[Options]`nSyncLog=yes"
-; Manual: needs three game copies with OPENYR_LAN_MEET=1 (see above); start the guest and the spectator about 25 seconds after the host.
+; Manual: needs two game copies with OPENYR_LAN_MEET=1 (see above); start the spectator about 25 seconds after the host.
 ui waitfor backdrop
 ui waitbutton Multiplayer 60
 ui press Multiplayer
@@ -14,11 +18,18 @@ ui set handle Hosty
 ui wait 500
 ui click new
 ui waitfor color-pick 60
-ui wait 60000
+ui wait 50000
 ui text #players
+ui text #startnote
+ui shot lan-spectator-host-one-side
+ui set aiplayers 1
+ui wait 3000
 ui text #startnote
 ui shot lan-spectator-host-room
 ui click go
+ui wait 1500
+ui text #force-text
+ui click force-yes
 ui wait 3000
 
 300 log spectator frame 300

@@ -586,6 +586,10 @@ void UINetLobbyEngineServiceClass::Set_Side(int index)
 				PumpGameopts(1, 0);
 			}
 		} else {
+			// The row shows the choice at once; the host's next player list confirms it or restores the old one.
+			if (Session.Players.Count() > 0 && Net2Spectators_Allowed()) {
+				Session.Players[0]->Player.IsObserver = true;
+			}
 			Net2Request_House_And_Color(LOBBY_SPECTATOR_SIDE, Session.ColorIdx, Session.CustomColor);
 		}
 		return;
@@ -606,6 +610,9 @@ void UINetLobbyEngineServiceClass::Set_Side(int index)
 		PumpGameopts(1, 0);
 	} else {
 		Session.House = country;
+		if (Session.Players.Count() > 0) {
+			Session.Players[0]->Player.IsObserver = false;
+		}
 		Net2Request_House_And_Color(country, Session.ColorIdx, Session.CustomColor);
 	}
 }
