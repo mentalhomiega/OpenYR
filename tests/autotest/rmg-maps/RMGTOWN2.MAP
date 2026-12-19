@@ -1,0 +1,15 @@
+[Basic]
+Name=Snow towns
+RandomMap=yes
+
+[RandomMap]
+Width=2
+Height=2
+NumPlayers=2
+Biome=0
+Time=1
+WaterAmount=20
+Tiberium=50
+TiberiumLayout=50
+Vegetation=50
+UrbanPresence=60
