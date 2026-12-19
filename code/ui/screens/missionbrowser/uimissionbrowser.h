@@ -69,6 +69,10 @@ struct UIBrowserMission
 	/// Whether the player has won the mission before.
 	bool Completed = false;
 
+	/// The hardest difficulty the mission was won on, as a value of UIMissionBrowserState::Difficulties, or -1 when the win has
+	/// none on record.
+	int WonLevel = -1;
+
 	/// Whether Play can start the mission. A mission that cannot start stays listed, greyed out, with Reason.
 	bool Playable = true;
 	std::string Reason;
@@ -108,6 +112,9 @@ struct UIBrowserRow
 
 	/// The text, which carries the open or closed state of a header and the reason a mission is greyed out.
 	std::string Text;
+
+	/// For a won mission, what it was won on in words ("Won on Hard"); empty for any other line.
+	std::string Status;
 };
 
 
@@ -137,6 +144,9 @@ struct UIMissionBrowserState
 
 	/// The line under the list: why Play is off, empty when it is on.
 	std::string Notice;
+
+	/// The selected mission's win in words ("Won on Hard"); empty for a mission not won or while progress is not shown.
+	std::string Won;
 
 	/// Whether a group's header counts the missions won (the Mission progress setting).
 	bool ShowProgress = false;
@@ -200,6 +210,12 @@ void UI_Mission_Browser_Build_Groups(UIMissionBrowserState & state);
 /// Rebuilds the rows of the list from the groups, which header a group shows open or closed, and the selection.
 /// </summary>
 void UI_Mission_Browser_Layout(UIMissionBrowserState & state);
+
+/// <summary>
+/// Says how a mission was won, in words: "Won on Hard" with the name the difficulty list gives the level (a mod's own names
+/// included), or "Won" when no level is on record. Empty for a mission not won, or when the state does not show progress.
+/// </summary>
+std::string UI_Mission_Browser_Won_Text(UIMissionBrowserState const & state, UIBrowserMission const & mission);
 
 /// <summary>
 /// Returns the title a group header shows.

@@ -86,6 +86,20 @@ int UI_Mission_Browser_First_Playable(UIMissionBrowserState const & state)
 }
 
 
+std::string UI_Mission_Browser_Won_Text(UIMissionBrowserState const & state, UIBrowserMission const & mission)
+{
+	if (!state.ShowProgress || !mission.Completed) {
+		return(std::string());
+	}
+	for (UIChoice const & difficulty : state.Difficulties) {
+		if (difficulty.Value == mission.WonLevel) {
+			return("Won on " + difficulty.Label);
+		}
+	}
+	return("Won");
+}
+
+
 std::string UI_Mission_Browser_Group_Name(UIMissionBrowserState const & state, UIBrowserGroup const & group)
 {
 	if (Index_In_Range(group.ListGroup, state.ListHeadings.size())) {
@@ -281,6 +295,7 @@ void UI_Mission_Browser_Layout(UIMissionBrowserState & state)
 			row.Selected = (index == state.Selected);
 			row.Disabled = !mission.Playable;
 			row.Text = mission.Title + (mission.Playable ? std::string() : std::string("  (cannot start)"));
+			row.Status = UI_Mission_Browser_Won_Text(state, mission);
 			state.Rows.push_back(row);
 		}
 	}
@@ -366,6 +381,7 @@ void UIMissionBrowserPresenterClass::Select(int index)
 	State.MapName = mission.Map;
 	State.Playable = mission.Playable;
 	State.Notice = mission.Playable ? std::string() : mission.Reason;
+	State.Won = UI_Mission_Browser_Won_Text(State, mission);
 	Service.Show_Mission(State, index);
 	if (!mission.Description.empty()) {
 		State.Briefing = mission.Description;

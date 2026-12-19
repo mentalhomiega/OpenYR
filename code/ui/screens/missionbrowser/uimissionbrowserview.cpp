@@ -44,6 +44,7 @@ class UIMissionBrowserViewClass : public UIRmlViewClass
 			Model.DirtyVariable("paragraphs");
 			Model.DirtyVariable("showids");
 			Model.DirtyVariable("notice");
+			Model.DirtyVariable("won");
 			Model.DirtyVariable("playable");
 			Model.DirtyVariable("haspreview");
 			Show_Surface("preview", Shown, Data.State.Preview);
@@ -64,6 +65,7 @@ class UIMissionBrowserViewClass : public UIRmlViewClass
 			row.RegisterMember("disabled", &UIBrowserRow::Disabled);
 			row.RegisterMember("index", &UIBrowserRow::Index);
 			row.RegisterMember("text", &UIBrowserRow::Text);
+			row.RegisterMember("status", &UIBrowserRow::Status);
 			option.RegisterMember("label", &UIChoice::Label);
 			option.RegisterMember("value", &UIChoice::Value);
 
@@ -81,6 +83,7 @@ class UIMissionBrowserViewClass : public UIRmlViewClass
 				&& model.Bind("paragraphs", &state.Paragraphs)
 				&& model.Bind("showids", &state.ShowIds)
 				&& model.Bind("notice", &state.Notice)
+				&& model.Bind("won", &state.Won)
 				&& model.Bind("playable", &state.Playable)
 				&& model.Bind("haspreview", &state.HasPreview));
 		}

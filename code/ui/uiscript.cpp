@@ -1276,8 +1276,8 @@ bool Step_Cue(Rml::Context *, UIStepType const & step, long long)
 }
 
 
-// "played <map file>" notes a game on the map for the map picker's Recent list, "won <map file>" records a won campaign
-// mission and "forget" clears the won missions, as a game would, so a script can set up what the lists show.
+// "played <map file>" notes a game on the map for the map picker's Recent list, "won <map file> [level]" records a won campaign
+// mission at the difficulty level (0 Easy, 1 Normal, 2 Hard; none when left out) and "forget" clears the won missions, as a game would, so a script can set up what the lists show.
 bool Step_Played(Rml::Context *, UIStepType const & step, long long)
 {
 	UI_Map_Played(step.Argument.c_str());
@@ -1287,7 +1287,9 @@ bool Step_Played(Rml::Context *, UIStepType const & step, long long)
 
 bool Step_Won(Rml::Context *, UIStepType const & step, long long)
 {
-	UI_Mission_Won(step.Argument.c_str());
+	std::size_t const space = step.Argument.find(' ');
+	int const level = space == std::string::npos ? UIMissionProgressClass::LEVEL_UNKNOWN : std::atoi(step.Argument.c_str() + space + 1);
+	UI_Mission_Won(step.Argument.substr(0, space).c_str(), level);
 	return(false);
 }
 

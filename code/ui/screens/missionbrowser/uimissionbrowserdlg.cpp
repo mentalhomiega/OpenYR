@@ -214,6 +214,7 @@ UIMissionBrowserState Mission_Browser_State(void)
 		mission.Campaign = index;
 		mission.Group = Group_Of(*campaign);
 		mission.Completed = UI_Mission_Is_Won(mission.Map.c_str());
+		mission.WonLevel = UI_Mission_Won_Level(mission.Map.c_str());
 
 		std::string map_name;
 		Read_Map_Basic(mission.Map.c_str(), map_name, mission.Ending);

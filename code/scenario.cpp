@@ -1471,7 +1471,7 @@ void Do_Win(void)
 	}
 
 	if (!Session.Play && Scen->Campaign != CAMPAIGN_NONE) {
-		UI_Mission_Won(Scen->ScenarioName);
+		UI_Mission_Won(Scen->ScenarioName, (int)Scen->Difficulty);
 	}
 
 	Play_Movie(Scen->WinMovie);

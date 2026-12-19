@@ -1,0 +1,15 @@
+; Campaign win of Allied 1 on Easy, with the same moves as win-all01.txt and the run carried on past the win: the win is recorded in the
+; mission progress with the difficulty the mission was played at, and the log says so: "Mission progress: ALL01UMD.MAP won on level 0".
+; The player's difficulty is the one the mission started with, so a mission loaded from a save at another difficulty is recorded at
+; the saved one. The ui lines click through the briefing page; the mission needs a window of at least 800x600.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent125/tests/campaign/win-all01-level-easy.txt -Build agent125 -Campaign -Difficulty 0 -Map ALL01UMD.MAP -Width 800 -Height 600 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Mission progress|Exception"
+ui briefing
+0 continuewin
+60 own CAPOWR01 88 99
+61 own CAPOWR01 90 99
+62 own CAPOWR01 92 99
+63 own CAPOWR01 86 97
+64 own CAPOWR01 84 99
+65 own CAPOWR01 80 100
+2800 kill YAPPPT
+3400 quit
