@@ -5,6 +5,7 @@
 ; Expected: "Menu battle: stopped" after LOADING GAME, "Load took <ms> ms with <n> file probes opened" with n below 2000, and no Exception.
 ; The map of the menu battle, the load time and the probe count differ from run to run, so add "Load took" to the filter to read them.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/campaign/save-load-menu-battle.txt -Menus -MenuStyle Modern -Mods tests/campaign/ra2-then-yr -Width 1280 -Height 720 -Seconds 240 -Settings "[MenuBattle]`nInTests=yes" -Filter "LOADING GAME|Menu battle: stopped|Exception"
+; Regress: uncut the load and what follows it come after the last frame step
 ; Regress: capped the menu battle counts frames too, and without the frame limit it reaches the quit step first
 1500 command QuickSave
 1800 command Options
