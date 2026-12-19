@@ -1,4 +1,4 @@
-; The power surplus and harvester counters beside the credits. They are off unless the player turns on the Show power and harvester counters option
+; The power surplus and harvester counters beside the credits. They are off unless the player turns on the Power and harvester counters option
 ; (sidebarcounters 1) or a mod forces them. The overlay phobos-sidebar-counters-uimd.ini only sets the harvester colour condition, so the
 ; mod says nothing about showing them. The player gets a power plant (GAPOWR), a barracks (GAPILE, which uses power) and a War Miner, then loses the plant.
 ; Expected, from the sidecounters lines: at frame 61 (option off, no force) no counter line. At frame 64 (option on) both counters: power with a plus sign

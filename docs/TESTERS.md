@@ -31,16 +31,16 @@ Start **OpenYR** from the desktop or the Start Menu. The shortcut starts `OpenYR
 
 Press Options in the main menu. The tabs are Game, Display, Graphics, Interface, Audio, Keyboard, Accessibility, Performance and Mods.
 
-- **Zoom** the map with the mouse wheel. By default it zooms out as far as the original game shows at 2560x1440. Graphics > "Zoom out to a 4K view" allows the 3840x2160 view, which is the furthest any setting goes. Debug mode lifts the limit in a single-player game.
-- **In-game sidebar:** Graphics > "Modern in-game interface" switches between the new sidebar and the original one. The original menu screens are hidden until they are reworked.
+- **Zoom** the map with the mouse wheel. By default it zooms out as far as the original game shows at 2560x1440. Graphics > "Extended zoom" allows the 3840x2160 view, which is the furthest any setting goes. Debug mode lifts the limit in a single-player game.
+- **In-game sidebar:** Graphics > "Modern interface" switches between the new sidebar and the original one. The original menu screens are hidden until they are reworked.
 - **Smooth movement:** Graphics > "Motion smoothing" draws extra pictures between game frames so units glide. "Off" draws one picture for each game frame, as the original does. Gameplay is the same either way.
 - **4K screens:** the sidebar, command bar and tooltips are drawn larger on tall screens (2x at 2160p) while the map keeps full detail. Display > "UI scale" changes it.
-- **Counters:** Game > "Show power and harvester counters" (off by default) shows the power surplus and the harvesters at work beside the credits.
-- **Support powers:** Game > "Separate tab for support powers" (on by default, modern in-game interface only) lists superweapons and support powers on a tab of their own. A mod can force this for every player.
+- **Counters:** Game > "Power and harvester counters" (off by default) shows the power surplus and the harvesters at work beside the credits.
+- **Support powers:** Game > "Support powers tab" (on by default, modern in-game interface only) lists superweapons and support powers on a tab of their own. A mod can force this for every player.
 - **Multiplayer menu:** the main menu has one Multiplayer entry. It opens a menu with Online lobby (the built-in CnCNet lobby, experimental), CnCNet client (sets up OpenYR for the CnCNet client) and Local network (LAN); Back returns to the main menu.
 - **Replays:** Game > "Record replays" saves every skirmish you start; a campaign, a loaded game or an unwritable folder is not recorded, and a message says so. The main menu's Replays entry plays or deletes them.
 - **Colour-blind modes:** Accessibility > "Colour-blind mode" and "Strength".
-- **Sound:** Audio > "Modern sound mix" (on by default) limits a busy battle's peaks and plays up to 48 effects at once; "Lower effects under speech" turns the effects down while EVA or a unit speaks.
+- **Sound:** Audio > "Modern sound mix" (on by default) limits a busy battle's peaks and plays up to 48 effects at once; "Speech priority" turns the effects down while EVA or a unit speaks.
 - **Original game font:** Graphics > "Original game font" (on by default, applies at the next start) draws text with the font of Yuri's Revenge even when a mod ships its own, as Mental Omega does. Turn it off for a mod whose font has letters the original lacks, such as a translation. A mod can force it for every player.
 - **Glyph fallback:** Graphics > "Glyph fallback" (on by default, applies at the next start) draws characters the game font lacks, such as Chinese, Japanese, Korean, Cyrillic and Greek, from a font installed on your computer instead of as question marks. A mod can force it for every player.
 - **Keys:** Keyboard picks the Classic scheme (Yuri's Revenge's keys) or the Modern one, and rebinds any command.
@@ -79,7 +79,7 @@ are lost at the next launch. Change them before launching instead:
 ## Debug mode (cheats for testing)
 
 Debug mode lets you reach the part you want to test quickly. Turn it on with Options > Game >
-"Debug mode (for testing)". It works in campaign missions and skirmish only, never in network
+"Debug mode". It works in campaign missions and skirmish only, never in network
 games. The keys can be changed in Options > Keyboard, under Debug, which shows only while Debug mode is on.
 
 | Key | Cheat |
@@ -95,7 +95,7 @@ games. The keys can be changed in Options > Keyboard, under Debug, which shows o
 | Ctrl+Shift+L | Lose the mission now |
 | Ctrl+Shift+F | Fast-forward: run as fast as your computer allows (on/off) |
 | Ctrl+Shift+H | Heal the selected units and buildings to full |
-| Ctrl+Shift+E | Make the selected units elite |
+| Ctrl+Shift+E | Promote the selected units by one rank |
 | Ctrl+Shift+D | Destroy the selected units and buildings |
 
 When you report a problem from a game where you used a cheat, please say which ones. The Debug log
@@ -181,7 +181,7 @@ admins allow us to test it. Our games show as normal Yuri's Revenge games in the
 - **Movies:** play the intro and a campaign briefing; they use our own decoder now. Tell us about any that stutter, lose sound or show wrong colours.
 - **Counters and the support powers tab** (Options > Game): turn each on and off, in the modern and classic in-game interfaces.
 - **Original game font:** start Mental Omega with the setting on and off (Graphics > "Original game font", restart between). On, the mission messages, credits, timers and cameo labels use the letter shapes of Yuri's Revenge; off, those of Mental Omega. The `Game font:` line in the log names the archive the font came from.
-- **Zoom limits:** zoom out with the wheel, then try Graphics > "Zoom out to a 4K view".
+- **Zoom limits:** zoom out with the wheel, then try Graphics > "Extended zoom".
 
 ## Known issues
 
@@ -216,7 +216,7 @@ These are missing on purpose for now; no need to report them.
 
 ## Reporting a problem
 
-The quickest way: press Escape in the game and choose **Report a Problem**. The same button is on the
+The quickest way: press Escape in the game and choose **Report Problem**. The same button is on the
 result screen after a match. It puts the logs in one zip and copies it, so Ctrl+V attaches it to a message in
 Discord. The zip stays in the `Reports` folder; nothing is sent by itself. After a crash, a freeze or an
 out-of-sync match, choose **Copy for Discord** in the question that appears. When a match goes out of sync, we
@@ -227,7 +227,7 @@ Send each problem with:
 - **What you did**, step by step, and the map or mission.
 - **What you expected** and **what happened**.
 - **A screenshot**, if you can.
-- **The zip from Report a Problem.** Without it:
+- **The zip from Report Problem.** Without it:
 - **The game's log:** the newest file in the `Debug` folder next to `OpenYRGame.exe`.
 - **After a crash:** the newest folder in `Exceptions` next to `OpenYRGame.exe`.
 
@@ -308,7 +308,7 @@ Copy the form below once for your details, and the issue block once per problem.
     - A crash caused by an animation without a type is fixed.
     - Miners that were unloading in a save from an older build are counted again.
   - **Zip:** `Play.bat` and `Quick skirmish.bat` start the game again.
-  - **Reporting:** Report a Problem in the menu during a game puts everything we need in one file. See
+  - **Reporting:** Report Problem in the menu during a game puts everything we need in one file. See
     [Reporting a problem](#reporting-a-problem).
 - **New in 36.3:**
   - **Multiplayer with Mental Omega:** games start when players have slightly different Mental Omega files, as
@@ -423,7 +423,7 @@ Copy the form below once for your details, and the issue block once per problem.
 - **New in 35.2:**
   - A mod with no download link can be installed from a zip or folder (From file... in the content window), and the window opens from the Start Menu ("OpenYR content and mods") and from the Mods tab of the settings ("Get mods and game content...").
   - With the new interface and the build tabs in a row, the sidebar frame is tall enough again: the scroll arrows sat below it at 1 or 2 rows.
-  - 3D vehicles and aircraft draw faster: the graphics card batches their drawing and reuses unchanged frames. This applies with "Draw vehicles and aircraft in 3D" on.
+  - 3D vehicles and aircraft draw faster: the graphics card batches their drawing and reuses unchanged frames. This applies with "3D vehicles" on.
   - Units that enter a grinder are taken in reliably.
   - A construction yard no longer flashes while it is active.
   - A sinking ship can no longer cause a false out-of-sync report in multiplayer.
@@ -502,11 +502,11 @@ Copy the form below once for your details, and the issue block once per problem.
       resolution.
     - A new Interface page in Settings sets the HUD size and offers "Classic panel art", which draws the panel frames
       and the command bar with Yuri's Revenge's own sidebar art.
-    - "Document-drawn HUD (experimental)" on that page (off by default) draws the timers, messages, FPS counts and
+    - "Movable HUD" on that page (off by default) draws the timers, messages, FPS counts and
       command bar from interface files, and lets you move, resize and hide parts of the panel.
   - **Audio:**
     - A modern sound mix (Settings > Audio, on by default): a limiter keeps a busy battle from distorting, 48 sound
-      effects play at once, and unit replies have 12 voices of their own. "Lower effects under speech" turns the
+      effects play at once, and unit replies have 12 voices of their own. "Speech priority" turns the
       effects down while EVA or a unit speaks. Classic mixes as before. A mod can force either.
     - A mod can name its own music archive with `[Archives] Theme=`.
   - **Graphics and performance:**
@@ -627,7 +627,7 @@ Copy the form below once for your details, and the issue block once per problem.
       Settings allows a 4K view, and nothing goes further. Scripted mission cameras are not limited. It also uses less
       memory.
     - On a computer with two graphics cards the game can draw on the faster one (Settings,
-      Performance tab, "Use the fastest graphics card").
+      Performance tab, "Fastest graphics card").
     - Steadier frame pacing, loading and quitting a large mission are faster, and the FPS readout
       counts the game rate over a full second.
     - Ctrl+Shift+P shows a performance overlay (Basic, Detailed, off). For a performance report,
@@ -777,7 +777,7 @@ Copy the form below once for your details, and the issue block once per problem.
     and graphics card. `ReportUpload=never` under `[Options]` in `RA2MD.INI` stops the question;
     `ReportUpload=always` sends without asking.
   - **Defence range:** selecting one of your powered defences draws a ring at its weapon range.
-    The "Show defence range when selected" switch turns it off; it starts on in the modern
+    The "Defence range" switch turns it off; it starts on in the modern
     interface and off in the classic one.
   - **Classic menus:** every classic screen fits at 800x600 and larger sizes, and the Skirmish
     setup no longer covers the title logo.
@@ -916,7 +916,7 @@ Copy the form below once for your details, and the issue block once per problem.
 - **New in 24:**
   - **Menus in OpenRA's style:** a silent computer battle plays behind the menus on a random map big
     enough to fill the screen, and a new one starts when a side wins or when you come back from a game. Turn it off with Options >
-    Display > "Battle behind the menus". Tell us if the menus feel slow while it runs.
+    Display > "Battle background". Tell us if the menus feel slow while it runs.
   - **Menu colours:** Options > Display > Menu theme picks Allied, Soviet or Yuri colours, or
     Random, a new pick each time you start the game.
   - **Settings screen:** a tab column on the left, full-window pages with section headings, and
@@ -943,7 +943,7 @@ Copy the form below once for your details, and the issue block once per problem.
     game refused this; a mod can turn it off with `AircraftWaypointReload=no` under `[General]`.
   - **Crash fixed:** a unit leaving a war factory with no health no longer crashes the game.
   - **Aircraft picking:** a click on a Kirov or other aircraft's body selects it, even over a
-    building. Turn it off with Options > Game > "Pick aircraft by body".
+    building. Turn it off with Options > Game > "Easy aircraft selection".
   - **Score screens:** the campaign results and multiplayer score screens use Yuri's Revenge's art
     and music.
   - **Superweapons:** the target radius and force shield cursors show, the timers stay readable when
@@ -1218,7 +1218,7 @@ Copy the form below once for your details, and the issue block once per problem.
   - **Soviet 1** sends the transports and reinforcements the mission expects.
   - **Computer players** without a set start position start on open ground they can build on.
     Before, one could start boxed in at the map edge and never deploy its MCV.
-  - **Modern in-game interface (preview):** Options > Display > "Modern in-game interface",
+  - **Modern interface (preview):** Options > Display > "Modern interface",
     then restart. The map fills the screen. Building, the radar, power and credits sit in one
     framed panel at the top right, and the command bar sits in the bottom-left corner as a strip
     of icons. Hover over a cameo to see its cost and power. The panel's top row holds place

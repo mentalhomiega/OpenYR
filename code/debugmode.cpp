@@ -192,14 +192,14 @@ void Heal_Objects(std::vector<ObjectClass *> const & objects)
 }
 
 
-// Makes each trainable object elite, as a promotion trigger does.
+// Raises each trainable object by one rank: a rookie to veteran, a veteran to elite.
 void Promote_Objects(std::vector<ObjectClass *> const & objects)
 {
 	for (ObjectClass * object : objects) {
 		if (object->Is_Techno()) {
 			TechnoClass * techno = (TechnoClass *)object;
 			if (techno->TClass->IsTrainable) {
-				techno->Veterancy.Set_Elite(true);
+				techno->Veterancy.Set_Rank(techno->Veterancy.Rank() + 1);
 			}
 		}
 	}
@@ -416,6 +416,21 @@ int Debug_Ai_Count(bool attacking)
 }
 
 
+/// <summary>
+/// The name the player knows a house by: its country's shown name, with a number after it for the second and later house of the
+/// same name, so two opponents of one country can be told apart.
+/// </summary>
+std::string Debug_House_Name(HouseClass const * house)
+{
+	std::string const name = house->Class->Full_Name();
+	int number = 1;
+	for (int index = 0; index < Houses.Count() && Houses[index] != house; index++) {
+		number += Houses[index] != NULL && name == Houses[index]->Class->Full_Name();
+	}
+	return(number > 1 ? name + " (" + std::to_string(number) + ")" : name);
+}
+
+
 void Debug_Give_Credits(HouseClass * house, int amount)
 {
 	if (!Debug_Mode_Active() || !GameActive || house == NULL) {
@@ -423,7 +438,7 @@ void Debug_Give_Credits(HouseClass * house, int amount)
 	}
 	house->Credits += amount;
 	char text[160];
-	std::snprintf(text, sizeof(text), "Debug: %d credits given to %s", amount, house->Class->Name());
+	std::snprintf(text, sizeof(text), "Debug: %d credits given to %s", amount, Debug_House_Name(house).c_str());
 	Show_Cheat_Message(text);
 }
 
@@ -466,7 +481,7 @@ void Debug_Promote_All(void)
 		return;
 	}
 	Promote_Objects(Player_Objects(false));
-	Show_Cheat_Message("Debug: all units made elite");
+	Show_Cheat_Message("Debug: all units promoted");
 }
 
 

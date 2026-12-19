@@ -144,7 +144,7 @@ void UI_Sound_State(UISoundState & state)
 	state.DuckEffectsLocked = Speech_Duck_Forced();
 	state.LobbySounds = UI_Lobby_Sounds_In_Force();
 	state.LobbySoundsLocked = UI_Lobby_Sounds_Forced();
-	state.CustomMusics = { { "Stock and custom tracks" }, { "Stock tracks only" }, { "Custom tracks only" } };
+	state.CustomMusics = { { "All tracks" }, { "Stock tracks" }, { "Custom tracks" } };
 	state.Enabled = AudioEngine.Is_Available();
 	state.InGame = GameActive;
 

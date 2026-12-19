@@ -11,7 +11,7 @@ A multiplayer match carries on while a player has a menu open. With `LiveMenuBac
 
 A campaign mission or a skirmish stops while a menu is open, so its picture holds still either way.
 
-The **Live battlefield behind menus** switch in the Interface group of the Graphics settings page sets the key.
+The **Live pause background** switch in the Interface group of the Graphics settings page sets the key.
 
 ```ini title="RA2MD.INI"
 [Options]

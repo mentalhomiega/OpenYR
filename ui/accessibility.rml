@@ -35,7 +35,7 @@
 		</div>
 		<div id="side">
 			<p id="side-title">Description</p>
-			<p id="description">Point at a setting or select it to read what it does.</p>
+			<p id="description">Select a setting for details.</p>
 			<p class="side-note">Colour-blind changes show on the whole screen while this page is open. Cancel puts the old values back.</p>
 		</div>
 	</div>

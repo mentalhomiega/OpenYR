@@ -66,9 +66,9 @@ UIStatsPageState UI_Stats_Page_Build(UIStatsScopeType const * scope, std::string
 	state.PlayedHeading = "Played";
 	state.WonHeading = "Won";
 	state.LostHeading = "Lost";
-	state.LeftHeading = "Left early";
+	state.LeftHeading = "Abandoned";
 	state.TimeHeading = "Time";
-	state.RecentHeading = "Last matches";
+	state.RecentHeading = "Recent matches";
 	state.DateHeading = "Date";
 	state.MapHeading = "Map";
 	state.ResultHeading = "Result";

@@ -1126,7 +1126,7 @@ BEGIN
     TXT_DEBUG_HEAL_SELECTED "Heal Selected"
     TXT_DEBUG_HEAL_SELECTED_DESC "Restores full strength to your selected units and buildings. Works only with Debug mode on in single-player games."
     TXT_DEBUG_PROMOTE_SELECTED "Promote Selected"
-    TXT_DEBUG_PROMOTE_SELECTED_DESC "Makes your selected trainable units elite, so their elite weapons and abilities apply. Works only with Debug mode on in single-player games."
+    TXT_DEBUG_PROMOTE_SELECTED_DESC "Raises your selected trainable units by one rank: rookie to veteran, veteran to elite. Works only with Debug mode on in single-player games."
     TXT_DEBUG_DESTROY_SELECTED "Destroy Selected"
     TXT_DEBUG_DESTROY_SELECTED_DESC "Destroys your selected units and buildings through the normal death path, with their explosions and triggers. Works even while Invulnerable Units is on. Works only with Debug mode on in single-player games."
     TXT_DEBUG_FAST_FORWARD  "Fast-Forward"

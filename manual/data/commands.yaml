@@ -2651,8 +2651,8 @@ registered_commands:
   route_id: debugpromoteselected
   kind: registered
   title: Promote Selected
-  description: Makes your selected trainable units elite, so their elite weapons and abilities apply.
-    Works only with Debug mode on in single-player games.
+  description: 'Raises your selected trainable units by one rank: rookie to veteran, veteran to elite.
+    Works only with Debug mode on in single-player games.'
   category: Debug
   audience: player
   availability:

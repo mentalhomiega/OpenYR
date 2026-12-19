@@ -276,7 +276,7 @@ All keys are in the `[Video]` section and are read at startup. The Graphics page
 together, and an **Advanced** fold, closed when the page opens, with one row for each key. The **Graphics card** group
 sets `GpuRender` when the page is accepted, and the **Vehicles and aircraft** group sets `GpuVoxels`, `GpuVoxelSmooth`,
 `GpuVoxelSubpixel` and `GpuVoxelScale`. The game writes every key in the table back to `RA2MD.INI`. The vehicle rows
-are greyed out until **Draw with the graphics card** is ticked, and it is greyed out without the modern interface.
+are greyed out until **GPU rendering** is ticked, and it is greyed out without the modern interface.
 [SETTINGS.md](SETTINGS.md#folds-and-presets) lists what each preset sets. The rows and keys are declared in
 `code/optionsettings.cpp`; [SETTINGS.md](SETTINGS.md) describes it.
 

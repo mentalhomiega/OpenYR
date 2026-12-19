@@ -10629,7 +10629,7 @@ static void Defencerange_Step(StepType const & step)
 }
 
 
-// sidebarcounters <0|1>: turns the Show power and harvester counters option off or on, as the options screen does.
+// sidebarcounters <0|1>: turns the Power and harvester counters option off or on, as the options screen does.
 static void Sidebarcounters_Step(StepType const & step)
 {
 	Options.ShowSidebarCounters = step.Argument_Int() != 0;
@@ -10637,7 +10637,7 @@ static void Sidebarcounters_Step(StepType const & step)
 }
 
 
-// supportpowerstab <0|1>: turns the Separate tab for support powers option off or on, as the options screen does.
+// supportpowerstab <0|1>: turns the Support powers tab option off or on, as the options screen does.
 static void Supportpowerstab_Step(StepType const & step)
 {
 	Options.SupportPowersTab = step.Argument_Int() != 0;
@@ -10668,7 +10668,7 @@ static void Existflags_Step(StepType const & step)
 }
 
 
-// cameoplates [0|1]: turns the Dark plates behind cameo labels option off or on when given a value, as the options screen does, then writes
+// cameoplates [0|1]: turns the Cameo label plates option off or on when given a value, as the options screen does, then writes
 // the option and whether the sidebar draws the plates now, which a rule or uimd.ini key can force against the option.
 static void Cameoplates_Step(StepType const & step)
 {

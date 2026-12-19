@@ -33,7 +33,7 @@ std::string Force_Start_Names(std::vector<std::string> const & names)
 
 std::string Force_Start_Question(std::vector<std::string> const & names)
 {
-	return(Force_Start_Names(names) + (names.size() == 1 ? " is" : " are") + " not ready. Start anyway?");
+	return(Force_Start_Names(names) + (names.size() == 1 ? " is" : " are") + " not ready.");
 }
 
 

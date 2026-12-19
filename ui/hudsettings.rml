@@ -33,7 +33,7 @@
 	<div id="hudpanel">
 		<div id="hudscroll">
 			<p id="hud-hint">Drag a part of the HUD to move it and its corner handle to resize it. Tab picks the next part; then the arrow keys move it and + and - resize it.</p>
-			<div id="framework-notice" data-if="!framework.on"><p>Moving and resizing the HUD needs the document-drawn HUD, which is still experimental.</p><button id="framework-on" data-event-click="queue('hudframework', 1)">Turn it on</button></div>
+			<div id="framework-notice" data-if="!framework.on"><p>Moving and resizing the HUD needs the Movable HUD, which is still experimental.</p><button id="framework-on" data-event-click="queue('hudframework', 1)">Enable</button></div>
 			<p class="section">Layout</p>
 			<div id="presets">
 				<button data-for="preset : presets" data-attr-id="preset.id" data-class-current="preset.current" data-attr-desc="preset.description" data-event-click="queue('preset', it_index)"><span class="preset-name">{{preset.label}}</span><span class="preset-state">{{preset.current ? 'In use' : 'Apply'}}</span></button>
@@ -63,8 +63,8 @@
 				<template src="setting-rows"/>
 			</div>
 			<div id="hud-buttons">
-				<button id="reset-element" data-class-disabled="reason != ''" data-event-click="queue('resetelement')" desc="Puts the selected part back where the interface style places it, at its natural size.">Reset this part</button>
-				<button id="reset-all" data-event-click="queue('resetall')" desc="Puts every part of the HUD back where the interface style places it, at its natural size. The two switches under Advanced stay as they are.">Reset all parts</button>
+				<button id="reset-element" data-class-disabled="reason != ''" data-event-click="queue('resetelement')" desc="Puts the selected part back where the interface style places it, at its natural size.">Reset part</button>
+				<button id="reset-all" data-event-click="queue('resetall')" desc="Puts every part of the HUD back where the interface style places it, at its natural size. The two switches under Advanced stay as they are.">Reset all</button>
 			</div>
 			<p class="section">All parts</p>
 			<div id="elements" class="list"><div class="rows">
@@ -75,7 +75,7 @@
 				<label class="check setting" id="switch-hud-framework" data-if="advanced" data-attr-desc="framework.tip"><span class="caption">{{framework.label}}</span><input type="checkbox" id="hud-framework" data-attrif-checked="framework.on" data-event-click="queue('hudframework', framework.on ? 0 : 1)"/></label>
 				<label class="check setting" id="switch-hud-parts" data-if="advanced && parts.label != ''" data-attr-desc="parts.tip"><span class="caption">{{parts.label}}</span><input type="checkbox" id="hud-parts" data-attrif-checked="parts.on" data-attrif-disabled="parts.disabled" data-event-click="queue('hudparts', parts.on ? 0 : 1)"/></label>
 			</div>
-			<p id="description">Point at a setting or select it to read what it does.</p>
+			<p id="description">Select a setting for details.</p>
 		</div>
 		<div id="hud-footer">
 			<button id="footer-cancel" class="big" data-event-click="queue('cancel')">[[TXT_CANCEL]]</button>

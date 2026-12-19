@@ -2,7 +2,7 @@
 ; weapon ready to fire. Allied player in a skirmish with Debug mode on.
 ; Expected: "debugview list" lines name the types of the page with their ids; before the click "supers" lists no weapon of the
 ; player; after the click on the first entry the player has it with "ready 1 ... present 1", and the footer says it is ready to
-; fire; All ready now charges it when it is charging again.
+; fire; Ready charges it when it is charging again.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent122 -Script src-agent122/tests/autotest/debug-console-supers.txt -Width 1920 -Height 1080 -Seconds 120 -Settings "[Options]`r`nDebugMode=yes" -Filter "AUTOTEST|Exception"
 30 command CenterBase
 60 debugconsole open
