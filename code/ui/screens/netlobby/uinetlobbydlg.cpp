@@ -21,6 +21,7 @@
 #include "houstype.h"
 #include "ipxmgr.h"
 #include "dbgprint.h"
+#include "forcestart.h"
 #include "lanlobbymode.h"
 #include "language/language.h"
 #include "mapgen.h"
@@ -323,8 +324,11 @@ static int Map_Start_Count(void)
 
 
 // Says why the host cannot start yet, as Net2Can_Start would complain in the chat, or keeps the note given when nothing blocks.
-static std::string Host_Start_Problem(std::string const & note, int starts, SeatCounts const & seats)
+// can_force is set when the only thing holding the host back is guests who have not pressed Accept and the start can go ahead
+// without them (Force start); the note then says so.
+static std::string Host_Start_Problem(std::string const & note, int starts, SeatCounts const & seats, bool & can_force)
 {
+	can_force = false;
 	int const people = Session.Players.Count();
 	int const computers = Session.Options.AIPlayers;
 	if (people < 2 && computers == 0) {
@@ -338,11 +342,15 @@ static std::string Host_Start_Problem(std::string const & note, int starts, Seat
 		}
 		return("This map seats " + std::to_string(seats.Total) + " players, too few for " + who + "Pick a larger map.");
 	}
-	for (int index = 0; index < people; index++) {
-		NodeNameType const * who = Session.Players[index];
-		if (who->Player.Status == 0 && std::strcmp(who->Name, Session.GameName) != 0) {
-			return("Go! waits for " + std::string(who->Name) + " to press Accept.");
+	std::vector<std::string> const waiting = Net2_Unaccepted();
+	if (!waiting.empty()) {
+		std::string const names = Force_Start_Names(waiting);
+		std::string const blocked = Net2_Cannot_Play();
+		if (!blocked.empty()) {
+			return("Waiting for " + names + " to press Accept. Force start is off: " + blocked + " cannot play this match, since its map or game mode files are missing.");
 		}
+		can_force = true;
+		return("Waiting for " + names + " to press Accept. Force start goes ahead without them.");
 	}
 	return(note);
 }
@@ -517,8 +525,11 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 			? std::string("Press Accept when you are ready.") : "Waiting for " + std::string(Session.GameName) + " to start the game.");
 	}
 	if (state.Kind == UI_NET_LOBBY_HOST) {
-		state.StartNote = Host_Start_Problem(state.StartNote, starts, seats);
-		state.CanGo = state.StartNote.empty();
+		bool can_force = false;
+		state.StartNote = Host_Start_Problem(state.StartNote, starts, seats, can_force);
+		state.CanGo = state.StartNote.empty() || can_force;
+		state.GoForces = can_force;
+		state.NotReady = Net2_Unaccepted();
 	}
 }
 
@@ -676,7 +687,7 @@ void UINetLobbyEngineServiceClass::Host(void)
 
 bool UINetLobbyEngineServiceClass::Can_Start(void)
 {
-	return(Net2Can_Start());
+	return(Net2Can_Start(!Net2_Unaccepted().empty()));
 }
 
 }
@@ -708,5 +719,11 @@ UINetChoice UI_Net_Lobby_Run(void)
 		return(UI_NET_CANCEL);
 	}
 
+	// The host agreed to start without the players the question named. A start without somebody it did not name does not
+	// go ahead: the lobby shows the new list and the host presses again.
+	if (presenter.Choice == UI_NET_GO && !Force_Start_Covers(presenter.Forced, Net2_Unaccepted())) {
+		PMessagePrintf(-1, "The players who are not ready changed, so the match did not start. Press Force start again.");
+		return(UI_NET_NONE);
+	}
 	return(presenter.Choice);
 }

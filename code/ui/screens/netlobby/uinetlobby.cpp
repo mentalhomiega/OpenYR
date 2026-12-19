@@ -257,11 +257,36 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 		}
 	} else if (intent.Name == "go") {
 		if (State.CanGo && Service.Can_Start()) {
+			if (State.GoForces) {
+				Ask.Open(State.NotReady);
+				State.ForceOpen = Ask.Is_Open();
+				State.ForceText = Ask.Text();
+			} else {
+				UI_Lobby_Cue(UILobbyCue::START);
+				Choice = UI_NET_GO;
+				Result = UI_RESULT_ACCEPTED;
+			}
+		}
+	} else if (intent.Name == "forceyes") {
+		// Starts with the players the question names, which the service checks again against who is not ready now.
+		if (Ask.Is_Open() && State.GoForces && State.CanGo && Service.Can_Start()) {
+			Forced = Ask.Names();
+			Ask.Close();
+			State.ForceOpen = false;
 			UI_Lobby_Cue(UILobbyCue::START);
 			Choice = UI_NET_GO;
 			Result = UI_RESULT_ACCEPTED;
 		}
+	} else if (intent.Name == "forceno") {
+		Ask.Close();
+		State.ForceOpen = false;
 	} else if (intent.Name == "cancel") {
+		// Cancel closes the question first; it leaves the room only from the room itself.
+		if (Ask.Is_Open()) {
+			Ask.Close();
+			State.ForceOpen = false;
+			return;
+		}
 		Choice = UI_NET_CANCEL;
 		Result = UI_RESULT_CANCELLED;
 	}
@@ -352,6 +377,11 @@ void UINetLobbyPresenterClass::Refresh(void)
 
 	Mark_Picked();
 	Settle_Pins();
+
+	// The question names the players who are not ready now, and closes when nobody is left or the start can no longer be forced.
+	Ask.Update(State.NotReady, State.GoForces && State.CanGo);
+	State.ForceOpen = Ask.Is_Open();
+	State.ForceText = Ask.Text();
 
 	// A host who asked for it starts the match the moment everyone is ready, as a press of Go! does.
 	if (State.AutoStartDue && !Result.has_value() && State.CanGo && Service.Can_Start()) {
@@ -639,7 +669,7 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 			Sync_Shared();
 			Dirty({"host", "side", "sidetip", "teams", "team", "starts", "start", "colorname", "colortip", "colorstyle",
 				"mapname", "bases", "crates", "shortgame", "allies", "truce", "fog", "bridges", "engineer",
-				"redeploy", "speed", "seatrow", "seatnote", "extraseats", "canaddseat", "canremoveseat", "aiplayersmax", "aiplayers", "ailevel", "ailocked", "sides", "units", "tech", "credits", "canaccept", "cango",
+				"redeploy", "speed", "seatrow", "seatnote", "extraseats", "canaddseat", "canremoveseat", "aiplayersmax", "aiplayers", "ailevel", "ailocked", "sides", "units", "tech", "credits", "canaccept", "cango", "goforces", "forceopen", "forcetext",
 				"declared", "modes", "mode", "modetip", "settingrows", "pins"});
 			Dirty_Color_Picker(Model);
 
@@ -718,6 +748,9 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 				&& model.Bind("creditsstep", &state.CreditsStep)
 				&& model.Bind("canaccept", &state.CanAccept)
 				&& model.Bind("cango", &state.CanGo)
+				&& model.Bind("goforces", &state.GoForces)
+				&& model.Bind("forceopen", &state.ForceOpen)
+				&& model.Bind("forcetext", &state.ForceText)
 				&& UI_Rml_Setting_Rows_Bind(model, "settingrows", state.LobbyRows)
 				&& model.Bind("declared", &state.Declared)
 				&& model.Bind("modes", &state.Modes)

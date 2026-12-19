@@ -45,6 +45,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <functional>
 #include <chrono>
 #include <cstdio>
 #include <map>
@@ -928,6 +929,169 @@ void Test_Guest_Start_Refusal(void)
 	guest.Apply(start, 310);
 	Check(guest.Status() == CnCNetRoomStatus::STARTING && guest.Start_Info().at("Seed") == "5" && guest.Take_Problem().empty(),
 		"start refusal: the same start is taken once the check has no objection");
+}
+
+
+// Brings a guest named nick into the host's room on the host's build with its files report delivered.
+CnCNetRoomClass Force_Guest(CnCNetRoomClass & host, std::string const & nick, std::string const & problem, uint64_t now,
+	std::function<std::string(std::map<std::string, std::string> const &)> refusal = nullptr)
+{
+	CnCNetRoomConfigType config = Room_Config(nick, "b1");
+	config.Files_Problem = [problem](std::map<std::string, std::string> const &) { return(problem); };
+	config.Start_Refusal = std::move(refusal);
+	CnCNetRoomClass guest = CnCNetRoomClass::Guest(config, now);
+	guest.Apply(Room_Event(IRCEventKind::JOINED, nick, ROOM), now);
+	host.Apply(Room_Event(IRCEventKind::JOINED, nick, ROOM), now);
+	Deliver(guest, nick, {&host}, now);
+	Deliver(host, "Host", {&guest}, now);
+	guest.Tick(now);
+	Deliver(guest, nick, {&host}, now);
+	Deliver(host, "Host", {&guest}, now);
+	return(guest);
+}
+
+
+std::string Sent_Text(std::vector<CnCNetRoomSendType> const & sent, std::string const & command)
+{
+	for (CnCNetRoomSendType const & send : sent) {
+		if (send.Command == command) {
+			return(send.Text);
+		}
+	}
+	return(std::string());
+}
+
+
+void Test_Force_Start(void)
+{
+	CnCNetRoomClass host = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
+	host.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	host.Take_Outgoing();
+	Check(host.Not_Ready().empty() && !host.Force_Problem().empty(), "force start: a room with nobody else has nobody to force");
+
+	CnCNetRoomClass alpha = Force_Guest(host, "Alpha", std::string(), 100);
+	CnCNetRoomClass beta = Force_Guest(host, "Beta", std::string(), 110);
+	Check(host.Not_Ready() == std::vector<std::string>({"Alpha", "Beta"}), "force start: the guests who are not ready are listed in order");
+	Check(host.Force_Problem().empty() && !host.Can_Start(), "force start: guests that hold the files can be forced; the normal start stays off");
+
+	// A guest that reports a problem, or has not reported for the current options, cannot be forced.
+	CnCNetRoomClass gamma = Force_Guest(host, "Gamma", "does not have the room's map", 120);
+	Check(host.Force_Problem() == "Gamma does not have the room's map.", "force start: a guest that lacks the map is named with its reason");
+	host.Remove_Player("Gamma", "test");
+	host.Take_Outgoing();
+	CnCNetRoomClass const * gamma_row_check = &gamma;
+	(void)gamma_row_check;
+	host.Apply(Room_Event(IRCEventKind::PARTED, "Gamma", ROOM), 125);
+	Check(host.Force_Problem().empty(), "force start: removing that guest makes the start possible again");
+
+	host.Set_Options({{"Map", "Island"}});
+	Check(host.Force_Problem().find("has not said yet") != std::string::npos, "force start: a files report for older options does not count");
+	Deliver(host, "Host", {&alpha, &beta}, 200);
+	alpha.Tick(2200);
+	beta.Tick(2200);
+	Deliver(alpha, "Alpha", {&host}, 2200);
+	Deliver(beta, "Beta", {&host}, 2200);
+	Check(host.Force_Problem().empty(), "force start: the guests report again after the host changes the options");
+	Deliver(host, "Host", {&alpha, &beta}, 2300);
+
+	// The start must name every guest who is not ready.
+	Check(!host.Start({{"Seed", "5"}}, {"Alpha"}) && !host.Take_Problem().empty() && host.Status() == CnCNetRoomStatus::IN_ROOM,
+		"force start: a start that does not name every guest not ready does not go ahead");
+	Check(!host.Start({{"Seed", "5"}}) && host.Status() == CnCNetRoomStatus::IN_ROOM, "force start: a start that names nobody does not go ahead either");
+
+	// Alpha gets ready; the question named both, which still covers the one left.
+	alpha.Set_Ready(true);
+	Deliver(alpha, "Alpha", {&host}, 2400);
+	Deliver(host, "Host", {&alpha, &beta}, 2400);
+	Check(host.Not_Ready() == std::vector<std::string>({"Beta"}), "force start: a guest that gets ready leaves the list");
+	Check(host.Start({{"Seed", "5"}}, {"Alpha", "Beta"}) && host.Status() == CnCNetRoomStatus::STARTING, "force start: a start that names the guest not ready goes ahead");
+	std::vector<CnCNetRoomSendType> const sent = host.Take_Outgoing();
+	std::string const start = Sent_Text(sent, "OYRSTART");
+	Check(start.find("Forced=Beta") != std::string::npos && start.find("Forced=Alpha") == std::string::npos, "force start: the start message names only the guest forced");
+	Check(host.Start_Info().count("Forced") == 0 && host.Start_Info().at("Seed") == "5", "force start: the host's start info is the match, without the list");
+
+	// Each guest: the ready one plays, the forced one plays and learns it was forced.
+	for (CnCNetRoomSendType const & send : sent) {
+		if (send.Kind == CnCNetRoomSendKind::CTCP) {
+			alpha.Apply(Room_Event(IRCEventKind::CTCP, "Host", send.Target, send.Command, send.Text), 2500);
+			beta.Apply(Room_Event(IRCEventKind::CTCP, "Host", send.Target, send.Command, send.Text), 2500);
+		}
+	}
+	Check(alpha.Status() == CnCNetRoomStatus::STARTING && !alpha.Started_Forced(), "force start: a ready guest plays and was not forced");
+	Check(beta.Status() == CnCNetRoomStatus::STARTING && beta.Started_Forced() && beta.Start_Info().count("Forced") == 0,
+		"force start: a guest that was not ready plays when the host names it, and knows it was forced");
+
+	// A guest that is not ready and not named ignores the start, as before.
+	CnCNetRoomClass host2 = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
+	host2.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	CnCNetRoomClass one = Force_Guest(host2, "One", std::string(), 100);
+	CnCNetRoomClass two = Force_Guest(host2, "Two", std::string(), 110);
+	one.Apply(Room_Event(IRCEventKind::CTCP, "Host", ROOM, "OYRSTART", "Seed=5;Forced=Two"), 300);
+	two.Apply(Room_Event(IRCEventKind::CTCP, "Host", ROOM, "OYRSTART", "Seed=5;Forced=One"), 300);
+	Check(one.Status() == CnCNetRoomStatus::IN_ROOM && two.Status() == CnCNetRoomStatus::IN_ROOM, "force start: a guest the start does not name stays out");
+	one.Apply(Room_Event(IRCEventKind::CTCP, "Mallory", ROOM, "OYRSTART", "Seed=5;Forced=One"), 310);
+	Check(one.Status() == CnCNetRoomStatus::IN_ROOM, "force start: a start from somebody other than the host is ignored even when it names the guest");
+
+	// A forced guest that cannot play declines; the host cancels the match for everybody while the start is young.
+	CnCNetRoomClass host3 = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
+	host3.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	CnCNetRoomClass fine = Force_Guest(host3, "Fine", std::string(), 100);
+	CnCNetRoomClass bad = Force_Guest(host3, "Bad", std::string(), 110, [](std::map<std::string, std::string> const &) { return(std::string("The host's relay is not on the tunnel list.")); });
+	fine.Set_Ready(true);
+	Deliver(fine, "Fine", {&host3}, 200);
+	Deliver(host3, "Host", {&fine, &bad}, 200);
+	Check(host3.Start({{"Seed", "5"}}, {"Bad"}), "force start: the host forces the guest that will refuse");
+	for (CnCNetRoomSendType const & send : host3.Take_Outgoing()) {
+		fine.Apply(Room_Event(IRCEventKind::CTCP, "Host", send.Target, send.Command, send.Text), 5000);
+		bad.Apply(Room_Event(IRCEventKind::CTCP, "Host", send.Target, send.Command, send.Text), 5000);
+	}
+	Check(fine.Status() == CnCNetRoomStatus::STARTING && bad.Status() == CnCNetRoomStatus::IN_ROOM && !bad.Take_Problem().empty(),
+		"force start: the guest whose check refuses the start stays in the room with the reason");
+	std::vector<CnCNetRoomSendType> const declined = bad.Take_Outgoing();
+	Check(Sent(declined, CnCNetRoomSendKind::CTCP, "OYRDECLINE"), "force start: the refusing guest tells the host");
+	for (CnCNetRoomSendType const & send : declined) {
+		host3.Apply(Room_Event(IRCEventKind::CTCP, "Bad", send.Target, send.Command, send.Text), 6000);
+	}
+	Check(host3.Match_Aborted() && host3.Abort_Reason().find("Bad cannot play this match") == 0, "force start: the host cancels the match and names the guest");
+	for (CnCNetRoomSendType const & send : host3.Take_Outgoing()) {
+		fine.Apply(Room_Event(IRCEventKind::CTCP, "Host", send.Target, send.Command, send.Text), 6100);
+	}
+	Check(fine.Match_Aborted() && fine.Abort_Reason() == host3.Abort_Reason(), "force start: the other guest is told to leave the match");
+	host3.Return_To_Room();
+	fine.Return_To_Room();
+	Check(!host3.Match_Aborted() && !fine.Match_Aborted() && host3.Status() == CnCNetRoomStatus::IN_ROOM, "force start: back in the room the cancellation is forgotten");
+
+	// A decline long after the start, or one nobody started, cancels nothing.
+	CnCNetRoomClass host4 = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
+	host4.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	CnCNetRoomClass late = Force_Guest(host4, "Late", std::string(), 100);
+	host4.Apply(Room_Event(IRCEventKind::CTCP, "Late", ROOM, "OYRDECLINE", "no"), 150);
+	Check(!host4.Match_Aborted(), "force start: a decline when no match was started cancels nothing");
+	host4.Start({{"Seed", "5"}}, {"Late"});
+	host4.Take_Outgoing();
+	host4.Tick(200000);
+	host4.Apply(Room_Event(IRCEventKind::CTCP, "Late", ROOM, "OYRDECLINE", "no"), 200000);
+	Check(!host4.Match_Aborted(), "force start: a decline long after the start cancels nothing");
+
+	// A guest on another build is blocked, never forced.
+	CnCNetRoomClass host5 = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
+	host5.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	CnCNetRoomConfigType old_config = Room_Config("Old", "b0");
+	CnCNetRoomClass old_guest = CnCNetRoomClass::Guest(old_config, 100);
+	old_guest.Apply(Room_Event(IRCEventKind::JOINED, "Old", ROOM), 100);
+	host5.Apply(Room_Event(IRCEventKind::JOINED, "Old", ROOM), 100);
+	Deliver(old_guest, "Old", {&host5}, 100);
+	Check(host5.Not_Ready().empty() && host5.Force_Problem().find("Old is not on your OpenYR build") == 0 && !host5.Start({{"Seed", "5"}}, {"Old"}),
+		"force start: a guest on an older build is blocked, not forced");
+
+	// With everybody ready the plain start is unchanged: no list in the message.
+	CnCNetRoomClass host6 = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
+	host6.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	CnCNetRoomClass ready = Force_Guest(host6, "Ready", std::string(), 100);
+	ready.Set_Ready(true);
+	Deliver(ready, "Ready", {&host6}, 200);
+	Check(host6.Force_Problem() == "Everyone is ready." && host6.Start({{"Seed", "5"}}), "force start: with everybody ready the start is the ordinary one");
+	Check(Sent_Text(host6.Take_Outgoing(), "OYRSTART").find("Forced") == std::string::npos, "force start: the ordinary start message has no list");
 }
 
 
@@ -2250,6 +2414,7 @@ int main(void)
 	Test_Ignore();
 	Test_Guest_Start();
 	Test_Guest_Start_Refusal();
+	Test_Force_Start();
 	Test_Build_Identity();
 	Test_Build_Gate();
 	Test_Tunnel_List();

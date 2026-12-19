@@ -60,8 +60,11 @@
 #include "wsproto.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstring>
+#include <set>
 #include <string>
+#include <vector>
 
 static_assert(ModSync::CAPACITY == MOD_SIGNATURE_MAX, "the packet field holds one mod signature");
 
@@ -96,6 +99,7 @@ static void Put_Packet_Mod_Signature(char (&field)[MOD_SIGNATURE_MAX], ModSync::
 }
 
 bool Net2ReadyToGo(int load_game);
+static void Net2_Sign_Off(void);
 void Net2ServiceGameList(void);
 
 int CurGame;
@@ -560,7 +564,35 @@ void Net2Host_Game(void)
 }
 
 
-bool Net2Can_Start(void)
+// The guests who reported that they cannot play the host's game, by name; see Net2SetAccept.
+static std::set<std::string> CannotPlayNames;
+
+
+std::vector<std::string> Net2_Unaccepted(void)
+{
+	std::vector<std::string> names;
+	for (int index = 0; index < Session.Players.Count(); index++) {
+		NodeNameType const * who = Session.Players[index];
+		if (who->Player.Status == 0 && std::strcmp(who->Name, Session.GameName) != 0) {
+			names.push_back(who->Name);
+		}
+	}
+	return(names);
+}
+
+
+std::string Net2_Cannot_Play(void)
+{
+	for (std::string const & name : Net2_Unaccepted()) {
+		if (CannotPlayNames.count(name) != 0) {
+			return(name);
+		}
+	}
+	return(std::string());
+}
+
+
+bool Net2Can_Start(bool allow_unaccepted)
 {
 	Session.Write_MultiPlayer_Settings();
 
@@ -575,7 +607,7 @@ bool Net2Can_Start(void)
 		ok = false;
 	} else {
 		for (int i = 0; i < Session.Players.Count(); i++) {
-			if (Session.Players[i]->Player.Status == 0) {
+			if (Session.Players[i]->Player.Status == 0 && (!allow_unaccepted || !Net2_Cannot_Play().empty())) {
 				PMessagePrintf(-1, Fetch_String(TXT_ACCEPTFIRST));
 				ok = false;
 				break;
@@ -591,6 +623,25 @@ bool Net2Can_Start(void)
 	}
 
 	return(ok);
+}
+
+
+/// <summary>
+/// A guest that has not accepted tells the host every two seconds whether it can play the host's game, so the host knows
+/// before it forces a start whether this machine would refuse (accept status 2, see Net2SetAccept).
+/// </summary>
+static void Net2_Report_Playable(void)
+{
+	static std::chrono::steady_clock::time_point next_report;
+	if (Net2LobbyPhase != NET2_LOBBY_GUEST || JoinState != JOIN_CONFIRMED || Session.Players.Count() == 0 || Session.Players[0]->Player.Status != 0) {
+		return;
+	}
+	auto const now = std::chrono::steady_clock::now();
+	if (now < next_report) {
+		return;
+	}
+	next_report = now + std::chrono::seconds(2);
+	SendPublicGameopts(Lan_Lobby_Guest_Problem().empty() ? "A0" : "A2");
 }
 
 
@@ -610,6 +661,7 @@ bool Net2_Service_Lobby(void)
 	}
 
 	if (Net2LobbyPhase != NET2_LOBBY_NONE) {
+		Net2_Report_Playable();
 		Send_Join_Queries(false, false, false, false);
 		Get_Join_Responses();
 		if (Net2LobbyPhase == NET2_LOBBY_HOST) {
@@ -877,7 +929,12 @@ void Net2SetAccept(char * who, int status)
 	}
 
 	if (offset != -1) {
-		Session.Players[offset]->Player.Status = status;
+		Session.Players[offset]->Player.Status = status == 2 ? 0 : status;
+		if (status == 2) {
+			CannotPlayNames.insert(who);
+		} else {
+			CannotPlayNames.erase(who);
+		}
 	}
 }
 
@@ -1224,6 +1281,13 @@ bool Net2Remote_Connect(void)
 									DebugString("Received READY_TO_GO packet.\n");
 									responses[i] = Session.GPacket.Command;
 									num_responses++;
+								}
+								if (Session.GPacket.Command == NET_SIGN_OFF) {
+									// A guest that cannot play the match leaves; the others are told which one.
+									DebugString("Received SIGN_OFF packet.\n");
+									responses[i] = Session.GPacket.Command;
+									num_responses++;
+									PMessagePrintf(ColorSystem, "%s could not start the match and left it.", Session.Players[i]->Name);
 								}
 							}
 						}
@@ -2278,6 +2342,18 @@ static void Get_Join_Responses(void)
 		//------------------------------------------------------------------------
 		else if (Session.GPacket.Command==NET_GO || Session.GPacket.Command==NET_LOADGAME) {
 			if ( JoinState==JOIN_CONFIRMED && Lobby_Packet_Allowed()) {
+				// A start from the host (Lobby_Packet_Allowed) plays even when this player has not accepted, since the host can force it.
+				// A machine that cannot play the host's game leaves instead, so the host is not left waiting for it.
+				if (Session.GPacket.Command == NET_GO && !Lan_Lobby_Guest_Problem().empty()) {
+					DebugString("[Lobby] The host started the match; this machine cannot play it: %s\n", Lan_Lobby_Guest_Problem().c_str());
+					PMessagePrintf(ColorSystem, "The host started the match, but this machine cannot play it: %s", Lan_Lobby_Guest_Problem().c_str());
+					Net2_Sign_Off();
+					_netresponse = UI_NET_CANCEL;
+					continue;
+				}
+				if (Session.GPacket.Command == NET_GO && Session.Players.Count() > 0 && Session.Players[0]->Player.Status == 0) {
+					PMessagePrintf(ColorSystem, "The host started the match without waiting for you to accept.");
+				}
 				if (Session.GPacket.Command == NET_GO) {
 					// A host that chose nothing sends the short packet, which leaves these at the defaults.
 					NetTiming::HostNetworkOptions received_options;
@@ -2684,6 +2760,28 @@ static void Get_Join_Responses(void)
 
 
 /// <summary>
+/// Tells everybody this player is leaving the game, so the host and the others do not wait for it.
+/// </summary>
+static void Net2_Sign_Off(void)
+{
+	GlobalPacketType packet = {};
+	packet.Command = NET_SIGN_OFF;
+	strcpy(packet.Name, Session.Handle);
+
+	// Not to myself.
+	for (int i = 1; i < Session.Chat.Count(); i++) {
+		Ipx.Send_Global_Message(&packet, sizeof(packet), 1, &(Session.Chat[i]->Address));
+		Call_Back();
+	}
+
+	Ipx.Send_Global_Message(&packet, sizeof(packet), 0, NULL);
+	while (Ipx.Global_Num_Send() > 0 && Ipx.Service() != 0) {
+		Call_Back();
+	}
+}
+
+
+/// <summary>
 /// Determines if this machine is ready for the game to begin.
 /// The scenario the host has chosen is located, and fetched from the host when this
 /// machine does not already have it. A scenario that cannot be had at all is fatal to the
@@ -2728,23 +2826,7 @@ bool Net2ReadyToGo(int load_game)
 		if ((Session.ScenarioIsOfficial && strcmpi(Session.ScenarioFileName, RANDOM_MAP_FILE_NAME) != 0) || !Get_File_From_Host(Session.ScenarioFileName, true)) {
 			Session.Options.ScenarioIndex = -1;
 			WWMessageBox().Process(TXT_UNABLE_PLAY_WAAUGH, TXT_OK);
-			memset (&packet, 0, sizeof(packet));
-
-			packet.Command = NET_SIGN_OFF;
-			strcpy (packet.Name, Session.Handle);
-
-			//..................................................................
-			// Don't send myself the message.
-			//..................................................................
-			for (i = 1; i < Session.Chat.Count(); i++) {
-				Ipx.Send_Global_Message (&packet, sizeof(packet), 1, &(Session.Chat[i]->Address));
-				Call_Back();
-			}
-
-			Ipx.Send_Global_Message(&packet, sizeof (packet), 0, NULL);
-			while (Ipx.Global_Num_Send() > 0 && Ipx.Service() != 0) {
-				Call_Back();
-			}
+			Net2_Sign_Off();
 			return(false);
 		}
 	}

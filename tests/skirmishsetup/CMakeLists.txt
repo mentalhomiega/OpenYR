@@ -59,6 +59,7 @@ opents_add_test(SkirmishSetup
         ui/screens/restate/uirestate.cpp
         ui/screens/msgbox/uimsgbox.cpp
         ui/screens/netlobby/uinetlobby.cpp
+        forcestart.cpp
         ui/screens/savegame/uisavegame.cpp
         ui/screens/scenario/uiscenario.cpp
         ui/screens/skirmish/uiskirmish.cpp

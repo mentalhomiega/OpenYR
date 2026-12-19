@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "forcestart.h"
 #include "lobbymodes.h"
 #include "ui/uimappins.h"
 #include "ui/uipreview.h"
@@ -232,6 +233,13 @@ struct UINetLobbyState
 
 	bool CanAccept = false;
 	bool CanGo = true;
+	/// Host only. Players are not ready and the start can be forced, so Go! reads Force start and asks first, naming the
+	/// players in NotReady. A start that cannot be forced stays off, with the reason in StartNote. ForceOpen shows the
+	/// question, ForceText is its text; the presenter keeps both true to NotReady (forcestart.h).
+	bool GoForces = false;
+	std::vector<std::string> NotReady;
+	bool ForceOpen = false;
+	std::string ForceText;
 	bool CanJoin = false;   // The Network games list has a game picked other than the lobby itself.
 	/// Set by the presenter: whether a player the host may remove is picked in the list, and the kick button's tip.
 	bool CanKick = false;
@@ -302,6 +310,8 @@ class UINetLobbyPresenterClass : public UIPresenterClass
 
 		UINetLobbyState State;
 		UINetChoice Choice = UI_NET_NONE;
+		/// The players the host agreed to start without when Choice is UI_NET_GO; empty for a start with everyone ready.
+		std::vector<std::string> Forced;
 
 	private:
 		void Toggle(UINetSwitch which, bool on);
@@ -313,6 +323,7 @@ class UINetLobbyPresenterClass : public UIPresenterClass
 		UINetLobbyServiceClass & Service;
 		UINetLobbyKind Opened;
 		UILobbyCuesClass Cues;
+		ForceStartAskClass Ask;
 
 		std::vector<std::string> Picked;
 };

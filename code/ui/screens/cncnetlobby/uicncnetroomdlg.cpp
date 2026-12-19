@@ -406,7 +406,7 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		std::string const & Closed_Reason(void) const { return(ClosedReason); }
 		CnCNetRoomClass const & Room(void) const { return(TheRoom); }
 		void Close(std::string const & reason);
-		bool Begin_Match(std::string & error);
+		bool Begin_Match(std::string & error, std::vector<std::string> const & named);
 		std::string Play_Match(void);
 		void Return_To_Room(std::string const & outcome);
 		std::string Relay_Refusal(std::string const & host, uint16_t port, bool own);
@@ -456,6 +456,8 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		void Own_Setup(int side, int color, int start, int team);
 		int Playing_Count(void) const;
 		std::string Start_Note(CnCNetRoomPlayerType const * self, bool map_ready) const;
+		std::string Force_Block(void) const;
+		bool Seats_Fit(void) const;
 #if defined(_WIN32)
 		std::string Run_Child(CnCNetTunnelBridgeClass & bridge, CnCNetMatchType const & match);
 #endif
@@ -787,6 +789,8 @@ void CnCNetRoomServiceClass::Read(UINetLobbyState & state)
 
 	state.CanAccept = !TheRoom.Is_Host() && TheRoom.Status() == CnCNetRoomStatus::IN_ROOM && self != nullptr && !self->Ready && map_ready
 		&& LobbyProblem.empty() && !TheRoom.Build_Differs_From_Host();
+	state.NotReady = TheRoom.Not_Ready();
+	state.GoForces = TheRoom.Is_Host() && !state.NotReady.empty() && Force_Block().empty();
 	state.CanGo = Can_Start();
 	state.RoomTools = true;
 	state.HostTools = TheRoom.Is_Host();
@@ -1114,10 +1118,10 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 		return("Cannot start: " + list(blocked) + (blocked.size() == 1 ? " is" : " are") + " not on your OpenYR build. Remove them to go on.");
 	}
 	if (!unready.empty()) {
-		if (unready.size() > 3) {
-			return("Waiting for " + std::to_string(unready.size()) + " players to get ready.");
-		}
-		return("Waiting for " + list(unready) + " to get ready.");
+		std::string const waiting = unready.size() > 3 ? "Waiting for " + std::to_string(unready.size()) + " players to get ready."
+			: "Waiting for " + list(unready) + " to get ready.";
+		std::string const why = Force_Block();
+		return(waiting + (why.empty() ? " Force start goes ahead without them." : " Force start is off: " + why));
 	}
 	if (Playing_Count() + Session.Options.AIPlayers == 0) {
 		return("Nobody is set to play. Put a player on a side, or add an AI player.");
@@ -1347,10 +1351,36 @@ void CnCNetRoomServiceClass::Pick_Map(void)
 }
 
 
+bool CnCNetRoomServiceClass::Seats_Fit(void) const
+{
+	return(Playing_Count() + Session.Options.AIPlayers > 0 && Playing_Count() + Session.Options.AIPlayers <= Map_Player_Limit());
+}
+
+
+/// <summary>
+/// Why the host cannot force a start with the players who are not ready, in words, or empty when it can: the room's
+/// reasons (a player joining, another build, missing files, one colour twice) and a map too small for the players.
+/// </summary>
+std::string CnCNetRoomServiceClass::Force_Block(void) const
+{
+	std::string const room = TheRoom.Force_Problem();
+	if (!room.empty()) {
+		return(room);
+	}
+	if (!Seats_Fit()) {
+		return("This map holds " + std::to_string(Map_Player_Limit()) + " players. Remove players or AI players, or add seats.");
+	}
+	return(std::string());
+}
+
+
 bool CnCNetRoomServiceClass::Can_Start(void)
 {
-	return(TheRoom.Is_Host() && TheRoom.Can_Start()
-		&& Playing_Count() + Session.Options.AIPlayers > 0 && Playing_Count() + Session.Options.AIPlayers <= Map_Player_Limit());
+	if (!TheRoom.Is_Host()) {
+		return(false);
+	}
+	bool const forced = !TheRoom.Not_Ready().empty() && TheRoom.Force_Problem().empty();
+	return((TheRoom.Can_Start() || forced) && Seats_Fit());
 }
 
 
@@ -1409,7 +1439,7 @@ std::string CnCNetRoomServiceClass::Relay_Refusal(std::string const & host, uint
 /// Settles the host's match and tells the room it has started. False with the
 /// reason in error when the tunnel setting cannot be read or the room cannot start.
 /// </summary>
-bool CnCNetRoomServiceClass::Begin_Match(std::string & error)
+bool CnCNetRoomServiceClass::Begin_Match(std::string & error, std::vector<std::string> const & named)
 {
 	// Tunnel= in the settings wins; otherwise the nearest tunnel from the master list.
 	std::string tunnel = Setup.Tunnel;
@@ -1453,7 +1483,7 @@ bool CnCNetRoomServiceClass::Begin_Match(std::string & error)
 	if (tunnel_ping > 0) {
 		match.RoundTripMS = std::min(2 * tunnel_ping, static_cast<int>(NetTiming::MAXIMUM_START_ROUND_TRIP));
 	}
-	if (!TheRoom.Start(CnCNet_Match_Info(match))) {
+	if (!TheRoom.Start(CnCNet_Match_Info(match), named)) {
 		error = TheRoom.Take_Problem();
 		if (error.empty()) {
 			error = "The match could not start: every guest must be ready and on your OpenYR build.";
@@ -1526,9 +1556,17 @@ std::string Match_Command_Line(std::string const & exe, std::string const & matc
 /// </summary>
 std::string CnCNetRoomServiceClass::Play_Match(void)
 {
+	// A failure from here on leaves the others in a match that is missing us, so the room is told and cancels it.
+	auto const fail = [this](std::string const & reason) {
+		TheRoom.Decline_Start(reason);
+		return(reason);
+	};
+	if (TheRoom.Started_Forced()) {
+		Note("The host started the match without waiting for you to get ready.");
+	}
 	CnCNetMatchType match;
 	if (!CnCNet_Read_Match(TheRoom.Start_Info(), match)) {
-		return("The host's start message could not be read.");
+		return(fail("The host's start message could not be read."));
 	}
 	CnCNetMatchSeatType const * own = nullptr;
 	std::vector<uint32_t> peers;
@@ -1544,14 +1582,14 @@ std::string CnCNetRoomServiceClass::Play_Match(void)
 		}
 	}
 	if (own == nullptr) {
-		return("The host started the match without you.");
+		return(fail("The host started the match without you."));
 	}
 	uint32_t const own_id = (match_key << 16) | own->TunnelId;
 	std::map<std::string, std::string> options = TheRoom.Start_Options();
 	if (!TheRoom.Is_Host()) {
 		std::string const file = Playable_Map(options);
 		if (file.empty()) {
-			return("You do not have the host's map, or your copy differs from the host's.");
+			return(fail("You do not have the host's map, or your copy differs from the host's."));
 		}
 		options[CNCNET_OPTION_MAP] = file;
 	}
@@ -1561,7 +1599,7 @@ std::string CnCNetRoomServiceClass::Play_Match(void)
 	// A guest plays through the address its check found, not through a second lookup of the host's name.
 	std::string const relay_host = !TheRoom.Is_Host() && !VerifiedRelay.empty() ? VerifiedRelay : match.TunnelHost;
 	if (!bridge.Start(relay_host, match.TunnelPort, own_id, peers, error)) {
-		return(error);
+		return(fail(error));
 	}
 
 	DebugString("[CnCNet] Match via tunnel %s:%u, own tunnel id %08x, %zu peers, bridge port %u.\n", relay_host.c_str(),
@@ -1578,7 +1616,7 @@ std::string CnCNetRoomServiceClass::Play_Match(void)
 	std::string const ini = CnCNet_Spawn_Ini(match, options, Setup.Nick, bridge.Game_Port(), limits, adaptive, lobby);
 	std::string const spawn_path = User_Directory() + "SPAWN.INI";
 	if (!Write_Spawn_Ini(spawn_path, ini)) {
-		return("SPAWN.INI could not be written to " + spawn_path + ".");
+		return(fail("SPAWN.INI could not be written to " + spawn_path + "."));
 	}
 
 #if defined(_WIN32)
@@ -1606,13 +1644,16 @@ std::string CnCNetRoomServiceClass::Run_Child(CnCNetTunnelBridgeClass & bridge, 
 	startup.cb = sizeof(startup);
 	PROCESS_INFORMATION process{};
 	if (!CreateProcessA(exe.c_str(), line.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &startup, &process)) {
-		return("The match could not start (error " + std::to_string(GetLastError()) + ").");
+		std::string const reason = "The match could not start (error " + std::to_string(GetLastError()) + ").";
+		TheRoom.Decline_Start(reason);
+		return(reason);
 	}
 	CloseHandle(process.hThread);
 
 	// The match runs in its own process. Until it ends, the lobby hides its window and pauses its menu
 	// battle and music, so the match gets the processor; the room keeps its connection served.
 	bool relay_failed = false;
+	bool cancelled = false;
 	uint64_t const frames_at_start = Shellmap_Frame_Count();
 	Shellmap_Pause();
 	Theme.Pause();
@@ -1629,6 +1670,11 @@ std::string CnCNetRoomServiceClass::Run_Child(CnCNetTunnelBridgeClass & bridge, 
 			relay_failed = true;
 			TerminateProcess(process.hProcess, 1);
 		}
+		// A player who cannot play the match cancels it for everybody while it is young (see CnCNetRoomClass::Match_Aborted).
+		if (!cancelled && TheRoom.Match_Aborted()) {
+			cancelled = true;
+			TerminateProcess(process.hProcess, 1);
+		}
 	}
 	DWORD code = 0;
 	GetExitCodeProcess(process.hProcess, &code);
@@ -1641,6 +1687,9 @@ std::string CnCNetRoomServiceClass::Run_Child(CnCNetTunnelBridgeClass & bridge, 
 	DebugString("[CnCNet] Match ended with code %lu; the bridge sent %llu and received %llu datagrams.\n", static_cast<unsigned long>(code),
 		static_cast<unsigned long long>(bridge.Sent()), static_cast<unsigned long long>(bridge.Received()));
 	bridge.Stop();
+	if (cancelled) {
+		return("The match was cancelled: " + TheRoom.Abort_Reason());
+	}
 	if (relay_failed) {
 		return("The tunnel " + match.TunnelHost + " could not be found.");
 	}
@@ -1665,6 +1714,12 @@ UICnCNetRoomResult UI_CnCNet_Room_Dialog(CnCNetSessionClass & session, UICnCNetR
 	if (setup.Host) {
 		config.Notice = setup.Notice;
 	} else {
+		config.Files_Problem = [](std::map<std::string, std::string> const & options) {
+			if (Playable_Map(options).empty()) {
+				return(std::string("does not have the room's map, or has a different copy of it"));
+			}
+			return(Lobby_Problem(options).empty() ? std::string() : std::string("cannot play the room's game mode or options"));
+		};
 		config.Options_Playable = [](std::map<std::string, std::string> const & options) { return(!Playable_Map(options).empty() && Lobby_Problem(options).empty()); };
 		config.Start_Refusal = [&service_for_start](std::map<std::string, std::string> const & info) {
 			CnCNetMatchType match;
@@ -1733,7 +1788,7 @@ UICnCNetRoomResult UI_CnCNet_Room_Dialog(CnCNetSessionClass & session, UICnCNetR
 
 		if (presenter.Choice == UI_NET_GO && setup.Host) {
 			std::string error;
-			if (!service.Begin_Match(error)) {
+			if (!service.Begin_Match(error, presenter.Forced)) {
 				service.Note(error);
 				continue;
 			}

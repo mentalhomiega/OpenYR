@@ -113,8 +113,19 @@
 		<span id="startnote" data-if="startnote != ''">{{startnote}}</span>
 		<button id="cancel" class="big" data-if="leavelabel == ''" data-event-click="queue('cancel')">[[TXT_CANCEL]]</button>
 		<button id="leave" class="big" data-if="leavelabel != ''" data-attr-tip="leavetip" data-event-click="queue('cancel')">{{leavelabel}}</button>
-		<button id="go" class="big primary" data-if="host" data-class-disabled="!cango" data-attr-tip="startnote" data-event-click="queue('go')">Go!</button>
+		<button id="go" class="big primary" data-if="host" data-class-disabled="!cango" data-class-force="goforces" data-attr-tip="startnote" data-event-click="queue('go')">{{goforces ? 'Force start' : 'Go!'}}</button>
 		<button id="accept" class="big primary" data-if="!host" data-class-disabled="!canaccept" data-attr-tip="startnote" data-event-click="queue('accept')">Accept</button>
+	</div>
+	<div id="force" data-class-open="forceopen">
+		<div id="force-panel" class="frame">
+			<span class="caption">Start without waiting?</span>
+			<span id="force-text">{{forcetext}}</span>
+			<span id="force-note">They start with the side, colour, start and team they have now.</span>
+			<div id="force-buttons">
+				<button id="force-yes" class="big primary" data-event-click="queue('forceyes')">Start anyway</button>
+				<button id="force-no" class="big" data-event-click="queue('forceno')">Wait</button>
+			</div>
+		</div>
 	</div>
 	<div id="picker" data-class-open="pickopen">
 		<div id="picker-panel" class="frame">

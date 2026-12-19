@@ -467,6 +467,18 @@ body.seatrow #players { height: 96dp; }
 
 #cancel, #leave { left: 436dp; top: 357dp; width: 80dp; }
 #go { left: 531dp; top: 357dp; width: 82dp; }
+#go.force { left: 521dp; width: 92dp; }
+
+/* The Force start question covers the room while it is open, as the colour picker does. */
+#force { display: none; position: absolute; z-index: 10; left: 0dp; top: 0dp; right: 0dp; bottom: 0dp; background-color: #000000c0; }
+#force.open { display: block; }
+#force-panel { position: absolute; left: 50%; top: 50%; width: 400dp; margin-left: -200dp; margin-top: -70dp; padding: 12dp; background-color: #080810f2; }
+#force-panel > .caption { display: block; margin-bottom: 8dp; }
+#force-text { display: block; min-height: 32dp; line-height: 16dp; font-size: 14dp; }
+#force-note { display: block; margin-top: 6dp; line-height: 14dp; font-size: 11dp; }
+#force-buttons { display: flex; flex-direction: row-reverse; justify-content: flex-start; margin-top: 12dp; }
+#force-yes { width: 130dp; margin-left: 12dp; }
+#force-no { width: 90dp; }
 
 .guest #cancel, .guest #leave { left: 418dp; top: 352dp; width: 88dp; }
 #accept { left: 525dp; top: 352dp; width: 88dp; }

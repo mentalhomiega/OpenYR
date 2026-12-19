@@ -51,12 +51,19 @@ void Net2Pick_Map(void);
 void Net2_Set_Map(int index);
 void Net2Join_Game(void);
 void Net2Host_Game(void);
-bool Net2Can_Start(void);
+// Whether the host can start. With allow_unaccepted the guests who have not pressed Accept do not hold it back (the host's
+// Force start), but one that reported it cannot play (Net2SetAccept status 2) still does.
+bool Net2Can_Start(bool allow_unaccepted = false);
+// The guests who have not pressed Accept, in list order, and whether any of them has reported that it cannot play.
+std::vector<std::string> Net2_Unaccepted(void);
+std::string Net2_Cannot_Play(void);
 
 int Net2FirstFreeColor(int reqcolor, int index);
 bool Net2Callback(void);
 bool Net2Init_Network(void);
 void Net2EncodeGameopt(char *out);
+// Status 0 is not accepted, 1 accepted, and 2 not accepted and unable to play the host's map or game mode (kept as 0 in the
+// player's status, with the report kept apart).
 void Net2SetAccept(char *who, int status);
 int Net2GetAccept(char *who);
 int Net2SetHouseAndColor(char *who, int house, int color, unsigned int custom = 0);

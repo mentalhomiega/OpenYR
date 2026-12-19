@@ -12,6 +12,7 @@
 #include "cncnet/cncnetlobby.h"
 #include "cncnet/cncnetsha1.h"
 #include "cncnet/cncnettext.h"
+#include "forcestart.h"
 #include "hexdigit.h"
 #include "strutil.h"
 
@@ -30,11 +31,22 @@ char const * const REQUEST = "OYRREQ";
 char const * const READY = "OYRREADY";
 char const * const REFUSE = "OYRREFUSE";
 char const * const START = "OYRSTART";
+// A guest tells the host what it lacks (FILES) or that it cannot play the start it got (DECLINE); the host cancels the
+// match for everybody (ABORT). Old builds ignore all three.
+char const * const FILES = "OYRFILES";
+char const * const DECLINE = "OYRDECLINE";
+char const * const ABORT = "OYRABORT";
 // The pieces of a roster or a start message too long for one line; see CnCNet_Split_Room_Text.
 char const * const PLAYER_PIECE = "OYRPLAYERP";
 char const * const START_PIECE = "OYRSTARTP";
 // START carries this digest of the host's options so a guest holding stale ones refuses the start.
 char const * const OPTIONS_DIGEST_KEY = "OptDigest";
+// START lists the guests who are not ready and are started anyway, as nicks apart by a space.
+char const * const FORCED_KEY = "Forced";
+// How long after a start the match can still be cancelled, and how often a guest looks at its files again.
+constexpr uint64_t ABORT_WINDOW_MS = 60000;
+constexpr uint64_t FILES_CHECK_MS = 2000;
+constexpr std::size_t DECLINE_REASON_LIMIT = 160;
 
 
 // Commas separate the fields of a player row, so a name needs them escaped; an option value is cut at ';'
@@ -294,13 +306,22 @@ void CnCNetRoomClass::Host_Message(IRCEventType const & event)
 	}
 
 	CnCNetRoomPlayerType * player = Player(event.Nick);
-	if (player == nullptr || CurrentStatus != CnCNetRoomStatus::IN_ROOM) {
+	if (player == nullptr) {
+		return;
+	}
+	if (event.Command == DECLINE) {
+		Host_Decline(*player, event);
+		return;
+	}
+	if (CurrentStatus != CnCNetRoomStatus::IN_ROOM) {
 		return;
 	}
 	if (event.Command == REQUEST) {
 		Host_Request(*player, event);
 	} else if (event.Command == READY) {
 		Host_Ready(*player, event);
+	} else if (event.Command == FILES) {
+		Host_Files(*player, event);
 	}
 }
 
@@ -367,6 +388,46 @@ void CnCNetRoomClass::Host_Ready(CnCNetRoomPlayerType & player, IRCEventType con
 }
 
 
+/// <summary>
+/// A guest says whether it holds the map and files the room's options need. The report names the options it is about, so
+/// one made before the host changed them is not taken for the new ones.
+/// </summary>
+void CnCNetRoomClass::Host_Files(CnCNetRoomPlayerType & player, IRCEventType const & event)
+{
+	std::size_t const split = event.Text.find(';');
+	player.FilesDigest = event.Text.substr(0, split);
+	player.FilesProblem = split == std::string::npos ? std::string() : Unescape(std::string_view(event.Text).substr(split + 1));
+	Changed();
+}
+
+
+/// <summary>
+/// A guest cannot play the match it was started into. While the start is young, the host cancels it for everybody, so
+/// nobody sits in a match that is missing a player.
+/// </summary>
+void CnCNetRoomClass::Host_Decline(CnCNetRoomPlayerType & player, IRCEventType const & event)
+{
+	if (CurrentStatus != CnCNetRoomStatus::STARTING || Aborted || Now - StartedAt > ABORT_WINDOW_MS) {
+		return;
+	}
+	Aborted = true;
+	AbortText = player.Name + " cannot play this match: " + Unescape(event.Text.substr(0, DECLINE_REASON_LIMIT * 3));
+	Send_CTCP(ABORT, Escape(AbortText), "oyrabort:" + Config.Channel);
+	Changed();
+}
+
+
+void CnCNetRoomClass::Guest_Abort(IRCEventType const & event)
+{
+	if (Aborted || Now - StartedAt > ABORT_WINDOW_MS) {
+		return;
+	}
+	Aborted = true;
+	AbortText = Unescape(event.Text);
+	Changed();
+}
+
+
 void CnCNetRoomClass::Guest_Message(IRCEventType const & event)
 {
 	if (event.Command == OPTIONS) {
@@ -377,6 +438,8 @@ void CnCNetRoomClass::Guest_Message(IRCEventType const & event)
 		Guest_Player_Piece(event);
 	} else if (event.Command == REFUSE) {
 		Guest_Refuse(event);
+	} else if (event.Command == ABORT && CurrentStatus == CnCNetRoomStatus::STARTING) {
+		Guest_Abort(event);
 	} else if (event.Command == START && CurrentStatus == CnCNetRoomStatus::IN_ROOM) {
 		Guest_Start(event.Text);
 	} else if (event.Command == START_PIECE && CurrentStatus == CnCNetRoomStatus::IN_ROOM) {
@@ -388,6 +451,7 @@ void CnCNetRoomClass::Guest_Message(IRCEventType const & event)
 void CnCNetRoomClass::Guest_Options(IRCEventType const & event)
 {
 	OptionList = Decode_Map(event.Text);
+	FilesDirty = true;
 	if (CurrentStatus == CnCNetRoomStatus::WAITING_HOST) {
 		CurrentStatus = CnCNetRoomStatus::IN_ROOM;
 	}
@@ -434,32 +498,110 @@ void CnCNetRoomClass::Guest_Refuse(IRCEventType const & event)
 void CnCNetRoomClass::Guest_Start(std::string const & text)
 {
 	CnCNetRoomPlayerType const * self = Find_Player(Config.OwnNick);
-	if (self == nullptr || !self->Ready || Build_Differs_From_Host()
-			|| (Config.Options_Playable && !Config.Options_Playable(OptionList))) {
+	if (self == nullptr) {
 		return;
 	}
 	std::map<std::string, std::string> info = Decode_Map(text);
+	bool forced = false;
+	auto const named = info.find(FORCED_KEY);
+	if (named != info.end()) {
+		for (std::string_view const nick : Split_Views(named->second, ' ')) {
+			forced = forced || CnCNetLobbyClass::Same_Nick(std::string(nick), Config.OwnNick);
+		}
+		info.erase(named);
+	}
+	// A guest that is not ready plays only when the host names it, so a start never takes one that was not asked.
+	if (!self->Ready && !forced) {
+		return;
+	}
+	if (Build_Differs_From_Host()) {
+		Decline("Your OpenYR build differs from the host's, so it stayed in the room.");
+		return;
+	}
+	if (Config.Options_Playable && !Config.Options_Playable(OptionList)) {
+		Decline("This machine has not got the host's map or files, or its copy differs, so it stayed in the room.");
+		return;
+	}
 	// A START without a digest comes from an older build and is taken as before.
 	auto const digest = info.find(OPTIONS_DIGEST_KEY);
 	if (digest != info.end()) {
 		bool const same = digest->second == Options_Digest(OptionList);
 		info.erase(digest);
 		if (!same) {
-			ProblemText = "The host started with room options this machine has not received, so it stayed in the room.";
+			Decline("The host started with room options this machine has not received, so it stayed in the room.");
 			return;
 		}
 	}
 	if (Config.Start_Refusal) {
 		std::string const reason = Config.Start_Refusal(info);
 		if (!reason.empty()) {
-			ProblemText = reason;
+			Decline(reason);
 			return;
 		}
 	}
+	Forget_Start();
+	StartedAt = Now;
+	ForcedSelf = forced && !self->Ready;
 	StartList = std::move(info);
 	StartOptions = OptionList;
 	CurrentStatus = CnCNetRoomStatus::STARTING;
 	Changed();
+}
+
+
+/// <summary>
+/// Stays in the room and tells the host why: the room's problem text for this player, and OYRDECLINE for the host, which
+/// cancels a match that is already starting.
+/// </summary>
+void CnCNetRoomClass::Decline(std::string const & reason)
+{
+	ProblemText = reason;
+	Decline_Start(reason);
+}
+
+
+void CnCNetRoomClass::Decline_Start(std::string const & reason)
+{
+	if (!IsHost) {
+		Send_CTCP(DECLINE, Escape(reason.substr(0, DECLINE_REASON_LIMIT)), "oyrdecline:" + Config.Channel);
+	} else if (CurrentStatus == CnCNetRoomStatus::STARTING && !Aborted) {
+		// The host's own copy failed to start the match, so the guests it started are told to leave it.
+		Aborted = true;
+		AbortText = reason.substr(0, DECLINE_REASON_LIMIT);
+		Send_CTCP(ABORT, Escape(AbortText), "oyrabort:" + Config.Channel);
+		Changed();
+	}
+}
+
+
+void CnCNetRoomClass::Forget_Start(void)
+{
+	Aborted = false;
+	AbortText.clear();
+	ForcedSelf = false;
+}
+
+
+/// <summary>
+/// Tells the host whether this machine holds the map and files the room's options need. Sent when the options change and
+/// again whenever the answer does, since a player can fetch a map while it sits in the room.
+/// </summary>
+void CnCNetRoomClass::Report_Files(void)
+{
+	if (IsHost || CurrentStatus != CnCNetRoomStatus::IN_ROOM) {
+		return;
+	}
+	std::string problem;
+	if (Config.Files_Problem) {
+		problem = Config.Files_Problem(OptionList);
+	} else if (Config.Options_Playable && !Config.Options_Playable(OptionList)) {
+		problem = "does not have the map or files";
+	}
+	std::string const text = Options_Digest(OptionList) + ";" + Escape(problem.substr(0, DECLINE_REASON_LIMIT));
+	if (text != FilesSent) {
+		FilesSent = text;
+		Send_CTCP(FILES, text, "oyrfiles:" + Config.Channel);
+	}
 }
 
 
@@ -490,6 +632,11 @@ void CnCNetRoomClass::Tick(uint64_t now)
 		Send_Part();
 		Close("The host did not answer. The room may not be an OpenYR game.");
 		return;
+	}
+	if (!IsHost && (FilesDirty || now >= NextFilesCheck)) {
+		FilesDirty = false;
+		NextFilesCheck = now + FILES_CHECK_MS;
+		Report_Files();
 	}
 	if (IsHost) {
 		std::vector<std::string> late;
@@ -800,16 +947,96 @@ bool CnCNetRoomClass::Can_Start(void) const
 }
 
 
-bool CnCNetRoomClass::Start(std::map<std::string, std::string> info)
+std::vector<std::string> CnCNetRoomClass::Not_Ready(void) const
 {
-	if (!Can_Start()) {
-		if (OptionsTooLong && ProblemText.empty()) {
-			ProblemText = "The room options are too long to send, so guests do not have them. Use a shorter map name before starting.";
+	std::vector<std::string> names;
+	if (IsHost) {
+		for (CnCNetRoomPlayerType const & player : PlayerList) {
+			if (!player.Host && !player.Ready && Build_Problem(player).empty()) {
+				names.push_back(player.Name);
+			}
 		}
-		return(false);
+	}
+	return(names);
+}
+
+
+std::string CnCNetRoomClass::Force_Problem(void) const
+{
+	if (!IsHost || CurrentStatus != CnCNetRoomStatus::IN_ROOM) {
+		return("The room is not open.");
+	}
+	if (PlayerList.size() < 2) {
+		return("Waiting for another player to join this room.");
+	}
+	if (Pending_Count() > 0) {
+		return("Waiting for " + std::to_string(Pending_Count()) + (Pending_Count() == 1 ? " person" : " people") + " who just joined to answer.");
+	}
+	if (OptionsTooLong) {
+		return("The room options are too long to send, so guests do not have them. Use a shorter map name.");
+	}
+	for (CnCNetRoomPlayerType const & player : PlayerList) {
+		std::string const problem = player.Host ? std::string() : Build_Problem(player);
+		if (!problem.empty()) {
+			return(player.Name + " is not on your OpenYR build (" + problem + ").");
+		}
+	}
+	std::vector<std::string> const unready = Not_Ready();
+	if (unready.empty()) {
+		return("Everyone is ready.");
+	}
+	std::string const digest = Options_Digest(OptionList);
+	for (std::string const & name : unready) {
+		CnCNetRoomPlayerType const * player = Find_Player(name);
+		if (player->FilesDigest != digest) {
+			return(name + " has not said yet whether it has the map and files.");
+		}
+		if (!player->FilesProblem.empty()) {
+			return(name + " " + player->FilesProblem + ".");
+		}
+	}
+	for (std::size_t first = 0; first < PlayerList.size(); ++first) {
+		for (std::size_t second = first + 1; second < PlayerList.size(); ++second) {
+			CnCNetRoomPlayerType const & one = PlayerList[first];
+			CnCNetRoomPlayerType const & other = PlayerList[second];
+			if (one.Color >= 0 && one.Color == other.Color && one.Side != CNCNET_SPECTATOR_SIDE && other.Side != CNCNET_SPECTATOR_SIDE) {
+				return(one.Name + " and " + other.Name + " are on the same colour.");
+			}
+		}
+	}
+	return(std::string());
+}
+
+
+bool CnCNetRoomClass::Start(std::map<std::string, std::string> info, std::vector<std::string> const & named)
+{
+	std::vector<std::string> const unready = Not_Ready();
+	if (unready.empty()) {
+		if (!Can_Start()) {
+			if (OptionsTooLong && ProblemText.empty()) {
+				ProblemText = "The room options are too long to send, so guests do not have them. Use a shorter map name before starting.";
+			}
+			return(false);
+		}
+	} else {
+		std::string problem = Force_Problem();
+		if (problem.empty() && !Force_Start_Covers(named, unready)) {
+			problem = "The players who are not ready changed, so the match did not start. Press Force start again.";
+		}
+		if (!problem.empty()) {
+			ProblemText = problem;
+			return(false);
+		}
 	}
 	std::map<std::string, std::string> wire = info;
 	wire[OPTIONS_DIGEST_KEY] = Options_Digest(OptionList);
+	if (!unready.empty()) {
+		std::string forced;
+		for (std::string const & name : unready) {
+			forced += (forced.empty() ? "" : " ") + name;
+		}
+		wire[FORCED_KEY] = forced;
+	}
 	std::string const arguments = Encode_Map(wire);
 	if (PlayerList.size() > MAX_CNCNET_PLAYERS) {
 		CnCNetRoomPiecesType const pieces = CnCNet_Split_Room_Text(Config.Channel, START_PIECE, arguments, ';', ++PieceSet);
@@ -817,6 +1044,8 @@ bool CnCNetRoomClass::Start(std::map<std::string, std::string> info)
 			ProblemText = "The start message cannot be sent: " + pieces.Problem + " Use shorter player names or fewer players.";
 			return(false);
 		}
+		Forget_Start();
+		StartedAt = Now;
 		StartList = std::move(info);
 		StartOptions = OptionList;
 		CurrentStatus = CnCNetRoomStatus::STARTING;
@@ -832,6 +1061,8 @@ bool CnCNetRoomClass::Start(std::map<std::string, std::string> info)
 			+ " the chat server passes on whole. Use shorter player names or fewer players.";
 		return(false);
 	}
+	Forget_Start();
+	StartedAt = Now;
 	StartList = std::move(info);
 	StartOptions = OptionList;
 	CurrentStatus = CnCNetRoomStatus::STARTING;
@@ -863,6 +1094,8 @@ void CnCNetRoomClass::Return_To_Room(void)
 	CurrentStatus = CnCNetRoomStatus::IN_ROOM;
 	StartList.clear();
 	StartOptions.clear();
+	Forget_Start();
+	FilesDirty = true;
 	Clear_Ready();
 	Changed();
 	if (IsHost) {

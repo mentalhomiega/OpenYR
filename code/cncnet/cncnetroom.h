@@ -92,6 +92,10 @@ struct CnCNetRoomPlayerType
 	bool Host = false;
 	bool OpenYR = false;    // Said hello, so it runs OpenYR whatever its build.
 	std::string Build;      // The build id it announced; empty for an older build that announced none.
+	// Host only, never on the wire: what the player last reported about its copy of the room's options (OYRFILES). The
+	// digest says which options the report is about; the problem is empty when the player has the map and files.
+	std::string FilesDigest;
+	std::string FilesProblem;
 };
 
 
@@ -125,6 +129,9 @@ struct CnCNetRoomConfigType
 	// empty to play it. It gets the start message's fields. A refused start leaves the guest in the room,
 	// which shows the reason through Take_Problem. Empty accepts every start.
 	std::function<std::string(std::map<std::string, std::string> const &)> Start_Refusal;
+	// Guest only: why this machine lacks something the room's options need, such as the map or a mod's files, in plain
+	// words, or empty when it has it all. The guest reports it to the host so the host knows whether it can force a start.
+	std::function<std::string(std::map<std::string, std::string> const &)> Files_Problem;
 };
 
 
@@ -176,9 +183,11 @@ class CnCNetRoomClass
 		// Guest only: the host's row names a different build than ours.
 		bool Build_Differs_From_Host(void) const;
 
-		// A guest acts on a start only when it is ready, the start comes from the host, its build matches the
-		// host's and Options_Playable accepts the host's options; any other start is ignored.
-		// A start that Start_Refusal refuses is ignored as well, and its reason becomes the room's problem text.
+		// A guest acts on a start only when it is ready (or the host names it as forced), the start comes from the host,
+		// its build matches the host's and Options_Playable accepts the host's options. A start for a guest that is
+		// neither ready nor named is ignored. A start the guest cannot play, such as one that Start_Refusal refuses, is
+		// declined: the reason becomes the room's problem text and goes to the host (OYRDECLINE).
+		// The host then cancels the match (OYRABORT) while it is still starting, see Match_Aborted.
 		void Apply(IRCEventType const & event, uint64_t now);
 		void Tick(uint64_t now);
 
@@ -193,6 +202,15 @@ class CnCNetRoomClass
 		void Set_Limits(CnCNetRoomLimitsType const & limits);
 		void Remove_Player(std::string const & name, std::string const & reason);
 		bool Can_Start(void) const;
+
+		// Host only: the guests who are not ready, in list order. A guest on another build is not counted: it is blocked,
+		// not waited for.
+		std::vector<std::string> Not_Ready(void) const;
+
+		// Host only: why Start cannot go ahead with the guests who are not ready, in plain words, or empty when it can.
+		// It says "Everyone is ready." when there is nobody to force. A guest can be forced when it has said hello on the
+		// host's build, has reported that it holds the room's map and files, and shares no colour with another player.
+		std::string Force_Problem(void) const;
 
 		// Host only: removes the player as Remove_Player does and refuses the nick for the rest of this room's session.
 		// The channel gets a ban on "<nick>!*@*" first (MODE +b), so the chat network keeps the nick out as well, and
@@ -216,8 +234,23 @@ class CnCNetRoomClass
 		std::size_t Pending_Count(void) const { return(Pending.size() + Waiting.size()); }
 
 		// False when the room cannot start or the start message would pass CNCNET_ROOM_LINE_LIMIT; Take_Problem
-		// then says why in the second case.
-		bool Start(std::map<std::string, std::string> info);
+		// then says why in the second case. With guests who are not ready the start goes ahead only when Force_Problem is
+		// empty and named holds every one of them, so it never starts with a player the host was not asked about. The
+		// start message lists them (Forced), which is how a guest that is not ready knows it may play.
+		bool Start(std::map<std::string, std::string> info, std::vector<std::string> const & named = {});
+
+		// Whether our own copy started without us being ready: the host forced it. Cleared when the room is back.
+		bool Started_Forced(void) const { return(ForcedSelf); }
+
+		// While a started match has not run long, it can be cancelled: a guest that cannot play it declines (OYRDECLINE)
+		// and the host tells everybody (OYRABORT). The service ends the match copy and returns to the room when this holds.
+		bool Match_Aborted(void) const { return(Aborted); }
+		std::string const & Abort_Reason(void) const { return(AbortText); }
+
+		// Tells the room why this machine will not play a match it was started into: a guest tells the host, and the host
+		// tells the guests. The service calls it for a failure that comes after the room accepted the start, such as a map
+		// that cannot be opened.
+		void Decline_Start(std::string const & reason);
 
 		// A problem the player should be told about, in plain words, such as a message that was too long to send
 		// or a start a guest refused.
@@ -271,6 +304,12 @@ class CnCNetRoomClass
 		void Guest_Start_Piece(IRCEventType const & event);
 		void Guest_Refuse(IRCEventType const & event);
 		void Guest_Start(std::string const & text);
+		void Guest_Abort(IRCEventType const & event);
+		void Host_Files(CnCNetRoomPlayerType & player, IRCEventType const & event);
+		void Host_Decline(CnCNetRoomPlayerType & player, IRCEventType const & event);
+		void Report_Files(void);
+		void Decline(std::string const & reason);
+		void Forget_Start(void);
 		void Seat_Waiting(uint64_t now);
 		bool Everyone_On_Host_Build(void) const;
 		bool Wide_Room(void) const { return(Config.Limits.MaxPlayers > MAX_CNCNET_PLAYERS); }
@@ -308,6 +347,15 @@ class CnCNetRoomClass
 		std::vector<std::string> BanList;
 		bool IsLocked = false;
 		bool AutoStart = false;
+		// A start can be cancelled for this long after it began, in the clock's milliseconds (see Match_Aborted).
+		uint64_t StartedAt = 0;
+		bool ForcedSelf = false;
+		bool Aborted = false;
+		std::string AbortText;
+		// Guest only: what was last reported to the host about the files, and when it is looked at again.
+		std::string FilesSent;
+		bool FilesDirty = true;
+		uint64_t NextFilesCheck = 0;
 		std::map<std::string, std::string> OptionList;
 		std::map<std::string, std::string> StartList;
 		std::map<std::string, std::string> StartOptions;
