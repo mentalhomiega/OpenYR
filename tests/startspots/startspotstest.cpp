@@ -107,5 +107,33 @@ int main()
 		Check(Seat_Counts(8, -2, 16, 2, false).Extra == 0, "a negative ask adds nothing");
 		Check(Open_Ground_Starts(8, 8) == 0 && Open_Ground_Starts(8, 11) == 3 && Open_Ground_Starts(0, 6) == 0, "open-ground starts are the players past the numbered ones");
 	}
+	{
+		// The random map's size table: the original sizes up to 8 players, the same room each past them, and always inside the engine's map.
+		Check(Random_Map_Side(2, false) == 50 && Random_Map_Side(2, true) == 100 && Random_Map_Side(8, false) == 135 && Random_Map_Side(8, true) == 175,
+			"the 2 and 8 player sizes are the original ones");
+		Check(Random_Map_Side(1, true) == 100 && Random_Map_Side(40, true) == Random_Map_Side(16, true), "a player count is kept within 2..16");
+		bool grows = true;
+		bool fits = true;
+		bool room = true;
+		for (int players = 3; players <= 16; players++) {
+			grows = grows && Random_Map_Side(players, false) > Random_Map_Side(players - 1, false) && Random_Map_Side(players, true) > Random_Map_Side(players - 1, true);
+			fits = fits && Random_Map_Fits(Random_Map_Side(players, true), Random_Map_Side(players, true));
+			if (players > 8) {
+				// Cells per player stay within 1% of what 8 players get.
+				for (bool largest : {false, true}) {
+					double const side = Random_Map_Side(players, largest);
+					double const base = Random_Map_Side(8, largest);
+					double const ratio = (side * side / players) / (base * base / 8);
+					room = room && ratio > 0.99 && ratio < 1.01;
+				}
+			}
+		}
+		Check(grows, "each extra player makes the map larger");
+		Check(fits, "the largest map of every player count fits the engine's 512 cell map");
+		Check(room, "9 to 16 players each get the room an 8-player map gives");
+		Check(!Random_Map_Fits(250, 250) && Random_Map_Fits(248, 248) && !Random_Map_Fits(0, 100), "the engine limit is width plus height 496");
+		Check(Random_Map_Declared_Starts(8) == -1 && Random_Map_Declared_Starts(2) == -1 && Random_Map_Declared_Starts(9) == 9 && Random_Map_Declared_Starts(16) == 16 && Random_Map_Declared_Starts(30) == 16,
+			"only a map past 8 players declares its start count");
+	}
 	return Failures == 0 ? 0 : 1;
 }

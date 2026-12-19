@@ -229,6 +229,17 @@ static int CoopHumanStartSpots = 4;
 
 // How many numbered start waypoints the loaded map offers, from [Basic] StartWaypoints.
 static int StartWaypointLimit = DEFAULT_START_WAYPOINTS;
+
+void Set_Start_Waypoint_Limit(int count)
+{
+	StartWaypointLimit = Start_Waypoint_Count(count);
+}
+
+
+int Start_Waypoint_Limit(void)
+{
+	return(StartWaypointLimit);
+}
 static void Assign_Start_Positions(bool official);
 static void Read_Spawn_Houses(CCINIClass const & ini);
 static void Create_Units(bool official);
@@ -2480,10 +2491,12 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 	*/
 	Scen->Read_Waypoints(ini);
 
+	// The preview and the start positions read the limit, a generated map's included.
+	StartWaypointLimit = Start_Waypoint_Count(ini.Get_Int("Basic", "StartWaypoints", DEFAULT_START_WAYPOINTS));
+
 	// Owners are resolved as objects are read, so start positions are settled ahead of them.
 	if (Session.Type != GAME_NORMAL && !is_mapgen && !Debug_Map) {
 		CoopHumanStartSpots = ini.Get_Int("Header", "NumCoopHumanStartSpots", 4);
-		StartWaypointLimit = Start_Waypoint_Count(ini.Get_Int("Basic", "StartWaypoints", DEFAULT_START_WAYPOINTS));
 		Assign_Start_Positions(official);
 		Read_Spawn_Houses(ini);
 	}
@@ -3179,7 +3192,7 @@ static void Append_Open_Start_Positions(DynamicVectorClass<Cell> & waypts, int &
 /// Can a construction yard deploy from this cell, with a cell to spare on each side? The ground must be level and hold no
 /// ore, overlay or object. Is_Clear_To_Build passes every cell while the scenario loads, so it cannot answer this here.
 /// </summary>
-static bool Takes_Start_Building(Cell const & start)
+bool Takes_Start_Building(Cell const & start)
 {
 	// The yard covers four cells along each axis, from one cell north-west of the start.
 	constexpr int FIRST = -2;

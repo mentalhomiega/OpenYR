@@ -47,3 +47,22 @@ SeatCounts Seat_Counts(int numbered_starts, int extra_asked, int rules_players, 
 
 // How many of the playing houses start on open ground, which is none unless more play than the map has starts.
 int Open_Ground_Starts(int numbered_starts, int playing);
+
+// The random map generator's size limits. A map's cells are indexed X + Y * 512, and the playfield's furthest
+// cell reaches X = Y = (width + height) - 1 once the generator's border (4 cells across, 12 down) is counted, so
+// the width plus the height of the local area may not pass this.
+#define	RANDOM_MAP_MAX_SIDE_SUM			496
+
+// The most players a random map holds.
+#define	RANDOM_MAP_MAX_PLAYERS			MAX_START_WAYPOINTS
+
+// A side of a random map's local area for this many players, the smallest or the largest the width and height
+// settings give. Up to 8 players these are the original table; past 8 each player gets the room an 8-player map
+// gives, so the side grows with the square root of the player count. players is kept within 2..16.
+int Random_Map_Side(int players, bool largest);
+
+// Does a local area of this size fit the engine's map?
+bool Random_Map_Fits(int width, int height);
+
+// The value a random map writes as [Basic] StartWaypoints: -1 (write nothing) up to 8 players, which is the default, else the player count.
+int Random_Map_Declared_Starts(int players);

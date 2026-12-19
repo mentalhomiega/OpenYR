@@ -74,3 +74,26 @@ int Open_Ground_Starts(int numbered_starts, int playing)
 {
 	return(numbered_starts > 0 && playing > numbered_starts ? playing - numbered_starts : 0);
 }
+
+
+int Random_Map_Side(int players, bool largest)
+{
+	// The original sizes by player count, 2 to 8, then the 8-player side times the square root of players / 8, rounded.
+	static const int _min[] = {50, 65, 75, 85, 100, 120, 135, 143, 151, 158, 165, 172, 179, 185, 191};
+	static const int _max[] = {100, 115, 128, 140, 160, 170, 175, 186, 196, 205, 214, 223, 232, 240, 247};
+
+	int const index = std::clamp(players, 2, static_cast<int>(RANDOM_MAP_MAX_PLAYERS)) - 2;
+	return(largest ? _max[index] : _min[index]);
+}
+
+
+bool Random_Map_Fits(int width, int height)
+{
+	return(width > 0 && height > 0 && width + height <= RANDOM_MAP_MAX_SIDE_SUM);
+}
+
+
+int Random_Map_Declared_Starts(int players)
+{
+	return(players > DEFAULT_START_WAYPOINTS ? std::min(players, static_cast<int>(MAX_START_WAYPOINTS)) : -1);
+}

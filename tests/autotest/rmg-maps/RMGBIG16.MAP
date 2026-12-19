@@ -1,0 +1,16 @@
+; A temperate afternoon map for 16 players at the largest size, for rmg-big-starts.txt and rmg-big-play.txt.
+[Basic]
+Name=Random 16 players
+RandomMap=yes
+
+[RandomMap]
+Width=3
+Height=3
+NumPlayers=16
+Biome=2
+Time=1
+WaterAmount=20
+Tiberium=50
+TiberiumLayout=50
+Vegetation=50
+UrbanPresence=20

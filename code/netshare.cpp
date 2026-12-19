@@ -752,7 +752,7 @@ int RandomMapWaypointCount(int index)
 	if (!Read_Scenario_Waypoints(index, numbers, declared_players, MAX_START_WAYPOINTS)) {
 		return(0);
 	}
-	int const count = numbers.empty() ? declared_players : static_cast<int>(numbers.size());
+	int const count = numbers.empty() ? std::min(declared_players, (int)MAX_START_WAYPOINTS) : static_cast<int>(numbers.size());
 	if (keep) {
 		_known[Session.Scenarios[index]->Get_Filename()] = count;
 	}
@@ -775,7 +775,7 @@ std::vector<int> RandomMapStartPositions(int index, int limit)
 	}
 
 	if (positions.empty()) {
-		int const count = std::min(declared_players, (int)DEFAULT_START_WAYPOINTS);
+		int const count = std::min(declared_players, limit);
 		for (int i = 0; i < count; i++) {
 			positions.push_back(i);
 		}

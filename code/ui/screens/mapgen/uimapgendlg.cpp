@@ -15,6 +15,7 @@
 #include "language/language.h"
 #include "mapgen.h"
 #include "session.h"
+#include "startspots.h"
 #include "ui/screens/mapgen/uimapgen.h"
 #include "ui/uienginehost.h"
 #include "ui/uipreview.h"
@@ -76,7 +77,7 @@ class UIMapGenEngineServiceClass : public UIMapGenServiceClass
 			state.Width = seed.Width;
 			state.Height = seed.Height;
 
-			Set_Slider(state.Players, seed.NumPlayers, 2, DEFAULT_START_WAYPOINTS);
+			Set_Slider(state.Players, seed.NumPlayers, 2, RANDOM_MAP_MAX_PLAYERS);
 			Set_Slider(state.Cliffs, seed.Cliffs, 0, 100);
 			Set_Slider(state.Accessibility, seed.Accessibility, 0, 100);
 			Set_Slider(state.Hills, seed.Hills, 0, 100);

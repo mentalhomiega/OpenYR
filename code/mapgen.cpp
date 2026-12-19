@@ -49,6 +49,7 @@
 #include "rules.h"
 #include "smartdeform.h"
 #include "smudtype.h"
+#include "startspots.h"
 #include "tactical.h"
 #include "tagtype.h"
 #include "terrain.h"
@@ -77,6 +78,7 @@ static void Place_Terrain(char const * name, Cell const & cell)
 }
 
 #include <algorithm>
+#include <chrono>
 #include <deque>
 #include <optional>
 #include <vector>
@@ -2978,6 +2980,9 @@ MapRegionClass * MapRegionClass::From_ID(int id)
 /// <returns>bool; Was a start location found for every player?</returns>
 bool Generate_Starting_Points(void)
 {
+	// Tries at finding a candidate cell before the search gives up; a map that needs more has no room for its starts.
+	constexpr int MAX_START_ATTEMPTS = 400000;
+
 	int zone = Map.Zone_Reset();
 
 	int region_size_threshold = std::max(600.0, ((double)RandomMapGen.LocalHeight * (double)RandomMapGen.LocalWidth * 0.06));
@@ -3003,7 +3008,16 @@ bool Generate_Starting_Points(void)
 
 	Rect bounds(Map.LocalRect.X + 4, Map.LocalRect.Y + 4, Map.LocalRect.Width - 8, Map.LocalRect.Height - 8);
 
+	// Past 8 players a start must also take a construction yard and lie in the zone the others reach.
+	bool const big = RandomMapGen.SeedData.NumPlayers > DEFAULT_START_WAYPOINTS;
+	int attempts = 0;
+
 	while (cells->Count() < 15 * RandomMapGen.SeedData.NumPlayers) {
+		if (++attempts > MAX_START_ATTEMPTS) {
+			DebugString("RMG: Gave up looking for start cells with %d of %d found\n", cells->Count(), 15 * RandomMapGen.SeedData.NumPlayers);
+			break;
+		}
+
 		Cell c(0,0);
 
 		if (regions->Count() > 0) {
@@ -3014,7 +3028,8 @@ bool Generate_Starting_Points(void)
 
 		if (c != Cell(0,0)) {
 			Rect rect(c.X - 5, c.Y - 5, 10, 10);
-			if (MapGeneratorClass::Can_Place_Paved_Road(rect, false, false) && Map.In_Area_Radar(bounds, c, true)) {
+			if (MapGeneratorClass::Can_Place_Paved_Road(rect, false, false) && Map.In_Area_Radar(bounds, c, true)
+					&& (!big || (Takes_Start_Building(c) && Map.Get_Cell_Zone(c, MZONE_NORMAL, false) == zone))) {
 				cells->Add(c);
 			}
 		}
@@ -3732,8 +3747,8 @@ void MapSeedClass::Fixup_Settings(void)
 		WaterAmount = 0;
 	}
 
-	if (NumPlayers > DEFAULT_START_WAYPOINTS) {
-		NumPlayers = DEFAULT_START_WAYPOINTS;
+	if (NumPlayers > RANDOM_MAP_MAX_PLAYERS) {
+		NumPlayers = RANDOM_MAP_MAX_PLAYERS;
 	} else if (NumPlayers < 2) {
 		NumPlayers = 2;
 	}
@@ -3890,6 +3905,9 @@ bool MapSeedClass::Save_File(const char * file_name, const char * descr)
 		ini.Put_Int("RandomMap", "Width", Width, 0);
 		ini.Put_Int("RandomMap", "Height", Height, 0);
 		ini.Put_Int("RandomMap", "NumPlayers", NumPlayers, 0);
+		if (Random_Map_Declared_Starts(NumPlayers) > 0) {
+			ini.Put_Int("Basic", "StartWaypoints", Random_Map_Declared_Starts(NumPlayers), 0);
+		}
 		ini.Put_Int("RandomMap", "Seed", Seed, 0);
 		ini.Put_Int("RandomMap", "Biome", Biome, BIOME_FIRST);
 		ini.Put_Int("RandomMap", "Time", Time, TIME_OF_DAY_FIRST);
@@ -4208,6 +4226,8 @@ double Sample_Truncated_Normal(double mean, double scale, double lower_bound, do
 /// <returns>How the scenario read back; anything but Ok leaves the map ungenerated.</returns>
 ScenarioState MapGeneratorClass::Generate_Random_Map(bool full_init, CCINIClass * scenario)
 {
+	auto const started = std::chrono::steady_clock::now();
+
 	if (RMGCallback != NULL) RMGCallback();
 
 	RMGRandom = Random2Class(SeedData.Seed);
@@ -4312,13 +4332,30 @@ ScenarioState MapGeneratorClass::Generate_Random_Map(bool full_init, CCINIClass 
 
 	DebugString("RMG: Creating starting points\n");
 
+	// Layouts tried before the map is given up; none of the maps made so far needed more than a few.
+	constexpr int MAX_START_PASSES = 500;
+	// Passes that found too few start cells, which a further pass will not mend.
+	constexpr int MAX_NO_ROOM_PASSES = 3;
+	int no_room = 0;
+	int pass = 0;
 	bool ok = false;
 	while (!ok) {
+		pass++;
+		if (pass > MAX_START_PASSES || no_room >= MAX_NO_ROOM_PASSES) {
+			DebugString("RMG: No start layout found for %d players in %d passes; the map is given up\n", SeedData.NumPlayers, pass - 1);
+			ScenarioInit--;
+			Cleanup();
+			Progress.End_Dialog();
+			return(ScenarioState::NotRead);
+		}
 		ok = Generate_Starting_Points();
-		if (ok) {
+		if (!ok) {
+			no_room++;
+		} else {
 			ok = Init_Start_Points();
 		}
 	}
+	DebugString("RMG: Start layout found in %d pass(es)\n", pass);
 
 	DebugString("RMG: Adding lights\n");
 	Generate_Lights();
@@ -4464,7 +4501,7 @@ ScenarioState MapGeneratorClass::Generate_Random_Map(bool full_init, CCINIClass 
 
 	Update_Progress(100);
 
-	DebugString("RMG: Done\n");
+	DebugString("RMG: Done in %d ms\n", (int)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count());
 
 	Progress.End_Dialog();
 	return(ScenarioState::Ok);
@@ -4555,20 +4592,21 @@ ScenarioState MapGeneratorClass::Init_Map(bool full_init, CCINIClass * scenario)
 	 * Interpolate the local map dimensions between the minimum and maximum size
 	 * tables (indexed by player count) by the requested Width/Height fraction.
 	 */
-	static const int _width_min[] = {50, 65, 75, 85, 100, 120, 135};
-	static const int _width_max[] = {100, 115, 128, 140, 160, 170, 175};
-	static const int _height_min[] = {50, 65, 75, 85, 100, 120, 135};
-	static const int _height_max[] = {100, 115, 128, 140, 160, 170, 175};
-
-	int size_index = SeedData.NumPlayers - 2;
 	float width_frac = SeedData.Width * (1.0f / 3.0f);
 	float height_frac = SeedData.Height * (1.0f / 3.0f);
-	LocalWidth = (int)std::lerp((double)_width_min[size_index], (double)_width_max[size_index], (double)width_frac);
-	LocalHeight = (int)std::lerp((double)_height_min[size_index], (double)_height_max[size_index], (double)height_frac);
+	LocalWidth = (int)std::lerp((double)Random_Map_Side(SeedData.NumPlayers, false), (double)Random_Map_Side(SeedData.NumPlayers, true), (double)width_frac);
+	LocalHeight = (int)std::lerp((double)Random_Map_Side(SeedData.NumPlayers, false), (double)Random_Map_Side(SeedData.NumPlayers, true), (double)height_frac);
 
 	// The entries written below replace any a requesting scenario file gave for the same keys.
 	CCINIClass generated;
 	CCINIClass & ini = scenario != NULL ? *scenario : generated;
+
+	// Past 8 players the map says how many numbered starts it offers, as a larger authored map does.
+	int const declared_starts = Random_Map_Declared_Starts(SeedData.NumPlayers);
+	if (declared_starts > 0) {
+		ini.Put_Int("Basic", "StartWaypoints", declared_starts, 0);
+	}
+	Set_Start_Waypoint_Limit(declared_starts > 0 ? declared_starts : DEFAULT_START_WAYPOINTS);
 
 	Rect size(0, 0, LocalWidth + 4, LocalHeight + 12);
 	Rect lsize(2, 5, LocalWidth, LocalHeight);

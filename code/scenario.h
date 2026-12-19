@@ -651,6 +651,14 @@ enum class ScenarioState {
 };
 
 ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen=false);
+
+// How many numbered start waypoints the loaded map offers: its [Basic] StartWaypoints, or the default 8.
+// The generator sets it directly while it builds a preview, which reads no file.
+int Start_Waypoint_Limit(void);
+void Set_Start_Waypoint_Limit(int count);
+
+// Can a construction yard deploy from this cell, with a cell to spare on each side?
+bool Takes_Start_Building(Cell const & start);
 SideType Side_For_Player(void);
 
 // The loading backdrop a campaign's mission shows, and the picture of it for a side and a choice of the side's pair.

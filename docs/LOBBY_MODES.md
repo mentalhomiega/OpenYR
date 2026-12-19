@@ -275,6 +275,10 @@ with fewer than eight colors keeps the stock list.
 people and computer players than the map has starts, whatever the key says. A LAN host may start with computer players and no other
 person; with no computer players either, the lobby says "Only one player?".
 
+## Random maps of 9 to 16 players
+
+The random map screen offers 2 to 16 players. `MULTIPLAYER_MODES.md` has the size table and the rules for the starts. The lobby reads the player count of the saved seed (`RandMap.Sed`) as the map's numbered starts, so seats, start choices and pins follow it. The seed also carries `[Basic] StartWaypoints=` past 8 players. A guest builds the map from the seed it receives, as before.
+
 ## Not done yet
 
 - `MinPlayersOverride`, which sets how many people a room needs.
