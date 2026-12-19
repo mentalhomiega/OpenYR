@@ -37,6 +37,67 @@ body.missionbrowser #content
 	padding: 10dp;
 }
 
+#list-column
+{
+	position: relative;
+}
+
+/* The two-part switch between the game's missions and the packs', on the caption's line. The side on show has the look of
+   a chosen list row: a filled face, light bold text and an edge in the accent, so it does not rely on colour. */
+#sides
+{
+	position: absolute;
+	top: 6dp;
+	right: 19dp;
+	display: flex;
+}
+
+#sides .segment
+{
+	width: auto;
+	height: 24dp;
+	margin: 0;
+	padding: 3dp 12dp 0 12dp;
+	line-height: 17dp;
+	font-size: 14dp;
+	white-space: nowrap;
+}
+
+#sides .segment.selected
+{
+	font-weight: bold;
+	color: var(--t-text-hot, #ffffff);
+	background-color: var(--t-select, #4a2f78);
+	border: 1dp var(--t-accent, #b46bff);
+	decorator: none;
+}
+
+/* What an empty side says: a title and the line under it. */
+#empty
+{
+	position: absolute;
+	top: 56dp;
+	left: 19dp;
+	right: 19dp;
+}
+
+#empty-title
+{
+	display: block;
+	font-size: 16dp;
+	line-height: 24dp;
+	font-weight: bold;
+}
+
+#empty-note
+{
+	display: block;
+	margin-top: 4dp;
+	font-size: var(--font-small);
+	line-height: 18dp;
+	white-space: normal;
+}
+
 #list-caption
 {
 	display: block;

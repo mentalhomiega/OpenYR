@@ -21,6 +21,7 @@
 #include "strutil.h"
 
 #include <algorithm>
+#include <iterator>
 #include <filesystem>
 #include <initializer_list>
 #include <system_error>
@@ -211,6 +212,10 @@ static void Read_Manifest(ModClass & mod)
 	mod.MissionListFile = Mission_File_Path(ini, mod.Folder, "List", {"INI/BattleClient.ini", "INI/Battle.ini"});
 	mod.MissionListJoinWraps = ini.Get_Bool("Missions", "JoinWrappedLines", true);
 	mod.MissionGroupsFile = Mission_File_Path(ini, mod.Folder, "Groups", {"INI/MissionGroups.ini"});
+	std::string const battle = Trimmed(ini.Get_String("Files", "Battle"), TRIM_SPACE_TAB);
+	std::error_code battle_error;
+	mod.BattleFile = !battle.empty() && std::filesystem::is_regular_file(std::filesystem::path(mod.Folder + battle), battle_error)
+		? mod.Folder + battle : mod.MissionListFile;
 	mod.MenuTheme = UI_Mod_Theme_Read(ini, mod.Folder);
 }
 
@@ -282,6 +287,7 @@ static ModChoiceType Choice_Of(ModClass const & mod, std::string const & entry)
 	choice.Kind = mod.Kind;
 	choice.For = mod.For;
 	choice.Declared = mod.Declared;
+	choice.ChangesRules = !mod.RulesFile.empty();
 	return(choice);
 }
 
@@ -434,6 +440,11 @@ void Apply_Mod_Kinds(std::vector<ModKindEntryType> const & data)
 }
 
 
+// The search order the mods gave, kept while Use_Campaign_Files changes it.
+static std::vector<std::string> FileOrder;
+static bool FileOrderAltered = false;
+
+
 void Init_Mods(char const * list)
 {
 	std::vector<std::string> names = Parse_Mod_List(list);
@@ -481,6 +492,8 @@ void Init_Mods(char const * list)
 	if (!names.empty()) {
 		DebugString("[Mods] %d mods active.\n", (int)Mods.size());
 	}
+	FileOrder = CDFileClass::Priority_Drives();
+	FileOrderAltered = false;
 }
 
 
@@ -502,7 +515,14 @@ void Apply_Mod_Files(DeploymentConfigClass & config)
 
 		INIClass ini;
 		ini.Load(file, false);
+		// A mission pack's campaigns are read from its own folder, so its battle files do not replace the main game's.
+		std::string const battle = config.BattleFile;
+		std::string const expansion = config.BattleExpansionFile;
 		config.Read_Mod_INI(ini);
+		if (mod.Kind == ModKindType::MISSIONS) {
+			config.BattleFile = battle;
+			config.BattleExpansionFile = expansion;
+		}
 	}
 
 	if (!Mods.empty()) {
@@ -519,6 +539,8 @@ void Apply_Mod_Files(DeploymentConfigClass & config)
 void Clear_Mods(void)
 {
 	Mods.clear();
+	FileOrder.clear();
+	FileOrderAltered = false;
 	CommandLineMods.clear();
 }
 
@@ -529,14 +551,66 @@ std::vector<ModClass> const & Active_Mods(void)
 }
 
 
+std::vector<ModClass> Active_Mission_Packs(void)
+{
+	std::vector<ModClass> packs;
+	std::copy_if(Mods.begin(), Mods.end(), std::back_inserter(packs), [](ModClass const & mod) { return(mod.Kind == ModKindType::MISSIONS); });
+	return(packs);
+}
+
+
+ModClass const * Active_Mission_Pack(std::string const & folder)
+{
+	for (ModClass const & mod : Mods) {
+		if (mod.Kind == ModKindType::MISSIONS && Equals_No_Case(mod.Folder, folder)) {
+			return(&mod);
+		}
+	}
+	return(nullptr);
+}
+
+
+void Use_Campaign_Files(std::string const & pack_folder)
+{
+	std::vector<ModClass> const packs = Active_Mission_Packs();
+	if (packs.empty()) {
+		return;
+	}
+
+	auto const in_pack = [&packs](std::string const & path) {
+		return(std::any_of(packs.begin(), packs.end(), [&path](ModClass const & pack) { return(Starts_With_No_Case(path, pack.Folder)); }));
+	};
+
+	std::vector<std::string> order;
+	if (!pack_folder.empty()) {
+		std::copy_if(FileOrder.begin(), FileOrder.end(), std::back_inserter(order), [&pack_folder](std::string const & path) {
+			return(Starts_With_No_Case(path, pack_folder));
+		});
+	}
+	std::copy_if(FileOrder.begin(), FileOrder.end(), std::back_inserter(order), [&in_pack](std::string const & path) { return(!in_pack(path)); });
+	CDFileClass::Set_Priority_Drives(order);
+	FileOrderAltered = true;
+}
+
+
+void Restore_Mod_File_Order(void)
+{
+	if (FileOrderAltered) {
+		CDFileClass::Set_Priority_Drives(FileOrder);
+		FileOrderAltered = false;
+	}
+}
+
+
 /// <summary>
-/// The mission list of the last active mod that has one, which is the list the mission browser shows.
+/// The mission list of the last active mod that has one, which is the list the mission browser shows. A mission pack's own
+/// list is not it; the browser reads that for the pack's missions.
 /// </summary>
 std::string Active_Mission_List_File(void)
 {
 	std::string file;
 	for (ModClass const & mod : Mods) {
-		if (!mod.MissionListFile.empty()) {
+		if (mod.Kind != ModKindType::MISSIONS && !mod.MissionListFile.empty()) {
 			file = mod.MissionListFile;
 		}
 	}
@@ -551,7 +625,7 @@ bool Active_Mission_List_Joins_Wraps(void)
 {
 	bool joins = true;
 	for (ModClass const & mod : Mods) {
-		if (!mod.MissionListFile.empty()) {
+		if (mod.Kind != ModKindType::MISSIONS && !mod.MissionListFile.empty()) {
 			joins = mod.MissionListJoinWraps;
 		}
 	}
@@ -566,7 +640,7 @@ std::string Active_Mission_Groups_File(void)
 {
 	std::string file;
 	for (ModClass const & mod : Mods) {
-		if (!mod.MissionGroupsFile.empty()) {
+		if (mod.Kind != ModKindType::MISSIONS && !mod.MissionGroupsFile.empty()) {
 			file = mod.MissionGroupsFile;
 		}
 	}
@@ -581,12 +655,13 @@ std::vector<MissionEpilogueType> Active_Mission_Epilogues(void)
 }
 
 
-bool Mission_Is_Epilogue(char const * scenario)
+bool Mission_Is_Epilogue(char const * scenario, std::string const & pack_folder)
 {
 	// The file is read once for each path, since the campaign lists ask about every campaign.
 	static std::string cached_file;
 	static std::vector<MissionEpilogueType> cached;
-	std::string const file = Active_Mission_Groups_File();
+	ModClass const * const pack = pack_folder.empty() ? nullptr : Active_Mission_Pack(pack_folder);
+	std::string const file = pack != nullptr ? pack->MissionGroupsFile : Active_Mission_Groups_File();
 	if (file != cached_file) {
 		cached = file.empty() ? std::vector<MissionEpilogueType>() : Mission_Groups_Load(file).Epilogues;
 		cached_file = file;

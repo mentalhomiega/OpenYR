@@ -106,6 +106,7 @@
 #include "misc.h"
 #include "mixfile.h"
 #include "hudmod.h"
+#include "modinstall.h"
 #include "mods.h"
 #include "movie.h"
 #include "msgloop.h"
@@ -178,6 +179,7 @@
 #include "wwmouse.h"
 #include "zbuffer.h"
 
+#include <algorithm>
 #include <cfloat>
 #include <lzo/lzoconf.h>
 #include <shellapi.h>
@@ -594,6 +596,10 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		CDFileClass *cfile = new CDFileClass(DeploymentConfig.SettingsFile.c_str());
 		ConfigINI.Load(*cfile, false);
 		Init_Mods(ConfigINI.Get_String("Options", "Mods", DeploymentConfig.Mods.c_str()).c_str());
+		// A mod with no Type in its mod.ini takes the kind the data files give it, which the campaign lists need.
+		if (std::any_of(Active_Mods().begin(), Active_Mods().end(), [](ModClass const & mod) { return(!mod.Declared); })) {
+			Apply_Mod_Kinds(Mod_Kinds());
+		}
 		Apply_Mod_Files(DeploymentConfig);
 		Hud_Mod_Load();
 		Startup_Mark("settings and mods");

@@ -76,6 +76,15 @@ class CampaignClass : public AbstractTypeClass
 		 */
 		int RequiredAddon;
 
+		// The folder of the mission pack that listed the campaign, ending in a separator, or empty for a campaign of the main game.
+		// The pack's own battle file named the campaign, so its map and files are read from the pack. Like ScenarioArchive it is
+		// read from the files each time, so it is not serialized.
+		std::string Pack;
+
+		// The name of the campaign's section in its battle file. Empty when it is the campaign's own name, which a mission
+		// pack's campaign is not: it is named with the pack's number, so two packs may use one section name.
+		std::string Section;
+
 		// Set for a campaign kept for testing, which the mission selection list leaves out. It
 		// affects only that list, so it is neither saved nor part of the sync check.
 		bool DebugOnly;
@@ -85,6 +94,16 @@ class CampaignClass : public AbstractTypeClass
 		std::string Summary;
 };
 
-void Read_Battle_INI(CCINIClass const & ini);
+// Reads the campaigns a battle file lists. A pack's battle file gives the pack's folder, which keeps its campaigns apart from
+// the main game's and from other packs' that use the same section names.
+void Read_Battle_INI(CCINIClass const & ini, std::string const & pack = std::string());
+
+// Makes the files the campaign opens come from its mission pack first and leaves other packs out of the search; a campaign of
+// the main game, or none, gets the main game's files (see Use_Campaign_Files in mods.h). Does nothing while no pack is active.
+void Use_Campaign_Files_Of(int campaign);
+
+// The key the record of won missions keeps a campaign's mission under: the map file name for the main game, and the pack's
+// folder name before it ("folder/map.map") for a mission pack, so two packs' maps of one name do not share a win.
+std::string Campaign_Progress_Key(int campaign, std::string const & map);
 bool Scenario_Is_From_RA2(void);
 CampaignType Campaign_Next_RA2_Mission(void);

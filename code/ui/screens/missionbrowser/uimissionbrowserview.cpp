@@ -48,6 +48,10 @@ class UIMissionBrowserViewClass : public UIRmlViewClass
 			Model.DirtyVariable("wonmedal");
 			Model.DirtyVariable("playable");
 			Model.DirtyVariable("haspreview");
+			Model.DirtyVariable("custom");
+			Model.DirtyVariable("empty");
+			Model.DirtyVariable("emptynote");
+			Model.DirtyVariable("hasmission");
 			Show_Surface("preview", Shown, Data.State.Preview);
 		}
 
@@ -88,7 +92,11 @@ class UIMissionBrowserViewClass : public UIRmlViewClass
 				&& model.Bind("won", &state.Won)
 				&& model.Bind("wonmedal", &state.WonMedal)
 				&& model.Bind("playable", &state.Playable)
-				&& model.Bind("haspreview", &state.HasPreview));
+				&& model.Bind("haspreview", &state.HasPreview)
+				&& model.Bind("custom", &state.Custom)
+				&& model.Bind("empty", &state.Empty)
+				&& model.Bind("emptynote", &state.EmptyNote)
+				&& model.Bind("hasmission", &state.HasMission));
 		}
 
 	private:

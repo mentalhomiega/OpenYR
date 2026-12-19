@@ -448,6 +448,7 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 	}
 
 	Scen->Campaign = campaign;
+	Use_Campaign_Files_Of(campaign);
 	UI_Stats_Match_Started();
 
 	DebugString("\n----- Starting scnenario: %s -----\n", name);
@@ -1474,7 +1475,7 @@ void Do_Win(void)
 	}
 
 	if (!Session.Play && Scen->Campaign != CAMPAIGN_NONE) {
-		UI_Mission_Won(Scen->ScenarioName, (int)Scen->Difficulty);
+		UI_Mission_Won(Campaign_Progress_Key(Scen->Campaign, Scen->ScenarioName).c_str(), (int)Scen->Difficulty);
 	}
 
 	Play_Movie(Scen->WinMovie);

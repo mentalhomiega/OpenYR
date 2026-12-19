@@ -271,6 +271,8 @@ Copy the form below once for your details, and the issue block once per problem.
   - **Mission list:** a won mission has a star: bronze for Easy, silver for Normal and gold for Hard, with the
     difficulty's name at the end of the row. Winning it again on an easier difficulty keeps the better star. Missions
     you won in an earlier build have an outlined star and read "Won".
+  - **Mission packs:** the mission list has a Campaign and a Custom side. Custom lists the missions of every mission
+    pack that is on, under headings with the pack's name; two packs can use the same map file names.
   - **Statistics:** the main menu has a Statistics page, for this PC only, that shows games, wins and time for
     skirmish, LAN and online games and campaign missions, your favourite country, your best score, what you
     destroyed and lost, and your last ten matches. A mod has its own figures. A match counts when it finishes or

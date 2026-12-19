@@ -59,6 +59,8 @@ The saved order is the total conversion, its mission packs, its submods, then th
 
 - When a total conversion, submod or mission pack is installed the list is a tree. Yuri's Revenge and each total conversion have a round button, and choosing one turns the other total conversions off with their submods and mission packs. Submods and mission packs have check boxes and stand under their game; turning one on chooses its game, and a mod whose game is not installed cannot be turned on. Ordinary mods are listed last under *Other mods*. Every row says its kind in words.
 - Tick a mod, or select it and choose **Turn On**, to add it to the end of the list. Untick it, or choose **Turn Off**, to take it out.
+- A mission pack that names a rules file says *Changes rules* on its row while it is on. The game reads the rules once, so such a pack changes the rules of every mission, the game's and the other packs'.
+- The mission list has a *Campaign* and a *Custom* side. *Custom* lists the missions of every mission pack that is on, and says "No mission packs" when none is.
 - **Move Up** and **Move Down** move the selected mod among the mods of its kind: the submods of one game, its mission packs, or the ordinary mods.
 - A `Mods=` list that breaks these rules is shown as it is, with a note on the row, and is rewritten only when you change something. The game itself reads whatever the list says.
 - Until OK is pressed, the status line says that the list has changed and takes effect when the game starts again.

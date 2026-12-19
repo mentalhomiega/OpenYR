@@ -21,13 +21,15 @@
 	<div id="columns">
 		<div id="list-column" class="frame">
 			<span class="caption" id="list-caption">Missions</span>
+			<div id="sides"><button id="side-campaign" class="segment" data-class-selected="!custom" tip="The missions of the game" data-event-click="queue('side', 0)">Campaign</button><button id="side-custom" class="segment" data-class-selected="custom" tip="The missions of the mission packs that are on" data-event-click="queue('side', 1)">Custom</button></div>
 			<div id="missions" class="list default-list"><div class="rows">
 				<div class="item" data-for="row : rows" data-class-header="row.header" data-class-collapsed="row.collapsed" data-class-padding="row.index < 0" data-class-selected="row.selected" data-class-disabled="row.disabled" data-event-click="queue('rowclick', it_index)" data-event-dblclick="queue('rowplay', it_index)"><span class="medal" data-if="!row.header" data-class-outline="row.medal == 1" data-class-bronze="row.medal == 2" data-class-silver="row.medal == 3" data-class-gold="row.medal == 4"/><span class="name">{{row.text}}</span><span class="status" data-if="row.status != ''">{{row.status}}</span></div>
 			</div></div>
+			<div id="empty" data-if="empty != ''"><span id="empty-title">{{empty}}</span><span id="empty-note" data-if="emptynote != ''">{{emptynote}}</span></div>
 		</div>
 		<div id="info-column">
 			<div id="top">
-				<div id="map" class="frame"><surface id="preview"/><span id="map-empty" data-if="!haspreview">No picture for this mission.</span></div>
+				<div id="map" class="frame"><surface id="preview"/><span id="map-empty" data-if="!haspreview && hasmission">No picture for this mission.</span></div>
 				<div id="summary">
 					<span class="caption" id="subtitle">{{subtitle}}</span>
 					<span class="caption" id="title">{{title}}</span>

@@ -93,6 +93,7 @@
 #include "loadprogress.h"
 #include "light.h"
 #include "logic.h"
+#include "campaign.h"
 #include "mods.h"
 #include "overlay.h"
 #include "overtype.h"
@@ -652,6 +653,7 @@ static bool Get_All(SaveStreamClass & stream, bool save_net)
 	Clear_Scenario();
 	Referrers_Are_Loading();
 	Scen->Load(stream);
+	Use_Campaign_Files_Of(Scen->Campaign);
 
 	// Building the objects for the load draws from the generator and takes identifiers from
 	// the scenario's counter, so both are put back as the save holds them once every object is

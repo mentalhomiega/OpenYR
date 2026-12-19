@@ -1,0 +1,29 @@
+; Starts, restarts, saves, loads and wins Gamma 01: Last Light from the mission browser's Custom side, with three made-up mission packs on
+; (Alpha, Beta and Gamma, whose first maps share the file name MISSION01.MAP). The pack's own map must open each time:
+; the number of objects on the map (technos 2 for Alpha 01, 4 for Beta 01, 6 for Gamma 01) comes from this pack's map, at the start, after the restart and after the load. The win is
+; recorded under the pack's name before the map: "Mission progress: PackC/MISSION01.MAP won on level 1" (Normal),
+; and the other packs' maps are not shown as won. Debug mode gives the Win Mission command.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent125/tests/autotest/mission-packs-play-gamma.txt -Build agent125 -Menus -MenuStyle Modern -Settings "[Options]`r`nDebugMode=yes" -Mods "src-agent125/tests/autotest/mission-packs/PackA,src-agent125/tests/autotest/mission-packs/PackB,src-agent125/tests/autotest/mission-packs/PackC" -Width 1280 -Height 720 -Seconds 120 -Uncapped -Filter "AUTOTEST   census frame|AUTOTEST game over|AUTOTEST ui problems|Mission progress|LOADING GAME|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui press New Campaign
+ui waitfor missions
+ui wait 1500
+ui press Custom
+ui wait 800
+ui choose Gamma 01: Last Light
+ui wait 500
+ui press Play
+ui briefing
+ui problems
+0 continuewin
+60 census
+100 restart
+300 census
+350 command QuickSave
+400 command QuickLoad
+450 census
+500 command DebugWinMission
+1500 quit

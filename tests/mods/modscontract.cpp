@@ -765,6 +765,15 @@ void Test_Kind_Broken_Lists(void)
 	Check(choice.Rule_Note(Id_Of(choice, "PP")) == "Two main games" && choice.Rule_Note(Id_Of(choice, "MO")) == "Two main games", "two main games are both noted");
 	Check(choice.Rule_Note(Id_Of(choice, "YRPack")) == "Yuri's Revenge only" && choice.Rule_Note(Id_Of(choice, "Tech")).empty(), "a pack for Yuri's Revenge with a total conversion on is noted, an ordinary mod is not");
 
+	// A mission pack that names a rules file says so while it is on; an ordinary mod that does is not noted.
+	ModChoiceType rules_pack = Kind_Mod("RulesPack", ModKindType::MISSIONS, "MO");
+	rules_pack.ChangesRules = true;
+	ModChoiceType rules_tech = Kind_Mod("RulesTech");
+	rules_tech.ChangesRules = true;
+	ModChoiceClass rules = Kind_Choice({mo, rules_pack, rules_tech, pack1}, {mo, rules_pack, rules_tech, pack1});
+	Check(rules.Rule_Note(Id_Of(rules, "RulesPack")) == "Changes rules" && rules.Rule_Note(Id_Of(rules, "Pack1")).empty()
+		&& rules.Rule_Note(Id_Of(rules, "RulesTech")).empty(), "an active mission pack that changes the rules says so");
+
 	Check(choice.Toggle(Id_Of(choice, "Tech")) && choice.List() == "MO,PP,YRPack,Gedo", "the first change rewrites the list in the rules' order");
 
 	ModChoiceClass missing = Kind_Choice({gedo, tech}, {gedo, tech});

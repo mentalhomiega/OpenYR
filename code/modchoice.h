@@ -90,6 +90,10 @@ struct ModChoiceType
 	std::string For;
 	bool Declared = false;
 
+	// Whether the mod's mod.ini names a rules file. The rules are read once for every active mod, so a mission pack that does
+	// changes the rules of the game's missions and of the other packs' as well.
+	bool ChangesRules = false;
+
 	// Set by ModChoiceClass: a number naming the mod while the choice lasts, whether Mods=
 	// lists it, and whether -MOD= names it.
 	int Id = 0;
@@ -164,6 +168,7 @@ class ModChoiceClass
 		// Why a mod that is on breaks the rules (two main games, a submod or mission pack without its game, one read
 		// before its game), or empty. A list that breaks them is kept as it is until the player changes something.
 		std::string Rule_Note(int id) const;
+		std::string Rule_Problem(int id) const;
 
 		// Takes in the folders found since: a new one joins as a mod that is off, and a known one takes the name,
 		// description and existence given. The list and its order stay as the player has them.

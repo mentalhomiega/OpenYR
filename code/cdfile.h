@@ -33,6 +33,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 #include "bfiofile.h"
 
@@ -75,6 +76,9 @@ class CDFileClass : public BufferIOFileClass
 		static char const * Search_Path(int index);
 
 		static void Add_Priority_Drive(char const * path);
+		// The priority directories in the order they are searched, and a replacement list in that order.
+		static std::vector<std::string> Priority_Drives(void);
+		static void Set_Priority_Drives(std::vector<std::string> const & paths);
 		static char const * Priority_Path(int index);
 
 		static void Set_User_Path(char const * path);

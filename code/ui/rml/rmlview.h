@@ -110,6 +110,7 @@ class UIRmlViewClass : public Rml::EventListener, public UIViewClass
 		// The entry of ViewBar for the tab, or nullptr when the bar does not offer it.
 		UISettingsTabEntry const * Bar_Entry(int tab) const;
 		bool Step_Tab(Rml::Event & event, int key);
+		bool Step_Segment(Rml::Event & event, int key);
 		void Place_Wallpaper(void);
 		void Size_Grips(void);
 		static void Show_Row(Rml::Element * list, Rml::Element * row);

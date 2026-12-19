@@ -14,6 +14,7 @@
 #include "ui/screens/missionbrowser/uimissionbrowser.h"
 
 #include <cstdio>
+#include <initializer_list>
 #include <string>
 
 namespace {
@@ -353,11 +354,150 @@ void Test_Rows_Ignore_Stale_Indexes(void)
 	Check(presenter.State.Selected == -1 && service.Shows == 0, "a row index outside the list changes nothing");
 }
 
+
+UIBrowserMission Pack_Mission(char const * key, char const * map, char const * pack, int campaign)
+{
+	UIBrowserMission mission = Make_Mission(key, map, UI_BROWSER_OTHER, true, campaign);
+	mission.Pack = pack;
+	return(mission);
+}
+
+
+MissionListType Pack_List(std::initializer_list<char const *> headings, char const * map, char const * title)
+{
+	MissionListType list;
+	for (char const * heading : headings) {
+		list.Headings.push_back(heading);
+	}
+	MissionListMissionType entry;
+	entry.Scenario = map;
+	entry.Title = title;
+	list.Missions.push_back(entry);
+	return(list);
+}
+
+
+// Two packs that each have a mission1.map and a heading "Part 1", and a missing list for the third.
+void Test_Packs_Keep_Their_Own_Missions(void)
+{
+	UIMissionBrowserState state;
+	state.Missions = {
+		Pack_Mission("1.M1", "MISSION1.MAP", "A/", 10),
+		Pack_Mission("2.M1", "MISSION1.MAP", "B/", 11),
+		Pack_Mission("2.M2", "MISSION2.MAP", "B/", 12),
+		Pack_Mission("3.M1", "MISSION1.MAP", "C/", 13),
+	};
+
+	MissionListType const list_a = UI_Mission_Browser_Name_Pack_List(Pack_List({"Part 1", "Part 2"}, "mission1.map", "A one"), "Alpha");
+	Check(list_a.Headings.size() == 2 && list_a.Headings[0] == "Alpha: Part 1" && list_a.Headings[1] == "Alpha: Part 2",
+		"a list with two headings carries the pack's name before each");
+	Check(UI_Mission_Browser_Apply_List(state, list_a, "A/") == 1, "a pack's list places its own mission");
+
+	MissionListType const list_b = UI_Mission_Browser_Name_Pack_List(Pack_List({"Part 1", "Part 2"}, "mission1.map", "B one"), "Beta");
+	Check(UI_Mission_Browser_Apply_List(state, list_b, "B/") == 1, "a second pack's list places its mission of the same map name");
+
+	int a = -1;
+	int b = -1;
+	for (int index = 0; index < (int)state.Missions.size(); index++) {
+		if (state.Missions[index].Key == "1.M1") a = index;
+		if (state.Missions[index].Key == "2.M1") b = index;
+	}
+	Check(a >= 0 && state.Missions[a].Title == "A one" && state.Missions[b].Title == "B one",
+		"two packs' maps of one name each take their own pack's title");
+	Check(state.ListHeadings.size() == 4 && state.ListHeadings[2] == "Beta: Part 1",
+		"the same heading in two packs makes two headings, each with its pack's name");
+
+	UI_Mission_Browser_Place_Rest(state, "B/", "Beta");
+	UI_Mission_Browser_Place_Rest(state, "C/", "Gamma");
+	int placed_c = -1;
+	int placed_b2 = -1;
+	for (UIBrowserMission const & mission : state.Missions) {
+		if (mission.Key == "3.M1") placed_c = mission.ListGroup;
+		if (mission.Key == "2.M2") placed_b2 = mission.ListGroup;
+	}
+	Check(placed_c >= 0 && state.ListHeadings[placed_c] == "Gamma", "a pack with no list is under a heading of its name");
+	Check(placed_b2 >= 0 && state.ListHeadings[placed_b2] == "Beta", "a pack's mission its list leaves out is under a heading of its name");
+
+	MissionListType one = UI_Mission_Browser_Name_Pack_List(Pack_List({"Only"}, "m.map", "t"), "Delta");
+	Check(one.Headings.size() == 1 && one.Headings[0] == "Delta", "a list with one heading takes the pack's name alone");
+	MissionListType none = UI_Mission_Browser_Name_Pack_List(MissionListType(), "Delta");
+	Check(none.Headings.size() == 1 && none.Headings[0] == "Delta", "a list with no heading takes the pack's name alone");
+
+	MissionListType hostile = UI_Mission_Browser_Name_Pack_List(Pack_List({"<b>x</b>", "{{y}}"}, "m.map", "t"), "[[TXT_X]]");
+	Check(hostile.Headings[0] == "[[TXT_X]]: <b>x</b>", "a heading's text is kept as it is and never read as markup");
+}
+
+
+UIMissionBrowserState Two_Sided_State(void)
+{
+	UIMissionBrowserState state = Sample_State();
+	state.Missions.pop_back();
+	state.Other.Missions = {Pack_Mission("1.M1", "MISSION1.MAP", "A/", 10), Pack_Mission("1.M2", "MISSION2.MAP", "A/", 11)};
+	state.Other.Selected = 1;
+	state.Other.Empty = "No mission packs";
+	state.Other.EmptyNote = "Turn one on in Options, Mods.";
+	state.Empty = "No missions";
+	UI_Mission_Browser_Build_Groups(state);
+	UI_Mission_Browser_Layout(state);
+	return(state);
+}
+
+
+void Test_Two_Sides(void)
+{
+	FakeServiceClass service;
+	UIMissionBrowserState state = Two_Sided_State();
+	state.Selected = 1;
+	UIMissionBrowserPresenterClass presenter(service, state);
+	Check(!presenter.State.Custom && presenter.State.Selected == 1, "the Campaign side opens with its selection");
+
+	presenter.Execute(UIIntent{"side", 1, std::string()});
+	Check(presenter.State.Custom && presenter.State.Missions.size() == 2 && presenter.State.Selected == 1,
+		"the toggle shows the Custom side with its own selection");
+	Check(presenter.State.Title == "Title of 1.M2" && presenter.State.HasMission, "the briefing follows the Custom side's mission");
+
+	presenter.Execute(UIIntent{"rowclick", 1, std::string()});
+	presenter.Execute(UIIntent{"side", 0, std::string()});
+	Check(!presenter.State.Custom && presenter.State.Selected == 1 && presenter.State.Title == "Title of YR_SOV01",
+		"going back restores the Campaign side's own selection");
+	presenter.Execute(UIIntent{"side", 1, std::string()});
+	Check(presenter.State.Selected != 1 || presenter.State.Title == "Title of 1.M2", "the Custom side keeps the mission picked there");
+	presenter.Execute(UIIntent{"side", 1, std::string()});
+	Check(presenter.State.Custom, "pressing the side already on show changes nothing");
+
+	presenter.Execute(UIIntent{"ok", 0, std::string()});
+	Check(presenter.Picked.has_value() && (*presenter.Picked == 10 || *presenter.Picked == 11), "Play starts the Custom side's mission");
+}
+
+
+void Test_Empty_Custom_Side(void)
+{
+	FakeServiceClass service;
+	UIMissionBrowserState state = Sample_State();
+	state.Missions.pop_back();
+	state.Selected = 0;
+	state.Other.Empty = "No mission packs";
+	state.Other.EmptyNote = "Turn one on in Options, Mods.";
+	UIMissionBrowserPresenterClass presenter(service, state);
+
+	presenter.Execute(UIIntent{"side", 1, std::string()});
+	Check(presenter.State.Custom && presenter.State.Rows.empty() && presenter.State.Empty == "No mission packs"
+		&& presenter.State.EmptyNote == "Turn one on in Options, Mods.", "an empty Custom side says so in words");
+	Check(!presenter.State.Playable && !presenter.State.HasMission, "Play is off on an empty side");
+	presenter.Execute(UIIntent{"ok", 0, std::string()});
+	Check(!presenter.Picked.has_value(), "Play does nothing on an empty side");
+	presenter.Execute(UIIntent{"side", 0, std::string()});
+	Check(!presenter.State.Custom && presenter.State.Playable, "the Campaign side comes back playable");
+}
+
 }
 
 
 int main(void)
 {
+	Test_Packs_Keep_Their_Own_Missions();
+	Test_Two_Sides();
+	Test_Empty_Custom_Side();
 	Test_Scenario_Prefix();
 	Test_Mission_File();
 	Test_Groups_And_Rows();

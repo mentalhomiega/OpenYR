@@ -258,6 +258,7 @@
 #include "scrnsel.hh"
 
 #include <algorithm>
+#include <filesystem>
 #include <map>
 #include <memory>
 #include <conio.h>
@@ -265,6 +266,7 @@
 #include <dos.h>
 #include <set>
 #include <string>
+#include <system_error>
 #include <unordered_set>
 #include <vector>
 
@@ -686,7 +688,16 @@ void Init_Campaigns(void)
 {
 	bool found = false;
 
+	std::vector<ModClass> const packs = Active_Mission_Packs();
+
 	for (std::string const & name : Search_Files("BATTLE*.INI")) {
+		// A battle file a mission pack holds in its folder is the pack's, which it is read as below.
+		if (std::any_of(packs.begin(), packs.end(), [&name](ModClass const & pack) {
+				std::error_code error;
+				return(std::filesystem::is_regular_file(std::filesystem::path(pack.Folder + name), error));
+			})) {
+			continue;
+		}
 		CCFileClass file(name.c_str());
 		CCINIClass * ini = new CCINIClass;
 		ini->Load(file, false);
@@ -719,6 +730,22 @@ void Init_Campaigns(void)
 			Read_Battle_INI(*ini);
 			delete ini;
 		}
+	}
+
+	// Each mission pack's campaigns come from the pack's own battle file, opened by its full path.
+	for (ModClass const & pack : packs) {
+		if (pack.BattleFile.empty()) {
+			continue;
+		}
+		RawFileClass pack_file(pack.BattleFile.c_str());
+		if (!pack_file.Is_Available()) {
+			DebugString("[Mods] %s: battle file %s not found.\n", pack.Name.c_str(), pack.BattleFile.c_str());
+			continue;
+		}
+		CCINIClass ini;
+		ini.Load(pack_file, false);
+		Read_Battle_INI(ini, pack.Folder);
+		DebugString("[Mods] %s: campaigns read from %s.\n", pack.Name.c_str(), pack.BattleFile.c_str());
 	}
 }
 
@@ -809,7 +836,7 @@ bool Campaign_Is_Offered(CampaignClass * campaign)
 {
 	// A mod's epilogue is watched from the Movies list, so no campaign list offers it as a mission.
 	return(campaign != NULL && Campaign_Available(campaign) && Campaign_Is_Mission_File(campaign->ScenarioName)
-		&& !Mission_Is_Epilogue(campaign->ScenarioName));
+		&& !Mission_Is_Epilogue(campaign->ScenarioName, campaign->Pack));
 }
 
 
