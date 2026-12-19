@@ -129,6 +129,7 @@ class UIScoreViewClass : public UIRmlViewClass
 				&& model.Bind("headbuilt", &state.BuiltHeading)
 				&& model.Bind("headscore", &state.ScoreHeading)
 				&& model.Bind("continuecaption", &state.ContinueCaption)
+				&& model.Bind("watching", &state.Watching)
 				&& model.Bind("players", &state.Players));
 		}
 

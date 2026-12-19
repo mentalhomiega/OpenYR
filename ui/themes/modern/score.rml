@@ -33,6 +33,7 @@
 
 	<div id="actions">
 		<button id="report" class="big" data-event-click="queue('report')">Report a Problem</button>
+		<span id="watching">{{watching}}</span>
 		<button id="continue" class="big primary" data-event-click="queue('continue')">{{continuecaption}}</button>
 	</div>
 </body>

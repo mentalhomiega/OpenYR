@@ -1,8 +1,9 @@
-; The person picks Spectator in the skirmish lobby and watches four computer players fight on XMP29U2.MAP. The match must run past the first
-; two defeats (a match with no person playing used to end at the first one) and end when one computer player is left: the Russians.
-; Expected: no "game over" before frame 1200; "AUTOTEST game over" after Confederation falls at frame 1200; the houses line at frame 300 shows the
-; person's house as an observer with no start and four computer houses.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/skirmish-spectator-win.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Settings "[Skirmish]`nMap=XMP29U2.MAP" -Filter "AUTOTEST (game over|houses|startcheck|text|seat)|MPlayer_Defeated|Exception"
+; The person picks Spectator in the skirmish lobby and watches four computer players on an eight-start map. The row takes no start, colour or team and the match
+; starts with the person's house as an observer. The match runs past the first defeat (a match with no person playing used to end there)
+; and ends when one computer player is left.
+; Expected: the person's colour button reads Spectator and the start and team boxes are disabled; at frame 300 the person's house has no units and no start; the match is still running after Alliance (frame 400) and Russians (frame 600)
+; fall; it ends after YuriCountry falls at frame 900, with British the last side left. The person's loss carries on to the score screen (continuelose), which reads "Match over", lists no row for the person and names the person on its Watching line (the picture is score.tga). The run ends at -Seconds.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/skirmish-spectator-win.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 100 -Settings "[Skirmish]`nMap=XMP22S8.MAP" -Filter "AUTOTEST (game over|score|text|disabled)|Exception"
 ui waitfor backdrop
 ui waitbutton Single Player 60
 ui press Single Player
@@ -10,20 +11,28 @@ ui waitbutton Skirmish 60
 ui press Skirmish
 ui waitfor ok 60
 ui wait 1500
-ui set side0 10
-ui set kind1 4
-ui set kind2 4
-ui set kind3 4
-ui set kind4 4
-ui set side1 6
-ui set side2 7
-ui set side3 8
-ui set side4 9
+ui set kind1 3
+ui set kind2 3
+ui set kind3 3
+ui set kind4 3
+ui set kind5 0
+ui set kind6 0
+ui set kind7 0
+ui wait 500
+ui click side0
+ui wait 600
+ui choose side0|Spectator
 ui wait 1500
+ui text #swatch0
+ui disabled swatch0
+ui disabled start0
+ui disabled team0
+ui disabled side1
 ui shot skirmish-spectator
 ui click ok
+0 continuelose
 300 houses
-600 killhouse Africans 0
-900 killhouse Arabs 0
-1200 killhouse Confederation 0
-2400 quit
+400 killhouse Alliance 0
+600 killhouse Russians 0
+800 houses
+900 killhouse YuriCountry 0

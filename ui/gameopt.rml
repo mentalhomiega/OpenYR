@@ -27,6 +27,8 @@
 	<div id="players" data-if="!solo">
 		<p class="heading">Players</p>
 		<div class="player" data-for="player : players"><span class="chip" data-attr-style="player.chip"></span><span class="name">{{player.name}}</span><span class="status">{{player.status}}</span></div>
+		<p class="heading" data-if="watchers.size > 0">Watching</p>
+		<div class="player" data-for="player : watchers"><span class="chip" data-attr-style="player.chip"></span><span class="name">{{player.name}}</span><span class="status">{{player.status}}</span></div>
 	</div>
 
 	<div id="timing" class="group" data-if="internet">
