@@ -1,5 +1,6 @@
 ; The guest half of cncnet-force-start-host.txt; see that file for how to run both. The guest joins and never presses Accept, so the host
 ; has to force the start. After the match it reads the room's chat for the line that says the host started without it.
+; Manual: needs the local stand-ins and a second copy of the game.
 ui waitfor backdrop
 ui wait 2000
 ui press Multiplayer

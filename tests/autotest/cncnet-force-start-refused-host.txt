@@ -3,6 +3,7 @@
 ; HostMap=Possible.yrm in the host's settings and a copy of build/agent7-autotest-user/Possible.yrm in the host's user folder only; the
 ; guest script is cncnet-force-start-guest.txt without its Accept (it has none), so the guest runs unchanged.
 ; Expected: "#startnote" gives the guest's missing map as the reason, "#go" stays disabled, pressing it opens no question.
+; Manual: needs the local stand-ins and a second copy of the game.
 ui waitfor backdrop
 ui wait 2000
 ui press Multiplayer
