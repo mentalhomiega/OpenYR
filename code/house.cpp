@@ -4385,7 +4385,15 @@ void HouseClass::MPlayer_Defeated(char const * reason)
 	**	hostile pair the survivors count as one side (num_alive is 1 above), and with no person
 	**	alive the first defeat ends the match, watchers and computer players alone included.
 	*/
-	bool game_over = (num_alive == 1 || num_humans == 0);
+	// A match whose only people are spectators is the computer players' own, so it runs until one side is left.
+	bool watched = false;
+	bool played = false;
+	for (i = 0; i < Houses.Count(); i++) {
+		if (Houses[i] != NULL && Houses[i]->IsHuman) {
+			(Houses[i]->IsObserver ? watched : played) = true;
+		}
+	}
+	bool game_over = (num_alive == 1 || (num_humans == 0 && !(watched && !played)));
 	if (game_over) {
 		IsToDie = false;
 

@@ -20,6 +20,8 @@
 #include "_map.h"
 #include "_rand.h"
 #include "_rules.h"
+#include "_deploymentconfig.h"
+#include "deploymentconfig.h"
 #include "_timer.h"
 #include "addon.h"
 #include "autotest.h"
@@ -51,6 +53,7 @@
 #include "scenario.h"
 #include "sdl/sdlwindow.h"
 #include "sendfile.h"
+#include "spectators.h"
 #include "stimer.h"
 #include "timer.h"
 #include "ui/screens/msgbox/uimsgbox.h"
@@ -341,6 +344,80 @@ void Net2Request_House_And_Color(int house, int color, unsigned int custom)
 // in NET_GO; a guest keeps what NET_GO carried. Every lobby that opens starts from the defaults.
 static NetTiming::HostNetworkOptions Lan_Network_Options;
 
+// Whether people may join the match to watch: the host's choice, with a mod's [Lobby] Spectators key over it. A guest
+// keeps what the host last sent.
+static bool Lan_Spectators_Host = true;
+static bool Lan_Spectators_Guest = true;
+
+
+bool Net2Spectators_Allowed(void)
+{
+	return(Net2LobbyPhase == NET2_LOBBY_GUEST ? Lan_Spectators_Guest : Spectators_Allowed(DeploymentConfig.LobbySpectators, Lan_Spectators_Host));
+}
+
+
+void Net2Take_Spectators(bool allowed)
+{
+	Lan_Spectators_Guest = allowed;
+}
+
+
+int Net2Playing_Count(void)
+{
+	int count = 0;
+	for (int index = 0; index < Session.Players.Count(); index++) {
+		count += !Session.Players[index]->Player.IsObserver;
+	}
+	return(count);
+}
+
+
+bool Net2Is_Watching(int index)
+{
+	return(index >= 0 && index < Session.Players.Count() && Session.Players[index]->Player.IsObserver);
+}
+
+
+/// <summary>
+/// Whether the host's roster has a place for the person at index to play: the map's seats less the other players.
+/// </summary>
+static bool Net2_Seat_Free_For(int index)
+{
+	int others = 0;
+	for (int each = 0; each < Session.Players.Count(); each++) {
+		others += each != index && !Session.Players[each]->Player.IsObserver;
+	}
+	int const waypoints = RandomMapWaypointCount(Session.Options.ScenarioIndex);
+	return(Seat_Free(others + Session.Options.AIPlayers, Seat_Counts(waypoints, Session.ExtraSeats, Session.MaxPlayers, others, false).Total));
+}
+
+
+/// <summary>
+/// Sets whether the person at index watches, as the host decides it, and returns whether the row changed. Watching needs
+/// spectators on, and playing again needs a free seat.
+/// </summary>
+static bool Net2_Host_Set_Watching(int index, bool watching)
+{
+	if (index < 0 || index >= Session.Players.Count() || Net2GameStarted == 1) {
+		return(false);
+	}
+	NodeNameType * who = Session.Players[index];
+	if (who->Player.IsObserver == watching) {
+		return(false);
+	}
+	if (watching ? !Net2Spectators_Allowed() : !Net2_Seat_Free_For(index)) {
+		return(false);
+	}
+	who->Player.IsObserver = watching;
+	return(true);
+}
+
+
+bool Net2_Host_Watch(bool watching)
+{
+	return(Net2LobbyPhase == NET2_LOBBY_HOST && (Net2Is_Watching(0) == watching || Net2_Host_Set_Watching(0, watching)));
+}
+
 
 /// <summary>
 /// Puts the LAN game's network choices into the session, after PregameSetup has reset the protocol.
@@ -376,6 +453,21 @@ void Net2Send_Chat(char const * text)
 {
 	// The host's network commands set the match's timing and are not sent as chat.
 	if (Net2LobbyPhase == NET2_LOBBY_HOST && text != NULL && text[0] == '/') {
+		SpectatorCommandType const watch = Spectator_Command(text, Lan_Spectators_Host);
+		if (watch.Recognised) {
+			if (DeploymentConfig.LobbySpectators.has_value()) {
+				PMessagePrintf(ColorSystem, "This mod sets spectators %s.", *DeploymentConfig.LobbySpectators ? "on" : "off");
+			} else {
+				PMessagePrintf(ColorSystem, "%s", watch.Message.c_str());
+				if (watch.Changed && !Lan_Spectators_Host) {
+					for (int index = 0; index < Session.Players.Count(); index++) {
+						Session.Players[index]->Player.IsObserver = false;
+					}
+				}
+				PumpGameopts(1, 0);
+			}
+			return;
+		}
 		NetTiming::HostCommandResult const result = NetTiming::Apply_Host_Command(text, Lan_Network_Options);
 		if (result.Recognised) {
 			PMessagePrintf(ColorSystem, "%s", result.Message.c_str());
@@ -602,7 +694,11 @@ bool Net2Can_Start(bool allow_unaccepted)
 	}
 
 	bool ok = true;
-	if (Session.Players.Count() == 1 && Session.Options.AIPlayers == 0) {
+	int const playing = Net2Playing_Count();
+	if (playing < Session.Players.Count() && !Sides_Problem(playing + Session.Options.AIPlayers, Session.Players.Count() - playing).empty()) {
+		PMessagePrintf(-1, "%s", Sides_Problem(playing + Session.Options.AIPlayers, Session.Players.Count() - playing).c_str());
+		ok = false;
+	} else if (Session.Players.Count() == 1 && Session.Options.AIPlayers == 0) {
 		PMessagePrintf(-1, Fetch_String(TXT_ONLY_ONE));
 		ok = false;
 	} else {
@@ -616,8 +712,8 @@ bool Net2Can_Start(bool allow_unaccepted)
 	}
 
 	int const waypoints = RandomMapWaypointCount(Session.Options.ScenarioIndex);
-	int const seats = Seat_Counts(waypoints, Session.ExtraSeats, Session.MaxPlayers, Session.Players.Count(), false).Total;
-	if (seats < Session.Players.Count() + Session.Options.AIPlayers) {
+	int const seats = Seat_Counts(waypoints, Session.ExtraSeats, Session.MaxPlayers, playing, false).Total;
+	if (seats < playing + Session.Options.AIPlayers) {
 		PMessagePrintf(-1, Fetch_String(TXT_SCENARIO_TOO_SMALL));
 		ok = false;
 	}
@@ -748,6 +844,8 @@ void Net2_Show_Lobby(Net2LobbyPhaseType phase)
 	Net2_Clear_Chat_Log();
 	if (phase == NET2_LOBBY_HOST || phase == NET2_LOBBY_GUEST) {
 		Lan_Network_Options = NetTiming::HostNetworkOptions();
+		Lan_Spectators_Host = true;
+		Lan_Spectators_Guest = true;
 	}
 
 	Net2LobbyPhase = phase;
@@ -894,8 +992,8 @@ void Net2EncodeGameopt(char *out, int size)
 	for (int i = 0; i < Session.Players.Count(); i++) {
 		char colortext[32];
 		Player_Color_Text(colortext, sizeof(colortext), Session.Players[i]->Player.Color, Session.Players[i]->Player.CustomColor);
-		int written = snprintf(out + length, size - length, "%s,%d,%s,", Session.Players[i]->Name, Session.Players[i]->Player.House,
-				colortext);
+		int written = snprintf(out + length, size - length, "%s,%d,%s,", Session.Players[i]->Name,
+				Session.Players[i]->Player.IsObserver ? LOBBY_SPECTATOR_SIDE : Session.Players[i]->Player.House, colortext);
 		if (written < 0 || written >= size - length) {
 			DebugString("Game options do not fit the packet for player %d\n", i);
 			out[length] = '\0';
@@ -986,18 +1084,23 @@ int Net2SetHouseAndColor(char *who, int house, int color, unsigned int custom)
 		}
 	}
 
+	bool const watching = house == LOBBY_SPECTATOR_SIDE;
 	if (offset != -1) {
-		if (Session.Players[offset]->Player.House != house) {
+		if (watching != Session.Players[offset]->Player.IsObserver || (!watching && Session.Players[offset]->Player.House != house)) {
 			retval = TRUE;
 		}
 
-		Session.Players[offset]->Player.House = house;
+		// A spectator keeps the country it had; the row names none.
+		Session.Players[offset]->Player.IsObserver = watching;
+		if (!watching) {
+			Session.Players[offset]->Player.House = house;
+		}
 		Session.Players[offset]->Player.Color = color;
 		Session.Players[offset]->Player.CustomColor = custom;
 		}
 
 	if (offset == 0) {
-		Session.Set_Local_Look(house, color, custom);
+		Session.Set_Local_Look(watching ? Session.House : house, color, custom);
 	}
 
 	return(retval);
@@ -2165,7 +2268,7 @@ static void Get_Join_Responses(void)
 			char * color_tok = strtok(NULL, ",");
 			int reqcolor = 0;
 			unsigned int reqcustom = 0;
-			bool const house_ok = house_tok == NULL || (atol(house_tok) >= 0 && atol(house_tok) < HouseTypes.Count());
+			bool const house_ok = house_tok == NULL || atol(house_tok) == LOBBY_SPECTATOR_SIDE || (atol(house_tok) >= 0 && atol(house_tok) < HouseTypes.Count());
 			bool const color_ok = color_tok == NULL || (Player_Color_Parse(color_tok, reqcolor, reqcustom) && reqcolor >= 0 && reqcolor < Lobby_Color_Count());
 			if (!house_ok || !color_ok) {
 				DebugString("Private game options dropped: house or color out of range\n");
@@ -2184,9 +2287,16 @@ static void Get_Join_Responses(void)
 						unsigned int newcustom = oldcustom;
 						int newhouse = 0;
 
-						if (house_tok) {
+						bool watch_changed = false;
+						if (house_tok && atol(house_tok) == LOBBY_SPECTATOR_SIDE) {
+							newhouse = oldhouse;
+							watch_changed = Net2_Host_Set_Watching(i, true);
+						} else if (house_tok) {
 							newhouse = atol(house_tok);
-							Session.Players[i]->Player.House = newhouse;
+							watch_changed = Net2_Host_Set_Watching(i, false);
+							if (!Session.Players[i]->Player.IsObserver) {
+								Session.Players[i]->Player.House = newhouse;
+							}
 						}
 
 						if (color_tok) {
@@ -2199,7 +2309,7 @@ static void Get_Join_Responses(void)
 							Session.Players[i]->Player.Color = newcolor;
 							Session.Players[i]->Player.CustomColor = newcustom;
 						}
-						if (oldcolor != newcolor || oldhouse != newhouse || oldcustom != newcustom) {
+						if (oldcolor != newcolor || oldhouse != newhouse || oldcustom != newcustom || watch_changed) {
 							PumpGameopts(true, 0);
 						}
 					}

@@ -319,6 +319,7 @@ void PumpGameopts(bool force, bool now)
 			Net2EncodeGameopt(buffer, sizeof(buffer));
 
 			SendPublicGameopts(buffer);
+			SendPublicGameopts(Net2Spectators_Allowed() ? "S1" : "S0");
 			Lan_Lobby_Send();
 		}
 	}
@@ -421,6 +422,12 @@ bool DecodePubGameopt(char * options, char * name)
 	if (token[0] == 'A') {
 		int status = atol(&token[1]);
 		Net2SetAccept(name, status);
+		free(string);
+		return(false);
+	}
+
+	if (token[0] == 'S') {
+		Net2Take_Spectators(atol(&token[1]) != 0);
 		free(string);
 		return(false);
 	}

@@ -29,6 +29,7 @@
 #include "netdlg.h"
 #include "netdlg2.h"
 #include "netshare.h"
+#include "spectators.h"
 #include "startspots.h"
 #include "options.h"
 #include "ui/uilobbyrows.h"
@@ -329,8 +330,12 @@ static int Map_Start_Count(void)
 static std::string Host_Start_Problem(std::string const & note, int starts, SeatCounts const & seats, bool & can_force)
 {
 	can_force = false;
-	int const people = Session.Players.Count();
+	int const people = Net2Playing_Count();
 	int const computers = Session.Options.AIPlayers;
+	int const watching = Session.Players.Count() - people;
+	if (watching > 0 && !Sides_Problem(people + computers, watching).empty()) {
+		return(Sides_Problem(people + computers, watching));
+	}
 	if (people < 2 && computers == 0) {
 		return("Go! waits for another player to join, or for AI Players above 0.");
 	}
@@ -411,6 +416,13 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 			Show_House(row, who->Player.House);
 			int const stock = who->Player.Color;
 			row.ColorName = UI_Color_Button_Name(Index_In_Range(stock, state.Colors.size()) ? state.Colors[stock].Label : std::string(), who->Player.CustomColor);
+			if (who->Player.IsObserver) {
+				// A spectator holds a colour out of sight so the houses stay in the same order on every machine.
+				row.Hint = Spectator_Word();
+				row.Detail = Spectator_Word();
+				row.ColorName.clear();
+				row.Color = UI_NET_PLAIN;
+			}
 
 			bool const hosts = std::strcmp(who->Name, Session.GameName) == 0;
 			if (hosts) {
@@ -447,9 +459,20 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 
 	state.Sides.clear();
 	state.Side = 0;
-	UI_Fill_Multiplay_Sides(state.Sides, Session.House, &state.Side);
+	bool const watching = Net2Is_Watching(0);
+	UI_Fill_Multiplay_Sides(state.Sides, watching ? -1 : Session.House, &state.Side);
 	for (UINetOption & side : state.Sides) {
 		side.Disabled = layout.Coop && !layout.Side_Allowed(side.Value);
+	}
+	if (state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST) {
+		UINetOption watch;
+		watch.Label = Spectator_Word();
+		watch.Value = LOBBY_SPECTATOR_SIDE;
+		watch.Disabled = !watching && !Net2Spectators_Allowed();
+		if (watching) {
+			state.Side = static_cast<int>(state.Sides.size());
+		}
+		state.Sides.push_back(watch);
 	}
 	UI_Net_Add_Selectors(state);
 
@@ -490,7 +513,9 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	// The computer players take start positions too, so the map's starts, with the seats the host added, less the people cap
 	// them, and a mod's player limit caps the whole match.
 	int const starts = Map_Start_Count();
-	SeatCounts const seats = Seat_Counts(starts, Session.ExtraSeats, Session.MaxPlayers, Session.Players.Count(), humans_only);
+	int const playing = Net2Playing_Count();
+	int const watching_count = Session.Players.Count() - playing;
+	SeatCounts const seats = Seat_Counts(starts, Session.ExtraSeats, Session.MaxPlayers, playing, humans_only);
 	if (state.Host) {
 		Session.ExtraSeats = seats.Extra;
 	}
@@ -500,9 +525,9 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	state.CanAddSeat = state.Host && seats.Extra < seats.ExtraMax;
 	state.CanRemoveSeat = state.Host && seats.Extra > 0;
 	state.SeatNote.clear();
-	int const open_ground = Open_Ground_Starts(starts, Session.Players.Count() + Session.Options.AIPlayers);
+	int const open_ground = Open_Ground_Starts(starts, playing + Session.Options.AIPlayers);
 	if (open_ground > 0) {
-		state.SeatNote = std::to_string(open_ground) + " of " + std::to_string(Session.Players.Count() + Session.Options.AIPlayers)
+		state.SeatNote = std::to_string(open_ground) + " of " + std::to_string(playing + Session.Options.AIPlayers)
 			+ " players start on open ground: the map has " + std::to_string(starts) + " numbered starts.";
 	}
 	if (state.Host && !layout.Coop && Session.Options.AIPlayers > computers_max) {
@@ -554,12 +579,25 @@ void UINetLobbyEngineServiceClass::Say(char const * text)
 
 void UINetLobbyEngineServiceClass::Set_Side(int index)
 {
+	if (index == UI_Multiplay_House_Count() && (Net2LobbyPhase == NET2_LOBBY_HOST || Net2LobbyPhase == NET2_LOBBY_GUEST)) {
+		if (Net2LobbyPhase == NET2_LOBBY_HOST) {
+			if (Net2_Host_Watch(true)) {
+				PumpGameopts(1, 0);
+			}
+		} else {
+			Net2Request_House_And_Color(LOBBY_SPECTATOR_SIDE, Session.ColorIdx, Session.CustomColor);
+		}
+		return;
+	}
 	int country = Net2Country_At(index);
 	if (country < 0 || !Lan_Lobby_Layout(Net2LobbyPhase == NET2_LOBBY_HOST).Side_Allowed(country)) {
 		return;
 	}
 
 	if (Net2LobbyPhase == NET2_LOBBY_HOST) {
+		if (!Net2_Host_Watch(false)) {
+			return;
+		}
 		Session.House = country;
 		if (Session.Players.Count() > 0) {
 			Session.Players[0]->Player.House = Session.House;
@@ -582,7 +620,7 @@ void UINetLobbyEngineServiceClass::Set_Color(int index, unsigned int custom)
 		Net2Host_Take_Color(index, custom);
 	} else {
 		Session.PrefColor = index;
-		Net2Request_House_And_Color(Session.House, index, custom);
+		Net2Request_House_And_Color(Net2Is_Watching(0) ? LOBBY_SPECTATOR_SIDE : Session.House, index, custom);
 	}
 }
 

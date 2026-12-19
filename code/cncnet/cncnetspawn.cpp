@@ -119,7 +119,7 @@ CnCNetMatchType CnCNet_Settle_Match(std::vector<CnCNetRoomPlayerType> const & pl
 			seat.Side = weight_total > 0 ? sides[ObjectKeyRules::Weighted_Index(side_weights, (int)(random() % (unsigned)weight_total))] : sides[random() % sides.size()];
 		}
 		seat.Color = player.Color;
-		for (int color = 0; seat.Color < 0 && color < colors; ++color) {
+		for (int color = 0; seat.Color < 0 && !spectator && color < colors; ++color) {
 			if (taken_colors.insert(color).second) {
 				seat.Color = color;
 			}
@@ -141,6 +141,17 @@ CnCNetMatchType CnCNet_Settle_Match(std::vector<CnCNetRoomPlayerType> const & pl
 			seat.TunnelId = 1 + random() % 65535;
 		} while (!taken_ids.insert(seat.TunnelId).second);
 		match.Seats.push_back(seat);
+	}
+	// A spectator takes no colour of the players': a free one when the players leave any, else the first.
+	for (CnCNetMatchSeatType & seat : match.Seats) {
+		for (int color = 0; seat.Side == CNCNET_SPECTATOR_SIDE && seat.Color < 0 && color < colors; ++color) {
+			if (taken_colors.insert(color).second) {
+				seat.Color = color;
+			}
+		}
+		if (seat.Side == CNCNET_SPECTATOR_SIDE) {
+			seat.Color = std::max(seat.Color, 0);
+		}
 	}
 	return(match);
 }

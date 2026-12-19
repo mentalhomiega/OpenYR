@@ -1181,12 +1181,56 @@ void Test_Room_Notice(void)
 
 	CnCNetRoomConfigType tiny = Room_Config("Host", "b1");
 	tiny.Limits.MaxPlayers = 2;
-	CnCNetRoomClass crowded = CnCNetRoomClass::Host(tiny, {{"Map", "Lake"}}, 0);
+	CnCNetRoomClass crowded = CnCNetRoomClass::Host(tiny, {{"Map", "Lake"}, {"Spectators", "0"}}, 0);
 	crowded.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
 	crowded.Apply(Room_Event(IRCEventKind::JOINED, "Stock", ROOM), 100);
 	crowded.Apply(Room_Event(IRCEventKind::JOINED, "Late", ROOM), 100);
 	Check(crowded.Find_Player("Late") == nullptr && crowded.Players().size() == 2 && Sent(crowded.Take_Outgoing(), CnCNetRoomSendKind::KICK, "Late"),
 		"room notice: a joiner to a full room is refused at once and not listed");
+
+	CnCNetRoomClass watched = CnCNetRoomClass::Host(tiny, {{"Map", "Lake"}}, 0);
+	watched.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	watched.Apply(Room_Event(IRCEventKind::JOINED, "Stock", ROOM), 100);
+	watched.Apply(Room_Event(IRCEventKind::JOINED, "Late", ROOM), 100);
+	CnCNetRoomPlayerType const * late = watched.Find_Player("Late");
+	Check(late != nullptr && late->Side == CNCNET_SPECTATOR_SIDE && late->Color == -1 && late->Start == -1 && late->Team == -1
+		&& watched.Playing_Count() == 2 && watched.Watching_Count() == 1, "spectators: a joiner past the seats watches, with no colour, start or team");
+	Check(watched.People_Cap() == MAX_ROOM_PEOPLE && !watched.Sides_Note().empty() == false, "spectators: the room holds 16 people; two players are two sides");
+	watched.Request_Setup(-1, 1, -1, -1);
+	for (char const * name : {"Stock", "Late"}) {
+		watched.Apply(Room_Event(IRCEventKind::CTCP, name, ROOM, "OYRHELLO", "1;b1"), 150);
+	}
+	Check(watched.Find_Player("Host")->Side == -1 && watched.Playing_Count() == 2 && watched.Find_Player("Late")->Side == CNCNET_SPECTATOR_SIDE,
+		"spectators: the host keeps a side while a watcher is in the room");
+	for (int index = 0; index < 13; ++index) {
+		std::string const name = "W" + std::to_string(index);
+		watched.Apply(Room_Event(IRCEventKind::JOINED, name, ROOM), 200);
+		watched.Apply(Room_Event(IRCEventKind::CTCP, name, ROOM, "OYRHELLO", "1;b1"), 210);
+	}
+	Check(watched.Players().size() == static_cast<std::size_t>(MAX_ROOM_PEOPLE), "spectators: people in all stop at 16");
+	watched.Apply(Room_Event(IRCEventKind::JOINED, "Over", ROOM), 300);
+	watched.Apply(Room_Event(IRCEventKind::CTCP, "Over", ROOM, "OYRHELLO", "1;b1"), 310);
+	Check(watched.Find_Player("Over") == nullptr, "spectators: the seventeenth person is refused");
+	std::map<std::string, std::string> off = watched.Options();
+	off["Spectators"] = "0";
+	watched.Set_Options(off);
+	Check(watched.Watching_Count() == 0 && !watched.Spectators_On(), "spectators: switching them off puts each watcher back on a side");
+	watched.Request_Setup(CNCNET_SPECTATOR_SIDE, -1, -1, -1);
+	Check(watched.Find_Player("Host")->Side != CNCNET_SPECTATOR_SIDE, "spectators: a request to watch is refused while they are off");
+
+	CnCNetRoomConfigType lone = Room_Config("Host", "b1");
+	CnCNetRoomClass solo = CnCNetRoomClass::Host(lone, {{"Map", "Lake"}}, 0);
+	solo.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	solo.Apply(Room_Event(IRCEventKind::JOINED, "Guest", ROOM), 10);
+	solo.Request_Setup(0, 0, -1, -1);
+	Check(solo.Sides_Note().empty(), "spectators: two people who play are two sides");
+	solo.Request_Setup(CNCNET_SPECTATOR_SIDE, 0, -1, -1);
+	Check(solo.Sides_Note() == "A match needs at least two sides that can fight; there is only one. People who watch do not count: 1 is watching.",
+		"spectators: one player and one watcher is not a match");
+	std::map<std::string, std::string> with_ai = solo.Options();
+	with_ai["AIPlayers"] = "1";
+	solo.Set_Options(with_ai);
+	Check(solo.Sides_Note().empty(), "spectators: a computer player is the second side");
 
 	CnCNetRoomClass quiet = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
 	quiet.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);

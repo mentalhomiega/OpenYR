@@ -13,6 +13,7 @@
 
 #include "mpload.h"
 #include "playercolor.h"
+#include "spectators.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -515,8 +516,8 @@ namespace NetGlobal
 			return(DecodeError::UNTERMINATED_OPTIONS);
 		}
 
-		// An accept status is a single number with no fields to check.
-		if (text[0] == 'A') {
+		// An accept status, or the host's word on spectators, is a single number with no fields to check.
+		if (text[0] == 'A' || text[0] == 'S') {
 			return(DecodeError::NONE);
 		}
 
@@ -556,7 +557,7 @@ namespace NetGlobal
 			if (color == NULL) break;
 
 			long const house_number = std::atol(house);
-			if (house_number < 0 || house_number >= house_count) {
+			if ((house_number < 0 && house_number != LOBBY_SPECTATOR_SIDE) || house_number >= house_count) {
 				return(DecodeError::INVALID_HOUSE);
 			}
 			int seat = 0;

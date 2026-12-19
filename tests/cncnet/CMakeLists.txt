@@ -15,6 +15,7 @@ opents_add_test(CnCNetTest
         cncnet/cncnettunnellist.cpp
         cncnet/tcpstream.cpp
         forcestart.cpp
+        spectators.cpp
 )
 if(WIN32)
     target_link_libraries(CnCNetTest PRIVATE ws2_32)
