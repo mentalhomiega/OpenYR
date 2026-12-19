@@ -136,7 +136,7 @@ int main(void)
 		}
 		return true;
 	}());
-	Check("the Superweapons tab has All ready now", Has(DebugTab::SUPERWEAPONS, "superready"));
+	Check("the Superweapons tab has Ready", Has(DebugTab::SUPERWEAPONS, "superready"));
 	Check("win and lose ask first", Debug_Action_Find("win")->Confirm && Debug_Action_Find("lose")->Confirm);
 	Check("no other button asks first", [] {
 		for (DebugAction const & action : Debug_Actions()) {
@@ -183,7 +183,7 @@ int main(void)
 
 	Debug_Console_Act("run", 0, "win");
 	view = Debug_Console_View();
-	Check("win asks first and has not run", Runs[(int)DebugCheat::WIN_MISSION] == 0 && view.Question == "Win mission?" && Find(view, "win")->Asking);
+	Check("win asks first and has not run", Runs[(int)DebugCheat::WIN_MISSION] == 0 && view.Question == "Win?" && Find(view, "win")->Asking);
 	Debug_Console_Act("no", 0, "");
 	Check("no drops the question", Runs[(int)DebugCheat::WIN_MISSION] == 0 && Debug_Console_View().Question.empty());
 	Debug_Console_Act("run", 0, "lose");
@@ -269,13 +269,13 @@ int main(void)
 	Debug_Console_Act("page", 1, "");
 	Check("a click on the window ends the typing", !Debug_Console_Typing());
 	Debug_Spawn_Arm(200009);
-	Check("a tab shows the armed text and Close stops the placing", Debug_Console_View().Active.find("Click the map") == 0);
+	Check("a tab shows the armed text and Close stops the placing", Debug_Console_View().Active.find("Click to place") == 0);
 	Debug_Console_Act("close", 0, "");
 	Check("closing stops the placing", Debug_Spawn_Armed() == -1);
 	Debug_Console_Toggle();
 	Debug_Console_Set_Tab(DebugTab::AI);
 	view = Debug_Console_View();
-	Check("the AI tab shows its list with a note when it is empty", view.List.Shown && view.List.Ai && view.List.Empty == "No computer players in this game.");
+	Check("the AI tab shows its list with a note when it is empty", view.List.Shown && view.List.Ai && view.List.Empty == "No AI players.");
 	Debug_Console_Act("aibuild", 3, "");
 	Check("an AI switch reaches the game with the row and answers in the footer", AiAct == "build3" && Debug_Console_View().Active == "Did build");
 	Debug_Console_Act("aigive", 2, "");

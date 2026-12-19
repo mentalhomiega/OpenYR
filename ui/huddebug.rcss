@@ -117,7 +117,11 @@ body.hud-modern .t
 	flex: 1 1 auto;
 	text-align: left;
 	letter-spacing: 2px;
-	padding-left: 6em;
+}
+
+#title .t
+{
+	text-align: left;
 }
 
 #credits
@@ -284,14 +288,17 @@ body.hud-modern .t
 	margin-bottom: 6em;
 }
 
-.step
+.cell .step
 {
-	width: 40em;
+	width: 28em;
+	flex: 0 0 auto;
 }
 
-.number
+.cell .number
 {
-	width: 96em;
+	width: auto;
+	flex: 1 1 auto;
+	overflow: hidden;
 }
 
 .presets
@@ -419,7 +426,7 @@ body .names .id
 	float: left;
 	width: 250em;
 	padding: 5em 0 0 8em;
-	margin: -2em 0 0 6em;
+	margin: -2em 0 0 0;
 }
 
 .search .t

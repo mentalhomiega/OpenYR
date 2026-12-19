@@ -14,7 +14,7 @@ In the classic menu style, the main menu's Exit Game button no longer sits over 
 
 Options and then Keyboard opens inside the classic frame at 800x600. Before, the panel ran past the right edge, so the Category field and the Secondary column were cut off. Now the command list scrolls inside the panel, the editor stands at its right, Back and OK sit in the right-hand column, and Reset to defaults sits at the foot of the panel.
 
-On the classic Options page, "Stretch videos to fill the screen" and "Use the Windows pointer" each sit on one line. Before, they wrapped into the line below.
+On the classic Options page, "Stretch videos" and "Windows cursor" each sit on one line. Before, they wrapped into the line below.
 
 The CnCNet lobby fits the classic stage. Before, its panel was 900 dp wide and ran past both sides at 800x600.
 

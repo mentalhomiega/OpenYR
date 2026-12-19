@@ -259,10 +259,10 @@ DebugView Debug_Console_View(void)
 		int const pages = std::max(1, ((int)entries.size() + slots - 1) / slots);
 		Page = std::clamp(Page, 0, pages - 1);
 		view.List.Shown = true;
-		view.List.Title = Tab == DebugTab::SPAWNER ? "Types" : Tab == DebugTab::AI ? "Computer players" : "All superweapon types";
+		view.List.Title = Tab == DebugTab::SPAWNER ? "Types" : Tab == DebugTab::AI ? "AI players" : "Add superweapon";
 		view.List.Ai = Tab == DebugTab::AI;
 		if (entries.empty() && Tab == DebugTab::AI) {
-			view.List.Empty = "No computer players in this game.";
+			view.List.Empty = "No AI players.";
 		}
 		view.List.Searchable = Tab == DebugTab::SPAWNER;
 		view.List.Search = Search;
@@ -278,7 +278,7 @@ DebugView Debug_Console_View(void)
 	if (!Note.empty()) {
 		view.Active = Note;
 	} else if (Debug_Spawn_Armed() >= 0) {
-		view.Active = "Click the map to place. Right click or Escape stops.";
+		view.Active = "Click to place. Right-click to stop.";
 	} else {
 		view.Active = "Active: " + Debug_Console_Active_Text();
 	}

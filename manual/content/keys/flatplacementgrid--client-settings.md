@@ -1,7 +1,7 @@
 ---
 key: FlatPlacementGrid
 scope: client-settings
-label: Flat building placement grid
+label: Flat placement grid
 summary: "Whether the squares that show where a building can go are drawn flat in the modern interface style."
 when_omitted:
   kind: value

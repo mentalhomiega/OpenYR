@@ -8,42 +8,42 @@ The settings marked Debug are for testing. They are on the Debug tab, which show
 
 | Setting | Tab | Key | Default |
 |---|---|---|---|
-| Show power and harvester counters | Game | `[Options] ShowSidebarCounters` | off |
+| Power and harvester counters | Game | `[Options] ShowSidebarCounters` | off |
 | Autosave (Off, 5, 10, 15, 30 minutes of play) | Game | `[Options] AutoSaveMinutes` | 10 |
 | Record replays | Game | `[Options] RecordReplays` | off |
-| Debug mode (for testing) | Game | `[Options] DebugMode` | off |
-| Show defence range when selected | Debug | `[Options] ShowDefenceRange` | on in the modern interface, off in the classic |
-| Select combat units first | Debug | `[Options] CombatSelectionFirst` | on |
-| Flat building placement grid | Debug | `[Options] FlatPlacementGrid` | on |
-| Separate tab for support powers | Debug | `[Options] SupportPowersTab` | on |
-| Dark plates behind cameo labels | Debug | `[Options] CameoLabelPlates` | on |
+| Debug mode | Game | `[Options] DebugMode` | off |
+| Defence range | Debug | `[Options] ShowDefenceRange` | on in the modern interface, off in the classic |
+| Combat units first | Debug | `[Options] CombatSelectionFirst` | on |
+| Flat placement grid | Debug | `[Options] FlatPlacementGrid` | on |
+| Support powers tab | Debug | `[Options] SupportPowersTab` | on |
+| Cameo label plates | Debug | `[Options] CameoLabelPlates` | on |
 | Sort Sidebar | Debug | `[Options] SidebarSorting` | on |
-| Keep movies playing in the background | Debug | `[Options] KeepMoviesPlaying` | off |
+| Background playback | Debug | `[Options] KeepMoviesPlaying` | off |
 | Original game speeds | Debug | `[Options] ClassicGameSpeeds` | off |
-| Battle behind the menus | Debug | `[Options] MenuBattle` | on |
+| Battle background | Debug | `[Options] MenuBattle` | on |
 | Modern sound mix | Debug | `[Audio] SoundMix` (`Modern` or `Classic`) | Modern |
-| Modern in-game interface | Graphics | `[Options] InterfaceStyle` (`Modern` or `Classic`) | Modern |
+| Modern interface | Graphics | `[Options] InterfaceStyle` (`Modern` or `Classic`) | Modern |
 | Motion smoothing | Graphics | `[Video] RenderFrameRate` | Match display |
-| Zoom out to a 4K view | Graphics | `[Video] ZoomOutView` (`Original` or `4K`) | `Original` |
-| Show airstrike recharge | Graphics | `[Options] AirstrikeRechargeCue` | on |
-| Cross on blocked building spots | Accessibility | `[Options] BlockedPlacementCross` | on |
+| Extended zoom | Graphics | `[Video] ZoomOutView` (`Original` or `4K`) | `Original` |
+| Airstrike recharge | Graphics | `[Options] AirstrikeRechargeCue` | on |
+| Blocked cell markers | Accessibility | `[Options] BlockedPlacementCross` | on |
 | Original game font | Graphics | `[Options] OriginalGameFont` | on |
 | Glyph fallback | Graphics | `[Options] GlyphFallback` | on |
 | Colour-blind mode and strength | Accessibility | `[Video] ColorBlindMode`, `ColorBlindStrength` | off |
-| Lower effects under speech | Audio | `[Audio] DuckEffects` | on |
+| Speech priority | Audio | `[Audio] DuckEffects` | on |
 | Lobby sounds | Audio | `[Audio] LobbySounds` | on |
-| Render on a separate thread, Use the fastest graphics card, Parallel path searches, Path search threads | Performance | `[Video] RenderThread`, `[Video] FastestGpu`, `[Options] ParallelPaths`, `[Options] PathThreads` | off, on, off, Auto |
+| Render thread, Fastest graphics card, Parallel path searches, Path search threads | Performance | `[Video] RenderThread`, `[Video] FastestGpu`, `[Options] ParallelPaths`, `[Options] PathThreads` | off, on, off, Auto |
 
-- Show power and harvester counters draws the power surplus and the harvesters at work beside the credits. A mod or map can show them whatever the setting says.
-- Separate tab for support powers is described on [its key page](../manual/content/keys/supportpowerstab--client-settings.md). The tab has a command that shows it, `SupportPowersTab`, with no default key.
-- Zoom out to a 4K view: see [`ZoomOutView`](../manual/content/keys/zoomoutview--client-settings.md).
-- Keep movies playing in the background: see [`KeepMoviesPlaying`](../manual/content/keys/keepmoviesplaying--client-settings.md). Off pauses a movie while the window is out of focus, as Yuri's Revenge does, and the log line `BINK <name>: paused out of focus` shows it. A mod forces it either way with `[AudioVisual] KeepMoviesPlaying=yes` or `no` ([the rules key](../manual/content/keys/keepmoviesplaying--global-rules.md)); the force wins over the player's choice and is not kept in saved games.
-- Show airstrike recharge: see [`AirstrikeRechargeCue`](../manual/content/keys/airstrikerechargecue--client-settings.md).
-- Cross on blocked building spots: see [`BlockedPlacementCross`](../manual/content/keys/blockedplacementcross--client-settings.md).
+- Power and harvester counters draws the power surplus and the harvesters at work beside the credits. A mod or map can show them whatever the setting says.
+- Support powers tab is described on [its key page](../manual/content/keys/supportpowerstab--client-settings.md). The tab has a command that shows it, `SupportPowersTab`, with no default key.
+- Extended zoom: see [`ZoomOutView`](../manual/content/keys/zoomoutview--client-settings.md).
+- Background playback: see [`KeepMoviesPlaying`](../manual/content/keys/keepmoviesplaying--client-settings.md). Off pauses a movie while the window is out of focus, as Yuri's Revenge does, and the log line `BINK <name>: paused out of focus` shows it. A mod forces it either way with `[AudioVisual] KeepMoviesPlaying=yes` or `no` ([the rules key](../manual/content/keys/keepmoviesplaying--global-rules.md)); the force wins over the player's choice and is not kept in saved games.
+- Airstrike recharge: see [`AirstrikeRechargeCue`](../manual/content/keys/airstrikerechargecue--client-settings.md).
+- Blocked cell markers: see [`BlockedPlacementCross`](../manual/content/keys/blockedplacementcross--client-settings.md).
 - Original game font: see [`OriginalGameFont`](../manual/content/keys/originalgamefont--client-settings.md). The log line `Game font:` names the archive the font came from.
 - Glyph fallback: see [`GlyphFallback`](../manual/content/keys/glyphfallback--client-settings.md). The log lines `Game font: glyph fallback` and `Glyph fallback:` show the setting and the faces in use.
 - Motion smoothing Off draws one picture for each game frame, as the original does; the other values draw extra pictures between frames to show movement smoothly. Gameplay is the same.
-- Modern sound mix and Lower effects under speech: see [`SoundMix`](../manual/content/keys/soundmix--client-settings.md) and [`DuckEffects`](../manual/content/keys/duckeffects--client-settings.md).
+- Modern sound mix and Speech priority: see [`SoundMix`](../manual/content/keys/soundmix--client-settings.md) and [`DuckEffects`](../manual/content/keys/duckeffects--client-settings.md).
 - A mod can name its own music archive with `[Archives] Theme=` in its `mod.ini`; the manual's [mod.ini page](../manual/content/formats/mod-ini.md) describes it.
 
 ## The registry
@@ -165,18 +165,18 @@ rows of the Advanced fold. The third preset's name is its label in `Graphics_Pre
 
 | Row | Classic | Enhanced | Smooth |
 |---|---|---|---|
-| Modern in-game interface (`InterfaceStyle`) | off | on | on |
-| Draw with the graphics card (`GpuRender`) | off | on | on |
-| Draw vehicles and aircraft in 3D (`GpuVoxels`) | off | off | on |
+| Modern interface (`InterfaceStyle`) | off | on | on |
+| GPU rendering (`GpuRender`) | off | on | on |
+| 3D vehicles (`GpuVoxels`) | off | off | on |
 | Smooth turning (`GpuVoxelSmooth`) | off | off | on |
-| Smooth movement when zoomed in (`GpuVoxelSubpixel`) | off | off | on |
+| Smooth movement (`GpuVoxelSubpixel`) | off | off | on |
 | Vehicle sharpness (`GpuVoxelScale`) | not set | not set | 4x |
 
 Enhanced is the default of every row it names, so a settings file with none of these keys reads as Enhanced. Classic
 uses the classic sidebar and draws with the processor, as Yuri's Revenge does. Enhanced adds the modern interface and drawing with the
 graphics card, which leave the picture as it was. Smooth also draws vehicles and aircraft from their 3D models, turning
 and moving smoothly, at four times the map's pixels. A row a preset does not name, such as the sharpness slider under
-Classic and Enhanced, **Steady vehicle placement**, **Darker overlapping shadows**, the sidebar rows and opacity, the UI
+Classic and Enhanced, **Steady vehicle placement**, **Stacked shadows**, the sidebar rows and opacity, the UI
 font and the scaling filter, keeps its value and does not change the reading. None of the rows changes the game's
 state, so every preset plays the same game and is allowed in multiplayer. A preset sets no renderer. The choice is not
 greyed in the classic interface, since Enhanced and Smooth turn the modern interface back on.
@@ -204,7 +204,7 @@ Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`,
 
 - `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `RenderItems`, `StockArtFixes` and `ClassicGameSpeeds` have no row. The game controls dialog shows the `ClassicGameSpeeds` switch beside the speed slider, and it changes only the frame length of a solo game. `StockArtFixes` is read from the settings file only, at the next start.
 - `RenderThread` and `FastestGpu` are rows of the Performance page, as are the path search keys `ParallelPaths` and `PathThreads`.
-- `ZoomOutView` is the Zoom out to a 4K view switch on the Graphics page. A value the file holds that is not `Original` or `4K` reads as `Original`. [PERFORMANCE.md](PERFORMANCE.md#zoom-changes) describes the zoom limit.
+- `ZoomOutView` is the Extended zoom switch on the Graphics page. A value the file holds that is not `Original` or `4K` reads as `Original`. [PERFORMANCE.md](PERFORMANCE.md#zoom-changes) describes the zoom limit.
 - `ShowSidebarCounters` and `SupportPowersTab` are written by hand in `OptionsClass::Load_Settings`, and their rows are in the game controls dialog (`ui/gamectrl.rml`). The classic menu style's options page (`ui/classicopt.rml`) has the counters row too, and no support powers row because the classic sidebar has no fifth tab.
 
 - `HudFramework`, `HudSeparateParts`, `PanelArt` and `HudScale` (the HUD size, 50 to 200 percent) are rows on the Interface page; the others need `HudFramework`. The page shows `HudScale` as the HUD size buttons. `SidebarRows`, `SidebarOpacity`, `ShowFPS` and `ShowFrameGraph` have no row here, since the Display page shows them with its own.

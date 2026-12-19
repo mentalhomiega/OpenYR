@@ -1,7 +1,7 @@
 ---
 key: DuckEffects
 scope: client-settings
-label: Lower effects under speech
+label: Speech priority
 see_also: [DuckEffects, SoundMix]
 when_omitted:
   kind: value
@@ -12,7 +12,7 @@ when_omitted:
 
 The radar's movies lower the effects as well; while both apply, the two reductions multiply. A mod can set the choice for every player with [`DuckEffects=`](/keys/duckeffects/#scope-sounds) in its sound file, and that choice wins over this key.
 
-The Audio page shows the setting as the **Lower effects under speech** switch. It changes only what the local player hears, never the game.
+The Audio page shows the setting as the **Speech priority** switch. It changes only what the local player hears, never the game.
 
 ```ini title="RA2MD.INI"
 [Audio]

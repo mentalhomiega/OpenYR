@@ -1,5 +1,5 @@
 ---
-title: Use the Windows pointer by default
+title: Windows cursor by default
 category: feature
 release: 0.2.0
 targets:

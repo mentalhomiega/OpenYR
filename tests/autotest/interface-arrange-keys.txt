@@ -2,11 +2,11 @@
 ; timer list has a line. A press on the picked element's box gives it the keyboard; the arrow keys move it one unit, ten with Shift,
 ; and plus and minus change its size by 5 percent. Tab moves the keyboard to the next element on the screen, the messages, which
 ; are then picked and moved by the arrow keys. A drag of the timers that ends 2 units from the frame graph's right edge lines up
-; with it. Reset all parts puts every element back.
+; with it. Reset all puts every element back.
 ; Run: scripts/run_autotest.ps1 -Build agent33 -Script src-agent33/tests/autotest/interface-arrange-keys.txt -Width 1280 -Height 720 -Seconds 120 -Settings "[Options]`r`nInterfaceStyle=Modern`r`nHudFramework=yes" -Filter "AUTOTEST hudlayout (timers|messages|command-bar)|UISCRIPT (click|pointer|drag|key|shot)|no such|Exception"
 ; Expected: the timers at 6,654 117x16; 17,654 after right and Shift+right; 122 wide after plus and 117 after minus; the messages at
 ; 1,0 after Tab and right; the timers at 47,654 after a drag of 30 pixels and 7,654 after one of -38 (their right edge on the frame
-; graph's at 124, 2 units away); the timers at 6,654 and the messages at 0,0 after Reset all parts.
+; graph's at 124, 2 units away); the timers at 6,654 and the messages at 0,0 after Reset all.
 10 command CenterBase
 40 grant NukeSpecial
 60 options

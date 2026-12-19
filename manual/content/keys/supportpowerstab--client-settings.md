@@ -1,7 +1,7 @@
 ---
 key: SupportPowersTab
 scope: client-settings
-label: Separate tab for support powers
+label: Support powers tab
 see_also: ["system:sidebar", "system:superweapons", SupportPowersTab, SuperWeaponSidebar]
 when_omitted:
   kind: value
@@ -12,7 +12,7 @@ when_omitted:
 
 Only the modern interface has the fifth tab. The classic sidebar has room for four tabs, so there the superweapons always stay on the defense tab. A mod can turn the tab on or off for every player with [`SupportPowersTab`](/keys/supportpowerstab/#scope-ui-controls) in `[Sidebar]` of UIMD.INI, the rules or a map, and that choice wins over this key. [The tabs](/systems/sidebar/#the-tabs) describes what each tab lists.
 
-The **Separate tab for support powers** switch on the Debug tab of the settings sets the key. The tab shows only while [Debug mode](/keys/debugmode/) is on; a stored value still applies while it is hidden. The tab is a display choice for the local screen and does not change the game.
+The **Support powers tab** switch on the Debug tab of the settings sets the key. The tab shows only while [Debug mode](/keys/debugmode/) is on; a stored value still applies while it is hidden. The tab is a display choice for the local screen and does not change the game.
 
 ```ini title="RA2MD.INI"
 [Options]

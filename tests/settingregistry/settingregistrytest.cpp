@@ -488,12 +488,12 @@ void Test_Real_Table(void)
 	}
 	std::vector<std::string> const page_order = {
 		"Graphics quality", "Preset", "Advanced",
-		"Graphics card", "Draw with the graphics card",
-		"Vehicles and aircraft", "Draw vehicles and aircraft in 3D", "Smooth turning", "Smooth movement when zoomed in", "Vehicle sharpness",
-		"Vehicle details", "Steady vehicle placement", "Darker overlapping shadows",
+		"Graphics card", "GPU rendering",
+		"Vehicles and aircraft", "3D vehicles", "Smooth turning", "Smooth movement", "Vehicle sharpness",
+		"Vehicle details", "Steady vehicle placement", "Stacked shadows",
 		"Diagnostics", "Performance overlay",
-		"Camera", "Zoom out to a 4K view",
-		"Interface", "Show airstrike recharge", "Live battlefield behind menus", "Original game font", "Glyph fallback",
+		"Camera", "Extended zoom",
+		"Interface", "Airstrike recharge", "Live pause background", "Original game font", "Glyph fallback",
 	};
 	for (std::string const & label : labels) {
 		Check(label != "Stock art" && label != "Fix stock art", "the Graphics page has no stock art row");
@@ -510,12 +510,12 @@ void Test_Real_Table(void)
 			folded.push_back(row.Label);
 		}
 	}
-	Check(folded.size() == 10 && folded.front() == "Graphics card" && folded.back() == "Darker overlapping shadows", "every row and heading from the GPU drawing group to the vehicle details sits under the Advanced fold, and no other does");
+	Check(folded.size() == 10 && folded.front() == "Graphics card" && folded.back() == "Stacked shadows", "every row and heading from the GPU drawing group to the vehicle details sits under the Advanced fold, and no other does");
 
 	std::vector<UISettingRow> const interface_rows = UI_Setting_Rows(settings, "interface", [](Setting<OptionsClass> const & setting) { return(setting.Default); });
 	Check(interface_rows.size() == 6 && interface_rows[0].Label == "Experimental" && interface_rows[1].Key == "HudFramework"
-		&& interface_rows[1].Label == "Document-drawn HUD (experimental)" && interface_rows[2].Key == "HudSeparateParts"
-		&& interface_rows[2].Label == "Separate build panel parts (experimental)",
+		&& interface_rows[1].Label == "Movable HUD" && interface_rows[2].Key == "HudSeparateParts"
+		&& interface_rows[2].Label == "Split build panel",
 		"the Interface page's table rows start with the two experimental HUD switches");
 	Check(interface_rows[3].Key == "PanelArt" && interface_rows[3].Label == "Classic panel art" && interface_rows[3].SwitchOn == PANEL_ART_CLASSIC && interface_rows[3].Needs == "HudFramework",
 		"the panel art switch follows them");
@@ -542,7 +542,7 @@ void Test_Real_Table(void)
 }
 
 
-// The Modern in-game interface switch the Graphics page draws by hand, as the page gives it to its presets.
+// The Modern interface switch the Graphics page draws by hand, as the page gives it to its presets.
 int Modern_Interface_Switch = 1;
 
 

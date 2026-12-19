@@ -9,6 +9,8 @@
 
 #pragma once
 
+#include <string>
+
 class HouseClass;
 class ObjectClass;
 class TechnoClass;
@@ -85,6 +87,7 @@ void Debug_Ai_Clear(void);
 int Debug_Ai_Count(bool attacking);
 
 // Gives any house credits, and says so. Does nothing unless Debug_Mode_Active().
+std::string Debug_House_Name(HouseClass const * house);
 void Debug_Give_Credits(HouseClass * house, int amount);
 
 // Uncovers the player's map once, as a reveal action does; it stays uncovered.

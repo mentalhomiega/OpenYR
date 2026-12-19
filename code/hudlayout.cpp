@@ -62,7 +62,7 @@ constexpr Setting<HudElementSettings> Setting_Rows[] = {
 		.Page = INTERFACE_PAGE, .Label = "Opacity",
 		.Tip = "How solid the element is. At 0 the map shows through it completely.", .Unit = "%" },
 	{ .Key = "Visible", .Flag = &HudElementSettings::Visible, .Default = true,
-		.Page = INTERFACE_PAGE, .Label = "Show this element",
+		.Page = INTERFACE_PAGE, .Label = "Visible",
 		.Tip = "Turns the element off or on without losing its other settings." },
 };
 

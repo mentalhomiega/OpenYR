@@ -1,7 +1,7 @@
 ---
 key: ZoomOutView
 scope: client-settings
-label: Zoom out to a 4K view
+label: Extended zoom
 when_omitted:
   kind: value
   value: "Original"
@@ -13,4 +13,4 @@ The limit holds in every game, multiplayer included, and a settings file or a mo
 
 The [Map zoom](/systems/map-zoom/#how-far-out-the-zoom-goes) page gives the zoom this reaches on each screen size. [Scripted scenes](/systems/map-zoom/#scripted-scenes) are not held to the limit. With `DebugMode=yes` in a single-player game the limit does not apply.
 
-The Graphics page shows the setting as the Zoom out to a 4K view switch, which picks `4K`.
+The Graphics page shows the setting as the Extended zoom switch, which picks `4K`.

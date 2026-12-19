@@ -3022,7 +3022,7 @@ void Test_Sound_Screen(Rml::Context & context, CountingSystemInterfaceClass & sy
 		state.Tracks.push_back({ "02 - Second [2:30]", 6 });
 		state.Tracks.push_back({ "03 - Third [4:05]", 9 });
 		state.Selected = 1;
-		state.CustomMusics = { { "Stock and custom tracks" }, { "Stock tracks only" }, { "Custom tracks only" } };
+		state.CustomMusics = { { "All tracks" }, { "Stock tracks" }, { "Custom tracks" } };
 
 		UISoundPresenterClass presenter(service, state);
 		std::unique_ptr<UIViewClass> view = UI_Sound_View(presenter);
@@ -4694,7 +4694,7 @@ constexpr Setting<HudElementSettings> Hud_Test_Rows[] = {
 	{ .Section = "HudOne", .Key = "OffsetY", .Number = &HudElementSettings::OffsetY, .Default = 0, .Min = -4096, .Max = 4096, .Page = "interface", .Group = "Position", .Label = "Vertical position", .Fold = "Position" },
 	{ .Section = "HudOne", .Key = "Scale", .Number = &HudElementSettings::Scale, .Default = 100, .Min = 25, .Max = 400, .Page = "interface", .Group = "One", .Label = "Size", .Unit = "%" },
 	{ .Section = "HudOne", .Key = "Opacity", .Number = &HudElementSettings::Opacity, .Default = 100, .Min = 0, .Max = 100, .Page = "interface", .Group = "One", .Label = "Opacity", .Unit = "%" },
-	{ .Section = "HudOne", .Key = "Visible", .Flag = &HudElementSettings::Visible, .Default = true, .Page = "interface", .Group = "One", .Label = "Show this element" },
+	{ .Section = "HudOne", .Key = "Visible", .Flag = &HudElementSettings::Visible, .Default = true, .Page = "interface", .Group = "One", .Label = "Visible" },
 };
 
 
@@ -4779,7 +4779,7 @@ UISettingRow Hud_Test_Framework_Row(void)
 {
 	UISettingRow row;
 	row.Key = "HudFramework";
-	row.Label = "Document-drawn HUD (experimental)";
+	row.Label = "Movable HUD";
 	return(row);
 }
 
@@ -5016,7 +5016,7 @@ void Test_Declared_Pages_Presenter(void)
 		UISettingRow const * thread = Declared_Row(rows, "RenderThread");
 		Check(Option_Setting_Pages().size() >= 1 && std::string(Option_Setting_Pages()[0].Id) == "performance" && std::string(Option_Setting_Pages()[0].Label) == "Performance", "the first declared page is Performance");
 		Check(rows.size() == 6 && rows[0].Kind == UISettingRowKind::HEADING && rows[0].Label == "Rendering" && thread != nullptr && thread->Kind == UISettingRowKind::SWITCH
-			&& thread->Label == "Render on a separate thread" && thread->Tip.ends_with(" Applies at the next start."), "the Performance page shows the render thread switch, which applies at the next start");
+			&& thread->Label == "Render thread" && thread->Tip.ends_with(" Applies at the next start."), "the Performance page shows the render thread switch, which applies at the next start");
 		UISettingRow const * fastest = Declared_Row(rows, "FastestGpu");
 		Check(fastest != nullptr && fastest->Kind == UISettingRowKind::SWITCH && fastest->Value != fastest->Off && fastest->Tip.ends_with(" Applies at the next start."), "the Performance page shows the fastest graphics card switch, on by default");
 		bool before = false;
@@ -5397,8 +5397,8 @@ void Test_Settings_Tab_Buttons(void)
 			debug_labels.push_back(row.Label);
 		}
 	}
-	for (char const * label : { "Show defence range when selected", "Select combat units first", "Flat building placement grid", "Separate tab for support powers",
-			"Dark plates behind cameo labels", "Sort Sidebar", "Original game speeds", "Battle behind the menus", "Modern sound mix", "Keep movies playing in the background" }) {
+	for (char const * label : { "Defence range", "Combat units first", "Flat placement grid", "Support powers tab",
+			"Cameo label plates", "Sort Sidebar", "Original game speeds", "Battle background", "Modern sound mix", "Background playback" }) {
 		Check(std::find(debug_labels.begin(), debug_labels.end(), label) != debug_labels.end(), (std::string("the Debug page holds ") + label).c_str());
 	}
 

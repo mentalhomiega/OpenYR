@@ -1,7 +1,7 @@
 ---
 key: SystemCursor
 scope: client-settings
-label: Use the Windows pointer
+label: Windows cursor
 when_omitted:
   kind: value
   value: "yes"
