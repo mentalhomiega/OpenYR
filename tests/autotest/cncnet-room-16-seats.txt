@@ -1,0 +1,45 @@
+; Hosts a CnCNet room on the local stand-in and fills it to 16 players with Add Seat and the AI Players slider, for a picture of the seat
+; buttons beside the room title and of the chat note about open ground. Shots only; nobody joins.
+; Start the stand-in first:  python -I scripts/cncnet_irc_standin.py --port 16668 --bots 0 --game-version 9.3.5
+; Run with -Menus and -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16668`nHostMap=XMP29U2.MAP`nNick=Hosty", at 1280x720 and 1920x1080.
+; Expected: the seat buttons do not cover the room title; "seatnote" is empty since the note is a chat line.
+; Manual: needs the local CnCNet stand-in started by hand (see above).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 500
+ui press Host game
+ui waitfor go 60
+ui wait 2000
+ui shot room16-seats-0
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui click moreseats
+ui wait 800
+ui set aiplayers 14
+ui wait 1500
+ui gap seatbar player-head 0
+ui text #seatnote
+ui shot room16-seats-1
+ui press Close room
+ui wait 2000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

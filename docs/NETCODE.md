@@ -332,13 +332,34 @@ A host that runs a mod with `MPUnitCount` above 100 is refused by its guests; th
 
 ## Players per match
 
-A LAN match holds up to 16 players: MAX_NETWORK_PLAYERS people, and in all MAX_MATCH_HOUSES houses with computer players. A CnCNet room holds at most MAX_CNCNET_PLAYERS (8) players, and its lobby neither offers nor accepts more. A launch file may seat up to 16 people.
+A LAN match holds up to 16 players: MAX_NETWORK_PLAYERS people, and in all MAX_MATCH_HOUSES houses with computer players. A room of the built-in CnCNet lobby holds up to 16 too; see [CnCNet rooms above eight players](#cncnet-rooms-above-eight-players). A room of the CnCNet client, and every launch file the client writes, stays at MAX_CNCNET_PLAYERS (8). A launch file may seat up to 16 people.
 
 No packet has a per-player array. The roster travels as name, house and colour in the game options text, which stays under MAX_GAMEOPT_LENGTH with 16 players. Event IDs are house indexes, so 16 fit.
 
 The network version carries a revision in its top byte (NETWORK_REVISION in ersion.h). A build with another revision is refused as too old or too new, so builds from before 16-player LAN cannot join. The peer check used by CnCNet compares PeerCheck::Network_Build and is unchanged.
 
-The match size is the smaller of the rules [Maximums] Players (default 16) and the map's numbered starts plus the seats the host added. Players past the numbered starts start on open ground, from the same spread on every copy. A LAN game offers all 16 colours; a CnCNet match keeps 8.
+The match size is the smaller of the rules [Maximums] Players (default 16) and the map's numbered starts plus the seats the host added (`Seat_Counts`, [`code/startspots.h`](../code/startspots.h)). Players past the numbered starts start on open ground, from the same spread on every copy. A LAN game offers all 16 colours; a CnCNet room offers 8 until its seats pass 8, and then 16.
+
+### CnCNet rooms above eight players
+
+A room of the built-in lobby seats the map's numbered starts plus the seats the host added with Add Seat, up to 16, people and computer players together, with the same `Seat_Counts` as the LAN lobby. The host's added seats travel in the room options as `ExtraSeats` (absent when none), so every guest shows the same Add Seat count and the same open-ground note. The note is a line in the room's chat, since the CnCNet room has no free line under its players. The AI Players slider reaches `CnCNet_Max_AI_Players(seats)`: 6 up to 8 seats, as before, and the seats left after two people above that.
+
+What a room of 8 or fewer seats sends is unchanged: the same `OYRPLAYERS` and `OYRSTART` lines with the same queue keys, the same `+klnNs` mode with the limit 8, and a `GAME` listing as before. The `ExtraSeats` option is the one addition, and only once the host adds a seat.
+
+Above 8 players the room changes in these places:
+
+| What | How |
+| --- | --- |
+| Roster | More than 8 rows travel as `OYRPLAYERP` pieces, `<set>;<index>;<count>;<rows>`, each within `CNCNET_ROOM_LINE_LIMIT`, built by `CnCNet_Split_Room_Text` and put back together by `CnCNetRoomPiecesReaderClass`. A guest takes a roster only when every piece of its set has arrived, in any order, and ignores a piece of an older set. A row that cannot fit a line alone refuses the roster with a message to the host. |
+| Start | More than 8 players start with `OYRSTARTP` pieces of the same form, split between the key=value entries; the guest starts when the set is whole and the options digest matches. |
+| Channel limit | The room opens with `+klnNs <key> 8` as always. When the seats pass 8 the host sends `MODE +l <seats>`, and `MODE +l 8` when they fall back. |
+| Who may be the ninth | A joiner past the eighth is not listed at its join. Its hello shows its build. A build that is not the host's is refused with a message, a joiner that never says hello is refused after the hello time (as every joiner that does not say hello is), and a joiner on the host's build waits while any listed player has not shown the host's build, up to half the hello time, then is refused with a message. A stock client in the room therefore keeps it at eight people. |
+| Colours | 16 when the seats pass 8; the room's colour limit, the lobby and the match use them. The launch file counts as wide when it holds more than 8 people or a person on a colour from the ninth on (`SpawnerConfigClass::Humans_Need_Wide_Colors`). |
+| Alliances | The launch file writes up to 16 `HouseAlly` keys (`SPAWN_ALLY_KEYS`); a match of 8 or fewer writes the same keys as before. |
+
+A room of more than 8 seats lists its seats as `MaxPlayers` in the `GAME` line it sends to the broadcast channel. The CnCNet client reads that line as a game with a password and that many places, 9 or more of them, and lists its players as the line names them. It would ask its user for the password; we have not seen it with a room above eight. A stock client that joins the channel anyway is refused after the hello time, and never takes a place past the eighth. When the listing line would pass the line limit, names are left out from the end down to eight; the count the list shows is then lower than the room's.
+
+Measured with `scripts/run_netsync_many.ps1` (LAN) and a pair of copies through the local stand-in servers (CnCNet room, `tests/autotest/cncnet-room-16-host.txt`): 2 people and 14 computer players from the room to the match ran 3300 ticks in sync.
 
 Measured with scripts/run_netsync_many.ps1: 2 people and 14 computer players ran 6671 common ticks in sync, 9 people 6381 ticks in sync, and 16 people with one leaving at 50 s kept the other 15 in sync to tick 1900.
 ## Stall analysis
