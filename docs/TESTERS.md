@@ -1,6 +1,6 @@
 # OpenYR play-test notes
 
-**Beta 36.4** (`OpenYR-beta36.4`), 18 December 2026
+**Beta 37 (experimental)** (`OpenYR-beta37`), 19 December 2026
 
 OpenYR is an open-source rebuild of the Red Alert 2: Yuri's Revenge engine. This build is the
 "modern" one: Yuri's Revenge as you know it, with a higher framerate, map zoom, new menus and
