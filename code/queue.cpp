@@ -166,6 +166,7 @@
 #include "tube.h"
 #include "ui/screens/reconnect/uireconnect.h"
 #include "ui/uienginehost.h"
+#include "ui/uistats.h"
 #include "unit.h"
 #include "unittype.h"
 #include "vanim.h"
@@ -3447,6 +3448,7 @@ static int Execute_DoList(int max_houses, HousesType base_house,
 		if (mismatch_count > 0) {
 
 			Report_Out_Of_Sync(mismatches, mismatch_count, CRC, ARRAY_SIZE(CRC));
+			UI_Stats_Match_Desynced();
 
 			if (net == NULL || (Session.Type != GAME_IPX && Session.Type != GAME_INTERNET)) {
 

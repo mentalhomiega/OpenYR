@@ -1,0 +1,27 @@
+; Needs Mental Omega. The mission browser says how each mission was won with the mod's data: the first epilogue won on Hard and then on
+; Easy still says "Won on Hard", the second, recorded with no difficulty, says "Won", and a mission not won says nothing. The same as
+; mission-won-difficulty.txt, on the missions the mod lists first.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent125/tests/autotest/mission-won-difficulty-mo.txt -Build agent125 -Menus -MenuStyle Modern -Mods MentalOmega -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST|Mission progress|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui waitbutton Single Player 60
+ui press Single Player
+ui wait 1200
+ui forget
+ui won ALLEND.MAP 2
+ui won ALLEND.MAP 0
+ui won SOVEND.MAP
+ui waitbutton New Campaign 60
+ui press New Campaign
+ui waitfor missions
+ui wait 2200
+ui text #missions .item:nth-child(2)
+ui text #missions .item:nth-child(3)
+ui text #missions .item:nth-child(4)
+ui text #missions .item:nth-child(5)
+ui text #won
+ui shot mission-won-difficulty
+ui click back
+ui wait 1200
+ui forget
+ui quit

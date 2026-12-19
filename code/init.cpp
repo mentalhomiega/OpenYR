@@ -236,6 +236,7 @@
 #include "ui/screens/menu/uimenu.h"
 #include "ui/screens/movies/uimovies.h"
 #include "ui/screens/replays/uireplays.h"
+#include "ui/screens/stats/uistatspage.h"
 #include "ui/screens/version/uiversion.h"
 #include "ui/uienginehost.h"
 #include "uicontrol.h"
@@ -3274,6 +3275,7 @@ static int const MENU_CNCNET_LOBBY = 107;
 static int const MENU_REPLAYS = 108;
 static int const MENU_MULTIPLAYER = 109;
 static int const MENU_CREDITS = 110;
+static int const MENU_STATISTICS = 111;
 
 
 // The button that leaves a sub-menu: Yuri's Revenge's "Main Menu", or "Back" in the modern style.
@@ -3467,6 +3469,10 @@ static int Menu_Selection(int choice)
 			UI_Credits_Dialog();
 			return(SEL_NONE);
 
+		case MENU_STATISTICS:
+			UI_Stats_Page_Dialog();
+			return(SEL_NONE);
+
 		case MENU_NETWORK:
 		case MENU_SKIRMISH:
 			Session.Type = (choice == MENU_NETWORK) ? GAME_IPX : GAME_SKIRMISH;
@@ -3530,6 +3536,9 @@ int Main_Menu(unsigned int timeout)
 		Add_Button(menu, UI_BUTTON_SINGLE_PLAYER, "GUI:SinglePlayer", "Single Player", MENU_SINGLE_PLAYER, true);
 		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Multiplayer", "Multiplayer"), MENU_MULTIPLAYER, true});
 		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Replays", "Replays"), MENU_REPLAYS, true});
+		if (!Options.IsClassicMenus) {
+			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Statistics", "Statistics"), MENU_STATISTICS, true});
+		}
 		Add_Button(menu, UI_BUTTON_MOVIES_AND_CREDITS, "GUI:MoviesAndCredits", "Movies & Credits", MENU_MOVIES, true);
 		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Options", "Options"), SEL_OPTIONS, true});
 		if (!Options.IsClassicMenus) {

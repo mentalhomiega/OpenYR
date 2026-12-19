@@ -267,6 +267,47 @@ void Test_Remembered_Mission(void)
 }
 
 
+void Test_Won_Text(void)
+{
+	UIMissionBrowserState state = Sample_State();
+	state.ShowProgress = true;
+	state.Missions[0].Completed = true;
+	state.Missions[0].WonLevel = 2;
+	state.Missions[1].Completed = true;
+	state.Missions[3].Completed = true;
+	state.Missions[3].WonLevel = 0;
+	UI_Mission_Browser_Build_Groups(state);
+
+	Check(UI_Mission_Browser_Won_Text(state, state.Missions[0]) == "Won on Hard", "a mission won on Hard says so in words");
+	Check(UI_Mission_Browser_Won_Text(state, state.Missions[3]) == "Won on Easy", "a mission won on Easy says so");
+	Check(UI_Mission_Browser_Won_Text(state, state.Missions[1]) == "Won", "a win with no difficulty on record is just won");
+	Check(UI_Mission_Browser_Won_Text(state, state.Missions[2]).empty(), "a mission not won says nothing");
+
+	state.Difficulties = { UIChoice{0, "Cadet"}, UIChoice{1, "Officer"}, UIChoice{2, "General"} };
+	Check(UI_Mission_Browser_Won_Text(state, state.Missions[0]) == "Won on General", "a mod's own difficulty names are used");
+	state.Missions[0].WonLevel = 7;
+	Check(UI_Mission_Browser_Won_Text(state, state.Missions[0]) == "Won", "a level the difficulty list lacks falls back to won");
+
+	UI_Mission_Browser_Layout(state);
+	bool status_row = false;
+	for (UIBrowserRow const & row : state.Rows) {
+		if (!row.Header && row.Index == 3) {
+			status_row = (row.Status == "Won on Cadet");
+		}
+	}
+	Check(status_row, "the row of a won mission carries its status");
+
+	FakeServiceClass service;
+	UIMissionBrowserPresenterClass presenter(service, state);
+	presenter.Execute(UIIntent{"rowclick", 1, std::string()});
+	Check(presenter.State.Selected == 0 && presenter.State.Won == UI_Mission_Browser_Won_Text(state, state.Missions[presenter.State.Selected]),
+		"the details show the selected mission's win");
+
+	state.ShowProgress = false;
+	Check(UI_Mission_Browser_Won_Text(state, state.Missions[0]).empty(), "nothing is said when the mission progress setting is off");
+}
+
+
 void Test_First_Playable(void)
 {
 	// The Red Alert 2 mission comes first in the list, but Yuri's Revenge's group is shown first, so it is the default.
@@ -320,6 +361,7 @@ int main(void)
 	Test_Double_Click_Plays();
 	Test_Cancel_And_Empty_Play();
 	Test_Remembered_Mission();
+	Test_Won_Text();
 	Test_First_Playable();
 	Test_Rows_Ignore_Stale_Indexes();
 

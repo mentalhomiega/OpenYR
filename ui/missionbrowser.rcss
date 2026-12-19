@@ -61,6 +61,26 @@ body.missionbrowser #content
 	overflow: hidden;
 }
 
+#missions .item
+{
+	display: flex;
+}
+
+#missions .item .name
+{
+	flex: 1 1 0;
+	overflow: hidden;
+}
+
+/* The win in words, at the row's right edge. */
+#missions .item .status
+{
+	flex: 0 0 auto;
+	margin-left: 8dp;
+	padding-right: 8dp;
+	font-size: var(--font-small);
+}
+
 #missions .item.padding
 {
 	display: none;
@@ -140,6 +160,14 @@ body.missionbrowser #content
 }
 
 #mapname
+{
+	display: block;
+	height: 18dp;
+	line-height: 18dp;
+	font-size: var(--font-small);
+}
+
+#won
 {
 	display: block;
 	height: 18dp;

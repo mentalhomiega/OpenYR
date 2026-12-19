@@ -7,74 +7,92 @@
  * See LICENSE.md for applicable additional terms and warranty disclaimers.
  ******************************************************************************/
 
-#include "always.h"
-
-#include "_deploymentconfig.h"
-#include "ccini.h"
-#include "deploymentconfig.h"
-#include "strutil.h"
 #include "ui/uimissionprogress.h"
-#include "ui/uiuserini.h"
 
-#include <set>
-#include <string>
+#include "strutil.h"
 
 
-namespace
+bool UIMissionProgressClass::Is_Won(std::string_view map) const
 {
+	return(Won.count(Lower(map)) != 0);
+}
 
-char const FILE_NAME[] = "MissionProgress.ini";
 
-std::set<std::string> & Won_Maps(void)
+int UIMissionProgressClass::Level(std::string_view map) const
 {
-	static std::set<std::string> won;
-	static bool loaded = false;
-	if (!loaded) {
-		loaded = true;
-		CCINIClass ini;
-		if (UI_User_Ini_Load(ini, FILE_NAME)) {
-			for (int index = 0; index < ini.Entry_Count("Won"); index++) {
-				won.insert(Lower(ini.Get_String("Won", ini.Get_Entry("Won", index), "")));
+	auto const found = Won.find(Lower(map));
+	return(found == Won.end() ? LEVEL_UNKNOWN : found->second);
+}
+
+
+bool UIMissionProgressClass::Note_Won(std::string_view map, int level)
+{
+	if (map.empty()) {
+		return(false);
+	}
+	if (level < LEVEL_UNKNOWN || level > LEVEL_MAX) {
+		level = LEVEL_UNKNOWN;
+	}
+
+	auto const [place, added] = Won.emplace(Lower(map), level);
+	if (added) {
+		return(true);
+	}
+	if (level > place->second) {
+		place->second = level;
+		return(true);
+	}
+	return(false);
+}
+
+
+void UIMissionProgressClass::Clear(void)
+{
+	Won.clear();
+}
+
+
+bool UIMissionProgressClass::Load(UIUserFileClass const & file)
+{
+	Won.clear();
+	if (UIUserFileClass::SectionType const * const won = file.Section("Won")) {
+		for (auto const & entry : won->Entries) {
+			if (!entry.second.empty()) {
+				Won.emplace(Lower(entry.second), LEVEL_UNKNOWN);
 			}
 		}
 	}
-	return(won);
-}
 
-}
-
-
-bool UI_Mission_Progress_In_Force(void)
-{
-	return(DeploymentConfig.MissionProgress.value_or(true));
-}
-
-
-bool UI_Mission_Is_Won(char const * map_file)
-{
-	return(map_file != nullptr && Won_Maps().count(Lower(map_file)) != 0);
-}
-
-
-void UI_Mission_Won(char const * map_file)
-{
-	if (map_file == nullptr || map_file[0] == '\0' || !Won_Maps().insert(Lower(map_file)).second) {
-		return;
+	if (UIUserFileClass::SectionType const * const levels = file.Section("Difficulty")) {
+		for (auto const & entry : levels->Entries) {
+			long long level = 0;
+			if (!UI_User_File_Parse_Count(entry.second, level) || level > LEVEL_MAX) {
+				Won.clear();
+				return(false);
+			}
+			auto const found = Won.find(Lower(entry.first));
+			if (found != Won.end()) {
+				found->second = (int)level;
+			}
+		}
 	}
-	CCINIClass ini;
-	ini.Put_Int("Format", "Version", 1);
+	return(true);
+}
+
+
+UIUserFileClass UIMissionProgressClass::Save(void) const
+{
+	UIUserFileClass file;
+	// The Won section stays as the first version wrote it, so an older game reads this file too.
+	file.Put("Format", "Version", "2");
 	int number = 0;
-	for (std::string const & map : Won_Maps()) {
-		ini.Put_String("Won", std::to_string(++number).c_str(), map.c_str());
+	for (auto const & mission : Won) {
+		file.Put("Won", std::to_string(++number), mission.first);
 	}
-	UI_User_Ini_Save(ini, FILE_NAME);
-}
-
-
-void UI_Mission_Progress_Forget(void)
-{
-	Won_Maps().clear();
-	CCINIClass ini;
-	ini.Put_Int("Format", "Version", 1);
-	UI_User_Ini_Save(ini, FILE_NAME);
+	for (auto const & mission : Won) {
+		if (mission.second != LEVEL_UNKNOWN) {
+			file.Put("Difficulty", mission.first, std::to_string(mission.second));
+		}
+	}
+	return(file);
 }

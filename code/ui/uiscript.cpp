@@ -19,6 +19,7 @@
 #include "ui/uimapfavs.h"
 #include "ui/uimissionprogress.h"
 #include "ui/uishell.h"
+#include "ui/uistats.h"
 #include "ui/uitheme.h"
 #include "ui/rml/rmlkeys.h"
 #include "ui/rml/rmlsystem.h"
@@ -1276,8 +1277,8 @@ bool Step_Cue(Rml::Context *, UIStepType const & step, long long)
 }
 
 
-// "played <map file>" notes a game on the map for the map picker's Recent list, "won <map file>" records a won campaign
-// mission and "forget" clears the won missions, as a game would, so a script can set up what the lists show.
+// "played <map file>" notes a game on the map for the map picker's Recent list, "won <map file> [level]" records a won campaign
+// mission at the difficulty level (0 Easy, 1 Normal, 2 Hard; none when left out) and "forget" clears the won missions, as a game would, so a script can set up what the lists show.
 bool Step_Played(Rml::Context *, UIStepType const & step, long long)
 {
 	UI_Map_Played(step.Argument.c_str());
@@ -1287,7 +1288,9 @@ bool Step_Played(Rml::Context *, UIStepType const & step, long long)
 
 bool Step_Won(Rml::Context *, UIStepType const & step, long long)
 {
-	UI_Mission_Won(step.Argument.c_str());
+	std::size_t const space = step.Argument.find(' ');
+	int const level = space == std::string::npos ? UIMissionProgressClass::LEVEL_UNKNOWN : std::atoi(step.Argument.c_str() + space + 1);
+	UI_Mission_Won(step.Argument.substr(0, space).c_str(), level);
 	return(false);
 }
 
@@ -1295,6 +1298,40 @@ bool Step_Won(Rml::Context *, UIStepType const & step, long long)
 bool Step_Forget(Rml::Context *, UIStepType const &, long long)
 {
 	UI_Mission_Progress_Forget();
+	return(false);
+}
+
+
+// "stat <skirmish|network|campaign> <won|lost|left> <country> <map> <score or -> <seconds>" adds a match to the statistics, as a game
+// would when it ends, and "forgetstats" resets the figures of the game in force. An underscore in the map stands for a space.
+bool Step_Stat(Rml::Context *, UIStepType const & step, long long)
+{
+	std::istringstream words(step.Argument);
+	std::string kind, result, country, map, score;
+	long long seconds = 0;
+	words >> kind >> result >> country >> map >> score >> seconds;
+
+	UIStatsMatchType match;
+	match.Kind = kind == "campaign" ? UI_STATS_CAMPAIGN : kind == "network" ? UI_STATS_NETWORK : UI_STATS_SKIRMISH;
+	match.Result = result == "won" ? UI_STATS_WON : result == "lost" ? UI_STATS_LOST : UI_STATS_LEFT;
+	match.Country = country;
+	match.Map = map;
+	std::replace(match.Map.begin(), match.Map.end(), '_', ' ');
+	match.Score = score == "-" ? -1 : std::atoll(score.c_str());
+	match.Seconds = seconds;
+	match.Date = "2026-12-19";
+	match.UnitsDestroyed = 12;
+	match.BuildingsDestroyed = 3;
+	match.UnitsLost = 5;
+	match.BuildingsLost = 1;
+	UI_Stats_Add_For_Test(match);
+	return(false);
+}
+
+
+bool Step_Forgetstats(Rml::Context *, UIStepType const &, long long)
+{
+	UI_Stats_Reset();
 	return(false);
 }
 
@@ -1536,6 +1573,8 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"played", Step_Played},
 		{"won", Step_Won},
 		{"forget", Step_Forget},
+		{"stat", Step_Stat},
+		{"forgetstats", Step_Forgetstats},
 		{"selected", Step_Selected},
 		{"rightedge", Step_Rightedge},
 		{"gap", Step_Gap},

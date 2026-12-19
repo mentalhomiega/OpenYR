@@ -1,0 +1,6 @@
+; An autotest run does not count in the statistics, so a script never writes into the player's own figures: the same win as
+; stats-skirmish-win.txt, with [Statistics] InTests left off. Expects "Statistics: not counted, an autotest run".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/stats-autotest-not-counted.txt -AIPlayers 1 -Width 800 -Height 600 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Statistics: (counted|not counted)|Exception"
+0 continuewin
+300 killhouse Africans 0
+1500 quit
