@@ -1,0 +1,95 @@
+; The Mods page with total conversions, submods and mission packs (the made-up mods in mods-kinds). One main game at a time, a
+; submod or mission pack brings its game on, packs and submods combine, Move works inside a group, and Yuri's Revenge turns the
+; game off. `MODS list` lines show the Mods= list after each change; `count #mods .radio.on` is the main games chosen (always 1).
+; The mods are copied into the Mods folder and taken out again at the end. Nothing is saved: Cancel leaves the page.
+; Run: scripts/run_autotest.ps1 -Script src-agent125/tests/autotest/settings-mods-kinds.txt -Build agent125 -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Settings "[Options]<newline>Mods=," -Filter 'AUTOTEST|MODS|UISCRIPT made|no such|Exception'
+ui waitfor backdrop
+ui wait 2000
+ui modsmake mods-kinds
+ui press Options
+ui wait 1500
+ui click tab-mods
+ui wait 900
+ui count #mods .radio.on
+ui checked mod-yuri-on
+ui text #status
+ui shot mods-kinds-start
+
+; Choose between two total conversions.
+ui click mod-KtAlpha-main
+ui wait 300
+ui count #mods .radio.on
+ui text #kindline
+ui click mod-KtBeta
+ui wait 300
+ui text #status
+ui click mod-KtBeta-main
+ui wait 300
+ui count #mods .radio.on
+ui text #kindline
+
+; A submod brings its game on and turns the other game off.
+ui click mod-KtAlphaSub
+ui wait 300
+ui text #kindline
+ui text #status
+ui click mod-KtAlphaSub-on
+ui wait 300
+ui checked mod-KtAlphaSub-on
+ui count #mods .radio.on
+ui shot mods-kinds-submod
+
+; Mission packs of one game combine, ahead of the submods, with the ordinary mod last.
+ui click mod-KtAlphaPack-on
+ui wait 300
+ui click mod-KtAlphaPack2-on
+ui wait 300
+ui click mod-KtTools-on
+ui wait 300
+ui shot mods-kinds-packs
+
+; Move Up and Down work inside a group.
+ui click mod-KtAlphaPack2
+ui wait 300
+ui disabled up
+ui disabled down
+ui click up
+ui wait 300
+ui disabled up
+ui click mod-KtTools
+ui wait 300
+ui disabled up
+ui disabled down
+ui click mod-KtAlphaSub
+ui wait 300
+ui disabled up
+ui disabled down
+
+; A submod of a game that is not installed cannot be turned on.
+ui click mod-KtOrphan
+ui wait 300
+ui text #status
+ui text #kindline
+ui disabled toggle
+ui click mod-KtOrphan-on
+ui wait 300
+ui checked mod-KtOrphan-on
+
+; Choosing Yuri's Revenge turns the total conversion off, with its packs and submods.
+ui click mod-yuri-main
+ui wait 300
+ui count #mods .radio.on
+ui checked mod-KtAlphaSub-on
+ui checked mod-KtAlphaPack-on
+ui shot mods-kinds-yuri
+
+; A pack for Yuri's Revenge, then a total conversion turns it off again.
+ui click mod-KtYrPack-on
+ui wait 300
+ui click mod-KtAlpha-main
+ui wait 300
+ui checked mod-KtYrPack-on
+ui click cancel
+ui wait 1000
+ui modsmake clean
+ui quit

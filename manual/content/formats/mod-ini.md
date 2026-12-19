@@ -48,6 +48,10 @@ AI=ai.ini
 | `Art` | The art overlay |
 | `AI` | The AI overlay |
 | `Hud` | The HUD layout file, which moves and restyles the in-game interface's elements when `HudFramework=yes` |
+| `Type` | What the mod is for: `total` for a total conversion, `submod` for a change to one, `missions` for a mission pack. Any other word, or no `Type`, is an ordinary mod. The word is read whatever its case. |
+| `For` | For a `submod` or `missions` mod, the folder name of the mod it goes on, such as `MentalOmega`. A mission pack with no `For` goes on Yuri's Revenge; a submod with no `For` is an ordinary mod. A `For` that names the mod itself is dropped, and one that names a mod that is not a total conversion makes the mod an ordinary one. |
+
+A mod without a `Type` takes its kind from the mod list the game ships, by folder name, so a mod installed before `Type` existed still sorts correctly. The [Mods screen](/using/mods/#the-mods-screen) uses the kind; the game itself reads the mods in the order `Mods=` gives, whatever their kind.
 
 Each overlay key names a file relative to the mod's folder, such as `rules.ini` or `INI\rules.ini`. The game opens the overlay at that path only. If no file is there, the debug log says so and the game reads nothing in its place: a file of the same name in another folder or in an archive is never read instead.
 `Hud` names a file of the in-game interface's layout, read only when `HudFramework` is `yes`; it is not read over a base file. The file's keys are described in the game's `docs/INGAME_UI.md`, under "Restyling the HUD from a mod".

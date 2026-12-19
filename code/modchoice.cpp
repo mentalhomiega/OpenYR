@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cctype>
 #include <climits>
+#include <map>
 
 
 static std::string Trim(std::string const & text)
@@ -91,6 +92,67 @@ static std::string Folder_Key(std::string const & folder)
 	std::string key = Lower(folder);
 	std::replace(key.begin(), key.end(), '/', '\\');
 	return(key);
+}
+
+
+ModKindType Mod_Kind_From_Text(std::string const & text)
+{
+	std::string const word = Lower(Trim(text));
+	if (word == "total") {
+		return(ModKindType::TOTAL);
+	}
+	if (word == "submod") {
+		return(ModKindType::SUBMOD);
+	}
+	if (word == "missions") {
+		return(ModKindType::MISSIONS);
+	}
+	return(ModKindType::ORDINARY);
+}
+
+
+char const * Mod_Kind_Word(ModKindType kind)
+{
+	switch (kind) {
+		case ModKindType::TOTAL:
+			return("total");
+		case ModKindType::SUBMOD:
+			return("submod");
+		case ModKindType::MISSIONS:
+			return("missions");
+		default:
+			return("");
+	}
+}
+
+
+char const * Mod_Kind_Label(ModKindType kind)
+{
+	switch (kind) {
+		case ModKindType::TOTAL:
+			return("Total conversion");
+		case ModKindType::SUBMOD:
+			return("Submod");
+		case ModKindType::MISSIONS:
+			return("Mission pack");
+		default:
+			return("");
+	}
+}
+
+
+// The lower case own folder name of a mod, which is how a submod or mission pack names the mod it goes on.
+static std::string Own_Key(ModChoiceType const & mod)
+{
+	return(Lower(Mod_Folder_Own_Name(mod.Folder)));
+}
+
+
+// The mod a submod or mission pack names, or empty when it names none or only itself.
+static std::string Named_Parent(ModChoiceType const & mod)
+{
+	std::string const parent = Lower(Mod_Folder_Own_Name(Trim(mod.For)));
+	return((parent == Own_Key(mod)) ? std::string() : parent);
 }
 
 
@@ -182,6 +244,9 @@ void ModChoiceClass::Add_Found(std::vector<ModChoiceType> const & found)
 			same->Name = mod.Name;
 			same->Description = mod.Description;
 			same->Found = true;
+			same->Kind = mod.Kind;
+			same->For = mod.For;
+			same->Declared = mod.Declared;
 			continue;
 		}
 		mod.Id = ++id;
@@ -190,6 +255,22 @@ void ModChoiceClass::Add_Found(std::vector<ModChoiceType> const & found)
 		Entries.push_back(mod);
 	}
 
+	Apply_Kinds(KindData);
+}
+
+
+void ModChoiceClass::Apply_Kinds(std::vector<ModKindEntryType> const & data)
+{
+	KindData = data;
+	for (ModChoiceType & mod : Entries) {
+		if (mod.Declared) {
+			continue;
+		}
+		std::string const own = Own_Key(mod);
+		auto const same = std::find_if(KindData.begin(), KindData.end(), [&own](ModKindEntryType const & entry) { return(Lower(entry.Folder) == own); });
+		mod.Kind = (same != KindData.end()) ? same->Kind : ModKindType::ORDINARY;
+		mod.For = (same != KindData.end()) ? same->For : std::string();
+	}
 	Arrange();
 }
 
@@ -232,19 +313,279 @@ int ModChoiceClass::Place(int id) const
 
 bool ModChoiceClass::Can_Toggle(int id) const
 {
-	ModChoiceType const * mod = Find(id);
-	return(mod != nullptr && !Is_Locked(*mod) && (mod->Listed || Is_Listable(mod->Entry)));
+	return(Plan_Toggle(id).Allowed);
+}
+
+
+ModChoiceType const * ModChoiceClass::Find_Own(std::string const & key) const
+{
+	for (ModChoiceType const & mod : Entries) {
+		if (Own_Key(mod) == key) {
+			return(&mod);
+		}
+	}
+	return(nullptr);
+}
+
+
+/// <summary>
+/// Gives what a mod counts as. A submod or mission pack that names a mod that is no total conversion goes on nothing,
+/// so it counts as an ordinary mod, as does a submod that names none. One that names a total conversion that is not
+/// installed keeps its kind; Needs_Folder says what it lacks.
+/// </summary>
+ModKindType ModChoiceClass::Role(ModChoiceType const & mod) const
+{
+	if (mod.Kind != ModKindType::SUBMOD && mod.Kind != ModKindType::MISSIONS) {
+		return(mod.Kind);
+	}
+
+	std::string const named = Named_Parent(mod);
+	if (named.empty()) {
+		return((mod.Kind == ModKindType::MISSIONS) ? ModKindType::MISSIONS : ModKindType::ORDINARY);
+	}
+
+	ModChoiceType const * const parent = Find_Own(named);
+	return((parent != nullptr && parent->Kind != ModKindType::TOTAL) ? ModKindType::ORDINARY : mod.Kind);
+}
+
+
+ModChoiceType const * ModChoiceClass::Parent_Of(ModChoiceType const & mod) const
+{
+	ModKindType const role = Role(mod);
+	if (role != ModKindType::SUBMOD && role != ModKindType::MISSIONS) {
+		return(nullptr);
+	}
+
+	std::string const named = Named_Parent(mod);
+	ModChoiceType const * const parent = named.empty() ? nullptr : Find_Own(named);
+	return((parent != nullptr && parent->Found) ? parent : nullptr);
+}
+
+
+std::string ModChoiceClass::Needs_Folder(ModChoiceType const & mod) const
+{
+	ModKindType const role = Role(mod);
+	if (role != ModKindType::SUBMOD && role != ModKindType::MISSIONS) {
+		return(std::string());
+	}
+
+	std::string const named = Named_Parent(mod);
+	if (named.empty()) {
+		return(std::string());
+	}
+	ModChoiceType const * const parent = Find_Own(named);
+	return((parent == nullptr || !parent->Found) ? Mod_Folder_Own_Name(Trim(mod.For)) : std::string());
+}
+
+
+std::string ModChoiceClass::Parent_Name(ModChoiceType const & mod)
+{
+	return(Named_Parent(mod));
+}
+
+
+ModChoiceType const * ModChoiceClass::Main_Game(void) const
+{
+	for (ModChoiceType const & mod : Entries) {
+		if (mod.Kind == ModKindType::TOTAL && Is_On(mod) && mod.Found) {
+			return(&mod);
+		}
+	}
+	return(nullptr);
+}
+
+
+// Whether the mod is a submod or mission pack of the total conversion with that number.
+bool ModChoiceClass::Is_Dependent(ModChoiceType const & mod, int main) const
+{
+	ModChoiceType const * const parent = Parent_Of(mod);
+	return(parent != nullptr && parent->Id == main);
+}
+
+
+/// <summary>
+/// Works out what turning a mod on or off takes with it. A total conversion turned on turns off the other total
+/// conversions with their submods and mission packs, and the mission packs of Yuri's Revenge; one turned off takes its
+/// submods and mission packs with it. A submod or mission pack turned on brings its total conversion on, with the same
+/// turning off for the others. Mission packs and submods of one game combine freely. An ordinary mod changes
+/// nothing else. A mod only the command line names stays on, so a change that would turn one off cannot be made.
+/// </summary>
+ModToggleType ModChoiceClass::Plan_Toggle(int id) const
+{
+	ModToggleType plan;
+	ModChoiceType const * const mod = Find(id);
+	if (mod == nullptr) {
+		return(plan);
+	}
+	if (Is_Locked(*mod)) {
+		plan.Locked = mod->Id;
+		return(plan);
+	}
+	if (!mod->Listed && !Is_Listable(mod->Entry)) {
+		return(plan);
+	}
+
+	ModKindType const role = Role(*mod);
+	int keep = 0;
+
+	if (mod->Listed) {
+		for (ModChoiceType const & other : Entries) {
+			if (role == ModKindType::TOTAL && Is_On(other) && Is_Dependent(other, mod->Id)) {
+				plan.Off.push_back(other.Id);
+			}
+		}
+
+	} else if (role != ModKindType::ORDINARY) {
+		plan.Needs = Needs_Folder(*mod);
+		if (!plan.Needs.empty()) {
+			return(plan);
+		}
+
+		ModChoiceType const * const parent = (role == ModKindType::TOTAL) ? mod : Parent_Of(*mod);
+		keep = (parent != nullptr) ? parent->Id : 0;
+		if (parent != nullptr && parent != mod && !Is_On(*parent)) {
+			if (!Is_Listable(parent->Entry)) {
+				return(plan);
+			}
+			plan.On.push_back(parent->Id);
+		}
+
+		for (ModChoiceType const & other : Entries) {
+			if (other.Id == id || !Is_On(other)) {
+				continue;
+			}
+			ModKindType const kind = Role(other);
+			ModChoiceType const * const other_parent = Parent_Of(other);
+			bool off = false;
+			if (kind == ModKindType::TOTAL) {
+				off = other.Id != keep;
+			} else if (kind == ModKindType::SUBMOD) {
+				off = other_parent != nullptr && other_parent->Id != keep;
+			} else if (kind == ModKindType::MISSIONS) {
+				bool const for_yuri = Named_Parent(other).empty();
+				off = for_yuri ? keep != 0 : (other_parent != nullptr && other_parent->Id != keep);
+			}
+			if (off) {
+				plan.Off.push_back(other.Id);
+			}
+		}
+	}
+
+	for (int off : plan.Off) {
+		ModChoiceType const * const other = Find(off);
+		if (other != nullptr && other->CommandLine) {
+			plan.Locked = off;
+			return(plan);
+		}
+	}
+	plan.Allowed = true;
+	return(plan);
+}
+
+
+// Choosing Yuri's Revenge turns the total conversion off with its submods and mission packs.
+ModToggleType ModChoiceClass::Plan_Yuri(void) const
+{
+	ModToggleType plan;
+	for (ModChoiceType const & mod : Entries) {
+		if (!Is_On(mod)) {
+			continue;
+		}
+		ModKindType const role = Role(mod);
+		bool const goes_on_main = (role == ModKindType::SUBMOD || role == ModKindType::MISSIONS) && Parent_Of(mod) != nullptr;
+		if (role == ModKindType::TOTAL || goes_on_main) {
+			plan.Off.push_back(mod.Id);
+			if (mod.CommandLine && plan.Locked == 0) {
+				plan.Locked = mod.Id;
+			}
+		}
+	}
+	plan.Allowed = !plan.Off.empty() && plan.Locked == 0;
+	return(plan);
+}
+
+
+bool ModChoiceClass::Choose_Yuri(void)
+{
+	ModToggleType const plan = Plan_Yuri();
+	if (!plan.Allowed) {
+		return(false);
+	}
+	for (int off : plan.Off) {
+		Set_Listed(off, false);
+	}
+	Changed = true;
+	Arrange();
+	return(true);
+}
+
+
+std::string ModChoiceClass::Rule_Note(int id) const
+{
+	ModChoiceType const * const mod = Find(id);
+	if (mod == nullptr || !Is_On(*mod)) {
+		return(std::string());
+	}
+
+	ModKindType const role = Role(*mod);
+	if (role == ModKindType::TOTAL) {
+		for (ModChoiceType const & other : Entries) {
+			if (other.Id != id && Is_On(other) && Role(other) == ModKindType::TOTAL) {
+				return("Two main games");
+			}
+		}
+		return(std::string());
+	}
+	if (role != ModKindType::SUBMOD && role != ModKindType::MISSIONS) {
+		return(std::string());
+	}
+
+	std::string const named = Named_Parent(*mod);
+	if (!named.empty()) {
+		ModChoiceType const * const parent = Find_Own(named);
+		std::string const name = (parent != nullptr) ? parent->Name : Mod_Folder_Own_Name(Trim(mod->For));
+		if (parent == nullptr || !parent->Found || !Is_On(*parent)) {
+			return("Needs " + name);
+		}
+		if (Index_Of(parent->Id) > Index_Of(id)) {
+			return("Wrong order");
+		}
+	} else if (role == ModKindType::MISSIONS && Main_Game() != nullptr) {
+		return("Yuri's Revenge only");
+	}
+
+	return(std::string());
+}
+
+
+// The listed mods the mod can be moved among: the mission packs or the submods of one game, or the ordinary mods. A
+// total conversion has no order to keep.
+std::vector<int> ModChoiceClass::Siblings(ModChoiceType const & mod) const
+{
+	std::vector<int> ids;
+	ModKindType const role = Role(mod);
+	if (role == ModKindType::TOTAL) {
+		return(ids);
+	}
+	for (ModChoiceType const & other : Entries) {
+		if (other.Listed && Role(other) == role && (role == ModKindType::ORDINARY || Named_Parent(other) == Named_Parent(mod))) {
+			ids.push_back(other.Id);
+		}
+	}
+	return(ids);
 }
 
 
 bool ModChoiceClass::Can_Move(int id, int step) const
 {
-	int const index = Index_Of(id);
-	if (index < 0 || step == 0 || !Entries[index].Listed) {
+	ModChoiceType const * const mod = Find(id);
+	if (mod == nullptr || step == 0 || !mod->Listed) {
 		return(false);
 	}
-	int const target = index + step;
-	return(target >= 0 && target < Listed_Count());
+	std::vector<int> const siblings = Siblings(*mod);
+	int const place = (int)(std::find(siblings.begin(), siblings.end(), id) - siblings.begin());
+	int const target = place + step;
+	return(place < (int)siblings.size() && target >= 0 && target < (int)siblings.size());
 }
 
 
@@ -256,41 +597,67 @@ bool ModChoiceClass::Can_Move(int id, int step) const
 /// <returns>bool; Was the mod turned on or off?</returns>
 bool ModChoiceClass::Toggle(int id)
 {
-	if (!Can_Toggle(id)) {
+	ModToggleType const plan = Plan_Toggle(id);
+	if (!plan.Allowed) {
 		return(false);
 	}
 
-	int const index = Index_Of(id);
-	ModChoiceType mod = Entries[index];
-	Entries.erase(Entries.begin() + index);
-
-	mod.Listed = !mod.Listed;
-	if (mod.Listed) {
-		Entries.insert(Entries.begin() + Listed_Count(), mod);
-	} else {
-		Entries.push_back(mod);
+	for (int off : plan.Off) {
+		Set_Listed(off, false);
 	}
+	for (int on : plan.On) {
+		Set_Listed(on, true);
+	}
+	Set_Listed(id, !Find(id)->Listed);
 
+	Changed = true;
 	Arrange();
 	return(true);
 }
 
 
+// Puts a mod in or out of the list: one turned on goes to the end of the listed mods, one turned off to the mods that are off.
+void ModChoiceClass::Set_Listed(int id, bool listed)
+{
+	int const index = Index_Of(id);
+	if (index < 0 || Entries[index].Listed == listed) {
+		return;
+	}
+
+	ModChoiceType mod = Entries[index];
+	Entries.erase(Entries.begin() + index);
+
+	mod.Listed = listed;
+	if (listed) {
+		Entries.insert(Entries.begin() + Listed_Count(), mod);
+	} else {
+		Entries.push_back(mod);
+	}
+}
+
+
 /// <summary>
-/// Moves a listed mod the number of places given, earlier for a negative step.
+/// Moves a listed mod the number of places given among the mods it can be moved among, earlier for a negative step.
 /// </summary>
 /// <returns>bool; Was the mod moved? A mod the list does not hold, or a step past either end
-/// of the list, moves nothing.</returns>
+/// of its group, moves nothing.</returns>
 bool ModChoiceClass::Move(int id, int step)
 {
 	if (!Can_Move(id, step)) {
 		return(false);
 	}
 
+	std::vector<int> const siblings = Siblings(*Find(id));
+	int const place = (int)(std::find(siblings.begin(), siblings.end(), id) - siblings.begin());
+	int const target = Index_Of(siblings[place + step]);
+
 	int const index = Index_Of(id);
 	ModChoiceType const mod = Entries[index];
 	Entries.erase(Entries.begin() + index);
-	Entries.insert(Entries.begin() + index + step, mod);
+	Entries.insert(Entries.begin() + target, mod);
+
+	Changed = true;
+	Arrange();
 	return(true);
 }
 
@@ -356,9 +723,35 @@ int ModChoiceClass::Command_Line_Place(ModChoiceType const & mod) const
 }
 
 
+// Where a kind of mod goes in the list: the total conversion, its mission packs, its submods, then the ordinary mods.
+static int Kind_Rank(ModKindType kind)
+{
+	switch (kind) {
+		case ModKindType::TOTAL:
+			return(0);
+		case ModKindType::MISSIONS:
+			return(1);
+		case ModKindType::SUBMOD:
+			return(2);
+		default:
+			return(3);
+	}
+}
+
+
 void ModChoiceClass::Arrange(void)
 {
 	auto rest = std::stable_partition(Entries.begin(), Entries.end(), [](ModChoiceType const & mod) { return(mod.Listed); });
+
+	// Once the player has changed something the list is written in the order the rules give, each group in the order it
+	// was in. A list not yet changed is left as it was written.
+	if (Changed) {
+		std::map<int, int> rank;
+		for (ModChoiceType const & mod : Entries) {
+			rank[mod.Id] = Kind_Rank(Role(mod));
+		}
+		std::stable_sort(Entries.begin(), rest, [&rank](ModChoiceType const & left, ModChoiceType const & right) { return(rank[left.Id] < rank[right.Id]); });
+	}
 	std::stable_sort(rest, Entries.end(), [this](ModChoiceType const & left, ModChoiceType const & right) {
 		int const leftplace = Command_Line_Place(left);
 		int const rightplace = Command_Line_Place(right);

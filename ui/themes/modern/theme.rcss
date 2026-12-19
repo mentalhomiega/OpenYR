@@ -1689,6 +1689,31 @@ body.page-mods #mods .item
 	line-height: 28dp;
 }
 
+body.page-mods #browselist
+{
+	height: 150dp;
+}
+
+body.page-mods #mods .radio
+{
+	border-color: var(--t-accent, #b46bff);
+}
+
+body.page-mods #mods .radio.on
+{
+	background-color: var(--t-accent, #b46bff);
+}
+
+body.page-mods #mods .kind, body.page-mods #browselist .kind, body.page-mods #mods .item.header, body.page-mods #kindline
+{
+	color: var(--t-caption, #d9c8ff);
+}
+
+body.page-mods #kindline
+{
+	margin-top: 6dp;
+}
+
 body.page-mods #about
 {
 	margin-top: 28dp;

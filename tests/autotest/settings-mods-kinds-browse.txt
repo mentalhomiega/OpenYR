@@ -1,0 +1,70 @@
+; Browse with kinds: the kind in words on each row, the Type selector beside the search, "Submod of <name>" in the details, and
+; the note for a submod whose game is not installed (it can still be downloaded). The list is a file (mods-kinds-browse/list.ini)
+; and the installed mods are the made-up ones in mods-kinds; KtAlpha and its two add-ons are installed, KtZeta is not.
+; Run: scripts/run_autotest.ps1 -Script src-agent125/tests/autotest/settings-mods-kinds-browse.txt -Build agent125 -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Settings "[Options]<newline>Mods=," -Filter 'AUTOTEST|MODS|no such|Exception'
+ui waitfor backdrop
+ui wait 2000
+ui modsmake mods-kinds
+ui modlist mods-kinds-browse/list.ini
+ui modlist forget
+ui moddownloads temp
+ui press Options
+ui wait 1500
+ui click tab-mods
+ui wait 700
+ui click browsebtn
+ui wait 1500
+ui count #browselist .item
+ui inside typefilter reveal
+ui shot mods-kinds-browse-all
+
+; Each kind alone.
+ui set typefilter 1
+ui wait 400
+ui count #browselist .item
+ui text #browselist .item
+ui set typefilter 2
+ui wait 400
+ui count #browselist .item
+ui set typefilter 3
+ui wait 400
+ui count #browselist .item
+ui text #browselist .item
+ui set typefilter 4
+ui wait 400
+ui count #browselist .item
+ui text #browselist .item
+ui set typefilter 0
+ui wait 400
+ui count #browselist .item
+
+; The details of a submod whose game is installed, one whose game is not, and one that names itself.
+ui click browse-KtAlphaSub
+ui wait 300
+ui text #kindline
+ui text #status
+ui click browse-KtZetaSub
+ui wait 300
+ui text #kindline
+ui text #status
+ui shot mods-kinds-browse-needs
+ui click browse-KtAlphaPack
+ui wait 300
+ui text #kindline
+ui click browse-KtSelf
+ui wait 300
+ui text #kindline
+ui text #status
+
+; The search and the type work together.
+ui set typefilter 2
+ui set search Zeta
+ui wait 400
+ui count #browselist .item
+ui text #browselist .item
+ui click back
+ui wait 500
+ui click cancel
+ui wait 1000
+ui modsmake clean
+ui quit

@@ -190,6 +190,13 @@ static void Read_Manifest(ModClass & mod)
 		mod.Name = name;
 	}
 	mod.Description = ini.Get_String("Mod", "Description");
+	std::string const type = Trimmed(ini.Get_String("Mod", "Type"), TRIM_SPACE_TAB);
+	std::string const parent = Trimmed(ini.Get_String("Mod", "For"), TRIM_SPACE_TAB);
+	mod.Declared = !type.empty();
+	mod.Kind = Mod_Kind_From_Text(type);
+	if (mod.Kind == ModKindType::SUBMOD || mod.Kind == ModKindType::MISSIONS) {
+		mod.For = parent;
+	}
 	mod.RulesFile = Overlay_Path(ini, mod.Folder, "Rules");
 	mod.ArtFile = Overlay_Path(ini, mod.Folder, "Art");
 	mod.AIFile = Overlay_Path(ini, mod.Folder, "AI");
@@ -272,6 +279,9 @@ static ModChoiceType Choice_Of(ModClass const & mod, std::string const & entry)
 	choice.Folder = mod.Folder;
 	choice.Name = mod.Name;
 	choice.Description = mod.Description;
+	choice.Kind = mod.Kind;
+	choice.For = mod.For;
+	choice.Declared = mod.Declared;
 	return(choice);
 }
 
@@ -408,6 +418,22 @@ static void Add_Map_Folders(ModClass const & mod)
 /// and a folder named a second time keeps its first place.
 /// </summary>
 /// <param name="list">The comma separated mod list from the deployment's configuration.</param>
+void Apply_Mod_Kinds(std::vector<ModKindEntryType> const & data)
+{
+	for (ModClass & mod : Mods) {
+		if (mod.Declared) {
+			continue;
+		}
+		std::string const own = Mod_Folder_Own_Name(mod.Folder);
+		auto const same = std::find_if(data.begin(), data.end(), [&own](ModKindEntryType const & entry) { return(_stricmp(entry.Folder.c_str(), own.c_str()) == 0); });
+		if (same != data.end()) {
+			mod.Kind = same->Kind;
+			mod.For = same->For;
+		}
+	}
+}
+
+
 void Init_Mods(char const * list)
 {
 	std::vector<std::string> names = Parse_Mod_List(list);

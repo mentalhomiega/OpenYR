@@ -74,7 +74,8 @@ The required files are those `OpenYRGame.exe` mounts at startup that retail copi
 | --- | --- |
 | `Name`, `Author`, `Version`, `Description` | Shown in the row. `Version` is compared, number by number, with `Version=` under `[Mod]` in the installed `mod.ini`; an older one is Update available, and a mod folder with no version counts as installed. |
 | `Folder` | The folder under `Mods`. A single folder name. |
-| `Needs` | Comma-separated mod ids. A mod whose needs are not installed has Play unavailable and the row says what is missing. |
+| `Needs` | Comma-separated mod ids. A mod whose needs are not installed has Play unavailable and the row says what is missing. For a submod or mission pack the first id is the mod it goes on. A need that names the entry itself is dropped; in the mod list a need must also be a safe id, each is kept once, and at most four are read. |
+| `Type` | What the mod is for: `total` (a total conversion, a game of its own), `submod` (changes a total conversion) or `missions` (a mission pack: adds missions to a total conversion, or to Yuri's Revenge when `Needs` names none). Anything else, or no `Type`, is an ordinary mod. The Mods page uses it for a mod installed without a `Type` in its `mod.ini`, and Browse shows it. Mental Omega is `total`; the Gedo Edition is a `submod` that needs it. |
 | `Website`, `ModDB`, `Community` | `https://` links, shown in this order. Install opens the ModDB page when the mod has no download; with no ModDB page it opens the first link. |
 | `DownloadUrl`, `DownloadSize`, `DownloadSha256` | The download. All three are required together. The URL is `https://` or an absolute local path (used by the tests). |
 | `Tested`, `ApproxSize` | Only the mod list reads them: `Tested=yes` shows Tested with OpenYR, and `ApproxSize` is the size in bytes shown when the entry has no download. |
@@ -113,9 +114,26 @@ The player picks a file, not a mod, so `Identify_Mod` works out which mod it hol
 
 `ui modsource <path>` in a menu script gives the next Install button its path, so `tests/autotest/settings-mods-install.txt` runs an install without the file dialog. It installs `tests/autotest/mods-install`.
 
+## Kinds of mod on the Mods page
+
+The page shows one tree. Yuri's Revenge and each total conversion have a round button (one is chosen at a time); mission packs and submods have check boxes, indented under their game; ordinary mods come last under "Other mods". The kind is always written in words on the row and in the details, and a mod that can be installed but is not keeps its place with "Not installed". With no total conversion, submod or mission pack anywhere the page stays a flat list.
+
+A mod declares its kind in its own `mod.ini` (`[Mod] Type=` and `For=`, the folder name of the game it goes on; see the mod.ini manual page), or the page takes it from the `Type` and first `Needs` of the entry with the same folder in `content.ini` or the mod list (`Mod_Kinds`). `mod.ini` wins. The rules live in `ModChoiceClass` (`code/modchoice.cpp`):
+
+- One main game: choosing a total conversion, or Yuri's Revenge, turns the other total conversions off with their submods and mission packs.
+- Turning on a submod or mission pack also chooses its game; if that game is not installed it cannot be turned on and the status line says what it needs.
+- Mission packs of one game combine, and so do submods. The saved order is the total conversion, its mission packs, its submods, then ordinary mods, each in the player's order. `Mods=` is still the plain comma list.
+- Move Up and Down work among the mission packs of one game, among its submods, and among ordinary mods.
+- A `Mods=` list that breaks the rules is shown as written with a note on the row, and is rewritten only once the player changes something. A mod only the command line names stays on, and a change that would turn it off is refused.
+- A submod that names no mod, itself, or a mod that is no total conversion is an ordinary mod; a mission pack that names itself goes on Yuri's Revenge.
+
+`ModClass` (`code/mods.h`) carries `Kind`, `For` and `Declared` for each mod in force; `Apply_Mod_Kinds(Mod_Kinds())` fills in those the data files name. The mission browser shows the mission list of the last active mod that has one, so while several packs are on it shows the last pack's list.
+
+Tests: `tests/mods` (`Test_Kinds`, `Test_Kind_Rules`, `Test_Kind_Command_Line`, `Test_Kind_Broken_Lists`) for the rules, `settings-mods-kinds.txt` for the page, `mods-kinds-missions.txt` for a pack's missions in the mission browser, and `mods-kinds-real.txt` for Mental Omega with the Gedo Edition. `ui modsmake <folder>` copies the made-up mods of `tests/autotest/mods-kinds` into the Mods folder and `ui modsmake clean` removes them.
+
 ## Browsing mods in the game
 
-The Mods page has a Browse mods... view that lists mods from our own mod list, with a search box. Each row shows the name and version, and Installed or Update available when the Mods folder has the mod. The details show the author, version, size, description, the links, and Tested with OpenYR or Not tested yet.
+The Mods page has a Browse mods... view that lists mods from our own mod list, with a search box. Each row shows the name and version, and Installed or Update available when the Mods folder has the mod. The details show the author, version, size, description, the links, and Tested with OpenYR or Not tested yet. A Type selector beside the search (All, Total conversions, Submods, Mission packs, Other) narrows the list, each row names its kind in words, and the details say "Submod of <name>" or "Mission pack for <name>". Getting a submod or mission pack whose game is not installed says which one to get first; it can still be downloaded.
 
 The list is `tools/launcher/modlist.ini`, a copy of which ships beside `content.ini`. It uses the entry format of `[Mod.<Id>]` above, plus a `[List]` section with `Version=<number>`, and the keys `Tested=yes` and `ApproxSize=<bytes>` (shown as the size when there is no download). It lists only mods that `content.ini` lists. `[List]` `Url=` in `content.ini` is the https address of the online copy.
 
@@ -125,7 +143,7 @@ The list is read as untrusted text (`Parse_Mod_List`): at most 256 KB and 200 en
 
 Get installs the entry's direct download when it has one. Otherwise it opens the mod's page (ModDB, else its first link) in the player's browser. The game never contacts ModDB itself. While Browse is open the game then watches the Windows Downloads folder (the known folder, read with `SHGetKnownFolderPath`) twice a second for a file that was created after Get was pressed, is not a browser's unfinished file (`.crdownload`, `.part`, `.tmp` and similar), and has kept its size and time for 1.5 seconds. A finished `.zip` is offered by name and size, and nothing is installed, opened or deleted until the player presses Install; Not now leaves it alone. The offer then goes through the same checks as Install from zip. A `.7z` or `.rar` is not opened: the page says to unpack it and press Install from folder. An `.exe` or `.msi` installer is never run: the page says so and points to Install from folder. Install from zip... and Install from folder... stay as they were.
 
-Tests: `ui modlist <path or https address>` points Browse at another list and logs the links it would open instead of opening them (`ui modlist forget` deletes the test copy of the saved list), `ui moddownloads temp` watches a new temporary folder, and `ui moddrop <file>` then `ui moddrop finish` plays a browser's download into it. `tests/autotest/settings-mods-browse.txt` walks the list, the search, Get, the wait, the offer and an install; `settings-mods-browse-lists.txt` covers a missing, a broken, a good and a saved list. `OPENYR_TEST_LOOPBACK_HTTP=1` lets the list address be `http://127.0.0.1:<port>/...` for a local server.
+Tests: `ui modlist <path or https address>` points Browse at another list and logs the links it would open instead of opening them (`ui modlist forget` deletes the test copy of the saved list), `ui moddownloads temp` watches a new temporary folder, and `ui moddrop <file>` then `ui moddrop finish` plays a browser's download into it. `tests/autotest/settings-mods-browse.txt` walks the list, the search, Get, the wait, the offer and an install; `settings-mods-browse-lists.txt` covers a missing, a broken, a good and a saved list; `settings-mods-kinds-browse.txt` covers the kinds and the Type selector. `OPENYR_TEST_LOOPBACK_HTTP=1` lets the list address be `http://127.0.0.1:<port>/...` for a local server.
 
 ## ModDB
 

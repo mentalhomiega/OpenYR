@@ -43,6 +43,12 @@ class ModClass
 		std::string Name;
 		std::string Description;
 
+		// [Mod] Type= and For=: what the mod is for and the folder name of the mod it goes on (see ModKindType). Declared
+		// is set when mod.ini has a Type; a mod without one takes its kind from the mod list.
+		ModKindType Kind = ModKindType::ORDINARY;
+		std::string For;
+		bool Declared = false;
+
 		// The full paths of the files mod.ini names for each overlay; empty when it names none.
 		std::string RulesFile;
 		std::string ArtFile;
@@ -91,17 +97,6 @@ class ModClass
 
 std::string Mod_Folder_Name(std::string const & name, std::string const & datadirectory);
 
-// The folder's own name, its last part. A trailing separator is ignored, so "Mods/Name/" gives "Name".
-inline std::string Mod_Folder_Own_Name(std::string const & folder)
-{
-	std::filesystem::path path(folder);
-	if (!path.has_filename()) {
-		path = path.parent_path();
-	}
-
-	return(path.filename().string());
-}
-
 ModClass Read_Mod(std::string const & folder);
 std::vector<ModClass> Find_Mods(std::string const & datadirectory);
 
@@ -126,6 +121,10 @@ ModChoiceClass Mod_Choices(char const * list, std::string const & datadirectory)
 std::vector<ModChoiceType> Found_Mod_Choices(std::string const & datadirectory);
 
 void Init_Mods(char const * list);
+
+// Gives the mods in force that have no Type in their mod.ini the kind and parent the data files give (Mod_Kinds in
+// modinstall.h). Active_Mods() carries each mod's Kind and For.
+void Apply_Mod_Kinds(std::vector<ModKindEntryType> const & data);
 void Clear_Mods(void);
 
 // The mods in force, in the order they are read; a later one overrides an earlier one.

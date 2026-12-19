@@ -36,6 +36,9 @@ class UIModsServiceClass
 		// The folders in the Mods folders as they are now.
 		virtual std::vector<ModChoiceType> Found(void) = 0;
 
+		// The kind of each mod the data files know, for a mod installed without a Type in its mod.ini.
+		virtual std::vector<ModKindEntryType> Kinds(void) { return(std::vector<ModKindEntryType>()); }
+
 		// The install calls of modinstall.h.
 		virtual std::vector<ModOfferType> Offers(void) = 0;
 		virtual bool Open_Page(std::string const & id) = 0;
@@ -71,7 +74,20 @@ struct UIModRow
 
 	// A mod that can be installed but is not; it has no check box to tick.
 	bool Missing = false;
+
+	// The tree: a main game has a round button, an add-on (submod or mission pack) is indented under its game, and the
+	// heading "Other mods" has neither. Kind is the kind in words.
+	bool Round = false;
+	bool Child = false;
+	bool Header = false;
+	std::string Kind;
 };
+
+// The row of Yuri's Revenge in the tree, the main game when no total conversion is on.
+inline constexpr int UI_MODS_YURI_ID = 1 << 30;
+
+// The heading "Other mods", which cannot be selected.
+inline constexpr int UI_MODS_HEADER_ID = -(1 << 30);
 
 
 // A row of the Browse list. Id is the index in the entries shown.
@@ -82,6 +98,7 @@ struct UIModBrowseRow
 	std::string Name;
 	std::string Version;
 	std::string Status;
+	std::string Kind;
 };
 
 
@@ -94,6 +111,12 @@ struct UIModsState
 	std::string Status;
 	bool Problem = false;
 	std::string ToggleCaption;
+
+	// What the selected mod is: "Total conversion", "Submod of Mental Omega", "Mission pack for Yuri's Revenge".
+	std::string KindLine;
+
+	// The list shows the tree of main games and their add-ons; without any kind of mod it stays a flat list.
+	bool Tree = false;
 	bool CanToggle = false;
 	bool CanRaise = false;
 	bool CanLower = false;
@@ -115,6 +138,10 @@ struct UIModsState
 	std::vector<UIModBrowseRow> BrowseRows;
 	int BrowseSelected = -1;
 	std::string Search;
+
+	// The Type selector beside the search: All, Total conversions, Submods, Mission packs, Other.
+	std::vector<UIChoice> TypeChoices;
+	int TypeFilter = 0;
 	std::string BrowseNote;
 	std::string BrowseFacts;
 	std::string BrowseTested;
@@ -154,6 +181,12 @@ class UIModsPresenterClass : public UIPresenterClass
 		void Get_Listed(void);
 		void Stop_Waiting(void);
 		void Show_Browse(void);
+		void Show_Tree(void);
+		std::string Row_Key(ModChoiceType const & mod) const;
+		UIModRow Entry_Row(ModChoiceType const & mod, bool child) const;
+		UIModRow Offer_Row(int index, bool child) const;
+		std::string Display_Name(std::string const & folder) const;
+		std::string Plan_Text(ModToggleType const & plan, bool turning_on) const;
 		std::string Preferred_Id(void) const;
 		ModListEntryType const * Selected_Entry(void) const;
 		ModOfferType const * Selected_Offer(void) const;

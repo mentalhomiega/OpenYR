@@ -106,7 +106,11 @@ struct ModType
 	// The folder under the Mods folder.
 	std::wstring Folder;
 
-	// Ids of the mods this one needs.
+	// What the mod is for: "total", "submod" or "missions" (docs/INSTALLER.md), or empty for an ordinary mod. Any other
+	// word in the file reads as empty.
+	std::wstring Type;
+
+	// Ids of the mods this one needs. For a submod or mission pack the first is the mod it goes on.
 	std::vector<std::wstring> Needs;
 
 	// Website, ModDB page and community link, in that order, each only when the entry has it.

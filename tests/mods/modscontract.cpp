@@ -591,6 +591,202 @@ void Remove_Root(void)
 }
 
 
+ModChoiceType Kind_Mod(char const * name, ModKindType kind = ModKindType::ORDINARY, char const * parent = "")
+{
+	ModChoiceType mod;
+	mod.Entry = name;
+	mod.Folder = std::string("D:\\Data\\Mods\\") + name + "\\";
+	mod.Name = name;
+	mod.Kind = kind;
+	mod.Declared = true;
+	mod.For = parent;
+	return(mod);
+}
+
+
+ModChoiceClass Kind_Choice(std::vector<ModChoiceType> const & listed, std::vector<ModChoiceType> const & found)
+{
+	return(ModChoiceClass(listed, {}, found));
+}
+
+
+// The listed mods as the list names them.
+std::string Listed_Names(ModChoiceClass const & choice)
+{
+	return(choice.List());
+}
+
+
+void Test_Kinds(void)
+{
+	Check(Mod_Kind_From_Text("total") == ModKindType::TOTAL && Mod_Kind_From_Text(" Submod ") == ModKindType::SUBMOD && Mod_Kind_From_Text("MISSIONS") == ModKindType::MISSIONS, "the kind words are read whatever the case and spacing");
+	Check(Mod_Kind_From_Text("totals") == ModKindType::ORDINARY && Mod_Kind_From_Text("total conversion") == ModKindType::ORDINARY && Mod_Kind_From_Text("") == ModKindType::ORDINARY && Mod_Kind_From_Text("mission pack") == ModKindType::ORDINARY, "any other word, as in a list that is not ours, is an ordinary mod");
+	Check(std::string(Mod_Kind_Word(ModKindType::SUBMOD)) == "submod" && std::string(Mod_Kind_Label(ModKindType::MISSIONS)) == "Mission pack" && std::string(Mod_Kind_Label(ModKindType::ORDINARY)).empty(), "each kind has its word and its label");
+	Check(Mod_Folder_Own_Name("D:\\Data\\Mods\\Name\\") == "Name" && Mod_Folder_Own_Name("Mods/Name") == "Name" && Mod_Folder_Own_Name("\\\\").empty(), "a folder's own name is its last part");
+
+	// What mod.ini says is read, and only a submod or mission pack keeps a For.
+	std::string const kinds = Root + "\\Kinds\\";
+	Make_Directory(Root + "\\Kinds");
+	for (char const * name : {"Tc", "Sub", "Pack", "Odd", "None"}) {
+		Make_Directory(kinds + name);
+	}
+	Write_File(kinds + "Tc\\mod.ini", "[Mod]\nType=total\nFor=Whatever\n");
+	Write_File(kinds + "Sub\\mod.ini", "[Mod]\nType=Submod\nFor= Tc \n");
+	Write_File(kinds + "Pack\\mod.ini", "[Mod]\nType=missions\n");
+	Write_File(kinds + "Odd\\mod.ini", "[Mod]\nType=bonus\nFor=Tc\n");
+	Write_File(kinds + "None\\mod.ini", "[Mod]\nName=None\n");
+	ModClass const tc = Read_Mod(kinds + "Tc\\");
+	ModClass const sub = Read_Mod(kinds + "Sub\\");
+	ModClass const pack = Read_Mod(kinds + "Pack\\");
+	ModClass const odd = Read_Mod(kinds + "Odd\\");
+	ModClass const none = Read_Mod(kinds + "None\\");
+	Check(tc.Kind == ModKindType::TOTAL && tc.For.empty() && tc.Declared, "a total conversion's mod.ini names its kind and keeps no For");
+	Check(sub.Kind == ModKindType::SUBMOD && sub.For == "Tc" && pack.Kind == ModKindType::MISSIONS && pack.For.empty(), "a submod and a mission pack read their For");
+	Check(odd.Kind == ModKindType::ORDINARY && odd.Declared && odd.For.empty(), "an unknown Type is an ordinary mod that mod.ini has settled");
+	Check(none.Kind == ModKindType::ORDINARY && !none.Declared, "a mod.ini with no Type leaves the kind to the data file");
+
+	// The data file supplies the kind of a mod whose mod.ini names none, and mod.ini wins where it does.
+	ModChoiceType plain = Kind_Mod("Gedo");
+	plain.Declared = false;
+	ModChoiceType declared = Kind_Mod("Mo", ModKindType::ORDINARY);
+	ModChoiceClass data = Kind_Choice({}, {plain, declared, Kind_Mod("Other")});
+	data.Apply_Kinds({{"gedo", ModKindType::SUBMOD, "Mo"}, {"MO", ModKindType::TOTAL, ""}, {"Other", ModKindType::TOTAL, ""}});
+	int const gedo_id = Id_Of(data, "Gedo");
+	int const mo_id = Id_Of(data, "Mo");
+	Check(data.Find(gedo_id)->Kind == ModKindType::SUBMOD && data.Find(gedo_id)->For == "Mo", "a mod without a Type takes the data file's kind and parent");
+	Check(data.Find(mo_id)->Kind == ModKindType::ORDINARY && data.Find(Id_Of(data, "Other"))->Kind == ModKindType::ORDINARY, "a mod whose mod.ini names a kind keeps it over the data file");
+}
+
+
+void Test_Kind_Rules(void)
+{
+	ModChoiceType const mo = Kind_Mod("MO", ModKindType::TOTAL);
+	ModChoiceType const pp = Kind_Mod("PP", ModKindType::TOTAL);
+	ModChoiceType const gedo = Kind_Mod("Gedo", ModKindType::SUBMOD, "MO");
+	ModChoiceType const gedo2 = Kind_Mod("Gedo2", ModKindType::SUBMOD, "MO");
+	ModChoiceType const ppsub = Kind_Mod("PPSub", ModKindType::SUBMOD, "PP");
+	ModChoiceType const apra = Kind_Mod("APRA", ModKindType::MISSIONS, "MO");
+	ModChoiceType const apra2 = Kind_Mod("Pack2", ModKindType::MISSIONS, "MO");
+	ModChoiceType const yrpack = Kind_Mod("YRPack", ModKindType::MISSIONS);
+	ModChoiceType const orphan = Kind_Mod("Orphan", ModKindType::SUBMOD, "Nowhere");
+	ModChoiceType const tech = Kind_Mod("Tech");
+	ModChoiceType const tools = Kind_Mod("Tools");
+	std::vector<ModChoiceType> const all = {tools, tech, orphan, yrpack, apra2, apra, ppsub, gedo2, gedo, pp, mo};
+
+	// Choosing a total conversion turns the other one off with what belongs to it.
+	ModChoiceClass choice = Kind_Choice({pp, ppsub, tech}, all);
+	Check(choice.Role(*choice.Find(Id_Of(choice, "PPSub"))) == ModKindType::SUBMOD && choice.Main_Game() != nullptr && choice.Main_Game()->Name == "PP", "the total conversion that is on is the main game");
+	ModToggleType plan = choice.Plan_Toggle(Id_Of(choice, "MO"));
+	Check(plan.Allowed && plan.Off.size() == 2 && plan.On.empty(), "choosing a total conversion turns off the other and its submod");
+	Check(choice.Toggle(Id_Of(choice, "MO")) && choice.List() == "MO,Tech", "and leaves it as the one main game, with the ordinary mod after it");
+
+	// A submod brings its game on, the other game and its add-ons go off, and the order follows the rules.
+	choice = Kind_Choice({pp, ppsub, tech}, all);
+	plan = choice.Plan_Toggle(Id_Of(choice, "Gedo"));
+	Check(plan.Allowed && plan.On.size() == 1 && plan.Off.size() == 2, "a submod turns its game on and the other game and its add-ons off");
+	Check(choice.Toggle(Id_Of(choice, "Gedo")) && choice.List() == "MO,Gedo,Tech", "so the list reads the game, the submod, then the ordinary mods");
+	Check(choice.Toggle(Id_Of(choice, "APRA")) && choice.List() == "MO,APRA,Gedo,Tech", "a mission pack of the game goes between the game and its submods");
+	Check(choice.Toggle(Id_Of(choice, "Pack2")) && choice.List() == "MO,APRA,Pack2,Gedo,Tech", "mission packs of one game combine");
+	Check(choice.Toggle(Id_Of(choice, "Gedo2")) && choice.List() == "MO,APRA,Pack2,Gedo,Gedo2,Tech", "and so do submods, in the order they were turned on");
+
+	// Move works within a group only.
+	Check(!choice.Can_Move(Id_Of(choice, "MO"), 1) && !choice.Can_Move(Id_Of(choice, "Tech"), -1) && !choice.Can_Move(Id_Of(choice, "Tech"), 1), "a total conversion and a lone ordinary mod do not move");
+	Check(choice.Can_Move(Id_Of(choice, "Gedo2"), -1) && !choice.Can_Move(Id_Of(choice, "Gedo2"), 1) && !choice.Can_Move(Id_Of(choice, "Gedo"), -1), "a submod moves among the submods");
+	Check(choice.Move(Id_Of(choice, "Gedo2"), -1) && choice.List() == "MO,APRA,Pack2,Gedo2,Gedo,Tech", "a submod moves above another");
+	Check(choice.Move(Id_Of(choice, "Pack2"), -1) && choice.List() == "MO,Pack2,APRA,Gedo2,Gedo,Tech", "a mission pack moves among the packs");
+
+	// Turning the game off takes its add-ons, and a mod of another game does not stay.
+	plan = choice.Plan_Toggle(Id_Of(choice, "MO"));
+	Check(plan.Allowed && plan.Off.size() == 4, "turning a game off turns its packs and submods off");
+	Check(choice.Toggle(Id_Of(choice, "MO")) && choice.List() == "Tech", "which leaves the ordinary mod");
+
+	// Yuri's Revenge: no total conversion, and the packs for it.
+	Check(!choice.Plan_Yuri().Allowed && choice.Main_Game() == nullptr, "with no total conversion on, Yuri's Revenge is chosen already");
+	Check(choice.Toggle(Id_Of(choice, "YRPack")) && choice.List() == "YRPack,Tech", "a mission pack with no For goes on Yuri's Revenge");
+	Check(choice.Toggle(Id_Of(choice, "PP")) && choice.List() == "PP,Tech", "choosing a total conversion turns the packs for Yuri's Revenge off");
+	Check(choice.Plan_Yuri().Allowed && choice.Choose_Yuri() && choice.List() == "Tech", "choosing Yuri's Revenge turns the total conversion off");
+
+	// A game that is not installed cannot be turned on, and the plan says what it needs.
+	plan = choice.Plan_Toggle(Id_Of(choice, "Orphan"));
+	Check(!plan.Allowed && plan.Needs == "Nowhere" && !choice.Toggle(Id_Of(choice, "Orphan")), "a submod whose game is not installed cannot be turned on");
+	ModChoiceClass without = Kind_Choice({}, {gedo, tech});
+	Check(!without.Can_Toggle(Id_Of(without, "Gedo")) && without.Plan_Toggle(Id_Of(without, "Gedo")).Needs == "MO", "and it names the game it needs");
+	Check(without.Toggle(Id_Of(without, "Tech")) && without.List() == "Tech", "an ordinary mod is no trouble");
+
+	// A submod that names no mod, itself, an ordinary mod or a submod goes on nothing: it is an ordinary mod.
+	ModChoiceType alone = Kind_Mod("Alone", ModKindType::SUBMOD);
+	ModChoiceType self = Kind_Mod("Self", ModKindType::SUBMOD, "self");
+	ModChoiceType onordinary = Kind_Mod("OnTech", ModKindType::SUBMOD, "Tech");
+	ModChoiceType onsub = Kind_Mod("OnSub", ModKindType::SUBMOD, "Gedo");
+	ModChoiceType loop_a = Kind_Mod("LoopA", ModKindType::SUBMOD, "LoopB");
+	ModChoiceType loop_b = Kind_Mod("LoopB", ModKindType::SUBMOD, "LoopA");
+	ModChoiceClass odd = Kind_Choice({}, {alone, self, onordinary, onsub, loop_a, loop_b, gedo, mo, tech});
+	for (char const * name : {"Alone", "Self", "OnTech", "OnSub", "LoopA", "LoopB"}) {
+		Check(odd.Role(*odd.Find(Id_Of(odd, name))) == ModKindType::ORDINARY, "a submod with no usable parent counts as an ordinary mod");
+	}
+	Check(odd.Toggle(Id_Of(odd, "LoopA")) && odd.Toggle(Id_Of(odd, "LoopB")) && odd.List() == "LoopA,LoopB", "so references in a circle cannot trap it");
+	ModChoiceType selfpack = Kind_Mod("SelfPack", ModKindType::MISSIONS, "SelfPack");
+	ModChoiceClass selfonly = Kind_Choice({}, {selfpack});
+	Check(selfonly.Role(*selfonly.Find(1)) == ModKindType::MISSIONS && selfonly.Parent_Of(*selfonly.Find(1)) == nullptr && selfonly.Needs_Folder(*selfonly.Find(1)).empty(), "a mission pack that names itself goes on Yuri's Revenge");
+	ModChoiceType totalfor = Kind_Mod("TotalFor", ModKindType::TOTAL, "MO");
+	Check(Kind_Choice({}, {totalfor, mo}).Role(totalfor) == ModKindType::TOTAL, "a total conversion's For does nothing");
+}
+
+
+void Test_Kind_Command_Line(void)
+{
+	ModChoiceType const mo = Kind_Mod("MO", ModKindType::TOTAL);
+	ModChoiceType const pp = Kind_Mod("PP", ModKindType::TOTAL);
+	ModChoiceType const gedo = Kind_Mod("Gedo", ModKindType::SUBMOD, "MO");
+	ModChoiceClass choice({}, {mo}, {mo, pp, gedo});
+
+	Check(choice.Main_Game() != nullptr && choice.Main_Game()->Name == "MO", "a total conversion the command line names is the main game");
+	ModToggleType const plan = choice.Plan_Toggle(Id_Of(choice, "PP"));
+	Check(!plan.Allowed && plan.Locked == Id_Of(choice, "MO") && !choice.Toggle(Id_Of(choice, "PP")), "another cannot be chosen: it would turn the command line's off");
+	Check(choice.Toggle(Id_Of(choice, "Gedo")) && choice.List() == "Gedo", "a submod of it needs nothing turned on");
+	Check(!choice.Plan_Yuri().Allowed && choice.Plan_Yuri().Locked == Id_Of(choice, "MO"), "Yuri's Revenge cannot be chosen either");
+}
+
+
+void Test_Kind_Broken_Lists(void)
+{
+	ModChoiceType const mo = Kind_Mod("MO", ModKindType::TOTAL);
+	ModChoiceType const pp = Kind_Mod("PP", ModKindType::TOTAL);
+	ModChoiceType const gedo = Kind_Mod("Gedo", ModKindType::SUBMOD, "MO");
+	ModChoiceType const pack1 = Kind_Mod("Pack1", ModKindType::MISSIONS, "MO");
+	ModChoiceType const yrpack = Kind_Mod("YRPack", ModKindType::MISSIONS);
+	ModChoiceType const tech = Kind_Mod("Tech");
+	std::vector<ModChoiceType> const all = {tech, yrpack, pack1, gedo, pp, mo};
+
+	// Two total conversions, a submod without its game, a submod before its game.
+	ModChoiceClass choice = Kind_Choice({gedo, tech, mo, pp, yrpack}, all);
+	Check(choice.List() == "Gedo,Tech,MO,PP,YRPack" && !choice.Is_Changed(), "a list that breaks the rules is shown as written");
+	Check(choice.Rule_Note(Id_Of(choice, "Gedo")) == "Wrong order", "a submod read before its game says so");
+	Check(choice.Rule_Note(Id_Of(choice, "PP")) == "Two main games" && choice.Rule_Note(Id_Of(choice, "MO")) == "Two main games", "two main games are both noted");
+	Check(choice.Rule_Note(Id_Of(choice, "YRPack")) == "Yuri's Revenge only" && choice.Rule_Note(Id_Of(choice, "Tech")).empty(), "a pack for Yuri's Revenge with a total conversion on is noted, an ordinary mod is not");
+
+	Check(choice.Toggle(Id_Of(choice, "Tech")) && choice.List() == "MO,PP,YRPack,Gedo", "the first change rewrites the list in the rules' order");
+
+	ModChoiceClass missing = Kind_Choice({gedo, tech}, {gedo, tech});
+	Check(missing.Rule_Note(Id_Of(missing, "Gedo")) == "Needs MO" && !missing.Is_Changed() && missing.List() == "Gedo,Tech", "a submod listed without its game is noted and the list is kept");
+	Check(missing.Toggle(Id_Of(missing, "Gedo")) && missing.List() == "Tech", "and can be turned off");
+
+	// The same game on twice in the list counts once, and an empty or unknown parent is no crash.
+	ModChoiceClass twice = Kind_Choice({mo, gedo, mo}, all);
+	Check(twice.List() == "MO,Gedo", "a mod listed twice is one mod");
+	Check(twice.Rule_Note(Id_Of(twice, "Gedo")).empty() && twice.Rule_Note(9999).empty(), "a list in order has no notes");
+
+	// The untrusted list: kinds and parents come from text we do not control.
+	ModChoiceType bare_tech = tech;
+	ModChoiceType bare_gedo = gedo;
+	ModChoiceType bare_mo = mo;
+	bare_tech.Declared = bare_gedo.Declared = bare_mo.Declared = false;
+	ModChoiceClass untrusted = Kind_Choice({}, {bare_tech, bare_gedo, bare_mo});
+	untrusted.Apply_Kinds({{"Gedo", ModKindType::SUBMOD, "Gedo"}, {"Tech", ModKindType::SUBMOD, "Gedo"}, {"", ModKindType::TOTAL, ""}, {"MO", Mod_Kind_From_Text("TOTAL!"), "Tech"}});
+	Check(untrusted.Find(Id_Of(untrusted, "Gedo"))->Kind == ModKindType::SUBMOD && untrusted.Role(*untrusted.Find(Id_Of(untrusted, "Gedo"))) == ModKindType::ORDINARY && untrusted.Toggle(Id_Of(untrusted, "Gedo")) && untrusted.List() == "Gedo", "a mod list naming a mod as its own parent leaves it an ordinary mod");
+}
+
+
 int main(void)
 {
 	GetCurrentDirectory(sizeof(OriginalDirectory), OriginalDirectory);
@@ -613,6 +809,10 @@ int main(void)
 	Test_Finding();
 	Test_Choices();
 	Test_Choice_Rules();
+	Test_Kinds();
+	Test_Kind_Rules();
+	Test_Kind_Command_Line();
+	Test_Kind_Broken_Lists();
 	Test_Player_Mod_List();
 	Test_Install_Folder();
 	Test_Map_Folders();

@@ -262,6 +262,12 @@ Copy the form below once for your details, and the issue block once per problem.
     start in the CnCNet room and the LAN lobby. It asks first, naming who is not ready, and starts them with the
     side, colour, start and team they have now. It stays off, with the reason beside it, while a player lacks the
     map or files, is on another build, or is still joining. Auto-start still waits for everyone.
+  - **Mods page:**
+    - The list is now a tree: Yuri's Revenge and each total conversion (Mental Omega, say) have a round button and
+      one is chosen at a time. Submods (the Gedo Edition) and mission packs are indented under their game and
+      turning one on chooses its game. Mission packs of one game can be on together.
+    - Browse has a Type selector and names each mod's kind. A list that breaks these rules is shown as it is, with
+      a note on the row, until you change something.
   - **Mission list:** a won mission has a star: bronze for Easy, silver for Normal and gold for Hard, with the
     difficulty's name at the end of the row. Winning it again on an easier difficulty keeps the better star. Missions
     you won in an earlier build have an outlined star and read "Won".

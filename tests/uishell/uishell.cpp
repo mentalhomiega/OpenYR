@@ -1665,7 +1665,7 @@ void Test_Mods_Presenter(void)
 		Check(Mod_Row_Names(state) == std::vector<std::string>{ "High Tech", "Gone", "Map Pack", "A;B", "Extra Units" }, "the mods screen lists the list's mods, the command line's, then the rest");
 		Check(state.Rows.size() == 5 && state.Rows[0].Place == "1" && state.Rows[1].Place.empty() && state.Rows[2].Place == "2" && state.Rows[4].Place.empty(), "the mods the game reads are numbered in its order");
 		Check(state.Rows.size() == 5 && state.Rows[0].On && state.Rows[1].On && state.Rows[2].On && !state.Rows[3].On && !state.Rows[4].On, "the listed and command line mods are on");
-		Check(state.Rows.size() == 5 && state.Rows[1].Note == "not found" && state.Rows[2].Note == "command line" && state.Rows[2].Locked && !state.Rows[0].Locked, "a missing folder and a command line mod say so");
+		Check(state.Rows.size() == 5 && state.Rows[1].Note == "Not found" && state.Rows[2].Note == "Command line" && state.Rows[2].Locked && !state.Rows[0].Locked, "a missing folder and a command line mod say so");
 		Check(state.Selected == state.Rows[0].Id && state.Description == "Adds a laser tank." && state.Folder == "D:\\Game\\Mods\\HighTech\\", "the first mod starts selected with its description and folder");
 		Check(state.ToggleCaption == "Turn Off" && state.CanToggle && !state.CanRaise && state.CanLower && state.Status == ModsHint, "a listed mod can be turned off and moved down");
 
@@ -1761,8 +1761,8 @@ void Test_Mods_Install(void)
 	UIModsPresenterClass presenter(service, Mods_Fixture());
 	UIModsState const & state = presenter.State;
 
-	Check(state.Rows.size() == 6 && state.Rows[0].Note == "update available", "a known mod with a newer version says so on its row");
-	Check(state.Rows.size() == 6 && state.Rows[5].Name == "Mental Omega" && state.Rows[5].Note == "not installed" && state.Rows[5].Missing && state.Rows[5].Id < 0 && state.Rows[5].Key == "get-MentalOmega", "a known mod that is not installed comes last");
+	Check(state.Rows.size() == 6 && state.Rows[0].Note == "Update available", "a known mod with a newer version says so on its row");
+	Check(state.Rows.size() == 6 && state.Rows[5].Name == "Mental Omega" && state.Rows[5].Note == "Not installed" && state.Rows[5].Missing && state.Rows[5].Id < 0 && state.Rows[5].Key == "get-MentalOmega", "a known mod that is not installed comes last");
 	Check(state.CanGet && state.GetCaption == "Open page...", "a mod with an update offers its page");
 
 	int const missing = state.Rows[5].Id;
@@ -1895,7 +1895,7 @@ void Test_Mods_Browse(void)
 	Drive(presenter, "browse");
 	Check(state.Browsing && service.ListBegun == 1 && state.BrowseRows.size() == 3 && state.Status == "Loading the mod list...", "Browse opens the list and says it is loading");
 	Check(state.BrowseRows[0].Status.empty() && state.BrowseRows[1].Status == "Installed" && state.BrowseRows[2].Status == "Update available", "installed mods and updates are named in words");
-	Check(state.BrowseSelected == 0 && state.BrowseTested == "Tested with OpenYR" && state.BrowseLinks == "Links: Website, ModDB" && state.CanGet && state.CanWebsite && state.GetCaption == "Get...", "the first entry is selected with its facts and a Get button");
+	Check(state.BrowseSelected == 0 && state.BrowseTested == "Tested with OpenYR" && state.BrowseLinks == "Links: Website, ModDB" && state.CanGet && state.CanWebsite && state.GetCaption == "Open page...", "the first entry is selected with its facts and a Get button");
 	Check(state.BrowseFacts == "By A. Author  |  Version 2.0  |  3.0 MB", "author, version and size show");
 
 	service.Listed.Loading = false;
@@ -1953,7 +1953,7 @@ void Test_Mods_Browse(void)
 	Drive(presenter, "bselect", 0);
 	Drive(presenter, "bget");
 	Drive(presenter, "bwait");
-	Check(!state.Waiting && !service.Watching && state.Status == "Stopped waiting for the download.", "Stop waiting ends the watch");
+	Check(!state.Waiting && !service.Watching && state.Status == "Stopped waiting for the download.", "Stop ends the watch");
 	Drive(presenter, "bsite");
 	Check(service.Opened.back() == "Alpha site", "Website opens the website");
 
@@ -5731,18 +5731,18 @@ void Test_Mods_Screen(Rml::Context & context, CountingSystemInterfaceClass & sys
 			Rml::Element * name = Mod_Row_Part(rows[0], "name");
 			Rml::Element * place = Mod_Row_Part(rows[0], "place");
 			Rml::Element * note = Mod_Row_Part(rows[2], "note");
-			Check(rows[0]->GetId() == "mod-1" && rows[0]->IsClassSet("selected"), "a row carries its mod's id and the first starts selected");
+			Check(rows[0]->GetId() == "mod-HighTech" && rows[0]->IsClassSet("selected"), "a row carries its mod's id and the first starts selected");
 			Check(name != nullptr && name->GetInnerRML() == "High Tech" && place != nullptr && place->GetInnerRML() == "1", "a row shows its mod's name and place");
-			Check(note != nullptr && note->GetInnerRML() == "command line", "and what holds it on");
+			Check(note != nullptr && note->GetInnerRML() == "Command line", "and what holds it on");
 
 			Rml::Element * list = document->GetElementById("mods");
 			float right = (list != nullptr) ? list->GetAbsoluteOffset(Rml::BoxArea::Border).x + list->GetBox().GetSize(Rml::BoxArea::Border).x : 0.0f;
 			Check(note != nullptr && note->GetAbsoluteOffset(Rml::BoxArea::Border).x + note->GetBox().GetSize(Rml::BoxArea::Border).x <= right, "the note fits inside the list");
 		}
 
-		Rml::Element * tech = document->GetElementById("mod-1-on");
-		Rml::Element * maps = document->GetElementById("mod-3-on");
-		Rml::Element * extra = document->GetElementById("mod-4-on");
+		Rml::Element * tech = document->GetElementById("mod-HighTech-on");
+		Rml::Element * maps = document->GetElementById("mod-MapPack-on");
+		Rml::Element * extra = document->GetElementById("mod-Extra-on");
 		Check(tech != nullptr && tech->HasAttribute("checked") && !tech->HasAttribute("disabled"), "a listed mod's box is ticked and live");
 		Check(maps != nullptr && maps->HasAttribute("checked") && maps->HasAttribute("disabled"), "a command line mod's box is ticked and disabled");
 		Check(extra != nullptr && !extra->HasAttribute("checked"), "a mod that is off has an empty box");
@@ -5760,8 +5760,8 @@ void Test_Mods_Screen(Rml::Context & context, CountingSystemInterfaceClass & sys
 			context.Update();
 			rows = Visible_Rows(document, "mods");
 			Check(presenter.Choice.List() == "HighTech,Gone,Extra" && presenter.State.Selected == 4, "a click on a box turns the mod on and selects it");
-			Check(rows.size() == 5 && rows[2]->GetId() == "mod-4" && rows[2]->IsClassSet("selected") && !rows[0]->IsClassSet("selected"), "the row moves to the end of the list and shows selected");
-			Rml::Element * ticked = document->GetElementById("mod-4-on");
+			Check(rows.size() == 5 && rows[2]->GetId() == "mod-Extra" && rows[2]->IsClassSet("selected") && !rows[0]->IsClassSet("selected"), "the row moves to the end of the list and shows selected");
+			Rml::Element * ticked = document->GetElementById("mod-Extra-on");
 			Check(ticked != nullptr && ticked->HasAttribute("checked") && service.Saved.empty(), "its box shows ticked with nothing saved");
 		}
 
@@ -5785,7 +5785,7 @@ void Test_Mods_Screen(Rml::Context & context, CountingSystemInterfaceClass & sys
 			presenter.Drain();
 			view->Sync();
 			context.Update();
-			Check(rows[3]->GetId() == "mod-3" && presenter.State.Selected == 3 && toggle != nullptr && toggle->IsClassSet("disabled") && up->IsClassSet("disabled"), "a click on a command line mod's row selects it with its buttons disabled");
+			Check(rows[3]->GetId() == "mod-MapPack" && presenter.State.Selected == 3 && toggle != nullptr && toggle->IsClassSet("disabled") && up->IsClassSet("disabled"), "a click on a command line mod's row selects it with its buttons disabled");
 			Check(status != nullptr && status->GetInnerRML().find("command line") != std::string::npos, "and the status line says why");
 		}
 
@@ -5808,7 +5808,7 @@ void Test_Mods_Screen(Rml::Context & context, CountingSystemInterfaceClass & sys
 
 		context.SetDensityIndependentPixelRatio(2.0f);
 		context.Update();
-		Check(reveal != nullptr && reveal->GetBox().GetSize(Rml::BoxArea::Border) == Rml::Vector2f(1320.0f, 848.0f), "the dialog is twice the size at twice the ratio");
+		Check(reveal != nullptr && reveal->GetBox().GetSize(Rml::BoxArea::Border) == Rml::Vector2f(1320.0f, 924.0f), "the dialog is twice the size at twice the ratio");
 		context.SetDensityIndependentPixelRatio(1.0f);
 		context.Update();
 
@@ -5832,7 +5832,7 @@ void Test_Mods_Screen(Rml::Context & context, CountingSystemInterfaceClass & sys
 		view->Sync();
 		context.Update();
 
-		Rml::Element * tech = Rml(*view).Document()->GetElementById("mod-1-on");
+		Rml::Element * tech = Rml(*view).Document()->GetElementById("mod-HighTech-on");
 		if (tech != nullptr) {
 			Click(context, tech);
 			presenter.Drain();

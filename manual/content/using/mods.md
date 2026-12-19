@@ -42,12 +42,25 @@ A name is a folder inside a `Mods` folder, so `HighTech` is `Mods\HighTech\`. Th
 - A mod whose folder does not exist is skipped, and the debug log names the folder it looked for.
 - A folder named twice is used once, in the position where it was first named.
 
+### Kinds of mod
+
+A mod is one of four kinds, set by `Type=` and `For=` in its [`mod.ini`](/formats/mod-ini/):
+
+- A **total conversion** (Mental Omega, say) is a game of its own. One is chosen at a time, or none, which is Yuri's Revenge.
+- A **submod** (the Gedo Edition) changes a total conversion and goes on it.
+- A **mission pack** adds missions to a total conversion, or to Yuri's Revenge when it names none.
+- Any other mod is an ordinary mod and goes with any of them.
+
+The saved order is the total conversion, its mission packs, its submods, then the ordinary mods; `Mods=` stays a plain comma list.
+
 ### The Mods screen
 
 **Options**, then **Mods**, on the main menu opens a list of every folder in the `Mods` folders of the game's own directory and the game data directory, together with the mods the list names and the mods the command line names. Each row shows the mod's name from its [`mod.ini`](/formats/mod-ini/), or its folder's name, and selecting a row shows the mod's description and folder. A ticked mod is on. The mods the game can read are numbered in the order it reads them, so each mod overrides the ones above it.
 
+- When a total conversion, submod or mission pack is installed the list is a tree. Yuri's Revenge and each total conversion have a round button, and choosing one turns the other total conversions off with their submods and mission packs. Submods and mission packs have check boxes and stand under their game; turning one on chooses its game, and a mod whose game is not installed cannot be turned on. Ordinary mods are listed last under *Other mods*. Every row says its kind in words.
 - Tick a mod, or select it and choose **Turn On**, to add it to the end of the list. Untick it, or choose **Turn Off**, to take it out.
-- **Move Up** and **Move Down** move the selected mod within the list.
+- **Move Up** and **Move Down** move the selected mod among the mods of its kind: the submods of one game, its mission packs, or the ordinary mods.
+- A `Mods=` list that breaks these rules is shown as it is, with a note on the row, and is rewritten only when you change something. The game itself reads whatever the list says.
 - Until OK is pressed, the status line says that the list has changed and takes effect when the game starts again.
 - **OK** writes a changed list and shows a message that the change takes effect after a restart. The mods in force stay the same until the game starts again. **Cancel** discards the changes.
 

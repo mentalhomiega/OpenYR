@@ -9,6 +9,8 @@
 
 #pragma once
 
+#include "modchoice.h"
+
 #include <string>
 #include <vector>
 
@@ -30,6 +32,10 @@ struct ModOfferType
 
 	// How to get it, in one sentence.
 	std::string Note;
+
+	// What the mod is for, and for a submod or mission pack the folder of the mod it goes on (empty when it names none).
+	ModKindType Kind = ModKindType::ORDINARY;
+	std::string For;
 
 	bool Installed = false;
 	bool Update = false;
@@ -86,6 +92,12 @@ struct ModListEntryType
 
 	// The labels of its links, "Website, ModDB".
 	std::string Links;
+
+	// What the mod is for; for a submod or mission pack, the mod it goes on by folder and name, and whether that is installed.
+	ModKindType Kind = ModKindType::ORDINARY;
+	std::string For;
+	std::string ForName;
+	bool ForInstalled = false;
 	bool Tested = false;
 	bool Installed = false;
 	bool Update = false;
@@ -128,6 +140,9 @@ struct ModDownloadType
 };
 
 std::vector<ModOfferType> Mod_Offers(void);
+
+// The kind and parent folder of every mod content.ini and the mod list know, for a mod installed without a Type in its mod.ini.
+std::vector<ModKindEntryType> Mod_Kinds(void);
 
 // Starts reading the Browse list: the shipped and saved copies at once, the online copy on a thread.
 void Mod_List_Begin(void);
