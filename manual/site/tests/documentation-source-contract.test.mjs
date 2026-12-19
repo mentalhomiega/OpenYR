@@ -972,7 +972,7 @@ test('A lobby side entry carries its country', () => {
 
 	assert.match(
 		functionBody(lobby, 'void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)'),
-		/UI_Fill_Multiplay_Sides\(state\.Sides, Session\.House, &state\.Side\);/,
+		/UI_Fill_Multiplay_Sides\(state\.Sides, watching \? -1 : Session\.House, &state\.Side\);/,
 		'the side list is filled from the countries and positioned by the one the player holds');
 	assertOrdered(functionBody(source('code/ui/uienginehost.h'), 'void UI_Fill_Multiplay_Sides('), [
 		'UI_Multiplay_House_At(position)',

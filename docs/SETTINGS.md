@@ -1,6 +1,6 @@
 # Settings
 
-Settings are in the options screens (Settings in the modern menu style): the tabs Game, Display, Graphics, Audio, Keyboard, Accessibility, Performance, Debug (only in Debug mode) and Mods. They are saved in `RA2MD.INI` in the user folder, or in the file `[Files] Settings=` in `OPENTS.INI` names. A change applies when the page is closed with OK, unless its tip says "Applies at the next start." Key bindings are in [KEYBINDS.md](KEYBINDS.md), and the mod list is described in [LAUNCHER.md](LAUNCHER.md#the-mod-picker).
+Settings are in the options screens (Settings in the modern menu style): the tabs Game, Display, Graphics, Audio, Keyboard, Accessibility, Performance, Debug (only in Debug mode) and Mods. They are saved in `RA2MD.INI` in the user folder, or in the file `[Files] Settings=` in `OPENTS.INI` names. A change applies when the page is closed with OK, unless its tip says "Applies at the next start." Key bindings are in [KEYBINDS.md](KEYBINDS.md), and the Mods page is described in [INSTALLER.md](INSTALLER.md#installing-from-the-mods-page).
 
 ## Settings a player looks for
 
