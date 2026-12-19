@@ -378,6 +378,7 @@ a default and returns it when the section or entry is missing.
 | `Mod_Lobby_Selector_Rows`, `Mod_Lobby_Selector_Pool`, `Mod_Lobby_Pick_House`, `UI_Net_Add_Selectors` | `modlobby.h`, `ui/screens/netlobby/uinetlobby.h` | The mod's random country selectors as list rows, the countries one may land on, and the weighted pick; every lobby uses them. |
 | `Mod_Lobby()`, `Mod_Lobby_Launch_Keys(choice, map)` | `modlobby.h` | The game modes and options the mods in force declare, and the launch keys a choice writes for a map (LOBBY_MODES.md). |
 | `NativeSocket`, `NO_SOCKET`, `Close_Native(handle)` | `cncnet/cncnetnative.h` | Socket handle type for Winsock and POSIX. |
+| `Force_Start_Question(names)`, `Force_Start_Names(names)`, `Force_Start_Covers(named, current)`, `ForceStartAskClass` | `forcestart.h` | The host's Force start question, its names ("A, B and 2 others"), whether a start names every player not ready, and the open question that follows the list. Shared by the LAN lobby and the CnCNet room. |
 | `Show_Random_Map_Preview()` | `netshare.h` | Shows a random map's picture as the dialog preview. |
 
 ## Sound, messages and speech
