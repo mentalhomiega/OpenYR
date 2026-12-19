@@ -1000,7 +1000,7 @@ bool Step_Selected(Rml::Context * context, UIStepType const & step, long long)
 	}
 
 	Rml::Element * row = element->QuerySelector(".selected");
-	DebugString("AUTOTEST selected %s %s\n", step.Argument.c_str(), row != nullptr ? row->GetInnerRML().c_str() : "(none)");
+	DebugString("AUTOTEST selected %s %s\n", step.Argument.c_str(), row != nullptr ? Plain_Text(row).c_str() : "(none)");
 	return(false);
 }
 
