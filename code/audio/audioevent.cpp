@@ -211,6 +211,9 @@ AudioHandle AudioEventPoolClass::Handle_Of(EventClass const & event) const
 
 void AudioEventPoolClass::Report(EventClass const & event, AudioEventFate fate, EventClass const * by, float ramp)
 {
+	if (fate == AudioEventFate::STARTED && event.Type != nullptr) {
+		event.Type->StartCount++;
+	}
 	if (Observer == nullptr) {
 		return;
 	}

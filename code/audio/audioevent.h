@@ -26,7 +26,7 @@ class AudioSampleClass;
 class AudioStreamClass;
 
 
-// A sound type as the INI layer fills it in. Plain data apart from the two
+// A sound type as the INI layer fills it in. Plain data apart from the
 // runtime counters.
 class AudioEventTypeClass
 {
@@ -54,8 +54,10 @@ class AudioEventTypeClass
 		AudioGroupType Group = AUDIO_GROUP_SFX;
 
 		mutable int LiveCount = 0;
+		mutable int StartCount = 0;               // starts since the last Take_Start_Count
 		mutable unsigned SequentialIndex = 0;
 
+		int Take_Start_Count(void) const { int const count = StartCount; StartCount = 0; return(count); }
 		bool Never_Ends(void) const { return((Control & SOUND_CONTROL_LOOP) != 0 && Loop == 0); }
 		bool Has_Delay(void) const { return(DelayMax > 0); }
 

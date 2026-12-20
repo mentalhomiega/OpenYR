@@ -37,6 +37,8 @@
 #include <algorithm>
 #include <cstdlib>
 #include <string>
+#include <utility>
+#include <vector>
 
 
 DynamicVectorClass<VocClass *> Vocs;
@@ -49,6 +51,7 @@ int const DEFAULT_CHANNELS = 16;
 int const PIXELS_PER_CELL = 48;
 float const SILENT_LEVEL = 0.05f;
 int const POSITIONAL_MAX = 64;
+size_t const SOUND_COUNTS_LOGGED = 10;
 
 // The sound INI's [General] SoundMix= and DuckEffects=: 1 or 0 force the modern mix and the duck on or off.
 int SoundMixForce = FORCE_NONE;
@@ -616,8 +619,39 @@ void Static_Sounds_Serialize(SaveStreamClass & stream)
 }
 
 
+void Log_Sound_Counts(void)
+{
+	static int last_frame;
+	if (Frame >= last_frame && Frame - last_frame < SOUND_COUNT_TICKS) {
+		return;
+	}
+	int const since = last_frame;
+	last_frame = Frame;
+
+	std::vector<std::pair<int, VocClass const *>> counts;
+	for (int i = 0; i < Vocs.Count(); i++) {
+		int const count = Vocs[i]->Type_Data().Take_Start_Count();
+		if (count > 0 && Vocs[i]->Type_Data().Volume > 0.0f) {
+			counts.emplace_back(count, Vocs[i]);
+		}
+	}
+	// A frame behind the last one is a new or loaded game, so its counts span two games.
+	if (Debug_Quiet || counts.empty() || Frame < since) {
+		return;
+	}
+	std::stable_sort(counts.begin(), counts.end(), [](auto const & a, auto const & b) { return(a.first > b.first); });
+
+	std::string line;
+	for (size_t i = 0; i < counts.size() && i < SOUND_COUNTS_LOGGED; i++) {
+		line += std::string(i > 0 ? ", " : "") + counts[i].second->Type_Data().Name + " " + std::to_string(counts[i].first);
+	}
+	DebugString("Sounds: played from frame %d to %d: %s\n", since, Frame, line.c_str());
+}
+
+
 void Sound_Effect_AI(void)
 {
+	Log_Sound_Counts();
 	if (Shellmap_Silent()) {
 		return;
 	}

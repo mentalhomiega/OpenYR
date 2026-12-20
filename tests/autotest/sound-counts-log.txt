@@ -1,0 +1,25 @@
+; The debug log's count of the sounds played most (Log_Sound_Counts): GIDie is played 12 times and GISelect 5 times, so the line
+; for the first 1800 frames names GIDie 12 before GISelect 5, and the second line does not name them again.
+; Expected log: "Sounds: played from frame 0 to 1800: ... GIDie 12, ... GISelect 5", then a line or none for frames 1800 to 3600 without them.
+; Run: scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/sound-counts-log.txt -Width 640 -Height 480 -Seconds 120 -Uncapped -Filter "Sounds: |Exception"
+5 audiocapture sound-counts-log
+5 volume sound 1
+100 playsound GIDie
+150 playsound GISelect
+200 playsound GIDie
+250 playsound GISelect
+300 playsound GIDie
+350 playsound GISelect
+400 playsound GIDie
+450 playsound GISelect
+500 playsound GIDie
+550 playsound GISelect
+600 playsound GIDie
+700 playsound GIDie
+800 playsound GIDie
+900 playsound GIDie
+1000 playsound GIDie
+1100 playsound GIDie
+1200 playsound GIDie
+3700 audiocapture stop
+3710 quit

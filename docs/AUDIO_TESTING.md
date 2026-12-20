@@ -91,6 +91,9 @@ on its own:
   an INTERRUPT line clearing the lines that waited.
 - `Sound: <name> not played: it names no sample`, once for each sound, and `Audio: sample <file> not found`, once for
   each sample file.
+- `Sounds: played from frame <a> to <b>: <name> <count>, ...` every 1800 frames: the ten sounds that started most
+  often since the last such line, so a sound that repeats without end shows in a play-test log.
+  A sound with `Volume=0` is not counted.
 - `Audio: <n> commands dropped (<type> <count>, ...); first <type>, <reason>, voice <state>`, at most once a second,
   for commands the mixer could not apply: how many of each type, and for the first since the last such line why it
   was dropped (`ring-full`, `not-allocated`, `start-failed`, `not-live`, `reused` for a voice already playing a newer

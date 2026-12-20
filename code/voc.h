@@ -109,6 +109,11 @@ float Calculate_Volume_And_Pan(Coord const & coord, AudioEventTypeClass const & 
 
 // Once per game tick.
 void Sound_Effect_AI(void);
+
+// Writes the sounds played most since the last such line to the debug log, once every SOUND_COUNT_TICKS frames.
+enum { SOUND_COUNT_TICKS = 1800 };
+void Log_Sound_Counts(void);
+
 void Stop_All_Sound_Effects(void);
 
 // Gives the engine the sound mix and the speech duck in force: the sound INI's [General] SoundMix= and
