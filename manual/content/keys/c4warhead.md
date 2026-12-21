@@ -45,11 +45,10 @@ Without `C4Warhead`, the game crashes the first time any of these happens:
 - an aircraft falls to the ground while it still has strength;
 - a vehicle is stopped on a cell it cannot enter where no structure stands;
 - a Tiberium-spawning terrain object is destroyed;
-- a drop pod cannot place its passenger;
 - an explosive crate is collected;
 - an engineer's damage takes a structure below half strength or below [`ConditionRed`](/keys/conditionred/).
 
-A warhead with no explosion animation for the blast crashes the first five events in the same way. [`AnimList`](/keys/animlist/) covers when a blast has none. Over water, a `Conventional=yes` warhead also crashes a falling aircraft or a stranded vehicle when `SplashList` is empty.
+A warhead with no explosion animation for the blast crashes the first four events in the same way. [`AnimList`](/keys/animlist/) covers when a blast has none. Over water, a `Conventional=yes` warhead also crashes a falling aircraft or a stranded vehicle when `SplashList` is empty.
 :::
 
 Without `C4Warhead`, the events that explode deal no damage, and neither does the power tick. A `TiberiumChainReaction=yes` animation still burns the Tiberium away. Forced damage still lands in full.

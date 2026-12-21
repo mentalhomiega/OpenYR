@@ -23,7 +23,7 @@ related:
 
 ### Drop Pods superweapon
 
-The superweapon drops a squad of elite infantry around its target cell. The squad size is a random whole number from [`DropPodInfantryMinimum`](/keys/droppodinfantryminimum/) to [`DropPodInfantryMaximum`](/keys/droppodinfantrymaximum/), both included. Each soldier is picked from the superweapon's [`DropPod.Types`](/keys/droppod.types/), or else from [`DropPodTypes`](/keys/droppodtypes/) in `[General]`; with neither, each is an `E1` or an `E2` with equal chance.
+The superweapon drops a squad of infantry around its target cell, elite unless [`DropPod.Veterancy`](/keys/droppod.veterancy/) sets a lower rank. The squad size is a random whole number from [`DropPodInfantryMinimum`](/keys/droppodinfantryminimum/) to [`DropPodInfantryMaximum`](/keys/droppodinfantrymaximum/), both included, unless the superweapon's [`DropPod.Minimum`](/keys/droppod.minimum/) and [`DropPod.Maximum`](/keys/droppod.maximum/) replace them. Each soldier is picked from the superweapon's [`DropPod.Types`](/keys/droppod.types/), or else from [`DropPodTypes`](/keys/droppodtypes/) in `[General]`; with neither, each is an `E1` or an `E2` with equal chance.
 
 The squad lands in a cluster. The first soldier is aimed at the enterable cell nearest the target. Each later soldier is aimed near an enterable cell next to the previous soldier's destination.
 
@@ -93,18 +93,10 @@ No projectile is fired, and the weapon's range and rate of fire have no effect. 
 
 When the pod reaches the ground, the passenger's usual locomotor returns and the engine places the passenger where the pod landed. A placed passenger gets the landing animation its approach selected, goes idle, and scatters from the landing point.
 
-:::danger[Configure the pod animations]
-Give `DropPod` at least one entry. If the list is absent or empty, the game crashes the first time a passenger is placed at touchdown.
-
-Also set `AtmosphereEntry`. If it is unset, the game crashes the first time a passenger is placed at the start of its fall.
-
-Give `DropPodWeapon` a nonzero `Damage` and a warhead that lists at least one `AnimList` animation. Otherwise the game crashes on the pod's first shot.
-
-Give [`C4Warhead`](/keys/c4warhead/) at least one `AnimList` animation. If it is unset or lists none, the game crashes at the first blocked touchdown.
-:::
+An unset animation is left out: without a `DropPod` entry a landing shows no animation, and without `AtmosphereEntry` nothing appears where the fall starts.
 
 :::caution[A blocked touchdown destroys the passenger]
-If the passenger cannot be placed where the pod lands, it is destroyed. The landing point takes an explosion of 100 damage with [`C4Warhead`](/keys/c4warhead/), with the passenger as the attacker. The explosion can damage objects within 1.5 cells, and the actual loss depends on distance, armor, and the warhead. The warhead's clear-ground animation plays, but the `DropPod` landing animation does not.
+If the passenger cannot be placed where the pod lands, it is destroyed. The landing point takes an explosion of 100 damage with [`C4Warhead`](/keys/c4warhead/), with the passenger as the attacker. The explosion reaches as far as that warhead's [`CellSpread`](/keys/cellspread/), and the actual loss depends on distance, armor, and the warhead. The warhead's clear-ground animation plays, but the `DropPod` landing animation does not.
 :::
 
 :::caution[Preserve the exact key spelling]

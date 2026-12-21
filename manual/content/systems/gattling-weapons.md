@@ -53,7 +53,7 @@ Yuri's Revenge also reads a barrel length, barrel thickness and turret lock for 
 
 ## Stages
 
-An [`IsGattling=yes`](/keys/isgattling/) type fires the pair of weapons for its current stage: positions 1 and 2 at the first stage, 3 and 4 at the second, and so on. It fires the first weapon of the pair, and the second only at an aircraft in the air, and then only when `Weapon2` has an anti-aircraft projectile. A gattling type with no weapon in position 1 or 2 chooses between those two positions as an ordinary type does, at every stage.
+An [`IsGattling=yes`](/keys/isgattling/) type fires the pair of weapons for its current stage: positions 1 and 2 at the first stage, 3 and 4 at the second, and so on. It fires the first weapon of the pair, and the second only at an aircraft in the air, and then only when `Weapon2` has an anti-aircraft projectile. A gattling type with no weapon in position 1 or 2, or whose position 2 weapon sets [`NeverUse=yes`](/keys/neveruse/), fires position 1 at every stage.
 
 The stage follows the weapon's spin, a number that starts at `0`:
 
