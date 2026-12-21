@@ -2930,12 +2930,6 @@ int RenderFrameLead = 0;
 unsigned int RenderBlendShifts = 0;
 
 
-/// <summary>
-/// Returns how far, in screen pixels, the object is drawn from its current position so that it
-/// appears part way along its move from the previous game frame. The offset is zero while
-/// RenderBlend is 1, for an object with no previous position, and for one that moved more than
-/// two cells in a frame. It changes only where the object is drawn, never the game state.
-/// </summary>
 // Whether the object is drawn part way back toward where it stood before the current game frame, and how far back.
 static bool Render_Blends(Coord const & delta, double & back)
 {
@@ -2986,6 +2980,12 @@ void ObjectClass::Render_Sub_Offset_Between(Coord const & current, Coord const &
 }
 
 
+/// <summary>
+/// Returns how far, in screen pixels, the object is drawn from its current position so that it
+/// appears part way along its move from the previous game frame. The offset is zero while
+/// RenderBlend is 1, for an object with no previous position, and for one that moved more than
+/// two cells in a frame. It changes only where the object is drawn, never the game state.
+/// </summary>
 Point2D ObjectClass::Render_Blend_Offset(void) const
 {
 	return(Render_Blend_Offset_Between(Render_Coord(), RenderPrevCoord));

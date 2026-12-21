@@ -711,6 +711,22 @@ static void Keep_Nearest_Hits(WarheadTypeClass const * warhead, std::vector<Blas
 }
 
 
+static BulletTypeClass const * ExplodingProjectile = NULL;
+static HouseClass const * BlastAttackingHouse = NULL;
+
+
+BulletTypeClass const * Exploding_Projectile(void)
+{
+	return(ExplodingProjectile);
+}
+
+
+HouseClass const * Blast_Attacking_House(void)
+{
+	return(BlastAttackingHouse);
+}
+
+
 /***********************************************************************************************
  * Explosion_Damage -- Inflict an explosion damage affect.                                     *
  *                                                                                             *
@@ -748,22 +764,6 @@ static void Keep_Nearest_Hits(WarheadTypeClass const * warhead, std::vector<Blas
  *   06/20/1994 JLB : Source is a pointer.                                                     *
  *   06/18/1996 JLB : Strength could be negative for healing effects.                          *
  *=============================================================================================*/
-static BulletTypeClass const * ExplodingProjectile = NULL;
-static HouseClass const * BlastAttackingHouse = NULL;
-
-
-BulletTypeClass const * Exploding_Projectile(void)
-{
-	return(ExplodingProjectile);
-}
-
-
-HouseClass const * Blast_Attacking_House(void)
-{
-	return(BlastAttackingHouse);
-}
-
-
 bool Explosion_Damage(Coord const & coord, int strength, TechnoClass * source, WarheadTypeClass const * warhead, bool dochainreaction, HouseClass * sourcehouse, HouseClass const * spare_infantry_of, BulletTypeClass const * projectile, bool house_attacks)
 {
 	struct BlastScope {

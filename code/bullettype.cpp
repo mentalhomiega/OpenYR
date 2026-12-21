@@ -456,10 +456,6 @@ void BulletTypeClass::Post_Load(void)
 }
 
 
-/// <summary>
-/// Lists the members this bullet type carries.
-/// </summary>
-/// <param name="stream">The stream carrying the members.</param>
 // Whether interceptors may shoot at the projectile: its Interceptable, else [CombatDamage] ProjectileInterceptable (Phobos).
 bool BulletTypeClass::Is_Interceptable(void) const
 {
@@ -467,6 +463,10 @@ bool BulletTypeClass::Is_Interceptable(void) const
 }
 
 
+/// <summary>
+/// Lists the members this bullet type carries.
+/// </summary>
+/// <param name="stream">The stream carrying the members.</param>
 void BulletTypeClass::Serialize(SaveStreamClass & stream)
 {
 	BASECLASS::Serialize(stream);

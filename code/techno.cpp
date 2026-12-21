@@ -3262,6 +3262,23 @@ bool TechnoClass::Evaluate_Object(ThreatType method, int mask, int range, Techno
 }
 
 
+bool TechnoClass::Is_Mind_Controlled_Passenger(void) const
+{
+	return(Transporter != NULL && Transporter->TClass->IsOpenTopped && Transporter->MindControlledBy != NULL);
+}
+
+
+/// <summary>
+/// Whether Evaluate_Cell finds nothing for this object in a cell whose occupiers all belong to its house or to
+/// allies of it. Evaluate_Cell stops on an ally, and Passes_Before_Disguise_Roll lets one pass, only for a healer,
+/// a renovator, an AttackFriendlies type, a berserk object and a mind-controlled passenger.
+/// </summary>
+bool TechnoClass::Scan_Passes_Allied_Cells(void) const
+{
+	return(!Weapons_Heal(this) && !Is_Renovator() && !TClass->IsAttackFriendlies && !IsBerzerk && !Is_Mind_Controlled_Passenger());
+}
+
+
 /***********************************************************************************************
  * TechnoClass::Evaluate_Cell -- Determine the value and object of specified cell.             *
  *                                                                                             *
@@ -3291,23 +3308,6 @@ bool TechnoClass::Evaluate_Object(ThreatType method, int mask, int range, Techno
  *   06/19/1995 JLB : Created.                                                                 *
  *   09/22/1995 JLB : Zone checking enabled.                                                   *
  *=============================================================================================*/
-bool TechnoClass::Is_Mind_Controlled_Passenger(void) const
-{
-	return(Transporter != NULL && Transporter->TClass->IsOpenTopped && Transporter->MindControlledBy != NULL);
-}
-
-
-/// <summary>
-/// Whether Evaluate_Cell finds nothing for this object in a cell whose occupiers all belong to its house or to
-/// allies of it. Evaluate_Cell stops on an ally, and Passes_Before_Disguise_Roll lets one pass, only for a healer,
-/// a renovator, an AttackFriendlies type, a berserk object and a mind-controlled passenger.
-/// </summary>
-bool TechnoClass::Scan_Passes_Allied_Cells(void) const
-{
-	return(!Weapons_Heal(this) && !Is_Renovator() && !TClass->IsAttackFriendlies && !IsBerzerk && !Is_Mind_Controlled_Passenger());
-}
-
-
 bool TechnoClass::Evaluate_Cell(ThreatType method, int mask, Cell const & cell, int range, TechnoClass const * * object, int & value, int zone) const
 {
 	BStart(BENCH_EVAL_CELL);
@@ -4040,21 +4040,6 @@ static bool Is_Aggressive_Team_Member(TechnoClass const * techno)
 static void Show_Airstrike_Charging_Message(TechnoClass const * designator);
 
 
-/***********************************************************************************************
- * TechnoClass::AI -- Handles AI processing for techno object.                                 *
- *                                                                                             *
- *    This routine handles AI processing for techno objects. Typically, this merely dispatches *
- *    to the appropriate AI routines for the base classes.                                     *
- *                                                                                             *
- * INPUT:   none                                                                               *
- *                                                                                             *
- * OUTPUT:  none                                                                               *
- *                                                                                             *
- * WARNINGS:   Make sure that this routine is only called ONCE per game tick.                  *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *   12/09/1994 JLB : Created.                                                                 *
- *=============================================================================================*/
 void TechnoClass::Call_Airstrike(AbstractClass * target)
 {
 	bool const elite = Veterancy.Is_Elite();
@@ -4479,6 +4464,21 @@ void TechnoClass::Powered_Unit_AI(void)
 }
 
 
+/***********************************************************************************************
+ * TechnoClass::AI -- Handles AI processing for techno object.                                 *
+ *                                                                                             *
+ *    This routine handles AI processing for techno objects. Typically, this merely dispatches *
+ *    to the appropriate AI routines for the base classes.                                     *
+ *                                                                                             *
+ * INPUT:   none                                                                               *
+ *                                                                                             *
+ * OUTPUT:  none                                                                               *
+ *                                                                                             *
+ * WARNINGS:   Make sure that this routine is only called ONCE per game tick.                  *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   12/09/1994 JLB : Created.                                                                 *
+ *=============================================================================================*/
 void TechnoClass::AI(void)
 {
 	if (AutoDeath_AI(this)) {
@@ -8678,23 +8678,6 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 }
 
 
-/***********************************************************************************************
- * TechnoClass::Record_The_Kill -- Records the death of this object.                           *
- *                                                                                             *
- *    This routine is used to record the death of this object. It will handle updating the     *
- *    owner house with the kill record as well as springing any trigger events associated with *
- *    this object's death.                                                                     *
- *                                                                                             *
- * INPUT:   source   -- Pointer to the source of this object's death (if there is a source).   *
- *                                                                                             *
- * OUTPUT:  none                                                                               *
- *                                                                                             *
- * WARNINGS:   none                                                                            *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *   07/08/1995 JLB : Created.                                                                 *
- *   08/23/1995 JLB : Building loss is only counted if it received damage.                     *
- *=============================================================================================*/
 /// <summary>
 /// Pays the destroyer's owner this object's bounty when the destroyer hunts bounty, this object
 /// belonged to an enemy of a country that gives bounty, and the owner has a building from
@@ -8729,6 +8712,23 @@ void TechnoClass::Pay_Bounty(TechnoClass * source) const
 }
 
 
+/***********************************************************************************************
+ * TechnoClass::Record_The_Kill -- Records the death of this object.                           *
+ *                                                                                             *
+ *    This routine is used to record the death of this object. It will handle updating the     *
+ *    owner house with the kill record as well as springing any trigger events associated with *
+ *    this object's death.                                                                     *
+ *                                                                                             *
+ * INPUT:   source   -- Pointer to the source of this object's death (if there is a source).   *
+ *                                                                                             *
+ * OUTPUT:  none                                                                               *
+ *                                                                                             *
+ * WARNINGS:   none                                                                            *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   07/08/1995 JLB : Created.                                                                 *
+ *   08/23/1995 JLB : Building loss is only counted if it received damage.                     *
+ *=============================================================================================*/
 void TechnoClass::Record_The_Kill(TechnoClass * source)
 {
 	int points = TClass->Cost_Of(House);
@@ -9586,33 +9586,6 @@ int TechnoClass::Get_Z_Adjust(void) const
 }
 
 
-/***********************************************************************************************
- * TechnoClass::Techno_Draw_Object -- General purpose draw object routine.                     *
- *                                                                                             *
- *    This routine is used to draw the object. It will handle any remapping or cloaking        *
- *    effects required. This logic is isolated here since all techno object share the same     *
- *    render logic when it comes to remapping and cloaking.                                    *
- *                                                                                             *
- * INPUT:   shapefile   -- Pointer to the shape file that the shape will be drawn from.        *
- *                                                                                             *
- *          shapenum    -- The shape number of the object in the file to use.                  *
- *                                                                                             *
- *          x,y         -- Center pixel coordinate to use for rendering this object.           *
- *                                                                                             *
- *          window      -- The clipping window to use when rendering.                          *
- *                                                                                             *
- *          rotation    -- The rotation of the object.                                         *
- *                                                                                             *
- *          scale       -- The scaling factor to use (24.8 fixed point).                       *
- *                                                                                             *
- * OUTPUT:  none                                                                               *
- *                                                                                             *
- * WARNINGS:   none                                                                            *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *   07/08/1995 JLB : Created.                                                                 *
- *   01/11/1996 JLB : Added rotation and scaling.                                              *
- *=============================================================================================*/
 /// <summary>
 /// Gives the shape flags a visual character draws a shape with: a cloaked object is drawn see-through.
 /// Both ways of drawing an object's shape take it, from the object and from its render item.
@@ -9709,6 +9682,33 @@ int TechnoClass::Drawn_Brightness(int brightness) const
 }
 
 
+/***********************************************************************************************
+ * TechnoClass::Techno_Draw_Object -- General purpose draw object routine.                     *
+ *                                                                                             *
+ *    This routine is used to draw the object. It will handle any remapping or cloaking        *
+ *    effects required. This logic is isolated here since all techno object share the same     *
+ *    render logic when it comes to remapping and cloaking.                                    *
+ *                                                                                             *
+ * INPUT:   shapefile   -- Pointer to the shape file that the shape will be drawn from.        *
+ *                                                                                             *
+ *          shapenum    -- The shape number of the object in the file to use.                  *
+ *                                                                                             *
+ *          x,y         -- Center pixel coordinate to use for rendering this object.           *
+ *                                                                                             *
+ *          window      -- The clipping window to use when rendering.                          *
+ *                                                                                             *
+ *          rotation    -- The rotation of the object.                                         *
+ *                                                                                             *
+ *          scale       -- The scaling factor to use (24.8 fixed point).                       *
+ *                                                                                             *
+ * OUTPUT:  none                                                                               *
+ *                                                                                             *
+ * WARNINGS:   none                                                                            *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   07/08/1995 JLB : Created.                                                                 *
+ *   01/11/1996 JLB : Added rotation and scaling.                                              *
+ *=============================================================================================*/
 void TechnoClass::Techno_Draw_Object(ShapeSet const * shapefile, int shapenum, Point2D const & xdrawpoint, Rect const & rect, Dir256 rotation, int scale, int xzadjust, ZGradientType zgrad, bool zwrite, int brightness, ShapeSet const * zshapefile, int zshapenum, Point2D zoff, ShapeFlags_Type negflags) const
 {
 	if (shapefile != NULL) {
@@ -10359,27 +10359,6 @@ void TechnoClass::Calculate_Sinking_Offset(short height, int y) const
 }
 
 
-/***********************************************************************************************
- * TechnoClass::Detach -- Handles removal of target from tracking system.                      *
- *                                                                                             *
- *    This routine is called when the specified object is about to be removed from the game    *
- *    system. The target object is removed from any tracking computers that this object may    *
- *    have.                                                                                    *
- *                                                                                             *
- * INPUT:   target   -- The target object (as a target value) that is being removed from the   *
- *                      game.                                                                  *
- *                                                                                             *
- *          all      -- Is the target about to die? A false value might indicate that the      *
- *                      object is merely cloaking. In such a case, radio contact will not      *
- *                      be affected.                                                           *
- *                                                                                             *
- * OUTPUT:  none                                                                               *
- *                                                                                             *
- * WARNINGS:   none                                                                            *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *   07/29/1995 JLB : Created.                                                                 *
- *=============================================================================================*/
 /// <summary>
 /// Removes this object from the game; a mind controller lets its units go first.
 /// </summary>
@@ -10772,6 +10751,27 @@ void TechnoClass::Gattling_Rate_Down(int frames)
 }
 
 
+/***********************************************************************************************
+ * TechnoClass::Detach -- Handles removal of target from tracking system.                      *
+ *                                                                                             *
+ *    This routine is called when the specified object is about to be removed from the game    *
+ *    system. The target object is removed from any tracking computers that this object may    *
+ *    have.                                                                                    *
+ *                                                                                             *
+ * INPUT:   target   -- The target object (as a target value) that is being removed from the   *
+ *                      game.                                                                  *
+ *                                                                                             *
+ *          all      -- Is the target about to die? A false value might indicate that the      *
+ *                      object is merely cloaking. In such a case, radio contact will not      *
+ *                      be affected.                                                           *
+ *                                                                                             *
+ * OUTPUT:  none                                                                               *
+ *                                                                                             *
+ * WARNINGS:   none                                                                            *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   07/29/1995 JLB : Created.                                                                 *
+ *=============================================================================================*/
 void TechnoClass::Detach(AbstractClass const * target, bool all)
 {
 	BASECLASS::Detach(target, all);
@@ -11900,21 +11900,6 @@ void TechnoClass::Response_Move(void)
 }
 
 
-/***********************************************************************************************
- * TechnoClass::Response_Attack -- Handles the voice response when given attack order.         *
- *                                                                                             *
- *    This routine is called when a voice response to an attack order is desired. This routine *
- *    should be overridden for any object that actually have a voice response.                 *
- *                                                                                             *
- * INPUT:   none                                                                               *
- *                                                                                             *
- * OUTPUT:  none                                                                               *
- *                                                                                             *
- * WARNINGS:   This can generate an audio response.                                            *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *   07/29/1995 JLB : Created.                                                                 *
- *=============================================================================================*/
 /// <summary>
 /// Fetches the voice for an attack order on the target from the weapon it would be attacked
 /// with and the object's veterancy (TechnoClass::VoiceAttack, 0x7090A0), or VOC_NONE when the
@@ -11951,6 +11936,21 @@ VocType TechnoClass::Weapon_Attack_Voice(AbstractClass * target) const
 }
 
 
+/***********************************************************************************************
+ * TechnoClass::Response_Attack -- Handles the voice response when given attack order.         *
+ *                                                                                             *
+ *    This routine is called when a voice response to an attack order is desired. This routine *
+ *    should be overridden for any object that actually have a voice response.                 *
+ *                                                                                             *
+ * INPUT:   none                                                                               *
+ *                                                                                             *
+ * OUTPUT:  none                                                                               *
+ *                                                                                             *
+ * WARNINGS:   This can generate an audio response.                                            *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   07/29/1995 JLB : Created.                                                                 *
+ *=============================================================================================*/
 void TechnoClass::Response_Attack(void)
 {
 	if (TClass->VoiceAttack.Count()) {

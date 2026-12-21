@@ -1070,16 +1070,6 @@ void Tactical::Render_Outside_Map(Surface & surface)
 }
 
 
-/// <summary>
-/// Renders the tactical map for one display pass.
-/// A frame is assembled from several passes. The pan pass scrolls the cached surfaces, the
-/// background pass rebuilds the terrain layers into them, and the foreground pass draws the
-/// objects and overlays on top. A caller with no reason to split the work asks for
-/// DRAW_PASS_FULL and gets all of it in one call.
-/// </summary>
-/// <param name="surface">The composite surface the foreground objects are drawn onto.</param>
-/// <param name="fullredraw">Redraw the whole view rather than just the scrolled strips?</param>
-/// <param name="drawpass">Which rendering pass to perform. See DrawPassType.</param>
 // Names a rectangle of the tile layer that the background pass draws into, for the GPU pass's uploads.
 static void Note_Layer_Write(Rect const & rect)
 {
@@ -1148,6 +1138,16 @@ void Tactical::Note_Layer_Writes(Rect const & xpanrect, Rect const & ypanrect, b
 }
 
 
+/// <summary>
+/// Renders the tactical map for one display pass.
+/// A frame is assembled from several passes. The pan pass scrolls the cached surfaces, the
+/// background pass rebuilds the terrain layers into them, and the foreground pass draws the
+/// objects and overlays on top. A caller with no reason to split the work asks for
+/// DRAW_PASS_FULL and gets all of it in one call.
+/// </summary>
+/// <param name="surface">The composite surface the foreground objects are drawn onto.</param>
+/// <param name="fullredraw">Redraw the whole view rather than just the scrolled strips?</param>
+/// <param name="drawpass">Which rendering pass to perform. See DrawPassType.</param>
 void Tactical::Render(Surface & surface, bool fullredraw, int drawpass)
 {
 	/*

@@ -74,6 +74,10 @@ void const * TechnoTypeClass::WakeShapes = NULL;
 //**********************************************************************************************
 
 
+bool TechnoTypeClass::RadarJammersExist = false;
+bool TechnoTypeClass::InterceptorsExist = false;
+
+
 /***********************************************************************************************
  * TechnoTypeClass::TechnoTypeClass -- Constructor for techno type objects.                    *
  *                                                                                             *
@@ -90,10 +94,6 @@ void const * TechnoTypeClass::WakeShapes = NULL;
  *   03/19/1995 JLB : Created.                                                                 *
  *   05/11/1996 JLB : Moderated risk calc so range doesn't dominate.                           *
  *=============================================================================================*/
-bool TechnoTypeClass::RadarJammersExist = false;
-bool TechnoTypeClass::InterceptorsExist = false;
-
-
 TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	BASECLASS(ininame),
 	IsDoubleOwned(false),

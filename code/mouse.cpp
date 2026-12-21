@@ -238,6 +238,15 @@ Point2D MouseClass::Get_Mouse_Hotspot(MouseType mouse) const
 }
 
 
+static unsigned _ShapeChanges = 0;
+
+
+unsigned Mouse_Shape_Changes(void)
+{
+	return(_ShapeChanges);
+}
+
+
 /***********************************************************************************************
  * MouseClass::Override_Mouse_Shape -- Alters the shape of the mouse.                          *
  *                                                                                             *
@@ -258,15 +267,6 @@ Point2D MouseClass::Get_Mouse_Hotspot(MouseType mouse) const
  *   06/03/1994 JLB : Made into member function.                                               *
  *   12/24/1994 JLB : Added small control parameter.                                           *
  *=============================================================================================*/
-static unsigned _ShapeChanges = 0;
-
-
-unsigned Mouse_Shape_Changes(void)
-{
-	return(_ShapeChanges);
-}
-
-
 bool MouseClass::Override_Mouse_Shape(MouseType mouse, bool wsmall)
 {
 	assert((unsigned)mouse < MOUSE_COUNT + CustomControl.size());

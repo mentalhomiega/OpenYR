@@ -73,23 +73,6 @@ AbstractTypeClass::~AbstractTypeClass(void)
 }
 
 
-/***********************************************************************************************
- * AbstractTypeClass::Read_INI -- Reads the techno type data from the INI database.            *
- *                                                                                             *
- *    Use this routine to fill in the data for this techno type class object from the          *
- *    database specified. Typical use of this is for the rules parsing.                        *
- *                                                                                             *
- * INPUT:   ini   -- Reference to the INI database that the information will be lifted from.   *
- *                                                                                             *
- * OUTPUT:  bool; Was the database used to extract information? A failure (false) response     *
- *                would mean that the database didn't contain a section that applies to this   *
- *                techno class object.                                                         *
- *                                                                                             *
- * WARNINGS:   none                                                                            *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *   07/19/1996 JLB : Created.                                                                 *
- *=============================================================================================*/
 // Yuri's Revenge names an object by its UIName string (AbstractTypeClass::Read_INI); a label the table lacks falls back to Name.
 const char * AbstractTypeClass::Full_Name(void) const
 {
@@ -136,6 +119,23 @@ const char * AbstractTypeClass::Label_Text(std::string const & label, std::strin
 }
 
 
+/***********************************************************************************************
+ * AbstractTypeClass::Read_INI -- Reads the techno type data from the INI database.            *
+ *                                                                                             *
+ *    Use this routine to fill in the data for this techno type class object from the          *
+ *    database specified. Typical use of this is for the rules parsing.                        *
+ *                                                                                             *
+ * INPUT:   ini   -- Reference to the INI database that the information will be lifted from.   *
+ *                                                                                             *
+ * OUTPUT:  bool; Was the database used to extract information? A failure (false) response     *
+ *                would mean that the database didn't contain a section that applies to this   *
+ *                techno class object.                                                         *
+ *                                                                                             *
+ * WARNINGS:   none                                                                            *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   07/19/1996 JLB : Created.                                                                 *
+ *=============================================================================================*/
 bool AbstractTypeClass::Read_INI(CCINIClass const & ini)
 {
 	if (ini.Section_Present(IniName)) {

@@ -31,6 +31,9 @@
 #include <string>
 
 
+bool SuperWeaponTypeClass::BatteryTypesExist = false;
+
+
 /// <summary>
 /// Converts a super weapon behavior name into its type number.
 /// The behavior name says which hard coded effect a super weapon delivers -- the ion
@@ -38,9 +41,6 @@
 /// </summary>
 /// <returns>Returns with the super weapon type named. Otherwise, SUPER_NONE is
 /// returned.</returns>
-bool SuperWeaponTypeClass::BatteryTypesExist = false;
-
-
 SuperWeaponType Special_From_Name(char const * name)
 {
 	static const char * _names[SUPER_COUNT] = {

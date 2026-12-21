@@ -102,6 +102,13 @@ static unsigned Next_Serial(void)
 }
 
 
+// Where a picture of size bytes starts in a block: the middle, on a whole pixel pair.
+static std::size_t Centre_Offset(std::size_t blocksize, std::size_t size)
+{
+	return(((blocksize - size) / 2) & ~(std::size_t)3);
+}
+
+
 /***********************************************************************************************
  * DSurface::DSurface -- Off screen direct draw surface constructor.                           *
  *                                                                                             *
@@ -123,13 +130,6 @@ static unsigned Next_Serial(void)
  * HISTORY:                                                                                    *
  *   02/07/1997 JLB : Created.                                                                 *
  *=============================================================================================*/
-// Where a picture of size bytes starts in a block: the middle, on a whole pixel pair.
-static std::size_t Centre_Offset(std::size_t blocksize, std::size_t size)
-{
-	return(((blocksize - size) / 2) & ~(std::size_t)3);
-}
-
-
 DSurface::DSurface(int width, int height) :
 	DSurface(width, height, false)
 {
@@ -488,6 +488,9 @@ int DSurface::Stride(void) const
 }
 
 
+void (*Surface_Lock_Hook)(Surface const * surface) = NULL;
+
+
 /***********************************************************************************************
  * DSurface::Lock -- Fetches a working pointer into surface memory.                            *
  *                                                                                             *
@@ -509,9 +512,6 @@ int DSurface::Stride(void) const
  * HISTORY:                                                                                    *
  *   02/07/1997 JLB : Created.                                                                 *
  *=============================================================================================*/
-void (*Surface_Lock_Hook)(Surface const * surface) = NULL;
-
-
 void * DSurface::Lock(Point2D point) const
 {
 	if (GDIBuffer == NULL) return(NULL);

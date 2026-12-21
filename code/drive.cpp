@@ -494,6 +494,11 @@ void DriveLocomotionClass::Unlimbo(void)
 }
 
 
+// True while Start_Of_Move runs for a unit that finished a track in the same step. Moves start
+// on the game thread only.
+static bool IsStartAfterTrack = false;
+
+
 /***********************************************************************************************
  * DriveClass::AI -- Processes unit movement and rotation.                                     *
  *                                                                                             *
@@ -518,11 +523,6 @@ void DriveLocomotionClass::Unlimbo(void)
  *   09/26/1993 JLB : Created.                                                                 *
  *   04/15/1994 JLB : Converted to member function.                                            *
  *=============================================================================================*/
-// True while Start_Of_Move runs for a unit that finished a track in the same step. Moves start
-// on the game thread only.
-static bool IsStartAfterTrack = false;
-
-
 bool DriveLocomotionClass::Process(void)
 {
 	Set_Slope(LinkedTo->Get_Cell_Ptr()->Ramp);

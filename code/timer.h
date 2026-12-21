@@ -616,6 +616,17 @@ inline int CDTimerClass<T>::operator () (void) const
 }
 
 
+template<class T>
+inline int CDTimerClass<T>::Ticks_Past_Zero(void) const
+{
+	if (Started == -1) {
+		return(0x7FFFFFFF);
+	}
+	int const past = BASECLASS::Value() - DelayTime;
+	return(past >= 0 ? past : 0x7FFFFFFF);
+}
+
+
 /***********************************************************************************************
  * CDTimerClass<T>::Stop -- Stops (pauses) the count down timer.                               *
  *                                                                                             *
@@ -632,17 +643,6 @@ inline int CDTimerClass<T>::operator () (void) const
  * HISTORY:                                                                                    *
  *   02/06/1996 JLB : Created.                                                                 *
  *=============================================================================================*/
-template<class T>
-inline int CDTimerClass<T>::Ticks_Past_Zero(void) const
-{
-	if (Started == -1) {
-		return(0x7FFFFFFF);
-	}
-	int const past = BASECLASS::Value() - DelayTime;
-	return(past >= 0 ? past : 0x7FFFFFFF);
-}
-
-
 template<class T>
 void CDTimerClass<T>::Stop(void)
 {

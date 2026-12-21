@@ -401,6 +401,10 @@ void GScreenClass::Init_IO(void)
 }
 
 
+// Set while the full redraw asked for is only for a tactical map that kept its picture (Flag_To_Redraw_Kept_Map).
+static bool _MapPictureKept = false;
+
+
 /***********************************************************************************************
  * GScreenClass::Flag_To_Redraw -- Flags the display to be redrawn.                            *
  *                                                                                             *
@@ -421,10 +425,6 @@ void GScreenClass::Init_IO(void)
  * HISTORY:                                                                                    *
  *   12/15/1994 JLB : Created.                                                                 *
  *=============================================================================================*/
-// Set while the full redraw asked for is only for a tactical map that kept its picture (Flag_To_Redraw_Kept_Map).
-static bool _MapPictureKept = false;
-
-
 void GScreenClass::Flag_To_Redraw(GScreenRedrawFlags flags)
 {
 	if (TacticalMap != NULL) {

@@ -504,10 +504,6 @@ static bool Submit_Quad_Mapped(bgfx::ViewId view, bgfx::TextureHandle texture, f
 }
 
 
-/// <summary>
-/// Submits one textured rectangle covering the given destination. False means the
-/// transient vertex memory ran out and nothing was submitted.
-/// </summary>
 // The part of a texture a quad shows, as the texture coordinates of the quad's edges.
 struct QuadSource {
 	float U0 = 0.0f;
@@ -517,6 +513,10 @@ struct QuadSource {
 };
 
 
+/// <summary>
+/// Submits one textured rectangle covering the given destination. False means the
+/// transient vertex memory ran out and nothing was submitted.
+/// </summary>
 static bool Submit_Quad(bgfx::ViewId view, bgfx::TextureHandle texture, float x, float y, float width, float height, unsigned int samplerflags, bool flipv = false, bool blend = false, bgfx::ProgramHandle program = BGFX_INVALID_HANDLE, unsigned int colour = 0xFFFFFFFF, QuadSource const & source = QuadSource())
 {
 	const float vtop = flipv ? source.V1 : source.V0;

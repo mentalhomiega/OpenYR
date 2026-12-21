@@ -1581,11 +1581,11 @@ void Exception_Refresh_Module_Table(void)
 }
 
 
+static thread_local StalledThreadType const * CapturedThread = nullptr;
+
 /// <summary>
 /// Reads from the stack copy of the thread being described, and from live memory for anything else.
 /// </summary>
-static thread_local StalledThreadType const * CapturedThread = nullptr;
-
 static BOOL CALLBACK Read_Captured_Memory(HANDLE, DWORD64 address, PVOID buffer, DWORD size, LPDWORD read)
 {
 	SIZE_T count = 0;

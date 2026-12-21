@@ -332,23 +332,6 @@ static int Pick_Ambient_Change_Timer(void)
 }
 
 
-/***********************************************************************************************
- * LogicClass::AI -- Handles AI logic processing for game objects.                             *
- *                                                                                             *
- *    This routine is used to perform the AI processing for all game objects. This includes    *
- *    all houses, factories, objects, and teams.                                               *
- *                                                                                             *
- * INPUT:   none                                                                               *
- *                                                                                             *
- * OUTPUT:  none                                                                               *
- *                                                                                             *
- * WARNINGS:   none                                                                            *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *   05/29/1994 JLB : Created.                                                                 *
- *   12/17/1994 JLB : Must perform one complete pass rather than bailing early.                *
- *   12/23/1994 JLB : Ensures that no object gets skipped if it was deleted.                   *
- *=============================================================================================*/
 // Asks the processor to load the cache lines of some memory, from a byte offset to the end, ahead of their use.
 static void Prefetch_Lines(void const * memory, size_t from, size_t size)
 {
@@ -385,6 +368,23 @@ static void Prefetch_Object_Rest(ObjectClass const * object)
 }
 
 
+/***********************************************************************************************
+ * LogicClass::AI -- Handles AI logic processing for game objects.                             *
+ *                                                                                             *
+ *    This routine is used to perform the AI processing for all game objects. This includes    *
+ *    all houses, factories, objects, and teams.                                               *
+ *                                                                                             *
+ * INPUT:   none                                                                               *
+ *                                                                                             *
+ * OUTPUT:  none                                                                               *
+ *                                                                                             *
+ * WARNINGS:   none                                                                            *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   05/29/1994 JLB : Created.                                                                 *
+ *   12/17/1994 JLB : Must perform one complete pass rather than bailing early.                *
+ *   12/23/1994 JLB : Ensures that no object gets skipped if it was deleted.                   *
+ *=============================================================================================*/
 void LogicClass::AI(void)
 {
 	int index;

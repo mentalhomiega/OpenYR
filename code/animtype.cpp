@@ -447,14 +447,6 @@ AnimType AnimTypeClass::From_Name(char const * name)
 }
 
 
-/// <summary>
-/// Fetches this animation type's settings from the rules.
-/// This routine gathers the animation's timing, artwork, sound and behavior settings from
-/// the rules and art databases. The artwork is consulted for anything the rules chose to
-/// leave unstated, such as the frame count.
-/// </summary>
-/// <param name="ini">The rules database to read this animation's section from.</param>
-/// <returns>bool; Was the animation type's data read?</returns>
 // Reads the CreateUnit keys (Phobos); a key the section leaves out keeps its value. A name that is no object type, or that
 // names a structure, leaves the animation making nothing.
 void AnimTypeClass::Read_Create_Unit_INI(CCINIClass const & ini)
@@ -498,6 +490,14 @@ void AnimTypeClass::Read_Create_Unit_INI(CCINIClass const & ini)
 }
 
 
+/// <summary>
+/// Fetches this animation type's settings from the rules.
+/// This routine gathers the animation's timing, artwork, sound and behavior settings from
+/// the rules and art databases. The artwork is consulted for anything the rules chose to
+/// leave unstated, such as the frame count.
+/// </summary>
+/// <param name="ini">The rules database to read this animation's section from.</param>
+/// <returns>bool; Was the animation type's data read?</returns>
 bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 {
 	if (!ini.Section_Present(IniName)) {

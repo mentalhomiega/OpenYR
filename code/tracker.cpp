@@ -110,27 +110,6 @@ DynamicVectorClass<AbstractClass *> NeuronPtrTracker;
 DynamicVectorClass<AbstractClass *> ObjectsToDelete;
 
 
-/***********************************************************************************************
- * Detach_This_From_All -- Detaches this object from all others.                               *
- *                                                                                             *
- *    This routine sweeps through all game objects and makes sure that it is no longer         *
- *    referenced by them. Typically, this is called in preparation for the object's death      *
- *    or limbo state.                                                                          *
- *                                                                                             *
- * INPUT:   target   -- This object expressed as a target number.                              *
- *                                                                                             *
- *          all      -- Is this object really in truly being removed from the game? The        *
- *                      answer would be false if the target was actually a stealth             *
- *                      tank that is cloaking. In such a case, the object should be removed    *
- *                      from all non-friendly tracking systems, but otherwise left alone.      *
- *                                                                                             *
- * OUTPUT:  none                                                                               *
- *                                                                                             *
- * WARNINGS:   none                                                                            *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *   05/08/1995 JLB : Created.                                                                 *
- *=============================================================================================*/
 // The RTTI of the ObjectPtrTracker entry at the same index, or RTTI_NONE until a removal first reads it.
 static std::vector<unsigned char> ObjectHolderRtti;
 
@@ -1025,6 +1004,27 @@ void Detach_Lists_Enable(void)
 }
 
 
+/***********************************************************************************************
+ * Detach_This_From_All -- Detaches this object from all others.                               *
+ *                                                                                             *
+ *    This routine sweeps through all game objects and makes sure that it is no longer         *
+ *    referenced by them. Typically, this is called in preparation for the object's death      *
+ *    or limbo state.                                                                          *
+ *                                                                                             *
+ * INPUT:   target   -- This object expressed as a target number.                              *
+ *                                                                                             *
+ *          all      -- Is this object really in truly being removed from the game? The        *
+ *                      answer would be false if the target was actually a stealth             *
+ *                      tank that is cloaking. In such a case, the object should be removed    *
+ *                      from all non-friendly tracking systems, but otherwise left alone.      *
+ *                                                                                             *
+ * OUTPUT:  none                                                                               *
+ *                                                                                             *
+ * WARNINGS:   none                                                                            *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   05/08/1995 JLB : Created.                                                                 *
+ *=============================================================================================*/
 void Detach_This_From_All(AbstractClass const * target, bool all)
 {
 	int index = 0;

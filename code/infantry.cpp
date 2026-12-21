@@ -3004,25 +3004,6 @@ void InfantryClass::Scatter(Coord const & threat, bool forced, bool nokidding)
 }
 
 
-/***********************************************************************************************
- * InfantryClass::Do_Action -- Launches the infantry into an animation sequence.               *
- *                                                                                             *
- *    This starts the infantry into a choreographed animation sequence. These sequences can    *
- *    be as simple as standing up or lying down, but can also be complex, such as dying or     *
- *    performing some idle animation.                                                          *
- *                                                                                             *
- * INPUT:   todo     -- The choreographed sequence to start.                                   *
- *                                                                                             *
- *          force    -- Force starting this animation even if the current animation is flagged *
- *                      as uninterruptible. This is necessary for death animations.            *
- *                                                                                             *
- * OUTPUT:  bool; Was the animation started?                                                   *
- *                                                                                             *
- * WARNINGS:   none                                                                            *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *   09/24/1994 JLB : Created.                                                                 *
- *=============================================================================================*/
 bool InfantryClass::Can_Infiltrate(BuildingClass const * building) const
 {
 	return(Class->IsAgent ? building->Class->IsSpyable : building->Class->IsCaptureable);
@@ -3154,6 +3135,25 @@ void InfantryClass::Cheer(bool force)
 }
 
 
+/***********************************************************************************************
+ * InfantryClass::Do_Action -- Launches the infantry into an animation sequence.               *
+ *                                                                                             *
+ *    This starts the infantry into a choreographed animation sequence. These sequences can    *
+ *    be as simple as standing up or lying down, but can also be complex, such as dying or     *
+ *    performing some idle animation.                                                          *
+ *                                                                                             *
+ * INPUT:   todo     -- The choreographed sequence to start.                                   *
+ *                                                                                             *
+ *          force    -- Force starting this animation even if the current animation is flagged *
+ *                      as uninterruptible. This is necessary for death animations.            *
+ *                                                                                             *
+ * OUTPUT:  bool; Was the animation started?                                                   *
+ *                                                                                             *
+ * WARNINGS:   none                                                                            *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   09/24/1994 JLB : Created.                                                                 *
+ *=============================================================================================*/
 bool InfantryClass::Do_Action(DoType todo, bool force, bool randomize)
 {
 	// A dug-in soldier stands, fires and idles with its deployed sequences, and never lies down.
