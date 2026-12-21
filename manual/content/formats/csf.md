@@ -12,7 +12,7 @@ extensions:
 role: text
 ---
 
-The game reads its text from the string table `RA2MD.CSF`. Rules, the interface and scenarios name a string by its label, such as `Name:APOC` or `GUI:LoadingEx`, and the game shows the string the table holds for it. The table is read once at startup, right after the language archives are mounted, so it is normally a member of `LANGMD.MIX`. A loose `RA2MD.CSF` or one in an archive searched earlier replaces it; [MIX archives](/formats/mix/#mounting-and-search-order) gives the order.
+The game reads its text from the string table `RA2MD.CSF`. Rules, the interface and scenarios name a string by its label, such as `Name:APOC` or `GUI:LoadingEx`, and the game shows the string the table holds for it. The table is read once at startup, right after the language archives are mounted, so it is normally a member of `LANGMD.MIX`. A loose `RA2MD.CSF` replaces it. While a mod is active, so does one in a patch or expansion archive, which the game then mounts ahead of the language archives; [MIX archives](/formats/mix/#mounting-and-search-order) gives the order.
 
 If the table is missing or is not a string table, the game stops during startup.
 
