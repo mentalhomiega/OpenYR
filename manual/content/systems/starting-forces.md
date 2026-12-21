@@ -91,7 +91,9 @@ On a map read from a file, the numbered positions are settled after the waypoint
 
 ## The base unit
 
-With bases on, each house starts with the first [`BaseUnit`](/keys/baseunit/) entry that the country the house [acts as](/keys/actslike/) may own. If that country may own none of them, the house gets the first entry. With bases off, or with `BaseUnit` empty, no base unit is placed.
+With bases on, each house starts with the first [`BaseUnit`](/keys/baseunit/) entry that the country the house [acts as](/keys/actslike/) may own. If that country may own none of them, the house gets the first entry. With bases off, or with `BaseUnit` empty, no base unit is placed. In the Unholy Alliance game mode, a house gets every `BaseUnit` entry.
+
+Outside Unholy Alliance, a country with [`StartInMultiplayer.WithConst=yes`](/keys/startinmultiplayer.withconst/) starts with a finished construction yard instead, placed within eight cells of the start. It gets the base unit when no yard can be placed, or in Capture the Flag.
 
 The base unit goes on the start cell when it can stand there. Otherwise the [placement search](#where-an-object-lands) puts it on the nearest cell it finds, from one to thirty-one cells out. If no cell takes it, the house has no base unit.
 

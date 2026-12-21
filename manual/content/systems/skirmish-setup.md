@@ -17,6 +17,8 @@ related:
 
 The skirmish setup screen lists one row for each start position the chosen map has, up to 16. A map with fewer than two start positions still shows two rows. Choosing another map with the Multiplay Map button changes the number of rows. Add Seat adds rows past the map's start positions, up to 16 in all, and Remove Seat takes the last added row away. A note says how many players will [start on open ground](/systems/starting-forces/#the-start-position).
 
+With a mod that declares lobby modes, a co-op or challenge map sets the seats itself: you are on team 1, and each computer seat the map names is a locked row with its country, color, start and team.
+
 The first row is the person at the keyboard: the name field, a country, a color, a start position and a team. Every other row starts with one of five choices:
 
 | Choice | Effect |
