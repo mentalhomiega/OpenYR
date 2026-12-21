@@ -66,6 +66,7 @@ The following messages must come from a player in the match:
 - the out-of-sync dialog's heartbeat
 - the decision to continue
 - requests to load a saved game
+- the build, rules and mod report that a [launch-file](/formats/spawn-ini/) match exchanges before it starts
 
 A message of any other kind is dropped.
 
