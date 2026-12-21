@@ -72,6 +72,7 @@
 #include "replay.h"
 #include "spawner.h"
 #include "spawnpeers.h"
+#include "startstate.h"
 #include "startupfail.h"
 #include "updatecheck.h"
 #include "startuptrace.h"
@@ -533,6 +534,8 @@ void Main_Game(int argc, char * argv[])
 		// Offers an out-of-sync report this seat wrote during the match, if ReportURL is set.
 		Report_After_Match();
 
+		Start_State_Reset();
+
 		Prep_For_No_Side();
 
 		// Un-initialize whatever needs it, for each game played. The network is shut
@@ -790,6 +793,10 @@ void IPX_Call_Back(void)
 
 						case NET_PEER_CHECK:
 							Peers_Receive(sender_index, Session.GPacket);
+							break;
+
+						case NET_START_STATE:
+							Start_State_Receive(sender->Player.ID, Session.GPacket);
 							break;
 
 						case NET_PROGRESS_REPORT:

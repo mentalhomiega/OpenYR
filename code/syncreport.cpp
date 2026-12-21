@@ -68,6 +68,7 @@
 #include "smudge.h"
 #include "smudtype.h"
 #include "spawner.h"
+#include "startstate.h"
 #include "syncrechook.h"
 #include "taction.h"
 #include "tag.h"
@@ -192,6 +193,7 @@ void Sync_Report_Reset(void)
 	LastReportFrame = -1;
 	ReportsThisSession = 0;
 	memset(OutOfSyncPlayer, 0, sizeof(OutOfSyncPlayer));
+	Start_State_Forget_Local();
 }
 
 
@@ -603,6 +605,8 @@ void Print_CRCs(EventClass const * events, int count, unsigned const * crc_ring,
 		Scen->RandomNumber.Index_1(), Scen->RandomNumber.Index_2());
 	fprintf(fp,"My Frame:%d\n",Frame);
 
+	bool const start_differs = Start_State_Print(fp);
+
 	if (count > 0 && events != NULL) {
 		fprintf(fp,"\nOut of sync with %d player(s).\n", count);
 		for (i = 0; i < count; i++) {
@@ -625,7 +629,7 @@ void Print_CRCs(EventClass const * events, int count, unsigned const * crc_ring,
 				fprintf(fp,"Our CRC:      %x\n", crc_ring[checked & ((int)ring_size - 1)]);
 			}
 		}
-	} else {
+	} else if (!start_differs) {
 		fprintf(fp,"Report written by the PrintCRC playback trap.\n");
 	}
 

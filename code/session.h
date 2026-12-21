@@ -39,6 +39,7 @@
 #include "ipxaddr.h"
 #include "msglist.h"
 #include "nettiming.h"
+#include "peercheck.h"
 #include "special.h"
 #include "sun.h" /// needed for MAX_NETWORK_PLAYERS
 #include "typelist.h"
@@ -169,6 +170,7 @@ enum NetCommandType {
 	NET_DESYNC_CONTINUE,		// The master's decision to play on without the players out of sync.
 	NET_LOAD_GAME,				// The master names the multiplayer save every machine loads.
 	NET_PEER_CHECK,				// A launch file's player tells every other player which game build, data and mods it runs.
+	NET_START_STATE,			// Every player tells every other what its game holds once the map has loaded.
 };
 
 //---------------------------------------------------------------------------
@@ -409,6 +411,15 @@ struct GlobalPacketType {
 			char Mods[MOD_SIGNATURE_MAX];		// As ModSync writes them.
 			unsigned int Switches;				// PeerCheck::SWITCH_* bits: development switches in force. A build without the field sends none.
 		} PeerCheck;
+
+		/*
+		 * This gives what the sender's game holds before its first orders run, and the frame it was
+		 * taken on. It accompanies NET_START_STATE.
+		 */
+		struct {
+			int Frame;
+			std::uint32_t Values[PeerCheck::START_VALUES];
+		} StartState;
 	};
 };
 #pragma pack()

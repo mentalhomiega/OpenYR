@@ -7,6 +7,7 @@ source_files:
   - code/syncrec.cpp
   - code/syncrechook.cpp
   - code/queue.cpp
+  - code/startstate.cpp
 related:
   - type: using
     id: debug-logging
@@ -24,7 +25,26 @@ An out-of-sync report is a text file that records one machine's game state on th
 
 Each machine in a network game computes a checksum of its game every frame. It sends that checksum to the other machines only on frames that are a multiple of the frame send rate, the number on the report's `FrameSendRate:` line. When a checksum from another player disagrees with the one this machine computed for the same frame, the two games diverged on that frame or earlier. The machine writes its report at that point, before it asks the players what to do. [Out-of-sync recovery](/systems/out-of-sync-recovery/) describes the dialog that follows.
 
+A network game also reports a difference that exists before its first commands run, as [A match that differs from the start](#a-match-that-differs-from-the-start) describes.
+
 A network game writes the report without any setup. Recording playback can also write a report through the [`PrintCRC`](/keys/printcrc/) trap, which then exits the game; that page gives the frame the report is written on.
+
+## A match that differs from the start
+
+When a network match starts, and when it resumes from a multiplayer save, each machine sends the others a summary of its game before the first commands run:
+
+- the next object ID;
+- the number of units, infantry, buildings, aircraft and terrain objects, of cells with an overlay, of triggers and of teams;
+- a checksum of the map size and cells;
+- a checksum of the state of the random number generator.
+
+If a player's summary differs from this machine's, the game reports that player as out of sync in the usual way: the report is written and the [out-of-sync dialog](/systems/out-of-sync-recovery/) opens. The debug log names each value that differs, with both numbers:
+
+```
+[StartState] Bob started differently: next object ID (here 1019946, Bob 1019953).
+```
+
+Every network match writes its own summary to the debug log as a `[StartState] Frame` line, and each summary it receives, so two players' logs can be compared afterwards. A multiplayer save made after a lost connection is not compared. A player whose build sends no summary is not reported; the first frame waits up to two seconds for one.
 
 ## Where it is written
 
@@ -50,7 +70,7 @@ The report is a plain text file. Most lines are a `Label: value` pair, and each 
 
 1. The build, the local player, and the `Session identity:` and `Seed:` lines that identify the game.
 2. The game speed and network settings, and each other player's connection statistics.
-3. The frame checksums this machine computed, newest first.
+3. The frame checksums this machine computed, newest first. Before the next item, the report gives what this machine's game held when the match or the loaded save started, and a line for each player whose game started differently.
 4. Every house, with its name, whether a human plays it, its color, its ID and its house type.
 5. Every house's infantry, vehicles (headed `Units`), structures (headed `Buildings`) and aircraft, one line per object with its position, facing, current mission and type. Infantry and vehicle lines add the object's target and destination. Structure and aircraft lines instead identify the object itself: the last six hexadecimal digits of their `Tgt:` field are its unique ID.
 6. Every object on each map layer, then every object in the list of objects the game updates each frame.

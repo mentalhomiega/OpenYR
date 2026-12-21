@@ -1,0 +1,2 @@
+; A match that differs before it starts, side B: takes seven object identifiers of its own. See start-state-side-a.txt.
+0 skipids 7

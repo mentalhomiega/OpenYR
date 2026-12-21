@@ -269,6 +269,9 @@ namespace NetGlobal
 			case NET_PEER_CHECK:
 				return(HEADER_SIZE + sizeof(GlobalPacketType::PeerCheck));
 
+			case NET_START_STATE:
+				return(HEADER_SIZE + sizeof(GlobalPacketType::StartState));
+
 			default:
 				// File chunks use their own layout, and an unknown command is not trimmed.
 				return(PACKET_SIZE);
@@ -343,6 +346,7 @@ namespace NetGlobal
 			case NET_DESYNC_CONTINUE:
 			case NET_LOAD_GAME:
 			case NET_PEER_CHECK:
+			case NET_START_STATE:
 				return(true);
 
 			default:

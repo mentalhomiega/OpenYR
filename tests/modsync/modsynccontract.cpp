@@ -321,6 +321,35 @@ int main(void)
 		Check(!roster.Has(1), "clearing forgets every report");
 	}
 
+	/*
+	 * The starting state of a match: equal games give no text, and each value that differs is named
+	 * with both numbers, checksums in hexadecimal.
+	 */
+	{
+		using PeerCheck::StartValue;
+
+		PeerCheck::StartState here;
+		here[StartValue::NEXT_ID] = 1010023;
+		here[StartValue::UNITS] = 4;
+		here[StartValue::MAP] = 0xDEADBEEF;
+		here[StartValue::RANDOM] = 0x1234;
+		PeerCheck::StartState there = here;
+		Check(PeerCheck::Start_Differences(here, there, "Bob").empty(), "equal starting states give no text");
+		Check_Text(PeerCheck::Describe_Start(here),
+			"next object ID 1010023, units 4, infantry 0, buildings 0, aircraft 0, terrain objects 0, overlay cells 0, "
+			"triggers 0, teams 0, map checksum DEADBEEF, random generator checksum 00001234",
+			"a starting state lists every value");
+
+		there[StartValue::NEXT_ID] += 7;
+		Check_Text(PeerCheck::Start_Differences(here, there, "Bob"), "next object ID (here 1010023, Bob 1010030)",
+			"a shifted object ID is named with both numbers");
+		there[StartValue::TEAMS] = 2;
+		there[StartValue::MAP] = 1;
+		Check_Text(PeerCheck::Start_Differences(here, there, "Bob"),
+			"next object ID (here 1010023, Bob 1010030), teams (here 0, Bob 2), map checksum (here DEADBEEF, Bob 00000001)",
+			"each value that differs is listed in order");
+	}
+
 	std::filesystem::remove_all(root);
 
 	std::printf("%d failures\n", Failures);

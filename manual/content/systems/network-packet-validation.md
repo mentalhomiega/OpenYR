@@ -58,6 +58,7 @@ The following messages must come from a player in the match:
 
 - chat
 - loading progress
+- the starting-state summary
 - sign-off
 - ready
 - kick proposals

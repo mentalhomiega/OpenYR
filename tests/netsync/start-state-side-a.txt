@@ -1,0 +1,7 @@
+; A match that differs before it starts, side A, for scripts/run_netsync.ps1, with side B running start-state-side-b.txt.
+; Side B takes seven object identifiers before the first orders, as a copy that made seven more objects would have. The check value
+; does not cover identifiers, so only the starting-state comparison can tell. Both copies must report the difference at once: the run
+; ends as a desync (exit code 3), and each log holds "has gone out of sync on frame" with a frame below 256 and
+; "[StartState] <name> started differently: next object ID (here N, <name> M)".
+; Run: scripts/run_netsync.ps1 -Build agent121 -AI 2 -ScriptA src-agent121/tests/netsync/start-state-side-a.txt -ScriptB src-agent121/tests/netsync/start-state-side-b.txt -Seconds 40
+1 log netsync side A: starts as the map made it

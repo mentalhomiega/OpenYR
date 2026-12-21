@@ -12,6 +12,8 @@
 #include "modsync.h"
 
 #include <array>
+#include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -64,6 +66,39 @@ namespace PeerCheck
 	};
 
 	Verdict Judge(Facts const & here, Facts const & there, std::string const & who);
+
+	// The values of a game's starting state, taken once the map has loaded and before the first orders run.
+	enum class StartValue : std::size_t
+	{
+		NEXT_ID,
+		UNITS,
+		INFANTRY,
+		BUILDINGS,
+		AIRCRAFT,
+		TERRAIN,
+		OVERLAYS,
+		TRIGGERS,
+		TEAMS,
+		MAP,
+		RANDOM,
+		COUNT,
+	};
+
+	constexpr std::size_t START_VALUES = static_cast<std::size_t>(StartValue::COUNT);
+
+	struct StartState
+	{
+		std::array<std::uint32_t, START_VALUES> Values = {};
+
+		std::uint32_t & operator[](StartValue value) {return(Values[static_cast<std::size_t>(value)]);}
+		std::uint32_t operator[](StartValue value) const {return(Values[static_cast<std::size_t>(value)]);}
+	};
+
+	// Lists every value, such as "next object ID 1000123, units 4".
+	std::string Describe_Start(StartState const & state);
+
+	// Lists each value that differs with both numbers, such as "units (here 4, Bob 5)"; empty when the same.
+	std::string Start_Differences(StartState const & here, StartState const & there, std::string const & who);
 
 	// The build number a LAN game and a launch-file match compare: the packed project version with the
 	// platform in the top byte. "x86" gives 0, as every build before the platform was added does.

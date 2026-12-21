@@ -149,6 +149,7 @@
 #include "side.h"
 #include "smudge.h"
 #include "smudtype.h"
+#include "startstate.h"
 #include "stats.h"
 #include "stimer.h"
 #include "syncrechook.h"
@@ -884,6 +885,12 @@ static void Queue_AI_Multiplayer(void)
 				ScenarioCRC = GameCRC;
 		}
 
+		// The players of a match compare what they start from. An emergency save was made out of step
+		// and is not compared, as its checksum is not.
+		if (!(Session.LoadGame && Session.EmergencySave)) {
+			Start_State_Announce();
+		}
+
 		//.....................................................................
 		// Send our initial FRAMESYNC packet
 		//.....................................................................
@@ -921,6 +928,8 @@ static void Queue_AI_Multiplayer(void)
 			Stop_Game(!is_error);
 			return;
 		}
+
+		Start_State_Await();
 
 		//.....................................................................
 		// Re-initialize frame numbers (in case somebody signed off while I was
@@ -3397,12 +3406,13 @@ static int Execute_DoList(int max_houses, HousesType base_house,
 	// once naming all of them.
 	//
 	// A null skip_crc timer means the caller wants the comparison; the recording
-	// playback caller relies on that.
+	// playback caller relies on that. The starting state is compared either way.
 	//------------------------------------------------------------------------
-	if (skip_crc == NULL || *skip_crc == 0) {
+	EventClass mismatches[MAX_NETWORK_PLAYERS];
+	int mismatch_count = 0;
+	bool const start_differs = Start_State_Judge();
 
-		EventClass mismatches[MAX_NETWORK_PLAYERS];
-		int mismatch_count = 0;
+	if (skip_crc == NULL || *skip_crc == 0) {
 
 		for (j = 0; j < (int)DoList.size(); j++) {
 
@@ -3444,46 +3454,46 @@ static int Execute_DoList(int max_houses, HousesType base_house,
 				mismatch_count++;
 			}
 		}
+	}
 
-		if (mismatch_count > 0) {
+	if (mismatch_count > 0 || start_differs) {
 
-			Report_Out_Of_Sync(mismatches, mismatch_count, CRC, ARRAY_SIZE(CRC));
-			UI_Stats_Match_Desynced();
+		Report_Out_Of_Sync(mismatches, mismatch_count, CRC, ARRAY_SIZE(CRC));
+		UI_Stats_Match_Desynced();
 
-			if (net == NULL || (Session.Type != GAME_IPX && Session.Type != GAME_INTERNET)) {
+		if (net == NULL || (Session.Type != GAME_IPX && Session.Type != GAME_INTERNET)) {
 
-				// A recording has nobody to decide with, so it keeps the plain box.
-				Session.Suspended++;
-				int choice = WWMessageBox().Process(TXT_OUT_OF_SYNC, TXT_CONTINUE, TXT_STOP);
-				Session.Suspended--;
-				if (choice != 0) {
-					return(0);
-				}
-				Map.Flag_To_Redraw(GS_REDRAW_ALL);
+			// A recording has nobody to decide with, so it keeps the plain box.
+			Session.Suspended++;
+			int choice = WWMessageBox().Process(TXT_OUT_OF_SYNC, TXT_CONTINUE, TXT_STOP);
+			Session.Suspended--;
+			if (choice != 0) {
+				return(0);
+			}
+			Map.Flag_To_Redraw(GS_REDRAW_ALL);
 
-			} else if (SaveManager.Multiplayer_Load_Is_Pending()) {
+		} else if (SaveManager.Multiplayer_Load_Is_Pending()) {
 
-				// The load every machine agreed on brings them back into step.
-				return(1);
+			// The load every machine agreed on brings them back into step.
+			return(1);
 
-			} else {
-				switch (DesyncDialog.Run()) {
-					case DesyncDialogClass::OutcomeType::Continue:
-						for (int id = 0; id < MAX_NETWORK_PLAYERS; id++) {
-							if (Sync_Is_Out_Of_Sync(id) && net->Connection_Index(id) >= 0) {
-								Destroy_Connection_And_Frame_Sync(id, -1);
-							}
+		} else {
+			switch (DesyncDialog.Run()) {
+				case DesyncDialogClass::OutcomeType::Continue:
+					for (int id = 0; id < MAX_NETWORK_PLAYERS; id++) {
+						if (Sync_Is_Out_Of_Sync(id) && net->Connection_Index(id) >= 0) {
+							Destroy_Connection_And_Frame_Sync(id, -1);
 						}
-						Map.Flag_To_Redraw(GS_REDRAW_ALL);
-						break;
+					}
+					Map.Flag_To_Redraw(GS_REDRAW_ALL);
+					break;
 
-					case DesyncDialogClass::OutcomeType::Load:
-						return(1);
+				case DesyncDialogClass::OutcomeType::Load:
+					return(1);
 
-					case DesyncDialogClass::OutcomeType::Quit:
-						Sign_Off_Match();
-						return(0);
-				}
+				case DesyncDialogClass::OutcomeType::Quit:
+					Sign_Off_Match();
+					return(0);
 			}
 		}
 	}

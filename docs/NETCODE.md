@@ -524,6 +524,14 @@ A player who sent no report, as every build before this check does, is logged as
 
 A machine set to `Warn` or `Off` still plays on while another machine on `Refuse` leaves, so testers who change the key should change it on every machine. The packet is ignored by older builds, which log it as an invalid command. A game started from a save with a multiplayer load is checked the same way.
 
+## Starting state
+
+Every network match, over a LAN or from a launch file, compares what the players' games hold before the first commands run, because the checksum does not cover object IDs or the objects that have no position. Without it, a copy that made extra objects while loading runs on until an order that names an object ID works on one side only.
+
+On the first frame it plays, each machine takes its summary (the next object ID, the number of units, infantry, buildings, aircraft, terrain objects, overlay cells, triggers and teams, a checksum of the map size and cells, and a checksum of the random number generator's state), writes it to the debug log, and sends it to every other player as a `NET_START_STATE` message, ahead of its first frame sync. It reads the game without drawing a random number. After the frame-0 wait it gives the reports up to two seconds to arrive, so that a lost packet does not leave one machine to judge alone. The comparison runs where the checksums are compared, and a difference takes the same path as a checksum mismatch. A report is judged once, against the summary of the same frame number, so one from a later load waits for this machine's own.
+
+A build without the message logs it as a dropped global packet and sends none. It is not refused or reported, and it costs the other players the two-second wait. A save made after a lost connection is not compared, as its checksum is not. `code/startstate.cpp` holds the exchange and `PeerCheck::Start_Differences` the comparison.
+
 ## Log lines
 
 Under `-SYNCLOG`, the copies write three kinds of line to their debug logs:

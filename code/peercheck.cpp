@@ -11,6 +11,7 @@
 
 #include <cctype>
 #include <cstdio>
+#include <iterator>
 
 namespace PeerCheck
 {
@@ -89,6 +90,49 @@ namespace PeerCheck
 			verdict.Text = who + " and you differ in development switches: " + switches + ". Every player must use the same ones.";
 		}
 		return(verdict);
+	}
+
+
+	static constexpr char const * START_NAMES[] = {
+		"next object ID", "units", "infantry", "buildings", "aircraft", "terrain objects", "overlay cells",
+		"triggers", "teams", "map checksum", "random generator checksum",
+	};
+	static_assert(std::size(START_NAMES) == START_VALUES);
+
+
+	// Checksums read as hexadecimal, every other value as a count.
+	static std::string Start_Number(std::size_t index, std::uint32_t value)
+	{
+		bool const checksum = index >= static_cast<std::size_t>(StartValue::MAP);
+		char text[16];
+		std::snprintf(text, sizeof(text), checksum ? "%08X" : "%u", static_cast<unsigned>(value));
+		return(text);
+	}
+
+
+	std::string Describe_Start(StartState const & state)
+	{
+		std::string text;
+		for (std::size_t index = 0; index < START_VALUES; index++) {
+			text += text.empty() ? "" : ", ";
+			text += START_NAMES[index];
+			text += " " + Start_Number(index, state.Values[index]);
+		}
+		return(text);
+	}
+
+
+	std::string Start_Differences(StartState const & here, StartState const & there, std::string const & who)
+	{
+		std::string text;
+		for (std::size_t index = 0; index < START_VALUES; index++) {
+			if (here.Values[index] != there.Values[index]) {
+				text += text.empty() ? "" : ", ";
+				text += START_NAMES[index];
+				text += " (here " + Start_Number(index, here.Values[index]) + ", " + who + " " + Start_Number(index, there.Values[index]) + ")";
+			}
+		}
+		return(text);
 	}
 
 

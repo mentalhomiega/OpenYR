@@ -11198,6 +11198,17 @@ static void No_Action_Step(StepType const &)
 }
 
 
+// skipids <count>: takes that many object identifiers on this copy, as objects made and freed would, so a network
+// test can start its copies apart.
+static void Skipids_Step(StepType const & step)
+{
+	for (int taken = 0; taken < step.Argument_Int(); taken++) {
+		Scen->Get_Unique_ID();
+	}
+	DebugString("AUTOTEST skipids %d\n", step.Argument_Int());
+}
+
+
 // stall <ms>: keeps the main thread busy without pumping messages, so the hang watchdog reports it.
 static void Stall_Step(StepType const & step)
 {
@@ -12160,6 +12171,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"loadpace", No_Action_Step},
 		{"framedump", Framedump_Step},
 		{"typesread", No_Action_Step},
+		{"skipids", Skipids_Step},
 		{"stall", Stall_Step},
 		{"loadstall", Loadstall_Step},
 		{"orphanload", Orphanload_Step},
