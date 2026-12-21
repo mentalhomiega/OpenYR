@@ -1766,6 +1766,21 @@ furthest a player reaches, 3840x2160, with `GpuRender=yes` and `GpuVoxels=no`. A
 during every run, so the rates are lower than on a quiet machine and we report only differences that held in each
 pair of runs. The sweep script zooms out at frame 1200 and reports to frame 3200.
 
+### The round as a whole
+
+Two runs each of the build before the round and the build after it, alternated, 2026-12-21. The averages are of
+the reports from frame 1400 on.
+
+| Sweep | Pictures a second, before | After | `draw.total` before | After | Software passes before | After |
+|---|---|---|---|---|---|---|
+| EHEAD | 175 / 167 | 254 / 259 | 3.56 / 3.74 ms | 1.90 / 1.84 ms | 388 / 388 | 0 / 0 |
+| ERAGE | 239 / 237 | 321 / 326 | 3.23 / 3.23 ms | 1.70 / 1.67 ms | 609 / 609 | 0 / 0 |
+| SFATAL | 117 / 118 | 134 / 137 | 4.46 / 4.39 ms | 3.45 / 3.41 ms | 0 | 0 |
+| EGODSEND | 158 / 174 | 187 / 192 | 3.69 / 3.37 ms | 2.87 / 2.82 ms | 0 | 0 |
+| AHYST | 290 / 289 | 275 / 284 | 1.82 / 1.83 ms | 1.90 / 1.85 ms | 0 | 0 |
+
+AHYST has none of the causes below in view; its difference is within what the other load on the machine gives.
+
 ### Cloak ripple blends
 
 A vehicle of another house is drawn with one of twelve ripple blends in the last quarter of cloaking or
@@ -1778,12 +1793,7 @@ The blends are now described as the plain depth-tested blends, whose picture the
 ([GPU_MAP.md](GPU_MAP.md)). The six missions above logged no software pass in a sweep each.
 `tests/autotest/gpu-cloak-blits.txt` and `gpu-cloak-passes.txt` hold the scene.
 
-| Sweep, frames 1200 to 3200 | Before | After |
-|---|---|---|
-| EHEAD, pictures a second | 153 | 223 |
-| ERAGE, pictures a second | 207 | 278 |
-
-Each figure is one run, the "before" from the earlier sweep.
+The table under "The round as a whole" has the rates of EHEAD and ERAGE.
 
 ### A full atlas
 
