@@ -145,8 +145,6 @@ A shield type is a section of `rulesmd.ini`. List it in `[ShieldTypes]`; a name 
 
 An object starts with its shield at [`InitialStrength`](/keys/initialstrength/), or at full strength when that key is not set. A vehicle that deploys into a structure, or a structure that undeploys, becomes a new object, which starts with its new type's shield; the state of the old shield is lost.
 
-The engine draws no strength bar for a shield and plays no idle animation on it.
-
 ## Taking hits
 
 A shield is active while it has strength left and, for a [`Powered=yes`](/keys/powered/#scope-shieldtype) shield, while its object has power. An active shield takes its share of every hit on its object, healing included, except:
