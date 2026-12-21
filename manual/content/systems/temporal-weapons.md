@@ -50,4 +50,4 @@ A firer lets go of its target when it moves into another cell, when another of i
 
 If other firers are still warping the target when the firer holding the warp lets go, the one that joined most recently takes over the warp left. Otherwise the target is freed unharmed.
 
-Yuri's Revenge also warns the player when their harvester is being warped and shuts a warped structure down. Neither is done yet.
+As in Yuri's Revenge, a player is warned when one of their harvesters is warped, and a warped structure supplies and draws no power and its animations pause.

@@ -111,7 +111,7 @@ Ordering the transport to attack gives every passenger aboard the same target, a
 
 A passenger that gets out behaves as any other object again. A [gunner vehicle](/systems/gunner-vehicles/) works differently: it fires a weapon its first passenger chooses, and the passenger does not fire.
 
-Yuri's Revenge also gives each passenger its own firing position on the transport, from the art's `AlternateFLH0` to `AlternateFLH4` keys. Seat 1 is the passenger that boarded last and uses `AlternateFLH0`; seat 5 uses `AlternateFLH4`. A seat without its own key uses the transport's [`PrimaryFireFLH`](/keys/primaryfireflh/). A passenger in seat 6 or later has no seat offset and fires from the transport's position, moved only by its [`TurretOffset`](/keys/turretoffset/).
+As in Yuri's Revenge, each passenger has its own firing position on the transport, from the art's `AlternateFLH0` to `AlternateFLH4` keys. Seat 1 is the passenger that boarded last and uses `AlternateFLH0`; seat 5 uses `AlternateFLH4`. A seat without its own key uses the transport's [`PrimaryFireFLH`](/keys/primaryfireflh/). A passenger in seat 6 or later has no seat offset and fires from the transport's position, moved only by its [`TurretOffset`](/keys/turretoffset/).
 
 ## Losing the transport
 

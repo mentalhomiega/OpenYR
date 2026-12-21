@@ -118,4 +118,4 @@ WeaponTurretIndex2=2 ; Weapon2 shows the TUR2 voxel
 WeaponTurretIndex3=1 ; Weapon3 shows the TUR1 voxel
 ```
 
-Yuri's Revenge also hands a passenger's chrono weapon to the vehicle, draws the gunner's pip, and shows turret tooltips. None of these is done yet.
+Yuri's Revenge also shows turret tooltips. We do not show them yet.
