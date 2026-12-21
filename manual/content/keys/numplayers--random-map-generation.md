@@ -18,7 +18,7 @@ Width=2
 Height=2
 ```
 
-Before a map is built, a value below `2` becomes `2` and a value above `8` becomes `8`.
+Before a map is built, a value below `2` becomes `2` and a value above `16` becomes `16`.
 
 The generator places the start points after the terrain is finished, spread as far apart as the terrain allows. Each start point needs 400 clear cells around it. If any start point falls short, the generator picks a new set of start points on the same terrain and tries again. The number of tries has no limit, so generation never finishes on terrain that cannot fit that many start points. [Start points and the layout spread](/systems/map-generation/#start-points-and-the-layout-spread) covers the placement.
 

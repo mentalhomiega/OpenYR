@@ -40,7 +40,7 @@ Seed=12345
 - Index `0` gives the smallest size and index `3` the largest.
 - Indices `1` and `2` give the size one third and two thirds of the way from the smallest to the largest, rounded down.
 
-Width and height use the same table, so equal indices give a square map. `Width=3` is 100 cells for two players and 175 for eight.
+Width and height use the same table, so equal indices give a square map. `Width=3` is 100 cells for two players and 247 for sixteen.
 
 | `NumPlayers` | Cells at index `0` | Cells at index `3` |
 | --- | --- | --- |
@@ -51,11 +51,19 @@ Width and height use the same table, so equal indices give a square map. `Width=
 | 6 | 100 | 160 |
 | 7 | 120 | 170 |
 | 8 | 135 | 175 |
+| 9 | 143 | 186 |
+| 10 | 151 | 196 |
+| 11 | 158 | 205 |
+| 12 | 165 | 214 |
+| 13 | 172 | 223 |
+| 14 | 179 | 232 |
+| 15 | 185 | 240 |
+| 16 | 191 | 247 |
 
 These sizes are the playable area, which the generated map declares in `[Map] LocalSize=`. The playfield, declared in `[Map] Size=`, is four cells wider and twelve cells taller. The example above builds a 92 by 92 playable area on a 96 by 104 playfield.
 
 ## Missing and out-of-range settings
 
-Before a map is built, a setting the section leaves out takes its default, and a value outside a setting's range is moved to the nearest end of that range. `NumPlayers=9`, for example, builds an eight-player map. This applies whether the file is loaded into the random-map dialog or played as a scenario. Each setting's key page gives its default and range.
+Before a map is built, a setting the section leaves out takes its default, and a value outside a setting's range is moved to the nearest end of that range. `NumPlayers=20`, for example, builds a sixteen-player map. This applies whether the file is loaded into the random-map dialog or played as a scenario. Each setting's key page gives its default and range.
 
 The Firestorm expansion also changes some settings at that point. Without Firestorm enabled, the mutated biome becomes temperate, and `TiberiumWildlife`, `VeinholeMonsters`, `UseIonStorms`, `UseTransitions` and `UseBlueTiberium` are turned off. With Firestorm enabled, `UseBlueTiberium` is always turned on.

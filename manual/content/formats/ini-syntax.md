@@ -35,7 +35,7 @@ A line may be any length. When a setting stores its value in fixed-size storage,
 
 ## Repeats and later files
 
-A repeated section header continues the section already read, and a repeated key replaces the value read earlier. The same happens when a file is loaded on top of an earlier one. A section the earlier file lacks is added, and an existing section gains or replaces keys. With Firestorm enabled, for example, `ARTFS.INI` is loaded on top of `ART.INI`.
+A repeated section header continues the section already read, and a repeated key replaces the value read earlier. The same happens when a file is loaded on top of an earlier one. A section the earlier file lacks is added, and an existing section gains or replaces keys. A map file's rules, for example, are loaded on top of the rules files.
 
 A replaced key moves to the end of its section. This changes its position in a section read in order, such as a type list.
 
