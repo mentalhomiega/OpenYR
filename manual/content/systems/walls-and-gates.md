@@ -88,7 +88,7 @@ Set `ToOverlay=` in the art entry of every `Wall=yes` BuildingType. If it is mis
 
 ## Filling the gap to the next wall
 
-When a player places a wall from the sidebar, the game also fills the gap between it and the nearest matching segment in each direction. The computer's wall placement does not fill gaps.
+When a player places a wall from the sidebar, the game also fills the gap between it and the nearest matching segment in each direction. A wall the computer places as part of its base fills gaps the same way.
 
 The fill applies to any BuildingType whose `ToOverlay` names a wall overlay, with or without `Wall=yes`. Without `Wall=yes`, the gap cells receive ordinary structures of that type instead of wall segments.
 
