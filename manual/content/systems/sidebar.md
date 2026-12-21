@@ -281,11 +281,11 @@ With something selected, a left click in the radar picture can act as a click on
 
 ### The diplomacy and options buttons
 
-The two buttons above the radar pane are diplomacy on the left and options on the right. Options opens the same menu as [Options](/commands/options/). In a campaign, and in a Cooperative game against other machines, diplomacy opens the mission briefing text. In skirmish and every other multiplayer game it does nothing yet, because OpenTS has no diplomacy screen.
+In the classic interface, the two buttons above the radar pane are diplomacy on the left and options on the right. The modern interface has the options button but no diplomacy button. Options opens the same menu as [Options](/commands/options/). In a campaign, and in a Cooperative game against other machines, diplomacy opens the mission briefing text. In skirmish and every other multiplayer game it does nothing yet, because OpenTS has no diplomacy screen.
 
 ### The mode buttons
 
-The two buttons above the tabs toggle the same modes as [Repair Mode](/commands/togglerepair/) and [Sell Mode](/commands/togglesell/), in that order from the left. Clicking either one plays `GUIMainButtonSound`. [Power Mode](/commands/togglepower/) and [Waypoint Mode](/commands/waypointmode/) have no button and are reached only through their commands.
+The two buttons above the tabs toggle the same modes as [Repair Mode](/commands/togglerepair/) and [Sell Mode](/commands/togglesell/), in that order from the left. Clicking either one plays `GUIMainButtonSound`. The modern interface's row holds, from left to right, a beacon button, sell, a power button when the rules set `TogglePowerAllowed=yes`, and repair. [Waypoint Mode](/commands/waypointmode/) has no button, and neither does [Power Mode](/commands/togglepower/) in the classic interface.
 
 ## The superweapon sidebar
 
@@ -329,7 +329,7 @@ UIMD.INI picks the buttons with [`ButtonList`](/keys/buttonlist/): the `[Advance
 | `PlanningMode` | Toggles planning mode. Each click plans an order for every selected unit that can move, and the planned orders run when the mode ends. The mode ends when the planning key (Z by default) is released or when this button is clicked again |
 | `AttackMove` | Arms an attack-move, as [Attack move](/commands/attackmove/) does |
 | `Cheer` | Makes the player's infantry cheer, as the `AllToCheer` command does |
-| `Beacon` | Nothing yet |
+| `Beacon` | Starts beacon placement, as the `PlaceBeacon` command does |
 
 ## What is fixed in the engine
 

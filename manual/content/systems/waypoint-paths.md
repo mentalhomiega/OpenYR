@@ -24,7 +24,7 @@ Paths exist only on the machine of the player who plotted them, and other player
 
 Waypoint mode starts in one of two ways:
 
-- [Waypoint Mode](/commands/waypointmode/) or the sidebar's waypoint button selects the first path that holds no waypoints. Either is refused when all twelve paths hold waypoints.
+- [Waypoint Mode](/commands/waypointmode/) selects the first path that holds no waypoints. Either is refused when all twelve paths hold waypoints.
 - With nothing selected, a click on a waypoint selects that waypoint's path, even when all twelve paths are in use. If a selectable object is under the cursor, the click selects the object instead.
 
 Neither works while a structure is waiting to be placed.
@@ -35,7 +35,7 @@ In the mode, a click on a cell in the playable area that holds no waypoint adds 
 
 The mode ends when any of these happens:
 
-- The player presses Waypoint Mode or the waypoint button again.
+- The player presses Waypoint Mode again.
 - The player right-clicks.
 - A new waypoint brings the path to its length limit.
 - The player presses a hotkey that selects, adds to, or centers on a team, or presses [Next Object](/commands/nextobject/) or [Previous Object](/commands/previousobject/).
