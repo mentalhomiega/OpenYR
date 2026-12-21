@@ -44,7 +44,8 @@ No bounty is paid when any of these holds:
 
 - the destroyer's owner is the destroyed object's owner or one of its allies;
 - the destroyed object's country sets [`GivesBounty=no`](/keys/givesbounty/);
-- the destroyer's type does not set `Bounty=yes`.
+- the destroyer's type does not set `Bounty=yes`;
+- the destroyed object's type sets [`DontScore=yes`](/keys/dontscore/).
 
 ## Who collects
 

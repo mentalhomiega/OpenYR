@@ -6,7 +6,7 @@ keys:
   - Degrade.Enabled
 ---
 
-Without Ares, low power only slows production and switches off powered defences. With [`Degrade.Enabled=yes`](/keys/degrade.enabled/) in `[General]`, a house whose power output is below its drain also loses strength on its structures, as in Tiberian Dawn and the first Red Alert.
+Without this key, a house short of power [loses some of its functions](/systems/power/#what-low-power-costs) but its structures keep their strength. With [`Degrade.Enabled=yes`](/keys/degrade.enabled/) in `[General]`, a house whose power output is below its drain also loses strength on its structures, as in Tiberian Dawn and the first Red Alert.
 
 Every [`DamageDelay`](/keys/damagedelay/) minutes, each structure of a house short of power takes damage from the [`C4Warhead`](/keys/c4warhead/), with no attacker:
 

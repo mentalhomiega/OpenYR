@@ -57,7 +57,7 @@ Every [`Interceptor.TargetingDelay`](/keys/interceptor.targetingdelay/) frames, 
 - has no `Armor` key, or an `Armor` against which the warhead of the [`Interceptor.Weapon`](/keys/interceptor.weapon/) is above 0%;
 - was fired by a house [`Interceptor.CanTargetHouses`](/keys/interceptor.cantargethouses/) allows, a projectile without a house counting as an enemy's.
 
-It prefers a projectile that no interceptor has fired at yet, and takes the first one that another interceptor is already shooting at only when there is no other. The chosen projectile becomes the object's target; a structure starts its attack at once. The weapon then has to reach it, so its own range limits the guard range.
+It prefers a projectile that no interceptor's shot is on the way to, and takes the first one that already has a shot coming only when there is no other. Only a projectile without an `Armor` key is marked this way; one with an `Armor` ranks with those not yet fired at. The chosen projectile becomes the object's target; a structure starts its attack at once. The weapon then has to reach it, so its own range limits the guard range.
 
 An interceptor fires its `Interceptor.Weapon` at a projectile whatever its other weapon choices say. Once that shot leaves, other interceptors pass over the projectile unless it has an `Armor`, which may need more than one hit.
 

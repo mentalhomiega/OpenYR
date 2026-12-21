@@ -54,7 +54,7 @@ The weapon fires only at an object it could take. It refuses:
 - an object already under mind control, or one the [psychic dominator](/systems/superweapons/#psychic-dominator) has taken;
 - an object under the Iron Curtain or a force shield;
 - a structure being built or sold;
-- any object while the firer already holds its weapon's `Damage` in objects. A weapon with `Damage=1` is the exception: its firer lets go of the object it holds and takes the new one.
+- any object while the firer already holds its weapon's `Damage` in objects. A weapon with `Damage=1` is the exception: its firer lets go of the object it holds and takes the new one. So does a larger one with [`MultiMindControl.ReleaseVictim=yes`](/keys/multimindcontrol.releasevictim/), oldest first.
 
 When the warhead hits, the target changes owner and takes no damage. It springs no [`Entered by...`](/mapping/events/tevent-player-entered/) trigger. Its target and destination are cleared, it keeps its rank, and the firer's house gains score points equal to its cost. It leaves its team and drops its orders to guard, unless it is a harvester unloading. A unit that now belongs to a computer house then does what [the computer decides](#what-a-computer-does-with-a-unit).
 
@@ -69,6 +69,8 @@ A line in the firer's house color joins the firer to each object it holds. The l
 ## Letting go
 
 When the firer is destroyed or removed from the game, every object it holds goes back to the house it was taken from. Each one loses its ring, plays its [`MindClearedSound`](/keys/mindclearedsound/) and leaves its team, and a unit returning to a computer house does what [the computer decides](#what-a-computer-does-with-a-unit). A firer inside a transport keeps what it holds.
+
+The firer also lets go of everything when a [temporal weapon](/systems/temporal-weapons/) starts to warp it, when a drain weapon starts to drain it, or, for a structure, when it drops out of service, as in low power. A single object goes back when a [`RemoveMindControl=yes`](/keys/removemindcontrol/) warhead hits it, or when it is farther from its firer than the firer's [`MindControlRangeLimit`](/keys/mindcontrolrangelimit/).
 
 When the [psychic dominator](/systems/superweapons/#psychic-dominator) takes a unit under mind control, the unit is let go in the same way before it joins the dominator's house. Nothing can take it over after that.
 

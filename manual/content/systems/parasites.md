@@ -63,7 +63,7 @@ A parasite whose warhead has [`Paralyzes`](/keys/paralyzes/) set paralyzes its v
 
 ## Coming out
 
-When the victim dies or leaves the map, the parasite comes back out where the victim stood, facing the way the victim faced; a vehicle parasite stands on the center of that cell. It then takes up its idle mission, which is Area Guard for a type with [`DefaultToGuardArea=yes`](/keys/defaulttoguardarea/) such as the terror drone, and a [`ReselectIfLimboed=yes`](/keys/reselectiflimboed/) parasite that the player had selected when it leapt at a soldier is selected again. This exit does not paralyze the parasite, so it takes a move order at once. A parasite with [`RejoinTeamIfLimboed=yes`](/keys/rejointeamiflimboed/) is added back to the team it left, unless the team refuses it.
+When the victim dies or leaves the map, the parasite comes back out where the victim stood, facing the way the victim faced; a vehicle parasite stands on the center of that cell. It then takes up its idle mission, which is Area Guard for a type with [`DefaultToGuardArea=yes`](/keys/defaulttoguardarea/) such as the terror drone, and a [`ReselectIfLimboed=yes`](/keys/reselectiflimboed/) parasite that the player had selected when it leapt at a soldier is selected again. This exit does not paralyze the parasite, so it takes a move order at once. A parasite with [`RejoinTeamIfLimboed=yes`](/keys/rejointeamiflimboed/) that left a team to leap at a soldier is added back to it, unless the team refuses it.
 
 A parasite cannot come out on the victim's cell when the victim is in the air or the cell holds a structure, a parasite that is not naval cannot come out on water, beach or rock unless a bridge spans the cell, and a vehicle parasite cannot come out on a cell with a tree. It then comes out on the next cell in the direction the victim faced, and is lost if that cell is water, beach or rock with no bridge over the victim's cell, or if the map refuses it there.
 
@@ -73,7 +73,7 @@ The Iron Curtain on a vehicle or aircraft it holds kills a parasite that is not 
 
 Heavy damage to the victim can kill the parasite instead. A hit from anyone else above the parasite type's [`SuppressionThreshold`](/keys/suppressionthreshold/) dooms the parasite for twice the damage less the threshold, in frames, counting the damage as dealt, before the victim's armor reduces it. If the victim dies in that time, the parasite dies with it unless the parasite is under the Iron Curtain; if a parasite that is not naval is driven out in that time, it dies. Healing the victim drives the parasite out doomed, so a parasite that is not naval dies.
 
-A hit from a warhead with [`Sonic=yes`](/keys/sonic/) drives the parasite out of its victim. The parasite comes out unless it is doomed, in which case it dies.
+A hit from a warhead with [`Sonic=yes`](/keys/sonic/) drives the parasite out of its victim. A doomed parasite that is not naval dies instead of coming out.
 
 ## What the victim can do
 

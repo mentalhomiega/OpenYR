@@ -7,7 +7,7 @@ when_omitted:
   value: "no"
 ---
 
-A [parasite](/systems/parasites/#coming-out) of this type that the player had selected when it leapt is selected again when it comes back out of its victim.
+A [parasite](/systems/parasites/#coming-out) of this type that the player had selected when it leapt at an infantryman is selected again when it comes back out of its victim.
 
 ```ini title="rulesmd.ini"
 [MYDRONE] ; example VehicleType

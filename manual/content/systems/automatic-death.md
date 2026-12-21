@@ -44,6 +44,6 @@ No condition draws a random number, so every copy of a network game reaches the 
 
 ## Passengers
 
-A passenger gets no frame of its own, so the passengers of every transport are checked before the objects' frames start, once a frame. Only a passenger that has been on the map before is checked: an object created inside a transport, such as a starting cargo, is not checked until it first leaves. Soldiers in a garrisoned structure and objects that are off the map for other reasons are not checked. [`AutoDeath.AllowLimboed`](/keys/autodeath.allowlimboed/) turns the check off for passengers of a type.
+A passenger gets no frame of its own, so the passengers of every transport are checked before the objects' frames start, once a frame. Only a passenger that has been on the map before is checked: an object created inside a transport, such as a starting cargo, is not checked until it first leaves. Soldiers in a garrisoned structure and objects that are off the map for other reasons are not checked. [`AutoDeath.AllowLimboed=no`](/keys/autodeath.allowlimboed/) turns the check off for passengers of a type.
 
 A passenger that meets a condition is taken out of its transport and removed, whatever `AutoDeath.Behavior` says, with no animation and no death. Its own passengers die with it, and it counts as a loss of its owner. When it was the gunner of a vehicle whose weapon follows its first passenger, the next passenger takes the gunner's place.

@@ -34,17 +34,18 @@ Other houses get it back in two different ways. Detectors, and events such as fi
 
 ## Composing the settings
 
-Each line belongs in the section of the type that sets it. The three sections below ship with the game: the Nod stealth generator, the deployed sensor array, and the Nod stealth tank. A new type takes the same lines in its section, registered the way [rules registration](/formats/rules-registries/) describes.
+Each line belongs in the section of the type that sets it. A new type takes the same lines in its section, registered the way [rules registration](/formats/rules-registries/) describes. Yuri's Revenge ships the Psychic Sensor's array and the Giant Squid's cloak below, but no cloak generator; `[MYCLOAKGEN]` is an example.
 
-```ini title="rules.ini"
-[NASTLH]
+```ini title="rulesmd.ini"
+[MYCLOAKGEN]
 CloakGenerator=yes     ; the structure raises a cloaking field
 CloakRadiusInCells=12  ; how far that field reaches
 
-[GADPSA]
-SensorArray=yes        ; the deployed structure senses cells for its house
+[NAPSIS]
+SensorArray=yes        ; the structure senses cells for its house
+SensorsSight=15        ; how far it senses, in cells
 
-[STNK]
+[SQD]
 Cloakable=yes          ; the vehicle can hide by itself
 CloakingSpeed=5        ; how many frames it spends on each fade stage
 ```
@@ -72,7 +73,7 @@ The two fades differ in length:
 - **Fading out** ends early. The object becomes hidden as soon as it reaches the shadowy band, at the first step at or above half of `CloakingStages`. It never shows the ripple on the way out.
 - **Fading back in** starts one step below the whole, so it opens with the ripple, and runs all the way down to fully visible.
 
-With the stock `CloakingStages=9` and the stealth tank's `CloakingSpeed=5` from the example above, the tank disappears after about 25 frames and takes about 40 to reappear. [`CloakSound`](/keys/cloaksound/) plays at the object's position as each fade begins, and a type can set its own [`CloakSound`](/keys/cloaksound/#scope-aircrafttype) and [`DecloakSound`](/keys/decloaksound/).
+With the stock `CloakingStages=9` and the Giant Squid's `CloakingSpeed=5` from the example above, the squid disappears after about 25 frames and takes about 40 to reappear. [`CloakSound`](/keys/cloaksound/) plays at the object's position as each fade begins, and a type can set its own [`CloakSound`](/keys/cloaksound/#scope-aircrafttype) and [`DecloakSound`](/keys/decloaksound/).
 
 A structure ignores both settings. It steps through fifteen fixed levels of translucency, one level per frame in either direction, and is hidden at the fifteenth.
 
@@ -85,7 +86,7 @@ A fully visible vehicle, infantryman or aircraft tries to start a cloak on each 
   - it holds the `CLOAK` [veteran ability](/systems/veterancy/#abilities);
 - it is not in radio contact with a [`WeaponsFactory=yes`](/keys/weaponsfactory/) structure.
 
-An object is cloakable through its type's [`Cloakable=yes`](/keys/cloakable/), which an aircraft never receives, or through a cloak crate.
+An object is cloakable through its type's [`Cloakable=yes`](/keys/cloakable/), which an aircraft never receives, through a cloak crate, or while an [attached effect](/systems/attach-effects/) grants cloaking. [`Cloakable.Allowed=no`](/keys/cloakable.allowed/) keeps a type from ever cloaking. An infantry type with [`Cloakable.Deployed=yes`](/keys/cloakable.deployed/) hides by itself only while deployed, and a structure with [`Cloakable.Powered=yes`](/keys/cloakable.powered/) only while it has power.
 
 The ability replaces the whole first group. An object that holds it tries to cloak while immobilized, while moving under `CloakStop=yes`, and without `Cloakable=yes`. The radio test has no such exemption, so a vehicle cannot hide until it has broken contact with the factory that built it.
 
@@ -122,7 +123,7 @@ Each event below ends the cloak and starts the full fade back into view:
 - **A jumpjet nearby:** a moving jumpjet uncloaks everything near it, whoever owns it. [Jumpjet overflight](#jumpjet-overflight) gives the area.
 - **Losing cover:** an object hidden only because a field covered its cell, as soon as that cover is lifted.
 - **Being immobilized:** an [EM pulse](/systems/emp-pulse/) and anything else that stuns. An object that holds the `CLOAK` ability, or stands in its house's cloaking field, keeps its cloak.
-- **Critical damage while fading out:** while the fade out is in its darkened band and health is at or below `ConditionRed`, a 10% chance on each frame abandons the cloak. The chance is taken on every frame of that band, so a slow fade is abandoned more often. With the stock nine stages the band lasts about twice `CloakingSpeed` frames, so at the stealth tank's `CloakingSpeed=5` about two critically damaged cloaks in three are abandoned. This is the only uncloak that plays no `CloakSound`.
+- **Critical damage while fading out:** while the fade out is in its darkened band and health is at or below `ConditionRed`, a 10% chance on each frame abandons the cloak. The chance is taken on every frame of that band, so a slow fade is abandoned more often. With the stock nine stages the band lasts about twice `CloakingSpeed` frames, so at `CloakingSpeed=5` about two critically damaged cloaks in three are abandoned. This is the only uncloak that plays no `CloakSound`.
 - **A detector beside a structure:** a hidden structure has a `Sensors=yes` object within one cell of its footprint, and that object's owner does not consider the structure allied.
 
 Sensor coverage is not on the list. Marking a cell as sensed never uncloaks anything standing on it.
