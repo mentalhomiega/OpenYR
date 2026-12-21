@@ -78,7 +78,7 @@ A person who played in the save but is left out of the file keeps their house, a
 
 `IsSinglePlayer=yes` plays the mission `Scenario` names. `CampaignID` names the campaign the mission belongs to, counted from `0` in the order the battle files declare the campaigns. `-1`, the default, plays the mission outside any campaign. The campaign decides what follows the mission and which of the game's own introduction and ending movies play, as it does when the campaign is chosen from the menu.
 
-`DifficultyModeHuman` sets the [difficulty slot](/systems/difficulty/#from-the-setting-to-a-slot) of the player's houses, and `DifficultyModeComputer` the slot of the computer's houses. Each takes `0` to `2` and defaults to `1`. Slot `0` takes its handicap from the rules' `[Easy]` section, slot `1` from `[Normal]` and slot `2` from `[Difficult]`. [Difficulty settings](/systems/difficulty/) owns what the slots do.
+`DifficultyModeHuman` sets the [difficulty slot](/systems/difficulty/#from-the-setting-to-a-slot) of the player's houses, and `DifficultyModeComputer` the slot of the computer's houses. Each takes `0` to `2` and defaults to `1`. Slot `0` takes its handicap from the rules' `[Easy]` section, slot `1` from `[Normal]` and slot `2` from `[Difficult]`. [Difficulty settings](/systems/difficulty/) covers what the slots do.
 
 The two difficulty keys are independent, so the file can pair any player difficulty with any computer difficulty. The menu's Hard setting is `DifficultyModeHuman=2` with `DifficultyModeComputer=0`. A restart or the next mission keeps the pair.
 
@@ -127,21 +127,21 @@ A computer player plays at the slot opposite `AIDifficulty`, as [Difficulty sett
 
 `Firestorm=yes` plays the expansion only when it is installed, which takes a file named by `RulesExpansion=` in [`OPENTS.INI`](/formats/opents-ini/). Without one, the game is played as the base game whatever `Firestorm` says.
 
-`CoachMode` decides what a defeated player keeps; [observers and coach mode](/systems/observers/#coach-mode) owns it.
+`CoachMode` decides what a defeated player keeps; [observers and coach mode](/systems/observers/#coach-mode) covers it.
 
-`AutoSurrender=yes` destroys the base of a player who leaves, and `AutoSurrender=no` hands it to the computer instead; [leaving a match](/systems/leaving-a-match/) owns it. Each machine applies its own file's value, so machines whose files disagree fall out of step as soon as somebody leaves.
+`AutoSurrender=yes` destroys the base of a player who leaves, and `AutoSurrender=no` hands it to the computer instead; [leaving a match](/systems/leaving-a-match/) covers it. Each machine applies its own file's value, so machines whose files disagree fall out of step as soon as somebody leaves.
 
-`AttackNeutralUnits=yes` lets a target scan consider a neutral house, which a match otherwise passes over; [target selection](/systems/target-selection/#why-a-candidate-is-rejected) owns what is then picked. Each machine scans for itself, so every file needs the same value.
+`AttackNeutralUnits=yes` lets a target scan consider a neutral house, which a match otherwise passes over; [target selection](/systems/target-selection/#why-a-candidate-is-rejected) covers what is then picked. Each machine scans for itself, so every file needs the same value.
 
 `ScrapMetal=yes` makes a wreck leave the animations its type gives [`ScrapExplosion`](/keys/scrapexplosion/) instead of [`Explosion`](/keys/explosion/). The animation is drawn with the shared random number generator, so every file needs the same value.
 
-`AutoDeployMCV=yes` deploys every house's starting base unit as the match opens; [starting forces](/systems/starting-forces/#the-base-unit) owns what that leaves on the map.
+`AutoDeployMCV=yes` deploys every house's starting base unit as the match opens; [starting forces](/systems/starting-forces/#the-base-unit) covers what that leaves on the map.
 
 `SuperWeapons=no` withholds the superweapons whose [`DisableableFromShell`](/keys/disableablefromshell/) is `yes`: their buildings cannot be built and their superweapons are not granted. The other superweapons stay available. The skirmish lobby's Superweapons checkbox sets the same option.
 
-`BuildOffAlly=yes` lets a player place buildings next to an ally's buildings whose type allows it, as well as their own; [base placement and adjacency](/systems/base-adjacency/#building-off-an-ally) owns what counts as an anchor. The game tests it only on the machine that places the building, so a file that disagrees with the others only changes where its own player can build.
+`BuildOffAlly=yes` lets a player place buildings next to an ally's buildings whose type allows it, as well as their own; [base placement and adjacency](/systems/base-adjacency/#building-off-an-ally) covers what counts as an anchor. The game tests it only on the machine that places the building, so a file that disagrees with the others only changes where its own player can build.
 
-`PlayMoviesInMultiplayer=yes` plays the scenario's movies, which a skirmish or a game against other machines otherwise leaves out. Every machine must have the same value and hold the movies; [multiplayer movies](/systems/multiplayer-movies/) owns what plays and how the machines skip a movie together.
+`PlayMoviesInMultiplayer=yes` plays the scenario's movies, which a skirmish or a game against other machines otherwise leaves out. Every machine must have the same value and hold the movies; [multiplayer movies](/systems/multiplayer-movies/) covers what plays and how the machines skip a movie together.
 
 A nonzero `Seed` makes a launch repeatable: launching the same file again places every house the same way, and builds the same map from a scenario file with [`RandomMap=yes`](/keys/randommap/). In a skirmish or a campaign mission, `0` draws a new seed at each launch. In a [game against other machines](#a-game-against-other-machines), every machine uses the seed exactly as written, `0` included, so write a new seed for each match.
 
@@ -158,13 +158,13 @@ The mode changes these parts of the match:
 - `UnholyAlliance` turns `Bases` on, whatever the file says, and gives each house every base unit the rules list, not only its own.
 - In `Cooperative`, in a game against other machines, the local player wins even if defeated when every house still alive is allied with every other and at least one of them is a person. In a skirmish, a defeated local player loses.
 - In `Cooperative`, every person is allied with every other person, and every computer player with every other computer player, whatever the launch file's seats allow.
-- In `Cooperative`, a person starts at one of the map's first few start positions and a computer player starts after them; [starting forces](/systems/starting-forces/#the-start-position) owns the rule.
+- In `Cooperative`, a person starts at one of the map's first few start positions and a computer player starts after them; [starting forces](/systems/starting-forces/#the-start-position) covers the rule.
 
 Battle, Megawealth, Duel, MeatGrinder, NavalWar and TeamGame add only the changes their rules files make.
 
 ## Automatic saves
 
-`AutoSaveGame` is the number of frames between automatic saves. The CnCNet client writes the same number as `AutoSaveInterval`, 7200 when its Auto Save box is checked and 0 when it is not; the game reads that key too, and `AutoSaveGame` wins when a file writes both. `0`, the default, or a negative number turns them off. The file's value replaces the player's own [`AutoSaveInterval`](/keys/autosaveinterval/) in every kind of game the file starts, resumed games included. In a game against other machines, write the same interval in every file so that every machine saves at the same frame. [Save games](/formats/save-games/#automatic-saves) owns what is written, under which names, and when.
+`AutoSaveGame` is the number of frames between automatic saves. The CnCNet client writes the same number as `AutoSaveInterval`, 7200 when its Auto Save box is checked and 0 when it is not; the game reads that key too, and `AutoSaveGame` wins when a file writes both. `0`, the default, or a negative number turns them off. The file's value replaces the player's own [`AutoSaveInterval`](/keys/autosaveinterval/) in every kind of game the file starts, resumed games included. In a game against other machines, write the same interval in every file so that every machine saves at the same frame. [Save games](/formats/save-games/#automatic-saves) covers what is written, under which names, and when.
 
 `NextSPAutoSaveId` sets the next slot of the campaign's rotating automatic saves, and `NextSkirmishAutoSaveId` the next slot of the skirmish's, each from `1` to `5`. An omitted key, or any other value such as `-1`, starts that rotation at slot `1`. A resumed game continues from the slots its save holds instead.
 
@@ -238,15 +238,15 @@ HouseAllyOne=2    ; Boris allies with the computer player
 HouseAllyOne=1    ; and the computer player with Boris
 ```
 
-A seat with no start position, or one outside `0` to `7`, gets one from the game; [starting forces](/systems/starting-forces/#the-start-position) owns how positions are assigned, including a position the map does not declare or another seat already holds. A map hands a seat whatever it placed for that position by owning it with a [spawn house](/formats/scenario-objects/#spawn-houses).
+A seat with no start position, or one outside `0` to `7`, gets one from the game; [starting forces](/systems/starting-forces/#the-start-position) covers how positions are assigned, including a position the map does not declare or another seat already holds. A map hands a seat whatever it placed for that position by owning it with a [spawn house](/formats/scenario-objects/#spawn-houses).
 
 An alliance entry works one way: to make two seats allies, list each in the other's section, as the example does.
 
 The file's alliances are made before the first frame. `AlliesAllowed=no` does not prevent them; it only stops players from changing alliances during play. No message announces the file's alliances, and the computer players keep them instead of [closing ranks](/keys/paranoid/) as they do against a side that allies during play.
 
-A seat that watches holds no alliances: its own entries and any entries naming it are ignored. [Observers and coach mode](/systems/observers/) owns what a watching seat is shown and how the match treats it.
+A seat that watches holds no alliances: its own entries and any entries naming it are ignored. [Observers and coach mode](/systems/observers/) covers what a watching seat is shown and how the match treats it.
 
-A map may add alliances of its own through its spawn house sections, which [`Allies`](/keys/allies/) owns.
+A map may add alliances of its own through its spawn house sections, which [`Allies`](/keys/allies/) covers.
 
 ## What a player is shown
 
@@ -362,7 +362,7 @@ A `[Settings]` entry the game does not read, such as a mod option's launch key, 
 
 The game sets how far ahead the machines run and how often they exchange their orders. `TimingPolicy` chooses between its two policies, and the host's `FrameSendRate`, `MaxAhead` and `Protocol` choose the values the default policy keeps. `PreCalcMaxAhead` is not read. Without a choice, the game takes its timing from its own settings and from the timing messages the machines exchange. `MapHash` is not read either; the machines compare the scenarios they loaded instead.
 
-`AimableSams` is not read: a defense whose weapon reaches only the air can be aimed at a chosen aircraft, which [`SAM`](/keys/sam/) owns.
+`AimableSams` is not read: a defense whose weapon reaches only the air can be aimed at a chosen aircraft, which [`SAM`](/keys/sam/) covers.
 
 `ContinueWithoutHumans` is not read. A match ends once no person is left playing it. A match in which every person is [watching](/systems/observers/) has no person playing from the start, so its first defeat ends it.
 

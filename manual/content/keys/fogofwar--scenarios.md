@@ -13,6 +13,6 @@ when_omitted:
 FogOfWar=yes
 ```
 
-`FogOfWar=yes` turns the fog of war on for a single-player mission. When the mission finishes loading, fog covers every cell not already under it. [Shroud, fog and the radar map](/systems/map-visibility/#the-fog-of-war) owns what the fog then does, and how [`FogRate`](/keys/fograte/) brings it back over ground nothing is watching.
+`FogOfWar=yes` turns the fog of war on for a single-player mission. When the mission finishes loading, fog covers every cell not already under it. [Shroud, fog and the radar map](/systems/map-visibility/#the-fog-of-war) covers what the fog then does, and how [`FogRate`](/keys/fograte/) brings it back over ground nothing is watching.
 
 Other game types do not read the entry. There the game's fog of war option decides, whatever the map says.
