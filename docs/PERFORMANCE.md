@@ -260,7 +260,7 @@ The big-map "before" is the cache turned off, before the prefetch; the ALL02 "be
 
 A unit that cannot reach its goal asks again at every Area Guard cycle and every time gets the same failure after the same long search: the Mental Omega missions AHYST (two Psi Corps Stingers, 4,500 cells a search), EGODSEND (one infantry, 11,900 failed requests in 6,000 frames) and FCAPSULE have such units. gamemd repeats these searches too, and we keep the repeat; `AStarClass::Find_Path` now answers it without searching while nothing the search reads has changed. The answer, and everything the game state sees of the search, is the same as the search's.
 
-A request is the start cell, the goal cell, the mover's type, whether it is on a bridge, locked, allowed to leave the map or tethered, the scenario-init flag, and whether `PathUnrestrictedFallback` is on (a search with the fallback can succeed where one without it fails, so the two never share a record). Only requests that are certain to depend on nothing else are kept: units and infantry that are not trains, tunnellers, restricted to a land type or threat-avoiding, searched with `max_loops` -1, no zone override and `AVOIDANCE_NONE`, on the main pathfinder (the worker pathfinders of `ParallelPaths` keep nothing). A request that fails once is noted; when it fails a second time, that search runs with a recorder beside it, and the record is kept in a 256-slot table (`code/pathfail.h`, `PathFailCache`). Records are dropped when the zone graph changes (`Invalidate_Hierarchical_Cache`, which every zone rebuild already calls).
+A request is the start cell, the goal cell, the mover's type, whether it is on a bridge, locked, allowed to leave the map or tethered, the scenario-init flag, and whether `PathUnrestrictedFallback` is on (a search with the fallback can succeed where one without it fails, so the two never share a record). Only requests that are certain to depend on nothing else are kept: units and infantry that are not trains, tunnellers or restricted to a land type, searched with `max_loops` -1, no zone override and `AVOIDANCE_NONE`, on the main pathfinder (the worker pathfinders of `ParallelPaths` keep nothing). A request that fails once is noted; when it fails a second time, that search runs with a recorder beside it, and the record is kept in a 256-slot table (`code/pathfail.h`, `PathFailCache`). Records are dropped when the zone graph changes (`Invalidate_Hierarchical_Cache`, which every zone rebuild already calls). The zone corridor of a unit that avoids threats follows the threat map, which the record does not hold, so its record keeps the closure proof alone and its key says that the unit avoids threats ([Missions beyond Epsilon 22](#game-logic-on-missions-beyond-epsilon-22-december-2026)).
 
 A record holds up to two proofs that the search would fail again, and the request is skipped when either holds.
 
@@ -1871,6 +1871,131 @@ of the script itself. We found these causes of the others:
   pass. A larger atlas needs the picture offsets as integers in the shader.
 - The shroud growing back could register only the cells it shrouds, with their shroud refreshed.
 - `Draw_Tile` is the largest part of a whole redraw, 25% of its samples.
+
+## Game logic on missions beyond Epsilon 22, December 2026
+
+On 2026-12-21 we timed the openings of all 97 Mental Omega missions and long runs of the finales, and took the
+missions whose logic was most expensive: ASOMNIA, ARELE, SFATAL, FCAPSULE and FREMNANT. The conditions are those
+of the headline: 3840x2160 map view at the furthest zoom a player can reach, no input, hidden window, no frame
+limit, default settings, with `ScriptedCameraZoom=no` so that a mission's own zoom does not change the view. Each
+opening is timed over frames 1,200 to 3,200. Minecraft and two to five other games and compilers ran on the PC,
+so the build before and the build after ran in turn (before, after, after, before, twice), and a difference
+counts only when it holds in every round. The table gives the mean of the four runs of each build; times are ms a
+game frame.
+
+| Mission | Build | Frames a second | Frame | Logic | `frame.pathfind` | Draw |
+|---|---|---:|---:|---:|---:|---:|
+| ASOMNIA | before | 186 | 5.38 | 3.68 | 1.97 | 1.37 |
+| | after | 288 | 3.48 | 1.90 | 0.27 | 1.30 |
+| ARELE | before | 118 | 8.49 | 2.89 | 0.38 | 5.10 |
+| | after | 123 | 8.15 | 2.69 | 0.37 | 5.04 |
+| SFATAL | before | 121 | 8.25 | 3.56 | 0.65 | 4.13 |
+| | after | 121 | 8.30 | 3.58 | 0.60 | 4.21 |
+| FCAPSULE | before | 192 | 5.22 | 2.53 | 0.03 | 2.13 |
+| | after | 204 | 4.91 | 2.33 | 0.03 | 2.08 |
+| FREMNANT | before | 215 | 4.65 | 1.83 | 0.06 | 2.48 |
+| | after | 210 | 4.77 | 1.85 | 0.06 | 2.60 |
+
+The logic of the four runs before and the four after was 3.60 to 3.82 against 1.82 to 1.96 ms on ASOMNIA, 2.77
+to 3.00 against 2.67 to 2.71 on ARELE and 2.43 to 2.65 against 2.23 to 2.41 on FCAPSULE. On SFATAL (3.37 to 3.72
+against 3.33 to 3.80) and FREMNANT the runs of the two builds overlap: the opening of FREMNANT has none of the
+cases below, and on SFATAL only `frame.pathfind` fell. The `hash` lines (one every 100 frames) of the eight runs
+of each mission are the same.
+
+Six changes leave the game state the same.
+
+### Failed searches of units that avoid threats
+
+On ASOMNIA two computer miners stand outside the map's playable area and cannot reach their ore. Each asked for a
+path about every seven frames, and each search read 23,500 cells before it failed: 50% of the logic. The table of
+[failed path searches](#failed-path-searches) refused them because a miner avoids threats.
+
+The threat map enters a search in two places: the zone corridor, and the smoothing of a path that was found. A
+failed search has no path to smooth, and the closure proof does not use the corridor: it shows that no step the
+unit may take leads to the goal. So a unit that avoids threats now gets a record with the closure proof alone,
+under a key that says it avoids threats. `PathFailCache::Drop_Exact` leaves the cells of the exact replay out of
+such a record.
+
+With `OPENYR_PATHFAIL_CHECK=1` the real search ran beside 800 skipped requests on ASOMNIA: none found a path,
+drew a random number or wrote other log lines. `tests/pathfailcache` covers a record that is kept by its proof
+alone.
+
+### The refused steps in cell order
+
+On SFATAL three soldiers ask for a path every frame and every request is skipped by its closure proof. The proof
+holds while each step it was refused is still refused, and 3,500 to 5,100 of the steps of each record lead into a
+cell with a structure or a wall, so each is asked of `Can_Enter_Cell` again: 17% of the logic, most of it waiting
+for the cells to be read.
+
+The refused steps of a record are now sorted by the cell they lead into, so the steps into one cell follow each
+other, and the check fetches the cells of the step twelve ahead. In four runs of each build `frame.pathfind` was
+between 0.61 and 0.76 ms before and 0.56 or 0.57 ms after, and its share of the logic 18.3% before and 16.7%
+after in every run. In the
+table above the fall is 0.65 to 0.60 ms, inside the spread of the logic as a whole.
+
+### The sort position of a sorted layer insert
+
+`LayerClass::Sorted_Add` puts an object in front of the first object that sorts after it. The comparison worked
+out the new object's `Sort_Y` again for every object it passed, and `ObjectClass::Sort_Y` called `Render_Coord`
+twice. The new object's value is now read once, and `Sort_Y` reads the coordinate once. The search and the order
+of the layer are the same.
+
+On ARELE an attached effect of the XPCV ends and starts again every frame and makes a new MCVMARK animation each
+time, so the sorted insert was 8.2% of the logic. `LayerClass::Submit` fell from 4.1% to 1.3% of the logic samples
+on FCAPSULE. It is still 5% late in FREMNANT: the walk over the layer is as long as before.
+
+### The light levels of an ambient light step
+
+Each step of an ambient light change calls `CellClass::Recalc_Light` for every cell, and each call asked
+`IonStormClass` for the level and ground light twice. `DisplayClass::Update_Cell_Colors` now reads the two values
+and the scaled ambient light once and passes them to `CellClass::Recalc_Light(int, int, int)`. On FCAPSULE the
+step fell from 5.7% to 3.7% of the logic samples.
+
+### A team's recruits
+
+`TeamClass::Recruit` works out the distance of every soldier, vehicle or aircraft in the game and then asks
+`Can_Add`, which refuses another house's object. The house is now tested first. `Can_Add` and the distance change
+nothing, so the team takes the same members. In frames 12,000 to 16,500 of ETOTAL on the hardest difficulty,
+`TeamClass::Recruit` fell from 6.8% to 2.7% of the logic samples and `frame.teams` from 0.45 to 0.22 ms; the 18
+`hash` lines of the two runs (one every 1,000 frames) are the same.
+
+### Stopping an audio stream
+
+A trigger that speaks an EVA line while another is playing stops the first stream. `AudioFeederClass::Detach`
+then waited for the feeder thread to close the stream's producer, and the feeder sleeps 16 ms between passes: 11
+ms of a 15 ms logic step at frame 1,381 of EHEAD and at frame 2,534 of FCAPSULE. `Detach` now wakes the feeder
+and waits on a condition variable for its pass. With the change the samples of the EHEAD opening show no slow
+step at the speech trigger. `tests/audiostream` times nine detaches against the period.
+
+### Single slow logic steps
+
+We read the slowest logic steps of the openings with the sampling profiler and changed only the audio stop:
+
+- EMIGDAL frame 1,715 (27 ms), FREMNANT frame 1,710 (45 ms) and FCAPSULE frame 2,114 (34 ms) are a trigger that
+  resizes the map: `Reset_All_Subzones` (40% of the FREMNANT step; its `std::map` of staged connections is 15%
+  of the step), `RadarClass::Reset_Radar` (24%) and `CellClass::Recalc_Attributes` (18%).
+- ARELE frames 2,426 to 2,456 (12 to 23 ms) are soldiers whose searches without a zone corridor read about 6,800
+  cells and fail; they are recorded on their second failure.
+- FCAPSULE frame 1,598 (19 ms) and EHEAD frame 1,681 (12 ms) are death weapons that reach many structures.
+
+In the long run of SHAND, frames 17,937 to 17,944 show logic steps of 0.9 to 5.1 seconds. These are not game
+work: the hang reports written during them show 0 to 62 ms of processor time used in each stall of 5 seconds,
+stopped at unrelated places. The process did not run.
+
+### Open after this round
+
+- Late in ETOTAL on the hardest difficulty (frames 12,000 to 16,500) path searches are 30% of the logic. Five
+  computer LCRF transports stand outside the playable area, not yet locked onto the map, and each makes two
+  searches a frame that succeed (233 to 254 cells, a path of three steps) without the transport moving: 63,000 of
+  the 79,000 requests in 4,000 frames. A search that succeeds is not remembered. Remembering it needs the recorder
+  in the smoothing of the path as well, and a check of whether gamemd leaves these transports waiting.
+- The closure proof on SFATAL still asks about 5,000 steps a request a frame. The verdict of a step into a cell
+  with a structure reads the mover's mission and targets and the state of what stands in the cell, so we found no
+  key that says it cannot have changed.
+- `MapClass::Nearby_Location` under `FootClass::Basic_Path`, 6.8% of the logic on SFATAL: the same three soldiers
+  look for a free cell near a goal inside a structure every frame.
+- The candidates of the ring scans, 21% of the logic late in FREMNANT, as in the rounds before.
+- The map resize above. A zone reset without the `std::map` is the first thing to try.
 
 ## Build variants
 
