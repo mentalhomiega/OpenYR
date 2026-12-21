@@ -14,7 +14,7 @@ source_files:
   - code/theater.h
 ---
 
-A theater's control file is its [`Root`](/keys/root/) plus `MD.INI`: `TEMPERATMD.INI` for the temperate theater and `URBANNMD.INI` for new urban. When no file has that name, the game reads `Root` plus `.INI` instead, such as `TEMPERAT.INI`. Yuri's Revenge ships an `MD.INI` control file for each of its six theaters, so change a built-in theater's tile sets in that file; a `TEMPERAT.INI` is not read while `TEMPERATMD.INI` exists.
+A theater's control file is its [`Root`](/keys/root/) plus `MD.INI`: `TEMPERATMD.INI` for the temperate theater and `URBANNMD.INI` for new urban. When no file has that name, the game reads `Root` plus `.INI` instead, such as `TEMPERAT.INI`. A deployment or mod that sets [`TheaterSuffix`](/formats/opents-ini/#the-files-it-reads) has that file, `Root` plus the suffix, tried first. Yuri's Revenge ships an `MD.INI` control file for each of its six theaters, so change a built-in theater's tile sets in that file; a `TEMPERAT.INI` is not read while `TEMPERATMD.INI` exists.
 
 The game reads the control file when a scenario starts in a theater other than the one already loaded, after mounting that theater's archives, so the file can ship inside them. A loose copy is used ahead of an archived one of the same name; [OPENTS.INI](/formats/opents-ini/#the-order-files-are-searched-for-in) lists the folders searched and their order.
 
