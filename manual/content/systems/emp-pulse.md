@@ -55,7 +55,7 @@ Action=EMPulse     ; the targeting cursor
 
 ### EM Pulse Cannon superweapon
 
-A superweapon declared [`Type=EMPulse`](/keys/type/#scope-superweapontype) fires from a launch site. On launch it picks the structure nearest the target that meets **all of**:
+A superweapon declared [`Type=EMPulse`](/keys/type/#scope-superweapontype) fires from a launch site. On launch it picks the structure nearest the target, or as many of the nearest as [`SW.MaxCount`](/keys/sw.maxcount/) sets, that meets **all of**:
 
 - it belongs to the firing house;
 - it is on the map, not in [limbo](/glossary/#limbo);
@@ -73,7 +73,7 @@ While the player aims an EM pulse superweapon, the cursor shows the in-range for
 
 A click on the out-of-range cursor fires the first superweapon that declares `Action=EMPulseRange`, and launches nothing if none does. The launch has no range limit of its own, so an EM pulse superweapon declared `Action=EMPulseRange` fires at any distance.
 
-The chosen cannon turns toward the target and creates the animation [`EMPulse.PulseBall=`](/keys/empulse.pulseball/) names at its mounting. After [`EMPulse.PulseDelay=`](/keys/empulse.pulsedelay/) frames it fires its primary weapon at the target, and the pulse comes from that weapon's warhead. [`EMPulseWarhead`](/keys/empulsewarhead/) and [`EMPulseProjectile`](/keys/empulseprojectile/) in `[SpecialWeapons]` have no effect.
+The chosen cannon turns toward the target and creates the animation [`EMPulse.PulseBall=`](/keys/empulse.pulseball/) names at its mounting. After [`EMPulse.PulseDelay=`](/keys/empulse.pulsedelay/) frames it fires its primary weapon at the target, and the pulse comes from that weapon's warhead. With [`EMPulse.TargetSelf=yes`](/keys/empulse.targetself/), the weapon instead goes off on the cannon itself, with no flight. [`EMPulseWarhead`](/keys/empulsewarhead/) and [`EMPulseProjectile`](/keys/empulseprojectile/) in `[SpecialWeapons]` have no effect.
 
 ### Mobile EMP vehicle
 
