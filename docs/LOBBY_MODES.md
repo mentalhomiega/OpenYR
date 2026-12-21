@@ -2,7 +2,7 @@
 
 A mod can give our skirmish lobby and the room of our built-in CnCNet lobby its own game modes and game options. We
 read them from the files of the CnCNet client the mod is played through, so a mod such as Mental Omega needs no files
-written for us. A game in which no mod declares any keeps both lobbies exactly as they were.
+written for us. When no mod declares any, both lobbies keep their stock switches and sliders.
 
 ## The files
 
@@ -18,9 +18,9 @@ Every path in the files, such as `INI\Game Options\Stolen Tech.ini`, is taken fr
 `[Lobby]` section, with `CustomMapModes=` taken from the client's `AllowedCustomGameModes`. A mod folder that has the
 files but no `[Lobby]` section has no modes in either lobby, so a mod folder made by hand needs the section too.
 
-The interface font draws Latin, Greek and Cyrillic only. A mode name, an option's text, its tip or an item's label in
-another script, such as the Chinese ones Mental Omega's own client ships, would show as boxes, so we show the
-declaration's English name in its place: the mode's section name, the option's name read as words (`chkShortGame`
+A mode name, an option's text or an item's label in a script other than Latin, Greek or Cyrillic, such as the Chinese
+ones Mental Omega's own client ships, is not shown, and a tip in such a script is left out. For a name, a text or a label
+we show the declaration's English name in its place: the mode's section name, the option's name read as words (`chkShortGame`
 gives Short Game), and the item's file name read as words. The debug log lists the overlay files the declarations
 name that the mod's folder lacks (`[Lobby] ... which ... lacks`) and how many there are.
 
@@ -101,8 +101,8 @@ the `[MultiplayerGameLobby]` declarations; a skirmish reads it against `[Skirmis
 
 ## Host controls and the ignore list in the CnCNet room
 
-The room and the lobby have a few controls that need no new protocol. They sit beside the player list, not in the options
-menus, and each says what it does in words as well as by its place.
+The room and the lobby have these controls beside the player list. Each is labelled in words, and none needs a new
+protocol.
 
 The host has Kick, Ban, Lock and Auto-start. All four act on the chat network's own commands, which the stock CnCNet
 client uses too, so a stock client in the channel sees nothing it does not know.
@@ -114,9 +114,9 @@ client uses too, so a stock client in the channel sees nothing it does not know.
 | Lock / Unlock | Nobody new gets in; the players in the room stay. The game list shows the padlock. | `MODE #room +i` and `-i`; the room's `GAME` listing carries the locked flag |
 | Auto-start | Starts the match by itself the moment every guest is ready, as a press of Go! does. | Nothing: it only changes when the host's own screen presses Go! |
 
-The XNA client's game lobby has the same four: Kick and Ban, Lock Game, and Auto Launch (since 3.0.1), as our client
-research lists them. We could not read its source here, so the wire commands above are the chat network's standard ones
-and not a copy of the XNA client's exact messages; where its messages are unknown we used none of our own. Our room
+The XNA client's game lobby has the same four: Kick and Ban, Lock Game, and Auto Launch (since 3.0.1), as our research
+of the client lists them. We have not read its source for these controls, so the wire commands above are the chat
+network's standard ones and may differ from the XNA client's exact messages. Our room
 protocol runs inside the room's `OYR*` messages, which the XNA client does not read, so a stock client cannot join a room
 anyway. A guest cannot use any of the controls: the buttons are not shown to it, and the chat network accepts a ban, lock
 or kick only from the room's operator, which is the host. A ban sets a mask on the nick only, because the room does not
@@ -145,7 +145,7 @@ one extra game options line, which starts with `L`: the signature as eight hex d
 option, and the mode's name, apart by `|`. The host sends it with the other game options, which it repeats every two
 seconds, and a guest that gets a changed line loses its Accept, as it does for any other option the host changes. A guest
 whose files give another signature, or no such mode, or whose copy lacks the mode's map code file, sees the reason in the
-start note and cannot accept. A build from before this line does not know it, so every machine in a LAN game needs the same build.
+start note and cannot accept. Older builds do not know this line, so every machine in a LAN game needs the same build.
 
 Both machines apply the choice as the game starts: the launch keys for the map set the match options and the multiplayer
 mode, and the map's overlays merge as a skirmish's do. A mode whose `HumanPlayersOnly` is true sets the AI players to 0.
@@ -155,7 +155,7 @@ mode, and the map's overlays merge as a skirmish's do. A mode whose `HumanPlayer
 A person can choose Spectator in the skirmish screen, the LAN lobby and the CnCNet room, and then watches the match without
 playing. A spectator takes no start, colour or team, does not count toward the map's starts or the room's seats, and counts as
 a person in the room (up to 16 in a LAN game or CnCNet room). The row says Spectator in words in every list. The match uses the
-`IsSpectator` seat that the spawn file already described: the spectator's house sees the whole map, owns nothing and does not
+launch file's `IsSpectator` seat: the spectator's house sees the whole map, owns nothing and does not
 decide the result.
 
 The shared rules are in `code/spectators.*`: the 16-person cap, who joins as a player or a watcher, the count of sides that
@@ -271,13 +271,13 @@ with fewer than eight colors keeps the stock list.
 
 ## Player limits
 
-`EnforceMaxPlayers` has nothing left to enforce: the skirmish lobby, the LAN lobby and the room already refuse a game with more
-people and computer players than the map has starts, whatever the key says. A LAN host may start with computer players and no other
+We do not read `EnforceMaxPlayers`. The skirmish lobby, the LAN lobby and the room always refuse a game with more
+people and computer players than the map has starts. A LAN host may start with computer players and no other
 person; with no computer players either, the lobby says "Only one player?".
 
 ## Random maps of 9 to 16 players
 
-The random map screen offers 2 to 16 players. `MULTIPLAYER_MODES.md` has the size table and the rules for the starts. The lobby reads the player count of the saved seed (`RandMap.Sed`) as the map's numbered starts, so seats, start choices and pins follow it. The seed also carries `[Basic] StartWaypoints=` past 8 players. A guest builds the map from the seed it receives, as before.
+The random map screen offers 2 to 16 players. [Matches of more than eight players](MULTIPLAYER_MODES.md#matches-of-more-than-eight-players) gives the map sizes and the rules for the starts. The lobby reads the player count of the saved seed (`RandMap.Sed`) as the map's numbered starts, so seats, start choices and pins follow it. The seed also carries `[Basic] StartWaypoints=` past 8 players. A guest builds the map from the seed it receives, as before.
 
 ## Not done yet
 

@@ -1,10 +1,11 @@
 # Installer, updater and mod install rework
 
-Working note for the installer rework (branch installer-rework). Update the checklist as steps land.
+This page records why we reworked the installer, updater and mod install, how they work now and what is still
+to test. The rework shipped from Beta 36.2.
 
-## What fails today and why
+## What failed in Beta 36 and 36.1
 
-Testers on Beta 36 and 36.1 hit errors that stop an install or a mod install:
+Testers hit errors that stopped an install or a mod install:
 
 - The install went to `%LOCALAPPDATA%\Programs\OpenYR`, a folder under AppData that antivirus and sync tools watch closely, and that is
   often on a different drive from the game and from the temp folder.
@@ -15,7 +16,7 @@ Testers on Beta 36 and 36.1 hit errors that stop an install or a mod install:
   without the Windows error code and never with the file that blocked it.
 - Nothing was logged, so a report from a tester said nothing about where it stopped.
 
-## The new layout (portable)
+## The folder layout
 
 Everything lives in one OpenYR folder, default `C:\Games\OpenYR` (or `<drive>:\Games\OpenYR` on the chosen drive). Never Program Files,
 no administrator rights, no UAC prompt (the setup manifest is `asInvoker`).
@@ -23,12 +24,14 @@ no administrator rights, no UAC prompt (the setup manifest is `asInvoker`).
     <OpenYR>\OpenYRGame.exe, the launcher, the game files
     <OpenYR>\user\        settings and saves
     <OpenYR>\Mods\        mods
-    <OpenYR>\Logs\        install logs and game logs
-    <OpenYR>\Staging\     downloads and unpacking, on the same volume as the destination
+    <OpenYR>\Logs\        install logs
+    <OpenYR>\Debug\       game logs
+
+Downloads and unpacking are staged inside the OpenYR folder, on the same volume as their destination.
 
 Only the optional Start Menu and desktop shortcuts and the Apps & Features entry live elsewhere. The player's Yuri's Revenge
 folder (Steam, EA, First Decade) is read-only for us: we copy what we need and never write into it. Existing installs in
-`%LOCALAPPDATA%\Programs\OpenYR` keep working; the update will offer to move them to the new folder (later step, see checklist).
+`%LOCALAPPDATA%\Programs\OpenYR` keep working, and the launcher offers to move them to the new folder (step 7).
 
 ## The file layer (tools/setup/setup_files.*)
 
@@ -64,8 +67,8 @@ paths). Manual later: Windows Sandbox with a standard user, UAC on and Defender 
 - [x] 1. This note
 - [x] 2. Shared file layer, call sites replaced
 - [x] 3. Pre-flight
-- [x] 4. Install log written by setup, update and mod install; "Send report" still open (see below)
-- [x] 5. Portable default C:\Games\OpenYR (an AppData install is updated in place), Program Files refused, asInvoker for setup and launcher; the game and launcher write nothing to AppData (settings and saves in user\, mods in Mods\, staging in Mods\.downloads, logs in Logs\)
+- [x] 4. Install log written by setup, update and mod install
+- [x] 5. Portable default C:\Games\OpenYR (an AppData install is updated in place), Program Files refused, asInvoker for setup and launcher; the game and launcher write nothing to AppData (settings and saves in user\, mods in Mods\, staging in Mods\openyr-download.tmp, install logs in Logs\)
 - [x] 6. check_install.ps1 cases (scripts\check_install.ps1 lives in the root checkout repo, not in OpenYR): other drive (real D: here), read-only target, held file with retry and with a clear failure, accented and long paths
 - [x] 7. Move from AppData: the launcher offers it once per build when the install is `%LOCALAPPDATA%\Programs\OpenYR` (Yes, or Not now, which is asked again after the next update; the answer is `Logs\move-declined.txt`). `Move_Install` copies and checks the whole folder, rewrites OPENTS.INI paths, repoints the shortcuts and the Apps & Features entry, and removes the new folder again on any failure. The old folder is removed by the new launcher (`/REMOVEOLD=`) after the old one exits. `/MOVEINSTALL=<folder>` moves without asking. Never quiet, never forced.
 - [x] 8. Send report: `/SENDLOG`, and offered after a failed mod install or update. Packs the newest three `Logs\install-*.log` in the game's report format (`code/report/reportupload`, kind `install`), shows the file list and the end of the log first, and POSTs to the game's report server only on the Send report click. The receiver (`scripts/report_server`) accepts kind `install` now: the live server has to be updated from that folder before reports are taken (until then it answers 400 and the launcher says so).

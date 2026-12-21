@@ -23,6 +23,7 @@ With `/CONTENT /NOGAME` the window is a way in on its own, also while the game r
 Play OpenYR starts the game. Closing the window ends the run.
 
 A launcher with no `content.ini` beside it logs that and goes on without the window.
+
 ## Where files go
 
 | What | Where |
@@ -87,9 +88,9 @@ A mod unpacked into `Mods` by hand is detected as installed without any of this.
 
 The mod install code is in `launcher_content.*`, which the game links; the launcher has no window for it. `/INSTALLMODFILE` (below) runs the file install without a window.
 
-1. The zip goes to `<data directory>\openyr-download.tmp\<id>\package.part`. A partial file from an earlier try is continued with a range request; a server that cannot send a range restarts the file. Each try that fails is repeated up to three times.
+1. The zip goes to `Mods\openyr-download.tmp\<id>\package.part` in the install folder. A partial file from an earlier try is continued with a range request; a server that cannot send a range restarts the file. Each try that fails is repeated up to three times.
 2. The size and SHA-256 must match the data file. A mismatch deletes the download and fails.
-3. The zip is unpacked beside `Mods`. An entry that would leave the folder (`..`, a drive or a rooted path) or a total over the limit fails the whole unpack. A zip with one top folder is taken from inside it.
+3. The zip is unpacked in the same `openyr-download.tmp\<id>` folder, on the same drive as `Mods`. An entry that would leave the folder (`..`, a drive or a rooted path) or a total over the limit fails the whole unpack. A zip with one top folder is taken from inside it.
 4. The folder is swapped in as `Mods\<Folder>`. An installed folder is moved aside first and put back on any failure.
 5. On success the download folder is removed. After a failure or a cancel, only the partial or verified download stays, for the next try; the installed mod is untouched. The caller sees the stage and percentage and can cancel. The install runs on a worker thread (`WorkerType` in `launcher_content.h`) while the window keeps handling messages, so a long download, check or unpack never freezes the caller's window, and a cancel reaches the job at once.
 
@@ -101,7 +102,15 @@ A mod with no `DownloadUrl` is installed from a zip file or an unpacked folder t
 
 1. A zip goes through the same unpack as a download, with the same checks: an entry that would leave the folder or a total over `UnpackedLimit` fails the whole install. A folder is copied under the same size limit; links in it are skipped.
 2. The mod root is the top of the zip or folder when it holds `mod.ini`, otherwise its single top folder when that holds `mod.ini`. If neither holds one, the mod's own files decide: when the data file gives the mod `Marker=` files (any one) and a manifest, the folder within three levels that holds a marker file becomes the root, and OpenYR writes its `mod.ini` there from the manifest (`Ini.<Section>.<Key>=<value>` lines of the mod's entry in `content.ini`, the only copy of the template). The official Mental Omega and Gedo downloads have no `mod.ini`, so they install this way. With no `mod.ini` and no marker file the install is refused, naming the expected files, and nothing changes.
-3. Only the mod's own files are kept. A player's own Mental Omega folder also holds a mission pack, client files, saves and more, and none of that belongs in `Mods\<Folder>`. The `[Files.<Id>]` section of the mod's entry in `content.ini` lists the files of the mod (one `File=` line each: a path below the mod folder, with `*` and `?`, case ignored). A folder is filtered while it is copied, and the chosen root is filtered once more by its exact paths; a zip is filtered after unpacking. `mod.ini` always stays. The install log names every skipped file and counts them. `Require=` lines of the mod's entry name files that must be among the kept ones; if one is missing the install is refused, naming it, and the installed mod stays. A mod with no `[Files.<Id>]` section is installed as a whole. Mental Omega's list covers both layouts of the official download: the loose mod folder and the CnCNet client folder players have, where the mod's files sit among the game's, the client's and other packs'. From the client folder it takes `INI\*` (the lobby's modes, options and map code), the files of `Resources\` by name (the client art and ini files a mod menu theme can read, not its programs or renderer files), `MapsMO\*.map`, `expandmo*.mix`, `mapsmo03.mix`, `movmo03.mix`, `multimo.mix`, `thememo.mix` and `RA2MO.ini`. The game opens a map by its name in the mod folder, not in `MapsMO\<kind>\`, so the `Flatten=MapsMO\*.map` line of the mod's entry moves those maps up to the top of the mod folder as it installs. It leaves out `Client\`, other mission packs, the game's own files (`ra2*.mix`, `expandmd*.mix`, `movies*.mix`, `maps*.mix`, `language*.mix`), saves, screenshots and programs. The lists for Mental Omega 3.3.6 and the Gedo Edition are generated from the official files by `scripts/gen_mod_files.py` (names only; its header gives the Mental Omega command line), so a new official version is one run of the script. The same filter applies to every way of installing a mod from a path; the file work is `setup::Keep_Matching_Files` in the shared file layer.
+3. Only the mod's own files are kept. A player's own Mental Omega folder also holds a mission pack, client files, saves and more, and those stay out of `Mods\<Folder>`.
+
+   The `[Files.<Id>]` section of the mod's entry in `content.ini` lists the files of the mod (one `File=` line each: a path below the mod folder, with `*` and `?`, case ignored). A folder is filtered while it is copied, and the chosen root is filtered once more by its exact paths; a zip is filtered after unpacking. `mod.ini` always stays. The install log names every skipped file and counts them. `Require=` lines of the mod's entry name files that must be among the kept ones; if one is missing the install is refused, naming it, and the installed mod stays. A mod with no `[Files.<Id>]` section is installed as a whole.
+
+   Mental Omega's list covers both layouts of the official download: the loose mod folder and the CnCNet client folder players have, where the mod's files sit among the game's, the client's and other packs'. From the client folder it takes `INI\*` (the lobby's modes, options and map code), the files of `Resources\` by name (the client art and ini files a mod menu theme can read, not its programs or renderer files), `MapsMO\*.map`, `expandmo*.mix`, `mapsmo03.mix`, `movmo03.mix`, `multimo.mix`, `thememo.mix` and `RA2MO.ini`. The game opens a map by its name in the mod folder, not in `MapsMO\<kind>\`, so the `Flatten=MapsMO\*.map` line of the mod's entry moves those maps up to the top of the mod folder as it installs.
+
+   The list leaves out `Client\`, other mission packs, the game's own files (`ra2*.mix`, `expandmd*.mix`, `movies*.mix`, `maps*.mix`, `language*.mix`), saves, screenshots and programs.
+
+   The lists for Mental Omega 3.3.6 and the Gedo Edition are generated from the official files by `scripts/gen_mod_files.py` (names only; its header gives the Mental Omega command line), so a new official version is one run of the script. The same filter applies to every way of installing a mod from a path; the file work is `setup::Keep_Matching_Files` in the shared file layer.
 4. The mod root is swapped in as `Mods\<Folder>` as for a download: an installed folder is moved aside and put back on any failure.
 
 A player can also put the folder in `Mods\<Folder>` by hand; the mod then counts as installed.
@@ -178,6 +187,6 @@ The setup, the update patch and the mod install share one file layer (`tools/set
 
 - Before anything is written a pre-flight check tests that the folder can be written (a probe file), that the drive has room, that the path is short enough for the game (259 characters), that the sources can be read and that OpenYR is not running from the folder. Every problem is reported at once, in words, and nothing is changed.
 - A move or a delete retries for about five seconds when an antivirus scan or another program holds the file. A folder that cannot be renamed (held files, another drive) is copied, checked and the old one removed.
-- Files are staged inside the install folder (`Mods\.downloads` for mods), on the same drive as their destination.
+- Files are staged inside the install folder (`Mods\openyr-download.tmp` for mods), on the same drive as their destination.
 - A failed setup puts back the files it replaced and removes the ones it added. The install record is written last, so a stopped install is simply run again.
 - Every run appends to `Logs\install-<date>.log` in the install folder (or `%TEMP%\OpenYR-install-<date>.log` when the folder cannot be written). Error messages name the log.

@@ -43,7 +43,7 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md) for contribution and review rules.
 - [Modern interface](INGAME_UI.md): the compact panels over the map, their layout and settings.
 - [Glyph support](GLYPHS.md): which scripts each text path can draw.
 - [Loading screen pieces](NATIVE_LOADING_UI.md) and [high-resolution loading pictures](LOADSCREEN_HIRES.md).
-- [Installer and mod install rework](INSTALLER_REWORK.md): the working note and its checklist.
+- [Installer and mod install rework](INSTALLER_REWORK.md): why the installer was reworked, how it works and its checklist.
 
 ## Graphics and performance
 

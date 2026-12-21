@@ -160,10 +160,10 @@ The lobby's own team defaults are not established. Slot 12 returns 3 when `Allie
 
 - `code/mpmodeparse.cpp` parses `MPModesMD.ini` and an overrides file's `[MultiplayerDialogSettings]`. `tests/mpmode` covers it with written text.
 - `code/mpmode.cpp` loads the table from the game's data and holds the running match's mode.
-- `code/spawnerconfig.*` reads `GameMode` (default 1) and includes it in the session identity. Its bool keys match without regard to case, so the client's `Superweapons` reads as `SuperWeapons`. `SCHEMA_VERSION` is 8, because a file that read a key differently before this change describes a different match.
+- `code/spawnerconfig.*` reads `GameMode` (default 1) and includes it in the session identity. Its bool keys match without regard to case, so the client's `Superweapons` reads as `SuperWeapons`. `SCHEMA_VERSION`, now 8, is part of the session identity and is raised when the game comes to read a launch file or a network packet differently.
 - `code/spawner.cpp` plays Battle, with one debug line, when `MPModesMD.ini` cannot be read or the index is not listed. It never refuses a launch for the mode. It clears `AlliesAllowed` when the mode forbids alliances, and turns `Bases` on for Unholy. A resumed game takes the mode from the file, because a save does not record one.
 - `code/scenario.cpp` `Create_Units` places every base unit for Unholy.
-- `code/house.cpp` `MPlayer_Defeated` applies the Cooperative winner choice, `AI` lets a person's win end a Cooperative match, and `Computer_Paranoid` treats Cooperative as allowing alliances.
+- `code/house.cpp` `MPlayer_Defeated` applies the Cooperative winner choice, `HouseClass::AI` lets a person's win end a Cooperative match, and `Computer_Paranoid` treats Cooperative as allowing alliances.
 - `code/scenario.cpp` `Assign_Start_Positions` and `Assign_Houses` apply Cooperative's start positions and alliances. `code/sidebar.cpp` opens the briefing, and `code/loadscreen.cpp` draws the Cooperative load screen.
 
 ## Open items
@@ -174,7 +174,6 @@ The lobby's own team defaults are not established. Slot 12 returns 3 when `Allie
 - `RandomMapsAllowed` (field 5) is stored but not used. A launch file names a fixed scenario.
 - The lobby's team defaults for computer seats (slots 11 and 12) are not ported.
 - Cooperative's next-mission and retry chain is not ported: slot 40 and the win and defeat paths in the table above.
-- The mode's override file is read into the rules in gamemd, after `RULESMD.INI`, so a mode can change any rule; the port reads only the file's alliance flags.
 - The meaning of slots 16, 38 and 47 is not identified.
 - `AllyChangeAllowed` is in the Team Game file. The constructor does not read it, and its reader was not located.
 - The per-mode options the client sends for Unholy Alliance and Free For All are not established. The Yuri's Revenge entries of its configuration were not in the readable repositories. The `GameMode` key and its meaning match the CnCNet spawner's reader.
