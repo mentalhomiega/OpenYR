@@ -148,28 +148,19 @@ A weapon's **behavior** is the effect it delivers when fired. `Type=` selects on
 
 ```ini title="rules.ini"
 [SuperWeaponTypes]
-1=MultiSpecial
-2=EMPulseSpecial
-3=FirestormSpecial
-4=IonCannonSpecial
-5=HuntSeekSpecial
-6=ChemicalSpecial
-7=DropPodSpecial
+1=NukeSpecial
+2=IronCurtainSpecial
+3=LightningStormSpecial
+4=ChronoSphereSpecial
 ```
 
-The list is read in order, and each new name takes the next position. Later rules files, such as `FIRESTRM.INI` and a scenario's rules override, can add names. A name that first appears there goes after everything `rules.ini` declared. A name that is already declared keeps its position.
+The list is read in order, and each new name takes the next position. Later rules files, such as a mod's overlay and a scenario's rules override, can add names. A name that first appears there goes after everything `rules.ini` declared. A name that is already declared keeps its position.
 
 Each house receives one copy of every declared weapon when the house is created, in list order. The two trigger actions that grant a weapon, [Add 1-time special weapon](/mapping/actions/taction-1-special/) and [Add repeating special weapon](/mapping/actions/taction-full-special/), name it by its position. A structure names it by section name, in [`SuperWeapon=`](/keys/superweapon/) or [`SuperWeapon2=`](/keys/superweapon2/).
 
 A listed name with no matching section is still declared, with every default. It charges for five minutes, has no cameo artwork, and does nothing when fired.
 
 [`Type=`](/keys/type/#scope-superweapontype) selects the behavior. Several sections may use the same behavior, and each still has a separate cameo, countdown and grant condition. A section with no recognized `Type=` charges and shows a cameo like any other, but firing it has no effect.
-
-:::danger[Keep `[SuperWeaponTypes]` in the shipped order]
-A missile silo does not launch the `WeaponType=` of the weapon that ordered the launch. It uses the section whose position matches that weapon's behavior, in this order: `MultiMissile`, `EMPulse`, `Firestorm`, `IonCannon`, `HunterSeeker`, `ChemMissile`, `DropPod`. The first section in the list therefore supplies every `Type=MultiMissile` launch, and the sixth supplies every `Type=ChemMissile` launch. The shipped list follows this order.
-
-If you insert, remove or reorder entries, a silo launches the [`WeaponType=`](/keys/weapontype/) of whichever section now holds that position. Two sections with the same missile behavior always launch the same missile. A list with fewer than six entries makes a chemical missile launch read past the end of the list.
-:::
 
 ## Becoming available
 
@@ -187,20 +178,19 @@ While the match's superweapons option is off, the second pass does not grant a w
 A house gains a weapon it does not already hold when it owns a structure that grants the weapon and is active and out of [limbo](/glossary/#limbo). A structure grants the weapons its type names in [`SuperWeapon=`](/keys/superweapon/) and [`SuperWeapon2=`](/keys/superweapon2/), and the weapons named the same way by a plug fitted to it. For the local player, the cameo appears on the sidebar at the same time.
 
 ```ini title="rules.ini"
-[NAMISL]        ; Missile Silo
-SuperWeapon=MultiSpecial
-SuperWeapon2=ChemicalSpecial
+[NAMISL]        ; Nuclear Missile Silo
+SuperWeapon=NukeSpecial
 NukeSilo=yes
 
-[GAPLUG3]       ; Ion Cannon Uplink, a plug for the GDI Upgrade Center
-PowersUpBuilding=GAPLUG
-SuperWeapon=IonCannonSpecial
+[MYPLUG]        ; example plug
+PowersUpBuilding=MYBASE
+SuperWeapon=MySpecial
 ```
 
 [`AuxBuilding=`](/keys/auxbuilding/) adds a condition to the grant that comes from a structure's type. A weapon that names an `AuxBuilding=` is granted by a structure's `SuperWeapon=` or `SuperWeapon2=` only while its house owns at least one standing structure of that BuildingType.
 
 :::caution[A plug ignores `AuxBuilding=`]
-A plug grants its weapon without the `AuxBuilding=` check, and the house keeps the weapon on the same terms. In the shipped rules the ion cannon and the drop pods come only from plugs, so an `AuxBuilding=` on either has no effect. The hunter seeker comes both from a plug and from the Nod temple, and the check applies to the temple's grant.
+A plug grants its weapon without the `AuxBuilding=` check, and the house keeps the weapon on the same terms.
 :::
 
 A weapon granted while its house is short of power arrives suspended, even with [`IsPowered=no`](/keys/ispowered/), and its `ChargingVoice=` does not play. [Power output and drain](/systems/power/#superweapons) covers suspension by power and what it costs a charge-draining weapon.
@@ -213,8 +203,8 @@ A one-time weapon is fully charged the moment it is granted and is never suspend
 
 A house that already holds the weapon gains nothing from either path. Its copy keeps its current charge and stays a repeating weapon.
 
-:::danger[Keep `Type=MultiMissile` and `Action=Nuke` on one section]
-The missile crate checks that the collecting house has a `Type=MultiMissile` weapon. It then grants the first section in the declared list that sets [`Action=Nuke`](/keys/action/#scope-superweapontype), which need not be the same section. If a `Type=MultiMissile` section exists and no section sets `Action=Nuke`, collecting the crate crashes the game. If no `Type=MultiMissile` section exists, the crate grants nothing. The shipped rules put both on `MultiSpecial`.
+:::caution[Keep `Type=MultiMissile` and `Action=Nuke` on one section]
+The missile crate checks that the collecting house has a `Type=MultiMissile` weapon. It then grants the first section in the declared list that sets [`Action=Nuke`](/keys/action/#scope-superweapontype), which need not be the same section. If either is missing, the crate grants nothing. The stock rules put both on `NukeSpecial`.
 :::
 
 ### Granted outright
@@ -347,7 +337,7 @@ Clicking a cameo that cannot be fired plays [`SuspendVoice=`](/keys/suspendvoice
 
 [`Action=`](/keys/action/#scope-superweapontype) decides what clicking a cameo that can be fired does:
 
-- `Action=None` fires the weapon at once at cell 0,0, with no targeting step. The shipped firestorm and hunter seeker are fired this way.
+- `Action=None` fires the weapon at once at cell 0,0, with no targeting step.
 - Any other value arms targeting mode, deselects everything, and plays the select-target announcement.
 
 While targeting mode is armed, the cursor over the map shows the weapon's `Action=` in place of the usual cursor. An EM pulse also shows an out-of-range cursor, which [the EM pulse cannon](/systems/emp-pulse/#em-pulse-cannon-superweapon) covers.
@@ -614,7 +604,7 @@ A repeating missile launches from a silo. The engine finds the first BuildingTyp
 
 The house stores a single missile target. A second launch before the first silo has launched its missile therefore redirects that silo. A missile already in flight keeps its target.
 
-The silo opens its door and launches the missile on the same frame, without waiting for the door to finish opening. It then closes the door and returns to guard. The projectile, warhead, `Damage=` and range come from the `WeaponType=` of the section the [declaration warning](#declaring-a-superweapon) describes. The weapon's `Speed=` is not used: the missile starts at 10 leptons a frame and speeds up by its projectile's [`Acceleration`](/keys/acceleration/) each frame, to a limit of 255. The missile leaves five eighths of a cell (160 leptons) north of the silo's center, pointing straight up, and [`NukeTakeOff`](/keys/nuketakeoff/) plays there. Without an announcer file, the player hears the launch-detected announcement when the launching house is not the local player's. With one, the fired line in the table above plays instead.
+The silo opens its door and launches the missile on the same frame, without waiting for the door to finish opening. It then closes the door and returns to guard. The projectile, warhead and `Damage=` come from the [`WeaponType=`](/keys/weapontype/) of the section that ordered the launch, or from the weapon its `Nuke.Payload=` names when it sets no `WeaponType=`. The weapon's `Speed=` is not used: the missile starts at 10 leptons a frame and speeds up by its projectile's [`Acceleration`](/keys/acceleration/) each frame, to a limit of 255. The missile leaves five eighths of a cell (160 leptons) north of the silo's center, pointing straight up, and [`NukeTakeOff`](/keys/nuketakeoff/) plays there. Without an announcer file, the player hears the launch-detected announcement when the launching house is not the local player's. With one, the fired line in the table above plays instead.
 
 The launch also puts the stock `PSIWARN` animation on the target cell, on the same frame the door starts to open. Its [`PsiWarning=yes`](/keys/psiwarning/) setting limits who sees it: a player sees the warning only when that player is not allied with the launching house and has a powered structure with [`PsychicDetectionRadius=`](/keys/psychicdetectionradius/#scope-buildingtype) covering the cell. The warning passes to the missile bullet when the bullet is created. It is removed when that bullet is removed, which happens when the bullet explodes. For a [`NukeMaker=yes`](/keys/nukemaker/) missile, that is at its detonation altitude, so the warning clears before the payload lands. Destroying or selling the silo does not remove the warning.
 
