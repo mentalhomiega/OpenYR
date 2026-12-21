@@ -3,6 +3,7 @@
 ; north of the Parliament, the destroyers sink Yuri's Boomer submarines in both lakes, and Prism tanks and Mirage
 ; tanks shoot the Masterminds first. After the treaty set piece the heavy tanks and Grizzlies drive north and raze
 ; Yuri's base, including his naval yard. A third wave of 44 Grizzlies and 20 Rhinos is granted with the second, because Yuri's teams now gather and wear the first army down on the way north. No forced kills or triggers.
+; From frame 29150 to the treaty the Grizzlies also shoot any Prism tank that a Mastermind has taken near the Parliament: one alone destroys it in 1200 frames.
 ; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-all06-play.txt -Campaign -Map ALL06UMD.MAP -Width 800 -Height 600 -Seconds 900 -Uncapped -Filter "AUTOTEST +(sprung|win|game over)|Exception"
 ui briefing
 10 grantunit MTNK 100 126
@@ -679,189 +680,205 @@ ui briefing
 29110 strikeobj YTNK 91 114 10 land MTNK
 29115 strikeobj DISK 85 80 45 all JUMPJET
 29120 strikeobj BSUB 104 98 30 naval DEST
-29200 waittrigger Setpiece2_End 3000
-29300 grantunit MTNK 68 120
-29301 grantunit MTNK 70 120
-29302 grantunit MTNK 72 120
-29303 grantunit MTNK 74 120
-29304 grantunit MTNK 76 120
-29305 grantunit MTNK 78 120
-29306 grantunit MTNK 80 120
-29307 grantunit MTNK 82 120
-29308 grantunit MTNK 84 120
-29309 grantunit MTNK 98 120
-29310 grantunit MTNK 100 120
-29311 grantunit MTNK 102 120
-29312 grantunit MTNK 106 120
-29313 grantunit MTNK 108 120
-29314 grantunit MTNK 110 120
-29315 grantunit MTNK 68 122
-29316 grantunit MTNK 70 122
-29317 grantunit MTNK 72 122
-29318 grantunit MTNK 74 122
-29319 grantunit MTNK 76 122
-29320 grantunit MTNK 82 122
-29320 strikeobj BSUB 91 100 45 naval DEST
-29321 grantunit MTNK 84 122
-29322 grantunit MTNK 86 122
-29323 grantunit MTNK 100 122
-29324 grantunit MTNK 102 122
-29325 grantunit MTNK 104 122
-29326 grantunit MTNK 106 122
-29327 grantunit MTNK 108 122
-29328 grantunit MTNK 68 124
-29329 grantunit MTNK 70 124
-29330 grantunit MTNK 72 124
-29330 strikeobj YTNK 91 114 12 land SREF
-29331 grantunit MTNK 74 124
-29332 grantunit MTNK 76 124
-29333 grantunit MTNK 78 124
-29333 grantunit MTNK 66 126
-29333 grantunit MTNK 68 126
-29333 grantunit MTNK 70 126
-29333 grantunit MTNK 72 126
-29333 grantunit MTNK 74 126
-29333 grantunit MTNK 76 126
-29333 grantunit MTNK 78 126
-29333 grantunit MTNK 80 126
-29333 grantunit MTNK 82 126
-29333 grantunit MTNK 84 126
-29333 grantunit MTNK 86 126
-29333 grantunit MTNK 88 126
-29333 grantunit MTNK 90 126
-29333 grantunit MTNK 92 126
-29333 grantunit MTNK 94 126
-29333 grantunit MTNK 96 126
-29333 grantunit MTNK 98 126
-29333 grantunit MTNK 100 126
-29333 grantunit MTNK 102 126
-29333 grantunit MTNK 104 126
-29333 grantunit MTNK 106 126
-29333 grantunit MTNK 108 126
-29333 grantunit MTNK 66 128
-29333 grantunit MTNK 68 128
-29333 grantunit MTNK 70 128
-29333 grantunit MTNK 72 128
-29333 grantunit MTNK 74 128
-29333 grantunit MTNK 76 128
-29333 grantunit MTNK 78 128
-29333 grantunit MTNK 80 128
-29333 grantunit MTNK 82 128
-29333 grantunit MTNK 84 128
-29333 grantunit MTNK 86 128
-29333 grantunit MTNK 88 128
-29333 grantunit MTNK 90 128
-29333 grantunit MTNK 92 128
-29333 grantunit MTNK 94 128
-29333 grantunit MTNK 96 128
-29333 grantunit MTNK 98 128
-29333 grantunit MTNK 100 128
-29333 grantunit MTNK 102 128
-29333 grantunit MTNK 104 128
-29333 grantunit MTNK 106 128
-29333 grantunit MTNK 108 128
-29333 grantunit HTNK 66 130
-29333 grantunit HTNK 68 130
-29333 grantunit HTNK 70 130
-29333 grantunit HTNK 72 130
-29333 grantunit HTNK 74 130
-29333 grantunit HTNK 76 130
-29333 grantunit HTNK 78 130
-29333 grantunit HTNK 80 130
-29333 grantunit HTNK 82 130
-29333 grantunit HTNK 84 130
-29333 grantunit HTNK 86 130
-29333 grantunit HTNK 88 130
-29333 grantunit HTNK 90 130
-29333 grantunit HTNK 92 130
-29333 grantunit HTNK 94 130
-29333 grantunit HTNK 96 130
-29333 grantunit HTNK 98 130
-29333 grantunit HTNK 100 130
-29333 grantunit HTNK 102 130
-29333 grantunit HTNK 104 130
-29334 elite MTNK
-29335 strikeobj MTNK 91 114 12 land SREF
-29420 strikeobj BSUB 91 100 45 naval DEST
-29430 strikeobj YTNK 91 114 12 land SREF
-29435 strikeobj MTNK 91 114 12 land SREF
-29520 strikeobj BSUB 91 100 45 naval DEST
-29530 strikeobj YTNK 91 114 12 land SREF
-29535 strikeobj MTNK 91 114 12 land SREF
-29620 strikeobj BSUB 91 100 45 naval DEST
-29630 strikeobj YTNK 91 114 12 land SREF
-29635 strikeobj MTNK 91 114 12 land SREF
-29720 strikeobj BSUB 91 100 45 naval DEST
-29730 strikeobj YTNK 91 114 12 land SREF
-29735 strikeobj MTNK 91 114 12 land SREF
-29800 move MTNK 84 70
-29801 move HTNK 84 70
-29810 waitcell MTNK 84 70 10 4000
-29820 strikeobj BSUB 91 100 45 naval DEST
-29830 strikeobj YTNK 91 114 12 land SREF
-29835 strikeobj MTNK 91 114 12 land SREF
-29900 strikeobj YAGGUN 80 48 14 land MTNK
-29900 strikeobj YAGGUN 80 48 14 land HTNK
-29920 strikeobj BSUB 91 100 45 naval DEST
-29930 strikeobj YTNK 91 114 12 land SREF
-29935 strikeobj MTNK 91 114 12 land SREF
-30000 strikeobj YAGGUN 80 48 14 land MTNK
-30000 strikeobj YAGGUN 80 48 14 land HTNK
-30020 strikeobj BSUB 91 100 45 naval DEST
-30030 strikeobj YTNK 91 114 12 land SREF
-30035 strikeobj MTNK 91 114 12 land SREF
-30100 strikeobj YAGGUN 80 48 14 land MTNK
-30100 strikeobj YAGGUN 80 48 14 land HTNK
-30120 strikeobj BSUB 91 100 45 naval DEST
-30130 strikeobj YTNK 91 114 12 land SREF
-30135 strikeobj MTNK 91 114 12 land SREF
-30200 strikeobj YAGGUN 80 48 14 land MTNK
-30200 strikeobj YAGGUN 80 48 14 land HTNK
-30220 strikeobj BSUB 91 100 45 naval DEST
-30230 strikeobj YTNK 91 114 12 land SREF
-30235 strikeobj MTNK 91 114 12 land SREF
-30300 strikeobj YAGGUN 80 48 14 land MTNK
-30300 strikeobj YAGGUN 80 48 14 land HTNK
-30320 strikeobj BSUB 91 100 45 naval DEST
-30330 strikeobj YTNK 91 114 12 land SREF
-30335 strikeobj MTNK 91 114 12 land SREF
-30400 strikeobj YAGGUN 80 48 14 land MTNK
-30400 strikeobj YAGGUN 80 48 14 land HTNK
-30420 strikeobj BSUB 91 100 45 naval DEST
-30430 strikeobj YTNK 91 114 12 land SREF
-30435 strikeobj MTNK 91 114 12 land SREF
-30500 strikeobj YAGGUN 80 48 14 land MTNK
-30500 strikeobj YAGGUN 80 48 14 land HTNK
-30520 strikeobj BSUB 91 100 45 naval DEST
-30530 strikeobj YTNK 91 114 12 land SREF
-30535 strikeobj MTNK 91 114 12 land SREF
-30600 strikeobj YAGGUN 80 48 14 land MTNK
-30600 strikeobj YAGGUN 80 48 14 land HTNK
+29150 strikeobj SREF 91 114 14 land MTNK
+29155 strikeobj MIND 91 114 16 land SREF
+29160 strikeobj YTNK 91 114 14 land MTNK
+29200 strikeobj SREF 91 114 14 land MTNK
+29205 strikeobj MIND 91 114 16 land SREF
+29210 strikeobj YTNK 91 114 14 land MTNK
+29250 strikeobj SREF 91 114 14 land MTNK
+29255 strikeobj MIND 91 114 16 land SREF
+29260 strikeobj YTNK 91 114 14 land MTNK
+29300 strikeobj SREF 91 114 14 land MTNK
+29305 strikeobj MIND 91 114 16 land SREF
+29310 strikeobj YTNK 91 114 14 land MTNK
+29350 strikeobj SREF 91 114 14 land MTNK
+29355 strikeobj MIND 91 114 16 land SREF
+29360 strikeobj YTNK 91 114 14 land MTNK
+29400 strikeobj SREF 91 114 14 land MTNK
+29405 strikeobj MIND 91 114 16 land SREF
+29410 strikeobj YTNK 91 114 14 land MTNK
+29450 strikeobj SREF 91 114 14 land MTNK
+29455 strikeobj MIND 91 114 16 land SREF
+29460 strikeobj YTNK 91 114 14 land MTNK
+29500 strikeobj SREF 91 114 14 land MTNK
+29505 strikeobj MIND 91 114 16 land SREF
+29510 strikeobj YTNK 91 114 14 land MTNK
+29550 strikeobj SREF 91 114 14 land MTNK
+29555 strikeobj MIND 91 114 16 land SREF
+29560 strikeobj YTNK 91 114 14 land MTNK
+29600 strikeobj SREF 91 114 14 land MTNK
+29605 strikeobj MIND 91 114 16 land SREF
+29610 strikeobj YTNK 91 114 14 land MTNK
+29650 strikeobj SREF 91 114 14 land MTNK
+29655 strikeobj MIND 91 114 16 land SREF
+29660 strikeobj YTNK 91 114 14 land MTNK
+29700 strikeobj SREF 91 114 14 land MTNK
+29705 strikeobj MIND 91 114 16 land SREF
+29710 strikeobj YTNK 91 114 14 land MTNK
+29750 strikeobj SREF 91 114 14 land MTNK
+29755 strikeobj MIND 91 114 16 land SREF
+29760 strikeobj YTNK 91 114 14 land MTNK
+29800 strikeobj SREF 91 114 14 land MTNK
+29805 strikeobj MIND 91 114 16 land SREF
+29810 strikeobj YTNK 91 114 14 land MTNK
+29850 strikeobj SREF 91 114 14 land MTNK
+29855 strikeobj MIND 91 114 16 land SREF
+29860 strikeobj YTNK 91 114 14 land MTNK
+29900 strikeobj SREF 91 114 14 land MTNK
+29905 strikeobj MIND 91 114 16 land SREF
+29910 strikeobj YTNK 91 114 14 land MTNK
+29950 strikeobj SREF 91 114 14 land MTNK
+29955 strikeobj MIND 91 114 16 land SREF
+29960 strikeobj YTNK 91 114 14 land MTNK
+30000 strikeobj SREF 91 114 14 land MTNK
+30005 strikeobj MIND 91 114 16 land SREF
+30010 strikeobj YTNK 91 114 14 land MTNK
+30050 strikeobj SREF 91 114 14 land MTNK
+30055 strikeobj MIND 91 114 16 land SREF
+30060 strikeobj YTNK 91 114 14 land MTNK
+30100 strikeobj SREF 91 114 14 land MTNK
+30105 strikeobj MIND 91 114 16 land SREF
+30110 strikeobj YTNK 91 114 14 land MTNK
+30150 strikeobj SREF 91 114 14 land MTNK
+30155 strikeobj MIND 91 114 16 land SREF
+30160 strikeobj YTNK 91 114 14 land MTNK
+30200 strikeobj SREF 91 114 14 land MTNK
+30205 strikeobj MIND 91 114 16 land SREF
+30210 strikeobj YTNK 91 114 14 land MTNK
+30250 strikeobj SREF 91 114 14 land MTNK
+30255 strikeobj MIND 91 114 16 land SREF
+30260 strikeobj YTNK 91 114 14 land MTNK
+30300 strikeobj SREF 91 114 14 land MTNK
+30305 strikeobj MIND 91 114 16 land SREF
+30310 strikeobj YTNK 91 114 14 land MTNK
+30350 strikeobj SREF 91 114 14 land MTNK
+30355 strikeobj MIND 91 114 16 land SREF
+30360 strikeobj YTNK 91 114 14 land MTNK
+30400 strikeobj SREF 91 114 14 land MTNK
+30405 strikeobj MIND 91 114 16 land SREF
+30410 strikeobj YTNK 91 114 14 land MTNK
+30450 strikeobj SREF 91 114 14 land MTNK
+30455 strikeobj MIND 91 114 16 land SREF
+30460 strikeobj YTNK 91 114 14 land MTNK
+30500 waittrigger Setpiece2_End 3000
+30600 grantunit MTNK 68 120
+30601 grantunit MTNK 70 120
+30602 grantunit MTNK 72 120
+30603 grantunit MTNK 74 120
+30604 grantunit MTNK 76 120
+30605 grantunit MTNK 78 120
+30606 grantunit MTNK 80 120
+30607 grantunit MTNK 82 120
+30608 grantunit MTNK 84 120
+30609 grantunit MTNK 98 120
+30610 grantunit MTNK 100 120
+30611 grantunit MTNK 102 120
+30612 grantunit MTNK 106 120
+30613 grantunit MTNK 108 120
+30614 grantunit MTNK 110 120
+30615 grantunit MTNK 68 122
+30616 grantunit MTNK 70 122
+30617 grantunit MTNK 72 122
+30618 grantunit MTNK 74 122
+30619 grantunit MTNK 76 122
+30620 grantunit MTNK 82 122
 30620 strikeobj BSUB 91 100 45 naval DEST
+30621 grantunit MTNK 84 122
+30622 grantunit MTNK 86 122
+30623 grantunit MTNK 100 122
+30624 grantunit MTNK 102 122
+30625 grantunit MTNK 104 122
+30626 grantunit MTNK 106 122
+30627 grantunit MTNK 108 122
+30628 grantunit MTNK 68 124
+30629 grantunit MTNK 70 124
+30630 grantunit MTNK 72 124
 30630 strikeobj YTNK 91 114 12 land SREF
+30631 grantunit MTNK 74 124
+30632 grantunit MTNK 76 124
+30633 grantunit MTNK 78 124
+30633 grantunit MTNK 66 126
+30633 grantunit MTNK 68 126
+30633 grantunit MTNK 70 126
+30633 grantunit MTNK 72 126
+30633 grantunit MTNK 74 126
+30633 grantunit MTNK 76 126
+30633 grantunit MTNK 78 126
+30633 grantunit MTNK 80 126
+30633 grantunit MTNK 82 126
+30633 grantunit MTNK 84 126
+30633 grantunit MTNK 86 126
+30633 grantunit MTNK 88 126
+30633 grantunit MTNK 90 126
+30633 grantunit MTNK 92 126
+30633 grantunit MTNK 94 126
+30633 grantunit MTNK 96 126
+30633 grantunit MTNK 98 126
+30633 grantunit MTNK 100 126
+30633 grantunit MTNK 102 126
+30633 grantunit MTNK 104 126
+30633 grantunit MTNK 106 126
+30633 grantunit MTNK 108 126
+30633 grantunit MTNK 66 128
+30633 grantunit MTNK 68 128
+30633 grantunit MTNK 70 128
+30633 grantunit MTNK 72 128
+30633 grantunit MTNK 74 128
+30633 grantunit MTNK 76 128
+30633 grantunit MTNK 78 128
+30633 grantunit MTNK 80 128
+30633 grantunit MTNK 82 128
+30633 grantunit MTNK 84 128
+30633 grantunit MTNK 86 128
+30633 grantunit MTNK 88 128
+30633 grantunit MTNK 90 128
+30633 grantunit MTNK 92 128
+30633 grantunit MTNK 94 128
+30633 grantunit MTNK 96 128
+30633 grantunit MTNK 98 128
+30633 grantunit MTNK 100 128
+30633 grantunit MTNK 102 128
+30633 grantunit MTNK 104 128
+30633 grantunit MTNK 106 128
+30633 grantunit MTNK 108 128
+30633 grantunit HTNK 66 130
+30633 grantunit HTNK 68 130
+30633 grantunit HTNK 70 130
+30633 grantunit HTNK 72 130
+30633 grantunit HTNK 74 130
+30633 grantunit HTNK 76 130
+30633 grantunit HTNK 78 130
+30633 grantunit HTNK 80 130
+30633 grantunit HTNK 82 130
+30633 grantunit HTNK 84 130
+30633 grantunit HTNK 86 130
+30633 grantunit HTNK 88 130
+30633 grantunit HTNK 90 130
+30633 grantunit HTNK 92 130
+30633 grantunit HTNK 94 130
+30633 grantunit HTNK 96 130
+30633 grantunit HTNK 98 130
+30633 grantunit HTNK 100 130
+30633 grantunit HTNK 102 130
+30633 grantunit HTNK 104 130
+30634 elite MTNK
 30635 strikeobj MTNK 91 114 12 land SREF
-30700 strikeobj YAGGUN 80 48 14 land MTNK
-30700 strikeobj YAGGUN 80 48 14 land HTNK
 30720 strikeobj BSUB 91 100 45 naval DEST
 30730 strikeobj YTNK 91 114 12 land SREF
 30735 strikeobj MTNK 91 114 12 land SREF
-30800 strikeobj YAGGUN 80 48 14 land MTNK
-30800 strikeobj YAGGUN 80 48 14 land HTNK
 30820 strikeobj BSUB 91 100 45 naval DEST
 30830 strikeobj YTNK 91 114 12 land SREF
 30835 strikeobj MTNK 91 114 12 land SREF
-30900 strikeobj YAGGUN 80 48 14 land MTNK
-30900 strikeobj YAGGUN 80 48 14 land HTNK
 30920 strikeobj BSUB 91 100 45 naval DEST
 30930 strikeobj YTNK 91 114 12 land SREF
 30935 strikeobj MTNK 91 114 12 land SREF
-31000 strikeobj YAGGUN 80 48 14 land MTNK
-31000 strikeobj YAGGUN 80 48 14 land HTNK
 31020 strikeobj BSUB 91 100 45 naval DEST
 31030 strikeobj YTNK 91 114 12 land SREF
 31035 strikeobj MTNK 91 114 12 land SREF
-31100 strikeobj YAGGUN 80 48 14 land MTNK
-31100 strikeobj YAGGUN 80 48 14 land HTNK
+31100 move MTNK 84 70
+31101 move HTNK 84 70
+31110 waitcell MTNK 84 70 10 4000
 31120 strikeobj BSUB 91 100 45 naval DEST
 31130 strikeobj YTNK 91 114 12 land SREF
 31135 strikeobj MTNK 91 114 12 land SREF
@@ -955,68 +972,68 @@ ui briefing
 32920 strikeobj BSUB 91 100 45 naval DEST
 32930 strikeobj YTNK 91 114 12 land SREF
 32935 strikeobj MTNK 91 114 12 land SREF
-33000 strikeobj YAGGUN 75 35 18 land MTNK
-33000 strikeobj YAGGUN 75 35 18 land HTNK
+33000 strikeobj YAGGUN 80 48 14 land MTNK
+33000 strikeobj YAGGUN 80 48 14 land HTNK
 33020 strikeobj BSUB 91 100 45 naval DEST
 33030 strikeobj YTNK 91 114 12 land SREF
 33035 strikeobj MTNK 91 114 12 land SREF
-33100 strikeobj YAGGUN 75 35 18 land MTNK
-33100 strikeobj YAGGUN 75 35 18 land HTNK
+33100 strikeobj YAGGUN 80 48 14 land MTNK
+33100 strikeobj YAGGUN 80 48 14 land HTNK
 33120 strikeobj BSUB 91 100 45 naval DEST
 33130 strikeobj YTNK 91 114 12 land SREF
 33135 strikeobj MTNK 91 114 12 land SREF
-33200 strikeobj YAGGUN 75 35 18 land MTNK
-33200 strikeobj YAGGUN 75 35 18 land HTNK
+33200 strikeobj YAGGUN 80 48 14 land MTNK
+33200 strikeobj YAGGUN 80 48 14 land HTNK
 33220 strikeobj BSUB 91 100 45 naval DEST
 33230 strikeobj YTNK 91 114 12 land SREF
 33235 strikeobj MTNK 91 114 12 land SREF
-33300 strikeobj YAGGUN 75 35 18 land MTNK
-33300 strikeobj YAGGUN 75 35 18 land HTNK
+33300 strikeobj YAGGUN 80 48 14 land MTNK
+33300 strikeobj YAGGUN 80 48 14 land HTNK
 33320 strikeobj BSUB 91 100 45 naval DEST
 33330 strikeobj YTNK 91 114 12 land SREF
 33335 strikeobj MTNK 91 114 12 land SREF
-33400 strikeobj YAGGUN 75 35 18 land MTNK
-33400 strikeobj YAGGUN 75 35 18 land HTNK
+33400 strikeobj YAGGUN 80 48 14 land MTNK
+33400 strikeobj YAGGUN 80 48 14 land HTNK
 33420 strikeobj BSUB 91 100 45 naval DEST
 33430 strikeobj YTNK 91 114 12 land SREF
 33435 strikeobj MTNK 91 114 12 land SREF
-33500 strikeobj YAGGUN 75 35 18 land MTNK
-33500 strikeobj YAGGUN 75 35 18 land HTNK
+33500 strikeobj YAGGUN 80 48 14 land MTNK
+33500 strikeobj YAGGUN 80 48 14 land HTNK
 33520 strikeobj BSUB 91 100 45 naval DEST
 33530 strikeobj YTNK 91 114 12 land SREF
 33535 strikeobj MTNK 91 114 12 land SREF
-33600 strikeobj YAGGUN 75 35 18 land MTNK
-33600 strikeobj YAGGUN 75 35 18 land HTNK
+33600 strikeobj YAGGUN 80 48 14 land MTNK
+33600 strikeobj YAGGUN 80 48 14 land HTNK
 33620 strikeobj BSUB 91 100 45 naval DEST
 33630 strikeobj YTNK 91 114 12 land SREF
 33635 strikeobj MTNK 91 114 12 land SREF
-33700 strikeobj YAGGUN 75 35 18 land MTNK
-33700 strikeobj YAGGUN 75 35 18 land HTNK
+33700 strikeobj YAGGUN 80 48 14 land MTNK
+33700 strikeobj YAGGUN 80 48 14 land HTNK
 33720 strikeobj BSUB 91 100 45 naval DEST
 33730 strikeobj YTNK 91 114 12 land SREF
 33735 strikeobj MTNK 91 114 12 land SREF
-33800 strikeobj YAGGUN 75 35 18 land MTNK
-33800 strikeobj YAGGUN 75 35 18 land HTNK
+33800 strikeobj YAGGUN 80 48 14 land MTNK
+33800 strikeobj YAGGUN 80 48 14 land HTNK
 33820 strikeobj BSUB 91 100 45 naval DEST
 33830 strikeobj YTNK 91 114 12 land SREF
 33835 strikeobj MTNK 91 114 12 land SREF
-33900 strikeobj YAGGUN 75 35 18 land MTNK
-33900 strikeobj YAGGUN 75 35 18 land HTNK
+33900 strikeobj YAGGUN 80 48 14 land MTNK
+33900 strikeobj YAGGUN 80 48 14 land HTNK
 33920 strikeobj BSUB 91 100 45 naval DEST
 33930 strikeobj YTNK 91 114 12 land SREF
 33935 strikeobj MTNK 91 114 12 land SREF
-34000 strikeobj YAGGUN 75 35 18 land MTNK
-34000 strikeobj YAGGUN 75 35 18 land HTNK
+34000 strikeobj YAGGUN 80 48 14 land MTNK
+34000 strikeobj YAGGUN 80 48 14 land HTNK
 34020 strikeobj BSUB 91 100 45 naval DEST
 34030 strikeobj YTNK 91 114 12 land SREF
 34035 strikeobj MTNK 91 114 12 land SREF
-34100 strikeobj YAGGUN 75 35 18 land MTNK
-34100 strikeobj YAGGUN 75 35 18 land HTNK
+34100 strikeobj YAGGUN 80 48 14 land MTNK
+34100 strikeobj YAGGUN 80 48 14 land HTNK
 34120 strikeobj BSUB 91 100 45 naval DEST
 34130 strikeobj YTNK 91 114 12 land SREF
 34135 strikeobj MTNK 91 114 12 land SREF
-34200 strikeobj YAGGUN 75 35 18 land MTNK
-34200 strikeobj YAGGUN 75 35 18 land HTNK
+34200 strikeobj YAGGUN 80 48 14 land MTNK
+34200 strikeobj YAGGUN 80 48 14 land HTNK
 34220 strikeobj BSUB 91 100 45 naval DEST
 34230 strikeobj YTNK 91 114 12 land SREF
 34235 strikeobj MTNK 91 114 12 land SREF
@@ -1105,120 +1122,68 @@ ui briefing
 35920 strikeobj BSUB 91 100 45 naval DEST
 35930 strikeobj YTNK 91 114 12 land SREF
 35935 strikeobj MTNK 91 114 12 land SREF
-36000 strikeobj YAWEAP 80 34 6 land MTNK
-36000 strikeobj YABRCK 74 32 6 land MTNK
-36000 strikeobj YACNST 78 29 6 land MTNK
-36000 strikeobj YAWEAP 80 34 6 land HTNK
-36000 strikeobj YABRCK 74 32 6 land HTNK
-36000 strikeobj YACNST 78 29 6 land HTNK
+36000 strikeobj YAGGUN 75 35 18 land MTNK
+36000 strikeobj YAGGUN 75 35 18 land HTNK
 36020 strikeobj BSUB 91 100 45 naval DEST
 36030 strikeobj YTNK 91 114 12 land SREF
 36035 strikeobj MTNK 91 114 12 land SREF
-36100 strikeobj YAWEAP 80 34 6 land MTNK
-36100 strikeobj YABRCK 74 32 6 land MTNK
-36100 strikeobj YACNST 78 29 6 land MTNK
-36100 strikeobj YAWEAP 80 34 6 land HTNK
-36100 strikeobj YABRCK 74 32 6 land HTNK
-36100 strikeobj YACNST 78 29 6 land HTNK
+36100 strikeobj YAGGUN 75 35 18 land MTNK
+36100 strikeobj YAGGUN 75 35 18 land HTNK
 36120 strikeobj BSUB 91 100 45 naval DEST
 36130 strikeobj YTNK 91 114 12 land SREF
 36135 strikeobj MTNK 91 114 12 land SREF
-36200 strikeobj YAWEAP 80 34 6 land MTNK
-36200 strikeobj YABRCK 74 32 6 land MTNK
-36200 strikeobj YACNST 78 29 6 land MTNK
-36200 strikeobj YAWEAP 80 34 6 land HTNK
-36200 strikeobj YABRCK 74 32 6 land HTNK
-36200 strikeobj YACNST 78 29 6 land HTNK
+36200 strikeobj YAGGUN 75 35 18 land MTNK
+36200 strikeobj YAGGUN 75 35 18 land HTNK
 36220 strikeobj BSUB 91 100 45 naval DEST
 36230 strikeobj YTNK 91 114 12 land SREF
 36235 strikeobj MTNK 91 114 12 land SREF
-36300 strikeobj YAWEAP 80 34 6 land MTNK
-36300 strikeobj YABRCK 74 32 6 land MTNK
-36300 strikeobj YACNST 78 29 6 land MTNK
-36300 strikeobj YAWEAP 80 34 6 land HTNK
-36300 strikeobj YABRCK 74 32 6 land HTNK
-36300 strikeobj YACNST 78 29 6 land HTNK
+36300 strikeobj YAGGUN 75 35 18 land MTNK
+36300 strikeobj YAGGUN 75 35 18 land HTNK
 36320 strikeobj BSUB 91 100 45 naval DEST
 36330 strikeobj YTNK 91 114 12 land SREF
 36335 strikeobj MTNK 91 114 12 land SREF
-36400 strikeobj YAWEAP 80 34 6 land MTNK
-36400 strikeobj YABRCK 74 32 6 land MTNK
-36400 strikeobj YACNST 78 29 6 land MTNK
-36400 strikeobj YAWEAP 80 34 6 land HTNK
-36400 strikeobj YABRCK 74 32 6 land HTNK
-36400 strikeobj YACNST 78 29 6 land HTNK
+36400 strikeobj YAGGUN 75 35 18 land MTNK
+36400 strikeobj YAGGUN 75 35 18 land HTNK
 36420 strikeobj BSUB 91 100 45 naval DEST
 36430 strikeobj YTNK 91 114 12 land SREF
 36435 strikeobj MTNK 91 114 12 land SREF
-36500 strikeobj YAWEAP 80 34 6 land MTNK
-36500 strikeobj YABRCK 74 32 6 land MTNK
-36500 strikeobj YACNST 78 29 6 land MTNK
-36500 strikeobj YAWEAP 80 34 6 land HTNK
-36500 strikeobj YABRCK 74 32 6 land HTNK
-36500 strikeobj YACNST 78 29 6 land HTNK
+36500 strikeobj YAGGUN 75 35 18 land MTNK
+36500 strikeobj YAGGUN 75 35 18 land HTNK
 36520 strikeobj BSUB 91 100 45 naval DEST
 36530 strikeobj YTNK 91 114 12 land SREF
 36535 strikeobj MTNK 91 114 12 land SREF
-36600 strikeobj YAWEAP 80 34 6 land MTNK
-36600 strikeobj YABRCK 74 32 6 land MTNK
-36600 strikeobj YACNST 78 29 6 land MTNK
-36600 strikeobj YAWEAP 80 34 6 land HTNK
-36600 strikeobj YABRCK 74 32 6 land HTNK
-36600 strikeobj YACNST 78 29 6 land HTNK
+36600 strikeobj YAGGUN 75 35 18 land MTNK
+36600 strikeobj YAGGUN 75 35 18 land HTNK
 36620 strikeobj BSUB 91 100 45 naval DEST
 36630 strikeobj YTNK 91 114 12 land SREF
 36635 strikeobj MTNK 91 114 12 land SREF
-36700 strikeobj YAWEAP 80 34 6 land MTNK
-36700 strikeobj YABRCK 74 32 6 land MTNK
-36700 strikeobj YACNST 78 29 6 land MTNK
-36700 strikeobj YAWEAP 80 34 6 land HTNK
-36700 strikeobj YABRCK 74 32 6 land HTNK
-36700 strikeobj YACNST 78 29 6 land HTNK
+36700 strikeobj YAGGUN 75 35 18 land MTNK
+36700 strikeobj YAGGUN 75 35 18 land HTNK
 36720 strikeobj BSUB 91 100 45 naval DEST
 36730 strikeobj YTNK 91 114 12 land SREF
 36735 strikeobj MTNK 91 114 12 land SREF
-36800 strikeobj YAWEAP 80 34 6 land MTNK
-36800 strikeobj YABRCK 74 32 6 land MTNK
-36800 strikeobj YACNST 78 29 6 land MTNK
-36800 strikeobj YAWEAP 80 34 6 land HTNK
-36800 strikeobj YABRCK 74 32 6 land HTNK
-36800 strikeobj YACNST 78 29 6 land HTNK
+36800 strikeobj YAGGUN 75 35 18 land MTNK
+36800 strikeobj YAGGUN 75 35 18 land HTNK
 36820 strikeobj BSUB 91 100 45 naval DEST
 36830 strikeobj YTNK 91 114 12 land SREF
 36835 strikeobj MTNK 91 114 12 land SREF
-36900 strikeobj YAWEAP 80 34 6 land MTNK
-36900 strikeobj YABRCK 74 32 6 land MTNK
-36900 strikeobj YACNST 78 29 6 land MTNK
-36900 strikeobj YAWEAP 80 34 6 land HTNK
-36900 strikeobj YABRCK 74 32 6 land HTNK
-36900 strikeobj YACNST 78 29 6 land HTNK
+36900 strikeobj YAGGUN 75 35 18 land MTNK
+36900 strikeobj YAGGUN 75 35 18 land HTNK
 36920 strikeobj BSUB 91 100 45 naval DEST
 36930 strikeobj YTNK 91 114 12 land SREF
 36935 strikeobj MTNK 91 114 12 land SREF
-37000 strikeobj YAWEAP 80 34 6 land MTNK
-37000 strikeobj YABRCK 74 32 6 land MTNK
-37000 strikeobj YACNST 78 29 6 land MTNK
-37000 strikeobj YAWEAP 80 34 6 land HTNK
-37000 strikeobj YABRCK 74 32 6 land HTNK
-37000 strikeobj YACNST 78 29 6 land HTNK
+37000 strikeobj YAGGUN 75 35 18 land MTNK
+37000 strikeobj YAGGUN 75 35 18 land HTNK
 37020 strikeobj BSUB 91 100 45 naval DEST
 37030 strikeobj YTNK 91 114 12 land SREF
 37035 strikeobj MTNK 91 114 12 land SREF
-37100 strikeobj YAWEAP 80 34 6 land MTNK
-37100 strikeobj YABRCK 74 32 6 land MTNK
-37100 strikeobj YACNST 78 29 6 land MTNK
-37100 strikeobj YAWEAP 80 34 6 land HTNK
-37100 strikeobj YABRCK 74 32 6 land HTNK
-37100 strikeobj YACNST 78 29 6 land HTNK
+37100 strikeobj YAGGUN 75 35 18 land MTNK
+37100 strikeobj YAGGUN 75 35 18 land HTNK
 37120 strikeobj BSUB 91 100 45 naval DEST
 37130 strikeobj YTNK 91 114 12 land SREF
 37135 strikeobj MTNK 91 114 12 land SREF
-37200 strikeobj YAWEAP 80 34 6 land MTNK
-37200 strikeobj YABRCK 74 32 6 land MTNK
-37200 strikeobj YACNST 78 29 6 land MTNK
-37200 strikeobj YAWEAP 80 34 6 land HTNK
-37200 strikeobj YABRCK 74 32 6 land HTNK
-37200 strikeobj YACNST 78 29 6 land HTNK
+37200 strikeobj YAGGUN 75 35 18 land MTNK
+37200 strikeobj YAGGUN 75 35 18 land HTNK
 37220 strikeobj BSUB 91 100 45 naval DEST
 37230 strikeobj YTNK 91 114 12 land SREF
 37235 strikeobj MTNK 91 114 12 land SREF
@@ -1465,97 +1430,120 @@ ui briefing
 39920 strikeobj BSUB 91 100 45 naval DEST
 39930 strikeobj YTNK 91 114 12 land SREF
 39935 strikeobj MTNK 91 114 12 land SREF
-40000 strikeobj * 70 36 45 land MTNK
-40000 strikeobj MGTK 40 60 30 land MTNK
-40000 strikeobj * 70 36 45 land HTNK
-40000 strikeobj MGTK 40 60 30 land HTNK
+40000 strikeobj YAWEAP 80 34 6 land MTNK
+40000 strikeobj YABRCK 74 32 6 land MTNK
+40000 strikeobj YACNST 78 29 6 land MTNK
+40000 strikeobj YAWEAP 80 34 6 land HTNK
+40000 strikeobj YABRCK 74 32 6 land HTNK
+40000 strikeobj YACNST 78 29 6 land HTNK
 40020 strikeobj BSUB 91 100 45 naval DEST
 40030 strikeobj YTNK 91 114 12 land SREF
 40035 strikeobj MTNK 91 114 12 land SREF
-40100 strikeobj * 70 36 45 land MTNK
-40100 strikeobj MGTK 40 60 30 land MTNK
-40100 strikeobj * 70 36 45 land HTNK
-40100 strikeobj MGTK 40 60 30 land HTNK
+40100 strikeobj YAWEAP 80 34 6 land MTNK
+40100 strikeobj YABRCK 74 32 6 land MTNK
+40100 strikeobj YACNST 78 29 6 land MTNK
+40100 strikeobj YAWEAP 80 34 6 land HTNK
+40100 strikeobj YABRCK 74 32 6 land HTNK
+40100 strikeobj YACNST 78 29 6 land HTNK
 40120 strikeobj BSUB 91 100 45 naval DEST
 40130 strikeobj YTNK 91 114 12 land SREF
 40135 strikeobj MTNK 91 114 12 land SREF
-40200 strikeobj * 70 36 45 land MTNK
-40200 strikeobj MGTK 40 60 30 land MTNK
-40200 strikeobj * 70 36 45 land HTNK
-40200 strikeobj MGTK 40 60 30 land HTNK
+40200 strikeobj YAWEAP 80 34 6 land MTNK
+40200 strikeobj YABRCK 74 32 6 land MTNK
+40200 strikeobj YACNST 78 29 6 land MTNK
+40200 strikeobj YAWEAP 80 34 6 land HTNK
+40200 strikeobj YABRCK 74 32 6 land HTNK
+40200 strikeobj YACNST 78 29 6 land HTNK
 40220 strikeobj BSUB 91 100 45 naval DEST
 40230 strikeobj YTNK 91 114 12 land SREF
 40235 strikeobj MTNK 91 114 12 land SREF
-40300 strikeobj * 70 36 45 land MTNK
-40300 strikeobj MGTK 40 60 30 land MTNK
-40300 strikeobj * 70 36 45 land HTNK
-40300 strikeobj MGTK 40 60 30 land HTNK
+40300 strikeobj YAWEAP 80 34 6 land MTNK
+40300 strikeobj YABRCK 74 32 6 land MTNK
+40300 strikeobj YACNST 78 29 6 land MTNK
+40300 strikeobj YAWEAP 80 34 6 land HTNK
+40300 strikeobj YABRCK 74 32 6 land HTNK
+40300 strikeobj YACNST 78 29 6 land HTNK
 40320 strikeobj BSUB 91 100 45 naval DEST
 40330 strikeobj YTNK 91 114 12 land SREF
 40335 strikeobj MTNK 91 114 12 land SREF
-40400 strikeobj * 70 36 45 land MTNK
-40400 strikeobj MGTK 40 60 30 land MTNK
-40400 strikeobj * 70 36 45 land HTNK
-40400 strikeobj MGTK 40 60 30 land HTNK
+40400 strikeobj YAWEAP 80 34 6 land MTNK
+40400 strikeobj YABRCK 74 32 6 land MTNK
+40400 strikeobj YACNST 78 29 6 land MTNK
+40400 strikeobj YAWEAP 80 34 6 land HTNK
+40400 strikeobj YABRCK 74 32 6 land HTNK
+40400 strikeobj YACNST 78 29 6 land HTNK
 40420 strikeobj BSUB 91 100 45 naval DEST
 40430 strikeobj YTNK 91 114 12 land SREF
 40435 strikeobj MTNK 91 114 12 land SREF
-40500 strikeobj * 70 36 45 land MTNK
-40500 strikeobj MGTK 40 60 30 land MTNK
-40500 strikeobj * 70 36 45 land HTNK
-40500 strikeobj MGTK 40 60 30 land HTNK
+40500 strikeobj YAWEAP 80 34 6 land MTNK
+40500 strikeobj YABRCK 74 32 6 land MTNK
+40500 strikeobj YACNST 78 29 6 land MTNK
+40500 strikeobj YAWEAP 80 34 6 land HTNK
+40500 strikeobj YABRCK 74 32 6 land HTNK
+40500 strikeobj YACNST 78 29 6 land HTNK
 40520 strikeobj BSUB 91 100 45 naval DEST
 40530 strikeobj YTNK 91 114 12 land SREF
 40535 strikeobj MTNK 91 114 12 land SREF
-40600 strikeobj * 70 36 45 land MTNK
-40600 strikeobj MGTK 40 60 30 land MTNK
-40600 strikeobj * 70 36 45 land HTNK
-40600 strikeobj MGTK 40 60 30 land HTNK
+40600 strikeobj YAWEAP 80 34 6 land MTNK
+40600 strikeobj YABRCK 74 32 6 land MTNK
+40600 strikeobj YACNST 78 29 6 land MTNK
+40600 strikeobj YAWEAP 80 34 6 land HTNK
+40600 strikeobj YABRCK 74 32 6 land HTNK
+40600 strikeobj YACNST 78 29 6 land HTNK
 40620 strikeobj BSUB 91 100 45 naval DEST
 40630 strikeobj YTNK 91 114 12 land SREF
 40635 strikeobj MTNK 91 114 12 land SREF
-40700 strikeobj * 70 36 45 land MTNK
-40700 strikeobj MGTK 40 60 30 land MTNK
-40700 strikeobj * 70 36 45 land HTNK
-40700 strikeobj MGTK 40 60 30 land HTNK
+40700 strikeobj YAWEAP 80 34 6 land MTNK
+40700 strikeobj YABRCK 74 32 6 land MTNK
+40700 strikeobj YACNST 78 29 6 land MTNK
+40700 strikeobj YAWEAP 80 34 6 land HTNK
+40700 strikeobj YABRCK 74 32 6 land HTNK
+40700 strikeobj YACNST 78 29 6 land HTNK
 40720 strikeobj BSUB 91 100 45 naval DEST
 40730 strikeobj YTNK 91 114 12 land SREF
 40735 strikeobj MTNK 91 114 12 land SREF
-40800 strikeobj * 70 36 45 land MTNK
-40800 strikeobj MGTK 40 60 30 land MTNK
-40800 strikeobj * 70 36 45 land HTNK
-40800 strikeobj MGTK 40 60 30 land HTNK
+40800 strikeobj YAWEAP 80 34 6 land MTNK
+40800 strikeobj YABRCK 74 32 6 land MTNK
+40800 strikeobj YACNST 78 29 6 land MTNK
+40800 strikeobj YAWEAP 80 34 6 land HTNK
+40800 strikeobj YABRCK 74 32 6 land HTNK
+40800 strikeobj YACNST 78 29 6 land HTNK
 40820 strikeobj BSUB 91 100 45 naval DEST
 40830 strikeobj YTNK 91 114 12 land SREF
 40835 strikeobj MTNK 91 114 12 land SREF
-40900 strikeobj * 70 36 45 land MTNK
-40900 strikeobj MGTK 40 60 30 land MTNK
-40900 strikeobj * 70 36 45 land HTNK
-40900 strikeobj MGTK 40 60 30 land HTNK
+40900 strikeobj YAWEAP 80 34 6 land MTNK
+40900 strikeobj YABRCK 74 32 6 land MTNK
+40900 strikeobj YACNST 78 29 6 land MTNK
+40900 strikeobj YAWEAP 80 34 6 land HTNK
+40900 strikeobj YABRCK 74 32 6 land HTNK
+40900 strikeobj YACNST 78 29 6 land HTNK
 40920 strikeobj BSUB 91 100 45 naval DEST
 40930 strikeobj YTNK 91 114 12 land SREF
 40935 strikeobj MTNK 91 114 12 land SREF
-41000 strikeobj * 70 36 45 land MTNK
-41000 strikeobj MGTK 40 60 30 land MTNK
-41000 strikeobj * 70 36 45 land HTNK
-41000 strikeobj MGTK 40 60 30 land HTNK
-41000 strikeobj YAYARD 47 30 10 all
+41000 strikeobj YAWEAP 80 34 6 land MTNK
+41000 strikeobj YABRCK 74 32 6 land MTNK
+41000 strikeobj YACNST 78 29 6 land MTNK
+41000 strikeobj YAWEAP 80 34 6 land HTNK
+41000 strikeobj YABRCK 74 32 6 land HTNK
+41000 strikeobj YACNST 78 29 6 land HTNK
 41020 strikeobj BSUB 91 100 45 naval DEST
 41030 strikeobj YTNK 91 114 12 land SREF
 41035 strikeobj MTNK 91 114 12 land SREF
-41100 strikeobj * 70 36 45 land MTNK
-41100 strikeobj MGTK 40 60 30 land MTNK
-41100 strikeobj * 70 36 45 land HTNK
-41100 strikeobj MGTK 40 60 30 land HTNK
-41100 strikeobj YAYARD 47 30 10 all
+41100 strikeobj YAWEAP 80 34 6 land MTNK
+41100 strikeobj YABRCK 74 32 6 land MTNK
+41100 strikeobj YACNST 78 29 6 land MTNK
+41100 strikeobj YAWEAP 80 34 6 land HTNK
+41100 strikeobj YABRCK 74 32 6 land HTNK
+41100 strikeobj YACNST 78 29 6 land HTNK
 41120 strikeobj BSUB 91 100 45 naval DEST
 41130 strikeobj YTNK 91 114 12 land SREF
 41135 strikeobj MTNK 91 114 12 land SREF
-41200 strikeobj * 70 36 45 land MTNK
-41200 strikeobj MGTK 40 60 30 land MTNK
-41200 strikeobj * 70 36 45 land HTNK
-41200 strikeobj MGTK 40 60 30 land HTNK
-41200 strikeobj YAYARD 47 30 10 all
+41200 strikeobj YAWEAP 80 34 6 land MTNK
+41200 strikeobj YABRCK 74 32 6 land MTNK
+41200 strikeobj YACNST 78 29 6 land MTNK
+41200 strikeobj YAWEAP 80 34 6 land HTNK
+41200 strikeobj YABRCK 74 32 6 land HTNK
+41200 strikeobj YACNST 78 29 6 land HTNK
 41220 strikeobj BSUB 91 100 45 naval DEST
 41230 strikeobj YTNK 91 114 12 land SREF
 41235 strikeobj MTNK 91 114 12 land SREF
@@ -1563,7 +1551,6 @@ ui briefing
 41300 strikeobj MGTK 40 60 30 land MTNK
 41300 strikeobj * 70 36 45 land HTNK
 41300 strikeobj MGTK 40 60 30 land HTNK
-41300 strikeobj YAYARD 47 30 10 all
 41320 strikeobj BSUB 91 100 45 naval DEST
 41330 strikeobj YTNK 91 114 12 land SREF
 41335 strikeobj MTNK 91 114 12 land SREF
@@ -1571,7 +1558,6 @@ ui briefing
 41400 strikeobj MGTK 40 60 30 land MTNK
 41400 strikeobj * 70 36 45 land HTNK
 41400 strikeobj MGTK 40 60 30 land HTNK
-41400 strikeobj YAYARD 47 30 10 all
 41420 strikeobj BSUB 91 100 45 naval DEST
 41430 strikeobj YTNK 91 114 12 land SREF
 41435 strikeobj MTNK 91 114 12 land SREF
@@ -1579,7 +1565,6 @@ ui briefing
 41500 strikeobj MGTK 40 60 30 land MTNK
 41500 strikeobj * 70 36 45 land HTNK
 41500 strikeobj MGTK 40 60 30 land HTNK
-41500 strikeobj YAYARD 47 30 10 all
 41520 strikeobj BSUB 91 100 45 naval DEST
 41530 strikeobj YTNK 91 114 12 land SREF
 41535 strikeobj MTNK 91 114 12 land SREF
@@ -1587,7 +1572,6 @@ ui briefing
 41600 strikeobj MGTK 40 60 30 land MTNK
 41600 strikeobj * 70 36 45 land HTNK
 41600 strikeobj MGTK 40 60 30 land HTNK
-41600 strikeobj YAYARD 47 30 10 all
 41620 strikeobj BSUB 91 100 45 naval DEST
 41630 strikeobj YTNK 91 114 12 land SREF
 41635 strikeobj MTNK 91 114 12 land SREF
@@ -1595,7 +1579,6 @@ ui briefing
 41700 strikeobj MGTK 40 60 30 land MTNK
 41700 strikeobj * 70 36 45 land HTNK
 41700 strikeobj MGTK 40 60 30 land HTNK
-41700 strikeobj YAYARD 47 30 10 all
 41720 strikeobj BSUB 91 100 45 naval DEST
 41730 strikeobj YTNK 91 114 12 land SREF
 41735 strikeobj MTNK 91 114 12 land SREF
@@ -1603,7 +1586,6 @@ ui briefing
 41800 strikeobj MGTK 40 60 30 land MTNK
 41800 strikeobj * 70 36 45 land HTNK
 41800 strikeobj MGTK 40 60 30 land HTNK
-41800 strikeobj YAYARD 47 30 10 all
 41820 strikeobj BSUB 91 100 45 naval DEST
 41830 strikeobj YTNK 91 114 12 land SREF
 41835 strikeobj MTNK 91 114 12 land SREF
@@ -1611,7 +1593,6 @@ ui briefing
 41900 strikeobj MGTK 40 60 30 land MTNK
 41900 strikeobj * 70 36 45 land HTNK
 41900 strikeobj MGTK 40 60 30 land HTNK
-41900 strikeobj YAYARD 47 30 10 all
 41920 strikeobj BSUB 91 100 45 naval DEST
 41930 strikeobj YTNK 91 114 12 land SREF
 41935 strikeobj MTNK 91 114 12 land SREF
@@ -1619,7 +1600,6 @@ ui briefing
 42000 strikeobj MGTK 40 60 30 land MTNK
 42000 strikeobj * 70 36 45 land HTNK
 42000 strikeobj MGTK 40 60 30 land HTNK
-42000 strikeobj YAYARD 47 30 10 all
 42020 strikeobj BSUB 91 100 45 naval DEST
 42030 strikeobj YTNK 91 114 12 land SREF
 42035 strikeobj MTNK 91 114 12 land SREF
@@ -1627,7 +1607,6 @@ ui briefing
 42100 strikeobj MGTK 40 60 30 land MTNK
 42100 strikeobj * 70 36 45 land HTNK
 42100 strikeobj MGTK 40 60 30 land HTNK
-42100 strikeobj YAYARD 47 30 10 all
 42120 strikeobj BSUB 91 100 45 naval DEST
 42130 strikeobj YTNK 91 114 12 land SREF
 42135 strikeobj MTNK 91 114 12 land SREF
@@ -1635,7 +1614,6 @@ ui briefing
 42200 strikeobj MGTK 40 60 30 land MTNK
 42200 strikeobj * 70 36 45 land HTNK
 42200 strikeobj MGTK 40 60 30 land HTNK
-42200 strikeobj YAYARD 47 30 10 all
 42220 strikeobj BSUB 91 100 45 naval DEST
 42230 strikeobj YTNK 91 114 12 land SREF
 42235 strikeobj MTNK 91 114 12 land SREF
@@ -2735,42 +2713,107 @@ ui briefing
 55920 strikeobj BSUB 91 100 45 naval DEST
 55930 strikeobj YTNK 91 114 12 land SREF
 55935 strikeobj MTNK 91 114 12 land SREF
+56000 strikeobj * 70 36 45 land MTNK
+56000 strikeobj MGTK 40 60 30 land MTNK
+56000 strikeobj * 70 36 45 land HTNK
+56000 strikeobj MGTK 40 60 30 land HTNK
+56000 strikeobj YAYARD 47 30 10 all
 56020 strikeobj BSUB 91 100 45 naval DEST
 56030 strikeobj YTNK 91 114 12 land SREF
 56035 strikeobj MTNK 91 114 12 land SREF
+56100 strikeobj * 70 36 45 land MTNK
+56100 strikeobj MGTK 40 60 30 land MTNK
+56100 strikeobj * 70 36 45 land HTNK
+56100 strikeobj MGTK 40 60 30 land HTNK
+56100 strikeobj YAYARD 47 30 10 all
 56120 strikeobj BSUB 91 100 45 naval DEST
 56130 strikeobj YTNK 91 114 12 land SREF
 56135 strikeobj MTNK 91 114 12 land SREF
+56200 strikeobj * 70 36 45 land MTNK
+56200 strikeobj MGTK 40 60 30 land MTNK
+56200 strikeobj * 70 36 45 land HTNK
+56200 strikeobj MGTK 40 60 30 land HTNK
+56200 strikeobj YAYARD 47 30 10 all
 56220 strikeobj BSUB 91 100 45 naval DEST
 56230 strikeobj YTNK 91 114 12 land SREF
 56235 strikeobj MTNK 91 114 12 land SREF
+56300 strikeobj * 70 36 45 land MTNK
+56300 strikeobj MGTK 40 60 30 land MTNK
+56300 strikeobj * 70 36 45 land HTNK
+56300 strikeobj MGTK 40 60 30 land HTNK
+56300 strikeobj YAYARD 47 30 10 all
 56320 strikeobj BSUB 91 100 45 naval DEST
 56330 strikeobj YTNK 91 114 12 land SREF
 56335 strikeobj MTNK 91 114 12 land SREF
+56400 strikeobj * 70 36 45 land MTNK
+56400 strikeobj MGTK 40 60 30 land MTNK
+56400 strikeobj * 70 36 45 land HTNK
+56400 strikeobj MGTK 40 60 30 land HTNK
+56400 strikeobj YAYARD 47 30 10 all
 56420 strikeobj BSUB 91 100 45 naval DEST
 56430 strikeobj YTNK 91 114 12 land SREF
 56435 strikeobj MTNK 91 114 12 land SREF
+56500 strikeobj * 70 36 45 land MTNK
+56500 strikeobj MGTK 40 60 30 land MTNK
+56500 strikeobj * 70 36 45 land HTNK
+56500 strikeobj MGTK 40 60 30 land HTNK
+56500 strikeobj YAYARD 47 30 10 all
 56520 strikeobj BSUB 91 100 45 naval DEST
 56530 strikeobj YTNK 91 114 12 land SREF
 56535 strikeobj MTNK 91 114 12 land SREF
+56600 strikeobj * 70 36 45 land MTNK
+56600 strikeobj MGTK 40 60 30 land MTNK
+56600 strikeobj * 70 36 45 land HTNK
+56600 strikeobj MGTK 40 60 30 land HTNK
+56600 strikeobj YAYARD 47 30 10 all
 56620 strikeobj BSUB 91 100 45 naval DEST
 56630 strikeobj YTNK 91 114 12 land SREF
 56635 strikeobj MTNK 91 114 12 land SREF
+56700 strikeobj * 70 36 45 land MTNK
+56700 strikeobj MGTK 40 60 30 land MTNK
+56700 strikeobj * 70 36 45 land HTNK
+56700 strikeobj MGTK 40 60 30 land HTNK
+56700 strikeobj YAYARD 47 30 10 all
 56720 strikeobj BSUB 91 100 45 naval DEST
 56730 strikeobj YTNK 91 114 12 land SREF
 56735 strikeobj MTNK 91 114 12 land SREF
+56800 strikeobj * 70 36 45 land MTNK
+56800 strikeobj MGTK 40 60 30 land MTNK
+56800 strikeobj * 70 36 45 land HTNK
+56800 strikeobj MGTK 40 60 30 land HTNK
+56800 strikeobj YAYARD 47 30 10 all
 56820 strikeobj BSUB 91 100 45 naval DEST
 56830 strikeobj YTNK 91 114 12 land SREF
 56835 strikeobj MTNK 91 114 12 land SREF
+56900 strikeobj * 70 36 45 land MTNK
+56900 strikeobj MGTK 40 60 30 land MTNK
+56900 strikeobj * 70 36 45 land HTNK
+56900 strikeobj MGTK 40 60 30 land HTNK
+56900 strikeobj YAYARD 47 30 10 all
 56920 strikeobj BSUB 91 100 45 naval DEST
 56930 strikeobj YTNK 91 114 12 land SREF
 56935 strikeobj MTNK 91 114 12 land SREF
+57000 strikeobj * 70 36 45 land MTNK
+57000 strikeobj MGTK 40 60 30 land MTNK
+57000 strikeobj * 70 36 45 land HTNK
+57000 strikeobj MGTK 40 60 30 land HTNK
+57000 strikeobj YAYARD 47 30 10 all
 57020 strikeobj BSUB 91 100 45 naval DEST
 57030 strikeobj YTNK 91 114 12 land SREF
 57035 strikeobj MTNK 91 114 12 land SREF
+57100 strikeobj * 70 36 45 land MTNK
+57100 strikeobj MGTK 40 60 30 land MTNK
+57100 strikeobj * 70 36 45 land HTNK
+57100 strikeobj MGTK 40 60 30 land HTNK
+57100 strikeobj YAYARD 47 30 10 all
 57120 strikeobj BSUB 91 100 45 naval DEST
 57130 strikeobj YTNK 91 114 12 land SREF
 57135 strikeobj MTNK 91 114 12 land SREF
+57200 strikeobj * 70 36 45 land MTNK
+57200 strikeobj MGTK 40 60 30 land MTNK
+57200 strikeobj * 70 36 45 land HTNK
+57200 strikeobj MGTK 40 60 30 land HTNK
+57200 strikeobj YAYARD 47 30 10 all
 57220 strikeobj BSUB 91 100 45 naval DEST
 57230 strikeobj YTNK 91 114 12 land SREF
 57235 strikeobj MTNK 91 114 12 land SREF
@@ -2855,4 +2898,43 @@ ui briefing
 59920 strikeobj BSUB 91 100 45 naval DEST
 59930 strikeobj YTNK 91 114 12 land SREF
 59935 strikeobj MTNK 91 114 12 land SREF
-60000 quit
+60020 strikeobj BSUB 91 100 45 naval DEST
+60030 strikeobj YTNK 91 114 12 land SREF
+60035 strikeobj MTNK 91 114 12 land SREF
+60120 strikeobj BSUB 91 100 45 naval DEST
+60130 strikeobj YTNK 91 114 12 land SREF
+60135 strikeobj MTNK 91 114 12 land SREF
+60220 strikeobj BSUB 91 100 45 naval DEST
+60230 strikeobj YTNK 91 114 12 land SREF
+60235 strikeobj MTNK 91 114 12 land SREF
+60320 strikeobj BSUB 91 100 45 naval DEST
+60330 strikeobj YTNK 91 114 12 land SREF
+60335 strikeobj MTNK 91 114 12 land SREF
+60420 strikeobj BSUB 91 100 45 naval DEST
+60430 strikeobj YTNK 91 114 12 land SREF
+60435 strikeobj MTNK 91 114 12 land SREF
+60520 strikeobj BSUB 91 100 45 naval DEST
+60530 strikeobj YTNK 91 114 12 land SREF
+60535 strikeobj MTNK 91 114 12 land SREF
+60620 strikeobj BSUB 91 100 45 naval DEST
+60630 strikeobj YTNK 91 114 12 land SREF
+60635 strikeobj MTNK 91 114 12 land SREF
+60720 strikeobj BSUB 91 100 45 naval DEST
+60730 strikeobj YTNK 91 114 12 land SREF
+60735 strikeobj MTNK 91 114 12 land SREF
+60820 strikeobj BSUB 91 100 45 naval DEST
+60830 strikeobj YTNK 91 114 12 land SREF
+60835 strikeobj MTNK 91 114 12 land SREF
+60920 strikeobj BSUB 91 100 45 naval DEST
+60930 strikeobj YTNK 91 114 12 land SREF
+60935 strikeobj MTNK 91 114 12 land SREF
+61020 strikeobj BSUB 91 100 45 naval DEST
+61030 strikeobj YTNK 91 114 12 land SREF
+61035 strikeobj MTNK 91 114 12 land SREF
+61120 strikeobj BSUB 91 100 45 naval DEST
+61130 strikeobj YTNK 91 114 12 land SREF
+61135 strikeobj MTNK 91 114 12 land SREF
+61220 strikeobj BSUB 91 100 45 naval DEST
+61230 strikeobj YTNK 91 114 12 land SREF
+61235 strikeobj MTNK 91 114 12 land SREF
+61300 quit
