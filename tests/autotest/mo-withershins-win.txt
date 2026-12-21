@@ -1,4 +1,4 @@
-; Mental Omega Allied mission Withershins (AWITHER, Allied 23): the army cannot be played by script, so this forces what its units would do. Ob1: the three Epsilon outposts and the suicide house (houses 14, 15, 16 and 23) are destroyed at 3000, which steps through stages A, B and C. Ob2 asks the player to hold the base until a 1800 second timer ends, then the Paradox Engine (STARDUSTB, a jumpjet aircraft of the Timefreeze house) flies to the base: the timer is skipped by running the Paradox Engine's Part Start trigger 01000893 at 9500, and the enemy houses' units (positions 6, 7, 8, 14 to 21, 23 to 26, 28) are killed every 120 frames so the base survives their waves. The Engine's team ends its move 2 cells short of the waypoint, flying but never reaching the team's target cell, so the team script never reaches its step that sets local 35 (Paradox arrived): setlocal 35 is run at 12000 (open question: gamemd should let the Engine finish that move, as it should the Odin move in Bottleneck). Ob4's barriers are the YADYNA structures, destroyed at 30000 with kill YADYNA; the ending's timed triggers then win the mission.
+; Mental Omega Allied mission Withershins (AWITHER, Allied 23): the army cannot be played by script, so this forces what its units would do. Ob1: the three Epsilon outposts and the suicide house (houses 14, 15, 16 and 23) are destroyed at 3000, which steps through stages A, B and C. Ob2 asks the player to hold the base until a 1800 second timer ends, then the Paradox Engine (STARDUSTB, a jumpjet aircraft of the Timefreeze house) flies to the base: the timer is skipped by running the Paradox Engine's Part Start trigger 01000893 at 9500, and the enemy houses' units (positions 6, 7, 8, 14 to 21, 23 to 26, 28) are killed every 120 frames so the base survives their waves. The Engine must hover over the landing pad itself (a landing zone search first picks a clear cell beside it), as only then does its team script set local 35 (Paradox arrived). Ob4's barriers are the YADYNA structures, destroyed at 30000 with kill YADYNA; the ending's timed triggers then win the mission.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-withershins-win.txt -Mods MentalOmega -Map AWITHER.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
 1 triggerlog 1
 3000 killhouse #14 0
@@ -678,7 +678,6 @@
 11920 killhouse #25 2
 11920 killhouse #26 2
 11920 killhouse #28 2
-12000 setlocal 35 1
 12040 killhouse #6 2
 12040 killhouse #7 2
 12040 killhouse #8 2

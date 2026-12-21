@@ -1317,9 +1317,6 @@ int AircraftClass::Do_MISSION_MOVE_Normal(void)
 				Enter_Idle_Mode();
 			} else {
 				Assign_Destination(New_LZ(NavCom));
-				if (Team != NULL) {
-					Team->Assign_Mission_Target(NavCom);
-				}
 				Status = TAKE_OFF;
 			}
 			break;

@@ -2000,7 +2000,10 @@ void TeamClass::Coordinate_Move(void)
 								}
 							}
 
-							if (unit->NavCom == NULL) {
+							// A landing zone search may have moved the destination, so a BalloonHover unit, or an
+							// aircraft bound for the cell it is over, is sent to the target again (0x6EBE5C).
+							if (unit->NavCom == NULL || (unit->NavCom != Target &&
+								(unit->TClass->IsBalloonHover || (unit->RTTI == RTTI_AIRCRAFT && unit->NavCom == &Map[unit->Center_Coord()])))) {
 								unit->Assign_Destination(Target);
 							}
 							finished = false;
@@ -2027,9 +2030,11 @@ void TeamClass::Coordinate_Move(void)
 						**
 						**	A BalloonHover unit (a jumpjet that holds its height) within its stray
 						**	distance is the exception: it may still hold a destination, and the movement is
-						**	finished all the same (gamemd 0x6EBEE5, TechnoType byte +0xD6A).
+						**	finished all the same (gamemd 0x6EBEE5, TechnoType byte +0xD6A). So is an aircraft
+						**	whose destination is the cell it is over (0x6EBEC1).
 						*/
-						if (unit->NavCom != NULL && !(unit->TClass->IsBalloonHover && dist < stray)) {
+						if (unit->NavCom != NULL && !(unit->TClass->IsBalloonHover && dist < stray) &&
+							!(unit->RTTI == RTTI_AIRCRAFT && unit->NavCom == &Map[unit->Center_Coord()])) {
 							finished = false;
 						}
 					}

@@ -1,4 +1,4 @@
-; Mental Omega Allied mission Bottleneck (ABOTTLE): the six Chrono Legionnaires wait (nothing to do for 23000 frames while the timer runs); the Guild3 gyrocopter that hunts them is killed each 240 frames; when the Paradox Engine (Odin) comes down the map, every PsiCorps and USSR object is killed each 240 frames so the SAM sites and fighters cannot bring Odin down; Odin flies to its stop short of the line the map's cell tag lies on (our Odin settles on the land cell 120,218 instead of crossing the tag at y 225 on its way to waypoint 71, 120,229, and is then removed), so the tag's trigger (ENTERED_OR_OVERFLOWN by a UnitedStates object) is run by hand while Odin is alive; Odin is Evacuated, the shield stops both AIs and the win needs PsiCorps and USSR to have nothing left. Forced: gyrocopter, PsiCorps and USSR kills, the tag trigger 01000156 (open question: Odin should cross the tag itself).
+; Mental Omega Allied mission Bottleneck (ABOTTLE): the six Chrono Legionnaires wait (nothing to do for 23000 frames while the timer runs); the Guild3 gyrocopter that hunts them is killed each 240 frames; when the Paradox Engine (Odin) comes down the map, every PsiCorps and USSR object is killed each 240 frames so the SAM sites and fighters cannot bring Odin down; Odin crosses the cell tag at y 225 on its way to waypoint 71 (120,229), which is water, so a landing zone search first picks the land cell 120,218; Odin is Evacuated, the shield stops both AIs and the win needs PsiCorps and USSR to have nothing left. Forced: gyrocopter, PsiCorps and USSR kills.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-bottle-win.txt -Mods MentalOmega -Map ABOTTLE.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
 1 triggerlog 1
 1400 killhouse Guild3 2
@@ -189,7 +189,6 @@
 30920 killhouse Guild3 2
 30940 killhouse PsiCorps 0
 30940 killhouse USSR 0
-31050 runtrigger 01000156
 31160 killhouse Guild3 2
 31180 killhouse PsiCorps 0
 31180 killhouse USSR 0
