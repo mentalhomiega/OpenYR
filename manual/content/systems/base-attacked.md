@@ -31,7 +31,7 @@ related:
 
 Damage to an object has two effects. It raises the anger the object's owner holds toward the attacker's house, and each house treats the house it is angriest at as its **declared enemy**. If a computer house owns the object, the hit can also start a **call-up**, which empties the house's low-priority teams and sends armed infantry and vehicles back to fight the attacker.
 
-Each house also keeps a **threat map** of where other houses' objects stand, weighted by each type's [`ThreatPosed`](/keys/threatposed/). Damage does not change the map. The call-up is sized from the same `ThreatPosed` ratings, and the computer's missiles, its teams and the pathfinder read the map.
+Each house also keeps a **threat map** of where other houses' objects stand, weighted by each type's [`ThreatPosed`](/keys/threatposed/). Damage does not change the map. The call-up is sized from the same `ThreatPosed` ratings, and the computer's teams, the pathfinder and its chem missile read the map.
 
 The call-up works through teams. A **team** is a group of infantry, vehicles and aircraft that one house owns and that acts together. A **TeamType** is the scenario section a team is built from. [AI triggers and team production](/systems/ai-team-production/#teamtypes-and-ai-triggers-in-brief) introduces both. This page defines each TeamType setting it uses where that setting appears.
 
@@ -71,12 +71,12 @@ A hit on a structure can also produce a spoken warning and spring the owner's at
 
 The warning depends on the owner:
 
-- If the local player controls the owner, the radar marks the structure's cell and the base-under-attack line plays.
+- If the local player controls the owner, the radar marks the structure's cell and the base-under-attack line plays. A resource gatherer that can undeploy, such as a deployed Slave Miner, raises the harvester alert and line instead, and only for a warhead that counts as hostile.
 - If the owner is allied to the local player, the ally-attacked line plays instead. Outside a campaign, this line also requires that the owner's country does not set [`MultiplayPassive=yes`](/keys/multiplaypassive/).
 
-After either line, the owner plays no further warning and marks no further radar cell for [`SpeakDelay`](/keys/speakdelay/) minutes.
+A line plays only when it raises a new [radar event](/reference/enums/radar-event/). A hit close to an event of the same kind that is still on the radar raises none and stays silent.
 
-Every such hit also springs the attacked event on each trigger tag attached to the owner, whether a computer or a human controls it. `SpeakDelay` does not delay the event.
+Every hit on such a structure also springs the attacked event on each trigger tag attached to the owner, whether a computer or a human controls it, whether or not a line played.
 
 ### The attacked state
 
@@ -147,14 +147,13 @@ The point goes to the house whose base center is nearest, counting only houses t
 The point then re-runs the choice, so the eligible house with the most anger becomes the declared enemy, whichever house received the point. After a declared enemy is defeated, other houses often still hold anger, and the first point makes the angriest of them the enemy.
 
 :::caution[A campaign house has no enemy until its anger rises]
-A campaign house never picks a first enemy. It has no declared enemy until damage or a Make enemy trigger action raises its anger. Until then, [only defensive AI triggers can pass](/systems/ai-team-production/#defensive-teams-and-the-enemy), and the computer does not fire its ion cannon, multi-missile, chemical missile, hunter seeker or drop pods.
+A campaign house never picks a first enemy. It has no declared enemy until damage or a Make enemy trigger action raises its anger. Until then, [only defensive AI triggers can pass](/systems/ai-team-production/#defensive-teams-and-the-enemy), and the computer [holds its superweapons](/systems/superweapons/#the-computers-use).
 :::
 
 ### What the declared enemy drives
 
 - Whether a non-defensive [AI trigger](/systems/ai-team-production/#which-triggers-are-eligible) can be considered at all. Every trigger condition except the one about the house's own holdings measures the declared enemy.
-- Which house the computer's ion cannon rates targets from, and which house's structures its multi-missile and chemical missile choose between.
-- Whether the computer fires its hunter seeker and drop pods. Outside a campaign, a computer house's hunter seeker hunts only the declared enemy's objects.
+- Whether and where the computer [fires its superweapons](/systems/superweapons/#the-computers-use). Outside a campaign, a computer house's hunter seeker hunts only the declared enemy's objects.
 - The preferred house for the two team missions that attack or move to a structure with a named property.
 - [`EnemyHouseThreatBonus`](/keys/enemyhousethreatbonus/) in target scoring, and the low score a house ordered to hunt everything gives to objects the declared enemy does not own. Both belong to [target selection](/systems/target-selection/#the-threat-score).
 
@@ -204,7 +203,7 @@ A rebuild applies the owner and ally exemptions to infantry, vehicles and aircra
 
 ### What reads the map
 
-- The computer's multi-missile and chemical missile strike the declared enemy's structure that stands in the highest-rated region.
+- The computer's chem missile, a superweapon that Yuri's Revenge does not ship, strikes the declared enemy's structure that stands in the highest-rated region.
 - A team that is under way and has [fallen under strength](/systems/ai-team-execution/#the-state-flags) regroups at one of its house's unarmed structures. Each structure is scored by its distance from the team multiplied by one more than its region's figure, and the score is halved for a structure that repairs vehicles. The lowest score wins.
 - The least-threat and greatest-threat structure properties a team script can ask for.
 - The pathfinder, through the moving object's [`ThreatAvoidanceCoefficient`](/keys/threatavoidancecoefficient/):
@@ -278,6 +277,7 @@ The call-up examines infantry first, then vehicles. Aircraft and structures are 
 | It is on a team whose TeamType does not set [`IsBaseDefense=yes`](/keys/isbasedefense/#scope-teamtype) | A member of a base-defense team can be called back; a member of any other team cannot |
 | Its recruitable state or its autocreate-recruitable state is off | Both start set; see [recruitment](/systems/ai-team-production/#recruitment) |
 | It has no primary weapon | |
+| It is a slave of a slave miner | |
 | Its current mission sets [`Recruitable=no`](/keys/recruitable/) | Campaigns only |
 | Its weapon's warhead has a [`Verses`](/keys/verses/) value of exactly `0%` against the attacker's [`Armor`](/keys/armor/) | The primary weapon, or the elite weapon for an elite object |
 | It is not in the same movement zone as the damaged object | Its destination is compared with the damaged object's, using its [`MovementZone`](/keys/movementzone/) |
@@ -290,6 +290,8 @@ An object that passes these checks and is already targeting the attacker reduces
 - its `ThreatPosed` is `0`.
 
 Otherwise its rating is its `ThreatPosed` multiplied by `1024` when the attacker is already within its primary weapon's range. When the attacker is out of range, the rating is divided by the distance beyond that range, measured in multiples of the object's top speed. The divisor is at least `1`, and the rating never drops below `1`. A closer or faster object therefore rates higher.
+
+An object already ordered to protect the damaged object has its rating multiplied by `100` if it is infantry and `10` if it is a vehicle, so it is chosen ahead of others. For such a soldier that is also already targeting the attacker, the amount taken off the budget is `100` times its `ThreatPosed`.
 
 ### The shortlist and the orders
 
