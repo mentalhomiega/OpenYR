@@ -6,7 +6,7 @@ Player and modder documentation is under [manual/](../manual/README.md). This fo
 
 - [Play-test notes](TESTERS.md): installing a play-test build, the settings and cheats testers use, what to try, known issues and how to report a problem.
 - [Build history](BUILD_HISTORY.md): what changed in each build before the current one.
-- [The launcher and beta updates](LAUNCHER.md) — `OpenYR.exe`, the update check, the `OPENTS.INI` keys and switches it reads, and the release assets.
+- [The launcher and beta updates](LAUNCHER.md): `OpenYR.exe`, the update check, the `OPENTS.INI` keys and switches it reads, and the release assets.
 - [The content window](INSTALLER.md): the `OpenYR.exe` window that shows what OpenYR needs to run, the state of each item and how to fix it.
 - [Settings](SETTINGS.md): where each setting is on the options screens, its key and default, and the settings registry behind it.
 - [Keyboard defaults](KEYBINDS.md): the Classic and Modern control schemes and every command's default key.
@@ -51,6 +51,6 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md) for contribution and review rules.
 - [Emissive mask](EMISSIVE_MASK.md): the mask that tells the HDR composite which pixels are light sources.
 - [Graphics device loss](DEVICE_LOSS.md): how the game restarts its renderer when the graphics device is lost, and what the devicelost test step covers.
 - [GPU map drawing](GPU_MAP.md), [GPU voxel drawing](GPU_VOXELS.md) and [drawing voxels straight into the scene](GPU_DIRECT_VOXELS.md): the GPU object pass.
-- [Render thread](RENDER_THREAD.md) — `RenderThread`, which moves Direct3D 11 submission and the present to a thread of its own.
+- [Render thread](RENDER_THREAD.md): `RenderThread`, which moves Direct3D 11 submission and the present to a thread of its own.
 - [Performance timing](PERFORMANCE.md): the timing log, the performance overlay, zoom changes and the path search speed-ups.
 - [Performance rework plan](PERF_REWORKS.md): the large reworks ranked by gain for the work.

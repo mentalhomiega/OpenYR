@@ -657,7 +657,7 @@ What changed in each play-test build before Beta 37, newest first. Current notes
   - A Boomer firing cruise missiles stays surfaced for the whole attack, as in the original.
   - In Allied 7, Yuri no longer sends engineers for the oil derricks before you find them.
     Neutral buildings never reveal the map for you, as in the original.
-- Under the hood: stricter checks on map, model and archive files from the internet, with a
+- Stricter checks on map, model and archive files from the internet, with a
   line in the Debug log naming any file that is refused. Every original game file passes.
 - Saves from Beta 24 do not load.
 
