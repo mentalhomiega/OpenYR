@@ -1,9 +1,9 @@
 # Shared helpers
 
-The engine has about 500,000 lines of code, and the same small utility keeps
-being written a second time by someone who did not know it existed. Scan this
-page before you write one. Names are as typed in the code, and every path is
-under `code/`.
+Check this page before you write a small utility. The engine has about 600,000
+lines of code, and a helper that already exists is easy to write a second time.
+Names are as typed in the code, and every path is under `code/` unless it starts
+with `tools/` or `tests/`.
 
 When you add a helper that a second file could use, add a line here in the same
 change. A helper that only one file uses stays in that file; the section at the
@@ -532,7 +532,7 @@ a default and returns it when the section or entry is missing.
 | `MPMode_Is_Cooperative()` | `mpmode.h` | The running match is Cooperative. |
 | `house->Player_View()`, `house->Is_Player_View()`, `house->Is_Ally_Of_Player_View()` | `house.h` | The human seat whose view a house feeds, and whether it is one or is allied with one. Every copy of a network game gives the same answers, unlike `PlayerPtr` or `Is_Player_Control()`, so use these in game logic that changes a house's shroud. |
 | `house->Owned_Count(type)`, `house->Active_Count(type)` | `house.h` | How many objects of a type the house owns, in limbo or not and Insignificant ones included, or how many it has out of limbo. Each is one counter read, so use them instead of walking `Technos`. |
-| `building->Is_Online()`, `house->Has_Working_Building(types)` | `building.h`, `house.h` | Whether a structure is powered and neither being built nor sold, and whether a house owns such a structure of one of the listed types. |
+| `building->Is_Powered_On()`, `house->Has_Working_Building(types)` | `building.h`, `house.h` | Whether a structure is switched on, powered and neither being built nor sold, and whether a house owns such a structure of one of the listed types. |
 | `tag->Has_Event(event)` | `tag.h` | Whether a trigger on the tag waits on the event. Offer a new event only to tags that wait on it, so other triggers spring as before. |
 
 ## Client settings

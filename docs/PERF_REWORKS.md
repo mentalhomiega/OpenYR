@@ -51,21 +51,22 @@ What these numbers say:
 | Rank | Rework | Expected gain | Work | State |
 |---:|---|---|---|---|
 | 1 | Profile-guided build | 7 to 22% more frames a second; logic 15 to 28% shorter | Days | Build options exist; release packages are plain builds |
-| 2 | F: hot data arrays and indexes for logic | Logic 10 to 25% shorter, most on the heavy maps | One to two weeks for each index | Not started |
-| 3 | C: simulate and draw in parallel | Headline without the frame limit from 207 to about 300 to 370 frames a second; draws no longer wait for a long game frame | Months, in stages that each pay | Not started |
+| 2 | F: hot data arrays and indexes for logic | Logic 10 to 25% shorter, most on the heavy maps | One to two weeks for each index | Removal broadcast lists are in, the target scan index in part; structure upkeep not started |
+| 3 | C: simulate and draw in parallel | Headline without the frame limit from 207 to about 300 to 370 frames a second; draws no longer wait for a long game frame | Months, in stages that each pay | Draw purity done; render items cover terrain objects, animations and soldiers; no simulation thread yet |
 | 4 | D: parallel deterministic simulation | Logic up to 20% shorter on path-heavy and scan-heavy maps | Path part: a decision. Scan part: weeks | Path searches built, off by default |
 | 5 | A: GPU-resident scene | 8 to 10% on the headline without the frame limit; little with it | One to two weeks for the keys; months for terrain | Kept frames, kept draws inside a game frame and kept order are in; the rest dropped or open |
 | 6 | B: batched voxels and GPU placement | Under 0.3 ms a draw | Days to a week | Batching is in; GPU placement dropped |
 | 7 | E: event-driven triggers | At most 0.1 ms a frame | Weeks | Not worth building |
 
-We do the profile-guided build first. Then we start F with the removal broadcast, and in parallel take the first
-step of C, which is a check that costs little and finds real faults. The first three steps are:
+We planned three first steps:
 
-1. Build a 64-bit profile-guided game from today's source, time it against the plain build on the five scenes above,
-   and compare state hashes and a network game between the two.
-2. Add the list of objects that target each object, in check mode only, and count on `coop_paradoxPVP` how many
-   removal broadcast visits it would save.
-3. Add the draw purity check, which compares the game state before and after each draw, and fix what it finds.
+1. Build a 64-bit profile-guided game, time it against the plain build on the five scenes above, and compare state
+   hashes and a network game between the two. `scripts/pgo_build.ps1` makes the build; release packages are still
+   plain builds.
+2. Add the list of objects that target each object, and count on `coop_paradoxPVP` how many removal broadcast visits
+   it saves. Done, and the lists are in play ([Rework F](#rework-f-hot-data-arrays-and-indexes-for-logic)).
+3. Add the draw purity check, which compares the game state before and after each draw, and fix what it finds. Done
+   ([Rework C](#rework-c-simulate-and-draw-in-parallel)).
 
 Two measurements cost one run each and decide later steps, so we take them with step 1: `ParallelPaths=yes` on
 `coop_paradoxPVP` and the finales (rework D), and the parts of the 1.0 ms a scroll adds to a draw (rework A).

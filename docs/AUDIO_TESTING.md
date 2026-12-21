@@ -29,7 +29,7 @@ An autotest script turns the parts on with these steps ([AUTOTEST.md](AUTOTEST.m
   `AudioTest\<name>.sounds\`. The tool matches against these copies.
 - `sounds 2` also copies each audio log line into the debug log with an `AUDIOLOG ` prefix, so a run's `-Filter`
   can show them and regress can compare them. `sounds 2` without `audiocapture` gives the log lines alone.
-- `run_autotest.ps1` sets every volume option to 0. Raise the ones the test needs with `volume` after
+- `run_autotest.ps1`, a script in our workspace outside this repository, sets every volume option to 0. Raise the ones the test needs with `volume` after
   `audiocapture`, or nothing reaches the recording.
 
 Run the script as any other:

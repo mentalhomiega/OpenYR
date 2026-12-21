@@ -6,10 +6,11 @@ voxels, so that objects can turn smoothly and stay sharp at high resolution. [GP
 GPU map pass this builds on, and [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md) how the GPU draws a voxel object into
 that pass, with its stages, measurements and limits.
 
-This page owns which objects the GPU draws, voxel placement, stacked shadows, how the software draws a voxel object,
-smooth facing, the shadow count, and the record of the image route, the first GPU voxel renderer, which is deleted.
+This page describes which objects the GPU draws, voxel placement, stacked shadows, how the software draws a voxel
+object, smooth facing and the shadow count. It also records the image route, the first GPU voxel renderer, which is
+deleted.
 
-## Where we are
+## What the GPU draws
 
 With `GpuVoxels=yes` in `[Video]` of `RA2MD.INI` (default `no`), a voxel object that is blitted straight into the map
 view, or a vehicle composed from its hull, turret and barrel, is drawn on the GPU from its voxels instead of from the

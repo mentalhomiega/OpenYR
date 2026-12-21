@@ -1,7 +1,7 @@
 # The saved game format
 
 A saved game is one `.SAV` file written by `code/savefile.cpp` and read back by
-it. This document owns the layout. Where the files live, how they are named,
+it. This page describes the layout. Where the files live, how they are named,
 and when they are written is on the manual's
 [save games page](../manual/content/formats/save-games.md).
 
