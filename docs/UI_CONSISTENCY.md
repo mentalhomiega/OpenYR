@@ -18,19 +18,19 @@ The rules below apply to every menu, settings page, lobby and dialog. The modern
 
 ## Rules
 
-1. **Font sizes.** Text is 12, 14 or 16 dp. 16 dp is for panel titles, section headings and big buttons, 14 dp for everything else, 12 dp for hints, column headings and swatch names. No other size is used in the modern style.
-2. **Buttons.** A footer or primary button is `big` (40 dp), a button inside a panel is `mid` (32 dp), a button inside a row is 26 dp. A confirm pair has two buttons of 136 dp.
-3. **Pairs.** The dismiss button stands left of the confirm button, at the lower right of its panel. The confirm button is the primary one: a thick left edge and an accent border, so it reads without its colour. Every primary button has this one look. The classic style keeps the original order, OK before Cancel (classic).
-4. **Wording.** The dismiss button reads Cancel when a confirm button stands beside it, Back when it does not. The confirm button reads OK, Play, or Go!, by what it does. The map button reads Change Map on every lobby, in both styles. The map picker's own title is Select Map.
-5. **Captions.** A caption has no colon in the modern style. The text keeps it in a `colon` span, which the modern style hides and the classic style shows, as the original screens spell their labels (classic).
-6. **Disabled.** A disabled control is flat, with no gradient, no accent edge and dim text. It never relies on its colour alone.
-7. **Focus.** A button the keyboard has reached gets a thicker edge, and a check box label an underline, besides the brighter text.
-8. **Panels.** A panel has a 1 dp edge, a 6 dp corner and a 16 dp title over a rule.
-9. **Reading text.** A long text, such as a mission briefing, is body text: 14 dp on a 21 dp line (`--font-body`), in a box with a 20 dp side margin and a 12 dp top margin, split into paragraphs that stand `--gap-3` (12 dp) apart. The line breaks inside a paragraph stay, so an objective list stays a list. The text goes in one element per paragraph (the mission browser's `.para`), never in one block of blank lines.
-10. **Raw identifiers.** A map file name (`ALL01UMD.MAP`), a campaign key or any other identifier the game reads is not shown to a player. It shows only in debug mode (`DebugMode`), and a message that would name one says the thing without its name otherwise. The mission browser's map line (`#mapname`) and the "map is not in the game files" reason follow this.
-11. **Groups.** A list of many items is grouped, with a header that cannot be picked and that the arrow keys pass over. A mod gives its groups as data (`INI\MissionGroups.ini`, [the manual](../manual/content/formats/mod-ini.md)), not in code. The mission browser shows the missions by faction and act where the mod says so, and the epilogues, which are not missions, in the Movies list.
+1. Font sizes. Text is 12, 14 or 16 dp. 16 dp is for panel titles, section headings and big buttons, 14 dp for everything else, 12 dp for hints, column headings and swatch names. No other size is used in the modern style.
+2. Buttons. A footer or primary button is `big` (40 dp), a button inside a panel is `mid` (32 dp), a button inside a row is 26 dp. A confirm pair has two buttons of 136 dp.
+3. Pairs. The dismiss button stands left of the confirm button, at the lower right of its panel. The confirm button is the primary one: a thick left edge and an accent border, so it reads without its colour. Every primary button has this one look. The classic style keeps the original order, OK before Cancel (classic).
+4. Wording. The dismiss button reads Cancel when a confirm button stands beside it, Back when it does not. The confirm button reads OK, Play, or Go!, by what it does. The map button reads Change Map on every lobby, in both styles. The map picker's own title is Select Map.
+5. Captions. A caption has no colon in the modern style. The text keeps it in a `colon` span, which the modern style hides and the classic style shows, as the original screens spell their labels (classic).
+6. Disabled. A disabled control is flat, with no gradient, no accent edge and dim text. It never relies on its colour alone.
+7. Focus. A button the keyboard has reached gets a thicker edge, and a check box label an underline, besides the brighter text.
+8. Panels. A panel has a 1 dp edge, a 6 dp corner and a 16 dp title over a rule.
+9. Reading text. A long text, such as a mission briefing, is body text: 14 dp on a 21 dp line (`--font-body`), in a box with a 20 dp side margin and a 12 dp top margin, split into paragraphs that stand `--gap-3` (12 dp) apart. The line breaks inside a paragraph stay, so an objective list stays a list. The text goes in one element per paragraph (the mission browser's `.para`), never in one block of blank lines.
+10. Raw identifiers. A map file name (`ALL01UMD.MAP`), a campaign key or any other identifier the game reads is not shown to a player. It shows only in debug mode (`DebugMode`), and a message that would name one says the thing without its name otherwise. The mission browser's map line (`#mapname`) and the "map is not in the game files" reason follow this.
+11. Groups. A list of many items is grouped, with a header that cannot be picked and that the arrow keys pass over. A mod gives its groups as data (`INI\MissionGroups.ini`, [the manual](../manual/content/formats/mod-ini.md)), not in code. The mission browser shows the missions by faction and act where the mod says so, and the epilogues, which are not missions, in the Movies list.
 
-9. **Lobby tips.** The skirmish lobby and the LAN and CnCNet rooms keep one `#lobbytip` line at the foot of their options. It shows the `desc` of the control under the pointer or the keyboard focus (`Describe_Setting`, `code/ui/rml/rmlview.cpp`) and is empty, at the same height, over a control with none. A mod's option shows its `ToolTip`; our own options carry short texts in the page. A row a game mode forces carries a padlock (`.lock`, drawn from `ui/glyphs.png`, made by `tools/uitheme/make_glyphs.py`) and its tip begins "Set by <mode>.". The sheet `ui/lobbyextras.rcss` holds the tip line, padlock, start pin and game list glyph styles so the theme files stay untouched. Pins and glyphs never rely on colour: a free pin is a hollow disc and a taken one a square with a thick edge, and each game list glyph is a shape with a tip.
+9. Lobby tips. The skirmish lobby and the LAN and CnCNet rooms keep one `#lobbytip` line at the foot of their options. It shows the `desc` of the control under the pointer or the keyboard focus (`Describe_Setting`, `code/ui/rml/rmlview.cpp`) and is empty, at the same height, over a control with none. A mod's option shows its `ToolTip`; our own options carry short texts in the page. A row a game mode forces carries a padlock (`.lock`, drawn from `ui/glyphs.png`, made by `tools/uitheme/make_glyphs.py`) and its tip begins "Set by <mode>.". The sheet `ui/lobbyextras.rcss` holds the tip line, padlock, start pin and game list glyph styles so the theme files stay untouched. Pins and glyphs never rely on colour: a free pin is a hollow disc and a taken one a square with a thick edge, and each game list glyph is a shape with a tip.
 
 ## The Bracket theme
 
@@ -46,12 +46,12 @@ The modern style draws every panel, inner box and button in the "Bracket" look: 
 
 The rules of the look, which the screens follow:
 
-- **Panels** stand in the large cut-corner frame; the boxes inside a panel (the lobby's player list, switches and settings, the mission briefing) in a quieter frame of the same shape.
-- **Headings** are small tracked capitals in the caption colour, over a rule. The text in the file keeps its case; `text-transform` capitalises it, so a mod that wants mixed case overrides one rule.
-- **Buttons** have the small frame. The one under the pointer takes the bright accent, the pressed one a darker fill, and a disabled one is flat grey with a dim frame, so no state relies on colour alone.
-- **The confirming button** (`primary`) is brighter and bold, and has a solid bar at its left, so it reads without its colour.
-- **Focus** keeps the thicker edge of rule 7, which the frame sprites do not replace.
-- **In-game numbers** follow rule 1: the credits and power readouts of the build panel print in the menus' face at 14 frame pixels, semi-bold, with digits of one width.
+- Panels stand in the large cut-corner frame; the boxes inside a panel (the lobby's player list, switches and settings, the mission briefing) in a quieter frame of the same shape.
+- Headings are small tracked capitals in the caption colour, over a rule. The text in the file keeps its case; `text-transform` capitalises it, so a mod that wants mixed case overrides one rule.
+- Buttons have the small frame. The one under the pointer takes the bright accent, the pressed one a darker fill, and a disabled one is flat grey with a dim frame, so no state relies on colour alone.
+- The confirming button (`primary`) is brighter and bold, and has a solid bar at its left, so it reads without its colour.
+- Focus keeps the thicker edge of rule 7, which the frame sprites do not replace.
+- In-game numbers follow rule 1: the credits and power readouts of the build panel print in the menus' face at 14 frame pixels, semi-bold, with digits of one width.
 
 ### One place for mods
 

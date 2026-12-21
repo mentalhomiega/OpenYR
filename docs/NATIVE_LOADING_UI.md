@@ -19,10 +19,10 @@ Sizes are layout pixels times the layout's scale in the frame, so the pieces kee
 
 ## The pieces
 
-- **Title bar** (campaign): a plate in the tint's face colours with a solid accent bar at its left and a rule along its lower edge. The loading message is printed on it in the scheme's colour, 10 layout pixels down as in the original and 16 in, 6 more than the original, to clear the accent bar.
-- **Progress strip** (campaign): the same plate with its rule on top. The track is a cut-corner frame with 24 slots. A slot is lit as far as the progress reaches, with a bright cap at the end of the lit part, and the share is printed as a number beside it in the scheme's colour. It reads by length, by lit slots and by number, never by colour alone.
-- **Player rows** (skirmish and multiplayer): a cut-corner plate, a track of 10 slots in the player's colour, the flag, and the name in the player's colour where the original prints it.
-- **Flags**: see below.
+- Title bar (campaign): a plate in the tint's face colours with a solid accent bar at its left and a rule along its lower edge. The loading message is printed on it in the scheme's colour, 10 layout pixels down as in the original and 16 in, 6 more than the original, to clear the accent bar.
+- Progress strip (campaign): the same plate with its rule on top. The track is a cut-corner frame with 24 slots. A slot is lit as far as the progress reaches, with a bright cap at the end of the lit part, and the share is printed as a number beside it in the scheme's colour. It reads by length, by lit slots and by number, never by colour alone.
+- Player rows (skirmish and multiplayer): a cut-corner plate, a track of 10 slots in the player's colour, the flag, and the name in the player's colour where the original prints it.
+- Flags: see below.
 
 ## Text
 

@@ -214,16 +214,16 @@ game objects.
 
 The stages, each mergeable alone:
 
-1. **Pure draws.** Done for the game state (2026-12-06): the draw purity check below finds no value of the game
+1. Pure draws. Done for the game state (2026-12-06): the draw purity check below finds no value of the game
    state that a draw changes. Drawing still writes the redraw notes it keeps inside game objects, which are no
    longer saved or hashed, and the waterline row of a sinking object; stage 2 moves them into the render items.
-2. **Render items on one thread**, class by class, starting with the four kinds the kept draws cover (soldiers,
+2. Render items on one thread, class by class, starting with the four kinds the kept draws cover (soldiers,
    vehicles, animations, animating terrain). A check draws from the object and from the item and compares the
    two. Two passes whose items are equal give the same draw, so a draw can be kept across game frames; this delivers
    what is left of rework A. Started (2026-12-07): the scene, the check, terrain objects, animations and soldiers are
    done, vehicles and aircraft are not, see [Stage 2](#stage-2-render-items) below.
-3. **The interface and the tile layer** read the scene.
-4. **The thread.** `Logic.AI()` and `Queue_AI()` run on the simulation thread behind a setting, off by default.
+3. The interface and the tile layer read the scene.
+4. The thread. `Logic.AI()` and `Queue_AI()` run on the simulation thread behind a setting, off by default.
 
 **Determinism and saves.** The simulation thread runs the same code in the same order as today, and the draw side
 reads only the scene, so the game state cannot depend on the draw. After stage 1 the purity check stays in regress

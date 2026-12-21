@@ -4,8 +4,8 @@ An order issued on frame F executes on frame E = B + MA. MA is the look-ahead in
 
 Two policies pick FSR and MA:
 
-- **gamemd timing** is the default. It follows gamemd's online timing. The game speed sets the start values, and the master re-sets the look-ahead every 256 frames from the worst round trip. Online games (the spawner's game mode 4 here, `Session.Type == GAME_INTERNET`) and LAN games (mode 3, `GAME_IPX`) both use it.
-- **The adaptive table** is OpenYR's own policy. It is selected with `TimingPolicy=Adaptive` in a spawner launch file. See [Adaptive policy](#adaptive-policy).
+- gamemd timing is the default. It follows gamemd's online timing. The game speed sets the start values, and the master re-sets the look-ahead every 256 frames from the worst round trip. Online games (the spawner's game mode 4 here, `Session.Type == GAME_INTERNET`) and LAN games (mode 3, `GAME_IPX`) both use it.
+- The adaptive table is OpenYR's own policy. It is selected with `TimingPolicy=Adaptive` in a spawner launch file. See [Adaptive policy](#adaptive-policy).
 
 Under gamemd timing, a match from the built-in CnCNet lobby whose host chose a send period and no look-ahead takes its look-ahead from the measured round trip instead of gamemd's formula. See [Measured look-ahead](#measured-look-ahead).
 
@@ -68,17 +68,17 @@ Each machine sets these values before its first frame, from `GameSpeed` and the 
 
 The master evaluates when the frame is a multiple of 256 (`(char)CurrentFrame == 0`). Frame 0 is not an evaluation, because no player has reported a process time yet. gamemd makes no evaluation while any seated player's process time is missing. We also make none while a report is older than 512 frames, where gamemd keeps the last value. The rules that follow are the ones an evaluation applies.
 
-1. **Frame rate.** F is the lower of the speed's rate and 1000 divided by the worst process time among seated players, in milliseconds, rounded down. A worst process time of 0 gives 60. Each player's process time is the average from its last report.
-2. **Send period.** FSR is 10 when F is 31 or more, and 5 otherwise (`_global.c` 13766 to 13770). gamemd applies this to online games. For LAN games it keeps the send period it started with, which is the same at speeds 0 to 2. We apply the online rule to both (see open questions).
-3. **Response time.** R is the worst connection's average response time, in ticks of 1/60 second (`IPXManagerClass::ResponseTime`, `IPXManagerClass.c` 585). We convert each player's smoothed round trip to ticks: R = floor(round trip in ms × 60 / 1000).
-4. **Latency stage.** The stage is 1. gamemd sets 1 for a start ping up to 1000 ms and 2 above that, and the lobby's latency setting can change it. We always use 1.
-5. **Scaled response and add-on.** With stage 1, R' = R + R/2 and the add-on is 10 frames. Stage 2 gives R' = 2R and 20 frames, and stage 3 gives R' = 3R and 30 frames. When R is 0, nothing is scaled and the add-on is 0.
-6. **Target.** T = floor(R' × F / 120) + add-on. This is the one-way trip in frames plus the add-on.
-7. **Rise limit.** If T is above the current look-ahead and at least one send period above it, T is the current look-ahead plus FSR. A fall is not limited.
-8. **Alignment.** MA = ceil(T / FSR) × FSR.
-9. **Floor.** MA is at least 3 × FSR.
-10. **Ceiling.** MA is at most ceil(250 / FSR) × FSR. That is 250 at FSR 5 or 10.
-11. **Event.** The master sends TIMING with F, MA and FSR. gamemd sends this at every evaluation. We send it only when the values differ from the current target. The values that every machine applies are the same either way.
+1. Frame rate. F is the lower of the speed's rate and 1000 divided by the worst process time among seated players, in milliseconds, rounded down. A worst process time of 0 gives 60. Each player's process time is the average from its last report.
+2. Send period. FSR is 10 when F is 31 or more, and 5 otherwise (`_global.c` 13766 to 13770). gamemd applies this to online games. For LAN games it keeps the send period it started with, which is the same at speeds 0 to 2. We apply the online rule to both (see open questions).
+3. Response time. R is the worst connection's average response time, in ticks of 1/60 second (`IPXManagerClass::ResponseTime`, `IPXManagerClass.c` 585). We convert each player's smoothed round trip to ticks: R = floor(round trip in ms × 60 / 1000).
+4. Latency stage. The stage is 1. gamemd sets 1 for a start ping up to 1000 ms and 2 above that, and the lobby's latency setting can change it. We always use 1.
+5. Scaled response and add-on. With stage 1, R' = R + R/2 and the add-on is 10 frames. Stage 2 gives R' = 2R and 20 frames, and stage 3 gives R' = 3R and 30 frames. When R is 0, nothing is scaled and the add-on is 0.
+6. Target. T = floor(R' × F / 120) + add-on. This is the one-way trip in frames plus the add-on.
+7. Rise limit. If T is above the current look-ahead and at least one send period above it, T is the current look-ahead plus FSR. A fall is not limited.
+8. Alignment. MA = ceil(T / FSR) × FSR.
+9. Floor. MA is at least 3 × FSR.
+10. Ceiling. MA is at most ceil(250 / FSR) × FSR. That is 250 at FSR 5 or 10.
+11. Event. The master sends TIMING with F, MA and FSR. gamemd sends this at every evaluation. We send it only when the values differ from the current target. The values that every machine applies are the same either way.
 
 Special flags: gamemd adds 10 to MA in the event when the scenario's special-flags bit 0x1000 is set, and the TIMING handler subtracts the same 10. OpenYR does not read that bit, so it never adds 10.
 
@@ -204,13 +204,13 @@ The game starts with the rate and look-ahead in [Start values](#start-values). B
 
 The host can fix the send period (FSR), the look-ahead (MA) or both for a match. The built-in CnCNet lobby and the LAN lobby take the chat commands `/FrameSendRate`, `/MaxAhead` and `/ProtocolVersion` (alias `/Protocol`). A launch file carries the choice as `FrameSendRate`, `MaxAhead` and `Protocol`. Without a choice, nothing in this page changes. The code is `NetTiming::HostTimingChoice` and `NetTiming::HostNetworkOptions` in `code/nettiming.h`, kept in `Session.NetworkTimingChoice`.
 
-- **Ranges.** FSR is 1 to 10. MA is 4 to 250. A value outside its range is refused by the command and passed over in a launch file. MA is rounded up to a whole number of send periods and held at or below 250, and it is at least `3 * FSR` (4 for FSR 1), the smallest the TIMING event accepts. FSR 7 with MA 30 plays 7/35.
-- **Start.** `Network_Start_Timing` puts the choice over the game-speed table. A chosen MA replaces the tunnel's extra 20 frames.
-- **Evaluation.** The master still evaluates every 256 frames. `Gamemd_Timing_Settings` uses the chosen FSR in place of the 10 or 5 and returns the chosen MA, so the TIMING event it sends repeats the choice. With only FSR chosen, MA still follows the round trip, aligned to the chosen FSR: through gamemd's formula from a launch file, and through the [measured look-ahead](#measured-look-ahead) from the built-in CnCNet lobby. A chosen option also applies to the never-measured round trip case (MA 250 under the chosen FSR).
-- **Adaptive table.** It ignores the choice. The built-in CnCNet lobby writes `TimingPolicy=Gamemd` when the host chose anything.
-- **Identity.** A chosen value is part of the session identity, so the out-of-sync report shows a mismatch. The identity of a match without a choice is unchanged.
-- **Launch file defaults.** The CnCNet client forces `FrameSendRate=2` and `Protocol=0` in its game options and shows 7 and 2 as its host command defaults. A file with FSR 2 or 7, no `MaxAhead` and no `HostTiming=yes` is no choice, so stock-client games keep gamemd's timing. A host who wants exactly 2 or 7 through the stock client cannot get it; the built-in lobby writes `HostTiming=yes`.
-- **LAN.** The host's choice travels in the `NET_GO` packet (`GlobalPacketType::ResponseTime.Options`, packed by `Pack_Host_Options`). A start with no choice is the short packet older builds send.
+- Ranges. FSR is 1 to 10. MA is 4 to 250. A value outside its range is refused by the command and passed over in a launch file. MA is rounded up to a whole number of send periods and held at or below 250, and it is at least `3 * FSR` (4 for FSR 1), the smallest the TIMING event accepts. FSR 7 with MA 30 plays 7/35.
+- Start. `Network_Start_Timing` puts the choice over the game-speed table. A chosen MA replaces the tunnel's extra 20 frames.
+- Evaluation. The master still evaluates every 256 frames. `Gamemd_Timing_Settings` uses the chosen FSR in place of the 10 or 5 and returns the chosen MA, so the TIMING event it sends repeats the choice. With only FSR chosen, MA still follows the round trip, aligned to the chosen FSR: through gamemd's formula from a launch file, and through the [measured look-ahead](#measured-look-ahead) from the built-in CnCNet lobby. A chosen option also applies to the never-measured round trip case (MA 250 under the chosen FSR).
+- Adaptive table. It ignores the choice. The built-in CnCNet lobby writes `TimingPolicy=Gamemd` when the host chose anything.
+- Identity. A chosen value is part of the session identity, so the out-of-sync report shows a mismatch. The identity of a match without a choice is unchanged.
+- Launch file defaults. The CnCNet client forces `FrameSendRate=2` and `Protocol=0` in its game options and shows 7 and 2 as its host command defaults. A file with FSR 2 or 7, no `MaxAhead` and no `HostTiming=yes` is no choice, so stock-client games keep gamemd's timing. A host who wants exactly 2 or 7 through the stock client cannot get it; the built-in lobby writes `HostTiming=yes`.
+- LAN. The host's choice travels in the `NET_GO` packet (`GlobalPacketType::ResponseTime.Options`, packed by `Pack_Host_Options`). A start with no choice is the short packet older builds send.
 
 ### Protocol 0
 
@@ -547,69 +547,69 @@ with the same frame model and values that every machine agrees on.
 
 ### What to change
 
-1. **Lower the floor for links with small jitter.** The 3-send-period floor adds two periods over the
+1. Lower the floor for links with small jitter. The 3-send-period floor adds two periods over the
    minimum. At 45 fps, every round trip from 0 to 133 ms gets 4 frames. Test a floor of two send
    periods plus a jitter margin. Keep the current floor as the default until tests show the stall
    cost.
-2. **Account for jitter.** `RttEstimator` keeps `RttVariation`, but the census carries only the
+2. Account for jitter. `RttEstimator` keeps `RttVariation`, but the census carries only the
    smoothed round trip. Report the smoothed value plus k × variation, with k chosen by tests. The
    retransmit timeout uses k = 4, which lets a 30 ms jitter add 120 ms to the value, so test smaller
    values first. A new meaning for the reported value needs a version gate, because older builds
    read the same field.
-3. **Raise faster.** Evaluate rises on each report, every 128 frames, and keep the drop cadence. Check
+3. Raise faster. Evaluate rises on each report, every 128 frames, and keep the drop cadence. Check
    for flapping, because hysteresis now covers drops only.
-4. **Consider gamemd's growth limit.** MA could rise at most one FSR per evaluation. It would slow the
+4. Consider gamemd's growth limit. MA could rise at most one FSR per evaluation. It would slow the
    response to a large spike. Test whether the current immediate rise is safe before adopting it.
-5. **Keep the schedule out of local decisions.** A machine must not change its own FSR or MA from its
+5. Keep the schedule out of local decisions. A machine must not change its own FSR or MA from its
    own measurements. Local measurements feed only the census.
-6. **Local pacing is optional.** Adding gamemd's 10 ms waits changes only wall-clock time. The
+6. Local pacing is optional. Adding gamemd's 10 ms waits changes only wall-clock time. The
    schedule stays the same, so the waits cannot desync by themselves.
 
 ### Risks
 
-- **Stalls.** A horizon shorter than one-way time plus a late packet's wait makes the game wait,
+- Stalls. A horizon shorter than one-way time plus a late packet's wait makes the game wait,
   even when nothing is lost. The 120-second run recorded a 183 ms wait on loopback, where no network
   delay exists. The floor is the protection. Each candidate floor needs a measured stall count.
-- **Late orders.** A packet that arrives after its execution frame is reported as too late
+- Late orders. A packet that arrives after its execution frame is reported as too late
   (`Execute_DoList`). A shorter horizon raises that risk. The rise window covers only the changes
   made through the `TIMING` event. It does not cover packet loss.
-- **Desync.** Every machine must hold the same FSR, MA and activation frame. Only the master
+- Desync. Every machine must hold the same FSR, MA and activation frame. Only the master
   computes the schedule, and the `TIMING` event carries the result. A change that lets one machine
   set its own MA would let machines execute the same order on different frames.
-- **Master handoff during a drop.** `Prepare_Network_Timing_Master` restarts the policy from the
+- Master handoff during a drop. `Prepare_Network_Timing_Master` restarts the policy from the
   current target. A drop that is staged when the master leaves must complete the same way on every
   machine.
-- **Mixed builds.** A policy-only change keeps the packet format, so it needs no version gate by
+- Mixed builds. A policy-only change keeps the packet format, so it needs no version gate by
   itself. Test a mixed pair before shipping. A new field in `TIMING`, or a new meaning for a reported
   value, needs a version gate. Bump `REVISION` only if serialized data changes.
-- **Frame rate.** The desired rate follows the slowest machine's process time. A slow machine raises
+- Frame rate. The desired rate follows the slowest machine's process time. A slow machine raises
   the millisecond delay for everyone. This does not desync.
 
 ### Tests
 
-- **Unit tests.** Extend `tests/nettiming` with the rung limits (4000 × r / F and 6000 / F) and the
+- Unit tests. Extend `tests/nettiming` with the rung limits (4000 × r / F and 6000 / F) and the
   1.25 × R drop threshold. Add the staged-drop activation and the master handoff.
-- **Latency.** `scripts/run_netsync.ps1 -Tunnel -LatencyMs <ms> -JitterMs <ms>` delays each datagram on a local relay, so the
+- Latency. `scripts/run_netsync.ps1 -Tunnel -LatencyMs <ms> -JitterMs <ms>` delays each datagram on a local relay, so the
   engine needs no latency switch. The runs under Measurements use it.
-- **Matrix.** Run symmetric links at 25 and 50 ms per side (round trips of 50 and 100 ms), an
+- Matrix. Run symmetric links at 25 and 50 ms per side (round trips of 50 and 100 ms), an
   asymmetric pair, and 0 and 10 ms of jitter, each for at least 400 seconds, at 45 fps. Script orders
   on consecutive frames, as in run 2, to measure the send-frame wait at each FSR.
-- **Acceptance.** Every order runs on its scheduled frame. Each delay lies between MA and MA + FSR − 1
+- Acceptance. Every order runs on its scheduled frame. Each delay lies between MA and MA + FSR − 1
   for the rung logged at that frame. The rung matches the table within the evaluation cadence. The
   run stays in sync. Stall counts and durations are no worse than the baseline. No order arrives too
   late.
-- **Negative control.** `-ForceDesyncB` must still be detected.
+- Negative control. `-ForceDesyncB` must still be detected.
 
 ## Open questions
 
-- **LAN send period.** gamemd's LAN games keep the send period they started with, which is 10 at speeds 0 and 1 and 5 otherwise. We apply the online rule to LAN games too, so the two differ only when the process time pulls F below 31 at speed 0 or 1. We have not traced the LAN start path (`Net2Remote_Connect` may set 5), so we do not know which start value a LAN game gets.
-- **Tunnelled response term.** The per-connection values that gamemd adds in a tunnelled game (`0x45`) default to 20 ticks, and their writer is not identified. The table holds them at `DAT_00afa368` with stride 24 bytes, and the lobby's `unknown_8AA[0x41]` gives the packet-router flag (`0x20f`). We take the spawner's `[Tunnel]` section as that flag. Until the writer is found, tunnelled games keep a shorter look-ahead than gamemd's.
-- **Per-connection pacing values.** The 10 ms waits read `unknown_2854[0x3c + i]`, and nothing in the decompile that we read writes that array. We use the frames the most-behind connected peer trails this machine instead.
-- **Start look-ahead on the precalculated path.** gamemd sends a precalculated timing event at frame 0. `PrecalcMaxAhead` is set on the ping-unknown path, and inside a latency branch of the chat sink. We did not find the assignment for a normal start, so we use the speed table.
-- **Latency stage.** gamemd's stage 2 applies when the start ping is above 1000 ms, and the lobby's latency event can change it. Neither is ported. The stage is 1.
-- **Process-time guard.** gamemd computes the frame rate's process term only when `DAT_00afa400 & 0xffff` is above 4. Otherwise the decompile leaves the frame rate unset. We did not resolve what gamemd uses in that case.
-- **Packet timing in the tester logs.** The 754 ms and 936 ms gaps on thunder, and the host's ~190 ms frames around frame 124, have no recorded cause. A log of packet arrival times would show whether they are losses, retransmissions or a late send.
-- **Fall of the look-ahead.** gamemd applies a fall on execution. We stage it, and the staged horizon is shorter than gamemd's during the drain. Whether an immediate fall is safe on a real link is untested.
-- **The lobby's policy on each machine.** The built-in lobby writes `TimingPolicy` from each machine's own `[CnCNet]` setting when the host chose nothing. Two machines with different settings start with different look-aheads (2/6 against 10/60), so a guest could pass the host's orders before they arrive. The default setting is the same on every machine, so this needs an edited `RA2MD.INI`. Sending the host's policy in the start message would close it.
-- **Start estimate.** `StartRoundTrip` takes each guest's leg to the tunnel to equal the host's. A guest's own tunnel ping would need a new room message.
-- **Real links.** Every run here used loopback with a fixed 50 ms delay each way. We have not run jitter, loss or a real internet route under the new policy.
+- LAN send period. gamemd's LAN games keep the send period they started with, which is 10 at speeds 0 and 1 and 5 otherwise. We apply the online rule to LAN games too, so the two differ only when the process time pulls F below 31 at speed 0 or 1. We have not traced the LAN start path (`Net2Remote_Connect` may set 5), so we do not know which start value a LAN game gets.
+- Tunnelled response term. The per-connection values that gamemd adds in a tunnelled game (`0x45`) default to 20 ticks, and their writer is not identified. The table holds them at `DAT_00afa368` with stride 24 bytes, and the lobby's `unknown_8AA[0x41]` gives the packet-router flag (`0x20f`). We take the spawner's `[Tunnel]` section as that flag. Until the writer is found, tunnelled games keep a shorter look-ahead than gamemd's.
+- Per-connection pacing values. The 10 ms waits read `unknown_2854[0x3c + i]`, and nothing in the decompile that we read writes that array. We use the frames the most-behind connected peer trails this machine instead.
+- Start look-ahead on the precalculated path. gamemd sends a precalculated timing event at frame 0. `PrecalcMaxAhead` is set on the ping-unknown path, and inside a latency branch of the chat sink. We did not find the assignment for a normal start, so we use the speed table.
+- Latency stage. gamemd's stage 2 applies when the start ping is above 1000 ms, and the lobby's latency event can change it. Neither is ported. The stage is 1.
+- Process-time guard. gamemd computes the frame rate's process term only when `DAT_00afa400 & 0xffff` is above 4. Otherwise the decompile leaves the frame rate unset. We did not resolve what gamemd uses in that case.
+- Packet timing in the tester logs. The 754 ms and 936 ms gaps on thunder, and the host's ~190 ms frames around frame 124, have no recorded cause. A log of packet arrival times would show whether they are losses, retransmissions or a late send.
+- Fall of the look-ahead. gamemd applies a fall on execution. We stage it, and the staged horizon is shorter than gamemd's during the drain. Whether an immediate fall is safe on a real link is untested.
+- The lobby's policy on each machine. The built-in lobby writes `TimingPolicy` from each machine's own `[CnCNet]` setting when the host chose nothing. Two machines with different settings start with different look-aheads (2/6 against 10/60), so a guest could pass the host's orders before they arrive. The default setting is the same on every machine, so this needs an edited `RA2MD.INI`. Sending the host's policy in the start message would close it.
+- Start estimate. `StartRoundTrip` takes each guest's leg to the tunnel to equal the host's. A guest's own tunnel ping would need a new room message.
+- Real links. Every run here used loopback with a fixed 50 ms delay each way. We have not run jitter, loss or a real internet route under the new policy.

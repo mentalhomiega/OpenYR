@@ -1011,9 +1011,9 @@ Each copy has its own user folder, `side-a-user` or `side-b-user` in the work fo
 
 A script can change a game or show what a player should not see: `reveal` lifts the shroud, `credits` and `spawn` change the match, and `census` lists another player's money and units. Every step has one of three classes, set in `code/autotestgate.cpp`:
 
-- **View** steps read or log this copy's own view, or change only local presentation and settings: the camera, the zoom, the sidebar options, audio, screenshots, selection, hashes and the draw checks. They run in every game.
-- **Event** steps queue an event that every copy executes, or send the keyboard or mouse input a player could give. They run in every game. The next section lists them.
-- **State** steps change the game on this copy alone, or read what only another player may see. They include `enemy`, `hurtat`, `hurt`, `damage`, `kill`, `elite`, `rule`, `price`, `runtrigger`, `reinforce`, `census`, `houses` and `radarall`.
+- View steps read or log this copy's own view, or change only local presentation and settings: the camera, the zoom, the sidebar options, audio, screenshots, selection, hashes and the draw checks. They run in every game.
+- Event steps queue an event that every copy executes, or send the keyboard or mouse input a player could give. They run in every game. The next section lists them.
+- State steps change the game on this copy alone, or read what only another player may see. They include `enemy`, `hurtat`, `hurt`, `damage`, `kill`, `elite`, `rule`, `price`, `runtrigger`, `reinforce`, `census`, `houses` and `radarall`.
 
 A State step runs in a network game only when every player runs the harness. The peer check ([NETCODE.md](NETCODE.md#peer-check)) carries whether each copy has `-AUTOTEST` active. After it has passed, with every other player reported and all of them matching this copy, State steps run as they do in a local game. In a game without a peer check, such as a LAN lobby game, or when another player runs a build that sends no report, they are refused with an `AUTOTEST refused <step>` line in the log. A game where one player runs the harness and another does not does not start. The netsync runner starts both copies with a script, so its tests are not affected.
 

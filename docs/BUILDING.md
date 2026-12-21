@@ -36,14 +36,14 @@ Mental Omega mission the two builds' state hashes were equal to frame 5,555 and 
 
 What this means for a player who comes from a 32-bit build:
 
-- **Network games.** A 32-bit build cannot join a game of the 64-bit build in the built-in CnCNet lobby, in a LAN
+- Network games. A 32-bit build cannot join a game of the 64-bit build in the built-in CnCNet lobby, in a LAN
   game or in a match started from a launch file (`SPAWN.INI`, as the CnCNet client starts one). The build id that the
   CnCNet room announces names the platform. The build number that LAN games and launch-file matches compare carries
   it in its top byte: `1` for `x64`, and `0` for a 32-bit build and for every build made before the number carried the
   platform. A launch-file match still starts beside a player whose build sends no build number at all, as builds
   before Beta 34 do; the log names that player as unknown.
-- **Replays.** A replay records the platform that wrote it and plays only on that platform.
-- **Saves.** A save made by a 32-bit build of the same save revision loads in the 64-bit build. A save holds each pointer as a four-byte
+- Replays. A replay records the platform that wrote it and plays only on that platform.
+- Saves. A save made by a 32-bit build of the same save revision loads in the 64-bit build. A save holds each pointer as a four-byte
   identity ([SAVE-FORMAT.md](SAVE-FORMAT.md)), and in our checks each build loaded the other's save of a stock
   skirmish and of a large Mental Omega mission and played on with the same state hashes as the game that was saved.
 

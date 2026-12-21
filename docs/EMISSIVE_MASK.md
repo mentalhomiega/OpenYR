@@ -84,7 +84,7 @@ the colour. They must leave a mask of zero under every pixel they cover, opaque 
 would boost the menu's own colour in the composite. Each kind of draw does this in the place it is made, so no screen
 needs a rule of its own:
 
-- **RmlUi and ImGui, drawn by the GPU.** `UIRmlBgfxRenderClass` (`code/ui/rml/rmlrender.cpp`) sends every colour draw
+- RmlUi and ImGui, drawn by the GPU. `UIRmlBgfxRenderClass` (`code/ui/rml/rmlrender.cpp`) sends every colour draw
   to the mask target a second time, with the same geometry, texture, transform and scissor, in the views `VIEW_MASK_UI`
   and `VIEW_MASK_DEV`. They run after `VIEW_MASK`, which holds the scene's masks. The program is `fs_uimask.sc`: it
   writes zero where the draw's alpha is 0.002 or more and discards the rest, so a fully clear pixel keeps the scene's
@@ -92,7 +92,7 @@ needs a rule of its own:
   each frame, so a frame the game kept (`GpuKeptFrames`, `GpuKeptDraws`) or did not redraw still gets the overlay's
   zero on top: nothing of the overlay is stored in the mask planes. SDR output has no mask target, and the draws are
   skipped.
-- **Software draws on a surface with a plane.** Translucent fills (`DSurface::Fill_Rect_Trans`) and text (`WWFontClass`
+- Software draws on a surface with a plane. Translucent fills (`DSurface::Fill_Rect_Trans`) and text (`WWFontClass`
   and `BitFontClass`, one character cell at a time) call `Planes_After_Fill`, as plain fills and blits already did,
   so the plane under them goes to zero before the frame is presented.
 

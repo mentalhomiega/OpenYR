@@ -78,10 +78,10 @@ gamemd: `TechnoClass::DrawVoxelShadow` draws every shadow through a darken blit 
 near black. With `no` the ground under overlapping shadows darkens once, with hard edges. The key applies to software drawing and to every
 `GpuRender` path, and a change takes effect on the next frame. Only drawing changes: `pacing-determinism-fast.txt` gives the same 1,500 state hashes with both values.
 
-- **Software.** The three voxel shadow blits (the cached shadow, the uncached one, and the shadow of a voxel animation) run through `ShadowOnceRows` (`code/shadowonce.h`). It keeps a mark per pixel of the
+- Software. The three voxel shadow blits (the cached shadow, the uncached one, and the shadow of a voxel animation) run through `ShadowOnceRows` (`code/shadowonce.h`). It keeps a mark per pixel of the
   surface holding the frame number of the shadow that last darkened the pixel, and puts back a pixel that a mark from this frame covers. `Tactical::Render_Foreground` starts a frame.
   A pixel an opaque object has since covered keeps its mark, so a later shadow does not darken that object.
-- **GPU.** Every shadow in the pass goes into the shadow mask, and the ground is darkened once through it, with `GpuVoxels` off and on. The
+- GPU. Every shadow in the pass goes into the shadow mask, and the ground is darkened once through it, with `GpuVoxels` off and on. The
   mask holds every darkening blit of the pass, so the shadows of shapes drawn in the pass (infantry, buildings) are unioned too, which software does not do.
 - Shadows that buildings and trees draw into the tile layer are not changed by the key.
 
@@ -100,30 +100,30 @@ With eight Kirovs `no` costs software drawing about 0.09 ms a frame at 800 by 60
 
 `TechnoClass::Draw_Voxel` (`code/techno.cpp`) draws one model, a hull, a turret or a barrel, at a time.
 
-1. **Lighting table.** `Precalculate_Normal_Lookup` (`code/voxlib.cpp`) turns each normal of the first layer's
+1. Lighting table. `Precalculate_Normal_Lookup` (`code/voxlib.cpp`) turns each normal of the first layer's
    normal table into a palette row, 0 to 31: the dot product of the normal with the light vector, taken into the
    object's space through the object's matrix, plus an optional specular term, scaled by `VoxelShadeScale`. One
    table serves every layer of the object. Normals 253 to 255 are always the neutral row 16.
-2. **Layers.** Each layer of the VXL gets the object's matrix times the HVA matrix of the current frame.
+2. Layers. Each layer of the VXL gets the object's matrix times the HVA matrix of the current frame.
    `Prep_For_Object` transforms the eight corners of the layer's box into view space (the camera matrix is the
    isometric view) and takes the corner nearest the viewer as the anchor. The object's layers are drawn in order of
    their far Z, farthest first.
-3. **Projection.** `VoxelLibrary::Setup_Object` turns the anchor corner and its three neighbours into a 16-bit
+3. Projection. `VoxelLibrary::Setup_Object` turns the anchor corner and its three neighbours into a 16-bit
    fixed point origin and three steps, one for each voxel along the layer's X, Y and Z, in 1/256 pixels. The anchor
    picks one of eight walk orders (`VoxelRenderOrientations`): columns run row by row in the direction away from the
    viewer and each column runs from the far end, so nearer voxels are written later. The positions are 16-bit
    sums that wrap, and each step is truncated once, so the picture depends on that arithmetic.
-4. **Drawing.** The drawers (`Draw_Voxel_*_Lighting` in `code/voxlib.cpp`) write each voxel's palette index into the
+4. Drawing. The drawers (`Draw_Voxel_*_Lighting` in `code/voxlib.cpp`) write each voxel's palette index into the
    256 by 256 byte voxel buffer at `(x >> 8) | (y & 0xFF00)`. A voxel with a normal writes two neighbouring
    pixels, one without writes one. The game runs with lighting on and the voxel Z buffer off
    (`VoxelDrawSystem::Disable_ZBuffer`), so a later voxel simply overwrites an earlier one. The lit index is
    `VoxelPaletteTranslateTable[row][colour]`.
-5. **Blit.** The part of the buffer that the object covers, plus a 4-pixel margin, is blitted to the map view
+5. Blit. The part of the buffer that the object covers, plus a 4-pixel margin, is blitted to the map view
    through the owner's colour scheme converter: house remap, brightness (`Apparent_Brightness`), translucency and
    alpha lighting from the shape flags. The blit tests depth against the map's depth buffer with a per-row gradient
    (`Get_Z_Adjust`, `Get_Z_Gradient`) and writes no depth. This is the same blit the GPU map pass records for any
    shape.
-6. **Caches.** A picture is cached per type and facing key (`VoxelIndexClass`, `VoxelStaticBuffer`), and a turreted
+6. Caches. A picture is cached per type and facing key (`VoxelIndexClass`, `VoxelStaticBuffer`), and a turreted
    vehicle's composed picture is cached too. With `GpuVoxels=no` the GPU map pass keeps those cached pictures in its
    atlas ([GPU_MAP.md](GPU_MAP.md)). A shadow is drawn separately by `Render_Shadow`: the occupied columns of the
    layer, flattened onto the ground and slid along the light vector, blitted darkened.

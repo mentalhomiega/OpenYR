@@ -29,17 +29,17 @@ name that the mod's folder lacks (`[Lobby] ... which ... lacks`) and how many th
 We follow the open-source CnCNet client (xna-cncnet-client): `GameMode.cs`, `GameLobbyBase.cs`,
 `GameSessionCheckBox.cs`, `GameSessionDropDown.cs`, `MapCodeHelper.cs` and `Map.cs`, read for their behaviour only.
 
-- **The mode's overlay** is `INI\Map Code\<MapCodeIniName>`, by default `INI\Map Code\<mode name>.ini`. The mode
+- The mode's overlay is `INI\Map Code\<MapCodeIniName>`, by default `INI\Map Code\<mode name>.ini`. The mode
   section's `CustomIniPath` is not read by the client, and we do not read it either.
-- **Forced options** come from the section `ForcedOptions=` names: a number sets a drop-down's item, anything else a
+- Forced options come from the section `ForcedOptions=` names: a number sets a drop-down's item, anything else a
   check box. The mode's apply first, then the map's (`ForcedOptions=` on a map lists several sections). A forced control
   shows its value and cannot be changed; the person's own value comes back when no mode or map forces it.
-- **Launch keys**, in the client's order: each check box (`EnabledSpawnIniValue`, by default `True`, when checked,
+- Launch keys, in the client's order: each check box (`EnabledSpawnIniValue`, by default `True`, when checked,
   reversed by `Reversed=yes`), each drop-down (`Boolean` writes whether the item is past the first, `Index` its
   position, `String` the item, `MapCode` nothing), then `[ForcedSpawnIniOptions]`, the mode's
   `<mode>ForcedSpawnIniOptions` section (or the one its `ForcedSpawnIniOptions=` names), the map's forced keys and its
   `Credits`, `UnitCount` and `Bases`. A later key replaces an earlier one.
-- **Overlays**, in the client's order, over the map: the mode's overlay, `INI\Map Code\GlobalCode.ini` when present,
+- Overlays, in the client's order, over the map: the mode's overlay, `INI\Map Code\GlobalCode.ini` when present,
   each check box's `CustomIniPath` when it is on (off when `Reversed`), then each `MapCode` drop-down's item. Each
   overlay is merged key by key; an empty value removes the map's entry. Its `[GameModeIncludes]` entry for the mode
   merges one more file. Its `ReplaceMap<Section>` sections (`Aircraft`, `Infantry`, `Units`, `Structures`, `Terrain`)

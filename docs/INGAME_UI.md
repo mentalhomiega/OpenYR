@@ -8,10 +8,10 @@ available as an option, as the classic menus do. [Settings](SETTINGS.md) lists t
 
 At 1920x1080:
 
-- **The map fills the whole screen.** There is no sidebar column and no strip kept for the command
+- The map fills the whole screen. There is no sidebar column and no strip kept for the command
   bar; panels draw over the map, and the map scrolls under them. The view stops at the map's
   edges, so the panel covers the map's top-right corner when we scroll fully right. A view that passed the edge would show a black strip below the panel.
-- **The build panel** sits in the top-right corner, 250 pixels wide, framed in the side's colour
+- The build panel sits in the top-right corner, 250 pixels wide, framed in the side's colour
   (blue for the Allies, red for the Soviets, purple for Yuri). From the top:
   - a row of buttons: place beacon, sell, power down (only when the rules set `TogglePowerAllowed=yes`) and repair, then the options button. Place
     beacon toggles beacon placement, as the `PlaceBeacon` command does; in a single-player or
@@ -26,17 +26,17 @@ At 1920x1080:
     it builds, the countdown shading. The grid has the number of rows that `[Options] SidebarRows` sets (default 4, at least 1),
     cut to what the screen allows, with the scroll buttons under it. The panel grows and shrinks
     with the grid.
-- **The command bar** is a slim framed strip in the bottom-left corner, holding the [AdvancedCommandBar]
+- The command bar is a slim framed strip in the bottom-left corner, holding the [AdvancedCommandBar]
   buttons as icons in the same style as the panel's buttons. It is only as wide as the buttons the
   list names, and it has no end cap, so it cannot be closed. A button's tooltip, its `Tip:` label
   from the string table as in Yuri's Revenge, shows just above the bar.
-- **Superweapon timers** and the mission timer stack in the bottom-left corner, above the command
+- Superweapon timers and the mission timer stack in the bottom-left corner, above the command
   bar, one line each in the colour of the player it belongs to.
-- **Messages** (chat, EVA and trigger text) stand at the top left of the map. A line stops at the
+- Messages (chat, EVA and trigger text) stand at the top left of the map. A line stops at the
   panel's left edge and wraps there, so no text prints under the panel. The superweapon column's
   hover label prints on a row below the messages, and below the ShowFPS counts, when beside its
   cameo it would overlap them.
-- **Tooltips** for the build panel show on the map to the panel's left, level with the pointer,
+- Tooltips for the build panel show on the map to the panel's left, level with the pointer,
   in a frame of the side's colour.
 
 A tab with nothing to build is shown dimmed, as in Yuri's Revenge, and a tab whose cameo has
@@ -60,16 +60,16 @@ surface, and while the map is zoomed the presenter draws the map underneath the 
 window's own resolution, with the map's part of the composite keyed out. The modern interface uses
 the same arrangement whether or not the map is zoomed:
 
-1. **View size.** With the modern interface on, the tactical view is the whole screen
+1. View size. With the modern interface on, the tactical view is the whole screen
    (`Set_View_Dimensions` with the full visible rectangle), and the surfaces are allocated for it.
    The sidebar surface becomes the build panel's own surface, sized to the panel.
-2. **Drawing.** `SidebarClass::Draw_It`, `RadarClass`, `PowerClass` and `TabClass` keep drawing into
+2. Drawing. `SidebarClass::Draw_It`, `RadarClass`, `PowerClass` and `TabClass` keep drawing into
    the sidebar surface, laid out for the panel instead of the classic column. After the map's
    foreground pass, `GScreenClass::Render` copies the panel onto the composite at its place in the
    top-right corner, so it sits over the map in both layers. The command bar and the superweapon
    timers draw straight onto the composite after the map. The classic `Blit_Sidebar` copy to the
    visible surface is skipped.
-3. **Frames.** With `PanelArt=Classic` they are cut from the sidebar shapes instead ([Classic panel art](#classic-panel-art)).
+3. Frames. With `PanelArt=Classic` they are cut from the sidebar shapes instead ([Classic panel art](#classic-panel-art)).
    Otherwise the panel frames are drawn by code (filled boxes, borders and corner cuts in the
    side's colours from a small table), not from SIDEGDI shapes, so they fit any panel size. The
    cameos, power pips and radar keep the game's own art. The tab, button and scroll icons are
@@ -81,10 +81,10 @@ the same arrangement whether or not the map is zoomed:
    `tools/hudicons/make_hud_icons.py` draws the current set. A panel button whose sheet is missing
    keeps Yuri's Revenge's art; the command bar keeps Yuri's Revenge's art for every button unless
    each listed button has a sheet.
-4. **Input.** The panel and the command bar are hit-tested before the map: a click inside a panel's
+4. Input. The panel and the command bar are hit-tested before the map: a click inside a panel's
    rectangle goes to the panel's buttons and never reaches the map, and the mouse over a panel shows
    the normal arrow. Edge scrolling stays at the screen edges.
-5. **Layout.** The HUD layout computes every panel rectangle from the screen size, and everything
+5. Layout. The HUD layout computes every panel rectangle from the screen size, and everything
    else reads those rectangles, so a resize or a change of side only reruns it (see "HUD framework").
 
 ## Option
@@ -159,14 +159,14 @@ counts, and their text starts where the old text does.
 
 All HUD documents size and name their text by one rule.
 
-- **Size.** Text is as high as the old drawing's text at the same screen size: the game font's line height
+- Size. Text is as high as the old drawing's text at the same screen size: the game font's line height
   (`UI_Hud_Text_Height` of the print style the old drawing uses, 16 frame pixels for the game's font), times the frame's scale
   (the interface scale, Auto included), times the element's own Scale setting. The code sets `font-size` on the document's text
   container to that height, and the document sets its line height to it, so a glyph box stands where the old glyph box did.
   The step from one line to the next is the old drawing's (16 for the timers, 10 for the counts, the font's own for the tooltip).
   A tooltip's box is the box `CCToolTip::Update` measured with the game font, and its lines are the lines that function
   wrapped, so a long text breaks where the old tooltip broke it.
-- **Font.** `ui/hud.rcss` names the font once, by the class the host gives each document. In the classic interface style the
+- Font. `ui/hud.rcss` names the font once, by the class the host gives each document. In the classic interface style the
   class is `hud-classic` and the font is `hud-game`: the game's own bitmap font (`GAME.FNT`), loaded as a raster family by
   `UI_Game_Font_Strike` (`code/ui/rml/rmlfontgame.h`), so that the glyphs are those of the old drawing, drawn at the frame's
   scale. In the modern interface style the class is `hud-modern`: the shipped interface face (`hud-sans`, Arimo) in its bold
@@ -174,7 +174,7 @@ All HUD documents size and name their text by one rule.
   and on the same baseline. The face is wider than the bitmap font, which matters only where a box is measured with the bitmap font,
   as the tooltip's is: there the text takes the semi-bold weight at 0.73 of the box height, a little smaller than the other
   texts, and stays inside the box. If the game has no such font file, the modern face is used in both styles.
-- **Readouts.** The credits and the power numbers of the modern build panel follow the modern menus instead of the bitmap
+- Readouts. The credits and the power numbers of the modern build panel follow the modern menus instead of the bitmap
   font: the same face at the menus' text size, 14 frame pixels ([UI_CONSISTENCY.md](UI_CONSISTENCY.md#tokens)), in the
   semi-bold weight (`.readout` in `ui/hudpanel.rcss`). Every digit of the face has one width, and the number starts at a
   fixed place 20 frame pixels from the well's left edge, right of its symbol, so no digit moves while the credits count.
@@ -223,7 +223,7 @@ With the framework on, the build panel document stands where the layout puts the
 (below). The game keeps drawing the whole panel on the sidebar surface as before, and its gadgets keep their places; only what
 the screen shows changes.
 
-- **Drawn by the document:** the frame in the side's colours, the background at the `SidebarOpacity` percent, the strip behind
+- Drawn by the document: the frame in the side's colours, the background at the `SidebarOpacity` percent, the strip behind
   the top row of buttons, the radar's frame, the wells of the readouts and of the power bar, the column behind the tabs, the
   slots of the cameo grid, the top row of buttons (place beacon, sell, power down when the rules set `TogglePowerAllowed=yes`,
   repair, options), the credits and the power readout, the tabs and the shown strip's scroll buttons
@@ -233,12 +233,12 @@ the screen shows changes.
   thin outline in the lightened side colour; a tab that holds a finished item blinks a white outline two frame pixels wide at
   the game's rate; a tab with nothing to build shows its disabled frame. A scroll button of a strip with nothing further to
   scroll to shows its disabled frame; its gadget still takes the click and does nothing.
-- **Readouts:** the credits show the count the game shows (`CreditClass::Current`), so they count up and down at the game's own
+- Readouts: the credits show the count the game shows (`CreditClass::Current`), so they count up and down at the game's own
   pace, and the document changes only when the number does. The power readout shows the power used and the power made. Both
   numbers are the same size and start at the same distance from their symbol ([Text size and font](#text-size-and-font)). While the base uses more power than it makes, the lightning bolt is in two pieces and red, and the
   numbers are red, so the shortage shows by shape as well as colour. The symbols are the pictures `ui/hudglyph-*-large.png`,
   resized to their size on the screen as the icons are. The readouts also carry the status cues ([below](#status-cues)).
-- **Drawn by the game:** the radar, the power bar's pips and the cameos (pictures, names, countdown shading, queue counts, hold
+- Drawn by the game: the radar, the power bar's pips and the cameos (pictures, names, countdown shading, queue counts, hold
   and ready text) stay the game's own drawing. After each frame's drawing the document copies each of these three parts whose
   pixels changed and shows it in a `<surface>` element. The power bar and the cameo grid are parts of the sidebar surface at
   its own resolution, stretched over their boxes ([What a changed picture costs](#what-a-changed-picture-costs)); the radar is
@@ -249,12 +249,12 @@ the screen shows changes.
   pictures of the power bar and the cameo grid leave out the pixels the game drew in the background colour, the well colour
   and the well's line colour, since the document draws the wells and slots under them; a cameo pixel of exactly one of those
   three colours shows the slot behind it. The radar is opaque, as with the framework off.
-- **Clicks:** a click on a button, a tab or a scroll button reaches the document, which queues a `press` intent with the gadget's
+- Clicks: a click on a button, a tab or a scroll button reaches the document, which queues a `press` intent with the gadget's
   id. The game's next input takes it as that gadget's click (`Hud_Press_Button` in `code/hud.h`), so the sidebar's own code runs
   it, with the same sounds and events; a disabled gadget ignores it. The rest of the panel takes no pointer in the document, so
   clicks on the cameo grid and the radar, right clicks included, reach their gadgets as before, and the mouse wheel, the hover
   cursor and the keys work as before.
-- **Scale:** the gadgets stay at their natural size at the panel's moved place. `Hud_Panel_Input_Point` turns a point the shown
+- Scale: the gadgets stay at their natural size at the panel's moved place. `Hud_Panel_Input_Point` turns a point the shown
   panel covers into the point of the laid-out panel under it, for the gadget list, the radar, the button hover and the tooltip
   search; a point of the laid-out panel that the screen does not show becomes one no gadget holds. Tooltips stand left of the
   shown panel.
@@ -395,39 +395,39 @@ With the build panel document up, the game draws the radar at the size of its bo
 map picture stays sharp at any window size and interface scale. With `HudFramework=no`, and in the classic interface style,
 the radar is drawn on the sidebar surface as before, and its pixels are the same as before.
 
-- **What it shows.** The same picture as the radar on the sidebar surface: the terrain colour of each cell, the shroud, a
+- What it shows. The same picture as the radar on the sidebar surface: the terrain colour of each cell, the shroud, a
   blip in its owner's colour for each unit and structure the player may see, the view outline, the radar events and the
   beacons. The number of pixels differs, and the shroud and the outline round the map below. The map is fitted into the box and centred as before, with one cell spread over
   more pixels, and the box has the map's shape ([below](#the-radar-box)); on a large map, where several cells share a pixel of the sidebar picture, each pixel now averages fewer cells.
-- **Line width.** The view outline, the outline round the map picture, the radar event boxes and a unit's blip are as many
+- Line width. The view outline, the outline round the map picture, the radar event boxes and a unit's blip are as many
   pixels wide as one pixel of the frame covers, rounded (`ScreenLine`): 1 at 1280x720 and 1920x1080, 2 at 3840x2160 with the
   interface scale at Auto. They therefore stand as large on the screen as before, without the blur or uneven steps of a
   stretched picture. A structure covers its footprint, as before. The view outline is white, the brightest colour on the
   radar, so it shows by brightness, not by hue. The outline round the map picture is a dim grey here, since the panel's own
   frame stands round the radar; on the sidebar surface it stays white.
-- **Shroud.** A shrouded cell is near black with faint diagonal lines, one every sixth line width, where the sidebar picture
+- Shroud. A shrouded cell is near black with faint diagonal lines, one every sixth line width, where the sidebar picture
   has plain black. A map still under the shroud therefore reads as covered ground, not as an empty well, and the empty well
   (below) has no lines.
-- **Radar events.** An event's box closes in at the same number of frames as before: the rules' `RadarEventSpeed` and
+- Radar events. An event's box closes in at the same number of frames as before: the rules' `RadarEventSpeed` and
   `RadarEventMinRadius` are taken in pixels of the frame and scaled with the picture. A beacon's marker is drawn with each of
   its pixels as a square as wide as the outlines, so it stands as large on the screen as on the sidebar surface.
-- **No radar, opening and closing.** While the radar shows no map, the game draws the well by code on the picture instead of the
+- No radar, opening and closing. While the radar shows no map, the game draws the well by code on the picture instead of the
   radar animation's art ([below](#the-radar-well)).
-- **Names and movies.** The player names and the radar movies are drawn on the sidebar surface as before, and the picture
+- Names and movies. The player names and the radar movies are drawn on the sidebar surface as before, and the picture
   shows them scaled to the box.
-- **Clicks.** A click is first a point of the frame, as before. The radar takes the top left corner of that frame pixel in its
+- Clicks. A click is first a point of the frame, as before. The radar takes the top left corner of that frame pixel in its
   own picture, so a click lands on the cell the frame pixel stands for. It can land one cell away from where the sidebar picture
   takes it, since the two pictures round the map's edges to whole pixels differently. The script `hud-minimap-clicks` clicks
   the same places of the radar with the framework on and off.
-- **Size changes.** When the box changes size (a new window size, interface scale or panel or radar `Scale`), or the
+- Size changes. When the box changes size (a new window size, interface scale or panel or radar `Scale`), or the
   document goes or comes back, the game builds the radar picture again at the start of the next draw and places every blip
   and radar event on it again.
-- **Saved games.** A game saved with one picture loads with the other. The load drops the radar pixels the save listed for
+- Saved games. A game saved with one picture loads with the other. The load drops the radar pixels the save listed for
   redrawing, since the whole radar is redrawn after a load, and places each structure's blip and each radar event on the
   picture the radar now draws. The script `hud-minimap-saveload` saves and loads across the two.
-- **Simulation.** Building the picture again touches only the radar: its picture, its blips and the radar positions the
+- Simulation. Building the picture again touches only the radar: its picture, its blips and the radar positions the
   objects keep for it. It does not set the map's local area again, so no object is locked or looks around from a draw.
-- **Zoom.** The radar has no zoom levels: in both styles the map is fitted into the box (`RadarScale` is set for large maps
+- Zoom. The radar has no zoom levels: in both styles the map is fitted into the box (`RadarScale` is set for large maps
   but nothing reads it). There is nothing to carry over.
 
 In the modern interface style the box itself takes the map's shape ([The radar box](#the-radar-box)), so the fitted picture fills it.
@@ -462,16 +462,16 @@ element's rules in `code/hudelements.cpp`: the vertical rule's `Min` and `Max` a
 layout file's keys (`Y.Min`, `Y.Max`, `X.Min`) when a mod sets `Length=map` ([below](#the-layout-file)). The limits are in
 interface units and follow the panel's scale, so the shape is the same at every HUD size.
 
-- **Shape.** The shape is the size of the radar picture in radar cells, which `RadarClass::Fit_Radar_To_Local` works out for the
+- Shape. The shape is the size of the radar picture in radar cells, which `RadarClass::Fit_Radar_To_Local` works out for the
   local map (`RadarClass::Radar_Shape`). The layout reads it as `HudLayoutInput::MapWidth` and `MapHeight`, so the box changes
   when a map loads or its local area changes, and the build panel, its gadgets and the radar are laid out again at the next
   frame. The natural layout (`Hud_Layout`) and the layout with the player's settings share the shape, so the radar's
   gadget, its clicks, the well, the radar animation and the see-through test of the panel use the same box.
-- **Frame.** The radar's border is the outline of the well at `ScreenLine` pixels; the picture fills the box inside it. The
+- Frame. The radar's border is the outline of the well at `ScreenLine` pixels; the picture fills the box inside it. The
   box's rounding can leave a one pixel gap on one side.
-- **Clicks.** The radar's gadget covers the whole box, so a click anywhere on the picture moves the view or orders the
+- Clicks. The radar's gadget covers the whole box, so a click anywhere on the picture moves the view or orders the
   selection to the cell under it. The script `hud-radar-shape-clicks` clicks the same places of a wide map at two HUD sizes.
-- **Classic style.** The classic sidebar's radar keeps its box, and the picture is fitted and centred in it.
+- Classic style. The classic sidebar's radar keeps its box, and the picture is fitted and centred in it.
 
 The scripts `hud-radar-shape-wide` and `hud-radar-shape-tall` log the box and the picture for a wide and a tall map.
 
@@ -519,42 +519,42 @@ is under Advanced on the Interface page, labelled as experimental; it is off by 
 The keys are those of every element (`OffsetX`, `OffsetY`, `Scale`, `Opacity`, `Visible`; see [Settings](#settings)), and a
 part's keys are written to the settings file only when they differ from the defaults.
 
-- **Place.** A part's offset counts from its place in the panel, so Reset part puts it back in the panel. The panel stays the
+- Place. A part's offset counts from its place in the panel, so Reset part puts it back in the panel. The panel stays the
   group: moving or scaling the panel moves and scales every part, and a part moved on its own keeps its offset from its place in the
   panel. A part's `Scale` multiplies the panel's, held at the panel's top right corner. The panel's `Opacity` and `Visible` apply to
   every part on top of the part's own.
-- **Out of the panel.** A part whose offset is not zero, whose scale is not 100 percent or that is hidden stands on its own. A part
+- Out of the panel. A part whose offset is not zero, whose scale is not 100 percent or that is hidden stands on its own. A part
   that is only faded stays in the panel.
-- **Frames.** The panel draws one frame round each run of neighbouring parts left in it, and each part out of the panel draws a
+- Frames. The panel draws one frame round each run of neighbouring parts left in it, and each part out of the panel draws a
   frame of its own. A part's frame is its strip of the panel: the panel's width, from 6 pixels above the part to 6 below it (to the
   panel's top edge for the buttons and its bottom edge for the build area), moved and scaled with the part. With every part in the
   panel, the one frame is the panel's own box, so the picture is the same as with the switch off. We chose this over giving every
   part a frame and merging the borders of neighbours: frames appear only where the screen shows a gap, and the default picture is
   the old one by construction. All frames come from one list in `hudpanel.rml`, with the same markup and the `ui/hud.rcss` rules
   (`.chrome`) for each; the frame of a part out of the panel takes the part's stacking order, opacity and visibility.
-- **Gaps.** Where a part stood before it was moved, the map shows and takes clicks.
-- **Band selection.** A press on a part or a frame starts no band and gives no order. A band started on the map continues over
+- Gaps. Where a part stood before it was moved, the map shows and takes clicks.
+- Band selection. A press on a part or a frame starts no band and gives no order. A band started on the map continues over
   the pieces and ends where the button is released, as it does over the whole panel: it skips the units under a piece
   (`Hud_Panel_Covered_Rects`) and selects those in a gap, since the map shows there. A hidden panel covers nothing. A right click
   on a piece does nothing, and edge scrolling follows the screen's edge wherever it is, as it does over the classic sidebar. The
   scripts `hud-parts-band` and `hud-panel-band-hidden` test it.
-- **Opacity.** The background of every frame is at the `SidebarOpacity` percent. A part's own `Opacity` fades its frame and what
+- Opacity. The background of every frame is at the `SidebarOpacity` percent. A part's own `Opacity` fades its frame and what
   it shows; a part left in the panel fades only what it shows.
-- **Order.** Parts out of the panel are drawn over the panel's frames, the buttons lowest and the build area highest.
-- **Clicks.** The game keeps its gadgets and the sidebar surface where the panel holds every part (`Hud_Layout`). `Hud_Panel_Place`
+- Order. Parts out of the panel are drawn over the panel's frames, the buttons lowest and the build area highest.
+- Clicks. The game keeps its gadgets and the sidebar surface where the panel holds every part (`Hud_Layout`). `Hud_Panel_Place`
   lists the pieces the screen shows, topmost first: each part out of the panel, then the frames left in it. A point inside a
   piece becomes the point of the laid-out panel under it, and reaches a gadget only inside that part; a frame left in the panel
   never reaches the gadgets of a part out of it, and a point the screen shows no piece at reaches the map. The classic sidebar and
   the panel with the switch off are a single piece, so the same code serves them. Clicks, right clicks, the wheel, the hover cursor
   and the keys therefore work on a moved part as on the panel: the radar moves the view or orders the selection, a right click on
   a cameo holds and cancels, and the tab and command keys work.
-- **Tooltips.** A tooltip of a part stands beside the frame under the pointer, on its left, or on its right when the screen has
+- Tooltips. A tooltip of a part stands beside the frame under the pointer, on its left, or on its right when the screen has
   no room on the left.
-- **Rows.** The cameo grid shows the most rows that fit above the bottom of the screen at the build area's frame, wherever the
+- Rows. The cameo grid shows the most rows that fit above the bottom of the screen at the build area's frame, wherever the
   build area stands.
-- **Mods.** A mod's `hud.ini` may give a part default settings in its section, such as `[radar]` `DefaultOffsetY=564`. They apply
+- Mods. A mod's `hud.ini` may give a part default settings in its section, such as `[radar]` `DefaultOffsetY=564`. They apply
   only while the switch is on; with it off the part stays in the panel.
-- **Classic style.** The classic sidebar stays one element. The Interface page lists the parts there, with the switch on, with the
+- Classic style. The classic sidebar stays one element. The Interface page lists the parts there, with the switch on, with the
   reason "The classic sidebar moves as one element, so these settings do not apply."
 
 The cost, from `hud-panel-perf` uncapped with production running, three alternating runs each, with the radar on its own
@@ -599,17 +599,17 @@ the GPU repeats each channel's top bits, but a frame drawn over a map layer is w
 default settings the screen is the same pixel for pixel as with the framework off; the script `classic-sidebar-shots` takes the
 pictures to compare. At a fractional scale, point sampling leaves pixels of uneven size, as for the modern panel.
 
-- **Map:** at the default settings (no offset, 100 percent size and opacity, shown) the map keeps the classic layout, with the
+- Map: at the default settings (no offset, 100 percent size and opacity, shown) the map keeps the classic layout, with the
   column on the right and the command strip at the bottom outside it. Any other setting of the sidebar or of the command strip
   makes it float: the map takes the whole screen, and the sidebar and the strip stand over it, the strip as wide as before, so
   the map shows right of it. The view is laid out again between frames when either starts or stops floating, so a preview on
   the Interface page moves the map at once. While one floats, a rubber band passes over it as over the modern panel.
-- **Clicks:** a point the shown sidebar covers is taken as the point of the column under it (`Hud_Panel_Input_Point`), so a click
+- Clicks: a point the shown sidebar covers is taken as the point of the column under it (`Hud_Panel_Input_Point`), so a click
   lands on the gadget the screen shows there, with the same sounds and events. A point of the column where the screen no longer
   shows the sidebar reaches the map. With `Visible=no` no part of the sidebar takes a click, and the tab and command keys still work.
-- **Parts:** the radar, the buttons, the tabs, the cameo grid and the power bar are placed by the old code; the layout reports
+- Parts: the radar, the buttons, the tabs, the cameo grid and the power bar are placed by the old code; the layout reports
   their rectangles where the screen shows them inside the sidebar, so `hudlayout` and `panelparts` give where a click lands.
-- **Tooltips:** a sidebar gadget's tooltip is shown at the point of the column, so it moves and scales with the sidebar. The
+- Tooltips: a sidebar gadget's tooltip is shown at the point of the column, so it moves and scales with the sidebar. The
   `tooltip` step logs its box in the column's pixels.
 
 The timers, the messages, the tooltip, the command strip ([below](#the-classic-command-strip)) and the credits
@@ -628,24 +628,24 @@ and sends it as the sidebar's bands are sent ([What a changed picture costs](#wh
 changed, widened as the presenter widens the frame, sampled by point. At the default settings the screen is the same pixel for
 pixel as with the framework off; the script `classic-strip-shots` takes the pictures to compare.
 
-- **Buttons:** the end cap and the command buttons stay gadgets at their natural places in the strip and in the input list, and
+- Buttons: the end cap and the command buttons stay gadgets at their natural places in the strip and in the input list, and
   draw onto the strip's surface (`ShapeButtonClass::Canvas`). `Command_Bar_Buttons` gives each button's box where the screen
   shows it, so `commandbuttons`, `commandbutton` and `hudclick command-<Name>` find it there.
-- **Place:** the layout places the element like any other: its left edge at the screen's, its bottom edge at the screen's, and
+- Place: the layout places the element like any other: its left edge at the screen's, its bottom edge at the screen's, and
   its width the screen's less the sidebar's column. Its size setting holds the bottom left corner. A mod's `[command-bar.Classic]`
   may place it with the axis keys; `Absent=yes` is refused, since the game draws the strip when its document is not up. The map
   changes its size only for the player's settings, so a strip a mod moved leaves its old row empty.
-- **Clicks:** the strip is a second place beside the sidebar's in `Hud_Panel_Input_Point` (`Hud_Strip_Place`). A point the shown
+- Clicks: the strip is a second place beside the sidebar's in `Hud_Panel_Input_Point` (`Hud_Strip_Place`). A point the shown
   strip covers becomes the point of the strip where its gadgets stand, so a click lands on the button the screen shows there,
   with the same sounds and events. A point of the strip's natural place that the screen no longer shows it at reaches the map,
   and the buttons do not take it. Where the sidebar and the strip overlap, the sidebar takes the click, as it is drawn over the
   strip. With `Visible=no` no part of the strip takes a click.
-- **Map:** the shown strip takes clicks away from the map (`Point_Over_Map`). A rubber band skips the units under it
+- Map: the shown strip takes clicks away from the map (`Point_Over_Map`). A rubber band skips the units under it
   (`Hud_Panel_Covered_Rects`) and selects the units where it used to stand, and a band, a left release or a right click that
   starts or ends over it gives no order, as over the sidebar.
-- **Tooltips:** the regions stay where the gadgets stand. The box of a strip button's tooltip is placed at the natural strip, and
+- Tooltips: the regions stay where the gadgets stand. The box of a strip button's tooltip is placed at the natural strip, and
   `Hud_Tooltip_Shown_Rect` moves and scales it with the strip, as the sidebar's tooltips are.
-- **Layers:** the strip's document stands under the timers, the messages and the tooltip, as the old strip was drawn under them,
+- Layers: the strip's document stands under the timers, the messages and the tooltip, as the old strip was drawn under them,
   and under the sidebar's.
 
 The scripts `classic-strip-layout`, `classic-strip-clicks`, `classic-strip-scaled-clicks`, `classic-strip-tooltip`,
@@ -662,20 +662,20 @@ is made again. `CreditClass` still counts the display up and down and plays the 
 bands are sent ([What a changed picture costs](#what-a-changed-picture-costs)). At the default settings the screen is the same
 pixel for pixel as with the framework off; the script `classic-credits-shots` takes the pictures to compare.
 
-- **Place:** the layout places the element like any other: its top left corner at the sidebar's, 168 by 16 frame pixels, at the
+- Place: the layout places the element like any other: its top left corner at the sidebar's, 168 by 16 frame pixels, at the
   sidebar's scale. Its offset, size, opacity and visible settings (`[HudCredits]`) apply in the classic style only. The modern
   build panel shows the credits inside its `readouts` part, and the Interface page lists the element there with the reason. The
   credits' opacity and visibility come on top of the sidebar's, so a faded or hidden sidebar fades or hides them too. A mod's
   `[credits.Classic]` may place the element with the axis keys; `Absent=yes` is refused, since the game draws the credits on the
   sidebar when their document is not up.
-- **Sidebar:** the sidebar's document shows the rows below the readout, so a moved, scaled or hidden readout leaves a gap there
+- Sidebar: the sidebar's document shows the rows below the readout, so a moved, scaled or hidden readout leaves a gap there
   where the map shows. Any setting of the credits other than the defaults makes the map float, as one of the sidebar or the
   command strip does ([the classic sidebar](#the-classic-sidebar)).
-- **Clicks:** the readout has no gadget. A point it covers reaches none (`Hud_Credits_Place`), and nothing under it takes a
+- Clicks: the readout has no gadget. A point it covers reaches none (`Hud_Credits_Place`), and nothing under it takes a
   click or a band; with `Visible=no` it covers nothing. The sidebar's own piece leaves out its top rows, so a click in the
   gap goes to the map (`Point_Over_Map`) and a rubber band over it selects what stands there. A shown readout takes clicks
   away from the map and a rubber band skips the units under it (`Hud_Panel_Covered_Rects`).
-- **Layers:** the credits' document stands over the sidebar's.
+- Layers: the credits' document stands over the sidebar's.
 
 The scripts `classic-credits-layout`, `classic-credits-moved`, `classic-credits-clicks`, `classic-credits-scaled-clicks`,
 `classic-credits-hidden`, `classic-credits-map`, `interface-page-classic-credits` and `hud-mod-classic-credits` test it, and
@@ -891,10 +891,10 @@ The value multiplies each of those elements' own `Scale` after the layout has ap
 `Hud_Panel_Input_Point`, `Panel_Blocks_Point`, the tooltips and the band selection see the shown size through the same layout
 that places the panel's document. The elements are the ones whose table entry has `FollowsHudScale`.
 
-- **Relative to the interface scale.** The layout works in frame pixels, so 150 percent at a frame scale of 1 (1920x1080) and
+- Relative to the interface scale. The layout works in frame pixels, so 150 percent at a frame scale of 1 (1920x1080) and
   at a frame scale of 2 (3840x2160) shows the same layout; the panel is 375 frame pixels wide at 150 percent.
-- **Rows.** The panel shows the most cameo rows that fit above the bottom of the screen at its size (`Hud_Rows`), down to one.
-- **Sampling.** With the pixel art scaling filter (the Graphics page's Scaling filter), a picture the game draws that the panel
+- Rows. The panel shows the most cameo rows that fit above the bottom of the screen at its size (`Hud_Rows`), down to one.
+- Sampling. With the pixel art scaling filter (the Graphics page's Scaling filter), a picture the game draws that the panel
   shows larger by a fraction, such as the cameo grid, the power bar and the credits and power symbols at 125 and 150 percent, is
   made at the next whole multiple of its pixels (`UIRmlSurfaceElementClass::Wanted_Magnification`) and sampled smoothly, as the
   filter does for the frame, so its pixels are of even size and its edges stay sharp. A whole scale, such as 100 and 200 percent
@@ -902,10 +902,10 @@ that places the panel's document. The elements are the ones whose table entry ha
   symbols are resized to their size in window pixels ([Icon sheets](#icon-sheets)), and the chrome's lines are whole pixels
   ([The look of the panels](#the-look-of-the-panels)), so both are sharp at every size. The radar picture is drawn at the size
   of its box in window pixels, so it stays sharp at every size.
-- **Map.** The map takes the whole screen, whatever the size; nothing of it is drawn at a lower resolution.
-- **Modern style only.** The classic sidebar, the classic command strip and the classic credits ignore the value, as does the
+- Map. The map takes the whole screen, whatever the size; nothing of it is drawn at a lower resolution.
+- Modern style only. The classic sidebar, the classic command strip and the classic credits ignore the value, as does the
   layout with no player settings (`HudLayoutInput::PlayerSettings` false), which the code-drawn counts and timers use.
-- **Without the framework.** The value needs `HudFramework=yes`: the old drawing ignores it. The buttons are greyed while the
+- Without the framework. The value needs `HudFramework=yes`: the old drawing ignores it. The buttons are greyed while the
   switch is off. A change is previewed at once, undone by Back and kept by OK. Reset all leaves it as it is.
 
 The script `hud-scale-layout` logs the layout at 100 and 150 percent, and `hud-scale-clicks` the panel's clicks and the band selection.
@@ -941,7 +941,7 @@ The name tag stands 9 dp clear of the element, so it never covers the handle: ab
 the stage's top, or inside an element taller than half the screen. It starts at the element's left edge, or ends at its right
 edge when the element's centre is in the right half of the screen, so it stays on the stage.
 
-- **Press and drag.** A press on a box picks the element and starts a drag. The offsets follow the pointer in whole interface
+- Press and drag. A press on a box picks the element and starts a drag. The offsets follow the pointer in whole interface
   units, at the mock's scale at the menu. An edge or the centre of the element lines up with a line of the screen within 6
   units and with a line of another element within 4: an edge of the screen with the same edge of the element and the screen's
   centre with its centre, and the edges and the centre of every other element on the stage, except those inside the dragged
@@ -949,13 +949,13 @@ edge when the element's centre is in the right half of the screen, so it stays o
   from its own place does not jump onto its neighbour, and an axis the pointer has not moved along does not line up. Either edge of the element meets either
   edge of another, so two elements can line up or meet; a centre meets only a centre. At least 16 units of the element (or all
   of a smaller one) stay on the screen. A part of the build panel is outlined and dragged by its frame, so the frame lines up.
-- **Resize.** The handle stands at the corner away from the edges the element's place is held by, so the timers, held by
+- Resize. The handle stands at the corner away from the edges the element's place is held by, so the timers, held by
   their bottom left corner, have it at the top right. Dragging it changes the element's `Scale` by the share its box grew along
   the axis the pointer moved further, in steps of 5 percent, within the setting's limits; the held edges stay where they are.
-- **Keys.** Tab moves the keyboard from box to box in the order above, and the box that takes it is picked. The arrow keys move
+- Keys. Tab moves the keyboard from box to box in the order above, and the box that takes it is picked. The arrow keys move
   the picked element 1 unit, and 10 with Shift; plus and minus change its size by 5 percent, and 25 with Shift. Keys move
   without lining up.
-- **Small elements.** An element with no size now, such as the timers with none running, is a box of 48 by 14 units held to
+- Small elements. An element with no size now, such as the timers with none running, is a box of 48 by 14 units held to
   the same edge.
 
 The Classic panel art switch (`PanelArt`, [above](#classic-panel-art)) stands in the panel above the selected part, greyed until the
@@ -968,18 +968,18 @@ From the top:
 - a line on how to drag, resize and use the keys;
 - while the `HudFramework` switch is off, a notice that moving and resizing need the document-drawn HUD, with a Turn it on
   button that ticks the switch;
-- **Layout**: a button for each preset, with "In use" under the name of the one in use and a thicker frame, or "Apply". A line
+- Layout: a button for each preset, with "In use" under the name of the one in use and a thicker frame, or "Apply". A line
   under them says "In use:" and the preset, or that the layout is the player's own and in which interface style. In a game, a
   second line says when the chosen interface style takes over (below);
-- **HUD size**: the buttons 100%, 125%, 150% and 200%, each with "In use" or "Apply" under it and a thicker frame on the one in
+- HUD size: the buttons 100%, 125%, 150% and 200%, each with "In use" or "Apply" under it and a thicker frame on the one in
   use, greyed while the document-drawn HUD is off ([HUD size](#hud-size));
-- **Selected part**: the picked element's name, its description (the table's `Description`), the reason its settings do
+- Selected part: the picked element's name, its description (the table's `Description`), the reason its settings do
   nothing when they do nothing, a line with its place in interface units, size and opacity, such as "Left 6, top 654 of
   1280 x 720, size 100%, opacity 100%.", and after a drag that lined up, which line it lined up with. Then its size, opacity
   and shown controls, each only when the element's `Settings` field names it, from the same generated rows the settings file
   keys are made from; then the **Position** fold, closed when the page opens, with the horizontal and vertical position;
   then Reset part and Reset all;
-- **All parts**: the elements whose `Settings` field is not empty, in table order, named by `Label` (an entry without one gets
+- All parts: the elements whose `Settings` field is not empty, in table order, named by `Label` (an entry without one gets
   its `Name` with the dashes turned to spaces). An element whose settings do nothing is dimmer and tagged "locked"; its reason shows only under Selected part.
   The build panel's parts are listed only while the `HudSeparateParts` switch on the page is ticked, under the build panel,
   indented and marked by a bar at their left; unticking it takes them off the list and the stage and picks the build panel if a
@@ -1148,11 +1148,11 @@ and at 1280x720, plus the campaign wins, since every mission is played through i
 
 ## Open questions
 
-- **Cameo size.** The game's cameos are 60x48, so three columns make a panel 250 pixels wide.
+- Cameo size. The game's cameos are 60x48, so three columns make a panel 250 pixels wide.
   `[Video] InterfaceScale=` enlarges the panels with the rest of the frame (2x at 2160 lines), while
   the map keeps the screen's own detail. Whether 1080p wants a 1.5x panel, closer to OpenRA's look,
   is still open.
-- **Radar size.** The radar's map picture is scaled to fit its box and centred in it, so a square
+- Radar size. The radar's map picture is scaled to fit its box and centred in it, so a square
   map leaves dark bars at the sides. Whether the box should follow the map's shape is still open.
-- **Classic art option.** Whether the modern layout should also offer the Yuri's Revenge sidebar
+- Classic art option. Whether the modern layout should also offer the Yuri's Revenge sidebar
   art (SIDEGDI) as its frames, instead of code-drawn ones.

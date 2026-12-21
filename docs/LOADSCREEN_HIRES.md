@@ -37,10 +37,10 @@ python scripts/loadscreen_hires.py --user-dir <OpenYR user folder> --mo-game <Me
 
 It reads each picture and its palette from the game folder's MIX files, enlarges it 4x with Real-ESRGAN through ONNX Runtime, and writes `<user folder>/HiRes/LoadScreens/[<mod>/]<name>.png` and a `manifest.json`. A run skips pictures the manifest lists as made from the same source with the same model; `--force` makes them again. `--only ls800a01 ...` converts the named pictures.
 
-- **Models.** `general-x4v3` is the default; `--quality` selects `x4plus`, which is much slower. The official weights are downloaded from the Real-ESRGAN GitHub release on first use and checked against a pinned SHA-256. Both are BSD-3-Clause. The model is exported to ONNX once, which needs `torch` and `spandrel`; the ONNX files stay in `<user folder>/HiRes/models/` with their SHA-256, which is checked on every run.
-- **Packages.** `numpy`, `pillow`, `pycryptodome` (the MIX index of some archives is encrypted) and `onnxruntime`. `--gpu directml` needs `onnxruntime-directml` instead of `onnxruntime`. The Vulkan build of Real-ESRGAN is not used.
-- **Pictures.** The mission pictures that `MISSIONMD.INI` (or `MISSION.INI`, `MISSIONMO.INI`) names with a palette, and the country pictures of the rules' `[Countries]` list, the stock ones for Yuri's Revenge, plus the observer's.
-- **Tests.** `python -I -m unittest discover -s scripts -p test_loadscreen_hires.py` runs on generated archives and needs no game files or model.
+- Models. `general-x4v3` is the default; `--quality` selects `x4plus`, which is much slower. The official weights are downloaded from the Real-ESRGAN GitHub release on first use and checked against a pinned SHA-256. Both are BSD-3-Clause. The model is exported to ONNX once, which needs `torch` and `spandrel`; the ONNX files stay in `<user folder>/HiRes/models/` with their SHA-256, which is checked on every run.
+- Packages. `numpy`, `pillow`, `pycryptodome` (the MIX index of some archives is encrypted) and `onnxruntime`. `--gpu directml` needs `onnxruntime-directml` instead of `onnxruntime`. The Vulkan build of Real-ESRGAN is not used.
+- Pictures. The mission pictures that `MISSIONMD.INI` (or `MISSION.INI`, `MISSIONMO.INI`) names with a palette, and the country pictures of the rules' `[Countries]` list, the stock ones for Yuri's Revenge, plus the observer's.
+- Tests. `python -I -m unittest discover -s scripts -p test_loadscreen_hires.py` runs on generated archives and needs no game files or model.
 
 The converted pictures are copies of the game's art. Keep them in the user folder; do not commit or share them.
 

@@ -4,9 +4,9 @@ OpenYR is installed by `OpenYR-Setup.exe`, which installs OpenYR only. It does n
 
 `OpenYR.exe` has a window, "OpenYR game files", that shows which game files OpenYR needs and lets the player fix them. It does not need the game to start. The window has two lists and a footer:
 
-1. **Game files.** One row per package (Red Alert 2 base files, Yuri's Revenge files, Music, Campaign movies) with a short description, a Required or Optional tag, and a state: Installed, Missing, or Update available. A missing package has a Copy from source button when a source on this PC has its files. Detect installations looks again.
-2. **Sources found on this PC.** The First Decade, the EA app or Origin, Steam, original discs, and folders the player chose with Browse. Each row names what the source offers and whether its files were verified. Copy missing files copies what the game lacks from that source.
-3. **Footer.** Play OpenYR, and a line that says which required package is missing. Play is unavailable while a required package is missing.
+1. Game files. One row per package (Red Alert 2 base files, Yuri's Revenge files, Music, Campaign movies) with a short description, a Required or Optional tag, and a state: Installed, Missing, or Update available. A missing package has a Copy from source button when a source on this PC has its files. Detect installations looks again.
+2. Sources found on this PC. The First Decade, the EA app or Origin, Steam, original discs, and folders the player chose with Browse. Each row names what the source offers and whether its files were verified. Copy missing files copies what the game lacks from that source.
+3. Footer. Play OpenYR, and a line that says which required package is missing. Play is unavailable while a required package is missing.
 
 Each state has a text label and an icon shape: a circle with a check (installed), a triangle with an exclamation mark (missing), a circle with an up arrow (update available), an open folder outline (a place to look for files). Colour is not used to tell them apart. The window is drawn in the style of the game's menus with the shared paint helper `tools/common/ui_paint.*`, which the setup uses as well. It is scaled to the monitor's dpi, every button can be reached with Tab and pressed with Enter or Space, and Escape closes it.
 

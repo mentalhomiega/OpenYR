@@ -28,15 +28,15 @@ The loader is `0x5D7590`. Its file name string is at `0x830A18`.
 
 The sections and keys the loader reads:
 
-- **Section.** The section name is the class. A section that the file lacks has no modes. The shipped file has no `[Siege]` section, so the lobby cannot select Siege.
-- **Key.** The key is the mode's index, read as a decimal number with `atoi`. The index names the mode everywhere else, including `SessionClass::Config.MPModeIndex` and the `GameMode` key of a launch file.
-- **Value.** The value has five comma-separated fields, which the loader passes to the class constructor in this order:
+- Section. The section name is the class. A section that the file lacks has no modes. The shipped file has no `[Siege]` section, so the lobby cannot select Siege.
+- Key. The key is the mode's index, read as a decimal number with `atoi`. The index names the mode everywhere else, including `SessionClass::Config.MPModeIndex` and the `GameMode` key of a launch file.
+- Value. The value has five comma-separated fields, which the loader passes to the class constructor in this order:
   1. the lobby's display key (`GUI:`), stored at `this+0x20`;
   2. the tooltip key (`STT:`), stored at `this+0x24`;
   3. the overrides file name, stored at `this+0x2C` and opened by the constructor;
   4. the map filter, stored at `this+0x30`;
   5. the random-map flag, stored at `this+0x34` as `AIAllowed`. The loader turns it off only for the text `false`, in any case.
-- **Skipped lines.** The port skips a line unless its first four fields are non-empty (`code/mpmodeparse.cpp`). The loader's own checks cover some of those fields; the exact set was not confirmed field by field.
+- Skipped lines. The port skips a line unless its first four fields are non-empty (`code/mpmodeparse.cpp`). The loader's own checks cover some of those fields; the exact set was not confirmed field by field.
 
 The loader keeps the modes sorted by index. `MPGameModeClass::Get` (`0x5D5F30`) finds a mode by index, and the default mode is the first in that list (`0x5D5E10`), which is Battle in the shipped file.
 
@@ -151,10 +151,10 @@ The lobby's own team defaults are not established. Slot 12 returns 3 when `Allie
 
 ## How a mode reaches gamemd
 
-- **The lobby.** Selecting a mode in the lobby's combo box sets `SessionClass::Config.MPModeIndex` and `MPGameMode` (`0x5E7160`). The map selection sets `Config.ScenarioIndex`.
-- **The player's last choice.** The options file keeps a `GameMode` key per connection type, in sections `[Skirmish]`, `[LAN]` and `[WonlinePref]`. The reader (`0x697F10`) uses the first mode's index as the default. The startup code reads `GameMode` from `[MultiPlayer]` (`0x698413`), looks that index up, and falls back to the first mode when the index is unknown.
-- **Launch files.** gamemd.exe has no reader for launch-file keys. Strings such as `IsSinglePlayer`, `UIMapName`, `HouseAllyOne` and `Multi1` are absent from the binary. The `-SPAWN` path is in the port, and the spawner that writes the file is outside this repository.
-- **The CnCNet client and spawner.** Their source was read through the GitHub web pages, not cloned. The `yrpp-spawner` file `src/Spawner/Spawner.Config.cpp` reads `GameMode` from `[Settings]` into a field named `MPModeIndex`, with no range check. The key and its integer meaning therefore match this port. The client's `WriteSpawnIni` writes `UIGameMode`, a display name, and no `GameMode` line itself. Its per-mode forced options come through `GameMode.ApplySpawnIniCode` from the client's configuration, so a `GameMode` line could still arrive that way; the Yuri's Revenge entries were not in the readable repositories. Alliances come from team ids in `AllianceHolder.WriteInfoToSpawnIni`: a computer house is allied only when its team id is above zero.
+- The lobby. Selecting a mode in the lobby's combo box sets `SessionClass::Config.MPModeIndex` and `MPGameMode` (`0x5E7160`). The map selection sets `Config.ScenarioIndex`.
+- The player's last choice. The options file keeps a `GameMode` key per connection type, in sections `[Skirmish]`, `[LAN]` and `[WonlinePref]`. The reader (`0x697F10`) uses the first mode's index as the default. The startup code reads `GameMode` from `[MultiPlayer]` (`0x698413`), looks that index up, and falls back to the first mode when the index is unknown.
+- Launch files. gamemd.exe has no reader for launch-file keys. Strings such as `IsSinglePlayer`, `UIMapName`, `HouseAllyOne` and `Multi1` are absent from the binary. The `-SPAWN` path is in the port, and the spawner that writes the file is outside this repository.
+- The CnCNet client and spawner. Their source was read through the GitHub web pages, not cloned. The `yrpp-spawner` file `src/Spawner/Spawner.Config.cpp` reads `GameMode` from `[Settings]` into a field named `MPModeIndex`, with no range check. The key and its integer meaning therefore match this port. The client's `WriteSpawnIni` writes `UIGameMode`, a display name, and no `GameMode` line itself. Its per-mode forced options come through `GameMode.ApplySpawnIniCode` from the client's configuration, so a `GameMode` line could still arrive that way; the Yuri's Revenge entries were not in the readable repositories. Alliances come from team ids in `AllianceHolder.WriteInfoToSpawnIni`: a computer house is allied only when its team id is above zero.
 
 ## What the port does
 
