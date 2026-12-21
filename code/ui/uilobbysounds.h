@@ -39,12 +39,6 @@ struct UILobbyEvent
 };
 
 
-/// Whether the sounds play: the mod's [Lobby] Sounds= when it sets one, otherwise whether the player's Lobby alerts is not Off.
-bool UI_Lobby_Sounds_In_Force(void);
-
-/// Whether a mod sets [Lobby] Sounds=, so the player's setting does not decide the sounds.
-bool UI_Lobby_Sounds_Forced(void);
-
 /// What raises an alert. The game sets it to UI_Lobby_Alert_Raise; a harness with no audio leaves it empty and alerts do nothing.
 inline std::function<void(UILobbyEvent const &)> & UI_Lobby_Alert_Handler(void)
 {
@@ -61,16 +55,6 @@ inline void UI_Lobby_Alert(UILobbyEvent const & event)
 	if (UI_Lobby_Alert_Handler()) {
 		UI_Lobby_Alert_Handler()(event);
 	}
-}
-
-/// Raises the alert of another player's action in the player's own room (the autotest steps use this).
-inline void UI_Lobby_Cue(UILobbyCue cue)
-{
-	UILobbyEvent event;
-	event.Cue = cue;
-	event.Host = true;
-	event.Mentioned = true;
-	UI_Lobby_Alert(event);
 }
 
 /// The name of a cue as the log and the mod keys say it: join, leave, message, start or ready.

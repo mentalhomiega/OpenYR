@@ -46,33 +46,6 @@ RingBuffer16::RingBuffer16(Rect rect, int capacity_width, int capacity_height, u
 }
 
 
-/// <summary>
-/// Copies the buffer out to rect of a surface, laid out as it is displayed rather than as it is stored.
-/// </summary>
-void RingBuffer16::Copy_To(Surface *surface, Rect rect)
-{
-	unsigned short *surfbuffptr = (unsigned short *)(surface->Lock(Point2D(rect.X, rect.Y)));
-
-	unsigned short *pixptr = BufferStart + SurfaceOffset;
-
-	int steps = (surface->Stride() / RING_BUFFER_BPP) - rect.Width;
-
-	if (surfbuffptr != NULL) {
-		for (int i = 0; i < rect.Height; ++i) {
-			for (int j = 0; j < rect.Width; ++j) {
-				*surfbuffptr = *pixptr;
-				++surfbuffptr;
-				++pixptr;
-				pixptr = Wrap_Overflow(pixptr);
-			}
-			surfbuffptr += steps;
-			pixptr = Wrap_Overflow(pixptr + BufferWidth - rect.Width);
-		}
-	}
-	surface->Unlock();
-}
-
-
 void RingBuffer16::Release_Surface(void)
 {
 	delete SurfacePtr;

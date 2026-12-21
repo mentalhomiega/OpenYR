@@ -67,8 +67,6 @@ class ShieldClass
 		void Limbo(void);
 
 		ShieldTypeClass const * Type(void) const {return(Shield_Type(TypeIndex));}
-		int Type_Index(void) const {return(TypeIndex);}
-		int Strength_Left(void) const {return(Strength);}
 
 		// Whether the shield is up: it has strength left and, for a Powered shield, its object has power.
 		bool Is_Active(void) const {return(TypeIndex >= 0 && Strength > 0 && IsOnline);}

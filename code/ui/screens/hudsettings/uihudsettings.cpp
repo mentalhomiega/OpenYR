@@ -149,14 +149,6 @@ UIHudBoxType const * Box_Of(UIHudLayoutType const & layout, int id)
 	return(nullptr);
 }
 
-
-void Refresh_Single(UISettingRow & row)
-{
-	std::vector<UISettingRow> rows(1, row);
-	UI_Setting_Rows_Refresh(rows, [](SettingCondition) { return(true); });
-	row = rows[0];
-}
-
 }
 
 

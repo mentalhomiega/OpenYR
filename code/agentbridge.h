@@ -25,8 +25,6 @@ class TriggerTypeClass;
 // text is that switch, whether or not the name is usable.
 bool AgentBridge_Parse_Option(char const * option);
 
-bool AgentBridge_Active(void);
-
 // True when the logic coverage mode (docs/PLAYTEST.md) keeps this house's objects from taking unforced damage. It is
 // false in every game without the bridge, and in a bridge game that never asked for the mode.
 bool AgentBridge_Protects(HouseClass const * house);

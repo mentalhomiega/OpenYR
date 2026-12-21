@@ -482,20 +482,6 @@ Point2D Hud_Panel_Input_Point(Point2D const & point)
 }
 
 
-std::vector<Rect> Hud_Panel_Covered_Rects(void)
-{
-	std::vector<Rect> rects;
-	for (HudPanelPlace const & place : {Hud_Credits_Place(), Hud_Panel_Place(), Hud_Strip_Place()}) {
-		for (HudPanelPiece const & piece : place.Pieces) {
-			if (piece.Area.Is_Valid()) {
-				rects.push_back(piece.Area);
-			}
-		}
-	}
-	return(rects);
-}
-
-
 Rect Hud_Panel_Shown_Rect(Rect const & laid)
 {
 	HudPanelPlace const place = Hud_Panel_Place();

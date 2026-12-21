@@ -64,18 +64,6 @@ LobbyAlertGateClass Gate;
 }
 
 
-bool UI_Lobby_Sounds_In_Force(void)
-{
-	return(DeploymentConfig.LobbySounds.value_or(Options.LobbyAlerts != (int)LobbyAlertMode::OFF));
-}
-
-
-bool UI_Lobby_Sounds_Forced(void)
-{
-	return(DeploymentConfig.LobbySounds.has_value());
-}
-
-
 char const * UI_Lobby_Cue_Name(UILobbyCue cue)
 {
 	static char const * const names[] = {"join", "leave", "message", "start", "ready"};

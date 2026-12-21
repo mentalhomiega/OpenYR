@@ -28,8 +28,6 @@ class RingBuffer16
 		void Set_Scroll(int position) { ScrollOffset = position; }
 		int Get_Scroll_Delta(int position) const { return(ScrollOffset - position); }
 
-		void Copy_To(Surface * surface, Rect rect);
-
 		// Fills size entries from dst, which must not run past the end of the buffer.
 		void Set(unsigned short * dst, int size, unsigned short value);
 

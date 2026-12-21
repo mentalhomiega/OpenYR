@@ -572,12 +572,6 @@ Observation Build_Observation(bool full_triggers, int grid)
 }
 
 
-std::string Order_Result(bool queued)
-{
-	return(queued ? "ok" : "refused");
-}
-
-
 std::string Do_Action(Action const & action)
 {
 	if (Over) {
@@ -874,12 +868,6 @@ bool AgentBridge_Parse_Option(char const * option)
 bool AgentBridge_Protects(HouseClass const * house)
 {
 	return(Enabled && CoverageOn && Coverage.Invulnerable && house != NULL && house == PlayerPtr);
-}
-
-
-bool AgentBridge_Active(void)
-{
-	return(Enabled);
 }
 
 

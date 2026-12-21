@@ -536,7 +536,7 @@ part's keys are written to the settings file only when they differ from the defa
 - Gaps. Where a part stood before it was moved, the map shows and takes clicks.
 - Band selection. A press on a part or a frame starts no band and gives no order. A band started on the map continues over
   the pieces and ends where the button is released, as it does over the whole panel: it skips the units under a piece
-  (`Hud_Panel_Covered_Rects`) and selects those in a gap, since the map shows there. A hidden panel covers nothing. A right click
+  (`Under_Opaque_Panel`) and selects those in a gap, since the map shows there. A hidden panel covers nothing. A right click
   on a piece does nothing, and edge scrolling follows the screen's edge wherever it is, as it does over the classic sidebar. The
   scripts `hud-parts-band` and `hud-panel-band-hidden` test it.
 - Opacity. The background of every frame is at the `SidebarOpacity` percent. A part's own `Opacity` fades its frame and what
@@ -642,7 +642,7 @@ pixel as with the framework off; the script `classic-strip-shots` takes the pict
   and the buttons do not take it. Where the sidebar and the strip overlap, the sidebar takes the click, as it is drawn over the
   strip. With `Visible=no` no part of the strip takes a click.
 - Map: the shown strip takes clicks away from the map (`Point_Over_Map`). A rubber band skips the units under it
-  (`Hud_Panel_Covered_Rects`) and selects the units where it used to stand, and a band, a left release or a right click that
+  (`Under_Opaque_Panel`) and selects the units where it used to stand, and a band, a left release or a right click that
   starts or ends over it gives no order, as over the sidebar.
 - Tooltips: the regions stay where the gadgets stand. The box of a strip button's tooltip is placed at the natural strip, and
   `Hud_Tooltip_Shown_Rect` moves and scales it with the strip, as the sidebar's tooltips are.
@@ -675,7 +675,7 @@ pixel for pixel as with the framework off; the script `classic-credits-shots` ta
 - Clicks: the readout has no gadget. A point it covers reaches none (`Hud_Credits_Place`), and nothing under it takes a
   click or a band; with `Visible=no` it covers nothing. The sidebar's own piece leaves out its top rows, so a click in the
   gap goes to the map (`Point_Over_Map`) and a rubber band over it selects what stands there. A shown readout takes clicks
-  away from the map and a rubber band skips the units under it (`Hud_Panel_Covered_Rects`).
+  away from the map and a rubber band skips the units under it (`Under_Opaque_Panel`).
 - Layers: the credits' document stands over the sidebar's.
 
 The scripts `classic-credits-layout`, `classic-credits-moved`, `classic-credits-clicks`, `classic-credits-scaled-clicks`,

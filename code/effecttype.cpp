@@ -388,21 +388,9 @@ bool EffectTypeClass::Is_In_Group(std::vector<int> const & groups) const
 }
 
 
-int Effect_Type_Count(void)
-{
-	return(EffectTypes.Count());
-}
-
-
 EffectTypeClass const * Effect_Type(int index)
 {
 	return(EffectTypes.Get(index));
-}
-
-
-bool Effect_Types_Exist(void)
-{
-	return(EffectTypes.Count() > 0);
 }
 
 

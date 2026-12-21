@@ -152,11 +152,6 @@ HudPanelPlace Hud_Credits_Place(void);
 // screen does not show it at becomes one no gadget holds.
 Point2D Hud_Panel_Input_Point(Point2D const & point);
 
-// The screen rectangles where the build panel's, the sidebar's, the credits' or the command strip's pieces stand: what the map does not
-// show, and what takes a click instead of the map. None while the panel or strip is hidden. A part moved out of the panel
-// leaves no rectangle where it stood.
-std::vector<Rect> Hud_Panel_Covered_Rects(void);
-
 // A rectangle of the laid-out panel, such as a gadget's, where the screen shows it.
 Rect Hud_Panel_Shown_Rect(Rect const & laid);
 

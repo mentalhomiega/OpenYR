@@ -68,7 +68,6 @@ struct LaserTrailMount
 };
 
 
-int Laser_Trail_Type_Count(void);
 LaserTrailTypeClass const * Laser_Trail_Type(int index);
 
 // Read laser trail type names as their numbers. A name [LaserTrailTypes] does not list is left out.

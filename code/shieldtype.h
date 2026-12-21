@@ -215,13 +215,8 @@ class ShieldTypeClass
 };
 
 
-// The number of shield types known, and the type with a number, or null for -1 or a number out of range.
-int Shield_Type_Count(void);
+// The shield type with a number, or null for -1 or a number out of range.
 ShieldTypeClass const * Shield_Type(int index);
-
-// The number of the shield type with the name, ignoring case, adding a new type with default keys when none has it.
-// Returns -1 for an empty name or "none".
-int Find_Or_Add_Shield_Type(char const * name);
 
 // Reads a shield type name as its number, -1 for "none", or returns fallback when the key is absent or empty.
 int Get_Shield_Type(CCINIClass const & ini, char const * section, char const * entry, int fallback);

@@ -282,21 +282,9 @@ void ShieldTypeClass::Serialize(SaveStreamClass & stream)
 }
 
 
-int Shield_Type_Count(void)
-{
-	return(ShieldTypes.Count());
-}
-
-
 ShieldTypeClass const * Shield_Type(int index)
 {
 	return(ShieldTypes.Get(index));
-}
-
-
-int Find_Or_Add_Shield_Type(char const * name)
-{
-	return(ShieldTypes.Find_Or_Add(name));
 }
 
 

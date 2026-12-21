@@ -174,7 +174,6 @@ bool Debug_Console_Typing(void);
 void Debug_Console_Type(int character);
 void Debug_Console_Backspace(void);
 void Debug_Console_End_Typing(void);
-std::string const & Debug_Console_Search(void);
 
 // Gives the console a window event while it has the keys. True when it used the event.
 bool Debug_Console_Take(struct WindowEvent const & event);

@@ -195,12 +195,6 @@ void Debug_Console_End_Typing(void)
 }
 
 
-std::string const & Debug_Console_Search(void)
-{
-	return(Search);
-}
-
-
 void Debug_Console_Say(std::string const & text)
 {
 	Note = text;

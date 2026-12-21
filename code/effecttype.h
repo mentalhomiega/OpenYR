@@ -309,10 +309,7 @@ struct EffectSuppressRules
 };
 
 
-int Effect_Type_Count(void);
 EffectTypeClass const * Effect_Type(int index);
-// Whether any effect type is known, so that the effect upkeep has work to do.
-bool Effect_Types_Exist(void);
 
 // Read effect type names as numbers, adding a type for a name [AttachEffectTypes] does not list, as Phobos does.
 std::vector<int> Get_Effect_Type_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback);

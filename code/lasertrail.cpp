@@ -69,12 +69,6 @@ void LaserTrailTypeClass::Serialize(SaveStreamClass & stream)
 }
 
 
-int Laser_Trail_Type_Count(void)
-{
-	return(LaserTrailTypes.Count());
-}
-
-
 LaserTrailTypeClass const * Laser_Trail_Type(int index)
 {
 	return(LaserTrailTypes.Get(index));

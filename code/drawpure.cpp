@@ -302,12 +302,6 @@ void Compare(void)
 }
 
 
-bool DrawPure_Check_Is_On(void)
-{
-	return(Active_Interval() > 0);
-}
-
-
 void DrawPure_Set_Check(int interval)
 {
 	if (Interval > 0 && interval <= 0) {
