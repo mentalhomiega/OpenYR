@@ -26,7 +26,7 @@ An object whose first slot is empty is unarmed for targeting:
 
 ## What fills the slot at runtime
 
-An elite object fires its [`Elite`](/keys/elite/) weapon from this slot. A structure first checks its installed upgrades, and the first upgrade with a weapon in this slot replaces it. [The elite weapon](/systems/veterancy/#the-elite-weapon) covers both rules. These substitutions also decide whether the object counts as armed.
+An elite object fires its [`ElitePrimary`](/keys/eliteprimary/) weapon from this slot, when its type names one. A structure first checks its installed upgrades, and the first upgrade with a weapon in this slot replaces it. [The elite weapons](/systems/veterancy/#the-elite-weapons) covers both rules. These substitutions also decide whether the object counts as armed.
 
 :::danger[This assignment can change weapon numbering]
 A weapon missing from the rules [`[Weapons]` list](/formats/rules-registries/) is numbered when a key such as this one first names it. Adding, removing or renaming an unlisted weapon here therefore shifts the weapon numbers stored in [Do Explosion At](/mapping/actions/taction-do-explosion/) trigger actions. List the weapon in `[Weapons]` to fix its number.

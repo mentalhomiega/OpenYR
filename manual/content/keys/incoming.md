@@ -9,7 +9,7 @@ when_omitted:
 
 When an infantryman's firing animation reaches its launch point, the target's cell is warned that a threat is coming if the infantryman's weapon is slow. The warning is raised even when the shot is called off at that point.
 
-The weapon tested is always the infantry type's [`Primary`](/keys/primary/) weapon, or its [`Elite`](/keys/elite/) weapon once the infantryman is elite, whichever weapon it fires. It counts as slow when its speed is strictly below this value. The stock rules use `10`. At `0` no weapon is slow enough, so infantry fire never raises the warning.
+The weapon tested is always the infantry type's [`Primary`](/keys/primary/) weapon, or its [`ElitePrimary`](/keys/eliteprimary/) weapon once the infantryman is elite, whichever weapon it fires. It counts as slow when its speed is strictly below this value. The stock rules use `10`. At `0` no weapon is slow enough, so infantry fire never raises the warning.
 
 Only infantry fire reads this setting. Aircraft fire also warns the target's cell, but does not check this value.
 

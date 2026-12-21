@@ -15,7 +15,7 @@ Secondary=MyMachineGun
 
 An object fires its second weapon only where a rule picks it: for example against aircraft when its projectile is `AA=yes`, or when the first weapon's warhead has `0%` [`Verses`](/keys/verses/) against the target's armor. [Which weapon the score assumes](/systems/target-selection/#which-weapon-the-score-assumes) lists the rules.
 
-An elite object keeps this weapon: only the first slot switches to [`Elite`](/keys/elite/). A structure fitted with an upgrade that has a second weapon of its own uses the upgrade's weapon in this slot instead.
+An elite object fires its [`EliteSecondary`](/keys/elitesecondary/) weapon from this slot instead, when its type names one. A structure fitted with an upgrade that has a second weapon of its own uses the upgrade's weapon in this slot instead.
 
 A sonic weapon in this slot takes some of its settings from the weapon in the first slot, as [`IsSonic`](/keys/issonic/) describes.
 

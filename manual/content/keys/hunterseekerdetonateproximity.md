@@ -11,7 +11,7 @@ A [hunter seeker](/systems/superweapons/#hunter-seeker) detonates on the first f
 
 Detonation is tested before the dive. A value at or above [`HunterSeekerDescendProximity`](/keys/hunterseekerdescendproximity/) therefore detonates the drone before it reaches the dive range, so it never dives.
 
-Detonation uses the drone's Primary weapon, or its [`Elite`](/keys/elite/) weapon once the drone is elite. The weapon's [`Damage`](/keys/damage/#scope-weapontype) is applied three times through its warhead:
+Detonation uses the drone's Primary weapon, or its [`ElitePrimary`](/keys/eliteprimary/) weapon once the drone is elite. The weapon's [`Damage`](/keys/damage/#scope-weapontype) is applied three times through its warhead:
 
 - the target takes it, credited to the drone;
 - the drone takes it, credited to no one;

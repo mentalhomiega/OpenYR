@@ -66,11 +66,11 @@ A later file that lists an existing side replaces that side's country list, so r
 
 ## Theaters
 
-`[Theaters]` is read once, as the game starts, and only from `RULES.INI` and from `FIRESTRM.INI`. `FIRESTRM.INI` counts whenever it is installed, even when Firestorm is not enabled; [Game data](/using/game-data/) covers what makes it count as installed. A map, the language rules files and the multiplayer rules files cannot add a theater. Saves record each theater by its position in the list, so the list has to stay the same from one game to the next.
+`[Theaters]` is read once, as the game starts, and only from `RULESMD.INI`, including a mod's additions to it, and from the expansion rules file when a deployment names one with [`RulesExpansion`](/formats/opents-ini/#the-files-it-reads). The expansion file counts whenever it is found, even when Firestorm is not enabled. A map, the language rules files and the multiplayer rules files cannot add a theater. Saves record each theater by its position in the list, so the list has to stay the same from one game to the next.
 
-When neither file registers a theater, the game uses the six theaters Yuri's Revenge shipped: `TEMPERATE`, `SNOW`, `URBAN`, `DESERT`, `NEWURBAN` and `LUNAR`, in that order. Unmodified rules files get this list. A `[Theaters]` list that registers at least one theater replaces those two completely: it may drop `SNOW`, reorder the pair, or replace both, so a list that means to keep them has to name them.
+When neither file registers a theater, the game uses the six theaters Yuri's Revenge shipped: `TEMPERATE`, `SNOW`, `URBAN`, `DESERT`, `NEWURBAN` and `LUNAR`, in that order. Unmodified rules files get this list. A `[Theaters]` list that registers at least one theater replaces those six completely: it may drop or reorder any of them, so a list that means to keep one has to name it.
 
-A listed built-in theater starts from that theater's original settings, and its section in the rules overrides them. Naming a theater again, later in the list or in `FIRESTRM.INI`, reuses the one already registered.
+A listed built-in theater starts from that theater's original settings, and its section in the rules overrides them. Naming a theater again, later in the list or in the expansion rules, reuses the one already registered.
 
 ## Types named by other keys
 
@@ -78,7 +78,7 @@ Projectiles have no registration section. A projectile is created the first time
 
 `[WeaponTypes]`, the Ares name for the weapon list, registers weapons the same way as `[Weapons]`, and a file may use both.
 
-A weapon that neither list names is created like a projectile, the first time one of these keys names it: [`Primary=`](/keys/primary/), [`Secondary=`](/keys/secondary/), [`Elite=`](/keys/elite/), [`WeaponType=`](/keys/weapontype/), [`DropPodWeapon=`](/keys/droppodweapon/), [`DeathWeapon=`](/keys/deathweapon/), `OccupyWeapon=`, `AirburstWeapon=` or `ShrapnelWeapon=`.
+A weapon that neither list names is created like a projectile, the first time one of these keys names it: [`Primary=`](/keys/primary/), [`Secondary=`](/keys/secondary/), [`ElitePrimary=`](/keys/eliteprimary/), [`EliteSecondary=`](/keys/elitesecondary/), [`WeaponType=`](/keys/weapontype/), [`DropPodWeapon=`](/keys/droppodweapon/), [`DeathWeapon=`](/keys/deathweapon/), `OccupyWeapon=`, `AirburstWeapon=` or `ShrapnelWeapon=`.
 
 ### When a created type is read
 
