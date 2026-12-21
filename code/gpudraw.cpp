@@ -1572,6 +1572,10 @@ static void Apply_Mask_Shape(GpuMaskOp const & op, EmissivePlane & plane)
 	unsigned char const * pixels = blit.InAtlas ? &_Atlas.Bytes[blit.Pixels] : &_List.PixelArena[blit.Pixels];
 	for (int r = 0; r < blit.Height; r++) {
 		int const y = blit.Y + r;
+		// A row without a value already holds what a zero strength writes.
+		if (op.Value == 0 && !Emissive_Row_Lit(plane, y)) {
+			continue;
+		}
 		int z = blit.ZFirst;
 		if (blit.ZDenominator != 0) {
 			z += blit.ZWrap * ((blit.ZFraction + r * blit.ZDenominator) / blit.ZNumerator);
