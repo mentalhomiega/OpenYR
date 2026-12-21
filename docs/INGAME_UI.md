@@ -56,7 +56,7 @@ A `ui` folder without `T4` shows the power button's icon on it.
 
 ## How it is built
 
-The engine draws the screen in two layers already. The tactical map is drawn into the composite
+The engine draws the screen in two layers. The tactical map is drawn into the composite
 surface, and while the map is zoomed the presenter draws the map underneath the composite at the
 window's own resolution, with the map's part of the composite keyed out. The modern interface uses
 the same arrangement whether or not the map is zoomed:
@@ -1153,7 +1153,3 @@ and at 1280x720, plus the campaign wins, since every mission is played through i
   `[Video] InterfaceScale=` enlarges the panels with the rest of the frame (2x at 2160 lines), while
   the map keeps the screen's own detail. Whether 1080p wants a 1.5x panel, closer to OpenRA's look,
   is still open.
-- Radar size. The radar's map picture is scaled to fit its box and centred in it, so a square
-  map leaves dark bars at the sides. Whether the box should follow the map's shape is still open.
-- Classic art option. Whether the modern layout should also offer the Yuri's Revenge sidebar
-  art (SIDEGDI) as its frames, instead of code-drawn ones.

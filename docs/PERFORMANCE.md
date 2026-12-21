@@ -789,7 +789,9 @@ The pictures are the same: the map digests (`drawdigest 2`) of 3,500 draws of ET
 
 ### What is left in a present
 
-After the changes the present of ETOTAL spends about half its time in bgfx and Direct3D: a pass makes about 400 draw calls for its voxel blits, one for each blit, and each sets its own textures and uniforms. Several body blits could share a draw, since each layer already carries its own depth slice; the blit's own values (`u_blit`) would have to become per-layer rows in `code/shaders/mapdraw/vs_voxelscene.sc` and `fs_voxelscene.sc`. A shadow blit takes a stencil value of its own so that it darkens a pixel once, so shadows can share a draw only where their rectangles do not touch. We did not start this.
+This is how the present stood before voxel blits shared draw calls (`GpuVoxelBatching`,
+[Shared draws for voxel blits](GPU_DIRECT_VOXELS.md#shared-draws-for-voxel-blits-done)).
+After the six changes the present of ETOTAL spent about half its time in bgfx and Direct3D: a pass made about 400 draw calls for its voxel blits, one for each blit, and each sets its own textures and uniforms. A shadow blit takes a stencil value of its own so that it darkens a pixel once, so shadows can share a draw only where their rectangles do not touch.
 
 Smaller costs that remain (2026-12-04): ordering the blits (`Gpu_Blit_Order`, about 4% of the present) and the vertices of the blit quads (about 630 KB written and copied a pass, a quad for every blit including the voxel blits that draw none). [PERF_REWORKS.md](PERF_REWORKS.md) has the current split of a frame.
 
@@ -884,7 +886,7 @@ A map-wide scan (a hunt order) visits every object on the ground. In the late-ga
 
 ## Document-drawn HUD
 
-`HudFramework=yes` keeps one RmlUi document on screen for the whole match (docs/INGAME_UI.md). Two phases time its cost: `frame.ui` is `UIShell.Tick`, which holds the HUD data update and RmlUi's two update passes, and `present.ui` is `UIShell.Render_Overlay` inside a present. The counter `hud changes` counts the interface passes after which the document showed a changed value, and `ui upload bytes` and `ui uploads` count the bytes and the texture creations and updates the documents sent to the GPU.
+`HudFramework=yes` keeps one RmlUi document on screen for the whole match ([INGAME_UI.md](INGAME_UI.md#document-drawn-hud-trial)). Two phases time its cost: `frame.ui` is `UIShell.Tick`, which holds the HUD data update and RmlUi's two update passes, and `present.ui` is `UIShell.Render_Overlay` inside a present. The counter `hud changes` counts the interface passes after which the document showed a changed value, and `ui upload bytes` and `ui uploads` count the bytes and the texture creations and updates the documents sent to the GPU.
 
 Measured on the superweapon timers (two ready weapons and a mission timer) in a skirmish, at 1920x1080 and 3840x2160, three alternating runs of each setting, with no other game running. Medians:
 
@@ -1097,7 +1099,7 @@ again, about 165,000 cells sorted by distance, which took 42 to 55 ms about twic
 worst 1% of frames on FCAPSULE fell from 45.5 to 14.4 ms. The slow frames that are left spend their time in the loop
 of `Collect_Cell_Hits` over those cells.
 
-### Where the headline frame goes now
+### The headline frame after the first changes
 
 Samples of the main thread on ETOTAL with `GpuVoxels=no` before the two changes put 47% of a frame in the logic, 30%
 in the draw without the present, 17% in the present and 6% between the timed parts. Open on 2026-12-13:

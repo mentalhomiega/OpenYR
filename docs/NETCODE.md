@@ -364,15 +364,15 @@ Measured with `scripts/run_netsync_many.ps1` (LAN) and a pair of copies through 
 Measured with scripts/run_netsync_many.ps1: 2 people and 14 computer players ran 6671 common ticks in sync, 9 people 6381 ticks in sync, and 16 people with one leaving at 50 s kept the other 15 in sync to tick 1900.
 ## Stall analysis
 
-We read the two tester logs from `tester-inbox\files\mp-host-1014` and `mp-thunder-1014`. Both are from build `9737a743`, which predates the master fix. That build started at 30 fps and sent no timing event, so both copies ran with look-ahead 6 and send period 2 for the whole match. The order-delay lines show delays of 6 and 7 frames.
+We read the host's and the guest's logs of a two-player test match. Both are from build `9737a743`, which predates the master fix. That build started at 30 fps and sent no timing event, so both copies ran with look-ahead 6 and send period 2 for the whole match. The order-delay lines show delays of 6 and 7 frames.
 
-**What a stall line shows.** A `Network report` line carries the longest wait the copy spent in `Wait_For_Players` for another copy's frame, in the 128 frames since its last report. The host's report at frame 134 gives 783 ms, and thunder's gives 416 ms. A dialog that opens while the game waits counts toward that wait.
+**What a stall line shows.** A `Network report` line carries the longest wait the copy spent in `Wait_For_Players` for another copy's frame, in the 128 frames since its last report. The host's report at frame 134 gives 783 ms, and the guest's gives 416 ms. A dialog that opens while the game waits counts toward that wait.
 
-**The host's frame gaps are its own dialogs.** The host's gap of 637 ms between frames 118 and 119 contains a load of `gameopt.rml`, which the log reports as "opened over 3090 passes in 1109 ms". Its gap of 875 ms between frames 164 and 165 ends as `display.rml` opens. Thunder kept its frames at about 30 ms during those gaps, so it waited for the host's frame data. The `Demand loading` lines in both logs do not fall inside the stall windows.
+**The host's frame gaps are its own dialogs.** The host's gap of 637 ms between frames 118 and 119 contains a load of `gameopt.rml`, which the log reports as "opened over 3090 passes in 1109 ms". Its gap of 875 ms between frames 164 and 165 ends as `display.rml` opens. The guest kept its frames at about 30 ms during those gaps, so it waited for the host's frame data. The `Demand loading` lines in both logs do not fall inside the stall windows.
 
-**Two of thunder's gaps have no local cause.** Thunder's gaps of 754 ms (frame 124 to 125) and 936 ms (frame 170 to 171) have no dialog or load line in its log. The host ran about 190 ms per frame over frames 123 to 125, so both copies were waiting on each other's send-period packets within a 200 ms horizon. The logs do not record packets, retransmissions or their timing, so we cannot say why the packets were late.
+**Two of the guest's gaps have no local cause.** The guest's gaps of 754 ms (frame 124 to 125) and 936 ms (frame 170 to 171) have no dialog or load line in its log. The host ran about 190 ms per frame over frames 123 to 125, so both copies were waiting on each other's send-period packets within a 200 ms horizon. The logs do not record packets, retransmissions or their timing, so we cannot say why the packets were late.
 
-**Would the change remove them?** Only partly, and we have not measured it on a real link. The new policy at speed 0 with an 83 ms round trip starts at 60 frames (1 s, through a tunnel) and drops to 30 frames (500 ms at 60 fps) at frame 256. The old look-ahead was 6 frames (200 ms at 30 fps). A copy's pause shorter than its look-ahead no longer stalls the other copy. A longer pause stalls the other copy only for the excess. On that estimate the host's 637 ms and 875 ms pauses would stall thunder for about 140 ms and 375 ms, where the old look-ahead would have given about 440 ms and 675 ms. These figures come from the horizon arithmetic. The loopback runs below contain no pause, so they do not test this case. With ±30 ms of jitter, the longest report wait fell from 50 ms to 0 ms, but the jitter is not the real link's, and one run each does not establish it.
+**Would the change remove them?** Only partly, and we have not measured it on a real link. The new policy at speed 0 with an 83 ms round trip starts at 60 frames (1 s, through a tunnel) and drops to 30 frames (500 ms at 60 fps) at frame 256. The old look-ahead was 6 frames (200 ms at 30 fps). A copy's pause shorter than its look-ahead no longer stalls the other copy. A longer pause stalls the other copy only for the excess. On that estimate the host's 637 ms and 875 ms pauses would stall the guest for about 140 ms and 375 ms, where the old look-ahead would have given about 440 ms and 675 ms. These figures come from the horizon arithmetic. The loopback runs below contain no pause, so they do not test this case. With ±30 ms of jitter, the longest report wait fell from 50 ms to 0 ms, but the jitter is not the real link's, and one run each does not establish it.
 
 ## Measurements
 
@@ -540,7 +540,8 @@ timing and network-report events.
 
 ## Proposal: adaptive policy, order delay that follows measured ping
 
-This is a plan. Nothing here is implemented.
+This is a plan for the adaptive policy, and none of it is built. [Measured look-ahead](#measured-look-ahead) takes
+the look-ahead from the measured round trip under gamemd timing only.
 
 The aim is an order delay close to one-way time plus one send period plus a margin for jitter,
 with the same frame model and values that every machine agrees on.
@@ -608,7 +609,7 @@ with the same frame model and values that every machine agrees on.
 - Start look-ahead on the precalculated path. gamemd sends a precalculated timing event at frame 0. `PrecalcMaxAhead` is set on the ping-unknown path, and inside a latency branch of the chat sink. We did not find the assignment for a normal start, so we use the speed table.
 - Latency stage. gamemd's stage 2 applies when the start ping is above 1000 ms, and the lobby's latency event can change it. Neither is ported. The stage is 1.
 - Process-time guard. gamemd computes the frame rate's process term only when `DAT_00afa400 & 0xffff` is above 4. Otherwise the decompile leaves the frame rate unset. We did not resolve what gamemd uses in that case.
-- Packet timing in the tester logs. The 754 ms and 936 ms gaps on thunder, and the host's ~190 ms frames around frame 124, have no recorded cause. A log of packet arrival times would show whether they are losses, retransmissions or a late send.
+- Packet timing in the tester logs. The 754 ms and 936 ms gaps on the guest, and the host's ~190 ms frames around frame 124, have no recorded cause. A log of packet arrival times would show whether they are losses, retransmissions or a late send.
 - Fall of the look-ahead. gamemd applies a fall on execution. We stage it, and the staged horizon is shorter than gamemd's during the drain. Whether an immediate fall is safe on a real link is untested.
 - The lobby's policy on each machine. The built-in lobby writes `TimingPolicy` from each machine's own `[CnCNet]` setting when the host chose nothing. Two machines with different settings start with different look-aheads (2/6 against 10/60), so a guest could pass the host's orders before they arrive. The default setting is the same on every machine, so this needs an edited `RA2MD.INI`. Sending the host's policy in the start message would close it.
 - Start estimate. `StartRoundTrip` takes each guest's leg to the tunnel to equal the host's. A guest's own tunnel ping would need a new room message.

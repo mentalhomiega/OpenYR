@@ -542,7 +542,7 @@ What we built:
 ### Stage 5 (done)
 
 **State.** Built and committed on branch `gpu-direct-voxels`. Direct parts keep the direct route while the emissive mask
-is on (`HDRHighlights=Enhanced` with an HDR display, or `Bloom`), which this PC's default settings turn on, and write
+is on (`HDRHighlights=Enhanced` with an HDR display, or `Bloom`), which the default settings of our test PC turn on, and write
 their highlight strengths into the mask; turreted vehicles get highlights. Stage 4 (below) came next.
 
 We built the alternative the design names for the mask, not the RG8 scene attachment: the mask target gets its own
