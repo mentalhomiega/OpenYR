@@ -43,7 +43,7 @@ related:
     id: TACTION_TOGGLE_TRAIN_CARGO
 ---
 
-A crate is an overlay. Any OverlayType with [`Crate=yes`](/keys/crate/) is collected as a crate. Crates the engine places itself always use the overlay type named by [`WoodCrateImg`](/keys/woodcrateimg/). In a campaign, `WoodCrateImg`, [`CrateImg`](/keys/crateimg/) and [`WaterCrateImg`](/keys/watercrateimg/) also decide which result a crate gives.
+A crate is an overlay. Any OverlayType with [`Crate=yes`](/keys/crate/) is collected as a crate. Crates the engine places itself use the overlay type named by [`WoodCrateImg`](/keys/woodcrateimg/), or by [`WaterCrateImg`](/keys/watercrateimg/) for a random crate on water. In a campaign, `WoodCrateImg`, [`CrateImg`](/keys/crateimg/) and [`WaterCrateImg`](/keys/watercrateimg/) also decide which result a crate gives.
 
 Outside a campaign, the engine places random crates, draws each crate's result from weighted shares, and replaces crates as they expire or are collected. A campaign does none of this: its crates come only from the map, from destroyed vehicles and from destroyed structures.
 
@@ -67,27 +67,16 @@ A drawn crate takes no tracking slot, so it never expires. It stays on the map u
 
 ### Where a random crate can land
 
-Placing a random crate makes up to 1000 attempts. Each attempt draws a random cell anywhere on the map, including the border outside the playable area, then goes through these steps:
+Placing a random crate makes up to 1000 attempts. Each attempt goes through these steps:
 
-1. If the cell lies outside the playable area, the attempt fails and the next attempt draws a new cell.
-2. If the cell holds an overlay, the engine draws a fresh random cell, then takes a nearby cell that is unoccupied, lies in the playable area and can be crossed by tracked vehicles. It repeats this until the cell has no overlay or has one that allows a crate. The new cell is not near the rejected one.
-3. The engine creates the `WoodCrateImg` overlay on that cell. It never places `CrateImg`.
-4. The crate appears only if the cell passes **all of** these tests, in this order:
+1. Draw a random cell anywhere on the map, and take a cell near it that a tracked vehicle can use, or one a ship can use when the drawn cell is water.
+2. If that cell lies outside the playable area or already holds an overlay, the attempt fails and the next one draws again.
+3. Create the crate overlay: the one [`WaterCrateImg`](/keys/watercrateimg/) names on water, and the one `WoodCrateImg` names elsewhere. A random crate never uses `CrateImg`.
 
-   - the cell is flat or has one of the four standard ramps;
-   - it holds no infantry, vehicle, building, landed aircraft, or terrain object such as a tree;
-   - it has no wall;
-   - tracked vehicles can cross its land type;
-   - the overlay already in the cell, if there is one, does not set [`Overrides=yes`](/keys/overrides/).
-
-In step 2, an overlay allows a crate only when its type sets [`BuildableOver=yes`](/keys/buildableover/), it is not a wall, and the cell's land type is passable to the `Foot` or the `Float` speed type. Any other overlay forces a redraw, including Tiberium, veins, walls, bridges and an existing crate. A crate placed on such a cell replaces the overlay, unless the overlay also sets `Overrides=yes`, in which case step 4 rejects the cell.
-
-The wall test in step 4 never fails, because step 2 always moves away from a wall.
+The crate then appears only on flat ground or one of the four standard ramps, and only when nothing stands in the cell and it is clear for a tracked vehicle, or for a ship in the case of a water crate.
 
 :::caution[A rejected cell still uses up a crate]
-If the cell fails a step 4 test, no crate appears, but the placement still counts as a success. The tracking slot and lifetime timer start as usual, so the match has one crate fewer until that timer expires and a replacement is placed elsewhere.
-
-Random crates never land on water for this reason: tracked vehicles cannot cross water, so a crate placed there is rejected. A crate drawn into the map on water stays, because drawn crates skip these tests.
+If no crate appears at step 3, the placement still counts as a success. The tracking slot and lifetime timer start as usual, so the match has one crate fewer until that timer expires and a replacement is placed elsewhere.
 :::
 
 ### How long a crate lasts
@@ -156,10 +145,10 @@ Each value is a comma list of `Share,Anim,Naval,Data`. The animation can be `<no
 
 ```ini title="rules.ini"
 [Powerups]
-Money=55,MONEY,2000     ; share 55, plays the MONEY animation, pays at least 2000 credits
-Armor=33,ARMOR,2        ; share 33, plays ARMOR, halves incoming damage inside the radius
-Explosion=38,<none>,500 ; share 38, no animation, 500 raw damage per blast
-Veteran=15,VETERAN,1    ; share 15, plays VETERAN, one promotion step per object
+Money=55,MONEY,yes,2000     ; share 55, plays the MONEY animation, pays at least 2000 credits
+Armor=33,ARMOR,yes,2        ; share 33, plays ARMOR, halves incoming damage inside the radius
+Explosion=38,<none>,no,500  ; share 38, no animation, 500 raw damage per blast
+Veteran=15,VETERAN,yes,1    ; share 15, plays VETERAN, one promotion step per object
 ```
 
 :::caution[List every result you want to keep]
@@ -184,7 +173,7 @@ In a campaign, a crate drawn into the map, or a money crate left by a [destroyed
 A campaign crate that is collected is not replaced. A `Squad` result becomes money, as described under [results without effect](#settings-and-results-without-effect).
 
 :::caution[Give SilverCrate its own overlay type]
-When `WoodCrateImg` and `CrateImg` name the same overlay type, step 2 always overrides step 1, so every crate gives the `WoodCrate` result and `SilverCrate` never applies. The shipped rules name `CRATE` for both, and `CRATE` is the only overlay type with `Crate=yes`. To use `SilverCrate`, add a second OverlayType with `Crate=yes`, name it in `CrateImg` only, and draw it into the map.
+When `WoodCrateImg` and `CrateImg` name the same overlay type, step 2 always overrides step 1, so every crate gives the `WoodCrate` result and `SilverCrate` never applies. The shipped rules name `CRATE` for both. To use `SilverCrate`, add a second OverlayType with `Crate=yes`, name it in `CrateImg` only, and draw it into the map.
 :::
 
 ### Outside a campaign
