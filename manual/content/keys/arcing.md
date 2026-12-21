@@ -26,6 +26,4 @@ Two limits still apply to an arcing weapon:
 
 **Clearance.** A projectile with no `ROT` flies on through walls, structures and the ground while its firer is known, unless it is [`SubjectToWalls=yes`](/keys/subjecttowalls/) or [`SubjectToCliffs=yes`](/keys/subjecttocliffs/) and meets a wall or cliff those settings stop it at. Once its firer is forgotten, crossing a cell less than 150 leptons above the ground detonates it on any wall or structure in that cell, except a structure of the firer's house or its allies. [Ballistic flight](/systems/projectile-flight/#ballistic-flight) gives the full rules.
 
-A [`High=yes`](/keys/high/#scope-overlaytype) overlay sets off any projectile that crosses its cell less than 100 leptons above the ground, unless the projectile is itself [`High=yes`](/keys/high/#scope-bullettype).
-
 **Scatter.** Pairing the setting with [`Inaccurate=yes`](/keys/inaccurate/) makes the shot scatter: the aim point is moved by up to [`BallisticScatter`](/keys/ballisticscatter/) before the arc is worked out. Neither setting scatters a shot on its own. A flak shell with [`FlakScatter=yes`](/keys/flakscatter/) scatters by its own rule.

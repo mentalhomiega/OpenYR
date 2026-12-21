@@ -127,12 +127,12 @@ A [lepton](/glossary/#lepton) is the engine's distance unit, and a cell is 256 l
 
 ### The cells in reach
 
-The cell sweep collects everything standing in the cells around the blast: structures, vehicles, infantry, landed aircraft and trees. It covers every cell whose offset from the blast's cell, counting the longer of its two axis offsets plus half the shorter one rounded down, is no more than `CellSpread` rounded up. At `CellSpread=0` the sweep covers only the blast's cell, and up to `1` it covers that cell and the eight around it. The sweep never covers cells more than 11 away.
+The cell sweep collects everything standing in the cells around the blast: structures, vehicles, infantry, landed aircraft and trees. It covers every cell whose offset from the blast's cell, counting the longer of its two axis offsets plus half the shorter one rounded down, is no more than `CellSpread` rounded up. At `CellSpread=0` the sweep covers only the blast's cell, and up to `1` it covers that cell and the eight around it. A `CellSpread` above `11` extends the sweep past 11 cells by the same rule.
 
 Each object is measured as follows:
 
 - A vehicle, infantryman, landed aircraft or tree is measured in a straight line, in three dimensions, from the blast to its center.
-- A structure is collected once for every one of its cells the sweep covers, and each of those is a separate hit. Each is measured from the center of that cell, at ground level. In the blast's own cell, a structure counts as a direct hit, at distance zero, unless the blast goes off more than two terrain levels (208 leptons) above that cell's ground. A large structure caught by a wide blast therefore loses strength several times over.
+- A structure is collected once for every one of its cells the sweep covers, and each of those is a separate hit. Each is measured from the center of that cell, at ground level. In the blast's own cell, a structure counts as a direct hit, at distance zero, unless the blast goes off more than two terrain levels (208 leptons) above that cell's ground. A large structure caught by a wide blast therefore loses strength several times over, unless [`CellSpread.MaxAffect`](/keys/cellspread.maxaffect/) limits the hits.
 
 The cell sweep leaves out two kinds of candidate:
 
@@ -172,16 +172,16 @@ A pinpoint blast, one with `CellSpread` of `0.5` or less, that lands within 85 l
 
 ## What the target loses
 
-Every candidate receives the same raw figure and then reduces it separately, so two objects in the same explosion can lose very different amounts. The steps run in this order:
+Every candidate receives the same raw figure and then reduces it separately, so two objects in the same explosion can lose very different amounts. A [shield](/systems/shields/) takes its share of an unforced hit first, and a [`RelativeDamage=yes`](/keys/relativedamage/) warhead replaces the figure for a vehicle, infantryman, aircraft or structure with a share of its strength. The steps run in this order:
 
-1. **Prone infantry.** An infantryman lying down keeps only the warhead's [`ProneDamage`](/keys/pronedamage/) fraction of the figure, rounded down to a whole point but never below one point.
+1. **Prone infantry.** An infantryman lying down keeps only the warhead's [`ProneDamage`](/keys/pronedamage/) fraction of the figure, rounded down to a whole point but never below one point. A deployed infantryman takes the [`Damage.Deployed`](/keys/damage.deployed/) share in the same way.
 2. **Web.** A [`Webby=yes`](/keys/webby/) warhead entangles any infantryman whose type is not [`IsWebImmune=yes`](/keys/iswebimmune/). The figure becomes zero, so the hit does nothing else.
-3. **Armor multipliers.** The figure is divided by the owning country's armor multiplier for the object's kind and by the object's crate armor multiplier, then rounded down. The country multiplier is [`ArmorInfantryMult`](/keys/armorinfantrymult/), [`ArmorUnitsMult`](/keys/armorunitsmult/), [`ArmorAircraftMult`](/keys/armoraircraftmult/), [`ArmorBuildingsMult`](/keys/armorbuildingsmult/) or [`ArmorDefensesMult`](/keys/armordefensesmult/), and a kind outside those five has none. The crate multiplier stays `1` until an armor crate raises it. Neither the country's nor the difficulty's `Armor=` takes part.
+3. **Armor multipliers.** The figure is divided by the owning country's armor multiplier for the object's kind, by the object's crate armor multiplier and by the armor multiplier of any [attached effect](/systems/attach-effects/), then rounded down. The country multiplier is [`ArmorInfantryMult`](/keys/armorinfantrymult/), [`ArmorUnitsMult`](/keys/armorunitsmult/), [`ArmorAircraftMult`](/keys/armoraircraftmult/), [`ArmorBuildingsMult`](/keys/armorbuildingsmult/) or [`ArmorDefensesMult`](/keys/armordefensesmult/), and a kind outside those five has none. The crate multiplier stays `1` until an armor crate raises it. Neither the country's nor the difficulty's `Armor=` takes part.
 4. **Veteran armor.** An object with the `STRONGER` [ability](/systems/veterancy/#abilities) divides the figure again by [`VeteranArmor`](/keys/veteranarmor/), rounded down.
 5. **Minimum of one.** If steps 3 and 4 left less than one point, the figure becomes one point. This includes a hit of zero to begin with, except a [`Webby=yes`](/keys/webby/) hit, which stays at zero.
 6. **Type immunity.** An object whose type is [`TypeImmune=yes`](/keys/typeimmune/) takes no damage from a credited attacker of the same type owned by the same house.
 7. **Iron Curtain.** An object under the [Iron Curtain](/systems/superweapons/#iron-curtain) takes no damage.
-8. **Allies and enemies.** An [`AffectsAllies=no`](/keys/affectsallies/) warhead does nothing to an object whose owner is an ally of the credited attacker's house, the attacker's own house included. An [`AffectsEnemies=no`](/keys/affectsenemies/) warhead does nothing to an object whose owner is not an ally of that house. Forced damage is not exempt from either.
+8. **Allies and enemies.** An [`AffectsAllies=no`](/keys/affectsallies/) warhead does nothing to an object whose owner is an ally of the credited attacker's house. For the attacker's own house, [`AffectsOwner`](/keys/affectsowner/) decides instead, and it takes the `AffectsAllies` value when unset. An [`AffectsEnemies=no`](/keys/affectsenemies/) warhead does nothing to an object whose owner is not an ally of that house. Forced damage is not exempt from either.
 9. **Madness.** A [`Psychedelic=yes`](/keys/psychedelic/) warhead does no damage. Instead it drives a vehicle, infantryman or aircraft berzerk, unless the object's owner is an ally of the credited attacker's house or its type is [`ImmuneToPsionics=yes`](/keys/immunetopsionics/). The madness lasts as many frames as the hit's damage after the warhead's `Verses` entry for the object's armor and the thinning with distance from the blast, and a new hit restarts the count. An object that was not yet berzerk leaves its team, drops its target and starts hunting. [Berzerk objects](/systems/target-selection/#berzerk-objects) describes what it does then.
 10. **Object immunity.** An object whose type is [`Immune=yes`](/keys/immune/#scope-aircrafttype) takes no damage. Neither does an object already at zero strength. A [`PsychicDamage=yes`](/keys/psychicdamage/) warhead does nothing to an [`ImmuneToPsionicWeapons=yes`](/keys/immunetopsionicweapons/) type, and a [`Poison=yes`](/keys/poison/) warhead nothing to an [`ImmuneToPoison=yes`](/keys/immunetopoison/) type.
 11. **Distance.** The figure thins with the target's distance from the blast, as [the next section](#how-distance-thins-the-damage) explains.
@@ -215,6 +215,7 @@ The damage does not thin at all when `PercentAtMax=1`, the default, or when the 
 
 A weapon with a negative [`Damage=`](/keys/damage/#scope-weapontype) heals. A healing figure skips every reduction above: the prone fraction, the armor multipliers, veteran armor, type immunity, the Iron Curtain, distance thinning, the armor table and `MaxDamage`. The target regains the whole figure, up to its type's maximum strength, if it meets **all of:**
 
+- the warhead is not turned away by the allies and enemies check of step 8 or by an immunity to it;
 - it is less than 8 leptons from the blast, a thirty-second of a cell, so a healing shot repairs only what it hits and nothing beside it;
 - it is not `Immune=yes`;
 - it still has strength left, so nothing destroyed is revived.
@@ -248,9 +249,9 @@ A blast acts on the overlays in reach while its cell sweep runs, before any obje
 
 After it damages objects, the blast acts on the ground in the order below.
 
-1. [`Rocker=yes`](/keys/rocker/) rocks every object drawn as a voxel in the seven-by-seven block of cells around the blast, when the raw figure is above 30. No setting changes that threshold.
+1. [`Rocker=yes`](/keys/rocker/) rocks every object drawn as a voxel in the seven-by-seven block of cells around the blast, when the raw figure is above 30. No setting changes that threshold. A warhead with `CellSpread=0` rocks only what stands in the blast's own cell, and only when an object fired it.
 2. A bridge span at the blast's cell may be damaged, when [`DestroyableBridges=yes`](/keys/destroyablebridges/) and the warhead is `Wall=yes`. [`BridgeStrength`](/keys/bridgestrength/) sets the chance.
-3. An [`Explodes=yes`](/keys/explodes/#scope-overlaytype) overlay in the blast's cell is removed and explodes for [`AmmoCrateDamage`](/keys/ammocratedamage/), whatever the warhead.
+3. An [`Explodes=yes`](/keys/explodes/#scope-overlaytype) overlay in the blast's cell is removed and explodes for [`AmmoCrateDamage`](/keys/ammocratedamage/), whatever the warhead. A positive [`OverlayExplodeThreshold`](/keys/overlayexplodethreshold/) spares it from a blast whose raw figure is not above it.
 4. The ground may be cratered when the raw figure is above [`DeformThreshhold`](/keys/deformthreshhold/). [`Deform`](/keys/deform/) sets the chance.
 5. A destroyable cliff at the blast's cell may collapse, with a chance of [`CollapseChance`](/keys/collapsechance/), whatever the warhead.
 6. The warhead's [`Particle`](/keys/particle/) system releases one particle at the blast.
@@ -258,7 +259,7 @@ After it damages objects, the blast acts on the ground in the order below.
 
 The explosion animation and the lighting flash are not blast effects. [`AnimList`](/keys/animlist/), the [`SplashList`](/keys/splashlist/) animation that [`Conventional=yes`](/keys/conventional/) uses over water, and the [`Bright=yes`](/keys/bright/#scope-warheadtype) flash are chosen by whatever raised the blast. Whether they appear therefore depends on what caused the explosion as well as on the warhead.
 
-A projectile that detonates shakes the screen when its warhead sets a shake range. The view moves sideways by a random number of pixels from [`ShakeXlo`](/keys/shakexlo/) to [`ShakeXhi`](/keys/shakexhi/), and vertically by one from [`ShakeYlo`](/keys/shakeylo/) to [`ShakeYhi`](/keys/shakeyhi/); a range of `0` to `0` leaves that direction alone. Every second frame the view swings to the other side and the shake shrinks by one pixel, so a 5-pixel shake settles after about ten frames. The shake happens wherever the projectile lands, even out of view, and only blasts raised by projectiles shake the screen.
+A projectile that detonates shakes the screen when its warhead sets a shake range. The view moves sideways by a random number of pixels from [`ShakeXlo`](/keys/shakexlo/) to [`ShakeXhi`](/keys/shakexhi/), and vertically by one from [`ShakeYlo`](/keys/shakeylo/) to [`ShakeYhi`](/keys/shakeyhi/); a range of `0` to `0` leaves that direction alone. Every second frame the view swings to the other side and the shake shrinks by one pixel, so a 5-pixel shake settles after about ten frames. The shake happens wherever the projectile lands, even out of view, and only blasts raised by projectiles shake the screen. The player's [`ScreenShake`](/keys/screenshake/) setting can turn the movement off.
 
 Three more warhead settings act on the damaged object. Each is described on the page that covers its effect:
 
@@ -270,6 +271,6 @@ Three more warhead settings act on the damaged object. Each is described on the 
 
 A wide-area blast raises an ordinary blast in every cell of a square block. The center cell's blast carries the full raw figure. Every other cell's blast carries the figure scaled by that cell's distance from the center, so the figure rises toward the rim instead of falling.
 
-No landing shot raises a wide-area blast. One death does: the extra blast a destroyed harvester adds for the Tiberium it carries, under [`TiberiumExplosive=yes`](/keys/tiberiumexplosive/#scope-global-rules), unless the harvester truce or the scenario's `HarvesterImmune` flag is on.
+No landing shot raises a wide-area blast. One death does: the extra blast a destroyed harvester adds for the Tiberium it carries, under [`TiberiumExplosive=yes`](/keys/tiberiumexplosive/#scope-global-rules), unless the harvester truce or the scenario's `HarvesterImmune` flag is on. Under [Ares rules](/systems/armor-types/) that death raises an ordinary blast of [`TiberiumExplosiveWarhead`](/keys/tiberiumexplosivewarhead/) instead.
 
 A nuclear detonation has a fallback route to a wide-area blast for when its explosion animation cannot be created. [`AtomDamage`](/keys/atomdamage/) explains why that route is never taken.

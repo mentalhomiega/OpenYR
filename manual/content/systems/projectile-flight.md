@@ -85,7 +85,7 @@ related:
 
 A projectile carries figures from the weapon that fired it. The weapon supplies the damage, the warhead, the launch speed, and the object credited with any kill. The projectile type decides how the shot travels, what ends its flight, and how many blasts it delivers.
 
-[`ROT`](/keys/rot/#scope-bullettype) chooses between two flight models. A projectile with `ROT` above zero is steered: the missile autopilot turns it toward its target each frame and lifts it over the ground in the way. A projectile with `ROT=0` is ballistic: it follows the arc it was launched along and falls under gravity. Most settings on this page affect only one of the two models.
+[`ROT`](/keys/rot/#scope-bullettype) chooses between two flight models. A projectile with `ROT` above zero is steered: the missile autopilot turns it toward its target each frame and lifts it over the ground in the way. A projectile with `ROT=0` is ballistic: it follows the arc it was launched along and falls under gravity. Most settings on this page affect only one of the two models. A [`Vertical=yes`](/keys/vertical/) projectile follows neither: it flies straight along its launch direction, without gravity or steering.
 
 [Firing geometry and beam weapons](/systems/firing-geometry/) covers where a shot appears and what is drawn alongside it. This page covers the shot itself, from the velocity it leaves with to the last blast it delivers.
 
@@ -115,7 +115,7 @@ A projectile in flight occupies no cell. Nothing collides with it, and nothing t
 
 Five things are fixed at launch: the aim point, the direction, the pitch, the speed, and, on a steered or `Ranged=yes` projectile, the fuse.
 
-The firer aims at its current target's position. When that target is a moving vehicle, the firer aims ahead of it, at where the vehicle will be when a shot at the speed of the firer's primary weapon arrives. On a projectile that is both [`Inaccurate=yes`](/keys/inaccurate/) and [`Arcing=yes`](/keys/arcing/), that aim point is then moved in a random direction by between half and all of [`BallisticScatter`](/keys/ballisticscatter/). The pitch and speed below are worked out for the moved point.
+The firer aims at its current target's position. When that target is a moving vehicle, the firer aims ahead of it, at where the vehicle will be when a shot at the speed of the firer's primary weapon arrives. On a projectile that is both [`Inaccurate=yes`](/keys/inaccurate/) and [`Arcing=yes`](/keys/arcing/), that aim point is then moved in a random direction by between half and all of [`BallisticScatter`](/keys/ballisticscatter/), or between the type's [`BallisticScatter.Min`](/keys/ballisticscatter.min/) and [`BallisticScatter.Max`](/keys/ballisticscatter.max/). A visible [`FlakScatter=yes`](/keys/flakscatter/) shell instead scatters in proportion to the distance to its target. The pitch and speed below are worked out for the moved point.
 
 A steered projectile or a [`Dropping=yes`](/keys/dropping/) projectile leaves along the firer's gun heading, whichever way the target lies. Every other projectile leaves pointed at the aim point. The gun heading depends on the firer:
 
@@ -130,13 +130,13 @@ A lepton is the engine's distance unit. A cell is 256 leptons across and a terra
 The pitch comes from the first of these rules that applies:
 
 1. An [`Arcing=yes`](/keys/arcing/) projectile gets a ballistic arc to the aim point. The high arc is used when the weapon is [`Lobber=yes`](/keys/lobber/), or when the target stands higher above the firer than it is away horizontally. Otherwise the flat arc is used. An aim point higher than the firing point always gets a pitch of 45 degrees, whichever arc is used. The arc solver never refuses such a point, but the range check still reports a target that no arc reaches as out of range. At or below the firing point, the weapon does not fire when no arc at the launch speed reaches the aim point.
-2. A [`Voxel=yes`](/keys/voxel/) projectile leaves pointing straight up.
+2. A [`Voxel=yes`](/keys/voxel/) projectile leaves level, or pointing straight down when it is also [`Vertical=yes`](/keys/vertical/).
 3. Any other projectile leaves almost level, about 1.4 degrees up, unless the aim point is more than 200 leptons above or below the weapon's mounting. Then it is pitched at the aim point, with the height difference reduced by 20 leptons first.
    - When that happens and the firer's target is a structure, the aim height becomes 200 leptons for each point of the structure's [`Height`](/keys/height/#scope-buildingtype). That height is counted from the map's zero height, not from the ground the structure stands on.
 
 A ballistic projectile does not use the weapon's [`Speed=`](/keys/speed/#scope-weapontype). It leaves at a speed worked out from gravity and the horizontal distance from the weapon's mounting to the target at the moment it is fired: the speed that carries a 45-degree shot 1.2 times that distance. That speed is then capped at half the distance to the aim point. An arcing shot's arc is worked out at the capped speed. The firer's range test still uses a speed worked out from the weapon's [`Range=`](/keys/range/).
 
-A steered projectile leaves at 1 lepton a frame, whatever the distance, and works up to the weapon's `Speed=` in flight, as [steered flight](#steered-flight) describes.
+A steered or `Vertical=yes` projectile leaves at 1 lepton a frame, whatever the distance, and works up to the weapon's `Speed=` in flight, as [steered flight](#steered-flight) describes. A firer with [`RadialFireSegments`](/keys/radialfiresegments/) sends its shots out in a fan instead of along the heading above, and its vertical projectiles leave at full speed.
 
 A steered projectile and a [`Ranged=yes`](/keys/ranged/) projectile use a fuse. The fuse is set on the target's position at the moment of launch, not on the predicted aim point. It stays shut for the projectile's [`Arm`](/keys/arm/) delay, except that a shot at an aircraft is armed at once. The `Arm` page covers when the fuse trips.
 
@@ -163,7 +163,7 @@ Each turn runs these steps in order:
 3. On every frame of the game clock that is a multiple of the trail delay, a [`Trailer`](/keys/trailer/) puff is left at the position the projectile is about to leave. The delay is [`SpawnDelay`](/keys/spawndelay/#scope-bullettype), 3 unless the art sets it, or the longer delay a [`Scalable=yes`](/keys/scalable/) type has been given.
 4. One of the two flight models moves the projectile, and may mark it to detonate.
 5. The projectile takes up its new position. If it now stands in a raised [firestorm wall](/systems/laser-fences/#projectiles) that does not let it through, the wall consumes it and the turn ends.
-6. A projectile not already marked goes through three standing tests: a tall overlay in its cell, depth below the ground, and the anti-aircraft proximity test. [What ends a flight](#what-ends-a-flight) lists them.
+6. A projectile not already marked goes through the standing tests: cliffs, walls and solid buildings for a type subject to them, depth below the ground, and the anti-aircraft proximity test. [What ends a flight](#what-ends-a-flight) lists them.
 7. A steered or `Ranged=yes` projectile checks its fuse.
 8. A projectile that is not marked, and whose fuse has not tripped, keeps flying. A [`Degenerates=yes`](/keys/degenerates/) projectile then loses 1 point of damage, down to a floor of 5. Any other projectile detonates and is removed.
 
@@ -229,7 +229,13 @@ An obstacle is a structure or a wall in the cell, and it counts only while the p
 
 Walls have no exemptions, so a wall stops a shot that has forgotten its firer whoever owns the wall. Only three overlays count as walls in this test: the ones at positions 2, 26 and 243 of the `[OverlayTypes]` list, counting from 0. The stock list puts `GAWALL`, `NAWALL` and `GAFWLL` there.
 
-Another overlay marked [`High=yes`](/keys/high/#scope-overlaytype) stops a shot only through the tall-overlay test in [What ends a flight](#what-ends-a-flight). That test applies to both flight models and exempts a projectile marked [`High=yes`](/keys/high/#scope-bullettype). A `High=yes` projectile gets no exemption from the wall test above. The stock sandbag wall, `GASAND`, sets [`Wall=yes`](/keys/wall/) but not `High=yes`, so neither test stops a shot passing over it.
+Three projectile settings stop a shot of either flight model, whether or not its firer is remembered:
+
+- [`SubjectToCliffs=yes`](/keys/subjecttocliffs/) stops it at a cliff;
+- [`SubjectToWalls=yes`](/keys/subjecttowalls/) stops it at any wall short of its target's cell;
+- [`SubjectToBuildings=yes`](/keys/subjecttobuildings/) stops it at a building that is solid at its height.
+
+The [`High=`](/keys/high/) keys have no effect on a shot.
 
 Four more checks can end a ballistic flight after the move, in this order. A check that ends the flight skips the ones after it.
 
@@ -266,12 +272,15 @@ This table gathers every way a flight ends, in the order a turn tests them. The 
 | It left the playfield | Ballistic | Nowhere. It is removed without a blast |
 | It is moving slower than 10 leptons a frame and lies within 10 leptons of the ground | Ballistic | Where it lies |
 | It stands in a raised [firestorm wall](/systems/laser-fences/#projectiles) that does not let it through | Both | Nowhere. The wall consumes it without a blast |
-| A [`High=yes`](/keys/high/#scope-overlaytype) overlay stands in its cell, the projectile is less than 100 leptons above the ground, and it is not [`High=yes`](/keys/high/#scope-bullettype) itself | Both | Where it stands |
+| A cliff, wall or solid building stops a type that is [`SubjectToCliffs`](/keys/subjecttocliffs/), [`SubjectToWalls`](/keys/subjecttowalls/) or [`SubjectToBuildings`](/keys/subjecttobuildings/) | Both | Where it stands |
 | It is four terrain levels (416 leptons) or more below ground level, or it is a [`FlakScatter=yes`](/keys/flakscatter/) projectile below both the ground and its target's center | Both | On the ground above it |
-| It is [`AA=yes`](/keys/aa/) and within 128 leptons of the aircraft, or the airborne jumpjet infantry, it is chasing | Both | Where it stands |
+| It is [`AA=yes`](/keys/aa/) and within 128 leptons of the aircraft or other airborne object it is chasing | Both | Where it stands |
+| It has flown its weapon's [`ProjectileRange`](/keys/projectilerange/) | `Ranged=yes` | Where it stands |
 | Its fuse tripped | Steered or `Ranged=yes`, but never a `Dropping=yes` projectile | Where it stands. A trip within 64 leptons of the fuse point moves it onto the target, as described below |
 
 ## Where the blast lands
+
+A `Vertical=yes` projectile also ends its flight when it meets the ground, crosses a bridge deck or climbs above [`DetonationAltitude`](/keys/detonationaltitude/).
 
 The blast does not always go off where the projectile stood. Up to three moves pull it onto the target, applied in this order. None of them applies once the projectile has lost its target.
 
@@ -283,22 +292,22 @@ The blast does not always go off where the projectile stood. Up to three moves p
 
 Between the second move and the third, a projectile that is not steered, not [`Arcing=yes`](/keys/arcing/), and not [`Airburst=yes`](/keys/airburst/) or [`Inaccurate=yes`](/keys/inaccurate/) blasts at its fuse point, the target's position at launch. A test that forces the blast where the projectile stands, such as the cliff, wall, below-ground or anti-aircraft test, keeps it there. [`Splits=yes`](/keys/splits/) projectiles and [`EMEffect=yes`](/keys/emeffect/) warheads do not use the fuse point.
 
-The warhead decides what the blast does. [`AnimList`](/keys/animlist/) chooses the explosion by damage, [`SplashList`](/keys/splashlist/) replaces it over water, and [`Spread`](/keys/spread/#scope-warheadtype) sets how the damage thins with distance. An [`EMEffect=yes`](/keys/emeffect/) warhead spends the damage as [a pulse](/systems/emp-pulse/) instead.
+The warhead decides what the blast does. [`AnimList`](/keys/animlist/) chooses the explosion by damage, [`SplashList`](/keys/splashlist/) replaces it over water, and [`CellSpread`](/keys/cellspread/) and [`PercentAtMax`](/keys/percentatmax/) set how far the damage reaches and how it thins with distance. An [`EMEffect=yes`](/keys/emeffect/) warhead spends the damage as [a pulse](/systems/emp-pulse/) instead.
 
 ## Clusters and splitting
 
 [`Cluster`](/keys/cluster/) counts one of two things, and [`Splits`](/keys/splits/) chooses which. An `Airburst=yes` projectile does not split unless it sets `Splits=yes`.
 
-An ordinary projectile repeats its whole detonation `Cluster` times. The first blast lands on the point of impact. Each later blast lands one to two cells from that same point, in a random direction, so the blasts do not walk away from it.
+An ordinary projectile repeats its whole detonation `Cluster` times. The first blast lands on the point of impact. Each later blast lands one to two cells from that same point, in a random direction, so the blasts do not walk away from it. [`ClusterScatter.Min`](/keys/clusterscatter.min/) and [`ClusterScatter.Max`](/keys/clusterscatter.max/) change that distance.
 
 A splitting projectile detonates once and then releases `Cluster` bomblets of its [`AirburstWeapon`](/keys/airburstweapon/). The split runs in this order, which decides what a bomblet can still target:
 
 1. The carrier's blast, explosion and lighting flash happen.
-2. The candidate list is built from the objects within five cells, or [`Splits.TargetingDistance`](/keys/splits.targetingdistance/), of the carrier's target, or of the carrier itself when its target is a cell. Objects the carrier's blast destroyed are already gone.
+2. The candidate list is built from the objects within five cells, or [`Splits.TargetingDistance`](/keys/splits.targetingdistance/), of the carrier's target, or of the carrier itself when its target is a cell or with [`AroundTarget=no`](/keys/aroundtarget/). Objects the carrier's blast destroyed are already gone. When the list holds fewer than `Cluster` objects, random cells within three of the same point fill it up.
 3. Each bomblet keeps the carrier's target at the [`RetargetAccuracy`](/keys/retargetaccuracy/) chance, and otherwise draws from the list.
 4. The bomblets are created at the carrier's position, pointing straight down. That position ignores the 32-lepton move onto the target.
 
-An `Airburst=yes` projectile that does not split detonates once and then fires its `AirburstWeapon` once at each of the nine cells around the burst, with the weapon's `Damage` as written.
+An `Airburst=yes` projectile that does not split detonates once and then fires its `AirburstWeapon` once at each of the nine cells around the burst, with the weapon's `Damage` as written. [`AirburstSpread`](/keys/airburstspread/) changes which cells it fires at.
 
 ### Phobos cluster keys
 

@@ -14,7 +14,7 @@ The figure is how far the projectile may turn in one game frame, in 256ths of a 
 Homing also changes the launch:
 
 - The shot leaves in the direction the firer faces, such as its turret's facing, instead of being aimed at the target.
-- The projectile accelerates to the weapon's [`Speed`](/keys/speed/#scope-weapontype) as written. A weapon whose projectile has `ROT=0` has that speed replaced by one worked out from its [`Range`](/keys/range/).
+- The projectile accelerates to the weapon's [`Speed`](/keys/speed/#scope-weapontype) as written. A weapon whose projectile has `ROT=0` has that speed replaced by one worked out from the distance to its target.
 
 Aircraft treat two figures specially:
 

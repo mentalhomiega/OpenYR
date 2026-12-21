@@ -24,4 +24,4 @@ A projectile chasing an aircraft never follows the terrain and flies straight at
 
 On an [`Airburst=yes`](/keys/airburst/) projectile the setting changes nothing. `Airburst` already gives ten levels of clearance, keeps the projectile following the terrain all the way to the target, and exempts it from the stall check.
 
-The setting is unrelated to [`High`](/keys/high/#scope-bullettype), which lets a projectile fly through the cell of a `High=yes` overlay.
+The setting is unrelated to [`High`](/keys/high/#scope-bullettype), which has no effect.
