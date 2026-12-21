@@ -31,6 +31,8 @@ related:
 
 A client seats an observer by listing the seat under `[IsSpectator]` in [the launch file](/formats/spawn-ini/#who-is-playing). The observer watches from the first frame and never plays. In the skirmish screen, the LAN lobby and the CnCNet room, a person watches by choosing Spectator as their country.
 
+In the LAN lobby and the CnCNet room, a spectator takes no seat on the map, and a room holds up to 16 people, players and spectators together. Once the map's seats are filled, a person who joins watches. The host turns this off with `/spectators off`, and a mod can force it either way with `Spectators=` under `[Lobby]` in [`OPENTS.INI`](/formats/opents-ini/).
+
 Each observer still gets a house. The house uses the country the launch file gives the seat, so the sidebar art and the EVA voice follow that country. It starts defeated and receives no start position, construction vehicle or starting units. The observer's view opens on the start position of a randomly chosen playing house, or on the center of the map when no house has one.
 
 An observer's house holds no alliances. The launch file's alliance entries for the seat are ignored, and so are other seats' entries that name it. No house can ally with it during play, and it cannot ally with another house.
