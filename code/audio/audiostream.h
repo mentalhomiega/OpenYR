@@ -21,8 +21,10 @@
 
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <cstdint>
 #include <memory>
+#include <mutex>
 #include <thread>
 #include <vector>
 
@@ -205,12 +207,19 @@ class AudioFeederClass
 		void Run(void);
 		void Service_Device(void);
 
+		// Starts the thread's next pass at once instead of at the end of its period.
+		void Wake(void);
+
 		SlotClass Slots[AUDIO_MAX_STREAMS];
 		std::thread Thread;
 		std::atomic<bool> Exit{false};
 		std::atomic<bool> Running{false};
 		std::atomic<bool> Recovering{false};
 		std::atomic<unsigned> PassCount{0};
+		std::mutex PassMutex;
+		std::condition_variable PassWake;		// the thread waits here between passes
+		std::condition_variable PassDone;		// signalled after each pass of the thread
+		bool PassWanted = false;
 		AudioMixerClass * Mixer = nullptr;
 		AudioDeviceClass * Device = nullptr;
 		std::unique_ptr<float[]> Scratch;

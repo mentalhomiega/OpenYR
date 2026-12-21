@@ -359,6 +359,7 @@ void AudioFeederClass::Stop_Thread(void)
 {
 	if (Thread.joinable()) {
 		Exit.store(true, std::memory_order_release);
+		Wake();
 		Thread.join();
 	}
 	Running.store(false, std::memory_order_release);
@@ -413,9 +414,21 @@ void AudioFeederClass::Detach(unsigned slot)
 		return;
 	}
 	s.State.store(SLOT_CLOSING, std::memory_order_release);
+	Wake();
+	std::unique_lock<std::mutex> lock(PassMutex);
 	while (s.State.load(std::memory_order_acquire) != SLOT_IDLE) {
-		std::this_thread::sleep_for(std::chrono::milliseconds(1));
+		PassDone.wait_for(lock, std::chrono::milliseconds(1));
 	}
+}
+
+
+void AudioFeederClass::Wake(void)
+{
+	{
+		std::lock_guard<std::mutex> lock(PassMutex);
+		PassWanted = true;
+	}
+	PassWake.notify_all();
 }
 
 
@@ -429,7 +442,10 @@ void AudioFeederClass::Run(void)
 {
 	while (!Exit.load(std::memory_order_acquire)) {
 		Service();
-		std::this_thread::sleep_for(std::chrono::milliseconds(AUDIO_FEEDER_PERIOD_MS));
+		std::unique_lock<std::mutex> lock(PassMutex);
+		PassDone.notify_all();
+		PassWake.wait_for(lock, std::chrono::milliseconds(AUDIO_FEEDER_PERIOD_MS), [this]() { return(PassWanted); });
+		PassWanted = false;
 	}
 }
 

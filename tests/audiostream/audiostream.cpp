@@ -20,6 +20,7 @@
 #include "audio/audiostream.h"
 #include "audio/audiovoice.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstring>
@@ -422,6 +423,24 @@ void Test_Feeder(void)
 	feeder.Detach(1);
 	Check(!feeder.Is_Attached(1), "detach releases the slot");
 	delete producer;
+
+	// A detach starts the feeder's next pass itself; without that it would wait out the period.
+	std::vector<long long> waits;
+	for (int round = 0; round < 9; round++) {
+		AudioFileStreamProducerClass * again = new AudioFileStreamProducerClass();
+		again->Open(std::unique_ptr<AudioByteSourceClass>(new MemoryByteSourceClass(file)), false);
+		feeder.Attach(1, &stream, again);
+		unsigned const pass = feeder.Passes();
+		while (feeder.Passes() == pass) {
+			std::this_thread::yield();
+		}
+		auto const start = std::chrono::steady_clock::now();
+		feeder.Detach(1);
+		waits.push_back(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+		delete again;
+	}
+	std::sort(waits.begin(), waits.end());
+	Check(waits[waits.size() / 2] < AUDIO_FEEDER_PERIOD_MS * 1000 / 2, "a detach does not wait for the feeder's period");
 
 	unsigned passes = feeder.Passes();
 	std::this_thread::sleep_for(std::chrono::milliseconds(60));
