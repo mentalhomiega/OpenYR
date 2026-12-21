@@ -287,4 +287,4 @@ The [Turn off building](/mapping/actions/taction-turn-off-attached/) and [Turn o
 
 [`WorstLowPowerBuildRateCoefficient`](/keys/worstlowpowerbuildratecoefficient/) and [`BestLowPowerBuildRateCoefficient`](/keys/bestlowpowerbuildratecoefficient/) in `[General]` are read but never used. The production speed above does not depend on either.
 
-[`DamageDelay`](/keys/damagedelay/) in `[General]` is read and likewise unused: a house short of power takes no damage to its structures.
+[`DamageDelay`](/keys/damagedelay/) in `[General]` does nothing without Ares: a house short of power takes no damage to its structures unless [low-power structure wear](/systems/low-power-degrade/) is on, which `DamageDelay` then paces.
