@@ -11327,7 +11327,6 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 
 	int count = 0;
 	int weakest = 0;
-	int desired = enemy->Risk() * Rule->ComputerBaseDefenseResponse;
 	int risktotal = 0;
 
 	/*
@@ -11336,6 +11335,8 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 	if (enemy == NULL || House->Is_Ally(enemy) || House->Is_Human_Player()) {
 		return;
 	}
+
+	int desired = enemy->Risk() * Rule->ComputerBaseDefenseResponse;
 
 	/*
 	**	Don't overreact if this building can defend itself.
