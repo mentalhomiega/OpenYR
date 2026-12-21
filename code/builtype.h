@@ -1433,6 +1433,7 @@ class BuildingTypeClass : public TechnoTypeClass
 
 		void Init_Anim(BStateType state, int start, int count, int rate) const;
 		Coord Default_Exit_Coord(void) const;
+		void Read_Anim_Slots_INI(void);
 };
 
 inline BuildingTypeClass * AbstractClass::As_BuildingTypeClass(void) { return(dynamic_cast<BuildingTypeClass *>(this)); }

@@ -215,7 +215,69 @@ def _numbered(names, count, start=1):
     return [names % (start + i) for i in range(count)]
 
 
+# BuildingTypeClass::Read_Anim_Slots_INI reads the same settings for every
+# animation slot of a building's art, from keys that start with the slot's name.
+ANIM_SLOT_KEYS = (
+    "ActiveAnim",
+    "ActiveAnimTwo",
+    "ActiveAnimThree",
+    "ActiveAnimFour",
+    "SuperAnim",
+    "SuperAnimTwo",
+    "SuperAnimThree",
+    "SuperAnimFour",
+    "SpecialAnim",
+    "SpecialAnimTwo",
+    "SpecialAnimThree",
+    "SpecialAnimFour",
+    "LowPower",
+    "SuperLowPower",
+    "ProductionAnim",
+    "IdleAnim",
+    "PreProductionAnim",
+)
+ANIM_SLOT_NAMES = {"": "Anim", "Damaged": "AnimDamaged", "Garrisoned": "AnimGarrisoned"}
+ANIM_SLOT_SETTINGS = {
+    "X": ("Location.X", "Int"),
+    "Y": ("Location.Y", "Int"),
+    "ZAdjust": ("ZAdjust", "Int"),
+    "YSort": ("YSort", "Int"),
+    "Powered": ("Powered", "Bool"),
+    "PoweredLight": ("PoweredLight", "Bool"),
+    "PoweredEffect": ("PoweredEffect", "Bool"),
+    "PoweredSpecial": ("PoweredSpecial", "Bool"),
+}
+
+
+def _anim_slot_read(ending, member, suffix, read):
+    return {
+        "format": r'key\("%s"\)' % ending,
+        "read": read,
+        "keys": [slot + ending for slot in ANIM_SLOT_KEYS],
+        "receiver": "ArtINI",
+        "suffix": suffix,
+        "section_expr": "Graphic_Name()",
+        "member": "AnimData." + member,
+        "value_type": VALUE_TYPES[suffix],
+        "default_expr": "data." + member,
+    }
+
+
+ANIM_SLOT_READS = [
+    _anim_slot_read(ending, member, "String",
+                    r'Read_Art_Name\s*\(\s*Graphic_Name\(\)\s*,\s*key\("%s"\)\s*,'
+                    r'\s*data\.%s\s*\)' % (ending, member))
+    for ending, member in ANIM_SLOT_NAMES.items()
+] + [
+    _anim_slot_read(ending, member, suffix,
+                    r'data\.%s\s*=\s*ArtINI\.Get_%s\s*\(\s*Graphic_Name\(\)\s*,\s*key\("%s"\)\s*,'
+                    r'\s*data\.%s\s*\)' % (re.escape(member), suffix, ending, re.escape(member)))
+    for ending, (member, suffix) in ANIM_SLOT_SETTINGS.items()
+]
+
+
 COMPUTED_KEY_READS = {
+    ("builtype.cpp", "BuildingTypeClass"): ANIM_SLOT_READS,
     ("unittype.cpp", "UnitTypeClass"): [
         {
             "format": r'sprintf\s*\(\s*buf\s*,\s*"BurstDelay%d"\s*,\s*i\s*\)',
@@ -364,6 +426,7 @@ def rocket_records(code_directory, body, start, stop, line_of, defaults):
 # and called exactly once from the Read_INI body, or extraction fails; a helper
 # left off the list fails the inventory check instead.
 READ_INI_HELPERS = {
+    ("builtype.cpp", "BuildingTypeClass"): ["Read_Anim_Slots_INI"],
     ("techtype.cpp", "TechnoTypeClass"): [
         "Read_General_INI", "Read_Movement_INI", "Read_Abilities_INI",
         "Read_Targeting_INI", "Read_Bounty_INI", "Read_Insignia_INI",
