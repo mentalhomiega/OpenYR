@@ -17,7 +17,7 @@ related:
     id: opents-ini
 ---
 
-`MPLAYER.INI` is a rules file that applies only outside a campaign. It accepts everything `RULES.INI` accepts, so a deployment can give multiplayer and skirmish their own balance without a second copy of the whole rules file.
+`MPLAYER.INI` is a rules file that applies only outside a campaign. On this page `RULES.INI` stands for the main rules file, `RULESMD.INI` by default. `MPLAYER.INI` accepts everything that file accepts, so a deployment can give multiplayer and skirmish their own balance without a second copy of the whole rules file.
 
 ```ini title="mplayer.ini"
 [155mm]
@@ -27,25 +27,25 @@ ROF=150
 
 In every game that is not a campaign, the `155mm` weapon uses these two values unless the map sets them. In a campaign it uses its `RULES.INI` values.
 
-`MPLAYERFS.INI` is the expansion's copy. Both files are optional, and the game starts without them. The game reads them once at startup, so an edit to either file takes effect after a restart.
+[`OPENTS.INI`](/formats/opents-ini/#the-files-it-reads) can also name an expansion's copy, such as `MPLAYERFS.INI`; none is read by default. Both files are optional, and the game starts without them. The game reads them once at startup, so an edit to either file takes effect after a restart.
 
 ## When they are read
 
-`MPLAYER.INI` applies in every game that is not a campaign, including skirmish against the computer. `MPLAYERFS.INI` applies on the same terms, and only while Firestorm is enabled.
+`MPLAYER.INI` applies in every game that is not a campaign, including skirmish against the computer. An expansion copy applies on the same terms, and only while the expansion is enabled.
 
 Each time a scenario loads, the game applies the rules files in this order, and a later file overrides an earlier one:
 
-1. `RULES.INI`
+1. the rules file, `RULESMD.INI`, with any mod's rules overlays
 2. `LANGRULE.INI`
-3. `FIRESTRM.INI`, when Firestorm is enabled
-4. `LANGFS.INI`
-5. `MPLAYER.INI`, outside a campaign
-6. `MPLAYERFS.INI`, outside a campaign and with Firestorm enabled
+3. the expansion's rules and translated rules, when `OPENTS.INI` names them
+4. `MPLAYER.INI`, outside a campaign
+5. the expansion's multiplayer rules, when named, outside a campaign
+6. the game mode's own rules file, outside a campaign, such as the one Duel mode names
 7. the scenario's overrides
 
 A scenario that sets one of these values therefore overrides both files, as it overrides every other rules file.
 
-`MultiplayerRules=` and `MultiplayerRulesExpansion=` in [`OPENTS.INI`](/formats/opents-ini/#the-files-it-reads) name the two files. The game looks for them in the same folders, in the same order, as every other file it opens. Only the named file is read; no wildcard gathers other multiplayer rules files.
+`MultiplayerRules=` and `MultiplayerRulesExpansion=` in [`OPENTS.INI`](/formats/opents-ini/#the-files-it-reads) name these files. The game looks for them in the same folders, in the same order, as every other file it opens. Only the named file is read; no wildcard gathers other multiplayer rules files.
 
 ## Write only keys the rules also write
 
