@@ -160,7 +160,7 @@ The question dialog, a running game, the Update button and the progress window a
 
 ### The update has no signature
 
-The launcher checks the setup's SHA-256, but the digest comes from the same release as the files, and an asset URL only has to start with `https://`. The check catches a bad download. It does not catch a changed release: whoever can edit the release (or the account that publishes it) can replace the setup, its digest and the file list together. The setup is not code-signed either, so a new tester meets the SmartScreen warning, which the install section of [TESTERS.md](TESTERS.md#install) describes.
+The launcher checks the setup's SHA-256, but the digest comes from the same release as the files, and an asset URL only has to start with `https://`. The check catches a bad download. It does not catch a changed release: whoever can edit the release (or the account that publishes it) can replace the setup, its digest and the file list together. The setup is not code-signed either, so a new player meets the SmartScreen warning, which the install section of [TESTERS.md](TESTERS.md#install) describes.
 
 Proposal, not built yet, because we have not decided who holds a signing key:
 

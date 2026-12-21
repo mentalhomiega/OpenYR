@@ -1,6 +1,6 @@
 # Replays
 
-A replay is a recording of a skirmish that the game plays back to the same result. The recording holds the events the match executed, not the video, so a replay is small and plays at the speed of the simulation. Playback proves it reached the same result by comparing hashes of the game state against the ones the recording kept.
+A replay is a recording of a skirmish that the game plays back to the same result. It stores the events the match executed and no video, so the file is small, and the game plays the match again from those events. During playback the game compares hashes of its state with the hashes in the file to check that the result is the same.
 
 A replay plays only in the build that recorded it, with the same map and mods. The Replays list dims a recording the game cannot play and says why.
 

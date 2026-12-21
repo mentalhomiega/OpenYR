@@ -1,8 +1,9 @@
 # HDR output
 
 We send the picture to an HDR display as HDR10 when Windows has HDR on for the game's display. The
-game still draws its art in SDR. The picture is the same SDR picture, converted to HDR10 at the end,
-so colours match SDR and nothing is brightened beyond SDR white.
+game still draws its art in SDR and converts the finished picture to HDR10, so colours match SDR.
+With Highlights set to Enhanced, the default, light sources are drawn brighter than SDR white; see
+[EMISSIVE_MASK.md](EMISSIVE_MASK.md). Everything else is no brighter than in SDR.
 
 ## Settings
 
@@ -13,6 +14,7 @@ The keys are in `[Video]`. Each has a manual page.
 | [`HDROutput`](../manual/content/keys/hdroutput--client-settings.md) | `Automatic` | At the next start |
 | [`HDRPaperWhite`](../manual/content/keys/hdrpaperwhite--client-settings.md) | `Auto` (Windows SDR content brightness, or 200 nits) | At once |
 | [`HDRPeakBrightness`](../manual/content/keys/hdrpeakbrightness--client-settings.md) | `Auto` (the display's reported peak, or 1000 nits) | At once |
+| [`HDRHighlights`](../manual/content/keys/hdrhighlights.md) | `Enhanced` | At once |
 | [`ColorBlindMode`](../manual/content/keys/colorblindmode--client-settings.md) | `Off` | At once (see [COLOURBLIND.md](COLOURBLIND.md)) |
 | [`ColorBlindStrength`](../manual/content/keys/colorblindstrength--client-settings.md) | `100` | At once |
 | [`Brightness`](../manual/content/keys/brightness--client-settings.md) | `100` | At once |
@@ -100,8 +102,6 @@ HDR output stays off there, and the colour adjustment has no effect there.
   display's own description, and it exposes no call for another value.
 - Light above SDR white comes only from emissive masks. Without a mask the peak limit changes no pixel.
 - The HDR output option is read at start. A change to it needs a restart.
-- Overlays drawn after the frame, such as menus, do not clear the emissive mask. A light source behind
-  an overlay can therefore glow through the overlay's pixels.
 - Auto HDR, which Windows applies to games that use an 8-bit swap chain, is a Windows setting. We
   have not checked how it interacts with this path on Windows 11.
 

@@ -1,14 +1,14 @@
 # Testing OpenYR with the CnCNet client
 
-This page covers how the CnCNet client starts OpenYR's `OpenYRGame.exe`, what our build does with the launch file, and which lobby options and game modes testers can use. The findings come from the client's config files and log, the copied lobby files, our own code, and one two-player match that testers played through the client with build 21, which stayed in sync. We have not run the client against later builds.
+This page covers how the CnCNet client starts OpenYR's `OpenYRGame.exe`, what our build does with the launch file, and which lobby options and game modes testers can use. It is based on the client's config files and log, the copied lobby files, our own code and one two-player match through the client with build 21, which stayed in sync. We have not run the client with later builds.
 
 ## Summary
 
 - The client starts the executable named by `GameExecutableNames` with `-SPAWN`, followed by `ExtraCommandLineParams`. Our `OpenYRGame.exe` reads the `SPAWN.INI` the client writes and plays the match it describes.
 - Our build needs no injected DLL. Ares, Phobos and the CnCNet spawner DLL are not needed for the options and modes below. [What Ares and Phobos give the setup](#what-ares-and-phobos-give-the-setup) lists each thing they provide.
-- Some lobby options and modes do not work in our build. Testers avoid them; see [Lobby options](#lobby-options) and [Game modes](#game-modes).
+- Some lobby options and modes do not work in our build. Leave them off; see [Lobby options](#lobby-options) and [Game modes](#game-modes).
 - The Online lobby entry of the main menu's Multiplayer menu is a lobby built into the game and needs no client. The play-test notes describe it. This page covers the CnCNet client entry, which sets up and starts the client.
-- The main path is the CnCNet page, reached from the main menu's Multiplayer entry. It makes a separate copy of the client folder with the edits below, keeps the copy up to date, and can start the client from it. Testers do not edit INI files by hand.
+- To set up, choose Multiplayer in the main menu, then CnCNet client. The page makes a separate copy of the client folder with the edits below, keeps the copy up to date, and can start the client from it. You do not need to edit any INI file.
 - `scripts/cncnet_tester_setup.ps1` makes the same copy from a script. It is the fallback when the page cannot be used.
 
 ## Setting up a separate copy
@@ -125,7 +125,7 @@ The update channel decides which mirror the client uses. `Resources\OptionsWindo
 
 We did not find an update-off setting in the copied config files.
 
-Tester advice: after the first start, and after any client update, check that `ClientDefinitions.ini` still has the three edited lines. If it does not, open the CnCNet page and choose Repair copy. The script can also make a new folder. If the client reports an update error at start, send us the message and the `OPENYR-TESTER-COPY.txt` file.
+After the first start, and after any client update, check that `ClientDefinitions.ini` still has the three edited lines. If it does not, open the CnCNet page and choose Repair copy. The script can also make a new folder. If the client reports an update error at start, send us the message and the `OPENYR-TESTER-COPY.txt` file.
 
 ## Lobby options
 
@@ -143,7 +143,7 @@ The lobby writes spawn keys through `SpawnIniOption` in `Resources\GameLobbyBase
 | Starting Units | `UnitCount` | Read | Either |
 | Game Speed | `GameSpeed` (index) | Read | Either |
 | Crates Appear | `Crates` | Read | Leave off, unless Crate Frequency is Minimal, Increased or Extreme. The default frequency, Normal, names a file the install lacks |
-| Auto Save | `AutoSaveInterval`, 7200 or 0 | Read from this build on | Either. 7200 frames is two minutes at 60 FPS |
+| Auto Save | `AutoSaveInterval`, 7200 or 0 | Read | Either. 7200 frames is two minutes at 60 FPS |
 | Red Alert 2 | `Ra2Mode` | Not read | Leave off. The match plays YR rules |
 | Lock Game Speed | `DisableGameSpeed` | Not read | Leave off. Players can still change speed |
 | Blind Start | Blanks `[Header]` keys in the map | Not read; no effect | Either |
@@ -169,10 +169,13 @@ The lobby writes these keys for every match. They come from `Resources\GameOptio
 | `Superweapons` | `False` | Read as `SuperWeapons`. The spawner matches keys without regard to case, as gamemd does, so the value is read. See the paragraph below |
 | `AINamesByDifficulty` | `Yes` | Not read. We read `DifficultyBasedAINames`, so computer players keep the name `Computer` |
 | `SidebarHack` | `Yes` | Not read |
-| `Protocol`, `FrameSendRate` | `0`, `2` | Not read, by design. See [the launch file page](../manual/content/formats/spawn-ini.md) |
+| `Protocol`, `FrameSendRate` | `0`, `2` | Read, but these client defaults count as no choice. See [the launch file page](../manual/content/formats/spawn-ini.md) |
 | `Observer.ShowAIOnSidebar`, `SpecialHouseIsAlly`, `DefeatedBecomesObserver` | `Yes`, `No`, `Yes` | Not read. Their effect in the client is not known to us |
 
-The client forces `Superweapons=False` into every match (`[ForcedSpawnIniOptions]` in `Resources/GameOptions.ini`). That is by design: the key withholds only superweapons whose type has `DisableableFromShell=yes`, and the lobby's Super weapons drop-down merges one of `INI/Game Options/SuperWeapons/*.ini` into the map, All, Offensive and Defensive set `DisableableFromShell=no` on the superweapons they keep, so those stay available; Disabled instead makes the superweapon buildings unbuildable. Before this change our spawner matched the key case-sensitively and ignored it, so superweapons left at their rules default of `DisableableFromShell=yes` stayed on when the lobby meant them off.
+The client forces `Superweapons=False` into every match (`[ForcedSpawnIniOptions]` in `Resources/GameOptions.ini`). The key withholds only superweapons whose type has `DisableableFromShell=yes`, which is the rules default. The lobby's Super weapons drop-down merges one of `INI/Game Options/SuperWeapons/*.ini` into the map:
+
+- All, Strategic and Tactical (`All.ini`, `Offensive.ini`, `Defensive.ini`) set `DisableableFromShell=no` on the superweapons they keep, so those stay available.
+- None (`Disabled.ini`) makes the superweapon buildings unbuildable.
 
 ## Game modes
 
@@ -195,15 +198,15 @@ The lobby's `GameMode` value is the mode's index in `MPModesMD.ini`. The table g
 | Oil In Centre | 1 | `Standard.ini` | A map variant with one option forced | Use with stock maps |
 | Survival | not written | `Survival.ini` (empty) | No section in `MPMaps.ini` or `MPMapsBase.ini` | Avoid |
 
-The modes marked Avoid are in the port, but only the Battle family and Unholy Alliance have a sync test, and no mode has a long network match behind it. We ask testers to leave them out until we call for a test match. The `Team Alliance` map code also writes `[Settings] GameMode=4` into the map. Our loader does not read that key from the map, so the lobby's `GameMode=9` decides the mode.
+The modes marked Avoid are in the port, but only the Battle family and Unholy Alliance have a sync test, and no mode has a long network match behind it. Please leave them out unless we ask you to test one. The `Team Alliance` map code also writes `[Settings] GameMode=4` into the map. Our loader does not read that key from the map, so the lobby's `GameMode=9` decides the mode.
 
 ## Game speed and frame rate
 
-The lobby's Game Speed writes `GameSpeed` as an index: `0` is Fastest (60 FPS) and `6` is 10 FPS. Our build reads that key. It does not read the client's forced `Protocol`, `FrameSendRate` or `MaxAhead`. Gamemd sets its protocol in its own code (`PregameSetup` sets protocol 2), so the client's `Protocol=0` does not select a protocol.
+The lobby's Game Speed writes `GameSpeed` as an index: `0` is Fastest (60 FPS) and `6` is 10 FPS. Our build reads that key. The client's forced `Protocol=0` and `FrameSendRate=2` count as no choice, so the match plays protocol 2 with the default timing. Gamemd sets protocol 2 in its own code (`PregameSetup`).
 
 Each frame waits 1000 divided by the frame rate, in whole milliseconds. Every machine starts at the rate that the game speed sets, and the master sends later changes in a timing event. The timing follows gamemd's rules; see [Network timing](NETCODE.md#gamemd-timing), which also names the master. On a good connection the fastest setting should reach 60 FPS, because a frame takes a few milliseconds of work, so the speed setting sets the rate.
 
-Build 21 averaged 29 FPS: the joining copy named the host as master after it had reset its timing census, and the host had named the lowest seat, so neither copy generated a timing event and the rate stayed at 30 FPS. This build makes the announced host the master on every machine before the first frame ([Master](NETCODE.md#master)). With two copies on loopback, `GameSpeed=0` and the host in the higher seat, it ran 6945 frames in sync over 120 seconds, about 59 FPS.
+Build 21 averaged 29 FPS. The two copies disagreed about which of them was master, so neither sent a timing event and the rate stayed at 30 FPS. Later builds make the announced host the master on every machine before the first frame ([Master](NETCODE.md#master)). With two copies on loopback, `GameSpeed=0` and the host in the higher seat, it ran 6945 frames in sync over 120 seconds, about 59 FPS.
 
 Any seated player who is not watching can change the speed from the Game Controls slider. The change goes to every machine as a game order and applies when that order runs. The master picks up the new rate at its next timing evaluation, every 256 frames.
 
@@ -211,7 +214,7 @@ Gamemd limits the slider further. Online games are game mode 4. Game mode 0, whi
 
 ## Maps
 
-The copied client folder has no `.map` files, so we have not checked any map. Testers pick maps from the lobby's Battle list. Avoid Blitz maps, mod maps and ladder maps. CnCNet's additions in `Maps\Yuri's Revenge\` are not checked either.
+The copied client folder has no `.map` files, so we have not checked any map. Pick maps from the lobby's Battle list. Avoid Blitz maps, mod maps and ladder maps. CnCNet's additions in `Maps\Yuri's Revenge\` are not checked either.
 
 ## Turn on the sync log
 
@@ -248,7 +251,7 @@ Send us, from every machine in the match:
 | --- | --- |
 | Launch file reader (`SPAWN.INI`: seats, tunnel, mode index) | Built into `OpenYRGame.exe`; `spawncontract` in ctest |
 | CnCNet page: copy, destination, edits, marker, update, removal, start, remembered choices | Built into `OpenYRGame.exe`; `cncnetcopy` in ctest and the page screenshots. Not run with the client |
-| Superweapons key | Read case-insensitively from this build on, as gamemd does. See [Lobby options](#lobby-options) |
+| Superweapons key | Read without regard to case, as gamemd does. See [Lobby options](#lobby-options) |
 | Unknown command-line switches | Ignored by the parser. Not seen in a running game |
 | The exact command line the client builds | Not verified. `client.log` does not record it |
 | The client starts `OpenYRGame.exe` from the copy | Played in one match with build 21. Not repeated on later builds |
@@ -285,9 +288,9 @@ Command-line switches are matched exactly, or by a fixed prefix, in `Parse_Comma
 
 ### Compatibility check
 
-The client compares `CnCNetYRLauncher.exe`, `gamemd.exe` and `gamemd-spawn.exe`. Its log also lists `Resources\clientdx.exe`. `OpenYRGame.exe` is not in the stock list, so two testers on different OpenYR builds would not be refused. The setup script adds `OpenYRGame.exe` to `CompatibilityCheckExecutables`. Whether the client then refuses a mismatched join is not verified.
+The client compares `CnCNetYRLauncher.exe`, `gamemd.exe` and `gamemd-spawn.exe`. Its log also lists `Resources\clientdx.exe`. `OpenYRGame.exe` is not in the stock list, so without the added entry the client would let players on different OpenYR builds join each other. The setup script adds `OpenYRGame.exe` to `CompatibilityCheckExecutables`. Whether the client then refuses a mismatched join is not verified.
 
-Both testers still run the same build, as the tester guide says. Our build also checks this itself: each player sends the others its game build, data and mods when the match starts, and a player whose build, data or mods differ ends the start with a message that names the difference ([Peer check](NETCODE.md#peer-check)). The client's own check is not needed for this.
+All players need the same build. Our build also checks this itself: each player sends the others its game build, data and mods when the match starts, and a player whose build, data or mods differ ends the start with a message that names the difference ([Peer check](NETCODE.md#peer-check)). The client's own check is not needed for this.
 
 ## What Ares and Phobos give the setup
 
@@ -315,7 +318,7 @@ We recounted the unread keys on 2026-12-03 with [inicheck](INICHECK.md), run on 
 
 ## Upstream route
 
-If the CnCNet client were to run OpenYR as its own game type, it would need these changes. We describe them here only. Any contact with the CnCNet maintainers is a decision for us to make first.
+The CnCNet client would need these changes to run OpenYR as its own game type.
 
 - A `ClientGameType` for OpenYR, alongside `Ares`. The type would select its own option list, with the RA2 mode, Ares-era AI and ladder maps left out.
 - `GameExecutableNames=OpenYRGame.exe` and `OpenYRGame.exe` in `CompatibilityCheckExecutables` as stock entries, so two builds are compared by the client itself.
@@ -327,7 +330,7 @@ Our `SPAWN.INI` reader already reads the file the client writes for a stock matc
 
 ## Open questions
 
-- Check in one test match that the Super weapons drop-down's All and Disabled choices behave as described above.
+- Check in one test match that the Super weapons drop-down's All and None choices behave as described above.
 - Does a Land Rush match on index 6 play as the client's Land Rush? The index is the one the client sends; the rules behind it are not checked.
 - Does the public CnCNet tunnel accept our packets?
 - Does the client start cleanly with the update mirrors and the read-only file in place?

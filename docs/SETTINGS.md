@@ -1,10 +1,10 @@
 # Settings
 
-Settings are under Options in the main menu, on the tabs Game, Display, Graphics, Interface, Audio, Keyboard, Accessibility, Performance, Debug (only in Debug mode) and Mods. They are saved in `RA2MD.INI` in the user folder, or in the file `[Files] Settings=` in `OPENTS.INI` names. A change applies when the page is closed with OK, unless its tip says "Applies at the next start." Key bindings are in [KEYBINDS.md](KEYBINDS.md), and the Mods page is described in [INSTALLER.md](INSTALLER.md#installing-from-the-mods-page).
+Settings are under Options in the main menu, on the tabs Game, Display, Graphics, Interface, Audio, Keyboard, Accessibility, Performance, Debug (only in Debug mode) and Mods (from the main menu only). They are saved in `RA2MD.INI` in the user folder, or in the file `[Files] Settings=` in `OPENTS.INI` names. A change applies when the page is closed with OK, unless its tip says "Applies at the next start." Key bindings are in [KEYBINDS.md](KEYBINDS.md), and the Mods page is described in [INSTALLER.md](INSTALLER.md#installing-from-the-mods-page).
 
 ## Settings a player looks for
 
-The settings marked Debug are for testing. They are on the Debug tab, which shows only while Debug mode is on (Game tab). With Debug mode off the tab is hidden, the settings keep the values stored in `RA2MD.INI` (the defaults when none), and Reset to defaults on the Game, Display or Audio tab resets them. A mod can still set the ones that a mod key forces. The Debug page is a page of the registry marked `.DebugOnly`.
+The settings marked Debug are for testing. Their tab shows only while Debug mode is on (Game tab). With Debug mode off, those settings keep the values stored in `RA2MD.INI`, or their defaults, and Reset to defaults on the Game, Display or Audio tab resets them. A mod can still set the ones that have a mod key.
 
 | Setting | Tab | Key | Default |
 |---|---|---|---|
@@ -52,7 +52,7 @@ The settings marked Debug are for testing. They are on the Debug tab, which show
 
 Each converted client setting is one table entry in `code/optionsettings.cpp`. From that entry the
 engine reads and writes the `RA2MD.INI` key, builds its row on a settings page and greys the row.
-The registry code is in `code/settingregistry.h`, and the page rows are in `code/ui/uisettingrows.h`.
+The registry code is in `code/settingregistry.h`, and the page rows are in `code/ui/uisettingrows.h`. A page marked `.DebugOnly` in `Pages[]`, such as the Debug page, shows only in Debug mode.
 
 Settings that are not converted stay in `OptionsClass::Load_Settings` and `Save_Settings`. The in-game interface
 elements' own settings, such as `[HudTimers] OffsetX=`, are made from the HUD element table with the same `Setting`
@@ -86,10 +86,11 @@ The fields are:
 | `.BeforeRenderer` | Also reads the key at startup before the renderer starts, for a setting the renderer needs at its start. |
 
 The row kind comes from the entry: a `.Flag`, or a `.Names` setting with `.SwitchOn`, is a switch, and any other
-`.Number` with a label is a slider. A declaration has no drop-down row; a preset choice is one (see below), and the `CHOICE` row kind (a drop-down over
-`Items`) and a locked row with a `Note` are built by the skirmish lobby for a mod's game options (LOBBY_MODES.md).
+`.Number` with a label is a slider. A table entry cannot declare a drop-down row. A preset choice is a drop-down (see [Folds and presets](#folds-and-presets)). The
+skirmish lobby builds the `CHOICE` row kind (a drop-down over `Items`) and locked rows with a `Note` for a mod's game
+options ([LOBBY_MODES.md](LOBBY_MODES.md)).
 
-A row whose `.Page` names a page in `Pages[]` appears on that page with no other change. A row on `graphics` appears on the Graphics page.
+A row whose `.Page` names a page in `Pages[]` appears on that page with no other change. A row whose `.Page` is `graphics` appears on the Graphics page.
 
 Add the key to the manual with `python manual/tools/manage.py scaffold key <Key>`. The catalog reads the table, so
 the key is listed without any change to the manual tooling.
@@ -122,13 +123,14 @@ between tabs.
 
 The classic style normally shows its own one-page options (`Classic_Options_Page` in `code/mainopt.cpp`) in place of
 the options menu. Its More settings button opens the tabbed Settings screen, so every page, the declared ones too,
-is reachable in both menu styles.
+is reachable in both menu styles. The classic menu style (`[Options] MenuStyle=Classic`) is used only in Debug mode and
+in scripted tests.
 
 Some parts stay written by hand:
 
-- The Interface page is its own screen (`code/ui/screens/hudsettings/`), like the Graphics page. Its `HudFramework`
-  switch is the one row whose `.Page` is `interface`; its other controls are the generated rows of the HUD element
-  settings, which `Hud_Setting_Rows` in `code/hudsettings.h` gives with labels, one set for each element that takes
+- The Interface page is its own screen (`code/ui/screens/hudsettings/`), like the Graphics page. The rows whose `.Page`
+  is `interface` (`HudFramework`, `HudSeparateParts`, `PanelArt` and `HudScale`) are on it, with the generated rows of
+  the HUD element settings, which `Hud_Setting_Rows` in `code/hudsettings.h` gives with labels, one set for each element that takes
   settings ([INGAME_UI.md](INGAME_UI.md#the-interface-page)). It has a tab of its own, after Graphics, with no entry in
   `Pages[]`.
 - The Graphics page is its own screen (`code/ui/screens/display/`), and the rows on `graphics` are listed among its
@@ -138,8 +140,9 @@ Some parts stay written by hand:
   (`code/ui/uisettings.cpp`). The tab bar is built from that list: the menu style's frame holds an empty `#tabs`, and
   no tab button is written in markup.
 - A tab number is held in a 32-bit mask, so at most 25 declared pages get a tab; a page past that is left out.
-- The classic options menu sizes its panel by its button count in `ui/mainopt.rcss` (`.count-7` for one declared
-  page). A second declared page needs a `.count-8` rule there; the modern style already has rules up to eight.
+- The classic options menu sizes its panel by its button count. `ui/mainopt.rcss` has a rule for seven buttons
+  (`.count-7`, one declared page) and none for `.count-8`, which Debug mode reaches with the second declared page. The
+  modern style's theme has rules up to eight.
 
 ## Folds and presets
 
@@ -202,12 +205,13 @@ writes every row back when any value changed, then calls `Apply_HDR_Highlights`.
 
 ## Converted settings
 
-Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`, `GpuVoxelScale`, `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `RenderItems`, `SteadyVoxelPlacement`, `ShadowStacking`, `StockArtFixes`, `RenderThread`, `FastestGpu`, `PerfOverlay`, `ZoomOutView`, `ShowFPS` and `ShowFrameGraph`. Under `[Options]`: `ParallelPaths`, `PathThreads`, `ClassicGameSpeeds`, `AirstrikeRechargeCue`, `KeepMoviesPlaying`, `OriginalGameFont`, `GlyphFallback`, `BlockedPlacementCross`, `HudFramework`, `HudSeparateParts`, `PanelArt`, `HudScale`, `SidebarRows` and `SidebarOpacity`. Under `[Audio]`: `SoundMix`, `DuckEffects` and `LobbyAlerts`. The preset choice `GraphicsQuality` is declared too, with no key.
+Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`, `GpuVoxelScale`, `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `RenderItems`, `SteadyVoxelPlacement`, `ShadowStacking`, `StockArtFixes`, `RenderThread`, `FastestGpu`, `PerfOverlay`, `ZoomOutView`, `ShowFPS` and `ShowFrameGraph`. Under `[Options]`: `ParallelPaths`, `PathThreads`, `ClassicGameSpeeds`, `AirstrikeRechargeCue`, `LiveMenuBackground`, `KeepMoviesPlaying`, `OriginalGameFont`, `GlyphFallback`, `BlockedPlacementCross`, `ShowDefenceRange`, `CombatSelectionFirst`, `FlatPlacementGrid`, `SupportPowersTab`, `CameoLabelPlates`, `SidebarSorting`, `MenuBattle`, `HudFramework`, `HudSeparateParts`, `PanelArt`, `HudScale`, `SidebarRows` and `SidebarOpacity`. Under `[Audio]`: `SoundMix`, `DuckEffects` and `LobbyAlerts`. The preset choice `GraphicsQuality` is declared too, with no key.
 
-- `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `RenderItems`, `StockArtFixes` and `ClassicGameSpeeds` have no row. The game controls dialog shows the `ClassicGameSpeeds` switch beside the speed slider, and it changes only the frame length of a solo game. `StockArtFixes` is read from the settings file only, at the next start.
+- `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `RenderItems` and `StockArtFixes` have no row. `StockArtFixes` is read from the settings file only, at the next start.
+- `ClassicGameSpeeds` is the Original game speeds switch on the Debug page. It changes only the frame length of a campaign or skirmish.
 - `RenderThread` and `FastestGpu` are rows of the Performance page, as are the path search keys `ParallelPaths` and `PathThreads`.
 - `ZoomOutView` is the Extended zoom switch on the Graphics page. A value the file holds that is not `Original` or `4K` reads as `Original`. [PERFORMANCE.md](PERFORMANCE.md#zoom-changes) describes the zoom limit.
-- `ShowSidebarCounters` and `SupportPowersTab` are written by hand in `OptionsClass::Load_Settings`, and their rows are in the game controls dialog (`ui/gamectrl.rml`). The classic menu style's options page (`ui/classicopt.rml`) has the counters row too, and no support powers row because the classic sidebar has no fifth tab.
+- `ShowSidebarCounters` is not converted. `OptionsClass::Load_Settings` reads it, and its row is in the game controls dialog (`ui/gamectrl.rml`) and on the classic menu style's options page (`ui/classicopt.rml`).
 
 - `HudFramework`, `HudSeparateParts`, `PanelArt` and `HudScale` (the HUD size, 50 to 200 percent) are rows on the Interface page; the others need `HudFramework`. The page shows `HudScale` as the HUD size buttons. `SidebarRows`, `SidebarOpacity`, `ShowFPS` and `ShowFrameGraph` have no row here, since the Display page shows them with its own.
 
