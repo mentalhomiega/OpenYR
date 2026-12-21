@@ -87,7 +87,7 @@ static std::string_view const STATE_STEPS[] = {
 	"powerreadout", "country", "census", "count", "sensors", "partsys", "bullets", "bulletrange", "radbeams",
 	"radlevel", "quantity", "effects", "seq", "plan", "aisummary", "startcheck", "team", "teamtrace", "damagetrace",
 	"buildtrace", "teams", "banims", "banimstate", "poweronline", "bshape", "bshadow", "infstate", "unitstate",
-	"rockerlink", "playanim", "blackout", "emp", "defeat", "houseobjects", "shortgame", "matchoptions",
+	"rockerlink", "playanim", "forgetarmors", "blackout", "emp", "defeat", "houseobjects", "shortgame", "matchoptions",
 	"observer", "anims", "alphashapes", "selectowners", "wall", "ewall", "holdmove", "dump", "lansession", "orphanload", "sceneheight", "statedump",
 	"gamespeed", "speedorder", "classicspeeds", "slowframe", "framelength", "syncrec", "stall", "loadstall", "rounding",
 };

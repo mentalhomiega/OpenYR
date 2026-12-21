@@ -9533,6 +9533,14 @@ static void Rockerlink_Step(StepType const & step)
 }
 
 
+// forgetarmors: drops the armor types the rules declare, as in a game that has just been started, and logs how many are left.
+static void Forgetarmors_Step(StepType const &)
+{
+	Clear_Armor_Types();
+	DebugString("AUTOTEST   forgetarmors: %d armor types, Ares rules %d\n", Armor_Type_Count(), Are_Ares_Rules() ? 1 : 0);
+}
+
+
 // playanim <AnimTypeID> x y [house]: plays one loop of that animation over the cell, owned by the house when one is named.
 static void Playanim_Step(StepType const & step)
 {
@@ -11933,6 +11941,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"unitstate", Unitstate_Step},
 		{"rockerlink", Rockerlink_Step},
 		{"playanim", Playanim_Step},
+		{"forgetarmors", Forgetarmors_Step},
 		{"alphashapes", Alphashapes_Step},
 		{"blackout", Blackout_Step},
 		{"emp", Emp_Step},

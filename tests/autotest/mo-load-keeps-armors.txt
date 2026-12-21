@@ -1,0 +1,7 @@
+; A save loaded after the declared armor types were forgotten brings them back: CHRONOWAVEE strikes with its own harmless AntiGravityWH, so no blast of Fire2 is logged after the load.
+; Run: scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/mo-load-keeps-armors.txt -Mods MentalOmega -Map XMP29U2.MAP -Seconds 60 -Filter "forgetarmors|animdamage CHRONOWAVEE stage 1 |blast Fire2|LOADING GAME|Exception"
+100 command QuickSave
+130 forgetarmors
+130 command QuickLoad
+150 playanim CHRONOWAVEE 60 60
+156 quit

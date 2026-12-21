@@ -64,6 +64,7 @@
 #include "alphashp.h"
 #include "anim.h"
 #include "animtype.h"
+#include "armortypes.h"
 #include "blight.h"
 #include "building.h"
 #include "builtype.h"
@@ -1228,6 +1229,11 @@ bool Load_Game(const char *file_name)
 	Swizzler.Discard();
 	// From here the running game is gone, so a failure leaves nothing to go back to.
 	LoadLeftGameUnplayable = true;
+
+	// A save does not hold the declared armor types, and only the start of a scenario reads them.
+	if (RuleINI != NULL) {
+		Read_Armor_Types(*RuleINI);
+	}
 
 	SaveStreamClass stream(file.Content, SaveStreamClass::MODE_LOAD);
 	bool res = false;
