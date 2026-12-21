@@ -200,7 +200,14 @@ static void Check_For_Focus_Loss(void)
 	}
 }
 
-bool InMainLoop = false;
+
+static void Clear_Match_Outcome(void)
+{
+	PlayerWins = false;
+	PlayerLoses = false;
+	PlayerRestarts = false;
+	PlayerAborts = false;
+}
 
 
 static void Finish_Decided_Game(void)
@@ -218,10 +225,7 @@ static void Finish_Decided_Game(void)
 	// In a campaign a loss set in the same frame as a win decides the game. gamemd's
 	// ProcessPendingGameEnd (0x55CFD0) takes the win in every mode, so a network game does too.
 	bool const won = PlayerWins && (!PlayerLoses || Session.Type != GAME_NORMAL);
-	PlayerWins = false;
-	PlayerLoses = false;
-	PlayerRestarts = false;
-	PlayerAborts = false;
+	Clear_Match_Outcome();
 	if (won) {
 		Do_Win();
 	} else {
@@ -486,6 +490,24 @@ void Rounding_Test_Set(char const * mode)
 }
 
 
+static void Process_Player_Input(void)
+{
+	{
+		PerfScope ui_scope(PERF_FRAME_UI);
+		UIShell.Tick();
+	}
+
+	KeyNumType input;
+	int x;
+	int y;
+	Map.Input(input, x, y);
+	Hotkey_Poll();
+	if (input) {
+		Keyboard_Process(input);
+	}
+}
+
+
 static void Render_Match_View(void)
 {
 	Update_Fogged_Objects();
@@ -513,10 +535,6 @@ static void Render_Match_View(void)
  *=============================================================================================*/
 bool Main_Loop(void)
 {
-	KeyNumType	input;					// Player input.
-	int x;
-	int y;
-
 	//Mono_Set_Cursor(0,0);
 
 	// Each game frame beats, so a skirmish frame counts even when no message pump runs during it.
@@ -531,8 +549,6 @@ bool Main_Loop(void)
 		Finish_Decided_Game();
 		return(!GameActive);
 	}
-
-	InMainLoop = true;
 
 	/*
 	**	Call the focus loss handler
@@ -566,15 +582,7 @@ bool Main_Loop(void)
 	if (Replay_Is_Paused()) {
 		Call_Back();
 		if (SpecialDialog == SDLG_NONE && GameInFocus) {
-			{
-				PerfScope ui_scope(PERF_FRAME_UI);
-				UIShell.Tick();
-			}
-			Map.Input(input, x, y);
-			Hotkey_Poll();
-			if (input) {
-				Keyboard_Process(input);
-			}
+			Process_Player_Input();
 			Apply_Pending_View_Zoom();
 			Map.Render();
 		} else {
@@ -641,15 +649,7 @@ bool Main_Loop(void)
 	*/
 	if (!Session.Play) {
 		if (SpecialDialog == SDLG_NONE && GameInFocus) {
-			{
-				PerfScope ui_scope(PERF_FRAME_UI);
-				UIShell.Tick();
-			}
-			Map.Input(input, x, y);
-			Hotkey_Poll();
-			if (input) {
-				Keyboard_Process(input);
-			}
+			Process_Player_Input();
 			if ((Frame & 7) == 7 && Session.Type == GAME_INTERNET) {
 				Ipx.Store_Stats();
 			}
@@ -728,10 +728,7 @@ bool Main_Loop(void)
 	if (Cinematic_Active()) {
 		// A cinematic only plays: the map's own win or lose, or Esc or a click, ends it with no result.
 		if (Cinematic_End_Requested() || PlayerWins || PlayerLoses || PlayerRestarts || PlayerAborts) {
-			PlayerWins = false;
-			PlayerLoses = false;
-			PlayerRestarts = false;
-			PlayerAborts = false;
+			Clear_Match_Outcome();
 			Do_Cinematic_End();
 			done = true;
 		} else if (!Scen->IsInputLocked) {
@@ -741,7 +738,6 @@ bool Main_Loop(void)
 		if (PlayerWins || PlayerLoses) {
 			if (UIShell.Screen_Shown()) {
 				BEnd(BENCH_GAME_FRAME);
-				InMainLoop = false;
 				return(true);
 			}
 			Finish_Decided_Game();
@@ -761,17 +757,11 @@ bool Main_Loop(void)
 		}
 
 		if (PlayerRestarts) {
-			PlayerWins = false;
-			PlayerLoses = false;
-			PlayerRestarts = false;
-			PlayerAborts = false;
+			Clear_Match_Outcome();
 			Do_Restart();
 			done = true;
 		} else if (PlayerAborts) {
-			PlayerWins = false;
-			PlayerLoses = false;
-			PlayerRestarts = false;
-			PlayerAborts = false;
+			Clear_Match_Outcome();
 			Do_Abort();
 			done = true;
 		}
@@ -805,8 +795,6 @@ bool Main_Loop(void)
 	}
 
 	BEnd(BENCH_GAME_FRAME);
-
-	InMainLoop = false;
 
 	return(!GameActive);
 }
