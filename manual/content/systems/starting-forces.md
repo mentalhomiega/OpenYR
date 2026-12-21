@@ -75,15 +75,15 @@ Vehicles and infantry have separate shortlists. `BaseUnit` types never appear on
 
 ## The start position
 
-Each playing house starts at one of the map's placed waypoints `0` through `7`. A house left over when those run out starts on open ground.
+Each playing house starts at one of the map's start waypoints. These are placed waypoints `0` through `7`, or as many from `0` as the map's `[Basic] StartWaypoints=` says, up to 16. A house left over when those run out starts on open ground.
 
-Every placed waypoint from `0` to `7` is eligible, with one exception. On a map whose [`Official`](/keys/official/#scope-scenarios-2) flag is set, only waypoints below a cutoff are eligible; the key page gives the cutoff. The exception does not apply when any playing seat in the launch file names a start position.
+Every placed start waypoint is eligible, with one exception. On a map whose [`Official`](/keys/official/#scope-scenarios-2) flag is set, only waypoints below a cutoff are eligible; the key page gives the cutoff. The exception does not apply when any playing seat in the launch file names a start position.
 
 Houses take positions in this order:
 
 1. A house whose seat names a start position in [the launch file](/formats/spawn-ini/#who-is-playing) holds it before anybody draws. If that waypoint is not eligible, or another house already holds it, the house draws with the others instead.
 2. The remaining houses draw in turn. When no position is held yet, the house takes an eligible position at random. Otherwise it takes the open position with the greatest total distance from the positions already held.
-3. A house still without a position once every eligible waypoint is held starts at a random spot where an 8-by-8 block of cells inside the playable area is open ground that a tracked vehicle can cross. The start cell is three cells along on each axis from the block's first cell. This cell is found after the map has loaded, and the house holds no numbered position.
+3. A house still without a position once every eligible waypoint is held starts at a random spot where an 8-by-8 block of cells inside the playable area is open ground that a tracked vehicle can cross. The start cell is three cells along on each axis from the block's first cell. This cell is found after the map has loaded, and the house holds no numbered position. When more than eight houses play, such a house takes instead the open ground farthest from the starts already held, in land the first held start can reach, and near ore where there is any. A house the map has no room for sits out, and a message names it.
 
 In a Cooperative match, the draw in step 2 is changed. The map's `[Header]` key `NumCoopHumanStartSpots=` (default `4`) says how many of its first waypoints are kept for people. A person draws at random among waypoints `0` up to that number and takes the next free one when the draw is held. A computer player takes the first free waypoint after them. A house these rules leave without a position draws as in step 2.
 

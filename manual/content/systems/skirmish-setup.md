@@ -1,6 +1,6 @@
 ---
 title: Skirmish setup
-summary: "Seats the person and up to seven computer players in a skirmish from a player list that gives each one a country, color, start position, team and difficulty."
+summary: "Seats the person and up to 15 computer players in a skirmish from a player list that gives each one a country, color, start position, team and difficulty."
 category: multiplayer-networking
 keys:
   - Handle
@@ -15,7 +15,7 @@ related:
     id: spawn-ini
 ---
 
-The skirmish setup screen lists one row for each start position the chosen map has, up to eight. A map with fewer than two start positions still shows two rows. Choosing another map with the Multiplay Map button changes the number of rows.
+The skirmish setup screen lists one row for each start position the chosen map has, up to 16. A map with fewer than two start positions still shows two rows. Choosing another map with the Multiplay Map button changes the number of rows. Add Seat adds rows past the map's start positions, up to 16 in all, and Remove Seat takes the last added row away. A note says how many players will [start on open ground](/systems/starting-forces/#the-start-position).
 
 The first row is the person at the keyboard: the name field, a country, a color, a start position and a team. Every other row starts with one of five choices:
 
@@ -27,7 +27,7 @@ The first row is the person at the keyboard: the name field, a country, a color,
 | Medium AI | A computer player at the middle difficulty. |
 | Hard AI | A computer player at the hardest difficulty. |
 
-A row that holds nobody has its country, color, start and team boxes disabled. A game with no computer player starts with the person alone, whatever the person's team. A game with computer players starts only when its players are not all on one team; otherwise the screen says so and stays open. A map with fewer start positions than the game needs shows a message and keeps the screen open.
+A row that holds nobody has its country, color, start and team boxes disabled. A game with no computer player starts with the person alone, whatever the person's team. A game with computer players starts only when its players are not all on one team; otherwise the screen says so and stays open. A game with more players than the map's start positions and the added seats hold shows a message and keeps the screen open. Choosing Spectator as the first row's country makes the person [watch](/systems/observers/) the computer players.
 
 ## Country, color and start
 
@@ -59,7 +59,7 @@ Each computer player plays at the difficulty its row names. Hard AI gives the ho
 Leaving the screen, whether to play or to cancel, writes the setup to `[Skirmish]` in `RA2MD.INI`:
 
 - `Map` holds the file name of the chosen map.
-- `Slot1` to `Slot8` hold the rows. Each value holds six numbers separated by commas: the choice for the seat (0 Open, 1 Closed, 2 Easy AI, 3 Medium AI, 4 Hard AI), the country's number in the rules' list or `-1` for Random, the color position, the start number or `0` for Random, the team, and the free color, which is `0` for the lobby color.
+- `Slot1` to `Slot16` hold the rows. Each value holds six numbers separated by commas: the choice for the seat (0 Open, 1 Closed, 2 Easy AI, 3 Medium AI, 4 Hard AI), the country's number in the rules' list or `-1` for Random, the color position, the start number or `0` for Random, the team, and the free color, which is `0` for the lobby color.
 - `Units`, `Credits`, `Tech` and `Speed` hold the unit count, the credits, the tech level and the game speed. `Bases`, `Crates`, `Fog`, `Bridges`, `Redeploy`, `ShortGame`, `Engineer`, `SuperWeapons` and `BuildOffAlly` hold the switches as `0` or `1`.
 
 The screen reads these keys each time it opens. The setup therefore comes back after a game started from the screen ends, after a cancel, and after the game is closed and started again. A switch or number the file lacks leaves that setting at the rules' value.
