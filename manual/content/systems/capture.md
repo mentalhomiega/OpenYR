@@ -60,7 +60,7 @@ Six settings on an InfantryType decide what a soldier does when it reaches whate
 
 ### An engineer over a structure
 
-A **deployed vehicle** is a structure whose type names an [`UndeploysInto`](/keys/undeploysinto/) vehicle and is not a construction yard. The engine counts a deployed vehicle as a vehicle, not as a structure, and that distinction runs through the rest of this page, except in the [commando rules](#a-commando-over-a-structure).
+A **deployed vehicle** is a structure whose type names an [`UndeploysInto`](/keys/undeploysinto/) vehicle and is not a construction yard. The engine counts a deployed vehicle as a vehicle, not as a structure, everywhere below except in the [commando rules](#a-commando-over-a-structure).
 
 A player-controlled engineer has separate cursor rules for a structure that meets **all of**:
 
@@ -305,7 +305,7 @@ A destroyed or sold structure produces up to its refund divided by a divisor sur
 
 The divisor is the side's own [`SurvivorDivisor`](/keys/survivordivisor/) when its section sets one. Otherwise it depends on the place of the structure's owner's side in `[Sides]`: [`AlliedSurvivorDivisor`](/keys/alliedsurvivordivisor/) for the first side, [`SovietSurvivorDivisor`](/keys/sovietsurvivordivisor/) for the second and [`ThirdSurvivorDivisor`](/keys/thirdsurvivordivisor/) for the third. A house on no side, or on a side after the third that sets no divisor, gets no survivors from a structure. The stock rules list GDI, Nod and ThirdSide in that order, then Civilian and Mutant, so a civilian house gets none. The divisor is doubled for a captured structure. A type that is not [`Crewed=yes`](/keys/crewed/) produces none, and so does any structure whose side divisor is `0`. Each survivor is the side's crew, the technician, or an engineer; [`Survivor.Side0`](/keys/survivor.side0/) names another type for a side, and [`Crew.TechnicianChance`](/keys/crew.technicianchance/) and [`Crew.EngineerChance`](/keys/crew.engineerchance/) set the odds of the other two.
 
-Each footprint cell then rolls once for one survivor until that count is reached. Two facts set the odds: whether the structure was ever captured, and whether a live saboteur is on record against it. Arming a charge puts the saboteur on record, and the saboteur's death removes it.
+Each footprint cell then rolls once for one survivor until that count is reached. The odds depend on whether the structure was ever captured and whether a live saboteur is on record against it. Arming a charge puts the saboteur on record, and the saboteur's death removes it.
 
 | Roll per footprint cell | No saboteur on record | Saboteur on record |
 | --- | --- | --- |

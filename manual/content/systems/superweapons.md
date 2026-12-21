@@ -598,7 +598,7 @@ Only the first two values are required, and the rest take the defaults in the ex
 
 ## What each behavior delivers
 
-`Type=DropPod` calls the [drop-pod delivery](/systems/drop-pods/#drop-pods-superweapon) on the chosen cell, and `Type=Firestorm` toggles [the firestorm defense](#the-firestorm-defense). This section covers the other behaviors.
+[The firestorm defense](#the-firestorm-defense) describes `Type=Firestorm`. This section covers the other behaviors.
 
 ### Ion cannon
 
