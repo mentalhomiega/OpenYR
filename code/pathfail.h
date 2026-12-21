@@ -33,6 +33,9 @@ struct PathCellState {
 	bool Adjacent = false;		// objects stand in the cells around it
 };
 
+// A PathFailKey flag: the mover avoids threats, so its record holds the closure proof only.
+inline constexpr int PATHFAIL_KEY_AVOIDS_THREATS = 64;
+
 // Everything of the request and of the mover that the search reads outside the map.
 struct PathFailKey {
 	int FromX = 0;
@@ -187,6 +190,9 @@ class PathFailCache
 		// as the entry for the request when the search failed, or drops it.
 		void Begin_Record(PathFailKey const & key, unsigned generation);
 		bool Is_Recording(void) const { return(Recording); }
+
+		// Leaves the cells and verdicts out of the record under way, so only a closure proof can store it.
+		void Drop_Exact(void) { Overflowed = true; }
 
 		// Notes a cell the search read and returns what the record holds of it. `read` gives the cell's
 		// PathCellState; it is called for the first note of each cell only.

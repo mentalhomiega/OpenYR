@@ -229,6 +229,19 @@ void Test_Closure(void)
 	Check(big.Finish_Record(true), "a record over the cell limit is kept by its certificate");
 	PathFailEntry const & kept = *big.Find(Key(6), 1);
 	Check(kept.HasClosure && !kept.HasExact && kept.Cells.empty(), "and holds no cells");
+
+	PathFailCache proof_only(64);
+	proof_only.Begin_Record(Key(7), 1);
+	proof_only.Drop_Exact();
+	proof_only.Note_Cell(5, []() { return(PathCellState()); });
+	Check(!proof_only.Finish_Record(true), "a record without its cells and without a certificate is dropped");
+	proof_only.Begin_Record(Key(7), 1);
+	proof_only.Drop_Exact();
+	proof_only.Note_Cell(5, []() { return(PathCellState()); });
+	proof_only.Set_Closure({{3, 10}}, {wall});
+	Check(proof_only.Finish_Record(true), "a record without its cells is kept by its certificate");
+	PathFailEntry const & proof = *proof_only.Find(Key(7), 1);
+	Check(proof.HasClosure && !proof.HasExact && proof.Cells.empty(), "and holds the certificate alone");
 }
 
 }

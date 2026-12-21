@@ -2103,6 +2103,9 @@ PathStruct * AStarClass::Find_Path(Cell const & from, Cell const & to, FootClass
 	bool const record = FailCache->Seen_Failure(key, generation);
 	if (record) {
 		FailCache->Begin_Record(key, generation);
+		if (key.Flags & PATHFAIL_KEY_AVOIDS_THREATS) {
+			FailCache->Drop_Exact();
+		}
 		Recorder = FailCache;
 		RecordSpeed = foot->TClass->Speed;
 	}
@@ -2611,8 +2614,9 @@ void AStarClass::Note_Reachable_Probe(FootClass const * foot, CellClass const * 
 
 
 // Builds the key of a request the failure cache may hold. Only ground movers on the main pathfinder
-// qualify, and not a mover whose cell test reads more than the cell: trains, tunnellers, units
-// restricted to a land type, and units that avoid threats.
+// qualify, and not a mover whose cell test reads more than the cell: trains, tunnellers and units
+// restricted to a land type. A unit that avoids threats is marked in the key, because its zone
+// corridor follows the threat map and only the closure proof holds for it.
 bool AStarClass::Make_Fail_Key(Cell const & from, Cell const & to, FootClass const * foot, int max_loops, MZoneType mzone, ObstacleAvoidanceType avoidance, PathFailKey & key) const
 {
 	if (!IsFailCacheEnabled || this != &Search || FailCache == NULL || Recorder != NULL) {
@@ -2624,7 +2628,7 @@ bool AStarClass::Make_Fail_Key(Cell const & from, Cell const & to, FootClass con
 	if (foot->RTTI != RTTI_UNIT && foot->RTTI != RTTI_INFANTRY) {
 		return(false);
 	}
-	if (foot->TClass->IsTrain || foot->Threat_Avoidance_Value() > 0.00001) {
+	if (foot->TClass->IsTrain) {
 		return(false);
 	}
 	if (dynamic_cast<TunnelLocomotionClass const *>(foot->Locomotion.get()) != NULL) {
@@ -2641,7 +2645,8 @@ bool AStarClass::Make_Fail_Key(Cell const & from, Cell const & to, FootClass con
 	key.Type = (uintptr_t)foot->TClass;
 	key.Rtti = foot->RTTI;
 	key.Flags = (foot->IsOnBridge ? 1 : 0) | (foot->IsLocked ? 2 : 0) | (foot->Is_Allowed_To_Leave_Map() ? 4 : 0)
-		| (foot->IsTethered ? 8 : 0) | (ScenarioInit ? 16 : 0) | (Rule->PathUnrestrictedFallback ? 32 : 0);
+		| (foot->IsTethered ? 8 : 0) | (ScenarioInit ? 16 : 0) | (Rule->PathUnrestrictedFallback ? 32 : 0)
+		| (foot->Threat_Avoidance_Value() > 0.00001 ? PATHFAIL_KEY_AVOIDS_THREATS : 0);
 	return(true);
 }
 
