@@ -30,4 +30,6 @@ Overlays other than Tiberium take these stored colors on the in-game radar and i
 
 Cursors, interface graphics, animations and object art that is not a voxel model are SHP files. Cursors and interface graphics load under fixed file names. Most object art loads from `<Image ID>.SHP`, using the type's [Image ID](/keys/image/). A structure's main shape can take a different file name from `Image=` in [its art section](/keys/image/#scope-buildingtype). The art settings [`Theater`](/keys/theater/) and [`NewTheater`](/keys/newtheater/) change the file name to one for the scenario's theater, and their pages say which types each one applies to.
 
-Object art that is not [demand-loaded](/keys/demandload/) is read only from cached archives. [Caching](/formats/mix/#caching) lists which archives are cached and how to replace a file in one. A type whose art file is not found has no image.
+Object art that is not [demand-loaded](/keys/demandload/) is read only from cached archives. [Caching](/formats/mix/#caching) lists which archives are cached and how to replace a file in one.
+
+A PNG sheet with the shape's name, such as `GGWEAP.png` for `GGWEAP.SHP`, changes what is drawn for a shape, or stands in for a shape that is in no archive. A type with neither a shape nor a sheet has no image.

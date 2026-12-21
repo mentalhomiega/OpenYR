@@ -58,7 +58,7 @@ Archives mounted after startup are searched after every startup archive.
 
 When a scenario or saved game uses a different theater from the one last loaded, the game drops the previous theater's archives and mounts the new theater's. These are `<Root>MD.MIX` where that file exists, `<Root>.MIX` and `<Suffix>.MIX`, all cached, then `ISO<Suffix>MD.MIX` and `<IsoRoot>.MIX`, not cached. Of the stock theaters only SNOW has a `<Root>MD.MIX`, `SNOWMD.MIX`. [`Root`](/keys/root/), [`Suffix`](/keys/suffix/#scope-theater) and [`IsoRoot`](/keys/isoroot/) are set per theater.
 
-Each time a scenario or saved game loads, the game drops the previous side's archives and mounts those of the player's side. The two-digit side number `<nn>` is the side's position in the side list: `01` for the first side, `02` for the second. The third side, Yuri, uses the second side's archives, `02`. The archives are mounted in this order:
+Each time a scenario or saved game loads, the game drops the previous side's archives and mounts those of the player's side. The two-digit side number `<nn>` is the side's position in the side list: `01` for the first side, `02` for the second. The third side, Yuri, uses the second side's archives, `02`, and a side can number its own with [`Sidebar.MixFileIndex`](/keys/sidebar.mixfileindex/). The archives are mounted in this order:
 
 1. `E99SC<nn>.MIX` down to `E00SC<nn>.MIX`, cached, only while an expansion is enabled.
 2. `SIDEC<nn>MD.MIX`, cached, where it exists.
@@ -79,7 +79,7 @@ Outside a match the game mounts the no-side archives in the same place: `E99SC00
 
 If a required side archive is missing, the game mounts the first side's archives instead. If those are missing too, the scenario or saved game fails to load, and a scenario reports that it cannot be read.
 
-Speech archives follow the same pattern for the player's side, or in a campaign for the mission's [`SpeechSide`](/keys/speechside/): `E<xx>VOX<nn>.MIX` for each enabled expansion, then `SPEECH<nn>.MIX`. None of them is required: Yuri's Revenge ships no speech archives and keeps its announcer's lines in `AUDIO.BAG`. None of the speech archives is cached.
+Speech archives follow the same pattern for the player's side, or in a campaign for the mission's [`SpeechSide`](/keys/speechside/): `E<xx>VOX<nn>.MIX` for each enabled expansion, then `SPEECH<nn>.MIX`. Their `<nn>` is always the side's position in the side list, so the third side's is `03`. None of them is required: Yuri's Revenge ships no speech archives and keeps its announcer's lines in `AUDIO.BAG`. None of the speech archives is cached.
 
 ## Caching
 
@@ -90,7 +90,9 @@ Whether an archive is cached decides how its members can be read:
 - Many files are read only from cached archives. They include the shapes of object and animation types that are not [demand-loaded](/keys/demandload/), the game fonts, the theater palettes and the mouse cursor. A loose copy of such a file, or a copy in an archive mounted without caching, is not found.
 - Any file the game opens by name can come from either kind of archive.
 
-To replace a file of the first kind, put the replacement in `PCACHE.MIX` or an `ECACHE` archive. Do not also put a copy in an uncached archive that the game searches earlier: `PATCH.MIX` for a file in `PCACHE.MIX`, or `PATCH.MIX` or any `EXPANDMD` archive for a file in an `ECACHE` archive. The game finds that uncached copy first and treats the file as missing.
+Some uncached archives also supply files of the first kind, by reading a member into memory the first time the game asks for it and keeping it. These are `ISOGENMD.MIX`, `ISOGEN.MIX` and the theater's two `ISO` archives, and, while a mod is active, the `EXPANDMD` archives and their replacements.
+
+To replace a file of the first kind, put the replacement in `PCACHE.MIX` or an `ECACHE` archive. Do not also put a copy in an uncached archive that the game searches earlier and that does not do this: `PATCH.MIX`, or, for a file in an `ECACHE` archive while no mod is active, any `EXPANDMD` archive. The game finds that uncached copy first and treats the file as missing.
 
 An archive may carry a digest of its member data. The game checks it when caching the archive and leaves the archive uncached if the digest does not match.
 
