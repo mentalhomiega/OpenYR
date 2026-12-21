@@ -1,6 +1,6 @@
-# Authoring the OpenTS manual
+# Authoring the OpenYR manual
 
-The manual describes the current OpenTS tree for experienced Tiberian Sun
+The manual describes the current OpenYR tree for experienced Tiberian Sun
 modders, players following development, and contributors who need engine
 details. Each fact has one owner, and every behavioral claim must stay within
 its evidence.
@@ -38,7 +38,7 @@ maintainer contracts, not ordinary prose.
 | System | Runtime rules, phases, predicates, formulas, interactions, and outcomes |
 | Format | Registration, structure, loading, search behavior, and record shape |
 | Guide | A procedure or troubleshooting path |
-| Using OpenTS | Setup, configuration, compatibility, migration, or troubleshooting for the current OpenTS version |
+| Using OpenYR | Setup, configuration, compatibility, migration, or troubleshooting for the current OpenYR version |
 | Command | One registered hotkey command, fixed control, or command line option |
 | Internal | Contributor-facing architecture, state, ownership, and invariants |
 
@@ -70,7 +70,7 @@ damage-carrying particle system is a weapons subject. Categories with no pages
 stay out of the navigation.
 
 Guide categories are `setup`, `configuration`, `files-formats`,
-`compatibility-migration`, and `troubleshooting`. Using OpenTS categories are
+`compatibility-migration`, and `troubleshooting`. Using OpenYR categories are
 `getting-started`, `configuration`, `compatibility-migration`, and
 `troubleshooting`. Internal categories are `architecture`,
 `simulation-systems`, `data-scripting`, `rendering-media`, and
@@ -178,7 +178,7 @@ play, so no page describes what happens in it.
 
 Use System `keys` and Guide `uses_keys` for key-only navigation. Use typed
 `related` references for keys, scripting entities, enums, formats, systems,
-commands, guides, Using OpenTS pages, and internals. Only key references may
+commands, guides, Using OpenYR pages, and internals. Only key references may
 carry a scope. Validation resolves targets and adds reverse links.
 
 Do not repeat facts rendered from structured fields, including generated

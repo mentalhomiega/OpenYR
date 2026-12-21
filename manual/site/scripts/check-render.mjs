@@ -15,9 +15,8 @@ import {
 	taxonomyContracts,
 } from './lib/expectations.mjs';
 
-const configuredBase = process.env.DOCS_BASE ?? '/OpenTS-Prepub-Scratch';
+const configuredBase = process.env.DOCS_BASE ?? '/OpenYR';
 const base = configuredBase === '/' ? '' : '/' + configuredBase.replace(/^\/+|\/+$/g, '');
-const isDemoPublication = base.toLowerCase() === '/docs-demo' || process.env.DOCS_DEMO === '1';
 const fixturesEnabled = process.env.MANUAL_TEST_FIXTURES === '1';
 const fixturePage = resolve('dist/keys/oldexample/index.html');
 const inDevelopment = developmentRelease(base);
@@ -108,7 +107,7 @@ const searchScopeContracts = [
 	...taxonomyContracts('using', 'using', UI.usingCategories, UI.navigation.using),
 	['formats/mix/index.html', ['Topic:Binary format', 'Part of the manual:Formats']],
 	['commands/follow/index.html', ['Topic:Player commands', 'Topic:Hotkey commands', 'Part of the manual:Commands']],
-	['using/command-line/help/index.html', ['Topic:Command line options', 'Topic:Developer commands', 'Part of the manual:Using OpenTS']],
+	['using/command-line/help/index.html', ['Topic:Command line options', 'Topic:Developer commands', 'Part of the manual:Using OpenYR']],
 	['keys/bounceanim/index.html', ['Topic:Art', 'Topic:Rules', 'Part of the manual:INI reference']],
 	['keys/action/index.html', ['Topic:Rules', 'Topic:Scenario format', 'Part of the manual:INI reference', 'Part of the manual:Mapping']],
 	['mapping/actions/taction-change-house/index.html', ['Topic:Trigger actions', 'Part of the manual:Mapping']],
@@ -127,7 +126,7 @@ for (const [relative, expected] of searchScopeContracts) {
 
 const indexContracts = [
 	['index.html',
-		['Setup, runtime behavior, configuration, mapping, and source-level internals.', 'Using OpenTS', 'Features & systems', 'All INI keys', 'Commands', 'Formats', '>Modding</h2>', '>Engine development</h2>', 'Engine internals', 'sl-link-card'],
+		['Setup, runtime behavior, configuration, mapping, and source-level internals.', 'Using OpenYR', 'Features & systems', 'All INI keys', 'Commands', 'Formats', '>Modding</h2>', '>Engine development</h2>', 'Engine internals', 'sl-link-card'],
 		['INI files, map data, scripting, engine systems, and versioned changes.', 'Browse the manual', 'Choose your route', 'Why the reference is trustworthy', '>Documentation</h2>', 'INI key reference']],
 	/* Which categories and pages appear is asserted below, against the content
 	   tree, so that filling an empty category is not mistaken for a regression.
@@ -765,15 +764,11 @@ if (!usingNav.includes(`href="${base}/using/command-line/"`)) {
 	throw new Error('Using local navigation does not link Command line options');
 }
 
-const discordInvite = 'https://opents.net/discord';
 const discordPages = readdirSync(resolve('dist'), { recursive: true })
 	.filter((path) => path.endsWith('.html'))
-	.filter((path) => readFileSync(resolve('dist', path), 'utf8').includes(discordInvite));
-if (isDemoPublication && discordPages.length > 0) {
-	throw new Error('Demo publication includes the Discord link in ' + discordPages[0]);
-}
-if (!isDemoPublication && discordPages.length === 0) {
-	throw new Error('Normal publication is missing the Discord link');
+	.filter((path) => readFileSync(resolve('dist', path), 'utf8').includes('https://opents.net/discord'));
+if (discordPages.length > 0) {
+	throw new Error('The OpenTS Discord link is back in ' + discordPages[0]);
 }
 
 const documentationStatusPage = readdirSync(resolve('dist'), { recursive: true })

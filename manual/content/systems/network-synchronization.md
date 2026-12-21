@@ -145,6 +145,6 @@ The Speed slider in the same dialog sets the game speed, which caps the [frame r
 
 ## Compatibility
 
-`NETWORK_REPORT` is a network event that OpenTS adds, and it appears in multiplayer recordings. Every player therefore needs the same OpenTS snapshot, and a recording should be played by the snapshot that wrote it. The events that Tiberian Sun already had keep their IDs.
+`NETWORK_REPORT` is a network event that OpenTS adds, and it appears in multiplayer recordings. Every player therefore needs the same OpenYR snapshot, and a recording should be played by the snapshot that wrote it. The events that Tiberian Sun already had keep their IDs.
 
 The timing reads the measured round trips directly. `LATENCYFUDGE` keeps its event ID and its session setting so that recordings still play, but nothing sends it, and the timing does not read it.

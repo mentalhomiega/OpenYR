@@ -1,6 +1,6 @@
-# OpenTS manual source
+# OpenYR manual source
 
-`manual/` contains the public OpenTS manual for players, modders, and engine
+`manual/` contains the public OpenYR manual for players, modders, and engine
 contributors. Astro and Starlight build the site. Repository policy, build
 instructions, and source conventions remain in
 [CONTRIBUTING.md](../CONTRIBUTING.md), [BUILDING.md](../docs/BUILDING.md), and

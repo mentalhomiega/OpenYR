@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 
 const dist = resolve('dist');
-const configured = process.env.DOCS_BASE ?? '/OpenTS-Prepub-Scratch';
+const configured = process.env.DOCS_BASE ?? '/OpenYR';
 const base = configured === '/' ? '' : `/${configured.replace(/^\/+|\/+$/g, '')}`;
 if (!existsSync(dist)) throw new Error('dist/ is missing; run npm run build first');
 

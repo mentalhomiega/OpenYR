@@ -17,7 +17,7 @@ source_files:
   - code/bink/binkaudio.cpp
 ---
 
-A `.BIK` file holds a Bink movie. Yuri's Revenge ships its movies in this format inside its movie archives, such as `MOVMD03.MIX`. OpenTS decodes Bink 1 movies, revisions `b` and `f` to `k`, with its own decoder, which is based on FFmpeg's. It does not use `BINKW32.DLL`, so every build plays them, the 64-bit build included.
+A `.BIK` file holds a Bink movie. Yuri's Revenge ships its movies in this format inside its movie archives, such as `MOVMD03.MIX`. OpenYR decodes Bink 1 movies, revisions `b` and `f` to `k`, with its own decoder, which is based on FFmpeg's. It does not use `BINKW32.DLL`, so every build plays them, the 64-bit build included.
 
 The pictures of the Yuri's Revenge and Red Alert 2 movies are the same, pixel for pixel, as those the `BINKW32.DLL` of Yuri's Revenge produces. Their sound differs from that library's by one step of the 16-bit sample in one sample in 500 to 1,200, and is otherwise the same.
 

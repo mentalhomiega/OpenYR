@@ -1,7 +1,7 @@
 ---
 format_id: save-games
 title: Save games
-summary: Stores versioned OpenTS game state in `.SAV` and `.NET` files.
+summary: Stores versioned OpenYR game state in `.SAV` and `.NET` files.
 kind: binary
 extensions:
   - .SAV
@@ -32,7 +32,7 @@ source_files:
   - code/voc.cpp
 ---
 
-A saved game is a file in a format specific to OpenTS: `.SAV` for campaigns and skirmishes, and `.NET` for [games against other machines](#numbered-multiplayer-saves). Each file begins with a fixed header and a table of the details the load dialog lists a save by. The game state follows as one block, compressed when compression makes it smaller. The load dialog reads only the header and the table to list a save.
+A saved game is a file in a format specific to OpenYR: `.SAV` for campaigns and skirmishes, and `.NET` for [games against other machines](#numbered-multiplayer-saves). Each file begins with a fixed header and a table of the details the load dialog lists a save by. The game state follows as one block, compressed when compression makes it smaller. The load dialog reads only the header and the table to list a save.
 
 The game writes each save under a temporary name and moves it into place once every byte is on disk, so an interrupted save leaves the previous file intact.
 
@@ -106,7 +106,7 @@ No save is written while a load is pending. A machine that cannot load the save 
 
 ## What the file holds
 
-The listing table holds the description shown in the list, the player's house, the campaign and scenario numbers, and the game type. It also holds three timestamps, all set to the time of the save, a game-version field that is always 1, the program name `SUN.EXE`, and the OpenTS version stamp and save revision described in [What is checked](#what-is-checked). The header holds the version of the file format itself. The load dialog lists saves newest first by the file's last-modified time, not by these timestamps.
+The listing table holds the description shown in the list, the player's house, the campaign and scenario numbers, and the game type. It also holds three timestamps, all set to the time of the save, a game-version field that is always 1, the program name `SUN.EXE`, and the engine version stamp and save revision described in [What is checked](#what-is-checked). The header holds the version of the file format itself. The load dialog lists saves newest first by the file's last-modified time, not by these timestamps.
 
 The game state is a fixed sequence of records, written and read in the same order. It opens with the scenario, the environment, the rules, the animation types and the map. The global values and the lists of the other type definitions and runtime objects follow, and outside a campaign the game options come last. Each list stores its length ahead of its members, and each member stores its fields one by one, so the file does not depend on how objects are laid out in memory.
 
@@ -118,7 +118,7 @@ When [`CarryScenarioFile`](/formats/opents-ini/#what-a-save-carries) in `OPENTS.
 
 ## What is checked
 
-A save is offered and loaded only when its version stamp matches the running version of OpenTS. The load dialog reads the header and listing table of every `.SAV` file in the `Saved Games` folder and skips any file stamped by another version, including another OpenTS release. Tiberian Sun and earlier OpenTS releases wrote saves in a compound-document layout, which this format does not recognize, so those files are skipped as well. There is no conversion.
+A save is offered and loaded only when its version stamp matches the running version of OpenYR. The load dialog reads the header and listing table of every `.SAV` file in the `Saved Games` folder and skips any file stamped by another version, including another release. Tiberian Sun and earlier OpenTS releases wrote saves in a compound-document layout, which this format does not recognize, so those files are skipped as well. There is no conversion.
 
 A save is loaded only when its save revision also matches the running build's. Builds of one version share its stamp, and the revision tells apart those that store the game state differently. A save with the running version's stamp but another revision stays in the load list, dimmed, with `(Incompatible)` before its description. So does a save with no revision, written by a build from before saves recorded one. Trying to load it shows `This save was made by a build that stores games differently, so it cannot be loaded.`, and the list stays open. The delete list marks it the same way without dimming it, and the save list shows it like any other save, so saving over it replaces it with one the running build loads.
 

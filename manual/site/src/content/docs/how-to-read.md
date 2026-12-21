@@ -3,7 +3,7 @@ title: How to read the manual
 description: The kinds of page in the manual and how to read them.
 ---
 
-The manual documents the OpenTS engine, the files it reads, and the source that implements it.
+The manual documents the OpenYR engine, the files it reads, and the source that implements it.
 
 ## Kinds of page
 
@@ -11,10 +11,10 @@ The manual documents the OpenTS engine, the files it reads, and the source that 
 - **Reference tables** list every setting accepted by a file, section, or object type, and link to the entry for each one. [`Rules`](/reference/rules/) is the table for `rules.ini`.
 - **Feature pages** describe one runtime behavior in the order the engine decides it, and link to the settings that control it.
 - **Guides** state the steps of one task and the conditions under which it fails.
-- **Using OpenTS pages** cover setup, configuration, compatibility, migration, and troubleshooting for the current OpenTS version.
+- **Using OpenYR pages** cover setup, configuration, compatibility, migration, and troubleshooting for the current OpenYR version.
 - **Format pages** describe a file's role, how the engine loads it, and the layout of its records.
 - **Engine internals** describe the implementation behind a subsystem and the ownership boundaries it keeps. They assume repository familiarity.
-- **Change records** state one deliberate OpenTS change and, when it is breaking, the migration it requires.
+- **Change records** state one deliberate engine change and, when it is breaking, the migration it requires.
 - **[Glossary](/glossary/) entries** define a word that recurs across the manual without a shorter synonym, and link to the page that explains it in full.
 
 ## Finding a page
@@ -65,4 +65,4 @@ Spellings that differ only by uppercase or lowercase letters are distinct keys, 
 
 ## Releases and history
 
-Everything the engine accepted before OpenTS versioning began is the vanilla baseline, so baseline entities have no **Added in** label. An entity that OpenTS has added or changed carries an **Added in** or **Changed in** label, and the full timeline behind it sits at the foot of the page. Removed entities remain available at their established routes for exact searches and compatibility work.
+Everything the engine accepted before versioning began is the vanilla baseline, so baseline entities have no **Added in** label. An entity that OpenTS or OpenYR has added or changed carries an **Added in** or **Changed in** label, and the full timeline behind it sits at the foot of the page. Removed entities remain available at their established routes for exact searches and compatibility work.

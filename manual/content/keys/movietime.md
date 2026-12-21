@@ -7,4 +7,4 @@ when_omitted:
   value: ".25"
 ---
 
-The value was meant to set the length of a screen-capture recording. At 15 frames a second, the default quarter of a minute is 225 frames. No build of OpenTS runs that recording.
+The value was meant to set the length of a screen-capture recording. At 15 frames a second, the default quarter of a minute is 225 frames. No build of OpenYR runs that recording.

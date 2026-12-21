@@ -10,8 +10,8 @@ export const UI = {
 		howToRead: 'How to read the manual',
 		glossary: 'Glossary',
 		systems: 'Features & systems',
-		using: 'Using OpenTS',
-		browseUsing: 'Using OpenTS index',
+		using: 'Using OpenYR',
+		browseUsing: 'Using OpenYR index',
 		commandLine: 'Command line options',
 		commands: 'Commands',
 		browseCommands: 'Command index',
@@ -77,7 +77,7 @@ export const UI = {
 		debugOnly: 'Debug only',
 		noDescription: 'No engine description.',
 		/** @param {string} title @param {string} kindLabel */
-		pageDescription: (title, kindLabel) => `${title}: OpenTS ${kindLabel.toLowerCase()}.`,
+		pageDescription: (title, kindLabel) => `${title}: OpenYR ${kindLabel.toLowerCase()}.`,
 	},
 	changeCategories: {
 		feature: 'New',
@@ -91,7 +91,7 @@ export const UI = {
 		{ id: 'file', title: 'Configuration file', description: 'Named configuration files and the sections they load.' },
 		{ id: 'registry', title: 'Registry', description: 'Lists that register IDs and their definition sections.' },
 		{ id: 'record', title: 'Record', description: 'Comma-separated records with positional fields.' },
-		{ id: 'binary', title: 'Binary format', description: 'Binary assets and persistence files consumed by OpenTS.' },
+		{ id: 'binary', title: 'Binary format', description: 'Binary assets and persistence files consumed by OpenYR.' },
 	],
 	search: {
 		filterGroups: {
@@ -151,7 +151,7 @@ export const UI = {
 			system: 'Feature or system',
 			command: 'Command',
 			guide: 'Guide',
-			using: 'Using OpenTS',
+			using: 'Using OpenYR',
 			internal: 'Engine internal',
 		},
 	},
@@ -214,7 +214,7 @@ export const UI = {
 		editorData: 'Editor data',
 		iniExample: 'INI example',
 		/** @param {number} index @param {string} id */
-		pageDescription: (index, id) => `OpenTS scripting record ${index} (${id}).`,
+		pageDescription: (index, id) => `OpenYR scripting record ${index} (${id}).`,
 	},
 	specification: {
 		title: 'Specification',
@@ -233,7 +233,7 @@ export const UI = {
 	},
 	key: {
 		/** @param {string} key */
-		pageDescription: (key) => `OpenTS INI reference for ${key}: accepted values, applicable sections, and omission behavior.`,
+		pageDescription: (key) => `OpenYR INI reference for ${key}: accepted values, applicable sections, and omission behavior.`,
 		noEffectTitle: 'This setting has no runtime effect',
 		noEffectBody: 'The engine accepts and loads it, but no gameplay code uses the stored value.',
 		caseTitle: 'Case-sensitive spelling',
@@ -246,7 +246,7 @@ export const UI = {
 	},
 	tombstone: {
 		title: 'Removed entity',
-		body: 'This historical entity remains searchable at its established route. It is not part of the active OpenTS reference.',
+		body: 'This historical entity remains searchable at its established route. It is not part of the active OpenYR reference.',
 		aliases: 'Search aliases',
 		replacement: 'Replacement',
 	},

@@ -224,7 +224,7 @@ def command_check(arguments):
 
 def parser():
     result = argparse.ArgumentParser(
-        description="Update, validate, and preview the OpenTS manual")
+        description="Update, validate, and preview the OpenYR manual")
     commands = result.add_subparsers(dest="command", required=True)
     for name, help_text in (
         ("update", "regenerate data and run fast structural validation"),

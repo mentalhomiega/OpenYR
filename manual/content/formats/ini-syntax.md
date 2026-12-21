@@ -1,10 +1,10 @@
 ---
 format_id: ini-syntax
 title: INI syntax
-summary: Defines the section, key, value, and comment syntax accepted by the OpenTS INI parser.
+summary: Defines the section, key, value, and comment syntax accepted by the OpenYR INI parser.
 kind: syntax
 applies_to:
-  - OpenTS INI files
+  - OpenYR INI files
 source_files:
   - code/ini.cpp
   - code/ccini.cpp

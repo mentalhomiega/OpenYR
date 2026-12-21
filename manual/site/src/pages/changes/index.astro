@@ -19,7 +19,7 @@ const ordered = releases().map((release) => ({
 const labels = UI.changeCategories;
 ---
 
-<StarlightPage frontmatter={{ title: 'Changes', description: 'Versioned OpenTS behavior and compatibility changes.', tableOfContents: false }}>
+<StarlightPage frontmatter={{ title: 'Changes', description: 'Versioned OpenYR behavior and compatibility changes.', tableOfContents: false }}>
 	<p class="ots-lede">Versioned behavior and compatibility changes, newest release first.</p>
 	{ordered.map(({ release, items }) => (
 		<section class="ots-change-release" id={'release-' + release.version}>

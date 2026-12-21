@@ -228,7 +228,7 @@ The two arrows below the cameos scroll the shown tab's strip by a screenful, and
 
 An arrow is enabled only when the shown tab holds more cameos than fit on the screen. When the whole list fits, both arrows are disabled and ignore clicks, and their tooltips add `(Disabled)`. The tooltips read Down Scroll Arrow for the left arrow and Up Scroll Arrow for the right one.
 
-An observer's panel holds no cameos, so its arrows stay disabled. In gamemd an observer's arrows scroll a list of houses, one house per click. OpenTS does not draw that list yet.
+An observer's panel holds no cameos, so its arrows stay disabled. In gamemd an observer's arrows scroll a list of houses, one house per click. OpenYR does not draw that list yet.
 
 Twelve commands do the same from the keyboard, and every one of them moves only the shown tab's strip. The Structure List and Unit List commands move the shown strip just as the Sidebar commands do.
 
@@ -281,7 +281,7 @@ With something selected, a left click in the radar picture can act as a click on
 
 ### The diplomacy and options buttons
 
-In the classic interface, the two buttons above the radar pane are diplomacy on the left and options on the right. The modern interface has the options button but no diplomacy button. Options opens the same menu as [Options](/commands/options/). In a campaign, and in a Cooperative game against other machines, diplomacy opens the mission briefing text. In skirmish and every other multiplayer game it does nothing yet, because OpenTS has no diplomacy screen.
+In the classic interface, the two buttons above the radar pane are diplomacy on the left and options on the right. The modern interface has the options button but no diplomacy button. Options opens the same menu as [Options](/commands/options/). In a campaign, and in a Cooperative game against other machines, diplomacy opens the mission briefing text. In skirmish and every other multiplayer game it does nothing yet, because OpenYR has no diplomacy screen.
 
 ### The mode buttons
 

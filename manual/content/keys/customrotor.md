@@ -8,4 +8,4 @@ when_omitted:
   value: "no"
 ---
 
-OpenTS draws no separate rotor blades over an aircraft, so it never selects rotor artwork for each facing. [`Rotors`](/keys/rotors/) is unused for the same reason.
+OpenYR draws no separate rotor blades over an aircraft, so it never selects rotor artwork for each facing. [`Rotors`](/keys/rotors/) is unused for the same reason.

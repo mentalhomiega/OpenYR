@@ -1,6 +1,6 @@
-const DEFAULT_SITE = 'https://opents-developers.github.io';
-const DEFAULT_BASE = '/OpenTS-Prepub-Scratch';
-const DEFAULT_REPOSITORY = 'https://github.com/OpenTS-Developers/OpenTS-Prepub-Scratch';
+const DEFAULT_SITE = 'https://mentalhomiega.github.io';
+const DEFAULT_BASE = '/OpenYR';
+const DEFAULT_REPOSITORY = 'https://github.com/mentalhomiega/OpenYR';
 
 function configuredValue(env, name, fallback) {
 	const value = env?.[name]?.trim();

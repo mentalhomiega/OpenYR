@@ -35,7 +35,7 @@ The render callback never allocates memory, logs, opens a file, or waits on a lo
 
 ### Device
 
-The device layer is the `AudioDeviceClass` interface, and the game uses its miniaudio implementation. Another library could replace the output device behind that interface without changes to the mixer. The mixer's resampler and the decoders still come from miniaudio. OpenTS builds miniaudio with only its device layer, its resampler and its WAV, Ogg Vorbis, FLAC and MP3 decoders; its engine, node graph and resource manager are compiled out.
+The device layer is the `AudioDeviceClass` interface, and the game uses its miniaudio implementation. Another library could replace the output device behind that interface without changes to the mixer. The mixer's resampler and the decoders still come from miniaudio. OpenYR builds miniaudio with only its device layer, its resampler and its WAV, Ogg Vorbis, FLAC and MP3 decoders; its engine, node graph and resource manager are compiled out.
 
 The device opens as 48 kHz stereo 32-bit float and requests three periods of 10 ms. The backend may choose a different period size or count. miniaudio converts that output to the hardware's own rate, so the mixer runs at 48 kHz on every device, including after the output moves to another device. miniaudio's null backend is excluded: a machine with no sound hardware gets no device, and the game plays no sound.
 

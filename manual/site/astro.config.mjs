@@ -165,14 +165,9 @@ const scenarioItems = scenarioGroups(rawKeys).map((group) => ({
 const social = [
 	{
 		icon: /** @type {const} */ ('github'),
-		label: 'OpenTS on GitHub',
+		label: 'OpenYR on GitHub',
 		href: siteConfig.repositoryUrl,
 	},
-	...(!siteConfig.demo ? [{
-		icon: /** @type {const} */ ('discord'),
-		label: 'OpenTS Discord',
-		href: 'https://opents.net/discord',
-	}] : []),
 ];
 
 export default defineConfig({
@@ -184,8 +179,8 @@ export default defineConfig({
 	},
 	integrations: [
 		starlight({
-			title: 'OpenTS Manual',
-			description: 'OpenTS setup, features, commands, formats, INI files, mapping, internals, and changes.',
+			title: 'OpenYR Manual',
+			description: 'OpenYR setup, features, commands, formats, INI files, mapping, internals, and changes.',
 			customCss: ['./src/styles/custom.css'],
 			components: {
 				Head: './src/components/Head.astro',

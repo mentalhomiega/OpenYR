@@ -4,9 +4,9 @@ import { resolveSiteConfig, sourceFileUrl } from '../src/lib/site-config.mjs';
 
 test('site configuration uses the published manual defaults', () => {
 	assert.deepEqual(resolveSiteConfig({}), {
-		site: 'https://opents-developers.github.io',
-		base: '/OpenTS-Prepub-Scratch',
-		repositoryUrl: 'https://github.com/OpenTS-Developers/OpenTS-Prepub-Scratch',
+		site: 'https://mentalhomiega.github.io',
+		base: '/OpenYR',
+		repositoryUrl: 'https://github.com/mentalhomiega/OpenYR',
 		revision: 'main',
 		demo: false,
 	});

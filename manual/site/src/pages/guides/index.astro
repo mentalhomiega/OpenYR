@@ -14,7 +14,7 @@ const populatedCategories = GUIDE_CATEGORIES.map((category) => ({
 })).filter((category) => category.entries.length > 0);
 ---
 
-<StarlightPage frontmatter={{ title: 'Guides', description: 'Procedures and failure cases for OpenTS and Tiberian Sun modding tasks.', tableOfContents: false }}>
+<StarlightPage frontmatter={{ title: 'Guides', description: 'Procedures and failure cases for OpenYR and Yuri\'s Revenge modding tasks.', tableOfContents: false }}>
 	<p class="ots-lede">Procedures and failure cases for common modding tasks.</p>
 	{populatedCategories.length > 0 ? populatedCategories.map((category) => (
 		<section class="ots-hub-section">

@@ -26,7 +26,7 @@ cmake --build build --config Debug
 
 The Debug build writes `OpenYRGameD.exe`, its symbol file, its map file, and the matching `Language.dll` to `build/bin/Debug/`. It also copies the repository's `ui/` directory of interface documents, styles, and font beside them. Use `--config Release` to write `OpenYRGame.exe` to `build/bin/Release/` instead. Each configuration has its own output folder, and the build copies nothing outside the build directory.
 
-OpenTS builds only for 64-bit Windows, and configuration stops with an error for `-A Win32`. A build directory that was configured for `Win32` before must be deleted, or emptied, and configured again with `-A x64`. [Compatibility and save games](/using/compatibility-and-saves/) explains what changed for saves and network games.
+OpenYR builds only for 64-bit Windows, and configuration stops with an error for `-A Win32`. A build directory that was configured for `Win32` before must be deleted, or emptied, and configured again with `-A x64`. [Compatibility and save games](/using/compatibility-and-saves/) explains what changed for saves and network games.
 
 Put the required game data in `Run/`, then launch the built executable and name that data directory:
 

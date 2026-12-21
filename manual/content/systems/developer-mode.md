@@ -130,7 +130,7 @@ Typing a code switches its effect on, and typing it again switches it off. Each 
 
 The menu matches a code anywhere in the typed letters and digits, so `XPENGO` also switches `PENGO`. Any other key clears what has been typed, and so does a match. After 31 characters without a match, the typed text starts over. Each letter and digit typed on this menu is also written to the debug log.
 
-Starting a LAN game switches both codes off. A skirmish game keeps them. No setting reads or saves either code, so both are off each time OpenTS is launched.
+Starting a LAN game switches both codes off. A skirmish game keeps them. No setting reads or saves either code, so both are off each time OpenYR is launched.
 
 ### The version dialog
 

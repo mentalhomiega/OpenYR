@@ -8,4 +8,4 @@ when_omitted:
   value: "-1"
 ---
 
-The name describes the tile set that would replace this one when a map is converted to the snow theater. OpenTS performs no such conversion and never reads the value, so it affects neither the game nor multiplayer synchronization.
+The name describes the tile set that would replace this one when a map is converted to the snow theater. OpenYR performs no such conversion and never reads the value, so it affects neither the game nor multiplayer synchronization.

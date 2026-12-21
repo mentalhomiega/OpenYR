@@ -14,8 +14,8 @@ const categories = USING_CATEGORIES.map((category) => ({
 })).filter((category) => category.entries.length > 0);
 ---
 
-<StarlightPage frontmatter={{ title: 'Using OpenTS', description: 'Current developer-build setup, local data, configuration, compatibility, and troubleshooting.', tableOfContents: false }}>
-	<p class="ots-lede">Developer-build setup, local data, configuration, and save-game behavior.</p>
+<StarlightPage frontmatter={{ title: 'Using OpenYR', description: 'Setup, local data, configuration, compatibility, and troubleshooting.', tableOfContents: false }}>
+	<p class="ots-lede">Setup, local data, configuration, and save-game behavior.</p>
 	{categories.map((category) => (
 		<section class="ots-hub-section">
 			<h2 id={category.id}>{category.title}</h2>
@@ -25,7 +25,7 @@ const categories = USING_CATEGORIES.map((category) => ({
 					<LinkCard
 						title="Command line options"
 						href={withBase('/using/command-line/')}
-						description="Options accepted on the OpenTS command line."
+						description="Options accepted on the OpenYR command line."
 					/>
 				)}
 				{category.entries.map((entry) => (

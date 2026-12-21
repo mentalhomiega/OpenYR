@@ -1,6 +1,6 @@
 ---
 title: Configuration files
-summary: OpenTS reads player options, hotkeys, rules, art, media registries, and scenario data from separate files.
+summary: OpenYR reads player options, hotkeys, rules, art, media registries, and scenario data from separate files.
 category: configuration
 source_files:
   - code/init.cpp
@@ -18,7 +18,7 @@ Look up a configuration fact in the area that covers it:
 | [INI Reference](/reference/) | Accepted keys, sections, value types, and established omission behavior |
 | [Formats](/formats/) | File loading, registration sections, record structure, and companion files |
 | [Commands](/commands/) | Hotkey command names and fixed controls |
-| [Command line options](/using/command-line/) | Options accepted on the OpenTS command line |
+| [Command line options](/using/command-line/) | Options accepted on the OpenYR command line |
 | [Mapping](/mapping/) | Scenario sections, triggers, TeamTypes, TaskForces, Scripts, and AI triggers |
 
 The game reads its configuration from these files:

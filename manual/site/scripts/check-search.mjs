@@ -15,7 +15,7 @@ import {
 
 const pagefindDirectory = resolve('dist/pagefind');
 const pagefindModule = resolve(pagefindDirectory, 'pagefind.js');
-const configuredBase = process.env.DOCS_BASE ?? '/OpenTS-Prepub-Scratch';
+const configuredBase = process.env.DOCS_BASE ?? '/OpenYR';
 const base = configuredBase === '/' ? '' : `/${configuredBase.replace(/^\/+|\/+$/g, '')}`;
 const fixturesEnabled = process.env.MANUAL_TEST_FIXTURES === '1';
 const fixturePage = resolve('dist/keys/oldexample/index.html');

@@ -488,7 +488,7 @@ export function validateProse(entries: ProseEntry[], references: ProseReferenceI
 	for (const entry of entries) {
 		const record = keys.get(entry.data.key);
 		if (!record) {
-			errors.push(`${entry.id}: key "${entry.data.key}" is not parsed by OpenTS`);
+			errors.push(`${entry.id}: key "${entry.data.key}" is not parsed by OpenYR`);
 			continue;
 		}
 		const expectedId = entry.data.scope ? `${record.route_id}--${entry.data.scope}` : record.route_id;
