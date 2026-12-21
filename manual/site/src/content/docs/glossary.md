@@ -93,7 +93,7 @@ An Image ID is not an ObjectType ID. The two are separate names, and a building 
 
 ## Ion storm
 
-An ion storm is a global condition that grounds aircraft and hovercraft, calls lightning down onto cells across the map, and swaps the scenario's lighting to its ion values. Nothing starts one in a running game: the ion storm trigger actions call the lightning storm superweapon instead.
+An ion storm is a global condition that grounds aircraft and hovercraft, calls lightning down onto cells across the map, and swaps the scenario's lighting to its ion values. Nothing starts one in a running game: the ion storm trigger actions call the lightning storm instead.
 
 An ion storm is not the Ion cannon, a superweapon a house fires once its charge is ready. [Ion storms](/systems/ion-storms/) covers what the storm's lightning strikes and what it disables.
 
