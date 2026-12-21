@@ -1,6 +1,6 @@
 ---
 title: Project status
-summary: OpenTS provides playable releases and nightly developer builds; campaigns, skirmish, saving, and LAN play are functional.
+summary: OpenYR is in play-testing, with skirmish and campaign missions of Yuri's Revenge and Red Alert 2 playable.
 category: getting-started
 source_files:
   - README.md
@@ -12,15 +12,15 @@ related:
     id: game-data
 ---
 
-OpenTS continues the reconstructed Tiberian Sun engine as an actively developed project. Each release provides a standalone `OpenYRGame.exe` and its `Language.dll` for 64-bit Windows, published with the engine source and this manual.
+OpenYR is an open-source engine for *Red Alert 2: Yuri's Revenge*, built on the OpenTS rebuild of the Tiberian Sun engine. It targets Yuri's Revenge 1.001 and runs on 64-bit Windows.
 
-Release 0.1.0 runs the full Tiberian Sun 2.03 Firestorm game, with the fixes and changes listed in its release notes. The GDI, Nod and Firestorm campaigns, skirmish, and saving and loading have had full play-through testing. LAN multiplayer is playable and has had more limited testing. No user-visible regression from the original game is currently known. CnCNet play is not yet supported.
+OpenYR is in play-testing. Skirmish and the campaign missions of Yuri's Revenge and Red Alert 2 are playable. Scripted tests take those missions to a win by forcing what each map's triggers wait for, and a person has not played every mission to its end. Expect bugs and missing features. It is not yet a full replacement for the original game.
 
-## Releases and developer builds
+A skirmish or LAN game takes up to 16 players. Online play goes through CnCNet, from the Multiplayer menu.
 
-Stable releases are published on the project's GitHub releases page. Nightly developer builds carry the latest merged changes without release validation, and their downloads expire after 90 days.
+## Releases
 
-OpenTS does not distribute the original game assets. They come from an existing Tiberian Sun installation; [Game data](/using/game-data/) covers where a developer build finds them.
+Releases are published on the [OpenYR releases page](https://github.com/mentalhomiega/OpenYR/releases). They contain no game assets, so you need your own installed copy of Yuri's Revenge. [Game data](/using/game-data/) covers where a developer build finds it.
 
 ## Toolchain and targets
 

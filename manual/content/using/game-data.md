@@ -1,6 +1,6 @@
 ---
 title: Game data
-summary: A local developer build reads legitimately owned Tiberian Sun data from the repository's Run directory.
+summary: A local developer build reads your own Yuri's Revenge data from the repository's Run directory.
 category: getting-started
 source_files:
   - README.md
@@ -23,11 +23,9 @@ related:
 
 The repository holds the engine source and build inputs. It holds no maps, movies, audio or other proprietary game assets.
 
-Copy the data from a legitimately owned copy of Tiberian Sun into `Run/`. Git ignores everything in `Run/` except the tracked `Run/place_steam_build_here` marker.
+Copy the data from your own installed copy of Yuri's Revenge into `Run/`, or name the installation with `-DATADIR`. Git ignores everything in `Run/` except the tracked `Run/place_steam_build_here` marker.
 
 Keep the data in `Run/`, not in the CMake build directory. A build writes its output only to `build/bin/<configuration>/` and copies nothing into `Run/`. [Build and run](/using/build-and-run/) shows how to launch a build with `Run/` as its data directory.
-
-The game offers Firestorm only when it finds `FIRESTRM.INI`, either as a loose file or inside `PATCH.MIX`, `PCACHE.MIX`, or an `EXPAND` or `ECACHE` [archive](/formats/mix/). No other expansion file is checked. Without `FIRESTRM.INI` only the base game can be played, and with it Firestorm is offered even when other expansion files are missing. `RulesExpansion` in [`OPENTS.INI`](/formats/opents-ini/) can name a different file.
 
 ## Keeping the data somewhere else
 

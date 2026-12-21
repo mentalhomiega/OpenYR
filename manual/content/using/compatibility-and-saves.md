@@ -12,7 +12,7 @@ related:
     id: project-status
 ---
 
-OpenTS uses the English Tiberian Sun 2.03 release as its inherited data and behavior baseline.
+The data and behavior baseline is Yuri's Revenge 1.001.
 
 A build lists and loads only saves written by the same OpenTS version. Every save records a version stamp: the major, minor, and patch numbers of the version shown in the corner of the title screen. A prerelease label such as `-beta1` and the build details in parentheses after the number are not part of the stamp.
 
