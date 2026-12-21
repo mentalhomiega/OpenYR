@@ -406,6 +406,7 @@ class TeamClass : public AbstractClass
 		 * Keeping the members moving and fighting together.
 		 */
 		int Recruit(int typeindex);
+		template<class T> int Recruit_Nearest(DynamicVectorClass<T *> const & objects, int & typeindex, int group, Coord const & center);
 		bool Is_A_Member(void const * who) const;
 		bool Coordinate_Regroup(void);
 		void Coordinate_Attack(void);

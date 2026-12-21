@@ -1293,6 +1293,46 @@ bool TeamClass::Remove(FootClass * obj, int typeindex, bool enter_idle)
 }
 
 
+/// <summary>
+/// Adds the nearest object of the list that the team may take.
+/// </summary>
+/// <param name="typeindex">The member slot being filled; Can_Add sets it to the slot of each object it tests.</param>
+/// <returns>The number of objects added, 0 or 1.</returns>
+template<class T>
+int TeamClass::Recruit_Nearest(DynamicVectorClass<T *> const & objects, int & typeindex, int group, Coord const & center)
+{
+	T * best = NULL;
+	int bestdist = -1;
+
+	for (int index = 0; index < objects.Count(); index++) {
+		T * object = objects[index];
+		// Can_Add refuses another house's object, so its distance is never used.
+		if (object->House != House) {
+			continue;
+		}
+		if (group == -2 || object->Group == group || Class->IsRecruiter) {
+			int d = object->Relative_Distance(center);
+
+			if (object->Group != group) {
+				d += 50 * CELL_LEPTON;
+			}
+
+			if ((d < bestdist || bestdist == -1) && Can_Add(object, typeindex)) {
+				best = object;
+				bestdist = d;
+			}
+		}
+	}
+
+	if (best == NULL) {
+		return(0);
+	}
+	best->Assign_Target(NULL);
+	Add(best);
+	return(1);
+}
+
+
 /***********************************************************************************************
  * TeamClass::Recruit -- Attempts to recruit members to the team for the given index ID.       *
  *                                                                                             *
@@ -1330,74 +1370,17 @@ int TeamClass::Recruit(int typeindex)
 		switch ((RTTIType)Class->TaskForce->Members[typeindex].Class->RTTI) {
 
 			/*
-			**	For infantry objects, sweep through the infantry in the game looking for
-			**	ones owned by the house that owns the team. When found, try to add.
+			**	For infantry and aircraft objects, sweep through those in the game looking for
+			**	the nearest one owned by the house that owns the team. When found, try to add.
 			*/
 			case RTTI_INFANTRYTYPE:
 			case RTTI_INFANTRY:
-				{
-					InfantryClass * best = 0;
-					int bestdist = -1;
-
-					for (int index = 0; index < Infantry.Count(); index++) {
-						InfantryClass * infantry = Infantry[index];
-						// Can_Add refuses another house's object, so its distance is never used.
-						if (infantry->House != House) {
-							continue;
-						}
-						if (group == -2 || infantry->Group == group || Class->IsRecruiter) {
-							int d = infantry->Relative_Distance(center);
-
-							if (infantry->Group != group) {
-								d += 50 * CELL_LEPTON;
-							}
-
-							if ((d < bestdist || bestdist == -1) && Can_Add(infantry, typeindex)) {
-								best = infantry;
-								bestdist = d;
-							}
-						}
-					}
-
-					if (best) {
-						best->Assign_Target(NULL);
-						Add(best);
-						added++;
-					}
-				}
+				added += Recruit_Nearest(Infantry, typeindex, group, center);
 				break;
 
 			case RTTI_AIRCRAFTTYPE:
 			case RTTI_AIRCRAFT:
-				{
-					AircraftClass * best = 0;
-					int bestdist = -1;
-
-					for (int index = 0; index < Aircraft.Count(); index++) {
-						AircraftClass * aircraft = Aircraft[index];
-						if (aircraft->House != House) {
-							continue;
-						}
-						if (group == -2 || aircraft->Group == group || Class->IsRecruiter) {
-							int d = aircraft->Relative_Distance(center);
-
-							if (aircraft->Group != group) {
-								d += 50 * CELL_LEPTON;
-							}
-
-							if ((d < bestdist || bestdist == -1) && Can_Add(aircraft, typeindex)) {
-								best = aircraft;
-								bestdist = d;
-							}
-						}
-					}
-
-					if (best) {
-						best->Assign_Target(NULL);
-						Add(best);
-						added++;
-					}
-				}
+				added += Recruit_Nearest(Aircraft, typeindex, group, center);
 				break;
 
 			case RTTI_UNITTYPE:
