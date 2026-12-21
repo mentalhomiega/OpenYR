@@ -131,7 +131,7 @@ NodeCount=4
 
 A house with an empty list generates a plan at either of these moments:
 
-- a computer house's MCV deploys into a [`ConstructionYard=yes`](/keys/constructionyard/) BuildingType outside a campaign game;
+- outside a campaign game, a computer house's MCV deploys into a [`ConstructionYard=yes`](/keys/constructionyard/) BuildingType, or the match places its [starting construction yard](/systems/starting-forces/);
 - a house passes to the computer while it owns a structure that [`BuildConst`](/keys/buildconst/) lists.
 
 A list the scenario supplies, including one from a spawn house section, prevents generation. At either of those moments, a generated plan puts its first node on the construction yard's cell, and a supplied plan moves only its first `ConstructionYard=yes` node onto the yard.
@@ -248,7 +248,7 @@ A naval structure skips this search. The house looks for open water near its bas
 
 The base center is a cell set by one of three events:
 
-- a computer house's MCV deploys outside a campaign game, which sets it to the new construction yard's cell;
+- outside a campaign game, a computer house's MCV deploys or the match places its starting construction yard, which sets it to that yard's cell;
 - a house passes to the computer, which sets it to the cell of a construction yard it owns;
 - the [Auto Base Building](/mapping/actions/taction-base-building/) trigger action turns base building on, which sets it to the house's first construction yard.
 
