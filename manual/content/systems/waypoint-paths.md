@@ -24,7 +24,7 @@ Paths exist only on the machine of the player who plotted them, and other player
 
 Waypoint mode starts in one of two ways:
 
-- [Waypoint Mode](/commands/waypointmode/) selects the first path that holds no waypoints. Either is refused when all twelve paths hold waypoints.
+- [Waypoint Mode](/commands/waypointmode/) selects the first path that holds no waypoints. It is refused when all twelve paths hold waypoints.
 - With nothing selected, a click on a waypoint selects that waypoint's path, even when all twelve paths are in use. If a selectable object is under the cursor, the click selects the object instead.
 
 Neither works while a structure is waiting to be placed.
