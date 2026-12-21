@@ -6,7 +6,7 @@ A 3840x2160 screen is drawn as a 1920x1080 frame at the default interface scale 
 
 ## How it is drawn
 
-Our own software drawing, no RmlUi: the loading screen runs on the game's 16-bit surface while a scenario loads. The layout is drawn and enlarged as before (`Present` in `code/loadscreen.cpp`); then `LoadNativeUI::Draw` (`code/loadscreennative.cpp`) paints the native pieces over the enlarged picture.
+We draw these pieces in software, without RmlUi, because the loading screen runs on the game's 16-bit surface while a scenario loads. The layout is drawn and enlarged as before (`Present` in `code/loadscreen.cpp`); then `LoadNativeUI::Draw` (`code/loadscreennative.cpp`) paints the native pieces over the enlarged picture.
 
 | File | Holds |
 | --- | --- |
@@ -20,7 +20,7 @@ Sizes are layout pixels times the layout's scale in the frame, so the pieces kee
 ## The pieces
 
 - Title bar (campaign): a plate in the tint's face colours with a solid accent bar at its left and a rule along its lower edge. The loading message is printed on it in the scheme's colour, 10 layout pixels down as in the original and 16 in, 6 more than the original, to clear the accent bar.
-- Progress strip (campaign): the same plate with its rule on top. The track is a cut-corner frame with 24 slots. A slot is lit as far as the progress reaches, with a bright cap at the end of the lit part, and the share is printed as a number beside it in the scheme's colour. It reads by length, by lit slots and by number, never by colour alone.
+- Progress strip (campaign): the same plate with its rule on top. The track is a cut-corner frame with 24 slots. A slot is lit as far as the progress reaches, with a bright cap at the end of the lit part, and the share is printed as a number beside it in the scheme's colour. Progress shows by length, lit slots and number, so it does not depend on colour.
 - Player rows (skirmish and multiplayer): a cut-corner plate, a track of 10 slots in the player's colour, the flag, and the name in the player's colour where the original prints it.
 - Flags: see below.
 
@@ -40,7 +40,7 @@ A flag is the game's own picture, `USAI.PCX` and the others, or the flag file a 
 
 The square's side is the whole number nearest the layout's scale in the frame, the smaller of two equally near (`LoadNativeUI::Flag_Times`), and the flag is centred on the place the layout gives it. The largest whole number that fits that place would often leave the flag far too small: a 1920x1080 frame draws the layout 1.8 times as large, where the place is 84 by 42 pixels and a flag at 1 time fills half of it each way. At 2 times it is 94 by 46, 5 pixels wider each side and 2 taller than the place, which stays inside the row's plate and clear of the bar and the name. A 3840x2160 screen at the default interface scale doubles that frame, so every pixel of the flag is 4 by 4 screen pixels. A layout scale of 2.4 gives 2 times as well (94 by 46 in a place of 113 by 55) and 3.6 gives 4 times (188 by 92 in 169 by 83). A flag picture that cannot be read is left to the layout, as before.
 
-The repository holds no flag art. We drew our own flags from public domain designs at first; they were removed because they did not look like the game's, and with them the question of their sources' licences.
+The repository holds no flag art. We first drew our own flags from public domain designs and removed them because they did not look like the game's. That also removed the question of their sources' licences.
 
 ### How the enlargement was chosen
 
@@ -57,7 +57,7 @@ Compared on the eleven stock flags, 47 by 23 pixels, each a faction emblem besid
 
 xBRZ was not compared: the one Python package for it needs a compiler and its source archive lacks headers. hqx's package does not load with the current Pillow. Both blend similar colours as the tolerance variant does.
 
-We first used the last row. The plain pixels were preferred on seeing both, since they are the flags as the game shows them. The text keeps the Scale2x enlargement, since letters at a scale that is not a whole number would come out with uneven strokes.
+We first used the last row, and changed to the nearest pixel after seeing both, because it shows the flags as the game does. The text keeps the Scale2x enlargement, since letters at a scale that is not a whole number would come out with uneven strokes.
 
 The enlargement runs in the game, so it needs no converted files, and `scripts/loadscreen_hires.py` does not handle flags.
 

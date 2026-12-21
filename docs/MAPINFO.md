@@ -35,8 +35,8 @@ scripts\mapinfo.ps1 -Map ALL02S.MAP -Build agent26 -Find "Rocketeers"
 ```
 
 The script looks for `dump-<Map>` in the build's `bin\Release` folder. If it is
-not there, the script runs the game once through `scripts\run_autotest.ps1` with a
-`dumpfile` step and `quit`. It then copies the dump to `build-<Build>\mapinfo\`
+not there, the script runs the game once through `scripts\run_autotest.ps1`, which is
+in our workspace outside this repository, with a `dumpfile` step and `quit`. It then copies the dump to `build-<Build>\mapinfo\`
 and reads that copy. The game runs hidden, as every autotest run does.
 
 ## Output

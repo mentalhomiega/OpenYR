@@ -46,4 +46,4 @@ The converted pictures are copies of the game's art. Keep them in the user folde
 
 ## Tests
 
-`tests/autotest/mission-load-hires*.txt` use `hirestage <name> <width> <height>`, which writes a red-left, blue-right test picture where the loading screen looks while the screen looks, and `loadhires`, which logs `AUTOTEST loadhires hires WxH left=.. right=..` (the size used and the picture's colour near its bottom corners) or `lowres` when the screen has no copy.
+`tests/autotest/mission-load-hires*.txt` use `hirestage <name> <width> <height>`, which puts a test picture, red in its left half and blue in its right, where the loading screen looks for `<name>.png`, and `loadhires`, which logs `AUTOTEST loadhires hires WxH left=.. right=..` (the size used and the picture's colour near its bottom corners) or `lowres` when the screen has no copy.

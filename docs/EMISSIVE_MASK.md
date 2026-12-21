@@ -1,8 +1,8 @@
 # Emissive mask
 
 The emissive mask tells the HDR composite which pixels are light sources, so
-they can go brighter than paper white. This note owns the mask's format, its
-settings, and the formula the composite uses. The HDR output work owns the
+they can go brighter than paper white. This page describes the mask's format,
+its settings and the formula the composite uses. [HDR.md](HDR.md) describes the
 swap chain and the paper white and peak values.
 
 ## Format
@@ -53,9 +53,9 @@ checks them.
 
 Sample the mask at the same texel as the colour. Use point sampling, so the
 edge of a light source stays on the pixel it came from. If the colour is
-filtered, the mask edge can differ by a fraction of a pixel. That is accepted.
+filtered, the mask edge can differ by a fraction of a pixel. We accept that.
 
-## How the HDR branch uses the mask
+## How the composite gets the mask
 
 The presenter draws the mask into a target the size of the drawable, once per
 present, and the composite samples that target at the colour's UV. The draws

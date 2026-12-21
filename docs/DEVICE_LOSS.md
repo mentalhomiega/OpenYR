@@ -2,8 +2,8 @@
 
 When Windows takes the graphics device away from the game, the game restarts its renderer and carries on where it
 was: on a menu, in a mission, during a movie or in a network game. Switching the displays off and on, a driver update
-or reset, a display mode change, sleep and resume, and a remote desktop session can all take the device away. Before
-this, the game ended with the fatal error "Device is lost" (`DXGI_ERROR_DEVICE_REMOVED`).
+or reset, a display mode change, sleep and resume, and a remote desktop session can all take the device away. Without
+this restart the game would end with the fatal error "Device is lost" (`DXGI_ERROR_DEVICE_REMOVED`).
 
 The code is in `code/bgfxbackend.cpp` (noticing the loss, the restart) and `code/video.cpp` (when to restart, the
 retries, the message).

@@ -1,11 +1,9 @@
 # Glyph support
 
-Any language a mod or player uses must show in menus, the sidebar, tooltips,
-the lobby and in-game text, never as boxes. This page records what each text
-path covers. Both the RmlUi part and the bitmap-font part are built.
-
-The target scripts are Chinese, Japanese, Korean, Cyrillic, Greek and accented
-Latin. Right-to-left scripts (Arabic, Hebrew) come later.
+This page lists which scripts each text path draws. Our target is Chinese,
+Japanese, Korean, Cyrillic, Greek and accented Latin in menus, the sidebar,
+tooltips, the lobby and in-game text. Right-to-left scripts (Arabic, Hebrew)
+come later.
 
 ## What each path covers today
 
@@ -18,7 +16,7 @@ A character with no glyph in the RmlUi chrome is drawn as a box or the
 replacement glyph. A character with no glyph in `GAME.FNT` is drawn as a question mark when the
 glyph fallback is off.
 
-## RmlUi fallback faces (built)
+## RmlUi fallback faces
 
 At UI start-up `UI_Load_Fallback_Fonts` (`code/ui/rml/rmlfontfallback.cpp`)
 registers system fonts as RmlUi fallback faces. RmlUi asks them for any
@@ -50,7 +48,7 @@ would avoid that cost; we have not built it.
 engine and checks that no character is drawn as the replacement glyph. The
 Chinese check is skipped on a machine without a Chinese system font.
 
-## Bitmap font fallback (built)
+## Bitmap font fallback
 
 `BitFontClass` draws a character that `GAME.FNT` lacks from a system TrueType
 font. The setting is `[Options] GlyphFallback` (Graphics > Glyph fallback, on
@@ -76,8 +74,7 @@ The faces are opened when the first missing character is drawn, so a game
 that never meets one pays nothing. The log shows `Game font: glyph fallback`
 at start and `Glyph fallback: <file> answers` for each face that opened.
 
-Strings were already UTF-8 end to end, so no draw call changed. A glyph is
-limited to 255 pixels wide.
+Strings are UTF-8 from end to end. A glyph is limited to 255 pixels wide.
 
 A mod that ships a `GAME.FNT` with the glyphs it needs wins over the fallback,
 because the fallback only answers for a character the font lacks.
