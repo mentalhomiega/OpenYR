@@ -1445,6 +1445,279 @@ void BuildingTypeClass::Read_Anim_Slots_INI(void)
 }
 
 
+void BuildingTypeClass::Read_Barrel_INI(CCINIClass const & ini)
+{
+	IsBarrelAnimAVoxel = ini.Get_Bool(Name(), "BarrelAnimIsVoxel", IsBarrelAnimAVoxel);
+	BarrelAnimZAdjust = ini.Get_Int(Name(), "BarrelAnimZAdjust", BarrelAnimZAdjust);
+	ini.Get_String(Name(), "VoxelBarrelFile", VoxelBarrelFile, VoxelBarrelFile, sizeof(VoxelBarrelFile));
+	VoxelBarrelOffsetToPitchPivotPoint = ini.Get_Point(Name(), "VoxelBarrelOffsetToPitchPivotPoint", VoxelBarrelOffsetToPitchPivotPoint);
+	VoxelBarrelOffsetToRotatePivotPoint = ini.Get_Point(Name(), "VoxelBarrelOffsetToRotatePivotPoint", VoxelBarrelOffsetToRotatePivotPoint);
+	VoxelBarrelOffsetToBuildingPivotPoint = ini.Get_Point(Name(), "VoxelBarrelOffsetToBuildingPivotPoint", VoxelBarrelOffsetToBuildingPivotPoint);
+	VoxelBarrelOffsetToBarrelEnd = ini.Get_Point(Name(), "VoxelBarrelOffsetToBarrelEnd", VoxelBarrelOffsetToBarrelEnd);
+	StartFace = Dir256(ini.Get_Int(Name(), "StartFacing", StartFace >> 5) << 5);
+	StartPitch = Dir256(ini.Get_Int(Name(), "StartPitch", StartPitch >> 5) << 5);
+	VoxelBarrelScale = ini.Get_Float(Name(), "VoxelBarrelScale", VoxelBarrelScale);
+	TurretChargeAnimRate = ini.Get_Int(Name(), "TurretChargeAnimRate", TurretChargeAnimRate);
+	ChargedAnimTime = ini.Get_Float(Name(), "ChargedAnimTime", ChargedAnimTime);
+	IsTurretAnimExclusive = ini.Get_Bool(Name(), "TurretAnimIsExclusive", IsTurretAnimExclusive);
+}
+
+
+void BuildingTypeClass::Read_Spy_Effect_INI(CCINIClass const & ini)
+{
+	IsSpyEffectCustom = ini.Get_Bool(Name(), "SpyEffect.Custom", IsSpyEffectCustom);
+	IsSpyResetRadar = ini.Get_Bool(Name(), "SpyEffect.ResetRadar", IsSpyResetRadar);
+	IsSpyRevealRadar = ini.Get_Bool(Name(), "SpyEffect.RevealRadar", IsSpyRevealRadar);
+	IsSpyKeepRadar = ini.Get_Bool(Name(), "SpyEffect.KeepRadar", IsSpyKeepRadar);
+	SpyPowerOutage = ini.Get_Int(Name(), "SpyEffect.PowerOutageDuration", SpyPowerOutage);
+	SpyStolenMoneyPercentage = ini.Get_Float(Name(), "SpyEffect.StolenMoneyPercentage", SpyStolenMoneyPercentage);
+	SpyStolenMoneyAmount = ini.Get_Int(Name(), "SpyEffect.StolenMoneyAmount", SpyStolenMoneyAmount);
+	IsSpyResetSuperweapons = ini.Get_Bool(Name(), "SpyEffect.ResetSuperweapons", IsSpyResetSuperweapons);
+	SpySabotageDelay = ini.Get_Int(Name(), "SpyEffect.SabotageDelay", SpySabotageDelay);
+	SpySuperWeapon = ini.Get_SuperWeaponType(Name(), "SpyEffect.SuperWeapon", SpySuperWeapon);
+	IsSpySuperWeaponPermanent = ini.Get_Bool(Name(), "SpyEffect.SuperWeaponPermanent", IsSpySuperWeaponPermanent);
+	if (ini.Is_Present(Name(), "SpyEffect.StolenTechIndex")) {
+		SpyStolenTechIndex.clear();
+		for (std::string const & index : ObjectKeyRules::Split_List(ini.Get_String(Name(), "SpyEffect.StolenTechIndex"))) {
+			SpyStolenTechIndex.push_back(atoi(index.c_str()));
+		}
+	}
+	IsSpyUndoReverseEngineer = ini.Get_Bool(Name(), "SpyEffect.UndoReverseEngineer", IsSpyUndoReverseEngineer);
+	IsSpyInfantryVeterancy = ini.Get_Bool(Name(), "SpyEffect.InfantryVeterancy", IsSpyInfantryVeterancy);
+	IsSpyVehicleVeterancy = ini.Get_Bool(Name(), "SpyEffect.VehicleVeterancy", IsSpyVehicleVeterancy) || ini.Get_Bool(Name(), "SpyEffect.UnitVeterancy", false);
+	IsSpyNavalVeterancy = ini.Get_Bool(Name(), "SpyEffect.NavalVeterancy", IsSpyNavalVeterancy);
+	IsSpyAircraftVeterancy = ini.Get_Bool(Name(), "SpyEffect.AircraftVeterancy", IsSpyAircraftVeterancy);
+	IsSpyBuildingVeterancy = ini.Get_Bool(Name(), "SpyEffect.BuildingVeterancy", IsSpyBuildingVeterancy);
+	IsSpyRevealProduction = ini.Get_Bool(Name(), "SpyEffect.RevealProduction", IsSpyRevealProduction);
+}
+
+
+void BuildingTypeClass::Read_Produce_Cash_INI(CCINIClass const & ini)
+{
+	ProduceCashStartup = ini.Get_Int(Name(), "ProduceCashStartup", ProduceCashStartup);
+	IsProduceCashStartupOneTime = ini.Get_Bool(Name(), "ProduceCashStartupOneTime", IsProduceCashStartupOneTime);
+	ProduceCashAmount = ini.Get_Int(Name(), "ProduceCashAmount", ProduceCashAmount);
+	ProduceCashDelay = ini.Get_Int(Name(), "ProduceCashDelay", ProduceCashDelay);
+	ProduceCashBudget = ini.Get_Int(Name(), "ProduceCashBudget", ProduceCashBudget);
+	IsProduceCashResetOnCapture = ini.Get_Bool(Name(), "ProduceCashResetOnCapture", IsProduceCashResetOnCapture);
+	IsProduceCashDisplay = ini.Get_Bool(Name(), "ProduceCashDisplay", IsProduceCashDisplay);
+	DisplayIncome.Read(ini, Name(), "DisplayIncome");
+	if (ini.Is_Present(Name(), "DisplayIncome.Delay")) {
+		DisplayIncomeDelay = std::max(1, ini.Get_Int(Name(), "DisplayIncome.Delay", DisplayIncomeDelay));
+	}
+}
+
+
+void BuildingTypeClass::Read_Secret_Lab_INI(CCINIClass const & ini)
+{
+	IsSecretLab = ini.Get_Bool(Name(), "SecretLab", IsSecretLab);
+	SecretInfantry = TGet_Class(ini, Name(), "SecretInfantry", SecretInfantry);
+	SecretUnit = TGet_Class(ini, Name(), "SecretUnit", SecretUnit);
+	SecretBuilding = TGet_Class(ini, Name(), "SecretBuilding", SecretBuilding);
+	if (ini.Is_Present(Name(), "SecretLab.PossibleBoons")) {
+		SecretLabPossibleBoons = ObjectKeyRules::Split_List(ini.Get_String(Name(), "SecretLab.PossibleBoons"));
+	}
+	IsSecretLabGenerateOnCapture = ini.Get_Bool(Name(), "SecretLab.GenerateOnCapture", IsSecretLabGenerateOnCapture);
+}
+
+
+void BuildingTypeClass::Read_Rubble_INI(CCINIClass const & ini)
+{
+	RubbleDestroyed = TGet_Class(ini, Name(), "Rubble.Destroyed", RubbleDestroyed);
+	IsRubbleDestroyedRemove = ini.Get_Bool(Name(), "Rubble.Destroyed.Remove", IsRubbleDestroyedRemove);
+	{
+		char owner[16];
+		if (ini.Get_String(Name(), "Rubble.Destroyed.Owner", "", owner, sizeof(owner)) > 0) {
+			static char const * const names[] = {"default", "civilian", "special", "neutral"};
+			for (int index = 0; index < ARRAY_SIZE(names); index++) {
+				if (stricmp(owner, names[index]) == 0) {
+					RubbleDestroyedOwner = index;
+				}
+			}
+		}
+	}
+	RubbleDestroyedStrength = ini.Get_Int(Name(), "Rubble.Destroyed.Strength", RubbleDestroyedStrength);
+	RubbleDestroyedAnim = TGet_Class(ini, Name(), "Rubble.Destroyed.Anim", RubbleDestroyedAnim);
+}
+
+
+/// <summary>
+/// Reads the art section: the footprint, docks, doors, offsets and depth. The art files are not fetched here.
+/// </summary>
+void BuildingTypeClass::Read_Building_Art_INI(void)
+{
+	ZHeight = ArtINI.Get_Int(Graphic_Name(), "Height", ZHeight);
+	if (NumberOfDocks > (int)DockingOffsets.size()) {
+		DockingOffsets.resize(NumberOfDocks, TPoint3D<int>(0, 0, 0));
+	}
+	for (int dock = 0; dock < NumberOfDocks; dock++) {
+		char entry[32];
+		std::snprintf(entry, sizeof(entry), "DockingOffset%d", dock);
+		DockingOffsets[dock] = ArtINI.Get_Point(Graphic_Name(), entry, DockingOffsets[dock]);
+	}
+	if (ArtINI.Is_Present(Graphic_Name(), "DockUnloadCell")) {
+		DockUnloadCell = ArtINI.Get_Point(Graphic_Name(), "DockUnloadCell", TPoint2D<int>(3, 1));
+		IsDockUnloadCellSet = true;
+	}
+	DockUnloadFacing = ArtINI.Get_Int(Graphic_Name(), "DockUnloadFacing", DockUnloadFacing);
+	DelayedFireDelay = ArtINI.Get_Int(Graphic_Name(), "DelayedFireDelay", DelayedFireDelay);
+	IsAnimDelayedFire = ArtINI.Get_Bool(Graphic_Name(), "IsAnimDelayedFire", IsAnimDelayedFire);
+	IsRecoilless = ArtINI.Get_Bool(Graphic_Name(), "Recoilless", IsRecoilless);
+	IsFlat = ArtINI.Get_Bool(Graphic_Name(), "Flat", IsFlat);
+	OccupyHeight = ArtINI.Get_Int(Graphic_Name(), "OccupyHeight", OccupyHeight);
+
+	// CanHideThings is read from the art section named after the type, not its image (BuildingTypeClass::LoadFromINI, 0x45FE50).
+	IsCanHideThings = ArtINI.Get_Bool(Name(), "CanHideThings", IsCanHideThings);
+	for (int i = 0; i < ARRAY_SIZE(AddOccupy); i++) {
+		char entry[32];
+		std::snprintf(entry, sizeof(entry), "AddOccupy%d", i + 1);
+		AddOccupy[i] = ArtINI.Get_Point(Graphic_Name(), entry, Point2D(0xFFFF, 0xFFFF));
+		std::snprintf(entry, sizeof(entry), "RemoveOccupy%d", i + 1);
+		RemoveOccupy[i] = ArtINI.Get_Point(Graphic_Name(), entry, Point2D(0xFFFF, 0xFFFF));
+	}
+	IsSiloDamage = ArtINI.Get_Bool(Graphic_Name(), "SiloDamage", IsSiloDamage);
+	IsHasChargeAnim = ArtINI.Get_Bool(Graphic_Name(), "ChargeAnim", IsHasChargeAnim);
+	ToOverlay = TGet_Class(ArtINI, Graphic_Name(), "ToOverlay", ToOverlay);
+
+	Size = ArtINI.Get_BSizeType(Graphic_Name(), "Foundation", Size);
+	BSizeType size = ArtINI.Get_BSizeType(Name(), "Foundation", Size);
+	if (size != BSIZE_FIRST) {
+		Size = size;
+	}
+	if (Is_Custom_Foundation_Text(ArtINI.Get_String(Name(), "Foundation"))) {
+		Read_Custom_Foundation(ArtINI, Name());
+	} else if (Is_Custom_Foundation_Text(ArtINI.Get_String(Graphic_Name(), "Foundation"))) {
+		Read_Custom_Foundation(ArtINI, Graphic_Name());
+	} else if (ArtINI.Is_Present(Graphic_Name(), "Foundation") || ArtINI.Is_Present(Name(), "Foundation")) {
+		Clear_Custom_Foundation();
+	}
+
+	// A weapons factory with no ExitCoord from any INI releases at the offset gamemd's GetCoords gives (0x447AC0), as GetExitCoords (0x44F640) falls back to it.
+	if (IsWeaponsFactory && !IsExitCoordSet) {
+		ExitCoordinate = Default_Exit_Coord();
+	}
+
+	MidPoint = ArtINI.Get_Int(Graphic_Name(), "MidPoint", MidPoint);
+	DoorStages = ArtINI.Get_Int(Graphic_Name(), "DoorStages", DoorStages);
+	IsDamagedDoor = ArtINI.Get_Bool(Graphic_Name(), "DamagedDoor", IsDamagedDoor);
+	IsTerrainPalette = ArtINI.Get_Bool(Graphic_Name(), "TerrainPalette", IsTerrainPalette);
+	GateStages = ArtINI.Get_Int(Graphic_Name(), "GateStages", GateStages);
+	PrimaryFirePixelOffset = ArtINI.Get_Point(Graphic_Name(), "PrimaryFirePixelOffset", PrimaryFirePixelOffset);
+	if (MaxNumberOccupants > 0) MuzzleFlash[0] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash0", MuzzleFlash[0]);
+	if (MaxNumberOccupants > 1) MuzzleFlash[1] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash1", MuzzleFlash[1]);
+	if (MaxNumberOccupants > 2) MuzzleFlash[2] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash2", MuzzleFlash[2]);
+	if (MaxNumberOccupants > 3) MuzzleFlash[3] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash3", MuzzleFlash[3]);
+	if (MaxNumberOccupants > 4) MuzzleFlash[4] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash4", MuzzleFlash[4]);
+	if (MaxNumberOccupants > 5) MuzzleFlash[5] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash5", MuzzleFlash[5]);
+	if (MaxNumberOccupants > 6) MuzzleFlash[6] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash6", MuzzleFlash[6]);
+	if (MaxNumberOccupants > 7) MuzzleFlash[7] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash7", MuzzleFlash[7]);
+	if (MaxNumberOccupants > 8) MuzzleFlash[8] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash8", MuzzleFlash[8]);
+	if (MaxNumberOccupants > 9) MuzzleFlash[9] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash9", MuzzleFlash[9]);
+	SecondaryFirePixelOffset = ArtINI.Get_Point(Graphic_Name(), "SecondaryFirePixelOffset", SecondaryFirePixelOffset);
+	IsPrimaryFireDualOffset = ArtINI.Get_Bool(Graphic_Name(), "PrimaryFireDualOffset", IsPrimaryFireDualOffset);
+	QueueingCell = ArtINI.Get_Point(Graphic_Name(), "QueueingCell", QueueingCell);
+	IsExtraDamageStage = ArtINI.Get_Bool(Graphic_Name(), "ExtraDamageStage", IsExtraDamageStage);
+	SpecialZOverlayZAdjust = ArtINI.Get_Int(Graphic_Name(), "SpecialZOverlayZAdjust", SpecialZOverlayZAdjust);
+	NormalZAdjust = ArtINI.Get_Int(Graphic_Name(), "NormalZAdjust", NormalZAdjust);
+	ZShapePointMove = ArtINI.Get_Point(Graphic_Name(), "ZShapePointMove", ZShapePointMove);
+	ExtraLight = ArtINI.Get_Int(Graphic_Name(), "ExtraLight", ExtraLight);
+	IsDemandLoad = ArtINI.Get_Bool(Graphic_Name(), "DemandLoad", IsDemandLoad);
+	IsDemandLoadBuildup = ArtINI.Get_Bool(Graphic_Name(), "DemandLoadBuildup", IsDemandLoadBuildup);
+	IsFreeBuildup = ArtINI.Get_Bool(Graphic_Name(), "FreeBuildup", IsFreeBuildup);
+	if (IsDemandLoad) {
+		ImageData = NULL;
+	}
+	if (IsDemandLoadBuildup) {
+		BuildupData = NULL;
+	}
+
+	Attach_Foundation_Lists();
+}
+
+
+void BuildingTypeClass::Read_Anim_Control_INI(void)
+{
+	char defvalue[64];
+	char animcontrol[64];
+
+	sprintf(defvalue, "%d,%d,%d", Anims[BSTATE_IDLE].Start, Anims[BSTATE_IDLE].Count, Anims[BSTATE_IDLE].Rate);
+	if (ArtINI.Get_String(Graphic_Name(), "AnimIdle", defvalue, animcontrol, sizeof(animcontrol)) > 0) {
+		sscanf(animcontrol, "%d,%d,%d", &Anims[BSTATE_IDLE].Start, &Anims[BSTATE_IDLE].Count, &Anims[BSTATE_IDLE].Rate);
+	}
+
+	sprintf(defvalue, "%d,%d,%d", Anims[BSTATE_ACTIVE].Start, Anims[BSTATE_ACTIVE].Count, Anims[BSTATE_ACTIVE].Rate);
+	if (ArtINI.Get_String(Graphic_Name(), "AnimActive", defvalue, animcontrol, sizeof(animcontrol)) > 0) {
+		sscanf(animcontrol, "%d,%d,%d", &Anims[BSTATE_ACTIVE].Start, &Anims[BSTATE_ACTIVE].Count, &Anims[BSTATE_ACTIVE].Rate);
+	}
+
+	sprintf(defvalue, "%d,%d,%d", Anims[BSTATE_AUX1].Start, Anims[BSTATE_AUX1].Count, Anims[BSTATE_AUX1].Rate);
+	if (ArtINI.Get_String(Graphic_Name(), "AnimAux1", defvalue, animcontrol, sizeof(animcontrol)) > 0) {
+		sscanf(animcontrol, "%d,%d,%d", &Anims[BSTATE_AUX1].Start, &Anims[BSTATE_AUX1].Count, &Anims[BSTATE_AUX1].Rate);
+	}
+
+	sprintf(defvalue, "%d,%d,%d", Anims[BSTATE_AUX2].Start, Anims[BSTATE_AUX2].Count, Anims[BSTATE_AUX2].Rate);
+	if (ArtINI.Get_String(Graphic_Name(), "AnimAux2", defvalue, animcontrol, sizeof(animcontrol)) > 0) {
+		sscanf(animcontrol, "%d,%d,%d", &Anims[BSTATE_AUX2].Start, &Anims[BSTATE_AUX2].Count, &Anims[BSTATE_AUX2].Rate);
+	}
+}
+
+
+void BuildingTypeClass::Read_Turret_Anim_INI(CCINIClass const & ini)
+{
+	char buffer[sizeof(AnimDataType::Anim)];
+
+	ini.Get_String(Name(), "TurretAnim", "", buffer, sizeof(buffer));
+	if (strlen(buffer)) {
+		strcpy(AnimData[BANIM_TURRET].Anim, buffer);
+	}
+
+	ini.Get_String(Name(), "TurretAnimDamaged", "", buffer, sizeof(buffer));
+	if (strlen(buffer)) {
+		strcpy(AnimData[BANIM_TURRET].AnimDamaged, buffer);
+	}
+
+	if (!strlen(AnimData[BANIM_TURRET].AnimDamaged)) {
+		strcpy(AnimData[BANIM_TURRET].AnimDamaged, AnimData[BANIM_TURRET].Anim);
+	}
+
+	AnimData[BANIM_TURRET].Location.X = ini.Get_Int(Name(), "TurretAnimX", AnimData[BANIM_TURRET].Location.X);
+	AnimData[BANIM_TURRET].Location.Y = ini.Get_Int(Name(), "TurretAnimY", AnimData[BANIM_TURRET].Location.Y);
+	AnimData[BANIM_TURRET].ZAdjust = ini.Get_Int(Name(), "TurretAnimZAdjust", AnimData[BANIM_TURRET].ZAdjust);
+	AnimData[BANIM_TURRET].YSort = ini.Get_Int(Name(), "TurretAnimYSort", AnimData[BANIM_TURRET].YSort);
+	IsTurretAnimAVoxel = ini.Get_Bool(Name(), "TurretAnimIsVoxel", IsTurretAnimAVoxel);
+}
+
+
+void BuildingTypeClass::Read_Upgrade_Anims_INI(CCINIClass const & ini)
+{
+	char anim[64];
+	char damagedanim[64];
+	char locxx[64];
+	char locyy[64];
+	char loczz[64];
+	char ysort[64];
+
+	/// Building upgrades
+	Upgrades = ini.Get_Int(Name(), "Upgrades", Upgrades);
+	for (int i = 0; i < Upgrades; i++) {
+		sprintf(anim, "PowerUp%01dAnim", i + 1);
+		sprintf(damagedanim, "PowerUp%01dDamagedAnim", i + 1);
+		sprintf(locxx, "PowerUp%01dLocXX", i + 1);
+		sprintf(locyy, "PowerUp%01dLocYY", i + 1);
+		sprintf(loczz, "PowerUp%01dLocZZ", i + 1);
+		sprintf(ysort, "PowerUp%01dYSort", i + 1);
+
+		Read_Art_Name(Graphic_Name(), anim, AnimData[i].Anim);
+		Read_Art_Name(Graphic_Name(), damagedanim, AnimData[i].AnimDamaged);
+
+		AnimData[i].Location.X = ArtINI.Get_Int(Graphic_Name(), locxx, AnimData[i].Location.X);
+		AnimData[i].Location.Y = ArtINI.Get_Int(Graphic_Name(), locyy, AnimData[i].Location.Y);
+		AnimData[i].ZAdjust = ArtINI.Get_Int(Graphic_Name(), loczz, AnimData[i].ZAdjust);
+		AnimData[i].YSort = ArtINI.Get_Int(Graphic_Name(), ysort, AnimData[i].YSort);
+	}
+}
+
+
 /***********************************************************************************************
  * BuildingTypeClass::Read_INI -- Fetch building type data from the INI database.              *
  *                                                                                             *
@@ -1461,8 +1734,6 @@ void BuildingTypeClass::Read_Anim_Slots_INI(void)
  *=============================================================================================*/
 bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 {
-	char buffer[128];
-
 	if (!ini.Section_Present(IniName)) {
 		return(false);
 	}
@@ -1529,19 +1800,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 		IsCoreDefender = ini.Get_Bool(Name(), "IsCoreDefender", IsCoreDefender);
 		SolidHeight = ini.Get_Int(Name(), "SolidHeight", SolidHeight);
 
-		IsBarrelAnimAVoxel = ini.Get_Bool(Name(), "BarrelAnimIsVoxel", IsBarrelAnimAVoxel);
-		BarrelAnimZAdjust = ini.Get_Int(Name(), "BarrelAnimZAdjust", BarrelAnimZAdjust);
-		ini.Get_String(Name(), "VoxelBarrelFile", VoxelBarrelFile, VoxelBarrelFile, sizeof(VoxelBarrelFile));
-		VoxelBarrelOffsetToPitchPivotPoint = ini.Get_Point(Name(), "VoxelBarrelOffsetToPitchPivotPoint", VoxelBarrelOffsetToPitchPivotPoint);
-		VoxelBarrelOffsetToRotatePivotPoint = ini.Get_Point(Name(), "VoxelBarrelOffsetToRotatePivotPoint", VoxelBarrelOffsetToRotatePivotPoint);
-		VoxelBarrelOffsetToBuildingPivotPoint = ini.Get_Point(Name(), "VoxelBarrelOffsetToBuildingPivotPoint", VoxelBarrelOffsetToBuildingPivotPoint);
-		VoxelBarrelOffsetToBarrelEnd = ini.Get_Point(Name(), "VoxelBarrelOffsetToBarrelEnd", VoxelBarrelOffsetToBarrelEnd);
-		StartFace = Dir256(ini.Get_Int(Name(), "StartFacing", StartFace >> 5) << 5);
-		StartPitch = Dir256(ini.Get_Int(Name(), "StartPitch", StartPitch >> 5) << 5);
-		VoxelBarrelScale = ini.Get_Float(Name(), "VoxelBarrelScale", VoxelBarrelScale);
-		TurretChargeAnimRate = ini.Get_Int(Name(), "TurretChargeAnimRate", TurretChargeAnimRate);
-		ChargedAnimTime = ini.Get_Float(Name(), "ChargedAnimTime", ChargedAnimTime);
-		IsTurretAnimExclusive = ini.Get_Bool(Name(), "TurretAnimIsExclusive", IsTurretAnimExclusive);
+		Read_Barrel_INI(ini);
 
 		AuxSound1 = ini.Get_VocType(Name(), "DeploySound", AuxSound1);
 		AuxSound2 = ini.Get_VocType(Name(), "UndeploySound", AuxSound2);
@@ -1664,30 +1923,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 			if (ini.Get_String(Name(), "Cursor.Spy", "", text, sizeof(text)) > 0) {
 				CursorSpy = text;
 			}
-			IsSpyEffectCustom = ini.Get_Bool(Name(), "SpyEffect.Custom", IsSpyEffectCustom);
-			IsSpyResetRadar = ini.Get_Bool(Name(), "SpyEffect.ResetRadar", IsSpyResetRadar);
-			IsSpyRevealRadar = ini.Get_Bool(Name(), "SpyEffect.RevealRadar", IsSpyRevealRadar);
-			IsSpyKeepRadar = ini.Get_Bool(Name(), "SpyEffect.KeepRadar", IsSpyKeepRadar);
-			SpyPowerOutage = ini.Get_Int(Name(), "SpyEffect.PowerOutageDuration", SpyPowerOutage);
-			SpyStolenMoneyPercentage = ini.Get_Float(Name(), "SpyEffect.StolenMoneyPercentage", SpyStolenMoneyPercentage);
-			SpyStolenMoneyAmount = ini.Get_Int(Name(), "SpyEffect.StolenMoneyAmount", SpyStolenMoneyAmount);
-			IsSpyResetSuperweapons = ini.Get_Bool(Name(), "SpyEffect.ResetSuperweapons", IsSpyResetSuperweapons);
-			SpySabotageDelay = ini.Get_Int(Name(), "SpyEffect.SabotageDelay", SpySabotageDelay);
-			SpySuperWeapon = ini.Get_SuperWeaponType(Name(), "SpyEffect.SuperWeapon", SpySuperWeapon);
-			IsSpySuperWeaponPermanent = ini.Get_Bool(Name(), "SpyEffect.SuperWeaponPermanent", IsSpySuperWeaponPermanent);
-			if (ini.Is_Present(Name(), "SpyEffect.StolenTechIndex")) {
-				SpyStolenTechIndex.clear();
-				for (std::string const & index : ObjectKeyRules::Split_List(ini.Get_String(Name(), "SpyEffect.StolenTechIndex"))) {
-					SpyStolenTechIndex.push_back(atoi(index.c_str()));
-				}
-			}
-			IsSpyUndoReverseEngineer = ini.Get_Bool(Name(), "SpyEffect.UndoReverseEngineer", IsSpyUndoReverseEngineer);
-			IsSpyInfantryVeterancy = ini.Get_Bool(Name(), "SpyEffect.InfantryVeterancy", IsSpyInfantryVeterancy);
-			IsSpyVehicleVeterancy = ini.Get_Bool(Name(), "SpyEffect.VehicleVeterancy", IsSpyVehicleVeterancy) || ini.Get_Bool(Name(), "SpyEffect.UnitVeterancy", false);
-			IsSpyNavalVeterancy = ini.Get_Bool(Name(), "SpyEffect.NavalVeterancy", IsSpyNavalVeterancy);
-			IsSpyAircraftVeterancy = ini.Get_Bool(Name(), "SpyEffect.AircraftVeterancy", IsSpyAircraftVeterancy);
-			IsSpyBuildingVeterancy = ini.Get_Bool(Name(), "SpyEffect.BuildingVeterancy", IsSpyBuildingVeterancy);
-			IsSpyRevealProduction = ini.Get_Bool(Name(), "SpyEffect.RevealProduction", IsSpyRevealProduction);
+			Read_Spy_Effect_INI(ini);
 		}
 		AcademyInfantryVeterancy = ini.Get_Float(Name(), "Academy.InfantryVeterancy", AcademyInfantryVeterancy);
 		AcademyAircraftVeterancy = ini.Get_Float(Name(), "Academy.AircraftVeterancy", AcademyAircraftVeterancy);
@@ -1771,40 +2007,9 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 		IsSortCameoAsBaseDefense = ini.Get_Bool(Name(), "SortCameoAsBaseDefense", IsBaseDefense);
 		IsThreatRatingNode = ini.Get_Bool(Name(), "IsThreatRatingNode", IsThreatRatingNode);
 
-		ProduceCashStartup = ini.Get_Int(Name(), "ProduceCashStartup", ProduceCashStartup);
-		IsProduceCashStartupOneTime = ini.Get_Bool(Name(), "ProduceCashStartupOneTime", IsProduceCashStartupOneTime);
-		ProduceCashAmount = ini.Get_Int(Name(), "ProduceCashAmount", ProduceCashAmount);
-		ProduceCashDelay = ini.Get_Int(Name(), "ProduceCashDelay", ProduceCashDelay);
-		ProduceCashBudget = ini.Get_Int(Name(), "ProduceCashBudget", ProduceCashBudget);
-		IsProduceCashResetOnCapture = ini.Get_Bool(Name(), "ProduceCashResetOnCapture", IsProduceCashResetOnCapture);
-		IsProduceCashDisplay = ini.Get_Bool(Name(), "ProduceCashDisplay", IsProduceCashDisplay);
-		DisplayIncome.Read(ini, Name(), "DisplayIncome");
-		if (ini.Is_Present(Name(), "DisplayIncome.Delay")) {
-			DisplayIncomeDelay = std::max(1, ini.Get_Int(Name(), "DisplayIncome.Delay", DisplayIncomeDelay));
-		}
-		IsSecretLab = ini.Get_Bool(Name(), "SecretLab", IsSecretLab);
-		SecretInfantry = TGet_Class(ini, Name(), "SecretInfantry", SecretInfantry);
-		SecretUnit = TGet_Class(ini, Name(), "SecretUnit", SecretUnit);
-		SecretBuilding = TGet_Class(ini, Name(), "SecretBuilding", SecretBuilding);
-		if (ini.Is_Present(Name(), "SecretLab.PossibleBoons")) {
-			SecretLabPossibleBoons = ObjectKeyRules::Split_List(ini.Get_String(Name(), "SecretLab.PossibleBoons"));
-		}
-		IsSecretLabGenerateOnCapture = ini.Get_Bool(Name(), "SecretLab.GenerateOnCapture", IsSecretLabGenerateOnCapture);
-		RubbleDestroyed = TGet_Class(ini, Name(), "Rubble.Destroyed", RubbleDestroyed);
-		IsRubbleDestroyedRemove = ini.Get_Bool(Name(), "Rubble.Destroyed.Remove", IsRubbleDestroyedRemove);
-		{
-			char owner[16];
-			if (ini.Get_String(Name(), "Rubble.Destroyed.Owner", "", owner, sizeof(owner)) > 0) {
-				static char const * const names[] = {"default", "civilian", "special", "neutral"};
-				for (int index = 0; index < ARRAY_SIZE(names); index++) {
-					if (stricmp(owner, names[index]) == 0) {
-						RubbleDestroyedOwner = index;
-					}
-				}
-			}
-		}
-		RubbleDestroyedStrength = ini.Get_Int(Name(), "Rubble.Destroyed.Strength", RubbleDestroyedStrength);
-		RubbleDestroyedAnim = TGet_Class(ini, Name(), "Rubble.Destroyed.Anim", RubbleDestroyedAnim);
+		Read_Produce_Cash_INI(ini);
+		Read_Secret_Lab_INI(ini);
+		Read_Rubble_INI(ini);
 
 		Rotation = IsTurretEquipped ? 32 : 1;
 
@@ -1816,92 +2021,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 			Drain = 0;
 		}
 
-		ZHeight = ArtINI.Get_Int(Graphic_Name(), "Height", ZHeight);
-		if (NumberOfDocks > (int)DockingOffsets.size()) {
-			DockingOffsets.resize(NumberOfDocks, TPoint3D<int>(0, 0, 0));
-		}
-		for (int dock = 0; dock < NumberOfDocks; dock++) {
-			char entry[32];
-			std::snprintf(entry, sizeof(entry), "DockingOffset%d", dock);
-			DockingOffsets[dock] = ArtINI.Get_Point(Graphic_Name(), entry, DockingOffsets[dock]);
-		}
-		if (ArtINI.Is_Present(Graphic_Name(), "DockUnloadCell")) {
-			DockUnloadCell = ArtINI.Get_Point(Graphic_Name(), "DockUnloadCell", TPoint2D<int>(3, 1));
-			IsDockUnloadCellSet = true;
-		}
-		DockUnloadFacing = ArtINI.Get_Int(Graphic_Name(), "DockUnloadFacing", DockUnloadFacing);
-		DelayedFireDelay = ArtINI.Get_Int(Graphic_Name(), "DelayedFireDelay", DelayedFireDelay);
-		IsAnimDelayedFire = ArtINI.Get_Bool(Graphic_Name(), "IsAnimDelayedFire", IsAnimDelayedFire);
-		IsRecoilless = ArtINI.Get_Bool(Graphic_Name(), "Recoilless", IsRecoilless);
-		IsFlat = ArtINI.Get_Bool(Graphic_Name(), "Flat", IsFlat);
-		OccupyHeight = ArtINI.Get_Int(Graphic_Name(), "OccupyHeight", OccupyHeight);
-
-		// CanHideThings is read from the art section named after the type, not its image (BuildingTypeClass::LoadFromINI, 0x45FE50).
-		IsCanHideThings = ArtINI.Get_Bool(Name(), "CanHideThings", IsCanHideThings);
-		for (int i = 0; i < ARRAY_SIZE(AddOccupy); i++) {
-			char entry[32];
-			std::snprintf(entry, sizeof(entry), "AddOccupy%d", i + 1);
-			AddOccupy[i] = ArtINI.Get_Point(Graphic_Name(), entry, Point2D(0xFFFF, 0xFFFF));
-			std::snprintf(entry, sizeof(entry), "RemoveOccupy%d", i + 1);
-			RemoveOccupy[i] = ArtINI.Get_Point(Graphic_Name(), entry, Point2D(0xFFFF, 0xFFFF));
-		}
-		IsSiloDamage = ArtINI.Get_Bool(Graphic_Name(), "SiloDamage", IsSiloDamage);
-		IsHasChargeAnim = ArtINI.Get_Bool(Graphic_Name(), "ChargeAnim", IsHasChargeAnim);
-		ToOverlay = TGet_Class(ArtINI, Graphic_Name(), "ToOverlay", ToOverlay);
-
-		Size = ArtINI.Get_BSizeType(Graphic_Name(), "Foundation", Size);
-		BSizeType size = ArtINI.Get_BSizeType(Name(), "Foundation", Size);
-		if (size != BSIZE_FIRST) {
-			Size = size;
-		}
-		if (Is_Custom_Foundation_Text(ArtINI.Get_String(Name(), "Foundation"))) {
-			Read_Custom_Foundation(ArtINI, Name());
-		} else if (Is_Custom_Foundation_Text(ArtINI.Get_String(Graphic_Name(), "Foundation"))) {
-			Read_Custom_Foundation(ArtINI, Graphic_Name());
-		} else if (ArtINI.Is_Present(Graphic_Name(), "Foundation") || ArtINI.Is_Present(Name(), "Foundation")) {
-			Clear_Custom_Foundation();
-		}
-
-		// A weapons factory with no ExitCoord from any INI releases at the offset gamemd's GetCoords gives (0x447AC0), as GetExitCoords (0x44F640) falls back to it.
-		if (IsWeaponsFactory && !IsExitCoordSet) {
-			ExitCoordinate = Default_Exit_Coord();
-		}
-
-		MidPoint = ArtINI.Get_Int(Graphic_Name(), "MidPoint", MidPoint);
-		DoorStages = ArtINI.Get_Int(Graphic_Name(), "DoorStages", DoorStages);
-		IsDamagedDoor = ArtINI.Get_Bool(Graphic_Name(), "DamagedDoor", IsDamagedDoor);
-		IsTerrainPalette = ArtINI.Get_Bool(Graphic_Name(), "TerrainPalette", IsTerrainPalette);
-		GateStages = ArtINI.Get_Int(Graphic_Name(), "GateStages", GateStages);
-		PrimaryFirePixelOffset = ArtINI.Get_Point(Graphic_Name(), "PrimaryFirePixelOffset", PrimaryFirePixelOffset);
-		if (MaxNumberOccupants > 0) MuzzleFlash[0] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash0", MuzzleFlash[0]);
-		if (MaxNumberOccupants > 1) MuzzleFlash[1] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash1", MuzzleFlash[1]);
-		if (MaxNumberOccupants > 2) MuzzleFlash[2] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash2", MuzzleFlash[2]);
-		if (MaxNumberOccupants > 3) MuzzleFlash[3] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash3", MuzzleFlash[3]);
-		if (MaxNumberOccupants > 4) MuzzleFlash[4] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash4", MuzzleFlash[4]);
-		if (MaxNumberOccupants > 5) MuzzleFlash[5] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash5", MuzzleFlash[5]);
-		if (MaxNumberOccupants > 6) MuzzleFlash[6] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash6", MuzzleFlash[6]);
-		if (MaxNumberOccupants > 7) MuzzleFlash[7] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash7", MuzzleFlash[7]);
-		if (MaxNumberOccupants > 8) MuzzleFlash[8] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash8", MuzzleFlash[8]);
-		if (MaxNumberOccupants > 9) MuzzleFlash[9] = ArtINI.Get_Point(Graphic_Name(), "MuzzleFlash9", MuzzleFlash[9]);
-		SecondaryFirePixelOffset = ArtINI.Get_Point(Graphic_Name(), "SecondaryFirePixelOffset", SecondaryFirePixelOffset);
-		IsPrimaryFireDualOffset = ArtINI.Get_Bool(Graphic_Name(), "PrimaryFireDualOffset", IsPrimaryFireDualOffset);
-		QueueingCell = ArtINI.Get_Point(Graphic_Name(), "QueueingCell", QueueingCell);
-		IsExtraDamageStage = ArtINI.Get_Bool(Graphic_Name(), "ExtraDamageStage", IsExtraDamageStage);
-		SpecialZOverlayZAdjust = ArtINI.Get_Int(Graphic_Name(), "SpecialZOverlayZAdjust", SpecialZOverlayZAdjust);
-		NormalZAdjust = ArtINI.Get_Int(Graphic_Name(), "NormalZAdjust", NormalZAdjust);
-		ZShapePointMove = ArtINI.Get_Point(Graphic_Name(), "ZShapePointMove", ZShapePointMove);
-		ExtraLight = ArtINI.Get_Int(Graphic_Name(), "ExtraLight", ExtraLight);
-		IsDemandLoad = ArtINI.Get_Bool(Graphic_Name(), "DemandLoad", IsDemandLoad);
-		IsDemandLoadBuildup = ArtINI.Get_Bool(Graphic_Name(), "DemandLoadBuildup", IsDemandLoadBuildup);
-		IsFreeBuildup = ArtINI.Get_Bool(Graphic_Name(), "FreeBuildup", IsFreeBuildup);
-		if (IsDemandLoad) {
-			ImageData = NULL;
-		}
-		if (IsDemandLoadBuildup) {
-			BuildupData = NULL;
-		}
-
-		Attach_Foundation_Lists();
+		Read_Building_Art_INI();
 
 		/*
 		 * Graphics.
@@ -1910,80 +2030,13 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 
 		BuildingTypeClass::Fetch_Building_Normal_Image(Scen->Theater);
 
-		char defvalue[64];
-		char animcontrol[64];
-
-		/*
-		 * Animation controls.
-		 */
-		sprintf(defvalue, "%d,%d,%d", Anims[BSTATE_IDLE].Start, Anims[BSTATE_IDLE].Count, Anims[BSTATE_IDLE].Rate);
-		if (ArtINI.Get_String(Graphic_Name(), "AnimIdle", defvalue, animcontrol, sizeof(animcontrol)) > 0) {
-			sscanf(animcontrol, "%d,%d,%d", &Anims[BSTATE_IDLE].Start, &Anims[BSTATE_IDLE].Count, &Anims[BSTATE_IDLE].Rate);
-		}
-
-		sprintf(defvalue, "%d,%d,%d", Anims[BSTATE_ACTIVE].Start, Anims[BSTATE_ACTIVE].Count, Anims[BSTATE_ACTIVE].Rate);
-		if (ArtINI.Get_String(Graphic_Name(), "AnimActive", defvalue, animcontrol, sizeof(animcontrol)) > 0) {
-			sscanf(animcontrol, "%d,%d,%d", &Anims[BSTATE_ACTIVE].Start, &Anims[BSTATE_ACTIVE].Count, &Anims[BSTATE_ACTIVE].Rate);
-		}
-
-		sprintf(defvalue, "%d,%d,%d", Anims[BSTATE_AUX1].Start, Anims[BSTATE_AUX1].Count, Anims[BSTATE_AUX1].Rate);
-		if (ArtINI.Get_String(Graphic_Name(), "AnimAux1", defvalue, animcontrol, sizeof(animcontrol)) > 0) {
-			sscanf(animcontrol, "%d,%d,%d", &Anims[BSTATE_AUX1].Start, &Anims[BSTATE_AUX1].Count, &Anims[BSTATE_AUX1].Rate);
-		}
-
-		sprintf(defvalue, "%d,%d,%d", Anims[BSTATE_AUX2].Start, Anims[BSTATE_AUX2].Count, Anims[BSTATE_AUX2].Rate);
-		if (ArtINI.Get_String(Graphic_Name(), "AnimAux2", defvalue, animcontrol, sizeof(animcontrol)) > 0) {
-			sscanf(animcontrol, "%d,%d,%d", &Anims[BSTATE_AUX2].Start, &Anims[BSTATE_AUX2].Count, &Anims[BSTATE_AUX2].Rate);
-		}
+		Read_Anim_Control_INI();
 
 		Read_Anim_Slots_INI();
 
-		/// TurretAnim
-		ini.Get_String(Name(), "TurretAnim", "", buffer, sizeof(((AnimDataType *)0)->Anim));
-		if (strlen(buffer)) {
-			strcpy(AnimData[BANIM_TURRET].Anim, buffer);
-		}
+		Read_Turret_Anim_INI(ini);
 
-		ini.Get_String(Name(), "TurretAnimDamaged", "", buffer, sizeof(((AnimDataType *)0)->AnimDamaged));
-		if (strlen(buffer)) {
-			strcpy(AnimData[BANIM_TURRET].AnimDamaged, buffer);
-		}
-
-		if (!strlen(AnimData[BANIM_TURRET].AnimDamaged)) {
-			strcpy(AnimData[BANIM_TURRET].AnimDamaged, AnimData[BANIM_TURRET].Anim);
-		}
-
-		AnimData[BANIM_TURRET].Location.X = ini.Get_Int(Name(), "TurretAnimX", AnimData[BANIM_TURRET].Location.X);
-		AnimData[BANIM_TURRET].Location.Y = ini.Get_Int(Name(), "TurretAnimY", AnimData[BANIM_TURRET].Location.Y);
-		AnimData[BANIM_TURRET].ZAdjust = ini.Get_Int(Name(), "TurretAnimZAdjust", AnimData[BANIM_TURRET].ZAdjust);
-		AnimData[BANIM_TURRET].YSort = ini.Get_Int(Name(), "TurretAnimYSort", AnimData[BANIM_TURRET].YSort);
-		IsTurretAnimAVoxel = ini.Get_Bool(Name(), "TurretAnimIsVoxel", IsTurretAnimAVoxel);
-
-		char anim[64];
-		char damagedanim[64];
-		char locxx[64];
-		char locyy[64];
-		char loczz[64];
-		char ysort[64];
-
-		/// Building upgrades
-		Upgrades = ini.Get_Int(Name(), "Upgrades", Upgrades);
-		for (int i = 0; i < Upgrades; i++) {
-			sprintf(anim, "PowerUp%01dAnim", i + 1);
-			sprintf(damagedanim, "PowerUp%01dDamagedAnim", i + 1);
-			sprintf(locxx, "PowerUp%01dLocXX", i + 1);
-			sprintf(locyy, "PowerUp%01dLocYY", i + 1);
-			sprintf(loczz, "PowerUp%01dLocZZ", i + 1);
-			sprintf(ysort, "PowerUp%01dYSort", i + 1);
-
-			Read_Art_Name(Graphic_Name(), anim, AnimData[i].Anim);
-			Read_Art_Name(Graphic_Name(), damagedanim, AnimData[i].AnimDamaged);
-
-			AnimData[i].Location.X = ArtINI.Get_Int(Graphic_Name(), locxx, AnimData[i].Location.X);
-			AnimData[i].Location.Y = ArtINI.Get_Int(Graphic_Name(), locyy, AnimData[i].Location.Y);
-			AnimData[i].ZAdjust = ArtINI.Get_Int(Graphic_Name(), loczz, AnimData[i].ZAdjust);
-			AnimData[i].YSort = ArtINI.Get_Int(Graphic_Name(), ysort, AnimData[i].YSort);
-		}
+		Read_Upgrade_Anims_INI(ini);
 		return(true);
 	}
 	return(false);

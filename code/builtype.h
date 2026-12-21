@@ -1433,6 +1433,15 @@ class BuildingTypeClass : public TechnoTypeClass
 
 		void Init_Anim(BStateType state, int start, int count, int rate) const;
 		Coord Default_Exit_Coord(void) const;
+		void Read_Barrel_INI(CCINIClass const & ini);
+		void Read_Spy_Effect_INI(CCINIClass const & ini);
+		void Read_Produce_Cash_INI(CCINIClass const & ini);
+		void Read_Secret_Lab_INI(CCINIClass const & ini);
+		void Read_Rubble_INI(CCINIClass const & ini);
+		void Read_Building_Art_INI(void);
+		void Read_Anim_Control_INI(void);
+		void Read_Turret_Anim_INI(CCINIClass const & ini);
+		void Read_Upgrade_Anims_INI(CCINIClass const & ini);
 		void Read_Anim_Slots_INI(void);
 };
 

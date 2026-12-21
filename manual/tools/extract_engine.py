@@ -426,7 +426,12 @@ def rocket_records(code_directory, body, start, stop, line_of, defaults):
 # and called exactly once from the Read_INI body, or extraction fails; a helper
 # left off the list fails the inventory check instead.
 READ_INI_HELPERS = {
-    ("builtype.cpp", "BuildingTypeClass"): ["Read_Anim_Slots_INI"],
+    ("builtype.cpp", "BuildingTypeClass"): [
+        "Read_Barrel_INI", "Read_Spy_Effect_INI", "Read_Produce_Cash_INI",
+        "Read_Secret_Lab_INI", "Read_Rubble_INI", "Read_Building_Art_INI",
+        "Read_Anim_Control_INI", "Read_Turret_Anim_INI", "Read_Upgrade_Anims_INI",
+        "Read_Anim_Slots_INI",
+    ],
     ("techtype.cpp", "TechnoTypeClass"): [
         "Read_General_INI", "Read_Movement_INI", "Read_Abilities_INI",
         "Read_Targeting_INI", "Read_Bounty_INI", "Read_Insignia_INI",
