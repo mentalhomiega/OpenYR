@@ -11,7 +11,7 @@ With `yes`, a selected object's action lines stay drawn for as long as it is sel
 
 [`UnitActionLines=no`](/keys/unitactionlines/) in `RA2MD.INI` still turns the lines off. [Action lines](/systems/action-lines/) covers which lines are drawn.
 
-```ini title="UI.INI"
+```ini title="UIMD.INI"
 [Ingame]
 AlwaysShowActionLines=yes
 ```

@@ -11,7 +11,7 @@ The color applies to the queue lines and to the squares on their ends. The queue
 
 Write three numbers separated by commas. A value that does not begin with three such numbers keeps the default, and anything after the third number is ignored. A number outside 0 to 255 wraps around, so `300,0,0` is read as `44,0,0`.
 
-```ini title="UI.INI"
+```ini title="UIMD.INI"
 [Ingame]
 NavComQueueLineColor=0,200,255
 ```

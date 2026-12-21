@@ -13,7 +13,7 @@ The player usually queues destinations with the [queue-move key](/systems/action
 
 With `no`, the queue lines are hidden. The movement line and the target line are still drawn.
 
-```ini title="UI.INI"
+```ini title="UIMD.INI"
 [Ingame]
 ShowNavComQueueLines=no
 ```

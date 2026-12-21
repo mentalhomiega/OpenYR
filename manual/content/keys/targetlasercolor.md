@@ -13,7 +13,7 @@ Write three numbers separated by commas. A value that does not begin with three 
 
 The target line a selected object draws to what it is attacking is a separate line. [`TargetLineColor`](/keys/targetlinecolor/) sets its color, and this key does not affect it.
 
-```ini title="UI.INI"
+```ini title="UIMD.INI"
 [Ingame]
 TargetLaserColor=255,0,0
 ```

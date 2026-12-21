@@ -1,13 +1,13 @@
 ---
 format_id: ui-ini
-title: UI.INI
+title: UIMD.INI
 summary: Sets how a selected object's order lines, a firing vehicle's sighting laser and a control group number are drawn, which title menu buttons are shown, and which player colors the lobbies offer.
 kind: file
 source_files:
   - code/uicontrol.cpp
   - code/init.cpp
 filenames:
-  - UI.INI
+  - UIMD.INI
 key_scopes:
   - file: ui.ini
     section:
@@ -28,7 +28,7 @@ related:
 
 The file is optional and every key has a default, so a file names only what it changes. The order-line and sighting-laser keys go in `[Ingame]`, and the control group number keys go in `[Pips]`. The values below are examples.
 
-```ini title="UI.INI"
+```ini title="UIMD.INI"
 [Ingame]
 AlwaysShowActionLines=yes
 MovementLineDashed=yes

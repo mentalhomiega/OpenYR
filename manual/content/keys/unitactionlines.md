@@ -9,7 +9,7 @@ when_omitted:
 
 `UnitActionLines=yes` lets selected vehicles, infantry and aircraft draw action lines: a line to the object's target, a line along its route, and lines through its queued destinations. Only objects that belong to a house under the player's control draw them. Structures never do. `UnitActionLines=no` turns the lines off for every object, but does not affect the sighting laser.
 
-The lines do not stay up all the time even when the setting is on. [Action lines](/systems/action-lines/) covers when they appear and how `UI.INI` styles them.
+The lines do not stay up all the time even when the setting is on. [Action lines](/systems/action-lines/) covers when they appear and how `UIMD.INI` styles them.
 
 The game controls dialog has the same switch. Accepting the dialog applies the change on the next frame and saves it to `RA2MD.INI`.
 

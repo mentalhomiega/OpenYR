@@ -9,7 +9,7 @@ when_omitted:
 
 `UnitWithPipGroupNumberOffset=` sets where a selected vehicle whose type has pips prints its control group number. The value is a horizontal and a vertical offset in pixels. [Control group numbers](/formats/ui-ini/#control-group-numbers) covers the point it is measured from and which types count as having pips.
 
-```ini title="UI.INI"
+```ini title="UIMD.INI"
 [Pips]
 UnitWithPipGroupNumberOffset=-4,-15
 ```

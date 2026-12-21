@@ -11,7 +11,7 @@ Each time one of the player's vehicles with [`TargetLaser=yes`](/keys/targetlase
 
 Because the count is in game frames, the laser stays up longer in real time at a slower game speed. [Action lines](/systems/action-lines/) covers which vehicles draw the laser and when it disappears early.
 
-```ini title="UI.INI"
+```ini title="UIMD.INI"
 [Ingame]
 TargetLaserTime=30
 ```

@@ -47,7 +47,7 @@ The lines appear for 25 game frames after the player selects objects or gives an
 
 The lines also stay up while the queue-move key, Q, is held, so every leg of a queue stays in view while it is laid out.
 
-[`AlwaysShowActionLines=yes`](/keys/alwaysshowactionlines/) in [UI.INI](/formats/ui-ini/) keeps the lines up for as long as the object is selected.
+[`AlwaysShowActionLines=yes`](/keys/alwaysshowactionlines/) in [UIMD.INI](/formats/ui-ini/) keeps the lines up for as long as the object is selected.
 
 ## The lines
 
@@ -57,11 +57,11 @@ The movement line runs from the object to its final destination. A vehicle whose
 
 A line that ends in a cell under a bridge ends at the height of the bridge deck, even when the object is going beneath the bridge. This applies to the movement line and to queue lines.
 
-Queue lines continue from the end of the movement line through each queued destination, in the order the object will travel them. [`ShowNavComQueueLines=no`](/keys/shownavcomqueuelines/) in [UI.INI](/formats/ui-ini/) turns them off. They appear only while the object has a current destination. A looping queue draws a closed ring, because its current destination is also its last queued one.
+Queue lines continue from the end of the movement line through each queued destination, in the order the object will travel them. [`ShowNavComQueueLines=no`](/keys/shownavcomqueuelines/) in [UIMD.INI](/formats/ui-ini/) turns them off. They appear only while the object has a current destination. A looping queue draws a closed ring, because its current destination is also its last queued one.
 
 Every line is clipped to the tactical view. Each end gets a small square, three pixels wide or four on a thick line. An end outside the view gets no square.
 
-The target line, the movement line, the queue lines and the sighting laser each have a separate set of color and style keys in the `[Ingame]` section of [UI.INI](/formats/ui-ini/). A line can be dashed, thick or drop-shadowed. A thick line is two pixels high.
+The target line, the movement line, the queue lines and the sighting laser each have a separate set of color and style keys in the `[Ingame]` section of [UIMD.INI](/formats/ui-ini/). A line can be dashed, thick or drop-shadowed. A thick line is two pixels high.
 
 A drop shadow is a copy of the line drawn just below it, in the color set by the matching `DropShadowColor` key. It also puts a larger square in that color behind each end square. On a thick line, a drop shadow shrinks the end squares to three pixels.
 
@@ -69,7 +69,7 @@ On the action lines, dashes are four pixels on and four off, and they move along
 
 This example sets every `[Ingame]` key the lines read. The values are examples, not defaults.
 
-```ini title="UI.INI"
+```ini title="UIMD.INI"
 [Ingame]
 AlwaysShowActionLines=yes         ; hold the lines up for as long as the object stays selected
 MovementLineColor=0,255,0
