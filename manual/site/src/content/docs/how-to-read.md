@@ -1,13 +1,13 @@
 ---
 title: How to read the manual
-description: The kinds of page the manual contains and the conventions each kind follows.
+description: The kinds of page in the manual and how to read them.
 ---
 
-The manual documents the OpenTS engine, the files it reads, and the source that implements it. Its pages fall into a few kinds, and each kind follows its own conventions.
+The manual documents the OpenTS engine, the files it reads, and the source that implements it.
 
 ## Kinds of page
 
-- **Reference entries** describe one INI key, enum, trigger record, or command. Each pairs a compact specification with explanatory behavior notes.
+- **Reference entries** describe one INI key, enum, trigger record, or command. Each has a short specification followed by notes on behavior.
 - **Reference tables** list every setting accepted by a file, section, or object type, and link to the entry for each one. [`Rules`](/reference/rules/) is the table for `rules.ini`.
 - **Feature pages** describe one runtime behavior in the order the engine decides it, and link to the settings that control it.
 - **Guides** state the steps of one task and the conditions under which it fails.
@@ -19,13 +19,13 @@ The manual documents the OpenTS engine, the files it reads, and the source that 
 
 ## Finding a page
 
-The sidebar first lists the manual's parts, and selecting one lists that part's pages. A part groups pages by what they are about, and the kinds above describe what one page does, so a single kind appears in more than one part. The page being read is marked; when the part's list does not name an entry individually, the page that contains it is marked instead.
+The sidebar first lists the manual's parts, and selecting one lists that part's pages. Parts group pages by subject, so one kind of page can appear in several parts. The current page is marked. When the part's list does not name an entry, the page that contains it is marked instead.
 
-Search covers every page, and results can be narrowed with two filters: **Part of the manual** and **Topic**.
+Search covers every page. Two filters narrow the results: **Part of the manual** and **Topic**.
 
 ## Reading a reference entry
 
-A reference entry combines a compact specification with explanatory behavior notes. These parts serve different purposes. [`Power`](/keys/power/) is one, with a separate specification for each scope it is read in.
+[`Power`](/keys/power/) is an example of a reference entry. It has a separate specification for each scope it is read in.
 
 ### Specifications
 
@@ -43,7 +43,7 @@ Scripting specifications list the numeric ID, stable engine ID, editor metadata,
 
 ### Behavior notes
 
-The prose on a page explains behavior, constraints, examples, and failure cases that are not contained in the specification. It does not replace or restate the specification fields.
+The text below a specification gives behavior, limits, examples and failure cases. It does not repeat the specification fields.
 
 ### When omitted
 
