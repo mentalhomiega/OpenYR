@@ -4,7 +4,7 @@ category: performance
 release: 0.2.0
 targets:
 - type: system
-  id: building-animations
+  id: attach-effects
   effect: changed
 breaking: false
 credit:

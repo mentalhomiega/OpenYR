@@ -4,7 +4,7 @@ category: performance
 release: 0.2.0
 targets:
 - type: system
-  id: sound-effects
+  id: eva-speech
   effect: changed
 breaking: false
 credit:

@@ -4,7 +4,7 @@ category: performance
 release: 0.2.0
 targets:
 - type: system
-  id: movement-and-terrain
+  id: route-search
   effect: changed
 breaking: false
 credit:
