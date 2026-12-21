@@ -1,0 +1,27 @@
+; Cloaked vehicles drawn by the GPU match the software's (docs/GPU_MAP.md, What exists): two Grizzly tanks, two tank destroyers and two
+; prism tanks of the computer player, cloakable through the mod tests/autotest/gpu-cloak-rules, stand cloaked around a construction
+; vehicle of the player and decloak to fire at it. While an enemy vehicle cloaks or decloaks it is blitted with the ripple blend,
+; which reads the depth buffer: with the alpha buffer for the Grizzly, which is put together from hull and turret, and without it
+; for the other two. gpureplay replays each recorded pass in software and logs a GPU_REPLAY line with the blits the record could not
+; take; gpucheck draws the record on the GPU and compares it with the replay. The filter keeps a GPU_REPLAY line with an unsupported
+; blit or a differing pixel and a GPU_DIFF line with a pixel that differs by more than one step of a 565 channel; none shows. The
+; visual lines of the where steps at frame 352 show the vehicles in the ripple state (character 4). Before the ripple blends had a
+; description, the passes of frames 346 to 359 each showed 6 unsupported blits.
+; Run: scripts/run_autotest.ps1 -Build agent121 -Script src-agent121/tests/autotest/gpu-cloak-blits.txt -Mods tests/autotest/gpu-cloak-rules -Width 800 -Height 600 -Seconds 120 -Settings "[Video]`nGpuRender=no`nGpuVoxels=no" -Filter "AUTOTEST   visual|GPU_REPLAY .*(unsupported|differing) [1-9]|GPU_DIFF.* over1 [1-9]|Exception|: quit" -StopAfterSteps
+1 view 60 36
+2 reveal
+299 grantunit AMCV 60 36
+300 spawn MTNK 58 34
+300 spawn MTNK 60 34
+300 spawn TNKD 62 34
+300 spawn TNKD 58 37
+300 spawn SREF 60 37
+300 spawn SREF 62 37
+301 gpureplay 1
+301 gpucheck 1
+352 where MTNK
+352 where TNKD
+352 where SREF
+400 gpucheck 0
+400 gpureplay 0
+401 quit

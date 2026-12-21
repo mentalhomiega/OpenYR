@@ -1,0 +1,19 @@
+; A map pass that shows a vehicle in the ripple state of its cloak stays on the GPU (docs/GPU_MAP.md): the scene of
+; gpu-cloak-blits.txt with GpuRender=yes. Expected: the visual lines of frame 352 (character 4), no GPU_RENDER line, since the filter
+; keeps only the lines with a fallback count above 0, then the quit line. The frame limit is on, so the game draws many passes for
+; each game frame. Before the ripple blends had a description, every pass of frames 346 to 359 was drawn in software
+; (blit not described).
+; Run: scripts/run_autotest.ps1 -Build agent121 -Script src-agent121/tests/autotest/gpu-cloak-passes.txt -Mods tests/autotest/gpu-cloak-rules -Width 800 -Height 600 -Seconds 120 -Settings "[Video]`nGpuRender=yes`nGpuVoxels=no" -Filter "AUTOTEST   visual|GPU_RENDER .*fallback [1-9]|Exception|: quit" -StopAfterSteps
+1 view 60 36
+2 reveal
+299 grantunit AMCV 60 36
+300 spawn MTNK 58 34
+300 spawn MTNK 60 34
+300 spawn TNKD 62 34
+300 spawn TNKD 58 37
+300 spawn SREF 60 37
+300 spawn SREF 62 37
+352 where MTNK
+352 where TNKD
+352 where SREF
+401 quit
