@@ -4464,37 +4464,8 @@ void TechnoClass::Powered_Unit_AI(void)
 }
 
 
-/***********************************************************************************************
- * TechnoClass::AI -- Handles AI processing for techno object.                                 *
- *                                                                                             *
- *    This routine handles AI processing for techno objects. Typically, this merely dispatches *
- *    to the appropriate AI routines for the base classes.                                     *
- *                                                                                             *
- * INPUT:   none                                                                               *
- *                                                                                             *
- * OUTPUT:  none                                                                               *
- *                                                                                             *
- * WARNINGS:   Make sure that this routine is only called ONCE per game tick.                  *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *   12/09/1994 JLB : Created.                                                                 *
- *=============================================================================================*/
-void TechnoClass::AI(void)
+void TechnoClass::Estimated_Health_AI(void)
 {
-	if (AutoDeath_AI(this)) {
-		return;
-	}
-
-	Turret_Recoil_AI();
-
-	Retire_Airstrike_Planes();
-
-	Voice_AI();
-
-	if (IsBerzerk && BerzerkDuration > 0 && --BerzerkDuration == 0) {
-		IsBerzerk = false;
-	}
-
 	// The estimate drops to strength at once, and recovers one point on each frame with bit 2 of the frame count set,
 	// as gamemd's TechnoClass::Update (0x6F9E50) does. Recovery first lifts an estimate below -30 to -29, so overkill can leave it negative.
 	if (Strength < EstimatedHealth) {
@@ -4506,52 +4477,22 @@ void TechnoClass::AI(void)
 		}
 		EstimatedHealth++;
 	}
+}
 
+
+void TechnoClass::Perma_Disguise_AI(void)
+{
 	// A PermaDisguise object always looks like its side's default soldier when it has no other disguise (TechnoClass::Init, 0x6F3F40).
 	if (DisguiseType == NULL && TClass->IsCanDisguise && TClass->IsPermaDisguise && !IsPermaDisguiseRemoved) {
 		SideType const side = House->Class->Side;
 		DisguiseType = side >= 0 && side < Sides.Count() ? Sides[side]->Disguise_Type() : Rule->ThirdDisguise;
 		DisguiseHouse = House;
 	}
+}
 
-	if (Is_Voxel_Loaded()) {
-		Rocking_AI();
-		if (!IsActive) {
-			return;
-		}
-	}
 
-	Iron_Tint_AI();
-	Airstrike_Tint_AI();
-
-	if (CaptureManager) {
-		CaptureManager->Handle_Overload();
-		if (!IsActive) {
-			return;
-		}
-		CaptureManager->Release_Out_Of_Range();
-	}
-
-	if (SpawnManager) {
-		SpawnManager->AI();
-	}
-
-	if (SlaveManager) {
-		SlaveManager->AI();
-		// A slave miner whose deploy completes this frame is deleted by SlaveManagerClass::AI.
-		if (!IsActive) {
-			return;
-		}
-	}
-
-	DiskLaser.AI();
-
-	AttachedEffects.AI(this);
-	Shield.AI(this);
-	LaserTrails.Update_Techno(this);
-	Interceptor_AI();
-	Passenger_Deletion_AI(this);
-
+void TechnoClass::Turret_Number_AI(void)
+{
 	// A charge turret shows the turret that matches how much of its rearm is left (TechnoClass::AI, 0x6F9E50).
 	if (TClass->IsChargeTurret && TClass->TurretCount > 0 && !TClass->IsGattling) {
 		int turret = 0;
@@ -4564,9 +4505,11 @@ void TechnoClass::AI(void)
 	if (TClass->IsPassengerTurret && TClass->TurretCount > 0 && !TClass->IsGattling) {
 		CurrentTurretNumber = std::min(Cargo.How_Many(), TClass->TurretCount - 1);
 	}
+}
 
-	Powered_Unit_AI();
 
+void TechnoClass::Drain_AI(void)
+{
 	// A drained refinery's owner pays the drainer's owner (TechnoClass::AI, 0x6F9E50).
 	if (DrainingMe != NULL && RTTI == RTTI_BUILDING && ((BuildingClass *)this)->Class->IsRefinery && Rule->DrainMoneyFrameDelay > 0 && Frame % Rule->DrainMoneyFrameDelay == 0) {
 		int const amount = std::min(Rule->DrainMoneyAmount, House->Available_Money());
@@ -4581,7 +4524,11 @@ void TechnoClass::AI(void)
 	if (DrainTarget != NULL && (House->Is_Ally(DrainTarget) || Map[Get_Cell()].Cell_Building() != DrainTarget)) {
 		Stop_Drain();
 	}
+}
 
+
+void TechnoClass::Turret_Sound_AI(void)
+{
 	if (IsGattlingSoundPlaying) {
 		Play_If_In_Range(GattlingVoc, Center_Coord(), &GattlingSound);
 	}
@@ -4599,7 +4546,12 @@ void TechnoClass::AI(void)
 			Stop_Turret_Sound();
 		}
 	}
+}
 
+
+// Returns false when the bomb went off and destroyed this object.
+bool TechnoClass::Bomb_AI(void)
+{
 	// As TechnoClass::Update (0x6F9E50) and BombListClass::Update (0x438BF0): the bomb ticks where the planter's player can hear it, and goes off on time.
 	if (BombDetonateFrame != -1) {
 		if (BombHouse != NULL && BombHouse->Is_Player_Control()) {
@@ -4610,11 +4562,16 @@ void TechnoClass::AI(void)
 		if (!IsDeathBomb && Frame > BombDetonateFrame && !IsInLimbo) {
 			Detonate_Bomb();
 			if (!IsActive) {
-				return;
+				return(false);
 			}
 		}
 	}
+	return(true);
+}
 
+
+void TechnoClass::Open_Topped_AI(void)
+{
 	/*
 	 * As TechnoClass::EnteredOpenTopped (0x710470) and FootClass::UpdatePassengerCoords: each
 	 * passenger of an open-topped transport guards, keeps thinking and stays at its position.
@@ -4633,7 +4590,11 @@ void TechnoClass::AI(void)
 			passenger->Set_Coord(PositionCoord);
 		});
 	}
+}
 
+
+void TechnoClass::Promotion_AI(void)
+{
 	/*
 	 * A rank gained is announced to the player, and an object that has become elite flashes
 	 * (TechnoClass::Update, 0x6F9E50). A veteran flashes only with a VeteranFlashTimer or
@@ -4675,36 +4636,11 @@ void TechnoClass::AI(void)
 		}
 		CurrentRank = reached;
 	}
+}
 
-	// A computer's soldier keeps an allied target only when it is an engineer or can garrison the structure it names, such as the
-	// bunker a team's attack-waypoint line points at (TechnoClass::Update, 0x6FA39D).
-	if (!House->Is_Human_Player() && TarCom != NULL && House->Is_Ally(TarCom)) {
-		if (RTTI != RTTI_AIRCRAFT && (RTTI != RTTI_INFANTRY || !((InfantryClass const *)this)->Keeps_Allied_Target())) {
-			Assign_Target(NULL);
-		}
-	}
 
-	// A barrel is not aimed at its target. gamemd raises it to FireAngle when the object is placed (TechnoClass::Unlimbo,
-	// 0x6F6DAF), and only an EM pulse cannon aims it after that (BuildingClass::Mission_Missile, 0x44C980).
-	if (RTTI != RTTI_BUILDING && Mission != MISSION_UNLOAD) {
-		BarrelPitch.Set_Desired(DirType(DIR_E) - DirType(Dir256(TClass->FireAngle)));
-	}
-
-	Door.AI();
-
-	if (UnusedCooldown) {
-		UnusedCooldown--;
-	}
-
-	Cargo.AI();
-
-	if (IsBurstResetPending && BurstResetTimer == 0) {
-		IsBurstResetPending = false;
-		if (TarCom == NULL) {
-			BurstIndex = 0;
-		}
-	}
-
+void TechnoClass::Drop_Idle_Opportunity_Target(void)
+{
 	// A target the on-the-move scan chose is dropped once the mission is one that fires at nothing (TechnoClass::Update, 0x6FA5F0).
 	if (TarCom != NULL && IsOpportunityTarget) {
 		switch (CurrentMission) {
@@ -4726,12 +4662,11 @@ void TechnoClass::AI(void)
 				break;
 		}
 	}
+}
 
-	MissionAccumulateTime++;
-	BASECLASS::AI();
 
-	if (!IsActive) return;
-
+void TechnoClass::Opportunity_Scan_AI(void)
+{
 	/*
 	 * TechnoClass::Update (0x6F9E50, 0x6FA65A to 0x6FA6F5) runs this after the mission's own update. Once the
 	 * targeting timer has run out, an attack-mover takes its attack-move scan, and any other object on a move, harvest
@@ -4752,7 +4687,11 @@ void TechnoClass::AI(void)
 			}
 		}
 	}
+}
 
+
+void TechnoClass::Self_Heal_AI(void)
+{
 	/*
 	**	If this is an object that heals itself (e.g., Mammoth Tank), then it will perform
 	**	the heal logic here.
@@ -4785,24 +4724,11 @@ void TechnoClass::AI(void)
 			}
 		}
 	}
+}
 
-	/*
-	**	Cloaking device processing.
-	*/
-	Cloaking_AI();
 
-	if (Cloak == UNCLOAKED) {
-		if (Map.Is_Cloaked(Center_Coord(), House)) {
-			Try_To_Cloak();
-		}
-	}
-
-	if (Cloak == CLOAKED) {
-		if (!Map.Is_Cloaked(Center_Coord(), House)) {
-			Try_To_Cloak();
-		}
-	}
-
+void TechnoClass::Drop_Unfit_Target(void)
+{
 	/*
 	**	If for some strange reason, the computer is firing upon itself, then
 	**	tell it not to.
@@ -4861,16 +4787,11 @@ void TechnoClass::AI(void)
 			Assign_Target(NULL);
 		}
 	}
+}
 
-	/*
-	**	Update the animation timer system. If the animation stage
-	**	changes, then flag the object to be redrawn as well as determine
-	**	if the current animation process needs to change.
-	*/
-	if (RTTI != RTTI_BUILDING) {
-		StageClass::Graphic_Logic();
-	}
 
+void TechnoClass::Flash_AI(void)
+{
 	/*
 	**	If the object is flashing and a change of flash state has occurred, then mark the
 	**	object to be redrawn.
@@ -4888,7 +4809,11 @@ void TechnoClass::AI(void)
 			((BuildingClass *)this)->Update_Anim_Appearance();
 		}
 	}
+}
 
+
+void TechnoClass::Damage_Sparks_AI(void)
+{
 	TechnoTypeClass const * tclass = TClass;
 	if (tclass->IsDamageSparks && HealthRatio < Rule->ConditionYellow && HeightAGL > -10) {
 		DynamicVectorClass<ParticleSystemTypeClass const *> sparks;
@@ -4912,13 +4837,11 @@ void TechnoClass::AI(void)
 			}
 		}
 	}
+}
 
-	Update_Radar_Position();
 
-	if (WeaponsDisabledFrames > 0) {
-		WeaponsDisabledFrames--;
-	}
-
+void TechnoClass::Stun_AI(void)
+{
 	if (StunDuration > 0) {
 		StunDuration--;
 		if (StunDuration == 0) {
@@ -4961,6 +4884,177 @@ void TechnoClass::AI(void)
 			}
 		}
 	}
+}
+
+
+/***********************************************************************************************
+ * TechnoClass::AI -- Handles AI processing for techno object.                                 *
+ *                                                                                             *
+ *    This routine handles AI processing for techno objects. Typically, this merely dispatches *
+ *    to the appropriate AI routines for the base classes.                                     *
+ *                                                                                             *
+ * INPUT:   none                                                                               *
+ *                                                                                             *
+ * OUTPUT:  none                                                                               *
+ *                                                                                             *
+ * WARNINGS:   Make sure that this routine is only called ONCE per game tick.                  *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   12/09/1994 JLB : Created.                                                                 *
+ *=============================================================================================*/
+void TechnoClass::AI(void)
+{
+	if (AutoDeath_AI(this)) {
+		return;
+	}
+
+	Turret_Recoil_AI();
+
+	Retire_Airstrike_Planes();
+
+	Voice_AI();
+
+	if (IsBerzerk && BerzerkDuration > 0 && --BerzerkDuration == 0) {
+		IsBerzerk = false;
+	}
+
+	Estimated_Health_AI();
+
+	Perma_Disguise_AI();
+
+	if (Is_Voxel_Loaded()) {
+		Rocking_AI();
+		if (!IsActive) {
+			return;
+		}
+	}
+
+	Iron_Tint_AI();
+	Airstrike_Tint_AI();
+
+	if (CaptureManager) {
+		CaptureManager->Handle_Overload();
+		if (!IsActive) {
+			return;
+		}
+		CaptureManager->Release_Out_Of_Range();
+	}
+
+	if (SpawnManager) {
+		SpawnManager->AI();
+	}
+
+	if (SlaveManager) {
+		SlaveManager->AI();
+		// A slave miner whose deploy completes this frame is deleted by SlaveManagerClass::AI.
+		if (!IsActive) {
+			return;
+		}
+	}
+
+	DiskLaser.AI();
+
+	AttachedEffects.AI(this);
+	Shield.AI(this);
+	LaserTrails.Update_Techno(this);
+	Interceptor_AI();
+	Passenger_Deletion_AI(this);
+
+	Turret_Number_AI();
+
+	Powered_Unit_AI();
+
+	Drain_AI();
+
+	Turret_Sound_AI();
+
+	if (!Bomb_AI()) {
+		return;
+	}
+
+	Open_Topped_AI();
+
+	Promotion_AI();
+
+	// A computer's soldier keeps an allied target only when it is an engineer or can garrison the structure it names, such as the
+	// bunker a team's attack-waypoint line points at (TechnoClass::Update, 0x6FA39D).
+	if (!House->Is_Human_Player() && TarCom != NULL && House->Is_Ally(TarCom)) {
+		if (RTTI != RTTI_AIRCRAFT && (RTTI != RTTI_INFANTRY || !((InfantryClass const *)this)->Keeps_Allied_Target())) {
+			Assign_Target(NULL);
+		}
+	}
+
+	// A barrel is not aimed at its target. gamemd raises it to FireAngle when the object is placed (TechnoClass::Unlimbo,
+	// 0x6F6DAF), and only an EM pulse cannon aims it after that (BuildingClass::Mission_Missile, 0x44C980).
+	if (RTTI != RTTI_BUILDING && Mission != MISSION_UNLOAD) {
+		BarrelPitch.Set_Desired(DirType(DIR_E) - DirType(Dir256(TClass->FireAngle)));
+	}
+
+	Door.AI();
+
+	if (UnusedCooldown) {
+		UnusedCooldown--;
+	}
+
+	Cargo.AI();
+
+	if (IsBurstResetPending && BurstResetTimer == 0) {
+		IsBurstResetPending = false;
+		if (TarCom == NULL) {
+			BurstIndex = 0;
+		}
+	}
+
+	Drop_Idle_Opportunity_Target();
+
+	MissionAccumulateTime++;
+	BASECLASS::AI();
+
+	if (!IsActive) return;
+
+	Opportunity_Scan_AI();
+
+	Self_Heal_AI();
+
+	/*
+	**	Cloaking device processing.
+	*/
+	Cloaking_AI();
+
+	if (Cloak == UNCLOAKED) {
+		if (Map.Is_Cloaked(Center_Coord(), House)) {
+			Try_To_Cloak();
+		}
+	}
+
+	if (Cloak == CLOAKED) {
+		if (!Map.Is_Cloaked(Center_Coord(), House)) {
+			Try_To_Cloak();
+		}
+	}
+
+	Drop_Unfit_Target();
+
+	/*
+	**	Update the animation timer system. If the animation stage
+	**	changes, then flag the object to be redrawn as well as determine
+	**	if the current animation process needs to change.
+	*/
+	if (RTTI != RTTI_BUILDING) {
+		StageClass::Graphic_Logic();
+	}
+
+	Flash_AI();
+
+	Damage_Sparks_AI();
+
+	Update_Radar_Position();
+
+	if (WeaponsDisabledFrames > 0) {
+		WeaponsDisabledFrames--;
+	}
+
+	Stun_AI();
 }
 
 

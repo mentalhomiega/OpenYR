@@ -1185,6 +1185,21 @@ class TechnoClass :	public RadioClass,
 		void Airstrike_Tint_AI(void);
 		void Start_Turret_Recoil(void);
 		void Turret_Recoil_AI(void);
+		void Estimated_Health_AI(void);
+		void Perma_Disguise_AI(void);
+		void Turret_Number_AI(void);
+		void Drain_AI(void);
+		void Turret_Sound_AI(void);
+		bool Bomb_AI(void);
+		void Open_Topped_AI(void);
+		void Promotion_AI(void);
+		void Drop_Idle_Opportunity_Target(void);
+		void Opportunity_Scan_AI(void);
+		void Self_Heal_AI(void);
+		void Drop_Unfit_Target(void);
+		void Flash_AI(void);
+		void Damage_Sparks_AI(void);
+		void Stun_AI(void);
 		bool Is_Iron_Curtained(void) const {return(IronCurtainTimer > 0);}
 		void Attach_Warhead_Effects_To_Self(WarheadTypeClass const * warhead);
 		virtual void Iron_Curtain(int duration, HouseClass * source, bool force_shield);
