@@ -2128,6 +2128,8 @@ PathStruct * AStarClass::Find_Path(Cell const & from, Cell const & to, FootClass
 		std::vector<PathFailBlock> blocks;
 		std::vector<std::pair<int, unsigned>> terrain;
 		if (Compute_Fail_Closure(from, to, foot, blocks, terrain)) {
+			// Every block is asked again at each repeat; in cell order the steps into one cell follow each other.
+			std::stable_sort(blocks.begin(), blocks.end(), [](PathFailBlock const & a, PathFailBlock const & b) { return(a.Neighbor < b.Neighbor); });
 			FailCache->Set_Closure(std::move(terrain), std::move(blocks));
 		}
 		for (unsigned char line : LogEvents) {
@@ -2814,9 +2816,20 @@ void AStarClass::Note_Terrain_Change(Cell const & cell, unsigned speeds)
 bool AStarClass::Is_Fail_Closure_Valid(PathFailEntry const & entry, FootClass * foot)
 {
 	int why = 0;
+	// The blocks lie in the entry's array, so the cells of a later block can be fetched while this one is asked.
+	PathFailBlock const * const end = entry.Blocks.data() + entry.Blocks.size();
 	bool const valid = PathFailCache::Is_Closure_Valid(entry,
 		[this](int block) { return(TerrainEpochs[block]); },
-		[this, foot](PathFailBlock const & block) { return(Replay_Fail_Block(block, foot)); }, &why);
+		[this, foot, end](PathFailBlock const & block) {
+			enum { AHEAD = 12 };
+			if (&block + AHEAD < end) {
+				char const * const neighbor = (char const *)Map.Array[(&block)[AHEAD].Neighbor];
+				_mm_prefetch(neighbor, _MM_HINT_T0);
+				_mm_prefetch(neighbor + 64, _MM_HINT_T0);
+				_mm_prefetch((char const *)Map.Array[(&block)[AHEAD].From], _MM_HINT_T0);
+			}
+			return(Replay_Fail_Block(block, foot));
+		}, &why);
 	if (!valid && entry.HasClosure && IsFailCacheChecked) {
 		DebugString("PATHFAIL closure dropped for %s (%d,%d): reason %d, %d blocks\n", foot->TClass->Name(), entry.Key.FromX, entry.Key.FromY, why, (int)entry.Blocks.size());
 	}
