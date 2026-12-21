@@ -136,7 +136,7 @@ By default ([`RecheckPrerequisites=yes`](/keys/recheckprerequisites/)), [the sid
 
 [`RequiredHouses=`](/keys/requiredhouses/) limits a type to the countries it lists, and [`ForbiddenHouses=`](/keys/forbiddenhouses/) excludes the countries it lists. The test uses the house's own country: the one its house record names with [`Country=`](/keys/country/), or, when the record names none, the country its own name gives. An [`ActsLike=`](/keys/actslike/) setting does not change it.
 
-A type with [`RequiresStolenAlliedTech=yes`](/keys/requiresstolenalliedtech/), [`RequiresStolenSovietTech=yes`](/keys/requiresstolensoviettech/) or [`RequiresStolenThirdTech=yes`](/keys/requiresstolenthirdtech/) needs the house to have stolen the first, second or third side's technology. Nothing steals technology yet, so such a type is never buildable.
+A type with [`RequiresStolenAlliedTech=yes`](/keys/requiresstolenalliedtech/), [`RequiresStolenSovietTech=yes`](/keys/requiresstolensoviettech/) or [`RequiresStolenThirdTech=yes`](/keys/requiresstolenthirdtech/) needs the house to have stolen the first, second or third side's technology. A spy steals it by [infiltrating a `BuildTech` structure](/systems/capture/#infiltrating-it).
 
 ### Prerequisites
 
