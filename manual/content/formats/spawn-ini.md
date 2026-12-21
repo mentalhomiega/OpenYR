@@ -105,7 +105,7 @@ These `[Settings]` keys set the rules of a skirmish or a game against other mach
 | `GameSpeed` | `0`, the fastest, to `6`, the slowest | `0` |
 | `MultiEngineer` | `yes` or `no` | `no` |
 | `UnitCount` | A number | `0` |
-| `AIPlayers` | The number of computer players, from `0` to 8 minus the number of people | `0` |
+| `AIPlayers` | The number of computer players, from `0` to 16 minus the number of people | `0` |
 | `AIDifficulty` | The computer players' difficulty as the player sees it: `0` easy, `1` normal, `2` hard | `1` |
 | `AlliesAllowed` | `yes` or `no` | `no` |
 | `GameMode` | The index of a [multiplayer mode](#the-multiplayer-mode) in `MPModesMD.ini`: `1` Battle, `2` FreeForAll, `3` Cooperative, `4` UnholyAlliance, `5` Megawealth, `6` Duel, `7` MeatGrinder, `8` NavalWar, `9` TeamGame | `1` |
@@ -170,19 +170,19 @@ Battle, Megawealth, Duel, MeatGrinder, NavalWar and TeamGame add only the change
 
 ## Who is playing
 
-Each person has a section: `[Settings]` for the player at this machine, and `[Other1]` to `[Other7]` for the other people. Each section gives the person's `Name`, `Side` and `Color`:
+Each person has a section: `[Settings]` for the player at this machine, and `[Other1]` to `[Other15]` for the other people, up to 16 people in all. Each section gives the person's `Name`, `Side` and `Color`:
 
 - `Name` is UTF-8 text. A name longer than 63 bytes is shortened.
 - `Side` is the person's country, numbered from `0` in the order of the rules' `[Countries]` list.
-- `Color` is one of the lobby's player colors, `0` to `7`, or up to one less than the [`Count`](/keys/count/#scope-ui-controls) a mod's UI file sets. In a game against other machines, no two people may share a color.
+- `Color` is one of the lobby's player colors, `0` to `7`, or up to one less than the [`Count`](/keys/count/#scope-ui-controls) a mod's UI file sets. When more than eight people play, or a person's color is above `7`, the list widens to 16 colors. In a game against other machines, no two people may share a color.
 - `ColorRGB` is optional. It gives three values from `0` to `255` separated by commas, such as `ColorRGB=255,128,0`, for a free color that the person draws in. `Color` still picks the seat, so the seats stay distinct. A value that is not three numbers in that range is ignored and the person keeps the color at `Color`. A brightness below `96` is raised to `96`. The file is not checked for two people with close colors.
 - `IsSpectator` is `yes` when the person watches instead of playing. The client writes it here as well as in `[IsSpectator]`; either one makes the seat a watcher.
 
 A person's section must give a valid `Side` and `Color`; it cannot leave them to the game.
 
-The file names each seat in one of two ways, both written `Multi1` to `Multi8`:
+The file names each seat in one of two ways, both written `Multi1` to `Multi16`:
 
-- By file position: `[Settings]` is `Multi1`, `[Other1]` is `Multi2`, and so on to `[Other7]` as `Multi8`.
+- By file position: `[Settings]` is `Multi1`, `[Other1]` is `Multi2`, and so on to `[Other15]` as `Multi16`.
 - By house order: the people first, from the lowest `Color` up, then the computer players in file position order. This is the order in which the game creates the houses.
 
 When the people fill `[Settings]` and `[Other1]` onward without gaps, each computer player has the same number both ways, and only the people's numbers can differ.
@@ -191,9 +191,9 @@ The file positions that no person's section claims are for computer players. The
 
 | Section | Entry | Meaning |
 | --- | --- | --- |
-| `[HouseColors]` | `Multi1`–`Multi8` | The color that seat plays, in the same range as `Color`, or `-1` for the game's choice. |
-| `[HouseCountries]` | `Multi1`–`Multi8` | The country that seat plays, or `-1` for the game's choice. |
-| `[HouseHandicaps]` | `Multi1`–`Multi8` | The difficulty slot that seat plays at, or `-1` to follow `AIDifficulty`. |
+| `[HouseColors]` | `Multi1`–`Multi16` | The color that seat plays, in the same range as `Color`, or `-1` for the game's choice. |
+| `[HouseCountries]` | `Multi1`–`Multi16` | The country that seat plays, or `-1` for the game's choice. |
+| `[HouseHandicaps]` | `Multi1`–`Multi16` | The difficulty slot that seat plays at, or `-1` to follow `AIDifficulty`. |
 
 An entry omitted from these three sections means `-1`, and an entry at a person's file position is ignored.
 
@@ -205,9 +205,9 @@ These sections name a seat by house order:
 
 | Section | Entry | Meaning |
 | --- | --- | --- |
-| `[SpawnLocations]` | `Multi1`–`Multi8` | The map start position, `0` to `7`, that seat begins at, or `-1` for the game's choice. |
-| `[Multi1_Alliances]`–`[Multi8_Alliances]` | `HouseAllyOne`–`HouseAllyEight` | Each entry names one seat this seat allies with, by house order counted from `0`, so `0` is `Multi1`. `-1` names none. |
-| `[IsSpectator]` | `Multi1`–`Multi8` | `yes` makes the person in that seat watch instead of play. A computer player's seat ignores it. |
+| `[SpawnLocations]` | `Multi1`–`Multi16` | The map start position, `0` to `15`, that seat begins at, or `-1` for the game's choice. |
+| `[Multi1_Alliances]`–`[Multi16_Alliances]` | `HouseAllyOne`–`HouseAllySixteen` | Each entry names one seat this seat allies with, by house order counted from `0`, so `0` is `Multi1`. `-1` names none. |
+| `[IsSpectator]` | `Multi1`–`Multi16` | `yes` makes the person in that seat watch instead of play. A computer player's seat ignores it. |
 
 The two orders differ whenever the people's colors do not rise in file position order. In this example, which leaves out the match options and connection keys, Boris writes himself first, but Alice's lower color puts her first in house order. One computer player is allied with Boris.
 
@@ -238,7 +238,7 @@ HouseAllyOne=2    ; Boris allies with the computer player
 HouseAllyOne=1    ; and the computer player with Boris
 ```
 
-A seat with no start position, or one outside `0` to `7`, gets one from the game; [starting forces](/systems/starting-forces/#the-start-position) covers how positions are assigned, including a position the map does not declare or another seat already holds. A map hands a seat whatever it placed for that position by owning it with a [spawn house](/formats/scenario-objects/#spawn-houses).
+A seat with no start position, or one outside `0` to `15`, gets one from the game; [starting forces](/systems/starting-forces/#the-start-position) covers how positions are assigned, including a position the map does not declare or another seat already holds. A map hands a seat whatever it placed for that position by owning it with a [spawn house](/formats/scenario-objects/#spawn-houses).
 
 An alliance entry works one way: to make two seats allies, list each in the other's section, as the example does.
 
@@ -264,7 +264,7 @@ A saved game keeps the picture and the bar position. The first restart after the
 
 `DifficultyBasedAINames=yes` names each computer player `Hard AI`, `Medium AI` or `Easy AI` instead of `Computer`. The name follows the seat's `[HouseHandicaps]` entry: `0` is Hard, `1` Medium, and `2` to `6` Easy. A seat without an entry is named after `AIDifficulty`, so `AIDifficulty=2` names it Hard. The name does not reflect the [bonus](/systems/difficulty/#the-computers-bonus-with-more-than-one-human) a computer player can get in a match with more than one person.
 
-`QuickMatch=yes` shows every player, computer players included, as `Player 1` to `Player 8` instead of by name. This covers the loading screen, the radar's name list, chat, the messages about alliances, defeats, changed settings and players leaving, the reconnect and out-of-sync dialogs, the vote to skip a movie, the score screen, and the [`-MPDEBUG`](/using/command-line/multiplayer-debug/) overlay. A player's number is their seat's place in [house order](#who-is-playing), so it is the same on every machine and does not change when others leave. The real names stay in this file and still appear in the game's log.
+`QuickMatch=yes` shows every player, computer players included, as `Player 1` to `Player 16` instead of by name. This covers the loading screen, the radar's name list, chat, the messages about alliances, defeats, changed settings and players leaving, the reconnect and out-of-sync dialogs, the vote to skip a movie, the score screen, and the [`-MPDEBUG`](/using/command-line/multiplayer-debug/) overlay. A player's number is their seat's place in [house order](#who-is-playing), so it is the same on every machine and does not change when others leave. The real names stay in this file and still appear in the game's log.
 
 ## A game against other machines
 
@@ -333,7 +333,7 @@ A new skirmish, and any game against other machines, new or resumed, is also ref
 - `AIPlayers` is negative or more than the seats no person holds;
 - a person's `Side` is not a country the rules have, or their `Color` is outside the lobby's colors; a computer seat's country and color are checked the same way unless they are `-1`;
 - a `[HouseHandicaps]` entry is outside `-1` to `6`;
-- an occupied seat's alliance entry is outside `-1` to `7`, or names a seat that is empty;
+- an occupied seat's alliance entry is outside `-1` to `15`, or names a seat that is empty;
 - every person watches and no computer plays; this check does not apply to a resumed game.
 
 A game against other machines, new or resumed, is also refused when:

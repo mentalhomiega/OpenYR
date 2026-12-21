@@ -23,9 +23,9 @@ Players can chat only in a game against other machines. A player types a line in
 
 | Line | Opened by | Reaches |
 | --- | --- | --- |
-| To everyone | [`ChatToAll`](/commands/chattoall/) (Enter unless rebound), or the [function key](/commands/fixed-multiplayer-message/) whose number matches [`Players`](/keys/players/), such as `F8` when `Players` is `8` | Every player and observer |
+| To everyone | [`ChatToAll`](/commands/chattoall/) (Enter unless rebound), or the [function key](/commands/fixed-multiplayer-message/) `F8` | Every player and observer |
 | To the team | [`ChatToAllies`](/commands/chattoallies/), which is Backspace unless rebound | Every player the sender has allied with |
-| To one player | A [function key](/commands/fixed-multiplayer-message/) from `F1` up, one key for each other machine in the match | The player or observer at that machine only |
+| To one player | A [function key](/commands/fixed-multiplayer-message/) from `F1` to `F7`, one key for each of the first seven other machines in the match | The player or observer at that machine only |
 | To the observers | [`ChatToAllies`](/commands/chattoallies/) pressed by an observer | Every other observer |
 
 A team line follows the sender's alliances only. It reaches a player the sender has allied with even if that player has not allied back.
