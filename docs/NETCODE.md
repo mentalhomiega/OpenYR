@@ -299,7 +299,7 @@ A lower look-ahead does not remove the slack that the leading machine never had,
 
 ## Comparison with gamemd
 
-The reference is the decomp in `E:\Claude ra2 decomp\decomp`. We traced the protocol 2 path for the timing generator, the frame wait and the TIMING handler. The other call sites are noted where they matter.
+The reference is our decompilation of gamemd, which is kept outside this repository. We traced the protocol 2 path for the timing generator, the frame wait and the TIMING handler. The other call sites are noted where they matter.
 
 | Area | gamemd | OpenYR, default | OpenYR, `TimingPolicy=Adaptive` |
 | --- | --- | --- | --- |

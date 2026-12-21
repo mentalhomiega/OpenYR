@@ -14,7 +14,7 @@ An autotest script can name the file with `recordreplay <name>`, which also turn
 
 ## The Replays list
 
-The modern main menu has a Replays entry; the classic menus do not. It lists the `.rep` files in the `Replays` folder, newest first, with each one's map, players, date, length and result. A file that is not a replay, or is of another revision, is listed by its file name with the reason. The code is in `code/ui/screens/replays` and `code/replaylist.cpp`.
+The main menu has a Replays entry in both menu styles. It lists the `.rep` files in the `Replays` folder, newest first, with each one's map, players, date, length and result. A file that is not a replay, or is of another revision, is listed by its file name with the reason. The code is in `code/ui/screens/replays` and `code/replaylist.cpp`.
 
 Play starts the selected recording through the launch file path, and Delete asks first and then removes the file. A recording this game cannot play is dimmed, and its reason shows under the list and in a message when Play is pressed. The list judges the build, the map file and the mods. The rules, art and AI checksums can be judged only after the match loads; a difference there shows the same message, and the game returns to the menu.
 

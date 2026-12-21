@@ -1,6 +1,6 @@
 # Colour-blind correction
 
-Settings > Accessibility has two controls for the correction:
+Options > Accessibility has two controls for the correction:
 
 | Control | Key | Values | Default |
 | --- | --- | --- | --- |

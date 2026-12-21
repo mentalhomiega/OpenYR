@@ -1,6 +1,6 @@
 # Keyboard defaults
 
-Keys are changed in Settings > Keyboard. This page gives each command's default key under the Classic and Modern control schemes, the key in Yuri's Revenge, the key our old builds bound, and what the current build does with the command. The defaults are in `code/keybinddefaults.cpp`.
+Keys are changed in Options > Keyboard. This page gives each command's default key under the Classic and Modern control schemes, the key in Yuri's Revenge, the key our old builds bound, and what the current build does with the command. The defaults are in `code/keybinddefaults.cpp`.
 
 ## Where the defaults come from
 

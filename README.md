@@ -44,7 +44,7 @@ OpenYR needs the data files of an installed copy of Yuri's Revenge, for example 
 
 1. Download `OpenYR-beta<N>-Setup.exe` from the [releases page](https://github.com/mentalhomiega/OpenYR/releases).
 2. Run it. It finds your Yuri's Revenge install, installs OpenYR to `C:\Games\OpenYR` (an install an earlier setup made under `%LOCALAPPDATA%\Programs\OpenYR` is updated where it is) and adds a Start Menu entry and, if you keep the box ticked, a desktop shortcut. It needs no administrator rights.
-3. Start **OpenYR**. The launcher lets you pick a mod and starts the game. The game offers newer betas on its title menu; [the launcher page](docs/LAUNCHER.md) describes the update and what to do when it fails.
+3. Start **OpenYR**. The launcher starts the game. You choose mods in the game, under Options > Mods. The game offers newer betas on its title menu; [the launcher page](docs/LAUNCHER.md) describes the update and what to do when it fails.
 
 If you cannot run the setup, each release also has a zip. Extract it inside your Yuri's Revenge folder, next to `gamemd.exe`, and start `Play.bat`. The zip is not updated by the in-game update.
 
@@ -80,7 +80,9 @@ Multi2=1
 
 Campaign missions start from the in-game menu (Single Player, New Campaign). Scripted tests in `tests/campaign` take every Yuri's Revenge and Red Alert 2 mission they cover to a win by forcing what each map's triggers wait for, and the menus have layout tests. Neither replaces a person playing a mission through; the play-test notes shipped with each build list what testers have been asked to play.
 
-Testers who play online use the CnCNet entries in the main menu; [the CnCNet testing page](docs/CNCNET_TESTING.md) describes the client route and which lobby options to avoid. [Replays](docs/REPLAYS.md) and [the colour-blind correction](docs/COLOURBLIND.md) have their own pages.
+For a game with other people, choose Multiplayer in the main menu: the built-in CnCNet lobby (experimental), the CnCNet client, or a local network. Skirmish, LAN games and rooms in the built-in lobby seat up to 16 players; the CnCNet client's own rooms take 8. [The CnCNet testing page](docs/CNCNET_TESTING.md) describes the client route and which lobby options to avoid. [Replays](docs/REPLAYS.md) and [the colour-blind correction](docs/COLOURBLIND.md) have their own pages.
+
+If something breaks, press Escape and choose Report Problem. [The play-test notes](docs/TESTERS.md#reporting-a-problem) say what to send.
 
 ## Building
 
