@@ -1677,7 +1677,7 @@ ActiveAnim:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.Anim
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1694,7 +1694,7 @@ ActiveAnimDamaged:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimDamaged
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1711,7 +1711,7 @@ ActiveAnimFour:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.Anim
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1728,7 +1728,7 @@ ActiveAnimFourDamaged:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimDamaged
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1745,7 +1745,7 @@ ActiveAnimFourGarrisoned:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimGarrisoned
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1762,7 +1762,7 @@ ActiveAnimFourPowered:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_FOUR].Powered
+      member: AnimData.Powered
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1779,7 +1779,7 @@ ActiveAnimFourPoweredEffect:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_FOUR].PoweredEffect
+      member: AnimData.PoweredEffect
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1796,7 +1796,7 @@ ActiveAnimFourPoweredLight:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_FOUR].PoweredLight
+      member: AnimData.PoweredLight
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1813,7 +1813,7 @@ ActiveAnimFourPoweredSpecial:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_FOUR].PoweredSpecial
+      member: AnimData.PoweredSpecial
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1830,7 +1830,7 @@ ActiveAnimFourX:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_FOUR].Location.X
+      member: AnimData.Location.X
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1847,7 +1847,7 @@ ActiveAnimFourY:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_FOUR].Location.Y
+      member: AnimData.Location.Y
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1864,7 +1864,7 @@ ActiveAnimFourYSort:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_FOUR].YSort
+      member: AnimData.YSort
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1881,7 +1881,7 @@ ActiveAnimFourZAdjust:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_FOUR].ZAdjust
+      member: AnimData.ZAdjust
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1898,7 +1898,7 @@ ActiveAnimGarrisoned:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimGarrisoned
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1915,7 +1915,7 @@ ActiveAnimPowered:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_ONE].Powered
+      member: AnimData.Powered
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1932,7 +1932,7 @@ ActiveAnimPoweredEffect:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_ONE].PoweredEffect
+      member: AnimData.PoweredEffect
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1949,7 +1949,7 @@ ActiveAnimPoweredLight:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_ONE].PoweredLight
+      member: AnimData.PoweredLight
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1966,7 +1966,7 @@ ActiveAnimPoweredSpecial:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_ONE].PoweredSpecial
+      member: AnimData.PoweredSpecial
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -1983,7 +1983,7 @@ ActiveAnimThree:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.Anim
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2000,7 +2000,7 @@ ActiveAnimThreeDamaged:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimDamaged
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2017,7 +2017,7 @@ ActiveAnimThreeGarrisoned:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimGarrisoned
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2034,7 +2034,7 @@ ActiveAnimThreePowered:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_THREE].Powered
+      member: AnimData.Powered
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2051,7 +2051,7 @@ ActiveAnimThreePoweredEffect:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_THREE].PoweredEffect
+      member: AnimData.PoweredEffect
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2068,7 +2068,7 @@ ActiveAnimThreePoweredLight:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_THREE].PoweredLight
+      member: AnimData.PoweredLight
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2085,7 +2085,7 @@ ActiveAnimThreePoweredSpecial:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_THREE].PoweredSpecial
+      member: AnimData.PoweredSpecial
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2102,7 +2102,7 @@ ActiveAnimThreeX:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_THREE].Location.X
+      member: AnimData.Location.X
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2119,7 +2119,7 @@ ActiveAnimThreeY:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_THREE].Location.Y
+      member: AnimData.Location.Y
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2136,7 +2136,7 @@ ActiveAnimThreeYSort:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_THREE].YSort
+      member: AnimData.YSort
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2153,7 +2153,7 @@ ActiveAnimThreeZAdjust:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_THREE].ZAdjust
+      member: AnimData.ZAdjust
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2170,7 +2170,7 @@ ActiveAnimTwo:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.Anim
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2187,7 +2187,7 @@ ActiveAnimTwoDamaged:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimDamaged
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2204,7 +2204,7 @@ ActiveAnimTwoGarrisoned:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimGarrisoned
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2221,7 +2221,7 @@ ActiveAnimTwoPowered:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_TWO].Powered
+      member: AnimData.Powered
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2238,7 +2238,7 @@ ActiveAnimTwoPoweredEffect:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_TWO].PoweredEffect
+      member: AnimData.PoweredEffect
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2255,7 +2255,7 @@ ActiveAnimTwoPoweredLight:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_TWO].PoweredLight
+      member: AnimData.PoweredLight
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2272,7 +2272,7 @@ ActiveAnimTwoPoweredSpecial:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_TWO].PoweredSpecial
+      member: AnimData.PoweredSpecial
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2289,7 +2289,7 @@ ActiveAnimTwoX:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_TWO].Location.X
+      member: AnimData.Location.X
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2306,7 +2306,7 @@ ActiveAnimTwoY:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_TWO].Location.Y
+      member: AnimData.Location.Y
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2323,7 +2323,7 @@ ActiveAnimTwoYSort:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_TWO].YSort
+      member: AnimData.YSort
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2340,7 +2340,7 @@ ActiveAnimTwoZAdjust:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_TWO].ZAdjust
+      member: AnimData.ZAdjust
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2357,7 +2357,7 @@ ActiveAnimX:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_ONE].Location.X
+      member: AnimData.Location.X
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2374,7 +2374,7 @@ ActiveAnimY:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_ONE].Location.Y
+      member: AnimData.Location.Y
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2391,7 +2391,7 @@ ActiveAnimYSort:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_ONE].YSort
+      member: AnimData.YSort
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -2408,7 +2408,7 @@ ActiveAnimZAdjust:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_ACTIVE_ONE].ZAdjust
+      member: AnimData.ZAdjust
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -30037,7 +30037,7 @@ IdleAnim:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.Anim
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -30141,7 +30141,7 @@ IdleAnimDamaged:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimDamaged
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -30209,7 +30209,7 @@ IdleAnimGarrisoned:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimGarrisoned
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -30226,7 +30226,7 @@ IdleAnimPowered:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_IDLE].Powered
+      member: AnimData.Powered
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -30243,7 +30243,7 @@ IdleAnimPoweredEffect:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_IDLE].PoweredEffect
+      member: AnimData.PoweredEffect
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -30260,7 +30260,7 @@ IdleAnimPoweredLight:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_IDLE].PoweredLight
+      member: AnimData.PoweredLight
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -30277,7 +30277,7 @@ IdleAnimPoweredSpecial:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_IDLE].PoweredSpecial
+      member: AnimData.PoweredSpecial
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -30294,7 +30294,7 @@ IdleAnimX:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_IDLE].Location.X
+      member: AnimData.Location.X
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -30311,7 +30311,7 @@ IdleAnimY:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_IDLE].Location.Y
+      member: AnimData.Location.Y
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -30328,7 +30328,7 @@ IdleAnimYSort:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_IDLE].YSort
+      member: AnimData.YSort
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -30345,7 +30345,7 @@ IdleAnimZAdjust:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_IDLE].ZAdjust
+      member: AnimData.ZAdjust
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -36701,7 +36701,7 @@ LowPower:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.Anim
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -36718,7 +36718,7 @@ LowPowerDamaged:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimDamaged
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -36735,7 +36735,7 @@ LowPowerGarrisoned:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimGarrisoned
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -36770,7 +36770,7 @@ LowPowerPowered:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_LOW_POWER].Powered
+      member: AnimData.Powered
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -36787,7 +36787,7 @@ LowPowerPoweredEffect:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_LOW_POWER].PoweredEffect
+      member: AnimData.PoweredEffect
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -36804,7 +36804,7 @@ LowPowerPoweredLight:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_LOW_POWER].PoweredLight
+      member: AnimData.PoweredLight
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -36821,7 +36821,7 @@ LowPowerPoweredSpecial:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_LOW_POWER].PoweredSpecial
+      member: AnimData.PoweredSpecial
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -36838,7 +36838,7 @@ LowPowerX:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_LOW_POWER].Location.X
+      member: AnimData.Location.X
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -36855,7 +36855,7 @@ LowPowerY:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_LOW_POWER].Location.Y
+      member: AnimData.Location.Y
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -36872,7 +36872,7 @@ LowPowerYSort:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_LOW_POWER].YSort
+      member: AnimData.YSort
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -36889,7 +36889,7 @@ LowPowerZAdjust:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_LOW_POWER].ZAdjust
+      member: AnimData.ZAdjust
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -45540,7 +45540,7 @@ PreProductionAnim:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.Anim
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -45557,7 +45557,7 @@ PreProductionAnimDamaged:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimDamaged
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -45574,7 +45574,7 @@ PreProductionAnimGarrisoned:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimGarrisoned
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -45591,7 +45591,7 @@ PreProductionAnimPowered:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_PRE_PRODUCTION].Powered
+      member: AnimData.Powered
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -45608,7 +45608,7 @@ PreProductionAnimPoweredEffect:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_PRE_PRODUCTION].PoweredEffect
+      member: AnimData.PoweredEffect
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -45625,7 +45625,7 @@ PreProductionAnimPoweredLight:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_PRE_PRODUCTION].PoweredLight
+      member: AnimData.PoweredLight
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -45642,7 +45642,7 @@ PreProductionAnimPoweredSpecial:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_PRE_PRODUCTION].PoweredSpecial
+      member: AnimData.PoweredSpecial
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -45659,7 +45659,7 @@ PreProductionAnimX:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_PRE_PRODUCTION].Location.X
+      member: AnimData.Location.X
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -45676,7 +45676,7 @@ PreProductionAnimY:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_PRE_PRODUCTION].Location.Y
+      member: AnimData.Location.Y
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -45693,7 +45693,7 @@ PreProductionAnimYSort:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_PRE_PRODUCTION].YSort
+      member: AnimData.YSort
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -45710,7 +45710,7 @@ PreProductionAnimZAdjust:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_PRE_PRODUCTION].ZAdjust
+      member: AnimData.ZAdjust
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -46691,7 +46691,7 @@ ProductionAnim:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.Anim
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -46708,7 +46708,7 @@ ProductionAnimDamaged:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimDamaged
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -46725,7 +46725,7 @@ ProductionAnimGarrisoned:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimGarrisoned
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -46742,7 +46742,7 @@ ProductionAnimPowered:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_PRODUCTION].Powered
+      member: AnimData.Powered
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -46759,7 +46759,7 @@ ProductionAnimPoweredEffect:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_PRODUCTION].PoweredEffect
+      member: AnimData.PoweredEffect
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -46776,7 +46776,7 @@ ProductionAnimPoweredLight:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_PRODUCTION].PoweredLight
+      member: AnimData.PoweredLight
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -46793,7 +46793,7 @@ ProductionAnimPoweredSpecial:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_PRODUCTION].PoweredSpecial
+      member: AnimData.PoweredSpecial
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -46810,7 +46810,7 @@ ProductionAnimX:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_PRODUCTION].Location.X
+      member: AnimData.Location.X
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -46827,7 +46827,7 @@ ProductionAnimY:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_PRODUCTION].Location.Y
+      member: AnimData.Location.Y
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -46844,7 +46844,7 @@ ProductionAnimYSort:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_PRODUCTION].YSort
+      member: AnimData.YSort
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -46861,7 +46861,7 @@ ProductionAnimZAdjust:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_PRODUCTION].ZAdjust
+      member: AnimData.ZAdjust
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56581,7 +56581,7 @@ SpecialAnim:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.Anim
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56598,7 +56598,7 @@ SpecialAnimDamaged:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimDamaged
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56615,7 +56615,7 @@ SpecialAnimFour:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.Anim
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56632,7 +56632,7 @@ SpecialAnimFourDamaged:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimDamaged
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56649,7 +56649,7 @@ SpecialAnimFourGarrisoned:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimGarrisoned
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56666,7 +56666,7 @@ SpecialAnimFourPowered:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_FOUR].Powered
+      member: AnimData.Powered
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56683,7 +56683,7 @@ SpecialAnimFourPoweredEffect:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_FOUR].PoweredEffect
+      member: AnimData.PoweredEffect
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56700,7 +56700,7 @@ SpecialAnimFourPoweredLight:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_FOUR].PoweredLight
+      member: AnimData.PoweredLight
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56717,7 +56717,7 @@ SpecialAnimFourPoweredSpecial:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_FOUR].PoweredSpecial
+      member: AnimData.PoweredSpecial
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56734,7 +56734,7 @@ SpecialAnimFourX:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_FOUR].Location.X
+      member: AnimData.Location.X
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56751,7 +56751,7 @@ SpecialAnimFourY:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_FOUR].Location.Y
+      member: AnimData.Location.Y
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56768,7 +56768,7 @@ SpecialAnimFourYSort:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_FOUR].YSort
+      member: AnimData.YSort
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56785,7 +56785,7 @@ SpecialAnimFourZAdjust:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_FOUR].ZAdjust
+      member: AnimData.ZAdjust
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56802,7 +56802,7 @@ SpecialAnimGarrisoned:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimGarrisoned
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56819,7 +56819,7 @@ SpecialAnimPowered:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_ONE].Powered
+      member: AnimData.Powered
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56836,7 +56836,7 @@ SpecialAnimPoweredEffect:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_ONE].PoweredEffect
+      member: AnimData.PoweredEffect
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56853,7 +56853,7 @@ SpecialAnimPoweredLight:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_ONE].PoweredLight
+      member: AnimData.PoweredLight
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56870,7 +56870,7 @@ SpecialAnimPoweredSpecial:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_ONE].PoweredSpecial
+      member: AnimData.PoweredSpecial
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56887,7 +56887,7 @@ SpecialAnimThree:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.Anim
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56904,7 +56904,7 @@ SpecialAnimThreeDamaged:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimDamaged
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56921,7 +56921,7 @@ SpecialAnimThreeGarrisoned:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimGarrisoned
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56938,7 +56938,7 @@ SpecialAnimThreePowered:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_THREE].Powered
+      member: AnimData.Powered
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56955,7 +56955,7 @@ SpecialAnimThreePoweredEffect:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_THREE].PoweredEffect
+      member: AnimData.PoweredEffect
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56972,7 +56972,7 @@ SpecialAnimThreePoweredLight:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_THREE].PoweredLight
+      member: AnimData.PoweredLight
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -56989,7 +56989,7 @@ SpecialAnimThreePoweredSpecial:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_THREE].PoweredSpecial
+      member: AnimData.PoweredSpecial
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57006,7 +57006,7 @@ SpecialAnimThreeX:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_THREE].Location.X
+      member: AnimData.Location.X
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57023,7 +57023,7 @@ SpecialAnimThreeY:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_THREE].Location.Y
+      member: AnimData.Location.Y
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57040,7 +57040,7 @@ SpecialAnimThreeYSort:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_THREE].YSort
+      member: AnimData.YSort
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57057,7 +57057,7 @@ SpecialAnimThreeZAdjust:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_THREE].ZAdjust
+      member: AnimData.ZAdjust
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57074,7 +57074,7 @@ SpecialAnimTwo:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.Anim
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57091,7 +57091,7 @@ SpecialAnimTwoDamaged:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimDamaged
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57108,7 +57108,7 @@ SpecialAnimTwoGarrisoned:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimGarrisoned
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57125,7 +57125,7 @@ SpecialAnimTwoPowered:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_TWO].Powered
+      member: AnimData.Powered
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57142,7 +57142,7 @@ SpecialAnimTwoPoweredEffect:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_TWO].PoweredEffect
+      member: AnimData.PoweredEffect
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57159,7 +57159,7 @@ SpecialAnimTwoPoweredLight:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_TWO].PoweredLight
+      member: AnimData.PoweredLight
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57176,7 +57176,7 @@ SpecialAnimTwoPoweredSpecial:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_TWO].PoweredSpecial
+      member: AnimData.PoweredSpecial
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57193,7 +57193,7 @@ SpecialAnimTwoX:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_TWO].Location.X
+      member: AnimData.Location.X
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57210,7 +57210,7 @@ SpecialAnimTwoY:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_TWO].Location.Y
+      member: AnimData.Location.Y
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57227,7 +57227,7 @@ SpecialAnimTwoYSort:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_TWO].YSort
+      member: AnimData.YSort
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57244,7 +57244,7 @@ SpecialAnimTwoZAdjust:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_TWO].ZAdjust
+      member: AnimData.ZAdjust
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57261,7 +57261,7 @@ SpecialAnimX:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_ONE].Location.X
+      member: AnimData.Location.X
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57278,7 +57278,7 @@ SpecialAnimY:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_ONE].Location.Y
+      member: AnimData.Location.Y
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57295,7 +57295,7 @@ SpecialAnimYSort:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_ONE].YSort
+      member: AnimData.YSort
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -57312,7 +57312,7 @@ SpecialAnimZAdjust:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SPECIAL_ONE].ZAdjust
+      member: AnimData.ZAdjust
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59420,7 +59420,7 @@ SuperAnim:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.Anim
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59437,7 +59437,7 @@ SuperAnimDamaged:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimDamaged
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59454,7 +59454,7 @@ SuperAnimFour:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.Anim
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59471,7 +59471,7 @@ SuperAnimFourDamaged:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimDamaged
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59488,7 +59488,7 @@ SuperAnimFourGarrisoned:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimGarrisoned
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59505,7 +59505,7 @@ SuperAnimFourPowered:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_FOUR].Powered
+      member: AnimData.Powered
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59522,7 +59522,7 @@ SuperAnimFourPoweredEffect:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_FOUR].PoweredEffect
+      member: AnimData.PoweredEffect
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59539,7 +59539,7 @@ SuperAnimFourPoweredLight:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_FOUR].PoweredLight
+      member: AnimData.PoweredLight
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59556,7 +59556,7 @@ SuperAnimFourPoweredSpecial:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_FOUR].PoweredSpecial
+      member: AnimData.PoweredSpecial
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59573,7 +59573,7 @@ SuperAnimFourX:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_FOUR].Location.X
+      member: AnimData.Location.X
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59590,7 +59590,7 @@ SuperAnimFourY:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_FOUR].Location.Y
+      member: AnimData.Location.Y
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59607,7 +59607,7 @@ SuperAnimFourYSort:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_FOUR].YSort
+      member: AnimData.YSort
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59624,7 +59624,7 @@ SuperAnimFourZAdjust:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_FOUR].ZAdjust
+      member: AnimData.ZAdjust
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59641,7 +59641,7 @@ SuperAnimGarrisoned:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimGarrisoned
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59658,7 +59658,7 @@ SuperAnimPowered:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_ONE].Powered
+      member: AnimData.Powered
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59675,7 +59675,7 @@ SuperAnimPoweredEffect:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_ONE].PoweredEffect
+      member: AnimData.PoweredEffect
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59692,7 +59692,7 @@ SuperAnimPoweredLight:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_ONE].PoweredLight
+      member: AnimData.PoweredLight
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59709,7 +59709,7 @@ SuperAnimPoweredSpecial:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_ONE].PoweredSpecial
+      member: AnimData.PoweredSpecial
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59726,7 +59726,7 @@ SuperAnimThree:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.Anim
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59743,7 +59743,7 @@ SuperAnimThreeDamaged:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimDamaged
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59760,7 +59760,7 @@ SuperAnimThreeGarrisoned:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimGarrisoned
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59777,7 +59777,7 @@ SuperAnimThreePowered:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_THREE].Powered
+      member: AnimData.Powered
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59794,7 +59794,7 @@ SuperAnimThreePoweredEffect:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_THREE].PoweredEffect
+      member: AnimData.PoweredEffect
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59811,7 +59811,7 @@ SuperAnimThreePoweredLight:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_THREE].PoweredLight
+      member: AnimData.PoweredLight
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59828,7 +59828,7 @@ SuperAnimThreePoweredSpecial:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_THREE].PoweredSpecial
+      member: AnimData.PoweredSpecial
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59845,7 +59845,7 @@ SuperAnimThreeX:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_THREE].Location.X
+      member: AnimData.Location.X
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59862,7 +59862,7 @@ SuperAnimThreeY:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_THREE].Location.Y
+      member: AnimData.Location.Y
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59879,7 +59879,7 @@ SuperAnimThreeYSort:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_THREE].YSort
+      member: AnimData.YSort
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59896,7 +59896,7 @@ SuperAnimThreeZAdjust:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_THREE].ZAdjust
+      member: AnimData.ZAdjust
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59913,7 +59913,7 @@ SuperAnimTwo:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.Anim
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59930,7 +59930,7 @@ SuperAnimTwoDamaged:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimDamaged
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59947,7 +59947,7 @@ SuperAnimTwoGarrisoned:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimGarrisoned
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59964,7 +59964,7 @@ SuperAnimTwoPowered:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_TWO].Powered
+      member: AnimData.Powered
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59981,7 +59981,7 @@ SuperAnimTwoPoweredEffect:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_TWO].PoweredEffect
+      member: AnimData.PoweredEffect
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -59998,7 +59998,7 @@ SuperAnimTwoPoweredLight:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_TWO].PoweredLight
+      member: AnimData.PoweredLight
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60015,7 +60015,7 @@ SuperAnimTwoPoweredSpecial:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_TWO].PoweredSpecial
+      member: AnimData.PoweredSpecial
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60032,7 +60032,7 @@ SuperAnimTwoX:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_TWO].Location.X
+      member: AnimData.Location.X
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60049,7 +60049,7 @@ SuperAnimTwoY:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_TWO].Location.Y
+      member: AnimData.Location.Y
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60066,7 +60066,7 @@ SuperAnimTwoYSort:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_TWO].YSort
+      member: AnimData.YSort
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60083,7 +60083,7 @@ SuperAnimTwoZAdjust:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_TWO].ZAdjust
+      member: AnimData.ZAdjust
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60100,7 +60100,7 @@ SuperAnimX:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_ONE].Location.X
+      member: AnimData.Location.X
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60117,7 +60117,7 @@ SuperAnimY:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_ONE].Location.Y
+      member: AnimData.Location.Y
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60134,7 +60134,7 @@ SuperAnimYSort:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_ONE].YSort
+      member: AnimData.YSort
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60151,7 +60151,7 @@ SuperAnimZAdjust:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_ONE].ZAdjust
+      member: AnimData.ZAdjust
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60185,7 +60185,7 @@ SuperLowPower:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.Anim
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60202,7 +60202,7 @@ SuperLowPowerDamaged:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimDamaged
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60219,7 +60219,7 @@ SuperLowPowerGarrisoned:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: buffer
+      member: AnimData.AnimGarrisoned
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60236,7 +60236,7 @@ SuperLowPowerPowered:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_LOW_POWER].Powered
+      member: AnimData.Powered
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60253,7 +60253,7 @@ SuperLowPowerPoweredEffect:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_LOW_POWER].PoweredEffect
+      member: AnimData.PoweredEffect
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60270,7 +60270,7 @@ SuperLowPowerPoweredLight:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_LOW_POWER].PoweredLight
+      member: AnimData.PoweredLight
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60287,7 +60287,7 @@ SuperLowPowerPoweredSpecial:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_LOW_POWER].PoweredSpecial
+      member: AnimData.PoweredSpecial
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60304,7 +60304,7 @@ SuperLowPowerX:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_LOW_POWER].Location.X
+      member: AnimData.Location.X
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60321,7 +60321,7 @@ SuperLowPowerY:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_LOW_POWER].Location.Y
+      member: AnimData.Location.Y
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60338,7 +60338,7 @@ SuperLowPowerYSort:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_LOW_POWER].YSort
+      member: AnimData.YSort
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
@@ -60355,7 +60355,7 @@ SuperLowPowerZAdjust:
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
-      member: AnimData[BANIM_SUPER_LOW_POWER].ZAdjust
+      member: AnimData.ZAdjust
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
