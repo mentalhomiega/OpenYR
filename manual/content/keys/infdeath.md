@@ -41,6 +41,8 @@ These deaths ignore the warhead's value:
 - A prone cyborg or a jump-jet infantryman leaves the `InfantryExplode` animation.
 - A soldier that falls from a height and dies over water leaves a wake and a splash.
 - A soldier killed by a [laser fence](/systems/laser-fences/) dies as if the value were `5`.
+- A soldier killed while parachuting dies as if the value were `3`.
+- A [`NotHuman=yes`](/keys/nothuman/) soldier without `DeathAnims=` plays its gun death, unless it was parachuting.
 
 A cyborg killed by forced damage is removed at once, whatever the value. With `1` or `2` its death sequence starts, but the body disappears in the same game frame.
 

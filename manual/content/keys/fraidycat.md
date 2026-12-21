@@ -7,7 +7,7 @@ when_omitted:
   value: "no"
 ---
 
-Fear is a value from `0` to `300` that rises when a soldier is shot at and falls by one each logic frame. At `50` a soldier goes to ground, unless it is a dog, a `Fraidycat=yes` soldier, or a human player's soldier on the move. An ordinary soldier's first hit from an attacker raises it to `100`. `200` is panic, and `300` is the ceiling.
+Fear is a value from `0` to `300` that rises when a soldier is shot at and falls by one each logic frame. At `50` a soldier goes to ground, unless it is a `Fraidycat=yes` soldier or a human player's soldier on the move. An ordinary soldier's first hit from an attacker raises it to `100`. `200` is panic, and `300` is the ceiling.
 
 A `Fraidycat=yes` soldier panics in two cases:
 

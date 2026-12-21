@@ -64,8 +64,7 @@ The table lists every entry a sequence section may have and the action each one 
 | `Idle1`, `Idle2` | The two idle animations |
 | `Die1` | The gun death, for [`InfDeath=1`](/keys/infdeath/) |
 | `Die2` | The explosion death, for `InfDeath=2` |
-| `Die3`, `Die4` | Two further death animations; never played |
-| `Die5` | The burning death of a [`Doggie=yes`](/keys/doggie/) type, for `InfDeath=4` or `5` |
+| `Die3`, `Die4`, `Die5` | Further death animations; never played |
 | `Hover` | Hovering on jump jets |
 | `Fly` | Flying on jump jets |
 | `Tumble` | Tumbling on jump jets; never played |

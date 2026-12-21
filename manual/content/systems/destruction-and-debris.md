@@ -15,7 +15,6 @@ keys:
   - DebrisMaximums
   - DebrisTypes
   - DieSound
-  - Doggie
   - Explodes
   - Explosion
   - FirestormWarhead
@@ -133,7 +132,7 @@ A vehicle without `DeathFrames` is finished outright. Its death animation is the
 
 1. Killed by the [`[CombatDamage] FirestormWarhead`](/keys/firestormwarhead/): seven to nine firestorm particle systems.
 2. Fallen into water, as the water exit describes: a [`Wake`](/keys/wake/) and the last entry of [`SplashList`](/keys/splashlist/).
-3. Otherwise: one random entry of its [`Explosion`](/keys/explosion/) list, where it stood. With [`ScrapMetal`](/keys/scrapmetal/) on, a type that names a [`ScrapExplosion`](/keys/scrapexplosion/) list uses that list instead. An `Explodes=yes` vehicle, or one with the explodes ability, plays the last entry of the list while it still has [ammunition](/keys/ammo/), which includes unlimited ammunition.
+3. Otherwise: one random entry of its [`Explosion`](/keys/explosion/) list, where it stood. With [`ScrapMetal`](/keys/scrapmetal/) on, a type that names a [`ScrapExplosion`](/keys/scrapexplosion/) list uses that list instead. An `Explodes=yes` vehicle, or one with the explodes ability, plays the last entry of the list while it still has [ammunition](/keys/ammo/), which includes unlimited ammunition. A type's [`DestroyAnim`](/keys/destroyanim/) animation plays as well.
 
 The rest follows in this order:
 
@@ -142,7 +141,7 @@ The rest follows in this order:
 3. Each passenger gets out onto the vehicle's cell if it can enter that cell, and the rest are killed. Every passenger is killed when the damage was forced, when the vehicle was falling, when it stood more than 208 leptons above the ground, or when its type sets [`Crashable=yes`](/keys/crashable/). A passenger that gets out of a computer player's vehicle hunts, or joins the vehicle's team.
 4. One crew member may escape; [`CrewEscape`](/keys/crewescape/) covers that roll, and [`Survivor.Pilots`](/keys/survivor.pilots/) changes the number of rolls. A vehicle taken by a hijacker skips the roll, and [the hijacker steps back out](/systems/capture/#stealing-a-vehicle) instead.
 5. A crate-carrying truck may drop a wooden crate on a nearby cell, when the scenario enables [truck crates](/keys/truckcrate/) or, for a train, [train crates](/keys/traincrate/).
-6. The vehicle is taken off the map.
+6. The vehicle is taken off the map. A `Crashable=yes` vehicle that was in the air falls first.
 
 ## A structure
 
@@ -152,7 +151,7 @@ A structure's step runs in the order below. Its *origin cell* is the cell at the
 2. The structure's light source is switched off, and its [damage fires](/systems/structure-damage-fires/) go out.
 3. Everything inside it is killed. The effects it supplied end: vision from a spied radar structure, a cloak generator's field, and a laser fence post's connections.
 4. **The central ground mark.** A structure at least two cells wide *and* two cells deep lays one mark on its origin cell. A smaller structure lays none. The mark is a **smudge**, a flat stain on the ground that stays once laid. It is a scorch or a crater, with even odds, and it lands only where a smudge type of that kind fits; [`Scorch`](/keys/scorch/) lists what makes a spot fit. The structure standing on the cell does not block this mark, but Tiberium or another overlay there does. A multiple-cell smudge type is preferred, and a single-cell type is used when no larger one fits.
-5. **Fire and explosions over the footprint.** With [`AnimationFires=yes`](/keys/animationfires/) set, each footprint cell has an even chance of a [`SmallFire`](/keys/smallfire/), and a cell that gets one has an even chance of a [`LargeFire`](/keys/largefire/) beside it. Each cell also plays one entry of the type's [`Explosion`](/keys/explosion/) list, or its `ScrapExplosion` list with `ScrapMetal` on, drawn separately for each cell.
+5. **Fire and explosions over the footprint.** With [`AnimationFires=yes`](/keys/animationfires/) set, each footprint cell has an even chance of a [`SmallFire`](/keys/smallfire/), and a cell that gets one has an even chance of a [`LargeFire`](/keys/largefire/) beside it. Each cell also plays one entry of the type's [`Explosion`](/keys/explosion/) list, or its `ScrapExplosion` list with `ScrapMetal` on, drawn separately for each cell. A type's [`DestroyAnim`](/keys/destroyanim/) animation plays once at the structure's center.
 6. An [`Explodes=yes`](/keys/explodes/#scope-aircrafttype) structure places a `FIRE3` fire animation on any [explosive overlay](/keys/explodes/#scope-overlaytype) in the four cells that share an edge with its origin cell. On a structure at least two cells wide and deep, two of those cells lie inside its footprint. The explodes ability does not count here.
 7. Whatever the structure was storing is spilled one unit at a time. Each unit keeps its Tiberium type and lands one to three cells from the origin cell, wherever the ground accepts growth; [credits and storage](/systems/tiberium/#credits-and-storage) covers the rest.
 8. Strength is set to zero. Forced damage, which skips the armor table and [`Immune=yes`](/keys/immune/), marks the structure as leaving no survivors. The footprint walk below then runs.
@@ -191,9 +190,9 @@ A forced kill of a [`Cyborg=yes`](/keys/cyborg/) soldier always removes it, what
 1. the water exit from the shared step, which here leaves a [`Wake`](/keys/wake/) and the first entry of [`SplashList`](/keys/splashlist/);
 2. a prone `Cyborg=yes` soldier, which leaves `InfantryExplode` (a standing cyborg [survives its first unforced killing hit](/keys/cyborg/) and goes prone);
 3. a jumpjet soldier, which leaves `InfantryExplode`;
-4. otherwise the death that the killing warhead's [`InfDeath`](/keys/infdeath/) names. A kill by a [laser fence](/systems/laser-fences/) uses the electrocution death, or the burning death on a [`Doggie=yes`](/keys/doggie/) type.
+4. otherwise the death that the killing warhead's [`InfDeath`](/keys/infdeath/) names, or the type's or warhead's own death animation where one replaces it. A [`NotHuman=yes`](/keys/nothuman/) soldier without [`DeathAnims`](/keys/deathanims/) plays its own gun death whatever the warhead says, unless it was parachuting. A soldier killed while parachuting uses the `InfDeath=3` death, and a kill by a [laser fence](/systems/laser-fences/) uses the electrocution death.
 
-The soldier stays on the map to play three of those deaths: the gun death, the explosion death, and the burning death of a `Doggie=yes` type. When a gun or explosion death finishes, the soldier leaves a corpse from its type's own [`DeadBodies`](/keys/deadbodies/#scope-infantrytype), or from the shared list unless its type sets [`NotHuman=yes`](/keys/nothuman/). Every other death removes the soldier at once and leaves an animation in its place, or nothing.
+The soldier stays on the map to play two of those deaths: the gun death and the explosion death. When either finishes, the soldier leaves a corpse from its type's own [`DeadBodies`](/keys/deadbodies/#scope-infantrytype), or from the shared list unless its type sets [`NotHuman=yes`](/keys/nothuman/). Every other death removes the soldier at once and leaves an animation in its place, or nothing.
 
 An aircraft plays one entry of its [`Explosion`](/keys/explosion/) list where it was hit, or of its `ScrapExplosion` list with `ScrapMetal` on. A kill by the firestorm warhead plays seven to nine firestorm particle systems instead. An aircraft on the ground is then removed at once, and its passengers die with it.
 

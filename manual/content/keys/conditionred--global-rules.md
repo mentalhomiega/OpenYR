@@ -17,7 +17,6 @@ At or below this fraction of its maximum strength, an object's health bar and se
 - An engineer targets an allied structure only while the structure is at or below the threshold.
 - Outside a campaign, with the multiplayer engineer option on, an engineer that enters an enemy structure above the threshold [damages it instead of capturing it](/systems/capture/#damaging-it-instead). A structure the Neutral house owns is captured as usual.
 - An object at or below the threshold [starts to cloak](/systems/cloaking/#starting-a-cloak) only by chance, frame by frame.
-- A [`Doggie=yes`](/keys/doggie/) soldier that an attacker hits at or below the threshold panics, unless it is already scared or is fearless.
 - Below the threshold, [`ConditionRedSparkingProbability`](/keys/conditionredsparkingprobability/) sets the chance of damage sparks.
 
 The engine default equals the default of [`ConditionYellow`](/keys/conditionyellow/). With neither key set, an object turns red at the moment it would turn yellow, and the yellow stage never shows.

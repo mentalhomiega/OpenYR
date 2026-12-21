@@ -1,29 +1,11 @@
 ---
 key: Doggie
-summary: Gives the soldier the attack dog's panic, its habit of bedding down in Tiberium, and a burning death of its own.
-see_also: [Fraidycat, Fearless, ConditionRed, DeadBodies, InfDeath, "system:tiberium"]
+summary: Parsed infantry flag that the engine never uses.
+no_effect: true
+see_also: [Fraidycat, Fearless, InfDeath]
 when_omitted:
   kind: value
   value: "no"
 ---
 
-## Fear
-
-Fear is a figure from `0` to `300` that a soldier gains when it is shot at. An ordinary soldier frightened by a hit goes to `100`. A dog goes to `200` instead when the hit leaves its health at or below [`ConditionRed`](/keys/conditionred/). A [`Fearless=yes`](/keys/fearless/) dog is not frightened at all.
-
-At `200` or above, a dog that is standing still with no destination does one of these:
-
-- if it stands on Tiberium, it lies down;
-- otherwise it looks for Tiberium within 16 cells and walks there.
-
-A dog never gets the ordinary infantry response to fear, at any fear level. It does not drop prone when frightened or stand up as it calms down, and an armed dog does not reload when its fear returns to zero. Its fear still falls by one point per logic frame, as other infantry's does.
-
-## Sleeping in Tiberium
-
-A dog also lies down outside panic. On the Guard mission, a dog standing on Tiberium turns to face east and lies down, provided it is not already prone and has no target, no destination and no turn in progress. This is how dogs come to be found asleep in the fields.
-
-A prone dog stands up again when it is given a destination.
-
-## Death
-
-A dog dies as any soldier does for its warhead's [`InfDeath`](/keys/infdeath/), including the burning and electrocution deaths. When a dog's death sequence finishes, it leaves a corpse as any soldier does; [`NotHuman=yes`](/keys/nothuman/) keeps it from leaving a human one.
+A `Doggie=yes` soldier is frightened, moves and dies as any other soldier does. Yuri's Revenge reads the flag and does not use it either.
