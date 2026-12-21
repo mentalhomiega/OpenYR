@@ -90,7 +90,7 @@ An **AI trigger** is one line in [`[AITriggerTypes]`](/mapping/ai-triggers/). It
 
 The example below shows one trigger and the three sections behind it.
 
-```ini title="AI.INI, AIFS.INI, or map file"
+```ini title="AIMD.INI or map file"
 [TaskForces]
 0=MyRaidForce
 

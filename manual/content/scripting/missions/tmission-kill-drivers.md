@@ -16,7 +16,7 @@ related:
     id: TACTION_KILL_DRIVERS_OF
 ---
 
-```ini title="AI.INI, AIFS.INI, or map file"
+```ini title="AIMD.INI or map file"
 [DriverScript] ; defined under [ScriptTypes]
 Name=Empty the vehicles
 0=66,0 ; the drivers of every vehicle in the team die

@@ -15,7 +15,7 @@ related:
     id: TACTION_AUXILIARY_POWER
 ---
 
-```ini title="AI.INI, AIFS.INI, or map file"
+```ini title="AIMD.INI or map file"
 [PowerScript] ; defined under [ScriptTypes]
 Name=Add power
 0=65,200 ; the house gains 200 power for good

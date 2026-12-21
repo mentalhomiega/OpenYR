@@ -5,8 +5,7 @@ summary: Defines the weighted records from which a house draws its next one or t
 kind: record
 route: /mapping/ai-triggers/
 files:
-  - AI.INI
-  - AIFS.INI
+  - AIMD.INI
   - map file
 section: AITriggerTypes
 syntax: "<AITrigger ID>=<up to 18 comma-separated fields>"
@@ -64,16 +63,16 @@ Each assignment in `[AITriggerTypes]` defines one AI trigger: its ID to the left
 
 ## Where triggers are read
 
-The game reads AI triggers from `AI.INI`, then from `AIFS.INI` when Firestorm is enabled, then from the map.
+The game reads AI triggers from the AI file, `AIMD.INI` by default, then from the map. An expansion's AI file that [`OPENTS.INI`](/formats/opents-ini/#the-files-it-reads) names, such as `AIFS.INI`, is read between the two when the expansion is enabled. The rest of this page calls the files read before the map the AI files.
 
 Whether a trigger is enabled depends on where it was defined:
 
-- A trigger from `AI.INI` or `AIFS.INI` is enabled.
+- A trigger from the AI files is enabled.
 - A trigger from the map is disabled unless the map's `[AITriggerTypesEnable]` section enables it.
 
-`[AITriggerTypesEnable]` pairs an AI trigger ID with a yes-or-no value. In a campaign game, `yes` enables the trigger and `no` disables it, and this works for a trigger from `AI.INI` or `AIFS.INI` as well. Outside a campaign, every ID listed in the section is enabled, whatever its value.
+`[AITriggerTypesEnable]` pairs an AI trigger ID with a yes-or-no value. In a campaign game, `yes` enables the trigger and `no` disables it, and this works for a trigger from the AI files as well. Outside a campaign, every ID listed in the section is enabled, whatever its value.
 
-A map entry with the same ID as a trigger from `AI.INI` or `AIFS.INI` redefines that trigger. Each field the map entry supplies replaces the earlier value. The trigger stays enabled unless `[AITriggerTypesEnable]` disables it, and it counts as a map trigger, so [`IgnoreGlobalAITriggers=yes`](/keys/ignoreglobalaitriggers/) does not skip it.
+A map entry with the same ID as a trigger from the AI files redefines that trigger. Each field the map entry supplies replaces the earlier value. The trigger stays enabled unless `[AITriggerTypesEnable]` disables it, and it counts as a map trigger, so [`IgnoreGlobalAITriggers=yes`](/keys/ignoreglobalaitriggers/) does not skip it.
 
 ## Writing the fields
 

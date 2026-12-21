@@ -5,8 +5,7 @@ summary: Registers team definitions that link an owner, TaskForce, Script, waypo
 kind: registry
 route: /mapping/team-types/
 files:
-  - AI.INI
-  - AIFS.INI
+  - AIMD.INI
   - map file
 registrations:
   - { section: TeamTypes, id_from: value, entry_section: "<TeamType ID>" }
@@ -22,9 +21,9 @@ source_files:
 
 Keep a team type ID to 24 characters or fewer. A longer ID is cut to its first 24 characters, and the game looks for the team type's section under that shortened name, so the team type keeps the default for every key.
 
-OpenYR loads `AI.INI`, then `AIFS.INI` when Firestorm is enabled, then the map's team types. When a later file defines a team type ID that an earlier file already defined, each key in its section replaces the earlier value, and each key it leaves out keeps the earlier value.
+OpenYR loads the AI file, `AIMD.INI` by default, then the map's team types. An expansion's AI file that [`OPENTS.INI`](/formats/opents-ini/#the-files-it-reads) names, such as `AIFS.INI`, is read between the two when the expansion is enabled. When a later file defines a team type ID that an earlier file already defined, each key in its section replaces the earlier value, and each key it leaves out keeps the earlier value.
 
-```ini title="AI.INI, AIFS.INI, or map file"
+```ini title="AIMD.INI or map file"
 [TeamTypes]
 0=MyAttackTeam ; example TeamType
 

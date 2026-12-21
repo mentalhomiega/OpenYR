@@ -16,7 +16,7 @@ related:
     id: Convert.Script
 ---
 
-```ini title="AI.INI, AIFS.INI, or map file"
+```ini title="AIMD.INI or map file"
 [MyShiftScript] ; defined under [ScriptTypes]
 Name=Convert the team
 0=68,0 ; every vehicle and soldier with a Convert.Script type converts

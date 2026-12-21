@@ -5,8 +5,7 @@ summary: Registers reusable team compositions containing up to six infantry, veh
 kind: record
 route: /mapping/task-forces/
 files:
-  - AI.INI
-  - AIFS.INI
+  - AIMD.INI
   - map file
 section: TaskForces
 syntax: "<slot>=<count>,<ObjectType ID>"
@@ -27,9 +26,9 @@ source_files:
 
 Keep a task force ID to 23 characters or fewer. The game reads only the first 23 characters of a `[TaskForces]` value and loads the section with that shortened name, so a longer ID gets no members. A team type whose `TaskForce=` names the full ID gets a separate task force, which is also empty.
 
-OpenYR loads `AI.INI`, then `AIFS.INI` when Firestorm is enabled, then the map's task forces. When a later file defines a task force ID that an earlier file already defined, its section replaces that task force's whole member list for the scenario. `Name=` and `Group=` keep their earlier values unless the later section sets them. A later file that lists the ID under `[TaskForces]` but has no section of that name leaves the task force unchanged.
+OpenYR loads the AI file, `AIMD.INI` by default, then the map's task forces. An expansion's AI file that [`OPENTS.INI`](/formats/opents-ini/#the-files-it-reads) names, such as `AIFS.INI`, is read between the two when the expansion is enabled. When a later file defines a task force ID that an earlier file already defined, its section replaces that task force's whole member list for the scenario. `Name=` and `Group=` keep their earlier values unless the later section sets them. A later file that lists the ID under `[TaskForces]` but has no section of that name leaves the task force unchanged.
 
-```ini title="AI.INI, AIFS.INI, or map file"
+```ini title="AIMD.INI or map file"
 [TaskForces]
 0=MyAttackForce
 

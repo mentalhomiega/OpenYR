@@ -18,7 +18,7 @@ related:
     id: CanDrive
 ---
 
-```ini title="AI.INI, AIFS.INI, or map file"
+```ini title="AIMD.INI or map file"
 [HijackScript] ; defined under [ScriptTypes]
 Name=Take vehicles
 0=67,0 ; each thief heads for the nearest enemy vehicle

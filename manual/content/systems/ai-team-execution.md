@@ -37,7 +37,7 @@ related:
 
 The TeamType settings this page refers to are written together like this:
 
-```ini title="AI.INI, AIFS.INI, or map file"
+```ini title="AIMD.INI or map file"
 [TeamTypes]
 0=MyPatrolTeam
 

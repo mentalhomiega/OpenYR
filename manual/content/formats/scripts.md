@@ -5,8 +5,7 @@ summary: Registers ordered team-mission lists containing up to fifty mission and
 kind: record
 route: /mapping/scripts/
 files:
-  - AI.INI
-  - AIFS.INI
+  - AIMD.INI
   - map file
 section: ScriptTypes
 syntax: "<slot>=<mission>,<argument>"
@@ -29,7 +28,7 @@ Each value in `[ScriptTypes]` is a script ID, and the section with that name hol
 
 In a script section, `Name=` gives the display name and the numbered lines `0` through `49` hold the missions in order. The game reads those lines in number order and packs them together, so gaps in the numbering are skipped. Lines numbered `50` or higher are ignored. Each [mission page](/mapping/missions/) says what its argument means.
 
-```ini title="AI.INI, AIFS.INI, or map file"
+```ini title="AIMD.INI or map file"
 [ScriptTypes]
 0=MyAttackScript
 
@@ -38,4 +37,4 @@ Name=Attack any enemy
 0=0,1 ; Attack, with argument 1 (any suitable enemy)
 ```
 
-The game reads scripts from `AI.INI`, then from `AIFS.INI` when Firestorm is enabled, then from the map file. [OPENTS.INI](/formats/opents-ini/#the-files-it-reads) can rename the two AI files. When a later file lists a script ID that an earlier one already loaded, the later file's section replaces that script's missions. If the later file lists the ID but has no section for it, the earlier script is kept unchanged.
+The game reads scripts from the AI file, `AIMD.INI` by default, then from the map file. [`OPENTS.INI`](/formats/opents-ini/#the-files-it-reads) can rename that file, and can name an expansion's AI file, such as `AIFS.INI`, which is read between the two when the expansion is enabled. When a later file lists a script ID that an earlier one already loaded, the later file's section replaces that script's missions. If the later file lists the ID but has no section for it, the earlier script is kept unchanged.
