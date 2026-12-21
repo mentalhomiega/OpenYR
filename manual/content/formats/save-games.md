@@ -62,7 +62,7 @@ A save reports its outcome in the message list. A save the player asked for show
 
 ## Automatic saves
 
-The game also saves at a fixed interval. A game started from the menu uses [`AutoSaveMinutes`](/keys/autosaveminutes/), counted in minutes of play,, and a [client-launched](/formats/spawn-ini/#automatic-saves) game uses the interval in its launch file. The interval starts over after every completed save, whoever requested it, and whenever a scenario starts, restarts or is loaded. A new, restarted or resumed game therefore waits a full interval before its first automatic save.
+The game also saves at a fixed interval. A game started from the menu uses [`AutoSaveMinutes`](/keys/autosaveminutes/), counted in minutes of play, and a [client-launched](/formats/spawn-ini/#automatic-saves) game uses the interval in its launch file. The interval starts over after every completed save, whoever requested it, and whenever a scenario starts, restarts or is loaded. A new, restarted or resumed game therefore waits a full interval before its first automatic save.
 
 When the interval runs out, `Auto-saving...` appears in the message list. The save is written at the end of the next frame, after that line has been drawn. The same line then changes to `Game auto-saved.` or `The game could not be auto-saved.`, so a timed save leaves one line in the list whatever its outcome. In a game against other machines, the `Auto-saving...` line is not replaced when the save [joins a player's save](#when-the-file-is-written), or when saving is disabled or a load is scheduled before the save is written.
 
