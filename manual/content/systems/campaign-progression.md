@@ -52,9 +52,9 @@ Skirmish and multiplayer games never advance to another mission. Winning or losi
 
 ## Campaigns and stages
 
-A **campaign** is one entry in the `[Battles]` list of `battle.ini`. It supplies three things the progression uses: the [`Scenario`](/keys/scenario/#scope-campaign) its first mission loads from, the [`FinalMovie`](/keys/finalmovie/) played after its last mission, and a [`CD`](/keys/cd/) number that picks its [introduction movie](#the-campaign-level-number).
+A **campaign** is one entry in the `[Battles]` list of the campaign list file, `BATTLEMD.INI` by default. It supplies three things the progression uses: the [`Scenario`](/keys/scenario/#scope-campaign) its first mission loads from, the [`FinalMovie`](/keys/finalmovie/) played after its last mission, and a [`CD`](/keys/cd/) number that picks its [introduction movie](#the-campaign-level-number).
 
-The route from one mission to the next is not in `battle.ini`. It is in `MAPSELMD.INI`, which gives each campaign side an ordered list of **stages**. Each stage names the mission it plays in its `Scenario=` key and lists the stages it can lead to. [MAPSELMD.INI](/formats/mapsel-ini/) documents the file.
+The route from one mission to the next is not in the campaign list. It is in `MAPSELMD.INI`, which gives each campaign side an ordered list of **stages**. Each stage names the mission it plays in its `Scenario=` key and lists the stages it can lead to. [MAPSELMD.INI](/formats/mapsel-ini/) documents the file.
 
 The campaign records its progress as a **stage number**: the current stage's position in the side's list. No mission file sets it. Each advance sets the number to the stage chosen, and a replay, a restart or a loaded save keeps the number the mission had.
 
@@ -132,6 +132,8 @@ In the example above, a player who finished the previous mission with 12,000 cre
 The carried amount is not used up. Each replay or restart of the mission grants the same money again, and an inherited timer is restored again too.
 
 ## Choosing the next mission
+
+A Red Alert 2 mission uses neither of the routes below. The next campaign in the list loads when it is a Red Alert 2 mission whose map is on hand, and otherwise the game returns to the menu.
 
 By default, winning takes the first choice of the won mission's stage: the choice with the lowest key number in the stage's list, as [Taking the first choice](#taking-the-first-choice) describes. No screen opens, so the player does not pick the next mission. The chosen stage's mission loads next. A stage with no `MapVQ=` takes no choice, and the mission just won loads again.
 
