@@ -58,14 +58,15 @@ One shot can produce a projectile, a laser beam or sonic wave, weapon particle e
 
 ## Weapon slots in brief
 
-An object type has four weapon slots. [`Primary=`](/keys/primary/) fills the first, [`Secondary=`](/keys/secondary/) the second, [`ElitePrimary=`](/keys/eliteprimary/) the third and [`EliteSecondary=`](/keys/elitesecondary/) the fourth. The last two are never fired directly; on an elite object they replace the first and second slots.
+An object type has numbered weapon slots. [`Primary=`](/keys/primary/) fills the first and [`Secondary=`](/keys/secondary/) the second; turreted, gattling and troop-carrying types with several weapons fill more with the numbered `WeaponN` keys. Each slot has an elite version, such as [`ElitePrimary=`](/keys/eliteprimary/) and [`EliteSecondary=`](/keys/elitesecondary/), which an elite object uses in its place.
 
-Each slot also holds a firing offset. These come from the type's image section in art.ini, not from rules.ini. The first slot uses [`PrimaryFireFLH`](/keys/primaryfireflh/) and the second uses [`SecondaryFireFLH`](/keys/secondaryfireflh/). The elite slots use their own `Elite` variant of each key, which defaults to the matching normal slot's value. The barrel length and thickness keys are read into each slot, but no firing point or effect uses them, so they do not move anything.
+Each slot also holds a firing offset. These come from the type's image section in art.ini, not from rules.ini. The first slot uses [`PrimaryFireFLH`](/keys/primaryfireflh/) and the second uses [`SecondaryFireFLH`](/keys/secondaryfireflh/). An elite slot uses the `Elite` variant of its key, which defaults to the matching normal value. The barrel length and thickness keys are read into each slot, but no firing point or effect uses them, so they do not move anything.
 
-Two substitutions can replace a whole slot, including its offsets. Both are checked each time the slot is used, so a promotion or a new upgrade applies from the next shot.
+Three substitutions can replace a whole slot, including its offsets. Each is checked every time the slot is used, so a promotion or a new upgrade applies from the next shot.
 
-- An object at elite [rank](/systems/veterancy/#the-elite-weapons) uses the third slot in place of the first and the fourth in place of the second. An elite slot with no weapon leaves its normal slot in use.
+- An object at elite [rank](/systems/veterancy/#the-elite-weapons) uses the elite version of each slot. An elite slot with no weapon leaves its normal slot in use.
 - A structure with upgrades plugged in takes each slot from the first upgrade type that has a weapon in that slot. It also takes that upgrade type's offsets for the slot. This replacement is checked before rank, so an upgrade's first-slot weapon also replaces the elite weapon.
+- A [garrisoned](/systems/garrisons/) structure fires the weapon of the soldier whose turn it is, unless an upgrade supplies the slot.
 
 On this page, **the firing slot** means the slot the shot was ordered from, after these substitutions. **The first slot** means slot one after these substitutions, so on an elite object it holds the elite primary weapon when the type has one.
 
@@ -91,21 +92,21 @@ SecondaryFireFLH=140,0,60  ; the second slot's mounting, in the same three parts
 One shot runs the steps below in order. A step that ends the shot skips every later step, so no round is spent and no reload delay is set.
 
 1. The firing slot must hold a weapon. An empty slot fires nothing.
-2. If the weapon's warhead has a [`LimpetFactor`](/keys/limpetfactor/) above `0` and the target is a vehicle, infantry, aircraft or structure, no projectile is fired. If the firer's house has not yet marked that target, the target is marked, the weapon's [`Report`](/keys/report/) sound plays, and the firer is taken off the map. If that house has already marked the target, the shot ends and the firer stays.
+2. Some weapons act without a projectile and end the shot here: a suicide weapon destroys the firer, a drain weapon starts draining, a disk laser draws its ring, and a spawner weapon sends its craft. If the weapon's warhead has a [`LimpetFactor`](/keys/limpetfactor/) above `0` and the target is a vehicle, infantry, aircraft or structure, no projectile is fired. If the firer's house has not yet marked that target, the target is marked, the weapon's [`Report`](/keys/report/) sound plays, and the firer is taken off the map. If that house has already marked the target, the shot ends and the firer stays.
 3. The shot ends if this weapon's effect from an earlier shot is still alive. [Effects that hold the weapon shut](#effects-that-hold-the-weapon-shut) lists these effects.
 4. The barrel starts turning to the elevation chosen for this target. A vehicle's barrel does not turn for its target; see the next section.
-5. The projectile's damage is set. An [`IsSonic=yes`](/keys/issonic/) or [`UseFireParticles=yes`](/keys/usefireparticles/) weapon gives its projectile no damage. For any other weapon, a positive [`Damage`](/keys/damage/#scope-weapontype) is multiplied by the house's firepower bias and the object's firepower bias, and raised further by the veteran firepower ability. A zero or negative `Damage` is used unchanged.
+5. The projectile's damage is set. An [`IsSonic=yes`](/keys/issonic/) or [`UseFireParticles=yes`](/keys/usefireparticles/) weapon gives its projectile no damage. For any other weapon, a positive [`Damage`](/keys/damage/#scope-weapontype) is multiplied by the house's firepower bias, the object's firepower bias and its attached effects, then raised by the veteran firepower ability and the tank bunker bonus. Garrison and open-topped transport multipliers follow. Outside a garrison or transport, a zero or negative `Damage` is used unchanged.
 6. The projectile is created and [launched from the mounting](/systems/projectile-flight/#what-the-shot-leaves-with). A laser, railgun or sonic weapon also creates its projectile here. The shot ends if the projectile cannot be created, if no ballistic arc reaches the target, or if the projectile cannot be placed at the mounting.
 7. A turreted object recoils if its type sets [`TurretRecoil=yes`](/keys/turretrecoil/).
 8. The projectile takes no [flight turn](/systems/projectile-flight/#the-turn) during firing. Its first turn comes later in this frame, when the turn order reaches it.
-9. A `UseFireParticles=yes`, [`UseSparkParticles=yes`](/keys/usesparkparticles/) or [`IsRailgun=yes`](/keys/israilgun/) weapon starts its effect at the mounting, or at the firer's center for a [`Dropping=yes`](/keys/dropping/) weapon. The railgun beam deals its damage now, before any later step; `IsRailgun` covers what it hits.
+9. A `UseFireParticles=yes`, [`UseSparkParticles=yes`](/keys/usesparkparticles/) or [`IsRailgun=yes`](/keys/israilgun/) weapon starts its effect at the mounting. The railgun beam deals its damage now, before any later step; `IsRailgun` covers what it hits.
 10. The burst counter advances, the reload delay is set from the advanced counter, and the counter returns to `0` after the last round of the burst.
-11. The weapon's [`Report`](/keys/report/) sound plays at the mounting. When the projectile is [`Dropping=yes`](/keys/dropping/), it plays at the firer's center.
-12. The firing animation from the weapon's [`Anim`](/keys/anim/) list appears at the mounting, or at the firer's center for a [`Dropping=yes`](/keys/dropping/) weapon. It is attached to a firing vehicle, infantry or aircraft and moves with it. On a structure it stays where it appeared and is drawn with a depth adjustment.
+11. The weapon's [`Report`](/keys/report/) sound plays at the mounting. A gattling object plays no `Report` here.
+12. The firing animation from the weapon's [`Anim`](/keys/anim/) list appears at the mounting. A garrison shot shows the weapon's [`OccupantAnim`](/keys/occupantanim/) instead. It is attached to a firing vehicle, infantry or aircraft and moves with it. On a structure it stays where it appeared and is drawn with a depth adjustment.
 13. An `IsSonic=yes` weapon creates its sonic wave, from the mounting to the target.
 14. An `IsLaser=yes` weapon draws its beam, from the mounting to the target. On a structure, the beam also resets the turret's charge animation to its first frame. The structure then discharges its turret unless it has more than one round of [`Ammo`](/keys/ammo/) left, so every structure with the default unlimited `Ammo` discharges. [`Charges`](/keys/charges/) covers what that means for a charging weapon.
-15. A round of ammunition is spent.
-16. If the target is an object a human player owns, the firer reveals the area within two cells of itself to that player when it stands in that player's shroud or fog, or when it belongs to another house and that player has not yet discovered it. That player's own aircraft are exempt from the shroud and fog test. A shot at the ground reveals nothing. In a campaign, any player-controlled house counts as a human player here, and the tests use the player's own shroud, fog and discoveries.
+15. Ammunition is spent: the number of rounds in the weapon's `Ammo`, one by default, and always one for an aircraft.
+16. If the target is an object a human player owns and the weapon is [`RevealOnFire=yes`](/keys/revealonfire/), the default, the firer reveals the area within three cells of itself to that player when it stands in that player's shroud or fog, or when it belongs to another house and that player has not yet discovered it. That player's own aircraft are exempt from the shroud and fog test. A shot at the ground reveals nothing. In a campaign, any player-controlled house counts as a human player here, and the tests use the player's own shroud, fog and discoveries.
 
 The `Anim` list is indexed by the direction the object is firing only when it has eight entries. The entry is the one for that direction, rounded to eight directions. A list of 16, 32 or 64 entries also uses the entry for the direction when [`ExtendedAnimFacings=yes`](/keys/extendedanimfacings/) is set on the weapon. Otherwise, and for a list of any other length, the first entry is used on every shot. The first entry is for north-west, and the list continues clockwise, so on an eight-entry list the second entry is north and the third north-east.
 
@@ -130,7 +131,7 @@ A passenger of an open-topped transport fires from its seat on the transport ins
 
 A carried aircraft or missile launched by a spawner leaves from the mounting of its launch slot, with [`SecondSpawnOffset`](/keys/secondspawnoffset/#scope-aircrafttype) added when that applies. [Spawned aircraft and missiles](/systems/spawned-aircraft/#launching) gives the slot.
 
-A structure can replace the mounting. The engine tests these cases in order and uses the first that applies:
+A structure with soldiers garrisoned inside fires from the [`MuzzleFlash`](/keys/muzzleflash0/) point of the soldier whose turn it is. Otherwise, a structure can replace the mounting. The engine tests these cases in order and uses the first that applies:
 
 1. A structure with a [`PrimaryFirePixelOffset`](/keys/primaryfirepixeloffset/) other than `65535,65535` uses that screen offset, projected onto the ground, for every slot. With [`PrimaryFireDualOffset=yes`](/keys/primaryfiredualoffset/), the mounting is instead the point described above with that offset added to it.
 2. A [`BarrelAnimIsVoxel=yes`](/keys/barrelanimisvoxel/) structure places the mounting at the end of its voxel barrel, from [`VoxelBarrelOffsetToBarrelEnd`](/keys/voxelbarreloffsettobarrelend/). It moves as the barrel elevates.
@@ -178,7 +179,7 @@ Several parts of a shot take their settings from the first slot, not from the sl
 | The railgun beam, its [`AmbientDamage`](/keys/ambientdamage/), warhead and [`AttachedParticleSystem`](/keys/attachedparticlesystem/) | The mounting | The firing slot |
 | The radiation beam | The mounting | The firing slot |
 | The sonic wave's `AmbientDamage` and warhead | The firing slot's mounting when created, then the first slot's mounting | The first slot |
-| The laser beam's colors, spread and duration | The firing slot's mounting | The firing slot |
+| The laser beam's colors, spread and duration | The firing slot's mounting | The firing slot; on a structure, the first slot or the current turret's slot |
 | The barrel elevation, including the high arc from `Lobber` | Not placed | The first slot |
 | The reload delay | Not placed | The firing slot |
 
@@ -205,7 +206,7 @@ The object checks these effects in three places, with a different result each ti
 
 Each check asks only whether the hold is occupied, not what occupies it. This matters only for the spark hold, which a damaged object's sparks share with a spark weapon's spray. [Particle systems](/systems/particle-systems/#the-five-holds-an-object-keeps) covers the result.
 
-Vehicles have one more gate, unrelated to effects. [`FiringSyncFrame0`](/keys/firingsyncframe0/) times the first round of each burst to the firing animation, and [`FiringSyncFrame1`](/keys/firingsyncframe1/) times the second round. A weapon without a burst uses `FiringSyncFrame0` for every round. While the firing animation is playing, the round is treated as still reloading until the animation reaches the named frame. It then fires even if the reload delay has not run out. Only first-slot shots are timed this way.
+Vehicles have one more gate, unrelated to effects. [`FiringSyncFrame0`](/keys/firingsyncframe0/) times the first round of each burst to the firing animation, and [`FiringSyncFrame1`](/keys/firingsyncframe1/) times the second round. A weapon without a burst uses `FiringSyncFrame0` for every round. While the firing animation is playing, the round is treated as still reloading until the animation reaches the named frame. It then fires even if the reload delay has not run out. Shots from the second slot are not timed this way.
 
 A vehicle also has to point at its target before it fires: its turret, or its body if it has no turret, must face nearly toward the target, and a homing projectile allows a wider angle. A vehicle that is off turns toward the target first. An [`OmniFire=yes`](/keys/omnifire/) weapon skips this test, so the vehicle fires in any direction without turning. Visceroids and jellyfish never need to turn.
 
@@ -217,7 +218,7 @@ The delay before the next shot comes from the first row that applies:
 | --- | --- |
 | A structure that had more than one round of [`Ammo`](/keys/ammo/) when it fired | 1 |
 | The weapon is [`IsSonic=yes`](/keys/issonic/), whether or not a wave is alive, or is a fire, spark or railgun weapon whose particle hold is occupied | Exactly [`ROF`](/keys/rof/) |
-| The burst has rounds left | A random 3 to 5. A vehicle uses its own [`BurstDelay0`](/keys/burstdelay0/) after the first round, up to [`BurstDelay3`](/keys/burstdelay3/) after the fourth, when that entry is not `-1` |
-| Any other shot | `ROF` multiplied by the house's rate-of-fire bias, plus a random 0 to 2, then shortened by the veteran rate-of-fire ability |
+| The burst has rounds left | The weapon's [`Burst.Delays`](/keys/burst.delays/) entry when it has one, except for an aircraft. Otherwise a random 3 to 5, or for a vehicle its own [`BurstDelay0`](/keys/burstdelay0/) after the first round, up to [`BurstDelay3`](/keys/burstdelay3/) after the fourth, when that entry is not `-1` |
+| Any other shot | `ROF` multiplied by the house's rate-of-fire bias and the object's attached effects, plus a random 0 to 2, then shortened by the veteran rate-of-fire ability, a tank bunker or a garrison |
 
 The third row sets the pace of the effect weapons. It skips the house bias, the burst delays and the random extra frames, and the effect blocks firing until it ends. The next shot therefore waits until both `ROF` has passed and the effect has ended. A structure with more than one round left matches the first row instead, so only the effect's lifetime paces it.

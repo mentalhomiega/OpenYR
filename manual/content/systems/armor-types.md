@@ -56,7 +56,7 @@ Versus.Shielded=10% ; its own figure against the declared type
 
 A declared armor type with no `Versus.<armor>` in a warhead follows its `[ArmorTypes]` default each time the warhead is used. A type declared with a base therefore follows the warhead's current multiplier against that base, including a later change to it.
 
-Reading a warhead's section again, for example from a map's rule overrides, restarts its `Verses` list at `100%` when the section has no `Verses=`, and that includes any stock figure an earlier `Versus.<armor>` set. A `Versus.<armor>` entry for a declared type that an earlier file set is kept until another file sets it again.
+Once the rules declare an armor type, reading a warhead's section again, for example from a map's rule overrides, keeps its `Verses` list when the section has no `Verses=`. With [`KeepWarheadVerses=no`](/keys/keepwarheadverses/) the list restarts at `100%` instead, and that includes any stock figure an earlier `Versus.<armor>` set. A `Versus.<armor>` entry for a declared type that an earlier file set is kept until another file sets it again.
 
 The multiplier takes the place of the `Verses` entry everywhere damage and targeting read it, such as the [armor step of damage](/systems/warheads/#what-the-target-loses) and the [threat score](/systems/target-selection/#the-threat-score).
 
