@@ -21,7 +21,7 @@ The debug keys, the benchmark overlay, the monochrome pages and assertions exist
 
 ## Debug mode
 
-The debug keys below are not the cheats of [Debug mode](/keys/debugmode/#scope-client-settings). Debug and Release builds both have the `DebugMode` setting, which turns on cheat commands and a debug console in single-player games.
+The debug keys below are not the cheats of [Debug mode](/keys/debugmode/). Debug and Release builds both have the `DebugMode` setting, which turns on cheat commands and a debug console in single-player games.
 
 ## Arming the debug keys
 
