@@ -26,6 +26,8 @@ The settings marked Debug are for testing. They are on the Debug tab, which show
 | Motion smoothing | Graphics | `[Video] RenderFrameRate` | Match display |
 | Extended zoom | Graphics | `[Video] ZoomOutView` (`Original` or `4K`) | `Original` |
 | Airstrike recharge | Graphics | `[Options] AirstrikeRechargeCue` | on |
+| Live pause background | Graphics | `[Options] LiveMenuBackground` | on |
+| Performance overlay | Graphics | `[Video] PerfOverlay` (`Off`, `Basic` or `Detailed`) | `Off` |
 | Blocked cell markers | Accessibility | `[Options] BlockedPlacementCross` | on |
 | Original game font | Graphics | `[Options] OriginalGameFont` | on |
 | Glyph fallback | Graphics | `[Options] GlyphFallback` | on |

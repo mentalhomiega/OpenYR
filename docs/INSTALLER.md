@@ -1,6 +1,6 @@
 # The game files window and the setup
 
-OpenYR is installed by `OpenYR-Setup.exe`, which installs OpenYR only. It does not install mods: the player adds those from Options > Mods in the game, which reads and writes the same `Mods` folder. The setup's last page says so.
+OpenYR is installed by `OpenYR-beta<N>-Setup.exe` (built as `OpenYR-Setup.exe`), which installs OpenYR only. It does not install mods: the player adds those from Options > Mods in the game, which reads and writes the same `Mods` folder. The setup's last page says so.
 
 `OpenYR.exe` has a window, "OpenYR game files", that shows which game files OpenYR needs and lets the player fix them. It does not need the game to start. The window has two lists and a footer:
 

@@ -111,7 +111,7 @@ The update copy also takes switches the launcher writes itself: `/UPDATE=`, `/SE
 
 ## Release assets
 
-A release is named by its beta, for example `beta23`. A hotfix to a beta adds a dot and a number of 1 or more, for example `beta34.1`; its assets are `OpenYR-beta34.1-Setup.exe` and so on. The first two assets are required; the packager (`scripts/package_modern.ps1`) writes all of them:
+A release is named by its beta, for example `beta23`. A hotfix to a beta adds a dot and a number of 1 or more, for example `beta34.1`; its assets are `OpenYR-beta34.1-Setup.exe` and so on. The first two assets are required; the packager (`scripts/package_modern.ps1`, kept in our workspace outside this repository) writes all of them:
 
 | Asset | Contents |
 | --- | --- |
@@ -160,14 +160,13 @@ The question dialog, a running game, the Update button and the progress window a
 
 ### The update has no signature
 
-The launcher checks the setup's SHA-256, but the digest comes from the same release as the files, and an asset URL only has to start with `https://`. The check catches a bad download. It does not catch a changed release: whoever can edit the release (or the account that publishes it) can replace the setup, its digest and the file list together. The setup is not code-signed either, so a new tester meets the SmartScreen warning, which `TESTERS.md` does not mention.
+The launcher checks the setup's SHA-256, but the digest comes from the same release as the files, and an asset URL only has to start with `https://`. The check catches a bad download. It does not catch a changed release: whoever can edit the release (or the account that publishes it) can replace the setup, its digest and the file list together. The setup is not code-signed either, so a new tester meets the SmartScreen warning, which the install section of [TESTERS.md](TESTERS.md#install) describes.
 
-Proposal, not built yet, because it needs a key and a signing step that the lead decides on:
+Proposal, not built yet, because we have not decided who holds a signing key:
 
 1. Sign `OpenYR-<build>-files.json` and the setup's `.sha256` text with an Ed25519 key. The public key (32 bytes) is compiled into `OpenYR.exe` and the setup; the private key stays on the packaging PC, off the repository and off GitHub. The packager writes `<file>.sig` beside each signed file and the release carries them.
 2. The launcher refuses a file list or digest whose signature does not verify against the built-in key, logs why, and treats it as no update (the same path as a missing feed). A single-file Ed25519 verifier (about 400 lines, public domain, no new dependency) does the check. The files.json hashes already cover every installed file, so signing the list covers the whole install.
 3. Pin the download hosts to `github.com` and `objects.githubusercontent.com` for the setup, patch zips and feed, instead of any `https://` address.
-4. Key loss or leak: the next release carries a second public key signed by the first, and the launcher accepts a new key only through that chain. We keep an offline copy of the private key. The decision for the lead is who holds it.
-5. Add one line to the install section of `TESTERS.md` on the SmartScreen prompt ("More info", then "Run anyway") until the setup is code-signed. A code-signing certificate costs money each year and is a separate decision.
+4. Key loss or leak: the next release carries a second public key signed by the first, and the launcher accepts a new key only through that chain. We keep an offline copy of the private key. Who holds that copy is still to be decided. A code-signing certificate for the setup costs money each year and is a separate decision.
 
 Effort: about one day for steps 1 to 3 with a unit test (good signature, bad signature, missing signature, wrong host).
