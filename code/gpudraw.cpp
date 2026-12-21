@@ -137,8 +137,10 @@ static std::vector<unsigned char> _AtlasKept;
 static unsigned _AtlasGeneration = 0;
 // Counts the passes; a shape frame is compared with its kept rows once a pass.
 static unsigned _AtlasPass = 1;
-// Set when the atlas filled during the pass; the atlas is unused until the next pass empties it.
+// Set when the atlas filled during the pass; it takes no new image until the next pass empties it.
 static bool _AtlasStale = false;
+// The most bytes the atlas takes, which only the gpuatlas autotest step lowers.
+static std::size_t _AtlasLimit = GPU_ATLAS_BYTES;
 
 
 // Writes the columns from leftmargin on, width texels a row, into out. Returns the end of the compressed rows.
@@ -228,9 +230,6 @@ static std::int64_t Atlas_Image(void)
 	if (voxel && ObjectTypeClass::VoxelIndexGeneration != _AtlasGeneration) {
 		return(-1);
 	}
-	if (_AtlasStale) {
-		return(-1);
-	}
 	auto found = _AtlasImages.find(source.Base);
 	if (found != _AtlasImages.end()) {
 		AtlasImage & image = found->second;
@@ -255,8 +254,8 @@ static std::int64_t Atlas_Image(void)
 		_AtlasImages.erase(found);
 	}
 	std::size_t const size = (std::size_t)source.Width * source.Height;
-	// A full atlas is emptied at the next pass; until then images are copied into the arena.
-	if (_Atlas.Bytes.size() + size > GPU_ATLAS_BYTES) {
+	// A full atlas is emptied at the next pass; until then it takes no image, and a new one is copied into the arena.
+	if (_AtlasStale || _Atlas.Bytes.size() + size > _AtlasLimit) {
 		_AtlasStale = true;
 		return(-1);
 	}
@@ -291,7 +290,7 @@ static bool Plain_Matches(unsigned char const * pixels, int pitch, int width, in
 // Kept_Tables_Changed() when it writes or frees the picture, because the picture is compared again only after that.
 static std::int64_t Atlas_Plain_Image(unsigned char const * pixels, int pitch, int width, int height)
 {
-	if (_AtlasStale || width <= 0 || height <= 0) {
+	if (width <= 0 || height <= 0) {
 		return(-1);
 	}
 	auto found = _AtlasImages.find(pixels);
@@ -311,7 +310,7 @@ static std::int64_t Atlas_Plain_Image(unsigned char const * pixels, int pitch, i
 		_AtlasImages.erase(found);
 	}
 	std::size_t const size = (std::size_t)width * height;
-	if (_Atlas.Bytes.size() + size > GPU_ATLAS_BYTES) {
+	if (_AtlasStale || _Atlas.Bytes.size() + size > _AtlasLimit) {
 		_AtlasStale = true;
 		return(-1);
 	}
@@ -330,7 +329,7 @@ static std::int64_t Atlas_Plain_Image(unsigned char const * pixels, int pitch, i
 static std::int64_t Atlas_Bit_Image(void)
 {
 	BlitRecordSource const & source = Blit_Record_Source;
-	if (!_KeptFrames || _AtlasStale || source.Base == NULL || source.Width <= 0 || source.Height <= 0) {
+	if (!_KeptFrames || source.Base == NULL || source.Width <= 0 || source.Height <= 0) {
 		return(-1);
 	}
 	unsigned char const * const pixels = (unsigned char const *)source.Base;
@@ -350,7 +349,7 @@ static std::int64_t Atlas_Bit_Image(void)
 	if (serial == 0 || serial != Shape_Memory_Serial(pixels + (std::size_t)(source.Height - 1) * source.Pitch + source.Width - 1)) {
 		return(-1);
 	}
-	if (_Atlas.Bytes.size() + size > GPU_ATLAS_BYTES) {
+	if (_AtlasStale || _Atlas.Bytes.size() + size > _AtlasLimit) {
 		_AtlasStale = true;
 		return(-1);
 	}
@@ -2788,6 +2787,28 @@ bool GpuDraw_End(void)
 	DebugString("GPU_REPLAY frame %d blits %d unsupported %d differing %d first %d,%d\n", Frame, (int)_List.Blits.size(), _List.Unsupported, differing,
 		first < 0 ? -1 : _Area.X + first % _Area.Width, first < 0 ? -1 : _Area.Y + first / _Area.Width);
 	return(false);
+}
+
+
+void GpuDraw_Set_Atlas_Limit(std::size_t bytes)
+{
+	_AtlasLimit = bytes == 0 ? GPU_ATLAS_BYTES : std::min(bytes, GPU_ATLAS_BYTES);
+	_AtlasStale = true;
+}
+
+
+void GpuDraw_Log_Arena(void)
+{
+	int images = 0;
+	int kept = 0;
+	for (GpuBlit const & blit : _List.Blits) {
+		GpuBlitClass const blitclass = blit.Class();
+		if (blitclass == GPU_BLIT_IMAGE || blitclass == GPU_BLIT_SHADOW) {
+			images++;
+			kept += blit.InAtlas;
+		}
+	}
+	DebugString("GPU_ARENA image blits %d from the atlas %d arena %d bytes atlas %d bytes full %d\n", images, kept, (int)_List.PixelArena.size(), (int)_Atlas.Bytes.size(), (int)_AtlasStale);
 }
 
 

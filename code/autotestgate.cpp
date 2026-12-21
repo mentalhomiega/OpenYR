@@ -17,7 +17,7 @@
 static std::string_view const VIEW_STEPS[] = {
 	"cameopcx", "graphic", "lighting", "maphelp", "scenarios", "seatflh", "presentdigest", "drawdigest",
 	"gpureplay", "gpucheck", "drawkeycheck", "drawpurecheck", "renderitemcheck", "renderscene", "uploadcheck", "exactvoxelcheck", "exactvoxels",
-	"maskcheck", "maskprobe", "gpushadowcount", "gpudrawcount", "gpucullcheck", "gpubatchcheck",
+	"maskcheck", "maskprobe", "gpushadowcount", "gpudrawcount", "gpuatlas", "gpuarena", "gpucullcheck", "gpubatchcheck",
 	"keptdrawcheck", "drawprobe", "hutaction", "weapons", "weaponkeys", "weaponinfo", "weaponrange", "typedump", "shape",
 	"shapechanges", "canbuild", "hotkey", "binding", "scheme", "bind", "camera", "tab", "modes",
 	"sidebarbuttons", "planplaces", "radarscan", "placement", "placementmarks", "modsig", "findscenario", "stockcheck", "previewtime",

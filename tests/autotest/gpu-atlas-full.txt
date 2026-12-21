@@ -1,0 +1,115 @@
+; A map pass that fills the atlas keeps reading the pictures the atlas holds (docs/GPU_MAP.md, Limits): the 50 tanks and 50 riflemen of
+; gpu-blit-grouping.txt, zoomed out so that one pass holds them all. gpuatlas limits the atlas to 20,000 bytes, which the pictures of
+; the scene pass, so every pass fills it. The GPU_ARENA line of the first gpuarena step shows a full atlas (full 1) with 109 of the 152
+; image blits still read from it and 91,383 bytes in the arena, and the second, with the atlas at its full size again, shows every
+; image blit read from it. Before the change a pass copied every picture into its arena once the atlas had filled, also the ones
+; the atlas held: 27 blits read from the atlas and the arena held 235,816 bytes.
+; Run: scripts/run_autotest.ps1 -Build agent121 -Script src-agent121/tests/autotest/gpu-atlas-full.txt -Map XMP08T2.MAP -AIPlayers 0 -Width 800 -Height 600 -Seconds 90 -Settings "[Video]`nGpuRender=yes`nGpuVoxels=no`nHDRHighlights=Classic" -Filter "GPU_ARENA|GPU_RENDER .*fallback [1-9]|Exception|AUTOTEST steps done" -Uncapped -StopAfterSteps
+1 view 35 35
+2 reveal
+4 grantunit MTNK 30 30
+4 grantunit MTNK 31 30
+4 grantunit MTNK 32 30
+4 grantunit MTNK 33 30
+4 grantunit MTNK 34 30
+4 grantunit MTNK 35 30
+4 grantunit MTNK 36 30
+4 grantunit MTNK 37 30
+4 grantunit MTNK 38 30
+4 grantunit MTNK 39 30
+4 grantunit E1 30 31
+4 grantunit E1 31 31
+4 grantunit E1 32 31
+4 grantunit E1 33 31
+4 grantunit E1 34 31
+4 grantunit E1 35 31
+4 grantunit E1 36 31
+4 grantunit E1 37 31
+4 grantunit E1 38 31
+4 grantunit E1 39 31
+4 grantunit MTNK 30 32
+4 grantunit MTNK 31 32
+4 grantunit MTNK 32 32
+4 grantunit MTNK 33 32
+4 grantunit MTNK 34 32
+4 grantunit MTNK 35 32
+4 grantunit MTNK 36 32
+4 grantunit MTNK 37 32
+4 grantunit MTNK 38 32
+4 grantunit MTNK 39 32
+4 grantunit E1 30 33
+4 grantunit E1 31 33
+4 grantunit E1 32 33
+4 grantunit E1 33 33
+4 grantunit E1 34 33
+4 grantunit E1 35 33
+4 grantunit E1 36 33
+4 grantunit E1 37 33
+4 grantunit E1 38 33
+4 grantunit E1 39 33
+4 grantunit MTNK 30 34
+4 grantunit MTNK 31 34
+4 grantunit MTNK 32 34
+4 grantunit MTNK 33 34
+4 grantunit MTNK 34 34
+4 grantunit MTNK 35 34
+4 grantunit MTNK 36 34
+4 grantunit MTNK 37 34
+4 grantunit MTNK 38 34
+4 grantunit MTNK 39 34
+4 grantunit E1 30 35
+4 grantunit E1 31 35
+4 grantunit E1 32 35
+4 grantunit E1 33 35
+4 grantunit E1 34 35
+4 grantunit E1 35 35
+4 grantunit E1 36 35
+4 grantunit E1 37 35
+4 grantunit E1 38 35
+4 grantunit E1 39 35
+4 grantunit MTNK 30 36
+4 grantunit MTNK 31 36
+4 grantunit MTNK 32 36
+4 grantunit MTNK 33 36
+4 grantunit MTNK 34 36
+4 grantunit MTNK 35 36
+4 grantunit MTNK 36 36
+4 grantunit MTNK 37 36
+4 grantunit MTNK 38 36
+4 grantunit MTNK 39 36
+4 grantunit E1 30 37
+4 grantunit E1 31 37
+4 grantunit E1 32 37
+4 grantunit E1 33 37
+4 grantunit E1 34 37
+4 grantunit E1 35 37
+4 grantunit E1 36 37
+4 grantunit E1 37 37
+4 grantunit E1 38 37
+4 grantunit E1 39 37
+4 grantunit MTNK 30 38
+4 grantunit MTNK 31 38
+4 grantunit MTNK 32 38
+4 grantunit MTNK 33 38
+4 grantunit MTNK 34 38
+4 grantunit MTNK 35 38
+4 grantunit MTNK 36 38
+4 grantunit MTNK 37 38
+4 grantunit MTNK 38 38
+4 grantunit MTNK 39 38
+4 grantunit E1 30 39
+4 grantunit E1 31 39
+4 grantunit E1 32 39
+4 grantunit E1 33 39
+4 grantunit E1 34 39
+4 grantunit E1 35 39
+4 grantunit E1 36 39
+4 grantunit E1 37 39
+4 grantunit E1 38 39
+4 grantunit E1 39 39
+20 zoom 0.1
+200 gpuatlas 20000
+260 gpuarena
+261 gpuatlas 0
+320 gpuarena
+321 quit

@@ -450,6 +450,12 @@ bool GpuDraw_Text_Begin(Surface const & surface);
 // The gpureplay autotest step.
 void GpuDraw_Set_Replay_Check(bool enabled);
 
+// The gpuatlas autotest step: the atlas takes at most bytes, or its full size for 0, and is emptied at the next pass.
+void GpuDraw_Set_Atlas_Limit(std::size_t bytes);
+
+// The gpuarena autotest step: logs a GPU_ARENA line for the pass recorded last.
+void GpuDraw_Log_Arena(void);
+
 // The gpucheck autotest step: each pass is also drawn on the GPU and compared (code/gpumap.h).
 void GpuDraw_Set_Gpu_Check(bool enabled);
 
