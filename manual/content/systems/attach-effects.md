@@ -52,7 +52,7 @@ A warhead attaches its effect to every object its detonation damages, including 
 
 - the warhead's `Verses` value against the object's armor is `0%`, unless the warhead sets [`EffectsRequireVerses=no`](/keys/effectsrequireverses/);
 - the warhead sets [`EffectsRequireDamage=yes`](/keys/effectsrequiredamage/) and the hit does no damage after armor;
-- the warhead does nothing to the object because of `AffectsAllies=no`, `AffectsEnemies=no`, radiation, psionic or poison immunity, or a tank bunker;
+- the warhead does nothing to the object because of `AffectsOwner=no`, `AffectsAllies=no`, `AffectsEnemies=no`, radiation, psionic or poison immunity, or a tank bunker;
 - the object is under the Iron Curtain or a Force Shield, unless the warhead sets [`AttachEffect.PenetratesIronCurtain=yes`](/keys/attacheffect.penetratesironcurtain/#scope-warheadtype).
 
 A weapon whose `Damage` is `0` does not detonate its warhead on anything, so it attaches nothing. A weapon with negative `Damage` attaches its effect as it heals.

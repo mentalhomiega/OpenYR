@@ -26,7 +26,7 @@ A cell passes when **all of**:
 - No other aircraft has it as its destination, whichever house that aircraft belongs to.
 - It passes the approach check below.
 
-A cell holding the aircraft itself, or an object the aircraft is in radio contact with such as the helipad it is docking at, skips the occupant, tracked-vehicle and destination checks. It must still lie inside the playable area and pass the approach check.
+A cell holding the aircraft itself, or an object the aircraft is in radio contact with such as the helipad it is docking at, skips the occupant, tracked-vehicle and destination checks. It must still lie inside the playable area and pass the approach check. A spawned aircraft may also land on a cell holding a spawner or another spawned aircraft.
 
 ### Checking during the approach
 
@@ -68,7 +68,7 @@ An aircraft attacks in one of three styles, chosen by its primary weapon and its
 | Fighter pass | The projectile is guided and the type sets [`Fighter=yes`](/keys/fighter/) | Heads for a firing position, fires as soon as it is in range, at any heading, flies on without turning for the weapon's `ROF` delay, then picks its next position or returns to land |
 | Hover attack | The projectile is guided and the type is not a fighter | Flies to a firing position, stops, turns to face the target and fires from a hover |
 
-A hover attack and a fighter pass both start from a firing position chosen on a ring around the target, inside the weapon's range, at one of the two positions nearest the aircraft.
+A hover attack and a fighter pass both start from a firing position chosen on a ring around the target, inside the weapon's range, at one of the two positions nearest the aircraft. Against a moving target, the two positions nearest where the target is heading are used instead.
 
 An aircraft that is not a fighter also has to be turned to within about 11 degrees of its target before it fires. Every other reason an aircraft cannot fire, such as reloading or a target out of range, is judged first, so it takes precedence over a wrong heading.
 
