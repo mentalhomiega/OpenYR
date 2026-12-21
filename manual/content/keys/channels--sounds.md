@@ -8,7 +8,7 @@ when_omitted:
   value: "16"
 ---
 
-How many sound effects can play at once. A value below 4 is read as 4, and a value above 32 as 32. Either sound file may set it; [SOUND.INI](/formats/sound-ini/) describes how the two files combine.
+How many sound effects can play at once. A value below 4 is read as 4, and a value above 32 as 32. Either sound file may set it; [SOUNDMD.INI](/formats/sound-ini/) describes how the two files combine.
 
 The number applies to the classic sound mix ([`SoundMix=Classic`](/keys/soundmix/)). The modern mix, the default, plays up to 48 sound effects and gives unit voices 12 voices of their own, whatever this key says.
 

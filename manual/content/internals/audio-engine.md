@@ -95,7 +95,7 @@ A handle is 4 bytes: an event slot and a generation stamp. A handle kept after i
 
 ## Game layer
 
-- `VocClass` holds one sound type for each section listed in `[SoundList]` of SOUND.INI, and plays it as an event. The positional model and placed sounds are in `voc.cpp`, and the ambient-sound table is in `ambient.cpp`.
+- `VocClass` holds one sound type for each section listed in `[SoundList]` of SOUNDMD.INI, and plays it as an event. The positional model and placed sounds are in `voc.cpp`, and the ambient-sound table is in `ambient.cpp`.
 - Speech queues lines and plays each one as a stream.
 - Music plays each track as a stream.
 - The option sliders set the group levels. The sound effects slider sets both the SFX and movie groups, and the music and speech sliders set the music and speech groups.

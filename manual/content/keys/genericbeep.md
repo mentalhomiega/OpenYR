@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [AudioVisual]
-GenericBeep=BEEP1 ; a sound ID registered in SOUND.INI
+GenericBeep=BEEP1 ; a sound ID registered in SOUNDMD.INI
 ```
 
 The sound options dialog plays this sound each time one of its volume sliders changes level, so the new level can be heard. Each slider has its own condition:

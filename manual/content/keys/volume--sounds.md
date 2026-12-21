@@ -23,7 +23,7 @@ Priority=75
 Volume=0.5
 ```
 
-A `Volume=` in the `[Defaults]` section of [SOUND.INI](/formats/sound-ini/) applies to every sound section that omits the key.
+A `Volume=` in the `[Defaults]` section of [SOUNDMD.INI](/formats/sound-ini/) applies to every sound section that omits the key.
 
 :::caution[A value above 1 no longer raises the loudness]
 In earlier releases, a value above 1 made a sound louder than its sample, so `Volume=2` played a quiet sample at up to twice its loudness. The same line now means two percent. Remove such values or write `Volume=100`.

@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [AudioVisual]
-PlayerJoined=PLYRJOIN ; a sound ID registered in SOUND.INI
+PlayerJoined=PLYRJOIN ; a sound ID registered in SOUNDMD.INI
 ```
 
 Only the LAN lobby plays this sound, and it plays without a position on the map. It marks a player entering the game being set up. A player who appears only in the chat list makes no sound.

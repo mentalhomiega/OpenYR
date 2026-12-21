@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [AudioVisual]
-BuildingSlam=PLACE2 ; a sound ID registered in SOUND.INI
+BuildingSlam=PLACE2 ; a sound ID registered in SOUNDMD.INI
 ```
 
 A structure type that sets [`SlamSound`](/keys/slamsound/) plays its own sound in place of this one.

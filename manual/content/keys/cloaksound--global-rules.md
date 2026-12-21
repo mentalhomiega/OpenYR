@@ -10,7 +10,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [AudioVisual]
-CloakSound=CLOAK5 ; the shipped sound, defined in SOUND.INI
+CloakSound=CLOAK5 ; the shipped sound, defined in SOUNDMD.INI
 ```
 
 `CloakSound` plays at an object's position each time the object starts to hide or to reappear. It plays for objects of every house. That includes each vehicle and infantryman a growing [cloaking field](/systems/cloaking/#cloaking-fields) passes over, and each structure that fades out under one.

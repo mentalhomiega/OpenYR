@@ -5,7 +5,7 @@ category: audio-speech
 keys: [ScoreVolume, IsScoreRepeat, IsScoreShuffle, CustomMusic]
 ---
 
-The game plays one music track at a time; two overlap only while one fades out as the other starts. [THEME.INI](/formats/theme-ini/) declares the tracks, and each track streams from the file its [`Sound=`](/keys/sound/) names, or from the file named after its ID. The file can be a `.WAV`, `.OGG`, `.FLAC`, `.MP3` or `.AUD` file; [AUD audio](/formats/aud/) explains where the game looks for it. A track's [`Volume=`](/keys/volume/#scope-themes) sets its loudness relative to the other tracks.
+The game plays one music track at a time; two overlap only while one fades out as the other starts. [THEMEMD.INI](/formats/theme-ini/) declares the tracks, and each track streams from the file its [`Sound=`](/keys/sound/) names, or from the file named after its ID. The file can be a `.WAV`, `.OGG`, `.FLAC`, `.MP3` or `.AUD` file; [AUD audio](/formats/aud/) explains where the game looks for it. A track's [`Volume=`](/keys/volume/#scope-themes) sets its loudness relative to the other tracks.
 
 The player's music settings are stored in `RA2MD.INI` under `[Audio]`, and the sound options screen changes them. [`ScoreVolume`](/keys/scorevolume/) sets the music volume. [`IsScoreShuffle`](/keys/isscoreshuffle/) picks the next track at random, and [`IsScoreRepeat`](/keys/isscorerepeat/) plays every track again when it ends. The values below are examples; the key pages give the defaults.
 
@@ -22,7 +22,7 @@ A queued track fades out the current track over [`FadeOut=`](/keys/fadeout/) sec
 
 Only one track can wait at a time, so a request to queue a track is ignored while another track is waiting.
 
-The main menu and the score screen start their tracks immediately instead, and so does the `LOADING` track that a campaign win plays. The current track stops at once, with no fade. The main menu plays `FSMENU` while Firestorm is running, if THEME.INI registers that track, and `INTRO` otherwise.
+The main menu and the score screen start their tracks immediately instead, and so does the `LOADING` track that a campaign win plays. The current track stops at once, with no fade. The main menu plays the track a mod's `[MenuTheme]` section names with `MenuMusic=`, and `INTRO` otherwise.
 
 An ion storm without a storm sound pauses the current track and resumes it when the storm ends. [Ion storms](/systems/ion-storms/#storm-audio) describes both kinds of storm audio.
 
@@ -43,7 +43,7 @@ A request for a track whose file cannot be played produces no music. A queued re
 
 ## Choosing the next track
 
-When a track ends, the game chooses the next one from the allowed tracks. With shuffle on, it picks at random and avoids the track that just ended unless no other track is allowed. With shuffle off, it takes the next allowed track in THEME.INI order and wraps around at the end of the list. When no track is allowed, no music plays.
+When a track ends, the game chooses the next one from the allowed tracks. With shuffle on, it picks at random and avoids the track that just ended unless no other track is allowed. With shuffle off, it takes the next allowed track in THEMEMD.INI order and wraps around at the end of the list. When no track is allowed, no music plays.
 
 A track is allowed when all of these hold:
 

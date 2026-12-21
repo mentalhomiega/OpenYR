@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [ROBO] ; a UnitType registered in [VehicleTypes]
-VoiceSelectDeactivated=RobotTankDeactivatedSelect ; sound IDs registered in SOUND.INI
+VoiceSelectDeactivated=RobotTankDeactivatedSelect ; sound IDs registered in SOUNDMD.INI
 ```
 
 An object that is shut down speaks one entry of this list when the player selects it, instead of its [`VoiceSelect`](/keys/voiceselect/) list. A [`PoweredUnit=yes`](/keys/poweredunit/) object is shut down while its owner has no working control structure for it. A type with no list speaks nothing while it is shut down. A slave of a Slave Miner speaks its `VoiceSelectEnslaved` list instead.

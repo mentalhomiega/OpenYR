@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [AudioVisual]
-GameClosed=GAMESHUT ; a sound ID registered in SOUND.INI
+GameClosed=GAMESHUT ; a sound ID registered in SOUNDMD.INI
 ```
 
 The sound plays in the LAN game list that a player sees before joining a match. It marks a listed game changing from open to closed, as reported in the replies to the list's game queries. Once a game is closed, any player in it can send that reply. A matching line appears in the chat panel with the sound.

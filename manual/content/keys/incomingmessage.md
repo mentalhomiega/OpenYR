@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [AudioVisual]
-IncomingMessage=Message1 ; the stock sound, an ID registered in SOUND.INI
+IncomingMessage=Message1 ; the stock sound, an ID registered in SOUNDMD.INI
 ```
 
 The sound plays each time a line is added to the message list shown over the battlefield. Despite the name, that is not limited to chat. Lines the game adds itself also play it, such as the low power warning, ion storm notices, text from a trigger action and the notice that a player was defeated.

@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [AudioVisual]
-DigSound=DIGIN1 ; a sound ID registered in SOUND.INI
+DigSound=DIGIN1 ; a sound ID registered in SOUNDMD.INI
 ```
 
 A vehicle with the tunnel [`Locomotor`](/keys/locomotor/) plays this sound at its position at three points of a trip underground, each time with the [`Dig`](/keys/dig/) animation:

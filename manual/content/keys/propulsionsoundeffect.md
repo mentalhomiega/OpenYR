@@ -13,7 +13,7 @@ The sound plays centered at its full volume, however far the unit is from the vi
 
 ```ini title="rules.ini"
 [LEVITATION]
-PropulsionSoundEffect=MYFLOAT1,MYFLOAT2 ; sound IDs registered in SOUND.INI
+PropulsionSoundEffect=MYFLOAT1,MYFLOAT2 ; sound IDs registered in SOUNDMD.INI
 ```
 
 A name that matches no registered sound is dropped from the list. Separate names with commas only: a space after a comma becomes part of the next name, and that name is then dropped. When no sounds remain, thrusts are silent and otherwise unchanged.

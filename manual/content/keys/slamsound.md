@@ -11,5 +11,5 @@ when_omitted:
 
 ```ini title="rulesmd.ini"
 [GAPOWR] ; example BuildingType
-SlamSound=PLACE2 ; a sound ID registered in SOUND.INI
+SlamSound=PLACE2 ; a sound ID registered in SOUNDMD.INI
 ```

@@ -1,13 +1,13 @@
 ---
 title: Sound effects
-summary: How a sound effect is put together from its SOUND.INI section, how it fades and pans with its place on screen, and how it competes for a voice.
+summary: How a sound effect is put together from its SOUNDMD.INI section, how it fades and pans with its place on screen, and how it competes for a voice.
 category: audio-speech
 keys: [Sounds, Priority, Volume, MinVolume, Range, Limit, Loop, Delay, FShift, VShift, Type, Control, Attack, Decay, Channels, SoundVolume, UnitVoiceVolume]
 ---
 
-Each sound effect is defined by its section in [SOUND.INI](/formats/sound-ini/). Every time the game plays the sound, that section decides which samples play, at what pitch and loudness, how far away the sound is heard, and whether it loops.
+Each sound effect is defined by its section in [SOUNDMD.INI](/formats/sound-ini/). Every time the game plays the sound, that section decides which samples play, at what pitch and loudness, how far away the sound is heard, and whether it loops.
 
-```ini title="SOUND.INI"
+```ini title="SOUNDMD.INI"
 [MYGUN]
 Sounds=MYGUN2 MYGUN3  ; body samples; RANDOM draws one for each play
 Control=RANDOM INTERRUPT
@@ -16,7 +16,7 @@ Range=12              ; cells beyond the edge of the view where the sound falls 
 Limit=3               ; copies of MYGUN that may play at once
 ```
 
-The section takes effect only for a sound ID registered under `[SoundList]`, as [SOUND.INI](/formats/sound-ini/) describes.
+The section takes effect only for a sound ID registered under `[SoundList]`, as [SOUNDMD.INI](/formats/sound-ini/) describes.
 
 ## Attack, body and decay
 

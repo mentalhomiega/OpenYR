@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [AudioVisual]
-GenericClick=BUTTON1 ; a sound ID registered in SOUND.INI
+GenericClick=BUTTON1 ; a sound ID registered in SOUNDMD.INI
 ```
 
 The sound plays for two unrelated kinds of event: a structure's repair or sale starting or stopping, and the player pressing a dialog control.

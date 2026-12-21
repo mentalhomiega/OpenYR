@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [MYTANK] ; a UnitType registered in [VehicleTypes]
-VoiceMove=MYTANK_Move1,MYTANK_Move2 ; sound IDs registered in SOUND.INI
+VoiceMove=MYTANK_Move1,MYTANK_Move2 ; sound IDs registered in SOUNDMD.INI
 ```
 
 A unit, meaning a vehicle, infantryman or aircraft, speaks this list when the player clicks to give it a move or attack-move order. It also answers an enter, capture or harvest order that has no response of its own, as [`VoiceEnter`](/keys/voiceenter/), [`VoiceCapture`](/keys/voicecapture/) and [`VoiceHarvest`](/keys/voiceharvest/) describe. An attack uses [`VoiceAttack`](/keys/voiceattack/), and guard, area guard, patrol and sabotage orders use [`VoiceSpecialAttack`](/keys/voicespecialattack/). A structure's click orders other than an attack, such as setting a rally point, play no response.

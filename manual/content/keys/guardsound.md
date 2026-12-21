@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [AudioVisual]
-GuardSound=GUARDCMD ; a sound ID registered in SOUND.INI
+GuardSound=GUARDCMD ; a sound ID registered in SOUNDMD.INI
 ```
 
 The [Guard](/commands/guardobject/) command plays this sound once each time it runs with anything selected, without a map position. One sound covers the whole selection.

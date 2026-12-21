@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [AudioVisual]
-SellSound=SELL1 ; a sound ID registered in SOUND.INI
+SellSound=SELL1 ; a sound ID registered in SOUNDMD.INI
 ```
 
 The sound plays when the local player sells a structure, a vehicle or aircraft, or a wall section. Sales by other houses play nothing.

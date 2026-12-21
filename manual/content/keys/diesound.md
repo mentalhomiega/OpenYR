@@ -15,5 +15,5 @@ Names are matched as described in [Writing the list](/keys/voiceselect/#writing-
 
 ```ini title="rulesmd.ini"
 [MYTANK] ; example VehicleType
-DieSound=TankExplode1,TankExplode2 ; sound IDs registered in SOUND.INI
+DieSound=TankExplode1,TankExplode2 ; sound IDs registered in SOUNDMD.INI
 ```

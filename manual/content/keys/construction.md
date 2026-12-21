@@ -11,5 +11,5 @@ A structure whose type sets no [`BuildupSound`](/keys/buildupsound/) plays this 
 
 ```ini title="rulesmd.ini"
 [AudioVisual]
-Construction=BuildingGoingUp ; a sound ID registered in SOUND.INI
+Construction=BuildingGoingUp ; a sound ID registered in SOUNDMD.INI
 ```

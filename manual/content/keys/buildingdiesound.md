@@ -13,5 +13,5 @@ When damage destroys a structure whose type lists no [`DieSound`](/keys/diesound
 
 ```ini title="rulesmd.ini"
 [AudioVisual]
-BuildingDieSound=BuildingGenericDie ; a sound ID registered in SOUND.INI
+BuildingDieSound=BuildingGenericDie ; a sound ID registered in SOUNDMD.INI
 ```

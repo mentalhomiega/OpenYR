@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [AudioVisual]
-ScatterSound=SCATCMD ; a sound ID registered in SOUND.INI
+ScatterSound=SCATCMD ; a sound ID registered in SOUNDMD.INI
 ```
 
 The [Scatter](/commands/scatterobject/) command plays this sound once per use, however many objects are selected. It plays as an interface sound, not from a place on the map.

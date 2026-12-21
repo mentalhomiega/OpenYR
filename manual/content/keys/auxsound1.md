@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [MYHELI] ; an AircraftType registered in [AircraftTypes]
-AuxSound1=MYHELI_Takeoff ; a sound ID registered in SOUND.INI
+AuxSound1=MYHELI_Takeoff ; a sound ID registered in SOUNDMD.INI
 ```
 
 These events play this sound at the object's position, whichever house owns it:

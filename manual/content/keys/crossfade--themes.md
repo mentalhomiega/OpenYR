@@ -9,7 +9,7 @@ when_omitted:
   note: No crossfade, so a queued track waits until the current one has faded out.
 ---
 
-`CrossFade=` in THEME.INI's `[General]` section sets, in seconds, how long a queued music track overlaps the track it replaces. The queued track starts at once and rises from silence to its own [`Volume=`](/keys/volume/#scope-themes) over that time, while the current track fades out over the same time.
+`CrossFade=` in THEMEMD.INI's `[General]` section sets, in seconds, how long a queued music track overlaps the track it replaces. The queued track starts at once and rises from silence to its own [`Volume=`](/keys/volume/#scope-themes) over that time, while the current track fades out over the same time.
 
 ```ini title="theme01.ini"
 [General]

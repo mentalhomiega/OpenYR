@@ -8,7 +8,7 @@ when_omitted:
   value: "0.33"
 ---
 
-`IonStormVolume=` in THEME.INI's `[General]` section sets how loud the music plays while an ion storm plays its storm sound, as a share of the music's usual level. It uses the same scale as a track's [`Volume=`](/keys/volume/#scope-themes), and a value above 1 is read as a percentage, so `0.33` and `33` mean the same thing.
+`IonStormVolume=` in THEMEMD.INI's `[General]` section sets how loud the music plays while an ion storm plays its storm sound, as a share of the music's usual level. It uses the same scale as a track's [`Volume=`](/keys/volume/#scope-themes), and a value above 1 is read as a percentage, so `0.33` and `33` mean the same thing.
 
 ```ini title="theme01.ini"
 [General]

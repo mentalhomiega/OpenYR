@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [MYINF] ; an InfantryType registered in [InfantryTypes]
-VoiceSpecialAttack=MYINF_Special1,MYINF_Special2 ; sound IDs registered in SOUND.INI
+VoiceSpecialAttack=MYINF_Special1,MYINF_Special2 ; sound IDs registered in SOUNDMD.INI
 ```
 
 A unit, meaning a vehicle, infantryman or aircraft, speaks this list when the player gives it a guard, area guard, patrol or sabotage order. One entry is picked at random and played as a sound without a place, so it does not fade with the object's distance from the view; see [Placed sounds](/systems/sound-effects/#placed-sounds).

@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [MYTANK] ; a UnitType registered in [VehicleTypes]
-VoiceDie=MYTANK_Die1,MYTANK_Die2 ; sound IDs registered in SOUND.INI
+VoiceDie=MYTANK_Die1,MYTANK_Die2 ; sound IDs registered in SOUNDMD.INI
 ```
 
 When damage destroys an object the local player controls, it speaks one entry picked at random from this list. The response plays before the object's debris, its explosion animation and any [`Explodes=yes`](/keys/explodes/#scope-aircrafttype) blast.

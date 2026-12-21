@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [AudioVisual]
-BuildingDrop=PLACE2 ; a sound ID registered in SOUND.INI
+BuildingDrop=PLACE2 ; a sound ID registered in SOUNDMD.INI
 ```
 
 The sound plays once, at the vehicle's position, when a vehicle deploys into a structure, such as an MCV becoming a construction yard. It plays only when the new structure belongs to a house the local player controls:

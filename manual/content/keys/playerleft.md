@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [AudioVisual]
-PlayerLeft=PLYRLEFT ; a sound ID registered in SOUND.INI
+PlayerLeft=PLYRLEFT ; a sound ID registered in SOUNDMD.INI
 ```
 
 Only the LAN lobby plays this sound, and it plays without a position on the map. It marks a player in the game's player list signing off, and it plays once for each player-list entry removed.

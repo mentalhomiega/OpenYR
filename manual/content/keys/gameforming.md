@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [AudioVisual]
-GameForming=NEWGAME1 ; a sound ID registered in SOUND.INI
+GameForming=NEWGAME1 ; a sound ID registered in SOUNDMD.INI
 ```
 
 The sound plays in the LAN game list that a player sees before joining a match. It marks a game becoming joinable in either of two ways:

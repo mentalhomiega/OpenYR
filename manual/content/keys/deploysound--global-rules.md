@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [AudioVisual]
-DeploySound=27-I002 ; a sound ID registered in SOUND.INI
+DeploySound=27-I002 ; a sound ID registered in SOUNDMD.INI
 ```
 
 The [Deploy Object](/commands/deployobject/) command plays this sound once after it issues the deploy order. It plays at full volume, not from a place on the map. One sound covers the whole selection however many objects were given the order. When no selected object can take the order, no order is issued and no sound plays.

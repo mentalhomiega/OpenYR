@@ -19,7 +19,7 @@ related:
 
 An endless loop stays at the waypoint after the action runs. A sound is an endless loop when its section has `LOOP` in [`Control`](/keys/control/) and sets [`Loop=0`](/keys/loop/). A loop with a `Loop=` count behaves like any other sound.
 
-While the waypoint is out of range, the loop is silent. Each time the waypoint comes back into range, the loop starts again without its attack sample. The sound's [`Range`](/keys/range/#scope-sounds) in `SOUND.INI` sets how far it carries.
+While the waypoint is out of range, the loop is silent. Each time the waypoint comes back into range, the loop starts again without its attack sample. The sound's [`Range`](/keys/range/#scope-sounds) in `SOUNDMD.INI` sets how far it carries.
 
 Only [Stop Sounds At](/mapping/actions/taction-stop-sounds-at/) ends such a loop before the scenario does. It is kept in a [save game](/formats/save-games/) and resumes after a load.
 

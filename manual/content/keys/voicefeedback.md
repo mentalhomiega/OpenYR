@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [MYTANK] ; a UnitType registered in [VehicleTypes]
-VoiceFeedback=MYTANK_Hurt1 ; a sound ID registered in SOUND.INI
+VoiceFeedback=MYTANK_Hurt1 ; a sound ID registered in SOUNDMD.INI
 ```
 
 An object can speak this list on the hit that takes it from half its maximum strength or more to below half. The hit speaks only if **all of** these hold:

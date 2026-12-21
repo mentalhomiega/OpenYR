@@ -8,7 +8,7 @@ when_omitted:
   value: none
 ---
 
-The sound plays when a crusher runs over an object or overlay of this type. It is taken from the type being crushed, not from the crusher, and plays at the crusher's position. The value names a sound ID registered in [SOUND.INI](/formats/sound-ini/).
+The sound plays when a crusher runs over an object or overlay of this type. It is taken from the type being crushed, not from the crusher, and plays at the crusher's position. The value names a sound ID registered in [SOUNDMD.INI](/formats/sound-ini/).
 
 A crushed object and a destroyed wall overlay play this sound as they are removed. A crushable overlay that is not a wall survives, but plays the sound each time a crusher drives onto it. A type that names no sound is crushed in silence.
 

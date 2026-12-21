@@ -11,7 +11,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [MYSILO] ; a BuildingType registered in [BuildingTypes]
-DeploySound=MYSILO_Packup ; a sound ID registered in SOUND.INI
+DeploySound=MYSILO_Packup ; a sound ID registered in SOUNDMD.INI
 ```
 
 A structure with [`UndeploysInto`](/keys/undeploysinto/) plays this sound at its position as its sale begins, before it turns back into that vehicle, whichever house owns it. Its [`VoiceDeploy`](/keys/voicedeploy/) plays at the same moment for its owner. [`BuildupSound`](/keys/buildupsound/) sets the sound of its construction.

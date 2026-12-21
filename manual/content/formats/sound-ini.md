@@ -1,11 +1,10 @@
 ---
 format_id: sound-ini
-title: SOUND.INI
+title: SOUNDMD.INI
 summary: Registers sound IDs and defines each one's samples, loudness, priority, range, and playback behavior.
 kind: file
 filenames:
-  - SOUND.INI
-  - SOUND01.INI
+  - SOUNDMD.INI
 key_scopes:
   - file: sound01.ini
     section:
@@ -20,13 +19,13 @@ source_files:
   - code/voc.cpp
 ---
 
-The game reads `SOUND.INI` and `SOUND01.INI` at startup and combines them into one set of sound definitions. Both files are read whether or not Firestorm is installed. The `Sound` and `SoundExpansion` keys in [OPENTS.INI](/formats/opents-ini/) can name other files.
+The game reads `SOUNDMD.INI` at startup for its sound definitions. The `Sound` key in [OPENTS.INI](/formats/opents-ini/) can name another file, and `SoundExpansion` can name a second file that is combined with the first.
 
-Either file on its own is enough. If neither file can be read, the game does not start.
+Either file on its own is enough. If neither can be read, the game does not start.
 
-Any section or key can appear in either file. When both files set the same key in the same section, the value from `SOUND01.INI` is used. A key that only one file sets keeps that file's value. This applies to `[General]`, `[Defaults]` and `[SoundList]` as well as to the sound sections.
+Any section or key can appear in either file. When both files set the same key in the same section, the value from the second file is used. A key that only one file sets keeps that file's value. This applies to `[General]`, `[Defaults]` and `[SoundList]` as well as to the sound sections.
 
-```ini title="SOUND.INI"
+```ini title="SOUNDMD.INI"
 [General]
 Channels=16
 
@@ -58,9 +57,9 @@ Each value in `[SoundList]` registers one sound ID. The name to the left of `=` 
 
 A sound's settings come from the section named after its ID. Without such a section, the sound plays the sample named like the ID, with the values from `[Defaults]`.
 
-Entries merge by the name to the left of `=`, as every other key does. An entry `0=MYSOUND` in `SOUND01.INI` therefore replaces the entry named `0` in `SOUND.INI`, and the sound that the `SOUND.INI` entry named is registered only if another entry also lists it. Give entries you add to one file names the other file does not use. An entry with an empty value is ignored, so it cannot remove an entry from the other file.
+Entries merge by the name to the left of `=`, as every other key does. An entry `0=MYSOUND` in the second file therefore replaces the entry named `0` in the first, and the sound that the first file's entry named is registered only if another entry also lists it. Give entries you add to one file names the other file does not use. An entry with an empty value is ignored, so it cannot remove an entry from the other file.
 
-Sounds are numbered from 0 in the order they are registered. The `SOUND.INI` entries that `SOUND01.INI` does not replace come first, in their order, followed by every `SOUND01.INI` entry in its order. An ID listed twice is registered once, at its first position. A map trigger that plays a sound stores this number, and so does a save game for each endlessly looping sound a trigger left at a waypoint. Adding, removing or moving an entry ahead of a sound changes which sound those triggers and saves play.
+Sounds are numbered from 0 in the order they are registered. The first file's entries that the second does not replace come first, in their order, followed by every entry of the second file in its order. An ID listed twice is registered once, at its first position. A map trigger that plays a sound stores this number, and so does a save game for each endlessly looping sound a trigger left at a waypoint. Adding, removing or moving an entry ahead of a sound changes which sound those triggers and saves play.
 
 A sound registered as `IONSTORM` replaces the storm music during an [ion storm](/systems/ion-storms/#storm-audio) when the game finds a file it can play for at least one of its samples: it plays for the whole storm while the music plays on at a lower level. Give it `LOOP` in `Control=`. The shipped files register no such sound.
 

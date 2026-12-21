@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [MYTANK] ; a UnitType registered in [VehicleTypes]
-VoiceAttack=MYTANK_Atk1,MYTANK_Atk2 ; sound IDs registered in SOUND.INI
+VoiceAttack=MYTANK_Atk1,MYTANK_Atk2 ; sound IDs registered in SOUNDMD.INI
 ```
 
 An object speaks this list when the player orders it to attack. The response plays as the order is given, before the object checks whether it can reach the target, so an object that cannot hit the target still acknowledges the order. A structure given an attack order speaks this list too.

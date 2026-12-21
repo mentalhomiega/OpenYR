@@ -11,7 +11,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [MYUNDEPLOY] ; a BuildingType registered in [BuildingTypes]
-UndeploySound=MYUP1 ; a sound ID registered in SOUND.INI
+UndeploySound=MYUP1 ; a sound ID registered in SOUNDMD.INI
 ```
 
 A structure plays this sound at its position when it starts to deconstruct, whether it is being sold or undeployed. It is the first sound of the deconstruction, after the [`DeploySound`](/keys/deploysound/#scope-buildingtype) of a structure that turns back into a vehicle. Any crew evacuation and the [`SellSound`](/keys/sellsound/) come after it, and then the reverse build-up.

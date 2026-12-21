@@ -24,8 +24,8 @@ The game finds every `.AUD` file by name through the normal file search. A loose
 
 Sound effects, music and speech name their files differently:
 
-- A sound effect's samples are named in [SOUND.INI](/formats/sound-ini/) without an extension. The game tries `.WAV`, `.OGG`, `.FLAC` and `.MP3` under each name before `.AUD`, and plays the first file that decodes. [Sound effects](/systems/sound-effects/#samples) covers the size limit and how long a decoded sample stays in memory.
-- A music track's file is named by its [`Sound=`](/keys/sound/), or by its [THEME.INI](/formats/theme-ini/) ID without that key. The game tries the same extensions in the same order as for a sound effect and plays the first file that decodes. A [speech](/systems/eva-speech/) line plays the `.WAV` sample [EVAMD.INI](/formats/eva-ini/) names for it, or without that file, the `.AUD` file with the line's name. The game reads music and speech files while they play and keeps nothing of them in memory afterward. [Music](/systems/music/) covers what happens when a track's file is missing.
+- A sound effect's samples are named in [SOUNDMD.INI](/formats/sound-ini/) without an extension. The game tries `.WAV`, `.OGG`, `.FLAC` and `.MP3` under each name before `.AUD`, and plays the first file that decodes. [Sound effects](/systems/sound-effects/#samples) covers the size limit and how long a decoded sample stays in memory.
+- A music track's file is named by its [`Sound=`](/keys/sound/), or by its [THEMEMD.INI](/formats/theme-ini/) ID without that key. The game tries the same extensions in the same order as for a sound effect and plays the first file that decodes. A [speech](/systems/eva-speech/) line plays the `.WAV` sample [EVAMD.INI](/formats/eva-ini/) names for it, or without that file, the `.AUD` file with the line's name. The game reads music and speech files while they play and keeps nothing of them in memory afterward. [Music](/systems/music/) covers what happens when a track's file is missing.
 
 A file with the `.AUD` extension that holds WAV, OGG, FLAC or MP3 data also plays, as a sound effect, music track or speech line. The game reads such a file by its content when it does not start with a valid AUD header.
 
@@ -36,7 +36,7 @@ A sound effect starts only when all of these hold:
 - the sound effect volume option is above zero, or for a unit or building reply the [unit voices option](/keys/unitvoicevolume/) is above zero, except for the test beep the voice volume control plays outside a game;
 - the volume the sound is played at, after any fade with distance, is above zero;
 - the game was not started with the [quiet launch option](/using/command-line/quiet/);
-- its SOUND.INI entry names at least one sample;
+- its SOUNDMD.INI entry names at least one sample;
 - an audio device is available.
 
 A music track starts only when all of these hold:

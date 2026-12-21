@@ -12,7 +12,7 @@ see_also: [IsScoreShuffle, IsScoreRepeat, ScoreVolume]
 
 | Value | Music list |
 | --- | --- |
-| `Both` | The tracks that [THEME.INI](/formats/theme-ini/) declares, followed by the tracks in the `Music` folder. |
+| `Both` | The tracks that [THEMEMD.INI](/formats/theme-ini/) declares, followed by the tracks in the `Music` folder. |
 | `Stock` | The declared tracks only. The `Music` folder is ignored. |
 | `Custom` | The tracks in the `Music` folder only. If the folder holds no playable track, the declared tracks play instead. |
 

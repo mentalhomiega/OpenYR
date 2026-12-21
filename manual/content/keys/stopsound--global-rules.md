@@ -12,7 +12,7 @@ The [Stop Object](/commands/stopobject/) command plays `StopSound` once each tim
 
 ```ini title="rules.ini"
 [AudioVisual]
-StopSound=STOPCMD ; a sound ID registered in SOUND.INI
+StopSound=STOPCMD ; a sound ID registered in SOUNDMD.INI
 ```
 
 The command sends a stop order only to objects the player can move or fire with, but the sound plays for any selection that is not empty. It therefore plays even when no selected object received the order.

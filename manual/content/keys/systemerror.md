@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [AudioVisual]
-SystemError=BUZZER1 ; a sound ID registered in SOUND.INI
+SystemError=BUZZER1 ; a sound ID registered in SOUNDMD.INI
 ```
 
 The sound plays on the LAN game screens when a join is refused or the host removes the player. It has no position on the map, and each time it plays, a system line also appears in the chat panel.

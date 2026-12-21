@@ -9,7 +9,7 @@ when_omitted:
 
 ```ini title="rules.ini"
 [AudioVisual]
-TeslaCharge=TESLCHG ; a sound ID registered in SOUND.INI
+TeslaCharge=TESLCHG ; a sound ID registered in SOUNDMD.INI
 ```
 
 The sound plays at a structure's position each time the structure starts charging. A structure starts a charge when all of the following hold:
