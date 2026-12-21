@@ -1,0 +1,8 @@
+; The object IDs of a match do not depend on the local player's side. The side-section-ids mod names seven types in the Soviet
+; side's section alone, and the player is a Soviet country (-Country 8, the Russians).
+; Expected: the "[Match] ... next object" line reads the same number as a run of this script with -Country 0 (the Americans). Before
+; the fix the Soviet run read 7 more, because the local player's side made the types its section names while the archives were
+; prepared. In a network match the other machine did not, so the first order for a unit named an object it did not have.
+; tests/netsync/side-types-side-a.txt plays the same mod with two people.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/side-section-ids.txt -Mods tests/autotest/side-section-ids -Country 8 -Uncapped -Seconds 60 -Filter "\[Match\]|Exception"
+10 quit

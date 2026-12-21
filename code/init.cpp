@@ -8899,9 +8899,10 @@ bool Prep_For_Side(SideType side)
 	// The third side, Yuri, uses the second side's archives, as in Yuri's Revenge, unless the side's
 	// section numbers its own archives.
 	if (side >= 0 && side < Sides.Count()) {
-		// The rules are read for the scenario after this, so the archive keys are read ahead of it.
+		// The rules are read for the scenario after this, so the archive keys are read ahead of it. The side is the
+		// local player's, so nothing here may draw an object ID.
 		if (RuleINI != NULL) {
-			Sides[side]->Read_INI(*RuleINI);
+			Sides[side]->Read_Presentation_INI(*RuleINI);
 		}
 		id = Sides[side]->Sidebar_Archive_Number();
 	} else {

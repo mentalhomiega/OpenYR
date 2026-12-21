@@ -280,6 +280,7 @@ a default and returns it when the section or entry is missing.
 | `UI_Mission_Is_Won(map)`, `UI_Mission_Won(map)` | `ui/uimissionprogress.h` | Whether the player has won the campaign mission that starts with a map, and the record of a win. |
 | `Scenario_Start_Spots_Named(file)` | `netshare.h` | Where each numbered start of a multiplayer map lies on its preview, for the start pins; read once per file name. |
 | `LobbyIniClass` | `lobbymodes.h`. INI text in file order that keeps empty values, which `INIClass` drops; names match without regard to case. For files written for the CnCNet client. |
+| `SideClass::Read_Presentation_INI(ini)` | `side.h`. The interface keys of a side's section (archives, colors, voice, pictures, themes). It makes no object type, so it can read the local player's side while a match loads; `Read_INI` there draws object IDs on one machine alone and desyncs the match. |
 
 ## Colour
 

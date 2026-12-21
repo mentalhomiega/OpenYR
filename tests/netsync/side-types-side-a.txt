@@ -1,0 +1,8 @@
+; Side A of the side section match: an American and a Russian play with a mod that names seven types in the Soviet side's section
+; alone. Both deploy their MCV, so each machine must find the other's MCV by its object ID.
+;   scripts/run_netsync.ps1 -Build agent105 -AI 0 -Mods <path to tests/autotest/side-section-ids> -ScriptA src-agent105/tests/netsync/side-types-side-a.txt
+;     -ScriptB src-agent105/tests/netsync/side-types-side-b.txt -Seconds 40
+; Expected: IN SYNC, and the "[Match]" lines of the two logs read the same next object. Before the fix side B's read 7 more, and
+; the match went out of sync when a Construction Yard was up on one machine only.
+35 select AMCV
+40 command DeployObject

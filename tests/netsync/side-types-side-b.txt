@@ -1,0 +1,3 @@
+; Side B of the side section match; see side-types-side-a.txt.
+45 select SMCV
+50 command DeployObject

@@ -296,26 +296,15 @@ void SideClass::Compute_CRC(CRCEngine & crc) const
 
 
 /// <summary>
-/// Reads this side's base building settings from the section carrying its own name.
+/// Reads the keys that dress this side's interface: its archives, colors, voice, pictures and themes. None of them
+/// makes an object type. The local player's side is prepared with this after the object IDs have started
+/// again and before the rules are read, so a type made here would draw an ID on one player's machine alone.
 /// </summary>
-/// <returns>bool; Was a section for this side present?</returns>
-bool SideClass::Read_INI(CCINIClass const & ini)
+void SideClass::Read_Presentation_INI(CCINIClass const & ini)
 {
 	if (!ini.Is_Present(Name())) {
-		return(false);
+		return;
 	}
-
-	RegularPowerPlant = TGet_Class(ini, Name(), "RegularPowerPlant", RegularPowerPlant);
-	AdvancedPowerPlant = TGet_Class(ini, Name(), "AdvancedPowerPlant", AdvancedPowerPlant);
-	PowerTurbine = TGet_Class(ini, Name(), "PowerTurbine", PowerTurbine);
-	HunterSeeker = TGet_Class(ini, Name(), "HunterSeeker", HunterSeeker);
-	AIWallTowers = TGet_TypeList<BuildingTypeClass>(ini, Name(), "AIWallTowers", AIWallTowers);
-	AIBaseDefenseCoefficient = ini.Get_Float(Name(), "AIBaseDefenseCoefficient", AIBaseDefenseCoefficient);
-	AIWallDefense = ini.Get_Float(Name(), "AIWallDefense", AIWallDefense);
-	AIWallDefenseCoefficient = ini.Get_Float(Name(), "AIWallDefenseCoefficient", AIWallDefenseCoefficient);
-	IsAIBuildsWalls = ini.Get_Bool(Name(), "AIBuildsWalls", IsAIBuildsWalls);
-	AIBaseDefensePlaceholders = ini.Get_Int(Name(), "AIBaseDefensePlaceholders", AIBaseDefensePlaceholders);
-	IsAIBaseDefensesWithWalls = ini.Get_Bool(Name(), "AIBaseDefensesWithWalls", IsAIBaseDefensesWithWalls);
 
 	SidebarMixFileIndex = ini.Get_Int(Name(), "Sidebar.MixFileIndex", SidebarMixFileIndex);
 	if (ini.Is_Present(Name(), "Sidebar.YuriFileNames")) {
@@ -335,16 +324,6 @@ bool SideClass::Read_INI(CCINIClass const & ini)
 	if (ini.Get_String(Name(), "EVA.Tag", "", buffer, sizeof(buffer)) > 0) {
 		EvaTag = buffer;
 	}
-	Crew = TGet_Class(ini, Name(), "Crew", Crew);
-	ParaDrop.Take_Types(ini.Get_String(Name(), "ParaDrop.Types"));
-	if (ini.Is_Present(Name(), "ParaDrop.Num")) {
-		ParaDrop.Take_Num(ini.Get_IntList(Name(), "ParaDrop.Num", ParaDrop.Num));
-	}
-	ParaDrop.Take_Aircraft(ini.Get_String(Name(), "ParaDrop.Aircraft"));
-	Engineer = TGet_Class(ini, Name(), "Engineer", Engineer);
-	Technician = TGet_Class(ini, Name(), "Technician", Technician);
-	DefaultDisguise = TGet_Class(ini, Name(), "DefaultDisguise", DefaultDisguise);
-	SurvivorDivisor = ini.Get_Int(Name(), "SurvivorDivisor", SurvivorDivisor);
 	if (ini.Is_Present(Name(), "Hud.Color")) {
 		RGBClass const color = ini.Get_RGBClass(Name(), "Hud.Color", RGBClass(0, 0, 0));
 		IsHudColor = true;
@@ -371,6 +350,43 @@ bool SideClass::Read_INI(CCINIClass const & ini)
 	CampaignScoreOverParTheme = ini.Get_String(Name(), "CampaignScore.OverParTheme", CampaignScoreOverParTheme.c_str());
 	GraphicalTextImage = ini.Get_String(Name(), "GraphicalText.Image", GraphicalTextImage.c_str());
 	GraphicalTextPalette = ini.Get_String(Name(), "GraphicalText.Palette", GraphicalTextPalette.c_str());
+}
+
+
+/// <summary>
+/// Reads this side's settings from the section carrying its own name.
+/// </summary>
+/// <returns>bool; Was a section for this side present?</returns>
+bool SideClass::Read_INI(CCINIClass const & ini)
+{
+	if (!ini.Is_Present(Name())) {
+		return(false);
+	}
+
+	RegularPowerPlant = TGet_Class(ini, Name(), "RegularPowerPlant", RegularPowerPlant);
+	AdvancedPowerPlant = TGet_Class(ini, Name(), "AdvancedPowerPlant", AdvancedPowerPlant);
+	PowerTurbine = TGet_Class(ini, Name(), "PowerTurbine", PowerTurbine);
+	HunterSeeker = TGet_Class(ini, Name(), "HunterSeeker", HunterSeeker);
+	AIWallTowers = TGet_TypeList<BuildingTypeClass>(ini, Name(), "AIWallTowers", AIWallTowers);
+	AIBaseDefenseCoefficient = ini.Get_Float(Name(), "AIBaseDefenseCoefficient", AIBaseDefenseCoefficient);
+	AIWallDefense = ini.Get_Float(Name(), "AIWallDefense", AIWallDefense);
+	AIWallDefenseCoefficient = ini.Get_Float(Name(), "AIWallDefenseCoefficient", AIWallDefenseCoefficient);
+	IsAIBuildsWalls = ini.Get_Bool(Name(), "AIBuildsWalls", IsAIBuildsWalls);
+	AIBaseDefensePlaceholders = ini.Get_Int(Name(), "AIBaseDefensePlaceholders", AIBaseDefensePlaceholders);
+	IsAIBaseDefensesWithWalls = ini.Get_Bool(Name(), "AIBaseDefensesWithWalls", IsAIBaseDefensesWithWalls);
+
+	Read_Presentation_INI(ini);
+
+	Crew = TGet_Class(ini, Name(), "Crew", Crew);
+	ParaDrop.Take_Types(ini.Get_String(Name(), "ParaDrop.Types"));
+	if (ini.Is_Present(Name(), "ParaDrop.Num")) {
+		ParaDrop.Take_Num(ini.Get_IntList(Name(), "ParaDrop.Num", ParaDrop.Num));
+	}
+	ParaDrop.Take_Aircraft(ini.Get_String(Name(), "ParaDrop.Aircraft"));
+	Engineer = TGet_Class(ini, Name(), "Engineer", Engineer);
+	Technician = TGet_Class(ini, Name(), "Technician", Technician);
+	DefaultDisguise = TGet_Class(ini, Name(), "DefaultDisguise", DefaultDisguise);
+	SurvivorDivisor = ini.Get_Int(Name(), "SurvivorDivisor", SurvivorDivisor);
 	AIBaseDefenses = TGet_TypeList<BuildingTypeClass>(ini, Name(), "AI.BaseDefenses", AIBaseDefenses);
 	AIBaseDefenseCounts = ini.Get_IntList(Name(), "AI.BaseDefenseCounts", AIBaseDefenseCounts);
 	return(true);

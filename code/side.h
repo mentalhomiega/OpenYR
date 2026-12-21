@@ -100,6 +100,12 @@ class SideClass : public AbstractTypeClass
 
 		virtual bool Read_INI(CCINIClass const & ini) override;
 
+		/*
+		 * Reads only the keys that dress the side's interface, which Read_INI reads too. It draws no
+		 * object ID, so it is safe for one machine to call it for its own player's side.
+		 */
+		void Read_Presentation_INI(CCINIClass const & ini);
+
 	public:
 		/*
 		 * These are the house types that belong to this side, listed by heap index. The
