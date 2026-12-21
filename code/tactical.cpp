@@ -931,6 +931,65 @@ void Tactical::Render_Shroud(Rect const & xpanrect, Rect const & ypanrect, Rect 
 }
 
 
+// The areas the buildings and terrain objects of the tile layer are redrawn in: the cells flagged for redraw, the
+// dirty areas, and the whole view or the strips the pan exposed.
+std::vector<Rect> Tactical::Redraw_Areas(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw)
+{
+	std::vector<Rect> areas;
+	for (CellClass * cell : CellRedraw) {
+		Point2D pixel;
+		Coord_To_Pixel(Coord_Whole(Coord(cell->Fetch_CellID())), pixel);
+		areas.push_back(Rect(pixel.X - ISO_TILE_PIXEL_W / 2, pixel.Y + TacticalRect.Y, ISO_TILE_PIXEL_W, ISO_TILE_PIXEL_H));
+	}
+	for (int i = DirtyAreas.Count() - 1; i >= 0; i--) {
+		Rect redraw = DirtyAreas[i].Area;
+		redraw.Y += TacticalRect.Y;
+		Rect const inter = Intersect(TacticalRect, redraw);
+		if (inter.Is_Valid()) {
+			areas.push_back(inter);
+		}
+	}
+	if (fullredraw) {
+		areas.push_back(TacticalRect);
+	} else {
+		if (xpanrect.Is_Valid()) {
+			areas.push_back(xpanrect);
+		}
+		if (ypanrect.Is_Valid()) {
+			areas.push_back(ypanrect);
+		}
+	}
+	return(areas);
+}
+
+
+// The ground-layer objects of one kind whose picture overlaps the bounds of areas, in layer order, so that the draw
+// of each area tests these and not the whole layer.
+static std::vector<ObjectClass *> Ground_Objects_In(std::vector<Rect> const & areas, RTTIType rtti, Point2D offset)
+{
+	std::vector<ObjectClass *> objects;
+	Rect bounds;
+	for (Rect const & area : areas) {
+		bounds = Union(bounds, area);
+	}
+	if (!bounds.Is_Valid()) {
+		return(objects);
+	}
+	for (int i = 0; i < DisplayClass::Layer[LAYER_GROUND].Count(); i++) {
+		ObjectClass * obj = DisplayClass::Layer[LAYER_GROUND][i];
+		if (obj->RTTI != rtti) {
+			continue;
+		}
+		TerrainRenderItem const * const item = rtti == RTTI_TERRAIN ? RenderScene_Terrain(*obj) : NULL;
+		if ((obj->Get_Render_Rect() + offset).Is_Overlapping(bounds)
+			|| (item != NULL && (TerrainClass::Item_Render_Rect(*item) + offset).Is_Overlapping(bounds))) {
+			objects.push_back(obj);
+		}
+	}
+	return(objects);
+}
+
+
 /// <summary>
 /// Renders the buildings that need refreshing this frame.
 /// This routine is called by Render as part of the background pass. The cells flagged for
@@ -942,59 +1001,10 @@ void Tactical::Render_Shroud(Rect const & xpanrect, Rect const & ypanrect, Rect 
 /// <param name="fullredraw">Redraw the whole view rather than just the scrolled strips?</param>
 void Tactical::Render_Buildings(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw)
 {
-	int i;
-
-	/*
-	 * The cells that were flagged for redraw.
-	 */
-	if (!CellRedraw.empty()) {
-		for (i = 0; i < (int)CellRedraw.size(); i++) {
-			Coord coord = Coord_Whole(Coord(CellRedraw[i]->Fetch_CellID()));
-			Point2D pixel;
-			Coord_To_Pixel(coord, pixel);
-
-			Rect rect;
-			rect.X = pixel.X - ISO_TILE_PIXEL_W / 2;
-			rect.Y = pixel.Y;
-			rect.Width = ISO_TILE_PIXEL_W;
-			rect.Height = ISO_TILE_PIXEL_H;
-
-			Rect cliprect = rect;
-
-			rect.Y += TacticalRect.Y;
-			cliprect.Y += TacticalRect.Y;
-
-			Draw_Buildings(true, rect, cliprect);
-		}
-	}
-
-	/*
-	 * The areas that were registered as dirty.
-	 */
-	if (DirtyAreas.Count()) {
-		for (i = DirtyAreas.Count() - 1; i >= 0; i--) {
-			Rect redraw = DirtyAreas[i].Area;
-			redraw.Y += TacticalRect.Y;
-			Rect inter = Intersect(TacticalRect, redraw);
-			if (inter.Is_Valid()) {
-				Rect cliprect = inter;
-				Draw_Buildings(true, inter, cliprect);
-			}
-		}
-	}
-
-	/*
-	 * Either the whole view, or just the strips the pan exposed.
-	 */
-	if (fullredraw) {
-		Draw_Buildings(true, TacticalRect, TacticalRect);
-	} else {
-		if (xpanrect.Is_Valid()) {
-			Draw_Buildings(true, xpanrect, xpanrect);
-		}
-		if (ypanrect.Is_Valid()) {
-			Draw_Buildings(true, ypanrect, ypanrect);
-		}
+	std::vector<Rect> const areas = Redraw_Areas(xpanrect, ypanrect, fullredraw);
+	std::vector<ObjectClass *> const buildings = Ground_Objects_In(areas, RTTI_BUILDING, TacticalRect.Top_Left());
+	for (Rect const & area : areas) {
+		Draw_Buildings(true, area, area, buildings);
 	}
 }
 
@@ -1010,60 +1020,10 @@ void Tactical::Render_Buildings(Rect const & xpanrect, Rect const & ypanrect, bo
 /// <param name="fullredraw">Redraw the whole view rather than just the scrolled strips?</param>
 void Tactical::Render_Terrain(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw)
 {
-	int i;
-
-	/*
-	 * The cells that were flagged for redraw.
-	 */
-	if (!CellRedraw.empty()) {
-		for (i = 0; i < (int)CellRedraw.size(); i++) {
-			Coord coord = Coord_Whole(Coord(CellRedraw[i]->Fetch_CellID()));
-			Point2D pixel;
-			Coord_To_Pixel(coord, pixel);
-
-			Rect rect;
-			rect.X = pixel.X - ISO_TILE_PIXEL_W / 2;
-			rect.Y = pixel.Y;
-			rect.Width = ISO_TILE_PIXEL_W;
-			rect.Height = ISO_TILE_PIXEL_H;
-
-			Rect cliprect = rect;
-
-			rect.Y += TacticalRect.Y;
-			cliprect.Y += TacticalRect.Y;
-
-			Draw_Terrain(true, rect, cliprect);
-		}
-	}
-
-	/*
-	 * The areas that were registered as dirty.
-	 */
-	if (DirtyAreas.Count()) {
-		for (i = DirtyAreas.Count() - 1; i >= 0; i--) {
-			Rect redraw = DirtyAreas[i].Area;
-			redraw.Y += TacticalRect.Y;
-			Rect inter = Intersect(TacticalRect, redraw);
-
-			if (inter.Is_Valid()) {
-				Rect cliprect = inter;
-				Draw_Terrain(true, inter, cliprect);
-			}
-		}
-	}
-
-	/*
-	 * Either the whole view, or just the strips the pan exposed.
-	 */
-	if (fullredraw) {
-		Draw_Terrain(true, TacticalRect, TacticalRect);
-	} else {
-		if (xpanrect.Is_Valid()) {
-			Draw_Terrain(true, xpanrect, xpanrect);
-		}
-		if (ypanrect.Is_Valid()) {
-			Draw_Terrain(true, ypanrect, ypanrect);
-		}
+	std::vector<Rect> const areas = Redraw_Areas(xpanrect, ypanrect, fullredraw);
+	std::vector<ObjectClass *> const terrain = Ground_Objects_In(areas, RTTI_TERRAIN, TacticalRect.Top_Left());
+	for (Rect const & area : areas) {
+		Draw_Terrain(true, area, area, terrain);
 	}
 }
 
@@ -3565,7 +3525,8 @@ void Tactical::Draw_Objects(bool forced)
 /// <param name="forced">Is this redraw forced by outside circumstances?</param>
 /// <param name="area">The screen region that has been disturbed.</param>
 /// <param name="cliprect">The clipping rectangle to render within.</param>
-void Tactical::Draw_Terrain(bool forced, Rect const & area, Rect const & cliprect)
+/// <param name="terrain">The terrain objects to test against the region, in ground layer order.</param>
+void Tactical::Draw_Terrain(bool forced, Rect const & area, Rect const & cliprect, std::vector<ObjectClass *> const & terrain)
 {
 	Rect inter = Intersect(area, cliprect);
 	auto const from_object = [&](ObjectClass * obj) {
@@ -3585,11 +3546,8 @@ void Tactical::Draw_Terrain(bool forced, Rect const & area, Rect const & cliprec
 		}
 	};
 
-	for (int i = DisplayClass::Layer[LAYER_GROUND].Count() - 1; i >= 0; i--) {
-		ObjectClass * obj = DisplayClass::Layer[LAYER_GROUND][i];
-		if (obj->RTTI != RTTI_TERRAIN) {
-			continue;
-		}
+	for (auto at = terrain.rbegin(); at != terrain.rend(); ++at) {
+		ObjectClass * obj = *at;
 		TerrainRenderItem const * const item = RenderScene_Terrain(*obj);
 		if (item != NULL) {
 			Check_Item_Draw("tile layer", *(TerrainClass *)obj, *item, [&] {from_object(obj);}, from_item);
@@ -3622,12 +3580,12 @@ void Tactical::Draw_Fogged_Objects(Rect const & area)
 /// <param name="forced">Is this redraw forced by outside circumstances?</param>
 /// <param name="area">The screen region that has been disturbed.</param>
 /// <param name="cliprect">The clipping rectangle to render within.</param>
-void Tactical::Draw_Buildings(bool forced, Rect const & area, Rect const & cliprect)
+/// <param name="buildings">The buildings to test against the region, in ground layer order.</param>
+void Tactical::Draw_Buildings(bool forced, Rect const & area, Rect const & cliprect, std::vector<ObjectClass *> const & buildings)
 {
 	Rect inter = Intersect(area, cliprect);
-	for (int i = 0; i < DisplayClass::Layer[LAYER_GROUND].Count(); i++) {
-		ObjectClass * obj = DisplayClass::Layer[LAYER_GROUND][i];
-		if (obj->RTTI == RTTI_BUILDING && (!((BuildingClass*)obj)->IsFogged || Debug_Map)) {
+	for (ObjectClass * obj : buildings) {
+		if (!((BuildingClass*)obj)->IsFogged || Debug_Map) {
 			Rect render = obj->Get_Render_Rect() + Point2D(TacticalRect.X, TacticalRect.Y);
 			if (render.Is_Overlapping(inter)) {
 				Rect clip = cliprect;

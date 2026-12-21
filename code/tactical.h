@@ -250,6 +250,7 @@ class Tactical : public AbstractClass
 		void Render_Shroud(Rect const & xpanrect, Rect const & ypanrect, Rect const & cliprect, bool fullredraw);
 		void Render_Buildings(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw);
 		void Render_Terrain(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw);
+		std::vector<Rect> Redraw_Areas(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw);
 		void Render_Outside_Map(Surface & surface);
 		void Render(Surface & surface, bool fullredraw, int drawpass);
 		void Render_Foreground(Surface & composite);
@@ -267,9 +268,9 @@ class Tactical : public AbstractClass
 		void Draw_Tile_Shadows(int, Rect const & area);
 
 		void Draw_Objects(bool forced);
-		void Draw_Terrain(bool forced, Rect const & area, Rect const & cliprect);
+		void Draw_Terrain(bool forced, Rect const & area, Rect const & cliprect, std::vector<ObjectClass *> const & terrain);
 		void Draw_Fogged_Objects(Rect const & area);
-		void Draw_Buildings(bool forced, Rect const & area, Rect const & cliprect);
+		void Draw_Buildings(bool forced, Rect const & area, Rect const & cliprect, std::vector<ObjectClass *> const & buildings);
 
 		/*
 		 * Placement previews.
