@@ -152,11 +152,11 @@ The switch starts off for every house. Four events change it:
 | --- | --- |
 | [AI triggers begin...](/mapping/actions/taction-begin-ai-triggers/) | On, for the house the action names |
 | [AI triggers stop...](/mapping/actions/taction-stop-ai-triggers/) | Off, for the house the action names |
-| An MCV deploying into a construction yard | On, for a non-human house outside a campaign game |
+| An MCV deploying into a construction yard, or the match placing a [starting construction yard](/systems/starting-forces/) | On, for a non-human house outside a campaign game |
 | A house passing from a human player to the computer | On, if the house still holds a construction yard |
 
-:::caution[Outside a campaign the switch waits for an MCV]
-Outside a campaign game, deploying an MCV into a construction yard is the only way a computer house switches itself on. A computer house that starts a skirmish or multiplayer game with its base already built never draws an AI trigger, unless a map trigger action turns the switch on.
+:::caution[Outside a campaign a base on the map does not turn the switch on]
+A computer house that starts a skirmish or multiplayer game with a base already placed by the map never draws an AI trigger. It draws them once one of its MCVs deploys, or a map trigger action turns the switch on.
 :::
 
 The begin action works on a human house as well. That house then raises teams from AI triggers like a computer house, but orders no production to fill them.
@@ -316,6 +316,8 @@ The house then creates one team from each surviving TeamType. Each creation chec
 - Outside a campaign, it counts the teams of that type this house owns, the same count the eligibility gate used.
 
 A campaign house can therefore pass the eligibility gate and still create nothing, because other houses' teams of the same type count toward `Max`.
+
+Under Ares rules, [`AllowBypassBuildLimit=no`](/keys/allowbypassbuildlimit/) for the house's difficulty also stops a team that would take one of its member types past a positive [`BuildLimit`](/keys/buildlimit/).
 
 ## Recruitment
 
