@@ -119,6 +119,8 @@ The capturing house receives the startup bonus only when all of the following ho
 
 Without `ProduceCashStartupOneTime=yes`, a structure pays the bonus again each time it is recaptured from a neutral house.
 
+A structure that leaves a neutral house some other way, such as by a map trigger, pays its new owner the bonus on the same conditions. It does not refill the budget.
+
 :::caution[The one-time bonus and the budget are tracked per structure, not per type or per house]
 A structure that [undeploys](/keys/undeploysinto/) and is deployed again counts as a new structure. It can pay the startup bonus again. It also starts with a full budget, however much of its budget the structure it replaced had used.
 :::

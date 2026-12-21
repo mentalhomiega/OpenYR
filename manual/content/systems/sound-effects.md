@@ -60,7 +60,7 @@ These loops are kept in a [save game](/formats/save-games/) and resume after a l
 
 [`Limit=`](/keys/limit/) caps how many copies of one sound play at once. Copies still waiting to start, or silent between the cycles of a delayed loop, count toward it. At the limit, a new copy that is louder than the quietest copy by more than a tenth of the sound's `Volume=` replaces it. A new copy about as loud replaces the oldest playing copy only with `INTERRUPT` in `Control=`. Any other new copy is refused. [`Limit=`](/keys/limit/) gives the order for copies asked for in the same game update.
 
-Up to [`Channels=`](/keys/channels/) sound effects play at once. Music, speech and movie sound do not count toward that number.
+The [`SoundMix`](/keys/soundmix/) option sets how many sound effects play at once. The default modern mix plays up to 48, and gives unit voices 12 voices of their own. The classic mix plays up to [`Channels=`](/keys/channels/), with unit voices counted among them. Music, speech and movie sound do not count toward either number.
 
 When every voice is busy, a new sound can take the voice of the playing sound with the lowest [`Priority=`](/keys/priority/). Among equals it takes the quietest, or the oldest when they are within a tenth of each other in loudness. It takes that voice when its priority is higher, or when the priorities are equal and the playing sound is more than a tenth quieter. Otherwise the new sound is refused.
 
@@ -74,11 +74,11 @@ A sound's level is its [`Volume=`](/keys/volume/#scope-sounds) multiplied by its
 
 The [`SoundVolume`](/keys/soundvolume/) option then scales every sound effect, including those already playing. Unit and building replies follow [`UnitVoiceVolume`](/keys/unitvoicevolume/) instead.
 
-While a movie from [Play Ingame Movie...](/mapping/actions/taction-play-ingame-movie/) plays in the radar, sound effects and unit voice replies play at half level.
+While a movie from [Play Ingame Movie...](/mapping/actions/taction-play-ingame-movie/) plays in the radar, sound effects, unit voice replies and music play at half level, and EVA lines wait until the movie ends. With [`DuckEffects`](/keys/duckeffects/) on, as by default, sound effects are also lowered while EVA, a taunt or a unit's reply to the player speaks.
 
 Levels follow the loudness curve of the original game's DirectSound playback, so a sound the game plays at half level sounds as it did there. On that curve, half level is about 10 dB quieter than full.
 
-The mixer compresses peaks above nine tenths of full scale, so a loud mix does not clip harshly.
+In the modern mix, a limiter turns the whole mix down smoothly to keep it under -1 dBFS. In the classic mix, peaks above nine tenths of full scale are compressed toward full scale.
 
 ## Samples
 

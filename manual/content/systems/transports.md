@@ -51,20 +51,23 @@ When a player points infantry or a vehicle at an allied transport, the result is
 
 1. The transport is moving, or it is on a team whose type does not set [`Loadable=yes`](/keys/loadable/). The passenger gets the cannot-enter cursor.
 2. The passenger is a vehicle and the transport sets [`IsVehicleTransport=no`](/keys/isvehicletransport/). No enter order is offered, and the cursor shows what it would over any other allied object.
-3. The passenger is under [mind control](/systems/mind-control/#going-into-transports-and-structures). The passenger gets the cannot-enter cursor.
-4. The passenger does not fit. Its [`Size`](/keys/size/) must be no larger than the transport's [`SizeLimit`](/keys/sizelimit/), and no larger than the space left in the hold. The space left is `Passengers` minus the `Size` of everyone already aboard. A passenger that fails either test gets the cannot-enter cursor.
-5. Otherwise, the passenger can board.
+3. The passenger is under [mind control](/systems/mind-control/#going-into-transports-and-structures), or is a mind controller holding objects and the transport is a vehicle. The passenger gets the cannot-enter cursor.
+4. The passenger's type is kept out by [`Passengers.Allowed`](/keys/passengers.allowed/) or [`Passengers.Disallowed`](/keys/passengers.disallowed/). The passenger gets the cannot-enter cursor.
+5. The passenger does not fit. Its [`Size`](/keys/size/) must be no larger than the transport's [`SizeLimit`](/keys/sizelimit/), and no larger than the space left in the hold. The space left is `Passengers` minus the `Size` of everyone already aboard, or minus the number aboard, each new passenger taking one place, with [`Passengers.BySize=no`](/keys/passengers.bysize/). A passenger that fails either test gets the cannot-enter cursor.
+6. Otherwise, the passenger can board.
+
+A transport with [`NoManualEnter=yes`](/keys/nomanualenter/) offers no enter cursor at all.
 
 A soldier with [`Mechanic=yes`](/keys/mechanic/) or [`OmniHealer=yes`](/keys/omnihealer/), pointed at a damaged transport, offers to repair it. Hold force-move to board the transport instead.
 
 A vehicle with a repair weapon offers to repair a damaged vehicle transport even while force-move is held, so it cannot be ordered aboard one.
 
-A computer team loading onto its transport repeats the `IsVehicleTransport` and size tests, and does not send a member under mind control toward the transport.
+A computer team loading onto its transport repeats the `IsVehicleTransport`, type-list and size tests, and does not send a member under mind control toward the transport.
 
 Two ways into a hold skip every test above:
 
-- A carryall lifting a vehicle takes it regardless of the transport keys. [`Totable`](/keys/totable/) decides what it can lift.
-- A reinforcement group that includes a transport is created with its passengers already aboard one transport. When the group has an aircraft transport, every member that is not an aircraft transport rides in it, vehicle transports included. Otherwise every member that is not a vehicle transport rides in one vehicle transport. Any other transport of the carrying kind stays outside, empty. The number and sizes of the passengers are not checked against `Passengers` or `SizeLimit`.
+- A carryall lifting a vehicle takes it regardless of the transport keys. [`Totable`](/keys/totable/), [`Carryall.Allowed`](/keys/carryall.allowed/) and [`Carryall.SizeLimit`](/keys/carryall.sizelimit/) decide what it can lift.
+- A reinforcement group of a [`Full=yes`](/keys/full/) team that includes a transport is created with its passengers already aboard one transport. When the group has an aircraft transport, every member that is not an aircraft transport rides in it, vehicle transports included. Otherwise every member that is not a vehicle transport rides in one vehicle transport. Any other transport of the carrying kind stays outside, empty. The number and sizes of the passengers are not checked against `Passengers` or `SizeLimit`.
 
 ## Boarding
 
@@ -82,7 +85,7 @@ A vehicle transport first turns its rear toward an open neighboring cell, usuall
 
 An open cell is one that infantry could walk into, with room for another soldier and no structure, vehicle, other fixed obstacle or enemy in it.
 
-Passengers then leave one at a time. Each passenger tries the eight neighboring cells in turn, starting behind the transport, and takes the first cell it could drive or walk into. Cells under a bridge are skipped. Infantry take one of the spots that let several soldiers share a cell; a vehicle is placed at the center of its cell.
+A vehicle transport standing on water it cannot unload onto first drives to a nearby land cell. Passengers then leave one at a time, or all in one frame with [`NoQueueUpToUnload=yes`](/keys/noqueueuptounload/). Each passenger tries the eight neighboring cells in turn, starting behind the transport, and takes the first cell it could drive or walk into. Cells under a bridge are skipped. Infantry take one of the spots that let several soldiers share a cell; a vehicle is placed at the center of its cell.
 
 Each passenger that gets out moves into its cell. If the transport is on a team, the passenger joins that team.
 
@@ -94,8 +97,8 @@ The passengers of an [`OpenTopped=yes`](/keys/opentopped/) vehicle fight from in
 
 - A passenger fires only a weapon with [`FireInTransport=yes`](/keys/fireintransport/), and none while the transport is itself off the map, such as inside another transport, or while the transport is being warped out by a chronosphere or a temporal beam.
 - A passenger with both a primary and a secondary weapon fires the weapon its type's [`OpenTransportWeapon`](/keys/opentransportweapon/) names, if any, instead of choosing between them. So does a [`DeployFire=yes`](/keys/deployfire/) soldier that has not deployed.
-- Each shot's damage is multiplied by [`OpenToppedDamageMultiplier`](/keys/opentoppeddamagemultiplier/), after the passenger's own firepower bonuses, and rounded down.
-- The passenger can fire at targets [`OpenToppedRangeBonus`](/keys/opentoppedrangebonus/#scope-global-rules) whole cells beyond its weapon's `Range`, except with arcing projectiles.
+- Each shot's damage is multiplied by [`OpenToppedDamageMultiplier`](/keys/opentoppeddamagemultiplier/), after the passenger's own firepower bonuses, and rounded down. A transport's [`OpenTopped.DamageMultiplier`](/keys/opentopped.damagemultiplier/) replaces the global value, and a passenger's [`OpenTransport.DamageMultiplier`](/keys/opentransport.damagemultiplier/) multiplies the result too.
+- The passenger can fire at targets [`OpenToppedRangeBonus`](/keys/opentoppedrangebonus/#scope-global-rules) whole cells beyond its weapon's `Range`, except with arcing projectiles. A transport's [`OpenTopped.RangeBonus`](/keys/opentopped.rangebonus/) replaces the global value, and a passenger's [`OpenTransport.RangeBonus`](/keys/opentransport.rangebonus/) is added to it.
 - A weapon with no [`Anim`](/keys/anim/) plays its [`OpenToppedAnim`](/keys/opentoppedanim/) when fired from the transport.
 
 ```ini title="rulesmd.ini"
@@ -107,7 +110,7 @@ OpenTopped=yes
 OpenToppedDamageMultiplier=1.3 ; passengers deal 30% more damage from inside
 ```
 
-Ordering the transport to attack gives every passenger aboard the same target, and ordering it to stop clears their targets. When the transport leaves the map, its passengers lose their targets. The transport's own weapons reach no farther than the shortest primary weapon among its passengers, so an attacking transport closes in until its passengers can fire.
+Ordering the transport to attack gives every passenger aboard the same target, and ordering it to stop clears their targets. When the transport leaves the map, its passengers lose their targets. The transport's own weapons reach no farther than the shortest primary weapon among its passengers, so an attacking transport closes in until its passengers can fire, unless [`OpenTopped.IgnoreRangefinding`](/keys/opentopped.ignorerangefinding/) is set.
 
 A passenger that gets out behaves as any other object again. A [gunner vehicle](/systems/gunner-vehicles/) works differently: it fires a weapon its first passenger chooses, and the passenger does not fire.
 
@@ -117,7 +120,7 @@ As in Yuri's Revenge, each passenger has its own firing position on the transpor
 
 When a vehicle transport is destroyed, each passenger gets out onto the transport's cell if it could enter that cell. Passengers that cannot are killed with it, so a transport destroyed over water kills every passenger that cannot enter water. A passenger that gets out of a computer player's vehicle hunts, or joins the vehicle's team when it has one.
 
-Every passenger is killed, and none gets out, when the destroying damage was forced, when the vehicle was falling (for example when a bridge collapsed under it), when it stood more than 208 leptons above the ground, or when its type sets [`Crashable=yes`](/keys/crashable/). Forced damage ignores armor and [`Immune=yes`](/keys/immune/). [Destruction and debris](/systems/destruction-and-debris/#a-vehicle) gives the full order of what a destroyed vehicle does.
+Every passenger is killed, and none gets out, when the destroying damage was forced, when the vehicle was falling (for example when a bridge collapsed under it), when it stood more than 208 leptons above the ground, or when its type sets [`Crashable=yes`](/keys/crashable/). Forced damage ignores armor and [`Immune=yes`](/keys/immune/). The passengers of a vehicle that carries an [`Abductor=yes`](/keys/abductor/) weapon get out in all of these cases, where they find room. A [passenger survival chance](/keys/survivor.rookiepassengerchance/) can also kill passengers that would otherwise get out. [Destruction and debris](/systems/destruction-and-debris/#a-vehicle) gives the full order of what a destroyed vehicle does.
 
 An aircraft transport's passengers always die with it, whether it falls or is removed where it stands.
 
@@ -140,7 +143,7 @@ PassengerDeletion.Rate=150          ; frames for each passenger of Size 1
 PassengerDeletion.Soylent=yes       ; pays for enemy passengers
 ```
 
-1. The transport picks the passenger that entered first among those [`PassengerDeletion.AllowedHouses`](/keys/passengerdeletion.allowedhouses/) allows, and starts a countdown for it: `PassengerDeletion.Rate` frames, times its `Size` with [`PassengerDeletion.Rate.SizeMultiply`](/keys/passengerdeletion.rate.sizemultiply/), or its `Cost` with `PassengerDeletion.UseCostAsRate`.
+1. The transport picks the passenger that entered first among those [`PassengerDeletion.AllowedHouses`](/keys/passengerdeletion.allowedhouses/) allows, and starts a countdown for it: `PassengerDeletion.Rate` frames, times its `Size` with [`PassengerDeletion.Rate.SizeMultiply`](/keys/passengerdeletion.rate.sizemultiply/). With `PassengerDeletion.UseCostAsRate` the countdown is instead its `Cost` in frames, scaled by [`PassengerDeletion.CostMultiplier`](/keys/passengerdeletion.costmultiplier/) and limited by [`PassengerDeletion.CostRateCap`](/keys/passengerdeletion.costratecap/).
 2. When the countdown runs out, the passenger that entered first among the allowed ones is erased, which is a different passenger when that one has left. The transport hands the gunner's place on as an unload does.
 3. The countdown starts again for the next allowed passenger. It stops while no passenger is allowed, and waits while the transport is out of the map, or while it is deactivated or disabled by an EMP unless [`PassengerDeletion.UnderEMP=yes`](/keys/passengerdeletion.underemp/).
 
@@ -150,6 +153,6 @@ With [`PassengerDeletion.DisplaySoylent=yes`](/keys/passengerdeletion.displaysoy
 
 ## Showing the hold
 
-A transport's pip row shows the hold: one pip for each unit of space. An infantry passenger's pips take the color its [`Pip`](/keys/pip/) sets, and every other passenger's pips are green. A passenger fills as many pips as its `Size`, so a `Size=3` passenger shows three.
+A transport's pip row shows the hold: one pip for each unit of space. A passenger fills as many pips as its `Size`, so a `Size=3` passenger shows three. A soldier's first pip takes the color its [`Pip`](/keys/pip/) sets, a vehicle's first pip is blue, and the further pips of either are white.
 
 [`PipScale`](/keys/pipscale/) and [`MaxPips`](/keys/maxpips/) set how many pips the row has. When the hold has more space than the row has pips, the passengers beyond the last pip are not drawn.

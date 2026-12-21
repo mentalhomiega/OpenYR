@@ -52,9 +52,9 @@ A patch lasts [`RadDurationMultiple`](/keys/raddurationmultiple/) frames for eac
 
 ## Damage
 
-Every [`RadApplicationDelay`](/keys/radapplicationdelay/) frames, each vehicle, soldier and landed aircraft takes damage from the radiation of its cell, counted up to [`RadLevelMax`](/keys/radlevelmax/) and multiplied by [`RadLevelFactor`](/keys/radlevelfactor/), rounded down. The damage goes through [`RadSiteWarhead`](/keys/radsitewarhead/) and has no attacker. Structures, objects in the air and objects inside transports take none, and neither does an [`ImmuneToRadiation=yes`](/keys/immunetoradiation/) type.
+Every [`RadApplicationDelay`](/keys/radapplicationdelay/) frames, each vehicle, soldier and landed aircraft takes damage from the radiation of its cell, counted up to [`RadLevelMax`](/keys/radlevelmax/) and multiplied by [`RadLevelFactor`](/keys/radlevelfactor/), rounded down. The damage goes through [`RadSiteWarhead`](/keys/radsitewarhead/) and has no attacker. Structures, objects in the air and objects inside transports take none. Neither does an [`ImmuneToRadiation=yes`](/keys/immunetoradiation/) type, or an object whose rank grants the [`RADIMMUNE` ability](/systems/veterancy/).
 
-An `ImmuneToRadiation=yes` type also takes no damage from any warhead with [`Radiation=yes`](/keys/radiation/), whatever fired it.
+An object immune in either way also takes no damage from any warhead with [`Radiation=yes`](/keys/radiation/), whatever fired it.
 
 ## Glow
 

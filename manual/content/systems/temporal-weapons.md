@@ -34,19 +34,19 @@ Temporal=yes
 
 ## Freezing the target
 
-When the shot hits, the target lets go of every object it holds by [mind control](/systems/mind-control/#letting-go), and is then frozen for as long as the warp lasts. A frozen object cannot move, fire or carry out orders, drops its target and destination, and lets go of any target it was itself warping. It is drawn half see-through, with [`ChronoSparkle1`](/keys/chronosparkle1/) playing beside it every 24 frames. Weapons other than temporal ones cannot fire at it. It also takes no damage from an ordinary hit, healing included; a forced hit, such as the base heal crate's, still applies.
+When the shot hits, the target lets go of every object it holds by [mind control](/systems/mind-control/#letting-go), loses its [spawned aircraft and missiles](/systems/spawned-aircraft/), and is then frozen for as long as the warp lasts. A frozen object cannot move, fire or carry out orders, drops its target and destination, and lets go of any target it was itself warping. It is drawn half see-through, with [`ChronoSparkle1`](/keys/chronosparkle1/) playing beside it every 24 frames. Weapons other than temporal ones cannot fire at it. It also takes no damage from an ordinary hit, healing included; a forced hit, such as the base heal crate's, still applies.
 
-A shot freezes nothing of a [`Warpable=no`](/keys/warpable/) type, under the Iron Curtain or a force shield, or a vehicle still standing in the weapons factory it is in contact with, though it still frees what that object holds by mind control. A firer that is itself being warped cannot start a warp.
+A shot does not freeze a vehicle, soldier or aircraft that is off the ground layer, such as an aircraft in flight. Nor does it freeze anything of a [`Warpable=no`](/keys/warpable/) type, under the Iron Curtain or a force shield, or a vehicle still standing in the weapons factory it is in contact with, though it still frees what that object holds by mind control and takes its spawned craft. A firer that is itself being warped cannot start a warp.
 
 ## Erasing it
 
-The warp starts at ten times the target type's [`Strength`](/keys/strength/#scope-aircrafttype). Each frame it drops by the firer's weapon `Damage`, plus the weapon `Damage` of every other temporal firer on the same target, so several firers erase a target faster. When the warp runs out, [`WarpAway`](/keys/warpaway/) plays where the target stood and the target is removed, counting as a kill for the firer holding the warp at that moment. A structure's garrison is removed with it.
+The warp starts at ten times the target type's [`Strength`](/keys/strength/#scope-aircrafttype), or less against a damaged target when the warhead sets [`Temporal.HealthFactor`](/keys/temporal.healthfactor/). Each frame it drops by the firer's weapon `Damage`, plus the weapon `Damage` of every other temporal firer on the same target, so several firers erase a target faster. When the warp runs out, [`WarpAway`](/keys/warpaway/) plays where the target stood and the target is removed, counting as a kill for the firer holding the warp at that moment. A structure's garrison is removed with it. An [`Abductor.Temporal=yes`](/keys/abductor.temporal/) weapon takes the target aboard at that point instead, where it can.
 
 While a firer holds a warp, it does not fire at the same target again.
 
 ## Letting go
 
-A firer lets go of its target when it moves into another cell, when another of its shots hits, or when it is destroyed or leaves the map, for example by boarding a transport. A firer riding an [open-topped transport](/systems/transports/#firing-from-an-open-topped-transport) also lets go once the target is more than [`OpenToppedWarpDistance`](/keys/opentoppedwarpdistance/) cells away.
+A firer lets go of its target when it moves into another cell, when another of its shots hits, or when it is destroyed or leaves the map, for example by boarding a transport. A firer riding an [open-topped transport](/systems/transports/#firing-from-an-open-topped-transport) also lets go once the target is more than [`OpenToppedWarpDistance`](/keys/opentoppedwarpdistance/) cells away, or the transport's own [`OpenTopped.WarpDistance`](/keys/opentopped.warpdistance/).
 
 If other firers are still warping the target when the firer holding the warp lets go, the one that joined most recently takes over the warp left. Otherwise the target is freed unharmed.
 

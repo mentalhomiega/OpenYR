@@ -7,7 +7,7 @@ when_omitted:
   note: yellow for a type whose section appears in one rules file. Each further rules file that has the section without `Pip` changes the color again.
 ---
 
-`Pip` sets the color of the pips this soldier fills in a transport's pip row while it rides inside. The row appears under a selected transport that the player or an ally owns, with the exceptions [`PipScale`](/keys/pipscale/) lists. Each passenger fills as many pips as its [`Size`](/keys/size/#scope-aircrafttype), and at least one. An infantry passenger's pips take its type's `Pip` color, any other passenger's pips are green, and free space is drawn empty. The value has no other effect, so it does nothing for an infantry type that never rides in a transport.
+`Pip` sets the color of the first pip this soldier fills in a transport's pip row while it rides inside. The row appears under a selected transport that the player or an ally owns, with the exceptions [`PipScale`](/keys/pipscale/) lists. Each passenger fills as many pips as its [`Size`](/keys/size/#scope-aircrafttype), and at least one. A soldier's first pip takes its type's `Pip` color, a vehicle's first pip is blue, the further pips of either are white, and free space is drawn empty. The value has no other effect, so it does nothing for an infantry type that never rides in a transport.
 
 ```ini title="rulesmd.ini"
 [MYCOMMANDO] ; example InfantryType
