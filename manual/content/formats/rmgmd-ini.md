@@ -39,7 +39,7 @@ RMGVegetationMaximums=100,100,100,100,100
 MaxTrees=600
 ```
 
-A list is whole numbers separated by commas. The lighting lists hold one entry per time of day, in the order morning, day, dusk and night, and the vegetation lists hold one entry per map type, in the order archipelago, continent, team continent, inland and mountainous. A list with fewer entries sets only those, and the rest keep their defaults. Entries past the last time of day or map type are ignored. The default of every list is the stock file's list.
+A list is whole numbers separated by commas. The lighting lists hold one entry per time of day, in the order morning, day, dusk and night, and the vegetation lists hold one entry per Yuri's Revenge map type, in the order archipelago, continent, team continent, inland and mountainous. This generator has no map types, so [`RMGVegetationMapType`](/keys/rmgvegetationmaptype/) picks which entry of the vegetation lists is used. A list with fewer entries sets only those, and the rest keep their defaults. Entries past the last time of day or map type are ignored. The default of every list is the stock file's list.
 
 A map's lighting comes from the snow lists on a tundra or taiga map, which uses the snow theater, and from the temperate lists on the other three biomes. [Random map generation](/systems/map-generation/) explains how each setting is used.
 
