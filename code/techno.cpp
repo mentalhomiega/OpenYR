@@ -1809,7 +1809,7 @@ bool TechnoClass::Is_Decoration_Visible(void) const
 	if (RTTI == RTTI_BUILDING) {
 		BuildingClass const * building = (BuildingClass const *)this;
 
-		if (!IsOwnedByPlayer && ((building->TranslucencyLevel == 15 && !Is_Sensed_By_Player()) || building->Class->IsInvisibleInGame)) {
+		if (!IsOwnedByPlayer && ((building->Is_Faded_Out() && !Is_Sensed_By_Player()) || building->Class->IsInvisibleInGame)) {
 			return(false);
 		}
 

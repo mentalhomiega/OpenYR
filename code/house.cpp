@@ -11229,7 +11229,7 @@ Cell HouseClass::Pick_Ion_Cannon_Target(void)
 		if (!Map.In_Local_Radar(techno->Center_Coord().As_Cell())) {
 			value = 0;
 		}
-		if (techno->Cloak == CLOAKED || techno->RTTI == RTTI_BUILDING && ((BuildingClass*)techno)->TranslucencyLevel == 15) {
+		if (techno->Cloak == CLOAKED || techno->RTTI == RTTI_BUILDING && ((BuildingClass*)techno)->Is_Faded_Out()) {
 			value = Random_Pick(0, best + 10);
 		}
 
@@ -11294,7 +11294,7 @@ void HouseClass::AI_Chem_Missile(SuperClass * super)
 			*/
 			if (b->House == enemy) {
 				int value = Map.Cell_Threat(b->Center_Coord().As_Cell(), *this);
-				if (b->TranslucencyLevel == 15) {
+				if (b->Is_Faded_Out()) {
 					value = Random_Pick(0, 100);
 				}
 				if (value > best) {

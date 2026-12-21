@@ -25,3 +25,6 @@ enum CloakType {
 	CLOAKED,    // Completely cloaked (invisible).
 	UNCLOAKING  // In process of uncloaking.
 };
+
+// The TranslucencyLevel at which a fading building, and each animation on it, is no longer drawn.
+constexpr int TRANSLUCENCY_HIDDEN = 15;

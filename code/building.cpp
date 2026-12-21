@@ -12670,13 +12670,13 @@ void BuildingClass::Cloaking_AI(bool fast)
 	Cell center = Center_Coord().As_Cell();
 
 	if (Cloak == CLOAKING) {
-		if (TranslucencyLevel < 15) {
+		if (TranslucencyLevel < TRANSLUCENCY_HIDDEN) {
 			TranslucencyLevel++;
 			if (TranslucencyLevel == 1 || TranslucencyLevel == 6 || TranslucencyLevel == 11) {
 				IsToDisplay = true;
 			}
 			Set_Anim_Translucency(TranslucencyLevel);
-			if (TranslucencyLevel == 15) {
+			if (Is_Faded_Out()) {
 				Cloak = CLOAKED;
 				if (ParticleSystems[ATTACHED_PARTICLE_NATURAL] != NULL) {
 					delete ParticleSystems[ATTACHED_PARTICLE_NATURAL];
@@ -13572,7 +13572,7 @@ bool BuildingClass::Is_Radar_Visible(DetectedType & detected) const
 		int width = Class->Width() * CELL_LEPTON_W - CELL_LEPTON;
 		bool shrouded = Map.Is_Shrouded(PositionCoord) && Map.Is_Shrouded(PositionCoord + Coord(width, height)) && MainWindow;
 
-		if (Cloak != CLOAKED && TranslucencyLevel != 15 && !IsFogged && !shrouded) {
+		if (Cloak != CLOAKED && !Is_Faded_Out() && !IsFogged && !shrouded) {
 			return(true);
 		}
 		if (!Is_Sensed_By_Player()) {

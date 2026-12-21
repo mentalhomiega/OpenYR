@@ -448,10 +448,12 @@ class BuildingClass : public TechnoClass
 		void Disguise_Detector(bool on);
 
 		/*
-		 * This is how far this building has faded from sight, from 0 (solid) to 15 (invisible).
+		 * This is how far this building has faded from sight, from 0 (solid) to TRANSLUCENCY_HIDDEN.
 		 * A cloaking building steps it up a level per frame and an uncloaking one steps it back.
 		 */
 		char TranslucencyLevel;
+
+		bool Is_Faded_Out(void) const {return(TranslucencyLevel == TRANSLUCENCY_HIDDEN);}
 
 		/*
 		 * This is the lighting level the building was last drawn at (1000 is normal light).

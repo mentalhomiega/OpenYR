@@ -580,7 +580,7 @@ static bool Add_Translucency(AnimTypeClass const & type, int stage, int level, S
 		return(true);
 	}
 	if (type.IsTranslucent) {
-		if (level >= 15) return(false);
+		if (level >= TRANSLUCENCY_HIDDEN) return(false);
 		if (stage > type.Stages * 0.6) {
 			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT75);
 		} else if (stage > type.Stages * 0.4) {
@@ -589,7 +589,7 @@ static bool Add_Translucency(AnimTypeClass const & type, int stage, int level, S
 			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT25);
 		}
 	} else if (type.Translucency > 0) {
-		if (level >= 15) return(false);
+		if (level >= TRANSLUCENCY_HIDDEN) return(false);
 		if (type.Translucency == 25) {
 			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT25);
 		} else if (type.Translucency == 50) {
@@ -598,7 +598,7 @@ static bool Add_Translucency(AnimTypeClass const & type, int stage, int level, S
 			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT75);
 		}
 	} else if (level != 0) {
-		if (level > 15) return(false);
+		if (level > TRANSLUCENCY_HIDDEN) return(false);
 		flags = ShapeFlags_Type(flags|(level > 5 ? SHAPE_TRANSLUCENT50 : SHAPE_TRANSLUCENT25));
 	}
 	return(true);

@@ -231,7 +231,7 @@ bool ScrollClass::Resolve_Point(Point2D const & point, Cell & cell, Coord & coor
 				/*
 				**	Special case check to ignore cloaked object if not owned by the player.
 				*/
-				if (!building->IsOwnedByPlayer && ((building->TranslucencyLevel == 15 && !techno->Is_Sensed_By_Player()) || building->Class->IsInvisibleInGame)) {
+				if (!building->IsOwnedByPlayer && ((building->Is_Faded_Out() && !techno->Is_Sensed_By_Player()) || building->Class->IsInvisibleInGame)) {
 					object = NULL;
 				}
 			}
@@ -286,7 +286,7 @@ ActionType ScrollClass::What_Action(Cell const & cell, ObjectClass * object, boo
 			/*
 			**	Special case check to ignore cloaked object if not owned by the player.
 			*/
-			if (!building->IsOwnedByPlayer && (building->TranslucencyLevel == 15 && !techno->Is_Sensed_By_Player())) {
+			if (!building->IsOwnedByPlayer && (building->Is_Faded_Out() && !techno->Is_Sensed_By_Player())) {
 				visible = false;
 			}
 		}
