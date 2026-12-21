@@ -1,13 +1,13 @@
 name: Bug report
-description: Report an OpenTS source, build, or engine defect
+description: Report an OpenYR source, build, or engine defect
 title: "[Bug] "
 body:
   - type: input
     id: revision
     attributes:
-      label: OpenTS version
-      description: The version as the game displays it, or a commit SHA or branch.
-      placeholder: 0.1.0 (ab12cd3)
+      label: OpenYR version
+      description: The version at the bottom left of the title menu, or a commit SHA or branch.
+      placeholder: Beta 37 (ab12cd3, x64)
     validations:
       required: true
   - type: textarea

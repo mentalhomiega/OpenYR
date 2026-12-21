@@ -1,7 +1,7 @@
-# Building OpenTS
+# Building OpenYR
 
 > [!IMPORTANT]
-> OpenTS supports Visual Studio 2022 `x64` builds in Debug and Release. There
+> OpenYR supports Visual Studio 2022 `x64` builds in Debug and Release. There
 > is no 32-bit build: configuration stops with an error for any platform other
 > than `x64`. A successful build does not verify runtime behavior.
 

@@ -15,7 +15,7 @@ Player and modder documentation is under [manual/](../manual/README.md). This fo
 
 ## Building and contributing
 
-- [Building OpenTS](BUILDING.md) — supported toolchain, commands, outputs, build identity, and continuous integration.
+- [Building OpenYR](BUILDING.md) — supported toolchain, commands, outputs, build identity, and continuous integration.
 - [Style](STYLE.md) — source formatting, naming, C++ use, and comments.
 - [Shared helpers](HELPERS.md) — the utilities new code should reuse, grouped by job, with the traps each one has.
 - [Unattended test runs](AUTOTEST.md) — the `-AUTOTEST=<script>` runner.
