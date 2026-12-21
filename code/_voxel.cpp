@@ -21,8 +21,9 @@ Vector3 VoxelLightSource;
 float VoxelCameraAngle;
 Matrix3D VoxelCameraMatrix;
 // Turret and barrel images share the buffer with the hulls, and their keys name the hull facing as well
-// as the turret facing, so the buffer is 8 MB; a full buffer drops every image and renders them afresh.
-StaticBufferClass VoxelStaticBuffer(8000000);
+// as the turret facing. A full buffer drops every image and renders them afresh, which a large battle at a
+// wide view did every 800 frames with 8 MB.
+StaticBufferClass VoxelStaticBuffer(32000000);
 
 /// Both use the truncated pi the voxel code carries, not M_PI.
 const float DefaultLightAngle = (float)(45 * (3.1415 / 180.0));
