@@ -4,7 +4,7 @@ OpenYR is an open-source engine for *Command & Conquer: Red Alert 2 — Yuri's R
 the game from your own copy's data files, follows the rules of version 1.001, and adds map zoom,
 higher frame rates, new menus and matches of up to 16 players. It is built on
 [OpenTS](https://github.com/OpenTS-Developers/OpenTS), the community rebuild of the Tiberian Sun
-engine. We want an engine that people can play, read, fix and extend without patching the
+engine. The aim is a playable engine that can be read, fixed and extended without patching the
 original executable.
 
 OpenYR is an independent community project. It is not affiliated with or endorsed by Electronic

@@ -6,8 +6,8 @@ OpenYR is an open-source rebuild of the Red Alert 2: Yuri's Revenge engine. It p
 with a higher frame rate, map zoom, new menus and larger matches. It contains no game files, so you
 need your own copy of Yuri's Revenge.
 
-This is a test build, so expect bugs. Play as you normally would, and tell us when something breaks,
-looks wrong or behaves differently from the original game.
+This is a test build, so expect bugs. Please report anything that breaks, looks wrong or behaves
+differently from the original game.
 [Reporting a problem](#reporting-a-problem) says what to send.
 
 - [Install](#install)
