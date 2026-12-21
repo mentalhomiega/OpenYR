@@ -174,7 +174,7 @@ with other testers, everyone on the same OpenYR build. Rooms of the client take 
    stay on All. Set AI Modifier to Vanilla or Brutal. Choose a Battle, Megawealth, Meat Grinder or
    Naval War game, on a map from the Battle list. Do not use Free For All, Cooperative, Unholy
    Alliance, Team Alliance, Blitz, Mod Maps, ladder, Survival or Land Rush games, or Extreme AI or
-   Nightmare AI. The [CnCNet page](CNCNET_TESTING.md#game-modes) says why for each mode.
+   Nightmare AI. The [CnCNet page](https://github.com/mentalhomiega/OpenYR/blob/modern/docs/CNCNET_TESTING.md#game-modes) says why for each mode.
 6. In a match, press Enter for a message to everyone or Backspace for your allies, type it, and press
    Enter to send.
 
@@ -348,7 +348,7 @@ Every player in a match needs 37; it does not play with 36.x.
   unit and computer player tools.
 - Naval transports no longer lead a landing team, as in the original game.
 
-Changes in earlier builds are in the [build history](BUILD_HISTORY.md).
+Changes in earlier builds are in the [build history](https://github.com/mentalhomiega/OpenYR/blob/modern/docs/BUILD_HISTORY.md).
 
 ## Report form
 
