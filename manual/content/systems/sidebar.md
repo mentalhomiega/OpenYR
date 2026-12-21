@@ -289,7 +289,7 @@ The two buttons above the tabs toggle the same modes as [Repair Mode](/commands/
 
 ## The superweapon sidebar
 
-With [`SuperWeaponSidebar=yes`](/keys/superweaponsidebar/) in the `[Sidebar]` section of UIMD.INI, the local player's superweapon cameos are also drawn in columns at the left of the map area, in the classic and the modern interface. The cameos on the second tab stay where they are. The column is not drawn for an observer or while the sidebar is closed with Tab.
+With [`SuperWeaponSidebar=yes`](/keys/superweaponsidebar/) in the `[Sidebar]` section of UIMD.INI, the local player's superweapon cameos are also drawn in columns at the left of the map area, in the classic and the modern interface. The cameos on the second tab stay where they are. The column is not drawn for an observer.
 
 A weapon is listed when the sidebar holds its cameo and its type allows it. [`SuperWeaponSidebar.Allow`](/keys/superweaponsidebar.allow/) decides, and a weapon that does not say follows [`SuperWeaponSidebar.AllowByDefault`](/keys/superweaponsidebar.allowbydefault/). A weapon whose [`SuperWeaponSidebar.RequiredHouses`](/keys/superweaponsidebar.requiredhouses/) is not empty is listed only for the countries in it. The list keeps the order of the second tab, except that weapons whose [`SuperWeaponSidebar.PriorityHouses`](/keys/superweaponsidebar.priorityhouses/) name the player's country come first.
 
@@ -307,7 +307,7 @@ With [`SuperWeaponSidebarKeysEnabled=yes`](/keys/superweaponsidebarkeysenabled/)
 
 ## The power and harvester counters
 
-Two optional readouts show beside the credits. Both are off until the player turns on [`ShowSidebarCounters`](/keys/showsidebarcounters/) or a mod forces them, and neither is drawn for an observer or while the sidebar is closed. With the option on, a counter shows unless UIMD.INI says `PowerDelta.Show=no` or `HarvesterCounter.Show=no` for it. [`PowerDelta.Force=yes`](/keys/powerdelta.force/) and [`HarvesterCounter.Force=yes`](/keys/harvestercounter.force/) show a counter whatever the option and `Show` say; they go in `[Sidebar]` of UIMD.INI, of the rules file or a mod's rules overlay, or of a map. Phobos shows a counter for every player when `Show=yes`; here `Show` only allows it. In the classic interface they are printed at the two ends of the credit readout, power at the left and harvesters at the right. In the modern interface they are printed along the bottom of the radar pane, power at the left and harvesters at the right.
+Two optional readouts show beside the credits. Both are off until the player turns on [`ShowSidebarCounters`](/keys/showsidebarcounters/) or a mod forces them, and neither is drawn for an observer. With the option on, a counter shows unless UIMD.INI says `PowerDelta.Show=no` or `HarvesterCounter.Show=no` for it. [`PowerDelta.Force=yes`](/keys/powerdelta.force/) and [`HarvesterCounter.Force=yes`](/keys/harvestercounter.force/) show a counter whatever the option and `Show` say; they go in `[Sidebar]` of UIMD.INI, of the rules file or a mod's rules overlay, or of a map. Phobos shows a counter for every player when `Show=yes`; here `Show` only allows it. In the classic interface they are printed at the two ends of the credit readout, power at the left and harvesters at the right. In the modern interface they are printed along the bottom of the radar pane, power at the left and harvesters at the right.
 
 The power counter shows the power the local player makes minus the power its structures use, with a plus sign when it is zero or more. The number is green while the power used is no more than [`PowerDelta.ConditionYellow`](/keys/powerdelta.conditionyellow/) of the power made, yellow above that, and red above [`PowerDelta.ConditionRed`](/keys/powerdelta.conditionred/). It is yellow when nothing is made and nothing is used, and grey while a power blackout is running.
 
@@ -333,11 +333,13 @@ UIMD.INI picks the buttons with [`ButtonList`](/keys/buttonlist/): the `[Advance
 
 ## What is fixed in the engine
 
-No setting changes the panel's layout. Its width, the four tabs, the positions of its buttons and cameos and the size of a cameo slot are fixed in the engine. The first side's panel places its buttons and cameos a few pixels differently from the other sides' panels. So are the one-row step of the Sidebar Up and Sidebar Down commands, the timing of the power bar's blink, and the timing of the radar animation.
+No setting changes the classic panel's layout. Its width, the four tabs, the positions of its buttons and cameos and the size of a cameo slot are fixed in the engine. The first side's panel places its buttons and cameos a few pixels differently from the other sides' panels. So are the one-row step of the Sidebar Up and Sidebar Down commands, the timing of the power bar's blink, and the timing of the radar animation.
 
-The panel always sits on the right edge of the screen. Neither `RA2MD.INI` nor the rules can move it.
+The classic panel always sits on the right edge of the screen. Neither `RA2MD.INI` nor the rules can move it.
 
-The number of cameos a strip shows depends on the screen height. The panel shows as many rows of two 50-pixel cameos as fit between the top of the cameo area and the scroll arrows, at least one row and at most 30. A taller screen therefore shows more cameos and a shorter one fewer. The backdrop repeats its middle piece once per row.
+In the modern interface, the Sidebar rows setting on the Display page picks how many rows of cameos show, four by default, as far as the screen's height allows.
+
+The number of cameos a classic strip shows depends on the screen height. The panel shows as many rows of two 50-pixel cameos as fit between the top of the cameo area and the scroll arrows, at least one row and at most 30. A taller screen therefore shows more cameos and a shorter one fewer. The backdrop repeats its middle piece once per row.
 
 The art filenames are fixed as well. The table lists each file the panel draws.
 
