@@ -19,6 +19,10 @@ related:
 
 The debug keys, the benchmark overlay, the monochrome pages and assertions exist only in a Debug build. Both configurations write the debug log, crash reports, out-of-sync reports and the multiplayer statistics file, and both have the main-menu codes and the version dialog. [The command reference](/commands/) records which build has each command, control and launch option.
 
+## Debug mode
+
+The debug keys below are not the cheats of [Debug mode](/keys/debugmode/#scope-client-settings). Debug and Release builds both have the `DebugMode` setting, which turns on cheat commands and a debug console in single-player games.
+
 ## Arming the debug keys
 
 The debug keys are the fixed in-game keys that only a Debug build has, such as the ones that grant money, force a win or spawn an ORCA. [The fixed controls](/commands/fixed-controls/) list them.
