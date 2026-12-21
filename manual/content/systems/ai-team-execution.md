@@ -223,7 +223,7 @@ Arrival raises the [advance flag](#the-script-cursor) only for a team that is un
 
 ## The team's two targets
 
-A team keeps two targets. The **mission target** is what the current Script line asks for. The **current target** is what the members are actually sent against. Damage can override the current target by turning the team on its attacker; see [Answering damage](#answering-damage).
+A team keeps two targets. The **mission target** is what the current Script line asks for. The **current target** is what the members are actually sent against. With `TeamRetaliate=yes`, damage can give the team its attacker as the current target; see [Answering damage](#answering-damage).
 
 Setting a new mission target also sets the current target, unless the current target has been overridden. In that case the team finishes the fight it is in and takes up the new mission target afterward.
 
@@ -237,14 +237,14 @@ Each team runs its own copy of the Script its TeamType names. The **cursor** mar
 
 When step 8 runs the Script and the advance flag is raised:
 
-1. The flag clears, the cursor moves to the next line, and every member's return point is cleared.
+1. The flag clears, the cursor moves to the next line, and every member's return point is cleared. A transport in a [`TransportsReturnOnUnload=yes`](/keys/transportsreturnonunload/) team keeps its return point.
 2. If the cursor has moved past the last line, the team is deleted. This is the ordinary end of a team that finishes its Script.
 3. Otherwise both targets are cleared, and the mission on the new line runs its first pass on the same turn.
 
 On every later turn, the mission on that line runs again, until it raises the advance flag.
 
 :::caution[A line the engine does not know, or one that never finishes, stalls the team]
-The team missions are numbered `0` to `64`, and a Script line with any other number does nothing: the team stays on it and the log records the number once. A mission that never raises the advance flag, and never starts a move that raises it, stalls the team in the same way. Only a [regroup](#every-regroup-rewinds-the-script), which rewinds the Script, gets it moving again, and only a `Reinforce=yes` team can regroup.
+The team missions are numbered `0` to `68`, of which `65` to `68` are Ares additions, and a Script line with any other number does nothing: the team stays on it and the log records the number once. A mission that never raises the advance flag, and never starts a move that raises it, stalls the team in the same way. Only a [regroup](#every-regroup-rewinds-the-script), which rewinds the Script, gets it moving again, and only a `Reinforce=yes` team can regroup.
 
 [Change script...](/mapping/missions/tmission-script/) idles the team in the same way. It replaces the Script and leaves the team before the new Script's first line, where nothing runs.
 :::
@@ -255,11 +255,15 @@ When an attacker damages a member, the member's team responds. The response depe
 
 A team that is not under way drops its center and raises the reforming flag, whoever the attacker is.
 
-A team that is under way turns on an attacker from a house it is not allied with, subject to the conditions on the [`Annoyance`](/keys/annoyance/) page. The attacker becomes the team's current target, and the members in formation, and any aircraft, lose their targets and destinations.
+A team that is under way responds only when all of these hold:
 
-Damage from an allied house leaves the team's target and its members' orders alone.
+- the attacker is not one of the team's members;
+- the attacker is not already the team's current target;
+- the team's most recently joined member has a primary weapon and is not an aircraft.
 
-With [`Annoyance=yes`](/keys/annoyance/), damage that passes those conditions makes the team drop its center and reform. With the center gone, the team keeps an armed current target and does not switch to the attacker.
+With [`Annoyance=yes`](/keys/annoyance/), such a team then drops its center and reforms, whoever the attacker is. It does not take the attacker as its target.
+
+With [`TeamRetaliate=yes`](/keys/teamretaliate/) in `[General]`, an Ares key, a team under way that has no current target also takes the attacker as one, and the members in formation, and any aircraft, lose their targets and destinations. An allied attacker, an aircraft and a parasite inside a victim are ignored.
 
 [`Suicide=yes`](/keys/suicide/#scope-teamtype) switches the whole response off.
 
