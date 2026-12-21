@@ -184,7 +184,7 @@ A jumpjet on the ground cannot take off during a storm. Move orders route surviv
 
 ### Radar
 
-The player loses the radar for the whole storm, whatever their power and radar buildings. When the storm ends, the radar returns if [power and a radar building](/systems/power/#radar) would otherwise provide it. A player given the whole map keeps the radar during a storm; [observers and coach mode](/systems/observers/) owns that rule.
+The player loses the radar for the whole storm, whatever their power and radar buildings. When the storm ends, the radar returns if [power and a radar building](/systems/power/#radar) would otherwise provide it. A player given the whole map keeps the radar during a storm; [observers and coach mode](/systems/observers/) covers that rule.
 
 ### Weapons, production, and repair
 
@@ -262,4 +262,4 @@ Two settings look like ion storm controls but have no effect:
 - [`IonStormDuration`](/keys/ionstormduration/) in `[General]` is not a default storm length. The engine takes a storm's length from whatever starts it, and nothing starts one.
 - [`IonStorms`](/keys/ionstorms/) in `[SpecialFlags]` does not enable or disable storms. Scripted storms run whether it is set or cleared.
 
-The ion storm crate result starts no storm. [Crates](/systems/crates/#settings-and-results-without-effect) owns that result.
+The ion storm crate result starts no storm. [Crates](/systems/crates/#settings-and-results-without-effect) covers that result.

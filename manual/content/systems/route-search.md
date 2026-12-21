@@ -40,7 +40,7 @@ The playfield is divided into squares at three sizes: 8 by 8 cells, 4 by 4, and 
 
 The block stage runs once at each size, largest first. At the 4-by-4 and 2-by-2 sizes it may enter only blocks that lie inside the chain found at the size above. A crushable block is the exception and may be entered outside that chain. The chain of 2-by-2 blocks found last is the corridor.
 
-A block can be entered only where the object's [movement zone](/keys/movementzone/) accepts its rating. That page owns which movement zones accept which ratings. The step into an accepted block is priced by its rating, on a table the cell stage never uses:
+A block can be entered only where the object's [movement zone](/keys/movementzone/) accepts its rating. That page covers which movement zones accept which ratings. The step into an accepted block is priced by its rating, on a table the cell stage never uses:
 
 | Rating of the block being entered | Price |
 | --- | --- |

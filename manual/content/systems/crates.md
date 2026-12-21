@@ -150,7 +150,7 @@ Crates without `CrateTrigger=yes` fire neither event.
 
 ## The `[Powerups]` section
 
-`[Powerups]` gives each crate result a share of the random draw, an animation, and one number that the result's effect uses. The entry names are the result tokens on the [crate result](/reference/enums/crate/) page, and [Crate powerups](/formats/powerups/) owns the syntax. If you already write `[Powerups]` entries, skip to [choosing the result](#choosing-the-result).
+`[Powerups]` gives each crate result a share of the random draw, an animation, and one number that the result's effect uses. The entry names are the result tokens on the [crate result](/reference/enums/crate/) page, and [Crate powerups](/formats/powerups/) covers the syntax. If you already write `[Powerups]` entries, skip to [choosing the result](#choosing-the-result).
 
 Each value is a comma list of `Share,Anim,Naval,Data`. The animation can be `<none>` or `none`; an AnimType name the rules do not register also gives no animation. The fourth field is optional. Written with a percent sign, it is divided by 100: `Armor=33,ARMOR,yes,50%` stores `0.5`. The third field is `yes` or `no`: `no` gives money instead when the crate is collected on water in a skirmish or multiplayer game.
 

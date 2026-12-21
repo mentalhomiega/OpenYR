@@ -72,7 +72,7 @@ Each team takes one turn per logic frame, and the turn runs the steps below in o
    - it is under way;
    - it has no center recorded;
    - the member nearest its target at the last recomputation has since been destroyed.
-6. **Recruitment.** The team looks for members to fill the places its TaskForce still wants. [The recruitment pass](/systems/ai-team-production/#recruitment) owns the conditions, the ranking and the tests a candidate must pass.
+6. **Recruitment.** The team looks for members to fill the places its TaskForce still wants. [The recruitment pass](/systems/ai-team-production/#recruitment) covers the conditions, the ranking and the tests a candidate must pass.
 7. **Dissolution.** A team with no members is deleted under **any of:**
    - it holds the started mark;
    - in a skirmish or multiplayer game, it has existed longer than [`DissolveUnfilledTeamDelay`](/keys/dissolveunfilledteamdelay/).

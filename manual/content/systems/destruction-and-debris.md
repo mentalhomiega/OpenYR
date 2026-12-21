@@ -54,7 +54,7 @@ related:
 
 A destroyed vehicle, structure, infantry soldier or aircraft goes through two steps. The shared step runs first for every kind of object: it throws wreckage and sets off the death weapon. The step for the object's kind follows. It plays the death animation, lets any survivors walk away, and takes the object off the map. Three cases change that sequence: a fall into water, a vehicle's wreck animation, and a structure whose removal is delayed.
 
-This page starts once the object is destroyed. [Projectile flight and impact](/systems/projectile-flight/) covers where a blast lands and how many blasts a shot delivers. [Engineers, capture and sabotage](/systems/capture/#survivors) owns the number of soldiers a destroyed structure releases, because selling a structure uses the same count. That count also decides whether the structure's [footprint walk](#survivors-and-the-scarring-are-one-walk) runs.
+This page starts once the object is destroyed. [Projectile flight and impact](/systems/projectile-flight/) covers where a blast lands and how many blasts a shot delivers. [Engineers, capture and sabotage](/systems/capture/#survivors) covers the number of soldiers a destroyed structure releases, because selling a structure uses the same count. That count also decides whether the structure's [footprint walk](#survivors-and-the-scarring-are-one-walk) runs.
 
 ## Writing the settings
 
@@ -89,7 +89,7 @@ The shared step runs first, in this order, for a vehicle, a structure, an infant
 
    The infantry step, and the step for a vehicle without [`DeathFrames`](/keys/deathframes/), then leave a wake and a splash in place of the usual death animation.
 5. **The wreckage.** An object whose type sets [`MaxDebris`](/keys/maxdebris/) above zero throws wreckage. A type with a [`DebrisTypes`](/keys/debristypes/) list throws those voxel pieces from its center, and a type with [`DebrisAnims`](/keys/debrisanims/) throws those animations from twenty leptons above it. A type with neither throws [`MetallicDebris`](/keys/metallicdebris/) animations instead. [`MaxDebris`](/keys/maxdebris/) describes how many pieces are thrown.
-6. **The death weapon.** An [`Explodes=yes`](/keys/explodes/#scope-aircrafttype) type, an object whose rank grants [the explodes ability](/systems/veterancy/#abilities), and an object whose current weapon is `Suicide=yes` set off their death weapon where they die. [`Explodes`](/keys/explodes/#scope-aircrafttype) owns which weapon that is and how much damage it does. Just before, every passenger aboard dies, credited to the attacker, unless [`Explodes.KillPassengers=no`](/keys/explodes.killpassengers/#scope-aircrafttype).
+6. **The death weapon.** An [`Explodes=yes`](/keys/explodes/#scope-aircrafttype) type, an object whose rank grants [the explodes ability](/systems/veterancy/#abilities), and an object whose current weapon is `Suicide=yes` set off their death weapon where they die. [`Explodes`](/keys/explodes/#scope-aircrafttype) covers which weapon that is and how much damage it does. Just before, every passenger aboard dies, credited to the attacker, unless [`Explodes.KillPassengers=no`](/keys/explodes.killpassengers/#scope-aircrafttype).
 
 Because the water exit comes before the wreckage and the death weapon, a vehicle without `DeathFrames` that falls off a bridge into a river leaves only the splash, whatever its wreckage and explosion settings. A vehicle with `DeathFrames` also skips the wreckage and the death weapon, but it still becomes [a wreck](#a-vehicle). The wreck gets no splash, and it plays its death explosion when its counter runs out.
 
@@ -140,7 +140,7 @@ The rest follows in this order:
 1. A train car is uncoupled, and the cars behind it stop.
 2. The vehicle is lifted off its cells.
 3. Each passenger gets out onto the vehicle's cell if it can enter that cell, and the rest are killed. Every passenger is killed when the damage was forced, when the vehicle was falling, when it stood more than 208 leptons above the ground, or when its type sets [`Crashable=yes`](/keys/crashable/). A passenger that gets out of a computer player's vehicle hunts, or joins the vehicle's team.
-4. One crew member may escape; [`CrewEscape`](/keys/crewescape/) owns that roll, and [`Survivor.Pilots`](/keys/survivor.pilots/) changes the number of rolls. A vehicle taken by a hijacker skips the roll, and [the hijacker steps back out](/systems/capture/#stealing-a-vehicle) instead.
+4. One crew member may escape; [`CrewEscape`](/keys/crewescape/) covers that roll, and [`Survivor.Pilots`](/keys/survivor.pilots/) changes the number of rolls. A vehicle taken by a hijacker skips the roll, and [the hijacker steps back out](/systems/capture/#stealing-a-vehicle) instead.
 5. A crate-carrying truck may drop a wooden crate on a nearby cell, when the scenario enables [truck crates](/keys/truckcrate/) or, for a train, [train crates](/keys/traincrate/).
 6. The vehicle is taken off the map.
 

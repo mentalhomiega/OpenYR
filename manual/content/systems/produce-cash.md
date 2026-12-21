@@ -104,7 +104,7 @@ A power shortage stops cash production on a `Powered=yes` structure even when th
 
 ## Capture
 
-[Engineers and capture](/systems/capture/) owns everything else that changing hands does to a structure. For cash production, a capture does three things:
+[Engineers and capture](/systems/capture/) covers everything else that changing hands does to a structure. For cash production, a capture does three things:
 
 - The interval restarts from the full `ProduceCashDelay` for the new owner, whether or not `ProduceCashResetOnCapture` refills the budget.
 - The budget is refilled when `ProduceCashResetOnCapture=yes`, and otherwise carries over unchanged.

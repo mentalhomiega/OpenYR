@@ -174,7 +174,7 @@ A destroyed tag and its triggers stop taking offers at once but are released onl
 
 ## Holding back the victory
 
-In a campaign or standalone mission, [Allow Win](/mapping/actions/taction-allowwin/) holds back its house's victory. The action does nothing when it runs. The hold is counted before the first frame, and it is lifted only when the tag is released while it still holds a trigger. The Allow Win page owns the count and [the release that does lift it](/mapping/actions/taction-allowwin/#destroying-the-tag-instead).
+In a campaign or standalone mission, [Allow Win](/mapping/actions/taction-allowwin/) holds back its house's victory. The action does nothing when it runs. The hold is counted before the first frame, and it is lifted only when the tag is released while it still holds a trigger. The Allow Win page covers the count and [the release that does lift it](/mapping/actions/taction-allowwin/#destroying-the-tag-instead).
 
 :::caution[Firing a single-trigger tag does not lift the hold]
 A tag with a single trigger, the usual shape, loses its link to that trigger before its release runs. Firing therefore destroys a volatile or semi-persistent tag of that shape and leaves the hold in place. Firing lifts the hold only when at least one trigger in the tag's chain did not fire and is still linked when the tag is released.

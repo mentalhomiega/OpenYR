@@ -207,7 +207,7 @@ These trigger actions and this team mission reveal ground for every human player
 
 A working [`SpySat=yes`](/keys/spysat/) structure lifts the shroud from every cell for its owner, as Reveal map does. [The spy satellite](#the-spy-satellite) describes when the structure counts and what happens when the owner loses it.
 
-An observer's seat, and a house's defeat outside coach mode, lift both covers from every cell for that house. [Observers and coach mode](/systems/observers/) owns that view. Under coach mode, defeat changes nothing.
+An observer's seat, and a house's defeat outside coach mode, lift both covers from every cell for that house. [Observers and coach mode](/systems/observers/) covers that view. Under coach mode, defeat changes nothing.
 
 The reveal and darkness crate results act for the player who controls the collecting house, as [crates](/systems/crates/#results-that-reach-the-whole-map) describes.
 
@@ -350,7 +350,7 @@ A subterranean unit ordered to move onto a shrouded object does nothing unless [
 :::note[Gap generators are the only way to hide ground from an opponent]
 There is no GPS reveal or radar jamming. Apart from [gap generators](#gap-generators), no structure, weapon or setting lets one house hide uncovered ground from another. A [`Camera=yes`](/keys/camera/) weapon does not reveal ground either.
 
-A stun can still take a player's radar away. An [EM pulse](/systems/emp-pulse/) stuns every building inside its radius, whoever owns it, and a stunned [`Radar=yes`](/keys/radar/) structure stops supplying the radar map for as long as the stun lasts. [Power output and drain](/systems/power/#radar) owns that test.
+A stun can still take a player's radar away. An [EM pulse](/systems/emp-pulse/) stuns every building inside its radius, whoever owns it, and a stunned [`Radar=yes`](/keys/radar/) structure stops supplying the radar map for as long as the stun lasts. [Power output and drain](/systems/power/#radar) covers that test.
 :::
 
 ## Parsed settings without effect

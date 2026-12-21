@@ -87,7 +87,7 @@ A projectile carries figures from the weapon that fired it. The weapon supplies 
 
 [`ROT`](/keys/rot/#scope-bullettype) chooses between two flight models. A projectile with `ROT` above zero is steered: the missile autopilot turns it toward its target each frame and lifts it over the ground in the way. A projectile with `ROT=0` is ballistic: it follows the arc it was launched along and falls under gravity. Most settings on this page affect only one of the two models.
 
-[Firing geometry and beam weapons](/systems/firing-geometry/) owns where a shot appears and what is drawn alongside it. This page owns the shot itself, from the velocity it leaves with to the last blast it delivers.
+[Firing geometry and beam weapons](/systems/firing-geometry/) covers where a shot appears and what is drawn alongside it. This page covers the shot itself, from the velocity it leaves with to the last blast it delivers.
 
 ## Projectile types in brief
 

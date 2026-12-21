@@ -5,7 +5,7 @@ category: multiplayer-networking
 keys: []
 ---
 
-In a network game, each machine keeps one private connection to every other player. Each private connection measures its round trip and uses that measurement to decide when to resend a packet that has not been acknowledged, and when that packet has taken too long. [Network synchronization](/systems/network-synchronization/) owns how the measured round trips set the command delay.
+In a network game, each machine keeps one private connection to every other player. Each private connection measures its round trip and uses that measurement to decide when to resend a packet that has not been acknowledged, and when that packet has taken too long. [Network synchronization](/systems/network-synchronization/) covers how the measured round trips set the command delay.
 
 ## Measuring a link
 

@@ -7,7 +7,7 @@ keys: []
 
 A network game tags every command with the frame on which every machine executes it. Two settings control that schedule. The send period is how many frames go into one packet, so each machine sends once per period. The look-ahead is how many frames ahead a new command is scheduled, which gives it time to reach the other players. The pair is written as send period/look-ahead: `2/6` means a packet every two frames and commands scheduled six frames ahead.
 
-[Network packet validation](/systems/network-packet-validation/) owns what a packet must satisfy. [Network transport timing](/systems/network-transport-timing/) owns how each link measures its round trip and retries lost packets.
+[Network packet validation](/systems/network-packet-validation/) covers what a packet must satisfy. [Network transport timing](/systems/network-transport-timing/) covers how each link measures its round trip and retries lost packets.
 
 ## Timing policy
 
