@@ -63,7 +63,7 @@ The kill goes to the object that deals the fatal damage, or to another object st
 - Otherwise an object with `MissileSpawn=yes`, such as a missile, gives the kill to the object that launched it, if that object has `Trainable=yes`.
 - Otherwise a structure with [`CanOccupyFire=yes`](/keys/canoccupyfire/) and infantry inside gives the kill to the occupant whose firing turn is next when the victim dies. Each shot moves the turn on when it is placed, so this is the occupant after the one that fired most recently, which is not necessarily the one that fired the killing shot.
 
-If none applies, no object earns experience from the kill. Score still updates, unless the victim's type has [`DontScore=yes`](/keys/dontscore/). Each kill adds `victim value / (killer cost * VeteranRatio)` to its experience. The victim value is its cost, doubled when the victim was a veteran and tripled when it was elite at the moment it died. The costs come from [`Cost`](/keys/cost/#scope-aircrafttype); [`Points`](/keys/points/) does not affect experience.
+If none applies, no object earns experience from the kill. A victim whose type has [`DontScore=yes`](/keys/dontscore/) gives no experience and no score. Ares keys can pass experience elsewhere or scale it, for airstrikes, open-topped transports, spawned craft and mind control; [`Experience.FromPassengers`](/keys/experience.frompassengers/) and [`Experience.MindControlSelfModifier`](/keys/experience.mindcontrolselfmodifier/) are two of them. Each kill adds `victim value / (killer cost * VeteranRatio)` to its experience. The victim value is its cost, doubled when the victim was a veteran and tripled when it was elite at the moment it died. The costs come from [`Cost`](/keys/cost/#scope-aircrafttype); [`Points`](/keys/points/) does not affect experience.
 
 Starting from rookie, an object must destroy enemy value worth [`VeteranRatio`](/keys/veteranratio/) times its own cost to reach veteran, and twice that to reach elite. A lower `VeteranRatio` means faster promotion. Cheaper types need fewer kills against the same enemies, and kills of veteran or elite enemies promote faster.
 
@@ -85,7 +85,7 @@ A building with a [`FreeUnit`](/keys/freeunit/) usually awards experience based 
 
 Keep `VeteranRatio` and the killer's cost above `0`: the formula divides by both. When either is `0`, every kill the object is credited with sets its experience to `VeteranCap`, whatever the victim costs.
 
-A kill gives no experience and no score points if the defeated owner considers the killer an ally. Loss counts, the last-attacker record, and destruction triggers still update.
+A kill gives no experience and no score points if the killer's owner considers the defeated owner an ally. Loss counts, the last-attacker record, and destruction triggers still update.
 
 Destroying a transport also awards experience for each passenger killed inside it. Crushing an object counts as a kill for the vehicle that crushed it.
 
@@ -127,7 +127,9 @@ The following sources can give an object a rank without kills. They ignore `Vete
 | TeamType [`VeteranLevel`](/keys/veteranlevel/) | Every member created for the team takes the rank the value selects. |
 | [`InitialVeteran=yes`](/keys/initialveteran/) | The units and infantry drawn from the random starting selection of a skirmish or multiplayer match are created elite. |
 | [Make Elite trigger action](/mapping/actions/taction-make-elite/) | Every object the trigger is attached to is promoted to elite. |
-| Country veteran lists: [`VeteranInfantry=`](/keys/veteraninfantry/#scope-housetype), [`VeteranUnits=`](/keys/veteranunits/#scope-housetype) and [`VeteranAircraft=`](/keys/veteranaircraft/#scope-housetype) | A new object of a type its house's country lists starts as a veteran. The type need not be `Trainable=yes`. |
+| Country veteran lists: [`VeteranInfantry=`](/keys/veteraninfantry/#scope-housetype), [`VeteranUnits=`](/keys/veteranunits/#scope-housetype), [`VeteranAircraft=`](/keys/veteranaircraft/#scope-housetype) and [`VeteranBuildings=`](/keys/veteranbuildings/) | A new object of a type its house's country lists starts as a veteran. The type need not be `Trainable=yes`. |
+| [Spy infiltration](/systems/capture/#infiltrating-it) | The spy's house gets new `Trainable=yes` objects of the affected kind as veterans. |
+| [`Academy.InfantryVeterancy`](/keys/academy.infantryveterancy/) and its companion keys | While the house owns the structure, its new `Trainable=yes` objects start with at least the stated experience. |
 
 A crate promotes each affected object one step at a time: below rookie to rookie, rookie to veteran, then veteran to elite. Elite objects stay elite. Outside a campaign, a unit that collects a veterancy crate receives money instead when it is not `Trainable=yes` or is already elite, and then promotes nothing. The crate's `Data` value in `[Powerups]` sets the number of steps. Fractions round up, so `2.5` gives three steps and `2` gives two. A value of `0` or less gives no promotion.
 
@@ -170,7 +172,7 @@ Ability names are case-insensitive. The table lists every ability and its effect
 | `ROF` | Reload delay is multiplied by [`VeteranROF`](/keys/veteranrof/). |
 | `SIGHT` | Sight range is multiplied by [`VeteranSight`](/keys/veteransight/). |
 | `CLOAK` | The object cloaks and recloaks without [`Cloakable=yes`](/keys/cloakable/), and stays cloaked while immobilized. |
-| `TIBERIUM_PROOF` | None. Infantry take no damage from Tiberium whether it is set or not, see [`TiberiumProof`](/keys/tiberiumproof/). |
+| `TIBERIUM_PROOF` | With Ares [`TiberiumDamageEnabled=yes`](/keys/tiberiumdamageenabled/), entering Tiberium does not hurt the object. Without it, none, see [`TiberiumProof`](/keys/tiberiumproof/). |
 | `VEIN_PROOF` | Veins do not damage the object, as with [`ImmuneToVeins=yes`](/keys/immunetoveins/). |
 | `SELF_HEAL` | The object repairs itself while below its [self-healing ceiling](/systems/repair/#self-healing), as with [`SelfHealing=yes`](/keys/selfhealing/). |
 | `EXPLODES` | Death produces the violent explosion of [`Explodes=yes`](/keys/explodes/). |
@@ -178,7 +180,7 @@ Ability names are case-insensitive. The table lists every ability and its effect
 | `SENSORS` | An adjacent enemy cloaked object shimmers, as with [`Sensors=yes`](/keys/sensors/). |
 | `FEARLESS` | Infantry accumulate no fear, as with [`Fearless=yes`](/keys/fearless/). |
 | `C4` | Infantry sabotage a structure that [`CanC4`](/keys/canc4/) allows, as with [`C4=yes`](/keys/c4/), and attack the others. |
-| `TIBERIUM_HEAL` | None. Nothing heals on Tiberium, see [`TiberiumHeal`](/keys/tiberiumheal/). |
+| `TIBERIUM_HEAL` | With Ares [`TiberiumHealEnabled=yes`](/keys/tiberiumhealenabled/), the object mends on Tiberium. Without it, none, see [`TiberiumHeal`](/keys/tiberiumheal/). |
 | `GUARD_AREA` | An idle armed vehicle, and an idle human-owned infantry, takes the Guard Area mission instead of Guard. A member of a team is unaffected, and so is a computer-owned infantry, whose idle handling never reads the ability. |
 | `CRUSHER` | A vehicle crushes crushable objects and overlays, as with [`Crusher=yes`](/keys/crusher/). |
 | `EMPIMMUNE` | EMP does not disable the object, as with [`ImmuneToEMP=yes`](/keys/immunetoemp/) (Ares). |
@@ -235,7 +237,7 @@ Promotion bonuses apply the next time the object fires, takes damage, or moves. 
 
 Extra sight reveals more terrain the next time the object reveals its surroundings. Promotion itself does not reveal the larger area.
 
-When one of the player's objects becomes a veteran or elite, the player hears the type's [`Promote.VeteranSound`](/keys/promote.veteransound/) or [`Promote.EliteSound`](/keys/promote.elitesound/) at the object, or [`UpgradeVeteranSound`](/keys/upgradeveteransound/) or [`UpgradeEliteSound`](/keys/upgradeelitesound/) when the type sets none, and with [EVAMD.INI](/formats/eva-ini/), `EVA_UnitPromoted`, or the line [`EVA.VeteranPromoted`](/keys/eva.veteranpromoted/) or [`EVA.ElitePromoted`](/keys/eva.elitepromoted/) names. Any object that becomes elite, whoever owns it, flashes for [`EliteFlashTimer`](/keys/eliteflashtimer/) frames. An object created at a rank is not announced.
+When one of the player's objects becomes a veteran or elite, the player hears the type's [`Promote.VeteranSound`](/keys/promote.veteransound/) or [`Promote.EliteSound`](/keys/promote.elitesound/) at the object, or [`UpgradeVeteranSound`](/keys/upgradeveteransound/) or [`UpgradeEliteSound`](/keys/upgradeelitesound/) when the type sets none, and with [EVAMD.INI](/formats/eva-ini/), `EVA_UnitPromoted`, or the line [`EVA.VeteranPromoted`](/keys/eva.veteranpromoted/) or [`EVA.ElitePromoted`](/keys/eva.elitepromoted/) names. Any object that becomes elite, whoever owns it, flashes for [`EliteFlashTimer`](/keys/eliteflashtimer/) frames, and a new veteran flashes for [`VeteranFlashTimer`](/keys/veteranflashtimer/) frames, which is `0` by default. An object created at a rank is not announced.
 
 ### Changing type on promotion
 
