@@ -27,7 +27,7 @@ Both files are looked up like any other game file, so either can sit in a [MIX a
 
 ## Which pairs a type loads
 
-A vehicle, aircraft, infantry, structure or projectile type marked [`Voxel=yes`](/keys/voxel/) loads its pairs when the rules are read. Each base name is built from the type's [Image ID](/keys/image/). The kind of type and its [`Turret`](/keys/turret/) setting decide which pieces are looked for; the files present do not. Every type that is not a vehicle therefore looks for a turret and a barrel, whether or not it could draw them.
+A vehicle, aircraft, infantry, structure or projectile type marked [`Voxel=yes`](/keys/voxel/) loads its pairs when the rules are read. Each base name is built from the type's [Image ID](/keys/image/). The kind of type and its settings, such as [`Turret`](/keys/turret/), decide which pieces are looked for; the files present do not. Every type that is not a vehicle therefore looks for a turret and a barrel, whether or not it could draw them.
 
 | Base name | Looked for when |
 | --- | --- |
@@ -35,6 +35,8 @@ A vehicle, aircraft, infantry, structure or projectile type marked [`Voxel=yes`]
 | `<Image ID>TUR` | The type is not a vehicle, or is a vehicle with `Turret=yes` |
 | `<Image ID>BARL` | The same condition as the turret |
 | `<Image ID>W` | The type is a vehicle without a turret whose rules section is named exactly `APC` |
+| `<Image ID>TUR`, `<Image ID>TUR1` and so on, with `<Image ID>BARL`, `<Image ID>BARL1` and so on | The type is a vehicle with [`TurretCount`](/keys/turretcount/) above `0` that is not a gattling type, one turret and barrel for each counted turret |
+| `<Image ID>WO` | The type sets [`NoSpawnAlt=yes`](/keys/nospawnalt/) |
 
 A piece is loaded only when its `.VXL` exists. Once the `.VXL` exists, the `.HVA` is required: a piece whose `.HVA` is missing counts as a failed piece, as [When a set fails](#when-a-set-fails) describes.
 
