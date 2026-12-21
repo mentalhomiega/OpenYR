@@ -1,7 +1,7 @@
 ---
 key: LobbyAlerts
 scope: client-settings
-label: Lobby Alerts
+label: Lobby alerts
 summary: Plays a sound, and flashes the taskbar button, when something happens in a multiplayer lobby.
 see_also: [LobbyAlerts]
 when_omitted:
@@ -17,7 +17,7 @@ The taskbar button flashes only while the game window is not in front, and stops
 
 Some events make no alert. Opening a room that already holds players is silent, and so is anything you do yourself and anything a player you ignore does. A sound of one kind plays at most once in 500 milliseconds, so a crowd joining at once makes one sound.
 
-The **Lobby Alerts** choice in the Multiplayer group of the Audio settings page sets the key. A `LobbySounds=no` saved by Beta 37 reads as `Off` until the choice is saved again.
+The **Lobby alerts** choice in the Multiplayer group of the Audio settings page sets the key. A `LobbySounds=no` saved by Beta 37 reads as `Off` until the choice is saved again.
 
 ```ini title="RA2MD.INI"
 [Audio]

@@ -1,4 +1,4 @@
-; The lobby alerts and their setting. The Sound page's Lobby Alerts choice is On by default: each event (join, leave, message, start,
+; The lobby alerts and their setting. The Sound page's Lobby alerts choice is On by default: each event (join, leave, message, start,
 ; ready) logs "AUTOTEST lobby alert <name> sound=<0|1> flash=<0|1>". A window in front is never flashed, a message flashes only when it
 ; names the player, own and ignored events earn nothing, a second sound of one kind within 500 ms is dropped, and Sound Only and Off
 ; drop the flash and the sounds in turn. The choice is saved as [Audio] LobbyAlerts. The cue step raises the alert a room raises on the change.

@@ -31,7 +31,7 @@ The settings marked Debug are for testing. They are on the Debug tab, which show
 | Glyph fallback | Graphics | `[Options] GlyphFallback` | on |
 | Colour-blind mode and strength | Accessibility | `[Video] ColorBlindMode`, `ColorBlindStrength` | off |
 | Speech priority | Audio | `[Audio] DuckEffects` | on |
-| Lobby Alerts | Audio | `[Audio] LobbyAlerts` (`On`, `Sound Only` or `Off`) | On |
+| Lobby alerts | Audio | `[Audio] LobbyAlerts` (`On`, `Sound Only` or `Off`) | On |
 | Render thread, Fastest graphics card, Parallel path searches, Path search threads | Performance | `[Video] RenderThread`, `[Video] FastestGpu`, `[Options] ParallelPaths`, `[Options] PathThreads` | off, on, off, Auto |
 
 - Power and harvester counters draws the power surplus and the harvesters at work beside the credits. A mod or map can show them whatever the setting says.
