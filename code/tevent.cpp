@@ -273,8 +273,14 @@ TEventClass::~TEventClass(void)
  *          object-- The object that this event might apply to. For object triggering          *
  *                   events, this will point to the perpetrator object.                        *
  *                                                                                             *
- *          forced-- If this event is forced by some outside action, this flag will be true.   *
- *                   Forcing only occurs as an explicit action from another trigger.           *
+ *          timer -- The countdown of the trigger, which the timed events read.                *
+ *                                                                                             *
+ *          remember- Set to true by some events when they are satisfied, such as a cell entry *
+ *                   or a finished building, and never cleared. See TriggerClass::Should_Spring.*
+ *                                                                                             *
+ *          source-- The object that caused the event, if there was one.                       *
+ *                                                                                             *
+ *          source_house-- The house to blame when it is not the house of source.              *
  *                                                                                             *
  * OUTPUT:  Was this event satisfied? A satisfied event will probably spring the trigger       *
  *          it is attached to.                                                                 *
@@ -284,7 +290,7 @@ TEventClass::~TEventClass(void)
  * HISTORY:                                                                                    *
  *   11/28/1995 JLB : Created.                                                                 *
  *=============================================================================================*/
-bool TEventClass::operator () (TEventType event, HouseClass const * house, ObjectClass const * object, CDTimerClass<FrameTimerClass> & timer, bool & tripped, TechnoClass * source, HouseClass const * source_house)
+bool TEventClass::operator () (TEventType event, HouseClass const * house, ObjectClass const * object, CDTimerClass<FrameTimerClass> & timer, bool & remember, TechnoClass * source, HouseClass const * source_house)
 {
 	/*
 	**	Triggers based on the game's global environment such as time or
@@ -405,7 +411,7 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 		Event != TEVENT_BUILD &&
 		Event != TEVENT_BUILD_UNIT &&
 		Event != TEVENT_BUILD_INFANTRY &&
-		Is_Time_Based()) {
+		Is_Momentary()) {
 		if ((event != Event) || Debug_Map) {
 			return(false);
 		}
@@ -423,7 +429,7 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 			HouseClass * owner = House_From_HousesType(Data.House);
 			if (owner == NULL || object->Owner() != owner->HeapID) return(false);
 		}
-		tripped = true;
+		remember = true;
 		TriggeringHouse = object->Owner();
 		return(true);
 	}
@@ -468,7 +474,7 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 		} else {
 			if (spy->DisguiseType->Fetch_Heap_ID() != Data.Infantry) return(false);
 		}
-		tripped = true;
+		remember = true;
 		return(true);
 	}
 
@@ -488,7 +494,7 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 				for (index = 0; index < Teams.Count(); index++) {
 					TeamClass * ptr = Teams[index];
 					if (ptr->Class == Team && ptr->Is_Empty() && ptr->IsLeaveMap) {
-						tripped = true;
+						remember = true;
 						break;
 					}
 				}
@@ -534,7 +540,7 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 			*/
 			case TEVENT_BUILDING_EXISTS:
 				if (house->ABQuantity.Value(Data.Structure) == 0) return(false);
-				tripped = true;
+				remember = true;
 				break;
 
 			/*
@@ -542,7 +548,7 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 			*/
 			case TEVENT_BUILDING_DOES_NOT_EXIST:
 				if (house->ABQuantity.Value(Data.Structure) != 0) return(false);
-				tripped = true;
+				remember = true;
 				break;
 
 			/*
@@ -550,7 +556,7 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 			*/
 			case TEVENT_BUILD:
 				if (house->JustBuiltStructure != Data.Structure) return(false);
-				tripped = true;
+				remember = true;
 				break;
 
 			/*
@@ -558,7 +564,7 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 			*/
 			case TEVENT_BUILD_UNIT:
 				if (house->JustBuiltUnit != Data.Unit) return(false);
-				tripped = true;
+				remember = true;
 				break;
 
 			/*
@@ -566,7 +572,7 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 			*/
 			case TEVENT_BUILD_INFANTRY:
 				if (house->JustBuiltInfantry != Data.Infantry) return(false);
-				tripped = true;
+				remember = true;
 				break;
 
 			/*
@@ -574,7 +580,7 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 			*/
 			case TEVENT_BUILD_AIRCRAFT:
 				if (house->JustBuiltAircraft != Data.Aircraft) return(false);
-				tripped = true;
+				remember = true;
 				break;
 
 			/*
@@ -1158,7 +1164,7 @@ void TEventClass::Serialize(SaveStreamClass & stream)
 /// the two kinds apart, since only a momentary event may be recorded as having occurred.
 /// </summary>
 /// <returns>bool; Is this event a momentary occurrence?</returns>
-bool TEventClass::Is_Time_Based(void) const
+bool TEventClass::Is_Momentary(void) const
 {
 	switch (Event) {
 		case TEVENT_PICKUP_CRATE:

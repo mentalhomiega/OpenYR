@@ -139,11 +139,11 @@ class TEventClass : public AbstractClass
 		virtual RTTIType Fetch_RTTI(void) const override {return(RTTI_EVENT);}
 		virtual int Fetch_Heap_ID(void) const override {return(HeapID);};
 
-		bool Is_Time_Based(void) const;
+		bool Is_Momentary(void) const;
 		bool Is_To_Flag_As_Tripped(void) const;
 		TechnoTypeClass const * Named_Techno_Type(void);
 
-		bool operator () (TEventType event, HouseClass const * house, ObjectClass const * object, CDTimerClass<FrameTimerClass> & timer, bool & tripped, TechnoClass * source, HouseClass const * source_house=NULL);
+		bool operator () (TEventType event, HouseClass const * house, ObjectClass const * object, CDTimerClass<FrameTimerClass> & timer, bool & remember, TechnoClass * source, HouseClass const * source_house=NULL);
 
 		bool operator == (TEventClass const & rvalue) const {return(memcmp(this, &rvalue, sizeof(*this)) == 0);}
 		bool operator != (TEventClass const & rvalue) const {return(!(*this == rvalue));}

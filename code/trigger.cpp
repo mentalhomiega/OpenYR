@@ -262,30 +262,20 @@ void TriggerClass::Reset_All_Timed_Events(void)
 }
 
 
-/***********************************************************************************************
- * TriggerClass::Spring -- Spring the trigger (possibly).                                      *
- *                                                                                             *
- *    This routine is called when a potential trigger even has occurred. The event is matched  *
- *    with the trigger event needed by this trigger. If the condition warrants, the trigger    *
- *    action is performed.                                                                     *
- *                                                                                             *
- * INPUT:   event    -- The event that is occurring.                                           *
- *                                                                                             *
- *          obj      -- If the trigger is attached to an object, this points to the object.    *
- *                                                                                             *
- *          cell     -- If the trigger is attached to a cell, this is the cell number.         *
- *                                                                                             *
- *          forced   -- Should the trigger be forced to execute regardless of the event?       *
- *                                                                                             *
- * OUTPUT:  bool; Was the trigger sprung?                                                      *
- *                                                                                             *
- * WARNINGS:   none                                                                            *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *   05/31/1996 JLB : Created.                                                                 *
- *   08/13/1996 JLB : Linked triggers supported.                                               *
- *=============================================================================================*/
-bool TriggerClass::Should_Spring(TEventType event, ObjectClass * object, bool forced, bool persistent, TechnoClass * source, HouseClass const * source_house)
+/// <summary>
+/// Tells whether every event of this trigger is satisfied by the event that occurred. The trigger's actions are not run.
+/// </summary>
+/// <param name="event">The event that is occurring.</param>
+/// <param name="object">The object the event happened to. This may be NULL.</param>
+/// <param name="forced">Count every event as satisfied without a test?</param>
+/// <param name="remember">Mark each satisfied momentary event that can be remembered, so that it counts as satisfied
+/// from then on? When every event is satisfied, this also restarts the trigger's timed events. Some events, such as a
+/// cell entry or a finished building, turn it on when they are satisfied, for themselves and for the events examined
+/// after them, whatever the caller passed.</param>
+/// <param name="source">The object that caused the event, if there was one.</param>
+/// <param name="source_house">The house to blame when it is not the house of source.</param>
+/// <returns>bool; Should the trigger spring?</returns>
+bool TriggerClass::Should_Spring(TEventType event, ObjectClass * object, bool forced, bool remember, TechnoClass * source, HouseClass const * source_house)
 {
 	if (!IsEnabled || Is_Marked_To_Delete()) {
 		return(false);
@@ -296,9 +286,9 @@ bool TriggerClass::Should_Spring(TEventType event, ObjectClass * object, bool fo
 		TEventClass * tevent = Class->FirstEvent;
 		int index = 0;
 		while (tevent != NULL) {
-			if (Is_Event_Tripped(index) || tevent->operator()(event, Class->House, object, Timer, persistent, source, source_house)) {
-				if (persistent) {
-					if (tevent->Is_Time_Based() && tevent->Is_To_Flag_As_Tripped()) {
+			if (Is_Event_Tripped(index) || tevent->operator()(event, Class->House, object, Timer, remember, source, source_house)) {
+				if (remember) {
+					if (tevent->Is_Momentary() && tevent->Is_To_Flag_As_Tripped()) {
 						Flag_Event_Tripped(index);
 					}
 				}
@@ -313,7 +303,7 @@ bool TriggerClass::Should_Spring(TEventType event, ObjectClass * object, bool fo
 		}
 	}
 
-	if (all_sprung && persistent) {
+	if (all_sprung && remember) {
 		Reset_All_Timed_Events();
 	}
 
