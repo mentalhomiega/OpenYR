@@ -29,7 +29,7 @@ related:
     id: ion-storms
 ---
 
-A client seats an observer by listing the seat under `[IsSpectator]` in [the launch file](/formats/spawn-ini/#who-is-playing). The observer watches from the first frame and never plays. The menu lobbies cannot seat an observer.
+A client seats an observer by listing the seat under `[IsSpectator]` in [the launch file](/formats/spawn-ini/#who-is-playing). The observer watches from the first frame and never plays. In the skirmish screen, the LAN lobby and the CnCNet room, a person watches by choosing Spectator as their country.
 
 Each observer still gets a house. The house uses the country the launch file gives the seat, so the sidebar art and the EVA voice follow that country. It starts defeated and receives no start position, construction vehicle or starting units. The observer's view opens on the start position of a randomly chosen playing house, or on the center of the map when no house has one.
 
@@ -96,15 +96,15 @@ The game checks whether the match is over each time a house is defeated. A scrip
 After a defeat, the match ends when either of these holds for the houses still alive:
 
 - They are one side, meaning every pair of them is allied in both directions.
-- No person is among them. An observer's house starts defeated, so it never counts.
+- No person is among them, unless the only people in the match are observers. An observer's house starts defeated, so it never counts.
 
 Otherwise the match goes on: some two houses still alive are not allied in both directions, and a person is still alive. When the match ends, each person's house wins if it is still alive and loses if it was defeated.
 
-A match in which every person watches has no person alive from the start, so the first defeat of any house ends it. A match whose houses all start on one side ends at the first defeat, because its survivors are one side.
+A match in which every person watches runs until the houses still alive are one side. A match whose houses all start on one side ends at the first defeat, because its survivors are one side.
 
 ## Seating
 
-Any number of people may watch. The game refuses a launch file in which every person watches and no computer plays. In a match where every person watches, the first defeat ends the match.
+Any number of people may watch. The game refuses a launch file in which every person watches and no computer plays. A match where every person watches runs until one side is left.
 
 One person may play alone beside observers. With no opponent, that match ends when the player is defeated.
 
