@@ -14,6 +14,6 @@ With the flag set, a vehicle tilts its hull as it starts to crush a sandbag wall
 
 With the flag cleared, the vehicle still crushes the wall and skips only this extra tilt. Every crushable overlay, sandbag wall included, also rocks the hull when the vehicle flattens it; this flag does not control that rocking.
 
-The flag does not change speed. The drive locomotor holds an [`Accelerates=yes`](/keys/accelerates/) vehicle to a fifth of its top speed while it crushes sandbag wall, whatever this flag says.
+The flag does not change speed. The drive locomotor holds an [`Accelerates=yes`](/keys/accelerates/) vehicle to [`CrushSpeed`](/keys/crushspeed/) while it crushes sandbag wall, whatever this flag says.
 
 The stock rules clear the flag on one type, the Mammoth Mk. II.

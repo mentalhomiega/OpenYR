@@ -17,4 +17,4 @@ A ramped vehicle that other vehicles follow, such as a locomotive pulling cars, 
 
 The ramping skips a [`Passive=yes`](/keys/passive/) vehicle. With the flag set, a passive vehicle does not ramp its own speed. While it follows a ramped vehicle, it moves at that vehicle's speed. With `Accelerates=no`, a passive vehicle moves at its target speed like any other.
 
-While it is crushing something, a ramped vehicle moves at no more than a fifth of its top speed. A vehicle with `Accelerates=no` does not slow down to crush and keeps its target speed.
+While it drives over sandbags, a ramped vehicle's speed is held to [`CrushSpeed`](/keys/crushspeed/), a fraction of its top speed that defaults to `1.0`. A vehicle with `Accelerates=no` does not slow down to crush and keeps its target speed.

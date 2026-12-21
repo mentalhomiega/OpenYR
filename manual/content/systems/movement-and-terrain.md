@@ -186,7 +186,7 @@ An aircraft's test reads no terrain at all. Height, walls, cliffs, water and occ
 Before a route is planned, the engine checks that the destination is reachable on the zone map, which is rebuilt when the ground changes. The zone map is built in three stages:
 
 1. Every cell gets one of eight **blockage ratings**.
-2. Each of the ten [movement zone](/reference/enums/movement-zone/) classes accepts some ratings and refuses the others.
+2. Each of the thirteen [movement zone](/reference/enums/movement-zone/) classes accepts some ratings and refuses the others.
 3. Each connected run of accepted cells becomes one of that class's [movement zones](/glossary/#movement-zone). A destination outside the object's zone is unreachable.
 
 A cell takes the first rating in this table that fits. The rating ignores the object, its speed type and every terrain column except `Wheel`, so one rating serves every class.
@@ -214,9 +214,9 @@ The table below shows which classes accept each rating. A movement zone name mea
 
 | Rating | Movement zones that accept it |
 | --- | --- |
-| Open land | All ten |
-| Crushable | `Crusher`, `Destroyer`, `AmphibiousDestroyer`, `AmphibiousCrusher`, `Subterannean`, `InfantryDestroyer`, `Fly` |
-| Blocked | `Destroyer`, `AmphibiousDestroyer`, `Subterannean`, `InfantryDestroyer`, `Fly` |
+| Open land | All but `Water` and `WaterBeach` |
+| Crushable | `Crusher`, `Destroyer`, `AmphibiousDestroyer`, `AmphibiousCrusher`, `Subterannean`, `InfantryDestroyer`, `Fly`, `CrusherAll` |
+| Blocked | `Destroyer`, `AmphibiousDestroyer`, `Subterannean`, `InfantryDestroyer`, `Fly`, `CrusherAll` |
 | Beach | `Amphibious`, `AmphibiousCrusher`, `AmphibiousDestroyer`, `WaterBeach`, `Fly` |
 | Water | `Amphibious`, `AmphibiousCrusher`, `AmphibiousDestroyer`, `Water`, `WaterBeach`, `Fly` |
 | Partly blocked | `AmphibiousDestroyer`, `Infantry`, `InfantryDestroyer`, `Fly` |
@@ -250,9 +250,9 @@ For a vehicle moved by the drive locomotor, the distance it covers each frame co
 | 1 | The terrain figure for the destination cell's land type |
 | 2 | The slope multiplier, when the ground under the destination is higher or lower than the ground under the vehicle |
 | 3 | Three quarters, once the vehicle's health has fallen to the yellow condition |
-| 4 | On an [`Accelerates=yes`](/keys/accelerates/) vehicle only: at most a fifth while the vehicle is crushing something, otherwise the acceleration ramp toward the throttle from steps 1 to 3 |
+| 4 | On an [`Accelerates=yes`](/keys/accelerates/) vehicle only: the acceleration ramp toward the throttle from steps 1 to 3. While the vehicle drives over sandbags, the throttle is held to [`CrushSpeed`](/keys/crushspeed/) at most instead |
 | 5 | The type's top speed, reduced by any limpet drone clamped to the vehicle |
-| 6 | The owner country's speed multiplier for the object's kind: [`SpeedInfantryMult`](/keys/speedinfantrymult/) for infantry and [`SpeedUnitsMult`](/keys/speedunitsmult/) for vehicles |
+| 6 | The owner country's speed multiplier for the object's kind, [`SpeedInfantryMult`](/keys/speedinfantrymult/) for infantry and [`SpeedUnitsMult`](/keys/speedunitsmult/) for vehicles, and the multipliers of its [attached effects](/systems/attach-effects/#multipliers) |
 | 7 | The speed multiplier a [crate](/systems/crates/#results-that-sweep-a-radius) gave the vehicle. Only the first speed crate counts; later ones do not raise it |
 | 8 | [`VeteranSpeed`](/keys/veteranspeed/), for a vehicle that has the [`FASTER` ability](/systems/veterancy/#abilities) |
 | 9 | The throttle from steps 1 to 4 |
