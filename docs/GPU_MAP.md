@@ -50,6 +50,11 @@ written straight into the frame, and with the tile layer left to the GPU those s
 that one frame. The autotest step `gpurefuse` keeps translucent blits out of the record, and
 `tests/autotest/gpu-fallback-order.txt` compares the picture of such a pass with the GPU's.
 
+The twelve blends of the cloak ripple (`...ZReadWarp` in `code/blitblit.h` and `code/rlerle.h`), which an enemy
+vehicle is drawn with in the last quarter of cloaking or decloaking, are described as the plain depth-tested blends.
+`Bit_Blit` and `RLE_Blit` pass them no warp offset, so the two draw the same picture
+(`tests/autotest/gpu-cloak-blits.txt`, `gpu-cloak-passes.txt`). Remove those descriptions when the warp is drawn.
+
 The autotest steps `gpureplay` and `gpucheck` check the recorder and the GPU against the software
 result; [AUTOTEST.md](AUTOTEST.md) documents them.
 
@@ -364,7 +369,9 @@ lines in the file.
   4K benchmark on a busy machine, this raised the rate from about 119 to 140 pictures per second.
 - Cached voxel images, such as vehicle shadows and the hulls of vehicles without a turret, are decoded
   once into an atlas of up to 8 MB that the GPU keeps, and later passes refer to it instead of copying
-  their pixels. The voxel images leave the atlas when the cached voxel images are cleared, and the atlas is emptied when it fills. In four
+  their pixels. The voxel images leave the atlas when the cached voxel images are cleared, and the atlas is emptied when it fills.
+  The pass that fills it still reads the images the atlas holds and copies only the new ones into its arena; the
+  atlas is emptied when the next pass begins (`tests/autotest/gpu-atlas-full.txt`). In four
   alternating pairs of the 4K benchmark it raised the rate from about 486 to about 508 pictures per second.
 - Frames of shapes, such as infantry, animations and buildings, join the same atlas, including frames drawn with
   a depth shape. A frame is found by the address of its data. The atlas keeps a copy of the frame's compressed rows and
