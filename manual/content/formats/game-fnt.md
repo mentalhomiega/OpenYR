@@ -13,7 +13,7 @@ extensions:
 role: text
 ---
 
-The game draws its text with `GAME.FNT` when the file is present and is a complete font of the layout below. Every text style then uses it. Without it, or when it cannot be read, the game falls back to the older fonts: `12METFNT.FNT`, `KIA6PT.FNT`, `6POINT.FNT`, `EDITFNT.FNT`, `8POINT.FNT` and `GRAD6FNT.FNT`.
+The game draws its text with `GAME.FNT` when the file is present and is a complete font of the layout below. Every text style then uses it. Under [`OriginalGameFont=yes`](/keys/originalgamefont/), the default, the file is read from the base game's archives, not from a mod. Without it, or when it cannot be read, the game falls back to the older fonts: `12METFNT.FNT`, `KIA6PT.FNT`, `6POINT.FNT`, `EDITFNT.FNT`, `8POINT.FNT` and `GRAD6FNT.FNT`.
 
 ## Layout
 
@@ -37,6 +37,6 @@ Each glyph starts with its width in pixels. Its rows follow, top first, one bit 
 
 ## Drawing
 
-Each character advances the print position by its glyph's width plus one pixel. A character the font lacks is drawn and measured as a question mark, and a character with neither is skipped.
+Each character advances the print position by its glyph's width plus one pixel. A character the font lacks is drawn from an installed system font under [`GlyphFallback=yes`](/keys/glyphfallback/), the default. Otherwise, or when no installed font has it, it is drawn and measured as a question mark, and it is skipped when the font has no question mark either.
 
 Set bits take the text's colour. When the text has a shadow, the glyph is drawn first in the shadow colour one pixel down and to the right.
