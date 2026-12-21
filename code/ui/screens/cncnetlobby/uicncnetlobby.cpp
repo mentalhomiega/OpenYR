@@ -472,14 +472,15 @@ void UICnCNetLobbyPresenterClass::Build_Chat(void)
 		CuedChannel = SelectedChannel;
 		Cues = UILobbyCuesClass();
 	}
-	std::string last_said;
+	UILobbyScene scene;
 	for (UICnCNetLineRow const & row : State.Lines) {
 		if (row.Kind == "chat" || row.Kind == "action") {
-			last_said = row.Nick + row.Text;
+			scene.LastSaid = row.Nick + row.Text;
+			scene.Mentioned = Lobby_Line_Names(row.Nick + ": " + row.Text, Lobby.Own_Nick());
 		}
 	}
-	for (UILobbyCue const cue : Cues.Changes({}, last_said, false)) {
-		UI_Lobby_Cue(cue);
+	for (UILobbyEvent const & event : Cues.Changes(scene)) {
+		UI_Lobby_Alert(event);
 	}
 	if (State.Lines.empty() && State.Online) {
 		bool const lobby = CnCNetLobbyClass::Same_Nick(SelectedChannel, ChatChannel);

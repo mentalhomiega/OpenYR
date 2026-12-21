@@ -15,6 +15,7 @@
 
 #include "gpuvoxel.h"
 #include "hud.h"
+#include "lobbyalerts.h"
 
 
 namespace
@@ -51,6 +52,13 @@ constexpr NameEntry PanelArt_Names[] = {
 constexpr NameEntry SoundMix_Names[] = {
 	{ "Classic", SOUND_MIX_CLASSIC },
 	{ "Modern", SOUND_MIX_MODERN },
+};
+
+
+constexpr NameEntry LobbyAlerts_Names[] = {
+	{ "On", (int)LobbyAlertMode::ON },
+	{ "Sound Only", (int)LobbyAlertMode::SOUND_ONLY },
+	{ "Off", (int)LobbyAlertMode::OFF },
 };
 
 
@@ -396,8 +404,8 @@ constexpr Setting<OptionsClass> Settings[] = {
 	},
 	{
 		// No row of its own here: the audio page shows it.
-		.Section = "Audio", .Key = "LobbySounds",
-		.Flag = &OptionsClass::LobbySounds, .Default = true,
+		.Section = "Audio", .Key = "LobbyAlerts",
+		.Number = &OptionsClass::LobbyAlerts, .Default = (int)LobbyAlertMode::ON, .Names = LobbyAlerts_Names,
 	},
 };
 

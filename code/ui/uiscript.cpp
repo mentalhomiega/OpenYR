@@ -1262,13 +1262,31 @@ bool Step_Style(Rml::Context * context, UIStepType const & step, long long)
 }
 
 
-// "join|leave|message|start" plays the lobby cue of that name, as a room does when its players change, and logs it as
-// AUTOTEST lobby cue <name> played or muted.
+// "join|leave|message|start|ready [own] [ignored] [guest] [plain]" raises the lobby alert of that name, as a room does when its
+// players change, and logs it as AUTOTEST lobby alert <name> sound=<0|1> flash=<0|1> front=<0|1>. By default the event comes from another
+// player in the player's own room, with a message that names the player; the words own, ignored, guest (the player does not host)
+// plain (the message does not name the player), front and away (the window is in front, or behind another) change that. Without front or away the real focus counts.
 bool Step_Cue(Rml::Context *, UIStepType const & step, long long)
 {
-	for (UILobbyCue cue : {UILobbyCue::JOIN, UILobbyCue::LEAVE, UILobbyCue::MESSAGE, UILobbyCue::START}) {
-		if (step.Argument == UI_Lobby_Cue_Name(cue)) {
-			UI_Lobby_Cue(cue);
+	std::istringstream words(step.Argument);
+	std::string name;
+	words >> name;
+	for (UILobbyCue cue : {UILobbyCue::JOIN, UILobbyCue::LEAVE, UILobbyCue::MESSAGE, UILobbyCue::START, UILobbyCue::READY}) {
+		if (name == UI_Lobby_Cue_Name(cue)) {
+			UILobbyEvent event;
+			event.Cue = cue;
+			event.Host = true;
+			event.Mentioned = true;
+			for (std::string flag; words >> flag;) {
+				event.Own |= flag == "own";
+				event.Ignored |= flag == "ignored";
+				event.Host &= flag != "guest";
+				event.Mentioned &= flag != "plain";
+				if (flag == "away" || flag == "front") {
+					event.InFront = (flag == "front");
+				}
+			}
+			UI_Lobby_Alert(event);
 			return(false);
 		}
 	}

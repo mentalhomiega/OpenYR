@@ -609,6 +609,15 @@ void Main_Window_Take_Focus(void)
 }
 
 
+void Main_Window_Flash(bool on)
+{
+	if (_Window == nullptr || AutoTest_Active()) {
+		return;
+	}
+	SDL_FlashWindow(_Window, on ? SDL_FLASH_UNTIL_FOCUSED : SDL_FLASH_CANCEL);
+}
+
+
 void Main_Window_Set_Shown(bool shown)
 {
 	if (_Window == nullptr || AutoTest_Active()) {

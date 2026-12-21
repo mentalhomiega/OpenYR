@@ -7,100 +7,157 @@
  * See LICENSE.md for applicable additional terms and warranty disclaimers.
  ******************************************************************************/
 
-// The cues of the multiplayer lobbies: a player joins or leaves a room, a message arrives, and the game is about to start.
-// The player's Lobby sounds setting turns them on or off, and a mod's [Lobby] Sounds= forces it either way. Each cue plays a
-// sound of the game's list: the rules' PlayerJoined, PlayerLeft and IncomingMessage and GameForming by default, or the
-// sound a mod's [Lobby] SoundJoin=, SoundLeave=, SoundMessage= or SoundStart= names ("none" for silence).
+// The alerts of the multiplayer lobbies: a player joins or leaves a room, a message arrives, everyone is ready and the game is
+// about to start. Each plays a sound of the game's list and some flash the taskbar button (lobbyalerts.h decides which, from the
+// player's Lobby alerts setting). The sounds are the rules' PlayerJoined, PlayerLeft (GameClosed where the rules set none, as
+// the stock rules do), IncomingMessage and GameForming, or the sound a mod's [Lobby] SoundJoin=, SoundLeave=, SoundMessage= or
+// SoundStart= names ("none" for silence). A mod's [Lobby] Sounds= forces the sounds on or off.
 
 #pragma once
 
+#include "lobbyalerts.h"
+
 #include <algorithm>
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
 
-enum class UILobbyCue
+using UILobbyCue = LobbyAlert;
+
+/// One thing that happened in a lobby, and who it concerns.
+struct UILobbyEvent
 {
-	JOIN,
-	LEAVE,
-	MESSAGE,
-	START
+	UILobbyCue Cue = UILobbyCue::JOIN;
+	bool Own = false;
+	bool Ignored = false;
+	bool Host = false;
+	bool Mentioned = false;
+	// Set by the autotest cue step to treat the window as in front or behind; a run that hides its window has no real answer.
+	std::optional<bool> InFront;
 };
 
 
-/// Whether the cues play: the mod's [Lobby] Sounds= when it sets one, otherwise the player's Lobby sounds setting.
+/// Whether the sounds play: the mod's [Lobby] Sounds= when it sets one, otherwise whether the player's Lobby alerts is not Off.
 bool UI_Lobby_Sounds_In_Force(void);
 
-/// Whether a mod sets [Lobby] Sounds=, so the player's setting does not apply.
+/// Whether a mod sets [Lobby] Sounds=, so the player's setting does not decide the sounds.
 bool UI_Lobby_Sounds_Forced(void);
 
-/// What plays a cue. The game sets it to UI_Lobby_Cue_Play; a harness with no audio leaves it empty and cues do nothing.
-inline std::function<void(UILobbyCue)> & UI_Lobby_Cue_Handler(void)
+/// What raises an alert. The game sets it to UI_Lobby_Alert_Raise; a harness with no audio leaves it empty and alerts do nothing.
+inline std::function<void(UILobbyEvent const &)> & UI_Lobby_Alert_Handler(void)
 {
-	static std::function<void(UILobbyCue)> handler;
+	static std::function<void(UILobbyEvent const &)> handler;
 	return(handler);
 }
 
-/// Plays the cue's sound when the cues are on, and logs "AUTOTEST lobby cue <name> played" or "muted".
-void UI_Lobby_Cue_Play(UILobbyCue cue);
+/// Decides, plays the sound, flashes the button and logs "AUTOTEST lobby alert <name> sound=<0|1> flash=<0|1> front=<0|1>".
+void UI_Lobby_Alert_Raise(UILobbyEvent const & event);
 
-/// Calls for a cue; screens use this.
-inline void UI_Lobby_Cue(UILobbyCue cue)
+/// Raises an alert; screens use this.
+inline void UI_Lobby_Alert(UILobbyEvent const & event)
 {
-	if (UI_Lobby_Cue_Handler()) {
-		UI_Lobby_Cue_Handler()(cue);
+	if (UI_Lobby_Alert_Handler()) {
+		UI_Lobby_Alert_Handler()(event);
 	}
 }
 
-/// The name of a cue as the log and the mod keys say it: join, leave, message or start.
+/// Raises the alert of another player's action in the player's own room (the autotest steps use this).
+inline void UI_Lobby_Cue(UILobbyCue cue)
+{
+	UILobbyEvent event;
+	event.Cue = cue;
+	event.Host = true;
+	event.Mentioned = true;
+	UI_Lobby_Alert(event);
+}
+
+/// The name of a cue as the log and the mod keys say it: join, leave, message, start or ready.
 char const * UI_Lobby_Cue_Name(UILobbyCue cue);
 
 
-/// Watches what a lobby screen shows and finds the cues it calls for: a name that joined the players, a name that left, a
-/// chat line from someone else, and the game starting. The first call only takes note of what is there, so opening a room
-/// that already holds players is silent.
+struct UILobbyPlayer
+{
+	std::string Name;
+	bool Own = false;
+	bool Ignored = false;
+};
+
+
+/// What a lobby screen shows at one look.
+struct UILobbyScene
+{
+	std::vector<UILobbyPlayer> Players;
+	/// The newest chat line another player wrote and the player does not ignore; empty for none.
+	std::string LastSaid;
+	/// Whether that line names the player.
+	bool Mentioned = false;
+	/// Whether the game is about to start, and whether the player started it.
+	bool Starting = false;
+	bool StartedByPlayer = false;
+	bool Host = false;
+	/// Whether the player hosts and every other player is ready.
+	bool EveryoneReady = false;
+};
+
+
+/// Watches what a lobby screen shows and finds the events it calls for: a name that joined the players, a name that left, a
+/// chat line from someone else, everyone getting ready and the game starting. The first look only takes note of what is
+/// there, so opening a room that already holds players is silent.
 class UILobbyCuesClass
 {
 	public:
-		/// players: the names in the room. last_said: the newest chat line another player wrote (empty for none). starting:
-		/// whether the game is about to start. A changed last_said is a new message; comparing the line, not a count, keeps
-		/// the cue working once a long chat drops its oldest lines. Returns the cues to play, in the order join, leave,
-		/// message, start, one for each change.
-		std::vector<UILobbyCue> Changes(std::vector<std::string> const & players, std::string const & last_said, bool starting)
+		/// Returns the events, in the order join, leave, message, ready, start, one for each change. A changed LastSaid is a
+		/// new message; comparing the line, not a count, keeps the cue working once a long chat drops its oldest lines.
+		std::vector<UILobbyEvent> Changes(UILobbyScene const & scene)
 		{
-			std::vector<UILobbyCue> cues;
-			auto const held = [](std::vector<std::string> const & names, std::string const & name) {
-				return(std::find(names.begin(), names.end(), name) != names.end());
+			std::vector<UILobbyEvent> events;
+			auto const find = [](std::vector<UILobbyPlayer> const & list, std::string const & name) {
+				return(std::find_if(list.begin(), list.end(), [&](UILobbyPlayer const & p) { return(p.Name == name); }));
+			};
+			auto const add = [&](UILobbyCue cue, bool own, bool ignored, bool mentioned) {
+				UILobbyEvent event;
+				event.Cue = cue;
+				event.Own = own;
+				event.Ignored = ignored;
+				event.Host = scene.Host;
+				event.Mentioned = mentioned;
+				events.push_back(event);
 			};
 			if (Seen) {
-				for (std::string const & name : players) {
-					if (!held(Players, name)) {
-						cues.push_back(UILobbyCue::JOIN);
+				for (UILobbyPlayer const & player : scene.Players) {
+					if (find(Players, player.Name) == Players.end()) {
+						add(UILobbyCue::JOIN, player.Own, player.Ignored, false);
 					}
 				}
-				for (std::string const & name : Players) {
-					if (!held(players, name)) {
-						cues.push_back(UILobbyCue::LEAVE);
+				for (UILobbyPlayer const & player : Players) {
+					if (find(scene.Players, player.Name) == scene.Players.end()) {
+						add(UILobbyCue::LEAVE, player.Own, player.Ignored, false);
 					}
 				}
-				if (!last_said.empty() && last_said != LastSaid) {
-					cues.push_back(UILobbyCue::MESSAGE);
+				if (!scene.LastSaid.empty() && scene.LastSaid != LastSaid) {
+					add(UILobbyCue::MESSAGE, false, false, scene.Mentioned);
 				}
-				if (starting && !Started) {
-					cues.push_back(UILobbyCue::START);
+				if (scene.EveryoneReady && !Ready) {
+					add(UILobbyCue::READY, false, false, false);
+				}
+				if (scene.Starting && !Started) {
+					add(UILobbyCue::START, scene.StartedByPlayer, false, false);
 				}
 			}
 			Seen = true;
-			Players = players;
-			LastSaid = last_said;
-			Started = starting;
-			return(cues);
+			Players = scene.Players;
+			LastSaid = scene.LastSaid;
+			Ready = scene.EveryoneReady;
+			Started = scene.Starting;
+			return(events);
 		}
 
 	private:
 		bool Seen = false;
-		std::vector<std::string> Players;
+		std::vector<UILobbyPlayer> Players;
 		std::string LastSaid;
+		bool Ready = false;
 		bool Started = false;
 };

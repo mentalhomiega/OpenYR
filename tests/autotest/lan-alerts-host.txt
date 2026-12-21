@@ -1,0 +1,26 @@
+; The host half of a LAN game that checks the lobby alerts (lan-alerts-guest.txt). The host hosts a game named Hosty and waits. Its log
+; must show, in this order, "lobby alert join" (the guest arrived; sound=1, and flash=1 while the window is behind), "lobby alert message"
+; for the guest's line that names Hosty (flash=1), "lobby alert ready" (the guest accepted; sound=0, flash=1), and nothing for the host's own
+; line and own start. The host presses Go, which starts the match; both copies quit at once.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/lan-alerts-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST lobby|Exception"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1 (see above); the guest runs lan-alerts-guest.txt from a copy of the build folder (-BinDir).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Hosty
+ui wait 500
+ui click new
+ui waitfor color-pick 60
+ui wait 45000
+ui click say
+ui set say hello guest
+ui key return
+ui wait 1500
+ui text #chat
+ui wait 20000
+ui click go
+ui wait 8000
+ui quit

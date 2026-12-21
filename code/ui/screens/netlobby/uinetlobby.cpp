@@ -268,7 +268,6 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 				State.ForceOpen = Ask.Is_Open();
 				State.ForceText = Ask.Text();
 			} else {
-				UI_Lobby_Cue(UILobbyCue::START);
 				Choice = UI_NET_GO;
 				Result = UI_RESULT_ACCEPTED;
 			}
@@ -279,7 +278,6 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 			Forced = Ask.Names();
 			Ask.Close();
 			State.ForceOpen = false;
-			UI_Lobby_Cue(UILobbyCue::START);
 			Choice = UI_NET_GO;
 			Result = UI_RESULT_ACCEPTED;
 		}
@@ -391,21 +389,29 @@ void UINetLobbyPresenterClass::Refresh(void)
 
 	// A host who asked for it starts the match the moment everyone is ready, as a press of Go! does.
 	if (State.AutoStartDue && !Result.has_value() && State.CanGo && Service.Can_Start()) {
-		UI_Lobby_Cue(UILobbyCue::START);
 		Choice = UI_NET_GO;
 		Result = UI_RESULT_ACCEPTED;
 	}
 
 	// A room plays a cue as players come and go, messages arrive and the host starts the game.
 	if (State.Kind == UI_NET_LOBBY_HOST || State.Kind == UI_NET_LOBBY_GUEST) {
-		std::vector<std::string> names;
+		UILobbyScene scene;
+		size_t others = 0;
 		for (UINetPlayerRow const & row : State.Players) {
 			if (!row.Computer) {
-				names.push_back(row.Name);
+				bool const own = row.Own || row.Name == State.Handle;
+				scene.Players.push_back(UILobbyPlayer{row.Name, own, row.Ignored});
+				others += own ? 0 : 1;
 			}
 		}
-		for (UILobbyCue const cue : Cues.Changes(names, State.LastSaid, State.Starting)) {
-			UI_Lobby_Cue(cue);
+		scene.LastSaid = State.LastSaid;
+		scene.Mentioned = Lobby_Line_Names(State.LastSaid, State.Handle);
+		scene.Starting = State.Starting;
+		scene.Host = State.Kind == UI_NET_LOBBY_HOST;
+		scene.StartedByPlayer = scene.Host;
+		scene.EveryoneReady = scene.Host && others > 0 && State.NotReady.empty() && State.CanGo && !State.GoForces;
+		for (UILobbyEvent const & event : Cues.Changes(scene)) {
+			UI_Lobby_Alert(event);
 		}
 	}
 }

@@ -63,6 +63,10 @@ void Main_Window_Request_Repaint(void);
 // Does not bring the game in front of another program.
 void Main_Window_Take_Focus(void);
 
+// Flashes the window's taskbar button until the window gets the focus, or stops it. Never takes the focus; a run under the
+// autotest does nothing.
+void Main_Window_Flash(bool on);
+
 void Main_Window_Capture_Mouse(bool capture);
 bool Main_Window_Mouse_Captured(void);
 void Main_Window_Confine_Cursor(bool confine);

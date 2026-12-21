@@ -39,8 +39,8 @@ class UISoundServiceClass
 		// The playlist source: 0 stock and custom tracks, 1 stock only, 2 custom only.
 		virtual void Set_Custom_Music(int mode) = 0;
 		virtual void Set_Duck_Effects(bool on) = 0;
-		// The lobbies' cues (UILobbyCue). Screens that have no such switch keep the default.
-		virtual void Set_Lobby_Sounds(bool) {}
+		// The lobbies' alerts: 0 on, 1 sound only, 2 off (LobbyAlertMode). Screens that have no such choice keep the default.
+		virtual void Set_Lobby_Alerts(int) {}
 		// The tracks the music list offers now.
 		virtual std::vector<UISoundTrack> Tracks(void) = 0;
 		virtual void Play(int theme) = 0;
@@ -64,14 +64,14 @@ struct UISoundState
 	bool Shuffle = false;
 	bool Repeat = false;
 	bool DuckEffects = true;
-	bool LobbySounds = true;
+	int LobbyAlerts = 0;
 	// The mod's sound INI sets the switch, so the player's choice does not apply.
 	bool DuckEffectsLocked = false;
-	bool LobbySoundsLocked = false;
 	bool Enabled = false;
 	bool InGame = false;
 	int CustomMusic = 0;
 	std::vector<UISoundChoice> CustomMusics;
+	std::vector<UISoundChoice> LobbyAlertChoices;
 	std::vector<UISoundTrack> Tracks;
 	int Selected = -1;
 };

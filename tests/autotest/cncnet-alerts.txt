@@ -1,0 +1,28 @@
+; The lobby alerts in the CnCNet lobby chat and a hosted room, against the local IRC stand-in (never the live network). Tanya greets the
+; player in the lobby chat (a message alert, no flash: the line does not name the player). In the hosted room the guest bot joins (a join
+; alert for the host; flash=1 while the window is behind) and says one line (a message alert). Start the stand-in first (the build id is the
+; "[CnCNet] Room build id" line of the game's debug log):
+;   python -I scripts/cncnet_irc_standin.py --port 16690 --bots 3 --game-version 9.3.5 --openyr-build "<build id>" --room-password test --guest-chat "hello from the guest"
+; then run with -Menus and -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16690".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/cncnet-alerts.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16690" -Filter "AUTOTEST lobby|Room build id|Exception"
+; Manual: needs the local CnCNet stand-in started by hand (see above).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 34000
+ui text #chat
+ui set password test
+ui wait 500
+ui press Host game
+ui wait 24000
+ui text #chat
+ui count #players .item
+ui press Close room
+ui wait 2000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

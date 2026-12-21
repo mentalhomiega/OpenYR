@@ -84,10 +84,10 @@ void UISoundPresenterClass::Execute(UIIntent const & intent)
 			Service.Set_Duck_Effects(State.DuckEffects);
 		}
 
-	} else if (intent.Name == "lobbysounds") {
-		if (!State.LobbySoundsLocked) {
-			State.LobbySounds = (intent.Value != 0);
-			Service.Set_Lobby_Sounds(State.LobbySounds);
+	} else if (intent.Name == "lobbyalerts") {
+		if (intent.Value >= 0 && intent.Value < 3) {
+			State.LobbyAlerts = intent.Value;
+			Service.Set_Lobby_Alerts(State.LobbyAlerts);
 		}
 
 	} else if (intent.Name == "custommusic") {
@@ -132,9 +132,7 @@ void UISoundPresenterClass::Execute(UIIntent const & intent)
 		if (!State.DuckEffects) {
 			Execute(UIIntent{ "duckeffects", 1, "" });
 		}
-		if (!State.LobbySounds) {
-			Execute(UIIntent{ "lobbysounds", 1, "" });
-		}
+		Execute(UIIntent{ "lobbyalerts", 0, "" });
 
 	} else if (intent.Name == "cancel") {
 		// Cancel puts back the levels and switches the screen opened with.
@@ -153,8 +151,8 @@ void UISoundPresenterClass::Execute(UIIntent const & intent)
 		if (State.DuckEffects != Start.DuckEffects) {
 			Service.Set_Duck_Effects(Start.DuckEffects);
 		}
-		if (State.LobbySounds != Start.LobbySounds) {
-			Service.Set_Lobby_Sounds(Start.LobbySounds);
+		if (State.LobbyAlerts != Start.LobbyAlerts) {
+			Service.Set_Lobby_Alerts(Start.LobbyAlerts);
 		}
 		Result = UI_RESULT_CANCELLED;
 	}
@@ -219,7 +217,7 @@ class UISoundViewClass : public UIRmlViewClass
 		virtual void Sync(void) override
 		{
 			Dirty({"score", "sound", "voice", "unit", "movie", "shuffle", "repeat", "custommusic", "tracks",
-				"selected", "duckeffects", "lobbysounds"});
+				"selected", "duckeffects", "lobbyalerts"});
 		}
 
 	protected:
@@ -252,8 +250,8 @@ class UISoundViewClass : public UIRmlViewClass
 				&& model.Bind("repeat", &state.Repeat)
 				&& model.Bind("duckeffects", &state.DuckEffects)
 				&& model.Bind("duckeffectslocked", &state.DuckEffectsLocked)
-				&& model.Bind("lobbysounds", &state.LobbySounds)
-				&& model.Bind("lobbysoundslocked", &state.LobbySoundsLocked)
+				&& model.Bind("lobbyalerts", &state.LobbyAlerts)
+				&& model.Bind("lobbyalertchoices", &state.LobbyAlertChoices)
 				&& model.Bind("enabled", &state.Enabled)
 				&& model.Bind("ingame", &state.InGame)
 				&& model.Bind("tracks", &state.Tracks)

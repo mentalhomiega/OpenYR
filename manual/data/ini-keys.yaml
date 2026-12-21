@@ -36464,6 +36464,24 @@ Lobber:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+LobbyAlerts:
+  key: LobbyAlerts
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Audio
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: 'On'
+      declared_in: OptionsClass
+      member: null
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
 LobbySounds:
   key: LobbySounds
   scopes:
@@ -36478,8 +36496,8 @@ LobbySounds:
     _provenance:
       default_candidate: 'yes'
       declared_in: OptionsClass
-      member: LobbySounds
-      source: code/optionsettings.cpp
+      member: null
+      source: code/options.cpp
       guard: null
     level: OptionsClass
 LocalSize:

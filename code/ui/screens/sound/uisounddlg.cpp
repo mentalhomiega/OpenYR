@@ -9,6 +9,8 @@
 
 #include "always.h"
 
+#include <algorithm>
+
 #include "_ui.h"
 #include "audio/audioengine.h"
 #include "globals.h"
@@ -77,9 +79,9 @@ class UISoundEngineServiceClass : public UISoundServiceClass
 			Apply_Sound_Mix();
 		}
 
-		virtual void Set_Lobby_Sounds(bool on) override
+		virtual void Set_Lobby_Alerts(int mode) override
 		{
-			Options.LobbySounds = on;
+			Options.LobbyAlerts = mode;
 		}
 
 		virtual std::vector<UISoundTrack> Tracks(void) override
@@ -142,8 +144,8 @@ void UI_Sound_State(UISoundState & state)
 	state.CustomMusic = (int)Options.CustomMusic;
 	state.DuckEffects = Speech_Duck_In_Force();
 	state.DuckEffectsLocked = Speech_Duck_Forced();
-	state.LobbySounds = UI_Lobby_Sounds_In_Force();
-	state.LobbySoundsLocked = UI_Lobby_Sounds_Forced();
+	state.LobbyAlerts = std::clamp(Options.LobbyAlerts, 0, 2);
+	state.LobbyAlertChoices = { { "On" }, { "Sound Only" }, { "Off" } };
 	state.CustomMusics = { { "All tracks" }, { "Stock tracks" }, { "Custom tracks" } };
 	state.Enabled = AudioEngine.Is_Available();
 	state.InGame = GameActive;

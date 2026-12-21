@@ -79,6 +79,7 @@ static void Set_Game_Focus(bool focused)
 		DebugString("Focus lost\n");
 	} else {
 		Focus_Restore();
+		Main_Window_Flash(false);
 		DebugString("Focus gained\n");
 	}
 }

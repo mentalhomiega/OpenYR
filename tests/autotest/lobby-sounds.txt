@@ -1,27 +1,55 @@
-; The lobby sound cues and their setting. The Sound page's Lobby sounds switch is on by default: each cue (join, leave, message,
-; start) logs "AUTOTEST lobby cue <name> played". With the switch off the cues log "muted"; the switch's value is saved as
-; [Audio] LobbySounds. The cue step plays the same cue a room plays on the change.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent75 -Script src-agent75/tests/autotest/lobby-sounds.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST|Exception"
+; The lobby alerts and their setting. The Sound page's Lobby Alerts choice is On by default: each event (join, leave, message, start,
+; ready) logs "AUTOTEST lobby alert <name> sound=<0|1> flash=<0|1>". A window in front is never flashed, a message flashes only when it
+; names the player, own and ignored events earn nothing, a second sound of one kind within 500 ms is dropped, and Sound Only and Off
+; drop the flash and the sounds in turn. The choice is saved as [Audio] LobbyAlerts. The cue step raises the alert a room raises on the change.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/lobby-sounds.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 120 -Filter "AUTOTEST|Exception"
 ui waitfor backdrop
-ui cue join
-ui cue leave
-ui cue message
-ui cue start
+ui cue join front
+ui wait 700
+ui cue join own away
+ui cue join ignored away
+ui cue join away
+ui wait 700
+ui cue join guest away
+ui wait 700
+ui cue leave away
+ui wait 700
+ui cue message away
+ui wait 700
+ui cue message plain away
+ui wait 700
+ui cue ready away
+ui wait 700
+ui cue ready guest away
+ui wait 700
+ui cue start away
+ui wait 100
+ui cue start away
+ui wait 700
+ui cue start own away
 ui waitbutton Options 60
 ui press Options
 ui wait 1500
 ui click tab-audio
-ui waitfor lobbysounds 60
+ui waitfor lobbyalerts 60
 ui wait 1000
-ui checked lobbysounds
-ui setting LobbySounds
-ui click lobbysounds
+ui value lobbyalerts
+ui setting LobbyAlerts
+ui shot lobby-alerts-1080
+ui set lobbyalerts 1
 ui wait 500
-ui checked lobbysounds
-ui cue join
-ui cue message
-ui click lobbysounds
+ui setting LobbyAlerts
+ui cue join away
+ui wait 700
+ui cue start away
+ui wait 700
+ui set lobbyalerts 2
 ui wait 500
-ui checked lobbysounds
-ui cue leave
+ui setting LobbyAlerts
+ui cue join away
+ui wait 700
+ui cue message away
+ui set lobbyalerts 0
+ui wait 500
+ui setting LobbyAlerts
 ui quit

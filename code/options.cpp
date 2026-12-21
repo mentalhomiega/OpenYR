@@ -59,6 +59,7 @@
 #include "always.h"
 
 #include "autosave.h"
+#include "lobbyalerts.h"
 #include "options.h"
 #include "perfstat.h"
 
@@ -733,6 +734,10 @@ void OptionsClass::Load_Settings(void)
 	RenderFrameRate = std::clamp(ConfigINI.Get_Int("Video", "RenderFrameRate", RenderFrameRate), -1, 1000);
 	FrameRateLimit = ConfigINI.Get_Int("Video", "FrameRateLimit", FrameRateLimit);
 	Settings_Load(Option_Settings(), ConfigINI, *this);
+	// Beta 37 saved a Lobby sounds switch; off there means no alerts now.
+	if (!ConfigINI.Is_Present("Audio", "LobbyAlerts") && !ConfigINI.Get_Bool("Audio", "LobbySounds", true)) {
+		LobbyAlerts = (int)LobbyAlertMode::OFF;
+	}
 	Hud_Settings_Load(ConfigINI, HudElements);
 
 	char highlightsname[16];
