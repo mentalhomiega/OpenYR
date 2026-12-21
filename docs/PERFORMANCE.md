@@ -576,7 +576,7 @@ the count after the first draw of ALL01UMD at 1920x1080 (2,521) and 30 frames on
 
 ## Voxel images
 
-A voxel image is rendered once, kept run-length encoded in `VoxelStaticBuffer` (8,000,000 bytes) and
+A voxel image is rendered once, kept run-length encoded in `VoxelStaticBuffer` (32,000,000 bytes) and
 blitted from there on every later draw. A vehicle's hull is keyed by its facing, ramp and frame. In gamemd
 its turret and barrel use the same kind of cache (`UnitClass::DrawAsVXL`, 0x73B470, through
 `TechnoClass::Draw_Voxel`, 0x706640, with `VoxelTurretWeaponCache` and `VoxelTurretBarrelCache`).
@@ -1758,6 +1758,109 @@ when the game keeps its pace:
 
 The frame that takes the order still has one long logic step, 11 to 24 ms in these runs, for the routes of 390
 units; it is the same before and after.
+
+## The draw side of the slow missions, December 2026
+
+The second round of 21 December took the draw side of the missions the sweep found slowest. The view is the
+furthest a player reaches, 3840x2160, with `GpuRender=yes` and `GpuVoxels=no`. Another game ran on the machine
+during every run, so the rates are lower than on a quiet machine and we report only differences that held in each
+pair of runs. The sweep script zooms out at frame 1200 and reports to frame 3200.
+
+### Cloak ripple blends
+
+A vehicle of another house is drawn with one of twelve ripple blends in the last quarter of cloaking or
+decloaking. Those blends had no description for the GPU, so each pass with one fell back to the software
+(`blit not described`) and the tile-layer copy ran for 30 passes after it. The earlier sweep logged 2,527 such
+passes: 609 in ERAGE, 388 in EHEAD, 341 in SHAND, 212 in EFOCUS, 205 in ETACI and 98 in ARELE. In those windows
+the draw took 11 to 14 ms where it otherwise takes about 2.
+
+The blends are now described as the plain depth-tested blends, whose picture they draw
+([GPU_MAP.md](GPU_MAP.md)). The six missions above logged no software pass in a sweep each.
+`tests/autotest/gpu-cloak-blits.txt` and `gpu-cloak-passes.txt` hold the scene.
+
+| Sweep, frames 1200 to 3200 | Before | After |
+|---|---|---|
+| EHEAD, pictures a second | 153 | 223 |
+| ERAGE, pictures a second | 207 | 278 |
+
+Each figure is one run, the "before" from the earlier sweep.
+
+### A full atlas
+
+The atlas of shape and vehicle pictures holds 8 MB. EHEAD adds 700 to 1,000 pictures, 7.6 MB, every 50 frames,
+all of them different, so the atlas fills and is emptied about that often. In the pass that filled it every
+picture was copied into the pass's arena, the ones the atlas held too. On Soviet 23 (SFATAL) at the hardest
+difficulty, at the 7120x4005 view that only Debug mode reaches, that copy passed the limit of a pass and the
+software drew the frame (`arena size`). At 3840x2160 the same 4,500 frames had no such pass before or after.
+
+A pass that fills the atlas now copies only the pictures the atlas does not hold.
+`tests/autotest/gpu-atlas-full.txt` fills a small atlas: 109 of 152 image blits still read from it, where 27 did.
+
+| SFATAL, hardest, one run each | Before | After |
+|---|---|---|
+| Debug-mode view, pictures a second at frame 2000 / 3000 / 4000 | 25.4 / 28.5 / 25.5 | 49.8 / 56.5 / 60.7 |
+| Debug-mode view, software passes in 600 | 21 to 29 | 0, once 1 |
+
+### Buildings and terrain objects of the redrawn areas
+
+The tile layer redraws the buildings and terrain objects of each dirty area, and for each area it walked the
+whole ground layer twice. EGODSEND has three `GAGAP` and five `NASAM` buildings in view whose pictures change
+every frame, eight areas a frame.
+
+`Tactical::Render_Buildings` and `Render_Terrain` now collect the ground objects near the areas once and test
+each area against those. Two runs each, alternated:
+
+| EGODSEND sweep | Before | After |
+|---|---|---|
+| `draw.terrain`, average | 1.61 / 1.60 ms | 1.02 / 1.18 ms |
+| `draw.total`, average | 3.59 / 3.56 ms | 2.98 / 3.26 ms |
+| Pictures a second | 162 / 164 | 183 / 166 |
+
+On SFATAL `draw.terrain` went from 0.95 / 0.92 to 0.79 / 0.86 ms.
+
+### Highlight mask rows of a whole redraw
+
+A redraw of the whole tile layer writes the highlight mask of every shape it draws, and a shape without a
+highlight writes zeros. `Apply_Mask_Shape` was 22 to 24% of the draw samples of such a redraw. It now skips a row
+that holds no value, since zeros change nothing there; it is 6% of the samples, and the redraws of a script that
+changes the zoom every six frames on ETOTAL took 665 and 687 samples where they took 829.
+
+### The voxel picture buffer
+
+SFATAL rendered about 800 voxel bodies a second at this view: 344 for pictures the cache did not hold and 383 for
+types with `DisableVoxelCache=yes`. The buffer of 8 MB filled every 800 frames, each time dropping 2,000 to 2,400
+body pictures, about 600 shadows and 400 to 700 turreted vehicle pictures.
+
+The buffer is now 32 MB. Two runs each, alternated; the second run after the change shared the machine with a
+heavier load, as its logic time shows:
+
+| SFATAL sweep | Before | After |
+|---|---|---|
+| `voxel miss` a second | 344 / 316 | 54 / 31 |
+| `draw.voxels`, average | 1.16 / 1.23 ms | 0.38 / 0.55 ms |
+| `draw.total`, average | 4.29 / 4.54 ms | 3.55 / 5.36 ms |
+| `logic`, average | 3.50 / 3.83 ms | 3.24 / 6.05 ms |
+| Pictures a second | 121 / 111 | 137 / 87 |
+
+### The single slow draw frames
+
+A draw of 50 to 130 ms is a redraw of the whole tile layer. Of 72 in the earlier sweep, 57 were the zoom change
+of the script itself. We found these causes of the others:
+
+- A scripted camera move with `ScriptedCameraZoom=yes` sets the view to 1600x900 and back, in 13 missions.
+- The shroud growing back, once a minute, in missions with `ShroudGrow=yes` (SARCHE at frames 1800 and 2700,
+  124 ms). `DisplayClass::Encroach_Shadow` asks for the whole view because `Shroud_Cell` does not flag the cell it
+  shrouds.
+- A step of the ambient light that brightens the kept layer by more than the fade allows (AINSOMNIA).
+
+### Open after this round
+
+- The types with `DisableVoxelCache=yes` are still rendered about 400 times a second on SFATAL; a body that turns
+  never repeats its inputs.
+- The atlas on EHEAD is emptied every 50 frames. Keeping the pictures used last would save the copies of the next
+  pass. A larger atlas needs the picture offsets as integers in the shader.
+- The shroud growing back could register only the cells it shrouds, with their shroud refreshed.
+- `Draw_Tile` is the largest part of a whole redraw, 25% of its samples.
 
 ## Build variants
 
