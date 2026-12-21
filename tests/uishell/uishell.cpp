@@ -3023,6 +3023,7 @@ void Test_Sound_Screen(Rml::Context & context, CountingSystemInterfaceClass & sy
 		state.Tracks.push_back({ "03 - Third [4:05]", 9 });
 		state.Selected = 1;
 		state.CustomMusics = { { "All tracks" }, { "Stock tracks" }, { "Custom tracks" } };
+		state.LobbyAlertChoices = { { "On" }, { "Sound Only" }, { "Off" } };
 
 		UISoundPresenterClass presenter(service, state);
 		std::unique_ptr<UIViewClass> view = UI_Sound_View(presenter);
@@ -3049,7 +3050,7 @@ void Test_Sound_Screen(Rml::Context & context, CountingSystemInterfaceClass & sy
 
 		Rml::ElementList selects;
 		document->GetElementsByTagName(selects, "select");
-		Check(selects.size() == 1 && selects[0]->GetId() == "custommusic", "the sound screen has the custom music choice");
+		Check(selects.size() == 2 && selects[0]->GetId() == "custommusic" && selects[1]->GetId() == "lobbyalerts", "the sound screen has the custom music and lobby alerts choices");
 
 		Rml::Element * score = document->GetElementById("score");
 		Check(score != nullptr && score->GetAttribute<int>("value", -1) == 7, "the music slider starts at the music level");
