@@ -272,13 +272,13 @@ Build time is counted in game frames. It is computed in this order and truncated
 
 The result sets the pace of the build, not its exact length. Divided by 54 and truncated, it gives the number of frames between production steps, kept between 1 and 255. The object takes 54 of those steps.
 
-With every multiplier at 1, a unit costing 1000 credits gives 900 frames. Dividing by 54 gives 16 frames per step after truncation, so the unit finishes in 864 frames. At 15 frames a second that is 57.6 seconds, not the full minute its price suggests.
+With every multiplier at 1, including `BuildSpeed` (the stock rules set `.7`), a unit costing 1000 credits gives 900 frames. Dividing by 54 gives 16 frames per step after truncation, so the unit finishes in 864 frames. At 15 frames a second that is 57.6 seconds, not the full minute its price suggests.
 
 The 1-to-255 range on the step sets the shortest build at 54 frames (3.6 seconds) and the longest at 13,770 frames (about 15.3 minutes). With every multiplier at 1, every object costing under 120 credits takes the minimum, and every object costing 15,300 credits or more takes the maximum.
 
 ### More than one factory
 
-Extra factories of a category can shorten its build times, depending on [`MultipleFactory`](/keys/multiplefactory/). The house counts its structures whose `Factory=` names the product's category, including ones switched off or still in buildup. The build time is multiplied by `MultipleFactory` once for each factory past the first, or by the product type's [`BuildTime.MultipleFactory`](/keys/buildtime.multiplefactory/) when it sets one and truncated after each multiplication. [`MultipleFactoryCap`](/keys/multiplefactorycap/) limits how many factories count; at `0` every factory counts.
+Extra factories of a category can shorten its build times, depending on [`MultipleFactory`](/keys/multiplefactory/). The house counts its structures whose `Factory=` names the product's category, including ones switched off or still in buildup. For vehicles, naval factories count toward ships only and the others toward land vehicles only. The build time is multiplied by `MultipleFactory` once for each factory past the first, or by the product type's [`BuildTime.MultipleFactory`](/keys/buildtime.multiplefactory/) when it sets one and truncated after each multiplication. [`MultipleFactoryCap`](/keys/multiplefactorycap/) limits how many factories count; at `0` every factory counts.
 
 | Factories | Multiplier at `MultipleFactory=0.8` | With `MultipleFactoryCap=3` as well |
 | ---: | --- | --- |
@@ -287,7 +287,7 @@ Extra factories of a category can shorten its build times, depending on [`Multip
 | 3 | 0.64 | 0.64 |
 | 4 | 0.512 | 0.64 |
 
-A value of `1` changes nothing, and a value above `1` makes each extra factory lengthen build times. A value of `0` or below skips the adjustment, as the stock rules do.
+A value of `1` changes nothing, and a value above `1` makes each extra factory lengthen build times. A value of `0` or below skips the adjustment. The stock rules set `0.8`.
 
 ### Power
 
