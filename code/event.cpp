@@ -60,6 +60,7 @@
 #include "aircraft.h"
 #include "factory.h"
 #include "foot.h"
+#include "gamedlg.h"
 #include "goptions.h"
 #include "house.h"
 #include "language/language.h"
@@ -1502,7 +1503,8 @@ void EventClass::Execute(void)
 			if (house != PlayerPtr && house != NULL) {
 				str = Fetch_String(TXT_PLAYER_CHANGED_SPEED);
 				if (str != NULL && strlen(str) != 0) {
-					sprintf(msg, str, Session.Shown_Name(house).c_str());
+					snprintf(msg, sizeof(msg), str, Session.Shown_Name(house).c_str(),
+						Fetch_String(GameSpeedNames[OptionsClass::Slider_From_Speed(Options.GameSpeed)]));
 					Add_House_Notice(house, msg);
 				}
 			}

@@ -1,0 +1,4 @@
+; Side B for scripts/run_netsync.ps1 on XMP29U2.MAP. Side A runs speed-notice-side-a.txt.
+; Shows the two messages about side A's game speed changes: "Fast" after the first and "Slower" after the second.
+1 log netsync side B: waits for side A's game speed changes
+500 command ScreenCapture

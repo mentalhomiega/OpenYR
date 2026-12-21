@@ -1,0 +1,6 @@
+; Side A for scripts/run_netsync.ps1 on XMP29U2.MAP. Changes the game speed twice for both players.
+; Side B runs speed-notice-side-b.txt and shows the message for each change, which names the new speed.
+; Run: scripts/run_netsync.ps1 -Build agent125 -Map XMP29U2.MAP -ScriptA tests/netsync/speed-notice-side-a.txt -ScriptB tests/netsync/speed-notice-side-b.txt -Seconds 60
+1 log netsync side A: sets the game speed to 2, then to 5
+200 speedorder 2
+400 speedorder 5

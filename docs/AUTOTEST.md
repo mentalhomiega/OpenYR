@@ -122,6 +122,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `showfps <0\|1>` | Sets the `ShowFPS` option |
 | `fpslayout` | Logs `AUTOTEST fpslayout counts <row> messages <row> overlap <0\|1>`: the row where the `ShowFPS` counts start, the row below the message list (0 when it is empty), and whether the counts start above that row. `tests/autotest/fps-counter-messages.txt` expects overlap 0 |
 | `gamespeed <0-6>` | Sets the game speed option, as the game controls slider does. The pacer and the animation delay tables read it |
+| `speedorder <0-6>` | Sends that game speed to every player, as the in-game options do in a network game, where the other players see a message naming it |
 | `classicspeeds <0\|1>` | Sets the `ClassicGameSpeeds` option, which picks gamemd's solo frame lengths in place of the multiplayer table. `pace` logs the table it used |
 | `pace` | Logs `AUTOTEST pace speed <n> <skirmish\|campaign\|network> target <ms> ms <fps> fps`: the frame length the pacer aims at now. It reads the target, not the clock, so the log is the same on every machine |
 | `paceprobe <start\|report> [name]` | `start` begins counting game frame intervals. `report` logs `AUTOTEST paceprobe <name> short frames <n>`, the frames that ended more than 3 ms before the target length (0 when the pacer never makes up for a slow frame), and `AUTOTEST paceprobe-times` with the mean and longest interval, which depend on the machine |

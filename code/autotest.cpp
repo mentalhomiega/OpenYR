@@ -10840,6 +10840,13 @@ static void Gamespeed_Step(StepType const & step)
 }
 
 
+// speedorder <0-6>: sends the game speed to every player, as the in-game options do in a network game.
+static void Speedorder_Step(StepType const & step)
+{
+	OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::GAMESPEED, NetSemantic::Clamp_Game_Speed(step.Argument_Int())));
+}
+
+
 // missiontext <text>: shows the text in the message list for ten seconds, as a mission's text action does.
 static void Missiontext_Step(StepType const & step)
 {
@@ -12012,6 +12019,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"perfoverlay", Perfoverlay_Step},
 		{"perfwindow", Perfwindow_Step},
 		{"gamespeed", Gamespeed_Step},
+		{"speedorder", Speedorder_Step},
 		{"missiontext", Missiontext_Step},
 		{"glyphs", Glyphs_Step},
 		{"showfps", Showfps_Step},

@@ -922,7 +922,7 @@ BEGIN
     TXT_WOL_LOGGING_OUT     "Logging off Westwood Online"
     TXT_PLAYER_CHANGED_LATENCY 
                             "Player %s has changed the connection speed setting."
-    TXT_PLAYER_CHANGED_SPEED "Player %s has changed the game speed setting."
+    TXT_PLAYER_CHANGED_SPEED "%s set the game speed to %s."
     TXT_WORST_CONNECTION    "Bad"
     TXT_POOR_CONNECTION     "Poor"
     TXT_GOOD_CONNECTION     "Normal"
