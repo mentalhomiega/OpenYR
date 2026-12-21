@@ -35,6 +35,8 @@ related:
     id: TACTION_DEACTIVATE_FIRESTORM
 ---
 
+Yuri's Revenge ships neither barrier, so a mod provides them. The example values and the shipped settings this page mentions are Tiberian Sun's.
+
 Both barriers make a line of cells lethal. When a barrier goes live, it destroys every vehicle, aircraft and infantryman standing in its cells. Afterwards it turns back or destroys whatever tries to cross.
 
 The two differ in what switches them on. Each laser fence run is switched by the two posts at its ends, so one base can have some runs live and others **slack** at the same time. A slack run's segments stay on the map but stop nothing. A house's firestorm wall sections are all switched together by one superweapon. For a house a human is playing, keeping the wall up spends that weapon's charge.

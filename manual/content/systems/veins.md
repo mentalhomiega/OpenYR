@@ -37,6 +37,8 @@ related:
     id: tiberium
 ---
 
+Yuri's Revenge places no veins and has no weed eater. The system comes from Tiberian Sun, a mod can use it, and the shipped settings this page mentions are Tiberian Sun's.
+
 ## Veinhole monsters
 
 A veinhole monster sits in one cell and grows a field of veins around itself. It belongs to no house and is neither a building nor a vehicle. Every monster uses the TerrainType named by [`VeinholeTypeClass`](/keys/veinholetypeclass/) in `[General]`, so that type's [`Strength`](/keys/strength/), [`Armor`](/keys/armor/) and [`Immune`](/keys/immune/) settings apply to all of them. The monster is drawn from the current theater's `VEINHOLE` shape file, such as `VEINHOLE.TEM`, not from the type's `Image`.
