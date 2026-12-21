@@ -29,15 +29,15 @@ A `.VQA` file holds vector-quantized video and, optionally, a sound track, store
 
 ## Registering a movie
 
-Settings that name a movie, such as a scenario's [`Intro`](/keys/intro/) or a campaign's [`FinalMovie`](/keys/finalmovie/), accept only names registered in the `[Movies]` section of `ART.INI` or `ARTFS.INI`. Each value is one movie name without its extension. The game adds `.VQA` when it plays the movie.
+Settings that name a movie, such as a scenario's [`Intro`](/keys/intro/) or a campaign's [`FinalMovie`](/keys/finalmovie/), accept only names registered in the `[Movies]` section of `ARTMD.INI`, or of the expansion art file when a deployment names one. Each value is one movie name without its extension. The game adds `.VQA` when it plays the movie.
 
-```ini title="art.ini"
+```ini title="artmd.ini"
 [Movies]
 00=INTRO
 01=GDI_M02
 ```
 
-The game registers the entries of `ART.INI` first, then those of `ARTFS.INI` if that file exists, each in the order the file lists them. Only the values count, so any keys will do as long as they differ within a file. When two entries in one file share a key, only the later one is registered, at the later entry's place in the order. [`OPENTS.INI`](/formats/opents-ini/#the-files-it-reads) can name other files in place of these two.
+The game registers the entries of `ARTMD.INI` first, then those of the expansion art file if it exists, then any names Red Alert 2's `ART.INI` lists that neither of them does, each in the order the file lists them. Only the values count, so any keys will do as long as they differ within a file. When two entries in one file share a key, only the later one is registered, at the later entry's place in the order. [`OPENTS.INI`](/formats/opents-ini/#the-files-it-reads) can name other files in place of these.
 
 - An empty value registers nothing.
 - A name that is already registered, compared ignoring case, is skipped.
