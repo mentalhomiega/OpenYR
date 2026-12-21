@@ -2906,7 +2906,8 @@ int ObjectClass::Sort_Y(void) const
 	assert(this != NULL);
 
 	// The isometric screen row follows X + Y, so that is the depth order (gamemd GetYSort).
-	return(Render_Coord().X + Render_Coord().Y);
+	Coord const coord = Render_Coord();
+	return(coord.X + coord.Y);
 }
 
 

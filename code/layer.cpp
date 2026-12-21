@@ -126,9 +126,10 @@ int LayerClass::Sorted_Add(ObjectClass const * const object)
 	/*
 	**	There is room for the new object now. Add it to the right sorted position.
 	*/
+	int const sort_y = object->Sort_Y();
 	int index;
 	for (index = 0; index < ActiveCount; index++) {
-		if ((*(*this)[index]) > (*object)) {
+		if ((*this)[index]->Sort_Y() > sort_y) {
 			break;
 		}
 	}
