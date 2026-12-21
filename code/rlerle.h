@@ -1591,12 +1591,7 @@ class RLEBlitTransLucent50AlphaZReadWarp : public RLEBlitter
 		}
 
 		// The blit routines pass no warp offset, so the picture is the plain depth-tested blend's.
-		virtual bool Describe(BlitDesc & desc) const override
-		{
-			if constexpr (sizeof(T) != sizeof(unsigned short)) return(false);
-			desc = BlitDesc{BlitDesc::LUCENT50, true, (unsigned short const *)TranslateTable, AlphaLightingRemap, (unsigned short)Mask};
-			return(true);
-		}
+		virtual bool Describe(BlitDesc & desc) const override {return(Describe_Depth_Blend(desc, BlitDesc::LUCENT50, TranslateTable, AlphaLightingRemap, Mask));}
 
 	private:
 		T const * TranslateTable;
@@ -1788,12 +1783,7 @@ class RLEBlitTransLucent50ZReadWarp : public RLEBlitter
 		}
 
 		// The blit routines pass no warp offset, so the picture is the plain depth-tested blend's.
-		virtual bool Describe(BlitDesc & desc) const override
-		{
-			if constexpr (sizeof(T) != sizeof(unsigned short)) return(false);
-			desc = BlitDesc{BlitDesc::LUCENT50, true, (unsigned short const *)TranslateTable, NULL, (unsigned short)Mask};
-			return(true);
-		}
+		virtual bool Describe(BlitDesc & desc) const override {return(Describe_Depth_Blend(desc, BlitDesc::LUCENT50, TranslateTable, NULL, Mask));}
 
 	private:
 		T const * TranslateTable;
@@ -2121,12 +2111,7 @@ class RLEBlitTransLucent25AlphaZReadWarp : public RLEBlitter
 		}
 
 		// The blit routines pass no warp offset, so the picture is the plain depth-tested blend's.
-		virtual bool Describe(BlitDesc & desc) const override
-		{
-			if constexpr (sizeof(T) != sizeof(unsigned short)) return(false);
-			desc = BlitDesc{BlitDesc::LUCENT25, true, (unsigned short const *)TranslateTable, AlphaLightingRemap, (unsigned short)Mask};
-			return(true);
-		}
+		virtual bool Describe(BlitDesc & desc) const override {return(Describe_Depth_Blend(desc, BlitDesc::LUCENT25, TranslateTable, AlphaLightingRemap, Mask));}
 
 	private:
 		T const * TranslateTable;
@@ -2320,12 +2305,7 @@ class RLEBlitTransLucent25ZReadWarp : public RLEBlitter
 		}
 
 		// The blit routines pass no warp offset, so the picture is the plain depth-tested blend's.
-		virtual bool Describe(BlitDesc & desc) const override
-		{
-			if constexpr (sizeof(T) != sizeof(unsigned short)) return(false);
-			desc = BlitDesc{BlitDesc::LUCENT25, true, (unsigned short const *)TranslateTable, NULL, (unsigned short)Mask};
-			return(true);
-		}
+		virtual bool Describe(BlitDesc & desc) const override {return(Describe_Depth_Blend(desc, BlitDesc::LUCENT25, TranslateTable, NULL, Mask));}
 
 	private:
 		T const * TranslateTable;
@@ -2598,12 +2578,7 @@ class RLEBlitTransLucent75AlphaZReadWarp : public RLEBlitter
 		}
 
 		// The blit routines pass no warp offset, so the picture is the plain depth-tested blend's.
-		virtual bool Describe(BlitDesc & desc) const override
-		{
-			if constexpr (sizeof(T) != sizeof(unsigned short)) return(false);
-			desc = BlitDesc{BlitDesc::LUCENT75, true, (unsigned short const *)TranslateTable, AlphaLightingRemap, (unsigned short)Mask};
-			return(true);
-		}
+		virtual bool Describe(BlitDesc & desc) const override {return(Describe_Depth_Blend(desc, BlitDesc::LUCENT75, TranslateTable, AlphaLightingRemap, Mask));}
 
 	private:
 		T const * TranslateTable;
@@ -2799,12 +2774,7 @@ class RLEBlitTransLucent75ZReadWarp : public RLEBlitter
 		}
 
 		// The blit routines pass no warp offset, so the picture is the plain depth-tested blend's.
-		virtual bool Describe(BlitDesc & desc) const override
-		{
-			if constexpr (sizeof(T) != sizeof(unsigned short)) return(false);
-			desc = BlitDesc{BlitDesc::LUCENT75, true, (unsigned short const *)TranslateTable, NULL, (unsigned short)Mask};
-			return(true);
-		}
+		virtual bool Describe(BlitDesc & desc) const override {return(Describe_Depth_Blend(desc, BlitDesc::LUCENT75, TranslateTable, NULL, Mask));}
 
 	private:
 		T const * TranslateTable;

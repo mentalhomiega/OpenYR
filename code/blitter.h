@@ -51,6 +51,16 @@ struct BlitDesc {
 };
 
 
+// Describes a depth-tested blend of a 16-bit blitter; false for any other pixel size.
+template <class Pixel, class Mask>
+bool Describe_Depth_Blend(BlitDesc & desc, BlitDesc::KindType kind, Pixel const * translator, AlphaLightingRemapClass * remap, Mask mask)
+{
+	if constexpr (sizeof(Pixel) != sizeof(unsigned short)) return(false);
+	desc = BlitDesc{kind, true, (unsigned short const *)translator, remap, (unsigned short)mask};
+	return(true);
+}
+
+
 /*
 **	This is the interface class to the blitter object. The blitter object handles moving
 **	pixels. That's all it does. For every type of pixel translation, there should be a
