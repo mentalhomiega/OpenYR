@@ -94,7 +94,7 @@ A look is the scan an object makes of the cells around it. It uncovers each cell
 
 A look uncovers cells for the looker's house and, while [`AllyReveal=yes`](/keys/allyreveal/), for every house that the looker's house counts as an ally. Those houses share its view.
 
-A house with a limpet drone attached to the looker also gets the look, as if one of its own objects had made it.
+A house with a limpet drone attached to the looker also gets the look, as if one of its own objects had made it. So does a house whose spy entered a [`SpyEffect.RevealRadar=yes`](/keys/spyeffect.revealradar/) structure of the looker's owner, when the looker is a vehicle, infantryman or aircraft.
 
 A computer house has its own shroud and fog but ignores them when it chooses targets. The [Goto nearby shroud](/mapping/missions/tmission-goto-shroud/) team mission sends a team toward cells that are shrouded for the team's own house.
 
@@ -195,6 +195,8 @@ Both firing reveals uncover ground for the house they are made for and for the h
 When a house makes another its ally while `AllyReveal=yes`, every object of the house that made the alliance looks at once, so the new ally sees what those objects see. The objects of a [passive house](/keys/multiplaypassive/) never look, so its alliances reveal nothing.
 
 A spy that enters a [`Radar=yes`](/keys/radar/) structure shrouds the map again for the structure's owner, as [Infiltrating it](/systems/capture/#infiltrating-it) describes.
+
+Placing a [`RevealToAll=yes`](/keys/revealtoall/) structure reveals the ground around it, out to its `Sight`, to every human player other than its owner.
 
 ### Reveals granted outright
 
