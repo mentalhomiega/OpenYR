@@ -2,7 +2,8 @@
 
 This page describes the modern in-game interface: the map fills the screen, and the controls sit in
 compact framed panels over it, in the style of OpenRA. The classic Yuri's Revenge sidebar stays
-available as an option, as the classic menus do. [Settings](SETTINGS.md) lists the options.
+available as an option. The classic menus are hidden until we rework them. [Settings](SETTINGS.md)
+lists the options.
 
 ## Layout
 

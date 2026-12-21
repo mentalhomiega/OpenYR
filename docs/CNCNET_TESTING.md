@@ -23,7 +23,7 @@ The copy goes to a destination folder, shown on the page's OpenYR copy line. Wit
 - otherwise `<install> - OpenYR` beside the install, when the install's parent folder can be written;
 - otherwise `OpenYR CnCNet` in a `Games` folder on the drive Windows is on.
 
-Testers extract the package inside their Yuri's Revenge folder, so the running `OpenYRGame.exe` is often inside the install. The default never puts a new copy in the running build's folder, because the copy would then sit inside the install.
+With the zip, OpenYR is unpacked inside the Yuri's Revenge folder, so the running `OpenYRGame.exe` is inside the install. The default never puts a new copy in the running build's folder, because the copy would then sit inside the install.
 
 Change destination... picks another folder. The folder must be empty, or hold an OpenYR copy of the same install. The page never asks for administrator rights, so a folder it cannot write to is refused and the page says so.
 
@@ -54,7 +54,7 @@ The page's screenshots come from a fake install. `tests/autotest/cncnet-page-fix
 
 ### The script
 
-Double-click `CnCNet setup.bat` in the unpacked OpenYR folder, which holds `OpenYRGame.exe` and `Language.dll`. It asks whether to make a copy or remove one.
+Double-click `CnCNet setup.bat` in the OpenYR folder, which holds `OpenYRGame.exe` and `Language.dll`. It asks whether to make a copy or remove one.
 - Making a copy finds the CnCNet install or asks for it with a folder picker, shows where the copy will go, and asks before it copies anything. It can also add an "OpenYR CnCNet" desktop shortcut to the copy's `CnCNetYRLauncher.exe`.
 - Removing one asks for the copy folder and confirms before deleting it.
 

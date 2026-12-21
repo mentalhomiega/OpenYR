@@ -1,6 +1,6 @@
 # Project direction
 
-The [README](../README.md) tracks current development priorities. This page
+[CONTRIBUTING.md](../CONTRIBUTING.md#current-priorities) has the current development priorities. This page
 explains the architectural direction behind them.
 
 ## Toward an entity-component architecture

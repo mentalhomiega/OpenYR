@@ -2,8 +2,7 @@
 
 Any language a mod or player uses must show in menus, the sidebar, tooltips,
 the lobby and in-game text, never as boxes. This page records what each text
-path covers today and how we close the gaps. Both the RmlUi part and the
-bitmap-font part are built.
+path covers. Both the RmlUi part and the bitmap-font part are built.
 
 The target scripts are Chinese, Japanese, Korean, Cyrillic, Greek and accented
 Latin. Right-to-left scripts (Arabic, Hebrew) come later.

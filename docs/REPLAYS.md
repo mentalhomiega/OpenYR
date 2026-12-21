@@ -65,7 +65,7 @@ The recording does not use the saved game format or the network protocol. Any ch
 
 ## Testing
 
-`tests/replay/record-skirmish.txt` plays a short skirmish on `XMP29U2.MAP` with orders that go through the event queue, and `tests/replay/playback-skirmish.txt` plays the result back. Run them one after the other with `scripts/run_autotest.ps1` in the same build, as the headers of the scripts show. `tests/replayfile` is a contract test of the file format, and `tests/replaylist` pins the list.
+`tests/replay/record-skirmish.txt` plays a short skirmish on `XMP29U2.MAP` with orders that go through the event queue, and `tests/replay/playback-skirmish.txt` plays the result back. Run them one after the other with `scripts/run_autotest.ps1`, from our workspace outside this repository, in the same build, as the headers of the scripts show. `tests/replayfile` is a contract test of the file format, and `tests/replaylist` pins the list.
 
 `tests/replay/record-menu-skirmish.txt` starts a skirmish from the main menu and the skirmish lobby and records it, `playback-menu-skirmish.txt` plays it back, `menu-replays.txt` plays the same recording from the Replays list, and `playback-controls.txt` pauses and speeds up a playback and saves screenshots of the label. Each script's header has its command line. The recording and the playbacks must run in the same build, because a replay names the commit it was made with.
 
