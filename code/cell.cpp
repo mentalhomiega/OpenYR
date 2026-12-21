@@ -5008,11 +5008,23 @@ int CellClass::Tile_Brightness_At(int ambient) const
 /// </summary>
 void CellClass::Recalc_Light(void)
 {
-	Brightness = Ambient + (NORMAL_LIGHT * Scen->CurrentAmbientLight) / 100;
+	Recalc_Light((NORMAL_LIGHT * Scen->CurrentAmbientLight) / 100, IonStormClass::Level_Light(), IonStormClass::Ground_Light());
+}
+
+
+/// <summary>
+/// Works out the cell's brightness values from light levels the caller read once for many cells.
+/// </summary>
+/// <param name="ambient_light">The scenario's ambient light, scaled as Recalc_Light(void) scales it.</param>
+/// <param name="level_light">IonStormClass::Level_Light().</param>
+/// <param name="ground_light">IonStormClass::Ground_Light().</param>
+void CellClass::Recalc_Light(int ambient_light, int level_light, int ground_light)
+{
+	Brightness = Ambient + ambient_light;
 	AltBrightness = Brightness;
 
-	Brightness += Height * IonStormClass::Level_Light() - IonStormClass::Ground_Light();
-	AltBrightness += (Height + BRIDGE_CELL_HEIGHT) * IonStormClass::Level_Light() - IonStormClass::Ground_Light();
+	Brightness += Height * level_light - ground_light;
+	AltBrightness += (Height + BRIDGE_CELL_HEIGHT) * level_light - ground_light;
 
 	TileBrightness = (Brightness * Intensity) >> 16;
 	AltBrightness = (AltBrightness * Intensity) >> 16;

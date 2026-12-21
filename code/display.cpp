@@ -112,6 +112,7 @@
 #include "building.h"
 #include "builtype.h"
 #include "infantry.h"
+#include "ion.h"
 #include "bullettype.h"
 #include "cctooltip.h"
 #include "cell.h"
@@ -4044,10 +4045,14 @@ void DisplayClass::Reinit_Cell_Drawers(void)
 /// </summary>
 void DisplayClass::Update_Cell_Colors(void)
 {
+	int const ambient_light = (NORMAL_LIGHT * Scen->CurrentAmbientLight) / 100;
+	int const level_light = IonStormClass::Level_Light();
+	int const ground_light = IonStormClass::Ground_Light();
+
 	Map.Reset_Iterator();
 	CellClass * cptr = Map.Iterate();
 	while (cptr != NULL) {
-		cptr->Recalc_Light();
+		cptr->Recalc_Light(ambient_light, level_light, ground_light);
 		cptr = Map.Iterate();
 	}
 	RenderScene_Cells_Relit();
