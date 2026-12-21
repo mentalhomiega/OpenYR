@@ -66,10 +66,7 @@ Some history lines can differ between machines that are still in sync. Leave the
 - the value on a facing line; compare facing lines by frame and call site only;
 - animation lines marked `(local only)`.
 
-Every history line except the event lines also records the call site in the game that produced it, as an offset within the game executable. Two machines running the same build print the same offset for the same call, so the first comparable history line that differs points at the call that first diverged. The call site is also printed in two other forms when the information is available:
-
-- In a 32-bit build, the address that offset has in the build's `.map` file.
-- When the matching `.pdb` sits beside the executable, the function and source line.
+Every history line except the event lines also records the call site in the game that produced it, as an offset within the game executable. Two machines running the same build print the same offset for the same call, so the first comparable history line that differs points at the call that first diverged. When the matching `.pdb` sits beside the executable, the function and source line are printed as well.
 
 A call from outside the game executable is printed with an `extern:` prefix. That address does not identify the call on another machine.
 

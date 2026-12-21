@@ -1,6 +1,6 @@
 ---
 title: Build and run
-summary: Builds the Debug or Release executable for either platform and runs it against a directory of game data.
+summary: Builds the 64-bit Debug or Release executable and runs it against a directory of game data.
 category: getting-started
 source_files:
   - docs/BUILDING.md
