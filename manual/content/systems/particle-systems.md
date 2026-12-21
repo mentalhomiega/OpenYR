@@ -188,7 +188,7 @@ Each vehicle, aircraft, infantry and structure has five **holds**, and each hold
 | Hold | What claims it |
 | --- | --- |
 | Fire | the stream a [`UseFireParticles=yes`](/keys/usefireparticles/) weapon throws |
-| Spark | the spray a [`UseSparkParticles=yes`](/keys/usesparkparticles/) weapon throws, and the sparks a damaged object gives off (infantry only with [`Cyborg=yes`](/keys/cyborg/)) |
+| Spark | the spray a [`UseSparkParticles=yes`](/keys/usesparkparticles/) weapon throws, and the sparks a damaged object with [`DamageSparks=yes`](/keys/damagesparks/) gives off; the key is on by default only for [`Cyborg=yes`](/keys/cyborg/) infantry |
 | Natural | a structure's [`NaturalParticleSystem`](/keys/naturalparticlesystem/) |
 | Damage | the smoke a damaged object gives off |
 | Railgun | the trace an [`IsRailgun=yes`](/keys/israilgun/) weapon lays |
@@ -197,7 +197,7 @@ A hold stays filled until its system is removed. An object therefore cannot fire
 
 The fire hold is the exception. A new destination (a move order, or the object's own approach to a target) or a new target out of range frees it at once. The old stream burns out on its own, and the object can start a new stream before it has finished.
 
-The types come from other settings. A weapon names its system with [`AttachedParticleSystem`](/keys/attachedparticlesystem/). A damaged object picks from its [`DamageParticleSystems`](/keys/damageparticlesystems/) list: entries with the `Spark` behavior fill the spark hold, and entries with the `Smoke` behavior fill the damage hold.
+The types come from other settings. A weapon names its system with [`AttachedParticleSystem`](/keys/attachedparticlesystem/). A damaged object picks from its [`DamageParticleSystems`](/keys/damageparticlesystems/) list: entries with the `Spark` behavior fill the spark hold when it has `DamageSparks=yes`, and entries with the `Smoke` behavior fill the damage hold.
 
 :::caution[Damage sparks and a spark weapon share one hold]
 A damaged object that has started a spark system from its [`DamageParticleSystems`](/keys/damageparticlesystems/) cannot fire a `UseSparkParticles=yes` weapon until that system is removed. The reverse also applies: while a spark weapon's spray is alive, the object produces no damage sparks. The fire, natural, damage and railgun holds each have a single source and are not affected.
@@ -248,11 +248,11 @@ Two more are tied to an object but fill no hold. A piece of debris builds its [`
 
 Two systems are named by the engine, not by any key. A mod configures them only through sections with these exact names:
 
-- `GasCloudSys` is the scenario's shared gas cloud. The game builds it once as the scenario starts, at cell `10,10`, and it never moves. Every warhead whose `Particle` is `GasCloudSys` releases its particle into this cloud instead of building a system of its own, and the cloud's turn ages and moves every such particle in the match. Veinhole monsters release their gas into it as well.
+- `GasCloudSys` is the scenario's shared gas cloud. The game builds it once as the scenario starts, at cell `10,10`, and it never moves. Every warhead whose `Particle` is `GasCloudSys` releases its particle into this cloud instead of building a system of its own, and the cloud's turn ages and moves every such particle in the match. Veinhole monsters and animations with [`SpawnsParticle`](/keys/spawnsparticle/#scope-animtype) release their particles into it as well.
 - `GasPuffSys` is the puff a levitating vehicle leaves behind as it accelerates. Each puff builds a new system.
 
 :::danger[Keep the shared gas cloud alive]
-The game never rebuilds `GasCloudSys`. Once it is removed, the next gas release from a veinhole monster crashes the game, and a warhead whose [`Particle`](/keys/particle/) is `GasCloudSys` builds a system of its own. Two things can remove the cloud during a match:
+The game never rebuilds `GasCloudSys`. Once it is removed, veinhole monsters and animations release no more particles into it, and a warhead whose [`Particle`](/keys/particle/) is `GasCloudSys` builds a system of its own. Two things can remove the cloud during a match:
 
 - a positive [`Lifetime`](/keys/lifetime/) in the `[GasCloudSys]` section;
 - a [Remove particle anim at...](/mapping/actions/taction-remove-particle-anim/) action whose waypoint is cell `10,10`.
