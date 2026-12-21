@@ -40,10 +40,10 @@ parts already rebuilt to match Yuri's Revenge:
 
 ## Installing
 
-OpenYR needs the data files of an installed copy of Yuri's Revenge, for example from *Command & Conquer: The Ultimate Collection* on Steam or the EA App. It changes nothing in that folder.
+OpenYR needs 64-bit Windows and the data files of an installed copy of Yuri's Revenge, for example from *Command & Conquer: The Ultimate Collection* on Steam or the EA App. It changes nothing in that folder.
 
 1. Download `OpenYR-beta<N>-Setup.exe` from the [releases page](https://github.com/mentalhomiega/OpenYR/releases).
-2. Run it. It finds your Yuri's Revenge install, installs OpenYR to `C:\Games\OpenYR` (an install an earlier setup made under `%LOCALAPPDATA%\Programs\OpenYR` is updated where it is) and adds a Start Menu entry and, if you keep the box ticked, a desktop shortcut. It needs no administrator rights.
+2. Run it. The setup is not signed, so Windows may say that it protected your PC; for a file you downloaded from our releases page, choose More info, then Run anyway. The setup finds your Yuri's Revenge install, installs OpenYR to `C:\Games\OpenYR` (an install an earlier setup made under `%LOCALAPPDATA%\Programs\OpenYR` is updated where it is) and adds a Start Menu entry and, if you keep the box ticked, a desktop shortcut. It needs no administrator rights.
 3. Start **OpenYR**. The launcher starts the game. You choose mods in the game, under Options > Mods. The game offers newer betas on its title menu; [the launcher page](docs/LAUNCHER.md) describes the update and what to do when it fails.
 
 If you cannot run the setup, each release also has a zip. Extract it inside your Yuri's Revenge folder, next to `gamemd.exe`, and start `Play.bat`. The zip is not updated by the in-game update.
@@ -58,7 +58,7 @@ To run a build you made yourself, start `OpenYRGame.exe` and name the Yuri's Rev
 OpenYRGame.exe -DATADIR="C:\Games\Yuri's Revenge" -USERDIR="C:\Games\OpenYR-user" -SPAWN -WIN
 ```
 
-The tested way to play from a build is a skirmish launched with `-SPAWN`, which reads the game setup from `SPAWN.INI` in the user folder:
+Without `-SPAWN` the game opens its main menu. With it, the game starts the skirmish described by `SPAWN.INI` in the user folder:
 
 ```ini
 [Settings]
@@ -91,9 +91,9 @@ OpenYR builds like OpenTS: for Windows with Visual Studio 2022 and CMake.
 
 ## Documentation
 
-The [manual](manual/) documents runtime behavior, INI configuration and engine internals. Every
-Yuri's Revenge feature added in OpenYR is described there, and `manual/changes/` lists each
-change.
+The [manual](manual/) documents runtime behavior, INI configuration and engine internals, and
+`manual/changes/` lists each change. [docs/](docs/README.md) holds the guides for testers and
+developers.
 
 ## Contributing
 
