@@ -1341,6 +1341,10 @@ int TeamClass::Recruit(int typeindex)
 
 					for (int index = 0; index < Infantry.Count(); index++) {
 						InfantryClass * infantry = Infantry[index];
+						// Can_Add refuses another house's object, so its distance is never used.
+						if (infantry->House != House) {
+							continue;
+						}
 						if (group == -2 || infantry->Group == group || Class->IsRecruiter) {
 							int d = infantry->Relative_Distance(center);
 
@@ -1371,6 +1375,9 @@ int TeamClass::Recruit(int typeindex)
 
 					for (int index = 0; index < Aircraft.Count(); index++) {
 						AircraftClass * aircraft = Aircraft[index];
+						if (aircraft->House != House) {
+							continue;
+						}
 						if (group == -2 || aircraft->Group == group || Class->IsRecruiter) {
 							int d = aircraft->Relative_Distance(center);
 
@@ -1401,6 +1408,9 @@ int TeamClass::Recruit(int typeindex)
 
 					for (int index = 0; index < Units.Count(); index++) {
 						UnitClass * unit = Units[index];
+						if (unit->House != House) {
+							continue;
+						}
 						if (group == -2 || unit->Group == group || Class->IsRecruiter) {
 							int d = unit->Relative_Distance(center);
 
