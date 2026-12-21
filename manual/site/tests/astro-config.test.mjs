@@ -4,8 +4,9 @@ import test from 'node:test';
 
 const source = readFileSync(new URL('../astro.config.mjs', import.meta.url), 'utf8');
 
-test('Astro publication UI consumes consolidated demo configuration', () => {
-	assert.match(source, /\.\.\.\(!siteConfig\.demo\s*\?\s*\[\{/);
+test('Astro publication UI links the configured repository and no Discord', () => {
+	assert.match(source, /href: siteConfig\.repositoryUrl/);
+	assert.doesNotMatch(source, /discord/i);
 	assert.doesNotMatch(source, /process\.env\.(?:DOCS_|PUBLIC_)/);
 });
 
