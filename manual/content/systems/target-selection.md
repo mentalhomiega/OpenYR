@@ -116,9 +116,9 @@ The middle column gives each scan's shape and reach. A *ring* scan walks whole r
 | Team attack | Whole map | The team mission's [Quarry](/reference/enums/quarry/) sets the kind of target. A TeamType with [`OnlyTargetHouseEnemy=yes`](/keys/onlytargethouseenemy/) considers only its house's declared enemy |
 | Team patrol | Ring, guard radius | The team leader scans every [`PatrolScan`](/keys/patrolscan/) minutes |
 
-On the Guard opportunity scan, an infantry or vehicle that is not an engineer checks its current target first. If the target is out of range of the weapon chosen against it, the object drops it and scans for another. It therefore does not keep chasing something it can no longer shoot.
+On the Guard opportunity scan, an infantry or vehicle that is not an engineer checks its current target first. A target that an opportunity scan chose is dropped once the chosen weapon can no longer fire at it or reach it, and the object scans for another. A target given any other way is kept.
 
-An armed vehicle, infantryman or aircraft whose type sets [`OpportunityFire=yes`](/keys/opportunityfire/) also scans while it is on a Move or Harvest mission, whoever owns it. Each time its [targeting timer](#the-targeting-timer) runs out, it drops a target that has left its weapon's range and takes the best target in range, so it fires on the move without leaving its route.
+An armed vehicle, infantryman or aircraft whose type sets [`OpportunityFire=yes`](/keys/opportunityfire/) also scans while it is on a Move or Harvest mission, whoever owns it. Each time its [targeting timer](#the-targeting-timer) runs out, it drops a target of its own choosing that has left its weapon's range and, with no target, takes the best one in range, so it fires on the move without leaving its route.
 
 A computer's armed object on a Move mission scans the same way while it holds no target, if it is a member of an [aggressive](/keys/aggressive/) team that is not a [`Suicide=yes`](/keys/suicide/#scope-teamtype) team. Its type's `OpportunityFire` setting does not matter for this scan. A move order gives no other scan: an object that is not on this list never scans on the move.
 
@@ -133,10 +133,9 @@ An object takes no target on its own, so it runs none of the Guard, Guard area o
 
 The aggressive team scan above still runs for a type with `CanPassiveAquire=no`. Such an object still attacks targets it is given, and the Hunt and team scans still run.
 
-Three more conditions stop a scan before it starts. **Any of** them is enough, and each applies only to a human-owned object:
+Two more conditions stop a scan before it starts. Either is enough, and each applies only to a human-owned object:
 
 - [`NoAutoFire=yes`](/keys/noautofire/) on the object's type;
-- the object is in Guard, and it can cloak (from its type or a cloaking crate) or holds the `CLOAK` ability;
 - [`DeployToFire=yes`](/keys/deploytofire/) on a vehicle.
 
 [`CanPassiveAquire.Guard=no`](/keys/canpassiveaquire.guard/) stops the scan of an object of that type on the Guard mission, and [`CanPassiveAquire.Cloak=no`](/keys/canpassiveaquire.cloak/) does the same for an object that can cloak. Neither stops the Guard area scan.
@@ -159,7 +158,7 @@ The scan walks that many whole rings of cells.
 
 When the guard radius falls back to weapon range, the scan changes in two ways:
 
-- It walks as many rings as its weapon range, in whole cells, plus one. A type with a [`TurretCount`](/keys/turretcount/) above `0` that is not a gattling type uses the range of its current turret's weapon, so a gunner vehicle scans out to the weapon its passenger's [`IFVMode`](/keys/ifvmode/) names, or its first weapon when empty. Any other object uses the longer of its first two weapon ranges. An object with no weapon at all therefore scans only the cell it stands in.
+- It walks as many rings as its weapon range, in whole cells, plus one and any whole cells of [`AirRangeBonus`](/keys/airrangebonus/). A type with a [`TurretCount`](/keys/turretcount/) above `0` that is not a gattling type uses the range of its current turret's weapon, so a gunner vehicle scans out to the weapon its passenger's [`IFVMode`](/keys/ifvmode/) names, or its first weapon when empty. Any other object uses the longer of its first two weapon ranges. An object with no weapon at all therefore scans only the cell it stands in.
 - Each candidate must also pass a range test. An object with a primary weapon accepts a candidate only within range of the weapon it would choose against it. An object with no primary weapon accepts a candidate within `GuardRange`.
 
 When `GuardRange` is not zero, the guard radius replaces the weapon test. A candidate inside it is not checked against the weapon's range, and one beyond it is rejected even when the weapon reaches it. The stock Dreadnought (`DRED`) shows the effect: its `GuardRange` is 10 cells, its `DredLauncher` reaches 25, and its `CanPassiveAquire=no` means it takes no target on its own while guarding.
@@ -205,14 +204,14 @@ Each kind of object then changes the list further. The row that applies is the o
 
 Infantry make the most changes. They apply in this order:
 
-- A computer-owned unarmed [`Infiltrate=yes`](/keys/infiltrate/) infantry goes straight for its house's recapture target when that building is within 15 cells, without scanning. Otherwise its scan is limited to capturable buildings. [`C4=yes`](/keys/c4/) and [`Engineer=yes`](/keys/engineer/) both imply `Infiltrate=yes`.
+- A computer-owned [`Engineer=yes`](/keys/engineer/) infantry goes straight for its house's recapture target when that building is within 15 cells, without scanning. Otherwise its scan is limited to capturable buildings.
 - A [`VehicleThief=yes`](/keys/vehiclethief/) infantry already heading for a vehicle within 15 cells that is not [`IsTrain=yes`](/keys/istrain/) keeps that vehicle as its target, without scanning.
-- An unarmed infantry that is neither `Infiltrate=yes` nor `VehicleThief=yes` finds nothing. An unarmed vehicle thief looks for vehicles, never buildings or aircraft.
-- An infantry whose primary weapon has an organic warhead considers only infantry. A warhead counts as organic when its [`Verses`](/keys/verses/) percentage against `heavy` armor is exactly `0%`; no setting marks it directly. This is what confines a dog to infantry. A healer's list is replaced by the healer rule below, so this rule never decides what a healer treats.
-- A human-owned armed infantry drops buildings. A computer-owned `C4=yes` infantry, or one holding the `C4` ability, adds them.
+- An unarmed infantry that is neither [`Infiltrate=yes`](/keys/infiltrate/) nor `VehicleThief=yes` finds nothing. [`C4=yes`](/keys/c4/) and `Engineer=yes` both imply `Infiltrate=yes`. An unarmed vehicle thief looks for vehicles, never buildings or aircraft.
+- An infantry whose primary weapon has an organic warhead considers only infantry. A warhead counts as organic when its [`Verses`](/keys/verses/) percentages against `medium` and `wood` armor are both exactly `0%`; no setting marks it directly. This is what confines a dog to infantry. A healer's list is replaced by the healer rule below, so this rule never decides what a healer treats.
+- A computer-owned `C4=yes` infantry, or one holding the `C4` ability, adds buildings.
 - A [`Thief=yes`](/keys/thief/) infantry considers only capturable buildings that have a nonzero `Storage`.
 
-The organic rule and the human-owned rule do not undo a team attack's [Quarry](/reference/enums/quarry/). A quarry that names a kind of building, such as power plants or factories, still reaches buildings.
+The organic rule does not undo a team attack's [Quarry](/reference/enums/quarry/). A quarry that names a kind of building, such as power plants or factories, still reaches buildings.
 
 Two more rules apply after these, to infantry and vehicles:
 
@@ -235,14 +234,17 @@ The engine tests each candidate against these rows in order and rejects it at th
 | It is an ally | Unless this object's type sets [`AttackFriendlies=yes`](/keys/attackfriendlies/), which skips this row, or this object heals or is an engineer and the ally is damaged. A healer also rejects an allied aircraft that is airborne or standing in a building's cell, and an ally of a kind it does not mend. A [berzerk](#berzerk-objects) object skips this row and attacks whatever is near it. Infantry goes berzerk through the [Go Berzerk](/mapping/actions/taction-go-berzerk/) trigger action or [team mission](/mapping/missions/tmission-berzerk/), or from damage when its type is [`Cyborg=yes`](/keys/cyborg/) under [`BerzerkAllowed=yes`](/keys/berzerkallowed/) |
 | Harvester immunity is on and its type is listed in [`HarvesterUnit`](/keys/harvesterunit/) | Immunity comes from the multiplayer harvester truce or from a scenario's [`HarvesterImmune`](/keys/harvesterimmune/) setting |
 | It is beyond the scan radius | Or, when the scan uses weapon range, out of range of the weapon chosen against it. The distance to an airborne candidate is measured on the ground plane. The distance to a candidate on the ground includes the height of the scanning object, so a hovering jumpjet such as the Kirov reaches ground candidates in a smaller circle than its radius |
+| The warhead of the weapon chosen against it does not pick up its armor on its own | By default that takes a [`Verses`](/keys/verses/) figure above `2%`; see [the armor type switches](/systems/armor-types/#switch-forced-fire-retaliation-and-automatic-targeting) |
+| This object's type sets [`LandTargeting=2`](/keys/landtargeting/) and the candidate is on the ground in a cell other than water | |
+| It is a vehicle disguised as terrain | Unless this object's type sets `DetectDisguise=yes`. A computer house can see through one while it blinks after a shot, on a chance set by its difficulty |
+| It is an [`Insignificant=yes`](/keys/insignificant/) object that no mind control holds | A building of a house that is not passive is exempt |
 | Campaigns only, when the scanning house is the player's: the candidate is not the player's, the player has never discovered it, and it is not an aircraft | A computer house's campaign scan skips this row |
 | It is a building whose type sets [`InvisibleInGame=yes`](/keys/invisibleingame/) | |
 | Its kind is not among the wanted kinds | A landed aircraft counts as a vehicle. So does a building that can undeploy into a vehicle, unless it is a construction yard |
-| Skirmish and multiplayer only: its house's country sets [`MultiplayPassive=yes`](/keys/multiplaypassive/) | Unless the match lets objects attack neutral houses |
+| Skirmish and multiplayer only: its house's country sets [`MultiplayPassive=yes`](/keys/multiplaypassive/) | Unless the match lets objects attack neutral houses, or the candidate is a [`CivilianEnemy`](/keys/civilianenemy/) type |
 | Its type sets [`LegalTarget=no`](/keys/legaltarget/) | |
 | It is an `IsTrain=yes` type and this object is a vehicle thief | |
-| It is a [`Disguised=yes`](/keys/disguised/) infantry | Unless this object's type sets [`DetectDisguise=yes`](/keys/detectdisguise/), or [`AIDetectDisguise=yes`](/keys/aidetectdisguise/) is set and the scanning house is computer-controlled |
-| This object's primary projectile is `AG=no` and the candidate is at ground level | This rejects every ground object, not only landed aircraft. It reads the primary slot even when the secondary would be fired |
+| It is a [`Disguised=yes`](/keys/disguised/) infantry, or a spy that looks like a friend | Unless this object's type sets [`DetectDisguise=yes`](/keys/detectdisguise/), or [`AIDetectDisguise=yes`](/keys/aidetectdisguise/) is set and the scanning house is computer-controlled |
 | The scan asked for civilians | |
 | The scan is limited to capturable buildings and this is not a [`Capturable=yes`](/keys/capturable/) building | |
 | A human-owned object outside a team is looking at a building that cannot shoot back | That is a building with no weapon in its first slot, or one whose weapon has no range. Engineers are exempt, and so is a building that can undeploy into a vehicle |
@@ -264,7 +266,7 @@ Each candidate that passes gets a threat score from five coefficients. All five 
 | [`TargetStrengthCoefficient`](/keys/targetstrengthcoefficient/) | The candidate's current strength as a fraction of its maximum, from `0` to `1` | Positive prefers healthy candidates, negative prefers wounded ones |
 | [`TargetDistanceCoefficient`](/keys/targetdistancecoefficient/) | How far beyond weapon range the candidate lies, and zero inside it | Negative penalizes distance; positive rewards distant candidates |
 
-Both effectiveness terms use [`Verses`](/keys/verses/) as a fraction against the relevant [armor class](/reference/enums/armor/): `none`, `wood`, `light`, `heavy` or `concrete`.
+Both effectiveness terms use [`Verses`](/keys/verses/) as a fraction against the relevant [armor class](/reference/enums/armor/).
 
 ```text title="threat score, in evaluation order"
 threat = ± TargetEffectivenessCoefficient × Verses of the candidate's warhead vs. my armor
@@ -323,7 +325,7 @@ Then these adjustments apply after the score is calculated, in this order:
 1. If this house has been ordered to hunt with everything and has a declared enemy, any candidate outside that enemy scores exactly `1`.
 2. A scan for power plants adds `Power × 1000` for a building with a positive [`Power`](/keys/power/), and sets any other building's score to zero.
 3. A scan for factories sets the score of a building that produces nothing to zero.
-4. A scan for base defenses sets the score of any candidate with no primary weapon to zero.
+4. A scan for base defenses sets the score of any candidate with no primary weapon to zero. A scan for garrisonable structures rejects everything else and adds `1000` for each occupant a structure holds at most; a scan for tech structures keeps only [`NeedsEngineer=yes`](/keys/needsengineer/) structures and adds `1000`.
 5. If this object's primary weapon sets [`Supress=yes`](/keys/supress/), the score is halved once for each cell near the candidate that holds a building of this house or an ally. The cells checked are the square rings around the candidate's cell, out to one cell less than the [`FireSupress`](/keys/firesupress/) distance in `[CombatDamage]`. A building that covers several of those cells halves the score several times. At `FireSupress=1` there is no ring to check, so the halving never happens until `FireSupress` is raised.
 6. A score of exactly zero rejects the candidate. Any other score below `1` is raised to `1`.
 
@@ -344,7 +346,9 @@ The effectiveness terms and every range test in the rejection table use the weap
 - An empty slot, or a secondary weapon with [`NeverUse=yes`](/keys/neveruse/), means the primary.
 - A primary with an [`IsLocomotor=yes`](/keys/islocomotor/) warhead leaves structures to the secondary.
 - A secondary with `AreaFire=yes` is used while the object is on the Unload mission.
+- A weapon whose targeting requirements, such as [`CanTarget`](/keys/cantarget/), refuse the target leaves it to the other weapon.
 - Against a map cell, a naval object with [`LandTargeting=2`](/keys/landtargeting/) uses the secondary on land; otherwise the primary.
+- Against a target with an [active shield](/systems/shields/#targeting) that the primary's warhead has `0%` `Verses` against, the secondary is used.
 - When the secondary's warhead has `0%` `Verses` against the target's armor, the primary is used. Otherwise, when the primary's has, the secondary is used.
 - Against an object on water or a beach, not in the air and not on a bridge, the object's [`NavalTargeting`](/keys/navaltargeting/) decides.
 - Against an object on the ground elsewhere, `LandTargeting=2` picks the secondary.
@@ -356,17 +360,11 @@ The primary slot does not always hold [`Primary`](/keys/primary/). An elite obje
 
 ## Picking the winner
 
-:::caution[A ring scan does not rank ground candidates]
-A ring scan does not keep the highest score among ground candidates. Each ground candidate that passes replaces the one before it, so the scan returns the last one it reached, not the best one. Every Guard, Area Guard, Patrol, opportunity and building scan is a ring scan. On a ring scan, the coefficients matter in three places:
+Every scan keeps the candidate with the highest score, and when two tie, the one reached first wins. Every Guard, Area Guard, Patrol, opportunity and building scan is a ring scan.
 
-- they rank the aircraft, airborne infantry and airborne vehicles found by the flying-object passes below;
-- a ground candidate must outscore the best of those to replace it;
-- a score brought to exactly zero rejects the candidate.
-:::
+When aircraft are wanted, a ring scan first makes two passes over flying objects. The first pass takes aircraft, [`JumpJet=yes`](/keys/jumpjet/) infantry and vehicles in the air; the second takes any other infantry or vehicle that is off the ground. A Kirov or Floating Disc in flight is therefore found as a flying target. A ground candidate then replaces the flying one only if it scores higher than the best flying score.
 
-When aircraft are wanted, a ring scan first makes two passes over flying objects, and these passes do keep the highest score. The first pass takes aircraft, [`JumpJet=yes`](/keys/jumpjet/) infantry and vehicles in the air; the second takes any other infantry or vehicle that is off the ground. A Kirov or Floating Disc in flight is therefore found as a flying target. A ground candidate then replaces the flying one only if it scores higher than the best flying score.
-
-A ring scan can stop early. Once it has found an object, it stops at the end of the ring a quarter of the way out, or at the end of the ring halfway out. An object found beyond the halfway ring does not stop the scan, and later candidates keep replacing it.
+A ring scan can stop early. Once it has found an object, it stops at the end of the ring a quarter of the way out, or at the end of the ring halfway out, so it does not see a higher-scoring object farther away. An object found beyond the halfway ring does not stop the scan.
 
 Until a ring scan finds an object, it also looks for a wall to attack in each cell. Only computer-owned objects attack walls this way. A cell counts as a wall target only when **none of** these is true:
 
@@ -380,7 +378,7 @@ Until a ring scan finds an object, it also looks for a wall to attack in each ce
 
 Only the third test uses the weapon chosen against the wall. The three after it read the primary slot, even when the secondary would fire, so a secondary weapon built to break walls never makes a wall a target. A nearer wall scores higher. The scan returns the best wall at the end of the ring where it found one, even if an object turns up later in that ring.
 
-The whole-map scan is the only scan that ranks ground candidates. It checks aircraft and then every ground object, and keeps the highest score. When two candidates tie, the one reached first wins.
+The whole-map scan checks aircraft and then every ground object.
 
 ## Retaliation
 
@@ -390,10 +388,11 @@ Damage is answered without a scan. The engine tests the rows below in order, and
 | --- | --- |
 | Human-owned and already has a target | No |
 | The type is [`CanRetaliate=no`](/keys/canretaliate/) | No |
+| A slave, a slave miner, a carrier, a controller that can hold no more, or a computer-owned object that is draining power | No |
 | The warhead is [`Veinhole=yes`](/keys/veinhole/) | Yes, unless the object is human-owned and has a movement destination |
 | No attacker is known | No |
 | The current mission sets [`Retaliate=no`](/keys/retaliate/) | No |
-| The attacker is an ally | No |
+| The attacker is an ally, the parasite inside the object, or disguised so that it looks like a friend or terrain | No |
 | The object's weapons average zero damage or less, or it has no primary weapon. A turreted type that is not a gattling is judged by its current turret weapon alone | No |
 | The chosen weapon's warhead does not allow retaliation against the attacker's armor: by default a `Verses` figure below `1%`, or [`Versus.<armor>.Retaliate=no`](/systems/armor-types/#switch-forced-fire-retaliation-and-automatic-targeting) | No |
 | The attacker is an aircraft and the chosen weapon's projectile is `AA=no` | No |
@@ -465,4 +464,4 @@ Two target kinds have no effect either. Nothing ever scans for civilians, and a 
 
 ## Berzerk objects
 
-A berzerk object attacks allies as well as enemies, as the ally row of the rejection table describes, but never itself. It fires twice as fast as its weapon's rate of fire allows and refuses to fire at a type with [`BerserkFriendly=yes`](/keys/berserkfriendly/). Its owner cannot give it orders. A [`Psychedelic=yes`](/keys/psychedelic/) warhead makes any vehicle, infantryman or aircraft berzerk for a while; a [cyborg hurt below half strength](/keys/berzerkallowed/) and the Go Berzerk trigger action and team mission make infantry berzerk for good.
+A berzerk object attacks allies as well as enemies, as the ally row of the rejection table describes, but never itself. Its delay between shots is multiplied by [`BerserkROFMultiplier`](/keys/berserkrofmultiplier/), so at the default `0.5` it fires twice as fast. It refuses to fire at a type with [`BerserkFriendly=yes`](/keys/berserkfriendly/). Its owner cannot give it orders. A [`Psychedelic=yes`](/keys/psychedelic/) warhead makes any vehicle, infantryman or aircraft berzerk for a while; a [cyborg hurt below half strength](/keys/berzerkallowed/) and the Go Berzerk trigger action and team mission make infantry berzerk for good.

@@ -45,7 +45,7 @@ A block can be entered only where the object's [movement zone](/keys/movementzon
 | Rating of the block being entered | Price |
 | --- | --- |
 | Crushable, blocked, or partly blocked | 0 |
-| Open land, water, or impassable | 1 |
+| Open land, beach, water, or impassable | 1 |
 
 An ordinary vehicle's movement zone accepts open land and nothing else, so every block costs it 1, and its corridor is the chain that crosses the fewest blocks. A movement zone that accepts more than open land finds some blocks free, and its corridor is drawn through them. A crushing vehicle's corridor runs through a line of crushable wall instead of around it, because the wall costs nothing and the open ground beside it costs 1.
 
@@ -73,7 +73,7 @@ The cell stage starts from the cell the object is heading into, or the cell it s
 
 The search repeatedly takes up the reached cell with the lowest second figure. It prices the step into each of that cell's eight neighbors and, at a tunnel mouth, the step to the tunnel's far end. It finishes when the cell it takes up is the destination.
 
-A cell outside the corridor is skipped, with two exceptions:
+A cell outside the corridor is skipped, with three exceptions:
 
 - a cell on a bridge deck;
 - a cell next to a vehicle, infantryman, aircraft, wall or terrain object such as a tree, in any of the eight directions;

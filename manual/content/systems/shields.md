@@ -143,7 +143,7 @@ ShieldType=LightBarrier
 
 A shield type is a section of `rulesmd.ini`. List it in `[ShieldTypes]`; a name that only a `ShieldType` or `Shield.*.Types` key uses is a shield type too, read from its section if the file has one. A map can change the keys of a shield type in its own section. A shield type with a [`Strength`](/keys/strength/#scope-shieldtype) of 0, the default, gives no shield, so an object whose type names it, or names an unknown section, has none.
 
-An object starts with its shield at [`InitialStrength`](/keys/initialstrength/), or at full strength when that key is not set. A vehicle that deploys into a structure, or a structure that undeploys, becomes a new object, which starts with its new type's shield; the state of the old shield is lost.
+An object starts with its shield at [`InitialStrength`](/keys/initialstrength/), or at full strength when that key is not set. A vehicle that deploys into a structure, or a structure that undeploys, carries its shield over to the new object as [Changing type](#changing-type) describes.
 
 ## Taking hits
 
