@@ -1,0 +1,18 @@
+; Script lines that name a team, a script or a structure by a number past the end of its list (17, 18, 46, 47 and 58) are
+; skipped, and the team goes on to its second line. The first of them crashed the game before.
+; Expects a "the line is skipped" line and then "line 1/2 action 5" for each of the five teams.
+; Run: scripts/run_autotest.ps1 -Build agent104 -Script src-agent104/tests/autotest/teams-type-out-of-range.txt -AICountries 1 -Seconds 120 -Uncapped -StopAfterSteps -Filter "TEAMTRACE.*TSTBAD|is skipped|Exception"
+1 teamtrace 1
+310 teamini teams-type-out-of-range.ini
+320 enemy MTNK 60 60
+330 team TSTBAD17T
+350 enemy MTNK 62 60
+360 team TSTBAD18T
+380 enemy MTNK 64 60
+390 team TSTBAD46T
+410 enemy MTNK 66 60
+420 team TSTBAD47T
+440 enemy MTNK 68 60
+450 team TSTBAD58T
+600 teams
+602 quit

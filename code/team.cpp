@@ -2736,6 +2736,22 @@ LEPTON TeamClass::Stray_Distance(void) const
 
 
 /// <summary>
+/// Fetches the type a script line names by its number in the list.
+/// </summary>
+/// <returns>The type, or NULL when the list does not go that far, which the debug log then says.</returns>
+template<class T>
+static T * Script_Line_Type(DynamicVectorClass<T *> const & types, int number, TeamClass const * team, char const * what)
+{
+	if (number >= 0 && number < types.Count()) {
+		return(types[number]);
+	}
+	DebugString("Team %s: script %s line %d names %s %d, and there are %d; the line is skipped\n", team->Class->Name(),
+		team->Script->Get_Type()->Name(), team->Script->Get_Line(), what, number, types.Count());
+	return(NULL);
+}
+
+
+/// <summary>
 /// Chronoshifts the team toward a target (script lines 56 and 57, 0x6EFE60 and 0x6F0130). When
 /// the house's Chronosphere is charged and its power is full, the Chronosphere is fired at the
 /// team and the Chrono Warp at the target, the step ends and the target becomes the team's
@@ -2769,7 +2785,10 @@ void TeamClass::Chrono_Prep(TeamMissionClass * mission, bool by_building)
 	AbstractClass * target = NULL;
 	if (by_building) {
 		HouseClass * enemy = house->Enemy != HOUSE_NONE ? Houses[house->Enemy] : NULL;
-		target = Pick_Building_With_Property(BuildingTypes[mission->Data.Type], enemy, leader, TargetPropertyType((unsigned short)mission->Data.Prop), Class->OnlyTargetHouseEnemy);
+		BuildingTypeClass * const btype = Script_Line_Type(BuildingTypes, mission->Data.Type, this, "structure");
+		if (btype != NULL) {
+			target = Pick_Building_With_Property(btype, enemy, leader, TargetPropertyType((unsigned short)mission->Data.Prop), Class->OnlyTargetHouseEnemy);
+		}
 	} else {
 		Perf_Count(PERF_COUNT_SCAN_TEAM);
 		target = leader->Greatest_Threat(Quarry_Threat(QuarryType(mission->Data.Value)), leader->PositionCoord, Class->OnlyTargetHouseEnemy);
@@ -3040,7 +3059,12 @@ void TeamClass::TMission_CHANGE_HOUSE(TeamMissionClass * mission, bool)
 /// afterward.</remarks>
 void TeamClass::TMission_TEAMCHANGE(TeamMissionClass * mission, bool)
 {
-	TeamClass *team = new TeamClass(TeamTypes[mission->Data.Value], House);
+	TeamTypeClass * const type = Script_Line_Type(TeamTypes, mission->Data.Value, this, "team");
+	if (type == NULL) {
+		IsNextMission = true;
+		return;
+	}
+	TeamClass *team = new TeamClass(type, House);
 
 	FootClass *unit = Member;
 	while (unit != NULL) {
@@ -3059,11 +3083,16 @@ void TeamClass::TMission_TEAMCHANGE(TeamMissionClass * mission, bool)
 /// </summary>
 void TeamClass::TMission_SCRIPT(TeamMissionClass * mission, bool)
 {
+	ScriptTypeClass * const type = Script_Line_Type(ScriptTypes, mission->Data.Value, this, "script");
+	if (type == NULL) {
+		IsNextMission = true;
+		return;
+	}
 	if (Script != NULL) {
 		delete Script;
 	}
 
-	Script = new ScriptClass(ScriptTypes[mission->Data.Value]);
+	Script = new ScriptClass(type);
 	Script->Stop_Script();
 }
 
@@ -3859,14 +3888,13 @@ void TeamClass::TMission_ATTACK_BUILDING_WITH_PROPERTY(TeamMissionClass * missio
 		if (unit != NULL) {
 			HouseClass * eptr = NULL;
 			TargetPropertyType prop = TargetPropertyType((unsigned short)mission->Data.Prop);
-			int type = mission->Data.Type;
-			BuildingTypeClass *btype = BuildingTypes[type];
+			BuildingTypeClass * const btype = Script_Line_Type(BuildingTypes, mission->Data.Type, this, "structure");
 
 			if (unit->House->Enemy != HOUSE_NONE) {
 				eptr = Houses[unit->House->Enemy];
 			}
 
-			BuildingClass * bptr = Pick_Building_With_Property(btype, eptr, unit, prop, Class->OnlyTargetHouseEnemy);
+			BuildingClass * bptr = btype != NULL ? Pick_Building_With_Property(btype, eptr, unit, prop, Class->OnlyTargetHouseEnemy) : NULL;
 			if (bptr != NULL) {
 				Assign_Mission_Target(bptr);
 			}
@@ -3894,14 +3922,13 @@ void TeamClass::TMission_MOVETO_BUILDING_WITH_PROPERTY(TeamMissionClass * missio
 		if (unit != NULL) {
 			HouseClass * eptr = NULL;
 			TargetPropertyType prop = TargetPropertyType((unsigned short)mission->Data.Prop);
-			int type = mission->Data.Type;
-			BuildingTypeClass *btype = BuildingTypes[type];
+			BuildingTypeClass * const btype = Script_Line_Type(BuildingTypes, mission->Data.Type, this, "structure");
 
 			if (unit->House->Enemy != HOUSE_NONE) {
 				eptr = Houses[unit->House->Enemy];
 			}
 
-			BuildingClass * bptr = Pick_Building_With_Property(btype, eptr, unit, prop, Class->OnlyTargetHouseEnemy);
+			BuildingClass * bptr = btype != NULL ? Pick_Building_With_Property(btype, eptr, unit, prop, Class->OnlyTargetHouseEnemy) : NULL;
 			if (bptr != NULL) {
 				MZoneType mzone = unit->TClass->MZone;
 				Cell cell = bptr->PositionCoord.As_Cell();
@@ -3932,8 +3959,8 @@ void TeamClass::TMission_MOVE_TO_OWN_BUILDING(TeamMissionClass * mission, bool f
 		FootClass * unit = Fetch_A_Leader();
 		if (unit != NULL) {
 			TargetPropertyType prop = TargetPropertyType((unsigned short)mission->Data.Prop);
-			BuildingTypeClass * btype = BuildingTypes[mission->Data.Type];
-			BuildingClass * bptr = Pick_Building_With_Property(btype, unit->House, unit, prop, true);
+			BuildingTypeClass * const btype = Script_Line_Type(BuildingTypes, mission->Data.Type, this, "structure");
+			BuildingClass * bptr = btype != NULL ? Pick_Building_With_Property(btype, unit->House, unit, prop, true) : NULL;
 			if (bptr != NULL) {
 				MZoneType mzone = unit->TClass->MZone;
 				Cell cell = bptr->PositionCoord.As_Cell();
