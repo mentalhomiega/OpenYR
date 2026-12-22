@@ -1,0 +1,7 @@
+; The out-of-sync check after a load, both sides, for scripts/run_netsync.ps1. The first run saves the match at frame 1500. The second
+; resumes that save, and side B's checksum is made wrong on the first frame whose checksums are compared again.
+; Expected in the second run: "Forcing a checksum mismatch on frame N" with N at most 1770, and both logs say "has gone out of sync on
+; frame" soon after. The comparison starts 256 frames after the load, however long the match had run.
+; Run: scripts/run_netsync.ps1 -Build agent121 -SettingsLines AutoSaveInterval=1500 -Uncapped -Seconds 60
+; Then: scripts/run_netsync.ps1 -Build agent121 -SettingsLines LoadSaveGame=yes,SaveGameName=SVGM_000.NET -ForceDesyncB 1 -ScriptA src-agent121/tests/netsync/load-check-side-a.txt -ScriptB src-agent121/tests/netsync/load-check-side-a.txt -Seconds 70
+1501 log netsync: resumed

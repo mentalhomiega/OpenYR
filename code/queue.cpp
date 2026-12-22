@@ -874,7 +874,8 @@ static void Queue_AI_Multiplayer(void)
 			TheirFrameSync[i].sent = StartingOrderCount;
 			TheirFrameSync[i].recv = StartingOrderCount;
 		}
-		skip_crc = Session.LoadGame ? Frame + ARRAY_SIZE(CRC) : 1;
+		// The checksums of the frames before a load are gone, so the comparison waits until the list is filled again.
+		skip_crc = Session.LoadGame ? ARRAY_SIZE(CRC) : 1;
 		SentCommandCount = StartingOrderCount;
 		LastExecutedFrame = Frame - 1;
 		LastRoundTripProbeFrame = Frame - ROUND_TRIP_PROBE_FRAMES;

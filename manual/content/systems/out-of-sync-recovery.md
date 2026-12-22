@@ -48,6 +48,8 @@ Once the master picks a save, every machine shows a five-second countdown in its
 
 A machine that cannot load the save shows the usual loading error and leaves the match. The other machines carry on without it.
 
+The machines compare their games again from 256 frames after the load.
+
 The master can start the same load from the options menu in a match that has not gone out of sync. There the game keeps running while the master browses the list. If the game goes out of sync while that load is counting down, each machine still writes its report, but no dialog opens and the load goes ahead.
 
 ## Quitting
