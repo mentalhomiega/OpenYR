@@ -1,0 +1,23 @@
+; An EM pulse super weapon without EMPulse.Cannons that an upgrade grants fires from the structure under the upgrade. Geneburst
+; (MutationSpecial) comes from the Geneplug (YAGVLT) on a Pandora Hub (YATECH) at 40,66; an Expansion Post (CAEXPS), also an
+; EMPulseCannon=yes structure, stands nearer the target.
+; Expected: the two enemy Conscripts stop firing at the post about 90 frames after the shot, are gone at frame 330, and are Brutes of the
+; player's at 450 (`where BRUTE`). Before the change CAEXPS took the shot with its repair weapon, and the Conscripts fought on.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-geneburst-cannon.txt -Mods MentalOmega -Uncapped -Seconds 90 -Filter "AUTOTEST fire|AUTOTEST   (where|grant)|SUPER|Exception"
+30 command CenterBase
+35 reveal
+40 credits 20000
+41 own NANRCT 35 54
+45 own YATECH 40 66
+50 own YAGVLT 40 66
+55 own CAEXPS 54 44
+60 enemy E2 60 44
+61 enemy E2 61 45
+62 paralyze E2 600
+70 firelog 1
+200 grant MutationSpecial
+201 fire MutationSpecial 60 44
+330 where E2
+450 where BRUTE
+460 quit

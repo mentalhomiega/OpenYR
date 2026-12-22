@@ -25,6 +25,7 @@
 #include "sun.h"
 #include "swizzle.h"
 #include "dbgprint.h"
+#include "typelookup.h"
 #include "weapon.h"
 
 #include <set>
@@ -603,12 +604,22 @@ bool SuperWeaponTypeClass::Fires_From(BuildingTypeClass const * type) const
 	if (type->Grants_Super_Weapon(HeapID)) {
 		return(true);
 	}
+	bool granted_by_cannon = false;
 	for (int index = 0; index < BuildingTypes.Count(); index++) {
-		if (BuildingTypes[index]->IsEMPulseCannon && BuildingTypes[index]->Grants_Super_Weapon(HeapID)) {
-			return(false);
+		BuildingTypeClass const * giver = BuildingTypes[index];
+		if (!giver->Grants_Super_Weapon(HeapID)) {
+			continue;
 		}
+		// An upgrade grants the weapon to the structure it is built on.
+		if (!giver->PowersUpBuilding.empty()) {
+			if (stricmp(giver->PowersUpBuilding, type->Name()) == 0) {
+				return(true);
+			}
+			giver = Find_Type<BuildingTypeClass>(BuildingTypes, giver->PowersUpBuilding);
+		}
+		granted_by_cannon |= giver != NULL && giver->IsEMPulseCannon;
 	}
-	return(true);
+	return(!granted_by_cannon);
 }
 
 

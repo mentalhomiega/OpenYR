@@ -60,7 +60,7 @@ A superweapon declared [`Type=EMPulse`](/keys/type/#scope-superweapontype) fires
 - it belongs to the firing house;
 - it is on the map, not in [limbo](/glossary/#limbo);
 - its type sets [`EMPulseCannon=yes`](/keys/empulsecannon/);
-- it is of a type that fires this superweapon: one that [`EMPulse.Cannons=`](/keys/empulse.cannons/) lists or, with no list, one that grants the superweapon. Without a list, when no `EMPulseCannon=yes` type grants the superweapon, every such type fires it;
+- it is of a type that fires this superweapon: one that [`EMPulse.Cannons=`](/keys/empulse.cannons/) lists or, with no list, one that grants the superweapon itself or through an upgrade built on it. Without a list, when no `EMPulseCannon=yes` type grants the superweapon in either way, every such type fires it;
 - it is [operational](/systems/power/#defenses): not stunned, not switched off, and not idled by low power.
 
 If no structure qualifies, nothing is fired, but the superweapon's charge is still spent. [Superweapons](/systems/superweapons/#em-pulse) covers why a one-time EM pulse never launches.
