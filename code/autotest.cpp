@@ -9736,6 +9736,18 @@ static void Oldsave_Step(StepType const & step)
 }
 
 
+// smudgeline <value>: reads a [Smudge] line with that value as a map's is read, and logs that the read came back.
+static void Smudgeline_Step(StepType const & step)
+{
+	std::string const text = "[Smudge]\r\n1=" + step.Argument + "\r\n";
+	BufferStraw straw(text.data(), (int)text.size());
+	CCINIClass ini;
+	ini.Load(straw, false, false, "smudgeline");
+	SmudgeClass::Read_INI(ini);
+	DebugString("AUTOTEST   smudgeline %s: read\n", step.Argument.c_str());
+}
+
+
 // timedsave: asks for a timed save at once, as the interval running out does.
 static void Timedsave_Step(StepType const &)
 {
@@ -12340,6 +12352,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"loadfile", Loadfile_Step},
 		{"campaign", Campaign_Step},
 		{"timedsave", Timedsave_Step},
+		{"smudgeline", Smudgeline_Step},
 		{"receivemap", Receive_Map_Step},
 		{"alphashapes", Alphashapes_Step},
 		{"blackout", Blackout_Step},

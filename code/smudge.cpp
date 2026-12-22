@@ -46,6 +46,7 @@
 #include "ccini.h"
 #include "cell.h"
 #include "globals.h"
+#include "mapparse.h"
 #include "savestream.h"
 #include "sun.h"
 #include "tracker.h"
@@ -209,6 +210,11 @@ void SmudgeClass::Read_INI(CCINIClass const & ini)
 				int y;
 				x = atoi(ptr);
 				ptr = strtok(NULL, ",");
+				if (ptr == NULL) {
+					MapParse::Begin_Line(INI_NAME, entry);
+					MapParse::Report("the line has no second cell number, the smudge is left out");
+					continue;
+				}
 				y = atoi(ptr);
 				Cell cell(x, y);
 
