@@ -8760,10 +8760,10 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 				IsTickedOff = true;
 			}
 		}
-		// DecloakDamagedTargets=no (Phobos) leaves the cloak alone.
-		if (warhead == NULL || warhead->Is_Decloaking_Damaged_Targets()) {
+		// DecloakDamagedTargets=no (Phobos) leaves the cloak alone, and so does a hit that heals or does no damage in Ares rules.
+		if ((warhead == NULL || warhead->Is_Decloaking_Damaged_Targets()) && (damage > 0 || !Are_Ares_Rules())) {
 			Do_Shimmer();
-		} else if (Cloak == CLOAKED || Cloak == CLOAKING) {
+		} else if (warhead != NULL && (Cloak == CLOAKED || Cloak == CLOAKING)) {
 			AUTOTEST_LOG("cloak kept %s hit by %s\n", TClass->Name(), warhead->Name());
 		}
 

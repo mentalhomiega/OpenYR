@@ -1,0 +1,39 @@
+; A hit that heals or does no damage leaves a cloaked object cloaked (Ares). A Chimera Core (YARIFT) renews the cloak of a Lasher
+; (LTNK) and a Conscript (E2) with a hit of no damage every 50 frames. At frame 420 a healing hit reaches both, and at 430 one that hurts.
+; Expected: from frame 300 on each `visual` line shows visual character 3 until 425; the hit at 430 uncloaks both. Before the change
+; they left the cloak every 50 frames, and at the healing hit.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-cloak-harmless-hits.txt -Mods MentalOmega -Uncapped -Seconds 150 -Filter "AUTOTEST   (visual|effects|poweronline)|AUTOTEST frame|Exception"
+30 command CenterBase
+35 reveal
+40 own NANRCT 35 54
+45 own YARIFT 50 50
+46 poweronline YARIFT
+50 own LTNK 54 50
+51 own E2 54 53
+52 own E1 30 30
+250 effects LTNK
+250 poweronline YARIFT
+300 where LTNK
+300 where E2
+310 where LTNK
+310 where E2
+320 where LTNK
+320 where E2
+330 where LTNK
+330 where E2
+340 where LTNK
+340 where E2
+350 where LTNK
+350 where E2
+360 where LTNK
+360 where E2
+420 hit LTNK:RegenHealWH@E1 -5
+420 hit E2:RegenHealWH@E1 -5
+425 where LTNK
+425 where E2
+430 hit LTNK:HE@E1 10
+430 hit E2:HE@E1 10
+435 where LTNK
+435 where E2
+440 quit

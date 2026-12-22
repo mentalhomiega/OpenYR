@@ -114,7 +114,7 @@ Attackers lose the object as a target when it starts to hide, and any that picke
 Each event below ends the cloak and starts the full fade back into view:
 
 - **Firing:** an object that is not fully visible cannot fire. A vehicle uncloaks only once its target is within the range of the weapon it would fire, so a target beyond that range leaves it hidden. An infantryman or a structure uncloaks at any range once it holds a target. An aircraft is the exception: it may fire during either fade, and uncloaks only when it tries to fire while fully hidden. A weapon with [`DecloakToFire=no`](/keys/decloaktofire/#scope-weapontype) fires without either rule, so the object stays hidden.
-- **Being hit:** any hit that does not destroy the object, including a heal and a hit its armor reduces to nothing.
+- **Being hit:** any hit that does not destroy the object, including a heal and a hit its armor reduces to nothing. In Ares rules, which declare armor types of their own in `[ArmorTypes]`, only a hit that does damage counts.
 - **Crushing:** a vehicle that crushes anything.
 - **Planting a demolition charge:** an infantryman that plants one on a structure.
 - **Carrying a captured flag:** a vehicle holding one is uncloaked on every frame, so it can never stay hidden.
