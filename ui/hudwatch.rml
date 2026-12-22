@@ -18,13 +18,13 @@
 <body data-model="hudwatch" data-style-font-size="unit">
 	<div id="watch-table" class="box" data-if="table_on" data-style-left="table.left" data-style-top="table.top" data-style-width="table.width" data-style-height="table.height">
 		<div class="frame chrome" data-style-font-size="line"><div class="chrome-fill" data-style-image-color="fill"></div><div class="chrome-edge" data-style-image-color="border"></div></div>
-		<div id="headings"><div class="player"><div class="t">Player</div></div><div class="figure" data-for="heading : headings" data-style-width="heading.width"><div class="t">{{heading.text}}</div></div></div>
+		<div id="headings"><div class="player"><div class="t">Player</div></div><div class="figure" data-for="heading : headings" data-class-centred="heading.centred" data-class-leading="heading.leading" data-style-width="heading.width"><div class="t">{{heading.text}}</div></div></div>
 		<div id="rows">
 			<div class="row" data-for="row : rows" data-class-defeated="row.defeated" data-class-watched="row.watched" data-style-height="row_height">
 				<div class="shade" data-style-background-color="row.color"></div>
 				<div class="player"><div class="swatch" data-style-background-color="row.swatch"></div><img class="flag" data-if="row.flag != ''" data-attr-src="row.flag"/><div class="t name">{{row.name}}</div></div>
 				<div class="figure" data-for="cell : row.cells" data-style-width="cell.width"><div class="t">{{cell.text}}</div></div>
-				<div class="icon" data-for="icon : row.icons"><img data-attr-src="icon.source" rect="0 0 60 38"/><div class="count"><div class="t">{{icon.count}}</div></div></div>
+				<div class="icon" data-for="icon : row.icons" data-class-tall="tall" data-style-width="icon.width" data-style-flex-basis="icon.width"><div class="picture" data-if="icon.source != ''"><img data-attr-src="icon.source" rect="0 0 60 38"/><div class="count" data-if="icon.count != ''"><div class="t">{{icon.count}}</div></div><div class="behind" data-if="icon.behind != ''"><div class="t">{{icon.behind}}</div></div><div class="state" data-if="icon.state != ''"><div class="t">{{icon.state}}</div></div><div class="bar" data-if="icon.bar != ''"><div class="bar-fill" data-style-width="icon.bar"></div></div></div><div class="t none" data-if="icon.source == ''">-</div></div>
 				<div class="more" data-if="row.more != ''"><div class="t">{{row.more}}</div></div>
 			</div>
 			<div id="track" data-if="scrolls"><div id="thumb" data-style-top="thumb_top" data-style-height="thumb_height" data-style-background-color="ring"></div></div>

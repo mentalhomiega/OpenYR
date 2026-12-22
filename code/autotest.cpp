@@ -5405,6 +5405,19 @@ static void Windowresize_Step(StepType const & step)
 }
 
 
+// windowwheel x y notches: moves the pointer to that window pixel and turns the wheel there, up for a positive count, as
+// the mouse gives it.
+static void Windowwheel_Step(StepType const & step)
+{
+	WindowEvent event = Move_Pointer(step.Argument_Int(), step.X);
+	event.Type = WINDOW_EVENT_MOUSE_WHEEL;
+	event.Wheel = step.Y < 0 ? -1.0f : 1.0f;
+	for (int notch = 0; notch < std::abs(step.Y); notch++) {
+		Send_Window_Event(event, ScriptReceiver::GAME_WINDOW);
+	}
+}
+
+
 // windowclick x y: a left click at that window pixel, taken from the window the way the mouse gives it,
 // so it is converted to the frame as a player's click is. windowdouble x y is the same click as the second
 // of a quick pair, whose press SDL reports with Clicks 2.
@@ -9942,21 +9955,36 @@ static void Watchscroll_Step(StepType const & step)
 }
 
 
-// watchstats: whether this machine watches the match, and every page's figures for every player.
+// watchstats: reads the figures afresh and writes whether this machine watches the match and every page's figures for every player.
 static void Watchstats_Step(StepType const &)
 {
+	auto const written = [](WatchPicture const & picture) {
+		if (picture.Icon.empty()) {
+			return(std::string("-"));
+		}
+		std::string text = picture.Icon;
+		for (std::string const & part : {picture.Count.empty() ? std::string() : "x" + picture.Count, picture.State, picture.Behind}) {
+			if (!part.empty()) {
+				text += " " + part;
+			}
+		}
+		return(text);
+	};
+	Watch_Stats_Update(true);
 	DebugString("AUTOTEST watchstats frame %d watching %d view %d clock %s page %s players %d\n", Frame, (int)Is_Watching_Match(), (int)Spectator_View_On(),
 		Watch_Clock_Text(Watch_Clock_Seconds()).c_str(), Watch_Page(Watch_Hud_Page()).Name, (int)Watch_Players().size());
 	for (WatchPlayer const & player : Watch_Players()) {
 		std::string line = player.Name + (player.Defeated ? " (defeated)" : "");
 		for (WatchPageType const & page : Watch_Pages()) {
 			for (WatchColumn const & column : page.Columns) {
-				line += std::string("; ") + column.Heading + " " + column.Text(player.Figures);
+				line += std::string("; ") + column.Heading + " " + (column.Text != nullptr ? column.Text(player.Figures) : written(column.Picture(player.Figures)));
 			}
-		}
-		line += "; Army";
-		for (WatchArmyType const & type : player.Figures.Army) {
-			line += " " + type.Icon + " x" + std::to_string(type.Count);
+			if (page.Pictures != nullptr) {
+				line += std::string("; ") + page.Name;
+				for (WatchPicture const & picture : page.Pictures(player.Figures)) {
+					line += " [" + written(picture) + "]";
+				}
+			}
 		}
 		DebugString("AUTOTEST   %s\n", line.c_str());
 	}
@@ -11940,6 +11968,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"panview", Panview_Step},
 		{"click", Click_Step},
 		{"windowmove", Windowmove_Step},
+		{"windowwheel", Windowwheel_Step},
 		{"windowresize", Windowresize_Step},
 		{"windowclick", [](StepType const & step) {Window_Click(step, 1);}},
 		{"windowrightclick", [](StepType const & step) {Window_Click(step, 1, WINDOW_BUTTON_RIGHT);}},

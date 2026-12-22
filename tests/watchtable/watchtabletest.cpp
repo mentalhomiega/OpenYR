@@ -7,7 +7,8 @@
  * See LICENSE.md for applicable additional terms and warranty disclaimers.
  ******************************************************************************/
 
-// Pins the spectator's table: its pages, the text of its figures, the size it takes, the rows' colours and the rates.
+// Pins the spectator's table: its pages, the text of its figures and pictures, the size it takes, the rows' colours and the
+// rates.
 
 #include "watchtable.h"
 
@@ -44,7 +45,7 @@ void Check_Pages(void)
 	for (WatchPageType const & page : Watch_Pages()) {
 		Check((int)page.Page == index++, page.Name);
 	}
-	Check(Watch_Page((WatchPage)99).Page == WatchPage::ARMY && Watch_Page((WatchPage)-1).Page == WatchPage::NONE, "a page out of range is held to the table");
+	Check(Watch_Page((WatchPage)99).Page == WatchPage::POWERS && Watch_Page((WatchPage)-1).Page == WatchPage::NONE, "a page out of range is held to the table");
 
 	WatchFigures figures;
 	figures.Cash = 9432;
@@ -71,6 +72,50 @@ void Check_Pages(void)
 }
 
 
+WatchPicture Queue_Of(WatchFigures const & figures, WatchQueue queue)
+{
+	WatchColumn const & column = Watch_Page(WatchPage::PRODUCTION).Columns[(std::size_t)queue];
+	return(column.Picture(figures));
+}
+
+
+void Check_Production(void)
+{
+	Check(Watch_Page(WatchPage::PRODUCTION).Columns.size() == (std::size_t)WatchQueue::COUNT, "a column for each queue");
+
+	WatchFigures figures;
+	figures.Production[(int)WatchQueue::VEHICLES] = {"tank", WatchStage::RUNNING, 45, 2};
+	figures.Production[(int)WatchQueue::INFANTRY] = {"dog", WatchStage::HELD, 30, 0};
+	figures.Production[(int)WatchQueue::BUILDINGS] = {"plant", WatchStage::READY, 100, 0};
+	figures.Production[(int)WatchQueue::SHIPS] = {"boat", WatchStage::NO_CASH, 5, 0};
+
+	WatchPicture const tank = Queue_Of(figures, WatchQueue::VEHICLES);
+	Check(tank.Icon == "tank" && tank.State == "45%" && tank.Percent == 45 && tank.Behind == "+2", "a running queue reads its percent and what waits");
+	Check(Queue_Of(figures, WatchQueue::INFANTRY).State == "Hold" && Queue_Of(figures, WatchQueue::INFANTRY).Behind.empty(), "a queue on hold says so");
+	Check(Queue_Of(figures, WatchQueue::BUILDINGS).State == "Ready" && Queue_Of(figures, WatchQueue::BUILDINGS).Percent == 100, "a finished item says so");
+	Check(Queue_Of(figures, WatchQueue::SHIPS).State == "No cash", "a queue short of money says so");
+	WatchPicture const empty = Queue_Of(figures, WatchQueue::AIRCRAFT);
+	Check(empty.Icon.empty() && empty.State.empty() && empty.Percent == -1, "an empty queue shows nothing");
+}
+
+
+void Check_Powers(void)
+{
+	WatchFigures figures;
+	figures.Powers = {{"nuke", WatchStage::RUNNING, 25, 312}, {"drop", WatchStage::READY, 100, 0}, {"spy", WatchStage::HELD, 60, 90},
+		{"wall", WatchStage::ACTIVE, 40, 20}};
+	std::vector<WatchPicture> const pictures = Watch_Page(WatchPage::POWERS).Pictures(figures);
+	Check(pictures.size() == 4, "a picture for each power");
+	Check(pictures[0].State == "5:12" && pictures[0].Percent == 25, "a charging power reads the time left");
+	Check(pictures[1].State == "Ready" && pictures[1].Percent == 100, "a charged power reads Ready");
+	Check(pictures[2].State == "Hold" && pictures[3].State == "Active", "held and running powers say so");
+
+	figures.Army = {{"e1", "Conscript", 12, 1200}};
+	std::vector<WatchPicture> const army = Watch_Page(WatchPage::ARMY).Pictures(figures);
+	Check(army.size() == 1 && army[0].Icon == "e1" && army[0].Count == "12" && army[0].Percent == -1, "the army page counts each kind");
+}
+
+
 void Check_Size(void)
 {
 	struct Frame { int Width; int Height; char const * Name; };
@@ -93,6 +138,12 @@ void Check_Size(void)
 	Check(!Watch_Table_Size(WatchPage::BASIC, 16, 1920, 1080, 250).Scrolls, "sixteen players fit at 1920x1080");
 	Check(Watch_Table_Size(WatchPage::BASIC, 16, 1280, 720, 250).Scrolls, "sixteen players scroll at 1280x720");
 	Check(Watch_Table_Size(WatchPage::ARMY, 4, 1280, 720, 250).Icons == WATCH_ICONS_MOST, "the army page has all its pictures at 1280x720");
+	Check(Watch_Table_Size(WatchPage::POWERS, 4, 1280, 720, 250).Icons == WATCH_POWERS_LEAST, "the powers page is narrow with no powers");
+	Check(Watch_Table_Size(WatchPage::POWERS, 4, 1280, 720, 250, 9).Icons == 9, "the powers page holds the longest list");
+	Check(Watch_Table_Size(WatchPage::POWERS, 4, 1280, 720, 250, 40).Icons >= 12, "a very long list has twelve places or more at 1280x720");
+	Check(Watch_Table_Size(WatchPage::ARMY, 4, 1280, 720, 250, 2).Icons == WATCH_ICONS_MOST, "the army page keeps its width");
+	WatchTableSize const tall = Watch_Table_Size(WatchPage::PRODUCTION, 16, 1280, 720, 250);
+	Check(tall.RowHeight == WATCH_TALL_ROW_HEIGHT && tall.Scrolls && tall.Rows >= 6, "sixteen players' production scrolls at 1280x720");
 	Check(Watch_Table_Size(WatchPage::BASIC, 0, 1280, 720, 250).Height == 0, "no players, no table");
 	Check(Watch_Scrolled(0, -1, 16, 12) == 0 && Watch_Scrolled(3, 5, 16, 12) == 4 && Watch_Scrolled(9, 0, 4, 4) == 0, "scrolling stops at the ends");
 }
@@ -144,6 +195,8 @@ void Check_Army(void)
 int main(void)
 {
 	Check_Pages();
+	Check_Production();
+	Check_Powers();
 	Check_Size();
 	Check_Colors();
 	Check_Rates();

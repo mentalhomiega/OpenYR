@@ -14,6 +14,7 @@
 
 #include <string>
 
+class SuperWeaponTypeClass;
 class Surface;
 class TechnoTypeClass;
 
@@ -29,3 +30,6 @@ void Draw_PCX_Cameo(Surface & surface, Surface const & cameo, Point2D const & po
 
 // Draws a type's cameo, its PCX picture or its shape, with its corner at the point of any hicolor surface. False when it has neither.
 bool Draw_Type_Cameo(Surface & surface, TechnoTypeClass const & type, Point2D const & at);
+
+// The same for a superweapon's cameo, as the sidebar draws it.
+bool Draw_Super_Type_Cameo(Surface & surface, SuperWeaponTypeClass const & type, Point2D const & at);

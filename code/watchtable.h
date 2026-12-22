@@ -7,8 +7,8 @@
  * See LICENSE.md for applicable additional terms and warranty disclaimers.
  ******************************************************************************/
 
-// The table of players a spectator reads: its pages and columns, the text of each figure, and the size it takes on the
-// screen (docs/INGAME_UI.md, "Spectator view"). Nothing here reads the game, so tests/watchtable builds it alone.
+// The table of players a spectator reads: its pages and columns, the text and pictures of each figure, and the size it
+// takes on the screen (docs/INGAME_UI.md, "Spectator view"). Nothing here reads the game, so tests/watchtable builds it alone.
 
 #pragma once
 
@@ -26,7 +26,70 @@ enum class WatchPage : int
 	ECONOMY,
 	COMBAT,
 	ARMY,
+	PRODUCTION,
+	POWERS,
 	COUNT
+};
+
+
+// The queues a player builds from, one column each on the production page.
+enum class WatchQueue : int
+{
+	BUILDINGS,
+	DEFENSES,
+	INFANTRY,
+	VEHICLES,
+	SHIPS,
+	AIRCRAFT,
+	COUNT
+};
+
+
+// Where the item of a queue or a power stands.
+enum class WatchStage : int
+{
+	RUNNING,	// Being built, or charging.
+	HELD,		// Put on hold, or cut off by low power or a lost building.
+	NO_CASH,	// Stopped until the player can pay.
+	READY,
+	ACTIVE		// A power that runs while it is switched on.
+};
+
+
+// What a player builds in one queue. No icon means the queue is empty.
+struct WatchProduction
+{
+	std::string Icon;
+	WatchStage Stage = WatchStage::RUNNING;
+	int Percent = 0;
+	int Behind = 0;		// The items that wait behind this one.
+
+	bool operator==(WatchProduction const &) const = default;
+};
+
+
+// A superweapon or support power a player has.
+struct WatchPower
+{
+	std::string Icon;
+	WatchStage Stage = WatchStage::RUNNING;
+	int Percent = 0;	// How far the charge is.
+	int Seconds = 0;	// Until it is ready.
+
+	bool operator==(WatchPower const &) const = default;
+};
+
+
+// A picture in a row, with what is written on it. No icon marks an empty place.
+struct WatchPicture
+{
+	std::string Icon;
+	std::string Count;		// At its lower corner.
+	std::string Behind;		// At its upper corner.
+	std::string State;		// Across its foot.
+	int Percent = -1;		// The bar under it, or -1 for none.
+
+	bool operator==(WatchPicture const &) const = default;
 };
 
 
@@ -64,14 +127,18 @@ struct WatchFigures
 	int BuildingsLost = 0;
 	int ArmyValue = 0;
 	std::vector<WatchArmyType> Army;
+	std::array<WatchProduction, (std::size_t)WatchQueue::COUNT> Production;
+	std::vector<WatchPower> Powers;
 };
 
 
+// A column shows a text or one picture.
 struct WatchColumn
 {
 	char const * Heading = nullptr;
 	int Width = 0;				// In frame pixels.
 	std::string (*Text)(WatchFigures const & figures) = nullptr;
+	WatchPicture (*Picture)(WatchFigures const & figures) = nullptr;
 };
 
 
@@ -81,7 +148,16 @@ struct WatchPageType
 	char const * Name = nullptr;	// The value of [Options] SpectatorPage in RA2MD.INI.
 	char const * Label = nullptr;
 	std::span<WatchColumn const> Columns = {};
-	bool Icons = false;			// Shows a picture for each kind of unit in place of columns.
+
+	// A page may show a list of pictures of any length in place of columns, each PictureWidth wide. The table has room for
+	// the longest list, at least Least and at most Most of them.
+	std::vector<WatchPicture> (*Pictures)(WatchFigures const & figures) = nullptr;
+	char const * PicturesHeading = nullptr;
+	int PictureWidth = 0;
+	int Least = 0;
+	int Most = 0;
+
+	bool Tall = false;			// Its rows hold the larger pictures, with a bar under each.
 };
 
 std::span<WatchPageType const> Watch_Pages(void);
@@ -93,9 +169,14 @@ enum WatchTableEnums
 	WATCH_HEADING_HEIGHT = 18,
 	WATCH_ROW_HEIGHT = 20,
 	WATCH_ICON_ROW_HEIGHT = 28,
+	WATCH_TALL_ROW_HEIGHT = 36,
 	WATCH_PLAYER_WIDTH = 180,		// The row's colour mark, flag and name.
 	WATCH_ICON_STEP = 42,
 	WATCH_ICONS_MOST = 10,
+	WATCH_QUEUE_WIDTH = 58,
+	WATCH_POWER_STEP = 52,
+	WATCH_POWERS_LEAST = 4,
+	WATCH_POWERS_MOST = 16,
 	WATCH_ICONS_MORE_WIDTH = 34,	// Room for "+3" after the last picture.
 	WATCH_SCROLLBAR_WIDTH = 10,
 	WATCH_ROWS_LEAST = 3,
@@ -109,13 +190,14 @@ struct WatchTableSize
 	int Height = 0;
 	int Rows = 0;			// The rows shown at a time; the rest scroll.
 	int RowHeight = 0;
-	int Icons = 0;			// The pictures a row of the army page has room for.
+	int Icons = 0;			// The pictures a row of a list page has room for.
 	bool Scrolls = false;
 };
 
 // The table's size on a frame of the given size beside a panel of the given width at the frame's right, in frame pixels. It
-// takes at most two fifths of the frame's height, so that a match of many players leaves the map in view.
-WatchTableSize Watch_Table_Size(WatchPage page, int players, int frame_width, int frame_height, int panel_width);
+// takes at most two fifths of the frame's height, so that a match of many players leaves the map in view. The longest list
+// of pictures a player has sets the width of a page that shows lists.
+WatchTableSize Watch_Table_Size(WatchPage page, int players, int frame_width, int frame_height, int panel_width, int longest = 0);
 
 // The first row to show when the list is moved by rows, held so that the last page is full.
 int Watch_Scrolled(int top, int by, int players, int rows);

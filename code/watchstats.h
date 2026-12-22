@@ -36,8 +36,8 @@ struct WatchPlayer
 // The players of the match in house order, brought up to date by Watch_Stats_Update. Empty for a person who plays.
 std::vector<WatchPlayer> const & Watch_Players(void);
 
-// Reads the players' figures again, a few times a second. Called before each interface pass.
-void Watch_Stats_Update(void);
+// Reads the players' figures again, a few times a second, or at once with now. Called before each interface pass.
+void Watch_Stats_Update(bool now = false);
 
 // Forgets every figure, before the houses are deleted.
 void Watch_Stats_Reset(void);
@@ -80,5 +80,7 @@ struct WatchCard
 };
 WatchCard Watch_Selected_Card(void);
 
-// The picture name a document gives to show a type's cameo (WATCH_CAMEO_SUFFIX in uihudwatch.cpp makes the picture).
+// The picture name a document gives to show a cameo: a type's name, or a superweapon type's name followed by
+// WATCH_POWER_SUFFIX, and then WATCH_CAMEO_SUFFIX (uihudwatch.cpp makes the picture).
 constexpr char const * WATCH_CAMEO_SUFFIX = ".cameo";
+constexpr char const * WATCH_POWER_SUFFIX = ".power";

@@ -1,0 +1,44 @@
+; The spectator who joins lan-spectator-host.txt, as lan-spectator-watch.txt does, then reads the spectator's table in the match.
+; Expected: watchstats reads watching 1 view 1 with the host and the computer player, the two copies show the same check values, and
+; the screenshots show the table's pages.
+; Run: the host as lan-spectator-host.txt says, then this script in a second copy with -BinDir, both with OPENYR_LAN_MEET=1.
+; Manual: needs the matching host script in a second copy of the game.
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Watchy
+ui wait 15000
+ui choose Hosty's Game
+ui wait 8000
+ui choose Hosty's Game
+ui wait 8000
+ui choose Hosty's Game
+ui wait 800
+ui press Join
+ui waitfor accept 30
+ui wait 4000
+ui click side
+ui wait 600
+ui choose side|Spectator
+ui wait 1500
+ui text #players
+ui wait 2500
+ui press Accept
+ui wait 3000
+ui text #players
+ui shot lan-spectator-watch-room
+ui wait 65000
+
+
+300 log spectator frame 300
+900 watchpage Production
+901 watchstats
+910 windowshot lan-watch-production
+911 watchpage Powers
+920 windowshot lan-watch-powers
+921 watchpage Basic
+930 windowshot lan-watch-basic
+1500 quit

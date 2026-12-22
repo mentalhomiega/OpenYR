@@ -59,7 +59,13 @@ void Watch_Hud_Update(void)
 
 	int const players = (int)Watch_Players().size();
 	int const scale = Hud_Framework_On() ? Hud_Scale_Percent() : 100;
-	Table = Watch_Table_Size(Watch_Hud_Page(), players, VisibleRect.Width * 100 / scale, VisibleRect.Height * 100 / scale, HUD_PANEL_WIDTH);
+	int longest = 0;
+	if (auto const pictures = Watch_Page(Watch_Hud_Page()).Pictures) {
+		for (WatchPlayer const & player : Watch_Players()) {
+			longest = std::max(longest, (int)pictures(player.Figures).size());
+		}
+	}
+	Table = Watch_Table_Size(Watch_Hud_Page(), players, VisibleRect.Width * 100 / scale, VisibleRect.Height * 100 / scale, HUD_PANEL_WIDTH, longest);
 	TopRow = Watch_Scrolled(TopRow, 0, players, Table.Rows);
 
 	int const pages = (int)Watch_Pages().size();

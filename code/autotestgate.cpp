@@ -22,7 +22,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"shapechanges", "canbuild", "hotkey", "binding", "scheme", "bind", "camera", "tab", "modes",
 	"sidebarbuttons", "planplaces", "radarscan", "placement", "placementmarks", "modsig", "findscenario", "stockcheck", "previewtime",
 	"psoffset", "particlepalette", "triggerlog", "dumpfile", "mixof", "superbar", "sidecounters", "planning",
-	"planstate", "select", "selectadd", "selectany", "view", "panview", "windowmove", "windowresize",
+	"planstate", "select", "selectadd", "selectany", "view", "panview", "windowmove", "windowresize", "windowwheel",
 	"shroudhash", "shotlog", "follow", "ini", "speak", "speaknow", "speakas", "stopspeaking", "evalines",
 	"evafile", "evatypes", "evavoice", "musicstage", "musicscan", "musicmode", "musiclist", "musicopen", "maps", "inifile", "pcxcameo",
 	"truecolour", "truecolourdir", "extract", "exportshape", "exportpal", "versus", "typesounds",

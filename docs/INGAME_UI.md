@@ -1152,8 +1152,12 @@ A row shows a mark in the player's colour, the country's flag, the name and the 
 | Economy | Income/min, Harvested, Spent, Harvesters, Refineries, Oil derricks |
 | Combat | Destroyed and Lost (what the objects cost), Units killed, Units lost, Bldgs killed, Bldgs lost, Army value |
 | Army | A picture with a count for each kind of unit the player has, the most valuable kind first, and "+3" for kinds that find no room |
+| Production | Buildings, Defense, Infantry, Vehicles, Ships, Aircraft: a picture of what each queue builds, or a dash |
+| Support powers | A picture for each superweapon and support power the player has |
 
-`Watch_Pages` in `code/watchtable.cpp` holds the pages. A new page is a value of `WatchPage`, an entry there with its columns, and a name for the settings file in `code/optionsettings.cpp`. The page shown last is kept as `[Options] SpectatorPage`.
+On the Production page a picture reads the percent built, "Hold", "No cash" or "Ready", has a bar under it as far as the item is built, and counts at its corner the items that wait behind it, as "+2". A player builds with one factory for each queue. A computer player builds with one on each producing structure, so the item furthest along shows and the others count as waiting. On the Support powers page a picture reads the time left, "Ready", "Hold" (low power or a lost structure) or "Active", with a bar as far as it is charged. A power that has no cameo (`SW.ShowCameo=no`) is left out, and the page is as wide as the longest list, up to 16. The words tell the states apart, so none rests on a colour.
+
+`Watch_Pages` in `code/watchtable.cpp` holds the pages. A new page is a value of `WatchPage`, an entry there with its columns (each a text or a picture) or its list of pictures, and a name for the settings file in `code/optionsettings.cpp`. The page shown last is kept as `[Options] SpectatorPage`.
 
 The table takes at most two fifths of the screen's height. Players who do not fit are reached with the mouse wheel over the table, and a bar at its right edge shows the place in the list: at 1280x720 the text pages show 12 players at a time, and at 1920x1080 all 16.
 

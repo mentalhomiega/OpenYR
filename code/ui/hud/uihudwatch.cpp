@@ -24,6 +24,7 @@
 #include "replay.h"
 #include "sidebar.h"
 #include "superbarlayout.h"
+#include "suprtype.h"
 #include "techtype.h"
 #include "ui/rml/rmlsurface.h"
 #include "ui/rml/rmltexture.h"
@@ -54,6 +55,8 @@ struct WatchHeading
 {
 	std::string Text;
 	std::string Width;
+	bool Centred = false;
+	bool Leading = false;	// The heading of a list of pictures, set at the left of its room.
 
 	bool operator==(WatchHeading const &) const = default;
 };
@@ -61,8 +64,12 @@ struct WatchHeading
 
 struct WatchIcon
 {
-	std::string Source;
+	std::string Source;		// Empty for an empty place.
 	std::string Count;
+	std::string Behind;
+	std::string State;
+	std::string Bar;		// The width of the bar's fill, or empty for no bar.
+	std::string Width;
 
 	bool operator==(WatchIcon const &) const = default;
 };
@@ -133,6 +140,7 @@ struct WatchState
 	bool TableOn = false;
 	std::vector<WatchHeading> Headings;
 	std::string RowHeight;
+	bool Tall = false;
 	std::vector<WatchRow> Rows;
 	bool Scrolls = false;
 	std::string ThumbTop;
@@ -157,16 +165,29 @@ std::string Color_Text(WatchRGB const & color)
 }
 
 
-// Makes the picture of a type's cameo for an <img> of a document.
+// The width of a tall picture, and of a full bar under it, in frame pixels.
+constexpr int WATCH_TALL_PICTURE_WIDTH = 48;
+
+
+// Draws the cameo a picture names: a type's, or with WATCH_POWER_SUFFIX a superweapon's.
+bool Draw_Named_Cameo(Surface & sheet, std::string const & name)
+{
+	std::size_t const suffix = std::strlen(WATCH_POWER_SUFFIX);
+	if (name.size() > suffix && name.compare(name.size() - suffix, suffix, WATCH_POWER_SUFFIX) == 0) {
+		SuperWeaponType const id = SuperWeaponTypeClass::From_Name(name.substr(0, name.size() - suffix).c_str());
+		return(id != SUPER_NONE && Draw_Super_Type_Cameo(sheet, *SuperWeaponTypes[id], Point2D(0, 0)));
+	}
+	TechnoTypeClass const * const type = TechnoTypeClass::From_Name(name.c_str());
+	return(type != NULL && Draw_Type_Cameo(sheet, *type, Point2D(0, 0)));
+}
+
+
+// Makes the picture of a cameo for an <img> of a document.
 bool Make_Cameo(std::string const & name, std::vector<unsigned char> & rgba, int & width, int & height)
 {
-	TechnoTypeClass const * const type = TechnoTypeClass::From_Name(name.c_str());
-	if (type == NULL) {
-		return(false);
-	}
 	BSurface sheet(SUPERBAR_CAMEO_WIDTH, SUPERBAR_CAMEO_HEIGHT, 2);
 	sheet.Fill_Rect(sheet.Get_Rect(), 0);
-	if (!Draw_Type_Cameo(sheet, *type, Point2D(0, 0))) {
+	if (!Draw_Named_Cameo(sheet, name)) {
 		return(false);
 	}
 	std::vector<unsigned short> last;
@@ -272,8 +293,14 @@ class UIHudWatchClass : public UIHudElementClass
 			box.RegisterMember("height", &WatchBox::Height);
 			heading.RegisterMember("text", &WatchHeading::Text);
 			heading.RegisterMember("width", &WatchHeading::Width);
+			heading.RegisterMember("centred", &WatchHeading::Centred);
+			heading.RegisterMember("leading", &WatchHeading::Leading);
 			icon.RegisterMember("source", &WatchIcon::Source);
 			icon.RegisterMember("count", &WatchIcon::Count);
+			icon.RegisterMember("behind", &WatchIcon::Behind);
+			icon.RegisterMember("state", &WatchIcon::State);
+			icon.RegisterMember("bar", &WatchIcon::Bar);
+			icon.RegisterMember("width", &WatchIcon::Width);
 			entry.RegisterMember("value", &WatchEntry::Value);
 			entry.RegisterMember("label", &WatchEntry::Label);
 			entry.RegisterMember("swatch", &WatchEntry::Swatch);
@@ -333,6 +360,7 @@ class UIHudWatchClass : public UIHudElementClass
 				&& model.Bind("table_on", &State.TableOn)
 				&& model.Bind("headings", &State.Headings)
 				&& model.Bind("row_height", &State.RowHeight)
+				&& model.Bind("tall", &State.Tall)
 				&& model.Bind("rows", &State.Rows)
 				&& model.Bind("scrolls", &State.Scrolls)
 				&& model.Bind("thumb_top", &State.ThumbTop)
@@ -416,6 +444,12 @@ class UIHudWatchClass : public UIHudElementClass
 			return(changed);
 		}
 
+		static WatchIcon Icon_Of(WatchPicture const & picture, int width)
+		{
+			std::string const bar = picture.Percent >= 0 ? Ems(WATCH_TALL_PICTURE_WIDTH * std::min(picture.Percent, 100) / 100) : "";
+			return(WatchIcon{picture.Icon, picture.Count, picture.Behind, picture.State, bar, Ems(width)});
+		}
+
 		static WatchRow Row_Of(WatchPlayer const & player, WatchPageType const & page, int icons)
 		{
 			WatchRow row;
@@ -426,15 +460,19 @@ class UIHudWatchClass : public UIHudElementClass
 			row.Defeated = player.Defeated;
 			row.Watched = player.House == Watched_House();
 			for (WatchColumn const & column : page.Columns) {
-				row.Cells.push_back({column.Text(player.Figures), Ems(column.Width)});
-			}
-			if (page.Icons) {
-				std::vector<WatchArmyType> const & army = player.Figures.Army;
-				int const shown = std::min(icons, (int)army.size());
-				for (int index = 0; index < shown; index++) {
-					row.Icons.push_back({army[index].Icon, std::to_string(army[index].Count)});
+				if (column.Picture != nullptr) {
+					row.Icons.push_back(Icon_Of(column.Picture(player.Figures), column.Width));
+				} else {
+					row.Cells.push_back({column.Text(player.Figures), Ems(column.Width)});
 				}
-				row.More = shown < (int)army.size() ? "+" + std::to_string(army.size() - shown) : "";
+			}
+			if (page.Pictures != nullptr) {
+				std::vector<WatchPicture> const pictures = page.Pictures(player.Figures);
+				int const shown = std::min(icons, (int)pictures.size());
+				for (int index = 0; index < shown; index++) {
+					row.Icons.push_back(Icon_Of(pictures[index], page.PictureWidth));
+				}
+				row.More = shown < (int)pictures.size() ? "+" + std::to_string(pictures.size() - shown) : "";
 			}
 			return(row);
 		}
@@ -448,7 +486,10 @@ class UIHudWatchClass : public UIHudElementClass
 
 			std::vector<WatchHeading> headings;
 			for (WatchColumn const & column : page.Columns) {
-				headings.push_back({column.Heading, Ems(column.Width)});
+				headings.push_back({column.Heading, Ems(column.Width), column.Picture != nullptr});
+			}
+			if (page.PicturesHeading != nullptr) {
+				headings.push_back({page.PicturesHeading, Ems(size.Icons * page.PictureWidth), false, true});
 			}
 			std::vector<WatchRow> rows;
 			for (int index = top; index < std::min(top + size.Rows, (int)players.size()); index++) {
@@ -460,6 +501,7 @@ class UIHudWatchClass : public UIHudElementClass
 			bool changed = Assign(State.TableOn, size.Height > 0, "table_on");
 			changed |= Assign(State.Headings, headings, "headings");
 			changed |= Assign(State.RowHeight, Ems(size.RowHeight), "row_height");
+			changed |= Assign(State.Tall, page.Tall, "tall");
 			changed |= Assign(State.Rows, rows, "rows");
 			changed |= Assign(State.Scrolls, size.Scrolls, "scrolls");
 			changed |= Assign(State.ThumbTop, Ems(track * top / count), "thumb_top");

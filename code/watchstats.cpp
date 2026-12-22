@@ -15,6 +15,7 @@
 #include "building.h"
 #include "builtype.h"
 #include "event.h"
+#include "factory.h"
 #include "foot.h"
 #include "globals.h"
 #include "goptions.h"
@@ -31,6 +32,9 @@
 #include "rules.h"
 #include "scenario.h"
 #include "session.h"
+#include "stimer.h"
+#include "super.h"
+#include "suprtype.h"
 #include "techno.h"
 #include "techtype.h"
 #include "unit.h"
@@ -39,6 +43,7 @@
 
 #include <algorithm>
 #include <map>
+#include <tuple>
 
 
 namespace
@@ -132,6 +137,12 @@ bool Is_Harvester(TechnoClass const & techno)
 }
 
 
+std::string Cameo_Of(TechnoTypeClass const & type)
+{
+	return(std::string(type.Name()) + WATCH_CAMEO_SUFFIX);
+}
+
+
 // A vehicle that founds a base is a unit the player has, but no part of the army's value.
 bool Founds_Base(TechnoClass const & techno)
 {
@@ -157,6 +168,82 @@ void Read_Building(BuildingClass const & building, WatchFigures & figures)
 
 
 using ArmyMap = std::map<TechnoTypeClass const *, int>;
+using FactoryList = std::vector<FactoryClass *>;
+
+
+WatchQueue Queue_Of(TechnoClass const & item)
+{
+	switch ((RTTIType)item.RTTI) {
+		case RTTI_BUILDING: return(static_cast<BuildingClass const &>(item).Class->BuildCat == BUILDCAT_COMBAT ? WatchQueue::DEFENSES : WatchQueue::BUILDINGS);
+		case RTTI_INFANTRY: return(WatchQueue::INFANTRY);
+		case RTTI_AIRCRAFT: return(WatchQueue::AIRCRAFT);
+		default: break;
+	}
+	return(item.TClass->IsNaval ? WatchQueue::SHIPS : WatchQueue::VEHICLES);
+}
+
+
+WatchStage Stage_Of(FactoryClass & factory)
+{
+	if (factory.Has_Completed()) {
+		return(WatchStage::READY);
+	}
+	if (factory.Is_Suspended()) {
+		return(WatchStage::HELD);
+	}
+	return(factory.Is_Waiting_For_Money() ? WatchStage::NO_CASH : WatchStage::RUNNING);
+}
+
+
+// A player builds with the factory the house has for each queue, a computer player with one on each producing structure,
+// so several may fill one queue. The one furthest along shows, and the others count as waiting behind it.
+void Read_Production(FactoryList const & factories, WatchFigures & figures)
+{
+	for (FactoryClass * const factory : factories) {
+		TechnoClass const * const item = factory->Get_Object();
+		if (item == NULL) {
+			continue;
+		}
+		WatchProduction & shown = figures.Production[(std::size_t)Queue_Of(*item)];
+		int const percent = factory->Completion() * 100 / FactoryClass::STEP_COUNT;
+		int const behind = factory->Queued_Count();
+		if (shown.Icon.empty()) {
+			shown = {Cameo_Of(*item->TClass), Stage_Of(*factory), percent, behind};
+			continue;
+		}
+		int const waiting = shown.Behind + behind + 1;
+		if (percent > shown.Percent) {
+			shown = {Cameo_Of(*item->TClass), Stage_Of(*factory), percent, 0};
+		}
+		shown.Behind = waiting;
+	}
+}
+
+
+// The superweapons and support powers that have a cameo, in the order of their types.
+void Read_Powers(HouseClass const & house, WatchFigures & figures)
+{
+	for (int index = 0; index < house.SuperWeapon.Count(); index++) {
+		SuperClass const * const super = house.SuperWeapon[index];
+		if (super == NULL || !super->Is_Present() || super->Class == NULL || !super->Class->Keys.ShowCameo) {
+			continue;
+		}
+		WatchPower power;
+		power.Icon = std::string(super->Class->Name()) + WATCH_POWER_SUFFIX + WATCH_CAMEO_SUFFIX;
+		int const left = super->Control.Value();
+		int const full = super->Get_Recharge_Time();
+		power.Percent = full > 0 ? std::clamp(100 - (int)((long long)left * 100 / full), 0, 100) : 0;
+		power.Seconds = left / TICKS_PER_SECOND;
+		if (super->Is_Suspended()) {
+			power.Stage = WatchStage::HELD;
+		} else if (super->Class->UseChargeDrain && super->Is_Drain_Active()) {
+			power.Stage = WatchStage::ACTIVE;
+		} else if (super->Is_Ready()) {
+			power.Stage = WatchStage::READY;
+		}
+		figures.Powers.push_back(std::move(power));
+	}
+}
 
 void Read_Unit(TechnoClass const & unit, WatchFigures & figures, ArmyMap & army)
 {
@@ -183,6 +270,17 @@ void Read_Objects(std::vector<WatchPlayer> & players)
 		slots[House_Slot(players[index].House)] = (int)index;
 	}
 	std::vector<ArmyMap> armies(players.size());
+	std::vector<FactoryList> factories(players.size());
+	for (std::size_t index = 0; index < players.size(); index++) {
+		HouseClass const & house = *players[index].House;
+		for (auto const & [rtti, buildcat, naval] : {std::tuple{RTTI_BUILDING, BUILDCAT_DONTCARE, false}, std::tuple{RTTI_BUILDING, BUILDCAT_COMBAT, false},
+				std::tuple{RTTI_INFANTRY, BUILDCAT_DONTCARE, false}, std::tuple{RTTI_UNIT, BUILDCAT_DONTCARE, false},
+				std::tuple{RTTI_UNIT, BUILDCAT_DONTCARE, true}, std::tuple{RTTI_AIRCRAFT, BUILDCAT_DONTCARE, false}}) {
+			if (FactoryClass * const factory = house.Fetch_Factory(rtti, buildcat, naval)) {
+				factories[index].push_back(factory);
+			}
+		}
+	}
 
 	auto read = [&](TechnoClass const & techno) {
 		int const slot = techno.House != NULL ? slots[House_Slot((HouseClass const *)techno.House)] : -1;
@@ -200,6 +298,13 @@ void Read_Objects(std::vector<WatchPlayer> & players)
 		if (!techno.IsActive || techno.IsInLimbo) {
 			continue;
 		}
+		if (techno.RTTI == RTTI_BUILDING) {
+			FactoryClass * const factory = static_cast<BuildingClass const &>(techno).Factory;
+			int const slot = factory != NULL && techno.House != NULL ? slots[House_Slot((HouseClass const *)techno.House)] : -1;
+			if (slot >= 0) {
+				factories[slot].push_back(factory);
+			}
+		}
 		read(techno);
 		techno.Cargo.For_Each_Attached([&](FootClass const * passenger) {read(*passenger);});
 		if (techno.RTTI == RTTI_BUILDING) {
@@ -213,9 +318,11 @@ void Read_Objects(std::vector<WatchPlayer> & players)
 	for (std::size_t index = 0; index < players.size(); index++) {
 		std::vector<WatchArmyType> & army = players[index].Figures.Army;
 		for (auto const & [type, count] : armies[index]) {
-			army.push_back({std::string(type->Name()) + WATCH_CAMEO_SUFFIX, type->Full_Name(), count, count * type->Cost_Of(players[index].House)});
+			army.push_back({Cameo_Of(*type), type->Full_Name(), count, count * type->Cost_Of(players[index].House)});
 		}
 		Watch_Sort_Army(army);
+		Read_Production(factories[index], players[index].Figures);
+		Read_Powers(*players[index].House, players[index].Figures);
 	}
 }
 
@@ -309,7 +416,7 @@ void Watch_Stats_Reset(void)
 }
 
 
-void Watch_Stats_Update(void)
+void Watch_Stats_Update(bool now_wanted)
 {
 	if (!Is_Watching_Match()) {
 		if (!Players.empty()) {
@@ -319,7 +426,7 @@ void Watch_Stats_Update(void)
 	}
 	Advance_Clock();
 	std::int64_t const now = Monotonic_Nanoseconds();
-	if (now < NextRead) {
+	if (now < NextRead && !now_wanted) {
 		return;
 	}
 	NextRead = now + READ_NANOSECONDS;
@@ -443,7 +550,7 @@ WatchCard Watch_Selected_Card(void)
 	card.Name = techno->TClass->Full_Name();
 	card.Kind = Kind_Of(*techno);
 	card.Owner = Name_Of(techno->House);
-	card.Icon = std::string(techno->TClass->Name()) + WATCH_CAMEO_SUFFIX;
+	card.Icon = Cameo_Of(*techno->TClass);
 	card.Cost = Watch_Money_Text(techno->TClass->Cost_Of(techno->House));
 	card.Health = std::to_string((int)techno->Strength) + "/" + std::to_string(techno->TClass->MaxStrength);
 	return(card);

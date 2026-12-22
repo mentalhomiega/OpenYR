@@ -1,0 +1,17 @@
+; The spectator interface at a HUD size of 150%: the parts keep their places, and the picker and the view menu answer a click where
+; they are drawn.
+; Expected: hudlayout lists the watch elements at one and a half times their size; each page is drawn whole; the wheel over the table
+; scrolls no list of four players and leaves the zoom alone; the click on the picker opens the list of pages.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/spectator-view-hud-size.txt -Map XMP22S8.MAP -AIPlayers 4 -AICountries "0,6,9,2" -Width 1920 -Height 1080 -Uncapped -Seconds 240 -Settings "[Settings]<newline>IsSpectator=yes<newline>[Video]<newline>WindowedScaling=0<newline>[Options]<newline>HudScale=150" -Filter "AUTOTEST|Exception"
+100 hudlayout
+3000 watchpage Basic
+3010 windowshot watch-hud150-basic
+3011 watchpage Production
+3020 windowshot watch-hud150-production
+3021 watchpage Powers
+3022 grantai LightningStormSpecial
+3023 grantai NukeSpecial
+3030 windowshot watch-hud150-powers
+3031 windowclick 240 28
+3040 windowshot watch-hud150-pages-open
+3050 quit

@@ -59,12 +59,73 @@ constexpr WatchColumn Combat_Columns[] = {
 	{"Army value", 80, [](Figures of) {return(Watch_Money_Text(of.ArmyValue));}},
 };
 
+// A state is written out, since the bar alone does not tell one from another.
+std::string State_Text(WatchStage stage, std::string running)
+{
+	switch (stage) {
+		case WatchStage::HELD: return("Hold");
+		case WatchStage::NO_CASH: return("No cash");
+		case WatchStage::READY: return("Ready");
+		case WatchStage::ACTIVE: return("Active");
+		case WatchStage::RUNNING: break;
+	}
+	return(running);
+}
+
+template<WatchQueue QUEUE>
+WatchPicture Queue_Picture(Figures of)
+{
+	WatchProduction const & item = of.Production[(std::size_t)QUEUE];
+	WatchPicture picture;
+	if (!item.Icon.empty()) {
+		picture.Icon = item.Icon;
+		picture.Percent = item.Stage == WatchStage::READY ? 100 : item.Percent;
+		picture.State = State_Text(item.Stage, Number(item.Percent) + "%");
+		picture.Behind = item.Behind > 0 ? "+" + Number(item.Behind) : "";
+	}
+	return(picture);
+}
+
+std::vector<WatchPicture> Army_Pictures(Figures of)
+{
+	std::vector<WatchPicture> pictures;
+	for (WatchArmyType const & type : of.Army) {
+		pictures.push_back({.Icon = type.Icon, .Count = Number(type.Count)});
+	}
+	return(pictures);
+}
+
+std::vector<WatchPicture> Power_Pictures(Figures of)
+{
+	std::vector<WatchPicture> pictures;
+	for (WatchPower const & power : of.Powers) {
+		pictures.push_back({.Icon = power.Icon, .State = State_Text(power.Stage, Watch_Clock_Text(power.Seconds)),
+			.Percent = power.Stage == WatchStage::READY ? 100 : power.Percent});
+	}
+	return(pictures);
+}
+
+constexpr WatchColumn Production_Columns[] = {
+	{.Heading = "Buildings", .Width = WATCH_QUEUE_WIDTH, .Picture = Queue_Picture<WatchQueue::BUILDINGS>},
+	{.Heading = "Defense", .Width = WATCH_QUEUE_WIDTH, .Picture = Queue_Picture<WatchQueue::DEFENSES>},
+	{.Heading = "Infantry", .Width = WATCH_QUEUE_WIDTH, .Picture = Queue_Picture<WatchQueue::INFANTRY>},
+	{.Heading = "Vehicles", .Width = WATCH_QUEUE_WIDTH, .Picture = Queue_Picture<WatchQueue::VEHICLES>},
+	{.Heading = "Ships", .Width = WATCH_QUEUE_WIDTH, .Picture = Queue_Picture<WatchQueue::SHIPS>},
+	{.Heading = "Aircraft", .Width = WATCH_QUEUE_WIDTH, .Picture = Queue_Picture<WatchQueue::AIRCRAFT>},
+};
+
+static_assert(std::size(Production_Columns) == (std::size_t)WatchQueue::COUNT, "The production page must show every queue");
+
 constexpr WatchPageType Pages[] = {
 	{.Page = WatchPage::NONE, .Name = "None", .Label = "None"},
 	{.Page = WatchPage::BASIC, .Name = "Basic", .Label = "Basic", .Columns = Basic_Columns},
 	{.Page = WatchPage::ECONOMY, .Name = "Economy", .Label = "Economy", .Columns = Economy_Columns},
 	{.Page = WatchPage::COMBAT, .Name = "Combat", .Label = "Combat", .Columns = Combat_Columns},
-	{.Page = WatchPage::ARMY, .Name = "Army", .Label = "Army", .Icons = true},
+	{.Page = WatchPage::ARMY, .Name = "Army", .Label = "Army", .Pictures = Army_Pictures, .PicturesHeading = "Units",
+		.PictureWidth = WATCH_ICON_STEP, .Least = WATCH_ICONS_MOST, .Most = WATCH_ICONS_MOST},
+	{.Page = WatchPage::PRODUCTION, .Name = "Production", .Label = "Production", .Columns = Production_Columns, .Tall = true},
+	{.Page = WatchPage::POWERS, .Name = "Powers", .Label = "Support powers", .Pictures = Power_Pictures, .PicturesHeading = "Powers",
+		.PictureWidth = WATCH_POWER_STEP, .Least = WATCH_POWERS_LEAST, .Most = WATCH_POWERS_MOST, .Tall = true},
 };
 
 static_assert(std::size(Pages) == (std::size_t)WatchPage::COUNT, "WatchPage and the page table must list the same pages");
@@ -91,16 +152,16 @@ WatchPageType const & Watch_Page(WatchPage page)
 }
 
 
-WatchTableSize Watch_Table_Size(WatchPage page, int players, int frame_width, int frame_height, int panel_width)
+WatchTableSize Watch_Table_Size(WatchPage page, int players, int frame_width, int frame_height, int panel_width, int longest)
 {
 	WatchPageType const & type = Watch_Page(page);
 	WatchTableSize size;
-	if (players <= 0 || (type.Columns.empty() && !type.Icons)) {
+	if (players <= 0 || (type.Columns.empty() && type.Pictures == nullptr)) {
 		return(size);
 	}
 
 	int const fixed = WATCH_TABLE_PADDING * 2 + WATCH_HEADING_HEIGHT;
-	size.RowHeight = type.Icons ? WATCH_ICON_ROW_HEIGHT : WATCH_ROW_HEIGHT;
+	size.RowHeight = type.Tall ? WATCH_TALL_ROW_HEIGHT : (type.Pictures != nullptr ? WATCH_ICON_ROW_HEIGHT : WATCH_ROW_HEIGHT);
 	int const fitting = std::max((frame_height * 2 / 5 - fixed) / size.RowHeight, (int)WATCH_ROWS_LEAST);
 	size.Rows = std::min(players, fitting);
 	size.Scrolls = size.Rows < players;
@@ -108,9 +169,9 @@ WatchTableSize Watch_Table_Size(WatchPage page, int players, int frame_width, in
 
 	int const room = frame_width - panel_width - WATCH_TABLE_PADDING * 2;
 	int width = WATCH_TABLE_PADDING * 2 + WATCH_PLAYER_WIDTH + (size.Scrolls ? WATCH_SCROLLBAR_WIDTH : 0);
-	if (type.Icons) {
-		size.Icons = std::clamp((room - width - WATCH_ICONS_MORE_WIDTH) / WATCH_ICON_STEP, 1, (int)WATCH_ICONS_MOST);
-		width += size.Icons * WATCH_ICON_STEP + WATCH_ICONS_MORE_WIDTH;
+	if (type.Pictures != nullptr) {
+		size.Icons = std::clamp((room - width - WATCH_ICONS_MORE_WIDTH) / type.PictureWidth, 1, std::clamp(longest, type.Least, type.Most));
+		width += size.Icons * type.PictureWidth + WATCH_ICONS_MORE_WIDTH;
 	}
 	for (WatchColumn const & column : type.Columns) {
 		width += column.Width;

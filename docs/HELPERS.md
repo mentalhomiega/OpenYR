@@ -310,7 +310,7 @@ a default and returns it when the section or entry is missing.
 
 | Helper | Header | Use |
 |---|---|---|
-| `Draw_Type_Cameo(surface, type, at)` | `cameopcx.h` | Draws a type's cameo, its PCX picture or its shape in its own palette, onto any hicolor surface. |
+| `Draw_Type_Cameo(surface, type, at)`, `Draw_Super_Type_Cameo(surface, type, at)` | `cameopcx.h` | Draws a type's or a superweapon's cameo, its PCX picture or its shape in its own palette, onto any hicolor surface. |
 | `Country_Flag_File(country)` | `loadscreen.h` | The picture file of a country's flag, a mod's `File.Flag` or the stock one. |
 | `UI_Set_Image_Maker(suffix, maker)` | `ui/rml/rmltexture.h` | Has a function make the pictures a document names with that suffix, such as `HTNK.cameo`. |
 | `Allocate_Tactical_Surfaces()` | `init.h` | Allocates the hidden, composite, tile and sidebar surfaces for the current interface, and returns the tactical view rectangle. Call it after a display mode change or a save load, then set the map's view size. |

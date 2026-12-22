@@ -249,7 +249,7 @@ static NameEntry const Cloak_Names[] = { { "Translucent", GPU_VOXEL_CLOAK_TRANSL
 static NameEntry const Overlay_Names[] = { { "Off", PERF_OVERLAY_OFF }, { "Basic", PERF_OVERLAY_BASIC }, { "Detailed", PERF_OVERLAY_DETAILED } };
 static NameEntry const PanelArt_Names[] = { { "Modern", PANEL_ART_MODERN }, { "Classic", PANEL_ART_CLASSIC } };
 static NameEntry const ZoomOut_Names[] = { { "Original", ZOOM_OUT_VIEW_ORIGINAL }, { "4K", ZOOM_OUT_VIEW_4K } };
-static NameEntry const SpectatorPage_Names[] = { { "None", 0 }, { "Basic", 1 }, { "Economy", 2 }, { "Combat", 3 }, { "Army", 4 } };
+static NameEntry const SpectatorPage_Names[] = { { "None", 0 }, { "Basic", 1 }, { "Economy", 2 }, { "Combat", 3 }, { "Army", 4 }, { "Production", 5 }, { "Powers", 6 } };
 static NameEntry const SoundMix_Names[] = { { "Classic", SOUND_MIX_CLASSIC }, { "Modern", SOUND_MIX_MODERN } };
 static NameEntry const LobbyAlerts_Names[] = { { "On", 0 }, { "Sound Only", 1 }, { "Off", 2 } };
 

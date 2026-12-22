@@ -336,7 +336,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `watchview <number>` or `watchview whole` | Shows a spectator the view of a player, counted from 0 in the order of the table, or the whole map, and writes `watchview <country> shown, N cells in view`, or `refused` |
 | `watchmenu <pages\|views\|none>` | Opens the page list or the view list of the spectator interface, or closes both |
 | `watchscroll <rows>` | Scrolls the spectator's table by that many rows and writes the first row shown |
-| `watchstats` | Writes whether this machine watches the match, the match clock, every figure of every page for each player, the value selected of each owner and the card |
+| `watchstats` | Reads the spectator's figures afresh and writes whether this machine watches the match, the match clock, every figure of every page for each player, the value selected of each owner and the card |
 | `modes` | Writes the repair, sell, power, waypoint and beacon placement flags and the targeting flag as 0 or 1, then the object pending placement |
 | `sidebarbuttons` | Writes, for the sidebar's repair, sell, power, beacon and options buttons, whether each is on the screen's button list (`listed`) and its position |
 | `cell <x> <y>` | Writes the cell's map state, then its building and its occupier. `gap` is 1 when a working gap generator keeps the cell shrouded for the local player |
@@ -401,6 +401,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `c4watch <frames> x y` | follows the building on that cell for that many frames: writes its charge's placement, countdown and strength changes, and its destruction with the saboteur's experience and the player's money and points |
 | `click x y` | queues a left click at that screen position |
 | `windowmove x y` | moves the pointer to that window pixel, which the hover and placement code reads |
+| `windowwheel x y notches` | moves the pointer to that window pixel and turns the wheel there, up for a positive count and down for a negative one, taken from the window as a player's wheel is |
 | `windowresize w h` | gives the game window a client area of that size, as dragging its frame does |
 | `key <Key> [ctrl\|shift\|alt]` | presses and releases that key on the keyboard queue, skipping the interface; the key is a letter or digit, or a virtual-key code in decimal (one character is read as a letter or digit, so Tab is written 09); the modifier words hold that key with the modifier |
 | `release <Key> [ctrl\|shift\|alt]` | lets go of a key a hold step left down; Keyboard->Down stays false in autotests, so the held state is the queue's |

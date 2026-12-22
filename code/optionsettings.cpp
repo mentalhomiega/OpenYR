@@ -57,6 +57,8 @@ constexpr NameEntry SpectatorPage_Names[] = {
 	{ "Economy", (int)WatchPage::ECONOMY },
 	{ "Combat", (int)WatchPage::COMBAT },
 	{ "Army", (int)WatchPage::ARMY },
+	{ "Production", (int)WatchPage::PRODUCTION },
+	{ "Powers", (int)WatchPage::POWERS },
 };
 static_assert(std::size(SpectatorPage_Names) == (std::size_t)WatchPage::COUNT, "Every page of the spectator's table needs a name");
 

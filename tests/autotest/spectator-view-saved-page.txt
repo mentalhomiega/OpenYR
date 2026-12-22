@@ -1,0 +1,8 @@
+; The page of the spectator's table is kept for the next match. Run it twice: first as it stands, which chooses the Support powers
+; page and writes it to RA2MD.INI, then with the line the game wrote put back into the settings, since the runner writes RA2MD.INI anew.
+; Expected: the first run leaves SpectatorPage=Powers in the run's RA2MD.INI; in the second, watchstats reads "page Powers" before
+; any step chooses a page.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/spectator-view-saved-page.txt -Map XMP22S8.MAP -AIPlayers 2 -AICountries "0,6" -Width 1280 -Height 720 -Uncapped -Seconds 90 -Settings "[Settings]<newline>IsSpectator=yes" -Filter "AUTOTEST|Exception"
+100 watchstats
+110 watchpage Powers
+120 quit

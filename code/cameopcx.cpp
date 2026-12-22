@@ -21,6 +21,7 @@
 #include "pcx.h"
 #include "shapeset.h"
 #include "strutil.h"
+#include "suprtype.h"
 #include "techtype.h"
 
 #include <cstring>
@@ -116,5 +117,21 @@ bool Draw_Type_Cameo(Surface & surface, TechnoTypeClass const & type, Point2D co
 		return(false);
 	}
 	Draw_Shape(surface, *Cameo_Palette_Drawer(type.CameoPalette), shape, 0, at, window, ShapeFlags_Type(SHAPE_WIN_REL));
+	return(true);
+}
+
+
+bool Draw_Super_Type_Cameo(Surface & surface, SuperWeaponTypeClass const & type, Point2D const & at)
+{
+	Rect const window = surface.Get_Rect();
+	Surface const * const pcx = PCX_Cameo(type.SidebarPCX);
+	if (pcx != NULL) {
+		Draw_PCX_Cameo(surface, *pcx, at, window);
+		return(true);
+	}
+	if (type.CameoData == NULL) {
+		return(false);
+	}
+	Draw_Shape(surface, *Cameo_Palette_Drawer(type.SidebarPalette), type.CameoData, 0, at, window, ShapeFlags_Type(SHAPE_WIN_REL));
 	return(true);
 }

@@ -281,30 +281,133 @@
 	text-align: right;
 }
 
+.figure.leading .t
+{
+	text-align: left;
+	padding-left: 2em;
+}
+
+.figure.centred
+{
+	padding-right: 0;
+}
+
+.figure.centred .t
+{
+	text-align: center;
+}
+
+/* A cell of a picture page: the picture stands in its middle. */
 .icon
 {
 	position: relative;
-	flex: 0 0 42em;
-	width: 42em;
+	flex-grow: 0;
+	flex-shrink: 0;
 	height: 25em;
 }
 
-.icon img
+.picture
 {
 	position: absolute;
-	left: 1em;
+	display: block;
+	left: 50%;
+	margin-left: -20em;
 	top: 0;
 	width: 40em;
 	height: 25em;
 }
 
-.count
+.picture img
 {
 	position: absolute;
-	right: 1em;
-	bottom: 0;
+	left: 0;
+	top: 0;
+	width: 40em;
+	height: 25em;
+}
+
+.icon.tall
+{
+	height: 34em;
+}
+
+.icon.tall .picture
+{
+	margin-left: -24em;
+	width: 48em;
+	height: 34em;
+}
+
+.icon.tall img
+{
+	width: 48em;
+	height: 30em;
+}
+
+.count,
+.behind
+{
+	position: absolute;
+	display: block;
+	right: 0;
 	padding: 0 2em;
 	background-color: #000000c8;
+}
+
+.count
+{
+	bottom: 0;
+}
+
+.behind
+{
+	top: 0;
+}
+
+.state
+{
+	position: absolute;
+	display: block;
+	left: 0;
+	width: 48em;
+	top: 16em;
+	height: 14em;
+	background-color: #000000;
+}
+
+.state .t
+{
+	font-size: 11em;
+	text-align: center;
+}
+
+.bar
+{
+	position: absolute;
+	display: block;
+	left: 0;
+	top: 31em;
+	width: 48em;
+	height: 3em;
+	background-color: #000000c8;
+}
+
+.bar-fill
+{
+	display: block;
+	height: 3em;
+	background-color: #ffffff;
+}
+
+.t.none
+{
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 50%;
+	margin-top: -0.6em;
+	text-align: center;
+	color: #c8ccd2;
 }
 
 .more
