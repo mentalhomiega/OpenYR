@@ -359,10 +359,10 @@ bool Init_Language_Resources(bool show_error)
 		if (LanguageResources == NULL) {
 
 			if (show_error == true) {
-				Main_Window_Error_Box("Tiberian Sun",
-					"Unable to initialize Language.dll, please reinstall Tiberian Sun.\n"
-					"Keine Initialisierung von Language.DLL m\xC3\xB6glich. Bitte installieren Sie Tiberian Sun erneut.\n"
-					"Initialisation de Language.DLL impossible. Veuillez r\xC3\xA9installer Tiberian Sun.");
+				Main_Window_Error_Box("OpenYR",
+					"Language.dll is missing or damaged. Install OpenYR again; your settings and saves are kept.\n"
+					"Language.dll fehlt oder ist besch\xC3\xA4" "digt. Bitte installieren Sie OpenYR erneut.\n"
+					"Language.dll est absent ou endommag\xC3\xA9. Veuillez r\xC3\xA9installer OpenYR.");
 
 			}
 

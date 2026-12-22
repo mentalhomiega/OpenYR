@@ -527,7 +527,7 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 	int const lzo_status = lzo_init();
 	if (lzo_status != LZO_E_OK) {
 		DebugString("lzo_init failed with %d.\n", lzo_status);
-		Main_Window_Error_Box("OpenTS", "The compression library failed its startup check. This build is faulty.");
+		Main_Window_Error_Box("OpenYR", "The compression library failed its startup check. Install OpenYR again.");
 		return(EXIT_FAILURE);
 	}
 

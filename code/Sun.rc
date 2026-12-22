@@ -89,14 +89,14 @@ BEGIN
         BEGIN
             VALUE "Comments", "\0"
             VALUE "CompanyName", "OpenTS contributors\0"
-            VALUE "FileDescription", "OpenTS engine for Command & Conquer: Tiberian Sun\0"
+            VALUE "FileDescription", "OpenYR\0"
             VALUE "FileVersion", OPENTS_VERSION "\0"
             VALUE "InternalName", "Sun\0"
             VALUE "LegalCopyright", "Copyright © 2000 Westwood Studios, © 2026 OpenTS contributors\0"
             VALUE "LegalTrademarks", "Command & Conquer is a trademark of Westwood Studios\0"
             VALUE "OriginalFilename", "OpenYRGame.exe\0"
             VALUE "PrivateBuild", OPENTS_BUILD_DESCRIPTION "\0"
-            VALUE "ProductName", "Command & Conquer : Tiberian Sun\0"
+            VALUE "ProductName", "OpenYR\0"
             VALUE "ProductVersion", OPENTS_VERSION_DISPLAY "\0"
             VALUE "SpecialBuild", "\0"
         END

@@ -68,14 +68,14 @@ BEGIN
         BEGIN
             VALUE "Comments", "United States & United Kingdom\0"
             VALUE "CompanyName", "OpenTS contributors\0"
-            VALUE "FileDescription", "Tiberian Sun Language Definitions\0"
+            VALUE "FileDescription", "OpenYR language strings\0"
             VALUE "FileVersion", OPENTS_VERSION "\0"
             VALUE "InternalName", "English Resources\0"
             VALUE "LegalCopyright", "Copyright © 2000 Westwood Studios, © 2026 OpenTS contributors\0"
             VALUE "LegalTrademarks", "Command & Conquer is a trademark of Westwood Studios\0"
             VALUE "OriginalFilename", "Language.dll\0"
             VALUE "PrivateBuild", OPENTS_BUILD_DESCRIPTION "\0"
-            VALUE "ProductName", "Command & Conquer: Tiberian Sun\0"
+            VALUE "ProductName", "OpenYR\0"
             VALUE "ProductVersion", OPENTS_VERSION_DISPLAY "\0"
             VALUE "SpecialBuild", "\0"
         END
@@ -180,9 +180,9 @@ BEGIN
     TXT_MOUSE_REQUIRED      "A mouse is required for playing Tiberian Sun."
     TXT_DSOUND_ACCESS       "Unable to play Direct Sound primary buffer."
     TXT_DDRAW_UNKNOWN       "Unrecognized Direct Draw result code."
-    TXT_VIDEO_ERROR         "Error - Unable to set the video mode."
-    TXT_SHORT_TITLE         "Tiberian Sun"
-    TXT_CRITICALLY_LOW      "Warning - you are critically low on free disk space for saving games. Do you want to play Tiberian Sun anyway?"
+    TXT_VIDEO_ERROR         "OpenYR could not start the graphics.\n\nUpdate your graphics driver, then start OpenYR again. If you changed the Graphics API, set Renderer=0 under [Video] in RA2MD.INI."
+    TXT_SHORT_TITLE         "OpenYR"
+    TXT_CRITICALLY_LOW      "Your disk is almost full, so games may not save. Start OpenYR anyway?"
 END
 
 STRINGTABLE DISCARDABLE 

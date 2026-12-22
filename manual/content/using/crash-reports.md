@@ -80,10 +80,10 @@ Without a usable symbol file, the report still identifies every address by modul
 
 ## The crash dialog
 
-After writing the folder, the game shows the report and the folder's path in a dialog:
+After writing the folder, the game shows the report and the folder's path in a dialog titled "OpenYR - crash":
 
-- `Save full dump` writes `fulldump.dmp`, which holds the whole address space and is much larger than `minidump.dmp`. Save one for a crash that the report cannot explain.
-- `Debug` breaks into an attached debugger. The process ends when the debugger lets it continue. Without a debugger, `Debug` acts like `Quit`.
+- `Save full dump` writes `fulldump.dmp`, which holds the whole address space and is much larger than `minidump.dmp`. Save one for a crash that the report cannot explain. The button shows with Debug mode on or a debugger attached.
+- `Debug` breaks into an attached debugger. The process ends when the debugger lets it continue. The button shows only with a debugger attached.
 - `Quit` ends the process, as does closing the dialog.
 
 ## Hangs

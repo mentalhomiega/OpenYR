@@ -23,13 +23,13 @@
 IDD_EXCEPTION DIALOGEX 0, 0, 350, 320
 STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION
 EXSTYLE WS_EX_TOPMOST
-CAPTION "OpenTS - fatal error"
+CAPTION "OpenYR - crash"
 FONT 9, "Segoe UI", 400, 0, 0x0
 BEGIN
-    LTEXT           "The game has crashed and cannot continue. A report was saved to:",
+    LTEXT           "OpenYR crashed and has to close. A report was saved to:",
                     IDC_STATIC, 7, 7, 336, 9
     LTEXT           "", IDC_EXCEPTION_FOLDER, 7, 19, 336, 9
-    LTEXT           "Please include that whole folder when reporting the crash.",
+    LTEXT           "The next time OpenYR starts, it asks whether to send the report.",
                     IDC_STATIC, 7, 31, 336, 9
     EDITTEXT        IDC_EXCEPTION_DETAILS, 7, 45, 336, 250,
                     ES_MULTILINE | ES_READONLY | ES_WANTRETURN | WS_VSCROLL | WS_HSCROLL

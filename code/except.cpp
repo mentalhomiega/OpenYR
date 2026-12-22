@@ -50,6 +50,8 @@
 #if defined(_WIN32)
 
 #include "autotest.h"
+#include "globals.h"
+#include "goptions.h"
 #include "hangwatch.h"
 #include "misc.h"
 #include "stallcapture.h"
@@ -1168,7 +1170,7 @@ static void Build_Exception_Report(EXCEPTION_POINTERS * e_info, DWORD crashed_th
 	CrashReportSink.Length = 0;
 	ExceptionReport[0] = '\0';
 
-	Exception_Printf("OpenTS exception report\r\n");
+	Exception_Printf("OpenYR exception report\r\n");
 	Exception_Printf("=======================\r\n\r\n");
 
 	Exception_Printf("Time        : %04u-%02u-%02u %02u:%02u:%02u\r\n",
@@ -1998,6 +2000,14 @@ static INT_PTR CALLBACK Exception_Dialog_Proc(HWND window, UINT message, WPARAM 
 				SendDlgItemMessage(window, IDC_EXCEPTION_DETAILS, WM_SETFONT, (WPARAM)font, TRUE);
 			}
 
+			// Both buttons are for whoever debugs the game.
+			if (!IsDebuggerPresent()) {
+				ShowWindow(GetDlgItem(window, IDC_EXCEPTION_DEBUG), SW_HIDE);
+				if (!Options.DebugMode) {
+					ShowWindow(GetDlgItem(window, IDC_EXCEPTION_FULLDUMP), SW_HIDE);
+				}
+			}
+
 			SetDlgItemText(window, IDC_EXCEPTION_FOLDER, ArtifactFolder);
 			SetDlgItemText(window, IDC_EXCEPTION_DETAILS,
 						ExceptionReportFinished ? ExceptionReport : "The report could not be generated.");
@@ -2106,7 +2116,7 @@ static void Show_Recursion_Notice(void)
 	}
 
 	if (!AutoTest_Active()) {
-		MessageBoxA(NULL, message, "OpenTS", MB_OK | MB_ICONSTOP | MB_SYSTEMMODAL | MB_SETFOREGROUND);
+		MessageBoxA(NULL, message, "OpenYR", MB_OK | MB_ICONSTOP | MB_SYSTEMMODAL | MB_SETFOREGROUND);
 	}
 }
 
@@ -2129,9 +2139,9 @@ static void Show_Recursion_Notice(void)
 	if (result == -1) {
 		char message[MAX_PATH + 256];
 		snprintf(message, sizeof(message),
-					"The game has crashed.\n\nA report was saved to:\n%s\n\n"
-					"Please include that whole folder when reporting the crash.", ArtifactFolder);
-		MessageBoxA(NULL, message, "OpenTS", MB_OK | MB_ICONSTOP | MB_SYSTEMMODAL | MB_SETFOREGROUND);
+					"OpenYR crashed and has to close.\n\nA report was saved to:\n%s\n\n"
+					"The next time OpenYR starts, it asks whether to send the report.", ArtifactFolder);
+		MessageBoxA(NULL, message, "OpenYR", MB_OK | MB_ICONSTOP | MB_SYSTEMMODAL | MB_SETFOREGROUND);
 	} else if (result == IDC_EXCEPTION_DEBUG) {
 		Guarded_Debug_Break();
 	}
