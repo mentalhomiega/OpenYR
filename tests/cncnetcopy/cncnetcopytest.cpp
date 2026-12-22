@@ -375,7 +375,7 @@ int main(void)
 	// The stub launcher at the copy's path is started from the copy folder, and it writes a file there.
 	std::string const stub = Join(Own_Folder(), "cncnetdummylauncher.exe");
 	Check(Exists(stub), "the launch stub is built beside this test");
-	fs::copy_file(fs::path(stub), fs::path(Join(copy, "CnCNetYRLauncher.exe")), fs::copy_options::overwrite_existing);
+	CopyFileA(stub.c_str(), Join(copy, "CnCNetYRLauncher.exe").c_str(), FALSE);
 	std::string error;
 	Check(CNCNet_Launch(copy, error), "the launcher starts from the copy");
 	Check(Wait_For_File(Join(copy, "launched.txt"), 15000), "the launcher runs in the copy folder");

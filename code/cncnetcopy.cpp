@@ -501,9 +501,8 @@ void Roll_Back(RunType & run)
 // Copies a file to its backup, records it for rollback and in the change list, and leaves error set when the copy fails.
 bool Keep_Original(RunType & run, fs::path const & from, std::string const & backup, std::string const & failure, std::string const & change, std::string & error)
 {
-	std::error_code ec;
-	fs::copy_file(from, Path(backup), fs::copy_options::none, ec);
-	if (ec) {
+	// Not fs::copy_file, here and below: it needs CopyFile2, which Wine 9.0 lacks and ends the game over.
+	if (!CopyFileW(from.c_str(), Path(backup).c_str(), TRUE)) {
 		error = failure;
 		return(false);
 	}
@@ -542,12 +541,11 @@ bool Restore_Stock_Game(RunType & run, std::string const & destination, std::str
 		return(true);
 	}
 
-	std::error_code ec;
-	fs::copy_file(Path(backup), Path(Under(destination, "game.exe")), fs::copy_options::overwrite_existing, ec);
-	if (ec) {
+	if (!CopyFileW(Path(backup).c_str(), Path(Under(destination, "game.exe")).c_str(), FALSE)) {
 		error = "Could not put the stock game.exe back.";
 		return(false);
 	}
+	std::error_code ec;
 	fs::remove(Path(backup), ec);
 	run.Changes.push_back("restored  game.exe from game.exe.cncnet-orig (the copy starts OpenYRGame.exe now)");
 	return(true);

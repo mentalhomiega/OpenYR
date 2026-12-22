@@ -1620,7 +1620,11 @@ static bool Copy_Mod_Folder(ModType const & mod, fs::path const & from, fs::path
 				return false;
 			}
 			fs::create_directories(target.parent_path(), failed);
-			fs::copy_file(entry.path(), target, fs::copy_options::overwrite_existing, failed);
+			// Not fs::copy_file: it needs CopyFile2, which Wine 9.0 lacks and ends the game over.
+			setup::FileFailureType failure;
+			if (!setup::Copy_File(entry.path().wstring(), target.wstring(), setup::FileRetryMs, failure)) {
+				failed.assign(static_cast<int>(failure.Error), std::system_category());
+			}
 		}
 	}
 	if (failed) {
