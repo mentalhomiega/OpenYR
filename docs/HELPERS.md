@@ -348,8 +348,10 @@ a default and returns it when the section or entry is missing.
 
 | Helper | Header | Use |
 |---|---|---|
-| `SaveVersionInfo::REVISION` | `savever.h` | The layout of the saved game state. Raise it by one with every change to what a save holds. A build refuses any other revision. |
-| `Is_Current_Revision()`, `Is_Expected_Version(v)`, `Can_Load(v)` | `savever.h` | Revision test, internal version test, and both. Ask each one alone when the message must say which failed. |
+| `SaveVersionInfo::REVISION` | `savever.h` | The layout of the saved game state. Raise it by one with every change to what a save holds. A build refuses a revision `Reads_Revision` does not name. |
+| `Is_Readable_Revision()`, `Is_Expected_Version(v)`, `Can_Load(v)` | `savever.h` | Revision test, internal version test, and both. Ask each one alone when the message must say which failed. |
+| `SaveStreamClass::Revision()` | `savestream.h` | The layout revision of the save being read, so that a `Serialize` can read an older layout that `Reads_Revision` allows. |
+| `Serialize_House_Counts(stream, counts)` | `houseset.h` | Saves a count for each house a match can have, and reads the twenty of a revision 189 save. |
 | `Get_Savefile_Info(name, info)` | `saveload.h` | Reads a save's listing fields without loading it. |
 | `Save_Object`, `Load_Object`, `Load_Object_As<T>` | `saveload.h` | Object records. `Load_Object_As` destroys a record of the wrong class and fails the stream. |
 | `Snapshot_Game_State(content, records, trace, quiet)`, `SaveRecordMark` | `saveload.h` | The game state a save would hold as bytes in memory, with where each part and object record starts. Two snapshots of one game state are equal. With a trace it also names the source line that wrote each value. The game is left as it was. |

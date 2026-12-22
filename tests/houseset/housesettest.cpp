@@ -9,8 +9,8 @@
 
 // Holds HouseSet, CountrySet and HouseArray to their contract: every house has its own mark or
 // value, set algebra works across all houses at once, a save carries every slot, including
-// those past the thirty-second house, and a CountrySet bit is shared by the houses of one
-// country.
+// those past the thirty-second house, a CountrySet bit is shared by the houses of one
+// country, and the kill counts of a save of revision 189 still load.
 //
 // Needs no game data.
 
@@ -64,6 +64,18 @@ class ByteStream
 
 		bool Is_Saving(void) const {return(Saving);}
 		bool Is_Loading(void) const {return(!Saving);}
+		int Revision(void) const {return(SaveRevision);}
+
+		void Serialize_Bytes(void * data, int length)
+		{
+			unsigned char * bytes = static_cast<unsigned char *>(data);
+			if (Saving) {
+				Bytes.insert(Bytes.end(), bytes, bytes + length);
+			} else {
+				std::memcpy(bytes, Bytes.data() + Cursor, length);
+				Cursor += length;
+			}
+		}
 
 		template<typename T>
 		void Serialize(T & value)
@@ -79,6 +91,7 @@ class ByteStream
 		}
 
 		bool Saving;
+		int SaveRevision = HOUSE_KILLS_REVISION + 1;
 		std::size_t Cursor;
 		std::vector<unsigned char> Bytes;
 };
@@ -250,6 +263,50 @@ void Check_Country_Save(void)
 }
 
 
+// A house's count of the houses it killed has a slot for every house, and a save of revision 189 held twenty.
+void Check_Kill_Counts(void)
+{
+	int counts[HOUSE_MAX] = {};
+	counts[0] = 3;
+	counts[19] = 4;
+	counts[20] = 5;
+	counts[HOUSE_MAX - 1] = 6;
+
+	ByteStream out(true);
+	Serialize_House_Counts(out, counts);
+	Check(out.Bytes.size() == sizeof(counts), "a save carries a kill count for every house");
+
+	int back[HOUSE_MAX] = {};
+	ByteStream in(false);
+	in.Bytes = out.Bytes;
+	Serialize_House_Counts(in, back);
+	Check(std::memcmp(back, counts, sizeof(counts)) == 0 && in.Cursor == out.Bytes.size(), "every kill count comes back");
+
+	// Revision 189 wrote the first twenty, and the next member straight after them.
+	ByteStream older(false);
+	older.SaveRevision = HOUSE_KILLS_REVISION;
+	int twenty[20] = {};
+	twenty[0] = 7;
+	twenty[19] = 8;
+	int next = 99;
+	older.Bytes.resize(sizeof(twenty) + sizeof(next));
+	std::memcpy(older.Bytes.data(), twenty, sizeof(twenty));
+	std::memcpy(older.Bytes.data() + sizeof(twenty), &next, sizeof(next));
+
+	int old_counts[HOUSE_MAX];
+	std::memset(old_counts, 0x5A, sizeof(old_counts));
+	Serialize_House_Counts(older, old_counts);
+	int after = 0;
+	older.Serialize(after);
+	bool rest_zero = true;
+	for (int slot = 20; slot < HOUSE_MAX; slot++) {
+		rest_zero &= old_counts[slot] == 0;
+	}
+	Check(old_counts[0] == 7 && old_counts[19] == 8 && rest_zero, "a save of revision 189 fills twenty counts and clears the rest");
+	Check(after == 99, "a load of revision 189 leaves the member after the counts in place");
+}
+
+
 void Check_CRC(void)
 {
 	HouseSet low;
@@ -291,6 +348,7 @@ int main(void)
 	Check_Array();
 	Check_Save();
 	Check_Country_Save();
+	Check_Kill_Counts();
 	Check_CRC();
 	Check_Layout();
 

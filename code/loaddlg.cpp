@@ -701,7 +701,7 @@ bool LoadOptionsClass::Read_File(FileEntryClass * fdata, WIN32_FIND_DATAA * ff)
 	snprintf(fdata->Descr, sizeof(fdata->Descr), "%s", savever.Get_Scenario_Description());
 
 	fdata->Valid = ok;
-	fdata->Loadable = savever.Is_Current_Revision();
+	fdata->Loadable = savever.Is_Readable_Revision();
 	fdata->Scenario = savever.Get_Scenario_Number();
 	fdata->Num = savever.Get_Campaign_Number();
 	fdata->Type = (GameType)savever.Get_Game_Type();

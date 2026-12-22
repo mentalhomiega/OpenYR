@@ -43,9 +43,13 @@ class SaveVersionInfo
 		/*
 		 * The layout of the game state this build saves and loads. Raise it by one with every
 		 * change to what a save holds, such as a member added to a Serialize or a saved array
-		 * resized; a build refuses a save of any other revision before reading its state.
+		 * resized; a build refuses a save of a revision it does not read before reading its state.
 		 */
-		static constexpr int REVISION = 189;
+		static constexpr int REVISION = 190;
+
+		// Whether this build loads a save of the revision: its own, and 189, which differs only in how many houses the
+		// kill counts cover (Serialize_House_Counts). Another raise of REVISION ends that unless this says otherwise.
+		static constexpr bool Reads_Revision(int revision) {return(revision == REVISION || (REVISION == 190 && revision == 189));}
 
 		SaveVersionInfo(void);
 
@@ -88,7 +92,7 @@ class SaveVersionInfo
 
 		void Set_Revision(int num);
 		int Get_Revision(void) const;
-		bool Is_Current_Revision(void) const;
+		bool Is_Readable_Revision(void) const;
 		bool Is_Expected_Version(unsigned int expected) const;
 		bool Can_Load(unsigned int expected) const;
 

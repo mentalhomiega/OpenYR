@@ -8954,6 +8954,26 @@ static void Country_Step(StepType const & step)
 }
 
 
+// killcounts: for each house with a kill, its number and the units and buildings it has killed of each other house, by that
+// house's number.
+static void Killcounts_Step(StepType const &)
+{
+	DebugString("AUTOTEST killcounts frame %d houses %d\n", Frame, Houses.Count());
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass const * const house = Houses[index];
+		std::string kills;
+		for (int victim = 0; victim < ARRAY_SIZE(house->UnitsKilled); victim++) {
+			if (house->UnitsKilled[victim] != 0 || house->BuildingsKilled[victim] != 0) {
+				kills += " " + std::to_string(victim) + ":" + std::to_string(house->UnitsKilled[victim]) + "/" + std::to_string(house->BuildingsKilled[victim]);
+			}
+		}
+		if (!kills.empty()) {
+			DebugString("AUTOTEST   killer %d %s kills%s\n", house->HeapID, house->Class->Name(), kills.c_str());
+		}
+	}
+}
+
+
 // houses: each house's money, power and spy effects, then a "seat" line for who plays it. The
 // "who" line names the country the house acts as and counts the objects it owns.
 // Each tech secret lab follows, with its owner, the item it offers and whether the owner lists it.
@@ -12137,6 +12157,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"trails", Trails_Step},
 		{"ammo", Ammo_Step},
 		{"houses", Houses_Step},
+		{"killcounts", Killcounts_Step},
 		{"powerreadout", Powerreadout_Step},
 		{"country", Country_Step},
 		{"census", Census_Step},

@@ -8378,9 +8378,9 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ShipFactory);
 	stream.Serialize(FlagLocation);
 	stream.Serialize(FlagHome);
-	stream.Serialize(UnitsKilled);
+	Serialize_House_Counts(stream, UnitsKilled);
 	stream.Serialize(UnitsLost);
-	stream.Serialize(BuildingsKilled);
+	Serialize_House_Counts(stream, BuildingsKilled);
 	stream.Serialize(BuildingsLost);
 	stream.Serialize(WhoLastHurtMe);
 	stream.Serialize(Center);

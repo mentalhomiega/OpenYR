@@ -84,7 +84,7 @@ static std::string_view const STATE_STEPS[] = {
 	"trackers", "detachlists", "triggers", "planes", "inrange", "elevation", "types", "typecounts", "capture",
 	"aiscan", "lockscan", "gattling", "animlog", "shroudholes", "tilecheck", "settile", "rallyof", "lift",
 	"spots", "airstrike", "where", "wherewalk", "queued", "canload", "turretcoord", "recoil", "unitrecoil", "rock",
-	"heights", "settilt", "statics", "enterprobe", "supers", "tabflash", "ambient", "trails", "ammo", "houses",
+	"heights", "settilt", "statics", "enterprobe", "supers", "tabflash", "ambient", "trails", "ammo", "houses", "killcounts",
 	"powerreadout", "country", "census", "count", "sensors", "partsys", "bullets", "bulletrange", "radbeams",
 	"radlevel", "quantity", "effects", "seq", "plan", "aisummary", "startcheck", "team", "teamtrace", "damagetrace",
 	"buildtrace", "teams", "banims", "banimstate", "poweronline", "bshape", "bshadow", "infstate", "unitstate",

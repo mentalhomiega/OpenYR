@@ -29,6 +29,24 @@ int House_Slot(H const * house)
 }
 
 
+// A save of revision 189 holds the kill counts of the first twenty houses only.
+constexpr int HOUSE_KILLS_REVISION = 189;
+constexpr int HOUSE_KILLS_SAVED_BY_189 = 20;
+
+
+// Saves or loads one count for each house a match can have, reading a save of revision 189 as well.
+template<typename S>
+void Serialize_House_Counts(S & stream, int (&counts)[HOUSE_MAX])
+{
+	if (stream.Is_Loading() && stream.Revision() == HOUSE_KILLS_REVISION) {
+		stream.Serialize_Bytes(counts, HOUSE_KILLS_SAVED_BY_189 * sizeof(counts[0]));
+		std::fill(counts + HOUSE_KILLS_SAVED_BY_189, counts + HOUSE_MAX, 0);
+	} else {
+		stream.Serialize(counts);
+	}
+}
+
+
 /// <summary>
 /// One bit per house.
 /// </summary>

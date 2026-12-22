@@ -1216,13 +1216,14 @@ bool Load_Game(const char *file_name)
 	if (!info.Is_Expected_Version(ExpectedGameVersion)) {
 		return(false);
 	}
-	if (!info.Is_Current_Revision()) {
+	if (!info.Is_Readable_Revision()) {
 		DebugString("\t***** REFUSED! (the save holds game state revision %d, and this build reads revision %d)\n",
 			info.Get_Revision(), SaveVersionInfo::REVISION);
 		return(false);
 	}
 
 	LoadedSaveVersion = info.Get_Internal_Version();
+	LoadedSaveRevision = info.Get_Revision();
 	Session.Type = (GameType)info.Get_Game_Type();
 	Debug_Cheats_Reset();
 

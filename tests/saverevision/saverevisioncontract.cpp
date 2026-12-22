@@ -7,9 +7,9 @@
  * See LICENSE.md for applicable additional terms and warranty disclaimers.
  ******************************************************************************/
 
-// Pins the layout revision a save carries: a save stamped with this build's revision reads back
-// as current, and one stamped with any other revision, or written before saves recorded one,
-// does not. Every file it touches it creates itself, in a scratch directory named by the first
+// Pins the layout revision a save carries: a save stamped with this build's revision or with 189
+// reads back as readable, and one stamped with any other revision, or written before saves
+// recorded one, does not. Every file it touches it creates itself, in a scratch directory named by the first
 // argument or the working directory, so it reads no game data and leaves nothing behind.
 
 #include "savefile.h"
@@ -73,7 +73,7 @@ int main(int argc, char ** argv)
 		SaveVersionInfo back;
 		Check(back.Load(file), "a stamped save is listed");
 		Check(back.Get_Revision() == SaveVersionInfo::REVISION, "the revision written is the revision read");
-		Check(back.Is_Current_Revision(), "a save of this build's revision is current");
+		Check(back.Is_Readable_Revision(), "a save of this build's revision is readable");
 	}
 
 	/*
@@ -95,7 +95,7 @@ int main(int argc, char ** argv)
 		SaveFileClass listed;
 		Check(listed.Read_Fields(path.c_str()) == SaveFileClass::RESULT_OK, "its fields are read back for the list");
 		SaveVersionInfo back;
-		Check(back.Load(listed) && back.Is_Current_Revision(), "the listed save is current");
+		Check(back.Load(listed) && back.Is_Readable_Revision(), "the listed save is readable");
 
 		DeleteFileA(path.c_str());
 		if (argc <= 1) {
@@ -114,13 +114,27 @@ int main(int argc, char ** argv)
 		SaveVersionInfo back;
 		Check(back.Load(file), "a save without a revision is still listed");
 		Check(back.Get_Revision() == 0, "a save without a revision reads as revision 0");
-		Check(!back.Is_Current_Revision(), "a save without a revision is not current");
+		Check(!back.Is_Readable_Revision(), "a save without a revision is not readable");
 	}
 
 	/*
-	 * Any other revision, earlier or later, is not current.
+	 * A save of revision 189 is still read. A build that raises REVISION again either reads 189
+	 * too and says so in Reads_Revision, or gives up those saves and changes this check.
 	 */
-	for (int offset : {-1, 1, 1000}) {
+	{
+		SaveFileClass file;
+		Fill_Listing(file);
+		file.Set_Int(PIDSI_SAVE_REVISION, 189);
+
+		SaveVersionInfo back;
+		back.Load(file);
+		Check(back.Is_Readable_Revision() && back.Can_Load(0x00020000), "a save of revision 189 loads");
+	}
+
+	/*
+	 * Any other revision, earlier or later, is not readable.
+	 */
+	for (int offset : {-2, 1, 1000}) {
 		SaveFileClass file;
 		Fill_Listing(file);
 		file.Set_Int(PIDSI_SAVE_REVISION, SaveVersionInfo::REVISION + offset);
@@ -128,8 +142,8 @@ int main(int argc, char ** argv)
 		SaveVersionInfo back;
 		back.Load(file);
 		char what[96];
-		std::snprintf(what, sizeof(what), "a save of revision %d is not current", SaveVersionInfo::REVISION + offset);
-		Check(back.Get_Revision() == SaveVersionInfo::REVISION + offset && !back.Is_Current_Revision(), what);
+		std::snprintf(what, sizeof(what), "a save of revision %d is not readable", SaveVersionInfo::REVISION + offset);
+		Check(back.Get_Revision() == SaveVersionInfo::REVISION + offset && !back.Is_Readable_Revision(), what);
 	}
 
 	/*
@@ -142,7 +156,7 @@ int main(int argc, char ** argv)
 
 		SaveVersionInfo back;
 		back.Load(file);
-		Check(back.Get_Revision() == 0 && !back.Is_Current_Revision(), "a revision stored as text is no revision");
+		Check(back.Get_Revision() == 0 && !back.Is_Readable_Revision(), "a revision stored as text is no revision");
 	}
 
 	/*
@@ -160,7 +174,7 @@ int main(int argc, char ** argv)
 		SaveVersionInfo back;
 		back.Load(current);
 		back.Load(older);
-		Check(!back.Is_Current_Revision(), "reading an unstamped save over a stamped one leaves no revision");
+		Check(!back.Is_Readable_Revision(), "reading an unstamped save over a stamped one leaves no revision");
 	}
 
 	/*
@@ -173,7 +187,7 @@ int main(int argc, char ** argv)
 
 		SaveVersionInfo back;
 		back.Load(file);
-		Check(!back.Is_Current_Revision(), "a block whose revision was never set is not current");
+		Check(!back.Is_Readable_Revision(), "a block whose revision was never set is not readable");
 	}
 
 	std::printf("%d failures\n", Failures);

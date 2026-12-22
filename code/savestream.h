@@ -113,6 +113,10 @@ class SaveStreamClass
 		 */
 		unsigned int Version(void) const {return(FormatVersion);}
 
+		// The layout revision of the save being read, or of the one being written. A member that changed is read the old
+		// way when a load finds an earlier revision.
+		int Revision(void) const {return(FormatRevision);}
+
 		/*
 		 * Names the record this stream is carrying, so that a pointer which nothing
 		 * answers for can be reported against the object that asked for it.
@@ -525,6 +529,7 @@ class SaveStreamClass
 		ModeType Mode;
 		bool Failed;
 		unsigned int FormatVersion;
+		int FormatRevision;
 
 		/*
 		 * The record this stream is carrying, named for the swizzle manager's report.
@@ -555,3 +560,6 @@ class SaveStreamClass
  * whole so every stream built during it reports the same version.
  */
 extern unsigned int LoadedSaveVersion;
+
+// The layout revision of that save, kept the same way (SaveVersionInfo::REVISION).
+extern int LoadedSaveRevision;

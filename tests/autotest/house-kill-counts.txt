@@ -1,0 +1,20 @@
+; A match can have more than twenty houses, and a house's counts of what it has killed have a place for each. The map lists thirty
+; houses; the player destroys the objects of houses 25 and 29, saves, destroys one more, and loads.
+; Expected: killcounts reads "25:2/1 29:1/0" for the Americans before the save, "25:2/1 29:2/0" after the further kill, and
+; "25:2/1 29:1/0" again after the load; no Exception line.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/house-kill-counts.txt -Mods src-agent129/tests/autotest/house-kills -Campaign -Map HOUSEKILL.MAP -Width 800 -Height 600 -Seconds 90 -Uncapped -Filter "AUTOTEST|Exception"
+ui briefing
+10 houseunit E2@House25 60 60
+10 houseunit E2@House25 61 60
+10 houseunit NAPOWR@House25 70 70
+10 houseunit E2@House29 62 62
+20 killhouse House25
+21 killhouse House29
+30 killcounts
+40 command QuickSave
+60 houseunit E2@House29 62 62
+61 killhouse House29
+70 killcounts
+90 command QuickLoad
+120 killcounts
+130 quit

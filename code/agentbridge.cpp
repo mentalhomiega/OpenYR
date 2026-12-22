@@ -518,7 +518,7 @@ Observation Build_Observation(bool full_triggers, int grid)
 	Add_Options(InfantryTypes, "soldier", false, o);
 	Add_Options(AircraftTypes, "aircraft", false, o);
 
-	for (int house = 0; house < 20; house++) {
+	for (int house = 0; house < HOUSE_MAX; house++) {
 		o.Kills += PlayerPtr->UnitsKilled[house] + PlayerPtr->BuildingsKilled[house];
 	}
 	o.Losses = PlayerPtr->UnitsLost + PlayerPtr->BuildingsLost;

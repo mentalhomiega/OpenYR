@@ -449,6 +449,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `ammo <TypeID>` | writes the ammunition and reload countdown of each vehicle or soldier of that type |
 | `enable <SuperWeaponTypeID>` | gives the player that super weapon to charge from empty, as a structure does |
 | `houses` | writes each house's money, power, spy effects, resource gatherers and powered unit centres |
+| `killcounts` | writes, for each house with a kill, the units and buildings it has killed of each other house, by the houses' numbers |
 | `houseobjects <house>` | writes the units, infantry, aircraft and buildings the house owns outside limbo, its objects in limbo, the objects it originally owns, and the living vehicles it owns |
 | `shortgame <0\|1>` | sets the Short Game option on this copy, as the setup screen does |
 | `matchoptions` | writes the match options the session holds: credits, unit count, tech level, game speed, bases, crates, short game, MCV redeploy, build off ally, allies allowed, superweapons, fog of war, bridge destruction and the engineer option |
@@ -1027,7 +1028,7 @@ A script can change a game or show what a player should not see: `reveal` lifts 
 
 - View steps read or log this copy's own view, or change only local presentation and settings: the camera, the zoom, the sidebar options, audio, screenshots, selection, hashes and the draw checks. They run in every game.
 - Event steps queue an event that every copy executes, or send the keyboard or mouse input a player could give. They run in every game. The next section lists them.
-- State steps change the game on this copy alone, or read what only another player may see. They include `enemy`, `hurtat`, `hurt`, `damage`, `kill`, `elite`, `rule`, `price`, `runtrigger`, `reinforce`, `census`, `houses` and `radarall`.
+- State steps change the game on this copy alone, or read what only another player may see. They include `enemy`, `hurtat`, `hurt`, `damage`, `kill`, `elite`, `rule`, `price`, `runtrigger`, `reinforce`, `census`, `houses`, `killcounts` and `radarall`.
 
 A State step runs in a network game only when every player runs the harness. The peer check ([NETCODE.md](NETCODE.md#peer-check)) carries whether each copy has `-AUTOTEST` active. After it has passed, with every other player reported and all of them matching this copy, State steps run as they do in a local game. In a game without a peer check, such as a LAN lobby game, or when another player runs a build that sends no report, they are refused with an `AUTOTEST refused <step>` line in the log. A game where one player runs the harness and another does not does not start. The netsync runner starts both copies with a script, so its tests are not affected.
 

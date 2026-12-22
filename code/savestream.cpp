@@ -12,11 +12,13 @@
 #include "savestream.h"
 
 #include "saveload.h"
+#include "savever.h"
 
 #include <cstring>
 
 
 unsigned int LoadedSaveVersion = 0;
+int LoadedSaveRevision = SaveVersionInfo::REVISION;
 
 
 /// <summary>
@@ -32,6 +34,7 @@ SaveStreamClass::SaveStreamClass(std::vector<unsigned char> & buffer, ModeType m
 	Mode(mode),
 	Failed(false),
 	FormatVersion(mode == MODE_LOAD ? LoadedSaveVersion : ExpectedGameVersion),
+	FormatRevision(mode == MODE_LOAD ? LoadedSaveRevision : SaveVersionInfo::REVISION),
 	OwnerType(NULL),
 	OwnerID(0)
 {

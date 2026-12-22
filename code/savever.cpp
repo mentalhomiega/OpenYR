@@ -328,13 +328,13 @@ int SaveVersionInfo::Get_Revision(void) const
 
 
 /// <summary>
-/// Tells whether the save holds game state in the layout this build reads. A save stamped
-/// with another revision, or with none, does not.
+/// Tells whether the save holds game state in a layout this build reads. A save stamped
+/// with a revision Reads_Revision refuses, or with none, does not.
 /// </summary>
-/// <returns>bool; Does the save carry this build's REVISION?</returns>
-bool SaveVersionInfo::Is_Current_Revision(void) const
+/// <returns>bool; Does this build load the save's revision?</returns>
+bool SaveVersionInfo::Is_Readable_Revision(void) const
 {
-	return(Revision == REVISION);
+	return(Reads_Revision(Revision));
 }
 
 
@@ -357,7 +357,7 @@ bool SaveVersionInfo::Is_Expected_Version(unsigned int expected) const
 /// <returns>bool; Is the save loadable?</returns>
 bool SaveVersionInfo::Can_Load(unsigned int expected) const
 {
-	return(Is_Expected_Version(expected) && Is_Current_Revision());
+	return(Is_Expected_Version(expected) && Is_Readable_Revision());
 }
 
 
