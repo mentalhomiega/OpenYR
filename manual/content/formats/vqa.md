@@ -93,7 +93,7 @@ Any other file does not open. After `WVQA`, the game reads the header chunks, in
 
 | Chunk | What the game does with it |
 | --- | --- |
-| `VQHD` | Reads the header [described below](#what-the-header-supplies). The chunk must be exactly 42 bytes long, or the movie does not open. |
+| `VQHD` | Reads the header [described below](#what-the-header-supplies). The chunk must be exactly 42 bytes long, and state at least one frame, a frame rate and a block size, or the movie does not open. |
 | `LINF`, `CINF`, `PINF` | Reads the loop, codebook and palette tables. Each must begin with its header chunk, `LINH`, `CINH` or `PINH`, or the movie does not open. The game plays every movie straight through once and never uses its loops. |
 | `MFCI`, `MSCI` | Reads tables of extra chunk types for the player to buffer. Each must begin with its header chunk, `MFCH` or `MSCH`, or the movie does not open. The game loads the chunks these tables list, but they have no effect. |
 | `CLIP` | Reads a clipping rectangle, which has no effect. |

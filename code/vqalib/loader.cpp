@@ -913,6 +913,19 @@ long VQA_MFCIIndexFromChunkID(VQAHandleP *vqap, unsigned long chunkid)
 
 
 /// <summary>
+/// Reads a chunk into a buffer that holds room bytes. A damaged movie can state a chunk of any size.
+/// </summary>
+/// <returns>Zero when the chunk was read, and non-zero when it does not fit or cannot be read.</returns>
+static intptr_t Read_Chunk(VQAHandleP * vqap, void * buffer, unsigned long size, unsigned long room)
+{
+	if (size > room) {
+		return(1);
+	}
+	return(vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, buffer, size));
+}
+
+
+/// <summary>
 /// Reads a multi-frame chunk's payload into the next slot of its ring buffer.
 /// The slot is stamped with the chunk size and the current frame number, and the
 /// frame being loaded is flagged as carrying chunk data so that the data is handed
@@ -949,7 +962,7 @@ long VQA_MFCIReadData(VQAHandleP *vqap, unsigned long iffsize, long index)
 	}
 	data2->WriteIndex = write_index;
 
-	if (config->StreamHandler((VQAHandle *)vqap, VQACMD_READ, buf, padsize)) {
+	if (Read_Chunk(vqap, buf, padsize, PADSIZE((unsigned long)vqap->MFCInfo.Table[index].EntrySize))) {
 		return(VQAERR_READ);
 	}
 
@@ -1018,7 +1031,7 @@ long VQA_MSCIReadData(VQAHandleP *vqap, unsigned long iffsize, long index)
 	}
 	data2->WriteIndex = write_index;
 
-	if (config->StreamHandler((VQAHandle *)vqap, VQACMD_READ, buf, padsize)) {
+	if (Read_Chunk(vqap, buf, padsize, PADSIZE((unsigned long)info->Table[index].EntrySize))) {
 		return(VQAERR_READ);
 	}
 
@@ -1839,7 +1852,7 @@ long Load_VQF(VQAHandleP *vqap, unsigned long frame_iffsize, char flags)
 
 long Load_CLIP(VQAHandleP *vqap, unsigned long iffsize)
 {
-	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, &vqap->Clipper, PADSIZE(iffsize))) {
+	if (Read_Chunk(vqap, &vqap->Clipper, PADSIZE(iffsize), sizeof(vqap->Clipper))) {
 		return(VQAERR_READ);
 	}
 	return(VQAERR_NONE);
@@ -1898,7 +1911,7 @@ long Load_LINF(VQAHandleP *vqap)
 
 long Load_LINH(VQAHandleP *vqap, unsigned long iffsize)
 {
-	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, &vqap->LoopInfo.Header, PADSIZE(iffsize))) {
+	if (Read_Chunk(vqap, &vqap->LoopInfo.Header, PADSIZE(iffsize), sizeof(vqap->LoopInfo.Header))) {
 		return(VQAERR_READ);
 	}
 	return(VQAERR_NONE);
@@ -1907,7 +1920,7 @@ long Load_LINH(VQAHandleP *vqap, unsigned long iffsize)
 
 long Load_LIND(VQAHandleP *vqap, unsigned long iffsize)
 {
-	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, vqap->LoopInfo.Data, PADSIZE(iffsize))) {
+	if (Read_Chunk(vqap, vqap->LoopInfo.Data, PADSIZE(iffsize), (unsigned short)vqap->LoopInfo.Header.Count * sizeof(*vqap->LoopInfo.Data))) {
 		return(VQAERR_READ);
 	}
 	return(VQAERR_NONE);
@@ -2014,7 +2027,7 @@ long Load_MFCI(VQAHandleP *vqap)
 
 long Load_MFCH(VQAHandleP *vqap, unsigned long iffsize)
 {
-	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, &vqap->MFCInfo.Header, PADSIZE(iffsize))) {
+	if (Read_Chunk(vqap, &vqap->MFCInfo.Header, PADSIZE(iffsize), sizeof(vqap->MFCInfo.Header))) {
 		return(VQAERR_READ);
 	}
 	return(VQAERR_NONE);
@@ -2023,7 +2036,7 @@ long Load_MFCH(VQAHandleP *vqap, unsigned long iffsize)
 
 long Load_MFCD(VQAHandleP *vqap, unsigned long iffsize)
 {
-	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, vqap->MFCInfo.StaticData, PADSIZE(iffsize))) {
+	if (Read_Chunk(vqap, vqap->MFCInfo.StaticData, PADSIZE(iffsize), (unsigned short)vqap->MFCInfo.Header.StaticCount * sizeof(*vqap->MFCInfo.StaticData))) {
 		return(VQAERR_READ);
 	}
 	return(VQAERR_NONE);
@@ -2032,7 +2045,7 @@ long Load_MFCD(VQAHandleP *vqap, unsigned long iffsize)
 
 long Load_MFCT(VQAHandleP *vqap, unsigned long iffsize)
 {
-	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, vqap->MFCInfo.Table, PADSIZE(iffsize))) {
+	if (Read_Chunk(vqap, vqap->MFCInfo.Table, PADSIZE(iffsize), (unsigned short)vqap->MFCInfo.Header.Count * sizeof(*vqap->MFCInfo.Table))) {
 		return(VQAERR_READ);
 	}
 	return(VQAERR_NONE);
@@ -2115,7 +2128,7 @@ long Load_MSCI(VQAHandleP *vqap)
 
 long Load_MSCH(VQAHandleP *vqap, unsigned long iffsize)
 {
-	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, &vqap->MSCInfo.Header, PADSIZE(iffsize))) {
+	if (Read_Chunk(vqap, &vqap->MSCInfo.Header, PADSIZE(iffsize), sizeof(vqap->MSCInfo.Header))) {
 		return(VQAERR_READ);
 	}
 	return(VQAERR_NONE);
@@ -2124,7 +2137,7 @@ long Load_MSCH(VQAHandleP *vqap, unsigned long iffsize)
 
 long Load_MSCT(VQAHandleP *vqap, unsigned long iffsize)
 {
-	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, vqap->MSCInfo.Table, PADSIZE(iffsize))) {
+	if (Read_Chunk(vqap, vqap->MSCInfo.Table, PADSIZE(iffsize), (unsigned short)vqap->MSCInfo.Header.Count * sizeof(*vqap->MSCInfo.Table))) {
 		return(VQAERR_READ);
 	}
 	return(VQAERR_NONE);
@@ -2470,7 +2483,7 @@ long Load_CINF(VQAHandleP *vqap)
 
 long Load_CINH(VQAHandleP *vqap, unsigned long iffsize)
 {
-	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, &vqap->CodebookInfo.Header, PADSIZE(iffsize))) {
+	if (Read_Chunk(vqap, &vqap->CodebookInfo.Header, PADSIZE(iffsize), sizeof(vqap->CodebookInfo.Header))) {
 		return(VQAERR_READ);
 	}
 	return(VQAERR_NONE);
@@ -2479,7 +2492,7 @@ long Load_CINH(VQAHandleP *vqap, unsigned long iffsize)
 
 long Load_CIND(VQAHandleP *vqap, unsigned long iffsize)
 {
-	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, vqap->CodebookInfo.Data, PADSIZE(iffsize))) {
+	if (Read_Chunk(vqap, vqap->CodebookInfo.Data, PADSIZE(iffsize), (unsigned short)vqap->CodebookInfo.Header.Count * sizeof(*vqap->CodebookInfo.Data))) {
 		return(VQAERR_READ);
 	}
 	return(VQAERR_NONE);
@@ -2538,7 +2551,7 @@ long Load_PINF(VQAHandleP *vqap)
 
 long Load_PINH(VQAHandleP *vqap, unsigned long iffsize)
 {
-	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, &vqap->PaletteInfo.Header, PADSIZE(iffsize))) {
+	if (Read_Chunk(vqap, &vqap->PaletteInfo.Header, PADSIZE(iffsize), sizeof(vqap->PaletteInfo.Header))) {
 		return(VQAERR_READ);
 	}
 	return(VQAERR_NONE);
@@ -2547,7 +2560,7 @@ long Load_PINH(VQAHandleP *vqap, unsigned long iffsize)
 
 long Load_PIND(VQAHandleP *vqap, unsigned long iffsize)
 {
-	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, vqap->PaletteInfo.Data, PADSIZE(iffsize))) {
+	if (Read_Chunk(vqap, vqap->PaletteInfo.Data, PADSIZE(iffsize), (unsigned short)vqap->PaletteInfo.Header.Count * sizeof(*vqap->PaletteInfo.Data))) {
 		return(VQAERR_READ);
 	}
 	return(VQAERR_NONE);
@@ -2583,8 +2596,7 @@ long Load_FINF(VQAHandleP *vqap, unsigned long iffsize)
 	 * skip it.
 	 */
 	if (vqap->Foff != NULL) {
-		if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, vqap->Foff,
-				PADSIZE(iffsize))) {
+		if (Read_Chunk(vqap, vqap->Foff, PADSIZE(iffsize), vqap->Header.Frames * sizeof(*vqap->Foff))) {
 
 			return(VQAERR_READ);
 		}
@@ -2669,8 +2681,7 @@ long Load_CBF0(VQAHandleP *vqap, unsigned long iffsize)
 	curcb = loader->CurCB;
 
 	/* Read into the start of the buffer */
-	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, curcb->Buffer,
-			PADSIZE(iffsize))) {
+	if (Read_Chunk(vqap, curcb->Buffer, PADSIZE(iffsize), vqap->Max_CB_Size)) {
 
 		return(VQAERR_READ);
 	}
@@ -2727,6 +2738,10 @@ long Load_CBFZ(VQAHandleP *vqap, unsigned long iffsize)
 	loader = &vqap->Loader;
 	curcb = loader->CurCB;
 	padsize = PADSIZE(iffsize);
+
+	if (padsize > (unsigned long)vqap->Max_CB_Size) {
+		return(VQAERR_READ);
+	}
 
 	/* Load the codebook into the end of the buffer. */
 	lcwoffset = vqap->Max_CB_Size - padsize;
@@ -2801,8 +2816,8 @@ long Load_CBP0(VQAHandleP *vqap, unsigned long iffsize)
 
 	/* Read the partial codebook into the next position in the buffer. */
 	buffer = curcb->Buffer + loader->PartialCBSize;
-	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, buffer,
-			PADSIZE(iffsize))) {
+	if (loader->PartialCBSize > (long)vqap->Max_CB_Size
+			|| Read_Chunk(vqap, buffer, PADSIZE(iffsize), vqap->Max_CB_Size - loader->PartialCBSize)) {
 
 		return(VQAERR_READ);
 	}
@@ -2915,7 +2930,8 @@ long Load_CBPZ(VQAHandleP *vqap, unsigned long iffsize)
 	/* Read the partial codebook into the next position in the buffer. */
 	buffer = ((curcb->Buffer + curcb->CBOffset) + loader->PartialCBSize);
 
-	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, buffer, padsize)) {
+	unsigned long const used = curcb->CBOffset + loader->PartialCBSize;
+	if (used > (unsigned long)vqap->Max_CB_Size || Read_Chunk(vqap, buffer, padsize, vqap->Max_CB_Size - used)) {
 		return(VQAERR_READ);
 	}
 
@@ -2956,7 +2972,7 @@ long Load_CBPZ(VQAHandleP *vqap, unsigned long iffsize)
 		loader->FullCB = curcb;
 		loader->CurCB = curcb->Next;
 
-		if (header->Version < VQAHD_VER3) {
+		if (header->Version < VQAHD_VER3 && loader->CBSize + curcb->CBOffset <= (unsigned long)vqap->Max_CB_Size) {
 			curcb->Buffer[loader->CBSize + curcb->CBOffset + 1] = 0x80;
 		}
 	}
@@ -2996,8 +3012,7 @@ long Load_CPL0(VQAHandleP *vqap, unsigned long iffsize)
 	curframe = vqap->Loader.CurFrame;
 
 	/* Read the palette into the palette buffer */
-	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, curframe->Palette,
-			PADSIZE(iffsize))) {
+	if (Read_Chunk(vqap, curframe->Palette, PADSIZE(iffsize), vqap->Max_Pal_Size)) {
 
 		return(VQAERR_READ);
 	}
@@ -3050,6 +3065,10 @@ long Load_CPLZ(VQAHandleP *vqap, unsigned long iffsize)
 	curframe = vqap->Loader.CurFrame;
 	padsize = PADSIZE(iffsize);
 	drawer = &vqap->Drawer;
+
+	if (padsize > (unsigned long)vqap->Max_Pal_Size) {
+		return(VQAERR_READ);
+	}
 
  	/* Read the palette into the end of the palette buffer. */
 	lcwoffset = vqap->Max_Pal_Size - padsize;
@@ -3109,8 +3128,7 @@ long Load_VPT0(VQAHandleP *vqap, unsigned long iffsize)
 	curframe = vqap->Loader.CurFrame;
 
 	/* Read the pointers into start of the pointer buffer. */
-	if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_READ, curframe->Pointers,
-			PADSIZE(iffsize))) {
+	if (Read_Chunk(vqap, curframe->Pointers, PADSIZE(iffsize), vqap->Max_Ptr_Size)) {
 
 		return(VQAERR_READ);
 	}
@@ -3154,6 +3172,9 @@ long Load_VPTZ(VQAHandleP *vqap, unsigned long iffsize)
 	/* Dereference commonly used data members for quicker access. */
 	curframe = vqap->Loader.CurFrame;
 	padsize = PADSIZE(iffsize);
+	if (padsize > (unsigned long)vqap->Max_Ptr_Size) {
+		return(VQAERR_READ);
+	}
 	lcwoffset = vqap->Max_Ptr_Size - padsize;
 
 	/* Read the pointers into end of the pointer buffer. */
@@ -3234,8 +3255,7 @@ long Load_SND0(VQAHandleP *vqap, unsigned long iffsize)
 
 	/* Read large startup chunk directly into AudioBuf */
 	if ((padsize > audio->TempBufSize) && (audio->AudBufPos == 0)) {
-		if (config->StreamHandler((VQAHandle *)vqap, VQACMD_READ, audio->Buffer,
-				padsize)) {
+		if (Read_Chunk(vqap, audio->Buffer, padsize, config->AudioBufSize)) {
 
 			return(VQAERR_READ);
 		}
@@ -3251,8 +3271,7 @@ long Load_SND0(VQAHandleP *vqap, unsigned long iffsize)
 	} else {
 
 		/*  Read data into TempBuf */
-		if (config->StreamHandler((VQAHandle *)vqap, VQACMD_READ, audio->TempBuf,
-				padsize)) {
+		if (Read_Chunk(vqap, audio->TempBuf, padsize, audio->TempBufSize)) {
 
 			return(VQAERR_READ);
 		}
@@ -3341,10 +3360,20 @@ long Load_SND1(VQAHandleP *vqap, unsigned long iffsize)
 	}
 
 	/* Adjust chunk size */
+	if (padsize < sizeof(ZAPHeader)) {
+		return(VQAERR_READ);
+	}
 	padsize -= sizeof(ZAPHeader);
 
+	/* The sizes a damaged movie states can be larger than the buffer the sound goes to. */
+	bool const startup = (zap.UnCompSize > audio->TempBufSize) && (audio->AudBufPos == 0);
+	unsigned long const room = startup ? (unsigned long)config->AudioBufSize : audio->TempBufSize;
+	if (padsize > room || zap.UnCompSize > room) {
+		return(VQAERR_READ);
+	}
+
 	/* Read large startup chunk directly into AudioBuf */
-	if ((zap.UnCompSize > audio->TempBufSize) && (audio->AudBufPos == 0)) {
+	if (startup) {
 
 		/* Load RAW uncompressed data. */
 		if (zap.UnCompSize == zap.CompSize) {
@@ -3466,8 +3495,15 @@ long Load_SND2(VQAHandleP *vqap, unsigned long iffsize)
 
 	uncomp_size = iffsize * (vqap->BitsPerSample / 4);
 
+	/* A damaged movie can state a chunk larger than the buffer the sound goes to. */
+	bool const startup = (uncomp_size > audio->TempBufSize) && (audio->AudBufPos == 0);
+	unsigned long const room = startup ? (unsigned long)config->AudioBufSize : audio->TempBufSize;
+	if (padsize > room || uncomp_size > room) {
+		return(VQAERR_READ);
+	}
+
 	/* Read large startup chunk directly into AudioBuf */
-	if ((uncomp_size > audio->TempBufSize) && (audio->AudBufPos == 0)) {
+	if (startup) {
 
 		/* Load compressed data into the end of the buffer. */
 		loadbuf = (audio->Buffer + config->AudioBufSize) - padsize;

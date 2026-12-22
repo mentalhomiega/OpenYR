@@ -297,7 +297,7 @@ typedef struct _VQADrawer {
 	long          X1,Y1;//,X2,Y2;
 	long          ScreenOffset;
 	long          CurPalSize;
-	unsigned char Palette_24[768];
+	unsigned char Palette_24[1024];		// Room for any palette the frame buffers can hold (Max_Pal_Size).
 	unsigned char Palette_15[512];
 	long          BlocksPerRow;
 	long          NumRows;

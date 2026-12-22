@@ -115,6 +115,9 @@ STATIC long AllocBuffers(VQAHandleP *vqap)
 		} else {
 			int newcbcount = 0;
 			if (config->NumFrameBufs > 1) {
+				if (groupsize <= 0) {
+					return(VQAERR_OPEN);
+				}
 				newcbcount = (config->NumFrameBufs - 2) / groupsize + 1;
 				if (config->OptionFlags & VQAOPTF_LOOPS) {
 					if (vqap->LoopInfo.Header.Count == 0) {

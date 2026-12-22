@@ -285,6 +285,12 @@ long VQA_Open(char const *filename, VQAConfig *_config, VQAHandle **handle)
 					return(VQAERR_READ);
 				}
 
+				/* The buffer sizes are worked out by dividing by these. */
+				if (header->FPS == 0 || header->BlockWidth == 0 || header->BlockHeight == 0 || header->Frames == 0) {
+					VQA_Close(vqa);
+					return(VQAERR_NOTVQA);
+				}
+
 				/*-------------------------------------------------------------------
 				 * SETUP THE CONFIGURATION FROM THE HEADER.
 				 *-----------------------------------------------------------------*/
