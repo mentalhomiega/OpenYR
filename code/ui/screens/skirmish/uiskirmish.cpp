@@ -497,7 +497,7 @@ void UISkirmishPresenterClass::Execute(UIIntent const & intent)
 		Settle_Slots();
 	} else if (intent.Name == "pickopen") {
 		Open_Picker(intent.Value);
-	} else if (intent.Name == "pickok") {
+	} else if (intent.Name == "pickok" || (intent.Name == "ok" && State.Picker.Open)) {
 		Apply_Picker();
 	} else if (intent.Name == "ok") {
 		if (Judge_Setup() && Service.Can_Start(State)) {

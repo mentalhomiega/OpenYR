@@ -383,7 +383,7 @@ bool UI_Color_Pick_Intent(UIColorPickState & state, std::string const & name, in
 		if (state.Open) {
 			UI_Color_Pick_Preset(state, value);
 		}
-	} else if (name == "pickcancel") {
+	} else if (name == "pickcancel" || (name == "cancel" && state.Open)) {
 		state.Open = false;
 		state.Notice.clear();
 	} else {

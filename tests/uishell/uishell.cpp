@@ -6732,6 +6732,19 @@ void Test_Net_Setup_Screen(Rml::Context & context, CountingSystemInterfaceClass 
 	Drive(presenter, "go");
 	Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && presenter.Choice == UI_NET_GO, "a start the game allows closes the setup with the go answer");
 
+	{
+		RecordingNetServiceClass room;
+		room.Model.Kind = UI_NET_LOBBY_HOST;
+		UINetLobbyState hosting = room.Model;
+		UINetLobbyPresenterClass host(room, hosting);
+		Drive(host, "pickopen");
+		Drive(host, "cancel");
+		Check(!host.State.Picker.Open && !host.Result.has_value(), "Escape closes the picker and keeps the room open");
+		Drive(host, "pickopen");
+		Drive(host, "ok");
+		Check(!host.State.Picker.Open && !host.Result.has_value(), "Enter takes the picked color in a room");
+	}
+
 	UINetLobbyPresenterClass left(service, state);
 	service.Model.Kind = UI_NET_LOBBY_GAMES;
 	left.Refresh();
@@ -7176,6 +7189,14 @@ void Test_Skirmish_Screen(Rml::Context & context, CountingSystemInterfaceClass &
 	Check(presenter.State.Slots[0].Active && presenter.State.Computer_Count() == 1, "the person's row cannot be given to a computer");
 	Choose_Slot(presenter, "slotkind", 7, UI_SKIRMISH_SLOT_HARD);
 	Check(!presenter.State.Slots[7].Active && presenter.State.Slots[7].Kind == UI_SKIRMISH_SLOT_OPEN, "a row the map does not hold cannot be filled");
+
+	// Escape and Enter act on an open picker, not on the lobby.
+	Drive(presenter, "pickopen", 0);
+	Drive(presenter, "cancel");
+	Check(!presenter.State.Picker.Open && !presenter.Result.has_value(), "Escape closes the picker and stays in the skirmish lobby");
+	Drive(presenter, "pickopen", 0);
+	Drive(presenter, "ok");
+	Check(!presenter.State.Picker.Open && !presenter.Result.has_value(), "Enter takes the picked color and starts no match");
 
 	// Colors never repeat: a stock color another row holds changes places with it when the picker takes it.
 	int const first = presenter.State.Slots[0].Color;

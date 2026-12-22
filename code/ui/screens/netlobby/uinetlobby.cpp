@@ -147,7 +147,7 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 		}
 	} else if (intent.Name == "pickopen") {
 		UI_Color_Pick_Open(State.Picker, 0, State.CustomColor, State.Color, State.Rivals);
-	} else if (intent.Name == "pickok") {
+	} else if (intent.Name == "pickok" || (intent.Name == "ok" && State.Picker.Open)) {
 		Apply_Net_Picker(State, Service);
 	} else if (intent.Name == "pick") {
 		if (Index_In_Range(intent.Value, State.Players.size())) {
