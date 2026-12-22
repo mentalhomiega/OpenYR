@@ -1,0 +1,19 @@
+; Mental Omega Epsilon 5: Human Shield [EHUMAN]: the two PsiCorps Troopers reach the goal cell 148,132 without passing the closed Soviet
+; gate at 138,112. One order for the whole way goes to that gate and stops there, as in the original game (see
+; mo-ehuman-gate-stops-yuri.txt); four shorter orders lead round it by the north. Needs DebugMode=yes in -Settings.
+; Forced: DebugInvulnerable, so that nobody dies on the way.
+; Expected: no wait times out, and wherewalk shows both troopers of PsiCorps House within a few cells of 148,132.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-ehuman-walk-round-gate.txt -Mods MentalOmega -Map EHUMAN.MAP -Campaign -Width 640 -Height 480 -Seconds 200 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST   wherewalk YURI|AUTOTEST wait|Exception"
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+1000 move YURI 110 107
+1010 waitcell YURI 110 107 3 3000
+1020 move YURI 126 91
+1030 waitcell YURI 126 91 3 3000
+1040 move YURI 142 103
+1050 waitcell YURI 142 103 3 3000
+1060 move YURI 148 132
+1070 waitcell YURI 148 132 3 3000
+1080 wherewalk YURI
+1090 quit

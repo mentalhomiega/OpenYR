@@ -1,0 +1,41 @@
+; Mental Omega Allied 9: Zero Signal [AZEROSIGNAL]: a relay inside a closed wall ring is captured by a player's orders.
+; The Grizzlies shoot the wall at 70,106 and 70,107, then the engineer is sent into the relay at 68,106. No wall is removed by the script.
+; Forced: Soviet and Latin units the player can see are killed every 200 frames, and the tanks and engineers are under a force shield.
+; Expected: trigger 01000134 [TEAM]/Relay 5 Captured springs near frame 3437.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-azerosignal-relay-play.txt -Mods MentalOmega -Map AZEROSIGNAL.MAP -Campaign -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "sprung 01000134|AUTOTEST game over|Exception|AUTOTEST quit"
+1 triggerlog 1
+2 detaillog 0
+600 forceshield MTNK 30000
+600 forceshield ENGINEER 30000
+700 move MTNK 72 110
+701 move ENGINEER 72 118
+702 killhouse USSR 3
+702 killhouse Latin 3
+900 killhouse USSR 3
+900 killhouse Latin 3
+1100 killhouse USSR 3
+1100 killhouse Latin 3
+1300 killhouse USSR 3
+1300 killhouse Latin 3
+1500 killhouse USSR 3
+1500 killhouse Latin 3
+1700 killhouse USSR 3
+1700 killhouse Latin 3
+1900 killhouse USSR 3
+1900 killhouse Latin 3
+2000 forceattack MTNK 70 107
+2100 killhouse USSR 3
+2100 killhouse Latin 3
+2151 forceattack MTNK 70 106
+2300 killhouse USSR 3
+2300 killhouse Latin 3
+2301 stop MTNK
+2310 capture ENGINEER 68 106
+2500 killhouse USSR 3
+2500 killhouse Latin 3
+2700 killhouse USSR 3
+2700 killhouse Latin 3
+2900 killhouse Latin 3
+3000 capture ENGINEER 68 106
+3100 killhouse Latin 3
+3600 quit
