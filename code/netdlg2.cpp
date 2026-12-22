@@ -1664,8 +1664,8 @@ static void Send_Join_Queries(int gamenow, int playernow, int chatnow, int init)
 	// expired and there is a currently-selected game, or we're told to do it
 	// right now
 	//------------------------------------------------------------------------
-	if ( ((CurGame > 0) && (CurGame < Session.Games.Count()) &&
-		!player_timer) || playernow) {
+	// The selected game can be the one just taken off the end of the list.
+	if (NetSemantic::Index_Is_Valid(CurGame, Session.Games.Count()) && ((CurGame > 0 && !player_timer) || playernow)) {
 
 		player_timer = PLAYER_QUERY_TIME;
 
