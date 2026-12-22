@@ -489,7 +489,7 @@ The host of a CnCNet room or a LAN game can start while some guests are not read
 
 | Message | From | Text |
 | --- | --- | --- |
-| `OYRFILES` | guest to host | the digest of the options it is about, then the reason it lacks the map or files, empty when it has them. Sent when the options change and when its answer changes, and rechecked every 2 seconds |
+| `OYRFILES` | guest to host | the digest of the options it is about, then the reason it lacks the map or files, empty when it has them. Sent when the options change and when its answer changes, and rechecked every 2 seconds. While the guest's copy of a match runs, the reason is that it is still in the last match, which keeps a host who came back early from forcing the next start |
 | `OYRDECLINE` | guest to host | why this machine will not play the start it got |
 | `OYRABORT` | host to the room | why the match is cancelled |
 

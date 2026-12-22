@@ -1009,6 +1009,39 @@ std::string Sent_Text(std::vector<CnCNetRoomSendType> const & sent, std::string 
 }
 
 
+// A host who is back in the room cannot force a start with a guest whose copy of the last match still runs.
+void Test_Force_Start_In_Match(void)
+{
+	CnCNetRoomClass host = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
+	host.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	CnCNetRoomClass guest = Force_Guest(host, "Guest", std::string(), 100);
+	Deliver(host, "Host", {&guest}, 200);
+	Check(host.Start({{"Seed", "5"}}, {"Guest"}), "in match: the host forces the first start");
+	Deliver(host, "Host", {&guest}, 300);
+	Check(guest.Status() == CnCNetRoomStatus::STARTING, "in match: the guest plays");
+	guest.Tick(310);
+	Deliver(guest, "Guest", {&host}, 320);
+
+	host.Return_To_Room();
+	Deliver(host, "Host", {&guest}, 90000);
+	guest.Tick(90100);
+	Deliver(guest, "Guest", {&host}, 90100);
+	Check(host.Force_Problem() == "Guest is still in the last match.", "in match: a start cannot be forced on a guest in the last match");
+	Check(!host.Start({{"Seed", "6"}}, {"Guest"}) && host.Status() == CnCNetRoomStatus::IN_ROOM, "in match: the forced start does not go ahead");
+
+	host.Set_Options({{"Map", "Island"}});
+	Deliver(host, "Host", {&guest}, 90200);
+	guest.Tick(90300);
+	Deliver(guest, "Guest", {&host}, 90300);
+	Check(host.Force_Problem() == "Guest is still in the last match.", "in match: new options do not change that");
+
+	guest.Return_To_Room();
+	guest.Tick(95000);
+	Deliver(guest, "Guest", {&host}, 95000);
+	Check(host.Force_Problem().empty(), "in match: the start is possible once the guest is back");
+}
+
+
 void Test_Force_Start(void)
 {
 	CnCNetRoomClass host = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
@@ -2562,6 +2595,7 @@ int main(void)
 	Test_Guest_Start();
 	Test_Guest_Start_Refusal();
 	Test_Force_Start();
+	Test_Force_Start_In_Match();
 	Test_Build_Identity();
 	Test_Build_Gate();
 	Test_Tunnel_List();

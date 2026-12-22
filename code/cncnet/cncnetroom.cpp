@@ -50,6 +50,8 @@ char const * const FORCED_KEY = "Forced";
 constexpr uint64_t ABORT_WINDOW_MS = 60000;
 constexpr uint64_t FILES_CHECK_MS = 2000;
 constexpr std::size_t DECLINE_REASON_LIMIT = 160;
+// What a guest's report says while its copy of a match runs; it follows the guest's name.
+char const * const IN_MATCH = "is still in the last match";
 
 
 // Commas separate the fields of a player row, so a name needs them escaped; an option value is cut at ';'
@@ -350,6 +352,11 @@ void CnCNetRoomClass::Host_Message(IRCEventType const & event)
 		Host_Decline(*player, event);
 		return;
 	}
+	// A guest reports as its match starts, when the host's has started too.
+	if (event.Command == FILES) {
+		Host_Files(*player, event);
+		return;
+	}
 	if (CurrentStatus != CnCNetRoomStatus::IN_ROOM) {
 		return;
 	}
@@ -357,8 +364,6 @@ void CnCNetRoomClass::Host_Message(IRCEventType const & event)
 		Host_Request(*player, event);
 	} else if (event.Command == READY) {
 		Host_Ready(*player, event);
-	} else if (event.Command == FILES) {
-		Host_Files(*player, event);
 	}
 }
 
@@ -486,6 +491,8 @@ void CnCNetRoomClass::Guest_Message(IRCEventType const & event)
 		Guest_Start(event.Text);
 	} else if (event.Command == START_PIECE && CurrentStatus == CnCNetRoomStatus::IN_ROOM) {
 		Guest_Start_Piece(event);
+	} else if ((event.Command == START || event.Command == START_PIECE) && CurrentStatus == CnCNetRoomStatus::STARTING) {
+		Decline_Start(IN_MATCH);
 	}
 }
 
@@ -598,6 +605,7 @@ void CnCNetRoomClass::Guest_Start(std::string const & text)
 	StartList = std::move(info);
 	StartOptions = OptionList;
 	CurrentStatus = CnCNetRoomStatus::STARTING;
+	FilesDirty = true;
 	Changed();
 }
 
@@ -637,15 +645,19 @@ void CnCNetRoomClass::Forget_Start(void)
 
 /// <summary>
 /// Tells the host whether this machine holds the map and files the room's options need. Sent when the options change and
-/// again whenever the answer does, since a player can fetch a map while it sits in the room.
+/// again whenever the answer does, since a player can fetch a map while it sits in the room. A player whose match still
+/// runs reports that instead, so the host does not force a start without it.
 /// </summary>
 void CnCNetRoomClass::Report_Files(void)
 {
-	if (IsHost || CurrentStatus != CnCNetRoomStatus::IN_ROOM) {
+	bool const in_match = CurrentStatus == CnCNetRoomStatus::STARTING;
+	if (IsHost || (CurrentStatus != CnCNetRoomStatus::IN_ROOM && !in_match)) {
 		return;
 	}
 	std::string problem;
-	if (Config.Files_Problem) {
+	if (in_match) {
+		problem = IN_MATCH;
+	} else if (Config.Files_Problem) {
 		problem = Config.Files_Problem(OptionList);
 	} else if (Config.Options_Playable && !Config.Options_Playable(OptionList)) {
 		problem = "does not have the map or files";
