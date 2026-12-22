@@ -1543,7 +1543,10 @@ void SuperClass::Place(Cell const & cell, bool player, bool deferred)
 		if (!deferred) {
 			Play_Target_Effects(cell);
 		}
-		Play_Activation_Sound(cell);
+		// The dominator, the nuclear missile and the lightning storm play theirs in place of a stock sound.
+		if (Class->Type != SUPER_PSYCHIC_DOMINATOR && Class->Type != SUPER_MULTI_MISSILE && Class->Type != SUPER_LIGHTNING_STORM) {
+			Play_Activation_Sound(cell, VOC_NONE);
+		}
 		Show_Message(Class->Keys.MessageActivate);
 	}
 
@@ -1602,7 +1605,9 @@ void SuperClass::Place(Cell const & cell, bool player, bool deferred)
 						}
 					}
 				}
-				Sound_Effect(Rule->PsychicRevealActivateSound, Map[cell].Center_Coord());
+				if (Class->Keys.Sound == VOC_NONE) {
+					Sound_Effect(Rule->PsychicRevealActivateSound, Map[cell].Center_Coord());
+				}
 				Finish_Placement(player);
 			}
 			break;
@@ -1611,7 +1616,7 @@ void SuperClass::Place(Cell const & cell, bool player, bool deferred)
 			if (IsReady) {
 				Submit_Radar_Event(RADAREVENT_SUPERWEAPON, cell);
 				PsychicDominatorClass::Start(cell, House, Class);
-				Sound_Effect(Rule->PsychicDominatorActivateSound, Map[cell].Center_Coord());
+				Play_Activation_Sound(cell, Rule->PsychicDominatorActivateSound);
 				Speak_Activated("EVA_PsychicDominatorActivated");
 				Finish_Placement(player);
 			}
@@ -1756,7 +1761,7 @@ void SuperClass::Place(Cell const & cell, bool player, bool deferred)
 						if (Class->Type == SUPER_MULTI_MISSILE) {
 							Speak_Activated("EVA_NuclearMissileLaunched");
 							// The nuke's launch sound is RulesClass::DigSound, played at the target (SuperClass::Launch, 0x6CDCAE).
-							Sound_Effect(Rule->DigSound, start);
+							Play_Activation_Sound(cell, Rule->DigSound);
 						}
 					}
 					Finish_Placement(player);
@@ -1780,9 +1785,7 @@ void SuperClass::Place(Cell const & cell, bool player, bool deferred)
 								House->NukeDest = cell;
 								launchsite->LastSuperWeaponIndex = Class->HeapID;
 								if (Class->Type == SUPER_MULTI_MISSILE) {
-									Coord coord = cell.As_Coord();
-									coord.Z = Map.Get_Height_GL(coord);
-									Sound_Effect(Rule->DigSound, coord);
+									Play_Activation_Sound(cell, Rule->DigSound);
 									Speak_Activated("EVA_NuclearMissileLaunched");
 								}
 							}

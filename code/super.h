@@ -37,6 +37,7 @@
 #include "ftimer.h"
 #include "super.hh"
 #include "timer.h"
+#include "voc.hh"
 
 #include <string>
 #include <vector>
@@ -126,7 +127,7 @@ class SuperClass : public AbstractClass
 		void Speak_Ready_Line(void) const;
 		void Show_Message(std::string const & label) const;
 		void Play_Target_Effects(Cell const & cell) const;
-		void Play_Activation_Sound(Cell const & cell) const;
+		void Play_Activation_Sound(Cell const & cell, VocType stock) const;
 		void Generic_Warhead(Cell const & cell) const;
 		void Unit_Delivery(Cell const & cell) const;
 		void Sonar_Pulse(Cell const & cell) const;

@@ -300,8 +300,16 @@ void LightningStormClass::Start(int duration, int deferment, Cell const & cell, 
 	HouseClass::Recheck_All_Radars();
 	IonStormClass::Update_Special_Lighting();
 
+	// SW.ActivationSound takes the place of the stock sound, whether or not the storm prints its text (Ares).
+	bool const own_sound = keys != nullptr && keys->ActivationSound != VOC_NONE;
+	if (own_sound) {
+		AUTOTEST_LOG("super activation sound %s frame %d own\n", SuperWeaponTypes[Type]->Name(), Frame);
+		Sound_Effect(keys->ActivationSound);
+	}
 	if (Print_Text()) {
-		Sound_Effect(Rule->StormSound);
+		if (!own_sound) {
+			Sound_Effect(Rule->StormSound);
+		}
 		Show_Super_Message("TXT_LIGHTNING_STORM", TextPrintType(TPF_USE_GRAD_PAL|TPF_FULLSHADOW|TPF_6PT_GRAD));
 	}
 }

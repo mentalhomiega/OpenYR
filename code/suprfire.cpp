@@ -415,12 +415,15 @@ void SuperClass::Play_Target_Effects(Cell const & cell) const
 
 
 /// <summary>
-/// Plays the SW.ActivationSound at a target cell as the weapon takes effect.
+/// Plays the SW.ActivationSound, or the behavior's stock sound when the weapon names none, at a
+/// target cell as the weapon takes effect.
 /// </summary>
-void SuperClass::Play_Activation_Sound(Cell const & cell) const
+void SuperClass::Play_Activation_Sound(Cell const & cell, VocType stock) const
 {
-	if (Class->Keys.ActivationSound != VOC_NONE && Map.In_Radar(cell)) {
-		Sound_Effect(Class->Keys.ActivationSound, Map[cell].Center_Coord());
+	VocType const sound = Class->Keys.ActivationSound != VOC_NONE ? Class->Keys.ActivationSound : stock;
+	if (sound != VOC_NONE && Map.In_Radar(cell)) {
+		AUTOTEST_LOG("super activation sound %s frame %d %s\n", Class->Name(), Frame, sound == stock ? "stock" : "own");
+		Sound_Effect(sound, Map[cell].Center_Coord());
 	}
 }
 

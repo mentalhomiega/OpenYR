@@ -8,7 +8,7 @@ when_omitted:
   value: "none"
 ---
 
-A sound from the sound list, played at the target cell. [`SW.ActivationSound=`](/keys/sw.activationsound/) plays when the effect starts. A genetic mutator with this key set skips `GeneticMutatorActivateSound`.
+A sound from the sound list, played at the target cell. [`SW.ActivationSound=`](/keys/sw.activationsound/) plays when the effect starts. A genetic mutator with this key set skips `GeneticMutatorActivateSound`, and a `Type=PsychicReveal` weapon skips `PsychicRevealActivateSound`.
 
 ```ini title="rulesmd.ini"
 [MySpecial] ; example SuperWeaponType
