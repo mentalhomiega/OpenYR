@@ -69,6 +69,12 @@ std::string UIReplaysPresenterClass::Status(void) const
 }
 
 
+bool UIReplaysPresenterClass::Is_Faulty(void) const
+{
+	return(Index_In_Range(State.Selected, State.Rows.size()) && !State.Rows[(std::size_t)State.Selected].Fault.empty());
+}
+
+
 std::string UIReplaysPresenterClass::Keep_Caption(void) const
 {
 	bool const kept = Index_In_Range(State.Selected, State.Rows.size()) && State.Rows[(std::size_t)State.Selected].Kept;
@@ -91,7 +97,9 @@ class UIReplaysViewClass : public UIRmlViewClass
 		virtual void Sync(void) override
 		{
 			Status = Data.Status();
+			Faulty = Data.Is_Faulty();
 			KeepCaption = Data.Keep_Caption();
+			Model.DirtyVariable("faulty");
 			Model.DirtyVariable("selected");
 			Model.DirtyVariable("status");
 			Model.DirtyVariable("keepcaption");
@@ -112,6 +120,7 @@ class UIReplaysViewClass : public UIRmlViewClass
 			row.RegisterMember("fault", &UIReplayRow::Fault);
 
 			Status = Data.Status();
+			Faulty = Data.Is_Faulty();
 			KeepCaption = Data.Keep_Caption();
 			UIReplaysState & state = Data.State;
 			return(model.RegisterArray<std::vector<UIReplayRow>>()
@@ -122,6 +131,7 @@ class UIReplaysViewClass : public UIRmlViewClass
 				&& model.Bind("deletecaption", &state.DeleteCaption)
 				&& model.Bind("backcaption", &state.BackCaption)
 				&& model.Bind("keepcaption", &KeepCaption)
+				&& model.Bind("faulty", &Faulty)
 				&& model.Bind("status", &Status));
 		}
 
@@ -129,6 +139,7 @@ class UIReplaysViewClass : public UIRmlViewClass
 		UIReplaysPresenterClass & Data;
 		std::string Status;
 		std::string KeepCaption;
+		bool Faulty = false;
 };
 
 }

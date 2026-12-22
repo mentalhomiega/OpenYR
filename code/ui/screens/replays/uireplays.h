@@ -74,6 +74,9 @@ class UIReplaysPresenterClass : public UIPresenterClass
 		// The text under the list: the reason the selected recording cannot play, else its note, or empty.
 		std::string Status(void) const;
 
+		// Whether that text is such a reason.
+		bool Is_Faulty(void) const;
+
 		// The caption of the button that marks the selected recording to keep, or takes the mark off.
 		std::string Keep_Caption(void) const;
 

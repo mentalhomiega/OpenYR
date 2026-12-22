@@ -19,7 +19,7 @@
 	<div id="replays" class="list"><div class="rows">
 		<div class="item" data-for="row : rows" data-class-selected="it_index == selected" data-class-refused="row.fault != ''" data-event-click="queue('select', it_index)" data-event-dblclick="queue('open')"><span class="map">{{row.map}}</span><span class="players">{{row.players}}</span><span class="date">{{row.date}}</span><span class="length">{{row.length}}</span><span class="result">{{row.result}}</span></div>
 	</div></div>
-	<p id="status" data-class-fault="status != '' &amp;&amp; selected &gt;= 0 &amp;&amp; rows[selected].fault != ''">{{status}}</p>
+	<p id="status" data-class-fault="faulty">{{status}}</p>
 	<div id="buttons">
 		<button id="play" class="big primary" data-class-disabled="selected &lt; 0" data-event-click="queue('play')">{{playcaption}}</button>
 		<button id="keep" class="big" data-class-disabled="selected &lt; 0" data-event-click="queue('keep')">{{keepcaption}}</button>
