@@ -78,6 +78,13 @@ void MPMode_Set_Current(MPModeType const & mode)
 }
 
 
+void MPMode_Clear_Current(void)
+{
+	Current = MPModeType();
+	HasCurrent = false;
+}
+
+
 /// <summary>Is a mode set for the running match?</summary>
 bool MPMode_Has_Current(void)
 {

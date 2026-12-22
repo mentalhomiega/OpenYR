@@ -1042,6 +1042,7 @@ restart:
 	PlayerRestarts = false;
 	PlayerAborts = false;
 	Session.ObiWan = false;
+	Session.Forget_Last_Match();
 	Debug_Cheats_Reset();
 #ifdef _DEBUG
 	Debug_Unshroud = false;

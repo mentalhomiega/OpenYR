@@ -50,6 +50,8 @@
 #include "mods.h"
 #include "modlobby.h"
 #include "mapgen.h"
+#include "mplayer.h"
+#include "mpmode.h"
 #include "lobbycolor.h"
 
 #include "_deploymentconfig.h"
@@ -201,15 +203,8 @@ SessionClass::SessionClass(void)
 	Options.CTF=0;
 	Options.FogOfWar=false;
 	Options.MCVRedeploy=false;
-	Options.CoachMode = false;
-	Options.AITakeover = true;
-	Options.BuildOffAlly = false;
-	Options.AutoDeployMCV = false;
-	Options.AttackNeutralUnits = false;
-	Options.ScrapMetal = false;
-	Options.ParallelPaths = false;
+	Options.Reset_Unoffered();
 	Options.AIDifficulty = DIFF_NORMAL;
-	Options.SWAllowed = true;
 
 	UniqueID = 0;
 
@@ -2060,6 +2055,33 @@ void SessionClass::Init_Fixed_Alliances(void)
 
 	SquadAlliances = true;
 	Scen->Special.IsAllianceFixed = true;
+}
+
+
+/// <summary>
+/// Clears the computer seats, the multiplayer mode and the options that the stock lobbies neither offer nor send, so
+/// that a match does not take them from the last one this program played. Call it before the menus or a launch file set
+/// up a match. The options a lobby shows are kept.
+/// </summary>
+void SessionClass::Forget_Last_Match(void)
+{
+	Clear_Vector(&Computers);
+	Options.Reset_Unoffered();
+	MPMode_Clear_Current();
+}
+
+
+void GameOptionsType::Reset_Unoffered(void)
+{
+	CoachMode = false;
+	AITakeover = true;
+	BuildOffAlly = false;
+	AutoDeployMCV = false;
+	AttackNeutralUnits = false;
+	ScrapMetal = false;
+	ParallelPaths = false;
+	SWAllowed = true;
+	LobbyChoice.clear();
 }
 
 

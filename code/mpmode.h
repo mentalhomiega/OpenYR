@@ -65,6 +65,9 @@ MPModeType MPMode_Resolve(int index, bool & found);
 
 // Makes a mode the one the running match plays.
 void MPMode_Set_Current(MPModeType const & mode);
+
+// Leaves no mode set, so the next match plays Battle unless its setup sets one.
+void MPMode_Clear_Current(void);
 bool MPMode_Has_Current(void);
 
 // Valid only when MPMode_Has_Current() is true.

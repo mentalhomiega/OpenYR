@@ -1,0 +1,45 @@
+; The host of a LAN match who played a skirmish first in the same run. What the skirmish set up must not reach the match: its computer
+; player's country and difficulty, superweapons turned off, and the ParallelPaths setting, which is for games played alone.
+; The script starts a skirmish with one hard Russian computer player, leaves it, hosts a LAN game with one computer player for
+; lan-after-game-guest.txt and starts it. Expected: both logs say "starts with the same state" and "after game frame 900", and none says "out of
+; sync". Before the fix the guest's report differed at the first frame in the house countries, house difficulties and match options.
+; With -Settings "[Options]<newline>ParallelPaths=yes" alone, the match options must still agree.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/lan-after-skirmish-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 300 -Filter "StartState|out of sync|after game|Exception" -Settings "[Options]<newline>SyncLog=yes<newline>ParallelPaths=yes<newline>[Skirmish]<newline>Map=XMP29U2.MAP<newline>SuperWeapons=0<newline>Slot1=0,-1,0,0,0,0<newline>Slot2=4,8,1,2,0,0"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1 (see above); the guest runs lan-after-game-guest.txt from a copy of the build folder (-BinDir), started together with the host.
+ui waitfor backdrop
+ui wait 2000
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor ok 60
+ui wait 1500
+ui click ok
+60 log after game: the skirmish runs
+90 command Options
+ui waitfor abort 120
+ui wait 500
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor ok 120
+ui wait 1000
+ui click cancel
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Hosty
+ui wait 500
+ui click new
+ui waitfor color-pick 60
+ui wait 1000
+ui set aiplayers 1
+ui wait 60000
+ui text #players
+ui click go
+ui wait 3000
+900 log after game frame 900
+1200 quit

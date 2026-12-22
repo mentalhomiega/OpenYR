@@ -523,6 +523,9 @@ struct GameOptionsType {
 	// The mod lobby's mode and options as LobbyChoiceType text (docs/LOBBY_MODES.md); empty when the match has none.
 	std::string	LobbyChoice;
 
+	// Sets the options that the stock lobbies neither offer nor send to the values such a match is played with.
+	void Reset_Unoffered(void);
+
 	bool Save(SaveStreamClass & stream);
 	bool Load(SaveStreamClass & stream);
 
@@ -567,6 +570,9 @@ class SessionClass
 		//.....................................................................
 		void One_Time(void);
 		void Init(void);
+
+		// Forgets the setup of the last match of this run that the next one may leave unsaid.
+		void Forget_Last_Match(void);
 
 		// Sets this machine's house and colour, and makes the colour the preferred one too.
 		void Set_Local_Look(int house, int color, unsigned int custom)

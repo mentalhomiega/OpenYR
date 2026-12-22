@@ -19,7 +19,7 @@ class FootClass;
 
 // Sets the match rule of a campaign or skirmish game started from the menus to the player's
 // ParallelPaths option. A match from a launch file keeps the file's rule, and a multiplayer match
-// the host's. Start_Scenario calls it.
+// the default, off. Start_Scenario calls it.
 void Path_Ahead_Choose_Rule(void);
 
 // True while paths are made ahead in this game.
