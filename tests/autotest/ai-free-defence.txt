@@ -1,0 +1,6 @@
+; A computer player plans its base defences while each of them is free. The plan divided by the price before, and the game crashed.
+; Expected: the script reaches its end with no Exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/ai-free-defence.txt -AICountries 8 -AIPlayers 2 -Seconds 200 -Uncapped -StopAfterSteps -Filter "AUTOTEST (rules|   counts|steps)|Exception"
+2 rules ai-free-defence.ini
+9000 log a computer player planned its free defences
+9002 quit

@@ -9879,7 +9879,7 @@ bool HouseClass::AI_Build_Defense(int nodeindex, DynamicVectorClass<Cell> * cell
 			DiscreteDistributionClass<BuildingTypeClass> distribution;
 			for (i = 0; i < defenses->Count(); i++) {
 				BuildingTypeClass * type = (*defenses)[i];
-				int weight = 10000 / type->Cost_Of(this);
+				int weight = 10000 / std::max(1, type->Cost_Of(this));
 				if (category == 2) {
 					weight += type->AntiInfantryValue;
 				} else if (category == 1) {
