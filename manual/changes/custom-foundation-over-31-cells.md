@@ -1,6 +1,6 @@
 ---
 title: Occupy every cell of a large custom foundation
-category: bugfix
+category: fix
 release: 0.2.0
 targets:
 - type: key

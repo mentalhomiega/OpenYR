@@ -1,6 +1,6 @@
 ---
 title: Let a type conversion change the locomotor
-category: bugfix
+category: fix
 release: 0.2.0
 targets:
 - type: key
