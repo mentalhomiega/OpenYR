@@ -5511,6 +5511,11 @@ FireErrorType TechnoClass::Weapon_Target_Refusal(WeaponTypeClass const * weapon,
 		}
 	}
 
+	// An object on a bridge deck and one on the ground under that bridge cannot fire at each other (TechnoClass::GetFireError, 0x6FC0B0).
+	if (techno != NULL && IsOnBridge != techno->IsOnBridge && !In_Air() && Get_Cell_Ptr()->IsUnderBridge && techno->Get_Cell_Ptr()->IsUnderBridge) {
+		return(FIRE_ILLEGAL);
+	}
+
 	// A warhead that does nothing to the target's armor does not fire at it, even when ordered to (TechnoClass::GetFireError, 0x6FC3FE).
 	if (techno != NULL && weapon->WarheadPtr != NULL && !weapon->WarheadPtr->Can_Force_Fire(techno->Targeting_Armor(weapon->WarheadPtr))) {
 		return(FIRE_ILLEGAL);

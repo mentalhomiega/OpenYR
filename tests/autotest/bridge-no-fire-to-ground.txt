@@ -1,0 +1,17 @@
+; A soldier on a high bridge deck and a ship on the water under it cannot fire at each other, even when ordered to (TechnoClass::GetFireError,
+; 0x6FC0B0). On Potomac the player's GI (E1) stands on the north deck at 84,49 and a computer destroyer (DEST) floats at 84,50.
+; Expected: "canfire" and the reaction lines show the GI refused as illegal and without the destroyer as target. Before the fix it fired.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/bridge-no-fire-to-ground.txt -Map Potomac.mmx -Seconds 250 -Filter "AUTOTEST   (bridgeobj|canfire|reaction|where)|AUTOTEST fire|Exception"
+30 reveal
+31 view 84 49
+35 firelog 1
+40 grantunit E1 76 49
+41 enemy DEST 84 50
+50 move E1 84 49
+60 waitcell E1 84 49 0 1500
+61 bridgeobj E1
+70 canfire E1 84 50
+75 strikeobj DEST 84 50 3 all E1
+80 reaction E1
+120 reaction E1
+180 quit

@@ -358,6 +358,10 @@ The Phobos [`ForceWeapon` keys](/systems/forced-weapons/) of the object's type a
 
 The primary slot does not always hold [`Primary`](/keys/primary/). An elite object uses its [`ElitePrimary`](/keys/eliteprimary/) weapon in that slot when it has one, and a building's plugged-in upgrades can replace the weapon in either case; [the elite weapons](/systems/veterancy/#the-elite-weapons) covers both. On this page, "primary weapon" means whatever weapon that slot holds.
 
+### Objects on a bridge
+
+An object on a bridge deck and one on the ground under the same bridge cannot fire at each other, even when ordered to. This holds while both stand in bridge cells and the firer is not in the air.
+
 ## Picking the winner
 
 Every scan keeps the candidate with the highest score, and when two tie, the one reached first wins. Every Guard, Area Guard, Patrol, opportunity and building scan is a ring scan.
