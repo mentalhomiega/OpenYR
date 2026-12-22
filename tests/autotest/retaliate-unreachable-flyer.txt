@@ -1,0 +1,32 @@
+; A vehicle or soldier stays where it is when something it cannot shoot hits it (TechnoClass::CanRetaliateToAttacker, 0x7087C0, asks the
+; fire check whether the chosen weapon may fire at the attacker, range aside). A Floating Disc (DISK) and a Rocketeer (JUMPJET) are a vehicle
+; and a soldier in the air, and the player's Rhino (HTNK) has no anti-air weapon.
+; Expected: the reaction lines of HTNK after the hits by DISK and JUMPJET stay on Guard with no target, and the Rhino keeps its cell. The
+; player's Flak Track (HTK) turns on the Rocketeer, and the Rhino turns on the soldier E2 at the end.
+; Before the fix the Rhino took an attack order on the DISK and drove at it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/retaliate-unreachable-flyer.txt -Map XMP29U2.MAP -Seconds 60 -Filter "AUTOTEST   reaction|AUTOTEST   hit|AUTOTEST   where HTNK|AUTOTEST   airborne|Exception"
+10 command CenterBase
+20 reveal
+40 own HTNK 64 24
+42 enemy DISK 64 32
+43 enemymove DISK 64 31
+44 enemy JUMPJET 60 32
+45 enemymove JUMPJET 60 30
+88 airborne DISK
+89 airborne JUMPJET
+90 where HTNK
+91 hit HTNK:SA@DISK 5
+92 reaction HTNK
+94 hit HTNK:SA@JUMPJET 5
+95 reaction HTNK
+100 reaction HTNK
+140 where HTNK
+150 kill DISK
+160 own HTK 60 24
+170 hit HTK:SA@JUMPJET 5
+171 reaction HTK
+180 kill JUMPJET
+190 neutral E2 61 21
+210 hit HTNK:SA@E2 5
+211 reaction HTNK
+220 quit

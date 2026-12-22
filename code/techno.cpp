@@ -11705,16 +11705,16 @@ bool TechnoClass::Is_Allowed_To_Retaliate(TechnoClass const * source, WarheadTyp
 	*/
 	TechnoTypeClass const * ttype = TClass;
 	int which = What_Weapon_Should_I_Use((AbstractClass *)source);
+
+	// A weapon that may not fire at the attacker, range aside, does not fire back (TechnoClass::CanRetaliateToAttacker, 0x7087C0).
+	FireErrorType const fire = Can_Fire((AbstractClass *)source, which);
+	if (fire == FIRE_ILLEGAL || fire == FIRE_CANT) return(false);
+
 	WeaponDataStruct const * wdata = Get_Class_Weapon_Data(which);
 	if (wdata->Weapon->WarheadPtr != NULL &&
 		!wdata->Weapon->WarheadPtr->Can_Retaliate(source->Targeting_Armor(wdata->Weapon->WarheadPtr))) {
 			return(false);
 	}
-
-	/*
-	**	Don't allow retaliation if it isn't equipped with a weapon that can deal with the threat.
-	*/
-	if (source->RTTI == RTTI_AIRCRAFT && !wdata->Weapon->Bullet->IsAntiAircraft) return(false);
 
 	/*
 	**	Tanya is not allowed to retaliate against buildings in the normal sense while in guard mode. That

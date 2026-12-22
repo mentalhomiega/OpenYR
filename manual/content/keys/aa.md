@@ -11,7 +11,7 @@ A weapon whose projectile is not anti-aircraft cannot fire at anything in the ai
 
 The same projectile also limits how steeply the weapon can fire upward. When the firer is not itself airborne and the projectile is not [`Arcing=yes`](/keys/arcing/), a target is out of range if it is at least as high above the firer as it is away horizontally. `AA=yes` removes that limit.
 
-An object does not return fire at an aircraft that damaged it unless the weapon it would use against that aircraft has an `AA=yes` projectile. This holds even when the aircraft has landed. [Retaliation](/systems/target-selection/#retaliation) lists the other conditions.
+An object does not return fire at an attacker in the air unless the weapon it would use against it has an `AA=yes` projectile. [Retaliation](/systems/target-selection/#retaliation) lists the other conditions.
 
 An `AA=yes` projectile detonates as soon as it comes within half a cell of its target when that target is an aircraft, landed or not, or a `JumpJet=yes` infantry in flight.
 
