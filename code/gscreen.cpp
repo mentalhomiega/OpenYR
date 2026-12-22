@@ -722,7 +722,7 @@ static void Draw_Frame_Rates(Surface & surface)
 		// Counts placed in the rows the message list uses start below its last line.
 		int y = std::max(box.Y, box.Y < std::max(Session.Messages.Bottom_Y(), Hud_Text_Top(0)) ? Frame_Rates_Top() : box.Y);
 		for (std::string const & text : Hud_Frame_Rate_Lines()) {
-			Fancy_Text_Print("%s", surface, surface.Get_Rect(), Point2D(std::max(box.X, Frame_Rates_Left()), y), Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW), text.c_str());
+			Fancy_Text_Print(text.c_str(), surface, surface.Get_Rect(), Point2D(std::max(box.X, Frame_Rates_Left()), y), Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW));
 			y += 10;
 		}
 	}
@@ -739,8 +739,8 @@ static void Draw_Frame_Rates(Surface & surface)
 static void Draw_Replay_Label(Surface & surface)
 {
 	std::string const label = Replay_Label_Text();
-	Fancy_Text_Print("%s", surface, surface.Get_Rect(), Point2D(ScreenTacticalRect.X + ScreenTacticalRect.Width / 2, ScreenTacticalRect.Y + 6),
-		Fetch_Scheme_By_Name("Yellow"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW | TPF_CENTER), label.c_str());
+	Fancy_Text_Print(label.c_str(), surface, surface.Get_Rect(), Point2D(ScreenTacticalRect.X + ScreenTacticalRect.Width / 2, ScreenTacticalRect.Y + 6),
+		Fetch_Scheme_By_Name("Yellow"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW | TPF_CENTER));
 }
 
 

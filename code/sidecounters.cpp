@@ -167,7 +167,7 @@ char const * Colour_Name(CounterColorType colour)
 void Print_Counter(Surface & surface, Rect const & clip, Point2D const & at, bool right, std::string const & text, CounterColorType colour)
 {
 	TextPrintType const flags = TextPrintType(TPF_FULLSHADOW | TPF_8POINT | (right ? TPF_RIGHT : 0));
-	Fancy_Text_Print("%s", surface, clip, at, Fetch_Scheme_By_Name(Colour_Name(colour)), TBLACK, flags, text.c_str());
+	Fancy_Text_Print(text.c_str(), surface, clip, at, Fetch_Scheme_By_Name(Colour_Name(colour)), TBLACK, flags);
 }
 
 

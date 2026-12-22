@@ -60,6 +60,7 @@
 #include "color.hh"
 
 #include <algorithm>
+#include <string>
 
 
 /***********************************************************************************************
@@ -146,7 +147,7 @@ void CreditClass::Graphic_Logic(bool forced)
 				Fancy_Text_Print(TXT_TIME_FORMAT_NO_HOURS, canvas, canvas.Get_Rect(), Point2D(xx, yy), ColorSchemes[0], TBLACK, TextPrintType(TPF_USE_GRAD_PAL|TPF_CENTER|TPF_METAL12), minutes, seconds);
 			}
 		} else {
-			Fancy_Text_Print("%d", canvas, canvas.Get_Rect(), Point2D(xx, yy), ColorSchemes[0], TBLACK, TextPrintType(TPF_USE_GRAD_PAL|TPF_CENTER|TPF_METAL12), Current);
+			Fancy_Text_Print(std::to_string(Current).c_str(), canvas, canvas.Get_Rect(), Point2D(xx, yy), ColorSchemes[0], TBLACK, TextPrintType(TPF_USE_GRAD_PAL|TPF_CENTER|TPF_METAL12));
 		}
 
 		if (!Modern_Interface()) {

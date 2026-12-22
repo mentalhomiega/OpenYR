@@ -243,8 +243,21 @@ void Test_Frame_Sample_Due()
 }
 
 
+void Test_Fill_Numbers()
+{
+	Check(Fill_Numbers("Game %d", {7}) == "Game 7", "a number takes its place");
+	Check(Fill_Numbers("%02d:%02d:%02d", {1, 2, 30}) == "01:02:30", "a width pads with zeros");
+	Check(Fill_Numbers("%3u%%", {7}) == "  7%", "a width without a zero pads with blanks");
+	Check(Fill_Numbers("%s %n %d", {7}) == "%s %n 7", "other conversions stay as text");
+	Check(Fill_Numbers("%d %d", {7}) == "7 %d", "a place without a number stays as text");
+	Check(Fill_Numbers("100%", {7}) == "100%" && Fill_Numbers("%0", {7}) == "%0", "a sign at the end stays as text");
+	Check(Fill_Numbers("%99999d", {7}) == "%99999d", "a width of more than three digits is no place");
+}
+
+
 int main()
 {
+	Test_Fill_Numbers();
 	Test_Frame_Sample_Due();
 	Test_Little_Endian();
 	Test_Trim();

@@ -15,6 +15,7 @@
 #include <cctype>
 #include <charconv>
 #include <cstddef>
+#include <initializer_list>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -155,6 +156,43 @@ inline std::vector<std::string> Split_List(std::string_view text, char separator
 		}
 	}
 	return(entries);
+}
+
+
+// Puts whole numbers into a text from a string table that marks their places as printf does: %d, %i or %u, with a width such as %02d.
+// A place past the last number, and any other % sign, stays in the text as written; %% gives one % sign.
+inline std::string Fill_Numbers(std::string_view format, std::initializer_list<int> numbers)
+{
+	std::string text;
+	auto number = numbers.begin();
+	for (std::size_t at = 0; at < format.size(); at++) {
+		if (format[at] != '%') {
+			text += format[at];
+			continue;
+		}
+		std::size_t end = at + 1;
+		if (end < format.size() && format[end] == '%') {
+			text += '%';
+			at = end;
+			continue;
+		}
+		bool const zeros = end < format.size() && format[end] == '0';
+		std::size_t width = 0;
+		while (end < format.size() && format[end] >= '0' && format[end] <= '9' && end - at <= 3) {
+			width = width * 10 + (format[end++] - '0');
+		}
+		if (number == numbers.end() || end >= format.size() || (format[end] != 'd' && format[end] != 'i' && format[end] != 'u')) {
+			text += '%';
+			continue;
+		}
+		std::string const digits = std::to_string(*number++);
+		if (digits.size() < width) {
+			text.append(width - digits.size(), zeros ? '0' : ' ');
+		}
+		text += digits;
+		at = end;
+	}
+	return(text);
 }
 
 

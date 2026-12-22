@@ -39,6 +39,7 @@
 #include "spectators.h"
 #include "session.h"
 #include "stats.h"
+#include "strutil.h"
 #include "surface.h"
 #include "tactical.h"
 #include "theme.h"
@@ -114,26 +115,17 @@ int Row_Text_Y(int row)
 	return(ScoreStageClass::Dialog_Y(PLAYER_BAND_Y + ((PLAYER_TEXT_Y - PLAYER_BAND_Y) + BAND_HEIGHT * row) * BAND_ROWS / rows));
 }
 
-/// <summary>
-/// Formats an elapsed time for display.
-/// Absurdly long games are capped rather than printed with a runaway hour count.
-/// </summary>
-/// <param name="buffer">The buffer to fill in with the formatted time. NULL is tolerated.</param>
-/// <param name="time">The elapsed time, in seconds.</param>
-/// <remarks>Be sure that the destination buffer is big enough to hold the formatted time.</remarks>
-inline void Format_Time(char * buffer, unsigned time)
+// The time in seconds as the score screen shows it. More than 99 hours show as 99:59:59.
+std::string Time_Text(unsigned time)
 {
-	if (buffer != NULL) {
-		if (time / 3600 > 99) {
-			time = (100 * 3600) - 1;
-		}
-		unsigned hours = time / 3600;
-		time -= hours * 3600;
-		unsigned minutes = time / 60;
-		time -= minutes * 60;
-		std::string format = Fetch_String_UTF8("TXT_TIME_FORMAT_HOURS");
-		sprintf(buffer, format.c_str(), hours, minutes, time);
-	}
+	time = std::min(time, 100u * 3600 - 1);
+	return(Fill_Numbers(Fetch_String_UTF8("TXT_TIME_FORMAT_HOURS"), {(int)(time / 3600), (int)(time / 60 % 60), (int)(time % 60)}));
+}
+
+
+std::string Match_Number_Text(void)
+{
+	return(Fill_Numbers(Fetch_String_UTF8("TXT_GAME"), {Session.Type == GAME_INTERNET ? (int)WestwoodOnline_GameID : Session.GamesPlayed}));
 }
 
 
@@ -391,11 +383,8 @@ bool MultiScore::Show_Modern(bool won)
 	state.Title = Fetch_String_UTF8(Session.Type == GAME_SKIRMISH ? "GUI:SkirmishScore" : "GUI:MultiplayerScore");
 	state.Map = Session.Options.ScenarioDescription;
 
-	char buffer[256];
-	sprintf(buffer, Fetch_String_UTF8("TXT_GAME").c_str(), Session.Type == GAME_INTERNET ? WestwoodOnline_GameID : Session.GamesPlayed);
-	state.Game = buffer;
-	Format_Time(buffer, Scen->ElapsedTimer / 60);
-	state.Time = buffer;
+	state.Game = Match_Number_Text();
+	state.Time = Time_Text(Scen->ElapsedTimer / 60);
 
 	state.PlayerHeading = Fetch_String_UTF8("GUI:Player");
 	state.KillsHeading = Fetch_String_UTF8("GUI:Kills");
@@ -610,17 +599,9 @@ void MultiScore::Draw_Static(void)
 	std::string title = Fetch_String_UTF8(Session.Type == GAME_SKIRMISH ? "GUI:SkirmishScore" : "GUI:MultiplayerScore");
 	Stage.Print_Centre(title.c_str(), ScoreStageClass::Dialog_X(424), ScoreStageClass::Dialog_X(108), ScoreStageClass::Dialog_Y(1));
 
-	char buffer[256];
-	std::string game = Fetch_String_UTF8("TXT_GAME");
-	if (Session.Type == GAME_INTERNET) {
-		sprintf(buffer, game.c_str(), WestwoodOnline_GameID);
-	} else {
-		sprintf(buffer, game.c_str(), Session.GamesPlayed);
-	}
-	Stage.Print_Left(buffer, Left_Edge(NAME_COLUMN), ScoreStageClass::Dialog_Y(LINE_Y));
+	Stage.Print_Left(Match_Number_Text().c_str(), Left_Edge(NAME_COLUMN), ScoreStageClass::Dialog_Y(LINE_Y));
 
-	Format_Time(buffer, Scen->ElapsedTimer / 60);
-	Stage.Print_Right(buffer, ScoreStageClass::Dialog_X(248 + 105), ScoreStageClass::Dialog_Y(LINE_Y));
+	Stage.Print_Right(Time_Text(Scen->ElapsedTimer / 60).c_str(), ScoreStageClass::Dialog_X(248 + 105), ScoreStageClass::Dialog_Y(LINE_Y));
 
 	std::string heading_name = Fetch_String_UTF8("GUI:Player");
 	Stage.Print_Left(heading_name.c_str(), Left_Edge(NAME_COLUMN), ScoreStageClass::Dialog_Y(HEADING_Y));

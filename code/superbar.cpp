@@ -185,7 +185,7 @@ void Draw_Hover_Label(Surface & surface, int place)
 {
 	Rect const label = Super_Bar_Label_Rect(place);
 	if (label.Width > 0) {
-		Fancy_Text_Print("%s", surface, surface.Get_Rect(), label.Top_Left(), Fetch_Scheme_By_Name("LightGrey"), TBLACK, TextPrintType(TPF_EFNT|TPF_FULLSHADOW), SuperWeaponTypes[State.Weapons[place]]->Full_Name());
+		Fancy_Text_Print(SuperWeaponTypes[State.Weapons[place]]->Full_Name(), surface, surface.Get_Rect(), label.Top_Left(), Fetch_Scheme_By_Name("LightGrey"), TBLACK, TextPrintType(TPF_EFNT|TPF_FULLSHADOW));
 	}
 }
 

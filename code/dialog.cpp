@@ -562,34 +562,9 @@ Point2D __cdecl Fancy_Text_Print(int text, Surface & surface, Rect const & rect,
  *   10/26/94   JLB : Handles font X spacing in a more friendly manner.                        *
  *   11/29/1994 JLB : Separated actual draw action.                                            *
  *=============================================================================================*/
-Point2D __cdecl Fancy_Text_Print(char const * text, Surface & surface, Rect const & rect, Point2D const &pt, ColorScheme * fore, int back, TextPrintType flag, ...)
+Point2D Fancy_Text_Print(char const * text, Surface & surface, Rect const & rect, Point2D const & pt, ColorScheme * fore, int back, TextPrintType flag)
 {
-	char		buffer[512];		// Working staging buffer.
-	va_list	arg;					// Argument list var.
-
-	/*
-	**	If there is a valid text string pointer then build the final string into the
-	**	working buffer before sending it to the simple string printing routine.
-	*/
-	if (text) {
-
-		/*
-		**	Since vsprintf doesn't know about EMS pointers, be sure to surround this
-		**	call with locking code.
-		*/
-		va_start(arg, flag);
-		vsnprintf(buffer, sizeof(buffer), text, arg);
-		va_end(arg);
-
-		return(Simple_Text_Print(buffer, surface, rect, pt, fore, back, flag, PURPLE));
-	} else {
-
-		/*
-		**	Just the flags are desired to be changed, so call the simple print routine with
-		**	a NULL text pointer.
-		*/
-		return(Simple_Text_Print((char const *)NULL, surface, rect, pt, fore, back, flag, PURPLE));
-	}
+	return(Simple_Text_Print(text, surface, rect, pt, fore, back, flag, PURPLE));
 }
 
 

@@ -310,8 +310,8 @@ namespace MovieSkip
 
 		// The print takes its point relative to the clipping rectangle; the fill does not.
 		Point2D at(box.X - area.X + BOX_PADDING, box.Y - area.Y + BOX_PADDING);
-		Fancy_Text_Print("%s", surface, area, at, scheme, TBLACK, flags, status);
+		Fancy_Text_Print(status, surface, area, at, scheme, TBLACK, flags);
 		at.Y += line;
-		Fancy_Text_Print("%s", surface, area, at, scheme, TBLACK, flags, prompt);
+		Fancy_Text_Print(prompt, surface, area, at, scheme, TBLACK, flags);
 	}
 }

@@ -78,6 +78,7 @@ needs them.
 | `Split_Parts(text, separator)` | `strutil.h` | Splits into strings and keeps empty parts, so `"a,,b"` gives three. |
 | `Split_Views(text, separator)` | `strutil.h` | The same split, but returns views into `text`, so `text` must outlive them. |
 | `Split_Host_Port(text)` | `strutil.h` | Splits `host:port` at the last colon into two views of `text` and checks neither side. Returns nothing without a colon. Each caller keeps its own host and port rules. |
+| `Fill_Numbers(format, {numbers})` | `strutil.h` | Puts whole numbers into a string-table text at its `%d` places. Use it in place of `sprintf` when a mod can write the format, since any other `%` stays as text. |
 | `Parse_Decimal_Int(text)` | `strutil.h` | Reads the whole text as a decimal int. Returns nothing for anything but an optional minus sign and digits that fit. Blanks and a plus sign fail. |
 | `CnCNet_Equals_No_Case`, `CnCNet_Less_No_Case` | `cncnet/cncnettext.h` | Case folding with `tolower`; only the C locale's letters fold. |
 | `CnCNet_Nick_From_Name(name, max_length)` | `cncnet/cncnettext.h` | The chat network's form of a player name; `Commander` when no character is left. |

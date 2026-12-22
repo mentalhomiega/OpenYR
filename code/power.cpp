@@ -69,6 +69,7 @@
 #include "color.hh"
 
 #include <algorithm>
+#include <string>
 
 /*
 **	Points to the shape to use for the "desired" power level indicator.
@@ -443,7 +444,7 @@ void PowerClass::Draw_Power_Bar(bool complete)
 				int const output = PlayerPtr->Power_Output();
 				Draw_Hud_Well(*SidebarSurface, readout);
 				Draw_Hud_Glyph(*SidebarSurface, readout, HUD_GLYPH_POWER, Hud_Glyph_Color(drain > output ? HUD_GLYPH_POWER_SHORT : HUD_GLYPH_POWER));
-				Fancy_Text_Print("%d / %d", *SidebarSurface, rect, Point2D(readout.X + readout.Width / 2, readout.Y + (readout.Height - 12) / 2), Fetch_Scheme_By_Name(drain > output ? "Red" : "Green"), TBLACK, TextPrintType(TPF_CENTER | TPF_FULLSHADOW | TPF_8POINT), drain, output);
+				Fancy_Text_Print((std::to_string(drain) + " / " + std::to_string(output)).c_str(), *SidebarSurface, rect, Point2D(readout.X + readout.Width / 2, readout.Y + (readout.Height - 12) / 2), Fetch_Scheme_By_Name(drain > output ? "Red" : "Green"), TBLACK, TextPrintType(TPF_CENTER | TPF_FULLSHADOW | TPF_8POINT));
 			}
 		}
 		BEnd(BENCH_POWER);
