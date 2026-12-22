@@ -1,0 +1,20 @@
+; A Conscript (E2) of the computer player that the player's Yuri Clone (YURI) controls is freed as it enters the player's Bio Reactor
+; (YAPOWR), and comes out as the computer's again (InfantryClass arrival, 0x519630, CaptureManagerClass::FreeUnit).
+; The clone is killed before the unload, or it would take the soldier again.
+; Expected: "mind control released E2" before frame 480, and the E2 of the computer's country after the unload at 500.
+; Before the fix no release came and the E2 belonged to the player.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/bio-reactor-frees-controlled.txt -Map XMP29U2.MAP -AICountries 5 -Uncapped -Seconds 60 -Filter "AUTOTEST +(mind control|where|reaction|house|enter|unload)|Exception"
+10 command CenterBase
+20 reveal
+30 own YAPOWR 60 20
+40 own YURI 55 26
+50 enemy E2 59 26
+60 strike YURI 59 26
+200 reaction E2
+205 enter E2 60 20
+480 reaction E2
+490 kill YURI 1
+500 unload 60 20
+560 reaction E2
+561 where E2
+570 quit

@@ -85,7 +85,7 @@ An infantryman or vehicle under mind control may not:
 
 A player pointing such an object at one of these gets the cannot-enter cursor. Over a structure it could otherwise garrison, it gets the cursor a soldier that is not an `Occupier=yes` type would get there.
 
-Other structures take it in under their usual conditions: a [`Grinding=yes`](/keys/grinding/) structure, an [`InfantryAbsorb=yes`](/keys/infantryabsorb/) or [`UnitAbsorb=yes`](/keys/unitabsorb/) structure such as the Bio Reactor, and a structure an [`Engineer=yes`](/keys/engineer/#scope-infantrytype) or [`Infiltrate=yes`](/keys/infiltrate/) soldier goes into to [repair, capture or infiltrate](/systems/capture/) it.
+Other structures take it in under their usual conditions: a [`Grinding=yes`](/keys/grinding/) structure, an [`InfantryAbsorb=yes`](/keys/infantryabsorb/) or [`UnitAbsorb=yes`](/keys/unitabsorb/) structure such as the Bio Reactor, and a structure an [`Engineer=yes`](/keys/engineer/#scope-infantrytype) or [`Infiltrate=yes`](/keys/infiltrate/) soldier goes into to [repair, capture or infiltrate](/systems/capture/) it. A structure that absorbs the object ends the mind control as it goes in: the object goes back to the house it was taken from, and belongs to that house when it comes out again.
 
 Taking an object over gives it a new order, so one that was on its way in does not go in. A computer team that loads its transport leaves its members under mind control outside.
 

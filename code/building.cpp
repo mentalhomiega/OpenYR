@@ -10889,7 +10889,8 @@ void BuildingClass::Release_Tunnel_On_Loss(TechnoClass * source, bool sold)
 
 
 /// <summary>
-/// Takes the object inside. It stays off the map until the structure releases it.
+/// Takes the object inside. It stays off the map until the structure releases it. One under mind control goes back to its
+/// own house first (InfantryClass and UnitClass arrival, 0x519630 and 0x739EC0).
 /// </summary>
 void BuildingClass::Absorb(FootClass * object)
 {
@@ -10898,6 +10899,12 @@ void BuildingClass::Absorb(FootClass * object)
 		Play_Transport_Sound(true);
 	} else if (object->RTTI == RTTI_INFANTRY) {
 		Sound_Effect(Rule->EnterBioReactorSound, object->Center_Coord());
+	}
+	if (object->MindControlledBy != NULL && object->MindControlledBy->CaptureManager) {
+		object->MindControlledBy->CaptureManager->Free_Unit(object);
+		if (!object->IsActive) {
+			return;
+		}
 	}
 	object->Limbo();
 	Held_Cargo().Attach(object);
