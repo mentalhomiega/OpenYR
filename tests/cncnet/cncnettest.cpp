@@ -19,6 +19,7 @@
 #include "cncnet/cncnetroom.h"
 #include "cncnet/cncnetsha1.h"
 #include "cncnet/cncnetspawn.h"
+#include "cncnet/cncnettext.h"
 #include "cncnet/cncnettunnel.h"
 #include "cncnet/cncnettunnellist.h"
 #include "cncnet/ircclient.h"
@@ -260,6 +261,52 @@ void Test_Registration(void)
 
 	client.Tick(1600);
 	Check(Drain(client) == std::vector<std::string>{"JOIN #cncnet-yr"}, "client: queued join sent after registration");
+}
+
+
+void Test_Rename(void)
+{
+	Check(CnCNet_Nick_From_Name("Red Baron", 15) == "Red_Baron", "nick: a space becomes an underscore");
+	Check(CnCNet_Nick_From_Name("1st Ivan-2", 15) == "st_Ivan-2", "nick: no digit comes first");
+	Check(CnCNet_Nick_From_Name("ABCDEFGHIJKLMNOPQ", 15) == "ABCDEFGHIJKLMNO", "nick: a long name is cut");
+	Check(CnCNet_Nick_From_Name("\xD0\x98 7", 15) == "_7" && CnCNet_Nick_From_Name("!", 15) == "Commander", "nick: signs are dropped, and nothing left gives Commander");
+
+	IRCClientClass client(Test_Config());
+	CnCNetLobbyClass lobby;
+	auto const apply = [&](uint64_t now) {
+		for (IRCEventType const & event : client.Take_Events()) {
+			lobby.Apply(event, now);
+		}
+	};
+	client.Set_Nick("Ivan");
+	Check(Drain(client).empty(), "rename: nothing is sent while offline");
+	client.Connected(1000);
+	std::vector<std::string> sent = Drain(client);
+	Check(sent.size() == 2 && sent[1] == "NICK Ivan", "rename: a name taken while offline is used at the next connection");
+	client.Set_Nick("Boris");
+	Check(Drain(client) == std::vector<std::string>{"NICK Boris"} && client.Nick() == "Boris", "rename: a name taken before the welcome replaces the first");
+	client.Receive_Line(":irc.test 001 Boris :Welcome", 1100);
+	apply(1100);
+
+	client.Set_Nick("Tanya");
+	lobby.Begin_Rename("Tanya", 1200);
+	Check(Drain(client) == std::vector<std::string>{"NICK Tanya"} && client.Nick() == "Boris" && lobby.Renaming(), "rename: the nick stays until the server answers");
+	client.Receive_Line(":Boris!yr.abc123@x NICK :Tanya", 1300);
+	apply(1300);
+	Check(client.Nick() == "Tanya" && lobby.Own_Nick() == "Tanya" && !lobby.Renaming(), "rename: the server's answer changes the nick");
+
+	for (char const * code : {"433", "438"}) {
+		client.Set_Nick("Yuri");
+		lobby.Begin_Rename("Yuri", 1400);
+		client.Receive_Line(std::string(":irc.test ") + code + " Tanya Yuri :No", 1500);
+		apply(1500);
+		Check(client.Nick() == "Tanya" && lobby.Own_Nick() == "Tanya" && !lobby.Renaming(), "rename: a refused name leaves the old one");
+	}
+	lobby.Begin_Rename("Yuri", 2000);
+	lobby.Expire(2000 + RENAME_WAIT_MS - 1);
+	Check(lobby.Renaming(), "rename: the lobby waits for an answer");
+	lobby.Expire(2000 + RENAME_WAIT_MS);
+	Check(!lobby.Renaming(), "rename: the wait ends without one");
 }
 
 
@@ -2468,6 +2515,7 @@ int main(void)
 	Test_Line_Buffer();
 	Test_Game_Listing();
 	Test_Registration();
+	Test_Rename();
 	Test_Nick_Exhausted();
 	Test_Keepalive();
 	Test_Pacing();

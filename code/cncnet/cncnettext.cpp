@@ -42,3 +42,23 @@ bool CnCNet_Is_Join_Unsafe(char ch)
 {
 	return(CnCNet_Is_Control_Byte(ch) || ch == ' ' || ch == ',');
 }
+
+
+// IRC allows letters, digits and "-_[]\`^{}|" in a nickname, and no digit or hyphen first.
+std::string CnCNet_Nick_From_Name(std::string_view name, int max_length)
+{
+	std::string_view const marks = "_[]\\`^{}|";
+	std::string nick;
+	for (char c : name) {
+		char const next = c == ' ' ? '_' : c;
+		bool const letter = (next >= 'a' && next <= 'z') || (next >= 'A' && next <= 'Z');
+		bool const digit = next >= '0' && next <= '9';
+		if (letter || marks.find(next) != std::string_view::npos || (!nick.empty() && (digit || next == '-'))) {
+			nick.push_back(next);
+		}
+		if (static_cast<int>(nick.size()) == max_length) {
+			break;
+		}
+	}
+	return(nick.empty() ? std::string("Commander") : nick);
+}

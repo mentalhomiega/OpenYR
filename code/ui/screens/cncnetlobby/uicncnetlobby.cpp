@@ -65,11 +65,15 @@ void Unlist(std::vector<std::string> & names, std::string const & name)
 }
 
 
-UICnCNetLobbyPresenterClass::UICnCNetLobbyPresenterClass(CnCNetSessionClass & session, std::string chat_channel) :
+UICnCNetLobbyPresenterClass::UICnCNetLobbyPresenterClass(CnCNetSessionClass & session, std::string chat_channel, std::string name,
+	std::function<void(std::string const &)> rename) :
 	Session(session),
 	ChatChannel(std::move(chat_channel)),
+	NameInUse(std::move(name)),
+	Rename(std::move(rename)),
 	SelectedChannel(ChatChannel)
 {
+	State.Name = NameInUse;
 	Refresh();
 }
 
@@ -114,8 +118,39 @@ void UICnCNetLobbyPresenterClass::Send_Line(std::string const & channel, std::st
 }
 
 
+// Renames the player to the name in the field, once it is complete. An empty field keeps the name in use.
+void UICnCNetLobbyPresenterClass::Take_Name(void)
+{
+	std::string const name = Trimmed(State.Name, TRIM_SPACE_TAB);
+	if (name.empty() || name == NameInUse) {
+		return;
+	}
+	NameInUse = name;
+	Rename(name);
+	Refresh();
+}
+
+
+// Why the player cannot enter a room with the name as it stands; empty when he can.
+std::string UICnCNetLobbyPresenterClass::Name_Problem(void) const
+{
+	if (Trimmed(State.Name, TRIM_SPACE_TAB).empty()) {
+		return("Type your name first.");
+	}
+	return(Lobby.Renaming() ? std::string("Changing your name...") : std::string());
+}
+
+
 void UICnCNetLobbyPresenterClass::Execute(UIIntent const & intent)
 {
+	bool const typing_name = intent.Name == "name" && intent.Value == 0;
+	if (intent.Name == "name") {
+		State.Name = intent.Text;
+	}
+	if (!typing_name) {
+		Take_Name();
+	}
+
 	auto Select_User = [&](int index) {
 		if (Index_In_Range(index, State.Users.size())) {
 			SelectedUser = State.Users[index].Name;
@@ -341,9 +376,12 @@ void UICnCNetLobbyPresenterClass::Build_Games(void)
 	}
 	UICnCNetGameRow const * selected = State.Game >= 0 ? &State.Games[State.Game] : nullptr;
 	std::string const password_problem = CnCNet_Room_Password_Problem(State.Password);
-	State.CanJoin = State.Online && selected != nullptr && selected->Joinable && !State.Password.empty() && password_problem.empty();
+	std::string const name_problem = Name_Problem();
+	State.CanJoin = State.Online && name_problem.empty() && selected != nullptr && selected->Joinable && !State.Password.empty() && password_problem.empty();
 	if (!State.Online) {
 		State.JoinTip = "Not connected.";
+	} else if (!name_problem.empty()) {
+		State.JoinTip = name_problem;
 	} else if (selected == nullptr) {
 		State.JoinTip = "Pick a game in the list first.";
 	} else if (!selected->Joinable) {
@@ -355,8 +393,8 @@ void UICnCNetLobbyPresenterClass::Build_Games(void)
 	} else {
 		State.JoinTip = "Join " + UI_CnCNet_Plain_Markup(selected->Name) + ".";
 	}
-	State.CanHost = State.Online && !State.Password.empty() && password_problem.empty();
-	State.HostTip = !State.Online ? "Not connected." : State.Password.empty()
+	State.CanHost = State.Online && name_problem.empty() && !State.Password.empty() && password_problem.empty();
+	State.HostTip = !State.Online ? "Not connected." : !name_problem.empty() ? name_problem : State.Password.empty()
 		? "Type a password for your game first. Test games are private." : !password_problem.empty() ? password_problem : "Host a game with this password.";
 }
 
@@ -588,6 +626,7 @@ class UICnCNetLobbyViewClass : public UIRmlViewClass
 				&& model.Bind("users", &state.Users)
 				&& model.Bind("user", &state.User)
 				&& model.Bind("usercount", &state.UserCount)
+				&& model.Bind("name", &state.Name)
 				&& model.Bind("password", &state.Password)
 				&& model.Bind("canjoin", &state.CanJoin)
 				&& model.Bind("canhost", &state.CanHost)

@@ -92,6 +92,10 @@ struct CnCNetLobbyConfigType
 };
 
 
+// How long the lobby waits for the chat server's answer to a nick change.
+inline constexpr uint64_t RENAME_WAIT_MS = 10000;
+
+
 class CnCNetLobbyClass
 {
 	public:
@@ -120,6 +124,11 @@ class CnCNetLobbyClass
 		CnCNetStatus Status(void) const { return(CurrentStatus); }
 		std::string const & Status_Text(void) const { return(StatusText); }
 		std::string const & Own_Nick(void) const { return(OwnNick); }
+
+		// Whether we asked for another nick and the server has not answered, so Own_Nick may be about to change.
+		// The wait ends after RENAME_WAIT_MS at the latest.
+		bool Renaming(void) const { return(!RenameTo.empty()); }
+		void Begin_Rename(std::string const & nick, uint64_t now);
 
 		std::vector<CnCNetChannelType> const & Channels(void) const { return(ChannelList); }
 		CnCNetChannelType const * Find_Channel(std::string const & name) const;
@@ -167,6 +176,8 @@ class CnCNetLobbyClass
 		CnCNetStatus CurrentStatus = CnCNetStatus::OFFLINE;
 		std::string StatusText;
 		std::string OwnNick;
+		std::string RenameTo;           // The nick we asked for; empty when no answer is awaited.
+		uint64_t RenameSince = 0;
 		std::string ViewedChannel;
 		std::vector<CnCNetChannelType> ChannelList;
 		std::vector<CnCNetGameType> GameList;

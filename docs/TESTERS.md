@@ -144,6 +144,7 @@ OpenYR has its own CnCNet lobby, so you do not need the CnCNet client. The CnCNe
 test it. Our games show as normal Yuri's Revenge games in the CnCNet lists.
 
 1. In the main menu, choose Multiplayer, then Online lobby. The first connection takes a few seconds.
+   Your name is at the top. Type another and press Enter to change it.
 2. To host, type a password if you want one, press Host game and choose a map. Tell your friends your
    nickname and the password. Press Go! when everyone has accepted.
 3. To join, type the password if there is one, pick the host's game and press Join. A new game can

@@ -131,6 +131,18 @@ void CnCNetSessionClass::Kick(std::string const & channel, std::string const & n
 }
 
 
+void CnCNetSessionClass::Set_Nick(std::string const & nick)
+{
+	std::lock_guard<std::mutex> guard(Lock);
+	Config.IRC.Nick = nick;
+	if (Lobby.Status() == CnCNetStatus::ONLINE && nick != Lobby.Own_Nick()) {
+		Lobby.Begin_Rename(nick, CnCNet_Clock());
+		Changed();
+	}
+	Commands.push_back([nick](IRCClientClass & client) { client.Set_Nick(nick); });
+}
+
+
 void CnCNetSessionClass::Set_Ignored(CnCNetIgnoreListClass const & ignored)
 {
 	std::lock_guard<std::mutex> guard(Lock);
@@ -236,7 +248,12 @@ void CnCNetSessionClass::Run(void)
 {
 	std::random_device seed;
 	std::mt19937 random(seed());
-	IRCClientClass client(Config.IRC);
+	IRCClientConfigType irc;
+	{
+		std::lock_guard<std::mutex> guard(Lock);
+		irc = Config.IRC;
+	}
+	IRCClientClass client(irc);
 
 	// A server that closes us again and again, or that throttles fast reconnects, is left alone: the wait
 	// doubles from RetryDelayMS up to MaxRetryDelayMS, and after MaxAttempts connections that did not
@@ -312,13 +329,13 @@ void CnCNetSessionClass::Run(void)
 bool CnCNetSessionClass::Session(TCPStreamClass & stream, IRCClientClass & client)
 {
 	IRCLineBufferClass buffer;
-	client.Connected(CnCNet_Clock());
-
 	{
-		// Commands queued while offline belong to a state the server never saw.
+		// Commands queued while offline belong to a state the server never saw. The nick is the one that lasts.
 		std::lock_guard<std::mutex> guard(Lock);
 		Commands.clear();
+		client.Set_Nick(Config.IRC.Nick);
 	}
+	client.Connected(CnCNet_Clock());
 
 	std::string reason;
 	char bytes[4096];
@@ -387,8 +404,9 @@ bool CnCNetSessionClass::Session(TCPStreamClass & stream, IRCClientClass & clien
 
 		std::lock_guard<std::mutex> guard(Lock);
 		std::size_t const before = Lobby.Games().size();
+		bool const renaming = Lobby.Renaming();
 		Lobby.Expire(now);
-		if (Lobby.Games().size() != before) {
+		if (Lobby.Games().size() != before || Lobby.Renaming() != renaming) {
 			Changed();
 		}
 	}

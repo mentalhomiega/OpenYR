@@ -30,14 +30,27 @@
 #top
 {
 	display: flex;
-	align-items: baseline;
-	height: 20dp;
+	align-items: center;
+	height: 22dp;
 }
 
 #title
 {
 	font-weight: bold;
 	margin: 0;
+}
+
+#namelabel
+{
+	margin: 0 4dp 0 24dp;
+}
+
+#name
+{
+	width: 130dp;
+	height: 21dp;
+	margin: 0;
+	box-sizing: border-box;
 }
 
 /* The status reads as words first; the colour only repeats it. */
@@ -53,7 +66,7 @@
 #columns
 {
 	display: flex;
-	margin-top: 8dp;
+	margin-top: 6dp;
 	height: 500dp;
 }
 

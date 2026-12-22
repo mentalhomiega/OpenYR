@@ -79,6 +79,7 @@ needs them.
 | `Split_Host_Port(text)` | `strutil.h` | Splits `host:port` at the last colon into two views of `text` and checks neither side. Returns nothing without a colon. Each caller keeps its own host and port rules. |
 | `Parse_Decimal_Int(text)` | `strutil.h` | Reads the whole text as a decimal int. Returns nothing for anything but an optional minus sign and digits that fit. Blanks and a plus sign fail. |
 | `CnCNet_Equals_No_Case`, `CnCNet_Less_No_Case` | `cncnet/cncnettext.h` | Case folding with `tolower`; only the C locale's letters fold. |
+| `CnCNet_Nick_From_Name(name, max_length)` | `cncnet/cncnettext.h` | The chat network's form of a player name; `Commander` when no character is left. |
 | `CnCNet_Is_Control_Byte(ch)`, `CnCNet_Is_Join_Unsafe(ch)` | `cncnet/cncnettext.h` | Tests for 0x00 to 0x1F and 0x7F, and for those plus space and comma. |
 | `Hex_Text(value, digits, upper_case)` | `hexformat.h` | Hex text of a number, zero-padded to at least `digits` digits. A wider value is written in full. |
 | `Hex_Digit_Value(ch)` | `hexdigit.h` | Value 0 to 15 of a hex digit in either case, or -1. |

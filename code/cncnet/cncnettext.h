@@ -27,3 +27,7 @@ bool CnCNet_Is_Control_Byte(char ch);
 
 // True for a control byte, a space or a comma, which a room channel or password cannot contain.
 bool CnCNet_Is_Join_Unsafe(char ch);
+
+// The chat network's form of a player name: a space becomes "_", a character it does not allow is dropped, and the
+// name is cut to max_length. A name with nothing left gives "Commander".
+std::string CnCNet_Nick_From_Name(std::string_view name, int max_length);

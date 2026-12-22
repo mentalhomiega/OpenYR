@@ -92,12 +92,14 @@ void CnCNetLobbyClass::Apply(IRCEventType const & event, uint64_t now)
 	switch (event.Kind) {
 		case IRCEventKind::WELCOME:
 			OwnNick = event.Text;
+			RenameTo.clear();
 			Set_Status(CnCNetStatus::ONLINE, std::string());
 			break;
 
 		case IRCEventKind::NICK_IN_USE:
 			if (event.Text.empty()) {
-				Add_System_Line(std::string(), "That name is already in use.", now);
+				Add_System_Line(std::string(), event.Command == "433" ? "That name is already in use." : "The chat server did not take that name. Wait a moment and try again.", now);
+				RenameTo.clear();
 			}
 			break;
 
@@ -170,6 +172,9 @@ void CnCNetLobbyClass::Apply_Nick_Changed(IRCEventType const & event, uint64_t n
 	bool const own = Same_Nick(event.Nick, OwnNick);
 	if (own) {
 		OwnNick = event.Text;
+		if (OwnNick == RenameTo) {
+			RenameTo.clear();
+		}
 	}
 	for (CnCNetChannelType & channel : ChannelList) {
 		if (channel.Private && Same_Nick(channel.Name, event.Nick)) {
@@ -307,6 +312,16 @@ void CnCNetLobbyClass::Expire(uint64_t now)
 	std::erase_if(GameList, [now, lifetime](CnCNetGameType const & game) {
 		return(now >= game.LastSeen && now - game.LastSeen > lifetime);
 	});
+	if (now >= RenameSince + RENAME_WAIT_MS) {
+		RenameTo.clear();
+	}
+}
+
+
+void CnCNetLobbyClass::Begin_Rename(std::string const & nick, uint64_t now)
+{
+	RenameTo = nick;
+	RenameSince = now;
 }
 
 
@@ -325,6 +340,7 @@ void CnCNetLobbyClass::Connection_Lost(std::string const & reason, uint64_t now)
 {
 	GameList.clear();
 	RoomMessages.clear();
+	RenameTo.clear();
 	for (CnCNetChannelType & channel : ChannelList) {
 		channel.Users.clear();
 		Add_Line(channel, CnCNetLineKind::SYSTEM, std::string(), reason.empty() ? "Connection lost." : "Connection lost: " + reason, now);

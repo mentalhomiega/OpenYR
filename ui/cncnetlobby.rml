@@ -17,6 +17,7 @@
 <body template="dialog" data-model="cncnetlobby">
 	<div id="top">
 		<p id="title">CnCNet lobby</p>
+		<span id="namelabel">Your Name<span class="colon">:</span></span><input type="text" id="name" maxlength="16" tip="Your name in every multiplayer screen. The chat server leaves out accents and most signs. Press Enter to change it." data-value="name" data-event-change="queue('name', ev.linebreak, ev.value)" data-event-blur="queue('namedone')"/>
 		<p id="status" data-class-online="online" data-class-problem="failed">{{status}}</p>
 	</div>
 	<div id="columns">

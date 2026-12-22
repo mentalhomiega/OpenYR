@@ -1,0 +1,49 @@
+; The player's name in the online lobby, against the local IRC stand-in (never the live network): the field shows the name the
+; other multiplayer screens use, Enter or leaving the field changes it, a name the stand-in has taken is refused (Tanya is a bot), and
+; an empty field keeps the player out of rooms. Start the stand-in first:
+;   python -I scripts/cncnet_irc_standin.py --port 16690 --bots 3 --game-version 9.3.5 --room-password test
+; then run with -Menus and -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16690`n[MultiPlayer]`nHandle=Ivan".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent103 -Script src-agent103/tests/autotest/cncnet-name.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16690`n[MultiPlayer]`nHandle=Ivan" -Filter "AUTOTEST (text|value|disabled)|Exception"
+; Manual: needs the local CnCNet stand-in started by hand (see above).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press Online lobby
+ui wait 4000
+ui value name
+ui text #status
+ui set password test
+ui wait 300
+ui disabled host
+ui shot cncnet-name-start
+ui set name Red Baron
+ui set password test1
+ui wait 1500
+ui text #status
+ui value name
+ui set name Tanya
+ui set password test
+ui wait 1500
+ui text #status
+ui text #chat
+ui set name
+ui wait 300
+ui disabled host
+ui set name Boris
+ui set password test
+ui wait 1500
+ui text #status
+ui disabled host
+ui press Back
+ui wait 1000
+ui press Multiplayer
+ui wait 1000
+ui press Online lobby
+ui wait 4000
+ui value name
+ui text #status
+ui shot cncnet-name-end
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

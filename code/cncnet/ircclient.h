@@ -48,7 +48,7 @@ struct IRCClientConfigType
 enum class IRCEventKind
 {
 	WELCOME,            // Registered; Text is the nickname the server accepted.
-	NICK_IN_USE,        // Text is the nickname tried next, or empty when none is left.
+	NICK_IN_USE,        // The server refused a nickname; Command is the numeric. Text is the one tried next, or empty when none is.
 	NICK_CHANGED,       // Nick changed to Text.
 	JOINED,             // Nick joined Channel; Text is the ident.
 	PARTED,             // Nick left Channel.
@@ -107,6 +107,8 @@ class IRCClientClass
 		void Set_Mode(std::string const & channel, std::vector<std::string> const & modes);
 		void Set_Topic(std::string const & channel, std::string const & topic);
 		void Kick(std::string const & channel, std::string const & nick, std::string const & reason);
+		// Asks for another nickname, now and at every later connection. Nick() changes once the server agrees.
+		void Set_Nick(std::string const & nick);
 		void Quit(std::string const & reason);
 
 		std::size_t Queued(void) const { return(Queue.size()); }

@@ -17,6 +17,7 @@
 #include "ui/uiscreen.h"
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -99,6 +100,7 @@ struct UICnCNetLobbyState
 	int User = -1;
 	std::string UserCount;
 
+	std::string Name;           // The player's name as typed, the one the skirmish and LAN screens use.
 	std::string Password;
 
 	bool CanJoin = false;
@@ -123,7 +125,9 @@ enum class UICnCNetLobbyChoice
 class UICnCNetLobbyPresenterClass : public UIPresenterClass
 {
 	public:
-		UICnCNetLobbyPresenterClass(CnCNetSessionClass & session, std::string chat_channel);
+		// rename keeps a name the player typed and gives it to the session.
+		UICnCNetLobbyPresenterClass(CnCNetSessionClass & session, std::string chat_channel, std::string name,
+			std::function<void(std::string const &)> rename);
 		virtual void Execute(UIIntent const & intent) override;
 		virtual void Refresh(void) override;
 
@@ -144,6 +148,8 @@ class UICnCNetLobbyPresenterClass : public UIPresenterClass
 
 	private:
 		void Rebuild(void);
+		void Take_Name(void);
+		std::string Name_Problem(void) const;
 		void Build_Games(void);
 		void Build_Chat(void);
 		std::string Current_Channel(void) const;
@@ -153,6 +159,8 @@ class UICnCNetLobbyPresenterClass : public UIPresenterClass
 
 		CnCNetSessionClass & Session;
 		std::string ChatChannel;
+		std::string NameInUse;
+		std::function<void(std::string const &)> Rename;
 		CnCNetLobbyClass Lobby;
 		uint64_t Revision = 0;
 		std::string SelectedHost;

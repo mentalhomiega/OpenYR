@@ -2385,7 +2385,7 @@ body[data-model="cncnetlobby"] #status { font-size: var(--font-small); }
 body[data-model="cncnetlobby"] #columns { margin-top: var(--gap-2); height: 502dp; }
 body[data-model="cncnetlobby"] #left { width: 520dp; margin-right: var(--gap-4); }
 body[data-model="cncnetlobby"] #filters { margin-bottom: var(--gap-2); }
-body[data-model="cncnetlobby"] #filter, body[data-model="cncnetlobby"] #password { height: 26dp; }
+body[data-model="cncnetlobby"] #filter, body[data-model="cncnetlobby"] #name, body[data-model="cncnetlobby"] #password { height: 26dp; }
 body[data-model="cncnetlobby"] #games { height: 316dp; }
 body[data-model="cncnetlobby"] #games .item.game { height: var(--row-list); line-height: 24dp; }
 body[data-model="cncnetlobby"] #gamebuttons { margin-top: var(--gap-2); }

@@ -74,6 +74,8 @@ class CnCNetSessionClass
 		void Set_Mode(std::string const & channel, std::vector<std::string> const & modes);
 		void Set_Topic(std::string const & channel, std::string const & topic);
 		void Kick(std::string const & channel, std::string const & nick, std::string const & reason);
+		// Takes another nick for this connection and later ones; see CnCNetLobbyClass::Renaming.
+		void Set_Nick(std::string const & nick);
 		void Mark_Read(std::string const & channel);
 		// The nicks whose chat the lobby hides, now and after a reconnect; see CnCNetLobbyClass::Set_Ignored.
 		void Set_Ignored(CnCNetIgnoreListClass const & ignored);

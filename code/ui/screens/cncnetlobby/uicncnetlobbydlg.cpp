@@ -28,6 +28,7 @@
 #include "ui/screens/cncnetlobby/uicncnetroom.h"
 #include "ui/uiview.h"
 #include "strutil.h"
+#include "utf8.h"
 
 #include <cstdlib>
 #include <random>
@@ -91,25 +92,16 @@ std::vector<CnCNetServerType> Parse_Servers(std::string const & text, bool live)
 }
 
 
-// IRC allows letters, digits and "-_[]\`^{}|" in a nickname, and no digit or
-// hyphen first.
-std::string Clean_Nick(std::string const & name, int max_length)
+// Makes the name the player's in every multiplayer screen, as the LAN screen does.
+void Keep_Name(std::string const & name)
 {
-	std::string const marks = "_[]\\`^{}|";
-	std::string nick;
-	for (char c : name) {
-		char const next = c == ' ' ? '_' : c;
-		bool const letter = (next >= 'a' && next <= 'z') || (next >= 'A' && next <= 'Z');
-		bool const digit = next >= '0' && next <= '9';
-		bool const mark = marks.find(next) != std::string::npos;
-		if (letter || mark || (!nick.empty() && (digit || next == '-'))) {
-			nick.push_back(next);
-		}
-		if (static_cast<int>(nick.size()) == max_length) {
-			break;
-		}
+	UTF8::Copy(Session.Handle, sizeof(Session.Handle), name.c_str());
+	ConfigINI.Put_String("MultiPlayer", "Handle", Session.Handle);
+	// Nick= would otherwise bring the old name back.
+	if (!Setting("Nick", "").empty()) {
+		ConfigINI.Put_String(SECTION, "Nick", Session.Handle);
 	}
-	return(nick.empty() ? std::string("Commander") : nick);
+	ConfigINI.Save_Replacing(DeploymentConfig.SettingsFile.c_str(), false);
 }
 
 
@@ -165,7 +157,8 @@ bool UI_CnCNet_Lobby_Dialog(void)
 	if (name.empty()) {
 		name = Session.Handle[0] != '\0' ? std::string(Session.Handle) : ConfigINI.Get_String("MultiPlayer", "Handle", "");
 	}
-	config.IRC.Nick = Clean_Nick(name, config.IRC.MaxNickLength);
+	int const nick_length = config.IRC.MaxNickLength;
+	config.IRC.Nick = CnCNet_Nick_From_Name(name, nick_length);
 	config.IRC.Ident = game + "." + Client_ID();
 	config.IRC.RealName = version + " " + Setting("GameName", "YR") + " CnCNet";
 	config.Lobby.BroadcastChannel = Setting("BroadcastChannel", ("#cncnet-" + game + "-games").c_str());
@@ -178,7 +171,10 @@ bool UI_CnCNet_Lobby_Dialog(void)
 	session.Set_Ignored(UI_CnCNet_Ignored());
 	session.Start();
 
-	UICnCNetLobbyPresenterClass presenter(session, chat);
+	UICnCNetLobbyPresenterClass presenter(session, chat, name.empty() ? config.IRC.Nick : name, [&session, nick_length](std::string const & typed) {
+		Keep_Name(typed);
+		session.Set_Nick(CnCNet_Nick_From_Name(typed, nick_length));
+	});
 	std::unique_ptr<UIViewClass> view = UI_CnCNet_Lobby_View(presenter);
 	// Matches play through the relay Tunnel= names, or else the nearest one on the master list. Like the
 	// servers, a named relay must be on this machine unless live servers are allowed.

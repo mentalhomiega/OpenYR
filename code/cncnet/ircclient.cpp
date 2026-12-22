@@ -59,6 +59,19 @@ void IRCClientClass::Register(void)
 }
 
 
+void IRCClientClass::Set_Nick(std::string const & nick)
+{
+	Config.Nick = nick;
+	if (!IsConnected || nick == CurrentNick) {
+		return;
+	}
+	if (!Registered) {
+		CurrentNick = nick;
+	}
+	Send_Now(IRC_Format_Line("NICK", {nick}));
+}
+
+
 void IRCClientClass::Receive_Line(std::string const & line, uint64_t now)
 {
 	if (!IsConnected) {
@@ -377,7 +390,7 @@ void IRCClientClass::Handle_Numeric(IRCMessageType const & message)
 		case 433:
 			if (!Registered) {
 				std::string const next = code == 433 ? Next_Nick() : std::string();
-				Event(IRCEventKind::NICK_IN_USE, std::string(), std::string(), next);
+				Event(IRCEventKind::NICK_IN_USE, std::string(), std::string(), next, message.Command);
 				if (next.empty()) {
 					Event(IRCEventKind::DISCONNECT, std::string(), std::string(), "no free nickname");
 					IsConnected = false;
@@ -386,7 +399,15 @@ void IRCClientClass::Handle_Numeric(IRCMessageType const & message)
 					Send_Now(IRC_Format_Line("NICK", {CurrentNick}));
 				}
 			} else {
-				Event(IRCEventKind::NICK_IN_USE, std::string(), std::string(), std::string());
+				Event(IRCEventKind::NICK_IN_USE, std::string(), std::string(), std::string(), message.Command);
+			}
+			break;
+
+		// The nickname cannot be had for the moment, or it was changed too often.
+		case 437:
+		case 438:
+			if (Registered) {
+				Event(IRCEventKind::NICK_IN_USE, std::string(), std::string(), std::string(), message.Command);
 			}
 			break;
 
