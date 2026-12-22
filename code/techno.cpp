@@ -246,6 +246,8 @@
 #include "bench.hh"
 #include "simmath.h"
 #include "tube.hh"
+#include "watchstats.h"
+#include "watchview.h"
 
 #include <algorithm>
 #include <cstring>
@@ -1556,7 +1558,7 @@ void TechnoClass::Per_Cell_Process(PCPType why)
 /// </summary>
 bool TechnoClass::Pips_Visible_To_Player(void) const
 {
-	if (House->Shares_View_With(PlayerPtr) || SpiedBy[PlayerPtr]) {
+	if (House->Shares_View_With(View_House()) || SpiedBy[View_House()]) {
 		return(true);
 	}
 	return(RTTI == RTTI_BUILDING && (TClass->IsPipsDrawForAll || House->Class->IsMultiplayPassive));
@@ -1789,6 +1791,12 @@ void TechnoClass::Draw_Pre_Render(Point2D const & point, Rect const & cliprect) 
 }
 
 
+bool TechnoClass::Is_Owned_By_View(void) const
+{
+	return(Watched_House() != NULL ? House == Watched_House() : IsOwnedByPlayer);
+}
+
+
 /// <summary>
 /// Checks whether the player may be shown indicators drawn over this object.
 /// This mirrors the entitlement the mouse applies when it resolves what it is pointing at, so
@@ -1796,7 +1804,7 @@ void TechnoClass::Draw_Pre_Render(Point2D const & point, Rect const & cliprect) 
 /// </summary>
 bool TechnoClass::Is_Decoration_Visible(void) const
 {
-	if (!IsOwnedByPlayer) {
+	if (!Is_Owned_By_View()) {
 		if ((Cloak == CLOAKED && !Is_Sensed_By_Player()) || TClass->IsInvisible) {
 			return(false);
 		}
@@ -1809,7 +1817,7 @@ bool TechnoClass::Is_Decoration_Visible(void) const
 	if (RTTI == RTTI_BUILDING) {
 		BuildingClass const * building = (BuildingClass const *)this;
 
-		if (!IsOwnedByPlayer && ((building->Is_Faded_Out() && !Is_Sensed_By_Player()) || building->Class->IsInvisibleInGame)) {
+		if (!Is_Owned_By_View() && ((building->Is_Faded_Out() && !Is_Sensed_By_Player()) || building->Class->IsInvisibleInGame)) {
 			return(false);
 		}
 
@@ -4515,7 +4523,7 @@ void TechnoClass::Drain_AI(void)
 		int const amount = std::min(Rule->DrainMoneyAmount, House->Available_Money());
 		if (amount > 0) {
 			House->Spend_Money(amount);
-			DrainingMe->House->Refund_Money(amount);
+			DrainingMe->House->Earn_Money(amount);
 			Show_Drain_Money(amount);
 		}
 	}
@@ -5354,7 +5362,7 @@ bool TechnoClass::Is_Ready_To_Cloak(void) const
  *=============================================================================================*/
 bool TechnoClass::Select(void)
 {
-	if (!DiscoveredBy[PlayerPtr] && !House->Is_Player_Control() && MainWindow) {
+	if (!DiscoveredBy[PlayerPtr] && !House->Is_Player_Control() && !Is_Watching_Match() && MainWindow) {
 		return(false);
 	}
 
@@ -5372,16 +5380,16 @@ bool TechnoClass::Select(void)
 
 		/*
 		**	The attached tag sees the selection, whoever owns the object and however many objects are
-		**	selected with it (TechnoClass::Select, 0x6FBFA0).
+		**	selected with it (TechnoClass::Select, 0x6FBFA0). A watcher's selection must not change the match.
 		*/
-		if (Tag != NULL) {
+		if (Tag != NULL && !Is_Watching_Match()) {
 			Tag->Spring(TEVENT_SELECTED, this);
 		}
 
 		/*
 		**	Speak a confirmation of selection.
 		*/
-		if (House->Is_Player_Control() && AllowVoice) {
+		if (House->Is_Player_Control() && AllowVoice && !Is_Watching_Match()) {
 			Response_Select();
 		}
 		return(true);
@@ -7787,6 +7795,7 @@ bool TechnoClass::Captured(HouseClass * newowner)
 		**	Special kill record logic for capture process.
 		*/
 		newowner->PointTotal += TClass->Cost_Of(House);
+		Watch_Note_Kill(newowner, *this);
 		House->Tracking_Remove(this);
 		newowner->Tracking_Add(this);
 		switch ((RTTIType)RTTI) {
@@ -7915,6 +7924,8 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 		if (IsActive && Tag != NULL) Tag->Spring(TEVENT_DESTROYED_ANY_X, this);
 	}
 	if (!TClass->IsDontScore) {
+		Watch_Note_Loss(*this);
+		Watch_Note_Kill(newowner, *this);
 		switch ((RTTIType)RTTI) {
 			case RTTI_BUILDING:
 				if (!TClass->IsInsignificant) House->BuildingsLost++;
@@ -8794,7 +8805,7 @@ void TechnoClass::Pay_Bounty(TechnoClass * source) const
 	int const rank = Veterancy.Rank();
 	int const value = TClass->BountyValue[rank];
 	if (value > 0) {
-		source->House->Refund_Money(value);
+		source->House->Earn_Money(value);
 	} else if (value < 0) {
 		source->House->Spend_Money(-value);
 	}
@@ -8982,6 +8993,7 @@ void TechnoClass::Count_The_Kill(HouseClass * killer_house)
 				if (!TClass->IsInsignificant) {
 					if (((BuildingClass *)this)->WhoLastHurtMe != HOUSE_NONE) {
 						House->BuildingsLost++;
+						Watch_Note_Loss(*this);
 					}
 
 					if (killer_house != NULL) {
@@ -8989,6 +9001,7 @@ void TechnoClass::Count_The_Kill(HouseClass * killer_house)
 							killer_house->DestroyedBuildings->Increment_Unit_Total(((BuildingClass*)this)->Class->HeapID);
 						}
 						killer_house->BuildingsKilled[Owner()]++;
+						Watch_Note_Kill(killer_house, *this);
 					}
 
 					/*
@@ -9023,6 +9036,8 @@ void TechnoClass::Count_The_Kill(HouseClass * killer_house)
 
 			House->UnitsLost++;
 			if (killer_house != NULL) killer_house->UnitsKilled[Owner()]++;
+			Watch_Note_Loss(*this);
+			Watch_Note_Kill(killer_house, *this);
 
 			/*
 			**	If the map is displaying the multiplayer player names & their
@@ -9236,8 +9251,8 @@ void TechnoClass::Do_Shimmer(void)
  *=============================================================================================*/
 VisualType TechnoClass::Visual_Character(bool raw, HouseClass const * house) const
 {
-	if (TClass->IsInvisible && IsOwnedByPlayer) return(VISUAL_NORMAL);
-	if (TClass->IsInvisible && !IsOwnedByPlayer && !Debug_Map) return(VISUAL_HIDDEN);
+	if (TClass->IsInvisible && Is_Owned_By_View()) return(VISUAL_NORMAL);
+	if (TClass->IsInvisible && !Is_Owned_By_View() && !Debug_Map) return(VISUAL_HIDDEN);
 
 	/*
 	**	When uncloaked or in map editor mode, always draw the object normally.
@@ -9251,9 +9266,9 @@ VisualType TechnoClass::Visual_Character(bool raw, HouseClass const * house) con
 	if (Cloak == CLOAKED) {
 		if (raw && house != NULL && Map[Get_Coord().As_Cell()].Is_Sensed(house)) return(VISUAL_SHADOWY);
 		if (!raw && !MainWindow) return(VISUAL_SHADOWY);
-		if (!raw && IsOwnedByPlayer) return(VISUAL_SHADOWY);
+		if (!raw && Is_Owned_By_View()) return(VISUAL_SHADOWY);
 		if (!raw && Is_Sensed_By_Player()) return(VISUAL_SHADOWY);
-		if (!raw && (Session.Type != GAME_NORMAL && House != NULL && PlayerPtr != NULL && PlayerPtr->Shares_View_With(House) && House->Shares_View_With(PlayerPtr))) return(VISUAL_SHADOWY);
+		if (!raw && (Session.Type != GAME_NORMAL && House != NULL && PlayerPtr != NULL && View_House()->Shares_View_With(House) && House->Shares_View_With(View_House()))) return(VISUAL_SHADOWY);
 		return(VISUAL_HIDDEN);
 	}
 
@@ -9267,7 +9282,7 @@ VisualType TechnoClass::Visual_Character(bool raw, HouseClass const * house) con
 	if (stage < 0x0040) return(VISUAL_INDISTINCT);
 	if (stage < 0x0080) return(VISUAL_DARKEN);
 	if (stage < 0x00C0) return(VISUAL_SHADOWY);
-	if (!raw && IsOwnedByPlayer) return(VISUAL_SHADOWY);
+	if (!raw && Is_Owned_By_View()) return(VISUAL_SHADOWY);
 	if (stage < 0x00FF) return(VISUAL_RIPPLE);
 	return(VISUAL_HIDDEN);
 }
@@ -14636,7 +14651,7 @@ bool TechnoClass::Is_Radar_Visible(DetectedType & detected) const
 		if (IsInLimbo) {
 			return(false);
 		}
-		if (House->Is_Player_Control()) {
+		if (House->Is_Player_Control() && !Is_Watching_Match()) {
 			return(DiscoveredBy[PlayerPtr]);
 		}
 
@@ -14658,7 +14673,7 @@ bool TechnoClass::Is_Radar_Visible(DetectedType & detected) const
 			return(false);
 		}
 
-		if (!PlayerPtr->Shares_View_With(House) && !ability_radar_invisible && !is_fogged && !is_shrouded) {
+		if (!View_House()->Shares_View_With(House) && !ability_radar_invisible && !is_fogged && !is_shrouded) {
 			detected = (height < -20) ? DETECTED_SUBTERRANEAN : DETECTED_CLOAKED;
 		}
 		return(true);
@@ -14695,17 +14710,17 @@ void TechnoClass::Show_Drain_Money(int amount) const
 
 
 /// <summary>
-/// Checks whether the cell at this object's center is sensed by the local player.
+/// Checks whether the cell at this object's center is sensed by the house whose view the screen shows.
 /// </summary>
-/// <returns>True if the player senses the object's cell, false if there is no player.</returns>
+/// <returns>True if that house senses the object's cell, false if there is no player.</returns>
 bool TechnoClass::Is_Sensed_By_Player(void) const
 {
 	if (PlayerPtr != NULL) {
-		// A player given the whole map senses every cell, so hidden objects show as their owners see them.
-		if (Session.ObiWan) {
+		// A view of the whole map senses every cell, so hidden objects show as their owners see them.
+		if (View_Sees_All()) {
 			return(true);
 		}
-		return(Map.Is_Sensed(Center_Coord(), PlayerPtr));
+		return(Map.Is_Sensed(Center_Coord(), View_House()));
 	}
 	return(false);
 }
@@ -15126,10 +15141,10 @@ void TechnoClass::Clear_Disguise(void)
 /// </summary>
 bool TechnoClass::Is_Disguised_To_Player(void) const
 {
-	if (DisguiseType == NULL || DisguiseHouse == NULL || PlayerPtr == NULL || House->Is_Ally(PlayerPtr)) {
+	if (DisguiseType == NULL || DisguiseHouse == NULL || PlayerPtr == NULL || House->Is_Ally(View_House())) {
 		return(false);
 	}
-	return(Map[Get_Cell()].DisguiseSensorCount[PlayerPtr] == 0);
+	return(Map[Get_Cell()].DisguiseSensorCount[View_House()] == 0);
 }
 
 

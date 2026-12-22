@@ -142,6 +142,7 @@
 #include "bench.hh"
 #include "ramp.hh"
 #include "tube.hh"
+#include "watchview.h"
 
 #include <algorithm>
 
@@ -2621,7 +2622,7 @@ void CellClass::Wipe_Depth(Point2D const & point, Rect const & cliprect)
 /// <param name="cliprect">The clipping rectangle to draw within.</param>
 void CellClass::Draw_Shroud_And_Fog(Point2D const & point, Rect const & cliprect)
 {
-	ShadowFrame = TacticalMap->Cell_Shadow(CellID, false, PlayerPtr);
+	ShadowFrame = View_Cell_Shadow(CellID, false);
 
 	int shadow_frame = ShadowFrame;
 	if (shadow_frame == -2) {
@@ -2632,9 +2633,9 @@ void CellClass::Draw_Shroud_And_Fog(Point2D const & point, Rect const & cliprect
 
 	Draw_Shroud_Or_Fog_Shape(point, cliprect, shadow_frame);
 
-	FogFrame = TacticalMap->Cell_Shadow(CellID, true, PlayerPtr);
+	FogFrame = View_Cell_Shadow(CellID, true);
 
-	if (!Scen->Special.IsFogOfWar || Session.ObiWan) {
+	if (!Scen->Special.IsFogOfWar || View_Sees_All()) {
 		return;
 	}
 
@@ -3916,7 +3917,7 @@ crate_money:
 					force_money = Random_Pick((int)data, (int)data + std::max(Rule->CrateMoneyBonus, 0));
 				}
 				if (!object->House->Is_Player_Control() || Session.Type != GAME_NORMAL) {
-					object->House->Refund_Money(force_money);
+					object->House->Earn_Money(force_money);
 				} else {
 					PlayerPtr->Refund_Money(force_money);
 				}

@@ -169,6 +169,7 @@
 
 #include "color.hh"
 #include "super.hh"
+#include "watchview.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -1099,14 +1100,14 @@ bool DisplayClass::Shadow_Map_Cell(Cell const & cell, HouseClass * house)
 
 
 /// <summary>
-/// Uncovers a cell for a house from the shroud, the fog, or both. The frames, redraw flags,
-/// radar and fogged stand-ins of the local view follow only the local player's house.
+/// Uncovers a cell for a house from the shroud, the fog, or both. The frames, redraw flags and radar follow only the house
+/// whose view the screen shows, and the fogged stand-ins only the local player's house.
 /// </summary>
 /// <returns>bool; Did anything change for that house?</returns>
 bool DisplayClass::Uncover_Cell(Cell const & cell, HouseClass * house, bool shroud, bool fog)
 {
 	CellClass * cellptr = &(*this)[cell];
-	bool const view = (house == PlayerPtr);
+	bool const view = Is_View_House(house);
 
 	// A gap generator keeps its cells shrouded for a human enemy unless that house's spy satellite works.
 	if (cellptr->GapShrouded[house] && !house->IsSpySatActive) {
@@ -1233,11 +1234,11 @@ bool DisplayClass::Uncover_Cell(Cell const & cell, HouseClass * house, bool shro
 		}
 	}
 
-	if (changed && house->Is_Player_View()) {
+	if (changed && (house->Is_Player_View() || view)) {
 		Map.Reveal_Nearby_Technos(cellptr, house, newlymapped);
 	}
 
-	if (view && fog && wasfogged && Scen->Special.IsFogOfWar) {
+	if (house == PlayerPtr && fog && wasfogged && Scen->Special.IsFogOfWar) {
 		cellptr->Unfog_Cell();
 	}
 
@@ -2507,12 +2508,20 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 /// buildings are passed over unless they are of the sort that can undeploy into a unit. A slave
 /// owned by a Slave Miner is passed over too, as gamemd's rubber band callback (0x4AC2B0) refuses it.
 /// The objects are only collected here; Select_Band_Caught selects them once the whole band is known.
+/// For a watcher the band takes the units of every player that the view shows.
 /// </summary>
 /// <param name="object">The object that the rubber band has caught.</param>
 void Bandbox_Selection_Callback(ObjectClass *object)
 {
 	HouseClass *house = object->Owner_HouseClass();
 	BuildingClass *bptr = object->RTTI == RTTI_BUILDING ? (BuildingClass *)object : NULL;
+
+	if (Is_Watching_Match()) {
+		if (object->Is_Techno() && bptr == NULL && !object->IsInLimbo && object->Class_Of()->IsSelectable && static_cast<TechnoClass *>(object)->Is_Decoration_Visible()) {
+			BandCaught.push_back(object);
+		}
+		return;
+	}
 
 	if (house != NULL && house->Is_Player_Control() && !Is_Slave_Object(object)) {
 		if (object->Class_Of()->IsSelectable) {
@@ -3336,7 +3345,7 @@ void DisplayClass::Fog_Cell(Cell const & cell, HouseClass * house)
 	if (!In_Radar(cell)) return;
 
 	CellClass * cellptr = &(*this)[cell];
-	bool const view = (house == PlayerPtr);
+	bool const view = Is_View_House(house);
 	bool wasuncovered = cellptr->IsFogMapped[house] || cellptr->IsFogVisible[house];
 
 	cellptr->IsFogMapped.Clear(house);
@@ -3370,7 +3379,7 @@ void DisplayClass::Fog_Cell(Cell const & cell, HouseClass * house)
 		}
 	}
 
-	if (view && wasuncovered) {
+	if (house == PlayerPtr && wasuncovered) {
 		cellptr->Fog_Cell();
 	}
 }
@@ -3402,7 +3411,7 @@ void DisplayClass::Shroud_Cell(Cell const & cell, HouseClass * house)
 
 	CellClass * cellptr = &(*this)[cell];
 	if (cellptr->IsMapped[house]) {
-		bool const view = (house == PlayerPtr);
+		bool const view = Is_View_House(house);
 
 		cellptr->IsMapped.Clear(house);
 		Note_Cell_Mapping(*cellptr);
@@ -4089,12 +4098,12 @@ char const * DisplayClass::Help_Text(int id)
 	/*
 	**	Give a generic help message when over shadow terrain.
 	*/
-	if (!Map[coord].IsMapped[PlayerPtr] && MainWindow) {
+	if (!View_Has_Mapped(Map[coord]) && MainWindow) {
 		return(Fetch_String(TXT_SHADOW));
 	}
 
 	TechnoClass * techno = Dynamic_Cast<TechnoClass *>(object);
-	if (techno != NULL && !techno->IsOwnedByPlayer) {
+	if (techno != NULL && !techno->Is_Owned_By_View()) {
 		if (techno->Cloak == CLOAKED && !techno->Is_Sensed_By_Player()) {
 			return(NULL);
 		}
@@ -4123,12 +4132,12 @@ char const * DisplayClass::Help_Text(int id)
 
 					// A type's EnemyUIName is the name an enemy sees; an observer, or a player who has infiltrated the structure, sees the real name (Ares).
 					char const * const enemy_name = techno->TClass->Enemy_Full_Name();
-					bool const revealed = PlayerPtr->IsObserver || (object->RTTI == RTTI_BUILDING && ((BuildingClass *)object)->SpiedBy[PlayerPtr]);
+					bool const revealed = Is_Watching_Match() || (object->RTTI == RTTI_BUILDING && ((BuildingClass *)object)->SpiedBy[PlayerPtr]);
 					if (!techno->House->Shares_View_With(PlayerPtr) && enemy_name != NULL) {
 						if (!revealed) {
 							text = enemy_name;
 						}
-					} else if (!techno->House->Shares_View_With(PlayerPtr)) {
+					} else if (!revealed && !techno->House->Shares_View_With(PlayerPtr)) {
 						switch ((RTTIType)object->RTTI) {
 							case RTTI_INFANTRY:
 								text = Fetch_String(TXT_ENEMY_SOLDIER);

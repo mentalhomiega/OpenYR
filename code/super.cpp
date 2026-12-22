@@ -1832,7 +1832,7 @@ void SuperClass::Pay_Money_Drain(bool player)
 	if (keys.MoneyDrainAmount < 0) {
 		House->Spend_Money(-keys.MoneyDrainAmount);
 	} else {
-		House->Refund_Money(keys.MoneyDrainAmount);
+		House->Earn_Money(keys.MoneyDrainAmount);
 	}
 	DebugString("SUPER %s drain paid %d to %s\n", Class->Name(), keys.MoneyDrainAmount, House->Class->Name());
 }

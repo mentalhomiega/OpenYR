@@ -213,6 +213,8 @@
 #include "typelookup.h"
 
 #include "mapgen.h"
+#include "watchstats.h"
+#include "watchview.h"
 #include "ui/uimapfavs.h"
 #include "ui/uimissionprogress.h"
 #include "ui/uistats.h"
@@ -1294,6 +1296,8 @@ void Clear_Scenario(void)
 	Scen->UniqueID = 1000 * 1000;
 
 	PlayerPtr = NULL;
+	Watch_View_Reset();
+	Watch_Stats_Reset();
 
 	Scen->Reset();
 	TutorialText.Clear_Overrides();

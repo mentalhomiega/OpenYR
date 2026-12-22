@@ -112,6 +112,7 @@
 #include "ramp.hh"
 #include "scrspeed.hh"
 #include "simmath.h"
+#include "watchview.h"
 
 #include <cstdlib>
 #include <algorithm>
@@ -2632,7 +2633,7 @@ static bool Edge_Cell_Shrouded(Cell const & cell)
 		for (int dx = -1; dx <= 1; dx++) {
 			Cell const next = cell + Cell(dx, dy);
 			if ((dx != 0 || dy != 0) && Map.In_Radar(next)) {
-				if (Map[next].IsMapped[PlayerPtr]) {
+				if (View_Has_Mapped(Map[next])) {
 					return(false);
 				}
 				borders = true;
@@ -3923,7 +3924,7 @@ static bool Selectable_Is_Pickable(ObjectClass * obj)
 {
 	TechnoClass const * tech = Dynamic_Cast<TechnoClass const *>((AbstractClass const *)obj);
 	if (tech != NULL) {
-		return(obj->IsActive && !tech->IsInLimbo && (tech->IsOwnedByPlayer || tech->Cloak != CLOAKED || tech->Is_Sensed_By_Player()));
+		return(obj->IsActive && !tech->IsInLimbo && (tech->Is_Owned_By_View() || tech->Cloak != CLOAKED || tech->Is_Sensed_By_Player()));
 	}
 	if (obj->Class_Of() != NULL && obj->Class_Of()->RTTI == RTTI_TERRAINTYPE) {
 		TerrainTypeClass * type = (TerrainTypeClass *)obj->Class_Of();
@@ -4138,7 +4139,7 @@ void Tactical::Select_These(Rect const & rect, void (*select_callback)(ObjectCla
  *=============================================================================================*/
 void Tactical::Flag_Cell(CellClass & cell)
 {
-	if (Map.DrawFlags == GS_REDRAW_DIRTY && cell.LastRedrawFrame != Frame && cell.IsMapped[PlayerPtr]) {
+	if (Map.DrawFlags == GS_REDRAW_DIRTY && cell.LastRedrawFrame != Frame && View_Has_Mapped(cell)) {
 		cell.LastRedrawFrame = Frame;
 
 		Coord coord = cell.Cell_Coord();
@@ -4146,7 +4147,7 @@ void Tactical::Flag_Cell(CellClass & cell)
 		Coord ground = Coord(coord.X, coord.Y, 0);
 
 		Point2D pixel;
-		if (cell.IsMapped[PlayerPtr] && cell.IsVisible[PlayerPtr]) {
+		if (View_Sees_Cell(cell)) {
 			Coord_To_Pixel(ground, pixel);
 		} else {
 			pixel = Coord_To_Pixel_Absolute(ground);

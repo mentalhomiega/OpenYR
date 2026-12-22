@@ -1853,10 +1853,8 @@ void LoadScreenClass::Draw_Rows(int players)
 		char const * flag_name = NULL;
 		if (node->Player.IsObserver) {
 			flag_name = "OBSI.PCX";
-		} else if (node->Player.House >= 0 && node->Player.House < HouseTypes.Count() && !HouseTypes[node->Player.House]->FlagFile.empty()) {
-			flag_name = HouseTypes[node->Player.House]->FlagFile.c_str();
-		} else if (node->Player.House >= 0 && node->Player.House < (int)ARRAY_SIZE(FLAGS)) {
-			flag_name = FLAGS[node->Player.House];
+		} else {
+			flag_name = Country_Flag_File(node->Player.House);
 		}
 		Point2D const flag_at(BarPos.X + frame.Width + 21, top + (RowHeight - flag_height) / 2);
 
@@ -2064,4 +2062,16 @@ void LoadScreenClass::Present(Rect const & area)
 	Draw_Hires_Picture(area);
 	Native.Draw(*HiddenSurface, area);
 	Update_Visible_Surface();
+}
+
+
+char const * Country_Flag_File(int country)
+{
+	if (country < 0) {
+		return(NULL);
+	}
+	if (country < HouseTypes.Count() && !HouseTypes[country]->FlagFile.empty()) {
+		return(HouseTypes[country]->FlagFile.c_str());
+	}
+	return(country < (int)ARRAY_SIZE(FLAGS) ? FLAGS[country] : NULL);
 }

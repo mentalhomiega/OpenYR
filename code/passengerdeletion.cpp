@@ -90,7 +90,7 @@ void Erase(TechnoClass * transport, FootClass * passenger, PassengerDeletionRule
 		});
 		money += Release_Parasite(passenger, rules.SoylentMultiplier);
 		if (money > 0) {
-			transport->House->Refund_Money(money);
+			transport->House->Earn_Money(money);
 			Show_Refund(transport, rules, money);
 		}
 	} else {

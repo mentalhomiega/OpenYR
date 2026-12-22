@@ -754,7 +754,7 @@ void WarheadTypeClass::Transact_Money(Coord const & coord, HouseClass * house, T
 		return;
 	}
 	if (TransactMoney > 0) {
-		house->Refund_Money(TransactMoney);
+		house->Earn_Money(TransactMoney);
 	} else {
 		house->Spend_Money(-TransactMoney);
 	}

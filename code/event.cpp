@@ -84,6 +84,7 @@
 #include "house.hh"
 #include "ramp.hh"
 #include "special.hh"
+#include "watchstats.h"
 
 #include <cstdint>
 #include <limits>
@@ -829,6 +830,7 @@ void EventClass::Execute(void)
 	}
 
 	HouseClass * house = Houses[ID];
+	Watch_Note_Event(ID, Type);
 	if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
 		bool requires_ownership = false;
 		TechnoClass * subject = Event_Subject(*this, requires_ownership);

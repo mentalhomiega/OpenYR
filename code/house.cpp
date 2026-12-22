@@ -216,6 +216,8 @@
 #include "shellmap.h"
 #include "simmath.h"
 #include "typelookup.h"
+#include "watchstats.h"
+#include "watchview.h"
 
 #include <algorithm>
 #include <limits>
@@ -2198,7 +2200,9 @@ void HouseClass::Harvested(int tiberium, TiberiumType slot)
 	PointTotal += tiberium * 5;
 
 	// Delivered ore is paid out at once with no storage limit, as HouseClass::GiveTiberium (0x4F9610) does.
-	Credits += (int)(Tiberiums[slot]->CreditValue * Class->IncomeMult * tiberium);
+	int const credits = (int)(Tiberiums[slot]->CreditValue * Class->IncomeMult * tiberium);
+	Credits += credits;
+	Watch_Note_Harvest(this, credits);
 }
 
 
@@ -2221,6 +2225,7 @@ void HouseClass::Store_Harvested(int tiberium, TiberiumType slot)
 			store->Storage.Increase_Amount(put, slot);
 			Tiberium.Increase_Amount(put, slot);
 			tiberium -= put;
+			Watch_Note_Harvest(this, (int)(Tiberiums[slot]->CreditValue * Class->IncomeMult * put));
 		}
 	}
 	Silo_Redraw_Check(oldtib, Capacity);
@@ -2299,6 +2304,7 @@ void HouseClass::Purified(int tiberium, TiberiumType slot)
 	EconomyRules::PurifierPayout const payout = EconomyRules::Purifier_Payout(purifiers, Rule->PurifierBonus, tiberium, Tiberiums[slot]->CreditValue, Class->IncomeMult);
 	PointTotal += payout.Points;
 	Credits += payout.Credits;
+	Watch_Note_Harvest(this, payout.Credits);
 }
 
 
@@ -2560,6 +2566,13 @@ void HouseClass::Refund_Money(int money)
 }
 
 
+void HouseClass::Earn_Money(int money)
+{
+	Watch_Note_Income(this, money);
+	Refund_Money(money);
+}
+
+
 /***********************************************************************************************
  * HouseClass::Silo_Redraw_Check -- Flags silos to be redrawn if necessary.                    *
  *                                                                                             *
@@ -2785,11 +2798,11 @@ bool HouseClass::Has_Working_Building(TypeList<BuildingTypeClass const *> const 
 
 /// <summary>
 /// Does this house see the other as its owner does? True for an ally, and either way round
-/// once the local player has the whole map. Display only; never a simulation rule.
+/// between the local player and any house while the screen shows the whole map. Display only; never a simulation rule.
 /// </summary>
 bool HouseClass::Shares_View_With(HouseClass const * house) const
 {
-	return(Is_Ally(house) || (Session.ObiWan && (this == PlayerPtr || house == PlayerPtr)));
+	return(Is_Ally(house) || (View_Sees_All() && (this == PlayerPtr || house == PlayerPtr)));
 }
 
 
@@ -10282,7 +10295,7 @@ void HouseClass::Recalc_Radar_Availability(void)
 
 	if (this == PlayerPtr) {
 		// A player given the whole map keeps the radar through storms, blackouts and losses.
-		bool radar_on = Session.ObiWan != 0;
+		bool radar_on = Session.ObiWan != 0 || Is_Watching_Match();
 
 		if (!radar_on && !IonStormClass::Is_Ion_Storm_Active() && !IsRadarBlackout && Power >= Drain) {
 			if (Scen->IsFreeRadar) {

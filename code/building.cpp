@@ -203,6 +203,7 @@
 #include "color.hh"
 #include "saleplace.h"
 #include "simmath.h"
+#include "watchview.h"
 
 #include <algorithm>
 #include <limits>
@@ -1347,7 +1348,7 @@ void BuildingClass::Draw_Overlays(Point2D const & point, Rect const & cliprect) 
 	// A structure with SpyEffect.Custom=yes shows its owner's figures to a spy's house only when it has SpyEffect.RevealProduction (Ares).
 	bool const spied_reveal = SpiedBy[PlayerPtr] && (!Class->IsSpyEffectCustom || Class->IsSpyRevealProduction);
 
-	if (IsSelected && (House->Shares_View_With(PlayerPtr) || spied_reveal)) {
+	if (IsSelected && (House->Shares_View_With(View_House()) || spied_reveal)) {
 		Draw_Text_Overlay(point + Point2D(-10, 10), point, cliprect);
 	}
 
@@ -9269,7 +9270,7 @@ void BuildingClass::Produce_Cash_AI(void)
 	}
 
 	if (amount > 0) {
-		House->Refund_Money(amount);
+		House->Earn_Money(amount);
 	} else {
 		House->Spend_Money(-amount);
 	}
@@ -9352,7 +9353,7 @@ void BuildingClass::Produce_Cash_Startup(void)
 	}
 
 	IsProduceCashStartupPaid = true;
-	House->Refund_Money(Class->ProduceCashStartup);
+	House->Earn_Money(Class->ProduceCashStartup);
 	Show_Produced_Cash(Class->ProduceCashStartup);
 }
 
@@ -11049,7 +11050,7 @@ void BuildingClass::Grind(FootClass * object)
 		object->ParasiteEatingMe->ParasiteImUsing->SuppressedUntil = Frame + 50;
 		object->ParasiteEatingMe->ParasiteImUsing->Exit_Unit();
 	}
-	House->Refund_Money(refund);
+	House->Earn_Money(refund);
 	Note_Income(refund);
 
 	// A reverse engineering grinder teaches its owner the type of what it grinds, or the type it names as ReversedAs (Ares).
@@ -12369,7 +12370,7 @@ VisualType BuildingClass::Visual_Character(bool raw, HouseClass const * house) c
 					}
 				}
 			} else {
-				if (IsOwnedByPlayer || Is_Sensed_By_Player() || !MainWindow || (Session.Type != GAME_NORMAL && House != NULL && PlayerPtr != NULL && PlayerPtr->Shares_View_With(House) && House->Shares_View_With(PlayerPtr))) {
+				if (Is_Owned_By_View() || Is_Sensed_By_Player() || !MainWindow || (Session.Type != GAME_NORMAL && House != NULL && PlayerPtr != NULL && View_House()->Shares_View_With(House) && House->Shares_View_With(View_House()))) {
 					return(VISUAL_SHADOWY);
 				}
 			}
@@ -12594,7 +12595,7 @@ void BuildingClass::Create_Gap(void)
 			Houses[index]->IsVisionary = false;
 		}
 	}
-	if (houses[PlayerPtr]) {
+	if (houses[View_House()]) {
 		Map.Complete_Radar_Refresh();
 		Map.Flag_To_Redraw(GS_REDRAW_ALL);
 	}
@@ -13559,7 +13560,7 @@ bool BuildingClass::Is_Radar_Visible(DetectedType & detected) const
 		if (IsInLimbo) {
 			return(false);
 		}
-		if (House->Is_Player_Control()) {
+		if (House->Is_Player_Control() && !Is_Watching_Match()) {
 			return(DiscoveredBy[PlayerPtr]);
 		}
 
@@ -13578,7 +13579,7 @@ bool BuildingClass::Is_Radar_Visible(DetectedType & detected) const
 		if (!Is_Sensed_By_Player()) {
 			return(false);
 		}
-		if (!PlayerPtr->Shares_View_With(House) && !IsFogged && !shrouded) {
+		if (!View_House()->Shares_View_With(House) && !IsFogged && !shrouded) {
 			detected = DETECTED_CLOAKED;
 		}
 		return(true);
@@ -13643,7 +13644,7 @@ void BuildingClass::Custom_Spy_Effect(HouseClass * house, bool victim, bool spy)
 	int const stolen = ObjectKeyRules::Spy_Money_Taken(House->Available_Money(), Class->SpyStolenMoneyPercentage, Class->SpyStolenMoneyAmount);
 	if (stolen > 0) {
 		House->Spend_Money(stolen);
-		house->Refund_Money(stolen);
+		house->Earn_Money(stolen);
 		Note_Income(-stolen);
 		if (victim) Speak_Eva("EVA_CashStolen");
 		if (spy) Speak_Eva("EVA_BuildingInfCashStolen");
@@ -13829,7 +13830,7 @@ void BuildingClass::Spied_By(HouseClass * house)
 		int amount = (int)(House->Available_Money() * Rule->SpyMoneyStealPercent);
 		if (amount > 0) {
 			House->Spend_Money(amount);
-			house->Refund_Money(amount);
+			house->Earn_Money(amount);
 			Note_Income(-amount);
 		}
 		if (victim) Speak_Eva("EVA_CashStolen");

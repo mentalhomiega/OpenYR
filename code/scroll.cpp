@@ -69,6 +69,7 @@
 #include "windowevent.hh"
 
 #include "special.hh"
+#include "watchview.h"
 
 #include <algorithm>
 
@@ -220,7 +221,7 @@ bool ScrollClass::Resolve_Point(Point2D const & point, Cell & cell, Coord & coor
 				/*
 				**	Special case check to ignore cloaked object if not owned by the player.
 				*/
-				if (!techno->IsOwnedByPlayer && ((techno->Cloak == CLOAKED && !techno->Is_Sensed_By_Player()) || techno->TClass->IsInvisible)) {
+				if (!techno->Is_Owned_By_View() && ((techno->Cloak == CLOAKED && !techno->Is_Sensed_By_Player()) || techno->TClass->IsInvisible)) {
 					object = NULL;
 				}
 			}
@@ -231,7 +232,7 @@ bool ScrollClass::Resolve_Point(Point2D const & point, Cell & cell, Coord & coor
 				/*
 				**	Special case check to ignore cloaked object if not owned by the player.
 				*/
-				if (!building->IsOwnedByPlayer && ((building->Is_Faded_Out() && !techno->Is_Sensed_By_Player()) || building->Class->IsInvisibleInGame)) {
+				if (!building->Is_Owned_By_View() && ((building->Is_Faded_Out() && !techno->Is_Sensed_By_Player()) || building->Class->IsInvisibleInGame)) {
 					object = NULL;
 				}
 			}
@@ -276,7 +277,7 @@ ActionType ScrollClass::What_Action(Cell const & cell, ObjectClass * object, boo
 		/*
 		**	Special case check to ignore cloaked object if not owned by the player.
 		*/
-		if (techno != NULL && !techno->IsOwnedByPlayer && ((techno->Cloak == CLOAKED && !techno->Is_Sensed_By_Player()) || techno->TClass->IsInvisible)) {
+		if (techno != NULL && !techno->Is_Owned_By_View() && ((techno->Cloak == CLOAKED && !techno->Is_Sensed_By_Player()) || techno->TClass->IsInvisible)) {
 			visible = false;
 		}
 
@@ -286,7 +287,7 @@ ActionType ScrollClass::What_Action(Cell const & cell, ObjectClass * object, boo
 			/*
 			**	Special case check to ignore cloaked object if not owned by the player.
 			*/
-			if (!building->IsOwnedByPlayer && (building->Is_Faded_Out() && !techno->Is_Sensed_By_Player())) {
+			if (!building->Is_Owned_By_View() && (building->Is_Faded_Out() && !techno->Is_Sensed_By_Player())) {
 				visible = false;
 			}
 		}

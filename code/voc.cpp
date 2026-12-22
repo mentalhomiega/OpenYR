@@ -33,6 +33,7 @@
 #include "tactical.h"
 #include "uicontrol.h"
 #include "vector.h"
+#include "watchview.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -313,7 +314,7 @@ float Calculate_Volume_And_Pan(Coord const & coord, AudioEventTypeClass const & 
 		bool seen = false;
 		if (Map.Is_Valid(cell)) {
 			CellClass const & place = Map[cell];
-			seen = place.IsMapped[PlayerPtr] || place.IsVisible[PlayerPtr];
+			seen = View_Has_Mapped(place) || View_Sees_Cell(place);
 		}
 		if ((type.Type & SOUND_TYPE_SHROUD) && !seen) {
 			return(0.0f);

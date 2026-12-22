@@ -178,3 +178,6 @@ class LoadScreenClass
 };
 
 extern LoadScreenClass LoadScreen;
+
+// The picture file of a country's flag: its File.Flag, or the stock country's. NULL for a country without one.
+char const * Country_Flag_File(int country);

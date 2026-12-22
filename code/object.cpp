@@ -137,6 +137,7 @@
 #include "ambient.h"
 #include "tagtype.h"
 #include "tracker.h"
+#include "watchview.h"
 
 #include <algorithm>
 #include <cmath>
@@ -1110,9 +1111,9 @@ bool ObjectClass::Select(void)
 
 	/*
 	**	If selecting an object of a different house than the player's, make sure that
-	**	the entire selection list is cleared.
+	**	the entire selection list is cleared. A watcher selects the objects of any players together.
 	*/
-	if (CurrentObject.Count() > 0) {
+	if (CurrentObject.Count() > 0 && !Is_Watching_Match()) {
 		HouseClass * tryhptr = Owner_HouseClass();
 		HouseClass * oldhptr = CurrentObject[0]->Owner_HouseClass();
 		if (oldhptr->Is_Player_Control() != tryhptr->Is_Player_Control() || !oldhptr->Is_Player_Control()) {

@@ -1140,6 +1140,8 @@ class HouseClass : public AbstractClass
 		void Harvested_Weed(int weed, int slot);
 		void Spend_Money(int money);
 		void Refund_Money(int money);
+		// Refund_Money for money the house has earned, such as an oil derrick's, which the spectator's table counts as income.
+		void Earn_Money(int money);
 		// With miner_alert false, a hit on a deployed ore miner raises no alert (a Malicious=no warhead, Ares).
 		void Attacked(BuildingClass * source, bool miner_alert = true);
 		void Adjust_Power(int adjust);

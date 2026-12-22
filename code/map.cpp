@@ -109,6 +109,7 @@
 #include "overlay.hh"
 #include "ramp.hh"
 #include "typelookup.h"
+#include "watchview.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -559,7 +560,7 @@ void Check_Cell_Skipped_Empty(Cell const & cell)
 unsigned CellMappedBits[MAP_CELL_TOTAL / 32];
 unsigned CellShroudedBits[MAP_CELL_TOTAL / 32];
 bool IsShroudFilterStale = true;
-// The house the shroud filter was made for, which is the local player of that time.
+// The house the shroud filter was made for, which is the one whose view the screen showed at that time.
 static HouseClass const * ShroudFilterHouse = NULL;
 
 
@@ -596,17 +597,17 @@ void Note_Cell_Mapping(CellClass const & cell)
 
 
 /// <summary>
-/// Tells from the shroud filter whether the local player has mapped the cell of a slot, or nothing when the
-/// slot must be read. The filter is made again first when something invalidated it or the local player changed.
+/// Tells from the shroud filter whether the house the screen shows the view of has mapped the cell of a slot, or nothing
+/// when the slot must be read. The filter is made again first when something invalidated it or that house changed.
 /// </summary>
 static std::optional<bool> Shroud_Filter_Is_Mapped(int slot)
 {
 	if (slot < 0 || slot >= MAP_CELL_TOTAL) {
 		return(std::nullopt);
 	}
-	if (IsShroudFilterStale || ShroudFilterHouse != PlayerPtr) {
+	if (IsShroudFilterStale || !Is_View_House(ShroudFilterHouse)) {
 		IsShroudFilterStale = false;
-		ShroudFilterHouse = PlayerPtr;
+		ShroudFilterHouse = View_House();
 		for (unsigned each = 0; each < MAP_CELL_TOTAL; each++) {
 			Set_Shroud_Filter_Bits(each);
 		}
@@ -6303,7 +6304,7 @@ void MapClass::Shroud_The_Map(HouseClass * house)
 
 	Map.All_To_Look();
 	house->IsVisionary = false;
-	if (house == PlayerPtr) {
+	if (Is_View_House(house)) {
 		Map.Complete_Radar_Refresh();
 		Flag_To_Redraw(GS_REDRAW_ALL);
 	}
@@ -6330,7 +6331,7 @@ void MapClass::Reveal_The_Map(HouseClass * house, bool unfog)
 			cellptr = Map.Iterate();
 		}
 
-		if (house == PlayerPtr) {
+		if (Is_View_House(house)) {
 			Map.Complete_Radar_Refresh();
 			Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
 		}
@@ -11340,8 +11341,8 @@ bool MapClass::Is_Something_Nearby(Cell const & cell, int radius)
 /// <returns>bool; Is the coordinate still shrouded?</returns>
 bool MapClass::Is_Shrouded(Coord const & coord, HouseClass const * house)
 {
-	// The local player's answer comes from the shroud filter when it knows every cell the answer depends on.
-	std::optional<bool> const filtered = house == PlayerPtr ? Is_Shrouded_By_Filter(coord) : std::nullopt;
+	// The view's answer comes from the shroud filter when it knows every cell the answer depends on.
+	std::optional<bool> const filtered = Is_View_House(house) ? Is_Shrouded_By_Filter(coord) : std::nullopt;
 	static bool const checked = Environment_Is_Set("OPENYR_SHROUD_CHECK");
 	if (filtered && !checked) {
 		return(*filtered);
@@ -11355,7 +11356,7 @@ bool MapClass::Is_Shrouded(Coord const & coord, HouseClass const * house)
 
 
 /// <summary>
-/// Is_Shrouded for the local player from the shroud filter, or nothing when a cell it needs must be read.
+/// Is_Shrouded for the house whose view the screen shows, from the shroud filter, or nothing when a cell it needs must be read.
 /// The cells are the ones Is_Shrouded_By_Cells reads, found by their slots.
 /// </summary>
 std::optional<bool> MapClass::Is_Shrouded_By_Filter(Coord const & coord)
@@ -11408,17 +11409,18 @@ bool MapClass::Is_Shrouded_By_Cells(Coord const & coord, HouseClass const * hous
 
 
 /// <summary>
-/// Determines if a coordinate is still under the local player's shroud.
+/// Determines if a coordinate is still under the shroud the screen shows, which is the local player's unless a watcher
+/// chose another view.
 /// </summary>
 /// <returns>bool; Is the coordinate still shrouded?</returns>
 bool MapClass::Is_Shrouded(Coord const & coord)
 {
-	return(Is_Shrouded(coord, PlayerPtr));
+	return(!Watches_Whole_Map() && Is_Shrouded(coord, View_House()));
 }
 
 
 /// <summary>
-/// Determines if a coordinate is hidden under the local player's fog of war.
+/// Determines if a coordinate is hidden under the fog of war the screen shows.
 /// Which cell a coordinate appears over depends on how high it is, so the height is folded
 /// into the lookup before the fog is consulted. A player given the whole map, an observer or
 /// a defeated player outside coach mode, sees through the fog, and nothing is reported as
@@ -11429,13 +11431,13 @@ bool MapClass::Is_Fogged(Coord const & coord)
 {
 	CellClass * cptr;
 
-	if (!Session.ObiWan) {
+	if (!View_Sees_All()) {
 		int level_height = coord.Z / LEVEL_LEPTON_H;
 		if ((level_height & 1) != 0) {
 			int offset = level_height / 2 + 1;
 			Cell cell = coord.As_Cell();
 			cptr = &Map[Cell(cell.X - offset, cell.Y - offset)];
-			if (cptr->IsFogMapped[PlayerPtr]) {
+			if (cptr->IsFogMapped[View_House()]) {
 				return(false);
 			}
 			cptr = &cptr->Adjacent_Cell(FACING_SE);
@@ -11444,7 +11446,7 @@ bool MapClass::Is_Fogged(Coord const & coord)
 			Cell cell = coord.As_Cell();
 			cptr = &Map[Cell(cell.X - offset, cell.Y - offset)];
 		}
-		if (!cptr->IsFogMapped[PlayerPtr]) {
+		if (!cptr->IsFogMapped[View_House()]) {
 			return(true);
 		}
 	}
@@ -11485,7 +11487,7 @@ bool MapClass::Is_Fogged(Coord const & coord, HouseClass const * house)
 /// Reveals the objects that stand where this cell is drawn.
 /// Raising the ground lifts a cell up the screen, so cells at several different heights can
 /// end up sharing one spot in the view. This routine follows that line and reveals whatever it
-/// finds standing on ground high enough to be seen there.
+/// finds standing on ground high enough to be seen there. A house no person plays discovers nothing.
 /// </summary>
 /// <param name="house">The house the discovered objects are revealed to.</param>
 /// <param name="onradar">Should the cells be refreshed on the radar as well?</param>
@@ -11497,11 +11499,11 @@ void MapClass::Reveal_Nearby_Technos(CellClass * cptr, HouseClass * house, bool 
 		CellClass * cellptr = &Map[cell];
 		int cell_height = cellptr->Height;
 		if (cell_height >= i - 2 && cell_height <= i) {
-			if (onradar && house == PlayerPtr) {
+			if (onradar && Is_View_House(house)) {
 				Map.Radar_Cell(cellptr->CellID);
 			}
 			TechnoClass * t = cellptr->Cell_Techno();
-			if (t != NULL) {
+			if (t != NULL && house->Is_Player_View()) {
 				t->Revealed(house);
 			}
 		}

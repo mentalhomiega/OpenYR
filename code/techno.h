@@ -1147,6 +1147,8 @@ class TechnoClass :	public RadioClass,
 		SurfaceRegion Techno_Render_Voxel_Shadow(VoxelDataStruct const & voxeldata, Matrix3D const & matrix, Point2D const & point, Rect const & cliprect, int layer_index, ShapeFlags_Type flags, bool cached) const;
 
 		bool Is_Decoration_Visible(void) const;
+		// Does the house whose view the screen shows own the object? For a person who plays this is IsOwnedByPlayer.
+		bool Is_Owned_By_View(void) const;
 		bool Is_Hidden_Behind_Building(void) const;
 		Point2D Pip_Origin(Point2D const & point) const;
 		bool Pips_Visible_To_Player(void) const;

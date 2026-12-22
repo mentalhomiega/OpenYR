@@ -45,6 +45,7 @@
 #include "vanimtype.h"
 #include "voc.h"
 #include "voxdrsys.h"
+#include "watchview.h"
 
 /// <summary>
 /// Creates a voxel animation at the coordinate specified.
@@ -160,7 +161,7 @@ VoxelAnimClass::~VoxelAnimClass(void)
 /// <returns>bool; Was the animation queued for rendering?</returns>
 bool VoxelAnimClass::Render(Rect &cliprect, bool forced, bool extras_only) const
 {
-	if (Map[Center_Coord()].IsVisible[PlayerPtr]) {
+	if (View_Sees_Cell(Map[Center_Coord()])) {
 		IsToDisplay = true;
 	}
 	return(BASECLASS::Render(cliprect, forced, false));

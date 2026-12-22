@@ -489,7 +489,7 @@ void SuperClass::Begin_Launch(Cell const & cell, bool player)
 	if (keys.MoneyAmount < 0) {
 		House->Spend_Money(-keys.MoneyAmount);
 	} else if (keys.MoneyAmount > 0) {
-		House->Refund_Money(keys.MoneyAmount);
+		House->Earn_Money(keys.MoneyAmount);
 	}
 	ShotsFired++;
 	Show_Message(keys.MessageLaunch);

@@ -41,6 +41,7 @@
 #include "unit.h"
 #include "vanim.h"
 #include "voxlib.h"
+#include "watchview.h"
 #include "wave.h"
 
 #include <algorithm>
@@ -342,7 +343,7 @@ std::uint64_t Add_Locomotor(std::uint64_t hash, FootClass const & foot)
 std::uint64_t Add_Unit(std::uint64_t hash, UnitClass const & unit)
 {
 	if (unit.MirageType != NULL && PlayerPtr != NULL) {
-		hash = Add(hash, unit.Is_Shown_As_Terrain_To(PlayerPtr));
+		hash = Add(hash, unit.Is_Shown_As_Terrain_To(View_House()));
 		hash = Add(hash, unit.Mirage_Shimmer_Flags());
 	}
 	// The gather sparkles, a carried flag and the targeting laser are drawn by the game frame.
@@ -421,6 +422,8 @@ std::uint64_t Outside_Of(ObjectClass const & object, DrawKeyPart part)
 	hash = Add(hash, Map.Is_Shrouded(coord));
 	hash = Add(hash, Map.Is_Fogged(coord));
 	hash = Add(hash, PlayerPtr);
+	hash = Add(hash, View_House());
+	hash = Add(hash, View_Sees_All());
 	hash = Add(hash, (bool)Debug_Map);
 	hash = Add(hash, Options.DetailLevel);
 	hash = Add(hash, IonStormClass::Level_Light());
@@ -471,6 +474,8 @@ std::uint64_t Pass_View(void)
 	hash = Add(hash, Settings);
 	hash = Add(hash, Kept_Table_Generation());
 	hash = Add(hash, PlayerPtr);
+	hash = Add(hash, View_House());
+	hash = Add(hash, View_Sees_All());
 	hash = Add(hash, (bool)Debug_Map);
 	hash = Add(hash, LastFramesPerSecond >= Detail_Min_Frame_Rate());
 	return(hash);
