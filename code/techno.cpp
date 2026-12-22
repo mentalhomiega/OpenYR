@@ -4735,6 +4735,21 @@ void TechnoClass::Self_Heal_AI(void)
 }
 
 
+/// <summary>
+/// Whether a computer's object keeps the allied target it holds whatever its kind: a berzerk object does, and one that
+/// charges an Overpowerable structure with an ElectricAssault second weapon (TechnoClass::Update, 0x6FA39D).
+/// </summary>
+bool TechnoClass::Is_Allied_Target_Meant(void) const
+{
+	if (IsBerzerk) {
+		return(true);
+	}
+	BuildingClass const * building = TarCom != NULL ? TarCom->As_BuildingClass() : NULL;
+	WeaponTypeClass const * second = Get_Class_Weapon_Data(1)->Weapon;
+	return(building != NULL && building->Class->IsOverpowerable && second != NULL && second->WarheadPtr != NULL && second->WarheadPtr->IsElectricAssault);
+}
+
+
 void TechnoClass::Drop_Unfit_Target(void)
 {
 	/*
@@ -4743,7 +4758,7 @@ void TechnoClass::Drop_Unfit_Target(void)
 	*/
 	if (Session.Type == GAME_NORMAL && !House->Is_Player_Control() && TarCom != NULL) {
 		if (House->Is_Ally(TarCom)) {
-			if (Combat_Damage() > 0) {
+			if (Combat_Damage() > 0 && !Is_Allied_Target_Meant()) {
 				Assign_Target(NULL);
 			}
 		} else if (Combat_Damage() < 0) {
@@ -4991,7 +5006,7 @@ void TechnoClass::AI(void)
 	// A computer's soldier keeps an allied target only when it is an engineer or can garrison the structure it names, such as the
 	// bunker a team's attack-waypoint line points at (TechnoClass::Update, 0x6FA39D).
 	if (!House->Is_Human_Player() && TarCom != NULL && House->Is_Ally(TarCom)) {
-		if (RTTI != RTTI_AIRCRAFT && (RTTI != RTTI_INFANTRY || !((InfantryClass const *)this)->Keeps_Allied_Target())) {
+		if (RTTI != RTTI_AIRCRAFT && (RTTI != RTTI_INFANTRY || !((InfantryClass const *)this)->Keeps_Allied_Target()) && !Is_Allied_Target_Meant()) {
 			Assign_Target(NULL);
 		}
 	}

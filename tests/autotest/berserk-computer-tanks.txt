@@ -1,0 +1,24 @@
+; A computer player's tanks maddened by chaos gas shoot each other (TechnoClass::Update, 0x6FA39D, keeps a berzerk object's allied target).
+; The player's SEAL (GHOST) hits three Rhinos (HTNK) of the computer standing together with PsychGas for 200 frames.
+; Its Tesla Trooper (SHK) is given its own Tesla Coil (TESLA) to charge.
+; Expected: every HTNK has "tarcom HTNK" at frames 110 and 140, and DAMAGETRACE lines show Rhinos hurting Rhinos. The SHK has "tarcom TESLA"
+; at frame 172. Before the fix all of them had "tarcom -" there and no Rhino was hurt.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/berserk-computer-tanks.txt -Map XMP29U2.MAP -Uncapped -Seconds 60 -Filter "AUTOTEST   (reaction|hit|where)|DAMAGETRACE|Exception"
+10 command CenterBase
+20 reveal
+40 enemy HTNK 84 44
+41 enemy HTNK 86 44
+42 enemy HTNK 85 47
+43 own GHOST 60 60
+44 enemy TESLA 90 56
+45 enemy SHK 90 58
+60 damagetrace HTNK
+90 hit HTNK:PsychGas@GHOST 200
+110 reaction HTNK
+140 reaction HTNK
+170 enemystrike SHK 90 56
+172 reaction SHK
+180 reaction SHK
+280 reaction HTNK
+281 where HTNK
+290 quit

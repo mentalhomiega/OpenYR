@@ -1202,6 +1202,7 @@ class TechnoClass :	public RadioClass,
 		void Opportunity_Scan_AI(void);
 		void Self_Heal_AI(void);
 		void Drop_Unfit_Target(void);
+		bool Is_Allied_Target_Meant(void) const;
 		void Flash_AI(void);
 		void Damage_Sparks_AI(void);
 		void Stun_AI(void);
