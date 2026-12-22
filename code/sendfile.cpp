@@ -49,6 +49,7 @@
 #include "progress.h"
 #include "session.h"
 #include "stimer.h"
+#include "strutil.h"
 
 #include <algorithm>
 #include <string>
@@ -188,6 +189,44 @@ bool Get_File_From_Host(char *return_name, bool show_progress)
 }
 
 
+static std::string Received_Map_Path(char const * file_name)
+{
+	char const * const own = CDFileClass::User_Path();
+	return(std::string(own != NULL ? own : "") + "Received Maps\\" + file_name);
+}
+
+
+bool Store_Received_File(char const * file_name, void const * data, unsigned int length)
+{
+	CDFileClass::Use_Received_File("", "");
+
+	// The random map's settings and the preview are files of the lobby's own, written over each time.
+	char const * const extension = strrchr(file_name, '.');
+	bool const is_map = extension != NULL && !Equals_No_Case(extension, ".SED") && !Equals_No_Case(extension, ".BIN");
+	bool const keep_own = is_map && CCFileClass(file_name).Is_Available();
+	std::string const path = keep_own ? Received_Map_Path(file_name) : CDFileClass::Write_Path_For(file_name);
+	if (keep_own) {
+		CreateDirectoryA(path.substr(0, path.find_last_of('\\')).c_str(), NULL);
+	}
+
+	// Only a file that was written whole takes the place of an older one.
+	std::string const partial = path + ".PART";
+	RawFileClass file(partial.c_str());
+	bool stored = file.Open(FileClass::WRITE) != 0 && file.Write(data, length) == (int)length;
+	file.Close();
+	stored = stored && MoveFileExA(partial.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING) != FALSE;
+	if (!stored) {
+		DeleteFileA(partial.c_str());
+		return(false);
+	}
+	if (keep_own) {
+		DebugString("The player has a map %s of their own; this match uses %s\n", file_name, path.c_str());
+		CDFileClass::Use_Received_File(file_name, path);
+	}
+	return(true);
+}
+
+
 /***********************************************************************************************
  * Receive_Remote_File -- Handles incoming file download packets from the game host            *
  *                                                                                             *
@@ -215,10 +254,6 @@ bool Receive_Remote_File ( char *file_name, unsigned int file_length, bool show_
 	RemoteFileTransferType * receive_packet = new RemoteFileTransferType;
 
 	DebugString("Receiving download of file %s\n", (const char *)file_name);
-
-	// The file arrives under a temporary name and replaces the old copy only when complete.
-	std::string const partial_name = std::string(file_name) + ".PART";
-	CDFileClass save_file (partial_name.c_str());
 
 	/*
 	 * Work out how many blocks make up the whole file and allocate a flag array so we can
@@ -293,21 +328,8 @@ bool Receive_Remote_File ( char *file_name, unsigned int file_length, bool show_
 		}
 	}
 
-	/*
-	 * A complete transfer is written out in one go and moved over the old copy. A transfer that
-	 * timed out leaves the old copy alone.
-	 */
 	if (return_code) {
-		return_code = save_file.Open ( FileClass::WRITE ) != 0 && save_file.Write ( file_buffer, file_length ) == (int)file_length;
-		std::string const partial_path = save_file.File_Name();
-		save_file.Close();
-		if (return_code) {
-			std::string const final_path = partial_path.substr(0, partial_path.size() - 5);
-			return_code = MoveFileExA(partial_path.c_str(), final_path.c_str(), MOVEFILE_REPLACE_EXISTING) != FALSE;
-		}
-		if (!return_code) {
-			DeleteFileA(partial_path.c_str());
-		}
+		return_code = Store_Received_File(file_name, file_buffer, file_length);
 	}
 	delete [] file_buffer;
 	delete [] block_received;
@@ -535,6 +557,24 @@ bool Send_Remote_File ( char const *file_name, bool send_to_all, bool show_progr
 }
 
 
+// Whether the file has the size and the digest the host gave. A host that gives no digest is taken on the size.
+static bool Is_Same_Map(char const * file_name, unsigned int length, char const * digest)
+{
+	CCFileClass file(file_name);
+	if (!file.Is_Available() || (unsigned int)file.Size() != length) {
+		return(false);
+	}
+	if (digest == NULL || *digest == '\0') {
+		return(true);
+	}
+	INIClass ini;
+	ini.Load(file);
+	char own_digest[32];
+	ini.Get_String("Digest", "1", "No digest here mate. Nope.", own_digest, sizeof(own_digest));
+	return(strcmp(digest, own_digest) == 0);
+}
+
+
 /***********************************************************************************************
  * Find_Local_Scenario -- finds the file name of the scenario with matching attributes         *
  *                                                                                             *
@@ -557,67 +597,22 @@ bool Send_Remote_File ( char const *file_name, bool send_to_all, bool show_progr
  *=============================================================================================*/
 bool Find_Local_Scenario (char *filename, unsigned int length, char *digest, bool official)
 {
-//FILE *fp;
-//fp = fopen("findscen.txt","wt");
-//DebugString("looking for local scenario: description = %s, name=%s, length=%d, digest=%s, official=%d\n", description, filename, length, digest, official);
+	CDFileClass::Use_Received_File("", "");
+	if (strcmpi(filename, "RandMap.Sed") == 0) {
+		return(false);
+	}
 
-	if (strcmpi(filename, "RandMap.Sed") != 0) {
-		char digest_buffer[32];
-		/*
-		**	Scan through the scenario list looking for scenarios with matching descriptions.
-		*/
-		for (int index = 0; index < Session.Scenarios.Count(); index++) {
-
-	//DebugString( "Checking against scenario: %s\n", Session.Scenarios[index]->Description());
-			if (!strcmp (Session.Scenarios[index]->Get_Filename(), filename)) {
-	//DebugString("found matching description.\n");
-				CCFileClass file (Session.Scenarios[index]->Get_Filename());
-
-				/*
-				**	Possible rejection on the basis of availability.
-				*/
-				if (file.Is_Available()) {
-	//DebugString("file is available.\n");
-					/*
-					**	Possible rejection on the basis of size.
-					*/
-					if ((unsigned)file.Size() == length) {
-	//DebugString("length matches.\n");
-						/*
-						**	We don't know the digest for 'official' scenarios so assume its correct
-						*/
-						//if (!official) {
-	//DebugString("!official.\n");
-							/*
-							**	Possible rejection on the basis of digest
-							*/
-							INIClass ini;
-							ini.Load(file);
-							ini.Get_String ("Digest", "1", "No digest here mate. Nope.", digest_buffer, sizeof (digest_buffer) );
-						//}
-	//DebugString("digest = %s, digest_buffer = %s.\n", digest, digest_buffer);
-
-						/*
-						**	This must be the same scenario. Copy the name and return true.
-						*/
-						//if (official || !strcmp (digest, digest_buffer)) {
-						if (digest == NULL || *digest == '\0' || !strcmp (digest, digest_buffer)) {
-			//DebugString("a match!\n");
-							strcpy (filename, Session.Scenarios[index]->Get_Filename());
-							return(true);
-						}
-
-					}
-				}
-	//			else
-	//				DebugString("file not available '%s'.\n", Session.Scenarios[index]->Get_Filename());
-
-			}
+	for (int index = 0; index < Session.Scenarios.Count(); index++) {
+		if (strcmp(Session.Scenarios[index]->Get_Filename(), filename) == 0 && Is_Same_Map(filename, length, digest)) {
+			return(true);
 		}
 	}
-//DebugString("failed match.\n");
-	/*
-	**	Couldnt find the scenario locally. Return failure.
-	*/
+
+	// A map an earlier host sent, which the player's own map of that name kept out of the list.
+	std::string const received = Received_Map_Path(filename);
+	if (NetGlobal::Is_Transfer_File_Name(filename) && Is_Same_Map(received.c_str(), length, digest)) {
+		CDFileClass::Use_Received_File(filename, received);
+		return(true);
+	}
 	return(false);
 }

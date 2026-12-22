@@ -1,0 +1,7 @@
+; A LAN host's map with the name of one the player has is used for that match only: the player's own file stays as it is, both
+; for a map of the game (XMP01T4.MAP) and for one in the player's own folder (OWNMAP.MAP, which the step makes).
+; Expects "stored 1, name finds the host's 1, own file kept 1, found again 1, own map back 1" for both.
+; Run: scripts/run_autotest.ps1 -Build agent104 -Script src-agent104/tests/autotest/lan-received-map-keeps-own.txt -Seconds 60 -Uncapped -StopAfterSteps -Filter "receivemap|Exception"
+30 receivemap XMP01T4.MAP
+40 receivemap OWNMAP.MAP own
+42 quit

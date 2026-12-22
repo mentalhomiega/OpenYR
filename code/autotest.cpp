@@ -77,6 +77,7 @@
 #include "bullet.h"
 #include "bullettype.h"
 #include "campaign.h"
+#include "cdfile.h"
 #include "cell.h"
 #include "command.h"
 #include "conquer.h"
@@ -2720,6 +2721,39 @@ static void Find_Scenario_Step(StepType const & step)
 		return;
 	}
 	DebugString("AUTOTEST   findscenario %s: not listed\n", step.Argument.c_str());
+}
+
+
+// receivemap <file> [own]: stores a small file under that map's name as a completed download from a LAN host does, then writes the size
+// of the file the name finds, the size before, whether the player's own folder still holds what it held, whether a guest finds the
+// received map again, and the size once a match has another map. With "own" the player's folder gets a file of that name first,
+// which goes again at the end.
+static void Receive_Map_Step(StepType const & step)
+{
+	static char const TEXT[] = "; a map of the same name from a host\n";
+	unsigned int const length = sizeof(TEXT) - 1;
+	std::string const own = CDFileClass::Write_Path_For(step.Argument.c_str());
+	auto const size = [&step]() {return(CCFileClass(step.Argument.c_str()).Size());};
+	auto const own_size = [&own]() {std::error_code none; auto const bytes = std::filesystem::file_size(own, none); return(none ? -1 : (int)bytes);};
+
+	bool const make_own = step.Words.size() > 3 && step.Words[3] == "own";
+	if (make_own) {
+		std::ofstream(own) << "; the player's own map\n";
+	}
+	int const before = size();
+	int const own_before = own_size();
+	bool const stored = Store_Received_File(step.Argument.c_str(), TEXT, length);
+	int const during = size();
+	char name[64];
+	std::snprintf(name, sizeof(name), "%s", step.Argument.c_str());
+	bool const found = Find_Local_Scenario(name, length, NULL, false) && size() == (int)length;
+	std::snprintf(name, sizeof(name), "%s", "NONE.MAP");
+	Find_Local_Scenario(name, 1, NULL, false);
+	DebugString("AUTOTEST   receivemap %s: stored %d, name finds the host's %d, own file kept %d, found again %d, own map back %d\n", step.Argument.c_str(),
+		stored ? 1 : 0, during == (int)length ? 1 : 0, own_size() == own_before ? 1 : 0, found ? 1 : 0, size() == before ? 1 : 0);
+	if (make_own) {
+		DeleteFileA(own.c_str());
+	}
 }
 
 
@@ -12287,6 +12321,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"oldsave", Oldsave_Step},
 		{"refusedload", Refusedload_Step},
 		{"campaign", Campaign_Step},
+		{"receivemap", Receive_Map_Step},
 		{"alphashapes", Alphashapes_Step},
 		{"blackout", Blackout_Step},
 		{"emp", Emp_Step},

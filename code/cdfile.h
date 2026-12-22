@@ -85,6 +85,9 @@ class CDFileClass : public BufferIOFileClass
 		static char const * User_Path(void);
 		static std::string Write_Path_For(char const * filename);
 
+		// Has the name find this file, ahead of the player's own directory, until another call. An empty name ends it.
+		static void Use_Received_File(std::string const & name, std::string const & path);
+
 	private:
 
 		char const * Capture_Name(char const * filename);

@@ -1024,6 +1024,7 @@ restart:
 	*/
 	GameActive = true;
 	Load_Forget_Unplayable();
+	CDFileClass::Use_Received_File("", "");
 	PlayerPtr = NULL;
 	DoList.clear();
 	OutList.clear();

@@ -108,7 +108,7 @@ site_exclusions:
     classification: excluded
     reason: The map digest is an editor-written checksum used to match scenarios between players, not an authored setting.
   - path: code/sendfile.cpp
-    function: Find_Local_Scenario
+    function: Is_Same_Map
     keys: ["1"]
     classification: excluded
     reason: The map digest is an editor-written checksum used to match scenarios between players, not an authored setting.

@@ -40,6 +40,7 @@
 #include "always.h"
 
 #include "cdfile.h"
+#include "strutil.h"
 
 #include <filesystem>
 #include <string>
@@ -56,6 +57,10 @@ static std::string UserPath;
 
 // The directories searched ahead of the current directory, in the order they are searched.
 static std::vector<std::string> PriorityPaths;
+
+// The map a LAN host sent for this match under the name of one the player has, and where it is kept.
+static std::string ReceivedName;
+static std::string ReceivedPath;
 
 
 /// <summary>
@@ -314,6 +319,13 @@ void CDFileClass::Add_Priority_Drive(char const * path)
 }
 
 
+void CDFileClass::Use_Received_File(std::string const & name, std::string const & path)
+{
+	ReceivedName = name;
+	ReceivedPath = path;
+}
+
+
 std::vector<std::string> CDFileClass::Priority_Drives(void)
 {
 	return(PriorityPaths);
@@ -395,6 +407,13 @@ char const * CDFileClass::Set_Name(char const *filename)
 	// ships under the same name.
 	if (!IsDisabled) {
 		char path[_MAX_PATH];
+
+		if (!ReceivedName.empty() && filename != NULL && Equals_No_Case(filename, ReceivedName)) {
+			BASECLASS::Set_Name(ReceivedPath.c_str());
+			if (BASECLASS::Is_Available()) {
+				return(File_Name());
+			}
+		}
 
 		if (User_Path_For(filename, path, sizeof(path))) {
 			BASECLASS::Set_Name(path);
