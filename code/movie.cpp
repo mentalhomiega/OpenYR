@@ -75,6 +75,15 @@ static bool Movie_Index_Known(VQType vq)
 }
 
 
+/// <summary>
+/// The file name of a listed movie. A mod's art file can name a movie of any length.
+/// </summary>
+static std::string Movie_File_Name(VQType vq)
+{
+	return(std::string(Movies[vq]) + ".VQA");
+}
+
+
 /***********************************************************************************************
  * Play_Movie -- Plays a VQ movie.                                                             *
  *                                                                                             *
@@ -235,11 +244,8 @@ void _Play_Movie(char const * name, ThemeType theme)
 /// </summary>
 void Play_Movie(VQType vq, ThemeType theme, bool clrscrn, bool stretch)
 {
-	static char _buf[20];
 	if (vq != VQ_NONE && Movie_Index_Known(vq)) {
-		strcpy(_buf, Movies[vq]);
-		strcpy(_buf + strlen(Movies[vq]), ".VQA");
-		Play_Movie(_buf, theme, clrscrn, stretch, true);
+		Play_Movie(Movie_File_Name(vq).c_str(), theme, clrscrn, stretch, true);
 	}
 }
 
@@ -270,11 +276,8 @@ void Play_Ingame_Movie(const char * name)
 /// </summary>
 void Play_Ingame_Movie(VQType vq)
 {
-	static char _buf[20];
 	if (vq != VQ_NONE && Movie_Index_Known(vq)) {
-		strcpy(_buf, Movies[vq]);
-		strcpy(_buf + strlen(Movies[vq]), ".VQA");
-		Play_Ingame_Movie(_buf);
+		Play_Ingame_Movie(Movie_File_Name(vq).c_str());
 	}
 }
 

@@ -56,10 +56,6 @@ These movies are named by file name, so `[Movies]` has no effect on them:
 - A campaign's [introduction movie](/systems/campaign-progression/#the-campaign-level-number), which plays before its first mission's briefing.
 - The movies of the graphical menus.
 
-:::danger[Keep movie names to 15 characters]
-The game builds a registered movie's file name in a 20-byte buffer that holds the name, `.VQA` and a terminating byte. A name of 16 or more characters writes past the end of that buffer, by up to 16 bytes for a 31-character name, and overwrites the memory that follows it. The names the game ships with are eight characters or fewer.
-:::
-
 ## Finding the file
 
 Put movies in a [MIX archive](/formats/mix/). A loose `.VQA` file in a game folder passes the check that the movie exists, but the game reads movies only from archives, so a loose movie does not play. When a movie exists both loose and in an archive, the archived copy plays.
