@@ -163,6 +163,18 @@ bool CampaignClass::Read_INI(CCINIClass const & ini)
 }
 
 
+// The campaign a mission pack's section describes, or CAMPAIGN_NONE before that section is first read.
+static CampaignType Pack_Campaign(std::string const & pack, char const * section)
+{
+	for (int index = 0; index < Campaigns.Count(); index++) {
+		if (Equals_No_Case(Campaigns[index]->Pack, pack) && Equals_No_Case(Campaigns[index]->Section, section)) {
+			return(CampaignType(index));
+		}
+	}
+	return(CAMPAIGN_NONE);
+}
+
+
 /// <summary>
 /// Creates the campaign list from the rules.
 /// This routine walks the Battles section and gives every campaign named there a
@@ -180,14 +192,18 @@ void Read_Battle_INI(CCINIClass const & ini, std::string const & pack)
 
 		ini.Get_String("Battles", ini.Get_Entry("Battles", index), "", name, sizeof(name));
 
-		// A pack's campaign is known by the pack's number and its section name, which fit the name's 23 characters.
+		// A pack's campaign is known by the pack's number and its section name. The place in the list keeps apart long names that start alike.
+		constexpr std::size_t LONGEST_NAME = 23;
 		std::string known = name;
 		if (!pack.empty()) {
 			known = std::to_string(Pack_Number(pack)) + "." + name;
-			known.resize(std::min<std::size_t>(known.size(), 23));
+			if (known.size() > LONGEST_NAME) {
+				std::string const place = "~" + std::to_string(Campaigns.Count());
+				known = known.substr(0, LONGEST_NAME - place.size()) + place;
+			}
 		}
 
-		CampaignType ctype = CampaignClass::From_Name(known.c_str());
+		CampaignType const ctype = pack.empty() ? CampaignClass::From_Name(known.c_str()) : Pack_Campaign(pack, name);
 		CampaignClass * campaign;
 
 		if (ctype == CAMPAIGN_NONE) {
