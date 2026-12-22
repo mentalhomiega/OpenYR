@@ -335,7 +335,7 @@ void UICnCNetLobbyPresenterClass::Build_Games(void)
 		}
 		if (!game->Compatible) {
 			row.Status = "Other version";
-			row.Tip = "This game runs version " + UI_CnCNet_Plain_Markup(listing.GameVersion) + ", so it cannot be joined from this build.";
+			row.Tip = "This game runs version " + listing.GameVersion + ", so it cannot be joined from this build.";
 		} else if (in_progress) {
 			row.Status = "In progress";
 			row.Tip = "This game has started or the host has locked it.";
@@ -352,7 +352,7 @@ void UICnCNetLobbyPresenterClass::Build_Games(void)
 			row.Status = "Open";
 			row.Tip = "Hosted by " + game->HostNick + ".";
 		}
-		row.Hover = UI_CnCNet_Plain_Markup(row.Name + ", map " + row.Map + ", " + row.Players + " players. ") + row.Tip;
+		row.Hover = row.Name + ", map " + row.Map + ", " + row.Players + " players. " + row.Tip;
 		row.Joinable = row.Status == "Open" || row.Status == "Password";
 		row.Selected = CnCNetLobbyClass::Same_Nick(game->HostNick, SelectedHost);
 		if (row.Selected) {
@@ -391,7 +391,7 @@ void UICnCNetLobbyPresenterClass::Build_Games(void)
 	} else if (!password_problem.empty()) {
 		State.JoinTip = password_problem;
 	} else {
-		State.JoinTip = "Join " + UI_CnCNet_Plain_Markup(selected->Name) + ".";
+		State.JoinTip = "Join " + selected->Name + ".";
 	}
 	State.CanHost = State.Online && name_problem.empty() && !State.Password.empty() && password_problem.empty();
 	State.HostTip = !State.Online ? "Not connected." : !name_problem.empty() ? name_problem : State.Password.empty()

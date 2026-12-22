@@ -13,25 +13,6 @@
 
 #include <string>
 
-// Hover tips are shown as markup, so text that came from other players must not carry any.
-inline std::string UI_CnCNet_Plain_Markup(std::string const & text)
-{
-	std::string safe;
-	for (char c : text) {
-		if (c == '&') {
-			safe += "&amp;";
-		} else if (c == '<') {
-			safe += "&lt;";
-		} else if (c == '>') {
-			safe += "&gt;";
-		} else {
-			safe.push_back(c);
-		}
-	}
-	return(safe);
-}
-
-
 class CnCNetSessionClass;
 class CnCNetTunnelChoiceClass;
 

@@ -9689,6 +9689,12 @@ void Test_Shell(void)
 			Check(tip->IsClassSet("up"), "the tip shows once the pointer has rested a second");
 			shell.Tick();
 
+			cells[0]->SetAttribute("tip", Rml::String("a<b>x & \"co\""));
+			shell.Tick();
+			Check(tip->GetInnerRML() == "a&lt;b&gt;x &amp; &quot;co&quot;", "a tip shows the signs of markup as they are written");
+			cells[0]->SetAttribute("tip", Rml::String("GDI"));
+			shell.Tick();
+
 			Rml::Vector2f at = tip->GetAbsoluteOffset(Rml::BoxArea::Border);
 			Rml::Vector2f size = tip->GetBox().GetSize(Rml::BoxArea::Border);
 			Check(at.y > Center_Of(cells[0]).y, "the tip sits below the pointer");

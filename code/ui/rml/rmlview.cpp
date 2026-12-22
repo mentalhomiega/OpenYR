@@ -1016,6 +1016,13 @@ void UIRmlViewClass::Drop_Tip(void)
 }
 
 
+// Tips and descriptions are plain text, which may come from another player, a mod or a map.
+static Rml::String Plain_Markup(Rml::String const & text)
+{
+	return(Rml::StringUtilities::EncodeRml(text));
+}
+
+
 void UIRmlViewClass::Serve_Tip(void)
 {
 	Rml::Element * tip = (Doc != nullptr) ? Doc->GetElementById(UI_TIP_ELEMENT) : nullptr;
@@ -1031,7 +1038,7 @@ void UIRmlViewClass::Serve_Tip(void)
 	}
 
 	Rml::String text = (tipped != nullptr)
-		? tipped->GetAttribute<Rml::String>(UI_TIP_ATTRIBUTE, Rml::String()) : Rml::String();
+		? Plain_Markup(tipped->GetAttribute<Rml::String>(UI_TIP_ATTRIBUTE, Rml::String())) : Rml::String();
 	if (text.empty()) {
 		Drop_Tip();
 		return;
@@ -1097,7 +1104,7 @@ static void Describe_Setting(Rml::ElementDocument * doc, Rml::Element * element)
 	if (doc == nullptr) {
 		return;
 	}
-	Rml::String const text = Description_Of(doc, element);
+	Rml::String const text = Plain_Markup(Description_Of(doc, element));
 	Set_Inner_Text(doc->GetElementById("lobbytip"), text);
 	if (!text.empty()) {
 		Set_Inner_Text(doc->GetElementById("description"), text);
