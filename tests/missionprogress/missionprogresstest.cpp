@@ -136,6 +136,19 @@ void Test_Pack_Keys(std::filesystem::path const & folder)
 	Expect(UI_User_File_Load_Record(path, loaded, aside) == UIUserFileLoad::OK && loaded.Count() == 2 && loaded.Level("packa/mission01.map") == 1
 		&& loaded.Level("mission01.map") == 2, "pack keys survive the file");
 
+	UIMissionProgressClass odd;
+	odd.Note_Won("A=B/one.map", 1);
+	odd.Note_Won("A=B/two.map", 2);
+	odd.Note_Won("[New] Pack/one.map", 0);
+	odd.Note_Won("#1/one.map", 2);
+	Expect(UI_User_File_Write(path, odd.Save()), "a record with odd folder names is written");
+	Expect(UI_User_File_Load_Record(path, loaded, aside) == UIUserFileLoad::OK && loaded.Count() == 4 && loaded.Level("A=B/one.map") == 1
+		&& loaded.Level("A=B/two.map") == 2 && loaded.Level("[New] Pack/one.map") == 0 && loaded.Level("#1/one.map") == 2, "a folder name with = or [ keeps the file readable");
+
+	Put_File(path, "[Format]\nVersion=2\n[Won]\n1=a=b/one.map\n2=all01umd.map\n[Difficulty]\na=b/one.map=2\nall01umd.map=1\n");
+	Expect(UI_User_File_Load_Record(path, loaded, aside) == UIUserFileLoad::OK && loaded.Is_Won("A=B/one.map") && loaded.Level("all01umd.map") == 1,
+		"a file of Beta 37 with such a folder keeps its wins");
+
 	Put_File(path, "[Format]\nVersion=2\n[Won]\n1=all01umd.map\n[Difficulty]\nall01umd.map=2\n");
 	Expect(UI_User_File_Load_Record(path, loaded, aside) == UIUserFileLoad::OK && loaded.Level("ALL01UMD.MAP") == 2 && !loaded.Is_Won("PackA/all01umd.map"),
 		"a file from before packs loads, and its wins stay the main game's");
