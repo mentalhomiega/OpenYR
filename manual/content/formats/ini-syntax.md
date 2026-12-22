@@ -63,7 +63,7 @@ A section named `[#include]` lists files to read after the file that holds it, a
 2=units.ini
 ```
 
-The listed files are read in order, each over what the earlier ones wrote, and a listed file may have its own `[#include]` section. A name is looked for as the game looks for any data file, loose in the search folders or in a mounted archive. A file that is not found is written to the debug log and passed over, and a file that is already being read, such as the one that includes it, is not read again. The section itself is not stored, and the included files are read after the whole of the including file, wherever the section stands in it.
+The listed files are read in order, each over what the earlier ones wrote, and a listed file may have its own `[#include]` section. A name is looked for as the game looks for any data file, loose in the search folders or in a mounted archive. A name with a drive, a server, a leading slash or a `..` part is passed over, since it leads out of the game's folders. A file that is not found is written to the debug log and passed over, and a file that is already being read, such as the one that includes it, is not read again. The section itself is not stored, and the included files are read after the whole of the including file, wherever the section stands in it.
 
 This applies to every INI file the game reads after startup begins, such as the rules, art, AI and map files.
 

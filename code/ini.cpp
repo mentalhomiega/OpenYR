@@ -80,6 +80,7 @@
 #include "rect.h"
 #include "trim.h"
 #include "startuptrace.h"
+#include "strutil.h"
 #include "utf8.h"
 #include "xpipe.h"
 #include "xstraw.h"
@@ -267,6 +268,12 @@ void INIClass::Load_Includes(std::vector<std::string> const & names, char const 
 
 		if (std::find(IncludeStack.begin(), IncludeStack.end(), key) != IncludeStack.end() || IncludeStack.size() >= (std::size_t)MAX_INCLUDE_DEPTH) {
 			DebugString("INI: %s includes %s again; skipped.\n", source != NULL ? source : "", name.c_str());
+			continue;
+		}
+
+		// A map from another player may write anything here, so a name that leads out of the game's folders is never opened.
+		if (!Stays_In_Folder(name)) {
+			DebugString("INI: %s includes %s, which is outside the game's folders; skipped.\n", source != NULL ? source : "", name.c_str());
 			continue;
 		}
 

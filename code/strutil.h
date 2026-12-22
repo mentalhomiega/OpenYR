@@ -244,6 +244,24 @@ inline std::string_view Directory_Prefix(std::string_view path)
 }
 
 
+// Whether a file name written in a data file leads to nothing outside the folder it is looked up in: it names no drive or
+// server, starts at no root and has no ".." part.
+inline bool Stays_In_Folder(std::string_view name)
+{
+	if (name.find(':') != std::string_view::npos || name.starts_with('\\') || name.starts_with('/')) {
+		return(false);
+	}
+	while (!name.empty()) {
+		std::size_t const slash = name.find_first_of("\\/");
+		if (name.substr(0, slash) == "..") {
+			return(false);
+		}
+		name = slash == std::string_view::npos ? std::string_view() : name.substr(slash + 1);
+	}
+	return(true);
+}
+
+
 // Returns the position of the dot that starts a file name's extension, or npos when the name has none. A dot
 // before the last '/' or '\\' belongs to a directory, so it does not count.
 inline std::size_t Extension_Start(std::string_view name)

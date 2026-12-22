@@ -18,6 +18,7 @@
 #include <cstring>
 #include <map>
 #include <string>
+#include <vector>
 
 #include "crc.h"
 #include "dbgprint.h"
@@ -633,6 +634,18 @@ int main(void)
 		Read(keeping, "; top\n[#include]\n1=b.ini\n", true);
 		Check(Value_Is(keeping, "General", "FromB", "yes") && !keeping.Section_Present("#include"),
 			"a load that keeps comments reads includes as well");
+
+		std::vector<std::string> asked;
+		INIClass::Set_Include_Reader([&asked](char const * name, std::string & text) {
+			asked.push_back(name);
+			text = "[General]\nOutside=yes\n";
+			return(true);
+		});
+		INIClass outside;
+		Read(outside, "[#include]\n1=\\\\some.host\\share\\x.ini\n2=//some.host/share/x.ini\n3=C:\\x.ini\n4=..\\x.ini\n5=maps/../../x.ini\n6=\\x.ini\n7=C:x.ini\n");
+		Check(asked.empty() && !outside.Section_Present("General"), "a name that leads out of the game's folders is never opened");
+		Read(outside, "[#include]\n1=INI\\shared.ini\n2=a..b.ini\n");
+		Check(asked == std::vector<std::string>({"INI\\shared.ini", "a..b.ini"}), "a subfolder and dots inside a name are allowed");
 
 		INIClass::Set_Include_Reader(nullptr);
 	}
