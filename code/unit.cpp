@@ -7087,6 +7087,16 @@ void UnitClass::Read_INI(CCINIClass const & ini)
 		if (unit != NULL) {
 			int followerid = followers[index];
 			if (followerid >= 0 && followerid < len && source_units[followerid] != NULL) {
+				// The code that walks a train of vehicles needs it to end, so a link that would close a circle is left out.
+				UnitClass const * tail = source_units[followerid];
+				while (tail != NULL && tail != unit) {
+					tail = tail->FollowingMe;
+				}
+				if (tail == unit) {
+					MapParse::Begin_Line(INI_NAME, ini.Get_Entry(INI_NAME, index));
+					MapParse::Report("the vehicles follow each other in a circle, the follower is left out");
+					continue;
+				}
 				Set_Ref(unit, unit->FollowingMe, source_units[followerid]);
 				source_units[followerid]->IsFollowing = true;
 			} else {

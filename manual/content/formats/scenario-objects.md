@@ -73,4 +73,4 @@ A house number can name no house, because nobody holds the position or nobody pl
 
 The follower field comes after the on-bridge flag in a `[Units]` row. It holds the zero-based position, within `[Units]`, of the row whose vehicle follows this one, or `-1` for none. Positions count every row in section order, including rows that were skipped or could not be placed, so a rejected row does not shift the positions after it. The follower can be an earlier or a later row.
 
-No link is made when the position is negative, past the end of the section, or names a row whose vehicle was not created or could not be placed.
+No link is made when the position is negative, past the end of the section, or names a row whose vehicle was not created or could not be placed. A link that would make vehicles follow each other in a circle, or a vehicle follow itself, is left out as well, and the debug log names its row.
