@@ -30,14 +30,12 @@ ui text #chat
 ui set name
 ui wait 300
 ui disabled host
-ui set name Boris
+ui set name Natasha
 ui set password test
 ui wait 1500
 ui text #status
 ui disabled host
 ui press Back
-ui wait 1000
-ui press Multiplayer
 ui wait 1000
 ui press Online lobby
 ui wait 4000
