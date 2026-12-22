@@ -4590,6 +4590,10 @@ bool ScenarioClass::Read_Local_INI(CCINIClass const & ini)
 
 	for (index = 0; index < ARRAY_SIZE(LocalFlags); index++) {
 		LocalFlags[index].VariableName[0] = '\0';
+		// A mission may read what the one before it left; the machines of a match may have played different games before it.
+		if (Session.Type != GAME_NORMAL) {
+			LocalFlags[index].Value = false;
+		}
 	}
 
 	char const * const SECTION = "VariableNames";
