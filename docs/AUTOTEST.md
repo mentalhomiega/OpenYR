@@ -517,6 +517,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `inrange <TypeID>` | Logs whether each of the player's objects of that type has each other player object in primary weapon range. |
 | `interfacescale` | Logs the interface scale the game resolved, the frame it draws in and the zoom the view starts at. |
 | `movie <name>` | Plays that movie to its end, with its sound at the Movies option's level. |
+| `radarmovie <name> [hold]` | Plays that movie of the `[Movies]` list in the radar, as Play Ingame Movie does. With `hold` the game stands still while it plays, as Play Ingame Movie (pause game) does. In an unattended run a Bink movie in the radar counts game frames in place of the clock, 15 to a second. |
 | `msgedge` | Logs the rightmost pixel the message text would reach unclipped, the rightmost pixel a line may reach, and whether the text overruns it. |
 | `neutralstrike <TypeID> x y` | Makes the civilian house's objects of that type attack what stands on that cell. |
 | `reload` | Reads the rules, art and map overrides again, as the Reload rules command does. |

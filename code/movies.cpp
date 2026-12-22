@@ -286,6 +286,8 @@ void Movie_Destroy(VQHandle * handle)
 			delete handle->VQA;
 			handle->VQA = NULL;
 		}
+		delete handle->Bink;
+		handle->Bink = NULL;
 		handle->IsInitialized = false;
 	}
 }
@@ -375,6 +377,14 @@ bool Movie_Advance_Frame(VQHandle * handle, bool &finished)
 	if (CurrentVQ != NULL) {
 		return(false);
 	}
+	handle->IsStarted = true;
+	if (handle->Bink != NULL) {
+		bool const drawn = handle->Bink->Advance(finished);
+		if (drawn) {
+			Movie_Redraw_Ingame(handle);
+		}
+		return(drawn);
+	}
 	CurrentVQ = handle;
 	bool res = handle->VQA->Advance_Frame(finished);
 	CurrentVQ = NULL;
@@ -415,6 +425,9 @@ void Movie_Pause(VQHandle * handle)
 		if (handle->VQA != NULL) {
 			handle->VQA->Pause_VQA();
 		}
+		if (handle->Bink != NULL) {
+			handle->Bink->Pause();
+		}
 	}
 }
 
@@ -430,7 +443,16 @@ void Movie_Resume(VQHandle * handle)
 		if (handle->VQA != NULL) {
 			handle->VQA->Resume_VQA();
 		}
+		if (handle->Bink != NULL) {
+			handle->Bink->Resume();
+		}
 	}
+}
+
+
+bool Movie_Is_Paused(VQHandle const * handle)
+{
+	return(handle->Bink != NULL ? handle->Bink->Is_Paused() : handle->VQA->Is_Paused());
 }
 
 
@@ -447,7 +469,48 @@ void Movie_Queue_Ingame(VQHandle * handle)
 		handle->InitialRect.Y = Map.RadY + Map.RadOffY;
 		handle->StretchRect = handle->InitialRect;
 		IngameVQ.Add(handle);
+	} else if (handle != NULL && handle->Bink != NULL) {
+		IngameVQ.Add(handle);
 	}
+}
+
+
+/// <summary>
+/// Opens a Bink movie for the radar window.
+/// </summary>
+/// <returns>The handle for Movie_Queue_Ingame, or NULL when the movie cannot be played.</returns>
+VQHandle * Movie_Create_Ingame_Bink(char const * name)
+{
+	std::unique_ptr<BinkIngameMovieClass> bink = std::make_unique<BinkIngameMovieClass>();
+	if (!bink->Open(name)) {
+		return(NULL);
+	}
+	VQHandle * handle = new VQHandle;
+	handle->Bink = bink.release();
+	handle->DrawSurface = SidebarSurface;
+	handle->IsInitialized = true;
+	return(handle);
+}
+
+
+/// <summary>
+/// Draws the current picture of a radar movie again, over a housing that has just been drawn. A VQA movie
+/// draws itself with its next frame, so nothing is drawn for one.
+/// </summary>
+void Movie_Redraw_Ingame(VQHandle const * handle)
+{
+	if (handle != NULL && handle->Bink != NULL) {
+		handle->Bink->Draw(*SidebarSurface, Map.Movie_Area(handle->Bink->Width(), handle->Bink->Height()));
+	}
+}
+
+
+/// <summary>
+/// Whether the radar plays a movie that asked for the game to stand still. Play Ingame Movie (pause game) does.
+/// </summary>
+bool Ingame_Movie_Holds_Game(void)
+{
+	return(IngameVQ.Count() > 0 && IngameVQ[0]->HoldsGame && IngameVQ[0]->IsStarted && Map.Is_Playing_Movie());
 }
 
 
@@ -474,6 +537,7 @@ void Movie_Update_Visible_Surface(void)
 /// </summary>
 VQHandle::VQHandle(void) :
 	VQA(NULL),
+	Bink(NULL),
 	field_4(-1),
 	DrawSurface(NULL),
 	PlayMode(0),
@@ -485,7 +549,9 @@ VQHandle::VQHandle(void) :
 	InitialRect(0,0,0,0),
 	StretchRect(0,0,0,0),
 	field_44(false),
-	IsInitialized(false)
+	IsInitialized(false),
+	HoldsGame(false),
+	IsStarted(false)
 {
 }
 
@@ -502,4 +568,5 @@ VQHandle::~VQHandle(void)
 			delete VQA;
 		}
 	}
+	delete Bink;
 }

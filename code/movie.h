@@ -28,7 +28,7 @@ int Movies_Yuri_Count(void);
 
 void Play_Movie(char const * name, ThemeType theme=THEME_NONE, bool clrscrn_after=true, bool stretch=true, bool clrscrn_before=true);
 void Play_Movie(VQType vq, ThemeType theme=THEME_NONE, bool clrscrn=true, bool stretch=true);
-void Play_Ingame_Movie(VQType vq);
+void Play_Ingame_Movie(VQType vq, bool hold_game=false);
 void Pause_Ingame_Movie(bool pause);
 void Stop_Ingame_Movie(void);
 bool Has_Ingame_Movies(void);

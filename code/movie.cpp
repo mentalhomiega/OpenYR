@@ -84,6 +84,34 @@ static std::string Movie_File_Name(VQType vq)
 }
 
 
+static bool Is_Bink_Name(std::string const & name)
+{
+	return(Ends_With_No_Case(name, ".BIK"));
+}
+
+
+/// <summary>
+/// The file that plays when a movie is asked for by name. Yuri's Revenge ships its movies as Bink files, so a .VQA
+/// name with no such file gives the .BIK of the same name. A .BIK name is not looked for.
+/// </summary>
+/// <returns>The file's name, or an empty text when there is no such movie.</returns>
+static std::string Movie_File_To_Play(char const * name)
+{
+	std::string file(name);
+	if (Is_Bink_Name(file) || CCFileClass(name).Is_Available()) {
+		return(file);
+	}
+	std::size_t const dot = Extension_Start(file);
+	if (dot != std::string::npos) {
+		file.replace(dot, std::string::npos, ".BIK");
+		if (CCFileClass(file.c_str()).Is_Available()) {
+			return(file);
+		}
+	}
+	return(std::string());
+}
+
+
 /***********************************************************************************************
  * Play_Movie -- Plays a VQ movie.                                                             *
  *                                                                                             *
@@ -116,22 +144,14 @@ void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool str
 	// Opened ahead of the file test so the other machines count this movie even if it is missing here.
 	MovieSkip::Playback playback(name);
 
-	// Yuri's Revenge ships its movies as Bink files. A .VQA name with no such file plays the .BIK of the same name.
-	std::string bink_name(name);
-	std::size_t const dot = Extension_Start(bink_name);
-	bool const is_bink = dot != std::string::npos && _stricmp(bink_name.c_str() + dot, ".BIK") == 0;
-	if (!is_bink && !CCFileClass(name).Is_Available() && dot != std::string::npos) {
-		bink_name.replace(dot, std::string::npos, ".BIK");
-		if (!CCFileClass(bink_name.c_str()).Is_Available()) {
-			return;
-		}
-	} else if (!is_bink) {
-		bink_name.clear();
+	std::string const file = Movie_File_To_Play(name);
+	if (file.empty()) {
+		return;
 	}
-	if (is_bink || !bink_name.empty()) {
+	if (Is_Bink_Name(file)) {
 		Keyboard->Clear();
 		Pause_Speech();
-		Bink_Play(is_bink ? name : bink_name.c_str());
+		Bink_Play(file.c_str());
 		Resume_Speech();
 		if (clrscrn_after) {
 			HiddenSurface->Fill(0);
@@ -139,10 +159,6 @@ void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool str
 		}
 		Map.Flag_To_Redraw(GS_REDRAW_ALL);
 		Keyboard->Clear();
-		return;
-	}
-
-	if (!CCFileClass(name).Is_Available()) {
 		return;
 	}
 
@@ -253,18 +269,27 @@ void Play_Movie(VQType vq, ThemeType theme, bool clrscrn, bool stretch)
 /// <summary>
 /// Plays a movie on the sidebar.
 /// This routine queues the movie up to play within the sidebar surface while the game
-/// carries on around it. A missing movie is quietly ignored, and so is a game outside a
-/// campaign unless the launch file asked for movies.
+/// carries on around it. A missing movie leaves a line in the log. A game outside a
+/// campaign ignores the call unless the launch file asked for movies.
 /// </summary>
-/// <param name="name">The name of the movie file, including the ".VQA" extension.</param>
-void Play_Ingame_Movie(const char * name)
+/// <param name="name">The name of the movie file, including the ".VQA" extension. A name with no such
+/// file plays the Bink movie of the same name.</param>
+/// <param name="hold_game">Does a campaign or skirmish game stand still while the movie plays?</param>
+static void Play_Ingame_Movie(char const * name, bool hold_game)
 {
-	bool notavailable = CCFileClass(name).Is_Available() == false;
-	if (!notavailable && (Session.Type == GAME_NORMAL || Session.PlayMovies)) {
-		VQHandle * vqa = Movie_Create(name, SidebarSurface, Rect(0,0,0,0), SidebarSurface->Get_Rect(), 255, false);
-		if (vqa != NULL) {
-			Movie_Queue_Ingame(vqa);
-		}
+	if (Session.Type != GAME_NORMAL && !Session.PlayMovies) {
+		return;
+	}
+	std::string const file = Movie_File_To_Play(name);
+	if (file.empty()) {
+		DebugString("Radar movie %s: there is no such file\n", name);
+		return;
+	}
+	VQHandle * movie = Is_Bink_Name(file) ? Movie_Create_Ingame_Bink(file.c_str())
+		: Movie_Create(file.c_str(), SidebarSurface, Rect(0,0,0,0), SidebarSurface->Get_Rect(), 255, false);
+	if (movie != NULL) {
+		movie->HoldsGame = hold_game;
+		Movie_Queue_Ingame(movie);
 	}
 }
 
@@ -274,10 +299,11 @@ void Play_Ingame_Movie(const char * name)
 /// This routine is the convenient form that takes a movie identifier rather than a filename.
 /// A movie identifier of VQ_NONE is quietly ignored.
 /// </summary>
-void Play_Ingame_Movie(VQType vq)
+/// <param name="hold_game">Does a campaign or skirmish game stand still while the movie plays?</param>
+void Play_Ingame_Movie(VQType vq, bool hold_game)
 {
 	if (vq != VQ_NONE && Movie_Index_Known(vq)) {
-		Play_Ingame_Movie(Movie_File_Name(vq).c_str());
+		Play_Ingame_Movie(Movie_File_Name(vq).c_str(), hold_game);
 	}
 }
 
@@ -298,6 +324,7 @@ void Stop_Ingame_Movie(void)
 	}
 
 	IngameVQ.Clear();
+	Map.End_Movies();
 }
 
 

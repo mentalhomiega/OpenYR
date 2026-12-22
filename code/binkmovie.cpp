@@ -18,6 +18,7 @@
 #include "audio/audioengine.h"
 #include "audio/audiomovieclock.h"
 #include "audio/audiostream.h"
+#include "autotest.h"
 #include "bink/binkaudio.h"
 #include "bink/binkfile.h"
 #include "bink/binkrgb.h"
@@ -33,6 +34,8 @@
 #include "monotonic.h"
 #include "movies.h"
 #include "movieskip.h"
+#include "radar.h"
+#include "scenario.h"
 #include "sdl/sdlwindow.h"
 #include "surface.h"
 #include "ui/uiscript.h"
@@ -408,4 +411,152 @@ bool Bink_Play(char const * name)
 	Show_Mouse();
 	Keyboard->Clear();
 	return(true);
+}
+
+
+struct BinkIngameMovieClass::StateType
+{
+	std::string Name;
+	BinkFileClass File;
+	BinkVideoDecoderClass Video;
+	MovieSoundClass Sound;
+	std::unique_ptr<DSurface> Picture;
+	int Frame = 0;
+	bool Started = false;
+	bool Paused = false;
+
+	// The movie's time in a scripted test, which follows the game's frames.
+	std::int64_t TestTime = 0;
+	std::int64_t TestClock = 0;
+
+	std::int64_t Now(void);
+};
+
+
+// A scripted test runs faster than the clock, so its movies count game frames, and one frame of the movie for
+// each draw while the movie holds the game.
+std::int64_t BinkIngameMovieClass::StateType::Now(void)
+{
+	if (!AutoTest_Active()) {
+		return(Sound.Now());
+	}
+	std::int64_t const clock = RadarClockClass().Milliseconds();
+	if (Game_Hold_Is_On()) {
+		TestTime = std::max(TestTime, Frame_Time(File, Frame));
+	} else {
+		TestTime += clock - TestClock;
+	}
+	TestClock = clock;
+	return(TestTime);
+}
+
+
+BinkIngameMovieClass::BinkIngameMovieClass(void) = default;
+BinkIngameMovieClass::~BinkIngameMovieClass(void) = default;
+
+
+bool BinkIngameMovieClass::Open(char const * name)
+{
+	State.reset();
+	std::vector<unsigned char> data;
+	if (!Load_Movie_Data(name, data)) {
+		return(false);
+	}
+	std::unique_ptr<StateType> state = std::make_unique<StateType>();
+	state->Name = name;
+	if (!state->File.Open(std::move(data)) || !state->Video.Open(state->File)) {
+		DebugString("BINK %s: not a movie we can play (%s)\n", name, state->File.Error().c_str());
+		return(false);
+	}
+	State = std::move(state);
+	return(true);
+}
+
+
+bool BinkIngameMovieClass::Advance(bool & finished)
+{
+	finished = State == nullptr;
+	if (finished || State->Paused) {
+		return(false);
+	}
+
+	StateType & movie = *State;
+	int const frames = movie.File.Frame_Count();
+	if (!movie.Started) {
+		movie.Started = true;
+		movie.TestClock = RadarClockClass().Milliseconds();
+		movie.Picture = std::make_unique<DSurface>(movie.File.Width(), movie.File.Height());
+		DebugString("BINK %s: plays in the radar from game frame %d, %dx%d, %d frames\n", movie.Name.c_str(), ::Frame, movie.File.Width(), movie.File.Height(), frames);
+		movie.Sound.Start(movie.File, movie.Name.c_str());
+	}
+
+	std::int64_t const now = movie.Now();
+	bool decoded = false;
+	while (movie.Frame < frames && now >= Frame_Time(movie.File, movie.Frame)) {
+		if (!movie.Video.Decode_Next_Frame()) {
+			DebugString("BINK frame %d could not be decoded\n", movie.Frame);
+		}
+		movie.Frame++;
+		decoded = true;
+	}
+	if (decoded) {
+		SurfaceLock const lock(*movie.Picture);
+		if (lock.Is_Valid()) {
+			Bink_Copy_Picture(movie.Video, movie.File.Width(), movie.File.Height(), lock.As<void>(), movie.Picture->Stride(), Pixel_Format(*movie.Picture));
+		}
+	}
+
+	finished = movie.Frame >= frames && now >= Frame_Time(movie.File, frames);
+	if (finished) {
+		DebugString("BINK %s: ended in the radar at game frame %d after %d frames, picture hash %08x\n", movie.Name.c_str(), ::Frame, frames, Picture_Hash(movie.File, movie.Video));
+	}
+	return(decoded);
+}
+
+
+void BinkIngameMovieClass::Draw(Surface & surface, Rect const & area) const
+{
+	if (State != nullptr && State->Picture != nullptr && State->Frame > 0) {
+		surface.Blit_From(area, *State->Picture, State->Picture->Get_Rect());
+	}
+}
+
+
+void BinkIngameMovieClass::Pause(void)
+{
+	if (State != nullptr) {
+		State->Paused = true;
+		if (State->Started) {
+			State->Sound.Pause();
+		}
+	}
+}
+
+
+void BinkIngameMovieClass::Resume(void)
+{
+	if (State != nullptr) {
+		State->Paused = false;
+		if (State->Started) {
+			State->Sound.Resume();
+		}
+	}
+}
+
+
+bool BinkIngameMovieClass::Is_Paused(void) const
+{
+	return(State != nullptr && State->Paused);
+}
+
+
+int BinkIngameMovieClass::Width(void) const
+{
+	return(State != nullptr ? State->File.Width() : 0);
+}
+
+
+int BinkIngameMovieClass::Height(void) const
+{
+	return(State != nullptr ? State->File.Height() : 0);
 }

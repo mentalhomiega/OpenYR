@@ -13,6 +13,7 @@
 
 #include "theme.hh"
 
+class BinkIngameMovieClass;
 class VQAClass;
 class Surface;
 struct VQHandle;
@@ -29,7 +30,11 @@ bool Movie_Is_Playing(void);
 bool Keep_Movies_Playing_In_Background(void);
 void Movie_Pause(VQHandle * handle);
 void Movie_Resume(VQHandle * handle);
+bool Movie_Is_Paused(VQHandle const * handle);
 void Movie_Queue_Ingame(VQHandle * handle);
+void Movie_Redraw_Ingame(VQHandle const * handle);
+VQHandle * Movie_Create_Ingame_Bink(char const * name);
+bool Ingame_Movie_Holds_Game(void);
 void Movie_Update_Visible_Surface(void);
 
 
@@ -43,6 +48,11 @@ struct VQHandle
 	 * has been filled in, and NULL again once the movie has been destroyed.
 	 */
 	VQAClass *VQA;
+
+	/*
+	 * The Bink movie of a radar movie that is one. A handle has either this or a VQA.
+	 */
+	BinkIngameMovieClass * Bink;
 
 	/// Unused
 	int field_4;
@@ -97,6 +107,13 @@ struct VQHandle
 	 * true. Destroying the movie clears it and leaves the handle an empty shell.
 	 */
 	bool IsInitialized;
+
+	/*
+	 * A radar movie that holds a campaign or skirmish game still while it plays, and whether
+	 * the radar has begun to play it.
+	 */
+	bool HoldsGame;
+	bool IsStarted;
 
 };
 

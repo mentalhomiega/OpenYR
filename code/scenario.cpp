@@ -142,6 +142,7 @@
 #include "modlobby.h"
 #include "mouse.h"
 #include "movie.h"
+#include "movies.h"
 #include "movieskip.h"
 #include "mpmode.h"
 #include "mpu.h"
@@ -636,7 +637,9 @@ void Resume_Scenario(void)
 }
 
 
+// The game is held while the timed hold runs or a radar movie that holds the game plays.
 static unsigned int HoldEnd = 0;
+static bool IsTimedHold = false;
 static bool IsHeld = false;
 
 
@@ -653,6 +656,7 @@ bool Pause_Game_For(int seconds)
 		return(false);
 	}
 	HoldEnd = timeGetTime() + (unsigned int)seconds * 1000;
+	IsTimedHold = true;
 	if (!IsHeld) {
 		IsHeld = true;
 		Pause_Scenario();
@@ -662,20 +666,38 @@ bool Pause_Game_For(int seconds)
 
 
 /// <summary>
-/// Is the game frozen by Pause_Game_For? The hold is lifted here once its time is up.
+/// Is the game frozen by Pause_Game_For or by a radar movie that holds it? A hold begins here for a movie, and
+/// both kinds are lifted here once they are over.
 /// </summary>
 bool Is_Game_Held(void)
 {
-	if (!IsHeld) {
-		return(false);
+	if (IsTimedHold && (int)(timeGetTime() - HoldEnd) >= 0) {
+		IsTimedHold = false;
+		Pause_Ingame_Movie(false);
 	}
-	if ((int)(timeGetTime() - HoldEnd) >= 0) {
+
+	bool const solo = Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH;
+	bool const hold = IsTimedHold || (solo && Ingame_Movie_Holds_Game());
+	if (hold && !IsHeld) {
+		IsHeld = true;
+		Pause_Scenario();
+		// The movie is what the game waits for, so it goes on.
+		Pause_Ingame_Movie(false);
+	} else if (!hold && IsHeld) {
 		IsHeld = false;
 		Resume_Scenario();
 		Keyboard->Clear();
-		return(false);
 	}
-	return(true);
+	return(IsHeld);
+}
+
+
+/// <summary>
+/// Whether the game is held, as Is_Game_Held last found it.
+/// </summary>
+bool Game_Hold_Is_On(void)
+{
+	return(IsHeld);
 }
 
 
@@ -1312,6 +1334,7 @@ void Clear_Scenario(void)
 	Path_Ahead_Clear();
 	RenderScene_Reset();
 	Stop_All_Sound_Effects();
+	Stop_Ingame_Movie();
 	Reset_Speech();
 	Sync_Recorder_Disarm();
 	AutoTest_Scenario_Cleared();

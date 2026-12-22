@@ -10527,6 +10527,17 @@ static void Movie_Step(StepType const & step)
 }
 
 
+// radarmovie <name> [hold]: plays that listed movie in the radar, as a mission's trigger does; with hold the game stands still for it.
+static void Radarmovie_Step(StepType const & step)
+{
+	std::string const name = step.Words.size() > 2 ? step.Words[2] : "";
+	bool const hold = step.Words.size() > 3 && step.Words[3] == "hold";
+	VQType const movie = VQ_From_Name(name.c_str());
+	DebugString("AUTOTEST radarmovie %s: %s\n", name.c_str(), movie == VQ_NONE ? "not listed" : "asked for");
+	Play_Ingame_Movie(movie, hold);
+}
+
+
 // ranking: the scenario's par times (easy, normal, hard, in seconds), its four rank labels and the elapsed mission time.
 static void Ranking_Step(StepType const &)
 {
@@ -12451,6 +12462,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"playsound", Playsound_Step},
 		{"music", Music_Step},
 		{"movie", Movie_Step},
+		{"radarmovie", Radarmovie_Step},
 		{"ranking", Ranking_Step},
 		{"skipscore", Skipscore_Step},
 		{"lansession", Lansession_Step},

@@ -144,7 +144,7 @@ enum TActionType {
 	TACTION_SET_TAB,						/// Switch the sidebar tab.
 	TACTION_FLASH_CAMEO,					/// Flash the cameo of an object type.
 	TACTION_STOP_SOUNDS_AT,					/// Stop the sounds started at a waypoint.
-	TACTION_PLAY_INGAME_MOVIE_PAUSED,		/// Play movie ingame; the stock game runs it like PLAY_INGAME_MOVIE.
+	TACTION_PLAY_INGAME_MOVIE_PAUSED,		/// Play movie ingame and hold the game still while it plays.
 	TACTION_CLEAR_SMUDGES,					/// Remove every smudge from the map.
 	TACTION_DESTROY_ALL,					/// Destroy everything a house owns.
 	TACTION_DESTROY_ALL_BUILDINGS,			/// Destroy every building a house owns.

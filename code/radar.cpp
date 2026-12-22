@@ -125,14 +125,35 @@ void const * RadarClass::RadarAnim  = NULL;
 ConvertClass * RadarClass::RadarAnimDrawer = NULL;
 void const * RadarClass::TopShape  = NULL;
 
-// True while the radar's movies hold the announcer paused.
-static bool MoviePausesSpeech = false;
+// True while the radar's movies hold the announcer paused and the other sound at half level.
+static bool MovieHoldsSound = false;
 
-static void Release_Movie_Speech(void)
+
+static void Duck_For_Movie(float level)
 {
-	if (MoviePausesSpeech) {
-		MoviePausesSpeech = false;
+	int const FADE_MS = 250;
+	for (AudioGroupType const group : {AUDIO_GROUP_SFX, AUDIO_GROUP_SPEECH, AUDIO_GROUP_MUSIC, AUDIO_GROUP_UNIT_VOICE}) {
+		AudioEngine.Set_Duck(group, level, FADE_MS);
+	}
+}
+
+
+static void Hold_Sound_For_Movie(void)
+{
+	if (!MovieHoldsSound) {
+		MovieHoldsSound = true;
+		Pause_Speech();
+		Duck_For_Movie(0.5f);
+	}
+}
+
+
+static void Release_Movie_Sound(void)
+{
+	if (MovieHoldsSound) {
+		MovieHoldsSound = false;
 		Resume_Speech();
+		Duck_For_Movie(1.0f);
 	}
 }
 
@@ -2095,11 +2116,7 @@ void RadarClass::Post_Load_Radar_Fixup(void)
 		}
 	}
 	RadarEventClass::Refit_All(1.0f);
-	if (RadarMode == RMODE_MOVIE) {
-		Release_Movie_Speech();
-		RadarState = RSTATE_MOVIE_DONE;
-		Radar_Activate(SuspendedRadarMode);
-	}
+	End_Movies();
 }
 
 
@@ -2927,76 +2944,90 @@ void RadarClass::Render_Radar(void)
 
 /// <summary>
 /// Handles the movie playing in the radar pane.
-/// This routine ducks the game volume for the duration, advances the current in-game VQA by
-/// one frame, and moves on to the next queued movie. Once the queue drains, the volume is
+/// This routine ducks the game volume for the duration, advances the current movie to the
+/// frame due now, and moves on to the next queued movie. Once the queue drains, the volume is
 /// restored and the radar is handed back to whatever mode the movie interrupted.
 /// </summary>
 /// <remarks>Call this routine once per frame for as long as the radar is in movie
 /// mode.</remarks>
 void RadarClass::Play_Movie(void)
 {
-	static bool needs_volume_adjustment = true;
+	VQHandle * handle = IngameVQ.Count() > 0 ? IngameVQ[0] : NULL;
 
-	VQHandle * handle = NULL;
-
-	if (needs_volume_adjustment == true && !Is_Speaking()) {
+	if (!MovieHoldsSound && !Is_Speaking()) {
 		// As gamemd does when its radar movie starts (0x657922), the announcer may queue lines again but starts none
 		// until the movies end.
 		Unblock_Speech();
-		if (!MoviePausesSpeech) {
-			Pause_Speech();
-			MoviePausesSpeech = true;
-		}
-		AudioEngine.Set_Duck(AUDIO_GROUP_SFX, 0.5f, 250);
-		AudioEngine.Set_Duck(AUDIO_GROUP_SPEECH, 0.5f, 250);
-		AudioEngine.Set_Duck(AUDIO_GROUP_MUSIC, 0.5f, 250);
-		AudioEngine.Set_Duck(AUDIO_GROUP_UNIT_VOICE, 0.5f, 250);
-		needs_volume_adjustment = false;
+		Hold_Sound_For_Movie();
 	}
 
 	if (FullRedraw == true) {
 		Draw_Open_Housing();
 		LastDrawRect = Rect(RadX, RadY, RadWidth, RadHeight);
+		Movie_Redraw_Ingame(handle);
 		DebugString("Radar: Movie full redrawn\n");
 	}
 
-	if (!needs_volume_adjustment && IngameVQ.Count() > 0) {
-		handle = IngameVQ[0];
-		if (handle != NULL && handle->IsInitialized == true) {
-			if (!handle->VQA->Is_Paused()) {
-				if (Movie_Advance_Frame(handle, needs_volume_adjustment) == true) {
+	bool finished = false;
+	if (MovieHoldsSound && handle != NULL) {
+		if (handle->IsInitialized == true) {
+			if (!Movie_Is_Paused(handle)) {
+				if (Movie_Advance_Frame(handle, finished) == true) {
 					LastDrawRect = Rect(RadX, RadY, RadWidth, RadHeight);
 				}
 			} else {
 				DebugString("Radar: Movie paused\n");
 			}
 		} else {
-			needs_volume_adjustment = true;
+			finished = true;
 		}
 	}
 
-	if (handle && needs_volume_adjustment == true) {
+	if (finished) {
 		Movie_Destroy(handle);
 		IngameVQ.Delete(handle);
 		delete handle;
 
 		if (IngameVQ.Count() == 0) {
 			DebugString("Radar: Movie done.\n");
-			Release_Movie_Speech();
-			AudioEngine.Set_Duck(AUDIO_GROUP_SFX, 1.0f, 250);
-			AudioEngine.Set_Duck(AUDIO_GROUP_SPEECH, 1.0f, 250);
-			AudioEngine.Set_Duck(AUDIO_GROUP_MUSIC, 1.0f, 250);
-			AudioEngine.Set_Duck(AUDIO_GROUP_UNIT_VOICE, 1.0f, 250);
-			RadarState = RSTATE_MOVIE_DONE;
-			Radar_Activate(SuspendedRadarMode);
+			End_Movies();
 		} else {
 			DebugString("Radar: Next movie.\n");
 			RadarState = RSTATE_NEXT_MOVIE;
 			RadarAnimFrame = 25;
-			needs_volume_adjustment = false;
 		}
 	}
 	IsToRedraw = false;
+}
+
+
+/// <summary>
+/// Gives the radar back to what it showed before its movies, and the sound its level and its announcer. A radar
+/// that shows no movie is left alone.
+/// </summary>
+void RadarClass::End_Movies(void)
+{
+	Release_Movie_Sound();
+	if (RadarMode == RMODE_MOVIE) {
+		RadarState = RSTATE_MOVIE_DONE;
+		Radar_Activate(SuspendedRadarMode);
+	}
+}
+
+
+/// <summary>
+/// Where on the sidebar surface a radar movie of a size is drawn. The classic housing shows it at its own size, at
+/// the place gamemd gives it (0x5bf3d0); the modern panel's box, which has the map's shape, shows it as large as fits.
+/// </summary>
+Rect RadarClass::Movie_Area(int width, int height) const
+{
+	if (!Modern_Interface()) {
+		return(Rect(RadX + RadOffX - 3, RadY + RadOffY - 1, width, height));
+	}
+	double const scale = std::min((double)RadIWidth / std::max(width, 1), (double)RadIHeight / std::max(height, 1));
+	int const shown_width = (int)(width * scale);
+	int const shown_height = (int)(height * scale);
+	return(Rect(RadX + RadOffX + (RadIWidth - shown_width) / 2, RadY + RadOffY + (RadIHeight - shown_height) / 2, shown_width, shown_height));
 }
 
 

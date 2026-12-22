@@ -705,6 +705,7 @@ void Unlock_Scenario_Input(void);
 void Pause_Scenario(void);
 void Resume_Scenario(void);
 bool Pause_Game_For(int seconds);
+bool Game_Hold_Is_On(void);
 bool Is_Game_Held(void);
 
 int Adjust_To_CPU_Timing(int time);

@@ -29,7 +29,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"cratesounds", "pickable", "helptext", "cellpixel", "previewcell", "radarcell", "overlayradarcolors",
 	"dirtyarea", "hoverat", "pips", "pickat", "schemes", "lobbycolors", "detaillog", "cameos", "queuestate",
 	"prereqs", "selected", "fullname", "combatfirst", "record", "fps", "sounds", "firelog", "logicailog", "audiocapture",
-	"audiodump", "volume", "soundmix", "duckeffects", "playsound", "music", "movie", "ranking", "skipscore",
+	"audiodump", "volume", "soundmix", "duckeffects", "playsound", "music", "movie", "radarmovie", "ranking", "skipscore",
 	"zoomlevel", "gpumemory", "devicelost", "devicestate", "minimised", "texturecheck", "mapbuffers",
 	"spareplanes", "zoom", "interfacescale", "wheel", "viewstate", "shellmaps", "options", "windowshot",
 	"blendshot", "blendprobe", "drawnpath", "windowcompare", "windowdark", "windowred", "laserpin", "glideclock",

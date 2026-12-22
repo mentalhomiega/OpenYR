@@ -252,7 +252,7 @@ static const struct {
 	{"Set Tab to...", "Switches the sidebar to the specified tab."},
 	{"Flash Cameo...", "Flashes the cameo of the specified object type for a number of frames."},
 	{"Stop Sounds At...", "Stops the sounds started at the specified waypoint."},
-	{"Play Ingame Movie (pause game)...", "Displays the specified movie ingame. The stock game runs this like Play Ingame Movie."},
+	{"Play Ingame Movie (pause game)...", "Displays the specified movie ingame. The game stands still while it plays."},
 	{"Clear all smudges", "Removes every smudge from the map."},
 	{"Destroy all of...", "Kills everything the specified house owns."},
 	{"Destroy all Buildings of...", "Kills every building the specified house owns."},
@@ -917,7 +917,7 @@ bool TActionClass::operator() (HouseClass * house, ObjectClass * object, Trigger
 		INVOKE(CLEAR_DEFENSIVE_TARGET_CELL);
 
 		/*
-		**	Yuri's Revenge runs this one just like the other in-game movie.
+		**	The same movie, but the game stands still while it plays (gamemd 0x6df90e).
 		*/
 		case TACTION_PLAY_INGAME_MOVIE_PAUSED:
 			success = TAction_PLAY_INGAME_MOVIE(house, object, trig, cell);
@@ -1756,11 +1756,12 @@ bool TActionClass::TAction_PLAY_MOVIE(HouseClass * , ObjectClass * , TriggerClas
 /// <summary>
 /// Plays a movie without leaving the battlefield.
 /// This routine is used for the small in-game transmissions, which play over the
-/// mission rather than interrupting it the way PLAY_MOVIE does.
+/// mission rather than interrupting it the way PLAY_MOVIE does. The paused form holds a solo
+/// game still while the movie plays.
 /// </summary>
 bool TActionClass::TAction_PLAY_INGAME_MOVIE(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	Play_Ingame_Movie(Trigger_Movie(Data.Movie));
+	Play_Ingame_Movie(Trigger_Movie(Data.Movie), Action == TACTION_PLAY_INGAME_MOVIE_PAUSED);
 	return(true);
 }
 
