@@ -9321,8 +9321,11 @@ void TechnoClass::Do_Shimmer(void)
  *=============================================================================================*/
 VisualType TechnoClass::Visual_Character(bool raw, HouseClass const * house) const
 {
-	if (TClass->IsInvisible && Is_Owned_By_View()) return(VISUAL_NORMAL);
-	if (TClass->IsInvisible && !Is_Owned_By_View() && !Debug_Map) return(VISUAL_HIDDEN);
+	// A raw answer is part of the match, so it depends on the house asked about and never on who sits at this machine.
+	if (TClass->IsInvisible && (!raw || house != NULL)) {
+		if (raw ? House == house : Is_Owned_By_View()) return(VISUAL_NORMAL);
+		if (!Debug_Map) return(VISUAL_HIDDEN);
+	}
 
 	/*
 	**	When uncloaked or in map editor mode, always draw the object normally.

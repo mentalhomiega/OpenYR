@@ -1,0 +1,8 @@
+; An Invisible=yes target, side A, for scripts/run_netsync.ps1, with side B running invisible-target-side-b.txt.
+; Both copies put a Grizzly Tank of side A, which the mod makes invisible to everyone but its owner, near a Rhino Tank of side B, and side B
+; orders the Rhino to attack it. Whether the Rhino may fire must have one answer on both copies: it may not. Before the fix side A's copy
+; let it fire, since the tank is visible on that screen, and the match went out of sync. Expected: IN SYNC, and the same "where" lines in both logs.
+; Run: scripts/run_netsync.ps1 -Build agent139 -Map XMP29U2.MAP -AI 0 -Mods <path to tests/autotest/sync-rules> -ScriptA src-agent139/tests/netsync/invisible-target-side-a.txt -ScriptB src-agent139/tests/netsync/invisible-target-side-b.txt -Seconds 40
+50 houseunit MTNK@Spawn1 52 88
+50 houseunit HTNK@Spawn2 52 84
+400 where MTNK

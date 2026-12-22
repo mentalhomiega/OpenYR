@@ -1,0 +1,5 @@
+; Side B of the invisible target; see invisible-target-side-a.txt.
+50 houseunit MTNK@Spawn1 52 88
+50 houseunit HTNK@Spawn2 52 84
+100 strike HTNK 52 88
+400 where MTNK
