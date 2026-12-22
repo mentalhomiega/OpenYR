@@ -1,0 +1,30 @@
+; Mental Omega Foehn 5: Vanishing Point [FPOINT]: the player picks where the main army lands by clicking a marker, and wins.
+; The markers are vehicles with an empty picture at 143,326 (left) and 149,91 (right). One real left click on the right one
+; chooses that side; the main army then lands and the second half of the mission begins.
+; Forced: 1500 frames after that the buildings of the PsiCorps houses are killed. Everything before runs by itself.
+; Expected: trigger 01000256 (Choose Right) springs on the click near frame 6141, 01000313 (FIGHT!) near 6411, 01001292 (Complete)
+; near 7963, and "AUTOTEST game over frame N: won" with N near 10424.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent135 -Script src-agent135/tests/autotest/mo-fpoint-marker-win.txt -Mods MentalOmega -Map FPOINT.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Filter "sprung 0100(0256|0313|1292)|AUTOTEST game over|Exception|AUTOTEST quit"
+1 triggerlog 1
+2 detaillog 0
+100 waittrigger 01000098 9000
+120 view 149 91
+130 windowcell move 149 91
+132 windowcell click 149 91
+140 waittrigger 01000256 200
+150 waittrigger 01000313 600
+1650 counts Guild3
+1700 killhouse #6 1
+1700 killhouse #14 1
+1700 killhouse #15 1
+1700 killhouse #16 1
+1700 killhouse #17 1
+1700 killhouse #18 1
+1700 killhouse #19 1
+1700 killhouse #20 1
+1700 killhouse #21 1
+1700 killhouse #22 1
+1700 killhouse #23 1
+1710 waittrigger 01001292 600
+1720 waittrigger 01001777 2500
+2200 quit
