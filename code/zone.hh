@@ -16,9 +16,9 @@
 #include "coord.h"
 #include "vector.h"
 
-#include <map>
 #include <set>
 #include <utility>
+#include <vector>
 
 #include "passblty.hh"
 
@@ -282,6 +282,16 @@ using ZonePair = std::pair<int, int>;
 using ZonePairSet = std::set<ZonePair>;
 
 /*
- * The subzone links a rebuild has staged, each mapped to whether it crosses a fill block.
+ * The subzone links a rebuild has staged, in the order it found them. The same pair can be staged many times.
  */
-using SubzoneLinkStaging = std::map<ZonePair, bool>;
+struct StagedSubzoneLink
+{
+	ZonePair Link;
+
+	/*
+	 * Whether the link crosses a fill block.
+	 */
+	bool IsCrossBlock;
+};
+
+using SubzoneLinkStaging = std::vector<StagedSubzoneLink>;

@@ -3100,7 +3100,7 @@ ObjectClass * MapClass::Close_Object(Coord const & coord) const
 /// </summary>
 static void Stage_Subzone_Link(SubzoneLinkStaging & staging, int subzone1, int subzone2, bool crossblock)
 {
-	staging.try_emplace(ZonePair(subzone1, subzone2), crossblock);
+	staging.push_back({ZonePair(subzone1, subzone2), crossblock});
 }
 
 
@@ -10214,7 +10214,17 @@ void MapClass::Register_Staged_Subzone_Connections(int subzone)
 	Search.Invalidate_Hierarchical_Cache();
 	DynamicVectorClass<SubzoneTrackingStruct> & track = SubzoneTracking[subzone];
 
-	for (auto const & [link, crossblock] : SubzoneConnectionStaging[subzone]) {
+	// The stable sort keeps the first staging of a pair in front of its repeats, which are skipped.
+	SubzoneLinkStaging & staging = SubzoneConnectionStaging[subzone];
+	std::stable_sort(staging.begin(), staging.end(), [](StagedSubzoneLink const & left, StagedSubzoneLink const & right) {return(left.Link < right.Link);});
+	ZonePair previous(-1, -1);
+
+	for (auto const & [link, crossblock] : staging) {
+		if (link == previous) {
+			continue;
+		}
+		previous = link;
+
 		SubzoneConnectionStruct conn;
 		conn.SubzoneID = link.first;
 		conn.IsCrossBlock = crossblock;
