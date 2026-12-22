@@ -1,0 +1,9 @@
+; The three sound actions (19 Play Sound, 98 Play Sound Random and 99 Play Sound At) and the speech action (21) with a number below -1. The
+; game looked in front of the sound list and crashed.
+; Expected: the script reaches its end with no Exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/sound-number-below-list.txt -Seconds 90 -Uncapped -StopAfterSteps -Filter "trigaction|AUTOTEST frame|Exception"
+20 trigaction 19 -5 0
+22 trigaction 99 -5 0
+24 trigaction 98 -5 0
+26 trigaction 21 -5 0
+60 quit

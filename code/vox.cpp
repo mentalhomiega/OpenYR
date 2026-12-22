@@ -892,7 +892,7 @@ char const * Speech_Name(VoxType speech)
  *=============================================================================================*/
 void Speak(VoxType voice, bool now)
 {
-	if (voice == VOX_NONE || voice >= VOX_COUNT) {
+	if (voice < 0 || voice >= VOX_COUNT) {
 		return;
 	}
 	if (EvaLines.empty()) {

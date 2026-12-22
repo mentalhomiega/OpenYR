@@ -68,6 +68,13 @@ struct PositionalSound {
 
 PositionalSound _positional[POSITIONAL_MAX];
 
+// A map can write any number for a sound, below VOC_NONE too.
+static bool Is_Known_Voc(VocType voc)
+{
+	return(voc >= VOC_FIRST && voc < Vocs.Count());
+}
+
+
 int const STATIC_SOUND_MAX = 200;
 
 struct StaticSoundItem {
@@ -258,7 +265,7 @@ static AudioHandle Play_Effect(VocType voc, float volume, int pan, AudioHandle *
 
 AudioHandle Sound_Effect(VocType voc, float volume, int pan, AudioHandle * handle, AudioGroupType group)
 {
-	if (voc == VOC_NONE || voc >= Vocs.Count()) {
+	if (!Is_Known_Voc(voc)) {
 		return(AudioHandle());
 	}
 	// The menu battle plays silently; menu clicks are played outside its scope.
@@ -295,7 +302,7 @@ AudioHandle Unit_Voice_Effect(VocType voc)
 
 AudioHandle Voice_Sound_Effect(VocType voc, float volume)
 {
-	if (voc != VOC_NONE && voc < Vocs.Count()) {
+	if (Is_Known_Voc(voc)) {
 		return(Vocs[voc]->Play_Voice(volume));
 	}
 	return(AudioHandle());
@@ -374,7 +381,7 @@ static bool Stop_If_Silent(float volume, AudioHandle * handle)
 
 AudioHandle Sound_Effect(VocType voc, Coord const & coord, AudioHandle * handle, AudioGroupType group)
 {
-	if (voc == VOC_NONE || voc >= Vocs.Count()) {
+	if (!Is_Known_Voc(voc)) {
 		return(AudioHandle());
 	}
 	if (LogSoundEffects) {
@@ -418,7 +425,7 @@ AudioHandle Unit_Voice_Effect(VocType voc, Coord const & coord)
 // Not tracked: an endless loop keeps playing when the view moves away from its place.
 AudioHandle Sound_Effect_Fixed(VocType voc, Coord const & coord, AudioHandle * handle)
 {
-	if (voc == VOC_NONE || voc >= Vocs.Count()) {
+	if (!Is_Known_Voc(voc)) {
 		return(AudioHandle());
 	}
 	int pan;
@@ -432,13 +439,13 @@ AudioHandle Sound_Effect_Fixed(VocType voc, Coord const & coord, AudioHandle * h
 
 bool Voc_Never_Ends(VocType voc)
 {
-	return(voc != VOC_NONE && voc < Vocs.Count() && Vocs[voc]->Type_Data().Never_Ends());
+	return(Is_Known_Voc(voc) && Vocs[voc]->Type_Data().Never_Ends());
 }
 
 
 bool Voc_Audible_At(VocType voc, Coord const & coord)
 {
-	if (voc == VOC_NONE || voc >= Vocs.Count()) {
+	if (!Is_Known_Voc(voc)) {
 		return(false);
 	}
 	int pan;
@@ -457,7 +464,7 @@ void Follow_Sound(VocType voc, Coord const & coord, AudioHandle * handle)
 
 AudioHandle Play_If_In_Range(VocType voc, Coord const & coord, AudioHandle * handle, bool start)
 {
-	if (handle == nullptr || voc == VOC_NONE || voc >= Vocs.Count()) {
+	if (handle == nullptr || !Is_Known_Voc(voc)) {
 		return(AudioHandle());
 	}
 	VocClass & sound = *Vocs[voc];
@@ -519,7 +526,7 @@ AudioHandle PlacedSoundRetry::Play(VocType voc, Coord const & coord, AudioHandle
 
 AudioHandle Start_Placed_Sound(VocType voc, Coord const & coord, AudioHandle * handle)
 {
-	if (handle != nullptr && voc != VOC_NONE && voc < Vocs.Count() && handle->Is_Valid() && handle->Type() != &Vocs[voc]->Type_Data()) {
+	if (handle != nullptr && Is_Known_Voc(voc) && handle->Is_Valid() && handle->Type() != &Vocs[voc]->Type_Data()) {
 		handle->Stop();
 		handle->Clear();
 	}
@@ -529,7 +536,7 @@ AudioHandle Start_Placed_Sound(VocType voc, Coord const & coord, AudioHandle * h
 
 void Static_Sound(VocType voc, Coord const & coord, int type)
 {
-	if (voc == VOC_NONE || voc >= Vocs.Count()) {
+	if (!Is_Known_Voc(voc)) {
 		return;
 	}
 	for (int i = 0; i < STATIC_SOUND_MAX; i++) {
@@ -860,7 +867,7 @@ VocClass * VocClass_From_Name(char const * name)
  *=============================================================================================*/
 char const * Voc_Name(VocType voc)
 {
-	if (voc != VOC_NONE && voc < Vocs.Count()) {
+	if (Is_Known_Voc(voc)) {
 		return(Vocs[voc]->Name);
 	}
 	return("<none>");
@@ -875,7 +882,7 @@ int Voc_Count(void)
 
 AudioEventTypeClass const * Voc_Type_Data(VocType voc)
 {
-	return(voc != VOC_NONE && voc < Vocs.Count() ? &Vocs[voc]->Type_Data() : nullptr);
+	return(Is_Known_Voc(voc) ? &Vocs[voc]->Type_Data() : nullptr);
 }
 
 
