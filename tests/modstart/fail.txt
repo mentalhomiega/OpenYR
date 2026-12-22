@@ -1,0 +1,3 @@
+; The first start of start_offer.ps1: the broken mod stops it, and the failure box is logged.
+ui wait 1000
+ui quit

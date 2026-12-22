@@ -365,7 +365,7 @@ static void Report_Start_Failure(void)
 	}
 
 	bool const window = Content_Window_Available();
-	std::string const text = Startup_Failure_Message(Startup_Failure_Missing_File(), folder, Debug_Log_File_Name(), window);
+	std::string const text = Startup_Failure_Message(Startup_Failure_Missing_File(), folder, Debug_Log_File_Name(), window, Startup_Mods_Pending());
 	DebugString("%s\n", text.c_str());
 	if (!window) {
 		Main_Window_Error_Box("OpenYR", text.c_str());
@@ -429,6 +429,7 @@ void Main_Game(int argc, char * argv[])
 	*/
 	while (Select_Game(fade)) {
 		Startup_Trace_End("game starts");
+		Startup_Mods_Done();
 		fade = false;
 		ScenarioInit = 0;		// Kludge.
 		fade = true;

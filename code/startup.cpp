@@ -366,6 +366,56 @@ static int Build_Arguments(char const * path_to_exe, char ** & argv)
 
 
 /// <summary>
+/// Makes the player's mods the mods in force. A menu start marks itself first; when the last start with
+/// mods did not reach the title menu, the player is offered a start without them, which turns them off.
+/// </summary>
+static void Init_Player_Mods(void)
+{
+	std::string list = ConfigINI.Get_String("Options", "Mods", DeploymentConfig.Mods.c_str());
+
+	// A launch file's start has no title menu to reach, and its client chooses the mods.
+	if (Spawner_Is_Requested()) {
+		Init_Mods(list.c_str());
+		return;
+	}
+
+	std::vector<std::string> names = Parse_Mod_List(list.c_str());
+	names.insert(names.end(), Command_Line_Mods().begin(), Command_Line_Mods().end());
+	std::vector<std::string> present;
+	for (std::string const & name : names) {
+		std::error_code error;
+		if (!Trimmed(name, TRIM_SPACE_TAB).empty() && std::filesystem::is_directory(Mod_Folder_Name(name, Data_Directory()), error)) {
+			present.push_back(Mod_Folder_Own_Name(name));
+		}
+	}
+
+	std::string const mark = User_File_Write_Name("ModStart.txt");
+	std::vector<std::string> const failed = Startup_Mods_Marked(mark);
+	for (std::string const & name : failed) {
+		DebugString("[Mods] The last start with %s did not finish.\n", name.c_str());
+	}
+	if (!present.empty() && !failed.empty()
+		&& Main_Window_Confirm_Box("OpenYR", Startup_Mods_Offer_Message(failed).c_str(), "Start without mods", "Keep mods")) {
+		DebugString("[Mods] The last start did not finish; the player turned the mods off.\n");
+		Put_Mod_List(ConfigINI, "");
+		ConfigINI.Save_Replacing(DeploymentConfig.SettingsFile.c_str(), false);
+		Clear_Command_Line_Mods();
+		list.clear();
+		present.clear();
+	}
+
+	// The mark is written before the mods are read, and again with the names the mods give themselves.
+	Startup_Mods_Mark(mark, present);
+	Init_Mods(list.c_str());
+	present.clear();
+	for (ModClass const & mod : Active_Mods()) {
+		present.push_back(mod.Name);
+	}
+	Startup_Mods_Mark(mark, present);
+}
+
+
+/// <summary>
 /// Claims the mutexes that keep a second copy of the game from running.
 /// When another copy already holds them, its window is brought to the front instead.
 /// </summary>
@@ -595,7 +645,7 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		// known and no mod can supply a settings file of its own.
 		CDFileClass *cfile = new CDFileClass(DeploymentConfig.SettingsFile.c_str());
 		ConfigINI.Load(*cfile, false);
-		Init_Mods(ConfigINI.Get_String("Options", "Mods", DeploymentConfig.Mods.c_str()).c_str());
+		Init_Player_Mods();
 		// A mod with no Type in its mod.ini takes the kind the data files give it, which the campaign lists need.
 		if (std::any_of(Active_Mods().begin(), Active_Mods().end(), [](ModClass const & mod) { return(!mod.Declared); })) {
 			Apply_Mod_Kinds(Mod_Kinds());
@@ -646,6 +696,7 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		if (Disk_Space_Available() < INIT_FREE_DISK_SPACE) {
 			snprintf(buffer, sizeof(buffer), Fetch_String(TXT_CRITICALLY_LOW), (INIT_FREE_DISK_SPACE) / (1024 * 1024));
 			if (!Main_Window_Confirm_Box(Fetch_String(TXT_SHORT_TITLE), buffer, Fetch_String(TXT_YES), Fetch_String(TXT_NO))) {
+				Startup_Mods_Done();
 				return(EXIT_FAILURE);
 			}
 		}

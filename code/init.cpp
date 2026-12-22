@@ -3559,6 +3559,7 @@ int Main_Menu(unsigned int timeout)
 	}
 	Startup_Notice_Hide();
 	Startup_Trace_End("title menu stands");
+	Startup_Mods_Done();
 	Update_Check_Begin();
 
 	while (retval == SEL_NONE) {

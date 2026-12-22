@@ -21,6 +21,9 @@
 
 bool AutoTest_Active(void);
 
+// An unattended run shows no message box; its script's boxanswer yes|no line answers them, no without one.
+bool AutoTest_Box_Answer(void);
+
 // A path a step reads from disk: a relative one lies below the script's folder.
 std::string AutoTest_Input_Path(std::string const & path);
 

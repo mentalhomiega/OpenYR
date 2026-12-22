@@ -80,6 +80,8 @@ Start OpenYR from the Start Menu or the desktop shortcut.
   `Mods\<name>\` inside the OpenYR folder. A `Mods` folder inside your Yuri's Revenge folder is
   searched too, and the OpenYR folder wins. OpenYR reads many of the keys that Ares and Phobos add
   for mods such as Mental Omega; they change nothing in the stock game.
+- If OpenYR does not get to the main menu with mods on, start it again: it offers to start without
+  them. Nothing is deleted.
 
 ### Settings you may want
 

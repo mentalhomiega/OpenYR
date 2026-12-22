@@ -26,3 +26,9 @@ bool AutoTest_Active(void)
 {
 	return(false);
 }
+
+
+bool AutoTest_Box_Answer(void)
+{
+	return(false);
+}

@@ -107,6 +107,8 @@ std::vector<ModClass> Find_Mods(std::string const & datadirectory);
 // Records a mod the command line names; Init_Mods adds it after the configured list.
 void Add_Command_Line_Mod(char const * name);
 std::vector<std::string> const & Command_Line_Mods(void);
+// Forgets them, for a start the player asked to run without mods.
+void Clear_Command_Line_Mods(void);
 
 /*
  * The mod list is a player's own choice, kept in their settings file as Mods= in [Options]. When

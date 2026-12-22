@@ -839,6 +839,11 @@ void Main_Window_Set_Clipboard_Text(std::string const & text)
 
 void Main_Window_Error_Box(char const * title, char const * text)
 {
+	if (AutoTest_Active()) {
+		DebugString("AUTOTEST box: %s\n", text);
+		return;
+	}
+
 	HangWatchDialogScope const dialog;
 	Begin_Native_Modal();
 	if (!SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, text, _Window)) {
@@ -850,6 +855,12 @@ void Main_Window_Error_Box(char const * title, char const * text)
 
 bool Main_Window_Confirm_Box(char const * title, char const * text, char const * yes, char const * no)
 {
+	if (AutoTest_Active()) {
+		bool const answer = AutoTest_Box_Answer();
+		DebugString("AUTOTEST box: %s [%s]\n", text, answer ? yes : no);
+		return(answer);
+	}
+
 	SDL_MessageBoxButtonData const buttons[] = {
 		{ SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, yes },
 		{ SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, no },

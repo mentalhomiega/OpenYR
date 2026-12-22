@@ -31,6 +31,7 @@
 #include "queue.h"
 #include "sdl/sdlwindow.h"
 #include "session.h"
+#include "startupfail.h"
 #include "ui/uishell.h"
 #include "hud.h"
 #include "video.h"
@@ -219,6 +220,8 @@ static bool Handle_Event(WindowEvent const & event)
 		// A running game resigns through the queue and then ends itself; otherwise the request
 		// is ignored.
 		case WINDOW_EVENT_CLOSE_REQUESTED:
+			// A start the player closes is not one that failed.
+			Startup_Mods_Done();
 			if (GameActive && PlayerPtr != NULL && !Session.Play) {
 				Queue_Exit();
 			}

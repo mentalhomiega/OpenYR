@@ -72,6 +72,10 @@ A listed mod whose folder does not exist is marked *not found* and has no number
 
 OK writes the list as `Mods=` under `[Options]` in the player's `RA2MD.INI`, which is in the [user data directory](/using/game-data/#keeping-the-data-somewhere-else) when [`-USERDIR`](/using/command-line/user-directory/) names one. The file's other settings are kept, and the game data directory is never written to, so players who share one data directory keep separate lists. Turning every mod off writes `Mods=,` rather than removing the key, so the choice overrides a list in `OPENTS.INI`. If the file cannot be written, the screen stays open and names the file.
 
+### A start that does not finish
+
+A start with mods can end before the title menu: the game crashes, it cannot start, or its process is ended. The next start then names the mods and asks whether to start without them. **Start without mods** writes `Mods=,` to `RA2MD.INI`, leaves this run's `-MOD=` mods out too, and deletes nothing; turn the mods on again on the Mods screen. **Keep mods** starts with them as before. Closing the window while the game starts is not a failed start, and a start with `-SPAWN` is never asked.
+
 ### Installing a mod
 
 The Mods screen installs a mod from a zip file or an unpacked folder. Mods the game knows, such as Mental Omega, are listed even when they are not installed, at the end of the list and marked *not installed*.

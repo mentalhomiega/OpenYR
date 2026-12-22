@@ -139,6 +139,12 @@ std::vector<std::string> const & Command_Line_Mods(void)
 }
 
 
+void Clear_Command_Line_Mods(void)
+{
+	CommandLineMods.clear();
+}
+
+
 static std::string Overlay_Path(INIClass const & ini, std::string const & folder, char const * key, char const * section = "Mod")
 {
 	std::string const file = Trimmed(ini.Get_String(section, key), TRIM_SPACE_TAB);

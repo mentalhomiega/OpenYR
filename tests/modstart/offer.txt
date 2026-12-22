@@ -1,0 +1,5 @@
+; The second start of start_offer.ps1: it takes the offer and reaches the title menu.
+0 boxanswer yes
+ui waitfor backdrop
+ui wait 1000
+ui quit

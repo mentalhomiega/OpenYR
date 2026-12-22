@@ -441,6 +441,7 @@ static unsigned int LoadPaceMs = 0;
 bool ContinueAfterWin = false;
 // Set by a continuelose line; a lost game then carries on to its score screen instead of ending the run.
 bool ContinueAfterLose = false;
+bool BoxAnswer = false;
 // Set when a won or lost game carries on past AutoTest_Game_Over; AutoTest_Post_Win reads it.
 bool PostGameContinue = false;
 // Set by a requirera2 line; the run then ends if the mission was read without Red Alert 2 house numbering.
@@ -12242,6 +12243,12 @@ bool AutoTest_Active(void)
 }
 
 
+bool AutoTest_Box_Answer(void)
+{
+	return(BoxAnswer);
+}
+
+
 bool AutoTest_Detail_Logging(void)
 {
 	if (!DetailLogging) {
@@ -12611,6 +12618,11 @@ static bool Apply_Load_Time_Command(char const * command, std::string const & te
 		std::string path = AutoTest_Input_Path(text);
 		path = Terminate_Path(path);
 		CDFileClass::Add_Search_Drive(path.c_str());
+	}
+	// boxanswer yes|no: the answer to the message boxes, the first of which may come before any step plays.
+	if (std::strcmp(command, "boxanswer") == 0) {
+		BoxAnswer = (text == "yes");
+		return(true);
 	}
 	// hirestage <stem> <width> <height>: a test picture, red in its left half and blue in its right half, is put where the loading screen
 	// looks for stem.png. loadhires: the check of the screen's high-resolution picture is logged.
