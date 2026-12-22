@@ -69,6 +69,13 @@ void Cinematic_Finished(void)
 }
 
 
+void Cinematic_Reset(void)
+{
+	Active = false;
+	EndRequested = false;
+}
+
+
 bool Cinematic_Take_Reopen(void)
 {
 	bool const reopen = Reopen;

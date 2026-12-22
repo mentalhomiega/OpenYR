@@ -41,6 +41,9 @@ bool Cinematic_End_Requested(void);
 /// </summary>
 void Cinematic_Finished(void);
 
+// Forgets a cinematic whose map could not be read. The main menu calls it before the next game is chosen.
+void Cinematic_Reset(void);
+
 /// <summary>
 /// Returns true once after a cinematic ended, when the title menu should open Movies & Credits.
 /// </summary>
