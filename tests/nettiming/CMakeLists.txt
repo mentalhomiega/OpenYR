@@ -24,6 +24,30 @@ opents_add_test(NetConnection
     LIBRARIES winmm
 )
 
+opents_add_test(GlobalPackets
+    NAME globalpackets
+    SOURCES
+        globalpackets.cpp
+        connectionstubs.cpp
+    ENGINE
+        _wsproto.cpp
+        combuf.cpp
+        connect.cpp
+        ipxaddr.cpp
+        ipxconn.cpp
+        ipxgconn.cpp
+        netadmit.cpp
+        netsocket_win32.cpp
+        nettime.cpp
+        nettiming.cpp
+        utf8.cpp
+        wsproto.cpp
+    INCLUDES ${OPENTS_GENERATED_DIR}
+    DEFINITIONS WIN32 _WINDOWS _MBCS NOMINMAX
+    LIBRARIES iphlpapi winmm ws2_32
+    STAMP
+)
+
 set_source_files_properties("${CMAKE_SOURCE_DIR}/code/combuf.cpp" PROPERTIES
     COMPILE_OPTIONS "/source-charset:437;/execution-charset:437"
 )

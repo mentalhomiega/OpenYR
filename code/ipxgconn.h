@@ -188,6 +188,10 @@ class IPXGlobalConnClass : public IPXConnClass
 		unsigned int *LastPacketID;	/// array of last packet ID's
 		int MaxRXIndex;
 		int LastRXIndex;						// index of next avail pos
+
+		// The ID of this connection's first packet. Players remember the IDs an address used, so a second visit to the
+		// lobby must not start with the IDs of the first.
+		std::uint32_t FirstPacketID;
 };
 
 

@@ -45,6 +45,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <random>
 
 
 /***************************************************************************
@@ -92,6 +93,7 @@ IPXGlobalConnClass::IPXGlobalConnClass (int numsend, int numreceive,
 	}
 
 	LastRXIndex = 0;
+	FirstPacketID = std::random_device{}();
 
 }	/* end of IPXGlobalConnClass */
 
@@ -171,7 +173,7 @@ int IPXGlobalConnClass::Send_Packet (void * buf, int buflen,
 	allows us to determine if an ACK packet we receive later goes with this
 	packet; it doesn't let us detect re-sends of other systems' packets.
 	------------------------------------------------------------------------*/
-	((GlobalHeaderType *)PacketBuf)->Header.PacketID = Queue->Send_Total();
+	((GlobalHeaderType *)PacketBuf)->Header.PacketID = FirstPacketID + Queue->Send_Total();
 
 	/*------------------------------------------------------------------------
 	Set the product ID for this packet.
