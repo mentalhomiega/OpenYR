@@ -870,6 +870,7 @@ class BuildingClass : public TechnoClass
 		RadioMessageType Receive_Docking(RadioClass * from, intptr_t & param);
 		int Exit_Foot(TechnoClass * base);
 		int Exit_Weapons_Factory(TechnoClass * base);
+		bool Shares_Exit_With(BuildingClass const & other) const;
 		int Exit_Vehicle_Door(TechnoClass * base);
 		int Exit_Infantry(TechnoClass * base);
 		int Exit_Refinery(TechnoClass * base);

@@ -3614,7 +3614,20 @@ int BuildingClass::Exit_Foot(TechnoClass * base)
 
 
 /// <summary>
-/// Drives a vehicle out of this weapons factory, or out of a free factory of the same type while this one is
+/// Whether a vehicle this war factory built may leave through the other structure: one of the same type, and in Ares
+/// rules any war factory for the same kind of object and the same waters.
+/// </summary>
+bool BuildingClass::Shares_Exit_With(BuildingClass const & other) const
+{
+	if (other.Class == Class) {
+		return(true);
+	}
+	return(Are_Ares_Rules() && !other.IsInLimbo && other.Class->IsWeaponsFactory && other.Class->ToBuild == Class->ToBuild && other.Class->IsNaval == Class->IsNaval);
+}
+
+
+/// <summary>
+/// Drives a vehicle out of this weapons factory, or out of a free factory that shares its exits while this one is
 /// still unloading the previous vehicle. Returns as Exit_Foot does.
 /// </summary>
 int BuildingClass::Exit_Weapons_Factory(TechnoClass * base)
@@ -3628,7 +3641,7 @@ int BuildingClass::Exit_Weapons_Factory(TechnoClass * base)
 	if (Mission == MISSION_UNLOAD) {
 		for (int index = 0; index < Buildings.Count(); index++) {
 			BuildingClass * bldg = Buildings[index];
-			if (bldg->House == House && bldg->Class == Class && bldg != this && bldg->Mission == MISSION_GUARD && !bldg->Factory) {
+			if (bldg->House == House && Shares_Exit_With(*bldg) && bldg != this && bldg->Mission == MISSION_GUARD && !bldg->Factory) {
 				FactoryClass * temp = Factory;
 				bldg->Factory = Factory;
 				Factory = NULL;

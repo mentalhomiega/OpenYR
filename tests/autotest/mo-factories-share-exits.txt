@@ -1,0 +1,30 @@
+; Two war factories of different types share their exits (Ares factoryloadsharing). The player has a Soviet war factory (NAWEAP), its
+; primary, and an Allied one (GAWEAP), and builds three Rhinos (HTNK) so fast that one is finished while the one before is leaving.
+; Expected: a "unit" sample or where line shows a Rhino at the exit of GAWEAP, near 60,58, soon after the first at NAWEAP, near 60,42.
+; Before the change all three came out of NAWEAP.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/mo-factories-share-exits.txt -Mods MentalOmega -Country 3 -Uncapped -Seconds 90 -Filter "AUTOTEST +(where|factories|produce|queued)|Exception"
+10 rules mo-factories-share-exits.ini
+30 command CenterBase
+35 reveal
+36 credits 50000
+40 own NACNST 48 46
+41 own NAPOWR 48 52
+42 own NAPOWR 48 56
+43 own NAPOWR 52 52
+44 own NAREFN 52 58
+50 own NAWEAP 58 42
+60 own GAWEAP 58 56
+80 factories
+100 produce HTNK
+101 produce HTNK
+102 produce HTNK
+180 where HTNK
+220 where HTNK
+260 where HTNK
+300 where HTNK
+340 where HTNK
+400 where HTNK
+500 where HTNK
+600 where HTNK
+610 quit
