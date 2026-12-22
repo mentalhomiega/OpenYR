@@ -1,0 +1,23 @@
+; The deploy key does nothing for a Yuri Clone (YURI) whose weapon is not ready (TechnoClass::CanDeploySlashUnload, 0x700D50, for a type with
+; an UndeployDelay). The Clone takes over a computer Rhino (HTNK), which starts its 200 frame reload, and is told to deploy at once and again
+; once the weapon is ready.
+; Expected: the seq lines show no deployed Clone at frames 110 and 140, and one after the order at frame 400 with a PsychicWave shot.
+; Before the fix the Clone deployed at the first order and no wave came.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/yuri-deploy-rearm.txt -Map XMP29U2.MAP -Seconds 60 -Filter "AUTOTEST (fire|  where|  selected)|AUTOTEST frame .*command|Exception"
+10 command CenterBase
+20 reveal
+30 firelog 1
+40 own YURI 62 20
+41 spawn HTNK 66 20
+60 strike YURI 66 20
+90 where HTNK
+95 select YURI
+100 command DeployObject
+110 where YURI
+140 where YURI
+395 select YURI
+400 command DeployObject
+410 where YURI
+430 where YURI
+700 where YURI
+710 quit

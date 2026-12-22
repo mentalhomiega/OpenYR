@@ -7498,7 +7498,13 @@ bool TechnoClass::Can_Deploy_Now(void) const
 		}
 	} else {
 		blocked = Is_Immobilized();
-		bool deployer = RTTI == RTTI_INFANTRY && static_cast<InfantryClass const *>(this)->Class->IsDeployer;
+		InfantryClass const * soldier = As_InfantryClass();
+		bool deployer = soldier != NULL && soldier->Class->IsDeployer;
+		// A soldier that packs up by its own timer, such as Yuri, deploys only while it stands and its weapon is ready
+		// (TechnoClass::CanDeploySlashUnload, 0x700D50).
+		if (deployer && soldier->Class->UndeployDelay >= 0 && (soldier->Is_Deployed() || soldier->Doing == DO_UNDEPLOY || Arm != 0)) {
+			blocked = true;
+		}
 		if (TClass->Max_Passengers() == 0 && !deployer) {
 			blocked = true;
 		}

@@ -16,6 +16,6 @@ DeployFire=yes
 UndeployDelay=150 ; frames dug in before it packs up
 ```
 
-While it is dug in, neither the Deploy order nor a click on the soldier packs it up before the delay ends. The Deploy order still digs in a soldier that is not dug in.
+While it is dug in or packing up, neither the Deploy key nor a click on the soldier does anything. The Deploy key also does nothing while the soldier's weapon reloads. A click on a soldier that is not dug in deploys it whether its weapon is ready or not.
 
 The key is read on every object type, but only soldiers use it.
