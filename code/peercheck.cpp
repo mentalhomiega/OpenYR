@@ -64,6 +64,12 @@ namespace PeerCheck
 	{
 		Verdict verdict;
 
+		if (!here.Identity.Same_Build(there.Identity)) {
+			verdict.Differs = Level::BUILD;
+			verdict.Text = Build_Difference_Text(here.Identity, there.Identity, who);
+			return(verdict);
+		}
+
 		if (here.Build != there.Build) {
 			verdict.Differs = Level::BUILD;
 			verdict.Text = who + " runs game build " + Describe_Build(there.Build) + ". You run build " + Describe_Build(here.Build) + ".";
@@ -173,7 +179,7 @@ namespace PeerCheck
 	static constexpr unsigned int PLATFORM_OTHER = 0xFF;
 
 
-	unsigned int Network_Build(unsigned int packed_version, std::string_view architecture)
+	unsigned int Network_Build(unsigned int packed_version, unsigned int revision, std::string_view architecture)
 	{
 		unsigned int platform = PLATFORM_OTHER;
 		if (architecture == "x86") {
@@ -183,7 +189,7 @@ namespace PeerCheck
 		} else if (architecture == "arm64") {
 			platform = PLATFORM_ARM64;
 		}
-		return((packed_version & 0x00FFFFFFu) | (platform << 24));
+		return(((packed_version + revision) & 0x00FFFFFFu) | (platform << 24));
 	}
 
 

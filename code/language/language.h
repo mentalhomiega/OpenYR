@@ -580,7 +580,6 @@
 #define TXT_COLOR_IN_USE                860
 #define TXT_NO_CLAN                     861
 #define TXT_LANGCODE                    862
-#define TXT_SERIAL_DUP                  863
 #define TXT_SCENARIO_TOO_SMALL          864
 #define TXT_DOWNLOAD_FAILED             865
 #define TXT_GAME_RESTART                866

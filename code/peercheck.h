@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "buildidentity.h"
 #include "modsync.h"
 
 #include <array>
@@ -31,6 +32,7 @@ namespace PeerCheck
 	struct Facts
 	{
 		unsigned int Build = 0;
+		BuildIdentity Identity;
 		int Rules = 0;
 		int Art = 0;
 		int AI = 0;
@@ -101,9 +103,10 @@ namespace PeerCheck
 	// Lists each value that differs with both numbers, such as "units (here 4, Bob 5)"; empty when the same.
 	std::string Start_Differences(StartState const & here, StartState const & there, std::string const & who);
 
-	// The build number a LAN game and a launch-file match compare: the packed project version with the
-	// platform in the top byte. "x86" gives 0, as every build before the platform was added does.
-	unsigned int Network_Build(unsigned int packed_version, std::string_view architecture);
+	// The only build number that Beta 37 and older compare: the packed project version plus the network
+	// revision in its last part, with the platform in the top byte. "x86" gives platform 0, as every build
+	// before the platform was added does. Newer builds compare Facts::Identity.
+	unsigned int Network_Build(unsigned int packed_version, unsigned int revision, std::string_view architecture);
 
 	// Names a build number for a player, such as "0.2.0, 64-bit".
 	std::string Describe_Build(unsigned int build);

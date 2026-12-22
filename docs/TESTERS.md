@@ -129,7 +129,8 @@ Accessibility, Performance and Mods.
 
 ## Multiplayer
 
-Every player needs the same OpenYR build and the same mods.
+Every player needs the same OpenYR build and the same mods. When two builds differ, the game says which
+two they are and who has to update.
 
 ### Local network
 

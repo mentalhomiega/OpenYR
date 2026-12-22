@@ -57,11 +57,21 @@ std::string Build_Name_Choose(std::string const & installed, std::string const &
 }
 
 
+std::string Build_Title(std::string const & name, std::string const & nightly, std::string const & base)
+{
+	if (!name.empty()) {
+		return(name);
+	}
+	if (!nightly.empty()) {
+		return(nightly);
+	}
+	return(base.empty() ? std::string("Dev build") : "Dev build after " + base);
+}
+
+
 std::string Build_Display_Text(std::string const & name, std::string const & nightly, std::string const & base,
 	std::string const & commit, bool modified, std::string const & arch)
 {
-	std::string const dev = base.empty() ? std::string("Dev build") : "Dev build after " + base;
-	std::string const text = !name.empty() ? name : !nightly.empty() ? nightly : dev;
 	std::string detail;
 	if (!commit.empty() && commit != "unknown") {
 		detail = commit;
@@ -70,7 +80,7 @@ std::string Build_Display_Text(std::string const & name, std::string const & nig
 		detail += detail.empty() ? "modified" : ", modified";
 	}
 	detail += detail.empty() ? arch : ", " + arch;
-	return(text + " (" + detail + ")");
+	return(Build_Title(name, nightly, base) + " (" + detail + ")");
 }
 
 

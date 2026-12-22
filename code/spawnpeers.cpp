@@ -21,6 +21,8 @@
 #include "session.h"
 #include "spawner.h"
 #include "stimer.h"
+#include "utf8.h"
+#include "version.h"
 #include "winstub.h"
 
 #include <algorithm>
@@ -50,6 +52,7 @@ static PeerCheck::Facts Describe_Local(void)
 {
 	PeerCheck::Facts facts;
 	facts.Build = Build_Number();
+	facts.Identity = Running_Build();
 	facts.Rules = RulesClass::Get_Rule_Unique_ID();
 	facts.Art = RulesClass::Get_Art_Unique_ID();
 	facts.AI = RulesClass::Get_AI_Unique_ID();
@@ -67,7 +70,7 @@ static PeerCheck::Facts Describe_Local(void)
 
 static void Log_Facts(char const * who, PeerCheck::Facts const & facts)
 {
-	DebugString("[PeerCheck] %s runs build %u, rules %08X, art %08X, AI %08X, mods %s.\n", who, facts.Build,
+	DebugString("[PeerCheck] %s runs build %s, rules %08X, art %08X, AI %08X, mods %s.\n", who, facts.Identity.Id.c_str(),
 		static_cast<unsigned>(facts.Rules), static_cast<unsigned>(facts.Art), static_cast<unsigned>(facts.AI),
 		ModSync::List_Names(facts.Mods).c_str());
 }
@@ -93,6 +96,7 @@ void Peers_Announce(PeerCheck::Mode mode)
 	std::string const mods = ModSync::Encode(LocalFacts.Mods);
 	std::memcpy(packet.PeerCheck.Mods, mods.data(), std::min(mods.size(), sizeof(packet.PeerCheck.Mods) - 1));
 	packet.PeerCheck.Switches = LocalFacts.Switches;
+	UTF8::Copy(packet.PeerCheck.Build, sizeof(packet.PeerCheck.Build), Build_Identity_Encode(LocalFacts.Identity).c_str());
 
 	Log_Facts("This machine", LocalFacts);
 
@@ -116,6 +120,7 @@ void Peers_Receive(int seat, GlobalPacketType const & packet)
 	facts.AI = packet.PeerCheck.AIID;
 	ModSync::Decode(std::string_view(packet.PeerCheck.Mods, strnlen(packet.PeerCheck.Mods, sizeof(packet.PeerCheck.Mods))), facts.Mods);
 	facts.Switches = packet.PeerCheck.Switches;
+	facts.Identity = Build_Identity_Decode(std::string_view(packet.PeerCheck.Build, strnlen(packet.PeerCheck.Build, sizeof(packet.PeerCheck.Build))));
 	Reports.Note(static_cast<std::size_t>(seat), facts);
 
 	Log_Facts(Session.Players[seat]->Name, facts);

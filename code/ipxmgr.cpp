@@ -821,6 +821,11 @@ int IPXManagerClass::Get_Global_Message(void *buf, int capacity, int *buflen,
 	// and the next one is tried.
 	static NetGlobal::RejectionCounters global_drops;
 	while (GlobalChannel->Get_Packet (buf, capacity, buflen, address, product_id)) {
+		// A short packet from an older build reads as zeros past its end, not as the packet before it.
+		if (*buflen < capacity) {
+			std::memset(static_cast<char *>(buf) + *buflen, 0, static_cast<std::size_t>(capacity - *buflen));
+		}
+
 		NetGlobal::DecodeError const error = NetGlobal::Validate_Received_Packet(buf, static_cast<std::size_t>(*buflen));
 		if (error == NetGlobal::DecodeError::NONE) {
 			return(1);

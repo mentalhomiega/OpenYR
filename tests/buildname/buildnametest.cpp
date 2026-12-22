@@ -63,6 +63,8 @@ int main()
 		"a dev build names the beta it came after");
 	Check_Text(Build_Display_Text("", "", "", "a1b2c3d", false, "x64"), "Dev build (a1b2c3d, x64)", "a dev build with no beta tag says so");
 	Check_Text(Build_Display_Text("", "", "", "unknown", false, "x64"), "Dev build (x64)", "a build without git leaves the commit out");
+	Check_Text(Build_Title("Beta 35.2", "Nightly 2 after Beta 35", "Beta 35"), "Beta 35.2", "the title of a named build is its name");
+	Check_Text(Build_Title("", "", "Beta 35"), "Dev build after Beta 35", "the title of a dev build names no commit");
 	Check_Text(Build_Display_Text("", "", "", "unknown", true, "x64"), "Dev build (modified, x64)", "an unknown commit can still be modified");
 
 	if (Failures != 0) {

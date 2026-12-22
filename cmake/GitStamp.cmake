@@ -78,6 +78,7 @@ set(VERSION_CONTENT
 set(OPENTS_COMMIT "unknown")
 set(OPENTS_BRANCH "unknown")
 set(OPENTS_COMMIT_DATE "unknown")
+set(OPENTS_COMMIT_TIME 0)
 set(OPENTS_COMMIT_DIRTY 0)
 
 find_package(Git QUIET)
@@ -149,6 +150,19 @@ if(GIT_FOUND AND EXISTS "${OPENTS_SOURCE_DIR}/.git")
     )
     if(GIT_DATE_RESULT EQUAL 0 AND GIT_DATE)
         set(OPENTS_COMMIT_DATE "${GIT_DATE}")
+    endif()
+
+    # Network players compare this to tell which of two builds is older.
+    execute_process(
+        COMMAND "${GIT_EXECUTABLE}" log -1 "--format=%ct"
+        WORKING_DIRECTORY "${OPENTS_SOURCE_DIR}"
+        OUTPUT_VARIABLE GIT_TIME
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_QUIET
+        RESULT_VARIABLE GIT_TIME_RESULT
+    )
+    if(GIT_TIME_RESULT EQUAL 0 AND GIT_TIME)
+        set(OPENTS_COMMIT_TIME "${GIT_TIME}")
     endif()
 
     # Untracked files are excluded deliberately: a scratch file beside the sources does not
@@ -244,6 +258,7 @@ set(STAMP_CONTENT
 #define OPENTS_COMMIT            \"${OPENTS_COMMIT}\"
 #define OPENTS_BRANCH            \"${OPENTS_BRANCH}\"
 #define OPENTS_COMMIT_DATE       \"${OPENTS_COMMIT_DATE}\"
+#define OPENTS_COMMIT_TIME       ${OPENTS_COMMIT_TIME}
 #define OPENTS_COMMIT_DIRTY      ${OPENTS_COMMIT_DIRTY}
 
 /* The release the build is packaged as, its nightly label and the newest beta it came after.

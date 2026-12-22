@@ -37,6 +37,8 @@ char const * const START = "OYRSTART";
 char const * const FILES = "OYRFILES";
 char const * const DECLINE = "OYRDECLINE";
 char const * const ABORT = "OYRABORT";
+// The host names its build to a guest on another one: the guest's nick, then the encoded identity. Old builds ignore it.
+char const * const BUILD = "OYRBUILD";
 // The pieces of a roster or a start message too long for one line; see CnCNet_Split_Room_Text.
 char const * const PLAYER_PIECE = "OYRPLAYERP";
 char const * const START_PIECE = "OYRSTARTP";
@@ -249,7 +251,7 @@ void CnCNetRoomClass::Apply_Joined(IRCEventType const & event, bool here, bool o
 				std::string(), std::string(), {"+klnNs", Config.Key, std::to_string(ChannelLimit)}});
 		} else {
 			CurrentStatus = CnCNetRoomStatus::WAITING_HOST;
-			Send_CTCP(HELLO, std::to_string(CNCNET_ROOM_PROTOCOL) + ";" + Escape(Config.Build));
+			Send_CTCP(HELLO, std::to_string(CNCNET_ROOM_PROTOCOL) + ";" + Build_Identity_Encode(Config.Build));
 		}
 		Changed();
 	} else if (IsHost && Find_Player(event.Nick) == nullptr) {
@@ -367,7 +369,10 @@ void CnCNetRoomClass::Host_Hello(IRCEventType const & event)
 	std::vector<std::string_view> const parts = Split_Views(event.Text, ';');
 	// A hello in another room protocol announces no build id, so it differs from ours.
 	bool const readable = To_Int(parts[0], 0) == CNCNET_ROOM_PROTOCOL;
-	std::string const build = readable && parts.size() > 1 ? Unescape(parts[1]) : std::string();
+	BuildIdentity const build = readable && parts.size() > 1 ? Build_Identity_Decode(std::string_view(event.Text).substr(parts[0].size() + 1)) : BuildIdentity();
+	if (!build.Same_Build(Config.Build)) {
+		Send_CTCP(BUILD, Escape(event.Nick) + ";" + Build_Identity_Encode(Config.Build));
+	}
 	if (CnCNetRoomPlayerType * known = Player(event.Nick)) {
 		// A listed player who says hello again, such as one listed as not OpenYR, takes the build it now announces.
 		known->OpenYR = true;
@@ -383,7 +388,7 @@ void CnCNetRoomClass::Host_Hello(IRCEventType const & event)
 	player.Build = build;
 	if (static_cast<int>(PlayerList.size()) >= MAX_CNCNET_PLAYERS && Wide_Room()) {
 		// A joiner past the eighth was not seated at its join, since only its hello tells whether it runs our build.
-		if (player.Build != Config.Build) {
+		if (!player.Build.Same_Build(Config.Build)) {
 			Refuse(player.Name, "A room of more than " + std::to_string(MAX_CNCNET_PLAYERS) + " players needs everyone on the host's OpenYR build.");
 		} else if (Is_Banned(player.Name) || IsLocked || CurrentStatus == CnCNetRoomStatus::STARTING) {
 			Admit(player);
@@ -471,6 +476,8 @@ void CnCNetRoomClass::Guest_Message(IRCEventType const & event)
 		Guest_Players(event);
 	} else if (event.Command == PLAYER_PIECE) {
 		Guest_Player_Piece(event);
+	} else if (event.Command == BUILD) {
+		Guest_Build(event);
 	} else if (event.Command == REFUSE) {
 		Guest_Refuse(event);
 	} else if (event.Command == ABORT && CurrentStatus == CnCNetRoomStatus::STARTING) {
@@ -479,6 +486,17 @@ void CnCNetRoomClass::Guest_Message(IRCEventType const & event)
 		Guest_Start(event.Text);
 	} else if (event.Command == START_PIECE && CurrentStatus == CnCNetRoomStatus::IN_ROOM) {
 		Guest_Start_Piece(event);
+	}
+}
+
+
+void CnCNetRoomClass::Guest_Build(IRCEventType const & event)
+{
+	std::size_t const split = event.Text.find(';');
+	std::string_view const text = event.Text;
+	if (split != std::string::npos && CnCNetLobbyClass::Same_Nick(Unescape(text.substr(0, split)), Config.OwnNick)) {
+		HostBuild = Build_Identity_Decode(text.substr(split + 1));
+		Changed();
 	}
 }
 
@@ -769,15 +787,10 @@ bool CnCNetRoomClass::Admit(CnCNetRoomPlayerType const & player)
 }
 
 
-bool CnCNetRoomClass::Host_Build(std::string & build) const
+CnCNetRoomPlayerType const * CnCNetRoomClass::Host_Player(void) const
 {
-	for (CnCNetRoomPlayerType const & player : PlayerList) {
-		if (player.Host) {
-			build = player.Build;
-			return(true);
-		}
-	}
-	return(false);
+	auto const host = std::find_if(PlayerList.begin(), PlayerList.end(), [](CnCNetRoomPlayerType const & player) { return(player.Host); });
+	return(host != PlayerList.end() ? &*host : nullptr);
 }
 
 
@@ -786,24 +799,38 @@ std::string CnCNetRoomClass::Build_Problem(CnCNetRoomPlayerType const & player) 
 	if (!player.OpenYR && !player.Host) {
 		return("not OpenYR");
 	}
-	std::string reference;
-	if (IsHost) {
-		reference = Config.Build;
-	} else if (!Host_Build(reference)) {
+	CnCNetRoomPlayerType const * const host = Host_Player();
+	if (!IsHost && host == nullptr) {
 		return(std::string());
 	}
-	if (player.Build == reference) {
+	BuildIdentity const & reference = IsHost ? Config.Build : host->Build;
+	if (player.Build.Same_Build(reference)) {
 		return(std::string());
 	}
-	std::string const commit = CnCNet_Build_Short(player.Build);
-	return(commit.empty() ? std::string("different OpenYR build") : "different OpenYR build (" + commit + ")");
+	bool const named = !player.Build.Name.empty() && player.Build.Name != reference.Name;
+	std::string const label = named ? player.Build.Name : Build_Id_Commit(player.Build.Id);
+	return(label.empty() ? std::string("different OpenYR build") : "different OpenYR build (" + label + ")");
 }
 
 
 bool CnCNetRoomClass::Build_Differs_From_Host(void) const
 {
-	std::string host_build;
-	return(!IsHost && Host_Build(host_build) && host_build != Config.Build);
+	CnCNetRoomPlayerType const * const host = Host_Player();
+	return(!IsHost && host != nullptr && !host->Build.Same_Build(Config.Build));
+}
+
+
+std::string CnCNetRoomClass::Build_Difference(CnCNetRoomPlayerType const & player) const
+{
+	return(Build_Difference_Text(Config.Build, player.Build, player.Name));
+}
+
+
+std::string CnCNetRoomClass::Host_Build_Difference(void) const
+{
+	CnCNetRoomPlayerType const * const host = Host_Player();
+	bool const named = host == nullptr || HostBuild.Same_Build(host->Build);
+	return(Build_Difference_Text(Config.Build, named ? HostBuild : host->Build, "The host"));
 }
 
 
@@ -1304,7 +1331,7 @@ std::string CnCNetRoomClass::Encode_Players(std::vector<CnCNetRoomPlayerType> co
 		if (player.Ready) flags.push_back('R');
 		if (player.OpenYR) flags.push_back('O');
 		text += Escape(player.Name) + "," + std::to_string(player.Side) + "," + std::to_string(player.Color) + ","
-			+ std::to_string(player.Start) + "," + std::to_string(player.Team) + "," + flags + "," + Escape(player.Build);
+			+ std::to_string(player.Start) + "," + std::to_string(player.Team) + "," + flags + "," + Escape(player.Build.Id);
 	}
 	return(text);
 }
@@ -1335,7 +1362,7 @@ std::vector<CnCNetRoomPlayerType> CnCNetRoomClass::Decode_Players(std::string_vi
 		player.OpenYR = fields[5].find('O') != std::string_view::npos;
 		// Rows from builds before the build id have no seventh field.
 		if (fields.size() > 6) {
-			player.Build = Unescape(fields[6]);
+			player.Build.Id = Unescape(fields[6]);
 		}
 		players.push_back(player);
 	}
@@ -1395,28 +1422,6 @@ std::string CnCNet_Room_Channel(uint32_t random, std::string const & prefix)
 	char digits[8];
 	std::snprintf(digits, sizeof(digits), "%07u", static_cast<unsigned>(random % 10000000u));
 	return(prefix + digits);
-}
-
-
-std::string CnCNet_Build_Identity(std::string_view commit, bool modified, std::string_view architecture, uint32_t packed_version)
-{
-	char version[16];
-	std::snprintf(version, sizeof(version), "%X", static_cast<unsigned>(packed_version));
-	std::string identity(commit);
-	if (modified) {
-		identity += "-modified";
-	}
-	return(identity + "/" + std::string(architecture) + "/" + version);
-}
-
-
-std::string CnCNet_Build_Short(std::string_view build)
-{
-	std::size_t const slash = build.find('/');
-	if (slash == std::string_view::npos || slash == 0) {
-		return(std::string());
-	}
-	return(std::string(build.substr(0, slash)));
 }
 
 

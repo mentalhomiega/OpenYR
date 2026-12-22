@@ -173,7 +173,6 @@ in a room with a spectator in it, so the text of a room without spectators is un
 - LAN lobby: the public player list writes house -3 for a spectator and the private request `R-3,<colour>` asks for it (`Net2_Host_Watch`,
   `Net2_Host_Set_Watching`). The host sends `S1` or `S0` after the options to say whether spectators are allowed. A spectator keeps a
   hidden unique colour, because houses are ordered by colour and every machine must order them alike. Seat counts use the players only.
-  Copies of the game on one PC share a serial number, which the host refuses past two copies; `OPENYR_LAN_MEET=1` lifts that for tests.
 - A mod turns spectators off for LAN and CnCNet with `Spectators=no` in `[Lobby]` of `mod.ini`; the host's command is then ignored.
 
 A match whose only people are spectators does not end at the first defeat as the original game does (`MPlayer_Defeated`): it plays

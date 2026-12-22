@@ -1,0 +1,24 @@
+; One guest of lan-three-host.txt. It joins Hosty's LAN game and logs whether it is in the room (shown accept 1) and the message it got
+; if it was refused. A guest from another build must read which two builds met and who has to update. Start each guest from its own copy of
+; the build folder and with its own Handle, once the host's room is open.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent103 -BinDir <copy of bin\Release> -Script src-agent103/tests/autotest/lan-three-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Settings "[MultiPlayer]`nHandle=Two" -Filter "AUTOTEST (count|text|shown)|Exception"
+; Manual: needs the host and its other guests (see above).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 8000
+ui choose Hosty's Game
+ui wait 800
+ui press Join
+ui wait 5000
+ui shown accept
+ui text #text
+ui shot lan-three-guest
+ui wait 25000
+ui count #players .item
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

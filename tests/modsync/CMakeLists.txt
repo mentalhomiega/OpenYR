@@ -6,6 +6,8 @@ opents_add_test(ModSyncContract
     NAME modsync
     SOURCES modsynccontract.cpp
     ENGINE
+        buildidentity.cpp
+        lanjoin.cpp
         modsync.cpp
         peercheck.cpp
         cncnet/cncnettext.cpp

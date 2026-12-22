@@ -336,7 +336,7 @@ A LAN match holds up to 16 players: MAX_NETWORK_PLAYERS people, and in all MAX_M
 
 No packet has a per-player array. The roster travels as name, house and colour in the game options text, which stays under MAX_GAMEOPT_LENGTH with 16 players. Event IDs are house indexes, so 16 fit.
 
-The network version carries a revision in its top byte (NETWORK_REVISION in ersion.h). A build with another revision is refused as too old or too new, so builds from before 16-player LAN cannot join. The peer check used by CnCNet compares PeerCheck::Network_Build and is unchanged.
+The network version carries a revision in its top byte (`NETWORK_REVISION` in [`code/version.h`](../code/version.h)), and `Build_Number` carries it in its last part. Builds up to Beta 37 compare only these two, so the revision has to rise when a new build must refuse them. Newer builds compare the build id first; see [Two builds that meet](#two-builds-that-meet).
 
 The match size is the smaller of the rules [Maximums] Players (default 16) and the map's numbered starts plus the seats the host added (`Seat_Counts`, [`code/startspots.h`](../code/startspots.h)). Players past the numbered starts start on open ground, from the same spread on every copy. A LAN game offers all 16 colours; a CnCNet room offers 8 until its seats pass 8, and then 16.
 
@@ -507,7 +507,7 @@ After the scenario has loaded and before the connections are created, each machi
 
 | Level | Text names |
 | --- | --- |
-| Game build | The other player's build and ours, as version and platform, such as `0.2.0, 64-bit`. The build number is the packed project version with the platform in its top byte: `1` for x64, `0` for a 32-bit build and for every build before the platform was added ([BUILDING.md](BUILDING.md#why-the-build-is-64-bit-only)) |
+| Game build | The names of both builds and who has to update; see [Two builds that meet](#two-builds-that-meet) |
 | Mod list | The mods each side runs, which mods one side lacks, mods whose files differ, and a different order |
 | Game data | Which of the rules, art and AI files differ, when the mods are the same |
 | Development switches | Whether the autotest harness is active, and whether `OPENYR_PATH_AHEAD` forces paths ahead on or off. Both change what a copy does and neither is part of the match's identity, so every player must have the same ones. The netsync runner starts both copies the same way. The message carries them as a `Switches` word after the mod signature; a build without it sends a shorter message and counts as no report |
@@ -523,6 +523,22 @@ A player who sent no report, as every build before this check does, is logged as
 | `Off` | Sends no report and judges none, like an older build. |
 
 A machine set to `Warn` or `Off` still plays on while another machine on `Refuse` leaves, so testers who change the key should change it on every machine. The packet is ignored by older builds, which log it as an invalid command. A game started from a save with a multiplayer load is checked the same way.
+
+### Two builds that meet
+
+A LAN join request, a LAN refusal, a `NET_PEER_CHECK` and the hello of a CnCNet room each carry the sender's build as `<id>;<commit time>;<name>` ([`code/buildidentity.h`](../code/buildidentity.h)). The id is the one the CnCNet room has compared since `OYRHELLO`: the commit, `-modified` for a changed tree, the platform and the packed version in hex. Two builds are the same when their ids are equal. The commit time tells which one is older, and the name is what the player reads, such as `Beta 37.1`. The name shows the commit too when both builds have the same name.
+
+In the LAN packets and `NET_PEER_CHECK` the build is a 128-byte field after what Beta 37 sends. A packet without it ends before it, and a receiver fills the rest of its buffer with zeros, so a build that names nothing counts as Beta 37 or older.
+
+| Who meets | What Beta 37 reads | What a newer build reads |
+| --- | --- | --- |
+| Beta 37 asks to join a newer LAN host | "Your game version is outdated." | In the chat: "Bob has an older version of OpenYR. You have Beta 37.1. Bob must update OpenYR." |
+| A newer build asks to join a Beta 37 LAN host | Nothing | "The host has an older version of OpenYR. You have Beta 37.1. The host must update OpenYR." |
+| Both are in a match from the CnCNet client | "Bob runs game build 0.2.2, 64-bit. You run build 0.2.0, 64-bit." | "Ann has an older version of OpenYR. You have Beta 37.1. Ann must update OpenYR." |
+| Beta 37 joins a newer host's online room | That its build differs from the host's and to update | The note "different OpenYR build" with the commit, and "Ann has OpenYR (3b1914c4f). You have Beta 37.1. Ann must update OpenYR." |
+| A newer build joins a Beta 37 host's online room | The note with the commit | "The host has OpenYR (3b1914c4f). You have Beta 37.1. The host must update OpenYR." |
+
+A LAN host judges a request in this order: the name, the places in the room, the build, the mods, then the rules, art and AI files ([`code/lanjoin.h`](../code/lanjoin.h)).
 
 ## Starting state
 

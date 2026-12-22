@@ -1,0 +1,21 @@
+; The host half of a LAN game that three guests join (lan-three-guest.txt), more than the two that Beta 37 and older allowed.
+; The last count of the player list must be 4, and #chat must name nobody who was refused.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent103 -Script src-agent103/tests/autotest/lan-three-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Settings "[MultiPlayer]`nHandle=Hosty" -Filter "AUTOTEST (count|text)|refused|Exception"
+; Manual: needs a game copy for the host and one for each guest, all with OPENYR_LAN_MEET=1 (see above); a guest runs from a copy of the build folder (-BinDir).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui click new
+ui waitfor color-pick 60
+ui count #players .item
+ui wait 75000
+ui count #players .item
+ui text #chat
+ui shot lan-three-host
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

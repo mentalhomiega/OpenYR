@@ -32,6 +32,7 @@
 
 #pragma once
 
+#include "buildidentity.h"
 #include "ccfile.h"
 #include "connect.h"
 #include "event.h"
@@ -114,7 +115,6 @@ class SaveStreamClass;
 #define DEFAULT_FRAME_SEND_RATE		3
 
 #define SERIAL_MAX					23
-#define ENCRYPTION_STRING_LENGTH	128
 
 //---------------------------------------------------------------------------
 // Enums
@@ -225,7 +225,6 @@ struct NodeNameType {
 			unsigned int LastTime;		// last time we heard from this guy
 		} Game;
 		struct {
-			char Serial[SERIAL_MAX];	//
 			int House;					// "ActLike" House of this player
 			int Color;					// Color of this player
 			unsigned int CustomColor;			// packed free color (playercolor.h); zero for the stock color in Color
@@ -291,7 +290,7 @@ struct RemoteFileTransferType {
 struct GlobalPacketType {
 	NetCommandType Command;						// One of the enum's defined above
 	char Name[MPLAYER_NAME_MAX];				// Player or Game Name
-	char Serial[SERIAL_MAX];					//
+	char Serial[SERIAL_MAX];					// Unused and sent as zeros; it once held the Tiberian Sun serial number.
 	union {
 		struct {
 			unsigned int IsOpen		: 1;		// 1 = game is open for joining
@@ -309,6 +308,7 @@ struct GlobalPacketType {
 			unsigned int BuildNumber;			///
 			char Mods[MOD_SIGNATURE_MAX];		// The mods the player runs, as ModSync writes them; empty for none or for a build without the check.
 			unsigned int CustomColor;		// The packed free color, or zero for the stock color in Color.
+			char Build[BUILD_IDENTITY_MAX];		// With NET_QUERY_JOIN, the player's build as Build_Identity_Encode writes it. Beta 37 and older send none.
 		} PlayerInfo;
 		struct {
 			#if 0 /// Fields that fall 13 bytes short of where TS keeps FileLength (offset 0x83), so the region is padded instead of mapped.
@@ -346,6 +346,7 @@ struct GlobalPacketType {
 		struct {
 			int Why;							// why were we rejected from the game?
 			char Mods[MOD_SIGNATURE_MAX];		// With REJECT_MODS, the mods the host runs, as ModSync writes them.
+			char Build[BUILD_IDENTITY_MAX];		// The host's build as Build_Identity_Encode writes it. Beta 37 and older send none.
 		} Reject;
 		struct {
 			unsigned int ID;   // unique ID for this chat node
@@ -410,6 +411,7 @@ struct GlobalPacketType {
 			int AIID;
 			char Mods[MOD_SIGNATURE_MAX];		// As ModSync writes them.
 			unsigned int Switches;				// PeerCheck::SWITCH_* bits: development switches in force. A build without the field sends none.
+			char Build[BUILD_IDENTITY_MAX];		// The sender's build as Build_Identity_Encode writes it. Beta 37 and older send none.
 		} PeerCheck;
 
 		/*

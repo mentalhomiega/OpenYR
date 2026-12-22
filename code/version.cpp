@@ -488,6 +488,28 @@ unsigned int VersionClass::Max_Version(void)
 }	/* end of Max_Version */
 
 
+// The release this program was installed or packaged as. Empty for a dev build.
+static std::string Release_Name(void)
+{
+#if defined(_WIN32)
+	return(Build_Name_Running());
+#else
+	return(OPENTS_BUILD_NAME);
+#endif
+}
+
+
+BuildIdentity const & Running_Build(void)
+{
+	static BuildIdentity const running = {
+		Build_Id(OPENTS_COMMIT, OPENTS_COMMIT_DIRTY != 0, OPENTS_ARCH, OPENTS_VERSION_PACKED),
+		OPENTS_COMMIT_TIME,
+		Build_Title(Release_Name(), OPENTS_NIGHTLY_NAME, OPENTS_BASE_BETA),
+	};
+	return(running);
+}
+
+
 /// <summary>
 /// Fetches the version text of the running program: the release name ("Beta 35.2"), the nightly
 /// label or "Dev build after Beta 35.2", then the commit the binary was built from and its architecture.
@@ -497,11 +519,6 @@ unsigned int VersionClass::Max_Version(void)
 /// <returns>Returns with the product version text.</returns>
 char const * Version_Name(void)
 {
-#if defined(_WIN32)
-	std::string const name = Build_Name_Running();
-#else
-	std::string const name = OPENTS_BUILD_NAME;
-#endif
-	static std::string const text = Build_Display_Text(name, OPENTS_NIGHTLY_NAME, OPENTS_BASE_BETA, OPENTS_COMMIT, OPENTS_COMMIT_DIRTY != 0, OPENTS_ARCH);
+	static std::string const text = Build_Display_Text(Release_Name(), OPENTS_NIGHTLY_NAME, OPENTS_BASE_BETA, OPENTS_COMMIT, OPENTS_COMMIT_DIRTY != 0, OPENTS_ARCH);
 	return(text.c_str());
 }

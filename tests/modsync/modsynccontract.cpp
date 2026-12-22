@@ -17,6 +17,8 @@
 #include <string>
 #include <vector>
 
+#include "buildidentity.h"
+#include "lanjoin.h"
 #include "modsync.h"
 #include "peercheck.h"
 #include "testscratch.h"
@@ -72,6 +74,86 @@ ModClass Make_Mod(std::filesystem::path const & root, std::string const & name, 
 ModSync::Signature Sign(std::vector<ModClass> const & mods)
 {
 	return(ModSync::Describe(mods));
+}
+
+
+BuildIdentity Release(char const * commit, std::uint32_t time, char const * name)
+{
+	return{Build_Id(commit, false, "x64", 0x200), time, name};
+}
+
+
+void Test_Build_Identity(void)
+{
+	BuildIdentity const older = Release("aaaaaaaaa", 1000, "Beta 37");
+	BuildIdentity const newer = Release("bbbbbbbbb", 2000, "Beta 37.1");
+
+	Check_Text(Build_Identity_Encode(newer), "bbbbbbbbb/x64/200;2000;Beta 37.1", "a build is written as id, time and name");
+	BuildIdentity const read = Build_Identity_Decode(Build_Identity_Encode(newer));
+	Check(read.Id == newer.Id && read.Time == newer.Time && read.Name == newer.Name, "a written build reads back");
+	Check(read.Same_Build(newer) && !read.Same_Build(older), "builds are the same when their ids are");
+
+	Check_Text(Build_Difference_Text(older, newer, "The host"), "The host has Beta 37.1. You have Beta 37. Update OpenYR to play together.", "the older side is told to update");
+	Check_Text(Build_Difference_Text(newer, older, "Bob"), "Bob has Beta 37. You have Beta 37.1. Bob must update OpenYR.", "the newer side is told who has to update");
+	Check_Text(Build_Difference_Text(newer, BuildIdentity(), "The host"), "The host has an older version of OpenYR. You have Beta 37.1. The host must update OpenYR.", "a build that names none is an older one");
+
+	BuildIdentity const dev = Release("ccccccccc", 3000, "Dev build after Beta 37");
+	BuildIdentity const other_dev = Release("ddddddddd", 3000, "Dev build after Beta 37");
+	Check_Text(Build_Difference_Text(dev, other_dev, "Bob"),
+		"Bob has Dev build after Beta 37 (ddddddddd). You have Dev build after Beta 37 (ccccccccc). You both need the same version.", "two builds of one name show their commits");
+	BuildIdentity arm = newer;
+	arm.Id = Build_Id("bbbbbbbbb", false, "arm64", 0x200);
+	Check_Text(Build_Difference_Text(newer, arm, "Bob"),
+		"Bob has Beta 37.1 (bbbbbbbbb/arm64/200). You have Beta 37.1 (bbbbbbbbb/x64/200). You both need the same version.", "one release on two platforms shows the whole ids");
+
+	BuildIdentity const hostile = Build_Identity_Decode(std::string("a/b/c;12x;%s\n\x01<b>") + std::string(300, 'n'));
+	Check(hostile.Name.rfind("%s<b>nnn", 0) == 0 && hostile.Name.size() == 56, "a name from the network is cleaned and cut");
+	Check(Build_Identity_Encode(Build_Identity_Decode(std::string(300, 'i') + ";4294967295;" + std::string(300, 'n'))).size() < BUILD_IDENTITY_MAX,
+		"the longest build fits its packet field");
+	Check(Build_Identity_Decode("").Id.empty(), "an empty field names no build");
+}
+
+
+// The rules a LAN host applies to a request to join.
+void Test_Lan_Join(void)
+{
+	PeerCheck::Facts host;
+	host.Build = PeerCheck::Network_Build(0x000200u, 2, "x64");
+	host.Identity = Release("bbbbbbbbb", 2000, "Beta 37.1");
+	host.Rules = 11;
+	PeerCheck::Facts const same = host;
+
+	std::vector<LanSeat> room = {{"Host", false}};
+	for (char const * name : {"Two", "Three", "Four", "Five", "Six", "Seven", "Eight"}) {
+		Check(Lan_Judge_Join(room, 8, name, host, same).Answer == LanJoinAnswer::ACCEPT, "a player with the same game is let in while the room has a place");
+		room.push_back({name, false});
+	}
+	Check(Lan_Judge_Join(room, 8, "Nine", host, same).Answer == LanJoinAnswer::ROOM_FULL, "a full room lets nobody in");
+
+	room = {{"Host", false}, {"Two", true}};
+	Check(Lan_Judge_Join(room, 8, "Two", host, same).Answer == LanJoinAnswer::REPEAT, "a request sent again changes nothing");
+	Check(Lan_Judge_Join(room, 2, "Two", host, same).Answer == LanJoinAnswer::REPEAT, "a request sent again is known in a full room");
+	Check(Lan_Judge_Join(room, 8, "Host", host, same).Answer == LanJoinAnswer::NAME_TAKEN, "nobody joins under the host's name");
+	room[1].IsJoiner = false;
+	Check(Lan_Judge_Join(room, 8, "Two", host, same).Answer == LanJoinAnswer::NAME_TAKEN, "nobody joins under a name from another address");
+
+	PeerCheck::Facts beta37 = same;
+	beta37.Build = PeerCheck::Network_Build(0x000200u, 0, "x64");
+	beta37.Identity = BuildIdentity();
+	LanJoinDecision decision = Lan_Judge_Join(room, 8, "Bob", host, beta37);
+	Check(decision.Answer == LanJoinAnswer::REFUSED && decision.Verdict.Differs == PeerCheck::Level::BUILD, "a player on Beta 37 is refused for the build");
+	Check_Text(decision.Verdict.Text, "Bob has an older version of OpenYR. You have Beta 37.1. Bob must update OpenYR.", "the host reads who has to update");
+
+	PeerCheck::Facts next = same;
+	next.Identity = Release("ccccccccc", 3000, "Beta 38");
+	next.Rules = 12;
+	decision = Lan_Judge_Join(room, 8, "Bob", host, next);
+	Check(decision.Answer == LanJoinAnswer::REFUSED && decision.Verdict.Differs == PeerCheck::Level::BUILD, "two releases with one version number are different builds");
+
+	PeerCheck::Facts edited = same;
+	edited.Rules = 12;
+	decision = Lan_Judge_Join(room, 8, "Bob", host, edited);
+	Check(decision.Answer == LanJoinAnswer::REFUSED && decision.Verdict.Differs == PeerCheck::Level::DATA, "a player with other rules is refused for the files");
 }
 
 
@@ -294,16 +376,17 @@ int main(void)
 		Check(verdict.Differs == PeerCheck::Level::BUILD, "a different build outranks everything");
 		Check_Text(verdict.Text, "Bob runs game build 0.0.8, 32-bit or older. You run build 0.0.7, 32-bit or older.", "the build text gives both builds");
 
-		here.Build = PeerCheck::Network_Build(0x000200u, "x64");
-		there.Build = PeerCheck::Network_Build(0x000200u, "x86");
+		here.Build = PeerCheck::Network_Build(0x000200u, 0, "x64");
+		there.Build = PeerCheck::Network_Build(0x000200u, 0, "x86");
 		Check(here.Build == 0x01000200u, "a 64-bit build carries platform 1 above the version");
 		Check(there.Build == 0x000200u, "a 32-bit build keeps the plain packed version, as older builds of either platform sent");
-		Check(PeerCheck::Network_Build(0x000200u, "arm64") == 0x02000200u, "an ARM64 build carries platform 2");
-		Check(PeerCheck::Network_Build(0xAB000200u, "x64") == 0x01000200u, "the version's top byte never reaches the platform");
+		Check(PeerCheck::Network_Build(0x000200u, 0, "arm64") == 0x02000200u, "an ARM64 build carries platform 2");
+		Check(PeerCheck::Network_Build(0xAB000200u, 0, "x64") == 0x01000200u, "the version's top byte never reaches the platform");
 		verdict = PeerCheck::Judge(here, there, "Bob");
 		Check(verdict.Differs == PeerCheck::Level::BUILD, "the same version on another platform is a different build");
 		Check_Text(verdict.Text, "Bob runs game build 0.2.0, 32-bit or older. You run build 0.2.0, 64-bit.", "the build text names both platforms");
 		Check_Text(PeerCheck::Describe_Build(0x07000102u), "0.1.2, platform 7", "an unknown platform is named by its number");
+		Check_Text(PeerCheck::Describe_Build(PeerCheck::Network_Build(0x000200u, 2, "x64")), "0.2.2, 64-bit", "Beta 37 reads the network revision as the last part of the version");
 		there.Build = 8;
 
 		Check(PeerCheck::Mode_From_Text("") == PeerCheck::Mode::REFUSE, "no key refuses");
@@ -379,6 +462,9 @@ int main(void)
 		reports.Clear();
 		Check(!reports.Has(seats[1].Address, 602), "clearing forgets every report");
 	}
+
+	Test_Build_Identity();
+	Test_Lan_Join();
 
 	std::filesystem::remove_all(root);
 

@@ -662,7 +662,7 @@ CnCNetRoomConfigType Room_Config(std::string nick, std::string build)
 	config.OwnNick = std::move(nick);
 	config.Channel = ROOM;
 	config.HostNick = "Host";
-	config.Build = std::move(build);
+	config.Build.Id = std::move(build);
 	return(config);
 }
 
@@ -702,7 +702,7 @@ void Test_Room(void)
 	host.Apply(Room_Event(IRCEventKind::JOINED, "Guest", ROOM), 100);
 	Check(guest.Status() == CnCNetRoomStatus::WAITING_HOST, "room: a guest waits for the host after joining");
 	sent = Deliver(guest, "Guest", {&host}, 200);
-	Check(Sent(sent, CnCNetRoomSendKind::CTCP, "OYRHELLO") && sent[0].Text == "1;b1", "room: the guest says hello with protocol and build");
+	Check(Sent(sent, CnCNetRoomSendKind::CTCP, "OYRHELLO") && sent[0].Text == "1;b1;0;", "room: the guest says hello with protocol and build");
 	Check(host.Players().size() == 2 && host.Find_Player("guest") != nullptr && host.Find_Player("Guest")->Color == 1,
 		"room: the host seats a guest with the same build on the first free colour");
 	sent = Deliver(host, "Host", {&guest}, 300);
@@ -1243,18 +1243,18 @@ void Test_Room_Notice(void)
 
 void Test_Build_Identity(void)
 {
-	Check(CnCNet_Build_Identity("023533ea", false, "x86", 0x200) == "023533ea/x86/200", "build id: commit, architecture and packed version");
-	Check(CnCNet_Build_Identity("023533ea", true, "x64", 0x200) == "023533ea-modified/x64/200", "build id: a modified tree is marked");
-	Check(CnCNet_Build_Short("023533ea-modified/x64/200") == "023533ea-modified", "build id: the room shows the commit and its marker");
-	Check(CnCNet_Build_Short("0.2.0 (023533ea, x86)").empty() && CnCNet_Build_Short("").empty() && CnCNet_Build_Short("/x86/200").empty(),
+	Check(Build_Id("023533ea", false, "x86", 0x200) == "023533ea/x86/200", "build id: commit, architecture and packed version");
+	Check(Build_Id("023533ea", true, "x64", 0x200) == "023533ea-modified/x64/200", "build id: a modified tree is marked");
+	Check(Build_Id_Commit("023533ea-modified/x64/200") == "023533ea-modified", "build id: the room shows the commit and its marker");
+	Check(Build_Id_Commit("0.2.0 (023533ea, x86)").empty() && Build_Id_Commit("").empty() && Build_Id_Commit("/x86/200").empty(),
 		"build id: an older display text or an empty id shows no commit");
 }
 
 
 void Test_Build_Gate(void)
 {
-	std::string const mine = CnCNet_Build_Identity("abc1234", false, "x86", 0x200);
-	std::string const theirs = CnCNet_Build_Identity("def5678", false, "x86", 0x200);
+	std::string const mine = Build_Id("abc1234", false, "x86", 0x200);
+	std::string const theirs = Build_Id("def5678", false, "x86", 0x200);
 
 	// A hello from an older build carries display text, and one in another room protocol is read as no build id.
 	CnCNetRoomClass parsed = CnCNetRoomClass::Host(Room_Config("Host", mine), {{"Map", "Lake"}}, 0);
@@ -1266,7 +1266,7 @@ void Test_Build_Gate(void)
 	CnCNetRoomPlayerType const * newer = parsed.Find_Player("Newer");
 	Check(older != nullptr && older->OpenYR && parsed.Build_Problem(*older) == "different OpenYR build",
 		"build gate: an older build's hello is a different build with no commit shown");
-	Check(newer != nullptr && newer->Build.empty() && parsed.Build_Problem(*newer) == "different OpenYR build",
+	Check(newer != nullptr && newer->Build.Id.empty() && parsed.Build_Problem(*newer) == "different OpenYR build",
 		"build gate: a hello in another room protocol announces no build id");
 
 	CnCNetRoomClass host = CnCNetRoomClass::Host(Room_Config("Host", mine), {{"Map", "Lake"}}, 0);
@@ -1298,7 +1298,7 @@ void Test_Build_Gate(void)
 	Check(host.Can_Start(), "build gate: the host can start once that player has left");
 
 	// The same commit built for another platform computes a different game.
-	CnCNetRoomClass wide = CnCNetRoomClass::Guest(Room_Config("Wide", CnCNet_Build_Identity("abc1234", false, "x64", 0x200)), 40);
+	CnCNetRoomClass wide = CnCNetRoomClass::Guest(Room_Config("Wide", Build_Id("abc1234", false, "x64", 0x200)), 40);
 	wide.Apply(Room_Event(IRCEventKind::JOINED, "Wide", ROOM), 40);
 	host.Apply(Room_Event(IRCEventKind::JOINED, "Wide", ROOM), 40);
 	Deliver(wide, "Wide", {&host}, 40);
@@ -1310,20 +1310,50 @@ void Test_Build_Gate(void)
 		&& wide.Build_Differs_From_Host(), "build gate: the same commit on another platform is held back");
 	host.Apply(Room_Event(IRCEventKind::PARTED, "Wide", ROOM), 60);
 
+	// Two releases name each other and say which of them has to update.
+	CnCNetRoomConfigType newer_config = Room_Config("Host", theirs);
+	newer_config.Build.Name = "Beta 37.1";
+	newer_config.Build.Time = 2000;
+	CnCNetRoomConfigType older_config = Room_Config("Late", mine);
+	older_config.Build.Name = "Beta 37";
+	older_config.Build.Time = 1000;
+	CnCNetRoomClass release = CnCNetRoomClass::Host(newer_config, {{"Map", "Lake"}}, 0);
+	release.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	release.Take_Outgoing();
+	CnCNetRoomClass late = CnCNetRoomClass::Guest(older_config, 0);
+	late.Apply(Room_Event(IRCEventKind::JOINED, "Late", ROOM), 0);
+	release.Apply(Room_Event(IRCEventKind::JOINED, "Late", ROOM), 0);
+	Deliver(late, "Late", {&release}, 10);
+	Deliver(release, "Host", {&late}, 10);
+	CnCNetRoomPlayerType const * late_row = release.Find_Player("Late");
+	Check(late_row != nullptr && release.Build_Problem(*late_row) == "different OpenYR build (Beta 37)", "build gate: a release is noted by its name");
+	Check(late_row != nullptr && release.Build_Difference(*late_row) == "Late has Beta 37. You have Beta 37.1. Late must update OpenYR.",
+		"build gate: the host reads who has to update");
+	Check(late.Build_Differs_From_Host() && late.Host_Build_Difference() == "The host has Beta 37.1. You have Beta 37. Update OpenYR to play together.",
+		"build gate: the guest reads the host's build and that it has to update");
+
+	// A Beta 37 host sends only its id, in its player row.
+	newer_config.OwnNick = "Ahead";
+	CnCNetRoomClass ahead = CnCNetRoomClass::Guest(newer_config, 0);
+	ahead.Apply(Room_Event(IRCEventKind::JOINED, "Ahead", ROOM), 0);
+	ahead.Apply(Room_Event(IRCEventKind::CTCP, "Host", ROOM, "OYRPLAYERS", "Host,-1,0,-1,-1,HO," + mine), 10);
+	Check(ahead.Host_Build_Difference() == "The host has OpenYR (abc1234). You have Beta 37.1. The host must update OpenYR.",
+		"build gate: a host that names only its id is the older one");
+
 	std::vector<CnCNetRoomPlayerType> players(3);
 	players[0].Name = "Host";
 	players[0].Host = true;
 	players[0].OpenYR = true;
-	players[0].Build = mine;
+	players[0].Build.Id = mine;
 	players[1].Name = "Guest";
 	players[1].OpenYR = true;
-	players[1].Build = theirs;
+	players[1].Build.Id = theirs;
 	players[2].Name = "Stock";
 	std::vector<CnCNetRoomPlayerType> const decoded = CnCNetRoomClass::Decode_Players(CnCNetRoomClass::Encode_Players(players));
-	Check(decoded.size() == 3 && decoded[1].OpenYR && decoded[1].Build == theirs && !decoded[2].OpenYR && decoded[2].Build.empty(),
+	Check(decoded.size() == 3 && decoded[1].OpenYR && decoded[1].Build.Id == theirs && !decoded[2].OpenYR && decoded[2].Build.Id.empty(),
 		"build gate: the build id and the OpenYR mark survive the player list");
 	std::vector<CnCNetRoomPlayerType> const older_row = CnCNetRoomClass::Decode_Players("Old,-1,0,-1,-1,H");
-	Check(older_row.size() == 1 && older_row[0].Host && !older_row[0].OpenYR && older_row[0].Build.empty(),
+	Check(older_row.size() == 1 && older_row[0].Host && !older_row[0].OpenYR && older_row[0].Build.Id.empty(),
 		"build gate: a player row from before the build id has no build id");
 }
 
@@ -1754,7 +1784,7 @@ void Test_Tunnel_Bridge(void)
 // 8 players with the longest nicks the lobby allows, as the line limit is meant for.
 CnCNetRoomClass Full_Host(std::vector<std::string> & names, bool ready)
 {
-	std::string const build = CnCNet_Build_Identity("a48ea63", false, "x64", 0x20000);
+	std::string const build = Build_Id("a48ea63", false, "x64", 0x20000);
 	CnCNetRoomClass host = CnCNetRoomClass::Host(Room_Config(names[0], build), {{"Map", "Lake"}}, 0);
 	host.Apply(Room_Event(IRCEventKind::JOINED, names[0], ROOM), 0);
 	for (std::size_t index = 1; index < names.size(); ++index) {
@@ -1920,7 +1950,7 @@ CnCNetRoomConfigType Guest_Config(std::string const & nick, std::string const & 
 
 void Test_Wide_Room(void)
 {
-	std::string const build = CnCNet_Build_Identity("a48ea63", false, "x64", 0x20000);
+	std::string const build = Build_Id("a48ea63", false, "x64", 0x20000);
 
 	// A room of eight or fewer sends the text it always has.
 	std::vector<std::string> const few = Long_Names(8, 15);
@@ -1934,11 +1964,11 @@ void Test_Wide_Room(void)
 	two[0].Name = "Host";
 	two[0].Host = true;
 	two[0].OpenYR = true;
-	two[0].Build = "b1";
+	two[0].Build.Id = "b1";
 	two[0].Color = 0;
 	two[1].Name = "Gu,est";
 	two[1].OpenYR = true;
-	two[1].Build = "b1";
+	two[1].Build.Id = "b1";
 	two[1].Color = 1;
 	two[1].Ready = true;
 	Check(CnCNetRoomClass::Encode_Players(two) == "Host,-1,0,-1,-1,HO,b1|Gu%2Cest,-1,1,-1,-1,RO,b1", "wide room: the roster row text is unchanged");
@@ -2045,7 +2075,7 @@ void Test_Wide_Room(void)
 	crowd.Apply(Room_Event(IRCEventKind::JOINED, "Stock", ROOM), 200);
 	Check(crowd.Players().size() == 8 && crowd.Pending_Count() == 1, "wide room: a ninth player that has not said hello is not listed yet");
 	crowd.Apply(Room_Event(IRCEventKind::JOINED, "Other", ROOM), 205);
-	crowd.Apply(Room_Event(IRCEventKind::CTCP, "Other", ROOM, "OYRHELLO", "1;" + CnCNet_Build_Identity("def5678", false, "x64", 0x20000)), 210);
+	crowd.Apply(Room_Event(IRCEventKind::CTCP, "Other", ROOM, "OYRHELLO", "1;" + Build_Id("def5678", false, "x64", 0x20000)), 210);
 	sent = crowd.Take_Outgoing();
 	Check(crowd.Players().size() == 8 && Sent(sent, CnCNetRoomSendKind::KICK, "Other"), "wide room: another build is refused the ninth place");
 	crowd.Tick(200 + 30000);

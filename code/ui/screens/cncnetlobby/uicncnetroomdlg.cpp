@@ -41,7 +41,6 @@
 #include "monotonic.h"
 #include "netshare.h"
 #include "nettiming.h"
-#include "opents_build.h"
 #include "playercolor.h"
 #include "rules.h"
 #include "sdl/sdlwindow.h"
@@ -951,6 +950,11 @@ void CnCNetRoomServiceClass::Fill_Chat(UINetLobbyState & state)
 		if (std::any_of(TheRoom.Players().begin(), TheRoom.Players().end(),
 				[&](CnCNetRoomPlayerType const & player) { return(!TheRoom.Build_Problem(player).empty()); })) {
 			Add_Notice(state, "The game cannot start until every player is on your OpenYR build. Remove the players with a note under their name.");
+			for (CnCNetRoomPlayerType const & player : TheRoom.Players()) {
+				if (player.OpenYR && !TheRoom.Build_Problem(player).empty()) {
+					Add_Notice(state, TheRoom.Build_Difference(player));
+				}
+			}
 		}
 	}
 	// The match's network options are one line above the chat, not a chat line, so they stay in view and in one row.
@@ -969,7 +973,7 @@ void CnCNetRoomServiceClass::Fill_Chat(UINetLobbyState & state)
 		Add_Notice(state, Open_Ground_Note());
 	}
 	if (!TheRoom.Is_Host() && TheRoom.Build_Differs_From_Host()) {
-		Add_Notice(state, "Your OpenYR build differs from the host's. Update OpenYR to the host's build to play this game.");
+		Add_Notice(state, TheRoom.Host_Build_Difference());
 	}
 	if (CnCNetChannelType const * channel = Lobby.Find_Channel(TheRoom.Channel())) {
 		for (CnCNetChatLineType const & entry : channel->Lines) {
@@ -1104,7 +1108,7 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 			return("Waiting for the host to let you in...");
 		}
 		if (TheRoom.Build_Differs_From_Host()) {
-			return("Your OpenYR build differs from the host's. Update it to the host's build to get ready.");
+			return(TheRoom.Host_Build_Difference());
 		}
 		if (!LobbyProblem.empty()) {
 			return(LobbyProblem);
@@ -1740,8 +1744,8 @@ UICnCNetRoomResult UI_CnCNet_Room_Dialog(CnCNetSessionClass & session, UICnCNetR
 	config.Channel = setup.Channel;
 	config.Key = setup.Password;
 	config.HostNick = setup.HostNick;
-	config.Build = CnCNet_Build_Identity(OPENTS_COMMIT, OPENTS_COMMIT_DIRTY != 0, OPENTS_ARCH, OPENTS_VERSION_PACKED);
-	DebugString("[CnCNet] Room build id %s.\n", config.Build.c_str());
+	config.Build = Running_Build();
+	DebugString("[CnCNet] Room build id %s.\n", config.Build.Id.c_str());
 	// The guest's start check needs the service, which is built from this config; messages arrive only after it exists.
 	CnCNetRoomServiceClass * service_for_start = nullptr;
 	if (setup.Host) {

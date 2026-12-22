@@ -621,12 +621,11 @@ BEGIN
     TXT_COLOR_IN_USE        "The requested color is already taken."
     TXT_NO_CLAN             "You must be in a BattleClan to join this game."
     TXT_LANGCODE            "0"
-    TXT_SERIAL_DUP          "There are already 2 players with your serial# in that game."
 END
 
 STRINGTABLE DISCARDABLE 
 BEGIN
-    TXT_MISMATCH            "Game versions incompatible. To make sure you have the latest version, visit www.westwood.com"
+    TXT_MISMATCH            "Your game files differ from the host's. Everyone needs the same files."
     TXT_NO_EXPANSION_SCENARIO 
                             "Error - other player does not have this expansion scenario."
     TXT_SCENARIO_ERROR      "Incompatable scenario file detected. The scenario may be corrupt."

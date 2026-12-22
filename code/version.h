@@ -32,7 +32,13 @@
 
 #pragma once
 
+#include "buildidentity.h"
 #include "opents_version.h"
+
+// The network revision, raised whenever what a LAN lobby or match sends changes meaning, so an older build is refused as too old or too new.
+// Revision 1: LAN games of up to 16 people and computer players.
+// Revision 2: a join request, a refusal and a peer check name the sender's build.
+constexpr unsigned int NETWORK_REVISION = 2;
 
 enum CommProtocolType {
 	COMM_PROTOCOL_SINGLE_NO_COMP = 0,   // single frame with no compression
@@ -110,12 +116,6 @@ class VersionClass {
 			MINOR_VERSION = (OPENTS_VERSION_MINOR << 8) | OPENTS_VERSION_PATCH
 		};
 
-		// The network revision, raised whenever what a LAN lobby or match sends changes meaning, so an older build is refused as too old or too new.
-		// Revision 1: LAN games of up to 16 people and computer players.
-		enum NetworkRevisionEnum {
-			NETWORK_REVISION = 1
-		};
-
 		// The versions this program will connect to. A prerelease is not distinguished
 		// here, so a prerelease and its final release connect to each other.
 		enum VersionRangeEnum {
@@ -160,5 +160,8 @@ class VersionClass {
 };
 
 char const * Version_Name(void);
+
+// What this build tells the other players of a network game about itself.
+BuildIdentity const & Running_Build(void);
 
 /************************** end of version.h *******************************/

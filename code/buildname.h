@@ -23,6 +23,10 @@ std::string Build_Label(std::string const & name);
 // build name baked in at build time, in that order. Empty when none names the build.
 std::string Build_Name_Choose(std::string const & installed, std::string const & packaged, std::string const & baked);
 
+// The first non-empty of the release name, the nightly label and "Dev build after <base>", which is
+// "Dev build" when the base beta is empty.
+std::string Build_Title(std::string const & name, std::string const & nightly, std::string const & base);
+
 // The text the title menu shows. A named build reads "Beta 35.2 (a1b2c3d, x64)". Without a name,
 // a nightly reads "<nightly label> (a1b2c3d, x64)" and any other build reads
 // "Dev build after <base> (a1b2c3d, x64)", or "Dev build (a1b2c3d, x64)" when the base beta is empty.

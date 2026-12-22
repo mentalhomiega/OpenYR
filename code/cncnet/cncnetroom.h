@@ -15,6 +15,7 @@
 
 #pragma once
 
+#include "buildidentity.h"
 #include "cncnet/ircclient.h"
 #include "playerlimits.h"
 #include "spectators.h"
@@ -92,7 +93,9 @@ struct CnCNetRoomPlayerType
 	bool Ready = false;
 	bool Host = false;
 	bool OpenYR = false;    // Said hello, so it runs OpenYR whatever its build.
-	std::string Build;      // The build id it announced; empty for an older build that announced none.
+	// The build it announced; empty for an older build that announced none. Only the id is in the player list, so a
+	// guest knows no names but its own and the host's.
+	BuildIdentity Build;
 	// Host only, never on the wire: what the player last reported about its copy of the room's options (OYRFILES). The
 	// digest says which options the report is about; the problem is empty when the player has the map and files.
 	std::string FilesDigest;
@@ -119,7 +122,7 @@ struct CnCNetRoomConfigType
 	std::string Channel;
 	std::string Key;            // Room password; empty uses CnCNet_Room_Key(Channel).
 	std::string HostNick;       // Guests only.
-	std::string Build;          // The build id this build announces; see CnCNet_Build_Identity.
+	BuildIdentity Build;        // The build this machine announces.
 	std::string Notice;         // Host only: said in the channel once for every player who joins; empty says nothing.
 	CnCNetRoomLimitsType Limits;
 	uint64_t HelloTimeoutMS = 20000;
@@ -192,6 +195,10 @@ class CnCNetRoomClass
 
 		// Guest only: the host's row names a different build than ours.
 		bool Build_Differs_From_Host(void) const;
+
+		// Which builds this machine and a listed player, or the host, have and who has to update.
+		std::string Build_Difference(CnCNetRoomPlayerType const & player) const;
+		std::string Host_Build_Difference(void) const;
 
 		// A guest acts on a start only when it is ready (or the host names it as forced), the start comes from the host,
 		// its build matches the host's and Options_Playable accepts the host's options. A start for a guest that is
@@ -312,6 +319,7 @@ class CnCNetRoomClass
 		void Guest_Players(IRCEventType const & event);
 		void Guest_Player_Piece(IRCEventType const & event);
 		void Guest_Start_Piece(IRCEventType const & event);
+		void Guest_Build(IRCEventType const & event);
 		void Guest_Refuse(IRCEventType const & event);
 		void Guest_Start(std::string const & text);
 		void Guest_Abort(IRCEventType const & event);
@@ -331,7 +339,7 @@ class CnCNetRoomClass
 		void Refuse(std::string const & nick, std::string const & reason);
 		void Seat_Joiner(CnCNetRoomPlayerType player);
 		bool Admit(CnCNetRoomPlayerType const & player);
-		bool Host_Build(std::string & build) const;
+		CnCNetRoomPlayerType const * Host_Player(void) const;
 		bool Setup_Allowed(CnCNetRoomPlayerType const & player, int side, int color, int start, int team) const;
 		void Apply_Setup(CnCNetRoomPlayerType & player, int side, int color, int start, int team);
 		void Clear_Ready(void);
@@ -368,6 +376,8 @@ class CnCNetRoomClass
 		std::string FilesSent;
 		bool FilesDirty = true;
 		uint64_t NextFilesCheck = 0;
+		// Guest only: the build a host on another one named to us. Beta 37 and older hosts name none.
+		BuildIdentity HostBuild;
 		std::map<std::string, std::string> OptionList;
 		std::map<std::string, std::string> StartList;
 		std::map<std::string, std::string> StartOptions;
@@ -424,12 +434,3 @@ std::string CnCNet_Room_Password_Problem(std::string_view password);
 
 // A room channel name from a random number: the prefix, "#cncnet-yr-game" by default, and seven digits.
 std::string CnCNet_Room_Channel(uint32_t random, std::string const & prefix = "#cncnet-yr-game");
-
-
-// The build id a build announces in its room hello: "<commit>/<architecture>/<packed version in hex>",
-// with "-modified" after the commit when tracked files differ from it.
-std::string CnCNet_Build_Identity(std::string_view commit, bool modified, std::string_view architecture, uint32_t packed_version);
-
-// The commit of a build id from CnCNet_Build_Identity, as the room shows it. Empty for any other text,
-// such as the display version an older build announced.
-std::string CnCNet_Build_Short(std::string_view build);

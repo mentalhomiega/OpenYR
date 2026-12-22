@@ -59,6 +59,7 @@
 #include "opents_version.h"
 #include "pcx.h"
 #include "sdl/sdlwindow.h"
+#include "version.h"
 #include "win.h"
 #include "wwmouse.h"
 
@@ -128,14 +129,14 @@ void Focus_Restore(void)
 
 /// <summary>
 /// Fetches the build number of this executable.
-/// This routine is used by the network code to check that every machine joining a
-/// game is running the same build.
+/// Beta 37 and older compare nothing else to tell whether a player runs the same build, so this number
+/// has to differ from theirs. Newer builds compare Running_Build().
 /// </summary>
-/// <returns>Returns with the packed project version this executable was built from, with its platform in the
-/// top byte, so a 32-bit build and a 64-bit build refuse each other.</returns>
+/// <returns>Returns with the packed project version plus the network revision, with the platform in the
+/// top byte.</returns>
 unsigned int Build_Number(void)
 {
-	return(PeerCheck::Network_Build(OPENTS_VERSION_PACKED, OPENTS_ARCH));
+	return(PeerCheck::Network_Build(OPENTS_VERSION_PACKED, NETWORK_REVISION, OPENTS_ARCH));
 }
 
 

@@ -43,6 +43,11 @@ namespace NetGlobal
 		// The options arm is the widest, so a packet with it ends where the struct ends.
 		static_assert(HEADER_SIZE + sizeof(GlobalPacketType::Options) == PACKET_SIZE);
 
+		// Length_With_Build finds the build at the end of these arms.
+		static_assert(offsetof(GlobalPacketType, PlayerInfo.Build) + BUILD_IDENTITY_MAX == HEADER_SIZE + sizeof(GlobalPacketType::PlayerInfo));
+		static_assert(offsetof(GlobalPacketType, Reject.Build) + BUILD_IDENTITY_MAX == HEADER_SIZE + sizeof(GlobalPacketType::Reject));
+		static_assert(offsetof(GlobalPacketType, PeerCheck.Build) + BUILD_IDENTITY_MAX == HEADER_SIZE + sizeof(GlobalPacketType::PeerCheck));
+
 
 		static_assert(sizeof(NetCommandType) == sizeof(int));
 
@@ -55,6 +60,19 @@ namespace NetGlobal
 			int number;
 			std::memcpy(&number, packet, sizeof(number));
 			return(number);
+		}
+
+
+		/// <summary>
+		/// Returns the length of a packet whose arm ends with the sender's build. A packet that names no
+		/// build ends before that field, as Beta 37 and older send it.
+		/// </summary>
+		std::size_t Length_With_Build(void const * packet, std::size_t available, std::size_t arm_size) noexcept
+		{
+			std::size_t const full_length = HEADER_SIZE + arm_size;
+			std::size_t const short_length = full_length - BUILD_IDENTITY_MAX;
+			bool const named = available >= full_length && static_cast<char const *>(packet)[short_length] != '\0';
+			return(named ? full_length : short_length);
 		}
 
 
@@ -222,13 +240,13 @@ namespace NetGlobal
 			case NET_ANSWER_PLAYER:
 			case NET_QUERY_JOIN:
 			case NET_CONFIRM_JOIN:
-				return(HEADER_SIZE + sizeof(GlobalPacketType::PlayerInfo));
+				return(Length_With_Build(packet, available, sizeof(GlobalPacketType::PlayerInfo)));
 
 			case NET_CHAT_ANNOUNCE:
 				return(HEADER_SIZE + sizeof(GlobalPacketType::Chat));
 
 			case NET_REJECT_JOIN:
-				return(HEADER_SIZE + sizeof(GlobalPacketType::Reject));
+				return(Length_With_Build(packet, available, sizeof(GlobalPacketType::Reject)));
 
 			case NET_MESSAGE:
 				return(HEADER_SIZE + sizeof(GlobalPacketType::Message));
@@ -267,7 +285,7 @@ namespace NetGlobal
 				return(HEADER_SIZE + sizeof(GlobalPacketType::LoadGame));
 
 			case NET_PEER_CHECK:
-				return(HEADER_SIZE + sizeof(GlobalPacketType::PeerCheck));
+				return(Length_With_Build(packet, available, sizeof(GlobalPacketType::PeerCheck)));
 
 			case NET_START_STATE:
 				return(HEADER_SIZE + sizeof(GlobalPacketType::StartState));
@@ -468,11 +486,6 @@ namespace NetGlobal
 		switch (command) {
 			case NET_QUERY_JOIN:
 			case NET_ANSWER_PLAYER:
-				if (!Text_Terminated(packet, packet_length, sizeof(NetCommandType) + sizeof(GlobalPacketType::Name), sizeof(GlobalPacketType::Serial))) {
-					return(DecodeError::UNTERMINATED_SERIAL);
-				}
-				[[fallthrough]];
-
 			case NET_CONFIRM_JOIN:
 				if (!Color_Is_Valid(message->PlayerInfo.Color) || !Custom_Is_Valid(message->PlayerInfo.CustomColor)) {
 					return(DecodeError::INVALID_COLOR);
@@ -835,7 +848,6 @@ namespace NetGlobal
 			case DecodeError::AMBIGUOUS_SENDER: return("ambiguous session-member endpoint");
 			case DecodeError::SENDER_NOT_MASTER: return("sender is not the master");
 			case DecodeError::INVALID_SAVE_SLOT: return("invalid saved game slot");
-			case DecodeError::UNTERMINATED_SERIAL: return("unterminated serial");
 			case DecodeError::UNTERMINATED_OPTIONS: return("unterminated game options");
 			case DecodeError::UNTERMINATED_MODS: return("unterminated mod list");
 			case DecodeError::INVALID_PREVIEW: return("invalid map preview");

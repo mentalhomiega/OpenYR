@@ -34,6 +34,7 @@
 #include "houstype.h"
 #include "init.h"
 #include "ipxmgr.h"
+#include "lanjoin.h"
 #include "lanlobbymode.h"
 #include "language/language.h"
 #include "mapgen.h"
@@ -59,6 +60,7 @@
 #include "ui/screens/msgbox/uimsgbox.h"
 #include "ui/screens/netlobby/uinetlobby.h"
 #include "utf8.h"
+#include "version.h"
 #include "winstub.h"
 #include "wsproto.h"
 #include "wspudp.h"
@@ -102,6 +104,17 @@ static void Put_Packet_Mod_Signature(char (&field)[MOD_SIGNATURE_MAX], ModSync::
 	std::memcpy(field, text.data(), std::min(text.size(), sizeof(field) - 1));
 }
 
+// Reads the build a packet field names. Beta 37 and older leave it empty.
+static BuildIdentity Packet_Build(char const (&field)[BUILD_IDENTITY_MAX])
+{
+	return(Build_Identity_Decode(std::string_view(field, strnlen(field, sizeof(field)))));
+}
+
+static void Put_Packet_Build(char (&field)[BUILD_IDENTITY_MAX])
+{
+	UTF8::Copy(field, sizeof(field), Build_Identity_Encode(Running_Build()).c_str());
+}
+
 bool Net2ReadyToGo(int load_game);
 static void Net2_Sign_Off(void);
 void Net2ServiceGameList(void);
@@ -109,7 +122,6 @@ void Net2ServiceGameList(void);
 int CurGame;
 UINetChoice _netresponse;
 JoinStateType JoinState;
-char SerialNumber[23];
 bool Net2IsGameListActive = true;
 bool Net2GameStarted = false;
 
@@ -634,7 +646,6 @@ void Net2Host_Game(void)
 
 		NodeNameType * who = new NodeNameType;
 		strcpy(who->Name, Session.Handle);
-		strcpy(who->Player.Serial, SerialNumber);
 		who->Player.House = Session.House;
 		who->Player.Color = Session.ColorIdx;
 		who->Player.CustomColor = Session.CustomColor;
@@ -1108,92 +1119,6 @@ int Net2SetHouseAndColor(char *who, int house, int color, unsigned int custom)
 }
 
 
-/// <summary>
-/// Fetches the serial number recorded in the registry.
-/// A key that is missing, or that cannot be opened, simply leaves the buffer as it was
-/// found -- the caller is expected to have primed it with something harmless.
-/// </summary>
-/// <param name="serial">Buffer to fill in with the serial number found.</param>
-/// <param name="reg_key">The registry key, beneath the local machine hive, to read from.</param>
-/// <remarks>Be sure the buffer is big enough to hold an entire encrypted serial number.</remarks>
-static void Get_Serial_From_Registry(char * serial, char const * reg_key)
-{
-	if (reg_key && strlen(reg_key) != 0) {
-		HKEY rKey;
-		char keyname[256];
-		strcpy(keyname, reg_key);
-		if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, keyname, 0, KEY_READ, &rKey) == ERROR_SUCCESS) {
-			DWORD type;
-			DWORD sizeOfBuffer = ENCRYPTION_STRING_LENGTH;
-			RegQueryValueEx(rKey, "Serial", NULL, &type, (BYTE *)serial, &sizeOfBuffer);
-			RegCloseKey(rKey);
-		}
-	}
-	serial[SERIAL_MAX-1] = 0;
-}
-
-
-/// <summary>
-/// Fetches the decrypted serial number of this installation.
-/// The scrambled serial is pulled out of the registry and then unpicked with the key file
-/// that shipped alongside the game. This routine is used to identify the player to the
-/// online service.
-/// </summary>
-/// <param name="buffer">Buffer to fill in with the decrypted serial number.</param>
-/// <returns>bool; Was the serial number recovered? Failure means the key file was not
-/// available.</returns>
-/// <remarks>Be sure the destination buffer is big enough to hold an entire serial number.</remarks>
-bool Decrypt_Serial(char * buffer)
-{
-	char serial[ENCRYPTION_STRING_LENGTH];
-
-	bool encrypt = false;
-
-	memset(serial, '0', SERIAL_MAX-1);
-	serial[SERIAL_MAX-1] = 0;
-	strcpy(buffer, serial);
-	memset(serial, 0, sizeof(serial));
-
-	Get_Serial_From_Registry(serial, "SOFTWARE\\Westwood\\Tiberian Sun");
-
-	strcpy(buffer, serial);
-
-	int sign = encrypt ? 1 : -1;
-
-	int number;
-	int temp;
-	int pos = 0;
-
-	FILE *in = fopen("woldata.key", "r");
-
-	if (in == NULL) {
-		return(false);
-	}
-
-	while ((number = fgetc(in)) != EOF) {
-		temp = serial[pos] - '0';
-		temp %= 10;
-		number *= sign;
-		temp += number;
-		temp += 1000;
-		temp %= 10;
-		temp += '0';
-		serial[pos] = temp;
-
-		pos++;
-		if (pos == (int)strlen(serial)) {
-			pos = 0;
-		}
-	}
-
-	fclose(in);
-
-	strcpy(buffer, serial);
-
-	return(true);
-}
-
-
 /***********************************************************************************************
  * Remote_Connect -- handles connecting this user to others                                    *
  *                                                                                             *
@@ -1215,7 +1140,6 @@ bool Net2Remote_Connect(void)
 	RulesClass::Load_Art_INI();
 	ArtID = RulesClass::Get_Art_Unique_ID();
 	AIID = RulesClass::Get_AI_Unique_ID();
-	Decrypt_Serial(SerialNumber);
 
 	//------------------------------------------------------------------------
 	//	Init network timing parameters; these values should work for both a
@@ -1509,7 +1433,6 @@ static int Request_To_Join(int join_index)
 
 	Session.GPacket.Command = NET_QUERY_JOIN;
 	strcpy (Session.GPacket.Name, Session.Handle);
-	strcpy (Session.GPacket.Serial, SerialNumber);
 	Session.GPacket.PlayerInfo.House = Session.House;
 	Session.GPacket.PlayerInfo.Color = Session.ColorIdx;
 	Session.GPacket.PlayerInfo.CustomColor = Session.CustomColor;
@@ -1519,12 +1442,13 @@ static int Request_To_Join(int join_index)
 	Session.GPacket.PlayerInfo.ArtCheatCheck = ArtID;
 	Session.GPacket.PlayerInfo.AICheatCheck = AIID;
 	Session.GPacket.PlayerInfo.BuildNumber = Build_Number();
+	Put_Packet_Build(Session.GPacket.PlayerInfo.Build);
 	Put_Packet_Mod_Signature(Session.GPacket.PlayerInfo.Mods, Local_Mod_Signature());
 
 	DebugString("RulesID = %lX\n", RulesID);
 	DebugString("ArtID = %lX\n", ArtID);
 	DebugString("AIID = %lX\n", AIID);
-	DebugString("BuildNumber = %ld\n", Build_Number());
+	DebugString("Build = %s\n", Running_Build().Id.c_str());
 	DebugString("RuleINI ID = %lX\n", RuleINI->Get_Unique_ID());
 	DebugString("FSRuleINI = %lX\n", FSRuleINI.Get_Unique_ID());
 	DebugString("MPRuleINI = %lX\n", MPRuleINI.Get_Unique_ID());
@@ -1812,7 +1736,6 @@ bool Process_Global_Packet(GlobalPacketType *packet, IPXAddressClass *address)
 
 		mypacket.Command = NET_ANSWER_PLAYER;
 		strcpy(mypacket.Name, Session.Handle);
-		strcpy(mypacket.Serial, SerialNumber);
 		mypacket.PlayerInfo.House = Session.House;
 		mypacket.PlayerInfo.Color = Session.ColorIdx;
 		mypacket.PlayerInfo.CustomColor = Session.CustomColor;
@@ -1825,6 +1748,91 @@ bool Process_Global_Packet(GlobalPacketType *packet, IPXAddressClass *address)
 	return(false);
 
 }	/* end of Process_Global_Packet */
+
+
+/// <summary>
+/// Turns down the join request in Session.GPacket and names our build, so the player can be told which of the
+/// two is older.
+/// </summary>
+static void Refuse_Join(RejectType why)
+{
+	GlobalPacketType packet = {};
+	packet.Command = NET_REJECT_JOIN;
+	packet.Reject.Why = (int)why;
+	if (why == REJECT_MODS) {
+		Put_Packet_Mod_Signature(packet.Reject.Mods, Local_Mod_Signature());
+	}
+	Put_Packet_Build(packet.Reject.Build);
+	Ipx.Send_Global_Message(&packet, sizeof(packet), 1, &Session.GAddress);
+}
+
+
+/// <summary>
+/// The reason to refuse a player whose game differs from ours. An older build has its own words for each
+/// reason, so one that is out of date gets the reason that says so.
+/// </summary>
+static RejectType Refusal_Reason(PeerCheck::Level differs, BuildIdentity const & theirs)
+{
+	if (differs == PeerCheck::Level::MODS) {
+		return(REJECT_MODS);
+	}
+	if (differs == PeerCheck::Level::BUILD && theirs.Time != Running_Build().Time) {
+		return(theirs.Time < Running_Build().Time ? REJECT_VERSION_TOO_OLD : REJECT_VERSION_TOO_NEW);
+	}
+	return(REJECT_MISMATCH);
+}
+
+
+/// <summary>
+/// Says which builds met and who has to update, when a host on another build refused us for how our games
+/// differ. Empty for any other refusal.
+/// </summary>
+static std::string Refused_For_Build(RejectType why, BuildIdentity const & host)
+{
+	switch (why) {
+		case REJECT_VERSION_TOO_OLD:
+		case REJECT_VERSION_TOO_NEW:
+		case REJECT_MISMATCH:
+		case REJECT_DUPLICATE_SERIAL:
+		case REJECT_MODS:
+			return(host.Same_Build(Running_Build()) ? std::string() : Build_Difference_Text(Running_Build(), host, "The host"));
+
+		default:
+			return(std::string());
+	}
+}
+
+
+/// <summary>Judges the join request in Session.GPacket against our room and what we run.</summary>
+static LanJoinDecision Judge_Join_Request(void)
+{
+	std::vector<LanSeat> room;
+	for (int i = 0; i < Session.Players.Count(); i++) {
+		room.push_back({Session.Players[i]->Name, i > 0 && Session.Players[i]->Address == Session.GAddress});
+	}
+
+	// Spectators fill the room past its seats.
+	int const seats = Seat_Counts(RandomMapWaypointCount(Session.Options.ScenarioIndex), Session.ExtraSeats, Session.MaxPlayers, Session.Players.Count(), false).Total;
+	int const people_cap = std::min(Room_People_Cap(seats, Net2Spectators_Allowed()), static_cast<int>(MAX_NETWORK_PLAYERS));
+
+	PeerCheck::Facts host;
+	host.Build = Build_Number();
+	host.Identity = Running_Build();
+	host.Rules = RulesID;
+	host.Art = ArtID;
+	host.AI = RulesClass::Get_AI_Unique_ID();
+	host.Mods = Local_Mod_Signature();
+
+	PeerCheck::Facts joiner;
+	joiner.Build = Session.GPacket.PlayerInfo.BuildNumber;
+	joiner.Identity = Packet_Build(Session.GPacket.PlayerInfo.Build);
+	joiner.Rules = Session.GPacket.PlayerInfo.CheatCheck;
+	joiner.Art = Session.GPacket.PlayerInfo.ArtCheatCheck;
+	joiner.AI = Session.GPacket.PlayerInfo.AICheatCheck;
+	joiner.Mods = Packet_Mod_Signature(Session.GPacket.PlayerInfo.Mods);
+
+	return(Lan_Judge_Join(room, people_cap, Session.GPacket.Name, host, joiner));
+}
 
 
 /***********************************************************************************************
@@ -1874,7 +1882,6 @@ static void Get_Join_Responses(void)
 	int found;
 	RejectType why;
 	char txt[80];
-	int resend;
 	unsigned int version;              // version # to use
 
 	//------------------------------------------------------------------------
@@ -2076,7 +2083,6 @@ static void Get_Join_Responses(void)
 				//..................................................................
 				who = new NodeNameType;
 				UTF8::Copy(who->Name, sizeof(who->Name), Session.GPacket.Name);
-				strcpy(who->Player.Serial, Session.GPacket.Serial);
 				who->Address = Session.GAddress;
 				who->Player.House = Session.GPacket.PlayerInfo.House;
 				who->Player.Color = Session.GPacket.PlayerInfo.Color;
@@ -2207,8 +2213,12 @@ static void Get_Join_Responses(void)
 				PMessagePrintf(ColorSystem, Fetch_String(TXT_REQUEST_DENIED));
 				Sound_Effect(Rule->SystemError);
 
-				char *item = NULL;
-				if (why==REJECT_DUPLICATE_NAME) {
+				char const * item = NULL;
+				std::string const difference = Refused_For_Build(why, Packet_Build(Session.GPacket.Reject.Build));
+				if (!difference.empty()) {
+					item = difference.c_str();
+				}
+				else if (why==REJECT_DUPLICATE_NAME) {
 					item = (char *)Fetch_String(TXT_NAME_MUSTBE_UNIQUE);
 				}
 				else if (why==REJECT_GAME_FULL) {
@@ -2225,9 +2235,6 @@ static void Get_Join_Responses(void)
 				}
 				else if (why==REJECT_DISBANDED) {
 					item = (char *)Fetch_String(TXT_GAME_CANCELLED);
-				}
-				else if (why==REJECT_DUPLICATE_SERIAL) {
-					item = (char *)Fetch_String(TXT_SERIAL_DUP);
 				}
 				else if (why==REJECT_MODS) {
 					static char modtext[640];
@@ -2634,224 +2641,83 @@ static void Get_Join_Responses(void)
 			}
 
 			if (!Session.Players.Count()) {
-				memset (&packet, 0, sizeof(GlobalPacketType));
-				packet.Command = NET_REJECT_JOIN;
-				packet.Reject.Why = (int)REJECT_DISBANDED;
-				Ipx.Send_Global_Message (&packet, sizeof (GlobalPacketType),
-					1, &Session.GAddress);
+				Refuse_Join(REJECT_DISBANDED);
 				continue;
 			}
 
-			//.....................................................................
-			// See if this name is unique:
-			// - If the name matches, but the address is different, reject this player
-			// - If the name & address match, this packet must be a re-send of a
-			//	  previous request; in this case, do nothing.  The other player must have
-			//   received my CONFIRM_JOIN packet (since it was sent with an ACK
-			//   required), so we can ignore this resend.
-			//.....................................................................
-			found = 0;
-			resend = 0;
-			for (i = 1; i < Session.Players.Count(); i++) {
-				if (!strcmp(Session.Players[i]->Name,Session.GPacket.Name)) {
-					if (Session.Players[i]->Address != Session.GAddress) {
-						found = 1;
-					}
-					else {
-						resend = 1;
-					}
-					break;
-				}
+			LanJoinDecision const decision = Judge_Join_Request();
+			if (decision.Answer == LanJoinAnswer::REPEAT) {
+				// The player must have received my CONFIRM_JOIN packet, since it was sent with an ACK required.
+				continue;
 			}
-			//.....................................................................
-			// If his name is the same as mine, treat it like a duplicate name
-			//.....................................................................
-			if (!strcmp (Session.Players[0]->Name, Session.GPacket.Name)) {
-				found = 1;
+			if (decision.Answer == LanJoinAnswer::NAME_TAKEN) {
+				Refuse_Join(REJECT_DUPLICATE_NAME);
+				continue;
 			}
-
-			//.....................................................................
-			// Reject if name is a duplicate
-			//.....................................................................
-			if (found) {
-				memset (&packet, 0, sizeof(GlobalPacketType));
-				packet.Command = NET_REJECT_JOIN;
-				packet.Reject.Why = (int)REJECT_DUPLICATE_NAME;
-				Ipx.Send_Global_Message (&packet, sizeof (GlobalPacketType),
-					1, &Session.GAddress);
+			if (decision.Answer == LanJoinAnswer::ROOM_FULL) {
+				Refuse_Join(REJECT_GAME_FULL);
+				continue;
+			}
+			if (decision.Answer == LanJoinAnswer::REFUSED) {
+				DebugString("[Lobby] %s was refused: %s\n", Session.GPacket.Name, decision.Verdict.Text.c_str());
+				PMessagePrintf(ColorSystem, "%s was refused: %s", Session.GPacket.Name, decision.Verdict.Text.c_str());
+				Refuse_Join(Refusal_Reason(decision.Verdict.Differs, Packet_Build(Session.GPacket.PlayerInfo.Build)));
 				continue;
 			}
 
-			//.....................................................................
-			// Reject if there are too many people; spectators fill the room past its seats
-			//.....................................................................
-			else if (!resend && !NetGlobal::Roster_Has_Room(Session.Players.Count(), Room_People_Cap(
-					Seat_Counts(RandomMapWaypointCount(Session.Options.ScenarioIndex), Session.ExtraSeats, Session.MaxPlayers, Session.Players.Count(), false).Total,
-					Net2Spectators_Allowed()))) {
-				memset (&packet, 0, sizeof(GlobalPacketType));
-				packet.Command = NET_REJECT_JOIN;
-				packet.Reject.Why = (int)REJECT_GAME_FULL;
-				Ipx.Send_Global_Message (&packet, sizeof (GlobalPacketType),
-					1, &Session.GAddress);
-				continue;
-			}
+			// Accept the player, with the requested color if possible.
+			version = VerNum.Clip_Version(Session.GPacket.PlayerInfo.MinVersion, Session.GPacket.PlayerInfo.MaxVersion);
+			Session.PlayingAgainstVersion = version;
+			Session.CommProtocol = VerNum.Version_Protocol(version);
 
-			//.....................................................................
-			// Reject a player whose mods differ from the host's. A build that predates
-			// the check sends no mods, which only matches a host with none.
-			//.....................................................................
-			if (!resend) {
-				ModSync::Signature const mine = Local_Mod_Signature();
-				ModSync::Signature const theirs = Packet_Mod_Signature(Session.GPacket.PlayerInfo.Mods);
-				ModSync::Difference const difference = ModSync::Compare(mine, theirs);
-				if (!difference.Same()) {
-					DebugString("[Mods] %s asked to join with mods \"%s\"; the host runs \"%s\".\n",
-						Session.GPacket.Name, ModSync::List_Names(theirs).c_str(), ModSync::List_Names(mine).c_str());
-					PMessagePrintf(ColorSystem, "%s was refused: %s", Session.GPacket.Name,
-						ModSync::Describe_Difference(difference, mine, theirs, Session.GPacket.Name).c_str());
-					memset (&packet, 0, sizeof(GlobalPacketType));
-					packet.Command = NET_REJECT_JOIN;
-					packet.Reject.Why = (int)REJECT_MODS;
-					Put_Packet_Mod_Signature(packet.Reject.Mods, mine);
-					Ipx.Send_Global_Message (&packet, sizeof (GlobalPacketType), 1, &Session.GAddress);
-					continue;
-				}
-			}
+			//..................................................................
+			// Add node to the Vector list
+			//..................................................................
+			who = new NodeNameType;
+			UTF8::Copy(who->Name, sizeof(who->Name), Session.GPacket.Name);
+			who->Address = Session.GAddress;
+			who->Player.House = Session.GPacket.PlayerInfo.House;
 
-			bool match = true;
-			if (!resend) {
-				DebugString("RulesID = %lX\n", RulesID);
-				DebugString("ArtID = %lX\n", ArtID);
-				DebugString("AIID = %lX\n", AIID);
-				DebugString("BuildNumber = %ld\n", Build_Number());
-				DebugString("RuleINI ID = %lX\n", RuleINI->Get_Unique_ID());
-				DebugString("FSRuleINI = %lX\n", FSRuleINI.Get_Unique_ID());
-				DebugString("MPRuleINI = %lX\n", MPRuleINI.Get_Unique_ID());
-				DebugString("FSMPRuleINI = %lX\n", FSMPRuleINI.Get_Unique_ID());
-				if (Session.GPacket.PlayerInfo.CheatCheck != RulesID) { match = false; }
-				if (Session.GPacket.PlayerInfo.AICheatCheck != RulesClass::Get_AI_Unique_ID()) { match = false; }
-				if (Session.GPacket.PlayerInfo.ArtCheatCheck != ArtID) { match = false; }
-				if (Session.GPacket.PlayerInfo.BuildNumber != Build_Number()) { match = false; }
+			//..................................................................
+			//	Set player's color; if requested color isn't used, give it to him;
+			// otherwise, give him the 1st available color.  Mark the color we
+			// give him as used.
+			//..................................................................
+			int oldcolor = who->Player.Color;
+			int newcolor = Net2FirstFreeColor(Session.GPacket.PlayerInfo.Color, -1);
+			if (newcolor != Session.GPacket.PlayerInfo.Color) {
+				newcolor = Net2FirstFreeColor(oldcolor, -1);
 			}
-			int dups = 0;
+			who->Player.Color = newcolor;
+			who->Player.CustomColor = Net2_Color_Clashes(newcolor, Session.GPacket.PlayerInfo.CustomColor, -1) ? 0 : Session.GPacket.PlayerInfo.CustomColor;
+			Session.Players.Add (who);
+
 			for (i = 0; i < Session.Players.Count(); i++) {
-				if (!strcmp(Session.Players[i]->Player.Serial, Session.GPacket.Serial)) {
-					dups++;
+				if (strcmp(Session.Players[i]->Name, Session.GameName)) {
+					Session.Players[i]->Player.Status = 0;
 				}
 			}
 
-			if (dups >= 2 && !resend && !Lan_Copies_Meet()) {
-				memset (&packet, 0, sizeof(GlobalPacketType));
-				packet.Command = NET_REJECT_JOIN;
-				packet.Reject.Why = (int)REJECT_DUPLICATE_SERIAL;
-				Ipx.Send_Global_Message (&packet, sizeof (GlobalPacketType), 1, &Session.GAddress);
-				continue;
-			}
+			//..................................................................
+			// Send a confirmation packet
+			//..................................................................
+			memset (&packet, 0, sizeof(GlobalPacketType));
 
-			/*
-			**	Don't allow joining if the rules.ini file doesn't appear to match.
-			*/
-			if (!match) {
-				memset (&packet, 0, sizeof(GlobalPacketType));
-				packet.Command = NET_REJECT_JOIN;
-				packet.Reject.Why = (int)REJECT_MISMATCH;
-				Ipx.Send_Global_Message (&packet, sizeof (GlobalPacketType), 1, &Session.GAddress);
-				continue;
-			}
+			packet.Command = NET_CONFIRM_JOIN;
+			strcpy(packet.Name,Session.Handle);
+			packet.PlayerInfo.House = who->Player.House;
+			packet.PlayerInfo.Color = who->Player.Color;
+			packet.PlayerInfo.CustomColor = who->Player.CustomColor;
 
-			//.....................................................................
-			// If this packet is NOT a resend, accept the player.  Grant him the
-			// requested color if possible.
-			//.....................................................................
-			if (!resend) {
-				//..................................................................
-				// Check the player's version range against our own, to see if
-				// there's an overlap region
-				//..................................................................
-				version = VerNum.Clip_Version (Session.GPacket.PlayerInfo.MinVersion,
-					Session.GPacket.PlayerInfo.MaxVersion);
-				Session.PlayingAgainstVersion = version;
+			Ipx.Send_Global_Message (&packet, sizeof (GlobalPacketType),
+				1, &Session.GAddress);
 
-				//..................................................................
-				// Reject player if his version is too old
-				//..................................................................
-				if (version == 0) {
-					memset (&packet, 0, sizeof(GlobalPacketType));
-					packet.Command = NET_REJECT_JOIN;
-					packet.Reject.Why = (int)REJECT_VERSION_TOO_OLD;
-					Ipx.Send_Global_Message (&packet, sizeof (GlobalPacketType),
-						1, &Session.GAddress);
-					continue;
-				}
+			//..................................................................
+			// Play a special sound.
+			//..................................................................
+			Sound_Effect(Rule->PlayerJoined);
 
-				//..................................................................
-				// Reject player if his version is too new
-				//..................................................................
-				if (version == 0xffffffff) {
-					memset (&packet, 0, sizeof(GlobalPacketType));
-					packet.Command = NET_REJECT_JOIN;
-					packet.Reject.Why = (int)REJECT_VERSION_TOO_NEW;
-					Ipx.Send_Global_Message (&packet, sizeof (GlobalPacketType),
-						1, &Session.GAddress);
-					continue;
-				}
-
-				//..................................................................
-				// If the player is accepted, our mutually-accepted version may be
-				// different; set the CommProtocol accordingly.
-				//..................................................................
-				Session.CommProtocol = VerNum.Version_Protocol(version);
-
-				//..................................................................
-				// Add node to the Vector list
-				//..................................................................
-				who = new NodeNameType;
-				UTF8::Copy(who->Name, sizeof(who->Name), Session.GPacket.Name);
-				who->Address = Session.GAddress;
-				who->Player.House = Session.GPacket.PlayerInfo.House;
-				strcpy(who->Player.Serial, Session.GPacket.Serial);
-
-				//..................................................................
-				//	Set player's color; if requested color isn't used, give it to him;
-				// otherwise, give him the 1st available color.  Mark the color we
-				// give him as used.
-				//..................................................................
-				int oldcolor = who->Player.Color;
-				int newcolor = Net2FirstFreeColor(Session.GPacket.PlayerInfo.Color, -1);
-				if (newcolor != Session.GPacket.PlayerInfo.Color) {
-					newcolor = Net2FirstFreeColor(oldcolor, -1);
-				}
-				who->Player.Color = newcolor;
-				who->Player.CustomColor = Net2_Color_Clashes(newcolor, Session.GPacket.PlayerInfo.CustomColor, -1) ? 0 : Session.GPacket.PlayerInfo.CustomColor;
-				Session.Players.Add (who);
-
-				for (i = 0; i < Session.Players.Count(); i++) {
-					if (strcmp(Session.Players[i]->Name, Session.GameName)) {
-						Session.Players[i]->Player.Status = 0;
-					}
-				}
-
-				//..................................................................
-				// Send a confirmation packet
-				//..................................................................
-				memset (&packet, 0, sizeof(GlobalPacketType));
-
-				packet.Command = NET_CONFIRM_JOIN;
-				strcpy(packet.Name,Session.Handle);
-				packet.PlayerInfo.House = who->Player.House;
-				packet.PlayerInfo.Color = who->Player.Color;
-				packet.PlayerInfo.CustomColor = who->Player.CustomColor;
-
-				Ipx.Send_Global_Message (&packet, sizeof (GlobalPacketType),
-					1, &Session.GAddress);
-
-				//..................................................................
-				// Play a special sound.
-				//..................................................................
-				Sound_Effect(Rule->PlayerJoined);
-
-				PumpGameopts(true);
-			}
+			PumpGameopts(true);
 		}
 
 		//------------------------------------------------------------------------

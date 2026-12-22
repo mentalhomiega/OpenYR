@@ -960,8 +960,16 @@ void Test_Global_Packets(void)
 		"a peer check from a source outside Session.Players is refused");
 	Check_Global_Error(packet, packet_size, guest, NetGlobal::DecodeError::NONE,
 		"any member may send a peer check");
+	std::size_t const beta37_length = offsetof(GlobalPacketType, PeerCheck.Build);
+	Check(beta37_length == offsetof(GlobalPacketType, PeerCheck.Switches) + sizeof(unsigned int),
+		"the build follows what a Beta 37 peer check carries");
+	Check_Global_Error(packet, beta37_length, guest, NetGlobal::DecodeError::NONE,
+		"a peer check from Beta 37, which names no build, is accepted");
+	std::strcpy(packet.PeerCheck.Build, "abc1234/x64/200;1;Beta 37.1");
 	Check(NetGlobal::Required_Length(&packet, packet_size) == offsetof(GlobalPacketType, PeerCheck) + sizeof(packet.PeerCheck),
-		"a peer check is sent in full");
+		"a peer check that names its build is sent in full");
+	Check_Global_Error(packet, packet_size, guest, NetGlobal::DecodeError::NONE,
+		"a peer check that names its build is accepted");
 	std::memset(packet.PeerCheck.Mods, 'x', sizeof(packet.PeerCheck.Mods));
 	Check_Global_Error(packet, packet_size, guest, NetGlobal::DecodeError::UNTERMINATED_MODS,
 		"a peer check whose mod list has no terminator is refused");
@@ -1004,8 +1012,16 @@ void Test_Global_Wire_Lengths(void)
 	Check(required(NET_QUERY_GAME) == HEADER, "a header-only command needs the command header");
 	Check(required(NET_ANSWER_GAME) == HEADER + sizeof(GlobalPacketType::GameInfo),
 		"NET_ANSWER_GAME needs its game info after the header");
-	Check(required(NET_ANSWER_PLAYER) == HEADER + sizeof(GlobalPacketType::PlayerInfo),
-		"NET_ANSWER_PLAYER needs the player info arm");
+	Check(required(NET_ANSWER_PLAYER) == offsetof(GlobalPacketType, PlayerInfo.CustomColor) + sizeof(unsigned int),
+		"NET_ANSWER_PLAYER needs the player info arm up to the build, as Beta 37 sends it");
+	Check(required(NET_QUERY_JOIN) == offsetof(GlobalPacketType, PlayerInfo.Build) && required(NET_REJECT_JOIN) == offsetof(GlobalPacketType, Reject.Build),
+		"a join request and a refusal that name no build are as short as Beta 37 sends them");
+	packet.Command = NET_QUERY_JOIN;
+	std::strcpy(packet.PlayerInfo.Build, "abc1234/x64/200;1;Beta 37.1");
+	Check(NetGlobal::Required_Length(&packet, sizeof(packet)) == HEADER + sizeof(GlobalPacketType::PlayerInfo),
+		"a join request that names its build is sent in full");
+	Check(NetGlobal::Validate_Received_Packet(&packet, offsetof(GlobalPacketType, PlayerInfo.Build)) == NetGlobal::DecodeError::NONE,
+		"a join request from Beta 37 is accepted, whatever lies behind it");
 	Check(required(NET_CHAT_ANNOUNCE) == HEADER + sizeof(GlobalPacketType::Chat),
 		"NET_CHAT_ANNOUNCE needs its chat arm");
 	Check(required(NET_MESSAGE) == HEADER + sizeof(GlobalPacketType::Message),
@@ -1108,10 +1124,6 @@ void Test_Received_Global_Packets(void)
 
 	NetGlobal::Initialize_Packet(packet, NET_QUERY_JOIN);
 	std::strcpy(packet.Name, "Alpha");
-	std::memset(packet.Serial, 'S', sizeof(packet.Serial));
-	Check(NetGlobal::Validate_Received_Packet(&packet, WholePacket) == NetGlobal::DecodeError::UNTERMINATED_SERIAL,
-		"a join serial with no terminator is refused");
-	std::memset(packet.Serial, 0, sizeof(packet.Serial));
 	packet.PlayerInfo.Color = MAX_MPLAYER_COLORS;
 	Check(NetGlobal::Validate_Received_Packet(&packet, WholePacket) == NetGlobal::DecodeError::INVALID_COLOR,
 		"a join color one past the last color is refused");
