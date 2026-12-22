@@ -1489,6 +1489,22 @@ static void End_Mission_Sound(void)
 }
 
 
+/// <summary>
+/// Starts the scenario named in Scen in place of the one just played, and gives it what the campaign carries over.
+/// </summary>
+/// <returns>bool; Did it start? When it did not, the player has been told and the game ends, back to the main menu.</returns>
+static bool Continue_With_Scenario(bool briefing)
+{
+	if (!Start_Scenario(Scen->ScenarioName, briefing, Scen->Campaign)) {
+		// The refusal may have cleared the last scenario, the player's house included, so nothing of it can go on.
+		GameActive = false;
+		return(false);
+	}
+	Environment.Restore();
+	return(true);
+}
+
+
 /***********************************************************************************************
  * Do_Win -- Display winning congratulations.                                                  *
  *                                                                                             *
@@ -1661,10 +1677,9 @@ void Do_Win(void)
 	/*
 	**	Generate a new scenario filename
 	*/
-	Start_Scenario(Scen->ScenarioName, true, Scen->Campaign);
-	Environment.Restore();
-
-	Map.Render();
+	if (Continue_With_Scenario(true)) {
+		Map.Render();
+	}
 }
 
 
@@ -1753,10 +1768,9 @@ void Do_Lose(void)
 
 	if (!Session.Play && !WWMessageBox().Process(TXT_TO_REPLAY, TXT_YES, TXT_NO)) {
 		Keyboard->Clear();
-		Start_Scenario(Scen->ScenarioName, false, Scen->Campaign);
-		Environment.Restore();
-
-		Map.Render();
+		if (Continue_With_Scenario(false)) {
+			Map.Render();
+		}
 	} else {
 		GameActive = false;
 	}
@@ -1825,8 +1839,9 @@ void Do_Restart(void)
 	Map.Set_Default_Mouse(MOUSE_NORMAL);
 	Keyboard->Clear();
 
-	Start_Scenario(Scen->ScenarioName, false, Scen->Campaign);
-	Environment.Restore();
+	if (!Continue_With_Scenario(false)) {
+		return;
+	}
 
 	/*
 	**	Make sure the message stays displayed for at least 1 second
@@ -2401,7 +2416,7 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 {
 	char buffer[32];
 
-	ScenarioInit++;
+	std::optional<ScenarioInitScope> init(std::in_place);
 
 	Load_Progress_Step("Preparing the terrain...", LOAD_STEP_TERRAIN);
 	DebugString("Clearing old scenario\n");
@@ -2814,7 +2829,7 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 	/*
 	**	Return with flag saying that the scenario file was read.
 	*/
-	ScenarioInit--;
+	init.reset();
 
 	int save_init = ScenarioInit;
 	ScenarioInit = 0;
