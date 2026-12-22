@@ -314,6 +314,7 @@ class UnitClass : public FootClass
 	private:
 
 		MissionType Idle_Guard_Mission(void) const;
+		bool Resumes_Teleport_Mining(void) const;
 		bool Restricted_Land_Blocks_Entry(CellClass const * cellptr, int cell_height) const;
 		bool Overlay_Blocks_Entry(CellClass const * cellptr, MoveType & retval) const;
 		std::optional<MoveType> Building_Occupant_Verdict(ObjectClass * obj, CellClass const * cellptr, FacingType dir, MoveType & retval, bool & skip) const;

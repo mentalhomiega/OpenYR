@@ -168,7 +168,7 @@ A cell that had more than one free neighbor goes straight back to the front of t
 
 A UnitType with [`Harvester=yes`](/keys/harvester/#scope-unittype) harvests Tiberium on its own. It starts harvesting when it is placed on the map, including when it leaves a factory or a repair bay. When it later goes idle, it resumes harvesting if its house is computer-controlled or it is standing on Tiberium.
 
-A player-owned harvester that goes idle anywhere else takes a guard mission instead, so a player can park it. An armed harvester behaves the same way, except that it may take area guard instead of guard.
+A player-owned harvester that goes idle anywhere else takes a guard mission instead, so a player can park it. A [`Teleporter=yes`](/keys/teleporter/) one next to its owner's refinery cannot be parked. An armed harvester behaves the same way, except that it may take area guard instead of guard.
 
 A harvester whose house owns none of the buildings in its [`Dock`](/keys/dock/) list, or whose list is empty, switches to guard.
 

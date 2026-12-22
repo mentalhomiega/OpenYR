@@ -5482,6 +5482,22 @@ ActionType UnitClass::What_Action(Cell const & cell, bool check_fog, bool disall
 }
 
 
+/// <summary>
+/// Whether a player's teleporting harvester on guard takes up harvesting by itself (UnitClass::Mission_Guard, 0x740810):
+/// next to a refinery of its owner, or while it still moves with a full load.
+/// </summary>
+bool UnitClass::Resumes_Teleport_Mining(void) const
+{
+	for (FacingType face = FACING_FIRST; face < FACING_COUNT; face++) {
+		BuildingClass const * building = Get_Cell_Ptr()->Adjacent_Cell(face).Cell_Building();
+		if (building != NULL && building->Class->IsRefinery && building->House == House) {
+			return(true);
+		}
+	}
+	return(Tiberium_Load() == 1 && Locomotion->Is_Moving());
+}
+
+
 /***********************************************************************************************
  * UnitClass::Mission_Guard -- Special guard mission override processor.                       *
  *                                                                                             *
@@ -5502,6 +5518,13 @@ int UnitClass::Do_MISSION_GUARD(void)
 {
 	if (SlaveManager && SlaveManager->Should_Wake_Up()) {
 		SlaveManager->Wake_Up();
+	}
+
+	if (Class->IsToHarvest || Class->IsToVeinHarvest) {
+		if (House->Is_Human_Player() && Class->IsTeleporter && Resumes_Teleport_Mining()) {
+			Assign_Mission(MISSION_HARVEST);
+			return(1);
+		}
 	}
 
 	bool needs_dock = true;

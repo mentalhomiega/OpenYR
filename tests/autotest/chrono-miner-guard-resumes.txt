@@ -1,0 +1,21 @@
+; A player's Chrono Miner (CMIN) on guard next to one of its owner's refineries goes back to harvesting by itself (UnitClass::Mission_Guard,
+; 0x740810). One on guard away from a refinery stays, and so does a War Miner (HARV) next to one.
+; Expected: the first CMIN is on Harvest or has left at frame 200. Once it is gone, a CMIN at 50,30 stands on Guard, and HARV beside the refinery does too.
+; Before the fix the first miner stood on Guard as well.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/chrono-miner-guard-resumes.txt -Map XMP29U2.MAP -Seconds 60 -Filter "AUTOTEST   where|Exception"
+10 command CenterBase
+20 reveal
+40 own GAREFN 54 40
+45 own CMIN 53 42
+50 stop CMIN
+51 where CMIN
+200 where CMIN
+210 kill CMIN 1
+220 own CMIN 50 30
+225 stop CMIN
+230 own HARV 53 42
+235 stop HARV
+240 where HARV
+400 where CMIN
+401 where HARV
+410 quit
