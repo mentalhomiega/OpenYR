@@ -175,7 +175,7 @@ The hit changes the object's stun counter, which counts down by one each frame. 
 
 A positive duration is first multiplied by the object's [`EMP.Modifier`](/keys/emp.modifier/). A counter that reaches `0` by a negative duration ends the stun on the next frame. An object that was not stunned is stunned, powered off and given sparkles as a pulse does it, but only a hit that takes its counter above `0` from `0` does this.
 
-The same kinds of object are reached as by a pulse: structures that are not invisible, vehicles, aircraft, and cyborgs. A [limpet mine](/keys/islimpetmine/) structure, or an aircraft that is off the ground, is destroyed by a positive duration unless it is immune. An immune object only springs its Paralyzed event. The firer is not stunned by its own positive hit. An object under the Iron Curtain is not affected.
+The same kinds of object are reached as by a pulse: structures that are not invisible, vehicles, aircraft, and cyborgs. Infantry whose type sets `ImmuneToEMP=no` is reached too. A [limpet mine](/keys/islimpetmine/) structure, or an aircraft that is off the ground, is destroyed by a positive duration unless it is immune. An immune object only springs its Paralyzed event. The firer is not stunned by its own positive hit. An object under the Iron Curtain is not affected.
 
 A counter that passes the object's [`EMP.Threshold`](/keys/emp.threshold/) destroys it as in [Destruction by a long stun](#destruction-by-a-long-stun).
 

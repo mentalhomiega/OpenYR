@@ -21,6 +21,8 @@ With `ImmuneToEMP=yes`, an [EM pulse](/systems/emp-pulse/) from any source, incl
 
 An immune object still springs its [Paralyzed](/mapping/events/tevent-paralyzed/) trigger event when [a pulse reaches it](/systems/emp-pulse/#what-a-pulse-reaches).
 
-The key changes nothing for objects that a pulse never affects, such as infantry other than [cyborgs](/keys/cyborg/) and aircraft one height level or more above the ground.
+`ImmuneToEMP=no` opens infantry that is no [cyborg](/keys/cyborg/) to warheads with an [`EMP.Duration`](/keys/emp.duration/), as in Ares. Such infantry is otherwise never stunned, and a pulse still leaves it alone.
+
+The key changes nothing for objects that a pulse never affects, such as aircraft one height level or more above the ground.
 
 To make an [`IsCoreDefender=yes`](/keys/iscoredefender/) type vulnerable, set `ImmuneToEMP=no`.

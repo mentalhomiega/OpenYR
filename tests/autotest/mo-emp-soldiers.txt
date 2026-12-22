@@ -1,0 +1,16 @@
+; ImmuneToEMP=no, which every Mental Omega soldier sets, opens a soldier to an EMP.Duration warhead (Ares). An enemy Conscript (E2) walking
+; from 56,40 to 56,60 is hit by the Clairvoyant's web at frame 80.
+; Expected: the web gives E2 a stun of 120, and it stands on 56,41 at frames 95 and 190; the stun over, it moves again by 330. Before the
+; change its stun was 0 and it walked on toward the player's E1, to 55,47 at 190 and 50,53 at 330.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-emp-soldiers.txt -Mods MentalOmega -Uncapped -Seconds 150 -Filter "AUTOTEST   (hit|where|visual)|AUTOTEST frame|Exception"
+30 command CenterBase
+35 reveal
+43 own E1 40 60
+50 enemy E2 56 40
+60 enemymove E2 56 60
+80 hit E2:SpiderWebWH@E1 1
+95 where E2
+190 where E2
+330 where E2
+340 quit
