@@ -1,0 +1,17 @@
+; A Chrono Legionnaire (CLEG) earns the value of what it erases twice: TemporalClass::Update (0x71A978) adds the target's cost, and
+; TechnoClass::RegisterDestruction (0x702D40) adds it again as for any kill.
+; Expected: "exp CLEG" goes from 0 to twice the cost of the Rhino (HTNK) divided by the cost of the Legionnaire times VeteranRatio.
+; Before the fix it was once that value.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/temporal-experience.txt -Map XMP29U2.MAP -Seconds 90 -Filter "AUTOTEST (warp|  exp|  where|  veter)|AUTOTEST   veterancy|Exception"
+10 command CenterBase
+20 reveal
+40 own CLEG 62 20
+41 spawn HTNK 65 20
+50 exp CLEG
+51 veterancy CLEG
+52 veterancy HTNK
+60 strike CLEG 65 20
+900 where HTNK
+901 exp CLEG
+902 veterancy CLEG
+910 quit

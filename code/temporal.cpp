@@ -220,6 +220,11 @@ void TemporalClass::Update(void)
 	if (Rule->WarpAway != nullptr) {
 		new AnimClass(Rule->WarpAway, target->PositionCoord);
 	}
+
+	// The erasure earns the target's value here and again as a kill below (TemporalClass::Update, 0x71A978).
+	if (Owner->TClass->IsTrainable) {
+		Owner->Veterancy.Made_A_Kill(Owner->TClass->Cost_Of(Owner->House), target->TClass->Cost_Of(target->House));
+	}
 	if (target->RTTI == RTTI_BUILDING) {
 		BuildingClass * building = static_cast<BuildingClass *>(target);
 		while (building->Occupants.Count() > 0) {
