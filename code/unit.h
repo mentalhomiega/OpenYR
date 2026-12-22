@@ -221,6 +221,7 @@ class UnitClass : public FootClass
 		virtual bool Limbo(void) override;
 		virtual bool Unlimbo(Coord const & , Dir256 facing=DIR_N) override;
 		virtual void Record_The_Kill(TechnoClass * ) override;
+		void Spring_Destruction_Events(TechnoClass * source);
 
 		/*
 		**	Display and rendering support functionality. Supports imagery and how

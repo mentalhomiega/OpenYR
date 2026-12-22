@@ -1,0 +1,16 @@
+; A vehicle taken by mind control offers "Destroyed by anything" (event 48) to its tag, as a structure, aircraft or soldier does
+; (TechnoClass::SetOwningHouse, 0x7014A0, calls UnitClass::RegisterDestruction, 0x744720). Mental Omega's Epsilon 1: Peacekeeper
+; [EPEACE] waits for this event on the Voyager the player takes over.
+; Expected: "mind control MTNK taken from" and one "sprung ATEV1" on the same frame. ATEV2, on a tank nobody takes, never springs.
+; Before the fix no ATEV line was written.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mind-control-vehicle-event.txt -Seconds 90 -Country 8 -Uncapped -Filter "AUTOTEST   sprung ATEV|mind control|Exception|AUTOTEST quit"
+1 triggerlog 1
+30 command CenterBase
+35 reveal
+42 enemy MTNK 64 36
+43 enemy HTNK 80 36
+50 tagevent MTNK 48,0,0
+51 tagevent HTNK 48,0,0
+60 own YURI 64 40
+100 strike YURI 64 36
+300 quit

@@ -7854,8 +7854,8 @@ bool TechnoClass::Captured(HouseClass * newowner)
 /// <summary>
 /// Gives this object to another house as TechnoClass::SetOwningHouse (0x7014A0) does for a mind
 /// control, psychic dominator, trigger, team or slave transfer. It drops its orders and joins the
-/// new house's lists. It springs no "player enters" trigger, unlike Captured, but a structure,
-/// aircraft or infantryman springs its destroyed-any events and counts as a loss for its old house.
+/// new house's lists. It springs no "player enters" trigger, unlike Captured, but the object
+/// springs its destroyed-any events and counts as a loss for its old house.
 /// </summary>
 /// <param name="newowner">The house that takes the object.</param>
 /// <param name="announce">Is the change announced? Only a structure speaks for it, in BuildingClass::Set_Owning_House.</param>
@@ -7908,7 +7908,9 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 	}
 
 	// The destroyed-any events and loss counts see the old owner, so they run before House changes.
-	if (IsActive && RTTI != RTTI_UNIT) {
+	if (IsActive && RTTI == RTTI_UNIT) {
+		((UnitClass *)this)->Spring_Destruction_Events(NULL);
+	} else if (IsActive) {
 		if (Tag != NULL) Tag->Spring(TEVENT_DESTROYED_ANY, this);
 		if (IsActive && Tag != NULL) Tag->Spring(TEVENT_DESTROYED_ANY_X, this);
 	}

@@ -7487,12 +7487,12 @@ void UnitClass::Detach(AbstractClass const * target, bool all)
 
 
 /// <summary>
-/// Records the destruction of this unit.
-/// This routine springs whatever destruction events are hanging off the unit's tag before
-/// handing the kill on for the usual scoring bookkeeping.
+/// Offers the destruction events to the unit's tag, as the unit is destroyed or changes owner
+/// (UnitClass::RegisterDestruction, 0x744720). A transferable tag that a hijacker brought along
+/// is offered none.
 /// </summary>
-/// <param name="source">The object responsible for the kill, or NULL if there was none.</param>
-void UnitClass::Record_The_Kill(TechnoClass * source)
+/// <param name="source">The object responsible, or NULL if there was none.</param>
+void UnitClass::Spring_Destruction_Events(TechnoClass * source)
 {
 	if (Tag != NULL) {
 		if (EnteredByInfType == INFANTRY_NONE || !Tag->Is_To_Inherit()) {
@@ -7508,6 +7508,18 @@ void UnitClass::Record_The_Kill(TechnoClass * source)
 			}
 		}
 	}
+}
+
+
+/// <summary>
+/// Records the destruction of this unit.
+/// This routine springs whatever destruction events are hanging off the unit's tag before
+/// handing the kill on for the usual scoring bookkeeping.
+/// </summary>
+/// <param name="source">The object responsible for the kill, or NULL if there was none.</param>
+void UnitClass::Record_The_Kill(TechnoClass * source)
+{
+	Spring_Destruction_Events(source);
 	BASECLASS::Record_The_Kill(source);
 }
 
