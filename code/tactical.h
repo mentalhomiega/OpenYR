@@ -174,6 +174,7 @@ class Tactical : public AbstractClass
 		 * Redraw registration.
 		 */
 		void Register_Dirty_Area(Rect area, bool refresh_shroud = false);
+		void Add_Dirty_Area(Rect area, bool refresh_shroud);
 		Point2D Drawn_Picture_Offset(void) const;
 		Rect Drawn_Picture_Part(int width, int height) const;
 		void Picture_Moved_To_View(Rect const & kept);

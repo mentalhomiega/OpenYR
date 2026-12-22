@@ -527,9 +527,17 @@ void Tactical::AI(void)
 /// on the list can absorb the new one more cheaply than tracking both, the two are merged, so
 /// that the render passes have as few regions to walk over as possible.
 /// </summary>
-/// <param name="area">The region of the view that has to be redrawn.</param>
+/// <param name="area">The region of the view, as it is now, that has to be redrawn.</param>
 /// <param name="refresh_shroud">Does the shroud and alpha lighting over the area need refreshing too?</param>
 void Tactical::Register_Dirty_Area(Rect area, bool refresh_shroud)
+{
+	// The areas are kept where the last drawn picture had them, and the pan of the next draw moves them on.
+	Add_Dirty_Area(area - Drawn_Picture_Offset(), refresh_shroud);
+}
+
+
+// Adds an area given where the last drawn picture had it.
+void Tactical::Add_Dirty_Area(Rect area, bool refresh_shroud)
 {
 	int best_index = -1;
 	int best = 0x7FFFFFFF;
@@ -2135,7 +2143,7 @@ void Tactical::Register_Undrawn_Edges(bool fullredraw)
 	}
 	if (!fullredraw) {
 		For_Each_Rect_Outside(wanted, _DrawnPart, [this](Rect const & strip) {
-			Register_Dirty_Area(strip, true);
+			Add_Dirty_Area(strip, true);
 		});
 	}
 	_DrawnPart = wanted;
@@ -3611,8 +3619,7 @@ void Tactical::Register_Dirty_Buildings(Rect area)
 		if (obj->RTTI == RTTI_BUILDING && obj->IsToDisplay) {
 			Rect render = obj->Get_Render_Rect();
 			if (area.Is_Overlapping(render + Point2D(TacticalRect.X, TacticalRect.Y))) {
-				// The dirty areas are kept where the last drawn picture had them, and the pan moves them on.
-				Register_Dirty_Area(render - Drawn_Picture_Offset());
+				Register_Dirty_Area(render);
 				obj->IsToDisplay = false;
 			}
 		}

@@ -8397,7 +8397,7 @@ static void Shroudholes_Step(StepType const & step)
 static void Dirtyarea_Step(StepType const & step)
 {
 	Rect const area(Number(step.Words, 2, 0), Number(step.Words, 3, 0), Number(step.Words, 4, 0), Number(step.Words, 5, 0));
-	TacticalMap->Register_Dirty_Area(area);
+	TacticalMap->Add_Dirty_Area(area, false);
 	DebugString("AUTOTEST   dirtyarea %d,%d %dx%d\n", area.X, area.Y, area.Width, area.Height);
 }
 

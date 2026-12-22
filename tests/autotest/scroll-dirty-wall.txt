@@ -1,0 +1,22 @@
+; A change to the map in a frame that also scrolls is redrawn at its own place. Ten walls are destroyed in the frame the view moves 60 pixels right
+; and 40 down, after the scroll, as an order or a computer player's turn changes the map after the view has moved.
+; Expected: the after-scroll windowcompare line shows no stale columns and rows. Before the fix the redrawn rectangles lay 60 and 40 pixels beside the
+; walls, and slices of the walls stayed on the map.
+; Run: scripts/run_autotest.ps1 -Script tests/autotest/scroll-dirty-wall.txt -AIPlayers 0 -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST +(clearwalls|panview|windowcompare)|Exception"
+10 reveal
+20 view 80 40
+30 wall GAWALL 78 40
+31 wall GAWALL 79 40
+32 wall GAWALL 80 40
+33 wall GAWALL 81 40
+34 wall GAWALL 82 40
+35 wall GAWALL 78 42
+36 wall GAWALL 79 42
+37 wall GAWALL 80 42
+38 wall GAWALL 81 42
+39 wall GAWALL 82 42
+80 windowcompare before-scroll
+100 panview 60 40
+100 clearwalls GAWALL
+140 windowcompare after-scroll
+160 quit
