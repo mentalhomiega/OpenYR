@@ -1228,9 +1228,9 @@ void AnimClass::AI(void)
 					Accum -= damage;
 					AUTOTEST_LOG("animdamage %s stage %d damage %d at %d,%d\n", Class->Name(), stage, damage, Center_Coord().X, Center_Coord().Y);
 					if (Class->Weapon != NULL && Class->Weapon->Bullet != NULL) {
-						// A Weapon makes the animation's projectile detonate where it is, owned by the animation's house (Phobos).
+						// A Weapon makes the animation's projectile detonate where it is with the animation's own damage (Ares), owned by the animation's house (Phobos).
 						HouseClass * const owner = Damage_House();
-						BulletClass * const bullet = Create_Bullet(Class->Weapon->Bullet, &Map[Center_Coord().As_Cell()], NULL, Class->Weapon->Attack, Class->Weapon->WarheadPtr, 0, Class->Weapon->IsBright);
+						BulletClass * const bullet = Create_Bullet(Class->Weapon->Bullet, &Map[Center_Coord().As_Cell()], NULL, damage, Class->Weapon->WarheadPtr, 0, Class->Weapon->IsBright);
 						if (bullet != NULL) {
 							bullet->Weapon = Class->Weapon;
 							bullet->CreditedHouse = owner;

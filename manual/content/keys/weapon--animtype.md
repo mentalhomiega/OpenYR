@@ -8,7 +8,7 @@ when_omitted:
   value: "none, so the animation deals its Damage as stock"
 ---
 
-Each time the animation's `Damage` applies, which `Damage.Delay=` spaces out, the weapon's projectile detonates at the animation, with the weapon's damage and warhead and the effects of its projectile. The animation's own `Damage` value only decides when. The blast attacks for the animation's owner, else for the owner of the object the animation is attached to or of the structure it belongs to, so [`AffectsAllies`](/keys/affectsallies/), [`AffectsOwner`](/keys/affectsowner/#scope-warheadtype) and `AffectsEnemies` hold. With none of these it hurts every house.
+Each time the animation's `Damage` applies, which `Damage.Delay=` spaces out, the weapon's projectile detonates at the animation, with the animation's `Damage`, the weapon's warhead and the effects of its projectile. The weapon's own `Damage` is not used. The blast attacks for the animation's owner, else for the owner of the object the animation is attached to or of the structure it belongs to, so [`AffectsAllies`](/keys/affectsallies/), [`AffectsOwner`](/keys/affectsowner/#scope-warheadtype) and `AffectsEnemies` hold. With none of these it hurts every house.
 
 ```ini title="artmd.ini"
 [NAIRON_G] ; example AnimationType

@@ -1,0 +1,15 @@
+; An animation with a Weapon deals its own Damage with it, not the weapon's (Ares). The overlay anim-weapon-damage.ini gives RING1
+; Damage=10 and Weapon=105mm (Damage=65 in stock rules). RING1 plays once on a Rhino of the computer's.
+; Expected: every `animdamage RING1` line takes at most 10 points off the tank. Before the change each took 65.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/anim-weapon-damage.txt -Mods src-agent137/tests/autotest/ares-rules -Uncapped -Seconds 120 -Filter "AUTOTEST   where|animdamage|Exception"
+10 art anim-weapon-damage.ini
+30 command CenterBase
+35 reveal
+40 enemy HTNK 70 40
+41 paralyze HTNK 500
+60 where HTNK
+61 playanim RING1 70 40
+64 where HTNK
+70 where HTNK
+120 where HTNK
+130 quit
