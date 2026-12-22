@@ -48,7 +48,8 @@ A campaign or skirmish game that waits under a menu, or out of focus, draws no m
 after a restart (`Redraw_Map_After_Device_Restart`). A present between the restart and that draw shows black where the map is.
 
 Pictures, glyphs and geometry of the interface, and the voxel and map stores, are made again the next time they are
-drawn, from the copies the game keeps in memory. No file is read again.
+drawn, from the copies the game keeps in memory. No file is read again. A document that is laid out while the device is gone
+gets a stand-in for each picture it asks for, and the restart has those pictures made too.
 
 A restart asks for the API that ran and nothing else, so a failed restart never falls through to another API. While it
 fails, it is tried again after 250 ms, then after waits that double up to 4 seconds. Each present call made while the

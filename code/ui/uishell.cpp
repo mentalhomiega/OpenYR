@@ -808,6 +808,8 @@ void UIShellClass::Restore_Device_Resources(void)
 		return;
 	}
 
+	// A document laid out while the device was gone asked for pictures that could not be made. They are asked for again.
+	Rml::ReleaseTextures(Render.get());
 	if (!Render->Init()) {
 		Log("UI: the overlay renderer did not start again after the graphics device was restarted\n");
 	}

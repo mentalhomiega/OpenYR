@@ -91,6 +91,11 @@ static bgfx::TextureHandle Texture_Handle(Rml::TextureHandle handle)
 }
 
 
+// What a picture gets that is asked for while the graphics device is gone. RmlUi never asks again for a picture that
+// failed, so this counts as one until UIShellClass::Restore_Device_Resources has every picture made anew.
+static Rml::TextureHandle const NO_DEVICE_TEXTURE = (Rml::TextureHandle)bgfx::kInvalidHandle + 1;
+
+
 UIRmlBgfxRenderClass::UIRmlBgfxRenderClass(void) :
 	IsReady(false),
 	Program(bgfx::kInvalidHandle),
@@ -509,7 +514,7 @@ Rml::TextureHandle UIRmlBgfxRenderClass::LoadTexture(Rml::Vector2i & dimensions,
 Rml::TextureHandle UIRmlBgfxRenderClass::Make_Texture(Rml::Span<const Rml::byte> source, Rml::Vector2i dimensions, bool updatable)
 {
 	if (!IsReady) {
-		return(0);
+		return(NO_DEVICE_TEXTURE);
 	}
 
 	int limit = Texture_Limit();
@@ -557,7 +562,7 @@ Rml::TextureHandle UIRmlBgfxRenderClass::Generate_Streamed_Texture(Rml::Span<con
 {
 	id = 0;
 	Rml::TextureHandle const handle = Make_Texture(source, dimensions, true);
-	if (handle != 0) {
+	if (handle != 0 && handle != NO_DEVICE_TEXTURE) {
 		id = ++LastStreamId;
 		StreamedTextures[id] = {(unsigned short)(handle - 1), dimensions.x, dimensions.y};
 	}
@@ -573,7 +578,7 @@ bool UIRmlBgfxRenderClass::Pixel_Art_Filter(void) const
 
 void UIRmlBgfxRenderClass::Set_Texture_Smooth(Rml::TextureHandle texture, bool smooth)
 {
-	if (texture == 0) {
+	if (texture == 0 || texture == NO_DEVICE_TEXTURE) {
 		return;
 	}
 	unsigned short const index = Texture_Handle(texture).idx;
@@ -603,7 +608,7 @@ bool UIRmlBgfxRenderClass::Update_Streamed_Texture(std::uint32_t id, int first_r
 
 void UIRmlBgfxRenderClass::ReleaseTexture(Rml::TextureHandle texture)
 {
-	if (texture == 0) {
+	if (texture == 0 || texture == NO_DEVICE_TEXTURE) {
 		return;
 	}
 

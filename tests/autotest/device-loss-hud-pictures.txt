@@ -1,0 +1,15 @@
+; The pictures of the document-drawn HUD come back when the HUD is laid out while the graphics device is gone. Three refused restarts keep it away
+; for a while, and structures bought meanwhile change the credits text, which lays the panel out again.
+; Expected: devicestate shows `lost 1` at frame 105 and `lost 0` at frame 300, and no "Could not load texture" line. The shots devloss-hud-before and
+; devloss-hud-after show the same credits and power symbols. Before the fix the symbols were gone from the second shot for the rest of the run.
+; Run: scripts/run_autotest.ps1 -Script tests/autotest/device-loss-hud-pictures.txt -AIPlayers 0 -Width 1280 -Height 720 -Seconds 120 -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST|Video:|Could not load|Exception"
+10 own GACNST 50 30
+20 view 50 30
+90 windowshot devloss-hud-before
+100 devicelost 3
+102 produce GAPOWR
+105 devicestate
+110 produce GAPILE
+300 devicestate
+310 windowshot devloss-hud-after
+320 quit
