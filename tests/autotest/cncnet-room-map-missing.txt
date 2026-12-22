@@ -1,0 +1,29 @@
+; Joins the stand-in's room as a guest. The stand-in's host plays lakeblitz.map, which the game does not have, so the guest must read that at
+; once with what to ask the host for, and Accept must stay off.
+; Start the stand-in first, as cncnet-own-colour.txt says, on port 16690.
+; Expected: "#startnote You do not have this map, and the room cannot send it. Ask the host to pick another map." and "disabled accept 1".
+; Run: scripts/run_autotest.ps1 -Build agent103 -Script src-agent103/tests/autotest/cncnet-room-map-missing.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 110 -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16690" -Filter "AUTOTEST (text|disabled)|Exception"
+; Manual: needs the local CnCNet stand-in started by hand (see above).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 34000
+ui set password test
+ui wait 500
+ui choose Eva_Host's game
+ui wait 1000
+ui press Join
+ui wait 12000
+ui text #mapname
+ui text #startnote
+ui disabled accept
+ui shot cncnet-room-map-missing
+ui press Leave room
+ui wait 2500
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

@@ -313,7 +313,7 @@ void UIScenarioPresenterClass::Execute(UIIntent const & intent)
 				break;
 			}
 		}
-	} else if (intent.Name == "random") {
+	} else if (intent.Name == "random" && State.RandomOffered) {
 		int scenario = Service.Random();
 		Service.Read(State);
 		if (Index_In_Range(scenario, State.Entries.size())) {
@@ -392,6 +392,7 @@ class UIScenarioViewClass : public UIRmlViewClass
 				&& model.Bind("favorites", &state.FavoritesOn)
 				&& model.Bind("view", &state.View)
 				&& model.Bind("nothing", &state.Nothing)
+				&& model.Bind("randomoffered", &state.RandomOffered)
 				&& model.Bind("summary", &state.Summary)
 				&& model.Bind("detail", &state.Detail)
 				&& model.Bind("file", &state.File));

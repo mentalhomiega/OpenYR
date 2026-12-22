@@ -99,6 +99,16 @@ launch keys the choice writes for the map, which replace the room's values of th
 skirmish does, so every copy reads the same map. A match copy that has a network game type reads the choice against
 the `[MultiplayerGameLobby]` declarations; a skirmish reads it against `[SkirmishLobby]`.
 
+## Maps in the CnCNet room
+
+The room sends no map files, so a guest needs the host's map, the same file, to get ready. The map picker of a room lists no random map and has no
+Create Random Map button, and a room that would open on the last random map opens on the first map of the list. A map that is neither in the game's archives nor
+in the folder of an active mod (`Map_Is_Shipped`) is the host's own: the host can pick it, and a line above the chat says that only players
+who have the same file can get ready. A guest who lacks the map, or has another file under its name, reads which of the two it is and to ask the host for another map.
+
+The LAN transfer (`sendfile.cpp`) is not used here. It runs between the lobby's own sockets, while a room has only the chat channel until the match's
+relay opens.
+
 ## Host controls and the ignore list in the CnCNet room
 
 The room and the lobby have these controls beside the player list. Each is labelled in words, and none needs a new
@@ -234,6 +244,7 @@ does. We read these keys of the map's section:
 | --- | --- |
 | `AllyHouse0`, `AllyHouse1`, ... | The same, for computer players on the people's team. They come before the enemy seats in the lobby rows and in the seat list, and their starts are reserved too. |
 | `EnemyHouse0`, `EnemyHouse1`, ... | One computer seat each, `country,color,start`: the country and color as the client numbers them (the same numbers the launch file uses), and the map's start waypoint counted from 0. The list ends at the first number the map lacks. |
+| `MinPlayers` | The fewest people who may start the match in the LAN lobby; spectators and computer players do not count. A map without the key can be started by one person. |
 | `DisallowedPlayerSides` | The countries a person may not take. Random is barred with them, since it could land on one. |
 | `DisallowedPlayerColors` | The colors a person may not take. The free color picker is off on such a map. |
 
@@ -244,7 +255,6 @@ The lobbies then show:
 
 - The skirmish lobby's first row is the person, on team 1, with the countries and colors the map allows, and no start a
   computer seat holds. One locked row follows for each computer seat, with the level, country, color, start and team 2 the
-| `MinPlayers` | The fewest people who may start the match in the LAN lobby; spectators and computer players do not count. A map without the key can be started by one person. |
   map names, and the rows after them are closed. Each locked row says "Set by the map" in its tip. The person's own rows
   come back when a mode or map with no fixed seats is chosen, and the settings file keeps those, not the map's.
 - The LAN lobby lists the computer seats after the people as rows the map sets, locks the AI players and AI level at the

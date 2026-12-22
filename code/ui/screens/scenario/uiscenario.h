@@ -104,6 +104,8 @@ struct UIScenarioState
 	int View = UI_SCENARIO_VIEW_ALL;
 	// What the empty list says.
 	std::string Nothing;
+	// Whether the screen can make a random map.
+	bool RandomOffered = true;
 
 	// Text the screen shows: how many maps pass the filter, and the highlighted map's players and file.
 	std::string Summary;
@@ -149,3 +151,6 @@ bool UI_Scenario_Dialog(std::function<bool(void)> const & service = nullptr);
 
 // Limits the maps the next dialogs list to those keep accepts by file name; an empty function lists every map.
 void UI_Scenario_Dialog_Filter(std::function<bool(std::string const & file)> keep);
+
+// Whether the next dialogs offer to make a random map and list the one made before; on until it is turned off.
+void UI_Scenario_Dialog_Random(bool offered);

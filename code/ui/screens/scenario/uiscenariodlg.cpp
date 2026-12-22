@@ -18,6 +18,7 @@
 #include "netshare.h"
 #include "preview.h"
 #include "session.h"
+#include "strutil.h"
 #include "ui/screens/scenario/uiscenario.h"
 #include "ui/uimapfavs.h"
 #include "ui/uienginehost.h"
@@ -93,10 +94,18 @@ bool Service_Pick(void)
 // The game mode's map filter, set by the skirmish lobby of a mod that declares modes.
 static std::function<bool(std::string const &)> ModeFilter;
 
+static bool RandomMaps = true;
+
 
 void UI_Scenario_Dialog_Filter(std::function<bool(std::string const & file)> keep)
 {
 	ModeFilter = std::move(keep);
+}
+
+
+void UI_Scenario_Dialog_Random(bool offered)
+{
+	RandomMaps = offered;
 }
 
 
@@ -132,13 +141,14 @@ static int Start_Count(int index)
 void UI_Scenario_State(UIScenarioState & state)
 {
 	state.FavoritesOn = UI_Map_Favorites_In_Force();
+	state.RandomOffered = RandomMaps;
 	UIMapFavoritesClass const & favorites = UI_Map_Favorites();
 	state.Entries.clear();
 	for (int index = 0; index < Session.Scenarios.Count(); index++) {
 		UIScenarioEntry entry;
 		entry.Label = Session.Scenarios[index]->Description();
 		entry.File = Session.Scenarios[index]->Get_Filename();
-		entry.InMode = !ModeFilter || ModeFilter(entry.File);
+		entry.InMode = (!ModeFilter || ModeFilter(entry.File)) && (RandomMaps || !Equals_No_Case(entry.File, RANDOM_MAP_FILE_NAME));
 		entry.Players = entry.InMode ? Start_Count(index) : 0;
 		if (state.FavoritesOn) {
 			entry.Favorite = favorites.Is_Favorite(entry.File);

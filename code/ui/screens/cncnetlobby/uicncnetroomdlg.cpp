@@ -35,6 +35,7 @@
 #include "language/language.h"
 #include "lobbycolor.h"
 #include "lobbymodes.h"
+#include "mapgen.h"
 #include "misc.h"
 #include "modlobby.h"
 #include "mods.h"
@@ -132,6 +133,19 @@ std::string Map_SHA1(char const * name)
 		last_hash = File_SHA1(name);
 	}
 	return(last_hash);
+}
+
+
+// Map_Is_Shipped for the map, looked up again only when the file name changes.
+bool Is_Shipped(char const * name)
+{
+	static std::string last_name;
+	static bool last_shipped = false;
+	if (last_name != name) {
+		last_name = name;
+		last_shipped = Map_Is_Shipped(name);
+	}
+	return(last_shipped);
 }
 
 
@@ -459,6 +473,7 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		int Playing_Count(void) const;
 		std::string Start_Note(CnCNetRoomPlayerType const * self, bool map_ready) const;
 		std::string Force_Block(void) const;
+		std::string Map_Block(void) const;
 		bool Seats_Fit(void) const;
 		bool Spectators_Open(void) const { return(Spectators_Allowed(DeploymentConfig.LobbySpectators, SpectatorsHost)); }
 #if defined(_WIN32)
@@ -473,7 +488,6 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		uint64_t OptionsRevision = 0;
 		uint64_t NextBroadcast = 0;
 		bool AskedSetup = false;
-		std::string Map_Block(void) const;
 		bool MapMissing = false;
 		// The host's choice of whether people may watch; a mod's [Lobby] Spectators key overrides it.
 		bool SpectatorsHost = true;
@@ -975,6 +989,9 @@ void CnCNetRoomServiceClass::Fill_Chat(UINetLobbyState & state)
 	if (TheRoom.Status() == CnCNetRoomStatus::IN_ROOM && !Open_Ground_Note().empty()) {
 		Add_Notice(state, Open_Ground_Note());
 	}
+	if (TheRoom.Is_Host() && TheRoom.Status() == CnCNetRoomStatus::IN_ROOM && Session.ScenarioFileName[0] != '\0' && !Is_Shipped(Session.ScenarioFileName)) {
+		Add_Notice(state, "This map is one of your own. The room cannot send it, so only players who have the same file can get ready.");
+	}
 	if (!TheRoom.Is_Host() && TheRoom.Build_Differs_From_Host()) {
 		Add_Notice(state, TheRoom.Host_Build_Difference());
 	}
@@ -1116,8 +1133,12 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 		if (!LobbyProblem.empty()) {
 			return(LobbyProblem);
 		}
+		if (!Map_Block().empty()) {
+			return(Map_Block());
+		}
 		if (!map_ready) {
-			return("You need the host's map, the same file, before you can get ready.");
+			return(MapMissing ? "You do not have this map, and the room cannot send it. Ask the host to pick another map."
+				: "Your copy of this map differs from the host's. Ask the host to pick another map.");
 		}
 		if (self != nullptr && self->Ready) {
 			return("You are ready. Waiting for the host to start the game.");
@@ -1128,14 +1149,14 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 	if (TheRoom.Status() != CnCNetRoomStatus::IN_ROOM) {
 		return("Opening the room...");
 	}
+	if (!Map_Block().empty()) {
+		return(Map_Block());
+	}
 	std::vector<std::string> unready;
 	std::vector<std::string> blocked;
 	for (CnCNetRoomPlayerType const & player : TheRoom.Players()) {
 		if (player.Host) {
 			continue;
-		if (!Map_Block().empty()) {
-			return(Map_Block());
-		}
 		}
 		if (!TheRoom.Build_Problem(player).empty()) {
 			blocked.push_back(player.Name);
@@ -1149,9 +1170,6 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 	if (TheRoom.Pending_Count() > 0) {
 		return("Waiting for " + std::to_string(TheRoom.Pending_Count()) + (TheRoom.Pending_Count() == 1 ? " person" : " people")
 			+ " who just joined to answer.");
-	if (!Map_Block().empty()) {
-		return(Map_Block());
-	}
 	}
 	if (!blocked.empty()) {
 		return("Cannot start: " + list(blocked) + (blocked.size() == 1 ? " is" : " are") + " not on your OpenYR build. Remove them to go on.");
@@ -1378,19 +1396,35 @@ void CnCNetRoomServiceClass::Pick_Map(void)
 		return;
 	}
 	int const old = Session.Options.ScenarioIndex;
-	// A declared lobby offers only the maps its mode lists.
+	// A declared lobby offers only the maps its mode lists. No guest could have the host's random map.
 	int const mode = Lobby_Offered() ? Lobby_Mode_Of(HostLobbyChoice) : -1;
 	if (mode >= 0) {
 		UI_Scenario_Dialog_Filter([mode](std::string const & file) { return(Mod_Lobby_Network().Map_In_Mode(file, mode)); });
 	}
+	UI_Scenario_Dialog_Random(false);
 	// The room goes on answering the people who join it and stays in the game list while the host picks.
 	bool const picked = UI_Scenario_Dialog([this](void) { return(!Service()); });
 	UI_Scenario_Dialog_Filter(nullptr);
+	UI_Scenario_Dialog_Random(true);
 	if (!picked || !Set_Scenario_Info_From_Index(Session.Options.ScenarioIndex)) {
 		Session.Options.ScenarioIndex = old;
 		Set_Scenario_Info_From_Index(old);
 	}
 	Publish();
+}
+
+
+/// <summary>
+/// Why nobody can play the host's map in this room, in words, or empty when they can. The room does not seat the computer
+/// players a co-op or challenge map fixes, so such a match would have no enemy.
+/// </summary>
+std::string CnCNetRoomServiceClass::Map_Block(void) const
+{
+	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
+	if (!Lobby_Offered() || !lobby.Layout(Lobby_Mode_Of(Lobby_Choice()), Session.ScenarioFileName).Coop) {
+		return(std::string());
+	}
+	return("Co-op and challenge maps cannot be played online yet. Pick another game mode, or play them on a local network.");
 }
 
 
@@ -1411,23 +1445,12 @@ std::string CnCNetRoomServiceClass::Force_Block(void) const
 	if (!room.empty()) {
 		return(room);
 	}
+	if (!Map_Block().empty()) {
+		return(Map_Block());
+	}
 	if (!Seats_Fit()) {
 		if (TheRoom.Watching_Count() > 0 && !TheRoom.Sides_Note().empty()) {
 			return(TheRoom.Sides_Note());
-/// <summary>
-/// Why nobody can play the host's map in this room, in words, or empty when they can. The room does not seat the computer
-/// players a co-op or challenge map fixes, so such a match would have no enemy.
-/// </summary>
-std::string CnCNetRoomServiceClass::Map_Block(void) const
-{
-	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
-	if (!Lobby_Offered() || !lobby.Layout(Lobby_Mode_Of(Lobby_Choice()), Session.ScenarioFileName).Coop) {
-		return(std::string());
-	}
-	return("Co-op and challenge maps cannot be played online yet. Pick another game mode, or play them on a local network.");
-}
-
-
 		}
 		return("This map holds " + std::to_string(Map_Player_Limit()) + " players. Remove players or AI players, or add seats.");
 	}
@@ -1445,9 +1468,6 @@ bool CnCNetRoomServiceClass::Can_Start(void)
 }
 
 
-	if (!Map_Block().empty()) {
-		return(Map_Block());
-	}
 /// <summary>
 /// Why this machine will not play through the relay host:port, in plain words, or empty when it will. A relay is
 /// accepted when the CnCNet tunnel list holds it, or when it is the loopback relay this machine's own settings
@@ -1797,7 +1817,8 @@ UICnCNetRoomResult UI_CnCNet_Room_Dialog(CnCNetSessionClass & session, UICnCNetR
 		};
 	}
 
-	if (setup.Host && (Session.ScenarioFileName[0] == '\0' || !CCFileClass(Session.ScenarioFileName).Is_Available())) {
+	if (setup.Host && (Session.ScenarioFileName[0] == '\0' || Equals_No_Case(Session.ScenarioFileName, RANDOM_MAP_FILE_NAME)
+			|| !CCFileClass(Session.ScenarioFileName).Is_Available())) {
 		int const index = First_Available_Scenario();
 		if (index >= 0) {
 			Session.Options.ScenarioIndex = index;

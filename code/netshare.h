@@ -32,6 +32,9 @@ struct NetChatLineType
 bool Set_Scenario_Info_From_Index(int index);
 void Select_Scenario_Session(int index);
 int First_Available_Scenario(void);
+// Whether everyone who plays this game with the same mods has the map: the file is in one of the game's archives or in an
+// active mod's folder. False for a map of the player's own and for the random map, which each player makes anew.
+bool Map_Is_Shipped(char const * filename);
 int Find_Available_Scenario(char const * filename);
 void Commit_Session_Specials(void);
 void PregameSetup(void);

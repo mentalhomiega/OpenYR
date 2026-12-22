@@ -1,0 +1,40 @@
+; Hosts a room in the built-in CnCNet lobby on a map of the player's own. The room must say that only players with the same file can get
+; ready, and its map picker must offer no random map. Then the host picks a map of the game and the line goes away.
+; Start the stand-in first, as cncnet-room-ui.txt says, and copy any multiplayer map file to "OwnMap.yrm" in the run's user folder.
+; Expected: "shown random 0", "#chat" text with "This map is one of your own" before the pick and without it after, and "#mapname" of XMP03T4.
+; Run: scripts/run_autotest.ps1 -Build agent103 -Script src-agent103/tests/autotest/cncnet-room-maps.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16690`nHostMap=OwnMap.yrm" -Filter "AUTOTEST (text|shown|disabled)|HostMap|Exception"
+; Manual: needs the local CnCNet stand-in started by hand and a map file (see above).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 500
+ui press Host game
+ui waitfor go 60
+ui wait 8000
+ui text #mapname
+ui text #chat
+ui text #startnote
+ui shot cncnet-room-maps-own
+ui press Change Map
+ui waitfor search 20
+ui wait 1000
+ui shown random
+ui shot cncnet-room-maps-picker
+ui set search xmp03
+ui wait 800
+ui key return
+ui wait 1500
+ui text #mapname
+ui text #chat
+ui shot cncnet-room-maps-game
+ui press Close room
+ui wait 2000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

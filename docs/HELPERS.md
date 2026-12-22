@@ -284,6 +284,7 @@ a default and returns it when the section or entry is missing.
 | `Round_Score_Of(house)` | `mpscore.h` | The score the multiplayer score screen gives one house, before the screen orders the players. |
 | `UIMapFavoritesClass`, `UI_Map_Favorites()`, `UI_Map_Played(file)` | `ui/uimapfavs.h` | The starred maps and the last ten maps played, by file name; `UI_Map_Played` notes a game for the recent list. |
 | `UI_Mission_Is_Won(map)`, `UI_Mission_Won(map)` | `ui/uimissionprogress.h` | Whether the player has won the campaign mission that starts with a map, and the record of a win. |
+| `Map_Is_Shipped(file)` | `netshare.h` | Whether everyone with the same game and mods has a multiplayer map: true for a map in the game's archives or an active mod's folder, false for the player's own map and the random map. It looks on the disk, so keep the answer. |
 | `Scenario_Start_Spots_Named(file)` | `netshare.h` | Where each numbered start of a multiplayer map lies on its preview, for the start pins; read once per file name. |
 | `LobbyIniClass` | `lobbymodes.h`. INI text in file order that keeps empty values, which `INIClass` drops; names match without regard to case. For files written for the CnCNet client. |
 | `SideClass::Read_Presentation_INI(ini)` | `side.h`. The interface keys of a side's section (archives, colors, voice, pictures, themes). It makes no object type, so it can read the local player's side while a match loads; `Read_INI` there draws object IDs on one machine alone and desyncs the match. |

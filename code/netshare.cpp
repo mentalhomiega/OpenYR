@@ -25,6 +25,8 @@
 #include "lzopipe.h"
 #include "lzostraw.h"
 #include "mapgen.h"
+#include "mixfile.h"
+#include "mods.h"
 #include "msgbox.h"
 #include "netdlg.h"
 #include "netdlg2.h"
@@ -36,6 +38,7 @@
 #include "sendfile.h"
 #include "session.h"
 #include "stimer.h"
+#include "strutil.h"
 #include "ui/screens/msgbox/uimsgbox.h"
 #include "ui/screens/scenario/uiscenario.h"
 #include "utf8.h"
@@ -1097,6 +1100,22 @@ int First_Available_Scenario(void)
 		}
 	}
 	return(-1);
+}
+
+
+bool Map_Is_Shipped(char const * filename)
+{
+	if (stricmp(filename, RANDOM_MAP_FILE_NAME) == 0) {
+		return(false);
+	}
+	// A loose file is the one the game opens, also when an archive holds the name.
+	CCFileClass file(filename);
+	if (file.CDFileClass::Is_Available()) {
+		std::string const path = file.File_Name();
+		std::vector<ModClass> const & mods = Active_Mods();
+		return(std::any_of(mods.begin(), mods.end(), [&path](ModClass const & mod) { return(Starts_With_No_Case(path, mod.Folder)); }));
+	}
+	return(MFCD::Offset(filename));
 }
 
 
