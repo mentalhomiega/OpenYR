@@ -2438,6 +2438,16 @@ bool SidebarClass::StripClass::AI(KeyNumType & input, Point2D const & xy)
 }
 
 
+// The classic cameo tooltip's name and cost, however long the name is.
+static char const * Name_And_Cost(std::string & text, char const * name, int cost)
+{
+	char const * const format = Fetch_String(TXT_MONEY_FORMAT_2);
+	text.resize(std::max(std::snprintf(nullptr, 0, format, name, cost), 0));
+	std::snprintf(text.data(), text.size() + 1, format, name, cost);
+	return(text.c_str());
+}
+
+
 /// <summary>
 /// Fetches the tooltip text for one of the strip's cameos.
 /// This routine composes the name and cost line that appears when the mouse lingers over a
@@ -2470,10 +2480,9 @@ char const * SidebarClass::StripClass::Help_Text(int id)
 				}
 				if (Map.IsCameoText) {
 					sprintf(_buffer, Fetch_String(TXT_MONEY_FORMAT_1), price);
-				} else {
-					sprintf(_buffer, Fetch_String(TXT_MONEY_FORMAT_2), special->Full_Name(), price);
+					return(_buffer);
 				}
-				return(_buffer);
+				return(Name_And_Cost(_text, special->Full_Name(), price));
 			}
 
 			TechnoTypeClass const * choice = Fetch_Techno_Type(Buildables[i].BuildableType, Buildables[i].BuildableID);
@@ -2495,11 +2504,10 @@ char const * SidebarClass::StripClass::Help_Text(int id)
 
 			if (Map.IsCameoText) {
 				sprintf(_buffer, Fetch_String(TXT_MONEY_FORMAT_1), choice->Cost_Of(PlayerPtr));
-			} else {
-				sprintf(_buffer, Fetch_String(TXT_MONEY_FORMAT_2), choice->Full_Name(), choice->Cost_Of(PlayerPtr));
+				return(_buffer);
 			}
 
-			return(_buffer);
+			return(Name_And_Cost(_text, choice->Full_Name(), choice->Cost_Of(PlayerPtr)));
 		}
 	}
 
@@ -4350,7 +4358,8 @@ int SidebarClass::Max_Visible(void)
 /// <remarks>Nothing at all is printed unless the player has cameo text turned on.</remarks>
 void Print_Cameo_Text(char const * string, Point2D const & point, Rect const & cliprect, int maxlinelen)
 {
-	char buffer[64];
+	// A name from the string table or a mod has no length limit.
+	std::string lines;
 
 	if (Map.IsCameoText == true && string != NULL) {
 		FontClass * font = Font_From_TPF(TextPrintType(TPF_6POINT|TPF_METAL12|TPF_FULLSHADOW));
@@ -4358,7 +4367,8 @@ void Print_Cameo_Text(char const * string, Point2D const & point, Rect const & c
 
 		if (font->String_Pixel_Width(string) > maxlinelen) {
 			int len = strlen(string);
-			strcpy(buffer, string);
+			lines = string;
+			char * const buffer = lines.data();
 			string = buffer;
 
 			int w = 0;
