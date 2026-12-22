@@ -1,0 +1,20 @@
+; The animation of SW.Animation belongs to the firing house. The Flame Tower's (FIREBLST) burns with a weapon that is AffectsAllies=no.
+; Two Conscripts of the player's and two of the enemy's stand two cells from the landing point.
+; Expected: `delivered 1 of 1 objects`, the player's two E2 keep their full strength of 125 at frame 130 and the enemy's two are hurt or gone.
+; Before the change all four burned.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-flame-tower-landing.txt -Mods MentalOmega -Uncapped -Seconds 120 -Filter "AUTOTEST   (where|quantity)|SUPER|Exception"
+30 command CenterBase
+35 reveal
+40 credits 20000
+45 own E2 58 44
+46 own E2 58 45
+47 enemy E2 62 44
+48 enemy E2 62 45
+49 paralyze E2 600
+60 supercameo FlameTowerSpecial
+61 fire FlameTowerSpecial 60 44
+72 where E2
+130 where E2
+130 quantity NAFTUR
+140 quit

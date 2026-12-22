@@ -406,7 +406,9 @@ void SuperClass::Play_Target_Effects(Cell const & cell) const
 		coord.Z += BRIDGE_LEPTON_HEIGHT;
 	}
 	if (keys.Animation != NULL) {
-		new AnimClass(keys.Animation, Coord(coord.X, coord.Y, coord.Z + keys.AnimationHeight));
+		// The animation belongs to the firing house, so its Weapon spares that house under AffectsAllies=no.
+		AnimClass * const anim = new AnimClass(keys.Animation, Coord(coord.X, coord.Y, coord.Z + keys.AnimationHeight));
+		anim->OwnerHouse = (HousesType)House->HeapID;
 	}
 	if (keys.Sound != VOC_NONE) {
 		Sound_Effect(keys.Sound, coord);

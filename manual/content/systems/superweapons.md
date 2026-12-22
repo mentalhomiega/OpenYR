@@ -549,7 +549,7 @@ These keys change how a weapon looks, sounds and reads on screen. None of them c
 
 ### Effects at the target
 
-When a ready weapon is fired, it can add three things at the target cell. [`SW.Animation=`](/keys/sw.animation/) plays an animation [`SW.AnimationHeight=`](/keys/sw.animationheight/) leptons above the cell. [`SW.Sound=`](/keys/sw.sound/) plays a sound there. [`SW.CreateRadarEvent=yes`](/keys/sw.createradarevent/) adds a superweapon radar event at the cell. They do not wait for the [deferment](#cost-and-timing), so they announce an effect that does. [`SW.ActivationSound=`](/keys/sw.activationsound/) plays a second sound at the cell when the effect starts.
+When a ready weapon is fired, it can add three things at the target cell. [`SW.Animation=`](/keys/sw.animation/) plays an animation [`SW.AnimationHeight=`](/keys/sw.animationheight/) leptons above the cell, owned by the firing house, so a [`Weapon=`](/keys/weapon/#scope-animtype) of the animation attacks for that house. [`SW.Sound=`](/keys/sw.sound/) plays a sound there. [`SW.CreateRadarEvent=yes`](/keys/sw.createradarevent/) adds a superweapon radar event at the cell. They do not wait for the [deferment](#cost-and-timing), so they announce an effect that does. [`SW.ActivationSound=`](/keys/sw.activationsound/) plays a second sound at the cell when the effect starts.
 
 None of them plays for a `Type=ChronoSphere` weapon, for a charge-draining weapon, or for a cell off the map. A few behaviors skip a default animation or sound of their own when the matching key is set, and the key's page names them.
 
