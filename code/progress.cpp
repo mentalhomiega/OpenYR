@@ -124,6 +124,17 @@ void ProgressScreenClass::End(void)
 }
 
 
+void ProgressScreenClass::Remove_Player(int index)
+{
+	if (!IsActive || index < 0 || index >= PlayerCount || PlayerCount <= 1) {
+		return;
+	}
+	std::copy(PlayerProgress + index + 1, PlayerProgress + PlayerCount, PlayerProgress + index);
+	PlayerCount--;
+	PlayerProgress[(int)PlayerCount] = 0;
+}
+
+
 /// <summary>
 /// Sets up the artwork for the progress screen.
 /// This routine loads the title page to sit behind the bars, fetches the progress bar

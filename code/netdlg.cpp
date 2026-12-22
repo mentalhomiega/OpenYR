@@ -116,6 +116,7 @@
 #include "list.h"
 #include "netglobal.h"
 #include "playerdisplay.h"
+#include "progress.h"
 #include "queue.h"
 #include "rules.h"
 #include "savemgr.h"
@@ -274,6 +275,7 @@ void Destroy_Connection(int id, int error)
 		if (!_stricmp(Session.Players[i]->Name, housep->IniName)) {
 			delete Session.Players[i];
 			Session.Players.Delete(Session.Players[i]);
+			Progress.Remove_Player(i);
 			break;
 		}
 	}

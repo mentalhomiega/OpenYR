@@ -27,6 +27,9 @@ class ProgressScreenClass
 		void Initialize(double progress, int count, bool usedialog = false);
 		void End(void);
 
+		// Takes a player out of the job; the players after it move up a place, as they do in Session.Players.
+		void Remove_Player(int index);
+
 		void Set_Progress_Percent(int index, double value, Point2D pt=Point2D(-1,-1));
 		void Add_Progress_Percent(int index, double value, Point2D pt=Point2D(-1,-1));
 
