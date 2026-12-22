@@ -1,0 +1,24 @@
+; A vehicle deployed as a structure counts toward the BuildLimit of the vehicle type (Ares). The player is the Last Bastion, owns
+; the structures the Boidmachine (BOID, BuildLimit=1) needs and one deployed Boidmachine (FABOID).
+; Expected: canbuild BOID is 1 for the player's house before FABOID stands (frame 200), and not 1 at 300. Before the change it stayed 1.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-build-limit-deployed.txt -Mods MentalOmega -Country 11 -Uncapped -Seconds 120 -Filter "canbuild|quantity|AUTOTEST   house|AUTOTEST frame|Exception"
+30 command CenterBase
+35 reveal
+40 credits 50000
+45 own FACNST 40 40
+50 own FAPOWR 46 40
+51 own FAPOWR 46 44
+52 own FAPOWR 46 48
+53 own FAPOWR 46 52
+60 own FAREFN 40 48
+70 own FAWEAP 40 56
+80 own FANANO 52 40
+90 own FACYBR 52 46
+95 own FACLDP 52 52
+100 own FANANO_B 52 40
+200 canbuild BOID
+210 own FABOID 60 48
+300 quantity FABOID
+300 canbuild BOID
+310 quit

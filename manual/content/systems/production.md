@@ -239,9 +239,9 @@ The sign of [`BuildLimit=`](/keys/buildlimit/) chooses what the limit counts.
 | Zero | Nothing | The type can never be built |
 | Below zero | Objects of the type the house has ever produced | Losing one frees nothing |
 
-A positive limit counts more than the objects of the type itself:
+A positive limit can count more than the objects of the type itself:
 
-- A UnitType with a [`DeploysInto=`](/keys/deploysinto/) structure also counts the house's structures of that type, so construction yards use up an MCV's limit.
+- In Ares rules, which declare armor types of their own in `[ArmorTypes]`, a UnitType with a [`DeploysInto=`](/keys/deploysinto/) structure also counts the house's structures of that type, so construction yards use up an MCV's limit. A BuildingType also counts the vehicles it [undeploys into](/keys/undeploysinto/). Yuri's Revenge rules count the type alone.
 - An InfantryType with [`VehicleThief=yes`](/keys/vehiclethief/) also counts the house's vehicles that infantry of its type has entered.
 
 A positive limit counts an object from the moment its production starts. A type the house is already building still counts as buildable, so the build is not canceled when its unfinished object brings the count to the limit.
@@ -251,7 +251,7 @@ On the sidebar, a type that has reached a positive limit is drawn darkened. A ty
 A player's orders are checked against the limit in two places:
 
 1. The factory search rejects every structure while the product is at its limit, so a new order fails.
-2. An order that would join a [queue](#the-queue) is refused when the objects owned or produced, plus the object under construction and everything already queued, reach the limit. At a positive limit, the object under construction is already among the objects owned, so the check counts it only once. With `BuildLimit=2`, nothing finished and one in production, one more order joins the queue and the next is refused. For a vehicle, this check does not count deployed structures. It has no case for structures, which are never queued.
+2. An order that would join a [queue](#the-queue) is refused when the objects owned or produced, plus the object under construction and everything already queued, reach the limit. At a positive limit, the object under construction is already among the objects owned, so the check counts it only once. With `BuildLimit=2`, nothing finished and one in production, one more order joins the queue and the next is refused. It has no case for structures, which are never queued.
 
 :::caution[Build limits do not restrain a computer house]
 A computer house's factories never check the limit, so the computer keeps producing a type past it. The limit still applies on a few other computer paths. The most visible is team creation. Outside campaigns, a computer team that names a member at its build limit cannot be created. In a campaign it can still form if the house already owns a recruitable member of that type.

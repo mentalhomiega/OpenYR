@@ -144,6 +144,7 @@
 #include "_tactica.h"
 #include "aircraft.h"
 #include "airctype.h"
+#include "armortypes.h"
 #include "building.h"
 #include "builtype.h"
 #include "ccrand.h"
@@ -1293,6 +1294,20 @@ static bool Theater_Allows(TechnoTypeClass const & type)
 }
 
 
+// How many vehicles or structures the house owns toward a positive BuildLimit. Only the type's own count enters
+// (HouseClass::CanBuild, 0x4F7870), except in Ares rules, where the form it deploys or undeploys into counts too.
+static int Owned_Toward_Limit(HouseClass const & house, TechnoTypeClass const & type)
+{
+	bool const both_forms = Are_Ares_Rules();
+	if (type.RTTI == RTTI_UNITTYPE) {
+		int const deployed = both_forms && type.DeploysInto != NULL ? house.BQuantity.Value(type.DeploysInto->Fetch_Heap_ID()) : 0;
+		return(house.UQuantity.Value(type.Fetch_Heap_ID()) + deployed);
+	}
+	int const mobile = both_forms && type.UndeploysInto != NULL ? house.UQuantity.Value(type.UndeploysInto->Fetch_Heap_ID()) : 0;
+	return(house.BQuantity.Value(type.Fetch_Heap_ID()) + mobile);
+}
+
+
 static int Build_Limit_Result(HouseClass const & house, ObjectTypeClass const * type, bool include_in_progress)
 {
 	switch ((RTTIType)type->RTTI) {
@@ -1301,8 +1316,7 @@ static int Build_Limit_Result(HouseClass const & house, ObjectTypeClass const * 
 			if (utype->BuildLimit <= 0) {
 				return(house.PUQuantity.Value(type->Fetch_Heap_ID()) < abs(utype->BuildLimit));
 			}
-			// Only the unit's own count enters (HouseClass::CanBuild, 0x4F7870): the structure it deploys into is not added.
-			int count = house.UQuantity.Value(type->Fetch_Heap_ID());
+			int count = Owned_Toward_Limit(house, *utype);
 			if (count < utype->BuildLimit) {
 				return(1);
 			}
@@ -1342,7 +1356,7 @@ static int Build_Limit_Result(HouseClass const & house, ObjectTypeClass const * 
 			if (btype->BuildLimit <= 0) {
 				return(house.PBQuantity.Value(type->Fetch_Heap_ID()) < abs(btype->BuildLimit));
 			}
-			int count = house.BQuantity.Value(type->Fetch_Heap_ID());
+			int count = Owned_Toward_Limit(house, *btype);
 			if (count < btype->BuildLimit) {
 				return(1);
 			}
@@ -11795,10 +11809,10 @@ bool HouseClass::Team_Breaks_Build_Limit(TeamTypeClass const & team) const
 		}
 		int owned = 0;
 		switch (type->RTTI) {
-			case RTTI_UNITTYPE: owned = UQuantity.Value(type->Fetch_Heap_ID()); break;
+			case RTTI_UNITTYPE: owned = Owned_Toward_Limit(*this, *type); break;
 			case RTTI_INFANTRYTYPE: owned = IQuantity.Value(type->Fetch_Heap_ID()); break;
 			case RTTI_AIRCRAFTTYPE: owned = AQuantity.Value(type->Fetch_Heap_ID()); break;
-			case RTTI_BUILDINGTYPE: owned = BQuantity.Value(type->Fetch_Heap_ID()); break;
+			case RTTI_BUILDINGTYPE: owned = Owned_Toward_Limit(*this, *type); break;
 			default: break;
 		}
 		if (owned + member.Quantity > type->BuildLimit) {
@@ -11846,7 +11860,7 @@ bool HouseClass::Is_Build_Limited(TechnoTypeClass const * type) const
 				}
 			}
 			if (type->BuildLimit > 0) {
-				if (queued + UQuantity.Value(type->Fetch_Heap_ID()) >= type->BuildLimit) {
+				if (queued + Owned_Toward_Limit(*this, *type) >= type->BuildLimit) {
 					return(true);
 				}
 			}
