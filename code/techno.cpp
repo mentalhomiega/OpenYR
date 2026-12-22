@@ -7869,13 +7869,13 @@ bool TechnoClass::Captured(HouseClass * newowner)
 		newowner->Tracking_Add(this);
 		switch ((RTTIType)RTTI) {
 			case RTTI_BUILDING:
-				newowner->BuildingsKilled[Owner()]++;
+				newowner->BuildingsKilled[HouseClass::Kill_Slot(Owner())]++;
 				break;
 
 			case RTTI_AIRCRAFT:
 			case RTTI_INFANTRY:
 			case RTTI_UNIT:
-				newowner->UnitsKilled[Owner()]++;
+				newowner->UnitsKilled[HouseClass::Kill_Slot(Owner())]++;
 				break;
 
 			default:
@@ -8028,13 +8028,13 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 	if (!TClass->IsDontScore) {
 		switch ((RTTIType)RTTI) {
 			case RTTI_BUILDING:
-				newowner->BuildingsKilled[Owner()]++;
+				newowner->BuildingsKilled[HouseClass::Kill_Slot(Owner())]++;
 				break;
 
 			case RTTI_AIRCRAFT:
 			case RTTI_INFANTRY:
 			case RTTI_UNIT:
-				newowner->UnitsKilled[Owner()]++;
+				newowner->UnitsKilled[HouseClass::Kill_Slot(Owner())]++;
 				break;
 
 			default:
@@ -9070,7 +9070,7 @@ void TechnoClass::Count_The_Kill(HouseClass * killer_house)
 						if (Session.Type == GAME_INTERNET) {
 							killer_house->DestroyedBuildings->Increment_Unit_Total(((BuildingClass*)this)->Class->HeapID);
 						}
-						killer_house->BuildingsKilled[Owner()]++;
+						killer_house->BuildingsKilled[HouseClass::Kill_Slot(Owner())]++;
 						Watch_Note_Kill(killer_house, *this);
 					}
 
@@ -9105,7 +9105,7 @@ void TechnoClass::Count_The_Kill(HouseClass * killer_house)
 
 
 			House->UnitsLost++;
-			if (killer_house != NULL) killer_house->UnitsKilled[Owner()]++;
+			if (killer_house != NULL) killer_house->UnitsKilled[HouseClass::Kill_Slot(Owner())]++;
 			Watch_Note_Loss(*this);
 			Watch_Note_Kill(killer_house, *this);
 

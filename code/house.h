@@ -651,12 +651,15 @@ class HouseClass : public AbstractClass
 
 		/*
 		**	For multiplayer games, each house needs to keep track of how many
-		**	objects of each other house they've killed.
+		**	objects of each other house they've killed. The last entry counts every
+		**	house from the twentieth on; Kill_Slot gives a victim's entry.
 		*/
 		int UnitsKilled[HOUSE_MAX];
 		int UnitsLost;
 		int BuildingsKilled[HOUSE_MAX];
 		int BuildingsLost;
+
+		static int Kill_Slot(HousesType victim) {return(std::min<int>(victim, ARRAY_SIZE(UnitsKilled) - 1));}
 
 		/*
 		**	This keeps track of the last house to destroy one of my units.
