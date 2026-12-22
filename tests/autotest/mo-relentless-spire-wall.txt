@@ -1,0 +1,441 @@
+; Mental Omega Allied 21: Relentless [ARELE]: a Master Spire inside a closed wall ring is captured by a player's orders.
+; Four Cavaliers force-attack the wall at 198,161, then an engineer standing outside is sent into the spire at 199,161. The wall
+; gives way after some twenty shells, so the tanks fire for about 1300 frames.
+; Forced: 01001080 is run, which widens the map to the island. The tanks and the engineer are created outside the ring under a
+; force shield (a player brings them with the Chronosphere), and enemy units and gun towers are killed.
+; Expected: the engineer has no path at frame 170, and trigger 01001910 (Radar Spire A_Captured) springs near frame 1609.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent135 -Script src-agent135/tests/autotest/mo-relentless-spire-wall.txt -Mods MentalOmega -Map ARELE.MAP -Campaign -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "sprung 01001910|findpath|AUTOTEST game over|Exception|AUTOTEST quit"
+1 triggerlog 1
+2 detaillog 0
+100 runtrigger 01001080
+100 killhouse #5 2
+100 killhouse #6 2
+100 killhouse #7 2
+100 killhouse #20 2
+100 killhouse #21 2
+100 killhouse #22 2
+100 killhouse #23 2
+100 killhouse #25 2
+100 killhouse #27 2
+100 killhouse #32 2
+100 kill YAGGUN
+100 kill YARAIL
+100 kill YASPOT
+100 kill YAPSYT
+140 killhouse #5 2
+140 killhouse #6 2
+140 killhouse #7 2
+140 killhouse #20 2
+140 killhouse #21 2
+140 killhouse #22 2
+140 killhouse #23 2
+140 killhouse #25 2
+140 killhouse #27 2
+140 killhouse #32 2
+160 grantunit MTNK 195 161
+160 grantunit MTNK 195 160
+160 grantunit ENGINEER 194 158
+160 grantunit MTNK 195 162
+160 grantunit MTNK 194 161
+165 forceshield MTNK 3000
+165 forceshield ENGINEER 3000
+165 forceshield MTNK 3000
+170 findpath ENGINEER 199 161
+180 killhouse #5 2
+180 killhouse #6 2
+180 killhouse #7 2
+180 killhouse #20 2
+180 killhouse #21 2
+180 killhouse #22 2
+180 killhouse #23 2
+180 killhouse #25 2
+180 killhouse #27 2
+180 killhouse #32 2
+180 forceattack MTNK 198 161
+220 killhouse #5 2
+220 killhouse #6 2
+220 killhouse #7 2
+220 killhouse #20 2
+220 killhouse #21 2
+220 killhouse #22 2
+220 killhouse #23 2
+220 killhouse #25 2
+220 killhouse #27 2
+220 killhouse #32 2
+260 killhouse #5 2
+260 killhouse #6 2
+260 killhouse #7 2
+260 killhouse #20 2
+260 killhouse #21 2
+260 killhouse #22 2
+260 killhouse #23 2
+260 killhouse #25 2
+260 killhouse #27 2
+260 killhouse #32 2
+300 killhouse #5 2
+300 killhouse #6 2
+300 killhouse #7 2
+300 killhouse #20 2
+300 killhouse #21 2
+300 killhouse #22 2
+300 killhouse #23 2
+300 killhouse #25 2
+300 killhouse #27 2
+300 killhouse #32 2
+300 kill YAGGUN
+300 kill YARAIL
+300 kill YASPOT
+300 kill YAPSYT
+340 killhouse #5 2
+340 killhouse #6 2
+340 killhouse #7 2
+340 killhouse #20 2
+340 killhouse #21 2
+340 killhouse #22 2
+340 killhouse #23 2
+340 killhouse #25 2
+340 killhouse #27 2
+340 killhouse #32 2
+380 killhouse #5 2
+380 killhouse #6 2
+380 killhouse #7 2
+380 killhouse #20 2
+380 killhouse #21 2
+380 killhouse #22 2
+380 killhouse #23 2
+380 killhouse #25 2
+380 killhouse #27 2
+380 killhouse #32 2
+400 forceattack MTNK 198 161
+420 killhouse #5 2
+420 killhouse #6 2
+420 killhouse #7 2
+420 killhouse #20 2
+420 killhouse #21 2
+420 killhouse #22 2
+420 killhouse #23 2
+420 killhouse #25 2
+420 killhouse #27 2
+420 killhouse #32 2
+460 killhouse #5 2
+460 killhouse #6 2
+460 killhouse #7 2
+460 killhouse #20 2
+460 killhouse #21 2
+460 killhouse #22 2
+460 killhouse #23 2
+460 killhouse #25 2
+460 killhouse #27 2
+460 killhouse #32 2
+500 killhouse #5 2
+500 killhouse #6 2
+500 killhouse #7 2
+500 killhouse #20 2
+500 killhouse #21 2
+500 killhouse #22 2
+500 killhouse #23 2
+500 killhouse #25 2
+500 killhouse #27 2
+500 killhouse #32 2
+500 kill YAGGUN
+500 kill YARAIL
+500 kill YASPOT
+500 kill YAPSYT
+540 killhouse #5 2
+540 killhouse #6 2
+540 killhouse #7 2
+540 killhouse #20 2
+540 killhouse #21 2
+540 killhouse #22 2
+540 killhouse #23 2
+540 killhouse #25 2
+540 killhouse #27 2
+540 killhouse #32 2
+580 killhouse #5 2
+580 killhouse #6 2
+580 killhouse #7 2
+580 killhouse #20 2
+580 killhouse #21 2
+580 killhouse #22 2
+580 killhouse #23 2
+580 killhouse #25 2
+580 killhouse #27 2
+580 killhouse #32 2
+620 killhouse #5 2
+620 killhouse #6 2
+620 killhouse #7 2
+620 killhouse #20 2
+620 killhouse #21 2
+620 killhouse #22 2
+620 killhouse #23 2
+620 killhouse #25 2
+620 killhouse #27 2
+620 killhouse #32 2
+620 forceattack MTNK 198 161
+660 killhouse #5 2
+660 killhouse #6 2
+660 killhouse #7 2
+660 killhouse #20 2
+660 killhouse #21 2
+660 killhouse #22 2
+660 killhouse #23 2
+660 killhouse #25 2
+660 killhouse #27 2
+660 killhouse #32 2
+700 killhouse #5 2
+700 killhouse #6 2
+700 killhouse #7 2
+700 killhouse #20 2
+700 killhouse #21 2
+700 killhouse #22 2
+700 killhouse #23 2
+700 killhouse #25 2
+700 killhouse #27 2
+700 killhouse #32 2
+700 kill YAGGUN
+700 kill YARAIL
+700 kill YASPOT
+700 kill YAPSYT
+740 killhouse #5 2
+740 killhouse #6 2
+740 killhouse #7 2
+740 killhouse #20 2
+740 killhouse #21 2
+740 killhouse #22 2
+740 killhouse #23 2
+740 killhouse #25 2
+740 killhouse #27 2
+740 killhouse #32 2
+780 killhouse #5 2
+780 killhouse #6 2
+780 killhouse #7 2
+780 killhouse #20 2
+780 killhouse #21 2
+780 killhouse #22 2
+780 killhouse #23 2
+780 killhouse #25 2
+780 killhouse #27 2
+780 killhouse #32 2
+820 killhouse #5 2
+820 killhouse #6 2
+820 killhouse #7 2
+820 killhouse #20 2
+820 killhouse #21 2
+820 killhouse #22 2
+820 killhouse #23 2
+820 killhouse #25 2
+820 killhouse #27 2
+820 killhouse #32 2
+840 forceattack MTNK 198 161
+860 killhouse #5 2
+860 killhouse #6 2
+860 killhouse #7 2
+860 killhouse #20 2
+860 killhouse #21 2
+860 killhouse #22 2
+860 killhouse #23 2
+860 killhouse #25 2
+860 killhouse #27 2
+860 killhouse #32 2
+900 killhouse #5 2
+900 killhouse #6 2
+900 killhouse #7 2
+900 killhouse #20 2
+900 killhouse #21 2
+900 killhouse #22 2
+900 killhouse #23 2
+900 killhouse #25 2
+900 killhouse #27 2
+900 killhouse #32 2
+900 kill YAGGUN
+900 kill YARAIL
+900 kill YASPOT
+900 kill YAPSYT
+940 killhouse #5 2
+940 killhouse #6 2
+940 killhouse #7 2
+940 killhouse #20 2
+940 killhouse #21 2
+940 killhouse #22 2
+940 killhouse #23 2
+940 killhouse #25 2
+940 killhouse #27 2
+940 killhouse #32 2
+980 killhouse #5 2
+980 killhouse #6 2
+980 killhouse #7 2
+980 killhouse #20 2
+980 killhouse #21 2
+980 killhouse #22 2
+980 killhouse #23 2
+980 killhouse #25 2
+980 killhouse #27 2
+980 killhouse #32 2
+1020 killhouse #5 2
+1020 killhouse #6 2
+1020 killhouse #7 2
+1020 killhouse #20 2
+1020 killhouse #21 2
+1020 killhouse #22 2
+1020 killhouse #23 2
+1020 killhouse #25 2
+1020 killhouse #27 2
+1020 killhouse #32 2
+1060 killhouse #5 2
+1060 killhouse #6 2
+1060 killhouse #7 2
+1060 killhouse #20 2
+1060 killhouse #21 2
+1060 killhouse #22 2
+1060 killhouse #23 2
+1060 killhouse #25 2
+1060 killhouse #27 2
+1060 killhouse #32 2
+1060 forceattack MTNK 198 161
+1100 killhouse #5 2
+1100 killhouse #6 2
+1100 killhouse #7 2
+1100 killhouse #20 2
+1100 killhouse #21 2
+1100 killhouse #22 2
+1100 killhouse #23 2
+1100 killhouse #25 2
+1100 killhouse #27 2
+1100 killhouse #32 2
+1100 kill YAGGUN
+1100 kill YARAIL
+1100 kill YASPOT
+1100 kill YAPSYT
+1140 killhouse #5 2
+1140 killhouse #6 2
+1140 killhouse #7 2
+1140 killhouse #20 2
+1140 killhouse #21 2
+1140 killhouse #22 2
+1140 killhouse #23 2
+1140 killhouse #25 2
+1140 killhouse #27 2
+1140 killhouse #32 2
+1180 killhouse #5 2
+1180 killhouse #6 2
+1180 killhouse #7 2
+1180 killhouse #20 2
+1180 killhouse #21 2
+1180 killhouse #22 2
+1180 killhouse #23 2
+1180 killhouse #25 2
+1180 killhouse #27 2
+1180 killhouse #32 2
+1220 killhouse #5 2
+1220 killhouse #6 2
+1220 killhouse #7 2
+1220 killhouse #20 2
+1220 killhouse #21 2
+1220 killhouse #22 2
+1220 killhouse #23 2
+1220 killhouse #25 2
+1220 killhouse #27 2
+1220 killhouse #32 2
+1260 killhouse #5 2
+1260 killhouse #6 2
+1260 killhouse #7 2
+1260 killhouse #20 2
+1260 killhouse #21 2
+1260 killhouse #22 2
+1260 killhouse #23 2
+1260 killhouse #25 2
+1260 killhouse #27 2
+1260 killhouse #32 2
+1280 forceattack MTNK 198 161
+1300 killhouse #5 2
+1300 killhouse #6 2
+1300 killhouse #7 2
+1300 killhouse #20 2
+1300 killhouse #21 2
+1300 killhouse #22 2
+1300 killhouse #23 2
+1300 killhouse #25 2
+1300 killhouse #27 2
+1300 killhouse #32 2
+1300 kill YAGGUN
+1300 kill YARAIL
+1300 kill YASPOT
+1300 kill YAPSYT
+1340 killhouse #5 2
+1340 killhouse #6 2
+1340 killhouse #7 2
+1340 killhouse #20 2
+1340 killhouse #21 2
+1340 killhouse #22 2
+1340 killhouse #23 2
+1340 killhouse #25 2
+1340 killhouse #27 2
+1340 killhouse #32 2
+1380 killhouse #5 2
+1380 killhouse #6 2
+1380 killhouse #7 2
+1380 killhouse #20 2
+1380 killhouse #21 2
+1380 killhouse #22 2
+1380 killhouse #23 2
+1380 killhouse #25 2
+1380 killhouse #27 2
+1380 killhouse #32 2
+1420 killhouse #5 2
+1420 killhouse #6 2
+1420 killhouse #7 2
+1420 killhouse #20 2
+1420 killhouse #21 2
+1420 killhouse #22 2
+1420 killhouse #23 2
+1420 killhouse #25 2
+1420 killhouse #27 2
+1420 killhouse #32 2
+1460 killhouse #5 2
+1460 killhouse #6 2
+1460 killhouse #7 2
+1460 killhouse #20 2
+1460 killhouse #21 2
+1460 killhouse #22 2
+1460 killhouse #23 2
+1460 killhouse #25 2
+1460 killhouse #27 2
+1460 killhouse #32 2
+1500 killhouse #5 2
+1500 killhouse #6 2
+1500 killhouse #7 2
+1500 killhouse #20 2
+1500 killhouse #21 2
+1500 killhouse #22 2
+1500 killhouse #23 2
+1500 killhouse #25 2
+1500 killhouse #27 2
+1500 killhouse #32 2
+1500 kill YAGGUN
+1500 kill YARAIL
+1500 kill YASPOT
+1500 kill YAPSYT
+1500 stop MTNK
+1510 capture ENGINEER 199 161
+1540 killhouse #5 2
+1540 killhouse #6 2
+1540 killhouse #7 2
+1540 killhouse #20 2
+1540 killhouse #21 2
+1540 killhouse #22 2
+1540 killhouse #23 2
+1540 killhouse #25 2
+1540 killhouse #27 2
+1540 killhouse #32 2
+1580 killhouse #5 2
+1580 killhouse #6 2
+1580 killhouse #7 2
+1580 killhouse #20 2
+1580 killhouse #21 2
+1580 killhouse #22 2
+1580 killhouse #23 2
+1580 killhouse #25 2
+1580 killhouse #27 2
+1580 killhouse #32 2
+1601 waittrigger 01001910 500
+1610 quit
