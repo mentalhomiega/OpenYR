@@ -130,7 +130,7 @@ struct HudPanelPiece {
 // lay it out (Laid: Hud_Layout().Panel, or the sidebar's default column). They differ only while its document shows it
 // elsewhere, at another scale, or hides it. Pieces lists what the screen shows, topmost first: the whole panel, or with
 // HudSeparateParts the parts shown on their own and the frames round the parts left in the panel. A piece of a hidden
-// panel has no area.
+// panel has no area. A spectator's screen shows the radar alone, in its own panel.
 struct HudPanelPlace {
 	Rect Shown;
 	Rect Laid;
@@ -170,6 +170,12 @@ unsigned Hud_Take_Pressed_Button(void);
 // The screen column text at the top of the view must stay left of while the build panel floats over it: the stock right
 // edge given, or the panel's left edge less a margin when that is further left.
 int Hud_Text_Right(int stock_right);
+
+// The screen row text at the top left of the view starts at: the stock row given, moved below a spectator's table.
+int Hud_Text_Top(int stock_top);
+
+// Does the game's own code draw the modern build panel over the map? Not while a document shows it, nor for a spectator.
+bool Hud_Draws_Build_Panel(void);
 
 // Lays the build panel out again after its row count changes, at once rather than on the next frame.
 void Modern_Panel_Rows_Changed(void);

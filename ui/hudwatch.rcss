@@ -1,0 +1,397 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+/* The spectator view (docs/INGAME_UI.md). Every length is in em of the body's font size, one pixel of the game's frame. A
+   player is told by name and flag beside the colour, a chosen entry by its bar, a beaten player by the line through the
+   name, and a base short of power by the "!" after the numbers. */
+.box
+{
+	position: absolute;
+	display: block;
+}
+
+.takes
+{
+	pointer-events: auto;
+}
+
+.t
+{
+	display: block;
+	font-size: 12em;
+	font-weight: 600;
+	line-height: 1.2;
+	white-space: nowrap;
+	color: #ffffff;
+	font-effect: shadow(1px 1px #000000);
+	pointer-events: none;
+}
+
+.t.big
+{
+	font-size: 14em;
+	font-weight: bold;
+}
+
+.t.dim
+{
+	color: #c8ccd2;
+}
+
+.middle
+{
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 50%;
+	margin-top: -0.6em;
+	text-align: center;
+}
+
+/* A button's face: the panels' cut-corner chip. */
+.face,
+.face-fill,
+.face-line,
+.face-glow
+{
+	position: absolute;
+	display: block;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	pointer-events: none;
+}
+
+.face-fill
+{
+	decorator: ninepatch(chip-fill, chip-fill-inner, 6em);
+}
+
+.face-line
+{
+	decorator: ninepatch(chip-line, chip-line-inner, 6em);
+}
+
+.face-glow
+{
+	display: none;
+	decorator: ninepatch(chip-fill, chip-fill-inner, 6em);
+	image-color: #ffffff38;
+}
+
+.button:hover .face-glow
+{
+	display: block;
+}
+
+.button:active .face-glow
+{
+	display: block;
+	image-color: #ffffff60;
+}
+
+.pick
+{
+	position: absolute;
+	display: flex;
+	align-items: center;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 26em;
+	padding: 0 8em;
+	box-sizing: border-box;
+}
+
+.pick .t
+{
+	position: relative;
+	flex: 1 1 0;
+	overflow: hidden;
+}
+
+.arrow
+{
+	position: relative;
+	width: 16em;
+	height: 16em;
+	pointer-events: none;
+}
+
+.list
+{
+	position: absolute;
+	display: block;
+	left: 0;
+	top: 26em;
+	right: 0;
+	bottom: 0;
+	padding: 3em 0;
+	box-sizing: border-box;
+}
+
+.entry
+{
+	position: relative;
+	display: flex;
+	align-items: center;
+	height: 20em;
+	margin: 0 3em;
+	padding-left: 10em;
+}
+
+.entry:hover
+{
+	background-color: #ffffff30;
+}
+
+.entry .mark
+{
+	position: absolute;
+	display: none;
+	left: 2em;
+	top: 3em;
+	width: 3em;
+	height: 14em;
+}
+
+.entry.chosen .mark
+{
+	display: block;
+}
+
+.swatch
+{
+	position: relative;
+	width: 6em;
+	height: 14em;
+	margin-right: 5em;
+	border-width: 1em;
+	border-color: #000000;
+	box-sizing: border-box;
+	pointer-events: none;
+}
+
+#headings
+{
+	position: absolute;
+	display: flex;
+	align-items: center;
+	left: 6em;
+	right: 6em;
+	top: 5em;
+	height: 18em;
+	background-color: #000000a0;
+}
+
+#headings .player .t
+{
+	padding-left: 3em;
+}
+
+#rows
+{
+	position: absolute;
+	display: block;
+	left: 6em;
+	right: 6em;
+	top: 24em;
+	bottom: 6em;
+}
+
+.row
+{
+	position: relative;
+	display: flex;
+	align-items: center;
+	width: 100%;
+}
+
+.shade
+{
+	position: absolute;
+	display: block;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 1em;
+	opacity: 0.86;
+}
+
+.row.watched .shade
+{
+	border-width: 1em;
+	border-color: #ffffff;
+}
+
+.player
+{
+	position: relative;
+	display: flex;
+	align-items: center;
+	flex: 0 0 180em;
+	width: 180em;
+	height: 100%;
+	overflow: hidden;
+}
+
+.player .swatch
+{
+	margin-left: 3em;
+}
+
+.flag
+{
+	width: 24em;
+	height: 15em;
+	margin-right: 6em;
+}
+
+.name
+{
+	flex: 1 1 0;
+	overflow: hidden;
+}
+
+.defeated .name
+{
+	text-decoration: line-through;
+	color: #c8ccd2;
+}
+
+.figure
+{
+	position: relative;
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	padding-right: 8em;
+	overflow: hidden;
+}
+
+.figure .t
+{
+	text-align: right;
+}
+
+.icon
+{
+	position: relative;
+	flex: 0 0 42em;
+	width: 42em;
+	height: 25em;
+}
+
+.icon img
+{
+	position: absolute;
+	left: 1em;
+	top: 0;
+	width: 40em;
+	height: 25em;
+}
+
+.count
+{
+	position: absolute;
+	right: 1em;
+	bottom: 0;
+	padding: 0 2em;
+	background-color: #000000c8;
+}
+
+.more
+{
+	position: relative;
+	width: 34em;
+}
+
+#track
+{
+	position: absolute;
+	right: 0;
+	top: 0;
+	bottom: 1em;
+	width: 6em;
+	background-color: #000000a0;
+}
+
+#thumb
+{
+	position: absolute;
+	left: 1em;
+	width: 4em;
+}
+
+#watch-replay
+{
+	left: 0;
+	right: 0;
+	top: 36em;
+	height: 16em;
+}
+
+#watch-replay span
+{
+	padding: 1em 0.4em;
+	background-color: #000000a0;
+	color: #ffff50;
+}
+
+.edge
+{
+	position: absolute;
+	left: -2em;
+	top: -2em;
+	right: -2em;
+	bottom: -2em;
+	border-width: 1em;
+	background-color: #000000;
+}
+
+.value
+{
+	position: relative;
+	display: flex;
+	align-items: center;
+	height: 17em;
+	padding: 0 8em;
+	background-color: #000000a0;
+}
+
+#card-icon
+{
+	position: absolute;
+	left: 8em;
+	top: 8em;
+	width: 60em;
+	height: 48em;
+}
+
+#card-text
+{
+	position: absolute;
+	left: 74em;
+	right: 58em;
+	top: 7em;
+	bottom: 6em;
+	overflow: hidden;
+}
+
+#card-numbers
+{
+	position: absolute;
+	right: 9em;
+	top: 7em;
+}
+
+#card-numbers .t
+{
+	text-align: right;
+}

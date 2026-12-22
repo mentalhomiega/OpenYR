@@ -32,6 +32,7 @@
 #include "unittype.h"
 
 #include "color.hh"
+#include "watchview.h"
 
 #include <string>
 
@@ -73,7 +74,7 @@ bool Counter_Shown(int which)
 
 bool Counters_Apply(void)
 {
-	return(PlayerPtr != NULL && GameActive && ScenarioActive && !Debug_Map && !PlayerPtr->IsObserver && Map.IsSidebarActive);
+	return(PlayerPtr != NULL && GameActive && ScenarioActive && !Debug_Map && !Is_Watching_Match() && Map.IsSidebarActive);
 }
 
 

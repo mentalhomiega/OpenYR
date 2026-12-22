@@ -13,11 +13,15 @@
 
 #include "bsurface.h"
 #include "ccfile.h"
+#include "custompalette.h"
 #include "dbgprint.h"
+#include "draw.h"
 #include "dsurface.h"
 #include "palette.h"
 #include "pcx.h"
+#include "shapeset.h"
 #include "strutil.h"
+#include "techtype.h"
 
 #include <cstring>
 #include <map>
@@ -96,4 +100,21 @@ Surface const * PCX_Cameo(std::string const & filename)
 		found = Cache.emplace(key, Load(key)).first;
 	}
 	return(found->second.get());
+}
+
+
+bool Draw_Type_Cameo(Surface & surface, TechnoTypeClass const & type, Point2D const & at)
+{
+	Rect const window = surface.Get_Rect();
+	Surface const * const pcx = PCX_Cameo(type.Get_Cameo_PCX());
+	if (pcx != NULL) {
+		Draw_PCX_Cameo(surface, *pcx, at, window);
+		return(true);
+	}
+	ShapeSet const * const shape = static_cast<ShapeSet const *>(type.Get_Cameo_Data());
+	if (shape == NULL) {
+		return(false);
+	}
+	Draw_Shape(surface, *Cameo_Palette_Drawer(type.CameoPalette), shape, 0, at, window, ShapeFlags_Type(SHAPE_WIN_REL));
+	return(true);
 }

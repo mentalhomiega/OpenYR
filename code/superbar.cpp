@@ -40,6 +40,7 @@
 #include "viewzoom.h"
 
 #include "color.hh"
+#include "watchview.h"
 
 #include <algorithm>
 #include <string>
@@ -220,7 +221,7 @@ Rect Super_Bar_Label_Rect(int place)
 
 bool Super_Bar_Enabled(void)
 {
-	return(UIControls.IsSuperBar && GameActive && ScenarioActive && !Debug_Map && PlayerPtr != NULL && !PlayerPtr->IsObserver && Map.IsSidebarActive);
+	return(UIControls.IsSuperBar && GameActive && ScenarioActive && !Debug_Map && PlayerPtr != NULL && !Is_Watching_Match() && Map.IsSidebarActive);
 }
 
 

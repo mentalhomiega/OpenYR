@@ -43,6 +43,8 @@
 #include "viewzoom.h"
 #include "video.h"
 #include "draw.h"
+#include "watchhud.h"
+#include "watchview.h"
 #include "ui/hud/uihud.h"
 
 #include <algorithm>
@@ -361,6 +363,13 @@ HudPanelPlace Hud_Panel_Place(void)
 	HudPanelPlace place;
 	place.Laid = modern ? Hud_Layout().Panel : HudLayoutClass(Hud_Current_Input(false)).Box(HUD_SIDEBAR);
 	place.Shown = place.Laid;
+	if (Spectator_View_On()) {
+		HudLayoutClass layout(Hud_Current_Input(Hud_Framework_On()));
+		Rect const radar = Hud_Layout().Radar + place.Laid.Top_Left();
+		place.Shown = layout.Box(HUD_WATCH_PANEL);
+		place.Pieces.push_back(HudPanelPiece{place.Shown, layout.Box(HUD_WATCH_RADAR), radar, radar, true});
+		return(place);
+	}
 	unsigned moved = 0;
 	if (UIHud.Replaces(Hud_Element(id).Name)) {
 		HudLayoutClass layout(Hud_Current_Input(true));
@@ -459,7 +468,7 @@ bool Place_Is_Natural(HudPanelPlace const & place)
 
 Point2D Hud_Panel_Input_Point(Point2D const & point)
 {
-	if (!Options.HudFramework) {
+	if (!Options.HudFramework && !Spectator_View_On()) {
 		return(point);
 	}
 	// The credits stand over the sidebar, and the sidebar over the strip, where they meet.
@@ -530,6 +539,18 @@ int Hud_Text_Right(int stock_right)
 		return(stock_right);
 	}
 	return(std::min(stock_right, Hud_Layout().Panel.X - HUD_MARGIN));
+}
+
+
+int Hud_Text_Top(int stock_top)
+{
+	return(Spectator_View_On() ? stock_top + Watch_Hud_Input().TextTop : stock_top);
+}
+
+
+bool Hud_Draws_Build_Panel(void)
+{
+	return(Modern_Interface() && !UIHud.Replaces("build-panel") && !Spectator_View_On());
 }
 
 

@@ -1440,7 +1440,7 @@ bool SidebarClass::Panel_Blocks_Point(Point2D const & screen_point) const
 /// </summary>
 void SidebarClass::Draw_Panels(Surface & surface)
 {
-	if (IsSidebarActive && GameActive && ScenarioActive && SidebarSurface != NULL && !UIHud.Replaces("build-panel")) {
+	if (IsSidebarActive && GameActive && ScenarioActive && SidebarSurface != NULL && Hud_Draws_Build_Panel()) {
 		Rect const panel = Hud_Layout().Panel;
 		Rect const source(0, 0, panel.Width, panel.Height);
 		Blit_Hud_Panel(surface, panel, *SidebarSurface, source);

@@ -55,6 +55,15 @@ enum HudElementId : int
 	HUD_GAME_MENUS,
 	HUD_SCORE,
 	HUD_LOADING_NOTICE,
+	HUD_WATCH_OPTIONS,
+	HUD_WATCH_PAGES,
+	HUD_WATCH_TABLE,
+	HUD_WATCH_CLOCK,
+	HUD_WATCH_PANEL,
+	HUD_WATCH_RADAR,
+	HUD_WATCH_VIEWS,
+	HUD_WATCH_VALUES,
+	HUD_WATCH_CARD,
 	HUD_ELEMENT_COUNT
 };
 
@@ -106,7 +115,22 @@ enum class HudMeasure : unsigned char
 	NONE,
 	TIMER_WIDTH,	// The widest line of the timer list.
 	TIMER_HEIGHT,	// The timer list's lines.
-	COMMAND_BAR_WIDTH	// The command bar's frame around the buttons it shows.
+	COMMAND_BAR_WIDTH,	// The command bar's frame around the buttons it shows.
+	WATCH_PAGES_HEIGHT,	// The spectator's page picker, with its list while that is open.
+	WATCH_TABLE_WIDTH,
+	WATCH_TABLE_HEIGHT,
+	WATCH_VIEWS_HEIGHT,	// The menu under the minimap, with its list while that is open.
+	WATCH_VALUES_HEIGHT,
+	WATCH_CARD_HEIGHT
+};
+
+
+// Who sees an element of the modern interface: everyone, a person who plays, or a spectator (docs/INGAME_UI.md, "Spectator view").
+enum class HudAudience : unsigned char
+{
+	ALL,
+	PLAYER,
+	SPECTATOR
 };
 
 
@@ -206,6 +230,7 @@ struct HudElementType
 	bool Part = false;
 	// The element exists only to group other elements into a part: the hudlayout log leaves it out while HudSeparateParts is off.
 	bool PartOnly = false;
+	HudAudience Audience = HudAudience::ALL;
 };
 
 
@@ -220,6 +245,20 @@ struct HudElementSettings
 };
 
 
+// The parts of the spectator interface whose size follows what they show (watchhud.h), in frame pixels at a HUD size of 100.
+struct HudWatchInput
+{
+	bool On = false;		// Lay out for a spectator.
+	int PagesHeight = 0;
+	int TableWidth = 0;
+	int TableHeight = 0;
+	int ViewsHeight = 0;
+	int ValuesHeight = 0;
+	int CardHeight = 0;
+	int TextTop = 0;		// How far the messages and counts at the top left move down, at the HUD size in force.
+};
+
+
 // What the layout is worked out for.
 struct HudLayoutInput
 {
@@ -230,6 +269,7 @@ struct HudLayoutInput
 	int MapWidth = 0;			// The shape of the map the radar shows, in any one unit; zero while there is none.
 	int MapHeight = 0;
 	bool PlayerSettings = false;	// Apply the player's settings and the previews shown; otherwise lay out the default look.
+	HudWatchInput Watch;
 };
 
 
@@ -322,7 +362,9 @@ class HudLayoutClass
 
 		HudLayoutInput const & Layout_Input(void) const {return(Input);}
 
+		// An element that is not for the person at the screen is ABSENT.
 		HudPlacement Place(HudElementId id);
+		bool Is_For_Viewer(HudElementId id) const;
 		Rect Box(HudElementId id) {return(Place(id).Box);}
 
 		// The frame coordinate the element's own edge is held to along an axis, which does not move when the element

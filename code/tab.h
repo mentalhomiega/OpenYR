@@ -141,6 +141,7 @@ class TabClass: public SidebarClass
 		static bool IsCommandButtonListed[COMMAND_COUNT];		// The button's gadget is in the input list.
 		static bool IsCommandButtonShown[COMMAND_COUNT];		// The bar shows the button, as a gadget or in its document.
 		static bool WasCommandDocument;
+		static bool WasSpectatorView;
 		static Rect CommandDocumentBox;
 		static bool IsToggleListed;
 		static bool IsCommandBarOpen;

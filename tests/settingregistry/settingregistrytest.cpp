@@ -249,6 +249,7 @@ static NameEntry const Cloak_Names[] = { { "Translucent", GPU_VOXEL_CLOAK_TRANSL
 static NameEntry const Overlay_Names[] = { { "Off", PERF_OVERLAY_OFF }, { "Basic", PERF_OVERLAY_BASIC }, { "Detailed", PERF_OVERLAY_DETAILED } };
 static NameEntry const PanelArt_Names[] = { { "Modern", PANEL_ART_MODERN }, { "Classic", PANEL_ART_CLASSIC } };
 static NameEntry const ZoomOut_Names[] = { { "Original", ZOOM_OUT_VIEW_ORIGINAL }, { "4K", ZOOM_OUT_VIEW_4K } };
+static NameEntry const SpectatorPage_Names[] = { { "None", 0 }, { "Basic", 1 }, { "Economy", 2 }, { "Combat", 3 }, { "Army", 4 } };
 static NameEntry const SoundMix_Names[] = { { "Classic", SOUND_MIX_CLASSIC }, { "Modern", SOUND_MIX_MODERN } };
 static NameEntry const LobbyAlerts_Names[] = { { "On", 0 }, { "Sound Only", 1 }, { "Off", 2 } };
 
@@ -301,6 +302,7 @@ struct Old_Gpu
 	bool HudSeparateParts = false;
 	int PanelArt = PANEL_ART_MODERN;
 	int HudScale = 100;
+	int SpectatorPage = 1;
 	int SoundMix = SOUND_MIX_MODERN;
 	bool DuckEffects = true;
 	int LobbyAlerts = 0;
@@ -360,6 +362,8 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	ini.Get_String("Options", "PanelArt", "Modern", name, sizeof(name));
 	old.PanelArt = Enum_From_Name(PanelArt_Names, name, PANEL_ART_MODERN);
 	old.HudScale = std::clamp(ini.Get_Int("Options", "HudScale", old.HudScale), 50, 200);
+	ini.Get_String("Options", "SpectatorPage", "Basic", name, sizeof(name));
+	old.SpectatorPage = Enum_From_Name(SpectatorPage_Names, name, 1);
 	ini.Get_String("Audio", "SoundMix", "Modern", name, sizeof(name));
 	old.SoundMix = Enum_From_Name(SoundMix_Names, name, SOUND_MIX_MODERN);
 	old.DuckEffects = ini.Get_Bool("Audio", "DuckEffects", old.DuckEffects);
@@ -415,6 +419,7 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Bool("Options", "HudSeparateParts", old.HudSeparateParts);
 	ini.Put_String("Options", "PanelArt", Enum_Name(PanelArt_Names, old.PanelArt, "Modern"));
 	ini.Put_Int("Options", "HudScale", old.HudScale);
+	ini.Put_String("Options", "SpectatorPage", Enum_Name(SpectatorPage_Names, old.SpectatorPage, "Basic"));
 	ini.Put_String("Audio", "SoundMix", Enum_Name(SoundMix_Names, old.SoundMix, "Modern"));
 	ini.Put_Bool("Audio", "DuckEffects", old.DuckEffects);
 	ini.Put_String("Audio", "LobbyAlerts", Enum_Name(LobbyAlerts_Names, old.LobbyAlerts, "On"));
@@ -478,10 +483,10 @@ void Test_Real_Table(void)
 	std::vector<std::string> const old_order = {
 		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "GpuVoxelBatching", "GpuKeptFrames", "GpuKeptDraws", "RenderItems", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
 		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "LiveMenuBackground", "OriginalGameFont", "GlyphFallback", "KeepMoviesPlaying", "ShowDefenceRange", "CombatSelectionFirst", "FlatPlacementGrid", "SupportPowersTab", "CameoLabelPlates", "SidebarSorting", "MenuBattle", "HudFramework",
-		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts", "PanelArt", "HudScale",
+		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts", "PanelArt", "HudScale", "SpectatorPage",
 		"SoundMix", "DuckEffects", "LobbyAlerts",
 	};
-	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys, the airstrike cue, the debug switches, the HUD switches and the panel art, the game speed switch and the sound mix switches");
+	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys, the airstrike cue, the debug switches, the HUD switches, the panel art and the spectator's page, the game speed switch and the sound mix switches");
 
 	std::vector<UISettingRow> rows = UI_Setting_Rows(settings, "graphics", [](Setting<OptionsClass> const & setting) { return(setting.Default); }, Option_Setting_Presets());
 	std::vector<std::string> labels;
@@ -535,6 +540,8 @@ void Test_Real_Table(void)
 		"[Video]\r\nZoomOutView=Unlimited\r\n",
 		"[Audio]\r\nSoundMix=Classic\r\nDuckEffects=no\r\nLobbyAlerts=Sound Only\r\n",
 		"[Audio]\r\nSoundMix=Loud\r\n",
+		"[Options]\r\nSpectatorPage=Army\r\n",
+		"[Options]\r\nSpectatorPage=Everything\r\n",
 		"[Video]\r\nWeather=Bogus\r\nGpuVoxelPath=Sideways\r\nGpuVoxelCloak=Invisible\r\nGpuVoxels=true\r\nCloudShadowStrength=not a number\r\nWaterRipples=0\r\nShockwaves=TRUE\r\n",
 		"[Video]\r\nGpuRender=yes\r\nSoftShadows=no\r\nSoftShadowRadius=3\r\nShockwaves=no\r\nBloom=no\r\nBloomStrength=100\r\nWaterRipples=no\r\nWaterRippleStrength=100\r\nCloudShadows=no\r\nCloudShadowStrength=100\r\nGpuVoxels=no\r\nGpuVoxelSmooth=no\r\nGpuVoxelScale=1\r\nWeather=None\r\nWeatherStrength=100\r\n",
 	};

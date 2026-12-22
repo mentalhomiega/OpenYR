@@ -1368,7 +1368,7 @@ void MessageListClass::Rewrap_Labels(int width)
 
 
 /// <summary>
-/// Moves the message labels and an edit line attached to the list to the text edge and line width of this frame.
+/// Moves the message labels and an edit line attached to the list to the text edge, top row and line width of this frame.
 /// While the superweapon column moves the text edge, the lines are re-wrapped to the line width first.
 /// </summary>
 void MessageListClass::Place_Labels(void)
@@ -1388,8 +1388,10 @@ void MessageListClass::Place_Labels(void)
 	}
 	if (IsEdit && AdjustEdit) {
 		EditLabel->X = left;
+		EditLabel->Y = Hud_Text_Top(MessageY);
 		EditLabel->PixWidth = width;
 	}
+	Compute_Y();
 }
 
 
@@ -1501,7 +1503,7 @@ std::vector<MessageLineType> MessageListClass::Display_Lines(void)
 int MessageListClass::Bottom_Y(void)
 {
 	int const lines = Num_Messages();
-	return(lines > 0 ? MessageY + lines * Height : 0);
+	return(lines > 0 ? Hud_Text_Top(MessageY) + lines * Height : 0);
 }
 
 
@@ -1664,10 +1666,10 @@ void MessageListClass::Compute_Y(void)
 	// the editable message has its own screen coordinates.
 	//------------------------------------------------------------------------
 	if (IsEdit && AdjustEdit) {
-		y = MessageY + Height;
+		y = Hud_Text_Top(MessageY) + Height;
 	}
 	else {
-		y = MessageY;
+		y = Hud_Text_Top(MessageY);
 	}
 	if (MessageList) {
 		gadg = MessageList;

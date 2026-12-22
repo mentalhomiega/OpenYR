@@ -216,6 +216,9 @@
 #include "truecolour.h"
 #include "weapon.h"
 #include "waypoint.h"
+#include "watchhud.h"
+#include "watchstats.h"
+#include "watchview.h"
 #include "ui/uiscript.h"
 #include "windowevent.hh"
 
@@ -9865,6 +9868,88 @@ static void Matchoptions_Step(StepType const &)
 }
 
 
+// watchpage <name>: shows that page of the spectator's table, as its picker does.
+static void Watchpage_Step(StepType const & step)
+{
+	for (WatchPageType const & page : Watch_Pages()) {
+		if (stricmp(page.Name, step.Argument.c_str()) == 0) {
+			bool const shown = Watch_Hud_Set_Page(page.Page);
+			DebugString("AUTOTEST watchpage %s %s\n", page.Name, shown ? "shown" : "refused");
+			return;
+		}
+	}
+	DebugString("AUTOTEST watchpage %s FAILED no such page\n", step.Argument.c_str());
+}
+
+
+// watchview <number>|whole: shows the view of that player of the spectator's table, counted from 0, or the whole map.
+static void Watchview_Step(StepType const & step)
+{
+	HouseClass * house = NULL;
+	if (step.Argument != "whole") {
+		int wanted = step.Argument_Int();
+		for (int index = 0; index < Houses.Count() && house == NULL; index++) {
+			if (!Houses[index]->IsObserver && !Houses[index]->Class->IsMultiplayPassive && wanted-- == 0) {
+				house = Houses[index];
+			}
+		}
+	}
+	bool const shown = Watch_Set_View(house);
+	int mapped = 0;
+	Map.Reset_Iterator();
+	for (CellClass const * cell = Map.Iterate(); cell != NULL; cell = Map.Iterate()) {
+		mapped += View_Has_Mapped(*cell) ? 1 : 0;
+	}
+	DebugString("AUTOTEST watchview %s %s, %d cells in view\n", house != NULL ? house->Class->Name() : "whole", shown ? "shown" : "refused", mapped);
+}
+
+
+// watchmenu pages|views|none: opens or closes a menu of the spectator interface.
+static void Watchmenu_Step(StepType const & step)
+{
+	WatchMenu const wanted = step.Argument == "pages" ? WatchMenu::PAGES : step.Argument == "views" ? WatchMenu::VIEWS : WatchMenu::NONE;
+	if (Watch_Hud_Menu() != wanted) {
+		Watch_Hud_Toggle_Menu(wanted != WatchMenu::NONE ? wanted : Watch_Hud_Menu());
+	}
+}
+
+
+// watchscroll <rows>: scrolls the spectator's table, as the wheel does.
+static void Watchscroll_Step(StepType const & step)
+{
+	Watch_Hud_Scroll(step.Argument_Int());
+	DebugString("AUTOTEST watchscroll top %d of %d, %d shown\n", Watch_Hud_Top_Row(), (int)Watch_Players().size(), Watch_Hud_Table().Rows);
+}
+
+
+// watchstats: whether this machine watches the match, and every page's figures for every player.
+static void Watchstats_Step(StepType const &)
+{
+	DebugString("AUTOTEST watchstats frame %d watching %d view %d clock %s page %s players %d\n", Frame, (int)Is_Watching_Match(), (int)Spectator_View_On(),
+		Watch_Clock_Text(Watch_Clock_Seconds()).c_str(), Watch_Page(Watch_Hud_Page()).Name, (int)Watch_Players().size());
+	for (WatchPlayer const & player : Watch_Players()) {
+		std::string line = player.Name + (player.Defeated ? " (defeated)" : "");
+		for (WatchPageType const & page : Watch_Pages()) {
+			for (WatchColumn const & column : page.Columns) {
+				line += std::string("; ") + column.Heading + " " + column.Text(player.Figures);
+			}
+		}
+		line += "; Army";
+		for (WatchArmyType const & type : player.Figures.Army) {
+			line += " " + type.Icon + " x" + std::to_string(type.Count);
+		}
+		DebugString("AUTOTEST   %s\n", line.c_str());
+	}
+	for (WatchSelectedValue const & value : Watch_Selected_Values()) {
+		DebugString("AUTOTEST   selected %s: %d worth %s\n", value.Name.c_str(), value.Count, Watch_Money_Text(value.Value).c_str());
+	}
+	WatchCard const card = Watch_Selected_Card();
+	if (!card.Name.empty()) {
+		DebugString("AUTOTEST   card %s, %s, %s, %s, %s\n", card.Name.c_str(), card.Kind.c_str(), card.Cost.c_str(), card.Owner.c_str(), card.Health.c_str());
+	}
+}
+
+
 // observer: the local player's defeat and observer state, what it owns and selects, and its beacon mode.
 static void Observer_Step(StepType const &)
 {
@@ -12073,6 +12158,11 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"shortgame", Shortgame_Step},
 		{"matchoptions", Matchoptions_Step},
 		{"observer", Observer_Step},
+		{"watchpage", Watchpage_Step},
+		{"watchview", Watchview_Step},
+		{"watchmenu", Watchmenu_Step},
+		{"watchscroll", Watchscroll_Step},
+		{"watchstats", Watchstats_Step},
 		{"fullname", Fullname_Step},
 		{"anims", Anims_Step},
 		{"wall", Wall_Step},

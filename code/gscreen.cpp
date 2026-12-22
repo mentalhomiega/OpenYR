@@ -97,6 +97,7 @@
 #include "shellmap.h"
 #include "vidscale.h"
 #include "viewzoom.h"
+#include "watchview.h"
 
 #include <algorithm>
 #include <cmath>
@@ -639,7 +640,7 @@ static void Draw_Frame_Graph(Surface & surface)
 int Frame_Rates_Top(void)
 {
 	constexpr int margin = 4;
-	return(std::max(margin, Session.Messages.Bottom_Y() + margin));
+	return(std::max(Hud_Text_Top(margin), Session.Messages.Bottom_Y() + margin));
 }
 
 
@@ -693,7 +694,7 @@ static void Draw_Frame_Rates(Surface & surface)
 	if (!UIHud.Replaces("fps")) {
 		Rect const box = Hud_Drawn_Place(HUD_FPS).Box;
 		// Counts placed in the rows the message list uses start below its last line.
-		int y = std::max(box.Y, box.Y < Session.Messages.Bottom_Y() ? Frame_Rates_Top() : box.Y);
+		int y = std::max(box.Y, box.Y < std::max(Session.Messages.Bottom_Y(), Hud_Text_Top(0)) ? Frame_Rates_Top() : box.Y);
 		for (std::string const & text : Hud_Frame_Rate_Lines()) {
 			Fancy_Text_Print("%s", surface, surface.Get_Rect(), Point2D(std::max(box.X, Frame_Rates_Left()), y), Fetch_Scheme_By_Name("Grey"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW), text.c_str());
 			y += 10;
@@ -846,7 +847,7 @@ void GScreenClass::Render(void)
 		// The presenter draws the map under the frame at the window's own resolution. The translucent panel
 		// blends with the map, so the frame under the panel holds a copy of the map instead of the key.
 		CompositeSurface->Fill_Rect(ScreenTacticalRect, VIDEO_LAYER_KEY);
-		if (hud && Modern_Interface() && !UIHud.Replaces("build-panel")) {
+		if (hud && Hud_Draws_Build_Panel()) {
 			Rect const panel = Hud_Layout().Panel;
 			CompositeSurface->Blit_From(panel, *MapCompositeSurface, Shown_Map_Part(panel));
 		}
@@ -904,7 +905,7 @@ void GScreenClass::Render(void)
 			Draw_Frame_Rates(*LogicalSurface);
 		}
 
-		if (hud && Replay_Is_Playing() && !UIHud.Replaces("replay-label")) {
+		if (hud && Replay_Is_Playing() && !UIHud.Replaces("replay-label") && !Spectator_View_On()) {
 			Draw_Replay_Label(*LogicalSurface);
 		}
 

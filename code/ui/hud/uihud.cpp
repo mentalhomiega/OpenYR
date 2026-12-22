@@ -26,6 +26,9 @@
 #include "ui/rml/rmlsurface.h"
 #include "ui/uishell.h"
 #include "video.h"
+#include "watchhud.h"
+#include "watchstats.h"
+#include "watchview.h"
 
 // windowsx.h defines macros with the names of these RmlUi Element methods.
 #undef GetFirstChild
@@ -209,7 +212,8 @@ class UIHudPresenterClass : public UIPresenterClass
 
 
 // Every element the HUD shows as a document, in the order they are put up. An element is up in an interface style where it
-// is shown and not drawn by old code; one with a Wanted function only while that returns true.
+// is shown and not drawn by old code; one with a Wanted function only while that returns true. The spectator's document does
+// not need HudFramework.
 struct UIHudEntry
 {
 	HudElementId Id;
@@ -228,6 +232,7 @@ constexpr UIHudEntry Entries[] = {
 	{ HUD_BUILD_PANEL, UI_Hud_Make_Panel, UI_Hud_Panel_Wanted },
 	{ HUD_SIDEBAR, UI_Hud_Make_Sidebar, UI_Hud_Panel_Wanted },
 	{ HUD_CREDITS, UI_Hud_Make_Credits, UI_Hud_Credits_Wanted },
+	{ HUD_WATCH_PANEL, UI_Hud_Make_Watch, UI_Hud_Panel_Wanted },
 	{ HUD_TOOLTIP, UI_Hud_Make_Tooltip, nullptr },
 };
 
@@ -341,10 +346,14 @@ void UIHudClass::Update(void)
 	if (Match_On_Screen()) {
 		Classic_View_Follow_Sidebar();
 	}
-	bool const on = Hud_Framework_On() && Match_On_Screen();
+	Watch_View_Update();
+	Watch_Stats_Update();
+	Watch_Hud_Update();
+	bool const framework = Hud_Framework_On() && Match_On_Screen();
+	bool const on = framework || (Match_On_Screen() && Spectator_View_On());
 	bool changed = false;
 	UIHudFrameType const frame = on ? Current_Frame() : UIHudFrameType();
-	HudLayoutClass layout(on ? Hud_Current_Input(true) : HudLayoutInput());
+	HudLayoutClass layout(on ? Hud_Current_Input(framework) : HudLayoutInput());
 	bool bitmap_font = false;
 	if (on) {
 		Presenter.Drain();
@@ -355,8 +364,8 @@ void UIHudClass::Update(void)
 		UIHudSlot & slot = Slots[index];
 		HudElementId const id = Entries[index].Id;
 		char const * name = Hud_Element(id).Name;
-		bool const wanted = on && Hud_Kind(id, layout.Layout_Input().Modern) != HudKind::OLD
-			&& Hud_Placement_Rule(id, layout.Layout_Input().Modern).Place != HudPlace::ABSENT
+		bool const wanted = (framework || (on && Hud_Element(id).Audience == HudAudience::SPECTATOR)) && Hud_Kind(id, layout.Layout_Input().Modern) != HudKind::OLD
+			&& Hud_Placement_Rule(id, layout.Layout_Input().Modern).Place != HudPlace::ABSENT && layout.Is_For_Viewer(id)
 			&& (Entries[index].Wanted == nullptr || Entries[index].Wanted());
 		if (!wanted) {
 			if (slot.Shown) {

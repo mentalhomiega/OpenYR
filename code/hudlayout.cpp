@@ -30,6 +30,8 @@
 #include "tactical.h"
 #include "ui/uisettingpreview.h"
 #include "viewzoom.h"
+#include "watchhud.h"
+#include "watchview.h"
 
 #include <algorithm>
 #include <cctype>
@@ -645,6 +647,9 @@ int HudLayoutClass::Anchor(HudElementId id, bool vertical)
 	if (id == HUD_CAMEO_GRID && vertical && Tabs_Across()) {
 		offset += HUD_TAB_ROW_HEIGHT;
 	}
+	if (vertical && Input.Watch.On && (id == HUD_MESSAGES || id == HUD_FPS)) {
+		offset += Input.Watch.TextTop;
+	}
 	return(Edge_Position(rule.Target, rule.TargetEdge, vertical) + offset);
 }
 
@@ -740,6 +745,15 @@ int HudLayoutClass::Map_Length(HudElementId id, bool vertical, int scale)
 
 int HudLayoutClass::Measured(HudMeasure measure) const
 {
+	switch (measure) {
+		case HudMeasure::WATCH_PAGES_HEIGHT: return(Input.Watch.PagesHeight);
+		case HudMeasure::WATCH_TABLE_WIDTH: return(Input.Watch.TableWidth);
+		case HudMeasure::WATCH_TABLE_HEIGHT: return(Input.Watch.TableHeight);
+		case HudMeasure::WATCH_VIEWS_HEIGHT: return(Input.Watch.ViewsHeight);
+		case HudMeasure::WATCH_VALUES_HEIGHT: return(Input.Watch.ValuesHeight);
+		case HudMeasure::WATCH_CARD_HEIGHT: return(Input.Watch.CardHeight);
+		default: break;
+	}
 	if (measure == HudMeasure::COMMAND_BAR_WIDTH) {
 		return(TabClass::Command_Bar_Frame().Width);
 	}
@@ -759,9 +773,18 @@ int HudLayoutClass::Measured(HudMeasure measure) const
 }
 
 
+bool HudLayoutClass::Is_For_Viewer(HudElementId id) const
+{
+	HudAudience const audience = Hud_Element(id).Audience;
+	return(audience == HudAudience::ALL || !Input.Modern || (audience == HudAudience::SPECTATOR) == Input.Watch.On);
+}
+
+
 HudPlacement HudLayoutClass::Place(HudElementId id)
 {
-	HudPlacementRule const & rule = Hud_Placement_Rule(id, Input.Modern);
+	HudPlacementRule const & natural = Hud_Placement_Rule(id, Input.Modern);
+	static HudPlacementRule const _absent;
+	HudPlacementRule const & rule = Is_For_Viewer(id) ? natural : _absent;
 	HudElementSettings const look = Look(id);
 
 	HudPlacement placement;
@@ -817,6 +840,9 @@ HudLayoutInput Hud_Current_Input(bool player_settings)
 	input.Rows = Hud_Rows();
 	Map.Radar_Shape(input.MapWidth, input.MapHeight);
 	input.PlayerSettings = player_settings;
+	if (Spectator_View_On()) {
+		input.Watch = Watch_Hud_Input();
+	}
 	return(input);
 }
 
@@ -849,7 +875,7 @@ namespace
 // the frame that holds the point.
 std::optional<HudPlacement> Placement_Holding(HudLayoutClass & layout, HudElementId id, Point2D const & point)
 {
-	if (id == HUD_BUILD_PANEL && layout.Moved_Parts() != 0) {
+	if (id == HUD_BUILD_PANEL && layout.Is_For_Viewer(id) && layout.Moved_Parts() != 0) {
 		std::optional<HudPanelFrame> const frame = layout.Panel_Frame_At(point);
 		if (!frame) {
 			return(std::nullopt);
@@ -980,7 +1006,7 @@ void Hud_Log_Layout(void)
 	HudLayoutInput const & input = layout.Layout_Input();
 	DebugString("AUTOTEST hudlayout frame %dx%d %s rows %d\n", input.Width, input.Height, input.Modern ? "Modern" : "Classic", input.Rows);
 	for (HudElementType const & element : Hud_Elements()) {
-		if (element.PartOnly && !Hud_Separate_Parts_On()) {
+		if ((element.PartOnly && !Hud_Separate_Parts_On()) || (element.Audience == HudAudience::SPECTATOR && !input.Watch.On)) {
 			continue;
 		}
 		HudPlacement const placement = layout.Place(element.Id);

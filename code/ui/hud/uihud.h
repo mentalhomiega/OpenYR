@@ -256,6 +256,7 @@ std::unique_ptr<UIHudElementClass> UI_Hud_Make_Command_Strip(UIPresenterClass & 
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Credits(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Tooltip(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Replay(UIPresenterClass & presenter);
+std::unique_ptr<UIHudElementClass> UI_Hud_Make_Watch(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Debug_Console(UIPresenterClass & presenter);
 bool UI_Hud_Fps_Wanted(void);
 bool UI_Hud_Replay_Wanted(void);

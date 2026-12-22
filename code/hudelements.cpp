@@ -95,6 +95,11 @@ constexpr int MESSAGES_HEIGHT = HUD_MESSAGE_LINES * HUD_MESSAGE_LINE_HEIGHT;
 constexpr int REPLAY_LABEL_WIDTH = 400;		// Room for the longest label; the text is centred in it.
 constexpr int REPLAY_LABEL_TOP = 6;
 constexpr int REPLAY_LABEL_HEIGHT = 10;
+constexpr int WATCH_BAR_HEIGHT = 26;		// The spectator's Options button, page picker, clock and view menu.
+constexpr int WATCH_GAP = 4;
+constexpr int WATCH_OPTIONS_WIDTH = 84;
+constexpr int WATCH_PAGES_WIDTH = 130;
+constexpr int WATCH_CLOCK_WIDTH = 92;
 constexpr int FRAME_GRAPH_GAP = 2;
 constexpr int FRAME_GRAPH_HEIGHT = 40;
 
@@ -110,6 +115,7 @@ enum HudLayers
 	LAYER_WORLD = 1,
 	LAYER_COMMAND_BAR = 10,
 	LAYER_PANEL = 20,
+	LAYER_WATCH_MENU = 25,
 	LAYER_MESSAGES = 30,
 	LAYER_TIMERS = 40,
 	LAYER_DIAGNOSTICS = 50,
@@ -133,7 +139,7 @@ constexpr HudElementType Elements[] = {
 		.Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_SCREEN, END, END, 0, Fixed(HUD_PANEL_WIDTH)), At(HUD_SCREEN, START, START, 0, To(HUD_SCROLL_ARROWS, END, HUD_MARGIN)), HudTip::LEFT_OF_PANEL),
 		.Classic = Absent,
-		.Settings = ALL_SETTINGS, .FollowsHudScale = true, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Settings = ALL_SETTINGS, .FollowsHudScale = true, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::PLAYER,
 	},
 	{
 		// The panel buttons and the options button as one centred row.
@@ -142,19 +148,19 @@ constexpr HudElementType Elements[] = {
 		.Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_BUILD_PANEL, CENTER, CENTER, 0, Fixed(PANEL_BUTTONS_WIDTH + OPTIONS_GAP + HUD_BUTTON_SIZE)), At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, Fixed(HUD_BUTTON_SIZE))),
 		.Classic = Absent,
-		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true,
+		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true, .Audience = HudAudience::PLAYER,
 	},
 	{
 		.Id = HUD_PANEL_BUTTONS, .Name = "panel-buttons", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_BUTTON_ROW, START, START, 0, Fixed(PANEL_BUTTONS_WIDTH)), At(HUD_BUTTON_ROW, START, START, 0, Match(HUD_BUTTON_ROW, 0)), HudTip::LEFT_OF_PANEL),
 		.Classic = Reported(HudReport::CLASSIC_BUTTONS, HudTip::UNDER_POINTER),
-		.Parent = HUD_BUTTON_ROW, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Parent = HUD_BUTTON_ROW, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::PLAYER,
 	},
 	{
 		.Id = HUD_OPTIONS_BUTTON, .Name = "options-button", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_BUTTON_ROW, END, END, 0, Fixed(HUD_BUTTON_SIZE)), At(HUD_BUTTON_ROW, START, START, 0, Fixed(HUD_BUTTON_SIZE)), HudTip::LEFT_OF_PANEL),
 		.Classic = Placed(OWN, HudTip::UNDER_POINTER),
-		.Parent = HUD_BUTTON_ROW, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Parent = HUD_BUTTON_ROW, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::PLAYER,
 	},
 	{
 		.Id = HUD_RADAR, .Name = "radar", .Label = "Radar",
@@ -162,7 +168,7 @@ constexpr HudElementType Elements[] = {
 		.Kind = HudKind::GAME,
 		.Modern = Laid_Out(At(HUD_BUILD_PANEL, CENTER, CENTER, 0, Map_Width(HUD_BUILD_PANEL, -HUD_MARGIN * 2, RADAR_MIN_WIDTH)), At(HUD_BUTTON_ROW, END, START, 4, Map_Height(RADAR_HEIGHT, RADAR_MIN_HEIGHT, RADAR_MAX_HEIGHT))),
 		.Classic = Reported(HudReport::CLASSIC_RADAR),
-		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true,
+		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true, .Audience = HudAudience::PLAYER,
 	},
 	{
 		.Id = HUD_READOUTS, .Name = "readouts", .Label = "Credits and power",
@@ -170,7 +176,7 @@ constexpr HudElementType Elements[] = {
 		.Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, Match(HUD_BUILD_PANEL, -HUD_MARGIN * 2)), At(HUD_RADAR, END, START, 4, Fixed(READOUTS_HEIGHT))),
 		.Classic = Absent,
-		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true,
+		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true, .Audience = HudAudience::PLAYER,
 	},
 	{
 		// The modern readout is a part of the build panel's document. The classic credits are the game's picture of the sidebar's
@@ -180,13 +186,13 @@ constexpr HudElementType Elements[] = {
 		.Kind = HudKind::DOCUMENT,
 		.Modern = Laid_Out(At(HUD_READOUTS, START, START, 0, Fixed(READOUT_WIDTH)), At(HUD_READOUTS, START, START, 0, Match(HUD_READOUTS, 0))),
 		.Classic = Laid_Out(At(HUD_SIDEBAR, START, START, 0, Fixed(SidebarClass::SIDE_WIDTH)), At(HUD_SIDEBAR, START, START, 0, Fixed(SidebarClass::CREDITS_HEIGHT))),
-		.Settings = ALL_SETTINGS, .ClassicOnlySettings = true, .Parent = HUD_READOUTS, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Settings = ALL_SETTINGS, .ClassicOnlySettings = true, .Parent = HUD_READOUTS, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::PLAYER,
 	},
 	{
 		.Id = HUD_POWER_READOUT, .Name = "power-readout", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_READOUTS, END, END, 0, Fixed(READOUT_WIDTH)), At(HUD_READOUTS, START, START, 0, Match(HUD_READOUTS, 0))),
 		.Classic = Absent,
-		.Parent = HUD_READOUTS, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Parent = HUD_READOUTS, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::PLAYER,
 	},
 	{
 		// The power bar, the tabs, the cameo grid and the scroll arrows as one part of the panel.
@@ -195,32 +201,32 @@ constexpr HudElementType Elements[] = {
 		.Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, To(HUD_CAMEO_GRID, END, 0)), At(HUD_READOUTS, END, START, 6, To(HUD_SCROLL_ARROWS, END, 0))),
 		.Classic = Absent,
-		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true, .PartOnly = true,
+		.Settings = ALL_SETTINGS, .Parent = HUD_BUILD_PANEL, .Layer = LAYER_PANEL, .TakesClicks = true, .Part = true, .PartOnly = true, .Audience = HudAudience::PLAYER,
 	},
 	{
 		// The power bar runs down the panel's left side to the bottom of the scroll arrows.
 		.Id = HUD_POWER_BAR, .Name = "power-bar", .Kind = HudKind::GAME,
 		.Modern = Laid_Out(At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, Fixed(HUD_POWER_WIDTH)), At(HUD_READOUTS, END, START, 6, To(HUD_SCROLL_ARROWS, END, 0))),
 		.Classic = Reported(HudReport::CLASSIC_POWER_BAR),
-		.Parent = HUD_BUILD_AREA, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Parent = HUD_BUILD_AREA, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::PLAYER,
 	},
 	{
 		.Id = HUD_TABS, .Name = "tabs", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_POWER_BAR, END, START, 2, Fixed(HUD_TAB_WIDTH)), At(HUD_READOUTS, END, START, 6, Rows(CAMEO_HEIGHT)), HudTip::LEFT_OF_PANEL),
 		.Classic = Reported(HudReport::CLASSIC_TABS, HudTip::UNDER_POINTER),
-		.Parent = HUD_BUILD_AREA, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Parent = HUD_BUILD_AREA, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::PLAYER,
 	},
 	{
 		.Id = HUD_CAMEO_GRID, .Name = "cameo-grid", .Kind = HudKind::GAME,
 		.Modern = Laid_Out(At(HUD_TABS, END, START, 2, Fixed(HUD_GRID_COLUMNS * CAMEO_WIDTH)), At(HUD_READOUTS, END, START, 6, Rows(CAMEO_HEIGHT)), HudTip::LEFT_OF_PANEL),
 		.Classic = Reported(HudReport::CLASSIC_GRID, HudTip::UNDER_POINTER),
-		.Parent = HUD_BUILD_AREA, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Parent = HUD_BUILD_AREA, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::PLAYER,
 	},
 	{
 		.Id = HUD_SCROLL_ARROWS, .Name = "scroll-arrows", .Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_CAMEO_GRID, START, START, 0, Match(HUD_CAMEO_GRID, 0)), At(HUD_CAMEO_GRID, END, START, 2, Fixed(HUD_ARROWS_HEIGHT - 2))),
 		.Classic = Placed(OWN),
-		.Parent = HUD_BUILD_AREA, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true,
+		.Parent = HUD_BUILD_AREA, .ClassicParent = HUD_SIDEBAR, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::PLAYER,
 	},
 	{
 		// The classic sidebar column, which holds the credits, the classic radar, buttons, tabs and cameos. The game draws
@@ -240,7 +246,7 @@ constexpr HudElementType Elements[] = {
 		.Kind = HudKind::DOCUMENT,
 		.Modern = Laid_Out(At(HUD_SCREEN, START, START, HUD_MARGIN, Measured(HudMeasure::COMMAND_BAR_WIDTH)), At(HUD_SCREEN, END, END, -HUD_MARGIN, Fixed(COMMAND_BAR_FRAME_HEIGHT)), HudTip::ABOVE_ELEMENT),
 		.Classic = Laid_Out(At(HUD_SCREEN, START, START, 0, Match(HUD_SCREEN, -SidebarClass::SIDE_WIDTH)), At(HUD_SCREEN, END, END, 0, Fixed(SidebarClass::COMMAND_BAR_HEIGHT)), HudTip::UNDER_POINTER),
-		.Settings = ALL_SETTINGS, .FollowsHudScale = true, .Layer = LAYER_COMMAND_BAR, .TakesClicks = true,
+		.Settings = ALL_SETTINGS, .FollowsHudScale = true, .Layer = LAYER_COMMAND_BAR, .TakesClicks = true, .Audience = HudAudience::PLAYER,
 	},
 	{
 		// The superweapon and mission timers, the first line lowest. Classic stands them in the bottom right of the map, left of the sidebar and above the command strip.
@@ -288,7 +294,7 @@ constexpr HudElementType Elements[] = {
 		.Kind = HudKind::DOCUMENT,
 		.Modern = Laid_Out(At(HUD_SCREEN, CENTER, CENTER, 0, Fixed(REPLAY_LABEL_WIDTH)), At(HUD_SCREEN, START, START, REPLAY_LABEL_TOP, Fixed(REPLAY_LABEL_HEIGHT))),
 		.Classic = Laid_Out(At(HUD_SCREEN, CENTER, CENTER, -SidebarClass::SIDE_WIDTH / 2, Fixed(REPLAY_LABEL_WIDTH)), At(HUD_SCREEN, START, START, SidebarClass::VIEW_TOP + REPLAY_LABEL_TOP, Fixed(REPLAY_LABEL_HEIGHT))),
-		.Settings = ALL_SETTINGS, .Layer = LAYER_REPLAY_LABEL,
+		.Settings = ALL_SETTINGS, .Layer = LAYER_REPLAY_LABEL, .Audience = HudAudience::PLAYER,
 	},
 	{
 		// Dear ImGui windows at the window's own resolution. The box is the part of the map they may cover: clear of the
@@ -338,6 +344,53 @@ constexpr HudElementType Elements[] = {
 		.Id = HUD_LOADING_NOTICE, .Name = "loading-notice", .Kind = HudKind::DOCUMENT,
 		.Modern = Placed(SCREEN), .Classic = Placed(SCREEN),
 		.Layer = LAYER_SCREENS,
+	},
+	{
+		// The spectator interface (docs/INGAME_UI.md, "Spectator view"): one document draws every element below.
+		.Id = HUD_WATCH_OPTIONS, .Name = "watch-options", .Kind = HudKind::DOCUMENT,
+		.Modern = Laid_Out(At(HUD_SCREEN, START, START, HUD_MARGIN, Fixed(WATCH_OPTIONS_WIDTH)), At(HUD_SCREEN, START, START, HUD_MARGIN, Fixed(WATCH_BAR_HEIGHT))),
+		.FollowsHudScale = true, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::SPECTATOR,
+	},
+	{
+		.Id = HUD_WATCH_PAGES, .Name = "watch-pages", .Kind = HudKind::DOCUMENT,
+		.Modern = Laid_Out(At(HUD_WATCH_OPTIONS, END, START, WATCH_GAP, Fixed(WATCH_PAGES_WIDTH)), At(HUD_WATCH_OPTIONS, START, START, 0, Measured(HudMeasure::WATCH_PAGES_HEIGHT))),
+		.FollowsHudScale = true, .Layer = LAYER_WATCH_MENU, .TakesClicks = true, .Audience = HudAudience::SPECTATOR,
+	},
+	{
+		.Id = HUD_WATCH_TABLE, .Name = "watch-table", .Kind = HudKind::DOCUMENT,
+		.Modern = Laid_Out(At(HUD_WATCH_OPTIONS, START, START, 0, Measured(HudMeasure::WATCH_TABLE_WIDTH)), At(HUD_WATCH_OPTIONS, END, START, WATCH_GAP, Measured(HudMeasure::WATCH_TABLE_HEIGHT))),
+		.FollowsHudScale = true, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::SPECTATOR,
+	},
+	{
+		.Id = HUD_WATCH_CLOCK, .Name = "watch-clock", .Kind = HudKind::DOCUMENT,
+		.Modern = Laid_Out(At(HUD_SCREEN, CENTER, CENTER, 0, Fixed(WATCH_CLOCK_WIDTH)), At(HUD_SCREEN, START, START, HUD_MARGIN, Fixed(WATCH_BAR_HEIGHT))),
+		.FollowsHudScale = true, .Layer = LAYER_PANEL, .Audience = HudAudience::SPECTATOR,
+	},
+	{
+		// The minimap's frame. The game draws the radar inside it.
+		.Id = HUD_WATCH_PANEL, .Name = "watch-panel", .Kind = HudKind::DOCUMENT,
+		.Modern = Laid_Out(At(HUD_SCREEN, END, END, 0, Fixed(HUD_PANEL_WIDTH)), At(HUD_SCREEN, START, START, 0, To(HUD_WATCH_RADAR, END, HUD_MARGIN))),
+		.FollowsHudScale = true, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::SPECTATOR,
+	},
+	{
+		.Id = HUD_WATCH_RADAR, .Name = "watch-radar", .Kind = HudKind::GAME,
+		.Modern = Laid_Out(At(HUD_WATCH_PANEL, CENTER, CENTER, 0, Map_Width(HUD_WATCH_PANEL, -HUD_MARGIN * 2, RADAR_MIN_WIDTH)), At(HUD_WATCH_PANEL, START, START, HUD_MARGIN + 2, Map_Height(RADAR_HEIGHT, RADAR_MIN_HEIGHT, RADAR_MAX_HEIGHT))),
+		.Parent = HUD_WATCH_PANEL, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::SPECTATOR,
+	},
+	{
+		.Id = HUD_WATCH_VIEWS, .Name = "watch-views", .Kind = HudKind::DOCUMENT,
+		.Modern = Laid_Out(At(HUD_WATCH_PANEL, START, START, 0, Match(HUD_WATCH_PANEL, 0)), At(HUD_WATCH_PANEL, END, START, WATCH_GAP, Measured(HudMeasure::WATCH_VIEWS_HEIGHT))),
+		.FollowsHudScale = true, .Layer = LAYER_WATCH_MENU, .TakesClicks = true, .Audience = HudAudience::SPECTATOR,
+	},
+	{
+		.Id = HUD_WATCH_VALUES, .Name = "watch-values", .Kind = HudKind::DOCUMENT,
+		.Modern = Laid_Out(At(HUD_WATCH_PANEL, START, START, 0, Match(HUD_WATCH_PANEL, 0)), At(HUD_WATCH_PANEL, END, START, WATCH_GAP * 2 + WATCH_BAR_HEIGHT, Measured(HudMeasure::WATCH_VALUES_HEIGHT))),
+		.FollowsHudScale = true, .Layer = LAYER_PANEL, .Audience = HudAudience::SPECTATOR,
+	},
+	{
+		.Id = HUD_WATCH_CARD, .Name = "watch-card", .Kind = HudKind::DOCUMENT,
+		.Modern = Laid_Out(At(HUD_WATCH_PANEL, START, START, 0, Match(HUD_WATCH_PANEL, 0)), At(HUD_SCREEN, END, END, 0, Measured(HudMeasure::WATCH_CARD_HEIGHT))),
+		.FollowsHudScale = true, .Layer = LAYER_PANEL, .Audience = HudAudience::SPECTATOR,
 	},
 };
 

@@ -239,14 +239,7 @@ void Debug_List_Draw(DebugTab tab, int id, Surface & surface, Point2D const & at
 		if (type == NULL) {
 			return;
 		}
-		Rect const window = surface.Get_Rect();
-		Surface const * pcx = PCX_Cameo(type->Get_Cameo_PCX());
-		ShapeSet const * shape = static_cast<ShapeSet const *>(type->Get_Cameo_Data());
-		if (pcx != NULL) {
-			Draw_PCX_Cameo(surface, *pcx, at, window);
-		} else if (shape != NULL) {
-			Draw_Shape(surface, *Cameo_Palette_Drawer(type->CameoPalette), shape, 0, at, window, ShapeFlags_Type(SHAPE_WIN_REL));
-		}
+		Draw_Type_Cameo(surface, *type, at);
 		return;
 	}
 	if (tab == DebugTab::SUPERWEAPONS && id >= 0 && id < SuperWeaponTypes.Count()) {

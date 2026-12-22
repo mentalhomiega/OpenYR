@@ -69,6 +69,7 @@
 #include "uicontrol.h"
 #include "ui/hud/uihud.h"
 #include "viewzoom.h"
+#include "watchview.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -87,6 +88,7 @@ int TabClass::CommandSlot[COMMAND_COUNT];
 bool TabClass::IsCommandButtonListed[COMMAND_COUNT];
 bool TabClass::IsCommandButtonShown[COMMAND_COUNT];
 bool TabClass::WasCommandDocument = false;
+bool TabClass::WasSpectatorView = false;
 Rect TabClass::CommandDocumentBox;
 bool TabClass::IsToggleListed = false;
 bool TabClass::IsCommandBarOpen = true;
@@ -673,13 +675,16 @@ bool TabClass::Disable_Command_Button(char const * name, bool disabled)
 
 
 /// <summary>
-/// Hands the bar's buttons to its HUD document, or takes them back, when the document comes or goes or moves.
+/// Hands the bar's buttons to its HUD document, or takes them back, when the document comes or goes or moves. A spectator
+/// has no bar.
 /// </summary>
 void TabClass::Track_Command_Bar_Document(void)
 {
 	bool const document = Command_Bar_Is_Document();
+	bool const spectator = Spectator_View_On();
 	Rect const box = document ? Hud_Place(HUD_COMMAND_BAR).Box : Rect(0, 0, 0, 0);
-	if (document != WasCommandDocument || box != CommandDocumentBox) {
+	if (document != WasCommandDocument || box != CommandDocumentBox || spectator != WasSpectatorView) {
+		WasSpectatorView = spectator;
 		WasCommandDocument = document;
 		CommandDocumentBox = box;
 		Place_Command_Buttons();
@@ -695,7 +700,7 @@ void TabClass::Track_Command_Bar_Document(void)
 void TabClass::Place_Command_Buttons(void)
 {
 	CommandBarLayout layout = Command_Bar_Layout();
-	bool ready = Command_Bar_Art_Ready();
+	bool ready = Command_Bar_Art_Ready() && !Spectator_View_On();
 
 	ToggleButton.ID = BUTTON_COMMAND_TOGGLE;
 	ToggleButton.IsSticky = true;
@@ -886,7 +891,7 @@ void TabClass::Release_Command_Strip(void)
 /// </summary>
 void TabClass::Draw_Command_Bar(void)
 {
-	if (SpacerShape == NULL || ButtonBackShape == NULL || RightCapShape == NULL || CompositeSurface == NULL || UIHud.Is_Suspended()) {
+	if (SpacerShape == NULL || ButtonBackShape == NULL || RightCapShape == NULL || CompositeSurface == NULL || UIHud.Is_Suspended() || Spectator_View_On()) {
 		return;
 	}
 

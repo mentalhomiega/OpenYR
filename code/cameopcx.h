@@ -15,6 +15,7 @@
 #include <string>
 
 class Surface;
+class TechnoTypeClass;
 
 /*
  * The PCX picture of that name as a hicolor surface for drawing a sidebar cameo, loaded on first
@@ -25,3 +26,6 @@ Surface const * PCX_Cameo(std::string const & filename);
 
 // Draws a cameo from PCX_Cameo with its corner at point, relative to cliprect and clipped to it.
 void Draw_PCX_Cameo(Surface & surface, Surface const & cameo, Point2D const & point, Rect const & cliprect);
+
+// Draws a type's cameo, its PCX picture or its shape, with its corner at the point of any hicolor surface. False when it has neither.
+bool Draw_Type_Cameo(Surface & surface, TechnoTypeClass const & type, Point2D const & at);

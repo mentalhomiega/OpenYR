@@ -16,6 +16,7 @@
 #include "gpuvoxel.h"
 #include "hud.h"
 #include "lobbyalerts.h"
+#include "watchtable.h"
 
 
 namespace
@@ -48,6 +49,16 @@ constexpr NameEntry PanelArt_Names[] = {
 	{ "Modern", PANEL_ART_MODERN },
 	{ "Classic", PANEL_ART_CLASSIC },
 };
+
+// The names Watch_Pages gives the pages.
+constexpr NameEntry SpectatorPage_Names[] = {
+	{ "None", (int)WatchPage::NONE },
+	{ "Basic", (int)WatchPage::BASIC },
+	{ "Economy", (int)WatchPage::ECONOMY },
+	{ "Combat", (int)WatchPage::COMBAT },
+	{ "Army", (int)WatchPage::ARMY },
+};
+static_assert(std::size(SpectatorPage_Names) == (std::size_t)WatchPage::COUNT, "Every page of the spectator's table needs a name");
 
 constexpr NameEntry SoundMix_Names[] = {
 	{ "Classic", SOUND_MIX_CLASSIC },
@@ -389,6 +400,11 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Page = "interface", .Group = "Size", .Label = "HUD size",
 		.Tip = "Draws the build panel, the command bar and the superweapon timers this much larger or smaller than the interface scale gives. 100% is the default size. Needs the document-drawn HUD and the modern interface.",
 		.Needs = "HudFramework", .Unit = "%",
+	},
+	{
+		// The picker above the spectator's table shows this one.
+		.Section = "Options", .Key = "SpectatorPage",
+		.Number = &OptionsClass::SpectatorPage, .Default = (int)WatchPage::BASIC, .Names = SpectatorPage_Names,
 	},
 	{
 		.Section = "Audio", .Key = "SoundMix",

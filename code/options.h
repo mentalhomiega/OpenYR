@@ -427,6 +427,9 @@ class OptionsClass {
 		// each element's own Scale (docs/INGAME_UI.md, "HUD size").
 		int HudScale;
 
+		// A WatchPage: the page of the spectator's table shown last (docs/INGAME_UI.md, "Spectator view").
+		int SpectatorPage;
+
 		// The player's settings for each in-game interface element, in [Hud<Element>] sections (docs/INGAME_UI.md).
 		HudElementSettings HudElements[HUD_ELEMENT_COUNT];
 

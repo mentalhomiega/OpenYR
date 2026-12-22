@@ -356,6 +356,17 @@ UIImageResult Make_Title_Logo(std::vector<unsigned char> & rgba, int & width, in
 }
 
 
+static char const * MakerSuffix = NULL;
+static UIImageMaker Maker = NULL;
+
+
+void UI_Set_Image_Maker(char const * suffix, UIImageMaker maker)
+{
+	MakerSuffix = suffix;
+	Maker = maker;
+}
+
+
 UIImageResult UI_Load_Image(char const * name, std::vector<unsigned char> & rgba, int & width, int & height, bool premultiply)
 {
 	rgba.clear();
@@ -364,6 +375,10 @@ UIImageResult UI_Load_Image(char const * name, std::vector<unsigned char> & rgba
 
 	if (name == NULL) {
 		return(UI_IMAGE_MISSING);
+	}
+
+	if (Maker != NULL && Has_Extension(name, MakerSuffix)) {
+		return(Maker(std::string(name, std::strlen(name) - std::strlen(MakerSuffix)), rgba, width, height) ? UI_IMAGE_LOADED : UI_IMAGE_MISSING);
 	}
 
 	if (Has_Extension(name, TITLE_LOGO_SUFFIX)) {
