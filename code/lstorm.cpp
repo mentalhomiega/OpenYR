@@ -297,9 +297,7 @@ void LightningStormClass::Start(int duration, int deferment, Cell const & cell, 
 			house->Start_Radar_Blackout(outage);
 		}
 	}
-	if (PlayerPtr != NULL) {
-		PlayerPtr->RecalcRadar = true;
-	}
+	HouseClass::Recheck_All_Radars();
 	IonStormClass::Update_Special_Lighting();
 
 	if (Print_Text()) {

@@ -272,7 +272,7 @@ void IonStormClass::Ion_Storm_Begin(int duration, int warning)
 
 			Scen->DesiredAmbientLight = Scen->IonAmbientLight;
 			Set_Ion_Storm_Active(true);
-			PlayerPtr->RecalcRadar = true;
+			HouseClass::Recheck_All_Radars();
 			Start_Audio(false);
 
 			int red = NORMAL_LIGHT * Scen->IonRedTint / 100;
@@ -310,7 +310,7 @@ void IonStormClass::Ion_Storm_End(void)
 
 		Scen->DesiredAmbientLight = Scen->AmbientLight;
 		Set_Ion_Storm_Active(false);
-		if (PlayerPtr) PlayerPtr->RecalcRadar = true;
+		HouseClass::Recheck_All_Radars();
 		End_Audio();
 
 		Apply_Palette_Tint(-1, -1, -1, false, true, true);
@@ -695,7 +695,7 @@ void IonStormClass::Apply_Secondary_Effect(bool do_static)
 
 		Start_Audio(true);
 		Scen->DesiredAmbientLight = Scen->IonAmbientLight;
-		PlayerPtr->RecalcRadar = true;
+		HouseClass::Recheck_All_Radars();
 
 		int red = NORMAL_LIGHT * Scen->IonRedTint / 100;
 		int green = NORMAL_LIGHT * Scen->IonGreenTint / 100;

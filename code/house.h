@@ -1165,6 +1165,9 @@ class HouseClass : public AbstractClass
 		void Tracking_Absorb(TechnoClass * techno);
 		void Tracking_Release(TechnoClass * techno);
 		static void Post_Load_Game(void);
+
+		// Has every house check its radar and spy satellite again on its next turn.
+		static void Recheck_All_Radars(void);
 		void Tracking_Active_Remove(TechnoClass * techno, bool bycapture);
 		void Tracking_Active_Add(TechnoClass * techno, bool bycapture);
 		void Active_Remove(TechnoClass const * techno);

@@ -1,0 +1,75 @@
+; A storm's owner with a jammed spy satellite, side A, for scripts/run_netsync.ps1, with side B running storm-spysat-side-b.txt.
+; Both copies give side A a Spy Satellite and a Weather Controller, and side A calls a storm. Around the frame it starts, a side B IFV
+; that jams the satellite stands beside it on every frame but those at which all houses look for jammers (each 15th). The storm makes its
+; owner look again, which takes the whole map from him, and whether he sees it is part of the check value. Before the fix only side A's copy
+; looked, so the check values differed until the next 15th frame. Expected: IN SYNC, and "Lightning storm" in both logs.
+; Run: scripts/run_netsync.ps1 -Build agent139 -Map XMP29U2.MAP -AI 0 -Mods <path to tests/autotest/sync-rules> -ScriptA src-agent139/tests/netsync/storm-spysat-side-a.txt -ScriptB src-agent139/tests/netsync/storm-spysat-side-b.txt -Seconds 60
+30 houseunit GAPOWR@Spawn1 44 98
+31 houseunit GAPOWR@Spawn1 40 98
+32 houseunit GAPOWR@Spawn1 44 102
+33 houseunit GAPOWR@Spawn1 40 102
+34 houseunit GAPOWR@Spawn1 48 102
+35 houseunit GASPYSAT@Spawn1 52 98
+36 houseunit GAWEAT@Spawn1 56 98
+301 houseunit FV@Spawn2 55 95
+313 kill FV
+316 houseunit FV@Spawn2 55 95
+328 kill FV
+331 houseunit FV@Spawn2 55 95
+343 kill FV
+346 houseunit FV@Spawn2 55 95
+358 kill FV
+361 houseunit FV@Spawn2 55 95
+370 fire LightningStormSpecial 63 17
+373 kill FV
+376 houseunit FV@Spawn2 55 95
+388 kill FV
+391 houseunit FV@Spawn2 55 95
+403 kill FV
+406 houseunit FV@Spawn2 55 95
+418 kill FV
+421 houseunit FV@Spawn2 55 95
+433 kill FV
+436 houseunit FV@Spawn2 55 95
+448 kill FV
+451 houseunit FV@Spawn2 55 95
+463 kill FV
+466 houseunit FV@Spawn2 55 95
+478 kill FV
+481 houseunit FV@Spawn2 55 95
+493 kill FV
+496 houseunit FV@Spawn2 55 95
+508 kill FV
+511 houseunit FV@Spawn2 55 95
+523 kill FV
+526 houseunit FV@Spawn2 55 95
+538 kill FV
+541 houseunit FV@Spawn2 55 95
+553 kill FV
+556 houseunit FV@Spawn2 55 95
+568 kill FV
+571 houseunit FV@Spawn2 55 95
+583 kill FV
+586 houseunit FV@Spawn2 55 95
+598 kill FV
+601 houseunit FV@Spawn2 55 95
+613 kill FV
+616 houseunit FV@Spawn2 55 95
+628 kill FV
+631 houseunit FV@Spawn2 55 95
+643 kill FV
+646 houseunit FV@Spawn2 55 95
+658 kill FV
+661 houseunit FV@Spawn2 55 95
+673 kill FV
+676 houseunit FV@Spawn2 55 95
+688 kill FV
+691 houseunit FV@Spawn2 55 95
+703 kill FV
+706 houseunit FV@Spawn2 55 95
+718 kill FV
+721 houseunit FV@Spawn2 55 95
+733 kill FV
+736 houseunit FV@Spawn2 55 95
+748 kill FV
+1000 supers

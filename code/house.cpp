@@ -10383,6 +10383,15 @@ void HouseClass::Recalc_Radar_Availability(void)
 }
 
 
+// The satellite's reveal is part of the match, so the houses of all players are rechecked, not only the local one's.
+void HouseClass::Recheck_All_Radars(void)
+{
+	for (int index = 0; index < Houses.Count(); index++) {
+		Houses[index]->RecalcRadar = true;
+	}
+}
+
+
 void HouseClass::Update_Spy_Satellite(void)
 {
 	/*
