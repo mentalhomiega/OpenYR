@@ -93,8 +93,6 @@ The linked key pages give the defaults.
 
 :::caution[Keep all three sections in the rules files]
 Until some file supplies a difficulty section, every value in it is zero and each flag is `no`. A computer house in that slot waits no time between repairs and ignores walls as targets, since `RepairDelay` is zero and `DestroyWalls` is `no`.
-
-When no rules file supplies a section, the version a map or a campaign's companion file supplied stays in force for later scenarios in the same session, until another file supplies that section again. A rules file that supplies the section replaces the map's version at the next scenario load.
 :::
 
 :::caution[Repeat the whole section when overriding it]

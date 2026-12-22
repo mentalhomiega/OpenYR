@@ -1,0 +1,46 @@
+; The host of a LAN match who played a mission first in the same run. The mission of the match-leftovers mod gives EMPAIRecoverMission, which no
+; stock rules file names, and keeps its ore from spreading. Neither may reach the match.
+; The script plays the mission for a moment, leaves it, hosts a LAN game with one computer player for lan-after-game-guest.txt and
+; starts it. Expected: both logs say "starts with the same state" and "after game frame 900", and none says "out of sync". Before the fix
+; the guest's report differed at the first frame in the rules and in the ore cells due to grow or spread.
+; The menu battle is off in tests; a skirmish behind the menus would put the ore right again.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/lan-after-mission-host.txt -Menus -MenuStyle Modern -Mods src-agent139/tests/autotest/match-leftovers -Width 1280 -Height 720 -Seconds 300 -Filter "StartState|out of sync|after game|Exception" -Settings "[Options]<newline>SyncLog=yes"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1 (see above); the guest runs lan-after-game-guest.txt with the same mod from a copy of the build folder (-BinDir), started together with the host.
+0 continuelose
+ui waitfor backdrop
+ui wait 2000
+ui press Single Player
+ui waitbutton New Campaign 60
+ui press New Campaign
+ui waitfor missions 60
+ui wait 1000
+ui choose Leftovers test
+ui wait 800
+ui press Play
+60 log after game: the mission runs
+90 command Options
+ui waitfor abort 120
+ui wait 500
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor backdrop
+ui wait 1500
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Hosty
+ui wait 500
+ui click new
+ui waitfor color-pick 60
+ui wait 1000
+ui set aiplayers 1
+ui wait 60000
+ui text #players
+ui click go
+ui wait 3000
+900 log after game frame 900
+1200 quit

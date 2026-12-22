@@ -91,6 +91,7 @@
 #include "psystype.h"
 #include "ptype.h"
 #include "savestream.h"
+#include "scenario.h"
 #include "scheme.h"
 #include "script.h"
 #include "session.h"
@@ -116,10 +117,12 @@
 #include "warheadrules.h"
 #include "tmission.h"
 #include "weapon.h"
+#include "xstraw.h"
 
 #include "bench.hh"
 
 #include <algorithm>
+#include <array>
 #include <cstring>
 
 
@@ -1064,6 +1067,42 @@ void Drop_Stock_CraterLevel(CCINIClass & ini)
 
 
 /// <summary>
+/// Puts the rules, the land types, the mission controls and the crates back to their defaults, and reads the
+/// multiplayer defaults, which the menus show before any game has read its rules.
+/// </summary>
+void RulesClass::Reset(void)
+{
+	struct CrateTables
+	{
+		std::array<int, CRATE_COUNT> Shares = std::to_array(CrateShares);
+		std::array<AnimType, CRATE_COUNT> Anims = std::to_array(CrateAnims);
+		std::array<double, CRATE_COUNT> Data = std::to_array(CrateData);
+		std::array<bool, CRATE_COUNT> Naval = std::to_array(CrateNaval);
+	};
+	// The first call comes before any game has read a rules file, so the tables still hold what the program gives them.
+	static CrateTables const crates;
+	std::copy(crates.Shares.begin(), crates.Shares.end(), CrateShares);
+	std::copy(crates.Anims.begin(), crates.Anims.end(), CrateAnims);
+	std::copy(crates.Data.begin(), crates.Data.end(), CrateData);
+	std::copy(crates.Naval.begin(), crates.Naval.end(), CrateNaval);
+
+	// Static storage starts as zeros, so a member the constructor does not set is the same on every machine.
+	static RulesClass const defaults;
+	*this = defaults;
+	std::fill(std::begin(::Ground), std::end(::Ground), GroundType());
+	std::fill(std::begin(MissionControl), std::end(MissionControl), MissionControlClass());
+	TechnoTypeClass::RadarJammersExist = false;
+	TechnoTypeClass::InterceptorsExist = false;
+	SuperWeaponTypeClass::BatteryTypesExist = false;
+
+	if (RuleINI != NULL) {
+		MPlayer(*RuleINI);
+	}
+	MPlayer(MPRuleINI);
+}
+
+
+/// <summary>
 /// Builds the game's rule data from scratch.
 /// This routine wipes every object type heap clean, reloads the art database, and then
 /// processes the rule file supplied. The language, Firestorm and multiplayer rule files are
@@ -1071,10 +1110,12 @@ void Drop_Stock_CraterLevel(CCINIClass & ini)
 /// caller's own overrides are applied after this returns, so a scenario outranks them all.
 /// </summary>
 /// <remarks>Every type object in the game is destroyed here, so nothing may be holding a
-/// pointer to one when this routine is called. The scalars are not reset first, so one no
-/// file names keeps the value the last game left it with.</remarks>
+/// pointer to one when this routine is called. The values are reset first, so one no file
+/// names has its default and not what the last game's map or mission gave it.</remarks>
 void RulesClass::Initialize(CCINIClass const & ini)
 {
+	Reset();
+
 	while (ColorSchemes.Count()) {
 		delete ColorSchemes[0];
 	}
@@ -3493,6 +3534,34 @@ void RulesClass::Save(SaveStreamClass & stream)
 
 
 /// <summary>
+/// Reads the crates' powerups from the rules files and the map again, as the start of the game did. A save leaves out
+/// which of them a crate may give on water.
+/// </summary>
+void RulesClass::Read_Powerups_For_Load(void)
+{
+	bool const expansion = Addon_Enabled(ADDON_FIRESTORM);
+	if (RuleINI != NULL) {
+		Powerups(*RuleINI);
+	}
+	if (expansion) {
+		Powerups(FSRuleINI);
+	}
+	if (Session.Type != GAME_NORMAL) {
+		Powerups(MPRuleINI);
+		if (expansion) {
+			Powerups(FSMPRuleINI);
+		}
+	}
+	if (Scen->SourceFile.Size() > 0) {
+		BufferStraw straw(Scen->SourceFile.Data(), Scen->SourceFile.Size());
+		CCINIClass map;
+		map.Load(straw, false, false, Scen->ScenarioName);
+		Powerups(map);
+	}
+}
+
+
+/// <summary>
 /// Reads the rule data back from a save game stream.
 /// </summary>
 /// <remarks>Be sure the object heaps have been loaded before calling this routine, since
@@ -3500,13 +3569,16 @@ void RulesClass::Save(SaveStreamClass & stream)
 void RulesClass::Load(SaveStreamClass & stream)
 {
 	stream.Set_Context("RulesClass");
+	// The few members a save leaves out must not keep the last game's values.
+	Reset();
+	Read_Powerups_For_Load();
 	Serialize(stream);
 }
 
 
 /// <summary>
-/// Checksums the rules, the land types and the mission controls. Two machines that read the same files for the same
-/// map and mode get the same number. A type counts by the order the values name it in.
+/// Checksums the rules, the land types, the mission controls and the crates. Two machines that read the same files
+/// for the same map and mode get the same number. A type counts by the order the values name it in.
 /// </summary>
 std::uint32_t RulesClass::Match_Checksum(void)
 {
@@ -3517,6 +3589,10 @@ std::uint32_t RulesClass::Match_Checksum(void)
 	Serialize(stream);
 	stream.Serialize(::Ground);
 	stream.Serialize(MissionControl);
+	stream.Serialize(CrateShares);
+	stream.Serialize(CrateAnims);
+	stream.Serialize(CrateData);
+	stream.Serialize(CrateNaval);
 	return(static_cast<std::uint32_t>(CRC::Memory(content.data(), static_cast<int>(content.size()))));
 }
 

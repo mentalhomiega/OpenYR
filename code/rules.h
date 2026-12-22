@@ -120,6 +120,11 @@ class RulesClass
 
 		void Initialize(CCINIClass const & ini);
 
+		// Puts every value back to what it is when the program starts. The object types are left alone.
+		void Reset(void);
+
+		void Read_Powerups_For_Load(void);
+
 		bool Addition(CCINIClass const & ini);
 
 		// The prerequisite entry a group name stands for: a STRUCT_G_ code, or nothing when no group has the name.
