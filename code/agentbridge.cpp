@@ -500,7 +500,7 @@ Observation Build_Observation(bool full_triggers, int grid)
 		if (techno->IsInLimbo || !techno->IsActive || techno->Strength <= 0 || techno->House == PlayerPtr) continue;
 		bool const allied = techno->House->Is_Ally(PlayerPtr);
 		Cell const cell = techno->Get_Cell();
-		if (!Map.In_Local_Radar(cell) || !Map[cell].IsVisible[PlayerPtr] || techno->Visual_Character(false) == 5) continue;
+		if (!Map.In_Local_Radar(cell) || Map.Is_Shrouded(techno->Center_Coord()) || techno->Visual_Character(false) == 5) continue;
 		EnemyObject object;
 		object.Id = Id_Of(techno);
 		object.Type = techno->TClass->Name();
@@ -569,6 +569,21 @@ Observation Build_Observation(bool full_triggers, int grid)
 		Fill_Map(o, grid);
 	}
 	return(o);
+}
+
+
+// Sends the object to the cell a click there would send it to: the nearest cell it can reach when it cannot stand on that one.
+bool Order_To_Cell(TechnoClass * techno, MissionType mission, Cell const & cell)
+{
+	if (!techno->Is_Foot()) {
+		return(false);
+	}
+	Cell const reached = static_cast<FootClass *>(techno)->Move_Order(cell, false);
+	if (reached == CELL_NONE) {
+		return(false);
+	}
+	techno->Player_Assign_Mission(mission, NULL, &Map[reached]);
+	return(true);
 }
 
 
@@ -669,11 +684,9 @@ std::string Do_Action(Action const & action)
 				OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::REPAIR, TargetClass(techno)));
 			}
 		} else if (action.Type == "move") {
-			ok = techno->Is_Foot();
-			if (ok) techno->Player_Assign_Mission(MISSION_MOVE, NULL, &Map[cell]);
+			ok = Order_To_Cell(techno, MISSION_MOVE, cell);
 		} else if (action.Type == "attack_move") {
-			ok = techno->Is_Foot() && techno->Can_Attack_Move();
-			if (ok) techno->Player_Assign_Mission(MISSION_ATTACK_MOVE, NULL, &Map[cell]);
+			ok = techno->Can_Attack_Move() && Order_To_Cell(techno, MISSION_ATTACK_MOVE, cell);
 		} else if (action.Type == "attack") {
 			ok = techno->Is_Weapon_Equipped();
 			if (ok) techno->Player_Assign_Mission(MISSION_ATTACK, target);

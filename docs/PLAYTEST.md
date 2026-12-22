@@ -60,8 +60,8 @@ Orders go through the paths a player's input takes: production, placement, sell,
 | `deploy` | `ids` | Deploy each object (a construction vehicle, for example). |
 | `sell` | `ids` | Sell each structure. |
 | `repair` | `ids` | Turn the repair wrench on for each damaged structure that is not repairing yet (a structure that already repairs is left alone). Refused for anything the wrench cannot repair. |
-| `move` | `ids`, `x`, `y` | Move to a cell. |
-| `attack_move` | `ids`, `x`, `y` | Move to a cell and attack what comes into range. |
+| `move` | `ids`, `x`, `y` | Move to a cell. Where an object cannot reach the cell it goes to the nearest one it can, as after a click there. |
+| `attack_move` | `ids`, `x`, `y` | Move to a cell, chosen as for `move`, and attack what comes into range. |
 | `attack` | `ids`, `target` | Attack one object. |
 | `guard` | `ids` | Guard where they stand. |
 | `stop` | `ids` | Stop and go idle. |
@@ -85,8 +85,8 @@ An `id` is the number an observation gives an object. It identifies the object f
 | `score` | `kills` and `losses` of structures and units, and `value`, their sum. |
 | `own` | The player's objects: `id`, `type`, `kind` (building, unit, infantry or aircraft), `x`, `y`, `hp`, `max_hp`, `mission`, `role` and `can_deploy`; `mind_control` is present and true for an object whose weapon takes its target over. |
 | `supers` | The superweapon and special-action cameos the player has: `name`, `ready` (charged and not suspended), `needs_target` (false when a press fires it) and `charge` (0 to 100). |
-| `enemies` | Objects of houses that are not allied with the player and that the player sees clearly now, at most 500: `id`, `type`, `kind`, `house`, `x`, `y`, `hp_percent`. |
-| `allies` | Objects of houses allied with the player that the player sees clearly now (an allied computer house's units and buildings), at most 500, in the shape of `enemies`. A mission fails when one it protects is destroyed, so an agent that guards it reads it here. The player's own objects are in `own`. |
+| `enemies` | Objects of houses that are not allied with the player and that stand on ground the player has uncovered, at most 500: `id`, `type`, `kind`, `house`, `x`, `y`, `hp_percent`. |
+| `allies` | Objects of houses allied with the player that stand on ground the player has uncovered (an allied computer house's units and buildings), at most 500, in the shape of `enemies`. A mission fails when one it protects is destroyed, so an agent that guards it reads it here. The player's own objects are in `own`. |
 | `options` | Every type the player may build now, with `class` (structure, vehicle, soldier or aircraft), `cost`, `role`, `progress` (percent, or -1), `ready` (finished and waiting to be placed), `producing`, and `anti_air` (present and true when a weapon of the type can hit aircraft). |
 | `triggers` | `total` and `sprung` counts, and `new`, the triggers that sprang since the last observation, each with `name`, `given`, `fired`, `first` and `last` frame. With `full`, `all` lists every trigger with its house, whether it is enabled, and its event and action numbers. |
 | `timers` | The mission timer: `left` in frames (-1 when it does not run) and its label text. |
