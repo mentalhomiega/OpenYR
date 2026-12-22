@@ -1,0 +1,19 @@
+; A Type=SonarPulse super weapon with no SW.AffectsTarget reaches water cells only (Ares). An enemy Typhoon (SUB) lies in the water at
+; 85,65 and an enemy Shadow Tank (SHADOW) stands on the ground at 88,65, both cloaked, and Sonar Pulse (SW.Range=5) is fired at 85,65.
+; Expected: at frame 390 the `visual` lines show both cloaked; at 405 the SUB is uncloaked and the SHADOW still cloaked. Before the change both were uncloaked.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-sonar-pulse-land.txt -Mods MentalOmega -Map XMP08T2.MAP -Uncapped -Seconds 120 -Filter "AUTOTEST   visual|SUPER|terrain|AUTOTEST frame|Exception"
+30 view 86 65
+35 reveal
+40 credits 20000
+45 enemy SUB 85 65
+46 enemy SHADOW 88 65
+47 terrain 85 65
+47 terrain 88 65
+390 where SUB
+390 where SHADOW
+400 supercameo SonarPulseSpecial
+401 fire SonarPulseSpecial 85 65
+405 where SUB
+405 where SHADOW
+410 quit

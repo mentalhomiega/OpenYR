@@ -828,7 +828,7 @@ The landed infantry guard the area. A soldier that cannot find room to land is l
 
 A `Type=SonarPulse` weapon decloaks every cloaked or cloaking object inside its area and keeps it from cloaking again for [`SonarPulse.Delay=`](/keys/sonarpulse.delay/) frames. The default delay is 60.
 
-[`SW.Range=`](/keys/sw.range/) sets the area, and a weapon that sets none uses a radius of ten cells around the target. A negative range covers the whole map and needs no aiming. [`SW.AffectsHouse=`](/keys/sw.affectshouse/) chooses whose objects are decloaked, and a weapon that sets none decloaks the objects of enemies only. The default [AI targeting mode](#ai-targeting-modes) is `Stealth`.
+[`SW.Range=`](/keys/sw.range/) sets the area, and a weapon that sets none uses a radius of ten cells around the target. A negative range covers the whole map and needs no aiming. [`SW.AffectsHouse=`](/keys/sw.affectshouse/) chooses whose objects are decloaked, and a weapon that sets none decloaks the objects of enemies only. [`SW.AffectsTarget=`](/keys/sw.affectstarget/) limits the kinds of object and ground, and a weapon that sets none reaches objects on water only. The default [AI targeting mode](#ai-targeting-modes) is `Stealth`.
 
 ### Battery
 

@@ -77,6 +77,12 @@ struct Occupancy {
 };
 
 
+Occupant Occupant_Kind(ObjectClass const & object)
+{
+	return(object.RTTI == RTTI_BUILDING ? Occupant::Building : (object.RTTI == RTTI_INFANTRY ? Occupant::Infantry : Occupant::Unit));
+}
+
+
 Occupancy Occupancy_Of(Cell const & cell, ObjectClass const * hovered)
 {
 	Occupancy result;
@@ -84,9 +90,7 @@ Occupancy Occupancy_Of(Cell const & cell, ObjectClass const * hovered)
 		if (object == NULL || !object->Is_Techno() || object->IsInLimbo) {
 			return;
 		}
-		Occupant kind = Occupant::Unit;
-		if (object->RTTI == RTTI_BUILDING) kind = Occupant::Building;
-		else if (object->RTTI == RTTI_INFANTRY) kind = Occupant::Infantry;
+		Occupant const kind = Occupant_Kind(*object);
 		// A building outranks a unit, and a unit outranks infantry, when several share the cell.
 		if (result.Kind == Occupant::Nothing || kind == Occupant::Building || (kind == Occupant::Unit && result.Kind == Occupant::Infantry)) {
 			result.Kind = kind;
@@ -798,8 +802,9 @@ void SuperClass::Unit_Delivery(Cell const & cell) const
 
 /// <summary>
 /// Decloaks every cloaked object inside the weapon's area (SW.Range, whole map when it is negative,
-/// ten cells when it is unset) owned by a house SW.AffectsHouse accepts (enemies when it is unset),
-/// and keeps it from cloaking again for SonarPulse.Delay frames.
+/// ten cells when it is unset) owned by a house SW.AffectsHouse accepts (enemies when it is unset)
+/// and in a cell and of a kind SW.AffectsTarget accepts (anything on water when it is unset), and
+/// keeps it from cloaking again for SonarPulse.Delay frames.
 /// </summary>
 void SuperClass::Sonar_Pulse(Cell const & cell) const
 {
@@ -810,6 +815,7 @@ void SuperClass::Sonar_Pulse(Cell const & cell) const
 		area.Radius = 10.0f;
 	}
 	unsigned const houses = keys.AffectsHouseSet ? keys.AffectsHouse : SuperRules::HOUSE_ENEMIES;
+	unsigned const targets = keys.Affected_Targets(SuperRules::TARGET_WATER);
 
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
@@ -824,7 +830,8 @@ void SuperClass::Sonar_Pulse(Cell const & cell) const
 			continue;
 		}
 		Cell const where = techno->Center_Coord().As_Cell();
-		if (!SuperRules::Area_Contains(area, where.X - cell.X, where.Y - cell.Y)) {
+		if (!SuperRules::Area_Contains(area, where.X - cell.X, where.Y - cell.Y)
+				|| !SuperRules::Target_Passes(targets, Map[where].Land_Type() == LAND_WATER, Occupant_Kind(*techno))) {
 			continue;
 		}
 		techno->Do_Uncloak();
