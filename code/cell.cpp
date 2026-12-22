@@ -517,8 +517,10 @@ RGBClass CellClass::Cell_Color(void) const
 			 * Tiberium overlays that have a cell animation use the animation's palette color.
 			 */
 			if (otype->CellAnim != NULL) {
-				ShapeSet * shape = (ShapeSet *)otype->CellAnim->Get_Image_Data();
-				return(shape->Get_Color(OverlayData));
+				ShapeSet const * shape = (ShapeSet const *)otype->CellAnim->Get_Image_Data();
+				if (shape != NULL) {
+					return(shape->Get_Color(OverlayData));
+				}
 			}
 
 			// Ore and gems without a cell animation draw in one fixed light olive, whatever their artwork or RadarColor says (0x47C204).
