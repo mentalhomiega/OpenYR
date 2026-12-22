@@ -206,11 +206,17 @@ bool Update_Now(void)
 }
 
 
+bool Content_Window_Available(void)
+{
+	return(GetFileAttributesW((Game_Folder() + L"\\OpenYR.exe").c_str()) != INVALID_FILE_ATTRIBUTES);
+}
+
+
 bool Content_Window_Open(void)
 {
 	std::wstring const folder = Game_Folder();
 	std::wstring const launcher_path = folder + L"\\OpenYR.exe";
-	if (GetFileAttributesW(launcher_path.c_str()) == INVALID_FILE_ATTRIBUTES) {
+	if (!Content_Window_Available()) {
 		DebugString("CONTENT OpenYR.exe is missing from the game folder\n");
 		return(false);
 	}
@@ -221,6 +227,7 @@ bool Content_Window_Open(void)
 
 #else
 
+bool Content_Window_Available(void) { return(false); }
 bool Content_Window_Open(void) { return(false); }
 void Update_Check_Begin(void) {}
 void Update_Check_Begin(std::string const &, std::string const &) {}

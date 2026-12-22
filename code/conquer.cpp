@@ -73,6 +73,7 @@
 #include "spawner.h"
 #include "spawnpeers.h"
 #include "startupfail.h"
+#include "updatecheck.h"
 #include "startuptrace.h"
 #include "_rules.h"
 #include "_source.h"
@@ -352,7 +353,7 @@ void Ingame_Menu_Dialog(void)
 
 /// <summary>
 /// Tells the player why the game could not start: the game file that was not found, where it looked and
-/// where the debug log is, with the launcher's content window as the way to fix it.
+/// where the debug log is. An installed copy offers the launcher's game files window as the way to fix it.
 /// </summary>
 static void Report_Start_Failure(void)
 {
@@ -362,9 +363,14 @@ static void Report_Start_Failure(void)
 		folder = exe.substr(0, exe.find_last_of("\\/") + 1);
 	}
 
-	std::string const text = Startup_Failure_Message(Startup_Failure_Missing_File(), folder, Debug_Log_File_Name());
+	bool const window = Content_Window_Available();
+	std::string const text = Startup_Failure_Message(Startup_Failure_Missing_File(), folder, Debug_Log_File_Name(), window);
 	DebugString("%s\n", text.c_str());
-	Main_Window_Error_Box("OpenYR", text.c_str());
+	if (!window) {
+		Main_Window_Error_Box("OpenYR", text.c_str());
+	} else if (Main_Window_Confirm_Box("OpenYR", text.c_str(), "Game files", "Close")) {
+		Content_Window_Open();
+	}
 }
 
 

@@ -38,7 +38,8 @@ under Apps & Features. Your Yuri's Revenge folder is not changed. Settings and s
 If a required Yuri's Revenge file is missing when you start OpenYR, a window called "OpenYR game
 files" lists what is missing and the places on this PC that hold your copy (Steam, the EA app, the
 First Decade, discs, or a folder you choose). It copies from your own copy and never downloads game
-files. The Start Menu has an entry for the same window.
+files. The Start Menu has an entry for the same window. If the game itself reports that it cannot
+start, press Game files in that message to open it.
 
 ### Updates and removal
 

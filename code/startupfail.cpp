@@ -31,7 +31,7 @@ std::string const & Startup_Failure_Missing_File(void)
 }
 
 
-std::string Startup_Failure_Message(std::string const & missing, std::string const & folder, std::string const & log)
+std::string Startup_Failure_Message(std::string const & missing, std::string const & folder, std::string const & log, bool window)
 {
 	std::string text;
 	if (missing.empty()) {
@@ -42,7 +42,10 @@ std::string Startup_Failure_Message(std::string const & missing, std::string con
 	if (!folder.empty()) {
 		text += "\nIt looked in: " + folder + "\n";
 	}
-	text += "\nOpen OpenYR.exe, the launcher, and use its content window. It copies the missing files from your own copy of Yuri's Revenge.\n";
+	text += "\nCheck that your Yuri's Revenge game files are there and complete, then start OpenYR again.\n";
+	if (window) {
+		text += "The game files window copies missing files from your own copy.\n";
+	}
 	if (!log.empty()) {
 		text += "\nThe debug log has the details: " + log + "\n";
 	}

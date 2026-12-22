@@ -16,6 +16,7 @@ We never download Red Alert 2 or Yuri's Revenge files. Package files are copied 
 
 - When a required package is missing, unless the run is `/QUIET`, `/CHECKONLY` or `/NOCONTENT`.
 - With `/CONTENT`, whatever is installed.
+- From the game's start-up failure message in an installed copy, with the button Game files, which runs `OpenYR.exe /CONTENT /NOGAME`.
 - From the Start Menu entry "OpenYR game files", which runs `OpenYR.exe /CONTENT /NOGAME`. The setup writes it with the other shortcuts and the uninstaller removes it. An update removes the entry "OpenYR content and mods" that earlier setups wrote, and the uninstaller removes either.
 
 With `/CONTENT /NOGAME` the window is a way in on its own, also while the game runs: closing it ends the run and nothing starts, and Play OpenYR does not start the game.
