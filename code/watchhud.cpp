@@ -11,13 +11,10 @@
 
 #include "watchhud.h"
 
-#include "_keyboar.h"
 #include "_rect.h"
-#include "conquer.h"
 #include "globals.h"
 #include "goptions.h"
 #include "hud.h"
-#include "keyboard.h"
 #include "options.h"
 #include "watchstats.h"
 #include "watchview.h"
@@ -40,19 +37,14 @@ WatchMenu Menu = WatchMenu::NONE;
 int TopRow = 0;
 
 
-// A menu closes at a press outside it. A press on it reaches its document, which closes it when an entry is chosen.
-void Close_Left_Menu(void)
-{
-	if (Menu == WatchMenu::NONE || !Keyboard->Down(KN_LMOUSE)) {
-		return;
-	}
-	HudLayoutClass layout(Hud_Current_Input(Hud_Framework_On()));
-	Rect const box = layout.Box(Menu == WatchMenu::PAGES ? HUD_WATCH_PAGES : HUD_WATCH_VIEWS);
-	if (!box.Is_Point_Within(Point2D(Get_Mouse_X(), Get_Mouse_Y()))) {
-		Menu = WatchMenu::NONE;
-	}
 }
 
+
+void Watch_Hud_Note_Press(Point2D const & point)
+{
+	if (Menu != WatchMenu::NONE && !Hud_Drawn_Place(Menu == WatchMenu::PAGES ? HUD_WATCH_PAGES : HUD_WATCH_VIEWS).Box.Is_Point_Within(point)) {
+		Menu = WatchMenu::NONE;
+	}
 }
 
 
@@ -64,7 +56,6 @@ void Watch_Hud_Update(void)
 		TopRow = 0;
 		return;
 	}
-	Close_Left_Menu();
 
 	int const players = (int)Watch_Players().size();
 	int const scale = Hud_Framework_On() ? Hud_Scale_Percent() : 100;

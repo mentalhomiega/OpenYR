@@ -13,6 +13,7 @@
 #pragma once
 
 #include "hudlayout.h"
+#include "point.h"
 #include "watchtable.h"
 
 enum class WatchMenu
@@ -22,9 +23,11 @@ enum class WatchMenu
 	VIEWS		// The list of views under the minimap.
 };
 
-// Brings the parts' sizes up to date and closes a menu that a click outside it left. Called before each interface pass, after
-// the figures are read.
+// Brings the parts' sizes up to date. Called before each interface pass, after the figures are read.
 void Watch_Hud_Update(void);
+
+// Closes the open menu when a mouse button goes down outside it, at a point in frame pixels.
+void Watch_Hud_Note_Press(Point2D const & point);
 
 HudWatchInput const & Watch_Hud_Input(void);
 

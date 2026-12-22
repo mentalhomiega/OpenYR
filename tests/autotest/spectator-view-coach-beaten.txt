@@ -1,6 +1,6 @@
 ; A person beaten in coach mode, whose ally still plays, gets no part of the spectator interface. spectator-view-coach-ally.txt is the ally's script.
 ; Expected: before and after the defeat every watchpage and watchview answers refused and watchstats says watching 0 view 0 with no players; both copies stay in sync.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_netsync.ps1 -Build agent129 -Map XMP22S8.MAP -AI 2 -AlliedHumans -Seconds 60 -Uncapped -SettingsLines "CoachMode=yes" -ScriptA src-agent129/tests/autotest/spectator-view-coach-beaten.txt -ScriptB src-agent129/tests/autotest/spectator-view-coach-ally.txt -KeepDir <folder>
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_netsync.ps1 -Build agent129 -Map XMP22S8.MAP -AI 2 -AlliedHumans -Seconds 60 -Uncapped -InterfaceStyle Modern -Width 1280 -Height 720 -SettingsLines "CoachMode=yes" -ScriptA src-agent129/tests/autotest/spectator-view-coach-beaten.txt -ScriptB src-agent129/tests/autotest/spectator-view-coach-ally.txt -KeepDir <folder>
 100 watchstats
 100 watchpage Basic
 100 watchview 1

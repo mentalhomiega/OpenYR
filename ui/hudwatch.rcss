@@ -16,6 +16,7 @@
 	display: block;
 }
 
+/* Only the buttons and menu entries take the pointer; the game keeps clicks on the table and the minimap from the map. */
 .takes
 {
 	pointer-events: auto;
@@ -329,17 +330,16 @@
 	width: 4em;
 }
 
+/* The replay label stands right of the clock, so that a wide table under the top row never meets it. */
 #watch-replay
 {
-	left: 0;
-	right: 0;
-	top: 36em;
-	height: 16em;
+	display: flex;
+	align-items: center;
 }
 
-#watch-replay span
+#watch-replay .t
 {
-	padding: 1em 0.4em;
+	padding: 0.2em 0.5em;
 	background-color: #000000a0;
 	color: #ffff50;
 }

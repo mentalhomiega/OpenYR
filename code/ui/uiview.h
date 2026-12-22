@@ -33,6 +33,9 @@ class UIViewClass
 		// Does the view, shown beside the game, take the pointer where something of it is under the pointer?
 		virtual bool Takes_Pointer(void) const { return(false); }
 
+		// A mouse button went down anywhere in the window while the view is shown beside the game.
+		virtual void Note_Press(void) {}
+
 		// Turns the wheel over the view, shown beside the game. True when the view took it, so the game does not.
 		virtual bool Take_Wheel(float delta) { (void)delta; return(false); }
 

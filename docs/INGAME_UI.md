@@ -1133,7 +1133,7 @@ A person who watches gets an interface of their own in the modern interface styl
 | Options button | `watch-options` | Top left. It opens the options as the build panel's button does. |
 | Page picker | `watch-pages` | Right of the Options button. |
 | Table | `watch-table` | Under both, one row for each player. |
-| Match clock | `watch-clock` | Top centre, with the replay label under it while a replay plays. |
+| Match clock | `watch-clock` | Top centre, with the replay label at its right while a replay plays. |
 | Minimap | `watch-panel`, `watch-radar` | Top right. The radar is always on. |
 | View menu | `watch-views` | Under the minimap: Whole map, or one player. |
 | Values | `watch-values` | Under the view menu: what the selected objects cost, for each owner. |
@@ -1175,7 +1175,7 @@ A watcher selects the units of any players together with a selection box. Select
 
 ### Checks
 
-`tests/watchtable` pins the pages, the text, the sizes at four screen sizes and with 2 to 16 players, the colours and the rates. `spectator-view-pages` and `spectator-view-16` open every page and save pictures, `spectator-view-refused` and `spectator-view-coach-beaten` check that a person who plays gets none of it, not even beaten in coach mode, `spectator-view-net-watch` runs a spectator in a network match, and `tests/replay/playback-spectator-view.txt` changes pages, views and the selection during a replay that must still match its recording.
+`tests/watchtable` pins the pages, the text, the sizes at four screen sizes and with 2 to 16 players, the colours and the rates. `spectator-view-pages` and `spectator-view-16` open every page and save pictures, `spectator-view-clicks` works the menus, the minimap and a selection box by mouse, `spectator-view-refused` and `spectator-view-coach-beaten` check that a person who plays gets none of it, not even beaten in coach mode, `spectator-view-net-watch` runs a spectator in a network match, and `tests/replay/playback-spectator-view.txt` changes pages, views and the selection during a replay that must still match its recording.
 
 ## Debug console
 

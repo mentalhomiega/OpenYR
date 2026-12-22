@@ -1722,6 +1722,11 @@ bool UIShellClass::Handle_Hud_Pointer(WindowEvent const & event)
 	if (takes && event.Type == WINDOW_EVENT_MOUSE_WHEEL && !event.Horizontal) {
 		return(std::any_of(Hud.begin(), Hud.end(), [&](UIViewClass * view) {return(view->Takes_Pointer() && view->Take_Wheel(event.Wheel));}));
 	}
+	if (takes && event.Type == WINDOW_EVENT_MOUSE_DOWN) {
+		for (UIViewClass * view : Hud) {
+			view->Note_Press();
+		}
+	}
 	if (!takes || (event.Type != WINDOW_EVENT_MOUSE_MOVE && event.Type != WINDOW_EVENT_MOUSE_DOWN && event.Type != WINDOW_EVENT_MOUSE_UP)) {
 		return(false);
 	}

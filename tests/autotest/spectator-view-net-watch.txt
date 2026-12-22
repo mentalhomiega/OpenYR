@@ -1,8 +1,9 @@
 ; A spectator in a network match, who changes pages, views and the selection. The other copy plays with spectator-view-net-play.txt.
 ; Expected: the spectator watches (watching 1 view 1) with the orders of the person who plays counted, the player's copy says watching 0 with no players, and the
 ; run ends IN SYNC.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_netsync.ps1 -Build agent129 -Map XMP22S8.MAP -AI 2 -Seconds 90 -Uncapped -SettingsLines "[IsSpectator]","Multi2=yes","[Settings]" -ScriptA src-agent129/tests/autotest/spectator-view-net-play.txt -ScriptB src-agent129/tests/autotest/spectator-view-net-watch.txt -KeepDir <folder>
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_netsync.ps1 -Build agent129 -Map XMP22S8.MAP -AI 2 -Seconds 90 -Uncapped -InterfaceStyle Modern -Width 1280 -Height 720 -SettingsLines "[IsSpectator],Multi2=yes,[Settings]" -ScriptA src-agent129/tests/autotest/spectator-view-net-play.txt -ScriptB src-agent129/tests/autotest/spectator-view-net-watch.txt -KeepDir <folder>
 100 watchstats
+100 hudlayout
 200 watchpage Economy
 300 watchview 0
 500 watchpage Army

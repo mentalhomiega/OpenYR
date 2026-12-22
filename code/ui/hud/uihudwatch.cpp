@@ -139,6 +139,7 @@ struct WatchState
 	std::string ThumbHeight;
 	std::string Time;
 	std::string Replay;
+	std::string ReplayLeft;
 	bool Selected = false;
 	std::vector<WatchValue> Selection;
 	WatchCard CardShown;
@@ -226,6 +227,11 @@ class UIHudWatchClass : public UIHudElementClass
 				return(false);
 			}
 			return(true);
+		}
+
+		virtual void Note_Press(void) override
+		{
+			Watch_Hud_Note_Press(Point2D(Get_Mouse_X(), Get_Mouse_Y()));
 		}
 
 		// The wheel scrolls the table, and does not zoom the map from any part of the interface.
@@ -333,6 +339,7 @@ class UIHudWatchClass : public UIHudElementClass
 				&& model.Bind("thumb_height", &State.ThumbHeight)
 				&& model.Bind("time", &State.Time)
 				&& model.Bind("replay", &State.Replay)
+				&& model.Bind("replay_left", &State.ReplayLeft)
 				&& model.Bind("selected", &State.Selected)
 				&& model.Bind("selection", &State.Selection)
 				&& model.Bind("card_shown", &State.CardShown));
@@ -374,6 +381,8 @@ class UIHudWatchClass : public UIHudElementClass
 			changed |= Assign(State.Pages, box(HUD_WATCH_PAGES), "pages");
 			changed |= Assign(State.Table, box(HUD_WATCH_TABLE), "table");
 			changed |= Assign(State.Clock, box(HUD_WATCH_CLOCK), "clock");
+			Rect const clock = layout.Box(HUD_WATCH_CLOCK);
+			changed |= Assign(State.ReplayLeft, UI_Hud_Pixels((float)(clock.X + clock.Width + HUD_MARGIN), frame_scale), "replay_left");
 			changed |= Assign(State.Panel, box(HUD_WATCH_PANEL), "panel");
 			changed |= Assign(State.Radar, box(HUD_WATCH_RADAR), "radar");
 			changed |= Assign(State.Views, box(HUD_WATCH_VIEWS), "views");

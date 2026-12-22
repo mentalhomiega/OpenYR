@@ -16,7 +16,7 @@
 </head>
 <!-- The body's font size is one pixel of the game's frame (unit), so every length is in em. A frame's lines keep whole window pixels (line). -->
 <body data-model="hudwatch" data-style-font-size="unit">
-	<div id="watch-table" class="box takes" data-if="table_on" data-style-left="table.left" data-style-top="table.top" data-style-width="table.width" data-style-height="table.height">
+	<div id="watch-table" class="box" data-if="table_on" data-style-left="table.left" data-style-top="table.top" data-style-width="table.width" data-style-height="table.height">
 		<div class="frame chrome" data-style-font-size="line"><div class="chrome-fill" data-style-image-color="fill"></div><div class="chrome-edge" data-style-image-color="border"></div></div>
 		<div id="headings"><div class="player"><div class="t">Player</div></div><div class="figure" data-for="heading : headings" data-style-width="heading.width"><div class="t">{{heading.text}}</div></div></div>
 		<div id="rows">
@@ -36,10 +36,10 @@
 		<div id="page-pick" class="pick takes button" data-event-click="queue('menu', 1)"><div class="face" data-style-font-size="line"><div class="face-fill" data-style-image-color="face"></div><div class="face-line" data-style-image-color="border"></div><div class="face-glow"></div></div><div class="t">{{page}}</div><img class="arrow" src="arrow-down.png"/></div>
 	</div>
 	<div id="watch-clock" class="box" data-style-left="clock.left" data-style-top="clock.top" data-style-width="clock.width" data-style-height="clock.height"><div class="face" data-style-font-size="line"><div class="face-fill" data-style-image-color="face"></div><div class="face-line" data-style-image-color="border"></div><div class="face-glow"></div></div><div class="t middle big">{{time}}</div></div>
-	<div id="watch-replay" class="box" data-if="replay != ''"><div class="t middle"><span>{{replay}}</span></div></div>
-	<div id="watch-panel" class="box takes" data-style-left="panel.left" data-style-top="panel.top" data-style-width="panel.width" data-style-height="panel.height"><div class="frame chrome" data-style-font-size="line"><div class="chrome-fill" data-style-image-color="fill"></div><div class="chrome-edge" data-style-image-color="border"></div></div></div>
+	<div id="watch-replay" class="box" data-if="replay != ''" data-style-left="replay_left" data-style-top="clock.top" data-style-height="clock.height"><div class="t">{{replay}}</div></div>
+	<div id="watch-panel" class="box" data-style-left="panel.left" data-style-top="panel.top" data-style-width="panel.width" data-style-height="panel.height"><div class="frame chrome" data-style-font-size="line"><div class="chrome-fill" data-style-image-color="fill"></div><div class="chrome-edge" data-style-image-color="border"></div></div></div>
 	<div id="watch-bezel" class="box" data-style-left="radar.left" data-style-top="radar.top" data-style-width="radar.width" data-style-height="radar.height"><div class="edge" data-style-border-color="border" data-style-font-size="line"></div></div>
-	<surface id="radar" class="box takes" data-style-left="radar.left" data-style-top="radar.top" data-style-width="radar.width" data-style-height="radar.height"/>
+	<surface id="radar" class="box" data-style-left="radar.left" data-style-top="radar.top" data-style-width="radar.width" data-style-height="radar.height"/>
 	<div id="watch-values" class="box" data-if="selected" data-style-left="values.left" data-style-top="values.top" data-style-width="values.width" data-style-height="values.height">
 		<div class="value"><div class="t dim">Selected</div></div>
 		<div class="value" data-for="value : selection"><div class="swatch" data-style-background-color="value.swatch"></div><div class="t name">{{value.name}}</div><div class="t">{{value.value}}</div></div>

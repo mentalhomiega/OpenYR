@@ -1,0 +1,32 @@
+; The spectator interface by mouse: the page picker, the view menu, a click outside an open menu, the minimap, a selection box over a base and the
+; Options button.
+; Expected: the picker chooses Economy and the menu the view of the second player (fewer cells in view than the whole map); a click on the map closes the
+; open menu and chooses nothing; the minimap click moves the view; the box selects units of a computer player and gives no order; the last click opens gameopt.rml.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/spectator-view-clicks.txt -Map XMP22S8.MAP -AIPlayers 4 -AICountries "0,6,9,2" -Width 1280 -Height 720 -Seconds 240 -Uncapped -Settings "[Settings]<newline>IsSpectator=yes" -Filter "AUTOTEST|gameopt|Exception"
+5400 windowclick 160 19
+5410 windowshot clicks-pages-open
+5411 windowclick 140 86
+5420 watchstats
+5421 windowclick 1150 153
+5430 windowshot clicks-views-open
+5431 windowclick 1100 218
+5440 watchstats
+5441 windowclick 1150 153
+5450 windowclick 640 500
+5460 windowshot clicks-menu-closed
+5461 watchview whole
+5462 camera
+5463 windowclick 1080 40
+5470 camera
+5471 view 155 30
+5480 windowpress 300 250
+5481 hold 01
+5482 windowmove 600 400
+5484 windowmove 900 600
+5486 windowrelease 900 600
+5487 release 01
+5490 watchstats
+5491 windowshot clicks-band
+5500 windowclick 48 19
+5510 windowshot clicks-options
+5511 quit
