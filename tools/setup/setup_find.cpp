@@ -160,6 +160,23 @@ bool Is_Yuri_Folder(std::wstring const & folder)
 }
 
 
+std::wstring Yuri_Folder_Problem(std::wstring const & folder)
+{
+	if (Is_Yuri_Folder(folder)) {
+		return(std::wstring());
+	}
+
+	std::wstring const place = Normalize_Path(folder);
+	if (Is_File(place + L"\\ra2.mix")) {
+		return(L"That folder has Red Alert 2 only. OpenYR also needs the Yuri's Revenge expansion: install it, then choose its folder.");
+	}
+	if (Is_File(place + L"\\ra2md.mix")) {
+		return(L"That folder has no ra2.mix, a Red Alert 2 file. Install Red Alert 2 and Yuri's Revenge, then choose that folder.");
+	}
+	return(L"Yuri's Revenge is not in that folder. Choose the installed game's folder, which holds ra2md.mix and ra2.mix.");
+}
+
+
 std::vector<std::wstring> Steam_Library_Folders(std::wstring const & steam_folder)
 {
 	std::vector<std::wstring> libraries;

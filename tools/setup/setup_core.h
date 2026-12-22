@@ -78,6 +78,9 @@ std::vector<CandidateType> Find_Yuri_Installs(FindOptionsType const & options);
 // True when the folder holds ra2md.mix and ra2.mix.
 bool Is_Yuri_Folder(std::wstring const & folder);
 
+// What the player is told about a folder that is not one: what it lacks and what to do. Empty when it is one.
+std::wstring Yuri_Folder_Problem(std::wstring const & folder);
+
 // The libraries a Steam folder lists in steamapps\libraryfolders.vdf, the Steam folder included.
 std::vector<std::wstring> Steam_Library_Folders(std::wstring const & steam_folder);
 

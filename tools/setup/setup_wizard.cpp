@@ -38,6 +38,7 @@ enum ControlIdType
 	IdBack,
 	IdCancel,
 	IdBrowseFind,
+	IdSearchAgain,
 	IdBrowseLocation,
 	IdFindList,
 	IdLocationEdit,
@@ -231,6 +232,7 @@ class WizardType
 		std::wstring Selected_Yuri(void) const;
 		std::wstring Location_Folder(void) const;
 		void Add_Yuri(std::wstring const & folder, std::wstring const & source);
+		void Search_Yuri(void);
 
 		AppOptionsType & Options;
 		std::vector<CandidateType> Candidates;
@@ -389,10 +391,11 @@ void WizardType::Create_Pages(void)
 	Place_Title_And_Body(PageType::Welcome, L"Set up OpenYR");
 
 	// Find: the Yuri's Revenge installs the search found, or a folder to browse to.
-	Place_Title_And_Body(PageType::Find, L"Find Yuri's Revenge", 44);
-	FindList = Add_Control(PageType::Find, L"LISTBOX", L"", WS_VSCROLL | WS_TABSTOP | LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS, 44, 174, 552, 100, IdFindList);
+	Place_Title_And_Body(PageType::Find, L"Find Yuri's Revenge", 76);
+	FindList = Add_Control(PageType::Find, L"LISTBOX", L"", WS_VSCROLL | WS_TABSTOP | LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS, 44, 204, 552, 70, IdFindList);
 	SendMessageW(FindList, LB_SETITEMHEIGHT, 0, uipaint::Row_Height(Dpi));
 	Add_Control(PageType::Find, L"BUTTON", L"Browse...", push, 40, 284, 130, 30, IdBrowseFind);
+	Add_Control(PageType::Find, L"BUTTON", L"Search again", push, 182, 284, 130, 30, IdSearchAgain);
 	FindStatus = Add_Control(PageType::Find, L"STATIC", L"", SS_LEFT, 40, 320, 560, 34);
 
 	// Location: where OpenYR goes, the desktop shortcut, and what an install here would do.
@@ -603,6 +606,7 @@ void WizardType::Draw_Item(DRAWITEMSTRUCT const & item)
 			uipaint::Draw_Button(item, Dpi, Fonts.Bold, colours.Ink, false);
 			break;
 		case IdBrowseFind:
+		case IdSearchAgain:
 		case IdBrowseLocation:
 		case IdShowLog:
 		case IdSendReport:
@@ -735,8 +739,8 @@ void WizardType::Refresh_Page_Text(void)
 		case PageType::Welcome:
 			Set_Text(Body[index],
 				L"This sets up OpenYR, an open-source rebuild of Red Alert 2: Yuri's Revenge.\r\n\r\n"
-				L"OpenYR does not include the game. You need your own copy of Yuri's Revenge. "
-				L"This setup does not change that copy: OpenYR reads the game's files from it.\r\n\r\n"
+				L"OpenYR does not include the game. You need your own copy of Red Alert 2 and Yuri's Revenge, installed "
+				L"on this PC. This setup does not change that copy: OpenYR reads the game's files from it.\r\n\r\n"
 				L"OpenYR is installed into its own folder. The setup needs no administrator rights and writes "
 				L"nothing into your Yuri's Revenge folder. Your settings and saves stay in OpenYR's folder, and an "
 				L"update keeps them. Some updates cannot load older saved games.");
@@ -745,8 +749,9 @@ void WizardType::Refresh_Page_Text(void)
 		case PageType::Find:
 			if (Candidates.empty()) {
 				Set_Text(Body[index],
-					L"No Yuri's Revenge install was found in the registry, the default Steam, Origin or EA App "
-					L"folders, or the Steam libraries. Browse to the folder that holds ra2md.mix and ra2.mix.");
+					L"Yuri's Revenge was not found. If you own it, install Red Alert 2 and Yuri's Revenge first (from Steam, "
+					L"the EA app or your discs), then press Search again. If it is installed already, press Browse and "
+					L"choose the folder with ra2md.mix and ra2.mix.");
 			} else {
 				Set_Text(Body[index],
 					L"Choose the Yuri's Revenge install that OpenYR reads its game files from. OpenYR only reads "
@@ -899,6 +904,30 @@ void WizardType::Add_Yuri(std::wstring const & folder, std::wstring const & sour
 }
 
 
+// Lists the installs the search finds now, so a game installed while the setup is open can be chosen.
+void WizardType::Search_Yuri(void)
+{
+	std::wstring const chosen = Selected_Yuri();
+	Candidates.clear();
+	SendMessageW(FindList, LB_RESETCONTENT, 0, 0);
+	for (CandidateType const & candidate : Find_Yuri_Installs(FindOptionsType())) {
+		Add_Yuri(candidate.Folder, candidate.Source);
+	}
+	if (!chosen.empty() && Is_Yuri_Folder(chosen)) {
+		std::size_t index = 0;
+		while (index < Candidates.size() && !Same_Path(Candidates[index].Folder, chosen)) {
+			index++;
+		}
+		if (index == Candidates.size()) {
+			Add_Yuri(chosen, L"");
+		}
+		SendMessageW(FindList, LB_SETCURSEL, static_cast<WPARAM>(index), 0);
+	} else if (!Candidates.empty()) {
+		SendMessageW(FindList, LB_SETCURSEL, 0, 0);
+	}
+}
+
+
 int WizardType::Run(void)
 {
 	if (!Create_Window()) {
@@ -906,11 +935,7 @@ int WizardType::Run(void)
 		return(1);
 	}
 
-	std::vector<CandidateType> found = Find_Yuri_Installs(FindOptionsType());
-	Candidates.clear();
-	for (CandidateType const & candidate : found) {
-		Add_Yuri(candidate.Folder, candidate.Source);
-	}
+	Search_Yuri();
 
 	// A folder given with /YR= is selected, and listed if the search did not find it.
 	if (!Options.Yuri.empty()) {
@@ -928,8 +953,6 @@ int WizardType::Run(void)
 				break;
 			}
 		}
-	} else if (!Candidates.empty()) {
-		SendMessageW(FindList, LB_SETCURSEL, 0, 0);
 	}
 
 	SetWindowTextW(LocationEdit, (Options.Folder.empty() ? Default_Install_Folder() : Normalize_Path(Options.Folder)).c_str());
@@ -1037,6 +1060,10 @@ LRESULT WizardType::Handle(HWND window, UINT message, WPARAM wparam, LPARAM lpar
 				case IdBrowseFind:
 					On_Browse_Find();
 					return(0);
+				case IdSearchAgain:
+					Search_Yuri();
+					Refresh_Page_Text();
+					return(0);
 				case IdBrowseLocation:
 					On_Browse_Location();
 					return(0);
@@ -1113,8 +1140,12 @@ void WizardType::On_Next(void)
 		case PageType::Find:
 			{
 				std::wstring const chosen = Selected_Yuri();
-				if (chosen.empty() || !Is_Yuri_Folder(chosen)) {
-					Message(L"Choose a Yuri's Revenge folder: one that holds ra2md.mix and ra2.mix.", MB_ICONWARNING);
+				if (chosen.empty()) {
+					Message(L"Choose the folder of your installed Yuri's Revenge first: press Browse, or install the game and press Search again.", MB_ICONWARNING);
+					return;
+				}
+				if (!Is_Yuri_Folder(chosen)) {
+					Message((Yuri_Folder_Problem(chosen) + L"\r\n\r\n" + chosen).c_str(), MB_ICONWARNING);
 					return;
 				}
 				Yuri = chosen;
@@ -1185,7 +1216,7 @@ void WizardType::On_Browse_Find(void)
 	}
 
 	if (!Is_Yuri_Folder(folder)) {
-		Message((L"That folder does not hold ra2md.mix and ra2.mix:\r\n\r\n" + folder).c_str(), MB_ICONWARNING);
+		Message((Yuri_Folder_Problem(folder) + L"\r\n\r\n" + folder).c_str(), MB_ICONWARNING);
 		return;
 	}
 

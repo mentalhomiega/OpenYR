@@ -494,6 +494,16 @@ void Test_Find(void)
 
 	Check(setup::Is_Yuri_Folder(Yuri), "a folder with both archives is a Yuri's Revenge folder");
 	Check(!setup::Is_Yuri_Folder(Root), "a folder without them is not");
+
+	auto const has = [](std::wstring const & text, wchar_t const * part) { return(text.find(part) != std::wstring::npos); };
+	Check(setup::Yuri_Folder_Problem(Yuri).empty(), "a Yuri's Revenge folder has nothing wrong");
+	std::wstring const base_only = Root + L"\\ra2only";
+	Make_File(base_only + L"\\ra2.mix", "x");
+	Check(has(setup::Yuri_Folder_Problem(base_only), L"Red Alert 2 only") && has(setup::Yuri_Folder_Problem(base_only), L"expansion"), "a folder with Red Alert 2 alone says the expansion is needed");
+	std::wstring const expansion_only = Root + L"\\yronly";
+	Make_File(expansion_only + L"\\ra2md.mix", "x");
+	Check(has(setup::Yuri_Folder_Problem(expansion_only), L"no ra2.mix"), "a folder without ra2.mix names it");
+	Check(has(setup::Yuri_Folder_Problem(Root + L"\\empty"), L"is not in that folder"), "any other folder says what to choose");
 }
 
 

@@ -18,8 +18,10 @@ differently from the original game.
 
 ## Install
 
-You need 64-bit Windows and an installed copy of Yuri's Revenge. For Linux and the Steam Deck there is an
-experimental package; see [OpenYR on Linux](https://github.com/mentalhomiega/OpenYR/blob/modern/docs/LINUX.md).
+You need 64-bit Windows and Red Alert 2 with Yuri's Revenge installed. A game you own but have not
+installed is not enough: install both first, from Steam, the EA app or your discs. For Linux and the Steam
+Deck there is an experimental package; see
+[OpenYR on Linux](https://github.com/mentalhomiega/OpenYR/blob/modern/docs/LINUX.md).
 
 1. Download `OpenYR-beta<N>-Setup.exe` from our
    [releases page](https://github.com/mentalhomiega/OpenYR/releases). Take it only from there.
@@ -27,7 +29,8 @@ experimental package; see [OpenYR on Linux](https://github.com/mentalhomiega/Ope
    from our releases page, choose More info, then Run anyway.
 3. The setup looks for Yuri's Revenge in the registry, the default Steam, Origin and EA App folders
    and your Steam libraries. If it finds more than one copy, it asks which to use. If it finds none,
-   browse to the folder that holds `ra2md.mix` and `ra2.mix`.
+   install the game and press Search again, or press Browse and choose the folder that holds
+   `ra2md.mix` and `ra2.mix`.
 4. Choose where OpenYR goes. The default is `C:\Games\OpenYR`; an earlier install under
    `%LOCALAPPDATA%\Programs\OpenYR` is updated where it is. Program Files is refused. The setup
    needs no administrator rights.
