@@ -1,0 +1,8 @@
+; A lit structure whose LightVisibility is 0 gives no light and does not end the game. The rules step sets it for the light post (GALITE).
+; Expected: the building line at frame 40 and the quit line. Before the fix the game divided by zero as the light came on at frame 30.
+; Run: scripts/run_autotest.ps1 -Script tests/autotest/light-visibility-zero.txt -AIPlayers 0 -Seconds 90 -Filter "AUTOTEST|Exception"
+10 reveal
+20 rules light-visibility-zero.ini
+30 own GALITE 80 40
+40 buildingpalette GALITE 80 40
+50 quit

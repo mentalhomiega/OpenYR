@@ -22,6 +22,4 @@ The structure's [`LightIntensity`](/keys/lightintensity/) and its three tints ar
 
 The radius has no effect when `LightIntensity` is `0`.
 
-:::caution[Keep the radius above zero]
-Set `LightVisibility` above `0` on any structure with a light. At `0`, the game divides by zero when it lights a cell whose center lies exactly on the structure's center, which crashes the game. A foundation with an odd number of cells along each side, such as 1x1 or 3x3, puts its center on a cell's center.
-:::
+At `0`, the structure gives no light, its own cell included.

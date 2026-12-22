@@ -4958,6 +4958,10 @@ void CellClass::Init_Light(int & intensity, int & ambient, int & brightness, int
 			if (light->Is_Enabled()) {
 				Coord cc = Cell_Coord();
 				unsigned int visibility = light->Visibility;
+				// A light that reaches no distance lights nothing, its own cell included.
+				if (visibility == 0) {
+					continue;
+				}
 				unsigned int dx = cc.X - ((Coord)light->Position).X;
 				unsigned int dy = cc.Y - ((Coord)light->Position).Y;
 				if (dx * dx + dy * dy <= visibility * visibility) {
