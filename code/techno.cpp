@@ -10568,13 +10568,13 @@ void TechnoClass::Delete_Me(void)
 
 /// <summary>
 /// Fixes an Ivan bomb to this object (BombListClass::Plant, 0x438E70). Only a soldier plants
-/// one, and an object holds one bomb at a time. The attach sound plays when the planter is the
+/// one, except in Ares rules, and an object holds one bomb at a time. The attach sound plays when the planter is the
 /// player's. The bomb takes its delay, sounds and other settings from the weapon's IvanBomb keys
 /// where it writes them, and from the rules otherwise.
 /// </summary>
 void TechnoClass::Plant_Bomb(TechnoClass * planter, WeaponTypeClass const * weapon)
 {
-	if (planter == NULL || planter->RTTI != RTTI_INFANTRY || BombDetonateFrame != -1) {
+	if (planter == NULL || (planter->RTTI != RTTI_INFANTRY && !Are_Ares_Rules()) || BombDetonateFrame != -1) {
 		return;
 	}
 	Set_Ref(this, BombOwner, planter);

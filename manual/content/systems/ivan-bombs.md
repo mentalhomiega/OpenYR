@@ -34,7 +34,7 @@ related:
     id: capture
 ---
 
-A soldier whose weapon has an [`IvanBomb=yes`](/keys/ivanbomb/) warhead fixes a time bomb to what it hits instead of damaging it. Only infantry plant bombs, and an object carries one bomb at a time; an Ivan bomb weapon does not fire at an object that already has one.
+A soldier whose weapon has an [`IvanBomb=yes`](/keys/ivanbomb/) warhead fixes a time bomb to what it hits instead of damaging it. Only infantry plant bombs, except in Ares rules, which declare [armor types](/systems/armor-types/): there vehicles, aircraft and structures with such a weapon plant them too. An object carries one bomb at a time; an Ivan bomb weapon does not fire at an object that already has one.
 
 ```ini title="rulesmd.ini"
 [MyIvanBomber] ; example Weapon

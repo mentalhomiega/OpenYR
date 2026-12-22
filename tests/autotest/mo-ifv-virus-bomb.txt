@@ -1,0 +1,16 @@
+; A Stryker IFV (FV) carrying a Virus (VIRUS) plants the Virus's bomb on a soldier (Ares: any object plants Ivan bombs).
+; Expected: "bomb planted on E1 by FV with FVVirusgun", then "bomb on E1 goes off" 160 frames later, and no E1 in the last where step.
+; Before the change the IFV fired without a bomb or damage, and the soldier kept all its strength.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/mo-ifv-virus-bomb.txt -Mods MentalOmega  -Uncapped -Seconds 90 -Filter "AUTOTEST +(bomb|where|infantry|hit)|Exception"
+30 command CenterBase
+35 reveal
+40 own FV 50 50
+41 own VIRUS 50 52
+60 enter VIRUS 50 50
+250 enemy E1 56 50
+260 where VIRUS
+265 strike FV 56 50
+360 where E1
+600 where E1
+610 quit
