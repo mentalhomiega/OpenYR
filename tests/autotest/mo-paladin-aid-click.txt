@@ -1,0 +1,15 @@
+; The Attacked constraint of SW.AITargeting.Constraints does not hold back a player's own click under SW.UseAITargeting=yes (Ares: the
+; last four constraints do not apply to a person who fires by hand). Paladin Aid is fired while no structure of the player's was attacked.
+; Expected: `SUPER PaladinAidSpecial fired` and `delivered 2 of 2 objects`. Before the change the shot was refused.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-paladin-aid-click.txt -Mods MentalOmega -Country 1 -Uncapped -Seconds 120 -Filter "AUTOTEST   (where|quantity|aimpick)|SUPER|Exception"
+30 command CenterBase
+35 reveal
+40 credits 20000
+41 own NANRCT 35 54
+45 own GACLAB 46 55
+50 own GAWEAP 40 55
+150 grant PaladinAidSpecial
+151 fire PaladinAidSpecial 0 0
+170 where PANTHER
+180 quit

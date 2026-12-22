@@ -10,6 +10,8 @@ when_omitted:
 
 A list of `enemy` (the house has an enemy), `offensive_cell_set` and `offensive_cell_clear` (the preferred target cell is set or clear), `defensive_cell_set` and `defensive_cell_clear` (the defensive cell is), `lightningstorm_inactive`, `dominator_inactive`, `attacked` (a structure of the house was attacked within the last minute) and `lowpower`. All listed conditions must hold.
 
+A player's own click under [`SW.UseAITargeting=yes`](/keys/sw.useaitargeting/) is not held back by `attacked`, `lowpower`, `lightningstorm_inactive` and `dominator_inactive`. [`SW.AutoFire=yes`](/keys/sw.autofire/) follows them all.
+
 ```ini title="rulesmd.ini"
 [MySpecial] ; example SuperWeaponType
 SW.AITargeting.Constraints=enemy,lowpower

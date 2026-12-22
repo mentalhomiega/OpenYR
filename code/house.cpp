@@ -3474,7 +3474,7 @@ bool HouseClass::Place_Special_Blast(SuperWeaponType id, Cell const & cell)
 	// SW.UseAITargeting lets a player's click choose the target the way the computer would.
 	if (SuperWeapon[id]->Class->Keys.UseAITargeting && Is_Human_Player()) {
 		Cell chosen = CELL_NONE;
-		if (!Pick_Super_Target(SuperWeapon[id], chosen)) {
+		if (!Pick_Super_Target(SuperWeapon[id], chosen, true)) {
 			if (this == PlayerPtr && SuperWeapon[id]->Is_Ready()) {
 				SuperWeapon[id]->Show_Message(SuperWeapon[id]->Class->Keys.MessageCannotFire.empty() ? std::string("MSG:CannotFire") : SuperWeapon[id]->Class->Keys.MessageCannotFire);
 			}
@@ -12214,9 +12214,11 @@ bool HouseClass::Super_Weapon_Uses_Chosen_Target(SuperClass const * super) const
 /// default), as the computer does and as SW.AutoFire and SW.UseAITargeting do for a player.
 /// </summary>
 /// <param name="cell">Receives the cell to aim at, CELL_NONE for a weapon that needs no cell.</param>
+/// <param name="by_hand">Does a player's click fire it? The Attacked, LowPower, LightningStorm_Inactive and
+/// Dominator_Inactive constraints do not hold a player back (Ares).</param>
 /// <returns>Returns true when the weapon should fire now. A mode that finds no target, a constraint
 /// that does not hold, or a target the weapon's rules refuse gives false.</returns>
-bool HouseClass::Pick_Super_Target(SuperClass const * super, Cell & cell)
+bool HouseClass::Pick_Super_Target(SuperClass const * super, Cell & cell, bool by_hand)
 {
 	using namespace SuperRules;
 
@@ -12227,7 +12229,8 @@ bool HouseClass::Pick_Super_Target(SuperClass const * super, Cell & cell)
 	}
 	cell = CELL_NONE;
 
-	unsigned const need = keys.AIConstraints;
+	unsigned const not_by_hand = CONSTRAINT_ATTACKED | CONSTRAINT_LOW_POWER | CONSTRAINT_STORM_INACTIVE | CONSTRAINT_DOMINATOR_INACTIVE;
+	unsigned const need = by_hand ? keys.AIConstraints & ~not_by_hand : keys.AIConstraints;
 	bool const attacked = LATime != 0 && LATime + TICKS_PER_MINUTE > Frame;
 	bool const low_power = Power_Fraction() < 1.0;
 	if ((need & CONSTRAINT_ENEMY) && Enemy == HOUSE_NONE) return(false);
