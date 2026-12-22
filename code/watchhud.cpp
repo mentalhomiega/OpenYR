@@ -25,7 +25,7 @@
 namespace
 {
 
-constexpr int BAR_HEIGHT = 26;			// As the elements of hudelements.cpp have it.
+constexpr int BAR_HEIGHT = WATCH_PICKER_HEIGHT;
 constexpr int VALUES_HEADING = 16;
 constexpr int VALUES_ROW = 17;
 constexpr int CARD_HEIGHT = 64;
@@ -35,6 +35,14 @@ HudWatchInput Input;
 WatchTableSize Table;
 WatchMenu Menu = WatchMenu::NONE;
 int TopRow = 0;
+int ViewRows = 0;
+int TopView = 0;
+
+
+int View_Entries(void)
+{
+	return((int)Watch_Players().size() + 1);
+}
 
 
 }
@@ -74,7 +82,9 @@ void Watch_Hud_Update(void)
 	Input.PagesHeight = BAR_HEIGHT + (Menu == WatchMenu::PAGES ? pages * WATCH_MENU_ROW_HEIGHT + WATCH_TABLE_PADDING : 0);
 	Input.TableWidth = Table.Width;
 	Input.TableHeight = Table.Height;
-	Input.ViewsHeight = BAR_HEIGHT + (Menu == WatchMenu::VIEWS ? (players + 1) * WATCH_MENU_ROW_HEIGHT + WATCH_TABLE_PADDING : 0);
+	ViewRows = Watch_Menu_Rows(View_Entries(), Hud_Drawn_Place(HUD_WATCH_VIEWS).Box.Y * 100 / scale, VisibleRect.Height * 100 / scale);
+	TopView = Watch_Scrolled(TopView, 0, View_Entries(), ViewRows);
+	Input.ViewsHeight = BAR_HEIGHT + (Menu == WatchMenu::VIEWS ? ViewRows * WATCH_MENU_ROW_HEIGHT + WATCH_TABLE_PADDING : 0);
 	Input.ValuesHeight = values > 0 ? VALUES_HEADING + values * VALUES_ROW : 0;
 	Input.CardHeight = values > 0 ? CARD_HEIGHT : 0;
 	Input.TextTop = (HUD_MARGIN + BAR_HEIGHT + TEXT_GAP + (Table.Height > 0 ? Table.Height + TEXT_GAP : 0)) * scale / 100;
@@ -135,4 +145,22 @@ int Watch_Hud_Top_Row(void)
 void Watch_Hud_Scroll(int rows)
 {
 	TopRow = Watch_Scrolled(TopRow, rows, (int)Watch_Players().size(), Table.Rows);
+}
+
+
+int Watch_Hud_View_Rows(void)
+{
+	return(ViewRows);
+}
+
+
+int Watch_Hud_Top_View(void)
+{
+	return(TopView);
+}
+
+
+void Watch_Hud_Scroll_Views(int rows)
+{
+	TopView = Watch_Scrolled(TopView, rows, View_Entries(), ViewRows);
 }

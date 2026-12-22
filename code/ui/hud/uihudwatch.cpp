@@ -137,6 +137,9 @@ struct WatchState
 	bool ViewsOpen = false;
 	std::vector<WatchEntry> PageList;
 	std::vector<WatchEntry> ViewList;
+	bool ViewsScroll = false;
+	std::string ViewThumbTop;
+	std::string ViewThumbHeight;
 	bool TableOn = false;
 	std::vector<WatchHeading> Headings;
 	std::string RowHeight;
@@ -255,7 +258,7 @@ class UIHudWatchClass : public UIHudElementClass
 			Watch_Hud_Note_Press(Point2D(Get_Mouse_X(), Get_Mouse_Y()));
 		}
 
-		// The wheel scrolls the table, and does not zoom the map from any part of the interface.
+		// The wheel scrolls the table and the open list of views, and does not zoom the map from any part of the interface.
 		virtual bool Take_Wheel(float delta) override
 		{
 			Point2D const at(Get_Mouse_X(), Get_Mouse_Y());
@@ -264,6 +267,8 @@ class UIHudWatchClass : public UIHudElementClass
 			}
 			if (Hud_Drawn_Place(HUD_WATCH_TABLE).Box.Is_Point_Within(at)) {
 				Watch_Hud_Scroll(delta > 0.0f ? -1 : 1);
+			} else if (Watch_Hud_Menu() == WatchMenu::VIEWS && Hud_Drawn_Place(HUD_WATCH_VIEWS).Box.Is_Point_Within(at)) {
+				Watch_Hud_Scroll_Views(delta > 0.0f ? -1 : 1);
 			}
 			return(true);
 		}
@@ -357,6 +362,9 @@ class UIHudWatchClass : public UIHudElementClass
 				&& model.Bind("views_open", &State.ViewsOpen)
 				&& model.Bind("page_list", &State.PageList)
 				&& model.Bind("view_list", &State.ViewList)
+				&& model.Bind("views_scroll", &State.ViewsScroll)
+				&& model.Bind("view_thumb_top", &State.ViewThumbTop)
+				&& model.Bind("view_thumb_height", &State.ViewThumbHeight)
 				&& model.Bind("table_on", &State.TableOn)
 				&& model.Bind("headings", &State.Headings)
 				&& model.Bind("row_height", &State.RowHeight)
@@ -440,7 +448,16 @@ class UIHudWatchClass : public UIHudElementClass
 			changed |= Assign(State.PagesOpen, Watch_Hud_Menu() == WatchMenu::PAGES, "pages_open");
 			changed |= Assign(State.ViewsOpen, Watch_Hud_Menu() == WatchMenu::VIEWS, "views_open");
 			changed |= Assign(State.PageList, pages, "page_list");
+
+			int const count = (int)views.size();
+			int const rows = std::min(Watch_Hud_View_Rows(), count);
+			int const top = Watch_Scrolled(Watch_Hud_Top_View(), 0, count, rows);
+			int const track = rows * WATCH_MENU_ROW_HEIGHT;
+			views = std::vector<WatchEntry>(views.begin() + top, views.begin() + top + rows);
 			changed |= Assign(State.ViewList, views, "view_list");
+			changed |= Assign(State.ViewsScroll, rows < count, "views_scroll");
+			changed |= Assign(State.ViewThumbTop, Ems(track * top / count), "view_thumb_top");
+			changed |= Assign(State.ViewThumbHeight, Ems(track * rows / count), "view_thumb_height");
 			return(changed);
 		}
 

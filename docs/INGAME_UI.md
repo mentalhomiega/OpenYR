@@ -1135,7 +1135,7 @@ A person who watches gets an interface of their own in the modern interface styl
 | Table | `watch-table` | Under both, one row for each player. |
 | Match clock | `watch-clock` | Top centre, with the replay label at its right while a replay plays. |
 | Minimap | `watch-panel`, `watch-radar` | Top right. The radar is always on. |
-| View menu | `watch-views` | Under the minimap: Whole map, or one player. |
+| View menu | `watch-views` | Under the minimap: Whole map, or one player. A list that would run past the bottom of the frame shows what fits, and the wheel scrolls the rest. |
 | Values | `watch-values` | Under the view menu: what the selected objects cost, for each owner. |
 | Card | `watch-card` | Bottom right: the picture, name, kind, owner, cost and strength of one selected object. |
 

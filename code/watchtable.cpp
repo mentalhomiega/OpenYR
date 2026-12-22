@@ -187,6 +187,13 @@ int Watch_Scrolled(int top, int by, int players, int rows)
 }
 
 
+int Watch_Menu_Rows(int entries, int top, int frame_height)
+{
+	int const room = frame_height - top - WATCH_PICKER_HEIGHT - WATCH_TABLE_PADDING;
+	return(std::min(entries, std::max(room / WATCH_MENU_ROW_HEIGHT, (int)WATCH_ROWS_LEAST)));
+}
+
+
 std::string Watch_Money_Text(int credits)
 {
 	return(credits < 0 ? "-$" + std::to_string(-(long long)credits) : "$" + std::to_string(credits));

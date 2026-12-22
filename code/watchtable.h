@@ -180,7 +180,8 @@ enum WatchTableEnums
 	WATCH_ICONS_MORE_WIDTH = 34,	// Room for "+3" after the last picture.
 	WATCH_SCROLLBAR_WIDTH = 10,
 	WATCH_ROWS_LEAST = 3,
-	WATCH_MENU_ROW_HEIGHT = 20
+	WATCH_MENU_ROW_HEIGHT = 20,
+	WATCH_PICKER_HEIGHT = 26		// As the elements of hudelements.cpp and .pick of hudwatch.rcss have it.
 };
 
 
@@ -201,6 +202,9 @@ WatchTableSize Watch_Table_Size(WatchPage page, int players, int frame_width, in
 
 // The first row to show when the list is moved by rows, held so that the last page is full.
 int Watch_Scrolled(int top, int by, int players, int rows);
+
+// The entries a menu shows at a time when its picker starts top pixels below the frame's top; the rest scroll.
+int Watch_Menu_Rows(int entries, int top, int frame_height);
 
 // "$1234", and "-$20" for a debt.
 std::string Watch_Money_Text(int credits);

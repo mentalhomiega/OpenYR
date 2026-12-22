@@ -42,3 +42,8 @@ void Watch_Hud_Toggle_Menu(WatchMenu menu);
 WatchTableSize const & Watch_Hud_Table(void);
 int Watch_Hud_Top_Row(void);
 void Watch_Hud_Scroll(int rows);
+
+// The part of the list of views that the open menu shows: the whole map, then the players.
+int Watch_Hud_View_Rows(void);
+int Watch_Hud_Top_View(void);
+void Watch_Hud_Scroll_Views(int rows);

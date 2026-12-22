@@ -145,6 +145,13 @@ void Check_Size(void)
 	WatchTableSize const tall = Watch_Table_Size(WatchPage::PRODUCTION, 16, 1280, 720, 250);
 	Check(tall.RowHeight == WATCH_TALL_ROW_HEIGHT && tall.Scrolls && tall.Rows >= 6, "sixteen players' production scrolls at 1280x720");
 	Check(Watch_Table_Size(WatchPage::BASIC, 0, 1280, 720, 250).Height == 0, "no players, no table");
+	for (Frame const & frame : {Frame{1280, 720, "1280x720"}, Frame{853, 480, "1280x720 at HUD size 150"}, Frame{640, 480, "640x480"}}) {
+		int const top = 168;
+		int const rows = Watch_Menu_Rows(17, top, frame.Height);
+		int const bottom = top + WATCH_PICKER_HEIGHT + rows * WATCH_MENU_ROW_HEIGHT + WATCH_TABLE_PADDING;
+		Check(bottom <= frame.Height && rows >= WATCH_ROWS_LEAST, (std::string("the list of sixteen players' views fits at ") + frame.Name).c_str());
+	}
+	Check(Watch_Menu_Rows(17, 168, 1080) == 17 && Watch_Menu_Rows(3, 168, 480) == 3, "a list that fits is shown whole");
 	Check(Watch_Scrolled(0, -1, 16, 12) == 0 && Watch_Scrolled(3, 5, 16, 12) == 4 && Watch_Scrolled(9, 0, 4, 4) == 0, "scrolling stops at the ends");
 }
 
