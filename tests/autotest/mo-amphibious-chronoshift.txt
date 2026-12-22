@@ -1,0 +1,15 @@
+; A Marauder (MARA, SpeedType=Amphibious) that the Chronosphere sets down on water stays afloat (Ares). On XMP08T2 84,65 is water.
+; Expected: "chrono arrived MARA ... sinking 0" and MARA, or its water form MARAW, still there at frame 300. Before the change it sank.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/mo-amphibious-chronoshift.txt -Mods MentalOmega -Map XMP08T2.MAP -Uncapped -Seconds 60 -Filter "AUTOTEST +(where|terrain)|chrono arrived|Exception"
+30 command CenterBase
+35 reveal
+36 terrain 84 65
+40 own MARA 90 65
+50 grant ChronoSphereSpecial
+51 grant ChronoWarpSpecial
+120 fire ChronoSphereSpecial 90 65
+130 fire ChronoWarpSpecial 84 65
+300 where MARA
+301 where MARAW
+310 quit

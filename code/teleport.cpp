@@ -16,6 +16,7 @@
 #include "teleport.h"
 
 #include "anim.h"
+#include "armortypes.h"
 #include "building.h"
 #include "autotest.h"
 #include "cell.h"
@@ -642,8 +643,11 @@ bool TeleportLocomotionClass::Check_Landing(void)
 		hover = false;
 	}
 
+	// In Ares rules an amphibious vehicle stays afloat too.
+	bool const floats = hover || (type->Speed == SPEED_AMPHIBIOUS && Are_Ares_Rules());
+
 	bool sink = false;
-	if (cellptr->Land_Type() == LAND_WATER && !hover && !type->IsNaval && foot->RTTI != RTTI_INFANTRY && !cellptr->IsUnderBridge) {
+	if (cellptr->Land_Type() == LAND_WATER && !floats && !type->IsNaval && foot->RTTI != RTTI_INFANTRY && !cellptr->IsUnderBridge) {
 		sink = true;
 	} else if (foot->Can_Enter_Cell(cellptr) == MOVE_NO || naval_blocked) {
 		if (cellptr->Is_Tile_With_Water() && foot->RTTI != RTTI_INFANTRY) {

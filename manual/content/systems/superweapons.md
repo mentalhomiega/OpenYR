@@ -784,7 +784,7 @@ What stands where a unit lands decides what happens to it:
 - Anything under the Iron Curtain or the force shield destroys the arriving unit instead.
 - A structure or a terrain object, such as a tree, sends the arriving unit to the nearest cell it could stand on. With no such cell, the unit is destroyed.
 
-A unit landing on a cell with a bridge lands on the bridge. A unit whose landing spot is off the map is destroyed. A vehicle set down on water it cannot cross sinks, and any other unit set down where it cannot move, such as on a cliff, is destroyed.
+A unit landing on a cell with a bridge lands on the bridge. A unit whose landing spot is off the map is destroyed. A vehicle set down on water sinks unless it is [`Naval=yes`](/keys/naval/) or its [`SpeedType`](/keys/speedtype/) is `Hover`, or `Amphibious` in Ares rules, and any other unit set down where it cannot move, such as on a cliff, is destroyed.
 
 A unit destroyed at its landing spot credits no house.
 
