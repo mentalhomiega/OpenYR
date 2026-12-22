@@ -13319,18 +13319,20 @@ static float Linked_Rocking_Rate(float rate, bool was_positive, bool beyond_righ
 
 
 // An unlinked unit's tilt rate eases back toward level, and beyond 90 degrees it pushes the other way (TechnoClass::vt_entry_41C, 0x70B570).
-static float Unlinked_Rocking_Rate(float rate, bool was_positive, bool beyond_right_angle)
+// "growing_ease" is the easing while the tilt still grows: 0.002 for a sideways tilt, 0.005 for a forward one (0x70BB3D, 0x70BBCD).
+static float Unlinked_Rocking_Rate(float rate, bool was_positive, bool beyond_right_angle, double growing_ease)
 {
+	double const settle = 0.0050000002374872565;
 	if (was_positive) {
 		if (beyond_right_angle) {
 			return((float)(rate + 0.002));
 		}
-		return(rate > 0.0f ? rate - 0.002f : (float)(rate - 0.0050000002374872565));
+		return((float)(rate - (rate > 0.0f ? growing_ease : settle)));
 	}
 	if (beyond_right_angle) {
 		return((float)(rate - 0.002));
 	}
-	return(rate < 0.0f ? rate + 0.002f : (float)(rate + 0.0050000002374872565));
+	return((float)(rate + (rate < 0.0f ? growing_ease : settle)));
 }
 
 
@@ -13408,7 +13410,7 @@ void TechnoClass::Rocking_AI(void)
 		if (linked) {
 			RockingSidewaysPerFrame = Linked_Rocking_Rate(RockingSidewaysPerFrame, sideways_was_positive, sideways_beyond_right_angle);
 		} else {
-			RockingSidewaysPerFrame = Unlinked_Rocking_Rate(RockingSidewaysPerFrame, sideways_was_positive, sideways_beyond_right_angle);
+			RockingSidewaysPerFrame = Unlinked_Rocking_Rate(RockingSidewaysPerFrame, sideways_was_positive, sideways_beyond_right_angle, 0.002f);
 		}
 
 	} else {
@@ -13443,7 +13445,7 @@ void TechnoClass::Rocking_AI(void)
 		if (linked) {
 			RockingForwardsPerFrame = Linked_Rocking_Rate(RockingForwardsPerFrame, forwards_was_positive, forwards_beyond_right_angle);
 		} else {
-			RockingForwardsPerFrame = Unlinked_Rocking_Rate(RockingForwardsPerFrame, forwards_was_positive, forwards_beyond_right_angle);
+			RockingForwardsPerFrame = Unlinked_Rocking_Rate(RockingForwardsPerFrame, forwards_was_positive, forwards_beyond_right_angle, 0.0050000002374872565);
 		}
 	} else {
 		AngleRotatedForwards = 0.0f;

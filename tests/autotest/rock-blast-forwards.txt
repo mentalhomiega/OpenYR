@@ -1,0 +1,26 @@
+; Weapon-hit rock along the hull: an ARTYHE blast (Rocker=yes) lands 3 cells north of a computer Rhino (HTNK) at frame 160, outside its damage spread.
+; The Rhino faces north, so it pitches instead of rolling. gamemd (0x70BB3D, 0x70BBCD) eases a forward tilt by 0.005 rad a frame while it still
+; grows, against 0.002 for a sideways one, so this tilt is lower and shorter than the roll in rock-blast.txt.
+; Expected: the forward rate goes from -0.01188 to -0.00688, -0.00188 and 0.00311, the pitch peaks at -0.02065 rad at frame 163 and is level at 166.
+; Before the fix the rate changed by 0.002 a frame until the pitch peaked, three frames later and at twice the angle.
+; Run: scripts/run_autotest.ps1 -Build agent133 -Script src-agent133/tests/autotest/rock-blast-forwards.txt -Seconds 60 -Filter "AUTOTEST   rock|Exception"
+1 view 62 62
+150 spawn HTNK 64 62
+160 blast ARTYHE 64 59
+160 rock HTNK
+161 rock HTNK
+162 rock HTNK
+163 rock HTNK
+164 rock HTNK
+165 rock HTNK
+166 rock HTNK
+167 rock HTNK
+168 rock HTNK
+169 rock HTNK
+170 rock HTNK
+171 rock HTNK
+172 rock HTNK
+173 rock HTNK
+174 rock HTNK
+175 rock HTNK
+180 quit

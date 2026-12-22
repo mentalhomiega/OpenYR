@@ -28,4 +28,6 @@ The speed at which a blast starts an object tipping is capped. Past that cap, a 
 
 Each object tips away from the blast. An object standing in the blast's cell tips away from the object credited with the blast instead, when there is one.
 
+The same blast tilts an object further sideways than forward or backward, because a sideways tilt slows down less while it grows.
+
 An object stops tilting at 45 degrees, forward or sideways, and then eases back to level over the following frames. A vehicle crushing something at the time stops at 18 degrees forward.
