@@ -41,6 +41,7 @@
 #include "diff.hh"
 
 #include <climits>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -176,6 +177,9 @@ class RulesClass
 		void Load(SaveStreamClass & stream);
 
 		void Serialize(SaveStreamClass & stream);
+
+		// A checksum of the values in force, for comparing the machines of a match. The sounds are left out of it.
+		std::uint32_t Match_Checksum(void);
 
 		void Detach(AbstractClass const * target, bool all = true);
 

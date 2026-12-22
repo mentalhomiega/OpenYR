@@ -34,15 +34,22 @@ A network game writes the report without any setup. Recording playback can also 
 When a network match starts, and when it resumes from a multiplayer save, each machine sends the others a summary of its game before the first commands run:
 
 - the next object ID;
-- the number of units, infantry, buildings, aircraft and terrain objects, of cells with an overlay, of triggers and of teams;
+- the number of units, infantry, buildings, aircraft and terrain objects, of cells with an overlay, of ore cells due to grow or spread, of triggers and of teams;
+- the game mode;
 - a checksum of the map size and cells;
-- a checksum of the state of the random number generator.
+- a checksum of the state of the random number generator;
+- a checksum each of the match options, the special flags and the rules;
+- a checksum each of the countries, difficulties, credits, alliances and start positions of all houses.
 
 If a player's summary differs from this machine's, the game reports that player as out of sync in the usual way: the report is written and the [out-of-sync dialog](/systems/out-of-sync-recovery/) opens. The debug log names each value that differs, with both numbers:
 
 ```
 [StartState] Bob started differently: next object ID (here 1019946, Bob 1019953).
 ```
+
+The report holds the same line, and lists the match options and each house's country, difficulty, credits, start position and allies as they were at the start. Compare these lines of both players' reports to see which option or house differs.
+
+Rules that two players read from different files do not count as a difference here, because the game has already compared the files before the match.
 
 Every network match writes its own summary to the debug log as a `[StartState] Frame` line, and each summary it receives, so two players' logs can be compared afterwards. A multiplayer save made after a lost connection is not compared. A player whose build sends no summary is not reported; the first frame waits up to two seconds for one.
 

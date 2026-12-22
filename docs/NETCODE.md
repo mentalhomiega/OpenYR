@@ -585,9 +585,21 @@ A LAN host judges a request in this order: the name, the places in the room, the
 
 Every network match, over a LAN or from a launch file, compares what the players' games hold before the first commands run, because the checksum does not cover object IDs or the objects that have no position. Without it, a copy that made extra objects while loading runs on until an order that names an object ID works on one side only.
 
-On the first frame it plays, each machine takes its summary (the next object ID, the number of units, infantry, buildings, aircraft, terrain objects, overlay cells, triggers and teams, a checksum of the map size and cells, and a checksum of the random number generator's state), writes it to the debug log, and sends it to every other player as a `NET_START_STATE` message, ahead of its first frame sync. It reads the game without drawing a random number. After the frame-0 wait it gives the reports up to two seconds to arrive, so that a lost packet does not leave one machine to judge alone. The comparison runs where the checksums are compared, and a difference takes the same path as a checksum mismatch. A report is kept under its sender's address, since it can arrive while a save loads and before the sender has a house. It is judged once, against the summary of the same frame number, so one from a later load waits for this machine's own.
+On the first frame it plays, each machine takes its summary (the next object ID, the number of units, infantry, buildings, aircraft, terrain objects, overlay cells, ore cells due to grow or spread, triggers and teams, the game mode, a checksum of the map size and cells, one of the random number generator's state, one each of the match options, the special flags and the rules, and one each of the countries, difficulties, credits, alliances and start positions of all houses), writes it to the debug log, and sends it to every other player as a `NET_START_STATE` message, ahead of its first frame sync. It reads the game without drawing a random number. After the frame-0 wait it gives the reports up to two seconds to arrive, so that a lost packet does not leave one machine to judge alone. The comparison runs where the checksums are compared, and a difference takes the same path as a checksum mismatch. A report is kept under its sender's address, since it can arrive while a save loads and before the sender has a house. It is judged once, against the summary of the same frame number, so one from a later load waits for this machine's own.
+
+The summary leaves out what may differ between machines that play the same match: names, sounds, local settings, the game speed and the scenario's place in the map list. The rules checksum counts only against a player whose rules files are the same, since the [peer check](#peer-check) has already told the players about other files. The out-of-sync report prints the summary, the match options and each house in words.
 
 A build without the message logs it as a dropped global packet and sends none. It is not refused or reported, and it costs the other players the two-second wait. A save made after a lost connection is not compared, as its checksum is not. `code/startstate.cpp` holds the exchange and `PeerCheck::Start_Differences` the comparison.
+
+### State kept between games
+
+A LAN match from the menus runs in a program that may have played other games before, so everything a setup or a map may leave unsaid is put back to what it is when the program starts:
+
+- `SessionClass::Forget_Last_Match`, at the start of `Select_Game` and so before a menu, a lobby or a launch file sets anything up: the computer seats, the multiplayer mode, and the match options that no stock lobby offers or sends. The options a lobby shows are kept for the next time it opens.
+- `Clear_Scenario`, which every mission, match, replay and load passes: the special flags. A network match then takes its own from the session, with `Commit_Session_Specials`.
+- `RulesClass::Reset`, at the start of `RulesClass::Initialize` and of `RulesClass::Load`: every value of the rules, the land types, the mission controls and the crate settings.
+
+A new global that a rules file, a map or a lobby can change belongs in one of these.
 
 ## Log lines
 

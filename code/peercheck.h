@@ -82,10 +82,21 @@ namespace PeerCheck
 		AIRCRAFT,
 		TERRAIN,
 		OVERLAYS,
+		ORE_QUEUE,
 		TRIGGERS,
 		TEAMS,
+		MODE,
 		MAP,
 		RANDOM,
+		OPTIONS,
+		SPECIAL_FLAGS,
+		RULES_FILES,
+		RULES,
+		HOUSE_COUNTRIES,
+		HOUSE_DIFFICULTIES,
+		HOUSE_CREDITS,
+		HOUSE_ALLIANCES,
+		HOUSE_STARTS,
 		COUNT,
 	};
 
@@ -102,7 +113,8 @@ namespace PeerCheck
 	// Lists every value, such as "next object ID 1000123, units 4".
 	std::string Describe_Start(StartState const & state);
 
-	// Lists each value that differs with both numbers, such as "units (here 4, Bob 5)"; empty when the same.
+	// Lists each value that differs with both numbers, such as "units (here 4, Bob 5)"; empty when the same. Rules read
+	// from different files are the players' own choice, which the check of their data names, so they do not count here.
 	std::string Start_Differences(StartState const & here, StartState const & there, std::string const & who);
 
 	// The only build number that Beta 37 and older compare: the packed project version plus the network

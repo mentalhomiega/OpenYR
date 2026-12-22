@@ -70,6 +70,7 @@
 #include "ccfile.h"
 #include "conquer.h"
 #include "convert.h"
+#include "crc.h"
 #include "dbgprint.h"
 #include "deploymentconfig.h"
 #include "findmake.h"
@@ -100,6 +101,7 @@
 #include "strutil.h"
 #include "sun.h"
 #include "suprtype.h"
+#include "swizzle.h"
 #include "taskforc.h"
 #include "teamtype.h"
 #include "techtype.h"
@@ -3503,6 +3505,23 @@ void RulesClass::Load(SaveStreamClass & stream)
 
 
 /// <summary>
+/// Checksums the rules, the land types and the mission controls. Two machines that read the same files for the same
+/// map and mode get the same number. A type counts by the order the values name it in.
+/// </summary>
+std::uint32_t RulesClass::Match_Checksum(void)
+{
+	std::vector<unsigned char> content;
+	Swizzler.Begin_Save();
+	SaveStreamClass stream(content, SaveStreamClass::MODE_SAVE);
+	stream.Set_Shared(true);
+	Serialize(stream);
+	stream.Serialize(::Ground);
+	stream.Serialize(MissionControl);
+	return(static_cast<std::uint32_t>(CRC::Memory(content.data(), static_cast<int>(content.size()))));
+}
+
+
+/// <summary>
 /// Lists the members the rules hold.
 /// </summary>
 /// <param name="stream">The stream carrying the members.</param>
@@ -3525,10 +3544,10 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BunkerDamageMultiplier);
 	stream.Serialize(BunkerROFMultiplier);
 	stream.Serialize(BunkerWeaponRangeBonus);
-	stream.Serialize(BunkerWallsUpSound);
-	stream.Serialize(BunkerWallsDownSound);
-	stream.Serialize(EnterBioReactorSound);
-	stream.Serialize(LeaveBioReactorSound);
+	stream.Serialize_Local(BunkerWallsUpSound);
+	stream.Serialize_Local(BunkerWallsDownSound);
+	stream.Serialize_Local(EnterBioReactorSound);
+	stream.Serialize_Local(LeaveBioReactorSound);
 	stream.Serialize(OpenToppedWarpDistance);
 	stream.Serialize(EMPAIRecoverMission);
 	stream.Serialize(IvanWarhead);
@@ -3542,8 +3561,8 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsCloningFacilityIgnoresFactories);
 	stream.Serialize(DeathWeapon);
 	stream.Serialize(IvanIconFlickerRate);
-	stream.Serialize(BombTickingSound);
-	stream.Serialize(BombAttachSound);
+	stream.Serialize_Local(BombTickingSound);
+	stream.Serialize_Local(BombAttachSound);
 	stream.Serialize(OccupyROFMultiplier);
 	stream.Serialize(OccupyWeaponRange);
 	stream.Serialize(IronCurtainDuration);
@@ -3556,10 +3575,10 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(WarpOut);
 	stream.Serialize(WarpAway);
 	stream.Serialize(ChronoSparkle1);
-	stream.Serialize(ChronoInSound);
-	stream.Serialize(ChronoOutSound);
-	stream.Serialize(LetsDoTheTimeWarpOutAgain);
-	stream.Serialize(LetsDoTheTimeWarpInAgain);
+	stream.Serialize_Local(ChronoInSound);
+	stream.Serialize_Local(ChronoOutSound);
+	stream.Serialize_Local(LetsDoTheTimeWarpOutAgain);
+	stream.Serialize_Local(LetsDoTheTimeWarpInAgain);
 	stream.Serialize(AIAutoDeployFrameDelay);
 	stream.Serialize(AllyParaDropInf);
 	stream.Serialize(AllyParaDropNum);
@@ -3571,7 +3590,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AmerParaDropNum);
 	stream.Serialize(ParadropRadius);
 	stream.Serialize(ParadropInUsableArea);
-	stream.Serialize(SpyPlaneCamera);
+	stream.Serialize_Local(SpyPlaneCamera);
 	stream.Serialize(SpyPlaneCameraFrames);
 	stream.Serialize(LightningStormDuration);
 	stream.Serialize(LightningStormDeferment);
@@ -3587,12 +3606,12 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(WeatherConBolts);
 	stream.Serialize(DamageFireTypes);
 	stream.Serialize(WeatherConBoltExplosion);
-	stream.Serialize(LightningSounds);
-	stream.Serialize(StormSound);
+	stream.Serialize_Local(LightningSounds);
+	stream.Serialize_Local(StormSound);
 	stream.Serialize(PsychicRevealRadius);
-	stream.Serialize(PsychicRevealActivateSound);
-	stream.Serialize(GeneticMutatorActivateSound);
-	stream.Serialize(PsychicDominatorActivateSound);
+	stream.Serialize_Local(PsychicRevealActivateSound);
+	stream.Serialize_Local(GeneticMutatorActivateSound);
+	stream.Serialize_Local(PsychicDominatorActivateSound);
 	stream.Serialize(MutateExplosion);
 	stream.Serialize(MutateWarhead);
 	stream.Serialize(MutateExplosionWarhead);
@@ -3610,29 +3629,29 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DominatorCaptureRange);
 	stream.Serialize(PermaControlledAnimationType);
 	stream.Serialize(ControlledAnimationType);
-	stream.Serialize(YuriMindControlSound);
-	stream.Serialize(CreateUnitSound);
-	stream.Serialize(CreateInfantrySound);
-	stream.Serialize(CreateAircraftSound);
-	stream.Serialize(ImpactLandSound);
-	stream.Serialize(ImpactWaterSound);
-	stream.Serialize(BuildingDamageSound);
-	stream.Serialize(DiskLaserChargeUp);
-	stream.Serialize(AirstrikeAttackVoice);
-	stream.Serialize(AirstrikeAbortSound);
-	stream.Serialize(SlavesFreeSound);
+	stream.Serialize_Local(YuriMindControlSound);
+	stream.Serialize_Local(CreateUnitSound);
+	stream.Serialize_Local(CreateInfantrySound);
+	stream.Serialize_Local(CreateAircraftSound);
+	stream.Serialize_Local(ImpactLandSound);
+	stream.Serialize_Local(ImpactWaterSound);
+	stream.Serialize_Local(BuildingDamageSound);
+	stream.Serialize_Local(DiskLaserChargeUp);
+	stream.Serialize_Local(AirstrikeAttackVoice);
+	stream.Serialize_Local(AirstrikeAbortSound);
+	stream.Serialize_Local(SlavesFreeSound);
 	stream.Serialize(SlaveMinerSlaveScan);
 	stream.Serialize(SlaveMinerShortScan);
 	stream.Serialize(SlaveMinerLongScan);
 	stream.Serialize(SlaveMinerScanCorrection);
 	stream.Serialize(SlaveMinerKickFrameDelay);
-	stream.Serialize(CrateMoneySound);
-	stream.Serialize(CrateRevealSound);
-	stream.Serialize(CrateFireSound);
-	stream.Serialize(CrateArmourSound);
-	stream.Serialize(CrateSpeedSound);
-	stream.Serialize(CrateUnitSound);
-	stream.Serialize(CratePromoteSound);
+	stream.Serialize_Local(CrateMoneySound);
+	stream.Serialize_Local(CrateRevealSound);
+	stream.Serialize_Local(CrateFireSound);
+	stream.Serialize_Local(CrateArmourSound);
+	stream.Serialize_Local(CrateSpeedSound);
+	stream.Serialize_Local(CrateUnitSound);
+	stream.Serialize_Local(CratePromoteSound);
 	stream.Serialize(RadColor);
 	stream.Serialize(RadDurationMultiple);
 	stream.Serialize(RadApplicationDelay);
@@ -3650,7 +3669,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(LineTrailColorOverride);
 	stream.Serialize(ColorAdd);
 	stream.Serialize(LaserTargetColor);
-	stream.Serialize(MindClearedSound);
+	stream.Serialize_Local(MindClearedSound);
 	stream.Serialize(IsRemoveMindControlSilent);
 	stream.Serialize(DisplayIncome);
 	stream.Serialize(DisplayIncomeDelay);
@@ -3661,7 +3680,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsMindControlPermanentReplaceSilent);
 	stream.Serialize(IsRadialIndicatorVisibilitySet);
 	stream.Serialize(RadialIndicatorVisibility);
-	stream.Serialize(MasterMindOverloadDeathSound);
+	stream.Serialize_Local(MasterMindOverloadDeathSound);
 	stream.Serialize(MindControlAttackLineFrames);
 	stream.Serialize(OverloadCount);
 	stream.Serialize(OverloadDamage);
@@ -3736,7 +3755,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DeadBodies);
 	stream.Serialize(MetallicDebris);
 	stream.Serialize(BridgeExplosions);
-	stream.Serialize(DigSound);
+	stream.Serialize_Local(DigSound);
 	stream.Serialize(Dig);
 	stream.Serialize(IonBlast);
 	stream.Serialize(IonBeam);
@@ -3755,11 +3774,11 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(PrerequisiteTech);
 	stream.Serialize(PrerequisiteProc);
 	stream.Serialize(PrerequisiteProcAlternate);
-	stream.Serialize(GateUpSound);
-	stream.Serialize(SpySatActivationSound);
-	stream.Serialize(SpySatDeactivationSound);
-	stream.Serialize(EnterGrinderSound);
-	stream.Serialize(GateDownSound);
+	stream.Serialize_Local(GateUpSound);
+	stream.Serialize_Local(SpySatActivationSound);
+	stream.Serialize_Local(SpySatDeactivationSound);
+	stream.Serialize_Local(EnterGrinderSound);
+	stream.Serialize_Local(GateDownSound);
 	stream.Serialize(JumpjetTurnRate);
 	stream.Serialize(JumpjetSpeed);
 	stream.Serialize(JumpjetClimb);
@@ -3826,7 +3845,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsAlliedSolidTransparency);
 	stream.Serialize(ParachuteMaxFallRate);
 	stream.Serialize(NoParachuteMaxFallRate);
-	stream.Serialize(IceCrackSounds);
+	stream.Serialize_Local(IceCrackSounds);
 	stream.Serialize(CliffBackImpassability);
 	stream.Serialize(VeteranRatio);
 	stream.Serialize(VeteranCombat);
@@ -3836,64 +3855,64 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(VeteranArmor);
 	stream.Serialize(VeteranROF);
 	stream.Serialize(VeteranCap);
-	stream.Serialize(CloakSound);
-	stream.Serialize(DecloakSound);
+	stream.Serialize_Local(CloakSound);
+	stream.Serialize_Local(DecloakSound);
 	stream.Serialize(IsDecloakSoundSet);
-	stream.Serialize(SellSound);
-	stream.Serialize(GameClosed);
-	stream.Serialize(IncomingMessage);
-	stream.Serialize(SystemError);
-	stream.Serialize(OptionsChanged);
-	stream.Serialize(GameForming);
-	stream.Serialize(PlayerLeft);
-	stream.Serialize(PlayerJoined);
-	stream.Serialize(Construction);
-	stream.Serialize(CreditTicks);
-	stream.Serialize(BuildingDieSound);
-	stream.Serialize(BuildingSlam);
-	stream.Serialize(RadarOn);
-	stream.Serialize(RadarOff);
-	stream.Serialize(ScoldSound);
-	stream.Serialize(GUIMainButtonSound);
+	stream.Serialize_Local(SellSound);
+	stream.Serialize_Local(GameClosed);
+	stream.Serialize_Local(IncomingMessage);
+	stream.Serialize_Local(SystemError);
+	stream.Serialize_Local(OptionsChanged);
+	stream.Serialize_Local(GameForming);
+	stream.Serialize_Local(PlayerLeft);
+	stream.Serialize_Local(PlayerJoined);
+	stream.Serialize_Local(Construction);
+	stream.Serialize_Local(CreditTicks);
+	stream.Serialize_Local(BuildingDieSound);
+	stream.Serialize_Local(BuildingSlam);
+	stream.Serialize_Local(RadarOn);
+	stream.Serialize_Local(RadarOff);
+	stream.Serialize_Local(ScoldSound);
+	stream.Serialize_Local(GUIMainButtonSound);
 	// A revision 189 save holds no siren, so the one read with the rules before the load stays in place.
 	if (stream.Revision() >= 190) {
-		stream.Serialize(BaseUnderAttackSound);
+		stream.Serialize_Local(BaseUnderAttackSound);
 	}
-	stream.Serialize(GUITabSound);
+	stream.Serialize_Local(GUITabSound);
 	// A revision 189 save holds no click, so the one read with the rules before the load stays in place.
 	if (stream.Revision() >= 190) {
-		stream.Serialize(GUIBuildSound);
+		stream.Serialize_Local(GUIBuildSound);
 	}
-	stream.Serialize(TeslaCharge);
-	stream.Serialize(TeslaZap);
-	stream.Serialize(GenericClick);
-	stream.Serialize(GenericBeep);
-	stream.Serialize(StartPlanningModeSound);
-	stream.Serialize(EndPlanningModeSound);
-	stream.Serialize(PlaceBeaconSound);
-	stream.Serialize(AddPlanningModeCommandSound);
-	stream.Serialize(BlowupSound);
-	stream.Serialize(HealCrateSound);
-	stream.Serialize(ChuteSound);
-	stream.Serialize(StopSound);
-	stream.Serialize(GuardSound);
-	stream.Serialize(UpgradeVeteranSound);
-	stream.Serialize(UpgradeEliteSound);
+	stream.Serialize_Local(TeslaCharge);
+	stream.Serialize_Local(TeslaZap);
+	stream.Serialize_Local(GenericClick);
+	stream.Serialize_Local(GenericBeep);
+	stream.Serialize_Local(StartPlanningModeSound);
+	stream.Serialize_Local(EndPlanningModeSound);
+	stream.Serialize_Local(PlaceBeaconSound);
+	stream.Serialize_Local(AddPlanningModeCommandSound);
+	stream.Serialize_Local(BlowupSound);
+	stream.Serialize_Local(HealCrateSound);
+	stream.Serialize_Local(ChuteSound);
+	stream.Serialize_Local(StopSound);
+	stream.Serialize_Local(GuardSound);
+	stream.Serialize_Local(UpgradeVeteranSound);
+	stream.Serialize_Local(UpgradeEliteSound);
 	stream.Serialize(EliteFlashTimer);
 	stream.Serialize(VeteranFlashTimer);
 	stream.Serialize(IsIronCurtainFlash);
 	stream.Serialize(DetailMinFrameRateNormal);
 	stream.Serialize(DetailBufferZoneWidth);
-	stream.Serialize(BuildingGarrisonedSound);
-	stream.Serialize(BuildingAbandonedSound);
-	stream.Serialize(BuildingRepairedSound);
-	stream.Serialize(ScatterSound);
-	stream.Serialize(DeploySound);
-	stream.Serialize(CheerSound);
-	stream.Serialize(LightningSound);
-	stream.Serialize(SinkingSound);
-	stream.Serialize(RepairBridgeSound);
-	stream.Serialize(VoiceIFVRepair);
+	stream.Serialize_Local(BuildingGarrisonedSound);
+	stream.Serialize_Local(BuildingAbandonedSound);
+	stream.Serialize_Local(BuildingRepairedSound);
+	stream.Serialize_Local(ScatterSound);
+	stream.Serialize_Local(DeploySound);
+	stream.Serialize_Local(CheerSound);
+	stream.Serialize_Local(LightningSound);
+	stream.Serialize_Local(SinkingSound);
+	stream.Serialize_Local(RepairBridgeSound);
+	stream.Serialize_Local(VoiceIFVRepair);
 	stream.Serialize(WorstLowPowerBuildRateCoefficient);
 	stream.Serialize(BestLowPowerBuildRateCoefficient);
 	stream.Serialize(WallBuildSpeedCoefficient);
@@ -3912,7 +3931,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(WindDirection);
 	stream.Serialize(CameraRange);
 	stream.Serialize(FlightLevel);
-	stream.Serialize(BuildingDrop);
+	stream.Serialize_Local(BuildingDrop);
 	stream.Serialize(Scorches);
 	stream.Serialize(Scorches1);
 	stream.Serialize(Scorches2);

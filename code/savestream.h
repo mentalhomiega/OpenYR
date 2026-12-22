@@ -187,6 +187,18 @@ class SaveStreamClass
 		void Set_Steady(bool steady) {Steady = steady;}
 		bool Is_Steady(void) const {return(Steady);}
 
+		// A shared stream holds only what every machine of a match must have alike, and is never loaded. What may differ
+		// between them, such as the number of a sound, goes through Serialize_Local and is left out of it.
+		void Set_Shared(bool shared) {Shared = shared;}
+
+		template<typename T>
+		void Serialize_Local(T & value, std::source_location const & where = std::source_location::current())
+		{
+			if (!Shared) {
+				Serialize(value, where);
+			}
+		}
+
 		/*
 		 * Refuses a count that the bytes left in the stream could not hold, so a damaged
 		 * count fails the load before anything is allocated for it. Nothing serializes
@@ -522,6 +534,7 @@ class SaveStreamClass
 		char const * MemberFile = nullptr;
 		unsigned int MemberLine = 0;
 		bool Steady = false;
+		bool Shared = false;
 		unsigned int Cursor;
 
 		// A read is judged against the record being loaded rather than the whole stream.

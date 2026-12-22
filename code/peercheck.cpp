@@ -100,8 +100,9 @@ namespace PeerCheck
 
 
 	static constexpr char const * START_NAMES[] = {
-		"next object ID", "units", "infantry", "buildings", "aircraft", "terrain objects", "overlay cells",
-		"triggers", "teams", "map checksum", "random generator checksum",
+		"next object ID", "units", "infantry", "buildings", "aircraft", "terrain objects", "overlay cells", "ore cells due to grow or spread",
+		"triggers", "teams", "game mode", "map checksum", "random generator checksum", "match options", "special flags",
+		"rules files", "rules", "house countries", "house difficulties", "house credits", "house alliances", "house start positions",
 	};
 	static_assert(std::size(START_NAMES) == START_VALUES);
 
@@ -130,8 +131,13 @@ namespace PeerCheck
 
 	std::string Start_Differences(StartState const & here, StartState const & there, std::string const & who)
 	{
+		bool const same_files = here[StartValue::RULES_FILES] == there[StartValue::RULES_FILES];
 		std::string text;
 		for (std::size_t index = 0; index < START_VALUES; index++) {
+			StartValue const value = static_cast<StartValue>(index);
+			if (value == StartValue::RULES_FILES || (value == StartValue::RULES && !same_files)) {
+				continue;
+			}
 			if (here.Values[index] != there.Values[index]) {
 				text += text.empty() ? "" : ", ";
 				text += START_NAMES[index];

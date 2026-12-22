@@ -12,6 +12,7 @@
 #include "startstate.h"
 
 #include "_map.h"
+#include "_rules.h"
 #include "aircraft.h"
 #include "building.h"
 #include "cell.h"
@@ -20,17 +21,23 @@
 #include "dbgprint.h"
 #include "globals.h"
 #include "house.h"
+#include "houstype.h"
 #include "infantry.h"
 #include "ipxaddr.h"
 #include "ipxmgr.h"
+#include "mpmode.h"
 #include "netglobal.h"
 #include "peercheck.h"
+#include "rules.h"
+#include "savestream.h"
 #include "scenario.h"
 #include "session.h"
+#include "special.h"
 #include "stimer.h"
 #include "syncreport.h"
 #include "team.h"
 #include "terrain.h"
+#include "tiberium.h"
 #include "trigger.h"
 #include "unit.h"
 #include "winstub.h"
@@ -39,6 +46,7 @@
 #include <optional>
 #include <string>
 #include <type_traits>
+#include <vector>
 
 // How long the first frame waits for a player who has not reported, the longest a build without the
 // check can delay a match.
@@ -49,6 +57,9 @@ namespace {
 	{
 		int Frame;
 		PeerCheck::StartState State;
+
+		// The options and the houses in words, for the out-of-sync report.
+		std::string Details;
 	};
 }
 
@@ -60,6 +71,101 @@ static std::string Findings;
 static std::uint64_t Sender_Key(IPXAddressClass const & address)
 {
 	return((static_cast<std::uint64_t>(address.Get_IP()) << 16) | address.Get_Port());
+}
+
+
+// The number of the mode in force. A match without one plays Battle, which mode files list as 1.
+static int Mode_Number(void)
+{
+	return(MPMode_Has_Current() ? MPMode_Current().Index : 1);
+}
+
+
+// The options every machine of a match must share. The game speed paces a machine and changes no result, and the scenario's
+// index and title are the machine's own.
+static std::uint32_t Options_Checksum(void)
+{
+	GameOptionsType const & options = Session.Options;
+	CRCEngine crc;
+	for (bool const option : {options.Bases, options.BridgeDestruction, options.Goodies, options.ShortGame, options.CrapEngineers,
+			options.AlliesAllowed, options.HarvTruce, options.CTF, options.FogOfWar, options.MCVRedeploy, options.CoachMode,
+			options.AITakeover, options.BuildOffAlly, options.AutoDeployMCV, options.AttackNeutralUnits, options.ScrapMetal,
+			options.ParallelPaths, options.SWAllowed}) {
+		crc(option);
+	}
+	crc(options.Credits);
+	crc(options.UnitCount);
+	crc(options.AIPlayers);
+	crc(static_cast<int>(options.AIDifficulty));
+	crc(BuildLevel);
+	return(static_cast<std::uint32_t>(crc()));
+}
+
+
+static std::uint32_t Special_Flags_Checksum(void)
+{
+	// Set in the first game of a run alone, and used by the intro only.
+	SpecialClass flags = Scen->Special;
+	flags.IsFromInstall = false;
+
+	std::vector<unsigned char> content;
+	SaveStreamClass stream(content, SaveStreamClass::MODE_SAVE);
+	flags.Serialize(stream);
+	return(CRC::Memory(content.data(), static_cast<unsigned int>(content.size())));
+}
+
+
+static void Measure_Houses(PeerCheck::StartState & state)
+{
+	using PeerCheck::StartValue;
+
+	CRCEngine countries;
+	CRCEngine difficulties;
+	CRCEngine credits;
+	CRCEngine alliances;
+	CRCEngine starts;
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass const & house = *Houses[index];
+		countries(static_cast<int>(house.Class->House));
+		difficulties(static_cast<int>(house.Difficulty));
+		credits(static_cast<int>(house.Credits));
+		house.Allied_Houses().Compute_CRC(alliances);
+		starts(house.SpawnWaypoint);
+	}
+	state[StartValue::HOUSE_COUNTRIES] = static_cast<std::uint32_t>(countries());
+	state[StartValue::HOUSE_DIFFICULTIES] = static_cast<std::uint32_t>(difficulties());
+	state[StartValue::HOUSE_CREDITS] = static_cast<std::uint32_t>(credits());
+	state[StartValue::HOUSE_ALLIANCES] = static_cast<std::uint32_t>(alliances());
+	state[StartValue::HOUSE_STARTS] = static_cast<std::uint32_t>(starts());
+}
+
+
+static std::string Describe_Details(void)
+{
+	GameOptionsType const & options = Session.Options;
+	char line[512];
+	std::snprintf(line, sizeof(line), "Match options: mode %d, tech level %d, credits %d, units %d, computers %d, computer difficulty %d, "
+		"bases %d, bridges %d, crates %d, short game %d, multi engineer %d, allies %d, harvester truce %d, flags %d, fog %d, redeploy %d, "
+		"coach %d, takeover %d, build off ally %d, auto deploy %d, attack neutrals %d, scrap %d, parallel paths %d, superweapons %d\n",
+		Mode_Number(), BuildLevel, options.Credits, options.UnitCount, options.AIPlayers, static_cast<int>(options.AIDifficulty),
+		options.Bases, options.BridgeDestruction, options.Goodies, options.ShortGame, options.CrapEngineers, options.AlliesAllowed,
+		options.HarvTruce, options.CTF, options.FogOfWar, options.MCVRedeploy, options.CoachMode, options.AITakeover, options.BuildOffAlly,
+		options.AutoDeployMCV, options.AttackNeutralUnits, options.ScrapMetal, options.ParallelPaths, options.SWAllowed);
+	std::string text = line;
+
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass const & house = *Houses[index];
+		std::string allies;
+		for (int other = 0; other < Houses.Count(); other++) {
+			if (other != index && house.Is_Ally(Houses[other])) {
+				allies += " " + std::to_string(other);
+			}
+		}
+		std::snprintf(line, sizeof(line), "House %d: %s, difficulty %d, credits %d, start %d, allies%s\n", index, house.Class->Name(),
+			static_cast<int>(house.Difficulty), static_cast<int>(house.Credits), house.SpawnWaypoint, allies.empty() ? " none" : allies.c_str());
+		text += line;
+	}
+	return(text);
 }
 
 
@@ -105,8 +211,19 @@ static PeerCheck::StartState Measure(void)
 	}
 	state[StartValue::MAP] = static_cast<std::uint32_t>(map());
 
+	for (int index = 0; index < Tiberiums.Count(); index++) {
+		state[StartValue::ORE_QUEUE] += static_cast<std::uint32_t>(Tiberiums[index]->SpreadQueue.Count() + Tiberiums[index]->GrowthQueue.Count());
+	}
+
 	static_assert(std::is_trivially_copyable_v<Random2Class>);
 	state[StartValue::RANDOM] = CRC::Memory(reinterpret_cast<unsigned char const *>(&Scen->RandomNumber), sizeof(Scen->RandomNumber));
+
+	state[StartValue::MODE] = static_cast<std::uint32_t>(Mode_Number());
+	state[StartValue::OPTIONS] = Options_Checksum();
+	state[StartValue::SPECIAL_FLAGS] = Special_Flags_Checksum();
+	state[StartValue::RULES_FILES] = static_cast<std::uint32_t>(RulesClass::Get_Rule_Unique_ID());
+	state[StartValue::RULES] = Rule->Match_Checksum();
+	Measure_Houses(state);
 
 	return(state);
 }
@@ -114,7 +231,7 @@ static PeerCheck::StartState Measure(void)
 
 void Start_State_Announce(void)
 {
-	Local = Taken{Frame, Measure()};
+	Local = Taken{Frame, Measure(), Describe_Details()};
 	Findings.clear();
 	DebugString("[StartState] Frame %d: %s.\n", Frame, PeerCheck::Describe_Start(Local->State).c_str());
 
@@ -223,6 +340,7 @@ bool Start_State_Print(FILE * fp)
 {
 	if (Local) {
 		fprintf(fp, "\nStarting state on frame %d: %s\n", Local->Frame, PeerCheck::Describe_Start(Local->State).c_str());
+		fputs(Local->Details.c_str(), fp);
 		fputs(Findings.c_str(), fp);
 	}
 	return(Local && !Findings.empty());

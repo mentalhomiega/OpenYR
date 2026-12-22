@@ -423,7 +423,9 @@ int main(void)
 		Check(PeerCheck::Start_Differences(here, there, "Bob").empty(), "equal starting states give no text");
 		Check_Text(PeerCheck::Describe_Start(here),
 			"next object ID 1010023, units 4, infantry 0, buildings 0, aircraft 0, terrain objects 0, overlay cells 0, "
-			"triggers 0, teams 0, map checksum DEADBEEF, random generator checksum 00001234",
+			"ore cells due to grow or spread 0, triggers 0, teams 0, game mode 0, map checksum DEADBEEF, random generator checksum 00001234, match options 00000000, "
+			"special flags 00000000, rules files 00000000, rules 00000000, house countries 00000000, house difficulties 00000000, "
+			"house credits 00000000, house alliances 00000000, house start positions 00000000",
 			"a starting state lists every value");
 
 		there[StartValue::NEXT_ID] += 7;
@@ -434,6 +436,13 @@ int main(void)
 		Check_Text(PeerCheck::Start_Differences(here, there, "Bob"),
 			"next object ID (here 1010023, Bob 1010030), teams (here 0, Bob 2), map checksum (here DEADBEEF, Bob 00000001)",
 			"each value that differs is listed in order");
+
+		there = here;
+		there[StartValue::RULES] = 0xAB;
+		Check_Text(PeerCheck::Start_Differences(here, there, "Bob"), "rules (here 00000000, Bob 000000AB)",
+			"rules that differ on the same files are named");
+		there[StartValue::RULES_FILES] = 5;
+		Check(PeerCheck::Start_Differences(here, there, "Bob").empty(), "rules read from different files are not held against a player");
 	}
 
 	/*
