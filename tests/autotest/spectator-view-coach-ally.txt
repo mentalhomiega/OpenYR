@@ -1,0 +1,4 @@
+; The ally of spectator-view-coach-beaten.txt; see that file for how to run the two copies. The defeat of the other person runs here on the same frame.
+; Manual: needs the matching script in the other copy.
+200 defeat Americans
+300 watchstats

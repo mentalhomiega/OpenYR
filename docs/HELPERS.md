@@ -309,6 +309,9 @@ a default and returns it when the section or entry is missing.
 
 | Helper | Header | Use |
 |---|---|---|
+| `Draw_Type_Cameo(surface, type, at)` | `cameopcx.h` | Draws a type's cameo, its PCX picture or its shape in its own palette, onto any hicolor surface. |
+| `Country_Flag_File(country)` | `loadscreen.h` | The picture file of a country's flag, a mod's `File.Flag` or the stock one. |
+| `UI_Set_Image_Maker(suffix, maker)` | `ui/rml/rmltexture.h` | Has a function make the pictures a document names with that suffix, such as `HTNK.cameo`. |
 | `Allocate_Tactical_Surfaces()` | `init.h` | Allocates the hidden, composite, tile and sidebar surfaces for the current interface, and returns the tactical view rectangle. Call it after a display mode change or a save load, then set the map's view size. |
 | `Allocate_Surfaces(hidden, composite, tile, sidebar, hidden_first)` | `init.h` | The same with explicit rectangles. |
 | `Allocate_Map_Surfaces(kept)` | `viewzoom.h` | Fits the map's own surfaces to the view and zoom: reuses surfaces made for `Largest_Map_View()` on the same screen, or makes them. With `kept`, the tile layer keeps that part of the old picture. |
@@ -423,6 +426,7 @@ a default and returns it when the section or entry is missing.
 
 | Helper | Header | Use |
 |---|---|---|
+| `house->Earn_Money(money)` | `house.h` | `Refund_Money` for money a house has earned, such as an oil derrick's or a crate's, so that the spectator's table counts it as income. |
 | `Queue_Produce(type, id, count)` | `sidebar.h` | Announces production and sends the player's PRODUCE event `count` times. |
 | `AutoTest_Place_For_Agent(name, at_cell, x, y)`, `AutoTest_Find_Type(name)` | `agentbridge.h` | Queue the player's PLACE event for a finished type on a cell, or near the first construction yard, and return `ok` or the reason it was refused; find a building, vehicle, soldier or aircraft type by name. The `place` step and the agent bridge share them. |
 | `Do_Reinforcements(team, waypoint)` | `reinf.h` | Brings in a team. |
@@ -518,6 +522,9 @@ a default and returns it when the section or entry is missing.
 
 | Helper | Header | Use |
 |---|---|---|
+| `Is_Watching_Match()`, `Spectator_View_On()` | `watchview.h` | Whether this machine only watches the match on screen (a Spectator's seat, or a replay playing), and whether the spectator interface stands in place of the build panel. |
+| `View_House()`, `Is_View_House(house)`, `View_Sees_All()`, `View_Has_Mapped(cell)`, `View_Sees_Cell(cell)`, `View_Cell_Shadow(cell, fog)`, `techno->Is_Owned_By_View()` | `watchview.h`, `techno.h` | Whose shroud, fog and sensors the screen shows: the player a watcher chose, else the local player. For drawing, the radar, the pointer and sounds, never for the simulation. |
+| `Hud_Draws_Build_Panel()`, `Hud_Text_Top(row)` | `hud.h` | Whether the code draws the modern build panel, and the row the text at the top left starts at, below a spectator's table. |
 | `AutoTest_Active()` | `autotest.h` | An unattended test run. |
 | `Spawner_Is_Active()`, `Spawner_Is_Requested()` | `spawner.h` | Whether the game was started by the spawner. |
 | `Replay_Is_Playing()` | `replay.h` | A replay is playing back. |

@@ -1,0 +1,18 @@
+; The spectator interface in the largest match a launch file seats with a spectator: fifteen computer players. Run it at 1280x720, where the table scrolls,
+; and at 3840x2160, where it holds every player. tests/replay/record-sixteen.txt and playback-sixteen.txt show all sixteen players.
+; Expected: fifteen players in watchstats, each with a name of its own; at 1280x720 the table shows part of them and scrolls to the last one.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/spectator-view-16.txt -Mods src-agent129/tests/autotest/rmg-maps -Map RMGBIG16.MAP -AIPlayers 15 -AICountries "0,1,2,3,4,5,6,7,8,9,0,1,2,3,4" -Width 1280 -Height 720 -Uncapped -Seconds 400 -Settings "[Settings]<newline>IsSpectator=yes" -Filter "AUTOTEST|Exception"
+100 watchstats
+100 hudlayout
+3000 watchpage Basic
+3001 watchstats
+3010 windowshot watch16-basic
+3011 watchscroll 20
+3020 windowshot watch16-scrolled
+3021 watchpage Army
+3030 windowshot watch16-army
+3031 watchpage Combat
+3040 windowshot watch16-combat
+3041 watchmenu views
+3050 windowshot watch16-views
+3060 quit

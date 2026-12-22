@@ -1,0 +1,35 @@
+; The spectator interface in a skirmish of four computer players: every page of the table, both menus, the view of one player, and the value and
+; the card of a selection of two owners' units.
+; Expected: the person watches (watching 1 view 1), each page is shown and each figure of watchstats has a value; hudlayout names the watch elements
+; and calls the build panel, the command bar and their parts absent; the view of a player shows fewer cells than the whole map and the whole map
+; shows them all again; two owners stand in the selection's values and the card names one object. The state hash of a run with other pages and views is the same (spectator-view-hash.txt).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/spectator-view-pages.txt -Map XMP22S8.MAP -AIPlayers 4 -AICountries "0,6,9,2" -Width 1920 -Height 1080 -Uncapped -Seconds 240 -Settings "[Settings]<newline>IsSpectator=yes<newline>[Video]<newline>WindowedScaling=0" -Filter "AUTOTEST|Exception"
+100 watchstats
+100 hudlayout
+5400 watchstats
+5400 watchpage None
+5401 windowshot watch-none
+5402 watchpage Basic
+5410 windowshot watch-basic
+5411 watchpage Economy
+5420 windowshot watch-economy
+5421 watchpage Combat
+5430 windowshot watch-combat
+5431 watchpage Army
+5440 windowshot watch-army
+5441 watchmenu pages
+5450 windowshot watch-pages-menu
+5451 watchmenu views
+5460 windowshot watch-views-menu
+5461 watchmenu none
+5462 watchview 1
+5470 windowshot watch-view-player
+5471 hudlayout
+5472 watchview whole
+5472 houses
+5473 selectany E1
+5473 selectany YURI
+5473 selectany E2
+5474 watchstats
+5480 windowshot watch-selection
+5500 quit

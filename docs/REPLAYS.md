@@ -22,9 +22,11 @@ A replay started from the list returns to the main menu when it ends or is left.
 
 ## Watching a replay
 
+A person who watches a replay sees the whole map and, in the modern interface style, has the interface of a spectator: the table of the players, the match clock and the menu of whose view to see ([INGAME_UI.md](INGAME_UI.md#spectator-view)).
+
 During playback the orders the player gives have no effect, as [Playback](#playback) describes. The view, the selection and the menus still respond. A click on the map selects and inspects but gives no order, the order commands (stop, guard, deploy, scatter, cheer, repair, sell, planning, waypoints, attack-move, quick save and load) do nothing, and the sidebar's orders are discarded with the other events.
 
-A label at the top of the view shows the frame played of the frames recorded, and `paused`, `fast` or `ended`. Two commands in the keyboard bindings control the speed, so a player can rebind them:
+A label at the top of the view, under the clock in the modern interface style, shows the frame played of the frames recorded, and `paused`, `fast` or `ended`. Two commands in the keyboard bindings control the speed, so a player can rebind them:
 
 | Command | Default key | Effect |
 | --- | --- | --- |

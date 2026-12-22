@@ -813,6 +813,7 @@ An entry holds data only, so that a mod file can later replace an entry by its n
 | `Parent` | The element this one is a part of. A part takes its parent's scale for its lengths and its offsets from its anchor, and its parent's opacity and visibility, so the build panel's parts move and scale with the panel. A part whose rectangle the old code reports stands where the parent's box shows the parent's default box. In a style where the parent is absent, the part follows nothing. |
 | `Part` | One of the build panel's parts that `HudSeparateParts` lets the player move on its own ([above](#moving-the-panels-parts)). Its own offset and scale move it, and the elements whose parent it is, after the layout places it in the panel; the rules of other elements never see them. |
 | `PartOnly` | The element only groups others into a part, as `build-area` does. The `hudlayout` log leaves it out while `HudSeparateParts` is off. |
+| `Audience` | Who sees the element in the modern style: `ALL`, `PLAYER` for a person who plays, or `SPECTATOR` for one who watches ([below](#spectator-view)). |
 | `ClassicParent` | The parent in the classic style, when it differs: the build panel's parts are parts of the classic `sidebar` there. |
 | `TakesClicks` | A click inside the element goes to it and never reaches the map. `Point_Over_Map` reads it for every element, and a document element with the flag gets the mouse from the shell. |
 | `FollowsHudScale` | In the modern style the layout multiplies the element's `Scale` by the HUD size ([below](#hud-size)). The build panel, the command bar and the timers have it. |
@@ -840,7 +841,8 @@ timers, held by their bottom edge, grow upward. An element anchored to another e
 The table lists the map; the build panel and its parts (`button-row`, `panel-buttons`, `options-button`, `radar`,
 `readouts`, `credits`, `power-readout`, `build-area`, `power-bar`, `tabs`, `cameo-grid`, `scroll-arrows`); the classic `sidebar`; the
 `command-bar`; the `timers`; the `messages`, `tooltip`, `fps`, `frame-graph`, `replay-label` and `perf-overlay`; the
-`object-marks`, `beacons` and `cursor`; and the screens `briefing`, `game-menus`, `score` and `loading-notice`. The
+`object-marks`, `beacons` and `cursor`; the screens `briefing`, `game-menus`, `score` and `loading-notice`; and the
+spectator's elements, whose names start with `watch-`. The
 layout places the build panel, its parts, the classic sidebar and credits, the command bar in both styles, the timers, the messages, the replay label,
 the counts, the frame graph and the performance overlay. The classic sidebar's parts, other than the credits, are reported from the old code; the rest
 have no rectangle yet.
@@ -1121,6 +1123,59 @@ Not built. The plan is a section such as `[Element:<name>]` with `Document=<file
 document binds a fixed read-only data model: the credits, the power made and used, the game time, the superweapon timer
 lines, and the player's side and colour. It would take no scripts and write nothing to the game. The table would need room
 for entries beyond `HudElementId`, which its arrays and the settings sections do not have yet.
+
+## Spectator view
+
+A person who watches gets an interface of their own in the modern interface style, in place of the build panel and the command bar. `Is_Watching_Match` (`code/watchview.h`) says who that is: a person in a Spectator's seat in a skirmish, a LAN game or the online room, and anyone while a replay plays. A player with a seat in the match never gets it, not even once beaten and whether or not coach mode is on. The classic interface style keeps its sidebar for a spectator.
+
+| Part | Element | Where |
+|---|---|---|
+| Options button | `watch-options` | Top left. It opens the options as the build panel's button does. |
+| Page picker | `watch-pages` | Right of the Options button. |
+| Table | `watch-table` | Under both, one row for each player. |
+| Match clock | `watch-clock` | Top centre, with the replay label under it while a replay plays. |
+| Minimap | `watch-panel`, `watch-radar` | Top right. The radar is always on. |
+| View menu | `watch-views` | Under the minimap: Whole map, or one player. |
+| Values | `watch-values` | Under the view menu: what the selected objects cost, for each owner. |
+| Card | `watch-card` | Bottom right: the picture, name, kind, owner, cost and strength of one selected object. |
+
+The elements are entries of the element table whose `Audience` is `SPECTATOR`; the elements a watcher does not get have the audience `PLAYER`, and `HudLayoutClass::Place` answers `ABSENT` for an element of the other audience. One document, `ui/hudwatch.rml`, draws them all, also with `HudFramework=no`. With `HudFramework=yes` they follow the HUD size. The messages and the frame rate counts stand under the table.
+
+### The table
+
+A row shows a mark in the player's colour, the country's flag, the name and the figures, on the player's colour darkened as far as white text on it needs (a contrast of at least 5.5, `Watch_Row_Color`). Players who share a name, as computer players do, get a number. The name of a beaten player is struck through, and the row of the player whose view is shown has a white edge.
+
+| Page | Columns |
+|---|---|
+| None | No table |
+| Basic | Cash, Power (used/made, with "!" when the base uses more than it makes), Kills, Losses, Score, APM |
+| Economy | Income/min, Harvested, Spent, Harvesters, Refineries, Oil derricks |
+| Combat | Destroyed and Lost (what the objects cost), Units killed, Units lost, Bldgs killed, Bldgs lost, Army value |
+| Army | A picture with a count for each kind of unit the player has, the most valuable kind first, and "+3" for kinds that find no room |
+
+`Watch_Pages` in `code/watchtable.cpp` holds the pages. A new page is a value of `WatchPage`, an entry there with its columns, and a name for the settings file in `code/optionsettings.cpp`. The page shown last is kept as `[Options] SpectatorPage`.
+
+The table takes at most two fifths of the screen's height. Players who do not fit are reached with the mouse wheel over the table, and a bar at its right edge shows the place in the list: at 1280x720 the text pages show 12 players at a time, and at 1920x1080 all 16.
+
+What the figures count:
+
+- Kills, losses, score and money spent are the figures the game keeps for each house, as the score screen reads them. An object taken over counts as a loss of its old owner and a kill of its new one, as there.
+- Harvested, income, the values destroyed and lost and the APM are counted by `code/watchstats.cpp` from the calls `Watch_Note_Harvest`, `Watch_Note_Income`, `Watch_Note_Kill`, `Watch_Note_Loss` and `Watch_Note_Event`, only on a machine that watches. They are not saved, so after a saved game is loaded they start from zero.
+- Income is the ore delivered and other money earned (oil derricks, crates, theft, bounties) in the last minute. Money returned for a sale or a cancelled order is not income.
+- APM is the person's orders in the last minute. An order to a group is one, and a computer player shows "-", since its orders are not events.
+- Army value leaves out ore miners and construction vehicles. Units inside transports and buildings count.
+
+The match clock follows the frames in a skirmish and a replay, at the length the game speed gives a frame, so a replay played fast shows the time of the match. In a network game it is the time played.
+
+### Whose view the screen shows
+
+`View_House` is the house whose shroud, fog, sensors and spies the screen shows: the player the view menu names, else the local player. `View_Sees_All` holds for a watcher of the whole map and for a player who has been given the map. Drawing, the radar, the pointer and positional sounds ask these; the simulation must not. The game keeps the shroud of every house on every machine, so the view of a player is that house's own shroud, and a view changes nothing in the match. Two limits remain: a gap generator does not shroud the map for a computer player, so its view shows none, and with the fog of war on, buildings remembered under the fog are not drawn in another player's view.
+
+A watcher selects the units of any players together with a selection box. Selecting gives no orders and springs no triggers.
+
+### Checks
+
+`tests/watchtable` pins the pages, the text, the sizes at four screen sizes and with 2 to 16 players, the colours and the rates. `spectator-view-pages` and `spectator-view-16` open every page and save pictures, `spectator-view-refused` and `spectator-view-coach-beaten` check that a person who plays gets none of it, not even beaten in coach mode, `spectator-view-net-watch` runs a spectator in a network match, and `tests/replay/playback-spectator-view.txt` changes pages, views and the selection during a replay that must still match its recording.
 
 ## Debug console
 

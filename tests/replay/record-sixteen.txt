@@ -1,0 +1,6 @@
+; Records 3300 frames of a match of a person and fifteen computer players to Replays/replay-sixteen.rep, for playback-sixteen.txt.
+; Run: scripts/run_autotest.ps1 -Script tests/replay/record-sixteen.txt -Build agent129 -Mods src-agent129/tests/autotest/rmg-maps -Map RMGBIG16.MAP -AIPlayers 15 -AICountries "0,1,2,3,4,5,6,7,8,9,0,1,2,3,4" -Uncapped -Seconds 300 -Filter "REPLAY|Exception"
+0 recordreplay replay-sixteen.rep
+40 select AMCV
+60 command DeployObject
+3300 quit

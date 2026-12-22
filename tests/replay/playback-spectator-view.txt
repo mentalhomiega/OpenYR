@@ -1,0 +1,23 @@
+; Plays back Replays/replay-test.rep (record-skirmish.txt) while the watcher changes pages and views and selects objects of both sides.
+; Expected: the person watches (watching 1 view 1), the whole map is in view from the start, the views of both players show fewer cells, and the result is MATCH,
+; so nothing the watcher does changes the match.
+; Run: scripts/run_autotest.ps1 -Script tests/replay/playback-spectator-view.txt -Build agent129 -Map XMP29U2.MAP -Width 1280 -Height 720 -Seconds 300 -Filter "REPLAY|AUTOTEST|Exception"
+0 playreplay replay-test.rep
+1 hash 300
+100 observer
+100 watchstats
+100 watchview whole
+200 selectany AMCV
+200 selectany SMCV
+400 watchview 0
+500 watchpage Economy
+700 watchview 1
+900 selectany HARV
+1200 watchpage Army
+1500 watchview whole
+2400 watchstats
+2400 selectany E1
+2410 windowshot replay-watch
+2500 watchview 0
+2600 windowshot replay-watch-own
+3300 quit

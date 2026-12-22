@@ -1,0 +1,13 @@
+; A person who plays gets no part of the spectator interface: not by asking for a page or a view, nor with the page set in RA2MD.INI.
+; spectator-view-coach-beaten.txt checks a person beaten in coach mode.
+; Expected: every watchpage and watchview answers refused, watchstats says watching 0 view 0 with no players, hudlayout names no watch element, and the
+; cells in view stay the player's own.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/spectator-view-refused.txt -Map XMP22S8.MAP -AIPlayers 3 -AICountries "6,9,2" -Width 1280 -Height 720 -Uncapped -Seconds 90 -Settings "[Options]<newline>SpectatorPage=Army" -Filter "AUTOTEST|Exception"
+100 watchstats
+100 watchpage Combat
+100 watchview 1
+100 watchview whole
+100 watchmenu pages
+101 hudlayout
+102 windowshot refused-playing
+110 quit

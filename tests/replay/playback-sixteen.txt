@@ -1,0 +1,17 @@
+; Watches Replays/replay-sixteen.rep, which record-sixteen.txt wrote: a table of sixteen players.
+; Expected: sixteen players in watchstats, the first a person with orders counted; the result is MATCH.
+; Run: scripts/run_autotest.ps1 -Script tests/replay/playback-sixteen.txt -Build agent129 -Mods src-agent129/tests/autotest/rmg-maps -Map RMGBIG16.MAP -Width 3840 -Height 2160 -Uncapped -Seconds 300 -Filter "REPLAY|AUTOTEST|Exception"
+0 playreplay replay-sixteen.rep
+100 watchstats
+2990 watchpage Basic
+3000 watchstats
+3010 windowshot replay16-basic
+3011 watchpage Combat
+3020 windowshot replay16-combat
+3021 watchpage Army
+3022 watchmenu views
+3030 windowshot replay16-army
+3031 watchmenu none
+3032 watchscroll 20
+3040 windowshot replay16-scrolled
+3300 quit

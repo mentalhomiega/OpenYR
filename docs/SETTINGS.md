@@ -215,4 +215,6 @@ Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`,
 
 - `HudFramework`, `HudSeparateParts`, `PanelArt` and `HudScale` (the HUD size, 50 to 200 percent) are rows on the Interface page; the others need `HudFramework`. The page shows `HudScale` as the HUD size buttons. `SidebarRows`, `SidebarOpacity`, `ShowFPS` and `ShowFrameGraph` have no row here, since the Display page shows them with its own.
 
+- `SpectatorPage` (`None`, `Basic`, `Economy`, `Combat` or `Army`) has no row: the picker above the spectator's table sets it ([INGAME_UI.md](INGAME_UI.md#spectator-view)).
+
 `.Names` and `.Number` cover the rest of `[Video]` and `[Options]` once each is moved beside the code that uses it.

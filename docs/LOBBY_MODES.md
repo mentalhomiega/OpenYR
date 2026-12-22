@@ -156,7 +156,8 @@ A person can choose Spectator in the skirmish screen, the LAN lobby and the CnCN
 playing. A spectator takes no start, colour or team, does not count toward the map's starts or the room's seats, and counts as
 a person in the room (up to 16 in a LAN game or CnCNet room). The row says Spectator in words in every list. The match uses the
 launch file's `IsSpectator` seat: the spectator's house sees the whole map, owns nothing and does not
-decide the result.
+decide the result. In the modern interface style a spectator has a table of the players, a match clock and a menu of whose
+view to see in place of the build panel ([INGAME_UI.md](INGAME_UI.md#spectator-view)).
 
 The shared rules are in `code/spectators.*`: the 16-person cap, who joins as a player or a watcher, the count of sides that
 can fight, the "Watching:" line and the host's `/spectators on|off` command. A match needs two sides that can fight

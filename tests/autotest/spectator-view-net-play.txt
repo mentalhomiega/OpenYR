@@ -1,0 +1,11 @@
+; The person who plays in spectator-view-net-watch.txt; see that file for how to run the two copies.
+; Manual: needs the matching script in the other copy.
+40 select AMCV
+60 command DeployObject
+300 produce GAPOWR
+600 place GAPOWR
+700 place GAPOWR
+800 place GAPOWR
+1000 watchstats
+1000 watchpage Basic
+1000 watchview 1
