@@ -1,0 +1,20 @@
+; Mental Omega Epsilon 1: Peacekeeper [EPEACE], objective 1 by a player's orders, with nothing forced: take the Allied Voyager.
+; The way in is the truck patrol. The Prime walks down the street outside the wall and waits by the south gate (125,188). The Allied truck
+; opens that gate, the Prime follows it, kills the dog and the guard with its psychic wave and takes the Voyager over. The objective
+; waits for event 48 (Destroyed by anything) on the Voyager, which a vehicle offers as it changes owner.
+; One order straight to the port goes to the closed gate at 118,172 instead and stops there, as in the original game.
+; Expected: mind control LCRF taken, then trigger 01000151 [Ob1] -Achieved springs near frame 3444. Before the fix it never sprang.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-epeace-voyager-play.txt -Mods MentalOmega -Map EPEACE.MAP -Campaign -Width 640 -Height 480 -Seconds 120 -Uncapped -Filter "sprung 0100015[13]|mind control|Exception|AUTOTEST game over"
+1 triggerlog 1
+2 detaillog 0
+1400 move YURIPR 130 174
+1650 move YURIPR 130 181
+1800 move YURIPR 128 191
+2790 move YURIPR 120 190
+3158 select YURIPR
+3160 command DeployObject
+3230 move YURIPR 114 188
+3340 select YURIPR
+3341 command DeployObject
+3400 strike YURIPR 108 181
+3600 quit

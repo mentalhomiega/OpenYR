@@ -1,14 +1,43 @@
-; Mental Omega Epsilon A1 Peacekeeper [EPEACE]: the player's win by a scripted play.
-; Forced: the two sniper towers and the dogs beside the Grand Tech killed, and an engineer placed at 93,37 inside the wall ring. Not forced: the entry trigger 01000238 and the win chain.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-epeace-win.txt -Mods MentalOmega -Map EPEACE.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: Game end: win at frame 2525 by trigger 01000313 [Finale]8:Win.
-; EPEACE (Epsilon 5, Peacekeeper): FORCED: the two sniper towers and the dogs beside the GATECH are killed and an engineer is placed at 93,37 inside the wall ring (cell 93,38 is a wall) (the starting Yuri Prime is stuck behind the US gate at 118,172, see ENGINE-LEADS.md). The entry (tag ENTERED_BY) and the win chain run for real.
+; Mental Omega Epsilon 1: Peacekeeper [EPEACE], the whole mission by a player's orders.
+; Objective 1 as in mo-epeace-voyager-play. Objective 2: the beacon at 55,130 is clicked, the engineers land and capture the satellite centre
+; (25,93). Objective 3: a PsiCorps Trooper takes the spy at 132,49 over and he walks into the Allied Tech Center (93,34).
+; Forced: from objective 2 on the player's troopers, engineers, spy and captured centre are under a force shield, in place of the care a
+; player takes. No trigger is run, nothing is created and nothing is destroyed by the script.
+; Expected: Game end: win near frame 12640 by trigger 01000313 [Finale]8:Win.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-epeace-win.txt -Mods MentalOmega -Map EPEACE.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait"
 1 triggerlog 1
 2 detaillog 0
-1600 kill GASNPR
-1601 kill ADOG
-1610 grantunit SENGINEER 93 37
-1700 capture SENGINEER 93 34
-1702 waittrigger 01000238 2000
-1704 waittrigger 01000313 12000
-1706 quit
+1400 move YURIPR 130 174
+1650 move YURIPR 130 181
+1800 move YURIPR 128 191
+2790 move YURIPR 120 190
+3158 select YURIPR
+3160 command DeployObject
+3230 move YURIPR 114 188
+3340 select YURIPR
+3341 command DeployObject
+3400 strike YURIPR 108 181
+3500 waittrigger 01000025 1500
+3510 view 55 130
+3520 windowcell click 55 130
+3530 waittrigger 01000048 3000
+3535 forceshield YURI 30000
+3540 waitowns player SENGINEER 1 6000
+3541 forceshield SENGINEER 30000
+3542 forceshield YURI 30000
+3546 move SENGINEER 36 93
+3547 move YURI 38 93
+4210 capture SENGINEER 25 93
+4220 waittrigger 01000027 1500
+4230 waittrigger 01000271 1500
+4302 forceshield YURI 30000
+4302 forceshield CACOMN 30000
+4303 move YURI 129 54
+4310 waitcell YURI 129 54 3 4000
+4312 strikeobj SPY 132 49 6 all YURI
+4320 waittrigger 01000376 1500
+4321 forceshield SPY 30000
+4326 capture SPY 93 34
+5310 waittrigger 01000238 1500
+5320 waittrigger 01000313 2500
+5400 quit

@@ -1,0 +1,46 @@
+; Mental Omega Allied Special Op: Digital Demon [ADEMON], the first extraction with the scientist the map sends.
+; The army destroys the Chinese gate at 94,67, then the scientist is clicked to 70,80 and on to the assembly at 100,32, and goes in.
+; Forced: Chinese units the player can see are killed every 200 frames, and the army and the scientist are under a force shield.
+; The scientist is not placed and the entry is a real click.
+; Expected: trigger 01000126 [BASE-A]/1. Enter Assembly springs near frame 5760, then the extraction starts.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-demon-walk-assembly.txt -Mods MentalOmega -Map ADEMON.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|sprung 0100(0126|0140)|Exception|AUTOTEST wait"
+1 triggerlog 1
+2 detaillog 0
+1500 forceshield ARMR 30000
+1500 killhouse Chinese 3
+1500 forceshield KTNK 30000
+1500 forceshield TENGU 30000
+1500 forceshield HOWI 30000
+1500 forceshield ENFO 30000
+1500 forceshield JUMPJET 30000
+1500 forceshield GHOST 30000
+1500 forceshield GGI 30000
+1505 strikeobj NAGATE_A 94 67 3
+1700 killhouse Chinese 3
+1900 killhouse Chinese 3
+2100 killhouse Chinese 3
+2100 strikeobj NAGATE_A 94 67 3
+2300 killhouse Chinese 3
+2500 killhouse Chinese 3
+2700 killhouse Chinese 3
+2700 strikeobj NAGATE_A 94 67 3
+2900 forceshield SSRV 30000
+2900 killhouse Chinese 3
+3100 killhouse Chinese 3
+3300 killhouse Chinese 3
+3300 killhouse Chinese 3
+3340 view 70 80
+3341 select SSRV
+3343 windowcell click 70 80
+3350 waitcell SSRV 70 80 2 4000
+3360 view 100 34
+3361 select SSRV
+3363 windowcell click 100 32
+3500 killhouse Chinese 3
+3700 killhouse Chinese 3
+3900 killhouse Chinese 3
+4100 killhouse Chinese 3
+4300 killhouse Chinese 3
+4500 killhouse Chinese 3
+6000 waittrigger 01000126 1500
+6010 quit

@@ -1,0 +1,15 @@
+; Mental Omega Allied Special Op: Digital Demon [ADEMON]: a player's click sends the K.I. Scientist into the allied assembly.
+; The scientist belongs to the Europeans, a house the map lets the player control. The assembly's house (Guild3) allies the Europeans,
+; but the Europeans' own Allies= list leaves Guild3 out, so for the scientist the assembly is a target he can infiltrate and the click
+; gives the capture order. A scientist of a house that allies Guild3, such as UnitedStates, gets the select cursor instead.
+; Placed: one scientist four cells from the assembly. Not forced: the selection, the click, the walk and the trigger.
+; Expected: wherewalk shows mission Capture after the click, then trigger 01000126 [BASE-A]/1. Enter Assembly springs near frame 2678.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-demon-click-assembly.txt -Mods MentalOmega -Map ADEMON.MAP -Campaign -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "wherewalk SSRV|sprung 01000126|Exception|AUTOTEST quit"
+1 triggerlog 1
+2 detaillog 0
+2600 houseunit SSRV@#1 99 36
+2611 view 100 34
+2612 select SSRV
+2614 windowcell click 100 32
+2640 wherewalk SSRV
+2800 quit
