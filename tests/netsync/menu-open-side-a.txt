@@ -1,0 +1,31 @@
+; Side A for scripts/run_netsync.ps1. Opens the pause menu twice and the settings once during a network match, and goes through
+; four pages of the settings, while side B plays on. Opening them must not hold the match up: scripts/tick_gaps.py lists the
+; longest times between two frames of each log, with what was opened in them.
+; Expected: IN SYNC, and side B's log has no gap of 45 ms or more at the time side A's has "gameopt.rml shown" or "settings shown".
+; Run: scripts/run_netsync.ps1 -Build agent103 -Map XMP29U2.MAP -ScriptA src-agent103/tests/netsync/menu-open-side-a.txt -InterfaceStyle Modern -GameSpeed 0 -Width 1920 -Height 1080 -Seconds 60 -KeepDir <folder>
+1 log netsync side A: opens the pause menu and the settings
+900 command Options
+ui waitfor resume 120
+ui wait 1500
+ui click resume
+ui wait 500
+ui shot menu-open-after
+1200 command Options
+ui wait 2500
+ui waitfor resume 60
+ui wait 1500
+ui click controls
+ui waitfor tab-display 20
+ui wait 1500
+ui click tab-display
+ui wait 1500
+ui click tab-interface
+ui wait 1500
+ui click tab-keyboard
+ui wait 1500
+ui click tab-audio
+ui wait 1500
+ui click cancel
+ui waitfor resume 20
+ui wait 1000
+ui click resume

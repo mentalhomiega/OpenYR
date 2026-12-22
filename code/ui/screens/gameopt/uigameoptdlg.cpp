@@ -179,6 +179,18 @@ void UI_Game_Options_State(UIGameOptionsState & state)
 }
 
 
+void UI_Game_Options_Warm(void)
+{
+	UIGameOptionsState state;
+	UI_Game_Options_State(state);
+
+	UIGameOptionsEngineServiceClass service;
+	UIGameOptionsPresenterClass presenter(service, state);
+	std::unique_ptr<UIViewClass> view = UI_Game_Options_View(presenter);
+	view->Prepare(UIShell);
+}
+
+
 UIGameOptionsChoice UI_Game_Options_Dialog(void)
 {
 	UIGameOptionsState state;

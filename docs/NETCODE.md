@@ -376,6 +376,27 @@ We read the host's and the guest's logs of a two-player test match. Both are fro
 
 **Would the change remove them?** Only partly, and we have not measured it on a real link. The new policy at speed 0 with an 83 ms round trip starts at 60 frames (1 s, through a tunnel) and drops to 30 frames (500 ms at 60 fps) at frame 256. The old look-ahead was 6 frames (200 ms at 30 fps). A copy's pause shorter than its look-ahead no longer stalls the other copy. A longer pause stalls the other copy only for the excess. On that estimate the host's 637 ms and 875 ms pauses would stall the guest for about 140 ms and 375 ms, where the old look-ahead would have given about 440 ms and 675 ms. These figures come from the horizon arithmetic. The loopback runs below contain no pause, so they do not test this case. With ±30 ms of jitter, the longest report wait fell from 50 ms to 0 ms, but the jitter is not the real link's, and one run each does not establish it.
 
+## Menus during a match
+
+A network match goes on while a player has the pause menu or the settings open, so whatever blocks one machine there holds up every player. Three
+things keep the menus short (`UI_Game_Options_Warm` and `UI_Settings_Warm`, called at the end of `Read_Scenario`; `UISettingsHostViewClass::Load`; `Pause_Scenario`):
+
+- The end of a network match's loading loads the document of the pause menu and of each settings page once and lets it go. The style sheets stay read, and so does the list of display modes, which took 128 ms the first time.
+- The settings open with one page. Another page's document is loaded when its tab is first chosen; before, opening the settings loaded all eight.
+- The menu no longer draws the whole map view again as it opens and closes. A campaign mission or a skirmish, which stops under the menu, still does.
+
+Measured on 22 December 2026 with `tests/netsync/menu-open-side-a.txt` on XMP29U2 at 1920x1080 and 60 fps, two copies on one busy PC. The time is the longest between two game frames of side A as the screen opened; side B did nothing.
+
+| | Before | After |
+| --- | --- | --- |
+| Pause menu, first time | 114 ms | under 30 ms |
+| Pause menu, again | 62 ms | under 30 ms |
+| Settings | 523 ms (479 ms on side B) | 33 ms (under 30 ms on side B) |
+| Interface page of the settings | loaded with the others | 56 ms (under 30 ms on side B) |
+| Keyboard page of the settings | loaded with the others | 70 ms (under 30 ms on side B) |
+
+The preparation adds about 0.3 seconds to the loading. `scripts/tick_gaps.py` lists such gaps from the logs of any match with `SyncLog` on.
+
 ## Measurements
 
 ### Measured look-ahead runs

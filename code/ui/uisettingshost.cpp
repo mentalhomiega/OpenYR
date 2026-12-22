@@ -124,7 +124,7 @@ void UISettingsHostPresenterClass::Enter_Current(void)
 void UISettingsHostPresenterClass::Show_Tab(UISettingsTab tab)
 {
 	int const next = Index_Of(tab);
-	if (next < 0 || next == Current) {
+	if (next < 0 || next == Current || (Load_Page && !Load_Page(*Pages[next].View))) {
 		return;
 	}
 
@@ -179,18 +179,6 @@ void UISettingsHostPresenterClass::Finish(UIPresenterClass * source)
 }
 
 
-std::vector<UIViewClass *> UISettingsHostPresenterClass::Views_Of_Host(void) const
-{
-	std::vector<UIViewClass *> views;
-	for (UISettingsPageClass const & page : Pages) {
-		if (std::find(views.begin(), views.end(), page.View) == views.end()) {
-			views.push_back(page.View);
-		}
-	}
-	return(views);
-}
-
-
 UISettingsHostViewClass::UISettingsHostViewClass(UISettingsHostPresenterClass & presenter) :
 	Host(presenter)
 {
@@ -199,11 +187,21 @@ UISettingsHostViewClass::UISettingsHostViewClass(UISettingsHostPresenterClass & 
 
 bool UISettingsHostViewClass::Prepare(UIShellClass & shell)
 {
-	for (UIViewClass * view : Host.Views_Of_Host()) {
-		if (!view->Prepare(shell)) {
-			return(false);
-		}
+	Host.Load_Page = [this, &shell](UIViewClass & view) { return(Load(shell, view)); };
+	return(Load(shell, Shown_View()));
+}
+
+
+bool UISettingsHostViewClass::Load(UIShellClass & shell, UIViewClass & view)
+{
+	if (std::find(Loaded.begin(), Loaded.end(), &view) != Loaded.end()) {
+		return(true);
 	}
+	if (!view.Prepare(shell)) {
+		view.Release();
+		return(false);
+	}
+	Loaded.push_back(&view);
 	return(true);
 }
 
@@ -223,9 +221,11 @@ void UISettingsHostViewClass::Hide(void)
 
 void UISettingsHostViewClass::Release(void)
 {
-	for (UIViewClass * view : Host.Views_Of_Host()) {
+	Host.Load_Page = nullptr;
+	for (UIViewClass * view : Loaded) {
 		view->Release();
 	}
+	Loaded.clear();
 }
 
 

@@ -9614,7 +9614,7 @@ class FakeTabViewClass : public UIViewClass
 		{
 			(void)shell;
 			Prepared++;
-			return(true);
+			return(Loads);
 		}
 		virtual void Show(bool modal) override
 		{
@@ -9638,6 +9638,7 @@ class FakeTabViewClass : public UIViewClass
 		}
 
 		bool Shown = false;
+		bool Loads = true;
 		int Shows = 0;
 		int Prepared = 0;
 		int LastTab = -1;
@@ -9697,7 +9698,10 @@ void Test_Settings_Host(void)
 		| UI_Tab_Bit(UI_Settings_Declared_Tab(0)) | UI_Tab_Bit(UI_Settings_Declared_Tab(1));
 	UISettingsHostPresenterClass host(pages, { &game, &display, &audio, &declared }, UI_Settings_Tab_Bar(declared_pages, offered), UI_TAB_GAME);
 	UISettingsHostViewClass view(host);
+	ShellFixtureType fixture;
 
+	Check(view.Prepare(fixture.Shell) && game_view.Prepared == 1 && display_view.Prepared + graphics_view.Prepared + audio_view.Prepared + declared_view.Prepared == 0,
+		"the settings screen opens with the document of the first page alone");
 	view.Show(true);
 	Check(game_view.Shown && !display_view.Shown && !audio_view.Shown && game_view.LastTab == UI_TAB_GAME, "the settings screen opens on the first tab alone");
 	Check(display_view.LastTab == UI_TAB_GAME && graphics_view.LastTab == UI_TAB_GAME && audio_view.LastTab == UI_TAB_GAME, "every page's tab bar lights the tab on show");
@@ -9710,6 +9714,7 @@ void Test_Settings_Host(void)
 	host.Drain();
 	Check(host.Shown_Tab() == UI_TAB_AUDIO && audio_view.Shown && !game_view.Shown && !display_view.Shown && !graphics_view.Shown, "rapid tab requests show the last tab asked for, and only that page");
 	Check(game.Calls.empty() && audio.Calls.empty(), "a tab change applies nothing");
+	Check(audio_view.Prepared == 1 && display_view.Prepared + graphics_view.Prepared == 0, "a page's document is loaded when its page is first shown");
 	Check(game_view.LastTab == UI_TAB_AUDIO && display_view.LastTab == UI_TAB_AUDIO && graphics_view.LastTab == UI_TAB_AUDIO, "a tab change lights the new tab on every page");
 
 	// A page that shares a presenter comes back with the values it held.
@@ -9720,15 +9725,22 @@ void Test_Settings_Host(void)
 
 	Check(game_view.LastBar == 6, "every page's tab bar holds the six offered tabs");
 
-	// A view that stands for two tabs is prepared and released once, and the host moves between its tabs.
-	std::vector<UIViewClass *> const views = host.Views_Of_Host();
-	Check(views.size() == 5 && std::count(views.begin(), views.end(), &declared_view) == 1, "a view shared by two tabs is listed once");
+	// The host moves between the two tabs one view stands for.
 	Queue_Tab(display, UI_Settings_Declared_Tab(1));
 	host.Drain();
 	Check(host.Shown_Tab() == UI_Settings_Declared_Tab(1) && declared_view.Shown && !graphics_view.Shown && declared_view.LastTab == UI_Settings_Declared_Tab(1), "a declared page's tab shows the shared view");
 	Queue_Tab(declared, UI_Settings_Declared_Tab(0));
 	host.Drain();
 	Check(host.Shown_Tab() == UI_Settings_Declared_Tab(0) && declared_view.Shown && declared.Calls.empty(), "moving between the declared tabs keeps the shared view shown and applies nothing");
+	Check(declared_view.Prepared == 1, "a view shared by two tabs is loaded once");
+
+	// A page that cannot be loaded leaves the page on show alone.
+	graphics_view.Loads = false;
+	view.Release();
+	Check(view.Prepare(fixture.Shell), "a released screen can be opened again");
+	Queue_Tab(declared, UI_TAB_GRAPHICS);
+	host.Drain();
+	Check(host.Shown_Tab() == UI_Settings_Declared_Tab(0) && declared_view.Shown && !graphics_view.Shown, "a page that does not load is not shown");
 
 	// OK on one page applies every page; Cancel does the same for the others.
 	UIIntent ok;

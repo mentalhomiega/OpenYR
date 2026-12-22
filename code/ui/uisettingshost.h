@@ -20,8 +20,9 @@ struct SettingPage;
 
 /*
  * The tabbed Settings screen is one view. Each tab is a page: a view with a document and a
- * presenter, loaded once when the screen opens. The host shows one page at a time and hides the
- * others, so a tab change swaps visibility inside one modal run instead of loading a document.
+ * presenter. The screen opens with the document of the first page alone, and a page's document is
+ * loaded when its tab is first chosen, since loading them all at once held up a network match. The
+ * host shows one page at a time and hides the others, all inside one modal run.
  * Pending values stay on their presenters across tab changes; OK and Cancel act on every page.
  * One view may stand for several tabs, as the declared pages' view does; it is prepared once.
  */
@@ -63,12 +64,13 @@ class UISettingsHostPresenterClass : public UIPresenterClass
 
 		UISettingsTab Shown_Tab(void) const { return(Pages[Current].Tab); }
 		std::vector<UISettingsPageClass> const & Pages_Of_Host(void) const { return(Pages); }
-		// The views of the pages, each once.
-		std::vector<UIViewClass *> Views_Of_Host(void) const;
 		int Current_Index(void) const { return(Current); }
 
 		// Moves to the page for the tab, if the screen has one for it. The page on show is hidden first, so only one is shown.
 		void Show_Tab(UISettingsTab tab);
+		// Loads a page's view when it has not been loaded yet; false when it could not be, and the page is not shown.
+		// The host's view sets it. Without one every view counts as loaded.
+		std::function<bool(UIViewClass & view)> Load_Page;
 		// Runs the Enter of the page on show, before it is shown.
 		void Enter_Current(void);
 
@@ -110,6 +112,9 @@ class UISettingsHostViewClass : public UIViewClass
 
 	private:
 		UIViewClass & Shown_View(void) const;
+		// Loads the view unless it is loaded.
+		bool Load(UIShellClass & shell, UIViewClass & view);
 
 		UISettingsHostPresenterClass & Host;
+		std::vector<UIViewClass *> Loaded;
 };

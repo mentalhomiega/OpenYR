@@ -43,6 +43,7 @@
 #include "report/reportsend.h"
 #include "restate.h"
 #include "scenario.h"
+#include "session.h"
 #include "ui/screens/abort/uiabort.h"
 #include "ui/screens/gameopt/uigameopt.h"
 
@@ -96,7 +97,10 @@ void Game_Options_Dialog(void)
 		}
 	}
 
-	Map.Flag_To_Redraw(GS_REDRAW_ALL);
+	// A match against other machines went on drawing under the menu, and a whole redraw would hold every player up.
+	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
+		Map.Flag_To_Redraw(GS_REDRAW_ALL);
+	}
 }
 
 

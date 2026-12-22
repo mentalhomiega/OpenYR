@@ -30,3 +30,9 @@ bool UI_Settings_Tabbed(void);
 /// </summary>
 /// <param name="first">The tab to open first.</param>
 void UI_Settings_Run(UISettingsTab first);
+
+/// <summary>
+/// Loads the document of every page the Settings offer over a game once and lets it go. The style
+/// sheets stay read, so the screen and its tabs open faster during a match.
+/// </summary>
+void UI_Settings_Warm(void);

@@ -272,10 +272,12 @@ void Ingame_Menu_Dialog(void)
 					// The modern menu style shows the settings as tabs, which also hold the sound and keyboard screens.
 					if (UI_Settings_Tabbed()) {
 						UI_Settings_Run(UI_TAB_GAME);
+						Map.Flag_To_Redraw(GS_REDRAW_ALL);
 						SpecialDialog = SDLG_OPTIONS;
 						break;
 					}
 					GameControlsClass().Dialog();
+					Map.Flag_To_Redraw(GS_REDRAW_ALL);
 					if (SpecialDialog != SDLG_SETTINGS) {
 						break;
 					}

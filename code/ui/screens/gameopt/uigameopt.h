@@ -106,3 +106,6 @@ std::unique_ptr<UIViewClass> UI_Game_Options_View(UIGameOptionsPresenterClass & 
 void UI_Game_Options_State(UIGameOptionsState & state);
 
 UIGameOptionsChoice UI_Game_Options_Dialog(void);
+
+// Loads the options menu's document once and lets it go, so the menu opens from read style sheets during a match.
+void UI_Game_Options_Warm(void);

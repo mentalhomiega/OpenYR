@@ -11,6 +11,8 @@
 
 #include "ui/uisettings.h"
 
+#include "_ui.h"
+
 #include "audio/audioengine.h"
 #include "globals.h"
 #include "goptions.h"
@@ -160,19 +162,10 @@ void Build_Session(UISettingsSessionClass & session, unsigned offered, UISetting
 	session.View = std::make_unique<UISettingsHostViewClass>(*session.Host);
 }
 
-}
 
-
-bool UI_Settings_Tabbed(void)
+// The tabs the Settings offer, as a mask, over a game in progress or from the menus.
+unsigned Offered_Tabs(bool ingame)
 {
-	return(!Options.IsClassicMenus);
-}
-
-
-void UI_Settings_Run(UISettingsTab first)
-{
-	bool const ingame = GameActive;
-
 	unsigned offered = (1u << UI_TAB_GAME) | (1u << UI_TAB_DISPLAY) | (1u << UI_TAB_GRAPHICS) | (1u << UI_TAB_INTERFACE) | (1u << UI_TAB_KEYBOARD) | (1u << UI_TAB_ACCESSIBILITY);
 	if (AudioEngine.Is_Available()) {
 		offered |= (1u << UI_TAB_AUDIO);
@@ -184,6 +177,36 @@ void UI_Settings_Run(UISettingsTab first)
 	for (int index = 0; index < (int)Option_Setting_Pages().size(); index++) {
 		offered |= UI_Tab_Bit(UI_Settings_Declared_Tab(index));
 	}
+	return(offered);
+}
+
+}
+
+
+bool UI_Settings_Tabbed(void)
+{
+	return(!Options.IsClassicMenus);
+}
+
+
+void UI_Settings_Warm(void)
+{
+	UISettingsSessionClass session;
+	Build_Session(session, Offered_Tabs(true), UI_TAB_GAME);
+	if (session.View->Prepare(UIShell)) {
+		for (UISettingsPageClass const & page : session.Host->Pages_Of_Host()) {
+			session.Host->Load_Page(*page.View);
+		}
+	}
+	session.View->Release();
+}
+
+
+void UI_Settings_Run(UISettingsTab first)
+{
+	bool const ingame = GameActive;
+
+	unsigned const offered = Offered_Tabs(ingame);
 	UISettingsTab tab = ((offered & UI_Tab_Bit(first)) != 0) ? first : UI_TAB_GAME;
 
 	while (true) {

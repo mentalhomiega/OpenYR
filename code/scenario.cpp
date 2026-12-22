@@ -190,6 +190,7 @@
 #include "trim.h"
 #include "tube.h"
 #include "tutorial.h"
+#include "ui/screens/gameopt/uigameopt.h"
 #include "ui/uishell.h"
 #include "unit.h"
 #include "unittype.h"
@@ -218,6 +219,7 @@
 #include "watchview.h"
 #include "ui/uimapfavs.h"
 #include "ui/uimissionprogress.h"
+#include "ui/uisettings.h"
 #include "ui/uistats.h"
 #include <algorithm>
 #include <optional>
@@ -586,7 +588,8 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 /// </summary>
 void Pause_Scenario(void)
 {
-	if ((Session.Type == GAME_NORMAL) || (Session.Type == GAME_SKIRMISH)) {
+	bool const stops = Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH;
+	if (stops) {
 		DebugString("Paused ElapsedTimer = %d\n", (int)Scen->ElapsedTimer);
 		Scen->ElapsedTimer.Stop();
 	}
@@ -601,10 +604,13 @@ void Pause_Scenario(void)
 
 	Map.Override_Mouse_Shape(MOUSE_NORMAL, false);
 
-	Hide_Mouse();
-	Map.Flag_To_Redraw(GS_REDRAW_ALL);
-	Map.Render();
-	Show_Mouse();
+	// A match against other machines goes on drawing under the menu, and a whole redraw here would hold every player up.
+	if (stops) {
+		Hide_Mouse();
+		Map.Flag_To_Redraw(GS_REDRAW_ALL);
+		Map.Render();
+		Show_Mouse();
+	}
 }
 
 
@@ -1010,6 +1016,14 @@ bool Read_Scenario(char const * fname)
 		ScreenTacticalRect.Width);					// Width in pixels of buffer
 
 	Fill_In_Data();
+
+	// A match does not stop for a player's menus, so what they read from the disk is read before it starts.
+	if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) {
+		UI_Game_Options_Warm();
+		if (UI_Settings_Tabbed()) {
+			UI_Settings_Warm();
+		}
+	}
 
 	Session.Update_Progress(100 + (Scen->IsRandom ? 100 : 0));
 	if (Session.Has_Peers()) {
