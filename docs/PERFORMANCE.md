@@ -1986,18 +1986,65 @@ stopped at unrelated places. The process did not run.
 
 ### Open after this round
 
-- Late in ETOTAL on the hardest difficulty (frames 12,000 to 16,500) path searches are 30% of the logic. Five
-  computer LCRF transports stand outside the playable area, not yet locked onto the map, and each makes two
-  searches a frame that succeed (233 to 254 cells, a path of three steps) without the transport moving: 63,000 of
-  the 79,000 requests in 4,000 frames. A search that succeeds is not remembered. Remembering it needs the recorder
-  in the smoothing of the path as well, and a check of whether gamemd leaves these transports waiting.
 - The closure proof on SFATAL still asks about 5,000 steps a request a frame. The verdict of a step into a cell
   with a structure reads the mover's mission and targets and the state of what stands in the cell, so we found no
   key that says it cannot have changed.
 - `MapClass::Nearby_Location` under `FootClass::Basic_Path`, 6.8% of the logic on SFATAL: the same three soldiers
   look for a free cell near a goal inside a structure every frame.
 - The candidates of the ring scans, 21% of the logic late in FREMNANT, as in the rounds before.
-- The map resize above. A zone reset without the `std::map` is the first thing to try.
+- The map resize above; [the next round](#map-resizes-and-stranded-vehicles-december-2026) made its zone reset faster.
+
+## Map resizes and stranded vehicles, December 2026
+
+### Transports stuck behind a stranded tank
+
+Late in ETOTAL on the hardest difficulty five computer LCRF transports stood two cells from their landing cells and
+each made two path searches a frame that succeeded. The next cell held a tank of an ally that an earlier transport
+had unloaded outside the playable area, where the tank finds no target and no path. A blocked unit nearer its goal
+than `CloseEnough` (4.25 cells in Mental Omega) gives its destination up, and its team, which wants it within `Stray`
+(2 cells), assigns the destination again on the next frame. gamemd does both.
+
+gamemd never leaves the tank there. `UnitClass::Mission_Unload` (0x73D630) places a vehicle on the cell that
+`MapClass::NearByLocation` finds (the call at 0x73DADD), which is always inside the playable area; we placed it on the
+cell beside the transport. The unload now follows gamemd, with its rule of two free cells in a row.
+`tests/autotest/transport-unload-map-edge.txt` covers it.
+
+The log counts the searches made without a zone corridor, nearly all of which came from these transports:
+
+| Frames | Before | After |
+|---|---|---|
+| 10,000 to 12,000 | 7,003 | 328 |
+| 12,000 to 14,000 | 20,235 | 231 |
+| 14,000 to 16,000 | 42,805 | 45, to frame 14,528 |
+
+The battle differs from about frame 3,300 on, so logic times of the two builds are not comparable: the landings now
+arrive, and a player who gives no orders loses at frame 14,528.
+
+### The links of a map resize
+
+A trigger that resizes the map rebuilds the subzone graph. The links between subzones were staged in a `std::map`.
+They now go into a vector that is sorted once, with a stable sort that keeps the first staging of a pair, so the
+graph lists its links in the same order. We ran each part of the resize 40 times in one step and took the fastest:
+
+| `Reset_All_Subzones` | Before | After |
+|---|---|---|
+| EMIGDAL, frame 1,715 | 8.3 / 10.7 ms | 10.8 / 5.2 ms |
+| FREMNANT, frame 1,710 | 31.3 ms | 12.3 / 13.4 ms |
+
+The machine was under load, which the first EMIGDAL run after the change shows: the attribute step beside it, which
+did not change, took 21.0 ms there and 8.5 to 11.9 ms in the other three. The `hash` lines (one every 100 frames) of
+four runs each of EMIGDAL, FREMNANT and FCAPSULE are the same before and after.
+
+The rest of the step is spread over `RadarClass::Reset_Radar`, `CellClass::Recalc_Attributes` and
+`MapClass::In_Local_Radar`, with nothing above 16%.
+
+### Open after this round
+
+- The shroud growing back on SARCHE, the one Mental Omega mission of 97 with `ShroudGrow=yes`. Redrawing only the
+  changed areas took the slowest frame from 150 to 163 ms down to 14 to 32 ms, but we left it out: areas around a
+  light (`AlphaImage`) are already drawn with dark stripes early in that mission, and the full redraw at frame 900
+  is what repairs them. That fault has to be fixed first.
+- gamemd keeps a transport that finds no room unloading until there is some (0x73DC71); ours ends the unload.
 
 ## Build variants
 
