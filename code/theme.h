@@ -185,6 +185,7 @@ class ThemeClass
 		void Queue_Song(ThemeType index);
 		void Stop(bool fade = false);
 		void Pause(void);
+		bool Is_Paused(void) const {return(IsPaused);}
 		void Resume(void);
 		void Begin_Interruption(ThemeType theme);
 		void End_Interruption(void);

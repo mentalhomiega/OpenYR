@@ -19,6 +19,7 @@
 #include "_map.h"
 #include "_rect.h"
 #include "_surface.h"
+#include "audio/audioengine.h"
 #include "binkmovie.h"
 #include "campmovies.h"
 #include "ccfile.h"
@@ -31,6 +32,7 @@
 #include "movieskip.h"
 #include "session.h"
 #include "strutil.h"
+#include "theme.h"
 #include "vector.h"
 #include "vox.h"
 #include "vqa.h"
@@ -112,6 +114,42 @@ static std::string Movie_File_To_Play(char const * name)
 }
 
 
+// Pauses the music, the sound effects and the unit replies while a full-screen movie plays, as gamemd's Play_Movie
+// (0x5BED40) does through 0x406EA0. Music that somebody else paused, or that is to play behind the movie, is left alone.
+class MovieSoundHold
+{
+	public:
+		explicit MovieSoundHold(bool music) :
+			HoldsMusic(music && !Theme.Is_Paused())
+		{
+			if (HoldsMusic) {
+				Theme.Pause();
+			}
+			for (AudioGroupType const group : GROUPS) {
+				AudioEngine.Events().Pause_Group(group, FADE_MS);
+			}
+		}
+
+		~MovieSoundHold(void)
+		{
+			for (AudioGroupType const group : GROUPS) {
+				AudioEngine.Events().Resume_Group(group, FADE_MS);
+			}
+			if (HoldsMusic) {
+				Theme.Resume();
+			}
+		}
+
+		MovieSoundHold(MovieSoundHold const &) = delete;
+		MovieSoundHold & operator=(MovieSoundHold const &) = delete;
+
+	private:
+		static constexpr AudioGroupType GROUPS[] = {AUDIO_GROUP_SFX, AUDIO_GROUP_UNIT_VOICE};
+		static constexpr int FADE_MS = 100;
+		bool const HoldsMusic;
+};
+
+
 /***********************************************************************************************
  * Play_Movie -- Plays a VQ movie.                                                             *
  *                                                                                             *
@@ -148,6 +186,7 @@ void Play_Movie(char const * name, ThemeType theme, bool clrscrn_after, bool str
 	if (file.empty()) {
 		return;
 	}
+	MovieSoundHold const sound_hold(theme == THEME_NONE);
 	if (Is_Bink_Name(file)) {
 		Keyboard->Clear();
 		Pause_Speech();
