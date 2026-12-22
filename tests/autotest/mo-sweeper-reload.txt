@@ -1,0 +1,15 @@
+; A deployed Sweeper (FASWPR: Ammo=3, InitialAmmo=0, EmptyReload=215, Reload=10) has to load before it fires (Ares). The Sweeper (SWPR) stands
+; six cells from an enemy Rhino and deploys at frame 100.
+; Expected: the first "fire" line of FASWPR comes about 215 frames after it was placed. Before the change it came right after the build-up.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/mo-sweeper-reload.txt -Mods MentalOmega  -Uncapped -Seconds 60 -Filter "AUTOTEST +(fire|where)|Exception"
+30 command CenterBase
+35 reveal
+40 own SWPR 50 50
+45 firelog 1
+90 enemy HTNK 57 50
+100 select SWPR
+101 command DeployObject
+130 where FASWPR
+600 where FASWPR
+610 quit

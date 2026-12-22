@@ -13,7 +13,7 @@ Each object starts with a full pool of shots, unless its type sets [`InitialAmmo
 
 How an empty pool refills depends on the object:
 
-- A structure refills its whole pool as soon as it empties. Hospitals and armories are the exception described below.
+- A structure refills its whole pool as soon as it empties. In Ares rules, which declare [armor types](/systems/armor-types/), it regains one shot at a time as its `Reload` countdown runs out, and the countdown also starts when the structure is placed with less than its whole pool. Hospitals and armories are the exception described below.
 - A vehicle or aircraft docked at a [`UnitReload=yes`](/keys/unitreload/) building regains one shot at a time. A [`ManualReload=yes`](/keys/manualreload/) vehicle can also refill its whole pool for free at a service depot.
 - A vehicle regains one shot at a time as its [`Reload`](/keys/reload/) countdown runs out, and holds the countdown while it moves unless it has [`MobileFire=yes`](/keys/mobilefire/).
 - An infantryman also regains one shot at a time as its `Reload` countdown runs out, moving or not, as under Ares. Yuri's Revenge never reloads infantry.

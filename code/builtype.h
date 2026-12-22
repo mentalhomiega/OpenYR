@@ -1378,6 +1378,7 @@ class BuildingTypeClass : public TechnoTypeClass
 		static void Post_Read_Tile_Fixup(void);
 		bool Can_Always_Undeploy(void) const;
 		bool Is_Mobile_Deployer(void) const;
+		bool Reloads_By_Timer(void) const;
 		virtual bool Is_Immune_To_EMP(void) const override;
 		Dir256 Deploy_Facing(void) const;
 

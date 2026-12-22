@@ -6872,6 +6872,9 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 	**	Reduce ammunition for this object.
 	*/
 	Reduce_Ammunition(Rounds_Per_Shot(weapon));
+	if (RTTI == RTTI_BUILDING && static_cast<BuildingClass const *>(this)->Class->Reloads_By_Timer() && !TClass->IsManualReload && Rounds_Per_Shot(weapon) != 0) {
+		Start_Reloading();
+	}
 
 	/*
 	**	Firing will in all likelihood, require the unit to be redrawn. Flag it to be

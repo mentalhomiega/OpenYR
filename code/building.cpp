@@ -1935,7 +1935,9 @@ void BuildingClass::AI(void)
 	/*
 	**	Building ammo is instantly reloaded.
 	*/
-	if (!Ammo && !Class->IsHospital && !Class->IsArmory) {
+	if (Class->Reloads_By_Timer()) {
+		Reload_Ammunition();
+	} else if (!Ammo && !Class->IsHospital && !Class->IsArmory) {
 		Ammo = Class->MaxAmmo;
 	}
 
@@ -2362,6 +2364,10 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 	**	Normal building unlimbo process.
 	*/
 	if (BASECLASS::Unlimbo(coord, dir)) {
+
+		if (Class->Reloads_By_Timer()) {
+			Start_Reloading();
+		}
 
 		if (Class->IsCloakGenerator) {
 			House->HasCloakGenerator = true;

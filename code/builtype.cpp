@@ -67,6 +67,7 @@
 #include "_theater.h"
 #include "airctype.h"
 #include "animtype.h"
+#include "armortypes.h"
 #include "bsurface.h"
 #include "building.h"
 #include "bullettype.h"
@@ -2872,6 +2873,16 @@ bool BuildingTypeClass::Can_Always_Undeploy(void) const
 bool BuildingTypeClass::Is_Mobile_Deployer(void) const
 {
 	return(IsSensorArray || IsTickTank || IsICBMLauncher || IsArtillary || IsMobileStealth || IsJuggernaut || IsCoreDefender || IsLimpetMine);
+}
+
+
+/// <summary>
+/// Does this structure regain its ammunition by Reload and EmptyReload, as a vehicle does? In Ares rules every structure
+/// does but a hospital or an armory, whose ammunition counts visits. Otherwise an empty structure is full again at once.
+/// </summary>
+bool BuildingTypeClass::Reloads_By_Timer(void) const
+{
+	return(Are_Ares_Rules() && !IsHospital && !IsArmory);
 }
 
 
