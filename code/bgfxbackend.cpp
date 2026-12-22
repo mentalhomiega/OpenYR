@@ -18,9 +18,11 @@
 #include "gpumap.h"
 
 #include "hdrcolour.h"
+#include "rendererorder.h"
 #include "renderthread.h"
 #include "rgb565.h"
 #include "tilediff.h"
+#include "winehost.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -1518,6 +1520,19 @@ bool Backend_Init(NativeWindow const & window, int drawablewidth, int drawablehe
 {
 	if (_Initialized) {
 		return(true);
+	}
+
+	if (Running_On_Wine()) {
+		for (BackendRenderer const api : Wine_Renderer_Order(renderer)) {
+			// Only Direct3D 11 is run on a thread of its own, as in Video_Init.
+			bool const threaded = renderthread && api == BACKEND_RENDERER_D3D11;
+			if (Init_Renderer(window, drawablewidth, drawableheight, api, vsync, hdr && api == BACKEND_RENDERER_D3D11, threaded, fastestgpu, false)) {
+				_Started = { window, Running_Renderer(), _HdrActive, threaded, fastestgpu };
+				return(true);
+			}
+			DebugString("Video: graphics API %d did not start on %s\n", (int)api, Wine_Description());
+		}
+		return(false);
 	}
 
 	if (!Init_Renderer(window, drawablewidth, drawableheight, renderer, vsync, hdr, renderthread, fastestgpu, true)) {

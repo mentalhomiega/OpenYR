@@ -242,6 +242,8 @@ Each of these is not copyable. Declare it as a local and let the scope end.
 
 | Helper | Header | Use |
 |---|---|---|
+| `Running_On_Wine()`, `Wine_Description()` | `winehost.h` | Whether the game runs on Wine or Proton, and the text for a log, such as `Wine 9.0 on Linux`. Prefer code that works on both; ask only when none does. |
+| `Wine_Renderer_Order(wanted)` | `rendererorder.h` | The graphics APIs to try there, in order. Direct3D 12 and Vulkan are in it only when the player asks for them. |
 | `DebugString(format, ...)` | `dbgprint.h` | printf-style line in the debug log, the debugger and the console. A message that starts a line is time-stamped. |
 | `DebugStringNoPrefix(format, ...)` | `dbgprint.h` | The same without the stamp, for continuing a line. |
 | `Debug_Log_Block(text, wait_ms)` | `dbgprint.h` | Writes whole lines under one lock and flushes. Windows only; returns false when the lock stays busy. |
