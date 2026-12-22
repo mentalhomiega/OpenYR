@@ -1379,6 +1379,8 @@ class BuildingTypeClass : public TechnoTypeClass
 		bool Can_Always_Undeploy(void) const;
 		bool Is_Mobile_Deployer(void) const;
 		bool Reloads_By_Timer(void) const;
+		bool Is_East_West_Gate(void) const;
+		bool Is_North_South_Gate(void) const;
 		virtual bool Is_Immune_To_EMP(void) const override;
 		Dir256 Deploy_Facing(void) const;
 

@@ -2264,7 +2264,8 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 					owner = Houses[cellptr->Owner];
 				}
 				if (owner == House) {
-					if (cellptr->Overlay == OVERLAY_BRICK_WALL || cellptr->Overlay == OVERLAY_SANDBAG_WALL || cellptr->Overlay == OVERLAY_NOD_WALL) {
+					bool const any_wall = Are_Ares_Rules() && cellptr->Overlay != OVERLAY_NONE && OverlayTypes[cellptr->Overlay]->IsWall;
+					if (any_wall || cellptr->Overlay == OVERLAY_BRICK_WALL || cellptr->Overlay == OVERLAY_SANDBAG_WALL || cellptr->Overlay == OVERLAY_NOD_WALL) {
 						House->Sell_Wall(cellptr->CellID);
 					}
 				}
@@ -2481,13 +2482,13 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 			Map[cell + Cell(0, -1)].Wall_Update();
 		}
 
-		if (Class == Rule->GDIGateOne || Class == Rule->NodGateOne) {
+		if (Class->Is_East_West_Gate()) {
 			Cell cell = Map[coord].Fetch_CellID();
 			Map[cell + Cell(-1, 0)].Wall_Update();
 			Map[cell + Cell(3, 0)].Wall_Update();
 		}
 
-		if (Class == Rule->GDIGateTwo || Class == Rule->NodGateTwo) {
+		if (Class->Is_North_South_Gate()) {
 			Cell cell = Map[coord].Fetch_CellID();
 			Map[cell + Cell(0, -1)].Wall_Update();
 			Map[cell + Cell(0, 3)].Wall_Update();
@@ -4229,12 +4230,12 @@ bool BuildingClass::Limbo(void)
 			/*
 			 * Gates update the wall segments that they were connected to.
 			 */
-			if (Class == Rule->GDIGateOne || Class == Rule->NodGateOne) {
+			if (Class->Is_East_West_Gate()) {
 				Map[Cell(cell - Cell(1, 0))].Wall_Update(false);
 				Map[Cell(cell + Cell(3, 0))].Wall_Update(false);
 			}
 
-			if (Class == Rule->GDIGateTwo || Class == Rule->NodGateTwo) {
+			if (Class->Is_North_South_Gate()) {
 				Map[Cell(cell - Cell(0, 1))].Wall_Update(false);
 				Map[Cell(cell + Cell(0, 3))].Wall_Update(false);
 			}

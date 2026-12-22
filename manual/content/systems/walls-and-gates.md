@@ -62,7 +62,7 @@ DamageLevels=3   ; overlay: the number of damage stages a segment passes through
 
 A wall cell's damage stage counts the hits that have landed on it, starting at zero. The stage selects the segment's artwork, and the segment is removed when its stage reaches [`DamageLevels`](/keys/damagelevels/).
 
-The connection, replacement and gate rules on this page apply only to three fixed positions in `[OverlayTypes]`: the sandbag wall at position 0, the brick wall at 2 and the Nod wall at 26. Stock rules put `GASAND`, `GAWALL` and `NAWALL` there. [Damage stages with no artwork](#damage-stages-with-no-artwork) adds three more fixed positions. An overlay registered at another position does not get these rules, whatever its section says.
+The connection, replacement and gate rules on this page apply only to three fixed positions in `[OverlayTypes]`: the sandbag wall at position 0, the brick wall at 2 and the Nod wall at 26. Stock rules put `GASAND`, `GAWALL` and `NAWALL` there. [Damage stages with no artwork](#damage-stages-with-no-artwork) adds three more fixed positions. An overlay registered at another position does not get these rules, whatever its section says. In Ares rules, which declare [armor types](/systems/armor-types/), the gate rules apply to every `Wall=yes` overlay and every [`Gate=yes`](/keys/gate/) structure: any gate can be placed over any wall of its house, and joins the walls at its two ends.
 
 Gates and wall towers are BuildingTypes without `Wall=yes` or `ToOverlay=`, so they stay on the map as structures.
 
@@ -142,7 +142,7 @@ A neighbor continues the wall when it holds the same overlay type. Any wall over
 
 For example, a `GDIGateOne` gate directly east of a brick wall cell connects to it, so an east-west run passes through the gate. A brick wall cell directly north of the same gate does not connect to it.
 
-No flag on the type controls this. A structure joins a wall run only when one of these `[General]` keys names it, and the key decides the axis. A [`Gate=yes`](/keys/gate/) type that no key names still opens and closes, but the wall runs on either side end at it.
+No flag on the type controls this. A structure joins a wall run only when one of these `[General]` keys names it, and the key decides the axis. A [`Gate=yes`](/keys/gate/) type that no key names still opens and closes, but the wall runs on either side end at it. In Ares rules such a gate joins every kind of wall east and west when its foundation is wider than high, and north and south when it is higher than wide.
 
 ### Damage stages with no artwork
 
@@ -227,11 +227,11 @@ A gate is a structure that stands in a wall line and opens for allied units. [`G
 
 A gate named by `GDIGateOne` or `GDIGateTwo` can be placed over brick and sandbag wall cells that the placing house owns, whatever their damage. A gate named by `NodGateOne` or `NodGateTwo` can be placed over the placing house's Nod wall cells.
 
-When a `Gate=yes` structure is placed, the brick, sandbag and Nod walls that its house owns in its footprint are removed first. The removal works like selling, so it needs a house a human is playing and a sellable wall. Otherwise the gate stands over the surviving segments, as a computer's gate always does. A laser fence of the same house that crosses the footprint is taken down.
+When a `Gate=yes` structure is placed, the brick, sandbag and Nod walls that its house owns in its footprint, or any walls it owns there in Ares rules, are removed first. The removal works like selling, so it needs a house a human is playing and a sellable wall. Otherwise the gate stands over the surviving segments, as a computer's gate always does. A laser fence of the same house that crosses the footprint is taken down.
 
 A `Gate=yes` type uses the laser fence post's cell test, which differs from the ordinary building test in one respect. A cell holding a [`LaserFence=yes`](/keys/laserfence/) section of the placing house is accepted. Any other object still refuses the cell, including a vehicle, infantry, a terrain object or another structure. As in the ordinary test, no infantry may stand in the cell or be heading for it, and no vehicle may be passing through it or have it reserved.
 
-When a gate named by one of the four gate keys is placed or taken off the map, the cells at the two ends of its run rebuild their connection frames. These are the cell just before the gate's origin cell and the cell three cells after it, along the gate's axis. The offsets assume a gate three cells long. A gate of any other length rebuilds the wrong cells, and the wall ends beside it do not update until another change nearby rebuilds them.
+When a gate named by one of the four gate keys, or any gate in Ares rules, is placed or taken off the map, the cells at the two ends of its run rebuild their connection frames. These are the cell just before the gate's origin cell and the cell three cells after it, along the gate's axis. The offsets assume a gate three cells long. A gate of any other length rebuilds the wrong cells, and the wall ends beside it do not update until another change nearby rebuilds them.
 
 ### Opening
 

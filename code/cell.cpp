@@ -855,6 +855,11 @@ bool CellClass::Is_Clear_To_Build(SpeedType loco, BuildingTypeClass * what, Hous
 			}
 		}
 
+		// Ares places a gate into any wall of its owner.
+		if (what != NULL && what->IsGate && OverlayTypes[Overlay]->IsWall && owner == who && Are_Ares_Rules()) {
+			return(true);
+		}
+
 		if (what != NULL && what->IsLaserFence) {
 			if (Overlay == OVERLAY_VEINS || Tiberium_Type_Here() != TIBERIUM_NONE) {
 				if (Is_Bridge_Here() || WasUnderBridge || Ramp != RAMP_NONE) {
@@ -2820,6 +2825,15 @@ bool CellClass::Has_Wall_Or_Gate(OverlayType type, FacingType facing) const
 				}
 			}
 			obj = (BuildingClass *)obj->Next;
+		}
+	}
+
+	// In Ares rules every gate continues every wall along its longer side.
+	if (Are_Ares_Rules() && OverlayTypes[type]->IsWall) {
+		BuildingClass const * gate = Cell_Building();
+		if (gate != NULL && gate->Class->IsGate && gate->Strength > 0) {
+			return((gate->Class->Is_East_West_Gate() && (facing == FACING_E || facing == FACING_W))
+				|| (gate->Class->Is_North_South_Gate() && (facing == FACING_N || facing == FACING_S)));
 		}
 	}
 

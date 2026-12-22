@@ -2887,6 +2887,24 @@ bool BuildingTypeClass::Reloads_By_Timer(void) const
 
 
 /// <summary>
+/// Is this a gate that walls join at its east and west ends? The GateOne types are, and in Ares rules every wide gate.
+/// </summary>
+bool BuildingTypeClass::Is_East_West_Gate(void) const
+{
+	return(this == Rule->GDIGateOne || this == Rule->NodGateOne || (IsGate && Width() > Height() && Are_Ares_Rules()));
+}
+
+
+/// <summary>
+/// Is this a gate that walls join at its north and south ends? The GateTwo types are, and in Ares rules every tall gate.
+/// </summary>
+bool BuildingTypeClass::Is_North_South_Gate(void) const
+{
+	return(this == Rule->GDIGateTwo || this == Rule->NodGateTwo || (IsGate && Height() > Width() && Are_Ares_Rules()));
+}
+
+
+/// <summary>
 /// Does an EM pulse leave this type alone? Unset, a structure follows IsCoreDefender.
 /// </summary>
 bool BuildingTypeClass::Is_Immune_To_EMP(void) const

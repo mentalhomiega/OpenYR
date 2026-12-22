@@ -1,0 +1,27 @@
+; The Epsilon gate (YAGATE_A, 3x1) goes into the Epsilon Citadel Wall (GAFWLL), and the wall joins it (Ares
+; hardcodedwallgateinteractions). Five wall cells stand in a row from 58,50 to 62,50; the gate is placed over the middle three.
+; Expected: "placeat YAGATE_A at 59,50: queued", a where line for the gate, no wall left on 59,50, and the radarcell lines of 58,50 and 62,50 give the wall
+; with overlay data 2 and 8, joined east and joined west. Before the change the answer was "not legal".
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/mo-gate-in-citadel-wall.txt -Mods MentalOmega  -Uncapped -Seconds 60 -Filter "AUTOTEST +(place|produce|where|radarcell|own|cell|gate)|Exception"
+30 command CenterBase
+35 reveal
+36 credits 10000
+40 own YACNST 54 40
+41 own YAPOWR 58 46
+42 own YAPOWR 62 46
+43 own YABRCK 60 40
+50 own GAFWLL 58 50
+51 own GAFWLL 59 50
+52 own GAFWLL 60 50
+53 own GAFWLL 61 50
+54 own GAFWLL 62 50
+80 radarcell 58 50
+81 radarcell 60 50
+150 produce YAGATE_A
+1200 placeat YAGATE_A 59 50
+1260 where YAGATE_A
+1261 radarcell 58 50
+1262 radarcell 59 50
+1263 radarcell 62 50
+1300 quit
