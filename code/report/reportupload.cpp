@@ -271,7 +271,7 @@ bool Report_Wanted_File(std::string const & name)
 	}
 	std::string const lower = Lower(name);
 	std::string const extension = fs::path(lower).extension().string();
-	return(lower == "minidump.dmp" || extension == ".txt" || extension == ".log");
+	return(lower == "minidump.dmp" || extension == ".txt" || extension == ".log" || extension == ".rep");
 }
 
 

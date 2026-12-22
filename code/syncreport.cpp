@@ -60,6 +60,7 @@
 #include "queue.h"
 #include "report/reportsend.h"
 #include "saveload.h"
+#include "replay.h"
 #include "scenario.h"
 #include "scheme.h"
 #include "script.h"
@@ -237,6 +238,12 @@ bool Report_Out_Of_Sync(EventClass const * events, int count, unsigned const * c
 	LastReportFrame = Frame;
 	ReportsThisSession++;
 	Print_CRCs(events, count, crc_ring, ring_size);
+
+	unsigned int houses = 0;
+	for (int index = 0; index < count; index++) {
+		houses |= 1u << (events[index].ID & 31);
+	}
+	Replay_Note_Out_Of_Sync(houses);
 	return(true);
 }
 

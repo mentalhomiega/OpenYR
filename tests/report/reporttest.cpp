@@ -197,6 +197,7 @@ void Test_Wanted(void)
 	Check(Report_Wanted_File("except.txt") && Report_Wanted_File("debug-tail.log") && Report_Wanted_File("DEBUG.LOG"),
 		"text and log files go in a report");
 	Check(Report_Wanted_File("SYNC_H0_01-02-03_F1.LOG"), "an out-of-sync SYNC file goes in a report");
+	Check(Report_Wanted_File("XMP29U2-20261222-101010.rep"), "the replay of a match goes in a report");
 	Check(!Report_Wanted_File(REPORT_DECIDED_MARKER) && !Report_Wanted_File("readme.md") && !Report_Wanted_File("image.png"),
 		"the answered marker and other files stay out");
 }

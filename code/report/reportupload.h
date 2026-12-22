@@ -110,8 +110,8 @@ std::vector<std::filesystem::path> Report_Undecided_Folders(std::filesystem::pat
 // Marks a folder as answered for, noting whether the report was queued.
 bool Report_Mark_Decided(std::filesystem::path const & folder, bool queued);
 
-// Whether a file of a crash or hang folder goes in a report. Only the minidump and the
-// .txt and .log files do: a full memory dump and every other file stay out.
+// Whether a file goes in a report. Only the minidump, the .txt and .log files and a match's
+// replay do: a full memory dump and every other file stay out.
 bool Report_Wanted_File(std::string const & name);
 
 // Fills the name, path and size of a report file from its path. Returns false, and leaves

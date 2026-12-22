@@ -21,6 +21,7 @@
 #include "language/language.h"
 #include "msgbox.h"
 #include "opents_build.h"
+#include "replay.h"
 #include "report/reportupload.h"
 #include "wallclock.h"
 
@@ -407,6 +408,9 @@ void Report_Save_For_Player(void)
 	for (fs::path const & path : RunDesyncPaths) {
 		Report_Add_File(files, path);
 	}
+	if (!RunDesyncPaths.empty()) {
+		Report_Add_File(files, fs::path(Replay_Last_Recording()));
+	}
 	std::error_code error;
 	for (fs::directory_iterator it(Exceptions_Folder(), error), end; !error && it != end; it.increment(error)) {
 		std::error_code time_error;
@@ -442,6 +446,8 @@ void Report_After_Match(void)
 				files.push_back(file);
 			}
 		}
+		// Last, so that it is the one left out when the report is too large.
+		Report_Add_File(files, fs::path(Replay_Last_Recording()));
 		std::string const session_key = Report_Desync_Session_Key(Report_Read_Session_Head(PendingDesyncPath));
 		Offer_Report(settings, ReportKind::Desync, files, session_key);
 		PendingDesyncPath.clear();
