@@ -517,6 +517,7 @@ void Main_Game(int argc, char * argv[])
 #endif
 		Stop_Ingame_Movie();
 		IonStormClass::Stop_Audio();
+		Stop_All_Sound_Effects();
 
 		if (ToolTips != NULL) {
 			ToolTips->Activate(false);

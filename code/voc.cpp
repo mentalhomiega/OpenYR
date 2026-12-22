@@ -685,7 +685,7 @@ void Sound_Effect_AI(void)
 }
 
 
-void Stop_All_Sound_Effects(void)
+void Stop_All_Sound_Effects(int fadems)
 {
 	for (int i = 0; i < POSITIONAL_MAX; i++) {
 		_positional[i].Handle.Clear();
@@ -695,8 +695,8 @@ void Stop_All_Sound_Effects(void)
 	}
 	AmbientSounds.Clear();
 	if (AudioEngine.Is_Available()) {
-		AudioEngine.Events().Stop_Group(AUDIO_GROUP_SFX, 0);
-		AudioEngine.Events().Stop_Group(AUDIO_GROUP_UNIT_VOICE, 0);
+		AudioEngine.Events().Stop_Group(AUDIO_GROUP_SFX, fadems);
+		AudioEngine.Events().Stop_Group(AUDIO_GROUP_UNIT_VOICE, fadems);
 	}
 }
 

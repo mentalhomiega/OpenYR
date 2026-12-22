@@ -1456,6 +1456,30 @@ void Clear_Scenario(void)
 }
 
 
+// The world stops at the end of a mission, so no object is left to end its own looping sound.
+static void Fade_Out_Sound_Effects(void)
+{
+	int const FADE_MS = 250;
+	Stop_All_Sound_Effects(FADE_MS);
+}
+
+
+/// <summary>
+/// Silences a mission that was won or lost before its movie and its score, as gamemd's Do_Win (0x685670) and Do_Lose
+/// (0x685DC0) do: the sound effects fade, and the announcer has five seconds to end her line.
+/// </summary>
+static void End_Mission_Sound(void)
+{
+	Fade_Out_Sound_Effects();
+
+	int const timeout = TickCount + TIMER_SECOND * 5;
+	while (Is_Speaking() && timeout > TickCount) {
+		Call_Back();
+	}
+	Stop_Speaking();
+}
+
+
 /***********************************************************************************************
  * Do_Win -- Display winning congratulations.                                                  *
  *                                                                                             *
@@ -1492,6 +1516,7 @@ void Do_Win(void)
 	Hide_Mouse();
 	IonStormClass::Stop_Audio();
 	Theme.Queue_Song(THEME_QUIET);
+	End_Mission_Sound();
 
 	/*
 	**	If this is a multiplayer game, clear the game's name so we won't respond
@@ -1680,16 +1705,7 @@ void Do_Lose(void)
 		Session.GameName[0] = 0;
 	}
 
-	/*
-	**	Announce win to player.
-	*/
-	int timeout = TickCount + (TIMER_SECOND * 5);
-
-	while (Is_Speaking() && (timeout > TickCount)) {
-		Call_Back();
-	}
-
-	Stop_Speaking();
+	End_Mission_Sound();
 
 	/*
 	**	Stop here if this is a multiplayer game.
@@ -1755,6 +1771,7 @@ void Do_Cinematic_End(void)
 
 	Map.Set_Default_Mouse(MOUSE_NORMAL);
 	IonStormClass::Stop_Audio();
+	Fade_Out_Sound_Effects();
 	Stop_Speaking();
 	Theme.Queue_Song(THEME_QUIET);
 
@@ -1835,6 +1852,7 @@ void Do_Abort(void)
 	IonStormClass::Stop_Audio();
 	Theme.Queue_Song(THEME_QUIET);
 
+	Fade_Out_Sound_Effects();
 	Stop_Speaking();
 	Speak(VOX_CONTROL_EXIT);
 

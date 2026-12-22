@@ -114,7 +114,7 @@ void Sound_Effect_AI(void);
 enum { SOUND_COUNT_TICKS = 1800 };
 void Log_Sound_Counts(void);
 
-void Stop_All_Sound_Effects(void);
+void Stop_All_Sound_Effects(int fadems = 0);
 
 // Gives the engine the sound mix and the speech duck in force: the sound INI's [General] SoundMix= and
 // DuckEffects= when it sets them, otherwise the player's SoundMix and DuckEffects options.

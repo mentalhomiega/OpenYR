@@ -44,7 +44,7 @@ Without EVAMD.INI, mission accomplished and mission failed are `STANDARD` lines 
 
 Stopping speech empties the queue and cuts the line that is speaking. It happens when:
 
-- a mission is lost, once every waiting line has played or about five seconds pass;
+- a mission is won or lost, once every waiting line has played or about five seconds pass;
 - a scenario or saved game loads, because the game switches voices.
 
 While the chronoshift screen effect runs, and while a radar movie's incoming-transmission call speaks, every new line is dropped. While a movie plays, and while the game window does not have the focus, the line speaking is paused and no line starts; requested lines still wait.
