@@ -903,6 +903,9 @@ void Replay_Note_Game_Over(bool won)
 	if (IsRecording && !PlayerPtr->IsObserver) {
 		MatchResult = won ? ReplayFile::ResultType::WON : ReplayFile::ResultType::LOST;
 	}
+
+	// No frame runs after this, and the score screen can stay up for long.
+	Finish_Recording();
 }
 
 

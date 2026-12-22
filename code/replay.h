@@ -87,7 +87,7 @@ void Replay_Note_Out_Of_Sync(unsigned int houses);
 // The file of the last recording once it is closed, or an empty string.
 std::string Replay_Last_Recording(void);
 
-// Called when the match is decided for the player: won, or lost. A recording keeps the result.
+// Called when the match is over for the player: won, or lost. A recording keeps the result and ends.
 void Replay_Note_Game_Over(bool won);
 
 // Forgets the replay that was asked for, so that the next game started from the menus is an ordinary one.
