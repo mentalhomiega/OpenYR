@@ -153,6 +153,9 @@ std::uint64_t Video_Frame_Upload_Count(void);
 // How many times the renderer has been restarted after a lost graphics device since the game started.
 unsigned int Video_Device_Restarts(void);
 
+// Brings HDR output back once the window's display has it again, after a restart that found no HDR display.
+void Video_Look_For_Hdr_Display(void);
+
 // For the devicelost autotest step: the next present reports a lost device, and the next refusals restarts fail.
 void Video_Simulate_Device_Loss(int refusals);
 // Logs `AUTOTEST devicestate lost <0|1> restarts <n> renderer <name>`.

@@ -1009,6 +1009,20 @@ std::uint64_t Video_Frame_Upload_Count(void)
 }
 
 
+void Video_Look_For_Hdr_Display(void)
+{
+	if (!Backend_Waits_For_Hdr()) {
+		return;
+	}
+	HDR_Query_Window_Display(Main_Window_Native().Handle);
+	Video_Apply_Colour_Settings();
+	if (HDR_Current_Display().HDREnabled) {
+		Backend_Ask_For_Restart("the HDR display is back");
+		_Dirty.Invalidate_Frame();
+	}
+}
+
+
 unsigned int Video_Device_Restarts(void)
 {
 	return(_DeviceRestarts);

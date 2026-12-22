@@ -38,6 +38,11 @@ bool Backend_Is_Running(void);
 
 // True from the moment the renderer reports a lost graphics device until Backend_Restart succeeds.
 bool Backend_Device_Lost(void);
+
+// Whether the renderer was started with an HDR back buffer and came back from a lost device with an SDR one, since Windows
+// listed no HDR display then; and a restart for a reason of the game's own, made as after a lost device.
+bool Backend_Waits_For_Hdr(void);
+void Backend_Ask_For_Restart(char const * reason);
 // The renderer's description of the last lost device.
 char const * Backend_Lost_Reason(void);
 // Releases what the renderer holds and shuts it down after a lost device. Every other holder of renderer

@@ -81,6 +81,7 @@ static void Set_Game_Focus(bool focused)
 	} else {
 		Focus_Restore();
 		Main_Window_Flash(false);
+		Video_Look_For_Hdr_Display();
 		DebugString("Focus gained\n");
 	}
 }
@@ -195,6 +196,7 @@ static bool Handle_Event(WindowEvent const & event)
 
 		case WINDOW_EVENT_DISPLAY_CHANGED:
 			Video_Set_Refresh_Rate(Main_Window_Refresh_Rate());
+			Video_Look_For_Hdr_Display();
 			break;
 
 		case WINDOW_EVENT_FOCUS_GAINED:

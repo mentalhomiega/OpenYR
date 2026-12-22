@@ -1549,6 +1549,19 @@ bool Backend_Device_Lost(void)
 }
 
 
+bool Backend_Waits_For_Hdr(void)
+{
+	return(_Initialized && _Started.Hdr && !_HdrActive);
+}
+
+
+void Backend_Ask_For_Restart(char const * reason)
+{
+	std::snprintf(_LostReason, sizeof(_LostReason), "%s", reason);
+	_DeviceLost.store(true);
+}
+
+
 char const * Backend_Lost_Reason(void)
 {
 	return(_LostReason);

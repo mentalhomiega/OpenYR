@@ -56,6 +56,9 @@ fails, it is tried again after 250 ms, then after waits that double up to 4 seco
 device is down waits one present interval, at least 10 ms, so a menu loop that presents does not keep a core busy. In a match with other players no present waits, because they would wait for this
 machine. The restart line in the log counts the waits.
 
+When Windows lists no HDR display at the restart, HDR output comes back as SDR. The game looks for the display again when the
+window gets the focus or moves to another display, and restarts the renderer once more when it finds Windows HDR on.
+
 A capture that a test asked for and that the lost device had not delivered is dropped; its step fails on its own
 timeout. A frame size or window size change made while the device is down is used by the restart.
 
