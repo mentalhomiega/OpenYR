@@ -591,8 +591,8 @@ bool DecodePubGameopt(char * options, char * name)
 		}
 	}
 
+	// The game frame is left alone: until the match starts it is the clock of the battle behind the menus.
 	Scen->Scenario = -1;
-	Frame = 0;
 	Session.CommProtocol = DEFAULT_COMM_PROTOCOL;
 
 	if (old_official != Session.ScenarioIsOfficial || old_scenario_file_length != Session.ScenarioFileLength) {
