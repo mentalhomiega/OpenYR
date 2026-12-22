@@ -68,6 +68,7 @@
 
 #include "playerdisplay.h"
 #include "radar.h"
+#include "radarnames.h"
 #include "viewzoom.h"
 
 #include "_convert.h"
@@ -117,6 +118,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <vector>
 
 
 RadarClass::RTacticalClass RadarClass::RadarButton;
@@ -1284,17 +1286,32 @@ void RadarClass::Draw_Names(void)
 
 	y = RadY + RadOffY+(2);
 
-	Fancy_Text_Print(TXT_NAME_COLON, *SidebarSurface, SidebarSurface->Get_Rect(), Point2D(RadX + RadOffX, y), Fetch_Scheme_By_Name(DEFAULT_GADGET_SCHEME), TBLACK, TextPrintType(TPF_EFNT | TPF_NOSHADOW));
-	Fancy_Text_Print(TXT_KILLS_COLON, *SidebarSurface, SidebarSurface->Get_Rect(), Point2D(RadX + RadOffX + RadIWidth - 2, y), Fetch_Scheme_By_Name(DEFAULT_GADGET_SCHEME), TBLACK, TextPrintType(TPF_RIGHT | TPF_EFNT | TPF_NOSHADOW));
-	y += 6+1;
-
-	SidebarSurface->Draw_Line(Point2D(RadX + RadOffX, y), Point2D(RadX + RadOffX + RadIWidth - 1, y), SidebarDrawer->Convert_Pixel(LTGREY));
-	y += 2*2/*RESFACTOR*/;
-
+	std::vector<HouseClass *> players;
 	for (house = HOUSE_FIRST; house < Houses.Count(); house++) {
 		ptr = Houses[house];
+		if (ptr && ptr->Class->IsMultiplay && !ptr->IsObserver) {
+			players.push_back(ptr);
+		}
+	}
 
-		if (!ptr || !ptr->Class->IsMultiplay || ptr->IsObserver) continue;
+	int const header_height = 6 + 1 + 2*2/*RESFACTOR*/;
+	int const row_height = 8 + 1;
+	RadarNameLayoutType const layout = Radar_Name_Layout((int)players.size(), RadY + RadOffY + RadIHeight - y, header_height, row_height);
+	int const column_width = RadIWidth / layout.Columns;
+
+	if (layout.Header) {
+		Fancy_Text_Print(TXT_NAME_COLON, *SidebarSurface, SidebarSurface->Get_Rect(), Point2D(RadX + RadOffX, y), Fetch_Scheme_By_Name(DEFAULT_GADGET_SCHEME), TBLACK, TextPrintType(TPF_EFNT | TPF_NOSHADOW));
+		Fancy_Text_Print(TXT_KILLS_COLON, *SidebarSurface, SidebarSurface->Get_Rect(), Point2D(RadX + RadOffX + RadIWidth - 2, y), Fetch_Scheme_By_Name(DEFAULT_GADGET_SCHEME), TBLACK, TextPrintType(TPF_RIGHT | TPF_EFNT | TPF_NOSHADOW));
+		SidebarSurface->Draw_Line(Point2D(RadX + RadOffX, y + 6+1), Point2D(RadX + RadOffX + RadIWidth - 1, y + 6+1), SidebarDrawer->Convert_Pixel(LTGREY));
+		y += header_height;
+	}
+
+	int const top = y;
+	int const kills_width = Font_From_TPF(TextPrintType(TPF_EFNT | TPF_NOSHADOW))->String_Pixel_Width("000");
+	for (int place = 0; place < (int)players.size(); place++) {
+		ptr = players[place];
+		int const x = RadX + RadOffX + (place / layout.Rows) * column_width;
+		y = top + (place % layout.Rows) * row_height;
 
 		/*
 		**	Decode this house's color
@@ -1326,7 +1343,12 @@ void RadarClass::Draw_Names(void)
 			txt[18] = '.';
 			txt[19] = '\0';
 		}
-		Fancy_Text_Print(txt, *SidebarSurface, SidebarSurface->Get_Rect(), Point2D(RadX + RadOffX, y), color, TBLACK, style);
+		// Beside other columns a long name is cut at the kills of its own column.
+		Rect name_area = SidebarSurface->Get_Rect();
+		if (layout.Columns > 1) {
+			name_area.Width = x + column_width - 2 - kills_width;
+		}
+		Fancy_Text_Print(txt, *SidebarSurface, name_area, Point2D(x, y), color, TBLACK, style);
 
 		kills = 0;
 		for (h = HOUSE_FIRST; h < ARRAY_SIZE(ptr->UnitsKilled); h++) {
@@ -1334,10 +1356,7 @@ void RadarClass::Draw_Names(void)
 			kills += ptr->BuildingsKilled[h];
 		}
 		sprintf(txt, "%2d", kills);
-		Fancy_Text_Print(txt, *SidebarSurface, SidebarSurface->Get_Rect(), Point2D(RadX + RadOffX + RadIWidth - 2, y), color, TBLACK, TextPrintType(style | TPF_RIGHT));
-
-		y += 8+1;
-
+		Fancy_Text_Print(txt, *SidebarSurface, SidebarSurface->Get_Rect(), Point2D(x + column_width - 2, y), color, TBLACK, TextPrintType(style | TPF_RIGHT));
 	}
 }
 
