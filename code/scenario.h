@@ -673,6 +673,9 @@ void Pick_Secret_Lab_Items(void);
 void Post_Load_Game(void);
 bool End_Game(void);
 bool Read_Scenario(char const * root);
+
+// Fills the database from the running scenario's map: the copy the scenario holds, or else the file.
+bool Load_Running_Scenario_File(CCINIClass & ini);
 bool Start_Scenario(char const * name, bool briefing, CampaignType campaign);
 HousesType Select_House(void);
 void Clear_Scenario(void);

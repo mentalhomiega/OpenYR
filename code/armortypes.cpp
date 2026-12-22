@@ -17,8 +17,10 @@
 #include "numparse.h"
 
 #include <cctype>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -106,6 +108,36 @@ void Read_Armor_Types(CCINIClass const & ini)
 			DebugString("[ArmorTypes] %s=%s names no armor type declared before it; it starts at 100%%.\n", name, value);
 		}
 		Declared.push_back(declared);
+	}
+}
+
+
+std::string Armor_Types_To_Text(void)
+{
+	std::string text;
+	for (DeclaredArmorType const & declared : Declared) {
+		char numbers[64];
+		std::snprintf(numbers, sizeof(numbers), "%d %.17g ", (int)declared.Base, declared.Fraction);
+		text += numbers + declared.Name + "\n";
+	}
+	return(text);
+}
+
+
+void Armor_Types_From_Text(std::string const & text)
+{
+	Clear_Armor_Types();
+	std::istringstream lines(text);
+	std::string line;
+	while (std::getline(lines, line)) {
+		int base = -1;
+		double fraction = 1.0;
+		int name = 0;
+		if (std::sscanf(line.c_str(), "%d %lf %n", &base, &fraction, &name) != 2 || name <= 0) {
+			DebugString("The saved armor type \"%s\" does not parse; it counts as 100%%.\n", line.c_str());
+			name = 0;
+		}
+		Declared.push_back({line.substr(name), ArmorType(base), fraction});
 	}
 }
 

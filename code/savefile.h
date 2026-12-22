@@ -15,6 +15,8 @@
 #include <windows.h>
 
 #include <cstdint>
+#include <optional>
+#include <string>
 #include <vector>
 
 // The file a saved game is kept in: a fixed header, a table of listing fields, and one
@@ -44,6 +46,7 @@ class SaveFileClass
 		void Set_Int(int id, int value);
 		void Set_Time(int id, FILETIME const & time);
 		bool Get_String(int id, char * text, int size) const;
+		std::optional<std::string> Get_String(int id) const;
 		bool Get_Int(int id, int * value) const;
 		bool Get_Time(int id, FILETIME * time) const;
 		void Clear_Fields(void);

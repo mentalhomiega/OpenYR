@@ -641,6 +641,25 @@ static bool Put_All(SaveStreamClass & stream, int save_net)
 }
 
 
+// Puts back the declared armor types the saved objects number. A save from before saves recorded them gets those of the
+// rules and of the map, in the order the start of the scenario read them.
+static void Restore_Armor_Types(SaveVersionInfo const & info)
+{
+	if (info.Get_Armor_Types().has_value()) {
+		Armor_Types_From_Text(*info.Get_Armor_Types());
+		return;
+	}
+	Clear_Armor_Types();
+	if (RuleINI != NULL) {
+		Read_Armor_Types(*RuleINI);
+	}
+	CCINIClass map;
+	if (Load_Running_Scenario_File(map)) {
+		Read_Armor_Types(map);
+	}
+}
+
+
 /// <summary>
 /// Restores all of the save game data from the stream.
 /// This routine is the counterpart of Put_All. It tears down the current scenario, puts
@@ -649,12 +668,13 @@ static bool Put_All(SaveStreamClass & stream, int save_net)
 /// order they were written out.
 /// </summary>
 /// <returns>bool; Was the game state restored?</returns>
-static bool Get_All(SaveStreamClass & stream, bool save_net)
+static bool Get_All(SaveStreamClass & stream, SaveVersionInfo const & info)
 {
 	Clear_Scenario();
 	Referrers_Are_Loading();
 	Scen->Load(stream);
 	Use_Campaign_Files_Of(Scen->Campaign);
+	Restore_Armor_Types(info);
 
 	// Building the objects for the load draws from the generator and takes identifiers from
 	// the scenario's counter, so both are put back as the save holds them once every object is
@@ -969,6 +989,7 @@ bool Save_Game(const char *file_name, char const * descr)
 	info.Set_Game_Type(Session.Type);
 	info.Set_Mods(Active_Mod_List().c_str());
 	info.Set_Revision(SaveVersionInfo::REVISION);
+	info.Set_Armor_Types(Armor_Types_To_Text());
 
 	FILETIME FileTime;
 	GetSystemTimeAsFileTime(&FileTime);
@@ -1231,18 +1252,13 @@ bool Load_Game(const char *file_name)
 	// From here the running game is gone, so a failure leaves nothing to go back to.
 	LoadLeftGameUnplayable = true;
 
-	// A save does not hold the declared armor types, and only the start of a scenario reads them.
-	if (RuleINI != NULL) {
-		Read_Armor_Types(*RuleINI);
-	}
-
 	SaveStreamClass stream(file.Content, SaveStreamClass::MODE_LOAD);
 	bool res = false;
 	// The catch sits here rather than around the whole routine because what was already
 	// loaded still has to be abandoned below. Both of the ways a count read from the file
 	// can end an allocation are refused here; anything else still raises.
 	try {
-		res = Get_All(stream, false);
+		res = Get_All(stream, info);
 	} catch (std::bad_alloc const &) {
 		DebugString("\t***** FAILED! (out of memory at %u of %u bytes)\n", stream.Offset(), stream.Size());
 	} catch (std::length_error const &) {

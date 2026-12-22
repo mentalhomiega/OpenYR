@@ -11,6 +11,9 @@
 
 #include "win.h"
 
+#include <optional>
+#include <string>
+
 class SaveFileClass;
 
 enum {
@@ -32,6 +35,7 @@ enum {
 	PIDSI_GAME_TYPE,
 	PIDSI_MODS,
 	PIDSI_SAVE_REVISION,
+	PIDSI_ARMOR_TYPES,
 };
 
 class SaveVersionInfo
@@ -89,6 +93,9 @@ class SaveVersionInfo
 		void Set_Mods(const char * list);
 		const char * Get_Mods(void);
 		bool Has_Mods(void);
+
+		void Set_Armor_Types(std::optional<std::string> const & text);
+		std::optional<std::string> const & Get_Armor_Types(void) const;
 
 		void Set_Revision(int num);
 		int Get_Revision(void) const;
@@ -156,6 +163,10 @@ class SaveVersionInfo
 		 */
 		char Mods[MODS_LENGTH];
 		bool HasMods;
+
+		// The declared armor types as Armor_Types_To_Text gives them, or nothing for a save written before saves
+		// recorded them. The listing holds them, so the revision of the game state did not have to change.
+		std::optional<std::string> ArmorTypes;
 
 		/*
 		 * This is the layout revision of the game state the save holds. It is 0 for a save

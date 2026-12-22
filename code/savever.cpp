@@ -307,6 +307,18 @@ bool SaveVersionInfo::Has_Mods(void)
 }
 
 
+void SaveVersionInfo::Set_Armor_Types(std::optional<std::string> const & text)
+{
+	ArmorTypes = text;
+}
+
+
+std::optional<std::string> const & SaveVersionInfo::Get_Armor_Types(void) const
+{
+	return(ArmorTypes);
+}
+
+
 /// <summary>
 /// Records the layout revision of the game state being saved.
 /// </summary>
@@ -381,6 +393,9 @@ void SaveVersionInfo::Save(SaveFileClass & file) const
 		file.Set_String(PIDSI_MODS, Mods);
 	}
 	file.Set_Int(PIDSI_SAVE_REVISION, Revision);
+	if (ArmorTypes.has_value()) {
+		file.Set_String(PIDSI_ARMOR_TYPES, ArmorTypes->c_str());
+	}
 }
 
 
@@ -401,6 +416,7 @@ bool SaveVersionInfo::Load(SaveFileClass const & file)
 	file.Get_Int(PIDSI_CAMPAIGN_NUM, &CampaignNumber);
 	file.Get_Int(PIDSI_GAME_TYPE, &GameType);
 	HasMods = file.Get_String(PIDSI_MODS, Mods, sizeof(Mods));
+	ArmorTypes = file.Get_String(PIDSI_ARMOR_TYPES);
 	if (!file.Get_Int(PIDSI_SAVE_REVISION, &Revision)) {
 		Revision = 0;
 	}

@@ -51,6 +51,12 @@ field it does not know costs nothing. A string longer than the buffer it is
 read into is cut on a character boundary, so a shortened description stays
 UTF-8. `SaveVersionInfo` in `code/savever.cpp` is the only writer and reader.
 
+`PIDSI_ARMOR_TYPES` holds the armor types that `[ArmorTypes]` declared, one per
+line in the order of their numbers: the number of the base armor or -1, the
+fraction, and the name. The objects in the content hold their armor as such a
+number. A save without the field, written up to Beta 37, gets the list of the
+rules and of the scenario's map as they are now.
+
 ## Content
 
 The content is the game state: the bytes `Put_All` in `code/saveload.cpp`

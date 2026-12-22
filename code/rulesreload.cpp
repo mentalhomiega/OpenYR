@@ -24,7 +24,6 @@
 #include "rulescheck.h"
 #include "scenario.h"
 #include "session.h"
-#include "xstraw.h"
 
 
 /// <summary>
@@ -63,15 +62,7 @@ bool Reload_Rules(void)
 
 	// The map's own overrides were read over the rules when the game started, so they win again.
 	CCINIClass map;
-	if (Scen->SourceFile.Size() > 0) {
-		BufferStraw straw(Scen->SourceFile.Data(), Scen->SourceFile.Size());
-		map.Load(straw, false, false, Scen->ScenarioName);
-	} else {
-		CCFileClass map_file(Scen->ScenarioName);
-		if (map_file.Is_Available()) {
-			map.Load(map_file, false);
-		}
-	}
+	Load_Running_Scenario_File(map);
 	Rule->Addition(map);
 
 	// A house works out its speed and cost factors from the rules when the game starts.

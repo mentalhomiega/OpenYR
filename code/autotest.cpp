@@ -114,7 +114,9 @@
 #include "side.h"
 #include "revent.h"
 #include "rules.h"
+#include "savefile.h"
 #include "saveload.h"
+#include "savever.h"
 #include "syncrechook.h"
 #include "scenario.h"
 #include "fnv.h"
@@ -9677,6 +9679,23 @@ static void Forgetarmors_Step(StepType const &)
 }
 
 
+// oldsave <file>: rewrites a saved game as a build before Beta 38 wrote it, without the listing fields added since.
+static void Oldsave_Step(StepType const & step)
+{
+	std::string const path = Saved_Game_Name(step.Argument.c_str());
+	SaveFileClass file;
+	SaveVersionInfo info;
+	bool written = false;
+	if (file.Read(path.c_str()) == SaveFileClass::RESULT_OK && info.Load(file)) {
+		info.Set_Armor_Types(std::nullopt);
+		file.Clear_Fields();
+		info.Save(file);
+		written = file.Write(path.c_str()) == SaveFileClass::RESULT_OK;
+	}
+	DebugString("AUTOTEST   oldsave %s: %s\n", step.Argument.c_str(), written ? "written" : "failed");
+}
+
+
 // playanim <AnimTypeID> x y [house]: plays one loop of that animation over the cell, owned by the house when one is named.
 static void Playanim_Step(StepType const & step)
 {
@@ -12221,6 +12240,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"rockerlink", Rockerlink_Step},
 		{"playanim", Playanim_Step},
 		{"forgetarmors", Forgetarmors_Step},
+		{"oldsave", Oldsave_Step},
 		{"alphashapes", Alphashapes_Step},
 		{"blackout", Blackout_Step},
 		{"emp", Emp_Step},

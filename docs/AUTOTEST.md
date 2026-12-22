@@ -583,6 +583,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `planes` | writes each aircraft on the map with its cell, mission and passenger count |
 | `playanim <AnimTypeID> x y [house]` | plays one loop of that animation over the cell, owned by the house when one is named |
 | `forgetarmors` | drops the armor types the rules declare, as in a game that has just been started, and logs how many are left; a saved game loaded afterwards has to bring them back |
+| `oldsave <file>` | rewrites a saved game, such as `QUICKSAVE.SAV`, without the listing fields added after Beta 37, so a test can load a save as an earlier build wrote it |
 | `alphashapes` | Logs `AUTOTEST alphashapes <n>`: the number of light shapes. An animation whose type has an alpha image owns one, and it must be gone once the animation is (`tests/autotest/alpha-shape-anim-gone.txt`) |
 | `raise x y width height level [slope]` | sets the ground height of that block of cells to the level, so a test can put a cliff under a building. A fifth number sets the slope shape of the cells too, where it is left alone otherwise. Cells off the map are skipped, and the rest are not redrawn or re-zoned |
 | `landscan x y width height` | writes one `landscan` line per row of that block, two characters per cell: the land type as a digit (0 clear, 2 water, 3 rock, 5 ore, 6 beach, 7 rough) and the height level as a letter from `a` for 0, or `##` for a cell with a structure or a terrain object. A script uses it to find open ground to build a test on |

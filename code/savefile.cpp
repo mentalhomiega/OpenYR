@@ -275,6 +275,15 @@ bool SaveFileClass::Get_String(int id, char * text, int size) const
 }
 
 
+/// <summary>Fetches the whole string of a field, or nothing when the file has no such field.</summary>
+std::optional<std::string> SaveFileClass::Get_String(int id) const
+{
+	FieldType const * const field = Find(id, FIELD_STRING);
+	if (field == nullptr) return(std::nullopt);
+	return(std::string(field->Bytes.begin(), field->Bytes.end()));
+}
+
+
 bool SaveFileClass::Get_Int(int id, int * value) const
 {
 	FieldType const * const field = Find(id, FIELD_INT);

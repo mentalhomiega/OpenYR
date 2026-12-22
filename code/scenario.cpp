@@ -1892,6 +1892,16 @@ static int Load_Scenario_File(CCINIClass & ini, char const * name, bool withdige
 }
 
 
+bool Load_Running_Scenario_File(CCINIClass & ini)
+{
+	if (Scen->SourceFile.Size() > 0) {
+		return(Load_Held_Scenario_File(ini, Scen->ScenarioName, false) != 0);
+	}
+	CCFileClass file(Scen->ScenarioName);
+	return(file.Is_Available() && ini.Load(file, false) != 0);
+}
+
+
 /// <summary>
 /// Fetches the side the local player is presented with: that of the country being played.
 /// </summary>

@@ -1,0 +1,17 @@
+; Hamartia declares armor types of its own: sp_sw, the armor of the superweapon flag CAWCFLG, is hurt by nothing. The
+; versus lines stay the same after a load that starts without the declared list, as after a restart of the program, both
+; for a save of this build and for one without the armor field (Beta 36.3 to 37).
+; Run: scripts/run_autotest.ps1 -Build agent104 -Script src-agent104/tests/autotest/mo-load-mission-armors.txt -Mods MentalOmega -Map AHAMARTIA.MAP -Campaign -Seconds 240 -Uncapped -StopAfterSteps -Filter "AUTOTEST   (versus|forgetarmors|oldsave)|LOADING GAME .*Complete|Exception"
+3200 versus HE:CAWCFLG
+3200 versus HE:APOC
+3200 command QuickSave
+3230 forgetarmors
+3230 command QuickLoad
+3240 versus HE:CAWCFLG
+3240 versus HE:APOC
+3241 oldsave QUICKSAVE.SAV
+3242 forgetarmors
+3242 command QuickLoad
+3260 versus HE:CAWCFLG
+3260 versus HE:APOC
+3262 quit

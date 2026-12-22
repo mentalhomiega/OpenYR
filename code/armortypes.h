@@ -11,6 +11,8 @@
 
 #include "armor.hh"
 
+#include <string>
+
 class CCINIClass;
 
 /*
@@ -30,6 +32,11 @@ bool Find_Armor_Type(char const * name, ArmorType & armor);
 
 // Adds the armor types the [ArmorTypes] section declares that are not known yet.
 void Read_Armor_Types(CCINIClass const & ini);
+
+// The declared armor types as text, one per line in order, and the list that text gives in place of the one in force.
+// A saved game carries it, since the objects in it hold their armor by number.
+std::string Armor_Types_To_Text(void);
+void Armor_Types_From_Text(std::string const & text);
 
 // Forgets the declared armor types, leaving the eleven of Yuri's Revenge.
 void Clear_Armor_Types(void);
