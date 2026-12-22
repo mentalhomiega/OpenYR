@@ -8608,11 +8608,17 @@ static void Findpath_Step(StepType const & step)
 }
 
 
-// cellthreat x y: writes the player's house's threat value for the cell. A cell off the map has no region and so no threat.
+// cellthreat x y [house]: writes the threat value the house, or the player's, has for the cell. A cell off the map has no region and so no threat.
 static void Cellthreat_Step(StepType const & step)
 {
 	Cell const cell = step.Argument_Cell();
-	DebugString("AUTOTEST   cellthreat %d,%d: %d\n", cell.X, cell.Y, Map.Cell_Threat(cell, *PlayerPtr));
+	std::string const name = Word(step.Words, 4);
+	HouseClass const * house = name.empty() ? PlayerPtr : Named_House(name);
+	if (house == NULL) {
+		DebugString("AUTOTEST   cellthreat: no such house %s\n", name.c_str());
+		return;
+	}
+	DebugString("AUTOTEST   cellthreat %d,%d: %d\n", cell.X, cell.Y, Map.Cell_Threat(cell, *house));
 }
 
 

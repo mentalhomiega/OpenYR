@@ -3489,9 +3489,10 @@ void CellClass::Adjust_Threat(HousesType house, int threat_value)
 {
 	int region = Map.Cell_Region(Fetch_CellID());
 
+	// A computer house leaves out its allies too, as a human's does (CellClass::UpdateThreat, 0x481870).
 	for (HousesType lp = HOUSE_FIRST; lp < Houses.Count(); lp ++) {
 		HouseClass * house_ptr = Houses[lp];
-		if (house_ptr && house_ptr->HeapID != house && (!house_ptr->Is_Human_Player() || !house_ptr->Is_Ally(house))) {
+		if (house_ptr && !house_ptr->Is_Ally(house)) {
 			house_ptr->Adjust_Threat(region, threat_value);
 		}
 	}

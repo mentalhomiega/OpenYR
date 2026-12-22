@@ -1,0 +1,17 @@
+; The threat map of a computer house leaves out its allies. gamemd's CellClass::UpdateThreat (0x481870) adds an object's threat to every
+; house that is not allied with its owner; our copy added it to every computer house. Allied units then turned computer teams away from
+; their own side, and a team told to attack the building with the least threat passed over one its allies held.
+; The two computer houses (positions 1 and 2) become allies at frame 5, and the player is an ally of neither. A Rhino (HTNK) of
+; position 1 is placed on 62,62.
+; Expected: at frame 21 the player's value for the cell has grown by the Rhino's ThreatPosed (40), and position 2 still has 0.
+; Before the fix both values grew.
+; Run: scripts/run_autotest.ps1 -Build agent133 -Script src-agent133/tests/autotest/cell-threat-ally.txt -AIPlayers 2 -AICountries 0,9 -Seconds 60 -Filter "AUTOTEST   (cellthreat|allies)|Exception"
+5 trigaction 37@#1 9 0
+10 allies #1
+10 allies #2
+10 cellthreat 62 62 player
+10 cellthreat 62 62 #2
+20 houseunit HTNK@#1 62 62
+21 cellthreat 62 62 player
+21 cellthreat 62 62 #2
+30 quit

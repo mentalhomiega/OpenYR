@@ -161,9 +161,7 @@ A campaign house never picks a first enemy. It has no declared enemy until damag
 
 ## The threat map
 
-Each house keeps one threat figure for every region of the map. A region is a block of 4 by 4 cells. Every infantry, vehicle, aircraft and structure adds its type's [`ThreatPosed`](/keys/threatposed/) to the maps of the other houses, never to its owner's.
-
-Allies are handled by who controls the house. A human-controlled house leaves its allies' objects off its map. A computer house counts its allies' objects as threats like everyone else's.
+Each house keeps one threat figure for every region of the map. A region is a block of 4 by 4 cells. Every infantry, vehicle, aircraft and structure adds its type's [`ThreatPosed`](/keys/threatposed/) to the maps of the houses that are not allied with its owner.
 
 Each contribution is spread over a 3 by 3 block of regions around the object's region. The center region gets the full figure, the four regions beside it get half, and the four corner regions get a quarter, each with the fraction dropped. Removing a contribution subtracts the same shares.
 
@@ -200,7 +198,7 @@ A house clears its map and rebuilds it from every object in the match in two sit
 Outside a campaign, every house allies with the neutral Special house when the match starts, after the map's objects are placed, so every house rebuilds its map then. In a campaign, alliances are set before any object exists, so no rebuild happens at the start. Otherwise the map changes only through the events in the table above.
 
 :::caution[A rebuild counts the house's own structures as threats]
-A rebuild applies the owner and ally exemptions to infantry, vehicles and aircraft only. It adds every structure in the match, including the house's own and its allies', and it leaves out aircraft that have never landed. It also counts objects that are off the map, such as passengers in a transport. A passenger that unloads after a rebuild then adds its contribution a second time. After a rebuild, the house's own structures with a `ThreatPosed` raise the figures around its base. Because every house rebuilds at the start of a skirmish or multiplayer match, this applies there from the start.
+A rebuild leaves out the house's own infantry, vehicles and aircraft. A human-controlled house's rebuild also leaves out those of its allies; a computer house's counts them. A rebuild adds every structure in the match, including the house's own and its allies', and it leaves out aircraft that have never landed. It also counts objects that are off the map, such as passengers in a transport. A passenger that unloads after a rebuild then adds its contribution a second time. After a rebuild, the house's own structures with a `ThreatPosed` raise the figures around its base. Because every house rebuilds at the start of a skirmish or multiplayer match, this applies there from the start.
 :::
 
 ### What reads the map
