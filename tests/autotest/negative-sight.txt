@@ -1,0 +1,9 @@
+; A vehicle whose Sight is negative sees nothing. The look read a number in front of the radius table, which could
+; send it through memory until the game crashed.
+; Expected: the script reaches its end with no Exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/negative-sight.txt -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST   where|AUTOTEST frame|Exception"
+5 rules negative-sight.ini
+10 own HTNK 70 40
+11 own E2 72 40
+60 where HTNK
+62 quit
