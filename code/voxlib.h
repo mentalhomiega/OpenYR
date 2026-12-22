@@ -147,6 +147,7 @@ class VoxelLibrary
 		int Get_Data_Size(void) const { return(DataSize); }
 
 	private:
+		int Empty_Broken_Columns(void);
 		void Apply_Stock_Fixes(char const * file_name);
 		std::vector<StockVoxel> Decode_Layer(unsigned int info) const;
 		void Replace_Layer_Voxels(unsigned int info, std::vector<StockVoxel> const & voxels);

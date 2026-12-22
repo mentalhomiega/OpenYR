@@ -27,6 +27,9 @@ class MotionLibrary
 		BOOL Read_File(FileClass & file);
 		void Scale(float scale);
 
+		// Raises the number of sections to count. The added ones stay where the model has them in every frame.
+		void Add_Layers(int count);
+
 		bool Load_Failed() const { return(LoadFailed); }
 		int Get_Layer_Count() const { return(LayerCount); }
 		int Get_Frame_Count() const { return(FrameCount); }

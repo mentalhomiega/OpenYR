@@ -15,8 +15,8 @@
 //   1  an HVA file
 //
 // The harness checks what loading promises: tables sized from the file, layers whose info
-// records exist, and span tables inside the voxel body. It does not walk the spans themselves,
-// which the drawing code trusts.
+// records exist, span tables inside the voxel body, and columns whose runs can be followed in
+// both directions without leaving it, which the drawing code trusts.
 
 #include "fuzz.h"
 #include "fuzzio.h"
@@ -244,6 +244,16 @@ std::vector<Input> Regressions(void)
 	bad_table[info_at + 3] = 0x40;
 	inputs.push_back({"span table past the body", With_Mode(0, bad_table)});
 
+	// A run longer than its layer is high. The runs follow the two span tables of the first layer.
+	Bytes long_run = Voxel_File();
+	std::size_t const body_at = long_run.size() - 2 * 92 - (2 * 4 * 6 + 6 * 5 + 2 * 4 * 4 + 4 * 5);
+	long_run[body_at + 2 * 4 * 6 + 1] = 200;
+	inputs.push_back({"run longer than the layer is high", With_Mode(0, long_run)});
+
+	Bytes no_layers = Voxel_File();
+	no_layers[20] = 0;
+	inputs.push_back({"model of no layers", With_Mode(0, no_layers)});
+
 	return(inputs);
 }
 
@@ -253,6 +263,40 @@ std::vector<std::string> Dictionary(void)
 	std::vector<std::string> tokens = {std::string("\x00\x00\x00\x00", 4), std::string("\xFF\xFF\xFF\xFF", 4),
 		std::string("\xFF\xFF\xFF\x7F", 4), std::string("\x00\x00\x00\x80", 4), std::string("\x01\x00\x00\x00", 4)};
 	return(tokens);
+}
+
+
+// Follows every column as the drawers do.
+void Check_Columns(VoxelLibrary::LayerInfoStruct const & info, unsigned char const * body, unsigned char const * end)
+{
+	auto const inside = [body, end](unsigned char const * ptr) { return ptr >= body && ptr < end; };
+	for (int column = 0; column < info.XSize * info.YSize; column++) {
+		std::uint32_t offset;
+		std::memcpy(&offset, info.StartOffset + column * 4, sizeof(offset));
+		if (offset != 0xFFFFFFFFu) {
+			unsigned char const * ptr = info.DataOffset + offset;
+			for (unsigned int remaining = info.ZSize; remaining != 0; ) {
+				Require(inside(ptr) && inside(ptr + 1), "a column read forward leaves the body");
+				unsigned int const covered = (unsigned int)ptr[0] + ptr[1];
+				Require(covered <= remaining, "a column read forward passes the layer's height");
+				remaining -= covered;
+				ptr += 3 + 2 * ptr[1];
+			}
+		}
+		std::memcpy(&offset, info.EndOffset + column * 4, sizeof(offset));
+		if (offset != 0xFFFFFFFFu) {
+			unsigned char const * ptr = info.DataOffset + offset;
+			for (unsigned int remaining = info.ZSize; remaining != 0; ) {
+				Require(inside(ptr), "a column read backward leaves the body");
+				unsigned char const * const skip = ptr - 2 * *ptr - 2;
+				Require(inside(skip), "a column read backward leaves the body");
+				unsigned int const covered = (unsigned int)*ptr + *skip;
+				Require(covered <= remaining, "a column read backward passes the layer's height");
+				remaining -= covered;
+				ptr = skip - 1;
+			}
+		}
+	}
 }
 
 
@@ -285,6 +329,7 @@ void Check_Model(Bytes const & file, bool with_palette)
 		Require(info.StartOffset >= body && info.StartOffset + table <= end, "a start table reaches outside the body");
 		Require(info.EndOffset >= body && info.EndOffset + table <= end, "an end table reaches outside the body");
 		Require(info.DataOffset >= body && info.DataOffset <= end, "the span data starts outside the body");
+		Check_Columns(info, body, end);
 	}
 }
 

@@ -600,7 +600,7 @@ int VoxelLibrary::Read_File(FileClass & file, int load_file_palette)
 
 	// The counts are the file's claims, and each table they size must fit in the file.
 	long long const file_size = file.Size();
-	if (hdr.LayerCount < 0 || hdr.LayerInfoCount < 0 || hdr.DataSize < 0
+	if (hdr.LayerCount <= 0 || hdr.LayerInfoCount <= 0 || hdr.DataSize < 0
 		|| (long long)hdr.LayerCount * (long long)sizeof(VoxelLayerHeaderStruct) > file_size
 		|| (long long)hdr.LayerInfoCount * (long long)sizeof(VoxelLayerInfoStruct) > file_size
 		|| (long long)hdr.DataSize > file_size
@@ -735,7 +735,8 @@ int VoxelLibrary::Read_File(FileClass & file, int load_file_palette)
 		LayerInfos[i].XSize = layerinfo.XSize;
 		LayerInfos[i].YSize = layerinfo.YSize;
 		LayerInfos[i].ZSize = layerinfo.ZSize;
-		LayerInfos[i].NormalType = layerinfo.NormalType;
+		// There are four tables of normals. A layer that names another is drawn unlit.
+		LayerInfos[i].NormalType = layerinfo.NormalType < ARRAY_SIZE(VoxelNormalTables) ? layerinfo.NormalType : 0;
 		LayerInfos[i].Scale = layerinfo.Scale;
 		LayerInfos[i].Transform = Matrix3D(layerinfo.Transform);
 
@@ -759,9 +760,85 @@ int VoxelLibrary::Read_File(FileClass & file, int load_file_palette)
 	std::string const file_name = file.File_Name() != NULL ? file.File_Name() : "";
 	file.Close();
 
+	int const emptied = Empty_Broken_Columns();
+	if (emptied > 0) {
+		DebugString("VXL %s: %d columns of voxels are damaged and are left out\n", file_name.c_str(), emptied);
+	}
+
 	Apply_Stock_Fixes(file_name.c_str());
 
 	return(true);
+}
+
+
+// Whether the runs of a column fill the layer's height exactly and stay inside the body, read forward from its first byte.
+static bool Column_Reads_Forward(unsigned char const * body, long long size, long long at, int height)
+{
+	while (height > 0) {
+		if (at < 0 || at + 2 > size) {
+			return(false);
+		}
+		int const run = body[at + 1];
+		height -= body[at] + run;
+		at += 2 + 2LL * run + 1;
+		if (height < 0 || at > size) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+// The same, read backward from its last byte.
+static bool Column_Reads_Backward(unsigned char const * body, long long size, long long at, int height)
+{
+	while (height > 0) {
+		if (at < 0 || at >= size) {
+			return(false);
+		}
+		int const run = body[at];
+		long long const skip = at - 2LL * run - 2;
+		if (skip < 0) {
+			return(false);
+		}
+		height -= run + body[skip];
+		at = skip - 1;
+		if (height < 0) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// Marks every column of voxels whose runs pass the layer's height or leave the body as empty, since the drawers follow the
+/// runs without a check.
+/// </summary>
+/// <returns>The number of columns emptied.</returns>
+int VoxelLibrary::Empty_Broken_Columns(void)
+{
+	int emptied = 0;
+	for (unsigned int info = 0; info < LayerInfoCount; info++) {
+		LayerInfoStruct const & layer = LayerInfos[info];
+		long long const base = layer.DataOffset - Data;
+		for (int column = 0; column < layer.XSize * layer.YSize; column++) {
+			unsigned char * const start_entry = layer.StartOffset + column * sizeof(unsigned int);
+			unsigned char * const end_entry = layer.EndOffset + column * sizeof(unsigned int);
+			unsigned int start;
+			unsigned int end;
+			memcpy(&start, start_entry, sizeof(start));
+			memcpy(&end, end_entry, sizeof(end));
+			if ((start == UINT_MAX || Column_Reads_Forward(Data, DataSize, base + start, layer.ZSize))
+				&& (end == UINT_MAX || Column_Reads_Backward(Data, DataSize, base + end, layer.ZSize))) {
+				continue;
+			}
+			memset(start_entry, 0xFF, sizeof(start));
+			memset(end_entry, 0xFF, sizeof(end));
+			emptied++;
+		}
+	}
+	return(emptied);
 }
 
 

@@ -386,31 +386,53 @@ BuildingClass * ObjectTypeClass::Who_Can_Build_Me(bool intheory, bool needsnopow
 }
 
 
-/// <summary>
-/// Loads the voxel model and motion data named by root into data, replacing what it held.
-/// </summary>
-/// <returns>False when the model exists but either file fails to load; a missing model leaves data empty.</returns>
-static bool Fetch_Voxel_Pair(char const * root, VoxelDataStruct & data)
+static bool Voxel_File_Exists(char const * root)
 {
 	char name[260];
+	_makepath(name, 0, 0, root, ".VXL");
+	return(CCFileClass(name).Is_Available() != 0);
+}
+
+
+bool Load_Voxel_Pair(char const * root, VoxelDataStruct & data)
+{
 	delete data.VoxLib;
 	delete data.MotLib;
-	data.VoxLib = NULL;
-	data.MotLib = NULL;
 
+	char name[260];
 	_makepath(name, 0, 0, root, ".VXL");
 	CCFileClass vxl(name);
-	if (!vxl.Is_Available()) {
-		return(true);
-	}
 	data.VoxLib = new VoxelLibrary(vxl);
 	_makepath(name, 0, 0, root, ".HVA");
 	CCFileClass hva(name);
 	data.MotLib = new MotionLibrary(hva);
+
 	if (data.VoxLib->Load_Failed() || data.MotLib->Load_Failed()) {
+		delete data.VoxLib;
+		delete data.MotLib;
+		data.VoxLib = NULL;
+		data.MotLib = NULL;
 		return(false);
 	}
+	if (data.MotLib->Get_Layer_Count() < (int)data.VoxLib->Get_Layer_Count()) {
+		DebugString("HVA %s moves %d sections of the %d its model has; the rest stay in place\n", name, data.MotLib->Get_Layer_Count(), (int)data.VoxLib->Get_Layer_Count());
+		data.MotLib->Add_Layers((int)data.VoxLib->Get_Layer_Count());
+	}
 	data.MotLib->Scale(data.VoxLib->Get_Layer_Info(0, 0).Scale);
+	return(true);
+}
+
+
+// Loads the pair as Load_Voxel_Pair does, or leaves data empty when there is no model of that name, which is no failure.
+static bool Fetch_Voxel_Pair(char const * root, VoxelDataStruct & data)
+{
+	if (Voxel_File_Exists(root)) {
+		return(Load_Voxel_Pair(root, data));
+	}
+	delete data.VoxLib;
+	delete data.MotLib;
+	data.VoxLib = NULL;
+	data.MotLib = NULL;
 	return(true);
 }
 
@@ -425,119 +447,29 @@ static bool Fetch_Voxel_Pair(char const * root, VoxelDataStruct & data)
 void ObjectTypeClass::Fetch_Voxel_Image(void)
 {
 	char buffer[256];
-	char name[260];
 
-	bool failed = false;
-
-	_makepath(name, 0, 0, (const char *)GraphicName, ".VXL");
-	CCFileClass vxl(name);
-
-	if (vxl.Is_Available()) {
-		delete Voxel.VoxLib;
-		Voxel.VoxLib = new VoxelLibrary(vxl);
-		if (Voxel.VoxLib == NULL || Voxel.VoxLib->Load_Failed()) {
-			failed = true;
-		}
-		_makepath(name, 0, 0, (const char *)GraphicName, ".HVA");
-		CCFileClass hva(name);
-		//if (hva.Is_Available()) {
-			delete Voxel.MotLib;
-			Voxel.MotLib = new MotionLibrary(hva);
-			if (Voxel.MotLib == NULL || Voxel.MotLib->Load_Failed()) {
-				failed = true;
-			} else {
-				Voxel.MotLib->Scale(Voxel.VoxLib->Get_Layer_Info(0, 0).Scale);
-			}
-		//}
-	} else {
-		failed = true;
-	}
+	bool failed = !Voxel_File_Exists(GraphicName) || !Load_Voxel_Pair(GraphicName, Voxel);
 
 	UnitTypeClass *utype = (UnitTypeClass *)this;
 
-	if (utype->RTTI != RTTI_UNITTYPE || utype->IsTurretEquipped) {
-		sprintf(buffer, "%sTUR", (const char *)utype->GraphicName);
-		_makepath(name, 0, 0, buffer, ".VXL");
-		CCFileClass tvxl(name);
-
-		if (tvxl.Is_Available()) {
-			delete utype->AuxVoxel.VoxLib;
-			utype->AuxVoxel.VoxLib = new VoxelLibrary(tvxl);
-
-			if (AuxVoxel.VoxLib == NULL || AuxVoxel.VoxLib->Load_Failed()) {
-				failed = true;
-			}
-
-			sprintf(buffer, "%sTUR", (const char *)utype->GraphicName);
-			_makepath(name, 0, 0, buffer, ".HVA");
-			CCFileClass thva(name);
-
-			//if (thva.Is_Available()) {
-				delete utype->AuxVoxel.MotLib;
-				utype->AuxVoxel.MotLib = new MotionLibrary(thva);
-				if (AuxVoxel.MotLib == NULL || AuxVoxel.MotLib->Load_Failed()) {
-					failed = true;
-				} else {
-					AuxVoxel.MotLib->Scale(AuxVoxel.VoxLib->Get_Layer_Info(0, 0).Scale);
-				}
-			//}
+	// A piece whose model is missing keeps what an earlier read of the rules gave it.
+	auto const load_piece = [this, &buffer, &failed](char const * suffix, VoxelDataStruct & piece) {
+		snprintf(buffer, sizeof(buffer), "%s%s", (char const *)GraphicName, suffix);
+		if (Voxel_File_Exists(buffer) && !Load_Voxel_Pair(buffer, piece)) {
+			failed = true;
 		}
+	};
+
+	bool const turret = utype->RTTI != RTTI_UNITTYPE || utype->IsTurretEquipped;
+	if (turret) {
+		load_piece("TUR", AuxVoxel);
 	} else if (strcmp((const char *)utype->IniName, "APC") == 0) {
-		sprintf(buffer, "%sW", (const char *)utype->GraphicName);
-		_makepath(name, 0, 0, buffer, ".VXL");
-		CCFileClass wvxl(name);
-
-		if (wvxl.Is_Available()) {
-			delete utype->AuxVoxel.VoxLib;
-			utype->AuxVoxel.VoxLib = new VoxelLibrary(wvxl);
-
-			if (AuxVoxel.VoxLib == NULL || AuxVoxel.VoxLib->Load_Failed()) {
-				failed = true;
-			}
-			sprintf(buffer, "%sW", (const char *)utype->GraphicName);
-			_makepath(name, 0, 0, buffer, ".HVA");
-			CCFileClass whva(name);
-
-			//if (whva.Is_Available()) {
-				delete utype->AuxVoxel.MotLib;
-				utype->AuxVoxel.MotLib = new MotionLibrary(whva);
-				if (AuxVoxel.MotLib == NULL || AuxVoxel.MotLib->Load_Failed()) {
-					failed = true;
-				} else {
-					AuxVoxel.MotLib->Scale(AuxVoxel.VoxLib->Get_Layer_Info(0, 0).Scale);
-				}
-			//}
-		}
+		load_piece("W", AuxVoxel);
+	}
+	if (turret) {
+		load_piece("BARL", AuxVoxel2);
 	}
 
-	if (utype->RTTI != RTTI_UNITTYPE || utype->IsTurretEquipped) {
-		sprintf(buffer, "%sBARL", (const char *)utype->GraphicName);
-		_makepath(name, 0, 0, buffer, ".VXL");
-		CCFileClass bvxl(name);
-
-		if (bvxl.Is_Available()) {
-			delete utype->AuxVoxel2.VoxLib;
-			utype->AuxVoxel2.VoxLib = new VoxelLibrary(bvxl);
-
-			if (AuxVoxel2.VoxLib == NULL || AuxVoxel2.VoxLib->Load_Failed()) {
-				failed = true;
-			}
-
-			sprintf(buffer, "%sBARL", (const char *)utype->GraphicName);
-			_makepath(name, 0, 0, buffer, ".HVA");
-			CCFileClass bhva(name);
-
-			//if (bhva.Is_Available()) {
-				delete utype->AuxVoxel2.MotLib;
-				utype->AuxVoxel2.MotLib = new MotionLibrary(bhva);
-				if (AuxVoxel2.MotLib == NULL || AuxVoxel2.MotLib->Load_Failed()) {
-					failed = true;
-				} else {
-					AuxVoxel2.MotLib->Scale(AuxVoxel2.VoxLib->Get_Layer_Info(0, 0).Scale);
-				}
-			//}
-		}
-	}
 	/*
 	 * As ObjectTypeClass::LoadVoxel (0x5F8110): a multi-turret vehicle that is not a gattling
 	 * type loads its numbered turrets, TUR then TUR1 onward, and barrels, BARL then BARL1.
@@ -602,56 +534,23 @@ void ObjectTypeClass::Fetch_Voxel_Image(void)
 /// </summary>
 void ObjectTypeClass::Fetch_Aux_Voxel_Image(void)
 {
+	if (RTTI != RTTI_UNITTYPE) {
+		return;
+	}
+
+	UnitTypeClass * utype = (UnitTypeClass *)this;
+	if (utype->Get_Image_Data() == NULL || !utype->IsTurretEquipped) {
+		return;
+	}
+
 	char buffer[256];
-	char name[260];
-
-	if (RTTI == RTTI_UNITTYPE) {
-		UnitTypeClass *utype = (UnitTypeClass *)this;
-
-		if (utype->Get_Image_Data() != NULL && utype->IsTurretEquipped) {
-			sprintf(buffer, "%sTUR", (const char *)utype->GraphicName);
-			_makepath(name, 0, 0, buffer, ".VXL");
-			CCFileClass tvxl(name);
-
-			if (tvxl.Is_Available()) {
-				delete utype->AuxVoxel.VoxLib;
-				utype->AuxVoxel.VoxLib = new VoxelLibrary(tvxl);
-
-				if (utype->AuxVoxel.VoxLib && !utype->AuxVoxel.VoxLib->Load_Failed()) {
-
-					sprintf(buffer, "%sTUR", (const char *)utype->GraphicName);
-					_makepath(name, 0, 0, buffer, ".HVA");
-					CCFileClass thva(name);
-
-					//if (thva.Is_Available()) {
-						delete utype->AuxVoxel.MotLib;
-						utype->AuxVoxel.MotLib = new MotionLibrary(thva);
-						utype->AuxVoxel.MotLib->Scale(utype->AuxVoxel.VoxLib->Get_Layer_Info(0, 0).Scale);
-					//}
-				}
-			}
-			sprintf(buffer, "%sBARL", (const char *)utype->GraphicName);
-			_makepath(name, 0, 0, buffer, ".VXL");
-			CCFileClass bvxl(name);
-
-			if (bvxl.Is_Available()) {
-				delete utype->AuxVoxel2.VoxLib;
-				utype->AuxVoxel2.VoxLib = new VoxelLibrary(bvxl);
-
-				if (utype->AuxVoxel2.VoxLib && !utype->AuxVoxel2.VoxLib->Load_Failed()) {
-
-					sprintf(buffer, "%sBARL", (const char *)utype->GraphicName);
-					_makepath(name, 0, 0, buffer, ".HVA");
-					CCFileClass bhva(name);
-
-					//if (bhva.Is_Available()) {
-						delete utype->AuxVoxel2.MotLib;
-						utype->AuxVoxel2.MotLib = new MotionLibrary(bhva);
-						utype->AuxVoxel2.MotLib->Scale(utype->AuxVoxel2.VoxLib->Get_Layer_Info(0, 0).Scale);
-					//}
-				}
-			}
-		}
+	sprintf(buffer, "%sTUR", (const char *)GraphicName);
+	if (Voxel_File_Exists(buffer)) {
+		Load_Voxel_Pair(buffer, AuxVoxel);
+	}
+	sprintf(buffer, "%sBARL", (const char *)GraphicName);
+	if (Voxel_File_Exists(buffer)) {
+		Load_Voxel_Pair(buffer, AuxVoxel2);
 	}
 }
 

@@ -1302,17 +1302,7 @@ void BuildingTypeClass::Fetch_Building_Voxel_Image(void)
 		if (Upr_Strstr(&fullname[4], "TUR")) {
 			CCFileClass vxl(fullname);
 			if (vxl.Is_Available()) {
-				delete AuxVoxel.VoxLib;
-				AuxVoxel.VoxLib = new VoxelLibrary(vxl);
-
-				_makepath(fullname, NULL, NULL, buffer, ".HVA");
-				CCFileClass hva(fullname);
-				delete AuxVoxel.MotLib;
-				AuxVoxel.MotLib = new MotionLibrary(hva);
-
-				if (AuxVoxel.MotLib != NULL && !AuxVoxel.MotLib->Load_Failed()) {
-					AuxVoxel.MotLib->Scale(AuxVoxel.VoxLib->Get_Layer_Info(0, 0).Scale);
-				}
+				Load_Voxel_Pair(buffer, AuxVoxel);
 			}
 
 			if (char * nameroot = Upr_Strstr(&buffer[4], "TUR")) {
@@ -1328,17 +1318,7 @@ void BuildingTypeClass::Fetch_Building_Voxel_Image(void)
 			// and the barrel from <name>BARL.VXL. A turret named that way has no separate TUR file.
 			CCFileClass named(fullname);
 			if (named.Is_Available()) {
-				delete AuxVoxel.VoxLib;
-				AuxVoxel.VoxLib = new VoxelLibrary(named);
-
-				_makepath(fullname, NULL, NULL, buffer, ".HVA");
-				CCFileClass hva(fullname);
-				delete AuxVoxel.MotLib;
-				AuxVoxel.MotLib = new MotionLibrary(hva);
-
-				if (AuxVoxel.MotLib != NULL && !AuxVoxel.MotLib->Load_Failed()) {
-					AuxVoxel.MotLib->Scale(AuxVoxel.VoxLib->Get_Layer_Info(0, 0).Scale);
-				}
+				Load_Voxel_Pair(buffer, AuxVoxel);
 			}
 
 			char barrel[128];
@@ -1352,17 +1332,7 @@ void BuildingTypeClass::Fetch_Building_Voxel_Image(void)
 		_makepath(fullname, NULL, NULL, buffer, ".VXL");
 		CCFileClass turvxl(fullname);
 		if (turvxl.Is_Available()) {
-			delete AuxVoxel2.VoxLib;
-			AuxVoxel2.VoxLib = new VoxelLibrary(turvxl);
-
-			_makepath(fullname, NULL, NULL, buffer, ".HVA");
-			CCFileClass turhva(fullname);
-			delete AuxVoxel2.MotLib;
-			AuxVoxel2.MotLib = new MotionLibrary(turhva);
-
-			if (AuxVoxel2.MotLib != NULL && !AuxVoxel2.MotLib->Load_Failed()) {
-				AuxVoxel2.MotLib->Scale(AuxVoxel2.VoxLib->Get_Layer_Info(0, 0).Scale);
-			}
+			Load_Voxel_Pair(buffer, AuxVoxel2);
 		}
 	}
 }

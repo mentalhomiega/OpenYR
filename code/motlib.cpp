@@ -161,3 +161,21 @@ void MotionLibrary::Clear()
 	LayerCount = 0;
 	FrameCount = 0;
 }
+
+
+void MotionLibrary::Add_Layers(int count)
+{
+	unsigned int const wanted = (unsigned int)count;
+	if (LayerMatrices == NULL || wanted <= LayerCount) {
+		return;
+	}
+	Matrix3D * const matrices = new Matrix3D[wanted * FrameCount];
+	for (unsigned int frame = 0; frame < FrameCount; frame++) {
+		for (unsigned int layer = 0; layer < wanted; layer++) {
+			matrices[layer + frame * wanted] = layer < LayerCount ? LayerMatrices[layer + frame * LayerCount] : Matrix3D(true);
+		}
+	}
+	delete [] LayerMatrices;
+	LayerMatrices = matrices;
+	LayerCount = wanted;
+}

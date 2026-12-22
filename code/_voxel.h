@@ -42,6 +42,10 @@ struct VoxelDataStruct
 	MotionLibrary * MotLib;
 };
 
+// Loads the model and motion file of that name, which has no extension, in place of what data holds. When either cannot be
+// read, data is left empty and the result is false. A motion file with fewer sections than the model leaves the rest unmoved.
+bool Load_Voxel_Pair(char const * root, VoxelDataStruct & data);
+
 struct VoxelCacheStruct
 {
 	/// Unused
