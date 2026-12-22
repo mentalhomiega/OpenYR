@@ -380,7 +380,7 @@ A computer house normally runs the base planner and all three choosers together.
    Each unfilled roster place of a type the chooser builds adds one to that type's demand. For each type, the house also notes the creation time of the oldest team that wants it.
 
 2. **Supply.** Each object of the house that is free to recruit takes one off its type's demand. An object is free when it is on the map, on no team, on a mission that allows recruitment, and its ordinary recruitable state is set.
-3. **Candidates.** A type is a candidate while its demand is above zero, the house can build it, and its cost is within the house's available credits.
+3. **Candidates.** A type is a candidate while its demand is above zero, the house can build it, and its cost is within the house's available credits. A [`Naval=yes`](/keys/naval/) vehicle is no candidate for a house with a vehicle factory and no naval yard, and one already chosen is dropped when the last yard is lost, so that the vehicle factory keeps working.
 4. **Choice.** With a chance of [`FillEarliestTeamProbability`](/keys/fillearliestteamprobability/) percent, the house builds the candidate wanted by the oldest team. Otherwise it picks from the candidate list at random, with equal chances.
 
 Supply does not check the autocreate recruitable state. An object that `AreTeamMembersRecruitable=no` locked away still takes one off demand, although no autocreated team can recruit it.

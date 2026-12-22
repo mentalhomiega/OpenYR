@@ -5774,6 +5774,16 @@ static void Deduct_Recruitable(DynamicVectorClass<T *> const & objects, HouseCla
 }
 
 
+/// <summary>
+/// Whether the type is a ship and this house has a war factory but no naval yard to build it in. The war factory takes
+/// only the house's one choice of vehicle, so such a choice would stop it.
+/// </summary>
+bool HouseClass::Lacks_Shipyard_For(UnitTypeClass const & type) const
+{
+	return(type.IsNaval && NavalFactories == 0 && UnitFactories > 0);
+}
+
+
 /***********************************************************************************************
  * HouseClass::AI_Unit -- Determines what unit to build next.                                  *
  *                                                                                             *
@@ -5792,6 +5802,10 @@ int HouseClass::AI_Unit(void)
 {
 	if (Debug_Ai_Stopped(this, false)) return(TICKS_PER_SECOND);
 
+	// A ship chosen before the naval yard was lost is dropped, as it would keep the war factory idle.
+	if (BuildUnit != UNIT_NONE && Lacks_Shipyard_For(*UnitTypes[BuildUnit])) {
+		BuildUnit = UNIT_NONE;
+	}
 	if (BuildUnit != UNIT_NONE) return(TICKS_PER_SECOND);
 
 	int ref = Count_Owned(ABQuantity, Rule->BuildRefinery);
@@ -5876,7 +5890,7 @@ int HouseClass::AI_Unit(void)
 	std::vector<UnitType> bestlist;
 	bestlist.reserve(UnitTypes.Count());
 	for (UnitType type = UnitType(0); type < UnitTypes.Count(); type++) {
-		if (counter[type] > 0 && Can_Build(UnitTypes[type], false, false) && UnitTypes[type]->Cost_Of(this) <= Available_Money()) {
+		if (counter[type] > 0 && !Lacks_Shipyard_For(*UnitTypes[type]) && Can_Build(UnitTypes[type], false, false) && UnitTypes[type]->Cost_Of(this) <= Available_Money()) {
 			if (bestval == -1 || bestval < counter[type]) {
 				bestval = counter[type];
 				bestlist.clear();

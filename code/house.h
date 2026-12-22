@@ -1292,6 +1292,7 @@ class HouseClass : public AbstractClass
 		int AI_Building(void);
 		bool Can_Replace_Node(int index) const;
 		int AI_Unit(void);
+		bool Lacks_Shipyard_For(UnitTypeClass const & type) const;
 		int AI_Infantry(void);
 		int AI_Aircraft(void);
 		void Update_Spy_Satellite(void);

@@ -1,0 +1,19 @@
+; A computer player with a war factory (NAWEAP) and no naval yard has two teams short of members: an older one that wants Typhoon
+; submarines (SUB) and a newer one that wants Rhino tanks (HTNK). It builds the tanks.
+; Expected: "builds ... unit HTNK" at frame 400 or a Rhino on the map in the censuses, and Rhinos listed at frame 2500.
+; Before the fix every census said "unit SUB" and no Rhino came.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/ai-tanks-without-yard.txt -Map XMP29U2.MAP -AICountries 5 -Uncapped -Seconds 120 -Filter "AUTOTEST +(census|builds|team|where|trigactionline)|Exception"
+10 command CenterBase
+20 reveal
+300 enemy NAPOWR 74 38
+301 enemy NAPOWR 74 42
+302 enemy NAWEAP 78 40
+310 teamini ai-tanks-without-yard.ini
+311 trigactionline 1,4,1,TSTSHIPT,0,0,0,0,A
+340 trigactionline 1,4,1,TSTTANKT,0,0,0,0,A
+350 teams
+400 census
+1200 census
+2500 census
+2501 where HTNK
+2510 quit
