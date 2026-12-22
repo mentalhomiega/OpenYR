@@ -1,0 +1,77 @@
+; Mental Omega Foehn 3: Tainted Empire [FEMPIRE]: a Comm Tower inside closed walls is captured by a player's orders.
+; Two Qilins force-attack the wall at 137,27 and 137,26, then an engineer standing outside is sent into the tower at 137,25.
+; Forced: 01000310 is run, which starts objective 2 and widens the map to the tower. The tanks and the engineer are created
+; outside the wall under a force shield, and the PsiCorps units and guns around are killed.
+; Expected: the engineer has no path at frame 966, and trigger 01000369 (Comm Tower 102 Capture) springs near frame 1745.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent135 -Script src-agent135/tests/autotest/mo-fempire-tower-wall.txt -Mods MentalOmega -Map FEMPIRE.MAP -Campaign -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "sprung 01000369|findpath|AUTOTEST game over|Exception|AUTOTEST quit"
+1 triggerlog 1
+2 detaillog 0
+900 runtrigger 01000310
+900 killhouse #6 2
+900 killhouse #18 2
+900 kill YAGGUN
+900 kill YARAIL
+900 kill YASPOT
+900 kill YAPSYT
+940 killhouse #6 2
+940 killhouse #18 2
+960 grantunit CTNK 137 30
+960 grantunit CTNK 138 30
+960 grantunit SENGINEER 137 33
+965 forceshield CTNK 3000
+965 forceshield SENGINEER 3000
+966 findpath SENGINEER 137 25
+980 killhouse #6 2
+980 killhouse #18 2
+980 forceattack CTNK 137 27
+1020 killhouse #6 2
+1020 killhouse #18 2
+1060 killhouse #6 2
+1060 killhouse #18 2
+1100 killhouse #6 2
+1100 killhouse #18 2
+1100 kill YAGGUN
+1100 kill YARAIL
+1100 kill YASPOT
+1100 kill YAPSYT
+1140 killhouse #6 2
+1140 killhouse #18 2
+1180 killhouse #6 2
+1180 killhouse #18 2
+1220 killhouse #6 2
+1220 killhouse #18 2
+1260 killhouse #6 2
+1260 killhouse #18 2
+1280 forceattack CTNK 137 26
+1300 killhouse #6 2
+1300 killhouse #18 2
+1300 kill YAGGUN
+1300 kill YARAIL
+1300 kill YASPOT
+1300 kill YAPSYT
+1340 killhouse #6 2
+1340 killhouse #18 2
+1380 killhouse #6 2
+1380 killhouse #18 2
+1420 killhouse #6 2
+1420 killhouse #18 2
+1460 killhouse #6 2
+1460 killhouse #18 2
+1500 killhouse #6 2
+1500 killhouse #18 2
+1500 kill YAGGUN
+1500 kill YARAIL
+1500 kill YASPOT
+1500 kill YAPSYT
+1540 killhouse #6 2
+1540 killhouse #18 2
+1580 killhouse #6 2
+1580 killhouse #18 2
+1580 stop CTNK
+1590 capture SENGINEER 137 25
+1620 killhouse #6 2
+1620 killhouse #18 2
+1660 killhouse #6 2
+1660 killhouse #18 2
+1681 waittrigger 01000369 500
+1690 quit
