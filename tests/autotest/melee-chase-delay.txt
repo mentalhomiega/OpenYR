@@ -1,0 +1,20 @@
+; An Attack Dog (ADOG) on area guard keeps up with a soldier that walks away. FootClass::Mission_AreaGuard (0x4D7060) runs again after a sixth of its
+; usual delay while the target of a CloseRange soldier, or of an object whose first weapon reaches two cells or less, is 1.1 to 3 cells away, and
+; Mission_Attack (0x4D4EB7) after half of it.
+; Expected: the dog has caught and bitten the Conscript (E2) by about frame 300, while it still walks.
+; Before the fix the dog kept each destination for about 40 frames and had not caught up by frame 400.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/melee-chase-delay.txt -Map XMP29U2.MAP -Seconds 60 -Filter "AUTOTEST   where|DAMAGETRACE|Exception"
+10 command CenterBase
+20 reveal
+40 own ADOG 62 20
+41 givemission ADOG Area_Guard
+60 enemy E2 65 20
+61 damagetrace E2
+62 enemymove E2 75 20
+64 where ADOG
+100 where ADOG
+140 where ADOG
+180 where ADOG
+220 where ADOG
+260 where ADOG
+400 quit

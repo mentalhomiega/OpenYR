@@ -407,6 +407,10 @@ The computer-owned comparison uses the unrounded threat score, so a fraction can
 
 An object that retaliates switches to attacking the attacker, whatever its mission. It does so at once when the attacker is in range. Out of range, a computer-owned object still retaliates, but a human-owned one does so only when the attacker is within [`Sight`](/keys/sight/) plus half a cell.
 
+### Closing in on a target
+
+On the attack and area guard missions, an object that has to move looks at its target's place each time its mission runs, and heads for a spot near it. The mission runs again sooner while the target is from 1.1 to 3 cells away and the object is a [`CloseRange=yes`](/keys/closerange/) soldier or its first weapon has a range of 2 cells or less: after half the usual time under an attack order, and after a sixth of it on area guard.
+
 ### A damaged building
 
 A damaged building can also take its attacker as a target directly, without the table above. **All of** these must hold:

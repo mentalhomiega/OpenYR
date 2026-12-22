@@ -998,7 +998,30 @@ int FootClass::Do_MISSION_ATTACK(void)
 	} else {
 		Enter_Idle_Mode();
 	}
-	return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
+
+	int const delay = Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2);
+	return(Is_Closing_In_For_Melee() ? delay / 2 : delay);
+}
+
+
+/// <summary>
+/// Whether a CloseRange=yes soldier, or an object whose first weapon reaches two cells or less, is from 1.1 to 3 cells
+/// away from its target. The attack and area guard missions then run again sooner (0x4D4EB7 and 0x4D7060), so the
+/// object keeps up with a target that walks away.
+/// </summary>
+bool FootClass::Is_Closing_In_For_Melee(void) const
+{
+	if (TarCom == NULL) {
+		return(false);
+	}
+	bool const close_range = RTTI == RTTI_INFANTRY && static_cast<InfantryClass const *>(this)->Class->IsCloseRange;
+	WeaponTypeClass const * first = Get_Class_Weapon_Data(0)->Weapon;
+	if (!close_range && (first == NULL || first->Range > 2 * CELL_LEPTON)) {
+		return(false);
+	}
+	Coord const gap = Center_Coord() - TarCom->Center_Coord();
+	int const distance = Gamemd_Length_2D(gap.X, gap.Y);
+	return(distance >= 1.1 * CELL_LEPTON && distance <= 3 * CELL_LEPTON);
 }
 
 
@@ -2229,7 +2252,8 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
 	if (RTTI == RTTI_AIRCRAFT) {
 		dtime *= 2;
 	}
-	return(dtime + Random_Pick(1, 5));
+	dtime += Random_Pick(1, 5);
+	return(Is_Closing_In_For_Melee() ? dtime / 6 : dtime);
 }
 
 
