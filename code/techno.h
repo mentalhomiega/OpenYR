@@ -932,6 +932,7 @@ class TechnoClass :	public RadioClass,
 
 		virtual bool Can_Attack_Now(void) const;
 		virtual bool Can_Deploy_Now(void) const;
+		bool Can_Be_Selected_Now(void) const;
 		virtual bool Is_Immobilized(void) const;
 		virtual int Get_Max_Speed(void) const;
 		virtual int Rearm_Delay(int which=0) const;

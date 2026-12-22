@@ -7433,6 +7433,20 @@ bool TechnoClass::Can_Player_Move(void) const
 
 
 /// <summary>
+/// Whether a selection box and the next and previous object keys take this object (TechnoClass::CanBeSelectedNow,
+/// 0x6FC030): not a slave of a Slave Miner, a shut-down object, a vehicle in a tank bunker or one still being let out
+/// of a structure.
+/// </summary>
+bool TechnoClass::Can_Be_Selected_Now(void) const
+{
+	if (SlaveOwner != NULL || IsDeactivated || BunkerLinkedItem != NULL) {
+		return(false);
+	}
+	return(!IsTethered || Get_Cell_Ptr()->Cell_Building() == NULL);
+}
+
+
+/// <summary>
 /// Determines whether this object is currently able to attack.
 /// For units, returns false if it must deploy to fire while in a tube, or if it is immobilized.
 /// </summary>

@@ -1272,11 +1272,10 @@ ObjectClass * DisplayClass::Cell_Object(Cell const & cell, Point2D const & point
 }
 
 
-// gamemd's TechnoClass::CanBeSelectedNow (0x6FC030) refuses a slave owned by a Slave Miner. Its callers are
-// MapClass::NextObject (0x4AA2B0), DisplayClass::Prev_Object (0x4AA380) and the rubber band callback (0x4AC2B0).
-static bool Is_Slave_Object(ObjectClass const * object)
+// Whether the selection box and the next and previous object keys pass over the object.
+static bool Is_Passed_Over(ObjectClass const * object)
 {
-	return(object->Is_Techno() && ((TechnoClass const *)object)->SlaveOwner != NULL);
+	return(object->Is_Techno() && !static_cast<TechnoClass const *>(object)->Can_Be_Selected_Now());
 }
 
 
@@ -1318,7 +1317,7 @@ ObjectClass * DisplayClass::Next_Object(ObjectClass * object) const
 			/*
 			**	Verify that the object can be selected by and is owned by the player.
 			*/
-			if (obj != NULL && obj->Is_Players_Army() && !Is_Slave_Object(obj)) {
+			if (obj != NULL && obj->Is_Players_Army() && !Is_Passed_Over(obj)) {
 				if (firstobj == NULL) firstobj = obj;
 				if (foundmatch) return(obj);
 				if (object == obj) foundmatch = true;
@@ -1367,7 +1366,7 @@ ObjectClass * DisplayClass::Prev_Object(ObjectClass * object)  const
 			/*
 			**	Verify that the object can be selected by and is owned by the player.
 			*/
-			if (obj != NULL && obj->Is_Players_Army() && !Is_Slave_Object(obj)) {
+			if (obj != NULL && obj->Is_Players_Army() && !Is_Passed_Over(obj)) {
 				if (firstobj == NULL) firstobj = obj;
 				if (foundmatch) return(obj);
 				if (object == obj) foundmatch = true;
@@ -2505,8 +2504,8 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 /// Selects an object that the rubber band has caught.
 /// This routine is handed to the tactical map's rubber band scan so that it is called for
 /// every object inside the band. Only the player's own selectable objects are taken, and
-/// buildings are passed over unless they are of the sort that can undeploy into a unit. A slave
-/// owned by a Slave Miner is passed over too, as gamemd's rubber band callback (0x4AC2B0) refuses it.
+/// buildings are passed over unless they are of the sort that can undeploy into a unit. An object that
+/// cannot take orders now is passed over too, as gamemd's rubber band callback (0x4AC2B0) refuses it.
 /// The objects are only collected here; Select_Band_Caught selects them once the whole band is known.
 /// For a watcher the band takes the units of every player that the view shows.
 /// </summary>
@@ -2523,7 +2522,7 @@ void Bandbox_Selection_Callback(ObjectClass *object)
 		return;
 	}
 
-	if (house != NULL && house->Is_Player_Control() && !Is_Slave_Object(object)) {
+	if (house != NULL && house->Is_Player_Control() && !Is_Passed_Over(object)) {
 		if (object->Class_Of()->IsSelectable) {
 			bool selectable = false;
 			if (bptr != NULL) {

@@ -1,0 +1,28 @@
+; A selection box passes over a vehicle that cannot take orders (TechnoClass::CanBeSelectedNow, 0x6FC030): a Robot Tank (ROBO) that is shut down
+; for want of a Robot Control Center, and a tank inside a Tank Bunker. The box covers a Rhino (HTNK) and both.
+; Expected: the box selects HTNK alone, and a click still selects the Robot Tank.
+; Before the fix the box took ROBO and the bunkered Grizzly (MTNK) too.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/band-skips-shut-down.txt -Map XMP29U2.MAP -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST   (selected|where|bunker)|Exception"
+10 command CenterBase
+20 reveal
+30 view 60 40
+40 own NATBNK 62 42
+41 own ROBO 58 40
+42 own HTNK 59 42
+43 own MTNK 66 42
+60 select MTNK
+61 clickon MTNK 62 42
+300 bunkers
+310 select NONE
+320 windowcell press 55 37 -60 0
+321 hold 01
+322 windowcell move 60 40
+323 windowcell move 65 45 60 0
+324 windowcell move 65 45 60 0
+325 windowcell release 65 45 60 0
+326 release 01
+330 selected
+340 select NONE
+341 windowcell click 58 40
+345 selected
+350 quit

@@ -39,6 +39,7 @@ The box then selects each object whose drawing position lies inside it and that 
 - its type has [`Selectable=yes`](/keys/selectable/);
 - it is not a structure; or it is a structure that [undeploys into a vehicle](/keys/undeploysinto/) and is neither a [construction yard](/keys/constructionyard/) nor an [`IsMobileWar=yes`](/keys/ismobilewar/) structure; or its type sets [`IsSelectableCombatant=yes`](/keys/isselectablecombatant/);
 - it is out of [limbo](/glossary/#limbo);
+- it can take orders: it is not a slave of a slave miner, not [shut down](/keys/poweredunit/) for want of its control structure, not in a [tank bunker](/systems/tank-bunkers/), and not still being let out of a structure;
 - it has entered the playable area, the part of the map that [`LocalSize`](/keys/localsize/) declares;
 - it is not a loaner, meaning an object the scenario only lends the player. A loaner the player cannot currently move, such as one stunned by an [EMP pulse](/systems/emp-pulse/), is taken.
 
