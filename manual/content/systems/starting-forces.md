@@ -83,7 +83,7 @@ Houses take positions in this order:
 
 1. A house whose seat names a start position in [the launch file](/formats/spawn-ini/#who-is-playing) holds it before anybody draws. If that waypoint is not eligible, or another house already holds it, the house draws with the others instead.
 2. The remaining houses draw in turn. When no position is held yet, the house takes an eligible position at random. Otherwise it takes the open position with the greatest total distance from the positions already held.
-3. A house still without a position once every eligible waypoint is held starts at a random spot where an 8-by-8 block of cells inside the playable area is open ground that a tracked vehicle can cross. The start cell is three cells along on each axis from the block's first cell. This cell is found after the map has loaded, and the house holds no numbered position. When more than eight houses play, such a house takes instead the open ground farthest from the starts already held, in land the first held start can reach, and near ore where there is any. A house the map has no room for sits out, and a message names it.
+3. A house still without a position once every eligible waypoint is held starts at a random spot where an 8-by-8 block of cells inside the playable area is open ground that a tracked vehicle can cross. The spot is at least 16 cells from every start already held, along one axis or both, and a vehicle can drive from it to one of them. The start cell is three cells along on each axis from the block's first cell. This cell is found after the map has loaded, and the house holds no numbered position. When a hundred random spots are not enough, or more than eight houses play, such a house takes instead the open ground farthest from the starts already held, in land a held start can reach, and near ore where there is any. A house the map has no room for sits out, and a message names it.
 
 In a Cooperative match, the draw in step 2 is changed. The map's `[Header]` key `NumCoopHumanStartSpots=` (default `4`) says how many of its first waypoints are kept for people. A person draws at random among waypoints `0` up to that number and takes the next free one when the draw is held. A computer player takes the first free waypoint after them. A house these rules leave without a position draws as in step 2.
 
@@ -111,7 +111,9 @@ Each draw picks, in this order:
 2. Otherwise, a random infantry type from the infantry shortlist.
 3. If step 2 finds the infantry shortlist empty, the house stops drawing. [When placement fails](#when-placement-fails) covers the result.
 
-If the [placement search](#where-an-object-lands) cannot place a drawn object, the object is removed without being charged, and the house draws again.
+If the [placement search](#where-an-object-lands) cannot place a drawn object, the object is removed without being charged, and the house draws again. After a hundred failures in a row the house stops drawing.
+
+An object whose `Cost` is zero or less is charged the average price of the allowed types instead.
 
 A placed object starts on guard, or on area guard for a computer house. With [`InitialVeteran`](/keys/initialveteran/) set, each placed object starts [elite](/systems/veterancy/). Neither applies to the base unit.
 
@@ -129,8 +131,8 @@ A cell that already holds a vehicle, infantry, aircraft, or structure is refused
 
 ## When placement fails
 
-:::danger[Leave room around each start position for the whole budget]
-The house draws again after every object the search cannot place, with no limit on attempts. If the search area around a start position cannot hold what the budget buys, the house keeps drawing and discarding objects, and the scenario never finishes loading.
+:::caution[Leave room around each start position for the whole budget]
+The house draws again after an object the search cannot place, and stops after a hundred failures in a row. If the search area around a start position cannot hold what the budget buys, the house starts with fewer objects than the others.
 :::
 
 :::caution[An empty shortlist leaves a house short of its budget]

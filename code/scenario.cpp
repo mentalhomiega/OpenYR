@@ -1099,6 +1099,19 @@ bool Read_Scenario(char const * fname)
 }
 
 
+// Works out the ground every cell offers and which cells connect, from the terrain as it is now.
+static void Rebuild_Movement_Zones(void)
+{
+	Map.Reset_Iterator();
+	for (CellClass * cell = Map.Iterate(); cell != NULL; cell = Map.Iterate()) {
+		cell->Recalc_Attributes();
+	}
+
+	Map.Compute_Zone_Connections();
+	Map.Zone_Reset();
+}
+
+
 /***********************************************************************************************
  * Fill_In_Data -- Recreate all data that is not loaded with scenario.                         *
  *                                                                                             *
@@ -1226,16 +1239,7 @@ void Fill_In_Data(void)
 	/*
 	**	Reset the movement zones according to the terrain passability.
 	*/
-	Map.Reset_Iterator();
-	CellClass * cellptr = Map.Iterate();
-
-	while (cellptr) {
-		cellptr->Recalc_Attributes();
-		cellptr = Map.Iterate();
-	}
-
-	Map.Compute_Zone_Connections();
-	Map.Zone_Reset();
+	Rebuild_Movement_Zones();
 	Map.Reset_All_Subzones();
 	Map.Set_WasUnderBridge_Flags();
 
@@ -1434,6 +1438,7 @@ void Clear_Scenario(void)
 	**	own Init, which will Init the entire Map hierarchy.
 	*/
 	Map.PlayRect = Rect(0, 0, 0, 0);
+	Map.LocalRect = Rect(0, 0, 0, 0);
 	DebugString("Map.Init_Clear()\n");
 	Map.Init_Clear();
 	DebugString("Logic.Init()\n");
@@ -3267,23 +3272,58 @@ void Assign_Houses(void)
 }
 
 
+// The numbered starts the houses hold.
+static std::vector<StartCandidate> Held_Starts(void)
+{
+	std::vector<StartCandidate> held;
+	for (int index = 0; index < Houses.Count(); index++) {
+		if (Houses[index]->SpawnWaypoint >= 0) {
+			Cell const cell = Scen->Get_Waypoint_Cell(Houses[index]->SpawnWaypoint);
+			held.push_back({cell.X, cell.Y, false});
+		}
+	}
+	return(held);
+}
+
+
+// Can a vehicle drive between this cell and one of the starts? A start on ground no vehicle can stand on is left out, and without any other
+// start every cell will do. The movement zones must be those of the loaded terrain.
+static bool Reaches_A_Start(std::vector<StartCandidate> const & held, Cell const & start)
+{
+	constexpr int NO_ZONE = 0xFFFF;
+
+	bool asked = false;
+	for (StartCandidate const & other : held) {
+		Cell const cell(other.X, other.Y);
+		if (Map.Get_Cell_Zone(cell, MZONE_NORMAL, false) == NO_ZONE) {
+			continue;
+		}
+		if (Map.Is_Same_Cell_Zone(cell, start)) {
+			return(true);
+		}
+		asked = true;
+	}
+	return(!asked);
+}
+
+
 /// <summary>
-/// Makes up a shortfall of starting locations with open ground, since a map need not declare
+/// Makes up a shortfall of starting locations with random open ground, since a map need not declare
 /// a start position for everybody playing.
 /// </summary>
 /// <param name="waypts">The list of starting locations to append to.</param>
+/// <param name="held">The starts held so far; the spots appended are added.</param>
 /// <param name="usable">How many of the locations may actually be started from; raised as
 /// spots are appended.</param>
-/// <param name="wanted">How many are needed.</param>
-static void Append_Open_Start_Positions(DynamicVectorClass<Cell> & waypts, int & usable, int wanted)
+/// <param name="wanted">How many are needed. Fewer are appended when the tries run out.</param>
+static void Append_Open_Start_Positions(DynamicVectorClass<Cell> & waypts, std::vector<StartCandidate> & held, int & usable, int wanted)
 {
-	if (usable >= wanted) {
-		return;
-	}
+	constexpr int TRIES = 100;
+	constexpr int MIN_GAP = 16;
 
 	DebugString("Multiplayer start waypoint deficiency - looking for more start positions\n");
 
-	while (usable < wanted) {
+	for (int tries = 0; tries < TRIES && usable < wanted; tries++) {
 		Cell trycell = Cell(Map.MapRect.X + Random_Pick(10, Map.MapRect.Width - 10), Map.MapRect.Y + 10 + Random_Pick(0, Map.MapRect.Height - 10));
 
 		trycell = Map.Nearby_Location(trycell, SPEED_TRACK, -1, MZONE_NORMAL, false, Point2D(8, 8));
@@ -3293,6 +3333,11 @@ static void Append_Open_Start_Positions(DynamicVectorClass<Cell> & waypts, int &
 		// foundation of up to six cells, laid one cell north-west of the start, stays inside it.
 		if (trycell != CELL_NONE && Map.In_Local_Radar(Rect(trycell.X, trycell.Y, 8, 8))) {
 			Cell const start(trycell.X + 3, trycell.Y + 3);
+			StartCandidate const spot{start.X, start.Y, false};
+			if (Pick_Start_Candidate({spot}, held, MIN_GAP) < 0 || !Reaches_A_Start(held, start)) {
+				continue;
+			}
+			held.push_back(spot);
 			waypts.Add(start);
 			usable++;
 			DebugString("Random multiplayer start waypoint added at cell %d,%d\n", start.X, start.Y);
@@ -3330,29 +3375,17 @@ bool Takes_Start_Building(Cell const & start)
 
 /// <summary>
 /// Makes up a shortfall of starting locations in a match of more houses than the eight the old
-/// positions served: each house takes the open ground furthest from every start held so far, in
-/// the land the first held start can reach, with ore within sight where the map has any. The
-/// search reads the map alone, so every machine settles on the same cells. Fewer cells than
-/// wanted are appended when the map has no more room.
+/// positions served, or where random spots did not do: each house takes the open ground furthest from
+/// every start held so far, in land one of the held starts can reach, with ore within sight where the
+/// map has any. The search reads the map alone, so every machine settles on the same cells. Fewer cells
+/// than wanted are appended when the map has no more room.
 /// </summary>
-static void Append_Spread_Start_Positions(DynamicVectorClass<Cell> & waypts, int & usable, int wanted)
+static void Append_Spread_Start_Positions(DynamicVectorClass<Cell> & waypts, std::vector<StartCandidate> & held, int & usable, int wanted)
 {
 	constexpr int BLOCK = 8;			// The open square a construction yard and its neighbours need.
 	constexpr int GRID = 2;				// Spacing of the cells looked at.
 	constexpr int START_IN_BLOCK = 3;	// The start is cell 3 along each axis of the block.
 	constexpr int ORE_REACH = 12;
-
-	std::vector<StartCandidate> held;
-	for (int index = 0; index < Houses.Count(); index++) {
-		if (Houses[index]->SpawnWaypoint >= 0) {
-			Cell const cell = Scen->Get_Waypoint_Cell(Houses[index]->SpawnWaypoint);
-			held.push_back({cell.X, cell.Y, false});
-		}
-	}
-	Cell reference = CELL_NONE;
-	if (!held.empty()) {
-		reference = Cell(held[0].X, held[0].Y);
-	}
 
 	std::vector<StartCandidate> candidates;
 	for (int y = Map.MapRect.Y; y + BLOCK <= Map.MapRect.Y + Map.MapRect.Height; y += GRID) {
@@ -3363,7 +3396,7 @@ static void Append_Spread_Start_Positions(DynamicVectorClass<Cell> & waypts, int
 			}
 
 			Cell const start(x + START_IN_BLOCK, y + START_IN_BLOCK);
-			if (!Takes_Start_Building(start) || (reference != CELL_NONE && !Map.Is_Same_Cell_Zone(reference, start))) {
+			if (!Takes_Start_Building(start) || !Reaches_A_Start(held, start)) {
 				continue;
 			}
 
@@ -3688,6 +3721,7 @@ static void Create_Units(bool official)
 	// Keep the cells within two of the start clear so the base unit can deploy in place.
 	constexpr int MIN_PLACEMENT_DISTANCE = 3;
 	constexpr int MAX_PLACEMENT_DISTANCE = 32;
+	constexpr int MAX_FAILED_PLACEMENTS = 100;		// In a row for one house.
 
 	Cell centroid;			// centroid of this house's stuff
 	int unit_count = Session.Options.UnitCount;
@@ -3741,10 +3775,16 @@ static void Create_Units(bool official)
 			}
 		}
 	}
-	if (playing > DEFAULT_START_WAYPOINTS) {
-		Append_Spread_Start_Positions(open_ground, usable, wanted);
-	} else {
-		Append_Open_Start_Positions(open_ground, usable, wanted);
+	if (wanted > 0) {
+		// The zones are still those of the bare map the terrain was read into.
+		Rebuild_Movement_Zones();
+		std::vector<StartCandidate> held = Held_Starts();
+		if (playing <= DEFAULT_START_WAYPOINTS) {
+			Append_Open_Start_Positions(open_ground, held, usable, wanted);
+		}
+		if (usable < wanted) {
+			Append_Spread_Start_Positions(open_ground, held, usable, wanted);
+		}
 	}
 	int next_open = 0;
 
@@ -3885,11 +3925,17 @@ static void Create_Units(bool official)
 		}
 
 		int deployed_value = 0;
+		int failures = 0;
 
 		/*
 		**	Place objects; loop through all unit in this category
 		*/
 		while (deployed_value < max_value) {
+
+			if (failures >= MAX_FAILED_PLACEMENTS) {
+				DebugString("House %s has no room for more starting units\n", (char const *)hptr->Class->IniName);
+				break;
+			}
 
 			TechnoTypeClass const * tech = NULL;
 
@@ -3914,10 +3960,14 @@ static void Create_Units(bool official)
 
 			if (!Scan_Place_Object(obj, centroid, MIN_PLACEMENT_DISTANCE, MAX_PLACEMENT_DISTANCE)) {
 				delete obj;
+				failures++;
 			} else {
+				failures = 0;
 				DebugString("House %s deployed object %s\n", (char const *)hptr->Class->IniName, (char const *)tech->IniName);
 
-				deployed_value += tech->Raw_Cost();
+				// A free object takes an average share, so the budget always runs out.
+				int const cost = tech->Raw_Cost();
+				deployed_value += cost > 0 ? cost : average_cost;
 
 				if (Scen->Special.IsInitialVeteran) {
 					tobj->Veterancy.Set_Elite(true);

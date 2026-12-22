@@ -25,6 +25,6 @@ The limit does not apply when any playing seat in the [launch file](/formats/spa
 
 [The start position](/systems/starting-forces/#the-start-position) covers how houses choose among the eligible waypoints.
 
-:::danger[Leave open ground for houses without a waypoint]
-A house left without an eligible waypoint needs open ground (see [the start position](/systems/starting-forces/#the-start-position)). The game searches until it finds some, so on a map without it the scenario never finishes loading.
+:::caution[Leave open ground for houses without a waypoint]
+A house left without an eligible waypoint needs open ground (see [the start position](/systems/starting-forces/#the-start-position)). On a map without any, the house sits out.
 :::
