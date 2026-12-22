@@ -1592,13 +1592,62 @@ static bool Merge_Over_Installed(std::wstring const & installed, std::wstring co
 }
 
 
-// Moves the unpacked mod to Mods\<Folder>, keeping the old folder in `old` until the move works. The mod
+// What the staging folder of an install holds beside the unpacked mod: the installed copy it set aside, the name of the
+// mod's folder, and an empty file while the new copy is put in place.
+constexpr wchar_t const OldFolder[] = L"\\old";
+constexpr wchar_t const TargetNote[] = L"\\target.txt";
+constexpr wchar_t const PlacingNote[] = L"\\placing.txt";
+
+// The end of the name of a staging folder for a zip or folder the player chose; one of a download has none.
+constexpr wchar_t const FileStageSuffix[] = L"_file";
+
+
+// Writes a small file and waits until it is on the disk.
+static bool Write_To_Disk(std::wstring const & path, std::string const & bytes)
+{
+	HANDLE const file = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_WRITE_THROUGH, nullptr);
+	if (file == INVALID_HANDLE_VALUE) {
+		return false;
+	}
+	DWORD wrote = 0;
+	bool const ok = WriteFile(file, bytes.data(), static_cast<DWORD>(bytes.size()), &wrote, nullptr) && wrote == bytes.size() && FlushFileBuffers(file);
+	CloseHandle(file);
+	return ok;
+}
+
+
+// Undoes what an install that did not finish left in the mod folder: a half-placed copy goes, and the old copy the
+// install set aside comes back unless a whole mod stands there. False when the old copy is still in the staging folder.
+static bool Restore_Old_Folder(std::wstring const & stage, std::wstring const & target)
+{
+	std::wstring const old = stage + OldFolder;
+	if (setup::Is_File(stage + PlacingNote)) {
+		if (!Remove_All(target)) {
+			return !setup::Is_Directory(old);
+		}
+		DeleteFileW((stage + PlacingNote).c_str());
+	}
+	if (!setup::Is_Directory(old)) {
+		return true;
+	}
+	if (!setup::Is_Directory(target)) {
+		setup::FileFailureType failure;
+		return setup::Move_Folder(old, target, setup::FileRetryMs, false, failure);
+	}
+	Remove_All(old);
+	return true;
+}
+
+
+// Moves the unpacked mod to Mods\<Folder>, keeping the old folder in the staging folder until the move works. The mod
 // root is the unpack folder when it holds mod.ini, else its single top folder, else the folder that holds the
 // mod's marker files (the mod.ini is then written). Without any of these a download still installs from a
 // single top folder, but a manual install (require_ini) is refused. With `add` the unpacked files go on top of
-// the installed mod in the folder `merged`, which needs no mod.ini of its own.
-static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & places, std::wstring const & unpack, std::wstring const & old, bool require_ini, std::wstring & error, bool add = false, std::wstring const & merged = std::wstring())
+// the installed mod in a folder of their own, which needs no mod.ini of its own.
+static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & places, std::wstring const & stage, bool require_ini, std::wstring & error, bool add = false)
 {
+	std::wstring const unpack = stage + L"\\unpack";
+	std::wstring const merged = stage + L"\\merged";
 	std::error_code made;
 	std::wstring root = unpack;
 	std::vector<fs::path> entries;
@@ -1657,22 +1706,31 @@ static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & place
 	}
 
 	fs::create_directories(fs::path(places.Mods), made);
-	bool const had_old = setup::Is_Directory(target);
+	if (!Write_To_Disk(stage + TargetNote, Wide_To_Utf8(mod.Folder))) {
+		Remove_All(unpack);
+		error = L"Could not write in " + stage + L".";
+		return ResultType::Failed;
+	}
 	setup::FileFailureType failure;
-	if (had_old && !setup::Move_Folder(target, old, setup::FileRetryMs, false, failure)) {
+	if (setup::Is_Directory(target) && !setup::Move_Folder(target, stage + OldFolder, setup::FileRetryMs, false, failure)) {
 		Remove_All(unpack);
 		error = L"Could not move the installed " + mod.Name + L" aside. " + setup::Failure_Text(failure) + L" Is a file in it open?";
 		return ResultType::Failed;
 	}
-	if (!setup::Move_Folder(root, target, setup::FileRetryMs, true, failure)) {
-		if (had_old) {
-			setup::Move_Folder(old, target, setup::FileRetryMs, false, failure);
-		}
+	// A folder that cannot be renamed is copied, and a stop halfway leaves part of the mod in place. The note says so until it is whole.
+	bool const noted = Write_To_Disk(stage + PlacingNote, "");
+	if (!noted || !setup::Move_Folder(root, target, setup::FileRetryMs, true, failure)) {
 		setup::FileFailureType const reported = failure;
+		bool const restored = Restore_Old_Folder(stage, target);
 		Remove_All(unpack);
-		error = L"Could not put " + mod.Name + L" in " + places.Mods + L". " + setup::Failure_Text(reported);
+		error = L"Could not put " + mod.Name + L" in " + places.Mods + L". " + (noted ? setup::Failure_Text(reported) : std::wstring());
+		if (!restored) {
+			error += L" The copy you had is in " + stage + OldFolder + L" and is put back at the next start.";
+		}
 		return ResultType::Failed;
 	}
+	DeleteFileW((stage + PlacingNote).c_str());
+	Remove_All(stage + OldFolder);
 	return ResultType::Done;
 }
 
@@ -1743,17 +1801,9 @@ static ContinueType Progress_Gate(InstallOptionsType const & options, wchar_t co
 }
 
 
-// Puts the old mod folder an install set aside back when the mod folder is gone, then removes what is left of it.
-static void Restore_Old_Folder(std::wstring const & old, std::wstring const & target)
+static std::wstring Old_Copy_Stuck_Text(ModType const & mod, std::wstring const & stage)
 {
-	if (!setup::Is_Directory(old)) {
-		return;
-	}
-	if (!setup::Is_Directory(target)) {
-		setup::FileFailureType failure;
-		setup::Move_Folder(old, target, setup::FileRetryMs, false, failure);
-	}
-	Remove_All(old);
+	return L"Could not put back the copy of " + mod.Name + L" that an earlier install left in " + stage + OldFolder + L". Is a file in it or in the mod's folder open?";
 }
 
 
@@ -1781,10 +1831,12 @@ static ResultType Install_Mod_From_Path_Steps(ModType const & mod, PlacesType co
 		return ResultType::Failed;
 	}
 
-	std::wstring const stage = places.Mods + L"\\" + DownloadFolder + L"\\" + Sanitize(mod.Id) + L"_file";
+	std::wstring const stage = places.Mods + L"\\" + DownloadFolder + L"\\" + Sanitize(mod.Id) + FileStageSuffix;
 	std::wstring const unpack = stage + L"\\unpack";
-	std::wstring const old = stage + L"\\old";
-	Restore_Old_Folder(old, places.Mods + L"\\" + mod.Folder);
+	if (!Restore_Old_Folder(stage, places.Mods + L"\\" + mod.Folder)) {
+		error = Old_Copy_Stuck_Text(mod, stage);
+		return ResultType::Failed;
+	}
 	Remove_All(stage);
 	fs::create_directories(fs::path(unpack), made);
 	if (made) {
@@ -1808,7 +1860,10 @@ static ResultType Install_Mod_From_Path_Steps(ModType const & mod, PlacesType co
 	}
 
 	bool const add = options.Add && setup::Is_Directory(places.Mods + L"\\" + mod.Folder);
-	ResultType const swapped = Swap_In_Unpacked(mod, places, unpack, old, true, error, add, stage + L"\\merged");
+	ResultType const swapped = Swap_In_Unpacked(mod, places, stage, true, error, add);
+	if (swapped != ResultType::Done && setup::Is_Directory(stage + OldFolder)) {
+		return swapped;
+	}
 	Remove_All(stage);
 	std::error_code ignored;
 	fs::remove(fs::path(places.Mods) / DownloadFolder, ignored);
@@ -1836,7 +1891,6 @@ static ResultType Install_Mod_Steps(ModType const & mod, PlacesType const & plac
 	std::wstring const part = stage + L"\\package.part";
 	std::wstring const archive = stage + L"\\package.zip";
 	std::wstring const unpack = stage + L"\\unpack";
-	std::wstring const old = stage + L"\\old";
 	std::wstring const target = places.Mods + L"\\" + mod.Folder;
 
 	std::error_code made;
@@ -1847,8 +1901,11 @@ static ResultType Install_Mod_Steps(ModType const & mod, PlacesType const & plac
 	}
 	Remove_All(unpack);
 
-	// An old copy left by an install that died between the two moves is put back before anything else.
-	Restore_Old_Folder(old, target);
+	// What an install that died left is undone before anything else.
+	if (!Restore_Old_Folder(stage, target)) {
+		error = Old_Copy_Stuck_Text(mod, stage);
+		return ResultType::Failed;
+	}
 
 	// A part or archive kept from an earlier try only counts for the same download.
 	std::wstring const key_file = stage + L"\\package.key";
@@ -1942,7 +1999,7 @@ static ResultType Install_Mod_Steps(ModType const & mod, PlacesType const & plac
 		return ResultType::Cancelled;
 	}
 
-	ResultType const swapped = Swap_In_Unpacked(mod, places, unpack, old, false, error);
+	ResultType const swapped = Swap_In_Unpacked(mod, places, stage, false, error);
 	if (swapped != ResultType::Done) {
 		return swapped;
 	}
@@ -2327,22 +2384,38 @@ bool Recover_Mod_Installs(DataType const & data, PlacesType const & places)
 		return false;
 	}
 
+	std::vector<std::wstring> stages;
+	std::error_code walk;
+	for (fs::directory_iterator it(fs::path(root), walk), end; !walk && it != end; it.increment(walk)) {
+		if (it->is_directory(walk)) {
+			stages.push_back(it->path().filename().wstring());
+		}
+	}
+
 	bool recovered = false;
-	for (ModType const & mod : data.Mods) {
-		std::wstring const target = places.Mods + L"\\" + mod.Folder;
-		for (wchar_t const * suffix : {L"", L"_file"}) {
-			std::wstring const stage = root + L"\\" + Sanitize(mod.Id) + suffix;
-			if (!setup::Is_Directory(stage)) {
-				continue;
-			}
-			recovered = true;
-			if (Single_Folder_Name(mod.Folder)) {
-				Restore_Old_Folder(stage + L"\\old", target);
-			}
-			Remove_All(stage + L"\\unpack");
-			if (suffix[0] != L'\0') {
-				Remove_All(stage);
-			}
+	for (std::wstring const & name : stages) {
+		recovered = true;
+		std::wstring const stage = root + L"\\" + name;
+		bool const of_file = name.ends_with(FileStageSuffix);
+		std::wstring const id = of_file ? name.substr(0, name.size() - std::size(FileStageSuffix) + 1) : name;
+
+		// The folder the install noted, or for one of an older build the folder of the mod with this ID.
+		std::string noted;
+		std::ifstream file{fs::path(stage + TargetNote), std::ios::binary};
+		noted.assign((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+		file.close();
+		std::wstring folder = Utf8_To_Wide(noted);
+		if (folder.empty()) {
+			auto const mod = std::find_if(data.Mods.begin(), data.Mods.end(), [&id](ModType const & each) { return Sanitize(each.Id) == id; });
+			folder = mod != data.Mods.end() ? mod->Folder : id;
+		}
+
+		if (Single_Folder_Name(folder) && !Restore_Old_Folder(stage, places.Mods + L"\\" + folder)) {
+			continue;
+		}
+		Remove_All(stage + L"\\unpack");
+		if (of_file && !setup::Is_Directory(stage + OldFolder)) {
+			Remove_All(stage);
 		}
 	}
 

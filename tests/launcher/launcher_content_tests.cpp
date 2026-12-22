@@ -672,6 +672,42 @@ void Test_Recover_Mod_Installs(void)
 	Check(Read(root / "game" / "Mods" / "GedoMod" / "mod.ini") == "[Mod]\nName=Old\n", "an old folder does not replace a mod folder that is there");
 	Check(fs::exists(stage / "Gedo" / "package.part") && !fs::exists(stage / "Gedo" / "unpack") && !fs::exists(stage / "Gedo" / "old"), "the partial download is kept and the half unpack is removed");
 
+	// A copy that was cut off leaves part of the new mod in place, which its note tells apart from a whole one.
+	fs::path const target = root / "game" / "Mods" / "GedoMod";
+	fs::remove_all(target);
+	Write(target / "half.bin", "half");
+	Write(stage / "Gedo_file" / "placing.txt", "");
+	for (int file = 0; file < 10; file++) {
+		Write(stage / "Gedo_file" / "old" / ("part" + std::to_string(file) + ".mix"), "old");
+	}
+	Check(content::Recover_Mod_Installs(data, places), "an install stopped while it copied is found");
+	Check(!fs::exists(target / "half.bin") && Read(target / "part0.mix") == "old" && Read(target / "part9.mix") == "old", "the whole old copy replaces the half new one");
+
+	Write(root / "game" / "Mods" / "First" / "half.bin", "half");
+	Write(stage / "First_file" / "placing.txt", "");
+	Write(stage / "First_file" / "target.txt", "First");
+	Check(content::Recover_Mod_Installs(data, places) && !fs::exists(root / "game" / "Mods" / "First"), "half of a mod that was not installed before is removed");
+
+	Write(stage / "Own mod_file" / "old" / "mod.ini", "[Mod]\nName=Own\n");
+	Write(stage / "Odd_file" / "old" / "mod.ini", "[Mod]\nName=Odd\n");
+	Write(stage / "Odd_file" / "target.txt", "Odd+mod");
+	Check(content::Recover_Mod_Installs(data, places), "installs of mods the data file does not list are found");
+	Check(Read(root / "game" / "Mods" / "Own mod" / "mod.ini") == "[Mod]\nName=Own\n", "a mod that is not listed is put back under its own name");
+	Check(Read(root / "game" / "Mods" / "Odd+mod" / "mod.ini") == "[Mod]\nName=Odd\n", "the folder the install noted wins over the name of the staging folder");
+
+	{
+		// Another program holds a file of the half-placed mod, so nothing can be put back yet.
+		Write(target / "held.bin", "half");
+		Write(stage / "Gedo_file" / "placing.txt", "");
+		Write(stage / "Gedo_file" / "old" / "mod.ini", "[Mod]\nName=Kept\n");
+		HANDLE const held = CreateFileW((target / "held.bin").c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+		content::Recover_Mod_Installs(data, places);
+		Check(fs::exists(stage / "Gedo_file" / "old" / "mod.ini"), "an old copy that cannot be put back is kept");
+		CloseHandle(held);
+		content::Recover_Mod_Installs(data, places);
+		Check(Read(target / "mod.ini") == "[Mod]\nName=Kept\n" && !fs::exists(target / "held.bin"), "it is put back at the next start");
+	}
+
 	fs::remove_all(root);
 }
 
