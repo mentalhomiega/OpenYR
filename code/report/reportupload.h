@@ -202,3 +202,33 @@ class ReportResultsClass
 		std::set<std::string> Expected;
 		std::optional<ReportSendResult> Worst;
 };
+
+
+// Runs one sender at a time without losing a request that comes while it works. Safe from any thread.
+class ReportRoundsClass
+{
+	public:
+		// Asks for a round. Returns true when the caller has to start the sender, which then calls Next after each round.
+		bool Ask(void)
+		{
+			std::lock_guard<std::mutex> const guard(Lock);
+			bool const start = !Running;
+			Running = true;
+			Wanted = !start;
+			return(start);
+		}
+
+		// Whether the sender has another round to do; false ends it.
+		bool Next(void)
+		{
+			std::lock_guard<std::mutex> const guard(Lock);
+			Running = Wanted;
+			Wanted = false;
+			return(Running);
+		}
+
+	private:
+		std::mutex Lock;
+		bool Running = false;
+		bool Wanted = false;
+};

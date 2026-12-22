@@ -25,7 +25,6 @@
 #include "report/reportupload.h"
 #include "wallclock.h"
 
-#include <atomic>
 #include <cstdio>
 #include <cstring>
 #include <ctime>
@@ -59,8 +58,8 @@ fs::file_time_type const RunStart = fs::file_time_type::clock::now();
 
 // These are never freed: the sender thread may still be inside an upload when the game exits.
 
-// Whether the sender is already working through the waiting folder.
-std::atomic<bool> & Sending = *new std::atomic<bool>(false);
+// Whether the sender is working through the waiting folder, and whether it was asked for again meanwhile.
+ReportRoundsClass & Rounds = *new ReportRoundsClass();
 
 // The reports whose send failed during this run. The sender thread is the only user.
 std::set<std::string> & FailedThisRun = *new std::set<std::string>();
@@ -292,57 +291,66 @@ void Offer_Folders(SettingsType const & settings)
 }
 
 
+// Sends the reports that wait now, oldest first, until one fails in a way that is worth another try.
+void Send_Round(std::string const & url, fs::path const & pending, fs::path const & kept)
+{
+	std::vector<std::string> const waiting = Report_Pending_Ids(pending);
+	for (std::string const & id : waiting) {
+		std::string zip;
+		std::string meta;
+		{
+			// Closed before the files are removed, since Windows keeps an open file.
+			Read_Disk_File(pending / (id + ".zip"), zip);
+			Read_Disk_File(pending / (id + ".json"), meta);
+		}
+		std::string answer;
+		std::string error;
+		int status = 0;
+		CnCNet_Http_Post(url, zip, "application/zip", "X-OpenYR-Report: " + meta + "\r\n", SEND_TIMEOUT_MS, 4096, answer, error, &status);
+		ReportSendResult const result = Report_Classify_Send(status);
+		if (result == ReportSendResult::Sent) {
+			DebugString("Report: sent %s\n", id.c_str());
+			Report_Remove_Pending(pending, id);
+			Results.Settle(id, result);
+			continue;
+		}
+		if (result == ReportSendResult::Refused) {
+			DebugString("Report: %s refused, kept in the Reports folder: %s\n", id.c_str(), error.c_str());
+			Report_Keep_Unsent(pending, kept, id);
+			Results.Settle(id, result);
+			continue;
+		}
+		// A failure counts once per run, so a run that sends several times is still one game start.
+		if (FailedThisRun.insert(id).second && Report_Count_Failed_Start(pending, id) >= REPORT_MAX_FAILED_STARTS) {
+			DebugString("Report: %s not sent after %d game starts, kept in the Reports folder: %s\n", id.c_str(), REPORT_MAX_FAILED_STARTS, error.c_str());
+			Report_Keep_Unsent(pending, kept, id);
+			continue;
+		}
+		DebugString("Report: %s not sent, will try again next start: %s\n", id.c_str(), error.c_str());
+		break;
+	}
+	// Whatever this round did not reach waits for the next start too.
+	for (std::string const & id : waiting) {
+		Results.Settle(id, ReportSendResult::Retry);
+	}
+}
+
+
 /// <summary>
 /// Sends what is waiting, oldest first, on a thread of its own. A retryable failure stops the
-/// round, and what is left goes at the next start.
+/// round, and what is left goes at the next start. A call while the thread is still sending has it
+/// look for new reports once it is done.
 /// </summary>
 void Start_Sender(SettingsType const & settings)
 {
-	if (settings.Decision == ReportDecision::Skip || Sending.exchange(true)) {
+	if (settings.Decision == ReportDecision::Skip || !Rounds.Ask()) {
 		return;
 	}
 	// The thread works on its own copies, so that nothing it reads goes away under it at exit.
 	std::thread([url = settings.URL, pending = Pending_Folder(), kept = Kept_Folder()]() {
-		std::vector<std::string> const waiting = Report_Pending_Ids(pending);
-		for (std::string const & id : waiting) {
-			std::string zip;
-			std::string meta;
-			{
-				// Closed before the files are removed, since Windows keeps an open file.
-				Read_Disk_File(pending / (id + ".zip"), zip);
-				Read_Disk_File(pending / (id + ".json"), meta);
-			}
-			std::string answer;
-			std::string error;
-			int status = 0;
-			CnCNet_Http_Post(url, zip, "application/zip", "X-OpenYR-Report: " + meta + "\r\n", SEND_TIMEOUT_MS, 4096, answer, error, &status);
-			ReportSendResult const result = Report_Classify_Send(status);
-			if (result == ReportSendResult::Sent) {
-				DebugString("Report: sent %s\n", id.c_str());
-				Report_Remove_Pending(pending, id);
-				Results.Settle(id, result);
-				continue;
-			}
-			if (result == ReportSendResult::Refused) {
-				DebugString("Report: %s refused, kept in the Reports folder: %s\n", id.c_str(), error.c_str());
-				Report_Keep_Unsent(pending, kept, id);
-				Results.Settle(id, result);
-				continue;
-			}
-			// A failure counts once per run, so a run that sends several times is still one game start.
-			if (FailedThisRun.insert(id).second && Report_Count_Failed_Start(pending, id) >= REPORT_MAX_FAILED_STARTS) {
-				DebugString("Report: %s not sent after %d game starts, kept in the Reports folder: %s\n", id.c_str(), REPORT_MAX_FAILED_STARTS, error.c_str());
-				Report_Keep_Unsent(pending, kept, id);
-				continue;
-			}
-			DebugString("Report: %s not sent, will try again next start: %s\n", id.c_str(), error.c_str());
-			break;
-		}
-		// Whatever this round did not reach waits for the next start too.
-		for (std::string const & id : waiting) {
-			Results.Settle(id, ReportSendResult::Retry);
-		}
-		Sending = false;
+		do {
+			Send_Round(url, pending, kept);
+		} while (Rounds.Next());
 	}).detach();
 }
 

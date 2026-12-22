@@ -467,6 +467,18 @@ void Test_Results(void)
 }
 
 
+// A report queued while an earlier one is on its way gets a round of its own.
+void Test_Rounds(void)
+{
+	ReportRoundsClass rounds;
+	Check(rounds.Ask(), "the first request starts the sender");
+	Check(!rounds.Ask() && !rounds.Ask(), "requests while it sends start no second one");
+	Check(rounds.Next(), "but give it one more round");
+	Check(!rounds.Next(), "and only one");
+	Check(rounds.Ask() && !rounds.Next(), "a later request starts it again");
+}
+
+
 // Zips the named files as a report would. Prints the size of each file on its own, and of the zip.
 int Zip_Files(char const * out_path, int count, char ** paths)
 {
@@ -522,6 +534,7 @@ int main(int argc, char ** argv)
 	Test_Classify();
 	Test_Queue(root);
 	Test_Results();
+	Test_Rounds();
 
 	fs::remove_all(root, error);
 
