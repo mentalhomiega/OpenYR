@@ -72,13 +72,13 @@ static bool Read_DXGI_Output(HMONITOR monitor, HDRDisplayInfo & info, std::wstri
 	bool found = false;
 	for (UINT adapterindex = 0; !found; adapterindex++) {
 		IDXGIAdapter1 * adapter = nullptr;
-		if (factory->EnumAdapters1(adapterindex, &adapter) == DXGI_ERROR_NOT_FOUND) {
+		if (FAILED(factory->EnumAdapters1(adapterindex, &adapter))) {
 			break;
 		}
 
 		for (UINT outputindex = 0; !found; outputindex++) {
 			IDXGIOutput * output = nullptr;
-			if (adapter->EnumOutputs(outputindex, &output) == DXGI_ERROR_NOT_FOUND) {
+			if (FAILED(adapter->EnumOutputs(outputindex, &output))) {
 				break;
 			}
 
