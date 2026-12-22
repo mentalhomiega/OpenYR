@@ -70,6 +70,10 @@ static void Apply_Net_Picker(UINetLobbyState & state, UINetLobbyServiceClass & s
 	if (!picker.Open) {
 		return;
 	}
+	if (state.ListedColorsOnly && (picker.Custom != 0 || picker.Seat >= (int)state.Colors.size())) {
+		picker.Notice = "This room takes only its listed colors.";
+		return;
+	}
 	if (UI_Color_Pick_Clashes(picker, state.Rivals)) {
 		picker.Notice = "Another player has a color too close to this one.";
 		return;

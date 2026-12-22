@@ -181,6 +181,8 @@ struct UINetLobbyState
 	/// Is this person watching? The color button then says so and shows no swatch.
 	bool Watching = false;
 	UIColorPickState Picker;
+	/// Whether the room takes only the colors in Colors, as an online room does, so the picker's other colors are refused.
+	bool ListedColorsOnly = false;
 	/// The colors of the other players, for the picker's duplicate check.
 	std::vector<UIColorPickRival> Rivals;
 

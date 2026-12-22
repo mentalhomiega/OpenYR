@@ -6743,6 +6743,19 @@ void Test_Net_Setup_Screen(Rml::Context & context, CountingSystemInterfaceClass 
 		Drive(host, "pickopen");
 		Drive(host, "ok");
 		Check(!host.State.Picker.Open && !host.Result.has_value(), "Enter takes the picked color in a room");
+
+		host.State.ListedColorsOnly = true;
+		host.State.Colors.resize(8);
+		host.State.Color = -1;
+		host.State.CustomColor = 0;
+		Drive(host, "pickopen");
+		Drive(host, "pickfield", 96, "0");
+		Drive(host, "pickok");
+		Check(host.State.Picker.Open && !host.State.Picker.Notice.empty() && host.State.Color == -1 && host.State.CustomColor == 0,
+			"a room of listed colors refuses a free color and keeps the player's own");
+		Drive(host, "pickpreset", 0);
+		Drive(host, "pickok");
+		Check(!host.State.Picker.Open && host.State.Color == 0 && host.State.CustomColor == 0, "and takes a listed one");
 	}
 
 	UINetLobbyPresenterClass left(service, state);

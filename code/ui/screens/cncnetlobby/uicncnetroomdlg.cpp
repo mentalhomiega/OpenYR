@@ -874,6 +874,7 @@ void CnCNetRoomServiceClass::Fill_Colors_Teams_Starts(UINetLobbyState & state, C
 	UI_Fill_Stock_Colors(state.Colors, Room_Color_Count());
 	state.Color = (self != nullptr && self->Color >= 0 && self->Color < static_cast<int>(state.Colors.size())) ? self->Color : -1;
 	state.CustomColor = 0;
+	state.ListedColorsOnly = true;
 	state.Rivals.clear();
 
 	state.HasTeams = true;
