@@ -1407,8 +1407,9 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 			**	passenger instead and answers with the docking message (UnitClass radio handler, 0x7377D8 to 0x73797B).
 			**	AmphibiousEnter lets a passenger board a transport on water. The passenger's own zone is compared
 			**	with the transport's cell, as gamemd does with the movement zone of the passenger's type.
+			**	A shut-down transport, such as one waiting for its Operator, stays where it is.
 			*/
-			if (NavCom == NULL) {
+			if (NavCom == NULL && !IsDeactivated) {
 				bool const amphibious = PhobosRules::Set_Or(Class->AmphibiousEnter, Rule->IsAmphibiousEnter);
 				bool reachable = false;
 				if (from->Is_Foot()) {

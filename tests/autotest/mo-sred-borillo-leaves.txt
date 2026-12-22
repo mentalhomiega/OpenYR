@@ -1,0 +1,28 @@
+; Mental Omega Soviet 19: Power Hunger (SRED), objective 2. Morales boards the Borillo (DRIL), a vehicle of an allied house that is shut down until he, its Operator, is aboard. Three guards then board it by team script and it drives off, which opens the second part.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent132 -Script src-agent132/tests/autotest/mo-sred-borillo-leaves.txt -Mods MentalOmega -Map SRED.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST (wait|  (where (DRIL|MORALES)|cursor))|team 010003(20|25) |sprung 0100(0249|0321|0332|0336)|Exception"
+; Forced: local variables 1 to 4 (the reactors and the three EMP stations destroyed), and Morales is shielded on his way. The boarding is one click from the place where he starts, across two bridges.
+; Expected: the cursor over the Borillo is Enter. The Borillo stays on 251,195 while Morales walks; without the rule it drove off to meet him and he never got in. 01000249 springs when he boards (frame 3276 when written), then 01000321 (guards aboard), 01000332 (it leaves) and 01000336.
+1 triggerlog 1
+2 detaillog 0
+3 teamtrace 1
+5 waittrigger 01000085 4000
+13 forceshield MORALES 30000
+20 setlocal 1 1
+21 setlocal 2 1
+22 setlocal 3 1
+23 setlocal 4 1
+30 waittrigger 01000247 3000
+35 where DRIL
+37 cursor MORALES 251 195
+40 clickon MORALES 251 195
+600 where DRIL
+601 where MORALES
+1200 where DRIL
+1201 where MORALES
+1510 waittrigger 01000249 6000
+1515 where DRIL
+1520 waittrigger 01000321 3000
+1530 waittrigger 01000332 3000
+1540 waittrigger 01000336 1000
+1550 quit
