@@ -12343,6 +12343,20 @@ void BuildingClass::Post_Load(void)
 
 
 /// <summary>
+/// Lists the repair depots of a loaded game. A saved building is made without its type, so its constructor cannot.
+/// </summary>
+void BuildingClass::Post_Load_Game(void)
+{
+	UnitRepairFacilities.Clear();
+	for (int index = 0; index < Buildings.Count(); index++) {
+		if (Buildings[index]->Class->IsCanUnitRepair) {
+			UnitRepairFacilities.Add(Buildings[index]);
+		}
+	}
+}
+
+
+/// <summary>
 /// Is this building waiting to be told to get on with it?
 /// A building that has finished its current animation stage sits idle until the mission
 /// logic acknowledges the fact and moves it along.

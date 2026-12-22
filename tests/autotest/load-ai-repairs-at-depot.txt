@@ -1,0 +1,12 @@
+; A computer player's damaged vehicle on guard drives to the repair depot that stood when the game was saved, also after the
+; save was loaded: the Rhino's strength goes from 200 back to 400.
+; Run: scripts/run_autotest.ps1 -Build agent104 -Script src-agent104/tests/autotest/load-ai-repairs-at-depot.txt -Seconds 120 -Uncapped -StopAfterSteps -Filter "unitstate HTNK|LOADING GAME .*Complete|Exception"
+200 enemy NADEPT 60 60
+200 enemy HTNK 68 62
+250 command QuickSave
+255 command QuickLoad
+270 hurtany HTNK 50 enemy
+280 unitstate HTNK
+700 unitstate HTNK
+1000 unitstate HTNK
+1002 quit
