@@ -1,0 +1,17 @@
+; A vehicle that changes to a type with another locomotor as it crosses a shore keeps going. With the convert-shore-locomotor mod the
+; Amphibious Transport (LCRF) drives on land and becomes a hover copy (LCRF2) on water. On XMP08T2 87,65 is rough ground, 85,65 water.
+; Expected: "Convert: LCRF becomes LCRF2" and LCRF2 at 82,65 at frame 400; then "Convert: LCRF2 becomes LCRF" and LCRF at 89,65
+; at frame 800. Before the fix the transport stopped on the first water cell, and the old locomotor went on running after it was deleted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/convert-shore-locomotor.txt -Map XMP08T2.MAP -Mods src-agent143/tests/autotest/convert-shore-locomotor -Uncapped -Seconds 90 -Filter "AUTOTEST +(count|where|terrain)|Convert:|Exception"
+30 command CenterBase
+35 reveal
+36 terrain 82 65
+37 terrain 89 65
+40 own LCRF 87 65
+60 move LCRF 82 65
+400 where LCRF2
+401 where LCRF
+410 move LCRF2 89 65
+800 where LCRF
+801 where LCRF2
+810 quit

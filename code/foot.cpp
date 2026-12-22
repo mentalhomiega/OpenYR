@@ -195,6 +195,7 @@ FootClass::FootClass(HouseClass * house) :
 	IsDeploying(false),
 	IsLocomotorProcessing(false),
 	IsPiggybackEndPending(false),
+	IsLocomotorReplacePending(false),
 	WasSinking(false),
 	ChronoArrivalHold(0),
 	AttackMoveFollowers(0),
@@ -482,6 +483,7 @@ void FootClass::Late_Move_Start(bool step_flag)
 		drive->Late_Start(step_flag);
 	}
 	IsLocomotorProcessing = false;
+	Finish_Locomotor_Replacement();
 }
 
 
@@ -1525,7 +1527,11 @@ bool FootClass::Convert_Class(TechnoTypeClass const * type, void (* set_class)(F
 	}
 	set_class(*this, type);
 	if (std::memcmp(&type->Locomotor, &old_type->Locomotor, sizeof(type->Locomotor)) != 0) {
-		Replace_Locomotor();
+		if (IsLocomotorProcessing) {
+			IsLocomotorReplacePending = true;
+		} else {
+			Replace_Locomotor();
+		}
 	}
 	if (House != NULL) {
 		House->Tracking_Add(this);
@@ -1564,6 +1570,28 @@ void FootClass::Replace_Locomotor(void)
 		Locomotion->Power_On();
 	}
 	Assign_Destination(NULL);
+}
+
+
+/// <summary>
+/// Gives the object the locomotor of the type it changed to while its old locomotor was running, and sends it on to where
+/// it was going. Does nothing when no such change waits. Call it each time the locomotor's Process has returned.
+/// </summary>
+void FootClass::Finish_Locomotor_Replacement(void)
+{
+	if (!IsLocomotorReplacePending) {
+		return;
+	}
+	IsLocomotorReplacePending = false;
+	if (!IsActive || IsInLimbo) {
+		return;
+	}
+	AbstractClass * const going = NavCom;
+	Replace_Locomotor();
+	Path[0] = FACING_NONE;
+	if (going != NULL) {
+		Assign_Destination(going);
+	}
 }
 
 
@@ -4824,6 +4852,7 @@ void FootClass::AI(void)
 					Assign_Mission(MISSION_ENTER);
 				}
 			}
+			Finish_Locomotor_Replacement();
 			// FootClass::Update (0x4DA530) steps the walk counter on the walk rate while the locomotor moves, and on the idle rate
 			// while it stands still. A unit that stands still on a hover-attack target, and is not deployed, also steps on each
 			// walk-rate frame, and a DeployToLand foot of any kind in the air steps every frame. Warp-in is taken as a chrono teleport hold.
@@ -5211,6 +5240,7 @@ void FootClass::Serialize(SaveStreamClass & stream)
 	// IsAdvancingPlan -- set and cleared inside Advance_Planned_Order, so it is false whenever a save is made.
 	// IsLocomotorProcessing -- true only while the locomotor's Process runs.
 	// IsPiggybackEndPending -- set and consumed within one Process call.
+	// IsLocomotorReplacePending -- as well.
 	// MoveSoundHandle -- sound state; a loaded object starts its move sound again.
 	// IsMoveSoundPlaying
 	// MoveSoundDelay

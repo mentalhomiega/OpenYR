@@ -389,6 +389,9 @@ class FootClass : public TechnoClass
 		bool IsLocomotorProcessing;
 		bool IsPiggybackEndPending;
 
+		// The object changed to a type with another locomotor while its own was running.
+		bool IsLocomotorReplacePending;
+
 		// The cell, house and radius that SensorsSight coverage was last laid down for. The
 		// radius is not saved; Restore_Sensor_Radii rebuilds it from the type once a load has resolved the pointers.
 		Cell SensorCell;
@@ -586,6 +589,7 @@ class FootClass : public TechnoClass
 		bool Type_Change_Fits_Transport(TechnoTypeClass const * type) const;
 		void Teleport_To(Coord dest);
 		void Replace_Locomotor(void);
+		void Finish_Locomotor_Replacement(void);
 		// Starts a chronosphere warp that holds the object on its cell and then lands it at dest.
 		void Begin_Chrono_Warp(Coord dest);
 		// A chrono reinforcement is placed on the map, prepared with Begin_Chrono_Arrival, and then set going with Start_Chrono_Arrival.
