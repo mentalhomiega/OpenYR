@@ -1,0 +1,69 @@
+; A hand-written map for the test of triggers that force each other and bring in an undefined team. It is not a game map and holds no game data.
+[Basic]
+Name=Hostile map test
+Player=Americans
+NewINIFormat=4
+Percent=0
+IsSinglePlayer=yes
+
+[Map]
+Theater=TEMPERATE
+Size=0,0,60,60
+LocalSize=2,4,56,50
+
+[Houses]
+0=Americans
+1=Russians
+
+[Americans]
+IQ=0
+Edge=West
+Color=DarkBlue
+Allies=Americans
+Credits=20
+TechLevel=10
+PlayerControl=yes
+PercentBuilt=0
+NodeCount=0
+
+[Russians]
+IQ=0
+Edge=East
+Color=DarkRed
+Allies=Russians
+Credits=20
+TechLevel=10
+PlayerControl=no
+PercentBuilt=0
+NodeCount=0
+
+[Waypoints]
+0=30030
+98=30030
+
+[Units]
+0=Americans,MTNK,256,28,30,0,Guard,None,0,0,0,0
+
+[Triggers]
+01000001=Americans,<none>,Forces itself,0,1,1,1,0
+01000002=Americans,<none>,Forces the third,0,1,1,1,0
+01000003=Americans,<none>,Forces the second,0,1,1,1,0
+01000004=Americans,<none>,Brings in nobody,0,1,1,1,0
+
+[Events]
+01000001=1,13,0,1
+01000002=1,13,0,2
+01000003=1,13,0,900
+01000004=1,13,0,3
+
+[Actions]
+01000001=1,22,2,01000001,0,0,0,0,A
+01000002=1,22,2,01000003,0,0,0,0,A
+01000003=1,22,2,01000002,0,0,0,0,A
+01000004=3,7,1,01FFFFFF,0,0,0,0,A,80,1,01FFFFFF,0,0,0,0,A,107,1,01FFFFFF,0,0,0,0,A
+
+[Tags]
+01000011=0,Tag 1,01000001
+01000012=0,Tag 2,01000002
+01000013=0,Tag 3,01000003
+01000014=0,Tag 4,01000004

@@ -1,0 +1,2 @@
+; Side B of load-drop-side-a.txt: every step of its loading takes 40 seconds.
+0 loadpace 40000

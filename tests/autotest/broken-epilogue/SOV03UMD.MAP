@@ -1,0 +1,9 @@
+; Not a game map: it asks for an expansion that does not exist, so the game refuses it before it reads the map.
+[Basic]
+Name=Broken epilogue
+RequiredAddOn=5
+
+[Map]
+Theater=TEMPERATE
+Size=0,0,60,60
+LocalSize=2,4,56,50

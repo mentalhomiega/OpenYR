@@ -1,0 +1,3 @@
+; Side C of load-drop-side-a.txt.
+1 log netsync side C: loaded, drops side B alone
+600 log netsync side C: still in the match

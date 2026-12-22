@@ -1,0 +1,6 @@
+; Three seats, of which side B hangs while the match loads, for scripts/run_netsync.ps1. The two that have loaded wait ConnTimeout and drop
+; it. Side C comes after side B in side A's list and was dropped with it before, so the match broke in two.
+; Expected: the logs of sides A and C each hold one "failed to make it into the game" line, which names SyncB, and their SYNC check lines are equal.
+; Run: scripts/run_netsync.ps1 -Map XMP29U2.MAP -ThirdSeat -SettingsLines ConnTimeout=900 -ScriptA tests/netsync/load-drop-side-a.txt -ScriptB tests/netsync/load-drop-side-b.txt -ScriptC tests/netsync/load-drop-side-c.txt -Seconds 90 -KeepDir <folder>
+1 log netsync side A (the host): loaded, drops side B alone
+600 log netsync side A (the host): still in the match
