@@ -148,6 +148,8 @@ ui briefing
 0 waitcell SENGINEER 130 114 8 600
 1 capture SENGINEER 128 116
 0 waitowns player GAPOWRE 1 1200
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
 1 move HTNK 121 84
 1 move HTK 121 84
 1 move E2 121 84
@@ -158,9 +160,16 @@ ui briefing
 300 move SENGINEER 121 84
 301 forceshield SENGINEER 1500
 0 waitcell HTNK 121 84 8 1200
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
 0 waitcell SENGINEER 121 84 8 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
 1 capture SENGINEER 119 82
 0 waitowns player GAPOWRF 1 1200
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
 1 move HTNK 93 114
 1 move HTK 93 114
 1 move E2 93 114
@@ -171,7 +180,13 @@ ui briefing
 300 move SENGINEER 93 114
 301 forceshield SENGINEER 1500
 0 waitcell HTNK 93 114 8 1200
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
 0 waitcell SENGINEER 93 114 8 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
 1 capture SENGINEER 91 116
 0 waitowns player GAPOWRC 1 1200
 1 hurt GAPOWRD 100
