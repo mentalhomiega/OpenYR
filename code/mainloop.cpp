@@ -208,6 +208,9 @@ static void Clear_Match_Outcome(void)
 	PlayerLoses = false;
 	PlayerRestarts = false;
 	PlayerAborts = false;
+
+	// The map gets no word of a button let go after the match, so the press ends here.
+	Map.Abort_Drag_Select();
 }
 
 

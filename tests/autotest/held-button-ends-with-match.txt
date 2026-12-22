@@ -1,0 +1,9 @@
+; The left button is held on the map as a match is restarted, which ends it the way a win does. The map gets no word of the release between
+; two matches, so the press must end with the match; it counted as held in the next one.
+; Expected: "button held 1" before the restart and "button held 0" after it, and no Exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/held-button-ends-with-match.txt -AIPlayers 0 -Width 800 -Height 600 -Seconds 90 -StopAfterSteps -Filter "AUTOTEST leftovers|AUTOTEST frame|Exception"
+90 windowpress 300 300
+92 leftovers
+95 restart
+100 leftovers
+120 quit
