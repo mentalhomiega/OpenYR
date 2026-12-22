@@ -1,0 +1,18 @@
+; Waypoint mode, a picked-up waypoint and beacon mode end with the game. The mission is restarted while a waypoint is picked up; the
+; pointer was hidden afterwards, and each mouse move wrote into the deleted path.
+; Expected: "modes ... waypoint 1" before the restart and "waypoint 0 beacon 0" after it, and no Exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/waypoint-mode-restart.txt -Campaign -Map ALL01UMD.MAP -Width 800 -Height 600 -Seconds 200 -Uncapped -Filter "AUTOTEST modes|Restart|Exception"
+ui briefing
+30 command CenterBase
+40 command WaypointMode
+45 windowclick 400 300
+50 windowclick 480 300
+55 windowclick 400 300
+60 modes
+70 restart
+ui briefing
+90 modes
+95 windowmove 420 320
+100 windowmove 460 340
+120 command PlaceBeacon
+140 quit

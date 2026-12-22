@@ -313,6 +313,14 @@ void DisplayClass::Init_Clear(void)
 	IsTentative = false;
 	IsSellMode = false;
 	IsPowerMode = false;
+	IsWaypointMode = false;
+	IsPlaceBeaconMode = false;
+	AttackMoveArmed = false;
+	// The picked-up waypoint belongs to a path that went with the last game's houses. Picking it up hid the pointer.
+	if (DraggedWaypoint != NULL) {
+		DraggedWaypoint = NULL;
+		Show_Mouse();
+	}
 	Reset_Planning_Mode();
 
 	/*
