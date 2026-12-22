@@ -243,7 +243,7 @@ The second test also stops a [`Charges=yes`](/keys/charges/) defense from starti
 
 #### Overpowered defenses
 
-Soldiers whose second weapon has an [`ElectricAssault=yes`](/keys/electricassault/) warhead can charge an [`Overpowerable=yes`](/keys/overpowerable/) structure of their own house or an allied one. Their shots at it do it no damage. An idle soldier of this kind standing next to such a structure of its own house starts charging it by itself; a player can also order a soldier to attack the structure.
+Soldiers whose second weapon has an [`ElectricAssault=yes`](/keys/electricassault/) warhead can charge an [`Overpowerable=yes`](/keys/overpowerable/) structure of their own house or an allied one. Their shots at it do it no damage. A soldier of this kind on guard or area guard next to such a structure of its own house starts charging it by itself. It stops when an enemy it can shoot comes into its range, and charges again once it is idle. A player can also order a soldier to attack the structure, and an ordered soldier keeps charging.
 
 Two soldiers charging a structure keep it operational through a shortfall, and a structure that is switched off comes back into service while two charge it. A single charger does neither, whatever the house's power. The structure is **overpowered** while three or more soldiers charge it, or while at least one does, it is switched on and its house has full power. An overpowered structure passes the weapons test even while its house is short of power, and it fires its `Secondary` weapon instead of its `Primary`. A [`PoweredSpecial=yes`](/keys/poweredspecial/) structure still goes out of service in a blackout, however many soldiers charge it.
 

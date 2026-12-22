@@ -993,6 +993,14 @@ int FootClass::Do_MISSION_ATTACK(void)
 {
 	Hover_Attack_Lift_Off();
 
+	// A charge that started by itself ends as soon as something to shoot at comes into range (0x4D4DC0).
+	if (Is_Charging_Unordered()) {
+		AbstractClass * const threat = Greatest_Threat(THREAT_RANGE, PositionCoord, false);
+		if (threat != NULL) {
+			Assign_Target(threat);
+		}
+	}
+
 	if (TarCom != NULL) {
 		Approach_Target();
 	} else {
@@ -1204,6 +1212,41 @@ bool FootClass::Retry_Structure_Entry(void)
 }
 
 
+/// <summary>
+/// Starts charging this soldier's own Overpowerable structure next to it, when its second weapon has an ElectricAssault
+/// warhead (FootClass::Mission_Guard, 0x4D5070, and Mission_AreaGuard, 0x4D6AA0). The structure is marked as a target the
+/// soldier took by itself, a mark that any later target or order clears.
+/// </summary>
+/// <returns>bool; Did it find one?</returns>
+bool FootClass::Charge_Adjacent_Structure(void)
+{
+	if (TarCom != NULL || RTTI != RTTI_INFANTRY) {
+		return(false);
+	}
+	WeaponTypeClass const * second = Get_Class_Weapon_Data(1)->Weapon;
+	if (second == NULL || second->WarheadPtr == NULL || !second->WarheadPtr->IsElectricAssault) {
+		return(false);
+	}
+	for (FacingType facing = FACING_FIRST; facing < FACING_COUNT; facing++) {
+		BuildingClass * building = Map[Adjacent_Cell(Get_Cell(), facing)].Cell_Building();
+		if (building != NULL && building->Class->IsOverpowerable && building->House == House) {
+			Assign_Target(building);
+			IsOpportunityTarget = true;
+			Assign_Mission(MISSION_ATTACK);
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+bool FootClass::Is_Charging_Unordered(void) const
+{
+	BuildingClass const * building = IsOpportunityTarget && TarCom != NULL ? TarCom->As_BuildingClass() : NULL;
+	return(building != NULL && building->Class->IsOverpowerable && building->House == House);
+}
+
+
 /***********************************************************************************************
  * FootClass::Mission_Guard -- Handles the AI for guarding in place.                           *
  *                                                                                             *
@@ -1225,19 +1268,8 @@ int FootClass::Do_MISSION_GUARD(void)
 		return(Current_Mission_Control().Normal_Delay());
 	}
 
-	// A soldier with an ElectricAssault second weapon starts charging its own Overpowerable structure next to it (FootClass::Mission_Guard, 0x4D5070).
-	if (TarCom == NULL && RTTI == RTTI_INFANTRY) {
-		WeaponTypeClass const * second = Get_Class_Weapon_Data(1)->Weapon;
-		if (second != NULL && second->WarheadPtr != NULL && second->WarheadPtr->IsElectricAssault) {
-			for (FacingType facing = FACING_FIRST; facing < FACING_COUNT; facing++) {
-				BuildingClass * building = Map[Adjacent_Cell(Get_Cell(), facing)].Cell_Building();
-				if (building != NULL && building->Class->IsOverpowerable && building->House == House) {
-					Assign_Target(building);
-					Assign_Mission(MISSION_ATTACK);
-					return(1);
-				}
-			}
-		}
+	if (Charge_Adjacent_Structure()) {
+		return(1);
 	}
 
 	if (TarCom != NULL) {
@@ -2247,6 +2279,8 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
 			Approach_Target();
 		}
 	}
+
+	Charge_Adjacent_Structure();
 
 	int dtime = Current_Mission_Control().Normal_Delay();
 	if (RTTI == RTTI_AIRCRAFT) {

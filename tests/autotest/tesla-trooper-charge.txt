@@ -1,0 +1,31 @@
+; Tesla Troopers (SHK) beside the player's Tesla Coil (TESLA) charge it by themselves on guard and on area guard (FootClass::Mission_Guard, 0x4D5070,
+; and Mission_AreaGuard, 0x4D6AA0). A charge that started by itself ends when an enemy comes into range (FootClass::Mission_Attack, 0x4D4E0D);
+; an ordered one goes on.
+; Expected: the trooper sent to 61,20 with a guard area order charges the coil at frame 200. Two new troopers on guard charge it at frame 300. When an
+; enemy GI (E1) stands in their range, they target it until it is dead, and both charge again at frame 600. After an attack order on the coil they keep
+; the coil as their target beside the next GI.
+; Before the fix the trooper on area guard never charged, and those on guard never turned on the GI.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/tesla-trooper-charge.txt -Map XMP29U2.MAP -Seconds 90 -Filter "AUTOTEST   (where|reaction|overpower)|Exception"
+10 command CenterBase
+20 reveal
+30 own NAPOWR 66 16
+40 own TESLA 62 20
+41 own SHK 61 24
+42 planguard SHK 61 20
+200 overpower 62 20
+201 reaction SHK
+210 kill SHK 1
+215 own SHK 61 20
+216 own SHK 63 20
+300 overpower 62 20
+310 enemy E1 61 23
+330 reaction SHK
+350 reaction SHK
+600 overpower 62 20
+601 where E1
+602 reaction SHK
+610 strike SHK 62 20
+640 enemy E1 61 23
+660 reaction SHK
+680 reaction SHK
+690 quit

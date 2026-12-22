@@ -655,6 +655,8 @@ class FootClass : public TechnoClass
 		virtual ResultType Take_Damage(int & damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source=0, bool forced=false, bool=false, HouseClass * sourcehouse=NULL) override;
 		virtual void Iron_Curtain(int duration, HouseClass * source, bool force_shield) override;
 		virtual void Death_Announcement(TechnoClass const * source=0) const override;
+		bool Charge_Adjacent_Structure(void);
+		bool Is_Charging_Unordered(void) const;
 		virtual bool Captured(HouseClass * newowner) override;
 		virtual bool Set_Owning_House(HouseClass * newowner, bool announce) override;
 		virtual void Berzerk(void) {};
