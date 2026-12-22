@@ -1,0 +1,28 @@
+; A Chrono Legionnaire (CLEG) ordered onto a Rhino (HTNK) inside a Tank Bunker (NATBNK) attacks the bunker (TechnoClass::SetTarget, 0x6FCDB0), and a
+; Brute (BRUTE), whose weapon reaches less than 1.5 cells, cannot fire at the tank (TechnoClass::GetFireError, 0x6FC393).
+; Expected: the reaction line of CLEG shows NATBNK as its target, the warp starts on NATBNK, and the canfire line of BRUTE says the shot at the vehicle is
+; illegal. Before the fix the target was HTNK, and the warp started on it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/bunkered-vehicle-target.txt -Map XMP08T2.MAP -Seconds 120 -Filter "AUTOTEST   (bunker|where|reaction|canfire)|AUTOTEST warp|Exception"
+30 reveal
+31 view 62 43
+40 own NATBNK 62 43
+50 own HTNK 65 47
+245 select HTNK
+250 clickon HTNK 62 43
+440 bunkers
+450 own CLEG 65 40
+460 select CLEG
+461 hold 17
+462 windowcell click 63 44 0 -6
+463 release 17
+470 reaction CLEG
+520 reaction CLEG
+530 kill CLEG 1
+540 own BRUTE 61 45
+550 select BRUTE
+551 hold 17
+552 windowcell click 63 44 0 -6
+553 release 17
+560 reaction BRUTE
+620 reaction BRUTE
+630 quit

@@ -5516,6 +5516,11 @@ FireErrorType TechnoClass::Weapon_Target_Refusal(WeaponTypeClass const * weapon,
 		return(FIRE_ILLEGAL);
 	}
 
+	// A weapon of less than one and a half cells' range does not reach into a tank bunker (TechnoClass::GetFireError, 0x6FC393).
+	if (techno != NULL && techno->Is_Bunkered() && weapon->Range < CELL_LEPTON * 3 / 2) {
+		return(FIRE_ILLEGAL);
+	}
+
 	// A locomotor warhead, such as the Magnetron's, does not fire at an Organic target, whatever its armor (TechnoClass::GetFireError, 0x6FC0B0).
 	if (techno != NULL && weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsLocomotor && techno->TClass->IsOrganic) {
 		return(FIRE_ILLEGAL);
@@ -5819,6 +5824,16 @@ void TechnoClass::Assign_Target(AbstractClass * target)
 		Ammo = 0;
 		target = NULL;
 	} else {
+
+		// A temporal or locomotor weapon and an airstrike caller aim at the bunker of a bunkered vehicle (TechnoClass::SetTarget, 0x6FCDB0).
+		TechnoClass * const inside = target->As_TechnoClass();
+		if (inside != NULL && inside->Is_Bunkered()) {
+			WeaponTypeClass const * first = Get_Class_Weapon_Data(0)->Weapon;
+			bool const lifts = first != NULL && first->WarheadPtr != NULL && first->WarheadPtr->IsLocomotor;
+			if (TemporalImUsing || lifts || TClass->AirstrikeTeam > 0) {
+				target = inside->BunkerLinkedItem;
+			}
+		}
 
 		/*
 		**	Prevent targeting of self.
