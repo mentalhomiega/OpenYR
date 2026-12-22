@@ -264,7 +264,7 @@ TechnoClass * Player_Techno(int id)
 	TargetClass target;
 	target.Decode(id);
 	TechnoClass * techno = target.As_Techno();
-	if (techno == NULL || !techno->IsActive || techno->IsInLimbo || techno->House != PlayerPtr) {
+	if (techno == NULL || !techno->IsActive || techno->IsInLimbo || !techno->House->Is_Player_Control()) {
 		return(NULL);
 	}
 	return(techno);
@@ -324,7 +324,7 @@ void Add_Own(DynamicVectorClass<T *> & list, Observation & observation)
 {
 	for (int index = 0; index < list.Count(); index++) {
 		T * object = list[index];
-		if (object->House != PlayerPtr || object->IsInLimbo || !object->IsActive) continue;
+		if (!object->House->Is_Player_Control() || object->IsInLimbo || !object->IsActive) continue;
 		OwnObject own;
 		own.Id = Id_Of(object);
 		own.Type = object->Class->Name();
@@ -497,7 +497,7 @@ Observation Build_Observation(bool full_triggers, int grid)
 
 	for (int index = 0; index < Technos.Count() && o.Enemies.size() < MAX_ENEMIES && o.Allies.size() < MAX_ENEMIES; index++) {
 		TechnoClass * techno = Technos[index];
-		if (techno->IsInLimbo || !techno->IsActive || techno->Strength <= 0 || techno->House == PlayerPtr) continue;
+		if (techno->IsInLimbo || !techno->IsActive || techno->Strength <= 0 || techno->House->Is_Player_Control()) continue;
 		bool const allied = techno->House->Is_Ally(PlayerPtr);
 		Cell const cell = techno->Get_Cell();
 		if (!Map.In_Local_Radar(cell) || Map.Is_Shrouded(techno->Center_Coord()) || techno->Visual_Character(false) == 5) continue;

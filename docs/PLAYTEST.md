@@ -83,7 +83,7 @@ An `id` is the number an observation gives an object. It identifies the object f
 | `frame`, `scenario`, `house` | The game frame, the map name and the player's house. |
 | `credits`, `power` | Money, and the power `output` and `drain`. |
 | `score` | `kills` and `losses` of structures and units, and `value`, their sum. |
-| `own` | The player's objects: `id`, `type`, `kind` (building, unit, infantry or aircraft), `x`, `y`, `hp`, `max_hp`, `mission`, `role` and `can_deploy`; `mind_control` is present and true for an object whose weapon takes its target over. |
+| `own` | The player's objects, with those of the houses a mission gives to the player (`PlayerControl=yes`): `id`, `type`, `kind` (building, unit, infantry or aircraft), `x`, `y`, `hp`, `max_hp`, `mission`, `role` and `can_deploy`; `mind_control` is present and true for an object whose weapon takes its target over. |
 | `supers` | The superweapon and special-action cameos the player has: `name`, `ready` (charged and not suspended), `needs_target` (false when a press fires it) and `charge` (0 to 100). |
 | `enemies` | Objects of houses that are not allied with the player and that stand on ground the player has uncovered, at most 500: `id`, `type`, `kind`, `house`, `x`, `y`, `hp_percent`. |
 | `allies` | Objects of houses allied with the player that stand on ground the player has uncovered (an allied computer house's units and buildings), at most 500, in the shape of `enemies`. A mission fails when one it protects is destroyed, so an agent that guards it reads it here. The player's own objects are in `own`. |
