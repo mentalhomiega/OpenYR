@@ -5533,6 +5533,26 @@ static void Buildingpalette_Step(StepType const & step)
 }
 
 
+// objectpalette <TypeID>: logs each infantryman, vehicle and aircraft of that type with its art Palette key, whether it draws through that palette
+// in its own house's colour, the light levels of that colour's scheme, and whether another colour gets a drawer of its own.
+static void Objectpalette_Step(StepType const & step)
+{
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass const * techno = Technos[index];
+		TechnoTypeClass const * type = techno->Techno_Type_Class();
+		if (techno->RTTI == RTTI_BUILDING || type == NULL || stricmp(type->Name(), step.Argument.c_str()) != 0) continue;
+		ColorScheme & scheme = *ColorSchemes[House_Display_Scheme(techno->House)];
+		ConvertClass const * own = Palette_Scheme_Drawer(type->PaletteName, scheme);
+		HSVClass const colour = scheme.HSV;
+		scheme.HSV = HSVClass((unsigned char)(colour.Get_Hue() + 85), 255, 255);
+		ConvertClass const * other = Palette_Scheme_Drawer(type->PaletteName, scheme);
+		scheme.HSV = colour;
+		DebugString("AUTOTEST   objectpalette %s house %s palette [%s] draws %s light levels %d another colour %s\n", type->Name(), techno->House->Class->Name(), type->PaletteName.c_str(),
+			own != NULL && techno->Shape_Drawer() == own ? "palette" : "other", scheme.IntensityLevels, own != other ? "apart" : "shared");
+	}
+}
+
+
 // voxelfile <NAME.VXL>: loads the voxel file the way a unit type does and logs, for each of its layers, its size and its number of voxels.
 static void Voxelfile_Step(StepType const & step)
 {
@@ -12171,6 +12191,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"animemissive", Animemissive_Step},
 		{"animpalette", Animpalette_Step},
 		{"buildingpalette", Buildingpalette_Step},
+		{"objectpalette", Objectpalette_Step},
 		{"voxelfile", Voxelfile_Step},
 		{"windowdouble", [](StepType const & step) {Window_Click(step, 2);}},
 		{"windowpress", [](StepType const & step) {Window_Press(step, true);}},

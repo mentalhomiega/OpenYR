@@ -14397,7 +14397,7 @@ ConvertClass * TechnoClass::Effect_Converter(ColorScheme * scheme) const
 
 	// A type with an art Palette is drawn through that palette, shaded for the house colour, with the tint added to it.
 	if (!TClass->PaletteName.empty()) {
-		if (ConvertClass * custom = Palette_Scheme_Drawer(TClass->PaletteName, scheme->ID, red, green, blue)) {
+		if (ConvertClass * custom = Palette_Scheme_Drawer(TClass->PaletteName, *scheme, red, green, blue)) {
 			return(custom);
 		}
 	}
@@ -14424,7 +14424,7 @@ ConvertClass * TechnoClass::Palette_Converter(int red, int green, int blue) cons
 	if (type == NULL || type->PaletteFile.empty() || House == NULL) {
 		return(NULL);
 	}
-	return(Palette_Scheme_Drawer(type->PaletteFile, House_Display_Scheme(House), red, green, blue));
+	return(Palette_Scheme_Drawer(type->PaletteFile, *ColorSchemes[House_Display_Scheme(House)], red, green, blue));
 }
 
 

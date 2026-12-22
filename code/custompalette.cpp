@@ -46,7 +46,7 @@ struct SchemeDrawer
 
 // A null entry records a palette file that is missing, so the file is looked for once.
 // The key is the file, the scheme, the lighting tint of the scheme and the amount added.
-std::map<std::tuple<std::string, int, int, int, int, int, int, int>, std::unique_ptr<SchemeDrawer>> PaletteSchemes;
+std::map<std::tuple<std::string, int, int, int, int, int, int, int, int>, std::unique_ptr<SchemeDrawer>> PaletteSchemes;
 
 std::map<ConvertClass const *, std::unique_ptr<PaletteClass>> DrawerPalettes;
 std::map<std::tuple<ConvertClass const *, int, int, int>, std::unique_ptr<SchemeDrawer>> TintedDrawers;
@@ -176,33 +176,31 @@ static std::string const & Kept_Palette_File_Name(std::string const & filename)
 }
 
 
-ConvertClass * Palette_Scheme_Drawer(std::string const & filename, int scheme, int red, int green, int blue)
+ConvertClass * Palette_Scheme_Drawer(std::string const & filename, ColorScheme const & house, int red, int green, int blue)
 {
-	if (filename.empty() || Scen == NULL || VisibleSurface == NULL) {
-		return(NULL);
-	}
-	if (scheme < 0 || scheme >= ColorSchemes.Count() || ColorSchemes[scheme]->Converter == NULL) {
+	if (filename.empty() || Scen == NULL || VisibleSurface == NULL || house.Converter == NULL) {
 		return(NULL);
 	}
 
 	std::string const & name = Kept_Palette_File_Name(filename);
 
 	// The palette takes the lighting tint of the house scheme it stands for, so its brightness follows the map.
-	ColorScheme const * house = ColorSchemes[scheme];
 	int light_red = NORMAL_LIGHT;
 	int light_green = NORMAL_LIGHT;
 	int light_blue = NORMAL_LIGHT;
-	house->Converter->Get_Tint(light_red, light_green, light_blue);
+	house.Converter->Get_Tint(light_red, light_green, light_blue);
 
-	auto const plain_key = std::make_tuple(name, scheme, light_red, light_green, light_blue, 0, 0, 0);
+	// The list of schemes is built again for each scenario, so a scheme's place in it does not name its colour.
+	HSVClass hsv = house.HSV;
+	int const colour = (hsv.Get_Hue() << 16) | (hsv.Get_Saturation() << 8) | hsv.Get_Value();
+	auto const plain_key = std::make_tuple(name, colour, house.IntensityLevels, light_red, light_green, light_blue, 0, 0, 0);
 	auto found = PaletteSchemes.find(plain_key);
 	if (found == PaletteSchemes.end()) {
 		std::unique_ptr<SchemeDrawer> entry;
 		void const * data = MFCD::Retrieve(name.c_str());
 		if (data != NULL) {
 			entry = std::make_unique<SchemeDrawer>();
-			HSVClass hsv = house->HSV;
-			entry->drawer.reset(Build_Light_Converter(hsv, Widen_Six_Bit_Palette(data), GamePalette, &entry->palette, *VisibleSurface, house->IntensityLevels, light_red, light_green, light_blue, _indexes));
+			entry->drawer.reset(Build_Light_Converter(hsv, Widen_Six_Bit_Palette(data), GamePalette, &entry->palette, *VisibleSurface, house.IntensityLevels, light_red, light_green, light_blue, _indexes));
 		} else {
 			std::string const themed = Themed_Palette_File_Name(filename);
 			if (themed != name) {
@@ -218,13 +216,13 @@ ConvertClass * Palette_Scheme_Drawer(std::string const & filename, int scheme, i
 		return(plain != NULL ? plain->drawer.get() : NULL);
 	}
 
-	auto const tinted_key = std::make_tuple(name, scheme, light_red, light_green, light_blue, red, green, blue);
+	auto const tinted_key = std::make_tuple(name, colour, house.IntensityLevels, light_red, light_green, light_blue, red, green, blue);
 	auto tinted_found = PaletteSchemes.find(tinted_key);
 	if (tinted_found == PaletteSchemes.end()) {
 		auto entry = std::make_unique<SchemeDrawer>();
 		entry->palette = plain->palette;
 		Add_To_Palette(entry->palette, red, green, blue);
-		entry->drawer = std::make_unique<LightConvertClass>(entry->palette, GamePalette, *VisibleSurface, light_red, light_green, light_blue, false, _indexes, house->IntensityLevels);
+		entry->drawer = std::make_unique<LightConvertClass>(entry->palette, GamePalette, *VisibleSurface, light_red, light_green, light_blue, false, _indexes, house.IntensityLevels);
 		tinted_found = PaletteSchemes.emplace(tinted_key, std::move(entry)).first;
 	}
 	return(tinted_found->second->drawer.get());

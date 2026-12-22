@@ -8,7 +8,7 @@ The value is a palette name without an extension, such as `lib`. The game adds t
 
 A structure with `Palette=` draws its body, each of its animations that use the [cell drawer](/keys/shouldusecelldrawer/), and its destroy animation through that palette, in its house's colors.
 
-A vehicle, infantryman or aircraft that sets `Palette=` has its [parachute](/keys/parachute/) canopy drawn through that palette, in its house's colors. A vehicle that sets it also draws its [`DeployingAnim`](/keys/deployinganim/#scope-unittype) through the palette. We draw a giant squid's grapple through the squid's own palette. Their bodies stay in their house's colors.
+A vehicle, infantryman or aircraft that sets `Palette=` is drawn through that palette, in its house's colors, and so is its [parachute](/keys/parachute/) canopy. A vehicle that sets it also draws its [`DeployingAnim`](/keys/deployinganim/#scope-unittype) through the palette. We draw a giant squid's grapple through the squid's own palette. Their bodies stay in their house's colors.
 
 If the file is not found, the structure and the animations above keep their house colors, and the debug log names the file. We also read the name with `.pal` and no theater suffix when the theater's file is missing; the original game reads only the theater's file.
 

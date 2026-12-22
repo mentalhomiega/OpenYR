@@ -11,6 +11,8 @@
 
 #include <string>
 
+class ColorScheme;
+
 class ConvertClass;
 class PaletteClass;
 
@@ -35,13 +37,13 @@ ConvertClass * Cameo_Palette_Drawer(std::string const & filename);
 std::string Palette_File_Name(std::string const & filename);
 
 /*
- * The converter that draws colour scheme `scheme` (an index into ColorSchemes) through the palette a
+ * The converter that draws a house's colour scheme through the palette a
  * type names with Palette= (gamemd TechnoTypeClass::Palette, built by ColorScheme::GeneratePalette,
  * 0x6263D0). The name is the value plus the theater suffix and ".PAL", so "lib" reads LIBTEM.PAL on a
- * temperate map. The converter takes the scheme's HSV and lighting tint, and it is built on first use
- * and kept for each name, scheme and tint. Null for an empty name, a missing file or no scenario.
+ * temperate map. The converter takes the scheme's HSV, light levels and lighting tint, and it is built on first use
+ * and kept for each name, colour and tint. Null for an empty name, a missing file or no scenario.
  */
-ConvertClass * Palette_Scheme_Drawer(std::string const & filename, int scheme, int red = 0, int green = 0, int blue = 0);
+ConvertClass * Palette_Scheme_Drawer(std::string const & filename, ColorScheme const & house, int red = 0, int green = 0, int blue = 0);
 
 /*
  * Records the palette a plain drawer was built from, so Tinted_Drawer can build a copy of it with colours added.
