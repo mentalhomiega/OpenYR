@@ -42,7 +42,7 @@ A shot does not freeze a vehicle, soldier or aircraft that is off the ground lay
 
 The warp starts at ten times the target type's [`Strength`](/keys/strength/#scope-aircrafttype), or less against a damaged target when the warhead sets [`Temporal.HealthFactor`](/keys/temporal.healthfactor/). Each frame it drops by the firer's weapon `Damage`, plus the weapon `Damage` of every other temporal firer on the same target, so several firers erase a target faster. When the warp runs out, [`WarpAway`](/keys/warpaway/) plays where the target stood and the target is removed, counting as a kill for the firer holding the warp at that moment. That firer earns the target's cost as [experience](/systems/veterancy/) twice: once for the erasure, even for an ally or a [`DontScore=yes`](/keys/dontscore/) type, and once under the usual rules for a kill. A structure's garrison is removed with it. An [`Abductor.Temporal=yes`](/keys/abductor.temporal/) weapon takes the target aboard at that point instead, where it can.
 
-While a firer holds a warp, it does not fire at the same target again.
+While a firer holds a warp, it does not fire at the same target again. A vehicle with a temporal weapon does not fire while it is under way.
 
 ## Letting go
 

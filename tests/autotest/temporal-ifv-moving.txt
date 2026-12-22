@@ -1,0 +1,21 @@
+; An IFV (FV) with a Chrono Legionnaire aboard does not fire while it is under way (UnitClass::GetFireError, 0x740FD0). It drives up to a tank that it was
+; ordered to attack.
+; Expected: the warp starts once the IFV has no destination left, and holds. Before the fix it started under way and was lost in the next cell.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/temporal-ifv-moving.txt -Map XMP29U2.MAP -Seconds 60 -Filter "AUTOTEST   where FV|AUTOTEST (warp|fire)|Exception"
+10 command CenterBase
+20 reveal
+40 own FV 58 20
+41 own CLEG 57 21
+45 neutral HTNK 70 20
+50 enter CLEG 58 20
+200 firelog 1
+210 strike FV 70 20
+230 where FV
+240 where FV
+250 where FV
+260 where FV
+270 where FV
+280 where FV
+300 where FV
+340 where FV
+350 quit

@@ -6014,6 +6014,11 @@ FireErrorType UnitClass::Can_Fire(AbstractClass * target, int which) const
 			return(FIRE_MOVING);
 		}
 
+		// A vehicle with a temporal weapon stops to fire (UnitClass::GetFireError, 0x740FD0).
+		if (TemporalImUsing && NavCom != NULL) {
+			return(FIRE_MOVING);
+		}
+
 		/*
 		**	If the turret is rotating and the projectile isn't a homing type, then
 		**	firing must be delayed until the rotation stops.
