@@ -55,7 +55,7 @@ A weapon with an `IvanBomb=yes` warhead can write its own bomb settings, which a
 
 ## The countdown
 
-The bomb goes off [`IvanTimedDelay`](/keys/ivantimeddelay/) frames after it is planted. [`BombAttachSound`](/keys/bombattachsound/) plays as it is planted, and [`BombTickingSound`](/keys/bombtickingsound/) ticks at the object until it goes off, when the planter is the player's. Over an object carrying a bomb the player [can see](#seeing-and-disarming-bombs), the `BOMBCURS.SHP` icon counts down in six steps, flickering every [`IvanIconFlickerRate`](/keys/ivaniconflickerrate/) frames.
+The bomb goes off [`IvanTimedDelay`](/keys/ivantimeddelay/) frames after it is planted. [`BombAttachSound`](/keys/bombattachsound/) plays as it is planted, and [`BombTickingSound`](/keys/bombtickingsound/) ticks at the object until it goes off, whoever planted it. The bomb is silent while its object is off the map. Over an object carrying a bomb the player [can see](#seeing-and-disarming-bombs), the `BOMBCURS.SHP` icon counts down in six steps, flickering every [`IvanIconFlickerRate`](/keys/ivaniconflickerrate/) frames.
 
 ## Going off
 

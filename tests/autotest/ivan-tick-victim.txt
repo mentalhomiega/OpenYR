@@ -1,0 +1,14 @@
+; The owner of a bombed structure hears the Ivan bomb tick, whoever planted it (BombListClass::Update, 0x438BF0). A computer Crazy Ivan (IVAN)
+; bombs the player's Power Plant (GAPOWR) in view.
+; Expected: an audio log line "place name=CrazyIvanBombTick" at the Power Plant after the bomb is planted. Before the fix there was none.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/ivan-tick-victim.txt -Map XMP29U2.MAP -Seconds 60 -Filter "place name=CrazyIvanBombTick|AUTOTEST   where GAPOWR|AUTOTEST bomb|Exception"
+10 command CenterBase
+20 reveal
+21 view 62 40
+22 volume sound 1
+30 sounds 2
+40 own GAPOWR 62 40
+41 enemy IVAN 65 41
+60 cellattack 65 41 62 40
+200 where GAPOWR
+400 quit

@@ -7,7 +7,7 @@ when_omitted:
   value: none
 ---
 
-Plays at an object carrying an [Ivan bomb](/systems/ivan-bombs/#the-countdown) the player planted, until the bomb goes off or is lost.
+Plays at an object carrying an [Ivan bomb](/systems/ivan-bombs/#the-countdown), whoever planted it, until the bomb goes off or is lost.
 
 ```ini title="rulesmd.ini"
 [AudioVisual]

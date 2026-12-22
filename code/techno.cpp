@@ -4560,9 +4560,11 @@ void TechnoClass::Turret_Sound_AI(void)
 // Returns false when the bomb went off and destroyed this object.
 bool TechnoClass::Bomb_AI(void)
 {
-	// As TechnoClass::Update (0x6F9E50) and BombListClass::Update (0x438BF0): the bomb ticks where the planter's player can hear it, and goes off on time.
+	// As TechnoClass::Update (0x6F9E50) and BombListClass::Update (0x438BF0): the bomb ticks for every player, and goes off on time.
 	if (BombDetonateFrame != -1) {
-		if (BombHouse != NULL && BombHouse->Is_Player_Control()) {
+		if (IsInLimbo) {
+			BombSound.Stop();
+		} else {
 			int const sound = BombWeapon != NULL && BombWeapon->IvanTickingSound != WeaponTypeClass::IVAN_SOUND_UNSET ? BombWeapon->IvanTickingSound : Rule->BombTickingSound;
 			Play_If_In_Range((VocType)sound, Center_Coord(), &BombSound, true);
 		}
