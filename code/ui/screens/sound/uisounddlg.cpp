@@ -88,15 +88,23 @@ class UISoundEngineServiceClass : public UISoundServiceClass
 		{
 			std::vector<UISoundTrack> tracks;
 			int visible = 1;
+			// The game waits for this list, so the player's own tracks are measured for a short time only. The rest show no length
+			// until the list is made again.
+			unsigned const MEASURE_MS = 50;
+			unsigned const begun = timeGetTime();
 			for (ThemeType index = THEME_FIRST; index < Theme.Max_Themes(); index++) {
 				if (!Theme.Is_Allowed(index)) {
 					continue;
 				}
 
-				int length = Theme.Track_Length(index);
 				char const * fullname = Theme.Full_Name(index);
 				char buffer[100];
-				std::snprintf(buffer, sizeof(buffer), "%02d - %s [%d:%02d]", visible, (fullname != NULL) ? fullname : "", length / 60, length % 60);
+				if (!Theme.Is_Custom(index) || Theme.Is_Length_Known(index) || timeGetTime() - begun < MEASURE_MS) {
+					int const length = Theme.Track_Length(index);
+					std::snprintf(buffer, sizeof(buffer), "%02d - %s [%d:%02d]", visible, (fullname != NULL) ? fullname : "", length / 60, length % 60);
+				} else {
+					std::snprintf(buffer, sizeof(buffer), "%02d - %s", visible, (fullname != NULL) ? fullname : "");
+				}
 				visible++;
 
 				UISoundTrack track;

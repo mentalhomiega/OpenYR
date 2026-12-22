@@ -179,6 +179,8 @@ class ThemeClass
 		AudioHandle Play_Song(ThemeType index);
 		bool Still_Playing(void) const;
 		int Track_Length(ThemeType index) const;
+		// Whether Track_Length has the length at hand. Measuring a track of the player's own can read the whole file.
+		bool Is_Length_Known(ThemeType index) const {return((unsigned)index < (unsigned)Themes.Count() && Themes[index]->Measured >= 0.0f);}
 		void Scan(void);
 		void AI(void);
 		void Fade_Out(void) {Queue_Song(THEME_QUIET);}
