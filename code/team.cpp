@@ -81,6 +81,7 @@
 #include "_rules.h"
 #include "_tactica.h"
 #include "aircraft.h"
+#include "airctype.h"
 #include "aitrig.h"
 #include "anim.h"
 #include "building.h"
@@ -1082,7 +1083,13 @@ bool TeamClass::Can_Add(FootClass * obj, int & typeindex, bool force) const
 	**	units that are in radio contact. It is presumed that they are very busy and should
 	**	not be disturbed.
 	*/
-	if (!_Is_It_Breathing(obj) || obj->In_Radio_Contact() || obj->House != House) {
+	if (!_Is_It_Breathing(obj) || obj->House != House) {
+		return(false);
+	}
+
+	// An AirportBound aircraft stays in radio contact with the pad it is parked on, so contact does not mean it is busy.
+	bool const is_aircraft = obj->RTTI == RTTI_AIRCRAFT;
+	if (obj->In_Radio_Contact() && !(is_aircraft && ((AircraftClass const *)obj)->Class->IsAirportBound)) {
 		return(false);
 	}
 
@@ -1098,7 +1105,17 @@ bool TeamClass::Can_Add(FootClass * obj, int & typeindex, bool force) const
 		return(false);
 	}
 
-	if (!obj->IsAutocreateRecruitable && Class->IsAutocreate) {
+	// Aircraft, and any object while the script is on an Unload line, may join whatever their autocreate-recruitable state.
+	bool const ignores_autocreate_state = is_aircraft || (Script != NULL && Script->Get_Current_Mission().Mission == TMISSION_UNLOAD);
+	if (!obj->IsAutocreateRecruitable && Class->IsAutocreate && !ignores_autocreate_state) {
+		return(false);
+	}
+
+	if (obj->IsToEnterBioReactor || obj->IsToEnterBattleBunker || obj->IsToGarrisonStructure) {
+		return(false);
+	}
+
+	if (obj->DrainTarget != NULL || obj->BunkerLinkedItem != NULL || obj->LocomotorSource != NULL) {
 		return(false);
 	}
 
@@ -1114,7 +1131,7 @@ bool TeamClass::Can_Add(FootClass * obj, int & typeindex, bool force) const
 	/*
 	**	Aircraft that have no ammo for their weapons cannot be recruited into a team.
 	*/
-	if (obj->RTTI == RTTI_AIRCRAFT && obj->PrimaryWeapon != NULL && !obj->Ammo) {
+	if (is_aircraft && obj->PrimaryWeapon != NULL && !obj->Ammo) {
 		return(false);
 	}
 

@@ -10,7 +10,7 @@ when_omitted:
 `Autocreate=yes` marks the TeamType as autocreated. The mark decides which of an object's two recruitable states a team of this type checks when it [recruits](/systems/ai-team-production/#recruitment):
 
 - a team of an unmarked TeamType takes only objects whose ordinary recruitable state is set;
-- a team of a marked TeamType takes only objects whose autocreate-recruitable state is set.
+- a team of a marked TeamType takes only objects whose autocreate-recruitable state is set, except that it takes any aircraft, and any object while its script is on an [Unload](/mapping/missions/tmission-unload/) mission.
 
 Each kind of team ignores the other state. Both states start set on every object, so the mark makes a difference only after one of them is cleared. A map's [placed-object record](/formats/scenario-objects/) can clear either state, and joining a team whose TeamType sets [`AreTeamMembersRecruitable=no`](/keys/areteammembersrecruitable/) clears the autocreate-recruitable state.
 

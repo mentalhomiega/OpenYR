@@ -347,16 +347,17 @@ The team's group is the TeamType's [`Group`](/keys/group/#scope-teamtype). While
 A considered candidate must pass these checks, in this order:
 
 1. It is not already on this team.
-2. It is alive and on the map, it is not in radio contact, and its house is the team's house.
+2. It is alive and on the map, and its house is the team's house. It is not in radio contact, unless it is an aircraft with [`AirportBound=yes`](/keys/airportbound/), which stays in contact with the pad it is parked on.
 3. It has no mission, or its current mission is one that [allows recruitment](/keys/recruitable/).
 4. Its recruitable state for this kind of team is set, as described below.
-5. If it is on another team, that team's [`Priority`](/keys/priority/#scope-teamtype) is strictly lower than this team's.
-6. It is not an armed aircraft that is out of ammunition.
-7. Its type matches one of the TaskForce's roster lines, and that line still has room.
+5. It has not been sent by a team script to enter a bio reactor, a battle bunker or a structure to garrison, it is not draining a structure, it is not inside a tank bunker, and no magnetron is holding it.
+6. If it is on another team, that team's [`Priority`](/keys/priority/#scope-teamtype) is strictly lower than this team's.
+7. It is not an armed aircraft that is out of ammunition.
+8. Its type matches one of the TaskForce's roster lines, and that line still has room.
 
-Every object has two recruitable states: one for ordinary teams and one for autocreated teams. A team whose TeamType is not marked autocreated checks only the ordinary state. A marked team checks only the autocreate state. Both states start set, unless a map's [placed-object record](/formats/scenario-objects/) clears one.
+Every object has two recruitable states: one for ordinary teams and one for autocreated teams. A team whose TeamType is not marked autocreated checks only the ordinary state. A marked team checks only the autocreate state, and not even that for an aircraft or while the team's script is on an [Unload](/mapping/missions/tmission-unload/) mission. Both states start set, unless a map's [placed-object record](/formats/scenario-objects/) clears one.
 
-Joining any team sets the object's autocreate state to that TeamType's [`AreTeamMembersRecruitable`](/keys/areteammembersrecruitable/). A team with `AreTeamMembersRecruitable=no` keeps its members out of autocreated teams, even after the team itself is gone. The lock lasts until the object joins a team whose TeamType sets `AreTeamMembersRecruitable=yes`.
+Joining any team sets the object's autocreate state to that TeamType's [`AreTeamMembersRecruitable`](/keys/areteammembersrecruitable/). A team with `AreTeamMembersRecruitable=no` keeps its members, except aircraft, out of autocreated teams, even after the team itself is gone. The lock lasts until the object joins a team whose TeamType sets `AreTeamMembersRecruitable=yes`.
 
 A team with no members is deleted in either of these cases:
 

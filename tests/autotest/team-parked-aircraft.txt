@@ -1,0 +1,29 @@
+; A computer player's teams take Harriers that are parked on the pads of its Air Force Command. A parked AirportBound aircraft stays in radio contact with the building, which keeps every other object out of a team (TeamClass::Can_Add, 0x6EA610).
+; The two Harriers first attack a Power Plant so that they come home and dock, then the Create Team trigger action makes an ordinary team that wants them, and later a team marked Autocreate. The first team closes its members to autocreated teams, which does not hold for aircraft.
+; Expected: at 600 both Harriers stand on the pads with contact GAAIRC. Team TSTAIRT is empty while they rearm, starts script line 0 near frame 1290 and gets to line 1; the Harriers fire and return. Team TSTAIRA does the same near frame 2255.
+; Without the rule both teams stay at 0 members and the Harriers never leave the pads.
+; Run: scripts/run_autotest.ps1 -Build agent132 -Script src-agent132/tests/autotest/team-parked-aircraft.txt -AICountries 1 -Seconds 150 -Uncapped -Filter "AUTOTEST   (wpstate|team TST)|TEAMTRACE.*TST|Exception"
+1 teamtrace 1
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+60 houseunit GAPOWR@Alliance 56 18
+61 houseunit GAPOWR@Alliance 56 21
+62 houseunit GAAIRC@Alliance 60 20
+63 own GAPOWR 66 38
+64 own GAPOWR 70 38
+100 houseunit ORCA@Alliance 60 25
+101 houseunit ORCA@Alliance 62 25
+105 cellattack 60 25 66 38
+106 cellattack 62 25 66 38
+600 wpstate ORCA
+905 teamini team-parked-aircraft.ini
+910 trigactionline 1,4,1,TSTAIRT,0,0,0,0,A
+915 teams
+1200 wpstate ORCA
+1310 wpstate ORCA
+1700 teams
+1710 trigactionline 1,4,1,TSTAIRA,0,0,0,0,A
+1715 teams
+2275 wpstate ORCA
+2400 quit
