@@ -11125,6 +11125,10 @@ void BuildingClass::Grind(FootClass * object)
 	**	(0x739EC0) does through FootClass::RemoveFirstPassenger and UnInit.
 	*/
 	int refund = object->Refund_Amount();
+	// Ares pays for the hijacker inside a stolen vehicle too.
+	if (object->EnteredByInfType != INFANTRY_NONE && Are_Ares_Rules()) {
+		refund += InfantryTypes[object->EnteredByInfType]->Refund(object->House, false);
+	}
 	while (object->Cargo.Is_Something_Attached()) {
 		FootClass * passenger = object->Cargo.Detach_Object();
 		if (passenger == NULL) break;

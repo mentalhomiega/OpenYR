@@ -1,0 +1,22 @@
+; Grinding a stolen vehicle pays for the hijacker inside as well (Ares hijackersarereimbursedwhenaunitisgrinded). A Hijacker (HIJACKER,
+; Soylent=225) takes a neutral Rhino (HTNK) at 66,30 and drives it into the player's Grinder. Before that the player grinds a Rhino of its own.
+; Expected: the player's money goes from 10000 to 10425 and then to 11075: 425 for the own Rhino, 650 for the stolen one.
+; Before the change it ended at 10850, 425 for each.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/mo-grind-hijacked.txt -Mods MentalOmega  -Uncapped -Seconds 90 -Filter "AUTOTEST +(houses?|where|grinder|clickon)|Exception"
+30 command CenterBase
+35 reveal
+40 own YAGRND 70 58
+45 own HTNK 66 36
+50 houses
+150 grinder HTNK
+590 houses
+591 where HTNK
+600 own HIJACKER 62 30
+601 neutral HTNK 66 30
+610 clickon HIJACKER 66 30
+890 where HTNK
+900 grinder HTNK
+1490 houses
+1491 where HTNK
+1500 quit
