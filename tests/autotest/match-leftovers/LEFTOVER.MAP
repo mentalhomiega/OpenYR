@@ -1,0 +1,49 @@
+; A hand-written campaign map for lan-after-mission-host.txt. It is not a game map and holds no terrain data.
+; No stock rules file names EMPAIRecoverMission, and the ore of this map does not spread. A match played after this mission in the
+; same run must have neither.
+[Basic]
+Name=Leftovers test
+Player=Americans
+NewINIFormat=4
+Percent=0
+IsSinglePlayer=yes
+
+[SpecialFlags]
+TiberiumSpreads=no
+
+[CombatDamage]
+EMPAIRecoverMission=Area Guard
+
+[Map]
+Theater=TEMPERATE
+Size=0,0,50,40
+LocalSize=2,2,46,36
+
+[Houses]
+0=Americans
+1=Russians
+
+[Americans]
+IQ=0
+Edge=West
+Color=DarkBlue
+Allies=Americans
+Credits=0
+TechLevel=10
+PlayerControl=yes
+
+[Russians]
+IQ=0
+Edge=East
+Color=DarkRed
+Allies=Russians
+Credits=0
+TechLevel=10
+PlayerControl=no
+
+[Waypoints]
+0=45045
+
+[Units]
+0=Americans,MTNK,256,45,45,0,Guard,None,0,0,0,0
+1=Russians,HTNK,256,30,50,0,Guard,None,0,0,0,0
