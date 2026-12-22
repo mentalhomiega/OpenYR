@@ -1,0 +1,9 @@
+; A save finds its campaign by name when the campaign list has another order at the load, as after a mission pack is turned
+; on or off. The list is turned before the save, and the load reads it again in its own order. All three names are the same.
+; Run: scripts/run_autotest.ps1 -Build agent104 -Script src-agent104/tests/autotest/load-finds-campaign.txt -Campaign -Map SOV01UMD.MAP -Seconds 180 -Uncapped -StopAfterSteps -Filter "AUTOTEST +campaign|SAVING GAME .*Complete|LOADING GAME .*Complete|Exception"
+1690 campaign
+1700 campaign turn
+1701 command QuickSave
+1721 command QuickLoad
+1730 campaign
+1732 quit

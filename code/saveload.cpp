@@ -641,6 +641,22 @@ static bool Put_All(SaveStreamClass & stream, int save_net)
 }
 
 
+// The scenario's campaign number is a place in the list at the time of the save, which the mission packs in force decide.
+// A campaign that is not in the list now leaves the mission without one.
+static void Find_Saved_Campaign(SaveVersionInfo const & info)
+{
+	if (info.Get_Campaign_Name().has_value()) {
+		CampaignType const found = Campaign_From_Save_Name(*info.Get_Campaign_Name());
+		if (found != Scen->Campaign) {
+			DebugString("The save's campaign \"%s\" was number %d and is number %d now\n", info.Get_Campaign_Name()->c_str(), (int)Scen->Campaign, (int)found);
+		}
+		Scen->Campaign = found;
+	} else if (Scen->Campaign >= Campaigns.Count()) {
+		Scen->Campaign = CAMPAIGN_NONE;
+	}
+}
+
+
 // Puts back the declared armor types the saved objects number. A save from before saves recorded them gets those of the
 // rules and of the map, in the order the start of the scenario read them.
 static void Restore_Armor_Types(SaveVersionInfo const & info)
@@ -673,6 +689,7 @@ static bool Get_All(SaveStreamClass & stream, SaveVersionInfo const & info)
 	Clear_Scenario();
 	Referrers_Are_Loading();
 	Scen->Load(stream);
+	Find_Saved_Campaign(info);
 	Use_Campaign_Files_Of(Scen->Campaign);
 	Restore_Armor_Types(info);
 
@@ -990,6 +1007,7 @@ bool Save_Game(const char *file_name, char const * descr)
 	info.Set_Mods(Active_Mod_List().c_str());
 	info.Set_Revision(SaveVersionInfo::REVISION);
 	info.Set_Armor_Types(Armor_Types_To_Text());
+	info.Set_Campaign_Name(Campaign_Save_Name(Scen->Campaign));
 
 	FILETIME FileTime;
 	GetSystemTimeAsFileTime(&FileTime);

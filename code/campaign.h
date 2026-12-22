@@ -110,5 +110,11 @@ void Use_Campaign_Files_Of(int campaign);
 // The key the record of won missions keeps a campaign's mission under: the map file name for the main game, and the pack's
 // folder name before it ("folder/map.map") for a mission pack, so two packs' maps of one name do not share a win.
 std::string Campaign_Progress_Key(int campaign, std::string const & map);
+
+// The name a saved game records a campaign by: its section, after the own name of its mission pack's folder and a slash for a
+// pack's campaign. Empty for no campaign. The other way, CAMPAIGN_NONE when no campaign in the list has the name.
+std::string Campaign_Save_Name(int campaign);
+CampaignType Campaign_From_Save_Name(std::string const & name);
+
 bool Scenario_Is_From_RA2(void);
 CampaignType Campaign_Next_RA2_Mission(void);

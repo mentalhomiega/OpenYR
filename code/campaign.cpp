@@ -278,6 +278,27 @@ std::string Campaign_Progress_Key(int campaign, std::string const & map)
 }
 
 
+std::string Campaign_Save_Name(int campaign)
+{
+	if (campaign < 0 || campaign >= Campaigns.Count() || Campaigns[campaign] == NULL) {
+		return(std::string());
+	}
+	CampaignClass const & found = *Campaigns[campaign];
+	return(found.Pack.empty() ? std::string(found.IniName) : Mod_Folder_Own_Name(found.Pack) + "/" + found.Section);
+}
+
+
+CampaignType Campaign_From_Save_Name(std::string const & name)
+{
+	for (int index = 0; index < Campaigns.Count() && !name.empty(); index++) {
+		if (Equals_No_Case(Campaign_Save_Name(index), name)) {
+			return(CampaignType(index));
+		}
+	}
+	return(CAMPAIGN_NONE);
+}
+
+
 /// <summary>
 /// Asks whether the running mission belongs to a campaign whose Scenario= has the RA2-> prefix.
 /// Such a mission is written against Red Alert 2's lists, which Yuri's Revenge's lists differ from in the

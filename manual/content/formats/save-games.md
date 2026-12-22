@@ -110,6 +110,8 @@ The listing table holds the description shown in the list, the player's house, t
 
 The game state is a fixed sequence of records, written and read in the same order. It opens with the scenario, the environment, the rules, the animation types and the map. The global values and the lists of the other type definitions and runtime objects follow, and outside a campaign the game options come last. Each list stores its length ahead of its members, and each member stores its fields one by one, so the file does not depend on how objects are laid out in memory.
 
+The campaign is also recorded by name, so a mission pack turned on or off between the save and the load does not change which campaign the mission belongs to. If the campaign's pack is not on when the save is loaded, the mission can be played, but it belongs to no campaign and a win is not recorded under the pack.
+
 The listing table also holds the armor types that the rules and the scenario declare in `[ArmorTypes]`. A save from before Beta 38 does not have them, and a load reads them from the rules files and the scenario file instead.
 
 The type definitions are stored in the save. A loaded game therefore uses the rules types it was saved with, not those in the current rules files. Artwork is not stored: once a type is restored, its shapes and voxel models are loaded again from the game's files, so a save loaded against changed files shows the current artwork.

@@ -36,6 +36,7 @@ enum {
 	PIDSI_MODS,
 	PIDSI_SAVE_REVISION,
 	PIDSI_ARMOR_TYPES,
+	PIDSI_CAMPAIGN_NAME,
 };
 
 class SaveVersionInfo
@@ -93,6 +94,9 @@ class SaveVersionInfo
 		void Set_Mods(const char * list);
 		const char * Get_Mods(void);
 		bool Has_Mods(void);
+
+		void Set_Campaign_Name(std::optional<std::string> const & name);
+		std::optional<std::string> const & Get_Campaign_Name(void) const;
 
 		void Set_Armor_Types(std::optional<std::string> const & text);
 		std::optional<std::string> const & Get_Armor_Types(void) const;
@@ -167,6 +171,10 @@ class SaveVersionInfo
 		// The declared armor types as Armor_Types_To_Text gives them, or nothing for a save written before saves
 		// recorded them. The listing holds them, so the revision of the game state did not have to change.
 		std::optional<std::string> ArmorTypes;
+
+		// The campaign as Campaign_Save_Name gives it, or nothing for a save written before saves recorded it. The number
+		// is only the campaign's place in the list, which another choice of mission packs changes.
+		std::optional<std::string> CampaignName;
 
 		/*
 		 * This is the layout revision of the game state the save holds. It is 0 for a save

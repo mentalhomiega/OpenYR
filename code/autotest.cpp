@@ -76,6 +76,7 @@
 #include "builtype.h"
 #include "bullet.h"
 #include "bullettype.h"
+#include "campaign.h"
 #include "cell.h"
 #include "command.h"
 #include "conquer.h"
@@ -116,7 +117,9 @@
 #include "rules.h"
 #include "savefile.h"
 #include "saveload.h"
+#include "savemgr.h"
 #include "savever.h"
+#include "smudge.h"
 #include "syncrechook.h"
 #include "scenario.h"
 #include "fnv.h"
@@ -9688,11 +9691,30 @@ static void Oldsave_Step(StepType const & step)
 	bool written = false;
 	if (file.Read(path.c_str()) == SaveFileClass::RESULT_OK && info.Load(file)) {
 		info.Set_Armor_Types(std::nullopt);
+		info.Set_Campaign_Name(std::nullopt);
 		file.Clear_Fields();
 		info.Save(file);
 		written = file.Write(path.c_str()) == SaveFileClass::RESULT_OK;
 	}
 	DebugString("AUTOTEST   oldsave %s: %s\n", step.Argument.c_str(), written ? "written" : "failed");
+}
+
+
+// campaign [turn]: logs the running mission's campaign. With "turn" the first campaign of the list goes to its end before that,
+// so every other one has a new number, as when a mission pack is switched on or off. The mission keeps its campaign, and a load
+// reads the list again in its own order.
+static void Campaign_Step(StepType const & step)
+{
+	if (step.Argument == "turn" && Campaigns.Count() > 0) {
+		CampaignClass * const first = Campaigns[0];
+		Campaigns.Delete(first);
+		Campaigns.Add(first);
+		if (Scen->Campaign != CAMPAIGN_NONE) {
+			Scen->Campaign = CampaignType(Scen->Campaign == 0 ? Campaigns.Count() - 1 : Scen->Campaign - 1);
+		}
+	}
+	DebugString("AUTOTEST   campaign %s of %s, number %s the list\n", Campaign_Save_Name(Scen->Campaign).c_str(), Scen->ScenarioName,
+		Scen->Campaign >= 0 && Scen->Campaign < Campaigns.Count() ? "in" : "outside");
 }
 
 
@@ -12264,6 +12286,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"forgetarmors", Forgetarmors_Step},
 		{"oldsave", Oldsave_Step},
 		{"refusedload", Refusedload_Step},
+		{"campaign", Campaign_Step},
 		{"alphashapes", Alphashapes_Step},
 		{"blackout", Blackout_Step},
 		{"emp", Emp_Step},

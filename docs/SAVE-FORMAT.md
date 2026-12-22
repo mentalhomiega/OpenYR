@@ -57,6 +57,12 @@ fraction, and the name. The objects in the content hold their armor as such a
 number. A save without the field, written up to Beta 37, gets the list of the
 rules and of the scenario's map as they are now.
 
+`PIDSI_CAMPAIGN_NAME` names the campaign by its section in the battle file, after
+the folder name of its mission pack and a slash for a pack's campaign. A load
+looks the campaign up by it, since the number in the content is only a place in
+the list. It is empty outside a campaign. A save without the field keeps the
+number, or has no campaign when the list is shorter.
+
 ## Content
 
 The content is the game state: the bytes `Put_All` in `code/saveload.cpp`
