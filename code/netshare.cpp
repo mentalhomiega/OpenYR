@@ -224,7 +224,7 @@ void PumpGameopts(bool force, bool now)
 	static bool _last_crap_engineers = false;
 
 	static char _last_scenario_description[DESCRIP_MAX];
-	static char _last_scenario_file_name[14];
+	static std::string _last_scenario_file_name;
 	static char _last_scenario_digest[33];
 	static unsigned int _last_scenario_file_length = -1;
 	static bool _last_scenario_is_official = true;
@@ -280,8 +280,7 @@ void PumpGameopts(bool force, bool now)
 		_last_scenario_description[43] = 0;
 		if (stricmp(_last_scenario_description, Session.Options.ScenarioDescription)) do_pump = true;
 
-		_last_scenario_file_name[13] = 0;
-		if (stricmp(_last_scenario_file_name, Session.ScenarioFileName)) do_pump = true;
+		if (stricmp(_last_scenario_file_name.c_str(), Session.ScenarioFileName)) do_pump = true;
 
 		_last_scenario_digest[32] = 0;
 		if (stricmp(_last_scenario_digest, Session.ScenarioDigest)) do_pump = true;
@@ -309,7 +308,7 @@ void PumpGameopts(bool force, bool now)
 			_last_fog_of_war = Session.Options.FogOfWar;
 			strcpy(_last_scenario_description, Session.Options.ScenarioDescription);
 			strcpy(_last_scenario_digest, Session.ScenarioDigest);
-			strcpy(_last_scenario_file_name, Session.ScenarioFileName);
+			_last_scenario_file_name = Session.ScenarioFileName;
 			_last_scenario_file_length = Session.ScenarioFileLength;
 			_last_scenario_is_official = Session.ScenarioIsOfficial;
 
