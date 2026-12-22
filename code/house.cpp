@@ -4685,8 +4685,8 @@ void HouseClass::Degrade_Structures(void)
 
 
 /// <summary>
-/// Adds to the power the house has whatever its buildings make (Ares's Auxiliary Power). A negative amount drains, and
-/// the sum is kept inside the range of an int.
+/// Adds to the power the house has whatever its buildings make (Ares's Auxiliary Power). A negative sum counts as
+/// power the house uses, and the sum is kept inside the range of an int.
 /// </summary>
 void HouseClass::Add_Auxiliary_Power(int amount)
 {
@@ -10262,8 +10262,10 @@ void HouseClass::Recalc_Power_Drain(void)
 	// A running Battery superweapon adds its power whatever the base is doing.
 	Power += Battery_Power();
 
-	// Auxiliary power from the trigger action comes the same way.
-	Power += AuxiliaryPower;
+	// Auxiliary power comes the same way. A negative total is a drain of its own, so a house whose structures use no
+	// power is on low power too: Mental Omega's EREALITY and AHYST wait for that on houses with no drain.
+	Power += std::max(AuxiliaryPower, 0);
+	Drain -= std::min(AuxiliaryPower, 0);
 
 	Adjust_House_Power(this);
 	Recalc_House_Factories(this);

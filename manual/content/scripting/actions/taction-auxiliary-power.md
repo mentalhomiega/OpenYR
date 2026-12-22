@@ -8,7 +8,7 @@ valid_values:
 caveats:
   - This is an Ares action, number 146. It is written with `11` in the first field, as in `146,11,<house>,0,0,0,0,<amount>`.
   - The amount is added to what earlier runs gave, so running the action twice adds twice. The total counts as power whatever the house's buildings make, and a spy's blackout does not remove it.
-  - A negative total is a standing drain. A house whose buildings make less power than its buildings use, once the total is counted, is on low power.
+  - A negative total counts as power the house uses, on top of what its buildings use. A house with a negative total and no buildings is on low power.
   - The total is part of a saved game.
 related:
   - type: action

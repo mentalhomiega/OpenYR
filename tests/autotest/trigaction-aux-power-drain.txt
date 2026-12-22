@@ -1,0 +1,14 @@
+; A negative Auxiliary Power total (Ares trigger action 146) is power the house uses. A house whose structures use none
+; is put on low power by -1 alone, and +1 later puts it back on full power. The computer house, country 5 here, has at most a
+; construction yard this early, which uses no power. At frame 130 its total is 499, which counts as output again.
+; Expected, the house Africans lines: frame 100 power 0 drain 0 fraction 1.00, frame 115 power 0 drain 1 fraction 0.00, frame 125
+; power 0 drain 0 fraction 1.00, frame 135 power 499 drain 0 fraction 1.00. Before, frame 115 gave drain 0 and fraction 1.00.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent135 -Script src-agent135/tests/autotest/trigaction-aux-power-drain.txt -Map XMP29U2.MAP -AICountries 5 -Seconds 90 -Uncapped -StopAfterSteps -Filter "auxiliary power|house Africans|Exception"
+100 houses
+110 trigactionline 1,146,11,5,0,0,0,0,-1
+115 houses
+120 trigactionline 1,146,11,5,0,0,0,0,1
+125 houses
+130 trigactionline 1,146,11,5,0,0,0,0,499
+135 houses
+140 quit
