@@ -1,0 +1,1188 @@
+; Mental Omega Allied 18: Hysteria [AHYST]: the player fills captured Bio Reactors until they make 4000 power, which is objective 2.
+; The map takes 4000 power from the player at the start, so he must be on low power until his reactors make up for it. An engineer
+; takes the Radar Spire (150 power), then an engineer and five GIs go into each of thirteen reactors, by the orders a click gives.
+; Each full reactor makes 400 power.
+; Forced: the engineers and GIs are created near each reactor under a force shield, enemy units and gun towers are killed every
+; 40 frames, and the reactors are shielded once all are full.
+; Expected, the house Europeans lines: drain 4150 from frame 240 on, power 400 more after each reactor, fraction below 1.00 until
+; the eleventh. Trigger 01000005 (Player Not On Low Power) springs only then and 01000176 (objective 3) follows. When negative
+; auxiliary power was no drain, 01000005 sprang without reactors once the spire was lost.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent135 -Script src-agent135/tests/autotest/mo-hyst-reactors.txt -Mods MentalOmega -Map AHYST.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -StopAfterSteps -Filter "house Europeans House money|sprung 01000(005|083|176)|Game end:|Exception"
+1 triggerlog 1
+2 detaillog 0
+20 killhouse #2 2
+20 killhouse #3 2
+20 killhouse #4 2
+20 killhouse #5 2
+20 killhouse #6 2
+20 killhouse #7 2
+20 killhouse #8 2
+20 kill YAGGUN
+20 kill YARAIL
+60 killhouse #2 2
+60 killhouse #3 2
+60 killhouse #4 2
+60 killhouse #5 2
+60 killhouse #6 2
+60 killhouse #7 2
+60 killhouse #8 2
+60 kill YAGGUN
+60 kill YARAIL
+100 killhouse #2 2
+100 killhouse #3 2
+100 killhouse #4 2
+100 killhouse #5 2
+100 killhouse #6 2
+100 killhouse #7 2
+100 killhouse #8 2
+100 kill YAGGUN
+100 kill YARAIL
+100 grantunit ENGINEER 141 99
+110 capture ENGINEER 142 97
+140 killhouse #2 2
+140 killhouse #3 2
+140 killhouse #4 2
+140 killhouse #5 2
+140 killhouse #6 2
+140 killhouse #7 2
+140 killhouse #8 2
+140 kill YAGGUN
+140 kill YARAIL
+180 killhouse #2 2
+180 killhouse #3 2
+180 killhouse #4 2
+180 killhouse #5 2
+180 killhouse #6 2
+180 killhouse #7 2
+180 killhouse #8 2
+180 kill YAGGUN
+180 kill YARAIL
+220 killhouse #2 2
+220 killhouse #3 2
+220 killhouse #4 2
+220 killhouse #5 2
+220 killhouse #6 2
+220 killhouse #7 2
+220 killhouse #8 2
+220 kill YAGGUN
+220 kill YARAIL
+240 houses
+260 killhouse #2 2
+260 killhouse #3 2
+260 killhouse #4 2
+260 killhouse #5 2
+260 killhouse #6 2
+260 killhouse #7 2
+260 killhouse #8 2
+260 kill YAGGUN
+260 kill YARAIL
+260 grantunit ENGINEER 142 120
+262 forceshield ENGINEER 600
+270 capture ENGINEER 143 117
+300 killhouse #2 2
+300 killhouse #3 2
+300 killhouse #4 2
+300 killhouse #5 2
+300 killhouse #6 2
+300 killhouse #7 2
+300 killhouse #8 2
+300 kill YAGGUN
+300 kill YARAIL
+340 killhouse #2 2
+340 killhouse #3 2
+340 killhouse #4 2
+340 killhouse #5 2
+340 killhouse #6 2
+340 killhouse #7 2
+340 killhouse #8 2
+340 kill YAGGUN
+340 kill YARAIL
+380 killhouse #2 2
+380 killhouse #3 2
+380 killhouse #4 2
+380 killhouse #5 2
+380 killhouse #6 2
+380 killhouse #7 2
+380 killhouse #8 2
+380 kill YAGGUN
+380 kill YARAIL
+410 grantunit E1 142 120
+410 grantunit E1 143 120
+410 grantunit E1 142 120
+410 grantunit E1 143 120
+410 grantunit E1 142 120
+415 forceshield E1 600
+420 killhouse #2 2
+420 killhouse #3 2
+420 killhouse #4 2
+420 killhouse #5 2
+420 killhouse #6 2
+420 killhouse #7 2
+420 killhouse #8 2
+420 kill YAGGUN
+420 kill YARAIL
+420 enter E1 143 117
+460 killhouse #2 2
+460 killhouse #3 2
+460 killhouse #4 2
+460 killhouse #5 2
+460 killhouse #6 2
+460 killhouse #7 2
+460 killhouse #8 2
+460 kill YAGGUN
+460 kill YARAIL
+500 killhouse #2 2
+500 killhouse #3 2
+500 killhouse #4 2
+500 killhouse #5 2
+500 killhouse #6 2
+500 killhouse #7 2
+500 killhouse #8 2
+500 kill YAGGUN
+500 kill YARAIL
+540 killhouse #2 2
+540 killhouse #3 2
+540 killhouse #4 2
+540 killhouse #5 2
+540 killhouse #6 2
+540 killhouse #7 2
+540 killhouse #8 2
+540 kill YAGGUN
+540 kill YARAIL
+580 killhouse #2 2
+580 killhouse #3 2
+580 killhouse #4 2
+580 killhouse #5 2
+580 killhouse #6 2
+580 killhouse #7 2
+580 killhouse #8 2
+580 kill YAGGUN
+580 kill YARAIL
+580 houses
+590 grantunit ENGINEER 142 117
+592 forceshield ENGINEER 600
+600 capture ENGINEER 143 114
+620 killhouse #2 2
+620 killhouse #3 2
+620 killhouse #4 2
+620 killhouse #5 2
+620 killhouse #6 2
+620 killhouse #7 2
+620 killhouse #8 2
+620 kill YAGGUN
+620 kill YARAIL
+660 killhouse #2 2
+660 killhouse #3 2
+660 killhouse #4 2
+660 killhouse #5 2
+660 killhouse #6 2
+660 killhouse #7 2
+660 killhouse #8 2
+660 kill YAGGUN
+660 kill YARAIL
+700 killhouse #2 2
+700 killhouse #3 2
+700 killhouse #4 2
+700 killhouse #5 2
+700 killhouse #6 2
+700 killhouse #7 2
+700 killhouse #8 2
+700 kill YAGGUN
+700 kill YARAIL
+740 killhouse #2 2
+740 killhouse #3 2
+740 killhouse #4 2
+740 killhouse #5 2
+740 killhouse #6 2
+740 killhouse #7 2
+740 killhouse #8 2
+740 kill YAGGUN
+740 kill YARAIL
+740 grantunit E1 142 117
+740 grantunit E1 143 117
+740 grantunit E1 142 117
+740 grantunit E1 143 117
+740 grantunit E1 142 117
+745 forceshield E1 600
+750 enter E1 143 114
+780 killhouse #2 2
+780 killhouse #3 2
+780 killhouse #4 2
+780 killhouse #5 2
+780 killhouse #6 2
+780 killhouse #7 2
+780 killhouse #8 2
+780 kill YAGGUN
+780 kill YARAIL
+820 killhouse #2 2
+820 killhouse #3 2
+820 killhouse #4 2
+820 killhouse #5 2
+820 killhouse #6 2
+820 killhouse #7 2
+820 killhouse #8 2
+820 kill YAGGUN
+820 kill YARAIL
+860 killhouse #2 2
+860 killhouse #3 2
+860 killhouse #4 2
+860 killhouse #5 2
+860 killhouse #6 2
+860 killhouse #7 2
+860 killhouse #8 2
+860 kill YAGGUN
+860 kill YARAIL
+900 killhouse #2 2
+900 killhouse #3 2
+900 killhouse #4 2
+900 killhouse #5 2
+900 killhouse #6 2
+900 killhouse #7 2
+900 killhouse #8 2
+900 kill YAGGUN
+900 kill YARAIL
+910 houses
+920 grantunit ENGINEER 113 103
+922 forceshield ENGINEER 600
+930 capture ENGINEER 112 102
+940 killhouse #2 2
+940 killhouse #3 2
+940 killhouse #4 2
+940 killhouse #5 2
+940 killhouse #6 2
+940 killhouse #7 2
+940 killhouse #8 2
+940 kill YAGGUN
+940 kill YARAIL
+980 killhouse #2 2
+980 killhouse #3 2
+980 killhouse #4 2
+980 killhouse #5 2
+980 killhouse #6 2
+980 killhouse #7 2
+980 killhouse #8 2
+980 kill YAGGUN
+980 kill YARAIL
+1020 killhouse #2 2
+1020 killhouse #3 2
+1020 killhouse #4 2
+1020 killhouse #5 2
+1020 killhouse #6 2
+1020 killhouse #7 2
+1020 killhouse #8 2
+1020 kill YAGGUN
+1020 kill YARAIL
+1060 killhouse #2 2
+1060 killhouse #3 2
+1060 killhouse #4 2
+1060 killhouse #5 2
+1060 killhouse #6 2
+1060 killhouse #7 2
+1060 killhouse #8 2
+1060 kill YAGGUN
+1060 kill YARAIL
+1070 grantunit E1 113 103
+1070 grantunit E1 114 103
+1070 grantunit E1 113 103
+1070 grantunit E1 114 103
+1070 grantunit E1 113 103
+1075 forceshield E1 600
+1080 enter E1 112 102
+1100 killhouse #2 2
+1100 killhouse #3 2
+1100 killhouse #4 2
+1100 killhouse #5 2
+1100 killhouse #6 2
+1100 killhouse #7 2
+1100 killhouse #8 2
+1100 kill YAGGUN
+1100 kill YARAIL
+1140 killhouse #2 2
+1140 killhouse #3 2
+1140 killhouse #4 2
+1140 killhouse #5 2
+1140 killhouse #6 2
+1140 killhouse #7 2
+1140 killhouse #8 2
+1140 kill YAGGUN
+1140 kill YARAIL
+1180 killhouse #2 2
+1180 killhouse #3 2
+1180 killhouse #4 2
+1180 killhouse #5 2
+1180 killhouse #6 2
+1180 killhouse #7 2
+1180 killhouse #8 2
+1180 kill YAGGUN
+1180 kill YARAIL
+1220 killhouse #2 2
+1220 killhouse #3 2
+1220 killhouse #4 2
+1220 killhouse #5 2
+1220 killhouse #6 2
+1220 killhouse #7 2
+1220 killhouse #8 2
+1220 kill YAGGUN
+1220 kill YARAIL
+1240 houses
+1250 grantunit ENGINEER 113 98
+1252 forceshield ENGINEER 600
+1260 killhouse #2 2
+1260 killhouse #3 2
+1260 killhouse #4 2
+1260 killhouse #5 2
+1260 killhouse #6 2
+1260 killhouse #7 2
+1260 killhouse #8 2
+1260 kill YAGGUN
+1260 kill YARAIL
+1260 capture ENGINEER 112 97
+1300 killhouse #2 2
+1300 killhouse #3 2
+1300 killhouse #4 2
+1300 killhouse #5 2
+1300 killhouse #6 2
+1300 killhouse #7 2
+1300 killhouse #8 2
+1300 kill YAGGUN
+1300 kill YARAIL
+1340 killhouse #2 2
+1340 killhouse #3 2
+1340 killhouse #4 2
+1340 killhouse #5 2
+1340 killhouse #6 2
+1340 killhouse #7 2
+1340 killhouse #8 2
+1340 kill YAGGUN
+1340 kill YARAIL
+1380 killhouse #2 2
+1380 killhouse #3 2
+1380 killhouse #4 2
+1380 killhouse #5 2
+1380 killhouse #6 2
+1380 killhouse #7 2
+1380 killhouse #8 2
+1380 kill YAGGUN
+1380 kill YARAIL
+1400 grantunit E1 113 98
+1400 grantunit E1 114 98
+1400 grantunit E1 113 98
+1400 grantunit E1 114 98
+1400 grantunit E1 113 98
+1405 forceshield E1 600
+1410 enter E1 112 97
+1420 killhouse #2 2
+1420 killhouse #3 2
+1420 killhouse #4 2
+1420 killhouse #5 2
+1420 killhouse #6 2
+1420 killhouse #7 2
+1420 killhouse #8 2
+1420 kill YAGGUN
+1420 kill YARAIL
+1460 killhouse #2 2
+1460 killhouse #3 2
+1460 killhouse #4 2
+1460 killhouse #5 2
+1460 killhouse #6 2
+1460 killhouse #7 2
+1460 killhouse #8 2
+1460 kill YAGGUN
+1460 kill YARAIL
+1500 killhouse #2 2
+1500 killhouse #3 2
+1500 killhouse #4 2
+1500 killhouse #5 2
+1500 killhouse #6 2
+1500 killhouse #7 2
+1500 killhouse #8 2
+1500 kill YAGGUN
+1500 kill YARAIL
+1540 killhouse #2 2
+1540 killhouse #3 2
+1540 killhouse #4 2
+1540 killhouse #5 2
+1540 killhouse #6 2
+1540 killhouse #7 2
+1540 killhouse #8 2
+1540 kill YAGGUN
+1540 kill YARAIL
+1570 houses
+1580 killhouse #2 2
+1580 killhouse #3 2
+1580 killhouse #4 2
+1580 killhouse #5 2
+1580 killhouse #6 2
+1580 killhouse #7 2
+1580 killhouse #8 2
+1580 kill YAGGUN
+1580 kill YARAIL
+1580 grantunit ENGINEER 113 93
+1582 forceshield ENGINEER 600
+1590 capture ENGINEER 112 92
+1620 killhouse #2 2
+1620 killhouse #3 2
+1620 killhouse #4 2
+1620 killhouse #5 2
+1620 killhouse #6 2
+1620 killhouse #7 2
+1620 killhouse #8 2
+1620 kill YAGGUN
+1620 kill YARAIL
+1660 killhouse #2 2
+1660 killhouse #3 2
+1660 killhouse #4 2
+1660 killhouse #5 2
+1660 killhouse #6 2
+1660 killhouse #7 2
+1660 killhouse #8 2
+1660 kill YAGGUN
+1660 kill YARAIL
+1700 killhouse #2 2
+1700 killhouse #3 2
+1700 killhouse #4 2
+1700 killhouse #5 2
+1700 killhouse #6 2
+1700 killhouse #7 2
+1700 killhouse #8 2
+1700 kill YAGGUN
+1700 kill YARAIL
+1730 grantunit E1 113 93
+1730 grantunit E1 114 93
+1730 grantunit E1 113 93
+1730 grantunit E1 114 93
+1730 grantunit E1 113 93
+1735 forceshield E1 600
+1740 killhouse #2 2
+1740 killhouse #3 2
+1740 killhouse #4 2
+1740 killhouse #5 2
+1740 killhouse #6 2
+1740 killhouse #7 2
+1740 killhouse #8 2
+1740 kill YAGGUN
+1740 kill YARAIL
+1740 enter E1 112 92
+1780 killhouse #2 2
+1780 killhouse #3 2
+1780 killhouse #4 2
+1780 killhouse #5 2
+1780 killhouse #6 2
+1780 killhouse #7 2
+1780 killhouse #8 2
+1780 kill YAGGUN
+1780 kill YARAIL
+1820 killhouse #2 2
+1820 killhouse #3 2
+1820 killhouse #4 2
+1820 killhouse #5 2
+1820 killhouse #6 2
+1820 killhouse #7 2
+1820 killhouse #8 2
+1820 kill YAGGUN
+1820 kill YARAIL
+1860 killhouse #2 2
+1860 killhouse #3 2
+1860 killhouse #4 2
+1860 killhouse #5 2
+1860 killhouse #6 2
+1860 killhouse #7 2
+1860 killhouse #8 2
+1860 kill YAGGUN
+1860 kill YARAIL
+1900 killhouse #2 2
+1900 killhouse #3 2
+1900 killhouse #4 2
+1900 killhouse #5 2
+1900 killhouse #6 2
+1900 killhouse #7 2
+1900 killhouse #8 2
+1900 kill YAGGUN
+1900 kill YARAIL
+1900 houses
+1910 grantunit ENGINEER 113 88
+1912 forceshield ENGINEER 600
+1920 capture ENGINEER 112 87
+1940 killhouse #2 2
+1940 killhouse #3 2
+1940 killhouse #4 2
+1940 killhouse #5 2
+1940 killhouse #6 2
+1940 killhouse #7 2
+1940 killhouse #8 2
+1940 kill YAGGUN
+1940 kill YARAIL
+1980 killhouse #2 2
+1980 killhouse #3 2
+1980 killhouse #4 2
+1980 killhouse #5 2
+1980 killhouse #6 2
+1980 killhouse #7 2
+1980 killhouse #8 2
+1980 kill YAGGUN
+1980 kill YARAIL
+2020 killhouse #2 2
+2020 killhouse #3 2
+2020 killhouse #4 2
+2020 killhouse #5 2
+2020 killhouse #6 2
+2020 killhouse #7 2
+2020 killhouse #8 2
+2020 kill YAGGUN
+2020 kill YARAIL
+2060 killhouse #2 2
+2060 killhouse #3 2
+2060 killhouse #4 2
+2060 killhouse #5 2
+2060 killhouse #6 2
+2060 killhouse #7 2
+2060 killhouse #8 2
+2060 kill YAGGUN
+2060 kill YARAIL
+2060 grantunit E1 113 88
+2060 grantunit E1 114 88
+2060 grantunit E1 113 88
+2060 grantunit E1 114 88
+2060 grantunit E1 113 88
+2065 forceshield E1 600
+2070 enter E1 112 87
+2100 killhouse #2 2
+2100 killhouse #3 2
+2100 killhouse #4 2
+2100 killhouse #5 2
+2100 killhouse #6 2
+2100 killhouse #7 2
+2100 killhouse #8 2
+2100 kill YAGGUN
+2100 kill YARAIL
+2140 killhouse #2 2
+2140 killhouse #3 2
+2140 killhouse #4 2
+2140 killhouse #5 2
+2140 killhouse #6 2
+2140 killhouse #7 2
+2140 killhouse #8 2
+2140 kill YAGGUN
+2140 kill YARAIL
+2180 killhouse #2 2
+2180 killhouse #3 2
+2180 killhouse #4 2
+2180 killhouse #5 2
+2180 killhouse #6 2
+2180 killhouse #7 2
+2180 killhouse #8 2
+2180 kill YAGGUN
+2180 kill YARAIL
+2220 killhouse #2 2
+2220 killhouse #3 2
+2220 killhouse #4 2
+2220 killhouse #5 2
+2220 killhouse #6 2
+2220 killhouse #7 2
+2220 killhouse #8 2
+2220 kill YAGGUN
+2220 kill YARAIL
+2230 houses
+2240 grantunit ENGINEER 104 63
+2242 forceshield ENGINEER 600
+2250 capture ENGINEER 105 61
+2260 killhouse #2 2
+2260 killhouse #3 2
+2260 killhouse #4 2
+2260 killhouse #5 2
+2260 killhouse #6 2
+2260 killhouse #7 2
+2260 killhouse #8 2
+2260 kill YAGGUN
+2260 kill YARAIL
+2300 killhouse #2 2
+2300 killhouse #3 2
+2300 killhouse #4 2
+2300 killhouse #5 2
+2300 killhouse #6 2
+2300 killhouse #7 2
+2300 killhouse #8 2
+2300 kill YAGGUN
+2300 kill YARAIL
+2340 killhouse #2 2
+2340 killhouse #3 2
+2340 killhouse #4 2
+2340 killhouse #5 2
+2340 killhouse #6 2
+2340 killhouse #7 2
+2340 killhouse #8 2
+2340 kill YAGGUN
+2340 kill YARAIL
+2380 killhouse #2 2
+2380 killhouse #3 2
+2380 killhouse #4 2
+2380 killhouse #5 2
+2380 killhouse #6 2
+2380 killhouse #7 2
+2380 killhouse #8 2
+2380 kill YAGGUN
+2380 kill YARAIL
+2390 grantunit E1 104 63
+2390 grantunit E1 105 63
+2390 grantunit E1 104 63
+2390 grantunit E1 105 63
+2390 grantunit E1 104 63
+2395 forceshield E1 600
+2400 enter E1 105 61
+2420 killhouse #2 2
+2420 killhouse #3 2
+2420 killhouse #4 2
+2420 killhouse #5 2
+2420 killhouse #6 2
+2420 killhouse #7 2
+2420 killhouse #8 2
+2420 kill YAGGUN
+2420 kill YARAIL
+2460 killhouse #2 2
+2460 killhouse #3 2
+2460 killhouse #4 2
+2460 killhouse #5 2
+2460 killhouse #6 2
+2460 killhouse #7 2
+2460 killhouse #8 2
+2460 kill YAGGUN
+2460 kill YARAIL
+2500 killhouse #2 2
+2500 killhouse #3 2
+2500 killhouse #4 2
+2500 killhouse #5 2
+2500 killhouse #6 2
+2500 killhouse #7 2
+2500 killhouse #8 2
+2500 kill YAGGUN
+2500 kill YARAIL
+2540 killhouse #2 2
+2540 killhouse #3 2
+2540 killhouse #4 2
+2540 killhouse #5 2
+2540 killhouse #6 2
+2540 killhouse #7 2
+2540 killhouse #8 2
+2540 kill YAGGUN
+2540 kill YARAIL
+2560 houses
+2570 grantunit ENGINEER 104 63
+2572 forceshield ENGINEER 600
+2580 killhouse #2 2
+2580 killhouse #3 2
+2580 killhouse #4 2
+2580 killhouse #5 2
+2580 killhouse #6 2
+2580 killhouse #7 2
+2580 killhouse #8 2
+2580 kill YAGGUN
+2580 kill YARAIL
+2580 capture ENGINEER 102 61
+2620 killhouse #2 2
+2620 killhouse #3 2
+2620 killhouse #4 2
+2620 killhouse #5 2
+2620 killhouse #6 2
+2620 killhouse #7 2
+2620 killhouse #8 2
+2620 kill YAGGUN
+2620 kill YARAIL
+2660 killhouse #2 2
+2660 killhouse #3 2
+2660 killhouse #4 2
+2660 killhouse #5 2
+2660 killhouse #6 2
+2660 killhouse #7 2
+2660 killhouse #8 2
+2660 kill YAGGUN
+2660 kill YARAIL
+2700 killhouse #2 2
+2700 killhouse #3 2
+2700 killhouse #4 2
+2700 killhouse #5 2
+2700 killhouse #6 2
+2700 killhouse #7 2
+2700 killhouse #8 2
+2700 kill YAGGUN
+2700 kill YARAIL
+2720 grantunit E1 104 63
+2720 grantunit E1 105 63
+2720 grantunit E1 104 63
+2720 grantunit E1 105 63
+2720 grantunit E1 104 63
+2725 forceshield E1 600
+2730 enter E1 102 61
+2740 killhouse #2 2
+2740 killhouse #3 2
+2740 killhouse #4 2
+2740 killhouse #5 2
+2740 killhouse #6 2
+2740 killhouse #7 2
+2740 killhouse #8 2
+2740 kill YAGGUN
+2740 kill YARAIL
+2780 killhouse #2 2
+2780 killhouse #3 2
+2780 killhouse #4 2
+2780 killhouse #5 2
+2780 killhouse #6 2
+2780 killhouse #7 2
+2780 killhouse #8 2
+2780 kill YAGGUN
+2780 kill YARAIL
+2820 killhouse #2 2
+2820 killhouse #3 2
+2820 killhouse #4 2
+2820 killhouse #5 2
+2820 killhouse #6 2
+2820 killhouse #7 2
+2820 killhouse #8 2
+2820 kill YAGGUN
+2820 kill YARAIL
+2860 killhouse #2 2
+2860 killhouse #3 2
+2860 killhouse #4 2
+2860 killhouse #5 2
+2860 killhouse #6 2
+2860 killhouse #7 2
+2860 killhouse #8 2
+2860 kill YAGGUN
+2860 kill YARAIL
+2890 houses
+2900 killhouse #2 2
+2900 killhouse #3 2
+2900 killhouse #4 2
+2900 killhouse #5 2
+2900 killhouse #6 2
+2900 killhouse #7 2
+2900 killhouse #8 2
+2900 kill YAGGUN
+2900 kill YARAIL
+2900 grantunit ENGINEER 105 63
+2902 forceshield ENGINEER 600
+2910 capture ENGINEER 108 61
+2940 killhouse #2 2
+2940 killhouse #3 2
+2940 killhouse #4 2
+2940 killhouse #5 2
+2940 killhouse #6 2
+2940 killhouse #7 2
+2940 killhouse #8 2
+2940 kill YAGGUN
+2940 kill YARAIL
+2980 killhouse #2 2
+2980 killhouse #3 2
+2980 killhouse #4 2
+2980 killhouse #5 2
+2980 killhouse #6 2
+2980 killhouse #7 2
+2980 killhouse #8 2
+2980 kill YAGGUN
+2980 kill YARAIL
+3020 killhouse #2 2
+3020 killhouse #3 2
+3020 killhouse #4 2
+3020 killhouse #5 2
+3020 killhouse #6 2
+3020 killhouse #7 2
+3020 killhouse #8 2
+3020 kill YAGGUN
+3020 kill YARAIL
+3050 grantunit E1 105 63
+3050 grantunit E1 106 63
+3050 grantunit E1 105 63
+3050 grantunit E1 106 63
+3050 grantunit E1 105 63
+3055 forceshield E1 600
+3060 killhouse #2 2
+3060 killhouse #3 2
+3060 killhouse #4 2
+3060 killhouse #5 2
+3060 killhouse #6 2
+3060 killhouse #7 2
+3060 killhouse #8 2
+3060 kill YAGGUN
+3060 kill YARAIL
+3060 enter E1 108 61
+3100 killhouse #2 2
+3100 killhouse #3 2
+3100 killhouse #4 2
+3100 killhouse #5 2
+3100 killhouse #6 2
+3100 killhouse #7 2
+3100 killhouse #8 2
+3100 kill YAGGUN
+3100 kill YARAIL
+3140 killhouse #2 2
+3140 killhouse #3 2
+3140 killhouse #4 2
+3140 killhouse #5 2
+3140 killhouse #6 2
+3140 killhouse #7 2
+3140 killhouse #8 2
+3140 kill YAGGUN
+3140 kill YARAIL
+3180 killhouse #2 2
+3180 killhouse #3 2
+3180 killhouse #4 2
+3180 killhouse #5 2
+3180 killhouse #6 2
+3180 killhouse #7 2
+3180 killhouse #8 2
+3180 kill YAGGUN
+3180 kill YARAIL
+3220 killhouse #2 2
+3220 killhouse #3 2
+3220 killhouse #4 2
+3220 killhouse #5 2
+3220 killhouse #6 2
+3220 killhouse #7 2
+3220 killhouse #8 2
+3220 kill YAGGUN
+3220 kill YARAIL
+3220 houses
+3230 grantunit ENGINEER 55 87
+3232 forceshield ENGINEER 600
+3240 capture ENGINEER 58 86
+3260 killhouse #2 2
+3260 killhouse #3 2
+3260 killhouse #4 2
+3260 killhouse #5 2
+3260 killhouse #6 2
+3260 killhouse #7 2
+3260 killhouse #8 2
+3260 kill YAGGUN
+3260 kill YARAIL
+3300 killhouse #2 2
+3300 killhouse #3 2
+3300 killhouse #4 2
+3300 killhouse #5 2
+3300 killhouse #6 2
+3300 killhouse #7 2
+3300 killhouse #8 2
+3300 kill YAGGUN
+3300 kill YARAIL
+3340 killhouse #2 2
+3340 killhouse #3 2
+3340 killhouse #4 2
+3340 killhouse #5 2
+3340 killhouse #6 2
+3340 killhouse #7 2
+3340 killhouse #8 2
+3340 kill YAGGUN
+3340 kill YARAIL
+3380 killhouse #2 2
+3380 killhouse #3 2
+3380 killhouse #4 2
+3380 killhouse #5 2
+3380 killhouse #6 2
+3380 killhouse #7 2
+3380 killhouse #8 2
+3380 kill YAGGUN
+3380 kill YARAIL
+3380 grantunit E1 55 87
+3380 grantunit E1 56 87
+3380 grantunit E1 55 87
+3380 grantunit E1 56 87
+3380 grantunit E1 55 87
+3385 forceshield E1 600
+3390 enter E1 58 86
+3420 killhouse #2 2
+3420 killhouse #3 2
+3420 killhouse #4 2
+3420 killhouse #5 2
+3420 killhouse #6 2
+3420 killhouse #7 2
+3420 killhouse #8 2
+3420 kill YAGGUN
+3420 kill YARAIL
+3460 killhouse #2 2
+3460 killhouse #3 2
+3460 killhouse #4 2
+3460 killhouse #5 2
+3460 killhouse #6 2
+3460 killhouse #7 2
+3460 killhouse #8 2
+3460 kill YAGGUN
+3460 kill YARAIL
+3500 killhouse #2 2
+3500 killhouse #3 2
+3500 killhouse #4 2
+3500 killhouse #5 2
+3500 killhouse #6 2
+3500 killhouse #7 2
+3500 killhouse #8 2
+3500 kill YAGGUN
+3500 kill YARAIL
+3540 killhouse #2 2
+3540 killhouse #3 2
+3540 killhouse #4 2
+3540 killhouse #5 2
+3540 killhouse #6 2
+3540 killhouse #7 2
+3540 killhouse #8 2
+3540 kill YAGGUN
+3540 kill YARAIL
+3550 houses
+3560 grantunit ENGINEER 55 84
+3562 forceshield ENGINEER 600
+3570 capture ENGINEER 58 83
+3580 killhouse #2 2
+3580 killhouse #3 2
+3580 killhouse #4 2
+3580 killhouse #5 2
+3580 killhouse #6 2
+3580 killhouse #7 2
+3580 killhouse #8 2
+3580 kill YAGGUN
+3580 kill YARAIL
+3620 killhouse #2 2
+3620 killhouse #3 2
+3620 killhouse #4 2
+3620 killhouse #5 2
+3620 killhouse #6 2
+3620 killhouse #7 2
+3620 killhouse #8 2
+3620 kill YAGGUN
+3620 kill YARAIL
+3660 killhouse #2 2
+3660 killhouse #3 2
+3660 killhouse #4 2
+3660 killhouse #5 2
+3660 killhouse #6 2
+3660 killhouse #7 2
+3660 killhouse #8 2
+3660 kill YAGGUN
+3660 kill YARAIL
+3700 killhouse #2 2
+3700 killhouse #3 2
+3700 killhouse #4 2
+3700 killhouse #5 2
+3700 killhouse #6 2
+3700 killhouse #7 2
+3700 killhouse #8 2
+3700 kill YAGGUN
+3700 kill YARAIL
+3710 grantunit E1 55 84
+3710 grantunit E1 56 84
+3710 grantunit E1 55 84
+3710 grantunit E1 56 84
+3710 grantunit E1 55 84
+3715 forceshield E1 600
+3720 enter E1 58 83
+3740 killhouse #2 2
+3740 killhouse #3 2
+3740 killhouse #4 2
+3740 killhouse #5 2
+3740 killhouse #6 2
+3740 killhouse #7 2
+3740 killhouse #8 2
+3740 kill YAGGUN
+3740 kill YARAIL
+3780 killhouse #2 2
+3780 killhouse #3 2
+3780 killhouse #4 2
+3780 killhouse #5 2
+3780 killhouse #6 2
+3780 killhouse #7 2
+3780 killhouse #8 2
+3780 kill YAGGUN
+3780 kill YARAIL
+3820 killhouse #2 2
+3820 killhouse #3 2
+3820 killhouse #4 2
+3820 killhouse #5 2
+3820 killhouse #6 2
+3820 killhouse #7 2
+3820 killhouse #8 2
+3820 kill YAGGUN
+3820 kill YARAIL
+3860 killhouse #2 2
+3860 killhouse #3 2
+3860 killhouse #4 2
+3860 killhouse #5 2
+3860 killhouse #6 2
+3860 killhouse #7 2
+3860 killhouse #8 2
+3860 kill YAGGUN
+3860 kill YARAIL
+3880 houses
+3890 grantunit ENGINEER 53 87
+3892 forceshield ENGINEER 600
+3900 killhouse #2 2
+3900 killhouse #3 2
+3900 killhouse #4 2
+3900 killhouse #5 2
+3900 killhouse #6 2
+3900 killhouse #7 2
+3900 killhouse #8 2
+3900 kill YAGGUN
+3900 kill YARAIL
+3900 capture ENGINEER 51 86
+3940 killhouse #2 2
+3940 killhouse #3 2
+3940 killhouse #4 2
+3940 killhouse #5 2
+3940 killhouse #6 2
+3940 killhouse #7 2
+3940 killhouse #8 2
+3940 kill YAGGUN
+3940 kill YARAIL
+3980 killhouse #2 2
+3980 killhouse #3 2
+3980 killhouse #4 2
+3980 killhouse #5 2
+3980 killhouse #6 2
+3980 killhouse #7 2
+3980 killhouse #8 2
+3980 kill YAGGUN
+3980 kill YARAIL
+4020 killhouse #2 2
+4020 killhouse #3 2
+4020 killhouse #4 2
+4020 killhouse #5 2
+4020 killhouse #6 2
+4020 killhouse #7 2
+4020 killhouse #8 2
+4020 kill YAGGUN
+4020 kill YARAIL
+4040 grantunit E1 53 87
+4040 grantunit E1 54 87
+4040 grantunit E1 53 87
+4040 grantunit E1 54 87
+4040 grantunit E1 53 87
+4045 forceshield E1 600
+4050 enter E1 51 86
+4060 killhouse #2 2
+4060 killhouse #3 2
+4060 killhouse #4 2
+4060 killhouse #5 2
+4060 killhouse #6 2
+4060 killhouse #7 2
+4060 killhouse #8 2
+4060 kill YAGGUN
+4060 kill YARAIL
+4100 killhouse #2 2
+4100 killhouse #3 2
+4100 killhouse #4 2
+4100 killhouse #5 2
+4100 killhouse #6 2
+4100 killhouse #7 2
+4100 killhouse #8 2
+4100 kill YAGGUN
+4100 kill YARAIL
+4140 killhouse #2 2
+4140 killhouse #3 2
+4140 killhouse #4 2
+4140 killhouse #5 2
+4140 killhouse #6 2
+4140 killhouse #7 2
+4140 killhouse #8 2
+4140 kill YAGGUN
+4140 kill YARAIL
+4180 killhouse #2 2
+4180 killhouse #3 2
+4180 killhouse #4 2
+4180 killhouse #5 2
+4180 killhouse #6 2
+4180 killhouse #7 2
+4180 killhouse #8 2
+4180 kill YAGGUN
+4180 kill YARAIL
+4210 houses
+4220 killhouse #2 2
+4220 killhouse #3 2
+4220 killhouse #4 2
+4220 killhouse #5 2
+4220 killhouse #6 2
+4220 killhouse #7 2
+4220 killhouse #8 2
+4220 kill YAGGUN
+4220 kill YARAIL
+4220 grantunit ENGINEER 52 84
+4222 forceshield ENGINEER 600
+4230 capture ENGINEER 51 83
+4260 killhouse #2 2
+4260 killhouse #3 2
+4260 killhouse #4 2
+4260 killhouse #5 2
+4260 killhouse #6 2
+4260 killhouse #7 2
+4260 killhouse #8 2
+4260 kill YAGGUN
+4260 kill YARAIL
+4300 killhouse #2 2
+4300 killhouse #3 2
+4300 killhouse #4 2
+4300 killhouse #5 2
+4300 killhouse #6 2
+4300 killhouse #7 2
+4300 killhouse #8 2
+4300 kill YAGGUN
+4300 kill YARAIL
+4340 killhouse #2 2
+4340 killhouse #3 2
+4340 killhouse #4 2
+4340 killhouse #5 2
+4340 killhouse #6 2
+4340 killhouse #7 2
+4340 killhouse #8 2
+4340 kill YAGGUN
+4340 kill YARAIL
+4370 grantunit E1 52 84
+4370 grantunit E1 53 84
+4370 grantunit E1 52 84
+4370 grantunit E1 53 84
+4370 grantunit E1 52 84
+4375 forceshield E1 600
+4380 killhouse #2 2
+4380 killhouse #3 2
+4380 killhouse #4 2
+4380 killhouse #5 2
+4380 killhouse #6 2
+4380 killhouse #7 2
+4380 killhouse #8 2
+4380 kill YAGGUN
+4380 kill YARAIL
+4380 enter E1 51 83
+4420 killhouse #2 2
+4420 killhouse #3 2
+4420 killhouse #4 2
+4420 killhouse #5 2
+4420 killhouse #6 2
+4420 killhouse #7 2
+4420 killhouse #8 2
+4420 kill YAGGUN
+4420 kill YARAIL
+4460 killhouse #2 2
+4460 killhouse #3 2
+4460 killhouse #4 2
+4460 killhouse #5 2
+4460 killhouse #6 2
+4460 killhouse #7 2
+4460 killhouse #8 2
+4460 kill YAGGUN
+4460 kill YARAIL
+4500 killhouse #2 2
+4500 killhouse #3 2
+4500 killhouse #4 2
+4500 killhouse #5 2
+4500 killhouse #6 2
+4500 killhouse #7 2
+4500 killhouse #8 2
+4500 kill YAGGUN
+4500 kill YARAIL
+4540 killhouse #2 2
+4540 killhouse #3 2
+4540 killhouse #4 2
+4540 killhouse #5 2
+4540 killhouse #6 2
+4540 killhouse #7 2
+4540 killhouse #8 2
+4540 kill YAGGUN
+4540 kill YARAIL
+4540 houses
+4550 forceshield YAPOWR 30000
+4551 waittrigger 01000005 400
+4552 powerbar
+4553 waittrigger 01000176 1500
