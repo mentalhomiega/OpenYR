@@ -1,0 +1,5 @@
+; Manual: orders and sights of the agent bridge, played from outside the game, which regress.py cannot do.
+; Run: python scripts/playtest/selftest_orders.py --build agent62
+; Needs the game data in game\ and the Yuri's Revenge campaign map SOV01UMD. Expected: two lines that end in "ok".
+; A Grand Cannon on a cliff over uncovered ground is in the observation, and a submarine ordered to the cannon's cell, which it
+; cannot enter, goes to the nearest cell it can reach, as it does after a click there.
