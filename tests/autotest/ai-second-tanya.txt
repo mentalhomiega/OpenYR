@@ -1,0 +1,15 @@
+; A computer player's barracks takes a second Tanya (TANY, BuildLimit=1) while the first one lives, as FactoryClass::DemandProduction
+; (0x4C9C70) does for an idle factory. A refusal there would leave the house's choice standing and stop all its infantry.
+; Expected: "produceai ... started" and a second Tanya on the map in the last census.
+; Before the fix the answer was "refused".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/ai-second-tanya.txt -Map XMP29U2.MAP -AICountries 5 -Uncapped -Seconds 120 -Filter "AUTOTEST +(produceai|where)|Exception"
+10 command CenterBase
+20 reveal
+300 enemy GAPOWR 74 38
+301 enemy GAPOWR 74 42
+302 enemy GAPILE 78 40
+310 enemy TANY 82 44
+400 where TANY
+410 produceai TANY 78 40
+2500 where TANY
+2510 quit

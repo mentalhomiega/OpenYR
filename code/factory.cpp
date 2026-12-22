@@ -269,15 +269,18 @@ bool FactoryClass::Set(TechnoTypeClass const & object, HouseClass & house, bool 
 		Abandon();
 	}
 
-	// gamemd's production click (SidebarClass, 0x50B370 gate) refuses a limited object on an idle factory too.
-	if (object.RTTI != RTTI_BUILDINGTYPE && !resume && house.Is_Build_Limited(&object)) {
+	bool const busy = Is_Building() || QueuedObjects.Count() > 0 || Is_Suspended();
+
+	// gamemd refuses a limited object on a busy factory (FactoryClass::DemandProduction, 0x4C9C70), and a player's click for one on
+	// an idle factory too (0x50B370). A computer house picks without the limit, so a refusal here would leave its choice standing for ever.
+	if (object.RTTI != RTTI_BUILDINGTYPE && !resume && (busy || house.Is_Human_Player()) && house.Is_Build_Limited(&object)) {
 		if (house.Is_Player_Control()) {
 			Sound_Effect(Rule->ScoldSound);
 		}
 		return(false);
 	}
 
-	if (queues && (Is_Building() || QueuedObjects.Count() > 0 || Is_Suspended()) && !resume) {
+	if (queues && busy && !resume) {
 		if (QueuedObjects.Count() < Rule->MaximumQueuedObjects) {
 			QueuedObjects.Add(&object);
 			return(true);
