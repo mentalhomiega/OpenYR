@@ -78,6 +78,8 @@ Retaliate=no
 Rate=.5
 ```
 
+A vehicle, infantryman or structure checks its target on every frame while it is on no team and has no destination. When the target has moved to another [movement zone](/glossary/#movement-zone), as an aircraft that flies off over water has, a vehicle or infantryman goes after it. It drops the target when it cannot. In Ares rules, which declare [armor types](/systems/armor-types/), one in Guard stays at its post and drops the target once its weapon no longer reaches it.
+
 An object in Harmless is passed over by every scan, does not turn on an attacker, and has its mission serviced about twice a minute. It stays harmless only until an attacker damages it. An object outside a team then returns to its idle mission unless the section also sets [`Zombie=yes`](/keys/zombie/).
 
 ## The five stages

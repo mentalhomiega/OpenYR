@@ -1,0 +1,23 @@
+; A Stryker IFV (FV) on guard at the shore keeps its post when an aircraft it shot at flies off over water (Ares guardapproachtarget).
+; An enemy Kirov (ZEP) hovers over the water at 82,65 and leaves to the west at frame 160.
+; Expected: every where line of the FV gives the cell 88,65. Before the change it drove after the Kirov.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/mo-guard-keeps-post.txt -Mods MentalOmega -Map XMP08T2.MAP -Uncapped -Seconds 60 -Filter "AUTOTEST +(where|reaction|landscan)|Exception"
+30 command CenterBase
+35 reveal
+36 landscan 60 55 40 20
+40 own FV 88 65
+60 enemy ZEP 82 65
+100 where FV
+101 reaction FV
+150 where FV
+160 enemymove ZEP 62 65
+200 where FV
+250 where FV
+300 where FV
+301 where ZEP
+302 reaction FV
+400 where FV
+500 where FV
+501 where ZEP
+510 quit

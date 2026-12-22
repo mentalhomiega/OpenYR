@@ -4788,7 +4788,8 @@ void TechnoClass::Drop_Unfit_Target(void)
 		if (Is_Foot()) foot = (FootClass *)this;
 		if (foot == NULL || foot->NavCom == NULL) {
 			if (!Is_In_Same_Zone_As((ObjectClass *)TarCom)) {
-				if (Is_Foot()) {
+				// In Ares rules an object on guard keeps its post, so an aircraft that flies off over water does not draw it along.
+				if (Is_Foot() && (CurrentMission != MISSION_GUARD || !Are_Ares_Rules())) {
 					foot->Approach_Target();
 				}
 				if (foot == NULL || foot->NavCom == NULL) {
