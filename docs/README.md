@@ -17,6 +17,7 @@ Player and modder documentation is under [manual/](../manual/README.md). This fo
 ## Building and contributing
 
 - [Building OpenYR](BUILDING.md): supported toolchain, commands, outputs, build identity, and continuous integration.
+- [Code map](CODE_MAP.md): the folders, the files of each subject, where a frame, an order and a trigger start, and what to change for common jobs.
 - [Style](STYLE.md): source formatting, naming, C++ use, and comments.
 - [Shared helpers](HELPERS.md): the utilities new code should reuse, grouped by job, with the traps each one has.
 - [Unattended test runs](AUTOTEST.md): the `-AUTOTEST=<script>` runner.

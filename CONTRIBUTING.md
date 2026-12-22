@@ -15,7 +15,8 @@ subsystem replacements, and compatibility breaks. Use `#dev-chatter` or
 Unsolicited non-trivial pull requests may wait a long time for review or be
 closed.
 
-Read [Building OpenTS](docs/BUILDING.md) and [Style](docs/STYLE.md) before
+[Code map](docs/CODE_MAP.md) shows where to start reading the code. Read
+[Building OpenTS](docs/BUILDING.md) and [Style](docs/STYLE.md) before
 changing source. Never commit game assets, original executables, proprietary
 SDKs, credentials, personal data, IDE state, or build output.
 
