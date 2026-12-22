@@ -3,7 +3,7 @@
 ; to fail (ui failload). The load dialog reports the error; Cancel returns to the main menu, whose battle starts on what the failed load left.
 ; Before 15 Dec 2026 that start crashed: the object lists still held the abandoned objects.
 ; Expected: "FAILED! (a pointer was forced to have no owner)", then "Menu battle: <map>" after UISCRIPT click cancel, a UISCRIPT frames line that
-; shows the battle running 20 seconds later, and no Exception.
+; shows the battle running 20 seconds later, a leftovers line with the same count of feet as of units, soldiers and aircraft, and no Exception.
 ; The battle's map and the frame count differ from run to run, so add "Menu battle: |UISCRIPT frames" to the filter to read them.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/campaign/save-load-menu-failed-battle.txt -Menus -MenuStyle Modern -Mods tests/campaign/ra2-then-yr -Width 1280 -Height 720 -Seconds 240 -Settings "[MenuBattle]`nInTests=yes" -Filter "SAVING GAME|LOADING GAME|FAILED|Menu battle: stopped|UISCRIPT click cancel|Exception"
 ; Regress: uncut the load and what follows it come after the last frame step
@@ -45,6 +45,7 @@ ui wait 3000
 ui press OK
 ui wait 1500
 ui click cancel
+ui leftovers
 ui wait 3000
 ui frames
 ui wait 20000

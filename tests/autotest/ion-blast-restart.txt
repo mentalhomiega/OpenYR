@@ -1,0 +1,10 @@
+; An ion blast that is still spreading when the mission is restarted ends with it. Action 94 is the ion cannon strike of a trigger.
+; Expected: "ion blasts 1" before the restart and "ion blasts 0" after it, and no Exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/ion-blast-restart.txt -Campaign -Map ALL01UMD.MAP -Width 800 -Height 600 -Seconds 200 -Uncapped -Filter "AUTOTEST leftovers|trigaction|Exception"
+ui briefing
+40 trigaction 94 0 98
+42 leftovers
+45 restart
+ui briefing
+50 leftovers
+60 quit

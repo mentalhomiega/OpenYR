@@ -150,6 +150,7 @@
 #include "terrain.h"
 #include "taction.h"
 #include "ion.h"
+#include "ionblast.h"
 #include "lstorm.h"
 #include "psydom.h"
 #include "lightcon.h"
@@ -12460,6 +12461,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"smudgeline", Smudgeline_Step},
 		{"receivemap", Receive_Map_Step},
 		{"alphashapes", Alphashapes_Step},
+		{"leftovers", [](StepType const &) {AutoTest_Log_Leftovers();}},
 		{"blackout", Blackout_Step},
 		{"emp", Emp_Step},
 		{"cameos", Cameos_Step},
@@ -12613,6 +12615,14 @@ void Run(StepType const & step)
 	DebugString("AUTOTEST unknown command %s\n", step.Command.c_str());
 }
 
+}
+
+
+void AutoTest_Log_Leftovers(void)
+{
+	DebugString("AUTOTEST leftovers feet %d of %d units, soldiers and aircraft, voxel anims %d, ion blasts %d, waypoint held %d, button held %d\n",
+		Feet.Count(), Units.Count() + Infantry.Count() + Aircraft.Count(), VoxelAnims.Count(), IonBlastClass::IonBlasts.Count(),
+		Map.Is_Waypoint_Held() ? 1 : 0, Map.Is_Button_Held() ? 1 : 0);
 }
 
 

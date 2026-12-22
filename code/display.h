@@ -269,6 +269,7 @@ class DisplayClass: public MapClass
 		 * wherever the cursor was when the drag ends.
 		 */
 		WaypointClass * DraggedWaypoint;
+		bool Is_Waypoint_Held(void) const {return(DraggedWaypoint != NULL);}
 
 		/*
 		 * This is where the dragged waypoint stood before it was picked up. Units already

@@ -36,6 +36,9 @@ class IonBlastClass
 
 		static void One_Time(void);
 		static void Update_All(void);
+		// Ends every blast in progress, as its game is torn down.
+		static void Delete_All(void);
+
 		static void Clear_All(void);
 		static void Draw_All(void);
 

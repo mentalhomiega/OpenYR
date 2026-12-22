@@ -91,6 +91,8 @@ class ScrollClass: public TabClass
 	public:
 		ScrollClass(void);
 
+		bool Is_Button_Held(void) const {return(IsMouseDown);}
+
 		virtual void Serialize(SaveStreamClass & stream) override;
 
 		void Set_Scroll_Coasting_Allowed(bool coasting) { IsCoastScrollAllowed = coasting; }

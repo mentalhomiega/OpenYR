@@ -198,6 +198,12 @@ DynamicVectorClass<BulletClass *> BulletClass::ScalableBullets;
 bool BulletClass::TraceShots = false;
 
 
+void BulletClass::Forget_Scalable(void)
+{
+	ScalableBullets.Clear();
+}
+
+
 /// <summary>
 /// Counts this projectile among the Scalable projectiles in flight and sets its type's trail delay
 /// to the type's SpawnDelay plus one frame for every three projectiles beyond five

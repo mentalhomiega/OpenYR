@@ -82,6 +82,9 @@ class BulletClass : public ObjectClass
 	public:
 		Coord Launch_Coord(void) const { return(SourceCoord); }
 
+		// Empties the list of scalable projectiles without touching them, for the objects of a failed load.
+		static void Forget_Scalable(void);
+
 		/*---------------------------------------------------------------------
 		**	Constructors, Destructors, and overloaded operators.
 		*/

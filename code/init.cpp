@@ -86,6 +86,7 @@
 #include "_timer.h"
 #include "_tooltip.h"
 #include "_uicontrol.h"
+#include "_vanim.h"
 #include "_voxel.h"
 #include "abstract.h"
 #include "addon.h"
@@ -8524,6 +8525,7 @@ void Delete_All_Objects(void)
 	}
 	Process_Deferred_Deletion();
 
+	IonBlastClass::Delete_All();
 	LaserDrawClass::All_Clear();
 	EBoltClass::All_Clear();
 	LineTrailClass::All_Clear();
@@ -8595,8 +8597,13 @@ void Forget_Failed_Load_Objects(void)
 	Logic.Init();
 
 	Technos.Clear();
+	Feet.Clear();
 	CurrentObject.Clear();
 	Bullets.Clear();
+	BulletClass::Forget_Scalable();
+	VoxelAnims.Clear();
+	WaypointPaths.Clear();
+	GasSystem = NULL;
 	Objects.Clear();
 	Infantry.Clear();
 	Units.Clear();

@@ -75,6 +75,9 @@ const double WaveReach = 256.0;
 double WaveSpeed = ((512.0 - WaveStartDistance) + WaveBandWidth) * WaveSpeedScale;
 
 DynamicVectorClass<IonBlastClass *> IonBlastClass::IonBlasts;
+
+// The places of the last ripples and the frames they began on. It is not saved: a loaded game only forgets a gap.
+static std::vector<std::pair<Cell, int>> RecentRipples;
 bool IonBlastClass::IsDealingDamage = false;
 
 int Point_To_Spiral_Index(Point2D point);
@@ -105,15 +108,13 @@ void IonBlastClass::Ripple(Coord const & coord, int frames)
 	if (frames <= 0) {
 		return;
 	}
-	// The places of the last ripples and the frames they began on. It is not saved: a loaded game only forgets a gap.
-	static std::vector<std::pair<Cell, int>> _recent;
-	std::erase_if(_recent, [&](std::pair<Cell, int> const & entry) { return(entry.second > Frame || Frame - entry.second >= RIPPLE_GAP); });
-	for (std::pair<Cell, int> const & entry : _recent) {
+	std::erase_if(RecentRipples, [&](std::pair<Cell, int> const & entry) { return(entry.second > Frame || Frame - entry.second >= RIPPLE_GAP); });
+	for (std::pair<Cell, int> const & entry : RecentRipples) {
 		if (entry.first == coord.As_Cell()) {
 			return;
 		}
 	}
-	_recent.push_back({ coord.As_Cell(), Frame });
+	RecentRipples.push_back({ coord.As_Cell(), Frame });
 
 	AUTOTEST_LOG("ripple frame %d at %d,%d for %d frames\n", Frame, coord.X, coord.Y, frames);
 
@@ -127,6 +128,15 @@ void IonBlastClass::Ripple(Coord const & coord, int frames)
 IonBlastClass::~IonBlastClass(void)
 {
 	IonBlasts.Delete(this);
+}
+
+
+void IonBlastClass::Delete_All(void)
+{
+	while (IonBlasts.Count() > 0) {
+		delete IonBlasts[0];
+	}
+	RecentRipples.clear();
 }
 
 

@@ -1579,6 +1579,13 @@ bool Step_Failload(Rml::Context *, UIStepType const &, long long)
 }
 
 
+bool Step_Leftovers(Rml::Context *, UIStepType const &, long long)
+{
+	AutoTest_Log_Leftovers();
+	return(false);
+}
+
+
 bool Step_Quit(Rml::Context *, UIStepType const &, long long)
 {
 	DebugString("UISCRIPT quit\n");
@@ -1658,6 +1665,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"preview", Step_Preview},
 		{"framedump", Step_Framedump},
 		{"failload", Step_Failload},
+		{"leftovers", Step_Leftovers},
 		{"quit", Step_Quit},
 	};
 	for (auto const & entry : handlers) {
@@ -1752,7 +1760,7 @@ bool UIScript_Pending(void)
 /// without pumping messages, for testing the hang watchdog), command (runs the registered command of that
 /// name, as its key does; the in-game script's command step cannot run while a replay is paused), updatecheck (an installed
 /// build such as beta33 and a local feed file, separated by a space: starts the update check the title menus start from the
-/// install record), modsource (a zip or folder path the Mods page's next Install from zip or folder takes without asking), battleoutcome (defeat, or nothing: logs the menu battle's houses flagged to win or lose), battleview (logs the menu battle's view zoom, map view size and speed), preview (opens the dialog of that name with sample data: message, confirm, version, abort, desync, desync-wait, reconnect or reconnect-hide), failload (the next save load fails after it took the running game down) and quit.
+/// install record), modsource (a zip or folder path the Mods page's next Install from zip or folder takes without asking), battleoutcome (defeat, or nothing: logs the menu battle's houses flagged to win or lose), battleview (logs the menu battle's view zoom, map view size and speed), preview (opens the dialog of that name with sample data: message, confirm, version, abort, desync, desync-wait, reconnect or reconnect-hide), failload (the next save load fails after it took the running game down), leftovers (logs what of the last game is still there) and quit.
 /// </summary>
 void UIScript_Tick(Rml::Context * context)
 {
