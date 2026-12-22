@@ -1,0 +1,25 @@
+; Soldiers in a Battle Fortress (BFRT) that has itself boarded a Landing Craft (LCRF) cannot fire (TechnoClass::GetFireError, 0x6FC0B0),
+; and they keep their link to the Fortress, so a chronosphere or a temporal beam on it still silences them after the trip
+; (TechnoClass::PointerExpired, 0x7077C0). canfire writes the code: 0 OK, 5 ILLEGAL.
+; Expected: 0 at frame 400 in the Fortress on the ground, 5 at frame 700 aboard the Landing Craft, 0 at frame 1000 after the unload, and 5 at
+; frame 1011 with the Fortress being warped out. The Rottweiler (DOG) at 66,24 keeps its strength from frame 700 to 720.
+; Before the fix the code was 0 at frames 700 and 1011.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/bfrt-carried-passengers.txt -Map XMP29U2.MAP -Seconds 90 -Filter "AUTOTEST   (canfire|where|warpout|infantry)|Exception"
+10 command CenterBase
+20 reveal
+30 view 62 22
+40 grantunit BFRT 62 24
+50 grantunit E1 60 22
+60 grantunit DOG 66 24
+70 grantunit LCRF 62 20
+120 enter E1 62 24
+400 canfire E1 66 24
+410 enter BFRT 62 20
+690 where BFRT
+700 canfire E1 66 24
+701 unload 62 20
+990 where BFRT
+1000 canfire E1 66 24
+1010 warpout BFRT 1
+1011 canfire E1 66 24
+1020 quit
