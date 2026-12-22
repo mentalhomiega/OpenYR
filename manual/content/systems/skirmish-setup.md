@@ -62,6 +62,7 @@ Leaving the screen, whether to play or to cancel, writes the setup to `[Skirmish
 
 - `Map` holds the file name of the chosen map.
 - `Slot1` to `Slot16` hold the rows. Each value holds six numbers separated by commas: the choice for the seat (0 Open, 1 Closed, 2 Easy AI, 3 Medium AI, 4 Hard AI), the country's number in the rules' list or `-1` for Random, the color position, the start number or `0` for Random, the team, and the free color, which is `0` for the lobby color.
+- `ExtraSeats` holds the number of seats added past the map's start positions. A setup saved without it gets as many added seats as reach its last computer player.
 - `Units`, `Credits`, `Tech` and `Speed` hold the unit count, the credits, the tech level and the game speed. `Bases`, `Crates`, `Fog`, `Bridges`, `Redeploy`, `ShortGame`, `Engineer`, `SuperWeapons` and `BuildOffAlly` hold the switches as `0` or `1`.
 
 The screen reads these keys each time it opens. The setup therefore comes back after a game started from the screen ends, after a cancel, and after the game is closed and started again. A switch or number the file lacks leaves that setting at the rules' value.

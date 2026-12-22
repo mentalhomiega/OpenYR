@@ -242,3 +242,7 @@ int UI_Skirmish_Option_Index(std::vector<UISkirmishOption> const & options, int 
 
 std::string UI_Skirmish_Slot_Text(UISkirmishState const & state, int row);
 void UI_Skirmish_Slot_Parse(UISkirmishState & state, int row, std::string const & text);
+
+/// The rows added past the map's numbered starts that a saved setup brings back: the saved count, or for a setup saved
+/// without one (saved below 0), as many as reach its last computer player. The rows must hold that setup already.
+int UI_Skirmish_Extra_Rows(UISkirmishState const & state, int saved);

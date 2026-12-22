@@ -654,6 +654,23 @@ void UI_Skirmish_Slot_Parse(UISkirmishState & state, int row, std::string const 
 }
 
 
+int UI_Skirmish_Extra_Rows(UISkirmishState const & state, int saved)
+{
+	if (saved >= 0) {
+		return(saved);
+	}
+
+	int last_player = 0;
+	for (int row = 1; row < (int)state.Slots.size(); row++) {
+		if (state.Slots[row].Kind >= UI_SKIRMISH_SLOT_EASY) {
+			last_player = row;
+		}
+	}
+	int const base = state.Starts.size() > 1 ? (int)state.Starts.size() - 1 : state.Rows;
+	return(std::max(0, last_player + 1 - base));
+}
+
+
 namespace
 {
 

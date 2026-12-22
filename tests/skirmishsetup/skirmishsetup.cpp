@@ -196,6 +196,18 @@ int main(void)
 		Check(presenter.State.Rows == 2, "a map with no start spots shows the default rows");
 	}
 
+	// A setup keeps its count of added rows, so computers a smaller map hides do not come back as added rows.
+	{
+		char const * texts[UI_SKIRMISH_MAX_SLOTS] = {"0,-1,0,0,0,0", "3,11,1,2,1,0", "3,11,2,0,0,0", "", "", "", "", "3,11,7,0,0,0"};
+		UISkirmishState state = Lobby_State(2);
+		for (int row = 0; row < 8; row++) {
+			UI_Skirmish_Slot_Parse(state, row, texts[row] != nullptr ? texts[row] : "");
+		}
+		Check(UI_Skirmish_Extra_Rows(state, 0) == 0, "a setup saved with no added rows gets none back");
+		Check(UI_Skirmish_Extra_Rows(state, 2) == 2, "a setup saved with added rows gets them back");
+		Check(UI_Skirmish_Extra_Rows(state, -1) == 6, "a setup saved without the count reaches its last computer");
+	}
+
 	// A person who watches takes no start or team, and the match needs two computer sides that can fight.
 	{
 		char const * const watching[UI_SKIRMISH_MAX_SLOTS] = {

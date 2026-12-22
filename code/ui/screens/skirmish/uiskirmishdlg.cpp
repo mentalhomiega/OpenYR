@@ -94,6 +94,9 @@ struct SkirmishMemory
 	int SuperWeapons = -1;
 	int BuildOffAlly = -1;
 
+	// The rows added past the map's numbered starts.
+	int ExtraRows = -1;
+
 	// The declared lobby's mode and options, as LobbyChoiceType text; empty when the settings file holds none.
 	std::string Lobby;
 };
@@ -266,6 +269,7 @@ static void Read_Setup(INIClass const & ini, char const * section, SkirmishMemor
 	for (SkirmishOption const & option : SKIRMISH_OPTIONS) {
 		memory.*option.Saved = ini.Get_Int(section, option.Key, -1);
 	}
+	memory.ExtraRows = ini.Get_Int(section, "ExtraSeats", -1);
 	memory.Lobby = ini.Get_String(section, "Lobby", "");
 }
 
@@ -304,6 +308,8 @@ static void Write_Setup(INIClass & ini, char const * section, UISkirmishState co
 		std::snprintf(key, sizeof(key), "Slot%d", row + 1);
 		ini.Put_String(section, key, UI_Skirmish_Slot_Text(own, row).c_str());
 	}
+	// A smaller map hides rows without emptying them, so the added rows are saved as a count.
+	ini.Put_Int(section, "ExtraSeats", state.ExtraRows);
 	for (SkirmishOption const & option : SKIRMISH_OPTIONS) {
 		ini.Put_Int(section, option.Key, option.Read(state));
 	}
@@ -839,6 +845,7 @@ static bool Load_Preset(std::string const & name, UISkirmishState & state)
 		UI_Skirmish_Slot_Parse(state, row, saved.Slots[row]);
 	}
 	state.Slots[0].Kind = UI_SKIRMISH_SLOT_OPEN;
+	state.ExtraRows = UI_Skirmish_Extra_Rows(state, saved.ExtraRows);
 	state.OwnKept = false;
 	Apply_Layout(state);
 	return(true);
@@ -1036,14 +1043,7 @@ void UI_Skirmish_State(UISkirmishState & state)
 	Apply_Layout(state);
 
 	// A remembered setup with players past the map's numbered starts brings its extra rows back.
-	int last_player = 0;
-	for (int row = 1; row < (int)state.Slots.size(); row++) {
-		if (state.Slots[row].Kind >= UI_SKIRMISH_SLOT_EASY) {
-			last_player = row;
-		}
-	}
-	int const base = state.Starts.size() > 1 ? (int)state.Starts.size() - 1 : state.Rows;
-	state.ExtraRows = std::max(0, last_player + 1 - base);
+	state.ExtraRows = UI_Skirmish_Extra_Rows(state, Memory.ExtraRows);
 
 	Clear_Vector(&Session.Players);
 	Clear_Vector(&Session.Computers);
