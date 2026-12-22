@@ -5353,7 +5353,9 @@ bool TechnoClass::Is_Ready_To_Cloak(void) const
 	}
 
 	// An object held by a locomotor warhead, or off the ground, does not start to cloak (TechnoClass::IsReadyToCloak, 0x6FBDC0).
-	if (IsAttackedByLocomotor || HeightAGL > 0) {
+	// In Ares rules the height holds back only an object that cannot cloak by itself.
+	bool const cloaks_in_air = Are_Ares_Rules() && (Is_Allowed_To_Recloak() || Has_Ability(ABILITY_CLOAK));
+	if (IsAttackedByLocomotor || (HeightAGL > 0 && !cloaks_in_air)) {
 		return(false);
 	}
 

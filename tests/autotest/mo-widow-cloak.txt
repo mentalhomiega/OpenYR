@@ -1,0 +1,19 @@
+; An aircraft with Cloakable=yes cloaks as it flies (Ares). The player calls a Black Widow (WIDOW), a stealth plane, onto 60,50.
+; Expected: the visual lines of WIDOW show "raw 5", hidden, and "cloakable 1". Before the change both were 0.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/mo-widow-cloak.txt -Mods MentalOmega  -Uncapped -Seconds 60 -Filter "AUTOTEST   (visual|planes|airborne)|SUPER|Exception"
+30 command CenterBase
+35 credits 20000
+60 supercameo BlackWidowSpecial
+61 fire BlackWidowSpecial 60 50
+70 where WIDOW
+80 where WIDOW
+90 where WIDOW
+100 where WIDOW
+110 where WIDOW
+111 airborne WIDOW
+120 where WIDOW
+130 where WIDOW
+140 where WIDOW
+150 where WIDOW
+170 quit

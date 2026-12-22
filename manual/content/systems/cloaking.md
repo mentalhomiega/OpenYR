@@ -86,7 +86,7 @@ A fully visible vehicle, infantryman or aircraft tries to start a cloak on each 
   - it holds the `CLOAK` [veteran ability](/systems/veterancy/#abilities);
 - it is not in radio contact with a [`WeaponsFactory=yes`](/keys/weaponsfactory/) structure.
 
-An object is cloakable through its type's [`Cloakable=yes`](/keys/cloakable/), which an aircraft never receives, through a cloak crate, or while an [attached effect](/systems/attach-effects/) grants cloaking. [`Cloakable.Allowed=no`](/keys/cloakable.allowed/) keeps a type from ever cloaking. An infantry type with [`Cloakable.Deployed=yes`](/keys/cloakable.deployed/) hides by itself only while deployed, and a structure with [`Cloakable.Powered=yes`](/keys/cloakable.powered/) only while it has power.
+An object is cloakable through its type's [`Cloakable=yes`](/keys/cloakable/), which an aircraft receives only in Ares rules, which declare [armor types](/systems/armor-types/), through a cloak crate, or while an [attached effect](/systems/attach-effects/) grants cloaking. [`Cloakable.Allowed=no`](/keys/cloakable.allowed/) keeps a type from ever cloaking. An infantry type with [`Cloakable.Deployed=yes`](/keys/cloakable.deployed/) hides by itself only while deployed, and a structure with [`Cloakable.Powered=yes`](/keys/cloakable.powered/) only while it has power.
 
 The ability replaces the whole first group. An object that holds it tries to cloak while immobilized, while moving under `CloakStop=yes`, and without `Cloakable=yes`. The radio test has no such exemption, so a vehicle cannot hide until it has broken contact with the factory that built it.
 
@@ -96,7 +96,7 @@ Any of the following refuses the attempt:
 - its weapon is still reloading;
 - its target is within range of the weapon chosen for it;
 - the [`CloakDelay`](/keys/cloakdelay/) countdown is still running;
-- the object is above the ground, or a locomotor warhead such as a Magnetron holds it;
+- the object is above the ground, unless it can cloak by itself in Ares rules, or a locomotor warhead such as a Magnetron holds it;
 - for a structure, a [`Sensors=yes`](/keys/sensors/) object stands within one cell of its footprint, and that object's owner does not consider the structure allied.
 
 If nothing refuses, an object whose health is above [`ConditionRed`](/keys/conditionred/) starts hiding at once. At or below `ConditionRed`, each frame's attempt succeeds with a 4% chance, so the cloak starts at an unpredictable moment.

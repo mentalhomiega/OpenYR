@@ -282,6 +282,8 @@ void AircraftClass::Init(void)
 		Strength = Class->MaxStrength;
 		EstimatedHealth = Strength;
 		Shield.Init(Class);
+		// gamemd ignores Cloakable on an aircraft; Ares gives it effect.
+		IsCloakable = Class->IsCloakable && Are_Ares_Rules();
 	}
 
 	if (House != NULL) {
