@@ -1198,13 +1198,19 @@ void EventClass::Execute(void)
 				bool q = (Data.MegaMission.Mission == MISSION_QMOVE);
 
 				// An attack-move becomes a Move or an Attack under the attack-move order, and any other order ends one (EventClass::Execute, 0x4C6CB0).
-				techno->Assign_Mission(techno->Respond_Mega_Mission((MissionType)Data.MegaMission.Mission, Data.MegaMission.Target.As_Abstract(), Data.MegaMission.Destination.As_Abstract()));
+				MissionType const order = techno->Respond_Mega_Mission((MissionType)Data.MegaMission.Mission, Data.MegaMission.Target.As_Abstract(), Data.MegaMission.Destination.As_Abstract());
+				techno->Assign_Mission(order);
 
 				FootClass * foot = dynamic_cast<FootClass *>(techno); /// Note, not As_FootClass(), that uses Abstract to Foot, this is Techno to Foot
 				if (foot != NULL) {
 					Set_Ref(foot, foot->SuspendedNavCom, NULL);
 				}
 				Set_Ref(techno, techno->SuspendedTarCom, NULL);
+
+				// Any order but an attack ends what a slave miner set out to do by itself (EventClass::Execute, 0x4C6CB0).
+				if (techno->SlaveManager && order != MISSION_ATTACK) {
+					techno->SlaveManager->All_Guard();
+				}
 
 				/*
 				**	Guard area mode is handled with care. The specified target is actually
@@ -1294,6 +1300,9 @@ void EventClass::Execute(void)
 				if (techno->RTTI != RTTI_AIRCRAFT) {
 					techno->Assign_Mission(MISSION_GUARD);
 					techno->Commence();
+				}
+				if (techno->RTTI == RTTI_UNIT && techno->SlaveManager) {
+					techno->SlaveManager->All_Guard();
 				}
 				if (techno->TClass->IsOpenTopped) {
 					for (FootClass * passenger = techno->Cargo.Attached_Object(); passenger != NULL; passenger = (FootClass *)(ObjectClass *)passenger->Next) {
