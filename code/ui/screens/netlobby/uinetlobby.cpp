@@ -10,6 +10,7 @@
 #include "ui/screens/netlobby/uinetlobby.h"
 
 #include "spectators.h"
+#include "strutil.h"
 #include "ui/rml/rmlsettingrows.h"
 #include "ui/rml/rmlview.h"
 #include "ui/uiclamp.h"
@@ -116,8 +117,9 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 		State.Say = intent.Text;
 
 		if (intent.Value != 0) {
-			if (State.Say.size() > 2) {
-				Service.Say(State.Say.c_str());
+			std::string const line = Trimmed(State.Say, TRIM_SPACE_TAB_EOL);
+			if (!line.empty()) {
+				Service.Say(line.c_str());
 			}
 			State.Say.clear();
 		}

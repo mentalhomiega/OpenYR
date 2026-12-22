@@ -6642,10 +6642,12 @@ void Test_Net_Browser_Screen(Rml::Context & context, CountingSystemInterfaceClas
 
 	Drive(presenter, "say", 0, "hello");
 	Check(service.Said.empty(), "a line still being typed is not sent");
-	Drive(presenter, "say", 1, "hi");
-	Check(service.Said.empty(), "a line of two characters is dropped, as the dialog drops it");
+	Drive(presenter, "say", 1, "   ");
+	Check(service.Said.empty(), "a line of blanks is not sent");
+	Drive(presenter, "say", 1, "gg");
+	Check(service.Said.size() == 1 && service.Said[0] == "gg", "a line of two letters is sent");
 	Drive(presenter, "say", 1, "hello");
-	Check(service.Said.size() == 1 && service.Said[0] == "hello", "ending a line sends it");
+	Check(service.Said.size() == 2 && service.Said[1] == "hello", "ending a line sends it");
 	Check(presenter.State.Say.empty(), "and empties the box");
 
 	Drive(presenter, "say", 0, "typ");
