@@ -269,15 +269,11 @@ TurretAnimYSort=0
 
 ## The upgrade slots and the active slots share one array
 
-The three upgrade slots come first among the twenty-one, directly before the four active slots. Two operations find an upgrade slot by its number, and both run past upgrade slot three into the active slots.
+The three upgrade slots come first among the twenty-one, directly before the four active slots. Two operations find an upgrade slot by its number. An [`Upgrades=`](/keys/upgrades/) count above three is read as three, so neither reaches the active slots.
 
-The first is reading the art file. It reads one set of `PowerUp<n>` settings per declared upgrade, up to the [`Upgrades=`](/keys/upgrades/) count: `PowerUp1Anim=` and its companions into upgrade slot one, `PowerUp2Anim=` into slot two, and so on. A type that declares four upgrades therefore reads `PowerUp4Anim=` and its five companions into active slot one. Each `PowerUp4` assignment that is present replaces the matching active-slot setting: its two names, its offset or one of its biases. A fifth, sixth and seventh upgrade reach active slots two, three and four in turn.
+The first is reading the art file. It reads one set of `PowerUp<n>` settings per declared upgrade, up to the [`Upgrades=`](/keys/upgrades/) count: `PowerUp1Anim=` and its companions into upgrade slot one, `PowerUp2Anim=` into slot two, and so on.
 
 The second is installing a plug. The plug's Image ID becomes the host type's animation name for the upgrade slot being filled, replacing what `PowerUp<n>Anim=` gave. The animation that appears is therefore the `[Animations]` entry named after the plug's Image ID. The name is stored on the host's type, not on the one structure, so it applies to every structure of that type from then on.
-
-:::danger[Keep Upgrades= at 3 or below]
-A fourth plug fills active slot one. Its Image ID replaces the host type's `ActiveAnim=` name, so every structure of the host type runs the plug's animation in active slot one from then on. [`Upgrades`](/keys/upgrades/) covers the crash a fourth plug can also cause.
-:::
 
 :::caution[Keep a plug's Image ID to 15 characters or fewer]
 A slot's name holds 16 characters. A plug's Image ID of 16 characters or more is copied without an end marker, so the stored name runs on into the damaged name stored after it.

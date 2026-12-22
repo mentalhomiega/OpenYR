@@ -8792,6 +8792,10 @@ void BuildingClass::Read_INI(CCINIClass const & ini)
 			token_pointer = strtok(NULL, ",");
 			if (token_pointer) {
 				upgradecount = atoi(token_pointer);
+				if (upgradecount < 0 || upgradecount > ARRAY_SIZE(upgrades)) {
+					MapParse::Report("the upgrade count is outside 0 to 3");
+					upgradecount = std::clamp(upgradecount, 0, ARRAY_SIZE(upgrades));
+				}
 			}
 
 			int spotlight = LIGHT_BEHAVIOR_SWEEP;

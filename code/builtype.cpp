@@ -74,6 +74,7 @@
 #include "ccfile.h"
 #include "cell.h"
 #include "data.h"
+#include "dbgprint.h"
 #include "findmake.h"
 #include "foot.h"
 #include "globals.h"
@@ -1700,6 +1701,10 @@ void BuildingTypeClass::Read_Upgrade_Anims_INI(CCINIClass const & ini)
 
 	/// Building upgrades
 	Upgrades = ini.Get_Int(Name(), "Upgrades", Upgrades);
+	if (Upgrades > BUILDING_UPGRADE_MAX) {
+		DebugString("[%s] Upgrades=%d is more than a structure can hold; %d is used\n", Name(), Upgrades, BUILDING_UPGRADE_MAX);
+		Upgrades = BUILDING_UPGRADE_MAX;
+	}
 	for (int i = 0; i < Upgrades; i++) {
 		sprintf(anim, "PowerUp%01dAnim", i + 1);
 		sprintf(damagedanim, "PowerUp%01dDamagedAnim", i + 1);
