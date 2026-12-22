@@ -91,6 +91,18 @@ void SpecialClass::Init(void)
 }
 
 
+void SpecialClass::Forget_Last_Game(void)
+{
+	bool const speed_build = IsSpeedBuild;
+	bool const from_install = IsFromInstall;
+	bool const inert = IsInert;
+	Init();
+	IsSpeedBuild = speed_build;
+	IsFromInstall = from_install;
+	IsInert = inert;
+}
+
+
 /// <summary>
 /// Compares two sets of special option flags.
 /// This routine is used by the multiplayer guest logic to notice that the host has changed

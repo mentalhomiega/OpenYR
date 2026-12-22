@@ -44,6 +44,9 @@ class SpecialClass
 		*/
 		void Init(void);
 
+		// Clears the flags the last game left. The ones the command line and the installer set are kept.
+		void Forget_Last_Game(void);
+
 		bool operator==(const SpecialClass &that) const;
 
 		void Apply_To_Game(void);

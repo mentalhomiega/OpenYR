@@ -147,6 +147,7 @@
 #include "mpu.h"
 #include "msgbox.h"
 #include "netdlg.h"
+#include "netshare.h"
 #include "newmenu.h"
 #include "overlay.h"
 #include "overtype.h"
@@ -1324,6 +1325,11 @@ void Clear_Scenario(void)
 	Watch_Stats_Reset();
 
 	Scen->Reset();
+	Scen->Special.Init();
+	// A recording under playback has already put its own flags here.
+	if (!Session.Play) {
+		Special.Forget_Last_Game();
+	}
 	TutorialText.Clear_Overrides();
 
 	IonStormClass::Ion_Storm_End();
@@ -2350,6 +2356,9 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 	Load_Progress_Step("Preparing the terrain...", LOAD_STEP_TERRAIN);
 	DebugString("Clearing old scenario\n");
 	Clear_Scenario();
+	if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
+		Commit_Session_Specials();
+	}
 
 	// A generated map has no file to hold.
 	if (is_mapgen) {

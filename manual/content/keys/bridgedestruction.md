@@ -11,6 +11,3 @@ when_omitted:
 
 Outside a campaign, the option decides whether blasts can damage bridges, and the map's [`DestroyableBridges`](/keys/destroyablebridges/) entry is not read. This is the first half of the test a blast makes on a bridge span. [`BridgeStrength`](/keys/bridgestrength/) covers the roll that follows. A campaign mission ignores the option and uses the map's `DestroyableBridges` entry.
 
-:::caution[One skirmish with bridges off turns them off until restart]
-A skirmish applies the option only when it is off, and nothing in a skirmish turns bridge destruction back on. After one skirmish with the option cleared, bridges stay indestructible in every later skirmish until the game is restarted, whatever the option says. A network game applies the agreed option either way, so it turns bridge destruction back on as well as off.
-:::
