@@ -124,7 +124,7 @@ past a limit before the rung drops. At 45 fps, rung 1 replaces rung 2 once R is 
 
 Each machine sends a network report every 128 frames, or every 32 frames for the first two. A report
 holds the machine's average process time, its worst smoothed round trip over its connections, and
-its longest wait. The master takes the worst value of each across seated players.
+its longest wait. The master takes the worst value of each across seated players, in all 16 seats of a match.
 
 - A player with no round-trip sample makes the census incomplete.
 - A player that has been seated for 512 frames without a round-trip sample forces the conservative

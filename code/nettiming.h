@@ -11,6 +11,7 @@
 #pragma once
 
 #include "nettime.h"
+#include "playerlimits.h"
 
 #include <array>
 #include <cstddef>
@@ -31,7 +32,8 @@ namespace NetTiming
 	constexpr Milliseconds MAXIMUM_PROCESS_MILLISECONDS = 1000;
 	constexpr Milliseconds MAXIMUM_REPORTED_RTT = UINT16_MAX - 1u;
 
-	constexpr unsigned int MAX_TIMING_PLAYERS = 8;
+	// Reports are kept by house, and a person can hold any seat of a match.
+	constexpr unsigned int MAX_TIMING_PLAYERS = MAX_MATCH_HOUSES;
 	constexpr unsigned int MINIMUM_TIMING_RUNG = 1;
 	constexpr unsigned int MAXIMUM_TIMING_RUNG = 10;
 	constexpr unsigned int INITIAL_TIMING_RUNG = 2;

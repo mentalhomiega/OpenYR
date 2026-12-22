@@ -870,6 +870,16 @@ namespace
 		Expect("established unavailable RTT is incomplete", !result.RoundTripComplete);
 		Expect("established unavailable RTT is not conservative", !result.RequiresConservativeTiming);
 
+		// A match seats up to sixteen, and a slow player in the last seat counts as much as one in the first.
+		TimingReportCensus full;
+		for (unsigned int player = 0; player < 16; player++) {
+			Expect("a player in any seat is counted", full.Set_Player_Active(player, true, 0)
+				&& full.Record_Report(player, 5, player == 15 ? 400 : 20, 100));
+		}
+		result = full.Inspect(128);
+		Expect_Equal("sixteen players are active", result.ActivePlayers, 16u);
+		Expect_Equal("the sixteenth player's round trip is the worst", result.WorstRoundTrip, 400u);
+
 		TimingReportCensus grace;
 		Expect("activate grace peer", grace.Set_Player_Active(3, true, 1000));
 		Expect("process-only initial report is accepted", grace.Record_Report(3, 30, std::nullopt, 1000));
