@@ -32,6 +32,7 @@
 #include "rules.h"
 #include "savestream.h"
 #include "scenario.h"
+#include "dbgprint.h"
 #include "shapeset.h"
 #include "unittype.h"
 #include "vector.h"
@@ -682,6 +683,18 @@ void ObjectTypeClass::Fetch_Normal_Image(void)
 }
 
 
+// The light pass reads an alpha image as one byte a pixel, so a compressed shape, as ordinary art is, gives no light instead.
+template <typename Data>
+static Data * Plain_Alpha_Image(Data * data, char const * filename)
+{
+	if (data != NULL && ((ShapeSet const *)data)->Is_RLE_Compressed(0)) {
+		DebugString("AlphaImage %s is a compressed shape and cannot be used as a light\n", filename);
+		return(NULL);
+	}
+	return(data);
+}
+
+
 /// <summary>
 /// Fetches the object type's data from the INI database.
 /// This routine will read the attributes common to every object -- armor, strength,
@@ -743,7 +756,7 @@ bool ObjectTypeClass::Read_INI(CCINIClass const & ini)
 
 		if (!AlphaGraphicName.empty()) {
 			_makepath(path, NULL, NULL, AlphaGraphicName, ".SHP");
-			AlphaImageData = MixFileClass::Retrieve(path);
+			AlphaImageData = Plain_Alpha_Image(MixFileClass::Retrieve(path), path);
 		}
 
 		return(true);
@@ -881,7 +894,7 @@ void ObjectTypeClass::Post_Load(void)
 	if (!AlphaGraphicName.empty()) {
 		char filename[_MAX_FNAME + _MAX_EXT];
 		_makepath(filename, NULL, NULL, AlphaGraphicName, ".SHP");
-		AlphaImageData = MFCD::Retrieve(filename);
+		AlphaImageData = Plain_Alpha_Image(MFCD::Retrieve(filename), filename);
 	}
 }
 
