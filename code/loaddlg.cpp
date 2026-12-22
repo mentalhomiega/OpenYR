@@ -610,7 +610,8 @@ int __cdecl LoadOptionsClass::Compare(const void * p1, const void * p2)
 /// <summary>
 /// Restores the game held in the file specified.
 /// A message box is displayed while the load runs, and the scenario is taken out of
-/// play first so that nothing tries to tick while the game state is being replaced.
+/// play first so that nothing tries to tick while the game state is being replaced. A file
+/// that is refused before anything was replaced puts it back in play.
 /// </summary>
 /// <returns>bool; Was the game loaded?</returns>
 bool LoadOptionsClass::Load_File(const char * file_name)
@@ -620,9 +621,16 @@ bool LoadOptionsClass::Load_File(const char * file_name)
 	if (Options.IsClassicMenus) {
 		box.Show(Fetch_String(TXT_LOADING));
 	}
+	bool const scenario_active = ScenarioActive;
+	bool const tactical_active = TacticalActive;
 	ScenarioActive = false;
 	TacticalActive = false;
 	bool loaded = Load_Game(file_name);
+	// A file refused before the running game was cleared leaves that game to play on.
+	if (!loaded && !Load_Left_Game_Unplayable()) {
+		ScenarioActive = scenario_active;
+		TacticalActive = tactical_active;
+	}
 	box.Hide();
 	return(loaded);
 }

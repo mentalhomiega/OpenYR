@@ -1,0 +1,10 @@
+; A damaged save is refused before the running game is cleared, so the match goes on and takes input: the map and the
+; scenario stay active, and a second quick save is written.
+; Expects "refusedload: refused, unplayable 0, scenario active 1, map active 1" and two "SAVING GAME ... Complete" lines.
+; Run: scripts/run_autotest.ps1 -Build agent104 -Script src-agent104/tests/autotest/load-refused-keeps-input.txt -Seconds 120 -Uncapped -StopAfterSteps -Filter "refusedload|SAVING GAME|Exception"
+30 command CenterBase
+100 command QuickSave
+130 refusedload
+160 command QuickSave
+200 hash
+202 quit

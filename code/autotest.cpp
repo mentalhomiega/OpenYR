@@ -9696,6 +9696,28 @@ static void Oldsave_Step(StepType const & step)
 }
 
 
+// refusedload: loads a copy of the quick save with one byte of its content changed, and logs whether the running game still
+// takes input after it was refused.
+static void Refusedload_Step(StepType const &)
+{
+	static char const * const NAME = "DAMAGED.SAV";
+	AutosaveClass::KindType const kind = Session.Type == GAME_NORMAL ? AutosaveClass::KindType::Campaign : AutosaveClass::KindType::Skirmish;
+	std::string const path = Saved_Game_Name(NAME);
+	CopyFileA(Saved_Game_Name(Quick_Save_File_Name(kind).c_str()).c_str(), path.c_str(), FALSE);
+	std::fstream file(path, std::ios::in | std::ios::out | std::ios::binary);
+	file.seekg(-100, std::ios::end);
+	std::streamoff const at = file.tellg();
+	char const changed = (char)~file.get();
+	file.seekp(at);
+	file.put(changed);
+	file.close();
+	bool const loaded = LoadOptionsClass().Load_File(NAME);
+	DebugString("AUTOTEST refusedload: %s, unplayable %d, scenario active %d, map active %d\n", loaded ? "loaded" : "refused",
+		Load_Left_Game_Unplayable() ? 1 : 0, ScenarioActive ? 1 : 0, TacticalActive ? 1 : 0);
+	DeleteFileA(path.c_str());
+}
+
+
 // playanim <AnimTypeID> x y [house]: plays one loop of that animation over the cell, owned by the house when one is named.
 static void Playanim_Step(StepType const & step)
 {
@@ -12241,6 +12263,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"playanim", Playanim_Step},
 		{"forgetarmors", Forgetarmors_Step},
 		{"oldsave", Oldsave_Step},
+		{"refusedload", Refusedload_Step},
 		{"alphashapes", Alphashapes_Step},
 		{"blackout", Blackout_Step},
 		{"emp", Emp_Step},
