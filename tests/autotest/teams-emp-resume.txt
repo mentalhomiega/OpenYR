@@ -1,0 +1,27 @@
+; A team's vehicles go on with their script after an EMP. Eight unarmed trucks facing west each get a computer team of their own, two
+; frames after one another, whose script moves it east to cell 72,36. A warhead with EMP.Duration=100 then stuns them all without damage, some of
+; them with a path while they still turn round (run with -AICountries 1 and the mod ares-weapon-keys).
+; Expected: at frame 1500 no truck is left west of column 60. Before the fix one or more stood where the EMP had caught them, with
+; mission Move and nav still 72,36, for the rest of the game.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/teams-emp-resume.txt -Mods src-agent105/tests/autotest/ares-weapon-keys -AICountries 1 -Seconds 180 -Uncapped -Filter "AUTOTEST   where TRUCKA of Alliance|Exception"
+300 spawn TRUCKA 42 35
+301 spawn TRUCKA 42 37
+302 spawn TRUCKA 40 35
+303 spawn TRUCKA 40 37
+304 spawn TRUCKA 38 35
+305 spawn TRUCKA 38 37
+306 spawn TRUCKA 44 35
+307 spawn TRUCKA 44 37
+320 teamini teams-emp-resume.ini
+330 team TSTEMPT
+332 team TSTEMPT
+334 team TSTEMPT
+336 team TSTEMPT
+338 team TSTEMPT
+340 team TSTEMPT
+342 team TSTEMPT
+344 team TSTEMPT
+354 hit TRUCKA:EmpSet 0
+400 where TRUCKA
+1500 where TRUCKA
+1501 quit

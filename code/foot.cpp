@@ -1564,6 +1564,20 @@ bool FootClass::Stop_Driver(void)
 }
 
 
+/// <summary>
+/// Drops a destination the locomotor no longer heads for and the path to it, as an EMP leaves them: the stun stops the
+/// locomotor and turns new moves away. A drive locomotor with a path but no destination never starts, and a team sends
+/// only a member with no destination on its way, so the object would stand for good. An unloading object keeps its order.
+/// </summary>
+void FootClass::Forget_Stopped_Order(void)
+{
+	if (NavCom != NULL && Mission != MISSION_UNLOAD && Coord(Locomotion->Destination()) == COORD_NONE) {
+		Path[0] = FACING_NONE;
+		Assign_Destination(NULL);
+	}
+}
+
+
 /***********************************************************************************************
  * FootClass::Start_Driver -- This starts the driver heading to the destination desired.       *
  *                                                                                             *

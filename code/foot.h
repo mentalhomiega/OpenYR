@@ -578,6 +578,7 @@ class FootClass : public TechnoClass
 		*/
 		virtual bool Start_Driver(Coord & headto);
 		virtual bool Stop_Driver(void);
+		void Forget_Stopped_Order(void);
 
 		// Puts the object at a place on the map at once, dropping the move it was making.
 		bool Convert_Class(TechnoTypeClass const * type, void (* set_class)(FootClass &, TechnoTypeClass const *));

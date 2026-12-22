@@ -4871,6 +4871,7 @@ void TechnoClass::Stun_AI(void)
 				TechnoClass * foot = (TechnoClass *)this;
 				if (((FootClass *)foot)->Locomotion != NULL) {
 					((FootClass *)foot)->Locomotion->Power_On();
+					((FootClass *)foot)->Forget_Stopped_Order();
 				}
 				UnitClass * unit = dynamic_cast<UnitClass *>(foot);
 				bool const harvester = unit != NULL && Rule->HarvesterUnit.Is_In_List(unit->Class);
