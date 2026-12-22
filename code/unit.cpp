@@ -5116,7 +5116,9 @@ std::optional<MoveType> UnitClass::Building_Occupant_Verdict(ObjectClass * obj, 
 	 * harvester whose house is mutually allied and that is heading for the dock.
 	 */
 	if (bptr->Class->IsBibbed) {
-		if (Map[Adjacent_Cell(cellptr->CellID, FACING_E)].Cell_Building() != bptr) {
+		// Ares closes the bib of a war factory or refinery to enemies, whose parked vehicle would hold up its owner.
+		bool const closed = Are_Ares_Rules() && (bptr->Class->IsWeaponsFactory || bptr->Class->IsRefinery) && !bptr->House->Is_Ally(House);
+		if (!closed && Map[Adjacent_Cell(cellptr->CellID, FACING_E)].Cell_Building() != bptr) {
 			skip = true;
 			return(std::nullopt);
 		}

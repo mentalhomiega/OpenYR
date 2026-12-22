@@ -7,7 +7,7 @@ when_omitted:
   value: "no"
 ---
 
-`Bib=yes` lets vehicles drive onto the eastern column of the structure's foundation, the cells with no cell of the same structure directly east of them. Every other foundation cell still blocks them. Infantry are unaffected, because their movement never reads the flag.
+`Bib=yes` lets vehicles drive onto the eastern column of the structure's foundation, the cells with no cell of the same structure directly east of them. Every other foundation cell still blocks them. Infantry are unaffected, because their movement never reads the flag. In Ares rules, which declare [armor types](/systems/armor-types/), the column of a [`WeaponsFactory=yes`](/keys/weaponsfactory/) or [`Refinery=yes`](/keys/refinery/) structure also blocks vehicles whose house the structure's owner does not consider allied.
 
 Two exceptions open one more cell: the cell two east and one south of the foundation's north-west corner. They matter only when that cell is part of the foundation but not in its eastern column. Each applies only to a vehicle whose house and the structure's house are allied both ways:
 
