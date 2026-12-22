@@ -1,0 +1,9 @@
+; A script line with one number, such as "21,", "14" or "0,d", has 0 for the other. Before, it held what the line read before
+; it had left, so the traced lines 1, 3 and 4 had other numbers than 0.
+; Run: scripts/run_autotest.ps1 -Build agent104 -Script src-agent104/tests/autotest/teams-one-number-line.txt -AICountries 1 -Seconds 120 -Uncapped -StopAfterSteps -Filter "TEAMTRACE.*TSTONE|Exception"
+1 teamtrace 1
+300 enemy MTNK 60 60
+310 teamini teams-one-number-line.ini
+320 team TSTONET
+600 teams
+602 quit

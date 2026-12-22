@@ -217,8 +217,9 @@ void TeamMissionClass::Fill_In(char const * entry)
 {
 	if (entry != NULL) {
 
-		TeamMissionType tmission;
-		int value;
+		// Without a second number gamemd's line holds a stack address, which names no quarry. A quarry of 0 scans the same way.
+		TeamMissionType tmission = TMISSION_NONE;
+		int value = 0;
 
 		sscanf(entry, "%d,%d", &tmission, &value);
 
