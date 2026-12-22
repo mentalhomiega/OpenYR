@@ -471,6 +471,31 @@ void Test_Two_Sides(void)
 }
 
 
+// Both sides share the difficulty and the display options, whichever opens first.
+void Test_Joined_Sides(void)
+{
+	UIMissionBrowserState campaign = Sample_State();
+	campaign.Difficulties.resize(3);
+	campaign.Difficulty = 2;
+	campaign.ShowIds = true;
+	campaign.ShowProgress = true;
+
+	UIMissionBrowserState custom = Sample_State();
+	custom.Missions.pop_back();
+	std::size_t const custom_count = custom.Missions.size();
+
+	UIMissionBrowserState const shown = UI_Mission_Browser_Join_Sides(campaign, custom, true);
+	Check(shown.Custom && shown.Missions.size() == custom_count && shown.Other.Missions.size() == campaign.Missions.size(),
+		"the Custom side can open first");
+	Check(shown.Difficulties.size() == 3 && shown.Difficulty == 2 && shown.ShowIds && shown.ShowProgress,
+		"the Custom side keeps the difficulty and the display options");
+
+	UIMissionBrowserState const stock = UI_Mission_Browser_Join_Sides(campaign, custom, false);
+	Check(!stock.Custom && stock.Missions.size() == campaign.Missions.size() && stock.Other.Missions.size() == custom_count
+		&& stock.Difficulty == 2, "the Campaign side opens with the other side kept");
+}
+
+
 void Test_Empty_Custom_Side(void)
 {
 	FakeServiceClass service;
@@ -498,6 +523,7 @@ int main(void)
 {
 	Test_Packs_Keep_Their_Own_Missions();
 	Test_Two_Sides();
+	Test_Joined_Sides();
 	Test_Empty_Custom_Side();
 	Test_Scenario_Prefix();
 	Test_Mission_File();

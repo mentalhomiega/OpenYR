@@ -383,16 +383,7 @@ UIMissionBrowserState Mission_Browser_State(void)
 	UI_Mission_Browser_Build_Groups(custom);
 
 	// The side on show is the one that holds the remembered mission; the other keeps its own selection for the toggle.
-	UIMissionBrowserState & shown = (in_custom && !in_campaign) ? custom : campaign;
-	UIMissionBrowserState & hidden = (&shown == &custom) ? campaign : custom;
-	shown.Custom = (&shown == &custom);
-	shown.Other.Missions = std::move(hidden.Missions);
-	shown.Other.Groups = std::move(hidden.Groups);
-	shown.Other.ListHeadings = std::move(hidden.ListHeadings);
-	shown.Other.Selected = hidden.Selected;
-	shown.Other.Empty = hidden.Empty;
-	shown.Other.EmptyNote = hidden.EmptyNote;
-	return(std::move(shown));
+	return(UI_Mission_Browser_Join_Sides(std::move(campaign), std::move(custom), in_custom && !in_campaign));
 }
 
 

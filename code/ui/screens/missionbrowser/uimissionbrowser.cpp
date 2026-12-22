@@ -265,6 +265,21 @@ void UI_Mission_Browser_Switch_Side(UIMissionBrowserState & state)
 }
 
 
+UIMissionBrowserState UI_Mission_Browser_Join_Sides(UIMissionBrowserState campaign, UIMissionBrowserState custom, bool show_custom)
+{
+	campaign.Other.Missions = std::move(custom.Missions);
+	campaign.Other.Groups = std::move(custom.Groups);
+	campaign.Other.ListHeadings = std::move(custom.ListHeadings);
+	campaign.Other.Selected = custom.Selected;
+	campaign.Other.Empty = std::move(custom.Empty);
+	campaign.Other.EmptyNote = std::move(custom.EmptyNote);
+	if (show_custom) {
+		UI_Mission_Browser_Switch_Side(campaign);
+	}
+	return(campaign);
+}
+
+
 std::vector<std::string> UI_Mission_Browser_Paragraphs(std::string const & briefing)
 {
 	std::vector<std::string> paragraphs;

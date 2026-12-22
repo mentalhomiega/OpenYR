@@ -258,6 +258,12 @@ int UI_Mission_Browser_First_Playable(UIMissionBrowserState const & state);
 void UI_Mission_Browser_Switch_Side(UIMissionBrowserState & state);
 
 /// <summary>
+// Makes one browser of the two sides, showing the Custom side or the Campaign side. The difficulty and what else both sides
+// share is taken from the Campaign side.
+/// </summary>
+UIMissionBrowserState UI_Mission_Browser_Join_Sides(UIMissionBrowserState campaign, UIMissionBrowserState custom, bool show_custom);
+
+/// <summary>
 // Names a mission pack's list for the browser: the headings take the pack's name ("Pack: Heading"), or the name alone when the
 // list has one heading or none.
 /// </summary>
