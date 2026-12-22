@@ -369,10 +369,8 @@ static int Build_Arguments(char const * path_to_exe, char ** & argv)
 /// Makes the player's mods the mods in force. A menu start marks itself first; when the last start with
 /// mods did not reach the title menu, the player is offered a start without them, which turns them off.
 /// </summary>
-static void Init_Player_Mods(void)
+static void Init_Player_Mods(std::string list)
 {
-	std::string list = ConfigINI.Get_String("Options", "Mods", DeploymentConfig.Mods.c_str());
-
 	// A launch file's start has no title menu to reach, and its client chooses the mods.
 	if (Spawner_Is_Requested()) {
 		Init_Mods(list.c_str());
@@ -638,7 +636,7 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		// known and no mod can supply a settings file of its own.
 		CDFileClass *cfile = new CDFileClass(DeploymentConfig.SettingsFile.c_str());
 		ConfigINI.Load(*cfile, false);
-		Init_Player_Mods();
+		Init_Player_Mods(ConfigINI.Get_String("Options", "Mods", DeploymentConfig.Mods.c_str()));
 		// A mod with no Type in its mod.ini takes the kind the data files give it, which the campaign lists need.
 		if (std::any_of(Active_Mods().begin(), Active_Mods().end(), [](ModClass const & mod) { return(!mod.Declared); })) {
 			Apply_Mod_Kinds(Mod_Kinds());
