@@ -1665,6 +1665,10 @@ void Test_Spawn(void)
 	std::map<std::string, std::string> bad_info = CnCNet_Match_Info(match);
 	bad_info["Names"] = "Host,gu\nest";
 	Check(!CnCNet_Read_Match(bad_info, read), "spawn: a seat name with a line break is refused");
+	bad_info["Names"] = "Host," + std::string(CNCNET_MAX_SEAT_NAME, 'g');
+	Check(CnCNet_Read_Match(bad_info, read), "spawn: a seat name of the longest length the game keeps is read");
+	bad_info["Names"] = "Host," + std::string(CNCNET_MAX_SEAT_NAME + 1, 'g');
+	Check(!CnCNet_Read_Match(bad_info, read), "spawn: a longer seat name is refused");
 
 	CnCNetRoomPlayerType watcher;
 	watcher.Name = "Watcher";

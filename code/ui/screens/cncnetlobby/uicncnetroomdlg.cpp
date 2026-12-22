@@ -1555,6 +1555,9 @@ std::string Without_Separator(std::string path)
 }
 
 
+static_assert(CNCNET_MAX_SEAT_NAME < MPLAYER_NAME_MAX, "a start message may hold a name the match cannot keep");
+
+
 // Writes SPAWN.INI for the game to read at launch. False when the file cannot be written.
 bool Write_Spawn_Ini(std::string const & path, std::string const & ini)
 {

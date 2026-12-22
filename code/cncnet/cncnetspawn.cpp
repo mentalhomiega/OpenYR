@@ -230,7 +230,8 @@ bool CnCNet_Read_Match(std::map<std::string, std::string> const & info, CnCNetMa
 		seat.Start = std::atoi(starts[index].c_str());
 		seat.Team = std::atoi(teams[index].c_str());
 		seat.TunnelId = static_cast<uint32_t>(std::strtoul(ids[index].c_str(), nullptr, 10));
-		if (seat.Name.empty() || Without_Controls(seat.Name) != seat.Name || seat.TunnelId == 0 || seat.TunnelId > 65535) {
+		if (seat.Name.empty() || seat.Name.size() > CNCNET_MAX_SEAT_NAME || Without_Controls(seat.Name) != seat.Name
+				|| seat.TunnelId == 0 || seat.TunnelId > 65535) {
 			return(false);
 		}
 		match.Seats.push_back(seat);

@@ -53,6 +53,9 @@ inline constexpr char const * CNCNET_OPTION_LOBBY_VALUES = "LobbyValues";
 inline constexpr char const * CNCNET_OPTION_LOBBY_CHOICE = "LobbyChoice";
 inline constexpr char const * CNCNET_OPTION_LOBBY_SIGNATURE = "LobbySig";
 
+// The longest player name a start message may hold, in bytes: the most the game keeps of a name.
+inline constexpr std::size_t CNCNET_MAX_SEAT_NAME = 63;
+
 
 // What a mod's declared lobby adds to a match: the launch keys the host's choice writes for the map, which replace the
 // room's own values of the same keys, and the choice itself, which the match's [LobbyChoice] section carries so that

@@ -235,7 +235,7 @@ void Destroy_Connection(int id, int error)
 {
 	int i;
 	HouseClass *housep;
-	char txt[80];
+	char txt[256];
 
 	housep = Houses[(HousesType)id];
 
@@ -257,9 +257,9 @@ void Destroy_Connection(int id, int error)
 	//------------------------------------------------------------------------
 	txt[0] = '\0';
 	if (error==1) {
-		sprintf(txt,Fetch_String(TXT_CONNECTION_LOST), Session.Shown_Name(housep).c_str());
+		snprintf(txt, sizeof(txt), Fetch_String(TXT_CONNECTION_LOST), Session.Shown_Name(housep).c_str());
 	} else if (error==0) {
-		sprintf(txt,Fetch_String(TXT_LEFT_GAME), Session.Shown_Name(housep).c_str());
+		snprintf(txt, sizeof(txt), Fetch_String(TXT_LEFT_GAME), Session.Shown_Name(housep).c_str());
 	}
 
 	if (strlen(txt)) {
@@ -299,7 +299,7 @@ void Destroy_Connection(int id, int error)
 	// If we're the last player left, tell the user.
 	//------------------------------------------------------------------------
 	if (Session.NumPlayers == 1) {
-		sprintf(txt,"%s",Fetch_String(TXT_JUST_YOU_AND_ME));
+		snprintf(txt, sizeof(txt), "%s", Fetch_String(TXT_JUST_YOU_AND_ME));
 		Session.Messages.Add_Message (NULL, 0, txt, House_Display_Scheme(housep),
 			TextPrintType(TPF_6PT_GRAD|TPF_FULLSHADOW|TPF_USE_GRAD_PAL), int(Rule->MessageDelay * TICKS_PER_MINUTE));
 		Map.Flag_To_Redraw();
