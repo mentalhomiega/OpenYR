@@ -1676,6 +1676,27 @@ void Test_Spawn(void)
 	std::string const watcher_ini = CnCNet_Spawn_Ini(watched, options, "Watcher", 40000, rules);
 	Check(Has(watcher_ini, "Side=0\nColor=" + std::to_string(watched.Seats[2].Color) + "\nIsSpectator=yes\n"), "spawn: a spectator's own seat watches");
 	Check(Has(CnCNet_Spawn_Ini(watched, options, "Host", 40000, rules), "Name=Watcher\nSide=0\n"), "spawn: other machines see the spectator's seat");
+
+	// A room of eight seats holds up to sixteen people, and the game refuses a match where two people share a colour.
+	for (int playing : {8, 7}) {
+		for (int watching = 1; playing + watching <= MAX_ROOM_PEOPLE; watching += 7) {
+			std::vector<CnCNetRoomPlayerType> people;
+			for (int index = 0; index < playing + watching; ++index) {
+				CnCNetRoomPlayerType person;
+				person.Name = "P" + std::to_string(index);
+				person.Side = index < playing ? 0 : CNCNET_SPECTATOR_SIDE;
+				person.Color = index < playing ? index : -1;
+				people.push_back(person);
+			}
+			CnCNetMatchType const full = CnCNet_Settle_Match(people, {0, 1, 2}, 8, {0, 1, 2, 3, 4, 5, 6, 7}, "127.0.0.1", 50000, random);
+			std::set<int> colors;
+			for (CnCNetMatchSeatType const & seat : full.Seats) {
+				colors.insert(seat.Color);
+			}
+			std::string const what = "spawn: " + std::to_string(playing) + " players and " + std::to_string(watching) + " watchers each have a colour of their own";
+			Check(colors.size() == people.size() && *colors.begin() >= 0 && *colors.rbegin() < 16, what.c_str());
+		}
+	}
 }
 
 

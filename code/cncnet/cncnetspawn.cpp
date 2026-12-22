@@ -13,6 +13,7 @@
 #include "cncnet/cncnettext.h"
 #include "cncnet/spawnkeys.h"
 #include "objectkeyrules.h"
+#include "playercolor.h"
 #include "strutil.h"
 
 #include <algorithm>
@@ -142,15 +143,14 @@ CnCNetMatchType CnCNet_Settle_Match(std::vector<CnCNetRoomPlayerType> const & pl
 		} while (!taken_ids.insert(seat.TunnelId).second);
 		match.Seats.push_back(seat);
 	}
-	// A spectator takes no colour of the players': a free one when the players leave any, else the first.
+	// The game refuses two people with one colour, so a spectator takes one no player has, past the room's own when those
+	// are taken. A room holds no more people than there are colours.
+	static_assert(MAX_ROOM_PEOPLE <= PLAYER_COLOR_LISTED_MAX);
 	for (CnCNetMatchSeatType & seat : match.Seats) {
-		for (int color = 0; seat.Side == CNCNET_SPECTATOR_SIDE && seat.Color < 0 && color < colors; ++color) {
+		for (int color = 0; seat.Side == CNCNET_SPECTATOR_SIDE && seat.Color < 0 && color < PLAYER_COLOR_LISTED_MAX; ++color) {
 			if (taken_colors.insert(color).second) {
 				seat.Color = color;
 			}
-		}
-		if (seat.Side == CNCNET_SPECTATOR_SIDE) {
-			seat.Color = std::max(seat.Color, 0);
 		}
 	}
 	return(match);
