@@ -47,6 +47,7 @@
 #include "priority.h"
 #include "progress.h"
 #include "rules.h"
+#include "shellmap.h"
 #include "smartdeform.h"
 #include "smudtype.h"
 #include "startspots.h"
@@ -4671,6 +4672,8 @@ ScenarioState MapGeneratorClass::Init_Map(bool full_init, CCINIClass * scenario)
 		Map.Set_Tactical_Position(Scen->Get_Waypoint_Coord(Scen->Home));
 	} else {
 
+		// The generator takes the world the menu battle plays in.
+		Shellmap_Stop();
 		Scen->Reset();
 		if (MapPreview == NULL) {
 			MapPreview = new MapPreviewClass;

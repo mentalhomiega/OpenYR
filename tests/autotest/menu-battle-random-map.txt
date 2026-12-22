@@ -1,0 +1,25 @@
+; A random map made from the skirmish lobby takes the world of the battle behind the menus, so the battle stops first and another
+; starts when the generator closes. Before, the battle went on with the player's house deleted.
+; Expected, in this order: "Menu battle: <map> with ...", "random map previewed", "Menu battle: stopped" before the preview is done, a second
+; "Menu battle: <map> with ..." after the generator closes, a battle outcome that runs, and no Exception.
+; Run: scripts/run_autotest.ps1 -Script tests/autotest/menu-battle-random-map.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 180 -Settings "[MenuBattle]`nInTests=yes" -Filter "Menu battle:|UISCRIPT (click|press)|AUTOTEST shellmap outcome|Exception"
+ui waitfor backdrop
+ui wait 3000
+ui press Single Player
+ui wait 1200
+ui press Skirmish
+ui wait 2500
+ui press Change Map
+ui waitfor random
+ui wait 800
+ui click random
+ui waitfor previewmap
+ui wait 1500
+ui click previewmap
+ui wait 12000
+ui click ok
+ui wait 8000
+ui battleoutcome
+ui wait 8000
+ui battleoutcome
+ui quit

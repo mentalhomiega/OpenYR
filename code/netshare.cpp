@@ -37,6 +37,7 @@
 #include "scenario.h"
 #include "sendfile.h"
 #include "session.h"
+#include "shellmap.h"
 #include "stimer.h"
 #include "strutil.h"
 #include "ui/screens/msgbox/uimsgbox.h"
@@ -1309,11 +1310,15 @@ void CalcRandomMapDigest(char * digest, int bufsize)
 /// player backed out of the generator.</returns>
 int CreateRandomMap(void)
 {
+	bool const battle = Shellmap_Running();
 	int result;
 	if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
 		result = Do_Random_Map_Dialog(Net2Callback);
 	} else {
 		result = Do_Random_Map_Dialog(MapGen_Call_Back);
+	}
+	if (battle) {
+		Shellmap_Start();
 	}
 
 	if (result != IDOK) {
