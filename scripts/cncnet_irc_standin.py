@@ -8,7 +8,7 @@ broadcast channel the way a CnCNet host does, so the lobby screen has something 
 With --openyr-build and --room-password, two bots also speak the OpenYR room protocol: the first
 hosts a password-protected OpenYR room that answers a player's hello, and the last joins any game a
 player announces, says hello and gets ready. The build must be the game's build id, which its debug
-log prints as "[CnCNet] Room build id".
+log prints as "[CnCNet] Room build id". With another id the bots act as players on Beta 37 or older.
 
   python scripts/cncnet_irc_standin.py [--port 6667] [--bots 3] [--game-version 1.001]
       [--log FILE] [--openyr-build TEXT --room-password TEXT] [--guest-colour N] [--variety]
@@ -476,7 +476,7 @@ class OpenYRHostBot(Bot):
         # Each row ends with its flags (H host, R ready, O runs OpenYR) and the build it announced.
         rows = ['%s,-1,0,-1,-1,HO,%s' % (escape(self.client.nick), escape(self.build))]
         for nick, seat in self.seats.items():
-            rows.append('%s,%s,%s,%s' % (escape(nick), ','.join(str(v) for v in seat['setup']), 'RO' if seat['ready'] else 'O', escape(self.build)))
+            rows.append('%s,%s,%s,%s' % (escape(nick), ','.join(str(v) for v in seat['setup']), 'RO' if seat['ready'] else 'O', escape(seat['build'])))
         self.send('OYRPLAYERS', '|'.join(rows))
 
     def receive(self, line):
@@ -488,16 +488,14 @@ class OpenYRHostBot(Bot):
         if command == 'NOTICE' and len(params) == 2 and fold(params[0]) == fold(self.room):
             name, arguments = ctcp(params[1])
             if name == 'OYRHELLO':
-                if arguments != '1;' + escape(self.build):
-                    self.send('OYRREFUSE', '%s;%s' % (escape(sender), escape('This room runs OpenYR %s.' % self.build)))
-                    self.server.cmd_kick(self.client, [self.room, sender, 'Wrong build'])
-                    return
-                self.seats[sender] = {'setup': [-1, len(self.seats) + 1 if self.guest_colour is None else self.guest_colour, -1, -1], 'ready': False}
+                # "1;<build id>", and from newer builds ";<commit time>;<name>". A guest on another build is seated and marked, as the game does.
+                build = (arguments.split(';') + [''])[1]
+                self.seats[sender] = {'build': build, 'setup': [-1, len(self.seats) + 1 if self.guest_colour is None else self.guest_colour, -1, -1], 'ready': False}
                 self.send('OYROPTS', 'Map=%s;MapName=%s;Credits=10000' % (escape('lakeblitz.map'), escape(self.map_name)))
                 self.send_players()
             elif name == 'OYRREQ' and sender in self.seats:
                 values = [int(v) for v in arguments.split(',')[:4]]
-                self.seats[sender] = {'setup': values, 'ready': False}
+                self.seats[sender].update(setup=values, ready=False)
                 self.send_players()
             elif name == 'OYRREADY' and sender in self.seats:
                 self.seats[sender]['ready'] = arguments == '1'

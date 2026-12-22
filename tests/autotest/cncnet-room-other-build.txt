@@ -1,0 +1,28 @@
+; A guest in the online room of a host on another build, against the local IRC stand-in (never the live network). The stand-in's bot acts
+; as a Beta 37 host, so the room must say that the host has the older version and must update, and Accept must stay grey. Start the
+; stand-in first, with a build id that is not the game's:
+;   python -I scripts/cncnet_irc_standin.py --port 16690 --bots 3 --game-version 9.3.5 --openyr-build "3b1914c4f/x64/200" --room-password test
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent103 -Script src-agent103/tests/autotest/cncnet-room-other-build.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16690`n[MultiPlayer]`nHandle=Ivan" -Filter "AUTOTEST (text|disabled)|Exception"
+; Manual: needs the local CnCNet stand-in started by hand (see above).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press Online lobby
+ui wait 34000
+ui set password test
+ui wait 500
+ui choose Eva_Host's game
+ui wait 1000
+ui press Join
+ui wait 12000
+ui text #startnote
+ui text #chat
+ui text #players .item:nth-child(2)
+ui disabled accept
+ui shot cncnet-room-other-build
+ui press Leave room
+ui wait 2500
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit
