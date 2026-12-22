@@ -431,12 +431,38 @@ void Test_Queue(fs::path const & root)
 	Check(Report_Keep_Unsent(pending, kept, ids[1]) && fs::exists(kept / (ids[1] + ".zip")), "a report that cannot be sent is kept");
 	Check(Report_Pending_Ids(pending).empty() && !fs::exists(pending / (ids[1] + ".tries")), "a kept report is no longer waiting");
 	Check(!Report_Keep_Unsent(pending, kept, ids[1]), "a report that is not waiting cannot be kept");
+	Check(Report_Never_Failed(pending, "new"), "a report with no failed start has never failed");
+	Report_Count_Failed_Start(pending, "new");
+	Check(!Report_Never_Failed(pending, "new"), "a counted failed start is a failure");
 
 	std::vector<ReportFileType> files;
 	Check(!Report_Add_File(files, kept / (ids[1] + ".zip")), "a file a report does not take is not added");
 	fs::path const log = kept / "DEBUG_1.LOG";
 	std::ofstream(log) << "line";
 	Check(Report_Add_File(files, log) && !Report_Add_File(files, log) && files.size() == 1, "a log is added once");
+}
+
+
+void Test_Results(void)
+{
+	ReportResultsClass results;
+	results.Settle("old", ReportSendResult::Retry);
+	Check(!results.Ready(), "a report nobody asked to send has nothing to tell");
+
+	results.Expect("crash");
+	Check(!results.Ready(), "nothing is told while the report is on its way");
+	results.Settle("crash", ReportSendResult::Sent);
+	Check(results.Ready() && results.Take() == ReportSendResult::Sent, "a sent report is told");
+	Check(!results.Ready(), "a result is told once");
+	results.Settle("crash", ReportSendResult::Retry);
+	Check(!results.Ready(), "a report that was told about stays quiet");
+
+	results.Expect("crash");
+	results.Expect("hang");
+	results.Settle("crash", ReportSendResult::Retry);
+	Check(!results.Ready(), "two reports are told together");
+	results.Settle("hang", ReportSendResult::Sent);
+	Check(results.Ready() && results.Take() == ReportSendResult::Retry, "a report that is still here outweighs one that was sent");
 }
 
 
@@ -494,6 +520,7 @@ int main(int argc, char ** argv)
 	Test_Meta();
 	Test_Classify();
 	Test_Queue(root);
+	Test_Results();
 
 	fs::remove_all(root, error);
 

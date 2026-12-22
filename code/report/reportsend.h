@@ -27,3 +27,10 @@ void Report_Save_For_Player(void);
 // Asks about an out-of-sync report noted during the match that just ended,
 // and about any hang the watchdog caught during it, then sends.
 void Report_After_Match(void);
+
+// Whether the reports the player chose to send have arrived or failed, and he has not been told.
+bool Report_Result_Waiting(void);
+
+// Tells the player whether the reports he chose to send arrived, or where they are kept. Says nothing
+// while no result waits.
+void Report_Tell_Result(void);

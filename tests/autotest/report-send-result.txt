@@ -1,0 +1,21 @@
+; The message after Send: whether a report arrived or where it is kept. Put an unanswered crash folder in the build folder first, such as
+; Exceptions\exception-20261221-120000-1 with any except.txt in it, and start the receiver stand-in with the answer to test
+; (200 taken, 400 refused, 503 tried again at the next start; no receiver at all counts as the last):
+;   python -I scripts/report_receiver_standin.py --port 16700 --status 200
+; The texts logged are the question, then the result over the title menu. The menu stands behind it, and nothing more is said.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent103 -BinDir <copy of bin\Release> -Script src-agent103/tests/autotest/report-send-result.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Settings "[Options]`nReportUpload=ask`nReportURL=http://127.0.0.1:16700/report" -Filter "AUTOTEST (text|shown)|Report:|Exception"
+; Manual: needs a crash folder and the receiver stand-in (see above).
+ui waitfor text 60
+ui text #text
+ui press Send
+ui wait 1000
+ui waitfor text 60
+ui text #text
+ui shot report-send-result
+ui press OK
+ui wait 3000
+ui text #text
+ui waitbutton Multiplayer 20
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

@@ -934,6 +934,9 @@
 #define TXT_REPORT_SAVE                 4564
 #define TXT_REPORT_SAVED                4565
 #define TXT_REPORT_SAVE_FAILED          4566
+#define TXT_REPORT_SENT                 4567
+#define TXT_REPORT_UNSENT               4568
+#define TXT_REPORT_REFUSED              4569
 #define IDC_LADDER_TYPE                 1043
 #define IDC_LADDER_LOCATION             1044
 #define IDC_FINDGAME_LOCATION           1046

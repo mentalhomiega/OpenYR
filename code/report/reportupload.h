@@ -16,6 +16,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <mutex>
+#include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -171,3 +174,31 @@ ReportSendResult Report_Classify_Send(int http_status);
 // Records one game start in which the waiting report failed to send, and returns how
 // many such starts there have been.
 int Report_Count_Failed_Start(std::filesystem::path const & pending, std::string const & id);
+
+// Whether no send of the waiting report has failed in any game start so far.
+bool Report_Never_Failed(std::filesystem::path const & pending, std::string const & id);
+
+
+// What became of the reports the player chose to send, so that he is told once. The sender thread settles a
+// report and the game thread takes the result.
+class ReportResultsClass
+{
+	public:
+		// The player is to hear what becomes of this report.
+		void Expect(std::string const & id);
+
+		// Notes the result of one send. A report nobody expects to hear about is ignored.
+		void Settle(std::string const & id, ReportSendResult result);
+
+		// Whether every expected report has a result that the player has not been told.
+		bool Ready(void) const;
+
+		// The result to tell, which is the worst of them: Retry, then Refused, then Sent. Forgets the results.
+		// Call it only when Ready.
+		ReportSendResult Take(void);
+
+	private:
+		mutable std::mutex Lock;
+		std::set<std::string> Expected;
+		std::optional<ReportSendResult> Worst;
+};

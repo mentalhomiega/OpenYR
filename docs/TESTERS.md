@@ -267,7 +267,8 @@ Other problems:
   replay, or the map and what you did just before, helps.
 - A piece of cliff can vanish for a moment and then draw again. We have not reproduced it; send a
   screenshot with the map name.
-- Send report may answer "could not be sent". Post the report file in our Discord instead.
+- After Send, the title menu may say that your report could not be sent. Post the file from the folder
+  it names in our Discord instead.
 - Saves from earlier builds usually do not load. Start a new game with each new build.
 - A 32-bit OpenYR (Beta 34.1 and earlier) cannot join a game with this build, and its replays do not
   play.
@@ -280,8 +281,8 @@ button. It puts the logs in one zip and copies it. In our Discord, click the mes
 Report Problem sends nothing by itself.
 
 After a crash, freeze or out-of-sync match, the game asks what to do with its report. Send uploads it
-to our server, Copy for Discord copies the zip for you to paste, and Don't send drops it. The logs
-hold player nicknames and details of your PC, such as its Windows version, processor and graphics
+to our server, and the title menu then says whether it arrived. Copy for Discord copies the zip for
+you to paste, and Don't send drops it. The logs hold player nicknames and details of your PC, such as its Windows version, processor and graphics
 card. Crash dumps and logs can also hold chat text and folder names. Set `ReportUpload=never` under
 `[Options]` in `user\RA2MD.INI` if you never want to be asked.
 

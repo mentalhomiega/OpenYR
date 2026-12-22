@@ -206,6 +206,7 @@
 #include "session.h"
 #include "shellmap.h"
 #include "replay.h"
+#include "report/reportsend.h"
 #include "side.h"
 #include "skirmish.h"
 #include "smudtype.h"
@@ -3258,11 +3259,33 @@ void Version_Dialog(void)
 }
 
 
+// Title screen menu choices that lead to another menu or set up a game type before the
+// selection is made.
+static int const MENU_SINGLE_PLAYER = 100;
+static int const MENU_MOVIES = 101;
+static int const MENU_NETWORK = 102;
+static int const MENU_SKIRMISH = 103;
+static int const MENU_BACK = 104;
+static int const MENU_PLAY_MOVIES = 105;
+static int const MENU_CNCNET = 106;
+static int const MENU_CNCNET_LOBBY = 107;
+static int const MENU_REPLAYS = 108;
+static int const MENU_MULTIPLAYER = 109;
+static int const MENU_CREDITS = 110;
+static int const MENU_STATISTICS = 111;
+
+
 static int MainMenuKeyResult = SEL_NONE;
 
 
 static bool Main_Menu_Keys(void)
 {
+	// The menu closes for a moment so that the result of a report shows over the title screen.
+	if (Report_Result_Waiting()) {
+		MainMenuKeyResult = MENU_BACK;
+		return(true);
+	}
+
 	if (!Keyboard->Check()) {
 		return(false);
 	}
@@ -3287,22 +3310,6 @@ static bool Main_Menu_Keys(void)
 
 	return(false);
 }
-
-
-// Title screen menu choices that lead to another menu or set up a game type before the
-// selection is made.
-static int const MENU_SINGLE_PLAYER = 100;
-static int const MENU_MOVIES = 101;
-static int const MENU_NETWORK = 102;
-static int const MENU_SKIRMISH = 103;
-static int const MENU_BACK = 104;
-static int const MENU_PLAY_MOVIES = 105;
-static int const MENU_CNCNET = 106;
-static int const MENU_CNCNET_LOBBY = 107;
-static int const MENU_REPLAYS = 108;
-static int const MENU_MULTIPLAYER = 109;
-static int const MENU_CREDITS = 110;
-static int const MENU_STATISTICS = 111;
 
 
 // The button that leaves a sub-menu: Yuri's Revenge's "Main Menu", or "Back" in the modern style.
@@ -3556,6 +3563,7 @@ int Main_Menu(unsigned int timeout)
 
 	while (retval == SEL_NONE) {
 		MainMenuKeyResult = SEL_NONE;
+		Report_Tell_Result();
 
 		UIMenuState menu;
 		menu.Kind = UI_MENU_MAIN;

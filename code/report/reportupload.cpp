@@ -555,3 +555,42 @@ int Report_Count_Failed_Start(fs::path const & pending, std::string const & id)
 	Write_Disk_File(path, std::to_string(count) + "\n");
 	return(count);
 }
+
+
+bool Report_Never_Failed(fs::path const & pending, std::string const & id)
+{
+	std::error_code error;
+	return(!fs::exists(pending / (id + ".tries"), error));
+}
+
+
+void ReportResultsClass::Expect(std::string const & id)
+{
+	std::lock_guard const guard(Lock);
+	Expected.insert(id);
+}
+
+
+void ReportResultsClass::Settle(std::string const & id, ReportSendResult result)
+{
+	std::lock_guard const guard(Lock);
+	if (Expected.erase(id) != 0) {
+		Worst = Worst ? std::max(*Worst, result) : result;
+	}
+}
+
+
+bool ReportResultsClass::Ready(void) const
+{
+	std::lock_guard const guard(Lock);
+	return(Expected.empty() && Worst.has_value());
+}
+
+
+ReportSendResult ReportResultsClass::Take(void)
+{
+	std::lock_guard const guard(Lock);
+	ReportSendResult const result = Worst.value_or(ReportSendResult::Sent);
+	Worst.reset();
+	return(result);
+}

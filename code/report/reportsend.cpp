@@ -56,13 +56,16 @@ std::vector<fs::path> RunDesyncPaths;
 // When this run began, to tell its crash and freeze folders from older ones.
 fs::file_time_type const RunStart = fs::file_time_type::clock::now();
 
-// Both are never freed: the sender thread may still be inside an upload when the game exits.
+// These are never freed: the sender thread may still be inside an upload when the game exits.
 
 // Whether the sender is already working through the waiting folder.
 std::atomic<bool> & Sending = *new std::atomic<bool>(false);
 
 // The reports whose send failed during this run. The sender thread is the only user.
 std::set<std::string> & FailedThisRun = *new std::set<std::string>();
+
+// What the player is still to be told about the reports he chose to send.
+ReportResultsClass & Results = *new ReportResultsClass();
 
 // How long one upload may take before it is left for the next start.
 constexpr int SEND_TIMEOUT_MS = 30000;
@@ -192,6 +195,15 @@ void Tell_Player(int text, std::string const & detail)
 }
 
 
+// The folder in full, as the player would look for it.
+std::string Shown_Folder(fs::path const & folder)
+{
+	std::error_code error;
+	fs::path const full = fs::absolute(folder, error);
+	return((error ? folder : full).lexically_normal().string());
+}
+
+
 /// <summary>
 /// Writes the zip to the kept folder, copies it to the clipboard and tells the player where it is.
 /// Returns false, after telling the player why, when the file cannot be written.
@@ -259,6 +271,9 @@ bool Offer_Report(SettingsType const & settings, ReportKind kind, std::vector<Re
 		return(false);
 	}
 	DebugString("Report: queued %s (%u bytes)\n", id.c_str(), static_cast<unsigned>(zip.size()));
+	if (decision == ReportDecision::Ask) {
+		Results.Expect(id);
+	}
 	return(true);
 }
 
@@ -287,7 +302,8 @@ void Start_Sender(SettingsType const & settings)
 	}
 	// The thread works on its own copies, so that nothing it reads goes away under it at exit.
 	std::thread([url = settings.URL, pending = Pending_Folder(), kept = Kept_Folder()]() {
-		for (std::string const & id : Report_Pending_Ids(pending)) {
+		std::vector<std::string> const waiting = Report_Pending_Ids(pending);
+		for (std::string const & id : waiting) {
 			std::string zip;
 			std::string meta;
 			{
@@ -303,11 +319,13 @@ void Start_Sender(SettingsType const & settings)
 			if (result == ReportSendResult::Sent) {
 				DebugString("Report: sent %s\n", id.c_str());
 				Report_Remove_Pending(pending, id);
+				Results.Settle(id, result);
 				continue;
 			}
 			if (result == ReportSendResult::Refused) {
 				DebugString("Report: %s refused, kept in the Reports folder: %s\n", id.c_str(), error.c_str());
 				Report_Keep_Unsent(pending, kept, id);
+				Results.Settle(id, result);
 				continue;
 			}
 			// A failure counts once per run, so a run that sends several times is still one game start.
@@ -319,6 +337,10 @@ void Start_Sender(SettingsType const & settings)
 			DebugString("Report: %s not sent, will try again next start: %s\n", id.c_str(), error.c_str());
 			break;
 		}
+		// Whatever this round did not reach waits for the next start too.
+		for (std::string const & id : waiting) {
+			Results.Settle(id, ReportSendResult::Retry);
+		}
 		Sending = false;
 	}).detach();
 }
@@ -329,8 +351,43 @@ void Start_Sender(SettingsType const & settings)
 void Report_Startup(void)
 {
 	SettingsType const settings = Read_Settings();
+	// The last run ended before these were sent, so the player has not heard about them.
+	if (settings.Decision == ReportDecision::Ask) {
+		for (std::string const & id : Report_Pending_Ids(Pending_Folder())) {
+			if (Report_Never_Failed(Pending_Folder(), id)) {
+				Results.Expect(id);
+			}
+		}
+	}
 	Offer_Folders(settings);
 	Start_Sender(settings);
+}
+
+
+bool Report_Result_Waiting(void)
+{
+	return(Results.Ready());
+}
+
+
+void Report_Tell_Result(void)
+{
+	if (!Results.Ready()) {
+		return;
+	}
+	switch (Results.Take()) {
+		case ReportSendResult::Sent:
+			Tell_Player(TXT_REPORT_SENT, std::string());
+			break;
+
+		case ReportSendResult::Refused:
+			Tell_Player(TXT_REPORT_REFUSED, Shown_Folder(Kept_Folder()));
+			break;
+
+		case ReportSendResult::Retry:
+			Tell_Player(TXT_REPORT_UNSENT, Shown_Folder(Pending_Folder()));
+			break;
+	}
 }
 
 
