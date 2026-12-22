@@ -1,0 +1,4 @@
+; Side B of desync-continue-side-a.txt: forgets the orders of side C (house 2) that have not run yet as the window opens.
+; Run: see desync-continue-side-a.txt.
+1 log netsync side B: lacks the last orders of side C
+630 loseorders 2

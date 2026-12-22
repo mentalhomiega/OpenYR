@@ -1,0 +1,9 @@
+; Continue without a player who went out of sync, side A (the host), for scripts/run_netsync.ps1 with a third seat. Side C is forced out
+; of sync on frame 600, and every copy opens the window on frame 630. Side C has just ordered its MCV to move, scheduled for after
+; frame 630; side B forgets those orders, as if they had not reached it. The host continues without side C. Neither copy may run the
+; orders, or the two that go on would differ.
+; Expected: the run reports a desync, since side C has one. In the logs of sides A and B, "gone out of sync" names only SyncC, both hold
+; "Dropped <n> later orders of house 2 on frame 630" (side B a second time, with 0), and their SYNC check lines after frame 630 are equal.
+; Run: scripts/run_netsync.ps1 -Build agent121 -Map XMP29U2.MAP -ThirdSeat -ForceDesyncC 600 -SettingsLines HostTiming=yes,FrameSendRate=5,MaxAhead=30 -ScriptA src-agent121/tests/netsync/desync-continue-side-a.txt -ScriptB src-agent121/tests/netsync/desync-continue-side-b.txt -ScriptC src-agent121/tests/netsync/desync-continue-side-c.txt -Seconds 60 -KeepDir <folder>
+1 log netsync side A: continues without side C
+2 desynccontinue

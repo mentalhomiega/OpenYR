@@ -3493,9 +3493,14 @@ static int Execute_DoList(int max_houses, HousesType base_house,
 			switch (DesyncDialog.Run()) {
 				case DesyncDialogClass::OutcomeType::Continue:
 					for (int id = 0; id < MAX_NETWORK_PLAYERS; id++) {
-						if (Sync_Is_Out_Of_Sync(id) && net->Connection_Index(id) >= 0) {
+						if (!Sync_Is_Out_Of_Sync(id)) {
+							continue;
+						}
+						if (net->Connection_Index(id) >= 0) {
 							Destroy_Connection_And_Frame_Sync(id, -1);
 						}
+						// Each machine holds only the later orders that had reached it, so none of them runs any.
+						Drop_Later_Orders(id);
 					}
 					Map.Flag_To_Redraw(GS_REDRAW_ALL);
 					break;
@@ -3687,6 +3692,29 @@ static int Execute_DoList(int max_houses, HousesType base_house,
 	return(1);
 
 }	// end of Execute_DoList
+
+
+/// <summary>
+/// Removes the orders of a player that are scheduled after the current frame.
+/// </summary>
+/// <returns>The number of orders removed; the player's frame reports go as well and are not counted.</returns>
+int Drop_Later_Orders(int house)
+{
+	int orders = 0;
+	for (auto event = DoList.begin(); event != DoList.end();) {
+		if (static_cast<int>(event->ID) != house || event->IsExecuted || static_cast<int>(event->Frame) <= Frame) {
+			++event;
+			continue;
+		}
+		if (EventClass::Has_Variable_Payload(event->Type)) {
+			delete [] static_cast<char *>(event->Data.Variable.Pointer);
+		}
+		orders += event->Type != EventClass::FRAMEINFO;
+		event = DoList.erase(event);
+	}
+	DebugString("Dropped %d later orders of house %d on frame %d\n", orders, house, Frame);
+	return(orders);
+}
 
 
 /***************************************************************************

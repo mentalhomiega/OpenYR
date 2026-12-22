@@ -11295,6 +11295,24 @@ static void Skipids_Step(StepType const & step)
 }
 
 
+// loseorders <house>: forgets the orders of that house scheduled for later frames on this copy, as if they had not
+// arrived yet, so a network test can make its copies hold different orders.
+static void Loseorders_Step(StepType const & step)
+{
+	DebugString("AUTOTEST loseorders %d: %d orders\n", step.Argument_Int(), Drop_Later_Orders(step.Argument_Int()));
+}
+
+
+static bool DesyncContinue = false;
+
+
+// desynccontinue: the out-of-sync window chooses Continue by itself, three seconds after it opens, when this copy decides.
+static void Desynccontinue_Step(StepType const &)
+{
+	DesyncContinue = true;
+}
+
+
 // ordercount <count>: at frame 0 of a network match, starts every player's count of sent orders there, so a short test
 // can pass the count's 16-bit limit. Every copy of the match needs the same line.
 static void Ordercount_Step(StepType const & step)
@@ -12273,6 +12291,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"typesread", No_Action_Step},
 		{"skipids", Skipids_Step},
 		{"ordercount", Ordercount_Step},
+		{"loseorders", Loseorders_Step},
+		{"desynccontinue", Desynccontinue_Step},
 		{"stall", Stall_Step},
 		{"loadstall", Loadstall_Step},
 		{"orphanload", Orphanload_Step},
@@ -12328,6 +12348,12 @@ void AutoTest_Cursor_Position(int & x, int & y)
 bool AutoTest_Fire_Logging(void)
 {
 	return(FireLogging);
+}
+
+
+bool AutoTest_Desync_Continue(void)
+{
+	return(DesyncContinue);
 }
 
 

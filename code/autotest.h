@@ -49,6 +49,9 @@ bool AutoTest_Logic_AI_Logging(void);
 
 bool AutoTest_Key_Held(int virtualkey);
 
+// True after a desynccontinue step: the out-of-sync window continues by itself on the machine that decides.
+bool AutoTest_Desync_Continue(void);
+
 // Where an unattended run's pointer rests, in window pixels. A script moves it with the windowmove
 // and windowclick steps; it starts away from the screen's edges.
 void AutoTest_Cursor_Position(int & x, int & y);

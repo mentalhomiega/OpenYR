@@ -1,0 +1,7 @@
+; Side C of desync-continue-side-a.txt: orders its MCV to move just before the window opens.
+; Run: see desync-continue-side-a.txt.
+1 log netsync side C: goes out of sync
+611 order AMCV 40 60
+616 order AMCV 41 60
+621 order AMCV 42 60
+626 order AMCV 43 60

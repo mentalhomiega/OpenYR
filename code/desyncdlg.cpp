@@ -15,6 +15,7 @@
 #include "_rect.h"
 #include "_surface.h"
 #include "_xmouse.h"
+#include "autotest.h"
 #include "chat.h"
 #include "conquer.h"
 #include "data.h"
@@ -165,6 +166,10 @@ bool DesyncDialogClass::Service_Screen(void)
 			ScreenSettled = true;
 		}
 	} else if (ContinueReceived) {
+		ScreenOutcome = OutcomeType::Continue;
+		ScreenSettled = true;
+	} else if (IsHostDialog && AutoTest_Desync_Continue() && now - OpenedAt >= 3000) {
+		Send_Continue();
 		ScreenOutcome = OutcomeType::Continue;
 		ScreenSettled = true;
 	}

@@ -36,7 +36,7 @@ A recording played back has nobody to decide with. It shows the plain "The game 
 
 ## Continuing
 
-When the master presses Continue, every machine drops the players who are out of sync with it and plays on. The bases of the dropped players go the way of any player who [leaves the match](/systems/leaving-a-match/#what-becomes-of-their-base).
+When the master presses Continue, every machine drops the players who are out of sync with it and plays on. Orders those players gave that had not run yet are dropped too. The bases of the dropped players go the way of any player who [leaves the match](/systems/leaving-a-match/#what-becomes-of-their-base).
 
 The machines out of sync with the master drop the master in the same way, so the match splits into separate games that carry on independently. If the players in one of those games diverge later, the dialog opens again.
 
