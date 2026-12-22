@@ -8558,6 +8558,40 @@ void Test_Shell(void)
 	}
 
 	{
+		RecordingKeyboardServiceClass service;
+		UIKeyboardPresenterClass presenter(service, Keyboard_Fixture());
+		std::unique_ptr<UIViewClass> view = UI_Keyboard_View(presenter);
+		auto send = [&](WindowEventType type, int key, int modifiers) {
+			WindowEvent event;
+			event.Type = type;
+			event.VirtualKey = key;
+			event.Modifiers = modifiers;
+			event.System = true;
+			return(Send(shell, event));
+		};
+		int passes = 0;
+		bool window_key_taken = true;
+
+		shell.Run_Modal(*view, [&](void) {
+			passes++;
+			if (passes == 1) {
+				Drive(presenter, "pick", 0);
+				view->Sync();
+			} else if (passes == 2) {
+				if (Rml::Element * capture = Rml(*view).Document()->GetElementById("capture")) {
+					capture->Focus();
+				}
+				window_key_taken = send(WINDOW_EVENT_KEY_DOWN, VK_F4, WINDOW_MOD_ALT);
+				send(WINDOW_EVENT_KEY_DOWN, VK_MENU, WINDOW_MOD_ALT);
+				send(WINDOW_EVENT_KEY_UP, VK_MENU, 0);
+			}
+			return(passes > 3);
+		});
+		Check(presenter.State.Captured == 1024, "Alt pressed and released in the capture box is taken as the binding");
+		Check(!window_key_taken, "Alt with F4 is left to the window");
+	}
+
+	{
 		UIVersionPresenterClass presenter({ "ended" });
 		std::unique_ptr<UIViewClass> view = UI_Version_View(presenter);
 		int passes = 0;

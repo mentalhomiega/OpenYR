@@ -1683,8 +1683,11 @@ bool UIShellClass::Handle_Window_Event(WindowEvent const & event)
 		return(false);
 	}
 
-	// System keys, such as those pressed with Alt held, belong to the game.
-	if (!Input_Event(event.Type) || (key && event.System)) {
+	// System keys, such as those pressed with Alt held, belong to the game, but a box that captures a key binding
+	// takes them all except those that close and switch windows.
+	Rml::Element const * const focus = (key && event.System && Active()) ? Context->GetFocusElement() : nullptr;
+	bool const binding = focus != nullptr && focus->IsClassSet("hotkey") && event.VirtualKey != VK_F4 && event.VirtualKey != VK_TAB;
+	if (!Input_Event(event.Type) || (key && event.System && !binding)) {
 		return(false);
 	}
 
