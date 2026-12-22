@@ -11538,6 +11538,10 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 		if (foot->Get_Class_Weapon_Data(0)->Weapon->WarheadPtr->Versus(enemy->TClass->Armor) == 0) {
 			return;
 		}
+		// Nor one whose first weapon may not fire at the enemy, range aside (TechnoClass::BaseIsAttacked, 0x708080).
+		if (foot->Can_Fire((AbstractClass *)enemy, 0) == FIRE_ILLEGAL) {
+			return;
+		}
 
 		/*
 		**	Don't try to help if the building is on another planet.

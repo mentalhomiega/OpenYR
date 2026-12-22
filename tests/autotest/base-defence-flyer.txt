@@ -1,0 +1,21 @@
+; A computer player sends no defender at an attacker that its first weapon may not fire at (TechnoClass::BaseIsAttacked, 0x708080). A Floating Disc
+; (DISK) of the player hits the computer's Power Plant (GAPOWR) beside a computer Rhino (HTNK) and an anti-air soldier (FLAKT).
+; Expected: the Rhino keeps its mission and has no target after the hit. Before the fix it was given Rescue or Area Guard with the disc as target.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/base-defence-flyer.txt -Map XMP29U2.MAP -Seconds 60 -Filter "AUTOTEST   (where|airborne|reaction|hit)|Exception"
+10 command CenterBase
+20 reveal
+40 enemy GAPOWR 62 40
+41 enemy HTNK 66 40
+42 enemy FLAKT 66 43
+43 own DISK 62 60
+44 move DISK 62 56
+118 airborne DISK
+120 reaction HTNK
+121 reaction FLAKT
+130 hit GAPOWR:SA@DISK 5
+131 reaction HTNK
+132 reaction FLAKT
+135 hit GAPOWR:SA@DISK 5
+137 reaction HTNK
+138 reaction FLAKT
+150 quit
