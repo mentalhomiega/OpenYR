@@ -209,6 +209,11 @@ unsigned AudChunkDecoderClass::Decode_Chunk(void const * payload, unsigned comps
 			if (compsize > AUD_MAX_CHUNK_COMP_BYTES) {
 				return(0);
 			}
+			// A byte holds two samples of one channel. A damaged chunk that states more samples than it holds gives those it holds.
+			uncompsize = std::min(uncompsize, compsize / ChannelCount * 2 * framebytes);
+			if (uncompsize == 0) {
+				return(0);
+			}
 			Sos.Source = (char *)payload;
 			Sos.Dest = (char *)Native;
 			if (BitSize == 16 && ChannelCount == 1) {

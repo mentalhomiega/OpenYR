@@ -77,6 +77,12 @@ bool SampleBagSetClass::Read_From_Bag(char const * filename, std::vector<uint8_t
 		if (!bag.Is_Available() || !bag.Open(FileClass::READ)) {
 			return(false);
 		}
+		// A damaged index can state any size.
+		if ((uint64_t)entry->Offset + entry->Size > (uint64_t)std::max(bag.Size(), 0)) {
+			DebugString("Audio: %s states a sample past the end of %s\n", name.c_str(), it->BagName.c_str());
+			bag.Close();
+			return(false);
+		}
 		std::vector<uint8_t> data(entry->Size);
 		bag.Seek((int)entry->Offset, SEEK_SET);
 		bool const ok = bag.Read(data.data(), (int)entry->Size) == (int)entry->Size;

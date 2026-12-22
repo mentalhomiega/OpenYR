@@ -387,6 +387,25 @@ void Test_Bad_Chunks(void)
 }
 
 
+// A chunk that states more samples than its bytes hold, at the very end of the file, decodes only what is there.
+void Test_Short_Sos_Chunk(void)
+{
+	for (unsigned channels = 1; channels <= 2; channels++) {
+		unsigned const compsize = 10;
+		std::vector<uint8_t> blob = Make_Header(22050, AUD_FLAG_16BIT | (channels == 2 ? AUD_FLAG_STEREO : 0), AUD_CODEC_SOS, 0, 0);
+		Append_Chunk(blob, Random_Bytes(compsize), 8392);
+		Patch_Size(blob);
+		std::unique_ptr<uint8_t[]> exact(new uint8_t[blob.size()]);
+		std::memcpy(exact.get(), blob.data(), blob.size());
+
+		std::vector<int16_t> output(8392);
+		AudioPcmFormat format;
+		unsigned const frames = Aud_Decode(exact.get(), blob.size(), output.data(), (unsigned)(output.size() / channels), format);
+		Check(frames == compsize * 2 / channels, "a short SOS chunk gives the samples it holds");
+	}
+}
+
+
 void Test_Wav(void)
 {
 	int16_t samples[100];
@@ -441,6 +460,7 @@ int main(void)
 	Test_Westwood();
 	Test_Header_Rules();
 	Test_Bad_Chunks();
+	Test_Short_Sos_Chunk();
 	Test_Wav();
 
 	std::printf("auddecode: %d checks, %d failures\n", Checked, Failures);
