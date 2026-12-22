@@ -1371,6 +1371,9 @@ void Clear_Scenario(void)
 	// Beacons are not saved, so a load or a new scenario starts with none.
 	Beacons.Clear();
 
+	// No message or chat line of the last game is carried into the next.
+	Session.Messages.Clear();
+
 	// The planning hints show again in each scenario, as gamemd's Clear_Scenario resets them.
 	Map.Reset_Planning_Hints();
 

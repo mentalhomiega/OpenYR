@@ -185,36 +185,10 @@ void MessageListClass::Init(int x, int y, int max_msg, int maxchars,
 	int height, int edit_x, int edit_y, bool overflow_on, int over_start,
 	int over_end, int width)
 {
-	TextLabelClass * txtlabel;
-	int i;
-
 	Width = width - 8;
 	DebugString("MessageListClass::Init(Width: %d)\n", Width);
 
-	//------------------------------------------------------------------------
-	// Remove every entry in the list
-	//------------------------------------------------------------------------
-	txtlabel = MessageList;
-	while (txtlabel) {
-		MessageList = (TextLabelClass *)txtlabel->Remove();
-		delete txtlabel;
-		txtlabel = MessageList;
-	}
-
-	//------------------------------------------------------------------------
-	// Mark all buffers as available
-	//------------------------------------------------------------------------
-	for (i = 0; i < MAX_NUM_MESSAGES; i++) {
-		BufferAvail[i] = 1;
-	}
-
-	//------------------------------------------------------------------------
-	// Remove the editable message
-	//------------------------------------------------------------------------
-	if (IsEdit) {
-		delete EditLabel;
-		EditLabel = 0;
-	}
+	Clear();
 
 	//------------------------------------------------------------------------
 	// Init variables
@@ -270,6 +244,23 @@ void MessageListClass::Init(int x, int y, int max_msg, int maxchars,
 	}
 
 }	// end of Init
+
+
+/// <summary>
+/// Removes every message and the line being typed. The place, sizes and limits Init gave the list stay.
+/// </summary>
+void MessageListClass::Clear(void)
+{
+	Remove_Edit();
+	while (MessageList) {
+		TextLabelClass * label = MessageList;
+		MessageList = (TextLabelClass *)label->Remove();
+		delete label;
+	}
+	for (int i = 0; i < MAX_NUM_MESSAGES; i++) {
+		BufferAvail[i] = 1;
+	}
+}
 
 
 /***************************************************************************

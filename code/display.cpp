@@ -460,23 +460,21 @@ void DisplayClass::Set_View_Dimensions(Rect const & dimensions)
 		ToolTips->Replace(&tooltip);
 	}
 
-	/*
-	**	For multiplayer games, initialize the inter-player message system.
-	**	Do this after loading the scenario, so the map's upper-left corner is
-	**	properly set.
-	*/
-	Session.Messages.Init(
-		ScreenTacticalRect.X, ScreenTacticalRect.Y, // x,y for messages
-		HUD_MESSAGE_LINES,                  // max # msgs
-		98,                                 // max msg length, as gamemd's message list (0x62)
-		HUD_MESSAGE_LINE_HEIGHT,            // font height in pixels
-		-1, -1,                             // x,y for edit line (appears above msgs)
-		0,                                  /// enable edit overflow
-		20,                                 // min,
-		98,                                 // max for trimming overflow, as gamemd (0x62)
-		ScreenTacticalRect.Width);          // Width in pixels of buffer
+	// A zoom leaves the screen area as it was, so the messages and the line being typed stay.
+	if (!zoom_only) {
+		Session.Messages.Init(
+			ScreenTacticalRect.X, ScreenTacticalRect.Y, // x,y for messages
+			HUD_MESSAGE_LINES,                  // max # msgs
+			98,                                 // max msg length, as gamemd's message list (0x62)
+			HUD_MESSAGE_LINE_HEIGHT,            // font height in pixels
+			-1, -1,                             // x,y for edit line (appears above msgs)
+			0,                                  /// enable edit overflow
+			20,                                 // min,
+			98,                                 // max for trimming overflow, as gamemd (0x62)
+			ScreenTacticalRect.Width);          // Width in pixels of buffer
 
-	Session.Messages.Set_Width(ScreenTacticalRect.Width);
+		Session.Messages.Set_Width(ScreenTacticalRect.Width);
+	}
 
 	DebugString("Set_View_Dimensions(exit)\n");
 }
