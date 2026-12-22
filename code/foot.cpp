@@ -2814,6 +2814,11 @@ bool FootClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 	if (!IsIdle) {
 		IsIdle = true;
 
+		// Idle mode frees what this object is warping (TechnoClass::EnterIdleMode, 0x709A40).
+		if (TemporalImUsing && TemporalImUsing->Target != NULL) {
+			TemporalImUsing->Let_Go();
+		}
+
 		// An attack-move that goes on keeps the object from taking its next planned order (TechnoClass::EnterIdleMode, 0x709A40).
 		bool const attack_moving = Refresh_Mega_Mission();
 

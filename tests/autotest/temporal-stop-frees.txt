@@ -1,0 +1,16 @@
+; Stop frees what a Chrono Legionnaire (CLEG) was ordered to erase (TechnoClass::EnterIdleMode, 0x709A40, lets go of the warp when the attack
+; mission has no target left).
+; Expected: GAPOWR is warped (warped 1) at frame 100, free at frame 130 after the stop, and still there at the end.
+; Before the fix the Legionnaire kept erasing it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/temporal-stop-frees.txt -Map XMP29U2.MAP -Seconds 90 -Filter "AUTOTEST (warp|  where|  stop)|Exception"
+10 command CenterBase
+20 reveal
+40 own GAPOWR 62 40
+41 own CLEG 65 40
+60 forceattack CLEG 62 40 control
+100 where GAPOWR
+101 where CLEG
+120 stop CLEG
+130 where GAPOWR
+900 where GAPOWR
+910 quit

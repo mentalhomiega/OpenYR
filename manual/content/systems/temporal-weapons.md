@@ -46,7 +46,7 @@ While a firer holds a warp, it does not fire at the same target again.
 
 ## Letting go
 
-A firer lets go of its target when it moves into another cell, when another of its shots hits, or when it is destroyed or leaves the map, for example by boarding a transport. A firer riding an [open-topped transport](/systems/transports/#firing-from-an-open-topped-transport) also lets go once the target is more than [`OpenToppedWarpDistance`](/keys/opentoppedwarpdistance/) cells away, or the transport's own [`OpenTopped.WarpDistance`](/keys/opentopped.warpdistance/).
+A firer lets go of its target when it moves into another cell, when another of its shots hits, when a stop ends the attack it was ordered to make or it goes idle for another reason, or when it is destroyed or leaves the map, for example by boarding a transport. A firer riding an [open-topped transport](/systems/transports/#firing-from-an-open-topped-transport) also lets go once the target is more than [`OpenToppedWarpDistance`](/keys/opentoppedwarpdistance/) cells away, or the transport's own [`OpenTopped.WarpDistance`](/keys/opentopped.warpdistance/).
 
 If other firers are still warping the target when the firer holding the warp lets go, the one that joined most recently takes over the warp left. Otherwise the target is freed unharmed.
 

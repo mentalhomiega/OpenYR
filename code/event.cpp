@@ -1293,6 +1293,11 @@ void EventClass::Execute(void)
 					techno->Release_Locomotor(true);
 				}
 
+				// It frees a warped target the same way (TechnoClass::EnterIdleMode, 0x709A40).
+				if (techno->TemporalImUsing && techno->TemporalImUsing->Target != NULL && techno->CurrentMission == MISSION_ATTACK) {
+					techno->TemporalImUsing->Let_Go();
+				}
+
 				// A spawner's missiles still on the pad are released (EventClass::Execute, 0x4C6CB0).
 				if (techno->SpawnManager) {
 					techno->SpawnManager->Reset_Target();
