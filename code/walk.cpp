@@ -159,13 +159,14 @@ void WalkLocomotionClass::Move_To(Coord to)
 /// <summary>
 /// Stops the infantry from traveling any further.
 /// The step already under way is allowed to finish; it is the ultimate destination
-/// that is forgotten.
+/// that is forgotten. Between two steps the walk ends at once, animation included (gamemd 0x75ADA0).
 /// </summary>
 void WalkLocomotionClass::Stop_Moving(void)
 {
 	DestinationCoord = COORD_NONE;
 	if (HeadToCoord == COORD_NONE) {
 		IsMoving = false;
+		IsReallyMoving = false;
 	}
 }
 

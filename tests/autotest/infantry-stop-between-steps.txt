@@ -1,0 +1,189 @@
+; A soldier told to stop between two steps ends its walk animation. A Conscript walks up and down a line of cells and is stopped
+; at each of 30 frames in a row, about the time one step takes, going both ways. Some stops so fall after a step and before the next.
+; Expected: each "wherewalk E2 of Americans" line has moving 0 really 0. Before the fix one or more have moving 0 really 1: the
+; soldier walks on the spot until its next order, and one that deploys stands up again at once.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/infantry-stop-between-steps.txt -Seconds 150 -Uncapped -Filter "AUTOTEST   wherewalk E2 of Americans|Exception"
+30 command CenterBase
+35 reveal
+40 own E2 60 30
+100 move E2 60 45
+125 stop E2
+185 wherewalk E2
+195 move E2 60 18
+220 stop E2
+280 wherewalk E2
+290 move E2 60 45
+316 stop E2
+376 wherewalk E2
+386 move E2 60 18
+412 stop E2
+472 wherewalk E2
+482 move E2 60 45
+509 stop E2
+569 wherewalk E2
+579 move E2 60 18
+606 stop E2
+666 wherewalk E2
+676 move E2 60 45
+704 stop E2
+764 wherewalk E2
+774 move E2 60 18
+802 stop E2
+862 wherewalk E2
+872 move E2 60 45
+901 stop E2
+961 wherewalk E2
+971 move E2 60 18
+1000 stop E2
+1060 wherewalk E2
+1070 move E2 60 45
+1100 stop E2
+1160 wherewalk E2
+1170 move E2 60 18
+1200 stop E2
+1260 wherewalk E2
+1270 move E2 60 45
+1301 stop E2
+1361 wherewalk E2
+1371 move E2 60 18
+1402 stop E2
+1462 wherewalk E2
+1472 move E2 60 45
+1504 stop E2
+1564 wherewalk E2
+1574 move E2 60 18
+1606 stop E2
+1666 wherewalk E2
+1676 move E2 60 45
+1709 stop E2
+1769 wherewalk E2
+1779 move E2 60 18
+1812 stop E2
+1872 wherewalk E2
+1882 move E2 60 45
+1916 stop E2
+1976 wherewalk E2
+1986 move E2 60 18
+2020 stop E2
+2080 wherewalk E2
+2090 move E2 60 45
+2125 stop E2
+2185 wherewalk E2
+2195 move E2 60 18
+2230 stop E2
+2290 wherewalk E2
+2300 move E2 60 45
+2336 stop E2
+2396 wherewalk E2
+2406 move E2 60 18
+2442 stop E2
+2502 wherewalk E2
+2512 move E2 60 45
+2549 stop E2
+2609 wherewalk E2
+2619 move E2 60 18
+2656 stop E2
+2716 wherewalk E2
+2726 move E2 60 45
+2764 stop E2
+2824 wherewalk E2
+2834 move E2 60 18
+2872 stop E2
+2932 wherewalk E2
+2942 move E2 60 45
+2981 stop E2
+3041 wherewalk E2
+3051 move E2 60 18
+3090 stop E2
+3150 wherewalk E2
+3160 move E2 60 45
+3200 stop E2
+3260 wherewalk E2
+3270 move E2 60 18
+3310 stop E2
+3370 wherewalk E2
+3380 move E2 60 45
+3421 stop E2
+3481 wherewalk E2
+3491 move E2 60 18
+3532 stop E2
+3592 wherewalk E2
+3602 move E2 60 45
+3644 stop E2
+3704 wherewalk E2
+3714 move E2 60 18
+3756 stop E2
+3816 wherewalk E2
+3826 move E2 60 45
+3869 stop E2
+3929 wherewalk E2
+3939 move E2 60 18
+3982 stop E2
+4042 wherewalk E2
+4052 move E2 60 45
+4096 stop E2
+4156 wherewalk E2
+4166 move E2 60 18
+4210 stop E2
+4270 wherewalk E2
+4280 move E2 60 45
+4325 stop E2
+4385 wherewalk E2
+4395 move E2 60 18
+4440 stop E2
+4500 wherewalk E2
+4510 move E2 60 45
+4556 stop E2
+4616 wherewalk E2
+4626 move E2 60 18
+4672 stop E2
+4732 wherewalk E2
+4742 move E2 60 45
+4789 stop E2
+4849 wherewalk E2
+4859 move E2 60 18
+4906 stop E2
+4966 wherewalk E2
+4976 move E2 60 45
+5024 stop E2
+5084 wherewalk E2
+5094 move E2 60 18
+5142 stop E2
+5202 wherewalk E2
+5212 move E2 60 45
+5261 stop E2
+5321 wherewalk E2
+5331 move E2 60 18
+5380 stop E2
+5440 wherewalk E2
+5450 move E2 60 45
+5500 stop E2
+5560 wherewalk E2
+5570 move E2 60 18
+5620 stop E2
+5680 wherewalk E2
+5690 move E2 60 45
+5741 stop E2
+5801 wherewalk E2
+5811 move E2 60 18
+5862 stop E2
+5922 wherewalk E2
+5932 move E2 60 45
+5984 stop E2
+6044 wherewalk E2
+6054 move E2 60 18
+6106 stop E2
+6166 wherewalk E2
+6176 move E2 60 45
+6229 stop E2
+6289 wherewalk E2
+6299 move E2 60 18
+6352 stop E2
+6412 wherewalk E2
+6422 move E2 60 45
+6476 stop E2
+6536 wherewalk E2
+6546 move E2 60 18
+6600 stop E2
+6660 wherewalk E2
+6680 quit
