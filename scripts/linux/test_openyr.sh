@@ -165,6 +165,21 @@ if command -v script >/dev/null; then
 	check_has "the second copy is chosen" "SD card" "$(started arg)"
 fi
 
+# An old numbered Proton comes after everything newer, and says that it is old.
+new_home
+make_game "$steam/steamapps/common/RA2"
+make_runner "$steam/steamapps/common/Proton 7.0/proton"
+make_runner "$steam/steamapps/common/Proton 8.0/proton"
+run
+check "an old Proton starts when there is no other" "$steam/steamapps/common/Proton 8.0/proton" "$(started runner)"
+check_has "with a warning" "this is Proton 8.0" "$text"
+make_runner "$steam/compatibilitytools.d/GE-Proton9-20/proton"
+run
+check "an added Proton comes before it" "$steam/compatibilitytools.d/GE-Proton9-20/proton" "$(started runner)"
+make_runner "$steam/steamapps/common/Proton - Experimental/proton"
+run
+check "and Experimental before that" "$steam/steamapps/common/Proton - Experimental/proton" "$(started runner)"
+
 # Flatpak Steam with the old library file, Windows line ends and only an added Proton; then an unpack in the game folder.
 new_home
 steam="$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam"

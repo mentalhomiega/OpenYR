@@ -53,7 +53,7 @@ finds none, name the folder yourself:
 ./openyr.sh --game "/path/to/Red Alert 2"
 ```
 
-It uses the first of these it finds: the newest numbered Proton in Steam, another Proton in Steam, `umu-run`, Wine. The
+It uses the first of these it finds: the newest numbered Proton in Steam from 9.0 on, another Proton in Steam, an older numbered Proton (with a warning), `umu-run`, Wine. The
 first start takes longer, because Proton or Wine makes its Windows folders. `openyr.sh` downloads nothing. `umu-run` may
 download its own files the first time.
 

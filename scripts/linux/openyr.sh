@@ -121,7 +121,8 @@ proton_number() {
 	done
 }
 
-# The newest numbered Proton, else Proton Experimental, else one the player added to compatibilitytools.d.
+# The newest numbered Proton from 9.0 on, else Proton Experimental, else one the player added to compatibilitytools.d,
+# else an older numbered Proton.
 find_proton() {
 	proton=
 	best=0
@@ -152,7 +153,7 @@ EOF
 	done <<EOF
 $steam_roots
 EOF
-	[ -n "$proton" ] || proton=${experimental:-$added}
+	[ "$best" -ge 9000 ] || proton=${experimental:-${added:-$proton}}
 }
 
 find_wine() {
@@ -289,6 +290,10 @@ case "$with" in
 	proton)
 		[ -n "$proton" ] || fail "no Proton was found in Steam." "Install Proton 9.0 or later under Library > Tools."
 		command -v python3 >/dev/null || fail "python3 is missing. Proton needs it."
+		version=$(proton_number "$proton")
+		if [ -n "$version" ] && [ "$version" -lt 9000 ]; then
+			say "OpenYR: this is ${proton##*/}. We test with Proton 9.0; an older one may not work." >&2
+		fi
 		runner=$proton ;;
 	umu)
 		[ -n "$umu" ] || fail "umu-run was not found."
