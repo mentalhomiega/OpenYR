@@ -154,6 +154,14 @@ struct AudioMixerClass::StateClass {
 	AudioLevelClass Pause;
 	bool PauseObserved = false;
 	bool Frozen = false;
+
+	bool Movie_Is_Playing(void) const
+	{
+		return(std::any_of(std::begin(Voices), std::end(Voices), [](VoiceClass const & voice) {
+			AudioVoiceState const state = voice.State.load(std::memory_order_relaxed);
+			return(voice.Group == AUDIO_GROUP_MOVIE && (state == AudioVoiceState::PLAYING || state == AudioVoiceState::STOPPING));
+		}));
+	}
 	LimiterClass Limiter;
 	bool LimiterObserved = false;
 	SpscRingClass<AudioCommand, AUDIO_COMMAND_QUEUE_SIZE> Commands;
@@ -381,12 +389,13 @@ void AudioMixerClass::Render(float * output, unsigned frames)
 		float * block = output + (size_t)done * AUDIO_MIX_CHANNELS;
 		std::memset(block, 0, (size_t)count * AUDIO_MIX_CHANNELS * sizeof(float));
 
-		float master = s.Master.Advance(count, s.Rate) * s.Pause.Advance(count, s.Rate);
+		float const movie_master = s.Master.Advance(count, s.Rate);
+		float const master = movie_master * s.Pause.Advance(count, s.Rate);
 		if (s.PauseObserved && s.Pause.Is_Settled()) {
 			s.Frozen = true;
 		}
 
-		if (!s.Frozen) {
+		if (!s.Frozen || s.Movie_Is_Playing()) {
 			float grouplevels[AUDIO_GROUP_COUNT];
 			for (int g = 0; g < AUDIO_GROUP_COUNT; g++) {
 				grouplevels[g] = s.Groups[g].Gain.Advance(count, s.Rate) * s.Groups[g].Duck.Advance(count, s.Rate);
@@ -394,8 +403,9 @@ void AudioMixerClass::Render(float * output, unsigned frames)
 			unsigned voices = 0;
 			for (VoiceClass & voice : s.Voices) {
 				AudioVoiceState state = voice.State.load(std::memory_order_relaxed);
-				if (state == AudioVoiceState::PLAYING || state == AudioVoiceState::STOPPING) {
-					s.Render_Voice(voice, block, count, grouplevels[voice.Group], master);
+				bool const movie = voice.Group == AUDIO_GROUP_MOVIE;
+				if ((state == AudioVoiceState::PLAYING || state == AudioVoiceState::STOPPING) && (movie || !s.Frozen)) {
+					s.Render_Voice(voice, block, count, grouplevels[voice.Group], movie ? movie_master : master);
 					voices++;
 				}
 			}

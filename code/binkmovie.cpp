@@ -476,7 +476,7 @@ bool BinkIngameMovieClass::Open(char const * name)
 bool BinkIngameMovieClass::Advance(bool & finished)
 {
 	finished = State == nullptr;
-	if (finished || State->Paused) {
+	if (finished || State->Paused || !GameInFocus) {
 		return(false);
 	}
 

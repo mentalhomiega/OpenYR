@@ -103,7 +103,9 @@ class AudioMixerClass
 		AudioDropLogClass & Drop_Log(void) { return(Drops); }
 
 		// Any thread. Ramps everything to silence over a few milliseconds and then
-		// stops advancing voices, so positions are kept for the resume.
+		// stops advancing voices, so positions are kept for the resume. The movie group
+		// plays on: a movie pauses its own sound when it pauses, and its picture keeps
+		// time with that sound.
 		void Set_Pause_All(bool paused);
 
 		// Any thread. On, the master bus runs a look-ahead peak limiter before the soft clip, and the output is

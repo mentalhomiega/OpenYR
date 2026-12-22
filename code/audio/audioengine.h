@@ -99,7 +99,7 @@ class AudioEngineClass
 		void Set_Speech_Duck(bool on);
 		void Duck_Under(AudioHandle handle);
 
-		// Pauses the whole mix in place and resumes it; safe from any thread.
+		// Pauses the mix in place, all but the movie group, and resumes it.
 		void Focus_Loss(void);
 		void Focus_Restore(void);
 

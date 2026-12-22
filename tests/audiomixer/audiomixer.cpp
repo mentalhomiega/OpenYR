@@ -514,6 +514,45 @@ void Test_Pause_Ramp_And_Stops(void)
 }
 
 
+// The pause of the whole mix, for a window out of focus, leaves the movie group playing.
+void Test_Pause_All(void)
+{
+	RigClass rig;
+	std::unique_ptr<AudioSampleClass> effect = Make_Sine(RATE, RATE, 440.0f, 0.5f);
+	std::unique_ptr<AudioSampleClass> movie = Make_Sine(RATE, RATE, 440.0f, 0.5f);
+	AudioSequenceClass effect_sequence = Single(effect.get(), -1);
+	AudioSequenceClass movie_sequence = Single(movie.get(), -1);
+
+	Check(rig.Start(0, Play(0, 1, &effect_sequence)), "play an effect for the whole pause");
+	rig.Mixer.Set_Pause_All(true);
+	rig.Run(RATE / 10);
+	size_t mark = rig.Output.size() / 2;
+	rig.Run(RATE / 10);
+	Check(rig.Silent(mark, mark + RATE / 10), "the whole pause silences an effect");
+
+	AudioCommand play = Play(1, 1, &movie_sequence);
+	play.Group = AUDIO_GROUP_MOVIE;
+	Check(rig.Start(1, play), "a movie starts during the whole pause");
+	rig.Run(RATE / 10);
+	mark = rig.Output.size() / 2;
+	rig.Run(RATE / 10);
+	Check(rig.Rms(mark, mark + RATE / 10, 0) > 0.3f, "a movie is heard during the whole pause");
+
+	rig.Mixer.Push(Simple(AudioCommandType::STOP, 1, 1, 0.01f));
+	rig.Run(RATE / 10);
+	Check(rig.Mixer.Voice_State(1) == AudioVoiceState::DONE, "the movie's sound stops during the whole pause");
+	mark = rig.Output.size() / 2;
+	rig.Run(480);
+	Check(rig.Silent(mark, mark + 480), "the effect stays silent beside it");
+
+	rig.Mixer.Set_Pause_All(false);
+	rig.Run(RATE / 10);
+	mark = rig.Output.size() / 2;
+	rig.Run(RATE / 10);
+	Check(rig.Rms(mark, mark + RATE / 10, 0) > 0.3f, "the effect goes on after the pause");
+}
+
+
 void Test_End_While_Paused(void)
 {
 	RigClass rig;
@@ -725,6 +764,7 @@ int main(void)
 	Test_Sequence();
 	Test_Stop_Pause_Generation();
 	Test_Pause_Ramp_And_Stops();
+	Test_Pause_All();
 	Test_End_While_Paused();
 	Test_Late_Commands();
 	Test_Ring_And_Token();
