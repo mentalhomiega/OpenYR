@@ -1560,7 +1560,11 @@ static bool Merge_Over_Installed(std::wstring const & installed, std::wstring co
 			std::error_code linked;
 			fs::create_hard_link(it->path(), target, linked);
 			if (linked) {
-				fs::copy_file(it->path(), target, made);
+				// Not fs::copy_file: it needs CopyFile2, which Wine 9.0 lacks and ends the game over.
+				setup::FileFailureType failure;
+				if (!setup::Copy_File(it->path().wstring(), target.wstring(), setup::FileRetryMs, failure)) {
+					made.assign(static_cast<int>(failure.Error), std::system_category());
+				}
 			}
 		}
 		if (made) {
