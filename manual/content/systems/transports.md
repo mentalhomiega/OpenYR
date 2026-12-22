@@ -85,9 +85,11 @@ A vehicle transport first turns its rear toward an open neighboring cell, usuall
 
 An open cell is one that infantry could walk into, with room for another soldier and no structure, vehicle, other fixed obstacle or enemy in it.
 
-A vehicle transport standing on water it cannot unload onto first drives to a nearby land cell. Passengers then leave one at a time, or all in one frame with [`NoQueueUpToUnload=yes`](/keys/noqueueuptounload/). Each passenger tries the eight neighboring cells in turn, starting behind the transport, and takes the first cell it could drive or walk into. Cells under a bridge are skipped. Infantry take one of the spots that let several soldiers share a cell; a vehicle is placed at the center of its cell.
+A vehicle transport standing on water it cannot unload onto first drives to a nearby land cell. Passengers then leave one at a time, or all in one frame with [`NoQueueUpToUnload=yes`](/keys/noqueueuptounload/). Each passenger tries the eight sides of the transport in turn, starting behind it, and takes the first side where it could drive or walk into both the neighboring cell and the cell beyond that one. It gets out on the neighboring cell and then moves on to the one beyond. If no side has two such cells, the passenger takes the first side where only the neighboring cell is open, leaving out the side behind the transport, and stays there. A side whose neighboring cell is under a bridge is skipped.
 
-Each passenger that gets out moves into its cell. If the transport is on a team, the passenger joins that team.
+Infantry take one of the spots that let several soldiers share a cell. A vehicle is placed at the center of the neighboring cell, or of the nearest clear cell inside the playable area when the neighboring cell lies outside it or is not clear.
+
+If the transport is on a team, a passenger that gets out joins that team.
 
 If a passenger finds no cell, it goes back aboard, and the transport tries again each time its unload mission runs, until everyone is out or it gets another order.
 

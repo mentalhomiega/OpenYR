@@ -101,6 +101,7 @@ class UnitClass : public FootClass
 		int SimpleDeployFrame;
 		int Simple_Deploy_AI(void);
 		Cell Nearby_Landing_Cell(void) const;
+		bool Is_Amphibious_Unload(void) const;
 		SpeedType Unload_Speed(void) const;
 		bool Convert_To(UnitTypeClass const * type);
 

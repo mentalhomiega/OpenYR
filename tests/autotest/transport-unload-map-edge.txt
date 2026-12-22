@@ -1,0 +1,24 @@
+; A Soviet Amphibious Transport (SAPC) carrying a Rhino unloads on the last row of cells inside the playable area of XMP29U2.MAP
+; (35,36), facing south, so the cell behind it lies outside. An Allied one (LCRF) unloads three GIs inland.
+; gamemd's UnitClass::Mission_Unload (0x73D630) puts a vehicle on the nearest clear cell that MapClass::NearByLocation (0x73DADD) finds,
+; which is always inside the playable area. A passenger walks on to the second cell on its side of the transport (0x73DBED).
+; Before the fix the Rhino stood on 35,35 outside the area for good. In Mental Omega's Unthinkable such tanks then blocked every later transport.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent122 -Map XMP29U2.MAP -Script src-agent122/tests/autotest/transport-unload-map-edge.txt -Seconds 90 -Filter "AUTOTEST (embark|unload)|AUTOTEST   usable|Exception"
+; Expected: every "usable HTNK" line says inlocal 1, and at frame 400 the three E1 stand two cells away from the LCRF at 45,45.
+30 reveal
+40 own SAPC 35 36
+41 own LCRF 45 45
+50 face 128 35 36
+51 face 128 45 45
+60 embark SAPC HTNK
+61 embark LCRF E1
+62 embark LCRF E1
+63 embark LCRF E1
+70 unload 35 36
+71 unload 45 45
+100 where HTNK
+200 where HTNK
+200 where SAPC
+400 where HTNK
+401 where E1
+420 quit

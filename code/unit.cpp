@@ -4035,35 +4035,52 @@ bool UnitClass::Unload_Next_Passenger(bool play_sound)
 	}
 
 	if (passenger != NULL) {
-		/// The 8 grid wrap is deferred until each facing is tested.
-		FacingType toface = (FacingType)(DirType((DirType(DIR_S)-DirType(DIR_STEP_256)).As_Int()) + PrimaryFacing.Current()).Round_To_8();
-		FacingType nextface = toface;
+		auto const open_to_passenger = [this, passenger](Cell const & cell, FacingType face) {
+			return(passenger->Can_Enter_Cell(&Map[cell], face, Get_Cell_Height()) == MOVE_OK);
+		};
+
+		// As in gamemd's UnitClass::Mission_Unload (0x73D8CB), a passenger gets out on a side where two cells in a row are
+		// open to it and walks on to the second. When no side has two, a second pass takes one with a single open cell,
+		// but does not look behind the transport again.
+		FacingType const toface = (FacingType)(DirType((DirType(DIR_S)-DirType(DIR_STEP_256)).As_Int()) + PrimaryFacing.Current()).Round_To_8();
 		bool placed = false;
+		bool want_two = true;
 		Cell newcell;
 
-		for (FacingType face = FACING_N; face < FACING_COUNT; face++, nextface++) {
-			FacingType newface = Facing_Add(nextface, FACING_0);
+		for (int index = 0; index < FACING_COUNT; index++) {
+			FacingType const newface = Facing_Add(toface, FacingType(index));
 			newcell = Adjacent_Cell(PositionCell, newface);
+			Cell const farcell = Adjacent_Cell(newcell, newface);
 
-			if (passenger->Can_Enter_Cell(&Map[newcell], newface, Get_Cell_Height()) == MOVE_OK) {
-				if (Map[newcell].IsUnderBridge == false) {
-					Coord coord = newcell.As_Coord();
-
-					// Sub-cell spots are for infantry. A vehicle left on one
-					// draws wrong and cannot dock a repair bay.
-					if (passenger->RTTI == RTTI_INFANTRY) {
-						coord = Map.Closest_Free_Spot(coord);
-					}
-
-					{
-						ScenarioInitScope const scope;
-						placed = passenger->Unlimbo(coord, DirType(newface).As_Dir256());
-					}
-					break;
+			if (!open_to_passenger(newcell, newface) || (want_two && !open_to_passenger(farcell, newface))) {
+				if (want_two && index == FACING_COUNT - 1) {
+					want_two = false;
+					index = 0;
 				}
+				continue;
 			}
-		}
+			if (Map[newcell].IsUnderBridge) {
+				continue;
+			}
 
+			// Infantry stand on a free spot of the cell. A vehicle takes the nearest clear cell of the playable area,
+			// so a transport that unloads at the edge of the map leaves none outside it (0x73DADD).
+			Coord coord;
+			if (passenger->RTTI == RTTI_INFANTRY) {
+				coord = Map.Closest_Free_Spot(newcell.As_Coord());
+			} else {
+				newcell = Map.Nearby_Location(newcell, passenger->TClass->Speed, -1, Is_Amphibious_Unload() ? passenger->TClass->MZone : MZONE_NORMAL);
+				coord = newcell.As_Coord();
+			}
+			if (newcell != CELL_NONE) {
+				ScenarioInitScope const scope;
+				placed = passenger->Unlimbo(coord, DirType(newface).As_Dir256());
+			}
+			if (want_two) {
+				newcell = farcell;
+			}
+			break;
+		}
 
 		if (placed) {
 			// gamemd's UnitClass::Mission_Unload (0x73DC67) plays this only once the passenger is placed.
@@ -8256,13 +8273,20 @@ int UnitClass::Simple_Deploy_AI(void)
 }
 
 
+// Whether passengers may leave onto water: the type's AmphibiousUnload, or the general one when the type does not set it.
+bool UnitClass::Is_Amphibious_Unload(void) const
+{
+	return(Class->AmphibiousUnload != -1 ? Class->AmphibiousUnload != 0 : Rule->IsAmphibiousUnload);
+}
+
+
 /// <summary>
 /// The speed type that decides which cells passengers can leave onto: foot, or the first passenger's own when this is an
 /// AmphibiousUnload transport.
 /// </summary>
 SpeedType UnitClass::Unload_Speed(void) const
 {
-	if ((Class->AmphibiousUnload != -1 ? Class->AmphibiousUnload != 0 : Rule->IsAmphibiousUnload) && Cargo.Attached_Object() != NULL && Cargo.Attached_Object()->Is_Foot()) {
+	if (Is_Amphibious_Unload() && Cargo.Attached_Object() != NULL && Cargo.Attached_Object()->Is_Foot()) {
 		return(((FootClass const *)Cargo.Attached_Object())->TClass->Speed);
 	}
 	return(SPEED_FOOT);
