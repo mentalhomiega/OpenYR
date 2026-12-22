@@ -2440,6 +2440,9 @@ bool UnitClass::Try_To_Deploy(void)
 					building->Veterancy = Veterancy;
 					building->Shield.Take_Over(building, Shield, false);
 					building->AttachedEffects.Phobos.Take_Over(building, this);
+					if (Are_Ares_Rules()) {
+						building->Take_Over_Bomb(*this);
+					}
 					building->LimpetType = LimpetType;
 					building->LimpetSpeedFactor = LimpetSpeedFactor;
 

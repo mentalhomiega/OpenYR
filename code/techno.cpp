@@ -10659,6 +10659,25 @@ void TechnoClass::Detonate_Bomb(void)
 }
 
 
+/// <summary>
+/// Moves the bomb on the other object, if any, to this one, with its planter and the time it has left. For a vehicle that
+/// deploys and a structure that packs up (Ares).
+/// </summary>
+void TechnoClass::Take_Over_Bomb(TechnoClass & from)
+{
+	if (from.BombDetonateFrame == -1) {
+		return;
+	}
+	Set_Ref(this, BombOwner, from.BombOwner);
+	BombHouse = from.BombHouse;
+	BombPlantFrame = from.BombPlantFrame;
+	BombWeapon = from.BombWeapon;
+	BombDetonateFrame = from.BombDetonateFrame;
+	IsDeathBomb = from.IsDeathBomb;
+	from.Disarm_Bomb();
+}
+
+
 void TechnoClass::Disarm_Bomb(void)
 {
 	Set_Ref(this, BombOwner, NULL);

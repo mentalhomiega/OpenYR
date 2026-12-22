@@ -1,0 +1,18 @@
+; Selling a structure or deploying a vehicle does not get rid of a bomb (Ares ivanbombsdisappearing). IvanBomber plants a bomb on
+; the player's power plant (NAPOWR), Soviet MCV (SMCV), which are sold and deployed.
+; Expected: the bomb on NAPOWR goes off at the frame of the sale (110) with damage 420; "bomb on NACNST goes off" 450 frames after it
+; was planted on the SMCV at frame 200. Before the change there was no "goes off" line at all.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/mo-bomb-sale-deploy.txt -Mods MentalOmega  -Uncapped -Seconds 90 -Filter "AUTOTEST +(bomb|where|sell|plantbomb)|Exception"
+30 command CenterBase
+35 reveal
+40 own NAPOWR 50 50
+41 own E2 40 40
+100 plantbomb NAPOWR:IvanBomber
+110 sell 50 50
+190 own SMCV 60 50
+200 plantbomb SMCV:IvanBomber
+205 select SMCV
+210 command DeployObject
+400 where NACNST
+660 quit

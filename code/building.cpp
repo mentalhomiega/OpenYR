@@ -4741,8 +4741,7 @@ void BuildingClass::Sell_Back(int control)
 		**	appropriate action.
 		*/
 		if (decon) {
-			// A bomb planted by a weapon with IvanBomb.DetonateOnSell=yes goes off when the sale starts.
-			if (BombDetonateFrame != -1 && BombWeapon != NULL && BombWeapon->IvanDetonateOnSell == 1) {
+			if (Bomb_Goes_Off_On_Sale()) {
 				Detonate_Bomb();
 				if (!IsActive) {
 					return;
@@ -4790,7 +4789,7 @@ void BuildingClass::Assign_Planning_Path(void)
 		return;
 	}
 
-	if (BombDetonateFrame != -1 && BombWeapon != NULL && BombWeapon->IvanDetonateOnSell == 1) {
+	if (Bomb_Goes_Off_On_Sale()) {
 		Detonate_Bomb();
 		if (!IsActive) {
 			return;
@@ -5373,8 +5372,8 @@ bool BuildingClass::Change_Owner(HouseClass * newowner, bool announce, bool capt
 		return(false);
 	}
 
-	// A structure that changes hands loses an Ivan bomb, unless soldiers can garrison it (BuildingClass::SetOwningHouse, 0x448260).
-	if (BombDetonateFrame != -1 && !Class->IsCanBeOccupied) {
+	// A structure that changes hands loses an Ivan bomb, unless soldiers can garrison it (BuildingClass::SetOwningHouse, 0x448260). Ares keeps the bomb.
+	if (BombDetonateFrame != -1 && !Class->IsCanBeOccupied && !Are_Ares_Rules()) {
 		Disarm_Bomb();
 	}
 
@@ -6056,6 +6055,34 @@ int BuildingClass::Do_MISSION_CONSTRUCTION(void)
 
 
 /// <summary>
+/// Whether a sale of this structure turns it back into its vehicle (BuildingClass::Mission_Selling, 0x449C30).
+/// </summary>
+bool BuildingClass::Packs_Up_On_Sale(void) const
+{
+	return(Class->UndeploysInto != NULL &&
+		(!Class->IsConstructionYard ||
+		(Session.Type != GAME_NORMAL && ArchiveTarget != NULL && House->Is_Human_Player() && Session.Options.MCVRedeploy && MindControlledBy == NULL)));
+}
+
+
+/// <summary>
+/// Whether the bomb on this structure goes off as its sale starts: IvanBomb.DetonateOnSell of the weapon that planted it,
+/// which is no when unset and yes in Ares rules. In those rules the bomb on a structure that packs up moves to the vehicle.
+/// </summary>
+bool BuildingClass::Bomb_Goes_Off_On_Sale(void) const
+{
+	if (BombDetonateFrame == -1 || BombWeapon == NULL) {
+		return(false);
+	}
+	bool const ares = Are_Ares_Rules();
+	if (ares && Packs_Up_On_Sale()) {
+		return(false);
+	}
+	return(BombWeapon->IvanDetonateOnSell == -1 ? ares : BombWeapon->IvanDetonateOnSell == 1);
+}
+
+
+/// <summary>
 /// Can this building be undeployed back into a vehicle?
 /// A building only undeploys if its type names something to undeploy into. Mobile
 /// deployers and types that always allow it agree immediately, otherwise the game
@@ -6162,9 +6189,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 	bool selected = IsSelected;
 
 	// Whether this sale turns the structure back into its vehicle (BuildingClass::Mission_Selling, 0x449C30).
-	bool const undeploys = Class->UndeploysInto != NULL &&
-		(!Class->IsConstructionYard ||
-		(Session.Type != GAME_NORMAL && ArchiveTarget != NULL && House->Is_Human_Player() && Session.Options.MCVRedeploy && MindControlledBy == NULL));
+	bool const undeploys = Packs_Up_On_Sale();
 
 	enum {
 		INITIAL,
@@ -6421,6 +6446,9 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 							unit->Veterancy.Experience = Veterancy.Experience;
 							unit->Shield.Take_Over(unit, Shield, false);
 							unit->AttachedEffects.Phobos.Take_Over(unit, this);
+							if (Are_Ares_Rules()) {
+								unit->Take_Over_Bomb(*this);
+							}
 							unit->LimpetType = LimpetType;
 							unit->LimpetSpeedFactor = LimpetSpeedFactor;
 

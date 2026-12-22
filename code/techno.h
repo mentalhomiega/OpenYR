@@ -900,6 +900,7 @@ class TechnoClass :	public RadioClass,
 		void Kill_Passenger(FootClass * foot, TechnoClass * source);
 		void Detonate_Bomb(void);
 		void Disarm_Bomb(void);
+		void Take_Over_Bomb(TechnoClass & from);
 		void Gattling_Rate_Up(int frames);
 		void Gattling_Rate_Down(int frames);
 		int const * Gattling_Stages(void) const;
