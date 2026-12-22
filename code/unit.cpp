@@ -4081,6 +4081,9 @@ bool UnitClass::Unload_Next_Passenger(bool play_sound)
 			**	it and then bail out of this deploy process.
 			*/
 			Cargo.Attach(passenger);
+			if (Class->IsGunner && Cargo.How_Many() == 1) {
+				Receive_Gunner(passenger);
+			}
 			passenger->Hidden();
 			return(false);
 		}
@@ -4138,6 +4141,7 @@ int UnitClass::Unload_Passengers(void)
 			break;
 
 		case UNLOADING:
+			// A passenger with no free cell stays aboard and tries again the next time (UnitClass::Mission_Unload, 0x73D630).
 			if (Cargo.How_Many()) {
 				int const no_queue = Class->NoQueueUpToUnload != -1 ? Class->NoQueueUpToUnload : (int)Rule->IsNoQueueUpToUnload;
 				if (no_queue) {
@@ -4149,9 +4153,11 @@ int UnitClass::Unload_Passengers(void)
 					if (any) {
 						Play_Transport_Sound(false);
 					}
-					Status = CLOSING_DOOR;
-				} else if (!Unload_Next_Passenger()) {
-					Status = CLOSING_DOOR;
+					if (Cargo.How_Many() == 0) {
+						Status = CLOSING_DOOR;
+					}
+				} else {
+					Unload_Next_Passenger();
 				}
 			} else {
 				Status = CLOSING_DOOR;

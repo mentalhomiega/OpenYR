@@ -89,7 +89,7 @@ A vehicle transport standing on water it cannot unload onto first drives to a ne
 
 Each passenger that gets out moves into its cell. If the transport is on a team, the passenger joins that team.
 
-If a passenger finds no cell, it goes back aboard and the transport stops unloading. Everyone still aboard stays there.
+If a passenger finds no cell, it goes back aboard, and the transport tries again each time its unload mission runs, until everyone is out or it gets another order.
 
 ## Firing from an open-topped transport
 

@@ -1,0 +1,27 @@
+; A transport with no free cell beside it keeps its passengers and tries again until there is room (UnitClass::Mission_Unload, 0x73D630,
+; state 3). Tanks stand on all cells around a Flak Track (HTK) but one. It holds five Conscripts (E2), and only three fit on the free cell.
+; Expected: two E2 are still aboard (limbo 1) at frame 301. The three outside walk away at frame 310, and at frame 601 none is aboard.
+; Before the fix the Flak Track went back to guarding, and the two stayed aboard.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/transport-unload-waits.txt -Map XMP29U2.MAP -Seconds 90 -Filter "AUTOTEST   where|AUTOTEST (embark|unload)|Exception"
+10 command CenterBase
+20 reveal
+40 own HTK 62 20
+42 own MTNK 61 19
+43 own MTNK 62 19
+44 own MTNK 63 19
+45 own MTNK 61 20
+46 own MTNK 63 20
+47 own MTNK 61 21
+48 own MTNK 63 21
+60 embark HTK E2
+61 embark HTK E2
+62 embark HTK E2
+63 embark HTK E2
+64 embark HTK E2
+80 unload 62 20
+300 where HTK
+301 where E2
+310 move E2 62 28
+600 where HTK
+601 where E2
+610 quit
