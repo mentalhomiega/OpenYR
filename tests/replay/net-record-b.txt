@@ -1,0 +1,14 @@
+; Side B of the match net-record-a.txt describes.
+0 recordreplay net-b.rep
+40 select SMCV
+60 command DeployObject
+300 produce NAPOWR
+600 place NAPOWR
+700 place NAPOWR
+800 place NAPOWR
+1050 produce NAHAND
+1350 place NAHAND
+1450 place NAHAND
+1550 place NAHAND
+1700 produce E2
+2000 place E2

@@ -1,0 +1,10 @@
+; Side B of a recorded network match whose two games differ from frame 600 on: this side alone is given two tanks. Side A runs
+; net-record-a.txt. Both sides report the match out of sync and still leave a recording. Side A's file plays back with
+; "REPLAY result: MATCH", and side B's with a mismatch at the first state hash after frame 600, so side B's game is the one that
+; went another way. scripts/replay_compare.py names the same frame from the two files alone.
+; Run: scripts/run_netsync.ps1 -Build agent130 -ScriptA src-agent130/tests/replay/net-record-a.txt -ScriptB src-agent130/tests/replay/net-diverge-b.txt -AI 2 -Seconds 60
+0 recordreplay net-b.rep
+40 select SMCV
+60 command DeployObject
+600 grantunit HTNK 52 90
+600 grantunit HTNK 54 90

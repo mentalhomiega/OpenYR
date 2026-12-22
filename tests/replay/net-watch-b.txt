@@ -1,0 +1,3 @@
+; Side B of a recorded network match in which side B only watches, with side A running net-record-a.txt. The launch files need a
+; section [IsSpectator] with Multi2=Yes. Both files must play back with "REPLAY result: MATCH", and side B's lists it as a spectator.
+0 recordreplay net-b.rep

@@ -1,0 +1,13 @@
+; Side B of a recorded network match in which side B leaves at frame 900 through the in-game menu, with side A running
+; net-record-a.txt. A computer takes over or destroys the house of the player who left, as AutoSurrender says, in the match and
+; in the playback of side A's file. Side B's file ends with the frame it left on.
+; Run: scripts/run_netsync.ps1 -Build agent130 -ScriptA src-agent130/tests/replay/net-record-a.txt -ScriptB src-agent130/tests/replay/net-leave-b.txt -AI 2 -SettingsLines "AutoSurrender=no" -InterfaceStyle Modern -Width 1280 -Height 720 -Seconds 90
+ui waitfor resume 120
+ui wait 1000
+ui click abort
+ui wait 1500
+ui click abort
+0 recordreplay net-b.rep
+40 select SMCV
+60 command DeployObject
+900 hudclick options

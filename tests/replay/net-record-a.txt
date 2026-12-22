@@ -1,0 +1,24 @@
+; Side A of a recorded network match for scripts/run_netsync.ps1, with side B running net-record-b.txt. Each side writes its own
+; recording into the Replays folder of its user directory, and each file must play back on one machine without a network, with
+; net-playback-a.txt and net-playback-b.txt. The players build, set and write on a beacon, ask for an alliance and change the game speed.
+; Run: scripts/run_netsync.ps1 -Build agent130 -ScriptA src-agent130/tests/replay/net-record-a.txt -ScriptB src-agent130/tests/replay/net-record-b.txt -AI 2 -Seconds 90
+0 recordreplay net-a.rep
+1 hash 300
+40 select AMCV
+60 command DeployObject
+300 produce GAPOWR
+400 beacon place 52 90
+450 beacon select 52 90
+460 beacontext Hold the north ridge
+600 place GAPOWR
+700 place GAPOWR
+800 place GAPOWR
+900 speedorder 2
+1050 produce GAPILE
+1350 place GAPILE
+1450 place GAPILE
+1550 place GAPILE
+1700 produce E1
+2000 place E1
+2350 select E1
+2360 order E1 55 95
