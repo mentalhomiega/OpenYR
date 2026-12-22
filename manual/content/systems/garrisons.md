@@ -46,7 +46,7 @@ A structure can take a soldier with `Occupier=yes` when all of these hold. A sol
 - the soldier's type sets `Occupier=yes`;
 - the soldier is not under [mind control](/systems/mind-control/#going-into-transports-and-structures);
 - fewer than `MaxNumberOccupants` soldiers are inside;
-- the structure is above the [`ConditionRed`](/keys/conditionred/) health ratio;
+- the structure is above the [`ConditionRed`](/keys/conditionred/) health ratio, or, in Ares rules, which declare [armor types](/systems/armor-types/), its `TechLevel` is not `-1`;
 - the structure is not being built up, sold or warped out;
 - the structure belongs to the soldier's house, or to a house whose country sets [`MultiplayPassive=yes`](/keys/multiplaypassive/).
 

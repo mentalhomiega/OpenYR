@@ -10504,7 +10504,9 @@ bool BuildingClass::Can_Be_Occupied_By(InfantryClass const * infantry) const
 	if (infantry->Is_Mind_Controlled()) {
 		return(false);
 	}
-	return(Occupants.Count() < Class->MaxNumberOccupants && HealthRatio > Rule->ConditionRed);
+	// Red health only closes a structure that also puts its occupants out then (Garrison_AI) in Ares rules.
+	bool const holds_when_red = Are_Ares_Rules() && Class->Level != -1;
+	return(Occupants.Count() < Class->MaxNumberOccupants && (holds_when_red || HealthRatio > Rule->ConditionRed));
 }
 
 
