@@ -82,6 +82,7 @@ class MouseClass: public ScrollClass
 		*/
 		static MouseType Find_Cursor(char const * name);
 		static void Read_Cursors(CCINIClass const & ini);
+		static void Forget_Cursors(void) {CustomNames.clear(); CustomControl.clear();}
 
 		// The InfantryHeal cursor of [MouseCursors], or the Ares default (frame 355, centred) when no rules file defines it.
 		static MouseType Infantry_Heal_Cursor(void);

@@ -692,6 +692,10 @@ static bool Get_All(SaveStreamClass & stream, SaveVersionInfo const & info)
 	Find_Saved_Campaign(info);
 	Use_Campaign_Files_Of(Scen->Campaign);
 	Restore_Armor_Types(info);
+	// Types name their cursors, and otherwise only the start of a scenario reads what the names stand for.
+	if (RuleINI != NULL) {
+		MouseClass::Read_Cursors(*RuleINI);
+	}
 
 	// Building the objects for the load draws from the generator and takes identifiers from
 	// the scenario's counter, so both are put back as the save holds them once every object is

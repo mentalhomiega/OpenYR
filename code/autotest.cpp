@@ -9708,10 +9708,12 @@ static void Rockerlink_Step(StepType const & step)
 }
 
 
-// forgetarmors: drops the armor types the rules declare, as in a game that has just been started, and logs how many are left.
+// forgetarmors: drops the armor types and cursors the rules declare, as in a game that has just been started, and logs how many
+// armor types are left.
 static void Forgetarmors_Step(StepType const &)
 {
 	Clear_Armor_Types();
+	MouseClass::Forget_Cursors();
 	DebugString("AUTOTEST   forgetarmors: %d armor types, Ares rules %d\n", Armor_Type_Count(), Are_Ares_Rules() ? 1 : 0);
 }
 

@@ -1,0 +1,11 @@
+; The cursors of [MouseCursors] are there after a save is loaded in a game that has just been started. The Guardian GI over itself
+; shows the mod's deploy cursor, a number above the stock cursors, before the save and after the load.
+; Run: scripts/run_autotest.ps1 -Build agent104 -Script src-agent104/tests/autotest/load-keeps-cursors.txt -Mods src-agent104/tests/autotest/type-cursors-rules -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST   cursor|LOADING GAME .*Complete|Exception"
+35 reveal
+40 own GGI 66 24
+100 cursor GGI 66 24
+110 command QuickSave
+130 forgetarmors
+130 command QuickLoad
+150 cursor GGI 66 24
+152 quit
