@@ -8,7 +8,7 @@ when_omitted:
   value: "none"
 ---
 
-A sound from the sound list, played at the target cell with [`SW.Sound=`](/keys/sw.sound/).
+A sound from the sound list, played at the target cell when the effect starts, after any [`SW.Deferment=`](/keys/sw.deferment/). [`SW.Sound=`](/keys/sw.sound/) plays when the weapon is fired.
 
 ```ini title="rulesmd.ini"
 [MySpecial] ; example SuperWeaponType

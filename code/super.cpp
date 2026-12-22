@@ -1533,10 +1533,14 @@ void SuperClass::Finish_Placement(bool player)
 /// <param name="cell">The cell that was designated as the target.</param>
 /// <param name="player">Is this for a player owned super weapon? If so, then the
 /// targeting cursor gets cleared.</param>
-void SuperClass::Place(Cell const & cell, bool player)
+void SuperClass::Place(Cell const & cell, bool player, bool deferred)
 {
 	if (IsReady && Class->Type != SUPER_CHRONOSPHERE && !Class->UseChargeDrain) {
-		Play_Target_Effects(cell);
+		// A deferred shot played these when it was fired.
+		if (!deferred) {
+			Play_Target_Effects(cell);
+		}
+		Play_Activation_Sound(cell);
 		Show_Message(Class->Keys.MessageActivate);
 	}
 

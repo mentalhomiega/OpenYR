@@ -1,0 +1,21 @@
+; SW.Animation, SW.Sound and SW.CreateRadarEvent of a super weapon with a SW.Deferment show when it is fired, and SW.ActivationSound
+; and the effect come SW.Deferment frames later (Ares). SW.ActivationSound replaces the stock sound of the Psychic Dominator type.
+; Cryoshot has a deferment of 45, the Great Tempest of 230.
+; Expected: `super effects CryoshotSpecial` on the frame of its SUPER line, and the Conscript is hurt or frozen 45 frames later;
+; `super effects GreatTempestSpecial` on the frame of its SUPER line and `super activation sound GreatTempestSpecial ... own` 230
+; frames later. Before the change the effects line came with the effect.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-super-start-effects.txt -Mods MentalOmega -Uncapped -Seconds 120 -Filter "super (effects|activation)|animdamage|AUTOTEST   (liveanims|liveanim|where)|SUPER|AUTOTEST frame|Exception"
+30 command CenterBase
+35 reveal
+40 credits 20000
+45 enemy E2 56 44
+60 supercameo CryoshotSpecial
+61 fire CryoshotSpecial 56 44
+70 liveanims CRYOSW1
+70 effects E2
+105 effects E2
+108 effects E2
+120 supercameo GreatTempestSpecial
+121 fire GreatTempestSpecial 70 60
+360 quit

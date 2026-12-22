@@ -20,6 +20,7 @@
 #include "aircraft.h"
 #include "anim.h"
 #include "animtype.h"
+#include "autotest.h"
 #include "building.h"
 #include "builtype.h"
 #include "ccrand.h"
@@ -406,11 +407,20 @@ void SuperClass::Play_Target_Effects(Cell const & cell) const
 	if (keys.Sound != VOC_NONE) {
 		Sound_Effect(keys.Sound, coord);
 	}
-	if (keys.ActivationSound != VOC_NONE) {
-		Sound_Effect(keys.ActivationSound, coord);
-	}
 	if (keys.CreateRadarEvent) {
 		Submit_Radar_Event(RADAREVENT_SUPERWEAPON, cell);
+	}
+	AUTOTEST_LOG("super effects %s frame %d at %d,%d\n", Class->Name(), Frame, (int)cell.X, (int)cell.Y);
+}
+
+
+/// <summary>
+/// Plays the SW.ActivationSound at a target cell as the weapon takes effect.
+/// </summary>
+void SuperClass::Play_Activation_Sound(Cell const & cell) const
+{
+	if (Class->Keys.ActivationSound != VOC_NONE && Map.In_Radar(cell)) {
+		Sound_Effect(Class->Keys.ActivationSound, Map[cell].Center_Coord());
 	}
 }
 
@@ -480,7 +490,9 @@ bool Behavior_Defers(SuperWeaponType type)
 
 /// <summary>
 /// Spends a shot that Check_Launch passed: takes or pays Money.Amount, counts the shot, prints
-/// Message.Launch and then runs the effect, at once or after SW.Deferment frames.
+/// Message.Launch and then runs the effect, at once or after SW.Deferment frames. A shot that waits
+/// shows SW.Animation, SW.Sound and SW.CreateRadarEvent now; SW.ActivationSound and Message.Activate
+/// come with the effect (Ares).
 /// </summary>
 void SuperClass::Begin_Launch(Cell const & cell, bool player)
 {
@@ -504,6 +516,7 @@ void SuperClass::Begin_Launch(Cell const & cell, bool player)
 		shot.CellY = cell.Y;
 		shot.SkyDrop = IsOneTime && IsPresent;
 		Pending.push_back(shot);
+		Play_Target_Effects(cell);
 		if (player) {
 			Map.IsTargettingMode = SUPER_NONE;
 		}
@@ -568,7 +581,7 @@ void SuperClass::Update_Deferred(void)
 			bool const was_ready = IsReady;
 			IsReady = true;
 			IsDeferredSkyDrop = sky_drop;
-			Place(cell, false);
+			Place(cell, false, true);
 			IsDeferredSkyDrop = false;
 			IsReady = was_ready;
 		}

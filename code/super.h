@@ -69,7 +69,7 @@ class SuperClass : public AbstractClass
 		bool Suspend(bool on);
 		bool Enable(bool onetime = false, bool player=false, bool quiet=false);
 		void Forced_Charge(bool player=false);
-		void Place(Cell const & cell, bool player);
+		void Place(Cell const & cell, bool player, bool deferred = false);
 		void Finish_Placement(bool player);
 		void Drop_Pods(Cell const & cell) const;
 		void Iron_Curtain(Cell const & cell) const;
@@ -126,6 +126,7 @@ class SuperClass : public AbstractClass
 		void Speak_Ready_Line(void) const;
 		void Show_Message(std::string const & label) const;
 		void Play_Target_Effects(Cell const & cell) const;
+		void Play_Activation_Sound(Cell const & cell) const;
 		void Generic_Warhead(Cell const & cell) const;
 		void Unit_Delivery(Cell const & cell) const;
 		void Sonar_Pulse(Cell const & cell) const;
