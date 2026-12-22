@@ -625,6 +625,8 @@ bool Load_Battle(void)
 	std::memcpy(name, Scen->ScenarioName, sizeof(name));
 	CampaignType const campaign = Scen->Campaign;
 	int const scenario = Scen->Scenario;
+	// A lobby may already hold the seed its players agreed on.
+	int const seed = Seed;
 
 	DebugString("Menu battle: %s with %d computer players at game speed %d, %.2f frames a second\n", file, (int)Battle.Computers.size(),
 		MENU_BATTLE_GAME_SPEED, NetTiming::Frames_Per_Second(NetTiming::Solo_Frame_Period(MENU_BATTLE_GAME_SPEED, false, Options.ClassicGameSpeeds)));
@@ -662,6 +664,7 @@ bool Load_Battle(void)
 	std::memcpy(Scen->ScenarioName, name, sizeof(name));
 	Scen->Campaign = campaign;
 	Scen->Scenario = scenario;
+	Seed = seed;
 
 	if (!loaded) {
 		DebugString("Menu battle: %s did not load\n", file);
