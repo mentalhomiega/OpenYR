@@ -1,0 +1,9 @@
+; A timed save made while the chronoshift screen effect has the input locked is loaded with the input free. The effect itself is not
+; saved, so nothing would unlock it.
+; Expects "loadfile AUTOSAVE_SKIRMISH1.SAV: loaded, input locked 0".
+; Run: scripts/run_autotest.ps1 -Build agent104 -Script src-agent104/tests/autotest/chrono-effect-autosave.txt -Seconds 120 -Uncapped -StopAfterSteps -Filter "loadfile|SAVING GAME .*Complete|Exception"
+30 command CenterBase
+100 chrono 30
+110 timedsave
+300 loadfile AUTOSAVE_SKIRMISH1.SAV
+302 quit

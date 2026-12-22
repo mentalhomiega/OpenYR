@@ -5182,6 +5182,12 @@ bool Chrono_Screen_Effect_Is_Running(void)
 }
 
 
+bool Chrono_Screen_Effect_Locks_Input(void)
+{
+	return(ChronoLockedInput);
+}
+
+
 /// <summary>
 /// Ends the chronoshift screen effect and returns the input to the player if the effect took it.
 /// </summary>

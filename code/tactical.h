@@ -541,6 +541,9 @@ void Start_Chrono_Screen_Effect(int frames);
 // Tells whether the chronoshift screen effect runs at the current frame. The answer does not wait for the effect to be drawn.
 bool Chrono_Screen_Effect_Is_Running(void);
 
+// Whether the input is locked by the effect, which gives it back when it ends.
+bool Chrono_Screen_Effect_Locks_Input(void);
+
 // Names a rectangle of the tile layer, in surface pixels, that a draw may write, for the GPU pass's uploads. It has an
 // effect only while Tactical::Draw_Tiles redraws one cell; every other draw of the background pass stays inside a
 // rectangle that Note_Layer_Writes names.

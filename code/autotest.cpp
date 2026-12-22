@@ -9736,6 +9736,13 @@ static void Oldsave_Step(StepType const & step)
 }
 
 
+// timedsave: asks for a timed save at once, as the interval running out does.
+static void Timedsave_Step(StepType const &)
+{
+	SaveManager.Autosave.Arm();
+}
+
+
 // campaign [turn]: logs the running mission's campaign. With "turn" the first campaign of the list goes to its end before that,
 // so every other one has a new number, as when a mission pack is switched on or off. The mission keeps its campaign, and a load
 // reads the list again in its own order.
@@ -9751,6 +9758,14 @@ static void Campaign_Step(StepType const & step)
 	}
 	DebugString("AUTOTEST   campaign %s of %s, number %s the list\n", Campaign_Save_Name(Scen->Campaign).c_str(), Scen->ScenarioName,
 		Scen->Campaign >= 0 && Scen->Campaign < Campaigns.Count() ? "in" : "outside");
+}
+
+
+// loadfile <file>: loads that saved game, and logs whether it loaded and whether the scenario's input is locked.
+static void Loadfile_Step(StepType const & step)
+{
+	bool const loaded = LoadOptionsClass().Load_File(step.Argument.c_str());
+	DebugString("AUTOTEST   loadfile %s: %s, input locked %d\n", step.Argument.c_str(), loaded ? "loaded" : "failed", Scen->IsInputLocked ? 1 : 0);
 }
 
 
@@ -12322,7 +12337,9 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"forgetarmors", Forgetarmors_Step},
 		{"oldsave", Oldsave_Step},
 		{"refusedload", Refusedload_Step},
+		{"loadfile", Loadfile_Step},
 		{"campaign", Campaign_Step},
+		{"timedsave", Timedsave_Step},
 		{"receivemap", Receive_Map_Step},
 		{"alphashapes", Alphashapes_Step},
 		{"blackout", Blackout_Step},

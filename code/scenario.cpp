@@ -4334,7 +4334,12 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RequiredAddOn);
 	stream.Serialize(SpeechSide);
 	stream.Serialize(Stage);
-	stream.Serialize(IsInputLocked);
+	// A save does not hold the chronoshift screen effect, and so must not hold the lock that ends with it.
+	bool locked = IsInputLocked && !Chrono_Screen_Effect_Locks_Input();
+	stream.Serialize(locked);
+	if (stream.Is_Loading()) {
+		IsInputLocked = locked;
+	}
 	stream.Serialize(IsMPAIBaseNodes);
 	stream.Serialize(TeamsPresent);
 	stream.Serialize(SourceFile);
