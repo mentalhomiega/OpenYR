@@ -4117,6 +4117,25 @@ void SidebarClass::Note_Completed_Building(BuildingClass * building)
 
 
 /// <summary>
+/// Records again each completed building a strip's factory holds, after a load.
+/// </summary>
+void SidebarClass::Find_Completed_Buildings(void)
+{
+	for (StripClass & strip : Column) {
+		for (int item = 0; item < strip.BuildableCount; item++) {
+			FactoryClass * factory = strip.Buildables[item].Factory;
+			if (factory != NULL && factory->Has_Completed()) {
+				TechnoClass * product = factory->Get_Object();
+				if (product != NULL && product->RTTI == RTTI_BUILDING) {
+					Note_Completed_Building((BuildingClass *)product);
+				}
+			}
+		}
+	}
+}
+
+
+/// <summary>
 /// Forgets the building given wherever a tab holds it as its completed building.
 /// </summary>
 void SidebarClass::Forget_Completed_Building(ObjectClass const * building)

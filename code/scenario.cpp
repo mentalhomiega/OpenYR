@@ -1287,6 +1287,7 @@ void Post_Load_Game(void)
 	Gap_Post_Load_Game();
 
 	Map.Post_Load_Radar_Fixup();
+	Map.Find_Completed_Buildings();
 
 	TechnoClass::ActionLineTimer.Stop();
 	TechnoClass::ActionLineTimer.Start();

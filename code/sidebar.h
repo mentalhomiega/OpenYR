@@ -154,6 +154,9 @@ class SidebarClass : public PowerClass
 		// Records a building that has just finished, for the structure or defense tab that lists it.
 		void Note_Completed_Building(BuildingClass * building);
 
+		// Finds again the completed buildings the factories hold, which a save does not keep.
+		void Find_Completed_Buildings(void);
+
 		// Forgets the building given, if a tab holds it as its completed building.
 		void Forget_Completed_Building(ObjectClass const * building);
 
