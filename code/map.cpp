@@ -79,6 +79,7 @@
 #include "conquer.h"
 #include "dbgprint.h"
 #include "foot.h"
+#include "gapshroud.h"
 #include "globals.h"
 #include "house.h"
 #include "houstype.h"
@@ -98,6 +99,7 @@
 #include "rules.h"
 #include "saveload.h"
 #include "savestream.h"
+#include "sightcells.h"
 #include "smartdeform.h"
 #include "tactical.h"
 #include "tag.h"
@@ -1481,108 +1483,34 @@ Cell MapClass::Sight_Center_Cell(Coord const & coord)
  *   03/08/1994 JLB : Updated to use sight table and incremental flag.                         *
  *   05/18/1994 JLB : Converted to member function.                                            *
  *=============================================================================================*/
-void MapClass::Sight_From(Coord const & xcoord, int sightrange, HouseClass * house, bool incremental, bool dont_map, bool unfog, bool byheight)
+void MapClass::Sight_From(Coord const & coord, int sightrange, HouseClass * house, bool incremental, bool dont_map, bool unfog, bool byheight)
 {
-	int xx;				// Center cell X coordinate (bounds checking).
-	Cell const * ptr;	// Offset pointer.
-	Cell const * ptr2;	// Offset pointer.
-	int count;			// Counter for number of offsets to process.
-
-	int cell_height = xcoord.Z / LEVEL_LEPTON_H;
-
-	Cell cell = Sight_Center_Cell(xcoord);                  /// Center cell as is appears on the map
-	Cell hoffset = cell - xcoord.As_Cell() - Cell(2, 2);    /// Height offset between real and apparent cells
-
-	/*
-	**	Units that are off-map cannot sight.
-	*/
-	if (!In_Radar(cell)) return;
-	if (!sightrange) return;
-	sightrange = std::min(sightrange, 10);
-
-	/*
-	**	Determine logical cell coordinate for center scan point.
-	*/
-	xx = cell.X;
-
-	/*
-	**	Incremental scans only scan the outer rings. Full scans
-	**	scan all internal cells as well.
-	*/
-	count = RadiusCount[sightrange];
-	ptr = &RadiusOffset[0];
-	ptr2 = &OcclusionOffset[0];
-	if (!Rule->IsRevealByHeight && incremental) {
-		if (sightrange > 2) {
-			ptr += RadiusCount[sightrange-3];
-			ptr2 += RadiusCount[sightrange-3];
-			count -= RadiusCount[sightrange-3];
-		}
-	}
-	ptr2--;
-
 	if (house == NULL) return;
 
+	HouseSet const sharing = house->Sight_Viewers();
 	HouseClass * viewers[HOUSE_MAX];
 	int viewer_count = 0;
 	for (int index = 0; index < Houses.Count(); index++) {
-		HouseClass * other = Houses[index];
-		if (other == house || (Rule->IsAllyReveal && house->Is_Ally(other))) {
-			viewers[viewer_count++] = other;
+		if (sharing[Houses[index]]) {
+			viewers[viewer_count++] = Houses[index];
 		}
 	}
 
-	/*
-	**	Process all offsets required for the desired scan.
-	*/
-	while (count--) {
-		Cell newcell;		// New cell with offset.
-		int xdiff;			// New cell's X coordinate distance from center.
-
-		newcell = cell + *ptr++;
-		ptr2++;
-
-		/*
-		**	Determine if the map edge has been wrapped. If so,
-		**	then don't process the cell.
-		*/
-		if (!In_Radar(newcell)) continue;
-		xdiff = newcell.X - xx;
-		xdiff = abs(xdiff);
-		if (xdiff > sightrange) continue;
-		if (Gamemd_Distance(newcell, cell) > sightrange) continue;
-
-		/*
-		**	Map the cell. For incremental scans, then update
-		**	adjacent cells as well. For full scans, just update
-		**	the cell itself.
-		*/
-		bool ok = false;
-		CellClass * cellptr = &(*this)[newcell];
-		if (byheight && Rule->IsRevealByHeight) {
-			if (Map[newcell - hoffset + *ptr2].Height <= cell_height + 3) {
-				ok = true;
-			}
-		} else {
-			ok = true;
-		}
-
-		if (ok) {
-			for (int index = 0; index < viewer_count; index++) {
-				HouseClass * viewer = viewers[index];
-				cellptr->IsToFog.Clear(viewer);
-				if (unfog) {
-					if ((!cellptr->IsFogVisible[viewer] || !cellptr->IsFogMapped[viewer]) && cellptr->IsMapped[viewer]) {
-						Map.Fog_Map_Cell(newcell, viewer);
-					}
-				} else {
-					if ((!cellptr->IsMapped[viewer] || !cellptr->IsVisible[viewer] || !cellptr->IsFogVisible[viewer] || !cellptr->IsFogMapped[viewer]) && !dont_map) {
-						Map.Map_Cell(newcell, viewer);
-					}
+	For_Each_Sight_Cell(coord, sightrange, incremental, byheight, [&](Cell const & cell, CellClass & cellptr) {
+		for (int index = 0; index < viewer_count; index++) {
+			HouseClass * viewer = viewers[index];
+			cellptr.IsToFog.Clear(viewer);
+			if (unfog) {
+				if ((!cellptr.IsFogVisible[viewer] || !cellptr.IsFogMapped[viewer]) && cellptr.IsMapped[viewer]) {
+					Map.Fog_Map_Cell(cell, viewer);
+				}
+			} else {
+				if ((!cellptr.IsMapped[viewer] || !cellptr.IsVisible[viewer] || !cellptr.IsFogVisible[viewer] || !cellptr.IsFogMapped[viewer]) && !dont_map) {
+					Map.Map_Cell(cell, viewer);
 				}
 			}
 		}
-	}
+	});
 }
 
 
@@ -6289,6 +6217,8 @@ Cell MapClass::Pick_Random_Location(void) const
  *=============================================================================================*/
 void MapClass::Shroud_The_Map(HouseClass * house)
 {
+	Restore_Gaps_For(house);
+
 	Reset_Iterator();
 	CellClass *cellptr = Iterate();
 	Invalidate_Shroud_Filter();
@@ -6320,6 +6250,7 @@ void MapClass::Reveal_The_Map(HouseClass * house, bool unfog)
 {
 	if (!house->IsVisionary || unfog) {
 		house->IsVisionary = true;
+		Lift_Gaps_For(house);
 		Map.Reset_Iterator();
 		CellClass *cellptr = Map.Iterate();
 		while (cellptr != NULL) {
@@ -11493,6 +11424,20 @@ bool MapClass::Is_Fogged(Coord const & coord, HouseClass const * house)
 }
 
 
+// Calls the function with each cell whose ground is drawn where the cell would be at height 0, which is where its shroud lies.
+template<typename Fn>
+static void For_Each_Ground_Cell_Under(Cell cell, Fn && fn)
+{
+	for (int height = 1; height < 15; height += 2) {
+		CellClass & ground = Map[cell];
+		if (ground.Height >= height - 2 && ground.Height <= height) {
+			fn(ground);
+		}
+		cell += Cell(1, 1);
+	}
+}
+
+
 /// <summary>
 /// Reveals the objects that stand where this cell is drawn.
 /// Raising the ground lifts a cell up the screen, so cells at several different heights can
@@ -11503,22 +11448,26 @@ bool MapClass::Is_Fogged(Coord const & coord, HouseClass const * house)
 /// <param name="onradar">Should the cells be refreshed on the radar as well?</param>
 void MapClass::Reveal_Nearby_Technos(CellClass * cptr, HouseClass * house, bool onradar)
 {
-	Cell cell = cptr->CellID;
-
-	for (int i = 1; i < 15; i += 2) {
-		CellClass * cellptr = &Map[cell];
-		int cell_height = cellptr->Height;
-		if (cell_height >= i - 2 && cell_height <= i) {
-			if (onradar && Is_View_House(house)) {
-				Map.Radar_Cell(cellptr->CellID);
-			}
-			TechnoClass * t = cellptr->Cell_Techno();
-			if (t != NULL && house->Is_Player_View()) {
-				t->Revealed(house);
-			}
+	For_Each_Ground_Cell_Under(cptr->CellID, [&](CellClass & cell) {
+		if (onradar && Is_View_House(house)) {
+			Map.Radar_Cell(cell.CellID);
 		}
-		cell += Cell(1,1);
-	}
+		TechnoClass * t = cell.Cell_Techno();
+		if (t != NULL && house->Is_Player_View()) {
+			t->Revealed(house);
+		}
+	});
+}
+
+
+/// <summary>
+/// Has the radar draw the ground again that a cell's shroud lies over.
+/// </summary>
+void MapClass::Radar_Ground_Under(Cell const & cell)
+{
+	For_Each_Ground_Cell_Under(cell, [](CellClass const & ground) {
+		Map.Radar_Cell(ground.CellID);
+	});
 }
 
 

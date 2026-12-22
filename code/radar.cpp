@@ -90,6 +90,7 @@
 #include "audio/audioengine.h"
 #include "autotest.h"
 #include "dsurface.h"
+#include "gapshroud.h"
 #include "goptions.h"
 #include "house.h"
 #include "houstype.h"
@@ -2107,9 +2108,15 @@ void RadarClass::Post_Load_Radar_Fixup(void)
 /// </summary>
 bool RadarClass::Is_Radar_Pixel_Shrouded(Point2D const & point)
 {
+	return(MainWindow && Map.Is_Shrouded(Radar_Pixel_Ground(point)));
+}
+
+
+Coord RadarClass::Radar_Pixel_Ground(Point2D const & point)
+{
 	Coord coord = Radar_Pixel_To_Cell(point);
 	coord.Z = Map.Get_Height_GL(coord);
-	return(MainWindow && Map.Is_Shrouded(coord));
+	return(coord);
 }
 
 
@@ -2175,7 +2182,10 @@ void RadarClass::Plot_Radar_Pixel(Point2D const & point)
 
 		} else {
 
-			if (!shadow) {
+			if (MainWindow != NULL && Is_Under_Friendly_Gap(Radar_Pixel_Ground(point))) {
+				RGBClass const ground = DSurface::Deconstruct_Hicolor_Pixel(BackgroundSurface->Get_Pixel(point));
+				RadarSurface->Put_Pixel(point, DSurface::Build_Hicolor_Pixel(ground.Get_Red() / 2, ground.Get_Green() / 2, ground.Get_Blue() / 2));
+			} else if (!shadow) {
 				RadarSurface->Put_Pixel(point, BackgroundSurface->Get_Pixel(point));
 			} else {
 				RadarSurface->Put_Pixel(point, Shroud_Pixel(point));

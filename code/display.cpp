@@ -1109,11 +1109,6 @@ bool DisplayClass::Uncover_Cell(Cell const & cell, HouseClass * house, bool shro
 	CellClass * cellptr = &(*this)[cell];
 	bool const view = Is_View_House(house);
 
-	// A gap generator keeps its cells shrouded for a human enemy unless that house's spy satellite works.
-	if (cellptr->GapShrouded[house] && !house->IsSpySatActive) {
-		return(false);
-	}
-
 	bool wasfogged = !cellptr->IsFogMapped[house];
 	bool changed = (shroud && !cellptr->IsMapped[house]) || (fog && !cellptr->IsFogMapped[house]);
 	bool newlymapped = changed;
@@ -3412,12 +3407,13 @@ void DisplayClass::Shroud_Cell(Cell const & cell, HouseClass * house)
 	if (cellptr->IsMapped[house]) {
 		bool const view = Is_View_House(house);
 
-		cellptr->IsMapped.Clear(house);
-		Note_Cell_Mapping(*cellptr);
-		cellptr->IsVisible.Clear(house);
+		// Flag_Cell passes over a cell the player has not mapped.
 		if (view) {
 			TacticalMap->Flag_Cell(*cellptr);
 		}
+		cellptr->IsMapped.Clear(house);
+		Note_Cell_Mapping(*cellptr);
+		cellptr->IsVisible.Clear(house);
 
 		/*
 		**	Check adjacent cells. There might be some weird combination of

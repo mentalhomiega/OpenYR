@@ -225,7 +225,7 @@ When the last one stops counting, every cell goes back under the shroud and the 
 
 ### Gap generators
 
-A [`GapGenerator=yes`](/keys/gapgenerator/) structure shrouds the ground around it while it works for each human player who is still in the game and is neither its owner nor an ally of its owner. Which players it shrouds is settled when it starts working. Its owner, the owner's allies and computer houses are not affected.
+A [`GapGenerator=yes`](/keys/gapgenerator/) structure shrouds the ground around it while it works for each human player who is still in the game and is neither its owner nor an ally of its owner. Which players it shrouds is settled when it starts working. Computer houses are not affected. The owner and the owner's allies see the ground as before, and their radar shows it at half brightness.
 
 ```ini title="rulesmd.ini"
 [MYGAP] ; example BuildingType
@@ -234,9 +234,16 @@ GapRadiusInCells=10
 Powered=yes
 ```
 
-The structure works while it stands on the map, is [operational](/systems/power/#defenses), and has finished its buildup. Its gap covers every cell within [`GapRadiusInCells`](/keys/gapradiusincells/) cells of the cell it is drawn over. When it starts working, those cells go under the shroud and the fog. While a gap covers a cell, nothing uncovers it for a player that gap shrouds, not even the player's own objects standing there, unless the player has a working [spy satellite](#the-spy-satellite). Each shrouded player also loses the fully-revealed mark, so a later reveal works again.
+The structure works while it stands on the map, is [operational](/systems/power/#defenses), and has finished its buildup. Its gap covers every cell within [`GapRadiusInCells`](/keys/gapradiusincells/) cells of the cell it is drawn over. When it starts working, those cells go under the shroud and the fog, except the ones a shrouded player has in sight. Each shrouded player also loses the fully-revealed mark, so a later reveal works again.
 
-When the structure stops working because it is sold, destroyed, captured or loses power, the cells stay covered. Objects look again at once, so the ground the shrouded players' objects see is uncovered, and a shrouded player's working spy satellite reveals the whole map again. A captured gap generator starts working for its new owner on its next update.
+A shrouded player can look into the gap, but only for as long as something keeps the ground in sight:
+
+- A vehicle, infantryman or structure whose [look](#whose-looks-count) counts for the player uncovers the cells it sees and keeps them open while it stays. That includes the objects of an ally under [`AllyReveal=yes`](/keys/allyreveal/), and another player's [`RevealToAll=yes`](/keys/revealtoall/) structure.
+- Every 120 frames, the cells in the gap that nothing keeps in sight go back under the shroud and the fog.
+- An aircraft uncovers cells but does not keep them open. The same holds for an enemy that is revealed because it fires, an attacking aircraft's reveal, a super weapon's, and the trigger actions Reveal around waypoint and Reveal zone of waypoint. Those cells close at the next pass.
+- Whatever reveals the whole map, such as a [spy satellite](#the-spy-satellite), the reveal crate or Reveal all map, also ends the gaps in place for that player. They hold again once the player's map is shrouded, by the loss of the satellite for example. A gap that starts working after the reveal shrouds the player again, spy satellite or not.
+
+When the structure stops working because it is sold, destroyed, captured or loses power, the cells that nothing has in sight stay covered until something uncovers them, and what is uncovered then stays open. A shrouded player's working spy satellite uncovers them at once. Cells that another working gap covers stay under that gap. A captured gap generator starts working for its new owner on its next update.
 
 The owner can also charge the structure by clicking it, if its type has [`SuperGapRadiusInCells`](/keys/supergapradiusincells/). The gap then covers that many cells until the owner discharges it by clicking again or the structure loses power. The change happens at once: the old gap is lifted and the new one put in place.
 

@@ -2268,7 +2268,7 @@ bool TechnoClass::Unlimbo(Coord const & coord, Dir256 dir)
 /// </summary>
 /// <param name="coord">The coordinate whose height the bonus is derived from.</param>
 /// <returns>Returns with the amount to add to this object's sight range.</returns>
-int TechnoClass::Get_Sight_Bonus(Coord const & coord)
+int TechnoClass::Get_Sight_Bonus(Coord const & coord) const
 {
 	return(10 * (coord.Z / Rule->LeptonsPerSightIncrease));
 }
@@ -13180,48 +13180,73 @@ void TechnoClass::Look(bool incremental, bool dontmap)
 
 	// Gamemd's TechnoClass::UpdateSight (0x70AF50) returns for a MultiplayPassive owner in every game type.
 	if (IsLocked && !House->Class->IsMultiplayPassive) {
-		int sight_increase = 10 * (Get_Coord().Z / Rule->LeptonsPerSightIncrease);
+		int const sight_increase = Get_Sight_Bonus(Get_Coord());
 		if (sight_increase > SightIncrease) {
 			incremental = false;
 		}
 		SightIncrease = sight_increase;
 
-		int sight_range = TClass->SightRange * (SightIncrease * 0.01 + 1.0);
-		if (Has_Ability(ABILITY_SIGHT) && Rule->VeteranSight != 0.0) {
-			sight_range = VeteranRules::Multiplied(sight_range, Rule->VeteranSight);
-		}
-
+		int const sight_range = Look_Range();
 		if (sight_range) {
-			Map.Sight_From(PositionCoord, sight_range, House, incremental, dontmap);
-
-			for (int index = 0; index < Houses.Count(); index++) {
-				HouseClass * limpet_owner = Houses[index];
-				if (limpet_owner != House && LimpetType[limpet_owner]) {
-					Map.Sight_From(PositionCoord, sight_range, limpet_owner, incremental, dontmap);
-				}
-			}
-			if (Is_Foot()) {
-				Look_For_Radar_Spies(sight_range, incremental, dontmap);
-			}
+			Look_Around(sight_range, incremental, dontmap);
 		}
 	}
 }
 
 
 /// <summary>
-/// Reveals the map around this object to each other house whose spy infiltrated a SpyEffect.RevealRadar structure of the owner (Ares).
+/// How many cells this object sees from where it is, with the increases for its height and its veterancy.
 /// </summary>
-void TechnoClass::Look_For_Radar_Spies(int sight_range, bool incremental, bool dontmap)
+int TechnoClass::Look_Range(void) const
 {
-	if (!House->UnitsRevealedTo.Any()) {
-		return;
-	}
-	for (int index = 0; index < Houses.Count(); index++) {
-		HouseClass * spy_owner = Houses[index];
-		if (spy_owner != House && House->UnitsRevealedTo[spy_owner]) {
-			Map.Sight_From(PositionCoord, sight_range, spy_owner, incremental, dontmap);
+	char const increase = Get_Sight_Bonus(Get_Coord());		// As wide as SightIncrease, which a look keeps it in.
+	int const range = TClass->SightRange * (increase * 0.01 + 1.0);
+	return(Has_Ability(ABILITY_SIGHT) && Rule->VeteranSight != 0.0 ? VeteranRules::Multiplied(range, Rule->VeteranSight) : range);
+}
+
+
+/// <summary>
+/// The houses this object's looks uncover ground for: its owner, the owner of a limpet on it, and for a mobile object each
+/// house whose spy infiltrated a SpyEffect.RevealRadar structure of the owner (Ares).
+/// </summary>
+HouseSet TechnoClass::Look_Houses(void) const
+{
+	HouseSet houses = LimpetType;
+	houses.Set(House);
+	if (Is_Foot() && House->UnitsRevealedTo.Any()) {
+		for (int index = 0; index < Houses.Count(); index++) {
+			if (House->UnitsRevealedTo[Houses[index]]) {
+				houses.Set(Houses[index]);
+			}
 		}
 	}
+	return(houses);
+}
+
+
+/// <summary>
+/// Reveals the map around this object to each house of Look_Houses, its owner first.
+/// </summary>
+void TechnoClass::Look_Around(int sight_range, bool incremental, bool dontmap)
+{
+	Map.Sight_From(PositionCoord, sight_range, House, incremental, dontmap);
+
+	HouseSet const houses = Look_Houses();
+	for (int index = 0; index < Houses.Count(); index++) {
+		if (Houses[index] != House && houses[Houses[index]]) {
+			Map.Sight_From(PositionCoord, sight_range, Houses[index], incremental, dontmap);
+		}
+	}
+}
+
+
+/// <summary>
+/// Does this object keep the ground it sees in sight while it stays, as gamemd's UpdateSight (0x70AF50) counts it on each cell?
+/// An aircraft does not; its looks (0x41ADF0) uncover the ground and give it up at once.
+/// </summary>
+bool TechnoClass::Keeps_Watch(void) const
+{
+	return(IsActive && !IsInLimbo && IsLocked && RTTI != RTTI_AIRCRAFT && !House->Class->IsMultiplayPassive);
 }
 
 

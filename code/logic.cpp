@@ -58,6 +58,7 @@
 #include "radsite.h"
 #include "empulse.h"
 #include "factory.h"
+#include "gapshroud.h"
 #include "globals.h"
 #include "incdec.h"
 #include "infantry.h"
@@ -417,6 +418,10 @@ void LogicClass::AI(void)
 	if (Rule->IsShroudGrow && Rule->ShroudRate != 0 && Scen->ShroudTimer == 0) {
 		Scen->ShroudTimer = TICKS_PER_MINUTE * Rule->ShroudRate;
 		Map.Encroach_Shadow();
+	}
+
+	if (Frame % GAP_CLOSE_FRAMES == 0) {
+		Close_Unwatched_Gap_Cells();
 	}
 
 	if (Scen->Special.IsFogOfWar && Rule->FogRate != 0 && Scen->FogTimer == 0) {

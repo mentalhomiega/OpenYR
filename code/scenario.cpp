@@ -112,6 +112,7 @@
 #include "egos.h"
 #include "empulse.h"
 #include "enviro.h"
+#include "gapshroud.h"
 #include "getcpu.h"
 #include "globals.h"
 #include "goptions.h"
@@ -1260,6 +1261,7 @@ void Post_Load_Game(void)
 	VeinholeMonsterClass::Init(Scen->Theater);
 	Rebuild_Grapple_Holders();
 	FootClass::Restore_Sensor_Radii();
+	Gap_Post_Load_Game();
 
 	Map.Post_Load_Radar_Fixup();
 

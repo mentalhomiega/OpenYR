@@ -431,6 +431,7 @@ class BuildingClass : public TechnoClass
 		// The human houses this gap generator's working gap shrouds, fixed when the gap goes up.
 		HouseSet GapShroudedHouses;
 
+		HouseSet Revealed_To_All(void) const;
 		void Create_Gap(void);
 		void Destroy_Gap(void);
 		void Toggle_Gap_Charge(void);

@@ -2125,6 +2125,24 @@ void BuildingClass::Update_Damage_Fires(void)
 }
 
 
+/// <summary>
+/// The human houses other than the owner that a RevealToAll=yes structure shows its surroundings, or none for other types.
+/// </summary>
+HouseSet BuildingClass::Revealed_To_All(void) const
+{
+	HouseSet viewers;
+	if (Class->IsRevealToAll) {
+		for (int index = 0; index < Houses.Count(); index++) {
+			HouseClass const * viewer = Houses[index];
+			if (viewer->Is_Player_View() && House->Player_View() != viewer) {
+				viewers.Set(viewer);
+			}
+		}
+	}
+	return(viewers);
+}
+
+
 void BuildingClass::Update_Gap_State(void)
 {
 	if (Class->IsGapGenerator) {
@@ -2526,10 +2544,10 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 		// Another house's RevealToAll structure shows each human player its surroundings (BuildingClass::Place, 0x445F80, reveals
 		// for the local player only; every copy of a network game reveals for the same houses here).
 		if (Class->IsRevealToAll) {
+			HouseSet const viewers = Revealed_To_All();
 			for (int index = 0; index < Houses.Count(); index++) {
-				HouseClass * viewer = Houses[index];
-				if (viewer->Is_Player_View() && House->Player_View() != viewer) {
-					Map.Sight_From(Center_Coord(), Class->SightRange, viewer);
+				if (viewers[Houses[index]]) {
+					Map.Sight_From(Center_Coord(), Class->SightRange, Houses[index]);
 				}
 			}
 			if (!House->Is_Player_Control() && PlayerPtr != NULL) {
@@ -12663,144 +12681,6 @@ void BuildingClass::Restart_Overlapping_Cloak_Generators(Cell const & center) co
 			}
 		}
 	}
-}
-
-
-/// <summary>
-/// Calls the function with every cell within the building's GapRadius cells of the cell the
-/// building is drawn over.
-/// </summary>
-template<typename Fn>
-static void For_Each_Gap_Cell(BuildingClass const * building, Fn && fn)
-{
-	int const radius = building->GapRadius;
-	Coord coord = building->Center_Coord();
-	int const shift = Gamemd_Reveal_Shift_Cells(TacticalMap->Z_Lepton_To_Pixel(coord.Z));
-	coord.X = coord.X + shift * CELL_LEPTON;
-	coord.Y = coord.Y + shift * CELL_LEPTON;
-	Cell const center = coord.As_Cell();
-
-	for (int dx = -radius - 2; dx < radius + 2; dx++) {
-		for (int dy = -radius - 2; dy < radius + 2; dy++) {
-			if (dx * dx + dy * dy < (radius + 1) * (radius + 1)) {
-				Cell const cell(center.X + dx, center.Y + dy);
-				if (Map.In_Radar(cell)) {
-					fn(Map[cell]);
-				}
-			}
-		}
-	}
-}
-
-
-/// <summary>
-/// The human houses a gap this building puts up now would shroud: each one still in the game
-/// that is neither the owner nor an ally of the owner. Every copy of a network game gets the same set.
-/// </summary>
-static HouseSet Gap_Shrouded_Houses(BuildingClass const * building)
-{
-	HouseSet houses;
-	for (int index = 0; index < Houses.Count(); index++) {
-		HouseClass const * house = Houses[index];
-		if (house->Is_Player_View() && house != building->House && !building->House->Is_Ally(house) && !house->IsDefeated) {
-			houses.Set(house);
-		}
-	}
-	return(houses);
-}
-
-
-/// <summary>
-/// Puts this gap generator's shroud in place (TechnoClass::CreateGap, 0x6FB170). Its cells are
-/// shrouded and kept from being revealed for each human house that is still in the game and is
-/// neither its owner nor an ally of its owner. gamemd keeps the shroud of the local player only;
-/// here every copy of a network game shrouds the same houses, so their shroud stays the same on
-/// every machine. Computer houses are not affected.
-/// </summary>
-void BuildingClass::Create_Gap(void)
-{
-	if (PlayerPtr == NULL || IsGeneratingGap) {
-		return;
-	}
-	if (GapRadius == 0) {
-		GapRadius = Class->GapRadiusInCells;
-	}
-	IsGeneratingGap = true;
-	GapShroudedHouses = Gap_Shrouded_Houses(this);
-	HouseSet const houses = GapShroudedHouses;
-	if (!houses.Any()) {
-		return;
-	}
-
-	For_Each_Gap_Cell(this, [houses](CellClass & cell) {
-		cell.GapShrouded |= houses;
-		cell.IsMapped &= ~houses;
-		Note_Cell_Mapping(cell);
-		cell.IsVisible &= ~houses;
-		cell.IsFogMapped &= ~houses;
-		cell.IsFogVisible &= ~houses;
-	});
-	for (int index = 0; index < Houses.Count(); index++) {
-		if (houses[Houses[index]]) {
-			Houses[index]->IsVisionary = false;
-		}
-	}
-	if (houses[View_House()]) {
-		Map.Complete_Radar_Refresh();
-		Map.Flag_To_Redraw(GS_REDRAW_ALL);
-	}
-}
-
-
-/// <summary>
-/// Lifts this gap generator's shroud (TechnoClass::DestroyGap, 0x6FB470). Its cells stay
-/// shrouded until the shrouded houses' objects or their working spy satellites reveal them
-/// again. Cells that another working gap covers stay kept from those houses it shrouds.
-/// </summary>
-void BuildingClass::Destroy_Gap(void)
-{
-	if (!IsGeneratingGap) {
-		return;
-	}
-	if (GapRadius == 0) {
-		GapRadius = Class->GapRadiusInCells;
-	}
-	IsGeneratingGap = false;
-	HouseSet const houses = GapShroudedHouses;
-	if (!houses.Any()) {
-		return;
-	}
-	GapShroudedHouses.Clear();
-
-	For_Each_Gap_Cell(this, [houses](CellClass & cell) {
-		cell.GapShrouded &= ~houses;
-	});
-
-	// Objects deleted while the game is inactive stay in the map's layers, where All_To_Look
-	// would read them after they are freed.
-	if (!GameActive) {
-		return;
-	}
-	for (int index = 0; index < Buildings.Count(); index++) {
-		BuildingClass const * other = Buildings[index];
-		if (other->IsGeneratingGap && other->GapShroudedHouses.Any()) {
-			HouseSet const kept = other->GapShroudedHouses;
-			For_Each_Gap_Cell(other, [kept](CellClass & cell) {
-				cell.GapShrouded |= kept;
-			});
-		}
-	}
-	for (int index = 0; index < Houses.Count(); index++) {
-		HouseClass * house = Houses[index];
-		if (houses[house]) {
-			house->IsVisionary = false;
-			if (house->IsSpySatActive) {
-				Map.Reveal_The_Map(house);
-			}
-		}
-	}
-	Map.All_To_Look();
-	Map.Flag_To_Redraw(GS_REDRAW_ALL);
 }
 
 

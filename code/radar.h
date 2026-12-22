@@ -200,6 +200,7 @@ class RadarClass: public DisplayClass
 		void Clear_Radar(void);
 		void Plot_Radar_Pixel(Point2D const & point);
 		bool Is_Radar_Pixel_Shrouded(Point2D const & point);
+		Coord Radar_Pixel_Ground(Point2D const & point);
 		TechnoClass * Radar_Blip_At(Point2D const & point);
 		void Render_Tracked_Objects(void);
 		void Radar_Pixel(Point2D const & point);

@@ -134,6 +134,9 @@ class MapClass: public GScreenClass
 		void Fresh_Map(void);
 		void Sight_From(Coord const & coord, int sightrange, HouseClass * house, bool incremental=false, bool=false, bool=false, bool=true);
 		static Cell Sight_Center_Cell(Coord const & coord);
+		// Defined in sightcells.h.
+		template<typename Fn>
+		void For_Each_Sight_Cell(Coord const & from, int range, bool incremental, bool byheight, Fn && fn) const;
 		bool In_Radar(Cell const & cell) const
 		{
 			int const x = cell.X;
@@ -386,6 +389,7 @@ class MapClass: public GScreenClass
 		void Init_Fog_System(void);
 		void Deinit_Fog_System(void);
 		void Reveal_Nearby_Technos(CellClass * cptr, HouseClass * house, bool onradar);
+		void Radar_Ground_Under(Cell const & cell);
 		CellClass * Find_Nearby_Shroud(FootClass * foot);
 
 		/*

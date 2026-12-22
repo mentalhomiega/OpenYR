@@ -438,7 +438,7 @@ class TechnoClass :	public RadioClass,
 		*/
 		CountrySet SpiedBy;
 
-		void Look_For_Radar_Spies(int sight_range, bool incremental, bool dontmap);
+		void Look_Around(int sight_range, bool incremental, bool dontmap);
 
 		/*
 		**	If this object is part of a pseudo-team that the player is managing, then
@@ -1057,7 +1057,7 @@ class TechnoClass :	public RadioClass,
 		virtual void Rock(Coord const & coord, float force, bool direct = false);
 		virtual WeaponDataStruct const * Get_Class_Weapon_Data(int which=0) const;
 		virtual bool Is_Turret_Equipped(void) const;
-		int Get_Sight_Bonus(Coord const & coord);
+		int Get_Sight_Bonus(Coord const & coord) const;
 		static void Remove_Target(AbstractClass * target);
 		bool Has_Ability(AbilityType ability) const;
 		bool Is_Immune_To_EMP(void) const;
@@ -1219,6 +1219,9 @@ class TechnoClass :	public RadioClass,
 		virtual void Per_Cell_Process(PCPType why) override;
 		virtual bool Enter_Idle_Mode(bool initial=false, bool = true);
 		virtual void Look(bool incremental=false, bool dontmap=false) override;
+		int Look_Range(void) const;
+		HouseSet Look_Houses(void) const;
+		bool Keeps_Watch(void) const;
 		virtual void Radar_Track(void);
 		virtual void Radar_Untrack(void);
 		virtual void Plot_On_Radar(void) const;

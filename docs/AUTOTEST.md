@@ -341,9 +341,10 @@ A command runs once the game frame reaches its frame, in file order.
 | `watchstats` | Reads the spectator's figures afresh and writes whether this machine watches the match, the match clock, every figure of every page for each player, the value selected of each owner and the card |
 | `modes` | Writes the repair, sell, power, waypoint and beacon placement flags and the targeting flag as 0 or 1, then the object pending placement |
 | `sidebarbuttons` | Writes, for the sidebar's repair, sell, power, beacon and options buttons, whether each is on the screen's button list (`listed`) and its position |
-| `cell <x> <y>` | Writes the cell's map state, then its building and its occupier. `gap` is 1 when a working gap generator keeps the cell shrouded for the local player |
+| `cell <x> <y>` | Writes the cell's map state, then its building and its occupier. `gap` is 1 when a working gap generator covers the cell for the local player, whether or not a unit has uncovered it (`mapped`) |
 | `shroudhash` | Writes, for each human house, how many cells it has mapped and fog-mapped, whether it sees the whole map through a spy satellite or a reveal (`visionary`), and a checksum of its shroud and fog over the map. Every copy of a network game must write the same lines |
 | `reveal [House]` | Uncovers the whole map, shroud and fog, for the player, or for the named house (`#<n>` and spawn names resolve as in `houseunit`). In a network game every copy must run it |
+| `gapcells <x> <y> <radius>` | Counts the cells within `radius` cells of that cell on each axis that are open and covered for the local player, those under a gap generator that shrouds the player (`gap`), and those the radar dims because a gap of the player's side covers them (`dimmed`) |
 | `offmapcell` | Writes the location game logic left the shared off-map cell at (see [Camera](#camera)) |
 | `log <text>` | Writes the whole text to the debug log, as `AUTOTEST frame N: log <text>` |
 | `rule <Name> <value>` | Changes a rule for the rest of the run: `CanDetonateTimeBomb` (0 or 1), `BallisticScatter` (leptons), `AircraftWaypointReload` (0 or 1) and `PathUnrestrictedFallback` (0 or 1). Any other name logs `unknown` and changes nothing |

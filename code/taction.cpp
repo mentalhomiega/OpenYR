@@ -64,6 +64,7 @@
 #include "conquer.h"
 #include "empulse.h"
 #include "foot.h"
+#include "gapshroud.h"
 #include "globals.h"
 #include "house.h"
 #include "houstype.h"
@@ -1633,6 +1634,7 @@ bool TActionClass::TAction_REVEAL_ALL(HouseClass * , ObjectClass * , TriggerClas
 		if (!house->Is_Player_View() || house->IsVisionary) continue;
 
 		house->IsVisionary = true;
+		Lift_Gaps_For(house);
 
 		Map.Reset_Iterator();
 		CellClass *cellptr = Map.Iterate();

@@ -1001,6 +1001,7 @@ class HouseClass : public AbstractClass
 		// The houses Is_Ally answers yes for: this house and its allies.
 		HouseSet Allied_Houses(void) const {HouseSet allied = Allies; allied.Set(this); return(allied);}
 		bool Is_Ally_Of_Player_View(void) const;
+		HouseSet Sight_Viewers(void) const;
 		bool Has_Powered_Unit_Source(TechnoTypeClass const * type) const;
 		bool Has_Working_Building(TypeList<BuildingTypeClass const *> const & types) const;
 #ifdef _DEBUG

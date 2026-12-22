@@ -2766,6 +2766,20 @@ bool HouseClass::Is_Ally_Of_Player_View(void) const
 
 
 /// <summary>
+/// The houses that see what this house's objects uncover: itself, and under AllyReveal=yes every house it counts as an ally.
+/// </summary>
+HouseSet HouseClass::Sight_Viewers(void) const
+{
+	if (Rule->IsAllyReveal) {
+		return(Allied_Houses());
+	}
+	HouseSet viewers;
+	viewers.Set(this);
+	return(viewers);
+}
+
+
+/// <summary>
 /// Does this house have a working structure whose PowersUnit names this type?
 /// </summary>
 bool HouseClass::Has_Powered_Unit_Source(TechnoTypeClass const * type) const

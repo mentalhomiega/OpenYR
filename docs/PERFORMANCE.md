@@ -1861,8 +1861,8 @@ of the script itself. We found these causes of the others:
 
 - A scripted camera move with `ScriptedCameraZoom=yes` sets the view to 1600x900 and back, in 13 missions.
 - The shroud growing back, once a minute, in missions with `ShroudGrow=yes` (SARCHE at frames 1800 and 2700,
-  124 ms). `DisplayClass::Encroach_Shadow` asks for the whole view because `Shroud_Cell` does not flag the cell it
-  shrouds.
+  124 ms). `DisplayClass::Encroach_Shadow` asks for the whole view. `Shroud_Cell` did not flag the cell it shrouds
+  then; it does since the gap generators' pass (`gapshroud.cpp`) redraws only the cells it closes.
 - A step of the ambient light that brightens the kept layer by more than the fade allows (AINSOMNIA).
 
 ### Open after this round

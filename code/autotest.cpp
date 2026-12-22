@@ -84,6 +84,7 @@
 #include "crate.hh"
 #include "dbgprint.h"
 #include "event.h"
+#include "gapshroud.h"
 #include "globals.h"
 #include "ui/hud/uihud.h"
 #include "loadscreen.h"
@@ -5911,6 +5912,29 @@ static void Shroudhash_Step(StepType const & step)
 		}
 		DebugString("AUTOTEST shroudhash frame %d house %d %s mapped %d fogmapped %d visionary %d crc %08X\n", Frame, index, house->Class->Name(), mapped, fogmapped, (int)house->IsVisionary, (unsigned int)crc());
 	}
+}
+
+
+// gapcells x y radius: counts the cells within that many cells on each axis that are open and covered for the player, the ones
+// under a gap that shrouds the player, and the ones the radar dims for a gap of the player's side.
+static void Gapcells_Step(StepType const & step)
+{
+	int const radius = step.Y;
+	int open = 0;
+	int covered = 0;
+	int gap = 0;
+	int dimmed = 0;
+	for (int y = step.X - radius; y <= step.X + radius; y++) {
+		for (int x = step.Argument_Int() - radius; x <= step.Argument_Int() + radius; x++) {
+			Cell const cell(x, y);
+			if (!Map.In_Radar(cell)) continue;
+			CellClass const & cellptr = Map[cell];
+			(cellptr.IsMapped[PlayerPtr] ? open : covered)++;
+			gap += cellptr.GapShrouded[PlayerPtr] ? 1 : 0;
+			dimmed += Is_Under_Friendly_Gap(cellptr.Cell_Coord()) ? 1 : 0;
+		}
+	}
+	DebugString("AUTOTEST gapcells frame %d at %d,%d radius %d open %d covered %d gap %d dimmed %d\n", Frame, step.Argument_Int(), step.X, radius, open, covered, gap, dimmed);
 }
 
 
@@ -12137,6 +12161,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"cell", Cell_Step},
 		{"radarscan", Radarscan_Step},
 		{"shroudhash", Shroudhash_Step},
+		{"gapcells", Gapcells_Step},
 		{"offmapcell", Offmapcell_Step},
 		{"water", Water_Step},
 		{"terrain", Terrain_Step},
