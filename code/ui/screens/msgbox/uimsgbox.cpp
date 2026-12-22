@@ -13,6 +13,8 @@
 
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
+
+#include <algorithm>
 #include <utility>
 
 
@@ -83,6 +85,13 @@ class UIMessageBoxViewClass : public UIRmlViewClass
 		{
 		}
 
+		virtual void Sync(void) override
+		{
+			if (!IsFitted) {
+				Fit_Text();
+			}
+		}
+
 	protected:
 		virtual bool Bind(Rml::DataModelConstructor & model) override
 		{
@@ -107,7 +116,30 @@ class UIMessageBoxViewClass : public UIRmlViewClass
 		}
 
 	private:
+		// Makes the box taller when the text needs more lines than the style's box holds. The text has a height
+		// only once the document has been laid out, so this waits for it.
+		void Fit_Text(void)
+		{
+			Rml::Element * const box = Document()->GetElementById("reveal");
+			Rml::Element * const text = Document()->GetElementById("text");
+			Rml::Element * const lines = Document()->QuerySelector("#text p");
+			if (box == nullptr || text == nullptr || lines == nullptr || lines->GetOffsetHeight() <= 0.0f) {
+				return;
+			}
+			IsFitted = true;
+			float const room = Document()->GetClientHeight() - box->GetOffsetHeight();
+			float const extra = std::min(lines->GetOffsetHeight() - text->GetClientHeight(), room);
+			if (extra <= 0.0f) {
+				return;
+			}
+			float const height = box->GetOffsetHeight() + extra;
+			text->SetProperty("height", std::to_string(text->GetClientHeight() + extra) + "px");
+			box->SetProperty("height", std::to_string(height) + "px");
+			box->SetProperty("margin-top", std::to_string(-height / 2.0f) + "px");
+		}
+
 		UIMessageBoxPresenterClass & Data;
+		bool IsFitted = false;
 };
 
 }
