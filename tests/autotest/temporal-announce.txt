@@ -1,0 +1,22 @@
+; A Chrono Legionnaire's warp is announced as an attack is. The first warp on a structure raises the base attack event and line
+; (TemporalClass::Fire, 0x71AF20, into HouseClass::BuildingUnderAttack, 0x4F93E0), and a vehicle that is gone raises the unit lost one
+; (TemporalClass::Update, 0x71A760, into FootClass::Destroyed, 0x4D98C0).
+; Expected: EVA_OurBaseIsUnderAttack and a radar event at the Power Plant (GAPOWR) soon after frame 60, EVA_UnitLost and one at the Rhino (HTNK) when it
+; is gone, and the structure's own loss once GAPOWR is gone. Before the fix neither was announced.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/temporal-announce.txt -Map XMP29U2.MAP -Seconds 90 -Filter "AUTOTEST (warp|  where|  radarevent)|Speech:|Exception"
+10 command CenterBase
+20 reveal
+40 own GAPOWR 62 40
+41 own HTNK 62 20
+45 enemy CLEG 65 40
+46 enemy CLEG 65 20
+60 cellattack 65 40 62 40
+100 radarevents
+110 where GAPOWR
+400 cellattack 65 20 62 20
+410 where HTNK
+900 where HTNK
+901 radarevents
+1400 where GAPOWR
+1401 radarevents
+1410 quit

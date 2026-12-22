@@ -50,4 +50,4 @@ A firer lets go of its target when it moves into another cell, when another of i
 
 If other firers are still warping the target when the firer holding the warp lets go, the one that joined most recently takes over the warp left. Otherwise the target is freed unharmed.
 
-As in Yuri's Revenge, a player is warned when one of their harvesters is warped, and a warped structure supplies and draws no power and its animations pause.
+A player is warned when one of their harvesters is warped. The first warp on a structure counts as an attack on it: its owner hears that the base is under attack, and the house's attacked triggers spring, unless the type is [`Insignificant=yes`](/keys/insignificant/) or the structure counts as a vehicle. An object that is erased is announced as any lost object is. A warped structure supplies and draws no power and its animations pause.

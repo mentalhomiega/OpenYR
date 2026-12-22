@@ -130,6 +130,9 @@ void TemporalClass::Fire(TechnoClass * target)
 				Speak(VOX_HARVESTER_UNDER_ATTACK);
 			}
 		}
+		if (target->RTTI == RTTI_BUILDING && !target->TClass->IsInsignificant) {
+			target->House->Attacked(static_cast<BuildingClass *>(target), malicious);
+		}
 	} else {
 		Set_Ref(Owner, Next, head->Owner);
 		Set_Ref(Owner, Prev, head->Prev);
@@ -236,6 +239,7 @@ void TemporalClass::Update(void)
 		target->SlaveManager->Free_All(Owner);
 		target->SlaveManager.reset();
 	}
+	target->Death_Announcement(Owner);
 	target->Record_The_Kill(Owner);
 	target->Delete_Me();
 }
