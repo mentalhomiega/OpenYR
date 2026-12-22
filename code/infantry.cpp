@@ -4175,7 +4175,9 @@ ActionType InfantryClass::What_Action(Cell const & cell, bool check_fog, bool di
 		}
 	}
 
-	if (Is_Deployed() && (action == ACTION_MOVE || (action == ACTION_ATTACK && !Class->IsDeployFire))) {
+	// A dug-in soldier attacks only ground that its deploy weapon reaches with a clear line (InfantryClass::MouseOverCell, 0x51F800).
+	if (Is_Deployed() && (action == ACTION_MOVE
+			|| (action == ACTION_ATTACK && (!Class->IsDeployFire || !Is_Close_Enough(&Map[cell], Class->DeployFireWeapon))))) {
 		return(ACTION_NOMOVE);
 	}
 

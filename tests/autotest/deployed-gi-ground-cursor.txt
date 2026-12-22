@@ -1,0 +1,16 @@
+; With the force-fire key (Ctrl) held, a deployed GI (E1) shows the no-move cursor over ground out of its deployed weapon's reach and the attack cursor
+; over ground within it (InfantryClass::MouseOverCell, 0x51F800).
+; Expected: clickcell writes NoMove for 62,35 and Attack for 62,23. Before the fix both were Attack.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/deployed-gi-ground-cursor.txt -Map XMP29U2.MAP -Seconds 60 -Filter "AUTOTEST   (clickcell|where)|Exception"
+10 command CenterBase
+20 reveal
+40 own E1 62 20
+60 select E1
+61 command DeployObject
+150 where E1
+155 select E1
+160 hold 17
+165 clickcell E1 62 35
+170 clickcell E1 62 23
+175 release 17
+180 quit
