@@ -447,6 +447,9 @@ struct TrapObjectType {
 **	identify the filename of the mission as well as display the mission in a
 **	mission selection list.
 */
+// What stands for the digest of a map that has none, so two machines with the same such map match on its name and size.
+inline constexpr char NO_DIGEST[] = "No Digest";
+
 class MultiMission
 {
 	public:

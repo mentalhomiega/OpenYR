@@ -1,0 +1,12 @@
+; A map a player made, which has no [Digest].
+[Basic]
+Name=[2] No Digest Test
+Official=no
+GameMode=standard
+MinPlayer=2
+MaxPlayer=2
+
+[Map]
+Theater=TEMPERATE
+Size=0,0,50,50
+LocalSize=2,4,46,42

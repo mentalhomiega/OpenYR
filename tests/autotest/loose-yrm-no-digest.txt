@@ -1,0 +1,6 @@
+; A loose .yrm without a [Digest] is recognised by a LAN guest who has the same file.
+; Expects "findscenario NODIGEST.YRM: digest [No Digest] recognised".
+; Run: scripts/run_autotest.ps1 -Build agent104 -Script src-agent104/tests/autotest/loose-yrm-no-digest.txt -Mods src-agent104/tests/autotest/loose-yrm-mod -Seconds 60 -Uncapped -StopAfterSteps -Filter "findscenario|Exception"
+40 previewtime list
+45 findscenario NODIGEST.YRM
+47 quit

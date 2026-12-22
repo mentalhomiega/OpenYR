@@ -570,7 +570,7 @@ static bool Is_Same_Map(char const * file_name, unsigned int length, char const 
 	INIClass ini;
 	ini.Load(file);
 	char own_digest[32];
-	ini.Get_String("Digest", "1", "No digest here mate. Nope.", own_digest, sizeof(own_digest));
+	ini.Get_String("Digest", "1", NO_DIGEST, own_digest, sizeof(own_digest));
 	return(strcmp(digest, own_digest) == 0);
 }
 

@@ -1358,7 +1358,7 @@ void SessionClass::Read_Scenario_Descriptions(void)
 			ini.Load(file);
 
 			ini.Get_String("Basic", "Name", "No Name", name_buffer, sizeof(name_buffer) );
-			ini.Get_String("Digest", "1", "No Digest", digest_buffer, sizeof(digest_buffer) );
+			ini.Get_String("Digest", "1", NO_DIGEST, digest_buffer, sizeof(digest_buffer) );
 			DebugString("Loose map %s: %s\n", file_name.c_str(), name_buffer);
 			Scenarios.Add(new MultiMission(file_name.c_str(), name_buffer, digest_buffer,ini.Get_Bool("Basic", "Official", false)));
 		}
@@ -1875,7 +1875,7 @@ void MultiMission::Set_Digest(char const * digest)
 		strncpy(Digest, digest, ARRAY_SIZE(Digest));
 		Digest[ARRAY_SIZE(Digest) - 1] = '\0';
 	} else {
-		strcpy(Digest, "No Digest");
+		strcpy(Digest, NO_DIGEST);
 	}
 }
 
