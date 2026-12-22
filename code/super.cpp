@@ -1118,7 +1118,7 @@ void SuperClass::Paradrop(Cell const & cell) const
 		ParaDropList const * const owner_lists[] = {&House->Class->ParaDrop, side != NULL ? &side->ParaDrop : NULL};
 		bool weapon_keys = false;
 		for (int number = 1; number <= plane_count; number++) {
-			weapon_keys |= keys.Para_Plan(number, House->Class->Name(), side_name, plans[number - 1]);
+			weapon_keys |= keys.Para_Plan(number, House->Own_Country_Name(), side_name, plans[number - 1]);
 			for (ParaDropList const * list : owner_lists) {
 				if (list != NULL && list->IsSet) {
 					plans[number - 1].Fill_From(*list);

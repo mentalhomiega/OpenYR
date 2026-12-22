@@ -1,0 +1,16 @@
+; Mental Omega Soviet 24: Death's Hand (SHAND): the allied computer houses fire the two paradrops the map changes. The map gives
+; ParaDrop.Latin.Types and ParaDrop.Chinese.Types; its houses are called "Latin House" and "Chinese House", of the countries Latin
+; and Chinese, and the keys go by the country.
+; Expected: at frames 7000 and 10000 no "where" line has E1, GGI or HIJACKER of Latin House or Chinese House, and there are SHOCK of
+; Latin House at frame 7000 and CYBO of Latin House at frame 10000. Before the fix the drops were 6 GIs with 4 Guardian GIs and
+; 3 Hijackers, the weapons' plain lists.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/mo-shand-paradrop-country.txt -Mods MentalOmega -Map SHAND.MAP -Campaign -Difficulty 1 -Width 640 -Height 480 -Seconds 600 -Uncapped -Filter "AUTOTEST   where|TEAMTRACE.*(American|Hijackers).*fired|Exception"
+1 teamtrace 1
+1 detaillog 0
+7000 where E1
+7000 where GGI
+7000 where SHOCK
+10000 where HIJACKER
+10000 where CYBO
+10001 quit
