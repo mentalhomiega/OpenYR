@@ -1,7 +1,7 @@
 ; A Soviet Amphibious Transport (SAPC, Hover, Naval=yes) carrying a Rhino and a War Miner is ordered to unload on Lostlake.mmx, with stock rules.
 ; The passengers are put aboard with embark. gamemd's UnitClass::Mission_Unload (0x73D630, MissionStatus 0) sends a transport that stands on a
 ; water cell with no destination to the nearest wheel-passable cell found by MapClass::NearByLocation (0x56DC20, rings out to 32 cells), and it unloads there.
-; 1. Beside the shore (water cell 82,45) it sails to land at 82,54 and the Rhino and the War Miner get out beside it.
+; 1. Beside the shore (water cell 82,45) it sails to land at 82,54 and the Rhino (81,56) and the War Miner (81,55) get out beside it, not on its own cell.
 ; 2. In open water (88,45) it does the same: it sails to 82,54 and unloads there.
 ; Run: scripts/run_autotest.ps1 -Build agent105 -Map Lostlake.mmx -Country 8 -Script src-agent105/tests/autotest/naval-unload-gamemd.txt -Settings "[Options]<newline>DebugMode=yes" -Seconds 300 -Filter "AUTOTEST   where|AUTOTEST unload|Exception"
 30 command CenterBase

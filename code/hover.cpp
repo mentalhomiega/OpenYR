@@ -204,6 +204,9 @@ bool HoverLocomotionClass::Process(void)
 				// gamemd returns a non-zero byte (7) here, which its caller reads as still moving.
 				if (!LinkedTo->IsActive || LinkedTo->IsInLimbo || LinkedTo->IsFalling) return(true);
 				if (ok == MOVE_OK && HeadToCoord == COORD_NONE) {
+					// A unit that stops here takes its cell, so that nothing else is placed on it (gamemd 0x5146BD).
+					LinkedTo->Set_Occupy_Bit(LinkedTo->PositionCoord);
+
 					/*
 					**	Perform "per cell" activities.
 					*/
