@@ -802,7 +802,7 @@ An EM pulse granted by the [Add 1-time special weapon](/mapping/actions/taction-
 
 ### Generic warhead
 
-A `Type=GenericWarhead` weapon detonates [`SW.Warhead=`](/keys/sw.warhead/) on the target cell for [`SW.Damage=`](/keys/sw.damage/), as a bullet's impact would. Everything in the warhead's spread takes damage, credited to the firing house. The warhead's explosion animation plays, and the map takes the warhead's lighting when the warhead is [`Bright=yes`](/keys/bright/).
+A `Type=GenericWarhead` weapon detonates [`SW.Warhead=`](/keys/sw.warhead/) on the target cell for [`SW.Damage=`](/keys/sw.damage/), as a bullet's impact would. Everything in the warhead's spread takes damage, credited to the firing house. The blast counts as that house's attack, so the warhead's [`AffectsAllies`](/keys/affectsallies/), [`AffectsOwner`](/keys/affectsowner/#scope-warheadtype) and `AffectsEnemies` decide whom it reaches. The warhead's explosion animation plays, and the map takes the warhead's lighting when the warhead is [`Bright=yes`](/keys/bright/).
 
 A weapon with no `SW.Warhead=` does nothing when fired. With `SW.Damage=` of 0 or less, the warhead's attached effects still apply, but no explosion animation or lighting is shown. Other behaviors read these two keys in their own ways, and each key's page lists them.
 

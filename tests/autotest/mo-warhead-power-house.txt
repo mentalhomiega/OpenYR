@@ -1,0 +1,25 @@
+; A Type=GenericWarhead super weapon attacks for the house that fires it, so AffectsAllies=no and AffectsOwner=no spare that house (Ares).
+; Chaos Touch and Target Painter are fired where two Lashers (LTNK, the player's) and two Rhinos (HTNK, the enemy's) stand; the other
+; pair of each stands far off.
+; Expected: after each shot `effects` gives a count of 1 for the two enemy tanks near the shot and 0 for the player's. Before the
+; change the player's tanks had the effects too.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-warhead-power-house.txt -Mods MentalOmega -Uncapped -Seconds 120 -Filter "AUTOTEST   (where|hit|effects)|SUPER|AUTOTEST frame|Exception"
+30 command CenterBase
+35 reveal
+40 credits 20000
+45 own LTNK 50 44
+46 enemy HTNK 51 45
+47 own LTNK 64 44
+48 enemy HTNK 65 45
+49 paralyze LTNK 900
+50 paralyze HTNK 900
+60 supercameo ChaosTouchSpecial
+61 fire ChaosTouchSpecial 50 44
+66 effects LTNK
+66 effects HTNK
+90 supercameo TargetPainterSpecial
+91 fire TargetPainterSpecial 64 44
+96 effects LTNK
+96 effects HTNK
+120 quit

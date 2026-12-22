@@ -643,7 +643,8 @@ double SuperClass::Drain_Ratio(void) const
 
 /// <summary>
 /// Detonates the weapon's SW.Warhead at the cell with SW.Damage, as a bullet's impact would: damage
-/// to everything in the warhead's spread, the warhead's explosion animation, and its lighting. A
+/// to everything in the warhead's spread, the warhead's explosion animation, and its lighting. The blast
+/// attacks for the weapon's house, so AffectsAllies, AffectsOwner and AffectsEnemies hold. A
 /// weapon without a warhead does nothing. Damage of zero or less still applies the warhead's attached
 /// effects, but shows no explosion animation or lighting.
 /// </summary>
@@ -660,7 +661,7 @@ void SuperClass::Generic_Warhead(Cell const & cell) const
 		coord.Z += BRIDGE_LEPTON_HEIGHT;
 	}
 
-	Explosion_Damage(coord, keys.Damage, NULL, keys.Warhead, true, House);
+	Explosion_Damage(coord, keys.Damage, NULL, keys.Warhead, true, House, NULL, NULL, true);
 
 	AnimTypeClass const * anim = keys.Damage > 0 ? Combat_Anim(keys.Damage, keys.Warhead, Map[cell].Land_Type(), coord) : NULL;
 	if (anim != NULL) {
