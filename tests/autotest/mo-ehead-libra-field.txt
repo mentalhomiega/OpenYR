@@ -1,0 +1,43 @@
+; Mental Omega Epsilon 20 Machinehead [EHEAD], objective 5: Libra's anti-gravity field kills the Centurion under the Iron Curtain.
+; The mission text says that only the field can. The field is an animation whose warhead has Rocker=yes; the map gives the Centurion (CNTR) Weight=1,
+; so the field tips it over, and a vehicle tipped past 180 degrees dies whatever protects it (TechnoClass 0x70BC23).
+; Forced: the steps of mo-ehead-win.txt up to objective 5; the player's units are invulnerable; the Centurion's Iron Curtain is renewed for the whole test.
+; By orders: Libra walks from her landing place to the Centurion and deploys once beside it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent133 -Script src-agent133/tests/autotest/mo-ehead-libra-field.txt -Mods MentalOmega -Map EHEAD.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST   (rock|ironcurtain)|AUTOTEST wait|AUTOTEST game over|Game end|Exception"
+; Expected: the sideways tilt grows by about 0.04 rad a frame until it passes 3.14, the strength stays 10000, and trigger 01001172 "[Ob3/2]CNTR Destroyed" springs.
+3 command DebugInvulnerable
+1 triggerlog 1
+2 detaillog 0
+; node 01000904 "[Ob1/F]All AirBase Captured": HOUSE_OWNS_TECH 4,NAAIR
+1650 runtrigger 01000904
+1652 waittrigger 01000920 9000
+; node 01000942 "[Ob2]FOX Ready": HOUSE_OWNS_TECH 16,FOX
+1654 runtrigger 01000942
+1656 waittrigger 01000944 9000
+; node 01000948 "[Ob2]CNTR Under Attack": FIRST_DAMAGED_ANY 0
+1658 runtrigger 01000948
+1660 waittrigger 01000774 9000
+; node 01000980 "[Ob3]Libra Flash": ENTERED_OR_OVERFLOWN 6
+1661 waittrigger 01000763 9000
+1662 runtrigger 01000980
+1664 waittrigger 01001002 9000
+; node 01001058 "[Ob3]IronCurtainDestroyed": DESTROYED_ANY 0
+1666 killtag 01001059
+1668 waittrigger 01001058 900
+1670 waittrigger 01001002 9000
+; node 01001065 "[Ob3]All IronDragon Destroyed": DESTROYED_ANY 0
+1672 killtag 01001066
+1674 waittrigger 01001065 900
+1676 waittrigger 01001148 9000
+1700 move LIBRA 59 165
+2610 move LIBRA 59 165
+3000 waitcell LIBRA 59 165 3 3000
+3010 ironcurtain CNTR 5000
+3020 select LIBRA
+3021 command DeployObject
+3040 rock CNTR
+3060 rock CNTR
+3080 rock CNTR
+3100 rock CNTR
+3110 waittrigger 01001172 600
+3120 quit
