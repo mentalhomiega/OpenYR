@@ -1414,7 +1414,7 @@ static RetcodeType Wait_For_Players(int first_time, ConnManClass *net,
 				}
 
 				int votes = Session.KickVoteCount[player_id];
-				if (votes >= Session.Players.Count() - 1) {
+				if (NetSemantic::Is_Voted_Out(votes, Session.Players.Count())) {
 					DebugString("Kicking player %s from the game due to %d votes\n", Session.Players[i]->Name, votes);
 					if (i == 0) {
 						DebugString("Outvoted player is me!\n");

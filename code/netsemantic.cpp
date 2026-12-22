@@ -26,6 +26,13 @@ namespace NetSemantic
 	}
 
 
+	/// <summary>Reports whether every other player has voted a player out. The last player left has nobody to be voted out by.</summary>
+	bool Is_Voted_Out(int votes, int players) noexcept
+	{
+		return(players > 1 && votes >= players - 1);
+	}
+
+
 	/// <summary>Checks a game-speed selector before table lookup.</summary>
 	bool Game_Speed_Is_Valid(int game_speed) noexcept
 	{

@@ -302,6 +302,8 @@ void Test_Event_Semantics(void)
 	Check(!NetSemantic::Index_Is_Valid(1, 1), "index validation rejects the one-past entry");
 	Check(NetSemantic::Subject_Owner_Is_Valid(3, 3), "a synchronized subject may be controlled by its owner");
 	Check(!NetSemantic::Subject_Owner_Is_Valid(3, 4), "a synchronized subject rejects another player's identity");
+	Check(NetSemantic::Is_Voted_Out(1, 2) && NetSemantic::Is_Voted_Out(2, 3) && !NetSemantic::Is_Voted_Out(1, 3), "a player is out when all the others vote for it");
+	Check(!NetSemantic::Is_Voted_Out(0, 1) && !NetSemantic::Is_Voted_Out(1, 1), "the last player left cannot be voted out");
 	Check(NetSemantic::Game_Speed_Is_Valid(0) && NetSemantic::Game_Speed_Is_Valid(6), "game-speed validation accepts both legal edges");
 	Check(!NetSemantic::Game_Speed_Is_Valid(-1) && !NetSemantic::Game_Speed_Is_Valid(7), "game-speed validation rejects both outside edges");
 	Check(NetSemantic::SPEED_SETTING_COUNT == 7, "the game controls offer seven game speeds, 0 to 6");
