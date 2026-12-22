@@ -201,8 +201,8 @@ A steered projectile that stops gaining on its target detonates instead of circl
 
 A steered projectile that crosses the height of a bridge deck over a bridge cell, from above or below, ends its flight at deck height.
 
-:::note[A homing shot that loses its target climbs away]
-A steered projectile loses its target when that target is destroyed, captured, enters a transport or a structure, or starts to cloak. With nothing to home on, the projectile turns toward a 45-degree climb at its turn allowance and keeps flying at its speed. It goes off once it is at least [`MissileSafetyAltitude`](/keys/missilesafetyaltitude/) leptons above the ground, or when it reaches the ground. A projectile slower than 1 lepton a frame counts as arrived and goes off where it is.
+:::note[What a shot does when its target is gone]
+A projectile loses its target when that target is destroyed, captured, enters a transport or a structure, or starts to cloak. If the target was on the ground, the projectile flies on to the cell it stood on and goes off there, so it can still hurt what is beside it. If the target was in the air, a steered projectile has nothing to home on. It turns toward a 45-degree climb at its turn allowance and keeps flying at its speed. It goes off once it is at least [`MissileSafetyAltitude`](/keys/missilesafetyaltitude/) leptons above the ground, or when it reaches the ground. A projectile slower than 1 lepton a frame counts as arrived and goes off where it is.
 :::
 
 ## Ballistic flight
@@ -282,7 +282,7 @@ This table gathers every way a flight ends, in the order a turn tests them. The 
 
 A `Vertical=yes` projectile also ends its flight when it meets the ground, crosses a bridge deck or climbs above [`DetonationAltitude`](/keys/detonationaltitude/).
 
-The blast does not always go off where the projectile stood. Up to three moves pull it onto the target, applied in this order. None of them applies once the projectile has lost its target.
+The blast does not always go off where the projectile stood. Up to three moves pull it onto the target, applied in this order. None of them applies once the projectile has lost a target in the air. A projectile whose target on the ground is gone uses that target's cell instead.
 
 1. The blast moves onto the target's center when the projectile is neither [`Airburst=yes`](/keys/airburst/) nor [`Inaccurate=yes`](/keys/inaccurate/), and **Any of:**
    - the fuse tripped within 64 leptons of the point it was set on;

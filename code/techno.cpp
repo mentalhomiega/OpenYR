@@ -11027,8 +11027,13 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 		if (MindControlledBy == target) {
 			Set_Ref(this, MindControlledBy, NULL);
 		}
+		// A transport that is itself carried keeps its passengers, so they hold their fire (TechnoClass::PointerExpired, 0x7077C0).
 		if (Transporter == target) {
-			Set_Ref(this, Transporter, NULL);
+			bool const aboard = !clearing && ScenarioInit == 0 && Transporter->IsActive && Transporter->Strength > 0
+				&& Transporter->Passenger_Seat((FootClass const *)this) != 0;
+			if (!aboard) {
+				Set_Ref(this, Transporter, NULL);
+			}
 		}
 		if (TemporalImUsing) {
 			TemporalImUsing->Detach(target);

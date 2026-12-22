@@ -1163,7 +1163,13 @@ void BulletClass::Detach(AbstractClass const * target, bool all)
 		Set_Ref(this, Payback, NULL);
 	}
 	if (TarCom == target) {
-		Set_Ref(this, TarCom, NULL);
+		// A target on the ground leaves the shot its cell to hit; one in the air is lost (BulletClass::PointerExpired, 0x4684E0).
+		CellClass * under = NULL;
+		if (target != NULL && ScenarioInit == 0 && !ObjectTeardown::Is_Active() && !target->In_Air()) {
+			Coord const spot = target->Center_Coord();
+			under = Map.Holds_Cell(spot) ? &Map[spot] : NULL;
+		}
+		Set_Ref(this, TarCom, under);
 	}
 	if (Class == target) {
 		Class = NULL;

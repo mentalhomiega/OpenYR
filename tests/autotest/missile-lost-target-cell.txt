@@ -1,0 +1,20 @@
+; A missile whose target on the ground dies flies on to the cell where it stood (BulletClass::PointerExpired, 0x4684E0). Three
+; IFVs (FV) fire together at a Rhino tank (HTNK) with 1% of its strength left; a conscript (E2) stands beside it.
+; The first missile destroys the tank near frame 111 with five more on the way.
+; Expected: the last "bullet" line of each of the first six missiles gives x 16000 y 10880 z 208, the ground in the middle of cell 62,42.
+; Before the fix the five left over burst in the air short of the tank, at z 505 to 604.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/missile-lost-target-cell.txt -Map XMP29U2.MAP -Seconds 60 -Filter "AUTOTEST bullet|AUTOTEST   (hit|where)|DAMAGETRACE|Exception"
+10 command CenterBase
+20 reveal
+40 own FV 56 41
+41 own FV 56 42
+42 own FV 56 43
+43 enemy HTNK 62 42
+44 enemy E2 63 42
+60 hurtany HTNK 1 enemy
+61 damagetrace E2
+62 samplebullets 1
+70 strike FV 62 42
+200 where HTNK
+201 where E2
+210 quit
