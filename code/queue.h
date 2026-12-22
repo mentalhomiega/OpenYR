@@ -60,3 +60,4 @@ void Destroy_Connection_And_Frame_Sync(int id, int error);
 
 extern BasicTimerClass<SystemTimerClass> SentFrameSyncTimer;
 extern int SentFrameSyncCount;
+extern unsigned short StartingOrderCount;

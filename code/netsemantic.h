@@ -10,6 +10,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 
 
 namespace NetSemantic
@@ -20,6 +21,16 @@ namespace NetSemantic
 	// The game speeds the game controls offer, 0 to SPEED_SETTING_COUNT - 1. OptionsClass::MAX_SPEED_SETTING
 	// is defined as this count, so the network, recording and options ranges cannot drift apart.
 	constexpr int SPEED_SETTING_COUNT = 7;
+
+	/*
+	 * The orders a peer has sent in all, from the total known so far and the 16-bit count in its latest packet, which
+	 * starts again at zero after 65,535 orders. A packet older than the known total does not lower it.
+	 */
+	constexpr std::uint32_t Total_Orders_Sent(std::uint32_t known, std::uint16_t count) noexcept
+	{
+		std::int16_t const ahead = static_cast<std::int16_t>(static_cast<std::uint16_t>(count - static_cast<std::uint16_t>(known)));
+		return(ahead > 0 ? known + static_cast<std::uint32_t>(ahead) : known);
+	}
 
 	bool Index_Is_Valid(int index, std::size_t count) noexcept;
 	bool Subject_Owner_Is_Valid(int sender, int owner) noexcept;

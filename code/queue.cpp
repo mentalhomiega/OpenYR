@@ -288,6 +288,7 @@ FrameSyncStruct SyncBarFrameSync[MAX_NETWORK_PLAYERS - 1];
 BasicTimerClass<SystemTimerClass> SentFrameSyncTimer;
 FrameSyncStruct TheirFrameSync[MAX_NETWORK_PLAYERS - 1];
 unsigned short SentCommandCount;								// # cmds I've sent out
+unsigned short StartingOrderCount;							// what every player's order count starts at; an autotest step sets it
 // Frame of the previous Execute_DoList call; a send-period decrease can skip an event's frame.
 static int LastExecutedFrame = -1;
 
@@ -870,11 +871,11 @@ static void Queue_AI_Multiplayer(void)
 		//.....................................................................
 		for (i = 0; i < MAX_NETWORK_PLAYERS - 1; i++) {
 			TheirFrameSync[i].frame = -1;
-			TheirFrameSync[i].sent = 0;
-			TheirFrameSync[i].recv = 0;
+			TheirFrameSync[i].sent = StartingOrderCount;
+			TheirFrameSync[i].recv = StartingOrderCount;
 		}
 		skip_crc = Session.LoadGame ? Frame + ARRAY_SIZE(CRC) : 1;
-		SentCommandCount = 0;
+		SentCommandCount = StartingOrderCount;
 		LastExecutedFrame = Frame - 1;
 		LastRoundTripProbeFrame = Frame - ROUND_TRIP_PROBE_FRAMES;
 		for (i = 0; i < ARRAY_SIZE(CRC); i++)
@@ -2055,9 +2056,10 @@ static RetcodeType Process_Receive_Packet(ConnManClass *net,
 	// Extract the other player's CommandCount.  This count will include
 	// the commands in this packet, if there are any.
 	//------------------------------------------------------------------------
-	if (event.Data.FrameInfo.CommandCount > their[index].sent) {
+	unsigned int const orders_sent = NetSemantic::Total_Orders_Sent(their[index].sent, event.Data.FrameInfo.CommandCount);
+	if (orders_sent != their[index].sent) {
 
-		unsigned int const command_count_delta = static_cast<unsigned int>(event.Data.FrameInfo.CommandCount) - their[index].sent;
+		unsigned int const command_count_delta = orders_sent - their[index].sent;
 		if (command_count_delta > 500) {
 			FILE *fp;
 			fp = fopen("badcount.txt","wt");
@@ -2079,7 +2081,7 @@ static RetcodeType Process_Receive_Packet(ConnManClass *net,
 			}
 		}
 
-		their[index].sent = event.Data.FrameInfo.CommandCount;
+		their[index].sent = orders_sent;
 	}
 
 	//------------------------------------------------------------------------

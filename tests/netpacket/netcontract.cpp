@@ -292,6 +292,11 @@ void Test_Frame_Arithmetic(void)
 
 void Test_Event_Semantics(void)
 {
+	Check(NetSemantic::Total_Orders_Sent(10, 12) == 12 && NetSemantic::Total_Orders_Sent(12, 12) == 12, "order count: a newer packet raises the total");
+	Check(NetSemantic::Total_Orders_Sent(12, 10) == 12, "order count: an older packet does not lower the total");
+	Check(NetSemantic::Total_Orders_Sent(65534, 3) == 65539, "order count: the total goes on when the 16-bit count starts again");
+	Check(NetSemantic::Total_Orders_Sent(65539, 65534) == 65539, "order count: a late packet from before the wrap does not count again");
+	Check(NetSemantic::Total_Orders_Sent(131070, 1) == 131073, "order count: the second wrap counts like the first");
 	Check(NetSemantic::Index_Is_Valid(0, 1), "index validation accepts the first collection entry");
 	Check(!NetSemantic::Index_Is_Valid(-1, 1), "index validation rejects a negative entry");
 	Check(!NetSemantic::Index_Is_Valid(1, 1), "index validation rejects the one-past entry");

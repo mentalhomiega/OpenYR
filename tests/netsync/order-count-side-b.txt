@@ -1,0 +1,4 @@
+; Side B of order-count-side-a.txt. It gives no orders; it must take the same starting count.
+; Run: see order-count-side-a.txt.
+0 ordercount 65530
+1 log netsync side B: waits for side A's orders

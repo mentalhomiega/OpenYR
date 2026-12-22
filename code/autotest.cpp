@@ -11295,6 +11295,15 @@ static void Skipids_Step(StepType const & step)
 }
 
 
+// ordercount <count>: at frame 0 of a network match, starts every player's count of sent orders there, so a short test
+// can pass the count's 16-bit limit. Every copy of the match needs the same line.
+static void Ordercount_Step(StepType const & step)
+{
+	StartingOrderCount = static_cast<unsigned short>(step.Argument_Int());
+	DebugString("AUTOTEST ordercount %d\n", (int)StartingOrderCount);
+}
+
+
 // stall <ms>: keeps the main thread busy without pumping messages, so the hang watchdog reports it.
 static void Stall_Step(StepType const & step)
 {
@@ -12263,6 +12272,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"framedump", Framedump_Step},
 		{"typesread", No_Action_Step},
 		{"skipids", Skipids_Step},
+		{"ordercount", Ordercount_Step},
 		{"stall", Stall_Step},
 		{"loadstall", Loadstall_Step},
 		{"orphanload", Orphanload_Step},
