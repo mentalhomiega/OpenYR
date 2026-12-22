@@ -1464,12 +1464,14 @@ void LoadScreenClass::Draw_Sides(void)
 
 
 /// <summary>
-/// Mounts the loading archives LOADMD.MIX and LOAD.MIX, which hold the loading art, until End releases them.
+/// Mounts the loading archives LOADMD.MIX and LOAD.MIX, which hold the loading art, until End releases them. Both hold
+/// pictures of the same names for each game's missions, and the first mounted is searched first.
 /// </summary>
-void LoadScreenClass::Mount_Art(void)
+/// <param name="red_alert_2">True to find Red Alert 2's pictures ahead of Yuri's Revenge's.</param>
+void LoadScreenClass::Mount_Art(bool red_alert_2)
 {
-	LoadMix = Mount("LOADMD.MIX");
-	BaseLoadMix = Mount("LOAD.MIX");
+	LoadMix = Mount(red_alert_2 ? "LOAD.MIX" : "LOADMD.MIX");
+	BaseLoadMix = Mount(red_alert_2 ? "LOADMD.MIX" : "LOAD.MIX");
 }
 
 

@@ -15,13 +15,18 @@
 #include "ccfile.h"
 #include "ccini.h"
 #include "crc.h"
+#include "dbgprint.h"
+#include "_deploymentconfig.h"
+#include "deploymentconfig.h"
 #include "globals.h"
 #include "modchoice.h"
 #include "mods.h"
+#include "rawfile.h"
 #include "savestream.h"
 #include "scenario.h"
 #include "sun.h"
 #include "tracker.h"
+#include "ui/uitheme.h"
 #include "vector.h"
 
 #include <algorithm>
@@ -196,6 +201,61 @@ void Read_Battle_INI(CCINIClass const & ini, std::string const & pack)
 
 		campaign->Read_INI(ini);
 	}
+}
+
+
+// Whether the main game's campaigns include a Red Alert 2 mission that OpenYR's own list does not hold.
+static bool Other_List_Has_RA2_Missions(CCINIClass const & own)
+{
+	for (int index = 0; index < Campaigns.Count(); index++) {
+		CampaignClass const * campaign = Campaigns[index];
+		if (campaign != NULL && campaign->Pack.empty() && campaign->ScenarioArchive == "RA2"
+			&& Campaign_Is_Mission_File(campaign->ScenarioName) && !own.Section_Present(campaign->Name())) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+void Read_RA2_Campaigns(void)
+{
+	std::vector<ModClass> const & mods = Active_Mods();
+	bool const total = std::any_of(mods.begin(), mods.end(), [](ModClass const & mod) { return(mod.Kind == ModKindType::TOTAL); });
+	if (!DeploymentConfig.Offers_RA2_Missions() || (total && !DeploymentConfig.RA2Missions.has_value())) {
+		return;
+	}
+
+	std::string const name = UI_Theme_Base_Directory() + "ra2campaigns.ini";
+	RawFileClass file(name.c_str());
+	CCINIClass ini;
+	if (!file.Is_Available() || !ini.Load(file, false) || Other_List_Has_RA2_Missions(ini)) {
+		return;
+	}
+
+	// The header entries, which name no map, are of no use when no mission is left.
+	std::vector<std::string> missing;
+	int missions = 0;
+	for (int index = 0; index < ini.Entry_Count("Battles"); index++) {
+		char const * const entry = ini.Get_Entry("Battles", index);
+		std::string archive;
+		std::string map;
+		if (Campaign_Split_Scenario(ini.Get_String(ini.Get_String("Battles", entry).c_str(), "Scenario"), archive, map)) {
+			if (CCFileClass(map.c_str()).Is_Available()) {
+				missions++;
+			} else {
+				missing.push_back(entry);
+			}
+		}
+	}
+	if (missions == 0) {
+		return;
+	}
+	for (std::string const & entry : missing) {
+		ini.Clear("Battles", entry.c_str());
+	}
+	Read_Battle_INI(ini);
+	DebugString("Campaigns: %d Red Alert 2 missions listed, %d without a map.\n", missions, (int)missing.size());
 }
 
 

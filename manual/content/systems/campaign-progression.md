@@ -133,7 +133,7 @@ The carried amount is not used up. Each replay or restart of the mission grants 
 
 ## Choosing the next mission
 
-A Red Alert 2 mission uses neither of the routes below. The next campaign in the list loads when it is a Red Alert 2 mission whose map is on hand, and otherwise the game returns to the menu.
+A [Red Alert 2 mission](#red-alert-2-missions) uses neither of the routes below. The next campaign in the list loads when it is a Red Alert 2 mission whose map is on hand, and otherwise the game returns to the menu.
 
 By default, winning takes the first choice of the won mission's stage: the choice with the lowest key number in the stage's list, as [Taking the first choice](#taking-the-first-choice) describes. No screen opens, so the player does not pick the next mission. The chosen stage's mission loads next. A stage with no `MapVQ=` takes no choice, and the mission just won loads again.
 
@@ -198,3 +198,8 @@ Three things read the number:
 Starting a new campaign does not reset the number, so the campaign inherits whatever value the last game left. A campaign that ends through its final mission, `OneTimeOnly` or a declined replay leaves the number raised. A campaign started next, in the same run of the game, then begins with that number: its animated introduction does not play, and its houses without `TechLevel=` start at the higher tech level. After a LAN game, the number is that map's list position, so the introduction and the default tech level depend on which map was played.
 
 The introduction played is `INTR<n>.VQA`, where `n` is the campaign's [`CD=`](/keys/cd/). If that file is not available, `INTRO.VQA` plays instead. Each original campaign shipped its introduction as `INTRO.VQA` on its own disc, so a deployment holding every campaign needs the numbered names to play more than one of them.
+
+## Red Alert 2 missions
+
+The game lists the 26 missions of Red Alert 2 from `ui/ra2campaigns.ini`, whose entries have the `RA2->` prefix in [`Scenario`](/keys/scenario/). It reads that file last and only when no other campaign list names a Red Alert 2 mission, and it leaves out a mission whose map is not in the game files. A mod turns the list on or off with [`[Missions] RedAlert2=`](/formats/mod-ini/).
+

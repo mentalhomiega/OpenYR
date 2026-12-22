@@ -91,7 +91,7 @@ class LoadScreenClass
 
 		// Mounts the archives the loading art is in. A loading screen mounts them in Begin; anything else that draws
 		// the art mounts them here, and End or the destructor releases them.
-		void Mount_Art(void);
+		void Mount_Art(bool red_alert_2 = false);
 
 		// Starts the match's loading theme, once the rules that name it have been read.
 		void Play_Theme(void);

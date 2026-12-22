@@ -335,6 +335,32 @@ void Test_Palette_Names(void)
 	Check(config.GamePaletteFile == "TEMPERAT.PAL", "as they stand in Red Alert 2");
 }
 
+
+void Test_RA2_Missions(void)
+{
+	std::string const path = Root + "\\OPENTS.INI";
+	DeploymentConfigClass config;
+	Check(config.Offers_RA2_Missions(), "the game's own rules offer the Red Alert 2 missions");
+
+	Write_File(path, "[Files]\nRules=RULESMO.INI\nBattle=BATTLEMO.INI\n");
+	config.Read_File("");
+	Check(!config.Offers_RA2_Missions(), "a total conversion's do not");
+
+	Write_File(path, "[Files]\nBattle=OTHER.INI\n");
+	config.Read_File("");
+	Check(!config.Offers_RA2_Missions(), "nor does a battle list of a mod's own");
+
+	Write_File(path, "[Files]\nRules=RULESMO.INI\n[Missions]\nRedAlert2=yes\n");
+	config.Read_File("");
+	Check(config.Offers_RA2_Missions(), "yes turns both on");
+
+	Write_File(path, "[Missions]\nRedAlert2=no\n");
+	config.Read_File("");
+	Check(!config.Offers_RA2_Missions(), "and no turns both off");
+
+	Remove_File(path);
+}
+
 }
 
 
@@ -360,6 +386,7 @@ int main(void)
 	Test_File_Names();
 	Test_Expansion_File_Names();
 	Test_Palette_Names();
+	Test_RA2_Missions();
 
 	Remove_Root();
 

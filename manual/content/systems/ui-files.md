@@ -23,6 +23,7 @@ The `ui` directory sits beside the executable and holds everything the screens a
 | `cursor.png` | The arrow pointer shown over the screens, with its tip at the top-left pixel. [`SystemCursor`](/keys/systemcursor/) replaces it with the Windows pointer |
 | `arrow-up.png`, `arrow-down.png` | The arrows the menu styles draw on scroll bars and drop-down lists |
 | `credits.ini` | The text of the Credits screen: `[Credits] Sections=` lists the sections to show, in order, and each listed section holds a `Heading=` and its lines. An empty value is a blank line. Edit it to change the names without a rebuild |
+| `ra2campaigns.ini` | The Red Alert 2 missions of the [campaign list](/systems/campaign-progression/), read after every other campaign list |
 | `themes/<style>/` | The files of each [menu style](#menu-styles) |
 | `Arimo.ttf` | The face a font family uses when its own face is missing, with its license in `OFL.txt` |
 

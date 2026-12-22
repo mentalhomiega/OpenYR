@@ -40,6 +40,13 @@ inline bool Campaign_Split_Scenario(std::string const & value, std::string & arc
 }
 
 
+// Whether a Red Alert 2 map is one of the Boot Camp lessons, whose names start with TRN. The map name is upper case.
+inline bool Campaign_Is_Boot_Camp_Map(std::string const & map)
+{
+	return(map.compare(0, 3, "TRN") == 0);
+}
+
+
 /*
  * Which side a campaign's first map belongs to. The battle files name Allied maps with an ALL
  * prefix and Soviet maps with an SOV prefix; anything else, such as a tutorial, is neither. The

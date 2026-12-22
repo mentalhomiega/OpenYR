@@ -228,6 +228,7 @@ List=INI\BattleClient.ini
 | --- | --- |
 | `List` | The mission list file, relative to the mod's folder. `no` turns the list off for this mod. Without the key the game uses `INI\BattleClient.ini` or `INI\Battle.ini` from the folder when one is there. |
 | `Progress` | `no` turns off the count of won missions in the group headers of the mission list. Without the key, or with `yes`, the counts show. |
+| `RedAlert2` | `yes` lists the [Red Alert 2 missions](/systems/campaign-progression/#red-alert-2-missions) and `no` leaves them out. Without the key they are listed while the game reads Yuri's Revenge's own `RULESMD.INI` and `BATTLEMD.INI` and no active mod is a total conversion. |
 
 The browser reads the list's `[Battles]` section in order, as the client does. A value that names a section without `Scenario=` is a group heading, and its `Description=` is the group's title, with the dashes around it dropped; a heading with a blank description only spaces the client's list and is not shown. Any other section is a mission. Its `Scenario=` names the map of a campaign the game offers, `Description=` is its name in the list, `LongDescription=` is its briefing text with each `@` a line break, and `Enabled=no` shows it greyed out so it cannot start. A value that names no section is passed over, and so is a mission whose map is no campaign of the game.
 

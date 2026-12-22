@@ -98,6 +98,11 @@ class CampaignClass : public AbstractTypeClass
 // the main game's and from other packs' that use the same section names.
 void Read_Battle_INI(CCINIClass const & ini, std::string const & pack = std::string());
 
+// Reads OpenYR's own list of the Red Alert 2 missions, ui/ra2campaigns.ini, with the missions whose maps the game files hold.
+// Does nothing when another battle list of the main game names a Red Alert 2 mission, or when the mods in force offer none
+// (DeploymentConfigClass::Offers_RA2_Missions). Call it after every other battle list is read.
+void Read_RA2_Campaigns(void);
+
 // Makes the files the campaign opens come from its mission pack first and leaves other packs out of the search; a campaign of
 // the main game, or none, gets the main game's files (see Use_Campaign_Files in mods.h). Does nothing while no pack is active.
 void Use_Campaign_Files_Of(int campaign);

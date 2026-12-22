@@ -97,7 +97,7 @@ std::string Mission_Briefing(char const * map)
 
 /// <summary>
 /// Groups a campaign by its archive and its map's side. A map's name starts with ALL for the Allied missions and SOV for the
-/// Soviet ones; a campaign of any other name, such as a tutorial, is listed under other campaigns.
+/// Soviet ones, and Red Alert 2's Boot Camp has a group of its own; a campaign of any other name is listed under other campaigns.
 /// </summary>
 UIBrowserGroupType Group_Of(CampaignClass const & campaign)
 {
@@ -113,6 +113,9 @@ UIBrowserGroupType Group_Of(CampaignClass const & campaign)
 			return(ra2 ? UI_BROWSER_RA2_SOVIET : UI_BROWSER_YR_SOVIET);
 		default:
 			break;
+	}
+	if (ra2 && Campaign_Is_Boot_Camp_Map(campaign.ScenarioName)) {
+		return(UI_BROWSER_RA2_BOOT_CAMP);
 	}
 	return(UI_BROWSER_OTHER);
 }
@@ -395,15 +398,17 @@ UIMissionBrowserState Mission_Browser_State(void)
 
 /// <summary>
 /// Reads a mission's loading picture entry from one of the mission files. The palette is the entry's LS800BkgdPal=, or
-/// else the picture's own name with a .PAL extension, which the Yuri's Revenge entries use too.
+/// else the picture's own name with a .PAL extension, which the Yuri's Revenge entries use too. Red Alert 2 has no such key
+/// and draws its pictures with the side's loading palette.
 /// </summary>
 /// <param name="file">The mission file, MISSIONMD.INI or MISSION.INI.</param>
 /// <param name="map">The mission's map file name, which names the file's section.</param>
 /// <param name="small">True to read the 640 by 480 picture's name, false for the 800 by 600 one.</param>
+/// <param name="red_alert_2">True for a Red Alert 2 mission.</param>
 /// <param name="picture">Receives the picture's SHP file name.</param>
 /// <param name="palette">Receives the palette file name for the 800 by 600 picture.</param>
 /// <returns>Returns with false when the file is missing or the mission names no picture in it.</returns>
-bool Read_Art_Entry(char const * file, char const * map, bool small, std::string & picture, std::string & palette)
+bool Read_Art_Entry(char const * file, char const * map, bool small, bool red_alert_2, std::string & picture, std::string & palette)
 {
 	CCFileClass database(file);
 	if (!database.Is_Available()) {
@@ -418,7 +423,9 @@ bool Read_Art_Entry(char const * file, char const * map, bool small, std::string
 	}
 
 	palette = ini.Get_String(map, "LS800BkgdPal");
-	if (palette.empty()) {
+	if (palette.empty() && red_alert_2) {
+		palette = Campaign_Side_Of_Map(map) == CAMPAIGN_SIDE_SOVIET ? "LDSCRNS.PAL" : "LDSCRNA.PAL";
+	} else if (palette.empty()) {
 		palette = picture.substr(0, picture.find('.')) + ".PAL";
 	}
 	return(true);
@@ -442,7 +449,8 @@ bool Mission_Loading_Picture(CampaignClass const & campaign, char const * map, U
 	// The loading art lives in archives that are mounted only while a loading screen runs, so they are mounted for this
 	// picture and released when the function returns.
 	LoadScreenClass art;
-	art.Mount_Art();
+	bool const red_alert_2 = campaign.ScenarioArchive == "RA2";
+	art.Mount_Art(red_alert_2);
 
 	// The same test the loading screen makes of the screen's width.
 	bool const small = (HiddenSurface->Get_Width() == 640);
@@ -461,7 +469,7 @@ bool Mission_Loading_Picture(CampaignClass const & campaign, char const * map, U
 	for (char const * file : files) {
 		std::string picture;
 		std::string palette;
-		if (Read_Art_Entry(file, map, small, picture, palette)
+		if (Read_Art_Entry(file, map, small, red_alert_2, picture, palette)
 			&& LoadScreenClass::Draw_Campaign_Picture(picture, palette, small, has_scenario ? &scenario : NULL, picture_surface, Point2D(0, 0))) {
 			return(UI_Surface_Preview_Image(&picture_surface, image));
 		}

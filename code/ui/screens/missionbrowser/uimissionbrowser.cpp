@@ -23,6 +23,7 @@ namespace
 char const * const GROUP_TITLES[UI_BROWSER_GROUP_COUNT] = {
 	"Yuri's Revenge: Allied",
 	"Yuri's Revenge: Soviet",
+	"Red Alert 2: Boot Camp",
 	"Red Alert 2: Allied",
 	"Red Alert 2: Soviet",
 	"Other campaigns",

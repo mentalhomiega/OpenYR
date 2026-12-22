@@ -146,6 +146,9 @@ void DeploymentConfigClass::Read_Mod_INI(INIClass const & ini)
 	if (ini.Is_Present("Missions", "Progress")) {
 		MissionProgress = ini.Get_Bool("Missions", "Progress", true);
 	}
+	if (ini.Is_Present("Missions", "RedAlert2")) {
+		RA2Missions = ini.Get_Bool("Missions", "RedAlert2", true);
+	}
 	if (ini.Is_Present("Lobby", "Spectators")) {
 		LobbySpectators = ini.Get_Bool("Lobby", "Spectators", true);
 	}
@@ -158,6 +161,19 @@ void DeploymentConfigClass::Read_Mod_INI(INIClass const & ini)
 			LobbySoundNames[cue] = ini.Get_String("Lobby", cue_keys[cue], "");
 		}
 	}
+}
+
+
+// Whether the game reads the rules file Yuri's Revenge ships, which a total conversion replaces with its own.
+static bool Reads_Stock_Rules(DeploymentConfigClass const & config)
+{
+	return(Equals_No_Case(config.RulesFile, DeploymentConfigClass().RulesFile));
+}
+
+
+bool DeploymentConfigClass::Offers_RA2_Missions(void) const
+{
+	return(RA2Missions.value_or(Reads_Stock_Rules(*this) && Equals_No_Case(BattleFile, DeploymentConfigClass().BattleFile)));
 }
 
 

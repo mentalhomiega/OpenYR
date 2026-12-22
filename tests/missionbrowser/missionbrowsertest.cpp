@@ -49,6 +49,7 @@ void Test_Scenario_Prefix(void)
 	Check(Campaign_Split_Scenario("RA2->PlayMovies->EA_WWLOGO,A00_f00e", archive, file) && archive == "RA2"
 		&& file == "PlayMovies->EA_WWLOGO,A00_f00e", "only the first arrow is the archive");
 	Check(!Campaign_Split_Scenario("", archive, file) && file.empty(), "an empty value names nothing");
+	Check(Campaign_Is_Boot_Camp_Map("TRN02T.MAP") && !Campaign_Is_Boot_Camp_Map("ALL01T.MAP"), "a lesson is known by its map's name");
 }
 
 

@@ -2220,6 +2220,22 @@ static void Log_Map_Problem(char const * text)
 }
 
 
+// Names the scenario by the string table label its entry in a mission file gives under UIName=, when it gives one.
+static void Read_Mission_Name(char const * mission_file)
+{
+	CCFileClass file(mission_file);
+	if (!file.Is_Available()) {
+		return;
+	}
+	CCINIClass missions;
+	missions.Load(file, false);
+	std::optional<std::string> const name = Mission_UI_Text(missions.Get_String(Scen->ScenarioName, "UIName"));
+	if (name.has_value()) {
+		UTF8::Copy(Scen->Description, sizeof(Scen->Description), name->c_str());
+	}
+}
+
+
 // Adds the mission INI files of the scenario being started to the rules, and reads its name and
 // briefing from them.
 static void Read_Mission_Files(void)
@@ -2267,17 +2283,11 @@ static void Read_Mission_Files(void)
 			}
 		}
 
-		// Yuri's Revenge names a mission in MISSIONMD.INI, and campaign saves take that name.
-		CCFileClass database(DeploymentConfig.MissionFile.c_str());
-		if (database.Is_Available()) {
-			CCINIClass missions;
-			missions.Load(database, false);
-			std::string const label = missions.Get_String(Scen->ScenarioName, "UIName");
-			std::optional<std::string> const name = Mission_UI_Text(label);
-			if (name.has_value()) {
-				UTF8::Copy(Scen->Description, sizeof(Scen->Description), name->c_str());
-			}
+		// Yuri's Revenge names a mission in MISSIONMD.INI and Red Alert 2 in MISSION.INI, and campaign saves take that name.
+		if (Scenario_Is_From_RA2()) {
+			Read_Mission_Name("MISSION.INI");
 		}
+		Read_Mission_Name(DeploymentConfig.MissionFile.c_str());
 	}
 
 	if (Session.Type == GAME_SKIRMISH) {
