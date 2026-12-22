@@ -1,0 +1,14 @@
+; Mental Omega Allied 22: Insomnia [AINSOMNIA]: the Paradox Engine flies in and is handed to the player.
+; The Engine never lands, so the cells it crosses at 88-94,113-119 must notice it from the air. Nothing is forced and no order is given.
+; Expected: 01000212 (Armada under danger) springs near frame 12224 and 01000222 (handed over) near 12449, then the player gets
+; TimeFreezeSpecial (01000520, near 13499) and ChronoSphereSpecial (01000650, near 13949), both listed for the UnitedStates House.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent135 -Script src-agent135/tests/autotest/mo-insomnia-engine.txt -Mods MentalOmega -Map AINSOMNIA.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "sprung 01000(212|222|520|650)|where STARDUSTB of|super house UnitedStates|AUTOTEST game over|Exception|AUTOTEST quit"
+1 triggerlog 1
+2 detaillog 0
+100 waittrigger 01000212 14000
+110 waittrigger 01000222 1000
+140 where STARDUSTB
+150 waittrigger 01000520 3000
+160 waittrigger 01000650 2000
+170 supers
+180 quit
