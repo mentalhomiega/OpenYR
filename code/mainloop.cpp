@@ -888,7 +888,19 @@ void Keyboard_Process(KeyNumType & input)
 	/*
 	**	For network, process user input for inter-player messages.
 	*/
+	KeyNumType const received = input;
 	Message_Input(input);
+
+	// A message line takes every key, but a key let go while it is open still ends its hold.
+	if ((received & WWKEY_RLS_BIT) != 0 && input == KN_NONE) {
+		KeyNumType const pressed = KeyNumType(received & ~WWKEY_RLS_BIT);
+		const CommandClass * released = HotkeyCommands[pressed];
+		if (released != NULL) {
+			released->Release();
+		}
+		Hotkey_Release(pressed);
+		return;
+	}
 
 	// Escape ends the debug console's placing before the options screen gets it.
 	if (input == KN_ESC && Debug_Spawn_Cancel()) {

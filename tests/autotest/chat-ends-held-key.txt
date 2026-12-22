@@ -1,0 +1,14 @@
+; A key that is let go while a message line is open stops acting. In the Modern scheme the down arrow scrolls while it is
+; held. It is held, the chat line is opened, and the arrow is let go.
+; Expected: the second camera line shows that the view scrolled, and the last two camera lines are the same.
+; Run: scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/chat-ends-held-key.txt -Width 640 -Height 480 -Seconds 90 -Filter "AUTOTEST|Exception"
+30 scheme Modern
+32 view 60 42
+40 camera
+42 hold 40
+60 messageedit To All:
+65 camera
+70 release 40
+80 camera
+120 camera
+130 quit
