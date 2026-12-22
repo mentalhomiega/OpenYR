@@ -5321,13 +5321,36 @@ void Test_Main_Options_Screen(Rml::Context & context, CountingSystemInterfaceCla
 }
 
 
+// A screen with tabs of its own, as the online lobby has for its conversations.
+class OwnTabsPresenterClass : public UIPresenterClass
+{
+	public:
+		virtual void Execute(UIIntent const & intent) override
+		{
+			if (intent.Name == "tab") {
+				Picked = intent.Value;
+			}
+		}
+
+		virtual void Refresh(void) override {}
+
+		int Picked = -1;
+};
+
+
 /*
  * A page of the tabbed Settings applies as OK does when the player picks another tab, then
- * ends and names the tab. A screen that was not opened as a page ignores the tabs.
+ * ends and names the tab. A screen that offers no Settings tabs gets the request itself.
  */
 void Test_Settings_Tabs_Presenter(void)
 {
 	unsigned const all = (1u << UI_TAB_COUNT) - 1;
+
+	{
+		OwnTabsPresenterClass presenter;
+		Drive(presenter, "tab", 1);
+		Check(presenter.Picked == 1 && presenter.Tab_Request == UI_TAB_NONE, "a screen with tabs of its own gets their clicks");
+	}
 
 	{
 		RecordingGameControlsServiceClass service;

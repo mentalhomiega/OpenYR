@@ -78,7 +78,8 @@ void UIPresenterClass::Drain(void)
 		if (Result.has_value()) {
 			break;
 		}
-		if (intent.Name == "tab") {
+		// A screen that offers no Settings tabs may use the name for tabs of its own.
+		if (intent.Name == "tab" && Offered != 0) {
 			Switch_Tab(intent.Value);
 			continue;
 		}
