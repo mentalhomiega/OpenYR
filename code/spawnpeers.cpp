@@ -70,7 +70,8 @@ static PeerCheck::Facts Describe_Local(void)
 
 static void Log_Facts(char const * who, PeerCheck::Facts const & facts)
 {
-	DebugString("[PeerCheck] %s runs build %s, rules %08X, art %08X, AI %08X, mods %s.\n", who, facts.Identity.Id.c_str(),
+	std::string const build = facts.Identity.Id.empty() ? PeerCheck::Describe_Build(facts.Build) : facts.Identity.Id;
+	DebugString("[PeerCheck] %s runs build %s, rules %08X, art %08X, AI %08X, mods %s.\n", who, build.c_str(),
 		static_cast<unsigned>(facts.Rules), static_cast<unsigned>(facts.Art), static_cast<unsigned>(facts.AI),
 		ModSync::List_Names(facts.Mods).c_str());
 }

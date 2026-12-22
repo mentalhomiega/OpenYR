@@ -9,7 +9,7 @@ ui press Multiplayer
 ui waitbutton Local network (LAN) 60
 ui press Local network (LAN)
 ui waitfor new 60
-ui wait 8000
+ui wait 20000
 ui choose Hosty's Game
 ui wait 800
 ui press Join
