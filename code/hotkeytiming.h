@@ -23,8 +23,8 @@
 //
 // A key with no Double or Hold binding fires its Press at once, as it did before triggers existed.
 // A key with a Double binding waits out the double-press window before its Press fires, so the
-// window is the only extra delay a single press can see. A key with a Hold binding decides its Press
-// at the release.
+// window is the only extra delay a single press can see, unless the caller says its Press may fire
+// at once ahead of the double. A key with a Hold binding decides its Press at the release.
 class HotkeyTimingClass
 {
 	public:
@@ -37,8 +37,9 @@ class HotkeyTimingClass
 
 		HotkeyTimingClass(void);
 
-		// Sets which triggers the key has. A key with no trigger set gets none of them.
-		void Set_Triggers(int key, bool press, bool doubled, bool hold, bool held);
+		// Sets which triggers the key has. A key with no trigger set gets none of them. With press_at_once
+		// the Press of a key that also has a Double binding does not wait, and a double press fires both.
+		void Set_Triggers(int key, bool press, bool doubled, bool hold, bool held, bool press_at_once = false);
 
 		// Forgets every trigger and every pending decision.
 		void Clear(void);
@@ -69,6 +70,7 @@ class HotkeyTimingClass
 			bool Doubled = false;
 			bool Hold = false;
 			bool Held = false;
+			bool PressAtOnce = false;
 		};
 
 		// A press that is still waiting for its release or for the double-press window to end.

@@ -8062,7 +8062,11 @@ void Apply_Hotkeys(void)
 	HotkeyTiming.Clear();
 	HotkeyTiming.Set_Timing(HotkeyDoublePressMs, HotkeyHoldMs, HOTKEY_HELD_REPEAT_MS);
 	for (std::map<int, KeyTriggers>::const_iterator entry = keys.begin(); entry != keys.end(); ++entry) {
-		HotkeyTiming.Set_Triggers(entry->first, entry->second.Press, entry->second.Doubled, entry->second.Hold, entry->second.Held);
+		// Selecting a group does no harm before its centring, so it does not wait, and the next order goes to the group.
+		bool const at_once = entry->second.Press && entry->second.Doubled
+			&& std::string_view(HotkeyCommands[entry->first]->Get_Unique_Name()).starts_with("TeamSelect_")
+			&& std::string_view(HotkeyTriggered[Hotkey_Trigger_Index(entry->first, HOTKEY_DOUBLE)]->Get_Unique_Name()).starts_with("TeamCenter_");
+		HotkeyTiming.Set_Triggers(entry->first, entry->second.Press, entry->second.Doubled, entry->second.Hold, entry->second.Held, at_once);
 	}
 
 	// The held modifiers are read from the options, which Keyboard->Down tests.

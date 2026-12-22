@@ -580,6 +580,20 @@ void Test_Timing(void)
 		Check(Only(timing.Poll(1550), KEY_1, HOTKEY_PRESS), "the press that came late fires after its own window");
 	}
 
+	// A press that may fire ahead of the double does not wait, so what the player does next follows it.
+	{
+		HotkeyTimingClass timing;
+		timing.Set_Triggers(KEY_1, true, true, false, false, true);
+		timing.Set_Triggers(KEY_A, true, false, false, false);
+		Check(Only(timing.Press(KEY_1, 0), KEY_1, HOTKEY_PRESS), "a press allowed ahead of its double fires at once");
+		timing.Release(KEY_1);
+		Check(Only(timing.Press(KEY_A, 50), KEY_A, HOTKEY_PRESS), "the next key fires after it, not before it");
+		timing.Release(KEY_A);
+		Check(Only(timing.Press(KEY_1, 200), KEY_1, HOTKEY_DOUBLE), "a second press within the window still fires the double press");
+		timing.Release(KEY_1);
+		Check(timing.Poll(2000).empty(), "a press fired at once does not fire again when the window ends");
+	}
+
 	// A double-only key stays silent when it is tapped once.
 	{
 		HotkeyTimingClass timing;

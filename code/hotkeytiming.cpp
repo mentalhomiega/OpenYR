@@ -30,7 +30,7 @@ void HotkeyTimingClass::Set_Timing(unsigned int double_press_ms, unsigned int ho
 }
 
 
-void HotkeyTimingClass::Set_Triggers(int key, bool press, bool doubled, bool hold, bool held)
+void HotkeyTimingClass::Set_Triggers(int key, bool press, bool doubled, bool hold, bool held, bool press_at_once)
 {
 	if (!press && !doubled && !hold && !held) {
 		Bindings.erase(key);
@@ -41,6 +41,7 @@ void HotkeyTimingClass::Set_Triggers(int key, bool press, bool doubled, bool hol
 	triggers.Doubled = doubled;
 	triggers.Hold = hold;
 	triggers.Held = held;
+	triggers.PressAtOnce = press_at_once;
 }
 
 
@@ -103,10 +104,13 @@ std::vector<HotkeyTimingClass::Fire> HotkeyTimingClass::Press(int key, unsigned 
 	if (!matched) {
 		if (triggers.Hold) {
 			down.HoldPending = true;
-		} else if (triggers.Doubled) {
-			Taps.push_back({ key, now });
-		} else if (triggers.Press) {
-			fired.push_back({ key, HOTKEY_PRESS });
+		} else {
+			if (triggers.Doubled) {
+				Taps.push_back({ key, now });
+			}
+			if (triggers.Press && (!triggers.Doubled || triggers.PressAtOnce)) {
+				fired.push_back({ key, HOTKEY_PRESS });
+			}
 		}
 	}
 
@@ -131,7 +135,8 @@ std::vector<HotkeyTimingClass::Fire> HotkeyTimingClass::Release(int key)
 		Triggers const triggers = Triggers_Of(down.Key);
 		if (triggers.Doubled) {
 			Taps.push_back({ down.Key, down.PressedAt });
-		} else if (triggers.Press) {
+		}
+		if (triggers.Press && (!triggers.Doubled || triggers.PressAtOnce)) {
 			fired.push_back({ down.Key, HOTKEY_PRESS });
 		}
 	}
@@ -179,7 +184,8 @@ void HotkeyTimingClass::Poll_Taps_Into(std::vector<Fire> & fired, unsigned int n
 			++tap;
 			continue;
 		}
-		if (Triggers_Of(tap->Key).Press) {
+		Triggers const triggers = Triggers_Of(tap->Key);
+		if (triggers.Press && !triggers.PressAtOnce) {
 			fired.push_back({ tap->Key, HOTKEY_PRESS });
 		}
 		tap = Taps.erase(tap);

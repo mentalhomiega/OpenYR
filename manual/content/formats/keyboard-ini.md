@@ -69,7 +69,7 @@ A wheel step that a binding takes replaces the built-in action of that step: ove
 | `Hold` | When the key has stayed down for `HoldMs`. A quick tap fires the press instead, if the key has one. |
 | `Held` | When the key goes down, and again every 40 ms while it stays down. The modifier commands use it to read whether a key is held. |
 
-A key with a `Double` or `Hold` binding and a `Press` binding waits before its press fires. The press waits for the double-press window, or for the release when the key has a hold. A key with neither binding fires its press at once.
+A key with a `Double` or `Hold` binding and a `Press` binding waits before its press fires. The press waits for the double-press window, or for the release when the key has a hold. A key with `TeamSelect` on its press and `TeamCenter` on its double press does not wait for the window: the group is selected at once, and the second press centres it. A key with neither binding fires its press at once.
 
 ### Scheme and timings
 
