@@ -31,7 +31,7 @@ void UIMoviesPresenterClass::Execute(UIIntent const & intent)
 		if (Index_In_Range(intent.Value, State.Rows.size()) && !State.Rows[intent.Value].Header) {
 			State.Selected = intent.Value;
 		}
-	} else if (intent.Name == "open" || intent.Name == "play") {
+	} else if (intent.Name == "open" || intent.Name == "play" || intent.Name == "ok") {
 		if (Index_In_Range(State.Selected, State.Rows.size()) && !State.Rows[State.Selected].Header) {
 			Result = UI_RESULT_ACCEPTED;
 		}

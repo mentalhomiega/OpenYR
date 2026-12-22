@@ -220,7 +220,7 @@ void UICnCNetLobbyPresenterClass::Execute(UIIntent const & intent)
 			Choice = UICnCNetLobbyChoice::HOST;
 			Result = UI_RESULT_ACCEPTED;
 		}
-	} else if (intent.Name == "back") {
+	} else if (intent.Name == "back" || intent.Name == "cancel") {
 		Result = UI_RESULT_CANCELLED;
 	}
 

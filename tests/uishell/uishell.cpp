@@ -5785,6 +5785,10 @@ void Test_Movies_Screen(Rml::Context & context, CountingSystemInterfaceClass & s
 		Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && presenter.State.Selected == 1, "Play accepts the screen with the row that was picked");
 	}
 
+	UIMoviesPresenterClass entered(state);
+	Drive(entered, "ok");
+	Check(entered.Result.has_value() && *entered.Result == UI_RESULT_ACCEPTED, "Enter plays the picked movie");
+
 	UIMoviesPresenterClass back(state);
 	Drive(back, "cancel");
 	Check(back.Result.has_value() && *back.Result == UI_RESULT_CANCELLED, "Back leaves the list without a movie");
@@ -7552,6 +7556,11 @@ void Test_Score_Screen(Rml::Context & context, CountingSystemInterfaceClass & sy
 
 		FakeClockClass clock;
 		int reports = 0;
+		for (char const * const key : {"ok", "cancel"}) {
+			UIScorePresenterClass keyed(state, clock, []() {});
+			Drive(keyed, key);
+			Check(keyed.Result.has_value() && *keyed.Result == UI_RESULT_ACCEPTED, (name + " goes on at Enter and at Escape").c_str());
+		}
 		UIScorePresenterClass presenter(state, clock, [&reports]() { reports++; });
 		std::unique_ptr<UIViewClass> view = UI_Score_View(presenter);
 		Check(Rml(*view).Prepare(context), (name + " prepares against the test context").c_str());

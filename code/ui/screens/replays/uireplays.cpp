@@ -33,7 +33,7 @@ void UIReplaysPresenterClass::Execute(UIIntent const & intent)
 		if (Index_In_Range(intent.Value, State.Rows.size())) {
 			State.Selected = intent.Value;
 		}
-	} else if (intent.Name == "open" || intent.Name == "play") {
+	} else if (intent.Name == "open" || intent.Name == "play" || intent.Name == "ok") {
 		if (picked) {
 			Choice = UI_REPLAYS_PLAY;
 			Result = UI_RESULT_ACCEPTED;

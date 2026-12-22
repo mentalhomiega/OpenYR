@@ -37,7 +37,8 @@ UIScorePresenterClass::UIScorePresenterClass(UIScoreState const & state, UIClock
 
 void UIScorePresenterClass::Execute(UIIntent const & intent)
 {
-	if (intent.Name == "continue") {
+	// Enter and Escape go on, as the button does.
+	if (intent.Name == "continue" || intent.Name == "ok" || intent.Name == "cancel") {
 		Result = UI_RESULT_ACCEPTED;
 	} else if (intent.Name == "report" && Report) {
 		Report();
