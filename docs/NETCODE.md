@@ -397,6 +397,24 @@ Measured on 22 December 2026 with `tests/netsync/menu-open-side-a.txt` on XMP29U
 
 The preparation adds about 0.3 seconds to the loading. `scripts/tick_gaps.py` lists such gaps from the logs of any match with `SyncLog` on.
 
+## Timed saves
+
+A match started from the LAN lobby or an online room makes no timed saves: `SaveManagerClass::Autosave_Service` arms one in a network match only when a launch file is in force, and only
+at the `AutoSaveGame` or `AutoSaveInterval` it gives, and the room's launch file gives none. The CnCNet client can write the key.
+
+They are off because each one holds the match up on every machine at the same frame. Measured on 22 December 2026 with `AutoSaveGame=` in two copies on one PC, the frame of a save took:
+
+| Match | Time |
+| --- | --- |
+| Yuri's Revenge, XMP29U2, one save | 86 and 95 ms |
+| Mental Omega, XMP29U2, four saves | 148 to 228 ms |
+
+A save of a large Mental Omega mission took 335 ms on the same PC. A slower machine takes longer, and the others wait for it. The saves did not put the copies out of sync (6,336 frames in Mental Omega, 4,148 in Yuri's Revenge).
+Writing the file is under a third of the time; the rest is collecting the state, which has to happen between two frames.
+
+So a match that goes out of sync has a saved game only when a player saved it, which the pause menu offers in an online match and not on a LAN, or when the launch file asked for timed saves. The out-of-sync dialog
+looks for one when it opens (`DesyncDialogClass::Has_Saves`) and leaves Load Game out when there is none.
+
 ## Measurements
 
 ### Measured look-ahead runs

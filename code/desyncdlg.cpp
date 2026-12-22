@@ -64,6 +64,7 @@ DesyncDialogClass::OutcomeType DesyncDialogClass::Run(void)
 	ContinueReceived = false;
 	CountdownActive = false;
 	QuitEnabled = false;
+	SavesPresent = MultiplayerLoadOptionsClass().Files_Present();
 	LastCountdownSecond = -1;
 	ChatBacklog.clear();
 	OpenedAt = Monotonic_Milliseconds();
@@ -82,7 +83,7 @@ DesyncDialogClass::OutcomeType DesyncDialogClass::Run(void)
 
 bool DesyncDialogClass::Load_Is_Allowed(void) const
 {
-	return(SaveManager.Multiplayer_Load_Is_Allowed() && MultiplayerLoadOptionsClass().Files_Present());
+	return(SaveManager.Multiplayer_Load_Is_Allowed() && SavesPresent);
 }
 
 

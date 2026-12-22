@@ -43,6 +43,8 @@ class DesyncDialogClass
 		bool Is_Counting_Down(void) const {return(CountdownActive);}
 		bool Quit_Is_Allowed(void) const {return(IsHostDialog || QuitEnabled);}
 		bool Load_Is_Allowed(void) const;
+		// Whether this machine holds a saved game of the match, as it was when the dialog opened: none is made while it is up.
+		bool Has_Saves(void) const {return(SavesPresent);}
 		std::string Countdown_Caption(void) const;
 		float Countdown_Left(void) const;
 		char const * Countdown_Color(void) const;
@@ -76,6 +78,7 @@ class DesyncDialogClass
 		bool ContinueReceived = false;
 		bool CountdownActive = false;
 		bool QuitEnabled = false;
+		bool SavesPresent = false;
 		std::int64_t OpenedAt = 0;
 		int LastCountdownSecond = -1;
 		DesyncClass State;

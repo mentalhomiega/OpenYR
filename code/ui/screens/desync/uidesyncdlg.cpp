@@ -78,6 +78,7 @@ class UIDesyncEngineServiceClass : public UIDesyncServiceClass
 			state.Countdown = DesyncDialog.Countdown_Left();
 			state.CountdownColor = DesyncDialog.Countdown_Color();
 
+			state.Saves = DesyncDialog.Has_Saves();
 			state.LoadEnabled = state.Host && !state.Counting && DesyncDialog.Load_Is_Allowed();
 			state.ContinueEnabled = state.Host && !state.Counting;
 			state.QuitEnabled = DesyncDialog.Quit_Is_Allowed();

@@ -27,14 +27,16 @@
 
 	<div id="prose" class="host-only">
 		<p>The game has gone out of sync.</p>
-		<p>Press "Load Game" to load a saved game from this session, re-syncing the game for all players.</p>
+		<p id="prose-load" data-if="saves">Press "Load Game" to load a saved game from this session, re-syncing the game for all players.</p>
+		<p id="prose-nothing" data-if="!saves">There is no saved game of this match to load.</p>
 		<p>Press "Continue" to continue playing without the desynced players. They will continue in a separate game session.</p>
 		<p>Press "Quit" to exit the game.</p>
 	</div>
 	<div id="prose-wait" class="wait-only">
 		<p>The game has gone out of sync.</p>
-		<p>If there are saves available from this session, the game host can attempt to load a save to re-sync the game.</p>
-		<p>Alternatively, the host can choose for the desynced players to continue playing in separate game sessions.</p>
+		<p data-if="saves">The host can load a saved game from this session to re-sync the game.</p>
+		<p data-if="!saves">There is no saved game of this match to load.</p>
+		<p>The host can choose for the desynced players to continue playing in separate game sessions.</p>
 		<p>Please wait while the host is making a decision.</p>
 	</div>
 
@@ -46,8 +48,8 @@
 	<span id="countdown" data-if="counting">{{countdowntext}}</span>
 	<div id="countdown-frame" class="frame" data-if="counting"><div id="countdown-bar"></div></div>
 
-	<button id="load" class="host-only big primary" data-class-disabled="!loadenabled" data-event-click="queue('load')">Load Game</button>
-	<button id="continue" class="host-only big" data-class-disabled="!continueenabled" data-event-click="queue('continue')">Continue</button>
+	<button id="load" class="host-only big primary" data-if="saves" data-class-disabled="!loadenabled" data-event-click="queue('load')">Load Game</button>
+	<button id="continue" class="host-only big" data-class-primary="!saves" data-class-disabled="!continueenabled" data-event-click="queue('continue')">Continue</button>
 	<button id="quit" class="big" data-class-disabled="!quitenabled" data-event-click="queue('quit')">Quit</button>
 </body>
 </rml>

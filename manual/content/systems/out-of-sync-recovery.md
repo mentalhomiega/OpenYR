@@ -20,7 +20,7 @@ related:
 
 Before a machine runs a frame's commands, it compares its own checksum with the checksums the other machines reported. Every machine therefore detects a divergence at the same frame. Games that [differ when the match starts](/using/out-of-sync-reports/#a-match-that-differs-from-the-start) take the same path. Each machine then writes its [out-of-sync report](/using/out-of-sync-reports/), halts the game, and opens the out-of-sync dialog.
 
-The [master](#the-master) gets a decision dialog with three buttons: Load Game, Continue and Quit. Every other player gets a waiting dialog whose only button is Quit.
+The [master](#the-master) gets a decision dialog with the buttons Load Game, Continue and Quit. When the master has no saved game of this match, the dialog says so and leaves Load Game out. Every other player gets a waiting dialog whose only button is Quit.
 
 Both dialogs list the players. The host icon marks the master, and each player has one of these statuses:
 
@@ -42,7 +42,7 @@ The machines out of sync with the master drop the master in the same way, so the
 
 ## Loading a saved game
 
-The master can instead press Load Game and pick one of the match's [saved games](/formats/save-games/#loading-during-a-match). The button is grayed out when the master has no saved game from this match. The game stays halted for everyone while the master browses the list.
+The master can instead press Load Game and pick one of the match's [saved games](/formats/save-games/#loading-during-a-match). The button is there only when the master had a saved game of this match when the dialog opened. A match started from the menu or an online room makes no timed saves, so it has one only when a player saved during the match. The game stays halted for everyone while the master browses the list.
 
 Once the master picks a save, every machine shows a five-second countdown in its dialog and then loads the [save with the same number](/formats/save-games/#numbered-multiplayer-saves) from its own Saved Games folder. The master's Load Game and Continue buttons are grayed out during the countdown. The computer plays the house of anyone who has left since the save was written.
 

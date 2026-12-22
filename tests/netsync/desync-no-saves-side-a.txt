@@ -1,0 +1,15 @@
+; Side A for scripts/run_netsync.ps1. The match goes out of sync at frame 600 with no saved game, so the host's dialog says that there is
+; nothing to load and shows Continue and Quit without Load Game. Side B plays on until its own dialog opens.
+; Expected: "AUTOTEST shown load 0", "shown prose-load 0", "shown prose-nothing 1" and "shown continue 1", then the exit code 3 of a
+; desync. With -SettingsLines AutoSaveGame=300 added the first three are 1, 1 and 0.
+; Run: scripts/run_netsync.ps1 -Build agent103 -Map XMP29U2.MAP -ScriptA src-agent103/tests/netsync/desync-no-saves-side-a.txt -InterfaceStyle Modern -Width 1280 -Height 720 -Seconds 60 -ForceDesyncB 600 -KeepDir <folder>
+1 log netsync side A: the host's out-of-sync dialog without a saved game
+ui waitfor continue 90
+ui wait 1500
+ui shown load
+ui shown continue
+ui shown prose-load
+ui shown prose-nothing
+ui shot desync-no-saves
+ui wait 1500
+ui click continue
