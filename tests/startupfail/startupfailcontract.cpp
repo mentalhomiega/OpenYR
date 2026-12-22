@@ -59,7 +59,8 @@ int main()
 	Check(!Has(bare, "game files window") && !Has(bare, "It looked in") && !Has(bare, "debug log") && !Has(bare, "mod"), "a message with nothing to name leaves those lines out");
 	Check(Has(bare, "start OpenYR again"), "a copy without the window still says what to do");
 
-	Check(Has(Startup_Already_Running_Message(), "already running"), "a second start says OpenYR is already running");
+	Check(Has(Startup_Already_Running_Message(true), "brought to the front"), "a second start says the open window was brought forward");
+	Check(Has(Startup_Already_Running_Message(false), "already running") && !Has(Startup_Already_Running_Message(false), "front"), "it does not say so when no window was found");
 
 	std::filesystem::path const mark = std::filesystem::temp_directory_path() / "openyr-startupfail-mark.txt";
 	Startup_Mods_Mark(mark, {});

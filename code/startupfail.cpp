@@ -62,8 +62,11 @@ std::string Startup_Failure_Message(std::string const & missing, std::string con
 }
 
 
-std::string Startup_Already_Running_Message(void)
+std::string Startup_Already_Running_Message(bool shown)
 {
+	if (!shown) {
+		return("OpenYR is already running.");
+	}
 	return("OpenYR is already running. The window that is open has been brought to the front.");
 }
 

@@ -106,5 +106,9 @@ void Main_Window_Set_Clipboard_Text(std::string const & text);
 // for the player to dismiss it. The text is UTF-8.
 void Main_Window_Error_Box(char const * title, char const * text);
 
+// Brings the window of another running copy of the game to the front, restoring it if it is minimised.
+// False when that copy has no window that shows.
+bool Main_Window_Show_Other_Copy(void);
+
 // Returns false for no or Escape, and true for yes or when the box cannot be shown.
 bool Main_Window_Confirm_Box(char const * title, char const * text, char const * yes, char const * no);

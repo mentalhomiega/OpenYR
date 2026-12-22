@@ -32,8 +32,8 @@ std::string const & Startup_Failure_Missing_File(void);
 // offers the game files window, and mods says the next start offers to turn the mods off.
 std::string Startup_Failure_Message(std::string const & missing, std::string const & folder, std::string const & log, bool window, bool mods);
 
-// A second copy was started while the first runs.
-std::string Startup_Already_Running_Message(void);
+// A second copy was started while the first runs; shown says the first one's window was brought forward.
+std::string Startup_Already_Running_Message(bool shown);
 
 // Writes the mark naming this start's mods; no names removes it.
 void Startup_Mods_Mark(std::filesystem::path const & mark, std::vector<std::string> const & names);

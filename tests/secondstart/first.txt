@@ -1,0 +1,4 @@
+; The first copy of second_start.ps1: stands at the title menu while the second copy starts.
+ui waitfor backdrop
+ui wait 20000
+ui quit

@@ -1,0 +1,2 @@
+; The second copy of second_start.ps1, which ends before it plays any step.
+ui quit

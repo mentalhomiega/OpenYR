@@ -434,20 +434,13 @@ static bool Claim_Single_Instance(void)
 	// Is there already an instance of this app somewhere?
 	//
 	if (::GetLastError () == ERROR_ALREADY_EXISTS) {
-		//
-		// Find the previous instance
-		//
-		HWND main_wnd = ::FindWindow (APP_GUID, NULL);
-		if (main_wnd != NULL) {
-			::SetForegroundWindow (main_wnd);
-			::ShowWindow (main_wnd, SW_RESTORE);
-		}
+		bool const shown = Main_Window_Show_Other_Copy();
 		if (AppMutex != NULL) {
 			CloseHandle(AppMutex);
 			AppMutex = NULL;
 		}
 		DebugString("TibSun is already running...Bail!\n");
-		Main_Window_Error_Box("OpenYR", Startup_Already_Running_Message().c_str());
+		Main_Window_Error_Box("OpenYR", Startup_Already_Running_Message(shown).c_str());
 		return(false);
 	} else {
 

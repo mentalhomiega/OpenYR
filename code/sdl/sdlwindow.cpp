@@ -34,6 +34,10 @@
 namespace
 {
 
+// The window class keeps the game's own name, which tools looking for the window use.
+char const WindowClassName[] = "Tiberian Sun";
+char const WindowTitle[] = "OpenYR";
+
 bool _Started = false;
 SDL_Window * _Window = nullptr;
 int _NativeModals = 0;
@@ -253,8 +257,7 @@ bool Start_SDL(void)
 
 	Set_Hints();
 
-	// The window class keeps the game's own name, which tools looking for the window use.
-	if (!SDL_RegisterApp("Tiberian Sun", 0, ProgramInstance)) {
+	if (!SDL_RegisterApp(WindowClassName, 0, ProgramInstance)) {
 		DebugString("SDL: the window class was not registered: %s\n", SDL_GetError());
 	}
 	SDL_SetMainReady();
@@ -361,7 +364,7 @@ bool Main_Window_Create(bool windowed, int width, int height)
 		flags |= SDL_WINDOW_NOT_FOCUSABLE;
 	}
 
-	_Window = SDL_CreateWindow("OpenYR", width, height, flags);
+	_Window = SDL_CreateWindow(WindowTitle, width, height, flags);
 	if (_Window == nullptr) {
 		DebugString("SDL: the window was not created: %s\n", SDL_GetError());
 		return(false);
@@ -834,6 +837,24 @@ void Main_Window_Set_Clipboard_Text(std::string const & text)
 	if (_Started) {
 		SDL_SetClipboardText(text.c_str());
 	}
+}
+
+
+bool Main_Window_Show_Other_Copy(void)
+{
+	HWND const window = FindWindowA(WindowClassName, WindowTitle);
+	bool const shows = window != NULL && IsWindowVisible(window);
+	DebugString("The first copy's window was %s\n", window == NULL ? "not found" : shows ? "found" : "found, hidden");
+
+	// A hidden window, as a test run's is, is left alone.
+	if (!shows) {
+		return(false);
+	}
+	if (IsIconic(window)) {
+		ShowWindow(window, SW_RESTORE);
+	}
+	SetForegroundWindow(window);
+	return(true);
 }
 
 
