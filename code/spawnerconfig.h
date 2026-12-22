@@ -82,8 +82,9 @@ class SpawnerConfigClass
 		LaunchType Launch_Type(void) const;
 		int Session_Identity_CRC(void) const;
 
-		// The rules' tables are handed in, so a reading can be judged without the game running.
-		bool Is_Playable(int countries, int colors, std::string & fault) const;
+		// The rules' tables are handed in, so a reading can be judged without the game running. A match that is only played
+		// back opens no network, so with networked false its addresses are not judged.
+		bool Is_Playable(int countries, int colors, std::string & fault, bool networked = true) const;
 
 		// Whether the people of this launch need the sixteen lobby colors: more of them than a CnCNet room holds, or
 		// a person on one of the colors past the stock eight. A launch of the stock client never does.

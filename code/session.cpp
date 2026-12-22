@@ -76,6 +76,7 @@
 #include "progress.h"
 #include "queue.h"
 #include "rawfile.h"
+#include "replay.h"
 #include "rules.h"
 #include "savestream.h"
 #include "scenario.h"
@@ -467,6 +468,12 @@ bool SessionClass::Am_I_Master(void)
 	return(PlayerPtr != NULL && PlayerPtr->HeapID == Master_Player_ID());
 
 }	// end of Am_I_Master
+
+
+bool SessionClass::Has_Peers(void) const
+{
+	return((Type == GAME_IPX || Type == GAME_INTERNET) && !Play && !Replay_Is_Playing());
+}
 
 
 /// <summary>
@@ -1920,6 +1927,15 @@ void SessionClass::Update_Progress(int percent)
 	}
 
 	if ( Players.Count() == 1 ) return;
+
+	// Nobody else loads the match of a replay, so every bar shows this machine's progress.
+	if (Replay_Is_Playing()) {
+		for (int index = 1; index < Players.Count(); index++) {
+			Progress.Set_Progress_Percent(index, 100.0 * Progress.Get_Current_Progress(0));
+		}
+		Call_Back();
+		return;
+	}
 
 	CDTimerClass<SystemTimerClass> timer = 4 * TIMER_SECOND;
 

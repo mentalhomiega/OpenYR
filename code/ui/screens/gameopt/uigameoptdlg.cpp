@@ -23,6 +23,7 @@
 #include "options.h"
 #include "playerdisplay.h"
 #include "queue.h"
+#include "replay.h"
 #include "savemgr.h"
 #include "scenario.h"
 #include "session.h"
@@ -156,6 +157,15 @@ void UI_Game_Options_State(UIGameOptionsState & state)
 			&& MultiplayerLoadOptionsClass().Files_Present();
 		Read_Players(state);
 		Read_Connection(state);
+	}
+
+	// A replay is watched, so there is nothing to save, and a loaded save would leave the replay.
+	if (Replay_Is_Playing()) {
+		state.AbortCaption = "Leave Replay";
+		state.ResumeCaption = "Resume Replay";
+		state.SaveEnabled = false;
+		state.LoadEnabled = false;
+		state.DeleteEnabled = false;
 	}
 
 	if (!state.Internet) {

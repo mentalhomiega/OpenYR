@@ -63,13 +63,16 @@ std::vector<EntryType> Scan(std::string const & folder)
 		entry.Path = path.string();
 
 		ReplayFile::ReplayType replay;
-		entry.Load = ReplayFile::Load(entry.Path.c_str(), replay);
+		entry.Load = ReplayFile::Load(entry.Path.c_str(), replay, ReplayFile::DetailType::SUMMARY);
 		entry.When = File_Time(path);
+		entry.Bytes = iterator->file_size(file_error);
 		if (entry.Load == ReplayFile::LoadResult::OK) {
 			entry.Header = replay.Header;
 			entry.IsComplete = replay.IsComplete;
 			entry.Result = replay.Result;
-			entry.Frames = replay.IsComplete ? replay.End.Frame : (replay.Hashes.empty() ? 0 : replay.Hashes.back().Frame);
+			entry.Frames = replay.LastFrame;
+			entry.OutOfSyncFrame = replay.OutOfSyncFrame;
+			entry.IsKept = replay.IsKept;
 			if (replay.Header.Recorded != 0) {
 				entry.When = replay.Header.Recorded;
 			}
@@ -81,6 +84,26 @@ std::vector<EntryType> Scan(std::string const & folder)
 		return(left.When != right.When ? left.When > right.When : left.File < right.File);
 	});
 	return(entries);
+}
+
+
+std::vector<std::string> Prune(std::string const & folder, std::size_t files, std::uint64_t bytes)
+{
+	std::vector<std::string> deleted;
+	std::size_t count = 0;
+	std::uint64_t total = 0;
+	for (EntryType const & entry : Scan(folder)) {
+		if (entry.Load != ReplayFile::LoadResult::OK || entry.IsKept || !Equals_No_Case(entry.File, entry.Header.File)) {
+			continue;
+		}
+		count++;
+		total += entry.Bytes;
+		std::error_code error;
+		if (count > 1 && (count > files || total > bytes) && std::filesystem::remove(std::filesystem::path(entry.Path), error)) {
+			deleted.push_back(entry.File);
+		}
+	}
+	return(deleted);
 }
 
 
@@ -118,6 +141,9 @@ std::string Describe_Players(ReplayFile::HeaderType const & header)
 	std::string people;
 	std::string computers;
 	for (ReplayFile::PlayerType const & player : header.Players) {
+		if (player.IsSpectator) {
+			continue;
+		}
 		std::string & list = player.IsComputer ? computers : people;
 		list += (list.empty() ? "" : ", ") + player.Name;
 	}

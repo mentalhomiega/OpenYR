@@ -14,6 +14,7 @@
 #include "globals.h"
 #include "house.h"
 #include "language/language.h"
+#include "replay.h"
 #include "session.h"
 #include "ui/screens/abort/uiabort.h"
 #include "ui/uienginehost.h"
@@ -38,6 +39,12 @@ void UI_Abort_State(UIAbortState & state)
 		}
 	} else {
 		state.RestartCaption = "Restart";
+	}
+
+	if (Replay_Is_Playing()) {
+		state.Question = "Do you want to leave the replay?";
+		state.AbortCaption = "Leave";
+		state.RestartEnabled = false;
 	}
 }
 

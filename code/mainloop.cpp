@@ -259,9 +259,12 @@ void Pacing_Set_Extra(double milliseconds)
 /// </summary>
 static NetTiming::FramePeriod Target_Frame_Period(void)
 {
+	if (Replay_Is_Playing() && (Replay_Is_Fast() || AutoTest_Uncapped())) {
+		return(NetTiming::FramePeriod());
+	}
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
 		// Fast-forward removes only the pacing; the work done in each tick is unchanged.
-		if (Debug_Cheat_Active(DebugCheat::FAST_FORWARD) || Replay_Is_Fast() || AutoTest_Uncapped()) {
+		if (Debug_Cheat_Active(DebugCheat::FAST_FORWARD) || AutoTest_Uncapped()) {
 			return(NetTiming::FramePeriod());
 		}
 		return(NetTiming::Solo_Frame_Period(Options.GameSpeed, Session.Type == GAME_NORMAL, Options.ClassicGameSpeeds));
@@ -580,6 +583,7 @@ bool Main_Loop(void)
 	**	resumed, but runs no frame.
 	*/
 	if (Replay_Is_Paused()) {
+		Replay_Serve_Watcher();
 		Call_Back();
 		if (SpecialDialog == SDLG_NONE && GameInFocus) {
 			Process_Player_Input();
@@ -630,7 +634,7 @@ bool Main_Loop(void)
 	**	Setup the timer so that the Main_Loop function processes at the correct rate.
 	*/
 	static NetTiming::FrameDeadline deadline;
-	if ((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && !Session.NetworkTimingAdaptive) {
+	if (Session.Has_Peers() && !Session.NetworkTimingAdaptive) {
 		// gamemd arms each network frame for 1000 / rate whole milliseconds. Online games (mode 4) add 10 ms per pacing threshold.
 		NetTiming::Milliseconds wait = NetTiming::Gamemd_Frame_Wait(Target_Frame_Rate());
 		if (Session.Type == GAME_INTERNET) {
@@ -650,7 +654,7 @@ bool Main_Loop(void)
 	if (!Session.Play) {
 		if (SpecialDialog == SDLG_NONE && GameInFocus) {
 			Process_Player_Input();
-			if ((Frame & 7) == 7 && Session.Type == GAME_INTERNET) {
+			if ((Frame & 7) == 7 && Session.Type == GAME_INTERNET && Session.Has_Peers()) {
 				Ipx.Store_Stats();
 			}
 			Apply_Pending_View_Zoom();

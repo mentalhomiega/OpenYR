@@ -1424,6 +1424,8 @@ restart:
 			Session.PlayerHouse = (HousesType)Session.Players[0]->Player.House;
 		}
 
+		Replay_Note_Menu_Match();
+
 		// The menu sets the difficulty pair on every path but a client launch, which chose it.
 		if (!Spawner_Is_Active()) {
 			Session.CampaignDifficulty = (DiffType)Options.Difficulty;
@@ -1483,7 +1485,7 @@ restart:
 	DebugString("IsTGrowth = %d\n", Special.IsTGrowth);
 	DebugString("IsTSpread = %d\n", Special.IsTSpread);
 
-	if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH && !Session.Play) {
+	if (Session.Has_Peers()) {
 		if (!Spawner_Verify_Peers()) {
 			return(false);
 		}

@@ -14,8 +14,11 @@
 
 #include "replayfile.h"
 
+#include "_map.h"
+#include "_rules.h"
 #include "autotest.h"
 #include "ccfile.h"
+#include "data.h"
 #include "crc.h"
 #include "dbgprint.h"
 #include "event.h"
@@ -23,12 +26,18 @@
 #include "globals.h"
 #include "goptions.h"
 #include "house.h"
+#include "houstype.h"
 #include "language/language.h"
+#include "mapgen.h"
+#include "mixfile.h"
 #include "modsync.h"
 #include "mods.h"
+#include "mouse.h"
 #include "msgbox.h"
 #include "opents_build.h"
+#include "planning.h"
 #include "playerdisplay.h"
+#include "replaylist.h"
 #include "rules.h"
 #include "scenario.h"
 #include "session.h"
@@ -40,7 +49,11 @@
 #include <cstdlib>
 #include <ctime>
 #include <cstring>
+#include <filesystem>
+#include <optional>
+#include <set>
 #include <string>
+#include <system_error>
 #include <vector>
 
 
@@ -51,13 +64,21 @@ std::string RecordingName;
 
 // What the launch reader handed over for the game about to start.
 std::string LaunchText;
-bool LaunchIsSkirmish = false;
+std::optional<ReplayFile::MatchType> LaunchMatch;
 
 ReplayFile::WriterClass Writer;
 bool IsRecording = false;
 std::uint32_t HashInterval = ReplayFile::DEFAULT_HASH_INTERVAL;
 ReplayFile::HashType LastHash;
 bool AtExitRegistered = false;
+
+// The file being recorded or recorded last, and whether its name is one the recording made up.
+std::string RecordingPath;
+bool IsNamedByRecorder = false;
+
+// Whether a frame of this recording has ended, and the network timing the file has so far.
+bool HasFrame = false;
+ReplayFile::TimingType LastTiming;
 
 ReplayFile::ResultType MatchResult = ReplayFile::ResultType::UNKNOWN;
 
@@ -69,6 +90,8 @@ std::string PlaybackFault;
 ReplayFile::ReplayType Playback;
 std::size_t NextEvent = 0;
 std::size_t NextHash = 0;
+std::size_t NextTiming = 0;
+std::set<int> DepartedShown;
 unsigned int HashesChecked = 0;
 unsigned int HashMismatches = 0;
 int FirstMismatchFrame = -1;
@@ -79,6 +102,34 @@ int LastFrameRun = -1;
 
 // Mismatches beyond this many are counted and not described.
 constexpr unsigned int MISMATCHES_LOGGED = 3;
+
+
+/// <summary>
+/// Whether an event is part of a recorded match. The others steer the network or a menu of one machine: the timing they
+/// bring about is recorded as it takes effect, and the rest changes nothing in the match.
+/// </summary>
+bool Is_Match_Event(unsigned char type)
+{
+	switch (type) {
+		case EventClass::EMPTY:
+		case EventClass::OPTIONS:
+		case EventClass::FRAMESYNC:
+		case EventClass::MESSAGE:
+		case EventClass::RESPONSE_TIME:
+		case EventClass::FRAMEINFO:
+		case EventClass::SAVEGAME:
+		case EventClass::ADDPLAYER:
+		case EventClass::TIMING:
+		case EventClass::PROCESS_TIME:
+		case EventClass::PAGEUSER:
+		case EventClass::LATENCYFUDGE:
+		case EventClass::NETWORK_REPORT:
+			return(false);
+
+		default:
+			return(type < EventClass::LAST_EVENT);
+	}
+}
 
 
 /// <summary>
@@ -106,21 +157,50 @@ std::string Recording_Path(void)
 }
 
 
-/// <summary>Checksum of the scenario file of that name as the game finds it, or 0 when it is not on hand.</summary>
-std::uint32_t Map_Checksum(char const * name)
+/// <summary>The bytes of the scenario file of that name: from the replay in play when it holds them, else as the game finds them.</summary>
+std::vector<std::uint8_t> Map_Bytes(char const * name)
 {
+	if (std::vector<std::uint8_t> const * held = Replay_Map(name)) {
+		return(*held);
+	}
+	std::vector<std::uint8_t> bytes;
 	CCFileClass file(name);
-	if (!file.Is_Available() || !file.Open(FileClass::READ)) {
+	Read_File_Bytes(file, bytes);
+	return(bytes);
+}
+
+
+/// <summary>Checksum of a scenario file's bytes, or 0 when there are none.</summary>
+std::uint32_t Map_Checksum(std::vector<std::uint8_t> const & bytes)
+{
+	if (bytes.empty()) {
 		return(0);
 	}
-
-	std::vector<char> bytes(static_cast<std::size_t>(std::max(0, file.Size())));
-	int const got = bytes.empty() ? 0 : file.Read(bytes.data(), static_cast<int>(bytes.size()));
-	file.Close();
-
 	CRCEngine crc;
-	crc(bytes.data(), got);
+	crc(bytes.data(), static_cast<int>(bytes.size()));
 	return(static_cast<std::uint32_t>(crc()));
+}
+
+
+/// <summary>
+/// Whether everybody with the same game and mods has the scenario file: it lies in one of their archives or in a mod's
+/// folder. A map pack a player added does not count.
+/// </summary>
+bool Map_Comes_With_Game(char const * name)
+{
+	CCFileClass file(name);
+	std::string const path = file.File_Name();
+
+	MixFileClass * archive = NULL;
+	if (MixFileClass::Offset(path.c_str(), NULL, &archive)) {
+		return(archive != NULL && !Ends_With_No_Case(archive->Filename, ".YRO"));
+	}
+	for (ModClass const & mod : Active_Mods()) {
+		if (Starts_With_No_Case(path, mod.Folder)) {
+			return(true);
+		}
+	}
+	return(false);
 }
 
 
@@ -133,7 +213,7 @@ ReplayFile::HeaderType Current_Identity(void)
 	header.Modified = OPENTS_COMMIT_DIRTY != 0;
 	header.Architecture = OPENTS_ARCH;
 	header.Map = Scen->ScenarioName;
-	header.MapCrc = Map_Checksum(Scen->ScenarioName);
+	header.MapCrc = Map_Checksum(Map_Bytes(Scen->ScenarioName));
 	header.RulesCrc = static_cast<std::uint32_t>(RulesClass::Get_Rule_Unique_ID());
 	header.ArtCrc = static_cast<std::uint32_t>(RulesClass::Get_Art_Unique_ID());
 	header.AiCrc = static_cast<std::uint32_t>(RulesClass::Get_AI_Unique_ID());
@@ -145,22 +225,76 @@ ReplayFile::HeaderType Current_Identity(void)
 }
 
 
-/// <summary>Adds what a list of recordings shows: the map's title, the time and the seats.</summary>
+/// <summary>
+/// Adds the map's title, the time, the seats as the match started with them, and the map itself when others may not have it.
+/// </summary>
 void Describe_Match(ReplayFile::HeaderType & header)
 {
 	header.MapTitle = Session.Options.ScenarioDescription;
 	header.Recorded = static_cast<std::uint32_t>(std::time(nullptr));
 
+	std::vector<NodeNameType const *> nodes;
 	for (int index = 0; index < Session.Players.Count(); index++) {
-		header.Players.push_back({Session.Players[index]->Name, false});
+		nodes.push_back(Session.Players[index]);
 	}
 	for (int index = 0; index < Session.Computers.Count(); index++) {
-		NodeNameType const & node = *Session.Computers[index];
-		std::string name = node.Name;
-		if (name.empty()) {
-			name = "Computer";
+		nodes.push_back(Session.Computers[index]);
+	}
+
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass const & house = *Houses[index];
+		if (house.Class->IsMultiplayPassive) {
+			continue;
 		}
-		header.Players.push_back({name, true});
+		ReplayFile::PlayerType player;
+		player.Name = house.IniName.c_str();
+		player.IsComputer = !house.IsHuman;
+		player.IsSpectator = house.IsObserver;
+		player.House = house.HeapID;
+		player.Country = house.Class->House;
+		for (NodeNameType const * node : nodes) {
+			if (node->Player.ID == house.HeapID) {
+				player.Color = node->Player.Color;
+			}
+		}
+		for (int other = 0; other < Houses.Count() && other < 32; other++) {
+			if (other != index && house.Is_Ally(Houses[other])) {
+				player.Allies |= 1u << other;
+			}
+		}
+		header.Players.push_back(player);
+	}
+
+	if (!Map_Comes_With_Game(Scen->ScenarioName)) {
+		header.MapBytes = Map_Bytes(Scen->ScenarioName);
+	}
+}
+
+
+bool Is_Network_Match(ReplayFile::MatchType match)
+{
+	return(match != ReplayFile::MatchType::SKIRMISH);
+}
+
+
+/// <summary>
+/// Records the network timing when it is not the one the file has: a house's grace period reads the look-ahead, and
+/// playback runs at the match's frame rate.
+/// </summary>
+void Note_Timing(void)
+{
+	if (Session.Type != GAME_IPX && Session.Type != GAME_INTERNET) {
+		return;
+	}
+	ReplayFile::TimingType timing;
+	timing.Frame = static_cast<std::uint32_t>(Frame);
+	timing.FrameSendRate = static_cast<std::uint32_t>(Session.FrameSendRate);
+	timing.MaxAhead = static_cast<std::uint32_t>(Session.MaxAhead);
+	timing.FrameRate = static_cast<std::uint32_t>(Session.DesiredFrameRate);
+	if (timing.FrameSendRate != LastTiming.FrameSendRate || timing.MaxAhead != LastTiming.MaxAhead
+		|| timing.FrameRate != LastTiming.FrameRate) {
+		Writer.Add_Timing(timing);
+		LastTiming = timing;
 	}
 }
 
@@ -213,9 +347,53 @@ void Finish_Recording(void)
 		return;
 	}
 	IsRecording = false;
+
+	// A match that ended before its first frame leaves nothing to watch.
+	if (!HasFrame) {
+		std::error_code error;
+		Writer.Close();
+		std::filesystem::remove(std::filesystem::path(RecordingPath), error);
+		RecordingPath.clear();
+		return;
+	}
+
 	Writer.Finish(LastHash, MatchResult);
-	DebugString("REPLAY recorded to frame %u, %s\n", LastHash.Frame,
-		MatchResult == ReplayFile::ResultType::WON ? "won" : MatchResult == ReplayFile::ResultType::LOST ? "lost" : "no result");
+	std::error_code error;
+	DebugString("REPLAY recorded to frame %u, %s, %u bytes\n", LastHash.Frame,
+		MatchResult == ReplayFile::ResultType::WON ? "won" : MatchResult == ReplayFile::ResultType::LOST ? "lost" : "no result",
+		static_cast<unsigned int>(std::filesystem::file_size(std::filesystem::path(RecordingPath), error)));
+
+	if (IsNamedByRecorder) {
+		for (std::string const & name : ReplayList::Prune(Replay_Name(""))) {
+			DebugString("REPLAY deleted %s to make room\n", name.c_str());
+		}
+	}
+}
+
+
+/// <summary>
+/// Whether the match goes on from the last frame recorded. A loaded save moves it to another frame, and the recording ends
+/// before that.
+/// </summary>
+bool Recording_Goes_On(void)
+{
+	if (!IsRecording) {
+		return(false);
+	}
+	std::uint32_t const frame = static_cast<std::uint32_t>(Frame);
+	if (HasFrame && frame != LastHash.Frame && frame != LastHash.Frame + 1) {
+		DebugString("REPLAY recording ends: the match went from frame %u to %u\n", LastHash.Frame, frame);
+		Finish_Recording();
+		return(false);
+	}
+	return(true);
+}
+
+
+/// <summary>The last frame of the replay in play.</summary>
+int Playback_End(void)
+{
+	return(static_cast<int>(Playback.IsComplete ? Playback.End.Frame : Playback.LastFrame));
 }
 
 
@@ -230,11 +408,15 @@ void Give_Verdict(void)
 	}
 	VerdictGiven = true;
 
-	bool const reached_end = !Playback.IsComplete || LastFrameRun >= static_cast<int>(Playback.End.Frame);
+	bool const reached_end = LastFrameRun >= Playback_End();
 	bool const matched = HashMismatches == 0 && HashesChecked > 0 && reached_end;
 	DebugString("REPLAY result: %s frames %d events %u hashes %u mismatches %u first mismatch frame %d ignored orders %u%s\n",
 		matched ? "MATCH" : "MISMATCH", LastFrameRun, EventsRun, HashesChecked, HashMismatches, FirstMismatchFrame, OrdersIgnored,
 		reached_end ? "" : " (stopped before the recorded end)");
+	if (Playback.OutOfSyncFrame != 0) {
+		DebugString("REPLAY this recording's match was found out of sync at frame %u, houses %08X differed from house %d\n",
+			Playback.OutOfSyncFrame, Playback.OutOfSyncHouses, Playback.Header.LocalHouse);
+	}
 }
 
 
@@ -279,7 +461,7 @@ bool Capture_Event(EventClass const & event, ReplayFile::EventType & out)
 /// <summary>Builds the event a recording kept. The executing copy owns a text payload.</summary>
 bool Restore_Event(ReplayFile::EventType const & saved, EventClass & event)
 {
-	if (saved.Type == EventClass::EMPTY || saved.Type >= EventClass::LAST_EVENT) {
+	if (!Is_Match_Event(saved.Type)) {
 		return(false);
 	}
 
@@ -303,6 +485,40 @@ bool Restore_Event(ReplayFile::EventType const & saved, EventClass & event)
 	}
 	std::memcpy(&event.Data, saved.Data.data(), saved.Data.size());
 	return(true);
+}
+
+
+/// <summary>
+/// Puts the recorded network timing in force that was recorded before the next event, up to this frame.
+/// </summary>
+void Apply_Timings(void)
+{
+	while (NextTiming < Playback.Timings.size() && Playback.Timings[NextTiming].BeforeEvent <= NextEvent
+		&& Playback.Timings[NextTiming].Frame <= static_cast<std::uint32_t>(Frame)) {
+		ReplayFile::TimingType const & timing = Playback.Timings[NextTiming++];
+		Session.FrameSendRate = std::clamp<int>(static_cast<int>(timing.FrameSendRate), 1, 1000);
+		Session.MaxAhead = std::clamp<int>(static_cast<int>(timing.MaxAhead), 1, 1000);
+		Session.DesiredFrameRate = std::clamp<int>(static_cast<int>(timing.FrameRate), 1, 60);
+	}
+}
+
+
+/// <summary>
+/// Says that a player left the match, as the connection's end does in the match itself. Every player who stays reports it,
+/// and one line is enough.
+/// </summary>
+void Show_Departure(EventClass const & event)
+{
+	int const index = event.Data.General.Value;
+	if (event.Type != EventClass::REMOVEPLAYER || index < 0 || index >= Houses.Count() || Houses[index] == NULL
+		|| !Houses[index]->IsHuman || !DepartedShown.insert(index).second) {
+		return;
+	}
+	char text[128];
+	std::snprintf(text, sizeof(text), Fetch_String(TXT_LEFT_GAME), Session.Shown_Name(Houses[index]).c_str());
+	Session.Messages.Add_Message(NULL, 0, text, House_Display_Scheme(Houses[index]),
+		TextPrintType(TPF_6PT_GRAD | TPF_FULLSHADOW | TPF_USE_GRAD_PAL), static_cast<int>(Rule->MessageDelay * TICKS_PER_MINUTE));
+	Map.Flag_To_Redraw();
 }
 
 }
@@ -345,6 +561,8 @@ void Replay_Request_Playback(char const * path)
 	IsFast = false;
 	NextEvent = 0;
 	NextHash = 0;
+	NextTiming = 0;
+	DepartedShown.clear();
 	HashesChecked = 0;
 	HashMismatches = 0;
 	FirstMismatchFrame = -1;
@@ -406,18 +624,53 @@ std::string Replay_Playability(ReplayFile::HeaderType const & recorded)
 	current.Commit = OPENTS_COMMIT;
 	current.Architecture = OPENTS_ARCH;
 	current.Mods = ModSync::Encode(ModSync::Describe_Active());
-	current.MapCrc = Map_Checksum(recorded.Map.c_str());
-	if (current.MapCrc == 0) {
-		return("The map " + recorded.Map + " is not on this machine.");
+	if (recorded.MapSize == 0) {
+		current.MapCrc = Map_Checksum(Map_Bytes(recorded.Map.c_str()));
+		if (current.MapCrc == 0) {
+			return("The map " + recorded.Map + " is not on this machine.");
+		}
 	}
 	return(ReplayFile::Find_Incompatibility(recorded, current));
 }
 
 
-void Replay_Note_Launch(std::string const & text, bool is_skirmish)
+void Replay_Note_Launch(std::string const & text, std::optional<ReplayFile::MatchType> match)
 {
 	LaunchText = text;
-	LaunchIsSkirmish = is_skirmish;
+	LaunchMatch = match;
+}
+
+
+/// <summary>
+/// Describes a match the menus started, while the session still has everybody it was set up for. A launch file's match was
+/// noted when the file was read.
+/// </summary>
+void Replay_Note_Menu_Match(void)
+{
+	if (Spawner_Is_Active()) {
+		return;
+	}
+	LaunchText.clear();
+	LaunchMatch.reset();
+	if (RecordingEnabled && (Session.Type == GAME_SKIRMISH || Session.Type == GAME_IPX)) {
+		LaunchText = Spawner_Describe_Session();
+		LaunchMatch = Session.Type == GAME_IPX ? ReplayFile::MatchType::LAN : ReplayFile::MatchType::SKIRMISH;
+	}
+}
+
+
+ReplayFile::MatchType Replay_Match(void)
+{
+	return(Playback.Header.Match);
+}
+
+
+std::vector<std::uint8_t> const * Replay_Map(char const * name)
+{
+	if (!IsPlaying || Playback.Header.MapBytes.empty() || !Equals_No_Case(name, Playback.Header.Map)) {
+		return(NULL);
+	}
+	return(&Playback.Header.MapBytes);
 }
 
 
@@ -461,44 +714,41 @@ bool Replay_Begin(void)
 		return(true);
 	}
 
-	// A launch file's text is the match as it was asked for; a menu's skirmish is written out from the session.
-	std::string launch = LaunchText;
-	bool skirmish = LaunchIsSkirmish;
-	if (!Spawner_Is_Active()) {
-		launch = Spawner_Describe_Session();
-		skirmish = !launch.empty();
-	}
-	if (!skirmish || launch.empty() || Session.Type != GAME_SKIRMISH || Session.LoadGame) {
-		DebugString("REPLAY not recording: only a skirmish can be recorded\n");
-		Post_Player_Message("Replay not recorded: only a skirmish is recorded.", TICKS_PER_SECOND * 5);
+	if (!LaunchMatch || LaunchText.empty() || Session.LoadGame) {
+		DebugString("REPLAY not recording: only a skirmish or a multiplayer match can be recorded\n");
+		Post_Player_Message("Replay not recorded: only skirmish and multiplayer are.", TICKS_PER_SECOND * 5);
 		return(true);
 	}
 
+	RecordingPath = Recording_Path();
+	IsNamedByRecorder = RecordingName.empty();
+
 	ReplayFile::HeaderType header = Current_Identity();
 	header.HashInterval = HashInterval;
-	header.SpawnIni = launch;
+	header.SpawnIni = LaunchText;
+	header.Match = *LaunchMatch;
+	header.File = IsNamedByRecorder ? std::string(Base_Name(RecordingPath)) : std::string();
 	Describe_Match(header);
 	MatchResult = ReplayFile::ResultType::UNKNOWN;
 
-	std::string const path = Recording_Path();
-	if (!Writer.Open(path.c_str(), header)) {
-		DebugString("REPLAY not recording: %s cannot be written\n", path.c_str());
+	if (!Writer.Open(RecordingPath.c_str(), header)) {
+		DebugString("REPLAY not recording: %s cannot be written\n", RecordingPath.c_str());
 		Post_Player_Message("Replay not recorded: its folder cannot be written.", TICKS_PER_SECOND * 5);
+		RecordingPath.clear();
 		return(true);
 	}
 
 	IsRecording = true;
+	HasFrame = false;
 	LastHash = ReplayFile::HashType();
+	LastTiming = ReplayFile::TimingType();
 	Register_At_Exit();
-	DebugString("REPLAY recording to %s (map %s, seed %08X, mapcrc %08X, rules %08X, art %08X, ai %08X)\n", path.c_str(),
-		header.Map.c_str(), header.Seed, header.MapCrc, header.RulesCrc, header.ArtCrc, header.AiCrc);
+	DebugString("REPLAY recording to %s (map %s, seed %08X, mapcrc %08X, rules %08X, art %08X, ai %08X, match kind %d, map bytes %u)\n",
+		RecordingPath.c_str(), header.Map.c_str(), header.Seed, header.MapCrc, header.RulesCrc, header.ArtCrc, header.AiCrc,
+		static_cast<int>(header.Match), static_cast<unsigned int>(header.MapBytes.size()));
 	if (!Spawner_Is_Active()) {
-		std::size_t start = 0;
-		while (start < launch.size()) {
-			std::size_t end = launch.find('\n', start);
-			end = (end == std::string::npos) ? launch.size() : end;
-			DebugString("REPLAY launch text: %s\n", launch.substr(start, end - start).c_str());
-			start = end + 1;
+		for (std::string const & line : Split_Parts(LaunchText, '\n')) {
+			DebugString("REPLAY launch text: %s\n", line.c_str());
 		}
 	}
 	return(true);
@@ -506,18 +756,40 @@ bool Replay_Begin(void)
 
 
 /// <summary>
-/// Replaces the orders waiting in the out list with the recorded events due this frame, so that the
-/// player's input has no effect on a replayed match.
+/// Runs what the watcher may still do, the options menu and leaving, and drops every other order waiting to go out, so that
+/// the watcher's input has no effect on the replayed match.
 /// </summary>
-void Replay_Frame_Begin(void)
+void Replay_Serve_Watcher(void)
 {
-	OrdersIgnored += static_cast<unsigned int>(OutList.size());
-	OutList.clear();
+	while (!OutList.empty()) {
+		EventClass event = OutList.front();
+		OutList.pop_front();
+		if (event.Type == EventClass::OPTIONS || event.Type == EventClass::EXIT) {
+			event.Execute();
+			IsPaused = IsPaused && event.Type != EventClass::EXIT;
+			continue;
+		}
+		OrdersIgnored++;
+		if (event.Type == EventClass::BEACON_TEXT) {
+			delete [] static_cast<char *>(event.Data.Variable.Pointer);
+		}
+	}
+}
+
+
+/// <summary>
+/// Runs a frame's recorded events in the order they ran in, in place of the orders of this machine, and checks the frame.
+/// </summary>
+void Replay_Run_Frame(void)
+{
+	Replay_Serve_Watcher();
 
 	while (NextEvent < Playback.Events.size() && Playback.Events[NextEvent].Frame <= static_cast<std::uint32_t>(Frame)) {
+		Apply_Timings();
 		EventClass event;
 		if (Restore_Event(Playback.Events[NextEvent], event)) {
-			DoList.push_back(event);
+			Show_Departure(event);
+			event.Execute();
 			EventsRun++;
 		} else {
 			DebugString("REPLAY skipped an event of type %u at frame %u that it cannot restore\n",
@@ -525,14 +797,19 @@ void Replay_Frame_Begin(void)
 		}
 		NextEvent++;
 	}
+	Apply_Timings();
+	Planning_Flush_Frame_Cue();
+
+	Replay_Frame_End();
 }
 
 
 void Replay_Note_Executed(EventClass const & event)
 {
-	if (!IsRecording) {
+	if (!Is_Match_Event(event.Type) || !Recording_Goes_On()) {
 		return;
 	}
+	Note_Timing();
 
 	ReplayFile::EventType saved;
 	if (Capture_Event(event, saved)) {
@@ -545,8 +822,15 @@ void Replay_Note_Executed(EventClass const & event)
 
 void Replay_Frame_End(void)
 {
-	if (IsRecording) {
+	// A match that was stopped inside the frame ends with the frame before it.
+	if (!GameActive) {
+		return;
+	}
+
+	if (Recording_Goes_On()) {
+		Note_Timing();
 		Hash_Now(LastHash);
+		HasFrame = true;
 		if (HashInterval > 0 && (static_cast<std::uint32_t>(Frame) % HashInterval) == 0) {
 			Writer.Add_Hash(LastHash);
 		}
@@ -572,18 +856,38 @@ void Replay_Frame_End(void)
 		NextHash++;
 	}
 
-	if (Playback.IsComplete && static_cast<std::uint32_t>(Frame) >= Playback.End.Frame && !VerdictGiven) {
-		if (!computed) {
-			Hash_Now(actual);
-		}
-		if (static_cast<std::uint32_t>(Frame) == Playback.End.Frame) {
+	if (Frame >= Playback_End() && !VerdictGiven) {
+		if (Playback.IsComplete && Frame == Playback_End()) {
+			if (!computed) {
+				Hash_Now(actual);
+			}
 			Compare_Hash(Playback.End, actual);
 		}
 		Give_Verdict();
 		if (AutoTest_Active()) {
 			std::exit(HashMismatches == 0 ? 0 : 1);
 		}
+
+		// Nobody gives orders past the end. The view stays until the watcher leaves or lets the match run on.
+		IsPaused = true;
 	}
+}
+
+
+/// <summary>
+/// Notes in the recording that the match was found out of sync, with a bit for each house whose game differed.
+/// </summary>
+void Replay_Note_Out_Of_Sync(unsigned int houses)
+{
+	if (IsRecording) {
+		Writer.Add_Out_Of_Sync(static_cast<std::uint32_t>(Frame), houses);
+	}
+}
+
+
+std::string Replay_Last_Recording(void)
+{
+	return(IsRecording ? std::string() : RecordingPath);
 }
 
 
@@ -596,7 +900,7 @@ void Replay_Finish(void)
 
 void Replay_Note_Game_Over(bool won)
 {
-	if (IsRecording) {
+	if (IsRecording && !PlayerPtr->IsObserver) {
 		MatchResult = won ? ReplayFile::ResultType::WON : ReplayFile::ResultType::LOST;
 	}
 }
@@ -656,12 +960,10 @@ std::string Replay_Label_Text(void)
 	}
 
 	std::string label = "Replay";
-	if (Playback.IsComplete) {
-		char numbers[48];
-		std::snprintf(numbers, sizeof(numbers), " %d / %u", std::max(Frame, 0), Playback.End.Frame);
-		label += numbers;
-	}
-	if (Playback.IsComplete && Frame > static_cast<int>(Playback.End.Frame)) {
+	char numbers[48];
+	std::snprintf(numbers, sizeof(numbers), " %d / %d", std::max(Frame, 0), Playback_End());
+	label += numbers;
+	if (VerdictGiven) {
 		label += " - ended";
 	} else if (IsPaused) {
 		label += " - paused";

@@ -1494,6 +1494,35 @@ int main(void)
 	}
 
 	/*
+	 * A replay of a network match keeps the match without anybody's address. It can be played back, which opens no
+	 * network, and cannot be launched as a match against other machines.
+	 */
+	{
+		static char const online[] =
+			"[Settings]\nScenario=spawnmap.ini\nName=Bob\nSide=2\nColor=3\nPort=1002\nAIPlayers=1\nSeed=77\nGameMode=2\n"
+			"FrameSendRate=4\nMaxAhead=24\n"
+			"[Other1]\nName=Ann\nSide=1\nColor=0\nIp=203.0.113.9\nPort=1001\n"
+			"[Other2]\nName=Eve\nSide=0\nColor=5\nIsSpectator=True\nIp=203.0.113.8\nPort=1003\n"
+			"[HouseCountries]\nMulti4=6\n[HouseColors]\nMulti4=7\n[HouseHandicaps]\nMulti4=1\n"
+			"[SpawnLocations]\nMulti1=1\nMulti2=0\n[Multi1_Alliances]\nHouseAllyOne=1\n[Multi2_Alliances]\nHouseAllyOne=0\n"
+			"[Tunnel]\nIp=203.0.113.7\nPort=50001\n";
+		SpawnerConfigClass const first = Read(online, sizeof(online) - 1);
+		std::string const text = first.Write_INI();
+		SpawnerConfigClass const second = Read(text.c_str(), (int)text.size());
+		std::string fault;
+		Check(first.Is_Playable(10, 8, fault), "the network match can be launched");
+		Check(text.find("203.0.113") == std::string::npos && text.find("Port=") == std::string::npos, "the match written out names no address and no port");
+		Check(second.HumanCount == 3 && second.LocalSlot == 1 && second.Slots[0].Name == "Ann" && second.Slots[1].Name == "Bob"
+			&& second.Slots[2].Name == "Eve" && second.Slots[2].IsSpectator && !second.Slots[1].IsSpectator, "the people keep their seats, and the spectator only watches");
+		Check(second.Slots[3].Occupancy == OccupancyType::Computer && second.Slots[3].Country == 6 && second.Slots[3].Color == 7
+			&& second.Slots[3].Handicap == 1, "the computer keeps its seat");
+		Check(second.Slots[0].StartingPosition == 1 && second.Slots[1].StartingPosition == 0 && second.Slots[0].Alliances[0] == 1
+			&& second.Slots[1].Alliances[0] == 0 && second.GameMode == 2 && second.Seed == 77, "start positions, teams, the mode and the seed are kept");
+		Check(!second.Is_Playable(10, 8, fault), "it cannot be launched against other machines");
+		Check(second.Is_Playable(10, 8, fault, false), "it can be played back");
+	}
+
+	/*
 	 * A mod lobby's choice travels in [LobbyChoice] and counts in the identity only when written, and the
 	 * [Settings] entries the game does not read are kept in order and written back.
 	 */

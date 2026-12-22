@@ -588,6 +588,9 @@ class SessionClass
 		//.....................................................................
 		int Create_Connections(void);
 		bool Am_I_Master(void);
+
+		// Is this a network match that is played against other machines, rather than a recording of one?
+		bool Has_Peers(void) const;
 		int Master_Player_ID(void) const;
 		void Announce_Master(void);
 		void Adopt_Master(int house, char const * name);

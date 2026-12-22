@@ -54,6 +54,7 @@ int WestwoodOnline_PortNumber = 1234;
 #include "misc.h"
 #include "netshare.h"
 #include "packet.h"
+#include "replay.h"
 #include "session.h"
 #include "stats.h"
 #include "stimer.h"
@@ -156,6 +157,10 @@ int Get_Unit_Count(int *buf, int count);
 
 void Send_Statistics_Packet(void)
 {
+	if (Replay_Is_Playing()) {
+		return;
+	}
+
 //	DebugString( "Stats: Send_Statistics_Packet() called.\n" );
 #ifndef INTERNET_OFF // Denzil 5/4/98
 

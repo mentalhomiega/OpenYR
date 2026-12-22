@@ -423,7 +423,7 @@ bool SpawnerConfigClass::Humans_Need_Wide_Colors(void) const
 /// </summary>
 /// <param name="fault">Where to leave the sentence describing the first fault found.</param>
 /// <returns>bool; Can the game this file describes be played?</returns>
-bool SpawnerConfigClass::Is_Playable(int countries, int colors, std::string & fault) const
+bool SpawnerConfigClass::Is_Playable(int countries, int colors, std::string & fault, bool networked) const
 {
 	// A resumed network match is seated from the file, so the same rules hold.
 	LaunchType kind = Launch_Type();
@@ -458,7 +458,7 @@ bool SpawnerConfigClass::Is_Playable(int countries, int colors, std::string & fa
 
 	// These reach the network as 16-bit values. A version 2 tunnel numbers machines across the
 	// whole signed 16-bit range, so about half of its numbers arrive negative.
-	if (multiplayer) {
+	if (multiplayer && networked) {
 		if (TunnelPort != 0) {
 			if (TunnelPort < 1 || TunnelPort > 65535) {
 				return(Fault(fault, "The tunnel is reached on port %d, which names no machine.",
@@ -539,7 +539,7 @@ bool SpawnerConfigClass::Is_Playable(int countries, int colors, std::string & fa
 			}
 
 			// Through a tunnel the port carries the tunnel number, so every other seat needs one.
-			if (index != LocalSlot) {
+			if (networked && index != LocalSlot) {
 				if (TunnelPort != 0 && !Is_Tunnel_Number(slot.Port)) {
 					return(Fault(fault, "The tunnel knows seat %d as %d, which is not a tunnel number.",
 						index + 1, slot.Port));

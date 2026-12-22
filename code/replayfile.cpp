@@ -11,7 +11,15 @@
 #include "replayfile.h"
 #include "diskfile.h"
 
+#include <miniz/miniz.h>
+
 #include <cstring>
+#include <filesystem>
+#include <utility>
+
+#if defined(_WIN32)
+#include <share.h>
+#endif
 
 #include "hexformat.h"
 #include "littleendian.h"
@@ -25,7 +33,15 @@ constexpr char MAGIC[8] = {'O', 'Y', 'R', 'R', 'E', 'P', 'L', 'Y'};
 
 constexpr std::uint8_t TAG_EVENT = 'E';
 constexpr std::uint8_t TAG_HASH = 'H';
+constexpr std::uint8_t TAG_TIMING = 'T';
+constexpr std::uint8_t TAG_OUT_OF_SYNC = 'X';
 constexpr std::uint8_t TAG_END = 'Z';
+
+// The kept mark is a byte of its own at a fixed place, so that it can be changed without writing the file again.
+constexpr std::size_t KEPT_OFFSET = sizeof(MAGIC) + 4;
+
+// Records are handed to the writing thread once this many bytes have gathered, or with the next state hash.
+constexpr std::size_t GATHER_BYTES = 64 * 1024;
 
 
 void Put_U8(std::vector<std::uint8_t> & out, std::uint8_t value)
@@ -41,10 +57,54 @@ void Put_Text(std::vector<std::uint8_t> & out, std::string const & text)
 }
 
 
+void Put_I32(std::vector<std::uint8_t> & out, std::int32_t value)
+{
+	Put_U32_LE(out, static_cast<std::uint32_t>(value));
+}
+
+
+// Seven bits a byte, the lowest first, with the top bit set on every byte but the last.
+void Put_Short(std::vector<std::uint8_t> & out, std::uint32_t value)
+{
+	while (value >= 0x80) {
+		out.push_back(static_cast<std::uint8_t>(value | 0x80));
+		value >>= 7;
+	}
+	out.push_back(static_cast<std::uint8_t>(value));
+}
+
+
+// A signed number as Put_Short writes it, with small negative numbers kept small.
+void Put_Signed_Short(std::vector<std::uint8_t> & out, std::int32_t value)
+{
+	std::uint32_t const bits = static_cast<std::uint32_t>(value);
+	Put_Short(out, (bits << 1) ^ (value < 0 ? 0xFFFFFFFFu : 0u));
+}
+
+
+/// <summary>
+/// Writes the map as its length, the length it is packed to and the packed bytes.
+/// </summary>
+void Put_Packed(std::vector<std::uint8_t> & out, std::vector<std::uint8_t> const & bytes)
+{
+	mz_ulong length = mz_compressBound(static_cast<mz_ulong>(bytes.size()));
+	std::vector<std::uint8_t> packed(length);
+	if (bytes.empty() || bytes.size() > FIELD_LIMIT
+		|| mz_compress(packed.data(), &length, bytes.data(), static_cast<mz_ulong>(bytes.size())) != MZ_OK) {
+		Put_U32_LE(out, 0);
+		return;
+	}
+	Put_U32_LE(out, static_cast<std::uint32_t>(bytes.size()));
+	Put_U32_LE(out, static_cast<std::uint32_t>(length));
+	out.insert(out.end(), packed.begin(), packed.begin() + length);
+}
+
+
 void Put_Header(std::vector<std::uint8_t> & out, HeaderType const & header)
 {
 	out.insert(out.end(), MAGIC, MAGIC + sizeof(MAGIC));
 	Put_U32_LE(out, REVISION);
+	Put_U8(out, 0);
 	Put_U32_LE(out, header.Version);
 	Put_Text(out, header.Commit);
 	Put_U8(out, header.Modified ? 1 : 0);
@@ -66,7 +126,15 @@ void Put_Header(std::vector<std::uint8_t> & out, HeaderType const & header)
 	for (PlayerType const & player : header.Players) {
 		Put_Text(out, player.Name);
 		Put_U8(out, player.IsComputer ? 1 : 0);
+		Put_U8(out, player.IsSpectator ? 1 : 0);
+		Put_I32(out, player.House);
+		Put_I32(out, player.Country);
+		Put_I32(out, player.Color);
+		Put_U32_LE(out, player.Allies);
 	}
+	Put_U8(out, static_cast<std::uint8_t>(header.Match));
+	Put_Text(out, header.File);
+	Put_Packed(out, header.MapBytes);
 }
 
 
@@ -110,25 +178,84 @@ class ReaderClass
 			return(true);
 		}
 
-		bool Get_Bytes(std::vector<std::uint8_t> & out)
+		bool Get_Flag(bool & value)
 		{
-			std::uint32_t length = 0;
-			if (!Get_U32(length) || length > FIELD_LIMIT || Bytes.size() - Position < length) {
+			std::uint8_t raw = 0;
+			if (!Get_U8(raw)) {
 				return(false);
 			}
-			out.assign(Bytes.begin() + Position, Bytes.begin() + Position + length);
+			value = raw != 0;
+			return(true);
+		}
+
+		bool Get_Short(std::uint32_t & value)
+		{
+			value = 0;
+			for (int shift = 0; shift < 35; shift += 7) {
+				std::uint8_t part = 0;
+				if (!Get_U8(part)) {
+					return(false);
+				}
+				value |= static_cast<std::uint32_t>(part & 0x7F) << shift;
+				if ((part & 0x80) == 0) {
+					return(true);
+				}
+			}
+			return(false);
+		}
+
+		bool Get_Signed_Short(std::int32_t & value)
+		{
+			std::uint32_t raw = 0;
+			if (!Get_Short(raw)) {
+				return(false);
+			}
+			value = static_cast<std::int32_t>((raw >> 1) ^ ((raw & 1) != 0 ? 0xFFFFFFFFu : 0u));
+			return(true);
+		}
+
+		// Passes over a field of that length, giving its place, or fails when it would run past the end.
+		bool Get_Range(std::uint32_t length, std::uint8_t const * & start)
+		{
+			if (length > FIELD_LIMIT || Bytes.size() - Position < length) {
+				return(false);
+			}
+			start = Bytes.data() + Position;
 			Position += length;
 			return(true);
 		}
 
 		bool Get_Text(std::string & out)
 		{
-			std::vector<std::uint8_t> raw;
-			if (!Get_Bytes(raw)) {
+			std::uint32_t length = 0;
+			std::uint8_t const * start = nullptr;
+			if (!Get_U32(length) || !Get_Range(length, start)) {
 				return(false);
 			}
-			out.assign(raw.begin(), raw.end());
+			out.assign(start, start + length);
 			return(true);
+		}
+
+		// Reads what Put_Packed wrote. A summary passes over the bytes.
+		bool Get_Packed(std::vector<std::uint8_t> & out, std::uint32_t & size, bool unpack)
+		{
+			std::uint32_t length = 0;
+			std::uint8_t const * start = nullptr;
+			if (!Get_U32(size) || size > FIELD_LIMIT) {
+				return(false);
+			}
+			if (size == 0) {
+				return(true);
+			}
+			if (!Get_U32(length) || !Get_Range(length, start)) {
+				return(false);
+			}
+			if (!unpack) {
+				return(true);
+			}
+			out.resize(size);
+			mz_ulong got = size;
+			return(mz_uncompress(out.data(), &got, start, length) == MZ_OK && got == size);
 		}
 
 		bool Get_Magic(void)
@@ -147,7 +274,7 @@ class ReaderClass
 };
 
 
-bool Get_Header(ReaderClass & reader, HeaderType & header)
+bool Get_Header(ReaderClass & reader, HeaderType & header, DetailType detail)
 {
 	std::uint8_t modified = 0;
 	bool const read = reader.Get_U32(header.Version)
@@ -178,20 +305,44 @@ bool Get_Header(ReaderClass & reader, HeaderType & header)
 	}
 	for (std::uint32_t index = 0; index < count; index++) {
 		PlayerType player;
-		std::uint8_t computer = 0;
-		if (!reader.Get_Text(player.Name) || !reader.Get_U8(computer)) {
+		if (!reader.Get_Text(player.Name) || !reader.Get_Flag(player.IsComputer) || !reader.Get_Flag(player.IsSpectator)
+			|| !reader.Get_I32(player.House) || !reader.Get_I32(player.Country) || !reader.Get_I32(player.Color)
+			|| !reader.Get_U32(player.Allies)) {
 			return(false);
 		}
-		player.IsComputer = computer != 0;
 		header.Players.push_back(std::move(player));
 	}
-	return(true);
+
+	std::uint8_t match = 0;
+	if (!reader.Get_U8(match) || match > static_cast<std::uint8_t>(MatchType::ONLINE)) {
+		return(false);
+	}
+	header.Match = static_cast<MatchType>(match);
+	return(reader.Get_Text(header.File) && reader.Get_Packed(header.MapBytes, header.MapSize, detail == DetailType::ALL));
 }
 
 
+// The words of a hash record. Its frame came with the tag.
 bool Get_Hash(ReaderClass & reader, HashType & hash)
 {
-	return(reader.Get_U32(hash.Frame) && reader.Get_U32(hash.State) && reader.Get_U32(hash.Targets));
+	return(reader.Get_U32(hash.State) && reader.Get_U32(hash.Targets));
+}
+
+
+bool Get_Event(ReaderClass & reader, EventType & event, DetailType detail)
+{
+	std::int32_t ahead = 0;
+	std::uint32_t length = 0;
+	std::uint8_t const * start = nullptr;
+	if (!reader.Get_U8(event.Type) || !reader.Get_Signed_Short(ahead) || !reader.Get_Signed_Short(event.House)
+		|| !reader.Get_Short(length) || !reader.Get_Range(length, start)) {
+		return(false);
+	}
+	event.EventFrame = static_cast<std::int32_t>(event.Frame + static_cast<std::uint32_t>(ahead));
+	if (detail == DetailType::ALL) {
+		event.Data.assign(start, start + length);
+	}
+	return(true);
 }
 
 
@@ -214,7 +365,7 @@ std::string Difference(char const * what, std::string const & recorded, std::str
 /// Reads a replay from its bytes. A recording that stops between records, as one does when the
 /// game crashed, loads as far as it goes and is not complete.
 /// </summary>
-LoadResult Parse(std::vector<std::uint8_t> const & bytes, ReplayType & replay)
+LoadResult Parse(std::vector<std::uint8_t> const & bytes, ReplayType & replay, DetailType detail)
 {
 	replay = ReplayType();
 
@@ -230,30 +381,71 @@ LoadResult Parse(std::vector<std::uint8_t> const & bytes, ReplayType & replay)
 	if (revision != REVISION) {
 		return(LoadResult::OTHER_REVISION);
 	}
-	if (!Get_Header(reader, replay.Header)) {
+	if (!reader.Get_Flag(replay.IsKept) || !Get_Header(reader, replay.Header, detail)) {
 		return(LoadResult::DAMAGED);
 	}
 
+	bool const all = detail == DetailType::ALL;
 	while (!reader.At_End()) {
 		std::uint8_t tag = 0;
+		std::uint32_t passed = 0;
 		reader.Get_U8(tag);
+		if (tag != TAG_EVENT && tag != TAG_HASH && tag != TAG_TIMING && tag != TAG_OUT_OF_SYNC && tag != TAG_END) {
+			return(LoadResult::DAMAGED);
+		}
+		if (!reader.Get_Short(passed)) {
+			break;
+		}
+
+		// The end can lie before the last record: a match that stopped inside a frame ends with the frame before it.
+		std::uint32_t const frame = tag == TAG_END ? replay.LastFrame - passed : replay.LastFrame + passed;
+		if (tag == TAG_END ? frame > replay.LastFrame : frame < replay.LastFrame) {
+			return(LoadResult::DAMAGED);
+		}
 
 		if (tag == TAG_EVENT) {
 			EventType event;
-			if (!reader.Get_U32(event.Frame) || !reader.Get_U8(event.Type) || !reader.Get_I32(event.EventFrame)
-				|| !reader.Get_I32(event.House) || !reader.Get_Bytes(event.Data)) {
+			event.Frame = frame;
+			if (!Get_Event(reader, event, detail)) {
 				break;
 			}
-			replay.Events.push_back(std::move(event));
+			replay.EventCount++;
+			if (all) {
+				replay.Events.push_back(std::move(event));
+			}
 		} else if (tag == TAG_HASH) {
 			HashType hash;
+			hash.Frame = frame;
 			if (!Get_Hash(reader, hash)) {
 				break;
 			}
-			replay.Hashes.push_back(hash);
-		} else if (tag == TAG_END) {
+			if (all) {
+				replay.Hashes.push_back(hash);
+			}
+		} else if (tag == TAG_TIMING) {
+			TimingType timing;
+			timing.Frame = frame;
+			timing.BeforeEvent = replay.EventCount;
+			if (!reader.Get_Short(timing.FrameSendRate) || !reader.Get_Short(timing.MaxAhead) || !reader.Get_Short(timing.FrameRate)) {
+				break;
+			}
+			if (all) {
+				replay.Timings.push_back(timing);
+			}
+		} else if (tag == TAG_OUT_OF_SYNC) {
+			std::uint32_t houses = 0;
+			if (!reader.Get_U32(houses)) {
+				break;
+			}
+			if (replay.OutOfSyncFrame == 0) {
+				replay.OutOfSyncFrame = frame;
+				replay.OutOfSyncHouses = houses;
+			}
+		} else {
 			std::uint8_t result = 0;
+			replay.End.Frame = frame;
 			if (!Get_Hash(reader, replay.End) || !reader.Get_U8(result)) {
+				replay.End = HashType();
 				break;
 			}
 			replay.Result = result == static_cast<std::uint8_t>(ResultType::WON) ? ResultType::WON
@@ -262,23 +454,49 @@ LoadResult Parse(std::vector<std::uint8_t> const & bytes, ReplayType & replay)
 			if (!reader.At_End()) {
 				return(LoadResult::DAMAGED);
 			}
-		} else {
-			return(LoadResult::DAMAGED);
 		}
+		replay.LastFrame = frame;
 	}
 
 	return(LoadResult::OK);
 }
 
 
-LoadResult Load(char const * path, ReplayType & replay)
+LoadResult Load(char const * path, ReplayType & replay, DetailType detail)
 {
+	replay = ReplayType();
+
+	std::error_code error;
+	std::uintmax_t const size = std::filesystem::file_size(path, error);
+	if (error) {
+		return(LoadResult::CANNOT_OPEN);
+	}
+	if (size > FILE_LIMIT) {
+		return(LoadResult::DAMAGED);
+	}
+
 	std::string text;
 	if (!Read_Disk_File(path, text)) {
 		return(LoadResult::CANNOT_OPEN);
 	}
 
-	return(Parse(std::vector<std::uint8_t>(text.begin(), text.end()), replay));
+	return(Parse(std::vector<std::uint8_t>(text.begin(), text.end()), replay, detail));
+}
+
+
+bool Set_Kept(char const * path, bool kept)
+{
+	std::FILE * const file = std::fopen(path, "r+b");
+	if (file == nullptr) {
+		return(false);
+	}
+
+	std::uint8_t start[KEPT_OFFSET] = {};
+	std::vector<std::uint8_t> expected(MAGIC, MAGIC + sizeof(MAGIC));
+	Put_U32_LE(expected, REVISION);
+	bool done = std::fread(start, 1, sizeof(start), file) == sizeof(start) && std::memcmp(start, expected.data(), sizeof(start)) == 0
+		&& std::fseek(file, static_cast<long>(KEPT_OFFSET), SEEK_SET) == 0 && std::fputc(kept ? 1 : 0, file) != EOF;
+	return(std::fclose(file) == 0 && done);
 }
 
 
@@ -337,91 +555,177 @@ WriterClass::~WriterClass(void)
 
 
 /// <summary>
-/// Creates the file and writes the header to it.
+/// Creates the file, writes the header to it and starts the thread that writes the records.
 /// </summary>
 /// <returns>bool; Is the file ready for records?</returns>
 bool WriterClass::Open(char const * path, HeaderType const & header)
 {
 	Close();
 
+#if defined(_WIN32)
+	// The records name what every player does, so a second copy of the game must not read them during the match.
+	File = _fsopen(path, "wb", _SH_DENYRW);
+#else
 	File = std::fopen(path, "wb");
+#endif
 	if (File == nullptr) {
 		return(false);
 	}
 
 	std::vector<std::uint8_t> bytes;
 	Put_Header(bytes, header);
-	Put(bytes);
-	if (File != nullptr) {
-		std::fflush(File);
+	if (std::fwrite(bytes.data(), 1, bytes.size(), File) != bytes.size() || std::fflush(File) != 0) {
+		std::fclose(File);
+		File = nullptr;
+		return(false);
 	}
 
-	return(File != nullptr);
+	LastFrame = 0;
+	IsClosing = false;
+	Thread = std::thread([this]() { Write_Loop(); });
+	return(true);
 }
 
 
-void WriterClass::Put(std::vector<std::uint8_t> const & bytes)
+/// <summary>
+/// Writes what was handed over until the file is closed. After a failed write the rest is dropped.
+/// </summary>
+void WriterClass::Write_Loop(void)
 {
-	if (File != nullptr && std::fwrite(bytes.data(), 1, bytes.size(), File) != bytes.size()) {
-		std::fclose(File);
-		File = nullptr;
+	bool failed = false;
+	while (true) {
+		std::vector<std::uint8_t> bytes;
+		{
+			std::unique_lock<std::mutex> guard(Lock);
+			Wake.wait(guard, [this]() { return(IsClosing || !Waiting.empty()); });
+			if (Waiting.empty()) {
+				return;
+			}
+			bytes.swap(Waiting);
+		}
+		if (!failed) {
+			failed = std::fwrite(bytes.data(), 1, bytes.size(), File) != bytes.size() || std::fflush(File) != 0;
+		}
 	}
+}
+
+
+void WriterClass::Send(void)
+{
+	if (!Gathered.empty()) {
+		{
+			std::lock_guard<std::mutex> guard(Lock);
+			Waiting.insert(Waiting.end(), Gathered.begin(), Gathered.end());
+		}
+		Gathered.clear();
+		Wake.notify_one();
+	}
+}
+
+
+void WriterClass::Begin_Record(std::uint8_t tag, std::uint32_t frame)
+{
+	if (Gathered.size() >= GATHER_BYTES) {
+		Send();
+	}
+	Put_U8(Gathered, tag);
+	Put_Short(Gathered, frame - LastFrame);
+	LastFrame = frame;
 }
 
 
 void WriterClass::Add_Event(EventType const & event)
 {
-	std::vector<std::uint8_t> bytes;
-	Put_U8(bytes, TAG_EVENT);
-	Put_U32_LE(bytes, event.Frame);
-	Put_U8(bytes, event.Type);
-	Put_U32_LE(bytes, static_cast<std::uint32_t>(event.EventFrame));
-	Put_U32_LE(bytes, static_cast<std::uint32_t>(event.House));
-	Put_U32_LE(bytes, static_cast<std::uint32_t>(event.Data.size()));
-	bytes.insert(bytes.end(), event.Data.begin(), event.Data.end());
-	Put(bytes);
+	if (File == nullptr) {
+		return;
+	}
+	Begin_Record(TAG_EVENT, event.Frame);
+	Put_U8(Gathered, event.Type);
+	Put_Signed_Short(Gathered, static_cast<std::int32_t>(static_cast<std::uint32_t>(event.EventFrame) - event.Frame));
+	Put_Signed_Short(Gathered, event.House);
+	Put_Short(Gathered, static_cast<std::uint32_t>(event.Data.size()));
+	Gathered.insert(Gathered.end(), event.Data.begin(), event.Data.end());
 }
 
 
 /// <summary>
-/// Appends a state hash and flushes the file, so that a crash loses at most the frames since the last hash.
+/// Appends a state hash and has the file written up to it, so that a crash loses at most the frames since the last hash.
 /// </summary>
 void WriterClass::Add_Hash(HashType const & hash)
 {
-	std::vector<std::uint8_t> bytes;
-	Put_U8(bytes, TAG_HASH);
-	Put_U32_LE(bytes, hash.Frame);
-	Put_U32_LE(bytes, hash.State);
-	Put_U32_LE(bytes, hash.Targets);
-	Put(bytes);
-	if (File != nullptr) {
-		std::fflush(File);
+	if (File == nullptr) {
+		return;
 	}
+	Begin_Record(TAG_HASH, hash.Frame);
+	Put_U32_LE(Gathered, hash.State);
+	Put_U32_LE(Gathered, hash.Targets);
+	Send();
+}
+
+
+void WriterClass::Add_Timing(TimingType const & timing)
+{
+	if (File == nullptr) {
+		return;
+	}
+	Begin_Record(TAG_TIMING, timing.Frame);
+	Put_Short(Gathered, timing.FrameSendRate);
+	Put_Short(Gathered, timing.MaxAhead);
+	Put_Short(Gathered, timing.FrameRate);
+}
+
+
+void WriterClass::Add_Out_Of_Sync(std::uint32_t frame, std::uint32_t houses)
+{
+	if (File == nullptr) {
+		return;
+	}
+	Begin_Record(TAG_OUT_OF_SYNC, frame);
+	Put_U32_LE(Gathered, houses);
+	Send();
 }
 
 
 /// <summary>
-/// Writes the end record, which names the last frame played and the result, and closes the file.
+/// Writes the end record, which names the last whole frame played and the result, and closes the file.
 /// </summary>
 void WriterClass::Finish(HashType const & end, ResultType result)
 {
-	std::vector<std::uint8_t> bytes;
-	Put_U8(bytes, TAG_END);
-	Put_U32_LE(bytes, end.Frame);
-	Put_U32_LE(bytes, end.State);
-	Put_U32_LE(bytes, end.Targets);
-	Put_U8(bytes, static_cast<std::uint8_t>(result));
-	Put(bytes);
+	if (File == nullptr) {
+		return;
+	}
+	// Counted back from the last record. A match that ran on past its last record gets one more hash first.
+	if (end.Frame > LastFrame) {
+		Add_Hash(end);
+	}
+	Put_U8(Gathered, TAG_END);
+	Put_Short(Gathered, LastFrame - end.Frame);
+	Put_U32_LE(Gathered, end.State);
+	Put_U32_LE(Gathered, end.Targets);
+	Put_U8(Gathered, static_cast<std::uint8_t>(result));
 	Close();
 }
 
 
+/// <summary>
+/// Waits until everything is written and closes the file.
+/// </summary>
 void WriterClass::Close(void)
 {
-	if (File != nullptr) {
-		std::fclose(File);
-		File = nullptr;
+	if (File == nullptr) {
+		return;
 	}
+	Send();
+	{
+		std::lock_guard<std::mutex> guard(Lock);
+		IsClosing = true;
+	}
+	Wake.notify_one();
+	if (Thread.joinable()) {
+		Thread.join();
+	}
+	std::fclose(File);
+	File = nullptr;
 }
 
 }

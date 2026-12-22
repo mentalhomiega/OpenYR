@@ -61,6 +61,51 @@ void Write_Replay(std::string const & path, std::uint32_t recorded, char const *
 	}
 }
 
+
+// Writes a recording that named its own file, unless it was renamed afterwards.
+void Write_Named(std::filesystem::path const & folder, char const * name, std::uint32_t recorded, char const * now = nullptr)
+{
+	ReplayFile::HeaderType header;
+	header.File = name;
+	header.Recorded = recorded;
+	header.SpawnIni = std::string(1000, 'x');
+
+	ReplayFile::WriterClass writer;
+	writer.Open((folder / (now != nullptr ? now : name)).string().c_str(), header);
+	writer.Finish(ReplayFile::HashType());
+}
+
+
+void Check_Prune(std::filesystem::path const & folder)
+{
+	std::filesystem::create_directories(folder);
+	Write_Named(folder, "a.rep", 100);
+	Write_Named(folder, "b.rep", 200);
+	Write_Named(folder, "c.rep", 300);
+	Write_Named(folder, "d.rep", 400);
+	Write_Named(folder, "e.rep", 50, "final.rep");
+	Write_Named(folder, "f.rep", 60);
+	Check(ReplayFile::Set_Kept((folder / "f.rep").string().c_str(), true), "a recording takes the kept mark");
+	{
+		std::ofstream(folder / "old.rep", std::ios::binary) << "OYRREPLY" << std::string("\2\0\0\0", 4);
+	}
+	Check(!ReplayFile::Set_Kept((folder / "old.rep").string().c_str(), true), "a replay of another revision takes no mark");
+
+	Check(ReplayList::Prune(folder.string(), 10, 1000000).empty(), "nothing is deleted while there is room");
+	std::vector<std::string> const deleted = ReplayList::Prune(folder.string(), 2, 1000000);
+	Check(deleted.size() == 2 && deleted[0] == "b.rep" && deleted[1] == "a.rep", "the oldest recordings go first");
+	Check(std::filesystem::exists(folder / "c.rep") && std::filesystem::exists(folder / "d.rep"), "the newest recordings stay");
+	Check(std::filesystem::exists(folder / "final.rep"), "a renamed recording is never deleted");
+	Check(std::filesystem::exists(folder / "f.rep"), "a recording marked to keep is never deleted");
+	Check(std::filesystem::exists(folder / "old.rep"), "a file this build cannot read is never deleted");
+
+	std::vector<std::string> const large = ReplayList::Prune(folder.string(), 10, 100);
+	Check(large.size() == 1 && large[0] == "c.rep" && std::filesystem::exists(folder / "d.rep"),
+		"too many bytes delete the older recordings, and the newest stays whatever its size");
+	Check(ReplayFile::Set_Kept((folder / "f.rep").string().c_str(), false) && ReplayList::Prune(folder.string(), 1, 1000000).size() == 1
+		&& !std::filesystem::exists(folder / "f.rep"), "a recording whose mark was taken off can be deleted");
+}
+
 }
 
 
@@ -96,6 +141,12 @@ int main(void)
 	ReplayFile::HeaderType alone;
 	alone.Players = {{"Solo", false}};
 	Check(ReplayList::Describe_Players(alone) == "Solo", "a game with no computer lists the person alone");
+
+	ReplayFile::HeaderType people;
+	people.Players = {{"Ann", false}, {"Eve", false, true}, {"Bob", false}};
+	Check(ReplayList::Describe_Players(people) == "Ann, Bob", "a match of people lists them without the spectators");
+
+	Check_Prune(folder / "prune");
 
 	Check(ReplayList::Format_Length(0) == "0:00" && ReplayList::Format_Length(59) == "0:59" && ReplayList::Format_Length(754) == "12:34"
 		&& ReplayList::Format_Length(3600) == "1:00:00" && ReplayList::Format_Length(3725) == "1:02:05", "lengths read as m:ss and h:mm:ss");

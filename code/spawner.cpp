@@ -565,15 +565,34 @@ static bool Spawner_Setup_Campaign(void)
 
 
 /// <summary>
+/// The type of the session a launch asks for. A replay plays as the type of match it was recorded from, since rules of the
+/// match depend on it.
+/// </summary>
+static GameType Spawner_Session_Type(void)
+{
+	if (Replay_Is_Playing()) {
+		switch (Replay_Match()) {
+			case ReplayFile::MatchType::LAN:
+				return(GAME_IPX);
+			case ReplayFile::MatchType::ONLINE:
+				return(GAME_INTERNET);
+			case ReplayFile::MatchType::SKIRMISH:
+				return(GAME_SKIRMISH);
+		}
+	}
+	return(SpawnConfig.Launch_Type() == SpawnerConfigClass::LaunchType::Multiplayer ? GAME_INTERNET : GAME_SKIRMISH);
+}
+
+
+/// <summary>
 /// Assembles the session a launch asks for, in place of what a setup dialog commits.
 /// </summary>
 static void Spawner_Setup_Session(void)
 {
-	Session.Type = SpawnConfig.Launch_Type() == SpawnerConfigClass::LaunchType::Multiplayer
-		? GAME_INTERNET : GAME_SKIRMISH;
+	Session.Type = Spawner_Session_Type();
 
 	// Every machine must draw alike, and no lobby is there to share a seed.
-	if (Session.Type == GAME_INTERNET) {
+	if (Session.Type != GAME_SKIRMISH) {
 		Seed = SpawnConfig.Seed;
 	}
 
@@ -583,7 +602,7 @@ static void Spawner_Setup_Session(void)
 	Spawner_Bind_Options();
 	Spawner_Bind_Mode(SpawnMode);
 
-	if (Session.Type == GAME_INTERNET) {
+	if (Session.Type != GAME_SKIRMISH) {
 		Commit_Session_Specials();
 	}
 
@@ -635,16 +654,25 @@ void Spawner_Commit_Lobby_Choice(LobbyChoiceType const & choice, char const * ma
 
 
 /// <summary>
-/// Describes the skirmish a menu committed to the session as launch file text, so that a launch
-/// can start the same match again: the options, the person's seat, the computers' seats with their
-/// countries, colors, difficulties and start positions, and which seats are allied.
+/// Describes the skirmish or LAN match a menu committed to the session as launch file text, so that a launch
+/// can start the same match again: the options, the people's seats, the computers' seats with their
+/// countries, colors, difficulties and start positions, and which seats are allied. No address is written.
 /// </summary>
-/// <returns>The text, or an empty string when the session holds no skirmish with a person in it.</returns>
+/// <returns>The text, or an empty string when the session holds no such match with a person in it.</returns>
 std::string Spawner_Describe_Session(void)
 {
-	if (Session.Type != GAME_SKIRMISH || Session.Players.Count() < 1) {
+	if ((Session.Type != GAME_SKIRMISH && Session.Type != GAME_IPX) || Session.Players.Count() < 1) {
 		return(std::string());
 	}
+
+	// A seat's place is the house it becomes, and Assign_Houses takes the people in the order of their colors.
+	std::vector<NodeNameType const *> people;
+	for (int index = 0; index < Session.Players.Count(); index++) {
+		people.push_back(Session.Players[index]);
+	}
+	std::stable_sort(people.begin(), people.end(), [](NodeNameType const * left, NodeNameType const * right) {
+		return(left->Player.Color < right->Player.Color);
+	});
 
 	SpawnerConfigClass config;
 	config.ScenarioName = Scen->ScenarioName;
@@ -674,23 +702,30 @@ std::string Spawner_Describe_Session(void)
 	config.ScrapMetal = Session.Options.ScrapMetal;
 	config.ParallelPaths = Session.Options.ParallelPaths;
 	config.AINamesByDifficulty = true;
+	if (MPMode_Has_Current()) {
+		config.GameMode = MPMode_Current().Index;
+	}
 	config.LobbyChoice = Session.Options.LobbyChoice;
 	if (!config.LobbyChoice.empty()) {
-		config.UnreadSettings = Lobby_Launch_Config(LobbyChoiceType::From_Text(config.LobbyChoice), Scen->ScenarioName).UnreadSettings;
+		config.UnreadSettings = Lobby_Launch_Config(LobbyChoiceType::From_Text(config.LobbyChoice), Scen->ScenarioName, Session.Type == GAME_IPX).UnreadSettings;
 	}
 
+	// The LAN lobby gives only a number of computer players, whose seats stay open for the game to fill.
 	int const humans = std::min(Session.Players.Count(), SpawnerConfigClass::SLOT_COUNT);
-	int const computers = std::min(Session.Computers.Count(), SpawnerConfigClass::SLOT_COUNT - humans);
+	int const computers = std::min(std::max(Session.Computers.Count(), Session.Options.AIPlayers), SpawnerConfigClass::SLOT_COUNT - humans);
 	config.HumanCount = humans;
 	config.AIPlayers = computers;
-	config.LocalSlot = 0;
+	config.LocalSlot = static_cast<int>(std::find(people.begin(), people.end(), Session.Players[0]) - people.begin());
 
 	for (int index = 0; index < humans + computers; index++) {
 		bool const human = index < humans;
-		NodeNameType const & node = human ? *Session.Players[index] : *Session.Computers[index - humans];
 		SpawnerConfigClass::SlotType & slot = config.Slots[index];
-
 		slot.Occupancy = human ? SpawnerConfigClass::OccupancyType::Human : SpawnerConfigClass::OccupancyType::Computer;
+		if (!human && index - humans >= Session.Computers.Count()) {
+			continue;
+		}
+		NodeNameType const & node = human ? *people[index] : *Session.Computers[index - humans];
+
 		slot.Name = node.Name;
 		slot.Color = node.Player.Color;
 		slot.CustomColor = human ? node.Player.CustomColor : 0;
@@ -925,11 +960,27 @@ bool Spawner_Prepare(bool & gameloaded)
 	SpawnConfig.Read_INI(ini);
 	Spawner_Log_Unread(SpawnConfig);
 
-	// A replay has no score to keep, so the match ends on its own when it is decided.
+	SpawnerConfigClass::LaunchType const launch_type = SpawnConfig.Launch_Type();
 	if (Replay_Is_Playing()) {
+		if (launch_type != SpawnerConfigClass::LaunchType::Skirmish && launch_type != SpawnerConfigClass::LaunchType::Multiplayer) {
+			return(Spawner_Refuse("The replay does not hold a match."));
+		}
+
+		// A replay has no score to keep, so the match ends on its own when it is decided.
 		SpawnConfig.SkipScoreScreen = true;
+
+		// How many colors the lobby has depends on the session type.
+		Session.Type = Spawner_Session_Type();
 	}
-	Replay_Note_Launch(launch_text, SpawnConfig.Launch_Type() == SpawnerConfigClass::LaunchType::Skirmish);
+
+	// A network match's file also names everybody's address, so its replay gets the match written out again without them.
+	if (launch_type == SpawnerConfigClass::LaunchType::Skirmish) {
+		Replay_Note_Launch(launch_text, ReplayFile::MatchType::SKIRMISH);
+	} else if (launch_type == SpawnerConfigClass::LaunchType::Multiplayer) {
+		Replay_Note_Launch(SpawnConfig.Write_INI(), ReplayFile::MatchType::ONLINE);
+	} else {
+		Replay_Note_Launch(std::string(), std::nullopt);
+	}
 
 	SpawnConsumed = true;
 
@@ -973,7 +1024,7 @@ bool Spawner_Prepare(bool & gameloaded)
 
 		Lobby_Colors_Widen(SpawnConfig.Humans_Need_Wide_Colors());
 		std::string fault;
-		if (!SpawnConfig.Is_Playable(HouseTypes.Count(), Lobby_Color_Count(), fault)) {
+		if (!SpawnConfig.Is_Playable(HouseTypes.Count(), Lobby_Color_Count(), fault, !Replay_Is_Playing())) {
 			return(Spawner_Refuse("%s", fault.c_str()));
 		}
 
@@ -984,7 +1035,7 @@ bool Spawner_Prepare(bool & gameloaded)
 		Scen->ScenarioName, SpawnConfig.Session_Identity_CRC());
 
 	// The network comes last, once the session it carries is fully assembled.
-	if (Session.Type == GAME_INTERNET && !Spawner_Wire_Network()) {
+	if (Session.Type == GAME_INTERNET && Session.Has_Peers() && !Spawner_Wire_Network()) {
 		return(false);
 	}
 

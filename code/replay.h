@@ -11,19 +11,22 @@
 
 #include "replayfile.h"
 
+#include <cstdint>
+#include <optional>
 #include <string>
+#include <vector>
 
 class EventClass;
 
 /*
- * Replays of skirmish matches launched from a launch file. A recording keeps the launch file, the
+ * Replays of skirmish and network matches. A recording keeps the match as launch file text, the
  * build and data identity, and every event the match executed with its frame, plus a state hash
- * every few frames. A playback starts the same match from the launch file text, runs the recorded
- * events on their frames in place of the player's orders, and compares the state hashes. The file
- * layout is in replayfile.h.
+ * every few frames. A playback starts the same match from the launch file text, without a network,
+ * runs the recorded events on their frames in place of the player's orders, and compares the state
+ * hashes. The file layout is in replayfile.h, and docs/REPLAYS.md says what is recorded.
  */
 
-// Turns recording on for the next skirmish launched from a launch file. A name is the file the
+// Turns recording on for the matches started from now on. A name is the file the
 // recording is written to under the Replays folder; without one the file is named after the map
 // and the time.
 void Replay_Set_Recording(bool enabled, char const * name = nullptr);
@@ -32,7 +35,7 @@ void Replay_Set_Recording(bool enabled, char const * name = nullptr);
 // played instead of the launch file. The launch itself is requested by the caller.
 void Replay_Request_Playback(char const * path);
 
-// True while the next skirmish launched from a launch file will be recorded.
+// True while the next skirmish or multiplayer match will be recorded.
 bool Replay_Is_Recording_Enabled(void);
 
 bool Replay_Is_Playing(void);
@@ -46,16 +49,28 @@ bool Replay_Launch_Text(std::string & text, std::string & fault);
 // The seed the recorded match started from, valid while a replay is playing.
 int Replay_Seed(void);
 
-// Called by the launch reader with the launch file text. Recording is possible only when the
-// launch is a skirmish.
-void Replay_Note_Launch(std::string const & text, bool is_skirmish);
+// Called by the launch reader with the text that starts the same match again and the kind of match, or none for a launch
+// that cannot be recorded.
+void Replay_Note_Launch(std::string const & text, std::optional<ReplayFile::MatchType> match);
+
+// Called before the scenario of a game the menus started is read.
+void Replay_Note_Menu_Match(void);
+
+// The kind of match the replay in play was recorded from.
+ReplayFile::MatchType Replay_Match(void);
+
+// The scenario file of that name when the replay in play holds it, else NULL.
+std::vector<std::uint8_t> const * Replay_Map(char const * name);
 
 // Called once the scenario is loaded and before the first frame. Starts the recording, or checks
 // that the match about to be played is the one the replay was made from.
 bool Replay_Begin(void);
 
-// Called each frame, after the player's orders are queued, before they run.
-void Replay_Frame_Begin(void);
+// Called each frame of a playback in place of the queue that runs orders in a match.
+void Replay_Run_Frame(void);
+
+// Lets the watcher of a replay open the options menu and leave, also while it is paused.
+void Replay_Serve_Watcher(void);
 
 // Called for each event just before it runs.
 void Replay_Note_Executed(EventClass const & event);
@@ -65,6 +80,12 @@ void Replay_Frame_End(void);
 
 // Writes the end of a recording or the verdict of a playback. Safe to call more than once.
 void Replay_Finish(void);
+
+// Called when the machines of a match found that they differ. A bit is set for each house that differs from this machine.
+void Replay_Note_Out_Of_Sync(unsigned int houses);
+
+// The file of the last recording once it is closed, or an empty string.
+std::string Replay_Last_Recording(void);
 
 // Called when the match is decided for the player: won, or lost. A recording keeps the result.
 void Replay_Note_Game_Over(bool won);

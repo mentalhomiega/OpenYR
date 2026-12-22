@@ -10,6 +10,7 @@
 #include "always.h"
 
 #include "playerdisplay.h"
+#include "replay.h"
 #include "savemgr.h"
 
 #include "_map.h"
@@ -295,7 +296,7 @@ bool SaveManagerClass::Is_Multiplayer_Saving_Allowed(void) const
 /// </summary>
 void SaveManagerClass::Autosave_Service(void)
 {
-	if (Session.Play) return;
+	if (Session.Play || Replay_Is_Playing()) return;
 
 	Autosave.Tick(Frame, Autosave_Frames_Per_Second());
 
@@ -445,8 +446,7 @@ void SaveManagerClass::Write_Spawn_Copy(void)
 /// </summary>
 bool SaveManagerClass::Multiplayer_Load_Is_Allowed(void) const
 {
-	return((Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) && !Session.Play
-		&& Session.Am_I_Master() && !MultiplayerLoad.Is_Pending());
+	return(Session.Has_Peers() && Session.Am_I_Master() && !MultiplayerLoad.Is_Pending());
 }
 
 

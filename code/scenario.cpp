@@ -715,7 +715,7 @@ void Unlock_Scenario_Input(void)
 /// <returns>bool; Did everyone make it into the game?</returns>
 bool Wait_For_Players_To_Load(void)
 {
-	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
+	if (!Session.Has_Peers()) {
 		return(true);
 	}
 
@@ -922,8 +922,14 @@ bool Read_Scenario(char const * fname)
 	if (Scen->IsRandom) {
 		Load_Progress_Step("Generating the map...", LOAD_STEP_GENERATE);
 		bool loaded = true;
+		std::vector<std::uint8_t> const * const held_seed = Replay_Map(name);
 		if (random_map) {
 			RandomMapGen.SeedData.Read_INI(requested);
+		} else if (held_seed != NULL) {
+			BufferStraw straw(held_seed->data(), (int)held_seed->size());
+			INIClass seed;
+			seed.Load(straw);
+			RandomMapGen.SeedData.Read_INI(seed);
 		} else {
 			loaded = RandomMapGen.SeedData.Load(name);
 		}
@@ -1005,7 +1011,7 @@ bool Read_Scenario(char const * fname)
 	Fill_In_Data();
 
 	Session.Update_Progress(100 + (Scen->IsRandom ? 100 : 0));
-	if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) {
+	if (Session.Has_Peers()) {
 		Load_Progress_Step("Waiting for the other players...", 1.0);
 	}
 
@@ -1424,10 +1430,8 @@ void Do_Win(void)
 	Replay_Note_Game_Over(true);
 	AutoTest_Game_Over(true);
 
-	if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) {
-		if (!Session.Play) {
-			Wait_For_End_Of_Queue();
-		}
+	if (Session.Has_Peers()) {
+		Wait_For_End_Of_Queue();
 	}
 
 	ScenarioActive = false;
@@ -1604,10 +1608,8 @@ void Do_Lose(void)
 	Replay_Note_Game_Over(false);
 	AutoTest_Game_Over(false);
 
-	if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) {
-		if (!Session.Play) {
-			Wait_For_End_Of_Queue();
-		}
+	if (Session.Has_Peers()) {
+		Wait_For_End_Of_Queue();
 	}
 
 	ScenarioActive = false;
@@ -1840,25 +1842,31 @@ static int Load_Scenario_File(CCINIClass & ini, char const * name, bool withdige
 		return(Load_Held_Scenario_File(ini, name, withdigest));
 	}
 
-	CCFileClass file(name);
-	if (!file.Is_Available() || !file.Open(FileClass::READ)) {
-		DebugString("Load_Scenario_File - %s is not available\n", name);
-		return(0);
-	}
-
+	// A replay of a match on a map others may not have holds the map.
 	std::vector<char> bytes;
-	int size = file.Size();
-	if (size > 0) {
-		bytes.resize(size);
-		int read = file.Read(bytes.data(), size);
-		bytes.resize(read > 0 ? read : 0);
+	CCFileClass file(name);
+	std::vector<std::uint8_t> const * const held_map = Replay_Map(name);
+	if (held_map != NULL) {
+		bytes.assign(held_map->begin(), held_map->end());
+	} else {
+		if (!file.Is_Available() || !file.Open(FileClass::READ)) {
+			DebugString("Load_Scenario_File - %s is not available\n", name);
+			return(0);
+		}
+
+		int size = file.Size();
+		if (size > 0) {
+			bytes.resize(size);
+			int read = file.Read(bytes.data(), size);
+			bytes.resize(read > 0 ? read : 0);
+		}
+		file.Close();
 	}
-	file.Close();
 
 	if (bytes.empty()) {
 		return(0);
 	}
-	DebugString("Load_Scenario_File - %s read from the file (%d bytes)\n", name, (int)bytes.size());
+	DebugString("Load_Scenario_File - %s read from the %s (%d bytes)\n", name, held_map != NULL ? "replay" : "file", (int)bytes.size());
 
 	BufferStraw straw(bytes.data(), (int)bytes.size());
 	int result = ini.Load(straw, withdigest, false, file.File_Name());

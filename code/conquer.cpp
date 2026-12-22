@@ -325,7 +325,9 @@ void Ingame_Menu_Dialog(void)
 
 				case SDLG_SURRENDER:
 					if (!PlayerPtr->IsDefeated && !PlayerPtr->IsToWin && !PlayerPtr->IsToLose && !PlayerPtr->IsToDie && Surrender_Dialog(TXT_SURRENDER)) {
-						if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
+						if (Replay_Is_Playing()) {
+							// The watcher has no match to give up.
+						} else if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
 							PlayerPtr->Flag_To_Lose("surrendered");
 						} else {
 							OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::DESTRUCT));
@@ -546,10 +548,8 @@ void Main_Game(int argc, char * argv[])
 			Session.RecordFile.Close();
 		}
 
-		if (Session.Type == GAME_IPX) {
-			if (!Session.Play) {
-				Shutdown_Network();
-			}
+		if (Session.Type == GAME_IPX && Session.Has_Peers()) {
+			Shutdown_Network();
 		}
 
 		/*
@@ -619,7 +619,7 @@ void Call_Back(void)
 	/*
 	 * Network game maintenance.
 	 */
-	if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
+	if (Session.Has_Peers()) {
 		IPX_Call_Back();
 	}
 }
@@ -1523,7 +1523,7 @@ char const * Name_From_Speed(SpeedType speed)
 /// </summary>
 void Print_MP_Stats(void)
 {
-	if (Session.Type == GAME_INTERNET) {
+	if (Session.Type == GAME_INTERNET && Session.Has_Peers()) {
 		FILE *file = fopen("mpstats.txt", "wt");
 		if (file != NULL) {
 			fprintf(file, "Frames: %d\n", Frame);

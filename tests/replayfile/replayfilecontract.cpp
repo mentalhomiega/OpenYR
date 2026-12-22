@@ -52,8 +52,13 @@ ReplayFile::HeaderType Sample_Header(void)
 	header.LocalHouse = -1;
 	header.MapTitle = "Dustbowl";
 	header.Recorded = 1790000000u;
-	header.Players = {{"Tester", false}, {"Hard AI", true}};
+	header.Players = {{"Tester", false, false, 0, 3, 5, 0x2u}, {"Hard AI", true}, {"Eve", false, true, 2, 0, -1, 0}};
 	header.SpawnIni = "[Settings]\r\nScenario=XMP29U2.MAP\r\nSeed=1\r\n";
+	header.Match = ReplayFile::MatchType::LAN;
+	header.File = "XMP29U2-20261222-101010.rep";
+	for (int index = 0; index < 5000; index++) {
+		header.MapBytes.push_back(static_cast<std::uint8_t>(index % 7));
+	}
 	return(header);
 }
 
@@ -108,6 +113,14 @@ void Write_Sample(std::string const & path, bool finish, ReplayFile::ResultType 
 	text.Data = {0, 0x68, 0x69};
 	writer.Add_Event(text);
 
+	ReplayFile::TimingType timing;
+	timing.Frame = 301;
+	timing.FrameSendRate = 4;
+	timing.MaxAhead = 300;
+	timing.FrameRate = 60;
+	writer.Add_Timing(timing);
+	writer.Add_Out_Of_Sync(320, 0x4);
+
 	hash.Frame = 330;
 	hash.State = 5;
 	hash.Targets = 6;
@@ -147,10 +160,32 @@ int main(void)
 			"the seed, speed, hash interval and house are kept, negative values included");
 		Check(got.SpawnIni == sample.SpawnIni, "the launch file text is kept with its line breaks");
 		Check(got.MapTitle == "Dustbowl" && got.Recorded == 1790000000u, "the map title and the recording time are kept");
-		Check(got.Players.size() == 2 && got.Players[0].Name == "Tester" && !got.Players[0].IsComputer
-			&& got.Players[1].Name == "Hard AI" && got.Players[1].IsComputer, "the seats are kept with their names and kinds");
+		Check(got.Players.size() == 3 && got.Players[0].Name == "Tester" && !got.Players[0].IsComputer
+			&& got.Players[1].Name == "Hard AI" && got.Players[1].IsComputer && !got.Players[1].IsSpectator && got.Players[2].IsSpectator,
+			"the seats are kept with their names and kinds");
+		Check(got.Players.size() == 3 && got.Players[0].House == 0 && got.Players[0].Country == 3 && got.Players[0].Color == 5
+			&& got.Players[0].Allies == 2 && got.Players[1].Country == -1 && got.Players[2].Color == -1, "a seat keeps its house, country, color and allies");
+		Check(got.Match == ReplayFile::MatchType::LAN && got.File == sample.File, "the kind of match and the file's own name are kept");
+		Check(got.MapBytes == sample.MapBytes && got.MapSize == 5000, "the map in the file comes back as it was");
+		Check(Read_File(path.c_str()).size() < 1500, "the map is kept packed");
 
-		Check(replay.Events.size() == 2 && replay.Hashes.size() == 2, "each event and hash is read");
+		// Finishing after the last hash writes one more hash for the last frame.
+		Check(replay.Events.size() == 2 && replay.EventCount == 2 && replay.Hashes.size() == 3 && replay.LastFrame == 345, "each event and hash is read");
+		Check(replay.Timings.size() == 1 && replay.Timings[0].Frame == 301 && replay.Timings[0].BeforeEvent == 2 && replay.Timings[0].FrameSendRate == 4
+			&& replay.Timings[0].MaxAhead == 300 && replay.Timings[0].FrameRate == 60, "a change of the network timing keeps its place among the events");
+		Check(replay.OutOfSyncFrame == 320 && replay.OutOfSyncHouses == 4, "the frame the match was found out of sync on is kept");
+		Check(!replay.IsKept, "a new recording is not marked to keep");
+
+		ReplayFile::ReplayType summary;
+		Check(ReplayFile::Load(path.c_str(), summary, ReplayFile::DetailType::SUMMARY) == ReplayFile::LoadResult::OK && summary.Events.empty()
+			&& summary.Hashes.empty() && summary.Header.MapBytes.empty() && summary.Header.MapSize == 5000 && summary.EventCount == 2
+			&& summary.LastFrame == 345 && summary.IsComplete && summary.Result == ReplayFile::ResultType::WON && summary.OutOfSyncFrame == 320
+			&& summary.Header.Players.size() == 3, "a summary has everything but the records and the map");
+
+		Check(ReplayFile::Set_Kept(path.c_str(), true) && ReplayFile::Load(path.c_str(), replay) == ReplayFile::LoadResult::OK && replay.IsKept
+			&& replay.Events.size() == 2 && replay.IsComplete, "the kept mark is written into the file and changes nothing else");
+		Check(ReplayFile::Set_Kept(path.c_str(), false) && ReplayFile::Load(path.c_str(), replay) == ReplayFile::LoadResult::OK && !replay.IsKept,
+			"the mark can be taken off");
 		Check(replay.Events[0].Frame == 300 && replay.Events[0].Type == 10 && replay.Events[0].EventFrame == 299
 			&& replay.Events[0].House == 2 && replay.Events[0].Data.size() == 12 && replay.Events[0].Data[11] == 12,
 			"an event keeps its frame, type, own frame, house and payload");
@@ -162,6 +197,51 @@ int main(void)
 			"the end record names the last frame and its hash");
 		Check(replay.Result == ReplayFile::ResultType::WON, "the end record keeps the result");
 	}
+
+	/*
+	 * A match that stopped inside a frame has events after its last whole frame, and its end names that frame. Frames,
+	 * houses and payloads of every size survive the short number forms.
+	 */
+	{
+		ReplayFile::WriterClass writer;
+		writer.Open(path.c_str(), ReplayFile::HeaderType());
+		ReplayFile::HashType hash;
+		hash.Frame = 200000;
+		writer.Add_Hash(hash);
+		ReplayFile::EventType event;
+		event.Frame = 200001;
+		event.EventFrame = -5;
+		event.House = -2;
+		event.Data.assign(1000, 9);
+		writer.Add_Event(event);
+		event.EventFrame = 0x7FFFFFFF;
+		event.House = 0x7FFFFFFF;
+		event.Data.clear();
+		writer.Add_Event(event);
+		writer.Finish(hash);
+
+		ReplayFile::ReplayType replay;
+		Check(ReplayFile::Load(path.c_str(), replay) == ReplayFile::LoadResult::OK && replay.IsComplete && replay.End.Frame == 200000
+			&& replay.LastFrame == 200000 && replay.Hashes.size() == 1, "a match stopped inside a frame ends with the frame before it");
+		Check(replay.Events.size() == 2 && replay.Events[0].Frame == 200001 && replay.Events[0].EventFrame == -5 && replay.Events[0].House == -2
+			&& replay.Events[0].Data.size() == 1000 && replay.Events[1].EventFrame == 0x7FFFFFFF && replay.Events[1].House == 0x7FFFFFFF
+			&& replay.Events[1].Data.empty(), "large and negative fields of an event survive");
+	}
+
+#if defined(_WIN32)
+	/*
+	 * Nobody can read a recording while the match runs, and everybody can once it is closed.
+	 */
+	{
+		ReplayFile::WriterClass writer;
+		writer.Open(path.c_str(), Sample_Header());
+		writer.Add_Hash(ReplayFile::HashType());
+		ReplayFile::ReplayType replay;
+		Check(ReplayFile::Load(path.c_str(), replay) == ReplayFile::LoadResult::CANNOT_OPEN, "a recording in progress cannot be opened");
+		writer.Close();
+		Check(ReplayFile::Load(path.c_str(), replay) == ReplayFile::LoadResult::OK, "a closed recording can");
+	}
+#endif
 
 	/*
 	 * The result is kept as written, and a recording that has none reads as unknown.
@@ -216,8 +296,8 @@ int main(void)
 		Check(ReplayFile::Parse(other, replay) == ReplayFile::LoadResult::OTHER_REVISION, "another revision is refused");
 
 		std::vector<std::uint8_t> older = bytes;
-		older[8] = 1;
-		Check(ReplayFile::Parse(older, replay) == ReplayFile::LoadResult::OTHER_REVISION, "a revision 1 replay is refused");
+		older[8] = 2;
+		Check(ReplayFile::Parse(older, replay) == ReplayFile::LoadResult::OTHER_REVISION, "a revision 2 replay is refused");
 
 		std::vector<std::uint8_t> header_cut(bytes.begin(), bytes.begin() + 40);
 		Check(ReplayFile::Parse(header_cut, replay) == ReplayFile::LoadResult::DAMAGED, "a file cut inside its header is damaged");
@@ -229,6 +309,30 @@ int main(void)
 		std::vector<std::uint8_t> after_end = bytes;
 		after_end.push_back(0x45);
 		Check(ReplayFile::Parse(after_end, replay) == ReplayFile::LoadResult::DAMAGED, "data after the end record is damaged");
+
+		// A replay may come from anyone: a file cut anywhere, or with any byte changed, gives an answer and no crash.
+		bool settled = true;
+		for (std::size_t length = 0; length < bytes.size(); length++) {
+			std::vector<std::uint8_t> const cut(bytes.begin(), bytes.begin() + length);
+			ReplayFile::LoadResult const result = ReplayFile::Parse(cut, replay);
+			settled = settled && !(result == ReplayFile::LoadResult::OK && replay.IsComplete);
+		}
+		Check(settled, "a file cut at any place is refused or read as unfinished");
+
+		int refused = 0;
+		for (std::size_t place = 13; place < bytes.size(); place++) {
+			for (std::uint8_t change : {0x01, 0x80, 0xFF}) {
+				std::vector<std::uint8_t> broken = bytes;
+				broken[place] ^= change;
+				refused += ReplayFile::Parse(broken, replay) != ReplayFile::LoadResult::OK ? 1 : 0;
+			}
+		}
+		Check(refused > 0, "a file with a changed byte is read or refused without a crash");
+
+		// A length field that claims more than the file holds takes no memory.
+		std::vector<std::uint8_t> huge = bytes;
+		huge[17] = huge[18] = huge[19] = huge[20] = 0xFF;
+		Check(ReplayFile::Parse(huge, replay) == ReplayFile::LoadResult::DAMAGED, "a length past the end of the file is damaged");
 	}
 
 	/*
