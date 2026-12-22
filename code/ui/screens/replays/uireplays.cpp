@@ -43,6 +43,11 @@ void UIReplaysPresenterClass::Execute(UIIntent const & intent)
 			Choice = UI_REPLAYS_DELETE;
 			Result = UI_RESULT_ACCEPTED;
 		}
+	} else if (intent.Name == "keep") {
+		if (picked) {
+			Choice = UI_REPLAYS_KEEP;
+			Result = UI_RESULT_ACCEPTED;
+		}
 	} else if (intent.Name == "cancel") {
 		Result = UI_RESULT_CANCELLED;
 	}
@@ -59,7 +64,15 @@ std::string UIReplaysPresenterClass::Status(void) const
 	if (State.Selected < 0 || State.Selected >= (int)State.Rows.size()) {
 		return(State.Rows.empty() ? State.EmptyText : std::string());
 	}
-	return(State.Rows[(std::size_t)State.Selected].Fault);
+	UIReplayRow const & row = State.Rows[(std::size_t)State.Selected];
+	return(row.Fault.empty() ? row.Note : row.Fault);
+}
+
+
+std::string UIReplaysPresenterClass::Keep_Caption(void) const
+{
+	bool const kept = Index_In_Range(State.Selected, State.Rows.size()) && State.Rows[(std::size_t)State.Selected].Kept;
+	return(kept ? State.UnkeepCaption : State.KeepCaption);
 }
 
 
@@ -78,8 +91,10 @@ class UIReplaysViewClass : public UIRmlViewClass
 		virtual void Sync(void) override
 		{
 			Status = Data.Status();
+			KeepCaption = Data.Keep_Caption();
 			Model.DirtyVariable("selected");
 			Model.DirtyVariable("status");
+			Model.DirtyVariable("keepcaption");
 		}
 
 	protected:
@@ -97,6 +112,7 @@ class UIReplaysViewClass : public UIRmlViewClass
 			row.RegisterMember("fault", &UIReplayRow::Fault);
 
 			Status = Data.Status();
+			KeepCaption = Data.Keep_Caption();
 			UIReplaysState & state = Data.State;
 			return(model.RegisterArray<std::vector<UIReplayRow>>()
 				&& model.Bind("rows", &state.Rows)
@@ -105,12 +121,14 @@ class UIReplaysViewClass : public UIRmlViewClass
 				&& model.Bind("playcaption", &state.PlayCaption)
 				&& model.Bind("deletecaption", &state.DeleteCaption)
 				&& model.Bind("backcaption", &state.BackCaption)
+				&& model.Bind("keepcaption", &KeepCaption)
 				&& model.Bind("status", &Status));
 		}
 
 	private:
 		UIReplaysPresenterClass & Data;
 		std::string Status;
+		std::string KeepCaption;
 };
 
 }

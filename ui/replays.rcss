@@ -102,6 +102,10 @@
 	height: 32dp;
 	line-height: 16dp;
 	overflow: hidden;
+}
+
+#status.fault
+{
 	color: #ff7070;
 }
 
@@ -119,10 +123,10 @@
 
 #play
 {
-	margin-left: 74dp;
+	margin-left: 23dp;
 }
 
-#delete, #back
+#keep, #delete, #back
 {
-	margin-left: 36dp;
+	margin-left: 16dp;
 }

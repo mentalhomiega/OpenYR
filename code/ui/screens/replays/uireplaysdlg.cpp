@@ -34,12 +34,14 @@ namespace
 {
 
 /// <summary>
-/// The seconds a number of frames take at the game speed the recording was made at. A recording does not say which
-/// frame lengths it was played at, so this uses the ones the ClassicGameSpeeds option names now.
+/// The seconds a number of frames take at the game speed the recording was made at. A recording of a skirmish does not say
+/// which frame lengths it was played at, so this uses the ones the ClassicGameSpeeds option names now.
 /// </summary>
-std::uint32_t Seconds_Of(std::uint32_t frames, int game_speed)
+std::uint32_t Seconds_Of(std::uint32_t frames, ReplayFile::HeaderType const & header)
 {
-	double const rate = NetTiming::Frames_Per_Second(NetTiming::Solo_Frame_Period(game_speed, false, Options.ClassicGameSpeeds));
+	double const rate = header.Match == ReplayFile::MatchType::SKIRMISH
+		? NetTiming::Frames_Per_Second(NetTiming::Solo_Frame_Period(header.GameSpeed, false, Options.ClassicGameSpeeds))
+		: static_cast<double>(NetTiming::Game_Speed_Frame_Rate(header.GameSpeed));
 	return(static_cast<std::uint32_t>(frames / (rate > 0.0 ? rate : 15.0)));
 }
 
@@ -59,9 +61,16 @@ UIReplayRow Row_Of(ReplayList::EntryType const & entry)
 	row.Map = header.MapTitle.empty() ? header.Map : header.MapTitle;
 	row.Players = ReplayList::Describe_Players(header);
 	row.Date = ReplayList::Format_Date(entry.When);
-	row.Length = ReplayList::Format_Length(Seconds_Of(entry.Frames, header.GameSpeed));
+	row.Length = ReplayList::Format_Length(Seconds_Of(entry.Frames, header));
 	row.Result = entry.Result == ReplayFile::ResultType::WON ? "Won" : entry.Result == ReplayFile::ResultType::LOST ? "Lost" : "-";
 	row.Fault = Replay_Playability(header);
+	row.Kept = entry.IsKept;
+	if (entry.OutOfSyncFrame != 0) {
+		row.Note = "Out of sync at " + ReplayList::Format_Length(Seconds_Of(entry.OutOfSyncFrame, header)) + ".";
+	}
+	if (entry.IsKept) {
+		row.Note += (row.Note.empty() ? "" : " ") + std::string("Kept when old replays are deleted.");
+	}
 	return(row);
 }
 
@@ -89,8 +98,10 @@ bool UI_Replays_Dialog(std::string & file)
 	state.Title = StringTable.Find_UTF8("GUI:Replays", "Replays");
 	state.PlayCaption = StringTable.Find_UTF8("GUI:PlayReplay", "Play");
 	state.DeleteCaption = StringTable.Find_UTF8("GUI:DeleteReplay", "Delete");
+	state.KeepCaption = StringTable.Find_UTF8("GUI:KeepReplay", "Keep");
+	state.UnkeepCaption = StringTable.Find_UTF8("GUI:UnkeepReplay", "Unkeep");
 	state.BackCaption = StringTable.Find_UTF8("GUI:Back", "Back");
-	state.EmptyText = "No replays yet. Turn on Record replays in Options, play a skirmish, and it is listed here.";
+	state.EmptyText = "No replays yet. Turn on Record replays in Options, play a match, and it is listed here.";
 	Fill_Rows(state);
 
 	while (true) {
@@ -117,6 +128,14 @@ bool UI_Replays_Dialog(std::string & file)
 				}
 				Fill_Rows(state);
 			}
+			continue;
+		}
+
+		if (presenter.Choice == UI_REPLAYS_KEEP) {
+			if (!ReplayFile::Set_Kept(Replay_Name(row.File.c_str()).c_str(), !row.Kept)) {
+				DebugString("Replays: %s could not be marked\n", row.File.c_str());
+			}
+			Fill_Rows(state);
 			continue;
 		}
 

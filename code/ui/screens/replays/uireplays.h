@@ -32,6 +32,12 @@ struct UIReplayRow
 
 	// Why this game cannot play the recording; empty when it can.
 	std::string Fault;
+
+	// What else there is to say about it, such as that the match went out of sync.
+	std::string Note;
+
+	// The player marked it, so it is not deleted to make room.
+	bool Kept = false;
 };
 
 
@@ -40,6 +46,8 @@ struct UIReplaysState
 	std::string Title;
 	std::string PlayCaption;
 	std::string DeleteCaption;
+	std::string KeepCaption;
+	std::string UnkeepCaption;
 	std::string BackCaption;
 	std::string EmptyText;
 	std::vector<UIReplayRow> Rows;
@@ -52,6 +60,7 @@ enum UIReplaysChoice
 	UI_REPLAYS_NONE,
 	UI_REPLAYS_PLAY,
 	UI_REPLAYS_DELETE,
+	UI_REPLAYS_KEEP,
 };
 
 
@@ -62,8 +71,11 @@ class UIReplaysPresenterClass : public UIPresenterClass
 		virtual void Execute(UIIntent const & intent) override;
 		virtual void Refresh(void) override;
 
-		// The text under the list: the reason the selected recording cannot play, or empty.
+		// The text under the list: the reason the selected recording cannot play, else its note, or empty.
 		std::string Status(void) const;
+
+		// The caption of the button that marks the selected recording to keep, or takes the mark off.
+		std::string Keep_Caption(void) const;
 
 		UIReplaysState State;
 		UIReplaysChoice Choice = UI_REPLAYS_NONE;
@@ -72,7 +84,8 @@ class UIReplaysPresenterClass : public UIPresenterClass
 
 std::unique_ptr<UIViewClass> UI_Replays_View(UIReplaysPresenterClass & presenter);
 
-// Lists the recordings in the Replays folder. Delete asks first and removes the file. Play answers true
+// Lists the recordings in the Replays folder. Delete asks first and removes the file. Keep marks a recording so that it
+// is not deleted to make room for new ones, and takes the mark off a marked one. Play answers true
 // with the file name of the picked recording, which the caller starts; a recording this game cannot
 // play is explained and the list stays open. Back or Escape answers false.
 bool UI_Replays_Dialog(std::string & file);
