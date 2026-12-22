@@ -40,8 +40,8 @@ ShadowCaster=yes
 ShadowTiles=40
 ```
 
-:::danger[Flag at most five tile sets in a theater]
-The engine has room for five shadow-casting sets. A sixth set with `ShadowCaster=yes` casts no shadow of its own, and registering it overwrites engine memory past the end of that five-set table. Every set with the flag counts, including one whose `ShadowTiles` is `0`.
+:::caution[Flag at most five tile sets in a theater]
+The engine has room for five shadow-casting sets. A further set with `ShadowCaster=yes` casts no shadow, and the debug log names it. Every set with the flag counts, including one whose `ShadowTiles` is `0`.
 :::
 
 :::caution[Keep shadow-casting sets at least forty tiles apart]

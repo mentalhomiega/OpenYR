@@ -1052,6 +1052,10 @@ void IsometricTileTypeClass::Read_Control_File(TheaterType theater, bool from_cc
 		IsometricTileType _ToTemperateTheater = (IsometricTileType)ini.Get_Int(section, "ToTemperateTheater", ISOTILE_INVALID);
 
 		bool is_shadow_caster = ini.Get_Bool(section, "ShadowCaster", false);
+		if (is_shadow_caster && shadow_casters >= ARRAY_SIZE(ShadowCasterTiles)) {
+			DebugString("[%s] casts no shadow: a theater holds %d tile sets with ShadowCaster=yes\n", section, ARRAY_SIZE(ShadowCasterTiles));
+			is_shadow_caster = false;
+		}
 		if (is_shadow_caster) {
 			ShadowCasterTiles[shadow_casters++] = (IsometricTileType)heapid;
 		}
