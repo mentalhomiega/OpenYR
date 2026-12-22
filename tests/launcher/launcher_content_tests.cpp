@@ -383,6 +383,11 @@ void Test_Zip(void)
 	fs::create_directories(root / "slipout");
 	Check(!content::Extract_Zip((root / "slip.zip").wstring(), (root / "slipout").wstring(), 0, error) && !fs::exists(root / "evil.txt"), "an entry that leaves the folder fails the unpack");
 
+	// Chinese names in GBK: two of one length, and one whose letter ends in the byte of a |.
+	Write(root / "gbk.zip", Make_Zip({{"mod.ini", "[Mod]\nName=x\n"}, {"\xCB\xB5\xC3\xF7.txt", "one"}, {"\xB6\xC1\xCE\xD2.txt", "two"}, {"\x81\x7C.txt", "three"}}));
+	Check(content::Extract_Zip((root / "gbk.zip").wstring(), (root / "gbkout").wstring(), 0, error), "a zip with names in an old code page unpacks");
+	Check(std::distance(fs::recursive_directory_iterator(root / "gbkout"), fs::recursive_directory_iterator()) == 4, "and each of its files stays a file of its own");
+
 	Write(root / "abs.zip", Make_Zip({{"C:/evil.txt", "bad"}}));
 	Check(!content::Extract_Zip((root / "abs.zip").wstring(), (root / "absout").wstring(), 0, error), "a drive path fails the unpack");
 

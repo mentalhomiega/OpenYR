@@ -695,10 +695,36 @@ std::size_t Write_Block(void * opaque, mz_uint64, void const * data, std::size_t
 }
 
 
+// A zip entry's name. One that is not UTF-8 was written in the code page of the PC that packed it, which is taken to be this PC's.
+std::wstring Entry_Name(std::string name)
+{
+	if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, name.data(), static_cast<int>(name.size()), nullptr, 0) > 0) {
+		return Utf8_To_Wide(name);
+	}
+
+	constexpr UINT LatinPage = 437;
+	UINT const own = GetOEMCP();
+	UINT const page = own == CP_UTF8 ? LatinPage : own;
+	CPINFO info{};
+	if (GetCPInfo(page, &info) && info.MaxCharSize == 1) {
+		// The second byte of a Chinese or Japanese letter can look like a \ or a |, which this PC's page would take for one.
+		for (std::size_t at = 1; at < name.size(); at++) {
+			if ((name[at] == '\\' || name[at] == '|') && static_cast<unsigned char>(name[at - 1]) >= 0x80) {
+				name[at] = '_';
+			}
+		}
+	}
+	int const length = MultiByteToWideChar(page, 0, name.data(), static_cast<int>(name.size()), nullptr, 0);
+	std::wstring wide(static_cast<std::size_t>(std::max(length, 0)), L'\0');
+	MultiByteToWideChar(page, 0, name.data(), static_cast<int>(name.size()), wide.data(), length);
+	return wide;
+}
+
+
 // A zip entry name as a relative path under the folder, or empty when the name could leave it.
 fs::path Safe_Entry_Path(std::string const & name)
 {
-	std::wstring text = Utf8_To_Wide(name);
+	std::wstring text = Entry_Name(name);
 	std::replace(text.begin(), text.end(), L'\\', L'/');
 	if (text.empty() || text.front() == L'/' || text.find(L':') != std::wstring::npos) {
 		return fs::path();
@@ -1387,7 +1413,7 @@ bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std
 		fs::path const relative = Safe_Entry_Path(stat.m_filename);
 		if (relative.empty()) {
 			ok = false;
-			error = L"The zip file holds a path that leaves the mod folder: " + Utf8_To_Wide(stat.m_filename) + L".";
+			error = L"The zip file holds a path that leaves the mod folder: " + Entry_Name(stat.m_filename) + L".";
 			break;
 		}
 
@@ -1406,6 +1432,9 @@ bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std
 		}
 
 		fs::create_directories(target.parent_path(), made);
+		if (setup::Is_File(target.wstring())) {
+			setup::Log_Line(L"The zip file holds " + relative.wstring() + L" more than once; the last one is kept.");
+		}
 		if (_wfopen_s(&state.Out, target.c_str(), L"wb") != 0 || state.Out == nullptr) {
 			ok = false;
 			error = L"Could not write " + target.wstring() + L".";
