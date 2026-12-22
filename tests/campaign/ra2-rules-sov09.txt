@@ -1,0 +1,18 @@
+; The rules Soviet 9 (Red Alert 2) gets from ui/ra2rules.ini, started from OpenYR's own campaign list (no mod). With both barracks and labs on the map,
+; the player is given an Allied Barracks and a spy enters the American Battle Lab, which steals Allied technology only.
+; Expected in the log: "RA2 mission: N types are kept from Confederation"; before the spy "canbuild CIVAN house Confederation ... can 0", after it "can 1"; and
+; "canbuild YENGINEER house Confederation" and "canbuild SCHP house Confederation" stay at "gate own 0 ... can 0". The Prism Tower's ROF reads 60 and the deployed GI's damage 15.
+; Run: scripts/run_autotest.ps1 -Script tests/campaign/ra2-rules-sov09.txt -Campaign -Map SOV09U.MAP -Width 800 -Height 600 -Seconds 100 -Filter "RA2 mission|AUTOTEST +(canbuild (CIVAN|YENGINEER|SCHP) house Confederation|weapon)|Exception"
+0 requirera2
+ui briefing
+20 own GAPILE 26 54
+21 own GAPILE 25 66
+22 own GAPILE 36 66
+30 canbuild CIVAN
+40 spyon Confederation 68 53
+50 canbuild CIVAN
+51 canbuild YENGINEER
+52 canbuild SCHP
+53 weaponinfo Para
+54 weaponinfo PrismShot
+60 quit

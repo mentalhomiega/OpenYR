@@ -3,7 +3,7 @@ title: List the Red Alert 2 missions without a mod
 category: feature
 release: 0.2.0
 targets:
-- type: format
+- type: system
   id: ui-files
   effect: changed
 - type: format

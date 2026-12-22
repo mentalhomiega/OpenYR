@@ -149,6 +149,9 @@ void DeploymentConfigClass::Read_Mod_INI(INIClass const & ini)
 	if (ini.Is_Present("Missions", "RedAlert2")) {
 		RA2Missions = ini.Get_Bool("Missions", "RedAlert2", true);
 	}
+	if (ini.Is_Present("Missions", "RedAlert2Rules")) {
+		RA2MissionRules = ini.Get_Bool("Missions", "RedAlert2Rules", true);
+	}
 	if (ini.Is_Present("Lobby", "Spectators")) {
 		LobbySpectators = ini.Get_Bool("Lobby", "Spectators", true);
 	}
@@ -174,6 +177,12 @@ static bool Reads_Stock_Rules(DeploymentConfigClass const & config)
 bool DeploymentConfigClass::Offers_RA2_Missions(void) const
 {
 	return(RA2Missions.value_or(Reads_Stock_Rules(*this) && Equals_No_Case(BattleFile, DeploymentConfigClass().BattleFile)));
+}
+
+
+bool DeploymentConfigClass::Gives_RA2_Mission_Rules(void) const
+{
+	return(RA2MissionRules.value_or(Reads_Stock_Rules(*this)));
 }
 
 

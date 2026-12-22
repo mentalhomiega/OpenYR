@@ -1,0 +1,19 @@
+; What the player of Soviet 12 (Red Alert 2) can build with ui/ra2rules.ini: with a Soviet Battle Lab and a War Factory given, the Psychic Sensor, the Cloning Vats and
+; Yuri are offered as in Red Alert 2, and Yuri's Engineer, Boris, the Siege Chopper and the Battle Bunker are not. The Rhino builds in its plain time.
+; Expected: "can 1" for NAPSIS, NACLON and YURI and "can 0" for YENGINEER, BORIS, SCHP and NABNKR of the Player House; "buildtime HTNK" reads three tenths less than without the change.
+; Run: scripts/run_autotest.ps1 -Script tests/campaign/ra2-rules-sov12.txt -Campaign -Map SOV12S.MAP -Width 800 -Height 600 -Seconds 100 -Filter "RA2 mission|AUTOTEST +(canbuild [A-Z]+ house Player|buildtime)|Exception"
+0 requirera2
+ui briefing
+20 own NATECH 178 106
+21 own NAWEAP 168 106
+22 grantunit HTNK 176 118
+40 canbuild NAPSIS
+41 canbuild NACLON
+42 canbuild YURI
+43 canbuild YENGINEER
+44 canbuild BORIS
+45 canbuild SCHP
+46 canbuild NABNKR
+47 buildtime HTNK
+48 supers
+60 quit

@@ -203,3 +203,12 @@ The introduction played is `INTR<n>.VQA`, where `n` is the campaign's [`CD=`](/k
 
 The game lists the 26 missions of Red Alert 2 from `ui/ra2campaigns.ini`, whose entries have the `RA2->` prefix in [`Scenario`](/keys/scenario/). It reads that file last and only when no other campaign list names a Red Alert 2 mission, and it leaves out a mission whose map is not in the game files. A mod turns the list on or off with [`[Missions] RedAlert2=`](/formats/mod-ini/).
 
+A mission with the prefix runs on Yuri's Revenge's rules with the changes in `ui/ra2rules.ini`, which are read after the rules and before the map, so a key the map sets still wins. The file is a rules file with three sections of its own:
+
+| Section | What it holds |
+| --- | --- |
+| `[RedAlert2.SectionNames]` | `old=new` names a section that Red Alert 2's maps use and Yuri's Revenge renamed. The map's keys in the old section are read as if they stood in the new one. |
+| `[RedAlert2.OriginalValues]` | `section=key,key` takes those keys of the section from the file `RA2Rules=` names in [`OPENTS.INI`](/formats/opents-ini/#the-files-it-reads), Red Alert 2's `RULES.INI` by default. A key that file does not have is passed over. |
+| `[RedAlert2.Player]` | With `NewTypes=no`, the player's country may not build an object type that Red Alert 2's rules do not list or give a `TechLevel` below 0. A type that the map has a section for is left as the map sets it. |
+
+Every other section holds values as a rules file does. A key that an active mod sets in the rules file of its `mod.ini` is left to the mod. A mod turns the changes on or off with [`[Missions] RedAlert2Rules=`](/formats/mod-ini/).

@@ -240,7 +240,7 @@ site_exclusions:
 
   - path: code/deploymentconfig.cpp
     function: DeploymentConfigClass::Read_Mod_INI
-    keys: [Rules, RulesExpansion, Art, ArtExpansion, RA2Art, RA2Rules, RA2Eva, RA2Audio, AI, AIExpansion, Sound, SoundExpansion, Theme, ThemeExpansion, Eva, Battle, BattleExpansion, LanguageRules, LanguageRulesExpansion, MultiplayerRules, MultiplayerRulesExpansion, Tutorial, UI, Mission, MapSelect, TheaterSuffix, Keyboard, Scheme, Game, ExpandPrefix, CachePrefix, FollowMenuButtons, OriginalGameFont, GlyphFallback, SidebarOpacity, Sounds, MapFavorites, SideFill, SideFillBlur, SideFillBrightness, HiResPictures, NativeBars, NativeFlags, Progress, Presets, Spectators]
+    keys: [Rules, RulesExpansion, Art, ArtExpansion, RA2Art, RA2Rules, RA2Eva, RA2Audio, AI, AIExpansion, Sound, SoundExpansion, Theme, ThemeExpansion, Eva, Battle, BattleExpansion, LanguageRules, LanguageRulesExpansion, MultiplayerRules, MultiplayerRulesExpansion, Tutorial, UI, Mission, MapSelect, TheaterSuffix, Keyboard, Scheme, Game, ExpandPrefix, CachePrefix, FollowMenuButtons, OriginalGameFont, GlyphFallback, SidebarOpacity, Sounds, MapFavorites, SideFill, SideFillBlur, SideFillBrightness, HiResPictures, NativeBars, NativeFlags, Progress, RedAlert2, RedAlert2Rules, Presets, Spectators]
     classification: excluded
     reason: Each is a setting of the deployment's own file or of a mod folder's mod.ini, documented as those formats rather than as game data.
 
@@ -250,6 +250,31 @@ site_exclusions:
     classification: duplicate
     canonical_key: Scenario
     reason: A listed campaign with no section of its own is found through the Scenario setting of an unlisted one; CampaignClass::Read_INI owns the key.
+
+  - path: code/campaign.cpp
+    function: Read_RA2_Campaigns
+    keys: [Scenario]
+    classification: duplicate
+    canonical_key: Scenario
+    reason: The map each entry names is looked for before the list is read; CampaignClass::Read_INI owns the key.
+
+  # What ui/ra2rules.ini changes for a Red Alert 2 mission.
+  - path: code/ra2overlay.cpp
+    function: RA2_Overlay_Buildable
+    keys: [NewTypes]
+    classification: excluded
+    reason: A setting of ui/ra2rules.ini, documented with that file rather than as game data.
+  - path: code/ra2overlay.cpp
+    function: RA2_Overlay_Buildable
+    keys: [TechLevel]
+    classification: duplicate
+    canonical_key: TechLevel
+    reason: Reads Red Alert 2's own rules file to learn which types its player can build; the object type reader owns the key.
+  - path: code/ra2rules.cpp
+    function: Limit_RA2_Player_Types
+    keys: [Player, Country]
+    classification: excluded
+    reason: Finds the country the map gives the player; the scenario and house readers own the keys.
 
   - path: code/session.cpp
     function: Loose_Map_Info

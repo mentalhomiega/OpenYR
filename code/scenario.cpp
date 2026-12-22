@@ -208,6 +208,7 @@
 #include "psydom.h"
 #include "radsite.h"
 #include "ramp.hh"
+#include "ra2rules.h"
 #include "rawfile.h"
 #include "rulescheck.h"
 #include "typelookup.h"
@@ -2459,8 +2460,10 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 	/*
 	**
 	*/
+	Read_RA2_Mission_Rules(ini);
 	DebugString("Calling Rule->Addition() with scenario overrides\n");
 	Rule->Addition(ini);
+	Limit_RA2_Player_Types(ini);
 	DebugString("Finished Rule->Addition() with scenario overrides\n");
 	HouseTypeClass::Prepare_RA2_Numbering(ini);
 	AutoTest_Require_RA2_Numbering(HouseTypeClass::RA2_Numbering_Loaded());

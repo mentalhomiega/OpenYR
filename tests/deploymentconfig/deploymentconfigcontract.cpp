@@ -340,23 +340,23 @@ void Test_RA2_Missions(void)
 {
 	std::string const path = Root + "\\OPENTS.INI";
 	DeploymentConfigClass config;
-	Check(config.Offers_RA2_Missions(), "the game's own rules offer the Red Alert 2 missions");
+	Check(config.Offers_RA2_Missions() && config.Gives_RA2_Mission_Rules(), "the game's own rules offer the Red Alert 2 missions");
 
 	Write_File(path, "[Files]\nRules=RULESMO.INI\nBattle=BATTLEMO.INI\n");
 	config.Read_File("");
-	Check(!config.Offers_RA2_Missions(), "a total conversion's do not");
+	Check(!config.Offers_RA2_Missions() && !config.Gives_RA2_Mission_Rules(), "a total conversion's do not");
 
 	Write_File(path, "[Files]\nBattle=OTHER.INI\n");
 	config.Read_File("");
-	Check(!config.Offers_RA2_Missions(), "nor does a battle list of a mod's own");
+	Check(!config.Offers_RA2_Missions() && config.Gives_RA2_Mission_Rules(), "nor does a battle list of a mod's own");
 
-	Write_File(path, "[Files]\nRules=RULESMO.INI\n[Missions]\nRedAlert2=yes\n");
+	Write_File(path, "[Files]\nRules=RULESMO.INI\n[Missions]\nRedAlert2=yes\nRedAlert2Rules=yes\n");
 	config.Read_File("");
-	Check(config.Offers_RA2_Missions(), "yes turns both on");
+	Check(config.Offers_RA2_Missions() && config.Gives_RA2_Mission_Rules(), "yes turns both on");
 
-	Write_File(path, "[Missions]\nRedAlert2=no\n");
+	Write_File(path, "[Missions]\nRedAlert2=no\nRedAlert2Rules=no\n");
 	config.Read_File("");
-	Check(!config.Offers_RA2_Missions(), "and no turns both off");
+	Check(!config.Offers_RA2_Missions() && !config.Gives_RA2_Mission_Rules(), "and no turns both off");
 
 	Remove_File(path);
 }

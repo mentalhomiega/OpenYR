@@ -146,6 +146,9 @@ class DeploymentConfigClass
 		// A mod's [Missions] RedAlert2=: yes or no forces whether OpenYR lists the Red Alert 2 missions, and nothing lists them
 		// while the game reads Yuri's Revenge's own rules and battle files.
 		std::optional<bool> RA2Missions;
+		// A mod's [Missions] RedAlert2Rules=: yes or no forces whether a Red Alert 2 mission gets the rules in ui/ra2rules.ini, and
+		// nothing gives them while the game reads Yuri's Revenge's own rules file.
+		std::optional<bool> RA2MissionRules;
 
 		// The file a player's own settings are read from and written back to.
 		std::string SettingsFile = "RA2MD.INI";
@@ -169,6 +172,7 @@ class DeploymentConfigClass
 		// Whether OpenYR lists the Red Alert 2 missions, and whether it changes the rules for them. Both are off for a total
 		// conversion, which names its own rules file, unless its mod.ini turns them on.
 		bool Offers_RA2_Missions(void) const;
+		bool Gives_RA2_Mission_Rules(void) const;
 
 		/*
 		 * Returns every setting to its default and reads the file from the directory named,

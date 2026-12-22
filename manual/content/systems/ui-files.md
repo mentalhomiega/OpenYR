@@ -24,6 +24,7 @@ The `ui` directory sits beside the executable and holds everything the screens a
 | `arrow-up.png`, `arrow-down.png` | The arrows the menu styles draw on scroll bars and drop-down lists |
 | `credits.ini` | The text of the Credits screen: `[Credits] Sections=` lists the sections to show, in order, and each listed section holds a `Heading=` and its lines. An empty value is a blank line. Edit it to change the names without a rebuild |
 | `ra2campaigns.ini` | The Red Alert 2 missions of the [campaign list](/systems/campaign-progression/), read after every other campaign list |
+| `ra2rules.ini` | The [rules a Red Alert 2 mission changes](/systems/campaign-progression/#red-alert-2-missions) |
 | `themes/<style>/` | The files of each [menu style](#menu-styles) |
 | `Arimo.ttf` | The face a font family uses when its own face is missing, with its license in `OFL.txt` |
 
