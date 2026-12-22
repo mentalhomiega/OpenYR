@@ -1,0 +1,24 @@
+; Mental Omega Epsilon 13 The Conqueror [EDILEMMA], objective 2: a Topol-M taken by mind control is driven to the outpost by the map.
+; The map makes the Topol-M (ICBM) unselectable, so the player cannot move one he has taken. A team of his own house (01000176) waits without members,
+; recruits it as soon as the Adept holds it, and drives it to 144,275 and 144,289, where it counts and disappears.
+; Forced: objective 1 (the reactors are destroyed), the player's units are invulnerable, and the other Topol-Ms are destroyed so that none escapes.
+; By orders: an Adept (YURI) walks to the parade route and a click on the passing Topol-M takes it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent133 -Script src-agent133/tests/autotest/mo-edilemma-topol.txt -Mods MentalOmega -Map EDILEMMA.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST   (action|where ICBM of PsiC)|trigger fired frame [0-9]+: 0100(0038|0346|0162|0340)|AUTOTEST wait|Game end|Exception"
+; Expected: "action YURI on ICBM: Attack", trigger 01000038 "Topol Run Yuri" springs, the Topol-M goes from 205,129 to 144,289, and 01000346
+; "1x ICBM" springs near frame 9125, followed by 01000162 "[Ob2] Complete".
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+500 waittrigger 01000081 3000
+502 kill NANRCT
+504 waittrigger 01000085 600
+506 waittrigger 01000158 4000
+520 move YURI 203 131
+2310 clickon YURI 205 129
+2430 kill ICBM
+2440 where ICBM
+4000 where ICBM
+6000 where ICBM
+6010 waittrigger 01000346 4000
+6012 waittrigger 01000162 600
+6014 quit
