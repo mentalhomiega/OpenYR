@@ -1649,7 +1649,8 @@ void BulletClass::Detonate(Coord const & coord)
 		/*
 		**	Non-aircraft targets apply damage to the ground.
 		*/
-		nullified = Explosion_Damage(coord, Strength, Payback, warhead, true, Payback != NULL ? Payback->House : CreditedHouse, NULL, Class);
+		// A projectile with no firer that carries a house, as an animation's Weapon does, attacks for that house.
+		nullified = Explosion_Damage(coord, Strength, Payback, warhead, true, Payback != NULL ? Payback->House : CreditedHouse, NULL, Class, Payback == NULL);
 		if (!IsActive) return;
 	}
 
@@ -1822,7 +1823,7 @@ void Detonate_Warhead_At(Coord const & coord, AbstractClass * target, WarheadTyp
 		}
 		return;
 	}
-	Explosion_Damage(coord, damage, firer, warhead, true, house, NULL, projectile);
+	Explosion_Damage(coord, damage, firer, warhead, true, house, NULL, projectile, firer == NULL);
 }
 
 

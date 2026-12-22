@@ -1229,7 +1229,7 @@ void AnimClass::AI(void)
 					AUTOTEST_LOG("animdamage %s stage %d damage %d at %d,%d\n", Class->Name(), stage, damage, Center_Coord().X, Center_Coord().Y);
 					if (Class->Weapon != NULL && Class->Weapon->Bullet != NULL) {
 						// A Weapon makes the animation's projectile detonate where it is, owned by the animation's house (Phobos).
-						HouseClass * const owner = Owner_House();
+						HouseClass * const owner = Damage_House();
 						BulletClass * const bullet = Create_Bullet(Class->Weapon->Bullet, &Map[Center_Coord().As_Cell()], NULL, Class->Weapon->Attack, Class->Weapon->WarheadPtr, 0, Class->Weapon->IsBright);
 						if (bullet != NULL) {
 							bullet->Weapon = Class->Weapon;
@@ -1240,13 +1240,13 @@ void AnimClass::AI(void)
 					} else {
 						// Gamemd deals FlameDamage2, or C4Warhead for INVISO, with no attacker or house (AnimClass::AI, 0x424604), although
 						// stock art gives METLARGE and the debris a Warhead. In Ares rules the type's Warhead deals it, credited to the
-						// animation's owner, whom an AffectsAllies=no or AffectsOwner=no warhead spares.
+						// house of the animation, whom an AffectsAllies=no or AffectsOwner=no warhead spares.
 						bool const ares = Are_Ares_Rules();
 						WarheadTypeClass const * warhead = ares ? Class->Warhead : NULL;
 						if (warhead == NULL) {
 							warhead = strcmp(Class->IniName, "INVISO") == 0 ? Rule->C4Warhead : Rule->FlameDamage2;
 						}
-						Explosion_Damage(Center_Coord(), damage, NULL, warhead, true, ares ? Owner_House() : NULL, NULL, NULL, ares);
+						Explosion_Damage(Center_Coord(), damage, NULL, warhead, true, ares ? Damage_House() : NULL, NULL, NULL, ares);
 					}
 					if (!IsActive) {
 						return;
@@ -2247,6 +2247,27 @@ RTTIType AnimClass::Fetch_RTTI(void) const
 HouseClass * AnimClass::Owner_House(void) const
 {
 	return((OwnerHouse != HOUSE_NONE && OwnerHouse < Houses.Count()) ? Houses[OwnerHouse] : NULL);
+}
+
+
+HouseClass * AnimClass::Damage_House(void) const
+{
+	HouseClass * const owner = Owner_House();
+	if (owner != NULL) {
+		return(owner);
+	}
+	if (xObject != NULL) {
+		return(xObject->Owner_HouseClass());
+	}
+	if (IsBuildingAnim) {
+		for (int index = 0; index < Buildings.Count(); index++) {
+			BuildingClass const * building = Buildings[index];
+			if (std::find(std::begin(building->Anims), std::end(building->Anims), this) != std::end(building->Anims)) {
+				return(building->House);
+			}
+		}
+	}
+	return(NULL);
 }
 
 

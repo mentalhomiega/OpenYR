@@ -176,6 +176,10 @@ class AnimClass : public ObjectClass, public StageClass
 		// The house OwnerHouse names, or null for an animation with no owner.
 		HouseClass * Owner_House(void) const;
 
+		// The house the animation's damage counts as coming from: its owner, else the owner of the object it is attached to or
+		// of the structure it belongs to (Ares, Phobos). Null when there is none.
+		HouseClass * Damage_House(void) const;
+
 		// The house the MakeInfantry soldier of an animation type belongs to under its MakeInfantryOwner setting (Ares); the invoker's house stands when the type names no other.
 		static HousesType Make_Infantry_Owner(AnimTypeClass const * type, HouseClass const * invoker, HouseClass const * killer, HouseClass const * victim);
 		static HousesType Make_Owner_Of_Kind(int kind, HouseClass const * invoker, HouseClass const * killer, HouseClass const * victim);

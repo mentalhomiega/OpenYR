@@ -1,0 +1,30 @@
+; The damage of an animation with no owner counts as coming from the house of the object it sits on, or of the structure it belongs
+; to (Ares, Phobos), so AffectsAllies=no and AffectsEnemies=no hold for it. Irradiation (AttachEffect.Animation=ERAD, whose warhead is AffectsAllies=no) is
+; cast on four Qilin tanks (CTNK) of the player's; an enemy Conscript (E2) stands among them, and a G.I. (E1) of the player's.
+; Expected: SUPER IrradiateSpecial fired; the four CTNK keep their strength of 510 at every probe, the E1 loses only what the Conscript's
+; rifle takes (108 at frames 300 and 700), and the enemy E2 is gone by frame 300. Before the change the tanks were at 193 at frame 300 and
+; all destroyed by 700, and the E1 was gone by 300.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-effect-anim-house.txt -Mods MentalOmega -Uncapped -Seconds 150 -Filter "AUTOTEST   (where|hit|effects|SUPER)|SUPER|AUTOTEST frame|Exception"
+30 command CenterBase
+35 reveal
+40 credits 20000
+45 own CTNK 60 44
+46 own CTNK 61 44
+47 own CTNK 60 45
+48 own CTNK 61 45
+49 own E1 62 45
+60 supercameo IrradiateSpecial
+61 fire IrradiateSpecial 60 44
+70 effects CTNK
+80 enemy E2 59 46
+100 where CTNK
+100 where E1
+100 where E2
+300 where CTNK
+300 where E1
+300 where E2
+700 where CTNK
+700 where E1
+700 where E2
+701 quit
