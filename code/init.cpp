@@ -1196,6 +1196,8 @@ restart:
 						process = false;
 						gameloaded = true;
 					} else {
+						// What the failed load left behind is not the game that starts next.
+						Load_Forget_Unplayable();
 						selection = SEL_NONE;
 						ReopenSinglePlayerMenu = true;
 					}
