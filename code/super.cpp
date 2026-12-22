@@ -50,6 +50,7 @@
 #include "aircraft.h"
 #include "airctype.h"
 #include "anim.h"
+#include "armortypes.h"
 #include "building.h"
 #include "builtype.h"
 #include "bullet.h"
@@ -1073,8 +1074,10 @@ void SuperClass::Paradrop(Cell const & cell) const
 	}
 	if (Class->Type == SUPER_SPY_PLANE) {
 		AircraftType const plane = AircraftTypeClass::From_Name("SPYP");
-		if (plane != AIRCRAFT_NONE && Rule->AllyParaDropInf.Count() == Rule->AllyParaDropNum.Count()) {
-			for (int index = 0; index < Rule->AllyParaDropInf.Count(); index++) {
+		// Ares sends SpyPlane.Count planes, whatever the ally paradrop lists hold.
+		int const planes = Are_Ares_Rules() ? keys.SpyPlaneCount : (Rule->AllyParaDropInf.Count() == Rule->AllyParaDropNum.Count() ? Rule->AllyParaDropInf.Count() : 0);
+		if (plane != AIRCRAFT_NONE) {
+			for (int index = 0; index < planes; index++) {
 				House->Send_Plane(AircraftTypes[plane], (MissionType)keys.SpyPlaneMission, cell);
 			}
 		}

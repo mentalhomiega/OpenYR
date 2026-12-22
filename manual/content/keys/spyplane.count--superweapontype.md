@@ -8,7 +8,7 @@ when_omitted:
   value: "1"
 ---
 
-Used only when [`SpyPlane.Type=`](/keys/spyplane.type/) is set.
+Used when [`SpyPlane.Type=`](/keys/spyplane.type/) is set, and in Ares rules, which declare armor types of their own in `[ArmorTypes]`, without it too.
 
 ```ini title="rulesmd.ini"
 [MySpecial] ; example SuperWeaponType

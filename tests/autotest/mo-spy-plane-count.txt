@@ -1,0 +1,10 @@
+; A Type=SpyPlane super weapon with no SpyPlane.Type sends SpyPlane.Count planes, one by default, in Ares rules. Mental Omega has two
+; entries in AllyParaDropInf, by which gamemd counts the planes.
+; Expected: `planes` lists one SPYP. Before the change it listed two.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-spy-plane-count.txt -Mods MentalOmega -Uncapped -Seconds 120 -Filter "AUTOTEST   (planes|plane)|SUPER|AUTOTEST frame|Exception"
+30 command CenterBase
+60 supercameo SpyPlaneSpecial
+61 fire SpyPlaneSpecial 60 50
+70 planes
+80 quit

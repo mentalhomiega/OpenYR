@@ -753,7 +753,7 @@ A soldier of a player's house guards where it lands; one of a computer house hun
 
 ### Spy plane
 
-A `Type=SpyPlane` weapon sends planes of the `SPYP` aircraft type from the firing house's [`Edge`](/keys/edge/) over the target cell. It sends one plane for each entry of [`AllyParaDropInf`](/keys/allyparadropinf/), whatever the firing house's side. It sends none when `AllyParaDropInf` and [`AllyParaDropNum`](/keys/allyparadropnum/) differ in length or there is no `SPYP` type.
+A `Type=SpyPlane` weapon sends planes of the `SPYP` aircraft type from the firing house's [`Edge`](/keys/edge/) over the target cell. It sends one plane for each entry of [`AllyParaDropInf`](/keys/allyparadropinf/), whatever the firing house's side. It sends none when `AllyParaDropInf` and [`AllyParaDropNum`](/keys/allyparadropnum/) differ in length or there is no `SPYP` type. In Ares rules, which declare armor types of their own in `[ArmorTypes]`, it sends [`SpyPlane.Count=`](/keys/spyplane.count/) planes, one by default.
 
 While a plane is within its primary weapon's `Range` of the target, it photographs: it maps the ground for its house around the point below it, out to the weapon's `Damage` in cells, at most 10.
 
