@@ -441,7 +441,7 @@ bool Do_Reinforcements(TeamTypeClass * teamtype, WAYPOINT wp)
 	/*
 	**	perform some preliminary checks for validity.
 	*/
-	if (!teamtype || !teamtype->TaskForce->ClassCount || teamtype->House == NULL) return(false);
+	if (!teamtype || teamtype->TaskForce == NULL || !teamtype->TaskForce->ClassCount || teamtype->House == NULL) return(false);
 
 	// gamemd gives the team type its script before a reinforcement (0x65D8E0); the dropship copy
 	// below must already carry it.
@@ -557,7 +557,7 @@ bool Do_Reinforcements(TeamTypeClass * teamtype, WAYPOINT wp)
 /// <returns>bool; Was a team created? It is true even when no member could be placed.</returns>
 bool Do_Chrono_Reinforcements(TeamTypeClass * teamtype, WAYPOINT wp)
 {
-	if (teamtype == NULL || teamtype->TaskForce->ClassCount == 0 || teamtype->House == NULL) {
+	if (teamtype == NULL || teamtype->TaskForce == NULL || teamtype->TaskForce->ClassCount == 0 || teamtype->House == NULL) {
 		return(false);
 	}
 	teamtype->Ensure_Script();

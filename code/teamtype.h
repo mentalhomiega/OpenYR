@@ -92,6 +92,7 @@ class TeamTypeClass : public AbstractTypeClass
 		void Destroy_All_Of(void) const;
 		void Ensure_Script(void);
 		static void Ensure_Scripts_If_No_Script_Types(void);
+		static void Ensure_Task_Forces(void);
 		void Detach(AbstractClass const * target, bool all=true);
 
 		/*

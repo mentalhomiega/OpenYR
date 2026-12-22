@@ -2669,6 +2669,7 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 	*/
 	TriggerTypeClass::Read_All(ini);
 	TagTypeClass::Read_All(ini);
+	TeamTypeClass::Ensure_Task_Forces();
 
 	AITriggerTypeClass::Read_All(AIINI, SCOPE_GLOBAL);
 	if (Addon_Enabled(ADDON_FIRESTORM) == true) {

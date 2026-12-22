@@ -19,7 +19,7 @@ TaskForce=MyRaidForce ; defined under [TaskForces]
 Script=MyRaidScript   ; defined under [ScriptTypes]
 ```
 
-A TeamType with no `TaskForce=`, or with `<none>` or `none`, takes the first TaskForce that an earlier TeamType names. Load order reads the AI's TeamTypes first, then the map's, each in `[TeamTypes]` order. The `[TaskForces]` section is read after every TeamType, so a TaskForce listed only there does not count. A TeamType keeps no TaskForce while no earlier TeamType has named one.
+A TeamType with no `TaskForce=`, or with `<none>` or `none`, takes the first TaskForce that an earlier TeamType names. Load order reads the AI's TeamTypes first, then the map's, each in `[TeamTypes]` order. The `[TaskForces]` section is read after every TeamType, so a TaskForce listed only there does not count. While no earlier TeamType has named one, the TeamType gets an empty TaskForce.
 
 The value is matched against the IDs registered under `[TaskForces]`. A name that is not registered there is not an error: the game creates a new, empty TaskForce under that name. What happens next depends on how the team is created:
 
@@ -28,11 +28,6 @@ The value is matched against the IDs registered under `[TaskForces]`. A name tha
 
 In a Debug build, a team with an empty TaskForce stops the game on a failed assertion the first time its logic runs.
 
-:::danger[Name a TaskForce before a TeamType without one]
-A TeamType keeps no TaskForce when its `TaskForce=` is missing, `<none>` or `none` and no earlier TeamType has named one. The game then crashes:
-
-- An `[AITriggerTypes]` entry that names such a TeamType crashes the game while the scenario loads.
-- Either reinforcement action crashes before it creates anything.
-- A [Change team...](/mapping/missions/tmission-teamchange/) mission that names such a TeamType crashes as soon as it runs.
-- A team created by a [Create Team](/mapping/actions/taction-create-team/) action crashes on its first logic turn.
+:::caution[Name a TaskForce before a TeamType without one]
+A TeamType whose `TaskForce=` is missing, `<none>` or `none` while no earlier TeamType has named one gets a TaskForce with no members, and the debug log names it. The same goes for a team listed in `[TeamTypes]` without a section of its own, and for one that only a trigger action names. Such a team is treated like one with an unregistered TaskForce, above.
 :::

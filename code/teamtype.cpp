@@ -302,6 +302,29 @@ void TeamTypeClass::Ensure_Scripts_If_No_Script_Types(void)
 }
 
 
+/// <summary>
+/// Gives every team type that was left without a task force one with no members, and a script to go with it, since a
+/// team that is made or asked about needs both. A team type listed without a section of its own is left so, and one that
+/// only a trigger action names. Call it once the triggers are read and before the AI triggers are.
+/// </summary>
+void TeamTypeClass::Ensure_Task_Forces(void)
+{
+	TaskForceClass * empty = NULL;
+	for (int index = 0; index < TeamTypes.Count(); index++) {
+		TeamTypeClass * type = TeamTypes[index];
+		if (type->TaskForce != NULL) {
+			continue;
+		}
+		DebugString("Team %s has no task force, so it gets no members\n", type->Name());
+		if (empty == NULL) {
+			empty = new TaskForceClass(type->Name());
+		}
+		type->TaskForce = empty;
+		type->Ensure_Script();
+	}
+}
+
+
 /***********************************************************************************************
  * TeamTypeClass::Destroy_All_Of -- Destroy all teams of this type.                            *
  *                                                                                             *
@@ -877,7 +900,10 @@ void TeamTypeClass::Read_All(CCINIClass const & ini, INIScopeType scope)
 		assert(entry != NULL);
 		ini.Get_String("TeamTypes", entry, "", buffer, sizeof(buffer));
 		TeamTypeClass * ttptr = Find_Or_Make(buffer);
-		assert(ttptr != NULL);
+		// A line that says <none> names no team type.
+		if (ttptr == NULL) {
+			continue;
+		}
 		ttptr->Read_INI(ini);
 		ttptr->Scope = scope;
 	}
