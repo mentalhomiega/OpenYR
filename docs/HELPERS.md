@@ -89,6 +89,7 @@ needs them.
 | `Fetch_String_UTF8(label)`, `Wide_To_UTF8(wide)` | `csf.h` | The same text, or any table string, as UTF-8. |
 | `UTF8::Decode`, `Encode`, `Is_Valid`, `Copy`, `Boundary_Before`, `From_Windows_1252`, `To_Windows_1252` | `utf8.h` | UTF-8 and code page conversion. `Copy` and `Boundary_Before` never cut a sequence in half. |
 | `strtrim(buffer)` | `trim.h` | Trims white space from both ends of a C string in place. |
+| `Message_Line_Break(line, prefix, width, char_width)` | `msgwrap.h` | Where a message line wider than the width breaks: its last space that fits, else before the first character that does not. The first `prefix` bytes, the sender's name, are never broken inside, and no character is cut in half. |
 
 ## Byte and endian writers
 

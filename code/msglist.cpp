@@ -61,6 +61,7 @@
 #include "font.h"
 #include "hud.h"
 #include "keyboard.h"
+#include "msgwrap.h"
 #include "rules.h"
 #include "scheme.h"
 #include "superbar.h"
@@ -71,6 +72,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <string>
 #include <vector>
 
 
@@ -307,7 +309,6 @@ TextLabelClass * MessageListClass::Add_Message(char const * name, int id, char c
 	int found;
 	char message[MAX_MESSAGE_LENGTH + MAX_MESSAGE_PREFIX];
 	//char temp[MAX_MESSAGE_LENGTH + 30];
-	int print_this_pass;
 
 	// The text has to fit beside the name it is shown with.
 	int room = (int)sizeof(message) - (name != NULL ? (int)strlen(name) + 2 : 0);
@@ -382,50 +383,17 @@ TextLabelClass * MessageListClass::Add_Message(char const * name, int id, char c
 		snprintf(message, sizeof(message), "%s", txt);
 	}
 
-	char save = 0;
-
-	//------------------------------------------------------------------------
-	// Check that printing this wont overrun the width of the print area on screen
-	//------------------------------------------------------------------------
-
-	print_this_pass = 0;
-	//Fancy_Text_Print(TXT_NONE, 0, 0, &ColorRemaps[color], TBLACK, style);
-	int wid = font->String_Pixel_Width(message);
-	if (wid > Line_Width()) {
-		i = 0;
-		int charw = 0;
-		while (charw <= Line_Width()) {
-			if (message[i] == '\0' || message[i] == '\n') {
-				break;
-			}
-			int length;
-			charw += font->Char_Pixel_Width(UTF8::Peek(message + i, length));
-			i += length;
-		}
-
-		if (charw > Line_Width()) {
-			i = (int)(UTF8::Previous(message, message + i) - message);
-			print_this_pass = i;
-			if (i > 0) {
-				while (i > 0) {
-					if (message[i] == '\0' || message[i] == ' ' || message[i] == '\n') {
-						break;
-					}
-					charw -= font->Char_Pixel_Width(UTF8::Peek(message + i));
-					i = (int)(UTF8::Previous(message, message + i) - message);
-				}
-				if (i > 0) {
-					print_this_pass = i;
-				}
-			}
-
-			//------------------------------------------------------------------------
-			// Prematurely terminate the string so it doesn't all print.
-			// We will re-enter at the end to print the rest.
-			//------------------------------------------------------------------------
-			save = message [print_this_pass];
-			message [print_this_pass] = 0;
-		}
+	// A line wider than the list keeps what fits, and the rest is added below it.
+	std::size_t const prefix = name != NULL ? strlen(name) + 2 : 0;
+	std::string rest;
+	bool rest_has_name = true;
+	if (font->String_Pixel_Width(message) > Line_Width()) {
+		MessageBreakType const wrap = Message_Line_Break(message, prefix, Line_Width(), [font](char32_t code) {
+			return(font->Char_Pixel_Width(code));
+		});
+		rest = message + wrap.Next;
+		rest_has_name = wrap.Next > prefix;
+		message[wrap.Length] = '\0';
 	}
 
 	//------------------------------------------------------------------------
@@ -498,17 +466,8 @@ TextLabelClass * MessageListClass::Add_Message(char const * name, int id, char c
 	//------------------------------------------------------------------------
 	Compute_Y();
 
-	//------------------------------------------------------------------------
-	// If we terminated the string before the end then we need to reenter to
-	// add a new message with the rest of the string.
-	//------------------------------------------------------------------------
-	if (print_this_pass > 0) {
-		if (save > 32) {
-			message [print_this_pass] = save;
-		} else {
-			print_this_pass++;
-		}
-		Add_Message (name, id, &message [print_this_pass], color, style, timeout);
+	if (!rest.empty()) {
+		Add_Message(rest_has_name ? name : NULL, id, rest.c_str(), color, style, timeout);
 	}
 
 	return(txtlabel);
