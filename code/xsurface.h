@@ -88,8 +88,8 @@ class XSurface : public Surface
 
 		virtual bool Plot_Line(Rect const &area, Point2D &start, Point2D &end, void(*drawer_callback)(Point2D const &)) override;
 
-		virtual int Draw_Dashed_Line(Point2D const &start, Point2D const &end, unsigned color, bool pattern[], int offset) override;
-		virtual int Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const & endpoint, unsigned color, bool pattern[], int offset, bool draw_on_zero_alpha) override;
+		virtual int Draw_Dashed_Line(Point2D const &start, Point2D const &end, unsigned color, LineDashPattern const & pattern, int offset) override;
+		virtual int Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const & endpoint, unsigned color, LineDashPattern const & pattern, int offset, bool draw_on_zero_alpha) override;
 		virtual bool Draw_Masked_Line(Point2D const & startpoint, Point2D const & endpoint, unsigned color, bool draw_on_zero_alpha) override;
 
 		/*

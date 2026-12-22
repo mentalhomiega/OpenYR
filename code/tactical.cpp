@@ -4302,6 +4302,13 @@ void Tactical::Draw_Beacons(void)
 }
 
 
+// Five on, three off: the marching lines of rally points and waypoint paths, as the tables at 0x842930 and 0x842940 read.
+static LineDashPattern const PATH_DASH_PATTERN = {
+	true, true, true, true, true, false, false, false,
+	true, true, true, true, true, false, false, false
+};
+
+
 /// <summary>
 /// Draws rally point lines for the player's selected production buildings, as gamemd's
 /// TacticalClass::RenderLinkLines (0x6DA9D0) does. For every selected, player-owned factory that
@@ -4313,17 +4320,6 @@ void Tactical::Draw_Beacons(void)
 /// <param name="inshroud">Should the line be drawn through shrouded/unmapped cells?</param>
 void Tactical::Draw_Rally_Points(bool inshroud)
 {
-	static bool _pattern[8] = {
-		true,
-		true,
-		true,
-		true,
-		true,
-		false,
-		false,
-		false
-	};
-
 	int phase = (0x7FFFFFFF - Frame) % TICKS_PER_SECOND;
 
 	for (int index = CurrentObject.Count() - 1; index >= 0; index--) {
@@ -4392,7 +4388,7 @@ void Tactical::Draw_Rally_Points(bool inshroud)
 			Point2D from = start + Point2D(0, 2 - pass);
 			Point2D to = end + Point2D(0, 2 - pass);
 			if (Clip_Line_To_Rect(from, to, TacticalRect)) {
-				LogicalSurface->Draw_Masked_Dashed_Line(from, to, pass == 0 ? shadow : color, _pattern, phase, inshroud);
+				LogicalSurface->Draw_Masked_Dashed_Line(from, to, pass == 0 ? shadow : color, PATH_DASH_PATTERN, phase, inshroud);
 			}
 		}
 	}
@@ -4405,21 +4401,6 @@ void Tactical::Draw_Rally_Points(bool inshroud)
  * The entry has one frame and does not animate.
  */
 static int const WAYPOINT_MARKER_FRAME = 384;
-
-
-/*
- * Dash pattern for the animated "marching" line that joins the selected waypoint path.
- */
-static bool Draw_WaypointPoint_Line_Style[8] = {
-	true,
-	true,
-	true,
-	true,
-	true,
-	false,
-	false,
-	false
-};
 
 
 /*
@@ -4533,7 +4514,7 @@ void Tactical::Draw_Waypoints(bool inshroud)
 					// Translate entry 3 holds this path's colour, set by Update_Waypoint_Color above.
 					unsigned color = ((unsigned short *)MouseDrawer->Get_Translate_Table())[3];
 					if (path == PlayerPtr->SelectedPath) {
-						phase = LogicalSurface->Draw_Masked_Dashed_Line(pixel, nextpixel, color, Draw_WaypointPoint_Line_Style, phase, inshroud);
+						phase = LogicalSurface->Draw_Masked_Dashed_Line(pixel, nextpixel, color, PATH_DASH_PATTERN, phase, inshroud);
 					} else {
 						LogicalSurface->Draw_Masked_Line(pixel, nextpixel, color, inshroud);
 					}
@@ -4624,7 +4605,7 @@ static void Collect_Planned_Legs(Tactical & tactical, std::vector<Leg> & legs)
 static void Draw_Planned_Legs(std::vector<Leg> const & legs)
 {
 	// Four on, four off, as the table at 0x836880 reads.
-	static bool pattern[16] = {
+	static LineDashPattern const pattern = {
 		true, true, true, true, false, false, false, false,
 		true, true, true, true, false, false, false, false
 	};

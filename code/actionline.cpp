@@ -34,7 +34,7 @@ namespace {
 int const PATTERN_LENGTH = 16;
 
 
-void Draw_Run(Surface & surface, Point2D start, Point2D end, unsigned color, bool dashed, bool pattern[], int offset)
+void Draw_Run(Surface & surface, Point2D start, Point2D end, unsigned color, bool dashed, LineDashPattern const & pattern, int offset)
 {
 	if (Clip_Line_To_Rect(start, end, TacticalRect)) {
 		if (dashed) {

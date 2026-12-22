@@ -35,6 +35,9 @@
 #include "rect.h"
 #include "rgb.h"
 
+// The on and off steps of a dashed line, one for each pixel. The line drawers go round it every 16 pixels.
+typedef bool LineDashPattern[16];
+
 /*
 **	This is an abstract interface class for a graphic surface. Graphic operations will use this
 **	interface to perform their function. The philosphy behind this interface is that it represents
@@ -83,8 +86,8 @@ class Surface
 
 		virtual bool Plot_Line(Rect const &area, Point2D &start, Point2D &end, void(*drawer_callback)(Point2D const &)) = 0;
 
-		virtual int Draw_Dashed_Line(Point2D const &start, Point2D const &end, unsigned color, bool pattern[], int offset) = 0;
-		virtual int Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const & endpoint, unsigned color, bool pattern[], int offset, bool draw_on_zero_alpha) = 0;
+		virtual int Draw_Dashed_Line(Point2D const &start, Point2D const &end, unsigned color, LineDashPattern const & pattern, int offset) = 0;
+		virtual int Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const & endpoint, unsigned color, LineDashPattern const & pattern, int offset, bool draw_on_zero_alpha) = 0;
 		virtual bool Draw_Masked_Line(Point2D const & startpoint, Point2D const & endpoint, unsigned color, bool draw_on_zero_alpha) = 0;
 
 		/*

@@ -267,7 +267,7 @@ bool XSurface::Draw_Line(Rect const & xcliprect, Point2D const & startpoint, Poi
 /// <param name="offset">The starting position within the dash pattern.</param>
 /// <returns>Returns with the pattern offset to carry into the next segment.</returns>
 /// <remarks>The dash pattern must hold at least 16 entries.</remarks>
-int XSurface::Draw_Dashed_Line(Point2D const & startpoint, Point2D const & endpoint, unsigned color, bool pattern[], int offset)
+int XSurface::Draw_Dashed_Line(Point2D const & startpoint, Point2D const & endpoint, unsigned color, LineDashPattern const & pattern, int offset)
 {
 	Point2D start = startpoint;
 	Point2D end = endpoint;
@@ -439,7 +439,7 @@ int XSurface::Draw_Dashed_Line(Point2D const & startpoint, Point2D const & endpo
 /// The plain surface carries no alpha mask, so it refuses the request. DSurface supplies
 /// the working version of this routine.
 /// </summary>
-int XSurface::Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const & endpoint, unsigned color, bool pattern[], int offset, bool draw_on_zero_alpha)
+int XSurface::Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const & endpoint, unsigned color, LineDashPattern const & pattern, int offset, bool draw_on_zero_alpha)
 {
 	return(false);
 }

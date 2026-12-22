@@ -2709,7 +2709,7 @@ class AlphaLineWalker
 /// <returns>Returns with the pattern step the line finished on, ready to be handed back for
 /// the following segment.</returns>
 /// <remarks>The line is not clipped -- the caller must clip it to the surface first.</remarks>
-int DSurface::Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const & endpoint, unsigned color, bool pattern[], int offset, bool draw_on_zero_alpha)
+int DSurface::Draw_Masked_Dashed_Line(Point2D const & startpoint, Point2D const & endpoint, unsigned color, LineDashPattern const & pattern, int offset, bool draw_on_zero_alpha)
 {
 	/*
 	**	High-speed working variables for the clipping rectangle and clipping operation.
