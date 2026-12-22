@@ -203,7 +203,7 @@ void VoxelAnimClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) cons
 		}
 
 		if (!IsInvisible) {
-			VoxelLibrary * voxlib = Class->Voxel.VoxLib;
+			VoxelLibrary * voxlib = Class->Model();
 			if (voxlib != NULL) {
 
 				Matrix3D matrix;

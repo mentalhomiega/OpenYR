@@ -24,6 +24,7 @@
 #include "techtype.h"
 #include "tracker.h"
 #include "vector.h"
+#include "voxlib.h"
 #include "warhead.h"
 
 
@@ -78,19 +79,31 @@ VoxelAnimTypeClass::VoxelAnimTypeClass(char const * ininame) :
 
 /// <summary>
 /// Removes this voxel animation type from the game.
-/// Anything still referring to this type is detached from it first. A voxel image that
-/// was borrowed from another object type is merely let go of, since it belongs to that
-/// other type and must not be destroyed here.
+/// Anything still referring to this type is detached from it first.
 /// </summary>
 VoxelAnimTypeClass::~VoxelAnimTypeClass(void)
 {
 	Detach_This_From_All(this);
 	AbstractTypePtrTracker.Delete(this);
 	VoxelAnimTypes.Delete(this);
-	if (IsSharesSourceData) {
-		Voxel.VoxLib = NULL;
-		Voxel.MotLib = NULL;
+}
+
+
+/// <summary>
+/// The model this type draws: its own, or the one the type it borrows from holds at this moment, since a later rules file or
+/// a map can have that type load its model again.
+/// </summary>
+/// <returns>Returns with the model, or NULL when there is none that holds the layer this type draws.</returns>
+VoxelLibrary * VoxelAnimTypeClass::Model(void) const
+{
+	VoxelLibrary * model = Voxel.VoxLib;
+	if (ShareSource != NULL && SharedPart != SharedPartType::None) {
+		model = (SharedPart == SharedPartType::Body ? ShareSource->Voxel : SharedPart == SharedPartType::Turret ? ShareSource->AuxVoxel : ShareSource->AuxVoxel2).VoxLib;
 	}
+	if (model == NULL || model->Load_Failed() || VoxelIndex < 0 || VoxelIndex >= (int)model->Get_Layer_Count()) {
+		return(NULL);
+	}
+	return(model);
 }
 
 
@@ -129,11 +142,10 @@ bool VoxelAnimTypeClass::Read_INI(CCINIClass const & ini)
 		Spawns = TGet_Class(ini, IniName, "Spawns", Spawns);
 		SpawnCount = ini.Get_Int(IniName, "SpawnCount", SpawnCount);
 
-		bool share_body_data = ini.Get_Bool(IniName, "ShareBodyData", false);
-		bool share_turret_data = ini.Get_Bool(IniName, "ShareTurretData", false);
-		bool share_barrel_data = ini.Get_Bool(IniName, "ShareBarrelData", false);
-
-		TargetClass share_source;
+		// A later rules file or a map that changes only other keys of the section leaves the borrowing as it is.
+		bool share_body_data = ini.Get_Bool(IniName, "ShareBodyData", SharedPart == SharedPartType::Body);
+		bool share_turret_data = ini.Get_Bool(IniName, "ShareTurretData", SharedPart == SharedPartType::Turret);
+		bool share_barrel_data = ini.Get_Bool(IniName, "ShareBarrelData", SharedPart == SharedPartType::Barrel);
 
 		VoxelIndex = ini.Get_Int(IniName, "VoxelIndex", VoxelIndex);
 
@@ -153,28 +165,18 @@ bool VoxelAnimTypeClass::Read_INI(CCINIClass const & ini)
 
 		IsSharesSourceData = share_body_data || share_barrel_data || share_turret_data;
 
+		SharedPart = share_body_data ? SharedPartType::Body : share_turret_data ? SharedPartType::Turret : share_barrel_data ? SharedPartType::Barrel : SharedPartType::None;
+
+		delete Voxel.VoxLib;
+		Voxel.VoxLib = NULL;
 		if (IsSharesSourceData) {
-			share_source = ini.Get_Target(IniName, "ShareSource", TargetClass());
-			TechnoTypeClass const * source = share_source.As_TechnoType();
-			if (source) {
-				if (share_body_data) {
-					Voxel = source->Voxel;
-				} else if (share_turret_data) {
-					Voxel = source->AuxVoxel;
-				} else if (share_barrel_data) {
-					Voxel = source->AuxVoxel2;
-				}
-			} else {
-				Voxel.VoxLib = NULL;
-				Voxel.MotLib = NULL;
+			if (ini.Is_Present(IniName, "ShareSource")) {
+				ShareSource = ini.Get_Target(IniName, "ShareSource", TargetClass()).As_TechnoType();
 			}
 		} else {
 			char path[512];
 			_makepath(path, NULL, NULL, GraphicName, ".VXL");
 			CCFileClass file(path);
-			if (Voxel.VoxLib) {
-				delete Voxel.VoxLib;
-			}
 			Voxel.VoxLib = new VoxelLibrary(file, false);
 		}
 		return(true);
@@ -275,6 +277,7 @@ void VoxelAnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsNormalized);
 	stream.Serialize(IsTranslucent);
 	stream.Serialize(IsSharesSourceData);
+	// SharedPart, ShareSource -- not kept; a loaded type looks for a model of its own.
 	stream.Serialize(VoxelIndex);
 	stream.Serialize(Duration);
 	stream.Serialize(Elasticity);
@@ -324,6 +327,9 @@ void VoxelAnimTypeClass::Detach(AbstractClass const * target, bool all)
 	}
 	if (AttachedSystem == target) {
 		AttachedSystem = NULL;
+	}
+	if (ShareSource == target) {
+		ShareSource = NULL;
 	}
 }
 

@@ -47,9 +47,7 @@ Other objects load voxel models by different rules:
 - A voxel animation type loads `<Image ID>.VXL` alone, with no motion file. When it borrows a model through [`ShareSource`](/keys/sharesource/), it uses the body, turret or barrel pair of another type instead.
 - `DPOD.VXL` and `DPOD.HVA` are loaded once at startup under those fixed names. Nothing in the game draws them.
 
-:::danger[Ship a .VXL for every voxel animation type]
-If a voxel animation type that does not borrow a model through `ShareSource` has a missing or unreadable `.VXL`, the game crashes the first time the animation is drawn.
-:::
+A voxel animation type whose own `.VXL` is missing or cannot be read is not drawn, and neither is one whose [`VoxelIndex`](/keys/voxelindex/) names a layer the model does not have.
 
 A structure's voxel turret or barrel, and the barrel of a vehicle drawn from shapes, is left out when its `.HVA` is missing or cannot be read. A vehicle drawn from shapes does not draw its `<Image ID>TUR` model, so that file has no effect there.
 

@@ -1,0 +1,16 @@
+; Voxel debris that borrows the turret of the Apocalypse tank. The rules files read at frames 20 and 22 change one other key of the tank and
+; then of the debris, as a map does: before, the first left the debris with a deleted model and the second deleted the tank's turret.
+; Expected: the script reaches its end with no Exception, debris is in the air at frame 62 and the windowshot shows a tank with a turret.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/shared-voxel-debris.txt -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST   vanims|AUTOTEST frame|Exception"
+10 rules shared-voxel-debris.ini
+20 rules shared-voxel-debris-tank.ini
+22 rules shared-voxel-debris-piece.ini
+25 reveal
+30 own HTNK 70 40
+31 own HTNK 74 40
+32 view 72 40
+40 windowshot shared-voxel-debris-tanks
+60 kill HTNK 1
+62 vanims
+70 windowshot shared-voxel-debris-pieces
+120 quit

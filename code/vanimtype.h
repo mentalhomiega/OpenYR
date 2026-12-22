@@ -20,6 +20,8 @@
 class AnimTypeClass;
 class WarheadTypeClass;
 class ParticleSystemTypeClass;
+class TechnoTypeClass;
+class VoxelLibrary;
 
 class VoxelAnimTypeClass : public ObjectTypeClass
 {
@@ -48,6 +50,8 @@ class VoxelAnimTypeClass : public ObjectTypeClass
 
 		virtual bool Read_INI(CCINIClass const & ini) override;
 
+		VoxelLibrary * Model(void) const;
+
 		virtual bool Create_And_Place(Cell const & cell, HouseClass * house) const override {return(false);}
 		virtual ObjectClass * Create_One_Of(HouseClass *) const override {return(NULL);}
 
@@ -64,7 +68,7 @@ class VoxelAnimTypeClass : public ObjectTypeClass
 		/*
 		 * If this animation borrows its voxel image from the body, turret or barrel of
 		 * another object type, then this flag will be true. The borrowed image belongs to
-		 * that other type, so it is merely let go of when this type is destroyed.
+		 * that other type, so it is looked up there each time it is drawn (Model).
 		 */
 		bool IsSharesSourceData;
 
@@ -181,6 +185,13 @@ class VoxelAnimTypeClass : public ObjectTypeClass
 		 * with the tiberium colors and seeds tiberium into the cells it lands on.
 		 */
 		bool IsTiberium;
+
+	private:
+		enum class SharedPartType { None, Body, Turret, Barrel };
+
+		// Which model of ShareSource this type draws, and the type it borrows from.
+		SharedPartType SharedPart = SharedPartType::None;
+		TechnoTypeClass const * ShareSource = NULL;
 };
 
 char const * VoxelAnim_Name(VoxelAnimType anim);
