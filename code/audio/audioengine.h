@@ -204,6 +204,10 @@ class AudioEngineClass
 		unsigned LastDropReport = 0;
 		bool Available = false;
 
+		// The mix is paused for a window out of focus, and the pool's request mark from when that began.
+		bool FocusLost = false;
+		unsigned FocusRequestMark = 0;
+
 		std::unique_ptr<AudioEventObserverClass> Observer;
 
 		// The recording. While Offline the clock is OfflineBase plus the audio

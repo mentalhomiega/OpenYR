@@ -1246,6 +1246,38 @@ void AudioEventPoolClass::Stop_Group(AudioGroupType group, int fadems)
 }
 
 
+void AudioEventPoolClass::Pause_Group(AudioGroupType group, int ms)
+{
+	for (int i = 0; Ready && i < AUDIO_MAX_EVENTS; i++) {
+		if (Events[i].Is_Live() && Events[i].Group == group) {
+			Pause(AudioHandle::Make((unsigned)i, Events[i].Generation), ms);
+		}
+	}
+}
+
+
+void AudioEventPoolClass::Resume_Group(AudioGroupType group, int ms)
+{
+	for (int i = 0; Ready && i < AUDIO_MAX_EVENTS; i++) {
+		if (Events[i].Is_Live() && Events[i].Group == group) {
+			Resume(AudioHandle::Make((unsigned)i, Events[i].Generation), ms);
+		}
+	}
+}
+
+
+void AudioEventPoolClass::Drop_One_Shots_Since(unsigned mark)
+{
+	for (int i = 0; Ready && i < AUDIO_MAX_EVENTS; i++) {
+		EventClass & event = Events[i];
+		bool const loop = event.Type != nullptr && (event.Type->Control & SOUND_CONTROL_LOOP) != 0;
+		if (event.Is_Live() && (int)(event.Order - mark) > 0 && !loop && event.Stream == nullptr && Is_Effect_Group(event.Group)) {
+			Kill(event, 0.0f);
+		}
+	}
+}
+
+
 unsigned AudioEventPoolClass::Live_Count(void) const
 {
 	unsigned count = 0;

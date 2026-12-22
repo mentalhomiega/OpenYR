@@ -239,6 +239,13 @@ class AudioEventPoolClass
 
 		void Stop_All(void);
 		void Stop_Group(AudioGroupType group, int fadems);
+		void Pause_Group(AudioGroupType group, int ms);
+		void Resume_Group(AudioGroupType group, int ms);
+
+		// A mark in the order of the requests, and the end of every effect and unit voice asked for after one. A loop
+		// goes on, since what it belongs to is still there.
+		unsigned Request_Mark(void) const { return(StartOrder); }
+		void Drop_One_Shots_Since(unsigned mark);
 
 		unsigned Live_Count(void) const;
 		unsigned Live_Count(AudioEventTypeClass const & type) const;

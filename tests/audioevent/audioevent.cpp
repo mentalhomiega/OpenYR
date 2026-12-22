@@ -1024,6 +1024,51 @@ void Test_Lost_Changes(void)
 }
 
 
+// A game that ran on without being heard asks for sounds all the while. Only the loops among them are still wanted
+// when it is heard again.
+void Test_Drop_Requests(void)
+{
+	RigClass rig;
+	unsigned const mark = rig.Pool.Request_Mark();
+
+	std::vector<AudioHandle> stale;
+	for (int type = 0; type < 10; type++) {
+		std::string const name = "stale" + std::to_string(type);
+		AudioEventTypeClass & shot = rig.Type(name.c_str(), 1);
+		shot.Limit = (type & 1) != 0 ? 5 : 0;
+		for (int copy = 0; copy < 5; copy++) {
+			stale.push_back(rig.Pool.Start(shot, (type & 2) != 0 ? AUDIO_GROUP_UNIT_VOICE : AUDIO_GROUP_SFX, 1.0f, 0.0f));
+		}
+	}
+	AudioHandle const loop = rig.Pool.Start(rig.Type("engine", 1, SOUND_CONTROL_LOOP), AUDIO_GROUP_SFX, 1.0f, 0.0f);
+
+	rig.Pool.Drop_One_Shots_Since(mark);
+	rig.Tick(60000);
+	bool gone = true;
+	for (AudioHandle const & handle : stale) {
+		gone = gone && !rig.Pool.Is_Valid(handle);
+	}
+	Check(gone, "no shot or unit reply asked for since the mark is heard");
+	Check(rig.Pool.Is_Playing(loop), "a loop asked for since the mark plays");
+}
+
+
+// Every sound of a group pauses and goes on together, for a movie in the middle of a mission.
+void Test_Pause_Group(void)
+{
+	RigClass rig;
+	AudioHandle const loop = rig.Pool.Start(rig.Type("engine", 1, SOUND_CONTROL_LOOP, 0, 0, 0.5f), AUDIO_GROUP_SFX, 1.0f, 0.0f);
+	rig.Tick(50);
+	Check(rig.Last_Sample() != 0.0f, "the loop is heard");
+	rig.Pool.Pause_Group(AUDIO_GROUP_SFX, 0);
+	rig.Tick(50);
+	Check(rig.Last_Sample() == 0.0f && rig.Pool.Is_Playing(loop), "a paused group is silent and keeps its place");
+	rig.Pool.Resume_Group(AUDIO_GROUP_SFX, 0);
+	rig.Tick(50);
+	Check(rig.Last_Sample() != 0.0f, "a resumed group is heard again");
+}
+
+
 void Test_Shutdown_Releases(void)
 {
 	ProviderClass provider;
@@ -1228,6 +1273,8 @@ int main(void)
 	Test_Stress_With_Music();
 	Test_Unchanged_Retargets();
 	Test_Lost_Changes();
+	Test_Drop_Requests();
+	Test_Pause_Group();
 	Test_Shutdown_Releases();
 	Test_Observer();
 

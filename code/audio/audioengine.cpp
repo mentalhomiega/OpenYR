@@ -1055,12 +1055,21 @@ void AudioEngineClass::Apply_Budgets(void)
 
 void AudioEngineClass::Focus_Loss(void)
 {
+	if (!FocusLost) {
+		FocusLost = true;
+		FocusRequestMark = Pool.Request_Mark();
+	}
 	Mixer.Set_Pause_All(true);
 }
 
 
 void AudioEngineClass::Focus_Restore(void)
 {
+	// What a game that ran on asked for meanwhile is over, and would all be heard at once.
+	if (FocusLost) {
+		FocusLost = false;
+		Pool.Drop_One_Shots_Since(FocusRequestMark);
+	}
 	Mixer.Set_Pause_All(false);
 }
 
