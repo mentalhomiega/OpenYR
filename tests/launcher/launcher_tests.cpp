@@ -401,6 +401,14 @@ void Test_Patch_Choice(void)
 
 
 // A download stops at the limit, and at the length the server declared.
+void Test_Save_Revision(void)
+{
+	Check(launcher::File_List_Save_Revision("\xEF\xBB\xBF{\"format\":1,\"saves\":189,\"files\":[]}") == 189, "a file list gives its save revision");
+	Check(launcher::File_List_Save_Revision("{\"format\":1,\"files\":[]}") == 0, "an older file list gives none");
+	Check(launcher::File_List_Save_Revision("{\"saves\":\"189\"}") == 0 && launcher::File_List_Save_Revision("<html>") == 0, "a list that does not parse gives none");
+}
+
+
 void Test_Download_Size(void)
 {
 	std::uint64_t const limit = launcher::DownloadLimit;
@@ -814,6 +822,7 @@ int main()
 	Test_Asset_Sources();
 	Test_Patch_Choice();
 	Test_Download_Size();
+	Test_Save_Revision();
 	Test_Sources_And_Config();
 	Test_Game_Offer();
 	Test_Quoting();

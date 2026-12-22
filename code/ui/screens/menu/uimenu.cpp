@@ -157,11 +157,12 @@ class UIMenuViewClass : public UIRmlViewClass
 		virtual void Sync(void) override
 		{
 			UpdateOfferType const offer = Update_Offer();
-			if (Document() == nullptr || offer.Visible == OfferShown && offer.Error == ErrorShown && offer.InstalledExperimental == ExperimentalShown) {
+			if (Document() == nullptr || offer.Visible == OfferShown && offer.Error == ErrorShown && offer.Note == NoteShown && offer.InstalledExperimental == ExperimentalShown) {
 				return;
 			}
 			OfferShown = offer.Visible;
 			ErrorShown = offer.Error;
+			NoteShown = offer.Note;
 			ExperimentalShown = offer.InstalledExperimental;
 
 			Document()->SetClass("update-offer", offer.Visible);
@@ -195,6 +196,7 @@ class UIMenuViewClass : public UIRmlViewClass
 		UIMenuPresenterClass & Data;
 		bool OfferShown = false;
 		std::string ErrorShown;
+		std::string NoteShown;
 		bool ExperimentalShown = false;
 };
 

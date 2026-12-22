@@ -97,6 +97,9 @@ bool Choose_Release_Assets(ReleaseType const & release, AssetType & setup, Asset
 std::wstring Files_Asset_Name(std::wstring const & tag);
 std::wstring Patch_Asset_Name(std::wstring const & tag, std::wstring const & installed);
 
+// The saved-game revision a release's file list gives in "saves", or zero when it gives none.
+unsigned File_List_Save_Revision(std::string const & json);
+
 // "3.1 MB", "820 KB" or "12 bytes", for a download the player is asked to accept.
 std::wstring Download_Size_Text(std::uint64_t bytes);
 

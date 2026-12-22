@@ -15,6 +15,7 @@
 #include "cncnet/cncnethttp.h"
 #include "dbgprint.h"
 #include "launcher_core.h"
+#include "savever.h"
 
 #include <atomic>
 #include <cstddef>
@@ -40,6 +41,11 @@ struct FeedJobType
 };
 
 std::shared_ptr<FeedJobType> Pending;
+
+// The offered release's file list, fetched to learn whether this build's saved games load in it.
+std::shared_ptr<FeedJobType> PendingFiles;
+bool SavesChange = false;
+bool InlineFeed = false;
 bool Started = false;
 bool Dismissed = false;
 std::wstring InstalledBuild;
@@ -85,6 +91,20 @@ void Fetch(std::shared_ptr<FeedJobType> job, std::wstring feed)
 }
 
 
+// Fetches source on a worker thread, or takes inline_body as the answer when there is one.
+std::shared_ptr<FeedJobType> Start_Fetch(std::wstring const & source, std::string const * inline_body)
+{
+	std::shared_ptr<FeedJobType> job = std::make_shared<FeedJobType>();
+	if (inline_body != nullptr) {
+		job->Body = *inline_body;
+		job->Done = true;
+	} else {
+		std::thread(Fetch, job, source).detach();
+	}
+	return(job);
+}
+
+
 void Begin(std::wstring const & build, std::wstring const & feed, std::string const * inline_body = nullptr)
 {
 	Started = true;
@@ -92,13 +112,29 @@ void Begin(std::wstring const & build, std::wstring const & feed, std::string co
 	Update = launcher::UpdateType();
 	InstalledBuild = build;
 	Feed = feed;
-	Pending = std::make_shared<FeedJobType>();
-	if (inline_body != nullptr) {
-		Pending->Body = *inline_body;
-		Pending->Done = true;
+	InlineFeed = (inline_body != nullptr);
+	PendingFiles.reset();
+	SavesChange = false;
+	Pending = Start_Fetch(feed, inline_body);
+}
+
+
+// Starts the fetch of the offered release's file list. A web feed may only name an https list.
+void Begin_File_List(void)
+{
+	PendingFiles.reset();
+	SavesChange = false;
+	std::wstring const & url = Update.Files.Url;
+	if (!Update.Offer || url.empty()) {
 		return;
 	}
-	std::thread(Fetch, Pending, feed).detach();
+	// An inline feed may give the list's text in place of its address.
+	if (InlineFeed && url.front() == L'{') {
+		std::string const body = launcher::Wide_To_Utf8(url);
+		PendingFiles = Start_Fetch(url, &body);
+	} else if (launcher::Source_Kind(Feed) != launcher::SourceType::Https || launcher::Source_Kind(url) == launcher::SourceType::Https) {
+		PendingFiles = Start_Fetch(url, nullptr);
+	}
 }
 
 }
@@ -151,6 +187,18 @@ UpdateOfferType Update_Offer(void)
 			InstalledExperimental = Update.InstalledExperimental;
 			std::string const reason = launcher::Wide_To_Utf8(Update.Reason);
 			DebugString("UPDATE %s: %s\n", Update.Offer ? "offered" : "not offered", reason.c_str());
+			Begin_File_List();
+		}
+	}
+
+	if (PendingFiles && PendingFiles->Done) {
+		std::shared_ptr<FeedJobType> const job = std::move(PendingFiles);
+		if (!job->Error.empty()) {
+			DebugString("UPDATE file list failed: %s\n", job->Error.c_str());
+		} else {
+			unsigned const revision = launcher::File_List_Save_Revision(job->Body);
+			SavesChange = revision != 0 && revision != SaveVersionInfo::REVISION;
+			DebugString("UPDATE save revision %u, this build %d\n", revision, SaveVersionInfo::REVISION);
 		}
 	}
 
@@ -164,8 +212,12 @@ UpdateOfferType Update_Offer(void)
 		if (Update.DownloadBytes != 0) {
 			offer.Line += ", " + launcher::Wide_To_Utf8(launcher::Download_Size_Text(Update.DownloadBytes)) + " download";
 		}
+		if (SavesChange) {
+			offer.Note = "Your saved games will not load in this version.";
+		}
 		if (Update.Experimental) {
-			offer.Note = "Experimental build: it passed our basic checks; the full test run is still going. You can stay on your current build.";
+			offer.Note += offer.Note.empty() ? "" : " ";
+			offer.Note += "Experimental build: it passed our basic checks; the full test run is still going. You can stay on your current build.";
 		}
 		offer.Error = FailureText;
 	}

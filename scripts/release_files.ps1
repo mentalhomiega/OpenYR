@@ -19,10 +19,18 @@ function Get-InstallFileList([string]$Folder) {
     return @($list | Sort-Object { $_.path })
 }
 
+# The saved-game revision the sources build, from SaveVersionInfo::REVISION in code\savever.h.
+function Get-SaveRevision {
+    $header = Join-Path $PSScriptRoot '..\code\savever.h'
+    $match = [regex]::Match((Get-Content -Raw -LiteralPath $header), 'static constexpr int REVISION = (\d+);')
+    if (-not $match.Success) { throw "No save revision in $header" }
+    return [int]$match.Groups[1].Value
+}
+
 # Writes OpenYR-<version>-files.json for a package folder and returns its file list.
 function Write-InstallFileList([string]$Folder, [string]$Build, [string]$Commit, [string]$Path) {
     $files = Get-InstallFileList $Folder
-    [ordered]@{ format = 1; build = $Build; commit = $Commit; files = $files } | ConvertTo-Json -Depth 4 |
+    [ordered]@{ format = 1; build = $Build; commit = $Commit; saves = (Get-SaveRevision); files = $files } | ConvertTo-Json -Depth 4 |
         Set-Content -Encoding utf8 $Path
     return $files
 }

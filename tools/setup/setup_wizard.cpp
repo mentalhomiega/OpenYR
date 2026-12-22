@@ -738,8 +738,8 @@ void WizardType::Refresh_Page_Text(void)
 				L"OpenYR does not include the game. You need your own copy of Yuri's Revenge. "
 				L"This setup does not change that copy: OpenYR reads the game's files from it.\r\n\r\n"
 				L"OpenYR is installed into its own folder. The setup needs no administrator rights and writes "
-				L"nothing into your Yuri's Revenge folder. Your settings and saves stay in OpenYR's folder, so an "
-				L"update keeps them.");
+				L"nothing into your Yuri's Revenge folder. Your settings and saves stay in OpenYR's folder, and an "
+				L"update keeps them. Some updates cannot load older saved games.");
 			break;
 
 		case PageType::Find:
@@ -839,7 +839,7 @@ void WizardType::Refresh_Location_Status(void)
 	std::wstring const build = Options.Files.empty() ? std::wstring() : Package_Build(Options.Files).Build;
 	std::wstring text;
 	if (here.Present) {
-		text = L"OpenYR build " + (here.Build.empty() ? std::wstring(L"unknown") : here.Build) + L" is installed here. It will be updated to build " + (build.empty() ? std::wstring(L"unknown") : build) + L". Your settings and saves in " + folder + L"\\user are kept.";
+		text = L"OpenYR build " + (here.Build.empty() ? std::wstring(L"unknown") : here.Build) + L" is installed here. It will be updated to build " + (build.empty() ? std::wstring(L"unknown") : build) + L". Your settings and saves in " + folder + L"\\user are kept. Some updates cannot load older saved games.";
 	} else {
 		text = L"A new install. Settings and saves will be kept in " + folder + L"\\user.";
 	}

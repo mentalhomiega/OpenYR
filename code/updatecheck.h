@@ -26,6 +26,8 @@ struct UpdateOfferType
 
 	// Set for a pre-release. Title then reads "Beta 35 (experimental) is available" and Note says what that means.
 	bool Experimental = false;
+
+	// Also says so when the release's file list gives another saved-game revision than this build's.
 	std::string Note;
 
 	// Whether the release feed lists the running build as a pre-release; the menus mark the version.

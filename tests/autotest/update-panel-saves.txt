@@ -1,0 +1,16 @@
+; The update panel when the offered release saves games differently. The inline file list gives save revision 9999, so the panel
+; says saved games will not load; then an experimental release with the same list, whose note holds both sentences; then a list
+; without "saves", which adds no note. The log says which revision each list gave.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent126 -Script src-agent126/tests/autotest/update-panel-saves.txt -Menus -MenuStyle Modern -Width 800 -Height 600 -Seconds 40 -Filter 'UPDATE|Exception'
+ui waitfor backdrop
+ui wait 1500
+ui updatecheck beta33 {"tag_name":"beta34","draft":false,"prerelease":false,"assets":[{"name":"OpenYR-beta34-Setup.exe","size":3250000,"browser_download_url":"C:/test/a.exe"},{"name":"OpenYR-beta34-Setup.exe.sha256","browser_download_url":"C:/test/a.sha"},{"name":"OpenYR-beta34-files.json","browser_download_url":"{\"format\":1,\"saves\":9999}"}]}
+ui wait 1000
+ui shot update-saves-main
+ui updatecheck beta33 {"tag_name":"beta34","draft":false,"prerelease":true,"assets":[{"name":"OpenYR-beta34-Setup.exe","size":3250000,"browser_download_url":"C:/test/a.exe"},{"name":"OpenYR-beta34-Setup.exe.sha256","browser_download_url":"C:/test/a.sha"},{"name":"OpenYR-beta34-files.json","browser_download_url":"{\"format\":1,\"saves\":9999}"}]}
+ui wait 1000
+ui shot update-saves-experimental
+ui updatecheck beta33 {"tag_name":"beta34","draft":false,"prerelease":false,"assets":[{"name":"OpenYR-beta34-Setup.exe","size":3250000,"browser_download_url":"C:/test/a.exe"},{"name":"OpenYR-beta34-Setup.exe.sha256","browser_download_url":"C:/test/a.sha"},{"name":"OpenYR-beta34-files.json","browser_download_url":"{\"format\":1}"}]}
+ui wait 1000
+ui shot update-saves-none
+ui quit

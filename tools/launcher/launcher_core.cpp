@@ -580,6 +580,21 @@ std::wstring Patch_Asset_Name(std::wstring const & tag, std::wstring const & ins
 }
 
 
+unsigned File_List_Save_Revision(std::string const & json)
+{
+	JsonValueType root;
+	std::string error;
+	if (!Json_Parse(json, root, error) || root.Kind != JsonValueType::KindType::Object) {
+		return 0;
+	}
+	JsonValueType const * saves = root.Find("saves");
+	if (saves == nullptr || saves->Kind != JsonValueType::KindType::Number || saves->Number < 1 || saves->Number > 1000000) {
+		return 0;
+	}
+	return static_cast<unsigned>(saves->Number);
+}
+
+
 std::wstring Download_Size_Text(std::uint64_t bytes)
 {
 	wchar_t text[32] = {};

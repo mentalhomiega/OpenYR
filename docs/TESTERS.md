@@ -45,10 +45,11 @@ start, press Game files in that message to open it.
 
 The game offers a newer beta in a panel at the top right of the title menu. Press Update to install
 it, or Later to hide the panel until you next start the game. An update keeps your settings and
-saves. Some updates are marked "(experimental)" because they are still going through our full test
-run; press Later to stay on your build. To stop these offers, add `OfferExperimental=no` under
-`[Update]` in `OPENTS.INI` in the OpenYR folder. `Check=no` in the same section turns update checks
-off.
+saved game files. Some updates cannot load games saved by an older version; the panel then says
+"Your saved games will not load in this version". Some updates are marked "(experimental)" because
+they are still going through our full test run; press Later to stay on your build. To stop these
+offers, add `OfferExperimental=no` under `[Update]` in `OPENTS.INI` in the OpenYR folder.
+`Check=no` in the same section turns update checks off.
 
 To remove OpenYR, use Apps & Features. The uninstaller keeps your settings and saves unless you
 tick the box to delete them.
