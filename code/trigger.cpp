@@ -334,7 +334,24 @@ HouseClass * TriggerClass::Triggering_House(void) const
 /// <returns>bool; Did any of the actions actually do something?</returns>
 bool TriggerClass::Spring(ObjectClass * object, Cell cell)
 {
+	// Forced triggers run inside the one that forces them. A map whose triggers force each other in a circle would never end.
+	constexpr int MAX_NESTING = 50;
+	constexpr int MAX_FORCED = 1000;
+	static int nesting = 0;
+	static int forced = 0;
+
 	if (!IsEnabled || Is_Marked_To_Delete()) {
+		return(false);
+	}
+
+	if (nesting == 0) {
+		forced = 0;
+	}
+	if (nesting >= MAX_NESTING || forced >= MAX_FORCED) {
+		if (forced <= MAX_FORCED) {
+			DebugString("Trigger %s '%s' is forced by triggers it forces itself; it is not run again\n", (char const *)Class->IniName, (char const *)Class->GivenName);
+			forced = MAX_FORCED + 1;
+		}
 		return(false);
 	}
 
@@ -344,6 +361,8 @@ bool TriggerClass::Spring(ObjectClass * object, Cell cell)
 	}
 
 	bool done = false;
+	nesting++;
+	forced++;
 	TActionClass * taction = Class->FirstAction;
 	while (taction != NULL) {
 		if (taction->operator()(Class->House, object, this, cell)) {
@@ -351,6 +370,7 @@ bool TriggerClass::Spring(ObjectClass * object, Cell cell)
 		}
 		taction = taction->Next;
 	}
+	nesting--;
 
 	return(done);
 }
