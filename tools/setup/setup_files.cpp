@@ -498,6 +498,10 @@ std::wstring From_Utf8_Line(std::string const & text)
 }
 
 
+// The kind of the journal line that says the install is complete. It has no path, so a setup that does not know it passes over it.
+constexpr char CommitMark = 'C';
+
+
 // Appends a line and flushes it to disk, so that a kill right after cannot lose it.
 void Append_Journal_Line(std::wstring const & file, std::string const & line)
 {
@@ -553,6 +557,7 @@ bool JournalType::Recover(std::wstring const & file)
 	}
 
 	JournalType journal;
+	bool committed = false;
 	std::string::size_type start = 0;
 	while (start < bytes.size()) {
 		std::string::size_type end = bytes.find('\n', start);
@@ -569,6 +574,7 @@ bool JournalType::Recover(std::wstring const & file)
 		if (second == std::string::npos) {
 			continue;
 		}
+		committed = committed || line[0] == CommitMark;
 		StepType step;
 		step.Path = From_Utf8_Line(line.substr(first + 1, second - first - 1));
 		step.Backup = From_Utf8_Line(line.substr(second + 1));
@@ -576,6 +582,14 @@ bool JournalType::Recover(std::wstring const & file)
 		if (!step.Path.empty()) {
 			journal.Steps.push_back(step);
 		}
+	}
+
+	if (committed) {
+		Log_Line(L"An earlier install was complete but stopped before it had cleaned up; removing its backups.");
+		journal.Commit();
+		FileFailureType ignored;
+		Delete_File(file, 1000, ignored);
+		return(false);
 	}
 
 	Log_Line(L"An earlier install was stopped before it finished; undoing its " + std::to_wstring(journal.Steps.size()) + L" step(s).");
@@ -649,6 +663,10 @@ void JournalType::Rollback(void)
 void JournalType::Commit(void)
 {
 	FileFailureType ignored;
+	// Written before the first backup goes: without them a rollback would leave a mix of old and new files.
+	if (!File.empty()) {
+		Append_Journal_Line(File, std::string(1, CommitMark) + "\t\t\r\n");
+	}
 	for (StepType const & step : Steps) {
 		if (!step.Backup.empty()) {
 			Delete_File(step.Backup, 1000, ignored);

@@ -104,7 +104,8 @@ class JournalType
 		// Rollback and Commit delete the file.
 		void Persist(std::wstring const & file);
 
-		// Rolls back the steps a killed run left in the file, then deletes it. True when there was a journal to undo.
+		// Rolls back the steps a killed run left in the file, then deletes it. A run that was killed after Commit had begun is
+		// complete, so only its backups go. True when steps were undone.
 		static bool Recover(std::wstring const & file);
 
 		void Rollback(void);

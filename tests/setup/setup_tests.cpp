@@ -1038,6 +1038,24 @@ void Test_File_Layer(void)
 	Check(setup::JournalType::Recover(journal_file) && Read_Text(base + L"\\k\\keep.txt") == "before" && !Exists(base + L"\\k\\fresh.txt") && !Exists(journal_file), "the next run puts the old file back, removes the new one and drops the journal");
 	Check(!setup::JournalType::Recover(journal_file), "with no journal there is nothing to undo");
 
+	// A run that is killed while Commit removes the backups has installed everything, so the next run keeps the new files.
+	{
+		setup::JournalType killed;
+		killed.Persist(journal_file);
+		killed.Back_Up_File(base + L"\\k\\keep.txt", failure);
+		setup::Write_File_Replacing(base + L"\\k\\keep.txt", "after", 5, write_error);
+		killed.Back_Up_File(base + L"\\k\\fresh.txt", failure);
+		setup::Write_File_Replacing(base + L"\\k\\fresh.txt", "f", 1, write_error);
+		// The backup and the journal are held, so Commit leaves both, as a kill between its start and its end does.
+		HANDLE const held_backup = CreateFileW((base + L"\\k\\keep.txt.openyr-old").c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+		HANDLE const held_journal = CreateFileW(journal_file.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+		killed.Commit();
+		CloseHandle(held_backup);
+		CloseHandle(held_journal);
+	}
+	Check(Exists(journal_file) && Exists(base + L"\\k\\keep.txt.openyr-old"), "a killed commit leaves its journal and a backup");
+	Check(!setup::JournalType::Recover(journal_file) && Read_Text(base + L"\\k\\keep.txt") == "after" && Exists(base + L"\\k\\fresh.txt") && !Exists(base + L"\\k\\keep.txt.openyr-old") && !Exists(journal_file), "the next run keeps the new files and drops the backup and the journal");
+
 	// The log is held while its folder does not exist, then written there.
 	std::wstring const logged = base + L"\\logged";
 	Check(setup::Log_Open(logged, L"test").empty(), "a log for a missing folder is held");
