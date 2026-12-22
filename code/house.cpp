@@ -11403,6 +11403,9 @@ void HouseClass::AI_Takeover(void)
 
 	Assign_Handicap((DiffType)(2 - Difficulty));
 
+	// A house without a construction yard still sends out teams.
+	IsAITriggersOn = true;
+
 	/*
 	 * Find the construction yard to center the rebuilt base around.
 	 */
@@ -11423,7 +11426,6 @@ void HouseClass::AI_Takeover(void)
 	BaseSpawnCell = center;
 	Begin_Construction(center);
 	IsStarted = true;
-	IsAITriggersOn = true;
 	IsBaseBuilding = true;
 
 	/*

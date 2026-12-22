@@ -9512,6 +9512,13 @@ static void Buildtrace_Step(StepType const & step)
 }
 
 
+// takeover: hands the player's house to the computer, as the event for a player who left a network match does.
+static void Takeover_Step(StepType const &)
+{
+	OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::REMOVEPLAYER, PlayerPtr->HeapID));
+}
+
+
 // basenodecell <TypeID> x y: gives each unbuilt node of that structure in the first computer house's base plan the cell, as
 // the plan of a structure that was built there and lost has.
 static void Basenodecell_Step(StepType const & step)
@@ -12351,6 +12358,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"detaillog", Detaillog_Step},
 		{"buildtrace", Buildtrace_Step},
 		{"basenodecell", Basenodecell_Step},
+		{"takeover", Takeover_Step},
 		{"teams", Teams_Step},
 		{"banims", Banims_Step},
 		{"banimstate", Banimstate_Step},

@@ -34,7 +34,7 @@ The [launch file](/formats/spawn-ini/#a-game-against-other-machines) sets how lo
 `AutoSurrender` in the [launch file](/formats/spawn-ini/#the-options-every-house-plays-under) decides what happens to the base of a player who leaves:
 
 - Omitted, or written as `Yes`, it destroys the player's buildings and units where they stand, after the short [`SavourDelay`](/keys/savourdelay/) countdown.
-- Written as `No`, it hands the base to the computer, which keeps playing it.
+- Written as `No`, it hands the base to the computer, which keeps playing it. The computer raises attack teams from what the player had, with or without a construction yard.
 
 Every machine's launch file must give `AutoSurrender` the same value. A match set up from the game's own menu always hands the base to the computer.
 

@@ -1,0 +1,17 @@
+; The computer takes over the base of a player without a construction yard, and that house raises teams. The player deploys no MCV and has
+; a power plant, a barracks, a war factory and money.
+; Expected: the teams steps list at least one team of the player's country (Americans). Before the fix there was none.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/takeover-no-yard.txt -Map XMP29U2.MAP -AICountries 5 -Settings "[Settings]`nAutoSurrender=No" -Uncapped -Seconds 200 -Filter "AUTOTEST +(census|teams?|economy|builds)|REMOVEPLAYER|Exception"
+30 command CenterBase
+40 own GAPOWR 56 40
+41 own GAPOWR 56 44
+42 own GAPILE 60 40
+43 own GAWEAP 60 46
+44 kill AMCV 1
+50 credits 20000
+60 takeover
+1500 teams
+3000 teams
+4500 teams
+4501 census
+4510 quit
