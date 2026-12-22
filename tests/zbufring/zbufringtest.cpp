@@ -270,6 +270,16 @@ void Run(char const * name, unsigned short reset)
 
 	std::snprintf(what, sizeof(what), "%s: a wholesale pan returns the bias to the middle", name);
 	Check((unsigned)wholesale.Get_Scroll() == 0x8000u, what);
+
+	/*
+	 * A view that jumps home and scrolls back clears the buffer and pans the same way each time. The
+	 * bias must not add up, since a depth is stored in 16 bits.
+	 */
+	BufferT jumped(Rect(0, 0, BUFFER_W, BUFFER_H));
+	jumped.Pan(0, -5, reset);
+	jumped.Fill(reset);
+	std::snprintf(what, sizeof(what), "%s: a clear returns the bias to the middle", name);
+	Check((unsigned)jumped.Get_Scroll() == 0x8000u, what);
 }
 
 

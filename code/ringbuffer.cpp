@@ -101,7 +101,6 @@ void RingBuffer16::Pan(int x, int y, unsigned short value)
 {
 	if (abs(x) > Bounds.Width || abs(y) > Bounds.Height) {
 		Fill(value);
-		ScrollOffset = RING_BUFFER_SCROLL_MIDDLE;
 		return;
 	}
 	Move_Area(Bounds, Point2D(-x, -y), value);
@@ -139,7 +138,6 @@ bool RingBuffer16::Reframe(Rect const & bounds, Point2D const & offset, bool kee
 	}
 	Bounds = bounds;
 	SurfaceOffset = 0;
-	ScrollOffset = RING_BUFFER_SCROLL_MIDDLE;
 	Fill(ClearValue);
 	return(true);
 }
@@ -148,6 +146,8 @@ bool RingBuffer16::Reframe(Rect const & bounds, Point2D const & offset, bool kee
 bool RingBuffer16::Fill(unsigned short value)
 {
 	Written.Note_All();
+	// No stored entry is left to agree with, so the bias starts again and long scrolls cannot add up past its range.
+	ScrollOffset = RING_BUFFER_SCROLL_MIDDLE;
 	return(SurfacePtr->Fill_Rect(Rect(0, 0, BufferWidth, BufferHeight), value));
 }
 
