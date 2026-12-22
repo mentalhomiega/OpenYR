@@ -163,6 +163,12 @@ package, `OpenYR.exe` and `OpenYR-Setup.exe` from each file's header and stop wi
 not 64-bit, such as a file left from a 32-bit build. Build the `OpenTS`, `Language`, `OpenYRSetup` and
 `OpenYRLauncher` targets in the same build directory. The package needs 64-bit Windows.
 
+`scripts/package_linux.py <zip> [output folder]` makes `OpenYR-<version>-linux.tar.gz` and its `.sha256` from the finished
+zip, for the players of [LINUX.md](LINUX.md). The programs are the zip's, unchanged. It leaves out the batch files, the
+zip's `README.txt` and the `user` folder, and adds `scripts/linux/openyr.sh` and `docs/LINUX.md`. Two tests need no game files:
+`python scripts/test_package_linux.py`, and on Linux `sh scripts/linux/test_openyr.sh`, which runs `openyr.sh` against
+made-up Steam folders and stand-ins for Proton, `umu-run` and Wine.
+
 ## Whole-program and profile-guided builds
 
 Two CMake options change how the Release game is optimised. Both are off by default, and a build without them

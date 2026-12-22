@@ -18,7 +18,8 @@ differently from the original game.
 
 ## Install
 
-You need 64-bit Windows and an installed copy of Yuri's Revenge.
+You need 64-bit Windows and an installed copy of Yuri's Revenge. For Linux and the Steam Deck there is an
+experimental package; see [OpenYR on Linux](https://github.com/mentalhomiega/OpenYR/blob/modern/docs/LINUX.md).
 
 1. Download `OpenYR-beta<N>-Setup.exe` from our
    [releases page](https://github.com/mentalhomiega/OpenYR/releases). Take it only from there.

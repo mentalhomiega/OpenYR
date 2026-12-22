@@ -5,6 +5,7 @@ Player and modder documentation is under [manual/](../manual/README.md). This fo
 ## Players and testers
 
 - [Play-test notes](TESTERS.md): installing a play-test build, the settings and cheats testers use, what to try, known issues and how to report a problem.
+- [OpenYR on Linux](LINUX.md): the experimental Linux package, which runs the Windows game through Proton or Wine, and what has been tried.
 - [Build history](BUILD_HISTORY.md): what changed in each build before the current one.
 - [The launcher and beta updates](LAUNCHER.md): `OpenYR.exe`, the update check, the `OPENTS.INI` keys and switches it reads, and the release assets.
 - [The game files window and the setup](INSTALLER.md): the window that shows which game files OpenYR needs and copies missing ones, and installing mods.
