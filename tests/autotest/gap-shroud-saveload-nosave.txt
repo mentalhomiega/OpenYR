@@ -1,0 +1,17 @@
+; gap-shroud-saveload.txt without the save and the load, for comparison. See that script.
+; Expected: every shroudhash and gapcells line is the same in both logs.
+; Run: scripts/run_autotest.ps1 -Build agent126 -Script src-agent126/tests/autotest/gap-shroud-saveload-nosave.txt -Mods src-agent126/tests/autotest/gap-shroud -Campaign -Map GAPSHROUD.MAP -Width 1280 -Height 720 -Seconds 90 -Uncapped -Filter "AUTOTEST +(gapcells|shroudhash|cell [0-9]|poweronline|wait|windowcompare)|Exception"
+ui briefing
+20 reveal
+30 houseunit GAGAP@Americans 60 60
+200 move HTNK 60 68
+201 waitcell HTNK 60 68 0 900
+230 gapcells 60 67 2
+230 shroudhash
+400 gapcells 60 67 2
+400 shroudhash
+410 move HTNK 60 86
+411 waitcell HTNK 60 83 1 900
+540 gapcells 60 67 2
+540 shroudhash
+550 quit

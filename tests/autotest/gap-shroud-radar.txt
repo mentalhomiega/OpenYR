@@ -1,0 +1,18 @@
+; The radar of a gap generator's owner and allies shows the covered ground at half brightness (gamemd 0x5864A0). An ally's generator stands at 60,60
+; and an enemy's at 40,60. The player has a radar, and the windowshot shows it. The shroud of the enemy's gap shows black there.
+; Expected: "dimmed" counts cells at 60,60 and is 0 at 40,60, where "gap" counts them; both are 0 once the generators have lost their power.
+; Run: scripts/run_autotest.ps1 -Build agent126 -Script src-agent126/tests/autotest/gap-shroud-radar.txt -Mods src-agent126/tests/autotest/gap-shroud -Campaign -Map GAPSHROUD.MAP -Width 1280 -Height 720 -Seconds 90 -Uncapped -Filter "AUTOTEST +(gapcells|shroudhash|cell [0-9]|poweronline|wait|windowcompare)|Exception"
+ui briefing
+5 reveal
+20 own NAPOWR 72 84
+21 own NAPOWR 76 84
+22 own NARADR 68 84
+30 houseunit GAGAP@Germans 66 66
+31 houseunit GAGAP@Americans 40 60
+300 gapcells 66 66 12
+300 gapcells 40 60 12
+302 windowshot gap-radar
+310 kill GAPOWR
+330 gapcells 66 66 12
+330 gapcells 40 60 12
+340 quit
