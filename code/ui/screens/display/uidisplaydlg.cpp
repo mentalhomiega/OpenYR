@@ -548,13 +548,7 @@ void UI_Display_State(UIDisplayState & state)
 	if (!Options.MenuTheme.empty() && UI_Theme_Tint_Find(Options.MenuTheme) >= 0) {
 		state.MenuTheme = UI_Theme_Tint_Find(Options.MenuTheme) + 1;
 	}
-	state.Renderer = Fill_Choices(state.Renderers, {
-		{BACKEND_RENDERER_AUTO, "Auto"},
-		{BACKEND_RENDERER_D3D11, "Direct3D 11"},
-		{BACKEND_RENDERER_D3D12, "Direct3D 12"},
-		{BACKEND_RENDERER_VULKAN, "Vulkan (experimental)"},
-		{BACKEND_RENDERER_OPENGL, "OpenGL"}
-	}, Options.Renderer, "%d");
+	state.Renderer = UI_Display_Fill_Renderers(state.Renderers, Options.Renderer, Options.DebugMode);
 
 	// HDR output is a choice of mode; the brightness sliders show the levels in use, whether set or automatic.
 	state.HDROutput = Fill_Choices(state.HDROutputs, {

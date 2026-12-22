@@ -241,6 +241,10 @@ class UIConfirmModePresenterClass : public UIPresenterClass
 };
 
 
+// The Graphics API choices; returns the index of current. Vulkan is listed only in Debug mode or when it is
+// already the saved choice, because it has frozen a PC.
+int UI_Display_Fill_Renderers(std::vector<UIChoice> & list, int current, bool debugmode);
+
 std::unique_ptr<UIViewClass> UI_Display_View(UIDisplayPresenterClass & presenter);
 // The view of one tab of the display settings. The tabs share the presenter; each keeps its own document.
 std::unique_ptr<UIViewClass> UI_Display_View(UIDisplayPresenterClass & presenter, UISettingsTab page);

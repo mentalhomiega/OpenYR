@@ -22,6 +22,7 @@
 #include "ui/screens/classicopt/uiclassicopt.h"
 #include "ui/screens/credits/uicredits.h"
 #include "optionsettings.h"
+#include "bgfxbackend.h"
 #include "ui/screens/display/uidisplay.h"
 #include "ui/screens/gamectrl/uigamectrl.h"
 #include "ui/screens/gameopt/uigameopt.h"
@@ -1027,6 +1028,22 @@ UIDisplayState Display_Fixture(void)
 
 void Test_Display_Presenter(void)
 {
+	{
+		auto offers = [](int current, bool debugmode) {
+			std::vector<UIChoice> list;
+			int const index = UI_Display_Fill_Renderers(list, current, debugmode);
+			bool vulkan = false;
+			for (UIChoice const & choice : list) {
+				vulkan = vulkan || choice.Value == BACKEND_RENDERER_VULKAN;
+			}
+			Check(index >= 0 && list[index].Value == current, "the graphics list shows the saved interface");
+			return(vulkan);
+		};
+		Check(!offers(BACKEND_RENDERER_AUTO, false), "Vulkan is not offered to a player");
+		Check(offers(BACKEND_RENDERER_AUTO, true), "Debug mode offers Vulkan");
+		Check(offers(BACKEND_RENDERER_VULKAN, false), "a saved Vulkan choice stays listed");
+	}
+
 	{
 		RecordingDisplayServiceClass service;
 		UIDisplayPresenterClass presenter(service, Display_Fixture());

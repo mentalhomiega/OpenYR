@@ -9,6 +9,7 @@
 
 #include "ui/screens/display/uidisplay.h"
 
+#include "bgfxbackend.h"
 #include "hdrcolour.h"
 #include "optionsettings.h"
 #include "ui/rml/rmlsettingpreview.h"
@@ -793,6 +794,26 @@ class UIConfirmModeViewClass : public UIRmlViewClass
 		UIConfirmModePresenterClass & Data;
 };
 
+}
+
+
+int UI_Display_Fill_Renderers(std::vector<UIChoice> & list, int current, bool debugmode)
+{
+	if (debugmode || current == BACKEND_RENDERER_VULKAN) {
+		return(Fill_Choices(list, {
+			{BACKEND_RENDERER_AUTO, "Auto"},
+			{BACKEND_RENDERER_D3D11, "Direct3D 11"},
+			{BACKEND_RENDERER_D3D12, "Direct3D 12"},
+			{BACKEND_RENDERER_VULKAN, "Vulkan (experimental)"},
+			{BACKEND_RENDERER_OPENGL, "OpenGL"}
+		}, current, "%d"));
+	}
+	return(Fill_Choices(list, {
+		{BACKEND_RENDERER_AUTO, "Auto"},
+		{BACKEND_RENDERER_D3D11, "Direct3D 11"},
+		{BACKEND_RENDERER_D3D12, "Direct3D 12"},
+		{BACKEND_RENDERER_OPENGL, "OpenGL"}
+	}, current, "%d"));
 }
 
 
