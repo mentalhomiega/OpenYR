@@ -11285,8 +11285,24 @@ void BuildingClass::Garrison_AI(void)
 			}
 		}
 		Set_Garrison_House(civilians);
+		Release_Allied_Teams();
 	} else if (Occupants.Count() > 0 && House == civilians) {
 		Set_Garrison_House(Occupants[0]->House);
+	}
+}
+
+
+/// <summary>
+/// Takes this structure off the teams that now count it as an ally. Their members have dropped it already and a team waits
+/// on its target, so it would stand still for good. gamemd expires every pointer to the structure here (0x458200).
+/// </summary>
+void BuildingClass::Release_Allied_Teams(void) const
+{
+	for (int index = 0; index < Teams.Count(); index++) {
+		TeamClass * team = Teams[index];
+		if (team->House != NULL && team->House->Is_Ally(this)) {
+			team->Detach(this, false);
+		}
 	}
 }
 

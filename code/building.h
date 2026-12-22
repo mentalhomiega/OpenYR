@@ -758,6 +758,7 @@ class BuildingClass : public TechnoClass
 		void Bunker_Down(void);
 		void Bunker_Walls_Down_Anims(void);
 		void Garrison_AI(void);
+		void Release_Allied_Teams(void) const;
 		void Set_Garrison_House(HouseClass * newowner);
 		void Refresh_Garrison_Anims(void);
 		void Power_Anims_Off(void);

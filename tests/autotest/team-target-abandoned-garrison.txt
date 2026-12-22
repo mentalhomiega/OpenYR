@@ -1,0 +1,21 @@
+; A team lets go of a target that turns into an ally. On the Soviet 5 map the Yuri house is allied to the civilians. The player's
+; soldier holds a civilian house on waypoint 40 (106,48), and a Yuri team of two tanks is told to attack it. The soldier leaves, the
+; house falls back to the civilians, and the team goes on to its next script line, a guard line.
+; Expected: soon after frame 460 TEAMTRACE shows script line 1/2 (action 5 arg 50). Before the fix the script stayed on line 0/2 and
+; the tanks stood on Guard with no target for the rest of the game.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/team-target-abandoned-garrison.txt -Map SOV05UMD.MAP -Campaign -Seconds 180 -Uncapped -Filter "TEAMTRACE.*TSTGART|AUTOTEST   (where MTNK of Yuri|garrison)|Exception"
+1 teamtrace 1
+300 own CASANF01 106 48
+301 own E1 103 48
+310 occupy E1 106 48
+330 houseunit MTNK@YuriCountry 103 43
+331 houseunit MTNK@YuriCountry 105 43
+340 teamini team-target-abandoned-garrison.ini
+350 team TSTGART
+440 where MTNK
+450 garrisons
+460 unload 106 48
+480 garrisons
+520 where MTNK
+900 teams
+901 quit
