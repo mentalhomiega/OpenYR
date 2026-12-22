@@ -8178,6 +8178,13 @@ void BuildingClass::Detach(AbstractClass const * target, bool all)
 			Occupants.Delete(Occupants[index]);
 			Referrer_Removed(this, target);
 			lost_occupant = true;
+			// The turn to fire stays with the same soldier. One past the end would leave the garrison without a weapon.
+			if (index < FiringOccupantIndex) {
+				FiringOccupantIndex--;
+			}
+			if (FiringOccupantIndex >= Occupants.Count()) {
+				FiringOccupantIndex = 0;
+			}
 		}
 	}
 	if (lost_occupant && !ObjectTeardown::Is_Active()) {

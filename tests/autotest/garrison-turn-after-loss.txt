@@ -1,0 +1,20 @@
+; A garrison whose turn to fire stands on its last soldier keeps firing when that soldier is removed. A Battle Bunker (NABNKR) at 58,44
+; holds a GI (E1) and a Conscript (E2) in that order. After the GI's first shot, at frame 142, the turn is 1, the Conscript, who is then deleted.
+; Expected: "occupants 2/... firing 1" at the last garrisons step before the deleteinside step, "occupants 1/... firing 0" after it, and the enemy
+; tank loses more strength from frame 200 to 300. Before the fix the line said "occupants 1/... firing 1" and no further shot came.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/garrison-turn-after-loss.txt -Map XMP08T2.MAP -Uncapped -Seconds 60 -Filter "AUTOTEST   (garrison|where|deleteinside|unit)|DAMAGETRACE|Exception"
+30 reveal
+40 own NABNKR 58 44
+50 own E1 52 40
+51 own E2 52 41
+60 occupy E1 58 44
+61 occupy E2 58 44
+79 damagetrace HTNK
+80 spawn HTNK 63 44
+120 garrisons
+149 garrisons
+150 deleteinside E2
+151 garrisons
+200 where HTNK
+300 where HTNK
+310 quit
