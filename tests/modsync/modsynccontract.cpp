@@ -398,6 +398,9 @@ int main(void)
 		Check(!roster.Has(1), "a seat that sent nothing is unknown");
 		roster.Note(1, there);
 		Check(roster.Has(1) && roster.Get(1).Build == 8, "a noted report is kept");
+		roster.Note(8, there);
+		roster.Note(15, there);
+		Check(roster.Has(8) && roster.Has(15), "the ninth to the sixteenth player are judged like the first eight");
 		roster.Note(PeerCheck::Roster::SEATS, there);
 		Check(!roster.Has(PeerCheck::Roster::SEATS), "a seat past the limit is ignored");
 		roster.Clear();

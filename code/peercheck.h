@@ -12,6 +12,8 @@
 #include "buildidentity.h"
 #include "modsync.h"
 
+#include "playerlimits.h"
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -151,7 +153,7 @@ namespace PeerCheck
 	class Roster
 	{
 		public:
-			static constexpr std::size_t SEATS = 8;
+			static constexpr std::size_t SEATS = MAX_NETWORK_PLAYERS;
 
 			void Clear(void);
 			void Note(std::size_t seat, Facts const & facts);
