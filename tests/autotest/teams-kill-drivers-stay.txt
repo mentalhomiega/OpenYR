@@ -1,0 +1,27 @@
+; A vehicle whose driver is killed leaves its team and any mind control. A computer team of a Grizzly (MTNK) and a GI (E1) runs Kill
+; drivers (script line 66) and then moves to waypoint 1. Later the player's Yuri Clone (YURI) controls a Rhino (HTNK) whose driver a
+; KillDriver hit takes, and the clone is destroyed. The mod is tests/autotest/ares-small-e-keys.
+; Expected: MTNK belongs to Special and stands on the same cell at 400 and 700 while the E1 moves; HTNK belongs to Special at 820 and
+; still at 900. Before the fix the MTNK followed the team, and the HTNK went back to the computer when the clone died.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/teams-kill-drivers-stay.txt -Map XMP29U2.MAP -AICountries 1 -Mods src-agent143/tests/autotest/ares-small-e-keys -Uncapped -Seconds 90 -Filter "AUTOTEST   (where|reaction|teams?|hit)|killed the driver|mind control|Exception"
+30 command CenterBase
+35 reveal
+40 select AMCV
+45 command DeployObject
+300 spawn MTNK 52 92
+301 spawn E1 54 92
+302 own YURI 80 30
+303 enemy HTNK 84 30
+310 teamini teams-kill-drivers-stay.ini
+320 team TSTKDST
+330 strike YURI 84 30
+400 where MTNK
+401 where E1
+700 where MTNK
+701 where E1
+790 reaction HTNK
+800 hit HTNK:KillDriverTestWH 1
+820 reaction HTNK
+830 kill YURI 1
+900 reaction HTNK
+910 quit

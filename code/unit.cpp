@@ -1650,7 +1650,8 @@ bool UnitClass::Can_Lose_Driver(double below_percent) const
 
 
 /// <summary>
-/// Takes the driver: the passengers climb out and the vehicle goes to another house, dropping its rank when asked.
+/// Takes the driver: the passengers climb out and the vehicle goes to another house, dropping its rank when asked. It leaves
+/// its team, a mind control over it ends, and so does its own over others.
 /// </summary>
 /// <param name="owner">The house that now owns the empty vehicle.</param>
 /// <param name="remove_veterancy">Does the vehicle go back to rookie?</param>
@@ -1658,6 +1659,13 @@ bool UnitClass::Can_Lose_Driver(double below_percent) const
 bool UnitClass::Take_Driver(HouseClass * owner, bool remove_veterancy)
 {
 	Eject_Passengers();
+	if (MindControlledBy != NULL && MindControlledBy->CaptureManager) {
+		MindControlledBy->CaptureManager->Free_Unit(this, true);
+	}
+	if (CaptureManager) {
+		CaptureManager->Free_All();
+	}
+	Remove_From_Team(false);
 	if (!Set_Owning_House(owner, false)) {
 		return(false);
 	}

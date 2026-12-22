@@ -236,7 +236,7 @@ A [`KillDriver=yes`](/keys/killdriver/) warhead takes a vehicle's driver in plac
 - the house named by [`KillDriver.Owner`](/keys/killdriver.owner/) exists and does not already own it;
 - it wins the [`KillDriver.Chance`](/keys/killdriver.chance/) roll.
 
-The hit then lets each passenger out onto a free cell beside the vehicle, leaving aboard any passenger that finds none, and gives the vehicle to that house as a mind-controlled vehicle is given over: it drops its orders and target and guards. With [`KillDriver.RemoveVeterancy=yes`](/keys/killdriver.removeveterancy/) it returns to the rookie rank. The hit does no damage.
+The hit then lets each passenger out onto a free cell beside the vehicle, leaving aboard any passenger that finds none, and gives the vehicle to that house as a mind-controlled vehicle is given over: it drops its orders and target and guards. It also leaves its team, and a [mind control](/systems/mind-control/) over it ends. With [`KillDriver.RemoveVeterancy=yes`](/keys/killdriver.removeveterancy/) it returns to the rookie rank. The hit does no damage.
 
 A vehicle that does not meet every condition takes the hit's damage as it does from any warhead.
 
