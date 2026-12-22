@@ -678,10 +678,49 @@ void SlaveManagerClass::Miner_Working(void)
 
 
 /// <summary>
-/// Sends each slave still in the field to guard where it stands, last node first (SlaveManagerClass::AllGuard,
-/// 0x6B0C80). This port has no Ready or Working state for the miner, so only the slaves change.
+/// Carries out a harvest order (0x6B0DB0). A mobile miner drives to the place by the ordered cell where its structure
+/// fits and deploys there; without such a place, or without a destination, it guards. A structure about to pack up has
+/// its ArchiveTarget moved to that place, so the vehicle deploys there again.
+/// </summary>
+void SlaveManagerClass::Order_Harvest(void)
+{
+	FootClass * const foot = Owner->As_FootClass();
+	if (foot != NULL && foot->NavCom != NULL) {
+		Cell const spot = Deploy_Cell(foot->NavCom->Center_Coord().As_Cell());
+		if (spot != CELL_NONE) {
+			foot->Assign_Destination(&Map[spot]);
+			foot->Assign_Mission(MISSION_MOVE);
+			MinerStatus = MINER_MOVING;
+			Guard_Slaves();
+			DebugString("Slave: %s (%s) at %d,%d is sent to %d,%d to deploy\n", foot->TClass->Name(), foot->House->Class->Name(), foot->Get_Cell().X, foot->Get_Cell().Y, spot.X, spot.Y);
+			return;
+		}
+	} else if (Owner->RTTI == RTTI_BUILDING && Owner->ArchiveTarget != NULL) {
+		Cell const spot = Deploy_Cell(Owner->ArchiveTarget->Center_Coord().As_Cell());
+		if (spot != CELL_NONE) {
+			Owner->ArchiveTarget = &Map[spot];
+			MinerStatus = MINER_PACKING;
+			Guard_Slaves();
+		}
+		return;
+	}
+	Go_Idle();
+	Owner->Assign_Mission(MISSION_GUARD);
+}
+
+
+/// <summary>
+/// Drops what the miner set out to do by itself and sends each slave still in the field to guard where it stands
+/// (SlaveManagerClass::AllGuard, 0x6B0C80).
 /// </summary>
 void SlaveManagerClass::All_Guard(void)
+{
+	Go_Idle();
+	Guard_Slaves();
+}
+
+
+void SlaveManagerClass::Guard_Slaves(void)
 {
 	for (int index = (int)Nodes.size() - 1; index >= 0; index--) {
 		NodeType & node = Nodes[index];

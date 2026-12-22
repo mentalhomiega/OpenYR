@@ -1,0 +1,23 @@
+; A mobile Slave Miner (SMIN) sent to an ore cell. gamemd treats a vehicle with ResourceGatherer=yes and ResourceDestination=yes as a harvester
+; for the cursor (UnitClass::MouseOverCell, 0x7404B0), and its harvest mission drives it to the nearest place by the ore where YAREFN fits, where it
+; deploys on arrival (UnitClass::Mission_Harvest, 0x73E5E0, into 0x6B0DB0).
+; Expected: clickcell writes Harvest over ore and Move over bare ground, the click is answered with SlaveMinerHarvest, a "is sent to" line names the
+; place, and YAREFN stands there soon after the miner arrives.
+; Before the fix the click was a Move answered with SlaveMinerMove, and the miner stood on the ore for 150 frames before it picked another place.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/slave-miner-harvest-order.txt -Map XMP29U2.MAP -Seconds 90 -Filter "AUTOTEST   (clickcell|where|terrain)|Voice:|Slave: SMIN|Slave: YAREFN|Exception"
+10 command CenterBase
+20 reveal
+21 view 62 38
+22 sounds 1
+40 own SMIN 50 30
+45 terrain 62 36
+50 select SMIN
+55 clickcell SMIN 52 28
+100 clickcell SMIN 62 36
+110 where SMIN
+200 where SMIN
+400 where SMIN
+400 where YAREFN
+600 where SMIN
+600 where YAREFN
+700 quit

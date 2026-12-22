@@ -39,6 +39,7 @@ class SlaveManagerClass
 		void Set_Owner(TechnoClass * owner);
 		void Free_All(TechnoClass * killer);
 		void All_Guard(void);
+		void Order_Harvest(void);
 		void Detach(AbstractClass const * target);
 		bool Is_Dock_Cell_For(InfantryClass const * slave, CellClass const * cell) const;
 		void Serialize(SaveStreamClass & stream);
@@ -91,6 +92,7 @@ class SlaveManagerClass
 		InfantryClass * Create_Slave(void) const;
 		Cell Dock_Cell(void) const;
 		void Go_Idle(void);
+		void Guard_Slaves(void);
 		void Send_Home(NodeType & node) const;
 		void Unload(NodeType & node);
 

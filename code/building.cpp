@@ -6182,6 +6182,12 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 				Queue_Voice(Deploy_Voice());
 			}
 
+			// A slave miner that packs up for an ore cell drives to where it can deploy beside it (BuildingClass::Mission_Selling, 0x449C30).
+			if (SlaveManager && Is_Target_Cell(ArchiveTarget) && ArchiveTarget != Get_Cell_Ptr()
+				&& static_cast<CellClass *>(ArchiveTarget)->Land_Type() == LAND_TIBERIUM) {
+				SlaveManager->Order_Harvest();
+			}
+
 			// A tunnel entrance lets everyone inside out only as its owner's last one. Other absorbers set theirs down when the crew leaves.
 			if (Class->Is_Tunnel_Entrance()) {
 				Release_Tunnel_On_Loss(NULL, true);

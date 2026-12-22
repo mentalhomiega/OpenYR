@@ -172,7 +172,7 @@ A player-owned harvester that goes idle anywhere else takes a guard mission inst
 
 A harvester whose house owns none of the buildings in its [`Dock`](/keys/dock/) list, or whose list is empty, switches to guard.
 
-A vehicle with neither `Harvester=yes` nor [`Weeder=yes`](/keys/weeder/#scope-unittype) that is given the harvest mission stands still.
+A vehicle that sets both [`ResourceGatherer=yes`](/keys/resourcegatherer/) and [`ResourceDestination=yes`](/keys/resourcedestination/) follows the rules of [slave miners](/systems/slave-miners/#moving-the-miner). Any other vehicle with neither `Harvester=yes` nor [`Weeder=yes`](/keys/weeder/#scope-unittype) that is given the harvest mission stands still.
 
 :::caution[Do not set both Weeder and Harvester]
 A vehicle with both `Weeder=yes` and `Harvester=yes` looks for veins when it sets out, but loads only on Tiberium ground. Each cycle there, it adds one or two units to its slot 0 compartment and leaves the cell's Tiberium untouched.

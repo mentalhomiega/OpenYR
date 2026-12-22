@@ -4436,18 +4436,17 @@ int UnitClass::Do_MISSION_HARVEST(void)
 		GOINGTOIDLE,
 	};
 
+	// A slave miner deploys beside the ordered cell (UnitClass::Mission_Harvest, 0x73E5E0).
+	if (Class->Is_Gathering_Refinery() && SlaveManager) {
+		SlaveManager->Order_Harvest();
+		return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
+	}
+
 	/*
 	**	A non-harvesting type unit will just sit still if it is given the harvest mission. This
 	**	allows combat units to act "brain dead".
 	*/
 	if (!Class->IsToHarvest && !Class->IsToVeinHarvest) return(TICKS_PER_SECOND*30);
-
-	if (SlaveManager) {
-		if (SlaveManager->Should_Wake_Up()) {
-			SlaveManager->Wake_Up();
-		}
-		return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
-	}
 
 	if (Class->Dock.Count() == 0 && !House->Is_Human_Player()) {
 		Assign_Mission(MISSION_GUARD);
@@ -5444,7 +5443,7 @@ ActionType UnitClass::What_Action(Cell const & cell, bool check_fog, bool disall
 
 	if (!Map.Is_Shrouded(coord)) {
 		if (action == ACTION_MOVE) {
-			if ((cellptr->Land_Type() == LAND_TIBERIUM || overlay != OVERLAY_NONE && OverlayTypes[overlay]->IsTiberium && check_fog) && Class->IsToHarvest) {
+			if ((cellptr->Land_Type() == LAND_TIBERIUM || overlay != OVERLAY_NONE && OverlayTypes[overlay]->IsTiberium && check_fog) && (Class->IsToHarvest || Class->Is_Gathering_Refinery())) {
 				return(ACTION_HARVEST);
 			}
 			if ((cellptr->Land_Type() == LAND_WEEDS || overlay == OVERLAY_VEINS && cellptr->OverlayData >= OVERLAYDATA_FIRST_SOLID_VEIN && check_fog) && Class->IsToVeinHarvest) {

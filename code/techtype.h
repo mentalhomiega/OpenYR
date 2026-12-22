@@ -1705,6 +1705,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		virtual int Flight_Level(void) const;
 		virtual void const * Get_Cameo_Data(void) const override;
 		std::string const & Get_Cameo_PCX(void) const;
+		// A type that both gathers and takes in ore, such as the Slave Miner, answers harvest orders without Harvester=yes.
+		bool Is_Gathering_Refinery(void) const { return(IsResourceGatherer && IsResourceDestination); }
 		bool Is_Alt_Cameo_Shown(void) const;
 		virtual int Cost_Of(HouseClass * house = NULL) const override;
 		int Refund(HouseClass const * house, bool unscaled) const;
