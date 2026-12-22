@@ -1,0 +1,24 @@
+; The guest half of lan-kick-host.txt. It joins Hosty's LAN game and is kicked. Start it once the host's room is open.
+; Expected: "shown accept 1" in the room, and "shown accept 0" with the game list back after the kick.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent121 -BinDir <copy of bin\Release> -Script src-agent121/tests/autotest/lan-kick-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST (shown|text)|Exception" -Settings "[MultiPlayer]`nHandle=Guesty"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1 (see above).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 22000
+ui choose Hosty's Game
+ui wait 800
+ui press Join
+ui waitfor accept 30
+ui wait 3000
+ui shown accept
+ui wait 45000
+ui shown accept
+ui shown new
+ui shot lan-kick-guest
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

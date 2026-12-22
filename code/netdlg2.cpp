@@ -281,7 +281,7 @@ void Net2Kick(char const * name)
 			memset(&Session.GPacket, 0, sizeof(Session.GPacket));
 			Session.GPacket.Command = NET_REJECT_JOIN;
 			Session.GPacket.Reject.Why = (int)REJECT_BY_OWNER;
-			Ipx.Send_Global_Message(&Session.GPacket, 455, 1, &Session.Players[index]->Address);
+			Ipx.Send_Global_Message(&Session.GPacket, sizeof(Session.GPacket), 1, &Session.Players[index]->Address);
 			break;
 		}
 	}
