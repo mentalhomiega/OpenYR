@@ -2748,7 +2748,8 @@ void DisplayClass::Sell_Mode_Control(int control)
 		Set_Default_Mouse(MOUSE_NORMAL, false);
 		IsRepairMode = false;
 		IsPowerMode = false;
-		IsWaypointMode = false;
+		// A waypoint picked up is put back and the pointer shown again.
+		Waypoint_Mode_Control(0);
 		IsPlaceBeaconMode = false;
 		if (mode && PlayerPtr->CurBuildings > 0) {
 			IsSellMode = true;
@@ -3100,7 +3101,7 @@ void DisplayClass::Power_Mode_Control(int control)
 		Set_Default_Mouse(MOUSE_NORMAL, false);
 		IsRepairMode = false;
 		IsSellMode = false;
-		IsWaypointMode = false;
+		Waypoint_Mode_Control(0);
 		IsPlaceBeaconMode = false;
 		if (mode && PlayerPtr->CurBuildings > 0 && Rule->IsTogglePowerAllowed) {
 			IsPowerMode = true;
@@ -3150,7 +3151,7 @@ void DisplayClass::Repair_Mode_Control(int control)
 	if (mode != IsRepairMode && !PendingObject) {
 		IsSellMode = false;
 		IsPowerMode = false;
-		IsWaypointMode = false;
+		Waypoint_Mode_Control(0);
 		IsPlaceBeaconMode = false;
 		Set_Default_Mouse(MOUSE_NORMAL, false);
 		if (mode && PlayerPtr->CurBuildings > 0) {
