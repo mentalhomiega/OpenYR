@@ -20,6 +20,7 @@
 #include "_rules.h"
 #include "airctype.h"
 #include "animtype.h"
+#include "armortypes.h"
 #include "building.h"
 #include "builtype.h"
 #include "bullet.h"
@@ -961,7 +962,7 @@ bool TechnoTypeClass::Allows_Secret_Lab_Country_Mask(int mask) const
 /// </summary>
 bool TechnoTypeClass::Is_Immune_To_EMP(void) const
 {
-	return(IsImmuneToEMP.value_or(false));
+	return(IsImmuneToEMP.value_or(IsOrganic && RTTI == RTTI_AIRCRAFTTYPE && Are_Ares_Rules()));
 }
 
 

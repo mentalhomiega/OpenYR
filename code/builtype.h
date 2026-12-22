@@ -1382,6 +1382,7 @@ class BuildingTypeClass : public TechnoTypeClass
 		bool Is_East_West_Gate(void) const;
 		bool Is_North_South_Gate(void) const;
 		virtual bool Is_Immune_To_EMP(void) const override;
+		bool Has_Function_To_Disable(void) const;
 		Dir256 Deploy_Facing(void) const;
 
 		// Radius in cells of this type's range ring while placed or nearby; 0 when it has none (BuildingClass::GetRadialIndicatorRange, 0x4566B0).

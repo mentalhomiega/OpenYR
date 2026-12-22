@@ -2887,6 +2887,19 @@ bool BuildingTypeClass::Reloads_By_Timer(void) const
 
 
 /// <summary>
+/// Is there something in this structure for an EM pulse to switch off: a need for power, or a radar, superweapon,
+/// factory, sensor, cloak or other special function?
+/// </summary>
+bool BuildingTypeClass::Has_Function_To_Disable(void) const
+{
+	return(Drain > 0 || IsRadar || SuperWeapon != SUPER_NONE || SuperWeapon2 != SUPER_NONE || SuperWeaponList.Count() > 0
+		|| Is_Factory() || IsConstructionYard || IsRefinery || IsCanUnitRepair || IsHelipad || IsHospital || IsArmory || IsCloning || IsGrinding
+		|| IsSpySat || IsCloakGenerator || IsSensorArray || IsGapGenerator || PsychicDetectionRadius > 0 || IsLaserFence || IsLaserFencePost
+		|| IsEMPulseCannon || UndeploysInto != NULL);
+}
+
+
+/// <summary>
 /// Is this a gate that walls join at its east and west ends? The GateOne types are, and in Ares rules every wide gate.
 /// </summary>
 bool BuildingTypeClass::Is_East_West_Gate(void) const
@@ -2905,11 +2918,12 @@ bool BuildingTypeClass::Is_North_South_Gate(void) const
 
 
 /// <summary>
-/// Does an EM pulse leave this type alone? Unset, a structure follows IsCoreDefender.
+/// Does an EM pulse leave this type alone? Unset, a structure follows IsCoreDefender, and one with nothing to switch off
+/// is immune in Ares rules.
 /// </summary>
 bool BuildingTypeClass::Is_Immune_To_EMP(void) const
 {
-	return(IsImmuneToEMP.value_or(IsCoreDefender));
+	return(IsImmuneToEMP.value_or(IsCoreDefender || (Are_Ares_Rules() && !Has_Function_To_Disable())));
 }
 
 

@@ -54,6 +54,7 @@
 #include "_palette.h"
 #include "_rules.h"
 #include "animtype.h"
+#include "armortypes.h"
 #include "bsurface.h"
 #include "convert.h"
 #include "dbgprint.h"
@@ -609,11 +610,11 @@ int UnitTypeClass::Repair_Step(void) const
 
 
 /// <summary>
-/// Does an EM pulse leave this type alone? Unset, a vehicle follows IsCoreDefender.
+/// Does an EM pulse leave this type alone? Unset, a vehicle follows IsCoreDefender, and an Organic one is immune in Ares rules.
 /// </summary>
 bool UnitTypeClass::Is_Immune_To_EMP(void) const
 {
-	return(IsImmuneToEMP.value_or(IsCoreDefender));
+	return(IsImmuneToEMP.value_or(IsCoreDefender || (IsOrganic && Are_Ares_Rules())));
 }
 
 

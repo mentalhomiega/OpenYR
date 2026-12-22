@@ -1369,7 +1369,8 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		/*
 		 * Whether an EM pulse leaves this type alone, if set. Unset, a structure or vehicle
-		 * follows IsCoreDefender and anything else is not immune.
+		 * follows IsCoreDefender and anything else is not immune. In Ares rules an unset Organic
+		 * vehicle or aircraft and a structure with nothing to switch off are immune too.
 		 */
 		std::optional<bool> IsImmuneToEMP;
 

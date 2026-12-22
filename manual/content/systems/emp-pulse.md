@@ -97,7 +97,7 @@ A scripted pulse has no firer. Kills it causes are credited to no one.
 
 A pulse takes effect once, on the frame it is created. It never grows, and an object that enters the radius afterward is unaffected. The pulse checks aircraft first, then burrowing objects, then every cell in its radius. That cell sweep covers every cell within `Spread` cells of the pulse's cell, measured in whole cells, boundary included.
 
-An **immune** type is one that sets [`ImmuneToEMP=yes`](/keys/immunetoemp/). A structure or vehicle type that omits the key is immune when it sets [`IsCoreDefender=yes`](/keys/iscoredefender/).
+An **immune** type is one that sets [`ImmuneToEMP=yes`](/keys/immunetoemp/). A structure or vehicle type that omits the key is immune when it sets [`IsCoreDefender=yes`](/keys/iscoredefender/). In Ares rules, more types that omit it are immune, as the key's page lists.
 
 ### Aircraft
 

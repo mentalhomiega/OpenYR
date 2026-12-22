@@ -1,0 +1,17 @@
+; Types that do not set ImmuneToEMP follow the Ares defaults. A dolphin (DLPH, Organic) and an EMP mine (NATRAP, a structure with nothing to
+; switch off) are hit by EM pulse warheads, with a Lasher (LTNK, ImmuneToEMP=no) as the control.
+; Expected: LTNK has a stun of 360; DLPH and NATRAP have 0 after every hit. Before the change the Blackout Missile's warhead gave NATRAP 330.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-emp-default-immunity.txt -Mods MentalOmega -Uncapped -Seconds 150 -Filter "AUTOTEST   (hit|where|visual)|AUTOTEST frame|Exception"
+30 command CenterBase
+35 reveal
+40 own LTNK 48 60
+41 own DLPH 48 64
+42 own NATRAP 48 68
+43 own E1 40 60
+100 hit LTNK:EMPulsSuper@E1 1
+101 hit DLPH:EMPulsSuper@E1 1
+102 hit DLPH:BlackoutMissileWH@E1 1
+103 hit NATRAP:EMPulsSuper@E1 1
+104 hit NATRAP:BlackoutMissileWH@E1 1
+110 quit
