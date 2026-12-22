@@ -1,0 +1,27 @@
+; A player joins a hosted CnCNet room while the host has the map window open, on the local IRC stand-in (never the live network).
+; The stand-in's guest bot joins once the room is announced, which happens while the window is open. Expected: the first count of the
+; player list is 1 and the count right after the window closes is 2, and the stand-in's log shows OYROPTS soon after OYRHELLO.
+; Start the stand-in first, with the build id the game logs on its "[CnCNet] Room build id" line:
+;   python -I scripts/cncnet_irc_standin.py --port 16691 --bots 3 --game-version 9.3.5 --openyr-build "<build id>" --room-password test --log <file>
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent121 -Script src-agent121/tests/autotest/cncnet-join-while-picking.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16691`nTunnel=127.0.0.1:50000`nHostMap=XMP29U2.MAP" -Filter "AUTOTEST (count|text)|Exception"
+; Manual: needs the local CnCNet stand-in started by hand (see above).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Online lobby 60
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 500
+ui press Host game
+ui waitfor go 60
+ui count #players .item
+ui press Change Map
+ui wait 30000
+ui shot cncnet-join-while-picking
+ui key escape
+ui wait 300
+ui count #players .item
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

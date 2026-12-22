@@ -144,7 +144,8 @@ std::unique_ptr<UIViewClass> UI_Scenario_View(UIScenarioPresenterClass & present
 UIScenarioServiceClass & UI_Scenario_Service(void);
 void UI_Scenario_State(UIScenarioState & state);
 
-bool UI_Scenario_Dialog(void);
+// The service, when there is one, runs as well while the screen is open, and closes it by returning true.
+bool UI_Scenario_Dialog(std::function<bool(void)> const & service = nullptr);
 
 // Limits the maps the next dialogs list to those keep accepts by file name; an empty function lists every map.
 void UI_Scenario_Dialog_Filter(std::function<bool(std::string const & file)> keep);

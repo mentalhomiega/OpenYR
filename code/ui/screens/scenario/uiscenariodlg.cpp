@@ -156,7 +156,7 @@ void UI_Scenario_State(UIScenarioState & state)
 }
 
 
-bool UI_Scenario_Dialog(void)
+bool UI_Scenario_Dialog(std::function<bool(void)> const & service)
 {
 	UIScenarioState state;
 	UI_Scenario_State(state);
@@ -164,7 +164,10 @@ bool UI_Scenario_Dialog(void)
 	UIScenarioPresenterClass presenter(UI_Scenario_Service(), std::move(state));
 	std::unique_ptr<UIViewClass> view = UI_Scenario_View(presenter);
 
-	UIResult result = UIShell.Run_Modal(*view, Service_Pick, true);
+	UIResult result = UIShell.Run_Modal(*view, [&service](void) {
+		bool const ended = Service_Pick();
+		return((service && service()) || ended);
+	}, true);
 	if (result != UI_RESULT_ACCEPTED || presenter.Choice != UI_SCENARIO_ACCEPT) {
 		return(false);
 	}

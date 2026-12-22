@@ -1374,7 +1374,8 @@ void CnCNetRoomServiceClass::Pick_Map(void)
 	if (mode >= 0) {
 		UI_Scenario_Dialog_Filter([mode](std::string const & file) { return(Mod_Lobby_Network().Map_In_Mode(file, mode)); });
 	}
-	bool const picked = Scenario_Dialog();
+	// The room goes on answering the people who join it and stays in the game list while the host picks.
+	bool const picked = UI_Scenario_Dialog([this](void) { return(!Service()); });
 	UI_Scenario_Dialog_Filter(nullptr);
 	if (!picked || !Set_Scenario_Info_From_Index(Session.Options.ScenarioIndex)) {
 		Session.Options.ScenarioIndex = old;
