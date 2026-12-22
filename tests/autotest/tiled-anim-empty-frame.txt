@@ -1,0 +1,8 @@
+; A tiled animation whose first frame holds no pixels draws nothing and lets the game go on. The mod tiled-anim-empty-frame (pass it with -Mods) adds one.
+; Expected: the animemissive line and then the quit line. Before the fix the draw at frame 40 never ended.
+; Run: scripts/run_autotest.ps1 -Script tests/autotest/tiled-anim-empty-frame.txt -Mods tests/autotest/tiled-anim-empty-frame -AIPlayers 0 -Seconds 90 -Filter "AUTOTEST|Exception"
+10 reveal
+20 view 80 40
+40 playanim EMPTYTILE 80 40
+45 animemissive EMPTYTILE
+60 quit

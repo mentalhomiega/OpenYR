@@ -689,7 +689,8 @@ void AnimClass::Draw_It(Point2D const & drawn, Rect const & cliprect) const
 				int frameheight = shapefile->Get_Rect(0).Height;
 				Point2D origin = point;
 				Point2D drawpoint = origin - Point2D(0, frameheight / 2);
-				bool done = false;
+				// An empty first frame gives a tile no height, so there is nothing to stack.
+				bool done = frameheight <= 0;
 				// Each tile is depth-tested and sits 50 pixels toward the camera, then a tile and a half farther for every tile up the screen (0x422CA0).
 				int height_offset = ZAdjust + Class->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height) - 50;
 				while (!done) {
@@ -860,7 +861,7 @@ void AnimClass::Draw_Item(AnimRenderItem const & item, Point2D const & drawn, Re
 		// The tiles go up the screen from the draw point to its top, each a tile and a half farther from the camera.
 		int const tile_height = shapefile->Get_Rect(0).Height;
 		int depth = item.ZAdjust + lift - 50;
-		for (int y = point.Y - tile_height / 2; ; y -= tile_height) {
+		for (int y = point.Y - tile_height / 2; tile_height > 0; y -= tile_height) {
 			Draw_Shape(*LogicalSurface, *AnimDrawer, shapefile, frame, Point2D(point.X, y + type.YDrawOffset), TacticalRect, picture_flags, NULL, depth, ZGRAD_90DEG, item.Brightness);
 			if (y < 0) {
 				break;
