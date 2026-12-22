@@ -21,7 +21,8 @@ Video: the renderer restarted after 140 ms on Direct3D 11
 
 If the renderer cannot be started for 60 seconds, the game asks whether to keep waiting or to quit, in a plain
 message box instead of a crash report. Keep waiting gives it another 60 seconds. An unattended test run quits with
-exit code 1 instead of asking.
+exit code 1 instead of asking. A match with other players does not ask, since the question would hold the match up for
+everyone; the restarts go on, and the question comes when the match is over and the device is still gone.
 
 ## How it works
 
@@ -51,7 +52,8 @@ drawn, from the copies the game keeps in memory. No file is read again.
 
 A restart asks for the API that ran and nothing else, so a failed restart never falls through to another API. While it
 fails, it is tried again after 250 ms, then after waits that double up to 4 seconds. Each present call made while the
-device is down waits one present interval, at least 10 ms, so a menu loop that presents does not keep a core busy.
+device is down waits one present interval, at least 10 ms, so a menu loop that presents does not keep a core busy. In a match with other players no present waits, because they would wait for this
+machine. The restart line in the log counts the waits.
 
 A capture that a test asked for and that the lost device had not delivered is dropped; its step fails on its own
 timeout. A frame size or window size change made while the device is down is used by the restart.

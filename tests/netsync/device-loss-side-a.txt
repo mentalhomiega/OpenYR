@@ -1,0 +1,7 @@
+; One player's graphics device is lost for some twelve seconds of a network match (six refused restarts), and the match goes on at its speed.
+; Expected: the match stays in step (IN SYNC), and side A logs "0 presents of the match waited for the device". Before the fix
+; that count was several hundred, and each wait held both players up for a present interval.
+; Run: scripts/run_netsync.ps1 -ScriptA tests/netsync/device-loss-side-a.txt -Seconds 60
+200 devicelost 6
+220 devicestate
+1200 devicestate

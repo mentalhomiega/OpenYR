@@ -35,6 +35,7 @@
 #include "options.h"
 #include "renderthread.h"
 #include "sdl/sdlwindow.h"
+#include "session.h"
 #include "surface.h"
 #include "ui/uishell.h"
 #include "videodirty.h"
@@ -141,6 +142,7 @@ static bool _DeviceDown = false;
 static unsigned int _DeviceDownSince = 0;
 static unsigned int _NextRestart = 0;
 static unsigned int _RestartWait = 0;
+static unsigned int _DeviceDownWaits = 0;
 static unsigned int _DeviceRestarts = 0;
 constexpr unsigned int VIDEO_RESTART_FIRST_WAIT_MS = 250;
 constexpr unsigned int VIDEO_RESTART_LONGEST_WAIT_MS = 4000;
@@ -706,7 +708,7 @@ static void Ask_About_Lost_Device(void)
 /// Restarts the renderer after a lost graphics device: the interface and the renderer release what they hold,
 /// and the renderer starts again, tried again at growing intervals while that fails. Returns true while the
 /// renderer runs. A call that returns false waits one present interval, so a loop that keeps presenting does
-/// not spin a core.
+/// not spin a core. It does not wait in a match with other players, who would wait for this one.
 /// </summary>
 static bool Keep_Device(void)
 {
@@ -725,6 +727,7 @@ static bool Keep_Device(void)
 		_DeviceDownSince = now;
 		_NextRestart = now;
 		_RestartWait = VIDEO_RESTART_FIRST_WAIT_MS;
+		_DeviceDownWaits = 0;
 	}
 
 	if ((int)(now - _NextRestart) >= 0) {
@@ -737,16 +740,23 @@ static bool Keep_Device(void)
 			_Dirty.Mark_Overlay();
 			_LayerFresh = (_LayerSurface != NULL);
 			DebugString("Video: the renderer restarted after %u ms on %s\n", timeGetTime() - _DeviceDownSince, Backend_Renderer_Name());
+			if (Session.Has_Peers()) {
+				DebugString("Video: %u presents of the match waited for the device\n", _DeviceDownWaits);
+			}
 			return(true);
 		}
 		_NextRestart = timeGetTime() + _RestartWait;
 		_RestartWait = std::min(_RestartWait * 2, VIDEO_RESTART_LONGEST_WAIT_MS);
 	}
 
-	if (now - _DeviceDownSince >= VIDEO_RESTART_GIVE_UP_MS) {
+	bool const others_wait = ScenarioActive && Session.Has_Peers();
+	if (now - _DeviceDownSince >= VIDEO_RESTART_GIVE_UP_MS && (!others_wait || AutoTest_Active())) {
 		Ask_About_Lost_Device();
 	}
-	std::this_thread::sleep_for(std::chrono::milliseconds(std::max(_PresentInterval, 10u)));
+	if (!others_wait) {
+		std::this_thread::sleep_for(std::chrono::milliseconds(std::max(_PresentInterval, 10u)));
+		_DeviceDownWaits++;
+	}
 	return(false);
 }
 
