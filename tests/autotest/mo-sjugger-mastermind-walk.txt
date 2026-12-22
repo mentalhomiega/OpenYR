@@ -1,0 +1,16 @@
+; Mental Omega Soviet 17: Juggernaut (SJUGGER), the one link of the last attacks that is not a timer. The Mastermind of team 01001264 drives from 175,184 to 167,184, then its script (line 39) sets local variable 50, which starts the last countdown.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent132 -Script src-agent132/tests/autotest/mo-sjugger-mastermind-walk.txt -Mods MentalOmega -Map SJUGGER.MAP -Campaign -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "AUTOTEST wait|sprung 0100(1278|1280|1433)|team 01001264|where MIND|Exception"
+; Forced: trigger 01001276, which brings the Mastermind on, is run right after the opening instead of near the end of the attacks. Nothing helps the Mastermind on its way.
+; Expected: the Mastermind is on Move to 167,184; local variable 50 is set and trigger 01001278 springs about 150 frames after it arrives on the map, then 01001280 (the next 1500 second step) follows.
+1 triggerlog 1
+2 detaillog 0
+3 teamtrace 1
+5 waittrigger 01000117 4000
+20 runtrigger 01001276
+25 where MIND
+100 where MIND
+170 waittrigger 01001278 3000
+175 waittrigger 01001280 600
+180 where MIND
+190 quit

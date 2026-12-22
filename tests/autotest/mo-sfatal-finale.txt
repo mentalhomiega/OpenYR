@@ -1,0 +1,24 @@
+; Mental Omega Soviet 23: Fatal Impact (SFATAL), the ending after the seventh Spatha. The bombardment runs, a hovercraft (YHVR) brings Yuri under a map-wide freeze (local 8), a team takes Volkov away (local 9), and the last team loads Yuri into the hovercraft (local 10), which wins the mission.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent132 -Script src-agent132/tests/autotest/mo-sfatal-finale.txt -Mods MentalOmega -Map SFATAL.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST (game over|wait)|team 010003(70|71|72|83) |Exception"
+; Forced: trigger 01000275 brings the rebuilt Volkov (SVOLKOV) at once, and the seven Spatha units (YASPAT) are destroyed. Everything after that runs by itself: no other trigger, local variable or unit is touched.
+; Expected: 01000375, 01000377, 01000379, 01000384 and 01000388 spring in turn, Yuri (YURIX) is aboard before team 01000372 leaves, and game over: won from [Ob2]Mission Over, 01000390 (frame 2185 when written).
+1 triggerlog 1
+2 detaillog 0
+3 teamtrace 1
+20 runtrigger 01000275
+60 where SVOLKOV
+70 kill YASPAT
+75 waittrigger 01000293 2000
+90 waittrigger 01000337 4000
+100 waittrigger 01000341 3000
+210 waittrigger 01000375 3000
+230 waittrigger 01000377 1000
+330 waittrigger 01000379 3000
+400 where YHVR
+401 where YURIX
+402 where SVOLKOV
+410 waittrigger 01000384 3000
+510 waittrigger 01000388 3000
+520 waittrigger 01000390 3000
+600 quit
