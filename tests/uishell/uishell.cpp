@@ -1045,6 +1045,15 @@ void Test_Display_Presenter(void)
 	}
 
 	{
+		std::vector<UIDisplayMode> modes = Display_Fixture().Modes;
+		Check(UI_Display_Select_Mode(modes, 1280, 800) == 1 && modes.size() == 3, "a listed size is selected where it is");
+		Check(UI_Display_Select_Mode(modes, 1024, 768) == 1 && modes.size() == 4 && modes[1].Label == "1024 x 768",
+			"a size the display does not list is added in its place");
+		Check(UI_Display_Select_Mode(modes, 5120, 1440) == 4 && modes.size() == 5 && modes[4].Width == 5120,
+			"a size wider than every listed one is added last");
+	}
+
+	{
 		RecordingDisplayServiceClass service;
 		UIDisplayPresenterClass presenter(service, Display_Fixture());
 		Drive(presenter, "select", 2);

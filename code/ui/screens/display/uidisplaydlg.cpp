@@ -46,8 +46,8 @@ namespace
 enum {
 	MIN_WIDTH = 640,
 	MIN_HEIGHT = 400,
-	MAX_WIDTH = 4096,
-	MAX_HEIGHT = 4096
+	MAX_WIDTH = 8192,
+	MAX_HEIGHT = 8192
 };
 
 
@@ -579,11 +579,7 @@ void UI_Display_State(UIDisplayState & state)
 	Fill_Interface_Scales(state);
 
 	int * modes = EnumDisplayModes(MIN_WIDTH, MIN_HEIGHT, MAX_WIDTH, MAX_HEIGHT);
-	if (modes == NULL) {
-		return;
-	}
-
-	for (int * entry = modes; *entry != 0; entry += 2) {
+	for (int * entry = modes; entry != NULL && *entry != 0; entry += 2) {
 		UIDisplayMode mode;
 		mode.Width = entry[0];
 		mode.Height = entry[1];
@@ -591,14 +587,12 @@ void UI_Display_State(UIDisplayState & state)
 		char buffer[64];
 		std::snprintf(buffer, sizeof(buffer), "%d x %d", mode.Width, mode.Height);
 		mode.Label = buffer;
-
-		if (mode.Width == Options.ScreenWidth && mode.Height == Options.ScreenHeight) {
-			state.Selected = (int)state.Modes.size();
-		}
 		state.Modes.push_back(mode);
 	}
-
 	delete [] modes;
+
+	// With no entry for the size in use the drop-down would pick the first one, and OK would switch to it.
+	state.Selected = UI_Display_Select_Mode(state.Modes, Options.ScreenWidth, Options.ScreenHeight);
 }
 
 

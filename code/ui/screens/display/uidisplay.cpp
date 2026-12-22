@@ -74,6 +74,19 @@ void UIDisplayPresenterClass::Chosen_Frame(int & width, int & height)
 }
 
 
+int UI_Display_Select_Mode(std::vector<UIDisplayMode> & modes, int width, int height)
+{
+	int index = 0;
+	while (index < (int)modes.size() && (modes[index].Width < width || (modes[index].Width == width && modes[index].Height < height))) {
+		index++;
+	}
+	if (index == (int)modes.size() || modes[index].Width != width || modes[index].Height != height) {
+		modes.insert(modes.begin() + index, UIDisplayMode{width, height, std::to_string(width) + " x " + std::to_string(height)});
+	}
+	return(index);
+}
+
+
 int UIDisplayPresenterClass::Chosen_Rows(void) const
 {
 	return(Index_In_Range(ShownRowIndex, State.RowCounts.size()) ? State.RowCounts[ShownRowIndex].Value : -1);

@@ -167,6 +167,10 @@ struct UIDisplayState
 };
 
 
+// The index of the size in the resolution list, which runs from the smallest. A size the display does not list is added.
+int UI_Display_Select_Mode(std::vector<UIDisplayMode> & modes, int width, int height);
+
+
 class UIDisplayPresenterClass : public UIPresenterClass
 {
 	public:
