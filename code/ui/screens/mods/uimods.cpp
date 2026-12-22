@@ -139,9 +139,9 @@ void UIModsPresenterClass::Use_Source(std::string const & path)
 	} else if (source.Replaces) {
 		Waiting = source;
 		State.Asking = true;
-		Say(source.Name + " is installed already. Replace it with this copy?");
+		Say(source.Name + " is installed already. Add files puts a patch or music pack on it; Replace installs this copy instead.");
 	} else {
-		Start(Service.Install_From(path, preferred));
+		Start(Service.Install_From(path, preferred, false));
 	}
 }
 
@@ -245,9 +245,9 @@ void UIModsPresenterClass::Execute(UIIntent const & intent)
 
 	} else if (Execute_Browse(intent)) {
 
-	} else if (intent.Name == "replace") {
+	} else if (intent.Name == "replace" || intent.Name == "addfiles") {
 		if (!State.Installing && !waiting.Path.empty()) {
-			Start(Service.Install_From(waiting.Path, Preferred_Id()));
+			Start(Service.Install_From(waiting.Path, Preferred_Id(), intent.Name == "addfiles"));
 		}
 
 	} else if (intent.Name == "ok") {

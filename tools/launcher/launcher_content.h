@@ -336,6 +336,10 @@ struct InstallOptionsType
 
 	// Tries of the download; each continues the partial file.
 	unsigned Tries = 3;
+
+	// An install from a path goes on top of the installed mod, for a patch or a part that comes on its own.
+	// The new files take the place of installed ones of the same name, and nothing else of the mod is removed.
+	bool Add = false;
 };
 
 // What stopped a folder move: the Windows error and the first file in the folder that was locked or could
@@ -370,6 +374,10 @@ ResultType Install_Mod_From_Path(ModType const & mod, PlacesType const & places,
 // needs a mod.ini at its top or in its single top folder, which names the mod; its Mods folder is then named after
 // that top folder, the chosen folder or the zip. False with the reason when it does not look like a mod.
 bool Identify_Mod(DataType const & data, std::wstring const & path, std::wstring const & preferred, ModType & mod, std::wstring & error);
+
+// Which installed mod a zip or folder adds to, for one that does not hold a mod by itself: the installed mod of the
+// data file whose Files list names the most of its files, `preferred` on a tie. False when none names any.
+bool Identify_Addition(DataType const & data, PlacesType const & places, std::wstring const & path, std::wstring const & preferred, ModType & mod);
 
 // Cleans up after an install that was killed: puts an old mod folder back when its mod folder is gone and
 // removes half-unpacked staging folders. A partial download kept for a retry stays. Returns true when

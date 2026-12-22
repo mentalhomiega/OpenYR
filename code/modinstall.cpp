@@ -136,13 +136,22 @@ std::string Offer_Note(content::ModType const & mod)
 		return("Not installed. Press Download to get it.");
 	}
 	if (!content::Mod_Page(mod).empty()) {
-		return("Not installed. Get it from its page, then install the zip or folder you downloaded.");
+		return("Not installed. Get it from its page, then install the zip or folder you downloaded. In parts? Install the full one first.");
 	}
 	return("Not installed. Get it from its author, then install the zip or folder you downloaded.");
 }
 
 
-bool Start(content::ModType const & mod, content::PlacesType const & places, std::wstring const & path)
+// The mod a chosen zip or folder holds, or else the installed one it adds to.
+bool Identify(SetupType const & setup, std::string const & path, std::string const & preferred, content::ModType & mod, std::wstring & error)
+{
+	std::wstring const wide = Utf8_To_Wide(path);
+	std::wstring const wanted = Utf8_To_Wide(preferred);
+	return(content::Identify_Mod(setup.Data, wide, wanted, mod, error) || content::Identify_Addition(setup.Data, setup.Places, wide, wanted, mod));
+}
+
+
+bool Start(content::ModType const & mod, content::PlacesType const & places, std::wstring const & path, bool add = false)
 {
 	if (Is_Running()) {
 		return(false);
@@ -157,8 +166,9 @@ bool Start(content::ModType const & mod, content::PlacesType const & places, std
 	Job->Shown.Stage = "Installing " + Wide_To_Utf8(mod.Name);
 
 	JobType * const job = Job.get();
-	job->Worker = std::make_unique<content::WorkerType>([job](std::function<bool()> const & cancelled, content::WorkerType::ProgressSinkType const & progress) {
+	job->Worker = std::make_unique<content::WorkerType>([job, add](std::function<bool()> const & cancelled, content::WorkerType::ProgressSinkType const & progress) {
 		content::InstallOptionsType options;
+		options.Add = add;
 		options.Cancelled = cancelled;
 		options.Progress = progress;
 		job->Result = job->Path.empty()
@@ -690,7 +700,7 @@ ModSourceType Mod_Identify_Source(std::string const & path, std::string const & 
 
 	content::ModType mod;
 	std::wstring error;
-	if (!content::Identify_Mod(setup.Data, Utf8_To_Wide(path), Utf8_To_Wide(preferred), mod, error)) {
+	if (!Identify(setup, path, preferred, mod, error)) {
 		source.Error = Wide_To_Utf8(error);
 		return(source);
 	}
@@ -703,15 +713,15 @@ ModSourceType Mod_Identify_Source(std::string const & path, std::string const & 
 }
 
 
-bool Mod_Install_From(std::string const & path, std::string const & preferred)
+bool Mod_Install_From(std::string const & path, std::string const & preferred, bool add)
 {
 	SetupType const setup = Read_Setup();
 	content::ModType mod;
 	std::wstring error;
-	if (!content::Identify_Mod(setup.Data, Utf8_To_Wide(path), Utf8_To_Wide(preferred), mod, error) || (Is_Installed(setup.Places, mod.Folder) && Is_Active(mod.Folder))) {
+	if (!Identify(setup, path, preferred, mod, error) || (Is_Installed(setup.Places, mod.Folder) && Is_Active(mod.Folder))) {
 		return(false);
 	}
-	return(Start(mod, setup.Places, Utf8_To_Wide(path)));
+	return(Start(mod, setup.Places, Utf8_To_Wide(path), add));
 }
 
 
@@ -805,7 +815,7 @@ ModSourceType Mod_Identify_Source(std::string const & path, std::string const &)
 	source.Error = "Mods cannot be installed from the game on this system yet. Put the mod's folder in the Mods folder.";
 	return(source);
 }
-bool Mod_Install_From(std::string const &, std::string const &) { return(false); }
+bool Mod_Install_From(std::string const &, std::string const &, bool) { return(false); }
 bool Mod_Install_Download(std::string const &) { return(false); }
 void Mod_Install_Cancel(void) {}
 ModInstallStateType Mod_Install_State(void) { return(ModInstallStateType()); }

@@ -50,7 +50,7 @@ struct ModSourceType
 	std::string Name;
 	std::string Error;
 
-	// A mod of that folder name is installed, and the install would replace it.
+	// A mod of that folder name is installed, and the install would replace it or add to it.
 	bool Replaces = false;
 };
 
@@ -186,7 +186,8 @@ void Mod_Pick_Next(std::string const & path);
 ModSourceType Mod_Identify_Source(std::string const & path, std::string const & preferred);
 
 // Starts an install from a path, or a known mod's download. False when one is running or there is nothing to install.
-bool Mod_Install_From(std::string const & path, std::string const & preferred);
+// With add the path's files go on top of the installed mod.
+bool Mod_Install_From(std::string const & path, std::string const & preferred, bool add);
 bool Mod_Install_Download(std::string const & id);
 
 void Mod_Install_Cancel(void);

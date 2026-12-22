@@ -1466,8 +1466,8 @@ static std::wstring Join_Names(std::vector<std::wstring> const & names)
 
 
 // Keeps only the mod's own files in the unpacked mod root (the Files list of its data entry; nothing is done for a
-// mod without one) and logs what was skipped. Fails, removing the unpack folder, when a required file is missing.
-static bool Keep_Mod_Files(ModType const & mod, std::wstring const & root, std::wstring const & unpack, std::wstring & error)
+// mod without one), moves the Flatten files up and logs what was skipped. Fails, removing the unpack folder.
+static bool Filter_Mod_Files(ModType const & mod, std::wstring const & root, std::wstring const & unpack, std::wstring & error)
 {
 	if (mod.Files.empty()) {
 		return true;
@@ -1496,7 +1496,13 @@ static bool Keep_Mod_Files(ModType const & mod, std::wstring const & root, std::
 			setup::Log_Line(L"  left " + name);
 		}
 	}
+	return true;
+}
 
+
+// Fails, removing the unpack folder, when a file the mod requires is not below `root`.
+static bool Check_Mod_Files(ModType const & mod, std::wstring const & root, std::wstring const & unpack, std::wstring & error)
+{
 	std::vector<std::wstring> missing;
 	for (std::wstring const & need : mod.Require) {
 		bool found = false;
@@ -1510,9 +1516,74 @@ static bool Keep_Mod_Files(ModType const & mod, std::wstring const & root, std::
 	}
 	if (!missing.empty()) {
 		Remove_All(unpack);
-		error = L"This does not have all of " + mod.Name + L". Missing: " + Join_Names(missing) + L".";
+		error = L"This does not have all of " + mod.Name + L". Missing: " + Join_Names(missing) + L". A patch or music pack goes on top of the full mod, so install that first.";
 		return false;
 	}
+	return true;
+}
+
+
+// Whether `name` is a folder of the mod itself, installed or named by its file lists, such as INI or MapsMO.
+static bool Is_Mod_Subfolder(ModType const & mod, std::wstring const & installed, std::wstring const & name)
+{
+	auto const names = [&name](std::wstring const & pattern) {
+		return pattern.size() > name.size() && pattern[name.size()] == L'\\' && Same_Text(pattern.substr(0, name.size()), name);
+	};
+	return setup::Is_Directory(installed + L"\\" + name) || std::any_of(mod.Files.begin(), mod.Files.end(), names) || std::any_of(mod.Flatten.begin(), mod.Flatten.end(), names);
+}
+
+
+// Builds `merged`: the installed mod with the files below `root` over it. The installed files are linked (copied
+// where the drive cannot link) and a new file takes the link's place, so the installed folder is not written to.
+static bool Merge_Over_Installed(std::wstring const & installed, std::wstring const & root, std::wstring const & merged, std::wstring & error)
+{
+	std::error_code failed;
+	fs::create_directories(fs::path(merged), failed);
+	std::vector<fs::path> added;
+	for (fs::recursive_directory_iterator it(fs::path(root), failed), end; !failed && it != end; it.increment(failed)) {
+		std::error_code ignored;
+		if (it->is_regular_file(ignored)) {
+			added.push_back(it->path().lexically_relative(root));
+		}
+	}
+	if (!failed && added.empty()) {
+		error = L"There are no files to add.";
+		return false;
+	}
+
+	for (fs::recursive_directory_iterator it(fs::path(installed), failed), end; !failed && it != end; it.increment(failed)) {
+		std::error_code made;
+		fs::path const target = fs::path(merged) / it->path().lexically_relative(installed);
+		if (it->is_directory(made)) {
+			fs::create_directories(target, made);
+		} else if (it->is_regular_file(made)) {
+			std::error_code linked;
+			fs::create_hard_link(it->path(), target, linked);
+			if (linked) {
+				fs::copy_file(it->path(), target, made);
+			}
+		}
+		if (made) {
+			error = L"Could not copy the installed files to " + merged + L".";
+			return false;
+		}
+	}
+
+	for (std::size_t index = 0; !failed && index < added.size(); index++) {
+		fs::path const target = fs::path(merged) / added[index];
+		fs::create_directories(target.parent_path(), failed);
+		if (!failed) {
+			fs::remove(target, failed);
+		}
+		if (!failed) {
+			fs::rename(fs::path(root) / added[index], target, failed);
+		}
+	}
+	if (failed) {
+		error = L"Could not add the new files in " + merged + L".";
+		return false;
+	}
+	setup::Log_Line(L"Added " + std::to_wstring(added.size()) + L" files to the installed mod.");
 	return true;
 }
 
@@ -1520,8 +1591,9 @@ static bool Keep_Mod_Files(ModType const & mod, std::wstring const & root, std::
 // Moves the unpacked mod to Mods\<Folder>, keeping the old folder in `old` until the move works. The mod
 // root is the unpack folder when it holds mod.ini, else its single top folder, else the folder that holds the
 // mod's marker files (the mod.ini is then written). Without any of these a download still installs from a
-// single top folder, but a manual install (require_ini) is refused.
-static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & places, std::wstring const & unpack, std::wstring const & old, bool require_ini, std::wstring & error)
+// single top folder, but a manual install (require_ini) is refused. With `add` the unpacked files go on top of
+// the installed mod in the folder `merged`, which needs no mod.ini of its own.
+static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & places, std::wstring const & unpack, std::wstring const & old, bool require_ini, std::wstring & error, bool add = false, std::wstring const & merged = std::wstring())
 {
 	std::error_code made;
 	std::wstring root = unpack;
@@ -1535,7 +1607,9 @@ static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & place
 		return ResultType::Failed;
 	}
 
-	bool const top_folder = entries.size() == 1 && fs::is_directory(entries.front(), made);
+	std::wstring const target = places.Mods + L"\\" + mod.Folder;
+	// A patch may hold nothing but one of the mod's folders, which then does not wrap it.
+	bool const top_folder = entries.size() == 1 && fs::is_directory(entries.front(), made) && !(add && Is_Mod_Subfolder(mod, target, entries.front().filename().wstring()));
 	if (fs::exists(fs::path(unpack) / L"mod.ini", made)) {
 		root = unpack;
 	} else if (top_folder) {
@@ -1544,7 +1618,9 @@ static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & place
 	if (!fs::exists(fs::path(root) / L"mod.ini", made)) {
 		// An official archive has no mod.ini of ours: the mod is known by its own files and gets ours.
 		std::wstring const found = Find_Marker_Folder(mod, unpack);
-		if (!found.empty()) {
+		if (!found.empty() && add) {
+			root = found;
+		} else if (!found.empty()) {
 			std::ofstream manifest(fs::path(found) / L"mod.ini", std::ios::binary | std::ios::trunc);
 			manifest << mod.Manifest;
 			if (!manifest.flush()) {
@@ -1553,7 +1629,7 @@ static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & place
 				return ResultType::Failed;
 			}
 			root = found;
-		} else if (require_ini) {
+		} else if (require_ini && !add) {
 			Remove_All(unpack);
 			error = mod.Markers.empty()
 				? L"There is no mod.ini at the top of the file or in its single top folder, so it does not look like a mod."
@@ -1562,11 +1638,20 @@ static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & place
 		}
 	}
 
-	if (!Keep_Mod_Files(mod, root, unpack, error)) {
+	if (!Filter_Mod_Files(mod, root, unpack, error)) {
+		return ResultType::Failed;
+	}
+	if (add) {
+		if (!Merge_Over_Installed(target, root, merged, error)) {
+			Remove_All(unpack);
+			return ResultType::Failed;
+		}
+		root = merged;
+	}
+	if (!Check_Mod_Files(mod, root, unpack, error)) {
 		return ResultType::Failed;
 	}
 
-	std::wstring const target = places.Mods + L"\\" + mod.Folder;
 	fs::create_directories(fs::path(places.Mods), made);
 	bool const had_old = setup::Is_Directory(target);
 	setup::FileFailureType failure;
@@ -1718,7 +1803,8 @@ static ResultType Install_Mod_From_Path_Steps(ModType const & mod, PlacesType co
 		return ResultType::Cancelled;
 	}
 
-	ResultType const swapped = Swap_In_Unpacked(mod, places, unpack, old, true, error);
+	bool const add = options.Add && setup::Is_Directory(places.Mods + L"\\" + mod.Folder);
+	ResultType const swapped = Swap_In_Unpacked(mod, places, unpack, old, true, error, add, stage + L"\\merged");
 	Remove_All(stage);
 	std::error_code ignored;
 	fs::remove(fs::path(places.Mods) / DownloadFolder, ignored);
@@ -2175,7 +2261,7 @@ bool Identify_Mod(DataType const & data, std::wstring const & path, std::wstring
 		}
 	}
 	if (manifest == nullptr) {
-		error = L"That does not look like a mod: there is no mod.ini at its top, and it is not a mod OpenYR knows.";
+		error = L"That does not look like a mod: there is no mod.ini at its top, and it is not a mod OpenYR knows. For a patch or music pack, install the full mod first.";
 		return false;
 	}
 
@@ -2194,6 +2280,38 @@ bool Identify_Mod(DataType const & data, std::wstring const & path, std::wstring
 	mod.Folder = folder;
 	std::wstring name;
 	mod.Name = Ini_Value(Ansi_To_Wide(*manifest), L"Mod", L"Name", name) && !name.empty() ? name : folder;
+	return true;
+}
+
+
+bool Identify_Addition(DataType const & data, PlacesType const & places, std::wstring const & path, std::wstring const & preferred, ModType & mod)
+{
+	ListingType listing;
+	std::wstring error;
+	if (setup::Is_Directory(path)) {
+		List_Folder(path, listing);
+	} else if (!setup::Is_File(path) || !List_Zip(path, listing, error)) {
+		return false;
+	}
+
+	ModType const * best = nullptr;
+	std::ptrdiff_t most = 0;
+	for (ModType const & candidate : data.Mods) {
+		if (candidate.Files.empty() || !setup::Is_Directory(places.Mods + L"\\" + candidate.Folder)) {
+			continue;
+		}
+		std::ptrdiff_t const count = std::count_if(listing.Files.begin(), listing.Files.end(), [&candidate](std::wstring const & name) {
+			return setup::Path_Matches_Below(candidate.Files, name);
+		});
+		if (count > most || (count != 0 && count == most && Same_Text(candidate.Id, preferred))) {
+			best = &candidate;
+			most = count;
+		}
+	}
+	if (best == nullptr) {
+		return false;
+	}
+	mod = *best;
 	return true;
 }
 

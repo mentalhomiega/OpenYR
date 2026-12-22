@@ -44,7 +44,7 @@ class UIModsServiceClass
 		virtual bool Open_Page(std::string const & id) = 0;
 		virtual std::string Pick_Source(bool folder) = 0;
 		virtual ModSourceType Identify_Source(std::string const & path, std::string const & preferred) = 0;
-		virtual bool Install_From(std::string const & path, std::string const & preferred) = 0;
+		virtual bool Install_From(std::string const & path, std::string const & preferred, bool add) = 0;
 		virtual bool Install_Download(std::string const & id) = 0;
 		virtual void Cancel_Install(void) = 0;
 		virtual ModInstallStateType Install_State(void) = 0;

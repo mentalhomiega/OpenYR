@@ -114,6 +114,10 @@ A mod with no `DownloadUrl` is installed from a zip file or an unpacked folder t
    The lists for Mental Omega 3.3.6 and the Gedo Edition are generated from the official files by `scripts/gen_mod_files.py` (names only; its header gives the Mental Omega command line), so a new official version is one run of the script. The same filter applies to every way of installing a mod from a path; the file work is `setup::Keep_Matching_Files` in the shared file layer.
 4. The mod root is swapped in as `Mods\<Folder>` as for a download: an installed folder is moved aside and put back on any failure.
 
+**Adding to an installed mod** (`InstallOptionsType::Add`, the Mods page's Add files button) takes a part that is not a whole mod: a patch or a music pack. The part is unpacked and filtered as above, without the `Require=` check and without writing a `mod.ini`. In the staging folder the installed files are hard-linked (copied where the drive cannot link), the new files take the place of the links of the same name, the `Require=` check runs on the result, and that folder is swapped in as in step 4. The installed folder is not written to.
+
+A part with no `Marker=` file and no `mod.ini` is matched to the installed mod whose `[Files.<Id>]` list names the most of its files (`Identify_Addition`). A part that names none of an installed mod's files is refused.
+
 A player can also put the folder in `Mods\<Folder>` by hand; the mod then counts as installed.
 
 ## Installing from the Mods page

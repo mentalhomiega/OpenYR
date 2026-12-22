@@ -1555,7 +1555,7 @@ class RecordingModsServiceClass : public UIModsServiceClass
 		virtual bool Open_Page(std::string const & id) override { Pages.push_back(id); return(true); }
 		virtual std::string Pick_Source(bool folder) override { PickedFolder = folder; return(Picked); }
 		virtual ModSourceType Identify_Source(std::string const & path, std::string const & preferred) override { Preferred = preferred; ModSourceType source = Source; source.Path = path; return(source); }
-		virtual bool Install_From(std::string const & path, std::string const &) override { Installs.push_back(path); Install.Busy = true; return(true); }
+		virtual bool Install_From(std::string const & path, std::string const &, bool add) override { Installs.push_back(add ? "add " + path : path); Install.Busy = true; return(true); }
 		virtual bool Install_Download(std::string const & id) override { Installs.push_back("download " + id); Install.Busy = true; return(true); }
 		virtual void Cancel_Install(void) override { Cancels++; }
 		virtual ModInstallStateType Install_State(void) override { return(Install); }
@@ -1839,7 +1839,7 @@ void Test_Mods_Install(void)
 
 	service.Source.Replaces = true;
 	Drive(presenter, "fromzip");
-	Check(state.Asking && service.Installs.size() == 2 && state.Status.find("Replace it") != std::string::npos, "a mod that is installed is not replaced without asking");
+	Check(state.Asking && service.Installs.size() == 2 && state.Status.find("Replace installs this copy") != std::string::npos, "a mod that is installed is not replaced without asking");
 	Drive(presenter, "keep");
 	Check(!state.Asking && service.Installs.size() == 2, "Keep leaves it");
 	Drive(presenter, "replace");
@@ -1847,6 +1847,14 @@ void Test_Mods_Install(void)
 	Drive(presenter, "fromzip");
 	Drive(presenter, "replace");
 	Check(!state.Asking && service.Installs.size() == 3 && state.Installing, "Replace installs it");
+
+	UIModsPresenterClass adding(service, Mods_Fixture());
+	service.Install.Busy = false;
+	adding.Refresh();
+	Drive(adding, "fromzip");
+	Drive(adding, "addfiles");
+	Check(service.Installs.size() == 4 && service.Installs.back() == "add " + service.Picked && !adding.State.Asking, "Add files installs it on top of the mod");
+	service.Installs.pop_back();
 
 	result.Result = ModInstallResultType::FAILED;
 	result.Error = "The disk is full.";

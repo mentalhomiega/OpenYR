@@ -76,7 +76,8 @@ Start OpenYR from the Start Menu or the desktop shortcut.
   Play.
 - Skirmish: Single Player > Skirmish.
 - Other people: Multiplayer in the main menu; see [Multiplayer](#multiplayer).
-- Mods: install and turn on a mod under Options > Mods, then restart. You can also put a mod in
+- Mods: install and turn on a mod under Options > Mods, then restart. If a mod comes in parts,
+  install the full download first, then each patch or music zip with Add files. You can also put a mod in
   `Mods\<name>\` inside the OpenYR folder. A `Mods` folder inside your Yuri's Revenge folder is
   searched too, and the OpenYR folder wins. OpenYR reads many of the keys that Ares and Phobos add
   for mods such as Mental Omega; they change nothing in the stock game.

@@ -87,7 +87,14 @@ The Mods screen installs a mod from a zip file or an unpacked folder. Mods the g
 
 The mod goes in the `Mods` folder of the game's own directory. A mod the game knows gets its usual folder and, when the download has none, a `mod.ini`. Any other mod needs a [`mod.ini`](/formats/mod-ini/) at the top of the zip or in its single top folder; its folder in `Mods` is named after that top folder, or after the zip or chosen folder when the files are at the top. Anything else is refused with the reason, and nothing changes.
 
-When the mod is installed already, the screen asks before it replaces the installed copy. A mod that is on cannot be replaced, because the game is using its files: turn it off, restart, and install it then. If an install fails, the old copy is put back, and the message names the log in the `Logs` folder.
+When the mod is installed already, the screen asks what to do with the installed copy:
+
+- **Add files** puts the zip or folder on top of it: new files are added and files of the same name are replaced.
+- **Replace** removes it and installs the chosen copy, which must be a full one.
+
+A mod that comes in parts, such as a full download, a patch and music packs, is installed one part at a time: install the full download first, then choose **Install from zip...** for each other part and press **Add files**. A patch or music pack that names none of a mod's own files cannot be added this way.
+
+A mod that is on cannot be changed, because the game is using its files: turn it off, restart, and install then. If an install fails, the old copy is kept, and the message names the log in the `Logs` folder.
 
 **Game files...** opens the launcher's window that copies missing Yuri's Revenge files from your own copy of the game.
 

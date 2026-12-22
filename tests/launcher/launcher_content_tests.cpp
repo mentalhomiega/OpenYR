@@ -581,6 +581,69 @@ void Test_Install_From_File_Cancel(void)
 }
 
 
+// A mod that comes in parts: the full download installs, and a patch and a music pack are added on top of it.
+void Test_Add_To_Installed(void)
+{
+	fs::path const root = Fresh("addfiles");
+	content::PlacesType const places = Places_For(root / "game");
+	content::ModType mod;
+	mod.Id = L"Parts";
+	mod.Name = L"Parts Mod";
+	mod.Folder = L"PartsMod";
+	mod.Manifest = "[Mod]\nName=Parts Mod\n";
+	mod.Markers = {L"base.mix"};
+	mod.Files = {L"*.mix", L"*.map", L"INI\\*"};
+	mod.Require = {L"base.mix", L"INI\\maps.ini"};
+	mod.Flatten = {L"MapsMO\\*.map"};
+	content::DataType data;
+	data.Mods.push_back(mod);
+	fs::path const target = root / "game" / "Mods" / "PartsMod";
+	std::error_code failed;
+
+	Write(root / "base.zip", Make_Zip({{"Game/base.mix", "base"}, {"Game/INI/maps.ini", "old"}, {"Game/MapsMO/a.map", "old map"}, {"Game/client.exe", "x"}}));
+	Write(root / "patch.zip", Make_Zip({{"patch.mix", "patch"}, {"INI/maps.ini", "new"}, {"MapsMO/a.map", "new map"}, {"readme.txt", "r"}}));
+	Write(root / "music.zip", Make_Zip({{"Music pack/thememo.mix", "music"}}));
+	Write(root / "ini.zip", Make_Zip({{"INI/extra.ini", "extra"}}));
+	Write(root / "other.zip", Make_Zip({{"notes.txt", "hi"}}));
+
+	content::InstallOptionsType options;
+	std::wstring error;
+	content::ModType found;
+	Check(!content::Identify_Addition(data, places, (root / "patch.zip").wstring(), std::wstring(), found), "nothing is added to a mod that is not installed");
+	options.Add = true;
+	Check(content::Install_Mod_From_Path(mod, places, (root / "patch.zip").wstring(), options, error) == content::ResultType::Failed && !fs::exists(target), "a patch with no mod under it is not installed");
+	Check(!content::Identify_Mod(data, (root / "patch.zip").wstring(), std::wstring(), found, error) && error.find(L"install the full mod first") != std::wstring::npos, "a patch chosen first says what to install before it");
+
+	options.Add = false;
+	Check(content::Install_Mod_From_Path(mod, places, (root / "base.zip").wstring(), options, error) == content::ResultType::Done && Read(target / "a.map") == "old map", "the full download installs");
+	Check(!content::Identify_Mod(data, (root / "patch.zip").wstring(), std::wstring(), found, error), "a patch is not a mod by itself");
+	Check(content::Identify_Addition(data, places, (root / "patch.zip").wstring(), std::wstring(), found) && found.Id == L"Parts", "it is taken as an addition to the installed mod");
+	Check(!content::Identify_Addition(data, places, (root / "other.zip").wstring(), std::wstring(), found), "a zip with none of the mod's files is not");
+	Check(content::Install_Mod_From_Path(mod, places, (root / "patch.zip").wstring(), options, error) == content::ResultType::Failed && Read(target / "base.mix") == "base", "replacing the mod with a patch is refused and keeps it");
+
+	options.Add = true;
+	Check(content::Install_Mod_From_Path(mod, places, (root / "patch.zip").wstring(), options, error) == content::ResultType::Done, "the patch is added");
+	Check(Read(target / "base.mix") == "base" && Read(target / "patch.mix") == "patch" && Read(target / "mod.ini") == "[Mod]\nName=Parts Mod\n", "the installed files stay beside the new ones");
+	Check(Read(target / "INI" / "maps.ini") == "new" && Read(target / "a.map") == "new map", "a newer file takes the place of the installed one");
+	Check(!fs::exists(target / "readme.txt") && !fs::exists(target / "client.exe"), "files that are not the mod's stay out");
+	Check(content::Install_Mod_From_Path(mod, places, (root / "music.zip").wstring(), options, error) == content::ResultType::Done && Read(target / "thememo.mix") == "music" && Read(target / "patch.mix") == "patch", "a music pack in its own folder is added");
+	Check(content::Install_Mod_From_Path(mod, places, (root / "ini.zip").wstring(), options, error) == content::ResultType::Done && Read(target / "INI" / "extra.ini") == "extra" && !fs::exists(target / "extra.ini"), "a folder the mod has is not taken for a wrapper");
+	Write(root / "maps.zip", Make_Zip({{"MapsMO/b.map", "more"}}));
+	Check(content::Install_Mod_From_Path(mod, places, (root / "maps.zip").wstring(), options, error) == content::ResultType::Done && Read(target / "b.map") == "more", "a part that holds only a folder of the mod's lists keeps that folder");
+	Check(content::Install_Mod_From_Path(mod, places, (root / "other.zip").wstring(), options, error) == content::ResultType::Failed && fs::exists(target / "thememo.mix"), "an addition with none of the mod's files changes nothing");
+
+	// A file held open stops the swap: the installed mod must be as it was, not partly patched.
+	Write(root / "later.zip", Make_Zip({{"patch.mix", "later"}}));
+	HANDLE const held = CreateFileW((target / "base.mix").c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+	content::ResultType const blocked = content::Install_Mod_From_Path(mod, places, (root / "later.zip").wstring(), options, error);
+	CloseHandle(held);
+	Check(blocked == content::ResultType::Failed && Read(target / "patch.mix") == "patch" && Read(target / "base.mix") == "base", "an addition that cannot be put in place leaves the mod as it was");
+	Check(!fs::exists(root / "game" / "Mods" / content::DownloadFolder), "nothing is left in the download folder");
+
+	fs::remove_all(root, failed);
+}
+
+
 // Staging left by a killed install is cleaned up and an old mod folder set aside by it is put back.
 void Test_Recover_Mod_Installs(void)
 {
@@ -1072,6 +1135,7 @@ int main()
 	Test_Zip();
 	Test_Install();
 	Test_Install_From_File();
+	Test_Add_To_Installed();
 	Test_Identify_Mod();
 	Test_Install_From_File_Cancel();
 	Test_Recover_Mod_Installs();

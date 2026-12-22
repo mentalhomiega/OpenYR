@@ -51,7 +51,8 @@
 		<button id="offerno" class="mid" data-event-click="queue('offerno')">Not now</button>
 	</div>
 	<div class="install" id="replacing" data-if="asking &amp;&amp; !installing">
-		<button id="replace" class="mid primary" data-event-click="queue('replace')">Replace</button>
+		<button id="addfiles" class="mid primary" data-event-click="queue('addfiles')">Add files</button>
+		<button id="replace" class="mid" data-event-click="queue('replace')">Replace</button>
 		<button id="keep" class="mid" data-event-click="queue('keep')">Keep</button>
 	</div>
 	<div class="install" id="installing" data-if="installing">

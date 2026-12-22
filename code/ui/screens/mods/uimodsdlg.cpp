@@ -61,7 +61,7 @@ class UIModsEngineServiceClass : public UIModsServiceClass
 		virtual bool Open_Page(std::string const & id) override { return(Mod_Open_Page(id)); }
 		virtual std::string Pick_Source(bool folder) override { return(Mod_Pick_Source(folder)); }
 		virtual ModSourceType Identify_Source(std::string const & path, std::string const & preferred) override { return(Mod_Identify_Source(path, preferred)); }
-		virtual bool Install_From(std::string const & path, std::string const & preferred) override { return(Mod_Install_From(path, preferred)); }
+		virtual bool Install_From(std::string const & path, std::string const & preferred, bool add) override { return(Mod_Install_From(path, preferred, add)); }
 		virtual bool Install_Download(std::string const & id) override { return(Mod_Install_Download(id)); }
 		virtual void Cancel_Install(void) override { Mod_Install_Cancel(); }
 		virtual ModInstallStateType Install_State(void) override { return(Mod_Install_State()); }
