@@ -4139,7 +4139,7 @@ void Tactical::Select_These(Rect const & rect, void (*select_callback)(ObjectCla
  *=============================================================================================*/
 void Tactical::Flag_Cell(CellClass & cell)
 {
-	if (Map.DrawFlags == GS_REDRAW_DIRTY && cell.LastRedrawFrame != Frame && View_Has_Mapped(cell)) {
+	if (Map.Is_Map_Picture_Kept() && cell.LastRedrawFrame != Frame && View_Has_Mapped(cell)) {
 		cell.LastRedrawFrame = Frame;
 
 		Coord coord = cell.Cell_Coord();

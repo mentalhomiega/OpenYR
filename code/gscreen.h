@@ -97,6 +97,7 @@ class GScreenClass
 		// Asks for a full redraw in which the tactical map draws only what it flagged itself, because it kept its picture
 		// across a change of the view's size. Any other full redraw asked for before the next draw redraws the map too.
 		void Flag_To_Redraw_Kept_Map(void);
+		bool Is_Map_Picture_Kept(void) const;
 
 		/*
 		**	Render maintenance routine (call every game tick). Probably no need

@@ -444,9 +444,18 @@ void GScreenClass::Flag_To_Redraw(GScreenRedrawFlags flags)
 
 void GScreenClass::Flag_To_Redraw_Kept_Map(void)
 {
-	bool const kept = DrawFlags == GS_REDRAW_DIRTY || _MapPictureKept;
+	bool const kept = Is_Map_Picture_Kept();
 	Flag_To_Redraw(GS_REDRAW_ALL);
 	_MapPictureKept = kept;
+}
+
+
+/// <summary>
+/// Whether the next draw keeps the map's picture, so that a change to the map has to ask for its own part of it.
+/// </summary>
+bool GScreenClass::Is_Map_Picture_Kept(void) const
+{
+	return(DrawFlags == GS_REDRAW_DIRTY || _MapPictureKept);
 }
 
 
