@@ -2874,6 +2874,8 @@ ResultType BuildingClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 
 				case RESULT_DESTROYED:
 
+					// The vehicle in a bunker survives it (BuildingClass::ReceiveDamage, 0x442230).
+					Unload_Bunker();
 					Destroy_Docked_Objects();
 
 					if (LightSource != NULL) {
@@ -6192,6 +6194,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 			if (Class->Is_Tunnel_Entrance()) {
 				Release_Tunnel_On_Loss(NULL, true);
 			}
+			Unload_Bunker();
 
 			// Occupants leave a garrison being sold, and none is removed for want of a free cell.
 			if (Occupants.Count() > 0) {
@@ -10687,8 +10690,51 @@ void BuildingClass::Update_Bunker(void)
 
 
 /// <summary>
-/// Releases the vehicle in the bunker, if any, and breaks radio contact with it. The vehicle drives out
-/// on its own path; gamemd's exit track (0x47) is not ported.
+/// Drives the vehicle in this bunker, if any, onto the bunker's southwest cell and lets it go, for a bunker that is sold
+/// or destroyed (BuildingClass::UnloadBunker, 0x4593A0). The walls make no move. A vehicle without tracks stays where it is.
+/// </summary>
+void BuildingClass::Unload_Bunker(void)
+{
+	if (BunkerLinkedItem == NULL || BunkerLinkedItem->RTTI != RTTI_UNIT) {
+		return;
+	}
+	UnitClass * unit = static_cast<UnitClass *>(BunkerLinkedItem);
+	Set_Ref(unit, unit->BunkerLinkedItem, NULL);
+	Set_Ref(this, BunkerLinkedItem, NULL);
+	unit->Locomotion->Power_On();
+	Coord exit = Center_Coord() + Coord(-CELL_LEPTON_W / 2, CELL_LEPTON_H / 2, 0);
+	exit.Z = unit->PositionCoord.Z;
+	unit->Locomotion->Force_Track(DriveLocomotionClass::EXIT_BUNKER, exit);
+	unit->Set_Speed(1.0);
+	if (Contains_Link(unit)) {
+		Transmit_Message(RADIO_OVER_OUT, unit);
+	}
+}
+
+
+/// <summary>
+/// Lowers the walls and sends the vehicle inside to a free cell southwest of the bunker, as the deploy order does
+/// (BuildingClass::EmptyBunker, 0x4595C0).
+/// </summary>
+void BuildingClass::Empty_Bunker(void)
+{
+	TechnoClass * leaving = BunkerLinkedItem;
+	Unload_Bunker();
+	Bunker_Walls_Down_Anims();
+	Sound_Effect(Rule->BunkerWallsDownSound, PositionCoord);
+	Assign_Mission(MISSION_GUARD);
+	if (leaving != NULL && leaving->RTTI == RTTI_UNIT) {
+		Cell const outside = Map.Nearby_Location(PositionCell + Cell(-1, 1), leaving->TClass->Speed);
+		leaving->Assign_Destination(&Map[outside]);
+		leaving->Assign_Mission(MISSION_MOVE);
+	}
+	Mark(MARK_CHANGE);
+}
+
+
+/// <summary>
+/// Lets go of the vehicle in the bunker, if any, and lowers the walls, for a vehicle that is lost or that a chronoshift
+/// took off the bunker's cells (BuildingClass::ClearBunker, 0x459470).
 /// </summary>
 void BuildingClass::Bunker_Down(void)
 {

@@ -128,7 +128,8 @@ class DriveLocomotionClass : public LocomotionClass, public IPiggyback
 			ENTER_BUNKER_NE,            // Tracks onto the middle of a tank bunker, heading northeast, southeast, southwest and northwest.
 			ENTER_BUNKER_SE,
 			ENTER_BUNKER_SW,
-			ENTER_BUNKER_NW
+			ENTER_BUNKER_NW,
+			EXIT_BUNKER                 // Track off the middle of a tank bunker onto its southwest cell.
 		};
 
 		/****************************************************************************
@@ -273,9 +274,10 @@ class DriveLocomotionClass : public LocomotionClass, public IPiggyback
 		void Lay_Track(void);
 		Point2D Smooth_Turn(Point2D const & adj, Dir256 & dir);
 
-		static TurnTrackType const TrackControl[71];
-		static RawTrackType const RawTracks[14];
+		static TurnTrackType const TrackControl[72];
+		static RawTrackType const RawTracks[15];
 		static TrackType const Track14[];
+		static TrackType const Track15[];
 		static TrackType const Track13[];
 		static TrackType const Track12[];
 		static TrackType const Track11[];

@@ -1914,6 +1914,10 @@ ResultType UnitClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 	}
 
 	if (res == RESULT_DESTROYED) {
+		// The walls of a vehicle's bunker go down with it (UnitClass::ReceiveDamage, 0x737C90).
+		if (Is_Bunkered()) {
+			static_cast<BuildingClass *>(BunkerLinkedItem)->Bunker_Down();
+		}
 		if (Class->DeathFrames > 0) {
 			if (DeathCounter == -1) {
 				DeathCounter = 0;
@@ -2141,7 +2145,7 @@ MissionType UnitClass::Idle_Guard_Mission(void) const
 	**	on a team, a slave, nor a slave manager.
 	*/
 	bool const area = House->IQ >= Rule->IQGuardArea || Has_Ability(ABILITY_GUARD_AREA) || Class->IsDefaultToGuardArea;
-	if (!area || Team != NULL || SlaveOwner != NULL || SlaveManager) {
+	if (!area || Team != NULL || SlaveOwner != NULL || SlaveManager || Is_Bunkered()) {
 		return(MISSION_GUARD);
 	}
 	return(MISSION_GUARD_AREA);
@@ -3966,6 +3970,12 @@ bool UnitClass::Harvesting(void)
  *=============================================================================================*/
 int UnitClass::Do_MISSION_UNLOAD(void)
 {
+	// The order drives a vehicle out of its tank bunker (UnitClass::Mission_Unload, 0x73D630).
+	if (Is_Bunkered()) {
+		static_cast<BuildingClass *>(BunkerLinkedItem)->Empty_Bunker();
+		return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
+	}
+
 	int delay = 0;
 	if (Do_Special_Unload(delay)) {
 		return(delay);
@@ -3997,7 +4007,7 @@ bool UnitClass::Do_Special_Unload(int & delay)
 
 	// A DeployFire=yes vehicle without IsSimpleDeployer or passenger seats fires its first weapon at its own cell
 	// and retries after 14 to 16 frames (UnitClass::Mission_Unload, 0x73D630). It never deploys, so it never uses DeployFireWeapon.
-	if (Class->IsDeployFire && Class->Max_Passengers() < 1 && BunkerLinkedItem == NULL) {
+	if (Class->IsDeployFire && Class->Max_Passengers() < 1) {
 		Assign_Target(&Map[Get_Cell()]);
 		Fire_At(&Map[Get_Cell()], 0);
 		delay = 14 + Random_Pick(0, 2);
@@ -5275,7 +5285,10 @@ ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_forc
 			**	passengers and are a transport vehicle. Otherwise, they cannot
 			**	perform any self action.
 			*/
-			if (Class->Max_Passengers() > 0) {
+			if (Is_Bunkered()) {
+				// The deploy order takes the vehicle out of its tank bunker (UnitClass::MouseOverObject, 0x73FD50).
+				action = ACTION_SELF;
+			} else if (Class->Max_Passengers() > 0) {
 				if (Class->IsNoManualUnload) {
 					// A NoManualUnload transport shows no deploy cursor and cannot be told to unload (Ares).
 					action = ACTION_SELECT;

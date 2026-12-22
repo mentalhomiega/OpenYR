@@ -26,7 +26,7 @@ The cursor shows the enter action over such a bunker and the no-entry action ove
 
 ## Fighting from a bunker
 
-While it is inside, the vehicle can be selected again and stays on the map. It takes no damage except from warheads with [`PenetratesBunker=yes`](/keys/penetratesbunker/#scope-warheadtype), and those warheads leave the bunker unharmed; any other attack has to destroy the bunker first. It does not drive out toward a target beyond its reach on its own; it forgets the target instead. It still chases, and so leaves the bunker, under an attack order, on a human player's area guard, or on a computer player's hunt. Its shots gain three bonuses:
+While it is inside, the vehicle stays on the map. A click selects it again, but a selection box passes over it. It takes no damage except from warheads with [`PenetratesBunker=yes`](/keys/penetratesbunker/#scope-warheadtype), and those warheads leave the bunker unharmed; any other attack has to destroy the bunker first. It never drives out toward a target beyond its reach. It forgets such a target instead, unless it is under an attack order, on a human player's area guard, or on a computer player's hunt. On area guard it goes back to plain guard. Its shots gain three bonuses:
 
 | Key | Effect |
 | --- | --- |
@@ -38,4 +38,10 @@ The vehicle sits sunk in the bunker: the bunker's front wall animation, with its
 
 ## Leaving
 
-Any order that moves the vehicle off the bunker's cells takes it out. The walls go down and [`BunkerWallsDownSound`](/keys/bunkerwallsdownsound/#scope-global-rules) plays. A vehicle destroyed inside leaves the bunker empty with its walls down. A bunker that is destroyed or sold lets its vehicle go where it stands.
+The deploy order takes the vehicle out: the player selects it and presses the Deploy key, or clicks it once more while it is the only selected object. The walls go down, [`BunkerWallsDownSound`](/keys/bunkerwallsdownsound/#scope-global-rules) plays, and the vehicle drives out to the southwest and stops on a free cell beside the bunker. No other order moves it.
+
+A vehicle lost inside leaves the bunker empty with its walls down. When the bunker is destroyed, sold or erased by a [temporal weapon](/systems/temporal-weapons/), its vehicle survives and drives onto the bunker's southwest cell.
+
+## Attacks on the vehicle inside
+
+An object ordered onto a vehicle in a bunker attacks the bunker in its place when it has a [temporal weapon](/systems/temporal-weapons/), a primary weapon whose warhead lifts vehicles ([`IsLocomotor=yes`](/keys/islocomotor/)), or an [`AirstrikeTeam`](/keys/airstriketeam/). A weapon with a [`Range`](/keys/range/#scope-weapontype) below 1.5 cells cannot be fired at the vehicle.

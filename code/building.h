@@ -756,6 +756,8 @@ class BuildingClass : public TechnoClass
 		bool Blocks_Cell(CellClass const * cell) const;
 		void Update_Bunker(void);
 		void Bunker_Down(void);
+		void Unload_Bunker(void);
+		void Empty_Bunker(void);
 		void Bunker_Walls_Down_Anims(void);
 		void Garrison_AI(void);
 		void Release_Allied_Teams(void) const;

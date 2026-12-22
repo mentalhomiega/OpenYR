@@ -8,4 +8,4 @@ when_omitted:
   value: none
 ---
 
-The sound played at a bunker when its vehicle drives out. It does not play when the vehicle or the bunker is destroyed.
+The sound played at a bunker when its vehicle leaves it on a deploy order or is lost inside. It does not play when the bunker is destroyed or sold.

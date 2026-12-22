@@ -2119,6 +2119,13 @@ void FootClass::Approach_Target(void)
  *=============================================================================================*/
 int FootClass::Do_MISSION_GUARD_AREA(void)
 {
+	// A vehicle in a tank bunker guards in place (FootClass::Mission_AreaGuard, 0x4D6AA0).
+	if (BunkerLinkedItem != NULL) {
+		Assign_Mission(MISSION_GUARD);
+		Commence();
+		return(1);
+	}
+
 	if (Retry_Structure_Entry()) {
 		return(Current_Mission_Control().Normal_Delay());
 	}
@@ -3731,6 +3738,11 @@ void FootClass::Assign_Destination(AbstractClass * target, bool)
 
 	// A held vehicle takes no orders, and a holder that moves lets go of its vehicle (0x4D94B0).
 	if (IsAttackedByLocomotor && target != NULL) {
+		return;
+	}
+
+	// A vehicle in a tank bunker stays there until a deploy order (0x4D94B0).
+	if (BunkerLinkedItem != NULL && target != NULL) {
 		return;
 	}
 	if (LocomotorTarget != NULL && target != NULL) {

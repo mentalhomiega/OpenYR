@@ -2890,13 +2890,35 @@ DriveLocomotionClass::TrackType const DriveLocomotionClass::Track14[] = {
 	{{0,0},DIR_NE}
 };
 
+// The drive off the middle of a tank bunker (gamemd 0x7E7968). The hull starts south and ends west on the bunker's southwest cell.
+DriveLocomotionClass::TrackType const DriveLocomotionClass::Track15[] = {
+	{{128,-128},(Dir256)128},
+	{{124,-112},(Dir256)132},
+	{{119,-96},(Dir256)136},
+	{{115,-80},(Dir256)140},
+	{{111,-64},(Dir256)144},
+	{{106,-57},(Dir256)148},
+	{{101,-50},(Dir256)152},
+	{{96,-44},(Dir256)156},
+	{{91,-37},(Dir256)160},
+	{{84,-32},(Dir256)164},
+	{{77,-27},(Dir256)168},
+	{{70,-22},(Dir256)172},
+	{{64,-17},(Dir256)176},
+	{{48,-12},(Dir256)180},
+	{{32,-8},(Dir256)184},
+	{{16,-4},(Dir256)188},
+
+	{{0,0},(Dir256)192}
+};
+
 
 /*
 **	There are a limited basic number of tracks that a vehicle can follow. These
 **	are they. Each track can be interpreted differently but this is controlled
 **	by the TrackControl structure elaborated elsewhere.
 */
-DriveLocomotionClass::RawTrackType const DriveLocomotionClass::RawTracks[14] = {
+DriveLocomotionClass::RawTrackType const DriveLocomotionClass::RawTracks[15] = {
 	{Track1, -1, 0, -1},
 	{Track2, -1, 0, -1},
 	{Track3, 37, 12, 22},
@@ -2910,7 +2932,8 @@ DriveLocomotionClass::RawTrackType const DriveLocomotionClass::RawTracks[14] = {
 	{Track11, -1, 0, -1},
 	{Track12, -1, 0, -1},
 	{Track13, -1, 0, -1},
-	{Track14, -1, 0, -1}
+	{Track14, -1, 0, -1},
+	{Track15, -1, 0, -1}
 };
 
 
@@ -2919,7 +2942,7 @@ DriveLocomotionClass::RawTrackType const DriveLocomotionClass::RawTracks[14] = {
 **	table determines which track to use and what modifying operations need
 **	be performed on the track data.
 */
-DriveLocomotionClass::TurnTrackType const DriveLocomotionClass::TrackControl[71] = {
+DriveLocomotionClass::TurnTrackType const DriveLocomotionClass::TrackControl[72] = {
 	{1,	0,		DIR_N,	F_},                                                                // 0-0
 	{3,	7,		DIR_NE,	F_D},                                                               //	0-1 (raw chart)
 	{4,	9,		DIR_E,	F_D},                                                               //	0-2 (raw chart)
@@ -2991,7 +3014,8 @@ DriveLocomotionClass::TurnTrackType const DriveLocomotionClass::TrackControl[71]
 	{14,	14,	DIR_NE,	F_},                                                            // Drive onto the middle of a tank bunker, heading northeast.
 	{14,	14,	DIR_SE,	F_Y},                                                           // Drive onto the middle of a tank bunker, heading southeast.
 	{14,	14,	DIR_SW,	F_T},                                                           // Drive onto the middle of a tank bunker, heading southwest.
-	{14,	14,	DIR_NW,	F_X}                                                            // Drive onto the middle of a tank bunker, heading northwest.
+	{14,	14,	DIR_NW,	F_X},                                                           // Drive onto the middle of a tank bunker, heading northwest.
+	{15,	15,	DIR_W,	F_}                                                             // Drive off the middle of a tank bunker.
 };
 
 

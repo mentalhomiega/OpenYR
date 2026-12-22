@@ -7421,6 +7421,10 @@ bool TechnoClass::Can_Player_Move(void) const
 	if (SlaveOwner != NULL && RTTI == RTTI_INFANTRY && ((InfantryClass const *)this)->Class->IsSlaved) {
 		return(false);
 	}
+	// A vehicle in a tank bunker leaves by a deploy order alone (TechnoClass::IsControllable, 0x700C40).
+	if (BunkerLinkedItem != NULL) {
+		return(false);
+	}
 	if (House->Is_Player_Control() && !Is_Immobilized()) {
 		return(true);
 	}
@@ -7461,7 +7465,7 @@ bool TechnoClass::Can_Deploy_Now(void) const
 	if (unit != NULL) {
 		blocked = unit->Is_Immobilized() || unit->CurrentTube >= TUBE_FIRST;
 		// A DeployFire=yes vehicle fires where it stands, so a vehicle with no seats is not blocked for it.
-		if (unit->Class->DeploysInto == NULL && unit->Class->Max_Passengers() == 0 && !unit->Class->IsMobileEMP && !unit->Class->IsSimpleDeployer && !unit->Class->IsDeployer && !unit->Class->IsDeployFire) {
+		if (unit->Class->DeploysInto == NULL && unit->Class->Max_Passengers() == 0 && !unit->Class->IsMobileEMP && !unit->Class->IsSimpleDeployer && !unit->Class->IsDeployer && !unit->Class->IsDeployFire && !Is_Bunkered()) {
 			blocked = true;
 		}
 		// A vehicle that deploys into a structure cannot deploy while a parasite is inside it (TechnoClass::CanDeploySlashUnload, 0x700EB4).

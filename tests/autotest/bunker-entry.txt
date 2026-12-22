@@ -4,14 +4,14 @@
 ; 0x7FFF), drives the tank onto the middle on track 0x43..0x46, turns the hull south (0x8000), starts the walls anims (SPECIAL_ONE and
 ; SPECIAL_TWO) once the turn is done, and then links the tank in, deselects it and plays BunkerWallsUpSound. The click goes through the
 ; same Active_Click_With path as a real click on the bunker. The Bunker: lines name the step reached, its frame, and the hull and its
-; desired facing (16-bit angle as a signed number: 0 north, 16384 east, -32768 south, -16384 west). At frame 450 the player sends the
-; tank out with a move order, which takes the walls down and frees the bunker, and at frame 565 sends it in again.
+; desired facing (16-bit angle as a signed number: 0 north, 16384 east, -32768 south, -16384 west). At frame 450 the player deploys the
+; tank, which takes the walls down and drives it out to the southwest (BuildingClass::EmptyBunker, 0x4595C0), and at frame 565 sends it in again.
 ; The old repro placed the Rhino at 63,48, which is water in this map: the tank had no path and stayed on Guard.
 ; Expected: "action HTNK on NATBNK: Enter" at frame 250. The step lines run in order 1 to 6. Step 2 turns the hull toward the
 ; middle: desired is a diagonal (-8318, northwest, for the tank on 63,44). Step 3 shows the hull on it, the track under way. Step 4
 ; sets desired to -32768 (south). Step 5, the walls starting, shows hull -32768 and desired -32768, so the hull is south before the
 ; walls rise. Step 6 links the tank. "bunker NATBNK cell 62,43 holds nothing" at frames 300 and 370 (before the link), "holds HTNK"
-; at frames 400 and 440, "holds nothing" at frame 550, after the tank has driven off the bunker's cells to 65,47, and "holds HTNK"
+; at frames 400 and 440, "holds nothing" at frame 550, after the tank has driven off the bunker's cells, and "holds HTNK"
 ; at frame 740 after a second run of steps 1 to 6 (from frame 621), whose step 5 again shows hull -32768. The animlog lines show
 ; primary -32768 from frame 370 on. The capture at frame 440 shows the tank in the bunker with its hull toward the lower left of
 ; the screen and the walls up.
@@ -43,7 +43,8 @@
 440 bunkers
 440 command ScreenCapture
 442 windowshot bunker-entry-in
-450 clickcell HTNK 65 47
+449 select HTNK
+450 command DeployObject
 550 bunkers
 550 animlog HTNK
 560 select HTNK

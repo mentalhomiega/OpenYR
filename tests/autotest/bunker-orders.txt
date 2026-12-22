@@ -1,0 +1,46 @@
+; A Rhino (HTNK) inside a Tank Bunker (NATBNK) leaves it on a deploy order alone (FootClass::SetDestination, 0x4D94B0, TechnoClass::IsControllable,
+; 0x700C40, and UnitClass::Mission_Unload, 0x73D630, into BuildingClass::EmptyBunker, 0x4595C0).
+; 1. A click on the ground and a move order leave it inside, and so does a hit from a soldier beyond its range, which it does not follow.
+; 2. The Deploy key drives it out to the southwest of the bunker, and so does a click on it while it is selected.
+; 3. Sent in again, it survives the bunker's destruction.
+; Expected: "holds HTNK" at frames 440, 520 and 600, "holds nothing" at 760 with HTNK near 61,44, "holds HTNK" at 1000,
+; "holds nothing" at 1120, "holds HTNK" at 1360, and one live HTNK at 1440.
+; Before the fix the move order took it out, and the deploy order did nothing.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/bunker-orders.txt -Map XMP08T2.MAP -Seconds 120 -Filter "AUTOTEST   (bunker|where|action|clickcell|canmove|reaction|hit)|Exception"
+30 reveal
+31 view 62 43
+40 own NATBNK 62 43
+50 own HTNK 65 47
+245 select HTNK
+250 clickon HTNK 62 43
+440 bunkers
+445 select HTNK
+450 clickcell HTNK 65 47
+455 canmove HTNK
+460 move HTNK 65 47
+520 bunkers
+521 where HTNK
+530 neutral E2 62 34
+540 hit HTNK:SA@E2 5
+541 reaction HTNK
+600 bunkers
+601 where HTNK
+610 kill E2
+620 select HTNK
+640 command DeployObject
+660 where HTNK
+760 bunkers
+761 where HTNK
+770 select HTNK
+775 clickon HTNK 62 43
+1000 bunkers
+1005 select HTNK
+1010 windowcell click 63 44 0 -6
+1120 bunkers
+1121 where HTNK
+1130 select HTNK
+1135 clickon HTNK 62 43
+1360 bunkers
+1370 kill NATBNK 1
+1440 where HTNK
+1450 quit

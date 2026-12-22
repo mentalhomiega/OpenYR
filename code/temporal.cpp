@@ -227,6 +227,9 @@ void TemporalClass::Update(void)
 			occupant->Delete_Me();
 		}
 		building->Update_Threat_In_Cell();
+		building->Unload_Bunker();
+	} else if (target->Is_Bunkered()) {
+		static_cast<BuildingClass *>(target->BunkerLinkedItem)->Bunker_Down();
 	}
 	// The target's slaves go to the warp's owner before the kill, as gamemd's TemporalClass::Update does.
 	if (target->SlaveManager) {
