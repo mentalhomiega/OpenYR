@@ -91,6 +91,7 @@
 #include "warhead.h"
 #include "waypoint.h"
 #include "weapon.h"
+#include "winehost.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -385,6 +386,9 @@ void Print_CRCs(EventClass const * events, int count, unsigned const * crc_ring,
 	Get_CPU_Type(cpu_type, vendor, sizeof(vendor) - 1);
 	fprintf(fp, "CPU vendor: %s\r\n", vendor);
 	fprintf(fp, "CPU: %s\n", Cpu_Description().c_str());
+	if (Running_On_Wine()) {
+		fprintf(fp, "System: %s\n", Wine_Description());
+	}
 	fprintf(fp, "Mods: %s\n", Mods_Description().c_str());
 
 	fprintf(fp, "Frames: %d\n", Frame);

@@ -59,6 +59,7 @@
 #include "resource.h"
 #include "version.h"
 #include "win.h"
+#include "winehost.h"
 
 #include <commctrl.h>
 #include <dbghelp.h>
@@ -206,6 +207,9 @@ struct ExceptionCodeType
 	char const * Description;
 };
 
+// Raised by Wine, with the names of the library and the function as parameters.
+static DWORD const EXCEPTION_WINE_STUB = 0x80000100;
+
 static ExceptionCodeType const ExceptionCodes[] = {
 	{ EXCEPTION_ACCESS_VIOLATION, "EXCEPTION_ACCESS_VIOLATION",
 		"The thread tried to read from or write to a virtual address it does not have access to." },
@@ -259,6 +263,8 @@ static ExceptionCodeType const ExceptionCodes[] = {
 		"A security check detected a buffer overrun or a comparable fatal condition." },
 	{ 0xC0000374, "STATUS_HEAP_CORRUPTION",
 		"The heap was found corrupt. The damage was usually done well before this point." },
+	{ EXCEPTION_WINE_STUB, "EXCEPTION_WINE_STUB",
+		"The game called a Windows function that this Wine does not have." },
 	{ EXCEPTION_OPENTS_FATAL, "OPENTS_FATAL_ERROR",
 		"The engine reported an unrecoverable error and ended the process itself." },
 	{ EXCEPTION_OPENTS_TERMINATE, "OPENTS_TERMINATE",
@@ -691,6 +697,11 @@ static void Append_Exception_Description(EXCEPTION_RECORD const * record)
 		}
 
 		Exception_Printf("Access      : 0x" ADDRESS_FORMAT " was %s.\r\n", (DWORD_PTR)record->ExceptionInformation[1], operation);
+	}
+
+	// A function that Wine knows by number only has no name to print.
+	if (record->ExceptionCode == EXCEPTION_WINE_STUB && record->NumberParameters >= 2 && record->ExceptionInformation[1] > 0xFFFF) {
+		Exception_Printf("Function    : %s in %s\r\n", (char const *)record->ExceptionInformation[1], (char const *)record->ExceptionInformation[0]);
 	}
 
 	// The engine's own codes carry their message as the first parameter, pointing into static
@@ -1160,6 +1171,15 @@ static void Append_Symbol_File_Id(void)
 }
 
 
+// Names Wine or Proton in the report, and writes nothing on Windows.
+static void Append_Wine_Host(void)
+{
+	if (Running_On_Wine()) {
+		Exception_Printf("System      : %s\r\n", Wine_Description());
+	}
+}
+
+
 /// <summary>
 /// Builds the whole machine state report into the static report buffer.
 /// </summary>
@@ -1192,6 +1212,7 @@ static void Build_Exception_Report(EXCEPTION_POINTERS * e_info, DWORD crashed_th
 #endif
 
 	Append_Symbol_File_Id();
+	Append_Wine_Host();
 
 	Exception_Printf("Executable  : %s\r\n", ExecutablePath);
 	Exception_Printf("Command line: %s\r\n", GetCommandLineA());
@@ -1871,6 +1892,7 @@ bool Exception_Describe_Stall(StallCaptureType const * capture, ULONGLONG busy_m
 						link_time.wHour, link_time.wMinute, link_time.wSecond);
 		}
 		Append_Symbol_File_Id();
+		Append_Wine_Host();
 
 		Append_Stall_Load(busy_milliseconds, stalled_milliseconds);
 		Append_Stalled_Thread(*capture, symbols);

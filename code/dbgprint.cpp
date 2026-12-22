@@ -17,6 +17,7 @@
 
 #include "opents_build.h"
 #include "win.h"
+#include "winehost.h"
 
 #include <shellapi.h>
 
@@ -419,7 +420,7 @@ R"ART(
 		}
 	}
 
-	snprintf(line, sizeof(line), "System   : %s\n", system);
+	snprintf(line, sizeof(line), "System   : %s%s%s\n", Wine_Description(), Running_On_Wine() ? ", as " : "", system);
 	Write_Message_Locked(line, false);
 
 	// Windows before 10 version 1903 ignores the manifest's request for UTF-8.
