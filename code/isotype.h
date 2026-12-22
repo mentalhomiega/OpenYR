@@ -718,6 +718,9 @@ inline IsometricTileType operator += (IsometricTileType & t1, int t2)
 
 IsometricTileType Pick_Ice_Tile_Set(void);
 
+// One byte for each pixel of a cell's ISO_TILE_PIXEL_W by ISO_TILE_PIXEL_H rectangle: 0xDB where its tile covers it, a space elsewhere.
+unsigned char const * Iso_Tile_Mask(void);
+
 inline Point2D IsoTile_Dimensions(const IsometricTileTypeClass * isotype)
 {
 	int w = ((IsoTileSet const *)isotype->Get_Image_Data())->Map_Width();

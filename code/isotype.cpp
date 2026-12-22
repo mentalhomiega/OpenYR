@@ -76,8 +76,7 @@ static int Iso_Row_Width(int y)
 	return(y < ISO_HEIGHT / 2 ? 4 * (y + 1) : ISO_WIDTH - 4 * (y - ISO_HEIGHT / 2 + 1));
 }
 
-// One byte per pixel of the ISO_WIDTH by ISO_HEIGHT cell: 0xDB where the tile covers it, a space elsewhere.
-static unsigned char const * Iso_Tile_Mask(void)
+unsigned char const * Iso_Tile_Mask(void)
 {
 	static unsigned char mask[ISO_WIDTH * ISO_HEIGHT];
 	static bool built = false;
