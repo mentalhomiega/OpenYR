@@ -1,0 +1,91 @@
+; Mental Omega Epsilon 23 Reality Check [EREALITY], stage 2: Libra teleports south until she sees one of the hidden markers.
+; The visible area follows her by 260 line-crossing triggers (Y_nnn), and a marker (MDUMMY2 in row 517) springs 01003147 when it is discovered,
+; which names the Comm Tower as the goal.
+; Forced: stages 0 and 1 as in mo-ereality-win.txt, and the player's units are invulnerable.
+; By orders: Libra (LIBRA2) goes round the water by short jumps and then south-east.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent133 -Script src-agent133/tests/autotest/mo-ereality-stage2.txt -Mods MentalOmega -Map EREALITY.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST   where LIBRA2 of|trigger fired frame [0-9]+: (Y_NO|01003147|01003161)|AUTOTEST wait|Game end|Exception"
+; Expected: Libra ends on 350,173 (a jump to a cell that is taken is refused, and the next one makes up for it), the Y_NO triggers spring as she
+; passes, 01003147 springs near frame 5847 as she lands on 345,168, and 01003161 "2- Objective B" follows.
+1 triggerlog 1
+3 command DebugInvulnerable
+2 detaillog 0
+610 killhouse Sisters 2
+700 kill YABIO1
+701 kill YABIO2
+706 killhouse Sisters 2
+708 waittrigger 01000457 3000
+710 move LIBRA 36 205
+712 waittrigger 01000521 3000
+714 waittrigger 01000553 3000
+720 waittrigger 01002178 9000
+800 move LIBRA2 218 38
+858 where LIBRA2
+860 move LIBRA2 216 45
+918 where LIBRA2
+920 move LIBRA2 209 45
+978 where LIBRA2
+980 move LIBRA2 208 51
+1038 where LIBRA2
+1040 move LIBRA2 210 56
+1098 where LIBRA2
+1100 move LIBRA2 209 60
+1158 where LIBRA2
+1160 move LIBRA2 214 69
+1218 where LIBRA2
+1220 move LIBRA2 220 73
+1278 where LIBRA2
+1280 move LIBRA2 227 75
+1338 where LIBRA2
+1340 move LIBRA2 234 76
+1398 where LIBRA2
+1400 move LIBRA2 241 76
+1458 where LIBRA2
+1460 move LIBRA2 248 76
+1518 where LIBRA2
+1520 move LIBRA2 250 73
+1578 where LIBRA2
+1580 move LIBRA2 255 78
+1638 where LIBRA2
+1640 move LIBRA2 260 83
+1698 where LIBRA2
+1700 move LIBRA2 263 86
+1758 where LIBRA2
+1760 move LIBRA2 267 91
+1818 where LIBRA2
+1820 move LIBRA2 270 93
+1878 where LIBRA2
+1880 move LIBRA2 275 98
+1938 where LIBRA2
+1940 move LIBRA2 280 102
+1998 where LIBRA2
+2000 move LIBRA2 285 108
+2058 where LIBRA2
+2060 move LIBRA2 290 114
+2118 where LIBRA2
+2120 move LIBRA2 295 118
+2178 where LIBRA2
+2180 move LIBRA2 300 123
+2238 where LIBRA2
+2240 move LIBRA2 305 128
+2298 where LIBRA2
+2300 move LIBRA2 310 133
+2358 where LIBRA2
+2360 move LIBRA2 315 138
+2418 where LIBRA2
+2420 move LIBRA2 320 144
+2478 where LIBRA2
+2480 move LIBRA2 325 148
+2538 where LIBRA2
+2540 move LIBRA2 330 154
+2598 where LIBRA2
+2600 move LIBRA2 335 158
+2658 where LIBRA2
+2660 move LIBRA2 340 164
+2718 where LIBRA2
+2720 move LIBRA2 345 168
+2778 where LIBRA2
+2780 move LIBRA2 350 173
+2838 where LIBRA2
+2840 waittrigger 01003147 300
+2842 waittrigger 01003161 600
+2844 quit
