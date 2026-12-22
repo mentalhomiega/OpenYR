@@ -1,0 +1,13 @@
+; An elite Navy SEAL (GHOST) ordered onto a structure answers with its VoiceSecondaryWeaponAttack, as Ares does when the type has no
+; elite line for the weapon.
+; Expected: both attackvoice lines name SealSpecialAttack. Before the change the second, for the elite SEAL, said none.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/mo-elite-weapon-voice.txt -Mods MentalOmega  -Uncapped -Seconds 60 -Filter "AUTOTEST +(attackvoice|elite)|Exception"
+30 command CenterBase
+35 reveal
+40 own GHOST 62 42
+41 enemy NAPOWR 66 42
+60 attackvoice GHOST 66 42
+70 elite GHOST
+80 attackvoice GHOST 66 42
+90 quit
