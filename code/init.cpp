@@ -6089,6 +6089,20 @@ class SelectSameTypeCommandClass : public CommandClass
 };
 
 
+// The remembered objects that are still the player's and on the map.
+static std::vector<TechnoClass *> Resolve_Own_Technos(std::vector<TargetClass> const & targets)
+{
+	std::vector<TechnoClass *> list;
+	for (TargetClass const & target : targets) {
+		TechnoClass * techno = target.As_Techno();
+		if (techno != NULL && techno->IsActive && !techno->IsInLimbo && techno->House->Is_Player_Control()) {
+			list.push_back(techno);
+		}
+	}
+	return(list);
+}
+
+
 /// <summary>
 /// Narrows a mixed selection to one tier at a time. The selection the filter started from is
 /// remembered, so repeated presses cycle through its tiers and the add-lower form grows it back.
@@ -6108,7 +6122,6 @@ class SelectionFilterClass
 
 		static bool Same_Set(TechnoList a, TechnoList b);
 		static bool Is_Union(TechnoList const & current, TechnoList const & a, TechnoList const & b);
-		TechnoList Resolve_Last_Full(void) const;
 
 		TierFunction Tier;
 		std::vector<TargetClass> LastFull;
@@ -6145,7 +6158,7 @@ void SelectionFilterClass::Execute(bool add_lower)
 		return;
 	}
 
-	TechnoList last_full = Resolve_Last_Full();
+	TechnoList last_full = Resolve_Own_Technos(LastFull);
 	TechnoList last_tiers[3];
 	for (TechnoClass * techno : last_full) {
 		last_tiers[Tier(techno)].push_back(techno);
@@ -6219,19 +6232,6 @@ bool SelectionFilterClass::Is_Union(TechnoList const & current, TechnoList const
 	TechnoList joined(a);
 	joined.insert(joined.end(), b.begin(), b.end());
 	return(Same_Set(current, joined));
-}
-
-
-SelectionFilterClass::TechnoList SelectionFilterClass::Resolve_Last_Full(void) const
-{
-	TechnoList list;
-	for (TargetClass const & target : LastFull) {
-		TechnoClass * techno = target.As_Techno();
-		if (techno != NULL && techno->IsActive && !techno->IsInLimbo && techno->House->Is_Player_Control()) {
-			list.push_back(techno);
-		}
-	}
-	return(list);
 }
 
 
@@ -6374,16 +6374,6 @@ class SelectOneLessCommandClass : public CommandClass
 			}
 		}
 };
-
-
-/// <summary>
-/// Forgets the selections the veterancy and health filters were started from.
-/// </summary>
-void Reset_Selection_Filters(void)
-{
-	VeterancyFilterCommandClass::Filter.Reset();
-	HealthFilterCommandClass::Filter.Reset();
-}
 
 
 class ManualPlaceCommandClass : public CommandClass
@@ -7220,6 +7210,13 @@ class TierNavigationClass
 
 		explicit TierNavigationClass(TierFunction tier) : Tier(tier) {}
 
+		void Reset(void)
+		{
+			Source.clear();
+			Shown.clear();
+			Next_Tier = 0;
+		}
+
 		void Select_Next_Tier(void)
 		{
 			if (PlayerPtr->Is_Watching()) {
@@ -7231,25 +7228,26 @@ class TierNavigationClass
 				for (int i = 0; i < CurrentObject.Count(); i++) {
 					ObjectClass * obj = CurrentObject[i];
 					if (obj->Is_Techno() && ((TechnoClass *)obj)->House->Is_Player_Control()) {
-						Source.push_back((TechnoClass *)obj);
+						Source.push_back(TargetClass((TechnoClass *)obj));
 					}
 				}
 				if (Source.empty()) {
 					for (int i = 0; i < Technos.Count(); i++) {
 						TechnoClass * techno = Technos[i];
 						if (techno != NULL && techno->IsActive && techno->IsDown && techno->House->Is_Player_Control()) {
-							Source.push_back(techno);
+							Source.push_back(TargetClass(techno));
 						}
 					}
 				}
 			}
 
+			std::vector<TechnoClass *> const source = Resolve_Own_Technos(Source);
 			for (int attempt = 0; attempt < 3; attempt++) {
 				int const wanted = Next_Tier;
 				Next_Tier = (Next_Tier + 1) % 3;
 
 				std::vector<TechnoClass *> matches;
-				for (TechnoClass * techno : Source) {
+				for (TechnoClass * techno : source) {
 					if (Tier(techno) == wanted) {
 						matches.push_back(techno);
 					}
@@ -7258,10 +7256,11 @@ class TierNavigationClass
 				if (!matches.empty()) {
 					Unselect_All();
 					SelectionVoiceScope voice;
+					Shown.clear();
 					for (TechnoClass * techno : matches) {
 						voice.Select(techno);
+						Shown.push_back(TargetClass(techno));
 					}
-					Shown = matches;
 					return;
 				}
 			}
@@ -7270,11 +7269,12 @@ class TierNavigationClass
 	private:
 		bool Shows_Last_Result(void) const
 		{
-			if (Shown.empty() || CurrentObject.Count() != (int)Shown.size()) {
+			std::vector<TechnoClass *> const shown = Resolve_Own_Technos(Shown);
+			if (shown.empty() || CurrentObject.Count() != (int)shown.size()) {
 				return(false);
 			}
 			for (int i = 0; i < CurrentObject.Count(); i++) {
-				if (std::find(Shown.begin(), Shown.end(), CurrentObject[i]) == Shown.end()) {
+				if (std::find(shown.begin(), shown.end(), CurrentObject[i]) == shown.end()) {
 					return(false);
 				}
 			}
@@ -7283,8 +7283,8 @@ class TierNavigationClass
 
 		TierFunction Tier;
 		int Next_Tier = 0;
-		std::vector<TechnoClass *> Source;
-		std::vector<TechnoClass *> Shown;
+		std::vector<TargetClass> Source;
+		std::vector<TargetClass> Shown;
 };
 
 
@@ -7311,7 +7311,6 @@ class HealthNavCommandClass : public CommandClass
 			Navigator.Select_Next_Tier();
 		}
 
-	private:
 		inline static TierNavigationClass Navigator{&Health_Tier};
 };
 
@@ -7339,9 +7338,20 @@ class VeterancyNavCommandClass : public CommandClass
 			Navigator.Select_Next_Tier();
 		}
 
-	private:
 		inline static TierNavigationClass Navigator{&Veterancy_Tier};
 };
+
+
+/// <summary>
+/// Forgets the selections the veterancy and health filters and navigators were started from.
+/// </summary>
+void Reset_Selection_Filters(void)
+{
+	VeterancyFilterCommandClass::Filter.Reset();
+	HealthFilterCommandClass::Filter.Reset();
+	VeterancyNavCommandClass::Navigator.Reset();
+	HealthNavCommandClass::Navigator.Reset();
+}
 
 
 /// <summary>
