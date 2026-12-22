@@ -1,0 +1,16 @@
+; The Deploy key with a deployed and a flying Siege Chopper (SCHP) selected deploys the flying one and leaves the other deployed, as gamemd's deploy
+; command (0x730AF0) does for IsSimpleDeployer vehicles.
+; Expected: one "deploys" line for the first order and one for the second, and no "packs up" line. Before the fix the second order packed the first up.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/deploy-mixed-choppers.txt -Map XMP29U2.MAP -Seconds 90 -Filter "Deploy: |AUTOTEST   (where|selected)|Exception"
+10 command CenterBase
+20 reveal
+40 own SCHP 60 20
+60 select SCHP
+61 command DeployObject
+300 where SCHP
+310 own SCHP 65 20
+330 select SCHP
+331 selected
+332 command DeployObject
+600 where SCHP
+610 quit

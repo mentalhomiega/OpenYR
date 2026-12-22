@@ -20,6 +20,8 @@ DeployFire=yes
 Secondary=MyArtilleryGun ; fired while deployed
 ```
 
+When the player presses the Deploy key with deployed and mobile vehicles of this kind selected, only the mobile ones deploy. [`Deployer=yes`](/keys/deployer/#scope-infantrytype) soldiers count with them.
+
 The vehicle deploys in these steps:
 
 1. A [`DeployToLand=yes`](/keys/deploytoland/) vehicle in the air drops its target and lands on its cell.

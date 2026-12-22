@@ -4077,6 +4077,25 @@ static InfantryClass const * Deployer_Soldier(ObjectClass const * obj)
 }
 
 
+// Whether the object is a soldier or vehicle that switches between a deployed and a mobile state.
+static bool Switches_By_Deploying(ObjectClass const * obj)
+{
+	return(Deployer_Soldier(obj) != NULL
+		|| (obj != NULL && obj->RTTI == RTTI_UNIT && static_cast<UnitClass const *>(obj)->Class->IsSimpleDeployer));
+}
+
+
+// Whether such an object is deployed, a vehicle in its deploy animation included.
+static bool Stands_Deployed(ObjectClass const * obj)
+{
+	if (InfantryClass const * soldier = Deployer_Soldier(obj)) {
+		return(soldier->Is_Deployed());
+	}
+	UnitClass const * unit = static_cast<UnitClass const *>(obj);
+	return(unit->IsSimpleDeployed || unit->SimpleDeployFrame != -1);
+}
+
+
 class DeployCommandClass : public CommandClass
 {
 	public:
@@ -4099,17 +4118,15 @@ class DeployCommandClass : public CommandClass
 					return;
 				}
 				// Matches the mixed-selection test in gamemd's deploy command (FUN_00730AF0, 0x730AF0): with
-				// dug-in and not-dug-in deployer soldiers selected, the dug-in ones get no deploy event.
-				bool dug_in = false;
-				bool not_dug_in = false;
+				// deployed and mobile soldiers or simple deployers selected, the deployed ones get no deploy event.
+				bool deployed = false;
+				bool mobile = false;
 				for (int index = 0; index < CurrentObject.Count(); index++) {
-					InfantryClass const * soldier = Deployer_Soldier(CurrentObject[index]);
-					if (soldier != NULL) {
-						dug_in = dug_in || soldier->Is_Deployed();
-						not_dug_in = not_dug_in || !soldier->Is_Deployed();
+					if (Switches_By_Deploying(CurrentObject[index])) {
+						(Stands_Deployed(CurrentObject[index]) ? deployed : mobile) = true;
 					}
 				}
-				bool const mixed = dug_in && not_dug_in;
+				bool const mixed = deployed && mobile;
 
 				bool done = false;
 				AllowVoice = true;
@@ -4119,8 +4136,7 @@ class DeployCommandClass : public CommandClass
 					bool evacuate = garrison != NULL && garrison->House->Is_Player_Control() && (garrison->Occupants.Count() > 0
 						|| garrison->Holds_Absorbed());
 					if (obj != NULL && (obj->Can_Player_Move() || obj->Can_Player_Fire() || evacuate)) {
-						InfantryClass const * soldier = Deployer_Soldier(obj);
-						if (mixed && soldier != NULL && soldier->Is_Deployed()) {
+						if (mixed && Switches_By_Deploying(obj) && Stands_Deployed(obj)) {
 							continue;
 						}
 						TechnoClass * tech = dynamic_cast<TechnoClass *>(obj);
