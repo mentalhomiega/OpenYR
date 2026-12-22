@@ -1,0 +1,12 @@
+; A computer player drops a base node that already has a cell, as a lost structure's has, when the structure can go neither there nor
+; anywhere else. As in ai-unplaceable-node.txt the plan names TESTNOPLACE, which no search places; its node gets the cell 5,5.
+; Expected: "drops TESTNOPLACE ... after 3 failed searches", and aisummary shows more structures at frame 8000 than at 6000.
+; Before the fix there was no "drops" line, and the computer started TESTNOPLACE again until the end.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/ai-lost-structure-no-place.txt -Mods src-agent143/tests/autotest/ai-unplaceable-node -AICountries 0 -Uncapped -Seconds 300 -Filter "BUILDTRACE.*(TESTNOPLACE|drops)|aisummary|basenodecell|Exception"
+10 buildtrace 1
+30 command CenterBase
+2000 basenodecell TESTNOPLACE 5 5
+3000 basenodecell TESTNOPLACE 5 5
+6000 aisummary
+8000 aisummary
+8001 quit

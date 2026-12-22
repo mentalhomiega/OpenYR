@@ -9512,6 +9512,23 @@ static void Buildtrace_Step(StepType const & step)
 }
 
 
+// basenodecell <TypeID> x y: gives each unbuilt node of that structure in the first computer house's base plan the cell, as
+// the plan of a structure that was built there and lost has.
+static void Basenodecell_Step(StepType const & step)
+{
+	HouseClass * house = First_Computer_House(false);
+	TechnoTypeClass const * type = Find_Type(step.Argument);
+	int nodes = 0;
+	for (int index = 0; house != NULL && type != NULL && type->RTTI == RTTI_BUILDINGTYPE && index < house->Base.Nodes.Count(); index++) {
+		if (house->Base.Nodes[index].Type == type->Fetch_Heap_ID() && !house->Base.Is_Built(index)) {
+			house->Base.Nodes[index].CellID = Cell(step.X, step.Y);
+			nodes++;
+		}
+	}
+	DebugString("AUTOTEST basenodecell %s: %d nodes at %d,%d\n", step.Argument.c_str(), nodes, step.X, step.Y);
+}
+
+
 static void Teams_Step(StepType const &)
 {
 	for (int index = 0; index < Teams.Count(); index++) {
@@ -12333,6 +12350,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"damagetrace", Damagetrace_Step},
 		{"detaillog", Detaillog_Step},
 		{"buildtrace", Buildtrace_Step},
+		{"basenodecell", Basenodecell_Step},
 		{"teams", Teams_Step},
 		{"banims", Banims_Step},
 		{"banimstate", Banimstate_Step},

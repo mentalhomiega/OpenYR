@@ -3954,10 +3954,9 @@ int BuildingClass::Exit_Structure(TechnoClass * base)
 			**	Find a suitable new spot to place.
 			*/
 			placementcoord = search_for_place();
-			if (placementcoord == COORD_NONE) {
-				return(0);
+			if (placementcoord != COORD_NONE) {
+				node->CellID = placementcoord.As_Cell();
 			}
-			node->CellID = placementcoord.As_Cell();
 		}
 
 	} else {
