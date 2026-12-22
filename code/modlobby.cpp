@@ -112,6 +112,7 @@ void Read_Declarations(DeclaredType & declared, char const * lobby)
 	declared.Declarations.Read(maps, options, lobby);
 	declared.Declarations.CustomMapModes = Split_List(declaring->LobbyCustomMapModes, ',', TRIM_SPACE_TAB, true);
 	declared.Declarations.CoopEnemiesAllied = declaring->LobbyCoopEnemiesAllied;
+	declared.Declarations.CoopMinPlayers = declaring->LobbyCoopMinPlayers;
 	declared.Declarations.Drop_Duplicate_Modes();
 	declared.Declarations.Check_Map_Codes([&declaring](std::string const & path) { return(File_Exists_In(declaring->Folder, path)); },
 		declaring->LobbyLegacyMapCode);

@@ -713,6 +713,9 @@ bool Net2Can_Start(bool allow_unaccepted)
 	} else if (Session.Players.Count() == 1 && Session.Options.AIPlayers == 0) {
 		PMessagePrintf(-1, Fetch_String(TXT_ONLY_ONE));
 		ok = false;
+	} else if (std::string const too_few = Lan_Lobby_Layout(true).People_Problem(playing); !too_few.empty()) {
+		PMessagePrintf(-1, "%s", too_few.c_str());
+		ok = false;
 	} else {
 		for (int i = 0; i < Session.Players.Count(); i++) {
 			if (Session.Players[i]->Player.Status == 0 && (!allow_unaccepted || !Net2_Cannot_Play().empty())) {

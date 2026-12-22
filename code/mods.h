@@ -73,6 +73,8 @@ class ModClass
 		bool LobbyHideUnplayableModes = false;
 		// [Lobby] CoopEnemiesAllied=: whether the computer seats a co-op or challenge map fixes are allies of each other.
 		bool LobbyCoopEnemiesAllied = true;
+		// [Lobby] CoopMinPlayers=: whether a co-op map needs as many people as its MinPlayers says before a host can start it.
+		bool LobbyCoopMinPlayers = true;
 		// [Lobby] TidyMapNames=: whether the lobby passes over placeholder map names and gives the words of a name in one
 		// case, or made from a file name, capitals. On by default.
 		bool LobbyTidyMapNames = true;

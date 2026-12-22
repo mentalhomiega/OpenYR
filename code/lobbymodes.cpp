@@ -286,6 +286,7 @@ LobbyCoopMapType Coop_Of(LobbyIniClass const & ini, std::string const & path)
 	if (!coop.Is) {
 		return(coop);
 	}
+	coop.MinPlayers = std::max(1, Parse_Decimal_Int(ini.Get(path, "MinPlayers")).value_or(1));
 	coop.DisallowedSides = Numbers_Of(ini.Get(path, "DisallowedPlayerSides"));
 	coop.DisallowedColors = Numbers_Of(ini.Get(path, "DisallowedPlayerColors"));
 	auto const read_seats = [&](std::string const & key, std::vector<LobbyEnemyType> & seats) {
@@ -732,10 +733,20 @@ bool LobbyLayoutType::Start_Reserved(int start) const
 }
 
 
+std::string LobbyLayoutType::People_Problem(int people) const
+{
+	if (people >= MinPeople) {
+		return(std::string());
+	}
+	return("This map needs " + std::to_string(MinPeople) + " people. Computer players cannot take their place.");
+}
+
+
 std::string LobbyLayoutType::Describe(void) const
 {
 	std::string text = Coop ? "co-op" : "open";
 	text += " difficulty " + std::to_string(Difficulty) + " allied " + (EnemiesAllied ? "1" : "0");
+	text += MinPeople > 1 ? " people " + std::to_string(MinPeople) : "";
 	text += NoTeams ? " noteams" : "";
 	text += RandomStarts ? " randomstarts" : "";
 	text += HumansOnly ? " humansonly" : "";
@@ -768,6 +779,7 @@ LobbyLayoutType LobbyDeclarationsClass::Layout(int mode, std::string_view file) 
 	}
 	LobbyCoopMapType const & coop = Maps[map].Coop;
 	layout.Coop = true;
+	layout.MinPeople = CoopMinPlayers ? coop.MinPlayers : 1;
 	layout.Enemies = coop.Enemies;
 	layout.Allies = coop.Allies;
 	layout.DisallowedSides = coop.DisallowedSides;

@@ -244,6 +244,7 @@ The lobbies then show:
 
 - The skirmish lobby's first row is the person, on team 1, with the countries and colors the map allows, and no start a
   computer seat holds. One locked row follows for each computer seat, with the level, country, color, start and team 2 the
+| `MinPlayers` | The fewest people who may start the match in the LAN lobby; spectators and computer players do not count. A map without the key can be started by one person. |
   map names, and the rows after them are closed. Each locked row says "Set by the map" in its tip. The person's own rows
   come back when a mode or map with no fixed seats is chosen, and the settings file keeps those, not the map's.
 - The LAN lobby lists the computer seats after the people as rows the map sets, locks the AI players and AI level at the
@@ -258,7 +259,14 @@ A mod's `[Lobby] CoopEnemiesAllied=no` leaves each computer seat on its own team
 The Gedo Edition's "Co-Op MO2Easy" and "Co-Op MO2Hard" write `HHumanPlayersOnly` in their sections; the client reads
 nothing from that key, so we do not either, and those modes leave the AI slider where the seats put it.
 
-The built-in CnCNet room does not arrange co-op seats yet.
+A LAN host with fewer people than the map's `MinPlayers` cannot start: Go! is off and the note reads "This map needs 2 people.
+Computer players cannot take their place." Every Mental Omega co-op map has `MinPlayers=2`, and its challenge maps have 1. The
+maps give units, heroes and entry triggers to each of the two seats, so a seat without a person leaves some of them out of the match.
+The skirmish lobby lists a co-op mode only when the mod does not mark it `MultiplayerOnly`; there the start note says how many people the map is made
+for, and the match can start. A mod's `[Lobby] CoopMinPlayers=no` lets one person start any of its co-op maps on a LAN.
+
+The built-in CnCNet room does not arrange co-op seats yet, so a co-op or challenge map would start without its enemies. The host's Go! and Force start are off
+on such a map, and the note says to pick another game mode or to play the map on a local network.
 
 ## Player colors
 
@@ -281,7 +289,7 @@ The random map screen offers 2 to 16 players. [Matches of more than eight player
 
 ## Not done yet
 
-- `MinPlayersOverride`, which sets how many people a room needs.
+- `MinPlayersOverride`, which sets how many people a room needs, and `MinPlayers` of a map that is not a co-op map.
 - The built-in CnCNet room's co-op seats.
 - Randomized map code (`RandomizedMapCodeIniNames`), `MultiplayerGlobalCode.ini`, the difficulty drop-down's overlays,
   and options that disable sides (`DisallowedSideIndices`).

@@ -301,6 +301,7 @@ CustomMapModes=Standard,No Bases
 | `CustomMapModes` | The modes that also offer maps the map list does not name, such as the game's own maps. Without it, such maps are offered in no mode. |
 | `LegacyMapCode` | `yes` (the default) lets a mode whose own map code file is missing use the file its section's `CustomIniPath` names, when the `INI/Map Code` folder holds it. `no` leaves such a mode unavailable. |
 | `CoopEnemiesAllied` | `yes` (the default) puts the computer seats a co-op or challenge map fixes on one team, allied with each other. `no` leaves each of them on its own. |
+| `CoopMinPlayers` | `yes` (the default) stops the host of a LAN game from starting a co-op map with fewer people than the `MinPlayers` of its section in the map list. `no` lets one person start it. |
 | `TidyMapNames` | `yes` (the default) passes over a map name that is a placeholder (`No Name`, `<none>`), gives the words of a name written in one case, or made from a file name, capitals, and lists the maps by those names. `no` shows the names as the map list and the maps give them. |
 | `Sounds` | `yes` or `no` forces the sounds of the player's [Lobby alerts](/keys/lobbyalerts/) setting on or off for every player while the mod is active; the flashing taskbar button still follows the player's choice. Leave it out to let each player decide. |
 | `MapFavorites` | `no` hides the stars and the Favourites and Recent lists in the map picker and stops remembering played maps. Without the key, or with `yes`, they are on. |

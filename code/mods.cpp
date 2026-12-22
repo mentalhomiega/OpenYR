@@ -214,6 +214,7 @@ static void Read_Manifest(ModClass & mod)
 	mod.LobbyLegacyMapCode = ini.Get_Bool("Lobby", "LegacyMapCode", true);
 	mod.LobbyHideUnplayableModes = Equals_No_Case(ini.Get_String("Lobby", "UnplayableModes"), "hide");
 	mod.LobbyCoopEnemiesAllied = ini.Get_Bool("Lobby", "CoopEnemiesAllied", true);
+	mod.LobbyCoopMinPlayers = ini.Get_Bool("Lobby", "CoopMinPlayers", true);
 	mod.LobbyTidyMapNames = ini.Get_Bool("Lobby", "TidyMapNames", true);
 	mod.MissionListFile = Mission_File_Path(ini, mod.Folder, "List", {"INI/BattleClient.ini", "INI/Battle.ini"});
 	mod.MissionListJoinWraps = ini.Get_Bool("Missions", "JoinWrappedLines", true);

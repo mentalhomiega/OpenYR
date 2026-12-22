@@ -473,6 +473,7 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		uint64_t OptionsRevision = 0;
 		uint64_t NextBroadcast = 0;
 		bool AskedSetup = false;
+		std::string Map_Block(void) const;
 		bool MapMissing = false;
 		// The host's choice of whether people may watch; a mod's [Lobby] Spectators key overrides it.
 		bool SpectatorsHost = true;
@@ -1132,6 +1133,9 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 	for (CnCNetRoomPlayerType const & player : TheRoom.Players()) {
 		if (player.Host) {
 			continue;
+		if (!Map_Block().empty()) {
+			return(Map_Block());
+		}
 		}
 		if (!TheRoom.Build_Problem(player).empty()) {
 			blocked.push_back(player.Name);
@@ -1145,6 +1149,9 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 	if (TheRoom.Pending_Count() > 0) {
 		return("Waiting for " + std::to_string(TheRoom.Pending_Count()) + (TheRoom.Pending_Count() == 1 ? " person" : " people")
 			+ " who just joined to answer.");
+	if (!Map_Block().empty()) {
+		return(Map_Block());
+	}
 	}
 	if (!blocked.empty()) {
 		return("Cannot start: " + list(blocked) + (blocked.size() == 1 ? " is" : " are") + " not on your OpenYR build. Remove them to go on.");
@@ -1389,7 +1396,7 @@ void CnCNetRoomServiceClass::Pick_Map(void)
 
 bool CnCNetRoomServiceClass::Seats_Fit(void) const
 {
-	return(Playing_Count() + Session.Options.AIPlayers > 0 && Playing_Count() + Session.Options.AIPlayers <= Map_Player_Limit()
+	return(Map_Block().empty() && Playing_Count() + Session.Options.AIPlayers > 0 && Playing_Count() + Session.Options.AIPlayers <= Map_Player_Limit()
 		&& (TheRoom.Watching_Count() == 0 || TheRoom.Sides_Note().empty()));
 }
 
@@ -1407,6 +1414,20 @@ std::string CnCNetRoomServiceClass::Force_Block(void) const
 	if (!Seats_Fit()) {
 		if (TheRoom.Watching_Count() > 0 && !TheRoom.Sides_Note().empty()) {
 			return(TheRoom.Sides_Note());
+/// <summary>
+/// Why nobody can play the host's map in this room, in words, or empty when they can. The room does not seat the computer
+/// players a co-op or challenge map fixes, so such a match would have no enemy.
+/// </summary>
+std::string CnCNetRoomServiceClass::Map_Block(void) const
+{
+	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
+	if (!Lobby_Offered() || !lobby.Layout(Lobby_Mode_Of(Lobby_Choice()), Session.ScenarioFileName).Coop) {
+		return(std::string());
+	}
+	return("Co-op and challenge maps cannot be played online yet. Pick another game mode, or play them on a local network.");
+}
+
+
 		}
 		return("This map holds " + std::to_string(Map_Player_Limit()) + " players. Remove players or AI players, or add seats.");
 	}
@@ -1424,6 +1445,9 @@ bool CnCNetRoomServiceClass::Can_Start(void)
 }
 
 
+	if (!Map_Block().empty()) {
+		return(Map_Block());
+	}
 /// <summary>
 /// Why this machine will not play through the relay host:port, in plain words, or empty when it will. A relay is
 /// accepted when the CnCNet tunnel list holds it, or when it is the loopback relay this machine's own settings

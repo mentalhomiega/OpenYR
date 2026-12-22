@@ -460,9 +460,11 @@ void Check_Co_Op_Layout()
 		"[MultiMaps]\n"
 		"0=Maps\\Coop\\duo\n"
 		"1=Maps\\Std\\plain\n"
+		"2=Maps\\Coop\\solo\n"
 		"[Maps\\Coop\\duo]\n"
 		"GameModes=Co-Op Hard,Challenge Easy\n"
 		"IsCoopMission=true\n"
+		"MinPlayers=2\n"
 		"DisallowedPlayerSides=1,2,3\n"
 		"DisallowedPlayerColors=0,1,3\n"
 		"EnemyHouse0=4,1,2 ; Confederation, Red\n"
@@ -470,7 +472,11 @@ void Check_Co_Op_Layout()
 		"EnemyHouse3=9,9,9\n"
 		"AllyHouse0=2,3,4\n"
 		"AllyHouse1=1,5,6\n"
+		"[Maps\\Coop\\solo]\n"
+		"GameModes=Challenge Easy\n"
+		"IsCoopMission=true\n"
 		"[Maps\\Std\\plain]\n"
+		"MinPlayers=2\n"
 		"GameModes=Open,Locked\n");
 	LobbyDeclarationsClass lobby;
 	lobby.Read(maps, LobbyIniClass(), "SkirmishLobby");
@@ -485,6 +491,10 @@ void Check_Co_Op_Layout()
 	Check(hard.Allies.size() == 2 && hard.Allies[0].Side == 2 && hard.Allies[1].Start == 6, "the people's computer seats are the map's AllyHouse entries");
 	Check(hard.Computers().size() == 4 && hard.Computers()[0].Side == 2 && hard.Computers()[2].Side == 4, "the allies come before the enemies in the seat list");
 	Check(hard.Start_Reserved(4) && hard.Start_Reserved(6), "an allied computer seat reserves its start too");
+	Check(hard.MinPeople == 2 && !hard.People_Problem(1).empty() && hard.People_Problem(2).empty() && hard.People_Problem(3).empty(),
+		"a co-op map needs as many people as its MinPlayers");
+	Check(lobby.Layout(lobby.Find_Mode("Challenge Easy"), "solo.map").People_Problem(1).empty(), "a map that names no MinPlayers can be started by one person");
+	Check(lobby.Layout(lobby.Find_Mode("Open"), "plain.map").People_Problem(1).empty(), "MinPlayers of an ordinary map holds nobody back, since computer players can fill it");
 	Check(lobby.Layout(lobby.Find_Mode("Challenge Easy"), "duo.map").Difficulty == 2, "another mode sets another difficulty");
 	Check(!lobby.Layout(lobby.Find_Mode("Open"), "duo.map").Coop, "a map in a mode that does not list it fixes no seats");
 	Check(!lobby.Layout(lobby.Find_Mode("Open"), "plain.map").Coop && !lobby.Layout(lobby.Find_Mode("Open"), "plain.map").NoTeams,
@@ -496,6 +506,8 @@ void Check_Co_Op_Layout()
 	Check(hard.EnemiesAllied, "the computer seats are allies unless the mod says otherwise");
 	lobby.CoopEnemiesAllied = false;
 	Check(!lobby.Layout(lobby.Find_Mode("Co-Op Hard"), "duo.map").EnemiesAllied, "the mod's CoopEnemiesAllied key turns that off");
+	lobby.CoopMinPlayers = false;
+	Check(lobby.Layout(lobby.Find_Mode("Co-Op Hard"), "duo.map").People_Problem(1).empty(), "the mod's CoopMinPlayers key lets one person start a co-op map");
 }
 
 

@@ -1,0 +1,26 @@
+; One person hosts a LAN game of the lan-coop-people test mod. Its co-op map needs two people (MinPlayers=2), so Go! is off and the start
+; note says so. Its challenge map needs one, so the match starts against the map's computer player.
+; Expected: "AUTOTEST text #startnote This map needs 2 people. ..." and "AUTOTEST disabled go 1", then "disabled go 0" and the log has
+; "lancoop frame 300".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent103 -Script src-agent103/tests/autotest/lan-coop-people.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Mods src-agent103/tests/autotest/lan-coop-people -Filter "AUTOTEST (text|disabled)|lancoop|Exception"
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui click new
+ui waitfor lobby-mode 60
+ui set lobby-mode 0
+ui wait 1500
+ui text #startnote
+ui disabled go
+ui shot lan-coop-people
+ui set lobby-mode 1
+ui wait 1500
+ui text #startnote
+ui disabled go
+ui click go
+
+300 log lancoop frame 300
+400 quit

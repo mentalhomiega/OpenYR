@@ -229,6 +229,8 @@ void UISkirmishPresenterClass::Settle_Slots(void)
 	state.StartNote.clear();
 	if (numbered > 0 && playing > numbered) {
 		state.StartNote = "This map has " + std::to_string(numbered) + " numbered start positions. The other " + std::to_string(playing - numbered) + " players start on open ground.";
+	} else if (state.Layout.MinPeople > 1) {
+		state.StartNote = "This map is made for " + std::to_string(state.Layout.MinPeople) + " people.";
 	}
 
 	Settle_Pins();

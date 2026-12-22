@@ -148,11 +148,13 @@ struct LobbyEnemyType
 };
 
 
-// What a co-op or challenge map fixes about the seats: IsCoopMission, DisallowedPlayerSides, DisallowedPlayerColors and
-// the EnemyHouse<n> and AllyHouse<n> entries.
+// What a co-op or challenge map fixes about the seats: IsCoopMission, MinPlayers, DisallowedPlayerSides,
+// DisallowedPlayerColors and the EnemyHouse<n> and AllyHouse<n> entries.
 struct LobbyCoopMapType
 {
 	bool Is = false;
+	// How many people the map is made for at least; 1 when it does not say.
+	int MinPlayers = 1;
 	std::vector<int> DisallowedSides;
 	std::vector<int> DisallowedColors;
 	std::vector<LobbyEnemyType> Enemies;
@@ -166,6 +168,8 @@ struct LobbyLayoutType
 {
 	// The map is a co-op or challenge map in this mode: the people share a team and the computer seats are the map's.
 	bool Coop = false;
+	// The fewest people who may start the match in a network lobby; 1 for any map that is not a co-op map.
+	int MinPeople = 1;
 	std::vector<LobbyEnemyType> Enemies;
 	// Computer seats on the people's team.
 	std::vector<LobbyEnemyType> Allies;
@@ -188,6 +192,8 @@ struct LobbyLayoutType
 	bool Color_Allowed(int color) const;
 	// Whether a computer seat holds the start, counted from 0.
 	bool Start_Reserved(int start) const;
+	// Why these people (spectators not counted) are too few to start, in words for a player; empty when they are enough.
+	std::string People_Problem(int people) const;
 	// A line for a log: the seats and what is barred.
 	std::string Describe(void) const;
 };
@@ -360,6 +366,8 @@ class LobbyDeclarationsClass
 		std::vector<std::string> CustomMapModes;
 		// Whether a co-op map's computer seats are allies of each other, from the mod's [Lobby] CoopEnemiesAllied.
 		bool CoopEnemiesAllied = true;
+		// Whether a co-op map's MinPlayers is the fewest people who may start it, from the mod's [Lobby] CoopMinPlayers.
+		bool CoopMinPlayers = true;
 };
 
 
