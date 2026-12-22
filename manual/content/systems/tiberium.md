@@ -234,7 +234,7 @@ A player order that sends the harvester elsewhere while it unloads ends the unlo
 
 ### Computer harvester counts
 
-A computer house that may own a harvester keeps `HarvestersPerRefinery` ore gatherers for each refinery it owns, and orders a replacement while it has fewer. The entry is read at the house's difficulty slot, as the other per-difficulty lists are. Gatherers are every type with [`ResourceGatherer=yes`](/keys/resourcegatherer/), slave miners included. When no refinery type is buildable, the house keeps `AISlaveMinerNumber` gatherers instead. The shipped rules keep the same counts as before outside a campaign. In a campaign they keep more, because a campaign house used to keep one harvester per refinery.
+A computer house that may own a harvester keeps `HarvestersPerRefinery` ore gatherers for each refinery it owns, and orders a replacement while it has fewer. The entry is read at the house's difficulty slot, as the other per-difficulty lists are. Gatherers are every type with [`ResourceGatherer=yes`](/keys/resourcegatherer/), slave miners included. When no refinery type is buildable, the house keeps `AISlaveMinerNumber` gatherers instead. The house stops ordering harvesters once one of its own finds no ore to go to, and starts again when one next harvests. The shipped rules keep the same counts as before outside a campaign. In a campaign they keep more, because a campaign house used to keep one harvester per refinery.
 
 ## Credits and storage
 

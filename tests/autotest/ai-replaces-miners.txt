@@ -1,0 +1,16 @@
+; A computer player that loses its War Miners (HARV) builds new ones. All of them are destroyed at frame 6000 and again at 6100.
+; Expected: "tiberiumshort 0" for the computer house in every census, and at least one harvester on the map again at frame 9000.
+; It still orders its second miner then ("unit HARV").
+; Before the fix the house had "tiberiumshort 1" from frame 5990 on, and ordered no more miners ("unit -") at frames 7500 and 9000.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/ai-replaces-miners.txt -Map XMP29U2.MAP -AICountries 5 -Uncapped -Seconds 300 -Filter "AUTOTEST   census|AUTOTEST     (builds|economy)|Exception|game over"
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+3000 census
+5990 census
+6000 kill HARV
+6100 kill HARV
+6110 census
+7500 census
+9000 census
+9010 quit

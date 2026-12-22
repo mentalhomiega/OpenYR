@@ -4538,6 +4538,9 @@ int UnitClass::Do_MISSION_HARVEST(void)
 					ok = Goto_Tiberium(EconomyRules::Harvester_Cells(Class->HarvesterLongScan, Rule->TiberiumLongScan));
 				}
 				if (ok) {
+					if (Class->IsToHarvest) {
+						House->IsTiberiumShort = false;
+					}
 					IsHarvesting = true;
 					Set_Rate(2);
 					Set_Stage(0);
@@ -4563,7 +4566,8 @@ int UnitClass::Do_MISSION_HARVEST(void)
 						} else {
 							Status = GOINGTOIDLE;
 							IsUseless = true;
-							if (Class->IsToHarvest) {
+							// Inside its war factory a harvester only queues the way to the ore it found, so NavCom stays empty.
+							if (Class->IsToHarvest && NavQueue.Count() == 0) {
 								House->IsTiberiumShort = true;
 							}
 							return(TICKS_PER_SECOND*7);
