@@ -1,0 +1,17 @@
+; Mental Omega's quick save and timed save have files of their own, so those of Yuri's Revenge are never replaced by them.
+; Expects "SAVING GAME [QUICKSAVE_SKIRMISH_MentalOmega.SAV", "SAVING GAME [AUTOSAVE_SKIRMISH<n>_MentalOmega.SAV" and a load of the first.
+; Run: scripts/run_autotest.ps1 -Build agent104 -Script src-agent104/tests/autotest/mo-own-quick-save.txt -Mods MentalOmega -Menus -MenuStyle Modern -Width 800 -Height 600 -Seconds 240 -Settings "[Skirmish]`r`nSlot2=0,-1,1,0,0,0" -Filter "(SAVING|LOADING) GAME .*Complete|Exception"
+ui waitfor backdrop
+ui wait 3000
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor ok 60
+ui wait 1000
+ui click ok
+ui wait 1000
+60 command QuickSave
+100 timedsave
+160 command QuickLoad
+200 quit

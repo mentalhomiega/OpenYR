@@ -518,6 +518,9 @@ int Init_Game(int , char * [])
 	DebugString("Reading Game Settings\n");
 	Options.Load_Settings();
 	SaveManager.Autosave.Set_Interval_Minutes(Options.AutoSaveMinutes);
+	if (!Spawner_Is_Requested()) {
+		SaveManager.Prepare_Save_Files();
+	}
 	Startup_Mark("heaps, threads and settings");
 
 	/*
@@ -6602,15 +6605,15 @@ class QuickLoadCommandClass : public CommandClass
 				return;
 			}
 
-			AutosaveClass::KindType kind = Session.Type == GAME_NORMAL ? AutosaveClass::KindType::Campaign : AutosaveClass::KindType::Skirmish;
+			std::string const file = SaveManager.Quick_Save_File();
 			SaveVersionInfo info;
-			if (!Get_Savefile_Info(Quick_Save_File_Name(kind).c_str(), &info) || !info.Is_Expected_Version(ExpectedGameVersion)) {
+			if (!Get_Savefile_Info(file.c_str(), &info) || !info.Is_Expected_Version(ExpectedGameVersion)) {
 				SaveManager.Post_Save_Notice(TXT_NO_QUICKSAVE);
 				return;
 			}
 			if (!info.Is_Readable_Revision()) {
 				DebugString("Not loading %s: it holds game state revision %d, and this build reads revision %d\n",
-					Quick_Save_File_Name(kind).c_str(), info.Get_Revision(), SaveVersionInfo::REVISION);
+					file.c_str(), info.Get_Revision(), SaveVersionInfo::REVISION);
 				SaveManager.Post_Save_Notice(TXT_SAVE_INCOMPATIBLE);
 				return;
 			}

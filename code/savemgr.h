@@ -35,6 +35,13 @@ class SaveManagerClass
 
 		bool Request_Save_Game(char const * file_name, char const * descr, bool quiet, NoticeType notice);
 		void Request_Quick_Save(void);
+
+		// The file the running game's quick save is written to and read from.
+		std::string Quick_Save_File(void) const;
+
+		// Gives the quick and timed saves of total conversions their own names and picks the timed saves' first slots. Call it
+		// once when the game starts, unless a launch file gives the slots.
+		void Prepare_Save_Files(void);
 		bool Request_Multiplayer_Save(char const * descr, bool quiet, NoticeType notice);
 		void Post_Save_Notice(int text);
 		void Note_Different_Mods(char const * saved, char const * active);

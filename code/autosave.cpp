@@ -10,6 +10,7 @@
 #include "autosave.h"
 #include "strutil.h"
 
+#include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <cstdio>
@@ -103,14 +104,26 @@ int AutosaveClass::Advance(KindType kind)
 }
 
 
+static std::string Name_For_Game(std::string const & name, std::string const & game)
+{
+	return(name + (game.empty() ? "" : "_") + game + ".SAV");
+}
+
+
 /// <summary>
 /// The file a slot is written under, counted from one as the client counts it.
 /// </summary>
-std::string AutosaveClass::File_Name(KindType kind, int slot)
+std::string AutosaveClass::File_Name(KindType kind, int slot, std::string const & game)
 {
 	char const * prefix = kind == KindType::Campaign ? "AUTOSAVE" : "AUTOSAVE_SKIRMISH";
 
-	return(prefix + std::to_string(slot + 1) + ".SAV");
+	return(Name_For_Game(prefix + std::to_string(slot + 1), game));
+}
+
+
+int AutosaveClass::Oldest_Slot(std::array<unsigned long long, SLOT_COUNT> const & written)
+{
+	return((int)(std::min_element(written.begin(), written.end()) - written.begin()));
 }
 
 
@@ -120,9 +133,9 @@ int AutosaveClass::Held_Slot(int slot)
 }
 
 
-std::string Quick_Save_File_Name(AutosaveClass::KindType kind)
+std::string Quick_Save_File_Name(AutosaveClass::KindType kind, std::string const & game)
 {
-	return(kind == AutosaveClass::KindType::Campaign ? "QUICKSAVE.SAV" : "QUICKSAVE_SKIRMISH.SAV");
+	return(Name_For_Game(kind == AutosaveClass::KindType::Campaign ? "QUICKSAVE" : "QUICKSAVE_SKIRMISH", game));
 }
 
 

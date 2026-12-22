@@ -26,6 +26,8 @@
 #include "ipxmgr.h"
 #include "language/language.h"
 #include "loaddlg.h"
+#include "modinstall.h"
+#include "mods.h"
 #include "msgbox.h"
 #include "nettiming.h"
 #include "netdlg.h"
@@ -38,6 +40,7 @@
 #include "session.h"
 #include "spawner.h"
 #include "stimer.h"
+#include "strutil.h"
 #include "ui/screens/waitbox/uiwaitbox.h"
 #include "ui/uienginehost.h"
 #include "ui/uishell.h"
@@ -46,6 +49,7 @@
 #include "dialog.hh"
 
 #include <algorithm>
+#include <array>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -54,6 +58,21 @@
 static AutosaveClass::KindType Single_Player_Kind(void)
 {
 	return(Session.Type == GAME_NORMAL ? AutosaveClass::KindType::Campaign : AutosaveClass::KindType::Skirmish);
+}
+
+
+// The total conversion whose saves this game's quick and timed saves are kept with, or empty for Yuri's Revenge. A client that
+// launched the game looks for the plain names, whatever the mods.
+static std::string Save_Game_Owner(void)
+{
+	if (!Spawner_Is_Active()) {
+		for (ModClass const & mod : Active_Mods()) {
+			if (mod.Kind == ModKindType::TOTAL) {
+				return(Mod_Folder_Own_Name(mod.Folder));
+			}
+		}
+	}
+	return(std::string());
 }
 
 
@@ -314,7 +333,7 @@ void SaveManagerClass::Autosave_Service(void)
 			char buffer[512];
 			std::snprintf(buffer, sizeof(buffer), Fetch_String(TXT_AUTOSAVE_DESCRIPTION), slot + 1, Scen->Description);
 
-			Request_Save_Game(AutosaveClass::File_Name(kind, slot).c_str(), buffer, true, NoticeType::Automatic);
+			Request_Save_Game(AutosaveClass::File_Name(kind, slot, Save_Game_Owner()).c_str(), buffer, true, NoticeType::Automatic);
 		} else {
 			Request_Multiplayer_Save(Fetch_String(TXT_AUTOSAVE_MULTIPLAYER), true, NoticeType::Automatic);
 		}
@@ -326,6 +345,66 @@ void SaveManagerClass::Autosave_Service(void)
 		Autosave.Arm();
 		Add_Save_Message(SAVE_ANNOUNCEMENT_ID, TXT_AUTOSAVING);
 	}
+}
+
+
+std::string SaveManagerClass::Quick_Save_File(void) const
+{
+	return(Quick_Save_File_Name(Single_Player_Kind(), Save_Game_Owner()));
+}
+
+
+// Renames a quick or timed save that Beta 37 or earlier wrote for a total conversion to the name it has now, so that neither
+// Yuri's Revenge writes over it nor the conversion's quick load misses it. A save already under that name stays.
+static void Move_Save_To_Its_Game(std::string const & name, std::string const & stem, std::vector<ModChoiceType> const & mods)
+{
+	SaveVersionInfo info;
+	if (GetFileAttributesA(Saved_Game_Name(name.c_str()).c_str()) == INVALID_FILE_ATTRIBUTES || !Get_Savefile_Info(name.c_str(), &info)) {
+		return;
+	}
+	for (std::string const & made_with : Parse_Mod_List(info.Get_Mods())) {
+		std::string const folder = Trimmed(made_with, TRIM_SPACE_TAB);
+		auto const mod = std::find_if(mods.begin(), mods.end(), [&folder](ModChoiceType const & choice) {
+			return(choice.Kind == ModKindType::TOTAL && Equals_No_Case(Mod_Folder_Own_Name(choice.Folder), folder));
+		});
+		if (mod != mods.end()) {
+			std::string const now = stem + "_" + Mod_Folder_Own_Name(mod->Folder) + ".SAV";
+			if (MoveFileA(Saved_Game_Name(name.c_str()).c_str(), Saved_Game_Name(now.c_str()).c_str())) {
+				DebugString("%s is a save of %s and is named %s now\n", name.c_str(), folder.c_str(), now.c_str());
+			}
+			return;
+		}
+	}
+}
+
+
+void SaveManagerClass::Prepare_Save_Files(void)
+{
+	using KindType = AutosaveClass::KindType;
+
+	ModChoiceClass choices = Mod_Choices("", Data_Directory());
+	choices.Apply_Kinds(Mod_Kinds());
+	for (KindType kind : {KindType::Campaign, KindType::Skirmish}) {
+		std::vector<std::string> names = {Quick_Save_File_Name(kind)};
+		for (int slot = 0; slot < AutosaveClass::SLOT_COUNT; slot++) {
+			names.push_back(AutosaveClass::File_Name(kind, slot));
+		}
+		for (std::string const & name : names) {
+			Move_Save_To_Its_Game(name, name.substr(0, name.rfind('.')), choices.Mods());
+		}
+	}
+
+	auto const oldest = [](KindType kind) {
+		std::array<unsigned long long, AutosaveClass::SLOT_COUNT> written = {};
+		for (int slot = 0; slot < AutosaveClass::SLOT_COUNT; slot++) {
+			WIN32_FILE_ATTRIBUTE_DATA data;
+			if (GetFileAttributesExA(Saved_Game_Name(AutosaveClass::File_Name(kind, slot, Save_Game_Owner()).c_str()).c_str(), GetFileExInfoStandard, &data)) {
+				written[slot] = ((unsigned long long)data.ftLastWriteTime.dwHighDateTime << 32) | data.ftLastWriteTime.dwLowDateTime;
+			}
+		}
+		return(AutosaveClass::Oldest_Slot(written));
+	};
+	Autosave.Seed_Slots(oldest(KindType::Campaign), oldest(KindType::Skirmish));
 }
 
 
@@ -355,7 +434,7 @@ void SaveManagerClass::Quick_Save_Service(void)
 
 	UIWaitBoxClass box;
 	box.Show(Fetch_String(TXT_SAVING_GAME));
-	Request_Save_Game(Quick_Save_File_Name(Single_Player_Kind()).c_str(), description, false,
+	Request_Save_Game(Quick_Save_File().c_str(), description, false,
 		NoticeType::Requested);
 	box.Hide();
 }

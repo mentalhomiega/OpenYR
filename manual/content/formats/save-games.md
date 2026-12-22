@@ -68,7 +68,7 @@ When the interval runs out, `Auto-saving...` appears in the message list. The sa
 
 A campaign writes `AUTOSAVE1.SAV` through `AUTOSAVE5.SAV` in turn and then starts again at `AUTOSAVE1.SAV`. A skirmish does the same with `AUTOSAVE_SKIRMISH1.SAV` through `AUTOSAVE_SKIRMISH5.SAV`, and the two sequences advance independently. Each file is described as `Auto-Save N: ` followed by the scenario's description, where `N` is the file's number, so the list tells it apart from a save the player named.
 
-Every save records the next number of both sequences, and loading a save continues both from there. Otherwise the game keeps its place in each sequence for as long as it runs. A new game started from the menu therefore continues where the last automatic save left off and does not overwrite it. A client-launched game starts at the numbers its launch file names.
+Every save records the next number of both sequences, and loading a save continues both from there. Otherwise the game keeps its place in each sequence for as long as it runs. When the program starts, each sequence begins at the first number that has no file, or at the oldest file when all five exist. A new game started from the menu therefore continues where the last automatic save left off and does not overwrite it. A client-launched game starts at the numbers its launch file names.
 
 In a game against other machines, timed saves run only when a launch file set the interval. A match started from the menu has no timed saves, because each player's `AutoSaveMinutes` can differ and every machine must save at the same frame. In a client-launched match, each machine writes the next [numbered save](#numbered-multiplayer-saves), described as `Multiplayer Game (Auto-Save)`, without the saving box a manual save shows. Timed saves stop once multiplayer saving is disabled for the match.
 
@@ -79,6 +79,12 @@ The [`QuickSave`](/commands/quicksave/) command saves a campaign to `QUICKSAVE.S
 A quick save is described as `Quick Save: ` followed by the scenario's description, and the load dialog lists it like any other save. Like any completed save, it starts the automatic-save interval over.
 
 [`QuickLoad`](/commands/quickload/) loads the quick save of the kind of game being played. The pages of the two commands list when each one is ignored. Neither command has a default key.
+
+## Saves of a total conversion
+
+A total conversion such as Mental Omega has quick saves and automatic saves of its own. Their names end in an underscore and the name of its mod folder, such as `QUICKSAVE_MentalOmega.SAV` and `AUTOSAVE1_MentalOmega.SAV`. Yuri's Revenge uses the names without an ending, with or without other mods, and so does a client-launched game.
+
+Beta 37 and earlier used the plain names for every mod. When the program starts from the menu, it renames such a file to the new name if the save records an installed total conversion and no file has the new name yet.
 
 ## Numbered multiplayer saves
 

@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <array>
 #include <string>
 
 /*
@@ -61,7 +62,12 @@ class AutosaveClass
 		// Answers the slot to write and moves the ring on, so a save records the slot after it.
 		int Advance(KindType kind);
 
-		static std::string File_Name(KindType kind, int slot);
+		// The game is the folder name of the total conversion being played, or empty for Yuri's Revenge with any other mods.
+		static std::string File_Name(KindType kind, int slot, std::string const & game = std::string());
+
+		// The slot to write first, given when each slot's file was written, with 0 for a slot that has none: the first free one,
+		// or the one written longest ago.
+		static int Oldest_Slot(std::array<unsigned long long, SLOT_COUNT> const & written);
 
 	private:
 
@@ -77,8 +83,8 @@ class AutosaveClass
 		int SkirmishSlot = 0;
 };
 
-// The file a quick save of one kind of game is written under and read back from.
-std::string Quick_Save_File_Name(AutosaveClass::KindType kind);
+// The file a quick save of one kind of game is written under and read back from. The game is as in AutosaveClass::File_Name.
+std::string Quick_Save_File_Name(AutosaveClass::KindType kind, std::string const & game = std::string());
 
 // Multiplayer saves are numbered from zero in the pattern the client lists, a thousand at most.
 constexpr int MULTIPLAYER_SAVE_SLOTS = 1000;

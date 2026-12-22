@@ -181,6 +181,23 @@ int main(void)
 	Check(Quick_Save_File_Name(KindType::Skirmish) == "QUICKSAVE_SKIRMISH.SAV",
 		"the skirmish quick save keeps a file of its own");
 
+	/*
+	 * A total conversion has files of its own, so its saves and those of Yuri's Revenge never replace each other.
+	 */
+	Check(AutosaveClass::File_Name(KindType::Campaign, 0, "MentalOmega") == "AUTOSAVE1_MentalOmega.SAV"
+			&& AutosaveClass::File_Name(KindType::Skirmish, 4, "MentalOmega") == "AUTOSAVE_SKIRMISH5_MentalOmega.SAV",
+		"a total conversion's autosaves carry its name");
+	Check(Quick_Save_File_Name(KindType::Campaign, "MentalOmega") == "QUICKSAVE_MentalOmega.SAV"
+			&& Quick_Save_File_Name(KindType::Skirmish, "MentalOmega") == "QUICKSAVE_SKIRMISH_MentalOmega.SAV",
+		"a total conversion's quick saves carry its name");
+
+	/*
+	 * The first timed save after the program starts takes a free slot, or the one written longest ago.
+	 */
+	Check(AutosaveClass::Oldest_Slot({0, 0, 0, 0, 0}) == 0, "with no autosaves the ring starts at slot one");
+	Check(AutosaveClass::Oldest_Slot({30, 40, 0, 0, 0}) == 2, "a free slot is taken before any file is replaced");
+	Check(AutosaveClass::Oldest_Slot({60, 70, 30, 40, 50}) == 2, "a full ring goes on at the oldest file");
+
 	std::printf("\n%s\n", Failures == 0 ? "PASSED" : "FAILED");
 	return(Failures == 0 ? 0 : 1);
 }

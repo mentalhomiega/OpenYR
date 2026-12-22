@@ -7340,8 +7340,7 @@ class SaveListProbe : public LoadOptionsClass
 static void Longsave_Step(StepType const & step)
 {
 	int const length = std::max(1, step.Argument_Int());
-	AutosaveClass::KindType const kind = Session.Type == GAME_NORMAL ? AutosaveClass::KindType::Campaign : AutosaveClass::KindType::Skirmish;
-	std::string const source = Saved_Game_Name(Quick_Save_File_Name(kind).c_str());
+	std::string const source = Saved_Game_Name(SaveManager.Quick_Save_File().c_str());
 	std::string const copy = Saved_Game_Name((std::string(length, 'L') + ".SAV").c_str());
 	if (!CopyFileA(source.c_str(), copy.c_str(), FALSE)) {
 		DebugString("AUTOTEST   longsave: no quick save to copy\n");
@@ -9786,9 +9785,8 @@ static void Loadfile_Step(StepType const & step)
 static void Refusedload_Step(StepType const &)
 {
 	static char const * const NAME = "DAMAGED.SAV";
-	AutosaveClass::KindType const kind = Session.Type == GAME_NORMAL ? AutosaveClass::KindType::Campaign : AutosaveClass::KindType::Skirmish;
 	std::string const path = Saved_Game_Name(NAME);
-	CopyFileA(Saved_Game_Name(Quick_Save_File_Name(kind).c_str()).c_str(), path.c_str(), FALSE);
+	CopyFileA(Saved_Game_Name(SaveManager.Quick_Save_File().c_str()).c_str(), path.c_str(), FALSE);
 	std::fstream file(path, std::ios::in | std::ios::out | std::ios::binary);
 	file.seekg(-100, std::ios::end);
 	std::streamoff const at = file.tellg();
@@ -11521,8 +11519,7 @@ static void Loadstall_Step(StepType const & step)
 // With "again" it then loads the save a third time. Logs for each load whether it succeeded and whether the game was left unplayable (only the broken one must be), then exits.
 static void Orphanload_Step(StepType const & step)
 {
-	AutosaveClass::KindType const kind = Session.Type == GAME_NORMAL ? AutosaveClass::KindType::Campaign : AutosaveClass::KindType::Skirmish;
-	std::string const file = Quick_Save_File_Name(kind);
+	std::string const file = SaveManager.Quick_Save_File();
 	bool loaded = LoadOptionsClass().Load_File(file.c_str());
 	DebugString("AUTOTEST orphanload: good load %s, unplayable %d\n", loaded ? "succeeded" : "failed", Load_Left_Game_Unplayable() ? 1 : 0);
 	Swizzler.Fail_Next_Resolve();
