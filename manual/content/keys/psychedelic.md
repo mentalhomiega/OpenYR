@@ -7,7 +7,7 @@ when_omitted:
   value: "no"
 ---
 
-A `Psychedelic=yes` warhead [drives a vehicle, infantryman or aircraft berzerk](/systems/warheads/#what-the-target-loses) for as many frames as its damage after armor, instead of damaging it. Allies of the attacker, structures and `ImmuneToPsionics=yes` types are left alone.
+A `Psychedelic=yes` warhead [drives a vehicle, infantryman or aircraft berzerk](/systems/warheads/#what-the-target-loses) for as many frames as its damage after armor, and at least one, instead of damaging it. Allies of the attacker, structures and `ImmuneToPsionics=yes` types are left alone.
 
 ```ini title="rulesmd.ini"
 [MyMadnessGas] ; example Warhead

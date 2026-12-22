@@ -1,0 +1,28 @@
+; When the chaos gas wears off, a unit drops the target it picked while mad and goes back to guarding, and a computer's unit hunts
+; (TechnoClass::Update, 0x6F9E50). A computer soldier's PsychGas hit makes the player's Rhino (HTNK) mad for 100 frames beside the
+; player's Grizzly (MTNK), and a hit by the player's own SEAL does the same to a computer Flak Track (HTK).
+; Expected: the Rhino is on Hunt and aims at the Grizzly at frame 100. From frame 200 on it is on Guard with no target, and no hit on the Grizzly by
+; HTNK follows. The Flak Track is on Hunt at frame 201.
+; Before the fix the Rhino stayed on Hunt and kept shooting the Grizzly.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/berserk-end-orders.txt -Map XMP29U2.MAP -Seconds 60 -Filter "AUTOTEST   (reaction|hit)|DAMAGETRACE|Exception"
+10 command CenterBase
+20 reveal
+40 own HTNK 62 42
+41 own MTNK 60 42
+42 enemy E2 80 64
+43 own GHOST 80 60
+44 enemy HTK 84 60
+45 own LTNK 84 63
+60 damagetrace MTNK
+70 hit HTNK:PsychGas@E2 100
+71 reaction HTNK
+72 hit HTK:PsychGas@GHOST 100
+73 reaction HTK
+100 reaction HTNK
+140 reaction HTNK
+200 reaction HTNK
+201 reaction HTK
+260 reaction HTNK
+340 reaction HTNK
+341 reaction HTK
+350 quit

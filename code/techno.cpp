@@ -4923,8 +4923,11 @@ void TechnoClass::AI(void)
 
 	Voice_AI();
 
+	// The end of the madness drops the target and the hunt it caused (TechnoClass::Update, 0x6F9E50).
 	if (IsBerzerk && BerzerkDuration > 0 && --BerzerkDuration == 0) {
 		IsBerzerk = false;
+		Assign_Target(NULL);
+		Assign_Mission(House->IsHuman ? MISSION_GUARD : MISSION_HUNT);
 	}
 
 	Estimated_Health_AI();
@@ -8267,7 +8270,8 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	if (warhead != NULL && warhead->IsPsychedelic && !forced && !negative) {
 		bool const ally = source != NULL && House->Is_Ally(source->House);
 		if (!ally && !Is_Immune_To_Berserk() && RTTI != RTTI_BUILDING) {
-			BerzerkDuration = Modify_Damage(damage, warhead, TClass->Armor, distance);
+			// Zero frames would never run out.
+			BerzerkDuration = std::max(Modify_Damage(damage, warhead, TClass->Armor, distance), 1);
 			if (!IsBerzerk) {
 				IsBerzerk = true;
 				if (Is_Foot() && ((FootClass *)this)->Team != NULL) {
