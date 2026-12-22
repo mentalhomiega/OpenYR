@@ -2898,8 +2898,9 @@ Dir256 BuildingTypeClass::Deploy_Facing(void) const
 /// <summary>
 /// Fetches the radius of the range ring this type shows while it is placed or stands nearby.
 /// A psychic detector uses its detection radius, a gap generator its uncharged gap radius,
-/// and a sensor array or cloak generator its cloak radius. Any other type uses the range of
-/// its primary weapon, rounded down to whole cells.
+/// a cloak generator its cloak radius, and a sensor array the SensorsSight it senses over, as in Ares
+/// (gamemd rings a sensor array with its cloak radius). Any other type uses the range of its
+/// primary weapon, rounded down to whole cells.
 /// </summary>
 /// <returns>Returns with the radius in cells, or 0 when this type shows no ring.</returns>
 int BuildingTypeClass::Radial_Indicator_Range(void) const
@@ -2910,8 +2911,11 @@ int BuildingTypeClass::Radial_Indicator_Range(void) const
 	if (IsGapGenerator) {
 		return(GapRadiusInCells);
 	}
-	if (IsSensorArray || IsCloakGenerator) {
+	if (IsCloakGenerator) {
 		return(CloakRadiusInCells);
+	}
+	if (IsSensorArray) {
+		return(SensorsSight);
 	}
 
 	WeaponDataStruct const * weapon = Get_Weapon(0);

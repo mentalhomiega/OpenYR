@@ -13425,6 +13425,23 @@ void BuildingClass::Plot_On_Radar(void) const
 
 
 /// <summary>
+/// Fetches the radius of the ring this structure shows while selected: RadialIndicatorRadius (Ares) when set, fractions
+/// included, else the wider radius of a supercharged gap generator, else the type's own range.
+/// </summary>
+/// <returns>Returns with the radius in cells, or 0 for no ring.</returns>
+double BuildingClass::Radial_Indicator_Radius(void) const
+{
+	if (Class->RadialIndicatorRadius > 0.0) {
+		return(Class->RadialIndicatorRadius);
+	}
+	if (Class->PsychicDetectionRadius <= 0 && Class->IsGapGenerator && IsGapSuperCharged) {
+		return(Class->SuperGapRadiusInCells);
+	}
+	return(Class->Radial_Indicator_Range());
+}
+
+
+/// <summary>
 /// Draws this structure's range ring in its house's colour while it is selected, as
 /// BuildingClass::DrawRadialIndicator (0x456750) does, to the players Is_Radial_Indicator_Shown
 /// names and only while the structure has power. A ConcentricRadialIndicator structure's ring
@@ -13432,14 +13449,7 @@ void BuildingClass::Plot_On_Radar(void) const
 /// </summary>
 void BuildingClass::Draw_Radial_Indicator(void) const
 {
-	double range = Class->Radial_Indicator_Range();
-	if (Class->PsychicDetectionRadius <= 0 && Class->IsGapGenerator && IsGapSuperCharged) {
-		range = Class->SuperGapRadiusInCells;
-	}
-	// RadialIndicatorRadius (Ares) sets the ring's radius in cells, fractions included.
-	if (Class->RadialIndicatorRadius > 0.0) {
-		range = Class->RadialIndicatorRadius;
-	}
+	double const range = Radial_Indicator_Radius();
 	// gamemd tests the structure's own switch here, not its power supply (BuildingClass::DrawRadialIndicator, 0x456750).
 	if (range <= 0 || !IsOn || !Is_Radial_Indicator_Shown()) {
 		return;

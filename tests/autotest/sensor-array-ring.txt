@@ -1,0 +1,12 @@
+; The ring of a sensor array shows the cells it senses (SensorsSight), as in Ares, and not CloakRadiusInCells. The overlay
+; sensor-array-ring.ini makes the power plant a sensor array with SensorsSight=9, like Mental Omega's Sensor Tower. The stock
+; Psychic Sensor (NAPSIS) keeps its PsychicDetectionRadius.
+; Expected: "radial GAPOWR ... cells 9.0" (20.0 before the fix) and "radial NAPSIS ... cells 15.0".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/sensor-array-ring.txt -Seconds 180 -Uncapped -Filter "AUTOTEST +radial|Exception"
+10 rules sensor-array-ring.ini
+30 command CenterBase
+40 own GAPOWR 60 30
+41 own NAPSIS 66 30
+60 radial GAPOWR
+60 radial NAPSIS
+80 quit

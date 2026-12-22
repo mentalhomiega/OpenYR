@@ -10,4 +10,4 @@ A [`CloakGenerator=yes`](/keys/cloakgenerator/) structure grows its field out to
 
 Every cloaking field is cut off at the edge of a square centered on its generator. The square's side is the largest `CloakRadiusInCells` of any BuildingType plus sixteen cells, counting types that are neither generators nor arrays. So when no type sets more than the default, even a default 20-cell field is cut off. [What a field covers](/systems/cloaking/#what-a-field-covers) gives the sizes. Sensor coverage is not cut off.
 
-The same radius sizes the ellipse drawn on the tactical map for a selected cloak generator or sensor array whose type also sets [`HasRadialIndicator=yes`](/keys/hasradialindicator/). The ellipse appears only while that structure is switched on and its house is player-controlled.
+The same radius sizes the ellipse drawn on the tactical map for a selected cloak generator whose type also sets [`HasRadialIndicator=yes`](/keys/hasradialindicator/). A sensor array's ellipse takes its size from [`SensorsSight`](/keys/sensorssight/) instead. The ellipse appears only while that structure is switched on and its house is player-controlled.

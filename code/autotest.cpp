@@ -11464,8 +11464,8 @@ static void Wrench_Step(StepType const & step)
 static void Radial_Step(StepType const & step)
 {
 	For_Placed_Buildings_Named(step.Argument, [](BuildingClass const * building) {
-		DebugString("AUTOTEST   radial %s at %d,%d owner %s shown %d\n", building->Class->Name(), building->Get_Cell().X, building->Get_Cell().Y,
-			building->House->Class->Name(), (int)building->Is_Radial_Indicator_Shown());
+		DebugString("AUTOTEST   radial %s at %d,%d owner %s shown %d cells %.1f\n", building->Class->Name(), building->Get_Cell().X, building->Get_Cell().Y,
+			building->House->Class->Name(), (int)building->Is_Radial_Indicator_Shown(), building->Radial_Indicator_Radius());
 	});
 }
 
