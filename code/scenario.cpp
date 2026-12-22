@@ -865,7 +865,7 @@ bool Read_Scenario(char const * fname)
 	Scen->IsReadingScenario = true;
 	ScenarioInit++;
 
-	char * ext = name + strlen(name) - 4;
+	char * ext = name + std::max<int>((int)strlen(name) - 4, 0);
 
 	// Any file but a seed file is read once, both to see whether it asks to be generated and to play.
 	CCINIClass requested;

@@ -1,0 +1,7 @@
+; The mission won names a next mission that asks for an expansion that is not installed. It is refused after the won mission was cleared, and
+; the game crashed as it gave the player's house its carried-over money.
+; Expected: "AUTOTEST game over ... won", "Error - " for NEEDADD.MAP, "Game loop finished", and no Exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/next-mission-refused.txt -Mods tests/autotest/hostile-maps -Campaign -Map NEXTREF.MAP -Width 800 -Height 600 -Seconds 120 -Uncapped -Settings "[Options]`nDebugMode=yes" -Filter "AUTOTEST game over|Error - |Game loop finished|Exception"
+0 continuewin
+ui briefing
+100 command DebugWinMission

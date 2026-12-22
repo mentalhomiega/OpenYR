@@ -1,0 +1,6 @@
+; A trigger that forces itself, two that force each other, and three reinforcement actions for a team the map does not define. Each crashed
+; the game when it fired.
+; Expected: "is forced by triggers it forces itself" for the first two, the fourth is sprung, and no Exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/hostile-map-triggers.txt -Mods tests/autotest/hostile-maps -Campaign -Map TRIGLOOP.MAP -Width 800 -Height 600 -Seconds 90 -Uncapped -Filter "is forced by|has no task force|sprung 01000004|AUTOTEST frame|Exception"
+ui briefing
+400 quit

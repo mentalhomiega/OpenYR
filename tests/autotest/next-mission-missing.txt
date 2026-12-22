@@ -1,0 +1,7 @@
+; The mission won names a next mission whose file is missing. The game goes back to the main menu; before, the won mission went on without
+; map controls.
+; Expected: "AUTOTEST game over ... won", "Error - " for NOFILE.MAP, "Game loop finished", and no Exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/next-mission-missing.txt -Mods tests/autotest/hostile-maps -Campaign -Map NEXTGONE.MAP -Width 800 -Height 600 -Seconds 120 -Uncapped -Settings "[Options]`nDebugMode=yes" -Filter "AUTOTEST game over|Error - |Game loop finished|Exception"
+0 continuewin
+ui briefing
+100 command DebugWinMission
