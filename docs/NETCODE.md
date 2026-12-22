@@ -35,6 +35,8 @@ A machine moves past a send frame when both of these hold (`Can_Advance`):
 - Its frame is below the oldest peer frame plus MA. A peer's frame is its `FRAMEINFO` frame minus its `Delay` field, which is the peer's frame at its last send.
 - It has received every order that each peer reports as sent. The count in the packet has 16 bits and starts again at zero after 65,535 orders, so the receiver extends it to a 32-bit total (`NetSemantic::Total_Orders_Sent`).
 
+Each connection's send queue holds 32 packets that wait for an acknowledgement. While one is full, no peer gets a packet, so `Send_Packets` leaves the orders in `OutList` and they go out on the next send frame with room for them.
+
 When either check fails, `Wait_For_Players` services the connections and resends the frame-sync packet about once a second (`TIMER_SECOND`, 60 ticks). It also draws the stall marker. If the wait passes `ReconnectTimeout`, `Handle_Timeout` runs. If that does not clear the stall, the game reports the player as not responding.
 
 ## gamemd timing

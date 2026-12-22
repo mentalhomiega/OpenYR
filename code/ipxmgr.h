@@ -225,6 +225,7 @@ class IPXManagerClass : public ConnManClass
 		virtual int Global_Num_Receive(void) override;
 		virtual int Private_Num_Send(int id = CONNECTION_NONE) override;
 		virtual int Private_Num_Receive(int id = CONNECTION_NONE) override;
+		virtual bool Private_Send_Is_Full(void) const override;
 
 		/*.....................................................................
 		Routines to return the largest average queue response time, and to

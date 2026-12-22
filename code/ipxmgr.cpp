@@ -880,12 +880,9 @@ int IPXManagerClass::Send_Private_Message(void *buf, int buflen, int ack_req,
 		//.....................................................................
 		// Check for room in all connections
 		//.....................................................................
-		for (i = 0; i < NumConnections; i++) {
-			if (Connection[i]->Queue->Num_Send() ==
-				Connection[i]->Queue->Max_Send()) {
-				SendOverflows++;
-				return(0);
-			}
+		if (Private_Send_Is_Full()) {
+			SendOverflows++;
+			return(0);
 		}
 
 		//.....................................................................
@@ -924,6 +921,13 @@ int IPXManagerClass::Send_Private_Message(void *buf, int buflen, int ack_req,
 	}
 
 }	/* end of Send_Private_Message */
+
+
+bool IPXManagerClass::Private_Send_Is_Full(void) const
+{
+	return(std::any_of(Connection, Connection + NumConnections,
+		[](IPXConnClass const * connection) { return(connection->Queue->Num_Send() == connection->Queue->Max_Send()); }));
+}
 
 
 /***************************************************************************

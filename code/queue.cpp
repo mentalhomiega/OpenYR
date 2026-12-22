@@ -1848,6 +1848,11 @@ static int Send_Packets(ConnManClass *net, char *multi_packet_buf,
 
 		Update_Queue_Mono (net, 1);
 
+		// A packet reaches nobody while one player's send queue is full, so the orders wait here for the next send frame.
+		if (cap > 0 && net->Private_Send_Is_Full()) {
+			break;
+		}
+
 		//.....................................................................
 		// If there are no commands this frame, we'll just be sending a FRAMEINFO
 		//	packet; no ack is required.  For the modem's sake, check

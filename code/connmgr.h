@@ -118,6 +118,8 @@ class ConnManClass
 		virtual int Global_Num_Receive(void) = 0;
 		virtual int Private_Num_Send(int id = CONNECTION_NONE) = 0;
 		virtual int Private_Num_Receive(int id = CONNECTION_NONE) = 0;
+		// True when a message sent to every connection would be refused, because one of them has no room to queue it.
+		virtual bool Private_Send_Is_Full(void) const = 0;
 
 		/*.....................................................................
 		Timing management

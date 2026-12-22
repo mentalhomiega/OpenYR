@@ -1,0 +1,3 @@
+; Side B of send-queue-side-a.txt. It gives no orders.
+; Run: see send-queue-side-a.txt.
+1 log netsync side B: receives an order on every frame
