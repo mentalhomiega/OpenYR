@@ -19,7 +19,8 @@
 UISoundPresenterClass::UISoundPresenterClass(UISoundServiceClass & service, UISoundState state) :
 	State(std::move(state)),
 	Service(service),
-	Start(State)
+	Start(State),
+	AppliedCustomMusic(State.CustomMusic)
 {
 }
 
@@ -91,8 +92,8 @@ void UISoundPresenterClass::Execute(UIIntent const & intent)
 		}
 
 	} else if (intent.Name == "custommusic") {
-		if (intent.Value >= 0 && intent.Value < 3 && intent.Value != State.CustomMusic) {
-			State.CustomMusic = intent.Value;
+		if (intent.Value >= 0 && intent.Value < 3 && intent.Value != AppliedCustomMusic) {
+			State.CustomMusic = AppliedCustomMusic = intent.Value;
 			Service.Set_Custom_Music(State.CustomMusic);
 			Refresh_Tracks();
 		}

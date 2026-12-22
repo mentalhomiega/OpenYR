@@ -3121,6 +3121,15 @@ void Test_Sound_Screen(Rml::Context & context, CountingSystemInterfaceClass & sy
 			Check(presenter.State.Score == 3 && service.Joined() == "score 0.3 feedback" && score->GetAttribute<int>("value", -1) == 3, "a slider change previews the level and the slider follows the model");
 		}
 
+		Rml::ElementFormControlSelect * custom = rmlui_dynamic_cast<Rml::ElementFormControlSelect *>(document->GetElementById("custommusic"));
+		if (custom != nullptr) {
+			service.Calls.clear();
+			custom->SetSelection(2);
+			context.Update();
+			presenter.Drain();
+			Check(!service.Calls.empty() && service.Calls.front() == "custom music 2", "a custom music pick from the drop-down reaches the game");
+		}
+
 		context.ProcessKeyDown(Rml::Input::KI_ESCAPE, 0);
 		context.ProcessKeyUp(Rml::Input::KI_ESCAPE, 0);
 		context.Update();
@@ -4023,6 +4032,29 @@ void Test_Keyboard_Screen(Rml::Context & context, CountingSystemInterfaceClass &
 		std::vector<Rml::Element *> rows = Visible_Rows(document, "commands");
 		Check(rows.size() == 4, "the keyboard screen lists every command under All");
 		Check(document->GetElementById("categories") != nullptr && document->GetElementById("search") != nullptr && document->GetElementById("scheme") != nullptr, "the keyboard screen has its scheme, search and category controls");
+
+		Rml::ElementFormControlSelect * scheme = rmlui_dynamic_cast<Rml::ElementFormControlSelect *>(document->GetElementById("scheme"));
+		if (scheme != nullptr) {
+			service.ConfirmAnswer = false;
+			service.Calls.clear();
+			scheme->SetSelection(1);
+			context.Update();
+			presenter.Drain();
+			view->Sync();
+			context.Update();
+			Check(service.Calls == std::vector<std::string>({"confirm"}) && presenter.State.Scheme == 0 && scheme->GetSelection() == 0,
+				"a scheme pick from the drop-down asks first, and a refusal puts the drop-down back");
+
+			service.ConfirmAnswer = true;
+			service.DefaultTable = presenter.State.Bindings;
+			service.Calls.clear();
+			scheme->SetSelection(1);
+			context.Update();
+			presenter.Drain();
+			view->Sync();
+			context.Update();
+			Check(service.Calls == std::vector<std::string>({"confirm", "defaults 1"}) && presenter.State.Scheme == 1, "a confirmed pick loads the scheme's keys");
+		}
 
 		Rml::Element * capture = document->GetElementById("capture");
 		Rml::Element * description = document->GetElementById("description");

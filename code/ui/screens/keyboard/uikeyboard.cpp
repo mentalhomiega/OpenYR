@@ -24,7 +24,8 @@
 
 UIKeyboardPresenterClass::UIKeyboardPresenterClass(UIKeyboardServiceClass & service, UIKeyboardState state) :
 	State(std::move(state)),
-	Service(service)
+	Service(service),
+	ShownScheme(State.Scheme)
 {
 	Reload_Rows();
 }
@@ -287,14 +288,15 @@ void UIKeyboardPresenterClass::Reset_All(void)
 /// </summary>
 void UIKeyboardPresenterClass::Change_Scheme(int scheme)
 {
-	if (scheme == State.Scheme || (scheme != KEYBOARD_SCHEME_CLASSIC && scheme != KEYBOARD_SCHEME_MODERN)) {
+	State.Scheme = ShownScheme;
+	if (scheme == ShownScheme || (scheme != KEYBOARD_SCHEME_CLASSIC && scheme != KEYBOARD_SCHEME_MODERN)) {
 		return;
 	}
 	if (!Service.Confirm()) {
 		return;
 	}
 	std::vector<HotkeyEntry> const before = State.Bindings;
-	State.Scheme = scheme;
+	State.Scheme = ShownScheme = scheme;
 	Hotkey_Reset_All(State.Bindings, Service.Defaults(scheme));
 	State.Notice = Unbound_Notice(before, -1);
 	Reload_Rows();

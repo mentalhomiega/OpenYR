@@ -122,6 +122,9 @@ class UIKeyboardPresenterClass : public UIPresenterClass
 		std::string Name_Of_Key(int key);
 
 		UIKeyboardServiceClass & Service;
+
+		// The scheme in force. The drop-down writes State.Scheme before the pick is handled.
+		int ShownScheme;
 };
 
 
