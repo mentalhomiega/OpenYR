@@ -490,6 +490,8 @@ void Test_Lobby(void)
 	lobby.Connection_Lost("timeout", 8000);
 	query = lobby.Find_Channel("Abel");
 	Check(query && query->Lines.back().Kind == CnCNetLineKind::SYSTEM, "lobby: lost connection keeps conversations with a note");
+	std::vector<IRCEventType> const lost = lobby.Take_Room_Messages();
+	Check(lost.size() == 1 && lost[0].Kind == IRCEventKind::DISCONNECT, "lobby: a room is told of a lost connection");
 }
 
 
@@ -1006,6 +1008,20 @@ std::string Sent_Text(std::vector<CnCNetRoomSendType> const & sent, std::string 
 		}
 	}
 	return(std::string());
+}
+
+
+// The server takes everyone it loses out of the room's channel, so a room whose connection dropped is over.
+void Test_Room_Connection_Lost(void)
+{
+	CnCNetRoomClass host = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
+	host.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	CnCNetRoomClass guest = Force_Guest(host, "Guest", std::string(), 100);
+	Check(host.Status() == CnCNetRoomStatus::IN_ROOM && guest.Status() == CnCNetRoomStatus::IN_ROOM, "lost connection: both are in the room");
+	host.Apply(Make_Event(IRCEventKind::DISCONNECT, "", "", "timeout"), 5000);
+	guest.Apply(Make_Event(IRCEventKind::DISCONNECT, "", "", "timeout"), 5000);
+	Check(host.Status() == CnCNetRoomStatus::CLOSED && host.Status_Text().find("connection") != std::string::npos, "lost connection: the host's room closes and says why");
+	Check(guest.Status() == CnCNetRoomStatus::CLOSED, "lost connection: the guest's room closes");
 }
 
 
@@ -2596,6 +2612,7 @@ int main(void)
 	Test_Guest_Start_Refusal();
 	Test_Force_Start();
 	Test_Force_Start_In_Match();
+	Test_Room_Connection_Lost();
 	Test_Build_Identity();
 	Test_Build_Gate();
 	Test_Tunnel_List();

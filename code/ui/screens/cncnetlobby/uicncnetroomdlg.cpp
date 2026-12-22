@@ -498,6 +498,8 @@ CnCNetRoomServiceClass::CnCNetRoomServiceClass(CnCNetSessionClass & session, CnC
 	Setup(setup)
 {
 	NextBroadcast = CnCNet_Clock() + CNCNET_GAME_BROADCAST_FIRST * 1000ull;
+	// What is left from before this room, such as an earlier lost connection, is not about it.
+	Network.Take_Room_Messages();
 	Network.Join(TheRoom.Channel(), TheRoom.Key());
 }
 
@@ -1843,7 +1845,7 @@ UICnCNetRoomResult UI_CnCNet_Room_Dialog(CnCNetSessionClass & session, UICnCNetR
 		std::string const outcome = service.Play_Match();
 		service.Return_To_Room(outcome);
 		if (service.Room().Status() != CnCNetRoomStatus::IN_ROOM) {
-			result.Reason = outcome;
+			result.Reason = service.Closed_Reason().empty() ? outcome : outcome + " " + service.Closed_Reason();
 			break;
 		}
 	}

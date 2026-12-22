@@ -346,6 +346,8 @@ void CnCNetLobbyClass::Connection_Lost(std::string const & reason, uint64_t now)
 		Add_Line(channel, CnCNetLineKind::SYSTEM, std::string(), reason.empty() ? "Connection lost." : "Connection lost: " + reason, now);
 	}
 	std::erase_if(ChannelList, [](CnCNetChannelType const & channel) { return(!channel.Private && channel.Lines.empty()); });
+	// The server has taken us out of a room's channel, so the room is told instead of waiting for messages.
+	RoomMessages.push_back({IRCEventKind::DISCONNECT, std::string(), std::string(), std::string(), reason, {}});
 }
 
 

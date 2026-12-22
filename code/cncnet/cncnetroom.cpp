@@ -226,6 +226,10 @@ void CnCNetRoomClass::Apply(IRCEventType const & event, uint64_t now)
 			Apply_CTCP(event, here, own);
 			break;
 
+		case IRCEventKind::DISCONNECT:
+			Close("The connection to the chat server was lost, so the room closed.");
+			break;
+
 		case IRCEventKind::CHANNEL_REFUSED:
 			if (here) {
 				Close(event.Command == "475" ? "The room password is wrong." : event.Command == "471" ? "The room is full." : "The room could not be joined.");

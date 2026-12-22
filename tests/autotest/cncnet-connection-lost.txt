@@ -1,0 +1,25 @@
+; The chat server goes away while the player hosts a CnCNet room, on the local IRC stand-in (never the live network). Stop the stand-in
+; once the log says "in the room". Expected: the room closes by itself, and "#chat" of the lobby says that the connection was lost and
+; the room closed.
+; Start the stand-in first, with the build id the game logs on its "[CnCNet] Room build id" line:
+;   python -I scripts/cncnet_irc_standin.py --port 16691 --bots 3 --game-version 9.3.5 --openyr-build "<build id>" --room-password test --log <file>
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent121 -Script src-agent121/tests/autotest/cncnet-connection-lost.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16691`nTunnel=127.0.0.1:50000`nHostMap=XMP29U2.MAP" -Filter "AUTOTEST (count|text)|Exception"
+; Manual: needs the local CnCNet stand-in started by hand (see above).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Online lobby 60
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 500
+ui press Host game
+ui waitfor go 60
+ui wait 1000
+ui text #startnote
+ui wait 20000
+ui text #chat
+ui shot cncnet-connection-lost
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit
