@@ -262,7 +262,8 @@ void Test_Tunnel_Framing(void)
 	unsigned short const them = 9;
 
 	Harness harness;
-	harness.Transport.Configure_Tunnel(us, 0x0100007f, Socket_Network_Port(50000));
+	IPXAddressClass const server = Peer(0x0100007f, 50000);
+	harness.Transport.Configure_Tunnel(us, server.Get_IP(), server.Get_Port());
 
 	IPXAddressClass const recipient(0, them);
 	std::vector<unsigned char> const wire = harness.Send("tunnelled", recipient);
@@ -277,19 +278,24 @@ void Test_Tunnel_Framing(void)
 	ours[2] = static_cast<unsigned char>(us & 0xff);
 	ours[3] = static_cast<unsigned char>(us >> 8);
 
-	harness.Socket->Deliver(IPXAddressClass(0, 0), ours.data(), static_cast<int>(ours.size()));
+	harness.Socket->Deliver(server, ours.data(), static_cast<int>(ours.size()));
 	harness.Transport.Service();
 	Check(harness.Drain().size() == 1, "a tunnelled datagram addressed to us is accepted");
 
+	harness.Socket->Deliver(Peer(0x0200007f, 50000), ours.data(), static_cast<int>(ours.size()));
+	harness.Socket->Deliver(Peer(0x0100007f, 50001), ours.data(), static_cast<int>(ours.size()));
+	harness.Transport.Service();
+	Check(harness.Drain().empty(), "a tunnelled datagram from anywhere but the tunnel server is dropped");
+
 	// One for somebody else must be passed over, not treated as a failure.
 	std::vector<unsigned char> theirs(wire);
-	harness.Socket->Deliver(IPXAddressClass(0, 0), theirs.data(), static_cast<int>(theirs.size()));
+	harness.Socket->Deliver(server, theirs.data(), static_cast<int>(theirs.size()));
 
 	std::vector<unsigned char> const mine = harness.Send("second", recipient);
 	std::vector<unsigned char> echoed(mine);
 	echoed[2] = static_cast<unsigned char>(us & 0xff);
 	echoed[3] = static_cast<unsigned char>(us >> 8);
-	harness.Socket->Deliver(IPXAddressClass(0, 0), echoed.data(), static_cast<int>(echoed.size()));
+	harness.Socket->Deliver(server, echoed.data(), static_cast<int>(echoed.size()));
 
 	harness.Transport.Service();
 	std::vector<std::string> const got = harness.Drain();

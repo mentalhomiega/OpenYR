@@ -229,6 +229,9 @@ TransferResult UDPInterfaceClass::Receive_From(void * buffer, int length, IPXAdd
 
 	if (result.Error != SocketError::NONE) return(result);
 
+	// Only the tunnel server sends to this socket, so a datagram from anywhere else is dropped.
+	if (from.Get_IP() != static_cast<uint32_t>(TunnelIP) || from.Get_Port() != TunnelPort) return(TransferResult{SocketError::NONE, 0});
+
 	int rc = result.Length;
 
 	// Anything too short to carry a header, or addressed to somebody else, is not ours.
