@@ -49,6 +49,7 @@
 #include "_map.h"
 #include "_rules.h"
 #include "anim.h"
+#include "armortypes.h"
 #include "beacon.h"
 #include "building.h"
 #include "cell.h"
@@ -1259,6 +1260,11 @@ void EventClass::Execute(void)
 		case IDLE:
 			techno = Data.Target.Whom.As_Techno();
 			Clear_Planning(techno);
+
+			// A stop does not calm a berzerk object in Ares rules.
+			if (techno != NULL && techno->IsBerzerk && Are_Ares_Rules()) {
+				break;
+			}
 			if (techno != NULL && techno->IsActive && !techno->IsInLimbo && !techno->IsTethered) {
 
 				if (techno->CurrentMission == MISSION_CONSTRUCTION || techno->CurrentMission == MISSION_DECONSTRUCTION) {

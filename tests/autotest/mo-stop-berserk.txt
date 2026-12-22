@@ -1,0 +1,16 @@
+; The Stop command does not calm the player's maddened tanks (Ares chaosgasandstopcommand). A soldier's ConfusionWH hit makes two
+; Rhinos (HTNK) mad for 200 frames; the player presses Stop at frame 100.
+; Expected: both are on Hunt with "tarcom HTNK" at frame 99 and still at frame 105. Before the change they were on Guard at 105.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/mo-stop-berserk.txt -Mods MentalOmega  -Uncapped -Seconds 60 -Filter "AUTOTEST +(reaction|hit|stop)|Exception"
+30 command CenterBase
+35 reveal
+40 own HTNK 62 42
+41 own HTNK 65 42
+43 enemy E2 80 64
+60 hit HTNK:ConfusionWH@E2 200
+99 reaction HTNK
+100 stop HTNK
+105 reaction HTNK
+106 reaction HTNK
+120 quit

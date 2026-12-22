@@ -12139,10 +12139,11 @@ VocType TechnoClass::Weapon_Attack_Voice(AbstractClass * target) const
 		}
 	}
 
-	if (which == 0) {
-		return(elite ? TClass->VoicePrimaryEliteWeaponAttack : TClass->VoicePrimaryWeaponAttack);
-	}
-	return(elite ? TClass->VoiceSecondaryEliteWeaponAttack : TClass->VoiceSecondaryWeaponAttack);
+	VocType const normal = which == 0 ? TClass->VoicePrimaryWeaponAttack : TClass->VoiceSecondaryWeaponAttack;
+	VocType const elite_voice = which == 0 ? TClass->VoicePrimaryEliteWeaponAttack : TClass->VoiceSecondaryEliteWeaponAttack;
+	// In Ares rules an elite object without an elite line for the weapon uses the ordinary one.
+	bool const has_line = elite_voice != VOC_NONE || !Are_Ares_Rules();
+	return(elite && has_line ? elite_voice : normal);
 }
 
 
