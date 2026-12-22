@@ -1,0 +1,6 @@
+; A driver that changes one machine's rounding mode, side A, for scripts/run_netsync.ps1, with side B running rounding-drift-side-b.txt.
+; Every float of the simulation is rounded toward zero. Side B's copy is set to round to nearest every 25 frames, as a graphics driver or an
+; overlay may do, and each frame puts the mode back before the game logic runs. Before the fix the mode stayed, and the match went out of sync.
+; Expected: IN SYNC, and "Rounding mode changed" in side B's log.
+; Run: scripts/run_netsync.ps1 -Build agent139 -Map XMP29U2.MAP -AI 2 -ScriptA src-agent139/tests/netsync/rounding-drift-side-a.txt -ScriptB src-agent139/tests/netsync/rounding-drift-side-b.txt -Uncapped -AlliedHumans -Seconds 180
+1 log netsync side A: rounds toward zero throughout

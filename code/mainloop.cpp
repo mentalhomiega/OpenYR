@@ -440,12 +440,10 @@ static void Wait_Within_Frame(std::int64_t until)
 }
 
 
-/// <summary>
-/// Notes the rounding mode of the game thread, which every sum of the simulation's floats depends on. The mode
-/// in force on the first game frame is logged, and a frame whose mode differs from the last one logged is logged
-/// too, so a driver, an overlay or a plug-in that resets it shows up in the debug log. The mode is never changed
-/// here: a machine that played a match in another mode than the rest would show it beside its out-of-sync report.
-/// </summary>
+// Off while a test plays this machine in another rounding mode.
+static bool RoundingKept = true;
+
+
 static void Log_Rounding_Mode(void)
 {
 	static unsigned int LastX87 = 0;
@@ -475,11 +473,28 @@ static void Log_Rounding_Mode(void)
 
 
 /// <summary>
+/// Puts the game thread back to rounding toward zero, which every sum of the simulation's floats depends on. The
+/// mode in force on the first game frame is logged, and a frame that found another mode than the last one logged is
+/// logged too, so a driver, an overlay or a plug-in that changes it shows up in the debug log.
+/// </summary>
+static void Keep_Rounding_Mode(void)
+{
+	Log_Rounding_Mode();
+	if (RoundingKept) {
+		unsigned int ignored = 0;
+		_controlfp_s(&ignored, _RC_CHOP | _DN_SAVE, _MCW_RC | _MCW_DN);
+	}
+}
+
+
+/// <summary>
 /// Sets the game thread's rounding mode for the rest of the run, so a test can play one machine in a different
-/// mode from the others. "near", "chop", "up" and "down" name the modes.
+/// mode from the others. "near", "chop", "up" and "down" name the modes. "drift" sets nearest once and leaves the
+/// frame to put the mode back, as it does when a driver changes it.
 /// </summary>
 void Rounding_Test_Set(char const * mode)
 {
+	RoundingKept = std::strcmp(mode, "drift") == 0;
 	unsigned int bits = _RC_NEAR;
 	if (std::strcmp(mode, "chop") == 0) {
 		bits = _RC_CHOP;
@@ -687,7 +702,7 @@ bool Main_Loop(void)
 
 	Remember_Render_Coords();
 
-	Log_Rounding_Mode();
+	Keep_Rounding_Mode();
 
 	/*
 	**	AI logic operations are performed here.

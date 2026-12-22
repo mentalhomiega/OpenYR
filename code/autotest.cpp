@@ -11583,7 +11583,7 @@ static void Orphanload_Step(StepType const & step)
 }
 
 
-// rounding <near|chop|up|down|guard>: sets the game thread's rounding mode for the rest of the run, or turns the per-frame guard back on.
+// rounding <near|chop|up|down|drift>: sets the game thread's rounding mode for the rest of the run, or with drift only until the next frame.
 static void Rounding_Step(StepType const & step)
 {
 	DebugString("AUTOTEST rounding %s\n", step.Argument.c_str());
