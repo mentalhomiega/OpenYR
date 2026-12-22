@@ -23,6 +23,7 @@
 #include "globals.h"
 #include "glyphtruetype.h"
 #include "goptions.h"
+#include "gscreen.h"
 #include "houstype.h"
 #include "init.h"
 #include "keyboard.h"
@@ -396,6 +397,7 @@ bool UI_Service_Game(void)
 		}
 	} else {
 		Call_Back();
+		Redraw_Map_After_Device_Restart();
 	}
 
 	return(false);

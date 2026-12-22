@@ -1800,11 +1800,12 @@ static bool Present_With_Layer(void const * pixels, int pitch, int destx, int de
 	bgfx::TextureHandle layertexture = _LayerTexture;
 	int layerwidth = _LayerWidth;
 	int layerheight = _LayerHeight;
+	// The map pass has no picture between a restart after a lost device and the next map draw. The frame then holds the
+	// key colour over the map, so it is still drawn keyed, over black.
+	bool layer_missing = false;
 	if (layer.Gpu) {
 		layertexture.idx = GpuMap_Texture();
-		if (!bgfx::isValid(layertexture)) {
-			return(false);
-		}
+		layer_missing = !bgfx::isValid(layertexture);
 		// A pass drawn at a finer scale is smoothed when it is shown smaller than its own size.
 		layerwidth = layer.Width * GpuMap_Scale();
 		layerheight = layer.Height * GpuMap_Scale();
@@ -1867,7 +1868,9 @@ static bool Present_With_Layer(void const * pixels, int pitch, int destx, int de
 
 	bool const layer_masked = _MaskView && bgfx::isValid(layermask);
 	bool layer_drawn = false;
-	if (!layer_masked && !layer_shrunk && (layer.Moving || _PresentShiftX != 0.0f || _PresentShiftY != 0.0f)) {
+	if (layer_missing) {
+		layer_drawn = true;
+	} else if (!layer_masked && !layer_shrunk && (layer.Moving || _PresentShiftX != 0.0f || _PresentShiftY != 0.0f)) {
 		layer_drawn = Submit_Moving_Layer(layertexture, layer, layerwidth, layerheight, shown, clamp);
 	}
 	if (!layer_drawn && !Submit_Shifted_Quad(VIEW_PRESENT, layer_masked ? layermask : layertexture, (float)layer.DestX, (float)layer.DestY, (float)layer.DestWidth, (float)layer.DestHeight, clamp | ((layer_shrunk || Present_Shift_Is_Fractional()) ? 0 : BGFX_SAMPLER_POINT), false, false, shown)) {

@@ -43,6 +43,9 @@ At the end of that present, and at each present after it while the device is dow
 4. starts the overlay renderer again, and marks the frame, the map layer and the overlay for a full present. The
    next map draw is a full redraw, so the map passes fill their stores again from the game's buffers.
 
+A campaign or skirmish game that waits under a menu, or out of focus, draws no map of its own, so those loops draw it once
+after a restart (`Redraw_Map_After_Device_Restart`). A present between the restart and that draw shows black where the map is.
+
 Pictures, glyphs and geometry of the interface, and the voxel and map stores, are made again the next time they are
 drawn, from the copies the game keeps in memory. No file is read again.
 
@@ -68,7 +71,7 @@ Direct3D 11 present gives, and everything after that is the code a real loss run
 
 `tests/autotest/device-loss-game.txt` (with `device-loss-game-control.txt` for the pictures without a loss) and
 `tests/autotest/device-loss-menu.txt` cover a loss in a skirmish with the modern interface, two in a row, one while
-minimised, one with refused restarts, and losses on the title menu, the Settings screen and during a movie. The loading
+minimised, one with refused restarts, and losses on the title menu, the Settings screen and during a movie. `tests/autotest/device-loss-paused.txt` covers a loss behind the options menu of a skirmish. The loading
 screen is not covered, since no script step runs while it is shown.
 
 Only real hardware shows that Direct3D gives a new device after a driver reset or with the displays switched off,

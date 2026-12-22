@@ -402,6 +402,23 @@ void GScreenClass::Init_IO(void)
 }
 
 
+// The renderer restarts after a lost graphics device that the map has been drawn for.
+static unsigned int _RestartsDrawn = 0;
+
+
+/// <summary>
+/// Draws the game once when the renderer has restarted since the last draw, as a restarted renderer holds no picture of
+/// the map. A loop that keeps a game waiting without drawing it calls this, such as the one under a menu.
+/// </summary>
+void Redraw_Map_After_Device_Restart(void)
+{
+	if (ScenarioActive && TacticalActive && Video_Device_Restarts() != _RestartsDrawn) {
+		DebugString("Video: the waiting game's map is drawn for the restarted renderer\n");
+		Map.Render();
+	}
+}
+
+
 // Set while the full redraw asked for is only for a tactical map that kept its picture (Flag_To_Redraw_Kept_Map).
 static bool _MapPictureKept = false;
 
@@ -761,9 +778,8 @@ void GScreenClass::Render(void)
 	LogicalSurface = CompositeSurface;
 
 	// A renderer restarted after a lost graphics device holds none of the map's pictures.
-	static unsigned int restarts_drawn = 0;
-	if (Video_Device_Restarts() != restarts_drawn) {
-		restarts_drawn = Video_Device_Restarts();
+	if (Video_Device_Restarts() != _RestartsDrawn) {
+		_RestartsDrawn = Video_Device_Restarts();
 		Flag_To_Redraw(GS_REDRAW_ALL);
 	}
 

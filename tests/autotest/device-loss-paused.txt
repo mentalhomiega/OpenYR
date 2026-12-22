@@ -1,0 +1,17 @@
+; A graphics device lost while the options menu holds a skirmish game leaves the map on the screen behind the menu.
+; Expected: after `ui devicelost` the log has the line "the waiting game's map is drawn for the restarted renderer" and devicestate shows `lost 0 restarts 1`.
+; The shots devloss-paused-before and devloss-paused-after show the same battlefield behind the menu. Before the fix the map was solid magenta in
+; the second shot, until the menu closed.
+; Run: scripts/run_autotest.ps1 -Script tests/autotest/device-loss-paused.txt -AIPlayers 0 -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST|UISCRIPT|Video:|Exception"
+30 reveal
+40 view 80 40
+110 command Options
+ui waitfor resume
+ui wait 500
+ui shot devloss-paused-before
+ui devicelost
+ui wait 1500
+ui devicestate
+ui shot devloss-paused-after
+ui key escape
+200 quit

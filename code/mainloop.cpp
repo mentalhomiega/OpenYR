@@ -197,6 +197,7 @@ static void Check_For_Focus_Loss(void)
 		}
 		Sleep(10);
 		Windows_Message_Handler();
+		Redraw_Map_After_Device_Restart();
 	}
 }
 

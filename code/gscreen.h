@@ -157,3 +157,5 @@ void Update_Visible_Surface(Surface *surface = HiddenSurface, Rect *rect = NULL)
 int Frame_Rates_Top(void);
 int Frame_Rates_Left(void);
 int Frame_Rates_Bottom(void);
+
+void Redraw_Map_After_Device_Restart(void);
