@@ -1,0 +1,7 @@
+; Mental Omega on Bermuda Triangle, side A: the Foehn Revolt (country 11) hosts for the United States (country 0). In a Beta 36.3 match the
+; host's game had made seven more objects than the guest's when the map had loaded, because the Foehn section of the rules names types that
+; no list has. Both deploy their MCV, so each machine must find the other's by its object ID.
+; Run: scripts/run_netsync.ps1 -Build agent139 -Map bermudatriangle.map -AI 0 -Mods MentalOmega -CountryA 11 -CountryB 0 -ScriptA src-agent139/tests/netsync/bermuda-foehn-side-a.txt -ScriptB src-agent139/tests/netsync/bermuda-foehn-side-b.txt -Seconds 90
+; Expected: IN SYNC, and "starts with the same state" in both logs. Beta 37 goes out of sync at frame 130.
+35 select FMCV
+40 command DeployObject

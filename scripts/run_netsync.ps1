@@ -55,6 +55,9 @@ param(
     [ValidateRange(0, 6)][int]$GameSpeed = 1,
     # Seats the host copy (side A) in the higher seat (side 8, colour 1), and the other copy in seat 0.
     [switch]$HostLast,
+    # The country each side plays, by its place in the rules' [Countries] list from 0; -1 keeps the side's own (0 and 8).
+    [ValidateRange(-1, 99)][int]$CountryA = -1,
+    [ValidateRange(-1, 99)][int]$CountryB = -1,
     # Writes GameMode into both launch files: the MPModesMD.ini index of the mode the match plays. 0
     # writes no key, so the match plays Battle. An index the file does not list runs as Battle, which
     # is how a bogus index is tested. The listed indices are 1 Battle, 2 FreeForAll, 3 Cooperative,
@@ -389,9 +392,9 @@ $handicapBlock$countryBlock$colorBlock$tunnelBlock
 }
 
 # Side and colour of each copy. -HostLast puts the host (side A) in the higher seat.
-$sideA = if ($HostLast) { 8 } else { 0 }
+$sideA = if ($CountryA -ge 0) { $CountryA } elseif ($HostLast) { 8 } else { 0 }
 $colourA = if ($HostLast) { 1 } else { 0 }
-$sideB = if ($HostLast) { 0 } else { 8 }
+$sideB = if ($CountryB -ge 0) { $CountryB } elseif ($HostLast) { 0 } else { 8 }
 $colourB = if ($HostLast) { 0 } else { 1 }
 
 if ($SpawnStyle -eq 'CnCNet') {

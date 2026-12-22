@@ -1,0 +1,3 @@
+; Side B of the Bermuda Triangle match; see bermuda-foehn-side-a.txt.
+45 select AMCV
+50 command DeployObject
