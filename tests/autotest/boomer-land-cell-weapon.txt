@@ -1,0 +1,18 @@
+; A Boomer (BSUB) told to fire at the ground uses its cruise missiles, its second weapon, on any cell that is not water, a beach included,
+; and on a bridge over water (TechnoClass::SelectWeapon, 0x6F3330). On open water it uses its torpedoes.
+; Expected: CMISL missiles leave the Boomer at 84,60 for the bridge cell 84,49 at frames 140 and 180, and BoomerTorpedo shots go to the water cell 84,66.
+; Before the fix the Boomer sailed to 84,55 and fired torpedoes at the bridge too.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent136 -Script src-agent136/tests/autotest/boomer-land-cell-weapon.txt -Map Potomac.mmx -Seconds 120 -Filter "AUTOTEST fire|AUTOTEST   (where|weapons)|Exception"
+10 command CenterBase
+20 reveal
+40 own BSUB 84 60
+50 firelog 1
+60 forceattack BSUB 84 49
+100 where CMISL
+140 where CMISL
+180 where CMISL
+200 where BSUB
+210 stop BSUB
+260 forceattack BSUB 84 66
+400 where BSUB
+420 quit

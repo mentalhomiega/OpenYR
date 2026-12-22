@@ -347,7 +347,7 @@ The effectiveness terms and every range test in the rejection table use the weap
 - A primary with an [`IsLocomotor=yes`](/keys/islocomotor/) warhead leaves structures to the secondary.
 - A secondary with `AreaFire=yes` is used while the object is on the Unload mission.
 - A weapon whose targeting requirements, such as [`CanTarget`](/keys/cantarget/), refuse the target leaves it to the other weapon.
-- Against a map cell, a naval object with [`LandTargeting=2`](/keys/landtargeting/) uses the secondary on land; otherwise the primary.
+- Against a map cell, an object with [`LandTargeting=2`](/keys/landtargeting/) uses the secondary unless the cell is water. A naval one also uses it against a bridge over water. Any other object uses the primary.
 - Against a target with an [active shield](/systems/shields/#targeting) that the primary's warhead has `0%` `Verses` against, the secondary is used.
 - When the secondary's warhead has `0%` `Verses` against the target's armor, the primary is used. Otherwise, when the primary's has, the secondary is used.
 - Against an object on water or a beach, not in the air and not on a bridge, the object's [`NavalTargeting`](/keys/navaltargeting/) decides.

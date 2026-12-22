@@ -701,13 +701,11 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 		return(1);
 	}
 
-	// A naval object with LandTargeting=2 fires its second weapon at a land cell.
+	// An object with LandTargeting=2 fires its second weapon at a cell that is not water, and a naval one at a bridge over water too (0x6F3330).
 	CellClass const * cell = target->As_CellClass();
 	if (cell != NULL) {
-		if (TClass->IsNaval && TClass->LandTargeting == 2 && cell->Land_Type() != LAND_WATER && cell->Land_Type() != LAND_BEACH) {
-			return(1);
-		}
-		return(0);
+		bool const as_land = cell->Land_Type() != LAND_WATER || (cell->IsUnderBridge && TClass->IsNaval);
+		return(as_land && TClass->LandTargeting == 2 ? 1 : 0);
 	}
 	if (techno == NULL) {
 		return(0);
