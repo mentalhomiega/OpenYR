@@ -99,8 +99,6 @@ class UISoundPresenterClass : public UIPresenterClass
 		UISoundServiceClass & Service;
 		// The levels and switches the screen opened with, which Cancel puts back.
 		UISoundState const Start;
-
-	private:
 		// The custom music choice the service was last given. The drop-down writes State before the pick is handled.
 		int AppliedCustomMusic;
 };
