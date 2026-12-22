@@ -1,0 +1,23 @@
+; The guest half of lan-map-name-host.txt. It joins Hosty's LAN game without having the map, which the host cannot send.
+; Expected: "#startnote" says that this player does not have the map, and Accept is disabled. Start it once the host's room is open.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent121 -BinDir <copy of bin\Release> -Script src-agent121/tests/autotest/lan-map-name-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST (text|disabled)|map is|Exception" -Settings "[MultiPlayer]`nHandle=Guesty"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1 (see above).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 22000
+ui choose Hosty's Game
+ui wait 800
+ui press Join
+ui waitfor accept 30
+ui wait 10000
+ui text #startnote
+ui disabled accept
+ui shot lan-map-name-guest
+ui wait 30000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

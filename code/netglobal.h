@@ -155,6 +155,9 @@ namespace NetGlobal
 	// extension of a file type the lobby transfers (maps, the random map seed, the preview).
 	bool Is_Transfer_File_Name(char const * name) noexcept;
 
+	// Whether a host can send a guest the map it plays: a map of the player's own with such a name, or the random map.
+	bool Map_Can_Be_Sent(char const * name, bool official) noexcept;
+
 	// Checks the downloaded preview file: a 32-bit decompressed size, then the compressed bytes.
 	// On success `decompressed_size` is the size the compressed data must expand to.
 	DecodeError Validate_Preview_File(void const * data, std::size_t size, int & decompressed_size) noexcept;

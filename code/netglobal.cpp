@@ -11,6 +11,7 @@
 
 #include "netglobal.h"
 
+#include "mapgen.h"
 #include "mpload.h"
 #include "playercolor.h"
 #include "spectators.h"
@@ -585,6 +586,12 @@ namespace NetGlobal
 		}
 
 		return(DecodeError::NONE);
+	}
+
+
+	bool Map_Can_Be_Sent(char const * name, bool official) noexcept
+	{
+		return(Is_Transfer_File_Name(name) && (!official || stricmp(name, RANDOM_MAP_FILE_NAME) == 0));
 	}
 
 

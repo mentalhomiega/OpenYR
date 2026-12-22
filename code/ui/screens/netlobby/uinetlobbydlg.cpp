@@ -509,7 +509,9 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 		UI_Net_Fill_Lobby(state, lobby, choice, !state.Host);
 		int const mode = lobby.Find_Mode(choice.Mode);
 		humans_only = mode >= 0 && lobby.Modes[mode].HumanPlayersOnly;
-		state.StartNote = state.Host ? std::string() : Lan_Lobby_Guest_Problem();
+	}
+	if (state.Kind == UI_NET_LOBBY_GUEST) {
+		state.StartNote = Net2_Guest_Problem();
 	}
 	// The computer players take start positions too, so the map's starts, with the seats the host added, less the people cap
 	// them, and a mod's player limit caps the whole match.
@@ -544,7 +546,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	}
 
 	state.CanAccept = state.Kind == UI_NET_LOBBY_GUEST && Session.Players.Count() > 0 && Session.Players[0]->Player.Status == 0
-		&& Lan_Lobby_Guest_Problem().empty();
+		&& state.StartNote.empty();
 	state.CanGo = true;
 	if (state.Kind == UI_NET_LOBBY_GUEST && state.StartNote.empty() && Session.Players.Count() > 0) {
 		state.StartNote = "The host sets the game options. " + (Session.Players[0]->Player.Status == 0

@@ -1,0 +1,23 @@
+; The host half of a LAN game on a map whose file name is too long to be sent, which the guest (lan-map-name-guest.txt) does not have.
+; Copy any multiplayer map file to "Long Name Test Map.yrm" in this copy's user folder first; the guest must not have it.
+; Expected: "#startnote" says that Force start is off because Guesty cannot play this match, Go! is disabled, and the log holds
+; "Sending public game options to Guesty" about once a second (two lines every two seconds), not twice a second.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent121 -Script src-agent121/tests/autotest/lan-map-name-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST (text|disabled|lan)|Exception" -Settings "[MultiPlayer]`nHandle=Hosty`n[LAN]`nMap=Long Name Test Map.yrm"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1 and the map file (see above); the guest runs from a copy of the build folder (-BinDir).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui click new
+ui waitfor color-pick 60
+ui wait 60000
+ui text #startnote
+ui disabled go
+ui shot lan-map-name-host
+ui wait 20000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

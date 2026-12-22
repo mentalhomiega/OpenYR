@@ -1236,6 +1236,9 @@ void Test_Lobby_Input_Limits(void)
 	for (char const * const name : allowed) {
 		Check(NetGlobal::Is_Transfer_File_Name(name), name);
 	}
+	Check(NetGlobal::Map_Can_Be_Sent("MYMAP.YRM", false) && NetGlobal::Map_Can_Be_Sent("RandMap.Sed", true), "a host can send a map of its own and the random map");
+	Check(!NetGlobal::Map_Can_Be_Sent("(4) Long Map Name.map", false) && !NetGlobal::Map_Can_Be_Sent("XMP29U2.MAP", true),
+		"a host cannot send a map with a long name or a map that comes with the game");
 
 	GlobalPacketType offer;
 	NetGlobal::Initialize_Packet(offer, NET_FILE_INFO);

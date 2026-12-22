@@ -734,6 +734,40 @@ bool Net2Can_Start(bool allow_unaccepted)
 }
 
 
+// Whether this guest neither has the host's map nor can get it from the host. The answer is kept until the host names
+// another map, since the search reads map files.
+static bool Net2_Map_Is_Out_Of_Reach(void)
+{
+	static std::string asked;
+	static bool out_of_reach = false;
+
+	if (Session.Options.ScenarioDescription[0] == '\0') {
+		return(false);
+	}
+	std::string const map = std::string(Session.ScenarioFileName) + "|" + Session.ScenarioDigest + "|"
+		+ std::to_string(Session.ScenarioFileLength) + "|" + std::to_string(Session.ScenarioIsOfficial);
+	if (map != asked) {
+		asked = map;
+		out_of_reach = !NetGlobal::Map_Can_Be_Sent(Session.ScenarioFileName, Session.ScenarioIsOfficial)
+			&& !Find_Local_Scenario(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest, Session.ScenarioIsOfficial);
+		DebugString("[Lobby] The host's map is %s%s\n", Session.ScenarioFileName, out_of_reach ? "; this machine does not have it and the host cannot send it" : "");
+	}
+	return(out_of_reach);
+}
+
+
+std::string Net2_Guest_Problem(void)
+{
+	if (Net2LobbyPhase != NET2_LOBBY_GUEST) {
+		return(std::string());
+	}
+	if (!Lan_Lobby_Guest_Problem().empty()) {
+		return(Lan_Lobby_Guest_Problem());
+	}
+	return(Net2_Map_Is_Out_Of_Reach() ? "You do not have this map, and the host cannot send it. Copy the map file from the host, or ask for another map." : "");
+}
+
+
 /// <summary>
 /// A guest that has not accepted tells the host every two seconds whether it can play the host's game, so the host knows
 /// before it forces a start whether this machine would refuse (accept status 2, see Net2SetAccept).
@@ -749,7 +783,7 @@ static void Net2_Report_Playable(void)
 		return;
 	}
 	next_report = now + std::chrono::seconds(2);
-	SendPublicGameopts(Lan_Lobby_Guest_Problem().empty() ? "A0" : "A2");
+	SendPublicGameopts(Net2_Guest_Problem().empty() ? "A0" : "A2");
 }
 
 
@@ -2462,9 +2496,10 @@ static void Get_Join_Responses(void)
 			if ( JoinState==JOIN_CONFIRMED && Lobby_Packet_Allowed()) {
 				// A start from the host (Lobby_Packet_Allowed) plays even when this player has not accepted, since the host can force it.
 				// A machine that cannot play the host's game leaves instead, so the host is not left waiting for it.
-				if (Session.GPacket.Command == NET_GO && !Lan_Lobby_Guest_Problem().empty()) {
-					DebugString("[Lobby] The host started the match; this machine cannot play it: %s\n", Lan_Lobby_Guest_Problem().c_str());
-					PMessagePrintf(ColorSystem, "The host started the match, but this machine cannot play it: %s", Lan_Lobby_Guest_Problem().c_str());
+				std::string const problem = Net2_Guest_Problem();
+				if (Session.GPacket.Command == NET_GO && !problem.empty()) {
+					DebugString("[Lobby] The host started the match; this machine cannot play it: %s\n", problem.c_str());
+					PMessagePrintf(ColorSystem, "The host started the match, but this machine cannot play it: %s", problem.c_str());
 					Net2_Sign_Off();
 					_netresponse = UI_NET_CANCEL;
 					continue;
@@ -2803,7 +2838,7 @@ bool Net2ReadyToGo(int load_game)
 		//.....................................................................
 		DebugString("Failed to find local scenario, file name is %s\n", Session.ScenarioFileName);
 
-		if ((Session.ScenarioIsOfficial && strcmpi(Session.ScenarioFileName, RANDOM_MAP_FILE_NAME) != 0) || !Get_File_From_Host(Session.ScenarioFileName, true)) {
+		if (!NetGlobal::Map_Can_Be_Sent(Session.ScenarioFileName, Session.ScenarioIsOfficial) || !Get_File_From_Host(Session.ScenarioFileName, true)) {
 			Session.Options.ScenarioIndex = -1;
 			WWMessageBox().Process(TXT_UNABLE_PLAY_WAAUGH, TXT_OK);
 			Net2_Sign_Off();

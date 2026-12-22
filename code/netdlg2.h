@@ -65,6 +65,9 @@ bool Net2Can_Start(bool allow_unaccepted = false);
 // The guests who have not pressed Accept, in list order, and whether any of them has reported that it cannot play.
 std::vector<std::string> Net2_Unaccepted(void);
 std::string Net2_Cannot_Play(void);
+// Why this machine cannot play the match of the LAN host it joined, in words; empty when it can. The host is told, and
+// cannot start while it is so.
+std::string Net2_Guest_Problem(void);
 
 int Net2FirstFreeColor(int reqcolor, int index);
 bool Net2Callback(void);
