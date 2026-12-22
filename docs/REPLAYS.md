@@ -1,22 +1,41 @@
 # Replays
 
-A replay is a recording of a skirmish that the game plays back to the same result. It stores the events the match executed and no video, so the file is small, and the game plays the match again from those events. During playback the game compares hashes of its state with the hashes in the file to check that the result is the same.
+A replay is a recording of a skirmish or a multiplayer match that the game plays back to the same result. It stores the events the match executed and no video, so the file is small, and the game plays the match again from those events. During playback the game compares hashes of its state with the hashes in the file to check that the result is the same.
 
 A replay plays only in the build that recorded it, with the same map and mods. The Replays list dims a recording the game cannot play and says why.
 
 ## What is recorded
 
-Recording is off by default. `RecordReplays=yes` under `[Options]` in `RA2MD.INI` records every skirmish, whether a launch file (`-SPAWN`) or the skirmish lobby started it. The Record replays switch on the Game tab of the options sets the same key. A campaign mission, a network game and a resumed save are not recorded. The file is written to `Replays\<map>-<date>-<time>.rep` in the user directory.
+Recording is off by default. `RecordReplays=yes` under `[Options]` in `RA2MD.INI` records every skirmish and every multiplayer match: LAN games, matches of the built-in online room, and matches a launch file (`-SPAWN`) starts, which is how the CnCNet client starts them. The Record replays switch on the Game tab of the options sets the same key. A campaign mission and a resumed save are not recorded, and a save loaded during a match ends the recording at the last frame before it. The file is written to `Replays\<map>-<date>-<time>.rep` in the user directory.
 
-A launch file's text is stored as it was read. For a skirmish started from the lobby, `Spawner_Describe_Session` in `code/spawner.cpp` writes the committed session as launch file text through `SpawnerConfigClass::Write_INI`: the map and its title, the match options, the person's seat, and each computer's country, color, difficulty, start position and alliances. Playback starts that text through the launch file path. A computer's free color is not part of the launch file format, so it plays back in the stock color of its seat; colors do not affect the simulation.
+Every machine in a match can record it, a spectator's too, and each writes its own file. The recording only reads the game: it draws no random number and sends nothing, so players with and without it can play together. A thread of its own writes the file, so the game loop never waits on the disk. No other program can open the file until the match has ended, because it names what every player does.
+
+| Part of the match | In the recording |
+| --- | --- |
+| Orders of every player: production, placement, moves, attacks, super weapons, planning, selling, repairing | Yes, on the frame they ran, in the order they ran |
+| Alliances, beacons and their text, a change of the game speed, surrendering | Yes, as the events they are |
+| A player who left or lost the connection, and the computer that took the house over | Yes, as the event on which every machine removes the player |
+| The seats: names, countries, colors, teams, spectators, computer players | Yes, as launch file text and as the houses the match started with |
+| The map | The file itself when it is not in an archive of the game or in a mod's folder; else its name and checksum |
+| Network timing (send period, look-ahead, frame rate) | The values, on the frame they took effect. The look-ahead sets how long a beaten house lasts, and the frame rate paces the playback |
+| Frame reports, timing events, network reports, latency settings | No. They steer the network and not the match |
+| Opening the options menu, a request to save | No. They change nothing in the match |
+| Chat | No. It is not part of the match and can be private |
+| Addresses, ports and the tunnel | No |
+
+For a match against other machines, and for a match the menus started, `Spawner_Describe_Session` in `code/spawner.cpp` and `SpawnerConfigClass::Write_INI` write the match as launch file text: the map and its title, the match options and the mode, the people's seats, and each computer's country, color, difficulty, start position and alliances. The text of a skirmish's launch file is stored as it was read. Playback starts the text through the launch file path. A computer's free color is not part of the launch file format, so it plays back in the stock color of its seat; colors do not affect the simulation.
 
 An autotest script can name the file with `recordreplay <name>`, which also turns recording on.
+
+### Room
+
+When a match ends, the oldest recordings are deleted until at most 50 files and 200 MB are left (`ReplayList::Prune` in `code/replaylist.cpp`). A file is deleted only when it still has the name the recording gave it. A renamed file, a file marked with Keep in the Replays list and a file this build cannot read are never deleted and do not count.
 
 ## The Replays list
 
 The main menu has a Replays entry in both menu styles. It lists the `.rep` files in the `Replays` folder, newest first, with each one's map, players, date, length and result. A file that is not a replay, or is of another revision, is listed by its file name with the reason. The code is in `code/ui/screens/replays` and `code/replaylist.cpp`.
 
-Play starts the selected recording through the launch file path, and Delete asks first and then removes the file. A recording this game cannot play is dimmed, and its reason shows under the list and in a message when Play is pressed. The list judges the build, the map file and the mods. The rules, art and AI checksums can be judged only after the match loads; a difference there shows the same message, and the game returns to the menu.
+Play starts the selected recording through the launch file path. Keep marks it so that it is not deleted to make room, and Unkeep takes the mark off. Delete asks first and then removes the file. A recording this game cannot play is dimmed, and its reason shows under the list and in a message when Play is pressed. For a match that went out of sync the line under the list says when. The list judges the build, the map file and the mods. The rules, art and AI checksums can be judged only after the match loads; a difference there shows the same message, and the game returns to the menu.
 
 A replay started from the list returns to the main menu when it ends or is left. The menus' own settings, such as the player's name and color, the lobby options and the random seed, are put back by `Spawner_Release`.
 
@@ -24,9 +43,9 @@ A replay started from the list returns to the main menu when it ends or is left.
 
 A person who watches a replay sees the whole map and, in the modern interface style, has the interface of a spectator: the table of the players, the match clock and the menu of whose view to see ([INGAME_UI.md](INGAME_UI.md#spectator-view)).
 
-During playback the orders the player gives have no effect, as [Playback](#playback) describes. The view, the selection and the menus still respond. A click on the map selects and inspects but gives no order, the order commands (stop, guard, deploy, scatter, cheer, repair, sell, planning, waypoints, attack-move, quick save and load) do nothing, and the sidebar's orders are discarded with the other events.
+During playback the orders the player gives have no effect, as [Playback](#playback) describes. The view, the selection and the menus still respond, and the options menu's Leave Replay ends the playback. Saving, loading and surrendering are not offered. A click on the map selects and inspects but gives no order, the order commands (stop, guard, deploy, scatter, cheer, repair, sell, planning, waypoints, attack-move, quick save and load) do nothing, and the sidebar's orders are discarded with the other events.
 
-A label at the top of the view, right of the clock in the modern interface style, shows the frame played of the frames recorded, and `paused`, `fast` or `ended`. Two commands in the keyboard bindings control the speed, so a player can rebind them:
+A label at the top of the view, right of the clock in the modern interface style, shows the frame played of the frames recorded, and `paused`, `fast` or `ended`. At the last recorded frame the playback pauses, so that the map can still be looked at. Two commands in the keyboard bindings control the speed, so a player can rebind them:
 
 | Command | Default key | Effect |
 | --- | --- | --- |
@@ -39,11 +58,25 @@ Keyboard files saved before version 6 gain these keys when they name no other co
 
 `-REPLAY=<file>` plays a replay, looked up in the `Replays` folder when the path names no folder. An autotest script does the same with `playreplay <name>`. Both start the match from the launch file text in the replay, not from `SPAWN.INI`.
 
-The game refuses the replay, writes a `REPLAY refused:` line to the debug log and ends, when the build (version, commit and platform), the map file, the rules, art or AI checksums, the mods, the random seed or the player's house differ from the recording. Run with the same `-MOD=` switches as the recording.
+A replay of a network match plays on one machine and opens no network. `Session.Type` is still the type of the recorded match, because rules of the match depend on it, and `SessionClass::Has_Peers()` says whether there are other machines to talk to. The person watches as the house that made the recording.
 
-Each frame, playback discards the orders the player and the autotest script queued, and queues the recorded events for that frame in their place. `Replay_Frame_Begin` in `code/replay.cpp` does this in `Queue_AI_Normal`, so the events run through `Execute_DoList` as they did in the recording. Nothing else is replaced: the view, the selection and the menus still respond, and a script step that changes the simulation without an event (the `strike`, `move` and `attack` steps in a skirmish) changes the match.
+The game refuses the replay, writes a `REPLAY refused:` line to the debug log and ends, when the build (version, commit and platform), the map file, the rules, art or AI checksums, the mods, the random seed or the player's house differ from the recording. Run with the same `-MOD=` switches as the recording. A map the file holds is read from the file in place of any map of that name on the machine, and is not written to the disk.
 
-Each recorded hash is compared on its frame. The debug log gets `REPLAY mismatch frame N:` for the first three differences and one `REPLAY result:` line at the end, which says `MATCH` or `MISMATCH` with the number of frames, events and hashes checked and the first frame that differed. An unattended run exits with 0 on a match, 1 on a mismatch and 2 when the replay is refused. A playback outside an unattended run carries on after the last recorded frame with no events.
+Each frame, `Replay_Run_Frame` in `code/replay.cpp` takes the place of the order queue. It lets the watcher's options menu and leaving through, discards every other order the player and the autotest script queued, and executes the recorded events of that frame in the order they ran. Nothing else is replaced: the view, the selection and the menus still respond, and a script step that changes the simulation without an event (the `strike`, `move` and `attack` steps in a skirmish) changes the match.
+
+Each recorded hash is compared on its frame. The debug log gets `REPLAY mismatch frame N:` for the first three differences and one `REPLAY result:` line at the end, which says `MATCH` or `MISMATCH` with the number of frames, events and hashes checked and the first frame that differed. A recording without a closing record ends at its last record. An unattended run exits with 0 on a match, 1 on a mismatch and 2 when the replay is refused. In any other run the watcher can resume after the last recorded frame, and the match then goes on with no events.
+
+## Out-of-sync matches
+
+A match that goes out of sync leaves a recording on each machine that recorded it. The file notes the frame the machines found the difference on and which houses differed, and it plays up to where that machine stopped. An out-of-sync report takes the recording along as its last file, so it is the one left out when the report would be larger than the 4 MB limit.
+
+The machines ran the same events, and each file has the state hashes of its own machine. To find which machine went another way:
+
+1. Compare two files without the game: `python -I scripts/replay_compare.py one.rep other.rep`. It names the first event and the first state hash that differ. An event that differs means the machines did not run the same orders, which is a fault of the network code. A hash that differs under equal events means that the simulation differs. The last frame that agrees is at most 30 frames earlier.
+2. Play each file back in the build that made them: `-REPLAY=<file>`, or the `playreplay` step for an unattended run. The file that ends with `REPLAY result: MATCH` is from a machine that did what the build does. The file with `REPLAY mismatch frame N` is from the machine whose game changed between the hash before frame N and frame N. When both match although their hashes differ, the machines' games depended on something they do not share, such as which house is the local player's: playback takes the seat of the player who recorded the file. When neither matches, playback itself differs from a match.
+3. Play the file that matches up to frame N and look at the match there, or run it with `-SYNCLOG` and compare that log with the players' debug logs.
+
+`replay_compare.py` with one file describes it: the match, the seats, the length and the counts. `--launch` prints the launch text and `--map-to` writes out the map.
 
 ## The file
 
@@ -51,23 +84,33 @@ Each recorded hash is compared on its frame. The debug log gets `REPLAY mismatch
 
 | Part | Content |
 | --- | --- |
-| Magic and revision | `OYRREPLY` and the format revision, 2 |
+| Magic and revision | `OYRREPLY` and the format revision, 3 |
+| Mark | One byte: 1 when the player marked the recording to keep |
 | Build | Packed version, commit, whether the tree had uncommitted changes, architecture |
 | Data | Map file name and checksum, checksums of the rules, art and AI files in force, the mod signature |
 | Match | Random seed, game speed setting, frames between hashes, the house the player controlled |
-| Launch file | The text of the `SPAWN.INI` that started the match |
-| List | The map's title, the time the recording started, and each seat's name and whether it is a computer |
-| Records | One `E` record for each executed event, one `H` record for each state hash, and a closing `Z` record |
+| Launch file | The launch file text that starts the match again |
+| List | The map's title, the time the recording started, and for each seat its name, whether it is a computer or a spectator, its house, country and color, and its allies |
+| Kind | Skirmish, LAN or online |
+| Name | The name the recording gave the file |
+| Map | The length of the map file, and the file deflated; a length of 0 when it comes with the game or a mod |
+| Records | `E` for each executed event, `H` for each state hash, `T` for each change of the network timing, `X` for the frame the match was found out of sync on, and a closing `Z` |
 
-All numbers are little-endian. An event record holds the frame it ran on, its type, its own frame, the house that issued it and its payload. The payload is the event's wire form, `EventClass::EventLength` bytes of `Data`, or the text of a beacon message. A hash record holds the frame and two 32-bit words from `Compute_Sim_State_Hash` in `code/statehash.h`: one over the position, facing, strength, mission, limbo state and owner of every object, each house's credits and the random-number state, and one over every object's target. Neither covers selection or other view state.
+Numbers of the header are little-endian. A record is its tag, the frames since the record before it, and its fields; frames, lengths and houses take one byte for each seven bits, so an event of a few bytes takes a few bytes. An event record holds the event's type, its own frame, the house that issued it and its payload. The payload is the event's wire form, `EventClass::EventLength` bytes of `Data`, or the text of a beacon message. A hash record holds two 32-bit words from `Compute_Sim_State_Hash` in `code/statehash.h`: one over the position, facing, strength, mission, limbo state and owner of every object, each house's credits and the random-number state, and one over every object's target. Neither covers selection or other view state.
 
-A hash is recorded every 30 frames. The closing record names the last frame that ran, which is the length of the match, its hash, and the result the person had: won, lost, or none when the match was left before it was decided. The list fields do not take part in playback. A recording that ended with a crash has no closing record and plays as far as it goes.
+A hash is recorded every 30 frames. The closing record names the last whole frame that ran, which is the length of the match, its hash, and the result the person had: won, lost, or none when the match was left before it was decided and for a spectator. The list fields do not take part in playback. A recording that ended with a crash has no closing record and plays as far as it goes.
 
-The recording does not use the saved game format or the network protocol. Any change to a field of the file bumps `ReplayFile::REVISION`, and a build refuses a replay of another revision. Revision 2 added the list fields and the result, so replays of revision 1 do not play.
+A match of 30 minutes with 8 people at 60 frames a second takes about 2 to 5 MB: 60 to 120 orders a minute from each, given to groups, where an order to a group is one event for each unit. About 40 KB of that are state hashes. In a report it deflates to between 0.3 and 0.6 MB. The numbers are worked out from made-up orders in the real record form, not measured in such a match. A report leaves out a recording of more than 8 MB.
+
+A replay can come from anyone. The reader checks every length against the bytes that are there, the fields and the map are held to 16 MB each and the file to 256 MB, and a damaged file is refused with a message. A launch text that asks for a campaign mission or a saved game is refused. The events run through the checks that events from the network go through, and types that are not part of a match are skipped.
+
+The recording does not use the saved game format or the network protocol. Any change to a field of the file bumps `ReplayFile::REVISION`, and a build refuses a replay of another revision. Revision 2 added the list fields and the result. Revision 3 added network matches, the map, the seats' details, the mark and the short numbers, so replays of revision 2 do not play.
 
 ## Testing
 
-`tests/replay/record-skirmish.txt` plays a short skirmish on `XMP29U2.MAP` with orders that go through the event queue, and `tests/replay/playback-skirmish.txt` plays the result back. Run them one after the other with `scripts/run_autotest.ps1`, from our workspace outside this repository, in the same build, as the headers of the scripts show. `tests/replayfile` is a contract test of the file format, and `tests/replaylist` pins the list.
+`tests/replay/record-skirmish.txt` plays a short skirmish on `XMP29U2.MAP` with orders that go through the event queue, and `tests/replay/playback-skirmish.txt` plays the result back. Run them one after the other with `scripts/run_autotest.ps1`, from our workspace outside this repository, in the same build, as the headers of the scripts show. `tests/replayfile` is a contract test of the file format with damaged and cut files, and `tests/replaylist` pins the list and which files are deleted to make room.
+
+`tests/replay/net-record-a.txt` and `net-record-b.txt` record both sides of a network match under `scripts/run_netsync.ps1`, and `net-playback-a.txt` and `net-playback-b.txt` play the two files back. In `net-leave-b.txt` side B leaves the match, and in `net-diverge-b.txt` its game goes another way than side A's.
 
 `tests/replay/record-menu-skirmish.txt` starts a skirmish from the main menu and the skirmish lobby and records it, `playback-menu-skirmish.txt` plays it back, `menu-replays.txt` plays the same recording from the Replays list, and `playback-controls.txt` pauses and speeds up a playback and saves screenshots of the label. Each script's header has its command line. The recording and the playbacks must run in the same build, because a replay names the commit it was made with.
 

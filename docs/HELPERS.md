@@ -528,6 +528,7 @@ a default and returns it when the section or entry is missing.
 | `AutoTest_Active()` | `autotest.h` | An unattended test run. |
 | `Spawner_Is_Active()`, `Spawner_Is_Requested()` | `spawner.h` | Whether the game was started by the spawner. |
 | `Replay_Is_Playing()` | `replay.h` | A replay is playing back. |
+| `Session.Has_Peers()` | `session.h` | The match is played against other machines. False while a replay of a network match plays, although `Session.Type` still says LAN or online. Ask this before any use of `Ipx` or a wait for other players, and `Session.Type` for a rule of the match. |
 | `Shellmap_Running()`, `Shellmap_In_Scope()`, `Shellmap_Silent()` | `shellmap.h` | The menu battle is loaded, its session state is swapped in, and its sounds are off. |
 | `Modern_Interface()` | `hud.h` | The modern panel interface is on. |
 | `Map_Under_Hud()`, `Classic_Hud_Floats()` | `hud.h` | The map takes the whole screen with the interface over it: in the modern style, or while the classic sidebar or command strip floats because the framework is on and its settings are not the defaults. |

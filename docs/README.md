@@ -11,7 +11,7 @@ Player and modder documentation is under [manual/](../manual/README.md). This fo
 - [The game files window and the setup](INSTALLER.md): the window that shows which game files OpenYR needs and copies missing ones, and installing mods.
 - [Settings](SETTINGS.md): where each setting is on the options screens, its key and default, and the settings registry behind it.
 - [Keyboard defaults](KEYBINDS.md): the Classic and Modern control schemes and every command's default key.
-- [Replays](REPLAYS.md): recording a skirmish, the Replays list, watching a replay, the replay file and the state hashes that prove a replay reached the same result.
+- [Replays](REPLAYS.md): recording a skirmish or a multiplayer match, the Replays list, watching a replay, using replays on an out-of-sync report, the replay file and the state hashes that prove a replay reached the same result.
 - [Colour-blind correction](COLOURBLIND.md): the settings, the matrices, the Daltonize correction and its limits.
 - [Testing with the CnCNet client](CNCNET_TESTING.md): the CnCNet page, the copy of the client folder, which lobby options and game modes to use, and what to send after a desync.
 
