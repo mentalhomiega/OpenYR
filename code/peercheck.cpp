@@ -136,6 +136,36 @@ namespace PeerCheck
 	}
 
 
+	void StartReports::Note(std::uint64_t sender, int frame, StartState const & state)
+	{
+		Reports[sender] = Report{frame, state};
+	}
+
+
+	bool StartReports::Has(std::uint64_t sender, int frame) const
+	{
+		auto const found = Reports.find(sender);
+		return(found != Reports.end() && found->second.Frame == frame);
+	}
+
+
+	std::optional<StartState> StartReports::Take(std::uint64_t sender, int frame)
+	{
+		if (!Has(sender, frame)) {
+			return(std::nullopt);
+		}
+		StartState const state = Reports[sender].State;
+		Reports.erase(sender);
+		return(state);
+	}
+
+
+	void StartReports::Clear(void)
+	{
+		Reports.clear();
+	}
+
+
 	// Platform codes of the build number's top byte. Builds that differ in it compute different games.
 	static constexpr unsigned int PLATFORM_X86 = 0;
 	static constexpr unsigned int PLATFORM_X64 = 1;

@@ -796,7 +796,7 @@ void IPX_Call_Back(void)
 							break;
 
 						case NET_START_STATE:
-							Start_State_Receive(sender->Player.ID, Session.GPacket);
+							Start_State_Receive(sender->Name, sender->Address, Session.GPacket);
 							break;
 
 						case NET_PROGRESS_REPORT:

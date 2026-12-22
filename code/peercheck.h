@@ -14,6 +14,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -106,6 +107,31 @@ namespace PeerCheck
 
 	// Names a build number for a player, such as "0.2.0, 64-bit".
 	std::string Describe_Build(unsigned int build);
+
+	// The starting states other players reported, each kept under its sender's network address, because
+	// a report can arrive while a save loads and before the sender has a house.
+	class StartReports
+	{
+		public:
+			// Replaces any report the sender gave before.
+			void Note(std::uint64_t sender, int frame, StartState const & state);
+
+			// Has the sender reported on the game of this frame?
+			bool Has(std::uint64_t sender, int frame) const;
+
+			// Removes and returns the sender's report of this frame.
+			std::optional<StartState> Take(std::uint64_t sender, int frame);
+
+			void Clear(void);
+
+		private:
+			struct Report
+			{
+				int Frame;
+				StartState State;
+			};
+			std::map<std::uint64_t, Report> Reports;
+	};
 
 	// What a launch file's PeerCheck key asks for.
 	enum class Mode

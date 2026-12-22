@@ -350,6 +350,36 @@ int main(void)
 			"each value that differs is listed in order");
 	}
 
+	/*
+	 * A report that arrives while a save loads comes before its sender has a house. It is kept under the
+	 * sender's address, so the house the address has when the games are judged is the one it is held against.
+	 */
+	{
+		struct Seat
+		{
+			std::uint64_t Address;
+			int House;
+		};
+		Seat seats[] = {{0x7F000001601Bull, 0}, {0x7F000001601Cull, -1}};
+
+		PeerCheck::StartState theirs;
+		theirs[PeerCheck::StartValue::NEXT_ID] = 1010030;
+
+		PeerCheck::StartReports reports;
+		reports.Note(seats[1].Address, 602, theirs);
+		seats[1].House = 1;
+
+		Check(!reports.Has(seats[0].Address, 602), "a report that arrived early is not held against house 0");
+		Check(reports.Has(seats[1].Address, 602), "the sender's report is found once he has a house");
+		Check(!reports.Take(seats[1].Address, 0), "a report of another frame waits");
+		std::optional<PeerCheck::StartState> const taken = reports.Take(seats[1].Address, 602);
+		Check(taken && (*taken)[PeerCheck::StartValue::NEXT_ID] == 1010030, "the report is taken with its values");
+		Check(!reports.Has(seats[1].Address, 602), "a report is judged once");
+		reports.Note(seats[1].Address, 602, theirs);
+		reports.Clear();
+		Check(!reports.Has(seats[1].Address, 602), "clearing forgets every report");
+	}
+
 	std::filesystem::remove_all(root);
 
 	std::printf("%d failures\n", Failures);

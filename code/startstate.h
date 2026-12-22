@@ -11,6 +11,7 @@
 
 #include <cstdio>
 
+class IPXAddressClass;
 struct GlobalPacketType;
 
 /*
@@ -25,8 +26,8 @@ void Start_State_Announce(void);
 // Gives the other players' reports a short time to arrive, so that every machine judges them together.
 void Start_State_Await(void);
 
-// Takes in the report of the player of the given house.
-void Start_State_Receive(int house, GlobalPacketType const & packet);
+// Takes in the report of the player at this address, the one the session's list gives him.
+void Start_State_Receive(char const * name, IPXAddressClass const & address, GlobalPacketType const & packet);
 
 // Marks as out of sync each player whose reported state differs from this one, and logs each value that
 // does. A report is judged once. Answers whether this call marked any player.

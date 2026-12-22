@@ -21,6 +21,7 @@
 #include "globals.h"
 #include "house.h"
 #include "infantry.h"
+#include "ipxaddr.h"
 #include "ipxmgr.h"
 #include "netglobal.h"
 #include "peercheck.h"
@@ -35,7 +36,6 @@
 #include "winstub.h"
 
 #include <algorithm>
-#include <array>
 #include <optional>
 #include <string>
 #include <type_traits>
@@ -53,8 +53,14 @@ namespace {
 }
 
 static std::optional<Taken> Local;
-static std::array<std::optional<Taken>, MAX_NETWORK_PLAYERS> Reports;
+static PeerCheck::StartReports Reports;
 static std::string Findings;
+
+
+static std::uint64_t Sender_Key(IPXAddressClass const & address)
+{
+	return((static_cast<std::uint64_t>(address.Get_IP()) << 16) | address.Get_Port());
+}
 
 
 // Reads the game without drawing a random number or changing anything.
@@ -129,9 +135,11 @@ void Start_State_Announce(void)
 }
 
 
-static bool Is_House(int house)
+// The house of the player in this seat of the session's list, or -1 while he has none.
+static int Seat_House(int seat)
 {
-	return(house >= 0 && house < MAX_NETWORK_PLAYERS);
+	int const house = Session.Players[seat]->Player.ID;
+	return(house >= 0 && house < MAX_NETWORK_PLAYERS ? house : -1);
 }
 
 
@@ -139,9 +147,9 @@ static bool Is_House(int house)
 static bool Awaiting_Report(void)
 {
 	for (int seat = 1; seat < Session.Players.Count(); seat++) {
-		int const house = Session.Players[seat]->Player.ID;
-		if (Is_House(house) && Ipx.Connection_Index(house) >= 0
-			&& (!Reports[house] || Reports[house]->Frame != Local->Frame)) {
+		int const house = Seat_House(seat);
+		if (house >= 0 && Ipx.Connection_Index(house) >= 0
+			&& !Reports.Has(Sender_Key(Session.Players[seat]->Address), Local->Frame)) {
 			return(true);
 		}
 	}
@@ -163,17 +171,13 @@ void Start_State_Await(void)
 }
 
 
-void Start_State_Receive(int house, GlobalPacketType const & packet)
+void Start_State_Receive(char const * name, IPXAddressClass const & address, GlobalPacketType const & packet)
 {
-	if (!Is_House(house)) {
-		return;
-	}
+	PeerCheck::StartState state;
+	std::copy(std::begin(packet.StartState.Values), std::end(packet.StartState.Values), state.Values.begin());
+	Reports.Note(Sender_Key(address), packet.StartState.Frame, state);
 
-	Taken report = {packet.StartState.Frame, {}};
-	std::copy(std::begin(packet.StartState.Values), std::end(packet.StartState.Values), report.State.Values.begin());
-	Reports[house] = report;
-
-	DebugString("[StartState] House %d reports frame %d: %s.\n", house, report.Frame, PeerCheck::Describe_Start(report.State).c_str());
+	DebugString("[StartState] %s reports frame %d: %s.\n", name, packet.StartState.Frame, PeerCheck::Describe_Start(state).c_str());
 }
 
 
@@ -184,14 +188,13 @@ bool Start_State_Judge(void)
 	}
 
 	bool differs = false;
-	for (int house = 0; house < MAX_NETWORK_PLAYERS; house++) {
-		if (!Reports[house] || Reports[house]->Frame != Local->Frame) {
+	for (int seat = 1; seat < Session.Players.Count(); seat++) {
+		int const house = Seat_House(seat);
+		if (house < 0 || house >= Houses.Count()) {
 			continue;
 		}
-		PeerCheck::StartState const theirs = Reports[house]->State;
-		Reports[house].reset();
-
-		if (house >= Houses.Count() || Sync_Is_Out_Of_Sync(house)) {
+		std::optional<PeerCheck::StartState> const theirs = Reports.Take(Sender_Key(Session.Players[seat]->Address), Local->Frame);
+		if (!theirs || Sync_Is_Out_Of_Sync(house)) {
 			continue;
 		}
 		HouseClass const * hptr = Houses[static_cast<HousesType>(house)];
@@ -200,7 +203,7 @@ bool Start_State_Judge(void)
 		}
 
 		std::string const name = hptr->IniName.c_str();
-		std::string const found = PeerCheck::Start_Differences(Local->State, theirs, name);
+		std::string const found = PeerCheck::Start_Differences(Local->State, *theirs, name);
 		if (found.empty()) {
 			DebugString("[StartState] %s starts with the same state.\n", name.c_str());
 			continue;
@@ -236,7 +239,5 @@ void Start_State_Forget_Local(void)
 void Start_State_Reset(void)
 {
 	Start_State_Forget_Local();
-	for (std::optional<Taken> & report : Reports) {
-		report.reset();
-	}
+	Reports.Clear();
 }
