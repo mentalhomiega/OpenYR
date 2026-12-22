@@ -1,0 +1,5 @@
+; An ore tree that has no picture in the map's theater. It is not drawn, and the game crashed when its animation reached its middle frame.
+; Expected: the script reaches its end with no Exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/ore-tree-without-art.txt -Mods tests/autotest/hostile-maps -Campaign -Map ORETREE.MAP -Width 800 -Height 600 -Seconds 90 -Uncapped -Filter "AUTOTEST frame|Exception"
+ui briefing
+600 quit

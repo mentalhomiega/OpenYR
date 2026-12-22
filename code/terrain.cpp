@@ -667,16 +667,19 @@ void TerrainClass::AI(void)
 
 	if (StageClass::Graphic_Logic()) {
 
+		// A type without a picture in this theater has no frames, so its animations are over at once.
+		ShapeSet const * const shape = (ShapeSet const *)Class->Get_Image_Data();
+
 		/*
 		**	If the terrain object is in the process of crumbling, then when at the
 		**	last stage of the crumbling animation, delete the terrain object.
 		*/
-		if (IsCrumbling && Fetch_Stage() == (((ShapeSet const *)Class->Get_Image_Data())->Get_Count())-1) {
+		if (IsCrumbling && (shape == NULL || Fetch_Stage() == shape->Get_Count() - 1)) {
 			Delete_Me();
 			return;
 		}
 
-		if (Class->IsTiberiumSpawn && Class->IsAnimated && Fetch_Stage() == (((ShapeSet const *)Class->Get_Image_Data())->Get_Count() / 2)) {
+		if (Class->IsTiberiumSpawn && Class->IsAnimated && (shape == NULL || Fetch_Stage() == shape->Get_Count() / 2)) {
 			Set_Stage(0);
 			Set_Rate(0);
 			Map[Get_Coord()].Spread_Tiberium(true);
