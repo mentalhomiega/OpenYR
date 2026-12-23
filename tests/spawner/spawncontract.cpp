@@ -1579,12 +1579,14 @@ int main(void)
 			"Scenario=XMP29U2.MAP\n"
 			"SaveGameName=\\\\host\\share\\a.sav\n"
 			"CustomLoadScreen=\\\\host\\share\\a.pcx\n"
-			"CustomLoadScreenPos=5,6\n";
+			"CustomLoadScreenPos=5,6\n"
+			"SyncLog=yes\n";
 		SpawnerConfigClass config = Read(hostile, sizeof(hostile) - 1);
 		Check(config.CustomLoadScreen == "\\\\host\\share\\a.pcx" && config.SaveGameName == "a.sav", "a save's path is cut to its name");
 		config.Limit_To_Replay();
 		Check(config.CustomLoadScreen.empty() && config.CustomLoadScreenX == 0 && config.ScenarioName == "XMP29U2.MAP",
 			"a replay names no loading picture and keeps its map");
+		Check(!config.SyncLog, "and it does not turn the frame log on");
 	}
 
 	std::printf("\n%s\n", Failures == 0 ? "PASSED" : "FAILED");

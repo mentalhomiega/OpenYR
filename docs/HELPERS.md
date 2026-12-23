@@ -99,7 +99,8 @@ needs them.
 
 | Helper | Header | Use |
 |---|---|---|
-| `Put_U16_LE(out, value)`, `Put_U32_LE(out, value)` | `littleendian.h` | Append a value least significant byte first to any `push_back` container (`std::vector<std::uint8_t>`, `std::string`). |
+| `Put_U16_LE(out, value)`, `Put_U32_LE(out, value)`, `Put_Text_LE(out, text)`, `Read_U32_LE(bytes)` | `littleendian.h` | Append a value least significant byte first, or a text behind its length, to any `push_back` container (`std::vector<std::uint8_t>`, `std::string`); and read a value back. |
+| `ByteReaderClass` | `bytereader.h` | Reads numbers, ranges and texts back from bytes that may come from anybody. Nothing is read past the end or over a limit. |
 | `Rgb565_Widen(pixel, r, g, b)` | `rgb565.h` | Widens a 16-bit RGB565 pixel to 8 bits per channel, with the top level giving 255. |
 | `Rgb565_Widen_Replicated(pixel, r, g, b)` | `rgb565.h` | Widens a 565 pixel by repeating each channel's top bits below it, as the GPU widens the frame texture. `Video_Frame_Replicates_Bits()` in `video.h` says whether the presenter shows the frame that way now or as `Rgb565_Widen` widens it (over a map layer); use the two for a picture that must match the frame pixel for pixel. |
 | `Widen_Six_Bit_Palette(palette)` | `palette.h` | Widens 256 six-bit guns (0 to 63) to a `PaletteClass`. |

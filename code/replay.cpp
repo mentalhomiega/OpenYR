@@ -117,7 +117,7 @@ constexpr int REFILL_SECONDS = 2;
 constexpr int CATCH_UP_SECONDS = 10;
 constexpr int CAUGHT_UP_SECONDS = 4;
 
-// Mismatches beyond this many are counted and not described.
+// Mismatches beyond this many are counted and not described, and so are events that cannot be restored.
 constexpr unsigned int MISMATCHES_LOGGED = 3;
 unsigned int EventsSkipped = 0;
 
@@ -420,7 +420,7 @@ bool Recording_Goes_On(void)
 int Playback_End(void)
 {
 	if (IsLive) {
-		return(Watch_Live_Safe_Frame(Playback));
+		return(ReplayFile::Live_End(Playback));
 	}
 	return(static_cast<int>(Playback.IsComplete ? Playback.End.Frame : Playback.LastFrame));
 }
@@ -487,6 +487,7 @@ void Start_Playback(void)
 	HashMismatches = 0;
 	FirstMismatchFrame = -1;
 	EventsRun = 0;
+	EventsSkipped = 0;
 	OrdersIgnored = 0;
 	VerdictGiven = false;
 	LastFrameRun = -1;
@@ -644,6 +645,9 @@ void Replay_Request_Live(std::string const & host, std::uint16_t port)
 	LiveHost = host;
 	LivePort = port;
 	PlaybackFault.clear();
+
+	// The host may be anybody, and its replay names files.
+	CDFileClass::Keep_In_Game_Folders(true);
 }
 
 
@@ -670,7 +674,8 @@ bool Replay_Launch_Text(std::string & text, std::string & fault)
 	if (LivePort != 0) {
 		std::uint16_t const port = std::exchange(LivePort, std::uint16_t(0));
 		Playback = ReplayFile::ReplayType();
-		if (!Watch_Live_Connect(LiveHost, port, Playback, fault)) {
+		DecidedFrame = -1;
+		if (!Watch_Live_Connect(LiveHost, port, Playback, DecidedFrame, fault)) {
 			return(false);
 		}
 		fault = Replay_Playability(Playback.Header);
@@ -681,7 +686,6 @@ bool Replay_Launch_Text(std::string & text, std::string & fault)
 		Start_Playback();
 		IsLive = true;
 		LiveState = WatchLiveState::OPEN;
-		DecidedFrame = -1;
 		IsStarved = false;
 		IsCatchingUp = false;
 	}
@@ -831,11 +835,11 @@ bool Replay_Begin(void)
 	header.File = IsNamedByRecorder ? std::string(Base_Name(RecordingPath)) : std::string();
 	Describe_Match(header);
 	MatchResult = ReplayFile::ResultType::UNKNOWN;
+	IsInSync = true;
 
 	ReplayFile::WriterClass::ListenerType listener = serve ? Watch_Live_Open() : nullptr;
 	if (serve && !listener) {
 		Post_Player_Message("Late spectators cannot join: the network port is in use.", TICKS_PER_SECOND * 5);
-	IsInSync = true;
 	}
 	bool const opened = Writer.Open(RecordingEnabled ? RecordingPath.c_str() : nullptr, header, std::move(listener));
 	if (RecordingEnabled && !Writer.Has_File()) {
@@ -900,7 +904,7 @@ void Replay_Run_Frame(void)
 			Show_Departure(event);
 			event.Execute();
 			EventsRun++;
-		} else {
+		} else if (++EventsSkipped <= MISMATCHES_LOGGED) {
 			DebugString("REPLAY skipped an event of type %u at frame %u that it cannot restore\n",
 				static_cast<unsigned int>(Playback.Events[NextEvent].Type), Playback.Events[NextEvent].Frame);
 		}
@@ -1030,11 +1034,11 @@ bool Replay_Is_Catching_Up(void)
 /// </summary>
 void Replay_Note_Out_Of_Sync(unsigned int houses)
 {
+	IsInSync = false;
 	if (IsRecording) {
 		Writer.Add_Out_Of_Sync(static_cast<std::uint32_t>(Frame), houses);
 	}
 }
-	IsInSync = false;
 
 
 std::string Replay_Last_Recording(void)

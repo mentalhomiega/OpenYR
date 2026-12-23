@@ -30,7 +30,6 @@
 
 #include <algorithm>
 #include <chrono>
-#include <cstdio>
 #include <cstring>
 #include <optional>
 #include <utility>
@@ -40,12 +39,12 @@ namespace {
 
 bool IsAllowed = false;
 std::optional<int> ForcedDelay;
+
 // The delay of the room's host, on a guest's machine.
 std::optional<int> HostDelay;
 
 // Set while the match in play is served. The server itself runs on after a match, until its spectators have the rest.
 bool IsServing = false;
-
 
 WatchStream::ServerClass Server;
 WatchStream::ClientClass Client;
@@ -109,6 +108,7 @@ bool Is_Decided(bool in_sync)
 
 void Watch_Live_Allow(bool allowed)
 {
+	IsAllowed = allowed;
 	HostDelay.reset();
 }
 
@@ -121,7 +121,6 @@ bool Watch_Live_Hear(bool allowed, int delay_seconds)
 	IsAllowed = allowed;
 	HostDelay = delay_seconds;
 	return(true);
-	IsAllowed = allowed;
 }
 
 
@@ -142,11 +141,11 @@ int Watch_Live_Delay(void)
 	return(ForcedDelay.value_or(DeploymentConfig.LateSpectatorDelay));
 }
 
+
 int Watch_Live_Room_Delay(void)
 {
 	return(HostDelay.value_or(Watch_Live_Delay()));
 }
-
 
 
 bool Watch_Live_Wanted(void)
@@ -165,8 +164,8 @@ ReplayFile::WriterClass::ListenerType Watch_Live_Open(void)
 	if (!Ipx.Get_Local_Endpoint(settings.Address, settings.Port) || !Server.Open(settings, Own_Identity())) {
 		DebugString("WATCH cannot serve this match: port %u is not free\n", static_cast<unsigned int>(settings.Port));
 		return(nullptr);
-	IsServing = true;
 	}
+	IsServing = true;
 	DebugString("WATCH serving this match on port %u with a delay of %d seconds\n", static_cast<unsigned int>(Server.Port()), Watch_Live_Delay());
 	return([](std::vector<std::uint8_t> const & bytes) { Server.Append(bytes); });
 }
@@ -188,7 +187,7 @@ bool Watch_Live_Is_Serving(void)
 }
 
 
-bool Watch_Live_Connect(std::string const & host, std::uint16_t port, ReplayFile::ReplayType & replay, std::string & fault)
+bool Watch_Live_Connect(std::string const & host, std::uint16_t port, ReplayFile::ReplayType & replay, int & decided_frame, std::string & fault)
 {
 	DebugString("WATCH connecting to %s port %u\n", host.c_str(), static_cast<unsigned int>(port));
 	Client.Start(host, port, Own_Identity());
@@ -204,7 +203,7 @@ bool Watch_Live_Connect(std::string const & host, std::uint16_t port, ReplayFile
 		return(false);
 	}
 
-	std::vector<WatchStream::Bytes> const pieces = Client.Take();
+	std::vector<WatchStream::Bytes> pieces = Client.Take();
 	if (pieces.empty()) {
 		switch (Client.End()) {
 			case WatchStream::ClientEnd::UNREACHABLE:
@@ -219,11 +218,11 @@ bool Watch_Live_Connect(std::string const & host, std::uint16_t port, ReplayFile
 				fault = "The host ended the connection.";
 				break;
 		}
-	} else if (ReplayFile::Parse(pieces.front(), replay) != ReplayFile::LoadResult::OK || replay.Header.SpawnIni.empty()) {
-		fault = "The host sent something this game cannot read.";
-	}
-	for (std::size_t index = 1; index < pieces.size() && fault.empty(); index++) {
-		if (!pieces[index].empty() && ReplayFile::Append_Records(pieces[index], replay) != ReplayFile::LoadResult::OK) {
+	} else {
+		WatchStream::Bytes const header = std::move(pieces.front());
+		pieces.erase(pieces.begin());
+		if (ReplayFile::Parse_Live_Header(header, replay) != ReplayFile::LoadResult::OK
+			|| ReplayFile::Append_Live(pieces, replay, decided_frame) != ReplayFile::LoadResult::OK) {
 			fault = "The host sent something this game cannot read.";
 		}
 	}
@@ -231,7 +230,7 @@ bool Watch_Live_Connect(std::string const & host, std::uint16_t port, ReplayFile
 		Client.Stop();
 		return(false);
 	}
-	DebugString("WATCH receiving, %d frames so far\n", Watch_Live_Safe_Frame(replay));
+	DebugString("WATCH receiving, %d frames so far, decided at frame %d\n", ReplayFile::Live_End(replay), decided_frame);
 	return(true);
 }
 
@@ -241,13 +240,9 @@ WatchLiveState Watch_Live_Take(ReplayFile::ReplayType & replay, int & decided_fr
 	// Asked before the pieces are taken, so that none can arrive between the two.
 	bool const ended = Client.State() == WatchStream::ClientState::ENDED;
 
-	for (WatchStream::Bytes const & piece : Client.Take()) {
-		if (piece.empty()) {
-			decided_frame = Watch_Live_Safe_Frame(replay);
-		} else if (ReplayFile::Append_Records(piece, replay) != ReplayFile::LoadResult::OK) {
-			Client.Stop();
-			return(WatchLiveState::DAMAGED);
-		}
+	if (ReplayFile::Append_Live(Client.Take(), replay, decided_frame) != ReplayFile::LoadResult::OK) {
+		Client.Stop();
+		return(WatchLiveState::DAMAGED);
 	}
 	if (!ended) {
 		return(WatchLiveState::OPEN);
@@ -265,15 +260,6 @@ WatchLiveState Watch_Live_Take(ReplayFile::ReplayType & replay, int & decided_fr
 		default:
 			return(WatchLiveState::LOST);
 	}
-}
-
-
-int Watch_Live_Safe_Frame(ReplayFile::ReplayType const & replay)
-{
-	if (replay.IsComplete) {
-		return(static_cast<int>(replay.End.Frame));
-	}
-	return(replay.Hashes.empty() ? -1 : static_cast<int>(replay.Hashes.back().Frame));
 }
 
 

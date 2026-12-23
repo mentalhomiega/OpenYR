@@ -82,7 +82,8 @@ class SpawnerConfigClass
 		LaunchType Launch_Type(void) const;
 		int Session_Identity_CRC(void) const;
 
-		// Drops what the launch file of a replay may not decide on the machine that plays it: a picture to open.
+		// Drops what the launch file of a replay may not decide on the machine that plays it: a picture to open, and
+		// the log of every frame.
 		void Limit_To_Replay(void);
 
 		// The rules' tables are handed in, so a reading can be judged without the game running. A match that is only played

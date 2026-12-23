@@ -21,6 +21,7 @@
 #include <share.h>
 #endif
 
+#include "bytereader.h"
 #include "hexformat.h"
 #include "littleendian.h"
 
@@ -47,13 +48,6 @@ constexpr std::size_t GATHER_BYTES = 64 * 1024;
 void Put_U8(std::vector<std::uint8_t> & out, std::uint8_t value)
 {
 	out.push_back(value);
-}
-
-
-void Put_Text(std::vector<std::uint8_t> & out, std::string const & text)
-{
-	Put_U32_LE(out, static_cast<std::uint32_t>(text.size()));
-	out.insert(out.end(), text.begin(), text.end());
 }
 
 
@@ -106,25 +100,25 @@ void Put_Header(std::vector<std::uint8_t> & out, HeaderType const & header)
 	Put_U32_LE(out, REVISION);
 	Put_U8(out, 0);
 	Put_U32_LE(out, header.Version);
-	Put_Text(out, header.Commit);
+	Put_Text_LE(out, header.Commit);
 	Put_U8(out, header.Modified ? 1 : 0);
-	Put_Text(out, header.Architecture);
-	Put_Text(out, header.Map);
+	Put_Text_LE(out, header.Architecture);
+	Put_Text_LE(out, header.Map);
 	Put_U32_LE(out, header.MapCrc);
 	Put_U32_LE(out, header.RulesCrc);
 	Put_U32_LE(out, header.ArtCrc);
 	Put_U32_LE(out, header.AiCrc);
-	Put_Text(out, header.Mods);
+	Put_Text_LE(out, header.Mods);
 	Put_U32_LE(out, header.Seed);
 	Put_U32_LE(out, static_cast<std::uint32_t>(header.GameSpeed));
 	Put_U32_LE(out, header.HashInterval);
 	Put_U32_LE(out, static_cast<std::uint32_t>(header.LocalHouse));
-	Put_Text(out, header.SpawnIni);
-	Put_Text(out, header.MapTitle);
+	Put_Text_LE(out, header.SpawnIni);
+	Put_Text_LE(out, header.MapTitle);
 	Put_U32_LE(out, header.Recorded);
 	Put_U32_LE(out, static_cast<std::uint32_t>(header.Players.size()));
 	for (PlayerType const & player : header.Players) {
-		Put_Text(out, player.Name);
+		Put_Text_LE(out, player.Name);
 		Put_U8(out, player.IsComputer ? 1 : 0);
 		Put_U8(out, player.IsSpectator ? 1 : 0);
 		Put_I32(out, player.House);
@@ -133,40 +127,17 @@ void Put_Header(std::vector<std::uint8_t> & out, HeaderType const & header)
 		Put_U32_LE(out, player.Allies);
 	}
 	Put_U8(out, static_cast<std::uint8_t>(header.Match));
-	Put_Text(out, header.File);
+	Put_Text_LE(out, header.File);
 	Put_Packed(out, header.MapBytes);
 }
 
 
-// Reads fields from a byte range. A field that would run past the end fails and reads nothing.
-class ReaderClass
+// The fields that only a replay has.
+class ReaderClass : public ByteReaderClass
 {
 	public:
 
-		explicit ReaderClass(std::vector<std::uint8_t> const & bytes) : Bytes(bytes) {}
-
-		bool At_End(void) const { return(Position >= Bytes.size()); }
-
-		bool Get_U8(std::uint8_t & value)
-		{
-			if (Bytes.size() - Position < 1) {
-				return(false);
-			}
-			value = Bytes[Position++];
-			return(true);
-		}
-
-		bool Get_U32(std::uint32_t & value)
-		{
-			if (Bytes.size() - Position < 4) {
-				return(false);
-			}
-			value = 0;
-			for (int shift = 0; shift < 32; shift += 8) {
-				value |= static_cast<std::uint32_t>(Bytes[Position++]) << shift;
-			}
-			return(true);
-		}
+		explicit ReaderClass(std::vector<std::uint8_t> const & bytes) : ByteReaderClass(bytes, FIELD_LIMIT) {}
 
 		bool Get_I32(std::int32_t & value)
 		{
@@ -214,28 +185,6 @@ class ReaderClass
 			return(true);
 		}
 
-		// Passes over a field of that length, giving its place, or fails when it would run past the end.
-		bool Get_Range(std::uint32_t length, std::uint8_t const * & start)
-		{
-			if (length > FIELD_LIMIT || Bytes.size() - Position < length) {
-				return(false);
-			}
-			start = Bytes.data() + Position;
-			Position += length;
-			return(true);
-		}
-
-		bool Get_Text(std::string & out)
-		{
-			std::uint32_t length = 0;
-			std::uint8_t const * start = nullptr;
-			if (!Get_U32(length) || !Get_Range(length, start)) {
-				return(false);
-			}
-			out.assign(start, start + length);
-			return(true);
-		}
-
 		// Reads what Put_Packed wrote. A summary passes over the bytes.
 		bool Get_Packed(std::vector<std::uint8_t> & out, std::uint32_t & size, bool unpack)
 		{
@@ -260,17 +209,9 @@ class ReaderClass
 
 		bool Get_Magic(void)
 		{
-			if (Bytes.size() < sizeof(MAGIC) || std::memcmp(Bytes.data(), MAGIC, sizeof(MAGIC)) != 0) {
-				return(false);
-			}
-			Position = sizeof(MAGIC);
-			return(true);
+			std::uint8_t const * start = nullptr;
+			return(Get_Range(sizeof(MAGIC), start) && std::memcmp(start, MAGIC, sizeof(MAGIC)) == 0);
 		}
-
-	private:
-
-		std::vector<std::uint8_t> const & Bytes;
-		std::size_t Position = 0;
 };
 
 
@@ -346,11 +287,21 @@ bool Get_Event(ReaderClass & reader, EventType & event, DetailType detail)
 }
 
 
+// Whether a live replay has as many records of one kind as it may have, together or on the frame.
+template<class RecordType>
+bool Is_Full(std::vector<RecordType> const & records, std::uint32_t frame)
+{
+	std::size_t const count = records.size();
+	return(count >= LIVE_RECORD_LIMIT || (count >= LIVE_FRAME_RECORD_LIMIT && records[count - LIVE_FRAME_RECORD_LIMIT].Frame == frame));
+}
+
+
 /// <summary>
 /// Reads records to the end of the bytes and adds them to the replay. Bytes that stop inside a record leave cut set, and the
-/// records before it are kept.
+/// records before it are kept. A live replay, which another machine sends as it likes, is refused once it has more records
+/// than a match can have.
 /// </summary>
-LoadResult Get_Records(ReaderClass & reader, ReplayType & replay, DetailType detail, bool & cut)
+LoadResult Get_Records(ReaderClass & reader, ReplayType & replay, DetailType detail, bool is_live, bool & cut)
 {
 	bool const all = detail == DetailType::ALL;
 	while (!reader.At_End()) {
@@ -378,6 +329,9 @@ LoadResult Get_Records(ReaderClass & reader, ReplayType & replay, DetailType det
 				break;
 			}
 			replay.EventCount++;
+			if (is_live && Is_Full(replay.Events, frame)) {
+				return(LoadResult::DAMAGED);
+			}
 			if (all) {
 				replay.Events.push_back(std::move(event));
 			}
@@ -386,6 +340,9 @@ LoadResult Get_Records(ReaderClass & reader, ReplayType & replay, DetailType det
 			hash.Frame = frame;
 			if (!Get_Hash(reader, hash)) {
 				break;
+			}
+			if (is_live && Is_Full(replay.Hashes, frame)) {
+				return(LoadResult::DAMAGED);
 			}
 			if (all) {
 				replay.Hashes.push_back(hash);
@@ -396,6 +353,9 @@ LoadResult Get_Records(ReaderClass & reader, ReplayType & replay, DetailType det
 			timing.BeforeEvent = replay.EventCount;
 			if (!reader.Get_Short(timing.FrameSendRate) || !reader.Get_Short(timing.MaxAhead) || !reader.Get_Short(timing.FrameRate)) {
 				break;
+			}
+			if (is_live && Is_Full(replay.Timings, frame)) {
+				return(LoadResult::DAMAGED);
 			}
 			if (all) {
 				replay.Timings.push_back(timing);
@@ -447,14 +407,10 @@ std::string Difference(char const * what, std::string const & recorded, std::str
 
 
 /// <summary>
-/// Reads a replay from its bytes. A recording that stops between records, as one does when the
-/// game crashed, loads as far as it goes and is not complete.
+/// Reads everything before the first record.
 /// </summary>
-LoadResult Parse(std::vector<std::uint8_t> const & bytes, ReplayType & replay, DetailType detail)
+static LoadResult Get_Start(ReaderClass & reader, ReplayType & replay, DetailType detail)
 {
-	replay = ReplayType();
-
-	ReaderClass reader(bytes);
 	if (!reader.Get_Magic()) {
 		return(LoadResult::NOT_A_REPLAY);
 	}
@@ -469,21 +425,71 @@ LoadResult Parse(std::vector<std::uint8_t> const & bytes, ReplayType & replay, D
 	if (!reader.Get_Flag(replay.IsKept) || !Get_Header(reader, replay.Header, detail)) {
 		return(LoadResult::DAMAGED);
 	}
-
-	bool cut = false;
-	return(Get_Records(reader, replay, detail, cut));
+	return(LoadResult::OK);
 }
 
 
-LoadResult Append_Records(std::vector<std::uint8_t> const & bytes, ReplayType & replay)
+/// <summary>
+/// Reads a replay from its bytes. A recording that stops between records, as one does when the
+/// game crashed, loads as far as it goes and is not complete.
+/// </summary>
+LoadResult Parse(std::vector<std::uint8_t> const & bytes, ReplayType & replay, DetailType detail)
+{
+	replay = ReplayType();
+
+	ReaderClass reader(bytes);
+	LoadResult const start = Get_Start(reader, replay, detail);
+	if (start != LoadResult::OK) {
+		return(start);
+	}
+	bool cut = false;
+	return(Get_Records(reader, replay, detail, false, cut));
+}
+
+
+LoadResult Parse_Live_Header(std::vector<std::uint8_t> const & bytes, ReplayType & replay)
+{
+	replay = ReplayType();
+
+	ReaderClass reader(bytes);
+	LoadResult const start = Get_Start(reader, replay, DetailType::ALL);
+	if (start != LoadResult::OK) {
+		return(start);
+	}
+	// The orders of a skirmish are not checked for whose units they move, as those of a network match are.
+	bool const is_match = replay.Header.Match != MatchType::SKIRMISH && !replay.Header.SpawnIni.empty();
+	return(is_match && reader.At_End() ? LoadResult::OK : LoadResult::DAMAGED);
+}
+
+
+LoadResult Append_Live(std::vector<std::vector<std::uint8_t>> const & pieces, ReplayType & replay, int & decided_frame)
+{
+	for (std::vector<std::uint8_t> const & piece : pieces) {
+		if (piece.empty()) {
+			// Decided before anything could be watched, it is watched from the start.
+			decided_frame = std::max(Live_End(replay), 0);
+			continue;
+		}
+		if (replay.IsComplete) {
+			return(LoadResult::DAMAGED);
+		}
+		ReaderClass reader(piece);
+		bool cut = false;
+		LoadResult const result = Get_Records(reader, replay, DetailType::ALL, true, cut);
+		if (cut || result != LoadResult::OK) {
+			return(LoadResult::DAMAGED);
+		}
+	}
+	return(LoadResult::OK);
+}
+
+
+int Live_End(ReplayType const & replay)
 {
 	if (replay.IsComplete) {
-		return(LoadResult::DAMAGED);
+		return(static_cast<int>(replay.End.Frame));
 	}
-	ReaderClass reader(bytes);
-	bool cut = false;
-	LoadResult const result = Get_Records(reader, replay, DetailType::ALL, cut);
-	return(cut ? LoadResult::DAMAGED : result);
+	return(replay.Hashes.empty() ? -1 : static_cast<int>(replay.Hashes.back().Frame));
 }
 
 

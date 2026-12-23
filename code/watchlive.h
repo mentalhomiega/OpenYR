@@ -50,8 +50,9 @@ void Watch_Live_Finish(bool in_sync);
 bool Watch_Live_Is_Serving(void);
 
 // Connects to the host of a running match and waits, with a box the player can cancel, until its first bytes are here.
-// False when the player cancelled, which leaves fault empty, or with the reason in fault.
-bool Watch_Live_Connect(std::string const & host, std::uint16_t port, ReplayFile::ReplayType & replay, std::string & fault);
+// decided_frame is set as by Watch_Live_Take. False when the player cancelled, which leaves fault empty, or with the reason in
+// fault.
+bool Watch_Live_Connect(std::string const & host, std::uint16_t port, ReplayFile::ReplayType & replay, int & decided_frame, std::string & fault);
 
 enum class WatchLiveState
 {
@@ -65,9 +66,6 @@ enum class WatchLiveState
 // Adds what arrived to the replay. When the host sent word that the match was decided, decided_frame becomes the last
 // frame that had arrived before it.
 WatchLiveState Watch_Live_Take(ReplayFile::ReplayType & replay, int & decided_frame);
-
-// The last frame that can run with what the replay holds, or -1.
-int Watch_Live_Safe_Frame(ReplayFile::ReplayType const & replay);
 
 // Ends the connection to the host.
 void Watch_Live_Leave(void);

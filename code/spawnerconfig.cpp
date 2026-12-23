@@ -422,6 +422,7 @@ void SpawnerConfigClass::Limit_To_Replay(void)
 	CustomLoadScreen.clear();
 	CustomLoadScreenX = 0;
 	CustomLoadScreenY = 0;
+	SyncLog = false;
 }
 
 

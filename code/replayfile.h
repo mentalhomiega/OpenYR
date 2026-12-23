@@ -204,9 +204,22 @@ namespace ReplayFile
 
 	LoadResult Parse(std::vector<std::uint8_t> const & bytes, ReplayType & replay, DetailType detail = DetailType::ALL);
 
-	// Adds whole records, as WriterClass hands them to its listener, to a replay that has none after them yet. Returns
-	// DAMAGED for bytes that are no whole records of this format, and for any after the closing record.
-	LoadResult Append_Records(std::vector<std::uint8_t> const & bytes, ReplayType & replay);
+	// The most events, hashes or timings a replay that arrives live may have of each kind, together and on one frame.
+	constexpr std::size_t LIVE_RECORD_LIMIT = 1000000;
+	constexpr std::size_t LIVE_FRAME_RECORD_LIMIT = 20000;
+
+	// Reads the header that a WriterClass handed to its listener on another machine. DAMAGED when anything follows it, and for
+	// what no match against people has: no launch text, or the kind of a skirmish.
+	LoadResult Parse_Live_Header(std::vector<std::uint8_t> const & bytes, ReplayType & replay);
+
+	// Adds the blocks of whole records that came after the header, in order. An empty one stands where the match was decided,
+	// and sets decided_frame to the last frame that could run before it. DAMAGED for bytes that are no whole records of this
+	// format, for any after the closing record, and for more records than the limits.
+	LoadResult Append_Live(std::vector<std::vector<std::uint8_t>> const & pieces, ReplayType & replay, int & decided_frame);
+
+	// The last frame of a replay that is still arriving which has everything it needs to run, or -1.
+	int Live_End(ReplayType const & replay);
+
 	LoadResult Load(char const * path, ReplayType & replay, DetailType detail = DetailType::ALL);
 	char const * Load_Result_Text(LoadResult result);
 

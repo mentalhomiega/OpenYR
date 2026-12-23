@@ -268,19 +268,64 @@ int main(void)
 		ReplayFile::ReplayType whole;
 		ReplayFile::ReplayType grown;
 		ReplayFile::Parse(together, whole);
-		bool appended = ReplayFile::Parse(pieces[0], grown) == ReplayFile::LoadResult::OK && grown.Events.empty() && !grown.IsComplete;
-		for (std::size_t index = 1; index < pieces.size(); index++) {
-			appended = appended && ReplayFile::Append_Records(pieces[index], grown) == ReplayFile::LoadResult::OK;
-		}
+		int decided = -1;
+		std::vector<std::vector<std::uint8_t>> const records(pieces.begin() + 1, pieces.end());
+		bool const appended = ReplayFile::Parse_Live_Header(pieces[0], grown) == ReplayFile::LoadResult::OK && ReplayFile::Live_End(grown) == -1
+			&& ReplayFile::Append_Live({records[0]}, grown, decided) == ReplayFile::LoadResult::OK && ReplayFile::Live_End(grown) == 30
+			&& ReplayFile::Append_Live({records.begin() + 1, records.end()}, grown, decided) == ReplayFile::LoadResult::OK && decided == -1;
 		Check(appended && grown.IsComplete && grown.Events.size() == whole.Events.size() && grown.Hashes.size() == whole.Hashes.size()
 			&& grown.LastFrame == whole.LastFrame && grown.Events.back().Frame == whole.Events.back().Frame
 			&& grown.Hashes.back().State == whole.Hashes.back().State, "blocks added one by one make the whole replay");
-		Check(ReplayFile::Append_Records(pieces[1], grown) == ReplayFile::LoadResult::DAMAGED, "nothing may follow the closing record");
+		Check(ReplayFile::Append_Live({records[0]}, grown, decided) == ReplayFile::LoadResult::DAMAGED, "nothing may follow the closing record");
 
-		ReplayFile::Parse(pieces[0], grown);
-		std::vector<std::uint8_t> cut = pieces[1];
+		ReplayFile::Parse_Live_Header(pieces[0], grown);
+		std::vector<std::uint8_t> cut = records[0];
 		cut.pop_back();
-		Check(ReplayFile::Append_Records(cut, grown) == ReplayFile::LoadResult::DAMAGED, "a block that stops inside a record is damaged");
+		Check(ReplayFile::Append_Live({cut}, grown, decided) == ReplayFile::LoadResult::DAMAGED, "a block that stops inside a record is damaged");
+
+		// An empty piece stands where the match was decided, also when it comes with the first records.
+		ReplayFile::Parse_Live_Header(pieces[0], grown);
+		ReplayFile::Append_Live({records[0], {}, records[1]}, grown, decided);
+		Check(decided == 30 && ReplayFile::Live_End(grown) == 60, "the frame a match was decided on is told");
+		ReplayFile::Parse_Live_Header(pieces[0], grown);
+		decided = -1;
+		ReplayFile::Append_Live({{}, records[0]}, grown, decided);
+		Check(decided == 0, "a match decided before anything arrived counts as decided at its start");
+
+		// What another machine sends as the start of a match has to be one.
+		Check(ReplayFile::Parse_Live_Header(together, grown) == ReplayFile::LoadResult::DAMAGED, "a live header with records behind it is refused");
+		auto header_of = [&](ReplayFile::HeaderType const & header) {
+			pieces.clear();
+			ReplayFile::WriterClass().Open(nullptr, header, listen);
+			return(ReplayFile::Parse_Live_Header(pieces[0], grown));
+		};
+		ReplayFile::HeaderType header = Sample_Header();
+		Check(header_of(header) == ReplayFile::LoadResult::OK, "the header of a LAN match is taken");
+		header.Match = ReplayFile::MatchType::SKIRMISH;
+		Check(header_of(header) == ReplayFile::LoadResult::DAMAGED, "a skirmish is not, since its orders are not checked for whose units they move");
+		header = Sample_Header();
+		header.SpawnIni.clear();
+		Check(header_of(header) == ReplayFile::LoadResult::DAMAGED, "nor is a match without its launch text");
+
+		// Seven bytes make an event that takes far more in memory, and all events of a frame run in one pass.
+		auto flood = [&](std::size_t count, std::uint8_t passed, std::vector<std::uint8_t> const & record) {
+			std::vector<std::uint8_t> piece;
+			for (std::size_t index = 0; index < count; index++) {
+				piece.push_back(record[0]);
+				piece.push_back(passed);
+				piece.insert(piece.end(), record.begin() + 1, record.end());
+			}
+			grown = ReplayFile::ReplayType();
+			return(ReplayFile::Append_Live({piece}, grown, decided));
+		};
+		std::vector<std::uint8_t> const event = {'E', 1, 0, 0, 0};
+		std::vector<std::uint8_t> const timing = {'T', 1, 1, 1};
+		Check(flood(ReplayFile::LIVE_FRAME_RECORD_LIMIT, 0, event) == ReplayFile::LoadResult::OK, "a frame may have many events");
+		Check(flood(ReplayFile::LIVE_FRAME_RECORD_LIMIT + 1, 0, event) == ReplayFile::LoadResult::DAMAGED, "but not any number of them");
+		Check(flood(ReplayFile::LIVE_RECORD_LIMIT, 1, event) == ReplayFile::LoadResult::OK, "a match may have very many events");
+		Check(flood(ReplayFile::LIVE_RECORD_LIMIT + 1, 1, event) == ReplayFile::LoadResult::DAMAGED
+			&& grown.Events.size() == ReplayFile::LIVE_RECORD_LIMIT, "but not any number of them either");
+		Check(flood(ReplayFile::LIVE_FRAME_RECORD_LIMIT + 1, 0, timing) == ReplayFile::LoadResult::DAMAGED, "and the same goes for timings");
 		Check(!ReplayFile::WriterClass().Open(nullptr, Sample_Header()), "a recording needs a file or a listener");
 	}
 
