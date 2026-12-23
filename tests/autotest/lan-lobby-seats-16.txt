@@ -1,5 +1,5 @@
 ; Hosts a LAN game as the only person and fills it to 16 players with Add Seat and the AI Players slider. The seat buttons show for the
-; host, the AI slider reaches 15, the note says how many players start on open ground, and Go! starts the match.
+; host, the AI slider reaches 15, the note says how many players start on open ground, and Start starts the match.
 ; Expected: seatnote text names players on open ground once more than the map's numbered starts play; "lan16 frame 300" is logged from inside the match.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/lan-lobby-seats-16.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST (count|text)|lan16|Exception"
 ui waitfor backdrop

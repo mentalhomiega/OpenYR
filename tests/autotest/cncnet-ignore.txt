@@ -42,7 +42,7 @@ ui press Ignore
 ui wait 1000
 ui set password test
 ui wait 500
-ui press Host game
+ui press Host Game
 ui wait 24000
 ui text #chat
 ui count #players .item

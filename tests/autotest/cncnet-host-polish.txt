@@ -13,7 +13,7 @@ ui wait 12000
 ui set password test
 ui wait 500
 ui shot ch-1-browser
-ui press Host game
+ui press Host Game
 ui wait 8000
 ui shot ch-2-room
 ui press Change Map

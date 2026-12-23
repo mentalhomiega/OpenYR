@@ -123,7 +123,7 @@
 			</div>
 			<span id="notice">{{notice}}</span>
 			<div id="buttons">
-				<button id="ok" class="big primary" data-event-click="queue('ok')">[[TXT_OK]]</button>
+				<button id="ok" class="big primary" data-event-click="queue('ok')">Start</button>
 				<button id="cancel" class="big" data-event-click="queue('cancel')">[[TXT_CANCEL]]</button>
 			</div>
 		</div>

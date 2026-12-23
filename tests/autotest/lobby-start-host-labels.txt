@@ -1,0 +1,30 @@
+; Every start button reads Start and every host button Host Game: the mission list, the skirmish lobby, the LAN lobby list and room.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/lobby-start-host-labels.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST (text|overflow)"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton New Campaign 60
+ui press New Campaign
+ui waitfor play 60
+ui text #play
+ui press Cancel
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor ok 60
+ui wait 1000
+ui text #ok
+ui click cancel
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui text #new
+ui overflow lan-list
+ui click new
+ui waitfor go 60
+ui wait 1000
+ui text #go
+ui click cancel
+ui wait 1200
+ui quit

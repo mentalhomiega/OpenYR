@@ -33,7 +33,7 @@ ui wait 800
 ui shot mission-browser-art-ra2-soviet
 ui choose Operation: Lone Guardian
 ui wait 800
-ui press Play
+ui press Start
 ui briefing
 ui wait 1000
 60 log in the Red Alert 2 mission at frame 60

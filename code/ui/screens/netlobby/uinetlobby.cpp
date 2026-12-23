@@ -393,7 +393,7 @@ void UINetLobbyPresenterClass::Refresh(void)
 	State.ForceOpen = Ask.Is_Open();
 	State.ForceText = Ask.Text();
 
-	// A host who asked for it starts the match the moment everyone is ready, as a press of Go! does.
+	// A host who asked for it starts the match the moment everyone is ready, as a press of Start does.
 	if (State.AutoStartDue && !Result.has_value() && State.CanGo && Service.Can_Start()) {
 		Choice = UI_NET_GO;
 		Result = UI_RESULT_ACCEPTED;

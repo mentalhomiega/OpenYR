@@ -1,5 +1,5 @@
 ; The host half of a CnCNet room above eight seats on the local stand-ins: two people and 14 computer players. It hosts a room on a
-; two-start map, adds 14 seats and sets AI Players to 14, waits for cncnet-room-16-guest.txt to join and accept, and presses Go!.
+; two-start map, adds 14 seats and sets AI Players to 14, waits for cncnet-room-16-guest.txt to join and accept, and presses Start.
 ; Both copies play the match in a child copy that runs cncnet-room-16-child.txt with the sync log on; the two sync logs must agree.
 ; Start the stand-ins first (no live server is ever used):
 ;   python -I scripts/cncnet_irc_standin.py --port 16668 --bots 0 --game-version 9.3.5
@@ -19,7 +19,7 @@ ui press Online lobby
 ui wait 6000
 ui set password test
 ui wait 500
-ui press Host game
+ui press Host Game
 ui waitfor go 60
 ui wait 2000
 ui click moreseats

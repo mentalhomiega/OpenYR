@@ -28,10 +28,10 @@ INSTALL
 HOSTING AND JOINING
 - Main menu, CnCNet (experimental). It uses CnCNet's chat servers and tunnels. Only OpenYR players can join each
   other; a stock CnCNet client cannot join your room.
-- Host: choose Host game, name the room and optionally set a password. In the room, pick the game mode from the Game
+- Host: choose Host Game, name the room and optionally set a password. In the room, pick the game mode from the Game
   Mode list, set the game options in the list under it, and pick the map with Multiplayer Map, which lists only the
   maps that mode offers. Changing the mode moves the room to a map that mode offers. When everyone has pressed
-  Accept, press Go!.
+  Accept, press Start.
 - Join: pick the room in the game list and press Join. The room shows the host's mode, options and map, greyed.
   Choose your side, color, team and start, then press Accept.
 - Single Player, Skirmish lists the same modes and options for play against the computer.

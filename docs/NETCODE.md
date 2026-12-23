@@ -534,7 +534,7 @@ delay until the round trip passes 133 ms.
 
 ## Force start
 
-The host of a CnCNet room or a LAN game can start while some guests are not ready. The button is the same as Go!, which reads Force start while there are guests who are not ready and the start can be forced; pressing it asks "Player_ and Other_ are not ready." (from four names, "A, B and 2 others"). The question follows the list: a player who gets ready leaves it, a new player not ready is added, and it closes when nobody is left or the start can no longer be forced. The start itself checks the list again, so it never starts with a player the question did not name.
+The host of a CnCNet room or a LAN game can start while some guests are not ready. The button is the same as Start, which reads Force start while there are guests who are not ready and the start can be forced; pressing it asks "Player_ and Other_ are not ready." (from four names, "A, B and 2 others"). The question follows the list: a player who gets ready leaves it, a new player not ready is added, and it closes when nobody is left or the start can no longer be forced. The start itself checks the list again, so it never starts with a player the question did not name.
 
 **CnCNet room.** Three messages join the room's others; a build that lacks them ignores them, and such a build differs from ours, so it is blocked from the start anyway:
 

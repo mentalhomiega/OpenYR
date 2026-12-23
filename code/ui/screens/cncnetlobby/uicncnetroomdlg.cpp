@@ -1158,7 +1158,7 @@ void CnCNetRoomServiceClass::Fill_Lobby(UINetLobbyState & state)
 
 
 /// <summary>
-/// One line that says why Go! or Accept is off, or what happens next, so a disabled button is never a mystery.
+/// One line that says why Start or Accept is off, or what happens next, so a disabled button is never a mystery.
 /// </summary>
 std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self, bool map_ready) const
 {
@@ -1212,7 +1212,7 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 		}
 	}
 	if (TheRoom.Players().size() < 2) {
-		return("Waiting for another player to join this room. Go! needs at least two players.");
+		return("Waiting for another player to join this room. Start needs at least two players.");
 	}
 	if (TheRoom.Pending_Count() > 0) {
 		return("Waiting for " + std::to_string(TheRoom.Pending_Count()) + (TheRoom.Pending_Count() == 1 ? " person" : " people")
@@ -1236,7 +1236,7 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 	if (Playing_Count() + Session.Options.AIPlayers > Map_Player_Limit()) {
 		return("This map holds " + std::to_string(Map_Player_Limit()) + " players. Add Seat starts more players on open ground, or remove players or AI players.");
 	}
-	return(TheRoom.Auto_Start() ? "Everyone is ready. The game starts now." : "Everyone is ready. Press Go! to start the game.");
+	return(TheRoom.Auto_Start() ? "Everyone is ready. The game starts now." : "Everyone is ready. Press Start.");
 }
 
 

@@ -139,7 +139,7 @@ struct UINetLobbyState
 	/// One line about the match's network options, with the longer text for its hover tip; empty for none.
 	std::string NetworkLine;
 	std::string NetworkTip;
-	/// Says in words why Go! or Accept is off, or what happens next; empty for none.
+	/// Says in words why Start or Accept is off, or what happens next; empty for none.
 	std::string StartNote;
 	/// What the leave button says; empty keeps the stock Cancel.
 	std::string LeaveLabel;
@@ -237,7 +237,7 @@ struct UINetLobbyState
 
 	bool CanAccept = false;
 	bool CanGo = true;
-	/// Host only. Players are not ready and the start can be forced, so Go! reads Force start and asks first, naming the
+	/// Host only. Players are not ready and the start can be forced, so Start reads Force start and asks first, naming the
 	/// players in NotReady. A start that cannot be forced stays off, with the reason in StartNote. ForceOpen shows the
 	/// question, ForceText is its text; the presenter keeps both true to NotReady (forcestart.h).
 	bool GoForces = false;
@@ -251,7 +251,7 @@ struct UINetLobbyState
 
 	/// CnCNet rooms only. RoomTools shows the room's own controls: the ban, lock and auto-start buttons for the host
 	/// (HostTools), and the ignore button for everyone. Locked and AutoStart are the host's two switches; AutoStartDue
-	/// is set by the service when AutoStart is on and the match can start, and the presenter then acts as Go! does.
+	/// is set by the service when AutoStart is on and the match can start, and the presenter then acts as Start does.
 	bool RoomTools = false;
 	bool HostTools = false;
 	bool Locked = false;

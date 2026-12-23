@@ -24,7 +24,7 @@ ui wait 12000
 ui shot room-screens-3-guest
 ui press Leave room
 ui wait 2500
-ui press Host game
+ui press Host Game
 ui wait 20000
 ui shot room-screens-4-host
 ui press Kick Player
