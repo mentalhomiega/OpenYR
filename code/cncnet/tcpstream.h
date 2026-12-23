@@ -7,8 +7,8 @@
  * See LICENSE.md for applicable additional terms and warranty disclaimers.
  ******************************************************************************/
 
-// A TCP connection for the CnCNet lobby's worker thread. Every call may wait
-// up to the time it is given, so none of it belongs on the game thread.
+// TCP connections for worker threads: the CnCNet lobby's, and those of a match that late spectators watch. Every
+// call may wait up to the time it is given, so none of it belongs on the game thread.
 
 #pragma once
 
@@ -49,7 +49,13 @@ class TCPStreamClass
 
 		bool Send_All(std::string_view data, int timeout_ms);
 
+		// Hands over what the connection takes at once and returns that many bytes: 0 while its send buffer is
+		// full, -1 when the connection failed. It never waits.
+		int Send_Some(std::string_view data);
+
 	private:
+		friend class TCPListenerClass;
+
 #if defined(_WIN64)
 		using SocketHandle = uint64_t;
 #else
@@ -58,5 +64,30 @@ class TCPStreamClass
 		static constexpr SocketHandle INVALID = static_cast<SocketHandle>(-1);
 
 		SocketHandle Handle = INVALID;
+		std::unique_ptr<WinsockGuard> Network;
+};
+
+
+// Takes connections on one port of this machine.
+class TCPListenerClass
+{
+	public:
+		TCPListenerClass(void);
+		~TCPListenerClass(void);
+		TCPListenerClass(TCPListenerClass const &) = delete;
+		TCPListenerClass & operator=(TCPListenerClass const &) = delete;
+
+		// address is an IPv4 address in network order; 0 listens on every address. port 0 takes a free one.
+		// False when another program holds the port.
+		bool Open(uint32_t address, uint16_t port);
+		void Close(void);
+		uint16_t Port(void) const { return(BoundPort); }
+
+		// Waits up to wait_ms for a connection and puts it in stream. False when none came.
+		bool Accept(TCPStreamClass & stream, int wait_ms);
+
+	private:
+		TCPStreamClass::SocketHandle Handle = TCPStreamClass::INVALID;
+		uint16_t BoundPort = 0;
 		std::unique_ptr<WinsockGuard> Network;
 };

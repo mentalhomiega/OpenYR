@@ -343,23 +343,129 @@ bool TCPStreamClass::Send_All(std::string_view data, int timeout_ms)
 
 	auto const deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms);
 	while (!data.empty()) {
-#if defined(_WIN32)
-		int const sent = send(handle, data.data(), static_cast<int>(data.size()), 0);
-#else
-		int const sent = static_cast<int>(send(handle, data.data(), data.size(), MSG_NOSIGNAL));
-#endif
+		int const sent = Send_Some(data);
 		if (sent > 0) {
 			data.remove_prefix(static_cast<std::size_t>(sent));
 			continue;
 		}
-		if (sent < 0 && Would_Block()) {
-			auto const left = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now()).count();
-			if (left <= 0 || Wait(handle, true, static_cast<int>(left)) != 1) {
-				return(false);
-			}
-			continue;
+		if (sent < 0) {
+			return(false);
 		}
+		auto const left = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now()).count();
+		if (left <= 0 || Wait(handle, true, static_cast<int>(left)) != 1) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+int TCPStreamClass::Send_Some(std::string_view data)
+{
+	if (!Is_Open()) {
+		return(-1);
+	}
+	if (data.empty()) {
+		return(0);
+	}
+	NativeSocket const handle = static_cast<NativeSocket>(Handle);
+#if defined(_WIN32)
+	int const sent = send(handle, data.data(), static_cast<int>(data.size()), 0);
+#else
+	int const sent = static_cast<int>(send(handle, data.data(), data.size(), MSG_NOSIGNAL));
+#endif
+	if (sent > 0) {
+		return(sent);
+	}
+	return(sent < 0 && Would_Block() ? 0 : -1);
+}
+
+
+TCPListenerClass::TCPListenerClass(void) = default;
+
+
+TCPListenerClass::~TCPListenerClass(void)
+{
+	Close();
+}
+
+
+bool TCPListenerClass::Open(uint32_t address, uint16_t port)
+{
+	Close();
+
+	if (!Network) {
+		std::unique_ptr<WinsockGuard> network = std::make_unique<WinsockGuard>();
+		if (!network->Started()) {
+			return(false);
+		}
+		Network = std::move(network);
+	}
+
+	NativeSocket const handle = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+	if (handle == NO_SOCKET) {
 		return(false);
 	}
+
+	int on = 1;
+#if defined(_WIN32)
+	// Without this, Windows lets another program bind the same port and take the connections.
+	setsockopt(handle, SOL_SOCKET, SO_EXCLUSIVEADDRUSE, reinterpret_cast<char const *>(&on), sizeof(on));
+#else
+	// A port whose last connections are still closing down can be taken again.
+	setsockopt(handle, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<char const *>(&on), sizeof(on));
+#endif
+
+	sockaddr_in local{};
+	local.sin_family = AF_INET;
+	local.sin_port = htons(port);
+	local.sin_addr.s_addr = address;
+	AddressLength length = sizeof(local);
+	if (!Set_Non_Blocking(handle)
+		|| bind(handle, reinterpret_cast<sockaddr *>(&local), sizeof(local)) != 0
+		|| listen(handle, 8) != 0
+		|| getsockname(handle, reinterpret_cast<sockaddr *>(&local), &length) != 0) {
+		Close_Native(handle);
+		return(false);
+	}
+
+	Handle = static_cast<TCPStreamClass::SocketHandle>(handle);
+	BoundPort = ntohs(local.sin_port);
+	return(true);
+}
+
+
+void TCPListenerClass::Close(void)
+{
+	if (Handle != TCPStreamClass::INVALID) {
+		Close_Native(static_cast<NativeSocket>(Handle));
+		Handle = TCPStreamClass::INVALID;
+		BoundPort = 0;
+	}
+}
+
+
+bool TCPListenerClass::Accept(TCPStreamClass & stream, int wait_ms)
+{
+	if (Handle == TCPStreamClass::INVALID) {
+		return(false);
+	}
+	NativeSocket const listener = static_cast<NativeSocket>(Handle);
+	if (Wait(listener, false, wait_ms) != 1) {
+		return(false);
+	}
+
+	NativeSocket const handle = accept(listener, nullptr, nullptr);
+	if (handle == NO_SOCKET) {
+		return(false);
+	}
+	if (!Set_Non_Blocking(handle)) {
+		Close_Native(handle);
+		return(false);
+	}
+	int on = 1;
+	setsockopt(handle, IPPROTO_TCP, TCP_NODELAY, reinterpret_cast<char const *>(&on), sizeof(on));
+	stream.Close();
+	stream.Handle = static_cast<TCPStreamClass::SocketHandle>(handle);
 	return(true);
 }
