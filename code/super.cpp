@@ -256,6 +256,10 @@ bool SuperClass::Enable(bool onetime, bool player, bool quiet)
 				return(false);
 			}
 		}
+		// A hold left from before the weapon was lost ends here, so it charges from the start (SuperClass::Grant, 0x6CB560).
+		if (!onetime) {
+			IsSuspended = false;
+		}
 		bool retval = false;
 		if (Class->IsManualControl) {
 			OldStage = -1;

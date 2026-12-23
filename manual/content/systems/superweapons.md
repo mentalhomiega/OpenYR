@@ -193,6 +193,8 @@ SuperWeapon=MySpecial
 A plug grants its weapon without the `AuxBuilding=` check, and the house keeps the weapon on the same terms.
 :::
 
+A weapon granted again after it was lost starts a full charge, also when it was lost while suspended or ready.
+
 A weapon granted while its house is short of power arrives suspended, even with [`IsPowered=no`](/keys/ispowered/), and its `ChargingVoice=` does not play. [Power output and drain](/systems/power/#superweapons) covers suspension by power and what it costs a charge-draining weapon.
 
 ### One shot at a time

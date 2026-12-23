@@ -1,0 +1,15 @@
+; A superweapon lost while the power is low charges from the start when it is granted again (SuperClass::Grant, 0x6CB560).
+; The player's silo charges for a while, the power plant and then the silo are destroyed, and both are built again.
+; Expected: the NukeSpecial line at frame 400 shows about 9000 minus 370 frames left, suspended 0; at frame 600
+; the plant is gone and it is suspended; after the new plant and silo the timer is near the full 9000 again.
+; Run: scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/superweapon-regrant-charge.txt -Country 0 -Seconds 90 -Filter "AUTOTEST frame|AUTOTEST super frame [0-9]+ house Americans|Exception"
+10 command CenterBase
+20 own GAPOWR 60 36
+30 own NAMISL 64 36
+100 samplesuper 100
+420 kill GAPOWR 1
+520 kill NAMISL 1
+650 own GAPOWR 60 36
+660 own NAMISL 64 36
+810 samplesuper 0
+820 quit
