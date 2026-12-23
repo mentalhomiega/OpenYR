@@ -614,7 +614,9 @@ bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 		IsFreeAfterPlaying = ini.Get_Bool(Name(), "FreeAfterPlaying", IsFreeAfterPlaying);
 		if (IsDemandLoad) {
 			ImageData = NULL;
-		} else if (ini.Is_Present(Name(), "Image")) {
+		} else if (!IsTheater || ini.Is_Present(Name(), "Image")) {
+			// The Image name defaults to the type's own, so its artwork is loaded and measured here without the key as well
+			// (AnimTypeClass::LoadFromINI, 0x427D00; the measuring at 0x427C62). Theater art is loaded later, unmeasured.
 			Set_Middle_Frame();
 		}
 

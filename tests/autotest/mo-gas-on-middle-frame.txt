@@ -1,0 +1,14 @@
+; An animation without an Image= key puts its particles out on its middle frame, as one with the key does (AnimTypeClass::LoadFromINI,
+; 0x427D00). Each shot of a Blizzard Tank (BLZZ) plays ICEFX, whose IceCloud2 takes 1 point from the target ten frames after it appears.
+; Expected: explosions of BlizzardP every 10 or 11 frames from frame 151, and 1 or 2 points off the target 18 frames after each of them (169, 179, 189, 199).
+; Before the change the gas hurt it 10 frames after the shot.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/mo-gas-on-middle-frame.txt -Mods MentalOmega -Uncapped -Seconds 150 -Filter "BlizzardP warhead|type HTK|Exception"
+30 command CenterBase
+35 reveal
+100 own BLZZ 56 36
+101 spawn HTK 62 36
+148 samplechanges 1
+150 strike BLZZ 62 36
+163 command Stop
+200 quit
