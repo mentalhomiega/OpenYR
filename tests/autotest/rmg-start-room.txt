@@ -1,0 +1,6 @@
+; Every start of a random map has room for a construction yard: the generator's loose rocks stay off the 10 by 10 cells a
+; start was picked for. RMGTEMP.MAP at game seed 1 had a rock in that way at start 1.
+; Expected: "randommap room for a construction yard at 2 of 2 starts" and no "has no room" line.
+; Run: scripts/run_autotest.ps1 -Build agent131 -Script src-agent131/tests/autotest/rmg-start-room.txt -Mods src-agent131/tests/autotest/rmg-maps -Map RMGTEMP.MAP -Seconds 150 -Filter "randommap room|randommap start|Exception"
+2 randommap
+3 quit

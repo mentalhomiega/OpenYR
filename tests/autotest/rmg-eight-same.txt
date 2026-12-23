@@ -1,6 +1,7 @@
 ; A random map for 8 players (RMGSAME8.MAP, temperate, Very Large by Very Large, game seed 1) is the map the generator made before it
 ; offered 9 to 16 players: the size table and the start picking are unchanged up to 8 players.
-; Expected: "map 179,187 starts 8 level 6 reach 8 ore max 10 mean 8 closest pair 67 fingerprint BDBF5131", the line a build from before 9 to 16 players printed.
+; Expected: "map 179,187 starts 8 level 7 reach 8 ore max 10 mean 8 closest pair 67 fingerprint 444B85D8". It has moved since then with
+; other changes to the generator and with the rocks kept off the starts. The start not level has one cell at a cliff foot.
 ; Run: scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/rmg-eight-same.txt -Mods src-agent125/tests/autotest/rmg-maps -Map RMGSAME8.MAP -Seconds 150 -Filter "randommap map|Exception"
 2 randommap
 3 quit
