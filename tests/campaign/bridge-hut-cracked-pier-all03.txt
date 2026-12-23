@@ -1,0 +1,12 @@
+; A hut's C4 at the north end of RA2 Allied 3's high bridge (column 109, rows 106 to 120), after one weapon hit has cracked the pier on rows 112 and 113 that lies
+; south of the span. gamemd (0x572DA0) picks the row to blow up by the sub-tile, so the pier's cells drop to height 0. Expected: no cell at a height below 0,
+; and after the repair the pier is at the height it had at frame 40 again.
+; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/campaign/bridge-hut-cracked-pier-all03.txt -Map ALL03U.MAP -Campaign -Mods src-agent142/tests/autotest/ra2-campaigns -Seconds 120 -Filter "AUTOTEST   (bridge|cell)|Exception"
+40 bridgearea 109 112
+60 bridgehit 109 112
+61 bridgearea 109 112
+70 bridgehut 112 104
+71 bridgearea 109 112
+80 bridgefix 112 104
+81 bridgearea 109 112
+90 quit

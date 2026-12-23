@@ -12025,11 +12025,13 @@ static bool Find_Hut_Neighbor(Cell const & cell, bool (*pred)(Cell const &), Cel
  */
 static bool Is_Bridge_Span_Piece(int pos, CellClass const & cell)
 {
-	if (Is_Bridge_Tile(&cell)) {
+	int const sub = cell.SubTile;
+	bool const pier = (pos >= IsometricTileTypeClass::BridgeMiddle1 && pos <= IsometricTileTypeClass::BridgeMiddle1 + 3) ||
+		(pos >= IsometricTileTypeClass::BridgeMiddle2 && pos <= IsometricTileTypeClass::BridgeMiddle2 + 3);
+	if (Is_Bridge_Tile(&cell) && !pier) {
 		return(pos >= 1 && pos <= 16);
 	}
 
-	int const sub = cell.SubTile;
 	if (sub == 12 && (pos == IsometricTileTypeClass::BridgeTopRight1 || pos == IsometricTileTypeClass::BridgeTopRight2)) {
 		return(true);
 	}
@@ -12867,10 +12869,9 @@ void MapClass::Spawn_Bridge_Explosion(Cell const & cell)
 /// Damage_Bridge. A deck cell whose owner carries a road bridge overlay is blown up as a road
 /// span (Blow_Up_High_Bridge_Area). A railway deck under a bridge (its owner carries overlay
 /// 237 or 238) is damaged by the overlay state machine of Damage_Train_Bridge, as gamemd's
-/// under-bridge path of BlowUpBridgeAt does. A railway middle piece, or a cell whose owner
-/// carries overlay 237 or 238 without a bridge flag, is blown up as a railway span
-/// (Blow_Up_Train_Bridge_At). A road middle piece is left alone. A concrete low bridge overlay
-/// (205 to 230) is damaged by Damage_Concrete_Bridge.
+/// under-bridge path of BlowUpBridgeAt does. A road or railway pier is damaged by
+/// Damage_High_Bridge or Damage_Train_Bridge, which crack it first and then bring it down. A
+/// concrete low bridge overlay (205 to 230) is damaged by Damage_Concrete_Bridge.
 /// </summary>
 /// <param name="cell">The cell to damage.</param>
 /// <returns>bool; Did a span come down?</returns>
@@ -12903,16 +12904,16 @@ bool MapClass::Damage_Bridge_At_Cell(Cell const & cell)
 			bool const road_middle = (road >= IsometricTileTypeClass::BridgeMiddle1 && road <= IsometricTileTypeClass::BridgeMiddle1 + 3) ||
 				(road >= IsometricTileTypeClass::BridgeMiddle2 && road <= IsometricTileTypeClass::BridgeMiddle2 + 3);
 
-			if (!road_middle) {
+			if (road_middle) {
+				result = Damage_High_Bridge(cell);
+			} else {
 				int const rail = Bridge_Tile_Position(cptr, IsometricTileTypeClass::TrainBridgeSet);
 				bool const rail_middle = (rail >= IsometricTileTypeClass::BridgeMiddle1 && rail <= IsometricTileTypeClass::BridgeMiddle1 + 3) ||
 					(rail >= IsometricTileTypeClass::BridgeMiddle2 && rail <= IsometricTileTypeClass::BridgeMiddle2 + 3);
 				bool const owner_rail = owner != NULL && (owner->Overlay == OVERLAY_RAILWAY_BRIDGE1 || owner->Overlay == OVERLAY_RAILWAY_BRIDGE2);
 
-				if (owner_rail && Is_Under_Bridge(cptr)) {
+				if (rail_middle || owner_rail) {
 					result = Damage_Train_Bridge(cell);
-				} else if (rail_middle || owner_rail) {
-					result = Blow_Up_Train_Bridge_At(cell);
 				}
 			}
 		}
@@ -13085,21 +13086,21 @@ void MapClass::Collapse_Deck_Section(Cell const & cell, bool east_west)
 	}
 
 	if (east_west) {
-		if ((level->Height & 1) == 0) {
+		if ((level->SubTile & 1) == 0) {
 			Blow_Bridge_Cell(cell);
 			Blow_Bridge_Cell(cell + AdjacentCell[FACING_N]);
 			Blow_Bridge_Cell(cell + AdjacentCell[FACING_S]);
 		} else {
 			Cell const west = cell + AdjacentCell[FACING_W];
 			Blow_Bridge_Cell(west);
-			Blow_Bridge_Cell(west + AdjacentCell[FACING_NW]);
-			Blow_Bridge_Cell(west + AdjacentCell[FACING_SW]);
+			Blow_Bridge_Cell(cell + AdjacentCell[FACING_NW]);
+			Blow_Bridge_Cell(cell + AdjacentCell[FACING_SW]);
 			level = Bridge_Cell_At(west);
 		}
 		Set_Bridge_Middle_State(cell, Bridge_Set_Tile(IsometricTileTypeClass::BridgeMiddle1 + 4), ISOTILE_INVALID, level->Height - 4, false);
 
 	} else {
-		if (level->Height < 5) {
+		if (level->SubTile < 5) {
 			Blow_Bridge_Cell(cell + AdjacentCell[FACING_W]);
 			Blow_Bridge_Cell(cell);
 			Blow_Bridge_Cell(cell + AdjacentCell[FACING_E]);
@@ -13134,12 +13135,13 @@ void MapClass::Collapse_Deck_Step(Cell const & cell, FacingType dir, bool east_w
 		return;
 	}
 
+	int const limit = east_west ? 7 : 16;
 	int const target = east_west ? (towards_far ? 7 : 8) : (towards_far ? 17 : 16);
 	int const again = east_west ? (towards_far ? 8 : 7) : (towards_far ? 16 : 17);
 	bool const deck_stage = east_west || cptr->OverlayData > 8;
 
 	if (cptr->IsBridgeDeck && deck_stage) {
-		if (cptr->OverlayData < target) {
+		if (cptr->OverlayData < limit) {
 			cptr->OverlayData = target;
 		} else if (cptr->OverlayData == again) {
 			Collapse_Deck_Step(next, dir, east_west, towards_far);
@@ -13244,24 +13246,6 @@ bool MapClass::Blow_Up_High_Bridge_Area(Cell const & cell)
 	if (Unregister_Subzone_Connections(deck_cell)) {
 		Zone_Reset();
 	}
-	return(true);
-}
-
-
-/// <summary>
-/// Brings down the railway span through a cell (gamemd CellClass::BlowUpBridgeAt, 0x571490).
-/// The span follows the cell's bridge axis. It is taken down with Destroy_Train_Bridge_Span, and
-/// what is left of it with Destroy_Train_Bridge_Connections.
-/// </summary>
-/// <param name="cell">A cell of the span.</param>
-/// <returns>bool; Did the span come down?</returns>
-bool MapClass::Blow_Up_Train_Bridge_At(Cell const & cell)
-{
-	FacingType const dir = Is_East_West_Bridge(Bridge_Cell_At(cell)) ? FACING_E : FACING_S;
-	if (!Destroy_Train_Bridge_Span(cell, dir, NULL)) {
-		return(false);
-	}
-	Destroy_Train_Bridge_Connections(cell);
 	return(true);
 }
 

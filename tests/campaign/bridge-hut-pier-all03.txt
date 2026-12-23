@@ -1,0 +1,11 @@
+; A repair hut's C4 beside a bridge with a middle pier (RA2 Allied 3). The high bridge runs north to south on column 109 from row 106 to 120, with its pier on rows
+; 112 and 113, and the hut stands at 112,122. gamemd's MapClass::Damage_Bridge_At_Cell (0x587180) cracks the pier and brings it down with the southern span.
+; Expected: 109,112 holds the destroyed pier tile at frame 71. Before the fix the pier stayed cracked.
+; At frame 80 the bridge is repaired: every pier cell is at the height it had at frame 40.
+; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/campaign/bridge-hut-pier-all03.txt -Map ALL03U.MAP -Campaign -Mods src-agent142/tests/autotest/ra2-campaigns -Seconds 120 -Filter "AUTOTEST   (bridge|cell)|Exception"
+40 bridgearea 109 112
+70 bridgehut 112 122
+71 bridgearea 109 112
+80 bridgefix 112 122
+81 bridgearea 109 112
+90 quit
