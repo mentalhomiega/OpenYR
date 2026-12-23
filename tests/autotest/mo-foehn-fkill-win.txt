@@ -1,8 +1,8 @@
 ; Mental Omega Foehn 02: Kill the Messenger (FKILL) played to its win. The Iron Curtain device and the Latin defences fall, an engineer captures the airbase, and Yunru walks to the Ironwing.
 ; Needs the Mental Omega files in game\Mods\MentalOmega. The script forces only what combat would do: it keeps the escorted object at full strength and destroys the enemy houses' units now and then.
-; The Ironwing drives out to meet Yunru when the ground under Yunru is cut off from its pad, as gamemd has it (UnitClass radio handler, 0x7378C4), and Yunru then drops the order to board and walks past it. The clicks from frame 6500 send Yunru to the cell 78,82 it stopped on.
+; The Ironwing drives out to meet Yunru when the ground under Yunru is cut off from its pad, as gamemd has it (UnitClass radio handler, 0x7378C4), and Yunru then drops the order to board and walks past it. The clicks from frame 6500 send Yunru to the cell 78,82 it stopped on. When it is back on its pad by then, the clicks on 124,22 from frame 6900 board it there.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent101 -Script tests/autotest/mo-foehn-fkill-win.txt -Mods MentalOmega -Map FKILL.MAP -Campaign -Difficulty 1 -Width 640 -Height 480 -Seconds 900 -Uncapped -Filter "AUTOTEST game over|Exception"
-; Expected: "AUTOTEST game over frame N: won" (N about 9028).
+; Expected: "AUTOTEST game over frame N: won" (N about 7900 when Yunru boards on the pad, about 9030 when she boards at 78,82).
 1 triggerlog 1
 1200 kill DUMMY_1
 1201 waittrigger 01000123 600
@@ -822,6 +822,7 @@
 6880 killhouse USSR_House 2
 6890 hurtany YUNRU 100
 6900 hurtany YUNRU 100
+6900 clickon YUNRU 124 22
 6910 hurtany YUNRU 100
 6920 hurtany YUNRU 100
 6920 killhouse Chinese_House 2
@@ -857,6 +858,7 @@
 7080 killhouse USSR_House 2
 7090 hurtany YUNRU 100
 7100 hurtany YUNRU 100
+7100 clickon YUNRU 124 22
 7110 hurtany YUNRU 100
 7120 hurtany YUNRU 100
 7120 killhouse Chinese_House 2
@@ -892,6 +894,7 @@
 7280 killhouse USSR_House 2
 7290 hurtany YUNRU 100
 7300 hurtany YUNRU 100
+7300 clickon YUNRU 124 22
 7310 hurtany YUNRU 100
 7320 hurtany YUNRU 100
 7320 killhouse Chinese_House 2
