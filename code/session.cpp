@@ -469,7 +469,7 @@ bool SessionClass::Am_I_Master(void)
 
 bool SessionClass::Has_Peers(void) const
 {
-	return((Type == GAME_IPX || Type == GAME_INTERNET) && !Play && !Replay_Is_Playing());
+	return((Type == GAME_IPX || Type == GAME_INTERNET) && !Play && !Replay_Is_Requested());
 }
 
 
