@@ -228,6 +228,7 @@ List=INI\BattleClient.ini
 | --- | --- |
 | `List` | The mission list file, relative to the mod's folder. `no` turns the list off for this mod. Without the key the game uses `INI\BattleClient.ini` or `INI\Battle.ini` from the folder when one is there. |
 | `Progress` | `no` turns off the count of won missions in the group headers of the mission list. Without the key, or with `yes`, the counts show. |
+| `YurisRevenge` | `yes` lists the [Yuri's Revenge missions](/systems/campaign-progression/#yuris-revenge-missions) after the first of each side and `no` leaves them out. Without the key they are listed while the game reads Yuri's Revenge's own `RULESMD.INI` and `BATTLEMD.INI` and no active mod is a total conversion or has a mission list or grouping of its own. |
 | `RedAlert2` | `yes` lists the [Red Alert 2 missions](/systems/campaign-progression/#red-alert-2-missions) and `no` leaves them out. Without the key they are listed while the game reads Yuri's Revenge's own `RULESMD.INI` and `BATTLEMD.INI` and no active mod is a total conversion. |
 | `RedAlert2Rules` | `yes` gives a Red Alert 2 mission the changes in `ui/ra2rules.ini` and `no` plays it on the rules as they are. Without the key it gets them while the game reads Yuri's Revenge's own `RULESMD.INI`. |
 

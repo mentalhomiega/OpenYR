@@ -199,6 +199,12 @@ Starting a new campaign does not reset the number, so the campaign inherits what
 
 The introduction played is `INTR<n>.VQA`, where `n` is the campaign's [`CD=`](/keys/cd/). If that file is not available, `INTRO.VQA` plays instead. Each original campaign shipped its introduction as `INTRO.VQA` on its own disc, so a deployment holding every campaign needs the numbered names to play more than one of them.
 
+## Yuri's Revenge missions
+
+Yuri's Revenge's own `BATTLEMD.INI` offers the first mission of each side and keeps the other twelve for testing with [`DebugOnly`](/keys/debugonly/). `ui/yrcampaigns.ini` offers those twelve to the player too, under the same campaign names, so New Campaign lists all 14. The game reads the file after every other campaign list. It leaves out a mission that another list already offers and a map that no list names or the game files lack. A mod turns the missions on or off with [`[Missions] YurisRevenge=`](/formats/mod-ini/); with `yes`, a map that no list names is added.
+
+A campaign started from a later mission goes on to the next one as it does when played from the first.
+
 ## Red Alert 2 missions
 
 The game lists the 26 missions of Red Alert 2 from `ui/ra2campaigns.ini`, whose entries have the `RA2->` prefix in [`Scenario`](/keys/scenario/). It reads that file last and only when no other campaign list names a Red Alert 2 mission, and it leaves out a mission whose map is not in the game files. A mod turns the list on or off with [`[Missions] RedAlert2=`](/formats/mod-ini/).

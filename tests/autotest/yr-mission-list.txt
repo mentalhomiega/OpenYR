@@ -1,0 +1,71 @@
+; The 14 Yuri's Revenge missions in the New Campaign list on plain game data, with no mod: the first of each side from the game's own battle list, the others from
+; OpenYR's (ui/yrcampaigns.ini). Each mission is chosen by the name the game gives it, then Allied 4 is played.
+; Expected: "Campaigns: 12 of 12 more Yuri's Revenge missions listed." and "Campaigns: 26 Red Alert 2 missions listed, 0 without a map." once for each time the lists are read,
+; each choice found, 45 rows (14 and 26 missions under 5 headings), no ui problems, and the log steps in Allied 4 (ALL04DMD.MAP).
+; Run: scripts/run_autotest.ps1 -Script tests/autotest/yr-mission-list.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 200 -Filter "AUTOTEST|UISCRIPT|Campaigns:|Reading scenario|Exception|Mission browser"
+ui waitfor backdrop
+ui waitbutton Single Player 90
+ui wait 500
+ui press Single Player
+ui waitbutton New Campaign 30
+ui wait 500
+ui press New Campaign
+ui waitfor missions 90
+ui wait 1200
+ui count #missions .item
+ui shot yr-list-open
+ui choose [-] Red Alert 2: Allied (*
+ui wait 300
+ui choose [+] Red Alert 2: Allied (*
+ui wait 300
+ui choose Allied Campaign - Strength of Patriots
+ui wait 500
+ui text #title
+ui choose Operation: Hollywood and Vain
+ui wait 500
+ui text #title
+ui choose Operation: Power Play
+ui wait 500
+ui text #title
+ui choose Operation: Tomb Raided
+ui wait 500
+ui text #title
+ui choose Operation: Clones Down Under
+ui wait 500
+ui text #title
+ui choose Operation: Trick or Treaty
+ui wait 500
+ui text #title
+ui choose Operation: Brain Dead
+ui wait 500
+ui text #title
+ui choose Soviet Campaign - March of Destruction
+ui wait 500
+ui text #title
+ui choose Operation: Deja Vu
+ui wait 500
+ui text #title
+ui choose Operation: Brain Wash
+ui wait 500
+ui text #title
+ui choose Operation: Romanov on the Run
+ui wait 500
+ui text #title
+ui choose Operation: Escape Velocity
+ui wait 500
+ui text #title
+ui choose Operation: To The Moon
+ui wait 500
+ui text #title
+ui choose Operation: Head Games
+ui wait 500
+ui text #title
+ui shot yr-list-soviet7
+ui problems
+ui choose Operation: Tomb Raided
+ui wait 1000
+ui shot yr-list-allied4
+ui press Play
+ui briefing
+60 log in Allied 4
+90 quit

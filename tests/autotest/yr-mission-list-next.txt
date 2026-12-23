@@ -1,0 +1,30 @@
+; Starts Soviet 5 from the New Campaign list on plain game data (see yr-mission-list.txt), wins it, and goes on: the next mission, Soviet 6, is read.
+; Expected: "Campaigns: 12 of 12 more Yuri's Revenge missions listed." and "Campaigns: 26 Red Alert 2 missions listed, 0 without a map." once for each time the lists are read,
+; each choice found, 45 rows (14 and 26 missions under 5 headings), no ui problems, and the log steps in Soviet 5 (SOV05UMD.MAP)
+; followed by "Reading scenario: SOV06LMD.MAP".
+; Run: scripts/run_autotest.ps1 -Script tests/autotest/yr-mission-list-next.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 300 -Filter "AUTOTEST|UISCRIPT|Campaigns:|Reading scenario|Exception|Mission browser"
+ui waitfor backdrop
+ui waitbutton Single Player 90
+ui wait 500
+ui press Single Player
+ui waitbutton New Campaign 30
+ui wait 500
+ui press New Campaign
+ui waitfor missions 90
+ui wait 1200
+ui count #missions .item
+ui choose Operation: Escape Velocity
+ui wait 1000
+ui shot yr-list-soviet5
+ui problems
+ui press Play
+0 continuewin
+60 log in Soviet 5
+300 killtag 0ED70D7C
+301 killhouse Yuri2Country 0
+302 killhouse YuriCountry 0
+500 killhouse Yuri2Country 0
+501 killhouse YuriCountry 0
+800 killhouse Yuri2Country 0
+801 killhouse YuriCountry 0
+1500 quit

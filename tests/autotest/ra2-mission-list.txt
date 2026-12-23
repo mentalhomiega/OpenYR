@@ -14,9 +14,9 @@ ui waitfor missions 90
 ui wait 1200
 ui shot ra2-list-open
 ui problems
-ui choose [-] Yuri's Revenge: Allied (0 / 1 completed)
+ui choose [-] Yuri's Revenge: Allied (*
 ui wait 400
-ui choose [-] Yuri's Revenge: Soviet (0 / 1 completed)
+ui choose [-] Yuri's Revenge: Soviet (*
 ui wait 400
 ui choose Boot Camp - Day 1
 ui wait 1000

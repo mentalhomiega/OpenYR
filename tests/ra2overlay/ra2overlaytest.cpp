@@ -7,8 +7,8 @@
  * See LICENSE.md for applicable additional terms and warranty disclaimers.
  ******************************************************************************/
 
-// Checks the rules a Red Alert 2 mission gets (ra2overlay.h) with rules made here, and the two shipped files, ui/ra2rules.ini
-// and ui/ra2campaigns.ini, for what the game needs of them. Needs no game data.
+// Checks the rules a Red Alert 2 mission gets (ra2overlay.h) with rules made here, and the shipped files ui/ra2rules.ini,
+// ui/ra2campaigns.ini and ui/yrcampaigns.ini, for what the game needs of them. Needs no game data.
 
 #include "always.h"
 
@@ -145,6 +145,24 @@ void Test_Shipped_Campaigns(void)
 	Check(maps.size() == 26, "each map is listed once");
 }
 
+
+void Test_Shipped_YR_Campaigns(void)
+{
+	INIClass list;
+	Load_Shipped(list, "yrcampaigns.ini");
+	int allied = 0;
+	int soviet = 0;
+	std::set<std::string> maps;
+	for (int index = 0; index < list.Entry_Count("Battles"); index++) {
+		std::string const name = list.Get_String("Battles", list.Get_Entry("Battles", index));
+		std::string const map = list.Get_String(name.c_str(), "Scenario");
+		Check(Campaign_Is_Mission_File(map) && !list.Get_Bool(name.c_str(), "DebugOnly", true), "each Yuri's Revenge entry offers a map to the player");
+		maps.insert(map);
+		(Campaign_Side_Of_Map(map) == CAMPAIGN_SIDE_ALLIED ? allied : soviet)++;
+	}
+	Check(allied == 6 && soviet == 6 && maps.size() == 12, "6 more Allied and 6 more Soviet missions, each map once");
+}
+
 }
 
 
@@ -154,6 +172,7 @@ int main(void)
 	Test_Buildable();
 	Test_Shipped_Rules();
 	Test_Shipped_Campaigns();
+	Test_Shipped_YR_Campaigns();
 	std::printf("%s\n", Failures == 0 ? "All checks passed." : "There were failures.");
 	return(Failures == 0 ? 0 : 1);
 }

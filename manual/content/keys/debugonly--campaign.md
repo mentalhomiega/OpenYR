@@ -8,7 +8,7 @@ when_omitted:
   value: "no"
 ---
 
-`yes` leaves the campaign out of the mission selection list. The shipped `BATTLEMD.INI` sets it on the test campaigns that start at a later mission, so the list offers only the Allied and Soviet campaigns.
+`yes` leaves the campaign out of the mission selection list. The shipped `BATTLEMD.INI` sets it on the test campaigns that start at a later mission, so its own list offers only the Allied and Soviet campaigns. OpenYR offers the later missions as well, from [`ui/yrcampaigns.ini`](/systems/campaign-progression/#yuris-revenge-missions).
 
 The campaign is still read and keeps its place in the campaign numbering. A [client launch file](/formats/spawn-ini/#a-campaign-mission) whose `CampaignID` counts it still plays it.
 

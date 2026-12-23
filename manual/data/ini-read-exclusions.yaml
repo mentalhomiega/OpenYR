@@ -240,7 +240,7 @@ site_exclusions:
 
   - path: code/deploymentconfig.cpp
     function: DeploymentConfigClass::Read_Mod_INI
-    keys: [Rules, RulesExpansion, Art, ArtExpansion, RA2Art, RA2Rules, RA2Eva, RA2Audio, AI, AIExpansion, Sound, SoundExpansion, Theme, ThemeExpansion, Eva, Battle, BattleExpansion, LanguageRules, LanguageRulesExpansion, MultiplayerRules, MultiplayerRulesExpansion, Tutorial, UI, Mission, MapSelect, TheaterSuffix, Keyboard, Scheme, Game, ExpandPrefix, CachePrefix, FollowMenuButtons, OriginalGameFont, GlyphFallback, SidebarOpacity, Sounds, MapFavorites, SideFill, SideFillBlur, SideFillBrightness, HiResPictures, NativeBars, NativeFlags, Progress, RedAlert2, RedAlert2Rules, Presets, Spectators]
+    keys: [Rules, RulesExpansion, Art, ArtExpansion, RA2Art, RA2Rules, RA2Eva, RA2Audio, AI, AIExpansion, Sound, SoundExpansion, Theme, ThemeExpansion, Eva, Battle, BattleExpansion, LanguageRules, LanguageRulesExpansion, MultiplayerRules, MultiplayerRulesExpansion, Tutorial, UI, Mission, MapSelect, TheaterSuffix, Keyboard, Scheme, Game, ExpandPrefix, CachePrefix, FollowMenuButtons, OriginalGameFont, GlyphFallback, SidebarOpacity, Sounds, MapFavorites, SideFill, SideFillBlur, SideFillBrightness, HiResPictures, NativeBars, NativeFlags, Progress, RedAlert2, RedAlert2Rules, YurisRevenge, Presets, Spectators]
     classification: excluded
     reason: Each is a setting of the deployment's own file or of a mod folder's mod.ini, documented as those formats rather than as game data.
 
@@ -253,6 +253,13 @@ site_exclusions:
 
   - path: code/campaign.cpp
     function: Read_RA2_Campaigns
+    keys: [Scenario]
+    classification: duplicate
+    canonical_key: Scenario
+    reason: The map each entry names is looked for before the list is read; CampaignClass::Read_INI owns the key.
+
+  - path: code/campaign.cpp
+    function: Read_YR_Campaigns
     keys: [Scenario]
     classification: duplicate
     canonical_key: Scenario

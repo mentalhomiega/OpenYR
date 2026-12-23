@@ -3,7 +3,7 @@
 ; Revenge: Allied (1)", the Allied mission, "[-] Yuri's Revenge: Soviet (1)", the Soviet mission): `AUTOTEST count #missions .item` is 4, and no row
 ; reads Testing. After End, then Down, Page Down and Down again the selection stays on the Soviet mission and the count stays 4. `UISCRIPT choose` for the Testing header reports no such visible text.
 ; mission-browser-keys-end.txt runs the same keys in debug mode, where the group shows closed.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent78 -Script src-agent78/tests/autotest/mission-browser-testing-hidden.txt -Menus -MenuStyle Modern -Settings "[Options]`nMenuTheme=Soviet" -Width 1920 -Height 1080 -Seconds 100 -Filter "AUTOTEST selected|AUTOTEST count|AUTOTEST shown|UISCRIPT +choose|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent78 -Script src-agent78/tests/autotest/mission-browser-testing-hidden.txt -Menus -MenuStyle Modern -Mods tests/autotest/stock-missions -Settings "[Options]`nMenuTheme=Soviet" -Width 1920 -Height 1080 -Seconds 100 -Filter "AUTOTEST selected|AUTOTEST count|AUTOTEST shown|UISCRIPT +choose|Exception"
 ui waitfor backdrop
 ui wait 1500
 ui press Single Player

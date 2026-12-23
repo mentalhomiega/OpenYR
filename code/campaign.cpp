@@ -24,6 +24,7 @@
 #include "rawfile.h"
 #include "savestream.h"
 #include "scenario.h"
+#include "strutil.h"
 #include "sun.h"
 #include "tracker.h"
 #include "ui/uitheme.h"
@@ -218,18 +219,83 @@ static bool Other_List_Has_RA2_Missions(CCINIClass const & own)
 }
 
 
-void Read_RA2_Campaigns(void)
+static bool Total_Conversion_Is_Active(void)
 {
 	std::vector<ModClass> const & mods = Active_Mods();
-	bool const total = std::any_of(mods.begin(), mods.end(), [](ModClass const & mod) { return(mod.Kind == ModKindType::TOTAL); });
-	if (!DeploymentConfig.Offers_RA2_Missions() || (total && !DeploymentConfig.RA2Missions.has_value())) {
+	return(std::any_of(mods.begin(), mods.end(), [](ModClass const & mod) { return(mod.Kind == ModKindType::TOTAL); }));
+}
+
+
+// Loads one of OpenYR's own campaign lists from the ui folder.
+static bool Load_Own_List(char const * name, CCINIClass & ini)
+{
+	std::string const path = UI_Theme_Base_Directory() + name;
+	RawFileClass file(path.c_str());
+	return(file.Is_Available() && ini.Load(file, false));
+}
+
+
+// Whether an entry of OpenYR's Yuri's Revenge list is to be read: its map is in the game files, the main game's battle lists name
+// the map only for testing (or, when a mod asks for the missions, not at all), and its name is not another map's campaign.
+static bool Wants_YR_Mission(std::string const & section, std::string const & map, bool asked_for)
+{
+	bool named = false;
+	for (int index = 0; index < Campaigns.Count(); index++) {
+		CampaignClass const * campaign = Campaigns[index];
+		if (campaign == NULL || !campaign->Pack.empty()) {
+			continue;
+		}
+		if (Equals_No_Case(campaign->ScenarioName, map)) {
+			if (!campaign->DebugOnly) {
+				return(false);
+			}
+			named = true;
+		} else if (Equals_No_Case(campaign->Name(), section)) {
+			return(false);
+		}
+	}
+	return((named || asked_for) && CCFileClass(map.c_str()).Is_Available());
+}
+
+
+void Read_YR_Campaigns(void)
+{
+	bool const asked_for = DeploymentConfig.YRMissions.has_value();
+	if (!DeploymentConfig.Offers_YR_Missions()
+		|| (!asked_for && (Total_Conversion_Is_Active() || !Active_Mission_List_File().empty() || !Active_Mission_Groups_File().empty()))) {
 		return;
 	}
 
-	std::string const name = UI_Theme_Base_Directory() + "ra2campaigns.ini";
-	RawFileClass file(name.c_str());
 	CCINIClass ini;
-	if (!file.Is_Available() || !ini.Load(file, false) || Other_List_Has_RA2_Missions(ini)) {
+	if (!Load_Own_List("yrcampaigns.ini", ini)) {
+		return;
+	}
+
+	std::vector<std::string> unwanted;
+	int const count = ini.Entry_Count("Battles");
+	for (int index = 0; index < count; index++) {
+		char const * const entry = ini.Get_Entry("Battles", index);
+		std::string const section = ini.Get_String("Battles", entry);
+		if (!Wants_YR_Mission(section, ini.Get_String(section.c_str(), "Scenario"), asked_for)) {
+			unwanted.push_back(entry);
+		}
+	}
+	for (std::string const & entry : unwanted) {
+		ini.Clear("Battles", entry.c_str());
+	}
+	Read_Battle_INI(ini);
+	DebugString("Campaigns: %d of %d more Yuri's Revenge missions listed.\n", count - (int)unwanted.size(), count);
+}
+
+
+void Read_RA2_Campaigns(void)
+{
+	if (!DeploymentConfig.Offers_RA2_Missions() || (Total_Conversion_Is_Active() && !DeploymentConfig.RA2Missions.has_value())) {
+		return;
+	}
+
+	CCINIClass ini;
+	if (!Load_Own_List("ra2campaigns.ini", ini) || Other_List_Has_RA2_Missions(ini)) {
 		return;
 	}
 

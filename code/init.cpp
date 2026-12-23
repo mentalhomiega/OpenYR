@@ -752,6 +752,7 @@ void Init_Campaigns(void)
 		DebugString("[Mods] %s: campaigns read from %s.\n", pack.Name.c_str(), pack.BattleFile.c_str());
 	}
 
+	Read_YR_Campaigns();
 	Read_RA2_Campaigns();
 }
 
