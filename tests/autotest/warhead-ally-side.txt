@@ -1,0 +1,15 @@
+; A warhead judges friend or foe by the firer's side (gamemd 0x701CAC). The player allies with the computer, which does not ally back,
+; and his Rhino (HTNK) hits the computer's Grizzly (MTNK):
+;   "allies" lists the computer (Africans) for the player and not the player for the computer, so the alliance is one-sided.
+;   FriendlyBlast (AffectsEnemies=no): the Grizzly loses 100.
+;   EnemyBlast (AffectsAllies=no): the Grizzly loses nothing.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/warhead-ally-side.txt -Mods src-agent143/tests/autotest/warhead-ally-side -AIPlayers 2 -Seconds 60 -Filter "AUTOTEST   (hit|allies|alliance)|Exception"
+30 command CenterBase
+299 enemy MTNK 64 36
+300 alliance 1
+340 allies #0
+340 allies #1
+345 own HTNK 56 36
+350 hit MTNK:FriendlyBlast@HTNK 100
+400 hit MTNK:EnemyBlast@HTNK 100
+440 quit
