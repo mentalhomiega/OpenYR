@@ -49,12 +49,12 @@ Write a color as three numbers from 0 to 255 for red, green and blue, separated 
 | --- | --- | --- |
 | `SinglePlayerButton` | Main | Single Player |
 | `NetworkButton` | Multiplayer | Local network (LAN) |
-| `MoviesAndCreditsButton` | Main | Movies & Credits |
+| `MoviesAndCreditsButton` | Main | Movies (Movies & Credits in the classic menu style) |
 | `CampaignButton` | Single Player | Campaign |
 | `SkirmishButton` | Single Player | Skirmish |
-| `SneakPeeksButton` | Movies & Credits | Sneak Peeks |
-| `PlayMoviesButton` | Movies & Credits | Play Movies |
-| `ViewCreditsButton` | Movies & Credits | View Credits |
+| `SneakPeeksButton` | Movies | Sneak Peeks |
+| `PlayMoviesButton` | Movies | Play Movies |
+| `ViewCreditsButton` | Credits screen | Original Credits |
 
 | Action | Effect |
 | --- | --- |

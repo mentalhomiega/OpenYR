@@ -3371,6 +3371,14 @@ static UIMenuActionType Button_Action(UIMenuButtonType button)
 }
 
 
+// A stock label that is reworded gives way to the fallback; a translation and a mod's own text stay.
+static std::string Reworded(char const * label, char const * fallback, char const * stock)
+{
+	std::string const text = StringTable.Find_UTF8(label, fallback);
+	return(stock != nullptr && text == stock ? std::string(fallback) : text);
+}
+
+
 // Adds a title menu button unless its action hides it, and shows it disabled when its action disables it.
 static void Add_Button(UIMenuState & menu, UIMenuButtonType button, char const * label, char const * fallback, int selection, bool enabled, char const * hint = "", char const * stock = nullptr)
 {
@@ -3378,12 +3386,7 @@ static void Add_Button(UIMenuState & menu, UIMenuButtonType button, char const *
 	if (action == UI_ACTION_HIDE) {
 		return;
 	}
-	std::string text = StringTable.Find_UTF8(label, fallback);
-	// The stock wording we reword gives way to the fallback; a translation and a mod's own text stay.
-	if (stock != nullptr && text == stock) {
-		text = fallback;
-	}
-	menu.Items.push_back(UIMenuItemType{text, selection, enabled && action != UI_ACTION_DISABLE, hint});
+	menu.Items.push_back(UIMenuItemType{Reworded(label, fallback, stock), selection, enabled && action != UI_ACTION_DISABLE, hint});
 }
 
 
@@ -3407,6 +3410,18 @@ static int Button_Choice(UIMenuButtonType button, char const * message_label, in
 		default:
 			return(choice);
 	}
+}
+
+
+// Shows the Credits screen, which also offers the game's own credit roll. Returns SEL_VIEW_CREDITS when the player asks
+// for the roll, else SEL_NONE.
+static int Credits_Screen(void)
+{
+	UIMenuActionType const roll = Button_Action(UI_BUTTON_VIEW_CREDITS);
+	if (!UI_Credits_Dialog(roll != UI_ACTION_HIDE, roll != UI_ACTION_DISABLE)) {
+		return(SEL_NONE);
+	}
+	return(Button_Choice(UI_BUTTON_VIEW_CREDITS, "TXT_VIEWCREDITSBUTTON_MSG", SEL_VIEW_CREDITS));
 }
 
 
@@ -3482,12 +3497,12 @@ static int Movies_Menu(void)
 	while (true) {
 		UIMenuState menu;
 		menu.Kind = UI_MENU_MOVIES;
-		menu.Title = StringTable.Find_UTF8("GUI:MoviesAndCredits", "Movies & Credits");
+		// The modern title menu has its own Credits entry, so there this menu holds movies only.
+		menu.Title = Reworded("GUI:MoviesAndCredits", Options.IsClassicMenus ? "Movies & Credits" : "Movies", "Movies & Credits");
 		Add_Button(menu, UI_BUTTON_SNEAK_PEEKS, "GUI:SneakPeeks", "Sneak Peeks", SEL_INTRO, true);
 		Add_Button(menu, UI_BUTTON_PLAY_MOVIES, "GUI:PlayMovies", "Play Movies", MENU_PLAY_MOVIES, true);
-		Add_Button(menu, UI_BUTTON_VIEW_CREDITS, "GUI:ViewCredits", "View Credits", SEL_VIEW_CREDITS, true);
 		if (Options.IsClassicMenus) {
-			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:OpenYRCredits", "OpenYR Credits"), MENU_CREDITS, true});
+			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Credits", "Credits"), MENU_CREDITS, true});
 		}
 		menu.Items.push_back(Back_Item());
 		Show_Title_Badges(menu);
@@ -3508,10 +3523,7 @@ static int Movies_Menu(void)
 			}
 			continue;
 		} else if (choice == MENU_CREDITS) {
-			UI_Credits_Dialog();
-			continue;
-		} else if (choice == SEL_VIEW_CREDITS) {
-			choice = Button_Choice(UI_BUTTON_VIEW_CREDITS, "TXT_VIEWCREDITSBUTTON_MSG", choice);
+			choice = Credits_Screen();
 		}
 		if (choice != SEL_NONE) {
 			return(choice);
@@ -3535,8 +3547,7 @@ static int Menu_Selection(int choice)
 			return(SEL_REPLAYS);
 
 		case MENU_CREDITS:
-			UI_Credits_Dialog();
-			return(SEL_NONE);
+			return(Credits_Screen());
 
 		case MENU_STATISTICS:
 			UI_Stats_Page_Dialog();
@@ -3610,7 +3621,7 @@ int Main_Menu(unsigned int timeout)
 		if (!Options.IsClassicMenus) {
 			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Statistics", "Statistics"), MENU_STATISTICS, true});
 		}
-		Add_Button(menu, UI_BUTTON_MOVIES_AND_CREDITS, "GUI:MoviesAndCredits", "Movies & Credits", MENU_MOVIES, true);
+		Add_Button(menu, UI_BUTTON_MOVIES_AND_CREDITS, "GUI:MoviesAndCredits", Options.IsClassicMenus ? "Movies & Credits" : "Movies", MENU_MOVIES, true, "", "Movies & Credits");
 		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Options", "Options"), SEL_OPTIONS, true});
 		if (!Options.IsClassicMenus) {
 			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Credits", "Credits"), MENU_CREDITS, true});
@@ -3629,7 +3640,7 @@ int Main_Menu(unsigned int timeout)
 
 		int choice = MENU_SINGLE_PLAYER;
 		if (Cinematic_Take_Reopen()) {
-			// A cinematic ended: back to Movies & Credits, where it was started from.
+			// A cinematic ended: back to the movies menu, where it was started from.
 			ReopenSinglePlayerMenu = false;
 			choice = MENU_MOVIES;
 		} else if (!ReopenSinglePlayerMenu) {

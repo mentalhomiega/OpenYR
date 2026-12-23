@@ -26,6 +26,10 @@ void UICreditsPresenterClass::Execute(UIIntent const & intent)
 {
 	if (intent.Name == "ok" || intent.Name == "cancel") {
 		Result = (intent.Name == "ok") ? UI_RESULT_ACCEPTED : UI_RESULT_CANCELLED;
+
+	} else if (intent.Name == "original" && Original && OriginalEnabled) {
+		PlayOriginal = true;
+		Result = UI_RESULT_ACCEPTED;
 	}
 }
 
@@ -106,7 +110,8 @@ class UICreditsViewClass : public UIRmlViewClass
 			row.RegisterMember("heading", &UICreditsRow::Heading);
 			row.RegisterMember("gap", &UICreditsRow::Gap);
 
-			return(model.RegisterArray<std::vector<UICreditsRow>>() && model.Bind("rows", &Data.Rows));
+			return(model.RegisterArray<std::vector<UICreditsRow>>() && model.Bind("rows", &Data.Rows)
+				&& model.Bind("original", &Data.Original) && model.Bind("originalenabled", &Data.OriginalEnabled));
 		}
 
 	private:

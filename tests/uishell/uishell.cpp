@@ -2744,6 +2744,19 @@ void Test_Credits_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 		"credits sections follow Sections=, an empty value is a gap and an unlisted section is left out");
 
 	int problems = system.Problems;
+	{
+		UICreditsPresenterClass offered(ordered);
+		offered.Original = true;
+		offered.OriginalEnabled = false;
+		offered.Queue(UIIntent{ "original", 0, "" });
+		offered.Drain();
+		Check(!offered.PlayOriginal && !offered.Result.has_value(), "a disabled Original Credits button plays nothing");
+		offered.OriginalEnabled = true;
+		offered.Queue(UIIntent{ "original", 0, "" });
+		offered.Drain();
+		Check(offered.PlayOriginal && offered.Result.has_value(), "Original Credits leaves the screen for the game's own roll");
+	}
+
 	UICreditsPresenterClass presenter(ordered);
 	std::unique_ptr<UIViewClass> view = UI_Credits_View(presenter);
 	Check(Rml(*view).Prepare(context), "the credits view prepares against the test context");

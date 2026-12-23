@@ -18,7 +18,8 @@
 	<div id="lines" class="list scroll"><div class="rows">
 		<p class="item" data-for="row : rows" data-class-heading="row.heading" data-class-gap="row.gap">{{row.text}}</p>
 	</div></div>
-	<div id="buttons">
+	<div id="buttons" data-class-pair="original">
+		<button id="original" class="big" data-if="original" data-attrif-disabled="!originalenabled" tip="Plays the credit roll of the original game" data-event-click="queue('original')">Original Credits</button>
 		<button id="back" class="big primary" data-event-click="queue('cancel')">[[TXT_OK]]</button>
 	</div>
 </body>
