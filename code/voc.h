@@ -19,6 +19,8 @@
 
 #include "voc.hh"
 
+#include <optional>
+#include <source_location>
 #include <string>
 
 class CCINIClass;
@@ -48,29 +50,32 @@ bool Sound_Parse_Shift(char const * text, bool attenuate, int & low, int & high)
 // A sound with no place in the world. With a handle, a live event of the same
 // sound is re-aimed instead of a second one starting; one of another sound is
 // stopped first. The group picks the option slider the sound follows.
-AudioHandle Sound_Effect(VocType voc, float volume = 1.0f, int pan = SOUND_PAN_CENTER, AudioHandle * handle = nullptr, AudioGroupType group = AUDIO_GROUP_SFX);
+// The last argument of this and the calls below is the caller, which Log_Sound_Counts names; leave it out.
+AudioHandle Sound_Effect(VocType voc, float volume = 1.0f, int pan = SOUND_PAN_CENTER, AudioHandle * handle = nullptr, AudioGroupType group = AUDIO_GROUP_SFX,
+	std::source_location const & from = std::source_location::current());
 
 // A sound at a place in the world, attenuated and panned by where that place
 // is on screen, and kept so while it plays.
-AudioHandle Sound_Effect(VocType voc, Coord const & coord, AudioHandle * handle = nullptr, AudioGroupType group = AUDIO_GROUP_SFX);
+AudioHandle Sound_Effect(VocType voc, Coord const & coord, AudioHandle * handle = nullptr, AudioGroupType group = AUDIO_GROUP_SFX,
+	std::source_location const & from = std::source_location::current());
 
 // A unit or building voice response, with no place or at a place. It follows the
 // Unit voices option rather than the sound effects option.
-AudioHandle Unit_Voice_Effect(VocType voc);
-AudioHandle Unit_Voice_Effect(VocType voc, Coord const & coord);
+AudioHandle Unit_Voice_Effect(VocType voc, std::source_location const & from = std::source_location::current());
+AudioHandle Unit_Voice_Effect(VocType voc, Coord const & coord, std::source_location const & from = std::source_location::current());
 
 // A sound at a place, like the one above, but its level and pan are set once, when it starts,
 // and it is not tracked as the view moves. An endless loop plays until its handle ends it.
-AudioHandle Sound_Effect_Fixed(VocType voc, Coord const & coord, AudioHandle * handle = nullptr);
+AudioHandle Sound_Effect_Fixed(VocType voc, Coord const & coord, AudioHandle * handle = nullptr, std::source_location const & from = std::source_location::current());
 
 // Spoken responses; the sound effect option does not scale them.
-AudioHandle Voice_Sound_Effect(VocType voc, float volume = 1.0f);
+AudioHandle Voice_Sound_Effect(VocType voc, float volume = 1.0f, std::source_location const & from = std::source_location::current());
 
 // Keeps a placed sound going while its place is in range: re-aims a live one,
 // stops one that scrolled away, and starts one that is not playing. With
 // start, any sound starts with its attack; without it only an endless loop
 // comes back, and without its attack.
-AudioHandle Play_If_In_Range(VocType voc, Coord const & coord, AudioHandle * handle, bool start = false);
+AudioHandle Play_If_In_Range(VocType voc, Coord const & coord, AudioHandle * handle, bool start = false, std::source_location const & from = std::source_location::current());
 
 // Asks for the placed sound each tick, as Play_If_In_Range does, except that a sound the mixer refused or cut
 // as soon as it started waits RETRY_TICKS before it is asked for again. Keep one per placed sound.
@@ -79,7 +84,7 @@ class PlacedSoundRetry
 	public:
 		enum { RETRY_TICKS = 8 };
 
-		AudioHandle Play(VocType voc, Coord const & coord, AudioHandle * handle, bool start = false);
+		AudioHandle Play(VocType voc, Coord const & coord, AudioHandle * handle, bool start = false, std::source_location const & from = std::source_location::current());
 		void Reset(void) { *this = PlacedSoundRetry(); }
 
 	private:
@@ -92,11 +97,11 @@ class PlacedSoundRetry
 // Re-aims a sound that follows an object at coord with Play_If_In_Range, and logs the place when
 // sound logging is on. An endless loop that has ended starts again without its attack; a one-shot stays ended
 // (AudioController::PlayEvent, 0x750D40).
-void Follow_Sound(VocType voc, Coord const & coord, AudioHandle * handle);
+void Follow_Sound(VocType voc, Coord const & coord, AudioHandle * handle, std::source_location const & from = std::source_location::current());
 
 // Starts a placed sound as gamemd's VocClass::PlayAt does: a live sound of another type is
 // stopped first, and a live sound of this type is re-aimed rather than doubled.
-AudioHandle Start_Placed_Sound(VocType voc, Coord const & coord, AudioHandle * handle);
+AudioHandle Start_Placed_Sound(VocType voc, Coord const & coord, AudioHandle * handle, std::source_location const & from = std::source_location::current());
 
 // Does the sound loop until it is stopped?
 bool Voc_Never_Ends(VocType voc);
@@ -110,9 +115,10 @@ float Calculate_Volume_And_Pan(Coord const & coord, AudioEventTypeClass const & 
 // Once per game tick.
 void Sound_Effect_AI(void);
 
-// Writes the sounds played most since the last such line to the debug log, once every SOUND_COUNT_TICKS frames.
+// Writes the sounds played most since the last such line to the debug log, each with the source line and cell that asked for it
+// last. Call it once a frame: it writes every SOUND_COUNT_TICKS frames, or at once with now.
 enum { SOUND_COUNT_TICKS = 1800 };
-void Log_Sound_Counts(void);
+void Log_Sound_Counts(bool now = false);
 
 void Stop_All_Sound_Effects(int fadems = 0);
 
@@ -180,6 +186,10 @@ class VocClass
 		AudioHandle Play(float vol, int pan = SOUND_PAN_CENTER, bool no_attack = false, AudioGroupType group = AUDIO_GROUP_SFX);
 		AudioHandle Play_Voice(float vol);
 
+		// What asked for this sound last; coord is null for a sound with no place.
+		void Note_Request(std::source_location const & from, Coord const * coord);
+		std::string Last_Request(void) const;
+
 		VocType Voc_Type(void);
 		AudioEventTypeClass const & Type_Data(void) const { return(Type); }
 
@@ -194,4 +204,6 @@ class VocClass
 		char 				Name[256];			// Digitized voice file name.
 		AudioEventTypeClass Type;
 		bool				ReportedSilent = false;	// The debug log has said that the sound names no sample.
+		std::source_location RequestedFrom;
+		std::optional<Cell>	RequestedAt;
 };

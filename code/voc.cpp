@@ -37,6 +37,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <filesystem>
 #include <string>
 #include <utility>
 #include <vector>
@@ -263,7 +264,7 @@ static AudioHandle Play_Effect(VocType voc, float volume, int pan, AudioHandle *
 }
 
 
-AudioHandle Sound_Effect(VocType voc, float volume, int pan, AudioHandle * handle, AudioGroupType group)
+AudioHandle Sound_Effect(VocType voc, float volume, int pan, AudioHandle * handle, AudioGroupType group, std::source_location const & from)
 {
 	if (!Is_Known_Voc(voc)) {
 		return(AudioHandle());
@@ -278,6 +279,7 @@ AudioHandle Sound_Effect(VocType voc, float volume, int pan, AudioHandle * handl
 	if (AudioTrace.Is_On()) {
 		AudioTrace.Write("sfx", "request name=%s group=%s level=%.3f pan=%d", Voc_Name(voc), Audio_Group_Name(group), Effect_Level(volume), pan);
 	}
+	Vocs[voc]->Note_Request(from, nullptr);
 	return(Play_Effect(voc, volume, pan, handle, group));
 }
 
@@ -289,20 +291,21 @@ static bool Unit_Voice_Audible(void)
 }
 
 
-AudioHandle Unit_Voice_Effect(VocType voc)
+AudioHandle Unit_Voice_Effect(VocType voc, std::source_location const & from)
 {
 	if (!Unit_Voice_Audible()) {
 		return(AudioHandle());
 	}
-	AudioHandle const played = Sound_Effect(voc, 1.0f, SOUND_PAN_CENTER, nullptr, AUDIO_GROUP_UNIT_VOICE);
+	AudioHandle const played = Sound_Effect(voc, 1.0f, SOUND_PAN_CENTER, nullptr, AUDIO_GROUP_UNIT_VOICE, from);
 	AudioEngine.Duck_Under(played);
 	return(played);
 }
 
 
-AudioHandle Voice_Sound_Effect(VocType voc, float volume)
+AudioHandle Voice_Sound_Effect(VocType voc, float volume, std::source_location const & from)
 {
 	if (Is_Known_Voc(voc)) {
+		Vocs[voc]->Note_Request(from, nullptr);
 		return(Vocs[voc]->Play_Voice(volume));
 	}
 	return(AudioHandle());
@@ -379,7 +382,7 @@ static bool Stop_If_Silent(float volume, AudioHandle * handle)
 }
 
 
-AudioHandle Sound_Effect(VocType voc, Coord const & coord, AudioHandle * handle, AudioGroupType group)
+AudioHandle Sound_Effect(VocType voc, Coord const & coord, AudioHandle * handle, AudioGroupType group, std::source_location const & from)
 {
 	if (!Is_Known_Voc(voc)) {
 		return(AudioHandle());
@@ -402,6 +405,7 @@ AudioHandle Sound_Effect(VocType voc, Coord const & coord, AudioHandle * handle,
 	// Same shellmap silence as the logging overload, without its second log line.
 	AudioHandle played;
 	if (!Shellmap_In_Scope()) {
+		sound.Note_Request(from, &coord);
 		played = Play_Effect(voc, volume, pan, handle, group);
 	}
 	Track_Positional(played, coord, volume, pan);
@@ -409,7 +413,7 @@ AudioHandle Sound_Effect(VocType voc, Coord const & coord, AudioHandle * handle,
 }
 
 
-AudioHandle Unit_Voice_Effect(VocType voc, Coord const & coord)
+AudioHandle Unit_Voice_Effect(VocType voc, Coord const & coord, std::source_location const & from)
 {
 	if (voc != VOC_NONE) {
 		Cell const cell = coord.As_Cell();
@@ -418,12 +422,12 @@ AudioHandle Unit_Voice_Effect(VocType voc, Coord const & coord)
 	if (!Unit_Voice_Audible()) {
 		return(AudioHandle());
 	}
-	return(Sound_Effect(voc, coord, nullptr, AUDIO_GROUP_UNIT_VOICE));
+	return(Sound_Effect(voc, coord, nullptr, AUDIO_GROUP_UNIT_VOICE, from));
 }
 
 
 // Not tracked: an endless loop keeps playing when the view moves away from its place.
-AudioHandle Sound_Effect_Fixed(VocType voc, Coord const & coord, AudioHandle * handle)
+AudioHandle Sound_Effect_Fixed(VocType voc, Coord const & coord, AudioHandle * handle, std::source_location const & from)
 {
 	if (!Is_Known_Voc(voc)) {
 		return(AudioHandle());
@@ -433,7 +437,7 @@ AudioHandle Sound_Effect_Fixed(VocType voc, Coord const & coord, AudioHandle * h
 	if (Stop_If_Silent(volume, handle)) {
 		return(AudioHandle());
 	}
-	return(Sound_Effect(voc, volume, pan, handle));
+	return(Sound_Effect(voc, volume, pan, handle, AUDIO_GROUP_SFX, from));
 }
 
 
@@ -453,16 +457,16 @@ bool Voc_Audible_At(VocType voc, Coord const & coord)
 }
 
 
-void Follow_Sound(VocType voc, Coord const & coord, AudioHandle * handle)
+void Follow_Sound(VocType voc, Coord const & coord, AudioHandle * handle, std::source_location const & from)
 {
 	if (LogSoundEffects) {
 		DebugString("Sound follows: %s at %d,%d\n", Voc_Name(voc), coord.As_Cell().X, coord.As_Cell().Y);
 	}
-	Play_If_In_Range(voc, coord, handle);
+	Play_If_In_Range(voc, coord, handle, false, from);
 }
 
 
-AudioHandle Play_If_In_Range(VocType voc, Coord const & coord, AudioHandle * handle, bool start)
+AudioHandle Play_If_In_Range(VocType voc, Coord const & coord, AudioHandle * handle, bool start, std::source_location const & from)
 {
 	if (handle == nullptr || !Is_Known_Voc(voc)) {
 		return(AudioHandle());
@@ -492,12 +496,13 @@ AudioHandle Play_If_In_Range(VocType voc, Coord const & coord, AudioHandle * han
 		AudioTrace.Write("sfx", "place name=%s cell=%d,%d level=%.3f pan=%d range=%d attack=%d", Voc_Name(voc), coord.As_Cell().X, coord.As_Cell().Y,
 			volume, pan, sound.Type_Data().Range, (int)start);
 	}
+	sound.Note_Request(from, &coord);
 	*handle = sound.Play(volume, pan, !start);
 	return(*handle);
 }
 
 
-AudioHandle PlacedSoundRetry::Play(VocType voc, Coord const & coord, AudioHandle * handle, bool start)
+AudioHandle PlacedSoundRetry::Play(VocType voc, Coord const & coord, AudioHandle * handle, bool start, std::source_location const & from)
 {
 	if (handle == nullptr) {
 		return(AudioHandle());
@@ -514,7 +519,7 @@ AudioHandle PlacedSoundRetry::Play(VocType voc, Coord const & coord, AudioHandle
 			return(AudioHandle());
 		}
 	}
-	Play_If_In_Range(voc, coord, handle, start);
+	Play_If_In_Range(voc, coord, handle, start, from);
 	if (handle->Is_Valid()) {
 		StartFrame = live ? StartFrame : Frame;
 	} else if (Voc_Audible_At(voc, coord)) {
@@ -524,13 +529,13 @@ AudioHandle PlacedSoundRetry::Play(VocType voc, Coord const & coord, AudioHandle
 }
 
 
-AudioHandle Start_Placed_Sound(VocType voc, Coord const & coord, AudioHandle * handle)
+AudioHandle Start_Placed_Sound(VocType voc, Coord const & coord, AudioHandle * handle, std::source_location const & from)
 {
 	if (handle != nullptr && Is_Known_Voc(voc) && handle->Is_Valid() && handle->Type() != &Vocs[voc]->Type_Data()) {
 		handle->Stop();
 		handle->Clear();
 	}
-	return(Play_If_In_Range(voc, coord, handle, true));
+	return(Play_If_In_Range(voc, coord, handle, true, from));
 }
 
 
@@ -627,10 +632,10 @@ void Static_Sounds_Serialize(SaveStreamClass & stream)
 }
 
 
-void Log_Sound_Counts(void)
+void Log_Sound_Counts(bool now)
 {
 	static int last_frame;
-	if (Frame >= last_frame && Frame - last_frame < SOUND_COUNT_TICKS) {
+	if (!now && Frame >= last_frame && Frame - last_frame < SOUND_COUNT_TICKS) {
 		return;
 	}
 	int const since = last_frame;
@@ -649,11 +654,16 @@ void Log_Sound_Counts(void)
 	}
 	std::stable_sort(counts.begin(), counts.end(), [](auto const & a, auto const & b) { return(a.first > b.first); });
 
-	std::string line;
-	for (size_t i = 0; i < counts.size() && i < SOUND_COUNTS_LOGGED; i++) {
-		line += std::string(i > 0 ? ", " : "") + counts[i].second->Type_Data().Name + " " + std::to_string(counts[i].first);
+	// A count asked for by a report or a load names every sound, in lines of SOUND_COUNTS_LOGGED, so one missing from it did not play.
+	size_t const logged = now ? counts.size() : std::min(counts.size(), SOUND_COUNTS_LOGGED);
+	for (size_t first = 0; first < logged; first += SOUND_COUNTS_LOGGED) {
+		std::string line;
+		for (size_t i = first; i < std::min(logged, first + SOUND_COUNTS_LOGGED); i++) {
+			VocClass const & sound = *counts[i].second;
+			line += std::string(i > first ? ", " : "") + sound.Type_Data().Name + " " + std::to_string(counts[i].first) + " (" + sound.Last_Request() + ")";
+		}
+		DebugString("Sounds: played from frame %d to %d: %s\n", since, Frame, line.c_str());
 	}
-	DebugString("Sounds: played from frame %d to %d: %s\n", since, Frame, line.c_str());
 }
 
 
@@ -883,6 +893,23 @@ int Voc_Count(void)
 AudioEventTypeClass const * Voc_Type_Data(VocType voc)
 {
 	return(Is_Known_Voc(voc) ? &Vocs[voc]->Type_Data() : nullptr);
+}
+
+
+void VocClass::Note_Request(std::source_location const & from, Coord const * coord)
+{
+	RequestedFrom = from;
+	RequestedAt = coord != nullptr ? std::optional<Cell>(coord->As_Cell()) : std::nullopt;
+}
+
+
+std::string VocClass::Last_Request(void) const
+{
+	std::string text = std::filesystem::path(RequestedFrom.file_name()).filename().string() + ":" + std::to_string(RequestedFrom.line());
+	if (RequestedAt) {
+		text += " at " + std::to_string(RequestedAt->X) + "," + std::to_string(RequestedAt->Y);
+	}
+	return(text);
 }
 
 

@@ -91,8 +91,11 @@ on its own:
   an INTERRUPT line clearing the lines that waited.
 - `Sound: <name> not played: it names no sample`, once for each sound, and `Audio: sample <file> not found`, once for
   each sample file.
-- `Sounds: played from frame <a> to <b>: <name> <count>, ...` every 1800 frames: the ten sounds that started most
-  often since the last such line, so a sound that repeats without end shows in a play-test log.
+- `Sounds: played from frame <a> to <b>: <name> <count> (<file>:<line> at <x>,<y>), ...` every 1800 frames: the ten
+  sounds that started most often since the last such line, so a sound that repeats without end shows in a play-test
+  log. The brackets hold the source line that asked for the sound last, and the cell when the sound has a place.
+  Before a saved game loads and when the player makes a report, it is written at once and names every sound started,
+  ten to a line, so a sound missing from it did not start.
   A sound with `Volume=0` is not counted.
 - `Audio: <n> commands dropped (<type> <count>, ...); first <type>, <reason>, voice <state>`, at most once a second,
   for commands the mixer could not apply: how many of each type, and for the first since the last such line why it

@@ -1240,6 +1240,7 @@ bool Load_Game(const char *file_name)
 	auto const load_start = std::chrono::steady_clock::now();
 	unsigned int const probes_before = File_Probe_Open_Count();
 	Load_Progress_Step("Reading the saved game...", SAVE_STEP_FILE);
+	Log_Sound_Counts(true);
 	DebugString("\nLOADING GAME [%s]\n", file_name);
 
 	// The whole file is checked before the running game is torn down, so a damaged

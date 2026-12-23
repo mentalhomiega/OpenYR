@@ -1,0 +1,49 @@
+; The debug log's sound counts name what asked for each sound last, and a load writes the counts at once with every sound in them.
+; Eleven sounds are played before the save, more than the ten a timed line names; GIDie has a place and DogFear has none.
+; Player-owned dogs hit to under half strength then ask for DogFear through the feedback voice, so its source changes to techno.cpp.
+; Expected log: before the first "LOADING GAME", "Sounds: played from frame ..." lines that name every sound played, with
+; "DogFear 3 (autotest.cpp:<line>)" and "GIDie 1 (autotest.cpp:<line> at 50,40)"; before the second, "DogFear <n> (techno.cpp:<line> at <x>,<y>)".
+; Run: scripts/run_autotest.ps1 -Build agent130 -Script src-agent130/tests/autotest/sound-counts-source.txt -Width 640 -Height 480 -Seconds 120 -Uncapped -Filter "Sounds: |LOADING GAME|Exception"
+5 volume sound 1
+5 volume unitvoice 1
+30 reveal
+40 view 52 42
+100 playsound DogFear
+160 playsound DogFear
+220 playsound DogFear
+230 playsound GIDie 50 40
+240 playsound GISelect
+250 playsound GIMove
+260 playsound DogSelect
+270 playsound DogMove
+280 playsound DogDie
+290 playsound DogAttack
+300 playsound ConscriptDie
+310 playsound ConscriptSelect
+320 playsound ConscriptMove
+400 command QuickSave
+410 command QuickLoad
+500 grantunit ADOG 50 40
+500 grantunit ADOG 50 42
+500 grantunit ADOG 50 44
+500 grantunit ADOG 51 40
+500 grantunit ADOG 51 42
+500 grantunit ADOG 51 44
+500 grantunit ADOG 52 40
+500 grantunit ADOG 52 42
+500 grantunit ADOG 52 44
+500 grantunit ADOG 53 40
+500 grantunit ADOG 53 42
+500 grantunit ADOG 53 44
+500 grantunit ADOG 54 40
+500 grantunit ADOG 54 42
+500 grantunit ADOG 54 44
+500 grantunit ADOG 55 40
+500 grantunit ADOG 55 42
+500 grantunit ADOG 55 44
+510 view 52 42
+520 hurt ADOG 60
+530 damage ADOG 25
+600 command QuickSave
+610 command QuickLoad
+700 quit
