@@ -38,6 +38,13 @@
 	padding: 19dp 83dp 0 82dp;
 }
 
+/* A skirmish has no briefing to restate, so its column is one button shorter. */
+.solo.nobriefing #reveal
+{
+	height: 204dp;
+	margin-top: -102dp;
+}
+
 .solo #content
 {
 	padding-left: 70dp;

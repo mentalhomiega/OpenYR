@@ -149,13 +149,16 @@ void UI_Game_Options_State(UIGameOptionsState & state)
 		state.DeleteEnabled = present;
 		state.BriefingEnabled = (Session.Type != GAME_SKIRMISH);
 	} else {
-		state.AbortCaption = "Leave Match";
-		state.ResumeCaption = "Resume Match";
 		state.SaveEnabled = SaveManager.Is_Multiplayer_Saving_Allowed();
 		state.LoadEnabled = SaveManager.Multiplayer_Load_Is_Allowed()
 			&& MultiplayerLoadOptionsClass().Files_Present();
 		Read_Players(state);
 		Read_Connection(state);
+	}
+
+	if (Session.Type != GAME_NORMAL) {
+		state.AbortCaption = "Leave Match";
+		state.ResumeCaption = "Resume Match";
 	}
 
 	// A replay is watched, so there is nothing to save, and a loaded save would leave the replay.
