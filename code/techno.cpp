@@ -13947,7 +13947,10 @@ Coord TechnoClass::Railgun_Beam_Damage(Coord & coord, AbstractClass *abstract, W
 		}
 	}
 
-	for (int j = 0; j < targets.Count(); j++) {
+	// gamemd lifts a hit of no damage to one point (0x701900), so a beam without AmbientDamage adds a point to its own shot. Real Mental
+	// Omega, under Ares, shows the shot's damage alone.
+	bool const beam_hurts = weapon->AmbientDamage != 0 || !Are_Ares_Rules();
+	for (int j = 0; j < targets.Count() && beam_hurts; j++) {
 		int damage = weapon->AmbientDamage;
 		targets[j]->Take_Damage(damage, 0, weapon->WarheadPtr, this);
 	}
