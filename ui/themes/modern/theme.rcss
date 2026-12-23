@@ -1822,17 +1822,24 @@ body.dlg #buttons
 {
 	flex-direction: row-reverse;
 	justify-content: flex-start;
+	column-gap: var(--gap-3);
 }
 
 body.dlg #buttons button
 {
 	width: var(--btn-pair-w);
-	margin: 0 0 0 var(--gap-3);
+	margin: 0;
 }
 
-body.dlg #buttons button:first-child
+/* The match statistics centre their two buttons, further apart. */
+body.dlg.dlg-stats #buttons
 {
-	margin-left: 0;
+	column-gap: 18dp;
+}
+
+body.dlg.dlg-stats #buttons button
+{
+	margin: 0;
 }
 
 body.dlg-movies #reveal
@@ -2052,12 +2059,7 @@ body.dlg-message #buttons, body.dlg-message #buttons.alone, body.dlg-message.net
 body.dlg-message #buttons button, body.dlg-message.net #buttons button, body.dlg-message.net #buttons.alone button
 {
 	width: var(--btn-pair-w);
-	margin: 0 0 0 var(--gap-3);
-}
-
-body.dlg-message #buttons button:first-child, body.dlg-message.net #buttons button:first-child
-{
-	margin-left: 0;
+	margin: 0;
 }
 
 /* The in-game options: the title over a rule, then one big button to a line, the primary Resume button last. A network
@@ -2239,6 +2241,13 @@ body.dlg-abort #question
 body.dlg-abort #buttons
 {
 	margin-top: var(--gap-4);
+}
+
+/* A box with three buttons gives them equal shares of its width, from the text's left edge to its right. */
+body.dlg-abort #buttons button, body.dlg-message #buttons.three button
+{
+	flex: 1 1 0;
+	min-width: 0;
 }
 
 /* The version panel: the lines wrap and scroll in a list as tall as they need. */

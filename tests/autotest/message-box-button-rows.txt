@@ -1,0 +1,43 @@
+; The buttons of the modern message boxes are the same size with the same gap between neighbours. The three-button abort
+; and message boxes fill the box from its text's left edge to its right.
+; Expected: every samesize line ends in 1. In the box lines of the abort box (question, abort, restart, cancel) and of the
+; message box (text, and its three buttons), the gaps between neighbouring buttons are equal, the leftmost button starts at
+; the text's left edge and the rightmost ends at its right edge. The confirm box's two buttons stand the same gap apart.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/message-box-button-rows.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST samesize|UISCRIPT|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui preview abort
+ui waitfor abort 30
+ui wait 800
+ui samesize abort restart
+ui samesize abort cancel
+ui box question
+ui box abort
+ui box restart
+ui box cancel
+ui shot rows-abort
+ui focus restart
+ui wait 400
+ui shot rows-abort-focus
+ui click cancel
+ui wait 800
+ui preview message
+ui wait 800
+ui box text
+ui box buttons
+ui shot rows-message
+ui key escape
+ui wait 800
+ui preview confirm
+ui waitfor ok 30
+ui wait 800
+ui samesize ok cancel
+ui box ok
+ui box cancel
+ui shot rows-confirm
+ui click cancel
+ui wait 800
+ui press Exit Game
+ui wait 1500
+ui shot rows-exit
+ui quit

@@ -126,6 +126,8 @@ button
 button.primary, button.primary:hover
 {
 	border-color: transparent;
+	/* The bar at the left is part of the frame, so the border adds none of its own and the frame matches its neighbours'. */
+	border-left-width: 1dp;
 	font-weight: bold;
 	color: var(--t-text-hot);
 	decorator: ninepatch(btn-pri, btn-pri-inner);

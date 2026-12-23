@@ -111,6 +111,7 @@ class UIMessageBoxViewClass : public UIRmlViewClass
 			Rml::Element * buttons = Document()->GetElementById("buttons");
 			if (buttons != nullptr) {
 				buttons->SetClass("alone", Data.Buttons.size() == 1);
+				buttons->SetClass("three", Data.Buttons.size() == 3);
 			}
 			Document()->SetClass("net", Data.Network);
 		}
