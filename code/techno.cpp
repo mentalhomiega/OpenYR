@@ -11597,14 +11597,11 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 		if (foot->SlaveOwner != NULL || !foot->IsTeamRecruitable || !foot->Is_Weapon_Equipped() || !foot->IsAutocreateRecruitable ||
 				(!foot->Current_Mission_Control().IsRecruitable && Session.Type == GAME_NORMAL)) return;
 
-		/*
-		**	Don't allow a response if it doesn't have a weapon that will affect the
-		**	enemy object.
-		*/
-		if (foot->Get_Class_Weapon_Data(0)->Weapon->WarheadPtr->Versus(enemy->TClass->Armor) == 0) {
+		// gamemd calls no gatherer, no bunkered vehicle and nothing whose first weapon may not fire at the enemy, range aside
+		// (TechnoClass::BaseIsAttacked, 0x708080).
+		if (foot->RTTI == RTTI_UNIT && (foot->TClass->IsResourceGatherer || foot->Is_Bunkered())) {
 			return;
 		}
-		// Nor one whose first weapon may not fire at the enemy, range aside (TechnoClass::BaseIsAttacked, 0x708080).
 		if (foot->Can_Fire((AbstractClass *)enemy, 0) == FIRE_ILLEGAL) {
 			return;
 		}

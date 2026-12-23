@@ -281,8 +281,8 @@ The call-up examines infantry first, then vehicles. Aircraft and structures are 
 | It has no primary weapon | |
 | It is a slave of a slave miner | |
 | Its current mission sets [`Recruitable=no`](/keys/recruitable/) | Campaigns only |
-| Its weapon's warhead has a [`Verses`](/keys/verses/) value of exactly `0%` against the attacker's [`Armor`](/keys/armor/) | The primary weapon, or the elite weapon for an elite object |
-| Its first weapon may not fire at the attacker, whatever the range | For example, a tank whose projectile is `AA=no` against a Floating Disc |
+| It is a vehicle with [`ResourceGatherer=yes`](/keys/resourcegatherer/), such as a War Miner, or a vehicle in a tank bunker | Infantry are not rejected for this |
+| Its first weapon may not fire at the attacker, whatever the range | For example, its warhead has a [`Verses`](/keys/verses/) value of `0%` against the attacker's [`Armor`](/keys/armor/), or a tank's projectile is `AA=no` against a Floating Disc |
 | It is not in the same movement zone as the damaged object | Its destination is compared with the damaged object's, using its [`MovementZone`](/keys/movementzone/) |
 | Its rating is zero | See below |
 

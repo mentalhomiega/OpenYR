@@ -1,0 +1,29 @@
+; A computer house does not call its War Miner to defend a structure (TechnoClass::BaseIsAttacked, 0x708080).
+; The overlay base-defence-miner.ini gives the War Miner a threat value, without which no house calls it either way.
+; The computer (house #1) has a power plant and a War Miner held on guard; a player tank shoots the plant.
+; Expected: the War Miner's where lines show no target and never the mission Rescue or Area Guard with the player's tank.
+; The Rhino Tank beside it is called and shows the tank as its target.
+; Run: scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/base-defence-miner.txt -Country 0 -Seconds 90 -Filter "AUTOTEST frame|AUTOTEST +where|Exception"
+10 rules base-defence-miner.ini
+10 command CenterBase
+20 reveal
+30 houseunit NAPOWR@#1 64 36
+35 houseunit HARV@#1 68 40
+36 houseunit HTNK@#1 62 40
+50 grantunit MTNK 64 32
+52 givemission HARV Guard
+55 settarget MTNK 64 36 attack
+56 givemission HARV Guard
+60 givemission HARV Guard
+64 givemission HARV Guard
+68 givemission HARV Guard
+72 givemission HARV Guard
+76 givemission HARV Guard
+80 givemission HARV Guard
+84 givemission HARV Guard
+86 givemission HARV Guard
+88 givemission HARV Guard
+95 where NAPOWR
+95 where HARV
+95 where HTNK
+100 quit
