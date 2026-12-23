@@ -1155,7 +1155,7 @@ body.netgame #switches > label
 	top: auto;
 	display: inline-block;
 	width: 50%;
-	height: var(--row-form);
+	height: 24dp;
 	margin: 0;
 	line-height: 24dp;
 }

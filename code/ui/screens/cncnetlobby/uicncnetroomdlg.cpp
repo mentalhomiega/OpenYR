@@ -261,7 +261,8 @@ void Add_Lobby_Options(std::map<std::string, std::string> & options)
 		return;
 	}
 	for (char const * stock : {CNCNET_OPTION_BASES, CNCNET_OPTION_CRATES, CNCNET_OPTION_SHORT_GAME, CNCNET_OPTION_ALLIES, CNCNET_OPTION_HARV_TRUCE,
-			CNCNET_OPTION_FOG_OF_WAR, CNCNET_OPTION_BRIDGES, CNCNET_OPTION_MULTI_ENGINEER, CNCNET_OPTION_MCV_REDEPLOY, CNCNET_OPTION_GAME_SPEED,
+			CNCNET_OPTION_FOG_OF_WAR, CNCNET_OPTION_BRIDGES, CNCNET_OPTION_MULTI_ENGINEER, CNCNET_OPTION_MCV_REDEPLOY, CNCNET_OPTION_SUPERWEAPONS,
+			CNCNET_OPTION_BUILD_OFF_ALLY, CNCNET_OPTION_GAME_SPEED,
 			CNCNET_OPTION_UNIT_COUNT, CNCNET_OPTION_TECH_LEVEL, CNCNET_OPTION_CREDITS}) {
 		options.erase(stock);
 	}
@@ -676,6 +677,8 @@ std::map<std::string, std::string> Session_Options(void)
 		{CNCNET_OPTION_BRIDGES, std::to_string(options.BridgeDestruction)},
 		{CNCNET_OPTION_MULTI_ENGINEER, std::to_string(options.CrapEngineers)},
 		{CNCNET_OPTION_MCV_REDEPLOY, std::to_string(options.MCVRedeploy)},
+		{CNCNET_OPTION_SUPERWEAPONS, std::to_string(options.SWAllowed)},
+		{CNCNET_OPTION_BUILD_OFF_ALLY, std::to_string(options.BuildOffAlly)},
 		{CNCNET_OPTION_GAME_SPEED, std::to_string(options.GameSpeed)},
 		{CNCNET_OPTION_AI_PLAYERS, std::to_string(options.AIPlayers)},
 		{CNCNET_OPTION_AI_DIFFICULTY, std::to_string(options.AIDifficulty)},
@@ -723,6 +726,8 @@ void CnCNetRoomServiceClass::Take_Options(std::map<std::string, std::string> con
 	options.BridgeDestruction = Option_Bool(values, CNCNET_OPTION_BRIDGES, options.BridgeDestruction);
 	options.CrapEngineers = Option_Bool(values, CNCNET_OPTION_MULTI_ENGINEER, options.CrapEngineers);
 	options.MCVRedeploy = Option_Bool(values, CNCNET_OPTION_MCV_REDEPLOY, options.MCVRedeploy);
+	options.SWAllowed = Option_Bool(values, CNCNET_OPTION_SUPERWEAPONS, options.SWAllowed);
+	options.BuildOffAlly = Option_Bool(values, CNCNET_OPTION_BUILD_OFF_ALLY, options.BuildOffAlly);
 	options.GameSpeed = CnCNet_Option_Number(values, CNCNET_OPTION_GAME_SPEED, options.GameSpeed, 0, CNCNET_MAX_GAME_SPEED);
 	Session.ExtraSeats = CnCNet_Option_Number(values, CNCNET_OPTION_EXTRA_SEATS, 0, 0, MAX_MATCH_HOUSES);
 	options.AIPlayers = CnCNet_Option_Number(values, CNCNET_OPTION_AI_PLAYERS, options.AIPlayers, 0, CNCNET_MAX_AI_PLAYERS);

@@ -132,7 +132,7 @@ void Read_Options(char const * text)
 
 	std::vector<char> work(text, text + std::strlen(text) + 1);
 	char * token = std::strtok(work.data(), ",");
-	for (int field = 0; field < 18; field++) {
+	for (int field = 0; field < 20; field++) {
 		if (token != NULL) {
 			(void)std::atol(token);
 		}
