@@ -163,7 +163,7 @@ An engineer that reaches an allied structure, or an occupiable structure of a `M
 
 An engineer that reaches a `BridgeRepairHut=yes` structure repairs a bridge, whoever owns the hut. The hut is never restored and never changes hands. EVA announces the repair when the engineer belongs to a player-controlled house.
 
-The engineer's position decides the kind of repair. A rail bridge tile anywhere in the five-by-five block of cells centered on the engineer selects the rail bridge repair. Otherwise the road bridge repair runs. Every infantry then stops targeting the hut, and infantry heading into its cell scatter.
+The engineer's position decides the kind of repair. A rail bridge tile anywhere in the five-by-five block of cells centered on the engineer selects the rail bridge repair. Otherwise a wood low bridge in the block is repaired first, then a concrete low bridge, then a high road bridge. Every infantry then stops targeting the hut, and infantry heading into its cell scatter.
 
 ### Capturing a non-allied structure
 

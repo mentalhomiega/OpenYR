@@ -1228,7 +1228,7 @@ void InfantryClass::Repair_Bridge_Hut(TechnoClass * tech)
 	Sound_Effect(Rule->RepairBridgeSound, tech->Center_Coord());
 
 	bool train = false;
-	bool road_or_wood = false;
+	bool wood = false;
 	for (int y = -2; y < 3; y++) {
 		for (int x = -2; x < 3; x++) {
 			Cell cell = (Cell)Cell(PositionCell + Cell(x, y));
@@ -1236,20 +1236,17 @@ void InfantryClass::Repair_Bridge_Hut(TechnoClass * tech)
 			if (ittype >= IsometricTileTypeClass::TrainBridgeSet && ittype < IsometricTileTypeClass::TrainBridgeSet + TRAIN_BRIDGE_COUNT) {
 				train = true;
 			}
-			if (ittype >= IsometricTileTypeClass::BridgeSet && ittype < IsometricTileTypeClass::BridgeSet + BRIDGE_COUNT) {
-				road_or_wood = true;
-			}
 			if (Map[cell].Overlay >= OVERLAY_LOWBRIDGE_01 && Map[cell].Overlay <= OVERLAY_LOWBRIDGE_28) {
-				road_or_wood = true;
+				wood = true;
 			}
 		}
 	}
 
-	// gamemd's engineer repair (InfantryClass.c) uses the wood walker when a road or wood piece is in
-	// the five-cell square, and RepairConcreteBridgeAt (0x573540) otherwise.
+	// gamemd's engineer repair (InfantryClass.c) uses the wood walker when a wood piece is in the five-cell square, and
+	// otherwise RepairConcreteBridgeAt (0x573540), which repairs a high bridge when no concrete piece is near.
 	if (train) {
 		Map.Repair_Train_Bridge(PositionCell);
-	} else if (road_or_wood) {
+	} else if (wood) {
 		Map.Repair_Bridge(PositionCell);
 	} else {
 		Map.Repair_Concrete_Bridge(PositionCell);

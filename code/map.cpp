@@ -13322,9 +13322,11 @@ bool MapClass::Can_Repair_Bridge(Cell const & cell)
 	};
 
 	bool found = false;
+	bool concrete = false;
 	CellClass * cellptr = NULL;
 	int offset = -1;
 
+	// The last bridge piece in the scan decides (MapClass::IsLinkedBridgeDestroyed, 0x587410).
 	for (int y = -2; y < 3; y++) {
 		for (int x = -2; x < 3; x++) {
 
@@ -13342,13 +13344,17 @@ bool MapClass::Can_Repair_Bridge(Cell const & cell)
 				Cell cellnum = cell + Cell(x, y);
 				if (Is_Low_Bridge(cellnum)) {
 					found = false;
+					concrete = false;
 					cellptr = &Map[Cell(cell + Cell(x, y))];
+				} else if (Is_Concrete_Bridge_Cell(cellnum)) {
+					found = false;
+					concrete = true;
 				}
 			}
 		}
 	}
 
-	if (!found && cellptr == NULL) {
+	if (!found && concrete) {
 		return(Concrete_Bridge_Repairable(cell));
 	}
 
