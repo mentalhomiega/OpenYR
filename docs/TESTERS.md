@@ -104,8 +104,8 @@ Accessibility, Performance and Mods.
   any command.
 - **Counters:** Game > Power and harvester counters shows the power surplus and the harvesters at
   work beside the credits.
-- **Replays:** Game > Record replays saves every skirmish and network match you start. Play or delete
-  them from Replays in the main menu. Campaign missions and loaded games are not recorded.
+- **Replays:** turn on Record under Replays in the main menu to save every skirmish and network match
+  you start, then play or delete them there. Campaign missions and loaded games are not recorded.
 - **Colour-blind modes:** Accessibility > Colour-blind mode and Strength.
 - **Speech priority:** Audio > Speech priority turns the effects down while EVA or a unit speaks.
 - **Original game font:** Graphics > Original game font, on by default, draws text with the font of

@@ -101,11 +101,18 @@ bool UI_Replays_Dialog(std::string & file)
 	state.KeepCaption = StringTable.Find_UTF8("GUI:KeepReplay", "Keep");
 	state.UnkeepCaption = StringTable.Find_UTF8("GUI:UnkeepReplay", "Unkeep");
 	state.BackCaption = StringTable.Find_UTF8("GUI:Back", "Back");
-	state.EmptyText = "No replays yet. Turn on Record replays in Options, play a match, and it is listed here.";
+	state.EmptyText = "No replays yet. Play a match, and it is listed here.";
+	state.OffText = "No replays yet. Turn on Record, play a match, and it is listed here.";
+	state.Record = Replay_Is_Recording_Enabled();
 	Fill_Rows(state);
 
 	while (true) {
 		UIReplaysPresenterClass presenter(state);
+		presenter.Set_Record = [&state](bool on) {
+			state.Record = on;
+			Replay_Set_Recording(on);
+			Options.Save_Settings();
+		};
 		std::unique_ptr<UIViewClass> view = UI_Replays_View(presenter);
 
 		UIResult const result = UIShell.Run_Modal(*view, UI_Service_Title);

@@ -6,7 +6,7 @@ A replay plays only in the build that recorded it, with the same map and mods. T
 
 ## What is recorded
 
-Recording is off by default. `RecordReplays=yes` under `[Options]` in `RA2MD.INI` records every skirmish and every multiplayer match: LAN games, matches of the built-in online room, and matches a launch file (`-SPAWN`) starts, which is how the CnCNet client starts them. The Record replays switch on the Game tab of the options sets the same key. A campaign mission and a resumed save are not recorded, and a save loaded during a match ends the recording at the last frame before it. The file is written to `Replays\<map>-<date>-<time>.rep` in the user directory.
+Recording is off by default. `RecordReplays=yes` under `[Options]` in `RA2MD.INI` records every skirmish and every multiplayer match: LAN games, matches of the built-in online room, and matches a launch file (`-SPAWN`) starts, which is how the CnCNet client starts them. The Record replays switch on the Game tab of the options and the Record switch on the Replays list set the same key. A campaign mission and a resumed save are not recorded, and a save loaded during a match ends the recording at the last frame before it. The file is written to `Replays\<map>-<date>-<time>.rep` in the user directory.
 
 Every machine in a match can record it, a spectator's too, and each writes its own file. The recording only reads the game: it draws no random number and sends nothing, so players with and without it can play together. A thread of its own writes the file, so the game loop never waits on the disk. No other program can open the file until the match has ended, because it names what every player does.
 
