@@ -1,7 +1,7 @@
 ; Mental Omega Epsilon Act Two: Lizard Brain [ELIZARD]: the player's win by a scripted play.
-; Forced: DebugInvulnerable (Europeans' Patriot SAMs and Guardian GIs kill the pods on the way, a prototype dies near 140,127), and the Europeans' Chrono Tanks (CHRTNK) destroyed as they appear (a temporal hit erases a prototype whatever DebugInvulnerable says). Not forced: the five prototypes drive themselves to the tunnel, the five arrival triggers, the objective and the win.
+; Forced: DebugInvulnerable (Europeans' Patriot SAMs and Guardian GIs kill the pods on the way, a prototype dies near 140,127), and the Europeans' Chrono Tanks (CHRTNK) destroyed as they appear (a temporal hit erases a prototype whatever DebugInvulnerable says). Not forced: the five prototypes drive themselves to the tunnel, the five arrival triggers, the objective and the win. The Opus and the Colossus take the southern road past the player's own infantry (60,106), as their direct way passes the Chrono Legionnaires at the junction (83,83), whose beam erases a prototype.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script tests/autotest/mo-elizard-win.txt -Mods MentalOmega -Map ELIZARD.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: Game end: win at frame 3560 by trigger 01000221 [WIN]/2. End Scenario.
+; Expected: Game end: win at frame 3651 by trigger 01000221 [WIN]/2. End Scenario.
 ; ELIZARD (Epsilon Act Two, Lizard Brain): the five prototypes (Utopia, Basilisk, Tyrant, Opus, Colossus) start in the east and must come within 5 cells of waypoint 33 (17,83, the tunnel; the cell itself is impassable for the hover pod, so 20,83 is the target). Input unlocks at frame 450. Each arrival sets a local; all five give 01000173 and the win 01000221.
 1 triggerlog 1
 2 detaillog 0
@@ -9,8 +9,8 @@
 470 planmove UTOPIA 20 83
 470 planmove BASIL 20 83
 470 planmove SCAV 20 83
-470 planmove STNK 20 83
-470 planmove DEVO 20 83
+470 planmove STNK 60 106
+470 planmove DEVO 60 106
 1100 kill CHRTNK
 1140 kill CHRTNK
 1180 kill CHRTNK
@@ -28,6 +28,7 @@
 1660 kill CHRTNK
 1700 kill CHRTNK
 1740 kill CHRTNK
+1750 planmove STNK 20 83
 1780 kill CHRTNK
 1820 kill CHRTNK
 1860 kill CHRTNK
@@ -50,6 +51,7 @@
 2540 kill CHRTNK
 2580 kill CHRTNK
 2620 kill CHRTNK
+2630 planmove DEVO 20 83
 2660 kill CHRTNK
 2700 kill CHRTNK
 2740 kill CHRTNK
