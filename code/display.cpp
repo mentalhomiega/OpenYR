@@ -360,6 +360,25 @@ void DisplayClass::Init_IO(void)
 }
 
 
+// Fits a depth or alpha buffer to TacticalRect, holding the kept part of its entries. A buffer is made for the largest view
+// the zoom allows, so that a later change of the zoom alone reuses it when it can hold the view.
+template <typename Buffer>
+static void Fit_View_Buffer(Buffer *& buffer, KeptMapPicture const * kept, bool zoom_only)
+{
+	bool const keep = kept != nullptr && kept->From.Is_Valid();
+	if (zoom_only && buffer != nullptr && buffer->Reframe(TacticalRect, keep ? kept->To - kept->From.Top_Left() : Point2D(0, 0), keep)) {
+		return;
+	}
+	std::unique_ptr<Buffer> const old(std::exchange(buffer, nullptr));
+	Point2D const capacity = Largest_Map_View();
+	buffer = new Buffer(TacticalRect, capacity.X, capacity.Y);
+	Count_Map_Buffer((std::size_t)buffer->Get_Buffer_Width() * buffer->Get_Buffer_Rows() * sizeof(unsigned short));
+	if (keep && old != nullptr) {
+		buffer->Copy_From(*old, kept->From, kept->To);
+	}
+}
+
+
 /***********************************************************************************************
  * DisplayClass::Set_View_Dimensions -- Sets the tactical display screen coordinates.          *
  *                                                                                             *
@@ -384,25 +403,6 @@ void DisplayClass::Init_IO(void)
  *   12/06/1994 JLB : Created.                                                                 *
  *   06/27/1995 JLB : Adjusts tactical map position if necessary.                              *
  *=============================================================================================*/
-// Fits a depth or alpha buffer to TacticalRect, holding the kept part of its entries. A buffer is made for the largest view
-// the zoom allows, so that a later change of the zoom alone reuses it when it can hold the view.
-template <typename Buffer>
-static void Fit_View_Buffer(Buffer *& buffer, KeptMapPicture const * kept, bool zoom_only)
-{
-	bool const keep = kept != nullptr && kept->From.Is_Valid();
-	if (zoom_only && buffer != nullptr && buffer->Reframe(TacticalRect, keep ? kept->To - kept->From.Top_Left() : Point2D(0, 0), keep)) {
-		return;
-	}
-	std::unique_ptr<Buffer> const old(std::exchange(buffer, nullptr));
-	Point2D const capacity = Largest_Map_View();
-	buffer = new Buffer(TacticalRect, capacity.X, capacity.Y);
-	Count_Map_Buffer((std::size_t)buffer->Get_Buffer_Width() * buffer->Get_Buffer_Rows() * sizeof(unsigned short));
-	if (keep && old != nullptr) {
-		buffer->Copy_From(*old, kept->From, kept->To);
-	}
-}
-
-
 void DisplayClass::Set_View_Dimensions(Rect const & dimensions)
 {
 	DebugString("Set_View_Dimensions(%d,%d,%d,%d)\n", dimensions.X, dimensions.Y, dimensions.Width, dimensions.Height);

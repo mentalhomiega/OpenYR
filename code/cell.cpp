@@ -5013,12 +5013,6 @@ void CellClass::Init_Light(int & intensity, int & ambient, int & brightness, int
 }
 
 
-/// <summary>
-/// Recomputes this cell's lighting from the current scenario conditions.
-/// This routine is called when the ambient light changes -- an ion storm rolling in, or a
-/// scripted lighting change -- so that the cell's brightness follows along without having
-/// to go looking for a new drawer.
-/// </summary>
 int CellClass::Tile_Brightness_At(int ambient) const
 {
 	int brightness = Ambient + (NORMAL_LIGHT * ambient) / 100 + Height * IonStormClass::Level_Light() - IonStormClass::Ground_Light();
@@ -5028,6 +5022,9 @@ int CellClass::Tile_Brightness_At(int ambient) const
 
 /// <summary>
 /// Recomputes this cell's lighting from the current scenario conditions.
+/// This routine is called when the ambient light changes -- an ion storm rolling in, or a
+/// scripted lighting change -- so that the cell's brightness follows along without having
+/// to go looking for a new drawer.
 /// </summary>
 void CellClass::Recalc_Light(void)
 {
@@ -6011,18 +6008,18 @@ bool CellClass::Should_Draw_As_Cloaked(HouseClass const * house) const
 }
 
 
-/// <summary>
-/// Fetches the coordinate of the center of this cell.
-/// The height component follows the lay of the land, so the coordinate sits on the terrain
-/// surface rather than at sea level.
-/// </summary>
-/// <returns>Returns with the coordinate of the cell's center point.</returns>
 int CellClass::Rad_Level(void) const
 {
 	return((int)std::min(RadLevel, (double)Rule->RadLevelMax));
 }
 
 
+/// <summary>
+/// Fetches the coordinate of the center of this cell.
+/// The height component follows the lay of the land, so the coordinate sits on the terrain
+/// surface rather than at sea level.
+/// </summary>
+/// <returns>Returns with the coordinate of the cell's center point.</returns>
 Coord CellClass::Center_Coord(void) const
 {
 	Point2D pt = Point2D((CellID.X * CELL_LEPTON_W) + CELL_LEPTON_W / 2, (CellID.Y * CELL_LEPTON_H) + CELL_LEPTON_H / 2);

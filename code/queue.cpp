@@ -400,28 +400,6 @@ static void Print_Framesync_Values(int curframe, unsigned int max_ahead,
 void Dump_Packet_Too_Late_Stuff(EventClass *event);
 
 
-/**************************************************************************  *
- * Queue_Mission -- Queue a mega mission event.                              *
- *                                                                           *
- * This routine is called when the player causes a change to a game unit.    *
- * The event that initiates the change is queued to as a result of a call    *
- * to this routine.                                                          *
- *                                                                           *
- * INPUT:                                                                    *
- *      whom      Whom this mission request applies to (a friendly unit).    *
- *    mission   The mission to assign to this object.                        *
- *    target   The target of this mission (if any).                          *
- *    dest      The movement destination for this mission (if any).          *
- *                                                                           *
- * OUTPUT:                                                                   *
- *      Was the mission request queued successfully?                         *
- *                                                                           *
- * WARNINGS:                                                                 *
- *      none.                                                                *
- *                                                                           *
- * HISTORY:                                                                  *
- *   09/21/1995 JLB : Created.                                               *
- *=========================================================================*/
 namespace {
 	/// <summary>
 	/// Queues a planned order for one of the local player's units that can take one. An object
@@ -448,6 +426,28 @@ namespace {
 }
 
 
+/**************************************************************************  *
+ * Queue_Mission -- Queue a mega mission event.                              *
+ *                                                                           *
+ * This routine is called when the player causes a change to a game unit.    *
+ * The event that initiates the change is queued to as a result of a call    *
+ * to this routine.                                                          *
+ *                                                                           *
+ * INPUT:                                                                    *
+ *      whom      Whom this mission request applies to (a friendly unit).    *
+ *    mission   The mission to assign to this object.                        *
+ *    target   The target of this mission (if any).                          *
+ *    dest      The movement destination for this mission (if any).          *
+ *                                                                           *
+ * OUTPUT:                                                                   *
+ *      Was the mission request queued successfully?                         *
+ *                                                                           *
+ * WARNINGS:                                                                 *
+ *      none.                                                                *
+ *                                                                           *
+ * HISTORY:                                                                  *
+ *   09/21/1995 JLB : Created.                                               *
+ *=========================================================================*/
 bool Queue_Mission(TargetClass whom, MissionType mission, TargetClass & target, TargetClass & destination)
 {
 	if (Planning_Recording_Orders()) {

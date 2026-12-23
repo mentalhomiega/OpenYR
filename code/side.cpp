@@ -110,11 +110,6 @@ SideClass::~SideClass(void)
 
 
 /// <summary>
-/// Converts a side name into a side index.
-/// This routine is used when the rules are parsed and a side must be resolved from the
-/// text name it was written under. The comparison ignores case.
-/// </summary>
-/// <summary>
 /// Fetches the place a side holds in the [Sides] list, counting from zero.
 /// </summary>
 /// <returns>The place, or -1 when the side is none or no list entry names it.</returns>
@@ -253,6 +248,11 @@ std::string SideClass::Eva_Voice_Name(void) const
 }
 
 
+/// <summary>
+/// Converts a side name into a side index.
+/// This routine is used when the rules are parsed and a side must be resolved from the
+/// text name it was written under. The comparison ignores case.
+/// </summary>
 /// <returns>Returns with the identifier of the matching side, or SIDE_NONE if there is no
 /// such side.</returns>
 SideType SideClass::From_Name(char const * name)
