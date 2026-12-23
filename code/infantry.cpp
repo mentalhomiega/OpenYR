@@ -4891,6 +4891,10 @@ void InfantryClass::Doing_AI(void)
 	}
 
 	if (Doing == DO_NOTHING || Fetch_Stage() >= Class->DoControls[Doing].Count) {
+		// A soldier that has just dug in soon looks for a target (0x520B57).
+		if (Doing == DO_DEPLOY) {
+			Shorten_Targeting_Delay();
+		}
 		if (!Class->IsDeployedCrushable) {
 			if (Doing == DO_DEPLOY) {
 				IsDugInSafe = true;

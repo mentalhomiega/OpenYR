@@ -144,7 +144,7 @@ Two more conditions stop a scan before it starts. Either is enough, and each app
 
 ### The targeting timer
 
-The Guard, Move and Harvest opportunity scans and the Guard area scan wait for the targeting timer. The timer starts at 45 frames when the object is created. Each of those scans that runs restarts it, and so does each Hunt scan: an area scan with [`GuardAreaTargetingDelay`](/keys/guardareatargetingdelay/) frames, and the others with [`NormalTargetingDelay`](/keys/normaltargetingdelay/) frames, each plus a random 0 to 2, whether or not the scan finds a target. When the object's target is removed or changes owner while more than 10 frames remain, the timer restarts with a random 4 to 8 frames, so the next area scan comes soon.
+The Guard, Move and Harvest opportunity scans and the Guard area scan wait for the targeting timer. The timer starts at 45 frames when the object is created. Each of those scans that runs restarts it, and so does each Hunt scan: an area scan with [`GuardAreaTargetingDelay`](/keys/guardareatargetingdelay/) frames, and the others with [`NormalTargetingDelay`](/keys/normaltargetingdelay/) frames, each plus a random 0 to 2, whether or not the scan finds a target. When the object's target is removed or changes owner while more than 10 frames remain, the timer restarts with a random 4 to 8 frames, so the next area scan comes soon. The same happens when a soldier has finished its [deploy](/keys/deployer/) animation.
 
 ### Scan radius
 

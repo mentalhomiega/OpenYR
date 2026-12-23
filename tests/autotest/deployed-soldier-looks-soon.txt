@@ -1,0 +1,17 @@
+; A soldier that has dug in looks for a target 4 to 8 frames after its Deploy sequence ends (InfantryClass, 0x520B57), not when the
+; ordinary wait of 27 to 29 frames is over. Four GIs deploy at frame 200 and an enemy tank appears near each while they dig in.
+; Expected: all four GIs have a muzzle line of their first deployed shot within about 10 frames of each other. Before the change
+; they were spread over up to 28 frames.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/deployed-soldier-looks-soon.txt -Uncapped -Seconds 90 -Filter "muzzle .* E1 |Exception"
+30 command CenterBase
+100 own E1 40 40
+105 own E1 40 52
+111 own E1 52 40
+118 own E1 52 52
+199 select E1
+200 command DeployObject
+212 spawn HTNK 43 40
+212 spawn HTNK 43 52
+212 spawn HTNK 55 40
+212 spawn HTNK 55 52
+300 quit
