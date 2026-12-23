@@ -6231,6 +6231,12 @@ class RecordingScenarioServiceClass : public UIScenarioServiceClass
 		{
 			Starred = file + (starred ? " on" : " off");
 		}
+
+		int Opened = 0;
+		virtual void Open_Folder(void) override
+		{
+			Opened++;
+		}
 };
 
 
@@ -6276,6 +6282,9 @@ void Test_Scenario_Screen(Rml::Context & context, CountingSystemInterfaceClass &
 	Drive(presenter, "random");
 	Check(!presenter.Result.has_value() && service.Generated == 1, "the generator button runs the generator over the dialog, which stays open");
 	Check(presenter.State.Selected == 3 && service.Row == 3, "and the dialog takes the map it made, with its picture");
+
+	Drive(presenter, "folder");
+	Check(!presenter.Result.has_value() && service.Opened == 1, "Open Maps Folder asks for the folder and the dialog stays open");
 
 	view->Release();
 	context.Update();

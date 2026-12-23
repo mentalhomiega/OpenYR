@@ -325,6 +325,8 @@ void UIScenarioPresenterClass::Execute(UIIntent const & intent)
 			Service.Preview(State.Selected, State.Preview);
 		}
 		Rebuild();
+	} else if (intent.Name == "folder") {
+		Service.Open_Folder();
 	} else if (intent.Name == "cancel") {
 		Choice = UI_SCENARIO_CANCEL;
 		Result = UI_RESULT_CANCELLED;

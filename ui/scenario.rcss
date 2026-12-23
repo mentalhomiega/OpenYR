@@ -176,16 +176,22 @@
 #ok
 {
 	width: 76dp;
-	margin-right: 126dp;
+	margin-right: 38dp;
 }
 
 #random
 {
 	width: 160dp;
-	margin-right: 117dp;
+	margin-right: 38dp;
+}
+
+#folder
+{
+	width: 140dp;
 }
 
 #cancel
 {
 	width: 76dp;
+	margin-left: auto;
 }
