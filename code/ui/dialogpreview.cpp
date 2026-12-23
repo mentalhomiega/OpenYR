@@ -45,6 +45,7 @@ class PreviewDesyncServiceClass : public UIDesyncServiceClass
 			};
 			state.Chat = {"Mentalhomiega: what happened?", "Guest Two: my game stopped at frame 4021"};
 			state.LoadEnabled = Host;
+			state.Report = true;
 			state.ContinueEnabled = Host;
 			state.QuitEnabled = true;
 			state.Counting = !Host;

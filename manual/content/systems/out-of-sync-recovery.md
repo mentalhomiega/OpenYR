@@ -20,7 +20,7 @@ related:
 
 Before a machine runs a frame's commands, it compares its own checksum with the checksums the other machines reported. Every machine therefore detects a divergence at the same frame. Games that [differ when the match starts](/using/out-of-sync-reports/#a-match-that-differs-from-the-start) take the same path. Each machine then writes its [out-of-sync report](/using/out-of-sync-reports/), halts the game, and opens the out-of-sync dialog.
 
-The [master](#the-master) gets a decision dialog with the buttons Load Game, Continue and Quit. When there is no saved game of this match that every player holds, the dialog says so and leaves Load Game out. Every other player gets a waiting dialog whose only button is Quit.
+The [master](#the-master) gets a decision dialog with the buttons Load Game, Continue and Quit. When there is no saved game of this match that every player holds, the dialog says so and leaves Load Game out. Every other player gets a waiting dialog whose only button is Quit. Both say that the players' games no longer match and that this is a fault in the game, not in the connection. Unless `ReportUpload=never` turns reports off, they also say that a report can be sent after the match.
 
 Both dialogs list the players. The host icon marks the master, and each player has one of these statuses:
 

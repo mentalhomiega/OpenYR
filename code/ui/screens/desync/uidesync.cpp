@@ -120,6 +120,7 @@ class UIDesyncViewClass : public UIRmlViewClass
 				&& model.Bind("chat", &state.Chat)
 				&& model.Bind("say", &state.Say)
 				&& model.Bind("saves", &state.Saves)
+				&& model.Bind("report", &state.Report)
 				&& model.Bind("loadenabled", &state.LoadEnabled)
 				&& model.Bind("continueenabled", &state.ContinueEnabled)
 				&& model.Bind("quitenabled", &state.QuitEnabled)
