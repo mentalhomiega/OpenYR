@@ -584,6 +584,43 @@ void Test_Screenshots_Folder(void)
 }
 
 
+// A replay from a stranger may name any file, so what it names is found in the game's folders or not at all.
+void Test_Names_Kept_In_Game_Folders(void)
+{
+	Reset();
+	Set_User_Directory((Root + "\\User\\Own").c_str());
+	Apply_Game_Directories();
+	Init_Search_Folders("INI,Maps");
+	Make_Directory(Root + "\\Maps");
+	Make_Directory(Root + "\\Maps\\Custom");
+	Write_File(Root + "\\Maps\\Custom\\LAKE.MAP", "lake");
+	Write_File(Root + "-outside.map", "secret");
+	std::string const outside = Root + "-outside.map";
+	std::string const climbing = Root + "\\Maps\\..\\..\\" + outside.substr(outside.find_last_of('\\') + 1);
+
+	for (std::string const & name : {std::string("LAKE.MAP"), std::string("Maps\\Custom\\LAKE.MAP"), Root + "\\Maps\\Custom\\LAKE.MAP",
+		Root + "\\User\\Own\\Replays\\a.rep"}) {
+		Check(CDFileClass::Is_In_Game_Folders(name.c_str()), ("in the game's folders: " + name.substr(0, 30)).c_str());
+	}
+	for (std::string const & name : {outside, climbing, std::string("\\\\127.0.0.1\\share\\a.map"), std::string("//127.0.0.1/share/a.map"),
+		std::string("..\\a.map"), std::string("NUL"), Root + "\\Maps\\NUL.map"}) {
+		Check(!CDFileClass::Is_In_Game_Folders(name.c_str()), ("not in the game's folders: " + name.substr(0, 30)).c_str());
+	}
+
+	Check(CDFileClass(outside.c_str()).Is_Available(), "a file elsewhere is found as long as the names are the game's own");
+	CDFileClass::Keep_In_Game_Folders(true);
+	Check(!CDFileClass(outside.c_str()).Is_Available() && !CDFileClass(climbing.c_str()).Is_Available(), "it is not found while names come from a stranger");
+	CDFileClass reopened;
+	reopened.Open(outside.c_str());
+	Check(!reopened.Is_Available(), "nor when it is opened by name");
+	reopened.Close();
+	Check(CDFileClass("Custom\\LAKE.MAP").Is_Available(), "a map in a searched folder still is");
+	Check(CDFileClass((Root + "\\Maps\\Custom\\LAKE.MAP").c_str()).Is_Available(), "and so is one named by its full path");
+	CDFileClass::Keep_In_Game_Folders(false);
+	RawFileClass(outside.c_str()).Delete();
+}
+
+
 bool Make_Root(void)
 {
 	char temp[MAX_PATH];
@@ -677,6 +714,7 @@ int main(void)
 	Test_Without_A_User_Directory_Nothing_Moves();
 	Test_Saved_Games_Folder();
 	Test_Screenshots_Folder();
+	Test_Names_Kept_In_Game_Folders();
 	Test_Probe_Scope_Answers_As_An_Open_Does();
 
 	Reset();

@@ -196,6 +196,13 @@ void Test_Paths()
 	Check(Base_Name("a/b\\c.txt") == "c.txt", "base name after mixed separators");
 	Check(Base_Name("c.txt") == "c.txt", "a bare name is its own base name");
 	Check(Base_Name("dir/").empty() && Base_Name("").empty(), "a trailing separator or empty path has no base name");
+	for (char const * name : {"map.map", "Maps\\Custom\\my map.map", "Maps/console.map", "a..b\\com10.map", "", ".\\INI\\a.ini"}) {
+		Check(Stays_In_Folder(name), (std::string("stays in its folder: ") + name).c_str());
+	}
+	for (char const * name : {"\\\\host\\share\\a.map", "//host/share/a.map", "\\\\?\\C:\\a.map", "\\\\.\\pipe\\a", "C:\\a.map", "C:a.map", "\\a.map",
+		"..\\a.map", "Maps/../../a.map", "a.map:stream", "CON", "nul.map", "Maps\\com1 .map", "lpt9", "CONIN$", "aux\\a.map"}) {
+		Check(!Stays_In_Folder(name), (std::string("leads out of its folder: ") + name).c_str());
+	}
 
 	Check(Directory_Prefix("a/b/c.txt") == "a/b/", "directory prefix keeps the last separator");
 	Check(Directory_Prefix("C:\\Game\\gamemd.exe") == "C:\\Game\\", "directory prefix with backslashes");

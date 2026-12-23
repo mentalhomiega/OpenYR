@@ -966,6 +966,12 @@ bool Spawner_Prepare(bool & gameloaded)
 			return(Spawner_Refuse("The replay does not hold a match."));
 		}
 
+		// Anybody can have written the replay.
+		SpawnConfig.Limit_To_Replay();
+		if (!CDFileClass::Is_In_Game_Folders(SpawnConfig.ScenarioName.c_str())) {
+			return(Spawner_Refuse("%s", Replay_Foreign_Map_Text(SpawnConfig.ScenarioName).c_str()));
+		}
+
 		// A replay has no score to keep, so the match ends on its own when it is decided.
 		SpawnConfig.SkipScoreScreen = true;
 
