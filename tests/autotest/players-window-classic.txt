@@ -1,0 +1,21 @@
+; The classic sidebar's Diplomacy button opens the Players window in a skirmish, where it did nothing before, and the classic
+; pause menu has the Players button in the place of the briefing.
+; Expected: "waitfor close: found" twice; the first text is "You".
+; Run: scripts/run_autotest.ps1 -Build agent131 -Script src-agent131/tests/autotest/players-window-classic.txt -MenuStyle Classic -Width 800 -Height 600 -AIPlayers 2 -AICountries "5,8" -Seconds 90 -Settings "[Options]<newline>InterfaceStyle=Classic" -Filter "AUTOTEST (text|shown|error)|AUTOTEST   hudclick|UISCRIPT|Exception"
+40 hudclick players
+ui waitfor close 20
+ui wait 800
+ui text .row:nth-child(1) .col-relation
+ui text .row:nth-child(2) .col-name
+ui shot players-classic
+ui click close
+80 command Options
+ui waitfor roster 20
+ui wait 500
+ui shot players-classic-pause
+ui click roster
+ui waitfor close 20
+ui click close
+ui wait 500
+ui click resume
+120 quit

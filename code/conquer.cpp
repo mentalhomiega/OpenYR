@@ -133,6 +133,7 @@
 #include "surface.h"
 #include "tactical.h"
 #include "theme.h"
+#include "ui/screens/players/uiplayers.h"
 #include "ui/uisettings.h"
 #include "unittype.h"
 #include "voc.h"
@@ -294,6 +295,11 @@ void Ingame_Menu_Dialog(void)
 
 				case SDLG_BRIEFING:
 					Show_Mission_Briefing(Scen);
+					SpecialDialog = SDLG_NONE;
+					break;
+
+				case SDLG_PLAYERS:
+					UI_Players_Dialog();
 					SpecialDialog = SDLG_NONE;
 					break;
 

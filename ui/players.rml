@@ -1,0 +1,34 @@
+<!--
+	*************************************************************************
+	                              O P E N  T S
+	*************************************************************************
+	SPDX-License-Identifier: GPL-3.0-or-later
+	Copyright 2026 OpenTS contributors
+
+	See LICENSE.md for applicable additional terms and warranty disclaimers.
+-->
+<rml>
+<head>
+	<title>Players</title>
+	<link type="text/template" href="dialog.rml"/>
+	<link type="text/rcss" href="players.rcss"/>
+</head>
+<body class="dlg dlg-players" template="dialog" data-model="players" data-class-alliances="alliances">
+	<p id="title">Players</p>
+	<div id="heads"><span class="col-color">Color</span><span class="col-name">Name</span><span class="col-country">Country</span><span class="col-relation"><span data-if="!watching">Relation</span><span data-if="watching">Team</span></span><span class="col-state">State</span><span class="col-action" data-if="alliances">Alliance</span></div>
+	<div id="table">
+		<div class="row" data-for="row : rows" data-class-self="row.self" data-class-out="row.out">
+			<span class="chip" data-attr-style="row.chip"></span>
+			<span class="col-color">{{row.color}}</span>
+			<span class="col-name">{{row.name}}</span>
+			<span class="col-country">{{row.country}}</span>
+			<span class="col-relation">{{row.relation}}</span>
+			<span class="col-state" data-attr-tip="row.statetip">{{row.state}}</span>
+			<span class="col-action" data-if="alliances"><button data-if="row.action != ''" data-attr-id="'alliance-' + row.house" data-class-disabled="row.disabled" data-attr-tip="row.actiontip" data-event-click="queue('alliance', row.house)">{{row.action}}</button></span>
+		</div>
+	</div>
+	<div id="buttons">
+		<button id="close" class="big primary" data-event-click="queue('close')">Close</button>
+	</div>
+</body>
+</rml>

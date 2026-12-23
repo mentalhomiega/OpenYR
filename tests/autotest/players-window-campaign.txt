@@ -1,0 +1,13 @@
+; A campaign mission keeps its entries: the modern panel leaves the place after the wrench empty, the pause menu restates the
+; briefing and offers no Players button, and nothing opens the Players window.
+; Expected: panelparts writes no players part; "shown briefing 1" and "shown roster 0".
+; Run: scripts/run_autotest.ps1 -Build agent131 -Script src-agent131/tests/autotest/players-window-campaign.txt -Campaign -Map ALL01UMD.MAP -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST (text|shown|error)|AUTOTEST   panelpart (repair|players|options)|UISCRIPT|Exception"
+40 panelparts
+60 command Options
+ui waitfor resume 60
+ui wait 500
+ui shown briefing
+ui shown roster
+ui shot players-campaign-pause
+ui click resume
+100 quit

@@ -938,7 +938,7 @@ class HouseClass : public AbstractClass
 		*/
 		Cell Random_Cell_In_Zone(ZoneType zone) const;
 		static void Computer_Paranoid(void);
-		bool Is_Allowed_To_Ally(HouseClass * house) const;
+		bool Is_Allowed_To_Ally(HouseClass const * house) const;
 		void Super_Weapon_Handler(void);
 		int * Factory_Counter(RTTIType rtti, bool naval = false);
 		int Factory_Count(RTTIType rtti, bool naval = false) const;

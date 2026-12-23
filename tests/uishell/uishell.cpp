@@ -26,6 +26,7 @@
 #include "ui/screens/display/uidisplay.h"
 #include "ui/screens/gamectrl/uigamectrl.h"
 #include "ui/screens/gameopt/uigameopt.h"
+#include "ui/screens/players/uiplayers.h"
 #include "ui/screens/keyboard/uikeyboard.h"
 #include "keybindings.h"
 #include "ui/uisettingshost.h"
@@ -6469,6 +6470,9 @@ void Test_Game_Options_Screen(Rml::Context & context, CountingSystemInterfaceCla
 			virtual void Save(void) override {}
 			virtual void Delete(void) override { Files = false; }
 			virtual bool Load(void) override { return(false); }
+			virtual void Show_Players(void) override { Shown++; }
+
+			int Shown = 0;
 	};
 	RecordingGameOptionsServiceClass service;
 
@@ -6527,10 +6531,10 @@ void Test_Game_Options_Screen(Rml::Context & context, CountingSystemInterfaceCla
 	Rml::ElementDocument * match_document = Rml(*match_view).Document();
 	float bottom = 0.0f;
 	bool apart = match_document != nullptr;
-	for (char const * id : {"controls", "load", "save", "report", "abort", "resume"}) {
+	for (char const * id : {"controls", "roster", "load", "save", "report", "abort", "resume"}) {
 		Rml::Element * button = match_document != nullptr ? match_document->GetElementById(id) : nullptr;
 		if (button != nullptr && !button->IsVisible()) {
-			continue;		// The classic style has no report button.
+			continue;		// The classic style has no report and no Players button.
 		}
 		apart = apart && button != nullptr && button->GetAbsoluteOffset(Rml::BoxArea::Border).y >= bottom;
 		if (button != nullptr) {
@@ -6539,7 +6543,153 @@ void Test_Game_Options_Screen(Rml::Context & context, CountingSystemInterfaceCla
 	}
 	Check(apart, "the match menu's buttons do not overlap");
 
+	Drive(match_presenter, "roster");
+	Check(match_service.Shown == 1 && !match_presenter.Result, "Players opens its window over the menu, which stays open");
+
 	match_view->Release();
+	context.Update();
+
+	// A skirmish has no briefing, so Players takes its place and the menu keeps its height.
+	UIGameOptionsState skirmish;
+	skirmish.BriefingEnabled = false;
+	UIGameOptionsPresenterClass skirmish_presenter(match_service, skirmish);
+	std::unique_ptr<UIViewClass> skirmish_view = UI_Game_Options_View(skirmish_presenter);
+	Check(Rml(*skirmish_view).Prepare(context), "the skirmish menu prepares against the test context");
+	skirmish_view->Show(true);
+	skirmish_view->Sync();
+	context.Update();
+	Rml::ElementDocument * skirmish_document = Rml(*skirmish_view).Document();
+	Check(skirmish_document->GetElementById("roster")->IsVisible() && !skirmish_document->GetElementById("briefing")->IsVisible(), "a skirmish offers Players in place of the briefing");
+	skirmish_view->Release();
+	context.Update();
+}
+
+
+// Seats as the engine would read them, and the alliance presses it was asked for.
+class TestPlayersServiceClass : public UIPlayersServiceClass
+{
+	public:
+		virtual void Read(UIPlayersState & state) override { state = Match; }
+		virtual void Toggle_Alliance(int house) override
+		{
+			Asked.push_back(house);
+			for (UIPlayerSeat & seat : Match.Seats) {
+				seat.Pending = seat.Pending || seat.House == house;
+			}
+		}
+
+		UIPlayersState Match;
+		std::vector<int> Asked;
+};
+
+
+UIPlayerSeat Test_Seat(int house, char const * name, UIPlayerRelation relation, UIPlayerState state = UIPlayerState::Playing)
+{
+	UIPlayerSeat seat;
+	seat.House = house;
+	seat.Name = name;
+	seat.Color = "Sky Blue";
+	seat.ChipStyle = "background-color: #14b1ff";
+	seat.Country = "Great Britain";
+	seat.Relation = relation;
+	seat.State = state;
+	return(seat);
+}
+
+
+void Test_Players_Rows(void)
+{
+	auto const row_of = [](UIPlayerRelation relation, bool can_change) {
+		UIPlayerSeat seat = Test_Seat(1, "Guest", relation);
+		seat.CanChange = can_change;
+		return(UI_Players_Row(seat, false));
+	};
+	Check(row_of(UIPlayerRelation::Enemy, true).Action == "Offer" && row_of(UIPlayerRelation::Offered, true).Action == "Withdraw"
+		&& row_of(UIPlayerRelation::Asking, true).Action == "Accept" && row_of(UIPlayerRelation::Ally, true).Action == "Break", "the alliance button says what a press does");
+	Check(row_of(UIPlayerRelation::Enemy, false).Action.empty() && row_of(UIPlayerRelation::Ally, false).Action.empty(), "an alliance that is not ours to change has no button");
+	Check(row_of(UIPlayerRelation::Offered, true).Relation == "Ally offered" && row_of(UIPlayerRelation::Asking, true).Relation == "Offers alliance", "a one-sided offer reads apart for each side");
+
+	UIPlayerSeat last = Test_Seat(1, "Guest", UIPlayerRelation::Enemy);
+	last.CanChange = true;
+	last.LastEnemy = true;
+	Check(UI_Players_Row(last, false).Disabled, "the last enemy cannot be offered an alliance");
+
+	UIPlayerSeat random = Test_Seat(2, "Hard AI", UIPlayerRelation::Enemy);
+	random.Country.clear();
+	Check(UI_Players_Row(random, false).Country == "Unknown", "a country nobody told us reads Unknown");
+
+	UIPlayerSeat left = Test_Seat(1, "Guest", UIPlayerRelation::Enemy, UIPlayerState::Left);
+	Check(UI_Players_Row(left, false).StateTip.empty() && UI_Players_Row(left, false).Out, "a player who left is out of the match");
+	left.Computer = true;
+	Check(UI_Players_Row(left, false).State == "Left" && !UI_Players_Row(left, false).StateTip.empty(), "a computer that took over is told in the tip");
+
+	UIPlayerSeat teamed = Test_Seat(1, "Guest", UIPlayerRelation::Enemy);
+	teamed.Team = 2;
+	Check(UI_Players_Row(teamed, true).Relation == "Team 2" && UI_Players_Row(Test_Seat(3, "Alone", UIPlayerRelation::Enemy), true).Relation == "-", "a watcher reads teams in place of relations");
+}
+
+
+void Test_Players_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
+{
+	Test_Players_Rows();
+
+	int const problems = system.Problems;
+	TestPlayersServiceClass service;
+	service.Match.Seats = { Test_Seat(0, "Host", UIPlayerRelation::Self), Test_Seat(1, "Guest", UIPlayerRelation::Enemy), Test_Seat(2, "Hard AI", UIPlayerRelation::Enemy) };
+	service.Match.Seats[1].CanChange = true;
+	service.Match.Alliances = true;
+
+	UIPlayersPresenterClass presenter(service);
+	std::unique_ptr<UIViewClass> view = UI_Players_View(presenter);
+	Check(Rml(*view).Prepare(context), "the Players window prepares");
+	view->Show(true);
+	view->Placed();
+	auto const step = [&]() {
+		presenter.Drain();
+		presenter.Refresh();
+		view->Sync();
+		context.Update();
+	};
+	step();
+	context.Render();
+	Rml::ElementDocument * const document = Rml(*view).Document();
+	Check(system.Problems == problems, "the Players window raises no RmlUi warning or error");
+	Check(Visible_Of_Class(document, "row").size() == 3 && Button_Labels(document) == "Close|Offer", "only a person has an alliance button");
+
+	Rml::Element * const offer = document->GetElementById("alliance-1");
+	Click(context, offer);
+	step();
+	Check(service.Asked == std::vector<int>{ 1 } && offer->IsClassSet("disabled"), "a press asks for the alliance once and locks the button");
+	Click(context, offer);
+	step();
+	Check(service.Asked.size() == 1, "a press while the change is on its way asks for nothing more");
+
+	service.Match.Seats[1].Relation = UIPlayerRelation::Ally;
+	service.Match.Seats[1].Pending = false;
+	step();
+	Check(document->GetElementById("alliance-1")->GetInnerRML() == "Break", "the open window follows the match");
+
+	Drive(presenter, "alliance", 2);
+	Check(service.Asked.size() == 1, "an intent for a computer asks for nothing");
+
+	context.ProcessKeyDown(Rml::Input::KI_ESCAPE, 0);
+	context.ProcessKeyUp(Rml::Input::KI_ESCAPE, 0);
+	context.Update();
+	presenter.Drain();
+	Check(presenter.Result.has_value(), "Escape closes the Players window");
+	view->Release();
+	context.Update();
+
+	// Sixteen players stand inside the window without a scroll bar.
+	service.Match.Seats.assign(16, Test_Seat(3, "Hard AI", UIPlayerRelation::Enemy));
+	UIPlayersPresenterClass full(service);
+	std::unique_ptr<UIViewClass> full_view = UI_Players_View(full);
+	Check(Rml(*full_view).Prepare(context), "a match of sixteen prepares");
+	full_view->Show(true);
+	context.Update();
+	Rml::Element * const table = Rml(*full_view).Document()->GetElementById("table");
+	Check(table->GetScrollHeight() <= table->GetClientHeight() + 1.0f, "sixteen rows fit");
+	full_view->Release();
 	context.Update();
 }
 
@@ -8606,6 +8756,7 @@ void Test_Documents(void)
 		Test_Game_Options_Screen(*context, system);
 		Test_Message_Box_Screen(*context, system);
 		Test_Report_Screen(*context, system);
+		Test_Players_Screen(*context, system);
 		Test_Sound_Screen(*context, system);
 		Test_Game_Controls_Screen(*context, system);
 		Test_Settings_Tab_Buttons();

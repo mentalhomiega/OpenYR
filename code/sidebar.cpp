@@ -179,6 +179,13 @@ static bool Shows_Power_Button(void)
 }
 
 
+// The modern panel shows the Players button in the place after the wrench, in a match with players to list. The power button takes that place where the rules allow it.
+static bool Shows_Players_Button(void)
+{
+	return(Modern_Interface() && Session.Type != GAME_NORMAL && !Shows_Power_Button());
+}
+
+
 // The modern panel's tabs lit on the current blink, one bit per tab.
 static unsigned TabFlashMask = 0;
 
@@ -744,7 +751,7 @@ void SidebarClass::Init_For_House(void)
 		Use_Hud_Icons();
 	} else {
 		// The interface style can change at the main menu, after an earlier game gave these buttons icons.
-		for (ShapeButtonClass * button : {&Repair, &Upgrade, &Power, &BeaconButton, &OptionsButton}) {
+		for (ShapeButtonClass * button : {&Repair, &Upgrade, &Power, &BeaconButton, &OptionsButton, &DiplomacyButton}) {
 			button->IsHudIcon = false;
 		}
 		for (int i = 0; i < COLUMNS; i++) {
@@ -794,7 +801,7 @@ void SidebarClass::Use_Hud_Icons(void)
 /// </summary>
 std::vector<SidebarClass::PanelIcon> SidebarClass::Panel_Icons(void)
 {
-	std::vector<PanelIcon> icons = {{&Repair, "RP"}, {&Upgrade, "SL"}, {&Power, "PW"}, {&BeaconButton, "BC"}, {&OptionsButton, "OP"}};
+	std::vector<PanelIcon> icons = {{&Repair, "RP"}, {&Upgrade, "SL"}, {&Power, "PW"}, {&BeaconButton, "BC"}, {&OptionsButton, "OP"}, {&DiplomacyButton, "PR"}};
 	for (int i = 0; i < COLUMNS; i++) {
 		icons.push_back({&StripClass::UpButton[i], "UP"});
 		icons.push_back({&StripClass::DownButton[i], "DN"});
@@ -805,7 +812,8 @@ std::vector<SidebarClass::PanelIcon> SidebarClass::Panel_Icons(void)
 
 
 /// <summary>
-/// The modern panel's mode buttons left to right: place beacon, sell, power down when the rules allow it, and repair.
+/// The modern panel's mode buttons left to right: place beacon, sell, power down when the rules allow it, repair, and
+/// in a match the Players button.
 /// </summary>
 std::vector<ShapeButtonClass *> SidebarClass::Panel_Mode_Buttons(void)
 {
@@ -814,6 +822,9 @@ std::vector<ShapeButtonClass *> SidebarClass::Panel_Mode_Buttons(void)
 		buttons.push_back(&Power);
 	}
 	buttons.push_back(&Repair);
+	if (Shows_Players_Button()) {
+		buttons.push_back(&DiplomacyButton);
+	}
 	return(buttons);
 }
 
@@ -1296,6 +1307,9 @@ void SidebarClass::Draw_It(bool complete)
 			if (Shows_Power_Button()) {
 				Power.Draw_Me(true);
 			}
+			if (Shows_Players_Button()) {
+				DiplomacyButton.Draw_Me(true);
+			}
 			BeaconButton.Draw_Me(true);
 			OptionsButton.Draw_Me(true);
 		}
@@ -1643,14 +1657,13 @@ void SidebarClass::AI(KeyNumType & input, Point2D const & xy)
 		}
 
 		// gamemd's 0xF2 opens the mission briefing in a campaign and in a Cooperative match against
-		// other machines (RadarClass::Update, 0x653850). Other games open diplomacy, which OpenTS does
-		// not have yet, so the button does nothing there.
+		// other machines, and diplomacy in other games (RadarClass::Update, 0x653850). The Players window
+		// stands for diplomacy, and it is all the modern panel's button opens.
 		if (input == (BUTTON_DIPLOMACY|KN_BUTTON)) {
 			DiplomacyButton.IsPressed = false;
 			input = KN_NONE;
-			if (Session.Type == GAME_NORMAL || MPMode_Is_Cooperative_Match()) {
-				SpecialDialog = SDLG_BRIEFING;
-			}
+			bool const briefing = Session.Type == GAME_NORMAL || (!Modern_Interface() && MPMode_Is_Cooperative_Match());
+			SpecialDialog = briefing ? SDLG_BRIEFING : SDLG_PLAYERS;
 		}
 	}
 
@@ -1799,6 +1812,10 @@ bool SidebarClass::Activate(int control)
 					Power.Zap();
 					Add_A_Button(Power);
 				}
+				if (Shows_Players_Button()) {
+					DiplomacyButton.Zap();
+					Add_A_Button(DiplomacyButton);
+				}
 				BeaconButton.Zap();
 				Add_A_Button(BeaconButton);
 			} else {
@@ -1823,9 +1840,8 @@ bool SidebarClass::Activate(int control)
 			if (Modern_Interface()) {
 				Remove_A_Button(Power);
 				Remove_A_Button(BeaconButton);
-			} else {
-				Remove_A_Button(DiplomacyButton);
 			}
+			Remove_A_Button(DiplomacyButton);
 			Remove_A_Button(Background);
 			Column[ActiveTab].Deactivate();
 			Remove_A_Button(RadarButton);
@@ -3859,8 +3875,8 @@ void SidebarClass::Add_Tool_Tips(void)
 		ToolTips->Replace(&tooltip);
 
 		if (Modern_Interface()) {
-			for (ShapeButtonClass const * button : {&Power, &BeaconButton, &OptionsButton}) {
-				if (button == &Power && !Shows_Power_Button()) {
+			for (ShapeButtonClass const * button : {&Power, &BeaconButton, &OptionsButton, &DiplomacyButton}) {
+				if ((button == &Power && !Shows_Power_Button()) || (button == &DiplomacyButton && !Shows_Players_Button())) {
 					continue;
 				}
 				tooltip.ID = button->ID;
@@ -4300,6 +4316,8 @@ const char * SidebarClass::Help_Text(int id)
 			case BUTTON_BEACON:
 				_text = Panel_Text("GUI:PlaceBeacon", "Place beacon");
 				return(_text.c_str());
+			case BUTTON_DIPLOMACY:
+				return("Players");
 			case BUTTON_OPTIONS:
 				_text = Panel_Text("GUI:Options", "Options");
 				return(_text.c_str());

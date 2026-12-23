@@ -543,6 +543,25 @@ bool Queue_Exit(void)
 }		/* end of Queue_Exit */
 
 
+bool Alliance_Can_Change(HouseClass const * house)
+{
+	if (Session.Type == GAME_NORMAL || Scen->Special.IsAllianceFixed || !Session.Options.AlliesAllowed || !Rule->AllyChangeAllowed) {
+		return(false);
+	}
+	return(house != NULL && house != PlayerPtr && house->IsHuman && !PlayerPtr->IsDefeated);
+}
+
+
+bool Queue_Alliance(HouseClass const * house)
+{
+	if (!Alliance_Can_Change(house)) {
+		return(false);
+	}
+	OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::ALLY, house->HeapID));
+	return(true);
+}
+
+
 /***************************************************************************
  * Queue_AI -- Process all queued events.                                  *
  *                                                                         *

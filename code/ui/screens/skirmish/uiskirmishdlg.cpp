@@ -410,6 +410,7 @@ static void Seat_Players(UISkirmishState const & state)
 		node->Player.House = Slot_Side(state, slot);
 		if (node->Player.House < -1) {
 			node->Player.House = Pick_Side(state, node->Player.House, -1, true);
+			node->Player.IsRandomHouse = true;
 		}
 		node->Player.Color = slot.Color;
 		node->Player.CustomColor = slot.Custom;

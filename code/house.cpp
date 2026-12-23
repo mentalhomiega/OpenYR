@@ -7446,7 +7446,7 @@ void HouseClass::All_To_Hunt(void)
  * HISTORY:                                                                                    *
  *   09/23/1996 JLB : Created.                                                                 *
  *=============================================================================================*/
-bool HouseClass::Is_Allowed_To_Ally(HouseClass * house) const
+bool HouseClass::Is_Allowed_To_Ally(HouseClass const * house) const
 {
 	if (house != NULL) {
 		/*
