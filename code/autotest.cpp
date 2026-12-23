@@ -405,6 +405,25 @@ int TargetSampleInterval = 0;
 int VisibleSampleInterval = 0;
 std::string VisibleObserver;
 
+// What the samplechanges step logs of one object, and what it last logged of each object by object number.
+struct ObjectSampleType {
+	std::string Type;
+	std::string House;
+	int X, Y, Z;
+	int Health;
+	int Mission;
+	int Facing, Turret;
+	float Experience;
+	int Stunned;
+	int Cloak;
+	int Curtained;
+
+	bool operator == (ObjectSampleType const &) const = default;
+};
+std::map<int, ObjectSampleType> ChangeSamples;
+// Whether the samplechanges step is on.
+bool IsSamplingChanges = false;
+
 // The types whose spawns the spawntrack step logs each frame while they return; empty when it is off.
 std::vector<std::string> SpawnTrackTypes;
 
@@ -1355,6 +1374,46 @@ static void Speed_Probe(StepType const & step)
 	SpeedProbeType = step.Argument;
 	SpeedProbeInterval = std::max(0, step.X);
 	Log_Speed_Probe();
+}
+
+
+/// <summary>
+/// Logs each object on the map that is new or differs from what was last logged of it, and one "gone" line for each logged
+/// object that has left the map or died. The Mental Omega comparison harness reads the same fields from gamemd, so the fields
+/// and their units must stay as they are.
+/// </summary>
+static void Log_Sample_Changes(void)
+{
+	std::map<int, ObjectSampleType> now;
+	For_Technos(
+		[](TechnoClass * techno) {return(!techno->IsInLimbo && techno->Strength > 0);},
+		[&](TechnoClass * techno) {
+			Coord const at = techno->Center_Coord();
+			ObjectSampleType const sample = {techno->TClass->Name(), techno->House->Class->Name(), at.X, at.Y, at.Z, (int)techno->Strength,
+				(int)techno->Get_Mission(), techno->PrimaryFacing.Current().As_Int() & 0xFFFF, techno->SecondaryFacing.Current().As_Int() & 0xFFFF,
+				(float)techno->Veterancy.Experience, techno->StunDuration, (int)techno->Cloak, (int)techno->IronCurtainTimer.Value()};
+			auto const last = ChangeSamples.find(techno->ID);
+			if (last == ChangeSamples.end() || !(last->second == sample)) {
+				DebugString("AUTOTEST change frame %d id %d type %s house %s x %d y %d z %d health %d mission %d facing %d turret %d experience %.4f emp %d cloak %d iron %d\n",
+					Frame, techno->ID, sample.Type.c_str(), sample.House.c_str(), sample.X, sample.Y, sample.Z, sample.Health, sample.Mission,
+					sample.Facing, sample.Turret, sample.Experience, sample.Stunned, sample.Cloak, sample.Curtained);
+			}
+			now.emplace(techno->ID, sample);
+		});
+	for (auto const & [id, sample] : ChangeSamples) {
+		if (!now.contains(id)) {
+			DebugString("AUTOTEST gone frame %d id %d type %s\n", Frame, id, sample.Type.c_str());
+		}
+	}
+	ChangeSamples = std::move(now);
+}
+
+
+// samplechanges <0|1>: on every frame, logs each object on the map whose sampled values changed (see Log_Sample_Changes); 0 stops.
+static void Samplechanges_Step(StepType const & step)
+{
+	IsSamplingChanges = step.Argument_Int() != 0;
+	ChangeSamples.clear();
 }
 
 
@@ -12073,6 +12132,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"swaim", Swaim_Step},
 		{"speed", Speed_Probe},
 		{"sample", Sample_Step},
+		{"samplechanges", Samplechanges_Step},
 		{"sampletrace", Sampletrace_Step},
 		{"sampletarget", Sampletarget_Step},
 		{"samplevisible", Samplevisible_Step},
@@ -13372,6 +13432,10 @@ void AutoTest_Frame(void)
 
 	if (SampleInterval > 0 && (Frame % SampleInterval) == 0) {
 		Log_Samples();
+	}
+
+	if (IsSamplingChanges) {
+		Log_Sample_Changes();
 	}
 
 	if (TraceSampleInterval > 0 && (Frame % TraceSampleInterval) == 0) {
