@@ -18,6 +18,10 @@
 	<div id="page">
 		<div id="list">
 			<p class="section">Volume</p>
+			<div class="setting slider-row" id="row-master" desc="The volume of all sound. The sliders below keep their balance under it."><span class="caption">Master Volume</span>
+				<input type="range" id="master" min="0" max="10" step="1" data-attr-value="master" data-attrif-disabled="!enabled" data-event-change="queue('master', ev.value)"/><span class="value" id="master-name">{{master}}</span>
+			</div>
+			<label class="check setting" id="switch-mute" desc="Silences all sound and keeps the volume levels."><span class="caption">Mute</span><input type="checkbox" id="mute" data-attrif-checked="mute" data-attrif-disabled="!enabled" data-event-click="queue('mute', mute ? 0 : 1)"/></label>
 			<div class="setting slider-row" id="row-score" desc="The volume of the background music."><span class="caption">Music Volume</span>
 				<input type="range" id="score" min="0" max="10" step="1" data-attr-value="score" data-attrif-disabled="!enabled" data-event-change="queue('score', ev.value)"/><span class="value">{{score}}</span>
 			</div>

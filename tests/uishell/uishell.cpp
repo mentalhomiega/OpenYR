@@ -871,6 +871,8 @@ class RecordingSoundServiceClass : public UISoundServiceClass
 		virtual void Set_Voice_Volume(float volume, bool feedback) override { Record("voice", volume, feedback); }
 		virtual void Set_Unit_Voice_Volume(float volume, bool feedback) override { Record("unit", volume, feedback); }
 		virtual void Set_Movie_Volume(float volume, bool feedback) override { Record("movie", volume, feedback); }
+		virtual void Set_Master_Volume(float volume, bool feedback) override { Record("master", volume, feedback); }
+		virtual void Set_Mute(bool on) override { Calls.push_back(on ? "mute on" : "mute off"); }
 		virtual void Set_Shuffle(bool on) override { Calls.push_back(on ? "shuffle on" : "shuffle off"); }
 		virtual void Set_Repeat(bool on) override { Calls.push_back(on ? "repeat on" : "repeat off"); }
 		virtual void Set_Custom_Music(int mode) override { Calls.push_back("custom music " + std::to_string(mode)); }
@@ -2096,8 +2098,33 @@ void Test_Sound_Presenter(void)
 	Drive(presenter, "duckeffects", 1);
 	service.Calls.clear();
 
+	Drive(presenter, "master", 6);
+	Check(presenter.State.Master == 6 && service.Joined() == "master 0.6 feedback", "the master slider previews the new volume at once");
+	service.Calls.clear();
+
+	Drive(presenter, "mute", 1);
+	Check(presenter.State.Muted && presenter.State.Master == 6 && service.Joined() == "mute on", "mute keeps the master level");
+	service.Calls.clear();
+
+	{
+		UISoundPresenterClass other(service, state);
+		Drive(other, "master", 3);
+		Drive(other, "mute", 1);
+		service.Calls.clear();
+		Drive(other, "cancel");
+		Check(service.Joined().starts_with("master 1.0;") && service.Joined().ends_with("mute off"), "Cancel puts the master volume and the mute switch back");
+		service.Calls.clear();
+
+		UISoundPresenterClass reset(service, state);
+		Drive(reset, "master", 3);
+		Drive(reset, "mute", 1);
+		Drive(reset, "reset");
+		Check(reset.State.Master == 10 && !reset.State.Muted, "Reset to defaults gives the full master volume and no mute");
+		service.Calls.clear();
+	}
+
 	Drive(presenter, "ok");
-	Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && service.Joined() == "score 0.4; sound 0.5; voice 1.0; unit 0.3; movie 0.0", "OK re-applies the levels without feedback and closes");
+	Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && service.Joined() == "master 0.6; score 0.4; sound 0.5; voice 1.0; unit 0.3; movie 0.0", "OK re-applies the levels without feedback and closes");
 }
 
 
@@ -3228,7 +3255,7 @@ void Test_Sound_Screen(Rml::Context & context, CountingSystemInterfaceClass & sy
 				sliders++;
 			}
 		}
-		Check(sliders == 5, "the sound screen has five sliders");
+		Check(sliders == 6, "the sound screen has six sliders");
 
 		Rml::ElementList selects;
 		document->GetElementsByTagName(selects, "select");
@@ -5799,7 +5826,7 @@ void Test_Classic_Options_Presenter(void)
 		Drive(presenter, "ok");
 		Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && presenter.Next == UIClassicOptionsPresenterClass::NEXT_NONE, "OK accepts and goes nowhere else");
 		Check(parts.Game.Joined().find("detail 0") != std::string::npos && parts.Game.Joined().find("tooltips off") != std::string::npos && parts.Game.Joined().find("scroll 3") != std::string::npos && parts.Game.Calls.back() == "save", "OK applies and saves the game settings");
-		Check(parts.Sound.Joined() == "score 0.7; sound 0.5; voice 0.6; unit 0.5; movie 0.9", "OK sets the volumes without feedback");
+		Check(parts.Sound.Joined() == "master 1.0; score 0.7; sound 0.5; voice 0.6; unit 0.5; movie 0.9", "OK sets the volumes without feedback");
 		Check(parts.Display.Calls.back() == "scale 20" && presenter.Display.Picked.has_value() && presenter.Display.Picked->Width == 1920, "OK applies the scale and picks the mode");
 	}
 

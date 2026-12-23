@@ -210,6 +210,8 @@ OptionsClass::OptionsClass(void) :
 	ScoreVolume(.5f),
 	UnitVoiceVolume(.7f),
 	MovieVolume(.7f),
+	MasterVolume(1.0f),
+	IsMuted(false),
 	BitmapSystemFont(false),
 	AutoScroll(true),
 	ScriptedCameraZoom(true),
@@ -481,6 +483,42 @@ void OptionsClass::Set_Movie_Volume(float volume, bool feedback)
 		Sound_Effect(Rule->GenericBeep, 1.0f, SOUND_PAN_CENTER, nullptr, AUDIO_GROUP_MOVIE);
 	}
 	DebugString("MovieVolume = %f\n", MovieVolume);
+}
+
+
+/// <summary>
+/// Sets the volume of all sound. It scales the other levels, which keep their meaning.
+/// </summary>
+/// <param name="volume">The new volume, zero to one.</param>
+/// <param name="feedback">Should a beep play at the new level?</param>
+void OptionsClass::Set_Master_Volume(float volume, bool feedback)
+{
+	MasterVolume = std::clamp(volume, 0.0f, 1.0f);
+	Apply_Master_Volume();
+	if (feedback) {
+		Sound_Effect(Rule->GenericBeep);
+	}
+}
+
+
+/// <summary>
+/// Silences all sound, or lets it be heard again at the levels it had.
+/// </summary>
+void OptionsClass::Set_Mute(bool on)
+{
+	IsMuted = on;
+	Apply_Master_Volume();
+}
+
+
+void OptionsClass::Apply_Master_Volume(void) const
+{
+	float const gain = IsMuted ? 0.0f : MasterVolume;
+	DebugString("MasterVolume = %f, Mute = %s, master gain %f\n", MasterVolume, IsMuted ? "yes" : "no", gain);
+	// An unattended run is silenced when the game starts and stays so.
+	if (!AutoTest_Active()) {
+		AudioEngine.Set_Master_Gain(gain);
+	}
 }
 
 
@@ -768,6 +806,8 @@ void OptionsClass::Load_Settings(void)
 	CursorScale = ConfigINI.Get_Int("Video", "CursorScale", CursorScale);
 	SystemCursor = ConfigINI.Get_Bool("Video", "SystemCursor", SystemCursor);
 
+	Set_Master_Volume(ConfigINI.Get_Float("Audio", "MasterVolume", MasterVolume), false);
+	Set_Mute(ConfigINI.Get_Bool("Audio", "Mute", IsMuted));
 	Set_Sound_Volume(ConfigINI.Get_Float("Audio", "SoundVolume", SoundVolume), false);
 	// A settings file from before these two sliders existed keeps the sound effects level for both.
 	Set_Unit_Voice_Volume(ConfigINI.Get_Float("Audio", "UnitVoiceVolume", SoundVolume), false);
@@ -957,6 +997,8 @@ void OptionsClass::Save_Settings (void)
 		ConfigINI.Put_String("Video", "InterfaceScale", "Auto");
 	}
 	ConfigINI.Put_Bool("Video", "SystemCursor", SystemCursor);
+	ConfigINI.Put_Float("Audio", "MasterVolume", MasterVolume);
+	ConfigINI.Put_Bool("Audio", "Mute", IsMuted);
 	ConfigINI.Put_Float("Audio", "SoundVolume", SoundVolume);
 	ConfigINI.Put_Float("Audio", "VoiceVolume", VoiceVolume);
 	ConfigINI.Put_Float("Audio", "ScoreVolume", ScoreVolume);
@@ -992,6 +1034,8 @@ void OptionsClass::Save_Settings (void)
  *=============================================================================================*/
 void OptionsClass::Set(void)
 {
+	Set_Master_Volume(MasterVolume, false);
+	Set_Mute(IsMuted);
 	Set_Sound_Volume(SoundVolume, false);
 	Set_Unit_Voice_Volume(UnitVoiceVolume, false);
 	Set_Movie_Volume(MovieVolume, false);

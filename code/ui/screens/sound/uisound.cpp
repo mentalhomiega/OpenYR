@@ -42,6 +42,7 @@ struct UISoundVolumeClass
 
 
 static UISoundVolumeClass const SOUND_VOLUMES[] = {
+	{ "master", &UISoundState::Master, &UISoundServiceClass::Set_Master_Volume },
 	{ "score", &UISoundState::Score, &UISoundServiceClass::Set_Score_Volume },
 	{ "sound", &UISoundState::Sound, &UISoundServiceClass::Set_Sound_Volume },
 	{ "voice", &UISoundState::Voice, &UISoundServiceClass::Set_Voice_Volume },
@@ -63,7 +64,11 @@ void UISoundPresenterClass::Execute(UIIntent const & intent)
 		}
 	}
 
-	if (intent.Name == "shuffle") {
+	if (intent.Name == "mute") {
+		State.Muted = (intent.Value != 0);
+		Service.Set_Mute(State.Muted);
+
+	} else if (intent.Name == "shuffle") {
 		State.Shuffle = (intent.Value != 0);
 		Service.Set_Shuffle(State.Shuffle);
 		if (State.Shuffle) {
@@ -117,7 +122,11 @@ void UISoundPresenterClass::Execute(UIIntent const & intent)
 
 	} else if (intent.Name == "reset") {
 		// The levels Options starts from: music 0.5, sound 0.7 and voice 1.0, with unit voices and
-		// movies at the sound level, shuffle and repeat off, and the speech duck on.
+		// movies at the sound level, shuffle and repeat off, and the speech duck on. The master volume is full.
+		Execute(UIIntent{ "master", Level_Of(1.0f), "" });
+		if (State.Muted) {
+			Execute(UIIntent{ "mute", 0, "" });
+		}
 		Execute(UIIntent{ "score", Level_Of(0.5f), "" });
 		Execute(UIIntent{ "sound", Level_Of(0.7f), "" });
 		Execute(UIIntent{ "voice", Level_Of(1.0f), "" });
@@ -139,6 +148,9 @@ void UISoundPresenterClass::Execute(UIIntent const & intent)
 		// Cancel puts back the levels and switches the screen opened with.
 		for (UISoundVolumeClass const & volume : SOUND_VOLUMES) {
 			(Service.*volume.Apply)(Volume_Of(Start.*volume.Level), false);
+		}
+		if (State.Muted != Start.Muted) {
+			Service.Set_Mute(Start.Muted);
 		}
 		if (State.Shuffle != Start.Shuffle) {
 			Service.Set_Shuffle(Start.Shuffle);
@@ -217,7 +229,7 @@ class UISoundViewClass : public UIRmlViewClass
 
 		virtual void Sync(void) override
 		{
-			Dirty({"score", "sound", "voice", "unit", "movie", "shuffle", "repeat", "custommusic", "tracks",
+			Dirty({"master", "mute", "score", "sound", "voice", "unit", "movie", "shuffle", "repeat", "custommusic", "tracks",
 				"selected", "duckeffects", "lobbyalerts"});
 		}
 
@@ -242,6 +254,8 @@ class UISoundViewClass : public UIRmlViewClass
 				&& model.RegisterArray<std::vector<UISoundChoice>>()
 				&& model.Bind("custommusics", &state.CustomMusics)
 				&& model.Bind("custommusic", &state.CustomMusic)
+				&& model.Bind("master", &state.Master)
+				&& model.Bind("mute", &state.Muted)
 				&& model.Bind("score", &state.Score)
 				&& model.Bind("sound", &state.Sound)
 				&& model.Bind("voice", &state.Voice)
