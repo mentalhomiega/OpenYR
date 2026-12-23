@@ -1,0 +1,11 @@
+; An airfield is destroyed while aircraft of a team stand on it without ammunition (BuildingClass::Receive_Docking).
+; In the Mental Omega mission Fatal Impact [SFATAL] four Foxtrots attack as a team and land again on two airfields. Every airfield is destroyed at frame 1900, as the missiles of the finale can do.
+; Expected: three Foxtrots go down with their airfields and the fourth, which stands beside them, lives; the game goes on to frame 2000. Before the fix the game crashed with a stack overflow at frame 1900.
+; Run: scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/mo-sfatal-airfield-destroyed.txt -Mods MentalOmega -Map SFATAL.MAP -Campaign -Seconds 100 -Filter "AUTOTEST   (kill|where FOX)|xception"
+5 runtrigger 01001879
+1899 padstate NAAIR
+1899 where FOX
+1900 kill NAAIR
+1930 where FOX
+2000 where FOX
+2001 quit
