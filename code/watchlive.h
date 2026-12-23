@@ -42,9 +42,9 @@ bool Watch_Live_Wanted(void);
 // Starts serving the match and returns what its recording has to call, or an empty function when that is not possible.
 ReplayFile::WriterClass::ListenerType Watch_Live_Open(void);
 
-// The recording ended, with the match in sync up to there or not. What spectators have not seen yet still goes out while the
-// game runs.
-void Watch_Live_Finish(bool in_sync);
+// The recording ended, with the match in sync up to there or not, and won or lost or neither. What spectators have not seen yet
+// still goes out while the game runs.
+void Watch_Live_Finish(bool in_sync, bool has_result);
 
 // Can somebody start to watch the match in play here? False once it has ended, though the rest of it may still go out.
 bool Watch_Live_Is_Serving(void);

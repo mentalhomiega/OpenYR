@@ -90,17 +90,18 @@ std::string Waiting_Text(void)
 
 
 /// <summary>
-/// Whether the match leaves a spectator nothing to give away: one side of people is left, and every other was beaten or
-/// gave up. A machine that was cut off, or went another way than the others, also ends up alone while they play on.
+/// Whether the match leaves a spectator nothing to give away: one side of people is left, or none after a defeat by the
+/// computer. A machine that was cut off, or went another way than the others, also ends up alone while they play on.
 /// </summary>
-bool Is_Decided(bool in_sync)
+bool Is_Decided(bool in_sync, bool has_result)
 {
 	for (int index = 0; index < Houses.Count(); index++) {
 		if (Houses[index] != NULL && Houses[index]->LostConnection) {
 			return(false);
 		}
 	}
-	return(in_sync && CountAliveTeams(NULL) == 1);
+	int const sides = CountAliveTeams(NULL);
+	return(in_sync && (sides == 1 || (sides == 0 && has_result)));
 }
 
 }
@@ -171,10 +172,10 @@ ReplayFile::WriterClass::ListenerType Watch_Live_Open(void)
 }
 
 
-void Watch_Live_Finish(bool in_sync)
+void Watch_Live_Finish(bool in_sync, bool has_result)
 {
 	if (std::exchange(IsServing, false)) {
-		bool const decided = Is_Decided(in_sync);
+		bool const decided = Is_Decided(in_sync, has_result);
 		DebugString("WATCH the recording ended, %s, spectators %d\n", decided ? "decided" : "not decided", Server.Watchers());
 		Server.Finish(decided);
 	}

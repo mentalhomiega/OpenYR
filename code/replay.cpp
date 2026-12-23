@@ -373,14 +373,14 @@ void Finish_Recording(void)
 	if (!HasFrame) {
 		std::error_code error;
 		Writer.Close();
-		Watch_Live_Finish(IsInSync);
+		Watch_Live_Finish(IsInSync, false);
 		std::filesystem::remove(std::filesystem::path(RecordingPath), error);
 		RecordingPath.clear();
 		return;
 	}
 
 	Writer.Finish(LastHash, MatchResult);
-	Watch_Live_Finish(IsInSync);
+	Watch_Live_Finish(IsInSync, MatchResult != ReplayFile::ResultType::UNKNOWN);
 	if (RecordingPath.empty()) {
 		return;
 	}
