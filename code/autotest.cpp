@@ -1912,6 +1912,29 @@ static void Trees_Step(StepType const &)
 }
 
 
+// Whether a construction yard fits on a numbered start: level ground that takes a building, holding no overlay, terrain
+// object or building. The starting units do not count. Writes the first cell in the way.
+static bool Report_Yard_Room(int number, Cell const & start)
+{
+	for (int y = -2; y <= 3; y++) {
+		for (int x = -2; x <= 3; x++) {
+			Cell const spot(start.X + x, start.Y + y);
+			CellClass const & cell = Map[spot];
+			TerrainClass const * terrain = cell.Cell_Terrain();
+			BuildingClass const * building = cell.Cell_Building();
+			bool const uneven = cell.Height != Map[start].Height || cell.Ramp != RAMP_NONE;
+			if (!Map.In_Local_Radar(spot) || uneven || cell.Overlay != OVERLAY_NONE || terrain != NULL || building != NULL || !::Ground[cell.Land_Type()].Build) {
+				DebugString("AUTOTEST   randommap start %d at %d,%d has no room: cell %d,%d uneven %d overlay %s object %s land %d\n", number, start.X, start.Y,
+					spot.X, spot.Y, (int)uneven, cell.Overlay == OVERLAY_NONE ? "none" : OverlayTypes[cell.Overlay]->Name(),
+					building != NULL ? building->Class->Name() : terrain != NULL ? terrain->Class->Name() : "none", (int)cell.Land_Type());
+				return(false);
+			}
+		}
+	}
+	return(true);
+}
+
+
 // randommap: writes the scenario lighting, the number of trees and other terrain objects, the number of
 // GALITE lamps, how many more trees the generator's woods could have planted, and the checksums of the RMGMD.INI
 // settings and of the rules that cover them, for checking what the map generator made.
@@ -1959,6 +1982,7 @@ static void Randommap_Step(StepType const &)
 	int ore_far = 0;
 	int ore_sum = 0;
 	int nearest_pair = 100000;
+	int yards = 0;
 	Cell first = CELL_NONE;
 	for (int number = 0; number < MAX_START_WAYPOINTS && Scen->Is_Valid_Waypoint(number); number++) {
 		Cell const start = Scen->Get_Waypoint_Cell(number);
@@ -1974,6 +1998,7 @@ static void Randommap_Step(StepType const &)
 			}
 		}
 		level += flat ? 1 : 0;
+		yards += Report_Yard_Room(number, start) ? 1 : 0;
 		reach += Map.Is_Same_Cell_Zone(first, start) ? 1 : 0;
 		int ore = 99;
 		for (int radius = 0; radius < 99 && ore == 99; radius++) {
@@ -1996,6 +2021,7 @@ static void Randommap_Step(StepType const &)
 	}
 	DebugString("AUTOTEST   randommap map %d,%d starts %d level %d reach %d ore max %d mean %d closest pair %d fingerprint %08X\n",
 		Map.PlayRect.Width, Map.PlayRect.Height, starts, level, reach, ore_far, starts > 0 ? ore_sum / starts : 0, nearest_pair, (unsigned)hash);
+	DebugString("AUTOTEST   randommap room for a construction yard at %d of %d starts\n", yards, starts);
 }
 
 

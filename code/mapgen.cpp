@@ -2972,6 +2972,15 @@ MapRegionClass * MapRegionClass::From_ID(int id)
 
 
 /// <summary>
+/// The square of ground a random map start is picked for: it must be open when the start is chosen.
+/// </summary>
+static Rect Start_Ground(Cell const & start)
+{
+	return(Rect(start.X - 5, start.Y - 5, 10, 10));
+}
+
+
+/// <summary>
 /// Picks the player start locations for a random map.
 /// This routine hunts for open buildable ground on the larger land masses, and only on the
 /// ones the players can actually reach one another across. The starts are then spread as far
@@ -3029,7 +3038,7 @@ bool Generate_Starting_Points(void)
 		}
 
 		if (c != Cell(0,0)) {
-			Rect rect(c.X - 5, c.Y - 5, 10, 10);
+			Rect rect = Start_Ground(c);
 			if (MapGeneratorClass::Can_Place_Paved_Road(rect, false, false) && Map.In_Area_Radar(bounds, c, true)
 					&& (!big || (Takes_Start_Building(c) && Map.Get_Cell_Zone(c, MZONE_NORMAL, false) == zone))) {
 				cells->Add(c);
@@ -7861,6 +7870,7 @@ void MapGeneratorClass::Generate_Vegetation(void)
 		overlay_count /= 2;
 	}
 
+	std::vector<Cell> litter;
 	int placed = 0;
 	for (int tries = 0; tries < overlay_count * 5 && placed < overlay_count; tries++) {
 		CellClass * cellptr = &Map[MapRegionClass::Pick_Random_Map_Cell()];
@@ -7874,7 +7884,20 @@ void MapGeneratorClass::Generate_Vegetation(void)
 			}
 			cellptr->OverlayData = 0;
 			cellptr->Recalc_Attributes();
+			litter.push_back(cellptr->Fetch_CellID());
 			placed++;
+		}
+	}
+
+	// gamemd litters the ground of the starts too, which can leave a construction yard no room there; keeping it clear is
+	// our choice. The rocks are taken out again here, so every pick and the rest of the map stay as they were.
+	for (int number = 0; number < SeedData.NumPlayers; number++) {
+		Rect const ground = Start_Ground(Scen->Get_Waypoint_Cell(number));
+		for (Cell const & cell : litter) {
+			if (ground.Is_Point_Within(Point2D(cell.X, cell.Y))) {
+				Map[cell].Overlay = OVERLAY_NONE;
+				Map[cell].Recalc_Attributes();
+			}
 		}
 	}
 }
