@@ -22,6 +22,7 @@
 #include "sightcells.h"
 #include "techno.h"
 #include "techtype.h"
+#include "watchview.h"
 
 #include <cstdint>
 #include <cstdlib>
@@ -192,7 +193,7 @@ void Close_Gap(BuildingClass const & gap)
 		}
 		cell.IsFogMapped &= ~closing;
 		cell.IsFogVisible &= ~closing;
-		if (closing[PlayerPtr]) {
+		if (closing[View_House()]) {
 			Map.Radar_Ground_Under(cell.CellID);
 		}
 	});
@@ -233,7 +234,7 @@ void Refresh_After_Gap_Change(void)
 }
 
 
-// The cells under a gap of the local player's side, one bit for each, made again when stale.
+// The cells under a gap of the viewed player's side, one bit for each, made again when stale.
 std::vector<std::uint32_t> FriendlyGapBits;
 bool AreFriendlyGapsStale = true;
 HouseClass const * FriendlyGapHouse = NULL;
@@ -241,14 +242,14 @@ HouseClass const * FriendlyGapHouse = NULL;
 
 void Refresh_Friendly_Gaps(void)
 {
-	if (!AreFriendlyGapsStale && FriendlyGapHouse == PlayerPtr) {
+	if (!AreFriendlyGapsStale && FriendlyGapHouse == View_House()) {
 		return;
 	}
 	AreFriendlyGapsStale = false;
-	FriendlyGapHouse = PlayerPtr;
+	FriendlyGapHouse = View_House();
 	FriendlyGapBits.clear();
 	For_Each_Working_Gap([](BuildingClass const & gap) {
-		if (!Is_Friendly_Gap(gap, PlayerPtr)) {
+		if (!Is_Friendly_Gap(gap, View_House())) {
 			return;
 		}
 		FriendlyGapBits.resize(MAP_CELL_TOTAL / 32);
@@ -383,7 +384,7 @@ void Restore_Gaps_For(HouseClass const * house)
 
 
 /// <summary>
-/// Is the ground at the coordinate under a working gap of the local player or an ally? The radar draws such ground at
+/// Is the ground at the coordinate under a working gap of the player whose view is shown, or of an ally? The radar draws such ground at
 /// half brightness (FUN_005864A0, from the radar pixel routine at 0x655BE0).
 /// </summary>
 bool Is_Under_Friendly_Gap(Coord const & coord)
