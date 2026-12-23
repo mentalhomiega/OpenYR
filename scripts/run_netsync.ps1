@@ -122,6 +122,8 @@ param(
     # estimate for the start look-ahead; 0 writes no key.
     [switch]$MeasuredMaxAhead,
     [ValidateRange(0, 5000)][int]$StartRoundTripMs = 0,
+    # Writes AutoSaveInterval into both launch files (Runner style): the match saves itself every so many frames.
+    [ValidateRange(0, 99999)][int]$AutoSaveInterval = 0,
     # A mod folder only side B loads (-MOD=), so the two copies run different mods. Side B then differs from side A
     # in its mod list and its rules, which the launch-file peer check refuses.
     [string]$ModB = '',
@@ -288,6 +290,7 @@ if ($MaxAhead -gt 0) { $timingLines += "MaxAhead=$MaxAhead`r`n" }
 if ($Protocol -ge 0) { $timingLines += "Protocol=$Protocol`r`n" }
 if ($MeasuredMaxAhead) { $timingLines += "MeasuredMaxAhead=yes`r`n" }
 if ($StartRoundTripMs -gt 0) { $timingLines += "StartRoundTrip=$StartRoundTripMs`r`n" }
+if ($AutoSaveInterval -gt 0) { $timingLines += "AutoSaveInterval=$AutoSaveInterval`r`n" }
 $cncnetFrameSendRate = if ($FrameSendRate -gt 0) { $FrameSendRate } else { 7 }
 $cncnetMaxAheadLine = if ($MaxAhead -gt 0) { "MaxAhead=$MaxAhead`r`n" } else { '' }
 $cncnetProtocol = if ($Protocol -ge 0) { $Protocol } else { 2 }

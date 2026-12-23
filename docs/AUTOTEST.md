@@ -1029,6 +1029,7 @@ The exit code is `0` when the copies agree on every common frame, `3` when they 
 | `-ColorRGBA`, `-ColorRGBB` | stock colours | Free player colours as `r,g,b` for side A and side B |
 | `-FrameSendRate`, `-MaxAhead`, `-Protocol` | `0`, `0`, `-1` | The host's network timing choice, written into both launch files. 0 (and -1 for the protocol) writes no key |
 | `-GameSpeed` | `1` | The game speed both launch files write, 0 (fastest, 60 FPS) to 6 (10 FPS) |
+| `-AutoSaveInterval` | `0` | Writes `AutoSaveInterval`, so the match saves itself every so many frames. Runner style only |
 | `-MeasuredMaxAhead`, `-StartRoundTripMs` | off, `0` | Write `MeasuredMaxAhead=yes`, and the lobby's round-trip estimate `StartRoundTrip`, as the built-in CnCNet lobby does. Runner style only |
 | `-Width`, `-Height` | `640`, `480` | The frame size both copies run at |
 | `-SpawnStyle` | `Runner` | `CnCNet` writes the launch files the way the CnCNet client does, as [CnCNet style and tunnels](#cncnet-style-and-tunnels) describes |
