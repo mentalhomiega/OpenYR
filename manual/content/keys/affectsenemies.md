@@ -7,7 +7,7 @@ when_omitted:
   value: "yes"
 ---
 
-An `AffectsEnemies=no` warhead [does no damage](/systems/warheads/#what-the-target-loses) to a vehicle, infantryman, aircraft or structure whose owner is not an ally of the attacker's house. An explosion with no credited attacker takes the house it is credited to instead; a hit with neither is not affected. Forced damage is affected too. The key does not change which targets a weapon chooses or accepts.
+An `AffectsEnemies=no` warhead [does no damage](/systems/warheads/#what-the-target-loses) to a vehicle, infantryman, aircraft or structure whose owner the attacker's house does not count as an ally. An explosion with no credited attacker takes the house it is credited to instead; a hit with neither is not affected. Forced damage is affected too. The key does not change which targets a weapon chooses or accepts.
 
 ```ini title="rulesmd.ini"
 [MyHealWH] ; example Warhead

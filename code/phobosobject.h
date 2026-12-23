@@ -18,7 +18,7 @@ class TechnoClass;
 class WarheadTypeClass;
 
 // Whether the warhead does anything to the object's owner, judged by its AffectsAllies, AffectsOwner and
-// AffectsEnemies. A null attacker passes.
+// AffectsEnemies, with the alliances of the attacker (Phobos). A null attacker passes.
 bool Warhead_Affects_House(WarheadTypeClass const * warhead, TechnoClass const * owner, HouseClass const * attacker);
 
 // Plays one entry of an animation list, picked with the sync generator, at the object's centre.

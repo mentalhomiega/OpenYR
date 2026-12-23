@@ -30,7 +30,7 @@ bool Warhead_Affects_House(WarheadTypeClass const * warhead, TechnoClass const *
 	if (attacker == NULL) {
 		return(true);
 	}
-	bool const allied = owner->House->Is_Ally(attacker);
+	bool const allied = attacker->Is_Ally(owner->House);
 	if (WarheadRules::Warhead_Spares_House(owner->House == attacker, allied, warhead->IsAffectsOwner, warhead->IsAffectsAllies)) {
 		return(false);
 	}
