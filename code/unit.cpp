@@ -1406,7 +1406,9 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 			**	An idle transport that stands where the passenger cannot walk to, or on water, drives to the
 			**	passenger instead and answers with the docking message (UnitClass radio handler, 0x7377D8 to 0x73797B).
 			**	AmphibiousEnter lets a passenger board a transport on water. The passenger's own zone is compared
-			**	with the transport's cell, as gamemd does with the movement zone of the passenger's type.
+			**	with the transport's, as gamemd does with the movement zone of the passenger's type. Both are read at
+			**	the last cell each one arrived on (+0x55C), since a soldier on a diagonal step crosses the corner of
+			**	a cell that may be blocked.
 			**	gamemd also sends the transport off while the passenger only crosses a bridge or a cell that no zone
 			**	of its type covers, such as a fence it can step over, and the two pass each other. Ours waits then,
 			**	but still comes to a passenger that has stopped on such a cell, as one on a shore has.
@@ -1416,12 +1418,12 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 				bool const amphibious = PhobosRules::Set_Or(Class->AmphibiousEnter, Rule->IsAmphibiousEnter);
 				bool reachable = false;
 				if (from->Is_Foot()) {
-					TechnoTypeClass const * passenger_type = from->TClass;
-					Cell const transport_cell = Get_Cell();
+					FootClass const * passenger = static_cast<FootClass const *>(from);
+					MZoneType const mzone = passenger->TClass->MZone;
 					int const no_zone = 1;	// What MapClass::Zone_Reset gives a cell the movement zone cannot pass.
-					int const passenger_zone = Map.Get_Cell_Zone(from->Get_Cell(), passenger_type->MZone, static_cast<FootClass *>(from)->IsOnBridge);
-					bool const crossing = passenger_zone == no_zone && static_cast<FootClass *>(from)->Locomotion->Is_Moving();
-					reachable = crossing || passenger_zone == Map.Get_Cell_Zone(transport_cell, passenger_type->MZone, false);
+					int const passenger_zone = Map.Get_Cell_Zone(passenger->LastAdjacencyCell, mzone, passenger->IsOnBridge);
+					bool const crossing = passenger_zone == no_zone && passenger->Locomotion->Is_Moving();
+					reachable = crossing || passenger_zone == Map.Get_Cell_Zone(LastAdjacencyCell, mzone, false);
 				}
 				if (!reachable || (!amphibious && Map[Get_Cell()].Land_Type() == LAND_WATER)) {
 					Assign_Destination(const_cast<RadioClass *>(from), true);

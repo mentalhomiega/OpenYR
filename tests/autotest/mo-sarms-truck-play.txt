@@ -1,0 +1,25 @@
+; Mental Omega Soviet Special Op: Brothers in Arms [SARMS]: both colonels board the truck by one order each and ride to the second area.
+; On the way they cut the corner of a cell with sandbags near 75,172. The truck must not take that for a place it has to drive to, as it stands still until both are aboard.
+; Forced: both colonels are under a force shield, and the reactor and the Latin guards on the way are destroyed as an army would. The gate at 57,143 is opened by Reznov's own charge.
+; Expected: 01000295 1-Truck Go-1.1 Load1, 01000297 1-Truck Go-1.2 Load2, 01000247 1-Truck Go-1 Load and 01000264 1-Truck Intro4. Before the fix the truck left near frame 2350 and the first wait timed out.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-sarms-truck-play.txt -Mods MentalOmega -Map SARMS.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "sprung 01000(295|297|247|264) |AUTOTEST wait|AUTOTEST game over|Game end|Exception|AUTOTEST quit"
+1 detaillog 0
+1000 waittrigger 01000128 2000
+1002 forceshield KRUKOV 60000
+1002 forceshield REZNOV 60000
+1100 killtag 01000246
+1101 killhouse Latin_House 2
+1110 waittrigger 01000201 900
+1120 waittrigger 01000303 900
+1201 enter KRUKOV 90 210
+1202 enter REZNOV 90 210 ally
+1210 killhouse Latin_House 2
+1220 waitgone NAGATE_B 57 143 1 3000
+1230 killhouse Latin_House 2
+1240 enter KRUKOV 90 210
+1241 enter REZNOV 90 210 ally
+1300 waittrigger 01000295 2000
+1310 waittrigger 01000297 600
+1320 waittrigger 01000247 300
+1330 waittrigger 01000264 3000
+1340 quit
