@@ -194,6 +194,7 @@ void UIDisplayPresenterClass::Reset_Page(void)
 
 	} else if (State.Page == UI_TAB_GRAPHICS) {
 		// A frame rate of -1 is match the display, and highlights 1 is Enhanced.
+		State.DetailLevel = Index_Of(State.DetailLevels, 2, State.DetailLevel);
 		State.Filter = Index_Of(State.Filters, VIDEO_SCALE_PIXELART, State.Filter);
 		State.IntegerScaling = false;
 		UI_Setting_Rows_Reset(State.SettingRows);
@@ -323,6 +324,9 @@ void UIDisplayPresenterClass::Apply_Settings(void)
 	}
 	if (UI_Setting_Rows_Changed(State.AccessibilityRows)) {
 		Service.Set_Declared_Settings(State.AccessibilityRows);
+	}
+	if (Choice_Changed(State.DetailLevels, State.DetailLevel, Start.DetailLevel)) {
+		Service.Set_Detail_Level(State.DetailLevels[State.DetailLevel].Value);
 	}
 	if (Choice_Changed(State.Filters, State.Filter, Start.Filter)) {
 		Service.Set_Filter(State.Filters[State.Filter].Value);
@@ -461,6 +465,9 @@ void UIDisplayPresenterClass::Execute_Intent(UIIntent const & intent)
 	} else if (intent.Name == "scale") {
 		State.Scale = Index_In_Range(intent.Value, State.Scales.size()) ? intent.Value : Start.Scale;
 		Refresh_Rows();
+
+	} else if (intent.Name == "detail") {
+		State.DetailLevel = Pick_Choice(State.DetailLevels, intent.Value, Start.DetailLevel);
 
 	} else if (intent.Name == "filter") {
 		State.Filter = Pick_Choice(State.Filters, intent.Value, Start.Filter);
@@ -743,6 +750,8 @@ class UIDisplayViewClass : public UIRmlViewClass
 				&& model.Bind("vsync", &state.VSync)
 				&& model.Bind("integerscaling", &state.IntegerScaling)
 				&& UI_Rml_Setting_Rows_Bind(model, "settingrows", Declared ? state.AccessibilityRows : state.SettingRows)
+				&& model.Bind("detaillevels", &state.DetailLevels)
+				&& model.Bind("detaillevel", &state.DetailLevel)
 				&& model.Bind("filters", &state.Filters)
 				&& model.Bind("filter", &state.Filter)
 				&& model.Bind("framerates", &state.FrameRates)

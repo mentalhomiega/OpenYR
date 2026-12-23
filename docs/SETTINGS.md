@@ -31,7 +31,7 @@ The settings marked Debug are for testing. Their tab shows only while Debug mode
 | Performance overlay | Graphics | `[Video] PerfOverlay` (`Off`, `Basic` or `Detailed`) | `Off` |
 | Blocked cell markers | Accessibility | `[Options] BlockedPlacementCross` | on |
 | Original game font | Graphics | `[Options] OriginalGameFont` | on |
-| Glyph fallback | Graphics | `[Options] GlyphFallback` | on |
+| Backup font | Graphics | `[Options] GlyphFallback` | on |
 | Colour-blind mode and strength | Accessibility | `[Video] ColorBlindMode`, `ColorBlindStrength` | off |
 | Master volume | Audio | `[Audio] MasterVolume` (0 to 1) | 1 |
 | Mute | Audio | `[Audio] Mute` | off |
