@@ -38,6 +38,26 @@ void AutosaveClass::Tick(int frame, double frames_per_second)
 }
 
 
+// A minute at the slowest game speed, and four and a half hours at the fastest.
+static constexpr int MATCH_INTERVAL_MIN = 600;
+static constexpr int MATCH_INTERVAL_MAX = 1000000;
+
+
+int AutosaveClass::Match_Interval(int minutes, unsigned int frames_per_second)
+{
+	if (minutes <= 0) {
+		return(0);
+	}
+	return((int)std::clamp<long long>((long long)minutes * 60 * frames_per_second, MATCH_INTERVAL_MIN, MATCH_INTERVAL_MAX));
+}
+
+
+bool AutosaveClass::Match_Interval_Is_Valid(int frames)
+{
+	return(frames == 0 || (frames >= MATCH_INTERVAL_MIN && frames <= MATCH_INTERVAL_MAX));
+}
+
+
 int AutosaveClass::Minutes_From_Frames(int frames)
 {
 	if (frames <= 0) {
@@ -75,6 +95,12 @@ bool AutosaveClass::Is_Due(int frame) const
 	if (IntervalSeconds > 0) {
 		return(!IsArmed && PlaySeconds >= IntervalSeconds);
 	}
+	return(Is_Due_On_Frame(frame));
+}
+
+
+bool AutosaveClass::Is_Due_On_Frame(int frame) const
+{
 	return(!IsArmed && NextFrame >= 0 && frame >= NextFrame);
 }
 

@@ -10,8 +10,10 @@
 #pragma once
 
 #include "autosave.h"
+#include "matchsaves.h"
 #include "mpload.h"
 
+#include <future>
 #include <string>
 
 /*
@@ -42,7 +44,7 @@ class SaveManagerClass
 		// Gives the quick and timed saves of total conversions their own names and picks the timed saves' first slots. Call it
 		// once when the game starts, unless a launch file gives the slots.
 		void Prepare_Save_Files(void);
-		bool Request_Multiplayer_Save(char const * descr, bool quiet, NoticeType notice);
+		bool Request_Multiplayer_Save(bool timed, NoticeType notice);
 		void Post_Save_Notice(int text);
 		void Note_Different_Mods(char const * saved, char const * active);
 
@@ -51,10 +53,26 @@ class SaveManagerClass
 		bool Is_Multiplayer_Saving_Allowed(void) const;
 		void Multiplayer_Saves_Begin_Match(bool resumed);
 
+		// The timed saves of the next match against other machines: the frames between two, which every machine must be given
+		// alike, and how many are kept, or zero to keep every one.
+		void Set_Match_Autosave(int frames, int keep);
+
+		// What the lockstep found out about the match's saves. Queue_AI_Multiplayer calls these.
+		void Note_Frame_Checksum(int frame, unsigned int checksum) {MatchSaves.Note_Checksum(frame, checksum);}
+		void Note_Agreed_Frame(int frame) {MatchSaves.Agree(frame);}
+		void Note_Out_Of_Sync(bool start_differs);
+
+		// The saves of the match this machine can load with the others, newest first.
+		std::vector<MatchSaveType> Loadable_Match_Saves(void) const {return(MatchSaves.Loadable());}
+		bool Is_Match_Save_Offered(int slot) const;
+
+		// Waits until the file of the match's last save is on disk.
+		void Finish_Match_Save(void);
+
 		bool Multiplayer_Load_Is_Allowed(void) const;
 		bool Multiplayer_Load_Prompt(void);
 		bool Multiplayer_Load_Request(int slot);
-		void Multiplayer_Load_Receive(int slot);
+		void Multiplayer_Load_Receive(int slot, MatchSaveIDType const & id);
 		bool Multiplayer_Load_Is_Pending(void) const;
 		bool Multiplayer_Load_Is_In_Progress(void) const;
 		void Multiplayer_Load_Unseat(int index);
@@ -71,17 +89,26 @@ class SaveManagerClass
 		void Post_Pending_Notice(void);
 		void Process_Pending_Load_Game(void);
 		bool Perform_Multiplayer_Load(char const * file_name);
-		int Next_Multiplayer_Save_Slot(void);
 		void Write_Spawn_Copy(void);
+		void Drop_Unagreed_Match_Saves(void);
+		void Drop_Match_Save(int slot);
 
 		bool MultiplayerSavingAllowed = true;
 		bool MultiplayerSavePending = false;
-		bool MultiplayerSaveQuiet = false;
+		bool MultiplayerSaveTimed = false;
 		bool MultiplayerLoadInProgress = false;
+		bool MultiplayerLoadMissing = false;
 		bool SpawnCopyPending = false;
-		std::string PendingSaveFileName;
-		std::string PendingSaveDescription;
 		NoticeType PendingSaveNotice = NoticeType::None;
+
+		MatchSavesClass MatchSaves;
+		int MatchSavesKept = 0;
+		int LoadedMatchSave = -1;
+
+		// The write of the match's last save. Collecting the state holds the match up on every machine; the disk need not.
+		std::future<bool> MatchSaveWrite;
+		int MatchSaveSlot = -1;
+		NoticeType MatchSaveNotice = NoticeType::None;
 		bool QuickSaveRequested = false;
 
 		// The outcome the frame boundary still owes the message list.

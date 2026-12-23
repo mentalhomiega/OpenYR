@@ -79,6 +79,26 @@ int main(void)
 	}
 
 	/*
+	 * A save is known to be held by a house only once that house said so, and opening the dialog again forgets it.
+	 */
+	{
+		DesyncClass desync;
+		desync.Begin(0);
+		MatchSaveIDType const save = {1000, 0xAB};
+		Check(!desync.Holds_Save(1, save).has_value(), "nothing is known of a house's saves at first");
+		desync.Heard_Saves(1, {save});
+		Check(desync.Holds_Save(1, save) == true, "a house holds a save it named");
+		Check(desync.Holds_Save(1, {1000, 0xAC}) == false, "a save with another checksum is another save");
+		Check(!desync.Holds_Save(2, save).has_value(), "one house's saves say nothing about another's");
+		desync.Heard_Saves(1, {});
+		Check(desync.Holds_Save(1, save) == false, "a house that names no save holds none");
+		desync.Begin(0);
+		Check(!desync.Holds_Save(1, save).has_value(), "opening the dialog forgets the saves");
+		desync.Heard_Saves(-1, {save});
+		Check(!desync.Holds_Save(-1, save).has_value(), "a house out of range is ignored");
+	}
+
+	/*
 	 * Only a slot the numbered saves can hold may be requested.
 	 */
 	{

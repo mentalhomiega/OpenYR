@@ -231,9 +231,19 @@ namespace NetGlobal
 			case NET_PREVIEW_ACK:
 			case NET_REQ_PREVIEW:
 			case NET_HOST_ANNOUNCE:
-			case NET_DESYNC_HEARTBEAT:
 			case NET_DESYNC_CONTINUE:
 				return(HEADER_SIZE);
+
+			case NET_DESYNC_HEARTBEAT:
+			{
+				// One that names no saves is the short packet of Beta 37.1 and older.
+				std::size_t const full_length = HEADER_SIZE + sizeof(GlobalPacketType::Heartbeat);
+				unsigned int count = 0;
+				if (available >= full_length) {
+					std::memcpy(&count, static_cast<char const *>(packet) + HEADER_SIZE, sizeof(count));
+				}
+				return(count != 0 ? full_length : HEADER_SIZE);
+			}
 
 			case NET_ANSWER_GAME:
 				return(HEADER_SIZE + sizeof(GlobalPacketType::GameInfo));
@@ -255,15 +265,16 @@ namespace NetGlobal
 			case NET_GO:
 			case NET_LOADGAME:
 			{
-				// The host's network choices follow the look-ahead only when it chose any, so a start with
-				// none is the short packet every build has sent.
+				// The host's network choices and save interval follow the look-ahead only when it has any, so a start
+				// with none is the short packet every build has sent.
 				std::size_t const short_length = HEADER_SIZE + sizeof(int);
 				std::size_t const full_length = HEADER_SIZE + sizeof(GlobalPacketType::ResponseTime);
-				unsigned int chosen = 0;
-				if (available >= full_length) {
-					std::memcpy(&chosen, static_cast<char const *>(packet) + short_length, sizeof(chosen));
+				decltype(GlobalPacketType::ResponseTime) start = {};
+				std::memcpy(&start, static_cast<char const *>(packet) + HEADER_SIZE, std::clamp(available, HEADER_SIZE, full_length) - HEADER_SIZE);
+				if (start.AutosaveFrames != 0) {
+					return(full_length);
 				}
-				return(chosen != 0 ? full_length : short_length);
+				return(start.Options != 0 ? short_length + sizeof(start.Options) : short_length);
 			}
 
 			case NET_PROGRESS_REPORT:

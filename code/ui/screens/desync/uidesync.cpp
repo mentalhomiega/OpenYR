@@ -82,6 +82,7 @@ class UIDesyncViewClass : public UIRmlViewClass
 			Model.DirtyVariable("players");
 			Model.DirtyVariable("chat");
 			Model.DirtyVariable("say");
+			Model.DirtyVariable("saves");
 			Model.DirtyVariable("loadenabled");
 			Model.DirtyVariable("continueenabled");
 			Model.DirtyVariable("quitenabled");

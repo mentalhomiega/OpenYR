@@ -2,6 +2,7 @@ opents_add_test(CnCNetTest
     NAME cncnet
     SOURCES cncnettest.cpp
     ENGINE
+        autosave.cpp
         buildidentity.cpp
         cncnet/ircmessage.cpp
         cncnet/ircclient.cpp

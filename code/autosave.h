@@ -45,6 +45,11 @@ class AutosaveClass
 		// The minutes the settings offer: 5, 10, 15 and 30, with zero for off.
 		static constexpr int MINUTE_CHOICES[] = {5, 10, 15, 30};
 
+		// The frames a match against other machines waits between timed saves, from its host's minutes and frame rate, and
+		// whether a number of frames another machine sent is one; zero is none.
+		static int Match_Interval(int minutes, unsigned int frames_per_second);
+		static bool Match_Interval_Is_Valid(int frames);
+
 		// The choice an interval of frames, as an older settings file wrote it, is nearest to at the game's normal 15 frames a second.
 		static int Minutes_From_Frames(int frames);
 
@@ -56,6 +61,8 @@ class AutosaveClass
 		// Any completed save schedules from the frame it was written on, and drops an armed request.
 		void Schedule(int frame);
 		bool Is_Due(int frame) const;
+		// Whether the interval of frames alone has run out, whatever the player's minutes say.
+		bool Is_Due_On_Frame(int frame) const;
 		void Arm(void);
 		bool Take_Armed(void);
 

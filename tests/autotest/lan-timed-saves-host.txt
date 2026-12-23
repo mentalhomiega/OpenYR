@@ -1,0 +1,35 @@
+; The host half of a LAN match that saves itself (lan-timed-saves-guest.txt). The host's settings say one minute and the guest's say thirty.
+; At frame 7600 the guest gives a wrong check value, so the players fall out of sync, and the host loads the newest save from the window.
+; Expected in both logs: "[Lobby] The match saves itself every <n> frames" with the same number, "Saving the match on frame" with the same
+; frames, "The save held the match up", a description that ends in "- Hosty, Guesty]", one "has gone out of sync", the load of the last save
+; before frame 7600, and "played on after the load" with no second "has gone out of sync".
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent130 -Script src-agent130/tests/autotest/lan-timed-saves-host.txt -Menus -Uncapped -MenuStyle Modern -Width 1280 -Height 720 -Seconds 420 -Filter "Lobby|Saving|held|out of sync|Exception" -Settings "[Options]<newline>AutoSaveMinutes=1<newline>SyncLog=yes<newline>[LAN]<newline>Map=XMP29U2.MAP<newline>[Skirmish]<newline>Map=XMP29U2.MAP<newline>Slot1=0,-1,0,0,0,0<newline>Slot2=4,8,1,2,0,0"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1 (see above); the guest runs lan-timed-saves-guest.txt from a copy of the build folder (-BinDir), started together with the host.
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Hosty
+ui wait 500
+ui click new
+ui waitfor color-pick 60
+ui wait 1000
+ui wait 75000
+ui text #players
+ui click go
+ui wait 3000
+ui waitfor continue 200
+ui wait 2500
+ui shown load
+ui shot lan-timed-saves-window
+ui click load
+ui waitfor files
+ui wait 500
+ui text #files
+ui shot lan-timed-saves-list
+ui click accept
+ui wait 9000
+8400 log played on after the load
+8500 quit

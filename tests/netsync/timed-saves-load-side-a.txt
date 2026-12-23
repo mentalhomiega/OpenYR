@@ -1,0 +1,18 @@
+; Side A (the host) for scripts/run_netsync.ps1. The match saves itself every 1000 frames and keeps two saves, and side B is forced out of
+; sync just before frame 3000, so the save of that frame is made while the two games already differ. The host loads the newest save offered.
+; Expected: both logs say "Dropping SVGM_002.NET" when the window opens, the load list names the saves of frames 2000 and 1000 alone, both logs say
+; "of frame 2000" or "loading" for the same save, and the match goes on: the frames after the load have the same check values on both sides,
+; and saves are made again from frame 3000 on. The runner reports a desync, since the first pass had one; no second one is reported.
+; Run: scripts/run_netsync.ps1 -Build agent130 -Map XMP29U2.MAP -SettingsLines AutoSaveInterval=1000,AutoSaveKeep=2 -ScriptA src-agent130/tests/netsync/timed-saves-load-side-a.txt -ForceDesyncB 2990 -InterfaceStyle Modern -Width 1280 -Height 720 -Seconds 120 -KeepDir <folder>
+; With -ThirdSeat added and -ForceDesyncC 2990 in place of -ForceDesyncB, three copies load together.
+1 log netsync side A: loads a timed save after the match split
+ui waitfor load 120
+ui wait 2500
+ui shown load
+ui shown prose-nothing
+ui click load
+ui waitfor files
+ui wait 500
+ui text #files
+ui shot timed-saves-load
+ui click accept

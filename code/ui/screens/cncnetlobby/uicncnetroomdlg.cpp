@@ -15,6 +15,7 @@
 #include "_ui.h"
 #include "_deploymentconfig.h"
 #include "deploymentconfig.h"
+#include "autosave.h"
 #include "autotest.h"
 #include "ccfile.h"
 #include "cncnet/cncnetgame.h"
@@ -31,6 +32,7 @@
 #include "diskfile.h"
 #include "gamedirs.h"
 #include "globals.h"
+#include "goptions.h"
 #include "houstype.h"
 #include "language/language.h"
 #include "lobbycolor.h"
@@ -820,6 +822,10 @@ void CnCNetRoomServiceClass::Publish(void)
 		}
 		for (auto const & entry : CnCNet_Network_Option_Values(NetworkOptions)) {
 			options[entry.first] = entry.second;
+		}
+		int const autosave = AutosaveClass::Match_Interval(Options.AutoSaveMinutes, NetTiming::Game_Speed_Frame_Rate(Session.Options.GameSpeed));
+		if (autosave != 0) {
+			options[CNCNET_OPTION_AUTOSAVE] = std::to_string(autosave);
 		}
 		TheRoom.Set_Options(options);
 		Flush();

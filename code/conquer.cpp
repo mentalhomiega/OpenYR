@@ -783,7 +783,7 @@ void IPX_Call_Back(void)
 							break;
 
 						case NET_DESYNC_HEARTBEAT:
-							DesyncDialog.Notify_Heartbeat(sender->Player.ID);
+							DesyncDialog.Notify_Heartbeat(sender->Player.ID, Session.GPacket);
 							break;
 
 						case NET_DESYNC_CONTINUE:
@@ -791,7 +791,7 @@ void IPX_Call_Back(void)
 							break;
 
 						case NET_LOAD_GAME:
-							SaveManager.Multiplayer_Load_Receive(Session.GPacket.LoadGame.Slot);
+							SaveManager.Multiplayer_Load_Receive(Session.GPacket.LoadGame.Slot, Session.GPacket.LoadGame.ID);
 							break;
 
 						case NET_PEER_CHECK:

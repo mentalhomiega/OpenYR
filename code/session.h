@@ -38,6 +38,7 @@
 #include "event.h"
 #include "house.h" /// needed for HOUSE_NAME_MAX
 #include "ipxaddr.h"
+#include "matchsaves.h"
 #include "msglist.h"
 #include "nettiming.h"
 #include "peercheck.h"
@@ -342,6 +343,7 @@ struct GlobalPacketType {
 		struct {
 			int OneWay;							// one-way response time
 			unsigned int Options;				// NET_GO: the host's network choices, NetTiming::Pack_Host_Options; zero when none
+			int AutosaveFrames;					// NET_GO: the frames between the match's timed saves; zero for none. Beta 37.1 and older send none.
 		} ResponseTime;
 		struct {
 			int Why;							// why were we rejected from the game?
@@ -393,12 +395,22 @@ struct GlobalPacketType {
 		} Options;
 
 		/*
-		 * This names the numbered multiplayer save every machine is to load, by its slot.
-		 * It accompanies the NET_LOAD_GAME command.
+		 * This names the multiplayer save every machine is to load, by the state it holds and by
+		 * its slot on the sender's machine. It accompanies the NET_LOAD_GAME command.
 		 */
 		struct {
 			unsigned short Slot;
+			MatchSaveIDType ID;
 		} LoadGame;
+
+		/*
+		 * This lists the newest saves of the match the sender can load. It accompanies the
+		 * NET_DESYNC_HEARTBEAT command.
+		 */
+		struct {
+			unsigned int SaveCount;
+			MatchSaveIDType Saves[MATCH_SAVES_ANNOUNCED];
+		} Heartbeat;
 
 		/*
 		 * This gives the game build, the rules, art and AI file identities and the mods the sender

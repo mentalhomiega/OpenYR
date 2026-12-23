@@ -11630,6 +11630,14 @@ static void Desynccontinue_Step(StepType const &)
 }
 
 
+// desynctest: this copy's next sync check gives a wrong value, as -DESYNCTEST= does, so the players fall out of sync. The game state
+// itself does not change.
+static void Desynctest_Step(StepType const &)
+{
+	Session.ForceDesyncFrame = Frame;
+}
+
+
 // ordercount <count>: at frame 0 of a network match, starts every player's count of sent orders there, so a short test
 // can pass the count's 16-bit limit. Every copy of the match needs the same line.
 static void Ordercount_Step(StepType const & step)
@@ -12629,6 +12637,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"ordercount", Ordercount_Step},
 		{"loseorders", Loseorders_Step},
 		{"desynccontinue", Desynccontinue_Step},
+		{"desynctest", Desynctest_Step},
 		{"stall", Stall_Step},
 		{"loadstall", Loadstall_Step},
 		{"orphanload", Orphanload_Step},

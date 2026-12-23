@@ -742,11 +742,11 @@ bool MultiplayerLoadOptionsClass::Load_File(const char * file_name)
 
 
 /// <summary>
-/// Lists a numbered save of this kind of game and nothing else.
+/// Lists the numbered saves of the running match that its players can load together, and nothing else.
 /// </summary>
 bool MultiplayerLoadOptionsClass::Read_File(FileEntryClass * entry, WIN32_FIND_DATAA * ff)
 {
-	if (entry == NULL || ff == NULL || Multiplayer_Save_Slot(ff->cFileName) < 0) {
+	if (entry == NULL || ff == NULL || !SaveManager.Is_Match_Save_Offered(Multiplayer_Save_Slot(ff->cFileName))) {
 		return(false);
 	}
 	return(LoadOptionsClass::Read_File(entry, ff) && entry->Type == Session.Type);

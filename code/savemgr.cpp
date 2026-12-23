@@ -20,9 +20,11 @@
 #include "ccfile.h"
 #include "data.h"
 #include "dbgprint.h"
+#include "desyncdlg.h"
 #include "gamedirs.h"
 #include "globals.h"
 #include "goptions.h"
+#include "house.h"
 #include "ipxmgr.h"
 #include "language/language.h"
 #include "loaddlg.h"
@@ -35,6 +37,7 @@
 #include "rawfile.h"
 #include "rules.h"
 #include "saveload.h"
+#include "savefile.h"
 #include "savever.h"
 #include "scenario.h"
 #include "session.h"
@@ -44,14 +47,18 @@
 #include "ui/screens/waitbox/uiwaitbox.h"
 #include "ui/uienginehost.h"
 #include "ui/uishell.h"
+#include "watchtable.h"
 #include "wsproto.h"
 
 #include "dialog.hh"
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstdio>
+#include <future>
 #include <string>
+#include <utility>
 #include <vector>
 
 
@@ -95,6 +102,9 @@ void SaveManagerClass::Service(void)
 	Autosave_Service();
 	Quick_Save_Service();
 	Process_Pending_Save_Game();
+	if (MatchSaveWrite.valid() && MatchSaveWrite.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+		Finish_Match_Save();
+	}
 	Post_Pending_Notice();
 	Process_Pending_Load_Game();
 }
@@ -141,9 +151,8 @@ void SaveManagerClass::Note_Different_Mods(char const * saved, char const * acti
 
 /// <summary>
 /// Accepts a save request at the boundary shared by every engine caller.
-/// Solo and skirmish games save immediately. A synchronized multiplayer request is held
-/// until the frame has finished retiring dead objects. A quiet request is written without
-/// the saving box; the first request of a frame settles that and what the save reports.
+/// Solo and skirmish games save immediately. A game against other machines names its own
+/// saves, so there the request becomes the match's next numbered save.
 /// </summary>
 /// <returns>Returns true when the save completed or the multiplayer request was accepted.</returns>
 bool SaveManagerClass::Request_Save_Game(char const * file_name, char const * descr, bool quiet,
@@ -156,8 +165,18 @@ bool SaveManagerClass::Request_Save_Game(char const * file_name, char const * de
 		Record_Save_Outcome(notice, saved);
 		return(saved);
 	}
+	return(Request_Multiplayer_Save(quiet, notice));
+}
 
-	if (!MultiplayerSavingAllowed) {
+
+/// <summary>
+/// Accepts a request for the match's next numbered save, which every machine makes on the same frame. It is held until the
+/// frame has finished retiring dead objects. A timed save is written without the saving box; the first request of a frame
+/// settles that and what the save reports.
+/// </summary>
+bool SaveManagerClass::Request_Multiplayer_Save(bool timed, NoticeType notice)
+{
+	if (!MultiplayerSavingAllowed && !(timed && MatchSavesKept > 0)) {
 		DebugString("Ignoring multiplayer save request because a player has left this match\n");
 		Record_Save_Outcome(notice, false);
 		return(false);
@@ -174,45 +193,148 @@ bool SaveManagerClass::Request_Save_Game(char const * file_name, char const * de
 		return(true);
 	}
 
-	PendingSaveFileName = file_name;
-	PendingSaveDescription = descr;
-	MultiplayerSaveQuiet = quiet;
+	MultiplayerSaveTimed = timed;
 	PendingSaveNotice = notice;
 	MultiplayerSavePending = true;
 	return(true);
 }
 
 
+// The line the load list shows for a save of a match: its time, map and players.
+static std::string Match_Save_Description(bool timed)
+{
+	std::string players;
+	for (int house = 0; house < Houses.Count(); house++) {
+		if (Houses[house]->IsHuman) {
+			players += (players.empty() ? "" : ", ") + Session.Shown_Name(Houses[house]);
+		}
+	}
+	// A launch file need not name the map.
+	std::string const map = Session.Options.ScenarioDescription;
+	return(std::string(Fetch_String(timed ? TXT_AUTOSAVE_MULTIPLAYER : TXT_MULTIPLAYER_GAME)) + " " + Watch_Clock_Text(Scen->ElapsedTimer / TIMER_SECOND)
+		+ (map.empty() ? "" : " - ") + map + " - " + players);
+}
+
+
 /// <summary>
-/// Writes the synchronized save request accepted during this frame, if any.
-/// The request is cleared before writing so a callback cannot cause it to be written twice.
+/// Makes the synchronized save accepted during this frame, if any. Every machine that accepted it adds it to its list of the
+/// match's saves, written or not. The file is written by another thread.
+/// The request is cleared before saving so a callback cannot cause it to be made twice.
 /// </summary>
 void SaveManagerClass::Process_Pending_Save_Game(void)
 {
 	if (!MultiplayerSavePending) return;
 
-	std::string file_name;
-	std::string description;
-	file_name.swap(PendingSaveFileName);
-	description.swap(PendingSaveDescription);
-	bool quiet = MultiplayerSaveQuiet;
-	NoticeType notice = PendingSaveNotice;
+	bool const timed = MultiplayerSaveTimed;
+	NoticeType const notice = PendingSaveNotice;
 	MultiplayerSavePending = false;
-	MultiplayerSaveQuiet = false;
 	PendingSaveNotice = NoticeType::None;
 
-	if (MultiplayerSavingAllowed) {
-		UIWaitBoxClass box;
-		if (!quiet) {
-			box.Show(Fetch_String(TXT_SAVING_GAME));
-		}
-		bool saved = Save_Game(file_name.c_str(), description.c_str());
-		box.Hide();
-		Record_Save_Outcome(notice, saved);
-		if (saved && SpawnCopyPending) {
-			Write_Spawn_Copy();
-		}
+	Finish_Match_Save();
+
+	UIWaitBoxClass box;
+	if (!timed) {
+		box.Show(Fetch_String(TXT_SAVING_GAME));
 	}
+
+	int const slot = MatchSaves.Add(Frame, timed);
+	std::string const path = Saved_Game_Name(Multiplayer_Save_File_Name(slot).c_str());
+	std::string const description = Match_Save_Description(timed);
+	DebugString("Saving the match on frame %d as %s [%s]\n", Frame, Multiplayer_Save_File_Name(slot).c_str(), description.c_str());
+
+	auto const start = std::chrono::steady_clock::now();
+	SaveFileClass file;
+	if (Build_Save_File(file, description.c_str())) {
+		MatchSaveSlot = slot;
+		MatchSaveNotice = notice;
+		MatchSaveWrite = std::async(std::launch::async, [file = std::move(file), path]() {
+			try {
+				return(Write_Save_File(file, path));
+			} catch (std::bad_alloc const &) {
+				return(false);
+			}
+		});
+	} else {
+		Record_Save_Outcome(notice, false);
+	}
+	DebugString("The save held the match up for %d ms\n", (int)Monotonic_Elapsed_Milliseconds(start));
+
+	if (!timed) {
+		Finish_Match_Save();
+	}
+	box.Hide();
+}
+
+
+void SaveManagerClass::Finish_Match_Save(void)
+{
+	if (!MatchSaveWrite.valid()) {
+		return;
+	}
+
+	bool const saved = MatchSaveWrite.get();
+	MatchSaves.Set_Written(MatchSaveSlot, saved);
+	Record_Save_Outcome(MatchSaveNotice, saved);
+	if (saved && SpawnCopyPending) {
+		Write_Spawn_Copy();
+	}
+}
+
+
+void SaveManagerClass::Set_Match_Autosave(int frames, int keep)
+{
+	Autosave.Set_Interval(frames);
+	MatchSavesKept = keep;
+}
+
+
+/// <summary>
+/// Forgets a save of the match and deletes its file.
+/// </summary>
+void SaveManagerClass::Drop_Match_Save(int slot)
+{
+	std::string const name = Multiplayer_Save_File_Name(slot);
+	DebugString("Dropping %s\n", name.c_str());
+	MatchSaves.Drop(slot);
+	DeleteFileA(Saved_Game_Name(name.c_str()).c_str());
+}
+
+
+/// <summary>
+/// Drops the saves whose state the machines never found to be the same, so none of them is offered later.
+/// </summary>
+void SaveManagerClass::Drop_Unagreed_Match_Saves(void)
+{
+	Finish_Match_Save();
+	for (int slot : MatchSaves.Drop_Unagreed()) {
+		Drop_Match_Save(slot);
+	}
+}
+
+
+/// <summary>
+/// The match is out of sync. A match that differs as soon as a save is loaded differs because of that save, so the save goes too.
+/// </summary>
+void SaveManagerClass::Note_Out_Of_Sync(bool start_differs)
+{
+	Drop_Unagreed_Match_Saves();
+	if (start_differs && LoadedMatchSave >= 0) {
+		Drop_Match_Save(LoadedMatchSave);
+	}
+	LoadedMatchSave = -1;
+}
+
+
+/// <summary>
+/// Is this numbered save of the running match one its players can load together? While the out-of-sync dialog is open, every
+/// player must have said that they hold it.
+/// </summary>
+bool SaveManagerClass::Is_Match_Save_Offered(int slot) const
+{
+	std::vector<MatchSaveType> const saves = MatchSaves.Loadable();
+	return(std::any_of(saves.begin(), saves.end(), [slot](MatchSaveType const & save) {
+		return(save.Slot == slot && (!DesyncDialog.Is_Active() || DesyncDialog.Save_Is_Held_By_All(save.ID)));
+	}));
 }
 
 
@@ -276,10 +398,13 @@ void SaveManagerClass::Post_Pending_Notice(void)
 /// </summary>
 void SaveManagerClass::Reset_Multiplayer_Save_State(void)
 {
+	Finish_Match_Save();
+	// The host's interval was for a match against other machines; the player's own minutes time any other game.
+	if (!Session.Has_Peers() && !Spawner_Is_Active()) {
+		Set_Match_Autosave(0, 0);
+	}
 	MultiplayerSavingAllowed = true;
 	MultiplayerSavePending = false;
-	PendingSaveFileName.clear();
-	PendingSaveDescription.clear();
 	PendingSaveNotice = NoticeType::None;
 	QuickSaveRequested = false;
 	OutcomeNotice = NoticeType::None;
@@ -288,14 +413,13 @@ void SaveManagerClass::Reset_Multiplayer_Save_State(void)
 
 
 /// <summary>
-/// Closes multiplayer saving for the rest of the current match and cancels pending work.
+/// Closes the players' saves for the rest of the current match and cancels a pending one. The timed saves of a match that keeps
+/// a number of them go on: they are made on a frame every machine counts alike, whenever each one lost the player.
 /// </summary>
 void SaveManagerClass::Disable_Multiplayer_Saving(void)
 {
 	MultiplayerSavingAllowed = false;
 	MultiplayerSavePending = false;
-	PendingSaveFileName.clear();
-	PendingSaveDescription.clear();
 	PendingSaveNotice = NoticeType::None;
 }
 
@@ -321,7 +445,7 @@ void SaveManagerClass::Autosave_Service(void)
 
 	bool single = Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH;
 
-	if (!single && (!MultiplayerSavingAllowed || MultiplayerLoad.Is_Pending())) return;
+	if (!single && ((!MultiplayerSavingAllowed && MatchSavesKept <= 0) || MultiplayerLoad.Is_Pending())) return;
 
 	if (Autosave.Take_Armed()) {
 		Autosave.Schedule(Frame);
@@ -335,13 +459,13 @@ void SaveManagerClass::Autosave_Service(void)
 
 			Request_Save_Game(AutosaveClass::File_Name(kind, slot, Save_Game_Owner()).c_str(), buffer, true, NoticeType::Automatic);
 		} else {
-			Request_Multiplayer_Save(Fetch_String(TXT_AUTOSAVE_MULTIPLAYER), true, NoticeType::Automatic);
+			Request_Multiplayer_Save(true, NoticeType::Automatic);
 		}
 		return;
 	}
 
-	// Timed multiplayer saves require a shared launch-file interval.
-	if ((single || Spawner_Is_Active()) && Autosave.Is_Due(Frame)) {
+	// Machines that play together share the frames of their interval, and not the minutes of each player's own setting.
+	if (single ? Autosave.Is_Due(Frame) : Autosave.Is_Due_On_Frame(Frame)) {
 		Autosave.Arm();
 		Add_Save_Message(SAVE_ANNOUNCEMENT_ID, TXT_AUTOSAVING);
 	}
@@ -440,29 +564,6 @@ void SaveManagerClass::Quick_Save_Service(void)
 }
 
 
-int SaveManagerClass::Next_Multiplayer_Save_Slot(void)
-{
-	for (int slot = 0; slot < MULTIPLAYER_SAVE_SLOTS; slot++) {
-		std::string path = Saved_Game_Name(Multiplayer_Save_File_Name(slot).c_str());
-		if (GetFileAttributesA(path.c_str()) == INVALID_FILE_ATTRIBUTES) {
-			return(slot);
-		}
-	}
-	return(MULTIPLAYER_SAVE_SLOTS - 1);
-}
-
-
-/// <summary>
-/// Requests a save under the next free numbered multiplayer name, so every machine writes
-/// the same number for the same frame.
-/// </summary>
-bool SaveManagerClass::Request_Multiplayer_Save(char const * descr, bool quiet, NoticeType notice)
-{
-	return(Request_Save_Game(Multiplayer_Save_File_Name(Next_Multiplayer_Save_Slot()).c_str(), descr, quiet,
-		notice));
-}
-
-
 /// <summary>
 /// Begins the numbered saves of a network match. A new match drops the files a previous match
 /// left, its launch-file copy included, so numbering starts at zero on every machine, and a
@@ -471,9 +572,20 @@ bool SaveManagerClass::Request_Multiplayer_Save(char const * descr, bool quiet, 
 /// </summary>
 void SaveManagerClass::Multiplayer_Saves_Begin_Match(bool resumed)
 {
+	Finish_Match_Save();
+	LoadedMatchSave = -1;
+
 	if (resumed) {
+		std::vector<int> present;
+		for (int slot = 0; slot < MULTIPLAYER_SAVE_SLOTS; slot++) {
+			if (GetFileAttributesA(Saved_Game_Name(Multiplayer_Save_File_Name(slot).c_str()).c_str()) != INVALID_FILE_ATTRIBUTES) {
+				present.push_back(slot);
+			}
+		}
+		MatchSaves.Begin(MatchSavesKept, present);
 		return;
 	}
+	MatchSaves.Begin(MatchSavesKept, {});
 
 	int removed = 0;
 	for (int slot = 0; slot < MULTIPLAYER_SAVE_SLOTS; slot++) {
@@ -559,8 +671,9 @@ bool SaveManagerClass::Multiplayer_Load_Request(int slot)
 	}
 
 	std::string file_name = Multiplayer_Save_File_Name(slot);
+	MatchSaveType const * const save = MatchSaves.Find(slot);
 	SaveVersionInfo info;
-	if (!Get_Savefile_Info(file_name.c_str(), &info) || !info.Can_Load(ExpectedGameVersion) || (GameType)info.Get_Game_Type() != Session.Type) {
+	if (save == NULL || !Is_Match_Save_Offered(slot) || !Get_Savefile_Info(file_name.c_str(), &info) || !info.Can_Load(ExpectedGameVersion) || (GameType)info.Get_Game_Type() != Session.Type) {
 		DebugString("Refusing to request the multiplayer save %s\n", file_name.c_str());
 		return(false);
 	}
@@ -568,12 +681,13 @@ bool SaveManagerClass::Multiplayer_Load_Request(int slot)
 	if (!MultiplayerLoad.Schedule(slot, Monotonic_Milliseconds())) {
 		return(false);
 	}
-	DebugString("Asking every machine to load %s\n", file_name.c_str());
+	DebugString("Asking every machine to load %s of frame %d\n", file_name.c_str(), save->ID.Frame);
 
 	GlobalPacketType packet;
 	NetGlobal::Initialize_Packet(packet, NET_LOAD_GAME);
 	std::snprintf(packet.Name, sizeof(packet.Name), "%s", Session.Players[0]->Name);
 	packet.LoadGame.Slot = (unsigned short)slot;
+	packet.LoadGame.ID = save->ID;
 
 	for (int index = 1; index < Session.Players.Count(); index++) {
 		Ipx.Send_Global_Message(&packet, sizeof(packet), 1, &Session.Players[index]->Address);
@@ -584,9 +698,10 @@ bool SaveManagerClass::Multiplayer_Load_Request(int slot)
 
 
 /// <summary>
-/// Schedules the save the master named, once the packet has passed validation.
+/// Schedules the save the master named, once the packet has passed validation. The master's file number is used only for a
+/// save an earlier run of the match left, which nothing else names; a machine without the save the master means cannot load.
 /// </summary>
-void SaveManagerClass::Multiplayer_Load_Receive(int slot)
+void SaveManagerClass::Multiplayer_Load_Receive(int slot, MatchSaveIDType const & id)
 {
 	if (Session.Type != GAME_IPX && Session.Type != GAME_INTERNET) {
 		DebugString("Ignoring a load request outside a network game\n");
@@ -596,6 +711,13 @@ void SaveManagerClass::Multiplayer_Load_Receive(int slot)
 	if (MultiplayerLoad.Is_Pending()) {
 		DebugString("Ignoring a load request while slot %d is pending\n", MultiplayerLoad.Slot());
 		return;
+	}
+
+	MatchSaves.Agree_On(id);
+	MatchSaveType const * const save = MatchSaves.Find(id);
+	MultiplayerLoadMissing = id.Is_Known() && save == NULL;
+	if (save != NULL) {
+		slot = save->Slot;
 	}
 
 	if (MultiplayerLoad.Schedule(slot, Monotonic_Milliseconds())) {
@@ -721,10 +843,15 @@ void SaveManagerClass::Process_Pending_Load_Game(void)
 	Session.Suspended--;
 	TacticalActive = true;
 
-	std::string file_name = Multiplayer_Save_File_Name(MultiplayerLoad.Slot());
+	int const slot = MultiplayerLoad.Slot();
+	std::string file_name = Multiplayer_Save_File_Name(slot);
 	MultiplayerLoad.Clear();
 
-	if (!Perform_Multiplayer_Load(file_name.c_str())) {
+	Drop_Unagreed_Match_Saves();
+	LoadedMatchSave = slot;
+
+	bool const missing = std::exchange(MultiplayerLoadMissing, false);
+	if (missing || !Perform_Multiplayer_Load(file_name.c_str())) {
 		DebugString("The multiplayer load of %s failed; leaving the match\n", file_name.c_str());
 		Session.LoadGame = false;
 		Sign_Off_Match();

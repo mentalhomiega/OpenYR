@@ -1016,7 +1016,7 @@ BEGIN
     TXT_AUTOSAVING          "Auto-saving..."
     TXT_AUTOSAVE_FAILED     "The game could not be auto-saved."
     TXT_AUTOSAVE_DESCRIPTION "Auto-Save %d: %s"
-    TXT_AUTOSAVE_MULTIPLAYER "Multiplayer Game (Auto-Save)"
+    TXT_AUTOSAVE_MULTIPLAYER "Auto-Save"
     TXT_SAVE_FAILED         "The game could not be saved."
     TXT_REPEAT_LAST_BUILDING "Repeat Last Building"
     TXT_REPEAT_LAST_BUILDING_DESC "Queues the last structure that was built, while it is still on the sidebar."

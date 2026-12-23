@@ -222,6 +222,12 @@ int main(void)
 		config = Read(both, sizeof(both) - 1);
 
 		Check(config.AutoSaveInterval == 10800, "AutoSaveGame wins when both keys are written");
+		Check(config.AutoSaveKeep == 0, "a client's match keeps every timed save");
+
+		char const kept[] =
+			"[Settings]\n"
+			"AutoSaveKeep=5\n";
+		Check(Read(kept, sizeof(kept) - 1).AutoSaveKeep == 5, "the number of timed saves to keep is read");
 	}
 
 	/*

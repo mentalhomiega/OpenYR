@@ -46,6 +46,8 @@ inline constexpr char const * CNCNET_OPTION_CREDITS = "Credits";
 inline constexpr char const * CNCNET_OPTION_EXTRA_SEATS = "ExtraSeats";
 // 0 when the host keeps spectators out of the room; absent (the text a room always had) allows them.
 inline constexpr char const * CNCNET_OPTION_SPECTATORS = "Spectators";
+// The frames between the match's timed saves, from the host's Autosave setting; absent when the host makes none.
+inline constexpr char const * CNCNET_OPTION_AUTOSAVE = "AutoSave";
 // A mod's declared lobby (docs/LOBBY_MODES.md): the chosen mode's name, the choice by name (a token for each option the
 // host set), and the declaration's signature and counts for the log. LobbyValues is the earlier, positional form.
 inline constexpr char const * CNCNET_OPTION_LOBBY_MODE = "LobbyMode";

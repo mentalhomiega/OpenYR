@@ -1620,6 +1620,12 @@ void Test_Spawn(void)
 	Check(Has(ini, "[Multi1_Alliances]\nHouseAllyOne=1\n") && Has(ini, "[Multi2_Alliances]\nHouseAllyOne=0\n"), "spawn: team mates allied by sorted seat");
 	Check(!Has(CnCNet_Spawn_Ini(match, options, "Guest", 40000, rules), "_Alliances"), "spawn: no alliances without teams");
 	Check(Has(ini, "TimingPolicy=Adaptive\n"), "spawn: adaptive timing by default");
+	Check(!Has(ini, "AutoSave"), "spawn: a room without timed saves writes no interval");
+	std::map<std::string, std::string> saving = options;
+	saving[CNCNET_OPTION_AUTOSAVE] = "36000";
+	Check(Has(CnCNet_Spawn_Ini(match, saving, "Guest", 40000, rules), "AutoSaveInterval=36000\nAutoSaveKeep=5\n"), "spawn: every player saves at the host's interval");
+	saving[CNCNET_OPTION_AUTOSAVE] = "3";
+	Check(!Has(CnCNet_Spawn_Ini(match, saving, "Guest", 40000, rules), "AutoSave"), "spawn: an interval no host sends is dropped");
 	Check(Has(CnCNet_Spawn_Ini(match, options, "Guest", 40000, rules, false), "TimingPolicy=Gamemd\n"), "spawn: gamemd timing when asked");
 	Check(Has(CnCNet_Spawn_Ini(match, options, "Host", 40000, rules), "Host=yes\n"), "spawn: the first seat hosts");
 	Check(Has(ini, "FrameSendRate=7\nProtocol=2\n") && !Has(ini, "HostTiming") && !Has(ini, "MaxAhead"), "spawn: no network choice writes the client's defaults");

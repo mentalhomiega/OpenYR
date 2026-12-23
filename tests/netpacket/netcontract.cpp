@@ -943,6 +943,13 @@ void Test_Global_Packets(void)
 	packet = Global_Packet(NET_DESYNC_HEARTBEAT);
 	Check_Global_Error(packet, packet_size, guest, NetGlobal::DecodeError::NONE,
 		"any member may send a heartbeat");
+	Check_Global_Error(packet, offsetof(GlobalPacketType, Heartbeat), guest, NetGlobal::DecodeError::NONE,
+		"a heartbeat from Beta 37.1, which names no saves, is accepted");
+	packet.Heartbeat.SaveCount = 1;
+	Check_Global_Error(packet, offsetof(GlobalPacketType, Heartbeat), guest, NetGlobal::DecodeError::INVALID_LENGTH,
+		"a heartbeat that names saves must carry them");
+	Check(NetGlobal::Send_Length(&packet, packet_size) == offsetof(GlobalPacketType, Heartbeat) + sizeof(packet.Heartbeat),
+		"a heartbeat that names saves is sent with them");
 
 	packet = Global_Packet(NET_DESYNC_CONTINUE);
 	Check_Global_Error(packet, packet_size, guest, NetGlobal::DecodeError::SENDER_NOT_MASTER,
@@ -1063,8 +1070,12 @@ void Test_Global_Wire_Lengths(void)
 	Check(NetGlobal::Send_Length(&packet, sizeof(packet)) == HEADER + sizeof(int),
 		"a start with no network choices is the short packet");
 	packet.ResponseTime.Options = 0x80000604u;
-	Check(NetGlobal::Send_Length(&packet, sizeof(packet)) == HEADER + sizeof(GlobalPacketType::ResponseTime),
+	Check(NetGlobal::Send_Length(&packet, sizeof(packet)) == HEADER + sizeof(int) + sizeof(unsigned int),
 		"a start with network choices carries them");
+	packet.ResponseTime.Options = 0;
+	packet.ResponseTime.AutosaveFrames = 36000;
+	Check(NetGlobal::Send_Length(&packet, sizeof(packet)) == HEADER + sizeof(GlobalPacketType::ResponseTime),
+		"a start with timed saves carries their interval");
 	Check(NetGlobal::Required_Length(&packet, HEADER + sizeof(int)) == HEADER + sizeof(int),
 		"a short start is not read past its end");
 
