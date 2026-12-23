@@ -19,6 +19,7 @@
 #include "crc.h"
 #include "globals.h"
 #include "inline.h"
+#include "mapparse.h"
 #include "savestream.h"
 #include "tracker.h"
 
@@ -158,13 +159,11 @@ void TubeClass::Write_INI(CCINIClass & ini)
 /// <summary>
 /// Reads the tunnels in from the map file.
 /// A tunnel is created for every entry found, and the cell each one is entered from is
-/// stamped with the index of the tunnel that leads out of it.
+/// stamped with the index of the tunnel that leads out of it. A broken line is reported and
+/// left out.
 /// </summary>
 void TubeClass::Read_INI(CCINIClass const & ini)
 {
-	// A field missing from a tunnel line reads as the fallback instead of being handed to atoi.
-	auto field = [](char const * token, int fallback) {return(token != NULL ? atoi(token) : fallback);};
-
 	int count = ini.Entry_Count(INI_NAME);
 
 	for (int index = 0; index < count; index++) {
@@ -172,22 +171,23 @@ void TubeClass::Read_INI(CCINIClass const & ini)
 		char const * entry = ini.Get_Entry(INI_NAME, index);
 		std::string line = ini.Get_String(INI_NAME, entry);
 
-		TubeClass * tube = new TubeClass(Cell(0,0));
-
-		tube->Enter.X = field(strtok(line.data(), ","), 0);
-		tube->Enter.Y = field(strtok(NULL, ","), 0);
-		tube->EnterDir = (FacingType)field(strtok(NULL, ","), 0);
-		tube->Exit.X = field(strtok(NULL, ","), 0);
-		tube->Exit.Y = field(strtok(NULL, ","), 0);
-
-		tube->Count = -1;
-		for (int dir = 0; dir < 100; dir++) {
-			tube->Dirs[dir] = (FacingType)field(strtok(NULL, ","), (int)FACING_NONE);
-			tube->Count++;
-			if (tube->Dirs[dir] == FACING_NONE) break;
+		MapParse::Begin_Line(INI_NAME, entry);
+		MapParse::TubeLine fields;
+		if (!MapParse::Read_Tube(line.data(), MAP_CELL_W, fields)) {
+			continue;
 		}
 
-		Map[tube->Enter].Tube = index;
+		TubeClass * tube = new TubeClass(Cell(0,0));
+
+		tube->Enter = Cell(fields.EnterX, fields.EnterY);
+		tube->EnterDir = (FacingType)fields.EnterDir;
+		tube->Exit = Cell(fields.ExitX, fields.ExitY);
+		for (int step = 0; step < fields.StepCount; step++) {
+			tube->Dirs[step] = (FacingType)fields.Steps[step];
+		}
+		tube->Count = fields.StepCount;
+
+		Map[tube->Enter].Tube = Tubes.ID(tube);
 		RenderScene_Terrain_Changed();
 	}
 }

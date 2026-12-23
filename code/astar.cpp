@@ -441,8 +441,11 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 			if (face == TUNNEL) {
 				int tube = (*working_from)->Tube;
 				if (tube != -1) {
-					Cell exit_cell = Tubes[tube]->Exit;
-					neighbor_slot = &Map.Array[MAP_CELL_W * exit_cell.Y + exit_cell.X];
+					int const exit_slot = Map.Cell_Slot(Tubes[tube]->Exit);
+					if (exit_slot == -1) {
+						continue;
+					}
+					neighbor_slot = &Map.Array[exit_slot];
 				} else {
 					static CellClass * NoneCell = NULL;
 					neighbor_slot = &NoneCell;

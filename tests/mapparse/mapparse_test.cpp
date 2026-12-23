@@ -157,6 +157,45 @@ void Check_Names(void)
 	Expect("the variable name is cut to the buffer", (long long)std::strlen(variable), 39);
 }
 
+bool Read_Tube(char const * text, MapParse::TubeLine & tube)
+{
+	std::vector<char> buffer(text, text + std::strlen(text) + 1);
+	return(MapParse::Read_Tube(buffer.data(), 512, tube));
+}
+
+// A tunnel line gives its ends and steps, and a line that would lead a unit off the map or nowhere is refused with one report.
+void Check_Tubes(void)
+{
+	MapParse::TubeLine tube;
+	reports.clear();
+	MapParse::Begin_Map("TEST.MAP", Collect);
+	MapParse::Begin_Line("Tubes", "0");
+	Expect("a good tunnel is read", Read_Tube("50,51,2,53,51,2,2,2,-1,-1", tube), true);
+	Expect("entrance x", tube.EnterX, 50);
+	Expect("entrance y", tube.EnterY, 51);
+	Expect("entrance direction", tube.EnterDir, 2);
+	Expect("exit x", tube.ExitX, 53);
+	Expect("exit y", tube.ExitY, 51);
+	Expect("steps", tube.StepCount, 3);
+	Expect("last step", tube.Steps[2], 2);
+	Expect("a tunnel without an end mark is read", Read_Tube("0,0,0,511,511,7", tube), true);
+	Expect("its steps", tube.StepCount, 1);
+
+	std::string endless = "50,50,2,60,50";
+	for (int step = 0; step < 150; step++) {
+		endless += ",2";
+	}
+	Expect("an endless tunnel is read", Read_Tube(endless.c_str(), tube), true);
+	Expect("it is cut", tube.StepCount, MapParse::TUBE_STEP_MAX);
+	Expect("no report for good tunnels", (long long)reports.size(), 0);
+
+	for (char const * bad : {"50,50,0,30000,30000,0,-1", "50,50,0,60,512,0,-1", "-1,50,0,60,60,0,-1", "600,50,0,60,60,0,-1", "50,50,0,60,60,-1", "50,50,0,60,60", "50,50,0,60,60,0,8,-1", "50,50,0,60,60,-2,-1", ""}) {
+		reports.clear();
+		Expect(bad, Read_Tube(bad, tube), false);
+		Expect("one report for a bad tunnel", (long long)reports.size(), 1);
+	}
+}
+
 // Random lines of the characters a map holds, read for more fields than they have, must never
 // stop the program, and every missing field must be reported once.
 void Check_Random_Lines(void)
@@ -197,6 +236,7 @@ int main(void)
 	Check_Sizes();
 	Check_Indices();
 	Check_Names();
+	Check_Tubes();
 	Check_Random_Lines();
 
 	if (failures == 0) {

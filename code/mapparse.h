@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <initializer_list>
 
 /*
  * Helpers for reading the comma lists of a map. A map is written by hand or received from another
@@ -98,6 +99,56 @@ namespace MapParse
 		std::snprintf(problem, sizeof(problem), "%s %d is out of range (0 to %d)", what, index, count - 1);
 		Report(problem);
 		return(false);
+	}
+
+	constexpr int TUBE_STEP_MAX = 99;
+
+	// One line of [Tubes]: the entrance, the direction it is entered by, the exit, and the direction of each step between.
+	struct TubeLine {
+		int EnterX;
+		int EnterY;
+		int EnterDir;
+		int ExitX;
+		int ExitY;
+		int Steps[TUBE_STEP_MAX];
+		int StepCount;
+	};
+
+	// Reads a [Tubes] line for a cell array of side cells a side; line is cut up. Returns false with a report when an
+	// end lies off the array, a step is not one of the eight directions, or there is no step. The list ends at -1, at
+	// the end of the line or after TUBE_STEP_MAX steps.
+	inline bool Read_Tube(char * line, int side, TubeLine & tube)
+	{
+		// A field that is missing reads as zero.
+		auto field = [](char const * token) {return(token != nullptr ? std::atoi(token) : 0);};
+		tube.EnterX = field(std::strtok(line, ","));
+		tube.EnterY = field(std::strtok(nullptr, ","));
+		tube.EnterDir = field(std::strtok(nullptr, ","));
+		tube.ExitX = field(std::strtok(nullptr, ","));
+		tube.ExitY = field(std::strtok(nullptr, ","));
+		for (int place : {tube.EnterX, tube.EnterY, tube.ExitX, tube.ExitY}) {
+			if (!Index_Fits(place, side, "tunnel cell")) {
+				return(false);
+			}
+		}
+
+		tube.StepCount = 0;
+		while (tube.StepCount < TUBE_STEP_MAX) {
+			char const * token = std::strtok(nullptr, ",");
+			int const step = token != nullptr ? std::atoi(token) : -1;
+			if (step == -1) {
+				break;
+			}
+			if (!Index_Fits(step, 8, "tunnel step")) {
+				return(false);
+			}
+			tube.Steps[tube.StepCount++] = step;
+		}
+		if (tube.StepCount == 0) {
+			Report("the tunnel has no step");
+			return(false);
+		}
+		return(true);
 	}
 
 	// Copies text into a buffer of size bytes and always ends it. Returns false when the text had to be
