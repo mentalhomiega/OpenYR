@@ -1,0 +1,28 @@
+; Mental Omega Epsilon Special Op: Split Seconds [ESPLIT]: the mission goes from the first outpost to phase 4 and all Harbinger waves are shot down.
+; Four houses get their starting buildings back (action 130) when phase 4 opens. The Harbingers circle over their waypoint until the base's anti-air has destroyed them; the player gives no order.
+; Forced: the USSR outpost is destroyed, the Chinese base's timer (01000099), the start of the Pacific attack (01000260) and the warning of the first wave (01000462) are run early.
+; Expected: 01000046, 01000110, 01000278, 01000368, 01000507, 01000765 (first wave gone) near frame 15958 and 01000773 (second waves gone) near frame 32213.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-esplit-harbingers-play.txt -Mods MentalOmega -Map ESPLIT.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Filter "sprung 01000(046|110|278|368|507|765|773) |Game end|AUTOTEST game over|Exception|AUTOTEST quit"
+1 detaillog 0
+560 killhouse USSR_House 0
+576 killhouse USSR_House 0
+592 killhouse USSR_House 0
+608 killhouse USSR_House 0
+624 killhouse USSR_House 0
+640 killhouse USSR_House 0
+656 killhouse USSR_House 0
+672 killhouse USSR_House 0
+688 killhouse USSR_House 0
+704 killhouse USSR_House 0
+706 waittrigger 01000046 2000
+710 waittrigger 01000077 4000
+720 runtrigger 01000099
+730 waittrigger 01000110 9000
+740 runtrigger 01000260
+750 waittrigger 01000368 9000
+760 runtrigger 01000462
+770 waittrigger 01000507 9000
+3000 waittrigger 01000765 9000
+3010 waittrigger 01000839 3000
+3020 waittrigger 01000773 30000
+3500 quit
