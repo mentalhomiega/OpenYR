@@ -1,0 +1,16 @@
+; Mental Omega co-op map Television Lies [coop_elies]: the Adept takes the engineer and walks him onto the launch pad.
+; One plain move brings the Adept from the start to 30,101, one shot takes the engineer at 32,95, one click sends him into the launch pad at 82,82.
+; Forced: the Adept and the taken engineer are under a force shield, since the guards shoot at both and a dead engineer loses the match.
+; Expected: 01000054 [WIN]/Captured Spaceport P1, 01000056 [WIN]/Victory, "Game end: PsiCorps win".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-coop-elies-engineer-play.txt -SpawnIni src-agent127/tests/autotest/mo-coop-elies-engineer-play.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "sprung 010000(25|54|56)|Game end|AUTOTEST game over|Exception"
+1 detaillog 0
+380 forceshield YURI 30000
+400 planmove YURI 30 101
+410 waitcell YURI 30 101 1 3000
+420 strike YURI 32 95
+430 waitowns PsiCorps ENGINEER 1 600
+432 forceshield ENGINEER 30000
+440 clickon ENGINEER 82 82
+450 waittrigger 01000054 3000
+460 waittrigger 01000056 600
+900 quit

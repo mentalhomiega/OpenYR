@@ -1,0 +1,10 @@
+; Mental Omega Allied Special Op: Convergence [ACONV]: the hero is chosen by a click on the support power's cameo.
+; The three hero powers are hunter seekers that put a dummy car on the map; its existence picks the hero. The support powers tab is opened and the third cameo (Tanya) clicked, with nothing forced.
+; Expected: 01000035 [Selection] Select Tanya and 01000043 [Selection] Spawn Tanya spring within about 50 frames of the click at frame 1565.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-conv-hero-power-play.txt -Mods MentalOmega -Map ACONV.MAP -Campaign -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "sprung 010000(35|43)|AUTOTEST game over|Exception|AUTOTEST quit"
+1 detaillog 0
+1000 waittrigger 01000033 3000
+1090 command SupportPowersTab
+1200 hudclick cameo2
+1290 waittrigger 01000043 600
+1500 quit
