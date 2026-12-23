@@ -10595,6 +10595,11 @@ void HouseClass::Recalc_Threat_Regions(void)
 
 	for (i = Technos.Count() - 1; i >= 0; i--) {
 		TechnoClass * techno = Technos[i];
+
+		// A dead object and one off the map are no threat (HouseClass::AdjustThreats, 0x509400).
+		if (!techno->IsActive || techno->IsInLimbo) {
+			continue;
+		}
 		int risk = techno->Risk();
 
 		if (risk > 0) {

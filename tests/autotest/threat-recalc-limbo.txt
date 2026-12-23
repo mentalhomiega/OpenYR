@@ -1,0 +1,16 @@
+; A computer house's threat map, rebuilt when an alliance changes, leaves out objects off the map, as gamemd's
+; HouseClass::AdjustThreats (0x509400) does. Ours added a passenger at the cell it had boarded from.
+; A GI of position 2 boards its IFV on 62,62. The player then allies and breaks with position 1, which rebuilds the
+; player's threat map while the GI is aboard.
+; Expected: the three "cellthreat 62,62" values are the same. Before the fix the second and third were higher.
+; Run: scripts/run_autotest.ps1 -Build agent131 -Script src-agent131/tests/autotest/threat-recalc-limbo.txt -AIPlayers 2 -AICountries '0,9' -Seconds 90 -Filter "AUTOTEST   (cellthreat|where)|AUTOTEST alliance|Exception"
+10 houseunit FV@#2 62 62
+10 houseunit E1@#2 64 62
+15 enter E1 62 62 enemy
+300 where E1
+300 cellthreat 62 62 player
+301 alliance 1
+310 cellthreat 62 62 player
+311 alliance 1
+320 cellthreat 62 62 player
+330 quit
