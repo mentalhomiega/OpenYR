@@ -105,9 +105,10 @@ int Self_Delay(TechnoTypeClass const * type)
 
 /// <summary>
 /// Attaches the warhead's effect to the object, or restarts the duration of the one it already
-/// has from that warhead unless the warhead is AttachEffect.Cumulative (Ares).
+/// has from that warhead unless the warhead is AttachEffect.Cumulative (Ares). The animation belongs to the attacker, so a
+/// warhead of its own that heals allies heals those of the attacker and not the victim.
 /// </summary>
-void AttachedEffectsClass::Attach(TechnoClass * owner, WarheadTypeClass const * warhead)
+void AttachedEffectsClass::Attach(TechnoClass * owner, WarheadTypeClass const * warhead, HouseClass const * attacker)
 {
 	AttachEffectTypeClass const & type = warhead->AttachEffect;
 	if (!type.Is_Defined()) {
@@ -132,6 +133,7 @@ void AttachedEffectsClass::Attach(TechnoClass * owner, WarheadTypeClass const * 
 	} else {
 		EffectStruct added;
 		added.Warhead = warhead;
+		added.Attacker = attacker;
 		added.Remaining = type.Duration;
 		Effects.push_back(added);
 		effect = &Effects.back();
@@ -335,7 +337,7 @@ void AttachedEffectsClass::Update_Anim(TechnoClass * owner, EffectStruct & effec
 		&& !(type.IsTemporalHidesAnim && owner->IsBeingWarpedOut);
 
 	if (show && effect.Anim == nullptr) {
-		effect.Anim = Create_Status_Anim(owner, type.Animation, nullptr);
+		effect.Anim = Create_Status_Anim(owner, type.Animation, effect.Attacker);
 	} else if (!show) {
 		Remove_Anim(effect);
 	}

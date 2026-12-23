@@ -1,0 +1,16 @@
+; The animation of a warhead's attached effect belongs to the house that fired the warhead. The Stalker's draining grenade (StalkerDrainWH)
+; leaves DRAINFX on its victim, whose warhead heals allies only (AffectsEnemies=no): those of the Stalker, not the victim.
+; An enemy Stalker's victim, a G.I. (E1), is alone; a wounded Initiate (INIT) of the Stalker's house stands two cells from it.
+; Expected: the change lines show the G.I. going from 135 to 120, 75, 60, 45, 30 and 15 without regaining a point, then dead before frame 280,
+; and the Initiate regaining 3 points every other frame after a hit. Before the change the G.I. regained 3 points every other frame, up to its full 135, and never died.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/mo-effect-anim-attacker.txt -Mods MentalOmega -Uncapped -Seconds 150 -Filter "change .* type (E1|INIT)|Exception"
+30 command CenterBase
+35 reveal
+100 own STALKER 56 36
+101 own INIT 60 38
+102 spawn E1 60 36
+140 damage INIT 60
+148 samplechanges 1
+150 strike STALKER 60 36
+650 quit

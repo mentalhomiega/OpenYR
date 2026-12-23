@@ -8106,7 +8106,7 @@ void TechnoClass::Attach_Warhead_Effects_To_Self(WarheadTypeClass const * warhea
 	if (Is_Iron_Curtained() && !warhead->AttachEffect.IsPenetratesIronCurtain) {
 		return;
 	}
-	AttachedEffects.Attach(this, warhead);
+	AttachedEffects.Attach(this, warhead, House);
 }
 
 
@@ -8217,7 +8217,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	// A warhead with a 0% Verses against the object's armor attaches no effect (Ares AttachEffect).
 	if (warhead != NULL && warhead->AttachEffect.Is_Defined() && Strength > 0 && effects_apply
 		&& (!Is_Iron_Curtained() || warhead->AttachEffect.IsPenetratesIronCurtain)) {
-		AttachedEffects.Attach(this, warhead);
+		AttachedEffects.Attach(this, warhead, attacking_house != NULL ? attacking_house : sourcehouse);
 	}
 
 	// A Flash.Duration warhead makes an object whose armor it affects flash for that many frames (Ares).
