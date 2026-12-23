@@ -53675,7 +53675,7 @@ ShareSource:
     _provenance:
       default_candidate: null
       declared_in: VoxelAnimTypeClass
-      member: share_source
+      member: ShareSource
       source: code/vanimtype.cpp
       guard: null
     level: VoxelAnimTypeClass
