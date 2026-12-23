@@ -2266,6 +2266,10 @@ static UIReconnectState Reconnect_Notice(FrameSyncStruct * their, int num_conn, 
 
 		player.Color = (progress > 480) ? "#c80000" : ((progress > 240) ? "#c8c800" : "#00c800");
 		player.Filled = (progress >= 900) ? 0.0f : (1.0f - (float)progress / 900.0f);
+		if (index > 0) {
+			player.Waited = std::to_string(progress / TIMER_SECOND) + " s";
+			player.Removable = true;
+		}
 		state.Players.push_back(std::move(player));
 	}
 

@@ -99,7 +99,7 @@ bool UI_Show_Sample_Dialog(std::string const & name)
 		UI_Version_Dialog();
 	} else if (name == "reconnect") {
 		UIReconnectState state;
-		state.Players = {{"Guest Two", 0.7f, "#ff6060"}, {"Guest Three", 0.3f, "#ffcc66"}};
+		state.Players = {{"You", 1.0f, "#00c800"}, {"Guest Two", 0.3f, "#c80000", "11 s", true}, {"Guest Three", 0.7f, "#c8c800", "5 s", true}};
 		state.Messages = {"Waiting for Guest Two", "Guest Three is catching up"};
 		state.TimeRemaining = "Time remaining: 0:42";
 		Reconnect_Box().Show(state);
