@@ -76,7 +76,7 @@ The host's game serves the recording of the match as it is made, whether or not 
 
 | Part | Where |
 | --- | --- |
-| The bytes: `WriterClass` hands its header and then blocks of whole records to a listener, and `Append_Records` adds them to a replay | `code/replayfile.*` |
+| The bytes: `WriterClass` hands its header and then blocks of whole records to a listener, and `Parse_Live_Header` and `Append_Live` make a growing replay of them | `code/replayfile.*` |
 | The server and the client, with every limit below. Neither knows the engine | `code/watchstream.*` |
 | Who serves, who may watch, and what the player is told | `code/watchlive.*` |
 | How playback keeps up: `Replay_Serve_Live` | `code/replay.cpp` |
@@ -102,6 +102,8 @@ The transfer runs over TCP on the port number the game's UDP socket has, on a th
 A stopped or broken connection ends the view at the last frame that can run, and a message says why. The label at the top reads Watching, with `waiting` or `catching up` when that holds.
 
 `scripts/run_netsync.ps1 -Watchers 2` starts copies that watch side A late and compares their check values with side A's on every frame. `-WatchFault Stop` and `-WatchFault Freeze` stop or freeze the last of them. In scripts, `latespectators <seconds>` serves the next network match and `watchlive <address> <port>` watches one. `tests/autotest/lan-late-host.txt` and `lan-late-watch.txt` do the same through the LAN lobby. `tests/watchstream` is a contract test of the transfer with silent, flooding, hung and lying peers.
+
+A match that is taken back to a save, such as a timed save after the players fell out of sync, ends its recording there. Spectators see it up to that point, and the match cannot be watched from then on.
 
 Matches of the CnCNet room are not served. That would need a relay, because the players' machines cannot be reached from outside, and a key for each match so that the relay gives the stream only to those the room lets in.
 

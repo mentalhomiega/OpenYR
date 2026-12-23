@@ -146,6 +146,17 @@ Choose Multiplayer > Local network (LAN). A match seats up to 16 players, comput
 The host adds and removes seats with Add Seat and Remove Seat. Choose Spectator as your side to
 watch. If someone has joined but not pressed Accept, the host's Start reads Force start.
 
+Up to four people can also watch a match that is already running. This works on a local network only
+for now, not in the CnCNet lobby.
+
+- The host switches on Late Spectators in the room before Go!. It is off each time a room opens.
+- To watch, open Local network (LAN), pick the running game in the Network games list and press Watch.
+  You need the same OpenYR build and the same mods as the host.
+- You see the match three minutes behind the players and cannot give orders. If it has run for less
+  than that, a box counts down to the start.
+- The players must not notice you. Tell us if their match stutters when somebody starts to watch, or
+  if what you see differs from what they played.
+
 ### Built-in CnCNet lobby (experimental)
 
 OpenYR has its own CnCNet lobby, so you do not need the CnCNet client. The CnCNet admins allow us to

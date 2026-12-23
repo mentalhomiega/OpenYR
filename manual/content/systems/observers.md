@@ -118,4 +118,4 @@ The host of a LAN game can switch on Late Spectators in the room. The switch is 
 
 A late spectator has no seat in the match. The players' machines wait for nothing from them, and their leaving is not announced. They need the same build of the game and the same mods as the host.
 
-The stream comes from the host's machine. When the match is decided, the part still held back is sent at once. When the host leaves before that, spectators still get it with the delay as long as the host's game stays open.
+The stream comes from the host's machine. When the match is decided, the part still held back is sent at once. When the host leaves before that, spectators still get it with the delay as long as the host's game stays open. When the players go back to a saved point of the match, the view ends there.
