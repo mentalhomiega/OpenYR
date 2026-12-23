@@ -2364,6 +2364,12 @@ bool FootClass::Unlimbo(Coord const & coord, Dir256 dir)
 		*/
 		Revealed(House);
 
+		// It sees the ground around it at once, as gamemd's UpdateSight does (0x70AF50 from TechnoClass::Unlimbo, 0x6F6CA0).
+		// Revealed does not look when its cell already told the player of it, which is before IsLocked is set.
+		if (Session.Type != GAME_NORMAL || House->Is_Player_View()) {
+			Look(false);
+		}
+
 		/*
 		**	Start in a still (non-moving) state.
 		*/
