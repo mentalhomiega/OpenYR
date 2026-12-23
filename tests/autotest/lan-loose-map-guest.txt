@@ -17,6 +17,5 @@ ui wait 6000
 ui press Accept
 
 0 log loose map start
-10 matchoptions
 600 log loose map frame 600
 610 quit

@@ -19,6 +19,5 @@ ui disabled go
 ui click go
 
 0 log loose map start
-10 matchoptions
 600 log loose map frame 600
 610 quit
