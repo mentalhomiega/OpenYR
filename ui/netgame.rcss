@@ -121,6 +121,8 @@ body.seatrow #players { height: 96dp; }
 #seatbar { left: 85dp; top: 62dp; width: 170dp; height: 22dp; display: flex; }
 #seatbar button { position: relative; left: auto; top: auto; flex: none; width: auto; height: 22dp; margin: 0 2dp 0 0; padding: 0 6dp; font-size: 11dp; }
 #seatbar button.disabled { opacity: 0.4; }
+#latewatch { left: 258dp; top: 206dp; width: 160dp; height: 17dp; }
+.guest #latewatch { color: #848a84; }
 .guest #players { height: 111dp; }
 
 #players .item

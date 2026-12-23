@@ -55,7 +55,8 @@ enum UINetSwitch
 	UI_NET_ENGINEER,
 	UI_NET_REDEPLOY,
 	UI_NET_SUPERWEAPONS,
-	UI_NET_BUILD_OFF_ALLY
+	UI_NET_BUILD_OFF_ALLY,
+	UI_NET_LATE_SPECTATORS
 };
 
 
@@ -206,6 +207,10 @@ struct UINetLobbyState
 	bool Redeploy = true;
 	bool SuperWeapons = true;
 	bool BuildOffAlly = false;
+	/// LAN lobby only: whether people may watch the match once it runs. A CnCNet room does not show the switch.
+	bool LateRow = false;
+	bool LateSpectators = false;
+	std::string LateTip;
 
 	int GameSpeed = 0;
 	int AIPlayers = 0;
@@ -249,6 +254,7 @@ struct UINetLobbyState
 	bool ForceOpen = false;
 	std::string ForceText;
 	bool CanJoin = false;   // The Network games list has a game picked other than the lobby itself.
+	bool CanWatch = false;  // The picked game runs and its host lets people watch, so the Join button reads Watch.
 	/// Set by the presenter: whether a player the host may remove is picked in the list, and the kick button's tip.
 	bool CanKick = false;
 	std::string KickTip;

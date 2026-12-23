@@ -224,6 +224,7 @@ struct NodeNameType {
 			unsigned char IsOpen;		// is the game open?
 			unsigned char Addon;
 			unsigned int LastTime;		// last time we heard from this guy
+			unsigned int WatchTime;		// last time its host said that late spectators may watch, or 0
 		} Game;
 		struct {
 			int House;					// "ActLike" House of this player
@@ -299,6 +300,7 @@ struct GlobalPacketType {
 		struct {
 			unsigned int IsOpen		: 1;		// 1 = game is open for joining
 			unsigned int IsFirestorm : 1;		//
+			unsigned int IsWatchable : 1;		// 1 = the sender serves its running match to late spectators
 		} GameInfo;
 		struct {
 			int House;							// player's House

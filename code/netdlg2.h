@@ -16,6 +16,8 @@
 #include "ui/screens/netlobby/uinetlobby.h"
 #include "win.h"
 
+#include <string>
+
 struct GlobalPacketType;
 class IPXAddressClass;
 
@@ -54,7 +56,12 @@ void Net2Kick(char const * name);
 void Net2Pick_Map(void);
 // Puts the map at this place in Session.Scenarios on the hosted game, as picking it does.
 void Net2_Set_Map(int index);
+// Joins the open game that is picked, or leaves the lobby to watch a running one whose host allows it.
 void Net2Join_Game(void);
+bool Net2Can_Watch_Game(void);
+
+// Whether the player left the lobby to watch a match, and where its host is. Asking forgets it.
+bool Net2Take_Watched_Game(std::string & host, unsigned short & port);
 void Net2Host_Game(void);
 // Whether people may join the match to watch (the host's choice), how many of the roster play, and whether the person at a
 // roster index watches. Net2Take_Spectators keeps what a guest was told.

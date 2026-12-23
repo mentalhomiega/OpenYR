@@ -29,6 +29,7 @@
 		<button id="moreseats" class="mid" data-class-disabled="!canaddseat" desc="Adds a seat, for a match of more players than the map has numbered starts. The extra players start on open ground." data-event-click="queue('moreseats')"><span class="label">Add Seat</span></button>
 		<button id="fewerseats" class="mid" data-class-disabled="!canremoveseat" desc="Takes the last added seat away." data-event-click="queue('fewerseats')"><span class="label">Remove Seat</span></button>
 	</div>
+	<label class="check" id="latewatch" data-if="laterow" data-attr-tip="latetip"><input type="checkbox" id="latewatchbox" data-attrif-checked="latespectators" data-attrif-disabled="!host" data-event-click="queue('latespectators', latespectators ? 0 : 1)"/>Late Spectators</label>
 	<span id="seatnote" data-if="seatnote != ''" data-attr-tip="seatnote">{{seatnote}}</span>
 	<span id="roomtitle" data-if="roomtitle != ''" data-attr-tip="roomtip">{{roomtitle}}</span>
 	<span id="roomchannel" data-if="roomtitle != ''">{{roomchannel}}</span>

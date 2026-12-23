@@ -43,6 +43,7 @@
 #include "ui/screens/msgbox/uimsgbox.h"
 #include "ui/screens/scenario/uiscenario.h"
 #include "utf8.h"
+#include "watchlive.h"
 #include "wdtnet.h"
 #include "worlddom.h"
 #include "startspots.h"
@@ -329,6 +330,7 @@ void PumpGameopts(bool force, bool now)
 
 			SendPublicGameopts(buffer);
 			SendPublicGameopts(Net2Spectators_Allowed() ? "S1" : "S0");
+			SendPublicGameopts(Watch_Live_Allowed() ? "W1" : "W0");
 			Lan_Lobby_Send();
 		}
 	}
@@ -375,6 +377,17 @@ void SendPrivateGameopts(char const * player, char const * options)
 			Ipx.Send_Global_Message(&Session.GPacket, sizeof(Session.GPacket), 1, &Session.Players[i]->Address);
 			Call_Back();
 		}
+	}
+}
+
+
+// A host that changes the match takes back every guest's accept, and each guest takes back its own.
+static void Take_Back_Accept(void)
+{
+	if (Net2GetAccept(NULL) == 1) {
+		Net2SetAccept(NULL, 0);
+		PMessagePrintf(-1, Fetch_String(TXT_HOST_CHANGED_OPTIONS));
+		SendPublicGameopts("A0");
 	}
 }
 
@@ -443,12 +456,19 @@ bool DecodePubGameopt(char * options, char * name)
 		return(false);
 	}
 
+	if (token[0] == 'W') {
+		bool const allowed = atol(&token[1]) != 0;
+		if (allowed != Watch_Live_Allowed()) {
+			Watch_Live_Allow(allowed);
+			Take_Back_Accept();
+		}
+		free(string);
+		return(false);
+	}
+
 	if (token[0] == 'L') {
-		// A host that changes the mode or an option takes back every guest's accept, as any other option does.
-		if (Lan_Lobby_Take_Text(token) && Net2GetAccept(NULL) == 1) {
-			Net2SetAccept(NULL, 0);
-			PMessagePrintf(-1, Fetch_String(TXT_HOST_CHANGED_OPTIONS));
-			SendPublicGameopts("A0");
+		if (Lan_Lobby_Take_Text(token)) {
+			Take_Back_Accept();
 		}
 		free(string);
 		return(false);

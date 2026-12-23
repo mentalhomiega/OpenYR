@@ -63,6 +63,7 @@
 #include "ui/screens/netlobby/uinetlobby.h"
 #include "utf8.h"
 #include "version.h"
+#include "watchlive.h"
 #include "winstub.h"
 #include "wsproto.h"
 #include "wspudp.h"
@@ -72,6 +73,7 @@
 #include <cstring>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 static_assert(ModSync::CAPACITY == MOD_SIGNATURE_MAX, "the packet field holds one mod signature");
@@ -730,8 +732,44 @@ void Net2_Set_Map(int index)
 }
 
 
+// The host of the match the player chose to watch, from the lobby's end until the menu starts it.
+static std::string Watched_Host;
+static unsigned short Watched_Port = 0;
+
+
+/// <summary>
+/// Whether the picked game is running and its host said a moment ago that people may watch it.
+/// </summary>
+bool Net2Can_Watch_Game(void)
+{
+	if (CurGame < 1 || CurGame >= Session.Games.Count()) {
+		return(false);
+	}
+	NodeNameType const & game = *Session.Games[CurGame];
+	return(!game.Game.IsOpen && game.Game.WatchTime != 0 && TickCount - game.Game.WatchTime < 15 * TIMER_SECOND);
+}
+
+
+bool Net2Take_Watched_Game(std::string & host, unsigned short & port)
+{
+	host = Watched_Host;
+	port = std::exchange(Watched_Port, static_cast<unsigned short>(0));
+	return(port != 0);
+}
+
+
 void Net2Join_Game(void)
 {
+	if (Net2Can_Watch_Game()) {
+		IPXAddressClass const & address = Session.Games[CurGame]->Address;
+		uint32_t const ip = address.Get_IP();
+		unsigned char const * const parts = reinterpret_cast<unsigned char const *>(&ip);	// The address and the port are in network order.
+		Watched_Host = std::to_string(parts[0]) + "." + std::to_string(parts[1]) + "." + std::to_string(parts[2]) + "." + std::to_string(parts[3]);
+		Watched_Port = Socket_Network_Port(address.Get_Port());
+		_netresponse = UI_NET_CANCEL;
+		return;
+	}
+
 	Session.NetStealth = false;
 	Session.Write_MultiPlayer_Settings();
 
@@ -1019,6 +1057,7 @@ void Net2_Show_Lobby(Net2LobbyPhaseType phase)
 		Lan_Network_Options = NetTiming::HostNetworkOptions();
 		Lan_Spectators_Host = true;
 		Lan_Spectators_Guest = true;
+		Watch_Live_Allow(false);
 	}
 
 	Net2LobbyPhase = phase;
@@ -1891,6 +1930,7 @@ bool Process_Global_Packet(GlobalPacketType *packet, IPXAddressClass *address)
 			strcpy(mypacket.Name, Session.GameName);
 			mypacket.GameInfo.IsOpen = Session.NetOpen;
 			mypacket.GameInfo.IsFirestorm = Addon_Enabled(ADDON_FIRESTORM);
+			mypacket.GameInfo.IsWatchable = !Session.NetOpen && ScenarioActive && Watch_Live_Is_Serving();
 
 			Ipx.Send_Global_Message (&mypacket, sizeof(GlobalPacketType), 1,
 				address);
@@ -2106,6 +2146,9 @@ static void Get_Join_Responses(void)
 		//------------------------------------------------------------------------
 		if (Session.GPacket.Command==NET_ANSWER_GAME) {
 
+			// Every player of a running game answers for it, and only its host serves spectators.
+			bool const watchable = !Session.GPacket.GameInfo.IsOpen && Session.GPacket.GameInfo.IsWatchable;
+
 			//.....................................................................
 			// See if this name is unique
 			//.....................................................................
@@ -2113,6 +2156,10 @@ static void Get_Join_Responses(void)
 			for (i = 1; i < Session.Games.Count(); i++) {
 				if (!strcmp(Session.Games[i]->Name, Session.GPacket.Name)) {
 					found = 1;
+					if (watchable) {
+						Session.Games[i]->Address = Session.GAddress;
+						Session.Games[i]->Game.WatchTime = TickCount;
+					}
 
 					//...............................................................
 					// If name was found, update the node's time stamp & IsOpen flag.
@@ -2166,6 +2213,7 @@ static void Get_Join_Responses(void)
 				who->Game.IsOpen = Session.GPacket.GameInfo.IsOpen;
 				who->Game.Addon = Session.GPacket.GameInfo.IsFirestorm;
 				who->Game.LastTime = TickCount;
+				who->Game.WatchTime = watchable ? static_cast<unsigned int>(TickCount) : 0;
 				Session.Games.Add (who);
 
 				//..................................................................

@@ -548,8 +548,8 @@ namespace NetGlobal
 			return(DecodeError::UNTERMINATED_OPTIONS);
 		}
 
-		// An accept status, or the host's word on spectators, is a single number with no fields to check.
-		if (text[0] == 'A' || text[0] == 'S') {
+		// An accept status, or the host's word on spectators or late spectators, is a single number with no fields to check.
+		if (text[0] == 'A' || text[0] == 'S' || text[0] == 'W') {
 			return(DecodeError::NONE);
 		}
 

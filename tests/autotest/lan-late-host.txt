@@ -1,0 +1,30 @@
+; The host of a LAN game that lan-late-watch.txt watches after it has started. The host switches Late Spectators on, starts a match against one
+; computer player, loses on frame 2400 and stays in the menu, so that the watcher gets the part of the match that was still held back.
+; Expected: "WATCH serving this match", then "WATCH the recording ended, decided, spectators 1".
+; Manual: needs two copies of the game with OPENYR_LAN_MEET=1, each in its own folder (the second with -BinDir, a copy of bin\Release); start
+; the watcher about 6 seconds after the host.
+;   scripts/run_autotest.ps1 -Script tests/autotest/lan-late-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 250 -Filter "AUTOTEST|UISCRIPT|WATCH|Exception"
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Lhost
+ui wait 500
+ui click new
+ui waitfor latewatchbox 60
+ui wait 1000
+ui shot lan-late-room-off
+ui click latewatchbox
+ui wait 1000
+ui set aiplayers 1
+ui wait 3000
+ui shot lan-late-room-on
+ui click go
+ui wait 3000
+
+0 latespectators 20
+0 continuelose
+300 log host frame 300
+2400 defeat player

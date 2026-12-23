@@ -1292,6 +1292,13 @@ restart:
 								selection = SEL_NONE;
 
 								Ipx.Shutdown();
+
+								std::string host;
+								unsigned short port = 0;
+								if (Net2Take_Watched_Game(host, port) && Spawner_Watch_Live(host, port, gameloaded)) {
+									process = false;
+									Theme.Stop(true);
+								}
 							}
 						}
 						break;

@@ -1,0 +1,23 @@
+; Watches the match of lan-late-host.txt from the Network games list after it has started.
+; Expected: the Join button reads Watch, the box counts the delay down, and the log ends with "REPLAY result: MATCH".
+; The host's script defeats him with a test step, which is not an order and so is not in the recording: this script does the same on that frame.
+; Manual: needs the matching host script in a second copy of the game.
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Lwatch
+ui wait 12000
+ui choose [Lhost's Game]
+ui wait 4000
+ui shot lan-late-list
+ui click join
+ui wait 1500
+ui shot lan-late-waiting
+ui wait 3000
+
+0 continuelose
+600 windowshot lan-late-view
+2400 defeat Americans

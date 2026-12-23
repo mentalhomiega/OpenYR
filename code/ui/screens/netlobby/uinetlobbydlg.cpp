@@ -44,6 +44,7 @@
 #include "ui/uipreview.h"
 #include "ui/uishell.h"
 #include "ui/uiview.h"
+#include "watchlive.h"
 #include "win.h"
 
 #include <algorithm>
@@ -447,6 +448,19 @@ static std::string Host_Start_Problem(std::string const & note, int starts, Seat
 }
 
 
+static std::string Late_Spectator_Tip(void)
+{
+	int const delay = Watch_Live_Delay();
+	char behind[32];
+	if (delay % 60 == 0) {
+		std::snprintf(behind, sizeof(behind), delay == 60 ? "%d minute" : "%d minutes", delay / 60);
+	} else {
+		std::snprintf(behind, sizeof(behind), "%d seconds", delay);
+	}
+	return(std::string("People on your network can watch the match once it runs, ") + behind + " behind. They cannot give orders.");
+}
+
+
 void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 {
 	state.Kind = Kind_Of(Net2LobbyPhase);
@@ -476,6 +490,10 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	}
 
 	state.CanJoin = state.Game >= 1;
+	state.CanWatch = Net2Can_Watch_Game();
+	state.LateRow = state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST;
+	state.LateSpectators = Watch_Live_Allowed();
+	state.LateTip = Late_Spectator_Tip();
 
 	UI_Fill_Stock_Colors(state.Colors, UI_Stock_Color_Count());
 	state.Players.clear();
@@ -747,6 +765,13 @@ void UINetLobbyEngineServiceClass::Set_Color(int index, unsigned int custom)
 
 void UINetLobbyEngineServiceClass::Set_Switch(UINetSwitch which, bool on)
 {
+	if (which == UI_NET_LATE_SPECTATORS) {
+		if (Net2LobbyPhase == NET2_LOBBY_HOST) {
+			Watch_Live_Allow(on);
+			PumpGameopts(1, 0);
+		}
+		return;
+	}
 	if (!UI_Net_Apply_Switch(which, on)) {
 		return;
 	}
