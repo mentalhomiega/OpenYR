@@ -16,6 +16,8 @@
 #include <future>
 #include <string>
 
+class FileEntryClass;
+
 /*
  * The save and load policy of a running game: when a save is written and under which name,
  * and how every machine of a network match agrees to load one. Serialization stays in
@@ -40,6 +42,12 @@ class SaveManagerClass
 
 		// The file the running game's quick save is written to and read from.
 		std::string Quick_Save_File(void) const;
+
+		// Remembers that the file holds the mission being played, so that a save under a name the player typed is found too.
+		void Note_Mission_Save(char const * file_name);
+
+		// The newest save of the campaign mission being played: one this run wrote or read, or one named after the mission.
+		bool Find_Mission_Save(FileEntryClass & found) const;
 
 		// Gives the quick and timed saves of total conversions their own names and picks the timed saves' first slots. Call it
 		// once when the game starts, unless a launch file gives the slots.
@@ -117,6 +125,11 @@ class SaveManagerClass
 
 		// The line a load made under a different set of mods still owes the message list.
 		std::string ModsNotice;
+
+		// The last save of a mission written or read, the mission it is of and when the file was written.
+		std::string NotedSaveFile;
+		std::string NotedSaveMission;
+		unsigned long long NotedSaveTime = 0;
 };
 
 extern SaveManagerClass SaveManager;

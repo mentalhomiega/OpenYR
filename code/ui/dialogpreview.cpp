@@ -16,6 +16,7 @@
 #include "ui/screens/abort/uiabort.h"
 #include "ui/screens/desync/uidesync.h"
 #include "ui/screens/display/uidisplay.h"
+#include "ui/screens/missionlost/uimissionlost.h"
 #include "ui/screens/msgbox/uimsgbox.h"
 #include "ui/screens/reconnect/uireconnect.h"
 #include "ui/screens/version/uiversion.h"
@@ -77,6 +78,15 @@ bool UI_Show_Sample_Dialog(std::string const & name)
 		state.RestartCaption = "Restart";
 		UIAbortPresenterClass presenter(state);
 		std::unique_ptr<UIViewClass> view = UI_Abort_View(presenter);
+		UI_Run_Modal(*view);
+	} else if (name == "mission-lost" || name == "mission-lost-new") {
+		UIMissionLostState state;
+		state.Mission = "Operation: Time Lapse";
+		state.SaveStamp = (name == "mission-lost") ? "23/12/2026  15:04" : "";
+		state.Difficulty = 1;
+		state.DifficultyNames = UI_Difficulty_Names();
+		UIMissionLostPresenterClass presenter(state);
+		std::unique_ptr<UIViewClass> view = UI_Mission_Lost_View(presenter);
 		UI_Run_Modal(*view);
 	} else if (name == "desync" || name == "desync-wait") {
 		PreviewDesyncServiceClass service(name == "desync");

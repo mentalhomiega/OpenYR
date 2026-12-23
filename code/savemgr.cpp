@@ -532,6 +532,71 @@ void SaveManagerClass::Prepare_Save_Files(void)
 }
 
 
+// When the saved game of the name was last written, or 0 when there is none.
+static unsigned long long Saved_Game_Time(char const * file_name)
+{
+	WIN32_FILE_ATTRIBUTE_DATA data;
+	if (!GetFileAttributesExA(Saved_Game_Name(file_name).c_str(), GetFileExInfoStandard, &data)) {
+		return(0);
+	}
+	return(((unsigned long long)data.ftLastWriteTime.dwHighDateTime << 32) | data.ftLastWriteTime.dwLowDateTime);
+}
+
+
+namespace
+{
+
+// Lists the saves of the campaign mission being played: the noted file, and the saves whose description ends with the
+// mission's name, as the quick and timed saves and the suggested name do.
+class MissionSaveListClass : public LoadOptionsClass
+{
+	public:
+		explicit MissionSaveListClass(std::string noted) : Noted(std::move(noted)) {}
+
+		virtual bool Read_File(FileEntryClass * entry, WIN32_FIND_DATAA * ff) override
+		{
+			return(LoadOptionsClass::Read_File(entry, ff) && entry->Type == GAME_NORMAL && entry->Loadable
+				&& entry->Num == Scen->Campaign
+				&& (_stricmp(entry->Filename, Noted.c_str()) == 0
+					|| (Scen->Description[0] != '\0' && std::string_view(entry->Descr).ends_with(Scen->Description))));
+		}
+
+		bool Newest(FileEntryClass & found)
+		{
+			Gather_Files();
+			if (Files.Count() == 0) {
+				return(false);
+			}
+			found = *Files[0];
+			return(true);
+		}
+
+	private:
+		std::string Noted;
+};
+
+}
+
+
+void SaveManagerClass::Note_Mission_Save(char const * file_name)
+{
+	if (Session.Type != GAME_NORMAL) return;
+
+	NotedSaveFile = file_name;
+	NotedSaveMission = Scen->ScenarioName;
+	NotedSaveTime = Saved_Game_Time(file_name);
+}
+
+
+bool SaveManagerClass::Find_Mission_Save(FileEntryClass & found) const
+{
+	// A file written again since holds another game.
+	bool const noted = _stricmp(NotedSaveMission.c_str(), Scen->ScenarioName) == 0
+		&& NotedSaveTime != 0 && Saved_Game_Time(NotedSaveFile.c_str()) == NotedSaveTime;
+	return(MissionSaveListClass(noted ? NotedSaveFile : std::string()).Newest(found));
+}
+
+
 /// <summary>
 /// Asks for a quick save at the next frame boundary.
 /// </summary>

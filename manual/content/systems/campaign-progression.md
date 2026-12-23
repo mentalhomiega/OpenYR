@@ -173,13 +173,15 @@ The chosen stage's `Scenario=` value is opened as the mission file. A load that 
 
 ## Losing and restarting
 
-Losing plays the mission's [`Lose`](/keys/lose/) movie and asks whether to replay. Replaying, or choosing to restart from the in-game menu, reloads the current mission and applies the carry-over state to it again, as a win does. The mission therefore starts with the same flags, money and timer it received when it was first reached.
+Losing plays the mission's [`Lose`](/keys/lose/) movie and opens the Mission Failed window. It offers Load Last Save, when a save of the mission exists, Restart, Difficulty and Main Menu. Difficulty sets what the restart is played at; it changes no unit. Restart, or choosing to restart from the in-game menu, reloads the current mission and applies the carry-over state to it again, as a win does. The mission therefore starts with the same flags, money and timer it received when it was first reached.
 
 A reload skips the briefing: the `Intro`, `Brief` and `Action` movies do not play, and a mission without a briefing movie does not open with its objectives page. The difficulty message appears on every load.
 
 A reload reads the mission file from disk again, so a file edited or replaced since the mission started takes effect. With the deployment's [`CarryScenarioFile=yes`](/formats/opents-ini/#what-a-save-carries), it reads the copy kept when the mission was loaded instead. That copy is what lets a client restart a mission after resuming a [saved game](/formats/save-games/#what-the-file-holds), because the client replaces `spawnmap.ini` with a stub when it resumes one.
 
-Declining the replay ends the game. Abandoning the mission from the in-game menu also ends it, and sets the campaign level number back to `1`.
+Load Last Save loads the newest save of the mission: one this run of the game wrote or read, or one whose name ends with the mission's name, as autosaves, quick saves and the suggested name do.
+
+Main Menu ends the game. Abandoning the mission from the in-game menu also ends it, and sets the campaign level number back to `1`.
 
 ## The campaign level number
 
