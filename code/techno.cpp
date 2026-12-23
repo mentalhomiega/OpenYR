@@ -12436,9 +12436,11 @@ bool TechnoClass::Can_Opportunity_Fire(void)
 		if (Mission != MISSION_GUARD) {
 			return(false);
 		}
-		WeaponTypeClass const * weapon = Get_Class_Weapon_Data(0)->Weapon;
-		int const select = TarCom != NULL ? What_Weapon_Should_I_Use(TarCom) : 0;
-		if (weapon != NULL && weapon->IsAreaFire && select == 0) {
+		// An object about to use an AreaFire second weapon, such as a dug-in Desolator, looks for no target. A SprayAttack type is asked
+		// about its first weapon instead (TechnoClass::vt_entry_3E4, 0x70DD70).
+		int const area = TClass->IsSprayAttack ? 0 : 1;
+		WeaponTypeClass const * weapon = Get_Class_Weapon_Data(area)->Weapon;
+		if (weapon != NULL && weapon->IsAreaFire && What_Weapon_Should_I_Use(TarCom) == area) {
 			return(false);
 		}
 	}

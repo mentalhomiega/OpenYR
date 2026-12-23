@@ -135,6 +135,8 @@ An object takes no target on its own, so it runs none of the Guard, Guard area o
 
 The aggressive team scan above still runs for a type with `CanPassiveAquire=no`. Such an object still attacks targets it is given, and the Hunt and team scans still run.
 
+On the Guard mission, an object whose type does not set `OpportunityFire=yes` also runs no scan while the weapon it is about to use is an [`AreaFire=yes`](/keys/areafire/#scope-weapontype) second weapon. A dug-in Desolator and a dug-in Yuri therefore take no target of their own.
+
 Two more conditions stop a scan before it starts. Either is enough, and each applies only to a human-owned object:
 
 - [`NoAutoFire=yes`](/keys/noautofire/) on the object's type;
