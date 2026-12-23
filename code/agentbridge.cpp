@@ -63,7 +63,7 @@ namespace {
 
 constexpr int CONNECT_TIMEOUT_MS = 180000;
 constexpr int IDLE_TIMEOUT_MS = 20 * 60 * 1000;
-constexpr std::size_t MAX_ENEMIES = 500;
+constexpr std::size_t MAX_ENEMIES = 4000;
 
 #ifdef _WIN32
 
