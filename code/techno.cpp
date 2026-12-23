@@ -8110,6 +8110,20 @@ void TechnoClass::Attach_Warhead_Effects_To_Self(WarheadTypeClass const * warhea
 }
 
 
+/// <summary>
+/// Gives this object the EMP of a warhead it fired itself, under the usual rules: the armor needs a nonzero Verses, the warhead
+/// must affect its owner and the Iron Curtain keeps it off. The EMP never destroys its own firer.
+/// </summary>
+void TechnoClass::Stun_Self(WarheadTypeClass const * warhead)
+{
+	bool const spared = WarheadRules::Warhead_Spares_House(true, true, warhead->IsAffectsOwner, warhead->IsAffectsAllies);
+	if (warhead->EMPDuration == 0 || spared || Strength <= 0 || warhead->Versus(TClass->Armor) == 0.0 || Is_Iron_Curtained()) {
+		return;
+	}
+	EMPulseClass::Hit(this, warhead, this);
+}
+
+
 bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * & warhead, TechnoClass * source, bool & forced, bool negative, HouseClass * sourcehouse, bool & effects_apply, bool keep_zero)
 {
 	DamageWarhead = warhead;

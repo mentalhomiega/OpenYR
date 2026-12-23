@@ -447,8 +447,8 @@ static void Collect_Cell_Hits(Coord const & coord, int strength, TechnoClass * s
 		 */
 		for (ObjectClass * object = cptr->Cell_Occupier(isbridge); object != NULL; object = object->Next) {
 			if (object == source && !source->TClass->IsDamageSelf && warhead != Rule->CrushWarhead) {
-				// The firer is spared the damage but still gets an attached effect, such as a shadow ring that cloaks the firer (Ares).
-				if (warhead->AttachEffect.Is_Defined()) {
+				// The firer is spared the damage but still gets an attached effect, such as a shadow ring that cloaks the firer, and an EMP (Ares).
+				if (warhead->AttachEffect.Is_Defined() || warhead->EMPDuration != 0) {
 					hits.push_back({object, (object->Target_Coord() - coord).Gamemd_Length(), true});
 				}
 				continue;
@@ -507,6 +507,11 @@ static void Deal_Blast_Damage(std::vector<BlastHit> const & hits, Coord const & 
 		if (hit.EffectsOnly) {
 			if (object->Is_Techno() && distance <= range) {
 				((TechnoClass *)object)->Attach_Warhead_Effects_To_Self(warhead);
+			}
+			// A shell that bursts at the muzzle is well above the firer, as that of Mental Omega's M.A.D.M.A.N. is, so its height does not count.
+			Coord const target = object->Target_Coord();
+			if (Gamemd_Length_2D(target.X - coord.X, target.Y - coord.Y) <= range) {
+				((TechnoClass *)object)->Stun_Self(warhead);
 			}
 			continue;
 		}
