@@ -12,6 +12,7 @@
 #include "_ui.h"
 #include "autotest.h"
 #include "conquer.h"
+#include "msgloop.h"
 #include "report/reportsend.h"
 #include "scorestage.h"
 #include "ui/screens/score/uiscore.h"
@@ -32,6 +33,7 @@ bool UI_Score_Dialog(UIScoreState const & state)
 	// The match is over, so this services the program without running the game's main loop.
 	bool noted = false;
 	UIResult const result = UIShell.Run_Modal(*view, [&presenter, &noted]() {
+		Windows_Message_Handler();
 		Call_Back();
 		if (presenter.Counted() && !noted) {
 			noted = true;
