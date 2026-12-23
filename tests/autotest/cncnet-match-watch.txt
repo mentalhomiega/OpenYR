@@ -11,7 +11,7 @@ ui wait 34000
 ui set password test
 ui wait 14000
 ui shot match-watch-lobby
-ui choose Commander's game
+ui choose Player's game
 ui wait 1000
 ui press Join
 ui wait 6000

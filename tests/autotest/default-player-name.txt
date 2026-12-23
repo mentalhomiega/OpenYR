@@ -1,0 +1,24 @@
+; A player who never set a name is Player online as in skirmish and LAN. The online lobby comes first, before a game setup has
+; read the saved name. Start the local IRC stand-in first: python -I scripts/cncnet_irc_standin.py --port 16668 --bots 0 --game-version 9.3.5
+; Expected: "value name Player" in the lobby and "attr input.handle value Player" in skirmish.
+; Run: scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/default-player-name.txt -Menus -MenuStyle Modern -Width 640 -Height 480 -Seconds 90 -Filter "AUTOTEST (value|attr)|no such|Exception|Room build" -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16668`nTunnel=127.0.0.1:50000"
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press Online lobby
+ui wait 8000
+ui value name
+ui shot name-online
+ui click back
+ui wait 2500
+ui press Back
+ui wait 1200
+ui press Single Player
+ui wait 1200
+ui press Skirmish
+ui wait 3000
+ui attr input.handle value
+ui shot name-skirmish
+ui problems
+ui quit

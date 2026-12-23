@@ -60,5 +60,5 @@ std::string CnCNet_Nick_From_Name(std::string_view name, int max_length)
 			break;
 		}
 	}
-	return(nick.empty() ? std::string("Commander") : nick);
+	return(nick.empty() ? std::string("Player") : nick);
 }
