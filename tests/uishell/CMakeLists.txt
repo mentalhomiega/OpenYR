@@ -66,6 +66,7 @@ opents_add_test(UIShell
         spectators.cpp
         ui/screens/savegame/uisavegame.cpp
         ui/screens/scenario/uiscenario.cpp
+        ui/screens/missionscore/uimissionscore.cpp
         ui/screens/score/uiscore.cpp
         ui/screens/skirmish/uiskirmish.cpp
         ui/uimappins.cpp

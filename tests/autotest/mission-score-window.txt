@@ -1,0 +1,44 @@
+; The score of a won campaign mission in the modern menu style: a menu window with the emblem animation, the rank and the
+; commendation, the difficulty with its star, the figures and three buttons. The script wins the first Allied mission, plays it
+; again with Replay Mission, wins it again and goes on with Continue, then wins the second mission and leaves for the main menu
+; (this run has none, so the game closes).
+; Expected: no "not found" line; the texts of the figures, with Normal and a star; "score screen shown ... hud elements 0
+; pointer shown"; Escape leaves the window open ("shown continue 1" after it); "Won mission: replay", "Won mission: continue" and
+; "Won mission: main menu", the last for the second mission; no audit or overflow findings; and no HANG line, as the window handles the
+; messages of Windows while it stands open for 8 seconds. Before the window
+; existed the first wait for its button found nothing.
+; Run: scripts/run_autotest.ps1 -Build agent131 -Script src-agent131/tests/autotest/mission-score-window.txt -Campaign -Map ALL01UMD.MAP -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 300 -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (text|shown|game over|score|error)|Won mission|UISCRIPT|Exception"
+0 continuewin
+0 keepscore
+60 command DebugWinMission
+ui waitfor replay 100
+ui wait 8000
+ui text #title
+ui text #mission
+ui text #rank
+ui text #difficulty
+ui text #enemies
+ui text #par
+ui shown star
+ui shot score-window
+ui audit
+ui overflow
+ui wkey escape
+ui wait 500
+ui shown continue
+ui click replay
+ui wait 9000
+ui shot score-replayed
+ui command DebugWinMission
+ui waitfor continue 100
+ui wait 1500
+ui click continue
+ui wait 12000
+ui command DebugWinMission
+ui waitfor mainmenu 100
+ui wait 3500
+ui text #mission
+ui shot score-second
+ui click mainmenu
+ui wait 1500
+ui quit

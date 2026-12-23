@@ -1,7 +1,7 @@
 ; The campaign mission score screen after the Allied mission ALL01UMD, won with the Win Mission cheat and continued to the score, with the
 ; modern HUD on. The HUD documents come off the screen while the score stands over the map and the game's pointer shows.
-; Expected: "AUTOTEST score screen shown frame N hud elements 0 pointer shown"; the capture shows the three panels with every figure
-; visible and no sidebar, command bar or objective text over them.
+; Expected: "AUTOTEST score screen shown frame N hud elements 0 pointer shown"; the capture shows the score window with every figure
+; visible (the three panels with -MenuStyle Classic) and no sidebar, command bar or objective text over them.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent113 -Script src-agent113/tests/autotest/score-hud-hidden.txt -Campaign -Map ALL01UMD.MAP -Width 1920 -Height 1080 -Seconds 300 -Settings "[Options]`r`nDebugMode=yes`r`nHudFramework=yes" -Filter "AUTOTEST game over|AUTOTEST score|Exception"
 ui briefing
 0 continuewin

@@ -120,6 +120,18 @@ It shows only what the player can know:
 The colour's name is the one the lobby gives it, in every player colour view, so players can use it when they talk to each
 other. The square beside it has the colour this machine draws the house in.
 
+## Mission score
+
+`code/ui/screens/missionscore` is the score of a won campaign mission in the modern menu style. `ScoreClass::Presentation`
+(`code/score.cpp`) collects the figures, plays the side's score theme and draws the side's blurred art behind the window, then
+`UI_Mission_Score_Dialog` shows it and returns the choice: Continue, Replay Mission or Main Menu. `Do_Win` (`code/scenario.cpp`)
+acts on it. The emblem animation is the side's `CampaignScore.Animation` shape with its dark blue background left out
+(`ScoreStageClass::Keyed_Picture`), and it steps every tenth of a second as in Yuri's Revenge.
+
+Enter continues. Escape does nothing, as on the original screen, so a player who skips the win movie with it still sees the
+score. The classic menu style keeps the drawn screen of the interface style, and the modern style falls back to its
+three panels if the window cannot open.
+
 ## Loading notice
 
 With the modern menus, a long load shows the loading notice: the wait box at the centre of the

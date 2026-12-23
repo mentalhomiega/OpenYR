@@ -43,6 +43,7 @@
 #include "ui/screens/restate/uirestate.h"
 #include "ui/screens/savegame/uisavegame.h"
 #include "ui/screens/scenario/uiscenario.h"
+#include "ui/screens/missionscore/uimissionscore.h"
 #include "ui/screens/score/uiscore.h"
 #include "ui/screens/skirmish/uiskirmish.h"
 #include "ui/screens/hudsettings/uihudsettings.h"
@@ -7800,6 +7801,99 @@ static void Check_Skirmish_Layout(Rml::Context & context, CountingSystemInterfac
 }
 
 
+void Test_Mission_Score_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
+{
+	std::filesystem::path const before = Enter_Style_Folder("missionscore-modern", "modern");
+	Rml::Vector2i const size = context.GetDimensions();
+
+	UIMissionScoreState state;
+	state.Title = "Mission Score";
+	state.Mission = "Time Lapse";
+	state.Rank = "Your rank is: 1st Lieutenant";
+	state.Message = "Your quick thinking caught both the Soviets and Yuri off guard. The Soviet invasion of San Francisco has been thwarted, and Yuri's plans have been thrown into disarray. Well done, Commander.";
+	state.EnemiesLabel = "Enemies Destroyed";
+	state.EnemiesValue = "1234";
+	state.ParLabel = "Par Time";
+	state.ParValue = "00:20:00";
+	state.YourLabel = "Your Time";
+	state.YourValue = "12:34:56";
+	state.Difficulty = "Hard";
+	state.Medal = 4;
+	state.ContinueCaption = "Continue";
+	state.ContinueTip = "Continue to the next scenario.";
+
+	FakeClockClass clock;
+	int pictures = 0;
+	auto const picture = [&pictures](UIMapPreviewImage & image) {
+		pictures++;
+		image.Width = 424;
+		image.Height = 220;
+		image.Pixels.assign(424 * 220 * 4, 128);
+		return(true);
+	};
+
+	auto const choice_of = [&](char const * intent) {
+		UIMissionScorePresenterClass presenter(state, clock, picture);
+		Drive(presenter, intent);
+		return(presenter.Result.has_value() ? (int)presenter.Choice : -1);
+	};
+	Check(choice_of("continue") == (int)UIMissionScoreChoice::Continue && choice_of("ok") == (int)UIMissionScoreChoice::Continue, "the mission score goes on with its button and with Enter");
+	Check(choice_of("replay") == (int)UIMissionScoreChoice::Replay && choice_of("mainmenu") == (int)UIMissionScoreChoice::MainMenu, "the mission score offers the mission again and the main menu");
+	Check(choice_of("cancel") == -1, "Escape does not leave the mission score");
+
+	pictures = 0;
+	clock.Now = 0;
+	UIMissionScorePresenterClass animated(state, clock, picture);
+	Check(pictures == 1, "the emblem shows its first frame at once");
+	clock.Now = 99;
+	animated.Refresh();
+	Check(pictures == 1, "the emblem holds a frame for a tenth of a second");
+	clock.Now = 100;
+	animated.Refresh();
+	animated.Refresh();
+	Check(pictures == 2, "the emblem then steps by one frame");
+
+	UIMissionScorePresenterClass still(state, clock, [](UIMapPreviewImage &) { return(false); });
+	Check(still.Emblem.Generation == 0, "a side with no emblem shows none");
+
+	int const problems = system.Problems;
+	UIMissionScorePresenterClass presenter(state, clock, picture);
+	std::unique_ptr<UIViewClass> view = UI_Mission_Score_View(presenter);
+	Check(Rml(*view).Prepare(context), "the mission score prepares against the test context");
+	view->Show(true);
+	view->Sync();
+	context.Update();
+	context.Render();
+	Check(system.Problems == problems, "the mission score raises no RmlUi warning or error");
+
+	Rml::ElementDocument * document = Rml(*view).Document();
+	Check(document->QuerySelector("#star.gold") != nullptr, "the mission score shows the star of the difficulty");
+	auto const edge = [document](char const * id) {
+		Rml::Element * const element = document->GetElementById(id);
+		return(element == nullptr ? Rml::Vector2f(100000.0f, 100000.0f) : element->GetAbsoluteOffset(Rml::BoxArea::Border) + element->GetBox().GetSize(Rml::BoxArea::Border));
+	};
+	Rml::Vector2f const window = edge("reveal");
+	bool inside = true;
+	for (char const * const id : {"side-emblem", "words", "your", "replay", "continue"}) {
+		inside = inside && edge(id).x < window.x - 8.0f && edge(id).y < window.y - 8.0f;
+	}
+	Check(inside && window.y - edge("continue").y < 40.0f, "the mission score fits its window, with the buttons at its foot");
+	Rml::Element * const emblem = document->GetElementById("side-emblem");
+	Check(emblem != nullptr && emblem->GetClientWidth() == 424.0f && emblem->GetClientHeight() == 220.0f, "the emblem keeps the shape of its frames");
+	Rml::Element * const words = document->GetElementById("words");
+	Check(words != nullptr && words->GetScrollHeight() <= words->GetClientHeight() + 1.0f, "a long commendation fits beside the emblem");
+	view->Release();
+	context.Update();
+
+	context.SetDimensions(size);
+	std::filesystem::path const folder = std::filesystem::current_path();
+	std::filesystem::current_path(before);
+	std::filesystem::remove_all(folder);
+	Rml::Factory::ClearStyleSheetCache();
+	Rml::Factory::ClearTemplateCache();
+}
+
+
 void Test_Score_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
 {
 	std::filesystem::path const before = Enter_Style_Folder("score-modern", "modern");
@@ -8753,6 +8847,7 @@ void Test_Documents(void)
 		Test_Credits_Screen(*context, system);
 		Test_Save_Game_Screen(*context, system);
 		Test_Score_Screen(*context, system);
+		Test_Mission_Score_Screen(*context, system);
 		Test_Game_Options_Screen(*context, system);
 		Test_Message_Box_Screen(*context, system);
 		Test_Report_Screen(*context, system);

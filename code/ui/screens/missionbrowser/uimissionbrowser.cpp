@@ -114,6 +114,12 @@ std::string UI_Mission_Browser_Won_Text(UIMissionBrowserState const & state, UIB
 }
 
 
+UIMedalType UI_Mission_Level_Medal(int level)
+{
+	return(level <= 0 ? UI_MEDAL_BRONZE : level == 1 ? UI_MEDAL_SILVER : UI_MEDAL_GOLD);
+}
+
+
 UIMedalType UI_Mission_Browser_Medal(UIMissionBrowserState const & state, UIBrowserMission const & mission)
 {
 	if (!state.ShowProgress || !mission.Completed) {
@@ -122,7 +128,7 @@ UIMedalType UI_Mission_Browser_Medal(UIMissionBrowserState const & state, UIBrow
 	if (Won_Difficulty(state, mission) == nullptr) {
 		return(UI_MEDAL_OUTLINE);
 	}
-	return(mission.WonLevel <= 0 ? UI_MEDAL_BRONZE : mission.WonLevel == 1 ? UI_MEDAL_SILVER : UI_MEDAL_GOLD);
+	return(UI_Mission_Level_Medal(mission.WonLevel));
 }
 
 

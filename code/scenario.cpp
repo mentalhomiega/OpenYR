@@ -149,6 +149,7 @@
 #include "mpu.h"
 #include "msgbox.h"
 #include "ui/screens/missionlost/uimissionlost.h"
+#include "ui/screens/missionscore/uimissionscore.h"
 #include "netdlg.h"
 #include "netshare.h"
 #include "newmenu.h"
@@ -1599,7 +1600,24 @@ void Do_Win(void)
 		Keyboard->Clear();
 
 		if (!Scen->IsSkipScore) {
-			ScoreClass().Presentation();
+			switch (ScoreClass().Presentation()) {
+				case UIMissionScoreChoice::Replay:
+					DebugString("Won mission: replay\n");
+					if (Continue_With_Scenario(false)) {
+						Map.Render();
+					}
+					return;
+
+				case UIMissionScoreChoice::MainMenu:
+					DebugString("Won mission: main menu\n");
+					GameActive = false;
+					Show_Mouse();
+					return;
+
+				default:
+					DebugString("Won mission: continue\n");
+					break;
+			}
 		}
 
 		if (Scen->PostScoreMovie != VQ_NONE) {

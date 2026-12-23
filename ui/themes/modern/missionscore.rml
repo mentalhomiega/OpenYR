@@ -1,0 +1,40 @@
+<!--
+	*************************************************************************
+	                              O P E N  T S
+	*************************************************************************
+	SPDX-License-Identifier: GPL-3.0-or-later
+	Copyright 2026 OpenTS contributors
+
+	See LICENSE.md for applicable additional terms and warranty disclaimers.
+-->
+<rml>
+<head>
+	<title>Mission score</title>
+	<link type="text/template" href="dialog.rml"/>
+	<link type="text/rcss" href="lobbyextras.rcss"/>
+	<link type="text/rcss" href="missionscore.rcss"/>
+</head>
+<body class="dlg dlg-missionscore" template="dialog" data-model="missionscore">
+	<p id="title">{{title}}</p>
+	<div id="mission" data-if="mission != ''">{{mission}}</div>
+	<div id="result">
+		<surface id="side-emblem"/>
+		<div id="words">
+			<div id="rank" data-if="rank != ''">{{rank}}</div>
+			<div id="message">{{message}}</div>
+		</div>
+	</div>
+	<div id="figures">
+		<div class="figure" id="figure-difficulty" data-if="difficulty != ''"><div class="label">Difficulty</div><div class="value"><span id="star" class="medal" data-if="medal != 0" data-class-outline="medal == 1" data-class-bronze="medal == 2" data-class-silver="medal == 3" data-class-gold="medal == 4"/><span id="difficulty">{{difficulty}}</span></div></div>
+		<div class="figure"><div class="label">{{enemieslabel}}</div><div class="value"><span id="enemies">{{enemies}}</span></div></div>
+		<div class="figure"><div class="label">{{parlabel}}</div><div class="value"><span id="par">{{par}}</span></div></div>
+		<div class="figure"><div class="label">{{yourlabel}}</div><div class="value"><span id="your">{{your}}</span></div></div>
+	</div>
+	<div id="buttons">
+		<button id="mainmenu" class="big" tip="Leaves the campaign here and returns to the main menu." data-event-click="queue('mainmenu')">Main Menu</button>
+		<button id="replay" class="big" tip="Plays this mission again from its start, on the same difficulty." data-event-click="queue('replay')">Replay Mission</button>
+		<span class="space"></span>
+		<button id="continue" class="big primary" data-attr-tip="continuetip" data-event-click="queue('continue')">{{continuecaption}}</button>
+	</div>
+</body>
+</rml>

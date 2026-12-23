@@ -26,6 +26,7 @@
 #include "dbgprint.h"
 #include "dsurface.h"
 #include "globals.h"
+#include "goptions.h"
 #include "side.h"
 #include "houstype.h"
 #include "hud.h"
@@ -40,6 +41,10 @@
 #include "surface.h"
 #include "theme.h"
 #include "ui/hud/uihud.h"
+#include "ui/screens/missionbrowser/uimissionbrowser.h"
+#include "ui/screens/missionscore/uimissionscore.h"
+#include "ui/uienginehost.h"
+#include "ui/uimissionprogress.h"
 #include "winstub.h"
 
 #include <algorithm>
@@ -462,19 +467,81 @@ void Draw_Modern(ScoreStageClass & stage, Figures const & figures, Rect & emblem
 	stage.Print_Left(figures.Status.c_str(), left.X, top + panel_height + pad);
 }
 
+/*
+ * The frame after the given one in the emblem animation, which plays once from its start and then repeats its end.
+ */
+int Next_Emblem_Frame(int frame, int count)
+{
+	if (frame + 1 < count) {
+		return(frame + 1);
+	}
+	return(count > EMBLEM_LOOP_START ? EMBLEM_LOOP_START : 0);
+}
+
+/*
+ * The game may have hidden the pointer more than once before the score, so it is shown until it appears.
+ */
+void Show_Pointer(void)
+{
+	Show_Mouse();
+	for (int attempts = 0; attempts < 16 && MouseCursor->Is_Hidden(); attempts++) {
+		Show_Mouse();
+	}
+}
+
+/*
+ * Shows the score as a window of the modern menu style, over what the stage has put on the screen. Returns false when the
+ * window could not be opened.
+ */
+bool Show_Menu_Window(ScoreStageClass & stage, Figures const & figures, ShapeSet const * emblem, UIMissionScoreChoice & choice)
+{
+	UIMissionScoreState state;
+	state.Title = figures.Title;
+	state.Mission = Scen->Description;
+	state.Rank = figures.Rank;
+	state.Message = figures.Message;
+	state.EnemiesLabel = figures.EnemiesLabel;
+	state.EnemiesValue = figures.EnemiesValue;
+	state.ParLabel = figures.ParLabel;
+	state.ParValue = figures.ParValue;
+	state.YourLabel = figures.YourLabel;
+	state.YourValue = figures.YourValue;
+	state.ContinueCaption = figures.Caption;
+	state.ContinueTip = figures.Status;
+
+	std::vector<std::string> const names = UI_Difficulty_Names();
+	int const level = (int)Scen->Difficulty;
+	if (level >= 0 && level < (int)names.size()) {
+		state.Difficulty = names[level];
+		if (Scen->Campaign != CAMPAIGN_NONE && UI_Mission_Progress_In_Force()) {
+			state.Medal = UI_Mission_Level_Medal(level);
+		}
+	}
+
+	int const count = emblem != NULL ? emblem->Get_Count() : 0;
+	int frame = -1;
+	return(UI_Mission_Score_Dialog(state, [&](UIMapPreviewImage & picture) {
+		frame = Next_Emblem_Frame(frame, count);
+		return(stage.Keyed_Picture(emblem, frame, picture.Width, picture.Height, picture.Pixels));
+	}, choice));
+}
+
 }
 
 
 /// <summary>
-/// Shows the campaign mission score after a won mission, in the layout of the interface style: the
-/// classic 800 by 600 dialog or the modern three panels. The side's art is drawn behind it. Only the
-/// Continue button closes the screen; keys and clicks elsewhere do nothing.
+/// Shows the campaign mission score after a won mission: a window of the modern menu style, or in the classic menu
+/// style the layout of the interface style, the 800 by 600 dialog or the modern three panels. The side's art is drawn
+/// behind it. Only the buttons close the screen.
 /// </summary>
-void ScoreClass::Presentation(void)
+/// <returns>Returns with what the player chose to do next. The classic menu style only has Continue.</returns>
+UIMissionScoreChoice ScoreClass::Presentation(void)
 {
-	bool const modern = Modern_Interface();
+	UIMissionScoreChoice choice = UIMissionScoreChoice::Continue;
+	bool const window = !Options.IsClassicMenus;
+	bool const modern = window || Modern_Interface();
 	if (!Stage.Open(modern)) {
-		return;
+		return(choice);
 	}
 
 	// The score replaces the map view, so the HUD's panels and texts come off the screen and the pointer is the game's normal one.
@@ -510,45 +577,50 @@ void ScoreClass::Presentation(void)
 	ShapeSet * emblem = Stage.Load_Shape(art(&SideClass::CampaignScoreAnimation, EMBLEM[side]));
 
 	Rect const whole(0, 0, Stage.Width(), Stage.Height());
-	Rect emblem_box;
-	Rect button;
-
 	if (modern) {
-		// The side art is blurred over the whole screen and the panels go over it.
+		// The side art is blurred over the whole screen and the window or the panels go over it.
 		if (background != NULL) {
 			Stage.Draw_Shape_Frame(background, 0, whole);
 		}
 		Stage.Fill_Backdrop(*Stage.Canvas(), whole);
-		Draw_Modern(Stage, figures, emblem_box, button);
-	} else {
-		// A screen larger than the stage shows the same art around it, blurred and dimmed.
-		Rect column;
-		Draw_Classic_Art(Stage, background, plate, shell, button, column);
-		Stage.Fill_Backdrop(*HiddenSurface, whole);
-		Stage.Show_Screen();
-		Draw_Classic_Text(Stage, figures, column, button);
-		emblem_box = Rect(EMBLEM_X, EMBLEM_Y, EMBLEM_WIDTH, EMBLEM_HEIGHT);
 	}
 
-	Stage.Save_Base();
-	int frame = 0;
-	Draw_Emblem(emblem, frame, emblem_box, modern);
+	bool shown = false;
+	if (window) {
+		Stage.Present(whole);
+		Show_Pointer();
+		shown = Show_Menu_Window(Stage, figures, emblem, choice);
+	}
+	if (!shown) {
+		Rect emblem_box;
+		Rect button;
+		if (modern) {
+			Draw_Modern(Stage, figures, emblem_box, button);
+		} else {
+			// A screen larger than the stage shows the same art around it, blurred and dimmed.
+			Rect column;
+			Draw_Classic_Art(Stage, background, plate, shell, button, column);
+			Stage.Fill_Backdrop(*HiddenSurface, whole);
+			Stage.Show_Screen();
+			Draw_Classic_Text(Stage, figures, column, button);
+			emblem_box = Rect(EMBLEM_X, EMBLEM_Y, EMBLEM_WIDTH, EMBLEM_HEIGHT);
+		}
 
-	// A test run captures the screen next, so it shows the emblem at the end of its first pass.
-	if (AutoTest_Active() && emblem != NULL) {
-		frame = std::max(1, emblem->Get_Count()) - 1;
+		Stage.Save_Base();
+		int frame = 0;
 		Draw_Emblem(emblem, frame, emblem_box, modern);
-	}
-	Stage.Present(whole);
 
-	// The game may have hidden the pointer more than once before the score, so it is shown until it appears.
-	Show_Mouse();
-	for (int attempts = 0; attempts < 16 && MouseCursor->Is_Hidden(); attempts++) {
-		Show_Mouse();
-	}
-	AutoTest_Score_Shown();
+		// A test run captures the screen next, so it shows the emblem at the end of its first pass.
+		if (AutoTest_Active() && emblem != NULL) {
+			frame = std::max(1, emblem->Get_Count()) - 1;
+			Draw_Emblem(emblem, frame, emblem_box, modern);
+		}
+		Stage.Present(whole);
 
-	Wait_For_Click(emblem, emblem_box, button, frame, modern);
+		Show_Pointer();
+		AutoTest_Score_Shown();
+		Wait_For_Click(emblem, emblem_box, button, frame, modern);
+	}
 	Hide_Mouse();
 
 	Theme.Stop(true);
@@ -563,6 +635,7 @@ void ScoreClass::Presentation(void)
 	Show_Mouse();
 	Map.Revert_Mouse_Shape();
 	Keyboard->Clear();
+	return(choice);
 }
 
 
@@ -627,10 +700,7 @@ void ScoreClass::Wait_For_Click(ShapeSet const * animation, Rect const & box, Re
 		auto const now = Clock::now();
 		if (animation != NULL && now >= next) {
 			next = std::max(next + step, now);
-			current++;
-			if (current >= frame_count) {
-				current = (frame_count > EMBLEM_LOOP_START) ? EMBLEM_LOOP_START : 0;
-			}
+			current = Next_Emblem_Frame(current, frame_count);
 			Draw_Emblem(animation, current, box, modern);
 			Stage.Present(box);
 		}

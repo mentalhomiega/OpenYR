@@ -33,6 +33,7 @@
 #include "shapeset.h"
 #include "side.h"
 #include "theme.h"
+#include "ui/uitheme.h"
 #include "video.h"
 
 #include <algorithm>
@@ -543,23 +544,23 @@ std::vector<float> Key_Frame(ShapeSet const * shapes, int frame, ConvertClass & 
 
 
 /// <summary>
-/// Draws one frame of a shape set into a box on the stage, stretched to fill it, with its dark blue
-/// background left out so that it blends into what is already on the stage. The background is the dark blue
-/// pixels that have no bright pixel within a few pixels of them, and the frame's own edge fades out.
+/// Finds one frame of a shape set as premultiplied RGBA, four floats a pixel, with its dark blue background left out.
+/// The background is the dark blue pixels that have no bright pixel within a few pixels of them, and the frame's own edge
+/// fades out.
 /// </summary>
-/// <param name="box">The stage area the frame fills.</param>
+/// <returns>Returns with the frame, or NULL when there is none.</returns>
 /// <remarks>The frame is drawn through the drawer Load_Palette made. Each frame is keyed on first use and kept until the stage closes, the palette changes, or another shape is drawn.</remarks>
-void ScoreStageClass::Draw_Keyed_Frame(ShapeSet const * shapes, int frame, Rect const & box)
+std::vector<float> const * ScoreStageClass::Keyed_Frame(ShapeSet const * shapes, int frame)
 {
-	if (shapes == NULL || Drawer == NULL || box.Width <= 0 || box.Height <= 0) {
-		return;
+	if (shapes == NULL || Drawer == NULL) {
+		return(NULL);
 	}
 
 	int const width = shapes->Get_Width();
 	int const height = shapes->Get_Height();
 	int const count = shapes->Get_Count();
 	if (width <= 0 || height <= 0 || frame < 0 || frame >= count) {
-		return;
+		return(NULL);
 	}
 
 	// Frames are cached by the shape's address; Close or Load_Palette must run before a new shape can reuse a freed address.
@@ -573,6 +574,42 @@ void ScoreStageClass::Draw_Keyed_Frame(ShapeSet const * shapes, int frame, Rect 
 	if (source.empty()) {
 		source = Key_Frame(shapes, frame, *Drawer, width, height);
 	}
+	return(&source);
+}
+
+
+bool ScoreStageClass::Keyed_Picture(ShapeSet const * shapes, int frame, int & width, int & height, std::vector<std::uint8_t> & pixels)
+{
+	std::vector<float> const * const source = Keyed_Frame(shapes, frame);
+	if (source == NULL) {
+		return(false);
+	}
+	width = KeyedWidth;
+	height = KeyedHeight;
+	pixels.resize(source->size());
+	for (size_t at = 0; at < source->size(); at++) {
+		// Colors run to 255 and alpha to 1.
+		float const value = (*source)[at] * (at % 4 == 3 ? 255.0f : 1.0f);
+		pixels[at] = (std::uint8_t)std::clamp((int)(value + 0.5f), 0, 255);
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// Draws one frame of a shape set into a box on the stage, stretched to fill it, with its dark blue
+/// background left out so that it blends into what is already on the stage.
+/// </summary>
+/// <param name="box">The stage area the frame fills.</param>
+void ScoreStageClass::Draw_Keyed_Frame(ShapeSet const * shapes, int frame, Rect const & box)
+{
+	std::vector<float> const * const keyed = Keyed_Frame(shapes, frame);
+	if (keyed == NULL || box.Width <= 0 || box.Height <= 0) {
+		return;
+	}
+	std::vector<float> const & source = *keyed;
+	int const width = KeyedWidth;
+	int const height = KeyedHeight;
 
 	for (int dy = 0; dy < box.Height; dy++) {
 		int const row = box.Y + dy;
@@ -770,4 +807,18 @@ Rect ScoreStageClass::Stage_To_Screen(Rect const & area) const
 	int const right = FitOrigin.X + (int)std::ceil((area.X + area.Width) * Scale);
 	int const bottom = FitOrigin.Y + (int)std::ceil((area.Y + area.Height) * Scale);
 	return(Rect(left, top, right - left, bottom - top));
+}
+
+
+ScoreTintScope::ScoreTintScope(void) :
+	Before(UI_Theme_Forced_Tint())
+{
+	char const side = ScoreStageClass::Side_Letter();
+	UI_Theme_Force_Tint(side == 'A' ? UI_TINT_ALLIED : (side == 'Y' ? UI_TINT_YURI : UI_TINT_SOVIET));
+}
+
+
+ScoreTintScope::~ScoreTintScope(void)
+{
+	UI_Theme_Force_Tint(Before);
 }

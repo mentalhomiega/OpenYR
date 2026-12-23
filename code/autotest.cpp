@@ -452,6 +452,8 @@ static unsigned int LoadPaceMs = 0;
 bool ContinueAfterWin = false;
 // Set by a continuelose line; a lost game then carries on to its score screen instead of ending the run.
 bool ContinueAfterLose = false;
+// Set by a keepscore line; the score window then stays open until the script answers it.
+bool KeepScore = false;
 bool BoxAnswer = false;
 // Set when a won or lost game carries on past AutoTest_Game_Over; AutoTest_Post_Win reads it.
 bool PostGameContinue = false;
@@ -13174,13 +13176,17 @@ static bool Apply_Load_Time_Command(char const * command, std::string const & te
 		RequireRA2 = true;
 		return(true);
 	}
-	// continuewin and continuelose are kept when the script is read, so they need no step.
+	// continuewin, continuelose and keepscore are kept when the script is read, so they need no step.
 	if (std::strcmp(command, "continuewin") == 0) {
 		ContinueAfterWin = true;
 		return(true);
 	}
 	if (std::strcmp(command, "continuelose") == 0) {
 		ContinueAfterLose = true;
+		return(true);
+	}
+	if (std::strcmp(command, "keepscore") == 0) {
+		KeepScore = true;
 		return(true);
 	}
 	return(false);
@@ -13559,6 +13565,12 @@ void AutoTest_Require_RA2_Numbering(bool numbered)
 bool AutoTest_Post_Win(void)
 {
 	return(Active && PostGameContinue);
+}
+
+
+bool AutoTest_Closes_Score(void)
+{
+	return(AutoTest_Post_Win() && !KeepScore);
 }
 
 

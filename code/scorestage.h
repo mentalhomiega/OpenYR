@@ -13,6 +13,7 @@
 #include "rect.h"
 #include "theme.hh"
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -65,6 +66,9 @@ class ScoreStageClass
 		void Draw_Shape_Frame(ShapeSet const * shapes, int frame, Rect const & box);
 		void Draw_Shape_At(ShapeSet const * shapes, int frame, int x, int y, ConvertClass * drawer);
 		void Draw_Keyed_Frame(ShapeSet const * shapes, int frame, Rect const & box);
+
+		// The same frame as premultiplied RGBA bytes at its own size, for a menu to show. False when there is no such frame.
+		bool Keyed_Picture(ShapeSet const * shapes, int frame, int & width, int & height, std::vector<std::uint8_t> & pixels);
 		void Draw_Band(char const * name, int x, int y);
 
 		bool Is_Small(void) const;
@@ -82,6 +86,7 @@ class ScoreStageClass
 
 	private:
 		Rect Stage_To_Screen(Rect const & area) const;
+		std::vector<float> const * Keyed_Frame(ShapeSet const * shapes, int frame);
 
 		double Scale;
 		Point2D FitOrigin;
@@ -97,4 +102,18 @@ class ScoreStageClass
 		int KeyedWidth;
 		int KeyedHeight;
 		std::vector<std::vector<float>> KeyedFrames;
+};
+
+
+// Gives the menus the color of the side the player just played for as long as it exists.
+class ScoreTintScope
+{
+	public:
+		ScoreTintScope(void);
+		~ScoreTintScope(void);
+		ScoreTintScope(ScoreTintScope const &) = delete;
+		ScoreTintScope & operator = (ScoreTintScope const &) = delete;
+
+	private:
+		int Before;
 };
