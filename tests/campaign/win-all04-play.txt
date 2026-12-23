@@ -4,6 +4,8 @@
 ; (grantunit) stand in for what a player builds. The Robot Tanks destroy the eight Bio Reactors (Einstein is rescued),
 ; then sweep Yuri's base type by type, strike and wait for the type to be gone, and hunt the
 ; Slave Miners and their deployed refineries. 'It's OVER!' needs every Yuri building and unit destroyed.
+; At the end the Robot Tanks come home for the Yuri Clone at the power plants (82,175): he takes over a Grizzly there,
+; and the mission is won only when he is dead too.
 ; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-all04-play.txt -Campaign -Map ALL04DMD.MAP -Width 800 -Height 600 -Seconds 600 -Uncapped -Filter "AUTOTEST +(sprung|win|game over)|Exception"
 ; The ui line clicks through the briefing page; the mission needs a window of at least 800x600.
 ui briefing
@@ -788,4 +790,20 @@ ui briefing
 3521 counts Americans
 3522 counts YuriCountry
 3523 listhouse YuriCountry
-3532 quit
+3530 strikeobj YURI 78 175 15 land ROBO
+3680 strikeobj INIT 78 175 15 land ROBO
+3830 strikeobj YURI 78 175 15 land ROBO
+3980 strikeobj INIT 78 175 15 land ROBO
+4130 strikeobj YURI 78 175 15 land ROBO
+4280 strikeobj INIT 78 175 15 land ROBO
+4430 strikeobj YURI 78 175 15 land ROBO
+4580 strikeobj INIT 78 175 15 land ROBO
+4730 strikeobj YURI 78 175 15 land ROBO
+4880 strikeobj INIT 78 175 15 land ROBO
+5030 strikeobj YURI 78 175 15 land ROBO
+5180 strikeobj INIT 78 175 15 land ROBO
+5330 strikeobj YURI 78 175 15 land ROBO
+5480 strikeobj INIT 78 175 15 land ROBO
+5630 strikeobj YURI 78 175 15 land ROBO
+5780 strikeobj INIT 78 175 15 land ROBO
+5930 quit
