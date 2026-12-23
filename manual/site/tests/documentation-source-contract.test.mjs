@@ -227,7 +227,7 @@ test('Every field the launch file reader carries is used', () => {
 	const users = [
 		source('code/spawner.cpp'),
 		functionBody(config, 'SpawnerConfigClass::LaunchType SpawnerConfigClass::Launch_Type(void) const'),
-		functionBody(config, 'bool SpawnerConfigClass::Is_Playable(int countries, int colors, std::string & fault) const'),
+		functionBody(config, 'bool SpawnerConfigClass::Is_Playable(int countries, int colors, std::string & fault, bool networked) const'),
 	].join('\n');
 
 	const fields = [];
@@ -650,10 +650,10 @@ test('A match against other machines is assembled whole and wired to its network
 	const spawner = source('code/spawner.cpp');
 
 	assertOrdered(functionBody(spawner, 'bool Spawner_Prepare(bool & gameloaded)'), [
-		'SpawnConfig.Is_Playable(HouseTypes.Count(), Lobby_Color_Count(), fault)',
+		'SpawnConfig.Is_Playable(HouseTypes.Count(), Lobby_Color_Count(), fault, !Replay_Is_Playing())',
 		'Spawner_Setup_Session();',
 		'SpawnConfig.Session_Identity_CRC()',
-		'Session.Type == GAME_INTERNET && !Spawner_Wire_Network()',
+		'Session.Type == GAME_INTERNET && Session.Has_Peers() && !Spawner_Wire_Network()',
 	], 'the match is judged, assembled and named before its network is opened');
 
 	assertOrdered(functionBody(spawner, 'static bool Spawner_Wire_Network(void)'), [
@@ -671,7 +671,7 @@ test('A match against other machines is assembled whole and wired to its network
 
 	assert.match(
 		functionBody(spawner, 'static void Spawner_Setup_Session(void)'),
-		/LaunchType::Multiplayer\s*\n?\s*\?\s*GAME_INTERNET : GAME_SKIRMISH;/,
+		/Session\.Type = Spawner_Session_Type\(\);/,
 		'one assembly serves both kinds of match',
 	);
 
@@ -687,14 +687,14 @@ test('A match against other machines is assembled whole and wired to its network
 	], 'the local seat leads the player list the rest of the game reads');
 
 	assertOrdered(functionBody(spawner, 'static void Spawner_Setup_Session(void)'), [
-		'GAME_INTERNET : GAME_SKIRMISH;',
+		'Session.Type = Spawner_Session_Type();',
 		'Seed = SpawnConfig.Seed;',
 	], 'one seed is taken as written, since no lobby hands one around');
 
 	assertOrdered(
 		functionBody(
 			source('code/spawnerconfig.cpp'),
-			'bool SpawnerConfigClass::Is_Playable(int countries, int colors, std::string & fault) const',
+			'bool SpawnerConfigClass::Is_Playable(int countries, int colors, std::string & fault, bool networked) const',
 		),
 		[
 			'kind == LaunchType::Multiplayer ||',
@@ -1415,8 +1415,8 @@ test('An EM pulse can be refused by type', () => {
 
 	assert.match(
 		functionBody(source('code/techtype.cpp'), 'bool TechnoTypeClass::Is_Immune_To_EMP(void) const'),
-		/return\(IsImmuneToEMP\.value_or\(false\)\);/,
-		'a type that has been told nothing is not immune',
+		/return\(IsImmuneToEMP\.value_or\(IsOrganic && RTTI == RTTI_AIRCRAFTTYPE && Are_Ares_Rules\(\)\)\);/,
+		'a type that has been told nothing is not immune, but for an organic aircraft in Ares rules',
 	);
 
 	for (const [path, signature] of [
@@ -1425,7 +1425,7 @@ test('An EM pulse can be refused by type', () => {
 	]) {
 		assert.match(
 			functionBody(source(path), signature),
-			/return\(IsImmuneToEMP\.value_or\(IsCoreDefender\)\);/,
+			/return\(IsImmuneToEMP\.value_or\(IsCoreDefender \|\| \(.*Are_Ares_Rules\(\).*\)\)\);/,
 			`${signature} takes its default from the core defender flag`,
 		);
 	}
