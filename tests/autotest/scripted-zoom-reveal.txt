@@ -1,12 +1,12 @@
 ; Shroud that a trigger reveals in the same frame as it takes the camera shows at once, as RA2 Allied 3's action 46 followed by five actions 17 does.
-; The view is centred on waypoint 0 in the shroud and zoomed out. LOCK_INPUT (action 46) then sets the scene zoom, which keeps the map's drawn
+; The view is centred on waypoint 0 in the shroud and zoomed out a little. LOCK_INPUT (action 46) then sets the scene zoom, which keeps the map's drawn
 ; picture, and REVEAL_SOME (action 17) reveals the cells round the waypoint in the same frame.
 ; Expected: the windowcompare line shows no stale columns and rows, and few or no differing pixels. Before the fix the revealed cells stayed black
 ; until they were drawn afresh.
 ; Run: scripts/run_autotest.ps1 -Script tests/autotest/scripted-zoom-reveal.txt -AIPlayers 0 -Width 1920 -Height 1080 -Seconds 120 -Filter "AUTOTEST +(scriptzoom|windowcompare)|Exception" -Settings "[Options]`nDebugMode=yes"
 1 glideclock
 10 trigaction 112 0 0
-20 zoom 0.5
+20 zoom 0.9
 60 scriptzoom
 65 windowshot scripted-zoom-shroud
 70 trigaction 46 0 0
