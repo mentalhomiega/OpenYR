@@ -2059,11 +2059,12 @@ void BulletClass::Web(Coord const & coord)
 
 
 /// <summary>
-/// The velocity of a bomblet sent straight down (pitch DIR_S) with a random heading, at the weapon's speed.
+/// The velocity of a bomblet sent straight down (pitch DIR_S) with a random heading, at a tenth of the weapon's speed
+/// (BulletClass::Detonate, 0x469FA0 and 0x46A172).
 /// </summary>
 static TVelocity3D<double> Random_Bomblet_Velocity(WeaponTypeClass const * weapon)
 {
-	return(TVelocity3D<double>(DirType((Dir256)Random_Pick(DIR_MIN, DIR_NE)), DirType(DIR_S), weapon->MaxSpeed));
+	return(TVelocity3D<double>(DirType((Dir256)Random_Pick(DIR_MIN, DIR_NE)), DirType(DIR_S), weapon->MaxSpeed / 10));
 }
 
 

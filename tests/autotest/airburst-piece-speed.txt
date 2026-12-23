@@ -1,0 +1,10 @@
+; The pieces of an airburst shell leave at a tenth of their weapon's Speed and fall from there (BulletClass::Detonate, 0x469FA0).
+; A Tesla Tank fires one homing shell that bursts high above a power plant ten cells away into nine unguided pieces.
+; Expected: the shell bursts at frame 254 and the nine pieces detonate from frame 269 to 276. Thrown down at the full Speed, as before the change,
+; they landed from frame 262 to 267.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/airburst-piece-speed.txt -Mods src-agent134/tests/autotest/airburst-piece-speed -Uncapped -Seconds 90 -Filter "AUTOTEST airburst|PieceDropP|PieceShellP|Exception"
+30 command CenterBase
+100 own TTNK 56 36
+101 spawn GAPOWR 66 36
+200 strike TTNK 66 36
+420 quit
