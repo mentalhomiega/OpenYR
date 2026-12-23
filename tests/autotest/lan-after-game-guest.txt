@@ -1,14 +1,16 @@
-; The guest of lan-after-skirmish-host.txt and lan-after-mission-host.txt: a fresh run that joins Hosty's LAN game and accepts. See those scripts.
+; The guest of lan-after-skirmish-host.txt, lan-after-mission-host.txt and lan-after-loaded-save-host.txt: a fresh run that joins Hosty's LAN game and accepts. See those scripts.
 ; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -BinDir <copy of bin\Release> -Script src-agent139/tests/autotest/lan-after-game-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 300 -Filter "StartState|out of sync|after game|Exception" -Settings "[Options]<newline>SyncLog=yes"
+; The host must open its LAN page first: the later of two copies on one PC is the one that reaches the other, so the guest waits.
 ; Manual: needs the host (see above).
 ui waitfor backdrop
+ui wait 40000
 ui waitbutton Multiplayer 60
 ui press Multiplayer
 ui waitbutton Local network (LAN) 60
 ui press Local network (LAN)
 ui waitfor new 60
 ui set handle Guesty
-ui wait 75000
+ui wait 12000
 ui choose Hosty's Game
 ui wait 800
 ui press Join
