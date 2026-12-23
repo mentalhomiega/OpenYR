@@ -1,0 +1,23 @@
+; NoQueueUpToEnter (Phobos) with a vehicle: the mod in tests/autotest/phobos-enter lets a Grizzly (MTNK) board an Amphibious Transport (SAPC) from four
+; cells away, so it boards between two cells. The transport drives off and unloads it. Expected: the Grizzly stays beside the transport at 66,72.
+; Before the fix it jumped back to the cell it was entering when it boarded, ten cells away.
+; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/phobos-enter-noqueue-vehicle.txt -Mods src-agent142/tests/autotest/phobos-enter -Seconds 120 -Filter "AUTOTEST   where|AUTOTEST enter|Exception"
+1 view 63 62
+3 reveal
+10 own SAPC 66 62
+12 own MTNK 58 62
+20 enter MTNK 66 62
+60 where MTNK
+100 where MTNK
+140 where MTNK
+150 move SAPC 66 72
+400 where SAPC
+410 where MTNK
+420 unload 66 72
+440 where MTNK
+460 where MTNK
+480 where MTNK
+520 where MTNK
+600 where MTNK
+600 where SAPC
+610 quit

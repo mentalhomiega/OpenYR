@@ -2358,6 +2358,11 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
  *=============================================================================================*/
 bool FootClass::Unlimbo(Coord const & coord, Dir256 dir)
 {
+	// A vehicle taken off the map between two cells would finish that step at the old place.
+	if (coord != PositionCoord) {
+		Drop_Step();
+	}
+
 	/*
 	**	Try to unlimbo the unit.
 	*/
