@@ -1,0 +1,27 @@
+; Mental Omega Soviet 21: Meltdown (SMELT), objective 1. Chitzkoi boards the parked flying fortress at 71,113, a vehicle (GIGA) of the allied Headquaters house that is shut down for want of its Operator and takes only him. The map then swaps it for the real fortress (GOTTER) of the player.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent132 -Script src-agent132/tests/autotest/mo-smelt-chitzkoi-boards.txt -Mods MentalOmega -Map SMELT.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Filter "AUTOTEST (wait|  (where (GIGA|GOTTER|CHITZ|VOLKOV) of|cursor))|sprung 0100(0052|0054|0059|0214)|Exception"
+; The fortress stands on a closed hill behind the PsiCorps gates at 70,99 to 70,104. Chitzkoi cannot harm a gate and stops in front of it, so Volkov is ordered to destroy the gates first, as a player has to.
+; Forced: both heroes are shielded.
+; Expected: the cursor over the fortress is Enter for Chitzkoi. 01000052 springs when he boards, 01000059 names the next objective, no GIGA is left and a GOTTER belongs to the USSR house.
+1 triggerlog 1
+2 detaillog 0
+5 waittrigger 01000034 4000
+12 forceshield CHITZ 90000
+13 forceshield VOLKOV 90000
+16 move VOLKOV 72 96
+3200 waitcell VOLKOV 72 96 3 4000
+3210 strikeobj YAGATE_A 71 101 6 all VOLKOV
+3400 strikeobj YAGATE_A 71 101 6 all VOLKOV
+3600 strikeobj YAGATE_A 71 101 6 all VOLKOV
+3800 strikeobj YAGATE_A 71 101 6 all VOLKOV
+4000 strikeobj YAGATE_A 71 101 6 all VOLKOV
+4200 strikeobj YAGATE_A 71 101 6 all VOLKOV
+4300 waitgone YAGATE_A 71 101 6 2000
+4305 cursor CHITZ 71 113
+4310 clickon CHITZ 71 113
+4320 waittrigger 01000052 6000
+4330 waittrigger 01000059 600
+4340 where GIGA
+4341 where GOTTER
+4350 quit

@@ -1,0 +1,70 @@
+; Mental Omega Soviet 24: Death's Hand (SHAND), the end of the hunt for Yuri. He comes out of a driller, a team loads him into the vessel (YHVR) that waits for him (local 47), and it leaves for the map edge. The player's tanks shoot the vessel, Yuri gets out of the wreck, and his death wins the mission.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent132 -Script src-agent132/tests/autotest/mo-shand-yuri-vessel.txt -Mods MentalOmega -Map SHAND.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST (game over|wait|strikeobj|  where (YHVR|YURIX2) of)|sprung 0100(1543|1593|2483|1622|2489|2491|1636|0838) |Exception"
+; Forced: Volkov and the Kremlin are destroyed, trigger 01001563 picks the third escape place (waypoint 300) instead of a random one, and two player tanks (MAMM) are put beside it once Yuri is aboard.
+; Expected: Yuri is off the map (limbo 1) when local 47 is set, and neither win trigger (01002489, 01002491) springs while he rides. 01002483 springs when the vessel dies, 01002491 when Yuri does, 01001593 (escaped) never, and game over: won.
+1 triggerlog 1
+2 detaillog 0
+3 teamtrace 1
+60 reveal
+61 runtrigger 01000846
+70 kill VOLKOV
+75 kill CARUS03
+80 waittrigger 01000850 600
+110 runtrigger 01001563
+115 waittrigger 01001543 5000
+120 waitlocal 47 1 1500
+121 own MAMM 108 217
+122 own MAMM 106 219
+123 where YHVR
+124 where YURIX2
+125 strikeobj YHVR 109 220 12 all MAMM
+145 strikeobj YHVR 107 221 14 all MAMM
+150 strikeobj YURIX2 107 221 14 all MAMM
+165 strikeobj YHVR 107 221 14 all MAMM
+170 strikeobj YURIX2 107 221 14 all MAMM
+185 strikeobj YHVR 107 221 14 all MAMM
+190 strikeobj YURIX2 107 221 14 all MAMM
+205 strikeobj YHVR 107 221 14 all MAMM
+210 strikeobj YURIX2 107 221 14 all MAMM
+225 strikeobj YHVR 107 221 14 all MAMM
+230 strikeobj YURIX2 107 221 14 all MAMM
+245 strikeobj YHVR 107 221 14 all MAMM
+250 strikeobj YURIX2 107 221 14 all MAMM
+265 strikeobj YHVR 107 221 14 all MAMM
+270 strikeobj YURIX2 107 221 14 all MAMM
+285 strikeobj YHVR 107 221 14 all MAMM
+290 strikeobj YURIX2 107 221 14 all MAMM
+305 strikeobj YHVR 107 221 14 all MAMM
+310 strikeobj YURIX2 107 221 14 all MAMM
+325 strikeobj YHVR 107 221 14 all MAMM
+330 strikeobj YURIX2 107 221 14 all MAMM
+345 strikeobj YHVR 107 221 14 all MAMM
+350 strikeobj YURIX2 107 221 14 all MAMM
+365 strikeobj YHVR 107 221 14 all MAMM
+370 strikeobj YURIX2 107 221 14 all MAMM
+385 strikeobj YHVR 107 221 14 all MAMM
+390 strikeobj YURIX2 107 221 14 all MAMM
+405 strikeobj YHVR 107 221 14 all MAMM
+410 strikeobj YURIX2 107 221 14 all MAMM
+425 strikeobj YHVR 107 221 14 all MAMM
+430 strikeobj YURIX2 107 221 14 all MAMM
+445 strikeobj YHVR 107 221 14 all MAMM
+450 strikeobj YURIX2 107 221 14 all MAMM
+465 strikeobj YHVR 107 221 14 all MAMM
+470 strikeobj YURIX2 107 221 14 all MAMM
+485 strikeobj YHVR 107 221 14 all MAMM
+490 strikeobj YURIX2 107 221 14 all MAMM
+505 strikeobj YHVR 107 221 14 all MAMM
+510 strikeobj YURIX2 107 221 14 all MAMM
+525 strikeobj YHVR 107 221 14 all MAMM
+530 strikeobj YURIX2 107 221 14 all MAMM
+545 strikeobj YHVR 107 221 14 all MAMM
+550 strikeobj YURIX2 107 221 14 all MAMM
+565 strikeobj YHVR 107 221 14 all MAMM
+570 strikeobj YURIX2 107 221 14 all MAMM
+585 strikeobj YHVR 107 221 14 all MAMM
+590 strikeobj YURIX2 107 221 14 all MAMM
+610 where YURIX2
+620 waittrigger 01001636 1500
+2600 quit

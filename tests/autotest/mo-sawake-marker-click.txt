@@ -1,0 +1,21 @@
+; Mental Omega Soviet 14: Awake and Alive (SAWAKE), objective 2. A left click on one of the route markers in the south (ZTARGET, a building of the Special house that only a scripted plane reveals) springs its Selected by Player event, and the Kirov (ZEP) flies to that marker.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent132 -Script src-agent132/tests/autotest/mo-sawake-marker-click.txt -Mods MentalOmega -Map SAWAKE.MAP -Campaign -Width 1024 -Height 768 -Seconds 120 -Uncapped -Filter "AUTOTEST (wait|  (where ZEP of|cell |windowcell|shape))|TEAMTRACE.*team 010005|sprung 0100(0518|0554|0590)|Exception"
+; Forced: triggers 01000605 (hand over the Kirov) and 01000594 (send the plane that reveals the markers) run at the start of the mission instead of at objective 2.
+; Expected: before the plane passes, the click on the marker at 277,222 does nothing (its cell is under shroud, mapped 0). Afterwards the same click springs 01000590, then 01000518 and 01000554, and the Kirov is on Move toward the marker's waypoint 184.
+1 triggerlog 1
+2 detaillog 0
+3 teamtrace 1
+5 waittrigger 01000173 4000
+10 runtrigger 01000605
+200 runtrigger 01000594
+205 view 277 222
+208 cell 277 222
+210 windowcell click 277 222
+600 cell 277 222
+605 windowcell move 277 222
+607 shape
+610 windowcell click 277 222
+620 waittrigger 01000590 100
+660 where ZEP
+670 quit

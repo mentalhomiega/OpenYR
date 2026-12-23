@@ -1,0 +1,30 @@
+; Mental Omega Soviet 24: Death's Hand (SHAND), the fight with Volkov. The map gives the player a one-shot power (LibraCloneSpecial) that drops Chitzkoi by plane, refused within 30 cells of Volkov (SW.Inhibitors). Only Chitzkoi's bite kills Volkov, and his death brings the Kremlin down.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent132 -Script src-agent132/tests/autotest/mo-shand-chitzkoi-drop.txt -Mods MentalOmega -Map SHAND.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST (wait|strikeobj|  (where (CHITZ|VOLKOV) of|swaim))|sprung 0100(1208|1212|1216|1218|0850) |super LibraClone|Exception"
+; Forced: trigger 01000846 brings Volkov out at once instead of after the Kremlin is half destroyed, the map is revealed so that the refused cell is not under shroud, and Chitzkoi is shielded on his way.
+; Expected: the cursor is refused (NoCustom) at a cell near Volkov and allowed (Custom) at 30,132. After the drop 01001212 springs; Chitzkoi walks to Volkov, bites him and 01001216 springs (frame 2613 when written), then 01001218 and 01000850 (the Kremlin is gone).
+1 triggerlog 1
+2 detaillog 0
+3 teamtrace 1
+60 reveal
+61 runtrigger 01000846
+70 waittrigger 01001208 2000
+75 where VOLKOV
+76 swaim LibraCloneSpecial 200 175
+77 swaim LibraCloneSpecial 30 132
+90 fire LibraCloneSpecial 30 132
+95 waitowns player CHITZ 1 1500
+96 where CHITZ
+97 forceshield CHITZ 30000
+100 waittrigger 01001212 600
+105 strikeobj VOLKOV 100 145 200 all CHITZ
+205 strikeobj VOLKOV 100 145 200 all CHITZ
+705 where VOLKOV
+706 where CHITZ
+1470 where VOLKOV
+1471 where CHITZ
+1472 waittrigger 01001216 3000
+1475 waittrigger 01000850 1500
+1480 where VOLKOV
+1481 where CHITZ
+1500 quit
