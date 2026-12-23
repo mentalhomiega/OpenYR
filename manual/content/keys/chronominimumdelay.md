@@ -12,4 +12,4 @@ when_omitted:
 ChronoMinimumDelay=16
 ```
 
-A teleporting object holds at least this many frames after it lands, however short the distance. The hold is also this value whenever [`ChronoTrigger`](/keys/chronotrigger/) is `no`, and whenever the distance is under [`ChronoRangeMinimum`](/keys/chronorangeminimum/).
+A teleporting object holds at least this many frames after it lands, however short the distance. The hold is also this value whenever [`ChronoTrigger`](/keys/chronotrigger/) is `no`, and whenever the distance is under [`ChronoRangeMinimum`](/keys/chronorangeminimum/). A `Harvester=yes` vehicle does not hold at all.

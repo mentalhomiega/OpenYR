@@ -109,12 +109,18 @@ int TeleportLocomotionClass::Warp_Distance(Coord const & to) const
 /// Works out how many frames the object holds at its destination after the jump.
 /// The hold is the distance divided by ChronoDistanceFactor when ChronoTrigger is set, never less
 /// than ChronoMinimumDelay, and it is ChronoMinimumDelay when the distance is under ChronoRangeMinimum.
+/// A harvester does not hold at all (0x7195A0), so a Chrono Miner starts to unload at once.
 /// This is gamemd's hold Timer (0x719494-0x719576), which vt_entry_28 (0x719BF0) releases.
 /// </summary>
 /// <param name="to">The coordinate the object is set down at.</param>
 /// <returns>int; The number of frames to hold.</returns>
 int TeleportLocomotionClass::Warp_Delay(Coord const & to) const
 {
+	UnitClass const * const unit = LinkedTo->RTTI == RTTI_UNIT ? static_cast<UnitClass const *>(LinkedTo) : NULL;
+	if (unit != NULL && unit->Class->IsToHarvest) {
+		return(0);
+	}
+
 	int const distance = Warp_Distance(to);
 
 	int delay = 0;
