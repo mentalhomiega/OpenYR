@@ -12,7 +12,4 @@ ui briefing
 110 speak EVA_NewConstructionOptions
 110 speak EVA_UnitReady
 120 trigaction 1 0 0
-1500 quit
-ui waitfor stamp
-ui wait 1500
-ui quit
+300 quit
