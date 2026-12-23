@@ -413,7 +413,7 @@ class AnimClass : public ObjectClass, public StageClass
 		 */
 		AudioHandle StartSoundHandle;
 
-		// The sound type Start played, or VOC_NONE when it played none. Each update re-aims that sound. Not saved.
+		// The sound type Start played, or VOC_NONE when it played none. Each update re-aims that sound. Not saved: Post_Load_Game takes it from the type.
 		VocType StartSoundVoc;
 };
 

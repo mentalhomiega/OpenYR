@@ -1,0 +1,15 @@
+; A cloud animation (WCCLOUD1) with an endless start sound goes on sounding after a saved game is loaded in the middle of it.
+; gamemd clears the sound of a loaded animation (AnimClass::Load, 0x4252D6) and never gives it one again, so it is silent there.
+; Expected: "Sound follows: OilDerrickLoop at 60,40" once per update from the one after frame 60 until the animation is removed near
+; frame 178: 41 lines up to the load at frame 101 and 78 after it. A load that lost the sound writes the first 41 only.
+; Run: scripts/run_autotest.ps1 -Build agent130 -Script src-agent130/tests/autotest/anim-sound-after-load.txt -Mods src-agent130/tests/autotest/anim-sound-follow-rules -Seconds 120 -Uncapped -Filter "Sound follows: OilDerrick|AUTOTEST +(liveanims|command)|Exception"
+1 sounds 1
+20 reveal
+25 view 62 40
+60 playanim WCCLOUD1 60 40
+100 command QuickSave
+101 command QuickLoad
+120 liveanims WCCLOUD1
+150 liveanims WCCLOUD1
+200 liveanims WCCLOUD1
+240 quit

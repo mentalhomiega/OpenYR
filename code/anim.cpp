@@ -2201,9 +2201,8 @@ bool AnimClass::Is_Valid_Flaming_Guy_Cell(Cell const & cell)
 
 
 /// <summary>
-/// Restores the drawing state of every animation after a save game is loaded.
-/// The alternative drawer is a pointer that cannot survive a save, so the tiberium and
-/// flaming guy animations have theirs looked up again here.
+/// Restores what every animation's save record leaves out once a game is loaded: the alternative
+/// drawer of tiberium and flaming guy animations, and the start sound that each update re-aims.
 /// </summary>
 /// <remarks>This routine tends to the entire animation list, so it need only be called
 /// once per load.</remarks>
@@ -2211,6 +2210,10 @@ void AnimClass::Post_Load_Game(void)
 {
 	for (int i = 0; i < Anims.Count(); i++) {
 		AnimClass * anim = Anims[i];
+		// gamemd's AnimClass::Load (0x4252D6) clears the sound for good, so a loop goes silent there after a load.
+		if (!anim->Delay) {
+			anim->StartSoundVoc = anim->Class->Sound;
+		}
 		if (anim->Class->IsAnimatedTiberium) {
 			CellClass * cptr = &Map[anim->Get_Coord()];
 			TiberiumType tib = cptr->Tiberium_Type_Here();
