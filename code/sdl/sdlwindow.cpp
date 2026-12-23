@@ -141,6 +141,10 @@ void Post_Event(Uint32 type)
 }
 
 
+// The largest width and height of a test run's hidden window.
+constexpr LONG TEST_WINDOW_LIMIT = 16384;
+
+
 // Windows can end the capture while the window keeps the focus, for a system menu or another
 // window taking the mouse, and SDL reports neither. The window's own releases are ignored.
 LRESULT CALLBACK Watch_Messages(HWND window, UINT message, WPARAM wparam, LPARAM lparam, UINT_PTR, DWORD_PTR)
@@ -151,6 +155,11 @@ LRESULT CALLBACK Watch_Messages(HWND window, UINT message, WPARAM wparam, LPARAM
 
 	// SDL reset the keyboard when the drag, the resize or the system menu began.
 	LRESULT const result = DefSubclassProc(window, message, wparam, lparam);
+	if (message == WM_GETMINMAXINFO && AutoTest_Active()) {
+		// Windows limits a window to the size of the desktop, which is 640x480 while every monitor is off.
+		MINMAXINFO & limits = *(MINMAXINFO *)lparam;
+		limits.ptMaxTrackSize = { TEST_WINDOW_LIMIT, TEST_WINDOW_LIMIT };
+	}
 	if (message == WM_EXITSIZEMOVE || message == WM_EXITMENULOOP) {
 		Post_Event(_ModalLoopEnded);
 	}
@@ -370,6 +379,8 @@ bool Main_Window_Create(bool windowed, int width, int height)
 		return(false);
 	}
 
+	SetWindowSubclass(Window_Handle(), Watch_Messages, WindowSubclass, 0);
+
 	if (windowed) {
 		float const density = Pixel_Density();
 		int clientwidth = (int)std::lround(width / density);
@@ -381,9 +392,10 @@ bool Main_Window_Create(bool windowed, int width, int height)
 		int right = 0;
 		SDL_GetWindowBordersSize(_Window, &top, &left, &bottom, &right);
 
-		// A window larger than the usable area of its display is shrunk to fit inside it, frame included.
+		// A window larger than the usable area of its display is shrunk to fit inside it, frame included. A test run's
+		// hidden window keeps its size, because a script clicks at places in a frame of the size it asked for.
 		SDL_Rect usable;
-		if (SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &usable)) {
+		if (!AutoTest_Active() && SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &usable)) {
 			clientwidth = SDL_min(clientwidth, usable.w - left - right);
 			clientheight = SDL_min(clientheight, usable.h - top - bottom);
 		}
@@ -401,7 +413,6 @@ bool Main_Window_Create(bool windowed, int width, int height)
 
 	SDL_AddEventWatch(Watch_Window, nullptr);
 	SDL_AddEventWatch(Watch_Keys, nullptr);
-	SetWindowSubclass(Window_Handle(), Watch_Messages, WindowSubclass, 0);
 	_Input.Reset();
 
 	// An unattended test run stays hidden, so it never takes the foreground from another program.
