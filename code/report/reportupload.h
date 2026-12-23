@@ -84,7 +84,7 @@ struct ReportFileType
 constexpr char const REPORT_DEFAULT_URL[] = "https://94-237-94-104.sslip.io/report";
 
 // The receiver tried when the first gives no answer or 5xx: tools/report-worker. Empty is skipped.
-constexpr char const REPORT_SECOND_URL[] = "";
+constexpr char const REPORT_SECOND_URL[] = "https://reports.openyr-game.workers.dev/report";
 
 static_assert(std::string_view(REPORT_DEFAULT_URL).starts_with("https://")
 	&& (std::string_view(REPORT_SECOND_URL).empty() || std::string_view(REPORT_SECOND_URL).starts_with("https://")),

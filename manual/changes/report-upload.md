@@ -10,7 +10,7 @@ credit:
 - MentalHomiega
 ---
 
-The game offers to send a report of a crash, a freeze or an out-of-sync match to the OpenYR developers. By default it asks first and sends to `https://94-237-94-104.sslip.io/report`.
+The game offers to send a report of a crash, a freeze or an out-of-sync match to the OpenYR developers. By default it asks first and sends to `https://94-237-94-104.sslip.io/report`. When that server cannot be reached, the report goes to `https://reports.openyr-game.workers.dev/report` instead, a Cloudflare Worker that posts it to a private channel of our Discord and keeps no copy.
 
 At startup the game offers the folder of each crash or freeze from an earlier run that it has not asked about. After a match it offers the out-of-sync report this player's copy wrote, if any, and any freeze the game recovered from. The window names the kind of report, lists each file with its size, and gives the total size of the files and of the zip. It also names each file left out. **Send** queues the report and **Close** drops it. Either way the game does not ask about that folder again.
 
@@ -38,4 +38,4 @@ The game reads these keys in the `[Options]` section of the settings file:
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `ReportUpload` | `ask` | `ask` shows the dialog for each report, `always` queues each one without asking, and `never` sends nothing. |
-| `ReportURL` | empty | The receiver's address, or several separated by commas. An empty value gives the address above. |
+| `ReportURL` | empty | The receiver's address, or several separated by commas. An empty value gives the two addresses above. |

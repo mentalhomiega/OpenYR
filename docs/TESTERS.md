@@ -288,7 +288,8 @@ Press Escape in the game and choose Report Problem. The result screen after a ma
 button. The game opens the same window by itself after a crash, freeze or out-of-sync match. Type what
 went wrong, then:
 
-- Send uploads the zip to us, and the window says whether it arrived. The game can go on meanwhile.
+- Send uploads the zip to us, and the window says whether it arrived. The game can go on meanwhile. If
+  our server does not answer, the zip goes through Cloudflare to a private channel of our Discord.
 - Copy copies the zip. In our Discord, click the message box of `#bug-reports` and press Ctrl+V.
 - Open Folder shows the zip in the `Reports` folder.
 - Close sends nothing.
