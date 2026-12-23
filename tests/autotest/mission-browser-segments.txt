@@ -1,0 +1,62 @@
+; The Campaign and Custom switch of the mission list keeps the modern style's cut-corner frames in every state, both parts
+; the same size. The states are walked and shot: at rest, hovered, pressed, chosen and with the keyboard focus.
+; Expected: every samesize line ends in 1, and no decorator line reads none or vertical-gradient: the part on show reads
+; ninepatch(btn-pri, ...), the other ninepatch(btn, ...), ninepatch(btn-on, ...) while pressed, and a focused part adds
+; ninepatch(btn-focus, ...). Look at the shots. Run again with -Mods MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/mission-browser-segments.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 100 -Filter "AUTOTEST samesize|AUTOTEST style|UISCRIPT|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui waitbutton Single Player 60
+ui press Single Player
+ui wait 1200
+ui waitbutton New Campaign 60
+ui press New Campaign
+ui waitfor missions
+ui wait 2200
+ui samesize side-campaign side-custom
+ui style #side-campaign decorator
+ui style #side-custom decorator
+ui shot segments-rest
+ui hover side-custom
+ui wait 600
+ui style #side-custom decorator
+ui style #side-custom image-color
+ui shot segments-hover-other
+ui hover side-campaign
+ui wait 600
+ui style #side-campaign decorator
+ui shot segments-hover-chosen
+ui pointer side-custom 0.5 0.5 down
+ui wait 600
+ui style #side-custom decorator
+ui shot segments-press-other
+ui pointer side-custom 0.5 0.5 up
+ui wait 1200
+ui hover list-caption
+ui wait 600
+ui samesize side-campaign side-custom
+ui style #side-campaign decorator
+ui style #side-custom decorator
+ui shot segments-custom-chosen
+ui pointer side-custom 0.5 0.5 down
+ui wait 600
+ui style #side-custom decorator
+ui shot segments-press-chosen
+ui pointer side-custom 0.5 0.5 up
+ui hover list-caption
+ui wait 600
+ui key left
+ui wait 1200
+ui samesize side-campaign side-custom
+ui style #side-campaign decorator
+ui style #side-custom decorator
+ui shot segments-focus-chosen
+ui focus side-custom
+ui wait 600
+ui samesize side-campaign side-custom
+ui style #side-custom decorator
+ui shot segments-focus-other
+ui focus back
+ui wait 600
+ui shot segments-focus-back
+ui quit

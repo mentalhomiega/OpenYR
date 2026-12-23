@@ -42,8 +42,9 @@ body.missionbrowser #content
 	position: relative;
 }
 
-/* The two-part switch between the game's missions and the packs', on the caption's line. The side on show has the look of
-   a chosen list row: a filled face, light bold text and an edge in the accent, so it does not rely on colour. */
+/* The two-part switch between the game's missions and the packs', on the caption's line. The two parts are the same size.
+   The side on show has a bright fill, a bar at its left and light bold text, so it does not rely on colour
+   (themes/modern/frames.rcss draws the frames). */
 #sides
 {
 	position: absolute;
@@ -54,10 +55,11 @@ body.missionbrowser #content
 
 #sides .segment
 {
-	width: auto;
+	width: 92dp;
 	height: 24dp;
 	margin: 0;
-	padding: 3dp 12dp 0 12dp;
+	padding: 3dp 6dp 0 6dp;
+	text-align: center;
 	line-height: 17dp;
 	font-size: 14dp;
 	white-space: nowrap;
@@ -67,9 +69,6 @@ body.missionbrowser #content
 {
 	font-weight: bold;
 	color: var(--t-text-hot, #ffffff);
-	background-color: var(--t-select, #4a2f78);
-	border: 1dp var(--t-accent, #b46bff);
-	decorator: none;
 }
 
 /* What an empty side says: a title and the line under it. */

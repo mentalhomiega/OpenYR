@@ -607,7 +607,8 @@ bool Step_Set(Rml::Context * context, UIStepType const & step, long long now)
 }
 
 
-// "id fx fy" presses and releases the mouse at a point given as fractions of the element's box.
+// "id fx fy [down|up]" presses and releases the mouse at a point given as fractions of the element's box. "down" leaves the
+// button held and "up" lets it go.
 bool Step_Pointer(Rml::Context * context, UIStepType const & step, long long now)
 {
 	std::istringstream fields(step.Argument);
@@ -620,12 +621,18 @@ bool Step_Pointer(Rml::Context * context, UIStepType const & step, long long now
 		Log_No_Element(step, " or no point");
 		return(false);
 	}
+	std::string part;
+	fields >> part;
 
 	Rml::Vector2f const origin = element->GetAbsoluteOffset(Rml::BoxArea::Border);
 	Rml::Vector2f const size = element->GetBox().GetSize(Rml::BoxArea::Border);
 	context->ProcessMouseMove((int)(origin.x + fx * size.x), (int)(origin.y + fy * size.y), 0);
-	context->ProcessMouseButtonDown(0, 0);
-	context->ProcessMouseButtonUp(0, 0);
+	if (part != "up") {
+		context->ProcessMouseButtonDown(0, 0);
+	}
+	if (part != "down") {
+		context->ProcessMouseButtonUp(0, 0);
+	}
 	return(Settle(now));
 }
 

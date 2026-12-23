@@ -29,6 +29,8 @@
 	btn-on-inner: 393px 27px 36px 36px;
 	btn-pri: 458px 0px 90px 90px;
 	btn-pri-inner: 485px 27px 36px 36px;
+	btn-focus: 550px 0px 90px 90px;
+	btn-focus-inner: 577px 27px 36px 36px;
 }
 
 body
@@ -166,6 +168,29 @@ button.primary.disabled, button.primary:disabled, button.primary.disabled:active
 	color: var(--t-text-hot);
 	background-color: transparent;
 	decorator: ninepatch(btn-pri, btn-pri-inner);
+	image-color: var(--t-accent);
+}
+
+/* The two-part switch (buttons of the class segment): both parts keep the cut corners in every state. The part on show has
+   the bright frame of the Settings tabs, and the keyboard focus adds a thicker line of the same shape. */
+button.segment.selected, button.segment.selected:hover, button.segment.selected:active
+{
+	border-color: transparent;
+	decorator: ninepatch(btn-pri, btn-pri-inner);
+	image-color: var(--t-accent);
+}
+
+.keys button.segment:focus
+{
+	border-width: 1dp;
+	border-color: transparent;
+	decorator: ninepatch(btn-focus, btn-focus-inner), ninepatch(btn, btn-inner);
+	image-color: var(--t-accent-strong);
+}
+
+.keys button.segment.selected:focus
+{
+	decorator: ninepatch(btn-focus, btn-focus-inner), ninepatch(btn-pri, btn-pri-inner);
 	image-color: var(--t-accent);
 }
 
