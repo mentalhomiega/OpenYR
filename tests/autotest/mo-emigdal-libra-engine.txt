@@ -1,10 +1,10 @@
 ; Mental Omega Epsilon 24 Babel [EMIGDAL], objective 3: Libra drives the Paradox Engine off by herself.
-; The map gives the darts of Libra (LIBRA4) 300% against the Engine (STARDUSTB, armor f_paradox, strength 30000). It must fall below 67%, which springs
+; The map gives the darts of Libra (LIBRA4) 300% against the Engine (STARDUSTB, armor f_paradox, strength 30000). It must fall below 50%, which springs
 ; 01003427, and then it leaves (01001884). Left alone, it destroys the Tower and the mission is lost near frame 25000.
 ; Forced: objectives 1 and 2 as in mo-emigdal-win-play.txt (the player's units are invulnerable and the Chrono Tanks are destroyed).
 ; By orders: Libra teleports to 174,222 and attacks the Engine once it is in reach.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent133 -Script src-agent133/tests/autotest/mo-emigdal-libra-engine.txt -Mods MentalOmega -Map EMIGDAL.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "DAMAGETRACE frame [0-9]+ STARDUSTB .*LIBRA4|trigger fired frame [0-9]+: 0100(3427|1884)|AUTOTEST wait|Game end|Exception"
-; Expected: each dart takes 897 from the Engine, 01003427 "Paradox Half" springs near frame 23167 after 12 of them, and 01001884 "Paradox Leave" near 23846.
+; Expected: each dart takes 897 from the Engine, 01003427 "Paradox Half" springs near frame 23167 after 17 of them, and 01001884 "Paradox Leave" near 23846.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
