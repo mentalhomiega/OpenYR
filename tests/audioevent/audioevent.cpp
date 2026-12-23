@@ -1030,6 +1030,7 @@ void Test_Drop_Requests(void)
 {
 	RigClass rig;
 	unsigned const mark = rig.Pool.Request_Mark();
+	AudioHandle const loop = rig.Pool.Start(rig.Type("engine", 1, SOUND_CONTROL_LOOP), AUDIO_GROUP_SFX, 1.0f, 0.0f);
 
 	std::vector<AudioHandle> stale;
 	for (int type = 0; type < 10; type++) {
@@ -1040,7 +1041,6 @@ void Test_Drop_Requests(void)
 			stale.push_back(rig.Pool.Start(shot, (type & 2) != 0 ? AUDIO_GROUP_UNIT_VOICE : AUDIO_GROUP_SFX, 1.0f, 0.0f));
 		}
 	}
-	AudioHandle const loop = rig.Pool.Start(rig.Type("engine", 1, SOUND_CONTROL_LOOP), AUDIO_GROUP_SFX, 1.0f, 0.0f);
 
 	rig.Pool.Drop_One_Shots_Since(mark);
 	rig.Tick(60000);
