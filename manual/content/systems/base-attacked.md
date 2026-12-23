@@ -33,6 +33,8 @@ Damage to an object has two effects. It raises the anger the object's owner hold
 
 Each house also keeps a **threat map** of where other houses' objects stand, weighted by each type's [`ThreatPosed`](/keys/threatposed/). Damage does not change the map. The call-up is sized from the same `ThreatPosed` ratings, and the computer's teams, the pathfinder and its chem missile read the map.
 
+A change of alliance rebuilds the map from the objects then on the battlefield. A passenger, or any other object off the battlefield, adds nothing.
+
 The call-up works through teams. A **team** is a group of infantry, vehicles and aircraft that one house owns and that acts together. A **TeamType** is the scenario section a team is built from. [AI triggers and team production](/systems/ai-team-production/#teamtypes-and-ai-triggers-in-brief) introduces both. This page defines each TeamType setting it uses where that setting appears.
 
 ## What counts as an attack
