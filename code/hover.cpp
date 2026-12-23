@@ -951,7 +951,8 @@ void HoverLocomotionClass::Start_Of_Move(int num)
 /// <returns>bool; Was the power turned off?</returns>
 bool HoverLocomotionClass::Power_Off(void)
 {
-	if (Is_Powered() && LinkedTo->CurrentMission != MISSION_SLEEP) {
+	// A unit parked on a dock, asleep or still on its Enter mission, does not drift (HoverLocomotionClass::Power_Off, 0x516BF0).
+	if (Is_Powered() && LinkedTo->CurrentMission != MISSION_SLEEP && LinkedTo->CurrentMission != MISSION_ENTER) {
 		Do_Shove();
 	}
 	if (Is_Moving()) {
