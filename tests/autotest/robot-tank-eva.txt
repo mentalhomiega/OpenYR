@@ -1,0 +1,12 @@
+; EVA announces the Robot Tanks going offline and coming back (0x50E010, 0x50E0E0). The player has a power plant, a Robot
+; Control Center and a Robot Tank; a power blackout takes the center out of service for a while, and it is then sold.
+; Expected: "EVA_RobotTanksOffline" soon after the blackout of frame 100, "EVA_RobotTanksBackOnline" when it ends, and
+; "EVA_RobotTanksOffline" again after the sale of frame 700. No line while the structures are placed.
+; Run: scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/robot-tank-eva.txt -Country 0 -Seconds 90 -Filter "AUTOTEST frame|Speech: request EVA_Robot|Exception"
+10 command CenterBase
+20 own GAPOWR 64 36
+30 own GAROBO 68 36
+60 grantunit ROBO 66 40
+100 blackout 300
+700 sell 68 36
+900 quit

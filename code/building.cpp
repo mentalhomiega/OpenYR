@@ -14623,6 +14623,23 @@ int BuildingClass::Overpowerer_Count(void) const
 }
 
 
+// Says the line to the owner of at least one unit of the type on the map, as gamemd does when the first control
+// structure starts working and when the last one stops (0x50E010, 0x50E0E0).
+static void Announce_Powered_Units(HouseClass const * house, TechnoTypeClass const * type, char const * line)
+{
+	if (ScenarioInit != 0 || !GameActive || !house->Is_Player_Control()) {
+		return;
+	}
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass const * techno = Technos[index];
+		if (techno->House == house && techno->TClass == type && !techno->IsInLimbo) {
+			Speak_Eva(line);
+			return;
+		}
+	}
+}
+
+
 /// <summary>
 /// Counts this PowersUnit structure for its owner while it works, and stops counting it when it
 /// stops working, is removed or changes hands (BuildingClass::Update, HouseClass::LostPoweredCenter 0x50E6D0).
@@ -14633,12 +14650,12 @@ void BuildingClass::Update_Powered_Unit_Source(bool working)
 	if (wanted == PoweredUnitHouse) {
 		return;
 	}
-	if (PoweredUnitHouse != NULL) {
-		PoweredUnitHouse->PoweredUnitCenters--;
+	if (PoweredUnitHouse != NULL && --PoweredUnitHouse->PoweredUnitCenters == 0) {
+		Announce_Powered_Units(PoweredUnitHouse, Class->PowersUnit, "EVA_RobotTanksOffline");
 	}
 	PoweredUnitHouse = wanted;
-	if (PoweredUnitHouse != NULL) {
-		PoweredUnitHouse->PoweredUnitCenters++;
+	if (PoweredUnitHouse != NULL && ++PoweredUnitHouse->PoweredUnitCenters == 1) {
+		Announce_Powered_Units(PoweredUnitHouse, Class->PowersUnit, "EVA_RobotTanksBackOnline");
 	}
 }
 
