@@ -1,0 +1,21 @@
+; A hosted LAN room starts with the options [MultiplayerDialogSettings] gives, as the skirmish lobby does: with the stock rules the
+; game speed reads 5 on the slider, and Short Game and Re-Deployable MCV are ticked while Fog Of War and Multi Engineer are not.
+; A ticked box has an empty checked attribute and an unticked one none.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/lan-room-rule-defaults.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST (attr|text)"
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui click new
+ui waitfor switch-short 60
+ui wait 1500
+ui text #row-speed .trough
+ui attr #switch-short input checked
+ui attr #switch-redeploy input checked
+ui attr #switch-fog input checked
+ui attr #switch-engineer input checked
+ui click cancel
+ui wait 1200
+ui quit

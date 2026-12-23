@@ -953,7 +953,12 @@ static bool Init_Rules(void)
 	Session.Options.UnitCount = Rule->MPUnitCount;
 	BuildLevel = Rule->MPBuildLevel;
 	Session.Options.Credits = Rule->MPMoney;
-	Session.Options.FogOfWar = false;
+	// A lobby nobody has set up starts from the rules, as the skirmish lobby does.
+	Session.Options.GameSpeed = Rule->MPGameSpeed;
+	Session.Options.ShortGame = Rule->IsMPShortGame;
+	Session.Options.MCVRedeploy = Rule->IsMPMCVRedeploys;
+	Session.Options.CrapEngineers = Rule->IsMPMultiEngineer;
+	Session.Options.FogOfWar = Rule->IsMPFogOfWar;
 	Session.Options.BridgeDestruction = Rule->IsMPBridgeDestruction;
 	Session.Options.Goodies = Rule->IsMPCrates;
 	Session.Options.Bases = Rule->IsMPBasesOn;
