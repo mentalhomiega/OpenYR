@@ -38,11 +38,11 @@ PercentBuilt=0
 NodeCount=0
 
 [Waypoints]
-0=30030
-98=30030
+0=60060
+98=60060
 
 [Units]
-0=Americans,MTNK,256,28,30,0,Guard,None,0,0,0,0
+0=Americans,MTNK,256,58,60,0,Guard,None,0,0,0,0
 
 [Triggers]
 01000001=Americans,<none>,Forces itself,0,1,1,1,0

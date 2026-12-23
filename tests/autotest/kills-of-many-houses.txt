@@ -4,18 +4,18 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/kills-of-many-houses.txt -Mods tests/autotest/hostile-maps -Campaign -Map MANYHOUS.MAP -Width 800 -Height 600 -Seconds 120 -Uncapped -Filter "AUTOTEST   (kills|houseunit)|Exception"
 ui briefing
 8 rules kills-of-many-houses.ini
-10 houseunit HTNK@#1 24 30
-10 houseunit HTNK@#1 24 40
-10 houseunit HTNK@#1 34 30
-10 houseunit HTNK@#1 34 40
-12 houseunit HTK@#20 27 30
-12 houseunit NAPOWR@#20 27 40
-12 houseunit HTK@#21 37 30
-12 houseunit NAPOWR@#22 37 40
-20 cellattack 24 30 27 30
-20 cellattack 24 40 27 40
-20 cellattack 34 30 37 30
-20 cellattack 34 40 37 40
+10 houseunit HTNK@#1 54 60
+10 houseunit HTNK@#1 54 70
+10 houseunit HTNK@#1 64 60
+10 houseunit HTNK@#1 64 70
+12 houseunit HTK@#20 57 60
+12 houseunit NAPOWR@#20 57 70
+12 houseunit HTK@#21 67 60
+12 houseunit NAPOWR@#22 67 70
+20 cellattack 54 60 57 60
+20 cellattack 54 70 57 70
+20 cellattack 64 60 67 60
+20 cellattack 64 70 67 70
 22 kills #1
 900 kills #1
 902 quit

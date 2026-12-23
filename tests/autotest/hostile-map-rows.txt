@@ -3,8 +3,8 @@
 ; Expected: a line in the log for each, "the follower is left out" three times, both tanks at the end of their drive, and no Exception.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/hostile-map-rows.txt -Mods tests/autotest/hostile-maps -Campaign -Map ROWS.MAP -Width 800 -Height 600 -Seconds 90 -Uncapped -Filter "follower is left out|upgrade count|Upgrades=|has no task force|AUTOTEST   where|AUTOTEST frame|Exception"
 ui briefing
-12 move MTNK 28 40
-202 move HTNK 34 40
+12 move MTNK 58 70
+202 move HTNK 64 70
 400 where MTNK
 400 where HTNK
 410 quit
