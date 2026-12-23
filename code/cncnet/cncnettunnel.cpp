@@ -129,9 +129,11 @@ bool CnCNetTunnelBridgeClass::Start(std::string const & relay_host, uint16_t rel
 	local.sin_family = AF_INET;
 	local.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 	local.sin_port = 0;
+	// A relay on this PC, as a test's stand-in is, needs no address the network can reach.
+	bool const local_relay = RelayReady && ntohl(literal.sin_addr.s_addr) >> 24 == 127;
 	sockaddr_in any{};
 	any.sin_family = AF_INET;
-	any.sin_addr.s_addr = htonl(INADDR_ANY);
+	any.sin_addr.s_addr = htonl(local_relay ? INADDR_LOOPBACK : INADDR_ANY);
 	any.sin_port = 0;
 	AddressLength length = sizeof(local);
 	if (bind(game, reinterpret_cast<sockaddr *>(&local), sizeof(local)) != 0

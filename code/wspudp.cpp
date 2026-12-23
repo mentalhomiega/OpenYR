@@ -51,6 +51,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <set>
+#include <winsock.h>
 
 // OPENYR_LAN_MEET=1 lets copies on one PC list each other's games: a later copy keeps broadcasting to the first copy's
 // port, and a copy drops only the packets from its own port. Copies on one PC share a serial number, so a host
@@ -407,6 +408,17 @@ bool UDPInterfaceClass::Open_Socket(void)
 /// </remarks>
 void UDPInterfaceClass::Register_Local_Addresses()
 {
+	// Broadcasting from a loopback bind, which only a test run sets up, reaches the copies on this
+	// PC and no network. Their packets come from the loopback address, so it is one of our own.
+	uint32_t const loopback = htonl(INADDR_LOOPBACK);
+	if (UseBroadcast && LocalAddress == loopback) {
+		unsigned char * local = new unsigned char[4];
+		std::memcpy(local, &loopback, sizeof(loopback));
+		LocalAddresses.Add(local);
+		BroadcastAddresses.Add(new IPXAddressClass(htonl(0x7FFFFFFF), 0));
+		return;
+	}
+
 	std::vector<InterfaceType> interfaces;
 
 	if (Socket != nullptr && Socket->Local_Interfaces(interfaces)) {
