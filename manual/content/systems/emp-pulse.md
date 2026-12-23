@@ -220,7 +220,7 @@ EMP.Threshold=1500   ; destroyed when that stun is longer than 1500 frames
 Each object recovers when its own stun runs out:
 
 - A structure powers back on, and a `Radar=yes` structure can supply the radar map again. One the player had switched off stays off.
-- A vehicle, cyborg or aircraft can move again. The move the stun stopped is forgotten, so it stays where it is until it gets a new order. A computer player's team gives that order at once and goes on with its script.
+- A vehicle, cyborg or aircraft can move again. The move the stun stopped is forgotten, so it stays where it is until it gets a new order. A computer player's team gives that order at once and goes on with its script. With Ares rules, which declare [armor types](/systems/armor-types/), a unit stunned by a warhead has left its team instead, and a computer player's goes on the mission of [`EMPAIRecoverMission`](/keys/empairecovermission/).
 - A harvester listed in [`HarvesterUnit`](/keys/harvesterunit/) is sent back to harvesting, unless it was unloading.
 
 A sparkle animation still playing stops at the end of its current loop.

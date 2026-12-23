@@ -16,6 +16,7 @@
 #include "aircraft.h"
 #include "airctype.h"
 #include "anim.h"
+#include "armortypes.h"
 #include "building.h"
 #include "ccrand.h"
 #include "cell.h"
@@ -29,6 +30,7 @@
 #include "savestream.h"
 #include "sun.h"
 #include "tag.h"
+#include "team.h"
 #include "tracker.h"
 #include "unit.h"
 #include "unittype.h"
@@ -236,6 +238,10 @@ bool EMPulseClass::Hit(TechnoClass * techno, WarheadTypeClass const * warhead, T
 			}
 		} else {
 			FootClass * foot = static_cast<FootClass *>(techno);
+			// With Ares rules a stunned object leaves its team for good, and a computer player's goes hunting afterwards (Stun_AI).
+			if (foot->Team != NULL && Are_Ares_Rules()) {
+				foot->Team->Remove(foot);
+			}
 			foot->Locomotion->Power_Off();
 			if (foot->Locomotion->Is_Moving()) {
 				foot->Locomotion->Stop_Moving();
