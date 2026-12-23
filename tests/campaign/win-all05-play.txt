@@ -1,6 +1,6 @@
 ; Campaign win check for Allied 5 (Yuri's Revenge), played with real orders instead of killhouse.
-; The grantunit lines stand in for the army and the destroyers a player would build; the tanks drive across the
-; island to Yuri's bases and strike everything, then the destroyers sink the Boomer submarines. No forced kills.
+; The grantunit lines stand in for the army and the destroyers a player would build; the destroyers sink the Boomer
+; submarines, then the tanks drive across the island to Yuri's bases and strike everything. No forced kills.
 ; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-all05-play.txt -Campaign -Map ALL05UMD.MAP -Width 800 -Height 600 -Seconds 600 -Uncapped -Filter "AUTOTEST +(sprung|win|game over)|Exception"
 ui briefing
 10 grantunit MTNK 44 100
@@ -95,6 +95,46 @@ ui briefing
 99 grantunit MGTK 62 78
 100 elite MTNK
 101 elite MGTK
+; the destroyers go first and sink the Boomer submarines off the coast at 118,75: their missiles kill tanks that stand on the shore. The tanks set out when they are gone
+110 grantunit DEST 30 92
+111 grantunit DEST 32 94
+112 grantunit DEST 34 96
+113 grantunit DEST 36 96
+114 grantunit DEST 38 94
+115 grantunit DEST 30 96
+116 grantunit DEST 28 90
+117 grantunit DEST 28 94
+118 grantunit DEST 28 98
+119 grantunit DEST 30 100
+120 grantunit DEST 32 98
+121 grantunit DEST 34 98
+122 grantunit DEST 36 98
+123 grantunit DEST 38 96
+130 strikeobj BSUB 118 75 18 naval DEST
+131 waitgone BSUB 118 75 18 600
+132 strikeobj BSUB 118 75 18 naval DEST
+133 waitgone BSUB 118 75 18 600
+134 strikeobj BSUB 118 75 18 naval DEST
+135 waitgone BSUB 118 75 18 600
+136 strikeobj BSUB 118 75 18 naval DEST
+137 waitgone BSUB 118 75 18 600
+138 strikeobj BSUB 118 75 18 naval DEST
+139 waitgone BSUB 118 75 18 600
+140 strikeobj BSUB 118 75 18 naval DEST
+141 waitgone BSUB 118 75 18 600
+142 strikeobj BSUB 118 75 18 naval DEST
+143 waitgone BSUB 118 75 18 600
+144 strikeobj BSUB 118 75 18 naval DEST
+145 waitgone BSUB 118 75 18 600
+146 strikeobj BSUB 118 75 18 naval DEST
+147 waitgone BSUB 118 75 18 600
+148 strikeobj BSUB 118 75 18 naval DEST
+149 waitgone BSUB 118 75 18 600
+; four destroyers stay at home for the Boomer that comes to the harbour (40,90)
+200 grantunit DEST 40 94
+201 grantunit DEST 26 92
+202 grantunit DEST 26 96
+203 grantunit DEST 32 90
 300 move MTNK 120 100
 301 move MGTK 120 100
 2000 move MTNK 125 98
@@ -112,42 +152,49 @@ ui briefing
 2423 strikeobj * 125 98 30 land MGTK
 2520 strikeobj * 125 98 30 land MTNK
 2523 strikeobj * 125 98 30 land MGTK
+2600 strikeobj BSUB 40 88 20 naval DEST
 2620 strikeobj * 125 98 30 land MTNK
 2623 strikeobj * 125 98 30 land MGTK
 2720 strikeobj * 125 98 30 land MTNK
 2723 strikeobj * 125 98 30 land MGTK
 2820 strikeobj * 125 98 30 land MTNK
 2823 strikeobj * 125 98 30 land MGTK
+2900 strikeobj BSUB 40 88 20 naval DEST
 2920 strikeobj * 125 98 30 land MTNK
 2923 strikeobj * 125 98 30 land MGTK
 3020 strikeobj * 125 98 30 land MTNK
 3023 strikeobj * 125 98 30 land MGTK
 3120 strikeobj * 125 98 30 land MTNK
 3123 strikeobj * 125 98 30 land MGTK
+3200 strikeobj BSUB 40 88 20 naval DEST
 3220 strikeobj * 125 98 30 land MTNK
 3223 strikeobj * 125 98 30 land MGTK
 3320 strikeobj * 125 98 30 land MTNK
 3323 strikeobj * 125 98 30 land MGTK
 3420 strikeobj * 125 98 30 land MTNK
 3423 strikeobj * 125 98 30 land MGTK
+3500 strikeobj BSUB 40 88 20 naval DEST
 3520 strikeobj * 125 98 30 land MTNK
 3523 strikeobj * 125 98 30 land MGTK
 3620 strikeobj * 125 98 30 land MTNK
 3623 strikeobj * 125 98 30 land MGTK
 3720 strikeobj * 125 98 30 land MTNK
 3723 strikeobj * 125 98 30 land MGTK
+3800 strikeobj BSUB 40 88 20 naval DEST
 3820 strikeobj * 125 98 30 land MTNK
 3823 strikeobj * 125 98 30 land MGTK
 3920 strikeobj * 125 98 30 land MTNK
 3923 strikeobj * 125 98 30 land MGTK
 4020 strikeobj * 125 98 30 land MTNK
 4023 strikeobj * 125 98 30 land MGTK
+4100 strikeobj BSUB 40 88 20 naval DEST
 4120 strikeobj * 125 98 30 land MTNK
 4123 strikeobj * 125 98 30 land MGTK
 4220 strikeobj * 125 98 30 land MTNK
 4223 strikeobj * 125 98 30 land MGTK
 4320 strikeobj * 125 98 30 land MTNK
 4323 strikeobj * 125 98 30 land MGTK
+4400 strikeobj BSUB 40 88 20 naval DEST
 4420 strikeobj * 125 98 30 land MTNK
 4423 strikeobj * 125 98 30 land MGTK
 4520 move MTNK 140 128
@@ -157,48 +204,56 @@ ui briefing
 4543 strikeobj * 140 128 30 land MGTK
 4640 strikeobj * 140 128 30 land MTNK
 4643 strikeobj * 140 128 30 land MGTK
+4700 strikeobj BSUB 40 88 20 naval DEST
 4740 strikeobj * 140 128 30 land MTNK
 4743 strikeobj * 140 128 30 land MGTK
 4840 strikeobj * 140 128 30 land MTNK
 4843 strikeobj * 140 128 30 land MGTK
 4940 strikeobj * 140 128 30 land MTNK
 4943 strikeobj * 140 128 30 land MGTK
+5000 strikeobj BSUB 40 88 20 naval DEST
 5040 strikeobj * 140 128 30 land MTNK
 5043 strikeobj * 140 128 30 land MGTK
 5140 strikeobj * 140 128 30 land MTNK
 5143 strikeobj * 140 128 30 land MGTK
 5240 strikeobj * 140 128 30 land MTNK
 5243 strikeobj * 140 128 30 land MGTK
+5300 strikeobj BSUB 40 88 20 naval DEST
 5340 strikeobj * 140 128 30 land MTNK
 5343 strikeobj * 140 128 30 land MGTK
 5440 strikeobj * 140 128 30 land MTNK
 5443 strikeobj * 140 128 30 land MGTK
 5540 strikeobj * 140 128 30 land MTNK
 5543 strikeobj * 140 128 30 land MGTK
+5600 strikeobj BSUB 40 88 20 naval DEST
 5640 strikeobj * 140 128 30 land MTNK
 5643 strikeobj * 140 128 30 land MGTK
 5740 strikeobj * 140 128 30 land MTNK
 5743 strikeobj * 140 128 30 land MGTK
 5840 strikeobj * 140 128 30 land MTNK
 5843 strikeobj * 140 128 30 land MGTK
+5900 strikeobj BSUB 40 88 20 naval DEST
 5940 strikeobj * 140 128 30 land MTNK
 5943 strikeobj * 140 128 30 land MGTK
 6040 strikeobj * 140 128 30 land MTNK
 6043 strikeobj * 140 128 30 land MGTK
 6140 strikeobj * 140 128 30 land MTNK
 6143 strikeobj * 140 128 30 land MGTK
+6200 strikeobj BSUB 40 88 20 naval DEST
 6240 strikeobj * 140 128 30 land MTNK
 6243 strikeobj * 140 128 30 land MGTK
 6340 strikeobj * 140 128 30 land MTNK
 6343 strikeobj * 140 128 30 land MGTK
 6440 strikeobj * 140 128 30 land MTNK
 6443 strikeobj * 140 128 30 land MGTK
+6500 strikeobj BSUB 40 88 20 naval DEST
 6540 strikeobj * 140 128 30 land MTNK
 6543 strikeobj * 140 128 30 land MGTK
 6640 strikeobj * 140 128 30 land MTNK
 6643 strikeobj * 140 128 30 land MGTK
 6740 strikeobj * 140 128 30 land MTNK
 6743 strikeobj * 140 128 30 land MGTK
+6800 strikeobj BSUB 40 88 20 naval DEST
 6840 strikeobj * 140 128 30 land MTNK
 6843 strikeobj * 140 128 30 land MGTK
 6940 strikeobj * 140 128 30 land MTNK
@@ -208,113 +263,177 @@ ui briefing
 7050 waitcell MTNK 155 120 14 3000
 7060 strikeobj * 155 120 30 land MTNK
 7063 strikeobj * 155 120 30 land MGTK
+7100 strikeobj BSUB 40 88 20 naval DEST
 7160 strikeobj * 155 120 30 land MTNK
 7163 strikeobj * 155 120 30 land MGTK
 7260 strikeobj * 155 120 30 land MTNK
 7263 strikeobj * 155 120 30 land MGTK
 7360 strikeobj * 155 120 30 land MTNK
 7363 strikeobj * 155 120 30 land MGTK
+7400 strikeobj BSUB 40 88 20 naval DEST
 7460 strikeobj * 155 120 30 land MTNK
 7463 strikeobj * 155 120 30 land MGTK
 7560 strikeobj * 155 120 30 land MTNK
 7563 strikeobj * 155 120 30 land MGTK
 7660 strikeobj * 155 120 30 land MTNK
 7663 strikeobj * 155 120 30 land MGTK
+7700 strikeobj BSUB 40 88 20 naval DEST
 7760 strikeobj * 155 120 30 land MTNK
 7763 strikeobj * 155 120 30 land MGTK
 7860 strikeobj * 155 120 30 land MTNK
 7863 strikeobj * 155 120 30 land MGTK
 7960 strikeobj * 155 120 30 land MTNK
 7963 strikeobj * 155 120 30 land MGTK
+8000 strikeobj BSUB 40 88 20 naval DEST
 8060 strikeobj * 155 120 30 land MTNK
 8063 strikeobj * 155 120 30 land MGTK
 8160 strikeobj * 155 120 30 land MTNK
 8163 strikeobj * 155 120 30 land MGTK
 8260 strikeobj * 155 120 30 land MTNK
 8263 strikeobj * 155 120 30 land MGTK
+8300 strikeobj BSUB 40 88 20 naval DEST
 8360 strikeobj * 155 120 30 land MTNK
 8363 strikeobj * 155 120 30 land MGTK
 8460 strikeobj * 155 120 30 land MTNK
 8463 strikeobj * 155 120 30 land MGTK
 8560 strikeobj * 155 120 30 land MTNK
 8563 strikeobj * 155 120 30 land MGTK
+8600 strikeobj BSUB 40 88 20 naval DEST
 8660 strikeobj * 155 120 30 land MTNK
 8663 strikeobj * 155 120 30 land MGTK
 8760 strikeobj * 155 120 30 land MTNK
 8763 strikeobj * 155 120 30 land MGTK
 8860 strikeobj * 155 120 30 land MTNK
 8863 strikeobj * 155 120 30 land MGTK
+8900 strikeobj BSUB 40 88 20 naval DEST
 8960 strikeobj * 155 120 30 land MTNK
 8963 strikeobj * 155 120 30 land MGTK
 9060 strikeobj * 155 120 30 land MTNK
 9063 strikeobj * 155 120 30 land MGTK
 9160 strikeobj * 155 120 30 land MTNK
 9163 strikeobj * 155 120 30 land MGTK
+9200 strikeobj BSUB 40 88 20 naval DEST
 9260 strikeobj * 155 120 30 land MTNK
 9263 strikeobj * 155 120 30 land MGTK
 9360 strikeobj * 155 120 30 land MTNK
 9363 strikeobj * 155 120 30 land MGTK
 9460 strikeobj * 155 120 30 land MTNK
 9463 strikeobj * 155 120 30 land MGTK
+9500 strikeobj BSUB 40 88 20 naval DEST
 9560 move MTNK 140 135
 9561 move MGTK 140 135
 9570 waitcell MTNK 140 135 14 3000
 9580 strikeobj * 140 135 30 land MTNK
 9583 strikeobj * 140 135 30 land MGTK
+; Yuri's planes keep dropping Initiates until the end: the tanks hunt each group, the Mirage Tanks at home those that land there
+9660 strikeobj INIT 100 115 70 land MTNK
+9661 strikeobj INIT 60 90 35 land MGTK
 9680 strikeobj * 140 135 30 land MTNK
 9683 strikeobj * 140 135 30 land MGTK
+9760 strikeobj INIT 100 115 70 land MTNK
+9761 strikeobj INIT 60 90 35 land MGTK
 9780 strikeobj * 140 135 30 land MTNK
 9783 strikeobj * 140 135 30 land MGTK
+9800 strikeobj BSUB 40 88 20 naval DEST
+9860 strikeobj INIT 100 115 70 land MTNK
+9861 strikeobj INIT 60 90 35 land MGTK
 9880 strikeobj * 140 135 30 land MTNK
 9883 strikeobj * 140 135 30 land MGTK
+9960 strikeobj INIT 100 115 70 land MTNK
+9961 strikeobj INIT 60 90 35 land MGTK
 9980 strikeobj * 140 135 30 land MTNK
 9983 strikeobj * 140 135 30 land MGTK
+10060 strikeobj INIT 100 115 70 land MTNK
+10061 strikeobj INIT 60 90 35 land MGTK
 10080 strikeobj * 140 135 30 land MTNK
 10083 strikeobj * 140 135 30 land MGTK
+10100 strikeobj BSUB 40 88 20 naval DEST
+10160 strikeobj INIT 100 115 70 land MTNK
+10161 strikeobj INIT 60 90 35 land MGTK
 10180 strikeobj * 140 135 30 land MTNK
 10183 strikeobj * 140 135 30 land MGTK
+10260 strikeobj INIT 100 115 70 land MTNK
+10261 strikeobj INIT 60 90 35 land MGTK
 10280 strikeobj * 140 135 30 land MTNK
 10283 strikeobj * 140 135 30 land MGTK
+10360 strikeobj INIT 100 115 70 land MTNK
+10361 strikeobj INIT 60 90 35 land MGTK
 10380 strikeobj * 140 135 30 land MTNK
 10383 strikeobj * 140 135 30 land MGTK
+10400 strikeobj BSUB 40 88 20 naval DEST
+10460 strikeobj INIT 100 115 70 land MTNK
+10461 strikeobj INIT 60 90 35 land MGTK
 10480 strikeobj * 140 135 30 land MTNK
 10483 strikeobj * 140 135 30 land MGTK
+10560 strikeobj INIT 100 115 70 land MTNK
+10561 strikeobj INIT 60 90 35 land MGTK
 10580 strikeobj * 140 135 30 land MTNK
 10583 strikeobj * 140 135 30 land MGTK
+10660 strikeobj INIT 100 115 70 land MTNK
+10661 strikeobj INIT 60 90 35 land MGTK
 10680 strikeobj * 140 135 30 land MTNK
 10683 strikeobj * 140 135 30 land MGTK
+10700 strikeobj BSUB 40 88 20 naval DEST
+10760 strikeobj INIT 100 115 70 land MTNK
+10761 strikeobj INIT 60 90 35 land MGTK
 10780 strikeobj * 140 135 30 land MTNK
 10783 strikeobj * 140 135 30 land MGTK
+10860 strikeobj INIT 100 115 70 land MTNK
+10861 strikeobj INIT 60 90 35 land MGTK
 10880 strikeobj * 140 135 30 land MTNK
 10883 strikeobj * 140 135 30 land MGTK
+10960 strikeobj INIT 100 115 70 land MTNK
+10961 strikeobj INIT 60 90 35 land MGTK
 10980 strikeobj * 140 135 30 land MTNK
 10983 strikeobj * 140 135 30 land MGTK
+11000 strikeobj BSUB 40 88 20 naval DEST
+11060 strikeobj INIT 100 115 70 land MTNK
+11061 strikeobj INIT 60 90 35 land MGTK
 11080 strikeobj * 140 135 30 land MTNK
 11083 strikeobj * 140 135 30 land MGTK
+11160 strikeobj INIT 100 115 70 land MTNK
+11161 strikeobj INIT 60 90 35 land MGTK
 11180 strikeobj * 140 135 30 land MTNK
 11183 strikeobj * 140 135 30 land MGTK
+11260 strikeobj INIT 100 115 70 land MTNK
+11261 strikeobj INIT 60 90 35 land MGTK
 11280 strikeobj * 140 135 30 land MTNK
 11283 strikeobj * 140 135 30 land MGTK
+11300 strikeobj BSUB 40 88 20 naval DEST
+11360 strikeobj INIT 100 115 70 land MTNK
+11361 strikeobj INIT 60 90 35 land MGTK
 11380 strikeobj * 140 135 30 land MTNK
 11383 strikeobj * 140 135 30 land MGTK
+11460 strikeobj INIT 100 115 70 land MTNK
+11461 strikeobj INIT 60 90 35 land MGTK
 11480 strikeobj * 140 135 30 land MTNK
 11483 strikeobj * 140 135 30 land MGTK
+11560 strikeobj INIT 100 115 70 land MTNK
+11561 strikeobj INIT 60 90 35 land MGTK
 11580 strikeobj * 140 135 30 land MTNK
 11583 strikeobj * 140 135 30 land MGTK
+11600 strikeobj BSUB 40 88 20 naval DEST
+11660 strikeobj INIT 100 115 70 land MTNK
+11661 strikeobj INIT 60 90 35 land MGTK
 11680 strikeobj * 140 135 30 land MTNK
 11683 strikeobj * 140 135 30 land MGTK
+11760 strikeobj INIT 100 115 70 land MTNK
+11761 strikeobj INIT 60 90 35 land MGTK
 11780 strikeobj * 140 135 30 land MTNK
 11783 strikeobj * 140 135 30 land MGTK
+11860 strikeobj INIT 100 115 70 land MTNK
+11861 strikeobj INIT 60 90 35 land MGTK
 11880 strikeobj * 140 135 30 land MTNK
 11883 strikeobj * 140 135 30 land MGTK
+11900 strikeobj BSUB 40 88 20 naval DEST
+11960 strikeobj INIT 100 115 70 land MTNK
+11961 strikeobj INIT 60 90 35 land MGTK
 11980 strikeobj * 140 135 30 land MTNK
 11983 strikeobj * 140 135 30 land MGTK
-12180 grantunit DEST 30 92
-12181 grantunit DEST 32 94
-12182 grantunit DEST 34 96
-12183 grantunit DEST 36 96
-12184 grantunit DEST 38 94
-12185 grantunit DEST 30 96
+12060 strikeobj INIT 100 115 70 land MTNK
+12061 strikeobj INIT 60 90 35 land MGTK
+12160 strikeobj INIT 100 115 70 land MTNK
+12161 strikeobj INIT 60 90 35 land MGTK
 12190 elite DEST
 12191 move MTNK 145 95
 12192 move MGTK 145 95
@@ -322,255 +441,413 @@ ui briefing
 12204 strikeobj YAREFN 150 93 12 land MGTK
 12207 strikeobj SLAV 105 92 60 land MTNK
 12213 strikeobj BSUB 35 85 15 naval DEST
+12260 strikeobj INIT 100 115 70 land MTNK
+12261 strikeobj INIT 60 90 35 land MGTK
 12301 strikeobj YAREFN 150 93 12 land MTNK
 12304 strikeobj YAREFN 150 93 12 land MGTK
 12307 strikeobj SLAV 105 92 60 land MTNK
 12313 strikeobj BSUB 35 85 15 naval DEST
+12360 strikeobj INIT 100 115 70 land MTNK
+12361 strikeobj INIT 60 90 35 land MGTK
 12401 strikeobj YAREFN 150 93 12 land MTNK
 12404 strikeobj YAREFN 150 93 12 land MGTK
 12407 strikeobj SLAV 105 92 60 land MTNK
 12413 strikeobj BSUB 35 85 15 naval DEST
+12460 strikeobj INIT 100 115 70 land MTNK
+12461 strikeobj INIT 60 90 35 land MGTK
 12501 strikeobj YAREFN 150 93 12 land MTNK
 12504 strikeobj YAREFN 150 93 12 land MGTK
 12507 strikeobj SLAV 105 92 60 land MTNK
 12513 strikeobj BSUB 35 85 15 naval DEST
+12560 strikeobj INIT 100 115 70 land MTNK
+12561 strikeobj INIT 60 90 35 land MGTK
 12601 strikeobj YAREFN 150 93 12 land MTNK
 12604 strikeobj YAREFN 150 93 12 land MGTK
 12607 strikeobj SLAV 105 92 60 land MTNK
 12613 strikeobj BSUB 35 85 15 naval DEST
+12660 strikeobj INIT 100 115 70 land MTNK
+12661 strikeobj INIT 60 90 35 land MGTK
 12701 strikeobj YAREFN 150 93 12 land MTNK
 12704 strikeobj YAREFN 150 93 12 land MGTK
 12707 strikeobj SLAV 105 92 60 land MTNK
 12713 strikeobj BSUB 35 85 15 naval DEST
+12760 strikeobj INIT 100 115 70 land MTNK
+12761 strikeobj INIT 60 90 35 land MGTK
 12801 strikeobj YAREFN 150 93 12 land MTNK
 12804 strikeobj YAREFN 150 93 12 land MGTK
 12807 strikeobj SLAV 105 92 60 land MTNK
 12813 strikeobj BSUB 35 85 15 naval DEST
+12860 strikeobj INIT 100 115 70 land MTNK
+12861 strikeobj INIT 60 90 35 land MGTK
 12901 strikeobj YAREFN 150 93 12 land MTNK
 12904 strikeobj YAREFN 150 93 12 land MGTK
 12907 strikeobj SLAV 105 92 60 land MTNK
 12913 strikeobj BSUB 35 85 15 naval DEST
+12960 strikeobj INIT 100 115 70 land MTNK
+12961 strikeobj INIT 60 90 35 land MGTK
 13001 strikeobj YAREFN 150 93 12 land MTNK
 13004 strikeobj YAREFN 150 93 12 land MGTK
 13007 strikeobj SLAV 105 92 60 land MTNK
 13013 strikeobj BSUB 35 85 15 naval DEST
+13060 strikeobj INIT 100 115 70 land MTNK
+13061 strikeobj INIT 60 90 35 land MGTK
 13101 strikeobj YAREFN 150 93 12 land MTNK
 13104 strikeobj YAREFN 150 93 12 land MGTK
 13107 strikeobj SLAV 105 92 60 land MTNK
 13113 strikeobj BSUB 35 85 15 naval DEST
+13160 strikeobj INIT 100 115 70 land MTNK
+13161 strikeobj INIT 60 90 35 land MGTK
 13201 strikeobj YAREFN 150 93 12 land MTNK
 13204 strikeobj YAREFN 150 93 12 land MGTK
 13207 strikeobj SLAV 105 92 60 land MTNK
 13213 strikeobj BSUB 35 85 15 naval DEST
+13260 strikeobj INIT 100 115 70 land MTNK
+13261 strikeobj INIT 60 90 35 land MGTK
 13301 strikeobj YAREFN 150 93 12 land MTNK
 13304 strikeobj YAREFN 150 93 12 land MGTK
 13307 strikeobj SLAV 105 92 60 land MTNK
 13313 strikeobj BSUB 35 85 15 naval DEST
+13360 strikeobj INIT 100 115 70 land MTNK
+13361 strikeobj INIT 60 90 35 land MGTK
 13401 strikeobj YAREFN 150 93 12 land MTNK
 13404 strikeobj YAREFN 150 93 12 land MGTK
 13407 strikeobj SLAV 105 92 60 land MTNK
 13413 strikeobj BSUB 35 85 15 naval DEST
+13460 strikeobj INIT 100 115 70 land MTNK
+13461 strikeobj INIT 60 90 35 land MGTK
 13501 strikeobj YAREFN 150 93 12 land MTNK
 13504 strikeobj YAREFN 150 93 12 land MGTK
 13507 strikeobj SLAV 105 92 60 land MTNK
 13513 strikeobj BSUB 35 85 15 naval DEST
+13560 strikeobj INIT 100 115 70 land MTNK
+13561 strikeobj INIT 60 90 35 land MGTK
 13601 strikeobj YAREFN 150 93 12 land MTNK
 13604 strikeobj YAREFN 150 93 12 land MGTK
 13607 strikeobj SLAV 105 92 60 land MTNK
 13613 strikeobj BSUB 35 85 15 naval DEST
+13660 strikeobj INIT 100 115 70 land MTNK
+13661 strikeobj INIT 60 90 35 land MGTK
 13701 strikeobj YAREFN 150 93 12 land MTNK
 13704 strikeobj YAREFN 150 93 12 land MGTK
 13707 strikeobj SLAV 105 92 60 land MTNK
 13713 strikeobj BSUB 35 85 15 naval DEST
+13760 strikeobj INIT 100 115 70 land MTNK
+13761 strikeobj INIT 60 90 35 land MGTK
 13801 strikeobj YAREFN 150 93 12 land MTNK
 13804 strikeobj YAREFN 150 93 12 land MGTK
 13807 strikeobj SLAV 105 92 60 land MTNK
 13813 strikeobj BSUB 35 85 15 naval DEST
+13860 strikeobj INIT 100 115 70 land MTNK
+13861 strikeobj INIT 60 90 35 land MGTK
 13901 strikeobj YAREFN 150 93 12 land MTNK
 13904 strikeobj YAREFN 150 93 12 land MGTK
 13907 strikeobj SLAV 105 92 60 land MTNK
 13913 strikeobj BSUB 35 85 15 naval DEST
+13960 strikeobj INIT 100 115 70 land MTNK
+13961 strikeobj INIT 60 90 35 land MGTK
 14001 strikeobj YAREFN 150 93 12 land MTNK
 14004 strikeobj YAREFN 150 93 12 land MGTK
 14007 strikeobj SLAV 105 92 60 land MTNK
 14013 strikeobj BSUB 35 85 15 naval DEST
+14060 strikeobj INIT 100 115 70 land MTNK
+14061 strikeobj INIT 60 90 35 land MGTK
 14101 strikeobj YAREFN 150 93 12 land MTNK
 14104 strikeobj YAREFN 150 93 12 land MGTK
 14107 strikeobj SLAV 105 92 60 land MTNK
 14113 strikeobj BSUB 35 85 15 naval DEST
+14160 strikeobj INIT 100 115 70 land MTNK
+14161 strikeobj INIT 60 90 35 land MGTK
 14201 strikeobj YAREFN 150 93 12 land MTNK
 14204 strikeobj YAREFN 150 93 12 land MGTK
 14207 strikeobj SLAV 105 92 60 land MTNK
 14213 strikeobj BSUB 35 85 15 naval DEST
+14260 strikeobj INIT 100 115 70 land MTNK
+14261 strikeobj INIT 60 90 35 land MGTK
 14301 strikeobj YAREFN 150 93 12 land MTNK
 14304 strikeobj YAREFN 150 93 12 land MGTK
 14307 strikeobj SLAV 105 92 60 land MTNK
 14313 strikeobj BSUB 35 85 15 naval DEST
+14360 strikeobj INIT 100 115 70 land MTNK
+14361 strikeobj INIT 60 90 35 land MGTK
 14401 strikeobj YAREFN 150 93 12 land MTNK
 14404 strikeobj YAREFN 150 93 12 land MGTK
 14407 strikeobj SLAV 105 92 60 land MTNK
 14413 strikeobj BSUB 35 85 15 naval DEST
+14460 strikeobj INIT 100 115 70 land MTNK
+14461 strikeobj INIT 60 90 35 land MGTK
 14501 strikeobj YAREFN 150 93 12 land MTNK
 14504 strikeobj YAREFN 150 93 12 land MGTK
 14507 strikeobj SLAV 105 92 60 land MTNK
 14513 strikeobj BSUB 35 85 15 naval DEST
+14560 strikeobj INIT 100 115 70 land MTNK
+14561 strikeobj INIT 60 90 35 land MGTK
 14601 strikeobj YAREFN 150 93 12 land MTNK
 14604 strikeobj YAREFN 150 93 12 land MGTK
 14607 strikeobj SLAV 105 92 60 land MTNK
 14613 strikeobj BSUB 35 85 15 naval DEST
+14660 strikeobj INIT 100 115 70 land MTNK
+14661 strikeobj INIT 60 90 35 land MGTK
 14701 strikeobj YAREFN 150 93 12 land MTNK
 14704 strikeobj YAREFN 150 93 12 land MGTK
 14707 strikeobj SLAV 105 92 60 land MTNK
 14713 strikeobj BSUB 35 85 15 naval DEST
+14760 strikeobj INIT 100 115 70 land MTNK
+14761 strikeobj INIT 60 90 35 land MGTK
 14801 strikeobj YAREFN 150 93 12 land MTNK
 14804 strikeobj YAREFN 150 93 12 land MGTK
 14807 strikeobj SLAV 105 92 60 land MTNK
 14813 strikeobj BSUB 35 85 15 naval DEST
+14860 strikeobj INIT 100 115 70 land MTNK
+14861 strikeobj INIT 60 90 35 land MGTK
 14901 strikeobj YAREFN 150 93 12 land MTNK
 14904 strikeobj YAREFN 150 93 12 land MGTK
 14907 strikeobj SLAV 105 92 60 land MTNK
 14913 strikeobj BSUB 35 85 15 naval DEST
+14960 strikeobj INIT 100 115 70 land MTNK
+14961 strikeobj INIT 60 90 35 land MGTK
 15001 strikeobj YAREFN 150 93 12 land MTNK
 15004 strikeobj YAREFN 150 93 12 land MGTK
 15007 strikeobj SLAV 105 92 60 land MTNK
 15013 strikeobj BSUB 35 85 15 naval DEST
+15060 strikeobj INIT 100 115 70 land MTNK
+15061 strikeobj INIT 60 90 35 land MGTK
 15101 strikeobj YAREFN 150 93 12 land MTNK
 15104 strikeobj YAREFN 150 93 12 land MGTK
 15107 strikeobj SLAV 105 92 60 land MTNK
 15113 strikeobj BSUB 35 85 15 naval DEST
-15201 grantunit DEST 28 90
-15202 grantunit DEST 28 94
-15203 grantunit DEST 28 98
-15204 grantunit DEST 30 100
-15205 grantunit DEST 32 98
-15206 grantunit DEST 34 98
-15207 grantunit DEST 36 98
-15208 grantunit DEST 38 96
-15209 grantunit DEST 40 94
-15210 grantunit DEST 26 92
-15211 grantunit DEST 26 96
-15212 grantunit DEST 32 90
+15160 strikeobj INIT 100 115 70 land MTNK
+15161 strikeobj INIT 60 90 35 land MGTK
 15216 elite DEST
 15217 move DEST 106 78
+15260 strikeobj INIT 100 115 70 land MTNK
+15261 strikeobj INIT 60 90 35 land MGTK
+15360 strikeobj INIT 100 115 70 land MTNK
+15361 strikeobj INIT 60 90 35 land MGTK
+15460 strikeobj INIT 100 115 70 land MTNK
+15461 strikeobj INIT 60 90 35 land MGTK
+15560 strikeobj INIT 100 115 70 land MTNK
+15561 strikeobj INIT 60 90 35 land MGTK
+15660 strikeobj INIT 100 115 70 land MTNK
+15661 strikeobj INIT 60 90 35 land MGTK
+15760 strikeobj INIT 100 115 70 land MTNK
+15761 strikeobj INIT 60 90 35 land MGTK
+15860 strikeobj INIT 100 115 70 land MTNK
+15861 strikeobj INIT 60 90 35 land MGTK
+15960 strikeobj INIT 100 115 70 land MTNK
+15961 strikeobj INIT 60 90 35 land MGTK
+16060 strikeobj INIT 100 115 70 land MTNK
+16061 strikeobj INIT 60 90 35 land MGTK
+16160 strikeobj INIT 100 115 70 land MTNK
+16161 strikeobj INIT 60 90 35 land MGTK
+16260 strikeobj INIT 100 115 70 land MTNK
+16261 strikeobj INIT 60 90 35 land MGTK
+16360 strikeobj INIT 100 115 70 land MTNK
+16361 strikeobj INIT 60 90 35 land MGTK
+16460 strikeobj INIT 100 115 70 land MTNK
+16461 strikeobj INIT 60 90 35 land MGTK
+16560 strikeobj INIT 100 115 70 land MTNK
+16561 strikeobj INIT 60 90 35 land MGTK
+16660 strikeobj INIT 100 115 70 land MTNK
+16661 strikeobj INIT 60 90 35 land MGTK
 16717 strikeobj BSUB 106 74 25 naval DEST
 16720 strikeobj BSUB 35 85 15 naval DEST
 16723 strikeobj SLAV 105 92 60 land MTNK
+16760 strikeobj INIT 100 115 70 land MTNK
+16761 strikeobj INIT 60 90 35 land MGTK
 16817 strikeobj BSUB 106 74 25 naval DEST
 16820 strikeobj BSUB 35 85 15 naval DEST
 16823 strikeobj SLAV 105 92 60 land MTNK
+16860 strikeobj INIT 100 115 70 land MTNK
+16861 strikeobj INIT 60 90 35 land MGTK
 16917 strikeobj BSUB 106 74 25 naval DEST
 16920 strikeobj BSUB 35 85 15 naval DEST
 16923 strikeobj SLAV 105 92 60 land MTNK
+16960 strikeobj INIT 100 115 70 land MTNK
+16961 strikeobj INIT 60 90 35 land MGTK
 17017 strikeobj BSUB 106 74 25 naval DEST
 17020 strikeobj BSUB 35 85 15 naval DEST
 17023 strikeobj SLAV 105 92 60 land MTNK
+17060 strikeobj INIT 100 115 70 land MTNK
+17061 strikeobj INIT 60 90 35 land MGTK
 17117 strikeobj BSUB 106 74 25 naval DEST
 17120 strikeobj BSUB 35 85 15 naval DEST
 17123 strikeobj SLAV 105 92 60 land MTNK
+17160 strikeobj INIT 100 115 70 land MTNK
+17161 strikeobj INIT 60 90 35 land MGTK
 17217 strikeobj BSUB 106 74 25 naval DEST
 17220 strikeobj BSUB 35 85 15 naval DEST
 17223 strikeobj SLAV 105 92 60 land MTNK
+17260 strikeobj INIT 100 115 70 land MTNK
+17261 strikeobj INIT 60 90 35 land MGTK
 17317 strikeobj BSUB 106 74 25 naval DEST
 17320 strikeobj BSUB 35 85 15 naval DEST
 17323 strikeobj SLAV 105 92 60 land MTNK
+17360 strikeobj INIT 100 115 70 land MTNK
+17361 strikeobj INIT 60 90 35 land MGTK
 17417 strikeobj BSUB 106 74 25 naval DEST
 17420 strikeobj BSUB 35 85 15 naval DEST
 17423 strikeobj SLAV 105 92 60 land MTNK
+17460 strikeobj INIT 100 115 70 land MTNK
+17461 strikeobj INIT 60 90 35 land MGTK
 17517 strikeobj BSUB 106 74 25 naval DEST
 17520 strikeobj BSUB 35 85 15 naval DEST
 17523 strikeobj SLAV 105 92 60 land MTNK
+17560 strikeobj INIT 100 115 70 land MTNK
+17561 strikeobj INIT 60 90 35 land MGTK
 17617 strikeobj BSUB 106 74 25 naval DEST
 17620 strikeobj BSUB 35 85 15 naval DEST
 17623 strikeobj SLAV 105 92 60 land MTNK
+17660 strikeobj INIT 100 115 70 land MTNK
+17661 strikeobj INIT 60 90 35 land MGTK
 17717 strikeobj BSUB 106 74 25 naval DEST
 17720 strikeobj BSUB 35 85 15 naval DEST
 17723 strikeobj SLAV 105 92 60 land MTNK
+17760 strikeobj INIT 100 115 70 land MTNK
+17761 strikeobj INIT 60 90 35 land MGTK
 17817 strikeobj BSUB 106 74 25 naval DEST
 17820 strikeobj BSUB 35 85 15 naval DEST
 17823 strikeobj SLAV 105 92 60 land MTNK
+17860 strikeobj INIT 100 115 70 land MTNK
+17861 strikeobj INIT 60 90 35 land MGTK
 17917 strikeobj BSUB 106 74 25 naval DEST
 17920 strikeobj BSUB 35 85 15 naval DEST
 17923 strikeobj SLAV 105 92 60 land MTNK
+17960 strikeobj INIT 100 115 70 land MTNK
+17961 strikeobj INIT 60 90 35 land MGTK
 18017 strikeobj BSUB 106 74 25 naval DEST
 18020 strikeobj BSUB 35 85 15 naval DEST
 18023 strikeobj SLAV 105 92 60 land MTNK
+18060 strikeobj INIT 100 115 70 land MTNK
+18061 strikeobj INIT 60 90 35 land MGTK
 18117 strikeobj BSUB 106 74 25 naval DEST
 18120 strikeobj BSUB 35 85 15 naval DEST
 18123 strikeobj SLAV 105 92 60 land MTNK
+18160 strikeobj INIT 100 115 70 land MTNK
+18161 strikeobj INIT 60 90 35 land MGTK
 18217 strikeobj BSUB 106 74 25 naval DEST
 18220 strikeobj BSUB 35 85 15 naval DEST
 18223 strikeobj SLAV 105 92 60 land MTNK
+18260 strikeobj INIT 100 115 70 land MTNK
+18261 strikeobj INIT 60 90 35 land MGTK
 18317 strikeobj BSUB 106 74 25 naval DEST
 18320 strikeobj BSUB 35 85 15 naval DEST
 18323 strikeobj SLAV 105 92 60 land MTNK
+18360 strikeobj INIT 100 115 70 land MTNK
+18361 strikeobj INIT 60 90 35 land MGTK
 18417 strikeobj BSUB 106 74 25 naval DEST
 18420 strikeobj BSUB 35 85 15 naval DEST
 18423 strikeobj SLAV 105 92 60 land MTNK
+18460 strikeobj INIT 100 115 70 land MTNK
+18461 strikeobj INIT 60 90 35 land MGTK
 18517 strikeobj BSUB 106 74 25 naval DEST
 18520 strikeobj BSUB 35 85 15 naval DEST
 18523 strikeobj SLAV 105 92 60 land MTNK
+18560 strikeobj INIT 100 115 70 land MTNK
+18561 strikeobj INIT 60 90 35 land MGTK
 18617 strikeobj BSUB 106 74 25 naval DEST
 18620 strikeobj BSUB 35 85 15 naval DEST
 18623 strikeobj SLAV 105 92 60 land MTNK
+18660 strikeobj INIT 100 115 70 land MTNK
+18661 strikeobj INIT 60 90 35 land MGTK
 18717 strikeobj BSUB 106 74 25 naval DEST
 18720 strikeobj BSUB 35 85 15 naval DEST
 18723 strikeobj SLAV 105 92 60 land MTNK
+18760 strikeobj INIT 100 115 70 land MTNK
+18761 strikeobj INIT 60 90 35 land MGTK
 18817 strikeobj BSUB 106 74 25 naval DEST
 18820 strikeobj BSUB 35 85 15 naval DEST
 18823 strikeobj SLAV 105 92 60 land MTNK
+18860 strikeobj INIT 100 115 70 land MTNK
+18861 strikeobj INIT 60 90 35 land MGTK
 18917 strikeobj BSUB 106 74 25 naval DEST
 18920 strikeobj BSUB 35 85 15 naval DEST
 18923 strikeobj SLAV 105 92 60 land MTNK
+18960 strikeobj INIT 100 115 70 land MTNK
+18961 strikeobj INIT 60 90 35 land MGTK
 19017 strikeobj BSUB 106 74 25 naval DEST
 19020 strikeobj BSUB 35 85 15 naval DEST
 19023 strikeobj SLAV 105 92 60 land MTNK
+19060 strikeobj INIT 100 115 70 land MTNK
+19061 strikeobj INIT 60 90 35 land MGTK
 19117 strikeobj BSUB 106 74 25 naval DEST
 19120 strikeobj BSUB 35 85 15 naval DEST
 19123 strikeobj SLAV 105 92 60 land MTNK
+19160 strikeobj INIT 100 115 70 land MTNK
+19161 strikeobj INIT 60 90 35 land MGTK
 19217 strikeobj BSUB 106 74 25 naval DEST
 19220 strikeobj BSUB 35 85 15 naval DEST
 19223 strikeobj SLAV 105 92 60 land MTNK
+19260 strikeobj INIT 100 115 70 land MTNK
+19261 strikeobj INIT 60 90 35 land MGTK
 19317 strikeobj BSUB 106 74 25 naval DEST
 19320 strikeobj BSUB 35 85 15 naval DEST
 19323 strikeobj SLAV 105 92 60 land MTNK
+19360 strikeobj INIT 100 115 70 land MTNK
+19361 strikeobj INIT 60 90 35 land MGTK
 19417 strikeobj BSUB 106 74 25 naval DEST
 19420 strikeobj BSUB 35 85 15 naval DEST
 19423 strikeobj SLAV 105 92 60 land MTNK
+19460 strikeobj INIT 100 115 70 land MTNK
+19461 strikeobj INIT 60 90 35 land MGTK
 19517 strikeobj BSUB 106 74 25 naval DEST
 19520 strikeobj BSUB 35 85 15 naval DEST
 19523 strikeobj SLAV 105 92 60 land MTNK
+19560 strikeobj INIT 100 115 70 land MTNK
+19561 strikeobj INIT 60 90 35 land MGTK
 19617 strikeobj BSUB 106 74 25 naval DEST
 19620 strikeobj BSUB 35 85 15 naval DEST
 19623 strikeobj SLAV 105 92 60 land MTNK
+19660 strikeobj INIT 100 115 70 land MTNK
+19661 strikeobj INIT 60 90 35 land MGTK
 19717 strikeobj BSUB 106 74 25 naval DEST
 19720 strikeobj BSUB 35 85 15 naval DEST
 19723 strikeobj SLAV 105 92 60 land MTNK
+19760 strikeobj INIT 100 115 70 land MTNK
+19761 strikeobj INIT 60 90 35 land MGTK
 19817 strikeobj BSUB 106 74 25 naval DEST
 19820 strikeobj BSUB 35 85 15 naval DEST
 19823 strikeobj SLAV 105 92 60 land MTNK
+19860 strikeobj INIT 100 115 70 land MTNK
+19861 strikeobj INIT 60 90 35 land MGTK
 19917 strikeobj BSUB 106 74 25 naval DEST
 19920 strikeobj BSUB 35 85 15 naval DEST
 19923 strikeobj SLAV 105 92 60 land MTNK
+19960 strikeobj INIT 100 115 70 land MTNK
+19961 strikeobj INIT 60 90 35 land MGTK
 20017 strikeobj BSUB 106 74 25 naval DEST
 20020 strikeobj BSUB 35 85 15 naval DEST
 20023 strikeobj SLAV 105 92 60 land MTNK
+20060 strikeobj INIT 100 115 70 land MTNK
+20061 strikeobj INIT 60 90 35 land MGTK
 20117 strikeobj BSUB 106 74 25 naval DEST
 20120 strikeobj BSUB 35 85 15 naval DEST
 20123 strikeobj SLAV 105 92 60 land MTNK
+20160 strikeobj INIT 100 115 70 land MTNK
+20161 strikeobj INIT 60 90 35 land MGTK
 20217 strikeobj BSUB 106 74 25 naval DEST
 20220 strikeobj BSUB 35 85 15 naval DEST
 20223 strikeobj SLAV 105 92 60 land MTNK
+20260 strikeobj INIT 100 115 70 land MTNK
+20261 strikeobj INIT 60 90 35 land MGTK
 20317 strikeobj BSUB 106 74 25 naval DEST
 20320 strikeobj BSUB 35 85 15 naval DEST
 20323 strikeobj SLAV 105 92 60 land MTNK
+20360 strikeobj INIT 100 115 70 land MTNK
+20361 strikeobj INIT 60 90 35 land MGTK
 20417 strikeobj BSUB 106 74 25 naval DEST
 20420 strikeobj BSUB 35 85 15 naval DEST
 20423 strikeobj SLAV 105 92 60 land MTNK
+20460 strikeobj INIT 100 115 70 land MTNK
+20461 strikeobj INIT 60 90 35 land MGTK
 20517 strikeobj BSUB 106 74 25 naval DEST
 20520 strikeobj BSUB 35 85 15 naval DEST
 20523 strikeobj SLAV 105 92 60 land MTNK
+20560 strikeobj INIT 100 115 70 land MTNK
+20561 strikeobj INIT 60 90 35 land MGTK
 20617 strikeobj BSUB 106 74 25 naval DEST
 20620 strikeobj BSUB 35 85 15 naval DEST
 20623 strikeobj SLAV 105 92 60 land MTNK
+20660 strikeobj INIT 100 115 70 land MTNK
+20661 strikeobj INIT 60 90 35 land MGTK
 20727 quit
 17300 quit
