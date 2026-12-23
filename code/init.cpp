@@ -6555,22 +6555,6 @@ class RepeatLastAircraftCommandClass : public CommandClass
 };
 
 
-/// <summary>
-/// Whether a quick save or load may run: a campaign or skirmish game in play that is not
-/// being won or lost, with the player's input unlocked.
-/// </summary>
-static bool Quick_Save_Allowed(void)
-{
-	if (!ScenarioActive || Session.Play || Scen->IsInputLocked) {
-		return(false);
-	}
-	if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) {
-		return(false);
-	}
-	return(!PlayerPtr->IsToWin && !PlayerPtr->IsToLose && !PlayerPtr->IsToDie);
-}
-
-
 class QuickSaveCommandClass : public CommandClass
 {
 	public:
@@ -6588,7 +6572,7 @@ class QuickSaveCommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
-			if (Quick_Save_Allowed()) {
+			if (SaveManagerClass::Quick_Save_Allowed()) {
 				SaveManager.Request_Quick_Save();
 			} else {
 				DebugString("Quick save refused\n");
@@ -6615,7 +6599,7 @@ class QuickLoadCommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
-			if (!Quick_Save_Allowed()) {
+			if (!SaveManagerClass::Quick_Save_Allowed()) {
 				DebugString("Quick load refused\n");
 				SaveManager.Post_Save_Notice(TXT_CANNOT_LOAD_NOW);
 				return;

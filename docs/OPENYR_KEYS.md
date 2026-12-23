@@ -319,6 +319,7 @@ SystemCursor=no
 | Key | Default | Effect | From |
 | --- | --- | --- | --- |
 | [`AutoSaveMinutes`](../manual/content/keys/autosaveminutes.md) | `10` | How many minutes of play pass between one automatic save and the next in a game started from the menu, or zero for none. | OpenTS |
+| [`AutoSaveObjectives`](../manual/content/keys/autosaveobjectives.md) | `yes` | Saves a campaign mission each time an objective is completed. | OpenYR |
 | [`BitmapSystemFont`](../manual/content/keys/bitmapsystemfont--client-settings.md) | `no` | `BitmapSystemFont=yes` draws the lists, text boxes, tooltips, hotkey fields and group headings of the game's screens in the fixed-size bitmap face that Windows ships, the face the ... | OpenTS |
 | [`DebugMode`](../manual/content/keys/debugmode--client-settings.md) | `no` | `DebugMode=yes` turns on the debug cheat commands for single-player games, which are campaign and skirmish games. | OpenYR |
 | [`InterfaceStyle`](../manual/content/keys/interfacestyle--client-settings.md) | `Modern` | `InterfaceStyle=` chooses how the in-game interface is laid out. | OpenYR |

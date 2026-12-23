@@ -597,6 +597,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `smudgeline <value>` | reads a `[Smudge]` line with that value, such as `CR1,60,60,0`, as a map's is read |
 | `timedsave` | asks for a timed save on the next frame, as when the interval runs out |
 | `loadfile <file>` | loads that file of the `Saved Games` folder and writes whether it loaded and whether the scenario's input is locked |
+| `missionsave [load]` | writes the file and name of the save that the lost mission window offers for the mission being played, or `none`; with `load` it loads that save and writes the frame the game goes on from. `tests/autotest/objective-saves-sov01.txt` |
 | `refusedload` | loads a damaged copy of the quick save through the load dialog's code and writes whether it was refused and whether the scenario and the map are still active, so the running game takes input |
 | `alphashapes` | Logs `AUTOTEST alphashapes <n>`: the number of light shapes. An animation whose type has an alpha image owns one, and it must be gone once the animation is (`tests/autotest/alpha-shape-anim-gone.txt`) |
 | `leftovers` | Logs `AUTOTEST leftovers feet <n> of <m> units, soldiers and aircraft, voxel anims <v>, ion blasts <b>, waypoint held <0\|1>, button held <0\|1>`. The two counts of units differ when a list still holds objects of a game that is over. Also a menu step (`ui leftovers`) |

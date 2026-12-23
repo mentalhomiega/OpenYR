@@ -1350,6 +1350,7 @@ bool Load_Game(const char *file_name)
 	Sync_Report_Reset();
 	UI_Stats_Match_Started();
 	SaveManager.Autosave.Schedule(Frame);
+	SaveManager.Begin_Objective_Saves(false);
 	LoadLeftGameUnplayable = false;
 
 	// Only a save that records its mods is compared; a load under a different list goes

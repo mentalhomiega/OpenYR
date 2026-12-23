@@ -1140,6 +1140,9 @@ BEGIN
     TXT_DEBUG_FAST_FORWARD_DESC "Runs the game without the frame limit that the game speed sets, so it runs much faster. Each tick does the same work as usual. Works only with Debug mode on in single-player games."
     TXT_CANNOT_SAVE_NOW     "Cannot save right now"
     TXT_CANNOT_LOAD_NOW     "Cannot load right now"
+    TXT_OBJECTIVE_COMPLETE  "Objective complete"
+    TXT_OBJECTIVE_NUMBER_COMPLETE "Objective %d complete"
+    TXT_SECONDARY_OBJECTIVE_COMPLETE "Secondary objective complete"
 END
 
 #endif    // English (U.S.) resources

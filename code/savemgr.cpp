@@ -19,6 +19,7 @@
 #include "_ui.h"
 #include "_wsproto.h"
 #include "campaignname.hh"
+#include "cinematic.h"
 #include "ccfile.h"
 #include "data.h"
 #include "deploymentconfig.h"
@@ -32,6 +33,7 @@
 #include "language/language.h"
 #include "loaddlg.h"
 #include "modinstall.h"
+#include "missionobjectives.h"
 #include "mods.h"
 #include "msgbox.h"
 #include "nettiming.h"
@@ -57,7 +59,6 @@
 
 #include <algorithm>
 #include <cctype>
-#include <array>
 #include <chrono>
 #include <cstdio>
 #include <future>
@@ -105,9 +106,13 @@ void SaveManagerClass::Service(void)
 {
 	Autosave_Service();
 	Quick_Save_Service();
+	Objective_Save_Service();
 	Process_Pending_Save_Game();
 	if (MatchSaveWrite.valid() && MatchSaveWrite.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
 		Finish_Match_Save();
+	}
+	if (ObjectiveSaveWrite.valid() && ObjectiveSaveWrite.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+		Finish_Objective_Save();
 	}
 	Post_Pending_Notice();
 	Process_Pending_Load_Game();
@@ -220,6 +225,19 @@ static std::string Match_Save_Description(bool timed)
 }
 
 
+// Writes a built save on another thread, which owns it from here on.
+static std::future<bool> Write_In_Background(SaveFileClass && file, std::string const & path)
+{
+	return(std::async(std::launch::async, [file = std::move(file), path]() {
+		try {
+			return(Write_Save_File(file, path));
+		} catch (std::bad_alloc const &) {
+			return(false);
+		}
+	}));
+}
+
+
 /// <summary>
 /// Makes the synchronized save accepted during this frame, if any. Every machine that accepted it adds it to its list of the
 /// match's saves, written or not. The file is written by another thread.
@@ -251,13 +269,7 @@ void SaveManagerClass::Process_Pending_Save_Game(void)
 	if (Build_Save_File(file, description.c_str())) {
 		MatchSaveSlot = slot;
 		MatchSaveNotice = notice;
-		MatchSaveWrite = std::async(std::launch::async, [file = std::move(file), path]() {
-			try {
-				return(Write_Save_File(file, path));
-			} catch (std::bad_alloc const &) {
-				return(false);
-			}
-		});
+		MatchSaveWrite = Write_In_Background(std::move(file), path);
 	} else {
 		Record_Save_Outcome(notice, false);
 	}
@@ -506,6 +518,29 @@ static void Move_Save_To_Its_Game(std::string const & name, std::string const & 
 }
 
 
+// When the saved game of the name was last written, or 0 when there is none.
+static unsigned long long Saved_Game_Time(char const * file_name)
+{
+	WIN32_FILE_ATTRIBUTE_DATA data;
+	if (!GetFileAttributesExA(Saved_Game_Name(file_name).c_str(), GetFileExInfoStandard, &data)) {
+		return(0);
+	}
+	return(((unsigned long long)data.ftLastWriteTime.dwHighDateTime << 32) | data.ftLastWriteTime.dwLowDateTime);
+}
+
+
+// The slot whose file, named by the function, is missing or was written longest ago.
+template<class T>
+static int Oldest_Save(int slots, T const & file_name)
+{
+	std::vector<unsigned long long> written;
+	for (int slot = 0; slot < slots; slot++) {
+		written.push_back(Saved_Game_Time(file_name(slot).c_str()));
+	}
+	return(AutosaveClass::Oldest_Slot(written));
+}
+
+
 void SaveManagerClass::Prepare_Save_Files(void)
 {
 	using KindType = AutosaveClass::KindType;
@@ -523,62 +558,9 @@ void SaveManagerClass::Prepare_Save_Files(void)
 	}
 
 	auto const oldest = [](KindType kind) {
-		std::array<unsigned long long, AutosaveClass::SLOT_COUNT> written = {};
-		for (int slot = 0; slot < AutosaveClass::SLOT_COUNT; slot++) {
-			WIN32_FILE_ATTRIBUTE_DATA data;
-			if (GetFileAttributesExA(Saved_Game_Name(AutosaveClass::File_Name(kind, slot, Save_Game_Owner()).c_str()).c_str(), GetFileExInfoStandard, &data)) {
-				written[slot] = ((unsigned long long)data.ftLastWriteTime.dwHighDateTime << 32) | data.ftLastWriteTime.dwLowDateTime;
-			}
-		}
-		return(AutosaveClass::Oldest_Slot(written));
+		return(Oldest_Save(AutosaveClass::SLOT_COUNT, [kind](int slot) {return(AutosaveClass::File_Name(kind, slot, Save_Game_Owner()));}));
 	};
 	Autosave.Seed_Slots(oldest(KindType::Campaign), oldest(KindType::Skirmish));
-}
-
-
-// When the saved game of the name was last written, or 0 when there is none.
-static unsigned long long Saved_Game_Time(char const * file_name)
-{
-	WIN32_FILE_ATTRIBUTE_DATA data;
-	if (!GetFileAttributesExA(Saved_Game_Name(file_name).c_str(), GetFileExInfoStandard, &data)) {
-		return(0);
-	}
-	return(((unsigned long long)data.ftLastWriteTime.dwHighDateTime << 32) | data.ftLastWriteTime.dwLowDateTime);
-}
-
-
-namespace
-{
-
-// Lists the saves of the campaign mission being played: the noted file, and the saves whose description ends with the
-// mission's name, as the quick and timed saves and the suggested name do.
-class MissionSaveListClass : public LoadOptionsClass
-{
-	public:
-		explicit MissionSaveListClass(std::string noted) : Noted(std::move(noted)) {}
-
-		virtual bool Read_File(FileEntryClass * entry, WIN32_FIND_DATAA * ff) override
-		{
-			return(LoadOptionsClass::Read_File(entry, ff) && entry->Type == GAME_NORMAL && entry->Loadable
-				&& entry->Num == Scen->Campaign
-				&& (_stricmp(entry->Filename, Noted.c_str()) == 0
-					|| (Scen->Description[0] != '\0' && std::string_view(entry->Descr).ends_with(Scen->Description))));
-		}
-
-		bool Newest(FileEntryClass & found)
-		{
-			Gather_Files();
-			if (Files.Count() == 0) {
-				return(false);
-			}
-			found = *Files[0];
-			return(true);
-		}
-
-	private:
-		std::string Noted;
-};
-
 }
 
 
@@ -601,6 +583,50 @@ static std::string Mission_Number_Caption(std::string const & scenario)
 	std::string caption = yuri ? "" : "Red Alert 2 ";
 	caption += (side == CAMPAIGN_SIDE_ALLIED) ? "Allied " : "Soviet ";
 	return(caption + std::to_string((map[3] - '0') * 10 + (map[4] - '0')));
+}
+
+
+// The mission's name in front of an objective's: its side and number, or its whole name when it has none.
+static std::string Short_Mission_Title(void)
+{
+	std::string const number = Mission_Number_Caption(Scen->ScenarioName);
+	return(!number.empty() ? number : Scen->Description);
+}
+
+
+namespace
+{
+
+// Lists the saves of the campaign mission being played: the noted file, the saves whose description ends with the mission's
+// name, as the quick and timed saves and the suggested name do, and the objective saves that start with it.
+class MissionSaveListClass : public LoadOptionsClass
+{
+	public:
+		explicit MissionSaveListClass(std::string noted) : Noted(std::move(noted)) {}
+
+		virtual bool Read_File(FileEntryClass * entry, WIN32_FIND_DATAA * ff) override
+		{
+			return(LoadOptionsClass::Read_File(entry, ff) && entry->Type == GAME_NORMAL && entry->Loadable
+				&& entry->Num == Scen->Campaign
+				&& (_stricmp(entry->Filename, Noted.c_str()) == 0
+					|| (Scen->Description[0] != '\0' && std::string_view(entry->Descr).ends_with(Scen->Description))
+					|| (Is_Objective_Save_File(entry->Filename) && std::string_view(entry->Descr).starts_with(Objective_Save_Title(Short_Mission_Title(), "", SaveVersionInfo::DESCRIPTION_LENGTH)))));
+		}
+
+		bool Newest(FileEntryClass & found)
+		{
+			Gather_Files();
+			if (Files.Count() == 0) {
+				return(false);
+			}
+			found = *Files[0];
+			return(true);
+		}
+
+	private:
+		std::string Noted;
+};
+
 }
 
 
@@ -634,12 +660,26 @@ void SaveManagerClass::Note_Mission_Save(char const * file_name)
 }
 
 
-bool SaveManagerClass::Find_Mission_Save(FileEntryClass & found) const
+bool SaveManagerClass::Find_Mission_Save(FileEntryClass & found)
 {
+	Finish_Objective_Save();
+
 	// A file written again since holds another game.
 	bool const noted = _stricmp(NotedSaveMission.c_str(), Scen->ScenarioName) == 0
 		&& NotedSaveTime != 0 && Saved_Game_Time(NotedSaveFile.c_str()) == NotedSaveTime;
 	return(MissionSaveListClass(noted ? NotedSaveFile : std::string()).Newest(found));
+}
+
+
+bool SaveManagerClass::Quick_Save_Allowed(void)
+{
+	if (!ScenarioActive || Session.Play || Scen->IsInputLocked) {
+		return(false);
+	}
+	if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) {
+		return(false);
+	}
+	return(!PlayerPtr->IsToWin && !PlayerPtr->IsToLose && !PlayerPtr->IsToDie);
 }
 
 
@@ -672,6 +712,77 @@ void SaveManagerClass::Quick_Save_Service(void)
 	Request_Save_Game(Quick_Save_File().c_str(), description, false,
 		NoticeType::Requested);
 	box.Hide();
+}
+
+
+void SaveManagerClass::Begin_Objective_Saves(bool is_start)
+{
+	MissionObjectives.Reset(is_start);
+	PendingObjective.clear();
+}
+
+
+/// <summary>
+/// Saves the mission when its triggers complete an objective. While a save is not allowed, as in a scene that locks the input,
+/// the save waits; it is dropped when the mission ends. Objectives completed during the wait share one save, named after the last.
+/// </summary>
+void SaveManagerClass::Objective_Save_Service(void)
+{
+	if (std::optional<ObjectiveTrackerClass::CompletedType> const completed = MissionObjectives.Take_Completed()) {
+		char number[64];
+		std::snprintf(number, sizeof(number), Fetch_String(TXT_OBJECTIVE_NUMBER_COMPLETE), completed->Number);
+		PendingObjective = !completed->Text.empty() ? completed->Text : completed->IsSecondary ? Fetch_String(TXT_SECONDARY_OBJECTIVE_COMPLETE)
+			: completed->Number > 0 ? number : Fetch_String(TXT_OBJECTIVE_COMPLETE);
+	}
+	if (PendingObjective.empty()) {
+		return;
+	}
+
+	bool const is_over = PlayerPtr->IsToWin || PlayerPtr->IsToLose || PlayerPtr->IsToDie || PlayerWins || PlayerLoses;
+	if (is_over || !Options.AutoSaveObjectives || Cinematic_Active() || Session.Type != GAME_NORMAL) {
+		PendingObjective.clear();
+		return;
+	}
+	if (Quick_Save_Allowed()) {
+		Write_Objective_Save(std::exchange(PendingObjective, std::string()));
+	}
+}
+
+
+void SaveManagerClass::Write_Objective_Save(std::string const & objective)
+{
+	Finish_Objective_Save();
+
+	auto const file_name = [](int slot) {return(Objective_Save_File_Name(slot, Save_Game_Owner()));};
+	ObjectiveSaveFile = file_name(Oldest_Save(OBJECTIVE_SAVE_SLOTS, file_name));
+	ObjectiveSaveMission = Scen->ScenarioName;
+	std::string const description = Objective_Save_Title(Short_Mission_Title(), objective, SaveVersionInfo::DESCRIPTION_LENGTH - 1);
+	DebugString("SAVING GAME [%s - %s] on frame %d\n", ObjectiveSaveFile.c_str(), description.c_str(), Frame);
+
+	auto const start = std::chrono::steady_clock::now();
+	SaveFileClass file;
+	if (Build_Save_File(file, description.c_str())) {
+		Autosave.Schedule(Frame);
+		ObjectiveSaveWrite = Write_In_Background(std::move(file), Saved_Game_Name(ObjectiveSaveFile.c_str()));
+	} else {
+		Record_Save_Outcome(NoticeType::Requested, false);
+	}
+	DebugString("The save held the game up for %d ms\n", (int)Monotonic_Elapsed_Milliseconds(start));
+}
+
+
+void SaveManagerClass::Finish_Objective_Save(void)
+{
+	if (!ObjectiveSaveWrite.valid()) {
+		return;
+	}
+
+	bool const saved = ObjectiveSaveWrite.get();
+	DebugString("SAVING GAME [%s] - %s\n", ObjectiveSaveFile.c_str(), saved ? "Complete" : "Failed");
+	if (saved && _stricmp(ObjectiveSaveMission.c_str(), Scen->ScenarioName) == 0) {
+		Note_Mission_Save(ObjectiveSaveFile.c_str());
+	}
+	Record_Save_Outcome(NoticeType::Requested, saved);
 }
 
 

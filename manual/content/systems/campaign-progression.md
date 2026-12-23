@@ -181,7 +181,7 @@ A reload skips the briefing: the `Intro`, `Brief` and `Action` movies do not pla
 
 A reload reads the mission file from disk again, so a file edited or replaced since the mission started takes effect. With the deployment's [`CarryScenarioFile=yes`](/formats/opents-ini/#what-a-save-carries), it reads the copy kept when the mission was loaded instead. That copy is what lets a client restart a mission after resuming a [saved game](/formats/save-games/#what-the-file-holds), because the client replaces `spawnmap.ini` with a stub when it resumes one.
 
-Load Last Save loads the newest save of the mission: one this run of the game wrote or read, or one whose name ends with the mission's name, as autosaves, quick saves and the suggested name do.
+Load Last Save loads the newest save of the mission: one this run of the game wrote or read, one whose name ends with the mission's name, as autosaves, quick saves and the suggested name do, or an [objective save](/formats/save-games/#objective-saves) of the mission.
 
 Main Menu ends the game. Abandoning the mission from the in-game menu also ends it, and sets the campaign level number back to `1`.
 

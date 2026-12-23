@@ -92,9 +92,21 @@ A quick save is described as `Quick Save: ` followed by the [game's name](#what-
 
 [`QuickLoad`](/commands/quickload/) loads the quick save of the kind of game being played. The pages of the two commands list when each one is ignored. Neither command has a default key.
 
+## Objective saves
+
+A campaign mission saves itself when the player completes an objective. [`AutoSaveObjectives=no`](/keys/autosaveobjectives/) turns these saves off. They are written to `OBJECTIVE1.SAV` through `OBJECTIVE10.SAV`: first the numbers that have no file, then the oldest file. They never replace a quick save or an automatic save. The message list shows `Game saved.` when the file is on disk. Like any completed save, an objective save starts the automatic-save interval over.
+
+The save is made at the end of the frame in which the objective is completed. While a scene locks the player's input, it waits until the input is free, and objectives completed during the wait share one save, named after the last. No save is made once the mission is won or lost, or for an objective whose triggers win the mission within a minute. A win that waits for a unit's move is not foreseen, so the objective before it is still saved.
+
+A mission has no list of objectives, so the game reads its triggers. An objective is complete when a trigger speaks an [announcer line marked `ObjectiveComplete`](/formats/eva-ini/) or shows a message that starts like `Objective 2 Complete`. A mission may instead give the next objective without such a report. The earlier objective then counts as complete if its repeated message was switched off. In a mission that never reports an objective, one minute since it was given is enough, unless its message is still due.
+
+The save is named after the mission's side and number, or the mission's name when it has none, and the objective, such as `Soviet 1 - Capture 4 Power Plants to Power Time Machine`. The wording is that of the message that gave the objective, such as `Objective 3: Capture 4 Power Plants to Power Time Machine.` The game picks the objective by the number in the report, then by the repeated message that was switched off last, then takes the one given last. A long text is cut at a word. Without a text the save is called `Objective 2 complete`, or `Objective complete` when the count is not known because the game was loaded.
+
+Messages are recognised in English only. In another language the announcer lines still make the saves, but the names have no wording.
+
 ## Saves of a total conversion
 
-A total conversion such as Mental Omega has quick saves and automatic saves of its own. Their names end in an underscore and the name of its mod folder, such as `QUICKSAVE_MentalOmega.SAV` and `AUTOSAVE1_MentalOmega.SAV`. Yuri's Revenge uses the names without an ending, with or without other mods, and so does a client-launched game.
+A total conversion such as Mental Omega has quick saves, automatic saves and objective saves of its own. Their names end in an underscore and the name of its mod folder, such as `QUICKSAVE_MentalOmega.SAV`, `AUTOSAVE1_MentalOmega.SAV` and `OBJECTIVE1_MentalOmega.SAV`. Yuri's Revenge uses the names without an ending, with or without other mods, and so does a client-launched game.
 
 Beta 37 and earlier used the plain names for every mod. When the program starts from the menu, it renames such a file to the new name if the save records an installed total conversion and no file has the new name yet.
 

@@ -25,6 +25,7 @@
 			<div class="setting" id="autosave-row" desc="How often the game saves by itself. Off turns autosave off."><span class="caption" id="autosave-label">Autosave</span><select id="autosave" data-value="autosave" data-event-change="queue('autosave', ev.value)">
 				<option data-for="entry : autosaves" data-attr-value="it_index">{{entry.label}}</option>
 			</select></div>
+			<label class="check setting" id="switch-objective-saves" desc="Saves the game each time you complete an objective in a mission. These saves never replace your quick save, and the ten newest are kept."><span class="caption">Objective saves</span><input type="checkbox" id="objective-saves" data-attrif-checked="objectivesaves" data-event-click="queue('objectivesaves', objectivesaves ? 0 : 1)"/></label>
 
 			<p class="section">Interface</p>
 			<label class="check setting" id="switch-lines" desc="Draws lines for where selected units are heading and what they are attacking."><span class="caption">Target lines</span><input type="checkbox" id="lines" data-attrif-checked="lines" data-event-click="queue('lines', lines ? 0 : 1)"/></label>

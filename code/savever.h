@@ -44,6 +44,7 @@ class SaveVersionInfo
 	public:
 		// The room kept for the mod list, terminator included; a longer list is cut to fit.
 		enum { MODS_LENGTH = 1024 };
+		enum { DESCRIPTION_LENGTH = 128 };
 
 		/*
 		 * The layout of the game state this build saves and loads. Raise it by one with every
@@ -127,7 +128,7 @@ class SaveVersionInfo
 		/*
 		 * This is the description the player gave the save, as shown in the load dialog.
 		 */
-		char ScenarioDescription[128];
+		char ScenarioDescription[DESCRIPTION_LENGTH];
 
 		/*
 		 * This is the given name of the house the player was commanding, recorded so the

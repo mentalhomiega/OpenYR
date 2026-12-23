@@ -2121,6 +2121,7 @@ class RecordingGameControlsServiceClass : public UIGameControlsServiceClass
 		virtual void Set_Classic_Game_Speeds(bool on) override { Calls.push_back(on ? "classic speeds on" : "classic speeds off"); }
 		virtual void Set_Aircraft_Body_Pick(bool on) override { Calls.push_back(on ? "airpick on" : "airpick off"); }
 		virtual void Set_Show_Sidebar_Counters(bool on) override { Calls.push_back(on ? "sidebar counters on" : "sidebar counters off"); }
+		virtual void Set_Objective_Saves(bool on) override { Calls.push_back(on ? "objective saves on" : "objective saves off"); }
 		virtual void Set_Autosave_Interval(int minutes) override { Calls.push_back("autosave " + std::to_string(minutes)); }
 		virtual void Set_Debug_Mode(bool on) override { Calls.push_back(on ? "debug mode on" : "debug mode off"); }
 		virtual void Save(void) override { Calls.push_back("save"); }
@@ -2248,6 +2249,26 @@ void Test_Game_Controls_Presenter(void)
 		Check(presenter.State.ShowSidebarCounters && service.Calls.empty(), "the sidebar counters switch is held until the player accepts");
 		Drive(presenter, "ok");
 		Check(service.Joined().find("sidebar counters on; save") != std::string::npos, "accepting applies the sidebar counters switch");
+	}
+
+	{
+		RecordingGameControlsServiceClass service;
+		UIGameControlsState state;
+		UIGameControlsPresenterClass presenter(service, state);
+		Check(presenter.State.ObjectiveSaves, "the objective saves start on");
+		Drive(presenter, "objectivesaves", 0);
+		Check(!presenter.State.ObjectiveSaves && service.Calls.empty(), "the objective saves switch is held until the player accepts");
+		Drive(presenter, "ok");
+		Check(service.Joined().find("objective saves off; save") != std::string::npos, "accepting applies the objective saves switch");
+	}
+
+	{
+		RecordingGameControlsServiceClass service;
+		UIGameControlsState state;
+		state.ObjectiveSaves = false;
+		UIGameControlsPresenterClass presenter(service, state);
+		Drive(presenter, "reset");
+		Check(presenter.State.ObjectiveSaves, "reset to defaults turns the objective saves on");
 	}
 
 	{

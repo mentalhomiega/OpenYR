@@ -1,0 +1,8 @@
+; A mod's EVAMD.INI picks the announcer lines that report a completed objective, with ObjectiveComplete= in the section of the line.
+; The mod marks EVA_BattlefieldControlOnline and unmarks EVA_ObjectiveComplete, so Soviet 1 is saved when its opening scene gives the
+; player control. The message "Objective 2 Complete" in the scene still counts without the announcer line.
+; Expects "Objective complete on frame 216: 2" and "Objective complete on frame 1006: 1", one "SAVING GAME [OBJECTIVE<n>.SAV - Soviet 1 - ...]" and no exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent126 -Script src-agent126/tests/autotest/objective-saves-mod.txt -Mods src-agent126/tests/autotest/objective-saves-mod -Campaign -Map SOV01UMD.MAP -Width 800 -Height 600 -Seconds 120 -Uncapped -Filter "Objective complete|SAVING GAME|The mission has|Exception"
+ui briefing
+200 killtag 094A4D3C
+1500 quit

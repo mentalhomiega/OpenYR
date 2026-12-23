@@ -61,6 +61,8 @@ void UIGameControlsPresenterClass::Execute(UIIntent const & intent)
 		Update_Speed_Shown();
 	} else if (intent.Name == "autosave") {
 		State.Autosave = (intent.Value >= 0 && intent.Value < (int)State.Autosaves.size()) ? intent.Value : Start.Autosave;
+	} else if (intent.Name == "objectivesaves") {
+		State.ObjectiveSaves = (intent.Value != 0);
 	} else if (intent.Name == "ok") {
 		Apply();
 		Result = UI_RESULT_ACCEPTED;
@@ -94,6 +96,7 @@ void UIGameControlsPresenterClass::Execute(UIIntent const & intent)
 		State.ShowSidebarCounters = false;
 		State.DebugMode = false;
 		State.RecordReplays = false;
+		State.ObjectiveSaves = true;
 		State.ClassicSpeeds = false;
 		Update_Speed_Shown();
 		for (int index = 0; index < (int)State.Autosaves.size(); index++) {
@@ -154,6 +157,9 @@ void UIGameControlsPresenterClass::Apply(void)
 	if (State.Autosave != Start.Autosave && State.Autosave >= 0 && State.Autosave < (int)State.Autosaves.size()) {
 		Service.Set_Autosave_Interval(State.Autosaves[State.Autosave].Value);
 	}
+	if (State.ObjectiveSaves != Start.ObjectiveSaves) {
+		Service.Set_Objective_Saves(State.ObjectiveSaves);
+	}
 	Service.Save();
 }
 
@@ -207,7 +213,7 @@ class UIGameControlsViewClass : public UIRmlViewClass
 		{
 			Dirty({"speed", "scroll", "detail", "difficulty", "lines", "tooltips", "coasting", "edge",
 				"hidden", "speedname", "scrollname", "detailname", "difficultyname",
-				"airpick", "scriptedzoom", "sidebarcounters", "background", "debugmode", "replays", "autosave", "classicspeeds", "hasspeed"});
+				"airpick", "scriptedzoom", "sidebarcounters", "background", "debugmode", "replays", "autosave", "objectivesaves", "classicspeeds", "hasspeed"});
 		}
 
 	protected:
@@ -237,7 +243,8 @@ class UIGameControlsViewClass : public UIRmlViewClass
 				&& model.Bind("debugmode", &state.DebugMode)
 				&& model.Bind("replays", &state.RecordReplays)
 				&& model.Bind("autosaves", &state.Autosaves)
-				&& model.Bind("autosave", &state.Autosave));
+				&& model.Bind("autosave", &state.Autosave)
+				&& model.Bind("objectivesaves", &state.ObjectiveSaves));
 		}
 
 	private:

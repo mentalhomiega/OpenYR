@@ -147,7 +147,7 @@ std::string AutosaveClass::File_Name(KindType kind, int slot, std::string const 
 }
 
 
-int AutosaveClass::Oldest_Slot(std::array<unsigned long long, SLOT_COUNT> const & written)
+int AutosaveClass::Oldest_Slot(std::vector<unsigned long long> const & written)
 {
 	return((int)(std::min_element(written.begin(), written.end()) - written.begin()));
 }
@@ -162,6 +162,30 @@ int AutosaveClass::Held_Slot(int slot)
 std::string Quick_Save_File_Name(AutosaveClass::KindType kind, std::string const & game)
 {
 	return(Name_For_Game(kind == AutosaveClass::KindType::Campaign ? "QUICKSAVE" : "QUICKSAVE_SKIRMISH", game));
+}
+
+
+static constexpr char OBJECTIVE_SAVE_PREFIX[] = "OBJECTIVE";
+
+
+std::string Objective_Save_File_Name(int slot, std::string const & game)
+{
+	return(Name_For_Game(OBJECTIVE_SAVE_PREFIX + std::to_string(slot + 1), game));
+}
+
+
+bool Is_Objective_Save_File(char const * file_name)
+{
+	constexpr std::size_t length = sizeof(OBJECTIVE_SAVE_PREFIX) - 1;
+	if (!Starts_With_No_Case(file_name, OBJECTIVE_SAVE_PREFIX)) {
+		return(false);
+	}
+	std::size_t digits = 0;
+	while (std::isdigit((unsigned char)file_name[length + digits])) {
+		digits++;
+	}
+	char const next = file_name[length + digits];
+	return(digits > 0 && (next == '_' || next == '.'));
 }
 
 

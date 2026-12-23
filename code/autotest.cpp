@@ -9933,6 +9933,22 @@ static void Loadfile_Step(StepType const & step)
 }
 
 
+// missionsave [load]: logs the save the lost mission window offers now, and loads it with "load".
+static void Missionsave_Step(StepType const & step)
+{
+	FileEntryClass save;
+	if (!SaveManager.Find_Mission_Save(save)) {
+		DebugString("AUTOTEST missionsave: none\n");
+		return;
+	}
+	DebugString("AUTOTEST missionsave: %s [%s]\n", save.Filename, save.Descr);
+	if (step.Argument == "load") {
+		bool const loaded = LoadOptionsClass().Load_File(save.Filename);
+		DebugString("AUTOTEST missionsave: %s on frame %d\n", loaded ? "loaded" : "failed", Frame);
+	}
+}
+
+
 // refusedload: loads a copy of the quick save with one byte of its content changed, and logs whether the running game still
 // takes input after it was refused.
 static void Refusedload_Step(StepType const &)
@@ -12529,6 +12545,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"oldsave", Oldsave_Step},
 		{"refusedload", Refusedload_Step},
 		{"loadfile", Loadfile_Step},
+		{"missionsave", Missionsave_Step},
 		{"campaign", Campaign_Step},
 		{"timedsave", Timedsave_Step},
 		{"smudgeline", Smudgeline_Step},

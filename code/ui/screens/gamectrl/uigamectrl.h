@@ -36,6 +36,7 @@ class UIGameControlsServiceClass
 		virtual void Set_Aircraft_Body_Pick(bool on) = 0;
 		virtual void Set_Show_Sidebar_Counters(bool on) = 0;
 		virtual void Set_Autosave_Interval(int minutes) = 0;
+		virtual void Set_Objective_Saves(bool on) = 0;
 		virtual void Set_Debug_Mode(bool on) = 0;
 		virtual void Set_Record_Replays(bool on) = 0;
 		virtual void Set_Classic_Game_Speeds(bool on) = 0;
@@ -75,6 +76,7 @@ struct UIGameControlsState
 	bool RecordReplays = false;
 	std::vector<UIChoice> Autosaves;
 	int Autosave = 0;
+	bool ObjectiveSaves = true;
 
 	std::vector<std::string> SpeedNames;
 	std::vector<std::string> ScrollNames;

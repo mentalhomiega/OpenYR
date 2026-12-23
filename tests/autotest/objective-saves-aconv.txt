@@ -1,0 +1,17 @@
+; Mental Omega's Special Op Convergence (ACONV) saves itself when an objective is complete and names the save after it.
+; Tanya's route: the four bunkers of objective 1, then what is left of objective 2 four seconds later, so two objectives are
+; completed in quick succession and each gets a save of its own.
+; Expects "SAVING GAME [OBJECTIVE<n>.SAV - Allied Op: Convergence - Destroy the Artillery Bunkers on the left side of the Canal]", a
+; second save "... - Destroy the Artillery Bunkers & Coal Plants on the right side...", "missionsave: OBJECTIVE<n>.SAV" with the second
+; name, "missionsave: loaded", and no exception while the mission goes on. A game started from the menu writes
+; OBJECTIVE<n>_MentalOmega.SAV instead.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent126 -Script src-agent126/tests/autotest/objective-saves-aconv.txt -Mods MentalOmega -Map ACONV.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -StopAfterSteps -Filter "Objective complete|SAVING GAME|held the game|missionsave|The mission has|game over|Exception"
+1500 grantunit CAR 100 100
+2200 killtag 01000112
+2200 killtag 01000114
+2200 killtag 01000116
+2200 killtag 01000118
+2260 kill CAART
+3400 missionsave load
+4000 missionsave
+4010 quit

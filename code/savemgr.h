@@ -43,6 +43,17 @@ class SaveManagerClass
 		// The file the running game's quick save is written to and read from.
 		std::string Quick_Save_File(void) const;
 
+		// Whether a quick save or load may run: a campaign or skirmish game in play that is not being won or lost, with the
+		// player's input unlocked.
+		static bool Quick_Save_Allowed(void);
+
+		// Starts watching a mission for completed objectives, each of which is saved while the setting is on. Call it when a
+		// mission starts, with is_start, and when a saved game is loaded.
+		void Begin_Objective_Saves(bool is_start);
+
+		// Waits until the file of the last objective save is on disk. Call it before listing saves.
+		void Finish_Objective_Save(void);
+
 		// What a save of the running game is called: the map's name in a skirmish, else the scenario's.
 		static std::string Save_Title(void);
 
@@ -50,7 +61,7 @@ class SaveManagerClass
 		void Note_Mission_Save(char const * file_name);
 
 		// The newest save of the campaign mission being played: one this run wrote or read, or one named after the mission.
-		bool Find_Mission_Save(FileEntryClass & found) const;
+		bool Find_Mission_Save(FileEntryClass & found);
 
 		// Gives the quick and timed saves of total conversions their own names and picks the timed saves' first slots. Call it
 		// once when the game starts, unless a launch file gives the slots.
@@ -95,6 +106,8 @@ class SaveManagerClass
 
 		void Autosave_Service(void);
 		void Quick_Save_Service(void);
+		void Objective_Save_Service(void);
+		void Write_Objective_Save(std::string const & objective);
 		void Process_Pending_Save_Game(void);
 		void Record_Save_Outcome(NoticeType notice, bool saved);
 		void Post_Pending_Notice(void);
@@ -121,6 +134,14 @@ class SaveManagerClass
 		int MatchSaveSlot = -1;
 		NoticeType MatchSaveNotice = NoticeType::None;
 		bool QuickSaveRequested = false;
+
+		// The name of the objective completed last that no save has been made for, while a save is not allowed.
+		std::string PendingObjective;
+
+		// The write of the last objective save, its file and the mission it is of.
+		std::future<bool> ObjectiveSaveWrite;
+		std::string ObjectiveSaveFile;
+		std::string ObjectiveSaveMission;
 
 		// The outcome the frame boundary still owes the message list.
 		NoticeType OutcomeNotice = NoticeType::None;

@@ -299,6 +299,7 @@ class OptionsClass {
 		 * A launch file's own interval, in frames, takes its place.
 		 */
 		int AutoSaveMinutes;
+		bool AutoSaveObjectives;
 
 		/*
 		 * These are the dimensions of the game screen, expressed in pixels. The tactical

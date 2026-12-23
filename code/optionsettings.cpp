@@ -298,6 +298,11 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.NeedsRestart = true, .BeforeRenderer = true,
 	},
 	{
+		// Its row stands beside Autosave on the Game page.
+		.Section = "Options", .Key = "AutoSaveObjectives",
+		.Flag = &OptionsClass::AutoSaveObjectives, .Default = true,
+	},
+	{
 		.Section = "Options", .Key = "KeepMoviesPlaying",
 		.Flag = &OptionsClass::KeepMoviesPlaying, .Default = false,
 		.Page = DEBUG, .Group = "Movies", .Label = "Background playback",
