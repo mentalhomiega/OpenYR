@@ -1,0 +1,26 @@
+; A Harrier (ORCA) with full ammunition is ordered back onto the Air Force Command at 60,40 while a Black Eagle (BEAG) rearms
+; there, so that the pad releases the Harrier in the frames where its landing starts. It must still take up a later order.
+; The overlay aircraft-pad-release-orders.ini makes the pad pass every 18 frames; at the stock rate the same release happens,
+; but only for an order given on the right frame.
+; Expected: at 860 the Harrier rests on the airfield on Guard; after the move order at 870 it is on mission Move at 900 and 960.
+; Before the fix it stayed on Guard and flew back to the airfield, and attack and stop orders did nothing either.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/aircraft-pad-release-orders.txt -Seconds 100 -Filter "AUTOTEST   wpstate|Exception"
+5 rules aircraft-pad-release-orders.ini
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+300 own GAPOWR 56 40
+301 own GAPOWR 56 43
+302 own GAAIRC 60 40
+310 grantunit ORCA 62 45
+320 grantunit BEAG 64 45
+330 view 60 45
+332 enter ORCA 60 40
+334 enter BEAG 60 40
+799 wpstate ORCA
+800 enter ORCA 60 40
+860 wpstate ORCA
+870 move ORCA 70 60
+900 wpstate ORCA
+960 wpstate ORCA
+961 quit
