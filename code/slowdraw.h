@@ -76,3 +76,6 @@ void Slow_Draw_Interval(SlowSampleKind kind, double milliseconds);
 // mean, the median, the 99th and 99.9th percentile and the worst, then the count of each event.
 void Slow_Draw_Window_Start(void);
 void Slow_Draw_Window_Report(char const * name);
+
+// The events of that kind noted since the last call for it. The first call turns the log on and returns zero.
+int Slow_Draw_Events_Since(SlowDrawEvent event);

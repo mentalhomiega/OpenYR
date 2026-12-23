@@ -24,6 +24,7 @@
 #include "mainloop.h"
 #include "nettiming.h"
 #include "netsemantic.h"
+#include "chat.h"
 #include "combat.h"
 #include "ebolt.h"
 #include "laser.h"
@@ -11318,6 +11319,21 @@ static void Slowdraws_Step(StepType const & step)
 }
 
 
+// drawevents: logs the map passes drawn in software and the redraws of the whole tile layer since the step was last run.
+static void Drawevents_Step(StepType const &)
+{
+	int const fallbacks = Slow_Draw_Events_Since(SLOW_DRAW_FALLBACK);
+	DebugString("AUTOTEST drawevents fallback %d, layer redraw %d\n", fallbacks, Slow_Draw_Events_Since(SLOW_DRAW_LAYER_REDRAW));
+}
+
+
+// chatshow <word>: shows the word as a chat message from the player to everyone, as a received one is shown.
+static void Chatshow_Step(StepType const & step)
+{
+	Chat_Show(PlayerPtr, ChatScopeType::Everyone, 0, step.Argument.c_str());
+}
+
+
 // drawstats <start|report> [name]: starts a window of the slow sample log, or logs the window's percentiles and events.
 static void Drawstats_Step(StepType const & step)
 {
@@ -12629,6 +12645,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"perfwindow", Perfwindow_Step},
 		{"slowdraws", Slowdraws_Step},
 		{"drawstats", Drawstats_Step},
+		{"drawevents", Drawevents_Step},
+		{"chatshow", Chatshow_Step},
 		{"gamespeed", Gamespeed_Step},
 		{"speedorder", Speedorder_Step},
 		{"missiontext", Missiontext_Step},
