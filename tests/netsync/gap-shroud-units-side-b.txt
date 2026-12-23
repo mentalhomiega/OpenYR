@@ -1,0 +1,54 @@
+; Units looking into an enemy gap in a network match, side B (house 1, whose tank drives into the gap). See gap-shroud-units-side-a.txt.
+1 log netsync side B: units in an enemy gap
+20 houseunit GAPOWR@#0 70 38
+30 houseunit HTNK@#1 60 84
+40 reveal #1
+90 shroudhash
+100 houseunit GAGAP@#0 60 60
+110 view 60 84
+200 shroudhash
+210 gapcells 60 67 2
+300 shroudhash
+310 move HTNK 60 68
+400 shroudhash
+500 shroudhash
+600 shroudhash
+600 gapcells 60 67 2
+601 where HTNK
+700 shroudhash
+800 shroudhash
+800 zoom 1.6
+900 shroudhash
+910 move HTNK 60 86
+1000 shroudhash
+1100 shroudhash
+1200 shroudhash
+1300 shroudhash
+1300 gapcells 60 67 2
+1301 where HTNK
+1400 shroudhash
+1400 view 60 60
+1500 shroudhash
+1600 shroudhash
+1700 houseunit E2@#1 54 60
+1700 shroudhash
+1705 gapcells 54 60 2
+1706 where E2
+1800 shroudhash
+1900 shroudhash
+1900 gapcells 54 60 2
+1901 where E2
+2000 shroudhash
+2100 shroudhash
+2200 shroudhash
+2300 shroudhash
+2400 shroudhash
+2400 gapcells 60 60 12
+2500 shroudhash
+2500 kill GAGAP
+2600 shroudhash
+2700 shroudhash
+2800 shroudhash
+2900 shroudhash
+2900 gapcells 60 60 12
+3000 quit
