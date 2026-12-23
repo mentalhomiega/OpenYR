@@ -2467,9 +2467,9 @@ body.dlg-desync.wait #quit, body.dlg-desync.counting #quit { left: 592dp; }
    left, the messages and Cancel. */
 body.dlg-reconnect #reveal
 {
-	width: 600dp;
-	height: 420dp;
-	margin-top: -210dp;
+	width: 760dp;
+	height: 460dp;
+	margin-top: -230dp;
 }
 
 body.dlg-reconnect #content
@@ -2477,21 +2477,24 @@ body.dlg-reconnect #content
 	padding: 0;
 }
 
-body.dlg-reconnect #seats { width: 600dp; height: 420dp; }
-body.dlg-reconnect #seats > .seat { width: 264dp; height: var(--btn-mid); left: 32dp; }
-body.dlg-reconnect #seats > .seat > button { width: 150dp; height: var(--btn-mid); }
-body.dlg-reconnect #seats > .seat:nth-child(n) > .gauge { left: 160dp; top: 8dp; width: 100dp; height: 16dp; }
-body.dlg-reconnect #seats > .seat:nth-child(1) { top: 24dp; }
-body.dlg-reconnect #seats > .seat:nth-child(2) { top: 64dp; }
-body.dlg-reconnect #seats > .seat:nth-child(3) { top: 104dp; }
-body.dlg-reconnect #seats > .seat:nth-child(4) { top: 144dp; }
-body.dlg-reconnect #seats > .seat:nth-child(5) { left: 304dp; top: 24dp; }
-body.dlg-reconnect #seats > .seat:nth-child(6) { left: 304dp; top: 64dp; }
-body.dlg-reconnect #seats > .seat:nth-child(7) { left: 304dp; top: 104dp; }
-body.dlg-reconnect #seats > .seat:nth-child(8) { left: 304dp; top: 144dp; }
-body.dlg-reconnect #timeremaining { left: 32dp; top: 200dp; width: 536dp; height: 20dp; line-height: 20dp; }
-body.dlg-reconnect #messages { left: 32dp; top: 228dp; width: 536dp; height: 120dp; }
-body.dlg-reconnect #cancel { left: 432dp; top: 364dp; width: var(--btn-pair-w); height: var(--btn-big); }
+body.dlg-reconnect #title { position: absolute; left: 32dp; top: 20dp; width: 696dp; }
+body.dlg-reconnect #seats { width: 760dp; height: 460dp; }
+body.dlg-reconnect #seats > .seat { width: 348dp; height: var(--btn-mid); left: 32dp; }
+body.dlg-reconnect .seat > .name { top: 6dp; width: 104dp; height: 20dp; line-height: 20dp; }
+body.dlg-reconnect #seats > .seat:nth-child(n) > .gauge { left: 108dp; top: 8dp; width: 74dp; height: 16dp; }
+body.dlg-reconnect .seat > .waited { left: 186dp; top: 6dp; width: 34dp; height: 20dp; line-height: 20dp; }
+body.dlg-reconnect #seats > .seat > button { left: 228dp; width: 120dp; height: var(--btn-mid); padding-left: 0; padding-right: 0; font-size: var(--font-small); }
+body.dlg-reconnect #seats > .seat:nth-child(1) { top: 64dp; }
+body.dlg-reconnect #seats > .seat:nth-child(2) { top: 104dp; }
+body.dlg-reconnect #seats > .seat:nth-child(3) { top: 144dp; }
+body.dlg-reconnect #seats > .seat:nth-child(4) { top: 184dp; }
+body.dlg-reconnect #seats > .seat:nth-child(5) { left: 380dp; top: 64dp; }
+body.dlg-reconnect #seats > .seat:nth-child(6) { left: 380dp; top: 104dp; }
+body.dlg-reconnect #seats > .seat:nth-child(7) { left: 380dp; top: 144dp; }
+body.dlg-reconnect #seats > .seat:nth-child(8) { left: 380dp; top: 184dp; }
+body.dlg-reconnect #timeremaining { left: 32dp; top: 240dp; width: 696dp; height: 20dp; line-height: 20dp; }
+body.dlg-reconnect #messages { left: 32dp; top: 268dp; width: 696dp; height: 120dp; }
+body.dlg-reconnect #cancel { left: 592dp; top: 404dp; width: var(--btn-pair-w); height: var(--btn-big); }
 
 /* The map picker: the title and the filters over the list, the preview and details beside it, and the buttons at the
    lower right, Cancel and Create Random Map before the primary OK. */
@@ -3154,25 +3157,25 @@ button.preset.wraps, button.preset.wraps:active
 }
 
 /* More than eight players: the seats run down two columns of eight and the box grows to hold them. */
-body.dlg-reconnect.many #reveal { height: 564dp; margin-top: -282dp; }
-body.dlg-reconnect.many #seats { height: 564dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(1) { left: 32dp; top: 24dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(2) { left: 32dp; top: 64dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(3) { left: 32dp; top: 104dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(4) { left: 32dp; top: 144dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(5) { left: 32dp; top: 184dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(6) { left: 32dp; top: 224dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(7) { left: 32dp; top: 264dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(8) { left: 32dp; top: 304dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(9) { left: 304dp; top: 24dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(10) { left: 304dp; top: 64dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(11) { left: 304dp; top: 104dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(12) { left: 304dp; top: 144dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(13) { left: 304dp; top: 184dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(14) { left: 304dp; top: 224dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(15) { left: 304dp; top: 264dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(16) { left: 304dp; top: 304dp; }
-body.dlg-reconnect.many #timeremaining { top: 344dp; }
-body.dlg-reconnect.many #messages { top: 372dp; }
-body.dlg-reconnect.many #cancel { top: 508dp; }
+body.dlg-reconnect.many #reveal { height: 604dp; margin-top: -302dp; }
+body.dlg-reconnect.many #seats { height: 604dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(1) { left: 32dp; top: 64dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(2) { left: 32dp; top: 104dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(3) { left: 32dp; top: 144dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(4) { left: 32dp; top: 184dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(5) { left: 32dp; top: 224dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(6) { left: 32dp; top: 264dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(7) { left: 32dp; top: 304dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(8) { left: 32dp; top: 344dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(9) { left: 380dp; top: 64dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(10) { left: 380dp; top: 104dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(11) { left: 380dp; top: 144dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(12) { left: 380dp; top: 184dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(13) { left: 380dp; top: 224dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(14) { left: 380dp; top: 264dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(15) { left: 380dp; top: 304dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(16) { left: 380dp; top: 344dp; }
+body.dlg-reconnect.many #timeremaining { top: 384dp; }
+body.dlg-reconnect.many #messages { top: 412dp; }
+body.dlg-reconnect.many #cancel { top: 548dp; }
 

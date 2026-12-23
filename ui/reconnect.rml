@@ -14,10 +14,14 @@
 	<link type="text/rcss" href="reconnect.rcss"/>
 </head>
 <body class="dlg dlg-reconnect" template="dialog" data-model="reconnect">
+	<p id="title">Waiting for players</p>
+
 	<div id="seats">
 		<div class="seat" data-for="player : players">
-			<button data-event-click="queue('kick', it_index)">{{player.name}}</button>
+			<span class="name sans">{{player.name}}</span>
 			<div class="gauge frame"><div class="fill" data-attr-id="'bar-' + it_index"></div></div>
+			<span class="waited sans">{{player.waited}}</span>
+			<button data-if="player.removable" tip="Out once every other player votes too" data-event-click="queue('kick', it_index)">Vote to remove</button>
 		</div>
 	</div>
 
@@ -27,6 +31,6 @@
 		<div class="item" data-for="line : messages">{{line}}</div>
 	</div></div>
 
-	<button id="cancel" class="wide big" data-event-click="queue('cancel')">[[TXT_CANCEL]]</button>
+	<button id="cancel" class="wide big" data-event-click="queue('cancel')">Leave Match</button>
 </body>
 </rml>

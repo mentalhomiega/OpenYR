@@ -10,10 +10,10 @@
 
 #reveal
 {
-	width: 508dp;
-	height: 358dp;
+	width: 640dp;
+	height: 392dp;
 	top: 50%;
-	margin-top: -179dp;
+	margin-top: -196dp;
 }
 
 #content
@@ -27,35 +27,73 @@
 	position: absolute;
 }
 
+#title
+{
+	left: 0;
+	top: 17dp;
+	width: 640dp;
+	height: 17dp;
+	text-align: center;
+}
+
 #seats
 {
 	left: 0;
 	top: 0;
-	width: 508dp;
-	height: 358dp;
+	width: 640dp;
+	height: 392dp;
 	pointer-events: none;
 }
 
+/* A seat is the player's name, the bar, the seconds waited and the vote button. */
 #seats > .seat
 {
 	position: absolute;
-	left: 33dp;
-	width: 240dp;
+	left: 24dp;
+	width: 300dp;
 	height: 24dp;
 	pointer-events: auto;
 }
 
-#seats > .seat > button
+.seat > .name
 {
-	width: 135dp;
+	position: absolute;
+	left: 0;
+	top: 4dp;
+	width: 96dp;
+	height: 17dp;
+	line-height: 17dp;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.seat > .waited
+{
+	position: absolute;
+	left: 150dp;
+	top: 4dp;
+	width: 30dp;
+	height: 17dp;
+	line-height: 17dp;
+	text-align: right;
+}
+
+.seat > button
+{
+	position: absolute;
+	left: 186dp;
+	top: 0;
+	width: 112dp;
+	white-space: nowrap;
 }
 
 .gauge
 {
 	position: absolute;
-	left: 144dp;
+	left: 100dp;
 	top: 4dp;
-	width: 60dp;
+	width: 46dp;
 	height: 16dp;
 }
 
@@ -69,26 +107,18 @@
 	background-color: #00c800;
 }
 
-#seats > .seat:nth-child(1) { top: 19dp; }
-#seats > .seat:nth-child(2) { top: 48dp; }
-#seats > .seat:nth-child(3) { top: 78dp; }
-#seats > .seat:nth-child(4) { top: 107dp; }
-#seats > .seat:nth-child(5) { left: 262dp; top: 19dp; }
-#seats > .seat:nth-child(6) { left: 262dp; top: 48dp; }
-#seats > .seat:nth-child(7) { left: 262dp; top: 78dp; }
-#seats > .seat:nth-child(8) { left: 262dp; top: 107dp; }
+#seats > .seat:nth-child(1) { top: 53dp; }
+#seats > .seat:nth-child(2) { top: 82dp; }
+#seats > .seat:nth-child(3) { top: 112dp; }
+#seats > .seat:nth-child(4) { top: 141dp; }
+#seats > .seat:nth-child(5) { left: 324dp; top: 53dp; }
+#seats > .seat:nth-child(6) { left: 324dp; top: 82dp; }
+#seats > .seat:nth-child(7) { left: 324dp; top: 112dp; }
+#seats > .seat:nth-child(8) { left: 324dp; top: 141dp; }
 
-#seats > .seat:nth-child(5) > .gauge,
-#seats > .seat:nth-child(6) > .gauge,
-#seats > .seat:nth-child(7) > .gauge,
-#seats > .seat:nth-child(8) > .gauge
-{
-	left: 144dp;
-}
+#timeremaining { left: 34dp; top: 177dp; width: 572dp; height: 17dp; line-height: 17dp; }
 
-#timeremaining { left: 43dp; top: 143dp; width: 419dp; height: 17dp; line-height: 17dp; }
-
-#messages { left: 33dp; top: 167dp; width: 442dp; height: 137dp; }
+#messages { left: 24dp; top: 201dp; width: 592dp; height: 137dp; }
 
 #messages .item
 {
@@ -98,28 +128,27 @@
 	white-space: pre-wrap;
 }
 
-#cancel { left: 33dp; top: 316dp; width: 442dp; }
+#cancel { left: 24dp; top: 350dp; width: 592dp; }
 
 /* More than eight players: the seats run down two columns of eight and the rest of the box moves down. */
 body.many #reveal { height: 475dp; margin-top: -237dp; }
 body.many #seats { height: 475dp; }
-body.many #seats > .seat:nth-child(1) { left: 33dp; top: 19dp; }
-body.many #seats > .seat:nth-child(2) { left: 33dp; top: 48dp; }
-body.many #seats > .seat:nth-child(3) { left: 33dp; top: 78dp; }
-body.many #seats > .seat:nth-child(4) { left: 33dp; top: 107dp; }
-body.many #seats > .seat:nth-child(5) { left: 33dp; top: 136dp; }
-body.many #seats > .seat:nth-child(6) { left: 33dp; top: 166dp; }
-body.many #seats > .seat:nth-child(7) { left: 33dp; top: 195dp; }
-body.many #seats > .seat:nth-child(8) { left: 33dp; top: 224dp; }
-body.many #seats > .seat:nth-child(9) { left: 262dp; top: 19dp; }
-body.many #seats > .seat:nth-child(10) { left: 262dp; top: 48dp; }
-body.many #seats > .seat:nth-child(11) { left: 262dp; top: 78dp; }
-body.many #seats > .seat:nth-child(12) { left: 262dp; top: 107dp; }
-body.many #seats > .seat:nth-child(13) { left: 262dp; top: 136dp; }
-body.many #seats > .seat:nth-child(14) { left: 262dp; top: 166dp; }
-body.many #seats > .seat:nth-child(15) { left: 262dp; top: 195dp; }
-body.many #seats > .seat:nth-child(16) { left: 262dp; top: 224dp; }
-body.many #timeremaining { top: 260dp; }
-body.many #messages { top: 284dp; }
+body.many #seats > .seat:nth-child(1) { left: 24dp; top: 53dp; }
+body.many #seats > .seat:nth-child(2) { left: 24dp; top: 82dp; }
+body.many #seats > .seat:nth-child(3) { left: 24dp; top: 112dp; }
+body.many #seats > .seat:nth-child(4) { left: 24dp; top: 141dp; }
+body.many #seats > .seat:nth-child(5) { left: 24dp; top: 170dp; }
+body.many #seats > .seat:nth-child(6) { left: 24dp; top: 200dp; }
+body.many #seats > .seat:nth-child(7) { left: 24dp; top: 229dp; }
+body.many #seats > .seat:nth-child(8) { left: 24dp; top: 258dp; }
+body.many #seats > .seat:nth-child(9) { left: 324dp; top: 53dp; }
+body.many #seats > .seat:nth-child(10) { left: 324dp; top: 82dp; }
+body.many #seats > .seat:nth-child(11) { left: 324dp; top: 112dp; }
+body.many #seats > .seat:nth-child(12) { left: 324dp; top: 141dp; }
+body.many #seats > .seat:nth-child(13) { left: 324dp; top: 170dp; }
+body.many #seats > .seat:nth-child(14) { left: 324dp; top: 200dp; }
+body.many #seats > .seat:nth-child(15) { left: 324dp; top: 229dp; }
+body.many #seats > .seat:nth-child(16) { left: 324dp; top: 258dp; }
+body.many #timeremaining { top: 294dp; }
+body.many #messages { top: 318dp; height: 103dp; }
 body.many #cancel { top: 433dp; }
-

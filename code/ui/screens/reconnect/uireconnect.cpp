@@ -92,6 +92,8 @@ class UIReconnectViewClass : public UIRmlViewClass
 				return(false);
 			}
 			player.RegisterMember("name", &UIReconnectPlayer::Name);
+			player.RegisterMember("waited", &UIReconnectPlayer::Waited);
+			player.RegisterMember("removable", &UIReconnectPlayer::Removable);
 
 			return(model.RegisterArray<std::vector<UIReconnectPlayer>>()
 				&& model.RegisterArray<std::vector<std::string>>()

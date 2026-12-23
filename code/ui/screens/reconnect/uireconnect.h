@@ -23,6 +23,9 @@ struct UIReconnectPlayer
 	std::string Name;
 	float Filled = 1.0f;
 	std::string Color;
+	// How long the player has been waited for, or empty for the local player, who cannot be voted out either.
+	std::string Waited;
+	bool Removable = false;
 };
 
 

@@ -575,11 +575,11 @@ BEGIN
     TXT_LOADING_GAME1F      "Secondary check of combat zone..."
     TXT_LOADING_GAME1G      "Deploying forces to combat zone..."
     TXT_LOADING_GAME1H      "Final analysis of outcome..."
-    TXT_RECONNECT_HELP1     "Click on a name to propose removing that player from the game."
+    TXT_RECONNECT_HELP1     "Use Vote to remove to drop a player who does not come back."
     TXT_RECONNECT_HELP2     "If all other players have connection times in the red then you have probably been"
     TXT_RECONNECT_HELP3     "Check your connection to the internet.  If you were disconnected from the internet"
     TXT_RECONNECT_HELP4     "disconnected from the network."
-    TXT_RECONNECT_HELP5     "Click cancel to abort this game and return to the lobby."
+    TXT_RECONNECT_HELP5     "Leave Match ends your part and returns you to the lobby."
     TXT_RECONNECT_HELP2B    "disconnected from your internet service provider."
     TXT_RECONNECT_HELP3B    "you can re-dial your provider and continue the game as normal provided the other"
 END
@@ -587,7 +587,7 @@ END
 STRINGTABLE DISCARDABLE 
 BEGIN
     TXT_RECONNECT_HELP3C    "players don't elect to remove you from the game.."
-    TXT_RECONNECT_KICK_SELF "You can't propose removing yourself. Click cancel to leave the game."
+    TXT_RECONNECT_KICK_SELF "You can't propose removing yourself. Use Leave Match to leave the game."
     TXT_RECONNECT_KICK_RECEIVED "%s proposes kicking %s from the game."
     TXT_BIOME_TUNDRA        "Tundra"
     TXT_BIOME_TAIGA         "Taiga"

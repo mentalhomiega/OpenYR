@@ -1,0 +1,17 @@
+; The waiting for players box, opened with sample data from the main menu. Expects the texts "Waiting for players",
+; "Leave Match" and "Vote to remove", no overflow, and in the shot a row for each player with its seconds; the local
+; player's row has no seconds and no button.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent126 -Script src-agent126/tests/autotest/waiting-box.txt -Menus -Width 1920 -Height 1080 -Seconds 90 -Filter "AUTOTEST (text|inside|audit)|overflow|UISCRIPT|Exception"
+ui waitfor backdrop 60
+ui wait 1500
+ui preview reconnect
+ui waitfor cancel 30
+ui wait 1500
+ui shot waiting-box
+ui text #title
+ui text #cancel
+ui text .seat button
+ui inside cancel reveal
+ui audit
+ui overflow
+ui quit
