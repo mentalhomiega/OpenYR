@@ -10,7 +10,7 @@
 
 #reveal
 {
-	width: 454dp;
+	width: 600dp;
 	height: 323dp;
 	top: 50%;
 	margin-top: -161dp;
@@ -41,7 +41,7 @@
 #heading-description
 {
 	display: inline-block;
-	width: 182dp;
+	width: 328dp;
 }
 
 #heading-stamp
@@ -106,16 +106,19 @@
 .cell-description
 {
 	left: 2dp;
+	width: 394dp;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .cell-date
 {
-	left: 255dp;
+	left: 396dp;
 }
 
 .cell-time
 {
-	left: 315dp;
+	left: 472dp;
 }
 
 #description
@@ -124,7 +127,7 @@
 	margin-left: 0;
 	margin-right: 0;
 	height: 21dp;
-	width: 385dp;
+	width: 531dp;
 }
 
 #buttons
@@ -150,18 +153,18 @@ button
 
 #accept
 {
-	margin-left: 223dp;
+	margin-left: 369dp;
 	margin-right: 13dp;
 }
 
 .save #accept
 {
-	margin-left: 228dp;
+	margin-left: 374dp;
 	margin-right: 8dp;
 }
 
 .delete #accept
 {
-	margin-left: 226dp;
+	margin-left: 372dp;
 	margin-right: 10dp;
 }

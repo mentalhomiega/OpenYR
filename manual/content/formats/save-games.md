@@ -82,7 +82,7 @@ Spectators save like everyone else. After a player leaves, the others go on savi
 
 ## What a save is called
 
-The descriptions of automatic and quick saves, and the name the Save dialog suggests, name the game being saved. A skirmish goes by the name its map was chosen under, or `Skirmish` when the launch file gives none. Any other game goes by the scenario's description.
+The descriptions of automatic and quick saves, and the name the Save dialog suggests, name the game being saved. A skirmish goes by the name its map was chosen under, or `Skirmish` when the launch file gives none. A campaign mission of the stock game goes by its side and number and then its name, such as `Allied 1 - Operation: Time Lapse`; a Red Alert 2 mission's starts with `Red Alert 2`. Any other game, including a mod's own missions, goes by the scenario's description.
 
 ## Quick saves
 
