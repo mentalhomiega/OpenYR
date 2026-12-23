@@ -680,11 +680,6 @@ bool Mission_Is_Epilogue(char const * scenario, std::string const & pack_folder)
 }
 
 
-/// <summary>
-/// Names the mods in force by their folders' own names, in the order they are read, in the
-/// comma separated form the Mods= list takes. A save records this so that a load can tell
-/// whether the same mods are in force.
-/// </summary>
 std::string Active_Mod_Titles(void)
 {
 	std::string titles;
@@ -700,6 +695,11 @@ std::string Active_Mod_Titles(void)
 }
 
 
+/// <summary>
+/// Names the mods in force by their folders' own names, in the order they are read, in the
+/// comma separated form the Mods= list takes. A save records this so that a load can tell
+/// whether the same mods are in force.
+/// </summary>
 std::string Active_Mod_List(void)
 {
 	std::string list;
