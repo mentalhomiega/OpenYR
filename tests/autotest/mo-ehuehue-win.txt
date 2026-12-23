@@ -1,7 +1,7 @@
 ; Mental Omega Epsilon 14 Huehuecoyotl [EHUEHUE]: the player's win by a scripted play.
 ; Forced: the Latin dogs and terror drones that kill the infiltrators killed every 100 frames during the infiltration, the nine Ob2 base structure types killed (no attacker), and from the Stallion call all enemy units and structures killed in sweeps so Rahn (ASSN) can cross the map. Not forced: the infiltration of the NACLON, the objective chain, Rahn boarding the Stallion (clickon: Enter) and the ending.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-ehuehue-win.txt -Mods MentalOmega -Map EHUEHUE.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: Game end: win at frame 7059 by trigger 01000496 [END]4 True End.
+; Expected: Game end: win at frame 7060 by trigger 01000496 [END]4 True End.
 ; EHUEHUE (Epsilon 14, Huehuecoyotl): Rahn (ASSN, tagged: his death loses) is created after objective 1 and must reach the Stallion (SHAD, Headquaters) 140 cells away; the enemy lines kill him, hence the sweeps. Step frames are on a clock that stops during waits.
 1 triggerlog 1
 2 detaillog 0

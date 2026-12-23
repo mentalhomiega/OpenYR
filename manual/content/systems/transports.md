@@ -73,7 +73,7 @@ Two ways into a hold skip every test above:
 
 An ordered passenger moves onto the cell the transport stands on and is tested again when it arrives. A vehicle repeats the mind-control, `IsVehicleTransport` and size tests. An infantry passenger repeats the ally, mind-control and size tests.
 
-An idle vehicle transport that stands where its passenger cannot walk to drives to the passenger instead. One that is shut down, for want of its [`Operator`](/keys/operator/) for example, stays where it is.
+An idle vehicle transport that stands where its passenger cannot walk to drives to the passenger instead. It waits instead while the passenger is walking across a bridge that leads to it, or a cell such as a fence that the passenger can step over but its `MovementZone` does not cover. One that is shut down, for want of its [`Operator`](/keys/operator/) for example, stays where it is.
 
 Several passengers can be sent to a transport that has room for only one of them. Only those that still fit when they arrive get in.
 
