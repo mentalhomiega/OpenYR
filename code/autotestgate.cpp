@@ -41,7 +41,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"typesread", "desynctest", "quit",
 	"cameradir", "commandbuttons", "commanddisable", "gpurefuse", "hudart", "hudclasses", "hudfont", "hudframework", "hudlayout", "hudmove", "hudpreview",
 	"watchpage", "watchview", "watchmenu", "watchscroll", "watchstats",
-	"debugconsole", "debugview", "debugparts", "hudrevert", "hudtexts", "message", "messageclose", "messageedit", "messagelines", "minimap", "panelframes", "panelparts",
+	"debugconsole", "debugview", "debugparts", "hudrevert", "hudtexts", "chatshow", "message", "messageclose", "messageedit", "messagelines", "minimap", "panelframes", "panelparts",
 	"powerbar", "radaranim", "radarping", "radarbox", "radarwell", "reducemotion", "sidebarstate", "timerlines", "tooltip", "tooltips",
 };
 
