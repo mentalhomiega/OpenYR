@@ -1,0 +1,15 @@
+; Mental Omega's Allied mission Hamartia [AHAMARTIA] gives the player the Time Freeze for the last objective: trigger 01003848 hands
+; over a building of type CACRSS4, whose NanochargeSpecial has SW.RequiredHouses=UnitedStates and SW.Shots=1. The player's house there
+; is "UnitedStates House" of country UnitedStates.
+; Expected: NanochargeSpecial is not among the player's weapons at frame 305 and is there, charged, at frame 330. It is fired at frame
+; 340 and the trigger 01003961 "Time Freeze Used" springs. Before the change SW.RequiredHouses
+; looked at the house's own record and not at its country, so the weapon never came.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/mo-hamartia-time-freeze.txt -Mods MentalOmega -Map AHAMARTIA.MAP -Campaign -Width 640 -Height 480 -Uncapped -Seconds 60 -Filter "super house UnitedStates|sprung 0100(3848|3961)|AUTOTEST frame 3|AUTOTEST frame 4"
+290 runtrigger 01000760
+305 supers
+310 runtrigger 01003848
+330 supers
+340 fire NanochargeSpecial 0 0
+420 supers
+450 quit

@@ -12108,10 +12108,10 @@ bool HouseClass::Super_Weapon_Allowed(SuperClass const * super) const
 	if (Is_Human_Player() ? !keys.AllowPlayer : !keys.AllowAI) {
 		return(false);
 	}
-	if (keys.RequiredHouses.Count() > 0 && !keys.RequiredHouses.Is_In_List(Class->HeapID)) {
+	if (keys.RequiredHouses.Count() > 0 && !keys.RequiredHouses.Is_In_List(OwnCountry)) {
 		return(false);
 	}
-	if (keys.ForbiddenHouses.Count() > 0 && keys.ForbiddenHouses.Is_In_List(Class->HeapID)) {
+	if (keys.ForbiddenHouses.Count() > 0 && keys.ForbiddenHouses.Is_In_List(OwnCountry)) {
 		return(false);
 	}
 	if (keys.AuxBuildings.Count() > 0) {

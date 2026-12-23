@@ -108,7 +108,7 @@ bool Is_Listed(SuperWeaponTypeClass const & type)
 	if (!allowed) {
 		return(false);
 	}
-	return(type.SuperBarRequiredHouses.Count() == 0 || type.SuperBarRequiredHouses.Is_In_List(PlayerPtr->Class->HeapID));
+	return(type.SuperBarRequiredHouses.Count() == 0 || type.SuperBarRequiredHouses.Is_In_List(PlayerPtr->OwnCountry));
 }
 
 
@@ -129,7 +129,7 @@ std::vector<SuperWeaponType> Listed_Weapons(void)
 		}
 	}
 	std::stable_partition(weapons.begin(), weapons.end(), [](SuperWeaponType spc) {
-		return(SuperWeaponTypes[spc]->SuperBarPriorityHouses.Is_In_List(PlayerPtr->Class->HeapID));
+		return(SuperWeaponTypes[spc]->SuperBarPriorityHouses.Is_In_List(PlayerPtr->OwnCountry));
 	});
 	return(weapons);
 }
