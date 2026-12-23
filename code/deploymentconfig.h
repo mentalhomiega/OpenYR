@@ -124,6 +124,7 @@ class DeploymentConfigClass
 		// [Lobby] Spectators=yes or no forces whether people may join a match to watch; absent leaves it to the host.
 		std::optional<bool> LobbySpectators;
 		// [Lobby] LateSpectatorDelay= is how many seconds a late spectator sees the match behind the players.
+		static constexpr int LATE_SPECTATOR_DELAY_MAX = 3600;
 		int LateSpectatorDelay = 180;
 
 		// A mod's [LoadScreen] SideFill=, SideFillBlur= and SideFillBrightness=: no turns off the blurred copy of the picture that

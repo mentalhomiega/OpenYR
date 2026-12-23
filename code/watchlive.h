@@ -24,11 +24,17 @@
 void Watch_Live_Allow(bool allowed);
 bool Watch_Live_Allowed(void);
 
+// Takes in the choice and the delay of the room's host. False when neither is news.
+bool Watch_Live_Hear(bool allowed, int delay_seconds);
+
 // For tests: serves the next network match with this delay, whatever the lobby says.
 void Watch_Live_Force(int delay_seconds);
 
-// How many seconds spectators see the match behind the players.
+// How many seconds spectators see a match of this machine behind the players.
 int Watch_Live_Delay(void);
+
+// The same for a match of the room this machine is in: the host's delay, once the host has told it.
+int Watch_Live_Room_Delay(void);
 
 // Does this machine serve the match that is about to start?
 bool Watch_Live_Wanted(void);
@@ -36,10 +42,11 @@ bool Watch_Live_Wanted(void);
 // Starts serving the match and returns what its recording has to call, or an empty function when that is not possible.
 ReplayFile::WriterClass::ListenerType Watch_Live_Open(void);
 
-// The recording ended. What spectators have not seen yet still goes out while the game runs.
-void Watch_Live_Finish(void);
+// The recording ended, with the match in sync up to there or not. What spectators have not seen yet still goes out while the
+// game runs.
+void Watch_Live_Finish(bool in_sync);
 
-// Can somebody start to watch the match in play here?
+// Can somebody start to watch the match in play here? False once it has ended, though the rest of it may still go out.
 bool Watch_Live_Is_Serving(void);
 
 // Connects to the host of a running match and waits, with a box the player can cancel, until its first bytes are here.

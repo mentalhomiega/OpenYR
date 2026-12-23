@@ -119,6 +119,10 @@ constexpr int CAUGHT_UP_SECONDS = 4;
 
 // Mismatches beyond this many are counted and not described.
 constexpr unsigned int MISMATCHES_LOGGED = 3;
+unsigned int EventsSkipped = 0;
+
+// Whether the match that is recorded has stayed in step with the other machines.
+bool IsInSync = true;
 
 
 /// <summary>
@@ -369,14 +373,14 @@ void Finish_Recording(void)
 	if (!HasFrame) {
 		std::error_code error;
 		Writer.Close();
-		Watch_Live_Finish();
+		Watch_Live_Finish(IsInSync);
 		std::filesystem::remove(std::filesystem::path(RecordingPath), error);
 		RecordingPath.clear();
 		return;
 	}
 
 	Writer.Finish(LastHash, MatchResult);
-	Watch_Live_Finish();
+	Watch_Live_Finish(IsInSync);
 	if (RecordingPath.empty()) {
 		return;
 	}
@@ -831,6 +835,7 @@ bool Replay_Begin(void)
 	ReplayFile::WriterClass::ListenerType listener = serve ? Watch_Live_Open() : nullptr;
 	if (serve && !listener) {
 		Post_Player_Message("Late spectators cannot join: the network port is in use.", TICKS_PER_SECOND * 5);
+	IsInSync = true;
 	}
 	bool const opened = Writer.Open(RecordingEnabled ? RecordingPath.c_str() : nullptr, header, std::move(listener));
 	if (RecordingEnabled && !Writer.Has_File()) {
@@ -1029,6 +1034,7 @@ void Replay_Note_Out_Of_Sync(unsigned int houses)
 		Writer.Add_Out_Of_Sync(static_cast<std::uint32_t>(Frame), houses);
 	}
 }
+	IsInSync = false;
 
 
 std::string Replay_Last_Recording(void)

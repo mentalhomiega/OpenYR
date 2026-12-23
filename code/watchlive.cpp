@@ -19,25 +19,33 @@
 #include "dbgprint.h"
 #include "deploymentconfig.h"
 #include "globals.h"
+#include "house.h"
 #include "ipxmgr.h"
 #include "modsync.h"
 #include "netshare.h"
 #include "session.h"
 #include "ui/screens/msgbox/uimsgbox.h"
 #include "version.h"
+#include "watchtable.h"
 
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstring>
 #include <optional>
-#include <thread>
+#include <utility>
 
 
 namespace {
 
 bool IsAllowed = false;
 std::optional<int> ForcedDelay;
+// The delay of the room's host, on a guest's machine.
+std::optional<int> HostDelay;
+
+// Set while the match in play is served. The server itself runs on after a match, until its spectators have the rest.
+bool IsServing = false;
+
 
 WatchStream::ServerClass Server;
 WatchStream::ClientClass Client;
@@ -78,10 +86,22 @@ std::string Waiting_Text(void)
 	if (Client.State() == WatchStream::ClientState::CONNECTING) {
 		return("Connecting to the host.");
 	}
-	int const left = Client.Seconds_Left();
-	char text[80];
-	std::snprintf(text, sizeof(text), "The match is shown with a delay. It starts in %d:%02d.", left / 60, left % 60);
-	return(text);
+	return("The match is shown with a delay. It starts in " + Watch_Clock_Text(Client.Seconds_Left()) + ".");
+}
+
+
+/// <summary>
+/// Whether the match leaves a spectator nothing to give away: one side of people is left, and every other was beaten or
+/// gave up. A machine that was cut off, or went another way than the others, also ends up alone while they play on.
+/// </summary>
+bool Is_Decided(bool in_sync)
+{
+	for (int index = 0; index < Houses.Count(); index++) {
+		if (Houses[index] != NULL && Houses[index]->LostConnection) {
+			return(false);
+		}
+	}
+	return(in_sync && CountAliveTeams(NULL) == 1);
 }
 
 }
@@ -89,6 +109,18 @@ std::string Waiting_Text(void)
 
 void Watch_Live_Allow(bool allowed)
 {
+	HostDelay.reset();
+}
+
+
+bool Watch_Live_Hear(bool allowed, int delay_seconds)
+{
+	if (allowed == IsAllowed && (!allowed || HostDelay == delay_seconds)) {
+		return(false);
+	}
+	IsAllowed = allowed;
+	HostDelay = delay_seconds;
+	return(true);
 	IsAllowed = allowed;
 }
 
@@ -110,6 +142,12 @@ int Watch_Live_Delay(void)
 	return(ForcedDelay.value_or(DeploymentConfig.LateSpectatorDelay));
 }
 
+int Watch_Live_Room_Delay(void)
+{
+	return(HostDelay.value_or(Watch_Live_Delay()));
+}
+
+
 
 bool Watch_Live_Wanted(void)
 {
@@ -127,17 +165,17 @@ ReplayFile::WriterClass::ListenerType Watch_Live_Open(void)
 	if (!Ipx.Get_Local_Endpoint(settings.Address, settings.Port) || !Server.Open(settings, Own_Identity())) {
 		DebugString("WATCH cannot serve this match: port %u is not free\n", static_cast<unsigned int>(settings.Port));
 		return(nullptr);
+	IsServing = true;
 	}
 	DebugString("WATCH serving this match on port %u with a delay of %d seconds\n", static_cast<unsigned int>(Server.Port()), Watch_Live_Delay());
 	return([](std::vector<std::uint8_t> const & bytes) { Server.Append(bytes); });
 }
 
 
-void Watch_Live_Finish(void)
+void Watch_Live_Finish(bool in_sync)
 {
-	if (Server.Is_Running()) {
-		// With one side left there is nothing for a spectator to give away.
-		bool const decided = CountAliveTeams(NULL) <= 1;
+	if (std::exchange(IsServing, false)) {
+		bool const decided = Is_Decided(in_sync);
 		DebugString("WATCH the recording ended, %s, spectators %d\n", decided ? "decided" : "not decided", Server.Watchers());
 		Server.Finish(decided);
 	}
@@ -146,7 +184,7 @@ void Watch_Live_Finish(void)
 
 bool Watch_Live_Is_Serving(void)
 {
-	return(Server.Is_Running());
+	return(IsServing && Server.Is_Running());
 }
 
 

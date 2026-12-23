@@ -450,7 +450,7 @@ static std::string Host_Start_Problem(std::string const & note, int starts, Seat
 
 static std::string Late_Spectator_Tip(void)
 {
-	int const delay = Watch_Live_Delay();
+	int const delay = Watch_Live_Room_Delay();
 	char behind[32];
 	if (delay % 60 == 0) {
 		std::snprintf(behind, sizeof(behind), delay == 60 ? "%d minute" : "%d minutes", delay / 60);

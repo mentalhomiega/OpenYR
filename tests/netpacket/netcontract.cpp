@@ -1235,6 +1235,17 @@ void Test_Gameopt_Text(void)
 	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,1,0,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,-1,16,",
 		NetGlobal::DecodeError::INVALID_GAMEOPT, "a seat with a start past the last one is refused");
 	Check_Text("A1", NetGlobal::DecodeError::NONE, "an accept status is passed to its own handler");
+	Check_Text("W0", NetGlobal::DecodeError::NONE, "a host without late spectators is understood");
+	Check_Text(NetGlobal::Late_Spectator_Text(true, 180), NetGlobal::DecodeError::NONE, "and so is one with them");
+	for (char const * text : {"W", "W1", "W1,", "W2", "W1,-5", "W1,3601", "W1,99999999999999999999", "W1,5x", "W0,5", "W1, 5"}) {
+		Check_Text(text, NetGlobal::DecodeError::INVALID_GAMEOPT, text);
+	}
+	bool allowed = false;
+	int delay = 0;
+	Check(NetGlobal::Read_Late_Spectator_Text(NetGlobal::Late_Spectator_Text(true, 3600).c_str(), allowed, delay) && allowed && delay == 3600,
+		"the host's delay reaches the guests");
+	Check(NetGlobal::Read_Late_Spectator_Text(NetGlobal::Late_Spectator_Text(false, 90).c_str(), allowed, delay) && !allowed,
+		"and so does his no");
 	Check_Text("1,2,3", NetGlobal::DecodeError::NONE, "a text that stops early is accepted, as the decoder reads missing fields as absent");
 
 	std::fill(buffer.begin(), buffer.end(), 'x');

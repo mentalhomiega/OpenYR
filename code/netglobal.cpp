@@ -11,6 +11,7 @@
 
 #include "netglobal.h"
 
+#include "deploymentconfig.h"
 #include "mapgen.h"
 #include "mpload.h"
 #include "playercolor.h"
@@ -20,6 +21,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <limits>
+#include <string>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -548,9 +550,15 @@ namespace NetGlobal
 			return(DecodeError::UNTERMINATED_OPTIONS);
 		}
 
-		// An accept status, or the host's word on spectators or late spectators, is a single number with no fields to check.
-		if (text[0] == 'A' || text[0] == 'S' || text[0] == 'W') {
+		// An accept status, or the host's word on spectators, is a single number with no fields to check.
+		if (text[0] == 'A' || text[0] == 'S') {
 			return(DecodeError::NONE);
+		}
+
+		if (text[0] == 'W') {
+			bool allowed = false;
+			int delay = 0;
+			return(Read_Late_Spectator_Text(text, allowed, delay) ? DecodeError::NONE : DecodeError::INVALID_GAMEOPT);
 		}
 
 		// The host's game mode line is read against the mod's own declarations; only its length is bounded here.
@@ -609,6 +617,33 @@ namespace NetGlobal
 		}
 
 		return(DecodeError::NONE);
+	}
+
+
+	std::string Late_Spectator_Text(bool allowed, int delay_seconds)
+	{
+		return(allowed ? "W1," + std::to_string(delay_seconds) : "W0");
+	}
+
+
+	bool Read_Late_Spectator_Text(char const * text, bool & allowed, int & delay_seconds)
+	{
+		if (std::strcmp(text, "W0") == 0) {
+			allowed = false;
+			delay_seconds = 0;
+			return(true);
+		}
+		if (std::strncmp(text, "W1,", 3) != 0 || text[3] < '0' || text[3] > '9') {
+			return(false);
+		}
+		char * end = nullptr;
+		long const delay = std::strtol(text + 3, &end, 10);
+		if (*end != '\0' || delay > DeploymentConfigClass::LATE_SPECTATOR_DELAY_MAX) {
+			return(false);
+		}
+		allowed = true;
+		delay_seconds = static_cast<int>(delay);
+		return(true);
 	}
 
 

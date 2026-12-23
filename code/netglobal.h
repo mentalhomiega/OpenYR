@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <string>
 
 
 namespace NetGlobal
@@ -145,6 +146,12 @@ namespace NetGlobal
 	// `capacity` is the size of the text buffer and `house_count` the number of house types.
 	// Values are checked before any are applied, so a rejected text changes nothing.
 	DecodeError Validate_Gameopt_Text(char const * text, std::size_t capacity, int house_count);
+
+	// The host's word on late spectators, as the options text carries it: "W0", or "W1," and the seconds they are behind.
+	std::string Late_Spectator_Text(bool allowed, int delay_seconds);
+
+	// Reads it back. False for a text that says anything else.
+	bool Read_Late_Spectator_Text(char const * text, bool & allowed, int & delay_seconds);
 
 	// Checks a NET_FILE_INFO packet. On success `name` holds the file's short name, NUL-terminated;
 	// it must have room for 13 bytes.

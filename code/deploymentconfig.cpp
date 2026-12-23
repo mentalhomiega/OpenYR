@@ -158,7 +158,7 @@ void DeploymentConfigClass::Read_Mod_INI(INIClass const & ini)
 	if (ini.Is_Present("Lobby", "Spectators")) {
 		LobbySpectators = ini.Get_Bool("Lobby", "Spectators", true);
 	}
-	LateSpectatorDelay = std::clamp(ini.Get_Int("Lobby", "LateSpectatorDelay", LateSpectatorDelay), 0, 3600);
+	LateSpectatorDelay = std::clamp(ini.Get_Int("Lobby", "LateSpectatorDelay", LateSpectatorDelay), 0, LATE_SPECTATOR_DELAY_MAX);
 	if (ini.Is_Present("Lobby", "Presets")) {
 		LobbyPresets = ini.Get_Bool("Lobby", "Presets", true);
 	}
