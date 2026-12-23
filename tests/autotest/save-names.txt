@@ -2,6 +2,7 @@
 ; the pause menu's Save dialog suggests. A skirmish expects
 ; "SAVING GAME [QUICKSAVE_SKIRMISH.SAV - Quick Save: Alamo]" with the map name the launch gives, and the campaign mission
 ; "SAVING GAME [QUICKSAVE.SAV - Quick Save: Allied 1 - Operation: Time Lapse]". The shot save-name shows the suggestion.
+; Regress: uncut the save and the menu come after the last frame step.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent126 -Script src-agent126/tests/autotest/save-names.txt -Map XMP29U2.MAP -Width 1280 -Height 720 -Seconds 200 -Settings "[Settings]`r`nUIMapName=Alamo" -Filter "SAVING GAME|UISCRIPT|Exception"
 ; Campaign: the same with -Campaign -Map ALL01UMD.MAP and no -Settings.
 1500 command QuickSave
