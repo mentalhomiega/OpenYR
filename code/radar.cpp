@@ -91,6 +91,7 @@
 #include "audio/audioengine.h"
 #include "autotest.h"
 #include "dsurface.h"
+#include "font.h"
 #include "gapshroud.h"
 #include "goptions.h"
 #include "house.h"
