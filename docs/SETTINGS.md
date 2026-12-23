@@ -33,6 +33,8 @@ The settings marked Debug are for testing. Their tab shows only while Debug mode
 | Original game font | Graphics | `[Options] OriginalGameFont` | on |
 | Glyph fallback | Graphics | `[Options] GlyphFallback` | on |
 | Colour-blind mode and strength | Accessibility | `[Video] ColorBlindMode`, `ColorBlindStrength` | off |
+| Master volume | Audio | `[Audio] MasterVolume` (0 to 1) | 1 |
+| Mute | Audio | `[Audio] Mute` | off |
 | Speech priority | Audio | `[Audio] DuckEffects` | on |
 | Lobby alerts | Audio | `[Audio] LobbyAlerts` (`On`, `Sound Only` or `Off`) | On |
 | Render thread, Fastest graphics card, Parallel path searches, Path search threads | Performance | `[Video] RenderThread`, `[Video] FastestGpu`, `[Options] ParallelPaths`, `[Options] PathThreads` | off, on, off, Auto |

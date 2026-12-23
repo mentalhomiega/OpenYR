@@ -1,0 +1,48 @@
+; The Audio page has a Master Volume slider over all sound and a Mute switch, saved as [Audio] MasterVolume and Mute. The default
+; (full, not muted) leaves the mixer gain at 1. Expected: the page shows both; moving the slider logs "MasterVolume = 0.399999,
+; Mute = no, master gain 0.399999" (the game prints with x87 chop); Mute logs "master gain 0.000000"; after Cancel the gain is 1 again; after OK the values are kept
+; and the page shows them when reopened. An unattended run stays silent whatever these say.
+; Run: scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/audio-master-volume.txt -Menus -MenuStyle Modern -Width 640 -Height 480 -Seconds 90 -Filter "AUTOTEST (checked|value|text)|MasterVolume|no such|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Options
+ui wait 2000
+ui click tab-audio
+ui wait 1000
+ui value master
+ui checked mute
+ui shot audio-master
+ui problems
+ui set master 4
+ui wait 800
+ui click mute
+ui wait 800
+ui checked mute
+ui click footer-cancel
+ui wait 1500
+ui press Options
+ui wait 2000
+ui click tab-audio
+ui wait 1000
+ui value master
+ui checked mute
+ui set master 7
+ui wait 800
+ui click mute
+ui wait 800
+ui click footer-ok
+ui wait 1500
+ui press Options
+ui wait 2000
+ui click tab-audio
+ui wait 1000
+ui value master
+ui checked mute
+ui shot audio-master-muted
+ui click footer-reset
+ui wait 800
+ui value master
+ui checked mute
+ui click footer-cancel
+ui wait 800
+ui quit
