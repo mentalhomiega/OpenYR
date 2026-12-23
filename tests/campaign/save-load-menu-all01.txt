@@ -20,7 +20,7 @@ ui wait 800
 ui shot pick-ra2
 ui choose Operation: Lone Guardian
 ui wait 800
-ui press Play
+ui press Start
 ui waitfor more
 ui briefing
 ui waitfor abort 200

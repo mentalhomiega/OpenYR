@@ -65,7 +65,7 @@ ui problems
 ui choose Operation: Tomb Raided
 ui wait 1000
 ui shot yr-list-allied4
-ui press Play
+ui press Start
 ui briefing
 60 log in Allied 4
 90 quit

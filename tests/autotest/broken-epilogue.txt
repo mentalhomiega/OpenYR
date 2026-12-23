@@ -22,7 +22,7 @@ ui waitfor missions
 ui wait 800
 ui choose Lone Guardian
 ui wait 800
-ui press Play
+ui press Start
 ui briefing
 60 cinematic
 70 windowclick 400 300

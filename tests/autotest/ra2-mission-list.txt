@@ -28,7 +28,7 @@ ui choose Operation: Red Dawn
 ui wait 1000
 ui shot ra2-list-soviet
 ui problems
-ui press Play
+ui press Start
 ui briefing
 60 log in Soviet 1
 90 quit

@@ -15,7 +15,7 @@ ui press Custom
 ui wait 800
 ui choose Beta 01: Landfall
 ui wait 500
-ui press Play
+ui press Start
 ui briefing
 ui problems
 0 continuewin
