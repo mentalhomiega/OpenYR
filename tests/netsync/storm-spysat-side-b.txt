@@ -7,62 +7,62 @@
 35 houseunit GASPYSAT@Spawn1 52 98
 36 houseunit GAWEAT@Spawn1 56 98
 301 houseunit FV@Spawn2 55 95
-313 kill FV
+313 kill FV 1
 316 houseunit FV@Spawn2 55 95
-328 kill FV
+328 kill FV 1
 331 houseunit FV@Spawn2 55 95
-343 kill FV
+343 kill FV 1
 346 houseunit FV@Spawn2 55 95
-358 kill FV
+358 kill FV 1
 361 houseunit FV@Spawn2 55 95
-373 kill FV
+373 kill FV 1
 376 houseunit FV@Spawn2 55 95
-388 kill FV
+388 kill FV 1
 391 houseunit FV@Spawn2 55 95
-403 kill FV
+403 kill FV 1
 406 houseunit FV@Spawn2 55 95
-418 kill FV
+418 kill FV 1
 421 houseunit FV@Spawn2 55 95
-433 kill FV
+433 kill FV 1
 436 houseunit FV@Spawn2 55 95
-448 kill FV
+448 kill FV 1
 451 houseunit FV@Spawn2 55 95
-463 kill FV
+463 kill FV 1
 466 houseunit FV@Spawn2 55 95
-478 kill FV
+478 kill FV 1
 481 houseunit FV@Spawn2 55 95
-493 kill FV
+493 kill FV 1
 496 houseunit FV@Spawn2 55 95
-508 kill FV
+508 kill FV 1
 511 houseunit FV@Spawn2 55 95
-523 kill FV
+523 kill FV 1
 526 houseunit FV@Spawn2 55 95
-538 kill FV
+538 kill FV 1
 541 houseunit FV@Spawn2 55 95
-553 kill FV
+553 kill FV 1
 556 houseunit FV@Spawn2 55 95
-568 kill FV
+568 kill FV 1
 571 houseunit FV@Spawn2 55 95
-583 kill FV
+583 kill FV 1
 586 houseunit FV@Spawn2 55 95
-598 kill FV
+598 kill FV 1
 601 houseunit FV@Spawn2 55 95
-613 kill FV
+613 kill FV 1
 616 houseunit FV@Spawn2 55 95
-628 kill FV
+628 kill FV 1
 631 houseunit FV@Spawn2 55 95
-643 kill FV
+643 kill FV 1
 646 houseunit FV@Spawn2 55 95
-658 kill FV
+658 kill FV 1
 661 houseunit FV@Spawn2 55 95
-673 kill FV
+673 kill FV 1
 676 houseunit FV@Spawn2 55 95
-688 kill FV
+688 kill FV 1
 691 houseunit FV@Spawn2 55 95
-703 kill FV
+703 kill FV 1
 706 houseunit FV@Spawn2 55 95
-718 kill FV
+718 kill FV 1
 721 houseunit FV@Spawn2 55 95
-733 kill FV
+733 kill FV 1
 736 houseunit FV@Spawn2 55 95
-748 kill FV
+748 kill FV 1
