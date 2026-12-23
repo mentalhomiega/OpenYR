@@ -1,0 +1,18 @@
+; A computer player's vehicle goes hunting when an EMP ends, although Mental Omega does not set EMPAIRecoverMission: Hunt is
+; the default of Ares. A Lasher (LTNK) and a Gatling Tank (YTNK) of the computer are hit by Yunru's EMP (EMPYunru, 360 frames).
+; Expected: mission Sleep or Guard before the hit and until the stun ends, then mission Hunt at frame 480. They used to keep the mission they had.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/mo-emp-computer-hunts.txt -Mods MentalOmega -Uncapped -Seconds 150 -Filter "AUTOTEST   (hit|where)|Exception"
+30 command CenterBase
+35 reveal
+50 spawn LTNK 70 36
+51 spawn YTNK 70 42
+90 where LTNK
+91 where YTNK
+100 hit LTNK:EMPYunru 1
+101 hit YTNK:EMPYunru 1
+200 where LTNK
+201 where YTNK
+480 where LTNK
+481 where YTNK
+490 quit

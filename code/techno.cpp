@@ -4897,8 +4897,10 @@ void TechnoClass::Stun_AI(void)
 						unit->Assign_Mission(MISSION_HARVEST);
 					}
 				}
-				if (ObjectKeyRules::Takes_EMP_Recover_Mission(Rule->EMPAIRecoverMission != MISSION_NONE, House->Is_Human_Player(), harvester, Mission == MISSION_UNLOAD)) {
-					Assign_Mission(Rule->EMPAIRecoverMission);
+				// Without EMPAIRecoverMission Ares sends them on a hunt.
+				MissionType const recover = (Rule->EMPAIRecoverMission == MISSION_NONE && Are_Ares_Rules()) ? MISSION_HUNT : Rule->EMPAIRecoverMission;
+				if (ObjectKeyRules::Takes_EMP_Recover_Mission(recover != MISSION_NONE, House->Is_Human_Player(), harvester, Mission == MISSION_UNLOAD)) {
+					Assign_Mission(recover);
 				}
 				for (int i = 0; i < Anims.Count(); i++) {
 					AnimClass * anim = Anims[i];
