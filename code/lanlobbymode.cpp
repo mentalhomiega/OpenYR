@@ -83,35 +83,32 @@ bool Lan_Lobby_Settle_Seats(void)
 	if (!layout.Coop) {
 		return(false);
 	}
-	Session.Options.AIPlayers = (int)layout.Computers().size();
-	if (layout.Difficulty >= 0) {
-		Session.Options.AIDifficulty = (DiffType)Opposite_Difficulty(layout.Difficulty);
-	}
+	Mod_Lobby_Settle_Computers(layout);
 
-	std::vector<int> const countries = HouseTypeClass::Lobby_Countries();
-	auto const first_country = std::find_if(countries.begin(), countries.end(), [&layout](int house) { return(layout.Side_Allowed(house)); });
+	int const first_country = layout.First_Side(HouseTypeClass::Lobby_Countries());
 
 	bool changed = false;
 	for (int index = 0; index < Session.Players.Count(); index++) {
 		auto & player = Session.Players[index]->Player;
-		if (!layout.Side_Allowed(player.House) && first_country != countries.end()) {
-			player.House = *first_country;
+		if (!layout.Side_Allowed(player.House) && first_country >= 0) {
+			player.House = first_country;
 			changed = true;
 		}
 		if (layout.Color_Allowed(player.Color) && !Player_Color_Is_Custom(player.CustomColor)) {
 			continue;
 		}
-		for (int color = 0; color < Lobby_Color_Count(); color++) {
-			bool taken = false;
+		int const color = layout.First_Color(Lobby_Color_Count(), [index](int candidate) {
 			for (int other = 0; other < Session.Players.Count(); other++) {
-				taken = taken || (other != index && Session.Players[other]->Player.Color == color);
+				if (other != index && Session.Players[other]->Player.Color == candidate) {
+					return(true);
+				}
 			}
-			if (layout.Color_Allowed(color) && !taken) {
-				player.Color = color;
-				player.CustomColor = 0;
-				changed = true;
-				break;
-			}
+			return(false);
+		});
+		if (color >= 0) {
+			player.Color = color;
+			player.CustomColor = 0;
+			changed = true;
 		}
 	}
 	if (Session.Players.Count() > 0) {

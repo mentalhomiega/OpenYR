@@ -49,11 +49,11 @@
 	</div></div>
 	<span class="caption" id="cap-team" data-if="hasteams">Team<span class="colon">:</span></span>
 	<select id="team" desc="Players on the same team are allies." data-if="hasteams" data-event-change="queue('team', ev.value)">
-		<option data-for="entry : teams" data-attr-value="it_index" data-attrif-selected="it_index == team">{{entry.label}}</option>
+		<option data-for="entry : teams" data-attr-value="it_index" data-attrif-selected="it_index == team" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
 	</select>
 	<span class="caption" id="cap-start" data-if="hasteams">Start<span class="colon">:</span></span>
 	<select id="start" desc="Where you start on the map. Random picks a free start when the game begins." data-if="hasteams" data-event-change="queue('start', ev.value)">
-		<option data-for="entry : starts" data-attr-value="it_index" data-attrif-selected="it_index == start">{{entry.label}}</option>
+		<option data-for="entry : starts" data-attr-value="it_index" data-attrif-selected="it_index == start" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
 	</select>
 
 	<div id="rightcol">

@@ -67,6 +67,9 @@ std::vector<int> Mod_Lobby_Selector_Pool(int value, std::vector<int> const & hou
 // as they were. An empty pool gives back fallback.
 int Mod_Lobby_Pick_House(std::vector<int> const & pool, int fallback, bool computer = false);
 
+// Gives the session the computer players of a co-op or challenge map's layout: their number and their level.
+void Mod_Lobby_Settle_Computers(LobbyLayoutType const & layout);
+
 // The seats the session's lobby choice fixes on the map being played, for a network match: not Coop when the choice or
 // the map fixes none.
 LobbyLayoutType Mod_Lobby_Session_Layout(void);

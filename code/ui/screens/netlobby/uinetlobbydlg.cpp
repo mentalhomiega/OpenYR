@@ -82,11 +82,7 @@ static void Show_House(UINetPlayerRow & row, int country)
 }
 
 
-/// <summary>
-/// Lists the computer players a co-op or challenge map seats after the people, as locked rows: the level, the country
-/// and the color are the map's, and the note says which start each holds.
-/// </summary>
-static void Log_Layout(UINetLobbyState const & state, LobbyLayoutType const & layout)
+static void Log_Layout(UINetLobbyState const & state, LobbyLayoutType const & layout, char const * room)
 {
 	if (!AutoTest_Active()) {
 		return;
@@ -99,25 +95,8 @@ static void Log_Layout(UINetLobbyState const & state, LobbyLayoutType const & la
 	if (text != logged) {
 		logged = text;
 		for (std::string_view line : Split_Views(text, '|')) {
-			DebugString("AUTOTEST lan layout %.*s\n", (int)line.size(), line.data());
+			DebugString("AUTOTEST %s layout %.*s\n", room, (int)line.size(), line.data());
 		}
-	}
-}
-
-
-static void Show_Layout_Computers(UINetLobbyState & state, LobbyLayoutType const & layout)
-{
-	std::size_t seat = 0;
-	for (LobbyEnemyType const & enemy : layout.Computers()) {
-		UINetPlayerRow row;
-		int const level = Opposite_Difficulty(layout.Difficulty >= 0 ? layout.Difficulty : DIFF_NORMAL);
-		row.Name = Computer_Difficulty_Name(level);
-		row.Color = UI_Color_Text(Lobby_Color_Ref(enemy.Color));
-		Show_House(row, enemy.Side);
-		row.Note = std::string("Set by the map, ") + (seat++ < layout.Allies.size() ? "on your team, " : "") + "start " + std::to_string(enemy.Start + 1);
-		row.Kickable = false;
-		row.Computer = true;
-		state.Players.push_back(row);
 	}
 }
 
@@ -274,6 +253,43 @@ void UI_Net_Fill_Lobby(UINetLobbyState & state, LobbyDeclarationsClass const & l
 	state.Mode = mode;
 	int const locked = UI_Lobby_Build_Rows(lobby, choice, Session.ScenarioFileName, UI_NET_LOBBY_KEY, read_only, state.LobbyRows);
 	state.ModeTip = UI_Lobby_Mode_Tip(lobby, locked);
+}
+
+
+void UI_Net_Bar_Sides(UINetLobbyState & state, LobbyLayoutType const & layout)
+{
+	for (UINetOption & side : state.Sides) {
+		side.Disabled = layout.Coop && !layout.Side_Allowed(side.Value);
+	}
+}
+
+
+/// <summary>
+/// Lists the computer players a co-op or challenge map seats after the people, as locked rows: the level, the country
+/// and the color are the map's, and the note says which start each holds.
+/// </summary>
+void UI_Net_Show_Layout(UINetLobbyState & state, LobbyLayoutType const & layout, char const * room)
+{
+	if (!layout.Coop) {
+		return;
+	}
+	std::size_t seat = 0;
+	for (LobbyEnemyType const & enemy : layout.Computers()) {
+		UINetPlayerRow row;
+		int const level = Opposite_Difficulty(layout.Difficulty >= 0 ? layout.Difficulty : DIFF_NORMAL);
+		row.Name = Computer_Difficulty_Name(level);
+		row.Color = UI_Color_Text(Lobby_Color_Ref(enemy.Color));
+		Show_House(row, enemy.Side);
+		row.Note = std::string("Set by the map, ") + (seat++ < layout.Allies.size() ? "on your team, " : "") + "start " + std::to_string(enemy.Start + 1);
+		row.Start = enemy.Start + 1;
+		row.Kickable = false;
+		row.Computer = true;
+		state.Players.push_back(row);
+	}
+	state.AILocked = true;
+	state.AIPlayersMax = (int)layout.Computers().size();
+	state.ModeTip += (state.ModeTip.empty() ? "" : " ") + std::string("The people share a team against the computer players the map seats.");
+	Log_Layout(state, layout, room);
 }
 
 
@@ -445,7 +461,6 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 			PumpGameopts(1, 0);
 		}
 		layout = Lan_Lobby_Layout(state.Host);
-		Show_Layout_Computers(state, layout);
 	}
 
 	state.Chat.clear();
@@ -466,9 +481,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	bool const watching = Net2Is_Watching(0);
 	state.Watching = watching;
 	UI_Fill_Multiplay_Sides(state.Sides, watching ? -1 : Session.House, &state.Side);
-	for (UINetOption & side : state.Sides) {
-		side.Disabled = layout.Coop && !layout.Side_Allowed(side.Value);
-	}
+	UI_Net_Bar_Sides(state, layout);
 	if (state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST) {
 		UINetOption watch;
 		watch.Label = Spectator_Word();
@@ -542,12 +555,8 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 		PumpGameopts(1, 0);
 	}
 	UI_Net_Fill_Options(state, computers_max, UI_NET_MIN_MONEY);
-	state.AILocked = layout.Coop;
-	if (layout.Coop) {
-		state.AIPlayersMax = (int)layout.Computers().size();
-		state.ModeTip += (state.ModeTip.empty() ? "" : " ") + std::string("The people share a team against the computer players the map seats.");
-		Log_Layout(state, layout);
-	}
+	state.AILocked = false;
+	UI_Net_Show_Layout(state, layout, "lan");
 
 	state.CanAccept = state.Kind == UI_NET_LOBBY_GUEST && Session.Players.Count() > 0 && Session.Players[0]->Player.Status == 0
 		&& state.StartNote.empty();

@@ -65,6 +65,10 @@ struct CnCNetLobbyLaunchType
 	std::vector<std::pair<std::string, std::string>> Keys;
 	std::string Mode;
 	std::vector<std::pair<std::string, int>> Values;
+	// The computer players a co-op or challenge map seats, the people's allies first, and their difficulty. The launch
+	// file seats them after the people, in place of the room's AI players.
+	std::vector<LobbyEnemyType> Computers;
+	int ComputerHandicap = -1;
 };
 
 

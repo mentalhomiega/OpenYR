@@ -703,36 +703,6 @@ int LobbyDeclarationsClass::Find_Mode(std::string_view name) const
 }
 
 
-bool LobbyLayoutType::Side_Allowed(int side) const
-{
-	if (side < 0) {
-		return(DisallowedSides.empty());
-	}
-	return(std::find(DisallowedSides.begin(), DisallowedSides.end(), side) == DisallowedSides.end());
-}
-
-
-bool LobbyLayoutType::Color_Allowed(int color) const
-{
-	return(std::find(DisallowedColors.begin(), DisallowedColors.end(), color) == DisallowedColors.end());
-}
-
-
-std::vector<LobbyEnemyType> LobbyLayoutType::Computers(void) const
-{
-	std::vector<LobbyEnemyType> seats = Allies;
-	seats.insert(seats.end(), Enemies.begin(), Enemies.end());
-	return(seats);
-}
-
-
-bool LobbyLayoutType::Start_Reserved(int start) const
-{
-	std::vector<LobbyEnemyType> const seats = Computers();
-	return(std::any_of(seats.begin(), seats.end(), [start](LobbyEnemyType const & seat) { return(seat.Start == start); }));
-}
-
-
 std::string LobbyLayoutType::People_Problem(int people) const
 {
 	if (people >= MinPeople) {
