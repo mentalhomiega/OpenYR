@@ -21,7 +21,7 @@
 	<div id="files" class="list log"><div class="rows">
 		<div class="item" data-for="file : files">{{file}}</div>
 	</div></div>
-	<p id="privacy" class="sans" data-if="!late">Send uploads the zip to the OpenYR developers. The logs contain player nicknames and details of this PC, such as its Windows version, processor and graphics card. Crash dumps and logs can also contain chat text and folder names.</p>
+	<p id="privacy" class="sans" data-if="!late">Send uploads the zip to the OpenYR developers. If our server is down, it goes through Cloudflare and Discord. The logs contain player nicknames and details of this PC, such as its Windows version, processor and graphics card. Crash dumps and logs can also contain chat text and folder names.</p>
 	<p id="status">{{status}}</p>
 	<p id="detail" class="sans">{{detail}}</p>
 	<div id="buttons">
