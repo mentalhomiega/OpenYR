@@ -83,7 +83,7 @@ needs them.
 | `Fill_Numbers(format, {numbers})` | `strutil.h` | Puts whole numbers into a string-table text at its `%d` places. Use it in place of `sprintf` when a mod can write the format, since any other `%` stays as text. |
 | `Parse_Decimal_Int(text)` | `strutil.h` | Reads the whole text as a decimal int. Returns nothing for anything but an optional minus sign and digits that fit. Blanks and a plus sign fail. |
 | `CnCNet_Equals_No_Case`, `CnCNet_Less_No_Case` | `cncnet/cncnettext.h` | Case folding with `tolower`; only the C locale's letters fold. |
-| `CnCNet_Nick_From_Name(name, max_length)` | `cncnet/cncnettext.h` | The chat network's form of a player name; `Commander` when no character is left. |
+| `CnCNet_Nick_From_Name(name, max_length)` | `cncnet/cncnettext.h` | The chat network's form of a player name; `Player` when no character is left. |
 | `CnCNet_Is_Control_Byte(ch)`, `CnCNet_Is_Join_Unsafe(ch)` | `cncnet/cncnettext.h` | Tests for 0x00 to 0x1F and 0x7F, and for those plus space and comma. |
 | `Hex_Text(value, digits, upper_case)` | `hexformat.h` | Hex text of a number, zero-padded to at least `digits` digits. A wider value is written in full. |
 | `Hex_Digit_Value(ch)` | `hexdigit.h` | Value 0 to 15 of a hex digit in either case, or -1. |

@@ -269,7 +269,7 @@ void Test_Rename(void)
 	Check(CnCNet_Nick_From_Name("Red Baron", 15) == "Red_Baron", "nick: a space becomes an underscore");
 	Check(CnCNet_Nick_From_Name("1st Ivan-2", 15) == "st_Ivan-2", "nick: no digit comes first");
 	Check(CnCNet_Nick_From_Name("ABCDEFGHIJKLMNOPQ", 15) == "ABCDEFGHIJKLMNO", "nick: a long name is cut");
-	Check(CnCNet_Nick_From_Name("\xD0\x98 7", 15) == "_7" && CnCNet_Nick_From_Name("!", 15) == "Commander", "nick: signs are dropped, and nothing left gives Commander");
+	Check(CnCNet_Nick_From_Name("\xD0\x98 7", 15) == "_7" && CnCNet_Nick_From_Name("!", 15) == "Player", "nick: signs are dropped, and nothing left gives Player");
 
 	IRCClientClass client(Test_Config());
 	CnCNetLobbyClass lobby;

@@ -6,7 +6,7 @@
 ;   python -I scripts/cncnet_tunnel_relay.py --relay-port 50010
 ; Run this copy and the guest copy at the same time, each from its own install folder (-InstallDir), with
 ;   -Menus -Mods GedoEdition -Settings "[CnCNet]`nNativeLobby=yes`nServers=127.0.0.1:16670`nTunnel=127.0.0.1:50010`nMatchArguments=-SYNCLOG -AUTOTEST=<path to cncnet-room-modes-child.txt>"
-; The path in MatchArguments must have no spaces. The host takes the nick Commander and the guest Commander_.
+; The path in MatchArguments must have no spaces. The host takes the nick Player and the guest Player_.
 ; The log should show "[CnCNet] Room game mode Assault", "[CnCNet] Match in the declared game mode Assault",
 ; and in the children "[Lobby] Applied INI\Map Code\Assault.ini"; the children's SYNC lines must match.
 ; Regress: capped its menu steps are never reached in a skirmish start, so the run only ends at its time limit
