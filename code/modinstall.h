@@ -173,6 +173,10 @@ void Mod_Downloads_Dismiss(std::string const & path);
 void Mod_List_Test(std::string const & url);
 void Mod_Downloads_Test(std::string const & folder);
 
+// Opens a web address or a folder with whatever Windows uses for it. An unattended run, and a test list address, only
+// log it. False when nothing could open it.
+bool Open_Link(std::wstring const & url);
+
 // Opens the mod's page in the browser. False when it has none or the browser does not start.
 bool Mod_Open_Page(std::string const & id);
 

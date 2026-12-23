@@ -15,6 +15,7 @@
 #include "cncnet/cncnethttp.h"
 #include "dbgprint.h"
 #include "launcher_core.h"
+#include "modinstall.h"
 #include "savever.h"
 
 #include <atomic>
@@ -176,6 +177,13 @@ void Update_Check_Begin(std::string const & build, std::string const & feed)
 }
 
 
+// The feed is downloaded text, so only a web address is handed to Windows to open.
+static bool Is_Web_Page(std::wstring const & page)
+{
+	return(page.starts_with(L"https://"));
+}
+
+
 UpdateOfferType Update_Offer(void)
 {
 	if (Pending && Pending->Done) {
@@ -220,8 +228,19 @@ UpdateOfferType Update_Offer(void)
 			offer.Note += "Experimental build: it passed our basic checks; the full test run is still going. You can stay on your current build.";
 		}
 		offer.Error = FailureText;
+		if (Is_Web_Page(Update.Page)) {
+			offer.Page = launcher::Wide_To_Utf8(Update.Page);
+		}
 	}
 	return(offer);
+}
+
+
+void Update_Open_Notes(void)
+{
+	if (Update.Offer && Is_Web_Page(Update.Page)) {
+		Open_Link(Update.Page);
+	}
 }
 
 
@@ -285,6 +304,7 @@ void Update_Check_Begin(void) {}
 void Update_Check_Begin(std::string const &, std::string const &) {}
 UpdateOfferType Update_Offer(void) { return(UpdateOfferType()); }
 void Update_Later(void) {}
+void Update_Open_Notes(void) {}
 bool Update_Now(void) { return(false); }
 
 #endif

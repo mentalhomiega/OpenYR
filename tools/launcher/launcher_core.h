@@ -81,6 +81,8 @@ struct ReleaseType
 	bool Draft = false;
 	bool Prerelease = false;
 	std::vector<AssetType> Assets;
+	// The release's page on the web (html_url), empty when the feed gives none.
+	std::wstring Page;
 };
 
 // Reads a GitHub release object (or a local copy of one) into release.
@@ -125,6 +127,9 @@ struct UpdateType
 
 	// What the player downloads if all goes as planned: the patch or the setup. Zero when the feed gives no size.
 	std::uint64_t DownloadBytes = 0;
+
+	// The offered release's page on the web, as the feed gives it.
+	std::wstring Page;
 
 	// True when the offered release is a pre-release, which the player is told is experimental.
 	bool Experimental = false;

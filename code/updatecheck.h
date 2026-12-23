@@ -35,6 +35,9 @@ struct UpdateOfferType
 
 	// Why the last press of Update did nothing; empty when none has failed.
 	std::string Error;
+
+	// The offered release's page, for the What's New link; empty when the feed gives no https address.
+	std::string Page;
 };
 
 
@@ -48,6 +51,9 @@ void Update_Check_Begin(std::string const & build, std::string const & feed);
 
 // Finishes a check that has ended and returns what the title menus show. Call it from the main thread.
 UpdateOfferType Update_Offer(void);
+
+// Opens the offered release's page in the browser. An unattended run only logs the address.
+void Update_Open_Notes(void);
 
 // Hides the offer until the game is started again.
 void Update_Later(void);
