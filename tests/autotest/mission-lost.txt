@@ -2,6 +2,7 @@
 ; Expects the log lines "Lost mission: load", "Lost mission: restart at difficulty 2" and "Lost mission: main menu", no
 ; "not found" line, and no audit or overflow findings. The shots show the window with and without a save, and the
 ; restarted mission.
+; Regress: uncut the window opens after the last frame step.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent126 -Script src-agent126/tests/autotest/mission-lost.txt -Campaign -Map ALL01UMD.MAP -Width 1920 -Height 1080 -Seconds 600 -Settings "[Options]`r`nDebugMode=yes" -Filter "Lost mission|UISCRIPT|Exception"
 0 continuelose
 300 command DebugLoseMission
