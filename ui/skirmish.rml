@@ -42,7 +42,7 @@
 						</select>
 					</div>
 					<div class="cell col-color">
-						<button class="colour-button" data-attr-id="'swatch' + row" data-attrif-disabled="!slot.playing || slot.locked" data-attr-tip="slot.colortip" data-attr-desc="slot.locked ? slot.note : 'The colour of this seat. Opens the colour picker.'" data-event-click="queue('pickopen', row)"><span class="chip" data-style-background-color="slot.swatch"></span><span class="colour-name">{{slot.colorname}}</span></button>
+						<button class="colour-button" data-attr-id="'swatch' + row" data-attrif-disabled="!slot.playing || slot.locked" data-attr-tip="slot.colortip" data-attr-desc="slot.locked ? slot.note : 'The color of this seat. Opens the color picker.'" data-event-click="queue('pickopen', row)"><span class="chip" data-style-background-color="slot.swatch"></span><span class="colour-name">{{slot.colorname}}</span></button>
 					</div>
 					<div class="cell col-start">
 						<select class="pick start" data-attr-id="'start' + row" data-attrif-disabled="!slot.playing || slot.locked || startslocked" data-attr-desc="slot.locked ? slot.note : 'Where this seat starts on the map. Random picks a free start when the game starts.'" data-event-change="queue('slotstart', row, ev.value)">
@@ -64,7 +64,7 @@
 			</div>
 			<div id="presetbar" data-if="presetson">
 				<span class="caption" id="presetcap">Presets<span class="colon">:</span></span>
-				<input type="text" id="presetname" maxlength="32" desc="The name to save the current setup under: the map, the game mode and options, and each seat with its country, colour, start and team." data-value="presetname" data-event-change="queue('presetname', 0, ev.value)"/>
+				<input type="text" id="presetname" maxlength="32" desc="The name to save the current setup under: the map, the game mode and options, and each seat with its country, color, start and team." data-value="presetname" data-event-change="queue('presetname', 0, ev.value)"/>
 				<button id="presetsave" desc="Saves the current setup as a preset with the name you typed. A preset with that name is replaced." data-event-click="queue('presetsave')">Save</button>
 				<select id="presetlist" desc="Your saved presets." data-event-change="queue('presetpick', ev.value)">
 					<option data-for="entry : presetlist" data-attr-value="it_index" data-attrif-selected="it_index == presetpick">{{entry.label}}</option>
@@ -135,7 +135,7 @@
 				<surface id="colorfield"/>
 				<span id="field-marker" data-attr-style="pickstyle"><span id="field-marker-core"></span></span>
 				<div id="picker-side">
-					<input type="range" id="picker-value" min="96" max="255" data-attr-value="351 - pickvalue" data-event-change="queue('pickvalue', 351 - ev.value)" desc="Brightness of the colour. Bright is at the top."/>
+					<input type="range" id="picker-value" min="96" max="255" data-attr-value="351 - pickvalue" data-event-change="queue('pickvalue', 351 - ev.value)" desc="Brightness of the color. Bright is at the top."/>
 					<span class="chip big" id="picker-chip" style="background-color: #000000"></span>
 				</div>
 				<div id="picker-info">

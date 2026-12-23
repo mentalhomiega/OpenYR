@@ -415,7 +415,7 @@ bool Copy_One(RunType & run, fs::path const & from, fs::path const & to, std::ui
 	progress.Stop = &run.Stop;
 
 	if (!CopyFileExW(from.wstring().c_str(), to.wstring().c_str(), Copy_Progress, &progress, nullptr, 0)) {
-		error = run.Stop.load() ? std::string("The copy was cancelled.") : "Could not copy " + from.string() + " (error " + std::to_string(GetLastError()) + ").";
+		error = run.Stop.load() ? std::string("The copy was canceled.") : "Could not copy " + from.string() + " (error " + std::to_string(GetLastError()) + ").";
 		return(false);
 	}
 	if (size > progress.Last) {
@@ -461,7 +461,7 @@ bool Copy_Tree(RunType & run, fs::path const & from, fs::path const & to, std::s
 			return(false);
 		}
 		if (run.Stop.load()) {
-			error = "The copy was cancelled.";
+			error = "The copy was canceled.";
 			return(false);
 		}
 
@@ -1190,7 +1190,7 @@ void CNCNetJobClass::Run_Copy(CNCNetPlanType plan, std::string build)
 		}
 	}
 	if (ok && Stop.load()) {
-		error = "The copy was cancelled.";
+		error = "The copy was canceled.";
 		ok = false;
 	}
 	ok = ok && Install_Engine(run, build, plan.Destination, error);

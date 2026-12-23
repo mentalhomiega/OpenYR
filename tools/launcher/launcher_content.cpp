@@ -646,7 +646,7 @@ bool Judge(DataType const & data, SourceDefType const & def, std::wstring const 
 void Describe_Offer(std::vector<std::wstring> & lines, FoundSourceType const & source)
 {
 	std::wstring line = L"  Source " + source.Name + L" in " + source.Folder + L": ";
-	line += source.Verify == VerifyType::Verified ? L"verified" : source.Verify == VerifyType::Unverified ? L"not verified (no identifying files)" : L"not recognised (files differ from the known copy)";
+	line += source.Verify == VerifyType::Verified ? L"verified" : source.Verify == VerifyType::Unverified ? L"not verified (no identifying files)" : L"not recognized (files differ from the known copy)";
 	lines.push_back(line);
 	for (OfferType const & offer : source.Offers) {
 		lines.push_back(L"    offers " + offer.PackageId + L" (" + std::to_wstring(offer.Files.size()) + L" file(s), " + (offer.Complete ? L"complete" : L"partial") + L")");
@@ -2196,7 +2196,7 @@ static ResultType Logged_Install(ModType const & mod, PlacesType const & places,
 		setup::Log_Line(L"Failed: " + error);
 		error += setup::Log_Pointer();
 	} else {
-		setup::Log_Line(result == ResultType::Done ? L"Installed " + mod.Name : L"Cancelled");
+		setup::Log_Line(result == ResultType::Done ? L"Installed " + mod.Name : L"Canceled");
 	}
 	return result;
 }

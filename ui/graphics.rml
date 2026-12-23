@@ -65,7 +65,7 @@
 			<p id="side-title">Description</p>
 			<p id="description">Select a setting for details.</p>
 			<div id="panel-preview" class="setting-preview" data-class-disabled="!moderninterface"><p class="setting-preview-caption">{{preview.caption}}</p><div data-for="shape : preview.shapes" data-attr-class="shape.classes" data-style-left="shape.left" data-style-top="shape.top" data-style-width="shape.width" data-style-height="shape.height"></div></div>
-			<p class="side-note">Brightness, gamma and colour-blind changes show on the whole screen while this page is open. Cancel puts the old values back. HDR paper white and peak apply on OK.</p>
+			<p class="side-note">Brightness, gamma and color-blind changes show on the whole screen while this page is open. Cancel puts the old values back. HDR paper white and peak apply on OK.</p>
 		</div>
 	</div>
 	<div id="footer">

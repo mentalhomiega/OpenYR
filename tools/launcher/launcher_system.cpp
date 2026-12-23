@@ -526,7 +526,7 @@ AttemptType Download_Once(std::wstring const & source, std::wstring const & path
 	} else {
 		if (!Open_Request(source, DownloadTimeouts, mode, L"*/*", have, request, failure)) {
 			if (cancelled()) {
-				error = L"Cancelled.";
+				error = L"Canceled.";
 				return AttemptType::Stopped;
 			}
 			return AttemptType::Network;
@@ -574,7 +574,7 @@ AttemptType Download_Once(std::wstring const & source, std::wstring const & path
 	ULONGLONG const deadline = GetTickCount64() + (options.TotalMs == 0 ? TotalCapMs : options.TotalMs);
 	for (;;) {
 		if (cancelled()) {
-			error = L"Cancelled.";
+			error = L"Canceled.";
 			result = AttemptType::Stopped;
 			break;
 		}
@@ -628,7 +628,7 @@ AttemptType Download_Once(std::wstring const & source, std::wstring const & path
 	}
 
 	if (result == AttemptType::Network && cancelled()) {
-		error = L"Cancelled.";
+		error = L"Canceled.";
 		result = AttemptType::Stopped;
 	}
 
@@ -749,7 +749,7 @@ bool Download_To_File(std::wstring const & source, std::wstring const & path, Do
 		Network_Log(L"Trying again in " + std::to_wstring(delay / 1000) + L" seconds" + (File_Size(path) != 0 && attempt_options.Resume ? L"." : L", continuing from the part already downloaded where the server allows."));
 		attempt_options.Resume = true;
 		if (!Wait_To_Retry(delay, options.Cancelled, progress, File_Size(path), 0)) {
-			error = L"Cancelled.";
+			error = L"Canceled.";
 			result = AttemptType::Stopped;
 			break;
 		}

@@ -34,7 +34,7 @@ PlayerColorPreset const PRESETS[] = {
 	{"Purple", 6, 0},
 	{"Pink", 7, 0},
 	{"White", -1, 0xF0F0F0},
-	{"Dark grey", -1, 0x404040},
+	{"Dark gray", -1, 0x404040},
 	{"Light pink", -1, 0xFFAAD2},
 	{"Deep purple", -1, 0x5A1478},
 	{"Dark teal", -1, 0x008080},

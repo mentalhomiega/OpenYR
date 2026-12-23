@@ -106,7 +106,7 @@ Accessibility, Performance and Mods.
   work beside the credits.
 - **Replays:** turn on Record under Replays in the main menu to save every skirmish and network match
   you start, then play or delete them there. Campaign missions and loaded games are not recorded.
-- **Colour-blind modes:** Accessibility > Colour-blind mode and Strength.
+- **Color-blind modes:** Accessibility > Color-blind mode and Strength.
 - **Speech priority:** Audio > Speech priority turns the effects down while EVA or a unit speaks.
 - **Original game font:** Graphics > Original game font, on by default, draws text with the font of
   Yuri's Revenge even when a mod has its own. Turn it off for a mod whose font has letters the
@@ -117,7 +117,7 @@ Accessibility, Performance and Mods.
 
 ## What to try
 
-- Skirmish with several computer players, teams, start positions and colours. Does an open drop-down
+- Skirmish with several computer players, teams, start positions and colors. Does an open drop-down
   list draw over the rows below it?
 - Play against a computer Yuri. Does it build up, attack and keep mining?
 - Play campaign missions through. Tell us about any objective, timer, reinforcement or scripted event
@@ -127,7 +127,7 @@ Accessibility, Performance and Mods.
 - Turn a mod on, restart, and check that it is still on and loaded.
 - Loading screens at your normal resolution, and your own custom maps.
 - The intro and campaign briefing movies. We decode them ourselves, so report stutter, lost sound or
-  wrong colours.
+  wrong colors.
 - The sidebar with Graphics > Modern interface on and off.
 - Mental Omega with Graphics > Original game font on and off, restarting in between. The `Game font:`
   line in the log names the archive the font came from.
@@ -154,7 +154,7 @@ test it. Our games show as normal Yuri's Revenge games in the CnCNet lists.
 2. To host, type a password if you want one, press Host Game and choose a map. Tell your friends your
    nickname and the password. Press Start when everyone has accepted.
 3. To join, type the password if there is one, pick the host's game and press Join. A new game can
-   take up to 30 seconds to show in the list. Set your side, colour, team and start position, and
+   take up to 30 seconds to show in the list. Set your side, color, team and start position, and
    press Accept.
 4. Everyone must run the same OpenYR build. Stock Yuri's Revenge players cannot play in these games,
    so only join games from people you know are on OpenYR.

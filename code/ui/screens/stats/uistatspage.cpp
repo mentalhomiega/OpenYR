@@ -94,7 +94,7 @@ UIStatsPageState UI_Stats_Page_Build(UIStatsScopeType const * scope, std::string
 	state.Kinds.push_back(Kind_Row("All matches", all));
 
 	UIStatsCountryType const * const favourite = scope->Favourite();
-	state.Facts.push_back(UIStatsFactRow{"Favourite country", favourite == nullptr ? std::string("None yet")
+	state.Facts.push_back(UIStatsFactRow{"Favorite country", favourite == nullptr ? std::string("None yet")
 		: favourite->Name + " (" + Plural(favourite->Played, "game", "games") + ", " + UI_Stats_Format_Count(favourite->Won) + " won)"});
 	state.Facts.push_back(UIStatsFactRow{"Best score", !scope->HasBest ? std::string("None yet")
 		: UI_Stats_Format_Count(scope->Best.Score) + " on " + scope->Best.Map + ", " + scope->Best.Date});

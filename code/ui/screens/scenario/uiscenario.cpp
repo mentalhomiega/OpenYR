@@ -226,7 +226,7 @@ void UIScenarioPresenterClass::Rebuild(void)
 
 	State.Nothing = "No map matches.";
 	if (State.FavoritesOn && State.Rows.empty() && State.Filter.empty() && State.Players == 0) {
-		State.Nothing = State.View == UI_SCENARIO_VIEW_FAVORITES ? "No favourites yet. Click the star beside a map to add it."
+		State.Nothing = State.View == UI_SCENARIO_VIEW_FAVORITES ? "No favorites yet. Click the star beside a map to add it."
 			: State.View == UI_SCENARIO_VIEW_RECENT ? "No maps played yet." : State.Nothing;
 	}
 

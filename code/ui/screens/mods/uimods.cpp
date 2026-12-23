@@ -167,7 +167,7 @@ void UIModsPresenterClass::Finish_Install(ModInstallResultType const & result)
 	}
 
 	if (result.Result == ModInstallResultType::CANCELLED) {
-		Say("The install was cancelled. Nothing was changed.");
+		Say("The install was canceled. Nothing was changed.");
 	} else if (result.Result == ModInstallResultType::FAILED) {
 		Say(result.Name + " was not installed. " + result.Error, true);
 	} else if (!result.MissingNeeds.empty()) {

@@ -864,7 +864,7 @@ std::wstring Net_Error_Text(std::uint32_t code)
 		case ERROR_WINHTTP_UNRECOGNIZED_SCHEME:
 			return L"the address is not valid";
 		case ERROR_WINHTTP_OPERATION_CANCELLED:
-			return L"the request was cancelled";
+			return L"the request was canceled";
 		case ERROR_WINHTTP_LOGIN_FAILURE:
 		case ERROR_WINHTTP_CLIENT_AUTH_CERT_NEEDED:
 			return L"the network asked for a sign-in";

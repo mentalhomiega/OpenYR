@@ -51,7 +51,7 @@ struct DownloadOptionsType
 	// Continue a partial file at the path with a range request, and keep it when the download fails or is cancelled.
 	bool Resume = false;
 
-	// Polled between blocks; the download stops with the error "Cancelled." when it returns true.
+	// Polled between blocks; the download stops with the error "Canceled." when it returns true.
 	std::function<bool()> Cancelled;
 
 	// The longest the whole download may take. Zero means 15 minutes.
