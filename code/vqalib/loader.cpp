@@ -1632,7 +1632,7 @@ long Load_VQF(VQAHandleP *vqap, unsigned long frame_iffsize, char flags)
 	unsigned long bytes_loaded = 0;
 	VQADrawer     *drawer;
 	VQAConfig     *config;
-	int skip;
+	bool skip;
 
 	/* Dereference commonly used data members for quicker access. */
 	curframe = vqap->Loader.CurFrame;
@@ -1839,7 +1839,7 @@ long Load_VQF(VQAHandleP *vqap, unsigned long frame_iffsize, char flags)
 		}
 
 		/* Skip any unknown chunks. */
-		if (skip == true) {
+		if (skip) {
 			if (vqap->Config.StreamHandler((VQAHandle *)vqap, VQACMD_SEEK, (void *)1, PADSIZE(iffsize))) {
 				return(VQAERR_SEEK);
 			}
