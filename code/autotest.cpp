@@ -421,8 +421,8 @@ struct ObjectSampleType {
 	bool operator == (ObjectSampleType const &) const = default;
 };
 std::map<int, ObjectSampleType> ChangeSamples;
-// Whether the samplechanges step is on.
-bool IsSamplingChanges = false;
+// The frames between the logs of the samplechanges step, 0 when it is off.
+int ChangeSampleInterval = 0;
 
 // The types whose spawns the spawntrack step logs each frame while they return; empty when it is off.
 std::vector<std::string> SpawnTrackTypes;
@@ -1409,10 +1409,11 @@ static void Log_Sample_Changes(void)
 }
 
 
-// samplechanges <0|1>: on every frame, logs each object on the map whose sampled values changed (see Log_Sample_Changes); 0 stops.
+// samplechanges <interval>: on every frame that is a multiple of the interval, logs each object on the map whose sampled values changed
+// (see Log_Sample_Changes); 0 stops.
 static void Samplechanges_Step(StepType const & step)
 {
-	IsSamplingChanges = step.Argument_Int() != 0;
+	ChangeSampleInterval = std::max(0, step.Argument_Int());
 	ChangeSamples.clear();
 }
 
@@ -13434,7 +13435,7 @@ void AutoTest_Frame(void)
 		Log_Samples();
 	}
 
-	if (IsSamplingChanges) {
+	if (ChangeSampleInterval > 0 && Frame % ChangeSampleInterval == 0) {
 		Log_Sample_Changes();
 	}
 
