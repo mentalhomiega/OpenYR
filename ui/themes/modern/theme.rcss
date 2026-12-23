@@ -2248,6 +2248,8 @@ body.dlg-abort #buttons button, body.dlg-message #buttons.three button
 {
 	flex: 1 1 0;
 	min-width: 0;
+	padding-left: var(--gap-1);
+	padding-right: var(--gap-1);
 }
 
 /* The version panel: the lines wrap and scroll in a list as tall as they need. */
