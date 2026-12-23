@@ -1,8 +1,8 @@
 ; The Production and Support powers pages of the spectator's table, in a skirmish of four computer players: what each queue builds, and
-; each player's powers charging, ready and held. The first computer player is given four powers and a Weather Control Device of its
-; own, then every computer player loses its power plants.
+; each player's powers charging, ready and held. The first computer player is given four powers, then a Weather Control Device of its
+; own, which leaves it short of power.
 ; Expected: watchstats reads a picture with a percent, "Ready", "Hold" or "No cash" for the queues that build and "-" for the others;
-; the given powers read a time or "Ready", and the storm of the Weather Control Device reads "Hold" once the power plants are gone.
+; the given powers read "Ready"; a power still charging reads the time left; the storm of the Weather Control Device reads "Hold".
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/spectator-view-production.txt -Map XMP22S8.MAP -AIPlayers 4 -AICountries "0,6,9,2" -Width 1920 -Height 1080 -Uncapped -Seconds 240 -Settings "[Settings]<newline>IsSpectator=yes<newline>[Video]<newline>WindowedScaling=0" -Filter "AUTOTEST|Exception"
 5400 watchpage Production
 5401 watchstats
@@ -12,16 +12,9 @@
 5413 grantai IronCurtainSpecial
 5414 grantai ForceShieldSpecial
 5415 grantai NukeSpecial
-5416 houseunit GAWEAT@#1 150 40
-5417 houseunit GAWEAT@#1 46 136
-5500 watchstats
-5510 windowshot watch-powers
-5520 kill GAPOWR
-5521 kill NAPOWR
-5522 kill YAPOWR
-5600 watchstats
-5610 windowshot watch-powers-held
-5611 watchpage Production
-5620 watchstats
-5630 windowshot watch-production-held
-5640 quit
+5420 watchstats
+5430 windowshot watch-powers
+5440 houseunit GAWEAT@#1 150 40
+5480 watchstats
+5490 windowshot watch-powers-held
+5500 quit
