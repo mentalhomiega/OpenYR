@@ -8565,7 +8565,8 @@ void Delete_All_Objects(void)
 /// destructors read those pointers, so the next Clear_Scenario would fault on the first object
 /// whose type is missing. Each object is leaked instead: every heap, layer and tracker is
 /// emptied here, and Clear_Scenario then finds nothing of the failed load to tear down. The
-/// types stay, and Delete_All_Objects deletes them as it does for any game.
+/// types stay, with the trackers that tell one type that another it names is deleted, and
+/// Clear_Scenario or Delete_All_Objects deletes them as it does for any game.
 /// </summary>
 void Forget_Failed_Load_Objects(void)
 {
@@ -8611,16 +8612,17 @@ void Forget_Failed_Load_Objects(void)
 
 	// The holders and pointees the lists name were among the objects let go.
 	Forget_Object_Holders();
-	AbstractTypePtrTracker.Clear();
-	TagTypePtrTracker.Clear();
-	TriggerTypePtrTracker.Clear();
-	AnimTypePtrTracker.Clear();
-	TileSetPtrTracker.Clear();
+	// The tag, trigger, animation and tile type trackers and the event and action tracker hold only what stays. Without them
+	// a trigger type would be deleted a second time by a tag type that was not told of the first.
+	for (int index = AbstractTypePtrTracker.Count() - 1; index >= 0; index--) {
+		if (AbstractTypePtrTracker[index]->As_AbstractTypeClass() == NULL) {
+			AbstractTypePtrTracker.Delete_Index(index);
+		}
+	}
 	TagPtrTracker.Clear();
 	TriggerPtrTracker.Clear();
 	AnimPtrTracker.Clear();
 	FactoryPtrTracker.Clear();
-	EventActionPtrTracker.Clear();
 	WaypointPathPtrTracker.Clear();
 	TeamPtrTracker.Clear();
 	HousePtrTracker.Clear();

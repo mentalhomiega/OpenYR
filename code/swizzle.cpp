@@ -171,12 +171,8 @@ void SwizzleManagerClass::Here_I_Am(SwizzleIDType id, void * pointer)
 /// <returns>bool; Was every request answered?</returns>
 bool SwizzleManagerClass::Try_Resolve(std::string & problem)
 {
-	if (FailNextResolve) {
-		FailNextResolve = false;
-		problem = "a pointer was forced to have no owner";
-		Discard();
-		return(false);
-	}
+	bool force_orphan = FailNextResolve;
+	FailNextResolve = false;
 
 	if (RequestTable.empty()) {
 		Discard();
@@ -207,9 +203,13 @@ bool SwizzleManagerClass::Try_Resolve(std::string & problem)
 		auto entry = std::lower_bound(PointerTable.begin(), PointerTable.end(), request.ID,
 			[](SwizzlePointerClass const & left, SwizzleIDType id) { return(left.ID < id); });
 
-		if (entry != PointerTable.end() && entry->ID == request.ID) {
+		bool const refused = force_orphan && !request.Optional;
+		if (!refused && entry != PointerTable.end() && entry->ID == request.ID) {
 			*(void **)request.Pointer = entry->Pointer;
 			continue;
+		}
+		if (refused) {
+			force_orphan = false;
 		}
 
 		if (request.Optional) {

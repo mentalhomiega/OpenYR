@@ -11563,8 +11563,8 @@ static void Loadstall_Step(StepType const & step)
 }
 
 
-// orphanload [again]: loads the quick save, then loads it again with its pointers made unresolvable, as a save with an orphan does.
-// With "again" it then loads the save a third time. Logs for each load whether it succeeded and whether the game was left unplayable (only the broken one must be), then exits.
+// orphanload [again|end]: loads the quick save, then loads it again with one pointer that nothing answers, as a save with an orphan has.
+// With "again" it then loads the save a third time; with "end" it deletes what the failed load left, as closing the program does. Logs for each load whether it succeeded and whether the game was left unplayable (only the broken one must be), then exits.
 static void Orphanload_Step(StepType const & step)
 {
 	std::string const file = SaveManager.Quick_Save_File();
@@ -11577,6 +11577,9 @@ static void Orphanload_Step(StepType const & step)
 	if (step.Argument == "again") {
 		loaded = LoadOptionsClass().Load_File(file.c_str());
 		DebugString("AUTOTEST orphanload: reload %s, unplayable %d\n", loaded ? "succeeded" : "failed", Load_Left_Game_Unplayable() ? 1 : 0);
+	} else if (step.Argument == "end") {
+		Delete_All_Objects();
+		DebugString("AUTOTEST orphanload: everything deleted\n");
 	}
 	// The rest of this frame would use what the load tore down, so the run ends here, without the exit handlers that would walk it.
 	_exit(0);

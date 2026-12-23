@@ -1,0 +1,7 @@
+; As load-orphan-campaign.txt, but the program closes after the refused load, which deletes every type (Delete_All_Objects).
+; Expects "broken load failed, unplayable 1" then "everything deleted", and no exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/load-orphan-exit.txt -Campaign -Map SOV01UMD.MAP -Seconds 180 -Filter "AUTOTEST orphanload|Exception|FAILED"
+ui briefing
+200 command QuickSave
+260 orphanload end
+300 quit

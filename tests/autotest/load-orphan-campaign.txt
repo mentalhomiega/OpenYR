@@ -1,0 +1,9 @@
+; A campaign save with one orphan pointer is refused after its tag and trigger types were loaded and linked. The next load clears
+; them, and must delete each trigger type once: the tag type trackers were emptied with the objects, so a tag type deleted a trigger
+; type that was already gone (heap corruption, 0xc0000374).
+; Expects "good load succeeded, unplayable 0", "broken load failed, unplayable 1" then "reload succeeded, unplayable 0", and no exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/load-orphan-campaign.txt -Campaign -Map SOV01UMD.MAP -Seconds 180 -Filter "AUTOTEST orphanload|Exception|FAILED"
+ui briefing
+200 command QuickSave
+260 orphanload again
+300 quit
