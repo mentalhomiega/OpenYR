@@ -1278,6 +1278,8 @@ void UnitClass::Jellyfish_AI(void)
  *=============================================================================================*/
 RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType message, intptr_t & param)
 {
+	BuildingClass const * from_building = NULL;
+
 	switch (message) {
 
 		case RADIO_WANT_RIDE:
@@ -1464,6 +1466,13 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 		*/
 		case RADIO_RUN_AWAY:
 			if (Class->IsToHarvest || Class->IsToVeinHarvest) {
+				// One still on its way to a refinery goes back to harvesting, where any other unit stands guard.
+				from_building = from != NULL ? from->As_BuildingClass() : NULL;
+				if (!IsDumping && Mission == MISSION_ENTER && from_building != NULL && (from_building->Class->IsRefinery || from_building->Class->IsWeeder)) {
+					Assign_Destination(NULL);
+					Assign_Mission(MISSION_HARVEST);
+					return(RADIO_ROGER);
+				}
 				if (IsDumping) {
 					IsDumping = false;
 					Scatter(COORD_NONE, true);

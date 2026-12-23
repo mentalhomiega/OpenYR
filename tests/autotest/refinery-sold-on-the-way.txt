@@ -1,0 +1,15 @@
+; A full War Miner (HARV) drives to a refinery that is sold. Expected: mission Harvest from the sale on. Before the fix it could end on Guard: here it stands
+; still on the Enter mission when the sale begins.
+; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/refinery-sold-on-the-way.txt -Seconds 90 -Filter "AUTOTEST   where HARV|Exception"
+30 command CenterBase
+100 own GAREFN 70 22
+102 own HARV 56 25
+103 load HARV
+104 enter HARV 70 22
+106 where HARV
+107 sell 70 22
+110 where HARV
+120 where HARV
+140 where HARV
+200 where HARV
+210 quit
