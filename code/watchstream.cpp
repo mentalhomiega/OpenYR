@@ -10,11 +10,11 @@
 
 #include "watchstream.h"
 
+#include "bytereader.h"
 #include "littleendian.h"
 
 #include <algorithm>
 #include <cstring>
-#include <iterator>
 #include <string_view>
 #include <utility>
 
@@ -40,17 +40,10 @@ constexpr int SEND_TIME_MS = 5000;
 constexpr int RECEIVE_WAIT_MS = 100;
 
 
-void Put_Text(Bytes & out, std::string const & text)
-{
-	Put_U32_LE(out, static_cast<std::uint32_t>(text.size()));
-	out.insert(out.end(), text.begin(), text.end());
-}
-
-
 void Put_Identity(Bytes & out, IdentityType const & identity)
 {
-	Put_Text(out, identity.Build);
-	Put_Text(out, identity.Mods);
+	Put_Text_LE(out, identity.Build);
+	Put_Text_LE(out, identity.Mods);
 }
 
 
@@ -61,64 +54,21 @@ std::int64_t Limit_If(bool may_come, std::uint32_t limit)
 }
 
 
-std::uint32_t Read_U32(std::uint8_t const * bytes)
+// Text of the other side ends up in messages and the log, so anything but printable ASCII is dropped.
+bool Get_Printable(ByteReaderClass & reader, std::string & text)
 {
-	return(static_cast<std::uint32_t>(bytes[0]) | (static_cast<std::uint32_t>(bytes[1]) << 8)
-		| (static_cast<std::uint32_t>(bytes[2]) << 16) | (static_cast<std::uint32_t>(bytes[3]) << 24));
+	if (!reader.Get_Text(text)) {
+		return(false);
+	}
+	std::erase_if(text, [](char letter) { return(letter < 0x20 || letter >= 0x7F); });
+	return(true);
 }
 
 
-// Reads fields from a payload. A field that would run past the end fails.
-class PayloadClass
+bool Get_Identity(ByteReaderClass & reader, IdentityType & identity)
 {
-	public:
-
-		explicit PayloadClass(Bytes const & bytes) : Left(bytes.data(), bytes.data() + bytes.size()) {}
-
-		bool At_End(void) const { return(Left.first == Left.second); }
-
-		bool Get(std::size_t length, std::uint8_t const * & start)
-		{
-			if (static_cast<std::size_t>(Left.second - Left.first) < length) {
-				return(false);
-			}
-			start = Left.first;
-			Left.first += length;
-			return(true);
-		}
-
-		bool Get_U32(std::uint32_t & value)
-		{
-			std::uint8_t const * start = nullptr;
-			if (!Get(4, start)) {
-				return(false);
-			}
-			value = Read_U32(start);
-			return(true);
-		}
-
-		// Text of the other side ends up in messages and the log, so anything but printable ASCII is dropped.
-		bool Get_Text(std::string & text)
-		{
-			std::uint32_t length = 0;
-			std::uint8_t const * start = nullptr;
-			if (!Get_U32(length) || !Get(length, start)) {
-				return(false);
-			}
-			text.clear();
-			std::copy_if(start, start + length, std::back_inserter(text), [](std::uint8_t byte) { return(byte >= 0x20 && byte < 0x7F); });
-			return(true);
-		}
-
-		bool Get_Identity(IdentityType & identity)
-		{
-			return(Get_Text(identity.Build) && Get_Text(identity.Mods));
-		}
-
-	private:
-
-		std::pair<std::uint8_t const *, std::uint8_t const *> Left;
-};
+	return(Get_Printable(reader, identity.Build) && Get_Printable(reader, identity.Mods));
+}
 
 
 std::string_view Text_Of(Bytes const & bytes, std::size_t from)
@@ -148,12 +98,12 @@ Bytes Encode_Hello(IdentityType const & identity)
 
 bool Decode_Hello(Bytes const & payload, std::uint32_t & revision, IdentityType & identity)
 {
-	PayloadClass reader(payload);
+	ByteReaderClass reader(payload);
 	std::uint8_t const * magic = nullptr;
-	if (!reader.Get(sizeof(MAGIC), magic) || std::memcmp(magic, MAGIC, sizeof(MAGIC)) != 0 || !reader.Get_U32(revision)) {
+	if (!reader.Get_Range(sizeof(MAGIC), magic) || std::memcmp(magic, MAGIC, sizeof(MAGIC)) != 0 || !reader.Get_U32(revision)) {
 		return(false);
 	}
-	return(revision != REVISION || (reader.Get_Identity(identity) && reader.At_End()));
+	return(revision != REVISION || (Get_Identity(reader, identity) && reader.At_End()));
 }
 
 
@@ -170,13 +120,13 @@ Bytes Encode_Answer(AnswerType const & answer)
 
 bool Decode_Answer(Bytes const & payload, AnswerType & answer)
 {
-	PayloadClass reader(payload);
-	std::uint8_t const * verdict = nullptr;
-	if (!reader.Get_U32(answer.Revision) || !reader.Get(1, verdict) || *verdict > static_cast<std::uint8_t>(VerdictType::FULL)) {
+	ByteReaderClass reader(payload);
+	std::uint8_t verdict = 0;
+	if (!reader.Get_U32(answer.Revision) || !reader.Get_U8(verdict) || verdict > static_cast<std::uint8_t>(VerdictType::FULL)) {
 		return(false);
 	}
-	answer.Verdict = static_cast<VerdictType>(*verdict);
-	return(reader.Get_U32(answer.Wait) && reader.Get_Identity(answer.Host) && reader.At_End());
+	answer.Verdict = static_cast<VerdictType>(verdict);
+	return(reader.Get_U32(answer.Wait) && Get_Identity(reader, answer.Host) && reader.At_End());
 }
 
 
@@ -196,7 +146,7 @@ bool SplitterClass::Peek(MessageType & type, std::uint32_t & length) const
 		return(false);
 	}
 	type = static_cast<MessageType>(Buffer[Position]);
-	length = Read_U32(Buffer.data() + Position + 1);
+	length = Read_U32_LE(Buffer.data() + Position + 1);
 	return(true);
 }
 
@@ -230,6 +180,7 @@ bool ServerClass::Open(ServerSettings const & settings, IdentityType const & ide
 	if (!Listener.Open(settings.Address, settings.Port)) {
 		return(false);
 	}
+	ServedPort = Listener.Port();
 
 	Pieces.clear();
 	HistoryBytes = 0;
@@ -321,14 +272,18 @@ void ServerClass::Run(void)
 	while (!Stopping.load()) {
 		std::this_thread::sleep_for(SERVE_INTERVAL);
 		Clock::time_point const now = Clock::now();
-		Admit(now);
+		RoundType const round = Plan_Round(now);
+		if (round.End) {
+			// Nobody new is let in, so that those who are in are the last and the port is free for the next match.
+			Listener.Close();
+		} else {
+			Admit(now);
+		}
 
 		double const passed = std::chrono::duration<double>(now - last).count();
 		last = now;
 		std::size_t const share = Settings.BytesPerSecond / 10;
 		budget = std::min(budget + static_cast<std::size_t>(passed * static_cast<double>(Settings.BytesPerSecond)), std::max<std::size_t>(share, 1));
-
-		RoundType const round = Plan_Round(now);
 
 		int watchers = 0;
 		for (std::size_t index = 0; index < Connections.size(); ) {
@@ -351,22 +306,28 @@ void ServerClass::Run(void)
 	}
 
 	Connections.clear();
+	Listener.Close();
 	WatcherCount = 0;
 	Running = false;
 }
 
 
 /// <summary>
-/// Takes a waiting connection, and closes it again when there are too many that have not said Hello.
+/// Takes a waiting connection, and closes it again when too many have not said Hello, together or from its address.
 /// </summary>
 void ServerClass::Admit(Clock::time_point now)
 {
 	std::unique_ptr<ConnectionType> connection = std::make_unique<ConnectionType>();
-	if (!Listener.Accept(connection->Stream, 0)) {
+	if (!Listener.Accept(connection->Stream, connection->Address, 0)) {
 		return;
 	}
-	auto const guests = std::count_if(Connections.begin(), Connections.end(), [](auto const & other) { return(!other->IsWatcher); });
-	if (guests >= GUEST_LIMIT) {
+	int guests = 0;
+	int from_there = 0;
+	for (std::unique_ptr<ConnectionType> const & other : Connections) {
+		guests += !other->IsWatcher;
+		from_there += !other->IsWatcher && other->Address == connection->Address;
+	}
+	if (guests >= GUEST_LIMIT || from_there >= GUESTS_PER_ADDRESS) {
 		return;
 	}
 	connection->Deadline = now + Settings.HelloTime;

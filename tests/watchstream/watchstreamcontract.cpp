@@ -10,6 +10,9 @@
 // Pins how a match reaches late spectators: what is held back and for how long, who is let in, and
 // that nothing one connection does or leaves undone holds up the host or the others.
 
+#include "cncnet/cncnetnative.h"
+
+#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <string>
@@ -118,6 +121,43 @@ bool Is_Closed(TCPStreamClass & stream, std::chrono::milliseconds limit)
 }
 
 
+// Holds open connections from another address of this machine that say nothing.
+class SilentGuestsClass
+{
+	public:
+
+		SilentGuestsClass(std::uint16_t port, int count)
+		{
+			for (int index = 0; index < count; index++) {
+				NativeSocket const handle = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+				sockaddr_in from{};
+				from.sin_family = AF_INET;
+				from.sin_addr.s_addr = LOOPBACK + 0x01000000;
+				sockaddr_in to{};
+				to.sin_family = AF_INET;
+				to.sin_addr.s_addr = LOOPBACK;
+				to.sin_port = htons(port);
+				Connected += bind(handle, reinterpret_cast<sockaddr *>(&from), sizeof(from)) == 0
+					&& connect(handle, reinterpret_cast<sockaddr *>(&to), sizeof(to)) == 0;
+				Handles.push_back(handle);
+			}
+		}
+
+		~SilentGuestsClass(void)
+		{
+			for (NativeSocket handle : Handles) {
+				Close_Native(handle);
+			}
+		}
+
+		int Connected = 0;
+
+	private:
+
+		std::vector<NativeSocket> Handles;
+};
+
+
 bool Connect(TCPStreamClass & stream, std::uint16_t port)
 {
 	std::string error;
@@ -200,7 +240,37 @@ void Check_Stream(void)
 	server.Append(Piece(4, 40));
 	server.Finish(false);
 	Check(second.Ends(ClientEnd::COMPLETE) && second.Pieces.size() == 5, "the other gets the rest and is told the match is complete");
+	std::uint16_t const port = server.Port();
 	Check(Wait_For([&]() { return(!server.Is_Running()); }), "a server with nothing left to send stops by itself");
+	TCPStreamClass late;
+	Check(port != 0 && server.Port() == port && !Connect(late, port), "and its port is closed then");
+}
+
+
+// People who keep coming do not keep a finished match going.
+void Check_End_Under_Load(void)
+{
+	ServerClass server;
+	server.Open(Quick_Settings(), Sample_Identity());
+	server.Append(Piece('h', 10));
+	std::atomic<bool> done{false};
+	std::thread crowd([&]() {
+		std::vector<std::unique_ptr<TCPStreamClass>> held;
+		while (!done.load()) {
+			held.push_back(std::make_unique<TCPStreamClass>());
+			Connect(*held.back(), server.Port());
+			if (held.size() > 20) {
+				held.erase(held.begin());
+			}
+			std::this_thread::sleep_for(20ms);
+		}
+	});
+	std::this_thread::sleep_for(500ms);
+	server.Finish(true);
+	bool const stopped = Wait_For([&]() { return(!server.Is_Running()); }, 8s);
+	done = true;
+	crowd.join();
+	Check(stopped, "a finished match ends though people keep coming");
 }
 
 
@@ -337,6 +407,19 @@ void Check_Hostile_Spectators(void)
 		Check(Is_Closed(stream, 1s) && Wait_For([&]() { return(server.Watchers() == 0); }), "and is closed when it speaks again");
 	}
 
+	{
+		ServerSettings patient = Quick_Settings();
+		patient.HelloTime = 1min;
+		ServerClass other;
+		other.Open(patient, Sample_Identity());
+		other.Append(Piece('h', 10));
+		SilentGuestsClass const silent(other.Port(), 2 * GUEST_LIMIT);
+		std::this_thread::sleep_for(1s);
+		WatcherType friendly;
+		friendly.Client.Start("127.0.0.1", other.Port(), Sample_Identity());
+		Check(silent.Connected == 2 * GUEST_LIMIT && friendly.Has(1), "one machine's silent connections keep nobody else out");
+	}
+
 	std::vector<std::unique_ptr<TCPStreamClass>> flood;
 	for (int index = 0; index < 40; index++) {
 		flood.push_back(std::make_unique<TCPStreamClass>());
@@ -399,7 +482,8 @@ ClientEnd Hostile_Host(Bytes const & bytes)
 	watcher.Client.SilenceTime = 300ms;
 	watcher.Client.Start("127.0.0.1", listener.Port(), Sample_Identity());
 	TCPStreamClass stream;
-	if (!listener.Accept(stream, 2000)) {
+	std::uint32_t address = 0;
+	if (!listener.Accept(stream, address, 2000) || address != LOOPBACK) {
 		return(ClientEnd::NONE);
 	}
 	Send(stream, bytes);
@@ -439,6 +523,7 @@ int main(void)
 {
 	Check_Messages();
 	Check_Stream();
+	Check_End_Under_Load();
 	Check_Delay();
 	Check_Refusals();
 	Check_Hostile_Spectators();

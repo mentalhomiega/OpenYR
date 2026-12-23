@@ -445,7 +445,7 @@ void TCPListenerClass::Close(void)
 }
 
 
-bool TCPListenerClass::Accept(TCPStreamClass & stream, int wait_ms)
+bool TCPListenerClass::Accept(TCPStreamClass & stream, uint32_t & address, int wait_ms)
 {
 	if (Handle == TCPStreamClass::INVALID) {
 		return(false);
@@ -455,7 +455,9 @@ bool TCPListenerClass::Accept(TCPStreamClass & stream, int wait_ms)
 		return(false);
 	}
 
-	NativeSocket const handle = accept(listener, nullptr, nullptr);
+	sockaddr_in peer{};
+	AddressLength length = sizeof(peer);
+	NativeSocket const handle = accept(listener, reinterpret_cast<sockaddr *>(&peer), &length);
 	if (handle == NO_SOCKET) {
 		return(false);
 	}
@@ -467,5 +469,6 @@ bool TCPListenerClass::Accept(TCPStreamClass & stream, int wait_ms)
 	setsockopt(handle, IPPROTO_TCP, TCP_NODELAY, reinterpret_cast<char const *>(&on), sizeof(on));
 	stream.Close();
 	stream.Handle = static_cast<TCPStreamClass::SocketHandle>(handle);
+	address = peer.sin_addr.s_addr;
 	return(true);
 }

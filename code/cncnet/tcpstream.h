@@ -83,8 +83,9 @@ class TCPListenerClass
 		void Close(void);
 		uint16_t Port(void) const { return(BoundPort); }
 
-		// Waits up to wait_ms for a connection and puts it in stream. False when none came.
-		bool Accept(TCPStreamClass & stream, int wait_ms);
+		// Waits up to wait_ms for a connection and puts it in stream, and its IPv4 address in network order in address. False
+		// when none came.
+		bool Accept(TCPStreamClass & stream, uint32_t & address, int wait_ms);
 
 	private:
 		TCPStreamClass::SocketHandle Handle = TCPStreamClass::INVALID;

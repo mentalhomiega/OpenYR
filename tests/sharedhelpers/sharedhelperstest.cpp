@@ -14,6 +14,7 @@
 #include "framesample.h"
 #include "hexdigit.h"
 #include "hexformat.h"
+#include "bytereader.h"
 #include "littleendian.h"
 #include "mods.h"
 #include "rtti.hh"
@@ -57,6 +58,25 @@ void Test_Little_Endian()
 	std::string text;
 	Put_U16_LE(text, 0x12345u);
 	Check(text.size() == 2 && (unsigned char)text[0] == 0x45 && (unsigned char)text[1] == 0x23, "Put_U16_LE keeps the low 16 bits");
+
+	bytes.clear();
+	Put_U32_LE(bytes, 0x81020304u);
+	Put_Text_LE(bytes, "abc");
+	bytes.push_back(9);
+	ByteReaderClass reader(bytes);
+	std::uint32_t number = 0;
+	std::uint8_t byte = 0;
+	Check(Read_U32_LE(bytes.data()) == 0x81020304u && reader.Get_U32(number) && number == 0x81020304u, "a number is read back");
+	Check(reader.Get_Text(text) && text == "abc" && reader.Get_U8(byte) && byte == 9 && reader.At_End(), "and so are a text and a byte");
+	Check(!reader.Get_U8(byte) && !reader.Get_U32(number) && !reader.Get_Text(text), "nothing is read past the end");
+
+	bytes.clear();
+	Put_U32_LE(bytes, 0xFFFFFFFFu);
+	bytes.push_back('a');
+	Check(!ByteReaderClass(bytes).Get_Text(text) && text == "abc", "a text longer than the bytes is refused");
+	bytes.clear();
+	Put_Text_LE(bytes, "12345");
+	Check(!ByteReaderClass(bytes, 4).Get_Text(text) && ByteReaderClass(bytes, 5).Get_Text(text) && text == "12345", "and so is one over the limit");
 }
 
 

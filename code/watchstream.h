@@ -52,8 +52,9 @@ namespace WatchStream
 
 	constexpr int WATCHER_LIMIT = 4;
 
-	// Connections that have not said Hello yet.
+	// Connections that have not said Hello yet, together and from one address.
 	constexpr int GUEST_LIMIT = 4;
+	constexpr int GUESTS_PER_ADDRESS = 2;
 
 	// The game a machine runs: its build as Build_Identity_Encode writes it, and its mods as ModSync::Encode does.
 	struct IdentityType
@@ -187,7 +188,7 @@ namespace WatchStream
 
 			// False once Close was called or the server has stopped by itself.
 			bool Is_Running(void) const { return(Running.load()); }
-			std::uint16_t Port(void) const { return(Listener.Port()); }
+			std::uint16_t Port(void) const { return(ServedPort); }
 			int Watchers(void) const { return(WatcherCount.load()); }
 
 		private:
@@ -209,6 +210,7 @@ namespace WatchStream
 			struct ConnectionType
 			{
 				TCPStreamClass Stream;
+				std::uint32_t Address = 0;
 				SplitterClass Input;
 				bool IsWatcher = false;
 
@@ -234,6 +236,9 @@ namespace WatchStream
 
 			ServerSettings Settings;
 			IdentityType Identity;
+			std::uint16_t ServedPort = 0;
+
+			// The serving thread alone touches it while it runs.
 			TCPListenerClass Listener;
 			std::thread Thread;
 			std::atomic<bool> Running{false};
