@@ -4010,9 +4010,10 @@ void AircraftClass::Assign_Destination(AbstractClass * dest, bool immediate)
 
 		/*
 		 * A flying aircraft that is told to go somewhere must abort any landing
-		 * approach it might be in the middle of.
+		 * approach it might be in the middle of. In Ares rules a spawned aircraft may
+		 * still head for an owner that flies, as the drones of Mental Omega's Quetzal do.
 		 */
-		if (dest->In_Air()) {
+		if (dest->In_Air() && !(dest == SpawnOwner && Are_Ares_Rules())) {
 			dest = NULL;
 		} else {
 

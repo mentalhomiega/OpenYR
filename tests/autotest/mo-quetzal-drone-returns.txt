@@ -1,0 +1,12 @@
+; The drone of a Quetzal (QUETZ), which flies, returns to it after dropping its bomb, docks and is sent out again. A spawned aircraft was refused
+; an owner in the air as its destination, so the drone landed near its target and stayed there, and the Quetzal never attacked again.
+; Expected: the drone's bomb goes off at frame 257, the drone docks (status 6, limbo 1) at frame 250, and a second launch, bomb and docking follow.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/mo-quetzal-drone-returns.txt -Mods MentalOmega -Uncapped -Seconds 150 -Filter "Spawn:|limbo 1|detonate .* SeekerBombP|Exception"
+30 command CenterBase
+100 own QUETZ 56 36
+101 spawn GAPOWR 60 36
+140 spawntrack SEEKERD
+141 spawntrack QUETZ
+150 forceattack QUETZ 61 37
+700 quit
