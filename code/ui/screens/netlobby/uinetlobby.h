@@ -351,6 +351,11 @@ inline constexpr char UI_NET_LOBBY_KEY[] = "LobbyOption";
 // Shows the declared lobby: its modes with the unplayable ones disabled, the chosen mode, and the options as rows,
 // which read_only locks, as a guest's are. The state shows no declared lobby when the choice names no declared mode.
 void UI_Net_Fill_Lobby(UINetLobbyState & state, LobbyDeclarationsClass const & lobby, LobbyChoiceType const & choice, bool read_only);
+// Greys the countries a co-op or challenge map bars, in a list that holds only countries.
+void UI_Net_Bar_Sides(UINetLobbyState & state, LobbyLayoutType const & layout);
+// Shows what a co-op or challenge map fixes, after the player rows and the options are filled: a locked row for each
+// computer seat, and the AI players and level locked at the map's. `room` names the lobby in an autotest's log.
+void UI_Net_Show_Layout(UINetLobbyState & state, LobbyLayoutType const & layout, char const * room);
 
 UINetLobbyServiceClass & UI_Net_Lobby_Service(void);
 UINetChoice UI_Net_Lobby_Run(void);

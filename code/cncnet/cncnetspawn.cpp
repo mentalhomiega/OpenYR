@@ -367,6 +367,11 @@ std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string
 	for (auto const & key : lobby.Keys) {
 		Put_Setting(ini, key.first, key.second);
 	}
+	if (!lobby.Computers.empty()) {
+		Put_Setting(ini, "AIPlayers", std::to_string(lobby.Computers.size()));
+		// A computer player is named after its level, as in a LAN game.
+		Put_Setting(ini, "DifficultyBasedAINames", "yes");
+	}
 
 	int other = 0;
 	for (CnCNetMatchSeatType const & seat : match.Seats) {
@@ -400,6 +405,23 @@ std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string
 	for (std::size_t index = 0; index < sorted.size(); ++index) {
 		line("Multi" + std::to_string(index + 1), std::to_string(sorted[index]->Start));
 	}
+
+	// The computer players take the seats after the people, as the CnCNet client writes a co-op map's.
+	for (std::size_t index = 0; index < lobby.Computers.size(); ++index) {
+		line("Multi" + std::to_string(sorted.size() + index + 1), std::to_string(lobby.Computers[index].Start));
+	}
+	auto const computer_section = [&](char const * name, auto get) {
+		if (lobby.Computers.empty()) {
+			return;
+		}
+		ini += std::string("\n[") + name + "]\n";
+		for (std::size_t index = 0; index < lobby.Computers.size(); ++index) {
+			line("Multi" + std::to_string(sorted.size() + index + 1), std::to_string(get(lobby.Computers[index])));
+		}
+	};
+	computer_section("HouseCountries", [](LobbyEnemyType const & seat) { return(seat.Side); });
+	computer_section("HouseColors", [](LobbyEnemyType const & seat) { return(seat.Color); });
+	computer_section("HouseHandicaps", [&lobby](LobbyEnemyType const &) { return(lobby.ComputerHandicap); });
 
 	for (std::size_t index = 0; index < sorted.size(); ++index) {
 		if (sorted[index]->Team < 0) {

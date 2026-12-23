@@ -1,0 +1,53 @@
+; The guest half of cncnet-room-coop-host.txt; see that file for how to run both. It joins, shows what the room says of
+; the three-person map and gets ready, then on the two-person map tries a barred country, a team and a computer player's
+; start, which the host refuses, takes a free start and gets ready.
+; Regress: capped its menu steps are never reached in a skirmish start, so the run only ends at its time limit
+; Manual: run with cncnet-room-coop-host.txt.
+ui waitfor backdrop
+ui wait 8000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 24000
+ui choose Hosty's game
+ui wait 1000
+ui press Join
+ui wait 8000
+ui text #players
+ui text #startnote
+ui wait 25000
+ui text #players
+ui text #startnote
+ui press Accept
+ui wait 2000
+ui text #startnote
+ui shot coop-guest-three
+ui wait 29000
+ui text #mapname
+ui text #players
+ui value aiplayers
+ui disabled aiplayers
+ui set side 1
+ui wait 1500
+ui set team 1
+ui wait 1500
+ui set start 2
+ui wait 2000
+ui text #players
+ui set start 1
+ui wait 2000
+ui text #players
+ui press Accept
+ui wait 2000
+ui text #startnote
+ui shot coop-guest-ready
+ui wait 100000
+ui press Leave room
+ui wait 1500
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

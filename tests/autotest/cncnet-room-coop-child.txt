@@ -1,0 +1,11 @@
+; The match a cncnet-room-coop-host.txt test starts on its two-person co-op map: log the houses and who is allied with
+; whom, run a while for the sync check, then quit. Seats 0 and 1 are the people, 2 the map's ally and 3 its enemy, so
+; the seat lines read allies 26, 25, 23 and 20 (a bit for each other seat allied with; bit 5 is Special).
+0 log COOP_MATCH_FRAME_0
+300 houses
+300 allies #0
+300 allies #1
+300 allies #2
+300 allies #3
+600 log COOP_MATCH_FRAME_600
+700 quit
