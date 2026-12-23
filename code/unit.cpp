@@ -1465,6 +1465,10 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 		**	activity with this object. Basically, ... run away! Run away!
 		*/
 		case RADIO_RUN_AWAY:
+			// A repair bay switches off the locomotor of the vehicle on its dock.
+			if (!Locomotion->Is_Powered() && StunDuration == 0 && !IsDeactivated && !IonStormClass::Is_Ion_Storm_Active()) {
+				Locomotion->Power_On();
+			}
 			if (Class->IsToHarvest || Class->IsToVeinHarvest) {
 				// One still on its way to a refinery goes back to harvesting, where any other unit stands guard.
 				from_building = from != NULL ? from->As_BuildingClass() : NULL;

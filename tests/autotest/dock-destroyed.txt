@@ -1,0 +1,30 @@
+; What happens to the units on the docks of a destroyed structure (BuildingClass::Destroy, 0x442230).
+; An airfield with four Harriers (ORCA) is destroyed: expected count 0 (before the fix 1, the one on the first dock).
+; A refinery is destroyed while one War Miner (HARV) unloads and another drives to it: expected mission Harvest for both (before the fix Guard).
+; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/dock-destroyed.txt -Seconds 120 -Filter "AUTOTEST   (where (ORCA|HARV)|padstate|count)|Exception"
+30 command CenterBase
+100 own GAPOWR 56 40
+101 own GAPOWR 56 43
+102 own GAAIRC 60 40
+110 grantunit ORCA 60 45
+111 grantunit ORCA 62 45
+112 grantunit ORCA 64 45
+113 grantunit ORCA 58 45
+115 enter ORCA 60 40
+120 own GAREFN 70 22
+122 own HARV 66 25
+123 load HARV
+124 enter HARV 70 22
+390 own HARV 56 25
+391 load HARV
+392 enter HARV 70 22
+400 padstate GAAIRC
+400 where HARV
+410 kill GAAIRC 1
+411 kill GAREFN 1
+412 where ORCA
+412 where HARV
+430 where HARV
+460 where HARV
+500 where HARV
+510 quit

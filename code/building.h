@@ -858,7 +858,7 @@ class BuildingClass : public TechnoClass
 		void Write_INI(CCINIClass & ini);
 
 	private:
-		void Destroy_Docked_Objects(void);
+		void Destroy_Docked_Objects(std::vector<TechnoClass *> const & docked);
 		void Start_Destroy_Anim(void);
 		void Start_Destroy_Smoke(void);
 		void Drop_Debris(AbstractClass * source = NULL);

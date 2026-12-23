@@ -2860,6 +2860,7 @@ ResultType BuildingClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 		**	Memorize who they used to be in radio contact with.
 		*/
 		TechnoClass *tech = Contact_With_Whom();
+		std::vector<TechnoClass *> const docked = Linked_Objects();
 
 		if (Class->IsLaserFence && !forced) {
 			return(RESULT_NONE);
@@ -2899,9 +2900,9 @@ ResultType BuildingClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 
 				case RESULT_DESTROYED:
 
-					// The vehicle in a bunker survives it (BuildingClass::ReceiveDamage, 0x442230).
+					Destroy_Docked_Objects(docked);
+					// The vehicle in a bunker, which the call above leaves alone, survives it (BuildingClass::ReceiveDamage, 0x442230).
 					Unload_Bunker();
-					Destroy_Docked_Objects();
 
 					if (LightSource != NULL) {
 						LightSource->Disable(false);
@@ -3058,16 +3059,16 @@ ResultType BuildingClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 }
 
 
-void BuildingClass::Destroy_Docked_Objects(void)
+/// <summary>
+/// Handles the objects that were in radio contact with this destroyed structure (BuildingClass::Destroy, 0x442230).
+/// One within a cell of the structure, or any one when it is a helipad, takes a C4 blast of ten times its maximum
+/// strength. Any other is told to leave. A vehicle held in a tank bunker is left alone.
+/// </summary>
+/// <param name="docked">The contacts from before the damage, which breaks off every contact.</param>
+void BuildingClass::Destroy_Docked_Objects(std::vector<TechnoClass *> const & docked)
 {
-	/*
-	 * Every object in radio contact (BuildingClass::Destroy, 0x442230) is handled. One
-	 * within a cell of this building, or any one when it is a helipad, takes a C4 blast of
-	 * ten times its maximum strength. Any other is told to leave. The blast removes its
-	 * target from the links, so the list is copied first.
-	 */
-	for (TechnoClass * contact : Linked_Objects()) {
-		if (!Contains_Link(contact)) {
+	for (TechnoClass * contact : docked) {
+		if (!contact->IsActive || contact->IsInLimbo || contact == BunkerLinkedItem) {
 			continue;
 		}
 		if (Class->IsHelipad || Gamemd_Distance(Center_Coord(), contact->Center_Coord()) < CELL_LEPTON) {

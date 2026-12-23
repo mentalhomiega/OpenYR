@@ -1,0 +1,19 @@
+; A Landing Craft (LCRF) stands on the dock of a naval yard (GAYARD, 82,70 on the XMP08T2 lake) for repair when the yard is destroyed. The dock switches its
+; locomotor off. Expected: it goes to 90,76 when it is told to. Before the fix it never moved again.
+; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/naval-yard-destroyed-hover.txt -Map XMP08T2.MAP -Seconds 120 -Filter "AUTOTEST   (where LCRF|padstate)|Exception"
+30 command CenterBase
+100 own GAYARD 82 70
+102 own LCRF 88 74
+104 reveal
+110 damage LCRF 100
+120 enter LCRF 82 70
+200 where LCRF
+300 where LCRF
+400 where LCRF
+401 padstate GAYARD
+410 kill GAYARD 1
+412 where LCRF
+460 where LCRF
+470 order LCRF 90 76
+700 where LCRF
+710 quit
