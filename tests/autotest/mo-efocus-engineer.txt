@@ -1,0 +1,30 @@
+; Mental Omega Epsilon 10 Focus Shift [EFOCUS], checkpoint 73: a Trooper takes the Latin engineer and has him repair the bridge.
+; The map sends an engineer to repair the bridge at 55,119 so that the Topol-M convoy can cross. His team goes for the bridge repair hut with the
+; least threat, which here is 167,190, far from the bridge, so the convoy waits for as long as nobody helps him. The mission's hint says that
+; Troopers can borrow Russian units: a Trooper takes him where he arrives and orders him into the hut beside the bridge, 47,121.
+; Forced: the player's units are invulnerable, the convoy is under the Iron Curtain, the engineer is shielded until he arrives, and one Trooper is
+; placed at 44,116.
+; By orders: the Trooper takes the engineer, and the engineer enters the hut.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent133 -Script src-agent133/tests/autotest/mo-efocus-engineer.txt -Mods MentalOmega -Map EFOCUS.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "where (SENGINEER|ICBM)|  bridge 55|trigger fired frame [0-9]+: 0100(0252|0259|0269|0279)|AUTOTEST wait|Game end|Exception"
+; Expected: SENGINEER belongs to Latin, then to PsiCorps; 01000269 "Bridge Repaired" springs near frame 14185, the bridge cell shows deck 1, and the
+; Topol-M stands on the bridge at 55,119 at 14520 and beyond it, at 29,105, at 15620.
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+100 ironcurtain ICBM 30000
+1100 ironcurtain ICBM 30000
+1900 ironcurtain ICBM 30000
+1950 waitlocal 3 1 16000
+1970 waittrigger 01000259 3000
+1974 forceshield SENGINEER 880
+2700 own YURI 44 116
+2880 where SENGINEER
+2890 forceattack YURI 46 119 x 8
+2930 where SENGINEER
+3000 capture SENGINEER 47 121
+3051 capture SENGINEER 47 121
+3100 waittrigger 01000269 600
+3110 bridge 55 119
+3400 where ICBM
+4500 where ICBM
+4510 quit
