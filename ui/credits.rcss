@@ -66,3 +66,13 @@ button
 	width: 120dp;
 	margin-left: 180dp;
 }
+
+#buttons.pair
+{
+	justify-content: center;
+}
+
+#buttons.pair button
+{
+	margin: 0 6dp;
+}

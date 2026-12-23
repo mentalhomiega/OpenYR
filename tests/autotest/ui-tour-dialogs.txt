@@ -1,4 +1,4 @@
-; Opens the title menu's dialogs: Replays, Movies & Credits, the credits, the version panel and the Exit Game confirmation, with a shot and the audit lines of each.
+; Opens the title menu's dialogs: Replays, Movies, the credits, the version panel and the Exit Game confirmation, with a shot and the audit lines of each.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent60 -Script src-agent60/tests/autotest/ui-tour-dialogs.txt -Menus -MenuStyle Modern -Settings "[Options]`nMenuTheme=Soviet" -Width 1920 -Height 1080 -Seconds 120 -Filter "AUTOTEST (audit|overflow)|UISCRIPT|no such"
 ui waitfor backdrop
 ui wait 2000
@@ -9,7 +9,7 @@ ui audit replays
 ui overflow replays
 ui press Back
 ui wait 1200
-ui press Movies & Credits
+ui press Movies
 ui wait 1500
 ui shot TOUR-movies-menu
 ui audit movies-menu

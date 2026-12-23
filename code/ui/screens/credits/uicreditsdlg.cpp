@@ -18,7 +18,7 @@
 #include <iterator>
 
 
-void UI_Credits_Dialog(void)
+bool UI_Credits_Dialog(bool original, bool enabled)
 {
 	std::ifstream file(UI_Theme_Base_Directory() + "credits.ini", std::ios::binary);
 	std::string const text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
@@ -29,6 +29,9 @@ void UI_Credits_Dialog(void)
 	}
 
 	UICreditsPresenterClass presenter(std::move(rows));
+	presenter.Original = original;
+	presenter.OriginalEnabled = enabled;
 	std::unique_ptr<UIViewClass> view = UI_Credits_View(presenter);
 	UI_Run_Modal(*view);
+	return(presenter.PlayOriginal);
 }

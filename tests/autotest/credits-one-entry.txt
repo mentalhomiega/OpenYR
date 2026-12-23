@@ -1,0 +1,21 @@
+; One Credits entry: the modern title menu has Credits and a Movies menu with no credits in it; the Credits screen offers the
+; game's own roll with an Original Credits button. Expected: "ui press Movies" opens a menu of movies only, "shown original 1" on
+; Credits, and the click starts the roll (a "Theme::QueueSong" line; the roll takes no script steps, so the run ends at the time limit).
+; Run: scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/credits-one-entry.txt -Menus -MenuStyle Modern -Width 640 -Height 480 -Seconds 45 -Filter "AUTOTEST shown|UISCRIPT|no such|Theme::QueueSong|Exception"
+ui waitfor backdrop
+ui wait 2500
+ui shot credits-title
+ui press Movies
+ui wait 1000
+ui shot credits-movies
+ui press Back
+ui wait 1500
+ui press Credits
+ui waitfor lines
+ui wait 1200
+ui shown original
+ui shot credits-offered
+ui problems
+ui click original
+ui wait 3000
+ui quit

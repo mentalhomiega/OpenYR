@@ -1,6 +1,6 @@
 ---
 title: Movies and credits
-summary: The Movies & Credits menu plays the Renegade sneak peek, any campaign movie from a list, and the credits roll from CREDITSMD.TXT.
+summary: The Movies menu plays the Renegade sneak peek, any campaign movie from a list, and the Credits screen plays the credit roll from CREDITSMD.TXT.
 category: interface-controls
 keys: [StretchMovies, NetID]
 related:
@@ -13,11 +13,11 @@ related:
     scope: client-settings
 ---
 
-Movies & Credits on the main menu opens three choices: Sneak Peeks, Play Movies and View Credits. Back, or Escape, returns to the main menu. The menu is the same in both [menu styles](/keys/menustyle/); the classic style draws the choices in its right-hand column.
+Movies on the main menu opens Sneak Peeks and Play Movies. In the classic [menu style](/keys/menustyle/) the menu is named Movies & Credits, holds Credits as well, and stands in the right-hand column. Back, or Escape, returns to the main menu.
 
 ## Sneak Peeks
 
-Sneak Peeks plays `RENEGADE.BIK`, the movie Yuri's Revenge shows for this choice. When the game files have no `RENEGADE.BIK`, it plays the Tiberian Sun intro movie of the player's side and then `SIZZLE1.VQA`. The main menu music stops for the movie and starts again afterwards. The menu then returns to the main menu, not to Movies & Credits.
+Sneak Peeks plays `RENEGADE.BIK`, the movie Yuri's Revenge shows for this choice. When the game files have no `RENEGADE.BIK`, it plays the Tiberian Sun intro movie of the player's side and then `SIZZLE1.VQA`. The main menu music stops for the movie and starts again afterwards. The menu then returns to the main menu, not to the Movies menu.
 
 ## Play Movies
 
@@ -27,9 +27,9 @@ Select a row and choose Play Movie, or double-click the row. The movie plays ful
 
 A movie counts as seen when the game is about to play it, and playing one opens the earlier movies of its campaign too: after the third Soviet movie, the first three are listed. The movies seen are kept in [`NetID=`](/keys/netid/), which Yuri's Revenge writes in the same form. A game with no movies seen lists only the intro movie.
 
-## View Credits
+## Original Credits
 
-View Credits scrolls the text of `CREDITSMD.TXT` up the screen, with the `CREDITS` music track queued. If the game files have no `CREDITSMD.TXT`, it shows `TSCREDIT.TXT` with the `MADRAP` track, as Tiberian Sun does. Escape ends the roll. The menu then returns to the main menu.
+Original Credits, on the [Credits screen](/systems/ui-files/#the-credits-screen), scrolls the text of `CREDITSMD.TXT` up the screen, with the `CREDITS` music track queued. If the game files have no `CREDITSMD.TXT`, it shows `TSCREDIT.TXT` with the `MADRAP` track, as Tiberian Sun does. Escape ends the roll. The menu then returns to the main menu.
 
 `CREDITSMD.TXT` is read as text. A file that is not valid UTF-8 is read as Latin-1. A `{label}` in a line is replaced by that label's text from the string table; a label the table lacks is shown as its own name. Each line is placed by its indent:
 

@@ -37,7 +37,7 @@ The pictures, and the dialog font that captions and buttons are drawn in, are th
 
 The kit gives every layout size in `dp`, RmlUi's scaled pixel, so a screen grows with the window. The [menu style](#menu-styles) in force sets how large a `dp` is.
 
-A screen opens the way the original dialogs did: it slides out from the middle behind a pair of side bars, with the dialog sound once as it starts. Put `reveal="none"` on a document's `<body>` for a screen that should appear at once instead. The modern style's title menus (Main Menu, Single Player and Movies & Credits) always appear at once.
+A screen opens the way the original dialogs did: it slides out from the middle behind a pair of side bars, with the dialog sound once as it starts. Put `reveal="none"` on a document's `<body>` for a screen that should appear at once instead. The modern style's title menus (Main Menu, Single Player and Movies) always appear at once.
 
 ## Menu styles
 
@@ -71,7 +71,7 @@ The sheet is found like any other file here, so a side's own archive can carry i
 
 ## The Credits screen
 
-The modern main menu has a Credits entry beside Options; the classic menu style lists OpenYR Credits under Movies & Credits. The screen is `credits.rml`, a scrolling list that reads its text from `credits.ini`, so a build can change the names it thanks without a rebuild. The list scrolls with the mouse wheel, the scroll bar, and the arrow, Page Up, Page Down, Home and End keys. A list in any document gets that key behavior, instead of picking rows, when it has the class `scroll`.
+The modern main menu has a Credits entry beside Options; the classic menu style lists Credits under Movies & Credits. Its Original Credits button plays the [game's own credit roll](/systems/movies-and-credits/#original-credits). The screen is `credits.rml`, a scrolling list that reads its text from `credits.ini`, so a build can change the names it thanks without a rebuild. The list scrolls with the mouse wheel, the scroll bar, and the arrow, Page Up, Page Down, Home and End keys. A list in any document gets that key behavior, instead of picking rows, when it has the class `scroll`.
 
 ## Strings
 

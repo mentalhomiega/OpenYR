@@ -1938,6 +1938,13 @@ body.dlg-credits #back
 	margin-left: 0;
 }
 
+body.dlg-credits #original
+{
+	width: 150dp;
+	margin-left: 0;
+	margin-right: var(--gap-2);
+}
+
 body.dlg-savegame #reveal
 {
 	width: 700dp;

@@ -611,7 +611,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `reducemotion <0\|1>` | Turns the Reduce motion option off or on, and writes the setting |
 | `sceneheight <map pixels>` | sets the rules' `ScriptedCameraHeight`, the height of map a scripted scene shows, for the rest of the run |
 | `scriptzoom` | writes the game frame, the zoom drawn and the zoom shown, the map pixels the view shows, its centre, whether a scene that took the input still holds the zoom, and the input lock |
-| `cinematic` | writes the frame, whether a cinematic (an epilogue map played from Movies & Credits) is active, whether the sidebar is up, whether the input is locked and the pointer hidden, and the scenario name; the cinematic's end logs `AUTOTEST cinematic ended frame <n>`. `tests/autotest/epilogue-cinematic.txt` |
+| `cinematic` | writes the frame, whether a cinematic (an epilogue map played from the Movies menu) is active, whether the sidebar is up, whether the input is locked and the pointer hidden, and the scenario name; the cinematic's end logs `AUTOTEST cinematic ended frame <n>`. `tests/autotest/epilogue-cinematic.txt` |
 | `selected` | writes how many objects are selected and their types |
 | `sensors` | writes each vehicle, soldier or aircraft with `SensorsSight` coverage, with its cell, the cell and radius it last laid coverage for, and whether its own cell counts as sensed for its owner, then the number laying coverage and the cells sensed for the player |
 | `shape` | writes the mouse shape the map shows now (`MouseType` number, 21 is can-attack), the first frame of its cursor entry, the frames the loaded cursor sheet holds, and the shape on screen, which an override such as the panel's normal pointer can change |

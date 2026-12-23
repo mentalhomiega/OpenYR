@@ -36,6 +36,11 @@ class UICreditsPresenterClass : public UIPresenterClass
 		virtual void Refresh(void) override;
 
 		std::vector<UICreditsRow> Rows;
+		// Whether the screen offers the game's own credit roll, and whether its button can be pressed.
+		bool Original = false;
+		bool OriginalEnabled = true;
+		// Set when the player leaves the screen for the roll.
+		bool PlayOriginal = false;
 };
 
 
@@ -44,5 +49,6 @@ std::vector<UICreditsRow> UI_Credits_Parse(std::string_view text);
 
 std::unique_ptr<UIViewClass> UI_Credits_View(UICreditsPresenterClass & presenter);
 
-// Shows the Credits screen from ui/credits.ini and returns when the player leaves it.
-void UI_Credits_Dialog(void);
+// Shows the Credits screen from ui/credits.ini. original offers a button for the game's own credit roll, which enabled lets
+// the player press; true when they did.
+bool UI_Credits_Dialog(bool original, bool enabled);
