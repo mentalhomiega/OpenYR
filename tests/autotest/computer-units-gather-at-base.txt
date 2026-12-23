@@ -1,0 +1,7 @@
+; A computer player calls the units it already has to its base when its base unit unpacks (gamemd's 0x50C920). They used to
+; stay at their starting places.
+; Expected: the units of the computer player are on mission Move at frame 60 and stand nearer to its construction yard later.
+; The player's own units stay on Guard.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/computer-units-gather-at-base.txt -Map XMP29U2.MAP -AIPlayers 1 -AICountries 8 -Width 640 -Height 480 -Seconds 90 -Uncapped -Settings "[Settings]`nUnitCount=10" -Filter "AUTOTEST change frame (2|60|300) |AUTOTEST change .*CNST|Exception"
+1 samplechanges 1
+301 quit

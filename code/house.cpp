@@ -7292,7 +7292,7 @@ bool HouseClass::Place_Scenario_Building(BuildingTypeClass const * type, Cell co
 /// <summary>
 /// Starts a computer house's base around its new construction yard in a multiplayer match: the house takes the yard as its
 /// center and spawn cell, forms its computer alliances, and begins building. Runs when the base unit deploys and when a
-/// yard stands at the start (StartInMultiplayer.WithConst).
+/// yard stands at the start (StartInMultiplayer.WithConst). The units it already has gather at the base.
 /// </summary>
 /// <param name="yard">The construction yard just placed.</param>
 void HouseClass::Start_Computer_Base(BuildingClass const & yard)
@@ -7310,6 +7310,36 @@ void HouseClass::Start_Computer_Base(BuildingClass const & yard)
 	IsStarted = true;
 	IsAITriggersOn = true;
 	IsBaseBuilding = true;
+	Gather_At_Base();
+}
+
+
+/// <summary>
+/// Orders the units this house already has to a free place beside its base, as gamemd does when a computer player's
+/// base unit deploys (0x50C920). Structures, aircraft and other base units stay where they are.
+/// </summary>
+void HouseClass::Gather_At_Base(void)
+{
+	Cell const base = Starting_Cell_Or_Default();
+	Cell place = Map.Nearby_Location(base, SPEED_FOOT, -1, MZONE_NORMAL, false, Point2D(4, 4));
+	if (place == CELL_NONE || base == CELL_NONE) {
+		return;
+	}
+	place = place + Cell(1, 1);
+
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass * const techno = Technos[index];
+		if (techno == NULL || techno->House != this || techno->RTTI == RTTI_BUILDING || techno->RTTI == RTTI_AIRCRAFT) {
+			continue;
+		}
+		BuildingTypeClass const * const deployed = techno->TClass->DeploysInto;
+		if (deployed != NULL && deployed->IsConstructionYard) {
+			continue;
+		}
+		techno->Assign_Destination(&Map[place]);
+		techno->Assign_Archive_Target(NULL);
+		techno->Assign_Mission(MISSION_MOVE);
+	}
 }
 
 

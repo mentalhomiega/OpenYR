@@ -1025,6 +1025,7 @@ class HouseClass : public AbstractClass
 		void Begin_Construction(void);
 		void Begin_Construction(Cell const & center);
 		void Start_Computer_Base(BuildingClass const & yard);
+		void Gather_At_Base(void);
 		int Acted_Mask(void) const;
 		int Own_Mask(void) const;
 		char const * Own_Country_Name(void) const;
