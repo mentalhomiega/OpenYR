@@ -1,0 +1,22 @@
+; The guest of lan-loose-map-host.txt. It joins, accepts and plays the loose map to frame 600.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -BinDir <copy of bin\Release> -Script src-agent143/tests/autotest/lan-loose-map-guest.txt -Mods MentalOmega -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 300 -Settings "[Options]`nSyncLog=yes" -Filter "AUTOTEST"
+; Manual: needs the host (see above).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Guesty
+ui wait 25000
+ui choose Hosty's Game
+ui wait 800
+ui press Join
+ui waitfor accept 60
+ui wait 6000
+ui press Accept
+
+0 log loose map start
+10 matchoptions
+600 log loose map frame 600
+610 quit

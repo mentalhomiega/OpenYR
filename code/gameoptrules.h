@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <cstring>
 #include <string>
 
 
@@ -33,6 +34,18 @@ namespace GameoptRules
 			}
 		}
 		return(result);
+	}
+
+	// The field text for a map's digest. A loose map has none, and the readers skip an empty field, so it is sent as "-".
+	inline std::string Digest_Field(char const * digest)
+	{
+		return(digest[0] == '\0' ? "-" : digest);
+	}
+
+	// The digest a field holds.
+	inline char const * Field_Digest(char const * field)
+	{
+		return(std::strcmp(field, "-") == 0 ? "" : field);
 	}
 
 	// The fields of a private options packet's text: the text after its leading mark. A text with

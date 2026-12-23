@@ -1143,6 +1143,7 @@ void Net2EncodeGameopt(char *out, int size)
 {
 	// A comma in the map's name would split its field and shift every field after it, so the name is escaped.
 	std::string const description = GameoptRules::Escape_Description(Session.Options.ScenarioDescription);
+	std::string const digest_field = GameoptRules::Digest_Field(Session.ScenarioDigest);
 
 	int length = snprintf(out, size, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,"
 		"%s,%d,%d,%s,%s:",
@@ -1170,7 +1171,7 @@ void Net2EncodeGameopt(char *out, int size)
 		Session.ScenarioIsOfficial,
 		Session.ScenarioFileLength,
 		Session.ScenarioFileName,
-		Session.ScenarioDigest);
+		digest_field.c_str());
 	if (length < 0 || length >= size) {
 		DebugString("Game options do not fit the packet\n");
 		return;
