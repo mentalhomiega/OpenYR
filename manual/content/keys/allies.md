@@ -41,7 +41,7 @@ When a house is defeated in a skirmish or multiplayer game, or by the [Destroy a
 
 ## What a map alliance does not do
 
-Alliances from the map take effect without the alliance announcement. They also skip two things that happen when an alliance forms during play: the house's units drop targets that are now friendly, and, with [`AllyReveal`](/keys/allyreveal/) on, a house that allies with the local player reveals the terrain around all its objects at once.
+Alliances from the map take effect without the alliance announcement. They also skip two things that happen when an alliance forms during play: the house's units drop targets that are now friendly, and, with [`AllyReveal`](/keys/allyreveal/) on, a house that allies with the local player reveals the terrain around all its structures at once.
 
 With [`Paranoid`](/keys/paranoid/) on, every computer house breaks its alliances with every human house, including those the map or the launch file declared, when either of these happens:
 

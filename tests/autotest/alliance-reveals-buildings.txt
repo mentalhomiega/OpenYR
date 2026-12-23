@@ -1,0 +1,19 @@
+; An alliance shows the player the ground around the new ally's structures only (gamemd 0x4ADCD0). Vehicles and soldiers show
+; theirs when they move, so a mission can hide a prisoner until the player finds him, as Mental Omega's Time Capsule does with Yunru.
+; The computer (Africans, country 5) holds a Tesla Reactor at 60,60 and a Conscript and a Rhino at 88,40 and 90,40, all under shroud.
+; It breaks its alliance with the other computer (Russians, country 8) by action 38, since somebody has to stay an enemy, and makes the player (Americans, country 0) its ally through action 37 (Make Ally).
+; Expected: 'visible 0' on every line before the alliance; after it the reactor has 'visible 1' and the Conscript and the Rhino keep 'visible 0'.
+; The Rhino then moves, and it and the Conscript beside it have 'visible 1'.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/alliance-reveals-buildings.txt -Mods src-agent143/tests/autotest/alliance-reveals-buildings -AIPlayers 2 -Seconds 60 -Filter "NAPOWR|E2|HTNK|trigaction|allies|Exception"
+30 command CenterBase
+300 houseunit NAPOWR@#1 60 60
+300 houseunit E2@#1 88 40
+300 houseunit HTNK@#1 90 40
+305 trigaction 38@#1 8 0
+310 listhouse #1
+320 trigaction 37@#1 0 0
+321 allies #1
+330 listhouse #1
+335 enemymove HTNK 90 44
+420 listhouse #1
+430 quit
