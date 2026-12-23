@@ -323,7 +323,7 @@ void Note_Timing(void)
 bool Refuse(std::string const & fault)
 {
 	DebugString("REPLAY refused: %s\n", fault.c_str());
-	if (AutoTest_Active()) {
+	if (AutoTest_Active() && !Spawner_Is_Menu_Replay()) {
 		std::exit(2);
 	}
 	WWMessageBox().Process(fault.c_str(), TXT_OK);
