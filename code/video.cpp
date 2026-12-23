@@ -95,7 +95,6 @@ static unsigned int _MapDropTime = 0;
 constexpr unsigned int VIDEO_MAP_DROP_HOLD_MS = 100;
 constexpr unsigned int VIDEO_MAP_DROP_KEEP_MS = 2000;
 
-// Part of a view position past its whole pixels, in frame pixels, from Video_Set_Map_Subpixel.
 // The map view's position and shown width as the last draw left them, and when they last changed.
 static int _MapViewX = 0;
 static int _MapViewY = 0;
@@ -104,6 +103,7 @@ static unsigned int _MapViewMovedTime = 0;
 static bool _MapViewMoved = false;
 // How long after the view stopped the map is still drawn the way a moving one is, so that it settles once.
 static unsigned int const MAP_MOVING_MS = 150;
+// Part of a view position past its whole pixels, in map pixels, from Video_Set_Map_Subpixel.
 static double _MapSubpixelX = 0.0;
 static double _MapSubpixelY = 0.0;
 
@@ -555,8 +555,8 @@ void Video_Drop_Map_Layer(void)
 
 
 /// <summary>
-/// Sets how far past whole pixels the map is drawn, in frame pixels, for the presents that follow.
-/// The presenter moves the picture back by that much, so the map glides between whole pixels.
+/// Sets how far past whole pixels the map is drawn, in map pixels, for the presents that follow.
+/// The presenter moves the picture back by that much, to the nearest window pixel (Map_Shift).
 /// Zero draws the map as usual. Callers pass values from 0 up to, not including, 1.
 /// </summary>
 void Video_Set_Map_Subpixel(double x, double y)
@@ -682,7 +682,18 @@ static void Layer_Destination(BackendLayer & layer)
 	layer.DestY = _ScaleInfo.DestY + (int)(_LayerDest.Y * _ScaleInfo.ScaleY);
 	layer.DestWidth = _ScaleInfo.DestX + (int)((_LayerDest.X + _LayerDest.Width) * _ScaleInfo.ScaleX) - layer.DestX;
 	layer.DestHeight = _ScaleInfo.DestY + (int)((_LayerDest.Y + _LayerDest.Height) * _ScaleInfo.ScaleY) - layer.DestY;
-	layer.Moving = _MapViewMoved && timeGetTime() - _MapViewMovedTime < MAP_MOVING_MS;
+	bool const between = _MapSubpixelX != 0.0 || _MapSubpixelY != 0.0;
+	layer.Moving = between || (_MapViewMoved && timeGetTime() - _MapViewMovedTime < MAP_MOVING_MS);
+}
+
+
+// How far to move the map in the window, in window pixels, when it was drawn from the map pixel drawn and the view stands
+// past of a pixel further on. The view's place is rounded to a whole window pixel, so every present samples a map pixel at
+// the same point. A place between window pixels would mix neighbouring pixels in another share at each present, and one
+// pixel wide lines such as fence bars would turn thinner, thicker, lighter and darker as the map moves.
+static double Map_Shift(int drawn, double past, double scale)
+{
+	return(drawn * scale - std::round((drawn + past) * scale));
 }
 
 
@@ -861,11 +872,17 @@ static void Present(void)
 		_VisibleRowsChanges = surface->Change_Count();
 	}
 
-	// The map is drawn at whole pixels, so the picture moves back by the part of the view position past them.
-	// That part is in map pixels, which a zoomed map shows larger than a window pixel.
-	double const shift_scale_x = (layerptr != NULL && _LayerShown.Width > 0) ? double(layerptr->DestWidth) / _LayerShown.Width : _ScaleInfo.ScaleX;
-	double const shift_scale_y = (layerptr != NULL && _LayerShown.Height > 0) ? double(layerptr->DestHeight) / _LayerShown.Height : _ScaleInfo.ScaleY;
-	Backend_Set_Present_Shift((float)(-_MapSubpixelX * shift_scale_x), (float)(-_MapSubpixelY * shift_scale_y));
+	// Without a layer the map is part of the frame, which only the menu battle, between whole map pixels, may move.
+	double shift_x = 0.0;
+	double shift_y = 0.0;
+	if (layerptr != NULL && _LayerShown.Width > 0 && _LayerShown.Height > 0) {
+		shift_x = Map_Shift(_MapViewX, _MapSubpixelX, double(layerptr->DestWidth) / _LayerShown.Width);
+		shift_y = Map_Shift(_MapViewY, _MapSubpixelY, double(layerptr->DestHeight) / _LayerShown.Height);
+	} else if (_MapSubpixelX != 0.0 || _MapSubpixelY != 0.0) {
+		shift_x = Map_Shift(_MapViewX, _MapSubpixelX, _ScaleInfo.ScaleX);
+		shift_y = Map_Shift(_MapViewY, _MapSubpixelY, _ScaleInfo.ScaleY);
+	}
+	Backend_Set_Present_Shift((float)shift_x, (float)shift_y);
 
 	bool presented = false;
 	{

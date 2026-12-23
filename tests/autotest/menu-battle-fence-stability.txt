@@ -1,12 +1,18 @@
-; The menu battle's slowly panning camera must not make one pixel wide art, such as fences, flicker. Every presented frame of three seconds of the
-; battle is saved while the camera pans, so the frames can be compared (scripts/fence_flicker.py measures how much a fence crop changes from frame to frame).
-; Expected: 'framedump fencedump started' and 'stopped after N frames' with N above 60, and a viewstate line with battle 1.
-; Run: scripts/run_autotest.ps1 -Build agent110 -Script src-agent110/tests/autotest/menu-battle-fence-stability.txt -Menus -MenuStyle Modern -Width 2560 -Height 1440 -Seconds 90 -Settings "[MenuBattle]`nInTests=yes`nMap=XMP29U2.MAP" -Filter 'AUTOTEST (framedump|viewstate|viewworld)|Menu battle: (stopped|over)|Exception'
+; The menu battle's slowly panning camera must not make one pixel wide art, such as fences, flicker. The view is put over the iron fence of a football field on
+; a stock map and pans mostly down and a little to the right, 1.5 and 29 map pixels a second, the way the menu's camera does. Twelve frames a second are saved for two seconds.
+; The settings are those of the Smooth graphics preset at 3840x2160: the map is shown at twice its size and the GPU draws it at four times its size, which the presenter then shrinks.
+; Expected: 'battlepan from -800,3000 at 1.50,29.00', a viewstate line with battle 1 and zoom 2.000, and
+; `python -I scripts/fence_flicker.py <Screenshots folder> fencedump 2580 880 2860 1020 --pan 3 58 --max-change 0.5` exits 0 with a change near 0.
+; The change was 3.1 of 255 while the presenter moved the shrunk map by parts of a window pixel. Other cases worth a run by hand: the same without the [Video] lines, and
+; at 2560x1440 (crop 1720 587 1907 680, pan 2 38.67) and 1920x1080 (crop 1290 440 1430 510, pan 1.5 29), where the map is shown at 1.333 times its size and at its own.
+; Run: scripts/run_autotest.ps1 -Build agent133 -Script src-agent133/tests/autotest/menu-battle-fence-stability.txt -Menus -MenuStyle Modern -Width 3840 -Height 2160 -RenderFrameRate 240 -Seconds 120 -Settings "[MenuBattle]`nInTests=yes`nMap=XMP34U4.MAP`n[Video]`nGpuVoxels=yes`nGpuVoxelSmooth=yes`nGpuVoxelSubpixel=yes`nGpuVoxelScale=4" -Filter 'AUTOTEST (battlepan|viewstate|viewworld)|Menu battle: (stopped|over)|Exception'
 ui waitfor backdrop
-ui wait 5000
-ui battleview
-ui framedump all fencedump
 ui wait 3000
+ui battlepan -800 3000 1.5 29
+ui wait 300
+ui battleview
+ui framedump 12 fencedump
+ui wait 2000
 ui framedump 0
 ui wait 500
 ui quit

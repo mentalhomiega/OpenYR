@@ -16,6 +16,15 @@ map pixel, as tests/autotest/ingame-scroll-fence-stability.txt saves them. Jerk 
 from a scroll's own uneven steps, so the measure is the strong share: the percent of the crop's pixels that change by more than
 96 of 255 from one step to the next. Thin lines drawn one or two pixels wide by turns change often; steady ones change less.
 With --max-strong the exit status is 1 when the strong share is above that percent.
+
+With --pan VX VY, the view's speed in window pixels a second (or a step, with --steps), the crop follows one place of the map: it
+is moved by whole pixels to where the place is in each frame, for as long as it stays in the window. Two measures say whether the
+place keeps its look. The change is the mean difference of a pixel from the frame before, of 255 levels. The pulse is how much the
+crop's light and its detail, the mean step from one pixel to the pixel beside it, vary over the frames: the highest less the
+lowest in percent of the mean, in linear light. Fence bars that turn soft and sharp by turns raise both; bars that are thin on
+the left and on the right by turns raise the change alone. Choose a crop without moving things, clear of the menu's shading at the
+left, which adds about a percent to the pulse of a place that passes under it. With --max-change the exit status is 1 when the
+change is above that many levels.
 """
 
 import argparse
@@ -67,6 +76,50 @@ def strong_share(folder: Path, name: str, box: tuple[int, int, int, int] | None,
     return 1 if limit is not None and strong > limit else 0
 
 
+def linear_light(gray: numpy.ndarray) -> numpy.ndarray:
+    value = gray / 255.0
+    return numpy.where(value <= 0.04045, value / 12.92, ((value + 0.055) / 1.055) ** 2.4)
+
+
+def find_place(frame: numpy.ndarray, place: numpy.ndarray, x: int, y: int, reach: int = 6) -> numpy.ndarray | None:
+    """The part of the frame within reach pixels of x, y that looks most like the place; None when it has left the window."""
+    height, width = place.shape
+    if x < reach or y < reach or x + width + reach > frame.shape[1] or y + height + reach > frame.shape[0]:
+        return None
+    parts = [frame[y + down:y + down + height, x + right:x + right + width] for down in range(-reach, reach + 1) for right in range(-reach, reach + 1)]
+    return min(parts, key=lambda part: float(numpy.abs(part - place).mean()))
+
+
+def spread_percent(values: list[float]) -> float:
+    return (max(values) - min(values)) / statistics.fmean(values) * 100.0
+
+
+def followed_place(files: list[Path], times: list[float], box: tuple[int, int, int, int], pan: tuple[float, float], limit: float | None) -> int:
+    place = load_crop(files[0], box)
+    light = []
+    detail = []
+    changes = []
+    last = place
+    for path, time in zip(files, times):
+        seconds = (time - times[0]) / 1000.0
+        with Image.open(path) as image:
+            frame = numpy.asarray(image.convert("L"), dtype=numpy.float32)
+        part = find_place(frame, place, box[0] - round(pan[0] * seconds), box[1] - round(pan[1] * seconds))
+        if part is None:
+            break
+        changes.append(float(numpy.abs(part - last).mean()))
+        last = part
+        shown = linear_light(part)
+        light.append(float(shown.mean()))
+        detail.append(float(numpy.abs(numpy.diff(shown, axis=1)).mean()))
+    if len(light) < 12:
+        print(f"fence_flicker: the place is in only {len(light)} frames", file=sys.stderr)
+        return 2
+    change = statistics.fmean(changes[1:])
+    print(f"fence_flicker: {len(light)} frames, change {change:.2f} of 255, light pulse {spread_percent(light):.2f}%, detail pulse {spread_percent(detail):.2f}%, detail {statistics.fmean(detail):.4f}")
+    return 1 if limit is not None and change > limit else 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("folder")
@@ -75,9 +128,17 @@ def main() -> int:
     parser.add_argument("--max-percent", type=float, default=None)
     parser.add_argument("--steps", action="store_true")
     parser.add_argument("--max-strong", type=float, default=None)
+    parser.add_argument("--pan", nargs=2, type=float, metavar=("VX", "VY"), default=None)
+    parser.add_argument("--max-change", type=float, default=None)
     arguments = parser.parse_args()
     box = tuple(arguments.box) if len(arguments.box) == 4 else None
 
+    if arguments.pan is not None and box is None:
+        parser.error("--pan needs a crop")
+
+    if arguments.steps and arguments.pan is not None:
+        files = sorted(Path(arguments.folder).glob(f"{arguments.name}[0-9][0-9].tga"))
+        return followed_place(files, [1000.0 * index for index in range(len(files))], box, tuple(arguments.pan), arguments.max_change)
     if arguments.steps:
         return strong_share(Path(arguments.folder), arguments.name, box, arguments.max_strong)
 
@@ -86,6 +147,8 @@ def main() -> int:
         print(f"fence_flicker: only {len(files)} frames named {arguments.name}", file=sys.stderr)
         return 2
     times = read_times(Path(arguments.folder), arguments.name, len(files))
+    if arguments.pan is not None:
+        return followed_place(files, times, box, tuple(arguments.pan), arguments.max_change)
     crops = [load_crop(path, box) for path in files]
     rates = [float(numpy.abs(crops[index] - crops[index - 1]).mean()) / max(1.0, times[index] - times[index - 1]) for index in range(1, len(crops))]
     percents = jerk_percents(rates)

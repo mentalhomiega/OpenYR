@@ -109,6 +109,15 @@ unsigned int LastCamera = 0;
 Coord Focus = COORD_NONE;
 unsigned int FocusUntil = 0;
 
+// The pan a test asked for with Shellmap_Pan_Camera, in map pixels and map pixels a second, in place of the camera's own way.
+struct TestPan
+{
+	bool Active = false;
+	double SpeedX = 0.0;
+	double SpeedY = 0.0;
+};
+TestPan Pan;
+
 std::mt19937 Dice{std::random_device{}()};
 
 // Battles are restarted after this long so the menus show a base being built again.
@@ -539,23 +548,9 @@ Coord Pick_Focus(void)
 }
 
 
-void Move_Camera(unsigned int now)
+// Moves the camera towards the place it watches, which it picks anew every 12 to 20 seconds.
+void Follow_Focus(unsigned int now, double seconds)
 {
-	if (TacticalMap == NULL) {
-		return;
-	}
-
-	Point2D const at = TacticalMap->Get_Tactical_Position();
-	if (LastCamera == 0) {
-		CameraX = at.X;
-		CameraY = at.Y;
-		EdgeX = EdgeY = 0;
-		LastCamera = now;
-	}
-
-	double const seconds = std::min(0.25, (now - LastCamera) / 1000.0);
-	LastCamera = now;
-
 	if (Focus == COORD_NONE || (int)(now - FocusUntil) >= 0) {
 		Coord const next = Pick_Focus();
 		if (next != COORD_NONE) {
@@ -583,6 +578,32 @@ void Move_Camera(unsigned int now)
 			CameraX += dx / distance * step;
 			CameraY += dy / distance * step;
 		}
+	}
+}
+
+
+void Move_Camera(unsigned int now)
+{
+	if (TacticalMap == NULL) {
+		return;
+	}
+
+	Point2D const at = TacticalMap->Get_Tactical_Position();
+	if (LastCamera == 0) {
+		CameraX = at.X;
+		CameraY = at.Y;
+		EdgeX = EdgeY = 0;
+		LastCamera = now;
+	}
+
+	double const seconds = std::min(0.25, (now - LastCamera) / 1000.0);
+	LastCamera = now;
+
+	if (Pan.Active) {
+		CameraX += Pan.SpeedX * seconds;
+		CameraY += Pan.SpeedY * seconds;
+	} else {
+		Follow_Focus(now, seconds);
 	}
 
 	// The view is drawn at whole pixels. The camera past them is handed to the presenter by Shellmap_Service.
@@ -879,6 +900,21 @@ void Shellmap_Log_Outcome(bool defeat)
 		}
 	}
 	DebugString("AUTOTEST shellmap outcome running 1 alive %d flagged %d player wins %d loses %d\n", alive, flagged, (int)PlayerWins, (int)PlayerLoses);
+}
+
+
+void Shellmap_Pan_Camera(int x, int y, double speedx, double speedy)
+{
+	if (!Running || TacticalMap == NULL) {
+		DebugString("AUTOTEST battlepan FAILED no menu battle\n");
+		return;
+	}
+	TacticalMap->Set_Tactical_Position(Point2D(x, y));
+	// The next Move_Camera starts from the view's position, which the map's edges may have moved.
+	LastCamera = 0;
+	Pan = TestPan{ true, speedx, speedy };
+	Point2D const at = TacticalMap->Get_Tactical_Position();
+	DebugString("AUTOTEST battlepan from %d,%d at %.2f,%.2f map pixels a second\n", at.X, at.Y, speedx, speedy);
 }
 
 

@@ -57,6 +57,10 @@ std::uint64_t Shellmap_Frame_Count(void);
 // are flagged to win or lose and whether the battle still runs.
 void Shellmap_Log_Outcome(bool defeat);
 
+// For tests: puts the top left corner of the view at a map pixel and pans from there at a steady speed in map pixels a second,
+// until the game closes, so that two runs show the same place. The camera's own way is random.
+void Shellmap_Pan_Camera(int x, int y, double speedx, double speedy);
+
 // Freezes the battle until Shellmap_Resume: Shellmap_Service runs no frames and draws nothing, and
 // the battle keeps its state. The lobby pauses it while a match runs in another process.
 void Shellmap_Pause(void);

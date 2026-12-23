@@ -1409,7 +1409,22 @@ bool Step_Hudrows(Rml::Context *, UIStepType const &, long long)
 }
 
 
-// Starts the update check for an installed build and a local feed, as the title menu does from the install record.
+// "<x> <y> [<speed x> <speed y>]": puts the menu battle's view at a map pixel and pans from there, in map pixels a second.
+bool Step_Battlepan(Rml::Context *, UIStepType const & step, long long)
+{
+	int x = 0;
+	int y = 0;
+	double speedx = 0.0;
+	double speedy = 0.0;
+	if (std::sscanf(step.Argument.c_str(), "%d %d %lf %lf", &x, &y, &speedx, &speedy) < 2) {
+		DebugString("UISCRIPT   battlepan needs a map pixel\n");
+		return(false);
+	}
+	Shellmap_Pan_Camera(x, y, speedx, speedy);
+	return(false);
+}
+
+
 // Logs the view zoom and speed, as the viewstate game step does.
 bool Step_Battleview(Rml::Context *, UIStepType const &, long long)
 {
@@ -1418,6 +1433,7 @@ bool Step_Battleview(Rml::Context *, UIStepType const &, long long)
 }
 
 
+// Starts the update check for an installed build and a local feed, as the title menu does from the install record.
 bool Step_Updatecheck(Rml::Context *, UIStepType const & step, long long)
 {
 	std::string::size_type const space = step.Argument.find(' ');
@@ -1653,6 +1669,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"drag", Step_Drag},
 		{"hudtexts", Step_Hudtexts},
 		{"battleview", Step_Battleview},
+		{"battlepan", Step_Battlepan},
 		{"modsource", Step_Modsource},
 		{"modsmake", Step_Modsmake},
 		{"modlist", Step_Modlist},
@@ -1760,7 +1777,7 @@ bool UIScript_Pending(void)
 /// without pumping messages, for testing the hang watchdog), command (runs the registered command of that
 /// name, as its key does; the in-game script's command step cannot run while a replay is paused), updatecheck (an installed
 /// build such as beta33 and a local feed file, separated by a space: starts the update check the title menus start from the
-/// install record), modsource (a zip or folder path the Mods page's next Install from zip or folder takes without asking), battleoutcome (defeat, or nothing: logs the menu battle's houses flagged to win or lose), battleview (logs the menu battle's view zoom, map view size and speed), preview (opens the dialog of that name with sample data: message, confirm, version, abort, desync, desync-wait, reconnect or reconnect-hide), failload (the next save load fails after it took the running game down), leftovers (logs what of the last game is still there) and quit.
+/// install record), modsource (a zip or folder path the Mods page's next Install from zip or folder takes without asking), battleoutcome (defeat, or nothing: logs the menu battle's houses flagged to win or lose), battleview (logs the menu battle's view zoom, map view size and speed), battlepan (a map pixel and a speed for the menu battle's camera), preview (opens the dialog of that name with sample data: message, confirm, version, abort, desync, desync-wait, reconnect or reconnect-hide), failload (the next save load fails after it took the running game down), leftovers (logs what of the last game is still there) and quit.
 /// </summary>
 void UIScript_Tick(Rml::Context * context)
 {

@@ -533,32 +533,17 @@ static bool Submit_Quad(bgfx::ViewId view, bgfx::TextureHandle texture, float x,
 
 
 /// <summary>
-/// Submits a picture covering the given destination, moved by the present shift. The rectangle
-/// reaches the strip the shift uncovers, and the clamping sampler fills that strip with the
-/// picture's edge pixels, so the picture is not stretched. Without a shift this is Submit_Quad.
+/// Submits a picture covering the given destination, with the picture moved inside it by the present shift. The clamping
+/// sampler fills the strip the shift uncovers with the pixels beside it, so the picture is not stretched. Without a shift
+/// this is Submit_Quad.
 /// </summary>
 static bool Submit_Shifted_Quad(bgfx::ViewId view, bgfx::TextureHandle texture, float x, float y, float width, float height, unsigned int samplerflags, bool flipv = false, bool blend = false, QuadSource const & source = QuadSource())
 {
-	float const sx = _PresentShiftX;
-	float const sy = _PresentShiftY;
-	if (sx == 0.0f && sy == 0.0f) {
-		return(Submit_Quad(view, texture, x, y, width, height, samplerflags, flipv, blend, BGFX_INVALID_HANDLE, 0xFFFFFFFF, source));
-	}
-
-	float const vtop = flipv ? source.V1 : source.V0;
-	float const vbottom = flipv ? source.V0 : source.V1;
-	float const left = x + std::min(0.0f, sx);
-	float const top = y + std::min(0.0f, sy);
-	float const right = x + width + std::max(0.0f, sx);
-	float const bottom = y + height + std::max(0.0f, sy);
-	// Texture coordinates of the destination's own edges after the shift; the strip beyond them falls outside 0 to 1.
-	float const picleft = x + sx;
-	float const pictop = y + sy;
-	float const u0 = source.U0 + (left - picleft) / width * (source.U1 - source.U0);
-	float const u1 = source.U0 + (right - picleft) / width * (source.U1 - source.U0);
-	float const v0 = vtop + (top - pictop) / height * (vbottom - vtop);
-	float const v1 = vtop + (bottom - pictop) / height * (vbottom - vtop);
-	return(Submit_Quad_Mapped(view, texture, left, top, right, bottom, u0, v0, u1, v1, samplerflags, blend, BGFX_INVALID_HANDLE, 0xFFFFFFFFu));
+	// The part shown moves the other way than the picture.
+	float const du = _PresentShiftX / width * (source.U1 - source.U0);
+	float const dv = _PresentShiftY / height * (source.V1 - source.V0) * (flipv ? -1.0f : 1.0f);
+	QuadSource const moved{ source.U0 - du, source.V0 - dv, source.U1 - du, source.V1 - dv };
+	return(Submit_Quad(view, texture, x, y, width, height, samplerflags, flipv, blend, BGFX_INVALID_HANDLE, 0xFFFFFFFF, moved));
 }
 
 
@@ -1762,11 +1747,10 @@ void Backend_Set_VSync(bool vsync)
 
 
 /// <summary>
-/// Draws a layer that is shown larger than its own size and moved by the present shift, so that one pixel wide
-/// lines keep their look while it glides. A whole multiple of the layer's size is moved by whole pixels with point
-/// sampling. Any other size is magnified to the next whole multiple with point sampling and moved by the shift
-/// with linear sampling, as the pixel art filter does for the frame. False means nothing was submitted and the
-/// layer should be drawn the plain way.
+/// Draws a moving layer that is shown larger than its own size at a scale that is not a whole number. It is magnified
+/// to the next whole multiple with point sampling and drawn with linear sampling, as the pixel art filter does for the
+/// frame, so its pixels do not differ in size. False means nothing was submitted and the layer should be drawn the
+/// plain way, as a layer at a whole multiple of its size is.
 /// </summary>
 static bool Submit_Moving_Layer(bgfx::TextureHandle texture, BackendLayer const & layer, int texturewidth, int textureheight, QuadSource const & shown, unsigned int clamp)
 {
@@ -1777,21 +1761,8 @@ static bool Submit_Moving_Layer(bgfx::TextureHandle texture, BackendLayer const 
 	}
 	double const scalex = layer.DestWidth / shownwidth;
 	double const scaley = layer.DestHeight / shownheight;
-	float const dx = (float)layer.DestX;
-	float const dy = (float)layer.DestY;
-	float const dw = (float)layer.DestWidth;
-	float const dh = (float)layer.DestHeight;
-	bool const whole = std::fabs(scalex - std::round(scalex)) < 0.001 && std::fabs(scaley - std::round(scaley)) < 0.001;
-
-	if (whole) {
-		float const savedx = _PresentShiftX;
-		float const savedy = _PresentShiftY;
-		_PresentShiftX = std::round(savedx);
-		_PresentShiftY = std::round(savedy);
-		bool const done = Submit_Shifted_Quad(VIEW_PRESENT, texture, dx, dy, dw, dh, clamp | BGFX_SAMPLER_POINT, false, false, shown);
-		_PresentShiftX = savedx;
-		_PresentShiftY = savedy;
-		return(done);
+	if (std::fabs(scalex - std::round(scalex)) < 0.001 && std::fabs(scaley - std::round(scaley)) < 0.001) {
+		return(false);
 	}
 
 	int const multiple = (int)std::ceil(std::max(scalex, scaley));
@@ -1807,7 +1778,7 @@ static bool Submit_Moving_Layer(bgfx::TextureHandle texture, BackendLayer const 
 		return(false);
 	}
 	bool const flipv = bgfx::getCaps()->originBottomLeft;
-	return(Submit_Shifted_Quad(VIEW_PRESENT, bgfx::getTexture(_PrescaleTarget), dx, dy, dw, dh, clamp, flipv));
+	return(Submit_Shifted_Quad(VIEW_PRESENT, bgfx::getTexture(_PrescaleTarget), (float)layer.DestX, (float)layer.DestY, (float)layer.DestWidth, (float)layer.DestHeight, clamp, flipv));
 }
 
 
@@ -1890,10 +1861,10 @@ static bool Present_With_Layer(void const * pixels, int pitch, int destx, int de
 	bool layer_drawn = false;
 	if (layer_missing) {
 		layer_drawn = true;
-	} else if (!layer_masked && !layer_shrunk && (layer.Moving || _PresentShiftX != 0.0f || _PresentShiftY != 0.0f)) {
+	} else if (!layer_masked && !layer_shrunk && layer.Moving) {
 		layer_drawn = Submit_Moving_Layer(layertexture, layer, layerwidth, layerheight, shown, clamp);
 	}
-	if (!layer_drawn && !Submit_Shifted_Quad(VIEW_PRESENT, layer_masked ? layermask : layertexture, (float)layer.DestX, (float)layer.DestY, (float)layer.DestWidth, (float)layer.DestHeight, clamp | ((layer_shrunk || Present_Shift_Is_Fractional()) ? 0 : BGFX_SAMPLER_POINT), false, false, shown)) {
+	if (!layer_drawn && !Submit_Shifted_Quad(VIEW_PRESENT, layer_masked ? layermask : layertexture, (float)layer.DestX, (float)layer.DestY, (float)layer.DestWidth, (float)layer.DestHeight, clamp | (layer_shrunk ? 0 : BGFX_SAMPLER_POINT), false, false, shown)) {
 		return(false);
 	}
 	if (layer_masked) {
