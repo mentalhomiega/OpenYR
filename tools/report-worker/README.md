@@ -10,6 +10,7 @@ The game does not use it until its address stands in `REPORT_SECOND_URL` in `cod
 | --- | --- |
 | `worker.mjs` | The Worker. One file with no packages. |
 | `test_worker.mjs` | The checks: `node --test tools/report-worker/test_worker.mjs`. It needs Node 22 or later. |
+| `send_large.py` | Sends one made-up report of the largest size to an address. |
 | `serve_local.mjs` | Runs the Worker on 127.0.0.1 with a stand-in webhook, so that a game can send to it. |
 
 ## What it does
@@ -23,9 +24,10 @@ It answers `POST /report` in the format the first receiver takes: the zip as the
 | 400 | The note or the zip is not one the game writes, or the kind is unknown. | Keeps the zip in `Reports` and does not send it again. |
 | 404, 405, 415 | Another page, method or type. | The same. |
 | 413 | The body is over 5 MB. | The same. |
-| 429 | The address has sent ten reports in this hour. | The same. |
+| 429 | The address has sent ten reports in this hour. The text starts with `too many reports`. | The same. |
 | 503 | The webhook refused the message, gave no answer in 20 seconds or is not set. | Sends it again at the next start. |
 
+- A 429 without that text comes from Cloudflare itself. The game then tries again at the next start.
 - It reads only the listing of the zip: 1 to 32 files, plain names, only the file types a report holds, at most
   64 MB unpacked. It unpacks nothing, so a zip with a sound listing and damaged data still reaches the channel.
 - The message names the kind of report, its id, the build, the number of files and the size, and the match of an
@@ -44,22 +46,24 @@ It answers `POST /report` in the format the first receiver takes: the zip as the
 
 ## Setting it up
 
-Menu names are from memory of Cloudflare's and Discord's sites and may have changed.
+Cloudflare's menu names were checked on 23 December 2026. Discord's are from memory.
 
 1. In Discord, make a private channel for staff. In its settings open **Integrations**, then **Webhooks**, make a
    webhook and copy its address. Treat the address as a password.
 2. Make a free account at `cloudflare.com`. It needs an email address. Turn on two-factor sign-in.
-3. Open **Workers & Pages** and create a Worker from the "Hello World" template. Name it `reports`. Cloudflare asks for
-   the account's `workers.dev` subdomain the first time.
-4. Choose **Edit code**, replace everything with the contents of `worker.mjs`, and deploy.
-5. In the Worker's **Settings**, under **Variables and Secrets**, add `DISCORD_WEBHOOK` with the type **Secret** and
-   the webhook address as its value. Never put it in the code or in this repository.
-6. Under **Storage & Databases**, then **KV**, create a namespace named `report-counts`. In the Worker's settings add a
-   KV binding with the variable name `REPORT_COUNTS` and that namespace. It holds one number per sender for an hour,
-   under a hash that changes each hour. Without it the limit of ten an hour works only within one running copy of the
-   Worker, and Cloudflare can run several.
-7. In the Worker's settings, under **Observability**, turn **Workers Logs** off. They can record each request with its
-   headers, which hold the sender's address.
+3. Open **Workers & Pages**, choose **Create application**, then **Get started** beside **Start with Hello World!**.
+   Name it `reports` and choose **Deploy**. Cloudflare asks for the account's `workers.dev` subdomain the first time.
+4. **Turn Workers Logs off.** Cloudflare turns them on for every new Worker. They record each request with its headers,
+   and those can hold the sender's address and the note of the report. We expect the switch in the Worker's
+   **Settings**, under **Observability**, but Cloudflare's pages do not say. Look again after the first test: the Worker's logs must stay empty.
+5. Choose **Edit Code**, replace everything with the contents of `worker.mjs`, and choose **Deploy**.
+6. In the Worker's **Settings**, under **Variables and Secrets**, choose **Add**. Pick the type **Secret**, name it
+   `DISCORD_WEBHOOK`, give the webhook address as its value and choose **Deploy**. Never put the address in the code or
+   in this repository.
+7. On the **KV** page choose **Create instance** and name it `report-counts`. In the Worker's **Bindings** tab choose
+   **Add binding**, then **KV namespace**, with the variable name `REPORT_COUNTS` and that namespace. It holds one
+   number per sender for an hour, under a hash that changes each hour. Without it the limit of ten an hour works only
+   within one running copy of the Worker, and Cloudflare can run several.
 8. Open `https://reports.<subdomain>.workers.dev/report` in a browser. It must say `send a report with POST`.
 9. Send one real report through it before the address goes into a build. Put this in the `[Options]` section of the
    settings file, start a match, choose Report Problem and press Send:
@@ -69,6 +73,8 @@ Menu names are from memory of Cloudflare's and Discord's sites and may have chan
    ```
 
    The window must say **Sent**, and the zip must be in the channel and open without an error. Remove the line again.
+   Then run `python -I tools/report-worker/send_large.py <address>` a few times. It sends a made-up report of nearly
+   4 MB, which tests Cloudflare's processor time and Discord's upload limit. It must print `201`.
 10. Set the address in `code/report/reportupload.h`:
 
     ```cpp
@@ -91,14 +97,23 @@ These come from this repository:
 - Ten reports an hour for each address is the first receiver's limit. The Worker counts by the clock hour, and counts a
   whole IPv6 /64 as one address.
 
-We have not checked these with Cloudflare or Discord. Look them up before relying on the Worker:
+Cloudflare's documentation gives these for the free plan (read on 23 December 2026):
 
-- the free plan's requests per day, and what a sender gets when they are used up. The game keeps a report only when it
-  gets no answer or 5xx;
-- the free plan's processor time per request, against a 4 MB zip that is copied into a form. Step 9 shows it: look for a
-  "CPU time exceeded" error in the Worker's metrics;
-- the largest request body and the memory of a Worker on the free plan;
-- the free plan's KV reads and writes per day. When the writes run out, the Worker falls back to its own count;
-- the largest file a Discord webhook takes in a server without boosts, which must be at least 4 MB, and the number of
-  messages per minute;
+| Limit | Free plan | What follows |
+| --- | --- | --- |
+| Requests | 100,000 a day, from midnight UTC | The sender then gets Cloudflare's Error 1027. The pages we read do not name its HTTP status. |
+| Processor time | 10 ms a request; waiting for Discord does not count | Error 1102 with status 503, so the game tries again. Going over it now and then is allowed. |
+| Memory | 128 MB | A request holds the zip about three times, at most 15 MB. |
+| Request body | 100 MB | Far over our 5 MB. |
+| KV | 100,000 reads and 1,000 writes a day | One of each per report. When the writes run out, the Worker falls back to its own count. |
+
+A 4 MB zip took the Worker 5 to 10 ms a request in Node 24 on our PC, and 11 to 21 ms for the first request. Nearly all
+of it is copying the zip; checking its listing takes under 0.1 ms. Building the form by hand was not faster. We have not
+measured it at Cloudflare. If its metrics show "Exceeded CPU Time Limits" for most large reports, the free plan is not
+enough for them.
+
+We have not confirmed:
+
+- the largest file a Discord webhook takes in a server without boosts, which must be at least 4 MB, and how many
+  messages a minute it takes;
 - what Cloudflare itself records about requests when Workers Logs are off.
