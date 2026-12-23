@@ -163,6 +163,8 @@ class BulletClass : public ObjectClass
 		void Fly_Homing(Coord & coord, bool & forced, ImpactType & impact);
 		void Fly_Ballistic(Coord & coord, bool & forced, bool & collided, ImpactType & impact);
 		void Vanish_If_Off_Map(Coord & coord, bool & forced, ImpactType & impact) const;
+		bool Burst_On_Passed_Techno(Coord & coord, bool & forced, ImpactType & impact) const;
+		void Burst_If_At_Rest(bool & forced, ImpactType & impact) const;
 		bool Is_Over_Target_Cell(Coord const & coord) const;
 		void Resolve_Impact(Coord & coord, bool forced, bool collided, ImpactType impact);
 

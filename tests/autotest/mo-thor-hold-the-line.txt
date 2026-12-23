@@ -1,0 +1,17 @@
+; The wave of a Thor Gunship's deploy weapon (HoldTheLine), an invisible Vertical projectile that stands still at the Thor's own cell,
+; goes off there (BulletClass::Update, 0x467B1A) and gives the allied tank beside it the armor bonus of 1.5. Before the change it never
+; went off, so the deploy ability did nothing at ground level 0.
+; Expected: one explosion of ThorWaveP at the Thor's cell at about frame 186. The Rhino's hits then take 56 points off the Grizzly where
+; they take 85 without the bonus.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/mo-thor-hold-the-line.txt -Mods MentalOmega -Uncapped -Seconds 150 -Filter "explode .* ThorWaveP|change .* type MTNK|Exception"
+30 command CenterBase
+35 reveal
+100 own THOR 56 36
+101 own MTNK 57 36
+102 spawn HTNK 63 36
+148 samplechanges 1
+149 select THOR
+150 command DeployObject
+200 strike HTNK 57 36
+330 quit
