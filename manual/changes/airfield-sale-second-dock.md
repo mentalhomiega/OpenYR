@@ -9,4 +9,4 @@ targets:
 credit: [MentalHomiega]
 ---
 
-A structure with several docks can now be sold while its first dock is empty and an aircraft stands on another one. Before, the sale did not end until the aircraft left.
+A structure that is sold now breaks off contact with the units on all of its docks, as in Yuri's Revenge. Before, it only did so with the first dock, and the sale could wait for an aircraft on another one.

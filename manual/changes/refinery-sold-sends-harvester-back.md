@@ -12,4 +12,4 @@ targets:
 credit: [MentalHomiega]
 ---
 
-A player's harvester or weeder on its way to a refinery that is sold or captured now always goes back to harvesting. Before, it stood on guard when it reached the next cell, or stood still, just after the sale.
+A player's harvester or weeder on its way to a refinery that is sold or captured now always goes back to harvesting. Before, it could take up guard instead when it reached the next cell just after the sale.

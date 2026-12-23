@@ -1,6 +1,6 @@
 ; What happens to the units on the docks of a destroyed structure (BuildingClass::Destroy, 0x442230).
-; An airfield with four Harriers (ORCA) on its docks is destroyed. Expected: no Harrier is left. Before the fix the one on the first dock was.
-; A refinery is destroyed while a War Miner (HARV) unloads. Expected: it goes on to harvest and to the second refinery. Before the fix it stood on guard.
+; An airfield with four Harriers (ORCA) on its docks is destroyed. Expected: each reads strength 0.
+; A refinery is destroyed while a War Miner (HARV) unloads. Expected: it goes on to harvest and drives to the second refinery. Before the fix it stood on guard beside the wreck for good.
 ; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/dock-destroyed.txt -Seconds 120 -Filter "AUTOTEST   (where (ORCA|HARV)|padstate|count)|Harvester:|Exception"
 30 command CenterBase
 100 own GAPOWR 56 40

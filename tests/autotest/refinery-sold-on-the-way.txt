@@ -1,6 +1,6 @@
 ; A full War Miner (HARV) drives to a refinery that is sold, six times, two frames later in its drive each time. A second refinery (NAREFN) stands to the south.
-; Expected: after each sale it is on Harvest or on its way to the second refinery (Enter). Before the fix it stood on Guard after some of the sales, for a sale that
-; came before a cell boundary.
+; Expected: after each sale it is on Harvest and drives to the second refinery. Before the fix a miner that reached the next cell before its next Enter tick took
+; the Guard mission instead; these six sales do not hit that moment.
 ; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/refinery-sold-on-the-way.txt -Seconds 120 -Filter "AUTOTEST   (where HARV|padstate)|Exception"
 30 command CenterBase
 100 own NAREFN 56 60

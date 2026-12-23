@@ -1,14 +1,14 @@
 ; Chronosphere on moving vehicles. A Rhino (HTNK) and a Landing Craft (LCRF) are on a long move when the warp takes them, part way between two cells.
-; gamemd's SuperClass::Launch (0x6CCA65 to 0x6CCAB4) ends the step a vehicle is on before it warps. Expected: both land near
-; 47,60 at frame 130 and are still there at frame 300. Before the fix both went back toward 40,40, on the cell they were entering when the warp began.
+; gamemd's SuperClass::Launch (0x6CCA65 to 0x6CCAB4) ends the step a vehicle is on before it warps. Expected: the Rhino lands
+; on 45,60 and the Landing Craft on 47,59, and both are still there at frame 300. Before the fix both went back toward 40,40, on the cell they were entering when the warp began.
 ; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/chrono-moving-vehicle.txt -Seconds 120 -Filter "AUTOTEST   (where|wherewalk|chrono)|Exception"
 20 own GAPOWR 56 40
 30 own HTNK 40 40
 31 own LCRF 40 39
+32 order HTNK 36 40
 35 reveal
 40 grant ChronoSphereSpecial
 41 grant ChronoWarpSpecial
-42 order HTNK 34 40
 52 order LCRF 34 39
 64 fire ChronoSphereSpecial 39 40
 65 where HTNK
