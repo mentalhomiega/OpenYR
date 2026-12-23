@@ -215,6 +215,10 @@ void UICnCNetLobbyPresenterClass::Execute(UIIntent const & intent)
 				}
 			}
 		}
+	} else if (intent.Name == "retry") {
+		// A new session asks the servers at once, without the wait the old one was serving.
+		Session.Stop();
+		Session.Start();
 	} else if (intent.Name == "host") {
 		if (State.CanHost) {
 			Choice = UICnCNetLobbyChoice::HOST;

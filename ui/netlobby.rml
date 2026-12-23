@@ -25,7 +25,7 @@
 	<span class="caption" id="cap-games">Games<span class="colon">:</span></span>
 	<div id="games" class="list"><div class="rows">
 		<div class="item" data-for="entry : games" data-class-channel="it_index == 0" data-class-selected="it_index == game" data-event-click="queue('game', it_index)" data-event-dblclick="queue('join')"><span class="hash" data-if="it_index == 0">#</span>{{entry.label}}</div>
-		<p id="nogames" data-if="games.size &lt; 2">No games found on your network.</p>
+		<p id="nogames" data-if="games.size &lt; 2">No games found on your network.<span id="lanhint">Allow OpenYR in the firewall. All players need the same version.</span></p>
 	</div></div>
 	<span class="caption" id="cap-players">Players<span class="colon">:</span></span>
 	<div id="players" class="list"><div class="rows">
