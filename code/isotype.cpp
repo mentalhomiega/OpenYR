@@ -37,6 +37,7 @@
 #include "draw.h"
 #include "dsurface.h"
 #include "globals.h"
+#include "gpulayer.h"
 #include "isotile.h"
 #include "light.h"
 #include "lightcon.h"
@@ -2016,6 +2017,11 @@ void IsometricTileTypeClass::Draw_Tile(LightConvertClass * drawer, int subtile, 
 						}
 						IsoDrawData.ImageBase = (unsigned char *)(record + 1);
 						IsoDrawData.DepthBase = IsoDrawData.SrcDepth;
+						if (fill || fog) {
+							GpuLayer_Invalidate("a fill or fog tile");
+						} else {
+							GpuLayer_Tile(surface, *record, false, x, y, cliprect, use_z, use_z && depth_only, (unsigned short)IsoDrawData.BaseDepth, IsoDrawData.PixelTranslate, aremap, brightness);
+						}
 
 						if (use_z) {
 							zrow = IsoDrawData.DepthPtr;
@@ -2463,6 +2469,7 @@ void IsometricTileTypeClass::Draw_Tile(LightConvertClass * drawer, int subtile, 
 							IsoDrawData.AlphaWidth = AlphaBuffer->Get_Buffer_Width() - IsoDrawData.SpanWidth;
 							IsoDrawData.DestPtr = (unsigned short *)surface.Lock(Point2D(ex, ey));
 							if (IsoDrawData.DestPtr != NULL) {
+								GpuLayer_Tile(surface, *record, true, record->ExtraX - record->X + x, record->ExtraY - record->Y + y, cliprect, use_z, false, (unsigned short)IsoDrawData.BaseDepth, IsoDrawData.PixelTranslate, aremap, brightness);
 								IsoDrawData.SrcPixel = (unsigned char *)record + record->ExtraOffset + IsoDrawData.ClipLeft;
 								IsoDrawData.SrcPixel = IsoDrawData.ClipTop * record->ExtraWidth + IsoDrawData.SrcPixel;
 								if (use_z) {

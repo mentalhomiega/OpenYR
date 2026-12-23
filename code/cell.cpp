@@ -100,6 +100,7 @@
 #include "dsurface.h"
 #include "fog.h"
 #include "globals.h"
+#include "gpulayer.h"
 #include "goptions.h"
 #include "houstype.h"
 #include "incdec.h"
@@ -2764,7 +2765,7 @@ void CellClass::Draw_It(Point2D const & xdrawpoint, Rect const & cliprect, bool 
 		/*
 		**	Redraw any smudge.
 		*/
-		if (Smudge != SMUDGE_NONE) {
+		if (Smudge != SMUDGE_NONE && GpuLayer_Software_Draws(GPU_LAYER_SMUDGES)) {
 			SmudgeTypes[Smudge]->Draw_It(drawpoint + Point2D(ISO_TILE_PIXEL_W / 2, TacticalRect.Y) - cliprect.TopLeft, cliprect, SmudgeData, LEVEL_LEPTON_H * Height, CellID);
 		}
 

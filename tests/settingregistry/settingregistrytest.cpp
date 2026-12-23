@@ -270,6 +270,7 @@ struct Old_Gpu
 	bool GpuVoxelBatching = true;
 	bool GpuKeptFrames = true;
 	bool GpuKeptDraws = true;
+	bool GpuTerrain = false;
 	bool RenderItems = true;
 	bool SteadyVoxelPlacement = true;
 	bool ShadowStacking = true;
@@ -327,6 +328,7 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.GpuVoxelBatching = ini.Get_Bool("Video", "GpuVoxelBatching", old.GpuVoxelBatching);
 	old.GpuKeptFrames = ini.Get_Bool("Video", "GpuKeptFrames", old.GpuKeptFrames);
 	old.GpuKeptDraws = ini.Get_Bool("Video", "GpuKeptDraws", old.GpuKeptDraws);
+	old.GpuTerrain = ini.Get_Bool("Video", "GpuTerrain", old.GpuTerrain);
 	old.RenderItems = ini.Get_Bool("Video", "RenderItems", old.RenderItems);
 	old.SteadyVoxelPlacement = ini.Get_Bool("Video", "SteadyVoxelPlacement", old.SteadyVoxelPlacement);
 	old.ShadowStacking = ini.Get_Bool("Video", "ShadowStacking", old.ShadowStacking);
@@ -387,6 +389,7 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Bool("Video", "GpuVoxelBatching", old.GpuVoxelBatching);
 	ini.Put_Bool("Video", "GpuKeptFrames", old.GpuKeptFrames);
 	ini.Put_Bool("Video", "GpuKeptDraws", old.GpuKeptDraws);
+	ini.Put_Bool("Video", "GpuTerrain", old.GpuTerrain);
 	ini.Put_Bool("Video", "RenderItems", old.RenderItems);
 	ini.Put_Bool("Video", "SteadyVoxelPlacement", old.SteadyVoxelPlacement);
 	ini.Put_Bool("Video", "ShadowStacking", old.ShadowStacking);
@@ -481,7 +484,7 @@ void Test_Real_Table(void)
 	}
 
 	std::vector<std::string> const old_order = {
-		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "GpuVoxelBatching", "GpuKeptFrames", "GpuKeptDraws", "RenderItems", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
+		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "GpuVoxelBatching", "GpuKeptFrames", "GpuKeptDraws", "GpuTerrain", "RenderItems", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
 		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "LiveMenuBackground", "OriginalGameFont", "GlyphFallback", "KeepMoviesPlaying", "ShowDefenceRange", "CombatSelectionFirst", "FlatPlacementGrid", "SupportPowersTab", "CameoLabelPlates", "SidebarSorting", "MenuBattle", "HudFramework",
 		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts", "PanelArt", "HudScale", "SpectatorPage",
 		"SoundMix", "DuckEffects", "LobbyAlerts",

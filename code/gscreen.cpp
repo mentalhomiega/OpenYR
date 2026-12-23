@@ -49,6 +49,7 @@
 #include "gscreen.h"
 
 #include "gpudraw.h"
+#include "gpulayer.h"
 #include "gpumap.h"
 #include "gpumapvoxel.h"
 #include "gpuvoxel.h"
@@ -822,6 +823,7 @@ void GScreenClass::Render(void)
 	_MapPictureKept = false;
 	ShadowOnce_Set_Enabled(!Options.ShadowStacking);
 	GpuDraw_Plan(gpu_render);
+	GpuLayer_Set_Enabled(Options.GpuTerrain && GpuMap_Supported());
 	// Pictures cached under the old placement are dropped before this frame draws any.
 	if (VoxelDrawSystem::SteadyCenter != Options.SteadyVoxelPlacement) {
 		VoxelDrawSystem::SteadyCenter = Options.SteadyVoxelPlacement;

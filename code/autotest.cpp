@@ -96,6 +96,7 @@
 #include "inline.h"
 #include "playerdisplay.h"
 #include "gpudraw.h"
+#include "gpulayer.h"
 #include "gpumap.h"
 #include "hangwatch.h"
 #include "house.h"
@@ -10657,6 +10658,14 @@ static void Gpumemory_Step(StepType const & step)
 }
 
 
+// layercheck: compares the GPU's tile layer and its depths (GpuTerrain) with the software's when the next map pass
+// goes to the GPU, and logs a GPU_LAYER line with the pixels that differ.
+static void Layercheck_Step(StepType const &)
+{
+	GpuLayer_Request_Check();
+}
+
+
 // devicelost [refusals]: the next present reports a lost graphics device, as a failed Direct3D 11 present would, and
 // the next refusals restarts of the renderer fail.
 static void Devicelost_Step(StepType const & step)
@@ -12598,6 +12607,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"lansession", Lansession_Step},
 		{"zoomlevel", Zoomlevel_Step},
 		{"gpumemory", Gpumemory_Step},
+		{"layercheck", Layercheck_Step},
 		{"devicelost", Devicelost_Step},
 		{"devicestate", Devicestate_Step},
 		{"minimised", Minimised_Step},

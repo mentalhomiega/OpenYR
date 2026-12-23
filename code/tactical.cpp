@@ -17,6 +17,7 @@
 
 #include "playerdisplay.h"
 #include "gpudraw.h"
+#include "gpulayer.h"
 #include "shadowonce.h"
 #include "tactical.h"
 #include "layerfade.h"
@@ -607,6 +608,7 @@ void Tactical::Wipe_Depth(bool fullredraw, int xoff, int yoff, Rect const & clip
 				DirtyAreas.Delete_Index(i);
 			} else {
 				DepthBuffer->Update(redraw);
+				GpuLayer_Depth_Rect(redraw);
 			}
 		}
 	}
@@ -1257,7 +1259,10 @@ void Tactical::Render(Surface & surface, bool fullredraw, int drawpass)
 			bool scrolled = false;
 			if (drawpass == DRAW_PASS_PAN || drawpass == DRAW_PASS_FULL) {
 				scrolled = Scroll_Tile_Layer(xoffset, yoffset, destrect, sourcerect);
-				if (!scrolled) {
+				if (scrolled) {
+					GpuLayer_Scroll(*TileSurface, xoffset, yoffset);
+				} else {
+					GpuLayer_Invalidate("the layer was copied on a scroll");
 					CompositeSurface->Blit_From(destrect, *TileSurface, sourcerect);
 				}
 			}
@@ -1378,6 +1383,7 @@ void Tactical::Render(Surface & surface, bool fullredraw, int drawpass)
 
 			Emissive_After_Fill(*LogicalSurface, xpanrect);
 			Emissive_After_Fill(*LogicalSurface, ypanrect);
+			GpuLayer_Begin_Pass(*TileSurface, TacticalRect, fullredraw);
 			Wipe_Depth(fullredraw, xoffset, yoffset, bounds);
 			Note_Layer_Writes(xpanrect, ypanrect, fullredraw);
 			{
@@ -1385,11 +1391,22 @@ void Tactical::Render(Surface & surface, bool fullredraw, int drawpass)
 				Render_Shroud(xpanrect, ypanrect, bounds, fullredraw);
 			}
 			Render_Tiles(xpanrect, ypanrect, fullredraw);
-			Render_Fogged_Objects(xpanrect, ypanrect, fullredraw);
-			Render_Overlays(xpanrect, ypanrect, fullredraw);
-			Render_Terrain(xpanrect, ypanrect, fullredraw);
-			Render_Tile_Shadows(xpanrect, ypanrect, fullredraw);
-			Render_Buildings(xpanrect, ypanrect, fullredraw);
+			if (GpuLayer_Software_Draws(GPU_LAYER_FOGGED)) {
+				Render_Fogged_Objects(xpanrect, ypanrect, fullredraw);
+			}
+			if (GpuLayer_Software_Draws(GPU_LAYER_OVERLAYS)) {
+				Render_Overlays(xpanrect, ypanrect, fullredraw);
+			}
+			if (GpuLayer_Software_Draws(GPU_LAYER_TERRAIN)) {
+				Render_Terrain(xpanrect, ypanrect, fullredraw);
+			}
+			if (GpuLayer_Software_Draws(GPU_LAYER_SHADOWS)) {
+				Render_Tile_Shadows(xpanrect, ypanrect, fullredraw);
+			}
+			if (GpuLayer_Software_Draws(GPU_LAYER_BUILDINGS)) {
+				Render_Buildings(xpanrect, ypanrect, fullredraw);
+			}
+			GpuLayer_End_Pass();
 
 			for (int index = DirtyAreas.Count() - 1; index >= 0; index--) {
 				DirtyAreas.Delete_Index(index);

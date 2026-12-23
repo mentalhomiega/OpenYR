@@ -15,6 +15,7 @@
 #include "dbgprint.h"
 #include "gpudraw.h"
 #include "gpuorder.h"
+#include "gpumaplayer.h"
 #include "gpumapvoxel.h"
 #include "gpuvoxel.h"
 #include "keptcopy.h"
@@ -106,16 +107,6 @@ enum SamplerSlot
 };
 
 static char const * const _SamplerNames[SLOT_COUNT] = { "s_index", "s_lut", "s_alut", "s_zbuf", "s_abuf", "s_zshape", "s_base" };
-
-struct MapVertex
-{
-	float X;
-	float Y;
-	float T0[4];
-	float T1[4];
-	float T2[4];
-	float T3[4];
-};
 
 static bool _Ready = false;
 static bool _Failed = false;
@@ -1501,6 +1492,13 @@ static void Build_Translator_Stacks(GpuDrawList const & list, TranslatorStacks &
 			}
 		}
 		if (current) {
+			// The tile layer's draws go through the same stacks.
+			GpuMapLayer_For_Each_Table([&](unsigned short const * translator, AlphaLightingRemapClass const * remap) {
+				TranslatorStacks::Remap placed = { 0, 1, 0 };
+				current = current && Stack_Remap(stacks, remap, placed) && Stack_Translator(stacks, translator, placed.Bands);
+			});
+		}
+		if (current) {
 			break;
 		}
 		stacks.Clear();
@@ -2131,6 +2129,16 @@ static bool Submit_Pass(GpuMapPass const & pass, int scale)
 	Set_Ring(ring + 4, 0, 0, area.Width, area.Height);
 	Set_Ring(ring + 8, 0, 0, area.Width, area.Height);
 	bool valid = Upload_Pass_Stores(pass, _Translators, ring);
+	if (valid) {
+		GpuMapLayerTables tables;
+		tables.Layout = &_Layout;
+		tables.Rows = [](unsigned short const * translator, AlphaLightingRemapClass const * remap, int level, float & lutfirst, float & alutrow) {
+			lutfirst = (float)_Translators.Translators.at(translator).First;
+			alutrow = (float)(_Translators.Remaps.at(remap).Base + std::min((261 * std::max(level, 0)) >> 11, 254));
+		};
+		tables.Bind = [&ring]() { Bind_Stores(ring); };
+		GpuMapLayer_Submit(tables);
+	}
 
 	int const shadows = _UnionShadows ? Count_Shadow_Blits(list) : 0;
 	int const waves = Count_Waves(list);
@@ -2575,6 +2583,7 @@ std::uint16_t GpuMap_Mask_Texture(void)
 
 void GpuMap_After_Frame(std::uint32_t frame)
 {
+	GpuMapLayer_After_Frame(frame);
 	_Referenced = false;
 	if (_ReadyFrames < 2) {
 		_ReadyFrames++;
@@ -2677,6 +2686,7 @@ void GpuMap_Shutdown(void)
 	GpuMap_Release_References();
 	Destroy_Target();
 	Destroy_Stores();
+	GpuMapLayer_Shutdown();
 	GpuVoxel_Shutdown();
 	// The samplers exist only once the main program has built.
 	if (bgfx::isValid(_Program)) {

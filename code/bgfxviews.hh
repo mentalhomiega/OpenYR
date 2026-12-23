@@ -13,6 +13,10 @@
 enum BgfxViewType : unsigned short
 {
 	// The GPU map passes run first so that the present in the same frame draws their result.
+	// The tile layer's recorded draws go into its targets before the passes read them.
+	VIEW_MAPLAYER,
+	// Copies the tile layer's targets into one picture for the layercheck step.
+	VIEW_MAPLAYERREAD,
 	VIEW_MAPSHADOW,
 	VIEW_MAPDRAW,
 	// Each sonic wave in a map pass continues the drawing in the next of these views.

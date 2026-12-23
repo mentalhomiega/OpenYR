@@ -28,6 +28,7 @@
 #include "emissive.h"
 #include "fnv.h"
 #include "globals.h"
+#include "gpulayer.h"
 #include "gpumap.h"
 #include "gpumapvoxel.h"
 #include "keptcopy.h"
@@ -1871,7 +1872,8 @@ static bool Finish_Render(Surface & target)
 			pass.BaseRing = Tile_Layer_Ring(*tiles, _Area);
 		}
 		pass.DepthRing = Ring_Of(DepthBuffer, upload[1]);
-		pass.AlphaRing = alpharead ? Ring_Of(AlphaBuffer, upload[2]) : GpuRing{};
+		// The tile layer's draws read the alpha buffer for their lighting.
+		pass.AlphaRing = alpharead || GpuLayer_Enabled() ? Ring_Of(AlphaBuffer, upload[2]) : GpuRing{};
 		pass.List = &_List;
 		pass.Persistent = true;
 		pass.BaseChanged = &changed;

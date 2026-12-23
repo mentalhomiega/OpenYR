@@ -128,6 +128,7 @@ enum PerfCounter : unsigned char {
 	PERF_COUNT_GPU_KEPT_DRAWS,  // object draws a pass took from the pass before in place of drawing the object (GpuKeptDraws)
 	PERF_COUNT_GPU_MOVED_DRAWS, // object draws made again although only the place of the kept draw had changed
 	PERF_COUNT_GPU_KEPT_ORDERS, // passes that took the draw order of the pass before because their blits lay the same
+	PERF_COUNT_GPU_LAYER_QUADS, // quads the GPU drew into its copy of the tile layer (GpuTerrain)
 	PERF_COUNTER_COUNT
 };
 
