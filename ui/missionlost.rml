@@ -1,0 +1,25 @@
+<!--
+	*************************************************************************
+	                              O P E N  T S
+	*************************************************************************
+	SPDX-License-Identifier: GPL-3.0-or-later
+	Copyright 2026 OpenTS contributors
+
+	See LICENSE.md for applicable additional terms and warranty disclaimers.
+-->
+<rml>
+<head>
+	<title>Mission failed</title>
+	<link type="text/template" href="dialog.rml"/>
+	<link type="text/rcss" href="missionlost.rcss"/>
+</head>
+<body class="dlg dlg-missionlost" template="dialog" data-model="missionlost" data-class-saved="saved">
+	<p id="title">Mission Failed</p>
+	<p id="mission" class="sans">{{mission}}</p>
+	<button id="load" class="big primary" data-if="saved" data-event-click="queue('load')">Load Last Save</button>
+	<p id="saved-at" class="sans" data-if="saved">{{stamp}}</p>
+	<button id="restart" class="big" data-class-primary="!saved" data-event-click="queue('restart')">Restart</button>
+	<button id="difficulty" class="big" tip="Click to change. Used by Restart." data-event-click="queue('difficulty')">{{difficulty}}</button>
+	<button id="menu" class="big" data-event-click="queue('menu')">Main Menu</button>
+</body>
+</rml>

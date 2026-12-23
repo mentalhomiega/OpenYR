@@ -1998,6 +1998,52 @@ body.dlg-savegame #accept
 	margin-left: 0;
 }
 
+/* The lost mission: the mission's name under the title, then one big button to a line, as the in-game options. */
+body.dlg-missionlost #reveal
+{
+	width: 360dp;
+	height: 272dp;
+	margin-top: -136dp;
+}
+
+body.dlg-missionlost.saved #reveal
+{
+	height: 340dp;
+	margin-top: -170dp;
+}
+
+body.dlg-missionlost #content
+{
+	padding: 24dp 32dp 0 32dp;
+}
+
+body.dlg-missionlost #title, body.dlg-missionlost #mission, body.dlg-missionlost #saved-at
+{
+	text-align: left;
+}
+
+body.dlg-missionlost #mission
+{
+	font-size: var(--font-head);
+	line-height: 20dp;
+	height: 20dp;
+	color: var(--t-text-hot, #ffffff);
+}
+
+body.dlg-missionlost #saved-at
+{
+	color: var(--t-muted, #a99bc9);
+	margin-bottom: var(--gap-2);
+}
+
+body.dlg-missionlost #content > button
+{
+	display: block;
+	width: 100%;
+	height: var(--btn-big);
+	margin: 0 0 var(--gap-2) 0;
+}
+
 body.dlg-confirm #reveal
 {
 	width: 460dp;

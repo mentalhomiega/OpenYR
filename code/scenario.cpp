@@ -132,6 +132,7 @@
 #include "isotype.h"
 #include "language/language.h"
 #include "light.h"
+#include "loaddlg.h"
 #include "loadprogress.h"
 #include "loadscreen.h"
 #include "logic.h"
@@ -147,6 +148,7 @@
 #include "mpmode.h"
 #include "mpu.h"
 #include "msgbox.h"
+#include "ui/screens/missionlost/uimissionlost.h"
 #include "netdlg.h"
 #include "netshare.h"
 #include "newmenu.h"
@@ -162,6 +164,7 @@
 #include "restate.h"
 #include "revent.h"
 #include "rules.h"
+#include "saveload.h"
 #include "savemgr.h"
 #include "savestream.h"
 #include "scheme.h"
@@ -1683,6 +1686,57 @@ void Do_Win(void)
 }
 
 
+// Offers the newest save of a lost mission, a restart at a chosen difficulty or the main menu, until one of them takes.
+static void Offer_Lost_Mission(void)
+{
+	int difficulty = Scen->Difficulty;
+
+	for (;;) {
+		FileEntryClass save;
+		std::string stamp;
+		if (SaveManager.Find_Mission_Save(save)) {
+			char date[64];
+			char timeofday[64];
+			if (LoadOptionsClass::Stamp_Strings(save, date, sizeof(date), timeofday, sizeof(timeofday))) {
+				stamp = std::string(date) + "  " + timeofday;
+			}
+		}
+
+		switch (UI_Mission_Lost_Dialog(Scen->Description, stamp, difficulty)) {
+			case UI_MISSION_LOST_LOAD:
+				DebugString("Lost mission: load %s\n", save.Filename);
+				Keyboard->Clear();
+				if (LoadOptionsClass().Load_File(save.Filename)) {
+					Map.Render();
+					return;
+				}
+				if (!Load_Left_Game_Unplayable()) {
+					WWMessageBox().Process(TXT_ERROR_LOADING_GAME, TXT_OK);
+					continue;
+				}
+				break;
+
+			case UI_MISSION_LOST_RESTART:
+				Session.CampaignDifficulty = (DiffType)difficulty;
+				Session.CampaignCDifficulty = (DiffType)Opposite_Difficulty(difficulty);
+				DebugString("Lost mission: restart at difficulty %d\n", difficulty);
+				Keyboard->Clear();
+				if (Continue_With_Scenario(false)) {
+					Map.Render();
+				}
+				return;
+
+			default:
+				DebugString("Lost mission: main menu\n");
+				break;
+		}
+
+		GameActive = false;
+		return;
+	}
+}
+
+
 /***********************************************************************************************
  * Do_Lose -- Display losing comments.                                                         *
  *                                                                                             *
@@ -1760,17 +1814,11 @@ void Do_Lose(void)
 
 	Play_Movie(Scen->LoseMovie);
 
-	/*
-	**	Start same scenario again
-	*/
 	Draw_Menu_Background();
 	Show_Mouse();
 
-	if (!Session.Play && !WWMessageBox().Process(TXT_TO_REPLAY, TXT_YES, TXT_NO)) {
-		Keyboard->Clear();
-		if (Continue_With_Scenario(false)) {
-			Map.Render();
-		}
+	if (!Session.Play) {
+		Offer_Lost_Mission();
 	} else {
 		GameActive = false;
 	}

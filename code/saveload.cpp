@@ -1004,6 +1004,7 @@ bool Save_Game(const char *file_name, char const * descr)
 
 	if (res) {
 		SaveManager.Autosave.Schedule(Frame);
+		SaveManager.Note_Mission_Save(file_name);
 	}
 	return(res);
 }
@@ -1361,6 +1362,8 @@ bool Load_Game(const char *file_name)
 			SaveManager.Note_Different_Mods(info.Get_Mods(), active.c_str());
 		}
 	}
+
+	SaveManager.Note_Mission_Save(file_name);
 
 	DebugString("LOADING GAME [%s] - Complete\n", file_name);
 	DebugString("Load took %lld ms with %u file probes opened\n\n",
