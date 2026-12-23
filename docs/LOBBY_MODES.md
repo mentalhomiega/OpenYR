@@ -187,6 +187,10 @@ in a room with a spectator in it, so the text of a room without spectators is un
   hidden unique colour, because houses are ordered by colour and every machine must order them alike. Seat counts use the players only.
 - A mod turns spectators off for LAN and CnCNet with `Spectators=no` in `[Lobby]` of `mod.ini`; the host's command is then ignored.
 
+The LAN lobby's Late Spectators switch lets people watch the match after it has started, with a delay
+([REPLAYS.md](REPLAYS.md#late-spectators)). The host sends it as `W1` or `W0` after the options, and a change takes back every
+guest's Accept. It is separate from `Spectators`: a late spectator has no seat in the match.
+
 A match whose only people are spectators does not end at the first defeat as the original game does (`MPlayer_Defeated`): it plays
 until one side is left. A match with a person playing ends as before. A spectator cannot share control, vision or chat with a
 player: the house has no team and the chat scope of an observer stays the observers'. A player cannot become a spectator

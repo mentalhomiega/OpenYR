@@ -68,6 +68,43 @@ Each frame, `Replay_Run_Frame` in `code/replay.cpp` takes the place of the order
 
 Each recorded hash is compared on its frame. The debug log gets `REPLAY mismatch frame N:` for the first three differences and one `REPLAY result:` line at the end, which says `MATCH` or `MISMATCH` with the number of frames, events and hashes checked and the first frame that differed. A recording without a closing record ends at its last record. An unattended run exits with 0 on a match, 1 on a mismatch and 2 when the replay is refused. In any other run the watcher can resume after the last recorded frame, and the match then goes on with no events.
 
+## Late spectators
+
+A match in the LAN lobby can be watched by people who come after it has started. The host switches Late Spectators on in the room; it is off each time a room opens, and guests see it. In the Network games list of another machine the running game then has a Watch button in place of Join. The spectator sees the match with a delay, three minutes unless a mod sets `LateSpectatorDelay` in `[Lobby]` of its `mod.ini`, so that watching tells a player's friends nothing they can use.
+
+The host's game serves the recording of the match as it is made, whether or not `RecordReplays` writes it to a file, and the spectator's game plays it as a replay that is still growing. The spectator takes no part in the match: the players' machines wait for nothing from late spectators and take no orders from them. What [Watching a replay](#watching-a-replay) says holds for them too.
+
+| Part | Where |
+| --- | --- |
+| The bytes: `WriterClass` hands its header and then blocks of whole records to a listener, and `Append_Records` adds them to a replay | `code/replayfile.*` |
+| The server and the client, with every limit below. Neither knows the engine | `code/watchstream.*` |
+| Who serves, who may watch, and what the player is told | `code/watchlive.*` |
+| How playback keeps up: `Replay_Serve_Live` | `code/replay.cpp` |
+
+The transfer runs over TCP on the port number the game's UDP socket has, on a thread of its own at each end. The game thread only copies a block of records into memory twice a second. Each message is a type byte, a 32-bit length and that many bytes:
+
+| Message | From | Content | Limit |
+| --- | --- | --- | --- |
+| Hello | Spectator | Protocol revision, build, mods. The only thing a spectator ever sends | 4 KB |
+| Answer | Host | Welcome or the reason not, the seconds to wait, the host's build and mods | 4 KB |
+| Header | Host | The replay file up to its first record, with the map when it does not come with the game | 20 MB |
+| Records | Host | Whole records, about 30 frames of them | 1 MB |
+| Decided | Host | The match is decided: what follows was still held back | 0 |
+| Keep-alive | Host | Sent when nothing else was for 5 seconds | 0 |
+| End | Host | Whether the recording was sent to its end | 1 byte |
+
+- **Delay.** The host holds every byte back by the clock, the header too, so a changed client gains nothing. When the match is decided the rest goes out at once. When only the host leaves, the rest still goes out after the delay for as long as the host's game runs, and closing that game ends it.
+- **The same game.** The host refuses another build or other mods before it sends anything. The map, the rules, art and AI checksums and the random seed are checked as a replay's are.
+- **Falling behind.** A spectator more than 10 seconds behind what has arrived plays without the frame limit until 4 seconds are left, draws ten frames a second meanwhile and leaves the sounds out. One with nothing left to play waits until 2 seconds of the match are there.
+- **Limits on the host.** At most 4 spectators and 4 connections that have not said Hello; others are closed. A connection has 5 seconds for its Hello, is closed for anything it sends after it, and is dropped when it takes no bytes for 30 seconds. All spectators together get at most 1 MB a second. A recording of more than 64 MB stops being served, and the match goes on.
+- **Limits on the spectator.** A message that is out of order or over its limit ends the connection before its content is read. At most 96 MB are taken. The records go through the reader of a replay file and the events through the checks that events from the network go through.
+
+A stopped or broken connection ends the view at the last frame that can run, and a message says why. The label at the top reads Watching, with `waiting` or `catching up` when that holds.
+
+`scripts/run_netsync.ps1 -Watchers 2` starts copies that watch side A late and compares their check values with side A's on every frame. `-WatchFault Stop` and `-WatchFault Freeze` stop or freeze the last of them. In scripts, `latespectators <seconds>` serves the next network match and `watchlive <address> <port>` watches one. `tests/autotest/lan-late-host.txt` and `lan-late-watch.txt` do the same through the LAN lobby. `tests/watchstream` is a contract test of the transfer with silent, flooding, hung and lying peers.
+
+Matches of the CnCNet room are not served. That would need a relay, because the players' machines cannot be reached from outside, and a key for each match so that the relay gives the stream only to those the room lets in.
+
 ## Out-of-sync matches
 
 A match that goes out of sync leaves a recording on each machine that recorded it. The file notes the frame the machines found the difference on and which houses differed, and it plays up to where that machine stopped. An out-of-sync report takes the recording along as its last file, so it is the one left out when the report would be larger than the 4 MB limit.

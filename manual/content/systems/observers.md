@@ -111,3 +111,11 @@ Any number of people may watch. The game refuses a launch file in which every pe
 One person may play alone beside observers. With no opponent, that match ends when the player is defeated.
 
 When an observer [leaves](/systems/leaving-a-match/), the departure is announced as any other player's is. The observer's house has nothing to hand to the computer.
+
+## Watching a running match
+
+The host of a LAN game can switch on Late Spectators in the room. The switch is off whenever a room opens. People on the same network can then watch the match after it has started: the running game in the Network games list has a Watch button. They see the match with a delay of three minutes, or of what the mod's [`LateSpectatorDelay`](/formats/mod-ini/) says, and cannot give orders. Up to four people can watch.
+
+A late spectator has no seat in the match. The players' machines wait for nothing from them, and their leaving is not announced. They need the same build of the game and the same mods as the host.
+
+The stream comes from the host's machine. When the match is decided, the part still held back is sent at once. When the host leaves before that, spectators still get it with the delay as long as the host's game stays open.
