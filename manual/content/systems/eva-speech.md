@@ -51,6 +51,10 @@ While the chronoshift screen effect runs, and while a radar movie's incoming-tra
 
 Aborting a game stops speech at once. The announcer then announces the exit, and speech stops again when that line ends or after about five seconds. While EVA is turned off, no exit announcement plays.
 
+## Alliances
+
+When a player offers another house an alliance in a match, the two hear `EVA_RequestingAlliance` and `EVA_AllianceRequested`. Once both have offered it, each player hears `EVA_AllianceFormed` when both houses are the player's own or an ally's, and `EVA_EnemyAllianceFormed` otherwise. A player who only watches hears neither of these two. An alliance that a trigger forms has no line.
+
 ## Turning EVA off
 
 An EVA line is one whose name in EVAMD.INI starts with `EVA_`, or without that file, one whose file name starts with `00-` or `01-`. [Disable Speech](/mapping/actions/taction-disable-speech/) keeps new EVA lines out of the queue until [Enable Speech](/mapping/actions/taction-enable-speech/) lets them in again. Other lines, such as a mission's dialogue, are still queued, and lines already waiting or speaking still play.

@@ -2824,6 +2824,28 @@ void HouseClass::Update_Units_Revealed_To(void)
 }
 
 
+// The local player's line as one house allies another (HouseClass::MakeAlly, 0x4F9B70): a request line for the two of
+// them until both have offered, and then the alliance line.
+static void Announce_Alliance(HouseClass const * from, HouseClass const * to)
+{
+	if (to->Is_Ally(from)) {
+		if (Is_Watching_Match()) {
+			return;
+		}
+		bool const ours = (to == PlayerPtr || PlayerPtr->Is_Ally(to)) && (from == PlayerPtr || PlayerPtr->Is_Ally(from));
+		if (ours) {
+			Speak(VOX_ALLIANCE_FORMED);
+		} else {
+			Speak_Eva("EVA_EnemyAllianceFormed");
+		}
+	} else if (from == PlayerPtr) {
+		Speak_Eva("EVA_RequestingAlliance");
+	} else if (to == PlayerPtr) {
+		Speak_Eva("EVA_AllianceRequested");
+	}
+}
+
+
 /***********************************************************************************************
  * HouseClass::Make_Ally -- Make the specified house an ally.                                  *
  *                                                                                             *
@@ -2854,7 +2876,8 @@ void HouseClass::Make_Ally(HousesType house)
 /// also lay this house's structures bare to them.
 /// </summary>
 /// <param name="house">The house to make an ally of this house.</param>
-void HouseClass::Make_Ally(HouseClass * house)
+/// <param name="announce">Whether the local player hears the announcer's line for it.</param>
+void HouseClass::Make_Ally(HouseClass * house, bool announce)
 {
 	if (Is_Allowed_To_Ally(house)) {
 
@@ -2922,8 +2945,8 @@ void HouseClass::Make_Ally(HouseClass * house)
 				snprintf(buffer, sizeof(buffer), Fetch_String(TXT_HAS_ALLIED), Session.Shown_Name(this).c_str(), Session.Shown_Name(house).c_str());
 				Session.Messages.Add_Message(NULL, 0, buffer, House_Display_Scheme(this), TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), int(TICKS_PER_MINUTE * Rule->MessageDelay));
 
-				if (Is_Player_Control()) {
-					Speak(VOX_ALLIANCE_FORMED);
+				if (announce) {
+					Announce_Alliance(this, house);
 				}
 			}
 

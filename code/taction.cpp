@@ -1455,8 +1455,9 @@ bool TActionClass::TAction_MAKE_ALLY(HouseClass * house, ObjectClass * , Trigger
 {
 	HouseClass * house2 = Named_House(trig);
 	if (house2 != NULL) {
-		house->Make_Ally(house2);
-		house2->Make_Ally(house);
+		// gamemd's action forms the alliance without an announcer line.
+		house->Make_Ally(house2, false);
+		house2->Make_Ally(house, false);
 	}
 	return(true);
 }

@@ -1,0 +1,3 @@
+; Side B for scripts/run_netsync.ps1: accepts the alliance side A offers (alliance-eva-side-a.txt).
+1 log netsync side B: accepts the alliance
+400 alliance 0

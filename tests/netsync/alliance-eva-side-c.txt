@@ -1,0 +1,2 @@
+; Side C for scripts/run_netsync.ps1 -ThirdSeat: watches the alliance of sides A and B (alliance-eva-side-a.txt).
+1 log netsync side C: takes no part

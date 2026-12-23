@@ -1,0 +1,7 @@
+; Side A for scripts/run_netsync.ps1: the announcer lines of an alliance (HouseClass::MakeAlly, 0x4F9B70). Side A offers
+; side B an alliance on frame 200, and side B accepts on frame 400 (alliance-eva-side-b.txt).
+; Expected: side A asks for EVA_RequestingAlliance, then EVA_AllianceFormed; side B for EVA_AllianceRequested, then
+; EVA_AllianceFormed. With -ThirdSeat and -ScriptC alliance-eva-side-c.txt, side C asks for EVA_EnemyAllianceFormed once.
+; Run: scripts/run_netsync.ps1 -Build agent138 -AI 0 -Seconds 40 -ScriptA src-agent138/tests/netsync/alliance-eva-side-a.txt -ScriptB src-agent138/tests/netsync/alliance-eva-side-b.txt -KeepDir <folder>
+1 log netsync side A: offers an alliance
+200 alliance 1

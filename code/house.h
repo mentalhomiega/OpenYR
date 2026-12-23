@@ -982,7 +982,7 @@ class HouseClass : public AbstractClass
 		bool Flag_To_Win(char const * reason, bool silent = false);
 		bool Flag_To_Lose(char const * reason, bool silent = false);
 		void Flag_To_End(void);
-		void Make_Ally(HouseClass * house);
+		void Make_Ally(HouseClass * house, bool announce = true);
 		void Make_Ally(HousesType house);
 		void Make_Ally(ObjectClass * object);
 		void Make_Enemy(HouseClass * house);
