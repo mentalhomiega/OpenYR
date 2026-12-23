@@ -170,7 +170,6 @@ An airborne aircraft whose type sets `Sight=0` lifts only the fog, within [`Airc
 
 An object also looks at once when:
 
-- it is a vehicle, infantryman or aircraft, and it is placed on the map, for example when it leaves a structure or a transport; in a campaign, only the player's own objects look then;
 - an aircraft transport sets it down;
 - it finishes a teleport, surfaces from a tunnel, or lands from a jumpjet flight;
 - it arrives by drop pod;
