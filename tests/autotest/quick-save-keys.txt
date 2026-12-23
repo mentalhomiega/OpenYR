@@ -1,0 +1,13 @@
+; The quick save and load keys, and what a refusal says. Both keys are pressed while the mission's opening has input locked,
+; which expects "Quick save refused" and "Quick load refused" lines and the shot refused showing the message, then again once play starts, which
+; expects "SAVING GAME [QUICKSAVE.SAV" and "LOADING GAME [QUICKSAVE.SAV]".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent126 -Script src-agent126/tests/autotest/quick-save-keys.txt -Campaign -Map ALL01UMD.MAP -Width 1280 -Height 720 -Seconds 200 -Filter "selectowners|Quick (save|load) refused|SAVING GAME|LOADING GAME|Exception"
+30 selectowners
+30 key 628
+32 key 632
+60 windowshot refused
+1500 selectowners
+1500 key 628
+1600 windowshot saved
+1700 key 632
+1900 quit

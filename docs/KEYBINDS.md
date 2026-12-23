@@ -64,15 +64,16 @@ Classic's attack-move chord is Ctrl with Shift: gamemd's `ObjectClass::AllSelect
 - `MultiplayerDebug` toggles the multiplayer debug display. gamemd registers the command only when the game starts with `-MPDEBUG`, and nothing in its code turns the display on at start. This build always lists the command, and `-MPDEBUG` still starts the display shown. The display uses gamemd's labels. It does not show gamemd's `NFT`, `LNFT`, `Rout resp` or `MC resp` lines, and gamemd's display has no `FrameSendRate` line.
 - `ReplayPause` (Pause) and `ReplayFast` (numeric keypad plus) work only while a replay plays, in both schemes. Keyboard file version 6 adds them: a file of version 2 to 5 gains each key when the file names no command on it. [REPLAYS.md](REPLAYS.md) describes what they do.
 - `PerfOverlay` (Ctrl+Shift+P) shows the performance overlay, then its detailed level, then hides it, in both schemes. Keyboard file version 7 adds it: a file of version 2 to 6 gains the key when the file names no command on it and no other command holds the key. [PERFORMANCE.md](PERFORMANCE.md#performance-overlay) describes the overlay.
+- `QuickSave` (Ctrl+F5) and `QuickLoad` (Ctrl+F9) work in campaign and skirmish games, in both schemes. Keyboard file version 8 adds them: a file of version 2 to 7 gains each key when the file names no command on it and no other command holds the key. When a save or load is refused, such as while a scripted sequence has locked input, the message list says `Cannot save right now` or `Cannot load right now`.
 - `PageUser` sends an event whose gamemd identity the decompile does not settle. `CursorCheat` shows a cell readout, and `ExtraSyncChecking` toggles extra sync logging. We have not ported them.
 
 ## Upgrading existing keyboard files
 
-The file's `[Defaults] Version=` records the build that wrote it. The current version is 7.
+The file's `[Defaults] Version=` records the build that wrote it. The current version is 8.
 
 - A file without that version is read as version 1, which is what the older builds wrote. Each start applies the upgrade in memory, and the file stays as it was until the keyboard page saves it. An entry that still holds its old key takes the current key, or loses its key when the current table gives none. A key the player set stays. A command the file does not name gets its current key when that key is free.
-- A file of version 2 to 6 is read as saved, except that it gains the bindings its version predates when the file names no command on them: the held modifiers (version 3), the grid build modifier (4), attack-move (5), `ReplayPause` and `ReplayFast` (6) and `PerfOverlay` (7). A key the player removed stays removed.
-- A file of version 7 is read as saved. With no keyboard file, each command gets its current key.
+- A file of version 2 to 6 is read as saved, except that it gains the bindings its version predates when the file names no command on them: the held modifiers (version 3), the grid build modifier (4), attack-move (5), `ReplayPause` and `ReplayFast` (6), `PerfOverlay` (7), and `QuickSave` and `QuickLoad` (8). A key the player removed stays removed.
+- A file of version 8 is read as saved. With no keyboard file, each command gets its current key.
 - The keyboard page's "Reset category" and "Reset all" buttons change the page's bindings to the scheme's defaults. Nothing is written until OK saves them, and Back discards them. The reset does not delete the loose file.
 - A command with no default key in the scheme loses its binding on reset, and the notice names it. For example, `ToggleAlliance` has a Classic key and no Modern key, so a reset to Modern leaves it unbound. A scheme change does the same.
 
@@ -217,8 +218,8 @@ The file's `[Defaults] Version=` records the build that wrote it. The current ve
 | `NextTheme` | Interface | none | none | OpenTS only; no default |
 | `PerfOverlay` | Interface | none | none | OpenTS only; Ctrl+Shift+P (848) in both schemes |
 | `PrevTheme` | Interface | none | none | OpenTS only; no default |
-| `QuickLoad` | Interface | none | none | OpenTS only; no default |
-| `QuickSave` | Interface | none | none | OpenTS only; no default |
+| `QuickLoad` | Interface | none | none | OpenTS only; Ctrl+F9 (632) in both schemes |
+| `QuickSave` | Interface | none | none | OpenTS only; Ctrl+F5 (628) in both schemes |
 | `ReloadRules` | Interface | none | Ctrl+Shift+R (850) | OpenTS only; default kept |
 | `RepeatLastAircraft` | Interface | none | none | OpenTS only; no default |
 | `RepeatLastBuilding` | Interface | none | none | OpenTS only; no default |

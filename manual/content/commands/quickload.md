@@ -6,9 +6,10 @@ Loads the quick save for the kind of game being played: `QUICKSAVE.SAV` in a cam
 
 Otherwise the load runs at the end of the frame, and play resumes in the restored game. If the restore fails partway, the game shows `Error loading game!` and leaves the player in the options menu, as a failed load from the load dialog does.
 
-The command does nothing in any of these cases:
+Control with F9 is its key in both control schemes. The command loads nothing, and the message list shows `Cannot load right now`, in any of these cases:
 
 - the game is not a campaign or a skirmish;
 - a scripted sequence has locked input;
-- the game is already being won or lost;
-- a recording is playing back.
+- the game is already being won or lost.
+
+While a recording plays back, the command does nothing.

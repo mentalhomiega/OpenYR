@@ -41,6 +41,8 @@ int const KEY_HOME = 36;
 int const KEY_UP = 38;
 int const KEY_TAB = 9;
 int const KEY_X = 88;
+int const KEY_QUICK_SAVE = KEY_CTRL_BIT | 116;	// Ctrl+F5
+int const KEY_QUICK_LOAD = KEY_CTRL_BIT | 120;	// Ctrl+F9
 int const KEY_PERF_OVERLAY = KEY_CTRL_BIT | KEY_SHIFT_BIT | 80;	// Ctrl+Shift+P
 
 
@@ -368,14 +370,14 @@ void Test_Grid_Modifier(void)
 	// A version 3 Classic file gains attack move, the replay keys and the overlay key, and a version 4 file is taken as saved.
 	std::vector<HotkeyEntry> classic = { { "CenterBase", 36 } };
 	Upgrade_Hotkeys(classic, 3, KEYBOARD_SCHEME_CLASSIC);
-	Check(Find(classic, "GridBuildModifier") == nullptr && classic.size() == 5 && Key_Of(classic, "AttackMove") == 0x300
+	Check(Find(classic, "GridBuildModifier") == nullptr && classic.size() == 7 && Key_Of(classic, "AttackMove") == 0x300
 		&& Key_Of(classic, "ReplayPause") == 19 && Key_Of(classic, "ReplayFast") == 107 && Key_Of(classic, "PerfOverlay") == KEY_PERF_OVERLAY,
 		"a version 3 Classic file gains no grid modifier, only attack move, the replay keys and the overlay key");
 
 	// A version 5 file gains the replay keys when it does not name the commands and the keys are free, and keeps what it names.
 	std::vector<HotkeyEntry> five = { { "CenterBase", 36 }, { "ReplayFast", 120 } };
 	Upgrade_Hotkeys(five, 5, KEYBOARD_SCHEME_CLASSIC);
-	Check(five.size() == 4 && Key_Of(five, "ReplayPause") == 19 && Key_Of(five, "ReplayFast") == 120, "a version 5 file gains the replay pause key and keeps the fast key it names");
+	Check(five.size() == 6 && Key_Of(five, "ReplayPause") == 19 && Key_Of(five, "ReplayFast") == 120, "a version 5 file gains the replay pause key and keeps the fast key it names");
 	std::vector<HotkeyEntry> held = { { "Options", 19 } };
 	Upgrade_Hotkeys(held, 5, KEYBOARD_SCHEME_CLASSIC);
 	Check(Find(held, "ReplayPause") == nullptr && Key_Of(held, "ReplayFast") == 107, "a replay key that another command holds is not given");
@@ -383,13 +385,22 @@ void Test_Grid_Modifier(void)
 	// A version 6 file gains only the overlay key, in either scheme, unless it names the command or another command holds the key.
 	std::vector<HotkeyEntry> six = { { "CenterBase", 36 } };
 	Upgrade_Hotkeys(six, 6, KEYBOARD_SCHEME_MODERN);
-	Check(six.size() == 2 && Key_Of(six, "PerfOverlay") == KEY_PERF_OVERLAY, "a version 6 Modern file gains the overlay key alone");
+	Check(six.size() == 4 && Key_Of(six, "PerfOverlay") == KEY_PERF_OVERLAY, "a version 6 Modern file gains the overlay key and the quick keys");
 	std::vector<HotkeyEntry> six_named = { { "PerfOverlay", 123 } };
 	Upgrade_Hotkeys(six_named, 6, KEYBOARD_SCHEME_CLASSIC);
-	Check(six_named.size() == 1 && Key_Of(six_named, "PerfOverlay") == 123, "a version 6 file keeps the overlay key it names");
+	Check(six_named.size() == 3 && Key_Of(six_named, "PerfOverlay") == 123, "a version 6 file keeps the overlay key it names");
 	std::vector<HotkeyEntry> six_taken = { { "Options", KEY_PERF_OVERLAY } };
 	Upgrade_Hotkeys(six_taken, 6, KEYBOARD_SCHEME_CLASSIC);
 	Check(Find(six_taken, "PerfOverlay") == nullptr, "an overlay key that another command holds is not given");
+
+	// A version 7 file gains the quick save and load keys, keeps one it names and is not given a key another command holds.
+	std::vector<HotkeyEntry> seven = { { "QuickSave", 120 }, { "Options", KEY_QUICK_LOAD } };
+	Upgrade_Hotkeys(seven, 7, KEYBOARD_SCHEME_CLASSIC);
+	Check(seven.size() == 2 && Key_Of(seven, "QuickSave") == 120 && Find(seven, "QuickLoad") == nullptr, "a version 7 file keeps what it names and holds");
+	std::vector<HotkeyEntry> plain = { { "CenterBase", 36 } };
+	Upgrade_Hotkeys(plain, 7, KEYBOARD_SCHEME_MODERN);
+	Check(plain.size() == 3 && Key_Of(plain, "QuickSave") == KEY_QUICK_SAVE && Key_Of(plain, "QuickLoad") == KEY_QUICK_LOAD,
+		"a version 7 file gains the quick save and load keys");
 	std::vector<HotkeyEntry> current = { { "CenterBase", 36 } };
 	Upgrade_Hotkeys(current, KEYBOARD_DEFAULTS_VERSION, KEYBOARD_SCHEME_MODERN);
 	Check(current.size() == 1, "a version 4 file gets no defaults for the commands it omits");

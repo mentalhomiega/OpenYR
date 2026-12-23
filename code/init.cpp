@@ -6574,6 +6574,9 @@ class QuickSaveCommandClass : public CommandClass
 		virtual void Execute(void) const {
 			if (Quick_Save_Allowed()) {
 				SaveManager.Request_Quick_Save();
+			} else {
+				DebugString("Quick save refused\n");
+				SaveManager.Post_Save_Notice(TXT_CANNOT_SAVE_NOW);
 			}
 		}
 };
@@ -6597,6 +6600,8 @@ class QuickLoadCommandClass : public CommandClass
 
 		virtual void Execute(void) const {
 			if (!Quick_Save_Allowed()) {
+				DebugString("Quick load refused\n");
+				SaveManager.Post_Save_Notice(TXT_CANNOT_LOAD_NOW);
 				return;
 			}
 
@@ -8167,6 +8172,24 @@ void Hotkey_Release(int key)
 {
 	Run_Hotkey_Fires(HotkeyTiming.Release(key));
 	Sync_Grid_Labels();
+}
+
+
+/// <summary>
+/// Locked input drops every binding. The quick save and load keys still run their commands, which then say that they cannot.
+/// </summary>
+/// <param name="key">The key pressed, with its modifier bits.</param>
+void Hotkey_Run_Locked(int key)
+{
+	CommandClass const * const command = HotkeyCommands[(KeyNumType)key];
+	if (command == NULL) {
+		return;
+	}
+
+	std::string_view const name = command->Get_Unique_Name();
+	if (name == "QuickSave" || name == "QuickLoad") {
+		command->Execute();
+	}
 }
 
 
