@@ -1,0 +1,29 @@
+; The guest half of lan-one-team-host.txt: joins Hosty's LAN game, takes the host's team A, presses Accept after the host has
+; read the room once, then moves to team B and accepts again.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -BinDir <copy of bin\Release> -Script src-agent143/tests/autotest/lan-one-team-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 200 -Filter "AUTOTEST text|oneteam|Exception"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1.
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Guesty
+ui wait 12000
+ui choose Hosty's Game
+ui wait 800
+ui press Join
+ui waitfor accept 30
+ui wait 2000
+ui set team 1
+ui wait 22000
+ui click accept
+ui wait 28000
+ui set team 2
+ui wait 3000
+ui click accept
+ui wait 2000
+ui text #players
+
+300 log oneteam frame 300
+900 quit

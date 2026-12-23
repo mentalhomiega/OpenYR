@@ -414,9 +414,9 @@ static std::string Host_Start_Problem(std::string const & note, int starts, Seat
 	can_force = false;
 	int const people = Net2Playing_Count();
 	int const computers = Session.Options.AIPlayers;
-	int const watching = Session.Players.Count() - people;
-	if (watching > 0 && !Sides_Problem(people + computers, watching).empty()) {
-		return(Sides_Problem(people + computers, watching));
+	std::string const one_side = Net2_Sides_Problem();
+	if (!one_side.empty()) {
+		return(one_side);
 	}
 	if (people < 2 && computers == 0) {
 		return("Start waits for another player to join, or for AI Players above 0.");

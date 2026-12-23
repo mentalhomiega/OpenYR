@@ -1,0 +1,48 @@
+; The host of a LAN game whose two people choose one team (lan-one-team-guest.txt joins). One team is one side, so the match
+; cannot start: the start note says so and Start stays off, before the guest accepts (no Force start) and after. The host
+; adds a computer player, which is a second side, and takes it away again. The guest then moves to team B and the match starts.
+; Expected: "#startnote A match needs at least two sides that can fight; there is only one." with "disabled go 1" twice, a
+; different note with "disabled go 0" while the computer player is in, the sides note again, then "disabled go 0" and
+; "oneteam frame 300".
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/lan-one-team-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 200 -Filter "AUTOTEST (text|disabled)|oneteam|Exception"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1; the guest runs from a copy of the build folder (-BinDir), started about 5 seconds after the host.
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Hosty
+ui wait 500
+ui click new
+ui waitfor color-pick 60
+ui wait 1000
+ui press Add Seat
+ui wait 500
+ui set team 1
+ui wait 32000
+ui text #players
+ui text #startnote
+ui disabled go
+ui shot lan-one-team-not-accepted
+ui wait 20000
+ui text #startnote
+ui disabled go
+ui shot lan-one-team-accepted
+ui set aiplayers 1
+ui wait 2000
+ui text #startnote
+ui disabled go
+ui set aiplayers 0
+ui wait 2000
+ui text #startnote
+ui disabled go
+ui wait 20000
+ui text #players
+ui text #startnote
+ui disabled go
+ui click go
+ui wait 3000
+
+300 log oneteam frame 300
+900 quit

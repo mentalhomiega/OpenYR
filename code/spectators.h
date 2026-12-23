@@ -45,6 +45,10 @@ int Fighting_Sides(std::vector<int> const & player_teams, int computers);
 // people who watch is named so a room of spectators and one player is not left wondering.
 std::string Sides_Problem(int sides, int watching);
 
+// Why the teams and computer players of a LAN game or CnCNet room cannot start a match, or empty when they can. One person
+// alone is left to the room's own message. A co-op map clears the teams, so its people count one by one.
+std::string Room_Sides_Problem(std::vector<int> const & player_teams, int computers, int watching);
+
 // "Watching: Alpha, Beta and 2 others", or empty for nobody. Reads like the Force start names.
 std::string Watching_Line(std::vector<std::string> const & names);
 

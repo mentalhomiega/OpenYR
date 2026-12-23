@@ -1191,7 +1191,7 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 		std::string const why = Force_Block();
 		return(waiting + (why.empty() ? " Force start goes ahead without them." : " Force start is off: " + why));
 	}
-	if (TheRoom.Watching_Count() > 0 && !TheRoom.Sides_Note().empty()) {
+	if (!TheRoom.Sides_Note().empty()) {
 		return(TheRoom.Sides_Note());
 	}
 	if (Playing_Count() + Session.Options.AIPlayers == 0) {
@@ -1468,7 +1468,7 @@ std::string CnCNetRoomServiceClass::Map_Block(void) const
 bool CnCNetRoomServiceClass::Seats_Fit(void) const
 {
 	return(Map_Block().empty() && Playing_Count() + Session.Options.AIPlayers > 0 && Playing_Count() + Session.Options.AIPlayers <= Map_Player_Limit()
-		&& (TheRoom.Watching_Count() == 0 || TheRoom.Sides_Note().empty()));
+		&& TheRoom.Sides_Note().empty());
 }
 
 
@@ -1486,7 +1486,7 @@ std::string CnCNetRoomServiceClass::Force_Block(void) const
 		return(Map_Block());
 	}
 	if (!Seats_Fit()) {
-		if (TheRoom.Watching_Count() > 0 && !TheRoom.Sides_Note().empty()) {
+		if (!TheRoom.Sides_Note().empty()) {
 			return(TheRoom.Sides_Note());
 		}
 		return("This map holds " + std::to_string(Map_Player_Limit()) + " players. Remove players or AI players, or add seats.");

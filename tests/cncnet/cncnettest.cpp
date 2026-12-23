@@ -1328,6 +1328,24 @@ void Test_Room_Notice(void)
 	solo.Set_Options(with_ai);
 	Check(solo.Sides_Note().empty(), "spectators: a computer player is the second side");
 
+	CnCNetRoomClass allied = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
+	allied.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	allied.Apply(Room_Event(IRCEventKind::JOINED, "Guest", ROOM), 10);
+	allied.Apply(Room_Event(IRCEventKind::CTCP, "Guest", ROOM, "OYRHELLO", "1;b1"), 20);
+	allied.Request_Setup(-1, 0, -1, 0);
+	allied.Apply(Room_Event(IRCEventKind::CTCP, "Guest", ROOM, "OYRREQ", "-1,1,-1,0"), 30);
+	Check(allied.Sides_Note() == "A match needs at least two sides that can fight; there is only one.", "teams: two people on one team are not a match");
+	std::map<std::string, std::string> helper = allied.Options();
+	helper["AIPlayers"] = "1";
+	allied.Set_Options(helper);
+	Check(allied.Sides_Note().empty(), "teams: a computer player is the second side");
+	helper["AIPlayers"] = "0";
+	allied.Set_Options(helper);
+	CnCNetRoomLimitsType coop = Room_Config("Host", "b1").Limits;
+	coop.Layout.Coop = true;
+	allied.Set_Limits(coop);
+	Check(allied.Find_Player("Guest")->Team == -1 && allied.Sides_Note().empty(), "teams: a co-op map clears the teams, so its people can start");
+
 	CnCNetRoomClass quiet = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
 	quiet.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
 	quiet.Take_Outgoing();

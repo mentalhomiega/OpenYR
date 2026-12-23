@@ -46,6 +46,13 @@ int main(void)
 	Check(Fighting_Sides({-1}, 3) == 4, "each computer player is a side");
 	Check(Fighting_Sides({}, 0) == 0, "nobody is no side");
 
+	Check(!Room_Sides_Problem({0, 0}, 0, 0).empty(), "a room of two on one team cannot start");
+	Check(!Room_Sides_Problem({0, 0}, 0, 1).empty(), "a watcher does not make two allies two sides");
+	Check(Room_Sides_Problem({0, 0}, 1, 0).empty(), "a computer player is the second side of a team");
+	Check(Room_Sides_Problem({0, 1}, 0, 0).empty() && Room_Sides_Problem({-1, -1}, 0, 0).empty(), "two teams, or no teams, can start");
+	Check(Room_Sides_Problem({-1}, 0, 0).empty() && Room_Sides_Problem({0}, 0, 0).empty(), "one person alone is left to the room's message");
+	Check(!Room_Sides_Problem({-1}, 0, 1).empty() && !Room_Sides_Problem({}, 1, 1).empty(), "a watched room with one side cannot start");
+
 	Check(Sides_Problem(2, 3).empty(), "two sides are enough");
 	Check(Sides_Problem(1, 0) == "A match needs at least two sides that can fight; there is only one.", "one side, nobody watching");
 	Check(Sides_Problem(0, 2) == "A match needs at least two sides that can fight; there are none. People who watch do not count: 2 are watching.",

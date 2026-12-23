@@ -67,6 +67,8 @@ bool Net2Is_Watching(int index);
 // Whether the host can start. With allow_unaccepted the guests who have not pressed Accept do not hold it back (the host's
 // Force start), but one that reported it cannot play (Net2SetAccept status 2) still does.
 bool Net2Can_Start(bool allow_unaccepted = false);
+// Room_Sides_Problem for the people and computer players of the LAN room.
+std::string Net2_Sides_Problem(void);
 // The guests who have not pressed Accept, in list order, and whether any of them has reported that it cannot play.
 std::vector<std::string> Net2_Unaccepted(void);
 std::string Net2_Cannot_Play(void);

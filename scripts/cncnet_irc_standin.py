@@ -11,7 +11,7 @@ player announces, says hello and gets ready. The build must be the game's build 
 log prints as "[CnCNet] Room build id". With another id the bots act as players on Beta 37 or older.
 
   python scripts/cncnet_irc_standin.py [--port 6667] [--bots 3] [--game-version 1.001]
-      [--log FILE] [--openyr-build TEXT --room-password TEXT] [--guest-colour N] [--variety]
+      [--log FILE] [--openyr-build TEXT --room-password TEXT] [--guest-colour N] [--guest-team N] [--variety]
 
 Nothing here leaves the machine: the server binds to the loopback address only.
 """
@@ -511,11 +511,12 @@ class OpenYRGuestBot(Bot):
     """Joins the room of any game a player announces, using the password, then says hello and
     gets ready whenever the host's player list shows it not ready."""
 
-    def __init__(self, server, nick, game_version, build, password, chat=''):
+    def __init__(self, server, nick, game_version, build, password, chat='', team=None):
         super().__init__(server, nick, game_version, hosts=False)
         self.build = build
         self.password = password
         self.chat = chat
+        self.team = team
         self.rooms = set()
         self.spoke = set()
 
@@ -539,7 +540,11 @@ class OpenYRGuestBot(Bot):
             elif name == 'OYRPLAYERS':
                 for row in arguments.split('|'):
                     fields = row.split(',')
-                    if len(fields) >= 6 and fold(fields[0]) == fold(self.client.nick) and 'R' not in fields[5]:
+                    mine = len(fields) >= 6 and fold(fields[0]) == fold(self.client.nick)
+                    # A row is name, side, colour, start, team, flags, build.
+                    if mine and self.team is not None and fields[4] != str(self.team):
+                        self.server.cmd_notice(self.client, [params[0], '\x01OYRREQ %s,%s,%s,%d\x01' % (fields[1], fields[2], fields[3], self.team)])
+                    elif mine and 'R' not in fields[5]:
                         self.server.cmd_notice(self.client, [params[0], '\x01OYRREADY 1\x01'])
                         # Said once in each room it is seated in, so a test has a chat line from this guest to show or hide.
                         if self.chat and fold(params[0]) not in self.spoke:
@@ -562,6 +567,7 @@ async def main():
     parser.add_argument('--room-password', default='')
     parser.add_argument('--variety', action='store_true', help='every bot hosts a different kind of game: open, password, locked and in progress, another version, locked')
     parser.add_argument('--guest-chat', default='', help='a line the joining guest bot says once in each room it is seated in')
+    parser.add_argument('--guest-team', type=int, default=None, help='the team, from 0, the joining guest bot asks the host for before it gets ready')
     parser.add_argument('--guest-colour', type=int, default=None, help='the colour the hosting bot seats a joining player with (-1 is Random); the next free one when unset')
     args = parser.parse_args()
     global CUT_LINES
@@ -590,7 +596,7 @@ async def main():
             for index, name in enumerate(['Tanya', 'Yuri_Fan', 'Boris', 'Lt_Eva', 'Kirov'][:args.bots])]
     if args.openyr_build and args.room_password:
         bots.append(OpenYRHostBot(server, 'Eva_Host', args.game_version, args.openyr_build, args.room_password, args.guest_colour))
-        bots.append(OpenYRGuestBot(server, 'Dasha_Guest', args.game_version, args.openyr_build, args.room_password, args.guest_chat))
+        bots.append(OpenYRGuestBot(server, 'Dasha_Guest', args.game_version, args.openyr_build, args.room_password, args.guest_chat, args.guest_team))
     server.bots = bots
     print('CnCNet stand-in listening on 127.0.0.1:%d with %d bots' % (args.port, len(bots)), flush=True)
     async with listener:
