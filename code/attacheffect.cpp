@@ -105,9 +105,10 @@ int Self_Delay(TechnoTypeClass const * type)
 
 /// <summary>
 /// Attaches the warhead's effect to the object, or restarts the duration of the one it already
-/// has from that warhead unless the warhead is AttachEffect.Cumulative (Ares).
+/// has from that warhead unless the warhead is AttachEffect.Cumulative (Ares). The animation
+/// belongs to the attacker's house, which its damage then spares or helps.
 /// </summary>
-void AttachedEffectsClass::Attach(TechnoClass * owner, WarheadTypeClass const * warhead)
+void AttachedEffectsClass::Attach(TechnoClass * owner, WarheadTypeClass const * warhead, HouseClass const * attacker)
 {
 	AttachEffectTypeClass const & type = warhead->AttachEffect;
 	if (!type.Is_Defined()) {
@@ -138,7 +139,7 @@ void AttachedEffectsClass::Attach(TechnoClass * owner, WarheadTypeClass const * 
 	}
 
 	Force_Decloak(owner, type);
-	Update_Anim(owner, *effect);
+	Update_Anim(owner, *effect, attacker);
 }
 
 
@@ -326,16 +327,17 @@ bool AttachedEffectsClass::Is_Cloakable(void) const
  * The animation shows while the object is on the map and uncloaked, and, for a
  * TemporalHidesAnim effect, not being warped out. It loops until the effect ends.
  * The animation of the object's own effect belongs to the object's current owner, so
- * the damage it deals spares that house under an AffectsAllies=no warhead.
+ * the damage it deals spares that house under an AffectsAllies=no warhead. One shown again
+ * after it was hidden has no house, because the effect does not keep its attacker.
  */
-void AttachedEffectsClass::Update_Anim(TechnoClass * owner, EffectStruct & effect)
+void AttachedEffectsClass::Update_Anim(TechnoClass * owner, EffectStruct & effect, HouseClass const * attacker)
 {
 	AttachEffectTypeClass const & type = effect.Type();
 	bool const show = type.Animation != nullptr && !owner->IsInLimbo && owner->Cloak == UNCLOAKED
 		&& !(type.IsTemporalHidesAnim && owner->IsBeingWarpedOut);
 
 	if (show && effect.Anim == nullptr) {
-		effect.Anim = Create_Status_Anim(owner, type.Animation, nullptr);
+		effect.Anim = Create_Status_Anim(owner, type.Animation, attacker);
 	} else if (!show) {
 		Remove_Anim(effect);
 	}
