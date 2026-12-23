@@ -223,7 +223,7 @@ std::vector<HotkeyEntry> const Held_Table = {
 };
 
 // The Modern scheme. It lists every command whose key differs from Yuri's Revenge, and the keys it
-// keeps. ToggleAlliance and the left sidebar keys give way to attack-move and the Home key; the
+// keeps. ToggleAlliance moves from A, which is attack-move, to J. The left sidebar keys give way to the Home key, and the
 // sidebar pages move to Page Up and Page Down. The double press of a group number centres the group.
 std::vector<HotkeyEntry> const Modern_Table = {
 	{ "CenterView", 12 },
@@ -261,6 +261,7 @@ std::vector<HotkeyEntry> const Modern_Table = {
 	{ "InfantryTab", 69 },
 	{ "Follow", 70 },
 	{ "GuardObject", 71 },
+	{ "ToggleAlliance", 74 },
 	{ "ToggleRepair", 75 },
 	{ "ToggleSell", 76 },
 	{ "PreviousObject", 77 },
@@ -385,15 +386,19 @@ int Held_Binding_Version(std::string const & command)
 /// Returns the version of the build that added the press binding of a command OpenTS adds to the defaults,
 /// or 0 for a command that no later version added.
 /// </summary>
-int Added_Command_Version(std::string const & command)
+int Added_Command_Version(HotkeyEntry const & entry)
 {
-	if (command == "ReplayPause" || command == "ReplayFast") {
+	if (entry.Command == "ReplayPause" || entry.Command == "ReplayFast") {
 		return(6);
 	}
-	if (command == "PerfOverlay") {
+	if (entry.Command == "PerfOverlay") {
 		return(7);
 	}
-	if (command == "QuickSave" || command == "QuickLoad") {
+	if (entry.Command == "QuickSave" || entry.Command == "QuickLoad") {
+		return(8);
+	}
+	// Only the Modern key is new. A Classic file always had A, so one without it has had it removed.
+	if (entry.Command == "ToggleAlliance" && entry.Key == 74) {
 		return(8);
 	}
 	return(0);
@@ -513,11 +518,11 @@ void Upgrade_Hotkey_Entries(std::vector<HotkeyEntry> & entries, int version, std
 		return;
 	}
 
-	// A file of version 2 to 6 predates some of the Held entries, which Held_Binding_Version gives, or of
+	// A file of version 2 to 7 predates some of the Held entries, which Held_Binding_Version gives, or of
 	// the commands Added_Command_Version names. Its other bindings are kept as saved.
 	if (version >= 2) {
 		for (HotkeyEntry const & entry : current) {
-			if (version >= Added_Command_Version(entry.Command) || Names_Command(entries, entry.Command)) {
+			if (version >= Added_Command_Version(entry) || Names_Command(entries, entry.Command)) {
 				continue;
 			}
 			Add_If_Free(entries, entry);

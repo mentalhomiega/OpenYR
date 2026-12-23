@@ -959,6 +959,8 @@ static bool Init_Rules(void)
 	Session.Options.MCVRedeploy = Rule->IsMPMCVRedeploys;
 	Session.Options.CrapEngineers = Rule->IsMPMultiEngineer;
 	Session.Options.FogOfWar = Rule->IsMPFogOfWar;
+	// Unlike Yuri's Revenge, whose room starts from AlliesAllowed, a room lets players ally while the rules let alliances change.
+	Session.Options.AlliesAllowed = Rule->AllyChangeAllowed;
 	Session.Options.BridgeDestruction = Rule->IsMPBridgeDestruction;
 	Session.Options.Goodies = Rule->IsMPCrates;
 	Session.Options.Bases = Rule->IsMPBasesOn;

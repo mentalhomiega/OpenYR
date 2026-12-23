@@ -41,7 +41,7 @@ struct HotkeyEntry
 // version 2 builds. Version 3 adds the slots, the triggers, the control scheme and the timings.
 // Version 4 adds the grid build modifier of the Modern scheme. Version 5 adds the Classic attack-move
 // binding, Ctrl with Shift held. Version 6 adds the replay pause and fast keys, version 7 the
-// performance overlay key and version 8 the quick save and load keys. A key of modifier bits alone is written as their number, such as 768.
+// performance overlay key and version 8 the quick save and load keys and the Modern alliance key. A key of modifier bits alone is written as their number, such as 768.
 int const KEYBOARD_DEFAULTS_VERSION = 8;
 
 // The control schemes a keyboard file can name. Classic is Yuri's Revenge's keys; Modern is the

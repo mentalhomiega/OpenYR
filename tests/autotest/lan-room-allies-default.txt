@@ -1,0 +1,16 @@
+; A hosted LAN room starts with Allies allowed ticked, since the stock rules let players change alliances during a match
+; (AllyChangeAllowed=yes). A ticked box has an empty checked attribute and an unticked one none.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/lan-room-allies-default.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST attr"
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui click new
+ui waitfor switch-allies 60
+ui wait 1500
+ui attr #switch-allies input checked
+ui click cancel
+ui wait 1200
+ui quit
