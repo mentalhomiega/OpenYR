@@ -32,11 +32,6 @@ ui waitfor abort
 ui click abort
 ui wait 6000
 ui shot second-after-abort
-ui waitfor backdrop
-ui waitbutton Multiplayer 60
-ui press Multiplayer
-ui waitbutton Local network (LAN) 60
-ui press Local network (LAN)
 ui waitfor new 60
 ui wait 500
 ui click new
