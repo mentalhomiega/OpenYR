@@ -67,6 +67,7 @@
 #include "ipxmgr.h"
 
 #include "_surface.h"
+#include "autotest.h"
 #include "dbgprint.h"
 #include "dialog.h"
 #include "globals.h"
@@ -84,6 +85,7 @@
 #include "wspudp.h"
 
 #include <algorithm>
+#include <winsock.h>
 
 
 // The largest Global Channel packet, with its header, the UDP CRC and the tunnel header, fits one datagram.
@@ -206,6 +208,19 @@ IPXManagerClass::~IPXManagerClass(void)
 
 
 /// <summary>
+/// The address to bind for a wanted one, where 0 stands for every address. A test run binds this PC
+/// alone instead, so no copy of it is open to the network or asks the firewall to be.
+/// </summary>
+static uint32_t Bind_Address(uint32_t wanted)
+{
+	if (wanted == 0 && AutoTest_Active()) {
+		return(htonl(INADDR_LOOPBACK));
+	}
+	return(wanted);
+}
+
+
+/// <summary>
 /// Sets the manager up to play over the local network.
 /// Games are found by broadcasting onto every network the machine is attached to, and
 /// the players answering are recorded at the address their packets came from.
@@ -221,6 +236,7 @@ void IPXManagerClass::Configure_LAN(unsigned short port)
 
 	UDPInterfaceClass *udp = new UDPInterfaceClass;
 	udp->Set_Local_Port(port);
+	udp->Set_Local_Address(Bind_Address(0));
 	udp->Set_Destination_Port(port);
 	udp->Enable_Broadcast(true);
 
@@ -238,7 +254,10 @@ void IPXManagerClass::Configure_Direct()
 {
 	Shutdown();
 
-	PacketTransport = new UDPInterfaceClass;
+	UDPInterfaceClass *udp = new UDPInterfaceClass;
+	udp->Set_Local_Address(Bind_Address(0));
+
+	PacketTransport = udp;
 	TransportMode = TRANSPORT_DIRECT;
 }
 
@@ -259,6 +278,7 @@ void IPXManagerClass::Configure_Tunnel(unsigned short local_id, unsigned long tu
 
 	// The tunnel server replies to whatever port we send from, so any will do.
 	udp->Set_Local_Port(0);
+	udp->Set_Local_Address(Bind_Address(0));
 	udp->Configure_Tunnel(local_id, tunnel_ip, tunnel_port);
 
 	PacketTransport = udp;
@@ -278,7 +298,7 @@ void IPXManagerClass::Configure_Direct_Peers(unsigned short listen_port, uint32_
 
 	UDPInterfaceClass *udp = new UDPInterfaceClass;
 	udp->Set_Local_Port(listen_port);
-	udp->Set_Local_Address(local_address);
+	udp->Set_Local_Address(Bind_Address(local_address));
 	udp->Set_Destination_Port(listen_port);
 
 	PacketTransport = udp;

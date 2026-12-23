@@ -835,6 +835,8 @@ and merge of declaration text written for it.
 
 Two copies on one PC do not see each other's LAN games: the second takes the next free port and broadcasts to it. Start both copies with the environment variable `OPENYR_LAN_MEET=1`: the second broadcasts to the first copy's port and each copy drops only the packets from its own port, so the guest lists the host's game. `lan-guest-polish-host.txt` and `lan-guest-polish-guest.txt` use this to show a LAN lobby as a guest; their headers give the two commands, and the guest needs its own build folder (`-Build agent560`, a copy of `agent56`'s `bin\Release`) because runs of one build take turns.
 
+A run under `-AUTOTEST` binds 127.0.0.1 alone for its LAN lobby, match and tunnel sockets, and the LAN lobby broadcasts to 127.255.255.255, so a new test folder raises no firewall prompt and no other PC sees the game. A normal game binds every address as before.
+
 ## Solo skirmish
 
 A skirmish with no computer player is a solo game: the person plays alone, and the game does not end

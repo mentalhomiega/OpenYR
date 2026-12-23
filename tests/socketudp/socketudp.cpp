@@ -321,6 +321,37 @@ void Test_Broadcast_Addresses(void)
 }
 
 
+/// A transport bound to loopback broadcasts to this PC's copies and to no network it sits on.
+void Test_Loopback_Broadcast(void)
+{
+	uint32_t const loopback = 0x0100007f;
+
+	UDPInterfaceClass transport;
+	auto socket = std::make_unique<NullSocketClass>();
+	NullSocketClass * const wire = socket.get();
+	socket->Set_Interfaces({{0x0200a8c0, 0xff00a8c0}});
+	transport.Set_Socket(std::move(socket));
+	transport.Set_Local_Port(50000);
+	transport.Set_Local_Address(loopback);
+	transport.Set_Destination_Port(50000);
+	transport.Enable_Broadcast(true);
+	transport.Open_Socket();
+	transport.Start_Listening();
+
+	uint32_t own = 0;
+	if (transport.Get_Num_Local_Addresses() == 1) {
+		std::memcpy(&own, transport.Get_Local_Address(0), sizeof(own));
+	}
+	Check(own == loopback, "a loopback transport takes the loopback address as its only one");
+
+	char payload[] = "find";
+	transport.Broadcast(payload, sizeof(payload));
+	transport.Service();
+	Check(wire->Sent().size() == 1 && wire->Sent()[0].Address.Get_IP() == 0xffffff7f,
+		"its broadcast goes to the loopback network alone");
+}
+
+
 /// The payload carries a 4-byte CRC on the wire, so a payload of 1012 bytes makes a 1016-byte
 /// datagram. A datagram one byte larger is refused and never reaches the socket.
 void Test_Datagram_Limit(void)
@@ -422,6 +453,7 @@ int main(void)
 	Test_Malformed_Is_Rejected();
 	Test_Tunnel_Framing();
 	Test_Broadcast_Addresses();
+	Test_Loopback_Broadcast();
 	Test_Datagram_Limit();
 	Test_Refused_Datagram_Does_Not_Block();
 
