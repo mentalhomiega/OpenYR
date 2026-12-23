@@ -1,7 +1,7 @@
 ; The host of a CnCNet room under the tests/autotest/cncnet-room-coop test mod, with cncnet-room-coop-guest.txt. Alone on
-; the two-person co-op map the start note says it needs 2 people. With the guest in, the Co-Op Three mode needs 3, and Go!
+; the two-person co-op map the start note says it needs 2 people. With the guest in, the Co-Op Three mode needs 3, and Start
 ; stays off although the guest is ready. Battle and Change Map go to the normal map and back. On the two-person map, with the
-; guest ready, Go! starts the match, and both match copies (cncnet-room-coop-child.txt) must seat the map's ally and enemy
+; guest ready, Start starts the match, and both match copies (cncnet-room-coop-child.txt) must seat the map's ally and enemy
 ; after the people and stay in step.
 ; Expected: "needs 2 people" and "disabled go 1"; "needs 3 people" and "disabled go 1"; on the normal map no
 ; "Set by the map" row; then "disabled go 0". Each child logs the same houses and allies lines, four playing houses, and

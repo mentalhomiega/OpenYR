@@ -1,6 +1,6 @@
 ; The host of a CnCNet room, alone, under the tests/autotest/cncnet-room-coop test mod. On the normal map it sets one AI
 ; player, then picks the two-person co-op map with Change Map: the room lists the map's ally and enemy as locked rows, locks
-; AI Players at 2 and says the map needs 2 people, so Go! is off. The Co-Op Three mode says 3. Going back to Battle, and
+; AI Players at 2 and says the map needs 2 people, so Start is off. The Co-Op Three mode says 3. Going back to Battle, and
 ; picking the normal map with Change Map, gives the host its own one AI player back and takes the locked rows away.
 ; Expected: "room layout co-op ... ally 5/2/1 enemy 6/1/2", "#startnote This map needs 2 people. ...", "disabled go 1",
 ; "disabled aiplayers 1", "needs 3 people", then "disabled aiplayers 0" and value aiplayers 1.
