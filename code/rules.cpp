@@ -1039,7 +1039,9 @@ RulesClass::RulesClass(void) :
 	HunterSeekerDescendProximity(0),
 	HunterSeekerDescentSpeed(0),
 	HunterSeekerAscentSpeed(0),
-	HunterSeekerEmergeSpeed(0)
+	HunterSeekerEmergeSpeed(0),
+	QuakeDamagePercent(0),
+	QuakeChance(0)
 {
 	AIAutoDeployFrameDelay.Add(15);
 	AIAutoDeployFrameDelay.Add(25);
