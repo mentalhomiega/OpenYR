@@ -13,6 +13,7 @@
 
 #include "win.h"
 
+#include "autotest.h"
 #include "buildname.h"
 #include "dbgprint.h"
 #include "gamedirs.h"
@@ -358,16 +359,17 @@ std::string Size_Text(std::uint64_t bytes)
 }
 
 
-bool Open_Link(std::wstring const & url)
-{
-	if (Browse.TestLinks) {
-		DebugString("MODS would open %s\n", Wide_To_Utf8(url).c_str());
-		return true;
-	}
-	DebugString("MODS opening %s\n", Wide_To_Utf8(url).c_str());
-	return reinterpret_cast<INT_PTR>(ShellExecuteW(MainWindow, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL)) > 32;
 }
 
+
+bool Open_Link(std::wstring const & url)
+{
+	if (Browse.TestLinks || AutoTest_Active()) {
+		DebugString("LINK would open %s\n", Wide_To_Utf8(url).c_str());
+		return true;
+	}
+	DebugString("LINK opening %s\n", Wide_To_Utf8(url).c_str());
+	return reinterpret_cast<INT_PTR>(ShellExecuteW(MainWindow, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL)) > 32;
 }
 
 

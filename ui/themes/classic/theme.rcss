@@ -289,6 +289,38 @@ body.main #content button:active, body.singleplayer #content button:active, body
 	display: block;
 }
 
+/* The release notes link, shown as text rather than as a button. */
+#update #update-notes
+{
+	display: none;
+	position: relative;
+	left: 0;
+	top: 0;
+	width: auto;
+	height: 16dp;
+	margin-top: 6dp;
+	padding: 0;
+	border-width: 0;
+	font-size: 11dp;
+	line-height: 14dp;
+	text-align: left;
+	text-decoration: underline;
+	color: #4eb6dc;
+	background-color: transparent;
+	decorator: none;
+}
+
+#update #update-notes.shown
+{
+	display: block;
+}
+
+#update #update-notes:hover
+{
+	color: #ffffff;
+	decorator: none;
+}
+
 #update-buttons
 {
 	margin-top: 8dp;

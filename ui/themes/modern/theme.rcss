@@ -549,6 +549,38 @@ scrollbarvertical sliderarrowinc, scrollbarvertical sliderarrowinc:active
 	display: block;
 }
 
+/* The release notes link, shown as text rather than as a button. */
+#update #update-notes
+{
+	display: none;
+	position: relative;
+	left: 0;
+	top: 0;
+	width: auto;
+	height: 16dp;
+	margin-top: 6dp;
+	padding: 0;
+	border-width: 0;
+	font-size: var(--font-small);
+	line-height: 14dp;
+	text-align: left;
+	text-decoration: underline;
+	color: var(--t-muted, #a99bc9);
+	background-color: transparent;
+	decorator: none;
+}
+
+#update #update-notes.shown
+{
+	display: block;
+}
+
+#update #update-notes:hover
+{
+	color: var(--t-text-hot, #ffffff);
+	decorator: none;
+}
+
 #update-buttons
 {
 	margin-top: 8dp;

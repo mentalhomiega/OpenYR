@@ -478,6 +478,8 @@ bool Release_From_Json(JsonValueType const & root, ReleaseType & release, std::w
 
 	release.Draft = Bool_Member(root, "draft");
 	release.Prerelease = Bool_Member(root, "prerelease");
+	release.Page.clear();
+	String_Member(root, "html_url", release.Page);
 	release.Assets.clear();
 
 	JsonValueType const * assets = root.Find("assets");
@@ -726,6 +728,7 @@ UpdateType Decide_Update(std::wstring const & installed, ReleaseType const & rel
 	Choose_Patch(release, installed, patch_max_percent, update);
 	update.Offer = true;
 	update.Tag = release.Tag;
+	update.Page = release.Page;
 	update.Experimental = release.Prerelease;
 	update.Reason = Beta_Label(update.Offered) + (update.Experimental ? L" (experimental)" : L"") + L" is available; this install has " + Beta_Label(update.Installed) + L".";
 	return update;

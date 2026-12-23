@@ -1,0 +1,20 @@
+; The update panel has a What's New link to the offered release's page, the html_url the release feed gives. Expected: the
+; link shows for a feed with an https page and logs "LINK would open" with it when clicked, since an unattended run opens
+; nothing; it is hidden for a feed with no page and for one whose page is not an https address. No network is used.
+; Run: scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/update-panel-whats-new.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 60 -Filter "AUTOTEST shown|LINK|no such|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui updatecheck beta33 {"tag_name":"beta34","draft":false,"prerelease":false,"html_url":"https://github.com/mentalhomiega/OpenYR/releases/tag/beta34","assets":[{"name":"OpenYR-beta34-Setup.exe","size":3250000,"browser_download_url":"C:/test/OpenYR-beta34-Setup.exe"},{"name":"OpenYR-beta34-Setup.exe.sha256","browser_download_url":"C:/test/OpenYR-beta34-Setup.exe.sha256"}]}
+ui wait 1000
+ui shown update-notes
+ui shot update-whats-new
+ui problems
+ui click update-notes
+ui wait 800
+ui updatecheck beta33 {"tag_name":"beta34","draft":false,"prerelease":false,"assets":[{"name":"OpenYR-beta34-Setup.exe","browser_download_url":"C:/test/OpenYR-beta34-Setup.exe"},{"name":"OpenYR-beta34-Setup.exe.sha256","browser_download_url":"C:/test/OpenYR-beta34-Setup.exe.sha256"}]}
+ui wait 1000
+ui shown update-notes
+ui updatecheck beta33 {"tag_name":"beta34","draft":false,"prerelease":false,"html_url":"C:/Windows/notepad.exe","assets":[{"name":"OpenYR-beta34-Setup.exe","browser_download_url":"C:/test/OpenYR-beta34-Setup.exe"},{"name":"OpenYR-beta34-Setup.exe.sha256","browser_download_url":"C:/test/OpenYR-beta34-Setup.exe.sha256"}]}
+ui wait 1000
+ui shown update-notes
+ui quit
