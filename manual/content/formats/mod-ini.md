@@ -44,6 +44,7 @@ AI=ai.ini
 | --- | --- |
 | `Name` | The name the debug log and the [Mods screen](/using/mods/#the-mods-screen) give the mod. Without it, the name of the mod's folder. |
 | `Description` | A description of the mod, which the Mods screen shows for the selected mod. |
+| `Version` | The mod's version, which the title screen shows after its name. Without it, the title screen shows the name alone. |
 | `Rules` | The rules overlay |
 | `Art` | The art overlay |
 | `AI` | The AI overlay |

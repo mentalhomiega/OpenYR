@@ -3342,7 +3342,8 @@ static void Show_Title_Badges(UIMenuState & menu)
 {
 	menu.UpdateExitChoice = SEL_EXIT;
 	if (!Options.IsClassicMenus) {
-		menu.Version = Version_Text();
+		std::string const mods = Active_Mod_Titles();
+		menu.Version = mods.empty() ? Version_Text() : Version_Text() + "  |  " + mods;
 		menu.Profile = (Session.Handle[0] != 0) ? Session.Handle : Fetch_String(TXT_NONAME);
 	}
 }
@@ -3596,6 +3597,10 @@ int Main_Menu(unsigned int timeout)
 		}
 		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:ExitGame", "Exit Game"), SEL_EXIT, true});
 		if (Options.IsClassicMenus) {
+			std::string const mods = Active_Mod_Titles();
+			if (!mods.empty()) {
+				menu.Stamp.push_back(mods);
+			}
 			menu.Stamp.push_back(Version_Text());
 		}
 		Show_Title_Badges(menu);
