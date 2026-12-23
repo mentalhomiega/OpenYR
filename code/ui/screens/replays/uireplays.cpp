@@ -48,6 +48,11 @@ void UIReplaysPresenterClass::Execute(UIIntent const & intent)
 			Choice = UI_REPLAYS_KEEP;
 			Result = UI_RESULT_ACCEPTED;
 		}
+	} else if (intent.Name == "record") {
+		State.Record = (intent.Value != 0);
+		if (Set_Record) {
+			Set_Record(State.Record);
+		}
 	} else if (intent.Name == "cancel") {
 		Result = UI_RESULT_CANCELLED;
 	}
@@ -62,7 +67,7 @@ void UIReplaysPresenterClass::Refresh(void)
 std::string UIReplaysPresenterClass::Status(void) const
 {
 	if (State.Selected < 0 || State.Selected >= (int)State.Rows.size()) {
-		return(State.Rows.empty() ? State.EmptyText : std::string());
+		return(!State.Rows.empty() ? std::string() : State.Record ? State.EmptyText : State.OffText);
 	}
 	UIReplayRow const & row = State.Rows[(std::size_t)State.Selected];
 	return(row.Fault.empty() ? row.Note : row.Fault);
@@ -103,6 +108,7 @@ class UIReplaysViewClass : public UIRmlViewClass
 			Model.DirtyVariable("selected");
 			Model.DirtyVariable("status");
 			Model.DirtyVariable("keepcaption");
+			Model.DirtyVariable("record");
 		}
 
 	protected:
@@ -132,6 +138,7 @@ class UIReplaysViewClass : public UIRmlViewClass
 				&& model.Bind("backcaption", &state.BackCaption)
 				&& model.Bind("keepcaption", &KeepCaption)
 				&& model.Bind("faulty", &Faulty)
+				&& model.Bind("record", &state.Record)
 				&& model.Bind("status", &Status));
 		}
 

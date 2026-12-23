@@ -15,6 +15,7 @@
 </head>
 <body class="dlg dlg-replays" template="dialog" data-model="replays">
 	<p id="title">{{title}}</p>
+	<label class="check" id="switch-record" tip="Saves each skirmish and multiplayer match, so you can watch it here. The oldest are deleted to make room."><input type="checkbox" id="record" data-attrif-checked="record" data-event-click="queue('record', record ? 0 : 1)"/>Record</label>
 	<div id="heads"><span class="map">Map</span><span class="players">Players</span><span class="date">Date</span><span class="length">Length</span><span class="result">Result</span></div>
 	<div id="replays" class="list"><div class="rows">
 		<div class="item" data-for="row : rows" data-class-selected="it_index == selected" data-class-refused="row.fault != ''" data-event-click="queue('select', it_index)" data-event-dblclick="queue('open')"><span class="map">{{row.map}}</span><span class="players">{{row.players}}</span><span class="date">{{row.date}}</span><span class="length">{{row.length}}</span><span class="result">{{row.result}}</span></div>

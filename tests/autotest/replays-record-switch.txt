@@ -1,0 +1,32 @@
+; The Replays list has a Record switch bound to RecordReplays=. Expected: the switch is off at first and the empty list says
+; to turn on Record; after a click it is on, the list no longer says so, the switch is still on after leaving and
+; coming back, and Record replays on the Game tab of the options is on as well. Run with a user folder that holds no replays.
+; Run: scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/replays-record-switch.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 90 -Filter "AUTOTEST (checked|text)|no such|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Replays
+ui wait 1500
+ui checked record
+ui text #status
+ui shot replays-off
+ui click record
+ui wait 800
+ui checked record
+ui text #status
+ui shot replays-on
+ui problems
+ui press Back
+ui wait 1200
+ui press Replays
+ui wait 1200
+ui checked record
+ui press Back
+ui wait 1200
+ui press Options
+ui wait 2000
+ui click tab-game
+ui wait 800
+ui checked replays
+ui click footer-cancel
+ui wait 800
+ui quit

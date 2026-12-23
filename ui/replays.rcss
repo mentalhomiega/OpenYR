@@ -28,6 +28,13 @@
 	text-align: center;
 }
 
+#switch-record
+{
+	position: absolute;
+	right: 33dp;
+	top: 18dp;
+}
+
 #heads, #replays .item
 {
 	display: flex;
