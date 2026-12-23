@@ -88,6 +88,12 @@ class CDFileClass : public BufferIOFileClass
 		// Has the name find this file, ahead of the player's own directory, until another call. An empty name ends it.
 		static void Use_Received_File(std::string const & name, std::string const & path);
 
+		// Whether the name leads into the folders the game keeps or finds its files in. The disk is not asked.
+		static bool Is_In_Game_Folders(char const * name);
+
+		// While this is on, a file object given a name that leads anywhere else finds no file.
+		static void Keep_In_Game_Folders(bool on);
+
 	private:
 
 		char const * Capture_Name(char const * filename);

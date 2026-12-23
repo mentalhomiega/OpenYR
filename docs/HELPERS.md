@@ -54,7 +54,8 @@ needs them.
 | `Hires_Art_Folder(kind)` | `gamedirs.h` | The user directory's `HiRes/<kind>/` folder, ending in a separator, where converted high-resolution art goes. It is not made. |
 | `Audio_Test_Name(file)` | `gamedirs.h` | Path of a recording, audio log or decoded sound in the `AudioTest` folder of the user directory. |
 | `Executable_Path(&truncated)` | `gamedirs.h` | Full path of the running executable. A path longer than `MAX_PATH` is cut and `*truncated` is set. |
-| `Stays_In_Folder(name)` | `strutil.h` | Whether a file name from a map or mod leads to nothing outside the folder it is looked up in: no drive, server, root or `..`. Check it before opening a name another player may have written. |
+| `Stays_In_Folder(name)` | `strutil.h` | Whether a file name from a map or mod leads to nothing outside the folder it is looked up in: no drive, server, device, root or `..`. Check it before opening a name another player may have written. |
+| `CDFileClass::Is_In_Game_Folders(name)`, `CDFileClass::Keep_In_Game_Folders(on)` | `cdfile.h` | Whether a name that may carry a full path leads into a folder the game keeps or finds its files in, without asking the disk; and the switch that has file objects find nothing anywhere else, which is on while a replay is played. |
 | `Extension_Start(name)` | `strutil.h` | Position of the dot that starts the extension, or `npos`. A dot in a directory name does not count. |
 | `Base_Name(path)`, `Directory_Prefix(path)` | `strutil.h` | The part of a path after its last `/` or `\`, and the part up to and including it. Each is a view into `path`. |
 | `LCW_Uncomp_Checked(source, source_length, dest, dest_length)` | `lcw.h` | LCW decompression that never reads or writes outside the two buffers. Use it on data you did not build. `LCW_Uncomp` does no bounds check. |

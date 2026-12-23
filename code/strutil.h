@@ -244,8 +244,28 @@ inline std::string_view Directory_Prefix(std::string_view path)
 }
 
 
-// Whether a file name written in a data file leads to nothing outside the folder it is looked up in: it names no drive or
-// server, starts at no root and has no ".." part.
+// Whether one part of a path is a name Windows opens a device for, with any extension: CON, PRN, AUX, NUL, CONIN$, CONOUT$,
+// COM0 to COM9 and LPT0 to LPT9.
+inline bool Names_Device(std::string_view part)
+{
+	part = part.substr(0, part.find('.'));
+	while (part.ends_with(' ')) {
+		part.remove_suffix(1);
+	}
+	if (part.size() == 4 && part[3] >= '0' && part[3] <= '9') {
+		return(Starts_With_No_Case(part, "COM") || Starts_With_No_Case(part, "LPT"));
+	}
+	for (char const * device : {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}) {
+		if (Equals_No_Case(part, device)) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+// Whether a file name written in a data file leads to nothing outside the folder it is looked up in: it names no drive,
+// server or device, starts at no root and has no ".." part.
 inline bool Stays_In_Folder(std::string_view name)
 {
 	if (name.find(':') != std::string_view::npos || name.starts_with('\\') || name.starts_with('/')) {
@@ -253,7 +273,8 @@ inline bool Stays_In_Folder(std::string_view name)
 	}
 	while (!name.empty()) {
 		std::size_t const slash = name.find_first_of("\\/");
-		if (name.substr(0, slash) == "..") {
+		std::string_view const part = name.substr(0, slash);
+		if (part == ".." || Names_Device(part)) {
 			return(false);
 		}
 		name = slash == std::string_view::npos ? std::string_view() : name.substr(slash + 1);

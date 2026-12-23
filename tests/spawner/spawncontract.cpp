@@ -1564,6 +1564,23 @@ int main(void)
 		Check(Read(modeless, sizeof(modeless) - 1).LobbyChoice.empty(), "a choice without a mode is no choice");
 	}
 
+	/*
+	 * The launch text of a replay comes from whoever made it.
+	 */
+	{
+		static char const hostile[] =
+			"[Settings]\n"
+			"Scenario=XMP29U2.MAP\n"
+			"SaveGameName=\\\\host\\share\\a.sav\n"
+			"CustomLoadScreen=\\\\host\\share\\a.pcx\n"
+			"CustomLoadScreenPos=5,6\n";
+		SpawnerConfigClass config = Read(hostile, sizeof(hostile) - 1);
+		Check(config.CustomLoadScreen == "\\\\host\\share\\a.pcx" && config.SaveGameName == "a.sav", "a save's path is cut to its name");
+		config.Limit_To_Replay();
+		Check(config.CustomLoadScreen.empty() && config.CustomLoadScreenX == 0 && config.ScenarioName == "XMP29U2.MAP",
+			"a replay names no loading picture and keeps its map");
+	}
+
 	std::printf("\n%s\n", Failures == 0 ? "PASSED" : "FAILED");
 	return(Failures == 0 ? 0 : 1);
 }
