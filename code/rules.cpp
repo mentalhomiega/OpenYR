@@ -3571,8 +3571,13 @@ void RulesClass::Read_Powerups_For_Load(void)
 void RulesClass::Load(SaveStreamClass & stream)
 {
 	stream.Set_Context("RulesClass");
+	// A revision 189 save holds neither of these sounds, so the ones read with the rules before the load stay in place.
+	VocType const siren = BaseUnderAttackSound;
+	VocType const click = GUIBuildSound;
 	// The few members a save leaves out must not keep the last game's values.
 	Reset();
+	BaseUnderAttackSound = siren;
+	GUIBuildSound = click;
 	Read_Powerups_For_Load();
 	Serialize(stream);
 }
@@ -3952,12 +3957,12 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize_Local(RadarOff);
 	stream.Serialize_Local(ScoldSound);
 	stream.Serialize_Local(GUIMainButtonSound);
-	// A revision 189 save holds no siren, so the one read with the rules before the load stays in place.
+	// A revision 189 save holds no siren; Load keeps the one in force.
 	if (stream.Revision() >= 190) {
 		stream.Serialize_Local(BaseUnderAttackSound);
 	}
 	stream.Serialize_Local(GUITabSound);
-	// A revision 189 save holds no click, so the one read with the rules before the load stays in place.
+	// A revision 189 save holds no click; Load keeps the one in force.
 	if (stream.Revision() >= 190) {
 		stream.Serialize_Local(GUIBuildSound);
 	}
