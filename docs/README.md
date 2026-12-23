@@ -53,6 +53,7 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md) for contribution and review rules.
 - [Emissive mask](EMISSIVE_MASK.md): the mask that tells the HDR composite which pixels are light sources.
 - [Graphics device loss](DEVICE_LOSS.md): how the game restarts its renderer when the graphics device is lost, and what the devicelost test step covers.
 - [GPU map drawing](GPU_MAP.md), [GPU voxel drawing](GPU_VOXELS.md) and [drawing voxels straight into the scene](GPU_DIRECT_VOXELS.md): the GPU object pass.
+- [Drawing everything on the GPU](GPU_DRAW_ALL.md): what the processor still draws, what causes single slow frames, and the planned stages.
 - [Render thread](RENDER_THREAD.md): `RenderThread`, which moves Direct3D 11 submission and the present to a thread of its own.
 - [Performance timing](PERFORMANCE.md): the timing log, the performance overlay, zoom changes and the path search speed-ups.
 - [Performance rework plan](PERF_REWORKS.md): the large reworks ranked by gain for the work.
