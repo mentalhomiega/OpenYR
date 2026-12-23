@@ -1,8 +1,9 @@
 ; The light of an alpha lamp stays whole when single cells beside it are redrawn. A TSTLAMP stands at the edge of what the player has seen; soldiers
 ; placed further on lift the shroud round it cell by cell, and each lifted cell puts the lamp's light on again inside its own tile.
-; Expected: the windowcompare line shows no stale columns and rows. Before the fix the light went on through a tile mask of another size, which left
+; Expected: alphashapes 1, and the windowcompare line shows no stale columns and rows. Before the fix the light went on through a tile mask of another size, which left
 ; bright and dark streaks round the lamp until the view was drawn afresh.
-; Run: scripts/run_autotest.ps1 -Script tests/autotest/alpha-lamp-cell-redraw.txt -AIPlayers 0 -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST +(alphashapes|windowcompare)|Exception"
+; The stock files hold no picture for the lamp's light, so the mod alpha-lamp-cell-redraw (pass it with -Mods) brings one of its own.
+; Run: scripts/run_autotest.ps1 -Script tests/autotest/alpha-lamp-cell-redraw.txt -Mods tests/autotest/alpha-lamp-cell-redraw -AIPlayers 0 -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST +(alphashapes|windowcompare)|Exception"
 10 view 80 40
 20 own TSTLAMP 80 40
 40 alphashapes
