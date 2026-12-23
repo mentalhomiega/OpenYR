@@ -400,6 +400,12 @@ site_exclusions:
     classification: excluded
     reason: The lobby the skirmish screen remembers in [Skirmish], which the screen writes when it closes; the skirmish setup page owns it, and a launch file does not use it.
 
+  - path: code/ui/screens/skirmish/uiskirmishdlg.cpp
+    function: Read_Setup
+    keys: [ExtraSeats]
+    classification: excluded
+    reason: The added seats the skirmish screen remembers in [Skirmish], which the screen writes when it closes; the skirmish setup page owns it, and a launch file does not use it.
+
   # Map sizing for the menu battle's choice of map.
   - path: code/shellmap.cpp
     function: Map_Layout

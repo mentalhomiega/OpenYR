@@ -427,6 +427,10 @@ fixed_exclusions:
       - { file: code/keyboard.cpp, function: WWKeyboardClass::Down, expression: VK_CONTROL }
       - { file: code/keyboard.cpp, function: WWKeyboardClass::Down, expression: VK_MENU }
     reason: Reads the modifiers a bound key needs as held state; it does not dispatch a game command.
+  - sites:
+      - { file: code/ui/uishell.cpp, function: UIShellClass::Handle_Window_Event, expression: VK_F4 }
+      - { file: code/ui/uishell.cpp, function: UIShellClass::Handle_Window_Event, expression: VK_TAB }
+    reason: Keeps Alt with F4 and Alt with Tab out of the key capture box; it dispatches no command.
   - site: { file: code/keyboard.cpp, function: WWKeyboardClass::Handle_Window_Event, expression: VK_SCROLL }
     reason: Synchronizes the backend Scroll Lock state; it does not dispatch a game command.
   - sites:
