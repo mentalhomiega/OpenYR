@@ -1,12 +1,14 @@
 ; Mental Omega Soviet 11: Unshakeable (SMACHINE) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-smachine.txt -Mods MentalOmega -Map SMACHINE.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
-; Expected: game over: won from [WIN]3.Victory (frame 35423 when written); 01000101 China Destroyed springs once the Chinese have no units or structures and the player owns the Kanegawa Assembly
-; real: the saboteurs walk to the GATECH at 79,98 (phase 1) and a spawned engineer captures the Kanegawa Assembly CAKANE05 (the Chinese structure that Pacific hands over in phase 2; ALL_DESTROYED does not count it, it is Insignificant, and the win needs the player to own it). Forced: an infantry unit is walked into the phase 2 cell at 109,110 and the stabilizer cell at 124,92, and from frame 6000 every 300 frames the Chinese units and structure types and the paradrop plane PDPLANE are destroyed (the Chinese hold-out is not played). The long timers run by themselves.
+; Expected: game over: won from [WIN]3.Victory (frame 35674 when written); 01000101 China Destroyed springs once the Chinese have no units or structures and the player owns the Kanegawa Assembly
+; real: one saboteur walks to the SAM site at 66,101 and draws the guard dog away from the GATECH at 79,98, and the other walks in there behind its back (phase 1; its order is given twice, in case something on the road stops it) and a spawned engineer captures the Kanegawa Assembly CAKANE05 (the Chinese structure that Pacific hands over in phase 2; ALL_DESTROYED does not count it, it is Insignificant, and the win needs the player to own it). Forced: an infantry unit is walked into the phase 2 cell at 109,110 and the stabilizer cell at 124,92, and from frame 6000 every 300 frames the Chinese units and structure types and the paradrop plane PDPLANE are destroyed (the Chinese hold-out is not played). The long timers run by themselves.
 1 triggerlog 1
 1 detaillog 0
 1 waittrigger 01000036 4000
-300 capture SBTR 79 98
+300 capture SBTR 66 101 1
+550 capture SBTR 79 98
+700 capture SBTR 79 98
 1200 waittrigger 01000060 4000
 100 own E1 106 110
 120 move E1 109 110
