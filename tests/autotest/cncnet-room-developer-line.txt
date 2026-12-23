@@ -1,0 +1,23 @@
+; A hosted CnCNet room against the local stand-in: the Network line and the host commands show in debug mode only.
+; Start the stand-in first:  python scripts/cncnet_irc_standin.py --port 16668 --bots 3
+; Run with -Menus and -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16668", where netline reads 0,
+; and again with "`n[Options]`nDebugMode=yes" added, where it reads 1 and the chat lists the host commands.
+; Manual: needs the local CnCNet stand-in started by hand (see above).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Online lobby 60
+ui press Online lobby
+ui wait 12000
+ui set password test
+ui wait 500
+ui press Host Game
+ui wait 3000
+ui waitfor go 60
+ui wait 3000
+ui shown netline
+ui text #chat
+ui shot developer-line
+ui click cancel
+ui wait 1500
+ui quit

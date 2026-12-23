@@ -1020,10 +1020,11 @@ void CnCNetRoomServiceClass::Fill_Chat(UINetLobbyState & state)
 			}
 		}
 	}
-	// The match's network options are one line above the chat, not a chat line, so they stay in view and in one row.
+	// The match's network options are one line above the chat, not a chat line, so they stay in view and in one row. It and
+	// the commands that change them are for developers and show in debug mode only.
 	state.NetworkLine.clear();
 	state.NetworkTip.clear();
-	if (TheRoom.Status() == CnCNetRoomStatus::IN_ROOM) {
+	if (Options.DebugMode && TheRoom.Status() == CnCNetRoomStatus::IN_ROOM) {
 		std::string const described = NetTiming::Describe_Host_Options(NetworkOptions);
 		state.NetworkLine = "Network: " + described;
 		state.NetworkTip = "Network options for this match: " + described + "."
