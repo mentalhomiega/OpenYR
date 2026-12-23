@@ -1,0 +1,12 @@
+; Mental Omega co-op map Ego Ergo Hax [coop_sego]: Yunru hacks the Chronosphere with an attack order.
+; The hidden, cloaked tank at 110,29 carries the tag of trigger 01000616 (first damage). Her EMP shot at the Chronosphere (108,28) reaches it, since the tank stands inside the building's foundation.
+; Forced: a second Yunru is placed outside the wall at 117,33, under a force shield, so the walk through the base is not played here.
+; Expected: 01000616 [OBJ] Yunru Infiltrates springs within a second of the order, then 01000646 [OBJ]2.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-coop-sego-hack-play.txt -SpawnIni src-agent127/tests/autotest/mo-coop-sego-hack-play.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "sprung 010006(16|46)|AUTOTEST game over|Exception|AUTOTEST quit"
+1 detaillog 0
+1600 waittrigger 01000226 3000
+1610 own YUNRU 117 33
+1615 forceshield YUNRU 30000
+1620 strike YUNRU 108 28
+1810 waittrigger 01000616 900
+2000 quit

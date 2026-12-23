@@ -1,0 +1,20 @@
+; Mental Omega co-op map Cyberanatomy [coop_scyber]: Krukov and Reznov board the Kamaz and the match is won. The tester plays seat B, which owns the Kamaz.
+; The Kamaz waits for a full load (script 43), then drives off and leaves the map.
+; Forced: the Atomheart's capture (01000079) is run at frame 1000, a second Krukov is given to seat B, because the computer in seat A sends its own hunting, and the colonels are under a force shield.
+; The colonels board after 01000198. Until then the map's own hero-loss triggers are on and the truck's leaving would lose the match.
+; Expected: 01000487 [Obj 3] Win 01, 01000497 [Obj 3] Win 04, "Game end: USSR win".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-coop-scyber-truck-play.txt -SpawnIni src-agent127/tests/autotest/mo-coop-scyber-truck-play.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "sprung 01000(198|487|497)|Game end|AUTOTEST game over|Exception"
+1 detaillog 0
+910 forceshield KRUKOV 30000
+910 forceshield REZNOV 30000
+1000 runtrigger 01000079
+1010 waittrigger 01000247 3000
+1012 waitcell KAMAZ 146 105 0 600
+1013 waittrigger 01000198 1200
+1014 own KRUKOV 148 106
+1015 forceshield KRUKOV 30000
+1020 enter REZNOV 146 105
+1022 enter KRUKOV 146 105
+1410 waittrigger 01000487 3000
+1420 waittrigger 01000497 600
+1900 quit

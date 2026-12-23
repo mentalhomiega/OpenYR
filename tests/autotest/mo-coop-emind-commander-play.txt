@@ -1,0 +1,15 @@
+; Mental Omega co-op map Mind Over Matter [coop_emind]: the Soviet Commander's Borillo is shot by tanks and the match is won.
+; Seat C's units on the cells round the Borillo (253,147) spring trigger 01000305: the wounded Borillo when it moves, or its passenger when it is destroyed.
+; Forced: the first objective's end (01000269) is run at frame 600, and four Mirage Tanks are placed beside the Borillo and ordered to attack it.
+; Expected: 01000305 [Ob2] Complete?, 01000293 [Ob2] K.O., 01000318 [End] Win, "Game end: PsiCorps win".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-coop-emind-commander-play.txt -SpawnIni src-agent127/tests/autotest/mo-coop-emind-commander-play.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "sprung 01000(305|293|318)|Game end|AUTOTEST game over|Exception"
+1 detaillog 0
+600 runtrigger 01000269
+610 waittrigger 01000275 3000
+630 own MGTK 248 147
+630 own MGTK 249 150
+630 own MGTK 249 148
+630 own MGTK 250 151
+640 strikeobj ARMA 253 147 6 all MGTK
+810 waittrigger 01000305 3000
+2500 quit
