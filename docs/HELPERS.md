@@ -295,6 +295,7 @@ a default and returns it when the section or entry is missing.
 
 | Helper | Header | Use |
 |---|---|---|
+| `Palette_Scheme_Drawer(name, house, red, green, blue)` | `custompalette.h` | The drawer of a palette file in a house's colours at a light level, kept and shared between the objects that use it. |
 | `RGBClass`, `HSVClass` | `rgb.h`, `hsv.h` | Colours that convert to each other with a cast. `RGBClass::Lerp(a, b, t)` interpolates and clamps. |
 | `Fetch_Scheme_By_Name(name)` | `scheme.h` | A `ColorScheme` by name. `Fetch_Scheme_Index_By_Name` gives its index. |
 | `House_Display_Scheme(house)`, `House_Display_RGB(house)` | `playerdisplay.h` | The scheme and radar colour to draw a house with in the current view, including the colour-blind-safe view. Do not read the house colour directly for display. |
@@ -323,6 +324,10 @@ a default and returns it when the section or entry is missing.
 | `WrittenRects` | `writtenrects.h` | The rectangles of a buffer that its writers named since a reader last took them: `Note`, `Note_Run` and `Note_Picture` add, `Take` moves them out. The GPU map pass uploads from these lists. |
 | `WriteWatch_Serial(memory)` | `writewatch.h` | A number that tells a block `WriteWatch_Alloc` made from a later block made at the same address, for a cache keyed by the block's memory. |
 | `DSurface::Scroll(dx, dy)` | `dsurface.h` | Moves the picture of a surface constructed with `scrolls` without copying it. False means nothing moved and the caller must copy. |
+| `GScreenClass::Is_Map_Picture_Kept()` | `gscreen.h` | Whether this draw may keep the map picture of the last one. A draw that depends on the kept picture asks this in place of the single conditions. |
+| `Redraw_Map_After_Device_Restart()` | `gscreen.h` | Draws the whole map again after the display device came back, so a paused game does not show an empty map. |
+| `Iso_Tile_Mask()` | `isotype.h` | The mask of the pixels a flat cell's diamond covers. |
+| `LineDashPattern` | `surface.h` | The sixteen on and off steps that `Draw_Dashed_Line` and `Draw_Masked_Dashed_Line` take. |
 | `RingBuffer16` | `ringbuffer.h` | The 16-bit ring of entries that `ZBuffer` and `ABuffer` derive from: pan, fill, reset, reframe and the wrap helpers. A third buffer kept beside the tactical view derives from it and passes its clear value. |
 | `DSurface::Reframe(dx, dy, width, height)`, `RingBuffer16::Reframe(bounds, offset, keep)` | `dsurface.h`, `ringbuffer.h` | Change the size of the picture or covered area within the size the object was made for, moving the picture in place as a scroll does. False means it does not fit and nothing changed. `Surface::Get_Capacity()` is that size; planes kept beside a surface take it. |
 | `DSurface::Note_Written(rect)`, `RingBuffer16::Note_Written(rect)` | `dsurface.h`, `ringbuffer.h` | Names a rectangle of the picture a draw wrote, so the GPU map pass uploads it ([GPU_MAP.md](GPU_MAP.md#uploads)). |
@@ -421,6 +426,8 @@ a default and returns it when the section or entry is missing.
 | `Speak(voice)`, `Speak_Eva(name)` | `vox.h` | EVA speech. |
 | `Apply_Sound_Mix()`, `Modern_Sound_Mix_In_Force()` | `voc.h` | Gives the engine the sound mix and the speech duck in force, the sound INI's `[General]` choice over the player's option; call it after changing either. |
 | `Voc_Count()`, `Voc_Type_Data(voc)` | `voc.h` | The number of sound list entries, and an entry's sound data with its sample names. |
+| `Stop_All_Sound_Effects(fadems)` | `voc.h` | Ends every sound effect and unit voice, at once or over a fade. |
+| `Movie_Is_Paused(handle)`, `Ingame_Movie_Holds_Game()` | `movies.h` | Whether a radar movie stands still, and whether one holds the game's clock until it ends. |
 | `AudioTrace.Write(kind, format, ...)` | `audio/audiotrace.h` | Writes an audio test log line with the game frame and audio clock. Check `AudioTrace.Is_On()` first so a run without the log pays nothing. |
 | `Audio_Write_Wav(path, samples, frames, rate, channels)`, `AudioWavWriterClass` | `audio/audiowav.h` | Writes 16-bit PCM WAV files, whole or a block at a time. |
 | `Post_Player_Message(text, ticks)` | `playerdisplay.h` | Message in the local player's scheme. |
