@@ -149,7 +149,7 @@ watch. If someone has joined but not pressed Accept, the host's Start reads Forc
 Up to four people can also watch a match that is already running. This works on a local network only
 for now, not in the CnCNet lobby.
 
-- The host switches on Late Spectators in the room before Go!. It is off each time a room opens.
+- The host switches on Late Spectators in the room before the match starts. It is off each time a room opens.
 - To watch, open Local network (LAN), pick the running game in the Network games list and press Watch.
   You need the same OpenYR build and the same mods as the host.
 - You see the match three minutes behind the players and cannot give orders. If it has run for less
