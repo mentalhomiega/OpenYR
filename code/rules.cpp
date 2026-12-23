@@ -815,6 +815,7 @@ RulesClass::RulesClass(void) :
 	GUIMainButtonSound(VOC_NONE),
 	BaseUnderAttackSound(VOC_NONE),
 	GUITabSound(VOC_NONE),
+	GUIBuildSound(VOC_NONE),
 	TeslaCharge(VOC_NONE),
 	TeslaZap(VOC_NONE),
 	GenericClick(VOC_NONE),
@@ -1567,6 +1568,7 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		GUIMainButtonSound = ini.Get_VocType(AUDIOVISUAL, "GUIMainButtonSound", GUIMainButtonSound);
 		BaseUnderAttackSound = ini.Get_VocType(AUDIOVISUAL, "BaseUnderAttackSound", BaseUnderAttackSound);
 		GUITabSound = ini.Get_VocType(AUDIOVISUAL, "GUITabSound", GUITabSound);
+		GUIBuildSound = ini.Get_VocType(AUDIOVISUAL, "GUIBuildSound", GUIBuildSound);
 		TeslaCharge = ini.Get_VocType(AUDIOVISUAL, "TeslaCharge", TeslaCharge);
 		TeslaZap = ini.Get_VocType(AUDIOVISUAL, "TeslaZap", TeslaZap);
 		BlowupSound = ini.Get_VocType(AUDIOVISUAL, "BlowupSound", BlowupSound);
@@ -3856,6 +3858,10 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 		stream.Serialize(BaseUnderAttackSound);
 	}
 	stream.Serialize(GUITabSound);
+	// A revision 189 save holds no click, so the one read with the rules before the load stays in place.
+	if (stream.Revision() >= 190) {
+		stream.Serialize(GUIBuildSound);
+	}
 	stream.Serialize(TeslaCharge);
 	stream.Serialize(TeslaZap);
 	stream.Serialize(GenericClick);

@@ -1,0 +1,25 @@
+; A click on a sidebar picture plays GUIBuildSound, as the sidebar button of Yuri's Revenge does (0x6AAD00).
+; The player's structures give the cameos; each press below is followed by the step that names it.
+; Expected: "Sound: MenuClick" after the start of the power plant (frame 50), its hold (60), its cancel (70), the start of
+; a soldier (90), the second soldier queued behind him (100), the removal of one (110) and the cancel of the last (130),
+; and after the press on the superweapon in the superweapon sidebar (160).
+; Run: scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/cameo-click-sound.txt -Country 0 -Seconds 90 -Filter "AUTOTEST frame|AUTOTEST +(superbar|cameopress)|Sound: MenuClick|Speech: request|Exception"
+8 uimd fps-superbar-uimd.ini
+10 command CenterBase
+20 own GACNST 60 36
+21 own GAPOWR 64 36
+22 own GAPILE 56 36
+40 sounds 1
+50 cameopress GAPOWR left
+60 cameopress GAPOWR right
+70 cameopress GAPOWR right
+90 cameopress E1 left
+100 cameopress E1 left
+110 cameopress E1 right
+120 cameopress E1 right
+130 cameopress E1 right
+150 supercameo NukeSpecial
+155 superbar
+160 superbarclick 0
+200 sounds 0
+210 quit

@@ -1392,6 +1392,9 @@ class RulesClass
 		 */
 		VocType GUITabSound;
 
+		// The click of a sidebar picture that orders, holds, cancels or places something (GUIBuildSound=).
+		VocType GUIBuildSound;
+
 		/*
 		 * This is the sound effect played as a defensive structure charges its turret
 		 * before it fires.

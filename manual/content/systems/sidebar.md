@@ -65,6 +65,8 @@ The sidebar is the fixed-width panel along the right edge of the screen. From th
 
 Each tab's tooltip names it: Structures Tab, Armory Tab, Infantry Tab or Vehicles Tab. The modern interface's fifth tab is named Support Powers Tab.
 
+A click on a cameo that the sidebar accepts plays [`GUIBuildSound`](/keys/guibuildsound/).
+
 A tab with no cameos is disabled. A click on it does nothing, and its tooltip adds `(Disabled)` on a second line. A click on an enabled tab plays `GUITabSound`, including a click on the tab already shown.
 
 The shown tab changes in two cases:

@@ -27015,6 +27015,24 @@ GDIWallDefenseCoefficient:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+GUIBuildSound:
+  key: GUIBuildSound
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: sound
+    status: generated
+    _provenance:
+      default_candidate: none
+      declared_in: RulesClass
+      member: GUIBuildSound
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 GUIMainButtonSound:
   key: GUIMainButtonSound
   scopes:

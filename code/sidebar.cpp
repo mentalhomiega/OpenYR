@@ -3170,7 +3170,11 @@ static void Click_Cameo_Produce(RTTIType otype, int oid)
 	FactoryClass const * factory = PlayerPtr->Fetch_Factory(otype, oid);
 	bool const queues = otype != RTTI_BUILDINGTYPE || Rule->IsBuildingProductionQueue;
 	int const count = queues ? Cameo_Produce_Count(factory) : 1;
-	if (factory != NULL && (factory->Is_Building() || factory->Has_Production_Target())) {
+	bool const busy = factory != NULL && (factory->Is_Building() || factory->Has_Production_Target());
+	if (!(busy && !queues) && PlayerPtr->Can_Build(Fetch_Techno_Type(otype, oid), false, false) != -1) {
+		Sound_Effect(Rule->GUIBuildSound);
+	}
+	if (busy) {
 		if (!queues) {
 			Speak(VOX_NO_FACTORY);
 		} else {
@@ -3217,7 +3221,7 @@ void SidebarClass::Super_Cameos(std::vector<SuperWeaponType> & list)
 
 /// <summary>
 /// Does what a press on a superweapon cameo does, wherever the cameo is drawn. A right press leaves
-/// targeting mode. A left press fires a weapon that is ready and needs no target, starts aiming one that does,
+/// targeting mode. A left press clicks, fires a weapon that is ready and needs no target, starts aiming one that does,
 /// and makes the weapon's impatient reply when it is still charging; a weapon that fires on its own ignores it.
 /// </summary>
 /// <param name="spc">The weapon the cameo stands for.</param>
@@ -3228,6 +3232,7 @@ void SidebarClass::Press_Super_Weapon(SuperWeaponType spc, bool right)
 		Map.IsTargettingMode = SUPER_NONE;
 		return;
 	}
+	Sound_Effect(Rule->GUIBuildSound);
 
 	if ((unsigned)spc < (unsigned)PlayerPtr->SuperWeapon.Count()) {
 		if (PlayerPtr->SuperWeapon[spc]->Can_Place()) {
@@ -3335,6 +3340,8 @@ int SidebarClass::StripClass::SelectClass::Action(unsigned flags, KeyNumType & k
 				*/
 				if (factory != NULL) {
 
+					Sound_Effect(Rule->GUIBuildSound);
+
 					/*
 					**	Cancels placement mode if the sidebar factory is abandoned or
 					**	suspended.
@@ -3361,6 +3368,7 @@ int SidebarClass::StripClass::SelectClass::Action(unsigned flags, KeyNumType & k
 					 */
 					FactoryClass * fptr = PlayerPtr->Fetch_Factory(otype, oid);
 					if (fptr != NULL && fptr->Is_Queued(choice)) {
+						Sound_Effect(Rule->GUIBuildSound);
 						Cameo_Abandon(otype, oid, choice);
 					}
 				}
@@ -3382,6 +3390,7 @@ int SidebarClass::StripClass::SelectClass::Action(unsigned flags, KeyNumType & k
 								Map.IsTargettingMode = SUPER_ANY;
 							}
 						} else {
+							Sound_Effect(Rule->GUIBuildSound);
 							BuildingClass * builder = pending->Who_Can_Build_Me(false, false);
 							if (!builder) {
 								OutList.push_back(EventClass(pending->Owner(), EventClass::ABANDON, otype, oid));
@@ -3413,6 +3422,7 @@ int SidebarClass::StripClass::SelectClass::Action(unsigned flags, KeyNumType & k
 						**	The factory must have been in a suspended state. Resume construction
 						**	normally.
 						*/
+						Sound_Effect(Rule->GUIBuildSound);
 						Queue_Produce(otype, oid);
 					}
 
