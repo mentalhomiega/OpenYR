@@ -1,0 +1,5 @@
+; Four houses on a two-player map whose trees leave no open ground for another base. The search for a start had no end, so the loading
+; screen stayed for ever.
+; Expected: two "sits out" lines, the match runs, and no Exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/open-ground-none.txt -Mods tests/autotest/hostile-maps -Map CRAMPED.MAP -AIPlayers 3 -Width 800 -Height 600 -Seconds 90 -Uncapped -Filter "starts at waypoint|start position|sits out|AUTOTEST frame|Exception"
+60 quit

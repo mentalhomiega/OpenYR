@@ -1,0 +1,7 @@
+; Six houses on a two-player map: the four without a numbered start get random open ground. Each lies at least 16 cells from every other
+; start and where a vehicle can drive to one of them.
+; Expected: four "Random multiplayer start waypoint added" lines, or "Spread multiplayer start added" for those the random tries did not serve,
+; startcheck finds all six houses, and no Exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/open-ground-spacing.txt -Map XMP29U2.MAP -AIPlayers 5 -Width 800 -Height 600 -Seconds 120 -Uncapped -Filter "start waypoint added|Spread|starts at waypoint|startcheck|sits out|Exception"
+10 startcheck
+12 quit
