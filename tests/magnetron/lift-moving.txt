@@ -1,0 +1,30 @@
+; A Magnetron lifts an enemy Rhino (HTNK) that is driving, then is ordered away so that it drops it. gamemd's ImbueLocomotor (0x71016F to 0x7101CF)
+; ends the step the vehicle is on. Expected: the Rhino stays on the cell where it falls and then goes on with a new order. Before the fix it jumped back
+; to the cell it was entering when it was lifted. The passable lines show the cells round the lift free while it hangs.
+; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/magnetron/lift-moving.txt -Seconds 150 -Filter "AUTOTEST   (where|wherewalk|lift|passable)|Exception"
+300 own TELE 54 40
+301 spawn HTNK 62 36
+302 reveal
+303 view 58 40
+304 enemymove HTNK 62 50
+320 strikeobj TELE 62 38 6
+330 where HTNK
+340 where HTNK
+350 wherewalk HTNK
+350 lift HTNK
+360 where HTNK
+370 where HTNK
+380 lift HTNK
+400 where HTNK
+401 passable 62 38
+402 passable 62 39
+403 passable 62 40
+404 passable 62 41
+410 move TELE 46 40
+430 lift HTNK
+460 where HTNK
+490 where HTNK
+520 where HTNK
+550 where HTNK
+600 where HTNK
+610 quit

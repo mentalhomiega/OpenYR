@@ -5787,7 +5787,7 @@ void TechnoClass::Stun(void)
 {
 	Assign_Target(NULL);
 	Assign_Destination(NULL);
-	Transmit_Message(RADIO_OVER_OUT);
+	Transmit_To_All(RADIO_OVER_OUT);
 	Detach_All();
 	Unselect();
 }
@@ -8639,7 +8639,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 			Release_Dependents_On_Death(source);
 			Play_Death_Voices(warhead);
 
-			Transmit_Message(RADIO_OVER_OUT);
+			Transmit_To_All(RADIO_OVER_OUT);
 			Stun();
 
 			/*
@@ -15609,7 +15609,10 @@ void TechnoClass::Imbue_Locomotor(TechnoClass * source, ClassID const & locomoto
 	if (SpawnManager) {
 		SpawnManager->Kill_Nodes();
 	}
+	// The vehicle gives up the cell it was entering and its step, and stands where it is lifted (ImbueLocomotor, 0x71016F to 0x7101CF).
+	foot->Locomotion->Mark_All_Occupation_Bits(MARK_UP);
 	foot->Locomotion->Stop_Moving();
+	foot->Drop_Step();
 	Mark(MARK_UP);
 	carrier->Link_To_Object(this);
 	std::unique_ptr<ILocomotion> own = std::move(foot->Locomotion);
