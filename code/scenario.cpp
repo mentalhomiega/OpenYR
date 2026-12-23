@@ -3272,9 +3272,11 @@ void Assign_Houses(void)
 	// the mod says each plays alone.
 	LobbyLayoutType const layout = Mod_Lobby_Session_Layout();
 	if (layout.Coop) {
+		// Marked first: online, a person's new alliance regroups the computer players unless the game has teams, which
+		// would put a computer player on the people's team back with the enemy.
+		Scen->TeamsPresent = true;
 		Ally_Players_By_Kind(true, layout.EnemiesAllied && layout.Allies.empty());
 		Ally_Computer_Seats(layout);
-		Scen->TeamsPresent = true;
 	}
 
 	for (char const * name : {"Neutral", "Special"}) {
