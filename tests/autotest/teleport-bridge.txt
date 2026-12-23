@@ -1,0 +1,23 @@
+; Teleports onto and off a high bridge deck. A Chrono Legionnaire (CLEG) goes from the west bank of Potomac's north bridge onto the deck at 84,49 and back to
+; the bank, and an empty Chrono Miner (CMIN) that drove onto the deck goes to a refinery. gamemd's TeleportLocomotionClass::Process (0x71968A to 0x7196B2)
+; takes the bridge flag from the landing cell. Expected: on the deck CLEG reads onbridge 1 agl 0, back on the bank onbridge 0 agl 0, and both units live.
+; Before the fix CLEG read onbridge 0 with agl 416 on the deck, and a unit that jumped off the deck was destroyed.
+; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/teleport-bridge.txt -Map Potomac.mmx -Seconds 200 -Filter "AUTOTEST( +(bridgeobj|warp)| wait)|Harvester|Exception"
+30 reveal
+31 view 84 49
+35 own GAREFN 66 48
+40 grantunit CLEG 76 49
+41 grantunit CMIN 76 50
+60 order CLEG 84 49
+61 order CMIN 84 50
+70 bridgeobj CLEG
+300 bridgeobj CLEG
+301 waitcell CMIN 84 50 1 1500
+302 bridgeobj CMIN
+303 load CMIN
+310 order CLEG 76 47
+311 enter CMIN 66 48
+600 bridgeobj CLEG
+600 bridgeobj CMIN
+900 bridgeobj CMIN
+910 quit

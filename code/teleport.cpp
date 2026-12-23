@@ -742,6 +742,9 @@ void TeleportLocomotionClass::Start_Warp(void)
 	LinkedTo->Mark(MARK_UP);
 	LinkedTo->PositionCoord = landing;
 	LinkedTo->RenderPrevCoord = COORD_NONE;
+	// A cell with a bridge is landed on at the deck (TeleportLocomotionClass::Process, 0x71968A to 0x7196B2).
+	LinkedTo->IsOnBridge = Map[landing].IsUnderBridge;
+	LinkedTo->HeightAGL = 0;
 	LinkedTo->Mark(MARK_DOWN);
 	WarpPhase = TELEPORT_HOLD;
 	WarpEnd = Frame + delay;
