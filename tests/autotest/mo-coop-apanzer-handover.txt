@@ -1,0 +1,7 @@
+; Mental Omega co-op map Panzer Ace [coop_apanzer]: giving the Stalin's Fists to their seats does not count as destroying them.
+; Each of the six Fists carries a destroyed-by-anything trigger, linked to the trigger that hands it to seat C or D at the start.
+; Expected: no Fist trigger before frame 110, then only 01000533 [Stalin]Fist A_Destroyed, for the one Fist the script destroys.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-coop-apanzer-handover.txt -SpawnIni src-agent127/tests/autotest/mo-coop-apanzer-handover.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 100 -Uncapped -Filter "sprung 010005(33|42|53|57|61|65)|AUTOTEST game over|Exception|AUTOTEST quit"
+1 detaillog 0
+110 killtag 01000534
+114 quit
