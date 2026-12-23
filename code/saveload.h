@@ -21,6 +21,7 @@
 #include <utility>
 #include <vector>
 
+class SaveFileClass;
 class SaveStreamClass;
 class SaveVersionInfo;
 struct SaveTraceEntry;
@@ -62,6 +63,8 @@ std::unique_ptr<T> Load_Object_As(SaveStreamClass & stream)
 
 bool Get_Savefile_Info(char const * name, SaveVersionInfo * info);
 bool Save_Game(const char *file_name, char const * descr);
+bool Build_Save_File(SaveFileClass & file, char const * descr);
+bool Write_Save_File(SaveFileClass const & file, std::string const & path);
 bool Load_Game(const char *file_name);
 bool Load_Left_Game_Unplayable(void);
 void Load_Forget_Unplayable(void);

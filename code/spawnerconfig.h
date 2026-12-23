@@ -31,7 +31,7 @@ class SpawnerConfigClass
 	public:
 
 		// Bump when the game's reading of a launch file or the wire format of a network packet changes; it feeds the session identity.
-		static constexpr int SCHEMA_VERSION = 8;
+		static constexpr int SCHEMA_VERSION = 9;
 
 		// One seat per house a match may hold, and the fifty scenario flags the engine keeps.
 		// Only the first MAX_NETWORK_PLAYERS seats may be people; the rest are computer players. A CnCNet room holds MAX_CNCNET_PLAYERS.
@@ -106,6 +106,7 @@ class SpawnerConfigClass
 		bool LoadSaveGame = false;
 		std::string SaveGameName;
 		int AutoSaveInterval = 0;
+		int AutoSaveKeep = 0;		// The timed saves a match against other machines keeps; 0 keeps them all.
 		int NextCampaignAutoSave = 0;
 		int NextSkirmishAutoSave = 0;
 

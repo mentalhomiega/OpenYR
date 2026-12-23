@@ -10,6 +10,7 @@
 
 #include "spawnerconfig.h"
 
+#include "autosave.h"
 #include "cncnet/spawnkeys.h"
 #include "crc.h"
 #include "diff.hh"
@@ -48,7 +49,7 @@ char const * const READ_SETTINGS[] = {
 	"FrameSendRate", "MaxAhead", "Protocol", "HostTiming", "MeasuredMaxAhead", "StartRoundTrip", "QuickMatch", "SkipScoreScreen", "DifficultyBasedAINames",
 	"CoachMode", "AutoSurrender", "AttackNeutralUnits", "ScrapMetal", "ParallelPaths", "PlayMoviesInMultiplayer",
 	"CustomLoadScreen", "DifficultyName", "SyncLog", "CustomLoadScreenPos", "Name", "Color", "ColorRGB", "Side",
-	"IsSpectator", "Ip",
+	"IsSpectator", "Ip", "AutoSaveKeep",
 };
 
 
@@ -591,6 +592,7 @@ void SpawnerConfigClass::Read_INI(INIClass const & ini)
 	// AutoSaveGame wins when a file writes both keys; the CnCNet client writes AutoSaveInterval.
 	AutoSaveInterval = ini.Get_Int(SETTINGS, "AutoSaveInterval", AutoSaveInterval);
 	AutoSaveInterval = ini.Get_Int(SETTINGS, "AutoSaveGame", AutoSaveInterval);
+	AutoSaveKeep = std::clamp(ini.Get_Int(SETTINGS, "AutoSaveKeep", AutoSaveKeep), 0, MULTIPLAYER_SAVE_SLOTS / 2);
 
 	// The client counts automatic saves from one; the game counts from zero.
 	NextCampaignAutoSave = Count_From_Zero(ini.Get_Int(SETTINGS, "NextSPAutoSaveId", 1));

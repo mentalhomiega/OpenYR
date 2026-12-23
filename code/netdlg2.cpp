@@ -24,6 +24,7 @@
 #include "deploymentconfig.h"
 #include "_timer.h"
 #include "addon.h"
+#include "autosave.h"
 #include "autotest.h"
 #include "conquer.h"
 #include "data.h"
@@ -51,6 +52,7 @@
 #include "nettiming.h"
 #include "newmenu.h"
 #include "rules.h"
+#include "savemgr.h"
 #include "scenario.h"
 #include "sdl/sdlwindow.h"
 #include "sendfile.h"
@@ -439,6 +441,14 @@ static void Net2Apply_Network_Options(void)
 {
 	Session.NetworkTimingChoice = Lan_Network_Options.Timing;
 	Session.CommProtocol = Lan_Network_Options.Protocol == 0 ? COMM_PROTOCOL_SINGLE_NO_COMP : COMM_PROTOCOL_MULTI_E_COMP;
+}
+
+
+// Every player of the match saves it on the same frames, at the interval the host sent.
+static void Set_Match_Autosave(int frames)
+{
+	SaveManager.Set_Match_Autosave(frames, AutosaveClass::SLOT_COUNT);
+	DebugString("[Lobby] The match saves itself every %d frames\n", frames);
 }
 
 
@@ -1312,6 +1322,8 @@ bool Net2Remote_Connect(void)
 			gpacket.Command = NET_GO;
 			gpacket.ResponseTime.OneWay = Session.MaxAhead;
 			gpacket.ResponseTime.Options = NetTiming::Pack_Host_Options(Lan_Network_Options);
+			gpacket.ResponseTime.AutosaveFrames = AutosaveClass::Match_Interval(Options.AutoSaveMinutes, NetTiming::Game_Speed_Frame_Rate(Session.Options.GameSpeed));
+			Set_Match_Autosave(gpacket.ResponseTime.AutosaveFrames);
 			for (int i = 1; i < Session.Players.Count(); i++) {
 				Ipx.Send_Global_Message(&gpacket, sizeof(gpacket), 1, &(Session.Players[i]->Address));
 			}
@@ -2512,16 +2524,14 @@ static void Get_Join_Responses(void)
 					PMessagePrintf(ColorSystem, "The host started the match without waiting for you to accept.");
 				}
 				if (Session.GPacket.Command == NET_GO) {
-					// A host that chose nothing sends the short packet, which leaves these at the defaults.
-					NetTiming::HostNetworkOptions received_options;
-					if (Session.GPacketlen >= static_cast<int>(offsetof(GlobalPacketType, ResponseTime) + sizeof(GlobalPacketType::ResponseTime))) {
-						std::optional<NetTiming::HostNetworkOptions> const unpacked = NetTiming::Unpack_Host_Options(Session.GPacket.ResponseTime.Options);
-						if (!unpacked) {
-							DebugString("Dropped a start packet with unreadable network options.\n");
-							continue;
-						}
-						received_options = *unpacked;
+					// A host that chose nothing sends the short packet, and the fields past its end are read as zeros, the defaults.
+					std::optional<NetTiming::HostNetworkOptions> const unpacked = NetTiming::Unpack_Host_Options(Session.GPacket.ResponseTime.Options);
+					if (!unpacked || !AutosaveClass::Match_Interval_Is_Valid(Session.GPacket.ResponseTime.AutosaveFrames)) {
+						DebugString("Dropped a start packet with unreadable options.\n");
+						continue;
 					}
+					Set_Match_Autosave(Session.GPacket.ResponseTime.AutosaveFrames);
+					NetTiming::HostNetworkOptions const received_options = *unpacked;
 					Lan_Network_Options = received_options;
 					if (!received_options.Is_Default()) {
 						PMessagePrintf(ColorSystem, "The host chose: %s.", NetTiming::Describe_Host_Options(received_options).c_str());

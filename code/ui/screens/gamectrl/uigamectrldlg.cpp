@@ -143,7 +143,8 @@ class UIGameControlsEngineServiceClass : public UIGameControlsServiceClass
 			// A launch file's interval stays in charge of the games it starts.
 			if (!Spawner_Is_Requested()) {
 				SaveManager.Autosave.Set_Interval_Minutes(minutes);
-				if (GameActive) {
+				// The machines of a match count to its next timed save alike.
+				if (GameActive && !Session.Has_Peers()) {
 					SaveManager.Autosave.Schedule(Frame);
 				}
 			}

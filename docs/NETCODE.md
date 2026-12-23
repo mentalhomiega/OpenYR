@@ -399,21 +399,31 @@ The preparation adds about 0.3 seconds to the loading. `scripts/tick_gaps.py` li
 
 ## Timed saves
 
-A match started from the LAN lobby or an online room makes no timed saves: `SaveManagerClass::Autosave_Service` arms one in a network match only when a launch file is in force, and only
-at the `AutoSaveGame` or `AutoSaveInterval` it gives, and the room's launch file gives none. The CnCNet client can write the key.
+A match started from the LAN lobby or an online room saves itself at the interval of the host's `AutoSaveMinutes` (10 by default, 0 for off). `AutosaveClass::Match_Interval` turns the minutes into frames at the match's game speed,
+and every machine gets that number: in the `AutosaveFrames` field of `NET_GO` on a LAN, and as the room option `AutoSave` in an online room (absent when off), which the room's launch file writes as `AutoSaveInterval`.
+A match the CnCNet client launches uses the `AutoSaveInterval` or `AutoSaveGame` of its launch file as before.
 
-They are off because each one holds the match up on every machine at the same frame. Measured on 22 December 2026 with `AutoSaveGame=` in two copies on one PC, the frame of a save took:
+`SaveManagerClass::Autosave_Service` arms a save when the frame count reaches the interval, on the same frame everywhere. Nothing local moves that count in a network match: not the player's own setting, not a save a player made, and not a save that failed on one machine.
 
-| Match | Time |
-| --- | --- |
-| Yuri's Revenge, XMP29U2, one save | 86 and 95 ms |
-| Mental Omega, XMP29U2, four saves | 148 to 228 ms |
+**Keeping the machines apart from the disk.** The state has to be collected between two frames, so that part holds the match up. Compressing the file and writing it happen on another thread (`SaveManagerClass::MatchSaveWrite`); the next save, a load, the out-of-sync dialog and the next match wait for it first.
 
-A save of a large Mental Omega mission took 335 ms on the same PC. A slower machine takes longer, and the others wait for it. The saves did not put the copies out of sync (6,336 frames in Mental Omega, 4,148 in Yuri's Revenge).
-Writing the file is under a third of the time; the rest is collecting the state, which has to happen between two frames.
+**Which saves are offered.** `MatchSavesClass` ([`code/matchsaves.h`](../code/matchsaves.h)) lists the saves of the match. A save is named by its frame and the sync checksum of that frame, since the file number is only good on one machine.
+`Execute_DoList` keeps the last frame on which each player's checksum matched, and a save becomes offered once every player still in the match has passed its frame. When the match goes out of sync, or a load is agreed on, the saves nobody confirmed are deleted.
+The load request carries the frame and the checksum, and each machine loads its own file of that save. In the out-of-sync dialog the heartbeats list the saves each machine holds, and only one that all hold can be picked.
 
-So a match that goes out of sync has a saved game only when a player saved it, which the pause menu offers in an online match and not on a LAN, or when the launch file asked for timed saves. The out-of-sync dialog
-looks for one when it opens (`DesyncDialogClass::Has_Saves`) and leaves Load Game out when there is none.
+**How many are kept.** The lobbies' matches offer the five newest timed saves (`AutosaveClass::SLOT_COUNT`; `AutoSaveKeep=5` in the room's launch file). A sixth file stays for a machine a few frames behind. A launch file without `AutoSaveKeep` keeps every save, because the CnCNet client lists `SVGM_nnn.NET` from 000 on without gaps.
+
+A match cannot be resumed from the LAN lobby or a room after everyone has left it: `NET_LOADGAME` is read but nothing sends it, and a launch file refuses a save of a LAN match. A saved match can only be loaded while its players are still connected.
+
+**What a save costs.** Measured with two copies on one PC, the time the match stands still for one save:
+
+| Match | Saves | Pause |
+|---|---|---|
+| Yuri's Revenge, The Alamo, two players, first 6000 frames, a save every 600 | 9 on each side | 27 to 40 ms |
+| Yuri's Revenge, `XMP22S8.MAP`, two players and six computer players, up to frame 37000, a save every 6000 | 6 on each side | 51 to 72 ms |
+| Mental Omega, the same map and players, up to frame 36800, a save every 6000 | 6 on each side | 114 to 182 ms |
+
+The types and the map take most of it, so the pause depends on the rules and the map size more than on how far the match has come. At normal speed a game frame lasts 17 to 67 ms, so a save is a hitch of a few frames, once in ten minutes by default. The 37000 frames of the Yuri's Revenge match and the 36800 of the Mental Omega match stayed in sync, and the same match with and without saves gave the same checksums on the 92 frames both logged.
 
 ## Measurements
 

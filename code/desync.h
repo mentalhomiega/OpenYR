@@ -9,10 +9,13 @@
 
 #pragma once
 
+#include "matchsaves.h"
 #include "sun.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
+#include <vector>
 
 /*
  * Bookkeeping for the out-of-sync dialog: who has been heard from and who has left. Times
@@ -30,6 +33,11 @@ class DesyncClass
 		void Begin(std::int64_t now);
 
 		void Heard(int house, std::int64_t now);
+
+		// The saves of the match that house said it can load. Until it has said so, nothing is known of them.
+		void Heard_Saves(int house, std::vector<MatchSaveIDType> const & saves);
+		std::optional<bool> Holds_Save(int house, MatchSaveIDType const & id) const;
+
 		bool Is_Silent(int house, std::int64_t now) const;
 
 		bool Heartbeat_Is_Due(std::int64_t now) const;
@@ -46,6 +54,7 @@ class DesyncClass
 
 		std::int64_t LastHeard[MAX_NETWORK_PLAYERS] = {};
 		std::int64_t LastHeartbeat = 0;
+		std::optional<std::vector<MatchSaveIDType>> SavesHeld[MAX_NETWORK_PLAYERS];
 		bool HasLeft[MAX_NETWORK_PLAYERS] = {};
 		std::string LeftName[MAX_NETWORK_PLAYERS];
 };

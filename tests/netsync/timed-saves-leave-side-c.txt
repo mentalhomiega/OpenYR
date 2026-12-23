@@ -1,0 +1,13 @@
+; Side C of timed-saves-load-side-a.txt when a player has left before the split: it leaves the match on frame 1500, after the first save.
+; The two that stay go on saving, and the save of frame 2000, made after side C left, is loaded by both.
+; Run: scripts/run_netsync.ps1 -Build agent130 -Map XMP29U2.MAP -ThirdSeat -SettingsLines AutoSaveInterval=1000,AutoSaveKeep=2 -ScriptA src-agent130/tests/netsync/timed-saves-load-side-a.txt -ScriptC src-agent130/tests/netsync/timed-saves-leave-side-c.txt -ForceDesyncB 2990 -InterfaceStyle Modern -Width 1280 -Height 720 -Seconds 130 -KeepDir <folder>
+1 log netsync side C: leaves the match early
+1500 command Options
+ui waitfor abort 60
+ui wait 500
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui wait 3000
+ui quit

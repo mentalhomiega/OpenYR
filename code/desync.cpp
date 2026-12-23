@@ -9,6 +9,8 @@
 
 #include "desync.h"
 
+#include <algorithm>
+
 
 void DesyncClass::Begin(std::int64_t now)
 {
@@ -16,6 +18,7 @@ void DesyncClass::Begin(std::int64_t now)
 		LastHeard[house] = now;
 		HasLeft[house] = false;
 		LeftName[house].clear();
+		SavesHeld[house].reset();
 	}
 	LastHeartbeat = now - HEARTBEAT_INTERVAL_MS;
 }
@@ -26,6 +29,23 @@ void DesyncClass::Heard(int house, std::int64_t now)
 	if (Is_House(house)) {
 		LastHeard[house] = now;
 	}
+}
+
+
+void DesyncClass::Heard_Saves(int house, std::vector<MatchSaveIDType> const & saves)
+{
+	if (Is_House(house)) {
+		SavesHeld[house] = saves;
+	}
+}
+
+
+std::optional<bool> DesyncClass::Holds_Save(int house, MatchSaveIDType const & id) const
+{
+	if (!Is_House(house) || !SavesHeld[house]) {
+		return(std::nullopt);
+	}
+	return(std::find(SavesHeld[house]->begin(), SavesHeld[house]->end(), id) != SavesHeld[house]->end());
 }
 
 

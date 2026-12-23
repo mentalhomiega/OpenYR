@@ -9,6 +9,7 @@
 
 #include "cncnet/cncnetspawn.h"
 
+#include "autosave.h"
 #include "cncnet/cncnetlobby.h"
 #include "cncnet/cncnettext.h"
 #include "cncnet/spawnkeys.h"
@@ -364,6 +365,11 @@ std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string
 	line("FogOfWar", Yes_No(options, CNCNET_OPTION_FOG_OF_WAR, false));
 	line("MCVRedeploy", Yes_No(options, CNCNET_OPTION_MCV_REDEPLOY, true));
 	line("MultiEngineer", Yes_No(options, CNCNET_OPTION_MULTI_ENGINEER, false));
+	int const autosave = std::atoi(Option(options, CNCNET_OPTION_AUTOSAVE, "0").c_str());
+	if (autosave != 0 && AutosaveClass::Match_Interval_Is_Valid(autosave)) {
+		line("AutoSaveInterval", std::to_string(autosave));
+		line("AutoSaveKeep", std::to_string(AutosaveClass::SLOT_COUNT));
+	}
 	for (auto const & key : lobby.Keys) {
 		Put_Setting(ini, key.first, key.second);
 	}

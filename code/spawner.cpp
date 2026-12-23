@@ -351,7 +351,7 @@ static void Spawner_Bind_Autosave(void)
 {
 	// A launch file counts in frames, which every machine of a network game shares.
 	SaveManager.Autosave.Set_Interval_Minutes(0);
-	SaveManager.Autosave.Set_Interval(SpawnConfig.AutoSaveInterval);
+	SaveManager.Set_Match_Autosave(SpawnConfig.AutoSaveInterval, SpawnConfig.AutoSaveKeep);
 	SaveManager.Autosave.Seed_Slots(SpawnConfig.NextCampaignAutoSave, SpawnConfig.NextSkirmishAutoSave);
 }
 
