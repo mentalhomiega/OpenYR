@@ -2,13 +2,17 @@
 ; mission is won at frame 120.
 ; Expected: in the audio log, the loop that starts at frame 100 stops right after "AUTOTEST game over", before the score screen opens. The AUDIOLOG
 ; lines name no sound effect after it that belongs to the mission. Before the fix the loop never stopped.
-; Run: scripts/run_autotest.ps1 -Script tests/autotest/mission-end-sounds.txt -Campaign -Map ALL01UMD.MAP -Width 800 -Height 600 -Seconds 90 -Filter "AUTOTEST|AUDIOLOG|Speech|Exception"
+; Run: scripts/run_autotest.ps1 -Script tests/autotest/mission-end-sounds.txt -Campaign -Map ALL01UMD.MAP -Width 800 -Height 600 -Seconds 120 -Filter "AUTOTEST (game over|score)|RocketeerMoveLoop|AUDIOLOG.*(start|stop|end)|Exception"
 ui briefing
+0 continuewin
+20 volume sound 0.7
+20 volume voice 1
 60 sounds 2
 100 playsound RocketeerMoveLoop
 110 speak EVA_NewConstructionOptions
 110 speak EVA_UnitReady
 120 trigaction 1 0 0
-200 quit
-ui wait 9000
+1500 quit
+ui waitfor stamp
+ui wait 1500
 ui quit
