@@ -461,7 +461,7 @@ body.seatrow #players { height: 96dp; }
 	opacity: 0.4;
 }
 
-/* What Go! or Accept is waiting for, in the gap between the kick button and the others. */
+/* What Start or Accept is waiting for, in the gap between the kick button and the others. */
 #startnote { display: block; left: 64dp; top: 352dp; width: 362dp; height: 28dp; line-height: 14dp; overflow: hidden; font-size: 12dp; }
 .guest #startnote { left: 27dp; width: 385dp; }
 

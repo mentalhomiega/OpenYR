@@ -353,7 +353,7 @@ static std::string Host_Start_Problem(std::string const & note, int starts, Seat
 		return(Sides_Problem(people + computers, watching));
 	}
 	if (people < 2 && computers == 0) {
-		return("Go! waits for another player to join, or for AI Players above 0.");
+		return("Start waits for another player to join, or for AI Players above 0.");
 	}
 	std::string const too_few = Lan_Lobby_Layout(true).People_Problem(people);
 	if (!too_few.empty()) {

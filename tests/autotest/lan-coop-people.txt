@@ -1,4 +1,4 @@
-; One person hosts a LAN game of the lan-coop-people test mod. Its co-op map needs two people (MinPlayers=2), so Go! is off and the start
+; One person hosts a LAN game of the lan-coop-people test mod. Its co-op map needs two people (MinPlayers=2), so Start is off and the start
 ; note says so. Its challenge map needs one, so the match starts against the map's computer player.
 ; Expected: "AUTOTEST text #startnote This map needs 2 people. ..." and "AUTOTEST disabled go 1", then "disabled go 0" and the log has
 ; "lancoop frame 300".

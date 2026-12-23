@@ -20,9 +20,9 @@ ui wait 1500
 ui press Skirmish
 ui wait 3000
 ui battleview
-ui press OK
+ui press Start
 ui wait 6000
 ui wait 20000
 ui battleview
-ui press OK
+ui press Start
 ui wait 6000

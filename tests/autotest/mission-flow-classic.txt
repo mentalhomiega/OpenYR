@@ -36,7 +36,7 @@ ui press New Campaign
 ui waitfor campaigns
 ui wait 1000
 ui selected campaigns
-ui press OK
+ui press Start
 ui wait 4000
 ui problems
 200 quit

@@ -123,7 +123,7 @@ client uses too, so a stock client in the channel sees nothing it does not know.
 | Kick | Tells the guest why (`OYRREFUSE`), then removes it. | `KICK` |
 | Ban | Kicks, then refuses the nick for the rest of this room's session. A ban is never written to a file. | `MODE #room +b nick!*@*` before the `KICK`; a nick that gets in anyway is kicked again |
 | Lock / Unlock | Nobody new gets in; the players in the room stay. The game list shows the padlock. | `MODE #room +i` and `-i`; the room's `GAME` listing carries the locked flag |
-| Auto-start | Starts the match by itself the moment every guest is ready, as a press of Go! does. | Nothing: it only changes when the host's own screen presses Go! |
+| Auto-start | Starts the match by itself the moment every guest is ready, as a press of Start does. | Nothing: it only changes when the host's own screen presses Start |
 
 The XNA client's game lobby has the same four: Kick and Ban, Lock Game, and Auto Launch (since 3.0.1), as our research
 of the client lists them. We have not read its source for these controls, so the wire commands above are the chat
@@ -143,7 +143,7 @@ The list is `CnCNetIgnore.ini` in the user folder: a `[Format]` `Version=1` entr
 nicks. It holds nicks only and is kept between sessions. A nick matches without regard to case, with the chat network's
 folding of `[]\~` and `{}|^`.
 
-The host's Go! reads Force start while guests are not ready and the start can be forced; it asks first and names them. The messages and the rules are in NETCODE.md under Force start.
+The host's Start reads Force start while guests are not ready and the start can be forced; it asks first and names them. The messages and the rules are in NETCODE.md under Force start.
 
 The code: `CnCNetRoomClass::Ban_Player`, `Set_Locked`, `Set_Auto_Start` (`code/cncnet/cncnetroom.*`), `CnCNetIgnoreListClass`
 (`code/cncnet/cncnetignore.*`), `CnCNetLobbyClass::Set_Ignored`, and the file in `code/ui/uicncnetignore.*`.
@@ -176,7 +176,7 @@ can fight, the "Watching:" line and the host's `/spectators on|off` command. A m
 in a room with a spectator in it, so the text of a room without spectators is unchanged.
 
 - Skirmish: Spectator is the last choice in the country list, after the selectors, on the person's row only. The choice is not remembered. The
-  row's start, colour and team are off and the colour button says Spectator. Go! needs two sides among the computer players.
+  row's start, colour and team are off and the colour button says Spectator. Start needs two sides among the computer players.
 - CnCNet room: Spectator is side -3 (`CNCNET_SPECTATOR_SIDE`) in the room's player list; no colour, start or team travel with it.
   A joiner who arrives when every seat is taken becomes a spectator. The host turns spectators off for the room with `/spectators off`,
   which adds the option `Spectators=0` to the room options and puts spectators back on a side. The channel limit rises to 16 once
@@ -278,7 +278,7 @@ A mod's `[Lobby] CoopEnemiesAllied=no` leaves each computer seat on its own team
 The Gedo Edition's "Co-Op MO2Easy" and "Co-Op MO2Hard" write `HHumanPlayersOnly` in their sections; the client reads
 nothing from that key, so we do not either, and those modes leave the AI slider where the seats put it.
 
-A LAN or CnCNet host with fewer people than the map's `MinPlayers` cannot start: Go! is off and the note reads "This map needs 2 people.
+A LAN or CnCNet host with fewer people than the map's `MinPlayers` cannot start: Start is off and the note reads "This map needs 2 people.
 Computer players cannot take their place." Every Mental Omega co-op map has `MinPlayers=2`, and its challenge maps have 1. The
 maps give units, heroes and entry triggers to each of the two seats, so a seat without a person leaves some of them out of the match.
 The skirmish lobby lists a co-op mode only when the mod does not mark it `MultiplayerOnly`; there the start note says how many people the map is made

@@ -1230,7 +1230,7 @@ body.netgame #kick.disabled, body.netgame #kick.disabled:active, body.netgame #k
 	decorator: none;
 }
 
-/* The button row: Kick at the left, what Go! or Accept is waiting for in words in the gap, then the pair. */
+/* The button row: Kick at the left, what Start or Accept is waiting for in words in the gap, then the pair. */
 body.netgame #roombar
 {
 	left: 28dp;

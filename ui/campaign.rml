@@ -23,7 +23,7 @@
 	<div id="summary" data-if="hassummary">{{summary}}</div>
 	<div id="buttons">
 		<button id="missions" data-event-click="queue('missions')">Mission Select</button>
-		<button id="ok" data-event-click="queue('ok')">[[TXT_OK]]</button>
+		<button id="ok" data-event-click="queue('ok')">Start</button>
 		<button id="cancel" data-event-click="queue('cancel')">[[TXT_CANCEL]]</button>
 	</div>
 </body>

@@ -14,7 +14,7 @@ ui press Online lobby
 ui wait 6000
 ui set password test
 ui wait 500
-ui press Host game
+ui press Host Game
 ui waitfor go 60
 ui wait 8000
 ui text #mapname

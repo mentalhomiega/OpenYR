@@ -21,10 +21,10 @@ ui press Online lobby
 ui wait 34000
 ui set password test
 ui wait 500
-ui press Host game
+ui press Host Game
 ui wait 30000
 ui shot match-idle-room
-ui press Go!
+ui press Start
 ui wait 60000
 ui shot match-idle-match
 ui wait 30000
