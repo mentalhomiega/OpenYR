@@ -126,6 +126,8 @@ Accessibility, Performance and Mods.
 - Building and infantry animations that look stuck, flicker or play at the wrong time.
 - Turn a mod on, restart, and check that it is still on and loaded.
 - Loading screens at your normal resolution, and your own custom maps.
+- To add a downloaded map, press Open Maps Folder on the Select Map screen, put the .yrm or .mpr
+  file there, then open Skirmish or LAN again.
 - The intro and campaign briefing movies. We decode them ourselves, so report stutter, lost sound or
   wrong colors.
 - The sidebar with Graphics > Modern interface on and off.

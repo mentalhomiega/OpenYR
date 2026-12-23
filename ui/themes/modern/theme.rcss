@@ -2669,7 +2669,8 @@ body.dlg-scenario #detail { margin-top: var(--gap-3); line-height: 20dp; }
 body.dlg-scenario #file { line-height: 20dp; }
 body.dlg-scenario #hint { margin-top: var(--gap-3); line-height: 18dp; font-size: var(--font-small); color: var(--t-muted, #a99bc9); }
 body.dlg-scenario #buttons { margin-top: var(--gap-3); }
-body.dlg-scenario #buttons #random { width: auto; min-width: var(--btn-wide-w); }
+body.dlg-scenario #buttons #random,
+body.dlg-scenario #buttons #folder { width: auto; min-width: var(--btn-wide-w); }
 
 /* The CnCNet lobby: the title and status over a rule, the games and the chat as lists of the usual row height, the join
    and host buttons as in-panel buttons, and Back as the big button at the lower right. */

@@ -50,6 +50,7 @@
 	<div id="buttons">
 		<button id="ok" class="big primary" data-class-disabled="rows.size == 0" data-event-click="queue('ok')">[[TXT_OK]]</button>
 		<button id="random" class="big" data-if="randomoffered" data-event-click="queue('random')">Create Random Map</button>
+		<button id="folder" class="big" tip="Open the folder for downloaded maps. Reopen Skirmish or LAN to list new ones." data-event-click="queue('folder')">Open Maps Folder</button>
 		<button id="cancel" class="big" data-event-click="queue('cancel')">[[TXT_CANCEL]]</button>
 	</div>
 </body>
