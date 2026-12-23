@@ -579,6 +579,10 @@ bool Parse_Command(std::string_view line, Command & command, std::string & error
 		}
 		return(true);
 	}
+	if (cmd->String == "seat") {
+		command.Kind = CommandKind::SEAT;
+		return(Read_Int(root, "house", command.Seat, error));
+	}
 	if (cmd->String == "save") {
 		command.Kind = CommandKind::SAVE;
 		JsonValue const * name = root.Find("name");

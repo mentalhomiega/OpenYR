@@ -36,6 +36,7 @@ One line is one JSON object, in UTF-8, at most 1 MiB. The client sends commands 
 | `reset` | `mod`, `map`, `campaign`, `difficulty`, `seed` | Refused by the game. A process plays one scenario, so the runner (`env.py`) starts a new game for a reset. The fields are the ones the runner reads. |
 | `coverage` | `invulnerable`, `credits`, `reveal` | The test-only logic coverage mode, described below. Replies `{"ok":true,"coverage":bool}`. |
 | `save` | `name` | Writes a save game of the running match (letters, digits, `-`, `_` and `.`, at most 64) into the game's saved-games folder, and replies `{"ok":true,"saved":bool}`. A new game can start from it. |
+| `seat` | `house` | Turns the bridge to that house of a skirmish: observations and orders are then that house's. A computer seat is played by a person from then on, so one client can play both human seats of a co-op map. Replies `{"ok":true,"seat":bool}`. |
 | `quit` | | Replies `{"ok":true,"bye":true}` and ends the game with code 0. |
 
 A reply is `{"ok":true,"tag":...,"results":[...],"obs":{...}}` or `{"ok":false,"error":"..."}`. A command that does not parse, or names an action that does not exist, gets an error and changes nothing.

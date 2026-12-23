@@ -242,6 +242,39 @@ bool Network_Match(void)
 }
 
 
+// The house whose view the bridge reports and whose orders it gives; NULL is the player's own.
+HouseClass * Seat = NULL;
+
+// Makes the bridge's house the player for as long as it lives, so that views and orders are that house's own.
+struct SeatView
+{
+	SeatView(void) : Player(PlayerPtr) {if (Seat != NULL) PlayerPtr = Seat;}
+	~SeatView(void) {PlayerPtr = Player;}
+	HouseClass * const Player;
+};
+
+
+// Turns the bridge to a house of a skirmish. A computer seat becomes a person's from then on, as in a game two people play:
+// a co-op map has a second human seat that a skirmish fills with a computer.
+bool Take_Seat(int house)
+{
+	if (Session.Type != GAME_SKIRMISH || house < 0 || house >= Houses.Count() || Houses[house]->Class->IsMultiplayPassive) {
+		return(false);
+	}
+	Seat = Houses[house];
+	if (!Seat->IsHuman) {
+		Seat->IsHuman = true;
+		Seat->IQ = PlayerPtr->IQ;
+		Seat->Assign_Handicap(DIFF_NORMAL);
+		if (Frame == 0) {
+			Seat->Credits = Session.Options.Credits;	// a computer starts with a multiple of it
+		}
+		DebugString("AGENTBRIDGE house %d is played by a person\n", house);
+	}
+	return(true);
+}
+
+
 char Kind_Of(RTTIType rtti)
 {
 	switch (rtti) {
@@ -483,6 +516,7 @@ void Fill_Map(Observation & observation, int grid)
 
 Observation Build_Observation(bool full_triggers, int grid)
 {
+	SeatView const view;
 	Observation o;
 	o.Frame = Frame;
 	o.Scenario = Scen != NULL ? Scen->ScenarioName : "";
@@ -590,6 +624,7 @@ bool Order_To_Cell(TechnoClass * techno, MissionType mission, Cell const & cell)
 
 std::string Do_Action(Action const & action)
 {
+	SeatView const view;
 	if (Over) {
 		return("refused: game over");
 	}
@@ -793,6 +828,9 @@ bool Serve_Command(Command const & command)
 			Apply_Coverage(true);
 			Write_Simple_Reply(command.Tag, "coverage", CoverageOn);
 			return(false);
+		case CommandKind::SEAT:
+			Write_Simple_Reply(command.Tag, "seat", Take_Seat(command.Seat));
+			return(false);
 		case CommandKind::SAVE: {
 			std::string file = command.SaveName;
 			if (file.find('.') == std::string::npos) {
@@ -957,6 +995,7 @@ void AgentBridge_Scenario_Cleared(void)
 {
 	Records.clear();
 	NewlySprung.clear();
+	Seat = NULL;
 }
 
 
