@@ -13,6 +13,7 @@
 
 #include "dbgprint.h"
 #include "monotonic.h"
+#include "slowdraw.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -229,9 +230,33 @@ void Clear_State(void)
 
 // Closes one sample of every phase in the domain. A phase still open is not sampled, so a
 // domain must end outside its own phases.
+// Hands the sample's total to the slow sample log, with its phases of half a millisecond or more when it is slow.
+void Note_Slow_Sample(PerfDomain domain)
+{
+	if (!Slow_Draw_On) {
+		return;
+	}
+	static constexpr PerfPhase Totals[PERF_DOMAIN_COUNT] = {PERF_FRAME_LOGIC, PERF_DRAW_TOTAL, PERF_PRESENT_TOTAL};
+	double const total = Phase_Nanoseconds(Phases[Totals[domain]].Accumulated) / 1000000.0;
+	std::string text;
+	if (Slow_Draw_Wants(total)) {
+		for (int phase = 0; phase < PERF_PHASE_COUNT; phase++) {
+			double const milliseconds = Phase_Nanoseconds(Phases[phase].Accumulated) / 1000000.0;
+			if (Perf_Phase_Domain((PerfPhase)phase) == domain && milliseconds >= 0.5) {
+				char entry[64];
+				std::snprintf(entry, sizeof(entry), "%s%s %.2f", text.empty() ? "" : ", ", Phase_Table[phase].Name, milliseconds);
+				text += entry;
+			}
+		}
+	}
+	Slow_Draw_Sample((SlowSampleKind)domain, total, text.c_str());
+}
+
+
 void Push_Samples(PerfDomain domain)
 {
 	bool const logging = Logging();
+	Note_Slow_Sample(domain);
 	for (int phase = 0; phase < PERF_PHASE_COUNT; phase++) {
 		if (Perf_Phase_Domain((PerfPhase)phase) != domain) {
 			continue;
@@ -509,6 +534,7 @@ void Perf_Frame_End(void)
 	Clock::time_point const now = Clock::now();
 	if (HasLastFrameEnd) {
 		FrameIntervalHistory.Push((float)std::chrono::duration<double, std::milli>(now - LastFrameEnd).count());
+		Slow_Draw_Interval(SLOW_SAMPLE_FRAME, std::chrono::duration<double, std::milli>(now - LastFrameEnd).count());
 	}
 	LastFrameEnd = now;
 	HasLastFrameEnd = true;
@@ -534,6 +560,7 @@ void Perf_Present_Begin(void)
 			PresentGaps.push_back(gap);
 		}
 		PresentGapHistory.Push((float)gap);
+		Slow_Draw_Interval(SLOW_SAMPLE_PRESENT, gap);
 	}
 	LastPresentStart = now;
 	HasLastPresentStart = true;

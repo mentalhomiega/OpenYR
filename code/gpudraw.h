@@ -456,6 +456,9 @@ void GpuDraw_Set_Atlas_Limit(std::size_t bytes);
 // The gpuarena autotest step: logs a GPU_ARENA line for the pass recorded last.
 void GpuDraw_Log_Arena(void);
 
+// Logs GPU_FALLBACKS <n>[: <reason> <n>, ...]: the map passes drawn in software since the last call, by reason.
+void GpuDraw_Log_Fallbacks(void);
+
 // The gpucheck autotest step: each pass is also drawn on the GPU and compared (code/gpumap.h).
 void GpuDraw_Set_Gpu_Check(bool enabled);
 

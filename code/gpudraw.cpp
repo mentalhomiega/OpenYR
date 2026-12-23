@@ -35,6 +35,7 @@
 #include "ovrlight.h"
 #include "perfstat.h"
 #include "shapememory.h"
+#include "slowdraw.h"
 #include "surface.h"
 #include "terrain.h"
 #include "tilediff.h"
@@ -60,6 +61,7 @@
 #include <cstdint>
 #include <cstring>
 #include <iterator>
+#include <map>
 #include <string>
 #include <unordered_map>
 
@@ -256,6 +258,9 @@ static std::int64_t Atlas_Image(void)
 	std::size_t const size = (std::size_t)source.Width * source.Height;
 	// A full atlas is emptied at the next pass; until then it takes no image, and a new one is copied into the arena.
 	if (_AtlasStale || _Atlas.Bytes.size() + size > _AtlasLimit) {
+		if (!_AtlasStale) {
+			Slow_Draw_Note(SLOW_DRAW_ATLAS_FULL);
+		}
 		_AtlasStale = true;
 		return(-1);
 	}
@@ -311,6 +316,9 @@ static std::int64_t Atlas_Plain_Image(unsigned char const * pixels, int pitch, i
 	}
 	std::size_t const size = (std::size_t)width * height;
 	if (_AtlasStale || _Atlas.Bytes.size() + size > _AtlasLimit) {
+		if (!_AtlasStale) {
+			Slow_Draw_Note(SLOW_DRAW_ATLAS_FULL);
+		}
 		_AtlasStale = true;
 		return(-1);
 	}
@@ -350,6 +358,9 @@ static std::int64_t Atlas_Bit_Image(void)
 		return(-1);
 	}
 	if (_AtlasStale || _Atlas.Bytes.size() + size > _AtlasLimit) {
+		if (!_AtlasStale) {
+			Slow_Draw_Note(SLOW_DRAW_ATLAS_FULL);
+		}
 		_AtlasStale = true;
 		return(-1);
 	}
@@ -1393,6 +1404,9 @@ static bool Record_Sloped_Line(Surface const & surface, int color, Point2D const
 }
 
 
+// The passes that fell back to software since GpuDraw_Log_Fallbacks was last called, by reason.
+static std::map<std::string, int> _FallbacksSinceLog;
+
 // Logs a GPU_RENDER line every 600 passes: how many the GPU drew, how many fell back to software, with the count
 // of each reason, and the voxel blits. Reason is why this pass fell back, or NULL for a pass the GPU drew.
 static void Count_Render(char const * reason)
@@ -1405,6 +1419,8 @@ static void Count_Render(char const * reason)
 		_Drawn++;
 	} else {
 		_Fallback++;
+		Slow_Draw_Note(SLOW_DRAW_FALLBACK, reason);
+		_FallbacksSinceLog[reason]++;
 		auto found = std::find_if(_Reasons.begin(), _Reasons.end(), [reason](auto const & counted) { return(std::strcmp(counted.first, reason) == 0); });
 		if (found == _Reasons.end()) {
 			found = _Reasons.insert(_Reasons.end(), std::make_pair(reason, 0));
@@ -2813,6 +2829,19 @@ void GpuDraw_Log_Arena(void)
 		}
 	}
 	DebugString("GPU_ARENA image blits %d from the atlas %d arena %d bytes atlas %d bytes full %d\n", images, kept, (int)_List.PixelArena.size(), (int)_Atlas.Bytes.size(), (int)_AtlasStale);
+}
+
+
+void GpuDraw_Log_Fallbacks(void)
+{
+	int total = 0;
+	std::string reasons;
+	for (auto const & counted : _FallbacksSinceLog) {
+		total += counted.second;
+		reasons += (reasons.empty() ? ": " : ", ") + counted.first + " " + std::to_string(counted.second);
+	}
+	DebugString("GPU_FALLBACKS %d%s\n", total, reasons.c_str());
+	_FallbacksSinceLog.clear();
 }
 
 

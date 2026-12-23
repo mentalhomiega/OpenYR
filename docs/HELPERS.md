@@ -262,6 +262,7 @@ Each of these is not copyable. Declare it as a local and let the scope end.
 | `AutoTest_Active()` | `autotest.h` | True in an `-AUTOTEST` run. |
 | `Startup_Mark(format, ...)`, `StartupSpanClass` | `startuptrace.h` | One `STARTUP` log line with the time since the process started, the bytes read and the files opened, until the title menu stands or a game starts; the span writes its line, with its time and bytes, when it goes out of scope. Costs one flag test afterwards. |
 | `Perf_Count(counter, amount)` | `perfstat.h` | Adds to a performance counter while recording is on. |
+| `Slow_Draw_Note(event, detail)`, `Slow_Draw_Note_Upload(bytes)` | `slowdraw.h` | Notes an event that can make one draw far slower than the others (a software fallback, a redraw of the whole tile layer, a large upload, a full atlas, a new texture) for the slow sample log, which the `slowdraws` and `drawstats` autotest steps turn on. Costs one flag test while the log is off. |
 | `PerfRing<T>`, `Perf_Summarise`, `Perf_Average_Worst`, `Perf_Newest_Since` | `perfring.h` | A fixed-size ring of the newest values, and the average, nearest-rank 99th percentile and worst of its newest part. |
 | `Log_Unresolved_House(section, key, name)` | `house.h` | One load-warning line for a scenario house name that resolves to no live house, with the section and key that name it. |
 | `Hang_Watchdog_Beat()` | `hangwatch.h` | Call from a message pump; only beats from the main thread count. |
