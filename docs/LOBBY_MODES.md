@@ -72,7 +72,7 @@ to the first map on hand that the mode offers.
 The skirmish map preview carries a numbered pin on each start the map places (`#pins`, `code/ui/uimappins.*`). The pin lies
 where the preview's own start mark does, from the map's `[Waypoints]` and `[Map]` `Size` and `LocalSize`. A free pin is a hollow
 disc with the number; a seat's pin is a square in the seat's colour. Clicking a free pin gives the player's own seat that start.
-The LAN room and the CnCNet room show the same pins over their preview. In the CnCNet room a pin is taken by the player whose start it is, in that player's colour, and a click on a free pin sets the player's own start through the room's start choice. The LAN room has no start choice, so its pins only show where the starts are.
+The LAN room and the CnCNet room show the same pins over their preview. In the CnCNet room a pin is taken by the player whose start it is, in that player's colour, and a click on a free pin sets the player's own start through the room's start choice. The LAN room has the same choice: the host takes it, and refuses a start another player holds.
 
 The skirmish lobby also offers presets: the bar above the options saves the current setup under a typed name in `LobbyPresets.ini` of the user folder, in the layout of the remembered setup, and loads or deletes a saved one. A mod can turn the bar off with `Presets=no` in `[Lobby]` of its `mod.ini`.
 

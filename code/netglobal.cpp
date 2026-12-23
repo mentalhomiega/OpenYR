@@ -587,6 +587,10 @@ namespace NetGlobal
 			if (house == NULL) break;
 			char * color = std::strtok(NULL, ",:");
 			if (color == NULL) break;
+			char * team = std::strtok(NULL, ",:");
+			if (team == NULL) break;
+			char * start = std::strtok(NULL, ",:");
+			if (start == NULL) break;
 
 			long const house_number = std::atol(house);
 			if ((house_number < 0 && house_number != LOBBY_SPECTATOR_SIDE) || house_number >= house_count) {
@@ -596,6 +600,11 @@ namespace NetGlobal
 			unsigned int custom = 0;
 			if (!Player_Color_Parse(color, seat, custom) || !Color_Is_Valid(seat)) {
 				return(DecodeError::INVALID_COLOR);
+			}
+			long const team_number = std::atol(team);
+			long const start_number = std::atol(start);
+			if (team_number < -1 || team_number >= GAMEOPT_TEAM_COUNT || start_number < -1 || start_number >= MAX_START_WAYPOINTS) {
+				return(DecodeError::INVALID_GAMEOPT);
 			}
 		}
 

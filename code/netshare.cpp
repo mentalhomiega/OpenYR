@@ -641,6 +641,14 @@ bool DecodePubGameopt(char * options, char * name)
 		unsigned int custom = 0;
 		Player_Color_Parse(token, color, custom);
 
+		token = strtok(NULL, ",:");
+		if (token == NULL) break;
+		int team = atol(token);
+
+		token = strtok(NULL, ",:");
+		if (token == NULL) break;
+		int start = atol(token);
+
 		if (stricmp(handle, Session.Handle) == 0 && (color != Session.PrefColor || custom != Session.PrefCustomColor) && !IsColorChangePending) {
 			PMessagePrintf(-1, Fetch_String(TXT_COLOR_IN_USE));
 			Session.PrefColor = color;
@@ -651,7 +659,7 @@ bool DecodePubGameopt(char * options, char * name)
 			IsColorChangePending = false;
 		}
 
-		if (Net2SetHouseAndColor(handle, house, color, custom)) {
+		if (Net2SetHouseAndColor(handle, house, color, custom, team, start)) {
 			do_decode = true;
 		}
 	}

@@ -1,6 +1,6 @@
-; The numbered start pins over the map preview of the LAN room in the classic menu style, with the same steps as the modern style. The LAN room has no message to ask for a start, so the pins only
-; show where the starts are: every pin is free, and clicking one changes nothing. The log should show the pins, all free, with
-; their tips, and the same count after a click on pin 2.
+; The numbered start pins over the map preview of the LAN room in the classic menu style, with the same steps as the modern style.
+; A click on a free pin takes that start. The log should show the pins, all free, with their tips, and after a click
+; on pin 2 one pin taken and one free.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent79 -Script src-agent79/tests/autotest/lobby-room-pins-lan-classic.txt -Menus -MenuStyle Classic -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST|UISCRIPT   box|Exception"
 ui waitfor backdrop
 ui waitbutton Multiplayer 60
