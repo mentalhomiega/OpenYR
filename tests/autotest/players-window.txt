@@ -1,0 +1,60 @@
+; The Players window of a skirmish: from the button of the modern panel between the wrench and the gear, and from the pause
+; menu, where it takes the place of the briefing a skirmish does not have. It lists each house with its color in words, its
+; name, country, relation to us and state. An enemy computer's country the lobby left to chance reads "Unknown", and an ally's
+; is known. A skirmish holds no other person, so the window has no alliance button.
+; Expected: the players part stands between repair and options; four rows, ours first and "You", the Easy AI "Ally" with its
+; country, the Hard AI "Unknown" even when the map is uncovered, the Medium AI Russia; the defeated Medium AI reads
+; "Defeated"; Escape and Close both go back.
+; Before the window existed panelparts wrote no players part and the pause menu had no roster button.
+; Run: scripts/run_autotest.ps1 -Build agent131 -Script src-agent131/tests/autotest/players-window.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 120 -Settings "[Skirmish]<newline>Map=XMP29U2.MAP<newline>Slot1=0,0,0,0,1,0<newline>Slot2=2,-1,1,0,1,0<newline>Slot3=4,-1,2,0,0,0<newline>Slot4=3,8,5,0,0,0" -Filter "AUTOTEST (text|shown|error)|AUTOTEST   (panelpart (repair|players|options)|hudclick)|UISCRIPT|Exception"
+ui waitfor backdrop 60
+ui waitbutton Single Player 60
+ui wait 1000
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor ok 60
+ui wait 1500
+ui click ok
+60 panelparts
+70 hudclick players
+ui waitfor close 60
+ui wait 800
+ui shot players-panel
+ui text .row:nth-child(1) .col-color
+ui text .row:nth-child(1) .col-name
+ui text .row:nth-child(1) .col-country
+ui text .row:nth-child(1) .col-relation
+ui text .row:nth-child(1) .col-state
+ui text .row:nth-child(2) .col-color
+ui text .row:nth-child(2) .col-name
+ui text .row:nth-child(2) .col-country
+ui text .row:nth-child(2) .col-relation
+ui text .row:nth-child(3) .col-color
+ui text .row:nth-child(3) .col-name
+ui text .row:nth-child(3) .col-country
+ui text .row:nth-child(3) .col-relation
+ui text .row:nth-child(4) .col-color
+ui text .row:nth-child(4) .col-name
+ui text .row:nth-child(4) .col-country
+ui text .row:nth-child(4) .col-relation
+ui click close
+100 reveal
+130 defeat #3
+160 command Options
+ui waitfor roster 20
+ui wait 800
+ui shown roster
+ui shown briefing
+ui shot players-pause
+ui click roster
+ui waitfor close 20
+ui wait 800
+ui shot players-defeated
+ui text .row:nth-child(3) .col-country
+ui text .row:nth-child(4) .col-state
+ui wkey escape
+ui wait 500
+ui shown resume
+ui click resume
+200 quit

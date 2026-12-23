@@ -2209,13 +2209,6 @@ body.dlg-gameopt #reveal
 	margin-top: -236dp;
 }
 
-/* A skirmish has no briefing to restate. */
-body.dlg-gameopt.nobriefing #reveal
-{
-	height: 424dp;
-	margin-top: -212dp;
-}
-
 body.dlg-gameopt.match #reveal
 {
 	width: 720dp;
@@ -2223,7 +2216,7 @@ body.dlg-gameopt.match #reveal
 	margin-top: -228dp;
 }
 
-body.dlg-gameopt #content > #report
+body.dlg-gameopt #content > #report, body.dlg-gameopt.match #content > #roster
 {
 	display: block;
 }
@@ -2354,6 +2347,115 @@ body.dlg-gameopt.internet #content > #connection-name
 
 body.dlg-gameopt.internet #cap-connection, body.dlg-gameopt.internet #connection-name { top: 66dp; }
 body.dlg-gameopt.internet #cap-speed, body.dlg-gameopt.internet #speed-name { top: 98dp; }
+
+/* The players of a match: rows like the match result, the local player's row lighter with a bar at its left. */
+body.dlg-players #reveal
+{
+	width: 880dp;
+	height: 498dp;
+	margin-top: -249dp;
+}
+
+body.dlg-players.few #reveal
+{
+	height: 338dp;
+	margin-top: -169dp;
+}
+
+body.dlg-players.many #reveal
+{
+	height: 626dp;
+	margin-top: -313dp;
+}
+
+body.dlg-players #content
+{
+	padding: 24dp 32dp 0 32dp;
+}
+
+body.dlg-players #heads
+{
+	height: 24dp;
+	margin: 0;
+	padding: 0 12dp 0 43dp;
+	font-size: var(--font-small);
+	font-weight: bold;
+	color: var(--t-muted, #a99bc9);
+}
+
+body.dlg-players #table
+{
+	max-height: 448dp;
+}
+
+body.dlg-players .row
+{
+	height: 38dp;
+	margin-bottom: 2dp;
+	padding: 0 12dp 0 12dp;
+	background-color: var(--t-field);
+	border-left: 3dp #00000000;
+}
+
+body.dlg-players.many .row
+{
+	height: 28dp;
+	margin-bottom: 0;
+}
+
+body.dlg-players .row.self
+{
+	background-color: var(--t-face-top);
+	border-left: 3dp var(--t-accent);
+}
+
+/* A player who is out of the match reads dimmer, and the State column says why. */
+body.dlg-players .row.out span
+{
+	color: var(--t-muted, #a99bc9);
+}
+
+body.dlg-players .row .chip
+{
+	width: 14dp;
+	height: 14dp;
+	margin-right: 11dp;
+}
+
+body.dlg-players #heads span, body.dlg-players .row .col-color, body.dlg-players .row .col-name, body.dlg-players .row .col-country,
+body.dlg-players .row .col-relation, body.dlg-players .row .col-state
+{
+	height: 20dp;
+	line-height: 20dp;
+}
+
+body.dlg-players .col-color { width: 140dp; }
+body.dlg-players .col-name { padding-right: 12dp; }
+body.dlg-players .col-country { width: 136dp; }
+body.dlg-players .col-relation { width: 124dp; }
+body.dlg-players .col-state { width: 84dp; }
+body.dlg-players .col-action { width: 104dp; }
+
+body.dlg-players .row .col-action
+{
+	height: var(--btn-small);
+}
+
+body.dlg-players .row button
+{
+	width: 104dp;
+	height: var(--btn-small);
+}
+
+body.dlg-players #buttons
+{
+	margin-top: var(--gap-4);
+}
+
+body.dlg-players #close
+{
+	width: var(--btn-pair-w);
+}
 
 /* A message box button takes the width its caption needs, never less than the pair width. */
 body.dlg-message #buttons button, body.dlg-message.net #buttons button, body.dlg-message.net #buttons.alone button

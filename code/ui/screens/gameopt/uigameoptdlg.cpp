@@ -30,6 +30,7 @@
 #include "stimer.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 #include "ui/screens/gameopt/uigameopt.h"
+#include "ui/screens/players/uiplayers.h"
 #include "ui/uienginehost.h"
 #include "ui/uishell.h"
 #include "ui/uiview.h"
@@ -131,6 +132,11 @@ class UIGameOptionsEngineServiceClass : public UIGameOptionsServiceClass
 		virtual bool Load(void) override
 		{
 			return(LoadOptionsClass().Load());
+		}
+
+		virtual void Show_Players(void) override
+		{
+			UI_Players_Dialog();
 		}
 };
 

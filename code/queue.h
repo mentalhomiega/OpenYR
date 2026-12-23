@@ -41,11 +41,18 @@
 #include "mission.h"
 #include "target.h"
 
+class HouseClass;
+
 bool Queue_Mission(TargetClass whom, MissionType mission, TargetClass & target, TargetClass & destination);
 bool Queue_Mission(TargetClass whom, MissionType mission, TargetClass & target, TargetClass & destination, SpeedType speed, MPHType maxspeed);
 
 bool Queue_Options(void);
 bool Queue_Exit(void);
+
+// Whether the local player may change the alliance with a house: another person's, in a match that allows it.
+bool Alliance_Can_Change(HouseClass const * house);
+// Queues the change of that alliance: an ally becomes an enemy, and any other house is offered an alliance.
+bool Queue_Alliance(HouseClass const * house);
 void Queue_AI(void);
 void Add_CRC(unsigned int *crc, unsigned int val);
 

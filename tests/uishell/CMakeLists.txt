@@ -57,6 +57,7 @@ opents_add_test(UIShell
         ui/screens/mods/uimods.cpp
         ui/screens/movies/uimovies.cpp
         ui/screens/reconnect/uireconnect.cpp
+        ui/screens/players/uiplayers.cpp
         ui/screens/report/uireport.cpp
         ui/screens/restate/uirestate.cpp
         ui/screens/msgbox/uimsgbox.cpp

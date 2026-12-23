@@ -294,6 +294,14 @@ def glyph(kind, W, H):
     elif kind == 'cheer':  # a star
         pts = [P(14 + (10.5 if i % 2 == 0 else 4.4) * math.cos(-math.pi / 2 + i * math.pi / 5), 14.8 + (10.5 if i % 2 == 0 else 4.4) * math.sin(-math.pi / 2 + i * math.pi / 5)) for i in range(10)]
         d.polygon(pts, fill=255)
+    elif kind == 'players':  # two people, the second behind the first
+        def person(x, y, colour, grow=0.0):
+            d.ellipse((*P(x - 3.4 - grow, y - 3.4 - grow), *P(x + 3.4 + grow, y + 3.4 + grow)), fill=colour)
+            d.rounded_rectangle((*P(x - 6.2 - grow, y + 4.6 - grow), *P(x + 6.2 + grow, y + 17)), (4.6 + grow) * u, fill=colour)
+        person(18.6, 7.4, 255)
+        person(10.6, 10.0, 0, 1.4)
+        person(10.6, 10.0, 255)
+        d.rectangle((*P(0, 23.4), *P(28, 28)), fill=0)
     elif kind == 'up':
         d.polygon([P(14, 8), P(22, 19), P(6, 19)], fill=255)
     elif kind == 'down':
@@ -339,7 +347,7 @@ def symbol(kind):
 ICONS = [('T0', 'build'), ('T1', 'defense'), ('T2', 'infantry'), ('T3', 'vehicle'), ('T4', 'support'),
          ('RP', 'repair'), ('SL', 'sell'), ('PW', 'power'), ('BC', 'beacon'), ('OP', 'options'), ('C1', 'team1'), ('C2', 'team2'), ('C3', 'team3'), ('TS', 'typeselect'), ('DP', 'deploy'),
          ('AM', 'attackmove'), ('GD', 'guard'), ('ST', 'stop'), ('PL', 'planning'), ('CH', 'cheer'),
-         ('UP', 'up'), ('DN', 'down')]
+         ('PR', 'players'), ('UP', 'up'), ('DN', 'down')]
 LETTERS = {'allied': 'A', 'soviet': 'S', 'yuri': 'Y'}
 SIZES = {'up': 24, 'down': 24}
 SYMBOLS = ['credits', 'power', 'power-short', 'up', 'down']

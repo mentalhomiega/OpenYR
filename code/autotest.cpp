@@ -5667,6 +5667,10 @@ static std::vector<PanelPart> Panel_Parts(void)
 		part("up", SidebarClass::StripClass::UpButton[Map.ActiveTab]), part("down", SidebarClass::StripClass::DownButton[Map.ActiveTab]),
 		PanelPart{"radar", Hud_Panel_Shown_Rect(Map.Radar_Button_Rect())},
 	};
+	std::vector<ShapeButtonClass *> const modes = SidebarClass::Panel_Mode_Buttons();
+	if (!Modern_Interface() || std::find(modes.begin(), modes.end(), &SidebarClass::DiplomacyButton) != modes.end()) {
+		parts.push_back(part("players", SidebarClass::DiplomacyButton));
+	}
 	for (int index = 0; index < SidebarClass::COLUMNS; index++) {
 		parts.push_back(part("tab" + std::to_string(index), SidebarClass::TabButton[index]));
 	}

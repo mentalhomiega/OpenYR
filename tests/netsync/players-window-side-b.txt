@@ -1,0 +1,24 @@
+; Side B for scripts/run_netsync.ps1: accepts side A's alliance from the Players window it opens in the pause menu
+; (players-window-side-a.txt), and keeps the window open until side A has broken it.
+; Expected: Offers alliance and Accept; Ally and Break; Enemy and Offer.
+1 log netsync side B: accepts an alliance in the Players window
+450 command Options
+ui waitfor roster 20
+ui wait 1000
+ui shot players-net-pause
+ui click roster
+ui waitfor alliance-0 20
+ui wait 500
+ui text .row:nth-child(2) .col-relation
+ui text #alliance-0
+ui shot players-net-asked
+ui click alliance-0
+ui wait 1500
+ui text .row:nth-child(2) .col-relation
+ui text #alliance-0
+ui wait 15000
+ui text .row:nth-child(2) .col-relation
+ui text #alliance-0
+ui click close
+ui wait 500
+ui click resume

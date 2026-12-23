@@ -34,6 +34,8 @@ void UIGameOptionsPresenterClass::Execute(UIIntent const & intent)
 			Choice = UI_GAME_OPTIONS_BRIEFING;
 			Result = UI_RESULT_ACCEPTED;
 		}
+	} else if (intent.Name == "roster") {
+		Service.Show_Players();
 	} else if (intent.Name == "save") {
 		if (State.SaveEnabled) {
 			if (!State.Solo) {

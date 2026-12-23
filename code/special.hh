@@ -29,4 +29,5 @@ enum SpecialDialogType {
 	SDLG_QUICKLOAD,
 	SDLG_LOAD,
 	SDLG_BRIEFING,			// The sidebar's briefing button in a campaign mission.
+	SDLG_PLAYERS,			// The list of players of a skirmish or network match.
 };
