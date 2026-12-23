@@ -23,6 +23,7 @@
 #include "opents_build.h"
 #include "replay.h"
 #include "report/reportupload.h"
+#include "voc.h"
 #include "wallclock.h"
 
 #include <cstdio>
@@ -411,6 +412,9 @@ void Report_Note_Desync(char const * sync_path)
 
 void Report_Save_For_Player(void)
 {
+	// The sounds since the last count, so a report made while a sound repeats says what plays it.
+	Log_Sound_Counts(true);
+
 	std::vector<ReportFileType> files;
 	Report_Add_File(files, fs::path(Debug_Log_File_Name()));
 	for (fs::path const & path : RunDesyncPaths) {
