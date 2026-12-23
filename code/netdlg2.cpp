@@ -1018,7 +1018,7 @@ void Net2EncodeGameopt(char *out, int size)
 	// A comma in the map's name would split its field and shift every field after it, so the name is escaped.
 	std::string const description = GameoptRules::Escape_Description(Session.Options.ScenarioDescription);
 
-	int length = snprintf(out, size, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,"
+	int length = snprintf(out, size, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,"
 		"%s,%d,%d,%s,%s:",
 		Session.Options.UnitCount,
 		BuildLevel,
@@ -1038,6 +1038,8 @@ void Net2EncodeGameopt(char *out, int size)
 		Session.Options.ShortGame,
 		Session.Options.CrapEngineers,
 		Session.Options.GameSpeed,
+		Session.Options.SWAllowed,
+		Session.Options.BuildOffAlly,
 		description.c_str(),
 		Session.ScenarioIsOfficial,
 		Session.ScenarioFileLength,

@@ -160,6 +160,9 @@ namespace NetGlobal
 					return(value >= 0 && value <= MAX_MATCH_HOUSES);
 				case 14:	// AIDifficulty
 					return(value >= 0 && value < GAMEOPT_DIFFICULTY_COUNT);
+				case 18:	// SuperWeapons
+				case 19:	// BuildOffAlly
+					return(value == 0 || value == 1);
 				default:
 					return(true);
 			}
@@ -558,7 +561,7 @@ namespace NetGlobal
 		std::vector<char> work(text, text + std::strlen(text) + 1);
 
 		char * token = std::strtok(work.data(), ",");
-		for (int field = 0; field < 18; field++) {
+		for (int field = 0; field < 20; field++) {
 			if (token != NULL && !Gameopt_Number_Is_Valid(field, std::atol(token))) {
 				return(DecodeError::INVALID_GAMEOPT);
 			}

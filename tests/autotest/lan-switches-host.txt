@@ -1,0 +1,29 @@
+; The host of a two-player LAN game that unticks Allies allowed, Superweapons and Build Off Ally (lan-switches-guest.txt joins). Both
+; copies log the options the match starts with and, with the sync log on, the same check values. Delete the three
+; switch clicks to play the same match with all three on.
+; Expected: both copies log "allies 0", "build off ally 0" and "superweapons 0" (all 1 without the clicks), the guest's three
+; boxes read the same before the start, and no copy reports an out-of-sync game.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/lan-switches-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 220 -Filter "AUTOTEST (attr|switches)|StartState|SYNC frame|Exception" -Settings "[Options]`nSyncLog=yes"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1; the guest runs from a copy of the build folder (-BinDir).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Hosty
+ui wait 500
+ui click new
+ui waitfor color-pick 60
+ui wait 1000
+ui click switch-allies
+ui click switch-superweapons
+ui click switch-buildoffally
+ui wait 60000
+ui shot lan-switches-host
+ui click go
+ui wait 3000
+
+10 log switches frame 10
+300 log switches frame 300
+900 quit

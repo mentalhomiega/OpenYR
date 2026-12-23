@@ -53,7 +53,9 @@ enum UINetSwitch
 	UI_NET_FOG_OF_WAR,
 	UI_NET_BRIDGES,
 	UI_NET_ENGINEER,
-	UI_NET_REDEPLOY
+	UI_NET_REDEPLOY,
+	UI_NET_SUPERWEAPONS,
+	UI_NET_BUILD_OFF_ALLY
 };
 
 
@@ -202,6 +204,8 @@ struct UINetLobbyState
 	bool Bridges = true;
 	bool MultiEngineer = false;
 	bool Redeploy = true;
+	bool SuperWeapons = true;
+	bool BuildOffAlly = false;
 
 	int GameSpeed = 0;
 	int AIPlayers = 0;

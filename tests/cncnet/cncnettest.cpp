@@ -1616,6 +1616,9 @@ void Test_Spawn(void)
 	Check(Has(ini, "Credits=5000\n") && Has(ini, "Crates=yes\n") && Has(ini, "Bases=no\n") && Has(ini, "ShortGame=no\n"), "spawn: options written with defaults");
 	Check(Has(ini, "[Other1]\nName=Host\nSide=2\nColor=0\n") && Has(ini, "Ip=0.0.0.0\n" + host_port), "spawn: other player reached through the tunnel");
 	Check(Has(ini, "[Tunnel]\nIp=127.0.0.1\nPort=40000\n"), "spawn: tunnel section names the local bridge");
+	Check(Has(ini, "SuperWeapons=yes\n") && Has(ini, "BuildOffAlly=no\n"), "spawn: a room without the two switches writes the defaults");
+	std::string const switched = CnCNet_Spawn_Ini(teams, {{"Map", "lake.map"}, {"SuperWeapons", "0"}, {"BuildOffAlly", "1"}}, "GUEST", 40000, rules);
+	Check(Has(switched, "SuperWeapons=no\n") && Has(switched, "BuildOffAlly=yes\n"), "spawn: the two switches reach the launch file");
 	Check(Has(ini, "[SpawnLocations]\nMulti1=" + std::to_string(match.Seats[0].Start) + "\nMulti2=3\n"), "spawn: starts in colour order");
 	Check(Has(ini, "[Multi1_Alliances]\nHouseAllyOne=1\n") && Has(ini, "[Multi2_Alliances]\nHouseAllyOne=0\n"), "spawn: team mates allied by sorted seat");
 	Check(!Has(CnCNet_Spawn_Ini(match, options, "Guest", 40000, rules), "_Alliances"), "spawn: no alliances without teams");

@@ -959,6 +959,8 @@ static bool Init_Rules(void)
 	Session.Options.MCVRedeploy = Rule->IsMPMCVRedeploys;
 	Session.Options.CrapEngineers = Rule->IsMPMultiEngineer;
 	Session.Options.FogOfWar = Rule->IsMPFogOfWar;
+	Session.Options.SWAllowed = Rule->IsMPSuperWeapons;
+	Session.Options.BuildOffAlly = Rule->IsMPBuildOffAlly;
 	// Unlike Yuri's Revenge, whose room starts from AlliesAllowed, a room lets players ally while the rules let alliances change.
 	Session.Options.AlliesAllowed = Rule->AllyChangeAllowed;
 	Session.Options.BridgeDestruction = Rule->IsMPBridgeDestruction;
@@ -1441,6 +1443,12 @@ restart:
 
 		if (Session.Type != GAME_NORMAL) {
 			Session.PlayerHouse = (HousesType)Session.Players[0]->Player.House;
+		}
+
+		// A mission has its superweapons and no building off an ally, whatever a lobby last chose.
+		if (Session.Type == GAME_NORMAL) {
+			Session.Options.SWAllowed = true;
+			Session.Options.BuildOffAlly = false;
 		}
 
 		Replay_Note_Menu_Match();

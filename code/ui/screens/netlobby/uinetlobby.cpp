@@ -239,6 +239,10 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 		Toggle(UI_NET_ENGINEER, intent.Value != 0);
 	} else if (intent.Name == "redeploy") {
 		Toggle(UI_NET_REDEPLOY, intent.Value != 0);
+	} else if (intent.Name == "superweapons") {
+		Toggle(UI_NET_SUPERWEAPONS, intent.Value != 0);
+	} else if (intent.Name == "buildoffally") {
+		Toggle(UI_NET_BUILD_OFF_ALLY, intent.Value != 0);
 	} else if (intent.Name == "speed") {
 		Move(UI_NET_SPEED, intent.Value);
 	} else if (intent.Name == "moreseats") {
@@ -328,6 +332,8 @@ void UINetLobbyPresenterClass::Toggle(UINetSwitch which, bool on)
 		case UI_NET_BRIDGES: State.Bridges = on; break;
 		case UI_NET_ENGINEER: State.MultiEngineer = on; break;
 		case UI_NET_REDEPLOY: State.Redeploy = on; break;
+		case UI_NET_SUPERWEAPONS: State.SuperWeapons = on; break;
+		case UI_NET_BUILD_OFF_ALLY: State.BuildOffAlly = on; break;
 		default: return;
 	}
 
@@ -687,7 +693,7 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 			Sync_Shared();
 			Dirty({"host", "side", "sidetip", "teams", "team", "starts", "start", "colorname", "colortip", "colorstyle",
 				"mapname", "bases", "crates", "shortgame", "allies", "truce", "fog", "bridges", "engineer",
-				"redeploy", "speed", "seatrow", "seatnote", "extraseats", "canaddseat", "canremoveseat", "aiplayersmax", "aiplayers", "ailevel", "ailocked", "sides", "units", "tech", "credits", "canaccept", "cango", "goforces", "forceopen", "forcetext",
+				"redeploy", "superweapons", "buildoffally", "speed", "seatrow", "seatnote", "extraseats", "canaddseat", "canremoveseat", "aiplayersmax", "aiplayers", "ailevel", "ailocked", "sides", "units", "tech", "credits", "canaccept", "cango", "goforces", "forceopen", "forcetext",
 				"declared", "modes", "mode", "modetip", "settingrows", "pins"});
 			Dirty_Color_Picker(Model);
 
@@ -745,6 +751,8 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 				&& model.Bind("bridges", &state.Bridges)
 				&& model.Bind("engineer", &state.MultiEngineer)
 				&& model.Bind("redeploy", &state.Redeploy)
+				&& model.Bind("superweapons", &state.SuperWeapons)
+				&& model.Bind("buildoffally", &state.BuildOffAlly)
 				&& model.Bind("speed", &state.GameSpeed)
 				&& model.Bind("seatrow", &state.SeatRow)
 				&& model.Bind("seatnote", &state.SeatNote)

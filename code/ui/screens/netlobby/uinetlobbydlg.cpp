@@ -117,6 +117,8 @@ bool UI_Net_Apply_Switch(UINetSwitch which, bool on)
 		case UI_NET_BRIDGES: Session.Options.BridgeDestruction = on; break;
 		case UI_NET_ENGINEER: Session.Options.CrapEngineers = on; break;
 		case UI_NET_REDEPLOY: Session.Options.MCVRedeploy = on; break;
+		case UI_NET_SUPERWEAPONS: Session.Options.SWAllowed = on; break;
+		case UI_NET_BUILD_OFF_ALLY: Session.Options.BuildOffAlly = on; break;
 		default: return(false);
 	}
 	return(true);
@@ -216,6 +218,8 @@ void UI_Net_Fill_Options(UINetLobbyState & state, int ai_players_max, int credit
 	state.Bridges = options.BridgeDestruction;
 	state.MultiEngineer = options.CrapEngineers;
 	state.Redeploy = options.MCVRedeploy;
+	state.SuperWeapons = options.SWAllowed;
+	state.BuildOffAlly = options.BuildOffAlly;
 
 	state.GameSpeed = OptionsClass::Slider_From_Speed(options.GameSpeed);
 	state.AIPlayers = options.AIPlayers;

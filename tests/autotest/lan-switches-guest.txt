@@ -1,0 +1,26 @@
+; The guest half of lan-switches-host.txt. Joins Hosty's LAN game, reads the three boxes the host set, presses Accept and
+; plays the match. Start it about 6 seconds after the host, from a copy of the build folder.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -BinDir <copy of bin\Release> -Script src-agent141/tests/autotest/lan-switches-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 220 -Filter "AUTOTEST (attr|switches)|StartState|SYNC frame|Exception" -Settings "[Options]`nSyncLog=yes"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1.
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Guesty
+ui wait 30000
+ui choose Hosty's Game
+ui wait 800
+ui press Join
+ui waitfor accept 30
+ui wait 3000
+ui attr #switch-allies input checked
+ui attr #switch-superweapons input checked
+ui attr #switch-buildoffally input checked
+ui shot lan-switches-guest
+ui click accept
+
+10 log switches frame 10
+300 log switches frame 300
+900 quit

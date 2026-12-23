@@ -266,15 +266,17 @@ body.seatrow #players { height: 96dp; }
 	height: 17dp;
 }
 
-#switch-allies { top: 41dp; }
-#switch-truce { top: 60dp; }
-#switch-bases { top: 80dp; }
-#switch-redeploy { top: 99dp; }
-#switch-fog { top: 119dp; }
-#switch-bridges { top: 138dp; }
-#switch-crates { top: 158dp; }
-#switch-short { top: 177dp; }
-#switch-engineer { top: 197dp; }
+#switch-allies { top: 31dp; }
+#switch-truce { top: 49dp; }
+#switch-bases { top: 66dp; }
+#switch-redeploy { top: 84dp; }
+#switch-fog { top: 101dp; }
+#switch-bridges { top: 119dp; }
+#switch-crates { top: 136dp; }
+#switch-short { top: 154dp; }
+#switch-engineer { top: 171dp; }
+#switch-superweapons { top: 189dp; }
+#switch-buildoffally { top: 206dp; }
 
 .guest #switch-short { width: 127dp; }
 
