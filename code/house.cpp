@@ -4266,6 +4266,22 @@ static void Log_Game_End(HouseClass const * house, char const * verdict, char co
 }
 
 
+// Whether every person in the match is a spectator, so that only computer players fight.
+static bool Only_Spectators_Watch(void)
+{
+	bool watched = false;
+	for (int index = 0; index < Houses.Count(); index++) {
+		if (Houses[index] != NULL && Houses[index]->IsHuman) {
+			if (!Houses[index]->IsObserver) {
+				return(false);
+			}
+			watched = true;
+		}
+	}
+	return(watched);
+}
+
+
 /***************************************************************************
  * HouseClass::MPlayer_Defeated -- multiplayer; house is defeated          *
  *                                                                         *
@@ -4453,14 +4469,7 @@ void HouseClass::MPlayer_Defeated(char const * reason)
 	**	alive the first defeat ends the match, watchers and computer players alone included.
 	*/
 	// A match whose only people are spectators is the computer players' own, so it runs until one side is left.
-	bool watched = false;
-	bool played = false;
-	for (i = 0; i < Houses.Count(); i++) {
-		if (Houses[i] != NULL && Houses[i]->IsHuman) {
-			(Houses[i]->IsObserver ? watched : played) = true;
-		}
-	}
-	bool game_over = (num_alive == 1 || (num_humans == 0 && !(watched && !played)));
+	bool game_over = (num_alive == 1 || (num_humans == 0 && !Only_Spectators_Watch()));
 	if (game_over) {
 		IsToDie = false;
 
@@ -7528,6 +7537,11 @@ void HouseClass::Computer_Paranoid(void)
 	**	Cooperative, and the game has no team allies (gamemd's HouseClass::AllyAIHouses, 0x501640).
 	*/
 	if ((!Rule->AlliesAllowed && !MPMode_Is_Cooperative()) || Scen->TeamsPresent) {
+		return;
+	}
+
+	// They band together against the people. With only spectators there is nobody to fight, and the match would end at once.
+	if (Only_Spectators_Watch()) {
 		return;
 	}
 

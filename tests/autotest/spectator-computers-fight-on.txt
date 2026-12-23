@@ -1,0 +1,11 @@
+; A spectator watches four computer players. The computers used to ally with each other as their bases started, all but the last one, which
+; may not ally with everybody; when that one fell, only allies were left and the match ended. With only spectators they stay enemies.
+; Expected: the houses lines at frames 250 and 700 give every computer the same "allies" value, 40; the match is still running at frame
+; 700, after the fall of Arabs, the odd one out, at frame 300, and ends after the third computer falls at frame 900.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/spectator-computers-fight-on.txt -Map XMP04T8.MAP -AIPlayers 4 -AICountries 5,1,2,6 -Uncapped -Seconds 60 -Settings "[Settings]`nIsSpectator=yes" -Filter "AUTOTEST|MPlayer_Defeated|Exception"
+250 houses
+300 killhouse Arabs 0
+700 houses
+800 killhouse Alliance 0
+900 killhouse French 0
+1200 quit
