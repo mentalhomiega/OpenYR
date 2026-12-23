@@ -1,0 +1,18 @@
+; Fires Mental Omega's Naval Mine at the water from a Soviet Shipyard (NAYARD), after its SW.Deferment of 95 frames.
+; Expected: "SUPER NavalMineSpecial delivered 1 of 1", no CANMIN in the first `quantity` (frame 190) and one at frame 230.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-naval-mine.txt -Mods MentalOmega -Map XMP08T2.MAP -Uncapped -Seconds 90 -Filter "poweronline|grant|SUPER|quantity|AUTOTEST   where|refused|Exception"
+30 view 86 65
+35 reveal
+40 credits 20000
+44 own NANRCT 90 60
+45 own NAYARD 84 63
+47 terrain 85 68
+47 where NAYARD
+99 poweronline NAYARD
+100 grant NavalMineSpecial
+101 fire NavalMineSpecial 85 68
+190 quantity CANMIN
+230 quantity CANMIN
+230 where CANMIN
+240 quit

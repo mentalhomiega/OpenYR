@@ -1,0 +1,155 @@
+; Fires every support power and superweapon of the Mental Omega Allies (United States, European Alliance, Pacific Front) once, from the
+; structures that give them, on the ground around the player's base. The enemy Rhinos are stunned first so they stand still.
+; Expected: every power writes "SUPER <name> fired", and then:
+;   SpySatSpecial          Satellite Scan: `swaim` at 66,39 goes from shroud 1 to shroud 0.
+;   ChronoboostSpecial     Chronoboost: the MTNK at 48,39 has speed x1.500 from ChronoboostWH at frame 130.
+;   ChronoSphereSpecial    Chronosphere: the MTNK from 54,39 stands at 54,43 at frame 240.
+;   ChronoliftSpecial      Chronolift: the GAPILE from 60,39 stands at 63,42 at frame 240.
+;   BackwarpSpecial        Backwarp: the MTNK at 48,45 goes from strength 180 to 450.
+;   AmericanParaDropSpecial, BloodhoundsSpecial  Airborne and Bloodhounds: 6 E1 and 4 GGI, 2 FV and 3 AHMV at frame 1500.
+;   WarpMinersSpecial      Ultra Miner: 1 UMIN. KingsnakesSpecial: 1 F_KSNAK. LightningRodSpecial: 1 GAROD. ZephyrBeaconSpecial
+;                          (Zephyrobot): 1 ZTARGET of Neutral. PaladinAidSpecial: 2 PANTHER at the damaged structure.
+;   CryoshotSpecial        Cryoshot: CryoshotSuperWH hits around 54,45 at frame 486. CryospearSpecial: an HTNK has speed x0.000.
+;   TargetPainterSpecial   Target Painter: an HTNK has armor x0.800.
+;   MercurySpecial         Mercury Strike: the HTNK at 80,47 is destroyed by frame 900.
+;   ForceShieldSpecial     Force Shield: the GAPOWR has a curtain of about 440 frames.
+;   GlacialScreenSpecial   Glacial Screen: the MTNK at 61,59 has speed x0.000 and armor x4.000.
+;   BlackWidowSpecial, BlackWidowAlphaSpecial    Black Widow and its Alpha: planes WIDOW and WIDOWA on mission Attack.
+;   HunterSeekerSpecial    Hunter-Seeker: SUNB on mission Attack against an HTNK, gone at frame 1000.
+;   CryomineSpawn          Cryomines: the GACRYOS placed at 50,61 lays 4 GACRYO.
+;   LightningStormSpecial  Lightning Storm: "activation sound ... own" at frame 1161, and fewer or weaker HTNK at frame 1500.
+; Sonar Pulse has its own test, mo-sonar-pulse-land.txt, since it needs water.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-powers-allies.txt -Mods MentalOmega -Country 0 -AICountries 5 -Uncapped -Seconds 120 -Filter "SUPER|refused|AUTOTEST   (where|effects|quantity|swaim|plane|hit|overpower|poweronline|radial|liveanim|fire)|AUTOTEST fire|AUTOTEST error|Exception"
+30 command CenterBase
+35 credits 90000
+36 own NANRCT 77 69
+40 own GACNST 30 53
+41 own NANRCT 35 54
+42 own GATECH 40 66
+43 own GAMERC 44 66
+44 own GAWEAP 40 55
+45 own GACLAB 46 55
+46 own GADEPO 47 66
+47 own GASCEA 40 53
+48 own GASCPF 43 53
+49 own GAAIRC 77 55
+49 own GAAIRC_D 77 55
+49 own GACSPH 44 69
+49 own GAWEAT 48 69
+50 own MTNK 48 39
+51 own MTNK 54 39
+52 own GAPILE 60 39
+53 own MTNK 48 45
+54 enemy HTNK 54 45
+55 enemy HTNK 60 45
+56 enemy HTNK 66 45
+57 enemy HTNK 80 47
+58 enemy HTNK 61 51
+59 enemy HTNK 67 51
+60 enemy HTNK 73 51
+61 own GAPOWR 80 53
+62 own MTNK 61 59
+64 hurtany MTNK 40 player
+64 emp 3000 54 45
+64 emp 3000 60 45
+64 emp 3000 66 45
+64 emp 3000 80 47
+64 emp 3000 61 51
+64 emp 3000 67 51
+64 emp 3000 73 51
+; SatelliteScan
+100 swaim SpySatSpecial 66 39
+101 grant SpySatSpecial
+102 fire SpySatSpecial 66 39
+110 swaim SpySatSpecial 66 39
+112 reveal
+; Chronoboost
+120 grant ChronoboostSpecial
+121 fire ChronoboostSpecial 48 39
+130 effects MTNK
+; Chronosphere
+140 grant ChronoSphereSpecial
+141 grant ChronoWarpSpecial
+142 fire ChronoSphereSpecial 54 39
+143 fire ChronoWarpSpecial 54 43
+; Chronolift
+180 grant ChronoliftSpecial
+181 grant PostliftSpecial
+182 fire ChronoliftSpecial 60 39
+183 fire PostliftSpecial 63 42
+240 where MTNK
+240 where GAPILE
+245 where MTNK
+; Backwarp
+250 grant BackwarpSpecial
+251 fire BackwarpSpecial 48 45
+400 where MTNK
+; Airborne and Bloodhounds
+420 grant AmericanParaDropSpecial
+421 fire AmericanParaDropSpecial 56 70
+422 grant BloodhoundsSpecial
+423 fire BloodhoundsSpecial 68 70
+; Ultra Miner
+430 grant WarpMinersSpecial
+431 fire WarpMinersSpecial 80 60
+; Cryoshot, Cryospear
+440 grant CryoshotSpecial
+441 fire CryoshotSpecial 54 45
+442 grant CryospearSpecial
+443 fire CryospearSpecial 60 45
+; Target Painter
+450 grant TargetPainterSpecial
+451 fire TargetPainterSpecial 66 45
+500 effects HTNK
+; Mercury Strike
+510 grant MercurySpecial
+511 fire MercurySpecial 80 47
+; Kingsnakes
+520 grant KingsnakesSpecial
+521 fire KingsnakesSpecial 55 59
+; Force Shield
+530 grant ForceShieldSpecial
+531 fire ForceShieldSpecial 80 53
+540 hit GAPOWR:DummyWH 0
+; Lightning Rod, Zephyrobot
+550 grant LightningRodSpecial
+551 fire LightningRodSpecial 73 59
+560 grant ZephyrBeaconSpecial
+561 fire ZephyrBeaconSpecial 80 66
+; Glacial Screen
+570 grant GlacialScreenSpecial
+571 fire GlacialScreenSpecial 61 59
+580 effects MTNK
+; Paladin Aid
+590 grant PaladinAidSpecial
+591 fire PaladinAidSpecial 0 0
+; Black Widow, Black Widow Alpha
+600 grant BlackWidowSpecial
+601 fire BlackWidowSpecial 61 51
+610 grant BlackWidowAlphaSpecial
+611 fire BlackWidowAlphaSpecial 67 51
+620 planes
+; Hunter-Seeker
+630 grant HunterSeekerSpecial
+631 fire HunterSeekerSpecial 0 0
+640 where SUNB
+; Cryomines
+650 own GACRYOS 50 61
+800 quantity GACRYO
+800 quantity GAROD
+800 quantity ZTARGET
+800 quantity UMIN
+800 quantity PANTHER
+800 where F_KSNAK
+900 where HTNK
+; Lightning Storm
+910 grant LightningStormSpecial
+911 fire LightningStormSpecial 73 51
+1000 where SUNB
+1500 where HTNK
+1500 quantity E1
+1500 quantity GGI
+1500 quantity FV
+1500 quantity AHMV
+1510 quit

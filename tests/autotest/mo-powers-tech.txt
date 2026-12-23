@@ -1,0 +1,51 @@
+; Fires the powers that Mental Omega's tech structures give once: Paradrop, Missile Strike, Maintenance, Repair Crane and Reinforcement Pad.
+; Expected: every power writes "SUPER <name> fired", and then:
+;   ParaDropSpecial, ReinfoPadSpecial  Paradrop and Reinforcement Pad: 2 planes PDPLANEUS, and 6 E1 at frame 800.
+;   TechMissileSpecial     Missile Strike: "activation sound ... own", and the enemy GAPOWR at 73,51 goes from strength 750 to about 480 between frames 300 and 800.
+;   MaintenanceSpecial     Maintenance: the damaged GAPOWR at 66,39 goes from strength 300 to 750.
+;   CraneSpecial           Repair Crane: an engineer captures the CAEXPS at 56,42, which then repairs the MTNK beside it: CraneWeaponWH on it
+;                          and its strength rising from 180. A CAEXPS placed for the player does nothing, since NeedsEngineer=yes.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-powers-tech.txt -Mods MentalOmega -Country 0 -AICountries 5 -Uncapped -Seconds 120 -Filter "SUPER|refused|AUTOTEST   (where|effects|quantity|swaim|plane|hit|overpower|poweronline|radial|liveanim|fire)|AUTOTEST fire|AUTOTEST error|Exception"
+30 command CenterBase
+35 credits 90000
+41 own NANRCT 35 54
+42 own CAAIRP 40 55
+43 own CAMISL 45 55
+44 own CASTRF 40 66
+45 enemy CAEXPS 56 42
+46 own CATPAD 60 52
+50 own MTNK 57 44
+51 own GAPOWR 66 39
+52 own ENGINEER 58 45
+54 enemy GAPOWR 73 51
+55 capture ENGINEER 56 42
+63 hurtany MTNK 40 player
+64 hurtany GAPOWR 40 player
+65 where GAPOWR
+65 firelog 1
+66 where MTNK
+75 where ENGINEER
+; Paradrop
+100 grant ParaDropSpecial
+101 fire ParaDropSpecial 55 59
+; Missile Strike
+105 grant TechMissileSpecial
+106 fire TechMissileSpecial 74 52
+; Maintenance
+110 grant MaintenanceSpecial
+111 fire MaintenanceSpecial 66 39
+; Reinforcement Pad
+120 grant ReinfoPadSpecial
+121 fire ReinfoPadSpecial 60 57
+130 planes
+170 where MTNK
+200 firelog 0
+200 where GAPOWR
+230 effects MTNK
+300 where GAPOWR
+300 effects MTNK
+360 effects MTNK
+800 quantity E1
+800 where GAPOWR
+810 quit

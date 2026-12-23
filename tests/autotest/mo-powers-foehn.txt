@@ -1,0 +1,146 @@
+; Fires every support power and superweapon of the Mental Omega Foehn Revolt (Haihead, Wings of Coronia, Last Bastion) once, from the
+; structures that give them, on the ground around the player's base. The enemy Bulldogs (MTNK) are stunned first so they stand still.
+; Expected: every power writes "SUPER <name> fired", and then:
+;   BlasticadeSpecial      Blasticade: only its SUPER line is checked. GoldenWindSpecial: the FASPIN is overpowered.
+;   SpinbladeSpecial       Spinblade: a second FASPIN. MegaarenaSpecial: 1 FAAREN. SignalJammerSpecial: 1 FAJAMM. MADMineSpecial: 1 FAMMIN.
+;   ReconSortieSpecial     Recon Sortie: 2 planes RECON.
+;   NanofiberSyncSpecial   Nanofiber Sync: the KNIGHT at 48,39 becomes a KINGS, there at frame 350.
+;   DevourerSpecial        Devourer: "blast DevourerWH" hits the enemy E2 at 66,45, which is gone at frame 300.
+;   BlackoutMissileSpecial Blackout Missile: the GAPOWR at 60,45 has stun above 200 at frame 300.
+;   StasisGridSpawn        Stasis Grid: 9 FAFILD around the FAFILDS placed at 49,46. ConfusionGridSpawn: 9 FACONF, the enemy may shoot some.
+;   DecoyTeamSpecial       Decoy Team: 5 D_KNIGHT and 5 D_COVE. DecoySquadronSpecial: 2 D_VIPER and 1 D_QUETZ.
+;   ChaosTouchSpecial      Chaos Touch: the MTNK at 80,47 carries ChaosTouchWH.
+;   HarbingerSpecial       Harbinger: a HARB on mission Attack.
+;   KnightfallSpecial      Knightfall: 1 FADROP, which then fires KnightfallSpawn four or more times; its KNIGHT follow by drop pod.
+;   BoidBlitzSpecial       Boid Blitz: BoidSuperDown explodes at 73,51 at about frame 402 and the MTNK there is gone at frame 800.
+;   SweeperDropSpecial     Sweeper Drop: 2 SWPR.
+;   NanochargeSpecial      Nanocharge: NCHF dies soon and starts the healing ring: the PROME at 60,39 is stronger at frame 620 than at 220.
+;   GreatTempestSpecial    Great Tempest: "activation sound ... own" at frame 1051, and the MTNK that stood at 80,60 is hurt or gone at frame 1200.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-powers-foehn.txt -Mods MentalOmega -Country 11 -AICountries 0 -Uncapped -Seconds 120 -Filter "SUPER|blast Devourer|blast Nanofiber|refused|AUTOTEST   (where|effects|quantity|swaim|plane|hit|overpower|poweronline|radial|liveanim|fire)|AUTOTEST fire|AUTOTEST error|Exception"
+30 command CenterBase
+35 credits 90000
+36 own NANRCT 77 69
+40 own FACNST 30 53
+41 own NANRCT 35 54
+42 own FANANO 40 55
+43 own FACYBR 46 55
+44 own FAREPR 40 66
+45 own FACLDP 44 66
+46 own FABOID 47 66
+47 own FASPIN 50 66
+47 own FANANO_B 40 55
+47 own FACYBR_B 46 55
+47 own FACLDP 77 56
+47 own FACLDP_B 77 56
+48 own FABLST 44 69
+48 own FABARR 66 39
+48 own FABARR_D 66 39
+48 own FAHARB 77 60
+48 own FAELEV 77 63
+48 own FAWEAP 30 58
+49 own FABTRC 50 69
+50 own KNIGHT 48 39
+51 own CTNK 54 39
+52 own PROME 60 39
+54 enemy E2 48 45
+55 enemy E2 54 45
+56 enemy GAPOWR 60 45
+57 enemy E2 66 45
+58 enemy MTNK 80 47
+59 enemy MTNK 55 51
+60 enemy MTNK 73 51
+61 enemy E2 80 53
+63 hurtany PROME 40 player
+64 emp 3000 80 47
+64 emp 3000 55 51
+64 emp 3000 73 51
+; Blasticade
+100 grant BlasticadeSpecial
+101 fire BlasticadeSpecial 0 0
+; Golden Wind
+105 grant GoldenWindSpecial
+106 fire GoldenWindSpecial 0 0
+110 overpower 50 66
+; Spinblade, Megaarena, Signal Jammer
+115 grant SpinbladeSpecial
+116 fire SpinbladeSpecial 55 40
+120 grant MegaarenaSpecial
+121 fire MegaarenaSpecial 43 45
+125 grant SignalJammerSpecial
+126 fire SignalJammerSpecial 50 50
+; Recon Sortie
+130 grant ReconSortieSpecial
+131 fire ReconSortieSpecial 67 59
+140 planes
+144 where E2
+; Nanofiber Sync
+145 grant NanofiberSyncSpecial
+146 fire NanofiberSyncSpecial 48 39
+148 firelog 1
+; Devourer, Blackout Missile
+150 grant DevourerSpecial
+151 fire DevourerSpecial 66 45
+155 grant BlackoutMissileSpecial
+156 fire BlackoutMissileSpecial 60 45
+; Stasis Grid, Confusion Grid
+160 own FAFILDS 49 46
+161 own FACONFS 81 53
+; Decoy Team, Decoy Squadron
+165 grant DecoyTeamSpecial
+166 fire DecoyTeamSpecial 56 70
+170 grant DecoySquadronSpecial
+171 fire DecoySquadronSpecial 66 70
+; Chaos Touch
+175 grant ChaosTouchSpecial
+176 fire ChaosTouchSpecial 80 47
+190 effects MTNK
+; Harbinger
+200 grant HarbingerSpecial
+200 firelog 0
+201 fire HarbingerSpecial 55 51
+; Knightfall
+205 grant KnightfallSpecial
+206 fire KnightfallSpecial 74 70
+; Boid Blitz, M.A.D. Mine
+210 grant BoidBlitzSpecial
+211 fire BoidBlitzSpecial 73 51
+215 grant MADMineSpecial
+216 fire MADMineSpecial 51 63
+; Sweeper Drop, Nanocharge
+220 grant SweeperDropSpecial
+220 where PROME
+221 fire SweeperDropSpecial 80 66
+225 grant NanochargeSpecial
+226 fire NanochargeSpecial 0 0
+235 where NCHF
+235 planes
+300 hit E2:DummyWH 0
+300 hit GAPOWR:DummyWH 0
+300 where CTNK
+300 where E2
+350 quantity KINGS
+400 where MTNK
+620 where PROME
+800 quantity FASPIN
+800 quantity FAAREN
+800 quantity FAJAMM
+800 quantity FAFILD
+800 quantity FACONF
+800 quantity D_KNIGHT
+800 quantity D_COVE
+800 quantity D_VIPER
+800 quantity D_QUETZ
+800 quantity FADROP
+800 quantity FAMMIN
+800 quantity SWPR
+800 where MTNK
+800 where E2
+; Great Tempest
+810 enemy MTNK 80 60
+812 emp 3000 80 60
+820 grant GreatTempestSpecial
+821 fire GreatTempestSpecial 80 60
+1200 quantity KNIGHT
+1200 where MTNK
+1210 quit

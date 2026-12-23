@@ -1,0 +1,156 @@
+; Fires every support power and superweapon of the Mental Omega Soviets (Russia, Latin Confederation, China) once, from the structures
+; that give them, on the ground around the player's base. The enemy Bulldogs (MTNK) are stunned first so they stand still.
+; Expected: every power writes "SUPER <name> fired", and then:
+;   IronCurtainSpecial     Iron Curtain: the CTNK at 48,39 has a curtain of about 700 frames.
+;   OverchargeSpecial      Overcharge: the TTNK at 54,39 has firepower x1.500 from OverchargeWH.
+;   IrradiateSpecial, IrradiateBetaSpecial  Irradiation Gamma and Beta: the CTNK at 60,39 and 66,39 carry IrradiateWH and IrradiateBetaWH.
+;   IronGuardSpecial       Iron Guard: from then on it fires by itself every 91 frames at the player's own structures.
+;   NuclearPathSpecial     Nuclear Path: the CTNK at 48,39 has speed x1.250, armor x0.750 and firepower x1.250 at frame 330.
+;   SpyPlaneSpecial        Spy Plane: one SPYP.
+;   RepairDroneSpecial, RepairDronesSpecial  Repair Drone and Repair Drones: 3 SDRN in all.
+;   InstantShelterSpecial  Instant Shelter: 1 NABNKRR. DrakuvSpecial: 1 RAVA. DisruptorSpecial: 1 NADIST. FlameTowerSpecial: 1 NAFTUR.
+;   EliteReservesSpecial   Elite Reserves: delivered beside a barracks with its own sound.
+;   GearChangeSpecial      Gear Change: `poweronline NAWEAP` goes from online 1 at frame 190 to 0 at frame 300, as does NAINDP.
+;   TankDropSpecial        Tank Drop: 2 TNKKIL and 2 HCAN. TerrorDropSpecial: 2 DRON. MotorAmbushSpecial: 3 MOTOR.
+;   SmokebombsSpecial      Smoke Bombs: a TU16 on mission Attack (the smoke itself is not checked).
+;   WallbusterSpecial      Wallbuster: the GAPILE at 80,53 goes from strength 900 to 865.
+;   EMPulsSpecial          EM Pulse: PULSEFX1 at frame 567, the blast at 620, and the MTNK at 54,45 has stun above 300 at frame 624.
+;   EMPMineSpawn           EMP Mines: the NATRAPS placed at 50,61 lays 4 NATRAP.
+;   RadAttackSpecial, PackAttackSpecial  Rad Attack and Pack Attack: planes WASTE, and `cell` shows rad above 0 at 60,45 and 66,45.
+;   NukeSpecial            Tactical Nuke: "activation sound ... own", and the GAPOWR at 74,52 and the MTNK at 73,51 are gone at frame 1300.
+; Naval Mine has its own test, mo-naval-mine.txt, since it needs water. Not covered: the old Iron Curtain of NAICUR.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-powers-soviets.txt -Mods MentalOmega -Country 5 -AICountries 0 -Uncapped -Seconds 120 -Filter "SUPER|refused|AUTOTEST   (cell|where|effects|quantity|swaim|plane|hit|overpower|poweronline|radial|liveanim|fire)|AUTOTEST fire|AUTOTEST error|Exception"
+30 command CenterBase
+35 credits 90000
+36 own NANRCT 77 69
+40 own NACNST 30 53
+41 own NANRCT 35 54
+42 own NATEK 40 66
+43 own NAIRDM 44 66
+44 own NAINDP 46 55
+45 own NAPRIS 47 66
+46 own NAWEAP 40 55
+47 own NARADR 50 66
+48 own NAIRON 48 69
+48 own NAEMPS 40 53
+48 own NATECHR 77 56
+48 own NATECHC 77 61
+49 own NAAIR 52 50
+49 own NANRCTUP 35 54
+50 own CTNK 48 39
+51 own TTNK 54 39
+52 own CTNK 60 39
+53 own CTNK 66 39
+54 enemy HTNK 80 41
+55 enemy MTNK 48 45
+57 enemy MTNK 60 45
+58 enemy MTNK 66 45
+59 enemy MTNK 80 47
+60 enemy GAPILE 80 53
+61 enemy MTNK 73 51
+64 emp 500 48 45
+64 emp 1500 60 45
+64 emp 1500 66 45
+64 emp 1500 80 47
+64 emp 1500 73 51
+; Iron Curtain
+100 grant IronCurtainSpecial
+101 fire IronCurtainSpecial 48 39
+; Overcharge
+105 grant OverchargeSpecial
+106 fire OverchargeSpecial 54 39
+; Irradiation
+110 grant IrradiateSpecial
+111 fire IrradiateSpecial 60 39
+115 grant IrradiateBetaSpecial
+116 fire IrradiateBetaSpecial 66 39
+125 hit CTNK:DummyWH 0
+125 effects CTNK
+125 effects TTNK
+; Iron Guard
+130 grant IronGuardSpecial
+131 fire IronGuardSpecial 44 66
+; Nuclear Path
+135 grant NuclearPathSpecial
+136 fire NuclearPathSpecial 48 39
+; Spy Plane
+140 grant SpyPlaneSpecial
+141 fire SpyPlaneSpecial 67 51
+150 planes
+; Repair Drone, Repair Drones
+160 grant RepairDroneSpecial
+161 fire RepairDroneSpecial 55 59
+165 grant RepairDronesSpecial
+166 fire RepairDronesSpecial 61 59
+; Instant Shelter, Drakuv, Disruptor
+170 grant InstantShelterSpecial
+170 effects CTNK
+171 fire InstantShelterSpecial 67 59
+175 grant DrakuvSpecial
+176 fire DrakuvSpecial 50 64
+180 grant DisruptorSpecial
+181 fire DisruptorSpecial 80 60
+; Elite Reserves
+185 grant EliteReservesSpecial
+186 fire EliteReservesSpecial 0 0
+190 poweronline NAWEAP
+; Gear Change
+195 grant GearChangeSpecial
+196 fire GearChangeSpecial 0 0
+200 where GCHF
+; Tank Drop, Terror Drop
+205 grant TankDropSpecial
+206 fire TankDropSpecial 74 70
+210 grant TerrorDropSpecial
+211 fire TerrorDropSpecial 80 66
+; Smoke Bombs, Motor Ambush, Flame Tower
+215 grant SmokebombsSpecial
+216 fire SmokebombsSpecial 48 45
+220 grant MotorAmbushSpecial
+221 fire MotorAmbushSpecial 56 70
+225 grant FlameTowerSpecial
+226 fire FlameTowerSpecial 50 45
+; Wallbuster, EM Pulse
+230 grant WallbusterSpecial
+231 fire WallbusterSpecial 80 53
+235 grant EMPulsSpecial
+236 fire EMPulsSpecial 54 45
+; EMP mines
+240 own NATRAPS 50 61
+; Rad Attack, Pack Attack
+300 poweronline NAWEAP
+320 poweronline NAINDP
+330 effects CTNK
+400 grant RadAttackSpecial
+401 fire RadAttackSpecial 60 45
+405 grant PackAttackSpecial
+406 fire PackAttackSpecial 66 45
+420 planes
+450 poweronline NAWEAP
+560 enemy MTNK 54 45
+624 hit MTNK:DummyWH 0
+700 cell 60 45
+700 cell 66 45
+700 where SDRN
+800 quantity SDRN
+800 quantity NABNKRR
+800 quantity RAVA
+800 quantity NADIST
+800 quantity TNKKIL
+800 quantity HCAN
+800 quantity DRON
+800 quantity MOTOR
+800 quantity NAFTUR
+800 quantity NATRAP
+800 where GAPILE
+800 where MTNK
+; Tactical Nuke
+810 own NAMISL 44 69
+899 enemy GAPOWR 74 52
+899 where GAPOWR
+900 grant NukeSpecial
+901 fire NukeSpecial 73 51
+1300 where MTNK
+1300 where GAPOWR
+1310 quit

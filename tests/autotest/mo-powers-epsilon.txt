@@ -1,0 +1,128 @@
+; Fires every support power and superweapon of the Mental Omega Epsilon (PsiCorps, Scorpion Cell, Epsilon Headquarters) once, from the
+; structures that give them, on the ground around the player's base. The enemy Bulldogs are stunned first so they stand still.
+; Expected: every power writes "SUPER <name> fired", and then:
+;   RageInductorSpecial    Rage: the LTNK at 48,39 has firepower x1.600. IllusionSpecial (Shadow Ring): the LTNK at 60,39 has cloakable 1.
+;   KineticBarrierSpecial  Kinetic Barrier: the E2 at 54,39 has armor x1.500 and is not healed.
+;   RegenDrugsSpecial, WonderDrugsSpecial  Regen Drugs and Wonder Drugs: the damaged E2 at 66,39 and 80,41 have RegenWH and WonderWH at
+;                          frame 130 and full strength 125 at frame 400.
+;   RavenSpecial           Scout Raven: 1 MOTHRA. VisionSpecial: `radial YAVISN` finds it at 80,60. QuickFortSpecial: 1 YATUNL.
+;   RisenMonolithSpecial   Risen Monolith: 1 NATBNKK. RuinerSpecial: 1 RUINER. LibraCloneSpecial: 3 LIBRC. HijackersSpecial: 3 HIJACKER.
+;   PsychicFlashSpecial    Psychic Flash: the YARAIL is overpowered.
+;   MagnetShiftSpecial     Magnetic Beam: delivered at 54,45, where the MTNK carries MagnetShiftWH and has a speed below x0.200 at frame 260.
+;   ToxicStrikeSpecial     Toxic Strike: 4 DBAT on mission Attack (the gas itself is not checked).
+;   TickTrapSpecial        Bloatick Trap: 1 YABALL, which goes on to deliver a KAOS every 91 frames.
+;   MutationSpecial        Geneburst: the E2 at 48,45 is gone at frame 400. GenomineSpawn (Genomines): 4 YAVNMM around the YAVNMMS.
+;   FakeDominatorSpecial   Fake Dominator: it only shows the wave, so only its SUPER line is checked.
+;   PsychicDominatorSpecial  Psychic Dominator: the two enemy HTNK at 67,51 belong to the player at frame 1200.
+; Not covered: Fake Chemplug Spawn, which a captured tech structure (YATXCH) fires, and the mission powers no structure gives.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-powers-epsilon.txt -Mods MentalOmega -Country 8 -AICountries 0 -Uncapped -Seconds 120 -Filter "SUPER|refused|AUTOTEST   (where|effects|quantity|swaim|plane|hit|overpower|poweronline|radial|liveanim|fire)|AUTOTEST fire|AUTOTEST error|Exception"
+30 command CenterBase
+35 credits 90000
+36 own NANRCT 77 69
+40 own YACNST 30 53
+41 own NANRCT 35 54
+42 own YATECH 40 66
+43 own YAGVLT 40 66
+44 own YAVULT 44 66
+45 own YAPSIS 47 66
+46 own YARAIL 50 66
+47 own YATECH 40 69
+47 own YAPVLT 40 69
+47 own YATECH 44 69
+47 own YACVLT 44 69
+48 own YAPPET 48 69
+48 own YAGNTC 46 55
+48 own YAPPXT 77 60
+49 own NACLON 40 55
+50 own LTNK 48 39
+51 own E2 54 39
+52 own LTNK 60 39
+53 own E2 66 39
+54 own E2 80 41
+55 enemy E2 48 45
+56 enemy MTNK 54 45
+57 enemy MTNK 60 45
+58 enemy GAPOWR 66 45
+59 enemy MTNK 80 47
+64 hurtany E2 40 player
+64 emp 3000 54 45
+64 emp 3000 60 45
+64 emp 3000 80 47
+; Rage, Kinetic Barrier, Shadow Ring, Regen Drugs, Wonder Drugs
+100 grant RageInductorSpecial
+101 fire RageInductorSpecial 48 39
+105 grant KineticBarrierSpecial
+106 fire KineticBarrierSpecial 54 39
+110 grant IllusionSpecial
+111 fire IllusionSpecial 60 39
+115 grant RegenDrugsSpecial
+116 fire RegenDrugsSpecial 66 39
+120 grant WonderDrugsSpecial
+121 fire WonderDrugsSpecial 80 41
+130 effects LTNK
+130 effects E2
+; Scout Raven, Vision
+140 grant RavenSpecial
+141 fire RavenSpecial 55 51
+146 grant VisionSpecial
+147 fire VisionSpecial 80 60
+; Risen Monolith, Quick Fort, Ruiner
+150 grant RisenMonolithSpecial
+151 fire RisenMonolithSpecial 55 59
+155 grant QuickFortSpecial
+156 fire QuickFortSpecial 61 59
+160 grant RuinerSpecial
+161 fire RuinerSpecial 43 60
+; Psychic Flash
+165 grant PsychicFlashSpecial
+166 fire PsychicFlashSpecial 0 0
+170 overpower 50 66
+; Libra Clones, Magnetic Beam
+175 grant LibraCloneSpecial
+176 fire LibraCloneSpecial 67 59
+180 grant MagnetShiftSpecial
+181 fire MagnetShiftSpecial 54 45
+; Toxic Strike, Bloatick Trap, Hijackers
+185 grant ToxicStrikeSpecial
+186 fire ToxicStrikeSpecial 80 47
+190 grant TickTrapSpecial
+191 fire TickTrapSpecial 73 59
+195 grant HijackersSpecial
+196 fire HijackersSpecial 80 66
+; Geneburst
+200 grant MutationSpecial
+201 fire MutationSpecial 48 45
+; Genomines
+205 own YAVNMMS 50 61
+; False Dominator
+210 grant FakeDominatorSpecial
+211 fire FakeDominatorSpecial 73 51
+220 planes
+225 radial YAVISN
+240 effects MTNK
+245 liveanims MAGNET
+260 effects MTNK
+300 where RUINER
+400 where E2
+400 where BRUTE
+440 where MTNK
+500 where MTNK
+700 quantity MOTHRA
+700 quantity YABALL
+700 quantity NATBNKK
+700 quantity RUINER
+700 quantity LIBRC
+700 quantity YATUNL
+700 quantity KAOS
+700 quantity HIJACKER
+700 quantity YAVNMM
+700 where MTNK
+708 enemy HTNK 67 51
+708 enemy HTNK 68 51
+709 emp 3000 67 51
+; Psychic Dominator
+710 grant PsychicDominatorSpecial
+711 fire PsychicDominatorSpecial 67 51
+1200 where HTNK
+1210 quit
