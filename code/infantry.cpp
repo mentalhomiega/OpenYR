@@ -3045,10 +3045,15 @@ int InfantryClass::Do_MISSION_UNLOAD(void)
 	} else {
 		Do_Action(DO_DEPLOY, true);
 
-		// An AreaFire deploy weapon aims at the soldier's own cell. The Desolator's does not (InfantryClass::Mission_Unload, 0x51F76D).
+		// An AreaFire deploy weapon aims at the soldier's own cell. The Desolator instead waits for the end of its deploy
+		// animation before it guards and looks for a target (InfantryClass::Mission_Unload, 0x51F76D).
 		WeaponTypeClass const * weapon = Get_Class_Weapon_Data(Class->DeployFireWeapon)->Weapon;
-		if (weapon != NULL && weapon->IsAreaFire && !Class->IsDesolator) {
-			Assign_Target(&Map[Get_Cell()]);
+		if (weapon != NULL && weapon->IsAreaFire) {
+			if (Class->IsDesolator) {
+				delay = Class->DoControls[DO_DEPLOY].Count + 1;
+			} else {
+				Assign_Target(&Map[Get_Cell()]);
+			}
 		}
 		if (Class->UndeployDelay >= 0) {
 			delay = Class->UndeployDelay;
