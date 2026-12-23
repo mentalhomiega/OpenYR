@@ -1,4 +1,4 @@
-; The network lobby's colour button and free color picker, from the main menu. The host opens the lobby with New,
+; The network lobby's colour button and free color picker, from the main menu. The host opens the lobby with Host Game,
 ; then shows a stock color, a preset applied from the picker, and a wheel color named as custom.
 ; The ui shot lines write .tga files to the autotest Screenshots folder; convert them to .png afterwards.
 ; Run from the repository root:
@@ -9,7 +9,7 @@ ui press Multiplayer
 ui wait 1500
 ui press Local network (LAN)
 ui wait 2500
-ui press New
+ui press Host Game
 ui wait 3000
 ui shot netgame-stock
 ui click color-pick

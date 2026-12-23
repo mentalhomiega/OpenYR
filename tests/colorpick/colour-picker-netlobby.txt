@@ -1,4 +1,4 @@
-; The network game lobby's free color picker, from the main menu. It opens the host's lobby with New, opens
+; The network game lobby's free color picker, from the main menu. It opens the host's lobby with Host Game, opens
 ; the picker with the Free color button, picks a preset, then presses the mouse on the color square.
 ; The ui shot lines write .tga files to the autotest Screenshots folder; convert them to .png afterwards.
 ; Run from the repository root:
@@ -10,7 +10,7 @@ ui wait 1500
 ui press Local network (LAN)
 ui wait 2500
 ui shot netlobby-start
-ui press New
+ui press Host Game
 ui wait 3000
 ui shot netgame-start
 ui click color-pick
