@@ -5,7 +5,7 @@ ui waitfor backdrop
 ui wait 2000
 ui press Single Player
 ui wait 1500
-ui press New Campaign
+ui press Campaign
 ui waitfor missions
 ui wait 2500
 ui shot TOUR-campaign

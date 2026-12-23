@@ -17,7 +17,7 @@ ui waitfor backdrop
 ui wait 1500
 ui press Single Player
 ui wait 1200
-ui press New Campaign
+ui press Campaign
 ui waitfor missions
 ui wait 800
 ui choose Operation: Lone Guardian
@@ -90,7 +90,7 @@ ui click cancel
 ui wait 3000
 ui press Single Player
 ui wait 1200
-ui press New Campaign
+ui press Campaign
 ui waitfor missions
 ui wait 800
 ui choose Operation: Lone Guardian

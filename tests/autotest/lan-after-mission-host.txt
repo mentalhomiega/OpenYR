@@ -11,8 +11,8 @@ ui waitfor backdrop 60
 ui waitbutton Single Player 60
 ui wait 1000
 ui press Single Player
-ui waitbutton New Campaign 60
-ui press New Campaign
+ui waitbutton Campaign 60
+ui press Campaign
 ui waitfor missions 60
 ui wait 1000
 ui choose Leftovers test

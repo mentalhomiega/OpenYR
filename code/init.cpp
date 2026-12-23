@@ -3372,13 +3372,18 @@ static UIMenuActionType Button_Action(UIMenuButtonType button)
 
 
 // Adds a title menu button unless its action hides it, and shows it disabled when its action disables it.
-static void Add_Button(UIMenuState & menu, UIMenuButtonType button, char const * label, char const * fallback, int selection, bool enabled, char const * hint = "")
+static void Add_Button(UIMenuState & menu, UIMenuButtonType button, char const * label, char const * fallback, int selection, bool enabled, char const * hint = "", char const * stock = nullptr)
 {
 	UIMenuActionType const action = Button_Action(button);
 	if (action == UI_ACTION_HIDE) {
 		return;
 	}
-	menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8(label, fallback), selection, enabled && action != UI_ACTION_DISABLE, hint});
+	std::string text = StringTable.Find_UTF8(label, fallback);
+	// The stock wording we reword gives way to the fallback; a translation and a mod's own text stay.
+	if (stock != nullptr && text == stock) {
+		text = fallback;
+	}
+	menu.Items.push_back(UIMenuItemType{text, selection, enabled && action != UI_ACTION_DISABLE, hint});
 }
 
 
@@ -3411,7 +3416,7 @@ static int Single_Player_Menu(void)
 		UIMenuState menu;
 		menu.Kind = UI_MENU_SINGLE_PLAYER;
 		menu.Title = StringTable.Find_UTF8("GUI:SinglePlayerMenu", "Single Player");
-		Add_Button(menu, UI_BUTTON_CAMPAIGN, "GUI:NewCampaign", "New Campaign", SEL_CAMPAIGN_GAME, true);
+		Add_Button(menu, UI_BUTTON_CAMPAIGN, "GUI:NewCampaign", "Campaign", SEL_CAMPAIGN_GAME, true, "", "New Campaign");
 		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:LoadSavedGame", "Load Saved Game"), SEL_LOAD_GAME, LoadOptionsClass().Files_Present()});
 		Add_Button(menu, UI_BUTTON_SKIRMISH, "GUI:Skirmish", "Skirmish", MENU_SKIRMISH, true);
 		menu.Items.push_back(Back_Item());

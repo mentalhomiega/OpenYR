@@ -7,7 +7,7 @@ ui wait 1500
 ui press Single Player
 ui wait 1200
 ui forget
-ui press New Campaign
+ui press Campaign
 ui waitfor missions
 ui wait 2200
 ui text #missions .item:nth-child(1)
@@ -15,7 +15,7 @@ ui shot lobby-mission-progress-before
 ui click back
 ui wait 1200
 ui won ALL01UMD.MAP
-ui press New Campaign
+ui press Campaign
 ui waitfor missions
 ui wait 2200
 ui text #missions .item:nth-child(1)

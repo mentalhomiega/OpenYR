@@ -17,7 +17,7 @@ ui wait 6000
 ui waitbutton Single Player 30
 ui press Single Player
 ui wait 1200
-ui press New Campaign
+ui press Campaign
 ui waitfor missions
 ui wait 800
 ui choose Lone Guardian

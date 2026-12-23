@@ -75,7 +75,7 @@ The zip gets no in-game updates.
 
 Start OpenYR from the Start Menu or the desktop shortcut.
 
-- Campaign: Single Player > New Campaign lists every mission. Pick one, set the difficulty and press
+- Campaign: Single Player > Campaign lists every mission. Pick one, set the difficulty and press
   Play.
 - Skirmish: Single Player > Skirmish.
 - Other people: Multiplayer in the main menu; see [Multiplayer](#multiplayer).
@@ -329,7 +329,7 @@ Multiplayer:
 
 Missions:
 
-- New Campaign lists all 14 Yuri's Revenge missions, and the Red Alert 2 missions with their own rules.
+- Campaign lists all 14 Yuri's Revenge missions, and the Red Alert 2 missions with their own rules.
 - Epsilon 1: Peacekeeper can be completed.
 - Fixed bridges, transports, reinforcements and triggers that stopped or stalled missions.
 - Mental Omega has quick saves and automatic saves of its own.
