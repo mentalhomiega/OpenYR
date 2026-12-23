@@ -129,6 +129,19 @@
 	line-height: 17dp;
 }
 
+/* While the list has nothing to show without a server, it says so in its middle. */
+#noserver
+{
+	text-align: center;
+	margin-top: 110dp;
+}
+
+#noserver button
+{
+	width: 90dp;
+	margin-top: 8dp;
+}
+
 /* A game that cannot be joined is dimmed and its status column says why. */
 #games .item.closed
 {

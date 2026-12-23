@@ -1,0 +1,15 @@
+; The LAN lobby with no game on the network says so, and that the firewall must allow OpenYR and all players need the same version.
+; It expects no other LAN game on the network.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/lan-list-empty-hint.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST (text|inside)"
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 3000
+ui text #lanhint
+ui inside lanhint games
+ui click cancel
+ui wait 1200
+ui quit

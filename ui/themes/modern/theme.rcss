@@ -3082,6 +3082,12 @@ body.netlobby #nogames
 	color: var(--t-muted, #a99bc9);
 }
 
+body.netlobby #lanhint
+{
+	display: block;
+	margin-top: 6dp;
+}
+
 body.netlobby #cancel, body.netlobby #join, body.netlobby #new
 {
 	top: 482dp;
