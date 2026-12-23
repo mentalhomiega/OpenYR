@@ -27,6 +27,7 @@ Modern differs from Classic in these bindings. Everything else is the same in bo
 | --- | --- | --- |
 | A | `AttackMove`, a press; holding A keeps attack-move on for the clicks made while it is down | `ToggleAlliance` |
 | V | `WaypointMode`, a press | none |
+| J | `ToggleAlliance`, a press | none |
 | Ctrl+Shift, held | none | `AttackMove`, the chord Yuri's Revenge uses on a click |
 | Home | `CenterBase`, a press; H is its secondary key | `LeftSidebarUp` |
 | End | none | `LeftSidebarDown` |
@@ -72,10 +73,10 @@ Classic's attack-move chord is Ctrl with Shift: gamemd's `ObjectClass::AllSelect
 The file's `[Defaults] Version=` records the build that wrote it. The current version is 8.
 
 - A file without that version is read as version 1, which is what the older builds wrote. Each start applies the upgrade in memory, and the file stays as it was until the keyboard page saves it. An entry that still holds its old key takes the current key, or loses its key when the current table gives none. A key the player set stays. A command the file does not name gets its current key when that key is free.
-- A file of version 2 to 6 is read as saved, except that it gains the bindings its version predates when the file names no command on them: the held modifiers (version 3), the grid build modifier (4), attack-move (5), `ReplayPause` and `ReplayFast` (6), `PerfOverlay` (7), and `QuickSave` and `QuickLoad` (8). A key the player removed stays removed.
+- A file of version 2 to 7 is read as saved, except that it gains the bindings its version predates when the file names no command on them: the held modifiers (version 3), the grid build modifier (4), attack-move (5), `ReplayPause` and `ReplayFast` (6), `PerfOverlay` (7), and `QuickSave`, `QuickLoad` and the Modern key of `ToggleAlliance` (8). A key the player removed stays removed.
 - A file of version 8 is read as saved. With no keyboard file, each command gets its current key.
 - The keyboard page's "Reset category" and "Reset all" buttons change the page's bindings to the scheme's defaults. Nothing is written until OK saves them, and Back discards them. The reset does not delete the loose file.
-- A command with no default key in the scheme loses its binding on reset, and the notice names it. For example, `ToggleAlliance` has a Classic key and no Modern key, so a reset to Modern leaves it unbound. A scheme change does the same.
+- A command with no default key in the scheme loses its binding on reset, and the notice names it. For example, `LeftSidebarUp` has a Classic key and no Modern key, so a reset to Modern leaves it unbound. A scheme change does the same.
 
 ## Yuri's Revenge commands
 
@@ -166,7 +167,7 @@ The file's `[Defaults] Version=` records the build that wrote it. The current ve
 | `TeamSelect_8` | Team | 8 (56) | 8 (56) | `SelectTeamCommandClass::Execute` `00536080` | Kept |
 | `TeamSelect_9` | Team | 9 (57) | 9 (57) | `SelectTeamCommandClass::Execute` `00536080` | Kept |
 | `TeamSelect_10` | Team | 0 (48) | 0 (48) | `SelectTeamCommandClass::Execute` `00536080` | Kept |
-| `ToggleAlliance` | Control | A (65) | A (65) | `AllianceCommandClass::Execute` `00536f20` | Kept |
+| `ToggleAlliance` | Control | A (65) | A (65) | `AllianceCommandClass::Execute` `00536f20` | Kept; J (74) in Modern |
 | `ToggleRepair` | Interface | K (75) | K (75) | `ToggleRepairCommandClass::Execute` `00536fa0` | Kept |
 | `ToggleSell` | Interface | L (76) | L (76) | `ToggleSellCommandClass::Execute` `00537020` | Kept |
 | `TypeSelect` | Selection | T (84) | none | `TypeSelectCommandClass::Execute` `005368b0` | New |

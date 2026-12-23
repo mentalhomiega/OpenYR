@@ -135,7 +135,7 @@ void Test_Tables(void)
 	Check(Key_Of(modern, "TeamCenter_1", 1) == 1073, "Modern: Alt+1 still centres group 1 as the second key");
 	Check(Key_Of(modern, "ScrollNorth") == KEY_UP && Find(modern, "ScrollNorth")->Trigger == HOTKEY_HELD, "Modern: Up scrolls north while held");
 	Check(Key_Of(modern, "NextSidebarTab") == KEY_TAB, "Modern: Tab cycles the sidebar tabs");
-	Check(Find(modern, "ToggleAlliance") == nullptr, "Modern gives A to attack-move, so ToggleAlliance is unbound");
+	Check(Key_Of(modern, "ToggleAlliance") == 74, "Modern: ToggleAlliance is J, since attack-move takes A");
 	Check(Find(modern, "LeftSidebarUp") == nullptr && Find(modern, "SidebarPageUp") == nullptr, "Modern leaves the arrow and Home keys to the camera");
 	Check(Find(modern, "Taunt_6") == nullptr && Key_Of(modern, "Taunt_5") == 120, "Modern gives F10 to the menu and keeps the other taunts");
 
@@ -383,9 +383,9 @@ void Test_Grid_Modifier(void)
 	Check(Find(held, "ReplayPause") == nullptr && Key_Of(held, "ReplayFast") == 107, "a replay key that another command holds is not given");
 
 	// A version 6 file gains only the overlay key, in either scheme, unless it names the command or another command holds the key.
-	std::vector<HotkeyEntry> six = { { "CenterBase", 36 } };
+	std::vector<HotkeyEntry> six = { { "CenterBase", 36 }, { "ToggleAlliance", 73 } };
 	Upgrade_Hotkeys(six, 6, KEYBOARD_SCHEME_MODERN);
-	Check(six.size() == 4 && Key_Of(six, "PerfOverlay") == KEY_PERF_OVERLAY, "a version 6 Modern file gains the overlay key and the quick keys");
+	Check(six.size() == 5 && Key_Of(six, "PerfOverlay") == KEY_PERF_OVERLAY && Key_Of(six, "ToggleAlliance") == 73, "a version 6 Modern file gains the overlay key and the quick keys and keeps its alliance key");
 	std::vector<HotkeyEntry> six_named = { { "PerfOverlay", 123 } };
 	Upgrade_Hotkeys(six_named, 6, KEYBOARD_SCHEME_CLASSIC);
 	Check(six_named.size() == 3 && Key_Of(six_named, "PerfOverlay") == 123, "a version 6 file keeps the overlay key it names");
@@ -399,11 +399,22 @@ void Test_Grid_Modifier(void)
 	Check(seven.size() == 2 && Key_Of(seven, "QuickSave") == 120 && Find(seven, "QuickLoad") == nullptr, "a version 7 file keeps what it names and holds");
 	std::vector<HotkeyEntry> plain = { { "CenterBase", 36 } };
 	Upgrade_Hotkeys(plain, 7, KEYBOARD_SCHEME_MODERN);
-	Check(plain.size() == 3 && Key_Of(plain, "QuickSave") == KEY_QUICK_SAVE && Key_Of(plain, "QuickLoad") == KEY_QUICK_LOAD,
+	Check(plain.size() == 4 && Key_Of(plain, "QuickSave") == KEY_QUICK_SAVE && Key_Of(plain, "QuickLoad") == KEY_QUICK_LOAD,
 		"a version 7 file gains the quick save and load keys");
 	std::vector<HotkeyEntry> current = { { "CenterBase", 36 } };
 	Upgrade_Hotkeys(current, KEYBOARD_DEFAULTS_VERSION, KEYBOARD_SCHEME_MODERN);
 	Check(current.size() == 1, "a version 4 file gets no defaults for the commands it omits");
+
+	// A version 7 file gains the Modern alliance key, unless another command holds it. Classic keeps a removed A removed.
+	std::vector<HotkeyEntry> seven_modern = { { "CenterBase", 36 } };
+	Upgrade_Hotkeys(seven_modern, 7, KEYBOARD_SCHEME_MODERN);
+	Check(seven_modern.size() == 4 && Key_Of(seven_modern, "ToggleAlliance") == 74, "a version 7 Modern file gains the alliance key");
+	std::vector<HotkeyEntry> seven_taken = { { "Options", 74 } };
+	Upgrade_Hotkeys(seven_taken, 7, KEYBOARD_SCHEME_MODERN);
+	Check(Find(seven_taken, "ToggleAlliance") == nullptr, "an alliance key that another command holds is not given");
+	std::vector<HotkeyEntry> seven_classic = { { "CenterBase", 72 } };
+	Upgrade_Hotkeys(seven_classic, 7, KEYBOARD_SCHEME_CLASSIC);
+	Check(Find(seven_classic, "ToggleAlliance") == nullptr, "a version 7 Classic file that removed the alliance key stays without it");
 
 	// A grid modifier key that a version 3 file binds to another command is left alone.
 	std::vector<HotkeyEntry> taken = { { "Options", KEY_CAPS } };

@@ -450,6 +450,8 @@ static void Commit(UISkirmishState const & state)
 	Session.Options.ShortGame = state.ShortGame;
 	Session.Options.HarvTruce = false;
 	Session.Options.CrapEngineers = state.MultiEngineer;
+	// A skirmish has no switch for this and keeps the rules' own answer.
+	Session.Options.AlliesAllowed = Rule->AlliesAllowed;
 	Session.Options.SWAllowed = state.SuperWeapons;
 	Session.Options.BuildOffAlly = state.BuildOffAlly;
 

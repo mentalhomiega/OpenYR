@@ -18,7 +18,7 @@ The file is `KEYBOARDMD.INI` unless [`Keyboard=`](/formats/opents-ini/#the-files
 
 ```ini title="KEYBOARDMD.INI"
 [Defaults]
-Version=7
+Version=8
 Scheme=Modern
 DoublePressMs=250
 HoldMs=400
@@ -96,7 +96,7 @@ Reset to defaults and Reset category unbind each command that the scheme gives n
 The `[Defaults]` section's `Version=` records the defaults the file was written against. The keyboard dialog writes version 8. A file with no `Version=` is version 1, which the earlier builds wrote; a file with `Version=2` is version 2.
 
 - Version 8 is read as saved. A command the file does not name has no key.
-- Version 7 is read as saved, except that a file that does not name [QuickSave](/commands/quicksave/) or [QuickLoad](/commands/quickload/) gains it on Control with F5 or F9, unless another binding holds that key. Every older version from 2 gains them the same way.
+- Version 7 is read as saved, except that a file that does not name [QuickSave](/commands/quicksave/) or [QuickLoad](/commands/quickload/) gains it on Control with F5 or F9, unless another binding holds that key. A Modern file that does not name [ToggleAlliance](/commands/togglealliance/) gains it on J by the same rule. Every older version from 2 gains them the same way.
 - Version 6 is read as saved, except that a file that does not name [PerfOverlay](/commands/perfoverlay/) gains it on Control with Shift and P, unless another binding holds that key.
 - Version 5 is read as saved, except that a file that does not name [ReplayPause](/commands/replaypause/) or [ReplayFast](/commands/replayfast/) gains it on Pause or numeric keypad plus, unless another binding holds that key. It also gains `PerfOverlay` as version 6 does.
 - Version 4 is read as saved, except that a Classic file that does not name [Attack move](/commands/attackmove/) gains Control with Shift held, unless another binding holds that chord. It also gains the keys versions 5 and 6 add.
