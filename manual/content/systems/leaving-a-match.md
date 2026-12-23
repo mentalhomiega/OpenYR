@@ -18,7 +18,7 @@ A player leaves a network game by quitting, by going silent for too long, or by 
 
 A player quits with any of these:
 
-- Abort Mission in the options menu, then Abort.
+- Leave Match in the options menu, then Leave.
 - The window's close button or Alt+F4, described [below](#the-close-button).
 - Quit in the [out-of-sync dialog](/systems/out-of-sync-recovery/).
 
@@ -52,4 +52,4 @@ A match in which every seat is an [observer](/systems/observers/) runs until one
 
 ## The close button
 
-During a game, the window's close button and Alt+F4 quit the same way as Abort in the options menu. In a network game the other players are told the player left, and the departure then follows the rules above. Outside a game, and while a recorded game plays back, the close button does nothing.
+During a game, the window's close button and Alt+F4 quit the same way as Leave Match in the options menu. In a network game the other players are told the player left, and the departure then follows the rules above. Outside a game, and while a recorded game plays back, the close button does nothing.

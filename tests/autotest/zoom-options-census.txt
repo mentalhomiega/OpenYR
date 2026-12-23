@@ -88,19 +88,19 @@
 1396 quit
 ui waitfor resume
 ui wait 1500
-ui press Resume Mission
+ui click resume
 ui waitfor resume
 ui wait 1500
-ui press Resume Mission
+ui click resume
 ui waitfor resume
 ui wait 1500
-ui press Resume Mission
+ui click resume
 ui waitfor resume
 ui wait 1500
-ui press Resume Mission
+ui click resume
 ui waitfor resume
 ui wait 1500
-ui press Resume Mission
+ui click resume
 ui waitfor resume
 ui wait 1500
-ui press Resume Mission
+ui click resume

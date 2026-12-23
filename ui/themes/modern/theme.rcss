@@ -2205,6 +2205,13 @@ body.dlg-gameopt #reveal
 	margin-top: -236dp;
 }
 
+/* A skirmish has no briefing to restate. */
+body.dlg-gameopt.nobriefing #reveal
+{
+	height: 424dp;
+	margin-top: -212dp;
+}
+
 body.dlg-gameopt.match #reveal
 {
 	width: 720dp;

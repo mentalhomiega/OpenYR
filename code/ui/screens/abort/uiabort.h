@@ -31,6 +31,8 @@ struct UIAbortState
 	std::string AbortCaption = "Abort";
 	std::string RestartCaption;
 	bool RestartEnabled = true;
+	// Whether Cancel is the button shown as the choice to make, so that no one leaves a match by habit.
+	bool CancelSuggested = false;
 };
 
 

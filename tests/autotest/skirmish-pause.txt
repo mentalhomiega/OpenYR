@@ -1,0 +1,25 @@
+; The pause menu and its leave box in a skirmish. Expects the texts "Leave Match", "Resume Match" and "Leave", "shown
+; briefing 0", no audit findings, and in the shot leave the Cancel button highlighted. A campaign keeps "Abort Mission",
+; "Resume Mission", its briefing and a highlighted "Abort".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent126 -Script src-agent126/tests/autotest/skirmish-pause.txt -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST (text|shown|audit)|overflow|UISCRIPT|Exception"
+ui wait 3000
+ui command Options
+ui waitfor resume
+ui wait 1000
+ui shot pause
+ui text #abort
+ui text #resume
+ui shown briefing
+ui audit
+ui overflow
+ui click abort
+ui wait 1000
+ui shot leave
+ui text #abort
+ui audit
+ui overflow
+ui click cancel
+ui wait 1000
+ui click resume
+ui wait 1000
+ui quit

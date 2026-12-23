@@ -15,7 +15,7 @@ ui waitfor resume 60
 ui wait 1500
 ui measure mask-menu 412 304 200 160
 ui wait 1500
-ui press Resume Mission
+ui click resume
 ui wait 1500
 ui measure mask-resumed 412 304 200 160
 ui wait 1500
