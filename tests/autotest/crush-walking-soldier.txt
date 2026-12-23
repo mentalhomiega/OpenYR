@@ -1,0 +1,21 @@
+; An unarmed construction vehicle (AMCV) is sent onto an enemy GI (E1), who walks away. gamemd's DriveLocomotionClass::Process (0x4B05D0) renews the order at each cell.
+; Expected: the vehicle follows him and stands within a few cells of him, or has crushed him. Before the fix it stopped where he stood when the order was given (60,40).
+; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/crush-walking-soldier.txt -Seconds 90 -Filter "AUTOTEST   (where|moveonto)|Exception"
+30 reveal
+40 own AMCV 52 40
+41 spawn E1 60 40
+50 moveonto AMCV 60 40
+52 enemymove E1 60 56
+100 where AMCV
+100 where E1
+200 where AMCV
+200 where E1
+300 where AMCV
+300 where E1
+400 where AMCV
+400 where E1
+600 where AMCV
+600 where E1
+800 where AMCV
+800 where E1
+810 quit

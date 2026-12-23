@@ -851,6 +851,21 @@ void Move(std::string const & name, int x, int y)
 }
 
 
+// moveonto <TypeID> x y: a forced move of the player's objects of that type onto the first object on that cell, which is
+// their destination itself, as a click on it gives.
+static void Moveonto_Step(StepType const & step)
+{
+	ObjectClass * const target = Map[Cell(step.X, step.Y)].Cell_Occupier();
+	DebugString("AUTOTEST   moveonto %s -> %s\n", step.Argument.c_str(), target != NULL ? target->Class_Of()->Name() : "(none)");
+	if (target == NULL) {
+		return;
+	}
+	For_Technos(
+		[&](TechnoClass * techno) {return(techno->Is_Foot() && Is_Player_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {techno->Player_Assign_Mission(MISSION_MOVE, NULL, target);});
+}
+
+
 void Order(std::string const & name, int x, int y)
 {
 	Cell const cell(x, y);
@@ -12145,6 +12160,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"removecrate", Remove_Crate_Step},
 		{"entergrid", Enter_Grid_Step},
 		{"move", [](StepType const & step) {Move(step.Argument, step.X, step.Y);}},
+		{"moveonto", Moveonto_Step},
 		{"order", [](StepType const & step) {Order(step.Argument, step.X, step.Y);}},
 		{"cmove", [](StepType const & step) {Computer_Move(step.Argument, step.X, step.Y);}},
 		{"hunt", Hunt_Step},

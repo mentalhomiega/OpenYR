@@ -544,6 +544,7 @@ bool DriveLocomotionClass::Process(void)
 		if (While_Moving()) return(false);
 		if (!LinkedTo->IsActive) return(false);
 		if (TrackNumber == -1 && (Is_Moving() || LinkedTo->Path[0] != FACING_NONE) && (LinkedTo->RTTI != RTTI_UNIT || !((UnitClass*)LinkedTo)->IsDumping)) {
+			Follow_Soldier();
 			bool res = false;
 			IsStartAfterTrack = true;
 			Start_Of_Move(res);
@@ -620,6 +621,23 @@ bool DriveLocomotionClass::Process(void)
 
 	After_Move_Step();
 	return(Is_Moving());
+}
+
+
+/// <summary>
+/// Renews the order of a vehicle sent at a soldier who has moved, as DriveLocomotionClass::Process (0x4B05D0) does
+/// after each track. ShipLocomotionClass::Process has no such step.
+/// </summary>
+void DriveLocomotionClass::Follow_Soldier(void)
+{
+	AbstractClass const * target = LinkedTo->NavCom;
+	if (LinkedTo->RTTI != RTTI_UNIT || target == NULL || target->RTTI != RTTI_INFANTRY || Class_ID() != ClassID_DriveLocomotion) {
+		return;
+	}
+	Coord const place = target->Destination_Coord_For(LinkedTo);
+	if (place != DestinationCoord) {
+		Move_To(place);
+	}
 }
 
 

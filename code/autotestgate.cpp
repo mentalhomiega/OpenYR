@@ -49,7 +49,7 @@ static std::string_view const EVENT_STEPS[] = {
 	"hutclick", "wpsend", "cursor", "stop", "strikeobj", "key", "hold", "release", "winkey", "wintype",
 	"alliance", "sell", "repairon", "superbarclick", "superbarfire", "poweroff", "rally", "rallyclick",
 	"beacon", "primary", "command", "produce", "place", "placeat", "move", "order", "attack", "strike",
-	"attackmoveobject", "attackmovecell", "planmove", "planguard", "forceattack", "click", "windowclick", "commandbutton",
+	"moveonto", "attackmoveobject", "attackmovecell", "planmove", "planguard", "forceattack", "click", "windowclick", "commandbutton",
 	"windowdouble", "windowpress", "windowrelease", "windowcell", "xbutton", "mapclick", "spy", "fire",
 	"clickcell", "clickcameo", "cameopress", "rightdrag",
 	"hudclick", "windowrightclick", "takeover",

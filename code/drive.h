@@ -117,6 +117,7 @@ class DriveLocomotionClass : public LocomotionClass, public IPiggyback
 		BOOL Is_Angled(void) const;
 		bool Incoming(Cell cell);
 		bool Abandon_Navigation(void);
+		void Follow_Soldier(void);
 
 		/**********************************************************************
 		**	These enumerations are used as working constants that exist only

@@ -9,7 +9,7 @@ when_omitted:
 
 A vehicle with the flag drives over a non-allied [`Crushable=yes`](/keys/crushable/#scope-aircrafttype) object and treats its cell as passable. It does not crush an Iron Curtained object, a soldier still falling from a paradrop, or a deployed soldier whose type sets [`DeployedCrushable=no`](/keys/deployedcrushable/#scope-infantrytype). Without the flag, the vehicle must shoot the object or go around it. A vehicle whose rank grants the crusher ability from [`VeteranAbilities`](/keys/veteranabilities/) crushes the same way.
 
-The flag also lets a vehicle that cannot fire act on a crushable enemy. Clicking the enemy gives a move order, and the vehicle drives over it. Without the flag the click only selects the enemy.
+The flag also lets a vehicle that cannot fire act on a crushable enemy. Clicking the enemy gives a move order, and the vehicle drives over it. Without the flag the click only selects the enemy. A vehicle sent onto a soldier corrects its course at each cell while he walks; a ship drives to where he stood.
 
 A crushable wall of another house is passable to a crusher. When routes are planned, a crushable wall of the crusher's own house or an ally counts as an obstacle the crusher can destroy, not as solid wall. Driving onto any crushable wall removes the segment, whatever its owner and damage stage. [Crushing, clearing and selling](/systems/walls-and-gates/#crushing-clearing-and-selling) covers the rest.
 
