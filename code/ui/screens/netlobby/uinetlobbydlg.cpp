@@ -491,6 +491,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 
 	state.CanJoin = state.Game >= 1;
 	state.CanWatch = Net2Can_Watch_Game();
+	state.JoinLabel = state.CanWatch ? "Watch" : Fetch_String(TXT_JOIN);
 	state.LateRow = state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST;
 	state.LateSpectators = Watch_Live_Allowed();
 	state.LateTip = Late_Spectator_Tip();

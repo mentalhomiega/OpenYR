@@ -655,7 +655,7 @@ class UINetBrowserViewClass : public UINetLobbyViewClass
 		virtual void Sync(void) override
 		{
 			Sync_Shared();
-			Dirty({"games", "game", "canjoin", "canwatch", "handle"});
+			Dirty({"games", "game", "canjoin", "canwatch", "joinlabel", "handle"});
 		}
 
 	protected:
@@ -667,6 +667,7 @@ class UINetBrowserViewClass : public UINetLobbyViewClass
 				&& model.Bind("game", &state.Game)
 				&& model.Bind("canjoin", &state.CanJoin)
 				&& model.Bind("canwatch", &state.CanWatch)
+				&& model.Bind("joinlabel", &state.JoinLabel)
 				&& model.Bind("handle", &state.Handle));
 		}
 };
