@@ -289,13 +289,22 @@ RadioMessageType RadioClass::Transmit_Message(RadioMessageType message, intptr_t
 bool RadioClass::Limbo(void)
 {
 	if (!IsInLimbo) {
-		for (size_t index = 0; index < Links.size(); index++) {
-			if (Links[index] != NULL) {
-				Transmit_Message(RADIO_OVER_OUT, Links[index]);
-			}
-		}
+		Transmit_To_All(RADIO_OVER_OUT);
 	}
 	return(BASECLASS::Limbo());
+}
+
+
+/// <summary>
+/// Sends the message to the object in each slot (RadioClass::SendToEachLink, 0x65ACE0).
+/// </summary>
+void RadioClass::Transmit_To_All(RadioMessageType message)
+{
+	for (int slot = 0; slot < Link_Count(); slot++) {
+		if (Link(slot) != NULL) {
+			Transmit_Message(message, Link(slot));
+		}
+	}
 }
 
 

@@ -109,6 +109,7 @@ class RadioClass : public MissionClass
 		virtual RadioMessageType Receive_Message(RadioClass * from, RadioMessageType message, intptr_t & param) override;
 		virtual RadioMessageType Transmit_Message(RadioMessageType message, intptr_t & param=LParam, RadioClass * to=NULL);
 		virtual RadioMessageType Transmit_Message(RadioMessageType message, RadioClass * to);
+		void Transmit_To_All(RadioMessageType message);
 #ifdef _DEBUG
 		virtual void Debug_Dump(MonoClass *mono) const override;
 #endif

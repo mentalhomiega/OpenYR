@@ -6290,11 +6290,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 			}
 
 			IsReadyToCommence = false;
-			for (int slot = 0; slot < Link_Count(); slot++) {
-				if (Link(slot) != NULL) {
-					Transmit_Message(RADIO_RUN_AWAY, Link(slot));
-				}
-			}
+			Transmit_To_All(RADIO_RUN_AWAY);
 
 			if (Class->IsLaserFencePost) {
 				Toggle_Laser_Fence_Post(false);
@@ -6317,7 +6313,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 			break;
 
 		case HOLDING:
-			Transmit_Message(RADIO_OVER_OUT);
+			Transmit_To_All(RADIO_OVER_OUT);
 			if (!IsTethered) {
 
 				/*
@@ -8356,7 +8352,7 @@ void BuildingClass::Detach_All(bool all)
 			Transmit_Message(RADIO_OVER_OUT);
 		}
 	} else {
-		Transmit_Message(RADIO_OVER_OUT);
+		Transmit_To_All(RADIO_OVER_OUT);
 	}
 
 	BASECLASS::Detach_All(all);
