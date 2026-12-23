@@ -1,0 +1,15 @@
+; EVA says "Repairing" when the player turns repair on for a damaged structure (BuildingClass::Repair, 0x446FF0).
+; The player's power plant and barracks are damaged and repaired; an undamaged refinery is then set to repair.
+; Expected: "Speech: request EVA_Repairing" after the repairon steps of frames 60 and 100, and none after that of 140.
+; Run: scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/repair-eva.txt -Country 0 -Seconds 60 -Filter "AUTOTEST frame|Speech: request|Exception"
+10 command DebugInfiniteMoney
+20 command CenterBase
+30 own GAPOWR 64 36
+35 own GAPILE 56 36
+40 damage GAPOWR 400
+45 damage GAPILE 200
+60 repairon GAPOWR
+100 repairon GAPILE
+120 own GAREFN 62 42
+140 repairon GAREFN
+170 quit

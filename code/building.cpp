@@ -4703,6 +4703,7 @@ void BuildingClass::Repair(int control)
 			soundid = Rule->GenericClick;
 			if (House->Is_Player_Control()) {
 				Clicked_As_Target();
+				Speak(VOX_REPAIRING);
 			}
 			IsWrenchVisible = true;
 		}

@@ -101,7 +101,7 @@ A mined structure is therefore a candidate even when it is undamaged.
 
 Vehicles, infantry and aircraft are never candidates, so the wrench never appears over them. A damaged vehicle is served by [a depot](#service-depots) instead.
 
-Each click switches the building's repair on or off. Switching it on plays the click sound and flashes the building. Switching it on at maximum strength plays the scold sound instead, but still switches repair on; only a mined structure can be in that state.
+Each click switches the building's repair on or off. Switching it on plays the click sound, flashes the building and has EVA say "Repairing" (`EVA_Repairing`). Switching it on at maximum strength plays the scold sound instead, but still switches repair on; only a mined structure can be in that state.
 
 ### The repair tick
 
