@@ -37,6 +37,7 @@
 #include "suprtype.h"
 #include "warhead.h"
 #include "weapon.h"
+#include "tracker.h"
 #include "trigger.h"
 #include "trigtype.h"
 #include "tevent.h"
@@ -797,6 +798,9 @@ bool Serve_Command(Command const & command)
 			if (file.find('.') == std::string::npos) {
 				file += ".SAV";
 			}
+			// The bridge runs before the frame retires its dead objects. Saved with them, a particle would name a system
+			// that is gone by the next save, and that save could not be loaded.
+			Process_Deferred_Deletion();
 			bool const saved = (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH)
 				&& SaveManager.Request_Save_Game(file.c_str(), "Agent bridge save", true, SaveManagerClass::NoticeType::None);
 			DebugString("AGENTBRIDGE save %s %s at frame %d\n", file.c_str(), saved ? "written" : "failed", Frame);
