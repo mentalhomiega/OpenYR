@@ -1019,9 +1019,10 @@ void Write_Stdout(std::wstring const & text)
 }
 
 
-bool Http_Post(std::wstring const & url, std::string const & body, std::wstring const & content_type, std::wstring const & header, unsigned timeout_ms, unsigned & status, std::wstring & error)
+bool Http_Post(std::wstring const & url, std::string const & body, std::wstring const & content_type, std::wstring const & header, unsigned timeout_ms, unsigned & status, std::string & answer, std::wstring & error)
 {
 	status = 0;
+	answer.clear();
 	URL_COMPONENTS parts{};
 	parts.dwStructSize = sizeof(parts);
 	wchar_t host[256] = {};
@@ -1057,6 +1058,11 @@ bool Http_Post(std::wstring const & url, std::string const & body, std::wstring 
 			DWORD size = sizeof(code);
 			if (WinHttpQueryHeaders(request, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &code, &size, WINHTTP_NO_HEADER_INDEX)) {
 				status = code;
+			}
+			std::vector<char> text(1024);
+			DWORD read = 0;
+			if (WinHttpReadData(request, text.data(), static_cast<DWORD>(text.size()), &read)) {
+				answer.assign(text.data(), read);
 			}
 		} else {
 			NetFailureType failure;

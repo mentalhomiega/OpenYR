@@ -36,6 +36,7 @@
 #include "ui/screens/mods/uimods.h"
 #include "ui/screens/movies/uimovies.h"
 #include "ui/screens/msgbox/uimsgbox.h"
+#include "ui/screens/report/uireport.h"
 #include "ui/screens/netlobby/uinetlobby.h"
 #include "ui/screens/reconnect/uireconnect.h"
 #include "ui/screens/restate/uirestate.h"
@@ -2969,6 +2970,130 @@ void Test_Message_Box_Screen(Rml::Context & context, CountingSystemInterfaceClas
 		UIMessageBoxPresenterClass presenter("Nothing", { "", "", "" }, 0);
 		Check(presenter.Button_Count() == 0, "empty captions make no buttons");
 	}
+}
+
+
+// A report window's service that notes what the buttons asked for and answers as told.
+class TestReportServiceClass : public UIReportServiceClass
+{
+	public:
+		virtual bool Send(std::string const & words) override { Asked.push_back("send " + words); return(Works); }
+		virtual bool Copy(std::string const & words) override { Asked.push_back("copy " + words); return(Works); }
+		virtual bool Open_Folder(std::string const & words) override { Asked.push_back("folder " + words); return(Works); }
+		virtual std::optional<UIReportStage> Outcome(void) override { return(Result); }
+
+		bool Works = true;
+		std::optional<UIReportStage> Result;
+		std::vector<std::string> Asked;
+};
+
+
+std::string Button_Labels(Rml::ElementDocument * document)
+{
+	std::string labels;
+	for (Rml::Element * button : Visible_Buttons(document)) {
+		labels += (labels.empty() ? "" : "|") + std::string(button->GetInnerRML());
+	}
+	return(labels);
+}
+
+
+void Test_Report_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
+{
+	int const problems = system.Problems;
+	UIReportState state;
+	state.Title = "Report Problem";
+	state.Files = { "DEBUG_1.LOG  12 KB", "Total: 12 KB, 3 KB zipped" };
+
+	{
+		TestReportServiceClass service;
+		UIReportPresenterClass presenter(state, service);
+		std::unique_ptr<UIViewClass> view = UI_Report_View(presenter);
+		Check(Rml(*view).Prepare(context), "the report window prepares");
+		view->Show(true);
+		view->Placed();
+		auto const step = [&]() {
+			presenter.Drain();
+			presenter.Refresh();
+			view->Sync();
+			context.Update();
+		};
+		step();
+		context.Render();
+		Rml::ElementDocument * const document = Rml(*view).Document();
+		Check(system.Problems == problems, "the report window raises no RmlUi warning or error");
+		Check(Button_Labels(document) == "Close|Open Folder|Copy|Send", "the report window offers all four, Send at the right");
+
+		context.ProcessTextInput("Stuck");
+		step();
+		Check(presenter.State.Words == "Stuck", "the player can type what went wrong at once");
+		context.ProcessKeyDown(Rml::Input::KI_RETURN, 0);
+		context.ProcessKeyUp(Rml::Input::KI_RETURN, 0);
+		step();
+		Check(service.Asked.empty() && !presenter.Result, "Enter in the text field neither sends nor closes");
+
+		Click(context, document->GetElementById("copy"));
+		step();
+		Check(service.Asked == std::vector<std::string>{ "copy Stuck" } && presenter.Status() == "Copied", "Copy hands over the zip and says so");
+
+		Click(context, document->GetElementById("send"));
+		step();
+		Check(service.Asked.back() == "send Stuck" && presenter.Status() == "Sending", "Send hands the text to the sender");
+		Check(Button_Labels(document) == "Close", "while it sends the window can only be closed");
+		Check(document->GetElementById("words")->HasAttribute("disabled"), "and the text is locked");
+
+		service.Result = UIReportStage::Waiting;
+		step();
+		Check(presenter.Status() == "Could not be sent" && Button_Labels(document) == "Close|Open Folder|Copy", "a report that did not go offers Copy and Open Folder");
+		Click(context, document->GetElementById("folder"));
+		step();
+		Check(service.Asked.back() == "folder Stuck", "Open Folder asks for the folder");
+		context.ProcessKeyDown(Rml::Input::KI_ESCAPE, 0);
+		context.ProcessKeyUp(Rml::Input::KI_ESCAPE, 0);
+		context.Update();
+		presenter.Drain();
+		Check(presenter.Result.has_value(), "Escape closes the window");
+		view->Release();
+		context.Update();
+	}
+
+	{
+		TestReportServiceClass service;
+		UIReportPresenterClass presenter(state, service);
+		service.Works = false;
+		presenter.Execute(UIIntent{ "send" });
+		Check(presenter.State.Stage == UIReportStage::Ready && presenter.Status() == "Not saved", "a report that cannot be saved can be sent again");
+		service.Works = true;
+		service.Result = UIReportStage::Sent;
+		presenter.Execute(UIIntent{ "send" });
+		presenter.Refresh();
+		Check(presenter.Status() == "Sent" && !presenter.Can_Hand_Over(), "a sent report leaves only Close");
+	}
+
+	{
+		TestReportServiceClass service;
+		state.CanSend = false;
+		UIReportPresenterClass presenter(state, service);
+		presenter.Execute(UIIntent{ "send" });
+		Check(service.Asked.empty() && presenter.Can_Hand_Over() && presenter.Status() == "Sending is off", "with sending off the zip can still be handed over");
+	}
+
+	{
+		TestReportServiceClass service;
+		state.Late = true;
+		state.Stage = UIReportStage::Refused;
+		UIReportPresenterClass presenter(state, service);
+		std::unique_ptr<UIViewClass> view = UI_Report_View(presenter);
+		Check(Rml(*view).Prepare(context), "the window for a late result prepares");
+		view->Show(true);
+		view->Placed();
+		context.Update();
+		Check(Button_Labels(Rml(*view).Document()) == "Close|Open Folder|Copy" && !Rml(*view).Document()->GetElementById("words")->IsVisible(),
+			"a late result offers Copy and Open Folder and no text field");
+		view->Release();
+		context.Update();
+	}
+	Check(system.Problems == problems, "no state of the report window raises an RmlUi warning or error");
 }
 
 
@@ -8480,6 +8605,7 @@ void Test_Documents(void)
 		Test_Score_Screen(*context, system);
 		Test_Game_Options_Screen(*context, system);
 		Test_Message_Box_Screen(*context, system);
+		Test_Report_Screen(*context, system);
 		Test_Sound_Screen(*context, system);
 		Test_Game_Controls_Screen(*context, system);
 		Test_Settings_Tab_Buttons();
