@@ -297,6 +297,30 @@ void RadarClass::Lay_Out_Radar(void)
 
 
 /// <summary>
+/// Draws a frame of the radar's housing art: the side's emblem, or a step of the shutter opening or closing over it. The
+/// classic sidebar shows it at its own size; the modern panel's box has the map's shape, so there the box is cleared and
+/// the art is shown as large as fits.
+/// </summary>
+void RadarClass::Draw_Housing_Art(int frame)
+{
+	ShapeSet const * const art = (ShapeSet const *)RadarAnim;
+	ConvertClass & drawer = RadarAnimDrawer != NULL ? *RadarAnimDrawer : *SidebarDrawer;
+	if (!Modern_Interface()) {
+		HousingArtRect = Rect(RadX, RadY, art->Get_Width(), art->Get_Height());
+		Draw_Shape(*SidebarSurface, drawer, art, frame, Point2D(RadX, RadY), SidebarSurface->Get_Rect());
+		return;
+	}
+
+	DSurface picture(art->Get_Width(), art->Get_Height());
+	Draw_Hud_Well(picture, picture.Get_Rect());
+	Draw_Shape(picture, drawer, art, frame, Point2D(0, 0), picture.Get_Rect());
+	Draw_Hud_Well(*SidebarSurface, Hud_Layout().Radar);
+	HousingArtRect = Movie_Area(art->Get_Width(), art->Get_Height());
+	SidebarSurface->Blit_From(HousingArtRect, picture, picture.Get_Rect());
+}
+
+
+/// <summary>
 /// Draws the radar's housing fully open, the backdrop the radar picture and the player names
 /// draw over. The modern panel's radar picture fills its box, so there it is an empty well.
 /// </summary>
@@ -305,7 +329,7 @@ void RadarClass::Draw_Open_Housing(void)
 	if (Modern_Interface()) {
 		Draw_Hud_Well(*SidebarSurface, Hud_Layout().Radar);
 	} else {
-		Draw_Shape(*SidebarSurface, RadarAnimDrawer != NULL ? *RadarAnimDrawer : *SidebarDrawer, (ShapeSet const *)RadarAnim, MAX_RADAR_FRAMES, Point2D(RadX, RadY), SidebarSurface->Get_Rect());
+		Draw_Housing_Art(MAX_RADAR_FRAMES);
 	}
 }
 
@@ -819,7 +843,7 @@ void RadarClass::Draw_It(bool forced)
 
 		if (IsToRedraw == true) {
 			IsToRedraw = (FullRedraw == true);
-			Draw_Shape(*SidebarSurface, RadarAnimDrawer != NULL ? *RadarAnimDrawer : *SidebarDrawer, (ShapeSet const *)RadarAnim, RadarAnimFrame, Point2D(RadX, RadY), SidebarSurface->Get_Rect());
+			Draw_Housing_Art(RadarAnimFrame);
 			LastDrawRect = Rect(RadX, RadY, RadWidth, RadHeight);
 		}
 	}
@@ -853,7 +877,7 @@ void RadarClass::Draw_It(bool forced)
 			default:
 				if (IsToRedraw == true) {
 					IsToRedraw = false;
-					Draw_Shape(*SidebarSurface, RadarAnimDrawer != NULL ? *RadarAnimDrawer : *SidebarDrawer, (ShapeSet const *)RadarAnim, 0, Point2D(RadX, RadY), SidebarSurface->Get_Rect());
+					Draw_Housing_Art(0);
 					LastDrawRect = Rect(RadX, RadY, RadWidth, RadHeight);
 				}
 				break;
@@ -3036,8 +3060,9 @@ void RadarClass::End_Movies(void)
 
 
 /// <summary>
-/// Where on the sidebar surface a radar movie of a size is drawn. The classic housing shows it at its own size, at
-/// the place gamemd gives it (0x5bf3d0); the modern panel's box, which has the map's shape, shows it as large as fits.
+/// Where on the sidebar surface a radar movie of a size is drawn, and the modern panel's housing art. The classic housing
+/// shows a movie at its own size, at the place gamemd gives it (0x5bf3d0); the modern panel's box, which has the map's
+/// shape, shows it as large as fits.
 /// </summary>
 Rect RadarClass::Movie_Area(int width, int height) const
 {

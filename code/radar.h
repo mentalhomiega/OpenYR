@@ -185,6 +185,9 @@ class RadarClass: public DisplayClass
 		bool Is_Player_Names(void);
 		void Draw_Names(void);
 		void Draw_Open_Housing(void);
+		void Draw_Housing_Art(int frame);
+		// Where the housing art was last drawn on the sidebar surface; tests read it.
+		Rect Housing_Art_Rect(void) const {return(HousingArtRect);}
 		void Noop(int, int);
 		void Compute_Radar_Image(void);
 		Rect Compute_Background(Rect const & cell_rect, Rect & update_rect, bool fill_in);
@@ -285,6 +288,8 @@ class RadarClass: public DisplayClass
 		 * needs copying to the visible page. It is RECT_NONE when nothing is outstanding.
 		 */
 		Rect LastDrawRect;
+
+		Rect HousingArtRect;
 
 		/*
 		 * This is the composed radar picture -- the terrain background with the object blips

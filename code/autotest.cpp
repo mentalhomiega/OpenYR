@@ -6212,6 +6212,19 @@ static void Minimap_Step(StepType const &)
 }
 
 
+// radarbox: the radar box on the sidebar surface, where the housing art (the emblem and its shutter) was last drawn, and
+// whether the art lies inside the box.
+static void Radarbox_Step(StepType const &)
+{
+	Rect const button = Map.Radar_Button_Rect();
+	Rect const box(button.X - SidebarRect.X, button.Y - Sidebar_Screen_Y(), button.Width, button.Height);
+	Rect const art = Map.Housing_Art_Rect();
+	bool const inside = art.X >= box.X && art.Y >= box.Y && art.X + art.Width <= box.X + box.Width && art.Y + art.Height <= box.Y + box.Height;
+	DebugString("AUTOTEST   radarbox box %d,%d %dx%d art %d,%d %dx%d inside %d\n", box.X, box.Y, box.Width, box.Height,
+		art.X, art.Y, art.Width, art.Height, inside ? 1 : 0);
+}
+
+
 // radarwell: what the radar well shows (map, none, opening, closing or other), whether the radar draws at screen resolution,
 // how far the map has wiped in (0 to 16) and the label the panel shows under the well's mark.
 static void Radarwell_Step(StepType const &)
@@ -12290,6 +12303,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"radarall", Radarall_Step},
 		{"minimap", Minimap_Step},
 		{"radarwell", Radarwell_Step},
+		{"radarbox", Radarbox_Step},
 		{"radaranim", Radaranim_Step},
 		{"radarping", Radarping_Step},
 		{"hudframework", Hudframework_Step},

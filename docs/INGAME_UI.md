@@ -458,6 +458,9 @@ square one, centred in the panel; the parts below the radar move up or down with
 | Tallest | 150 | A tall map gives a box 150 high and as wide as its shape gives. |
 | Narrowest | 64 | A map narrower than 64 to 150 (0.43 to 1) leaves bars at the sides. |
 
+The side's emblem and the shutter that opens over it are drawn for the classic housing (`RADAR.SHP`, or `RADARY.SHP`). The sidebar
+surface clears the box and draws them as large as fits, centred, as it does a transmission. The script `radar-box` checks this.
+
 With no map loaded the box is 238 by 112, as it was before the box followed the map. The limits are values of the `radar`
 element's rules in `code/hudelements.cpp`: the vertical rule's `Min` and `Max` and the horizontal rule's `Min`, in the
 layout file's keys (`Y.Min`, `Y.Max`, `X.Min`) when a mod sets `Length=map` ([below](#the-layout-file)). The limits are in
