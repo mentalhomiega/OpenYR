@@ -1,7 +1,7 @@
 ; What happens to the units on the docks of a destroyed structure (BuildingClass::Destroy, 0x442230).
-; An airfield with four Harriers (ORCA) is destroyed: expected count 0 (before the fix 1, the one on the first dock).
-; A refinery is destroyed while one War Miner (HARV) unloads and another drives to it: expected mission Harvest for both (before the fix Guard).
-; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/dock-destroyed.txt -Seconds 120 -Filter "AUTOTEST   (where (ORCA|HARV)|padstate|count)|Exception"
+; An airfield with four Harriers (ORCA) on its docks is destroyed. Expected: no Harrier is left. Before the fix the one on the first dock was.
+; A refinery is destroyed while a War Miner (HARV) unloads. Expected: it goes on to harvest and to the second refinery. Before the fix it stood on guard.
+; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/dock-destroyed.txt -Seconds 120 -Filter "AUTOTEST   (where (ORCA|HARV)|padstate|count)|Harvester:|Exception"
 30 command CenterBase
 100 own GAPOWR 56 40
 101 own GAPOWR 56 43
@@ -12,19 +12,19 @@
 113 grantunit ORCA 58 45
 115 enter ORCA 60 40
 120 own GAREFN 70 22
+121 own NAREFN 56 56
 122 own HARV 66 25
 123 load HARV
 124 enter HARV 70 22
-390 own HARV 56 25
-391 load HARV
-392 enter HARV 70 22
-400 padstate GAAIRC
-400 where HARV
-410 kill GAAIRC 1
-411 kill GAREFN 1
-412 where ORCA
-412 where HARV
-430 where HARV
-460 where HARV
-500 where HARV
-510 quit
+200 padstate GAAIRC
+210 kill GAAIRC 1
+240 where ORCA
+300 waitcell HARV 73 23 0 900
+349 where HARV
+350 kill GAREFN 1
+352 where HARV
+380 where HARV
+450 where HARV
+600 where HARV
+900 where HARV
+910 quit

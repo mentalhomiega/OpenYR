@@ -8,7 +8,7 @@
 35 reveal
 40 grant ChronoSphereSpecial
 41 grant ChronoWarpSpecial
-50 order HTNK 34 40
+42 order HTNK 34 40
 52 order LCRF 34 39
 64 fire ChronoSphereSpecial 39 40
 65 where HTNK

@@ -1,15 +1,45 @@
-; A full War Miner (HARV) drives to a refinery that is sold. Expected: mission Harvest from the sale on. Before the fix it could end on Guard: here it stands
-; still on the Enter mission when the sale begins.
-; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/refinery-sold-on-the-way.txt -Seconds 90 -Filter "AUTOTEST   where HARV|Exception"
+; A full War Miner (HARV) drives to a refinery that is sold, six times, two frames later in its drive each time. A second refinery (NAREFN) stands to the south.
+; Expected: after each sale it is on Harvest or on its way to the second refinery (Enter). Before the fix it stood on Guard after some of the sales, for a sale that
+; came before a cell boundary.
+; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/refinery-sold-on-the-way.txt -Seconds 120 -Filter "AUTOTEST   (where HARV|padstate)|Exception"
 30 command CenterBase
-100 own GAREFN 70 22
-102 own HARV 56 25
+100 own NAREFN 56 60
+102 own HARV 50 25
 103 load HARV
-104 enter HARV 70 22
-106 where HARV
-107 sell 70 22
-110 where HARV
-120 where HARV
-140 where HARV
-200 where HARV
-210 quit
+110 own GAREFN 70 22
+112 enter HARV 70 22
+169 padstate GAREFN
+170 sell 70 22
+185 where HARV
+210 where HARV
+330 own GAREFN 70 22
+332 enter HARV 70 22
+391 padstate GAREFN
+392 sell 70 22
+407 where HARV
+432 where HARV
+550 own GAREFN 70 22
+552 enter HARV 70 22
+613 padstate GAREFN
+614 sell 70 22
+629 where HARV
+654 where HARV
+770 own GAREFN 70 22
+772 enter HARV 70 22
+835 padstate GAREFN
+836 sell 70 22
+851 where HARV
+876 where HARV
+990 own GAREFN 70 22
+992 enter HARV 70 22
+1057 padstate GAREFN
+1058 sell 70 22
+1073 where HARV
+1098 where HARV
+1210 own GAREFN 70 22
+1212 enter HARV 70 22
+1279 padstate GAREFN
+1280 sell 70 22
+1295 where HARV
+1320 where HARV
+1440 quit

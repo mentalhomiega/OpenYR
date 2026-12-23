@@ -1,22 +1,25 @@
-; An airfield whose only aircraft stands on its second dock is sold. gamemd's Mission_Selling (0x449C30) breaks off every contact.
-; Expected: GAAIRC is gone at frame 900. Before the fix the sale never ended.
+; An airfield whose only aircraft stands on its second dock is sold: the Harrier (ORCA) on the first dock is destroyed while the Black Eagle (BEAG) flies in
+; to the second. gamemd's Mission_Selling (0x449C30) breaks off every contact.
+; Expected: GAAIRC is gone at frame 1000 (no padstate line). Before the fix the sale never ended.
 ; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/airfield-sold-second-dock.txt -Seconds 120 -Filter "AUTOTEST   (where (ORCA|BEAG|GAAIRC)|padstate)|Exception"
 30 command CenterBase
 100 own GAPOWR 56 40
 101 own GAPOWR 56 43
 102 own GAAIRC 60 40
-110 grantunit ORCA 60 45
+110 grantunit ORCA 60 50
 111 enter ORCA 60 40
-112 grantunit BEAG 60 80
-113 enter BEAG 60 40
-130 padstate GAAIRC
-160 order ORCA 80 40
-170 padstate GAAIRC
-500 padstate GAAIRC
-510 where ORCA
-510 where BEAG
-520 sell 60 40
-700 where BEAG
-900 where GAAIRC
-901 padstate GAAIRC
-910 quit
+112 grantunit BEAG 60 95
+114 enter BEAG 60 40
+551 padstate GAAIRC
+552 kill ORCA 1
+553 padstate GAAIRC
+560 padstate GAAIRC
+570 padstate GAAIRC
+580 padstate GAAIRC
+600 padstate GAAIRC
+640 padstate GAAIRC
+640 where BEAG
+641 sell 60 40
+850 where BEAG
+1000 padstate GAAIRC
+1010 quit
