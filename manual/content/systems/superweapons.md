@@ -777,7 +777,7 @@ When the warp fires, [`ChronoBlast`](/keys/chronoblast/) plays over the picked c
 
 - An [`Organic=yes`](/keys/organic/) unit, which every infantryman is by default, is destroyed unless its type is [`Teleporter=yes`](/keys/teleporter/). The firing house is credited with the kill.
 - A unit under the Iron Curtain, a unit that is still being chronoshifted or is held by a temporal beam, and a vehicle standing on a war factory, stays where it is. So does a unit whose type sets [`Chronoshift.Allow=no`](/keys/chronoshift.allow/), even when it is organic.
-- Every other unit moves to the cell in the same position relative to the target, keeping its place within the cell. [`WarpOut`](/keys/warpout/) plays where it leaves and where it lands, with [`ChronoOutSound`](/keys/chronooutsound/) and [`ChronoInSound`](/keys/chronoinsound/).
+- Every other unit drops its order and moves to the cell in the same position relative to the target, keeping its place within the cell. [`WarpOut`](/keys/warpout/) plays where it leaves and where it lands, with [`ChronoOutSound`](/keys/chronooutsound/) and [`ChronoInSound`](/keys/chronoinsound/).
 
 What stands where a unit lands decides what happens to it:
 

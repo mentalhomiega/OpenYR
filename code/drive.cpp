@@ -755,6 +755,13 @@ void DriveLocomotionClass::Force_Track(int track, Coord coord)
 }
 
 
+bool DriveLocomotionClass::Drop_Step(void)
+{
+	TrackNumber = -1;
+	return(Stop_Driver());
+}
+
+
 /***********************************************************************************************
  * DriveClass::Stop_Driver -- Handles removing occupation bits when driving stops.             *
  *                                                                                             *

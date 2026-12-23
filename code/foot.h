@@ -596,6 +596,7 @@ class FootClass : public TechnoClass
 		void Begin_Chrono_Arrival(Coord landing);
 		void Start_Chrono_Arrival(void);
 		void Carry_Locomotor_In_Teleport(void);
+		void Drop_Step(void);
 		virtual bool Is_Chrono_Warping(void) const override;
 
 		virtual void Assign_Destination(AbstractClass * target, bool = true) override;

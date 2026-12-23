@@ -593,6 +593,20 @@ void HoverLocomotionClass::Stop(void)
 }
 
 
+// Stop_Moving keeps an order to the cell being entered, so the order goes with the step.
+bool HoverLocomotionClass::Drop_Step(void)
+{
+	if (HeadToCoord == COORD_NONE) {
+		return(false);
+	}
+	HeadToCoord = COORD_NONE;
+	DestinationCoord = COORD_NONE;
+	WasPushed = false;
+	Stop_Driver();
+	return(true);
+}
+
+
 /***********************************************************************************************
  * DriveClass::Stop_Driver -- Handles removing occupation bits when driving stops.             *
  *                                                                                             *

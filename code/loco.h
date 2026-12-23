@@ -130,6 +130,7 @@ class LocomotionClass : public IPersistent, public ILocomotion
 		virtual bool Will_Jump_Tracks(void) override {return(false);}
 		virtual bool Is_Really_Moving_Now(void) override {return(Is_Moving_Now());}
 		virtual void Stop_Movement_Animation(void) override {}
+		virtual bool Drop_Step(void) override {return(false);}
 		virtual void Lock(void) override {}
 		virtual void Unlock(void) override {}
 		virtual int Get_Track_Number(void) override {return(-1);}

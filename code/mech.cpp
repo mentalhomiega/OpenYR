@@ -161,6 +161,15 @@ void MechLocomotionClass::Force_Immediate_Destination(Coord coord)
 }
 
 
+bool MechLocomotionClass::Drop_Step(void)
+{
+	bool const stepping = HeadToCoord != COORD_NONE;
+	HeadToCoord = COORD_NONE;
+	IsMoving = DestinationCoord != COORD_NONE;
+	return(stepping);
+}
+
+
 /// <summary>
 /// Handles the movement logic for a walking unit.
 /// This routine is the heart of the mech locomotor. It builds a path toward the assigned

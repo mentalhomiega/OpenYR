@@ -84,6 +84,7 @@ class DriveLocomotionClass : public LocomotionClass, public IPiggyback
 		virtual void Do_Turn(DirType coord) override;
 		virtual void Unlimbo(void) override;
 		virtual void Force_Track(int track, Coord coord) override;
+		virtual bool Drop_Step(void) override;
 		virtual LayerType In_Which_Layer(void) override;
 		virtual void Force_New_Slope(int ramp) override;
 		virtual bool Is_Moving_Now(void) override;

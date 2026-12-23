@@ -1390,6 +1390,24 @@ bool FootClass::Is_Chrono_Warping(void) const
 
 
 /// <summary>
+/// Drops the step between two cells that the object is part way through and the rest of its path, so its locomotor
+/// goes on from wherever the object is put next. The caller has released the cell it was entering. A vehicle on the
+/// map takes up the cell it stands on again.
+/// </summary>
+void FootClass::Drop_Step(void)
+{
+	Path[0] = FACING_NONE;
+	if (!Locomotion->Drop_Step() || RTTI != RTTI_UNIT || IsOccupyingCell) {
+		return;
+	}
+	IsOccupyingCell = true;
+	if (IsDown) {
+		Set_Occupy_Bit(PositionCoord);
+	}
+}
+
+
+/// <summary>
 /// Gives the object a teleport locomotor that carries its own locomotor until a chrono warp or arrival has run
 /// out (gamemd 0x65F03C and the chronosphere start). An object that already has a teleport locomotor keeps it.
 /// </summary>
@@ -1398,10 +1416,11 @@ void FootClass::Carry_Locomotor_In_Teleport(void)
 	if (Locomotor_As<TeleportLocomotionClass>(Locomotion.get()) != NULL) {
 		return;
 	}
+	Locomotion->Mark_All_Occupation_Bits(MARK_UP);
+	Locomotion->Stop_Movement_Animation();
+	Locomotion->Stop_Moving();
+	Drop_Step();
 	std::unique_ptr<ILocomotion> carried = std::move(Locomotion);
-	carried->Mark_All_Occupation_Bits(0);
-	carried->Stop_Movement_Animation();
-	carried->Stop_Moving();
 	Locomotion = Create_Locomotor(ClassID_TeleportLocomotion);
 	Locomotion->Link_To_Object(this);
 	Locomotion->Unlimbo();

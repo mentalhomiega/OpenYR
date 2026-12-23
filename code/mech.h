@@ -40,6 +40,7 @@ class MechLocomotionClass : public LocomotionClass
 		virtual void Do_Turn(DirType coord) override;
 		virtual LayerType In_Which_Layer(void) override;
 		virtual void Force_Immediate_Destination(Coord coord) override;
+		virtual bool Drop_Step(void) override;
 		virtual bool Is_Moving_Now(void) override;
 		virtual void Mark_All_Occupation_Bits(int mark) override;
 		virtual bool Is_Moving_Here(Coord to) override;

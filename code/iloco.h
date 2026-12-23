@@ -241,6 +241,13 @@ struct ILocomotion
 	virtual void Stop_Movement_Animation(void) = 0;
 
 	/*
+	 * Forgets the step between two cells that the object is part way through, for an object that
+	 * goes on from another place. Release the cell it was entering first, with
+	 * Mark_All_Occupation_Bits. Returns whether there was a step.
+	 */
+	virtual bool Drop_Step(void) = 0;
+
+	/*
 	 * Locks the locomotor against being handed back, so that one piggybacking on it keeps
 	 * control of the object.
 	 */

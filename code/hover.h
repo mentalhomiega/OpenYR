@@ -54,6 +54,7 @@ class HoverLocomotionClass : public LocomotionClass
 		virtual bool Is_Ion_Sensitive(void) override;
 		virtual bool Push(DirType dir) override;
 		virtual bool Shove(DirType dir) override;
+		virtual bool Drop_Step(void) override;
 		virtual LayerType In_Which_Layer(void) override;
 		virtual bool Is_Moving_Now(void) override;
 		virtual void Mark_All_Occupation_Bits(int mark) override;
