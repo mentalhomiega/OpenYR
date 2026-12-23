@@ -234,8 +234,9 @@ The unit result chooses a vehicle type in these steps. A later step can replace 
 4. If no type is chosen yet, a random vehicle type that meets **all of** these conditions:
 
    - it sets [`CrateGoodie=yes`](/keys/crategoodie/);
-   - the country the collector's house acts as may own it;
-   - **Any of:** bases are enabled for the match, or it is not a `BaseUnit` type.
+   - **Any of:** it is not a `BaseUnit` type, or bases are enabled for the match and either a person's house collects the crate or step 1 applied.
+
+   The collector's country does not matter: an Allied house can be given a Soviet vehicle.
 
 If no vehicle type meets the step 4 conditions, the crate gives nothing: no vehicle and no money. It still plays the `Unit` row's animation.
 

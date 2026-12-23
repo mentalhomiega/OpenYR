@@ -3858,8 +3858,9 @@ bool CellClass::Goodie_Check(FootClass * object)
 				/*
 				**	If no unit type has been determined, then pick one at random.
 				*/
+				// gamemd tests no owner, and gives an MCV only to a person or to a house that lost its base (CellClass::CollectCrate, 0x481A00).
 				auto qualifies = [&](UnitTypeClass const * candidate) {
-					return candidate->IsCrateGoodie && (candidate->Ownable & object->Owner_HouseClass()->Acted_Mask()) != 0 && (Session.Options.Bases || !Rule->BaseUnit.Is_In_List(candidate));
+					return candidate->IsCrateGoodie && (!Rule->BaseUnit.Is_In_List(candidate) || (Session.Options.Bases && (object->House->Is_Human_Player() || force_mcv)));
 				};
 				bool any_goodie = false;
 				for (int index = UNIT_FIRST; index < UnitTypes.Count() && !any_goodie; index++) {
