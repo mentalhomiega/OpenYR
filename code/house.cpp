@@ -2957,14 +2957,15 @@ void HouseClass::Make_Ally(HouseClass * house, bool announce)
 
 			/*
 			**	Cause all structures to be revealed to the house that has been
-			**	allied with.
+			**	allied with. As 0x4ADCD0, the vehicles and soldiers show no ground before they move,
+			**	so a mission can hide them there until the player finds them.
 			*/
 			if (Rule->IsAllyReveal) {
-				for (int index = 0; index < Technos.Count(); index++) {
-					TechnoClass * t = Technos[index];
+				for (int index = 0; index < Buildings.Count(); index++) {
+					BuildingClass * building = Buildings[index];
 
-					if (!t->IsInLimbo && t->House == this) {
-						t->Look();
+					if (!building->IsInLimbo && building->House == this) {
+						building->Look();
 					}
 				}
 			}

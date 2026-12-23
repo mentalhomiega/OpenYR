@@ -192,7 +192,7 @@ A human player's aircraft that fires reveals [`AttackingAircraftSightRange`](/ke
 
 Both firing reveals uncover ground for the house they are made for and for the houses that share its view. In a campaign, both reveals also apply to the other player-controlled houses, and their tests read the player's own shroud, fog and discoveries.
 
-When a house makes another its ally while `AllyReveal=yes`, every object of the house that made the alliance looks at once, so the new ally sees what those objects see. The objects of a [passive house](/keys/multiplaypassive/) never look, so its alliances reveal nothing.
+When a house makes another its ally while `AllyReveal=yes`, every structure of the house that made the alliance looks at once, so the new ally sees what those structures see. Its vehicles, soldiers and aircraft show their ground when they next move. The objects of a [passive house](/keys/multiplaypassive/) never look, so its alliances reveal nothing.
 
 A spy that enters a [`Radar=yes`](/keys/radar/) structure shrouds the map again for the structure's owner, as [Infiltrating it](/systems/capture/#infiltrating-it) describes.
 
