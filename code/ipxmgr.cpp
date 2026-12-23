@@ -319,6 +319,18 @@ void IPXManagerClass::Add_Peer(const IPXAddressClass &address)
 }
 
 
+bool IPXManagerClass::Get_Local_Endpoint(uint32_t & address, unsigned short & port) const
+{
+	if (PacketTransport == nullptr || PacketTransport->Get_Protocol() != PROTOCOL_UDP) {
+		return(false);
+	}
+	UDPInterfaceClass const & udp = static_cast<UDPInterfaceClass const &>(*PacketTransport);
+	address = udp.Get_Bound_Address();
+	port = udp.Get_Bound_Port();
+	return(port != 0);
+}
+
+
 /// <summary>
 /// Takes the network back down.
 /// This stops the listening, throws away the channels and disposes of the transport, so

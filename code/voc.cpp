@@ -28,6 +28,7 @@
 #include "goptions.h"
 #include "house.h"
 #include "map.h"
+#include "replay.h"
 #include "savestream.h"
 #include "shellmap.h"
 #include "tactical.h"
@@ -364,7 +365,7 @@ float Calculate_Volume_And_Pan(Coord const & coord, AudioEventTypeClass const & 
 	}
 
 	pan = std::clamp((pixel.X - width / 2) * 100 / (width / 2), -100, 100);
-	return(Shellmap_Silent() ? 0.0f : std::min(volume, 1.0f));
+	return(Shellmap_Silent() || Replay_Is_Catching_Up() ? 0.0f : std::min(volume, 1.0f));
 }
 
 

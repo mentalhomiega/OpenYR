@@ -263,7 +263,7 @@ void Pacing_Set_Extra(double milliseconds)
 /// </summary>
 static NetTiming::FramePeriod Target_Frame_Period(void)
 {
-	if (Replay_Is_Playing() && (Replay_Is_Fast() || AutoTest_Uncapped())) {
+	if (Replay_Is_Playing() && (Replay_Is_Fast() || Replay_Is_Catching_Up() || AutoTest_Uncapped())) {
 		return(NetTiming::FramePeriod());
 	}
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
@@ -530,11 +530,21 @@ static void Process_Player_Input(void)
 }
 
 
+// How often the view is drawn while a spectator catches up with a match, in nanoseconds.
+static constexpr std::int64_t CATCH_UP_DRAW_INTERVAL = 100000000;
+
 static void Render_Match_View(void)
 {
 	Update_Fogged_Objects();
 	if (!AgentBridge_Skip_Render()) {
 		std::int64_t const render_start = Monotonic_Nanoseconds();
+
+		// A spectator who catches up needs the time for the match itself.
+		static std::int64_t last_drawn = 0;
+		if (Replay_Is_Catching_Up() && render_start - last_drawn < CATCH_UP_DRAW_INTERVAL) {
+			return;
+		}
+		last_drawn = render_start;
 		Map.Render();
 		Note_Render_Cost((Monotonic_Nanoseconds() - render_start) / 1e6);
 	}
@@ -599,9 +609,10 @@ bool Main_Loop(void)
 
 	/*
 	**	A paused replay keeps the view drawn and answers the keys and the mouse, so that it can be
-	**	resumed, but runs no frame.
+	**	resumed, but runs no frame. A match watched live does the same while its next frame is on the way.
 	*/
-	if (Replay_Is_Paused()) {
+	bool const live_ready = Replay_Serve_Live();
+	if (Replay_Is_Paused() || !live_ready) {
 		Replay_Serve_Watcher();
 		Call_Back();
 		if (SpecialDialog == SDLG_NONE && GameInFocus) {

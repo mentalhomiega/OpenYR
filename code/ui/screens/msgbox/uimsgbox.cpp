@@ -90,6 +90,10 @@ class UIMessageBoxViewClass : public UIRmlViewClass
 			if (!IsFitted) {
 				Fit_Text();
 			}
+			if (Data.Text != Shown) {
+				Shown = Data.Text;
+				Model.DirtyVariable("text");
+			}
 		}
 
 	protected:
@@ -141,6 +145,7 @@ class UIMessageBoxViewClass : public UIRmlViewClass
 
 		UIMessageBoxPresenterClass & Data;
 		bool IsFitted = false;
+		std::string Shown;
 };
 
 }

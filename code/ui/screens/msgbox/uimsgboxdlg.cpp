@@ -10,6 +10,8 @@
 #include "always.h"
 
 #include "_ui.h"
+#include "data.h"
+#include "language/language.h"
 #include "ui/screens/msgbox/uimsgbox.h"
 #include "ui/uienginehost.h"
 #include "ui/uishell.h"
@@ -82,4 +84,19 @@ bool UI_Network_Message_Box(char const * text, UINetworkMessageButtons buttons, 
 	}
 
 	return(presenter.Choice == accepted);
+}
+
+
+bool UI_Cancel_Box(std::string text, std::function<bool(std::string & text)> const & work)
+{
+	UIMessageBoxPresenterClass presenter(std::move(text), {Fetch_String(TXT_CANCEL), "", ""}, 0);
+	std::unique_ptr<UIViewClass> view = UI_Message_Box_View(presenter);
+
+	bool done = false;
+	UIShell.Run_Modal(*view, [&](void) {
+		bool const ended = UI_Service_Game();
+		done = done || work(presenter.Text);
+		return(ended || done);
+	});
+	return(done);
 }

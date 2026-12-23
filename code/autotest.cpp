@@ -227,6 +227,7 @@
 #include "weapon.h"
 #include "waypoint.h"
 #include "watchhud.h"
+#include "watchlive.h"
 #include "watchstats.h"
 #include "watchview.h"
 #include "ui/uiscript.h"
@@ -13159,7 +13160,7 @@ static bool Takes_Rest_Of_Line(char const * command)
 {
 	static std::set<std::string_view> const names = {"rules", "uimd", "art", "pcxcameo", "truecolourdir", "exportshape", "exportpal", "teamini",
 		"searchdir", "statedump", "extract", "log", "beacontext", "wintype", "key", "winkey", "hold", "release", "cameopress",
-		"binding", "scheme", "missiontext", "glyphs", "hirestage", "framedump"};
+		"binding", "scheme", "missiontext", "glyphs", "watchlive", "hirestage", "framedump"};
 	return(names.contains(command));
 }
 
@@ -13228,6 +13229,21 @@ static bool Apply_Load_Time_Command(char const * command, std::string const & te
 	if (std::strcmp(command, "playreplay") == 0) {
 		Replay_Request_Playback(text.c_str());
 		Spawner_Request();
+		return(true);
+	}
+	// latespectators <seconds>: the next network match is served to late spectators with that delay. watchlive <address> <port>: the match
+	// that runs there is watched instead of the launch file's.
+	if (std::strcmp(command, "latespectators") == 0) {
+		Watch_Live_Force(std::atoi(text.c_str()));
+		return(true);
+	}
+	if (std::strcmp(command, "watchlive") == 0) {
+		char host[64] = "";
+		int port = 0;
+		if (std::sscanf(text.c_str(), "%63s %d", host, &port) == 2 && port > 0 && port <= 0xFFFF) {
+			Replay_Request_Live(host, static_cast<std::uint16_t>(port));
+			Spawner_Request();
+		}
 		return(true);
 	}
 	// requirera2 is kept when the script is read, so it needs no step.

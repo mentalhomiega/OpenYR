@@ -35,6 +35,10 @@ void Replay_Set_Recording(bool enabled, char const * name = nullptr);
 // played instead of the launch file. The launch itself is requested by the caller.
 void Replay_Request_Playback(char const * path);
 
+// Asks for the match that runs on another machine to be watched. Replay_Launch_Text connects to it. The launch itself is
+// requested by the caller.
+void Replay_Request_Live(std::string const & host, std::uint16_t port);
+
 // True while the next skirmish or multiplayer match will be recorded.
 bool Replay_Is_Recording_Enabled(void);
 
@@ -43,7 +47,7 @@ bool Replay_Is_Playing(void);
 // True once a replay was asked for, whether or not it could be read.
 bool Replay_Is_Requested(void);
 
-// The launch file text for a playback, or the reason it cannot start.
+// The launch file text for a playback, or the reason it cannot start, which is empty when the player cancelled.
 bool Replay_Launch_Text(std::string & text, std::string & fault);
 
 // The seed the recorded match started from, valid while a replay is playing.
@@ -92,6 +96,13 @@ void Replay_Note_Game_Over(bool won);
 
 // Forgets the replay that was asked for, so that the next game started from the menus is an ordinary one.
 void Replay_Release(void);
+
+// Called once per pass of the main loop. False when a match watched live has no frame ready to run.
+bool Replay_Serve_Live(void);
+
+// True while a match watched live runs without the frame limit to get back to its host. Most frames are not drawn and
+// sounds are left out then.
+bool Replay_Is_Catching_Up(void);
 
 // Pause and faster play of a replay. Fast play removes the pacing of the frames; the simulation is unchanged.
 void Replay_Toggle_Pause(void);

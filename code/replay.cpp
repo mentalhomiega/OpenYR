@@ -44,6 +44,7 @@
 #include "spawner.h"
 #include "statehash.h"
 #include "strutil.h"
+#include "watchlive.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -54,6 +55,7 @@
 #include <set>
 #include <string>
 #include <system_error>
+#include <utility>
 #include <vector>
 
 
@@ -99,6 +101,21 @@ unsigned int EventsRun = 0;
 unsigned int OrdersIgnored = 0;
 bool VerdictGiven = false;
 int LastFrameRun = -1;
+
+// A match in progress that arrives from its host while it is watched. LivePort is set until the host was asked.
+std::string LiveHost;
+std::uint16_t LivePort = 0;
+bool IsLive = false;
+WatchLiveState LiveState = WatchLiveState::OPEN;
+int DecidedFrame = -1;
+bool IsStarved = false;
+bool IsCatchingUp = false;
+
+// A spectator with nothing left to show waits for this many seconds of the match, and one further behind than the
+// host's delay by CATCH_UP_SECONDS runs without the frame limit until CAUGHT_UP_SECONDS are left.
+constexpr int REFILL_SECONDS = 2;
+constexpr int CATCH_UP_SECONDS = 10;
+constexpr int CAUGHT_UP_SECONDS = 4;
 
 // Mismatches beyond this many are counted and not described.
 constexpr unsigned int MISMATCHES_LOGGED = 3;
@@ -352,12 +369,17 @@ void Finish_Recording(void)
 	if (!HasFrame) {
 		std::error_code error;
 		Writer.Close();
+		Watch_Live_Finish();
 		std::filesystem::remove(std::filesystem::path(RecordingPath), error);
 		RecordingPath.clear();
 		return;
 	}
 
 	Writer.Finish(LastHash, MatchResult);
+	Watch_Live_Finish();
+	if (RecordingPath.empty()) {
+		return;
+	}
 	std::error_code error;
 	DebugString("REPLAY recorded to frame %u, %s, %u bytes\n", LastHash.Frame,
 		MatchResult == ReplayFile::ResultType::WON ? "won" : MatchResult == ReplayFile::ResultType::LOST ? "lost" : "no result",
@@ -390,9 +412,12 @@ bool Recording_Goes_On(void)
 }
 
 
-/// <summary>The last frame of the replay in play.</summary>
+/// <summary>The last frame of the replay in play, as far as it is known.</summary>
 int Playback_End(void)
 {
+	if (IsLive) {
+		return(Watch_Live_Safe_Frame(Playback));
+	}
 	return(static_cast<int>(Playback.IsComplete ? Playback.End.Frame : Playback.LastFrame));
 }
 
@@ -420,12 +445,48 @@ void Give_Verdict(void)
 }
 
 
+/// <summary>Ends a playback that has nothing left to show. The view stays until the watcher leaves.</summary>
+void End_Playback(void)
+{
+	Give_Verdict();
+	if (AutoTest_Active()) {
+		std::exit(HashMismatches == 0 ? 0 : 1);
+	}
+	if (IsLive && LiveState != WatchLiveState::COMPLETE) {
+		Post_Player_Message(LiveState == WatchLiveState::LOST ? "The connection to the host was lost."
+			: LiveState == WatchLiveState::DAMAGED ? "The host sent something this game cannot read."
+			: "The host stopped sending the match.", TICKS_PER_SECOND * 10);
+	}
+	IsPaused = true;
+}
+
+
 void Register_At_Exit(void)
 {
 	if (!AtExitRegistered) {
 		AtExitRegistered = true;
 		std::atexit(Replay_Finish);
 	}
+}
+
+
+void Start_Playback(void)
+{
+	IsPlaying = true;
+	IsPaused = false;
+	IsFast = false;
+	NextEvent = 0;
+	NextHash = 0;
+	NextTiming = 0;
+	DepartedShown.clear();
+	HashesChecked = 0;
+	HashMismatches = 0;
+	FirstMismatchFrame = -1;
+	EventsRun = 0;
+	OrdersIgnored = 0;
+	VerdictGiven = false;
+	LastFrameRun = -1;
+	Register_At_Exit();
 }
 
 
@@ -544,6 +605,8 @@ void Replay_Request_Playback(char const * path)
 
 	IsRequested = true;
 	IsPlaying = false;
+	IsLive = false;
+	LivePort = 0;
 	PlaybackFault.clear();
 
 	// The map a replay holds can name files too, such as the image of a unit.
@@ -563,23 +626,20 @@ void Replay_Request_Playback(char const * path)
 		return;
 	}
 
-	IsPlaying = true;
-	IsPaused = false;
-	IsFast = false;
-	NextEvent = 0;
-	NextHash = 0;
-	NextTiming = 0;
-	DepartedShown.clear();
-	HashesChecked = 0;
-	HashMismatches = 0;
-	FirstMismatchFrame = -1;
-	EventsRun = 0;
-	OrdersIgnored = 0;
-	VerdictGiven = false;
-	LastFrameRun = -1;
-	Register_At_Exit();
+	Start_Playback();
 	DebugString("REPLAY playing %s: %u events, %u hashes, %s\n", full.c_str(), static_cast<unsigned int>(Playback.Events.size()),
 		static_cast<unsigned int>(Playback.Hashes.size()), Playback.IsComplete ? "complete" : "not finished");
+}
+
+
+void Replay_Request_Live(std::string const & host, std::uint16_t port)
+{
+	IsRequested = true;
+	IsPlaying = false;
+	IsLive = false;
+	LiveHost = host;
+	LivePort = port;
+	PlaybackFault.clear();
 }
 
 
@@ -603,6 +663,24 @@ bool Replay_Is_Requested(void)
 
 bool Replay_Launch_Text(std::string & text, std::string & fault)
 {
+	if (LivePort != 0) {
+		std::uint16_t const port = std::exchange(LivePort, std::uint16_t(0));
+		Playback = ReplayFile::ReplayType();
+		if (!Watch_Live_Connect(LiveHost, port, Playback, fault)) {
+			return(false);
+		}
+		fault = Replay_Playability(Playback.Header);
+		if (!fault.empty()) {
+			Watch_Live_Leave();
+			return(false);
+		}
+		Start_Playback();
+		IsLive = true;
+		LiveState = WatchLiveState::OPEN;
+		DecidedFrame = -1;
+		IsStarved = false;
+		IsCatchingUp = false;
+	}
 	if (!PlaybackFault.empty()) {
 		fault = PlaybackFault;
 		return(false);
@@ -668,7 +746,7 @@ void Replay_Note_Menu_Match(void)
 	}
 	LaunchText.clear();
 	LaunchMatch.reset();
-	if (RecordingEnabled && (Session.Type == GAME_SKIRMISH || Session.Type == GAME_IPX)) {
+	if ((RecordingEnabled || Watch_Live_Wanted()) && (Session.Type == GAME_SKIRMISH || Session.Type == GAME_IPX)) {
 		LaunchText = Spawner_Describe_Session();
 		LaunchMatch = Session.Type == GAME_IPX ? ReplayFile::MatchType::LAN : ReplayFile::MatchType::SKIRMISH;
 	}
@@ -726,18 +804,21 @@ bool Replay_Begin(void)
 		return(true);
 	}
 
-	if (!RecordingEnabled) {
+	bool const serve = Watch_Live_Wanted();
+	if (!RecordingEnabled && !serve) {
 		return(true);
 	}
 
 	if (!LaunchMatch || LaunchText.empty() || Session.LoadGame) {
 		DebugString("REPLAY not recording: only a skirmish or a multiplayer match can be recorded\n");
-		Post_Player_Message("Replay not recorded: only skirmish and multiplayer are.", TICKS_PER_SECOND * 5);
+		if (RecordingEnabled) {
+			Post_Player_Message("Replay not recorded: only skirmish and multiplayer are.", TICKS_PER_SECOND * 5);
+		}
 		return(true);
 	}
 
-	RecordingPath = Recording_Path();
-	IsNamedByRecorder = RecordingName.empty();
+	RecordingPath = RecordingEnabled ? Recording_Path() : std::string();
+	IsNamedByRecorder = RecordingEnabled && RecordingName.empty();
 
 	ReplayFile::HeaderType header = Current_Identity();
 	header.HashInterval = HashInterval;
@@ -747,10 +828,17 @@ bool Replay_Begin(void)
 	Describe_Match(header);
 	MatchResult = ReplayFile::ResultType::UNKNOWN;
 
-	if (!Writer.Open(RecordingPath.c_str(), header)) {
+	ReplayFile::WriterClass::ListenerType listener = serve ? Watch_Live_Open() : nullptr;
+	if (serve && !listener) {
+		Post_Player_Message("Late spectators cannot join: the network port is in use.", TICKS_PER_SECOND * 5);
+	}
+	bool const opened = Writer.Open(RecordingEnabled ? RecordingPath.c_str() : nullptr, header, std::move(listener));
+	if (RecordingEnabled && !Writer.Has_File()) {
 		DebugString("REPLAY not recording: %s cannot be written\n", RecordingPath.c_str());
 		Post_Player_Message("Replay not recorded: its folder cannot be written.", TICKS_PER_SECOND * 5);
 		RecordingPath.clear();
+	}
+	if (!opened) {
 		return(true);
 	}
 
@@ -760,7 +848,7 @@ bool Replay_Begin(void)
 	LastTiming = ReplayFile::TimingType();
 	Register_At_Exit();
 	DebugString("REPLAY recording to %s (map %s, seed %08X, mapcrc %08X, rules %08X, art %08X, ai %08X, match kind %d, map bytes %u)\n",
-		RecordingPath.c_str(), header.Map.c_str(), header.Seed, header.MapCrc, header.RulesCrc, header.ArtCrc, header.AiCrc,
+		RecordingPath.empty() ? "spectators only" : RecordingPath.c_str(), header.Map.c_str(), header.Seed, header.MapCrc, header.RulesCrc, header.ArtCrc, header.AiCrc,
 		static_cast<int>(header.Match), static_cast<unsigned int>(header.MapBytes.size()));
 	if (!Spawner_Is_Active()) {
 		for (std::string const & line : Split_Parts(LaunchText, '\n')) {
@@ -872,21 +960,63 @@ void Replay_Frame_End(void)
 		NextHash++;
 	}
 
-	if (Frame >= Playback_End() && !VerdictGiven) {
+	bool const at_end = !IsLive || LiveState != WatchLiveState::OPEN;
+	if (at_end && Frame >= Playback_End() && !VerdictGiven) {
 		if (Playback.IsComplete && Frame == Playback_End()) {
 			if (!computed) {
 				Hash_Now(actual);
 			}
 			Compare_Hash(Playback.End, actual);
 		}
-		Give_Verdict();
-		if (AutoTest_Active()) {
-			std::exit(HashMismatches == 0 ? 0 : 1);
-		}
-
-		// Nobody gives orders past the end. The view stays until the watcher leaves or lets the match run on.
-		IsPaused = true;
+		End_Playback();
 	}
+}
+
+
+/// <summary>
+/// Takes in what the host of a live match sent and settles how the view keeps up with it. Called once per pass of the
+/// main loop, also while the view is paused.
+/// </summary>
+/// <returns>bool; false when the next frame has not arrived.</returns>
+bool Replay_Serve_Live(void)
+{
+	if (!IsPlaying || !IsLive || VerdictGiven) {
+		return(true);
+	}
+
+	if (LiveState == WatchLiveState::OPEN) {
+		LiveState = Watch_Live_Take(Playback, DecidedFrame);
+		if (LiveState != WatchLiveState::OPEN) {
+			DebugString("WATCH the stream ended at frame %d, state %d\n", Playback_End(), static_cast<int>(LiveState));
+		}
+	}
+
+	int const rate = std::clamp(Session.DesiredFrameRate, 1, 60);
+	int const ready = Playback_End() - Frame + 1;
+
+	if (LiveState != WatchLiveState::OPEN) {
+		IsStarved = false;
+		if (ready <= 0) {
+			IsCatchingUp = false;
+			End_Playback();
+			return(false);
+		}
+	} else if (ready <= 0) {
+		IsStarved = true;
+	} else if (ready >= REFILL_SECONDS * rate) {
+		IsStarved = false;
+	}
+
+	// The end of a decided match arrives in one piece and is watched at its own speed.
+	int const behind = (DecidedFrame >= 0 ? DecidedFrame : Playback_End()) - Frame;
+	IsCatchingUp = behind > (IsCatchingUp ? CAUGHT_UP_SECONDS : CATCH_UP_SECONDS) * rate;
+	return(!IsStarved);
+}
+
+
+bool Replay_Is_Catching_Up(void)
+{
+	return(IsPlaying && IsCatchingUp && !IsPaused);
 }
 
 
@@ -931,10 +1061,14 @@ void Replay_Note_Game_Over(bool won)
 /// </summary>
 void Replay_Release(void)
 {
+	Watch_Live_Leave();
 	IsRequested = false;
 	IsPlaying = false;
 	IsPaused = false;
 	IsFast = false;
+	IsLive = false;
+	IsCatchingUp = false;
+	LivePort = 0;
 	PlaybackFault.clear();
 	Playback = ReplayFile::ReplayType();
 	CDFileClass::Keep_In_Game_Folders(false);
@@ -970,8 +1104,8 @@ bool Replay_Is_Fast(void)
 
 
 /// <summary>
-/// The label for the view: the frame played of the frames recorded, and whether playback is paused,
-/// fast, or past the end of the recording.
+/// The label for the view: the frame played of the frames recorded, unless the match is still arriving, and whether
+/// playback is paused, fast, waiting for the host or past the end of the recording.
 /// </summary>
 std::string Replay_Label_Text(void)
 {
@@ -979,14 +1113,20 @@ std::string Replay_Label_Text(void)
 		return(std::string());
 	}
 
-	std::string label = "Replay";
-	char numbers[48];
-	std::snprintf(numbers, sizeof(numbers), " %d / %d", std::max(Frame, 0), Playback_End());
-	label += numbers;
+	std::string label = IsLive ? "Watching" : "Replay";
+	if (!IsLive) {
+		char numbers[48];
+		std::snprintf(numbers, sizeof(numbers), " %d / %d", std::max(Frame, 0), Playback_End());
+		label += numbers;
+	}
 	if (VerdictGiven) {
 		label += " - ended";
 	} else if (IsPaused) {
 		label += " - paused";
+	} else if (IsStarved) {
+		label += " - waiting";
+	} else if (IsCatchingUp) {
+		label += " - catching up";
 	} else if (IsFast) {
 		label += " - fast";
 	}

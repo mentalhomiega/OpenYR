@@ -168,6 +168,10 @@ class IPXManagerClass : public ConnManClass
 		void Configure_Tunnel(unsigned short local_id, unsigned long tunnel_ip, unsigned short tunnel_port);
 		void Configure_Direct_Peers(unsigned short listen_port, uint32_t local_address);
 		void Add_Peer(const IPXAddressClass &address);
+
+		// Where this machine listens: the network-order address, 0 for every one, and the port in host order. False while no UDP
+		// socket is in use.
+		bool Get_Local_Endpoint(uint32_t & address, unsigned short & port) const;
 		void Shutdown();
 
 		TransportModeType Transport_Mode() const {return(TransportMode);}

@@ -783,18 +783,8 @@ MenuStateType MenuState;
 }
 
 
-/// <summary>
-/// Starts the replay file as the launch file would, from the menus. The menus' own settings are put
-/// back by Spawner_Release when the replay has ended, or here when it cannot be played.
-/// </summary>
-/// <param name="gameloaded">Set when the launch resumed a saved game; a replay never does.</param>
-/// <returns>bool; Is the replay ready to start?</returns>
-bool Spawner_Play_Replay(char const * path, bool & gameloaded)
+static void Hold_Menu_State(void)
 {
-	if (SpawnConsumed || MenuState.Held) {
-		return(false);
-	}
-
 	MenuState.Held = true;
 	MenuState.Options = Session.Options;
 	std::memcpy(MenuState.Handle, Session.Handle, sizeof(MenuState.Handle));
@@ -819,14 +809,41 @@ bool Spawner_Play_Replay(char const * path, bool & gameloaded)
 	MenuState.LoadScreenX = Session.LoadScreenX;
 	MenuState.LoadScreenY = Session.LoadScreenY;
 	std::memcpy(MenuState.DifficultyName, Session.DifficultyName, sizeof(MenuState.DifficultyName));
+}
 
-	Replay_Request_Playback(path);
+
+/// <summary>
+/// Starts the replay that request asks for as the launch file would, from the menus. The menus' own settings are put
+/// back by Spawner_Release when the replay has ended, or here when it cannot be played.
+/// </summary>
+/// <returns>bool; Is the replay ready to start?</returns>
+template<class Function>
+static bool Start_Menu_Replay(bool & gameloaded, Function request)
+{
+	if (SpawnConsumed || MenuState.Held) {
+		return(false);
+	}
+
+	Hold_Menu_State();
+	request();
 	Spawner_Request();
 	if (!Spawner_Prepare(gameloaded)) {
 		Spawner_Release();
 		return(false);
 	}
 	return(true);
+}
+
+
+bool Spawner_Play_Replay(char const * path, bool & gameloaded)
+{
+	return(Start_Menu_Replay(gameloaded, [path]() { Replay_Request_Playback(path); }));
+}
+
+
+bool Spawner_Watch_Live(std::string const & host, unsigned short port, bool & gameloaded)
+{
+	return(Start_Menu_Replay(gameloaded, [&]() { Replay_Request_Live(host, port); }));
 }
 
 
@@ -939,7 +956,7 @@ bool Spawner_Prepare(bool & gameloaded)
 	if (Replay_Is_Requested()) {
 		std::string fault;
 		if (!Replay_Launch_Text(launch_text, fault)) {
-			return(Spawner_Refuse("%s", fault.c_str()));
+			return(!fault.empty() && Spawner_Refuse("%s", fault.c_str()));
 		}
 	} else {
 		CCFileClass file("SPAWN.INI");

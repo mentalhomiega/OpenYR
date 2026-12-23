@@ -42,8 +42,11 @@ void Spawner_Commit_Lobby_Choice(LobbyChoiceType const & choice, char const * ma
 // player has been told why, and leaves the menus as they were.
 bool Spawner_Play_Replay(char const * path, bool & gameloaded);
 
-// True from Spawner_Play_Replay until Spawner_Release.
+// Watches the match that runs on another machine, in the same way. Nobody is told anything when the player cancels.
+bool Spawner_Watch_Live(std::string const & host, unsigned short port, bool & gameloaded);
+
+// True from Spawner_Play_Replay or Spawner_Watch_Live until Spawner_Release.
 bool Spawner_Is_Menu_Replay(void);
 
-// Hands the game back to the menus after a replay started by Spawner_Play_Replay has ended.
+// Hands the game back to the menus after a game started by either has ended.
 void Spawner_Release(void);

@@ -1,0 +1,11 @@
+; Side A of a match that late spectators watch, which is not recorded to a file. Side B runs net-record-b.txt's orders or none.
+; Run: scripts/run_netsync.ps1 -ScriptA tests/replay/net-late-a.txt -AI 2 -Seconds 110 -Watchers 2 -WatchDelay 10 -WatchAfter 45
+; Expected: "RESULT: IN SYNC", and for each watcher 0 ticks that differ and "REPLAY result: MATCH".
+40 select AMCV
+60 command DeployObject
+300 produce GAPOWR
+400 beacon place 52 90
+450 beacon select 52 90
+460 beacontext Hold the north ridge
+600 place GAPOWR
+900 speedorder 2

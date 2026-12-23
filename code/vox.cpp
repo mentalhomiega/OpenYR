@@ -23,6 +23,7 @@
 #include "_deploymentconfig.h"
 #include "deploymentconfig.h"
 #include "globals.h"
+#include "replay.h"
 #include "shellmap.h"
 #include "side.h"
 #include "stimer.h"
@@ -946,9 +947,9 @@ void Speak_Eva_Index_As(int line, int type, int level)
 	// The menu battle has nobody playing, so EVA stays quiet for it. A line asked for at speech volume 0 still
 	// takes its turn, silent, as gamemd's PlayIndex never reads the volume.
 	// Only a blocked line reaches the debug log here; the other cases hold for every line alike.
-	if (Debug_Quiet || !AudioEngine.Is_Available() || line < 0 || Shellmap_In_Scope()) {
+	if (Debug_Quiet || !AudioEngine.Is_Available() || line < 0 || Shellmap_In_Scope() || Replay_Is_Catching_Up()) {
 		if (AudioTrace.Is_On()) {
-			char const * reason = line < 0 ? "no-line" : (Shellmap_In_Scope() ? "menu-battle" : "no-audio");
+			char const * reason = line < 0 ? "no-line" : (Shellmap_In_Scope() ? "menu-battle" : Replay_Is_Catching_Up() ? "catching-up" : "no-audio");
 			AudioTrace.Write("eva", "dropped line=%s reason=%s", AudioTraceClass::Word(Line_Name(line).c_str()).c_str(), reason);
 		}
 		return;

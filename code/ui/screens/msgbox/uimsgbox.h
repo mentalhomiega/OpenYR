@@ -11,6 +11,7 @@
 
 #include "ui/uiscreen.h"
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -52,5 +53,9 @@ enum UINetworkMessageButtons
 	UI_NETWORK_MESSAGE_OK_CANCEL,
 	UI_NETWORK_MESSAGE_YES_NO,
 };
+
+// Shows text with a Cancel button while work runs, which may change the text. True once work returns true, false when the
+// player cancelled or the box cannot be shown.
+bool UI_Cancel_Box(std::string text, std::function<bool(std::string & text)> const & work);
 
 bool UI_Network_Message_Box(char const * text, UINetworkMessageButtons buttons, bool (*idle)(void));

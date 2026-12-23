@@ -36,6 +36,11 @@
 # about 100 ms round trip. In tunnel mode the game's own socket binds an ephemeral port on every
 # address, because the engine ignores BindAddress there; the runner's listing shows that address.
 #
+# -Watchers starts that many more copies, up to two, which watch side A's match late, -WatchAfter seconds after the players
+# start, with side A holding the match back by -WatchDelay seconds. Their check values are compared with side A's on every
+# frame, and -ScriptW is an optional autotest script for them. -WatchFault stops or freezes the last of them after
+# -WatchFaultAfter more seconds, and the others and the match must not notice. -ModW gives them another mod, for a refusal.
+#
 # Exit codes: 0 both sides in sync over the common ticks; 3 a desync was reported or the check
 # values differ; 4 the match produced no common ticks; 1 the runner itself could not start, or a copy
 # could not bind its port (RESULT: PORT IN USE).
@@ -122,7 +127,15 @@ param(
     [string]$ModB = '',
     # The PeerCheck key written into each copy's launch file: Refuse, Warn or Off. Empty writes no key (Refuse).
     [string]$PeerCheckA = '',
-    [string]$PeerCheckB = ''
+    [string]$PeerCheckB = '',
+    # Copies that watch side A's match late; see the notes above.
+    [ValidateRange(0, 2)][int]$Watchers = 0,
+    [ValidateRange(0, 3600)][int]$WatchDelay = 10,
+    [ValidateRange(0, 3600)][int]$WatchAfter = 40,
+    [string]$ScriptW = '',
+    [ValidateSet('None', 'Stop', 'Freeze')][string]$WatchFault = 'None',
+    [ValidateRange(0, 3600)][int]$WatchFaultAfter = 20,
+    [string]$ModW = ''
 )
 
 $root = Split-Path $PSScriptRoot -Parent
@@ -179,7 +192,7 @@ if ($AICountries) {
         exit 1
     }
 }
-foreach ($script in @($ScriptA, $ScriptB, $ScriptC)) {
+foreach ($script in @($ScriptA, $ScriptB, $ScriptC, $ScriptW)) {
     if ($script -and -not (Test-Path -LiteralPath $script -PathType Leaf)) {
         "netsync: script '$script' not found"
         exit 1
@@ -206,7 +219,8 @@ $exitCode = 1
 try {
 
 $slotDeadline = (Get-Date).AddMinutes($lockMinutes)
-$slotsNeeded = if ($ThirdSeat) { 3 } else { 2 }
+$slotsNeeded = $(if ($ThirdSeat) { 3 } else { 2 }) + $Watchers
+if ($slotsNeeded -gt $gameSlots.Count) { "netsync: at most $($gameSlots.Count) copies can run at once"; exit 1 }
 while ($held.Count -lt $slotsNeeded) {
     foreach ($m in $gameSlots) {
         if ($held -contains $m) { continue }
@@ -257,6 +271,8 @@ while ($portLocks.Count -eq 0) {
 }
 
 $userList = if ($ThirdSeat) { @($userA, $userB, $userC) } else { @($userA, $userB) }
+$watchUsers = @(for ($n = 1; $n -le $Watchers; $n++) { Join-Path $WorkDir "watcher-$n-user" })
+$userList += $watchUsers
 foreach ($user in $userList) { New-Item -ItemType Directory -Force $user | Out-Null }
 
 # The GameMode line in [Settings]; empty when -GameMode is 0. The CnCNet writer below has no known
@@ -439,8 +455,9 @@ InGameMusic=no
 "@
 
 # Writes the copy's script: a log line at frame 0 that names the copy, then the copy's own script.
-function New-SideScript([string]$path, [string]$side, [string]$source) {
+function New-SideScript([string]$path, [string]$side, [string]$source, [string]$first = '') {
     $lines = @("0 log NETSYNC_SIDE_$side")
+    if ($first) { $lines += $first }
     if ($source) { $lines += Get-Content -LiteralPath $source }
     Set-Content -LiteralPath $path -Value $lines -Encoding ascii
 }
@@ -472,11 +489,18 @@ Set-Content -Encoding ascii (Join-Path $userB 'SPAWN.INI') $iniB
 
 $scriptPathA = Join-Path $userA 'netsync-side.txt'
 $scriptPathB = Join-Path $userB 'netsync-side.txt'
-New-SideScript $scriptPathA 'A' $ScriptA
+New-SideScript $scriptPathA 'A' $ScriptA $(if ($Watchers) { "0 latespectators $WatchDelay" })
 New-SideScript $scriptPathB 'B' $ScriptB
 if ($ThirdSeat) {
     $scriptPathC = Join-Path $userC 'netsync-side.txt'
     New-SideScript $scriptPathC 'C' $ScriptC
+}
+
+$watchScripts = @(foreach ($user in $watchUsers) { Join-Path $user 'netsync-side.txt' })
+for ($n = 1; $n -le $Watchers; $n++) {
+    # -SPAWN needs a launch file, and watchlive then takes its place.
+    Set-Content -Encoding ascii (Join-Path $watchUsers[$n - 1] 'SPAWN.INI') $iniB
+    New-SideScript $watchScripts[$n - 1] "W$n" $ScriptW "0 watchlive 127.0.0.1 $PortA"
 }
 
 # Old logs go, so that only this run's logs remain.
@@ -541,6 +565,19 @@ if ($ThirdSeat) {
 $procs = @($procA, $procB)
 if ($procC) { $procs += $procC }
 
+# Stops or freezes a watcher, as a crash or a hung machine would.
+function Invoke-WatchFault($process) {
+    if ($WatchFault -eq 'Stop') {
+        Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+    } else {
+        $ntdll = Add-Type -Name NetsyncNtDll -Namespace OpenYR -PassThru -MemberDefinition '[DllImport("ntdll.dll")] public static extern int NtSuspendProcess(IntPtr process);'
+        $ntdll::NtSuspendProcess($process.Handle) | Out-Null
+    }
+    "netsync: watcher pid $($process.Id), $WatchFault at $((Get-Date).ToString('HH:mm:ss'))"
+}
+$watchProcs = @()
+$faultDone = $WatchFault -eq 'None'
+
 # Shows the address each copy listens on, so a run can confirm loopback only.
 function Get-Bound([int]$procId) {
     try {
@@ -561,6 +598,16 @@ while ((Get-Date) -lt $deadline -and @($procs | Where-Object { -not $_.HasExited
         if ($procC) { "netsync: side C listens on $(Get-Bound $procC.Id)" }
         $checked = $true
     }
+    if ($watchProcs.Count -lt $Watchers -and (Get-Date) -gt $start.AddSeconds($WatchAfter)) {
+        for ($n = 0; $n -lt $Watchers; $n++) {
+            $watchProcs += Start-Process -FilePath $exe -WorkingDirectory $bin -PassThru -ArgumentList (New-GameArgs $watchUsers[$n] $watchScripts[$n] 0 $ModW)
+        }
+        "netsync: started $Watchers watchers (pid $(($watchProcs | ForEach-Object { $_.Id }) -join ', '))"
+    }
+    if (-not $faultDone -and $watchProcs.Count -gt 0 -and (Get-Date) -gt $start.AddSeconds($WatchAfter + $WatchFaultAfter)) {
+        Invoke-WatchFault $watchProcs[-1]
+        $faultDone = $true
+    }
     Start-Sleep -Milliseconds 500
 }
 
@@ -576,6 +623,18 @@ foreach ($p in $procs) {
 }
 "netsync: side A $($exits[0]); side B $($exits[1])"
 if ($procC) { "netsync: side C $($exits[2])" }
+
+foreach ($p in $watchProcs) {
+    # One that lost the match when it ended still plays what it has, then exits.
+    if (-not $p.HasExited -and -not ($WatchFault -eq 'Freeze' -and $p.Id -eq $watchProcs[-1].Id)) { $p.WaitForExit(($WatchDelay + 20) * 1000) | Out-Null }
+    if ($p.HasExited) {
+        "netsync: watcher pid $($p.Id) exited with $($p.ExitCode)"
+    } else {
+        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+        $p.WaitForExit(10000) | Out-Null
+        "netsync: watcher pid $($p.Id) was stopped"
+    }
+}
 
 # The relay stops itself after -Seconds plus three; the runner waits for its summary, then stops it
 # by PID if it is still running.
@@ -593,12 +652,12 @@ if ($relayProc) {
     foreach ($line in @($relaySummary)) { "netsync: $($line.Line.Trim())" }
 }
 
-# Finds each copy's debug log by the marker line its script wrote at frame 0.
-function Find-Log([string]$side) {
+# Finds each copy's debug log by the marker line its script wrote at frame 0, or by another text only it has.
+function Find-Log([string]$side, [string]$pattern = "NETSYNC_SIDE_$side") {
     $candidates = Get-ChildItem (Join-Path $logs 'DEBUG_*.LOG') -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending
     foreach ($f in $candidates) {
-        if (Select-String -LiteralPath $f.FullName -Pattern "NETSYNC_SIDE_$side" -Quiet) { return $f.FullName }
+        if (Select-String -LiteralPath $f.FullName -Pattern $pattern -Quiet) { return $f.FullName }
     }
     return $null
 }
@@ -730,11 +789,39 @@ $bindFailures = @(Get-ChildItem (Join-Path $logs 'DEBUG_*.LOG') -ErrorAction Sil
     Where-Object { (Read-SharedLines $_.FullName) -match 'Failed to bind the UDP socket' })
 foreach ($f in $bindFailures) { "netsync: a copy could not bind its port; see $($f.FullName)" }
 
+# Each watcher against side A, on every frame it ran.
+$watchMismatch = $false
+$watchNothing = $false
+$watchLogs = @()
+for ($n = 1; $n -le $Watchers; $n++) {
+    # One that was refused never ran a frame, so its user folder names it.
+    $watchLog = Find-Log "W$n" "watcher-$n-user"
+    $watchLogs += $watchLog
+    $watchTicks = Read-Ticks $watchLog
+    Describe-Ticks "W$n" $watchTicks $watchLog
+    if ($watchTicks.Count -eq 0) { $watchNothing = $true }
+    if (-not $watchLog) { continue }
+    $shared = @($watchTicks.Keys | Where-Object { $ticksA.ContainsKey($_) } | Sort-Object)
+    $wrong = @($shared | Where-Object { $watchTicks[$_] -ne $ticksA[$_] })
+    if ($wrong.Count -gt 0) { $watchMismatch = $true }
+    "netsync: watcher $n compared $($shared.Count) ticks with side A, $($wrong.Count) differ$(if ($wrong.Count) { ", first at frame $($wrong[0])" })"
+    Read-SharedLines $watchLog | Where-Object { $_ -match 'WATCH |REPLAY (refused|mismatch|result)|\[Spawner\] Refusing' } | ForEach-Object { "  $($_.Trim())" }
+}
+if ($Watchers -and $logA) {
+    Read-SharedLines $logA | Where-Object { $_ -match 'WATCH ' } | ForEach-Object { "  side A: $($_.Trim())" }
+}
+
 if ($bindFailures.Count -gt 0) {
     "RESULT: PORT IN USE; the run is void"
     $exitCode = 1
 } elseif ($null -ne $firstMismatch -or $outOfSync.Count -gt 0) {
     "RESULT: DESYNC"
+    $exitCode = 3
+} elseif ($watchMismatch) {
+    "RESULT: WATCHER OUT OF STEP"
+    $exitCode = 3
+} elseif ($watchNothing -and -not $ModW) {
+    "RESULT: WATCHER SAW NOTHING"
     $exitCode = 3
 } elseif ($common.Count -eq 0) {
     "RESULT: NO COMMON TICKS; the match did not run"
@@ -749,6 +836,9 @@ if ($KeepDir) {
     $stamp = $start.ToString('yyyyMMdd-HHmmss')
     if ($logA) { Copy-Item $logA (Join-Path $KeepDir "netsync-$stamp-A.log") -Force; "netsync: kept $(Join-Path $KeepDir "netsync-$stamp-A.log")" }
     if ($logB) { Copy-Item $logB (Join-Path $KeepDir "netsync-$stamp-B.log") -Force; "netsync: kept $(Join-Path $KeepDir "netsync-$stamp-B.log")" }
+    for ($n = 1; $n -le $watchLogs.Count; $n++) {
+        if ($watchLogs[$n - 1]) { Copy-Item $watchLogs[$n - 1] (Join-Path $KeepDir "netsync-$stamp-W$n.log") -Force; "netsync: kept $(Join-Path $KeepDir "netsync-$stamp-W$n.log")" }
+    }
     if ($Tunnel -and (Test-Path -LiteralPath $relayLog)) { Copy-Item $relayLog (Join-Path $KeepDir "netsync-$stamp-relay.log") -Force; "netsync: kept $(Join-Path $KeepDir "netsync-$stamp-relay.log")" }
     foreach ($r in $reportFiles) {
         $path = $r -replace '^side [AB]: ', ''

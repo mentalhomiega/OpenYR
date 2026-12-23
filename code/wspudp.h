@@ -74,6 +74,8 @@ class UDPInterfaceClass : public WinsockInterfaceClass {
 
 		// Network-order IPv4 address to bind; 0 binds every address.
 		void Set_Local_Address(uint32_t address);
+		uint32_t Get_Bound_Address(void) const { return(LocalAddress); }
+		unsigned short Get_Bound_Port(void) const { return(BoundPort); }
 
 		void Enable_Broadcast(bool enable);
 
