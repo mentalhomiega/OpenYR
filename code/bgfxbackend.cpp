@@ -170,6 +170,10 @@ static bool _VerifyUploads = false;
 static unsigned int _VerifyChecks = 0;
 // Textures made through Create_Texture and their bytes, for the gpumemory autotest step.
 static long long _TexturesMade = 0;
+
+// A map pass takes six vertices of 72 bytes for each blit, and bgfx's own 6 MB hold under 14,000 blits, fewer than
+// the health pips of 1,500 selected units. A pass that does not fit is drawn in software.
+constexpr uint32_t TRANSIENT_VERTEX_BYTES = 32u << 20;
 static long long _TextureBytesMade = 0;
 static unsigned int _VerifyMismatches = 0;
 // The keyed mask texture as the sent rectangles build it. It is empty until checking has seen a full upload.
@@ -1360,6 +1364,7 @@ static bool Start_Renderer(NativeWindow const & window, int drawablewidth, int d
 	init.allocator = &_Allocator;
 	// With fallback, an API that fails to start is struck off for the rest of the process and another one starts.
 	init.fallback = fallback;
+	init.limits.maxTransientVbSize = TRANSIENT_VERTEX_BYTES;
 
 	switch (renderer) {
 		case BACKEND_RENDERER_D3D11:
