@@ -1,7 +1,62 @@
 # Build history
 
-What changed in each play-test build before Beta 37, newest first. Current notes are in
+What changed in each play-test build before Beta 37.1, newest first. Current notes are in
 [TESTERS.md](TESTERS.md). An entry describes its own build, and later builds may have changed it.
+
+## New in Beta 37
+
+Every player in a match needs 37; it does not play with 36.x.
+
+- Skirmish takes up to 16 players. Add Seat and Remove Seat add or remove players past the ones the
+  map was made for. Extra players start on open ground, as far from the others as possible. On a
+  small map some may not fit, and a message says who sits out.
+- LAN games take up to 16 players, people and computer players mixed. The host's lobby has Add Seat
+  and Remove Seat, and a note says how many players start on open ground. A mod or map that sets a
+  lower player limit keeps it.
+- Rooms made in the game's own CnCNet lobby take up to 16 too. A ninth person can join only while
+  everyone in the room is on the host's build. The CnCNet client's own rooms still take 8.
+- The random map screen offers 2 to 16 players. A map for 9 to 16 players is larger, so each player
+  has the room an 8-player map gives, and it has that many numbered starts. Maps for 2 to 8 players
+  are unchanged.
+- A random snow map with Cities above 0 no longer freezes the game.
+- You can watch a match: choose Spectator as your side in the skirmish screen, the LAN lobby or the
+  CnCNet room. A spectator takes no start, colour or team and does not use up a seat. The whole map is
+  visible, and a match needs two sides that can fight; the start note says when it has only one. The
+  result screen and the match menu list spectators apart from the players. A room's host turns
+  spectators off with `/spectators off`.
+- When everyone has joined but some players have not pressed Accept, the host's Go! reads Force
+  start in the CnCNet room and the LAN lobby. It asks first, naming who is not ready, and starts them
+  with the side, colour, start and team they have now. It stays off, with the reason beside it, while
+  a player lacks the map or files, is on another build or is still joining. Auto-start still waits for
+  everyone.
+- The Mods page lists mods as a tree. Yuri's Revenge and each total conversion (Mental Omega, say)
+  have a round button, and one is chosen at a time. Submods (the Gedo Edition) and mission packs sit
+  under their game, and turning one on chooses its game. Mission packs of one game can be on together.
+- Browse has a Type selector and names each mod's kind. A list that breaks these rules is shown as it
+  is, with a note on the row, until you change something.
+- A won mission has a star: bronze for Easy, silver for Normal and gold for Hard, with the
+  difficulty's name at the end of the row. Winning it again on an easier difficulty keeps the better
+  star. Missions you won in an earlier build have an outlined star and read "Won".
+- The mission list has a Campaign and a Custom side. Custom lists the missions of every mission pack
+  that is on, under headings with the pack's name. Two packs can use the same map file names.
+- The main menu has a Statistics page, for this PC only. It shows games, wins and time for skirmish,
+  LAN and online games and campaign missions, your favourite country, your best score, what you
+  destroyed and lost, and your last ten matches. A mod has its own figures. A match counts when it
+  finishes or when you leave it after two minutes; spectating, replays and matches that go out of
+  sync do not count. Reset asks first. The figures are in `Statistics.ini` in your user folder and are
+  never sent anywhere.
+- There is a new setup program in the style of the game, which also repairs and removes OpenYR.
+- Mods are installed on the Mods page of Options, from a folder or a zip. The launcher no longer asks
+  which mod to play.
+- The Mods page has a Browse mods... view with a search box, listing mods from our own list. Get opens
+  the mod's page in your browser. When the download finishes, the game finds it in your Downloads
+  folder and asks before installing it. It never installs, opens or deletes anything by itself. A .7z
+  or .rar file has to be unpacked first, then installed with Install from folder. Installers (.exe)
+  are never run.
+- The classic menus are hidden until we rework them.
+- Ctrl+Shift+C opens a debug console in single-player games, with money, build, damage, super weapon,
+  unit and computer player tools.
+- Naval transports no longer lead a landing team, as in the original game.
 
 ## New in 36.4
 

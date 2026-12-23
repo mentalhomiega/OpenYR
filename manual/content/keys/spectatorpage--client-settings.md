@@ -2,7 +2,7 @@
 key: SpectatorPage
 scope: client-settings
 label: Spectator page
-see_also: [IsSpectator, HudScale]
+see_also: [HudScale]
 when_omitted:
   kind: value
   value: "Basic"
