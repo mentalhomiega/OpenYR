@@ -455,7 +455,7 @@ void SaveManagerClass::Autosave_Service(void)
 			int slot = Autosave.Advance(kind);
 
 			char buffer[512];
-			std::snprintf(buffer, sizeof(buffer), Fetch_String(TXT_AUTOSAVE_DESCRIPTION), slot + 1, Scen->Description);
+			std::snprintf(buffer, sizeof(buffer), Fetch_String(TXT_AUTOSAVE_DESCRIPTION), slot + 1, Save_Title().c_str());
 
 			Request_Save_Game(AutosaveClass::File_Name(kind, slot, Save_Game_Owner()).c_str(), buffer, true, NoticeType::Automatic);
 		} else {
@@ -578,6 +578,19 @@ class MissionSaveListClass : public LoadOptionsClass
 }
 
 
+/// <summary>
+/// Names the game being saved, as its autosaves, quick saves and the suggested name show it. A skirmish map names no
+/// scenario of its own, so a skirmish goes by the name its map was chosen under.
+/// </summary>
+std::string SaveManagerClass::Save_Title(void)
+{
+	if (Session.Type == GAME_SKIRMISH) {
+		return(Session.Options.ScenarioDescription[0] != '\0' ? Session.Options.ScenarioDescription : "Skirmish");
+	}
+	return(Scen->Description);
+}
+
+
 void SaveManagerClass::Note_Mission_Save(char const * file_name)
 {
 	if (Session.Type != GAME_NORMAL) return;
@@ -619,7 +632,7 @@ void SaveManagerClass::Quick_Save_Service(void)
 	if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) return;
 
 	char description[512];
-	std::snprintf(description, sizeof(description), Fetch_String(TXT_QUICKSAVE_DESCRIPTION), Scen->Description);
+	std::snprintf(description, sizeof(description), Fetch_String(TXT_QUICKSAVE_DESCRIPTION), Save_Title().c_str());
 
 	UIWaitBoxClass box;
 	box.Show(Fetch_String(TXT_SAVING_GAME));

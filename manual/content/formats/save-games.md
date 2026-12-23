@@ -66,7 +66,7 @@ The game also saves at a fixed interval. A game started from the menu uses [`Aut
 
 When the interval runs out, `Auto-saving...` appears in the message list. The save is written at the end of the next frame, after that line has been drawn. The same line then changes to `Game auto-saved.` or `The game could not be auto-saved.`, so a timed save leaves one line in the list whatever its outcome. In a game against other machines, the `Auto-saving...` line is not replaced when the save [joins a player's save](#when-the-file-is-written), or when saving is disabled or a load is scheduled before the save is written.
 
-A campaign writes `AUTOSAVE1.SAV` through `AUTOSAVE5.SAV` in turn and then starts again at `AUTOSAVE1.SAV`. A skirmish does the same with `AUTOSAVE_SKIRMISH1.SAV` through `AUTOSAVE_SKIRMISH5.SAV`, and the two sequences advance independently. Each file is described as `Auto-Save N: ` followed by the scenario's description, where `N` is the file's number, so the list tells it apart from a save the player named.
+A campaign writes `AUTOSAVE1.SAV` through `AUTOSAVE5.SAV` in turn and then starts again at `AUTOSAVE1.SAV`. A skirmish does the same with `AUTOSAVE_SKIRMISH1.SAV` through `AUTOSAVE_SKIRMISH5.SAV`, and the two sequences advance independently. Each file is described as `Auto-Save N: ` followed by the [game's name](#what-a-save-is-called), where `N` is the file's number, so the list tells it apart from a save the player named.
 
 Every save records the next number of both sequences, and loading a save continues both from there. Otherwise the game keeps its place in each sequence for as long as it runs. When the program starts, each sequence begins at the first number that has no file, or at the oldest file when all five exist. A new game started from the menu therefore continues where the last automatic save left off and does not overwrite it. A client-launched game starts at the numbers its launch file names.
 
@@ -80,11 +80,15 @@ A match started from the lobby or a room offers its five newest timed saves. A s
 
 Spectators save like everyone else. After a player leaves, the others go on saving.
 
+## What a save is called
+
+The descriptions of automatic and quick saves, and the name the Save dialog suggests, name the game being saved. A skirmish goes by the name its map was chosen under, or `Skirmish` when the launch file gives none. Any other game goes by the scenario's description.
+
 ## Quick saves
 
 The [`QuickSave`](/commands/quicksave/) command saves a campaign to `QUICKSAVE.SAV` and a skirmish to `QUICKSAVE_SKIRMISH.SAV`. Each replaces the previous quick save of its kind, so a skirmish quick save never replaces a campaign one. The file is written at the end of the frame in which the key was pressed, behind the saving box a menu save shows. The message list then shows `Game saved.` or `The game could not be saved.`
 
-A quick save is described as `Quick Save: ` followed by the scenario's description, and the load dialog lists it like any other save. Like any completed save, it starts the automatic-save interval over.
+A quick save is described as `Quick Save: ` followed by the [game's name](#what-a-save-is-called), and the load dialog lists it like any other save. Like any completed save, it starts the automatic-save interval over.
 
 [`QuickLoad`](/commands/quickload/) loads the quick save of the kind of game being played. The pages of the two commands list when each one is ignored. Neither command has a default key.
 

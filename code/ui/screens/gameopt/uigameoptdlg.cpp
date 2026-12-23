@@ -119,8 +119,7 @@ class UIGameOptionsEngineServiceClass : public UIGameOptionsServiceClass
 		virtual void Save(void) override
 		{
 			char description[512];
-			std::strncpy(description, Scen->Description, sizeof(description) - 1);
-			description[sizeof(description) - 1] = '\0';
+			std::snprintf(description, sizeof(description), "%s", SaveManager.Save_Title().c_str());
 			LoadOptionsClass().Save(description, sizeof(description));
 		}
 

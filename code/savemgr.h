@@ -43,6 +43,9 @@ class SaveManagerClass
 		// The file the running game's quick save is written to and read from.
 		std::string Quick_Save_File(void) const;
 
+		// What a save of the running game is called: the map's name in a skirmish, else the scenario's.
+		static std::string Save_Title(void);
+
 		// Remembers that the file holds the mission being played, so that a save under a name the player typed is found too.
 		void Note_Mission_Save(char const * file_name);
 
