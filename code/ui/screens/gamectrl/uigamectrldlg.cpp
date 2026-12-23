@@ -236,6 +236,7 @@ std::unique_ptr<UIGameControlsPresenterClass> UI_Game_Controls_New_Presenter(boo
 	if (tabbed) {
 		state.LeaveLabel = "OK";
 		state.Extras = true;
+		state.HasDetail = false;
 	}
 	return(std::make_unique<UIGameControlsPresenterClass>(UI_Game_Controls_Service(), state));
 }

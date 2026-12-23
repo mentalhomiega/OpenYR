@@ -4474,7 +4474,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 	}
 
 	{
-		// The Graphics page: picture, interface, GPU drawing, HDR, picture level and renderer, then the footer.
+		// The Graphics page: GPU drawing, interface, picture, HDR, picture level and renderer, then the footer.
 		RecordingDisplayServiceClass service;
 		UIDisplayState state = Graphics_Fixture();
 		Fixture_Row(state, "GpuRender")->Value = 1;
@@ -4495,8 +4495,8 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 
 		// The Advanced rows are skipped while the fold is closed.
 		char const * const order[] = {
-			"graphics-quality", "advanced", "perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "live-menu-background", "original-game-font", "glyph-fallback", "filter", "integer-scaling", "framerate", "stretch", "modern-interface", "sidebar-rows", "sidebar-opacity",
-			"bitmap-font", "hdr", "highlights", "paper-white", "peak-brightness", "brightness", "gamma", "renderer",
+			"graphics-quality", "advanced", "perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "live-menu-background", "original-game-font", "glyph-fallback", "modern-interface", "sidebar-rows", "sidebar-opacity",
+			"bitmap-font", "detail-level", "filter", "integer-scaling", "framerate", "stretch", "hdr", "highlights", "paper-white", "peak-brightness", "brightness", "gamma", "renderer",
 			"footer-reset", "footer-cancel", "footer-ok"
 		};
 		bool in_order = true;
@@ -4518,7 +4518,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 		Check(Fixture_Row(presenter.State, "Advanced")->Value == 1, "Enter on the Advanced button opens it");
 		char const * const open_order[] = {
 			"gpu-render", "gpu-voxels", "gpu-voxel-smooth", "gpu-voxel-subpixel", "gpu-voxel-scale", "steady-voxel-placement", "shadow-stacking",
-			"perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "live-menu-background", "original-game-font", "glyph-fallback", "filter"
+			"perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "live-menu-background", "original-game-font", "glyph-fallback", "modern-interface", "sidebar-rows", "sidebar-opacity", "bitmap-font", "detail-level", "filter"
 		};
 		in_order = true;
 		for (char const * id : open_order) {

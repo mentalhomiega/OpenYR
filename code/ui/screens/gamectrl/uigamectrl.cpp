@@ -124,7 +124,9 @@ void UIGameControlsPresenterClass::Apply(void)
 		Service.Set_Game_Speed(State.Speed);
 	}
 	Service.Set_Scroll_Rate(State.Scroll);
-	Service.Set_Detail_Level(State.Detail);
+	if (State.HasDetail) {
+		Service.Set_Detail_Level(State.Detail);
+	}
 	Service.Set_Action_Lines(State.ActionLines);
 	Service.Set_Tool_Tips(State.ToolTips);
 	Service.Set_Scroll_Coasting(State.Coasting);
@@ -236,6 +238,7 @@ class UIGameControlsViewClass : public UIRmlViewClass
 				&& model.Bind("speedname", &state.SpeedName)
 				&& model.Bind("leavelabel", &state.LeaveLabel)
 				&& model.Bind("extras", &state.Extras)
+				&& model.Bind("hasdetail", &state.HasDetail)
 				&& model.Bind("airpick", &state.AircraftBodyPick)
 				&& model.Bind("scriptedzoom", &state.ScriptedCameraZoom)
 				&& model.Bind("sidebarcounters", &state.ShowSidebarCounters)

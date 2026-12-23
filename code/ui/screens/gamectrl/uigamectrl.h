@@ -69,6 +69,8 @@ struct UIGameControlsState
 
 	// The settings Yuri's Revenge never offered, shown on the Settings tabs only.
 	bool Extras = false;
+	// False on the Game tab of the Settings, whose Graphics tab holds the detail level.
+	bool HasDetail = true;
 	bool SimulateUnfocused = false;
 	bool AircraftBodyPick = true;
 	bool ShowSidebarCounters = false;

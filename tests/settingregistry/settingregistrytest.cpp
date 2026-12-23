@@ -503,7 +503,7 @@ void Test_Real_Table(void)
 		"Vehicle details", "Steady vehicle placement", "Stacked shadows",
 		"Diagnostics", "Performance overlay",
 		"Camera", "Extended zoom",
-		"Interface", "Airstrike recharge", "Live pause background", "Original game font", "Glyph fallback",
+		"Interface", "Airstrike recharge", "Live pause background", "Original game font", "Backup font",
 	};
 	for (std::string const & label : labels) {
 		Check(label != "Stock art" && label != "Fix stock art", "the Graphics page has no stock art row");
