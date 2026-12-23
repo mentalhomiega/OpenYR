@@ -4063,6 +4063,14 @@ void Test_Keyboard_Screen(Rml::Context & context, CountingSystemInterfaceClass &
 			view->Sync();
 			context.Update();
 			Check(service.Calls == std::vector<std::string>({"confirm", "defaults 1"}) && presenter.State.Scheme == 1, "a confirmed pick loads the scheme's keys");
+
+			// The checks below expect the Classic scheme and only their own calls.
+			scheme->SetSelection(0);
+			context.Update();
+			presenter.Drain();
+			view->Sync();
+			context.Update();
+			service.Calls.clear();
 		}
 
 		Rml::Element * capture = document->GetElementById("capture");
@@ -8558,8 +8566,11 @@ void Test_Shell(void)
 	}
 
 	{
+		// Only a command that is held down takes a modifier on its own.
+		UIKeyboardState state = Keyboard_Fixture();
+		state.Commands[0].Name = "ForceFire";
 		RecordingKeyboardServiceClass service;
-		UIKeyboardPresenterClass presenter(service, Keyboard_Fixture());
+		UIKeyboardPresenterClass presenter(service, state);
 		std::unique_ptr<UIViewClass> view = UI_Keyboard_View(presenter);
 		auto send = [&](WindowEventType type, int key, int modifiers) {
 			WindowEvent event;
@@ -8571,6 +8582,7 @@ void Test_Shell(void)
 		};
 		int passes = 0;
 		bool window_key_taken = true;
+		int lone_alt = 0;
 
 		shell.Run_Modal(*view, [&](void) {
 			passes++;
@@ -8584,10 +8596,15 @@ void Test_Shell(void)
 				window_key_taken = send(WINDOW_EVENT_KEY_DOWN, VK_F4, WINDOW_MOD_ALT);
 				send(WINDOW_EVENT_KEY_DOWN, VK_MENU, WINDOW_MOD_ALT);
 				send(WINDOW_EVENT_KEY_UP, VK_MENU, 0);
+			} else if (passes == 3) {
+				lone_alt = presenter.State.Captured;
+				send(WINDOW_EVENT_KEY_DOWN, VK_F10, 0);
+				send(WINDOW_EVENT_KEY_UP, VK_F10, 0);
 			}
-			return(passes > 3);
+			return(passes > 4);
 		});
-		Check(presenter.State.Captured == 1024, "Alt pressed and released in the capture box is taken as the binding");
+		Check(lone_alt == 1024, "Alt pressed and released in the capture box is taken as the binding");
+		Check(presenter.State.Captured == VK_F10, "F10 in the capture box is taken as the binding");
 		Check(!window_key_taken, "Alt with F4 is left to the window");
 	}
 
