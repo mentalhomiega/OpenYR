@@ -43,6 +43,7 @@ bool Hotkey_Grid_Press(int key);
 void Hotkey_Release(int key);
 void Hotkey_Poll(void);
 void Hotkey_Reset_Pending(void);
+void Hotkey_Run_Locked(int key);
 bool Hotkey_Wheel(int delta, int modifiers);
 int Hotkey_Trigger_Index(int key, HotkeyTrigger trigger);
 void Execute_Command(char const * name);

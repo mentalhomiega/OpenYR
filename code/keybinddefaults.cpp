@@ -123,6 +123,8 @@ std::vector<HotkeyEntry> const Extra_Table = {
 	{ "ReplayPause", 19 },
 	{ "ReplayFast", 107 },
 	{ "PerfOverlay", 848 },
+	{ "QuickSave", 628 },
+	{ "QuickLoad", 632 },
 };
 
 // The defaults of the builds before KEYBOARD_DEFAULTS_VERSION. Saved files hold these keys for the
@@ -324,6 +326,8 @@ std::vector<HotkeyEntry> const Modern_Table = {
 	{ "ReplayPause", 19 },
 	{ "ReplayFast", 107 },
 	{ "PerfOverlay", 848 },
+	{ "QuickSave", 628 },
+	{ "QuickLoad", 632 },
 	{ "TeamCenter_10", 1072, 1 },
 	{ "TeamCenter_1", 1073, 1 },
 	{ "TeamCenter_2", 1074, 1 },
@@ -388,6 +392,9 @@ int Added_Command_Version(std::string const & command)
 	}
 	if (command == "PerfOverlay") {
 		return(7);
+	}
+	if (command == "QuickSave" || command == "QuickLoad") {
+		return(8);
 	}
 	return(0);
 }
