@@ -101,29 +101,36 @@ bool Request(wchar_t const * method, std::string const & url, std::string const 
 	if (status_out != nullptr) {
 		*status_out = static_cast<int>(status);
 	}
-	if (status != 200 && !(content != nullptr && status == 201)) {
+	// The text of an error answer is read too, because it can say why.
+	bool const good = status == 200 || (content != nullptr && status == 201);
+	if (!good) {
 		error = url + " answered with status " + std::to_string(status) + ".";
-		return(false);
 	}
 
 	for (;;) {
 		DWORD available = 0;
 		if (!WinHttpQueryDataAvailable(request.Value, &available)) {
-			error = "The answer from " + url + " broke off.";
+			if (good) {
+				error = "The answer from " + url + " broke off.";
+			}
 			return(false);
 		}
 		if (available == 0) {
-			return(true);
+			return(good);
 		}
 		std::vector<char> chunk(available);
 		DWORD read = 0;
 		if (!WinHttpReadData(request.Value, chunk.data(), available, &read)) {
-			error = "The answer from " + url + " broke off.";
+			if (good) {
+				error = "The answer from " + url + " broke off.";
+			}
 			return(false);
 		}
 		body.append(chunk.data(), read);
 		if (body.size() > max_bytes) {
-			error = "The answer from " + url + " is too long.";
+			if (good) {
+				error = "The answer from " + url + " is too long.";
+			}
 			return(false);
 		}
 	}

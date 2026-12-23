@@ -27,7 +27,7 @@ bool UI_Score_Dialog(UIScoreState const & state)
 	char const side = ScoreStageClass::Side_Letter();
 	UI_Theme_Force_Tint(side == 'A' ? UI_TINT_ALLIED : (side == 'Y' ? UI_TINT_YURI : UI_TINT_SOVIET));
 
-	UIScorePresenterClass presenter(state, UIShell.Clock(), Report_Save_For_Player);
+	UIScorePresenterClass presenter(state, UIShell.Clock(), Report_Problem);
 	std::unique_ptr<UIViewClass> view = UI_Score_View(presenter);
 
 	// The match is over, so this services the program without running the game's main loop.

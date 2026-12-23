@@ -20,6 +20,7 @@
 #include <cstdio>
 #include <fstream>
 #include <iterator>
+#include <sstream>
 #include <system_error>
 
 
@@ -210,12 +211,32 @@ ReportPolicy Report_Policy_From_Text(std::string const & text)
 }
 
 
-ReportDecision Report_Decide(ReportPolicy policy, std::string const & url)
+std::vector<std::string> Report_Addresses(std::string const & setting)
 {
-	if (Trimmed(url, TRIM_ISSPACE).empty() || policy == ReportPolicy::Never) {
+	std::string const text = Trimmed(setting, TRIM_ISSPACE);
+	std::string const list = text.empty() ? std::string(REPORT_DEFAULT_URL) + "," + REPORT_SECOND_URL : text;
+	return(Split_List(list, ',', TRIM_ISSPACE, true));
+}
+
+
+ReportDecision Report_Decide(ReportPolicy policy, std::vector<std::string> const & addresses)
+{
+	if (addresses.empty() || policy == ReportPolicy::Never) {
 		return(ReportDecision::Skip);
 	}
 	return(policy == ReportPolicy::Always ? ReportDecision::Send : ReportDecision::Ask);
+}
+
+
+ReportSendResult Report_Send_In_Turn(std::vector<std::string> const & addresses, std::function<ReportAnswerType(std::string const &)> const & post)
+{
+	for (std::string const & address : addresses) {
+		ReportSendResult const result = Report_Classify_Send(post(address));
+		if (result != ReportSendResult::Retry) {
+			return(result);
+		}
+	}
+	return(ReportSendResult::Retry);
 }
 
 
@@ -303,6 +324,20 @@ std::vector<ReportFileType> Report_Folder_Files(fs::path const & folder)
 }
 
 
+std::optional<ReportFileType> Report_Words_Entry(std::string const & words)
+{
+	std::string const text = Trimmed(words, TRIM_ISSPACE);
+	if (text.empty()) {
+		return(std::nullopt);
+	}
+	ReportFileType entry;
+	entry.Name = REPORT_WORDS_FILE;
+	entry.Text = text + "\n";
+	entry.Size = entry.Text->size();
+	return(entry);
+}
+
+
 bool Report_Build_Zip(std::vector<ReportFileType> const & files, std::uintmax_t max_bytes,
 	std::vector<ReportFileType> & kept, std::vector<ReportFileType> & left_out, std::string & zip, std::string & error)
 {
@@ -318,7 +353,14 @@ bool Report_Build_Zip(std::vector<ReportFileType> const & files, std::uintmax_t 
 	std::string entries;
 	std::string central;
 	for (ReportFileType const & file : files) {
-		std::ifstream stream(file.Path, std::ios::binary);
+		std::ifstream disk;
+		std::istringstream memory;
+		if (file.Text) {
+			memory.str(*file.Text);
+		} else {
+			disk.open(file.Path, std::ios::binary);
+		}
+		std::istream & stream = file.Text ? static_cast<std::istream &>(memory) : disk;
 		if (!stream) {
 			error = "Could not read " + file.Path.string() + ".";
 			return(false);
@@ -444,7 +486,7 @@ std::string Report_Read_Session_Head(fs::path const & sync_file)
 
 
 std::string Report_Meta_Json(std::string const & commit, ReportKind kind, std::string const & timestamp,
-	std::string const & id, std::string const & session_key)
+	std::string const & id, std::string const & session_key, bool by_player)
 {
 	std::string json = "{";
 	json += "\"format\":1";
@@ -454,6 +496,9 @@ std::string Report_Meta_Json(std::string const & commit, ReportKind kind, std::s
 	json += ",\"time\":\"" + Json_Escape(timestamp) + "\"";
 	if (!session_key.empty()) {
 		json += ",\"session\":\"" + Json_Escape(session_key) + "\"";
+	}
+	if (by_player) {
+		json += ",\"source\":\"player\"";
 	}
 	json += "}";
 	return(json);
@@ -531,9 +576,13 @@ void Report_Remove_Pending(fs::path const & pending, std::string const & id)
 }
 
 
-ReportSendResult Report_Classify_Send(int http_status)
+ReportSendResult Report_Classify_Send(ReportAnswerType const & answer)
 {
+	int const http_status = answer.Status;
 	if (http_status == 0 || (http_status >= 500 && http_status <= 599)) {
+		return(ReportSendResult::Retry);
+	}
+	if (http_status == 429 && !answer.Text.starts_with(REPORT_TOO_MANY_TEXT)) {
 		return(ReportSendResult::Retry);
 	}
 	if (http_status >= 200 && http_status <= 299) {
@@ -567,15 +616,16 @@ bool Report_Never_Failed(fs::path const & pending, std::string const & id)
 void ReportResultsClass::Expect(std::string const & id)
 {
 	std::lock_guard const guard(Lock);
-	Expected.insert(id);
+	Expected[id] = std::nullopt;
 }
 
 
 void ReportResultsClass::Settle(std::string const & id, ReportSendResult result)
 {
 	std::lock_guard const guard(Lock);
-	if (Expected.erase(id) != 0) {
-		Worst = Worst ? std::max(*Worst, result) : result;
+	auto const found = Expected.find(id);
+	if (found != Expected.end() && !found->second) {
+		found->second = result;
 	}
 }
 
@@ -583,14 +633,37 @@ void ReportResultsClass::Settle(std::string const & id, ReportSendResult result)
 bool ReportResultsClass::Ready(void) const
 {
 	std::lock_guard const guard(Lock);
-	return(Expected.empty() && Worst.has_value());
+	return(!Expected.empty() && std::all_of(Expected.begin(), Expected.end(), [](auto const & report) { return(report.second.has_value()); }));
 }
 
 
-ReportSendResult ReportResultsClass::Take(void)
+ReportResultsTaken ReportResultsClass::Take(void)
 {
 	std::lock_guard const guard(Lock);
-	ReportSendResult const result = Worst.value_or(ReportSendResult::Sent);
-	Worst.reset();
+	ReportResultsTaken taken;
+	for (auto const & [id, result] : Expected) {
+		ReportSendResult const settled = result.value_or(ReportSendResult::Sent);
+		if (settled > taken.Result) {
+			taken.Result = settled;
+			taken.Ids.clear();
+		}
+		if (settled == taken.Result) {
+			taken.Ids.push_back(id);
+		}
+	}
+	Expected.clear();
+	return(taken);
+}
+
+
+std::optional<ReportSendResult> ReportResultsClass::Take_One(std::string const & id)
+{
+	std::lock_guard const guard(Lock);
+	auto const found = Expected.find(id);
+	if (found == Expected.end() || !found->second) {
+		return(std::nullopt);
+	}
+	std::optional<ReportSendResult> const result = found->second;
+	Expected.erase(found);
 	return(result);
 }

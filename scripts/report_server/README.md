@@ -3,6 +3,9 @@
 The receiver runs on the Debian server at `https://94-237-94-104.sslip.io/report`. That is the
 address the game sends to by default (`[Options] ReportURL`).
 
+While this server gives no answer, shows a certificate Windows does not trust or answers 5xx, the game tries the
+next receiver in its list, [the Cloudflare Worker](../../tools/report-worker/README.md).
+
 The game can offer a report after a crash, a freeze or an out-of-sync match (see
 `code/report/`). It sends a zip of the minidump, the text and log files, or the SYNC files, as an
 HTTPS POST, with a one-line JSON note in the `X-OpenYR-Report` header:
@@ -10,6 +13,9 @@ HTTPS POST, with a one-line JSON note in the `X-OpenYR-Report` header:
 ```json
 {"format":1,"id":"20261024-010203-desync-4242-1","kind":"desync","commit":"6d60b4a9...","time":"2026-10-24T01:02:03Z","session":"1a2b3c4d seed 00c0ffee"}
 ```
+
+A report from Report Problem has `"source":"player"` as well. Its kind says only which files it holds: `desync`, `hang`,
+or `crash` for everything else, and the player's words are in `what-went-wrong.txt`.
 
 These scripts receive and file the reports:
 
@@ -39,7 +45,7 @@ itself.
 ## Privacy
 
 The logs hold player nicknames and details of the PC (Windows version, processor, graphics
-card). The game's dialog says so before anything is sent. Keep the reports where only staff can
+card). The game's window says so before anything is sent. Keep the reports where only staff can
 read them, and delete them once the bug is fixed. The staff channel line names no player.
 
 The game never sends a full memory dump. A report holds the minidump, the text and log files, or

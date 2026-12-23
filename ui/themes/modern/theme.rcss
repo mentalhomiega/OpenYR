@@ -2062,6 +2062,94 @@ body.dlg-message #buttons button, body.dlg-message.net #buttons button, body.dlg
 	margin: 0;
 }
 
+/* The report window: what went wrong, the files of the zip, what they hold, where the report stands, and the buttons.
+   A result told later has only the title, the zips, the result and the buttons. */
+body.dlg-report #reveal
+{
+	width: 640dp;
+	height: 484dp;
+	margin-top: -242dp;
+}
+
+body.dlg-report.late #reveal
+{
+	height: 268dp;
+	margin-top: -134dp;
+}
+
+body.dlg-report #question, body.dlg-report #holds
+{
+	height: 20dp;
+	line-height: 20dp;
+	margin: 0;
+}
+
+body.dlg-report #holds
+{
+	margin-top: var(--gap-3);
+}
+
+body.dlg-report #words
+{
+	margin: var(--gap-1) 0 0 0;
+	width: 552dp;
+	height: 21dp;
+	padding: 6dp 11dp 5dp 11dp;
+}
+
+body.dlg-report #words:disabled
+{
+	color: var(--t-muted, #a99bc9);
+}
+
+body.dlg-report #files
+{
+	margin-top: var(--gap-1);
+	height: 116dp;
+}
+
+body.dlg-report.late #files
+{
+	margin-top: 0;
+	height: 64dp;
+}
+
+body.dlg-report #files .item
+{
+	height: auto;
+	line-height: 20dp;
+}
+
+body.dlg-report #privacy
+{
+	margin-top: var(--gap-2);
+	height: 54dp;
+	font-size: var(--font-small);
+	line-height: 18dp;
+	color: var(--t-caption, #d9c8ff);
+}
+
+body.dlg-report #status
+{
+	margin-top: var(--gap-2);
+	height: 22dp;
+	font-size: var(--font-head);
+	line-height: 22dp;
+	color: var(--t-text-hot, #ffffff);
+}
+
+body.dlg-report #detail
+{
+	height: 20dp;
+	line-height: 20dp;
+	font-size: var(--font-body);
+}
+
+body.dlg-report #buttons
+{
+	margin-top: var(--gap-3);
+}
+
 /* The in-game options: the title over a rule, then one big button to a line, the primary Resume button last. A network
    match adds a second column: the connection and the game speed over the list of players. */
 body.dlg-gameopt #reveal

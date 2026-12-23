@@ -68,7 +68,7 @@ void Game_Options_Dialog(void)
 			break;
 
 		case UI_GAME_OPTIONS_REPORT:
-			Report_Save_For_Player();
+			Report_Problem();
 			break;
 
 		case UI_GAME_OPTIONS_ABORT:

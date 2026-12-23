@@ -12,6 +12,7 @@
 #include "report/reportsend.h"
 
 #include "_rules.h"
+#include "autotest.h"
 #include "ccini.h"
 #include "data.h"
 #include "diskfile.h"
@@ -23,6 +24,8 @@
 #include "opents_build.h"
 #include "replay.h"
 #include "report/reportupload.h"
+#include "strutil.h"
+#include "ui/screens/report/uireport.h"
 #include "voc.h"
 #include "wallclock.h"
 
@@ -30,11 +33,11 @@
 #include <cstring>
 #include <ctime>
 #include <filesystem>
-#include <fstream>
-#include <iterator>
+#include <optional>
 #include <set>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #if defined(_WIN32)
@@ -68,15 +71,15 @@ std::set<std::string> & FailedThisRun = *new std::set<std::string>();
 // What the player is still to be told about the reports he chose to send.
 ReportResultsClass & Results = *new ReportResultsClass();
 
-// How long one upload may take before it is left for the next start.
+// How long one receiver may take before the next one is tried.
 constexpr int SEND_TIMEOUT_MS = 30000;
 
 
 struct SettingsType
 {
 	ReportPolicy Policy = ReportPolicy::Ask;
-	std::string URL;
-	ReportDecision Decision = ReportDecision::Skip;		// Report_Decide(Policy, URL), set by Read_Settings.
+	std::vector<std::string> Addresses;
+	ReportDecision Decision = ReportDecision::Skip;		// Report_Decide(Policy, Addresses), set by Read_Settings.
 };
 
 
@@ -86,9 +89,12 @@ SettingsType Read_Settings(void)
 	SettingsType settings;
 	ConfigINI.Get_String("Options", "ReportUpload", "ask", text, sizeof(text));
 	settings.Policy = Report_Policy_From_Text(text);
-	ConfigINI.Get_String("Options", "ReportURL", REPORT_DEFAULT_URL, text, sizeof(text));
-	settings.URL = text;
-	settings.Decision = Report_Decide(settings.Policy, settings.URL);
+	ConfigINI.Get_String("Options", "ReportURL", "", text, sizeof(text));
+	settings.Addresses = Report_Addresses(text);
+	if (AutoTest_Active() && settings.Addresses == Report_Addresses(std::string())) {
+		settings.Addresses.clear();	// A test script must name its own receiver, so that no test reaches the real ones.
+	}
+	settings.Decision = Report_Decide(settings.Policy, settings.Addresses);
 	return(settings);
 }
 
@@ -103,6 +109,12 @@ fs::path Pending_Folder(void)
 fs::path Kept_Folder(void)
 {
 	return(fs::path(User_Directory()) / "Reports");
+}
+
+
+fs::path Kept_Zip(std::string const & id)
+{
+	return(Kept_Folder() / (id + ".zip"));
 }
 
 
@@ -144,7 +156,7 @@ std::string New_Report_Id(ReportKind kind)
 }
 
 
-char const * Kind_Text(ReportKind kind)
+char const * Kind_Title(ReportKind kind)
 {
 	switch (kind) {
 		case ReportKind::Hang:		return(Fetch_String(TXT_REPORT_KIND_HANG));
@@ -154,21 +166,30 @@ char const * Kind_Text(ReportKind kind)
 }
 
 
-// Puts the file on the clipboard as a copied file, which a chat program takes as an attachment on Ctrl+V.
-bool Copy_File_To_Clipboard(fs::path const & path)
+// Puts the files on the clipboard as copied files, which a chat program takes as attachments on Ctrl+V.
+bool Copy_Files_To_Clipboard(std::vector<fs::path> const & paths)
 {
+	if (AutoTest_Active()) {
+		DebugString("Report: an unattended run leaves the clipboard alone\n");
+		return(true);
+	}
 #if defined(_WIN32)
-	std::error_code error;
-	std::wstring const name = fs::absolute(path, error).wstring();
-	std::size_t const bytes = sizeof(DROPFILES) + (name.size() + 2) * sizeof(wchar_t);
-	HGLOBAL const memory = GlobalAlloc(GHND, bytes);
+	// The list is each name with its end, then one more end.
+	std::wstring names;
+	for (fs::path const & path : paths) {
+		std::error_code error;
+		names += fs::absolute(path, error).wstring();
+		names += L'\0';
+	}
+	names += L'\0';
+	HGLOBAL const memory = GlobalAlloc(GHND, sizeof(DROPFILES) + names.size() * sizeof(wchar_t));
 	if (memory == nullptr) {
 		return(false);
 	}
 	DROPFILES * const drop = static_cast<DROPFILES *>(GlobalLock(memory));
 	drop->pFiles = sizeof(DROPFILES);
 	drop->fWide = TRUE;
-	std::memcpy(drop + 1, name.data(), name.size() * sizeof(wchar_t));
+	std::memcpy(drop + 1, names.data(), names.size() * sizeof(wchar_t));
 	GlobalUnlock(memory);
 
 	bool copied = false;
@@ -181,6 +202,29 @@ bool Copy_File_To_Clipboard(fs::path const & path)
 		GlobalFree(memory);
 	}
 	return(copied);
+#else
+	return(false);
+#endif
+}
+
+
+// Opens the file manager on the file's folder with the file picked.
+bool Show_In_Folder(fs::path const & path)
+{
+	if (AutoTest_Active()) {
+		DebugString("Report: an unattended run opens no folder\n");
+		return(true);
+	}
+#if defined(_WIN32)
+	std::error_code error;
+	bool const initialized = SUCCEEDED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED));
+	PIDLIST_ABSOLUTE const item = ILCreateFromPathW(fs::absolute(path, error).lexically_normal().c_str());
+	bool const opened = item != nullptr && SUCCEEDED(SHOpenFolderAndSelectItems(item, 0, nullptr, 0));
+	ILFree(item);
+	if (initialized) {
+		CoUninitialize();
+	}
+	return(opened);
 #else
 	(void)path;
 	return(false);
@@ -196,86 +240,204 @@ void Tell_Player(int text, std::string const & detail)
 }
 
 
-// The folder in full, as the player would look for it.
-std::string Shown_Folder(fs::path const & folder)
-{
-	std::error_code error;
-	fs::path const full = fs::absolute(folder, error);
-	return((error ? folder : full).lexically_normal().string());
-}
+void Start_Sender(SettingsType const & settings);
 
 
-/// <summary>
-/// Writes the zip to the kept folder, copies it to the clipboard and tells the player where it is.
-/// Returns false, after telling the player why, when the file cannot be written.
-/// </summary>
-bool Hand_Over(std::string const & id, std::string const & zip)
+UIReportStage Stage_Of(ReportSendResult result)
 {
-	std::error_code error;
-	fs::create_directories(Kept_Folder(), error);
-	fs::path const path = Kept_Folder() / (id + ".zip");
-	if (!Write_Disk_File(path, zip)) {
-		DebugString("Report: could not save %s\n", id.c_str());
-		Tell_Player(TXT_REPORT_SAVE_FAILED, path.string());
-		return(false);
+	switch (result) {
+		case ReportSendResult::Sent:	return(UIReportStage::Sent);
+		case ReportSendResult::Refused:	return(UIReportStage::Refused);
+		default:						return(UIReportStage::Waiting);
 	}
-	bool const copied = Copy_File_To_Clipboard(path);
-	DebugString("Report: saved %s (%u bytes), %s\n", id.c_str(), static_cast<unsigned>(zip.size()), copied ? "copied" : "not copied");
-	Tell_Player(TXT_REPORT_SAVED, path.string());
-	return(true);
+}
+
+
+// Copy and Open Folder of the report window, over the zips that Save puts in the kept folder.
+class HandOverClass : public UIReportServiceClass
+{
+	public:
+		virtual bool Copy(std::string const & words) override
+		{
+			std::vector<fs::path> const zips = Save(words);
+			return(!zips.empty() && Copy_Files_To_Clipboard(zips));
+		}
+
+		virtual bool Open_Folder(std::string const & words) override
+		{
+			std::vector<fs::path> const zips = Save(words);
+			return(!zips.empty() && Show_In_Folder(zips.front()));
+		}
+
+	protected:
+		// Returns the zips as they now lie in the kept folder; empty when one could not be written.
+		virtual std::vector<fs::path> Save(std::string const & words) = 0;
+};
+
+
+// One report that the player can still send.
+class NewReportClass : public HandOverClass
+{
+	public:
+		NewReportClass(SettingsType settings, ReportKind kind, std::vector<ReportFileType> files, std::string session_key, bool by_player) :
+			Settings(std::move(settings)),
+			Kind(kind),
+			Files(std::move(files)),
+			SessionKey(std::move(session_key)),
+			ByPlayer(by_player),
+			Id(New_Report_Id(kind))
+		{
+		}
+
+		// Makes the zip with the player's words first, so that a report that is too large loses a log and not them.
+		bool Build(std::string const & words)
+		{
+			std::vector<ReportFileType> files;
+			if (std::optional<ReportFileType> entry = Report_Words_Entry(words)) {
+				files.push_back(std::move(*entry));
+			}
+			files.insert(files.end(), Files.begin(), Files.end());
+			if (!Report_Build_Zip(files, REPORT_MAX_BYTES, Kept, LeftOut, Zip, Error)) {
+				DebugString("Report: could not build the %s report: %s\n", Report_Kind_Name(Kind), Error.c_str());
+				return(false);
+			}
+			return(!Kept.empty());
+		}
+
+		// Puts the built zip in the waiting folder. The sender still has to be started.
+		bool Queue(void)
+		{
+			std::string const meta = Report_Meta_Json(OPENTS_COMMIT, Kind, Utc_Text("%Y-%m-%dT%H:%M:%SZ"), Id, SessionKey, ByPlayer);
+			Queued = Report_Queue(Pending_Folder(), Id, Zip, meta, Error);
+			if (Queued) {
+				DebugString("Report: queued %s (%u bytes)\n", Id.c_str(), static_cast<unsigned>(Zip.size()));
+			} else {
+				DebugString("Report: could not queue the %s report: %s\n", Report_Kind_Name(Kind), Error.c_str());
+			}
+			return(Queued);
+		}
+
+		virtual bool Send(std::string const & words) override
+		{
+			// Expected first, since the sender can settle the report before this returns.
+			Results.Expect(Id);
+			if (!Build(words) || !Queue()) {
+				Results.Settle(Id, ReportSendResult::Retry);
+				Results.Take_One(Id);
+				return(false);
+			}
+			Start_Sender(Settings);
+			return(true);
+		}
+
+		virtual std::optional<UIReportStage> Outcome(void) override
+		{
+			std::optional<ReportSendResult> const result = Results.Take_One(Id);
+			return(result ? std::optional<UIReportStage>(Stage_Of(*result)) : std::nullopt);
+		}
+
+		std::vector<std::string> File_Lines(void) const
+		{
+			return(Split_List(Report_File_List_Text(Kept, LeftOut, Zip.size()), '\n', "", true));
+		}
+
+		bool Was_Queued(void) const { return(Queued); }
+		std::string const & Error_Text(void) const { return(Error); }
+
+	protected:
+		virtual std::vector<fs::path> Save(std::string const & words) override
+		{
+			// A queued report is handed over as it was queued.
+			if (!Queued && !Build(words)) {
+				return{};
+			}
+			std::error_code error;
+			fs::create_directories(Kept_Folder(), error);
+			if (!Write_Disk_File(Kept_Zip(Id), Zip)) {
+				DebugString("Report: could not save %s\n", Id.c_str());
+				return{};
+			}
+			DebugString("Report: saved %s (%u bytes)\n", Id.c_str(), static_cast<unsigned>(Zip.size()));
+			return{ Kept_Zip(Id) };
+		}
+
+	private:
+		SettingsType Settings;
+		ReportKind Kind;
+		std::vector<ReportFileType> Files;
+		std::string SessionKey;
+		bool ByPlayer;
+		std::string Id;
+		std::vector<ReportFileType> Kept;
+		std::vector<ReportFileType> LeftOut;
+		std::string Zip;
+		std::string Error;
+		bool Queued = false;
+};
+
+
+// Reports whose result came after their window was closed.
+class OldReportsClass : public HandOverClass
+{
+	public:
+		explicit OldReportsClass(std::vector<std::string> ids) : Ids(std::move(ids)) {}
+
+		virtual bool Send(std::string const &) override { return(false); }
+		virtual std::optional<UIReportStage> Outcome(void) override { return(std::nullopt); }
+
+	protected:
+		virtual std::vector<fs::path> Save(std::string const &) override
+		{
+			std::vector<fs::path> zips;
+			for (std::string const & id : Ids) {
+				// A waiting report stays in the queue, so the player gets a copy.
+				std::error_code error;
+				if (!fs::exists(Kept_Zip(id), error) && !fs::copy_file(Pending_Folder() / (id + ".zip"), Kept_Zip(id), error)) {
+					DebugString("Report: could not save %s\n", id.c_str());
+					return{};
+				}
+				zips.push_back(Kept_Zip(id));
+			}
+			return(zips);
+		}
+
+	private:
+		std::vector<std::string> Ids;
+};
+
+
+void Show_Report(NewReportClass & report, SettingsType const & settings, char const * title)
+{
+	UIReportState state;
+	state.Title = title;
+	state.Files = report.File_Lines();
+	state.CanSend = settings.Decision != ReportDecision::Skip;
+	UI_Report_Dialog(std::move(state), report);
 }
 
 
 /// <summary>
-/// Settles one report: builds its zip, asks if the settings say to, then queues it. Returns
-/// true when it was queued.
+/// Settles one report: builds its zip, then queues it or shows it to the player, as the settings say. Returns true when
+/// it was queued.
 /// </summary>
 bool Offer_Report(SettingsType const & settings, ReportKind kind, std::vector<ReportFileType> const & files, std::string const & session_key)
 {
-	ReportDecision const decision = settings.Decision;
-	if (decision == ReportDecision::Skip || files.empty()) {
+	if (settings.Decision == ReportDecision::Skip || files.empty()) {
 		return(false);
 	}
-
-	// The zip is built before the dialog, because the files it leaves out are part of what the dialog lists.
-	std::vector<ReportFileType> kept;
-	std::vector<ReportFileType> left_out;
-	std::string zip;
-	std::string error;
-	if (!Report_Build_Zip(files, REPORT_MAX_BYTES, kept, left_out, zip, error)) {
-		DebugString("Report: could not build the %s report: %s\n", Report_Kind_Name(kind), error.c_str());
+	// The zip is built before the window, because the files it leaves out are part of what the window lists.
+	NewReportClass report(settings, kind, files, session_key, false);
+	if (!report.Build(std::string())) {
 		return(false);
 	}
-	if (kept.empty()) {
-		return(false);
+	if (settings.Decision == ReportDecision::Send) {
+		return(report.Queue());
 	}
-
-	if (decision == ReportDecision::Ask) {
-		std::string const list = Report_File_List_Text(kept, left_out, zip.size());
-		std::vector<char> message(list.size() + 1024);
-		std::snprintf(message.data(), message.size(), Fetch_String(TXT_REPORT_ASK), Kind_Text(kind), list.c_str());
-		int const choice = WWMessageBox().Process(message.data(), TXT_REPORT_SEND, TXT_REPORT_DONT_SEND, TXT_REPORT_SAVE);
-		if (choice == 2) {
-			Hand_Over(New_Report_Id(kind), zip);
-			return(false);
-		}
-		if (choice != 0) {
-			DebugString("Report: the player chose not to send the %s report\n", Report_Kind_Name(kind));
-			return(false);
-		}
+	Show_Report(report, settings, Kind_Title(kind));
+	if (!report.Was_Queued()) {
+		DebugString("Report: the player chose not to send the %s report\n", Report_Kind_Name(kind));
 	}
-
-	std::string const id = New_Report_Id(kind);
-	std::string const meta = Report_Meta_Json(OPENTS_COMMIT, kind, Utc_Text("%Y-%m-%dT%H:%M:%SZ"), id, session_key);
-	if (!Report_Queue(Pending_Folder(), id, zip, meta, error)) {
-		DebugString("Report: could not queue the %s report: %s\n", Report_Kind_Name(kind), error.c_str());
-		return(false);
-	}
-	DebugString("Report: queued %s (%u bytes)\n", id.c_str(), static_cast<unsigned>(zip.size()));
-	if (decision == ReportDecision::Ask) {
-		Results.Expect(id);
-	}
-	return(true);
+	return(report.Was_Queued());
 }
 
 
@@ -293,7 +455,7 @@ void Offer_Folders(SettingsType const & settings)
 
 
 // Sends the reports that wait now, oldest first, until one fails in a way that is worth another try.
-void Send_Round(std::string const & url, fs::path const & pending, fs::path const & kept)
+void Send_Round(std::vector<std::string> const & addresses, fs::path const & pending, fs::path const & kept)
 {
 	std::vector<std::string> const waiting = Report_Pending_Ids(pending);
 	for (std::string const & id : waiting) {
@@ -304,11 +466,14 @@ void Send_Round(std::string const & url, fs::path const & pending, fs::path cons
 			Read_Disk_File(pending / (id + ".zip"), zip);
 			Read_Disk_File(pending / (id + ".json"), meta);
 		}
-		std::string answer;
 		std::string error;
-		int status = 0;
-		CnCNet_Http_Post(url, zip, "application/zip", "X-OpenYR-Report: " + meta + "\r\n", SEND_TIMEOUT_MS, 4096, answer, error, &status);
-		ReportSendResult const result = Report_Classify_Send(status);
+		ReportSendResult const result = Report_Send_In_Turn(addresses, [&](std::string const & address) {
+			ReportAnswerType answer;
+			error.clear();
+			CnCNet_Http_Post(address, zip, "application/zip", "X-OpenYR-Report: " + meta + "\r\n", SEND_TIMEOUT_MS, 4096, answer.Text, error, &answer.Status);
+			DebugString("Report: %s: %s\n", id.c_str(), error.empty() ? (address + " took it.").c_str() : error.c_str());
+			return(answer);
+		});
 		if (result == ReportSendResult::Sent) {
 			DebugString("Report: sent %s\n", id.c_str());
 			Report_Remove_Pending(pending, id);
@@ -348,9 +513,9 @@ void Start_Sender(SettingsType const & settings)
 		return;
 	}
 	// The thread works on its own copies, so that nothing it reads goes away under it at exit.
-	std::thread([url = settings.URL, pending = Pending_Folder(), kept = Kept_Folder()]() {
+	std::thread([addresses = settings.Addresses, pending = Pending_Folder(), kept = Kept_Folder()]() {
 		do {
-			Send_Round(url, pending, kept);
+			Send_Round(addresses, pending, kept);
 		} while (Rounds.Next());
 	}).detach();
 }
@@ -385,19 +550,16 @@ void Report_Tell_Result(void)
 	if (!Results.Ready()) {
 		return;
 	}
-	switch (Results.Take()) {
-		case ReportSendResult::Sent:
-			Tell_Player(TXT_REPORT_SENT, std::string());
-			break;
-
-		case ReportSendResult::Refused:
-			Tell_Player(TXT_REPORT_REFUSED, Shown_Folder(Kept_Folder()));
-			break;
-
-		case ReportSendResult::Retry:
-			Tell_Player(TXT_REPORT_UNSENT, Shown_Folder(Pending_Folder()));
-			break;
+	ReportResultsTaken const taken = Results.Take();
+	UIReportState state;
+	state.Title = Fetch_String(TXT_REPORT_PROBLEM);
+	state.Late = true;
+	state.Stage = Stage_Of(taken.Result);
+	for (std::string const & id : taken.Ids) {
+		state.Files.push_back(id + ".zip");
 	}
+	OldReportsClass reports(taken.Ids);
+	UI_Report_Dialog(std::move(state), reports);
 }
 
 
@@ -410,39 +572,41 @@ void Report_Note_Desync(char const * sync_path)
 }
 
 
-void Report_Save_For_Player(void)
+void Report_Problem(void)
 {
 	// The sounds since the last count, so a report made while a sound repeats says what plays it.
 	Log_Sound_Counts(true);
 
 	std::vector<ReportFileType> files;
+	ReportKind kind = ReportKind::Crash;
+	std::string session_key;
 	Report_Add_File(files, fs::path(Debug_Log_File_Name()));
-	for (fs::path const & path : RunDesyncPaths) {
-		Report_Add_File(files, path);
-	}
-	if (!RunDesyncPaths.empty()) {
-		Report_Add_File(files, fs::path(Replay_Last_Recording()));
-	}
 	std::error_code error;
 	for (fs::directory_iterator it(Exceptions_Folder(), error), end; !error && it != end; it.increment(error)) {
 		std::error_code time_error;
 		if (it->is_directory(time_error) && it->last_write_time(time_error) >= RunStart && !time_error) {
+			kind = Report_Kind_From_Folder(it->path());
 			for (ReportFileType const & file : Report_Folder_Files(it->path())) {
 				files.push_back(file);
 			}
 		}
 	}
+	for (fs::path const & path : RunDesyncPaths) {
+		Report_Add_File(files, path);
+	}
+	if (!RunDesyncPaths.empty()) {
+		Report_Add_File(files, fs::path(Replay_Last_Recording()));
+		kind = ReportKind::Desync;
+		session_key = Report_Desync_Session_Key(Report_Read_Session_Head(RunDesyncPaths.back()));
+	}
 
-	std::vector<ReportFileType> kept;
-	std::vector<ReportFileType> left_out;
-	std::string zip;
-	std::string reason;
-	if (!Report_Build_Zip(files, REPORT_MAX_BYTES, kept, left_out, zip, reason) || kept.empty()) {
-		DebugString("Report: could not build the player's report: %s\n", reason.c_str());
-		Tell_Player(TXT_REPORT_SAVE_FAILED, reason);
+	SettingsType const settings = Read_Settings();
+	NewReportClass report(settings, kind, std::move(files), std::move(session_key), true);
+	if (!report.Build(std::string())) {
+		Tell_Player(TXT_REPORT_SAVE_FAILED, report.Error_Text());
 		return;
 	}
-	Hand_Over("OpenYR-report-" + Utc_Text("%Y%m%d-%H%M%S"), zip);
+	Show_Report(report, settings, Fetch_String(TXT_REPORT_PROBLEM));
 }
 
 

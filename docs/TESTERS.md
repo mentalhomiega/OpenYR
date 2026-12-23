@@ -276,8 +276,8 @@ Other problems:
 
 - A piece of cliff can vanish for a moment and then draw again. If it still happens, send a screenshot
   with the map name.
-- After Send, the title menu may say that your report could not be sent. Post the file from the folder
-  it names in our Discord instead.
+- After Send, the window may say that the report could not be sent. Press Copy there and paste the zip
+  in our Discord instead.
 - Saves from Beta 36.3 to 37 load. Older saves do not.
 - A 32-bit OpenYR (Beta 34.1 and earlier) cannot join a game with this build, and its replays do not
   play.
@@ -285,15 +285,18 @@ Other problems:
 ## Reporting a problem
 
 Press Escape in the game and choose Report Problem. The result screen after a match has the same
-button. It puts the logs in one zip and copies it. In our Discord, click the message box of
-`#bug-reports`, press Ctrl+V and say what went wrong. The zip is also kept in the `Reports` folder.
-Report Problem sends nothing by itself.
+button. The game opens the same window by itself after a crash, freeze or out-of-sync match. Type what
+went wrong, then:
 
-After a crash, freeze or out-of-sync match, the game asks what to do with its report. Send uploads it
-to our server, and the title menu then says whether it arrived. Copy for Discord copies the zip for
-you to paste, and Don't send drops it. The logs hold player nicknames and details of your PC, such as its Windows version, processor and graphics
-card. Crash dumps and logs can also hold chat text and folder names. Set `ReportUpload=never` under
-`[Options]` in `user\RA2MD.INI` if you never want to be asked.
+- Send uploads the zip to us, and the window says whether it arrived. The game can go on meanwhile.
+- Copy copies the zip. In our Discord, click the message box of `#bug-reports` and press Ctrl+V.
+- Open Folder shows the zip in the `Reports` folder.
+- Close sends nothing.
+
+A report that could not be sent is kept, and the next game start tries again. The window lists the
+files. The logs hold player nicknames and details of your PC, such as its Windows version, processor
+and graphics card. Crash dumps and logs can also hold chat text and folder names. Set
+`ReportUpload=never` under `[Options]` in `user\RA2MD.INI` if you never want to be asked.
 
 When a match goes out of sync, we need the file from every player.
 
