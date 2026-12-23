@@ -13,8 +13,8 @@ ui won ALLEND.MAP 0
 ui won SOVEND.MAP
 ui won AREDDAWN.MAP 0
 ui won AROADTRIP.MAP 1
-ui waitbutton New Campaign 60
-ui press New Campaign
+ui waitbutton Campaign 60
+ui press Campaign
 ui waitfor missions
 ui wait 2200
 ui text #missions .item:nth-child(2)

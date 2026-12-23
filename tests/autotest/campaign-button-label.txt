@@ -1,0 +1,13 @@
+; The Single Player button that opens the campaigns reads Campaign, in place of the game text "New Campaign", in both menu styles.
+; Expected: "ui press Campaign" finds the button and opens the campaigns, and the shots show the label.
+; Run: scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/campaign-button-label.txt -Menus -MenuStyle Modern -Width 640 -Height 480 -Seconds 60 -Filter "AUTOTEST|no such|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui shot campaign-label
+ui problems
+ui press Campaign
+ui wait 1500
+ui shot campaign-label-opened
+ui quit

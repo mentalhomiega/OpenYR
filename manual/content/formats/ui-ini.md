@@ -50,7 +50,7 @@ Write a color as three numbers from 0 to 255 for red, green and blue, separated 
 | `SinglePlayerButton` | Main | Single Player |
 | `NetworkButton` | Multiplayer | Local network (LAN) |
 | `MoviesAndCreditsButton` | Main | Movies & Credits |
-| `CampaignButton` | Single Player | New Campaign |
+| `CampaignButton` | Single Player | Campaign |
 | `SkirmishButton` | Single Player | Skirmish |
 | `SneakPeeksButton` | Movies & Credits | Sneak Peeks |
 | `PlayMoviesButton` | Movies & Credits | Play Movies |

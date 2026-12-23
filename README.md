@@ -18,7 +18,7 @@ Arts, and it contains no game assets: you need your own copy of Yuri's Revenge t
 
 - Skirmish on the original maps, with up to 16 players. Computer players build bases, field
   teams and use superweapons.
-- The Yuri's Revenge and Red Alert 2 campaigns, under Single Player > New Campaign.
+- The Yuri's Revenge and Red Alert 2 campaigns, under Single Player > Campaign.
 - Matches with other people from the Multiplayer menu, over a local network or CnCNet. The
   CnCNet lobby built into the game is experimental. It and LAN games seat up to 16 players;
   rooms of the CnCNet client take 8.

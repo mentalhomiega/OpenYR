@@ -9,8 +9,8 @@ ui wait 1500
 ui waitbutton Single Player 60
 ui press Single Player
 ui wait 1200
-ui waitbutton New Campaign 60
-ui press New Campaign
+ui waitbutton Campaign 60
+ui press Campaign
 ui waitfor missions
 ui wait 2200
 ui samesize side-campaign side-custom

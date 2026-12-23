@@ -13,7 +13,7 @@ credit:
 - MentalHomiega
 ---
 
-New Campaign lists the 26 Red Alert 2 missions on a plain Yuri's Revenge installation: Boot Camp, the Allied and the Soviet missions, each under a heading of its own. Before, they showed only when a mod or the CnCNet client brought a campaign list that named them. The list is `ui/ra2campaigns.ini`. The names, briefings and pictures come from the player's own Red Alert 2 files, and a mission whose map those files lack is left out.
+Campaign lists the 26 Red Alert 2 missions on a plain Yuri's Revenge installation: Boot Camp, the Allied and the Soviet missions, each under a heading of its own. Before, they showed only when a mod or the CnCNet client brought a campaign list that named them. The list is `ui/ra2campaigns.ini`. The names, briefings and pictures come from the player's own Red Alert 2 files, and a mission whose map those files lack is left out.
 
 The list shows a Red Alert 2 mission's own picture. Before, the first missions of each side showed the Yuri's Revenge picture of the same name.
 
