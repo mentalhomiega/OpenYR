@@ -1141,7 +1141,7 @@ std::string CnCNetRoomClass::Force_Problem(void) const
 			CnCNetRoomPlayerType const & one = PlayerList[first];
 			CnCNetRoomPlayerType const & other = PlayerList[second];
 			if (one.Color >= 0 && one.Color == other.Color && one.Side != CNCNET_SPECTATOR_SIDE && other.Side != CNCNET_SPECTATOR_SIDE) {
-				return(one.Name + " and " + other.Name + " are on the same colour.");
+				return(one.Name + " and " + other.Name + " are on the same color.");
 			}
 		}
 	}

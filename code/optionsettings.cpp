@@ -216,7 +216,7 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Section = "Video", .Key = "ShadowStacking",
 		.Flag = &OptionsClass::ShadowStacking, .Default = true,
 		.Page = GRAPHICS, .Group = VOXEL_DRAWING, .Label = "Stacked shadows",
-		.Tip = "Overlapping vehicle and aircraft shadows darken the ground again under each, as in the original game. Off darkens it once, so a crowd of aircraft leaves a grey patch instead of a black one.",
+		.Tip = "Overlapping vehicle and aircraft shadows darken the ground again under each, as in the original game. Off darkens it once, so a crowd of aircraft leaves a gray patch instead of a black one.",
 		.Fold = ADVANCED,
 	},
 	{
@@ -312,8 +312,8 @@ constexpr Setting<OptionsClass> Settings[] = {
 		// The default is the modern interface's; the interface style load gives a classic one its own.
 		.Section = "Options", .Key = "ShowDefenceRange",
 		.Flag = &OptionsClass::ShowDefenceRange, .Default = true,
-		.Page = DEBUG, .Group = "Defences", .Label = "Defence range",
-		.Tip = "Draws the weapon range ring of a selected defence, for your own defences only.",
+		.Page = DEBUG, .Group = "Defenses", .Label = "Defense range",
+		.Tip = "Draws the weapon range ring of a selected defense, for your own defenses only.",
 	},
 	{
 		.Section = "Options", .Key = "CombatSelectionFirst",
@@ -332,7 +332,7 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Section = "Options", .Key = "SupportPowersTab",
 		.Flag = &OptionsClass::SupportPowersTab, .Default = true,
 		.Page = DEBUG, .Group = "Sidebar", .Label = "Support powers tab",
-		.Tip = "Lists superweapons and support powers on a tab of their own beside the other build tabs, instead of among the defences. The modern interface style only; a mod can set this whatever you choose.",
+		.Tip = "Lists superweapons and support powers on a tab of their own beside the other build tabs, instead of among the defenses. The modern interface style only; a mod can set this whatever you choose.",
 		.Condition = SettingCondition::MODERN_INTERFACE,
 	},
 	{

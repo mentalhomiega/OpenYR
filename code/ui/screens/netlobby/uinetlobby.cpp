@@ -56,7 +56,7 @@ static void Settle_Colour(UINetLobbyState & state)
 	state.ColorStyle = swatch.empty() ? std::string() : "background-color: " + swatch;
 	if (state.Watching) {
 		state.ColorName = Spectator_Word();
-		state.ColorTip = "A spectator takes no colour.";
+		state.ColorTip = "A spectator takes no color.";
 		state.ColorStyle.clear();
 	}
 }

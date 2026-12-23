@@ -416,7 +416,7 @@ void Install_Mod_File(OptionsType const & options, std::wstring const & log, Con
 	launcher::content::InstallOptionsType install;
 	std::wstring error;
 	launcher::content::ResultType const result = launcher::content::Install_Mod_From_Path(*mod, run.Places, path, install, error);
-	Say(options, log, L"Install " + id + L" from " + path + (result == launcher::content::ResultType::Done ? L": done." : result == launcher::content::ResultType::Cancelled ? L": cancelled." : L": failed. " + error));
+	Say(options, log, L"Install " + id + L" from " + path + (result == launcher::content::ResultType::Done ? L": done." : result == launcher::content::ResultType::Cancelled ? L": canceled." : L": failed. " + error));
 }
 
 

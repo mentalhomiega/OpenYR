@@ -300,7 +300,7 @@ void Draw_Contents(bool detailed)
 	Rate_Lines("Game", numbers.Game, "logic", numbers.Logic);
 	Rate_Lines("Drawn", numbers.Drawn, "draw", numbers.DrawTotal);
 
-	ImGui::TextUnformatted("Game frames, 0-50 ms: grey = time between, white = logic");
+	ImGui::TextUnformatted("Game frames, 0-50 ms: gray = time between, white = logic");
 	Draw_Graph(Perf_Frame_Intervals(), &Perf_Phase_History(PERF_FRAME_LOGIC));
 	ImGui::TextUnformatted("Drawn frames, 0-50 ms: time between presents");
 	Draw_Graph(Perf_Present_Gaps(), nullptr);

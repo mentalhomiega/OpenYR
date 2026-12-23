@@ -1815,7 +1815,7 @@ std::string CnCNetRoomServiceClass::Run_Child(CnCNetTunnelBridgeClass & bridge, 
 		static_cast<unsigned long long>(bridge.Sent()), static_cast<unsigned long long>(bridge.Received()));
 	bridge.Stop();
 	if (cancelled) {
-		return("The match was cancelled: " + TheRoom.Abort_Reason());
+		return("The match was canceled: " + TheRoom.Abort_Reason());
 	}
 	if (relay_failed) {
 		return("The tunnel " + match.TunnelHost + " could not be found.");

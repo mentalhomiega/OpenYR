@@ -1835,7 +1835,7 @@ void Test_Mods_Install(void)
 	result.Result = ModInstallResultType::CANCELLED;
 	service.End_Install(result);
 	presenter.Refresh();
-	Check(!state.Installing && state.Selected == missing && state.Status.find("cancelled") != std::string::npos && !state.Problem, "a cancelled install leaves the list as it was");
+	Check(!state.Installing && state.Selected == missing && state.Status.find("canceled") != std::string::npos && !state.Problem, "a cancelled install leaves the list as it was");
 
 	Drive(presenter, "toggle", state.Rows[4].Id);
 	std::string const list = presenter.Choice.List();
@@ -5670,7 +5670,7 @@ void Test_Settings_Tab_Buttons(void)
 			debug_labels.push_back(row.Label);
 		}
 	}
-	for (char const * label : { "Defence range", "Combat units first", "Flat placement grid", "Support powers tab",
+	for (char const * label : { "Defense range", "Combat units first", "Flat placement grid", "Support powers tab",
 			"Cameo label plates", "Sort Sidebar", "Original game speeds", "Battle background", "Modern sound mix", "Background playback" }) {
 		Check(std::find(debug_labels.begin(), debug_labels.end(), label) != debug_labels.end(), (std::string("the Debug page holds ") + label).c_str());
 	}

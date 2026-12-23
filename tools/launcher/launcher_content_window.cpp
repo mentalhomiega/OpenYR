@@ -418,7 +418,7 @@ void Build_Rows(WindowStateType & state)
 	y += 8;
 	Heading(state, L"Sources found on this PC", y);
 	y += 36;
-	Text(state, L"A source is recognised by the contents of its files, not by its name.", 6, y, RowRight - 6, 20, state.Fonts.Body, RoleType::Muted);
+	Text(state, L"A source is recognized by the contents of its files, not by its name.", 6, y, RowRight - 6, 20, state.Fonts.Body, RoleType::Muted);
 	y += 30;
 
 	if (state.Sources.empty()) {
@@ -446,7 +446,7 @@ void Build_Rows(WindowStateType & state)
 		if (source.Verify == VerifyType::Unverified) {
 			verify = L"Not verified: found by file names only";
 		} else if (mismatch) {
-			verify = L"Not recognised: its files differ from the known copy";
+			verify = L"Not recognized: its files differ from the known copy";
 		}
 		Text(state, mismatch ? verify : L"Offers " + offers + L". " + verify + L".", 44, y + 42, 540, 18, state.Fonts.Body, RoleType::Muted, SS_LEFT | SS_NOPREFIX | SS_PATHELLIPSIS);
 
@@ -575,7 +575,7 @@ void Run_Copy(WindowStateType & state, FoundSourceType const & source, OfferType
 
 	std::wstring error;
 	ResultType const result = Copy_Offer(data, offer, state.Request->Places.Install, replace, options, error);
-	Log(state, L"Copy " + offer.PackageId + L" from " + source.Folder + (result == ResultType::Done ? L": done." : result == ResultType::Cancelled ? L": cancelled." : L": failed. " + error));
+	Log(state, L"Copy " + offer.PackageId + L" from " + source.Folder + (result == ResultType::Done ? L": done." : result == ResultType::Cancelled ? L": canceled." : L": failed. " + error));
 	End_Job(state);
 
 	if (result == ResultType::Failed) {
@@ -639,7 +639,7 @@ void Copy_Source(WindowStateType & state, std::size_t index, HWND button)
 	ResultType result = ResultType::Done;
 	for (OfferType const & offer : todo) {
 		result = Copy_Offer(*state.Request->Data, offer, state.Request->Places.Install, false, options, error);
-		Log(state, L"Copy " + offer.PackageId + L" from " + source.Folder + (result == ResultType::Done ? L": done." : result == ResultType::Cancelled ? L": cancelled." : L": failed. " + error));
+		Log(state, L"Copy " + offer.PackageId + L" from " + source.Folder + (result == ResultType::Done ? L": done." : result == ResultType::Cancelled ? L": canceled." : L": failed. " + error));
 		if (result != ResultType::Done) {
 			break;
 		}

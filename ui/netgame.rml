@@ -22,7 +22,7 @@
 		<option data-for="entry : sides" data-attr-value="it_index" data-attrif-selected="it_index == side" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
 	</select>
 	<span class="caption" id="cap-color">Your Color<span class="colon">:</span></span>
-	<button id="color-pick" class="mid" desc="Your colour. Opens the colour picker." data-attr-tip="colortip" data-event-click="queue('pickopen')"><span class="chip" data-attr-style="colorstyle"></span><span class="colour-name">{{colorname}}</span></button>
+	<button id="color-pick" class="mid" desc="Your color. Opens the color picker." data-attr-tip="colortip" data-event-click="queue('pickopen')"><span class="chip" data-attr-style="colorstyle"></span><span class="colour-name">{{colorname}}</span></button>
 
 	<span class="caption" id="cap-players">Players<span class="colon">:</span></span>
 	<div id="seatbar" data-if="seatrow && host">
@@ -122,7 +122,7 @@
 		<div id="force-panel" class="frame">
 			<span class="caption">Force start?</span>
 			<span id="force-text">{{forcetext}}</span>
-			<span id="force-note">Their current side, colour, start and team are kept.</span>
+			<span id="force-note">Their current side, color, start and team are kept.</span>
 			<div id="force-buttons">
 				<button id="force-yes" class="big primary" data-event-click="queue('forceyes')">Start</button>
 				<button id="force-no" class="big" data-event-click="queue('forceno')">Wait</button>
@@ -136,7 +136,7 @@
 				<surface id="colorfield"/>
 				<span id="field-marker" data-attr-style="pickstyle"><span id="field-marker-core"></span></span>
 				<div id="picker-side">
-					<input type="range" id="picker-value" min="96" max="255" data-attr-value="351 - pickvalue" data-event-change="queue('pickvalue', 351 - ev.value)" desc="Brightness of the colour. Bright is at the top."/>
+					<input type="range" id="picker-value" min="96" max="255" data-attr-value="351 - pickvalue" data-event-change="queue('pickvalue', 351 - ev.value)" desc="Brightness of the color. Bright is at the top."/>
 					<span class="chip big" id="picker-chip" style="background-color: #000000"></span>
 				</div>
 				<div id="picker-info">
