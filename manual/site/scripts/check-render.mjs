@@ -138,7 +138,7 @@ const indexContracts = [
 		['Procedures and failure cases for common modding tasks.'],
 		['Practical walkthroughs', 'No guides are available.', 'Base placement and adjacency']],
 	['using/index.html',
-		['Developer-build setup, local data, configuration, and save-game behavior.', 'Getting started', 'Configuration', 'Compatibility &amp; migration', 'Troubleshooting', 'Project status', 'Command line options', 'sl-link-card'],
+		['Setup, local data, configuration, and save-game behavior.', 'Getting started', 'Configuration', 'Compatibility &amp; migration', 'Troubleshooting', 'Project status', 'Command line options', 'sl-link-card'],
 		['compatibility boundaries']],
 	['commands/index.html',
 		['Hotkey commands bound through', 'KEYBOARD.INI', 'data-command-index', 'Filter commands', 'Player commands', 'Debug only'],
