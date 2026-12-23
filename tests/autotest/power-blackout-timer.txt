@@ -1,0 +1,9 @@
+; While a house's power is blacked out, the timer list shows "Power Off-Line" with the time left (tactical draw, 0x6D4A7E).
+; Expected: one timer line with the game's MSG:BlackoutTimer text at frames 30 and 400, counting down, and none at 700.
+; Run: scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/power-blackout-timer.txt -Country 0 -Seconds 60 -Filter "AUTOTEST frame|timerline|Exception"
+10 command CenterBase
+20 blackout 600
+30 timerlines
+400 timerlines
+700 timerlines
+710 quit

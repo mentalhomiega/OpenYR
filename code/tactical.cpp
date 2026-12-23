@@ -5054,7 +5054,7 @@ Tactical::SuperTimerLayout Tactical::Super_Timer_Layout(void)
 /// Lists the countdown of every ShowTimer superweapon a house holds, where SW.TimerVisibility lets the player see it, one line each in the owner's colors, as "name  minutes:seconds", with hours
 /// in front once there are any (TacticalClass::DrawTimer, 0x6D4B50). Weapons
 /// of passive houses are left out, as is a suspended weapon that is still fully uncharged in a
-/// campaign. The mission timer leads the list.
+/// campaign. The mission timer leads the list, and each house in a power blackout ends it with the time left.
 /// </summary>
 std::vector<Tactical::SuperTimerLine> Tactical::Super_Timer_Lines(void) const
 {
@@ -5097,6 +5097,16 @@ std::vector<Tactical::SuperTimerLine> Tactical::Super_Timer_Lines(void) const
 				scheme = grey;
 			}
 			lines.push_back({buffer, scheme});
+		}
+	}
+
+	// A house in a power blackout shows the time left to every player, above the superweapons (gamemd 0x6D4A7E).
+	for (int h = 0; h < Houses.Count(); h++) {
+		HouseClass const * house = Houses[h];
+		if (house != NULL && house->Is_Power_Blackout()) {
+			char buffer[96];
+			Format_Timer_Line(buffer, sizeof(buffer), Fetch_String_UTF8("MSG:BlackoutTimer").c_str(), house->PowerBlackout / TICKS_PER_SECOND);
+			lines.push_back({buffer, ColorSchemes[House_Display_Scheme(house)]});
 		}
 	}
 

@@ -110,6 +110,10 @@ After recalculating, the house:
 - rechecks whether its radar should be up;
 - rechecks its superweapons, if the house has just become short of power or just stopped being short.
 
+### The blackout countdown
+
+A spy in a power plant and a Force Shield each leave a house making no power for a time. While it lasts, a "Power Off-Line" countdown (`MSG:BlackoutTimer`) in that house's colour stands above the [superweapon countdowns](/systems/superweapons/) on every player's screen.
+
 ## The power fraction
 
 The **power fraction** is output divided by drain, capped at 1:
