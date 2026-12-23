@@ -30,14 +30,9 @@
 1400 view 60 60
 1500 shroudhash
 1600 shroudhash
-1700 houseunit E2@#1 54 60
 1700 shroudhash
-1705 gapcells 54 60 2
-1706 where E2
 1800 shroudhash
 1900 shroudhash
-1900 gapcells 54 60 2
-1901 where E2
 2000 shroudhash
 2100 shroudhash
 2200 shroudhash

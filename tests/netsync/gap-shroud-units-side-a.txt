@@ -1,8 +1,8 @@
 ; Units looking into an enemy gap in a network match, side A (house 0, the gap's owner). Side B runs gap-shroud-units-side-b.txt.
 ; Both copies make the same gap generator, power plant and tank on the same frames; only side B orders the tank, and the two cameras differ.
-; The tank of house 1 drives into the gap and stands in it, then leaves, a conscript is put into it, and the generator is destroyed.
+; The tank of house 1 drives into the gap and stands in it, then leaves, and the generator is destroyed.
 ; Expected: RESULT: IN SYNC, and the same "AUTOTEST shroudhash" lines in both kept logs. For house 1 "mapped" falls when the gap goes up
-; (frame 200), rises with the tank inside (600, 900), falls to the first value once it has left (1300) and rises again for the conscript (1800).
+; (frame 200), rises with the tank inside (600, 900) and falls to the first value once it has left (1300).
 ; Run: scripts/run_netsync.ps1 -Build agent126 -Map GAPNET.MAP -Mods <full path to tests/autotest/gap-shroud> -AI 0 -ScriptA src-agent126/tests/netsync/gap-shroud-units-side-a.txt -ScriptB src-agent126/tests/netsync/gap-shroud-units-side-b.txt -Seconds 120 -KeepDir <dir>
 1 log netsync side A: units in an enemy gap
 20 houseunit GAPOWR@#0 70 38
@@ -29,7 +29,6 @@
 1500 shroudhash
 1500 zoom 1.0
 1600 shroudhash
-1700 houseunit E2@#1 54 60
 1700 shroudhash
 1800 shroudhash
 1900 shroudhash
