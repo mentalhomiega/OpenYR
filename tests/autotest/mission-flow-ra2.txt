@@ -35,7 +35,7 @@ ui waitfor missions
 ui wait 1200
 ui selected missions
 ui shot flow-browser-again
-ui press Play
+ui press Start
 ui waitbutton Resume 90
 ui wait 800
 ui shot flow-briefing

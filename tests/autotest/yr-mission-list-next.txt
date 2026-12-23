@@ -17,7 +17,7 @@ ui choose Operation: Escape Velocity
 ui wait 1000
 ui shot yr-list-soviet5
 ui problems
-ui press Play
+ui press Start
 0 continuewin
 60 log in Soviet 5
 300 killtag 0ED70D7C

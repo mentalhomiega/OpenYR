@@ -19,7 +19,7 @@ ui choose Pack 01: the pack's own mission
 ui wait 800
 ui shot mods-kinds-missions-selected
 ui selected missions
-ui press Play
+ui press Start
 ui wait 4000
 ui problems
 200 quit

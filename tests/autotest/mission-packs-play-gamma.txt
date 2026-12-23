@@ -15,7 +15,7 @@ ui press Custom
 ui wait 800
 ui choose Gamma 01: Last Light
 ui wait 500
-ui press Play
+ui press Start
 ui briefing
 ui problems
 0 continuewin

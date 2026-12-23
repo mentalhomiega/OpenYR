@@ -12,7 +12,7 @@ ui choose Soviet 23: Fatal Impact
 ui wait 800
 ui selected missions
 ui shot mission-fatal-impact
-ui press Play
+ui press Start
 ui wait 20000
 ui shot mission-fatal-impact-started
 ui quit

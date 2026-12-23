@@ -33,7 +33,7 @@ ui waitfor missions
 ui wait 1200
 ui selected missions
 ui shot flow-browser-again
-ui press Play
+ui press Start
 ui wait 4000
 ui problems
 200 quit
