@@ -1,0 +1,18 @@
+; Mental Omega Allied mission Hamartia (AHAMARTIA): the powers that call reinforcements to the Paradox Engine. The map counts their
+; uses: a repeating trigger springs when the power is used (event 75), switches itself off and comes back a second later, and
+; after 60 uses the map takes the powers away. Expected: "[Obj4] Special - TeamSpecial2.1 - Enable" (01000923) springs once for
+; each of the two uses, near frames 420 and 800, and the powers stay. When the trigger remembered the first use for good, it
+; sprang again every second, and the powers were gone about a minute after the first one was used.
+; Forced: the powers are handed over by their own trigger (01000914), which the mission runs in its fourth objective.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script tests/autotest/mo-hamartia-team-powers.txt -Mods MentalOmega -Map AHAMARTIA.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "sprung 01000923|AUTOTEST quit|Game end:|Exception"
+1 triggerlog 1
+300 runtrigger 01000914
+400 credits 50000
+405 reveal
+406 own SP_RANGE 210 30
+410 grant Team2Special
+420 fire Team2Special 212 32
+790 grant Team2Special
+800 fire Team2Special 212 32
+2000 quit

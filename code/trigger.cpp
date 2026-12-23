@@ -238,6 +238,22 @@ void TriggerClass::Reset_Local_Linked_Timed_Events(int local)
 
 
 /// <summary>
+/// Makes this trigger wait for its super weapon events again, once it has sprung. Ares remembers such an event so that
+/// the trigger's other events may follow it; a repeating trigger still springs once for each use of the super weapon.
+/// </summary>
+void TriggerClass::Forget_Super_Weapon_Events(void)
+{
+	int index = 0;
+	for (TEventClass const * event = Class->FirstEvent; event != NULL; event = event->Next) {
+		if (event->Event == TEVENT_SUPER_ACTIVATED || event->Event == TEVENT_SUPER_NEAR_WAYPOINT) {
+			Flag_Event_Untripped(index);
+		}
+		index++;
+	}
+}
+
+
+/// <summary>
 /// Restarts this trigger's timed events.
 /// This routine is used whenever a trigger is enabled or rearmed. Any time based event it
 /// carries begins its countdown again from the delay the trigger type specifies.
@@ -305,6 +321,7 @@ bool TriggerClass::Should_Spring(TEventType event, ObjectClass * object, bool fo
 
 	if (all_sprung && remember) {
 		Reset_All_Timed_Events();
+		Forget_Super_Weapon_Events();
 	}
 
 	return(all_sprung);
