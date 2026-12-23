@@ -5186,6 +5186,24 @@ static void Counts_Step(StepType const & step)
 }
 
 
+// kills <House>: writes what the house has destroyed of others and lost of its own.
+static void Kills_Step(StepType const & step)
+{
+	HouseClass const * owner = Named_House(step.Argument);
+	if (owner == NULL) {
+		DebugString("AUTOTEST   kills %s: no such house\n", step.Argument.c_str());
+		return;
+	}
+	int units = 0;
+	int buildings = 0;
+	for (int victim = 0; victim < ARRAY_SIZE(owner->UnitsKilled); victim++) {
+		units += owner->UnitsKilled[victim];
+		buildings += owner->BuildingsKilled[victim];
+	}
+	DebugString("AUTOTEST   kills %s units %d buildings %d, lost units %d buildings %d\n", step.Argument.c_str(), units, buildings, owner->UnitsLost, owner->BuildingsLost);
+}
+
+
 // allies <House>: writes each house the named house counts as an ally (Is_Ally), one line per house.
 static void Allies_Step(StepType const & step)
 {
@@ -12181,6 +12199,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"lineoffire", Lineoffire_Step},
 		{"embark", Embark_Step},
 		{"counts", Counts_Step},
+		{"kills", Kills_Step},
 		{"missiontimer", Mission_Timer_Step},
 		{"allies", Allies_Step},
 		{"listhouse", Listhouse_Step},
