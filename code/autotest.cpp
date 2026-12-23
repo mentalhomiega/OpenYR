@@ -30,6 +30,7 @@
 #include "lobbycolor.h"
 #include "monotonic.h"
 #include "perfstat.h"
+#include "slowdraw.h"
 #include "sdl/sdlwindow.h"
 #include "playerdisplay.h"
 #include "sendfile.h"
@@ -11328,6 +11329,26 @@ static void Perflog_Step(StepType const & step)
 }
 
 
+// slowdraws <ms>: logs a SLOW_DRAW line for each game frame, draw and present that takes at least that long; 0 stops them.
+static void Slowdraws_Step(StepType const & step)
+{
+	Slow_Draw_Set_Limit(std::atof(step.Argument.c_str()));
+	DebugString("AUTOTEST slowdraws %s\n", step.Argument.c_str());
+}
+
+
+// drawstats <start|report> [name]: starts a window of the slow sample log, or logs the window's percentiles and events.
+static void Drawstats_Step(StepType const & step)
+{
+	if (step.Argument == "start") {
+		Slow_Draw_Window_Start();
+		DebugString("AUTOTEST drawstats start\n");
+		return;
+	}
+	Slow_Draw_Window_Report(step.Words.size() > 3 ? step.Words[3].c_str() : "window");
+}
+
+
 // perfoverlay <0|1|2|report>: sets the performance overlay's level as its key does, or logs the numbers it shows.
 static void Perfoverlay_Step(StepType const & step)
 {
@@ -12077,6 +12098,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"gpudrawcount", [](StepType const & step) {DebugString("AUTOTEST %s\n", step.Command.c_str()); GpuMap_Log_Draws();}},
 		{"gpuatlas", [](StepType const & step) {GpuDraw_Set_Atlas_Limit((std::size_t)step.Argument_Int()); DebugString("AUTOTEST %s %d\n", step.Command.c_str(), step.Argument_Int());}},
 		{"gpuarena", [](StepType const & step) {DebugString("AUTOTEST %s\n", step.Command.c_str()); GpuDraw_Log_Arena();}},
+		{"gpufallbacks", [](StepType const &) {GpuDraw_Log_Fallbacks();}},
 		{"gpucullcheck", [](StepType const & step) {DebugString("AUTOTEST %s\n", step.Command.c_str()); GpuMap_Log_Cull_Check();}},
 		{"gpubatchcheck", Gpubatchcheck_Step},
 		{"keptdrawcheck", Keptdrawcheck_Step},
@@ -12625,6 +12647,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"perflog", Perflog_Step},
 		{"perfoverlay", Perfoverlay_Step},
 		{"perfwindow", Perfwindow_Step},
+		{"slowdraws", Slowdraws_Step},
+		{"drawstats", Drawstats_Step},
 		{"gamespeed", Gamespeed_Step},
 		{"speedorder", Speedorder_Step},
 		{"missiontext", Missiontext_Step},

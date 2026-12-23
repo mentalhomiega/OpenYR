@@ -52,6 +52,7 @@
 #include "gpumap.h"
 #include "gpumapvoxel.h"
 #include "gpuvoxel.h"
+#include "slowdraw.h"
 #include "objtype.h"
 #include "voxdrsys.h"
 
@@ -450,6 +451,9 @@ void GScreenClass::Flag_To_Redraw(GScreenRedrawFlags flags)
 	}
 
 	if (flags != GS_REDRAW_DIRTY) {
+		if (DrawFlags == GS_REDRAW_DIRTY) {
+			Slow_Draw_Note_Redraw_Asked();
+		}
 		_MapPictureKept = false;
 		if (DrawFlags != GS_REDRAW_ALL) {
 			DrawFlags = flags;

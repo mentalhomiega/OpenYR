@@ -9,5 +9,6 @@ opents_add_test(PerfStat
     ENGINE
         perfring.cpp
         perfstat.cpp
+        slowdraw.cpp
     DEFINITIONS WIN32 _WINDOWS NOMINMAX
 )

@@ -13,6 +13,7 @@
 
 #include "always.h"
 #include "perfstat.h"
+#include "slowdraw.h"
 
 #include "playerdisplay.h"
 #include "gpudraw.h"
@@ -1299,6 +1300,9 @@ void Tactical::Render(Surface & surface, bool fullredraw, int drawpass)
 
 		if (drawpass == DRAW_PASS_BACKGROUND || drawpass == DRAW_PASS_FULL) {
 			PerfScope terrain_scope(PERF_DRAW_TERRAIN);
+			if (fullredraw) {
+				Slow_Draw_Note(SLOW_DRAW_LAYER_REDRAW);
+			}
 
 			/*
 			 * Build the two redraw strips that the pan exposed. 'xpanrect' is the full-height strip

@@ -20,6 +20,7 @@
 #include "keptcopy.h"
 #include "monotonic.h"
 #include "perfstat.h"
+#include "slowdraw.h"
 #include "renderthread.h"
 #include "writewatch.h"
 
@@ -539,6 +540,7 @@ static void Update_Texture(bgfx::TextureHandle texture, int x, int y, int width,
 {
 	Perf_Count(PERF_COUNT_UPLOAD_BYTES, memory->size);
 	Perf_Count(PERF_COUNT_UPLOADS);
+	Slow_Draw_Note_Upload(memory->size);
 	bgfx::updateTexture2D(texture, 0, 0, (uint16_t)x, (uint16_t)y, (uint16_t)width, (uint16_t)height, memory);
 }
 

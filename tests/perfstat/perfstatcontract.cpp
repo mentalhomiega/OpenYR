@@ -12,15 +12,18 @@
 
 #include "perfring.h"
 #include "perfstat.h"
+#include "slowdraw.h"
 
 #include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <set>
+#include <string>
 #include <thread>
 #include <vector>
 
 extern int Perf_Test_Second_Lines;
+extern std::vector<std::string> Perf_Test_Slow_Lines;
 
 namespace {
 
@@ -207,8 +210,60 @@ void Test_Recording(void)
 }
 
 
+bool Has_Line(char const * text)
+{
+	for (std::string const & line : Perf_Test_Slow_Lines) {
+		if (line.find(text) != std::string::npos) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+void Test_Slow_Samples(void)
+{
+	Slow_Draw_Note(SLOW_DRAW_FALLBACK, "arena size");
+	Slow_Draw_Sample(SLOW_SAMPLE_DRAW, 80.0, "total 80.00");
+	Check(!Slow_Draw_On && Perf_Test_Slow_Lines.empty(), "the slow sample log writes nothing until it is turned on");
+
+	Slow_Draw_Set_Limit(10.0);
+	Slow_Draw_Note(SLOW_DRAW_FALLBACK, "arena size");
+	Slow_Draw_Note(SLOW_DRAW_FALLBACK, "arena size");
+	Slow_Draw_Note(SLOW_DRAW_LAYER_REDRAW);
+	Slow_Draw_Sample(SLOW_SAMPLE_DRAW, 9.99, "");
+	Check(Perf_Test_Slow_Lines.empty(), "a draw under the limit is not logged");
+	Slow_Draw_Note(SLOW_DRAW_FALLBACK, "arena size");
+	Slow_Draw_Note(SLOW_DRAW_FALLBACK, "arena size");
+	Slow_Draw_Note(SLOW_DRAW_LAYER_REDRAW);
+	Slow_Draw_Sample(SLOW_SAMPLE_DRAW, 10.0, "total 10.00");
+	Check(Has_Line("SLOW_DRAW draw frame 0 10.00 ms events: fallback (arena size) x2, layer redraw; phases: total 10.00"),
+		"a draw at the limit is logged with the events noted since the draw before");
+	Perf_Test_Slow_Lines.clear();
+	Slow_Draw_Sample(SLOW_SAMPLE_DRAW, 12.0, "");
+	Check(Has_Line("events: none"), "the events of one draw are not carried into the next");
+	Slow_Draw_Set_Limit(0.0);
+
+	Perf_Test_Slow_Lines.clear();
+	Slow_Draw_Window_Start();
+	for (int value = 1000; value >= 1; value--) {
+		Slow_Draw_Sample(SLOW_SAMPLE_DRAW, (double)value, nullptr);
+	}
+	Slow_Draw_Interval(SLOW_SAMPLE_FRAME, 22.0);
+	Slow_Draw_Note(SLOW_DRAW_LARGE_UPLOAD);
+	Slow_Draw_Note_Upload(SLOW_DRAW_LARGE_UPLOAD_BYTES - 1);
+	Slow_Draw_Window_Report("unit");
+	Check(Has_Line("drawstats unit draw ms count 1000 avg 500.50 p50 500.00 p99 990.00 p99.9 999.00 worst 1000.00"),
+		"a window reports nearest-rank percentiles of its draws");
+	Check(Has_Line("drawstats unit frame interval count 1 avg 22.00 p50 22.00 p99 22.00 p99.9 22.00 worst 22.00"), "a window of one interval reports it as every percentile");
+	Check(Has_Line("drawstats unit events fallback 0, layer redraw 0, large upload 1,"), "a window counts its events, and an upload under the size is none");
+	Check(!Slow_Draw_On, "a reported window turns the log off again");
+}
+
+
 int main(void)
 {
+	Test_Slow_Samples();
 	Test_Ring();
 	Test_Summaries();
 	Test_Window();

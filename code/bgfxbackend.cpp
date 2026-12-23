@@ -11,6 +11,7 @@
 // which keeps the library's headers and build settings away from the rest of the engine.
 
 #include "perfstat.h"
+#include "slowdraw.h"
 #include "bgfxbackend.h"
 
 #include "dbgprint.h"
@@ -655,6 +656,7 @@ static void Count_Upload(std::uint64_t bytes)
 {
 	Perf_Count(PERF_COUNT_UPLOAD_BYTES, bytes);
 	Perf_Count(PERF_COUNT_UPLOADS);
+	Slow_Draw_Note_Upload(bytes);
 }
 
 
@@ -2271,6 +2273,7 @@ void Backend_Log_Resource_Counts(char const * when)
 void Count_Texture_Made(long long bytes)
 {
 	_TexturesMade++;
+	Slow_Draw_Note(SLOW_DRAW_TEXTURE_MADE);
 	_TextureBytesMade += bytes;
 }
 
