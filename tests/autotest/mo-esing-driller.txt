@@ -1,0 +1,157 @@
+; Mental Omega Epsilon 11 Singularity [ESING], start to win: the bridges are repaired and the Malver, the Virus and the Trooper board the Driller.
+; Objective 5 (01000639) wants none of the player's units left on the map; soldiers inside the Driller do not count.
+; Forced: the player's units are invulnerable; Terror Drones are destroyed on the way to the barracks (one inside a soldier keeps him out of a
+; transport); the Trooper's house is allied and he is shielded on his walk; the targets of objectives 2 to 4 are destroyed; and the enemy
+; vehicles and soldiers are destroyed before the walk to the Driller, which drives off when it is hit.
+; By orders: Malver (UNDER) and the Virus walk to the barracks, all three walk to the Driller at 167,41 and enter it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent133 -Script src-agent133/tests/autotest/mo-esing-driller.txt -Mods MentalOmega -Map ESING.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "enter [A-Z]+ ->|trigger fired frame [0-9]+: 0100(0116|0120|0535|0537|0539|0422|0641|0639|0654)|  counts|AUTOTEST wait|Game end|Exception"
+; Expected: 01000120, 01000535, 01000537, 01000539, 01000422 "Bridge Repaired" near frame 7790, 01000639 "All in" near 11210, counts with 0 active
+; infantry, and "Game end: PsiCorps House win" near 11360.
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+60 kill DRON
+120 kill DRON
+180 kill DRON
+240 kill DRON
+300 kill DRON
+360 kill DRON
+420 kill DRON
+480 kill DRON
+540 kill DRON
+600 kill DRON
+660 kill DRON
+720 kill DRON
+780 kill DRON
+840 kill DRON
+900 kill DRON
+960 kill DRON
+1020 kill DRON
+1080 kill DRON
+1140 kill DRON
+1200 kill DRON
+1260 kill DRON
+1320 kill DRON
+1380 kill DRON
+1440 kill DRON
+1500 kill DRON
+1560 kill DRON
+1620 kill DRON
+1680 kill DRON
+1740 kill DRON
+1800 kill DRON
+1860 kill DRON
+1920 kill DRON
+1980 kill DRON
+2010 move UNDER 111 85
+2010 move VIRUS 111 85
+2040 kill DRON
+2100 kill DRON
+2160 kill DRON
+2220 kill DRON
+2280 kill DRON
+2340 kill DRON
+2400 kill DRON
+2460 kill DRON
+2520 kill DRON
+2580 kill DRON
+2610 move UNDER 111 85
+2610 move VIRUS 111 85
+2640 kill DRON
+2700 kill DRON
+2760 kill DRON
+2820 kill DRON
+2880 kill DRON
+2940 kill DRON
+3000 kill DRON
+3060 kill DRON
+3120 kill DRON
+3180 kill DRON
+3205 trigaction 37@PsiCorps_House 11 0
+3206 trigaction 37@Guild3_House 6 0
+3210 waittrigger 01000116 3000
+3211 forceshield YURI 9000
+6600 waitlocal 19 1 4000
+6602 waittrigger 01000120 600
+6710 killtag 01000314
+6720 killtag 01000341
+6730 killtag 01000442
+6740 killtag 01000513
+6800 kill NAIRON
+6810 waittrigger 01000533 600
+6820 waittrigger 01000892 3000
+6830 waittrigger 01000422 1500
+6840 waittrigger 01000641 1500
+7800 killhouse Chinese_House 2
+7800 killhouse USSR_House 2
+7800 killhouse Pacific_House 2
+7800 killhouse UnitedStates_House 2
+7810 move UNDER 167 42
+7810 move VIRUS 167 42
+7810 move YURI 167 42
+7960 move UNDER 167 42
+7960 move VIRUS 167 42
+7960 move YURI 167 42
+8110 move UNDER 167 42
+8110 move VIRUS 167 42
+8110 move YURI 167 42
+8260 move UNDER 167 42
+8260 move VIRUS 167 42
+8260 move YURI 167 42
+8410 move UNDER 167 42
+8410 move VIRUS 167 42
+8410 move YURI 167 42
+8500 killhouse Chinese_House 2
+8500 killhouse USSR_House 2
+8500 killhouse Pacific_House 2
+8500 killhouse UnitedStates_House 2
+8560 move UNDER 167 42
+8560 move VIRUS 167 42
+8560 move YURI 167 42
+8710 move UNDER 167 42
+8710 move VIRUS 167 42
+8710 move YURI 167 42
+8860 move UNDER 167 42
+8860 move VIRUS 167 42
+8860 move YURI 167 42
+8900 killhouse Chinese_House 2
+8900 killhouse USSR_House 2
+8900 killhouse Pacific_House 2
+8900 killhouse UnitedStates_House 2
+9010 move UNDER 167 42
+9010 move VIRUS 167 42
+9010 move YURI 167 42
+9160 move UNDER 167 42
+9160 move VIRUS 167 42
+9160 move YURI 167 42
+9300 killhouse Chinese_House 2
+9300 killhouse USSR_House 2
+9300 killhouse Pacific_House 2
+9300 killhouse UnitedStates_House 2
+9310 move UNDER 167 42
+9310 move VIRUS 167 42
+9310 move YURI 167 42
+9480 where DRIL
+9480 killhouse Chinese_House 2
+9480 killhouse USSR_House 2
+9480 killhouse Pacific_House 2
+9480 killhouse UnitedStates_House 2
+9490 enter VIRUS 167 41
+9610 killhouse Chinese_House 2
+9610 killhouse USSR_House 2
+9610 killhouse Pacific_House 2
+9610 killhouse UnitedStates_House 2
+9620 enter UNDER 167 41
+9740 killhouse Chinese_House 2
+9740 killhouse USSR_House 2
+9740 killhouse Pacific_House 2
+9740 killhouse UnitedStates_House 2
+9750 enter YURI 167 41
+9870 killhouse Chinese_House 2
+9870 killhouse USSR_House 2
+9870 killhouse Pacific_House 2
+9870 killhouse UnitedStates_House 2
+9900 counts PsiCorps_House
+9910 waittrigger 01000639 600
+9920 waittrigger 01000654 900
+9990 quit
