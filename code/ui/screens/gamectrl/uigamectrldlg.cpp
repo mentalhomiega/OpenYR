@@ -136,6 +136,11 @@ class UIGameControlsEngineServiceClass : public UIGameControlsServiceClass
 			Options.ClassicGameSpeeds = on;
 		}
 
+		virtual void Set_Objective_Saves(bool on) override
+		{
+			Options.AutoSaveObjectives = on;
+		}
+
 		virtual void Set_Autosave_Interval(int minutes) override
 		{
 			Options.AutoSaveMinutes = minutes;
@@ -210,6 +215,7 @@ void UI_Game_Controls_State(UIGameControlsState & state)
 	state.ShowSidebarCounters = Options.ShowSidebarCounters;
 	state.DebugMode = Options.DebugMode;
 	state.RecordReplays = Replay_Is_Recording_Enabled();
+	state.ObjectiveSaves = Options.AutoSaveObjectives;
 
 	// Real play time, in minutes; 10 is the default.
 	int const current = (Options.AutoSaveMinutes > 0) ? Options.AutoSaveMinutes : 0;

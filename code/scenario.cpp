@@ -558,6 +558,7 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 	if (!Cinematic_Active()) {
 		SaveManager.Autosave.Schedule(Frame);
 	}
+	SaveManager.Begin_Objective_Saves(true);
 
 	if (Session.Type == GAME_NORMAL && !Cinematic_Active()) {
 		/*

@@ -1,0 +1,29 @@
+; The names of objective saves in the list of saved games, and the Objective saves switch under Autosave on the Game page. Run
+; objective-saves-sov01.txt and objective-saves-aconv.txt first, so that the list holds their saves.
+; Expects no audit or overflow finding. The shots are load-list and game-page.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent126 -Script src-agent126/tests/autotest/objective-saves-shots.txt -Menus -MenuStyle Modern -Width 640 -Height 480 -Seconds 120 -Filter "UISCRIPT|Exception"
+; The same at -Width 1920 -Height 1080.
+ui waitfor backdrop
+ui wait 3000
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Load Saved Game 60
+ui press Load Saved Game
+ui waitfor files
+ui wait 1200
+ui shot load-list
+ui audit
+ui overflow
+ui click cancel
+ui wait 1200
+ui press Back
+ui wait 1200
+ui waitbutton Options 60
+ui press Options
+ui wait 1500
+ui click tab-game
+ui wait 800
+ui shot game-page
+ui audit
+ui overflow
+ui quit

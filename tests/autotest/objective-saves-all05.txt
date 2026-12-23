@@ -1,0 +1,9 @@
+; Allied 5 of Yuri's Revenge never announces a completed objective. It gives the next one instead, and that saves the mission under the
+; name of the objective before it.
+; Expects "Objective complete on frame N: 0 [Destroy Yuri's Cloning facility in the South.]", "SAVING GAME [OBJECTIVE<n>.SAV - Allied 5 -
+; Destroy Yuri's Cloning facility in the South]", then a won game without a save for the last objective.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent126 -Script src-agent126/tests/autotest/objective-saves-all05.txt -Campaign -Map ALL05UMD.MAP -Width 800 -Height 600 -Seconds 200 -Uncapped -Filter "Objective complete|SAVING GAME|The mission has|game over|Exception"
+ui briefing
+2600 killhouse BadGuy1_House 0
+3200 killhouse BadGuy2_House 0
+4500 quit

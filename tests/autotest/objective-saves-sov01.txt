@@ -1,0 +1,20 @@
+; Soviet 1 of Yuri's Revenge saves itself when an objective is complete, names the save after it, and goes on from that save.
+; Objectives 2 and 3 are completed in a scene that locks the input, so one save, named after objective 3, waits for the end of the scene.
+; Expects, in order: "Objective complete on frame 216: 2 [Destroy Pill Boxes ...]", the same for objective 3 on frame 371, one
+; "SAVING GAME [OBJECTIVE<n>.SAV - Soviet 1 - Capture 4 Power Plants to Power Time Machine]" at about frame 1006, "missionsave: loaded",
+; "Objective complete ... 4 [...], and the mission is won" with no save after it, and "game over ... won". No exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent126 -Script src-agent126/tests/autotest/objective-saves-sov01.txt -Campaign -Map SOV01UMD.MAP -Width 800 -Height 600 -Seconds 400 -Uncapped -Filter "Objective complete|SAVING GAME|held the game|missionsave|The mission has|input|game over|Exception"
+; With -Settings "[Options]<newline>AutoSaveObjectives=no" the "Objective complete" lines stay and no OBJECTIVE file is written.
+ui briefing
+200 killtag 094A4D3C
+210 own NAPOWR 100 100
+211 own NAPOWR 104 100
+212 own NAPOWR 108 100
+213 own NAPOWR 100 104
+214 own NAPOWR 104 104
+215 own NAPOWR 108 104
+216 own NAPOWR 100 108
+217 own NAPOWR 104 108
+2400 missionsave load
+2500 killtag 0C47FB1C
+3500 quit

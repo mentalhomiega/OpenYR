@@ -9,8 +9,8 @@
 
 #pragma once
 
-#include <array>
 #include <string>
+#include <vector>
 
 /*
  * Bookkeeping for the rotating automatic saves. Frames are handed in, so it holds no engine
@@ -74,7 +74,7 @@ class AutosaveClass
 
 		// The slot to write first, given when each slot's file was written, with 0 for a slot that has none: the first free one,
 		// or the one written longest ago.
-		static int Oldest_Slot(std::array<unsigned long long, SLOT_COUNT> const & written);
+		static int Oldest_Slot(std::vector<unsigned long long> const & written);
 
 	private:
 
@@ -92,6 +92,13 @@ class AutosaveClass
 
 // The file a quick save of one kind of game is written under and read back from. The game is as in AutosaveClass::File_Name.
 std::string Quick_Save_File_Name(AutosaveClass::KindType kind, std::string const & game = std::string());
+
+// The saves a mission makes when an objective is completed. Slots are counted from zero.
+constexpr int OBJECTIVE_SAVE_SLOTS = 10;
+std::string Objective_Save_File_Name(int slot, std::string const & game = std::string());
+
+// Is this the file name of such a save, of any game?
+bool Is_Objective_Save_File(char const * file_name);
 
 // Multiplayer saves are numbered from zero in the pattern the client lists, a thousand at most.
 constexpr int MULTIPLAYER_SAVE_SLOTS = 1000;

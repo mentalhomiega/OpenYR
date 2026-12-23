@@ -52,6 +52,7 @@
 #include "crc.h"
 #include "globals.h"
 #include "house.h"
+#include "missionobjectives.h"
 #include "houstype.h"
 #include "savestream.h"
 #include "scenario.h"
@@ -388,6 +389,7 @@ bool TriggerClass::Spring(ObjectClass * object, Cell cell)
 		taction = taction->Next;
 	}
 	nesting--;
+	MissionObjectives.Note_Trigger(Class);
 
 	return(done);
 }

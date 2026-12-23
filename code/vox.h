@@ -25,6 +25,8 @@ void Speak_Eva_Index(int index, bool now=false);
 void Speak_Eva_Index_As(int index, int type, int level);
 // The position of the named line in the announcer file's list, or -1 when the file does not list it.
 int Eva_Line(char const * name);
+// Does the line at the position tell the player that an objective is complete?
+bool Is_Objective_Eva_Line(int line);
 void Load_Eva(void);
 void Set_Eva_Side(int side);
 // Switches the announcer to the voice at the position in the declared voices (Allied, Russian, Yuri, then [EVATypes]),

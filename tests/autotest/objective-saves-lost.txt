@@ -1,0 +1,18 @@
+; A lost mission's Load Last Save finds the objective save of the mission: Soviet 1 (SOV01UMD) completes objectives 2 and 3 in its
+; opening scene, is saved once when the player gets control, and is then lost.
+; Expects "SAVING GAME [OBJECTIVE<n>.SAV - Soviet 1 - Capture 4 Power Plants to Power Time Machine]", then "Lost mission: load
+; OBJECTIVE<n>.SAV" with the same number, and no exception while the loaded mission goes on.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent126 -Script src-agent126/tests/autotest/objective-saves-lost.txt -Campaign -Map SOV01UMD.MAP -Width 800 -Height 600 -Seconds 150 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "Lost mission|SAVING GAME|UISCRIPT|Exception"
+0 continuelose
+200 killtag 094A4D3C
+210 own NAPOWR 100 100
+211 own NAPOWR 104 100
+212 own NAPOWR 108 100
+213 own NAPOWR 100 104
+1300 command DebugLoseMission
+ui briefing
+ui waitfor restart 120
+ui wait 1500
+ui click load
+ui wait 5000
+ui quit

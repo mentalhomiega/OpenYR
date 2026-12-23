@@ -194,6 +194,11 @@ int main(void)
 	/*
 	 * The first timed save after the program starts takes a free slot, or the one written longest ago.
 	 */
+	Check(Objective_Save_File_Name(0) == "OBJECTIVE1.SAV" && Objective_Save_File_Name(9, "MentalOmega") == "OBJECTIVE10_MentalOmega.SAV",
+		"an objective save has files of its own, and each total conversion too");
+	Check(Is_Objective_Save_File("OBJECTIVE1.SAV") && Is_Objective_Save_File("objective10_MentalOmega.SAV"), "an objective save is known by its file name");
+	Check(!Is_Objective_Save_File("OBJECTIVE.SAV") && !Is_Objective_Save_File("OBJECTIVES1.SAV") && !Is_Objective_Save_File("AUTOSAVE1.SAV")
+			&& !Is_Objective_Save_File(""), "a save the player named is not one");
 	Check(AutosaveClass::Oldest_Slot({0, 0, 0, 0, 0}) == 0, "with no autosaves the ring starts at slot one");
 	Check(AutosaveClass::Oldest_Slot({30, 40, 0, 0, 0}) == 2, "a free slot is taken before any file is replaced");
 	Check(AutosaveClass::Oldest_Slot({60, 70, 30, 40, 50}) == 2, "a full ring goes on at the oldest file");
