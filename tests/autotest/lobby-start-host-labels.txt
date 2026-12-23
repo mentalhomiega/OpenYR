@@ -3,8 +3,8 @@
 ui waitfor backdrop
 ui waitbutton Single Player 60
 ui press Single Player
-ui waitbutton New Campaign 60
-ui press New Campaign
+ui waitbutton Campaign 60
+ui press Campaign
 ui waitfor play 60
 ui text #play
 ui press Cancel
