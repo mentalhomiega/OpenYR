@@ -1,0 +1,7 @@
+; A full-screen movie in the middle of a mission pauses the music and the sound effects, and they go on after it.
+; Expected: "Theme::Pause" before the movie's "BINK" lines and "Theme::Resume" after them. Before the fix the music played on under the movie.
+; Run: scripts/run_autotest.ps1 -Script tests/autotest/movie-mission-sound.txt -Campaign -Map ALL01UMD.MAP -Width 800 -Height 600 -Seconds 120 -Filter "AUTOTEST|Theme::|BINK|Exception"
+ui briefing
+60 music 1
+120 movie A01_F04E.BIK
+160 quit
