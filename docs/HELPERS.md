@@ -383,6 +383,8 @@ a default and returns it when the section or entry is missing.
 
 | Helper | Header | Use |
 |---|---|---|
+| `ScoreTintScope` | `scorestage.h` | Gives the menus the colour of the side just played while it exists, for a screen after a match or mission. |
+| `UI_Mission_Level_Medal(level)` | `ui/screens/missionbrowser/uimissionbrowser.h` | The star of a win on a difficulty. The `.medal` classes of `ui/lobbyextras.rcss` draw it. |
 | `Clamp_Low_Wins(value, low, high)` | `ui/uiclamp.h` | Like `std::clamp`, but safe when rules leave the range empty (low above high): then a value below low gives low and any other value gives high. |
 | `Index_In_Range(index, size)` | `ui/uiclamp.h` | Whether an `int` index, which may be negative, names one of `size` elements. |
 | `Fill_Count_Choices(list, values, limit)` | `ui/uiscreen.h` | Adds a choice labelled with its number for each value; returns the index of the last value not above the limit, or -1. Used by the sidebar row counts. |

@@ -851,7 +851,8 @@ because no opponent exists. The scripts below pass `-AIPlayers 0` unless they sa
 - `tests/autotest/skirmish-solo-score.txt` wins the game with the Win Mission cheat, which needs
   `DebugMode=yes` under `[Options]`, and `tests/autotest/skirmish-solo-lose-score.txt` loses it. Both carry
   the game over on to the score screen with `continuewin` or `continuelose`, and the log has
-  `AUTOTEST score screen shown`.
+  `AUTOTEST score screen shown`. The score then closes by itself. With a `keepscore` line its window stays open, so
+  that `ui` steps can read it and press its buttons (`mission-score-window.txt`).
 
 `tests/autotest/skirmish-1v1-win.txt` checks the rule for a game with a computer player: run with `-AIPlayers 1`,
 destroying the computer house (Africans with the default `-AICountries`) ends the game with

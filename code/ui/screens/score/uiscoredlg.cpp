@@ -17,16 +17,12 @@
 #include "scorestage.h"
 #include "ui/screens/score/uiscore.h"
 #include "ui/uishell.h"
-#include "ui/uitheme.h"
 #include "ui/uiview.h"
 
 
 bool UI_Score_Dialog(UIScoreState const & state)
 {
-	UIMenuTintType const tint_before = UI_Theme_Forced_Tint();
-	char const side = ScoreStageClass::Side_Letter();
-	UI_Theme_Force_Tint(side == 'A' ? UI_TINT_ALLIED : (side == 'Y' ? UI_TINT_YURI : UI_TINT_SOVIET));
-
+	ScoreTintScope const tint;
 	UIScorePresenterClass presenter(state, UIShell.Clock(), Report_Problem);
 	std::unique_ptr<UIViewClass> view = UI_Score_View(presenter);
 
@@ -39,9 +35,8 @@ bool UI_Score_Dialog(UIScoreState const & state)
 			noted = true;
 			AutoTest_Score_Shown();
 		}
-		return(noted && AutoTest_Post_Win());
+		return(noted && AutoTest_Closes_Score());
 	});
 
-	UI_Theme_Force_Tint(tint_before);
 	return(result != UI_RESULT_FAILED_TO_OPEN);
 }

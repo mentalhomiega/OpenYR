@@ -17,18 +17,21 @@
 #include "scorestage.h"
 
 class ShapeSet;
+enum class UIMissionScoreChoice;
 
 
 /*
  * The mission score screen shown after a campaign mission is won. It follows gamemd's standalone
  * score dialog (dialog 259): the rank and commendation come from the mission's [Ranking] section, and
  * it shows the par time, the elapsed time and the enemies destroyed. Only its Continue button closes it.
+ * The modern menu style shows the same figures in a menu window, which also offers the mission again and the
+ * main menu.
  */
 class ScoreClass {
 	public:
 		ScoreClass(void) {};
 
-		void Presentation(void);
+		UIMissionScoreChoice Presentation(void);
 
 	private:
 		void Draw_Emblem(ShapeSet const * animation, int frame, Rect const & box, bool modern);

@@ -74,6 +74,9 @@ void AutoTest_Require_RA2_Numbering(bool numbered);
 // no script step runs while it shows.
 bool AutoTest_Post_Win(void);
 
+// True when a score window closes by itself in such a run. A keepscore line leaves it open for the script's menu steps.
+bool AutoTest_Closes_Score(void);
+
 class UIWaitBoxClass;
 
 void AutoTest_Loading_Screen_Shown(void);

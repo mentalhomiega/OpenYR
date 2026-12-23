@@ -86,6 +86,8 @@ Once the win takes effect, these steps run in order:
 
 When the game ends, the player returns to the main menu. A game that a client launched exits instead.
 
+In the modern menu style the score screen is a window with three buttons. Continue goes on with step 3. Replay Mission starts the won mission again from its beginning on the same difficulty, without its briefing and with the carry-over state it started with the first time. Main Menu ends the game, so the next mission is not started. The mission counts as won with all three. The window also names the difficulty, with the star the mission list gives a win on it when the list shows progress. The classic menu style has Continue only.
+
 The carry-over state comes from the won mission at step 7, but the terms of the handover come from the incoming mission, which has been loaded by step 10. Those terms are the share of money carried, the ceiling on it, and whether the timer is inherited. A mission reachable by two different routes therefore receives the same share from either.
 
 :::caution[An allow-win tag holds the victory for good]
