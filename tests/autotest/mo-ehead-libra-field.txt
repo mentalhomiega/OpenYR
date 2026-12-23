@@ -2,7 +2,7 @@
 ; The mission text says that only the field can. The field is an animation whose warhead has Rocker=yes; the map gives the Centurion (CNTR) Weight=1,
 ; so the field tips it over, and a vehicle tipped past 180 degrees dies whatever protects it (TechnoClass 0x70BC23).
 ; Forced: the steps of mo-ehead-win.txt up to objective 5; the player's units are invulnerable; the Centurion's Iron Curtain is renewed for the whole test.
-; By orders: Libra walks from her landing place to the Centurion and deploys once beside it.
+; By orders: Libra walks from her landing place to the Centurion, stops and deploys once beside it.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent133 -Script src-agent133/tests/autotest/mo-ehead-libra-field.txt -Mods MentalOmega -Map EHEAD.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST   (rock|ironcurtain)|AUTOTEST wait|AUTOTEST game over|Game end|Exception"
 ; Expected: the sideways tilt grows by about 0.04 rad a frame until it passes 3.14, the strength stays 10000, and trigger 01001172 "[Ob3/2]CNTR Destroyed" springs.
 3 command DebugInvulnerable
@@ -34,7 +34,8 @@
 3000 waitcell LIBRA 59 165 3 3000
 3010 ironcurtain CNTR 5000
 3020 select LIBRA
-3021 command DeployObject
+3021 command StopObject
+3024 command DeployObject
 3040 rock CNTR
 3060 rock CNTR
 3080 rock CNTR

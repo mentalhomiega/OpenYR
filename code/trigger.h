@@ -106,6 +106,7 @@ class TriggerClass : public AbstractClass
 		void Reset_Global_Linked_Timed_Events(int global);
 		void Reset_Local_Linked_Timed_Events(int local);
 		void Reset_All_Timed_Events(void);
+		void Forget_Super_Weapon_Events(void);
 
 		void Mark_To_Delete(void);
 		bool Is_Marked_To_Delete(void) const;
