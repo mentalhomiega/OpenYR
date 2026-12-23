@@ -1,0 +1,37 @@
+; Mental Omega Foehn Special Op: Time Capsule [FCAPSULE]: Yunru walks through the opened gate, hacks the four panels and enters the laboratory.
+; Every step is an order a player gives: moves, and one attack order for each panel. She belongs to another house once the last guards are gone, and answers orders as before.
+; Forced: a second Yunru is placed before the gate, whose two locals are set, and she and the laboratory are under a force shield; the last guards are killed as an army would.
+; Expected: 01000462, 01001516, 01001520, 01001524, 01001528, 01000503 [OB3]No Enemies, 01000505 [ENTER]YUNRU ENTER LAB near frame 4425 and 01000528 [TIMER]1 START near 4700.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-fcapsule-lab-play.txt -Mods MentalOmega -Map FCAPSULE.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "sprung 010(00462|0150[35]|01516|01520|01524|01528|00503|00505|00528)|AUTOTEST game over|Exception|AUTOTEST quit"
+1 detaillog 0
+900 waittrigger 01000111 6000
+1000 own YUNRU 123 165
+1002 forceshield YUNRU 60000
+1004 setlocal 19 1
+1006 setlocal 20 1
+1010 waittrigger 01000419 600
+1012 forceshield YAULAB 60000
+1302 planmove YUNRU 123 169
+1402 planmove YUNRU 123 170
+1410 waittrigger 01000462 1500
+1420 waittrigger 01000503 100
+1430 killhouse LastGuard_House 0
+1500 strike YUNRU 112 158
+1502 waittrigger 01001516 1500
+1504 strike YUNRU 112 149
+1506 waittrigger 01001520 1500
+1508 killhouse LastGuard_House 0
+1510 strike YUNRU 134 149
+1512 waittrigger 01001524 1500
+1514 strike YUNRU 134 158
+1516 waittrigger 01001528 1500
+1520 killhouse LastGuard_House 0
+1540 killhouse LastGuard_House 0
+1560 killhouse LastGuard_House 0
+1580 killhouse LastGuard_House 0
+1600 waittrigger 01000503 1500
+1702 move YUNRU 123 155
+1704 waittrigger 01000505 2000
+1706 forceshield YAULAB 60000
+1710 waittrigger 01000528 1000
+1720 quit
