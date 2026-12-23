@@ -1,6 +1,6 @@
 ; The Production and Support powers pages with fifteen computer players. Run it at 1280x720, where the table scrolls, and at 3840x2160.
 ; Expected: both pages fit beside the minimap, show part of the players and scroll; the wheel over the table scrolls it (watchscroll reads
-; a later top row) and the wheel over the map does not.
+; a later top row). At 1280x720 the wheel at 640,500 is over the map and does not scroll the table.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/spectator-view-pictures-16.txt -Mods src-agent129/tests/autotest/rmg-maps -Map RMGBIG16.MAP -AIPlayers 15 -AICountries "0,1,2,3,4,5,6,7,8,9,0,1,2,3,4" -Width 1280 -Height 720 -Uncapped -Seconds 400 -Settings "[Settings]<newline>IsSpectator=yes" -Filter "AUTOTEST|Exception"
 3000 watchpage Production
 3001 watchstats
@@ -22,5 +22,6 @@
 3026 grantai PsychicDominatorSpecial
 3027 chargeai NukeSpecial 40
 3028 watchscroll -20
+3029 watchstats
 3030 windowshot watch16-powers
 3040 quit

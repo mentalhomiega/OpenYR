@@ -1,0 +1,12 @@
+; The Production and Support powers pages in Mental Omega, in a skirmish of seven computer players, with the powers their own
+; structures give them.
+; Expected: watchstats reads Mental Omega's cameos for the queues that build and for each player's powers; both pages fit beside the
+; minimap and scroll where the players do not fit.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/spectator-view-pictures-mo.txt -Mods MentalOmega -Map XMP22S8.MAP -AIPlayers 7 -AICountries "0,6,9,2,4,7,1" -Width 1280 -Height 720 -Uncapped -Seconds 400 -Settings "[Settings]<newline>IsSpectator=yes" -Filter "AUTOTEST|Exception"
+5400 watchpage Production
+5401 watchstats
+5410 windowshot watch-mo-production
+15000 watchpage Powers
+15001 watchstats
+15010 windowshot watch-mo-powers
+15020 quit
