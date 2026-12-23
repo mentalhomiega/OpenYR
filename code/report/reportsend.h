@@ -16,6 +16,9 @@
 // starts sending whatever is waiting. Called once, before the first menu.
 void Report_Startup(void);
 
+// Whether the settings let a report be sent at all, asked about or not.
+bool Report_Is_Offered(void);
+
 // Notes the out-of-sync report this seat just wrote, to ask about once the
 // match is over.
 void Report_Note_Desync(char const * sync_path);

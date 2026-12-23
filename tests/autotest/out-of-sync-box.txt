@@ -1,0 +1,25 @@
+; The out-of-sync box of the host and of another player, opened with sample data from the main menu. Expects no overflow,
+; and in the shots the line that the fault is the game's and that a report can be sent, clear of the chat box.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent126 -Script src-agent126/tests/autotest/out-of-sync-box.txt -Menus -Width 1920 -Height 1080 -Seconds 90 -Filter "AUTOTEST (text|inside|audit)|overflow|UISCRIPT|Exception"
+ui waitfor backdrop 60
+ui wait 1500
+ui preview desync
+ui waitfor quit 30
+ui wait 1500
+ui shot out-of-sync-host
+ui text #prose
+ui inside quit reveal
+ui audit
+ui overflow
+ui click quit
+ui wait 1000
+ui preview desync-wait
+ui waitfor quit 30
+ui wait 1500
+ui shot out-of-sync-wait
+ui text #prose-wait
+ui audit
+ui overflow
+ui click quit
+ui wait 800
+ui quit

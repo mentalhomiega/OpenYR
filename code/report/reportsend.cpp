@@ -563,6 +563,12 @@ void Report_Tell_Result(void)
 }
 
 
+bool Report_Is_Offered(void)
+{
+	return(Read_Settings().Decision != ReportDecision::Skip);
+}
+
+
 void Report_Note_Desync(char const * sync_path)
 {
 	if (sync_path != NULL) {

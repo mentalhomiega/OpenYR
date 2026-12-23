@@ -2429,8 +2429,8 @@ body.dlg-version #ok
 body.dlg-desync #reveal
 {
 	width: 760dp;
-	height: 564dp;
-	margin-top: -282dp;
+	height: 604dp;
+	margin-top: -302dp;
 }
 
 body.dlg-desync #content
@@ -2446,14 +2446,14 @@ body.dlg-desync #players .cell-name { width: 110dp; margin-right: var(--gap-1); 
 body.dlg-desync #players .cell-status { width: 100dp; }
 body.dlg-desync #prose, body.dlg-desync #prose-wait { left: 328dp; top: 74dp; width: 400dp; line-height: 20dp; }
 body.dlg-desync #prose p, body.dlg-desync #prose-wait p { margin-bottom: var(--gap-2); }
-body.dlg-desync #chat { left: 32dp; top: 246dp; width: 696dp; height: 140dp; }
-body.dlg-desync #say { left: 32dp; top: 394dp; width: 696dp; height: var(--row-form); padding: 0 4dp; }
-body.dlg-desync #countdown { left: 32dp; top: 442dp; width: 220dp; height: 20dp; line-height: 20dp; }
-body.dlg-desync #countdown-frame { left: 260dp; top: 440dp; width: 180dp; height: 24dp; }
+body.dlg-desync #chat { left: 32dp; top: 286dp; width: 696dp; height: 140dp; }
+body.dlg-desync #say { left: 32dp; top: 434dp; width: 696dp; height: var(--row-form); padding: 0 4dp; }
+body.dlg-desync #countdown { left: 32dp; top: 482dp; width: 220dp; height: 20dp; line-height: 20dp; }
+body.dlg-desync #countdown-frame { left: 260dp; top: 480dp; width: 180dp; height: 24dp; }
 body.dlg-desync #countdown-bar { height: 22dp; }
 body.dlg-desync #load, body.dlg-desync #continue, body.dlg-desync #quit
 {
-	top: 484dp;
+	top: 524dp;
 	width: var(--btn-pair-w);
 	height: var(--btn-big);
 }

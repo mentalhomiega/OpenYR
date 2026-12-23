@@ -14,6 +14,7 @@
 #include "desyncdlg.h"
 #include "house.h"
 #include "language/language.h"
+#include "report/reportsend.h"
 #include "savemgr.h"
 #include "session.h"
 #include "syncreport.h"
@@ -79,6 +80,7 @@ class UIDesyncEngineServiceClass : public UIDesyncServiceClass
 			state.CountdownColor = DesyncDialog.Countdown_Color();
 
 			state.Saves = DesyncDialog.Has_Saves();
+			state.Report = Report_Is_Offered();
 			state.LoadEnabled = state.Host && !state.Counting && DesyncDialog.Load_Is_Allowed();
 			state.ContinueEnabled = state.Host && !state.Counting;
 			state.QuitEnabled = DesyncDialog.Quit_Is_Allowed();
