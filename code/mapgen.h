@@ -572,6 +572,7 @@ class MapGeneratorClass
 		void Generate_Urban_Units(const DynamicVectorClass<Cell> & cells);
 		void Generate_Urban_Pavement(DynamicVectorClass<Cell> & cells);
 		void Generate_Rural_Areas(void);
+		void Generate_Tech_Buildings(void);
 		void Generate_Rural_Buildings(const Cell & cell);
 		void Generate_Rural_Units(const Cell & cell);
 		bool Generate_Rural_Roads(const Cell & cell);

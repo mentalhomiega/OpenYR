@@ -153,6 +153,7 @@ The passes run in the order below. Each reads only the settings listed beside it
 | Veinholes | `VeinholeMonsters`, `Biome` |
 | Tiberium | `Tiberium`, `NumPlayers`, `UseBlueTiberium`, `TiberiumWildlife`, `RMGMinimumTiberium`, `RMGMaximumTiberium` |
 | Settlements | `UrbanPresence`, `Biome` |
+| Tech buildings | none |
 | Hills | `Ruggedness` |
 | Ground cover | `Vegetation`, `Biome`, `Width`, `Height`, `MaxTrees` |
 
@@ -173,6 +174,12 @@ Many passes and branches run only under a condition, and most of those condition
 | Mold and crystal growths | The biome is mutated |
 | Scattered rock overlays | The biome is temperate, desert or mutated |
 | The hill height walk | [`Ruggedness`](/keys/ruggedness/) is at least `2` |
+
+## Tech buildings
+
+After the settlements the generator draws a number from `0` to `4` and places that many structures of [`NeutralTechBuildings`](/keys/neutraltechbuildings/) for the neutral house, such as oil derricks, tech airports and hospitals. Each one is drawn from the list on its own, so a map can hold several of a kind. A structure goes on empty, level, open ground with no ore, outside the start areas and the settlements. One that finds no such place in 100 tries is left out.
+
+Yuri's Revenge also has island map types with their own counts; the generator has no map types.
 
 ## Water
 

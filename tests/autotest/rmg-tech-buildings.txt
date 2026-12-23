@@ -1,0 +1,12 @@
+; The random map generator places tech buildings of [AI] NeutralTechBuildings for the neutral house
+; (MapGeneratorClass::Place_Neutral_Tech_Buildings, 0x5A95B0): up to 4 on a map, after the start points, the tiberium
+; and the settlements and before the hills. This is the rmg-temperate map.
+; Expected: the "RMG: Tech building" lines of the load, and the same structures in the where lines at frame 5.
+; Run: scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/rmg-tech-buildings.txt -Mods src-agent138/tests/autotest/rmg-maps -Map RMGTEMP.MAP -Seconds 150 -Filter "RMG: Tech|RMG: Start layout|AUTOTEST +where CA|Exception"
+5 where CAAIRP
+5 where CATHOSP
+5 where CAOILD
+5 where CAOUTP
+5 where CAMACH
+5 where CAPOWR
+6 quit

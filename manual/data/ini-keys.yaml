@@ -40530,6 +40530,24 @@ NetID:
       source: code/options.cpp
       guard: null
     level: OptionsClass
+NeutralTechBuildings:
+  key: NeutralTechBuildings
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AI
+    value_type: typelist
+    status: generated
+    _provenance:
+      default_candidate: ''
+      declared_in: RulesClass
+      member: NeutralTechBuildings
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 NeverUse:
   key: NeverUse
   scopes:

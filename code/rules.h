@@ -1832,6 +1832,9 @@ class RulesClass
 		TypeList<UnitTypeClass const *> SecretUnits;
 		TypeList<BuildingTypeClass const *> SecretBuildings;
 
+		// The structures a random map places for the neutral house ([AI] NeutralTechBuildings=).
+		TypeList<BuildingTypeClass const *> NeutralTechBuildings;
+
 		/*
 		 * These are the animations of a burning building, ordered from the smallest
 		 * flame to the largest. The smaller ones are chosen far more often, and the

@@ -4426,6 +4426,9 @@ ScenarioState MapGeneratorClass::Generate_Random_Map(bool full_init, CCINIClass 
 
 	if (RMGCallback != NULL) RMGCallback();
 
+	DebugString("RMG: Adding tech buildings\n");
+	Generate_Tech_Buildings();
+
 	DebugString("RMG: Creating hills\n");
 	Generate_Hills();
 
@@ -9548,6 +9551,51 @@ void MapGeneratorClass::Generate_Rural_Areas(void)
 		tries++;
 		if (tries >= 10) {
 			break;
+		}
+	}
+}
+
+
+/// <summary>
+/// Places up to four structures of NeutralTechBuildings for the neutral house, each on empty level ground away from the
+/// starts and the settlements (MapGeneratorClass::Place_Neutral_Tech_Buildings, 0x5A95B0). Ore is already down, so the
+/// ground must be free of it too.
+/// </summary>
+void MapGeneratorClass::Generate_Tech_Buildings(void)
+{
+	// gamemd gives up on a structure after this many cells.
+	constexpr int MAX_PLACE_TRIES = 100;
+	constexpr int MAX_TECH_BUILDINGS = 4;
+
+	HouseClass * const neutral = House_From_HousesType(HouseTypeClass::From_Name("Neutral"));
+	int const types = Rule->NeutralTechBuildings.Count();
+	if (neutral == NULL || types == 0) {
+		return;
+	}
+
+	for (int remaining = Pick_Random_UInt(0, MAX_TECH_BUILDINGS); remaining > 0; remaining--) {
+		BuildingTypeClass const * type = Rule->NeutralTechBuildings[Pick_Random_UInt(0, types - 1)];
+		BuildingClass * building = new BuildingClass(type, neutral);
+		bool placed = false;
+
+		for (int tries = 0; tries < MAX_PLACE_TRIES && !placed; tries++) {
+			Cell const origin = MapRegionClass::Pick_Random_Clear_Map_Cell();
+			int const height = Map[origin].Height;
+			bool open = true;
+			for (Cell const * offset = building->Class->Occupy_List(true); open && *offset != REFRESH_EOL; offset++) {
+				Cell const cell = origin + *offset;
+				CellClass * const cellptr = &Map[cell];
+				open = Map.In_Local_Radar(cellptr) && cellptr->Cell_Occupier() == NULL && cellptr->Is_Tile_Clear() && cellptr->Height == height
+					&& cellptr->Overlay == OVERLAY_NONE && cellptr->Land_Type() != LAND_ROCK && MapRegionClass::CellData::Is_Not_Inviolate(cell);
+			}
+			if (open && building->Unlimbo(Coord(origin, 0))) {
+				placed = true;
+				DebugString("RMG: Tech building %s at %d,%d\n", type->Name(), origin.X, origin.Y);
+			}
+		}
+
+		if (!placed) {
+			delete building;
 		}
 	}
 }

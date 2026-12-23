@@ -937,6 +937,7 @@ RulesClass::RulesClass(void) :
 	SecretInfantry(),
 	SecretUnits(),
 	SecretBuildings(),
+	NeutralTechBuildings(),
 	OnFire(),
 	TreeFire(),
 	Smoke1(NULL),
@@ -3119,6 +3120,7 @@ bool RulesClass::AI(CCINIClass const & ini)
 		BuildWeapons = TGet_TypeList<BuildingTypeClass>(ini, AI, "BuildWeapons", BuildWeapons);
 		BuildDefense = TGet_TypeList<BuildingTypeClass>(ini, AI, "BuildDefense", BuildDefense);
 		BuildPDefense = TGet_TypeList<BuildingTypeClass>(ini, AI, "BuildPDefense", BuildPDefense);
+		NeutralTechBuildings = TGet_TypeList<BuildingTypeClass>(ini, AI, "NeutralTechBuildings", NeutralTechBuildings);
 		BuildAA = TGet_TypeList<BuildingTypeClass>(ini, AI, "BuildAA", BuildAA);
 		AlliedBaseDefenses = TGet_TypeList<BuildingTypeClass>(ini, AI, "AlliedBaseDefenses", AlliedBaseDefenses);
 		SovietBaseDefenses = TGet_TypeList<BuildingTypeClass>(ini, AI, "SovietBaseDefenses", SovietBaseDefenses);
@@ -3976,6 +3978,13 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SecretInfantry);
 	stream.Serialize(SecretUnits);
 	stream.Serialize(SecretBuildings);
+	// A revision 189 save holds no list, and the types here are an earlier game's, so the list is emptied. Only the random
+	// map generator reads it, for a new game whose rules are read again.
+	if (stream.Revision() >= 190) {
+		stream.Serialize(NeutralTechBuildings);
+	} else {
+		NeutralTechBuildings.Clear();
+	}
 	stream.Serialize(OnFire);
 	stream.Serialize(TreeFire);
 	stream.Serialize(Smoke1);
