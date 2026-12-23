@@ -231,6 +231,14 @@ struct BlastHit {
 };
 
 
+// Does the object hover below the height In_Air asks for? It is in no cell's occupier list then, and gamemd's blast finds every
+// object its aircraft tracker holds, whatever its height (0x489280). No stock type has a JumpjetHeight this low.
+static bool Hovers_Low(FootClass const * foot)
+{
+	return(foot->TClass->JumpjetHeight < 2 * LEVEL_LEPTON_H && !foot->In_Air() && foot->In_Which_Layer() != LAYER_GROUND);
+}
+
+
 // Adds the airborne objects in range of the blast to hits. A pinpoint blast on an Iron Curtained one sets curtain_hit.
 static void Collect_Flying_Hits(Coord const & coord, Cell const & cell, WarheadTypeClass const * warhead, int range, bool pinpoint, std::vector<BlastHit> & hits, bool & curtain_hit)
 {
@@ -251,11 +259,11 @@ static void Collect_Flying_Hits(Coord const & coord, Cell const & cell, WarheadT
 			if (Infantry[index]->Class->IsJumpJet) flyers.Add(Infantry[index]);
 		}
 		for (int index = 0; index < Units.Count(); index++) {
-			if (Units[index]->Class->IsJellyfish || Units[index]->In_Air()) flyers.Add(Units[index]);
+			if (Units[index]->Class->IsJellyfish || Units[index]->In_Air() || Hovers_Low(Units[index])) flyers.Add(Units[index]);
 		}
 		for (int index = 0; index < flyers.Count(); index++) {
 			FootClass * flyer = flyers[index];
-			if (flyer->IsActive && flyer->IsDown && flyer->Strength > 0 && flyer->In_Air()) {
+			if (flyer->IsActive && flyer->IsDown && flyer->Strength > 0 && (flyer->In_Air() || Hovers_Low(flyer))) {
 				int const distance = (coord - flyer->PositionCoord).Gamemd_Length();
 				if (distance <= range) {
 					if (pinpoint && distance < 85 && flyer->Is_Iron_Curtained() && !flyer->IsForceShielded) {

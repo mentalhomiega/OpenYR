@@ -1,0 +1,24 @@
+; A blast hits a jumpjet that hovers below 208 leptons. Mental Omega's Nanocharge sends out an NCHF (JumpjetHeight=25), whose own
+; animation kills it and so sets off its DeathWeapon, which starts a healing ring on the damaged Mastodon (PROME).
+; Expected: NCHF is there at frame 105 and gone at frame 160, "blast Fire2 ... hits NCHF" is written, and the PROME goes from strength
+; about 580 at frame 105 to about 780 at frame 500. Before the change NCHF hovered for good and the PROME kept its strength.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-nanocharge.txt -Mods MentalOmega -Country 11 -Uncapped -Seconds 90 -Filter "SUPER N|where|hits NCHF|refused|Exception"
+30 command CenterBase
+35 credits 90000
+36 own NANRCT 77 69
+40 own FACNST 30 53
+42 own FANANO 40 55
+43 own FANANO_B 40 55
+52 own PROME 60 39
+64 hurtany PROME 40 player
+99 firelog 1
+100 grant NanochargeSpecial
+101 fire NanochargeSpecial 0 0
+105 where NCHF
+105 where PROME
+160 firelog 0
+160 where NCHF
+500 where NCHF
+500 where PROME
+510 quit
