@@ -2,6 +2,7 @@
 ; Forced: DebugInvulnerable; every Sisters unit killed twice (16 LIBRD, then the 4 reinforced by the destroyed YABIO1/YABIO2 biolabs); the stage 2 discovery trigger 01003147 run; CAACOM, PENTGENX and PENTCLEG, ARMR killed; the 4-07 and 4-12 triggers run. Not forced: the 20-kill count, the stage changes, the 4-R chain and the Win.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-ereality-win.txt -Mods MentalOmega -Map EREALITY.MAP -Campaign -Width 640 -Height 480 -Seconds 500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
 ; Expected: Game end: PsiCorps House win at frame 7901 by trigger 01003565 '4-R 12-Accomplished'; 01001910 Sister Count 20-Complete fires at frame 712.
+; Stage 1 ends here before its intro does, so its random thunder stays on and can light the map up during the fade that 2-3 Outro 09 waits for; 01003273 (map light to 0) is run again for that case.
 ; The 20 Sisters losses are 16 LIBRD plus 4 LIBRD that triggers 1-2 Sister 284..287 reinforce when a YABIO is destroyed.
 1 triggerlog 1
 3 command DebugInvulnerable
@@ -21,12 +22,14 @@
 728 kill PENTGENX
 729 waittrigger 01003230 1000
 731 kill PENTCLEG
-732 waittrigger 01000006 4000
-734 kill ARMR
-735 waittrigger 01000117 3000
-737 waittrigger 01003390 9000
-738 runtrigger 01003411
-739 waittrigger 01003426 6000
-739 runtrigger 01003426
-739 waittrigger 01003565 6000
-740 quit
+732 waittrigger 01003271 2000
+932 runtrigger 01003273
+933 waittrigger 01000006 4000
+935 kill ARMR
+936 waittrigger 01000117 3000
+938 waittrigger 01003390 9000
+939 runtrigger 01003411
+940 waittrigger 01003426 6000
+940 runtrigger 01003426
+940 waittrigger 01003565 6000
+941 quit
