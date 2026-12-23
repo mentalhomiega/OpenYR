@@ -76,12 +76,12 @@
 				<template src="setting-rows"/>
 			</div>
 			<div id="switches" class="frame" data-if="!declared">
-				<label class="check" desc="Players begin with a Construction Yard. Off, they begin with only an MCV."><input type="checkbox" data-attrif-checked="bases" data-event-click="queue('bases', bases ? 0 : 1)"/>Bases</label>
+				<label class="check" id="switch-bases" desc="Players begin with an MCV. Off, they begin with units only."><input type="checkbox" data-attrif-checked="bases" data-event-click="queue('bases', bases ? 0 : 1)"/>Bases</label>
 				<label class="check" desc="Bonus crates appear on the map for anyone to collect."><input type="checkbox" data-attrif-checked="crates" data-event-click="queue('crates', crates ? 0 : 1)"/>Crates</label>
 				<label class="check" desc="Ground you are not looking at is hidden, so you cannot see enemy moves."><input type="checkbox" data-attrif-checked="fog" data-event-click="queue('fog', fog ? 0 : 1)"/>Fog Of War</label>
 				<label class="check" desc="Bridges can be destroyed, which cuts the way across."><input type="checkbox" data-attrif-checked="bridges" data-event-click="queue('bridges', bridges ? 0 : 1)"/>Bridges Destroyable</label>
 				<label class="check" desc="A Construction Yard can be packed back into an MCV and moved."><input type="checkbox" data-attrif-checked="redeploy" data-event-click="queue('redeploy', redeploy ? 0 : 1)"/>Re-Deployable MCV</label>
-				<label class="check" desc="A player is out once their last Construction Yard is destroyed."><input type="checkbox" data-attrif-checked="shortgame" data-event-click="queue('short', shortgame ? 0 : 1)"/>Short Game</label>
+				<label class="check" id="switch-short" desc="A player is out once they have no buildings and no MCV left."><input type="checkbox" data-attrif-checked="shortgame" data-event-click="queue('short', shortgame ? 0 : 1)"/>Short Game</label>
 				<label class="check" desc="Capturing a building takes several Engineers, not just one."><input type="checkbox" data-attrif-checked="engineer" data-event-click="queue('engineer', engineer ? 0 : 1)"/>Multi Engineer</label>
 				<label class="check" desc="Superweapon buildings can be built."><input type="checkbox" data-attrif-checked="superweapons" data-event-click="queue('superweapons', superweapons ? 0 : 1)"/>Superweapons</label>
 				<label class="check" desc="Players can build next to their allies' structures."><input type="checkbox" data-attrif-checked="buildoffally" data-event-click="queue('buildoffally', buildoffally ? 0 : 1)"/>Build Off Ally</label>
