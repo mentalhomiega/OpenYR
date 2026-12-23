@@ -237,6 +237,7 @@ struct NodeNameType {
 			int Handicap;				// difficulty asked for; -1 = the session default
 			unsigned AlliesMask;		// seats allied with, one bit per seat index
 			bool IsObserver;			// watches rather than plays; the house it becomes starts defeated
+			int Team;					// LAN lobby team asked for, from 0; -1 = none
 		} Player;
 		struct {
 			unsigned int LastTime;		// last time we heard from this guy
@@ -251,6 +252,7 @@ struct NodeNameType {
 		memset(this, 0, sizeof(*this));
 		Player.SpawnChoice = -1;
 		Player.Handicap = -1;
+		Player.Team = -1;
 
 		// The memset above wipes the broadcast address the default constructor supplies.
 		Address = IPXAddressClass();

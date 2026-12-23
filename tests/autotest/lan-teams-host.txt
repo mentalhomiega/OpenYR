@@ -1,0 +1,32 @@
+; The host of a two-player LAN game with teams and starts (lan-teams-guest.txt joins). The host takes team A and start 1
+; and seats one computer player; the guest takes team A and, start 1 being held, start 2.
+; Expected: the guest's first ask for start 1 is refused, so its row shows A and no start, then A #2; both copies log the same "House"
+; lines, where the two people's houses are allied with each other and not with the computer, and hold starts 0 and 1; with the
+; sync log on the check values match and no copy reports an out-of-sync game.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/lan-teams-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 220 -Filter "AUTOTEST text|StartState|SYNC frame|Exception" -Settings "[Options]`nSyncLog=yes"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1; the guest runs from a copy of the build folder (-BinDir).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Hosty
+ui wait 500
+ui click new
+ui waitfor color-pick 60
+ui wait 1000
+ui press Add Seat
+ui wait 500
+ui set aiplayers 1
+ui set team 1
+ui wait 500
+ui set start 1
+ui wait 60000
+ui shot lan-teams-host
+ui click go
+ui wait 3000
+
+10 log teams frame 10
+300 log teams frame 300
+900 quit

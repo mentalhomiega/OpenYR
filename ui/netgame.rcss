@@ -147,6 +147,10 @@ body.seatrow #players { height: 96dp; }
    classic room is too small for the extra columns, so the modern theme adds them; here the host and ready marks
    say what they mean on hover, and the room's name sits on the Players line. */
 .teams #players { height: 84dp; }
+body.teams.seatrow #players { height: 84dp; }
+/* The LAN room has a note where the online room has its Chat caption, so the note takes that line. */
+body.teams.seatrow #seatnote { top: 205dp; }
+body.teams.seatrow #cap-chat { display: none; }
 #roomtitle { left: 80dp; top: 67dp; width: 170dp; height: 17dp; line-height: 17dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #roomchannel, #player-head, #cap-chat, #netline { display: none; }
 #players .cell-side, #players .cell-color, #players .cell-status { display: none; }

@@ -171,25 +171,6 @@ std::string Playable_Map(std::map<std::string, std::string> const & options)
 }
 
 
-// The map's start positions as waypoint numbers, read again only when the file name changes.
-std::vector<int> const & Map_Starts(char const * name)
-{
-	static std::string last_name;
-	static std::vector<int> last_starts;
-	if (last_name != name) {
-		last_name = name;
-		last_starts.clear();
-		for (int index = 0; index < Session.Scenarios.Count(); index++) {
-			if (_stricmp(Session.Scenarios[index]->Get_Filename(), name) == 0) {
-				last_starts = RandomMapStartPositions(index);
-				break;
-			}
-		}
-	}
-	return(last_starts);
-}
-
-
 // The seats of the current map: its numbered starts and the seats the host added, within the rules' limit. The people
 // count only decides how many computer players fit beside them.
 SeatCounts Room_Seat_Counts(int people, bool humans_only)
@@ -923,33 +904,15 @@ void CnCNetRoomServiceClass::Fill_Colors_Teams_Starts(UINetLobbyState & state, C
 	state.ListedColorsOnly = true;
 	state.Rivals.clear();
 
+	UI_Net_Fill_Teams_Starts(state, self != nullptr ? self->Team : -1, self != nullptr ? self->Start : -1);
+
 	// A map with fixed seats puts the people on one team and keeps its computer players' starts.
 	LobbyLayoutType const layout = Room_Layout();
-	state.HasTeams = true;
-	state.Teams.clear();
-	for (int team = -1; team < 4; team++) {
-		UINetOption option;
-		option.Label = team < 0 ? std::string("None") : std::string(1, static_cast<char>('A' + team));
-		option.Value = team;
-		option.Disabled = layout.Coop && team >= 0;
-		state.Teams.push_back(option);
+	for (UINetOption & team : state.Teams) {
+		team.Disabled = layout.Coop && team.Value >= 0;
 	}
-	state.Team = (self != nullptr && self->Team >= 0 && self->Team < 4) ? self->Team + 1 : 0;
-	state.Starts.clear();
-	state.Start = 0;
-	UINetOption random_start;
-	random_start.Label = "Random";
-	random_start.Value = -1;
-	state.Starts.push_back(random_start);
-	for (int start : Map_Starts(Session.ScenarioFileName)) {
-		UINetOption option;
-		option.Label = std::to_string(start + 1);
-		option.Value = start;
-		option.Disabled = layout.Coop && (layout.RandomStarts || layout.Start_Reserved(start));
-		if (self != nullptr && self->Start == start) {
-			state.Start = static_cast<int>(state.Starts.size());
-		}
-		state.Starts.push_back(option);
+	for (UINetOption & start : state.Starts) {
+		start.Disabled = layout.Coop && start.Value >= 0 && (layout.RandomStarts || layout.Start_Reserved(start.Value));
 	}
 }
 
@@ -983,13 +946,8 @@ void CnCNetRoomServiceClass::Fill_Players(UINetLobbyState & state, CnCNetRoomPla
 		}
 		if (player.Side == CNCNET_SPECTATOR_SIDE) {
 			row.Detail = Spectator_Word();
-		} else if (player.Team >= 0) {
-			row.Detail = std::string(1, static_cast<char>('A' + player.Team));
 		}
-		row.Start = player.Start >= 0 ? player.Start + 1 : 0;
-		if (player.Start >= 0) {
-			row.Detail += (row.Detail.empty() ? "#" : " #") + std::to_string(player.Start + 1);
-		}
+		UI_Net_Add_Team_Start(row, player.Side == CNCNET_SPECTATOR_SIDE ? -1 : player.Team, player.Start);
 		state.Players.push_back(row);
 
 		if (&player != self && player.Color >= 0) {
@@ -1311,7 +1269,7 @@ void CnCNetRoomServiceClass::Set_Color(int index, unsigned int)
 
 void CnCNetRoomServiceClass::Set_Team(int index)
 {
-	if (index < 0 || index > 4) {
+	if (index < 0 || index > UI_NET_TEAMS) {
 		return;
 	}
 	CnCNetRoomPlayerType const * self = TheRoom.Find_Player(Setup.Nick);

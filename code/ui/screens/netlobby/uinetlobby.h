@@ -167,7 +167,7 @@ struct UINetLobbyState
 	int PickedHouse = -1;
 	std::vector<UINetOption> Colors;
 	int Color = 0;
-	/// Whether the lobby lets each player choose a team and a start; the LAN lobby does not.
+	/// Whether the lobby lets each player choose a team and a start; a co-op map settles both itself.
 	bool HasTeams = false;
 	std::vector<UINetOption> Teams;
 	int Team = 0;
@@ -340,7 +340,17 @@ class UINetLobbyPresenterClass : public UIPresenterClass
 std::unique_ptr<UIViewClass> UI_Net_Browser_View(UINetLobbyPresenterClass & presenter);
 std::unique_ptr<UIViewClass> UI_Net_Setup_View(UINetLobbyPresenterClass & presenter);
 
+// The teams a lobby offers, lettered from A.
+inline constexpr int UI_NET_TEAMS = 4;
+
 // Shared by the LAN and CnCNet lobby services; defined in uinetlobbydlg.cpp.
+// The map's start positions as waypoint numbers, read again only when the file name changes.
+std::vector<int> const & Map_Starts(char const * name);
+// The Team and Start choices for the current map, showing the team (from 0, -1 for none) and the start waypoint (-1 for
+// Random) this player holds.
+void UI_Net_Fill_Teams_Starts(UINetLobbyState & state, int team, int start);
+// Adds a player's team letter and start number to their row.
+void UI_Net_Add_Team_Start(UINetPlayerRow & row, int team, int start);
 bool UI_Net_Apply_Switch(UINetSwitch which, bool on);
 bool UI_Net_Apply_Slider(UINetSlider which, int value);
 void UI_Net_Fill_Options(UINetLobbyState & state, int ai_players_max, int credits_min);

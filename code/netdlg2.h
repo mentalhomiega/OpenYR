@@ -42,6 +42,11 @@ int Net2Country_At(int index);
 
 void Net2Select_Game(int index);
 void Net2Host_Take_Color(int color, unsigned int custom = 0);
+// Asks for a team (from 0, -1 for none) and a start waypoint (-1 for any): the host takes them, a guest asks the host.
+void Net2Take_Team_Start(int team, int start);
+// Takes back a team or start that a watcher holds, that the map has no place for, or all of them where the lobby does not
+// offer the choice. Returns whether a row changed. The host's.
+bool Net2_Settle_Teams_Starts(bool allowed);
 void Net2Request_House_And_Color(int house, int color, unsigned int custom = 0);
 void Net2Send_Chat(char const * text);
 void Net2Set_Handle(char const * name);
@@ -77,6 +82,6 @@ void Net2EncodeGameopt(char *out);
 // player's status, with the report kept apart).
 void Net2SetAccept(char *who, int status);
 int Net2GetAccept(char *who);
-int Net2SetHouseAndColor(char *who, int house, int color, unsigned int custom = 0);
+int Net2SetHouseAndColor(char *who, int house, int color, unsigned int custom, int team, int start);
 bool Net2Remote_Connect(void);
 bool Process_Global_Packet(GlobalPacketType *packet, IPXAddressClass *address);
