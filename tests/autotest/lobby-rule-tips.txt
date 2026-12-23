@@ -1,0 +1,24 @@
+; The tips of the Bases and Short Game switches in the skirmish lobby and in a hosted LAN room: with Bases on each player begins with an MCV
+; and with it off with units only, and a short game puts a player out once no building and no MCV is left.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/lobby-rule-tips.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST attr"
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor switch-bases 60
+ui attr #switch-bases desc
+ui attr #switch-short desc
+ui click cancel
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui click new
+ui waitfor switch-bases 60
+ui attr #switch-bases desc
+ui attr #switch-short desc
+ui click cancel
+ui wait 1200
+ui quit
