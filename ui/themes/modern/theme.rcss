@@ -1904,7 +1904,7 @@ body.dlg-credits #back
 
 body.dlg-savegame #reveal
 {
-	width: 560dp;
+	width: 700dp;
 	height: 452dp;
 	margin-top: -226dp;
 }
@@ -1920,7 +1920,7 @@ body.dlg-savegame #headings
 
 body.dlg-savegame #heading-description
 {
-	width: 300dp;
+	width: 440dp;
 	padding-left: 11dp;
 }
 
@@ -1952,19 +1952,19 @@ body.dlg-savegame #files .item
 body.dlg-savegame .cell-description
 {
 	left: 11dp;
-	width: 280dp;
+	width: 420dp;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
 
 body.dlg-savegame .cell-date
 {
-	left: 311dp;
+	left: 451dp;
 }
 
 body.dlg-savegame .cell-time
 {
-	left: 411dp;
+	left: 551dp;
 }
 
 body.dlg-savegame #files .item.unloadable
@@ -1977,7 +1977,7 @@ body.dlg-savegame #description
 {
 	display: block;
 	margin-top: 12dp;
-	width: 490dp;
+	width: 630dp;
 	height: 26dp;
 	padding: 3dp 6dp;
 }

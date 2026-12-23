@@ -13,12 +13,15 @@
 #include "replay.h"
 #include "savemgr.h"
 
+#include "_deploymentconfig.h"
 #include "_map.h"
 #include "_rules.h"
 #include "_ui.h"
 #include "_wsproto.h"
+#include "campaignname.hh"
 #include "ccfile.h"
 #include "data.h"
+#include "deploymentconfig.h"
 #include "dbgprint.h"
 #include "desyncdlg.h"
 #include "gamedirs.h"
@@ -53,6 +56,7 @@
 #include "dialog.hh"
 
 #include <algorithm>
+#include <cctype>
 #include <array>
 #include <chrono>
 #include <cstdio>
@@ -578,14 +582,43 @@ class MissionSaveListClass : public LoadOptionsClass
 }
 
 
+// The side and number of a stock campaign mission's map, as "Allied 1" or "Red Alert 2 Soviet 3", or empty for any other map.
+// Yuri's Revenge's mission maps end in MD, so SOV02SMD.MAP is its second Soviet mission.
+static std::string Mission_Number_Caption(std::string const & scenario)
+{
+	std::string const map = Upper(scenario);
+	CampaignSideType const side = Campaign_Side_Of_Map(map);
+	if (side == CAMPAIGN_SIDE_OTHER || map.size() < 5 || !std::isdigit((unsigned char)map[3]) || !std::isdigit((unsigned char)map[4])) {
+		return(std::string());
+	}
+
+	// A mod with missions of its own numbers them its own way.
+	bool const yuri = map.ends_with("MD.MAP");
+	if (!(yuri ? DeploymentConfig.Offers_YR_Missions() : DeploymentConfig.Offers_RA2_Missions())) {
+		return(std::string());
+	}
+
+	std::string caption = yuri ? "" : "Red Alert 2 ";
+	caption += (side == CAMPAIGN_SIDE_ALLIED) ? "Allied " : "Soviet ";
+	return(caption + std::to_string((map[3] - '0') * 10 + (map[4] - '0')));
+}
+
+
 /// <summary>
 /// Names the game being saved, as its autosaves, quick saves and the suggested name show it. A skirmish map names no
-/// scenario of its own, so a skirmish goes by the name its map was chosen under.
+/// scenario of its own, so a skirmish goes by the name its map was chosen under. A stock campaign mission carries its side
+/// and number, as the mission list groups it.
 /// </summary>
 std::string SaveManagerClass::Save_Title(void)
 {
 	if (Session.Type == GAME_SKIRMISH) {
 		return(Session.Options.ScenarioDescription[0] != '\0' ? Session.Options.ScenarioDescription : "Skirmish");
+	}
+	if (Session.Type == GAME_NORMAL) {
+		std::string const number = Mission_Number_Caption(Scen->ScenarioName);
+		if (!number.empty()) {
+			return(number + " - " + Scen->Description);
+		}
 	}
 	return(Scen->Description);
 }
