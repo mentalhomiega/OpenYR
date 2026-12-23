@@ -346,49 +346,17 @@ bool Get_Event(ReaderClass & reader, EventType & event, DetailType detail)
 }
 
 
-std::string Or_None(std::string const & text)
-{
-	return(text.empty() ? std::string("none") : text);
-}
-
-
-std::string Difference(char const * what, std::string const & recorded, std::string const & current)
-{
-	return(std::string("The replay was made with ") + what + " " + Or_None(recorded)
-		+ ", and this game has " + Or_None(current) + ".");
-}
-
-}
-
-
 /// <summary>
-/// Reads a replay from its bytes. A recording that stops between records, as one does when the
-/// game crashed, loads as far as it goes and is not complete.
+/// Reads records to the end of the bytes and adds them to the replay. Bytes that stop inside a record leave cut set, and the
+/// records before it are kept.
 /// </summary>
-LoadResult Parse(std::vector<std::uint8_t> const & bytes, ReplayType & replay, DetailType detail)
+LoadResult Get_Records(ReaderClass & reader, ReplayType & replay, DetailType detail, bool & cut)
 {
-	replay = ReplayType();
-
-	ReaderClass reader(bytes);
-	if (!reader.Get_Magic()) {
-		return(LoadResult::NOT_A_REPLAY);
-	}
-
-	std::uint32_t revision = 0;
-	if (!reader.Get_U32(revision)) {
-		return(LoadResult::DAMAGED);
-	}
-	if (revision != REVISION) {
-		return(LoadResult::OTHER_REVISION);
-	}
-	if (!reader.Get_Flag(replay.IsKept) || !Get_Header(reader, replay.Header, detail)) {
-		return(LoadResult::DAMAGED);
-	}
-
 	bool const all = detail == DetailType::ALL;
 	while (!reader.At_End()) {
 		std::uint8_t tag = 0;
 		std::uint32_t passed = 0;
+		cut = true;
 		reader.Get_U8(tag);
 		if (tag != TAG_EVENT && tag != TAG_HASH && tag != TAG_TIMING && tag != TAG_OUT_OF_SYNC && tag != TAG_END) {
 			return(LoadResult::DAMAGED);
@@ -456,9 +424,66 @@ LoadResult Parse(std::vector<std::uint8_t> const & bytes, ReplayType & replay, D
 			}
 		}
 		replay.LastFrame = frame;
+		cut = false;
 	}
 
 	return(LoadResult::OK);
+}
+
+
+std::string Or_None(std::string const & text)
+{
+	return(text.empty() ? std::string("none") : text);
+}
+
+
+std::string Difference(char const * what, std::string const & recorded, std::string const & current)
+{
+	return(std::string("The replay was made with ") + what + " " + Or_None(recorded)
+		+ ", and this game has " + Or_None(current) + ".");
+}
+
+}
+
+
+/// <summary>
+/// Reads a replay from its bytes. A recording that stops between records, as one does when the
+/// game crashed, loads as far as it goes and is not complete.
+/// </summary>
+LoadResult Parse(std::vector<std::uint8_t> const & bytes, ReplayType & replay, DetailType detail)
+{
+	replay = ReplayType();
+
+	ReaderClass reader(bytes);
+	if (!reader.Get_Magic()) {
+		return(LoadResult::NOT_A_REPLAY);
+	}
+
+	std::uint32_t revision = 0;
+	if (!reader.Get_U32(revision)) {
+		return(LoadResult::DAMAGED);
+	}
+	if (revision != REVISION) {
+		return(LoadResult::OTHER_REVISION);
+	}
+	if (!reader.Get_Flag(replay.IsKept) || !Get_Header(reader, replay.Header, detail)) {
+		return(LoadResult::DAMAGED);
+	}
+
+	bool cut = false;
+	return(Get_Records(reader, replay, detail, cut));
+}
+
+
+LoadResult Append_Records(std::vector<std::uint8_t> const & bytes, ReplayType & replay)
+{
+	if (replay.IsComplete) {
+		return(LoadResult::DAMAGED);
+	}
+	ReaderClass reader(bytes);
+	bool cut = false;
+	LoadResult const result = Get_Records(reader, replay, DetailType::ALL, cut);
+	return(cut ? LoadResult::DAMAGED : result);
 }
 
 
@@ -555,13 +580,35 @@ WriterClass::~WriterClass(void)
 
 
 /// <summary>
-/// Creates the file, writes the header to it and starts the thread that writes the records.
+/// Creates the file, writes the header to it and starts the thread that writes the records. The listener gets the header
+/// before this returns.
 /// </summary>
-/// <returns>bool; Is the file ready for records?</returns>
-bool WriterClass::Open(char const * path, HeaderType const & header)
+/// <returns>bool; Is there a file or a listener ready for records?</returns>
+bool WriterClass::Open(char const * path, HeaderType const & header, ListenerType listener)
 {
 	Close();
 
+	std::vector<std::uint8_t> bytes;
+	Put_Header(bytes, header);
+	if (path != nullptr && !Open_File(path, bytes) && !listener) {
+		return(false);
+	}
+	if (path == nullptr && !listener) {
+		return(false);
+	}
+
+	LastFrame = 0;
+	Listener = std::move(listener);
+	if (Listener) {
+		Listener(bytes);
+	}
+	IsOpen = true;
+	return(true);
+}
+
+
+bool WriterClass::Open_File(char const * path, std::vector<std::uint8_t> const & header)
+{
 #if defined(_WIN32)
 	// The records name what every player does, so a second copy of the game must not read them during the match.
 	File = _fsopen(path, "wb", _SH_DENYRW);
@@ -572,15 +619,12 @@ bool WriterClass::Open(char const * path, HeaderType const & header)
 		return(false);
 	}
 
-	std::vector<std::uint8_t> bytes;
-	Put_Header(bytes, header);
-	if (std::fwrite(bytes.data(), 1, bytes.size(), File) != bytes.size() || std::fflush(File) != 0) {
+	if (std::fwrite(header.data(), 1, header.size(), File) != header.size() || std::fflush(File) != 0) {
 		std::fclose(File);
 		File = nullptr;
 		return(false);
 	}
 
-	LastFrame = 0;
 	IsClosing = false;
 	Thread = std::thread([this]() { Write_Loop(); });
 	return(true);
@@ -612,14 +656,20 @@ void WriterClass::Write_Loop(void)
 
 void WriterClass::Send(void)
 {
-	if (!Gathered.empty()) {
+	if (Gathered.empty()) {
+		return;
+	}
+	if (Listener) {
+		Listener(Gathered);
+	}
+	if (File != nullptr) {
 		{
 			std::lock_guard<std::mutex> guard(Lock);
 			Waiting.insert(Waiting.end(), Gathered.begin(), Gathered.end());
 		}
-		Gathered.clear();
 		Wake.notify_one();
 	}
+	Gathered.clear();
 }
 
 
@@ -636,7 +686,7 @@ void WriterClass::Begin_Record(std::uint8_t tag, std::uint32_t frame)
 
 void WriterClass::Add_Event(EventType const & event)
 {
-	if (File == nullptr) {
+	if (!IsOpen) {
 		return;
 	}
 	Begin_Record(TAG_EVENT, event.Frame);
@@ -653,7 +703,7 @@ void WriterClass::Add_Event(EventType const & event)
 /// </summary>
 void WriterClass::Add_Hash(HashType const & hash)
 {
-	if (File == nullptr) {
+	if (!IsOpen) {
 		return;
 	}
 	Begin_Record(TAG_HASH, hash.Frame);
@@ -665,7 +715,7 @@ void WriterClass::Add_Hash(HashType const & hash)
 
 void WriterClass::Add_Timing(TimingType const & timing)
 {
-	if (File == nullptr) {
+	if (!IsOpen) {
 		return;
 	}
 	Begin_Record(TAG_TIMING, timing.Frame);
@@ -677,7 +727,7 @@ void WriterClass::Add_Timing(TimingType const & timing)
 
 void WriterClass::Add_Out_Of_Sync(std::uint32_t frame, std::uint32_t houses)
 {
-	if (File == nullptr) {
+	if (!IsOpen) {
 		return;
 	}
 	Begin_Record(TAG_OUT_OF_SYNC, frame);
@@ -691,7 +741,7 @@ void WriterClass::Add_Out_Of_Sync(std::uint32_t frame, std::uint32_t houses)
 /// </summary>
 void WriterClass::Finish(HashType const & end, ResultType result)
 {
-	if (File == nullptr) {
+	if (!IsOpen) {
 		return;
 	}
 	// Counted back from the last record. A match that ran on past its last record gets one more hash first.
@@ -712,10 +762,15 @@ void WriterClass::Finish(HashType const & end, ResultType result)
 /// </summary>
 void WriterClass::Close(void)
 {
-	if (File == nullptr) {
+	if (!IsOpen) {
 		return;
 	}
 	Send();
+	Listener = nullptr;
+	IsOpen = false;
+	if (File == nullptr) {
+		return;
+	}
 	{
 		std::lock_guard<std::mutex> guard(Lock);
 		IsClosing = true;

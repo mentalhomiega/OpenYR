@@ -228,6 +228,62 @@ int main(void)
 			&& replay.Events[1].Data.empty(), "large and negative fields of an event survive");
 	}
 
+	/*
+	 * A listener gets the same bytes as the file, and a replay grown from them block by block is the replay in the file.
+	 */
+	{
+		std::vector<std::vector<std::uint8_t>> pieces;
+		auto listen = [&pieces](std::vector<std::uint8_t> const & bytes) { pieces.push_back(bytes); };
+		auto record = [&](char const * file) {
+			ReplayFile::WriterClass writer;
+			pieces.clear();
+			bool const opened = writer.Open(file, Sample_Header(), listen);
+			for (std::uint32_t frame = 1; frame <= 90; frame++) {
+				ReplayFile::EventType event;
+				event.Frame = frame;
+				event.Data = {1, 2, 3};
+				writer.Add_Event(event);
+				if (frame % 30 == 0) {
+					ReplayFile::HashType hash;
+					hash.Frame = frame;
+					hash.State = frame * 7;
+					writer.Add_Hash(hash);
+				}
+			}
+			ReplayFile::HashType end;
+			end.Frame = 90;
+			writer.Finish(end, ReplayFile::ResultType::WON);
+			return(opened && !writer.Is_Open());
+		};
+
+		bool const recorded = record(path.c_str());
+		std::vector<std::uint8_t> together;
+		for (auto const & piece : pieces) {
+			together.insert(together.end(), piece.begin(), piece.end());
+		}
+		Check(recorded && pieces.size() >= 5 && together == Read_File(path.c_str()), "a listener gets the bytes of the file");
+
+		Check(record(nullptr) && pieces.size() >= 5, "a recording without a file reaches its listener");
+
+		ReplayFile::ReplayType whole;
+		ReplayFile::ReplayType grown;
+		ReplayFile::Parse(together, whole);
+		bool appended = ReplayFile::Parse(pieces[0], grown) == ReplayFile::LoadResult::OK && grown.Events.empty() && !grown.IsComplete;
+		for (std::size_t index = 1; index < pieces.size(); index++) {
+			appended = appended && ReplayFile::Append_Records(pieces[index], grown) == ReplayFile::LoadResult::OK;
+		}
+		Check(appended && grown.IsComplete && grown.Events.size() == whole.Events.size() && grown.Hashes.size() == whole.Hashes.size()
+			&& grown.LastFrame == whole.LastFrame && grown.Events.back().Frame == whole.Events.back().Frame
+			&& grown.Hashes.back().State == whole.Hashes.back().State, "blocks added one by one make the whole replay");
+		Check(ReplayFile::Append_Records(pieces[1], grown) == ReplayFile::LoadResult::DAMAGED, "nothing may follow the closing record");
+
+		ReplayFile::Parse(pieces[0], grown);
+		std::vector<std::uint8_t> cut = pieces[1];
+		cut.pop_back();
+		Check(ReplayFile::Append_Records(cut, grown) == ReplayFile::LoadResult::DAMAGED, "a block that stops inside a record is damaged");
+		Check(!ReplayFile::WriterClass().Open(nullptr, Sample_Header()), "a recording needs a file or a listener");
+	}
+
 #if defined(_WIN32)
 	/*
 	 * Nobody can read a recording while the match runs, and everybody can once it is closed.

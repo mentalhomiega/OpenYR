@@ -12,6 +12,7 @@
 #include <condition_variable>
 #include <cstdint>
 #include <cstdio>
+#include <functional>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -202,6 +203,10 @@ namespace ReplayFile
 	};
 
 	LoadResult Parse(std::vector<std::uint8_t> const & bytes, ReplayType & replay, DetailType detail = DetailType::ALL);
+
+	// Adds whole records, as WriterClass hands them to its listener, to a replay that has none after them yet. Returns
+	// DAMAGED for bytes that are no whole records of this format, and for any after the closing record.
+	LoadResult Append_Records(std::vector<std::uint8_t> const & bytes, ReplayType & replay);
 	LoadResult Load(char const * path, ReplayType & replay, DetailType detail = DetailType::ALL);
 	char const * Load_Result_Text(LoadResult result);
 
@@ -222,13 +227,19 @@ namespace ReplayFile
 	{
 		public:
 
+			// Gets the bytes of the file on the caller's thread as they are handed over: first the header alone, then blocks of
+			// whole records.
+			using ListenerType = std::function<void(std::vector<std::uint8_t> const &)>;
+
 			WriterClass(void) = default;
 			WriterClass(WriterClass const &) = delete;
 			WriterClass & operator=(WriterClass const &) = delete;
 			~WriterClass(void);
 
-			bool Open(char const * path, HeaderType const & header);
-			bool Is_Open(void) const { return(File != nullptr); }
+			// Without a path the records go to the listener alone.
+			bool Open(char const * path, HeaderType const & header, ListenerType listener = nullptr);
+			bool Is_Open(void) const { return(IsOpen); }
+			bool Has_File(void) const { return(File != nullptr); }
 			void Add_Event(EventType const & event);
 			void Add_Hash(HashType const & hash);
 
@@ -240,9 +251,13 @@ namespace ReplayFile
 
 		private:
 
+			bool Open_File(char const * path, std::vector<std::uint8_t> const & header);
 			void Begin_Record(std::uint8_t tag, std::uint32_t frame);
 			void Send(void);
 			void Write_Loop(void);
+
+			bool IsOpen = false;
+			ListenerType Listener;
 
 			// Touched by the writing thread alone while it runs.
 			std::FILE * File = nullptr;
