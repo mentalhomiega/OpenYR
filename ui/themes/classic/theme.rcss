@@ -531,10 +531,10 @@ select selectarrow, select:disabled selectarrow, select.disabled selectarrow
 {
 	position: absolute;
 	left: 50%;
-	top: 50%;
+	bottom: 50%;
 	width: 316dp;
 	margin-left: -88dp;
-	margin-top: 271dp;
+	margin-bottom: -297dp;
 	text-align: right;
 	font-family: fullfnt;
 	font-size: 11dp;

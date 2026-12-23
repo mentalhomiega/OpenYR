@@ -43,6 +43,9 @@ class ModClass
 		std::string Name;
 		std::string Description;
 
+		// [Mod] Version=, empty when mod.ini gives none.
+		std::string Version;
+
 		// [Mod] Type= and For=: what the mod is for and the folder name of the mod it goes on (see ModKindType). Declared
 		// is set when mod.ini has a Type; a mod without one takes its kind from the mod list.
 		ModKindType Kind = ModKindType::ORDINARY;
@@ -178,6 +181,8 @@ void Apply_Mod_Files(class DeploymentConfigClass & config);
 
 // The mods in force as their folders' own names, comma separated in the order they are read.
 std::string Active_Mod_List(void);
+// The mods in force as the title screen names them, each with its version when its mod.ini gives one; empty when none is.
+std::string Active_Mod_Titles(void);
 
 
 /*

@@ -197,6 +197,7 @@ static void Read_Manifest(ModClass & mod)
 		mod.Name = name;
 	}
 	mod.Description = ini.Get_String("Mod", "Description");
+	mod.Version = Trimmed(ini.Get_String("Mod", "Version"), TRIM_SPACE_TAB);
 	std::string const type = Trimmed(ini.Get_String("Mod", "Type"), TRIM_SPACE_TAB);
 	std::string const parent = Trimmed(ini.Get_String("Mod", "For"), TRIM_SPACE_TAB);
 	mod.Declared = !type.empty();
@@ -684,6 +685,21 @@ bool Mission_Is_Epilogue(char const * scenario, std::string const & pack_folder)
 /// comma separated form the Mods= list takes. A save records this so that a load can tell
 /// whether the same mods are in force.
 /// </summary>
+std::string Active_Mod_Titles(void)
+{
+	std::string titles;
+
+	for (ModClass const & mod : Mods) {
+		if (!titles.empty()) {
+			titles += ", ";
+		}
+		titles += mod.Version.empty() ? mod.Name : mod.Name + " " + mod.Version;
+	}
+
+	return(titles);
+}
+
+
 std::string Active_Mod_List(void)
 {
 	std::string list;
