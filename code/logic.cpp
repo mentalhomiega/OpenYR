@@ -404,7 +404,7 @@ void LogicClass::AI(void)
 	*/
 	if (Scen->MissionTimer.Is_Active() && Scen->MissionTimer == 0) {
 		Scen->MissionTimer.Stop();
-		Map.Flag_To_Redraw(GS_REDRAW_ALL);			// Used only to cause tabs to redraw in new state.
+		Map.Flag_To_Redraw_Kept_Map();			// Used only to cause tabs to redraw in new state.
 	}
 
 	Scen->IsGlobalChanged = false;

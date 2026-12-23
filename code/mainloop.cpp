@@ -1210,7 +1210,7 @@ void Message_Input(KeyNumType &input)
 	*/
 	if (rc==2 && Session.Type != GAME_NORMAL) {
 		if (copy_input==KN_ESC) {
-			Map.Flag_To_Redraw(GS_REDRAW_ALL);
+			Map.Flag_To_Redraw_Kept_Map();
 		} else {
 			Map.Flag_To_Redraw();
 		}
@@ -1248,7 +1248,7 @@ void Message_Input(KeyNumType &input)
 		/*
 		**	Tell the map to completely update itself, since a message is now missing.
 		*/
-		Map.Flag_To_Redraw(GS_REDRAW_ALL);
+		Map.Flag_To_Redraw_Kept_Map();
 	}
 }
 //#pragma on (unreferenced)

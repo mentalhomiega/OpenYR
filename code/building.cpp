@@ -8680,7 +8680,7 @@ void BuildingClass::Update_Radar_Spied(void)
 			}
 		}
 	}
-	Map.Flag_To_Redraw(GS_REDRAW_ALL);
+	Map.Flag_To_Redraw_Kept_Map();
 }
 
 

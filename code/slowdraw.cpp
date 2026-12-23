@@ -43,6 +43,8 @@ struct NotedEvent {
 
 double Limit = 0.0;
 bool WindowOpen = false;
+bool Counting = false;
+int Counted[SLOW_DRAW_EVENT_COUNT];
 
 // The events noted since the last draw sample ended.
 std::vector<NotedEvent> Pending;
@@ -54,7 +56,7 @@ int WindowEvents[SLOW_DRAW_EVENT_COUNT];
 
 void Update_On(void)
 {
-	Slow_Draw_On = Limit > 0.0 || WindowOpen;
+	Slow_Draw_On = Limit > 0.0 || WindowOpen || Counting;
 }
 
 
@@ -112,6 +114,7 @@ void Slow_Draw_Note_Event(SlowDrawEvent event, char const * detail)
 	if (WindowOpen) {
 		WindowEvents[event]++;
 	}
+	Counted[event]++;
 	std::string const text = detail != nullptr ? detail : "";
 	for (NotedEvent & noted : Pending) {
 		if (noted.Event == event && noted.Detail == text) {
@@ -172,6 +175,16 @@ void Slow_Draw_Interval(SlowSampleKind kind, double milliseconds)
 	if (WindowOpen) {
 		WindowIntervals[kind].push_back((float)milliseconds);
 	}
+}
+
+
+int Slow_Draw_Events_Since(SlowDrawEvent event)
+{
+	int const count = Counting ? Counted[event] : 0;
+	Counted[event] = 0;
+	Counting = true;
+	Update_On();
+	return(count);
 }
 
 

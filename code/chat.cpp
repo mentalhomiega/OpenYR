@@ -235,5 +235,5 @@ void Chat_Show(HouseClass const * sender, ChatScopeType scope, int target, char 
 	}
 	DesyncDialog.Notify_Chat(name, text);
 	DebugString("CHAT shown scope %d from %s: %s\n", int(scope), name, text);
-	Map.Flag_To_Redraw(GS_REDRAW_ALL);
+	Map.Flag_To_Redraw_Kept_Map();
 }
