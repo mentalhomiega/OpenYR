@@ -1,0 +1,14 @@
+; The result window of a won skirmish in the modern menu style stands open for 8 seconds and is then closed with its button.
+; Expected: "shown continue 1" after the wait and no HANG line. The window used to handle no messages of Windows, so the player's
+; mouse and keys did not reach it and the watchdog reported a hang after 5 seconds.
+; Run: scripts/run_autotest.ps1 -Build agent131 -Script src-agent131/tests/autotest/skirmish-score-stays.txt -AIPlayers 0 -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 120 -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (shown|game over|score)|UISCRIPT|HANG|Exception"
+0 continuewin
+0 keepscore
+500 command DebugWinMission
+ui waitfor continue 60
+ui wait 8000
+ui shown continue
+ui shot score-stays
+ui click continue
+ui wait 1500
+ui quit
