@@ -2,6 +2,7 @@
 ; Expected: watchstats reads watching 1 view 1 with the host and the computer player, the two copies show the same check values, and
 ; the screenshots show the table's pages.
 ; Run: the host as lan-spectator-host.txt says, then this script in a second copy with -BinDir, both with OPENYR_LAN_MEET=1.
+; Start this copy about 6 seconds after the host: a later one can press Join after the host has started.
 ; Manual: needs the matching host script in a second copy of the game.
 ui waitfor backdrop
 ui waitbutton Multiplayer 60
