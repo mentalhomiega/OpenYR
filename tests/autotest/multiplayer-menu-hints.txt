@@ -1,0 +1,14 @@
+; The Multiplayer menu gives one line of advice under each entry, and each line stays inside its button.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/multiplayer-menu-hints.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16699" -Filter "AUTOTEST (text|overflow)"
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui wait 1200
+ui text #content button:nth-child(1) .hint
+ui text #content button:nth-child(2) .hint
+ui text #content button:nth-child(3) .hint
+ui overflow multiplayer
+ui press Back
+ui wait 1200
+ui quit
