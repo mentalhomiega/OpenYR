@@ -4,7 +4,10 @@
 [first receiver](../../scripts/report_server/README.md) cannot be reached, shows a certificate Windows does not
 trust or answers 5xx. It runs as a Cloudflare Worker and posts each zip to a private Discord channel through a webhook.
 
-The game does not use it until its address stands in `REPORT_SECOND_URL` in `code/report/reportupload.h`.
+Ours runs at `https://reports.openyr-game.workers.dev/report`. It has no KV namespace, so its
+limit of ten reports an hour is loose (see step 7). The game takes the address from `REPORT_SECOND_URL` in
+`code/report/reportupload.h`. No test may send to it: a game that runs a test script has no receiver unless its settings
+name one.
 
 | File | Job |
 | --- | --- |
@@ -42,22 +45,25 @@ It answers `POST /report` in the format the first receiver takes: the zip as the
   and delete a report once the bug is fixed. Discord stores the zip, and anyone with the webhook address can post in the
   channel.
 - The Worker's address is public, because it stands in the game's source. It contains the subdomain you pick for the
-  Cloudflare account, so pick a project name such as `openyr` and not your own.
+  Cloudflare account, so pick a project name such as `openyr` and not your own. To change it, open **Workers & Pages** and
+  press the pencil beside **Subdomain** under **Account details**.
 
 ## Setting it up
 
-Cloudflare's menu names were checked on 23 December 2026. Discord's are from memory.
+We followed the steps for Cloudflare on 23 December 2026. Discord's are from memory.
 
 1. In Discord, make a private channel for staff. In its settings open **Integrations**, then **Webhooks**, make a
    webhook and copy its address. Treat the address as a password.
 2. Make a free account at `cloudflare.com`. It needs an email address. Turn on two-factor sign-in.
 3. Open **Workers & Pages**, choose **Create application**, then **Get started** beside **Start with Hello World!**.
    Name it `reports` and choose **Deploy**. Cloudflare asks for the account's `workers.dev` subdomain the first time.
+   The name can be changed later in **Settings**, **General**, **Name**.
 4. **Turn Workers Logs off.** Cloudflare turns them on for every new Worker. They record each request with its headers,
-   and those can hold the sender's address and the note of the report. We expect the switch in the Worker's
-   **Settings**, under **Observability**, but Cloudflare's pages do not say. Look again after the first test: the Worker's logs must stay empty.
+   and those can hold the sender's address and the note of the report. Open **Settings**, **Observability**, **Logs**,
+   switch them off and choose **Deploy**. Reload the page to check that they stayed off.
 5. Choose **Edit Code**, replace everything with the contents of `worker.mjs`, and choose **Deploy**.
-6. In the Worker's **Settings**, under **Variables and Secrets**, choose **Add**. Pick the type **Secret**, name it
+6. In the Worker's **Settings**, under **Variables and Secrets**, choose **Add**. A new entry starts as the type
+   **Variable**, which anyone with access to the account can read: change it to **Secret** first. Name it
    `DISCORD_WEBHOOK`, give the webhook address as its value and choose **Deploy**. Never put the address in the code or
    in this repository.
 7. On the **KV** page choose **Create instance** and name it `report-counts`. In the Worker's **Bindings** tab choose
@@ -108,12 +114,12 @@ Cloudflare's documentation gives these for the free plan (read on 23 December 20
 | KV | 100,000 reads and 1,000 writes a day | One of each per report. When the writes run out, the Worker falls back to its own count. |
 
 A 4 MB zip took the Worker 5 to 10 ms a request in Node 24 on our PC, and 11 to 21 ms for the first request. Nearly all
-of it is copying the zip; checking its listing takes under 0.1 ms. Building the form by hand was not faster. We have not
-measured it at Cloudflare. If its metrics show "Exceeded CPU Time Limits" for most large reports, the free plan is not
-enough for them.
+of it is copying the zip; checking its listing takes under 0.1 ms. Building the form by hand was not faster. On
+23 December 2026 the live Worker took one zip of 4,161,867 bytes in 2.8 seconds and one report from the game, and both
+reached the channel at their full size. That was one try of each. If Cloudflare's metrics show "Exceeded CPU Time
+Limits" for most large reports, the free plan is not enough for them.
 
 We have not confirmed:
 
-- the largest file a Discord webhook takes in a server without boosts, which must be at least 4 MB, and how many
-  messages a minute it takes;
+- Discord's stated upload limit for a webhook, and how many messages a minute it takes. It took the 4 MB zip above;
 - what Cloudflare itself records about requests when Workers Logs are off.

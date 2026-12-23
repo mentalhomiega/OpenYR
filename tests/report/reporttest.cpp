@@ -403,7 +403,7 @@ void Test_Addresses(void)
 {
 	std::vector<std::string> const builtin = Report_Addresses("");
 	Check(!builtin.empty() && builtin[0] == REPORT_DEFAULT_URL, "with no ReportURL the default receiver comes first");
-	Check(builtin.size() == 1, "an empty second receiver is skipped");
+	Check(builtin.size() == 2 && builtin[1] == "https://reports.openyr-game.workers.dev/report", "the Cloudflare Worker comes second");
 	Check(Report_Addresses("  ") == builtin, "a blank ReportURL gives the built-in receivers");
 	Check(Report_Addresses("http://a/report") == std::vector<std::string>{ "http://a/report" }, "ReportURL replaces the built-in receivers");
 	Check(Report_Addresses(" http://a/report ,, http://b/report ") == std::vector<std::string>{ "http://a/report", "http://b/report" },
