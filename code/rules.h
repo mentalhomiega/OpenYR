@@ -1383,6 +1383,9 @@ class RulesClass
 		 */
 		VocType GUIMainButtonSound;
 
+		// The alarm heard with the base and ally under attack warnings (BaseUnderAttackSound=).
+		VocType BaseUnderAttackSound;
+
 		/*
 		 * This is the sound effect played when the player clicks a sidebar tab, or a
 		 * scroll arrow that moves the strip, from [AudioVisual] GUITabSound=.

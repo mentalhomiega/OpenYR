@@ -1,0 +1,11 @@
+; The siren of BaseUnderAttackSound plays with "Our base is under attack" (HouseClass::BuildingUnderAttack, 0x4F93E0).
+; A computer tank is ordered to attack the player's power plant.
+; Expected: "Speech: request EVA_OurBaseIsUnderAttack" and then "Sound: BaseUnderAttackSiren", once for each new radar event.
+; Run: scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/base-attacked-siren.txt -Country 0 -Seconds 90 -Filter "AUTOTEST frame|Speech: request EVA_Our|Sound: BaseUnderAttack|Exception"
+10 command CenterBase
+20 sounds 1
+30 own GAPOWR 64 36
+40 houseunit HTNK@#1 68 36
+50 settarget HTNK 64 36 computer attack
+200 sounds 0
+210 quit

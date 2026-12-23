@@ -813,6 +813,7 @@ RulesClass::RulesClass(void) :
 	RadarOff(VOC_NONE),
 	ScoldSound(VOC_NONE),
 	GUIMainButtonSound(VOC_NONE),
+	BaseUnderAttackSound(VOC_NONE),
 	GUITabSound(VOC_NONE),
 	TeslaCharge(VOC_NONE),
 	TeslaZap(VOC_NONE),
@@ -1564,6 +1565,7 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 		RadarOff = ini.Get_VocType(AUDIOVISUAL, "RadarOff", RadarOff);
 		ScoldSound = ini.Get_VocType(AUDIOVISUAL, "ScoldSound", ScoldSound);
 		GUIMainButtonSound = ini.Get_VocType(AUDIOVISUAL, "GUIMainButtonSound", GUIMainButtonSound);
+		BaseUnderAttackSound = ini.Get_VocType(AUDIOVISUAL, "BaseUnderAttackSound", BaseUnderAttackSound);
 		GUITabSound = ini.Get_VocType(AUDIOVISUAL, "GUITabSound", GUITabSound);
 		TeslaCharge = ini.Get_VocType(AUDIOVISUAL, "TeslaCharge", TeslaCharge);
 		TeslaZap = ini.Get_VocType(AUDIOVISUAL, "TeslaZap", TeslaZap);
@@ -3849,6 +3851,10 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RadarOff);
 	stream.Serialize(ScoldSound);
 	stream.Serialize(GUIMainButtonSound);
+	// A revision 189 save holds no siren, so the one read with the rules before the load stays in place.
+	if (stream.Revision() >= 190) {
+		stream.Serialize(BaseUnderAttackSound);
+	}
 	stream.Serialize(GUITabSound);
 	stream.Serialize(TeslaCharge);
 	stream.Serialize(TeslaZap);

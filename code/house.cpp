@@ -2171,10 +2171,12 @@ void HouseClass::Attacked(BuildingClass * source, bool miner_alert)
 				}
 			} else if (Submit_Radar_Event(RADAREVENT_BASE_ATTACKED, source->Center_Coord().As_Cell())) {
 				Speak(VOX_BASE_UNDER_ATTACK);
+				Sound_Effect(Rule->BaseUnderAttackSound);
 			}
 		} else if (Is_Ally(PlayerPtr) && (Session.Type == GAME_NORMAL || !source->House->Class->IsMultiplayPassive)) {
 			if (Submit_Radar_Event(RADAREVENT_ALLY_ATTACKED, source->Center_Coord().As_Cell())) {
 				Speak(VOX_ALLY_ATTACK);
+				Sound_Effect(Rule->BaseUnderAttackSound);
 			}
 		}
 	}

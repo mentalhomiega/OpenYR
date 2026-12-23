@@ -74,7 +74,9 @@ The warning depends on the owner:
 - If the local player controls the owner, the radar marks the structure's cell and the base-under-attack line plays. A resource gatherer that can undeploy, such as a deployed Slave Miner, raises the harvester alert and line instead, and only for a warhead that counts as hostile.
 - If the owner is allied to the local player, the ally-attacked line plays instead. Outside a campaign, this line also requires that the owner's country does not set [`MultiplayPassive=yes`](/keys/multiplaypassive/).
 
-A line plays only when it raises a new [radar event](/reference/enums/radar-event/). A hit close to an event of the same kind that is still on the radar raises none and stays silent.
+The base and ally lines come with the [`BaseUnderAttackSound`](/keys/baseunderattacksound/) alarm, heard at full volume wherever the view is. The harvester line has none.
+
+A line, and its alarm, play only when it raises a new [radar event](/reference/enums/radar-event/). A hit close to an event of the same kind that is still on the radar raises none and stays silent.
 
 Every hit on such a structure also springs the attacked event on each trigger tag attached to the owner, whether a computer or a human controls it, whether or not a line played.
 

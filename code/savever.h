@@ -52,8 +52,9 @@ class SaveVersionInfo
 		 */
 		static constexpr int REVISION = 190;
 
-		// Whether this build loads a save of the revision: its own, and 189, which differs only in how many houses the
-		// kill counts cover (Serialize_House_Counts). Another raise of REVISION ends that unless this says otherwise.
+		// Whether this build loads a save of the revision: its own, and 189, which differs in how many houses the kill
+		// counts cover (Serialize_House_Counts) and holds none of the rule data that RulesClass::Serialize reads from 190
+		// on. Another raise of REVISION ends that unless this says otherwise.
 		static constexpr bool Reads_Revision(int revision) {return(revision == REVISION || (REVISION == 190 && revision == 189));}
 
 		SaveVersionInfo(void);
