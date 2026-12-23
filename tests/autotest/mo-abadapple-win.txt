@@ -1,4 +1,4 @@
-; Mental Omega Allied mission Allied 05 Bad Apple (ABADAPPLE): forced: crossing the river (granted tanks attack the task force, granted engineers), laser towers and USSR defenders killed, beacon hurt to the engineer capture level, walls of the power plant compounds killed, then the mission win.
+; Mental Omega Allied mission Allied 05 Bad Apple (ABADAPPLE): forced: crossing the river (granted tanks attack the task force, granted engineers), laser towers and USSR defenders killed, beacon hurt to the engineer capture level, walls of the power plant compounds killed, then the mission win. The engineer goes in as soon as it is there, since the Soviet tanks and shock troopers beside the beacon shoot one that waits.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-abadapple-win.txt -Mods MentalOmega -Map ABADAPPLE.MAP -Campaign -Width 640 -Height 480 -Seconds 250 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
 1 triggerlog 1
 1500 grantunit ABRM 97 225
@@ -17,8 +17,9 @@
 3300 killhouse HostileTF 2
 3450 killhouse HostileTF 2
 3500 kill NALASR
+3590 hurtat 138 64 20
 3600 grantunit ENGINEER 125 66
-3650 hurtat 138 64 20
+3602 capture ENGINEER 138 64
 3700 capture ENGINEER 138 64
 3750 killhouse USSR 2
 3800 capture ENGINEER 138 64
