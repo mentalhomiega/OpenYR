@@ -1,6 +1,8 @@
 ; A weapon hits a high bridge pier of which the map holds only part (RA2 Soviet 1, 138,116, outside the playing area). Expected: the hit does nothing and the script
 ; ends. Before the fix the game hung at frame 40.
 ; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/campaign/bridge-partial-pier-sov01.txt -Map SOV01T.MAP -Campaign -Mods src-agent142/tests/autotest/ra2-campaigns -Seconds 60 -Filter "AUTOTEST   (bridge|cell)|AUTOTEST quit|Exception"
+0 requirera2
+ui briefing
 30 bridge 138 116
 40 bridgehit 138 116
 41 bridgehit 139 116

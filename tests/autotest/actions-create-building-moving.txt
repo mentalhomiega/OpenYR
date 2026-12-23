@@ -1,21 +1,23 @@
 ; Create Building (action 125) on a vehicle that drives across the foundation. The Grizzly (MTNK) is set down beside the power plant (GAPOWR on 65,20)
-; and drives on from there. Expected: it never stands on the plant's cells (65,20 to 66,21). Before the fix it jumped back to the step it was on, inside the plant.
+; and drives on from there. Expected: from the action on it never stands on the plant's cells (65,20 to 66,21). Before the fix it jumped back to the step it was on, inside the plant.
 ; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/actions-create-building-moving.txt -Map XMP29U2.MAP -Seconds 60 -Filter "AUTOTEST   (trigactionline|where (GAPOWR|MTNK))|Exception"
 30 command CenterBase
-50 own MTNK 62 20
-52 order MTNK 72 20
+50 own MTNK 66 16
+52 order MTNK 66 32
 80 where MTNK
-90 where MTNK
 95 where MTNK
 100 where MTNK
-101 trigactionline 1,125,10,GAPOWR,0,0,0,0,B
-102 where GAPOWR
-102 where MTNK
-103 where MTNK
-104 where MTNK
-106 where MTNK
+105 where MTNK
 110 where MTNK
+115 where MTNK
+116 trigactionline 1,125,10,GAPOWR,0,0,0,0,B
+117 where GAPOWR
+117 where MTNK
+118 where MTNK
 120 where MTNK
-140 where MTNK
-250 where MTNK
-260 quit
+124 where MTNK
+130 where MTNK
+145 where MTNK
+170 where MTNK
+300 where MTNK
+310 quit
