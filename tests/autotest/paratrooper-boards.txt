@@ -1,0 +1,17 @@
+; Paratroopers that have just landed are told to board an IFV well away from them. It waits where it stands and one of them gets in. It used to
+; drive off to meet them, because a unit that came down from the air had no last cell on record.
+; Expected: the FV stays at 72,62 with nav -1,-1 on every line, and one GI is in limbo, inside, on its cell in the last lines.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/paratrooper-boards.txt -AIPlayers 0 -Seconds 90 -Uncapped -Filter "AUTOTEST   where (FV|E1)|AUTOTEST enter|Exception"
+3 reveal
+10 own FV 72 62
+20 grant AmericanParaDropSpecial
+30 fire AmericanParaDropSpecial 58 62
+900 where E1
+900 where FV
+910 enter E1 72 62
+930 where FV
+970 where FV
+1030 where FV
+1400 where FV
+1400 where E1
+1401 quit
