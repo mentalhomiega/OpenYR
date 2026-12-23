@@ -1,0 +1,17 @@
+; The modern panel's radar box takes the map's shape, so the side's emblem and its shutter (168x110 art) are fitted inside
+; the cleared box, before a transmission and after it. Play it on a tall map (ALL01UMD), a wide one (Roulette.mmx) and a flat
+; one (XMP29U2.MAP).
+; Expected log: every radarbox line ends "inside 1"; radarwell reads none before and after the transmission.
+; Shots: radar-emblem shows the emblem inside the box, radar-movie the transmission, radar-after the emblem again with
+; nothing of the transmission left under or beside it.
+; Run: scripts/run_autotest.ps1 -Script tests/autotest/radar-box.txt -Campaign -Map ALL01UMD.MAP -Width 1920 -Height 1080 -Seconds 200 -Filter "AUTOTEST|in the radar|Exception"
+ui briefing
+60 radarbox
+61 radarwell
+70 windowshot radar-emblem
+80 radarmovie A01_P01E
+225 windowshot radar-movie
+600 radarbox
+601 radarwell
+610 windowshot radar-after
+620 quit
