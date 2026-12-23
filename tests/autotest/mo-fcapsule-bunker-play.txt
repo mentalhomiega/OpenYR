@@ -1,0 +1,27 @@
+; Mental Omega map Time Capsule [FCAPSULE], second stage from its start: the map area is widened as trigger 01000728 does, a soldier of the
+; second player walks to the rescued base, then Yunru walks to the helibunker. New armour comes out of the bunker with her.
+; Expected: 'sprung 01001056', 'sprung 01001062', 'sprung 01001068', 'sprung 01001072', 'sprung 01001076' and no 'wait timed out'; the last
+; where YUNRU1 names a cell beside the bunker. Without the widened area nobody can leave the bunker and the match is lost at once.
+; Forced: the soldier and Yunru are placed near their goals and shielded; the defeat of the skipped first stage (01001177) is switched off.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-fcapsule-bunker-play.txt -Mods MentalOmega -Map FCAPSULE.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "sprung 010010(56|62|68|72|76)|where YUNRU1 of|wait timed out|AUTOTEST game over|Exception|AUTOTEST quit"
+1 detaillog 0
+900 waittrigger 01000111 6000
+990 trigactionline 1,40,0,0,147,4,52,190,A
+1000 own E1 255 76
+1002 forceshield E1 60000
+1004 where E1
+1010 planmove E1 253 75
+1100 where E1
+1110 waittrigger 01001056 1200
+1112 where E1
+1120 waittrigger 01001062 1200
+1125 trigactionline 1,12,2,01001177,0,0,0,0,A
+1130 houseunit YUNRU@Yunru2_House 263 80
+1132 forceshield YUNRU 60000
+1134 where YUNRU
+1136 move YUNRU 263 78
+1140 waittrigger 01001068 2000
+1142 waittrigger 01001072 2000
+1144 waittrigger 01001076 2000
+1200 where YUNRU1
+1300 quit
