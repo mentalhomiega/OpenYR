@@ -1627,7 +1627,7 @@ trigger_actions:
   kind: trigger-action
   index: 117
   editor_name: Play Ingame Movie (pause game)...
-  editor_description: Displays the specified movie ingame. The stock game runs this like Play Ingame Movie.
+  editor_description: Displays the specified movie ingame. The game stands still while it plays.
   need: NEED_MOVIE
   parameters:
   - name: Movie
