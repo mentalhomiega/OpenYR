@@ -1,0 +1,12 @@
+; A BalloonHover vehicle on the ground climbs straight up to half its JumpjetHeight before it turns and sets off, other jumpjets to a
+; quarter of it (JumpjetLocomotionClass, 0x54BB92). A Kirov and a Rocketeer are sent to the north.
+; Expected: the Kirov (ZEP) keeps facing 16384 until about z 592, 384 over the ground, where its JumpjetHeight is 750, and turns from there; the
+; Rocketeer (JUMPJET) turns at about z 368, 160 over the ground of its 500. Before the change the Kirov turned at about z 400.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/balloon-climbs-half-way.txt -Uncapped -Seconds 90 -Filter "change .* type (ZEP|JUMPJET)|Exception"
+30 command CenterBase
+100 own ZEP 56 40
+101 own JUMPJET 60 40
+148 samplechanges 1
+150 move ZEP 56 26
+150 move JUMPJET 60 26
+260 quit

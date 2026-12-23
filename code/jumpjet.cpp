@@ -642,9 +642,14 @@ void JumpjetLocomotionClass::Process_Ascent(void)
 		}
 	}
 
+	// A BalloonHover vehicle, such as the Kirov, climbs half the way straight up before it turns and sets off, any other
+	// jumpjet a quarter of it (JumpjetLocomotionClass, 0x54BB92).
+	bool const is_balloon = LinkedTo->RTTI == RTTI_UNIT && LinkedTo->TClass->IsBalloonHover;
+	int const clear_height = FlightLevel / (is_balloon ? 2 : 4);
+
 	if (height >= FlightLevel) {
 		CurrentState = HOVERING;
-	} else if (height > FlightLevel / 4 && Is_Moving()) {
+	} else if (height > clear_height && Is_Moving()) {
 		TargetSpeed = LinkedTo->TClass->JumpjetSpeed;
 		Facing.Set_Desired(DirType().Direction(LinkedTo->PositionCoord, HeadToCoord));
 	}
