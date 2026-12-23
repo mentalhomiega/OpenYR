@@ -5849,6 +5849,24 @@ void MapClass::Destroy_High_Bridge_Connections(Cell const & cell)
 
 
 /// <summary>
+/// Moves a cell of a pier to the pier's center sub-tile, stepping ahead from a lower sub-tile and back from a higher one.
+/// </summary>
+/// <returns>bool; Is the cell on the center now? It is not when the map holds only part of the pier.</returns>
+static bool Find_Pier_Center(Cell & cell, int center, FacingType ahead, FacingType back)
+{
+	IsometricTileType const pier = Map[cell].ITType;
+	for (int steps = 0; steps < 5 && Map[cell].ITType == pier; steps++) {
+		int const subtile = Map[cell].SubTile;
+		if (subtile == center) {
+			return(true);
+		}
+		cell = Adjacent_Cell(cell, subtile < center ? ahead : back);
+	}
+	return(false);
+}
+
+
+/// <summary>
 /// Damages the high bridge at a cell.
 /// This routine is used by Damage_Bridge once the target turns out to be a concrete road
 /// bridge. Each call ages the span one stage further -- whole, cracked, then gone -- and
@@ -5890,13 +5908,8 @@ bool MapClass::Damage_High_Bridge(Cell const & cell)
 			if (subtile <= 4) {
 
 				Cell middle_cell = bridge_deck_cell->CellID;
-				while (subtile != 2) {
-					if (subtile < 2) {
-						middle_cell = Adjacent_Cell(middle_cell, FACING_E);
-					} else {
-						middle_cell = Adjacent_Cell(middle_cell, FACING_W);
-					}
-					subtile = Map[middle_cell].SubTile;
+				if (!Find_Pier_Center(middle_cell, 2, FACING_E, FACING_W)) {
+					return(false);
 				}
 
 				CellClass * middle_cellptr = &Map[middle_cell];
@@ -5974,13 +5987,8 @@ bool MapClass::Damage_High_Bridge(Cell const & cell)
 		}
 
 		Cell middle_cell = bridge_deck_cell->CellID;
-		while (subtile != 4) {
-			if (subtile < 4) {
-				middle_cell = Adjacent_Cell(middle_cell, FACING_S);
-			} else {
-				middle_cell = Adjacent_Cell(middle_cell, FACING_N);
-			}
-			subtile = Map[middle_cell].SubTile;
+		if (!Find_Pier_Center(middle_cell, 4, FACING_S, FACING_N)) {
+			return(false);
 		}
 
 		CellClass * middle_cellptr = &Map[middle_cell];
