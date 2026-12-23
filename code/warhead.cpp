@@ -324,7 +324,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		IsWebby = ini.Get_Bool(Name(), "Webby", IsWebby);
 		CellSpread = ini.Get_Float(Name(), "CellSpread", CellSpread);
 		// gamemd stores PercentAtMax as a float32 truncated from the INI value (WarheadTypeClass reader).
-		PercentAtMax = Truncate_To_Single(ini.Get_Double(Name(), "PercentAtMax", PercentAtMax));
+		PercentAtMax = Read_Rules_Single(ini, Name(), "PercentAtMax", PercentAtMax);
 		IsWallAbsoluteDestroyer = ini.Get_Bool(Name(), "WallAbsoluteDestroyer", IsWallAbsoluteDestroyer);
 		if (ini.Is_Present(Name(), "BridgeAbsoluteDestroyer")) {
 			BridgeAbsoluteDestroyer = ini.Get_Bool(Name(), "BridgeAbsoluteDestroyer", false) ? 1 : 0;

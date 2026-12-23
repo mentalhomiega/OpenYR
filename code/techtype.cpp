@@ -2032,7 +2032,7 @@ void TechnoTypeClass::Read_Production_INI(CCINIClass const & ini)
 	BuildTimeMaxLowPower = ini.Get_Float(Name(), "BuildTime.MaxLowPower", BuildTimeMaxLowPower);
 
 	// gamemd multiplies build time by this float32, truncated from the INI value (TechnoClass::TimeToBuild, 0x6F47A0, fmul dword [type+0x608]).
-	BuildTimeMultiplier = Truncate_To_Single(ini.Get_Double(Name(), "BuildTimeMultiplier", BuildTimeMultiplier));
+	BuildTimeMultiplier = Read_Rules_Single(ini, Name(), "BuildTimeMultiplier", BuildTimeMultiplier);
 	// One literal read per key: the manual's key extractor finds a key by its literal name.
 	if (ini.Get_String(Name(), "Survivor.Side0", "", value, sizeof(value)) > 0) {
 		SurvivorSide[0] = strcmpi(value, "<none>") == 0 ? "" : value;

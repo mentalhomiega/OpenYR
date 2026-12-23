@@ -277,6 +277,7 @@ a default and returns it when the section or entry is missing.
 | `Get_Bool` | True for a first letter `Y`, `T` or `1`, false for `N`, `F` or `0`, the default for anything else. |
 | `Get_Int`, `Get_Hex`, `Get_Double` | Integer, hex (`%x`) and double. |
 | `Get_Float` | Reads at single precision as gamemd does, and a trailing `%` divides by 100. Apply `Truncate_To_Single` where gamemd stores a float. |
+| `Read_Rules_Single(ini, section, entry, defvalue)` | In `rules.h`. A rules number the original keeps in single precision: cut off as in Yuri's Revenge, or the nearest single when the rules are for Ares. |
 | `Get_String(section, entry, default)` | Returns a `std::string`; the buffer overloads and the `TStringID<SIZE>` overloads in `ccini.h` also exist. |
 | `Read_Numbers` | Reads a fixed count of ints or floats and reports `Absent`, `Malformed` or `Parsed`. |
 | `Get_Lepton`, `Get_Angle`, `Get_Cell`, `Get_RGBClass`, `Get_IntList`, `Get_Vector`, `Get_Offset` | Typed reads. `Get_Lepton` converts cells to leptons and `Get_Angle` converts degrees to 0 to 255. |

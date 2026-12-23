@@ -16,3 +16,5 @@ PercentAtMax=.25 ; a quarter of the damage two cells out
 ```
 
 At `1`, the default, damage does not thin. A value above `1` makes damage grow toward the edge. Damage never falls below zero.
+
+The value is held at single precision. Yuri's Revenge cuts it off there; with Ares rules, which declare [armor types](/systems/armor-types/), it is the nearest value instead. The difference is at most one point of damage near the edge.
