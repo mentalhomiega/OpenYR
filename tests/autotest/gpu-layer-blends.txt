@@ -1,0 +1,54 @@
+; Translucent blits into the tile layer the GPU keeps with GpuTerrain=yes (docs/GPU_DRAW_ALL.md, stage 1): a power
+; plant that the mod tests/autotest/cloakgen-overlap-rules makes a cloak generator cloaks three buildings of the player,
+; and is destroyed at 200. While a building cloaks or decloaks it is drawn into the layer half or a quarter see-through.
+; Expected: 34 "GPU_LAYER frame" lines, each "colour differing 0, depth differing 0", those between 75 and 91 and
+; between 191 and 213 with translucent blits counted, and only one "GPU_LAYER invalid" line, at the start. Before the
+; record held these blits, the first of them ended it.
+; Run: scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/gpu-layer-blends.txt -Mods src-agent120/tests/autotest/cloakgen-overlap-rules -Map XMP29U2.MAP -AIPlayers 0 -Width 1280 -Height 720 -Seconds 120 -Settings "[Video]`nGpuRender=yes`nGpuTerrain=yes" -Filter "GPU_LAYER|Exception|: quit"
+30 reveal
+31 view 60 60
+40 own GAREFN 57 57
+40 own GAPILE 62 57
+40 own GAWEAP 57 63
+60 layercheck
+70 own GAPOWR 60 60
+74 layercheck
+78 layercheck
+82 layercheck
+86 layercheck
+90 layercheck
+94 layercheck
+98 layercheck
+102 layercheck
+106 layercheck
+110 layercheck
+114 layercheck
+118 layercheck
+122 layercheck
+126 layercheck
+130 layercheck
+134 layercheck
+138 layercheck
+142 layercheck
+146 layercheck
+150 layercheck
+160 panview 13 7
+161 panview 13 7
+162 panview 13 7
+170 layercheck
+180 view 30 90
+185 view 60 60
+190 layercheck
+200 kill GAPOWR 1
+204 layercheck
+208 layercheck
+212 layercheck
+216 layercheck
+220 layercheck
+224 layercheck
+228 layercheck
+232 layercheck
+236 layercheck
+240 layercheck
+260 layercheck
+261 quit

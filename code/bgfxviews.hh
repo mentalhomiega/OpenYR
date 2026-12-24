@@ -13,8 +13,10 @@
 enum BgfxViewType : unsigned short
 {
 	// The GPU map passes run first so that the present in the same frame draws their result.
-	// The tile layer's recorded draws go into its targets before the passes read them.
+	// The tile layer's recorded draws go into its targets before the passes read them. A blit that reads the colour
+	// under it starts the next of these views.
 	VIEW_MAPLAYER,
+	VIEW_MAPLAYER_LAST = VIEW_MAPLAYER + 31,
 	// Copies the tile layer's targets into one picture for the layercheck step.
 	VIEW_MAPLAYERREAD,
 	VIEW_MAPSHADOW,
@@ -69,6 +71,7 @@ inline int Texture_Pixel_Bytes(bgfx::TextureFormat::Enum format)
 		case bgfx::TextureFormat::B5G6R5:
 			return(2);
 		case bgfx::TextureFormat::RG32U:
+		case bgfx::TextureFormat::RGBA16:
 			return(8);
 		default:
 			return(4);

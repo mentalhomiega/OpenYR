@@ -520,6 +520,7 @@ bool RLE_Blit(Surface & dest, Rect const & dcliprect, Rect const & ddrect, Surfa
 	int z_step_ratio = 0;
 
 	int zshapew = 0;
+	signed char const * zshapebase = NULL;
 
 	ZGradStruct * grad = &ZGradients[zgrad];
 
@@ -583,6 +584,7 @@ bool RLE_Blit(Surface & dest, Rect const & dcliprect, Rect const & ddrect, Surfa
 			int const zwindow_height = std::min(srect.Height, drect.Height);
 			if (Z_Shape_Window_Fits(zrect.Width, zrect.Height, zwindow_x, zwindow_y, srect.Width, zwindow_height)) {
 				zshapelock = (char *)zshape->Lock(Point2D(zwindow_x, zwindow_y));
+				zshapebase = (signed char const *)zshapelock - (std::ptrdiff_t)zwindow_y * zrect.Width - zwindow_x;
 			} else {
 				static std::vector<signed char> zshape_window;
 				zshape_window.resize(srect.Width * zwindow_height);
@@ -619,7 +621,7 @@ bool RLE_Blit(Surface & dest, Rect const & dcliprect, Rect const & ddrect, Surfa
 		dest.Unlock();
 		return(false);
 	}
-	Blit_Record_Source = { sbuffer, source.Get_Width(), source.Get_Height(), topmargin, 0, 0 };
+	Blit_Record_Source = { sbuffer, source.Get_Width(), source.Get_Height(), topmargin, 0, 0, zshapebase, zrect.Width, zrect.Height };
 
 	/*
 	**	Skip any top margin lines. This must be manually performed on a line

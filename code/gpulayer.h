@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "gpuatlas.h"
 #include "rect.h"
 
 #include <cstdint>
@@ -35,19 +36,23 @@ struct GpuLayerOp
 		DEPTH_RECT,
 		// A tile image of the store: Width by Height pixels at X, Y, from pixel SourceX, SourceY of the image.
 		TILE,
-		// A shape blit: Width by Height colour indices from Image in the pixel arena, index 0 see-through.
+		// A shape blit: Width by Height colour indices from Image, index 0 see-through.
 		BLIT,
 		// The area took another size, which State gives: Width by Height pixels of the picture and its depths at
 		// SourceX, SourceY now lie at X, Y, and the rest of the area is undrawn. Only ever the first op.
 		RESIZE
 	};
 
-	// What a BLIT does to the colour under a pixel it draws.
+	// What a BLIT does to the colour under a pixel it draws, with every halved or quartered channel rounded down.
 	enum BlendType : unsigned char
 	{
 		COPY,
-		// Halves each channel, as the shadow blitters do.
-		DARKEN
+		// Halves it, as the shadow blitters do.
+		DARKEN,
+		// Keeps a quarter, a half or three quarters of it and adds the rest from the blit's colour.
+		LUCENT25,
+		LUCENT50,
+		LUCENT75
 	};
 
 	KindType Kind;
@@ -70,32 +75,47 @@ struct GpuLayerOp
 	int SourceX;
 	int SourceY;
 
-	// The image's first texel in the store and its row length.
+	// The image's first texel in the tile store, or a BLIT's first colour index in the picture store, or in the arena
+	// with ImageInArena, and the image's row length.
 	std::uint32_t Image;
 	int Pitch;
+	bool ImageInArena;
 
 	// The depth of the tile, which each pixel's depth byte is added to in 16 bits.
 	unsigned short Value;
 
-	// The translator and lighting of the tile, as IsometricTileTypeClass::Draw_Tile reads them, or of the blit, as its
-	// blitter does; a blit may have no Remap, and a DARKEN blit has neither.
-	unsigned short const * Translator;
-	AlphaLightingRemapClass * Remap;
+	// The index in GpuLayerState::Tables of what the tile or blit draws its colours through, or -1 for a DARKEN blit,
+	// and the lighting level.
+	int Table;
 	int Level;
 
 	// A BLIT's depth, as GpuBlit holds it: row r lies at ZFirst + ZWrap * ((ZFraction + r * ZDenominator) / ZNumerator),
-	// less each pixel's signed offset in the depth-shape arena from ZShape on, or -1 for none.
+	// less each pixel's signed offset from ZShape on, ZShapePitch a row, or -1 for none. The offsets are in the picture
+	// store, or in the arena with ZShapeInArena. A row of a stored image whose left edge the clip cuts inside a
+	// see-through run reads its offsets as many pixels to the left as GpuAtlas::Skips has at the row's first pixel.
 	int ZFirst;
 	int ZFraction;
 	int ZNumerator;
 	int ZDenominator;
 	int ZWrap;
 	std::int32_t ZShape;
+	int ZShapePitch;
+	bool ZShapeInArena;
+};
+
+
+// A translator and lighting remap that recorded draws go through; a blit may have no Remap.
+struct GpuLayerTable
+{
+	unsigned short const * Translator;
+	AlphaLightingRemapClass * Remap;
 };
 
 
 // The texels of a store row, and the bytes of a texel: colour index, depth byte, 255 where the image has a pixel, 0.
 inline constexpr int GPU_LAYER_STORE_WIDTH = 4096;
+// The most bytes the picture store takes: the rows of the largest texture.
+inline constexpr std::size_t GPU_LAYER_PICTURE_BYTES = (std::size_t)16384 * GPU_LAYER_STORE_WIDTH;
 // A BLIT's ZFraction and ZNumerator are below this, so that one float carries both to the shader.
 inline constexpr int GPU_LAYER_Z_STEP_LIMIT = 4096;
 inline constexpr int GPU_LAYER_TEXEL_BYTES = 4;
@@ -167,9 +187,11 @@ struct GpuLayerState
 	std::vector<unsigned char> const * Store;
 	std::uint32_t StoreEpoch;
 
-	// The colour indices and depth-shape offsets of the BLIT ops in Ops.
-	std::vector<unsigned char> const * Pixels;
-	std::vector<signed char> const * ZShapes;
+	std::vector<GpuLayerTable> const * Tables;
+
+	// The whole pictures and depth shapes that BLIT ops read, and the bytes of those the store could not take.
+	GpuAtlas const * Pictures;
+	std::vector<unsigned char> const * Arena;
 };
 
 GpuLayerState GpuLayer_State(void);

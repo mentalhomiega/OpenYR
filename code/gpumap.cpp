@@ -1682,7 +1682,7 @@ static std::vector<int> Fill_Pass_Vertices(GpuDrawList const & list, std::vector
 			lutfirst = (float)stacks.Translators.at(desc.Translator).First;
 			if (desc.AlphaRemap != NULL) {
 				int const level = std::max(blit.AlphaLevel, 0);
-				alutrow = (float)(stacks.Remaps.at(desc.AlphaRemap).Base + std::min((261 * level) >> 11, 254));
+				alutrow = (float)(stacks.Remaps.at(desc.AlphaRemap).Base + AlphaLightingRemapClass::Level_Row(level));
 			}
 		}
 		float const t1[4] = { Index_Offset(blit), (float)blit.Pitch, lutfirst, alutrow };
@@ -2136,9 +2136,8 @@ static bool Submit_Pass(GpuMapPass const & pass, int scale)
 	if (valid) {
 		GpuMapLayerTables tables;
 		tables.Layout = &_Layout;
-		tables.Rows = [](unsigned short const * translator, AlphaLightingRemapClass const * remap, int level, float & lutfirst, float & alutrow) {
-			lutfirst = (float)_Translators.Translators.at(translator).First;
-			alutrow = remap == NULL ? -1.0f : (float)(_Translators.Remaps.at(remap).Base + std::min((261 * std::max(level, 0)) >> 11, 254));
+		tables.Rows = [](unsigned short const * translator, AlphaLightingRemapClass const * remap) {
+			return(GpuMapLayerTables::RowsType{ _Translators.Translators.at(translator).First, remap == NULL ? -1 : _Translators.Remaps.at(remap).Base });
 		};
 		tables.Bind = [&ring]() { Bind_Stores(ring); };
 		GpuMapLayer_Submit(tables);

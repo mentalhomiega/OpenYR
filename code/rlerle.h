@@ -1667,6 +1667,11 @@ class RLEBlitTransLucent50AlphaZReadWrite : public RLEBlitter
 			}
 		}
 
+		virtual bool Describe_Depth_Write(BlitDesc & desc) const override
+		{
+			return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT50, TranslateTable, AlphaLightingRemap, Mask));
+		}
+
 	private:
 		T const * TranslateTable;
 		AlphaLightingRemapClass *AlphaLightingRemap;
@@ -1843,6 +1848,11 @@ class RLEBlitTransLucent50ZReadWrite : public RLEBlitter
 				}
 				zp = Blit_Wrap_Z_Buffer(zp);
 			}
+		}
+
+		virtual bool Describe_Depth_Write(BlitDesc & desc) const override
+		{
+			return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT50, TranslateTable, NULL, Mask));
 		}
 
 	private:
@@ -2185,6 +2195,11 @@ class RLEBlitTransLucent25AlphaZReadWrite : public RLEBlitter
 				zp = Blit_Wrap_Z_Buffer(zp);
 				ap = Blit_Wrap_A_Buffer(ap);
 			}
+		}
+
+		virtual bool Describe_Depth_Write(BlitDesc & desc) const override
+		{
+			return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT25, TranslateTable, AlphaLightingRemap, Mask));
 		}
 
 	private:
@@ -2654,6 +2669,11 @@ class RLEBlitTransLucent75AlphaZReadWrite : public RLEBlitter
 				zp = Blit_Wrap_Z_Buffer(zp);
 				ap = Blit_Wrap_A_Buffer(ap);
 			}
+		}
+
+		virtual bool Describe_Depth_Write(BlitDesc & desc) const override
+		{
+			return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT75, TranslateTable, AlphaLightingRemap, Mask));
 		}
 
 	private:

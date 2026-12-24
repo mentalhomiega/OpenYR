@@ -12,6 +12,7 @@
 #include "blitter.h"
 #include "draw.hh"
 #include "drawkey.h"
+#include "gpuatlas.h"
 #include "linestrip.h"
 #include "point.h"
 #include "rect.h"
@@ -179,15 +180,6 @@ struct GpuBlit
 // The most bytes the atlas holds; the GPU keeps it in the top rows of the index texture.
 inline constexpr std::size_t GPU_ATLAS_BYTES = 2048 * 4096;
 
-// Cached voxel images decoded once for the GPU. An offset stays valid until the atlas is emptied,
-// which happens only between passes; Epoch counts the emptyings.
-struct GpuAtlas
-{
-	std::vector<unsigned char> Bytes;
-	unsigned Epoch = 0;
-};
-
-
 // A voxel object prepared for the GPU, which identical objects can share.
 struct GpuVoxelPrepared
 {
@@ -298,10 +290,6 @@ struct GpuDrawList
 	int Unsupported;
 };
 
-
-// Decodes height rows of an RLE shape frame from rows on, width pixels from pixel leftmargin of each, into out, and
-// returns the row after them.
-unsigned char const * GpuDraw_Decode_RLE_Rows(unsigned char * out, void const * rows, int leftmargin, int width, int height);
 
 // Called before the map's background pass with the render flag the next GpuDraw_Begin will get.
 // While GpuDraw_Tiles_Left is true, the background pass must not copy the cached terrain into the

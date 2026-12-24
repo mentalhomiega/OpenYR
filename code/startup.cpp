@@ -126,6 +126,7 @@
 #include "startupfail.h"
 #include "startuptrace.h"
 #include "session.h"
+#include "shapememory.h"
 #include "shapeset.h"
 #include "rocket.h"
 #include "ship.h"
@@ -936,6 +937,7 @@ void __cdecl Prog_End(void)
 	Delete_And_Clear(CloakingSurface);
 
 	if (BuildingTypeClass::BuildingZShape != NULL) {
+		Shape_Memory_Retire(BuildingTypeClass::BuildingZShape);
 		delete (void *)BuildingTypeClass::BuildingZShape;
 		BuildingTypeClass::BuildingZShape = NULL;
 	}

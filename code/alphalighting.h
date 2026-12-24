@@ -28,14 +28,20 @@ public:
 	AlphaLightingRemapClass(int count);
 	~AlphaLightingRemapClass(void);
 
-	unsigned short *Get_Table(int level)
+	// The row of Buffer for a lighting level.
+	static int Level_Row(int level)
 	{
 		int shade = level > 0 ? level : 0;
 		shade = (261 * shade) >> 11;
 		if (shade > 254) {
 			shade = 254;
 		}
-		return(Buffer[shade]);
+		return(shade);
+	}
+
+	unsigned short *Get_Table(int level)
+	{
+		return(Buffer[Level_Row(level)]);
 	}
 
 	enum {

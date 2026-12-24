@@ -48,6 +48,8 @@ extern void (*Blit_Probe_Hook)(Surface const * dest, char const * kind, int pixe
 // The whole source image of the blit being recorded and the corner the blit starts at. RLE_Blit sets it just before
 // it calls Blit_Record_RLE, with Left and Pitch unused. Bit_Blit sets it before a Blit_Record_Bit call that passes
 // pixels, with Base NULL when the source is not one byte a pixel.
+// The depth shape an RLE blit reads is ZShapeWidth by ZShapeHeight values from ZShapeBase, or ZShapeBase is NULL when it
+// reads none or reads a copy.
 struct BlitRecordSource
 {
 	void const * Base;
@@ -56,6 +58,9 @@ struct BlitRecordSource
 	int Top;
 	int Left;
 	int Pitch;
+	signed char const * ZShapeBase = NULL;
+	int ZShapeWidth = 0;
+	int ZShapeHeight = 0;
 };
 extern BlitRecordSource Blit_Record_Source;
 extern bool (*Blit_Record_RLE)(Surface const & dest, RLEBlitter const & blitter, int x, int y, int width, int height, void const * rows, int leftmargin, int z, int zfraction, int znumerator, int zdenominator, int zwrap, signed char const * zshape, int zshapepitch, int alpha);

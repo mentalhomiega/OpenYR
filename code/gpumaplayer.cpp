@@ -9,6 +9,7 @@
 
 #include "gpumaplayer.h"
 
+#include "alphalighting.h"
 #include "bgfxbackend.h"
 #include "dbgprint.h"
 #include "gpulayer.h"
@@ -25,9 +26,11 @@
 #include "shaders/mapdraw/fs_maplayer.bin.h"
 #include "shaders/mapdraw/fs_maplayerread.bin.h"
 #include "shaders/mapdraw/vs_mapdraw.bin.h"
+#include "shaders/mapdraw/vs_maplayer.bin.h"
 
 static const bgfx::EmbeddedShader _LayerShaders[] = {
 	BGFX_EMBEDDED_SHADER_D3D11(vs_mapdraw),
+	BGFX_EMBEDDED_SHADER_D3D11(vs_maplayer),
 	BGFX_EMBEDDED_SHADER_D3D11(fs_maplayer),
 	BGFX_EMBEDDED_SHADER_D3D11(fs_maplayerread),
 	BGFX_EMBEDDED_SHADER_END()
@@ -35,10 +38,8 @@ static const bgfx::EmbeddedShader _LayerShaders[] = {
 
 static uint64_t const POINT_CLAMP = BGFX_SAMPLER_MIN_POINT | BGFX_SAMPLER_MAG_POINT | BGFX_SAMPLER_MIP_POINT | BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP;
 
-// The store grows by this many rows of texels at a time.
-static int const STORE_ROW_STEP = 256;
-// A blit arena grows by this many rows of bytes at a time.
-static int const ARENA_ROW_STEP = 1024;
+// The fewest rows a store or the arena has; one that is full is made again with twice the rows.
+static int const STORE_ROWS = 512;
 
 enum
 {
@@ -51,8 +52,9 @@ enum
 
 static uint64_t const STATE_COLOUR = BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A;
 static uint64_t const STATE_DEPTH_ONLY = BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_ALWAYS;
-// A blit's alpha is the share of the colour under the pixel that stays: none for a copy, one half below a pixel that
-// darkens. Both kinds have this one state, so that a run of them is one draw.
+// A blit's alpha is the share of the colour under the pixel that stays, from none for a copy to one half below a pixel
+// that darkens. All kinds have this one state, so that a run of them is one draw. The colour under the pixel is not
+// rounded down first: what is left of it below the lowest bit of a 565 channel never reaches that bit.
 static uint64_t const STATE_BLIT = BGFX_STATE_WRITE_RGB | BGFX_STATE_BLEND_FUNC(BGFX_STATE_BLEND_ONE, BGFX_STATE_BLEND_SRC_ALPHA);
 
 static bool _Started = false;
@@ -63,18 +65,27 @@ static bgfx::UniformHandle _TilesSampler = BGFX_INVALID_HANDLE;
 static bgfx::UniformHandle _LayerSampler = BGFX_INVALID_HANDLE;
 static bgfx::UniformHandle _LayerDepthSampler = BGFX_INVALID_HANDLE;
 static bgfx::UniformHandle _LayerUniform = BGFX_INVALID_HANDLE;
-static bgfx::UniformHandle _PixelSampler = BGFX_INVALID_HANDLE;
-static bgfx::UniformHandle _ZShapeSampler = BGFX_INVALID_HANDLE;
+static bgfx::UniformHandle _ArenaSampler = BGFX_INVALID_HANDLE;
+static bgfx::UniformHandle _PictureSampler = BGFX_INVALID_HANDLE;
+static bgfx::UniformHandle _SkipSampler = BGFX_INVALID_HANDLE;
+static bgfx::VertexBufferHandle _Corners = BGFX_INVALID_HANDLE;
 
-// The colour indices and depth shapes of the shape blits a frame repeats, in rows of GPU_LAYER_STORE_WIDTH bytes.
-struct Arena
+// A texture of GPU_LAYER_STORE_WIDTH texels a row that holds a growing list of bytes, of which Sent are up to date.
+struct ByteStore
 {
+	bgfx::TextureFormat::Enum Format;
+	int TexelBytes;
 	bgfx::TextureHandle Texture = BGFX_INVALID_HANDLE;
 	int Rows = 0;
+	std::size_t Sent = 0;
+	std::uint32_t Epoch = 0;
 };
 
-static Arena _PixelArena;
-static Arena _ZShapeArena;
+static ByteStore _Store = { bgfx::TextureFormat::RGBA8, GPU_LAYER_TEXEL_BYTES };
+static ByteStore _PictureStore = { bgfx::TextureFormat::R8, 1 };
+static ByteStore _SkipStore = { bgfx::TextureFormat::R8, 1 };
+// The bytes of the blits whose pictures the picture store could not take, sent whole each frame.
+static ByteStore _ArenaStore = { bgfx::TextureFormat::R8, 1 };
 
 // The layer: a colour and a depth target of the map area's size, addressed as a ring in both directions, so that a
 // scroll moves _OriginX, _OriginY, the texel of the area's top left pixel, and copies nothing.
@@ -93,14 +104,12 @@ static bgfx::TextureHandle _OldDepth = BGFX_INVALID_HANDLE;
 static bgfx::FrameBufferHandle _OldTarget = BGFX_INVALID_HANDLE;
 static float _OldLayer[4] = {};
 
+// The copy of the colour target that a blit reads which rounds the colour under it down before it scales it.
+static bgfx::TextureHandle _Snapshot = BGFX_INVALID_HANDLE;
+
 // True while the targets hold every draw recorded since the full redraw _Epoch counts.
 static bool _Complete = false;
 static unsigned _Epoch = 0;
-
-static bgfx::TextureHandle _Store = BGFX_INVALID_HANDLE;
-static int _StoreRows = 0;
-static std::size_t _StoreSent = 0;
-static std::uint32_t _StoreEpoch = 0;
 
 // The layercheck step's read of the targets.
 static bgfx::TextureHandle _ReadColour = BGFX_INVALID_HANDLE;
@@ -126,7 +135,7 @@ static bool Start(void)
 	if (bgfx::getRendererType() != bgfx::RendererType::Direct3D11) {
 		return(false);
 	}
-	_Program = Create_Embedded_Program(_LayerShaders, "vs_mapdraw", _LayerShaders, "fs_maplayer");
+	_Program = Create_Embedded_Program(_LayerShaders, "vs_maplayer", _LayerShaders, "fs_maplayer");
 	_ReadProgram = Create_Embedded_Program(_LayerShaders, "vs_mapdraw", _LayerShaders, "fs_maplayerread");
 	if (!bgfx::isValid(_Program) || !bgfx::isValid(_ReadProgram)) {
 		DebugString("GPU_LAYER unavailable: the layer programs did not build\n");
@@ -136,8 +145,13 @@ static bool Start(void)
 	_LayerSampler = bgfx::createUniform("s_layer", bgfx::UniformType::Sampler);
 	_LayerDepthSampler = bgfx::createUniform("s_layerz", bgfx::UniformType::Sampler);
 	_LayerUniform = bgfx::createUniform("u_layer", bgfx::UniformType::Vec4);
-	_PixelSampler = bgfx::createUniform("s_layerpix", bgfx::UniformType::Sampler);
-	_ZShapeSampler = bgfx::createUniform("s_zshape", bgfx::UniformType::Sampler);
+	_ArenaSampler = bgfx::createUniform("s_layerarena", bgfx::UniformType::Sampler);
+	_PictureSampler = bgfx::createUniform("s_layerpics", bgfx::UniformType::Sampler);
+	_SkipSampler = bgfx::createUniform("s_layerskips", bgfx::UniformType::Sampler);
+	static float const corners[6][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
+	bgfx::VertexLayout layout;
+	layout.begin().add(bgfx::Attrib::Position, 2, bgfx::AttribType::Float).end();
+	_Corners = bgfx::createVertexBuffer(bgfx::makeRef(corners, sizeof(corners)), layout);
 	_Failed = false;
 	_Started = true;
 	return(true);
@@ -149,6 +163,7 @@ static void Destroy_Targets(void)
 	Release_Handle(_Target);
 	Release_Handle(_Colour);
 	Release_Handle(_Depth);
+	Release_Handle(_Snapshot);
 	_Width = 0;
 	_Height = 0;
 	_Complete = false;
@@ -214,79 +229,92 @@ static bool Size_Targets(int width, int height)
 }
 
 
-// Makes the store texture hold the store's texels, sending only the rows that gained texels.
-static bool Send_Store(GpuLayerState const & state)
+// Makes the store hold the bytes, sending only the rows that gained some. Another epoch means they started afresh.
+static bool Send_Store(ByteStore & store, std::vector<unsigned char> const & bytes, std::uint32_t epoch)
 {
-	std::vector<unsigned char> const & bytes = *state.Store;
-	std::size_t const rowbytes = (std::size_t)GPU_LAYER_STORE_WIDTH * GPU_LAYER_TEXEL_BYTES;
-	int const rows = (int)((bytes.size() + rowbytes - 1) / rowbytes);
-	if (state.StoreEpoch != _StoreEpoch) {
-		_StoreEpoch = state.StoreEpoch;
-		_StoreSent = 0;
-	}
-	if (!bgfx::isValid(_Store) || rows > _StoreRows) {
-		Release_Handle(_Store);
-		_StoreRows = std::max((rows + STORE_ROW_STEP - 1) / STORE_ROW_STEP, 1) * STORE_ROW_STEP;
-		_Store = Create_Texture(GPU_LAYER_STORE_WIDTH, _StoreRows, bgfx::TextureFormat::RGBA8, POINT_CLAMP);
-		_StoreSent = 0;
-		if (!bgfx::isValid(_Store)) {
-			_StoreRows = 0;
-			return(false);
-		}
-		Slow_Draw_Note(SLOW_DRAW_TEXTURE_MADE);
-	}
-	if (bytes.size() <= _StoreSent) {
-		return(true);
-	}
-	int const first = (int)(_StoreSent / rowbytes);
-	bgfx::Memory const * const memory = bgfx::alloc((uint32_t)((rows - first) * rowbytes));
-	std::memset(memory->data, 0, memory->size);
-	std::memcpy(memory->data, &bytes[first * rowbytes], bytes.size() - first * rowbytes);
-	bgfx::updateTexture2D(_Store, 0, 0, 0, (uint16_t)first, GPU_LAYER_STORE_WIDTH, (uint16_t)(rows - first), memory);
-	_StoreSent = bytes.size();
-	return(true);
-}
-
-
-// Makes the arena's texture hold bytes, which a frame's blits read by offset.
-static bool Send_Arena(Arena & arena, void const * bytes, std::size_t size)
-{
-	std::size_t const rowsneeded = (size + GPU_LAYER_STORE_WIDTH - 1) / GPU_LAYER_STORE_WIDTH;
-	if (rowsneeded > bgfx::getCaps()->limits.maxTextureSize) {
+	std::size_t const rowbytes = (std::size_t)GPU_LAYER_STORE_WIDTH * store.TexelBytes;
+	std::size_t const rows = (bytes.size() + rowbytes - 1) / rowbytes;
+	std::size_t const limit = bgfx::getCaps()->limits.maxTextureSize;
+	if (rows > limit) {
 		return(false);
 	}
-	int const rows = (int)rowsneeded;
-	if (!bgfx::isValid(arena.Texture) || rows > arena.Rows) {
-		Release_Handle(arena.Texture);
-		arena.Rows = std::min(std::max((rows + ARENA_ROW_STEP - 1) / ARENA_ROW_STEP, 1) * ARENA_ROW_STEP, (int)bgfx::getCaps()->limits.maxTextureSize);
-		arena.Texture = Create_Texture(GPU_LAYER_STORE_WIDTH, arena.Rows, bgfx::TextureFormat::R8, POINT_CLAMP);
-		if (!bgfx::isValid(arena.Texture)) {
-			arena.Rows = 0;
+	if (store.Epoch != epoch) {
+		store.Epoch = epoch;
+		store.Sent = 0;
+	}
+	if (!bgfx::isValid(store.Texture) || (int)rows > store.Rows) {
+		Release_Handle(store.Texture);
+		store.Rows = (int)std::min(std::max({ rows, (std::size_t)store.Rows * 2, (std::size_t)STORE_ROWS }), limit);
+		store.Texture = Create_Texture(GPU_LAYER_STORE_WIDTH, store.Rows, store.Format, POINT_CLAMP);
+		store.Sent = 0;
+		if (!bgfx::isValid(store.Texture)) {
+			store.Rows = 0;
 			return(false);
 		}
 		Slow_Draw_Note(SLOW_DRAW_TEXTURE_MADE);
 	}
-	if (size == 0) {
+	if (bytes.size() <= store.Sent) {
 		return(true);
 	}
-	bgfx::Memory const * const memory = bgfx::alloc((uint32_t)rows * GPU_LAYER_STORE_WIDTH);
-	std::memcpy(memory->data, bytes, size);
+	std::size_t const first = store.Sent / rowbytes;
+	bgfx::Memory const * const memory = bgfx::alloc((uint32_t)((rows - first) * rowbytes));
+	std::size_t const size = bytes.size() - first * rowbytes;
+	std::memcpy(memory->data, &bytes[first * rowbytes], size);
 	std::memset(memory->data + size, 0, memory->size - size);
-	bgfx::updateTexture2D(arena.Texture, 0, 0, 0, 0, GPU_LAYER_STORE_WIDTH, (uint16_t)rows, memory);
+	Perf_Count(PERF_COUNT_UPLOAD_BYTES, memory->size);
+	Perf_Count(PERF_COUNT_UPLOADS);
+	bgfx::updateTexture2D(store.Texture, 0, 0, 0, (uint16_t)first, GPU_LAYER_STORE_WIDTH, (uint16_t)(rows - first), memory);
+	store.Sent = bytes.size();
 	return(true);
 }
 
 
-// A run of quads that one draw call takes.
+static bool Send_Stores(GpuLayerState const & state)
+{
+	_ArenaStore.Sent = 0;
+	return(Send_Store(_Store, *state.Store, state.StoreEpoch)
+		&& Send_Store(_PictureStore, state.Pictures->Bytes, state.Pictures->Epoch)
+		&& Send_Store(_SkipStore, state.Pictures->Skips, state.Pictures->Epoch)
+		&& Send_Store(_ArenaStore, *state.Arena, 0));
+}
+
+
+// A quad of the layer as the instance data vs_maplayer.sc reads: the target rectangle, the top left corner in the
+// image and in the map area, and what fs_maplayer.sc takes as v_texcoord1 to v_texcoord3.
+struct LayerQuad
+{
+	float Place[4];
+	float Corner[4];
+	float T1[4];
+	float T2[4];
+	float T3[4];
+};
+
+// A run of quads that one draw call takes, in the view this many after VIEW_MAPLAYER.
 struct LayerDraw
 {
 	uint64_t State;
 	int First;
 	int Count;
+	int View;
 };
 
-static std::vector<MapVertex> _Vertices;
+// Where a view copies the colour target into _Snapshot before its draws.
+struct LayerCopy
+{
+	int View;
+	Rect Part;
+};
+
+static std::vector<LayerQuad> _Quads;
 static std::vector<LayerDraw> _Draws;
+static std::vector<LayerCopy> _Copies;
+// The last view of the layer that the draws use, as an offset from VIEW_MAPLAYER.
+static int _View = 0;
+
+// The translucent blits since the last GPU_LAYER line, and those of them that read the colour under them.
+static int _Translucent = 0;
+static int _ReadsUnder = 0;
 
 
 static int Wrapped(int value, int size)
@@ -296,54 +324,59 @@ static int Wrapped(int value, int size)
 }
 
 
+// Calls visit for each part of the area's rectangle that lies whole in the targets' ring, with its place in the targets
+// and its offset from the rectangle's corner.
+template<class Visit>
+static void For_Each_Piece(int x, int y, int width, int height, Visit visit)
+{
+	int const left = Wrapped(x + _OriginX, _Width);
+	int const top = Wrapped(y + _OriginY, _Height);
+	int const right = std::min(width, _Width - left);
+	int const bottom = std::min(height, _Height - top);
+	visit(Rect(left, top, right, bottom), 0, 0);
+	if (right < width) {
+		visit(Rect(0, top, width - right, bottom), right, 0);
+	}
+	if (bottom < height) {
+		visit(Rect(left, 0, right, height - bottom), 0, bottom);
+	}
+	if (right < width && bottom < height) {
+		visit(Rect(0, 0, width - right, height - bottom), right, bottom);
+	}
+}
+
+
 // Adds the quad of width by height area pixels at x, y, which shows the image from sx, sy, split where it crosses
 // the edges of the targets' ring.
 static void Add_Quad(uint64_t state, int x, int y, int width, int height, int sx, int sy, float const * t1, float const * t2, float const * t3)
 {
-	if (_Draws.empty() || _Draws.back().State != state) {
-		_Draws.push_back(LayerDraw{ state, (int)_Vertices.size(), 0 });
+	if (_Draws.empty() || _Draws.back().State != state || _Draws.back().View != _View) {
+		_Draws.push_back(LayerDraw{ state, (int)_Quads.size(), 0, _View });
 	}
-	int const left = Wrapped(x + _OriginX, _Width);
-	int const top = Wrapped(y + _OriginY, _Height);
-	int const widths[2] = { std::min(width, _Width - left), width - std::min(width, _Width - left) };
-	int const heights[2] = { std::min(height, _Height - top), height - std::min(height, _Height - top) };
-	static int const order[6] = { 0, 1, 2, 0, 2, 3 };
-	for (int piece = 0; piece < 4; piece++) {
-		int const pw = widths[piece & 1];
-		int const ph = heights[piece >> 1];
-		if (pw <= 0 || ph <= 0) {
-			continue;
-		}
-		int const dx = (piece & 1) ? widths[0] : 0;
-		int const dy = (piece >> 1) ? heights[0] : 0;
-		float const tx = (float)((piece & 1) ? 0 : left);
-		float const ty = (float)((piece >> 1) ? 0 : top);
-		float const corners[4][2] = { { 0.0f, 0.0f }, { (float)pw, 0.0f }, { (float)pw, (float)ph }, { 0.0f, (float)ph } };
-		for (int i = 0; i < 6; i++) {
-			float const * corner = corners[order[i]];
-			MapVertex v = {};
-			v.X = tx + corner[0];
-			v.Y = ty + corner[1];
-			v.T0[0] = (float)(sx + dx) + corner[0];
-			v.T0[1] = (float)(sy + dy) + corner[1];
-			v.T0[2] = (float)(x + dx) + corner[0];
-			v.T0[3] = (float)(y + dy) + corner[1];
-			std::memcpy(v.T1, t1, sizeof(v.T1));
-			std::memcpy(v.T2, t2, sizeof(v.T2));
-			std::memcpy(v.T3, t3, sizeof(v.T3));
-			_Vertices.push_back(v);
-		}
-		_Draws.back().Count += 6;
-	}
+	For_Each_Piece(x, y, width, height, [&](Rect const & piece, int dx, int dy) {
+		LayerQuad & quad = _Quads.emplace_back();
+		quad.Place[0] = (float)piece.X;
+		quad.Place[1] = (float)piece.Y;
+		quad.Place[2] = (float)piece.Width;
+		quad.Place[3] = (float)piece.Height;
+		quad.Corner[0] = (float)(sx + dx);
+		quad.Corner[1] = (float)(sy + dy);
+		quad.Corner[2] = (float)(x + dx);
+		quad.Corner[3] = (float)(y + dy);
+		std::memcpy(quad.T1, t1, sizeof(quad.T1));
+		std::memcpy(quad.T2, t2, sizeof(quad.T2));
+		std::memcpy(quad.T3, t3, sizeof(quad.T3));
+		_Draws.back().Count++;
+	});
 }
 
 
 static void Add_Far(int x, int y, int width, int height)
 {
 	static float const none[4] = { 0.0f, 1.0f, 0.0f, -1.0f };
-	static float const far[4] = { 65535.0f, (float)MODE_FAR, 0.0f, 0.0f };
+	static float const flat[4] = { 65535.0f, (float)MODE_FAR, 0.0f, 0.0f };
 	if (width > 0 && height > 0) {
-		Add_Quad(STATE_DEPTH_ONLY, x, y, width, height, 0, 0, none, far, none);
+		Add_Quad(STATE_DEPTH_ONLY, x, y, width, height, 0, 0, none, flat, none);
 	}
 }
 
@@ -360,11 +393,55 @@ static void Add_Scroll(int x, int y)
 }
 
 
-static void Build_Draws(std::vector<GpuLayerOp> const & ops, GpuMapLayerTables const & tables)
+// Has the view that holds op number index copy the colours under it first. first is the number of the first op in the
+// view; when an op since then may have changed those colours, the next view starts at index. False means there is no view left.
+static bool Read_Under(std::vector<GpuLayerOp> const & ops, std::size_t & first, std::size_t index)
 {
-	_Vertices.clear();
+	GpuLayerOp const & op = ops[index];
+	Rect const place(op.X, op.Y, op.Width, op.Height);
+	bool const fresh = std::none_of(ops.begin() + first, ops.begin() + index, [&](GpuLayerOp const & before) {
+		bool const moves = before.Kind == GpuLayerOp::SCROLL || before.Kind == GpuLayerOp::RESIZE;
+		bool const colours = (before.Kind == GpuLayerOp::TILE && !before.DepthOnly) || before.Kind == GpuLayerOp::BLIT;
+		return(moves || (colours && place.Is_Overlapping(Rect(before.X, before.Y, before.Width, before.Height))));
+	});
+	if (!fresh) {
+		if (VIEW_MAPLAYER + _View == VIEW_MAPLAYER_LAST) {
+			return(false);
+		}
+		_View++;
+		first = index;
+	}
+	For_Each_Piece(op.X, op.Y, op.Width, op.Height, [](Rect const & piece, int, int) {
+		_Copies.push_back(LayerCopy{ _View, piece });
+	});
+	return(true);
+}
+
+
+// Turns the record into quads, draws and copies. False means the blits that read the colour under them need more views
+// than there are.
+static bool Build_Draws(GpuLayerState const & state, GpuMapLayerTables const & tables)
+{
+	_Quads.clear();
 	_Draws.clear();
-	for (GpuLayerOp const & op : ops) {
+	_Copies.clear();
+	_View = 0;
+	static std::vector<GpuMapLayerTables::RowsType> rows;
+	rows.clear();
+	for (GpuLayerTable const & table : *state.Tables) {
+		rows.push_back(tables.Rows(table.Translator, table.Remap));
+	}
+	auto const set_table = [](GpuLayerOp const & op, float * t1) {
+		if (op.Table >= 0) {
+			GpuMapLayerTables::RowsType const & placed = rows[op.Table];
+			t1[2] = (float)placed.Translator;
+			t1[3] = placed.Remap < 0 ? -1.0f : (float)(placed.Remap + AlphaLightingRemapClass::Level_Row(op.Level));
+		}
+	};
+	std::vector<GpuLayerOp> const & ops = *state.Ops;
+	std::size_t first = 0;
+	for (std::size_t index = 0; index < ops.size(); index++) {
+		GpuLayerOp const & op = ops[index];
 		switch (op.Kind) {
 			case GpuLayerOp::DEPTH_CLEAR:
 				Add_Far(0, 0, _Width, _Height);
@@ -384,72 +461,102 @@ static void Build_Draws(std::vector<GpuLayerOp> const & ops, GpuMapLayerTables c
 			}
 			case GpuLayerOp::TILE: {
 				float t1[4] = { (float)op.Image, (float)op.Pitch, 0.0f, -1.0f };
-				tables.Rows(op.Translator, op.Remap, op.Level, t1[2], t1[3]);
+				set_table(op, t1);
 				float const t2[4] = { (float)op.Value, (float)(op.DepthOnly ? MODE_FLAT : MODE_TILE), 0.0f, 0.0f };
 				static float const t3[4] = { 0.0f, 0.0f, -1.0f, 0.0f };
-				uint64_t const state = op.DepthOnly ? STATE_DEPTH_ONLY : op.Depth ? STATE_COLOUR | BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_LEQUAL : STATE_COLOUR;
-				Add_Quad(state, op.X, op.Y, op.Width, op.Height, op.SourceX, op.SourceY, t1, t2, t3);
+				uint64_t const blend = op.DepthOnly ? STATE_DEPTH_ONLY : op.Depth ? STATE_COLOUR | BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_LEQUAL : STATE_COLOUR;
+				Add_Quad(blend, op.X, op.Y, op.Width, op.Height, op.SourceX, op.SourceY, t1, t2, t3);
 				break;
 			}
 			case GpuLayerOp::BLIT: {
-				float t1[4] = { (float)op.Image, (float)op.Pitch, 0.0f, -1.0f };
-				if (op.Translator != NULL) {
-					tables.Rows(op.Translator, op.Remap, op.Level, t1[2], t1[3]);
+				_Translucent += op.Blend >= GpuLayerOp::LUCENT25;
+				if (op.Blend == GpuLayerOp::LUCENT75) {
+					_ReadsUnder++;
+					if (!Read_Under(ops, first, index)) {
+						return(false);
+					}
 				}
-				// The arenas outgrow the whole numbers a float holds, so an offset goes as a row and a column.
-				t1[0] = (float)(op.Image / GPU_LAYER_STORE_WIDTH);
-				float const t2[4] = { (float)op.ZFirst, (float)(MODE_BLIT + (op.Blend == GpuLayerOp::DARKEN ? 8 : 0)), (float)(op.ZFraction + GPU_LAYER_Z_STEP_LIMIT * op.ZNumerator), (float)(op.Image % GPU_LAYER_STORE_WIDTH) };
-				float const t3[4] = { (float)op.ZDenominator, (float)op.ZWrap, op.ZShape < 0 ? -1.0f : (float)(op.ZShape / GPU_LAYER_STORE_WIDTH), op.ZShape < 0 ? 0.0f : (float)(op.ZShape % GPU_LAYER_STORE_WIDTH) };
-				uint64_t state = STATE_BLIT;
+				// The stores outgrow the whole numbers a float holds, so an offset goes as a row and a column.
+				float t1[4] = { (float)(op.Image / GPU_LAYER_STORE_WIDTH), (float)op.Pitch, 0.0f, -1.0f };
+				set_table(op, t1);
+				int const flags = MODE_BLIT + 8 * op.Blend + 64 * op.ImageInArena + 128 * op.ZShapeInArena;
+				float const t2[4] = { (float)op.ZFirst, (float)flags, (float)(op.ZFraction + GPU_LAYER_Z_STEP_LIMIT * op.ZNumerator), (float)(op.Image % GPU_LAYER_STORE_WIDTH) };
+				float t3[4] = { (float)op.ZDenominator, (float)op.ZWrap, -1.0f, 0.0f };
+				if (op.ZShape >= 0) {
+					t3[0] = (float)op.ZShapePitch;
+					t3[2] = (float)(op.ZShape / GPU_LAYER_STORE_WIDTH);
+					t3[3] = (float)(op.ZShape % GPU_LAYER_STORE_WIDTH);
+				}
+				uint64_t blend = STATE_BLIT;
 				if (op.DepthTest) {
 					// The blitters draw a pixel whose depth is below the layer's.
-					state |= BGFX_STATE_DEPTH_TEST_LESS | (op.DepthWrite ? BGFX_STATE_WRITE_Z : 0);
+					blend |= BGFX_STATE_DEPTH_TEST_LESS | (op.DepthWrite ? BGFX_STATE_WRITE_Z : 0);
 				}
-				Add_Quad(state, op.X, op.Y, op.Width, op.Height, 0, 0, t1, t2, t3);
+				Add_Quad(blend, op.X, op.Y, op.Width, op.Height, 0, 0, t1, t2, t3);
 				break;
 			}
 		}
 	}
+	return(true);
+}
+
+
+static void Set_Layer_View(bgfx::ViewId view)
+{
+	float projection[16];
+	Backend_Build_Ortho_Projection(projection, _Width, _Height);
+	bgfx::setViewFrameBuffer(view, _Target);
+	bgfx::setViewRect(view, 0, 0, (uint16_t)_Width, (uint16_t)_Height);
+	bgfx::setViewTransform(view, NULL, projection);
+	bgfx::setViewMode(view, bgfx::ViewMode::Sequential);
+	bgfx::setViewClear(view, BGFX_CLEAR_NONE);
 }
 
 
 static bool Submit_Draws(GpuMapLayerTables const & tables)
 {
-	if (_Vertices.empty()) {
+	if (_Quads.empty()) {
 		return(true);
 	}
-	uint32_t const count = (uint32_t)_Vertices.size();
-	if (bgfx::getAvailTransientVertexBuffer(count, *tables.Layout) < count) {
+	uint32_t const count = (uint32_t)_Quads.size();
+	if (bgfx::getAvailInstanceDataBuffer(count, sizeof(LayerQuad)) < count) {
 		return(false);
 	}
-	bgfx::TransientVertexBuffer buffer;
-	bgfx::allocTransientVertexBuffer(&buffer, count, *tables.Layout);
-	std::memcpy(buffer.data, _Vertices.data(), count * sizeof(MapVertex));
-
-	float projection[16];
-	Backend_Build_Ortho_Projection(projection, _Width, _Height);
-	bgfx::setViewFrameBuffer(VIEW_MAPLAYER, _Target);
-	bgfx::setViewRect(VIEW_MAPLAYER, 0, 0, (uint16_t)_Width, (uint16_t)_Height);
-	bgfx::setViewTransform(VIEW_MAPLAYER, NULL, projection);
-	bgfx::setViewMode(VIEW_MAPLAYER, bgfx::ViewMode::Sequential);
-	bgfx::setViewClear(VIEW_MAPLAYER, BGFX_CLEAR_NONE);
-	for (LayerDraw const & draw : _Draws) {
-		if (draw.Count == 0) {
-			continue;
+	if (!_Copies.empty() && !bgfx::isValid(_Snapshot)) {
+		_Snapshot = Create_Texture(_Width, _Height, bgfx::TextureFormat::RGBA16, BGFX_TEXTURE_BLIT_DST | POINT_CLAMP);
+		if (!bgfx::isValid(_Snapshot)) {
+			return(false);
 		}
+	}
+	bgfx::InstanceDataBuffer buffer;
+	bgfx::allocInstanceDataBuffer(&buffer, count, sizeof(LayerQuad));
+	std::memcpy(buffer.data, _Quads.data(), count * sizeof(LayerQuad));
+
+	for (int view = 0; view <= _View; view++) {
+		Set_Layer_View((bgfx::ViewId)(VIEW_MAPLAYER + view));
+	}
+	// A view's copies run before its draws, so they hold what the views before it drew.
+	for (LayerCopy const & copy : _Copies) {
+		bgfx::blit((bgfx::ViewId)(VIEW_MAPLAYER + copy.View), _Snapshot, (uint16_t)copy.Part.X, (uint16_t)copy.Part.Y, _Colour, (uint16_t)copy.Part.X, (uint16_t)copy.Part.Y, (uint16_t)copy.Part.Width, (uint16_t)copy.Part.Height);
+	}
+	for (LayerDraw const & draw : _Draws) {
 		tables.Bind();
-		bgfx::setTexture(0, _TilesSampler, _Store);
-		bgfx::setTexture(5, _ZShapeSampler, _ZShapeArena.Texture);
-		bgfx::setTexture(7, _PixelSampler, _PixelArena.Texture);
-		if (bgfx::isValid(_OldColour)) {
+		bgfx::setTexture(0, _TilesSampler, _Store.Texture);
+		bgfx::setTexture(7, _ArenaSampler, _ArenaStore.Texture);
+		bgfx::setTexture(10, _PictureSampler, _PictureStore.Texture);
+		bgfx::setTexture(11, _SkipSampler, _SkipStore.Texture);
+		if (draw.State == (STATE_COLOUR | STATE_DEPTH_ONLY)) {
 			bgfx::setTexture(8, _LayerSampler, _OldColour);
 			bgfx::setTexture(9, _LayerDepthSampler, _OldDepth);
+		} else if (bgfx::isValid(_Snapshot)) {
+			bgfx::setTexture(8, _LayerSampler, _Snapshot);
 		}
-		bgfx::setVertexBuffer(0, &buffer, (uint32_t)draw.First, (uint32_t)draw.Count);
+		bgfx::setVertexBuffer(0, _Corners);
+		bgfx::setInstanceDataBuffer(&buffer, (uint32_t)draw.First, (uint32_t)draw.Count);
 		bgfx::setState(draw.State);
-		bgfx::submit(VIEW_MAPLAYER, _Program);
+		bgfx::submit((bgfx::ViewId)(VIEW_MAPLAYER + draw.View), _Program);
 	}
-	Perf_Count(PERF_COUNT_GPU_LAYER_QUADS, count / 6);
+	Perf_Count(PERF_COUNT_GPU_LAYER_QUADS, count);
 	return(true);
 }
 
@@ -530,10 +637,8 @@ void GpuMapLayer_For_Each_Table(std::function<void(unsigned short const *, Alpha
 	if (!state.Valid) {
 		return;
 	}
-	for (GpuLayerOp const & op : *state.Ops) {
-		if ((op.Kind == GpuLayerOp::TILE || op.Kind == GpuLayerOp::BLIT) && op.Translator != NULL) {
-			visit(op.Translator, op.Remap);
-		}
+	for (GpuLayerTable const & table : *state.Tables) {
+		visit(table.Translator, table.Remap);
 	}
 }
 
@@ -559,9 +664,7 @@ void GpuMapLayer_Submit(GpuMapLayerTables const & tables)
 		_Complete = false;
 		return;
 	}
-	Build_Draws(*state.Ops, tables);
-	if (!Send_Store(state) || !Send_Arena(_PixelArena, state.Pixels->data(), state.Pixels->size())
-		|| !Send_Arena(_ZShapeArena, state.ZShapes->data(), state.ZShapes->size()) || !Submit_Draws(tables)) {
+	if (!Build_Draws(state, tables) || !Send_Stores(state) || !Submit_Draws(tables)) {
 		GpuLayer_Invalidate("the layer's draws do not fit the frame");
 		Release_Old_Targets();
 		_Complete = false;
@@ -608,7 +711,9 @@ void GpuMapLayer_After_Frame(std::uint32_t frame)
 		}
 	}
 	if (first == pixels) {
-		DebugString("GPU_LAYER frame %d: %dx%d, colour differing 0, depth differing 0\n", _ExpectedFrame, _ExpectedPart.Width, _ExpectedPart.Height);
+		DebugString("GPU_LAYER frame %d: %dx%d, colour differing 0, depth differing 0, translucent blits %d, of them reading back %d\n", _ExpectedFrame, _ExpectedPart.Width, _ExpectedPart.Height, _Translucent, _ReadsUnder);
+		_Translucent = 0;
+		_ReadsUnder = 0;
 		return;
 	}
 	unsigned char const * const read = &_ReadPixels[first * 4];
@@ -622,13 +727,12 @@ void GpuMapLayer_Shutdown(void)
 {
 	Destroy_Targets();
 	Release_Old_Targets();
-	Release_Handle(_Store);
-	Release_Handle(_PixelArena.Texture);
-	Release_Handle(_ZShapeArena.Texture);
-	_PixelArena.Rows = 0;
-	_ZShapeArena.Rows = 0;
-	_StoreRows = 0;
-	_StoreSent = 0;
+	for (ByteStore * store : { &_Store, &_PictureStore, &_SkipStore, &_ArenaStore }) {
+		Release_Handle(store->Texture);
+		store->Rows = 0;
+		store->Sent = 0;
+	}
+	Release_Handle(_Corners);
 	Release_Handle(_ReadTarget);
 	Release_Handle(_ReadColour);
 	Release_Handle(_Readback);
@@ -637,7 +741,7 @@ void GpuMapLayer_Shutdown(void)
 	_ReadPending = false;
 	Release_Handle(_Program);
 	Release_Handle(_ReadProgram);
-	for (bgfx::UniformHandle * uniform : { &_TilesSampler, &_LayerSampler, &_LayerDepthSampler, &_LayerUniform, &_PixelSampler, &_ZShapeSampler }) {
+	for (bgfx::UniformHandle * uniform : { &_TilesSampler, &_LayerSampler, &_LayerDepthSampler, &_LayerUniform, &_ArenaSampler, &_PictureSampler, &_SkipSampler }) {
 		Release_Handle(*uniform);
 	}
 	_Started = false;

@@ -36,15 +36,22 @@ struct MapVertex
 };
 
 // What the layer draws with, which gpumap.cpp owns. Rows gives the first row of a translator in the stacked
-// translators and the row of a lighting remap's level in the stacked remaps; Bind binds the stacks and the alpha buffer.
+// translators and of a lighting remap in the stacked remaps, or -1 for no remap; Bind binds the stacks and the alpha
+// buffer.
 struct GpuMapLayerTables
 {
+	struct RowsType
+	{
+		int Translator;
+		int Remap;
+	};
+
 	bgfx::VertexLayout const * Layout;
-	std::function<void(unsigned short const * translator, AlphaLightingRemapClass const * remap, int level, float & lutfirst, float & alutrow)> Rows;
+	std::function<RowsType(unsigned short const * translator, AlphaLightingRemapClass const * remap)> Rows;
 	std::function<void(void)> Bind;
 };
 
-// Calls visit for the translator and lighting remap of every tile draw waiting to be repeated.
+// Calls visit for each translator and lighting remap that the draws waiting to be repeated go through.
 void GpuMapLayer_For_Each_Table(std::function<void(unsigned short const *, AlphaLightingRemapClass const *)> const & visit);
 
 // Repeats the recorded draws into the layer's targets. Call it once a frame before the map pass is drawn, after the

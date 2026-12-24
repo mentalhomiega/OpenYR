@@ -88,6 +88,7 @@
 #include "rules.h"
 #include "savestream.h"
 #include "scenario.h"
+#include "shapememory.h"
 #include "shapeset.h"
 #include "sun.h"
 #include "swizzle.h"
@@ -721,6 +722,7 @@ void BuildingTypeClass::Init_Anim(BStateType state, int start, int count, int ra
 void BuildingTypeClass::Fetch_Z_Data(void)
 {
 	if (BuildingZShape != NULL) {
+		Shape_Memory_Retire(BuildingZShape);
 		delete [] (char*) BuildingZShape;
 		BuildingZShape = NULL;
 	}
@@ -742,6 +744,7 @@ void BuildingTypeClass::Fetch_Z_Data(void)
 			}
 		}
 	}
+	Shape_Memory_Register(BuildingZShape, (std::size_t)size);
 }
 
 
