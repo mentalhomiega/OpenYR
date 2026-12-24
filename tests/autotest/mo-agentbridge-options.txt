@@ -1,0 +1,15 @@
+; The agent bridge lists only types a factory of the player can build, as the sidebar does. In Mental Omega the player gets an
+; Allied base with a War Factory, and bridgeoptions writes what an observation would list.
+; Expected: no line for CHRP, MAMM or WORMQ, which no factory builds; FV, ETNK and E1 are listed. Before the fix the list held
+; CHRP, MAMM, WORMQ and other types without a factory, and a produce order for one was accepted.
+; Run: scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-agentbridge-options.txt -Mods MentalOmega -Seconds 120 -Filter "AUTOTEST   bridgeoption|xception"
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+300 own GAPOWR 56 40
+301 own GAPOWR 56 43
+302 own GAAIRC 60 40
+303 own GAPILE 52 40
+304 own GAWEAP 62 50
+600 bridgeoptions
+601 quit

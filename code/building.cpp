@@ -7295,6 +7295,10 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 			if (release) {
 				docked->Enter_Idle_Mode(false, true);
 				docked->Set_Mission(MISSION_GUARD);
+				// Without this an aircraft released as its landing starts takes up no later order; gamemd leaves it so.
+				if (docked->RTTI == RTTI_AIRCRAFT) {
+					static_cast<AircraftClass *>(docked)->Allow_New_Mission();
+				}
 				docked->Advance_Waypoint_Path();
 			}
 		}

@@ -162,6 +162,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `iq` | Writes each house's base IQ (the map's `IQ=`, 0 for a skirmish computer), its effective IQ, and whether each [IQ] gate is open for it |
 | `owners <TypeID>` | Writes the type's owner bits and each house's country bit to the debug log |
 | `canbuild <TypeID>` | Writes each house's own and acted country, the type's `RequiredHouses` and `ForbiddenHouses`, and whether `Can_Build` allows the type for that house now |
+| `bridgeoptions` | Writes `bridgeoption <class> <type>` for each type the agent bridge lists in its observation's `options` ([PLAYTEST.md](PLAYTEST.md)) |
 | `anims` | Writes the first entries of the animation list to the debug log |
 | `liveanims [TypeID]` | Writes each live animation, or only those of the named type, with its cell, loops left, delay, rate, stage, and whether it is attached to a cell or an object, then how many it listed. With `sounds 1`, each update of an animation with a start sound writes a `Sound follows:` line at its cell |
 | `particlepalette <TypeID>` | Writes the `Palette` key of the particle type, which is the `CustomPalette` of the art section for its picture when the rules give none, and whether that palette file was found. A type without one logs an empty name and draws with the animation palette |

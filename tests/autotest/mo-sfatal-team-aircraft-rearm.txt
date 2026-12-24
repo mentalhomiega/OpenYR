@@ -1,0 +1,12 @@
+; A computer team's aircraft released by their airfields during a landing go on with the team (BuildingClass::Do_MISSION_REPAIR).
+; In the Mental Omega mission Fatal Impact [SFATAL] four Foxtrots attack as a team and rearm on two airfields.
+; Expected: at 3000 and 4000 the team's four stand on the airfield at 148,142 to 149,151 with 2 rounds each, on Guard or Sleep,
+; and at 5000 they attack again. Before the fix one stood at 149,149 on Guard with full ammunition from before frame 500 to the
+; end, and the other three kept going back to their airfields with none.
+; Run: scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-sfatal-team-aircraft-rearm.txt -Mods MentalOmega -Map SFATAL.MAP -Campaign -Seconds 200 -Filter "AUTOTEST   wpstate|xception"
+5 runtrigger 01001879
+500 wpstate FOX
+3000 wpstate FOX
+4000 wpstate FOX
+5000 wpstate FOX
+5001 quit

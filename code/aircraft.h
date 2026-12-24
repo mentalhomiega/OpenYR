@@ -86,6 +86,7 @@ class AircraftClass : public FootClass, public IFlyControl
 
 		virtual bool Commence(void) override;
 		virtual bool Ready_To_Commence(void) override;
+		void Allow_New_Mission(void) {IsReadyToCommence = true;}
 		virtual void Assign_Mission(MissionType mission) override;
 		virtual void Set_Mission(MissionType mission) override;
 		virtual void Override_Mission(MissionType mission, AbstractClass * tarcom, AbstractClass * navcom) override;
