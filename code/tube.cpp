@@ -280,6 +280,10 @@ ClassID TubeClass::Class_ID(void) const
 
 bool Tunnel_Blocks_Entry(CellClass const * cellptr, FacingType dir, TubeClass const * tunnel)
 {
+	if (Tubes.Count() == 0) {
+		return(false);
+	}
+
 	if (tunnel != NULL) {
 		int dist = abs(dir - tunnel->EnterDir);
 		if (dist > 2 && dist < 6 && dir != FACING_NONE) {

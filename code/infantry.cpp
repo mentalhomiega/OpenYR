@@ -2174,10 +2174,6 @@ MoveType InfantryClass::Can_Enter_Cell(CellClass const * cellptr, FacingType dir
 	//if ((unsigned)cell >= MAP_CELL_TOTAL) return(MOVE_NO);
 
 	bool isbridge = cellptr->IsUnderBridge && (cell_height == -1 || abs(cell_height - cellptr->Height) > 1);
-	unsigned char flag = cellptr->Flag.Composite;
-	HousesType inftype = cellptr->InfType;
-	bool vehicleflag = cellptr->Flag.Occupy.Vehicle;
-
 	TubeClass *tube = cellptr->Get_Tunnel();
 
 	if (dir == FACING_COUNT) {
@@ -2191,7 +2187,7 @@ MoveType InfantryClass::Can_Enter_Cell(CellClass const * cellptr, FacingType dir
 		return(MOVE_NO);
 	}
 
-	if (cell_height - cellptr->Height > 4) {
+	if (cell_height - cellptr->Height > FREE_DROP_LEVELS) {
 		return(MOVE_OK);
 	}
 
@@ -2199,17 +2195,32 @@ MoveType InfantryClass::Can_Enter_Cell(CellClass const * cellptr, FacingType dir
 		return(MOVE_NO);
 	}
 
-	if (cell_height != -1 && cellptr->IsUnderBridge && cell_height == cellptr->Height + BRIDGE_CELL_HEIGHT) {
-		flag = cellptr->BridgeFlag.Composite;
-		inftype = cellptr->BridgeInfType;
-		vehicleflag = cellptr->BridgeFlag.Occupy.Vehicle;
-	}
-
 	/*
 	**	If moving off the edge of the map, then consider that an illegal move.
 	*/
 	if (IsLocked && !ScenarioInit && !Map.In_Local_Radar(cellptr) && !Is_Allowed_To_Leave_Map()) {
 		return(MOVE_NO);
+	}
+
+	return(Occupied_Cell_Verdict(cellptr, cell_height, isbridge));
+}
+
+
+/// <summary>
+/// Gives the part of the Can_Enter_Cell verdict that reads what stands in the cell, the ground included. The
+/// levels, the tunnels and the edge of the map have to allow the step already.
+/// </summary>
+/// <param name="cell_height">The height the soldier enters at, or -1 when it is not known.</param>
+/// <param name="isbridge">Does the step lead onto the bridge deck over the cell?</param>
+MoveType InfantryClass::Occupied_Cell_Verdict(CellClass const * cellptr, int cell_height, bool isbridge) const
+{
+	unsigned char flag = cellptr->Flag.Composite;
+	HousesType inftype = cellptr->InfType;
+	bool vehicleflag = cellptr->Flag.Occupy.Vehicle;
+	if (cell_height != -1 && cellptr->IsUnderBridge && cell_height == cellptr->Height + BRIDGE_CELL_HEIGHT) {
+		flag = cellptr->BridgeFlag.Composite;
+		inftype = cellptr->BridgeInfType;
+		vehicleflag = cellptr->BridgeFlag.Occupy.Vehicle;
 	}
 
 	MoveType retval = MOVE_OK;
@@ -2261,7 +2272,7 @@ MoveType InfantryClass::Can_Enter_Cell(CellClass const * cellptr, FacingType dir
 				return(MOVE_NO);
 			}
 
-			if (Is_Vehicle_Captor(obj) && Is_Strange_For_Thief(obj) && NavCom == obj && !obj->TClass->IsTrain) {
+			if (NavCom == obj && Is_Vehicle_Captor(obj) && Is_Strange_For_Thief(obj) && !obj->TClass->IsTrain) {
 				return(MOVE_OK);
 			}
 

@@ -1,0 +1,31 @@
+; Several units of one type that ask for the same goal while it is shut off, and again once it is open.
+; A ring of walls round 67,55 has one gap, at 66,55, which holds a crate. A computer house's infantry cannot
+; enter a crate cell (InfantryClass::Overlay_Blocks_Entry), so none of the six soldiers outside can reach
+; 67,55. PathUnrestrictedFallback adds a search of the whole map to each request, and those searches share one
+; proof that the goal is shut off (AStarClass::UnreachedGoal). The crate is then taken off the cell as a
+; pick-up does, which opens the way for all of them.
+; Expected: every `findpath` line before `removecrate` says none, and every one after it says found.
+; With OPENYR_PATHFAIL_CHECK=1 the searches run beside the proof; the log must hold no DIFFERENCE.
+; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/path-shared-shut-off-goal.txt -Seconds 90 -Filter "AUTOTEST   findpath|AUTOTEST removecrate|DIFFERENCE|Exception"
+2 rule PathUnrestrictedFallback 1
+30 command CenterBase
+300 enemy E1 62 52
+300 enemy E1 62 58
+300 enemy E1 63 55
+300 enemy E1 70 52
+300 enemy E1 70 58
+300 enemy E1 71 55
+310 wall GAWALL 66 54
+311 wall GAWALL 67 54
+312 wall GAWALL 68 54
+313 wall GAWALL 68 55
+314 wall GAWALL 68 56
+315 wall GAWALL 67 56
+316 wall GAWALL 66 56
+317 crateat money 66 55
+400 reveal
+410 enemyfindpath E1 67 55
+411 enemyfindpath E1 67 55
+420 removecrate 66 55
+430 enemyfindpath E1 67 55
+440 quit

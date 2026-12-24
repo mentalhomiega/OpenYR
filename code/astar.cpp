@@ -132,6 +132,48 @@ static Cell Follow_Path2(Cell const & cell, int count, FacingType const * path)
 }
 
 
+/// <summary>
+/// Fetches the slot in PredictedPath that stands for a cell. Every cell that is not in the map
+/// array shares the last slot, as every off-map lookup shares one cell object.
+/// </summary>
+static int Predicted_Path_Slot(CellClass const * cell)
+{
+	int cellnum = cell->CellID.X + cell->CellID.Y * MAP_CELL_H;
+	if (cellnum >= 0 && cellnum < MAP_CELL_TOTAL && Map.Array[cellnum] == cell) {
+		return(cellnum);
+	}
+	return(MAP_CELL_TOTAL);
+}
+
+
+// Does something stand in the cell, or has reserved it? A verdict on such a cell reads the objects.
+static bool Path_Cell_Is_Occupied(CellClass const * cell)
+{
+	return(cell->Cell_Occupier(false) != NULL || cell->Cell_Occupier(true) != NULL
+		|| (cell->Flag.Composite & 0x3F) != 0 || (cell->BridgeFlag.Composite & 0x3F) != 0
+		|| cell->InfType != HOUSE_NONE || cell->BridgeInfType != HOUSE_NONE);
+}
+
+
+// Does a wall or crate overlay stand in the cell? Path_Cell_Is_Occupied does not see overlays.
+static bool Path_Cell_Has_Wall_Or_Crate(CellClass const * cell)
+{
+	if (cell->Overlay == OVERLAY_NONE) {
+		return(false);
+	}
+	OverlayTypeClass const * overlay = OverlayTypes[cell->Overlay];
+	return(overlay->IsWall || overlay->IsCrate);
+}
+
+
+// Can the verdict on the cell change without a terrain change? Walls and crates come and go with
+// objects, so the cell's verdict has to be read again each time.
+static bool Path_Cell_Is_Dynamic(CellClass const * cell)
+{
+	return(Path_Cell_Has_Wall_Or_Crate(cell) || Path_Cell_Is_Occupied(cell));
+}
+
+
 // Terrain changes are counted per block of 8 by 8 cells.
 enum {
 	TERRAIN_BLOCKS_WIDE = MAP_CELL_W / 8 + 1,
@@ -166,6 +208,73 @@ static float const _facing_costs[FACING_COUNT] = {
 
 
 /// <summary>
+/// Counts the occupiers that wait one behind the other, starting with the first one of a cell and going on
+/// with the first one of the cell each is about to enter.
+/// </summary>
+/// <returns>Returns with the length of the line, or CHAIN_LIMIT when it has that many occupiers or more,
+/// or ends at something that will not move out of the way.</returns>
+int AStarClass::Moving_Chain_Length(CellClass const * cell, bool on_bridge)
+{
+	int walked[CHAIN_LIMIT];
+	int count = 0;
+	int rest = CHAIN_LIMIT;
+
+	while (count < CHAIN_LIMIT) {
+		// The off-map cell stands for many locations, so its lines are followed each time.
+		int const slot = Predicted_Path_Slot(cell);
+		int const state = 2 * slot + (on_bridge ? 1 : 0);
+		if (slot < MAP_CELL_TOTAL && Chains[state].Stamp == ChainID) {
+			rest = Chains[state].Length;
+			break;
+		}
+
+		FootClass const * occupier = (FootClass const *)cell->Cell_Occupier(on_bridge);
+		if (occupier == NULL) {
+			rest = 0;
+			break;
+		}
+		if (!occupier->Is_Foot()) {
+			break;
+		}
+
+		FacingType facing;
+		if (occupier->Speed == 0.0) {
+			facing = occupier->Path[0];
+			if (facing == FACING_NONE) {
+				rest = 0;
+				break;
+			}
+			if (facing == FACING_COUNT) {
+				break;
+			}
+		} else {
+			facing = occupier->PrimaryFacing.Current().As_Dir8();
+		}
+
+		walked[count++] = state;
+		cell = &Map[::Adjacent_Cell(occupier->Get_Cell(), facing)];
+		on_bridge = cell->IsUnderBridge && (occupier->IsOnBridge || occupier->Get_Cell_Ptr()->Height - cell->Height > 2);
+	}
+
+	// Past the limit nothing is known of the rest of the line, only that the first cell's line is that long.
+	int const known = count < CHAIN_LIMIT ? count : 1;
+	for (int i = 0; i < known && i < count; i++) {
+		Chains[walked[i]] = {ChainID, std::min(count - i + rest, (int)CHAIN_LIMIT)};
+	}
+	return(std::min(count + rest, (int)CHAIN_LIMIT));
+}
+
+
+void AStarClass::Forget_Chains(void)
+{
+	if (++ChainID == 0) {
+		std::fill(Chains.begin(), Chains.end(), ChainMark{0, 0});
+		ChainID = 1;
+	}
+}
+
+
+/// <summary>
 /// Determines the cost of stepping from one cell into the next.
 /// The base cost comes from why the destination cell is passable or not. Cells that another
 /// object is already about to walk through are priced up, traffic that is itself moving out
@@ -195,52 +304,8 @@ double AStarClass::Get_Movement_Cost(CellClass **from, CellClass **to, bool brid
 
 	float cost = _costs[move];
 
-	FootClass *next_occupier;
-	FootClass * occupier;
-	CellClass * cellptr = to_cell;
-
-	bool on_bridge = bridge;
-
 	if (move == MOVE_MOVING_BLOCK) {
-		occupier = (FootClass *)cellptr->Cell_Occupier(on_bridge);
-		bool clear = false;
-		int depth = 0;
-		if (Avoidance == AVOIDANCE_NONE) {
-			while (depth < 10) {
-				if (occupier == NULL) {
-					clear = true;
-					break;
-				}
-
-				if (!occupier->Is_Foot()) {
-					clear = false;
-					break;
-				}
-
-				FacingType facing;
-
-				if (occupier->Speed == 0.0) {
-					facing = occupier->Path[0];
-					if (facing == FACING_NONE) {
-						clear = true;
-						break;
-					}
-
-					if (facing == FACING_COUNT) {
-						break;
-					}
-				} else {
-					facing = occupier->PrimaryFacing.Current().As_Dir8();
-				}
-
-				cellptr = &Map[::Adjacent_Cell(occupier->Get_Cell(), facing)];
-				on_bridge = cellptr->IsUnderBridge && (occupier->IsOnBridge || occupier->Get_Cell_Ptr()->Height - cellptr->Height > 2);
-				next_occupier = (FootClass *)cellptr->Cell_Occupier(on_bridge);
-				occupier = (FootClass *)next_occupier;
-				depth++;
-			}
-		}
-
+		bool const clear = Avoidance == AVOIDANCE_NONE && Moving_Chain_Length(to_cell, bridge) < CHAIN_LIMIT;
 		if (!clear || Avoidance != AVOIDANCE_NONE) {
 			cost = 4.0f;
 		}
@@ -303,7 +368,73 @@ double AStarClass::Get_Movement_Cost(CellClass **from, CellClass **to, bool brid
 /// </summary>
 float AStarClass::Step_Cost(CellClass ** from, CellClass ** to, bool bridge, MoveType move, FootClass * foot, FacingType face)
 {
-	return((float)(Get_Movement_Cost(from, to, bridge, move, foot) * MovementCostMultiplier + _facing_costs[face]));
+	return(Price_Step(Get_Movement_Cost(from, to, bridge, move, foot), face));
+}
+
+
+float AStarClass::Price_Step(double cost, FacingType face) const
+{
+	return((float)(cost * MovementCostMultiplier + _facing_costs[face]));
+}
+
+
+/// <summary>
+/// Reads what the entry test asks of the mover before it looks at what stands in the cell. The rules hold
+/// while the mover and the lands do not change, so for one search.
+/// </summary>
+void AStarClass::Read_Step_Rules(FootClass * foot, StepRules & rules)
+{
+	rules.IsInfantry = foot->RTTI == RTTI_INFANTRY;
+	rules.IsUsable = Is_Terrain_Mover(foot);
+	rules.IsHeldOnMap = foot->IsLocked && !ScenarioInit && !foot->Is_Allowed_To_Leave_Map();
+	bool const is_ground_ignored = rules.IsInfantry && foot->IsTethered;
+	for (int land = 0; land < LAND_COUNT; land++) {
+		rules.IsClosed[land] = !is_ground_ignored && Ground[land].Cost[foot->TClass->Speed] == 0;
+	}
+	for (int face = FACING_FIRST; face < FACING_COUNT; face++) {
+		rules.StepCost[face] = Price_Step(1.0f, (FacingType)face);
+	}
+}
+
+
+// Do the levels, the bridges and the edge of the map allow the step, whatever the ground is and whatever stands
+// in the cell? `bridge` is set to true when the ground of the cell does not matter to the step.
+bool AStarClass::Is_Step_Open(StepRules const & rules, CellClass const * cell, CellClass const * from, bool & bridge) const
+{
+	int height = CurrentCellHeight;
+	bridge = cell->IsUnderBridge && abs(height - cell->Height) > 1;
+	return(cell->Can_Step_Into(from, height, bridge) && (!rules.IsHeldOnMap || Map.In_Local_Radar(cell)));
+}
+
+
+/// <summary>
+/// Gives the mover's Can_Enter_Cell verdict for a step from one cell into the next, at the height the
+/// search stands at.
+/// </summary>
+MoveType AStarClass::Enter_Verdict(StepRules const & rules, FootClass * foot, CellClass const * cell, FacingType face, CellClass const * from)
+{
+	if (!rules.IsUsable || face == TUNNEL || CurrentCellHeight == -1 || cell->Tube != TUBE_NONE || from->Tube != TUBE_NONE) {
+		return(foot->Can_Enter_Cell(cell, face, CurrentCellHeight, from, UseLocomotorEnterCheck));
+	}
+
+	MoveType move = MOVE_OK;
+	if (!rules.IsInfantry || CurrentCellHeight - cell->Height <= InfantryClass::FREE_DROP_LEVELS) {
+		bool bridge;
+		if (!Is_Step_Open(rules, cell, from, bridge)) {
+			move = MOVE_NO;
+		} else if (!Path_Cell_Is_Dynamic(cell)) {
+			move = bridge || !rules.IsClosed[cell->Land_Type()] ? MOVE_OK : MOVE_NO;
+		} else if (rules.IsInfantry) {
+			move = ((InfantryClass const *)foot)->Occupied_Cell_Verdict(cell, CurrentCellHeight, bridge);
+		} else {
+			move = ((UnitClass const *)foot)->Occupied_Cell_Verdict(cell, face, CurrentCellHeight, bridge, MOVE_OK);
+		}
+	}
+
+	if (IsHierCacheChecked && foot->Can_Enter_Cell(cell, face, CurrentCellHeight, from, UseLocomotorEnterCheck) != move) {
+		DebugString("AStar cell check: DIFFERENCE for %s from %d,%d at height %d into %d,%d\n", foot->TClass->Name(), from->CellID.X, from->CellID.Y, CurrentCellHeight, cell->CellID.X, cell->CellID.Y);
+	}
+	return(move);
 }
 
 
@@ -324,6 +455,8 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 	FacingType face;
 
 	int tries = 0;
+	RegularTries = 0;
+	Forget_Chains();
 
 	int const goal_slot = MAP_CELL_W * to.Y + to.X;
 	int const start_slot = MAP_CELL_W * from.Y + from.X;
@@ -373,7 +506,9 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 	HierNodeIndex = 0;
 	HierLastNodeCell = from;
 	int * fine_final_ids = HierOnPath[0];
-	std::optional<RegularOpenNode> working_node = Create_Node(std::nullopt, from_pptr, to, 0.0);
+	std::optional<RegularOpenNode> working_node = Create_Node(NULL, from_pptr, to, 0.0);
+	StepRules rules;
+	Read_Step_Rules(foot, rules);
 
 	if (from == to && CurrentCellHeight == DestCellHeight) {
 		return(NULL);
@@ -383,13 +518,7 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 		Apply_Path_Collision_Avoidance(foot);
 	}
 	int start_index = from_ptr->CellID.X + MapCellStride * from_ptr->CellID.Y;
-	if (CurrentCellHeight > from_ptr->Height) {
-		RegularBridgeVisited[start_index] = UniqueID;
-		RegularBridgeMovementCosts[start_index] = 0;
-	} else {
-		RegularVisited[start_index] = UniqueID;
-		RegularMovementCosts[start_index] = 0;
-	}
+	(CurrentCellHeight > from_ptr->Height ? RegularBridgeVisits : RegularVisits)[start_index] = {UniqueID, 0.0f};
 
 	bool is_train = false;
 	if (foot->TClass->IsTrain) {
@@ -400,13 +529,7 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 			if (abs_diff > FACING_E && abs_diff < FACING_W && face != FACING_COUNT) {
 				CellClass * neighbor = from_pptr[_offsets[face]];
 				int neighbor_index = neighbor->CellID.X + MapCellStride * neighbor->CellID.Y;
-				if (CurrentCellHeight > neighbor->Height + 1) {
-					RegularBridgeVisited[neighbor_index] = UniqueID;
-					RegularBridgeMovementCosts[neighbor_index] = 0;
-				} else {
-					RegularVisited[neighbor_index] = UniqueID;
-					RegularMovementCosts[neighbor_index] = 0;
-				}
+				(CurrentCellHeight > neighbor->Height + 1 ? RegularBridgeVisits : RegularVisits)[neighbor_index] = {UniqueID, 0.0f};
 			}
 		}
 	}
@@ -417,9 +540,10 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 		max_loops = (USHRT_MAX - 8);
 	}
 
+	RegularNode * working = &RegularNodes->Nodes[working_node->NodeIndex];
 	while (working_node && tries < max_loops) {
-		CellClass ** working_from = working_node->Node->CellSlot;
-		if (working_from == to_pptr && working_node->Node->CellHeight == DestCellHeight) {
+		CellClass ** working_from = working->CellSlot;
+		if (working_from == to_pptr && working->CellHeight == DestCellHeight) {
 			break;
 		}
 		Cell & from_id = working_from[0]->CellID;
@@ -432,8 +556,9 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 			_mm_prefetch(neighbor_ptr, _MM_HINT_T0);
 			_mm_prefetch(neighbor_ptr + 64, _MM_HINT_T0);
 			_mm_prefetch((char const *)&Map.CellSubzones[from_index + AStarFacingToOffset[ahead]], _MM_HINT_T0);
-			_mm_prefetch((char const *)&RegularVisited[from_index + AStarFacingToOffset[ahead]], _MM_HINT_T0);
+			_mm_prefetch((char const *)&RegularVisits[from_index + AStarFacingToOffset[ahead]], _MM_HINT_T0);
 		}
+		double const next_visit_cost = working->MovementCost + 1.009;
 
 		for (face = FACING_FIRST; face <= FACING_COUNT; face++) {
 
@@ -477,10 +602,16 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 
 			bool base_level = !neighbor_cell->IsUnderBridge || abs(CurrentCellHeight - neighbor_cell->Height) <= 1;
 
-			int zone_index = Map.Get_Cell_Zone_Index(neighbor_id);
-			CellSubzoneStruct * subzones = Map.CellSubzones;
+			VisitMark & visit = (base_level ? RegularVisits : RegularBridgeVisits)[node_index];
+			bool const is_visited = visit.Stamp == UniqueID;
 
-			int subzone_id = subzones[zone_index].SubzoneID[SUBZONE_FINE];
+			// A visited cell is not taken a second time, so what follows matters only to a record of the
+			// search and to a blocked goal, beside which the search ends.
+			if (is_visited && Recorder == NULL && neighbor_slot != to_pptr) {
+				continue;
+			}
+
+			int subzone_id = Map.CellSubzones[Map.Get_Cell_Zone_Index(neighbor_id)].SubzoneID[SUBZONE_FINE];
 			if (fine_final_ids[subzone_id] != UniqueID && base_level) {
 				bool const adjacent = neighbor_cell->AdjacentObjectCount != 0;
 				if (with_hs && Recorder != NULL) {
@@ -491,20 +622,18 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 				}
 			}
 
-			if (base_level && Is_Visited(0, true, node_index) && (working_node->MovementCost + 1.009) > RegularMovementCosts[node_index]) {
+			if (is_visited && next_visit_cost > visit.Cost) {
 				continue;
 			}
-
-			if (!base_level && Is_Visited(0, false, node_index) && (working_node->MovementCost + 1.009) > RegularBridgeMovementCosts[node_index]) {
-				continue;
-			}
-			MoveType move = foot->Can_Enter_Cell(neighbor_cell, face, CurrentCellHeight, *working_from, UseLocomotorEnterCheck);
+			MoveType move = Enter_Verdict(rules, foot, neighbor_cell, face, *working_from);
 			if (is_train && move < MOVE_NO) {
 				move = MOVE_OK;
 			}
 
 			float movement_cost;
-			if (face != TUNNEL) {
+			if (move == MOVE_OK && face != TUNNEL && PredictedPathCount == 0 && (base_level || !IsAvoidBridges)) {
+				movement_cost = rules.StepCost[face];
+			} else if (face != TUNNEL) {
 				movement_cost = Step_Cost(working_from, working_to, base_level == 0, move, foot, face);
 			} else {
 				CellClass & from_cell = *working_from[0];
@@ -527,7 +656,7 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 			}
 
 			if (move < MOVE_NO) {
-				if (Is_Visited(0, base_level, node_index)) {
+				if (is_visited) {
 					continue;
 				}
 
@@ -545,11 +674,11 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 				 * The destination is tested before a node is expanded, so a node at the
 				 * limit can still finish a path; it just cannot extend one.
 				 */
-				if (working_node->PathLength >= PATH_LENGTH_MAX) {
+				if (working->PathLength >= PATH_LENGTH_MAX) {
 					continue;
 				}
 
-				RegularOpenNode new_node = Create_Node(working_node, working_to, to, movement_cost);
+				RegularOpenNode new_node = Create_Node(working, working_to, to, movement_cost);
 				if (!temp_node) {
 					temp_node = new_node;
 				} else {
@@ -561,13 +690,7 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 					}
 				}
 
-				if (base_level) {
-					RegularVisited[node_index] = UniqueID;
-					RegularMovementCosts[node_index] = new_node.MovementCost;
-				} else {
-					RegularBridgeVisited[node_index] = UniqueID;
-					RegularBridgeMovementCosts[node_index] = new_node.MovementCost;
-				}
+				visit = {UniqueID, RegularNodes->Nodes[new_node.NodeIndex].MovementCost};
 				// gamemd reads the entry past the corridor, which holds an earlier search's value.
 				bool const next_is_known = !IsWorker || HierNodeIndex + 1 < HierSubzonePathCount[SUBZONE_FINE];
 				if (next_is_known && subzone_id == HierSubzonePath[SUBZONE_FINE][HierNodeIndex + 1]) {
@@ -588,14 +711,16 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 		}
 
 		if (working_node) {
-			CurrentCellHeight = working_node->Node->CellHeight;
+			working = &RegularNodes->Nodes[working_node->NodeIndex];
+			CurrentCellHeight = working->CellHeight;
 		}
 		tries++;
 	}
 
 breakout:
 
-	if (tries == 10000 || !working_node || tries == max_loops || working_node->PathLength < 2) {
+	RegularTries = tries;
+	if (tries == 10000 || !working_node || tries == max_loops || working->PathLength < 2) {
 		if (Avoidance != AVOIDANCE_NONE) {
 			Apply_Path_Collision_Avoidance(foot);
 		}
@@ -618,6 +743,46 @@ breakout:
 }
 
 
+// The height a mover stands at once it has stepped into a cell: the ground, or the bridge deck over it.
+static int Step_Height(CellClass const * cell, CellClass const * from, int from_height)
+{
+	if (cell->IsUnderBridge) {
+		bool const onto_deck = from->IsUnderBridge ? from_height == from->Height + BRIDGE_CELL_HEIGHT
+			: abs((cell->Height - from_height) + BRIDGE_CELL_HEIGHT - 1) <= 1;
+		if (onto_deck) {
+			return(cell->Height + BRIDGE_CELL_HEIGHT);
+		}
+	}
+	return(cell->Height);
+}
+
+
+// The height a ground mover has to reach a goal at: the bridge deck where there is one.
+static int Goal_Height(CellClass const * cell)
+{
+	return(cell->IsUnderBridge ? cell->Height + BRIDGE_CELL_HEIGHT : cell->Height);
+}
+
+
+// Gamemd_Sqrt(dx * dx + dy * dy), from a table for the distances found on a map.
+static float Straight_Distance(int dx, int dy)
+{
+	static std::vector<float> const table = [] {
+		std::vector<float> built(MAP_CELL_W * MAP_CELL_H);
+		for (int y = 0; y < MAP_CELL_H; y++) {
+			for (int x = 0; x < MAP_CELL_W; x++) {
+				built[y * MAP_CELL_W + x] = Gamemd_Sqrt(x * x + y * y);
+			}
+		}
+		return(built);
+	}();
+	if (dx < MAP_CELL_W && dy < MAP_CELL_H) {
+		return(table[dy * MAP_CELL_W + dx]);
+	}
+	return(Gamemd_Sqrt(dx * dx + dy * dy));
+}
+
+
 /// <summary>
 /// Creates a search node for a cell reached from a parent node.
 /// The node carries the running movement cost plus an estimate of what remains, and those
@@ -629,44 +794,29 @@ breakout:
 /// <param name="to">The destination cell, used to estimate the remaining cost.</param>
 /// <param name="movement_cost">The cost of the step from the parent into this cell.</param>
 /// <returns>Returns with the new open set entry, naming a cell record taken from the pool.</returns>
-AStarClass::RegularOpenNode AStarClass::Create_Node(std::optional<RegularOpenNode> const & parent, CellClass ** cell, Cell const & to, float movement_cost)
+AStarClass::RegularOpenNode AStarClass::Create_Node(RegularNode * parent, CellClass ** cell, Cell const & to, float movement_cost)
 {
 	RegularOpenNode open_node;
-	RegularNode * node_data = &RegularNodes->Nodes[RegularNodes->ActiveCount++];
-	node_data->CellSlot = cell;
+	open_node.NodeIndex = RegularNodes->ActiveCount++;
+	RegularNode & node = RegularNodes->Nodes[open_node.NodeIndex];
+	node.CellSlot = cell;
+	node.Parent = parent;
 
-	if (parent) {
-		node_data->Parent = parent->Node;
-		CellClass * current_cell = *node_data->CellSlot;
-		CellClass * parent_cell = *parent->Node->CellSlot;
-		node_data->CellHeight = current_cell->Height;
-		RegularNode * parent_node_data = parent->Node;
-		if (current_cell->IsUnderBridge) {
-			if (parent_cell->IsUnderBridge && (parent_node_data->CellHeight == parent_cell->Height + BRIDGE_CELL_HEIGHT)) {
-				node_data->CellHeight += BRIDGE_CELL_HEIGHT;
-			} else if (!parent_cell->IsUnderBridge && abs((current_cell->Height - parent->Node->CellHeight) + BRIDGE_CELL_HEIGHT - 1) <= 1) {
-				node_data->CellHeight += BRIDGE_CELL_HEIGHT;
-			}
-		}
+	if (parent != NULL) {
+		node.CellHeight = Step_Height(*cell, *parent->CellSlot, parent->CellHeight);
+		node.MovementCost = movement_cost + parent->MovementCost;
+		node.PathLength = parent->PathLength + 1;
 	} else {
-		node_data->Parent = NULL;
-		node_data->CellHeight = CurrentCellHeight;
-	}
-
-	open_node.Node = node_data;
-	if (parent) {
-		open_node.MovementCost = movement_cost + parent->MovementCost;
-		open_node.PathLength = parent->PathLength + 1;
-	} else {
-		open_node.MovementCost = 0.0;
-		open_node.PathLength = 1;
+		node.CellHeight = CurrentCellHeight;
+		node.MovementCost = 0.0f;
+		node.PathLength = 1;
 	}
 
 	Cell & cell_id = (*cell)->CellID;
 	int dx = abs(cell_id.X - to.X);
 	int dy = abs(cell_id.Y - to.Y);
 
-	open_node.Score = open_node.MovementCost + Gamemd_Sqrt(dx * dx + dy * dy);
+	open_node.Score = node.MovementCost + Straight_Distance(dx, dy);
 	return(open_node);
 }
 
@@ -689,8 +839,8 @@ void AStarClass::Clear(void)
 
 	if (UniqueID == 0) {
 		for (i = MapCellStride * MapCellStride - 1; i >= 0; i--) {
-			RegularVisited[i] = NULL;
-			RegularBridgeVisited[i] = NULL;
+			RegularVisits[i].Stamp = 0;
+			RegularBridgeVisits[i].Stamp = 0;
 		}
 
 		for (i = 0; i < ARRAY_SIZE(HierOnPath); i++) {
@@ -711,30 +861,6 @@ void AStarClass::Clear(void)
 
 
 /// <summary>
-/// Has this cell already been examined by the current search?
-/// Each search stamps the cells it visits with its own identifier rather than clearing the
-/// whole table, so a stamp left over from an earlier search reads as unvisited.
-/// </summary>
-/// <param name="base_level">Should the ground level record be tested rather than the bridge
-/// deck one?</param>
-/// <param name="index">The playfield index of the cell to test.</param>
-/// <returns>bool; Has the cell been visited?</returns>
-bool AStarClass::Is_Visited(int, bool base_level, int index)
-{
-	if (base_level) {
-		if (RegularVisited[index] == UniqueID) {
-			return(true);
-		}
-		return(false);
-	}
-	if (RegularBridgeVisited[index] == UniqueID) {
-		return(true);
-	}
-	return(false);
-}
-
-
-/// <summary>
 /// Creates the pathfinder and allocates its node pools.
 /// The per cell and per subzone tables are not built here -- they depend on the size of the
 /// map, so Update_Map_Dimensions and Reset supply them once a map exists.
@@ -746,10 +872,6 @@ AStarClass::AStarClass(void) :
 	IsAvoidPathCollision(true),
 	MovementCostMultiplier(1),
 	UseLocomotorEnterCheck(true),
-	RegularVisited(NULL),
-	RegularBridgeVisited(NULL),
-	RegularBridgeMovementCosts(NULL),
-	RegularMovementCosts(NULL),
 	UniqueID(-1),
 	ObjectSpeed(-1),
 	IsHSEnabled(true),
@@ -779,10 +901,15 @@ AStarClass::AStarClass(void) :
 	FailDifferences(0),
 	FailClosureHits(0),
 	FailLogDifferences(0),
+	FailSharedHits(0),
 	TerrainEpochs(SPEED_COUNT * TERRAIN_BLOCK_COUNT, 0),
 	TerrainBlockStamp(TERRAIN_BLOCK_COUNT, 0),
 	ClosureStamp(2 * MAP_CELL_TOTAL, 0),
 	ClosureID(0),
+	NextUnreachedGoal(0),
+	RegularTries(0),
+	Chains(2 * MAP_CELL_TOTAL + 2, ChainMark{0, 0}),
+	ChainID(0),
 	DimensionSerial(0),
 	ResetSerial(0),
 	FollowedDimensionSerial(0),
@@ -848,26 +975,6 @@ AStarClass::~AStarClass(void)
 	}
 	RegularNodes = NULL;
 
-	if (RegularVisited != NULL) {
-		delete [] RegularVisited;
-		RegularVisited = NULL;
-	}
-
-	if (RegularBridgeVisited != NULL) {
-		delete [] RegularBridgeVisited;
-		RegularBridgeVisited = NULL;
-	}
-
-	if (RegularMovementCosts != NULL) {
-		delete [] RegularMovementCosts;
-		RegularMovementCosts = NULL;
-	}
-
-	if (RegularBridgeMovementCosts != NULL) {
-		delete [] RegularBridgeMovementCosts;
-		RegularBridgeMovementCosts = NULL;
-	}
-
 	for (int i = 0; i < 3; i++) {
 		if (HierOnPath[i]) {
 			delete [] HierOnPath[i];
@@ -922,18 +1029,19 @@ PathStruct * AStarClass::Build_Final_Path(RegularOpenNode const & final_node, Fa
 {
 	PathStruct & path = FinalPath;
 
+	RegularNode * current = &RegularNodes->Nodes[final_node.NodeIndex];
+	int const length = current->PathLength;
 	path.Cost			= int(final_node.Score);
-	path.Length 		= final_node.PathLength;
+	path.Length 		= length;
 	path.Overlap		= 0;
 	path.LastOverlap.X	= 0;
 	path.LastOverlap.Y	= 0;
 	path.Command 		= moves;
 	path.Height			= FinalHeights;
 
-	RegularNode * current = final_node.Node;
 	RegularNode * parent = current->Parent;
 
-	for (int i = (final_node.PathLength - 2); i >= 0; i--) {
+	for (int i = (length - 2); i >= 0; i--) {
 		if (parent != NULL) {
 			FinalHeights[i] = parent->CellHeight;
 			moves[i] = Facing_Between((*current->CellSlot)->CellID, (*parent->CellSlot)->CellID);
@@ -942,7 +1050,7 @@ PathStruct * AStarClass::Build_Final_Path(RegularOpenNode const & final_node, Fa
 		parent = parent->Parent;
 	}
 
-	moves[final_node.PathLength - 1] = FACING_NONE;
+	moves[length - 1] = FACING_NONE;
 
 	path.Start = (*current->CellSlot)->CellID;
 
@@ -983,33 +1091,14 @@ void AStarClass::Size_Search_Tables(void)
 {
 	Invalidate_Hierarchical_Cache();
 
-	if (RegularVisited != NULL) {
-		delete [] RegularVisited;
-		RegularVisited = NULL;
-	}
-	if (RegularBridgeVisited != NULL) {
-		delete [] RegularBridgeVisited;
-		RegularBridgeVisited = NULL;
-	}
-	if (RegularMovementCosts != NULL) {
-		delete [] RegularMovementCosts;
-		RegularMovementCosts = NULL;
-	}
-	if (RegularBridgeMovementCosts != NULL) {
-		delete [] RegularBridgeMovementCosts;
-		RegularBridgeMovementCosts = NULL;
-	}
-
 	int count = MapCellStride * MapCellStride;
 
 	/*
 	 * A search reads a cell's stamp before writing one, and only a wrap of UniqueID clears
 	 * these tables, so they have to start at a value no search can own.
 	 */
-	RegularBridgeVisited = new int[count]();
-	RegularVisited = new int[count]();
-	RegularMovementCosts = new float[count]();
-	RegularBridgeMovementCosts = new float[count]();
+	RegularBridgeVisits.assign(count, VisitMark{0, 0.0f});
+	RegularVisits.assign(count, VisitMark{0, 0.0f});
 }
 
 
@@ -1027,20 +1116,6 @@ void AStarClass::Follow(AStarClass const & main)
 		FollowedCacheGeneration = main.HierCacheGeneration;
 		Invalidate_Hierarchical_Cache();
 	}
-}
-
-
-/// <summary>
-/// Fetches the slot in PredictedPath that stands for a cell. Every cell that is not in the map
-/// array shares the last slot, as every off-map lookup shares one cell object.
-/// </summary>
-static int Predicted_Path_Slot(CellClass const * cell)
-{
-	int cellnum = cell->CellID.X + cell->CellID.Y * MAP_CELL_H;
-	if (cellnum >= 0 && cellnum < MAP_CELL_TOTAL && Map.Array[cellnum] == cell) {
-		return(cellnum);
-	}
-	return(MAP_CELL_TOTAL);
 }
 
 
@@ -2130,9 +2205,8 @@ PathStruct * AStarClass::Find_Path(Cell const & from, Cell const & to, FootClass
 	if (intact && path == NULL) {
 		std::vector<PathFailBlock> blocks;
 		std::vector<std::pair<int, unsigned>> terrain;
-		if (Compute_Fail_Closure(from, to, foot, blocks, terrain)) {
-			// Every block is asked again at each repeat; in cell order the steps into one cell follow each other.
-			std::stable_sort(blocks.begin(), blocks.end(), [](PathFailBlock const & a, PathFailBlock const & b) { return(a.Neighbor < b.Neighbor); });
+		bool through_occupied;
+		if (Compute_Fail_Closure(from, to, foot, blocks, terrain, through_occupied)) {
 			FailCache->Set_Closure(std::move(terrain), std::move(blocks));
 		}
 		for (unsigned char line : LogEvents) {
@@ -2237,7 +2311,7 @@ PathStruct * AStarClass::Search_Path(Cell const & from, Cell const & to, FootCla
 			Log_No_Hierarchy(hs_from, hs_to);
 		}
 
-		path = Find_Path_Regular(from, to, foot, moves, max_loops, with_hs);
+		path = with_hs ? Find_Path_Regular(from, to, foot, moves, max_loops, true) : Find_Path_Unconfined(from, to, foot, moves, max_loops);
 		if (path != NULL) {
 			break;
 		}
@@ -2284,7 +2358,7 @@ PathStruct * AStarClass::Search_Path(Cell const & from, Cell const & to, FootCla
 	*/
 	if (path == NULL && corridor_exhausted && Rule->PathUnrestrictedFallback) {
 		Clear();
-		path = Find_Path_Regular(from, to, foot, moves, max_loops, false);
+		path = Find_Path_Unconfined(from, to, foot, moves, max_loops);
 	}
 
 	return(path);
@@ -2509,34 +2583,6 @@ int AStarClass::Test_Cell_Walk(Cell const & from, Cell const & to, FootClass con
 }
 
 
-// Does something stand in the cell, or has reserved it? A verdict on such a cell reads the objects.
-static bool Path_Cell_Is_Occupied(CellClass const * cell)
-{
-	return(cell->Cell_Occupier(false) != NULL || cell->Cell_Occupier(true) != NULL
-		|| (cell->Flag.Composite & 0x3F) != 0 || (cell->BridgeFlag.Composite & 0x3F) != 0
-		|| cell->InfType != HOUSE_NONE || cell->BridgeInfType != HOUSE_NONE);
-}
-
-
-// Does a wall or crate overlay stand in the cell? Path_Cell_Is_Occupied does not see overlays.
-static bool Path_Cell_Has_Wall_Or_Crate(CellClass const * cell)
-{
-	if (cell->Overlay == OVERLAY_NONE) {
-		return(false);
-	}
-	OverlayTypeClass const * overlay = OverlayTypes[cell->Overlay];
-	return(overlay->IsWall || overlay->IsCrate);
-}
-
-
-// Can the verdict on the cell change without a terrain change? Walls and crates come and go with
-// objects, so the cell's verdict has to be read again each time.
-static bool Path_Cell_Is_Dynamic(CellClass const * cell)
-{
-	return(Path_Cell_Has_Wall_Or_Crate(cell) || Path_Cell_Is_Occupied(cell));
-}
-
-
 // What a search reads of a cell, split as pathfail.h describes. `speed` is the mover's speed type.
 static PathCellState Read_Path_Cell_State(CellClass const * cell, int speed)
 {
@@ -2618,10 +2664,36 @@ void AStarClass::Note_Reachable_Probe(FootClass const * foot, CellClass const * 
 }
 
 
-// Builds the key of a request the failure cache may hold. Only ground movers on the main pathfinder
-// qualify, and not a mover whose cell test reads more than the cell: trains, tunnellers and units
-// restricted to a land type. A unit that avoids threats is marked in the key, because its zone
-// corridor follows the threat map and only the closure proof holds for it.
+// Does the mover's test of an empty cell read the terrain and the flags of Fail_Mover_Flags alone? It does
+// for ground movers, except trains, tunnellers and units restricted to a land type.
+bool AStarClass::Is_Terrain_Mover(FootClass const * foot)
+{
+	if (foot->RTTI != RTTI_UNIT && foot->RTTI != RTTI_INFANTRY) {
+		return(false);
+	}
+	if (foot->TClass->IsTrain || dynamic_cast<TunnelLocomotionClass const *>(foot->Locomotion.get()) != NULL) {
+		return(false);
+	}
+	return(foot->RTTI != RTTI_UNIT || ((UnitClass const *)foot)->Class->MovementRestrictedTo == LAND_NONE);
+}
+
+
+int AStarClass::Fail_Mover_Flags(FootClass const * foot)
+{
+	return((foot->IsLocked ? 2 : 0) | (foot->Is_Allowed_To_Leave_Map() ? 4 : 0) | (foot->IsTethered ? 8 : 0) | (ScenarioInit ? 16 : 0));
+}
+
+
+// The number of a cell and level a mover can stand on, below 2 * MAP_CELL_TOTAL.
+int AStarClass::Fail_State(int slot, CellClass const * cell, int height)
+{
+	return(2 * slot + (height != cell->Height ? 1 : 0));
+}
+
+
+// Builds the key of a request the failure cache may hold. Only terrain movers on the main pathfinder
+// qualify. A unit that avoids threats is marked in the key, because its zone corridor follows the threat
+// map and only the closure proof holds for it.
 bool AStarClass::Make_Fail_Key(Cell const & from, Cell const & to, FootClass const * foot, int max_loops, MZoneType mzone, ObstacleAvoidanceType avoidance, PathFailKey & key) const
 {
 	if (!IsFailCacheEnabled || this != &Search || FailCache == NULL || Recorder != NULL) {
@@ -2630,16 +2702,7 @@ bool AStarClass::Make_Fail_Key(Cell const & from, Cell const & to, FootClass con
 	if (max_loops != -1 || mzone != MZONE_NONE || avoidance != AVOIDANCE_NONE || PredictedPathCount != 0) {
 		return(false);
 	}
-	if (foot->RTTI != RTTI_UNIT && foot->RTTI != RTTI_INFANTRY) {
-		return(false);
-	}
-	if (foot->TClass->IsTrain) {
-		return(false);
-	}
-	if (dynamic_cast<TunnelLocomotionClass const *>(foot->Locomotion.get()) != NULL) {
-		return(false);
-	}
-	if (foot->RTTI == RTTI_UNIT && ((UnitClass const *)foot)->Class->MovementRestrictedTo != LAND_NONE) {
+	if (!Is_Terrain_Mover(foot)) {
 		return(false);
 	}
 
@@ -2649,8 +2712,7 @@ bool AStarClass::Make_Fail_Key(Cell const & from, Cell const & to, FootClass con
 	key.ToY = to.Y;
 	key.Type = (uintptr_t)foot->TClass;
 	key.Rtti = foot->RTTI;
-	key.Flags = (foot->IsOnBridge ? 1 : 0) | (foot->IsLocked ? 2 : 0) | (foot->Is_Allowed_To_Leave_Map() ? 4 : 0)
-		| (foot->IsTethered ? 8 : 0) | (ScenarioInit ? 16 : 0) | (Rule->PathUnrestrictedFallback ? 32 : 0)
+	key.Flags = Fail_Mover_Flags(foot) | (foot->IsOnBridge ? 1 : 0) | (Rule->PathUnrestrictedFallback ? 32 : 0)
 		| (foot->Threat_Avoidance_Value() > 0.00001 ? PATHFAIL_KEY_AVOIDS_THREATS : 0);
 	return(true);
 }
@@ -2659,6 +2721,7 @@ bool AStarClass::Make_Fail_Key(Cell const & from, Cell const & to, FootClass con
 bool AStarClass::Is_Fail_Entry_Valid(PathFailEntry const & entry, FootClass * foot)
 {
 	Avoidance = AVOIDANCE_NONE;
+	Forget_Chains();
 	int const speed = foot->TClass->Speed;
 	int why = 0;
 	bool const valid = (PathFailCache::Is_Valid(entry,
@@ -2770,7 +2833,6 @@ PathStruct * AStarClass::Check_Fail_Hit(PathFailEntry const & entry, bool closur
 {
 	Random2Class const random_before = Scen->RandomNumber;
 	PathStruct * path = Search_Path(from, to, foot, moves, max_loops, mzone, avoidance);
-	FailCompared++;
 	bool const same_random = memcmp(&random_before, &Scen->RandomNumber, sizeof(random_before)) == 0;
 	if (closure && path == NULL && same_random && LogEvents != entry.Logs) {
 		FailLogDifferences++;
@@ -2779,10 +2841,16 @@ PathStruct * AStarClass::Check_Fail_Hit(PathFailEntry const & entry, bool closur
 		FailDifferences++;
 		DebugString("PATHFAIL CHECK DIFFERENCE for %s (%d,%d) to (%d,%d): search found %d, random state same %d, log lines same %d\n", foot->TClass->Name(), from.X, from.Y, to.X, to.Y, path != NULL ? 1 : 0, same_random ? 1 : 0, LogEvents == entry.Logs ? 1 : 0);
 	}
-	if ((FailCompared % 100) == 0) {
-		DebugString("PATHFAIL CHECK: %u hits (%u by closure), %u compared, %u differences, %u log line differences, %u records\n", FailHits, FailClosureHits, FailCompared, FailDifferences, FailLogDifferences, FailRecords);
-	}
+	Count_Fail_Compared();
 	return(path);
+}
+
+
+void AStarClass::Count_Fail_Compared(void)
+{
+	if ((++FailCompared % 100) == 0) {
+		DebugString("PATHFAIL CHECK: %u hits (%u by closure), %u by a shared proof, %u compared, %u differences, %u log line differences, %u records\n", FailHits, FailClosureHits, FailSharedHits, FailCompared, FailDifferences, FailLogDifferences, FailRecords);
+	}
 }
 
 
@@ -2819,13 +2887,14 @@ void AStarClass::Note_Terrain_Change(Cell const & cell, unsigned speeds)
 bool AStarClass::Is_Fail_Closure_Valid(PathFailEntry const & entry, FootClass * foot)
 {
 	int why = 0;
+	Refresh_Cell_Occupancy();
 	// The blocks lie in the entry's array, so the cells of a later block can be fetched while this one is asked.
 	PathFailBlock const * const end = entry.Blocks.data() + entry.Blocks.size();
 	bool const valid = PathFailCache::Is_Closure_Valid(entry,
 		[this](int block) { return(TerrainEpochs[block]); },
 		[this, foot, end](PathFailBlock const & block) {
 			enum { AHEAD = 12 };
-			if (&block + AHEAD < end) {
+			if (&block + AHEAD < end && (&block)[AHEAD].Dynamic) {
 				char const * const neighbor = (char const *)Map.Array[(&block)[AHEAD].Neighbor];
 				_mm_prefetch(neighbor, _MM_HINT_T0);
 				_mm_prefetch(neighbor + 64, _MM_HINT_T0);
@@ -2840,17 +2909,20 @@ bool AStarClass::Is_Fail_Closure_Valid(PathFailEntry const & entry, FootClass * 
 }
 
 
-// Is the step still blocked? A step into a cell that was empty and unreserved when the certificate was
-// made is blocked by the terrain, which the terrain epoch holds, unless something has since come into
-// the cell.
+// Is the step still blocked? A step into a cell that was empty and unreserved when the certificate was made is
+// blocked by the ground, which the terrain epoch holds. Only an occupier that lets the mover in can open it.
+// Call Refresh_Cell_Occupancy before the first of a run of calls.
 bool AStarClass::Replay_Fail_Block(PathFailBlock const & block, FootClass * foot)
 {
+	if (!block.Dynamic && !Cell_Slot_May_Be_Occupied(block.Neighbor)) {
+		return(true);
+	}
 	CellClass * neighbor = Map.Array[block.Neighbor];
 	CellClass * from = Map.Array[block.From];
 	if (neighbor == NULL || from == NULL) {
 		return(false);
 	}
-	if (!block.Dynamic && !Path_Cell_Is_Dynamic(neighbor)) {
+	if (!block.Dynamic && neighbor->Cell_Occupier(false) == NULL && neighbor->Cell_Occupier(true) == NULL) {
 		return(true);
 	}
 	return(foot->Can_Enter_Cell(neighbor, (FacingType)block.Face, block.Height, from, UseLocomotorEnterCheck) >= MOVE_NO);
@@ -2862,13 +2934,8 @@ bool AStarClass::Replay_Fail_Block(PathFailBlock const & block, FootClass * foot
 // search of this request can find a path; `blocks` then holds each step the flood was refused. Returns
 // false when the goal is reachable, which includes the search ending beside a blocked goal, or when the
 // flood is too large to keep.
-bool AStarClass::Compute_Fail_Closure(Cell const & from, Cell const & to, FootClass * foot, std::vector<PathFailBlock> & blocks, std::vector<std::pair<int, unsigned>> & terrain)
+bool AStarClass::Compute_Fail_Closure(Cell const & from, Cell const & to, FootClass * foot, std::vector<PathFailBlock> & blocks, std::vector<std::pair<int, unsigned>> & terrain, bool & through_occupied)
 {
-	enum {
-		MAX_NODES = 150000,
-		MAX_BLOCKS = 60000,
-	};
-
 	int const goal_slot = MAP_CELL_W * to.Y + to.X;
 	int const start_slot = MAP_CELL_W * from.Y + from.X;
 	if (goal_slot < 0 || goal_slot >= MAP_CELL_TOTAL || start_slot < 0 || start_slot >= MAP_CELL_TOTAL) {
@@ -2880,31 +2947,68 @@ bool AStarClass::Compute_Fail_Closure(Cell const & from, Cell const & to, FootCl
 		return(false);
 	}
 
-	int const dest_height = !to_ptr->IsUnderBridge ? to_ptr->Height : to_ptr->Height + BRIDGE_CELL_HEIGHT;
+	int const dest_height = Goal_Height(to_ptr);
 	int const start_height = !foot->IsOnBridge ? from_ptr->Height : from_ptr->Height + BRIDGE_CELL_HEIGHT;
 	if (start_slot == goal_slot && start_height == dest_height) {
 		return(false);
 	}
-	bool const is_passive = foot->RTTI == RTTI_UNIT && ((UnitClass *)foot)->Class->IsPassive;
 
+	// A closure that goes through what stands in the way depends on the terrain alone, so it is tried first.
+	for (bool through : {true, false}) {
+		Begin_Closure();
+		blocks.clear();
+		terrain.clear();
+		std::vector<ClosureNode> open;
+		open.push_back({start_slot, start_height});
+		Reach_Closure_State(Fail_State(start_slot, from_ptr, start_height));
+		if (Flood_Closure(open, to, foot, through, blocks, terrain)) {
+			through_occupied = through;
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+void AStarClass::Begin_Closure(void)
+{
 	ClosureID++;
 	if (ClosureID == 0) {
 		std::fill(ClosureStamp.begin(), ClosureStamp.end(), 0u);
 		ClosureID = 1;
 	}
-	auto state_index = [](int slot, CellClass const * cell, int height) { return(2 * slot + (height != cell->Height ? 1 : 0)); };
-
-	struct Node {
-		int Slot;
-		int Height;
-	};
-	std::vector<Node> stack;
-	stack.push_back({start_slot, start_height});
-	ClosureStamp[state_index(start_slot, from_ptr, start_height)] = ClosureID;
-	int nodes = 1;
-	blocks.clear();
-	terrain.clear();
+	ClosureStates.clear();
 	std::fill(TerrainBlockStamp.begin(), TerrainBlockStamp.end(), 0u);
+}
+
+
+// Adds a state to the closure under way. Returns false when it was in it.
+bool AStarClass::Reach_Closure_State(int state)
+{
+	if (ClosureStamp[state] == ClosureID) {
+		return(false);
+	}
+	ClosureStamp[state] = ClosureID;
+	ClosureStates.push_back(state);
+	return(true);
+}
+
+
+// Follows every step the mover may take from the open nodes until the closure holds all it leads to, and adds
+// the refused steps that something other than the terrain can open to `blocks`. A refused step into a state of
+// the closure is left out, because nothing new is reached when it opens. `through_occupied` takes every
+// occupied, reserved or walled cell as open. Returns as Compute_Fail_Closure does.
+bool AStarClass::Flood_Closure(std::vector<ClosureNode> & open, Cell const & to, FootClass * foot, bool through_occupied, std::vector<PathFailBlock> & blocks, std::vector<std::pair<int, unsigned>> & terrain)
+{
+	enum {
+		MAX_NODES = 150000,
+		MAX_BLOCKS = 60000,
+	};
+
+	int const goal_slot = MAP_CELL_W * to.Y + to.X;
+	CellClass const * to_ptr = Map.Array[goal_slot];
+	int const dest_height = Goal_Height(to_ptr);
+	bool const is_passive = foot->RTTI == RTTI_UNIT && ((UnitClass *)foot)->Class->IsPassive;
 	int const speed = foot->TClass->Speed;
 	auto touch = [&](int slot) {
 		int const block = Terrain_Block(slot);
@@ -2913,12 +3017,15 @@ bool AStarClass::Compute_Fail_Closure(Cell const & from, Cell const & to, FootCl
 			terrain.push_back({speed * TERRAIN_BLOCK_COUNT + block, TerrainEpochs[speed * TERRAIN_BLOCK_COUNT + block]});
 		}
 	};
-	touch(start_slot);
+	StepRules rules;
+	Read_Step_Rules(foot, rules);
 
-	while (!stack.empty()) {
-		Node const node = stack.back();
-		stack.pop_back();
+	while (!open.empty()) {
+		ClosureNode const node = open.back();
+		open.pop_back();
 		CellClass * from_cell = Map.Array[node.Slot];
+		CurrentCellHeight = node.Height;
+		touch(node.Slot);
 
 		for (int face = FACING_FIRST; face <= FACING_COUNT; face++) {
 			int neighbor_slot;
@@ -2941,31 +3048,38 @@ bool AStarClass::Compute_Fail_Closure(Cell const & from, Cell const & to, FootCl
 			}
 			touch(neighbor_slot);
 
-			MoveType const move = foot->Can_Enter_Cell(neighbor, (FacingType)face, node.Height, from_cell, UseLocomotorEnterCheck);
-			if (move < MOVE_NO) {
-				int height = neighbor->Height;
-				if (neighbor->IsUnderBridge) {
-					if (from_cell->IsUnderBridge && node.Height == from_cell->Height + BRIDGE_CELL_HEIGHT) {
-						height += BRIDGE_CELL_HEIGHT;
-					} else if (!from_cell->IsUnderBridge && abs((neighbor->Height - node.Height) + BRIDGE_CELL_HEIGHT - 1) <= 1) {
-						height += BRIDGE_CELL_HEIGHT;
-					}
+			// The search ends beside a goal that is blocked, and the goal may be blocked for the next mover.
+			if (neighbor_slot == goal_slot && !is_passive && abs(node.Height - dest_height) <= 1) {
+				return(false);
+			}
+
+			int const height = Step_Height(neighbor, from_cell, node.Height);
+			int const state = Fail_State(neighbor_slot, neighbor, height);
+			if (ClosureStamp[state] == ClosureID) {
+				continue;
+			}
+
+			bool const is_tunnel_near = face == TUNNEL || neighbor->Tube != TUBE_NONE || from_cell->Tube != TUBE_NONE || node.Height == -1;
+			bool const is_dynamic = is_tunnel_near || Path_Cell_Is_Dynamic(neighbor);
+			bool is_open = Enter_Verdict(rules, foot, neighbor, (FacingType)face, from_cell) < MOVE_NO;
+			if (!is_open && !is_tunnel_near) {
+				bool bridge;
+				if (!Is_Step_Open(rules, neighbor, from_cell, bridge)) {
+					continue;
 				}
+				is_open = is_dynamic && through_occupied;
+			}
+
+			if (is_open) {
 				if (neighbor_slot == goal_slot && height == dest_height) {
 					return(false);
 				}
-				unsigned & stamp = ClosureStamp[state_index(neighbor_slot, neighbor, height)];
-				if (stamp != ClosureID) {
-					stamp = ClosureID;
-					if (++nodes > MAX_NODES) {
-						return(false);
-					}
-					stack.push_back({neighbor_slot, height});
-				}
-			} else {
-				if (neighbor_slot == goal_slot && !is_passive && abs(node.Height - dest_height) <= 1) {
+				Reach_Closure_State(state);
+				if ((int)ClosureStates.size() > MAX_NODES) {
 					return(false);
 				}
+				open.push_back({neighbor_slot, height});
+			} else {
 				if ((int)blocks.size() >= MAX_BLOCKS) {
 					return(false);
 				}
@@ -2974,10 +3088,182 @@ bool AStarClass::Compute_Fail_Closure(Cell const & from, Cell const & to, FootCl
 				block.From = node.Slot;
 				block.Height = (short)node.Height;
 				block.Face = (signed char)face;
-				block.Dynamic = Path_Cell_Is_Dynamic(neighbor) ? 1 : 0;
+				block.Dynamic = is_dynamic ? 1 : 0;
 				blocks.push_back(block);
 			}
 		}
 	}
+
+	std::erase_if(blocks, [this](PathFailBlock const & block) {
+		CellClass const * neighbor = Map.Array[block.Neighbor];
+		return(ClosureStamp[Fail_State(block.Neighbor, neighbor, Step_Height(neighbor, Map.Array[block.From], block.Height))] == ClosureID);
+	});
+	// Every block is asked again at each repeat; in cell order the steps into one cell follow each other.
+	std::stable_sort(blocks.begin(), blocks.end(), [](PathFailBlock const & a, PathFailBlock const & b) { return(a.Neighbor < b.Neighbor); });
 	return(true);
+}
+
+
+/// <summary>
+/// Runs the cell search with no corridor, or gives its failure without a search when a proof shows that the
+/// goal is out of reach. The result is that of the search either way.
+/// </summary>
+PathStruct * AStarClass::Find_Path_Unconfined(Cell const & from, Cell const & to, FootClass * foot, FacingType * moves, int max_loops)
+{
+	int const start_slot = MAP_CELL_W * from.Y + from.X;
+	bool const is_proof_kept = IsFailCacheEnabled && this == &Search && Recorder == NULL && Is_Terrain_Mover(foot)
+		&& start_slot >= 0 && start_slot < MAP_CELL_TOTAL && Map.Array[start_slot] != NULL;
+	if (!is_proof_kept) {
+		return(Find_Path_Regular(from, to, foot, moves, max_loops, false));
+	}
+
+	PathFailKey key;
+	key.ToX = to.X;
+	key.ToY = to.Y;
+	key.Type = (uintptr_t)foot->TClass;
+	key.Rtti = foot->RTTI;
+	key.Flags = Fail_Mover_Flags(foot);
+	ClosureNode const start = {start_slot, Map.Array[start_slot]->Height + (foot->IsOnBridge ? BRIDGE_CELL_HEIGHT : 0)};
+	bool const is_shut_off = Is_Goal_Shut_Off(key, start, foot);
+	if (is_shut_off) {
+		FailSharedHits++;
+		if (!IsFailCacheChecked) {
+			return(NULL);
+		}
+	}
+
+	PathStruct * const path = Find_Path_Regular(from, to, foot, moves, max_loops, false);
+	if (is_shut_off) {
+		if (path != NULL) {
+			FailDifferences++;
+			DebugString("PATHFAIL CHECK DIFFERENCE for %s (%d,%d) to (%d,%d): a goal proven out of reach was reached\n", foot->TClass->Name(), from.X, from.Y, to.X, to.Y);
+		}
+		Count_Fail_Compared();
+	} else if (path == NULL) {
+		Note_Unreached_Goal(key, from, to, foot);
+	}
+	return(path);
+}
+
+
+// Does a proof show that the mover cannot reach the goal of the key from its start?
+bool AStarClass::Is_Goal_Shut_Off(PathFailKey const & key, ClosureNode const & start, FootClass * foot)
+{
+	for (UnreachedGoal & goal : UnreachedGoals) {
+		if (goal.Proof.Key == key && goal.Proof.HasClosure) {
+			goal.Proof.HasClosure = goal.Proof.Generation == HierCacheGeneration && Does_Unreached_Goal_Hold(goal, start, foot);
+			goal.WasUsed = goal.WasUsed || goal.Proof.HasClosure;
+			return(goal.Proof.HasClosure);
+		}
+	}
+	return(false);
+}
+
+
+// Does the proof hold for this mover and start? A start outside the closure, or a refused step that is open to
+// the mover, only adds the states it leads to, so the closure grows by them and the proof stands unless they
+// reach the goal.
+bool AStarClass::Does_Unreached_Goal_Hold(UnreachedGoal & goal, ClosureNode const & start, FootClass * foot)
+{
+	PathFailEntry & proof = goal.Proof;
+	for (std::pair<int, unsigned> const & block : proof.Terrain) {
+		if (TerrainEpochs[block.first] != block.second) {
+			return(false);
+		}
+	}
+
+	Cell const to(proof.Key.ToX, proof.Key.ToY);
+	std::vector<ClosureNode> open;
+	auto add = [&](int slot, int height) {
+		if (open.empty()) {
+			Begin_Closure();
+			for (int state : goal.States) {
+				Reach_Closure_State(state);
+			}
+			for (std::pair<int, unsigned> const & seen : proof.Terrain) {
+				TerrainBlockStamp[seen.first % TERRAIN_BLOCK_COUNT] = 1;
+			}
+		}
+		if (Reach_Closure_State(Fail_State(slot, Map.Array[slot], height))) {
+			open.push_back({slot, height});
+		}
+	};
+
+	if (!goal.IsReached[Fail_State(start.Slot, Map.Array[start.Slot], start.Height)]) {
+		add(start.Slot, start.Height);
+	}
+	Refresh_Cell_Occupancy();
+	std::size_t kept = 0;
+	std::vector<PathFailBlock> & blocks = proof.Blocks;
+	for (std::size_t i = 0; i < blocks.size(); i++) {
+		PathFailBlock const block = blocks[i];
+		if (Replay_Fail_Block(block, foot)) {
+			blocks[kept++] = block;
+			continue;
+		}
+		CellClass const * neighbor = Map.Array[block.Neighbor];
+		CellClass const * from = Map.Array[block.From];
+		if (neighbor == NULL || from == NULL) {
+			return(false);
+		}
+		int const height = Step_Height(neighbor, from, block.Height);
+		if (neighbor->CellID == to && height == Goal_Height(neighbor)) {
+			return(false);
+		}
+		add(block.Neighbor, height);
+	}
+	blocks.resize(kept);
+	if (open.empty()) {
+		return(true);
+	}
+
+	std::size_t const known = goal.States.size();
+	if (!Flood_Closure(open, to, foot, goal.IsThroughOccupied, blocks, proof.Terrain)) {
+		return(false);
+	}
+	goal.States = ClosureStates;
+	for (std::size_t i = known; i < goal.States.size(); i++) {
+		goal.IsReached[goal.States[i]] = true;
+	}
+	return(true);
+}
+
+
+// Counts a failed search for a goal, and works out a proof for the searches that follow once there were
+// enough of them to pay for it.
+void AStarClass::Note_Unreached_Goal(PathFailKey const & key, Cell const & from, Cell const & to, FootClass * foot)
+{
+	enum { MIN_TRIES = 200 };	// a shorter search costs less than a proof
+	if (RegularTries < MIN_TRIES) {
+		return;
+	}
+
+	auto known = std::find_if(UnreachedGoals.begin(), UnreachedGoals.end(), [&key](UnreachedGoal const & goal) { return(goal.Proof.Key == key); });
+	if (known == UnreachedGoals.end()) {
+		if (UnreachedGoals.size() < UNREACHED_GOALS) {
+			known = UnreachedGoals.emplace(UnreachedGoals.end());
+		} else {
+			known = UnreachedGoals.begin() + NextUnreachedGoal;
+			NextUnreachedGoal = (NextUnreachedGoal + 1) % UNREACHED_GOALS;
+			*known = UnreachedGoal();
+		}
+		known->Proof.Key = key;
+	}
+
+	if (++known->Failures < known->Wait) {
+		return;
+	}
+	enum { MAX_WAIT = 256 };
+	known->Wait = known->WasUsed ? 2 : std::min(known->Wait * 2, (int)MAX_WAIT);
+	known->Failures = 0;
+	known->WasUsed = false;
+	known->Proof.HasClosure = Compute_Fail_Closure(from, to, foot, known->Proof.Blocks, known->Proof.Terrain, known->IsThroughOccupied);
+	known->Proof.Generation = HierCacheGeneration;
+	if (known->Proof.HasClosure) {
+		known->States = ClosureStates;
+		known->IsReached.assign(2 * MAP_CELL_TOTAL, false);
+		for (int state : known->States) {
+			known->IsReached[state] = true;
+		}
+	}
 }

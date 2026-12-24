@@ -278,6 +278,9 @@ class InfantryClass : public FootClass
 		void Land_Crashed(void);
 		virtual bool Random_Animate(void) override;
 		virtual MoveType Can_Enter_Cell(CellClass const * cell, FacingType dir = FACING_NONE, int cell_height = -1, CellClass const * = 0, bool = true) const override;
+		// A soldier drops into a cell more than this many levels below without any test.
+		static int const FREE_DROP_LEVELS = 4;
+		MoveType Occupied_Cell_Verdict(CellClass const * cellptr, int cell_height, bool isbridge) const;
 		virtual void Per_Cell_Process(PCPType why) override;
 		virtual bool Enter_Idle_Mode(bool initial=false, bool=true) override;
 		virtual void Scatter(Coord const & threat, bool forced=false, bool nokidding=false) override;
