@@ -374,12 +374,19 @@ std::string Unit_Role(TechnoTypeClass const * type)
 }
 
 
+// The sidebar's test for a cameo (BuildingClass::Update_Buildables): the player may build the type and a factory can.
+bool Is_Offered(TechnoTypeClass const * type)
+{
+	return(PlayerPtr->Can_Build(type, false, true) != 0 && type->Who_Can_Build_Me(true, false, false, PlayerPtr) != NULL);
+}
+
+
 template<class T>
 void Add_Options(DynamicVectorClass<T *> & types, char const * class_name, bool structure, Observation & observation)
 {
 	for (int index = 0; index < types.Count(); index++) {
 		T * type = types[index];
-		if (PlayerPtr->Can_Build(type, false, true) == 0) continue;
+		if (!Is_Offered(type)) continue;
 		BuildOption option;
 		option.Type = type->Name();
 		option.Class = class_name;
@@ -597,7 +604,7 @@ std::string Do_Action(Action const & action)
 		TechnoTypeClass const * type = AutoTest_Find_Type(action.Name);
 		if (type == NULL) return("refused: no such type");
 		if (action.Type == "produce") {
-			if (PlayerPtr->Can_Build(type, false, true) == 0) return("refused: cannot build it");
+			if (!Is_Offered(type)) return("refused: cannot build it");
 			OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::PRODUCE, type->Fetch_RTTI(), type->Fetch_Heap_ID()));
 		} else {
 			OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::ABANDON, type->Fetch_RTTI(), type->Fetch_Heap_ID()));
@@ -859,6 +866,20 @@ void Serve_Until_Step(void)
 }
 
 }	// namespace
+
+
+// The autotest step bridgeoptions: writes the types an observation lists as options.
+void AutoTest_Log_Bridge_Options(void)
+{
+	Observation observation;
+	Add_Options(BuildingTypes, "structure", true, observation);
+	Add_Options(UnitTypes, "vehicle", false, observation);
+	Add_Options(InfantryTypes, "soldier", false, observation);
+	Add_Options(AircraftTypes, "aircraft", false, observation);
+	for (BuildOption const & option : observation.Options) {
+		DebugString("AUTOTEST   bridgeoption %s %s\n", option.Class.c_str(), option.Type.c_str());
+	}
+}
 
 
 bool AgentBridge_Parse_Option(char const * option)

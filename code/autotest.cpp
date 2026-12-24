@@ -12089,6 +12089,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"strikeobj", Strikeobj_Step},
 		{"scatter", Scatter_Step},
 		{"canbuild", Can_Build_Step},
+		{"bridgeoptions", [](StepType const &) {AutoTest_Log_Bridge_Options();}},
 		{"chrono", Chrono_Step},
 		{"hotkey", Hotkey_Step},
 		{"key", [](StepType const & step) {Send_Key(step, ScriptReceiver::KEYBOARD);}},

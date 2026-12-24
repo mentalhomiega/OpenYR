@@ -49,3 +49,4 @@ void AgentBridge_Game_Over(bool won);
 // to an agent. The place helper queues the player's PLACE event and returns "ok" or why it did not.
 std::string AutoTest_Place_For_Agent(std::string const & name, bool at_cell, int x, int y);
 TechnoTypeClass const * AutoTest_Find_Type(std::string const & name);
+void AutoTest_Log_Bridge_Options(void);
