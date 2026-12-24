@@ -8,14 +8,14 @@ ui waitfor backdrop
 ui wait 1500
 ui press Single Player
 ui wait 1200
-ui press New Campaign
+ui press Campaign
 ui waitfor missions
 ui wait 1500
 ui press Custom
 ui wait 800
 ui choose Alpha 01: First Contact
 ui wait 500
-ui press Play
+ui press Start
 ui briefing
 ui problems
 0 continuewin

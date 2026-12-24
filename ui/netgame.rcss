@@ -147,6 +147,10 @@ body.seatrow #players { height: 96dp; }
    classic room is too small for the extra columns, so the modern theme adds them; here the host and ready marks
    say what they mean on hover, and the room's name sits on the Players line. */
 .teams #players { height: 84dp; }
+body.teams.seatrow #players { height: 84dp; }
+/* The LAN room has a note where the online room has its Chat caption, so the note takes that line. */
+body.teams.seatrow #seatnote { top: 205dp; }
+body.teams.seatrow #cap-chat { display: none; }
 #roomtitle { left: 80dp; top: 67dp; width: 170dp; height: 17dp; line-height: 17dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #roomchannel, #player-head, #cap-chat, #netline { display: none; }
 #players .cell-side, #players .cell-color, #players .cell-status { display: none; }
@@ -266,15 +270,17 @@ body.seatrow #players { height: 96dp; }
 	height: 17dp;
 }
 
-#switch-allies { top: 41dp; }
-#switch-truce { top: 60dp; }
-#switch-bases { top: 80dp; }
-#switch-redeploy { top: 99dp; }
-#switch-fog { top: 119dp; }
-#switch-bridges { top: 138dp; }
-#switch-crates { top: 158dp; }
-#switch-short { top: 177dp; }
-#switch-engineer { top: 197dp; }
+#switch-allies { top: 31dp; }
+#switch-truce { top: 49dp; }
+#switch-bases { top: 66dp; }
+#switch-redeploy { top: 84dp; }
+#switch-fog { top: 101dp; }
+#switch-bridges { top: 119dp; }
+#switch-crates { top: 136dp; }
+#switch-short { top: 154dp; }
+#switch-engineer { top: 171dp; }
+#switch-superweapons { top: 189dp; }
+#switch-buildoffally { top: 206dp; }
 
 .guest #switch-short { width: 127dp; }
 
@@ -461,7 +467,7 @@ body.seatrow #players { height: 96dp; }
 	opacity: 0.4;
 }
 
-/* What Go! or Accept is waiting for, in the gap between the kick button and the others. */
+/* What Start or Accept is waiting for, in the gap between the kick button and the others. */
 #startnote { display: block; left: 64dp; top: 352dp; width: 362dp; height: 28dp; line-height: 14dp; overflow: hidden; font-size: 12dp; }
 .guest #startnote { left: 27dp; width: 385dp; }
 

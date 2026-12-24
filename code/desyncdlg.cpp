@@ -25,7 +25,6 @@
 #include "house.h"
 #include "ipxmgr.h"
 #include "language/language.h"
-#include "loaddlg.h"
 #include "misc.h"
 #include "mpload.h"
 #include "netdlg.h"
@@ -64,7 +63,7 @@ DesyncDialogClass::OutcomeType DesyncDialogClass::Run(void)
 	ContinueReceived = false;
 	CountdownActive = false;
 	QuitEnabled = false;
-	SavesPresent = MultiplayerLoadOptionsClass().Files_Present();
+	SaveManager.Finish_Match_Save();
 	LastCountdownSecond = -1;
 	ChatBacklog.clear();
 	OpenedAt = Monotonic_Milliseconds();
@@ -81,9 +80,42 @@ DesyncDialogClass::OutcomeType DesyncDialogClass::Run(void)
 }
 
 
+// Whether every other player holds a save of the match: false when one of them said they do not, and nothing while one of them
+// has yet to say. A save an earlier run of the match left has no name to compare, and every player had it to resume the match.
+std::optional<bool> DesyncDialogClass::Others_Hold(MatchSaveIDType const & id) const
+{
+	std::optional<bool> all = true;
+	for (int index = 1; index < Session.Players.Count() && id.Is_Known(); index++) {
+		std::optional<bool> const held = State.Holds_Save(Session.Players[index]->Player.ID, id);
+		if (held == false) {
+			return(false);
+		}
+		if (!held) {
+			all.reset();
+		}
+	}
+	return(all);
+}
+
+
+bool DesyncDialogClass::Save_Is_Held_By_All(MatchSaveIDType const & id) const
+{
+	return(Others_Hold(id) == true);
+}
+
+
+bool DesyncDialogClass::Has_Saves(void) const
+{
+	std::vector<MatchSaveType> const saves = SaveManager.Loadable_Match_Saves();
+	return(std::any_of(saves.begin(), saves.end(), [this](MatchSaveType const & save) {return(Others_Hold(save.ID) != false);}));
+}
+
+
 bool DesyncDialogClass::Load_Is_Allowed(void) const
 {
-	return(SaveManager.Multiplayer_Load_Is_Allowed() && SavesPresent);
+	std::vector<MatchSaveType> const saves = SaveManager.Loadable_Match_Saves();
+	return(SaveManager.Multiplayer_Load_Is_Allowed()
+		&& std::any_of(saves.begin(), saves.end(), [this](MatchSaveType const & save) {return(Save_Is_Held_By_All(save.ID));}));
 }
 
 
@@ -271,10 +303,13 @@ void DesyncDialogClass::Notify_Continue(void)
 }
 
 
-void DesyncDialogClass::Notify_Heartbeat(int house)
+void DesyncDialogClass::Notify_Heartbeat(int house, GlobalPacketType const & packet)
 {
 	if (Is_Active()) {
 		State.Heard(house, Monotonic_Milliseconds());
+
+		std::size_t const count = std::min<std::size_t>(packet.Heartbeat.SaveCount, MATCH_SAVES_ANNOUNCED);
+		State.Heard_Saves(house, {packet.Heartbeat.Saves, packet.Heartbeat.Saves + count});
 	}
 }
 
@@ -318,6 +353,11 @@ void DesyncDialogClass::Send_Heartbeat(void)
 	GlobalPacketType packet;
 	NetGlobal::Initialize_Packet(packet, NET_DESYNC_HEARTBEAT);
 	std::snprintf(packet.Name, sizeof(packet.Name), "%s", Session.Players[0]->Name);
+	for (MatchSaveType const & save : SaveManager.Loadable_Match_Saves()) {
+		if (save.ID.Is_Known() && packet.Heartbeat.SaveCount < MATCH_SAVES_ANNOUNCED) {
+			packet.Heartbeat.Saves[packet.Heartbeat.SaveCount++] = save.ID;
+		}
+	}
 
 	for (int index = 1; index < Session.Players.Count(); index++) {
 		Ipx.Send_Global_Message(&packet, sizeof(packet), 0, &Session.Players[index]->Address);

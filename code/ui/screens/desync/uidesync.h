@@ -44,6 +44,8 @@ struct UIDesyncState
 	std::string Say;
 	// Whether this match has a saved game the host could load. Without one the screen does not offer Load Game.
 	bool Saves = false;
+	// Whether the game will offer to send a report once the match is over.
+	bool Report = false;
 	bool LoadEnabled = false;
 	bool ContinueEnabled = false;
 	bool QuitEnabled = false;

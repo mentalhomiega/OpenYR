@@ -1,0 +1,164 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+/* The score of a won mission, in the modern menu style. The classic style draws the original score screen. */
+body.dlg-missionscore #reveal
+{
+	top: 50%;
+	width: 960dp;
+	height: 500dp;
+	margin-top: -250dp;
+}
+
+/* The score screen puts the side's art, blurred, on the screen behind the window. */
+body.dlg-missionscore #screen-bg
+{
+	background-color: transparent;
+}
+
+body.dlg-missionscore #screen-art
+{
+	display: none;
+}
+
+body.dlg-missionscore #screen-shade
+{
+	background-color: #00000060;
+	decorator: none;
+}
+
+body.dlg-missionscore #content
+{
+	position: relative;
+	padding: 24dp 32dp 0 32dp;
+}
+
+#mission
+{
+	height: 36dp;
+	line-height: 34dp;
+	overflow: hidden;
+	white-space: nowrap;
+	font-size: 26dp;
+	font-weight: bold;
+	color: var(--t-text-hot);
+}
+
+#result
+{
+	display: flex;
+	flex-direction: row;
+	height: 220dp;
+	margin-top: var(--gap-2);
+}
+
+/* The emblem animation's frames are 424 by 220. */
+#side-emblem
+{
+	flex: 0 0 auto;
+	width: 424dp;
+	height: 220dp;
+	margin-right: var(--gap-4);
+}
+
+#words
+{
+	flex: 1 1 0;
+	height: 220dp;
+	overflow-y: auto;
+}
+
+#rank
+{
+	margin: 16dp 0 var(--gap-2) 0;
+	font-size: 18dp;
+	font-weight: bold;
+	color: var(--t-accent-strong);
+}
+
+#message
+{
+	font-size: 16dp;
+	line-height: 23dp;
+	color: var(--t-text);
+}
+
+#figures
+{
+	display: flex;
+	flex-direction: row;
+	height: 64dp;
+	margin-top: var(--gap-3);
+}
+
+.figure
+{
+	flex: 1 1 0;
+	box-sizing: border-box;
+	height: 64dp;
+	margin-right: 2dp;
+	padding: 9dp 16dp 0 16dp;
+	background-color: var(--t-field);
+}
+
+.figure .label
+{
+	height: 18dp;
+	line-height: 18dp;
+	overflow: hidden;
+	white-space: nowrap;
+	font-size: var(--font-small);
+	font-weight: bold;
+	color: var(--t-muted);
+}
+
+.figure .value
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	height: 28dp;
+	line-height: 28dp;
+	font-size: 20dp;
+	font-weight: bold;
+	color: var(--t-text-hot);
+}
+
+.figure .medal
+{
+	width: 20dp;
+	height: 20dp;
+	margin: 0 8dp 0 0;
+}
+
+body.dlg-missionscore #buttons
+{
+	display: flex;
+	flex-direction: row;
+	height: var(--btn-big);
+	margin-top: var(--gap-4);
+}
+
+body.dlg-missionscore #buttons button
+{
+	position: static;
+	width: 200dp;
+	height: var(--btn-big);
+	margin: 0 var(--gap-2) 0 0;
+}
+
+body.dlg-missionscore #buttons #continue
+{
+	margin-right: 0;
+}
+
+body.dlg-missionscore .space
+{
+	flex: 1 1 0;
+}

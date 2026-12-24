@@ -244,6 +244,9 @@ int NewMonoMode = 1;
 static int IsMono = 0;
 int SentFrameSyncCount = 0;
 
+// The last frame whose checksum each house reported and this machine had too, or -1 for none since the match started or was loaded.
+static int AgreedFrame[MAX_NETWORK_PLAYERS];
+
 //---------------------------------------------------------------------------
 // Several routines return various codes; here's an enum for all of them.
 //---------------------------------------------------------------------------
@@ -538,6 +541,25 @@ bool Queue_Exit(void)
 	return(true);
 
 }		/* end of Queue_Exit */
+
+
+bool Alliance_Can_Change(HouseClass const * house)
+{
+	if (Session.Type == GAME_NORMAL || Scen->Special.IsAllianceFixed || !Session.Options.AlliesAllowed || !Rule->AllyChangeAllowed) {
+		return(false);
+	}
+	return(house != NULL && house != PlayerPtr && house->IsHuman && !PlayerPtr->IsDefeated);
+}
+
+
+bool Queue_Alliance(HouseClass const * house)
+{
+	if (!Alliance_Can_Change(house)) {
+		return(false);
+	}
+	OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::ALLY, house->HeapID));
+	return(true);
+}
 
 
 /***************************************************************************
@@ -847,6 +869,7 @@ static void Queue_AI_Multiplayer(void)
 
 	// Frame info packets carry this value to the other machines.
 	Store_Frame_Checksum();
+	SaveManager.Note_Frame_Checksum(Frame, GameCRC);
 
 	// Once a second the debug log keeps the checksum and its parts, so the logs of two machines that went out of
 	// sync show the frame and the part of the game where they first differed, with the sync log off too.
@@ -881,6 +904,7 @@ static void Queue_AI_Multiplayer(void)
 		LastRoundTripProbeFrame = Frame - ROUND_TRIP_PROBE_FRAMES;
 		for (i = 0; i < ARRAY_SIZE(CRC); i++)
 			CRC[i] = 0;
+		std::fill(std::begin(AgreedFrame), std::end(AgreedFrame), -1);
 
 		//.....................................................................
 		// If we've loaded a saved game:
@@ -2261,6 +2285,10 @@ static UIReconnectState Reconnect_Notice(FrameSyncStruct * their, int num_conn, 
 
 		player.Color = (progress > 480) ? "#c80000" : ((progress > 240) ? "#c8c800" : "#00c800");
 		player.Filled = (progress >= 900) ? 0.0f : (1.0f - (float)progress / 900.0f);
+		if (index > 0) {
+			player.Waited = std::to_string(progress / TIMER_SECOND) + " s";
+			player.Removable = true;
+		}
 		state.Players.push_back(std::move(player));
 	}
 
@@ -3348,6 +3376,26 @@ static int Add_Compressed_Events(void *buf, int bufsize, int frame_delay,
 }	// end of Add_Compressed_Events
 
 
+static bool Reports_Checksums(HouseClass const * house)
+{
+	return(house->IsHuman || house->IsPlayerControl);
+}
+
+
+// The last frame on which every other player still in the match had this machine's checksum.
+static int Frame_Agreed_By_All(void)
+{
+	int agreed = Frame;
+	for (int index = 1; index < Session.Players.Count(); index++) {
+		int const house = Session.Players[index]->Player.ID;
+		if (house >= 0 && house < MAX_NETWORK_PLAYERS && house < Houses.Count() && Reports_Checksums(Houses[house])) {
+			agreed = std::min(agreed, AgreedFrame[house]);
+		}
+	}
+	return(agreed);
+}
+
+
 /***************************************************************************
  * Execute_DoList -- Executes commands from the DoList                     *
  *                                                                         *
@@ -3452,13 +3500,14 @@ static int Execute_DoList(int max_houses, HousesType base_house,
 			}
 
 			hptr = Houses[(HousesType)(DoList[j].ID)];
-			if (hptr == NULL || (!hptr->IsHuman && !hptr->IsPlayerControl)) {
+			if (hptr == NULL || !Reports_Checksums(hptr)) {
 				continue;
 			}
 
 			index = ((DoList[j].Frame - DoList[j].Data.FrameInfo.Delay) &
 				ARRAY_SIZE(CRC)-1);
 			if (CRC[index] == DoList[j].Data.FrameInfo.CRC) {
+				AgreedFrame[DoList[j].ID] = std::max(AgreedFrame[DoList[j].ID], DoList[j].Frame - (int)DoList[j].Data.FrameInfo.Delay);
 				continue;
 			}
 
@@ -3473,8 +3522,11 @@ static int Execute_DoList(int max_houses, HousesType base_house,
 		}
 	}
 
+	SaveManager.Note_Agreed_Frame(Frame_Agreed_By_All());
+
 	if (mismatch_count > 0 || start_differs) {
 
+		SaveManager.Note_Out_Of_Sync(start_differs);
 		Report_Out_Of_Sync(mismatches, mismatch_count, CRC, ARRAY_SIZE(CRC));
 		UI_Stats_Match_Desynced();
 

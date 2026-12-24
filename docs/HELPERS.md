@@ -54,7 +54,8 @@ needs them.
 | `Hires_Art_Folder(kind)` | `gamedirs.h` | The user directory's `HiRes/<kind>/` folder, ending in a separator, where converted high-resolution art goes. It is not made. |
 | `Audio_Test_Name(file)` | `gamedirs.h` | Path of a recording, audio log or decoded sound in the `AudioTest` folder of the user directory. |
 | `Executable_Path(&truncated)` | `gamedirs.h` | Full path of the running executable. A path longer than `MAX_PATH` is cut and `*truncated` is set. |
-| `Stays_In_Folder(name)` | `strutil.h` | Whether a file name from a map or mod leads to nothing outside the folder it is looked up in: no drive, server, root or `..`. Check it before opening a name another player may have written. |
+| `Stays_In_Folder(name)` | `strutil.h` | Whether a file name from a map or mod leads to nothing outside the folder it is looked up in: no drive, server, device, root or `..`. Check it before opening a name another player may have written. |
+| `CDFileClass::Is_In_Game_Folders(name)`, `CDFileClass::Keep_In_Game_Folders(on)` | `cdfile.h` | Whether a name that may carry a full path leads into a folder the game keeps or finds its files in, without asking the disk; and the switch that has file objects find nothing anywhere else, which is on while a replay is played. |
 | `Extension_Start(name)` | `strutil.h` | Position of the dot that starts the extension, or `npos`. A dot in a directory name does not count. |
 | `Base_Name(path)`, `Directory_Prefix(path)` | `strutil.h` | The part of a path after its last `/` or `\`, and the part up to and including it. Each is a view into `path`. |
 | `LCW_Uncomp_Checked(source, source_length, dest, dest_length)` | `lcw.h` | LCW decompression that never reads or writes outside the two buffers. Use it on data you did not build. `LCW_Uncomp` does no bounds check. |
@@ -82,7 +83,7 @@ needs them.
 | `Fill_Numbers(format, {numbers})` | `strutil.h` | Puts whole numbers into a string-table text at its `%d` places. Use it in place of `sprintf` when a mod can write the format, since any other `%` stays as text. |
 | `Parse_Decimal_Int(text)` | `strutil.h` | Reads the whole text as a decimal int. Returns nothing for anything but an optional minus sign and digits that fit. Blanks and a plus sign fail. |
 | `CnCNet_Equals_No_Case`, `CnCNet_Less_No_Case` | `cncnet/cncnettext.h` | Case folding with `tolower`; only the C locale's letters fold. |
-| `CnCNet_Nick_From_Name(name, max_length)` | `cncnet/cncnettext.h` | The chat network's form of a player name; `Commander` when no character is left. |
+| `CnCNet_Nick_From_Name(name, max_length)` | `cncnet/cncnettext.h` | The chat network's form of a player name; `Player` when no character is left. |
 | `CnCNet_Is_Control_Byte(ch)`, `CnCNet_Is_Join_Unsafe(ch)` | `cncnet/cncnettext.h` | Tests for 0x00 to 0x1F and 0x7F, and for those plus space and comma. |
 | `Hex_Text(value, digits, upper_case)` | `hexformat.h` | Hex text of a number, zero-padded to at least `digits` digits. A wider value is written in full. |
 | `Hex_Digit_Value(ch)` | `hexdigit.h` | Value 0 to 15 of a hex digit in either case, or -1. |
@@ -382,6 +383,8 @@ a default and returns it when the section or entry is missing.
 
 | Helper | Header | Use |
 |---|---|---|
+| `ScoreTintScope` | `scorestage.h` | Gives the menus the colour of the side just played while it exists, for a screen after a match or mission. |
+| `UI_Mission_Level_Medal(level)` | `ui/screens/missionbrowser/uimissionbrowser.h` | The star of a win on a difficulty. The `.medal` classes of `ui/lobbyextras.rcss` draw it. |
 | `Clamp_Low_Wins(value, low, high)` | `ui/uiclamp.h` | Like `std::clamp`, but safe when rules leave the range empty (low above high): then a value below low gives low and any other value gives high. |
 | `Index_In_Range(index, size)` | `ui/uiclamp.h` | Whether an `int` index, which may be negative, names one of `size` elements. |
 | `Fill_Count_Choices(list, values, limit)` | `ui/uiscreen.h` | Adds a choice labelled with its number for each value; returns the index of the last value not above the limit, or -1. Used by the sidebar row counts. |
@@ -398,11 +401,13 @@ a default and returns it when the section or entry is missing.
 | `UIHudPictureClass`, `UIHudSurfaceWatchClass`, `Hud_Surface_Picture(surface, part, type, last, rgba, rows)`, `UIRmlSurfaceElementClass::Set_Stretched`, `Update_Rows` | `ui/hud/uihud.h`, `hud.h`, `ui/rml/rmlsurface.h` | A part of the sidebar surface, or of the command strip's or the credits' (`CommandStripSurface` and `CreditsSurface`, which `TabClass` and `CreditClass` draw on only when the strip or the count changed), shown in a document's `<surface>`, sent only when its pixels changed, and then only the changed rows, into the texture the element already holds: as the modern panel shows it (with the panel background at the sidebar opacity for `PANEL_TRANSLUCENT`) or as the classic sidebar (`CLASSIC`, the frame's own colours); and a `<surface>` that draws its picture at its own size stretched over its box. `UIHudSurfaceWatchClass` tells that the game drew nothing on the surface since the last read. A picture made with a `HudScreenPicture` source (such as `Radar_Screen_Picture`) is drawn by the game at the element's size in window pixels and shown pixel for pixel. `UIRmlRenderClass::Update_Streamed_Texture` is the renderer's in-place texture update. |
 | `Hud_Art_Tile`, `Hud_Art_Nine_Slice`, `Hud_Art_Fill`, `Hud_Art_Resized`, `Hud_Art_Flip`, `HudArtImage` | `hudartslice.h` | Tile, nine-slice (corners kept, edges and middle stretched by the nearest pixel) or fill a part of one RGBA picture into another, resize a picture by the average of the pixels each new pixel covers, or turn a part upside down, on plain pictures with no game types. `Hud_Art_Load`, `Hud_Art_Panel` and `Hud_Art_Command_Bar` in `hudart.h` cut the side's sidebar shapes into the modern panel's pieces ([INGAME_UI.md](INGAME_UI.md#classic-panel-art)). |
 | `Scheme_Text_RGB(scheme)`, `Scheme_Entry_RGB(scheme, entry)` | `playerdisplay.h` | The RGB a colour scheme prints plain text in, or draws a palette entry in, at the display's pixel format. `UI_Color_CSS(rgb)` (`ui/screens/colorpick/uicolorpick.h`) writes it as a style colour. |
+| `UI_Report_Dialog(state, service)` | `ui/screens/report/uireport.h` | The report window: a text field, the files of the zip, where the report stands, and Send, Copy, Open Folder and Close, which call the service. |
 
 ## Lobby and network
 
 | Helper | Header | Use |
 |---|---|---|
+| `Alliance_Can_Change(house)`, `Queue_Alliance(house)` | `queue.h` | Whether the local player may offer or break an alliance with a house, and the event that does it on every machine. The alliance key and the Players window use both. |
 | `UI_Net_Apply_Switch(which, on)`, `UI_Net_Apply_Slider(which, value)` | `ui/screens/netlobby/uinetlobby.h` | Write one lobby option into `Session.Options`. Return false for a control with no option. The caller sends the change. |
 | `UI_Net_Fill_Options(state, ai_max, credits_min)` | `ui/screens/netlobby/uinetlobby.h` | Fills a lobby state from `Session.Options`. Used by LAN and CnCNet. |
 | `SessionClass::Forget_Last_Match()` | `session.h` | Clears the seats, the options no lobby offers and the mode the last game of this run left. Called once, before a menu or a launch file sets a game up. Add a new match option here when a lobby may leave it unset. |
@@ -417,6 +422,7 @@ a default and returns it when the section or entry is missing.
 | `Force_Start_Question(names)`, `Force_Start_Names(names)`, `Force_Start_Covers(named, current)`, `ForceStartAskClass` | `forcestart.h` | The host's Force start question, its names ("A, B and 2 others"), whether a start names every player not ready, and the open question that follows the list. Shared by the LAN lobby and the CnCNet room. |
 | `Lobby_Alert_Decide(case)`, `LobbyAlertGateClass`, `Lobby_Line_Names(line, name)`, `UI_Lobby_Alert(event)`, `UILobbyCuesClass` | `lobbyalerts.h`, `ui/uilobbysounds.h` | What a lobby event earns (a sound, a flashing taskbar button) from who caused it, the window focus, the Lobby alerts setting and the 500 ms gap; whether a chat line names the player; the watcher that turns a lobby screen's players, chat and start into events. Shared by the LAN lobby and the CnCNet room and lobby chat. |
 | `Show_Random_Map_Preview()` | `netshare.h` | Shows a random map's picture as the dialog preview. |
+| `Report_Addresses(setting)`, `Report_Send_In_Turn(addresses, post)` | `report/reportupload.h` | The report receivers in order, and one send that moves on to the next after no answer or 5xx. The game and the launcher both use them. |
 
 ## Sound, messages and speech
 
@@ -428,6 +434,9 @@ a default and returns it when the section or entry is missing.
 | `Play_If_In_Range`, `Follow_Sound` | `voc.h` | Keep a placed sound going while it is in range. |
 | `PlacedSoundRetry` | `voc.h` | Like `Play_If_In_Range` for a looping placed sound, but one the mixer refused or cut at once is asked for again after 8 ticks, not every tick. |
 | `Speak(voice)`, `Speak_Eva(name)` | `vox.h` | EVA speech. |
+| `Is_Objective_Eva_Line(line)` | `vox.h` | Whether an announcer line reports a completed objective. |
+| `Given_Objective(message)`, `Completed_Objective(message)` | `objectives.h` | The objective a mission message gives (`Objective 2: ...`) or reports complete, with its numbers. |
+| `SaveManagerClass::Quick_Save_Allowed()` | `savemgr.h` | Whether a campaign or skirmish may be saved now: in play, not won or lost, input unlocked. |
 | `Apply_Sound_Mix()`, `Modern_Sound_Mix_In_Force()` | `voc.h` | Gives the engine the sound mix and the speech duck in force, the sound INI's `[General]` choice over the player's option; call it after changing either. |
 | `Voc_Count()`, `Voc_Type_Data(voc)` | `voc.h` | The number of sound list entries, and an entry's sound data with its sample names. |
 | `Stop_All_Sound_Effects(fadems)` | `voc.h` | Ends every sound effect and unit voice, at once or over a fade. |
@@ -585,7 +594,8 @@ a default and returns it when the section or entry is missing.
 | `UI_Rml_Show_Selection(document, id, seen)` | `ui/rml/rmlsettingrows.h` | Keeps a drop-down's shown text with its chosen option after the presenter moved the option. |
 | `UI_Lobby_Mode_Label`, `UI_Lobby_Mode_Tip`, `UI_Net_Fill_Lobby` | `ui/uilobbyrows.h`, `ui/screens/netlobby/uinetlobby.h` | A mode list with its unplayable modes disabled and the line under it, shared by the CnCNet room and the LAN lobby. |
 | `Lobby_Map_Name`, `Mod_Lobby_Map_Name` | `lobbymodes.h`, `modlobby.h` | The one format a lobby shows a map's name in. |
-| `LobbyDeclarationsClass::Layout(mode, file)`, `LobbyLayoutType`, `Mod_Lobby_Session_Layout()` | `lobbymodes.h`, `modlobby.h` | The seats a mode and a co-op or challenge map fix (computer seats, barred countries and colors, locked teams and starts). The skirmish and LAN lobbies and the house assignment read it (LOBBY_MODES.md). |
+| `LobbyDeclarationsClass::Layout(mode, file)`, `LobbyLayoutType`, `Mod_Lobby_Session_Layout()` | `lobbymodes.h`, `modlobby.h` | The seats a mode and a co-op or challenge map fix (computer seats, barred countries and colors, locked teams and starts). The skirmish and LAN lobbies, the CnCNet room and the house assignment read it (LOBBY_MODES.md). |
+| `Mod_Lobby_Settle_Computers`, `UI_Net_Show_Layout`, `UI_Net_Bar_Sides`, `LobbyLayoutType::First_Side` and `First_Color` | `modlobby.h`, `ui/screens/netlobby/uinetlobby.h`, `lobbymodes.h` | The computer count and level a co-op map gives a session, its locked rows and barred countries in a network room, and the first country or color it lets a person take. LAN and CnCNet. |
 | `UI_Lobby_Build_Rows`, `UI_Lobby_Take_Rows`, `UI_Lobby_Locked_Tip` | `ui/uilobbyrows.h` | A mod's declared lobby options as setting rows, for the skirmish lobby and the CnCNet room ([LOBBY_MODES.md](LOBBY_MODES.md)). |
 | `UINetPlayerRow::Set_Standing(host, ready)` | `ui/screens/netlobby/uinetlobby.h` | The Host, Ready or Not ready status text, with the mark picture and its hover text, for a player row of the LAN room and the CnCNet room. |
 | `Mod_Lobby()`, `Mod_Lobby_Network()`, `Mod_Lobby_Map_For_Mode`, `Mod_Lobby_Maps_Offered` | `modlobby.h` | The declared lobby of the mods in force for the skirmish lobby or the room, and the map a mode moves a lobby to. |

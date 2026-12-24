@@ -38,6 +38,26 @@ void AutosaveClass::Tick(int frame, double frames_per_second)
 }
 
 
+// A minute at the slowest game speed, and four and a half hours at the fastest.
+static constexpr int MATCH_INTERVAL_MIN = 600;
+static constexpr int MATCH_INTERVAL_MAX = 1000000;
+
+
+int AutosaveClass::Match_Interval(int minutes, unsigned int frames_per_second)
+{
+	if (minutes <= 0) {
+		return(0);
+	}
+	return((int)std::clamp<long long>((long long)minutes * 60 * frames_per_second, MATCH_INTERVAL_MIN, MATCH_INTERVAL_MAX));
+}
+
+
+bool AutosaveClass::Match_Interval_Is_Valid(int frames)
+{
+	return(frames == 0 || (frames >= MATCH_INTERVAL_MIN && frames <= MATCH_INTERVAL_MAX));
+}
+
+
 int AutosaveClass::Minutes_From_Frames(int frames)
 {
 	if (frames <= 0) {
@@ -75,6 +95,12 @@ bool AutosaveClass::Is_Due(int frame) const
 	if (IntervalSeconds > 0) {
 		return(!IsArmed && PlaySeconds >= IntervalSeconds);
 	}
+	return(Is_Due_On_Frame(frame));
+}
+
+
+bool AutosaveClass::Is_Due_On_Frame(int frame) const
+{
 	return(!IsArmed && NextFrame >= 0 && frame >= NextFrame);
 }
 
@@ -121,7 +147,7 @@ std::string AutosaveClass::File_Name(KindType kind, int slot, std::string const 
 }
 
 
-int AutosaveClass::Oldest_Slot(std::array<unsigned long long, SLOT_COUNT> const & written)
+int AutosaveClass::Oldest_Slot(std::vector<unsigned long long> const & written)
 {
 	return((int)(std::min_element(written.begin(), written.end()) - written.begin()));
 }
@@ -136,6 +162,30 @@ int AutosaveClass::Held_Slot(int slot)
 std::string Quick_Save_File_Name(AutosaveClass::KindType kind, std::string const & game)
 {
 	return(Name_For_Game(kind == AutosaveClass::KindType::Campaign ? "QUICKSAVE" : "QUICKSAVE_SKIRMISH", game));
+}
+
+
+static constexpr char OBJECTIVE_SAVE_PREFIX[] = "OBJECTIVE";
+
+
+std::string Objective_Save_File_Name(int slot, std::string const & game)
+{
+	return(Name_For_Game(OBJECTIVE_SAVE_PREFIX + std::to_string(slot + 1), game));
+}
+
+
+bool Is_Objective_Save_File(char const * file_name)
+{
+	constexpr std::size_t length = sizeof(OBJECTIVE_SAVE_PREFIX) - 1;
+	if (!Starts_With_No_Case(file_name, OBJECTIVE_SAVE_PREFIX)) {
+		return(false);
+	}
+	std::size_t digits = 0;
+	while (std::isdigit((unsigned char)file_name[length + digits])) {
+		digits++;
+	}
+	char const next = file_name[length + digits];
+	return(digits > 0 && (next == '_' || next == '.'));
 }
 
 

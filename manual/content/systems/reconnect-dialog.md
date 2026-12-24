@@ -16,7 +16,7 @@ Before the first frame of a match, and again after a [multiplayer load](/systems
 
 ## What it shows
 
-Every player in the match has a button with their name and a bar beside it. Your own bar stays full and green.
+The box is headed Waiting for players. Every player in the match has a row with their name, a bar, the seconds they have been silent and a Vote to remove button. Your own row has no seconds and no button, and its bar stays full and green.
 
 A machine that is waiting with you reports about once a second, so its bar stays green. If a machine reports during the wait and then stops, its bar turns yellow after about 4 seconds of silence and red after about 8, and it shrinks to a short stub at about 19 seconds.
 
@@ -26,13 +26,13 @@ The line beneath the bars counts down to the end of the wait. The countdown star
 
 The countdown lasts 2400 ticks by default, about 38 seconds. `ReconnectTimeout` in the [launch file](/formats/spawn-ini/#a-game-against-other-machines) sets it in ticks of 16 milliseconds, 62.5 to the second. The countdown shows 60 ticks as one second, so each second it shows lasts 0.96 real seconds. With the default it reads about 33 when the dialog opens in a running game.
 
-In a running game the list beneath the countdown names the player furthest behind. It also explains how to vote a player out, or to leave with Cancel. At a starting barrier it says only that the game is waiting for connections.
+In a running game the list beneath the countdown names the player furthest behind. It also explains how to vote a player out, or to leave with Leave Match. At a starting barrier it says only that the game is waiting for connections.
 
 ## When the countdown runs out
 
 In a running game, the player furthest behind is dropped, and the countdown starts over for anyone still missing.
 
-After a drop the dialog stops updating for the same delay that first opened it, about 7 seconds by default. The countdown stays at or near zero during that delay, then resumes from about 33. Votes and Cancel take effect only once it resumes.
+After a drop the dialog stops updating for the same delay that first opened it, about 7 seconds by default. The countdown stays at or near zero during that delay, then resumes from about 33. Votes and Leave Match take effect only once it resumes.
 
 What becomes of the dropped player's base is set by the [departure policy](/systems/leaving-a-match/).
 
@@ -40,9 +40,9 @@ At a starting barrier the game gives up instead. It reports that the other syste
 
 ## Kicking a player
 
-Clicking another player's name proposes removing them. Clicking your own name only adds a reminder to use Cancel.
+Vote to remove proposes removing the player of that row.
 
-The proposal goes to every other machine. A machine whose dialog is already open counts it as your vote and reports it in its list. A machine whose dialog opens later never counts it. You have one vote against each player, so clicking the same name again sends nothing.
+The proposal goes to every other machine. A machine whose dialog is already open counts it as your vote and reports it in its list. A machine whose dialog opens later never counts it. You have one vote against each player, so pressing the same button again sends nothing.
 
 A player voted against by every other player in the match is dropped at once, without waiting for the countdown. If that player is you, you leave the match. Votes last only while the dialog is open; the next stall starts with none.
 
@@ -50,4 +50,4 @@ The [packet checks](/systems/network-packet-validation/) refuse a proposal from 
 
 ## Leaving
 
-Cancel leaves the match. The dialog closes by itself when the missing frames arrive. It also closes when a [multiplayer load](/systems/out-of-sync-recovery/#loading-a-saved-game) is requested, since the load resynchronizes every machine.
+Leave Match leaves the match. The dialog closes by itself when the missing frames arrive. It also closes when a [multiplayer load](/systems/out-of-sync-recovery/#loading-a-saved-game) is requested, since the load resynchronizes every machine.

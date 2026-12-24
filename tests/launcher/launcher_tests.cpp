@@ -382,6 +382,9 @@ void Test_Patch_Choice(void)
 	update = launcher::Evaluate_Feed(L"beta34.1", L"https://api.github.com/x", "{\"tag_name\":\"beta35\",\"assets\":[{\"name\":\"OpenYR-beta35-Setup.exe\",\"size\":20000000,\"browser_download_url\":\"https://h/s.exe\"},{\"name\":\"OpenYR-beta35-Setup.exe.sha256\",\"size\":90,\"browser_download_url\":\"https://h/s.sha256\"},{\"name\":\"OpenYR-beta35-files.json\",\"size\":400,\"browser_download_url\":\"https://h/f.json\"},{\"name\":\"OpenYR-beta35-patch-from-beta34.1.zip\",\"size\":2000000,\"browser_download_url\":\"https://h/p.zip\"}]}");
 	Check(update.Offer && update.UsePatch && update.DownloadBytes == 2000000, "a feed's asset sizes are read and the patch is chosen from them");
 
+	launcher::UpdateType const paged = launcher::Evaluate_Feed(L"beta34.1", L"https://api.github.com/x", "{\"tag_name\":\"beta35\",\"html_url\":\"https://h/releases/beta35\",\"assets\":[{\"name\":\"OpenYR-beta35-Setup.exe\",\"browser_download_url\":\"https://h/s.exe\"},{\"name\":\"OpenYR-beta35-Setup.exe.sha256\",\"browser_download_url\":\"https://h/s.sha256\"}]}");
+	Check(paged.Offer && paged.Page == L"https://h/releases/beta35", "the offered release keeps the address of its page");
+
 	std::wstring error;
 	launcher::UpdateType local_patch = update;
 	local_patch.Patch.Url = L"C:\\evil\\p.zip";

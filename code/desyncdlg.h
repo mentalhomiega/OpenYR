@@ -10,9 +10,11 @@
 #pragma once
 
 #include "desync.h"
+#include "session.h"
 #include "win.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -43,8 +45,10 @@ class DesyncDialogClass
 		bool Is_Counting_Down(void) const {return(CountdownActive);}
 		bool Quit_Is_Allowed(void) const {return(IsHostDialog || QuitEnabled);}
 		bool Load_Is_Allowed(void) const;
-		// Whether this machine holds a saved game of the match, as it was when the dialog opened: none is made while it is up.
-		bool Has_Saves(void) const {return(SavesPresent);}
+		// Whether this machine holds a saved game of the match that no other player lacks.
+		bool Has_Saves(void) const;
+		// Whether every player still in the match has said that they hold this save.
+		bool Save_Is_Held_By_All(MatchSaveIDType const & id) const;
 		std::string Countdown_Caption(void) const;
 		float Countdown_Left(void) const;
 		char const * Countdown_Color(void) const;
@@ -58,7 +62,7 @@ class DesyncDialogClass
 		void Notify_Chat(char const * name, char const * text);
 		void Notify_Player_Left(int house, char const * name);
 		void Notify_Continue(void);
-		void Notify_Heartbeat(int house);
+		void Notify_Heartbeat(int house, GlobalPacketType const & packet);
 		void Notify_Master_Changed(void);
 
 	private:
@@ -70,6 +74,7 @@ class DesyncDialogClass
 		void Start_Countdown(void);
 
 		OutcomeType Run_Screen(void);
+		std::optional<bool> Others_Hold(MatchSaveIDType const & id) const;
 
 		bool IsHostDialog = false;
 		bool ScreenActive = false;
@@ -78,7 +83,6 @@ class DesyncDialogClass
 		bool ContinueReceived = false;
 		bool CountdownActive = false;
 		bool QuitEnabled = false;
-		bool SavesPresent = false;
 		std::int64_t OpenedAt = 0;
 		int LastCountdownSecond = -1;
 		DesyncClass State;

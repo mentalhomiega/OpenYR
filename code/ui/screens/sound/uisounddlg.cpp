@@ -58,6 +58,16 @@ class UISoundEngineServiceClass : public UISoundServiceClass
 			Options.Set_Movie_Volume(volume, feedback);
 		}
 
+		virtual void Set_Master_Volume(float volume, bool feedback) override
+		{
+			Options.Set_Master_Volume(volume, feedback);
+		}
+
+		virtual void Set_Mute(bool on) override
+		{
+			Options.Set_Mute(on);
+		}
+
 		virtual void Set_Shuffle(bool on) override
 		{
 			Options.Set_Shuffle(on);
@@ -142,6 +152,8 @@ void UI_Sound_State(UISoundState & state)
 {
 	state = UISoundState();
 
+	state.Master = UISoundPresenterClass::Level_Of(Options.MasterVolume);
+	state.Muted = Options.IsMuted;
 	state.Score = UISoundPresenterClass::Level_Of(Options.ScoreVolume);
 	state.Sound = UISoundPresenterClass::Level_Of(Options.SoundVolume);
 	state.Voice = UISoundPresenterClass::Level_Of(Options.VoiceVolume);

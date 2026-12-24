@@ -452,6 +452,8 @@ static unsigned int LoadPaceMs = 0;
 bool ContinueAfterWin = false;
 // Set by a continuelose line; a lost game then carries on to its score screen instead of ending the run.
 bool ContinueAfterLose = false;
+// Set by a keepscore line; the score window then stays open until the script answers it.
+bool KeepScore = false;
 bool BoxAnswer = false;
 // Set when a won or lost game carries on past AutoTest_Game_Over; AutoTest_Post_Win reads it.
 bool PostGameContinue = false;
@@ -1912,6 +1914,29 @@ static void Trees_Step(StepType const &)
 }
 
 
+// Whether a construction yard fits on a numbered start: level ground that takes a building, holding no overlay, terrain
+// object or building. The starting units do not count. Writes the first cell in the way.
+static bool Report_Yard_Room(int number, Cell const & start)
+{
+	for (int y = -2; y <= 3; y++) {
+		for (int x = -2; x <= 3; x++) {
+			Cell const spot(start.X + x, start.Y + y);
+			CellClass const & cell = Map[spot];
+			TerrainClass const * terrain = cell.Cell_Terrain();
+			BuildingClass const * building = cell.Cell_Building();
+			bool const uneven = cell.Height != Map[start].Height || cell.Ramp != RAMP_NONE;
+			if (!Map.In_Local_Radar(spot) || uneven || cell.Overlay != OVERLAY_NONE || terrain != NULL || building != NULL || !::Ground[cell.Land_Type()].Build) {
+				DebugString("AUTOTEST   randommap start %d at %d,%d has no room: cell %d,%d uneven %d overlay %s object %s land %d\n", number, start.X, start.Y,
+					spot.X, spot.Y, (int)uneven, cell.Overlay == OVERLAY_NONE ? "none" : OverlayTypes[cell.Overlay]->Name(),
+					building != NULL ? building->Class->Name() : terrain != NULL ? terrain->Class->Name() : "none", (int)cell.Land_Type());
+				return(false);
+			}
+		}
+	}
+	return(true);
+}
+
+
 // randommap: writes the scenario lighting, the number of trees and other terrain objects, the number of
 // GALITE lamps, how many more trees the generator's woods could have planted, and the checksums of the RMGMD.INI
 // settings and of the rules that cover them, for checking what the map generator made.
@@ -1959,6 +1984,7 @@ static void Randommap_Step(StepType const &)
 	int ore_far = 0;
 	int ore_sum = 0;
 	int nearest_pair = 100000;
+	int yards = 0;
 	Cell first = CELL_NONE;
 	for (int number = 0; number < MAX_START_WAYPOINTS && Scen->Is_Valid_Waypoint(number); number++) {
 		Cell const start = Scen->Get_Waypoint_Cell(number);
@@ -1974,6 +2000,7 @@ static void Randommap_Step(StepType const &)
 			}
 		}
 		level += flat ? 1 : 0;
+		yards += Report_Yard_Room(number, start) ? 1 : 0;
 		reach += Map.Is_Same_Cell_Zone(first, start) ? 1 : 0;
 		int ore = 99;
 		for (int radius = 0; radius < 99 && ore == 99; radius++) {
@@ -1996,6 +2023,7 @@ static void Randommap_Step(StepType const &)
 	}
 	DebugString("AUTOTEST   randommap map %d,%d starts %d level %d reach %d ore max %d mean %d closest pair %d fingerprint %08X\n",
 		Map.PlayRect.Width, Map.PlayRect.Height, starts, level, reach, ore_far, starts > 0 ? ore_sum / starts : 0, nearest_pair, (unsigned)hash);
+	DebugString("AUTOTEST   randommap room for a construction yard at %d of %d starts\n", yards, starts);
 }
 
 
@@ -5641,6 +5669,10 @@ static std::vector<PanelPart> Panel_Parts(void)
 		part("up", SidebarClass::StripClass::UpButton[Map.ActiveTab]), part("down", SidebarClass::StripClass::DownButton[Map.ActiveTab]),
 		PanelPart{"radar", Hud_Panel_Shown_Rect(Map.Radar_Button_Rect())},
 	};
+	std::vector<ShapeButtonClass *> const modes = SidebarClass::Panel_Mode_Buttons();
+	if (!Modern_Interface() || std::find(modes.begin(), modes.end(), &SidebarClass::DiplomacyButton) != modes.end()) {
+		parts.push_back(part("players", SidebarClass::DiplomacyButton));
+	}
 	for (int index = 0; index < SidebarClass::COLUMNS; index++) {
 		parts.push_back(part("tab" + std::to_string(index), SidebarClass::TabButton[index]));
 	}
@@ -6183,6 +6215,19 @@ static void Minimap_Step(StepType const &)
 	Rect const well = Map.Radar_Well_Rect();
 	DebugString("AUTOTEST   minimap %s %dx%d picture %d,%d %dx%d zoom %.3f line %d\n", Map.Is_Screen_Radar() ? "screen" : "sidebar", well.Width, well.Height,
 		picture.X, picture.Y, picture.Width, picture.Height, Map.Radar_Zoom(), Map.Radar_Line_Width());
+}
+
+
+// radarbox: the radar box on the sidebar surface, where the housing art (the emblem and its shutter) was last drawn, and
+// whether the art lies inside the box.
+static void Radarbox_Step(StepType const &)
+{
+	Rect const button = Map.Radar_Button_Rect();
+	Rect const box(button.X - SidebarRect.X, button.Y - Sidebar_Screen_Y(), button.Width, button.Height);
+	Rect const art = Map.Housing_Art_Rect();
+	bool const inside = art.X >= box.X && art.Y >= box.Y && art.X + art.Width <= box.X + box.Width && art.Y + art.Height <= box.Y + box.Height;
+	DebugString("AUTOTEST   radarbox box %d,%d %dx%d art %d,%d %dx%d inside %d\n", box.X, box.Y, box.Width, box.Height,
+		art.X, art.Y, art.Width, art.Height, inside ? 1 : 0);
 }
 
 
@@ -9888,6 +9933,22 @@ static void Loadfile_Step(StepType const & step)
 }
 
 
+// missionsave [load]: logs the save the lost mission window offers now, and loads it with "load".
+static void Missionsave_Step(StepType const & step)
+{
+	FileEntryClass save;
+	if (!SaveManager.Find_Mission_Save(save)) {
+		DebugString("AUTOTEST missionsave: none\n");
+		return;
+	}
+	DebugString("AUTOTEST missionsave: %s [%s]\n", save.Filename, save.Descr);
+	if (step.Argument == "load") {
+		bool const loaded = LoadOptionsClass().Load_File(save.Filename);
+		DebugString("AUTOTEST missionsave: %s on frame %d\n", loaded ? "loaded" : "failed", Frame);
+	}
+}
+
+
 // refusedload: loads a copy of the quick save with one byte of its content changed, and logs whether the running game still
 // takes input after it was refused.
 static void Refusedload_Step(StepType const &)
@@ -11604,6 +11665,14 @@ static void Desynccontinue_Step(StepType const &)
 }
 
 
+// desynctest: this copy's next sync check gives a wrong value, as -DESYNCTEST= does, so the players fall out of sync. The game state
+// itself does not change.
+static void Desynctest_Step(StepType const &)
+{
+	Session.ForceDesyncFrame = Frame;
+}
+
+
 // ordercount <count>: at frame 0 of a network match, starts every player's count of sent orders there, so a short test
 // can pass the count's 16-bit limit. Every copy of the match needs the same line.
 static void Ordercount_Step(StepType const & step)
@@ -12256,6 +12325,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"radarall", Radarall_Step},
 		{"minimap", Minimap_Step},
 		{"radarwell", Radarwell_Step},
+		{"radarbox", Radarbox_Step},
 		{"radaranim", Radaranim_Step},
 		{"radarping", Radarping_Step},
 		{"hudframework", Hudframework_Step},
@@ -12475,6 +12545,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"oldsave", Oldsave_Step},
 		{"refusedload", Refusedload_Step},
 		{"loadfile", Loadfile_Step},
+		{"missionsave", Missionsave_Step},
 		{"campaign", Campaign_Step},
 		{"timedsave", Timedsave_Step},
 		{"smudgeline", Smudgeline_Step},
@@ -12603,6 +12674,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"ordercount", Ordercount_Step},
 		{"loseorders", Loseorders_Step},
 		{"desynccontinue", Desynccontinue_Step},
+		{"desynctest", Desynctest_Step},
 		{"stall", Stall_Step},
 		{"loadstall", Loadstall_Step},
 		{"orphanload", Orphanload_Step},
@@ -13121,13 +13193,17 @@ static bool Apply_Load_Time_Command(char const * command, std::string const & te
 		RequireRA2 = true;
 		return(true);
 	}
-	// continuewin and continuelose are kept when the script is read, so they need no step.
+	// continuewin, continuelose and keepscore are kept when the script is read, so they need no step.
 	if (std::strcmp(command, "continuewin") == 0) {
 		ContinueAfterWin = true;
 		return(true);
 	}
 	if (std::strcmp(command, "continuelose") == 0) {
 		ContinueAfterLose = true;
+		return(true);
+	}
+	if (std::strcmp(command, "keepscore") == 0) {
+		KeepScore = true;
 		return(true);
 	}
 	return(false);
@@ -13506,6 +13582,12 @@ void AutoTest_Require_RA2_Numbering(bool numbered)
 bool AutoTest_Post_Win(void)
 {
 	return(Active && PostGameContinue);
+}
+
+
+bool AutoTest_Closes_Score(void)
+{
+	return(AutoTest_Post_Win() && !KeepScore);
 }
 
 

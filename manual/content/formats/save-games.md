@@ -48,47 +48,71 @@ The random map generator keeps the settings a player saves in the same folder, u
 
 In a campaign or skirmish, the save dialog writes the file at once, while the dialog has the scenario paused. If the save fails, the dialog shows an error box and stays open.
 
-In a game against other machines, the Save button in the options menu sends a `SAVEGAME` command to every machine. When the command executes, each machine writes the save at the end of that frame, after the objects destroyed during the frame have been removed. Several save commands in one frame produce one save.
+In a game against other machines, the Save button in the options menu sends a `SAVEGAME` command to every machine. When the command executes, each machine makes the save at the end of that frame, after the objects destroyed during the frame have been removed. The game waits while the state is collected. A timed save is then compressed and written to disk while the game goes on; a player's save is on disk before the game goes on. Several save commands in one frame produce one save.
 
 The [Create Autosave](/mapping/actions/taction-create-autosave/) trigger action requests an automatic save. The save is written at the end of the frame in which the action runs, under the names and descriptions given in [Automatic saves](#automatic-saves). A trigger save posts a message only when it fails.
 
-The action works even when timed saves are turned off, including in a game against other machines started from the menu. Several requests in one frame produce one save. Nothing is saved while a recording plays back.
+The action works even when timed saves are turned off, including in a game against other machines. Several requests in one frame produce one save. Nothing is saved while a recording plays back.
 
-In a game against other machines, a trigger save or timed save written in the frame of a player's save command joins the player's save. That save keeps the player's file name, description, saving box, and `Game saved.` message.
+In a game against other machines, a trigger save or timed save written in the frame of a player's save command joins the player's save. That save keeps the player's description, saving box, and `Game saved.` message.
 
-Multiplayer saving is disabled for the rest of the match once a human player leaves or loses their connection. Any save still waiting to be written is cancelled, and the options menu grays out its Save button. Saving is allowed again when a new game is selected and started, or when the [master](/systems/out-of-sync-recovery/#the-master) [loads a save of the match](#loading-during-a-match).
+In a game against other machines, players can no longer save for the rest of the match once a human player leaves or loses their connection. A save still waiting to be made is cancelled, and the options menu grays out its Save button. [Timed saves](#timed-saves-against-other-machines) go on in a match started from the LAN lobby or an online room; in a match a client launched they stop too. Saving is allowed again when a new game is selected and started, or when the [master](/systems/out-of-sync-recovery/#the-master) [loads a save of the match](#loading-during-a-match).
 
 A save reports its outcome in the message list. A save the player asked for shows `Game saved.` or `The game could not be saved.` The line appears at the end of the frame, so a save made from the menus is reported once the player is back on the map. In a game against other machines, each machine reports the file it wrote. The [random map generator](/systems/map-generation/) is the exception: its save dialog confirms with a box, since it saves settings, not a game, and runs with no scenario loaded.
 
 ## Automatic saves
 
-The game also saves at a fixed interval. A game started from the menu uses [`AutoSaveMinutes`](/keys/autosaveminutes/), counted in minutes of play, and a [client-launched](/formats/spawn-ini/#automatic-saves) game uses the interval in its launch file. The interval starts over after every completed save, whoever requested it, and whenever a scenario starts, restarts or is loaded. A new, restarted or resumed game therefore waits a full interval before its first automatic save.
+The game also saves at a fixed interval. A game started from the menu uses [`AutoSaveMinutes`](/keys/autosaveminutes/), counted in minutes of play, and a [client-launched](/formats/spawn-ini/#automatic-saves) game uses the interval in its launch file. In a campaign or skirmish the interval starts over after every completed save, whoever requested it. In every game it starts over whenever a scenario starts, restarts or is loaded. A new, restarted or resumed game therefore waits a full interval before its first automatic save.
 
 When the interval runs out, `Auto-saving...` appears in the message list. The save is written at the end of the next frame, after that line has been drawn. The same line then changes to `Game auto-saved.` or `The game could not be auto-saved.`, so a timed save leaves one line in the list whatever its outcome. In a game against other machines, the `Auto-saving...` line is not replaced when the save [joins a player's save](#when-the-file-is-written), or when saving is disabled or a load is scheduled before the save is written.
 
-A campaign writes `AUTOSAVE1.SAV` through `AUTOSAVE5.SAV` in turn and then starts again at `AUTOSAVE1.SAV`. A skirmish does the same with `AUTOSAVE_SKIRMISH1.SAV` through `AUTOSAVE_SKIRMISH5.SAV`, and the two sequences advance independently. Each file is described as `Auto-Save N: ` followed by the scenario's description, where `N` is the file's number, so the list tells it apart from a save the player named.
+A campaign writes `AUTOSAVE1.SAV` through `AUTOSAVE5.SAV` in turn and then starts again at `AUTOSAVE1.SAV`. A skirmish does the same with `AUTOSAVE_SKIRMISH1.SAV` through `AUTOSAVE_SKIRMISH5.SAV`, and the two sequences advance independently. Each file is described as `Auto-Save N: ` followed by the [game's name](#what-a-save-is-called), where `N` is the file's number, so the list tells it apart from a save the player named.
 
 Every save records the next number of both sequences, and loading a save continues both from there. Otherwise the game keeps its place in each sequence for as long as it runs. When the program starts, each sequence begins at the first number that has no file, or at the oldest file when all five exist. A new game started from the menu therefore continues where the last automatic save left off and does not overwrite it. A client-launched game starts at the numbers its launch file names.
 
-In a game against other machines, timed saves run only when a launch file set the interval. A match started from the menu has no timed saves, because each player's `AutoSaveMinutes` can differ and every machine must save at the same frame. In a client-launched match, each machine writes the next [numbered save](#numbered-multiplayer-saves), described as `Multiplayer Game (Auto-Save)`, without the saving box a manual save shows. Timed saves stop once multiplayer saving is disabled for the match.
+### Timed saves against other machines
+
+A match started from the LAN lobby or an online room saves itself too. The host's [`AutoSaveMinutes`](/keys/autosaveminutes/) sets the interval, `10` minutes by default, and `0` turns the saves off for the match. When the match starts, the host turns the minutes into a number of frames at the match's game speed and sends that number to every player. Each machine then saves on the same frames, whatever its own setting, and a change of the setting during the match does not move them. A match a client launched uses the interval of its [launch file](/formats/spawn-ini/#automatic-saves) in the same way.
+
+Each machine writes a [numbered save](#numbered-multiplayer-saves) without the saving box a player's save shows. The list describes it as `Auto-Save`, the time played, the map and the players, such as `Auto-Save 20:00 - Dune Patrol - Ann, Bob`. A player's save starts with `Multiplayer Game` instead.
+
+A match started from the lobby or a room offers its five newest timed saves. A sixth stays in the folder for a machine that is a few frames behind, and the save after that replaces the oldest. Saves the players make are kept until the next match.
+
+Spectators save like everyone else. After a player leaves, the others go on saving.
+
+## What a save is called
+
+The descriptions of automatic and quick saves, and the name the Save dialog suggests, name the game being saved. A skirmish goes by the name its map was chosen under, or `Skirmish` when the launch file gives none. A campaign mission of the stock game goes by its side and number and then its name, such as `Allied 1 - Operation: Time Lapse`; a Red Alert 2 mission's starts with `Red Alert 2`. Any other game, including a mod's own missions, goes by the scenario's description.
 
 ## Quick saves
 
 The [`QuickSave`](/commands/quicksave/) command saves a campaign to `QUICKSAVE.SAV` and a skirmish to `QUICKSAVE_SKIRMISH.SAV`. Each replaces the previous quick save of its kind, so a skirmish quick save never replaces a campaign one. The file is written at the end of the frame in which the key was pressed, behind the saving box a menu save shows. The message list then shows `Game saved.` or `The game could not be saved.`
 
-A quick save is described as `Quick Save: ` followed by the scenario's description, and the load dialog lists it like any other save. Like any completed save, it starts the automatic-save interval over.
+A quick save is described as `Quick Save: ` followed by the [game's name](#what-a-save-is-called), and the load dialog lists it like any other save. Like any completed save, it starts the automatic-save interval over.
 
 [`QuickLoad`](/commands/quickload/) loads the quick save of the kind of game being played. The pages of the two commands list when each one is ignored. Neither command has a default key.
 
+## Objective saves
+
+A campaign mission saves itself when the player completes an objective. [`AutoSaveObjectives=no`](/keys/autosaveobjectives/) turns these saves off. They are written to `OBJECTIVE1.SAV` through `OBJECTIVE10.SAV`: first the numbers that have no file, then the oldest file. They never replace a quick save or an automatic save. The message list shows `Game saved.` when the file is on disk. Like any completed save, an objective save starts the automatic-save interval over.
+
+The save is made at the end of the frame in which the objective is completed. While a scene locks the player's input, it waits until the input is free, and objectives completed during the wait share one save, named after the last. No save is made once the mission is won or lost, or for an objective whose triggers win the mission within a minute. A win that waits for a unit's move is not foreseen, so the objective before it is still saved.
+
+A mission has no list of objectives, so the game reads its triggers. An objective is complete when a trigger speaks an [announcer line marked `ObjectiveComplete`](/formats/eva-ini/) or shows a message that starts like `Objective 2 Complete`. A mission may instead give the next objective without such a report. The earlier objective then counts as complete if its repeated message was switched off. In a mission that never reports an objective, one minute since it was given is enough, unless its message is still due.
+
+The save is named after the mission's side and number, or the mission's name when it has none, and the objective, such as `Soviet 1 - Capture 4 Power Plants to Power Time Machine`. The wording is that of the message that gave the objective, such as `Objective 3: Capture 4 Power Plants to Power Time Machine.` The game picks the objective by the number in the report, then by the repeated message that was switched off last, then takes the one given last. A long text is cut at a word. Without a text the save is called `Objective 2 complete`, or `Objective complete` when the count is not known because the game was loaded.
+
+Messages are recognised in English only. In another language the announcer lines still make the saves, but the names have no wording.
+
 ## Saves of a total conversion
 
-A total conversion such as Mental Omega has quick saves and automatic saves of its own. Their names end in an underscore and the name of its mod folder, such as `QUICKSAVE_MentalOmega.SAV` and `AUTOSAVE1_MentalOmega.SAV`. Yuri's Revenge uses the names without an ending, with or without other mods, and so does a client-launched game.
+A total conversion such as Mental Omega has quick saves, automatic saves and objective saves of its own. Their names end in an underscore and the name of its mod folder, such as `QUICKSAVE_MentalOmega.SAV`, `AUTOSAVE1_MentalOmega.SAV` and `OBJECTIVE1_MentalOmega.SAV`. Yuri's Revenge uses the names without an ending, with or without other mods, and so does a client-launched game.
 
 Beta 37 and earlier used the plain names for every mod. When the program starts from the menu, it renames such a file to the new name if the save records an installed total conversion and no file has the new name yet.
 
 ## Numbered multiplayer saves
 
-A game against other machines writes every save, timed or from the options menu, as `SVGM_nnn.NET`. The number `nnn` is the lowest from `000` that no file in the folder uses, so a match's saves count up in step on every machine. When every number up to `999` is taken, `SVGM_999.NET` is overwritten.
+A game against other machines writes every save, timed or from the options menu, as `SVGM_nnn.NET`. The number `nnn` is the lowest from `000` that no save of the match uses, so a match's saves count up in step on every machine. When every number up to `999` is taken, `SVGM_999.NET` is overwritten. A match that keeps a [limited number of timed saves](#timed-saves-against-other-machines) uses their numbers again.
 
 Starting a new match deletes the numbered saves and the `spawnSG.ini` a previous match left. A resumed match keeps its files and continues the numbering.
 
@@ -98,9 +122,11 @@ The game no longer writes `SAVEGAME.NET`. Clients used to wait for a save under 
 
 ## Loading during a match
 
-In a game against other machines, the master can load one of the match's saves while the match is running, from the options menu or from the [out-of-sync dialog](/systems/out-of-sync-recovery/). The list shows numbered saves written by this version in the same kind of network game. Only the 32 most recently written `.NET` files in the folder are read for the list.
+In a game against other machines, the master can load one of the match's saves while the match is running, from the options menu or from the [out-of-sync dialog](/systems/out-of-sync-recovery/). The list shows the match's own saves, written by this version in the same kind of network game. Only the 32 most recently written `.NET` files in the folder are read for the list.
 
-Picking a save starts a five-second countdown on every machine. Each machine then loads the save with the same number from its own `Saved Games` folder:
+A save is listed only once every player still in the match has reported the same checksum for the state it holds, or for a later one. When the match goes out of sync, or a save is loaded, each machine deletes the saves that were never confirmed in this way, since the games may already have differed when they were made.
+
+Picking a save starts a five-second countdown on every machine. The request names the save by its frame and checksum, and each machine loads its own file of that save from its `Saved Games` folder:
 
 1. It discards the commands still in transit for the running match and restores the save.
 2. It gives each seated player the saved house with that player's name.

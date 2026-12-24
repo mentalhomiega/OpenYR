@@ -745,7 +745,10 @@ RadioMessageType BuildingClass::Receive_Docking(RadioClass * from, intptr_t & pa
 	**	(BuildingClass::ReceiveCommand, DOCKING case).
 	*/
 	if (!Contains_Link(from) && Has_Free_Link(from)) {
-		Transmit_Message(RADIO_HELLO, from);
+		// An aircraft that refuses contact, such as one destroyed together with its airfield, is not called in: it would answer by asking to dock again, without end.
+		if (Transmit_Message(RADIO_HELLO, from) != RADIO_ROGER && Class->IsHelipad && from->RTTI == RTTI_AIRCRAFT) {
+			return(RADIO_NEGATIVE);
+		}
 	}
 
 	bool needs_to_move = false;

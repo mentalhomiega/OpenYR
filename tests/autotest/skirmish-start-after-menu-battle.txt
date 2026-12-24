@@ -51,6 +51,6 @@ ui set kind14 4
 ui set kind15 2
 ui wait 800
 ui count .slot
-ui press OK
+ui press Start
 ui wait 20000
 ui quit

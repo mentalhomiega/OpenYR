@@ -526,7 +526,7 @@ AttemptType Download_Once(std::wstring const & source, std::wstring const & path
 	} else {
 		if (!Open_Request(source, DownloadTimeouts, mode, L"*/*", have, request, failure)) {
 			if (cancelled()) {
-				error = L"Cancelled.";
+				error = L"Canceled.";
 				return AttemptType::Stopped;
 			}
 			return AttemptType::Network;
@@ -574,7 +574,7 @@ AttemptType Download_Once(std::wstring const & source, std::wstring const & path
 	ULONGLONG const deadline = GetTickCount64() + (options.TotalMs == 0 ? TotalCapMs : options.TotalMs);
 	for (;;) {
 		if (cancelled()) {
-			error = L"Cancelled.";
+			error = L"Canceled.";
 			result = AttemptType::Stopped;
 			break;
 		}
@@ -628,7 +628,7 @@ AttemptType Download_Once(std::wstring const & source, std::wstring const & path
 	}
 
 	if (result == AttemptType::Network && cancelled()) {
-		error = L"Cancelled.";
+		error = L"Canceled.";
 		result = AttemptType::Stopped;
 	}
 
@@ -749,7 +749,7 @@ bool Download_To_File(std::wstring const & source, std::wstring const & path, Do
 		Network_Log(L"Trying again in " + std::to_wstring(delay / 1000) + L" seconds" + (File_Size(path) != 0 && attempt_options.Resume ? L"." : L", continuing from the part already downloaded where the server allows."));
 		attempt_options.Resume = true;
 		if (!Wait_To_Retry(delay, options.Cancelled, progress, File_Size(path), 0)) {
-			error = L"Cancelled.";
+			error = L"Canceled.";
 			result = AttemptType::Stopped;
 			break;
 		}
@@ -1019,9 +1019,10 @@ void Write_Stdout(std::wstring const & text)
 }
 
 
-bool Http_Post(std::wstring const & url, std::string const & body, std::wstring const & content_type, std::wstring const & header, unsigned timeout_ms, unsigned & status, std::wstring & error)
+bool Http_Post(std::wstring const & url, std::string const & body, std::wstring const & content_type, std::wstring const & header, unsigned timeout_ms, unsigned & status, std::string & answer, std::wstring & error)
 {
 	status = 0;
+	answer.clear();
 	URL_COMPONENTS parts{};
 	parts.dwStructSize = sizeof(parts);
 	wchar_t host[256] = {};
@@ -1057,6 +1058,11 @@ bool Http_Post(std::wstring const & url, std::string const & body, std::wstring 
 			DWORD size = sizeof(code);
 			if (WinHttpQueryHeaders(request, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &code, &size, WINHTTP_NO_HEADER_INDEX)) {
 				status = code;
+			}
+			std::vector<char> text(1024);
+			DWORD read = 0;
+			if (WinHttpReadData(request, text.data(), static_cast<DWORD>(text.size()), &read)) {
+				answer.assign(text.data(), read);
 			}
 		} else {
 			NetFailureType failure;

@@ -26,12 +26,10 @@ void UI_Abort_State(UIAbortState & state)
 {
 	state = UIAbortState();
 
-	if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) {
+	if (Session.Type != GAME_NORMAL) {
 		state.Question = "Do you want to leave the match?";
 		state.AbortCaption = "Leave";
-	}
-
-	if (Session.Type != GAME_NORMAL) {
+		state.CancelSuggested = true;
 		state.RestartCaption = Fetch_String(TXT_SURRENDER);
 		if (PlayerPtr != NULL) {
 			state.RestartEnabled = !(PlayerPtr->IsDefeated || PlayerPtr->IsToWin

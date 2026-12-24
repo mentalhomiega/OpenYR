@@ -74,7 +74,7 @@ void Remove_Status_Anim(AnimClass * & anim);
 class AttachedEffectsClass
 {
 	public:
-		void Attach(TechnoClass * owner, WarheadTypeClass const * warhead);
+		void Attach(TechnoClass * owner, WarheadTypeClass const * warhead, HouseClass const * attacker);
 		void AI(TechnoClass * owner);
 		void Limbo(TechnoClass * owner);
 		void Clear(void);
@@ -119,7 +119,7 @@ class AttachedEffectsClass
 			void Serialize(SaveStreamClass & stream);
 		};
 
-		void Update_Anim(TechnoClass * owner, EffectStruct & effect);
+		void Update_Anim(TechnoClass * owner, EffectStruct & effect, HouseClass const * attacker = nullptr);
 		static void Remove_Anim(EffectStruct & effect);
 		double Product(double AttachEffectTypeClass::* member) const;
 

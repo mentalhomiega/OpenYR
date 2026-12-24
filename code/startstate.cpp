@@ -34,6 +34,7 @@
 #include "session.h"
 #include "special.h"
 #include "stimer.h"
+#include "strutil.h"
 #include "syncreport.h"
 #include "team.h"
 #include "terrain.h"
@@ -234,6 +235,12 @@ void Start_State_Announce(void)
 	Local = Taken{Frame, Measure(), Describe_Details()};
 	Findings.clear();
 	DebugString("[StartState] Frame %d: %s.\n", Frame, PeerCheck::Describe_Start(Local->State).c_str());
+	// With the sync log on, the options and each house's start and allies are named, not only summed.
+	if (Debug_SyncLog) {
+		for (std::string_view line : Split_Views(Local->Details, '\n')) {
+			DebugString("[StartState] %.*s\n", static_cast<int>(line.size()), line.data());
+		}
+	}
 
 	if (Session.Players.Count() < 2) {
 		return;

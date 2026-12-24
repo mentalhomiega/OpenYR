@@ -156,7 +156,7 @@ std::vector<UIHudSnapLine> UI_Hud_Screen_Lines(int extent, bool vertical)
 {
 	return(std::vector<UIHudSnapLine>{
 		{ 0, HudEdge::START, true, vertical ? "the screen's top edge" : "the screen's left edge" },
-		{ extent / 2, HudEdge::CENTER, true, "the screen's centre" },
+		{ extent / 2, HudEdge::CENTER, true, "the screen's center" },
 		{ extent, HudEdge::END, true, vertical ? "the screen's bottom edge" : "the screen's right edge" },
 	});
 }
@@ -498,7 +498,7 @@ bool UIHudSettingsPresenterClass::Start_Drag(DragMode mode, int x, int y)
 		auto const found = std::find(Ids.begin(), Ids.end(), other.Id);
 		std::string const name = "the " + ((found != Ids.end()) ? State.Elements[found - Ids.begin()].Label : std::string("build panel")) + "'s ";
 		LinesX.push_back({ other.X, HudEdge::START, false, name + "left edge" });
-		LinesX.push_back({ other.X + other.Width / 2, HudEdge::CENTER, false, name + "centre" });
+		LinesX.push_back({ other.X + other.Width / 2, HudEdge::CENTER, false, name + "center" });
 		LinesX.push_back({ other.X + other.Width, HudEdge::END, false, name + "right edge" });
 		LinesY.push_back({ other.Y, HudEdge::START, false, name + "top edge" });
 		LinesY.push_back({ other.Y + other.Height / 2, HudEdge::CENTER, false, name + "middle" });

@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <functional>
 #include <string>
 #include <string_view>
@@ -192,11 +193,64 @@ struct LobbyLayoutType
 	bool Color_Allowed(int color) const;
 	// Whether a computer seat holds the start, counted from 0.
 	bool Start_Reserved(int start) const;
+	// The first of these countries a person may take; -1 when none.
+	int First_Side(std::vector<int> const & countries) const;
+	// The first color below `count` that a person may take and `taken` does not hold; -1 when none.
+	int First_Color(int count, std::function<bool(int color)> const & taken) const;
 	// Why these people (spectators not counted) are too few to start, in words for a player; empty when they are enough.
 	std::string People_Problem(int people) const;
 	// A line for a log: the seats and what is barred.
 	std::string Describe(void) const;
 };
+
+
+// Inline, so the CnCNet room's rules can ask them without the declaration reader.
+inline bool LobbyLayoutType::Side_Allowed(int side) const
+{
+	if (side < 0) {
+		return(DisallowedSides.empty());
+	}
+	return(std::find(DisallowedSides.begin(), DisallowedSides.end(), side) == DisallowedSides.end());
+}
+
+
+inline bool LobbyLayoutType::Color_Allowed(int color) const
+{
+	return(std::find(DisallowedColors.begin(), DisallowedColors.end(), color) == DisallowedColors.end());
+}
+
+
+inline std::vector<LobbyEnemyType> LobbyLayoutType::Computers(void) const
+{
+	std::vector<LobbyEnemyType> seats = Allies;
+	seats.insert(seats.end(), Enemies.begin(), Enemies.end());
+	return(seats);
+}
+
+
+inline bool LobbyLayoutType::Start_Reserved(int start) const
+{
+	std::vector<LobbyEnemyType> const seats = Computers();
+	return(std::any_of(seats.begin(), seats.end(), [start](LobbyEnemyType const & seat) { return(seat.Start == start); }));
+}
+
+
+inline int LobbyLayoutType::First_Side(std::vector<int> const & countries) const
+{
+	auto const found = std::find_if(countries.begin(), countries.end(), [this](int country) { return(Side_Allowed(country)); });
+	return(found == countries.end() ? -1 : *found);
+}
+
+
+inline int LobbyLayoutType::First_Color(int count, std::function<bool(int color)> const & taken) const
+{
+	for (int color = 0; color < count; color++) {
+		if (Color_Allowed(color) && !taken(color)) {
+			return(color);
+		}
+	}
+	return(-1);
+}
 
 
 // A name in the country list that stands for one of several countries picked at random, such as Mental Omega's "Any

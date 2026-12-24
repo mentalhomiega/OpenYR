@@ -1,6 +1,6 @@
 ---
 key: AutoSaveMinutes
-summary: How many minutes of play pass between one automatic save and the next in a game started from the menu, or zero for none.
+summary: How many minutes of play pass between one automatic save and the next, or zero for none; the host's value counts for every player of a match.
 see_also: [AutoSaveInterval]
 when_omitted:
   kind: value
@@ -15,6 +15,6 @@ An older `RA2MD.INI` holds the interval as [`AutoSaveInterval`](/keys/autosavein
 
 [Automatic saves](/formats/save-games/#automatic-saves) describes the message each save posts, the files the saves rotate through, and what starts the count over.
 
-A multiplayer game arranged from the menu makes no timed saves, whatever this value. A game started by a [launch file](/formats/spawn-ini/#automatic-saves) uses the file's interval, in frames, instead, and a file that names none turns automatic saves off.
+In a match started from the LAN lobby or an online room, the host's value counts for every player and the other players' values are not used. The host's game turns it into frames at the match's game speed when the match starts, so a change during the match has no effect on it. [Timed saves against other machines](/formats/save-games/#timed-saves-against-other-machines) covers those saves. A game started by a [launch file](/formats/spawn-ini/#automatic-saves) uses the file's interval, in frames, instead, and a file that names none turns automatic saves off.
 
 The **Autosave** list on the Game page of the settings offers Off, 5, 10, 15 and 30 minutes, and lists any other value the file holds under its own number. A change made during a game starts the count over from that frame. In a game started by a launch file, the change is stored for later games and the file's interval stays in use.

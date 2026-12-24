@@ -549,6 +549,38 @@ scrollbarvertical sliderarrowinc, scrollbarvertical sliderarrowinc:active
 	display: block;
 }
 
+/* The release notes link, shown as text rather than as a button. */
+#update #update-notes
+{
+	display: none;
+	position: relative;
+	left: 0;
+	top: 0;
+	width: auto;
+	height: 16dp;
+	margin-top: 6dp;
+	padding: 0;
+	border-width: 0;
+	font-size: var(--font-small);
+	line-height: 14dp;
+	text-align: left;
+	text-decoration: underline;
+	color: var(--t-muted, #a99bc9);
+	background-color: transparent;
+	decorator: none;
+}
+
+#update #update-notes.shown
+{
+	display: block;
+}
+
+#update #update-notes:hover
+{
+	color: var(--t-text-hot, #ffffff);
+	decorator: none;
+}
+
 #update-buttons
 {
 	margin-top: 8dp;
@@ -622,7 +654,7 @@ body.titlemenu #backdrop #reveal
 /* A button with a line under its name is taller, and the panel grows with it. */
 body.titlemenu #content > button.hinted
 {
-	height: 70dp;
+	height: 56dp;
 }
 
 body.titlemenu #content > button .hint
@@ -637,14 +669,14 @@ body.titlemenu #content > button .hint
 
 body.titlemenu.netplay.count-4 #backdrop #reveal
 {
-	height: 360dp;
-	margin-top: -180dp;
+	height: 318dp;
+	margin-top: -159dp;
 }
 
 body.titlemenu.netplay.count-3 #backdrop #reveal
 {
-	height: 282dp;
-	margin-top: -141dp;
+	height: 254dp;
+	margin-top: -127dp;
 }
 
 body.titlemenu.count-3 #backdrop #reveal
@@ -1028,6 +1060,10 @@ body.netgame #players { left: 28dp; top: 102dp; width: 592dp; height: 208dp; }
 body.netgame.teams #players { height: 168dp; }
 body.netgame #players .item { height: 24dp; line-height: 24dp; }
 body.netgame.seatrow #players { height: 208dp; }
+/* With team and start choices the list is shorter, and the LAN room's seat note takes the line of the Chat caption. */
+body.netgame.teams.seatrow #players { height: 168dp; }
+body.netgame.teams.seatrow #seatnote { top: 314dp; }
+body.netgame.teams.seatrow #cap-chat { display: none; }
 body.netgame #seatbar { left: 110dp; top: 61dp; width: 400dp; height: 24dp; }
 body.netgame #seatbar button { height: 24dp; width: auto; padding: 4dp 14dp 0 14dp; margin: 0 var(--gap-2) 0 0; font-size: var(--font-small); }
 /* A room with a title (the CnCNet room) shows its title where the LAN room's seat buttons sit, so the buttons move to the
@@ -1155,7 +1191,7 @@ body.netgame #switches > label
 	top: auto;
 	display: inline-block;
 	width: 50%;
-	height: var(--row-form);
+	height: 24dp;
 	margin: 0;
 	line-height: 24dp;
 }
@@ -1230,7 +1266,7 @@ body.netgame #kick.disabled, body.netgame #kick.disabled:active, body.netgame #k
 	decorator: none;
 }
 
-/* The button row: Kick at the left, what Go! or Accept is waiting for in words in the gap, then the pair. */
+/* The button row: Kick at the left, what Start or Accept is waiting for in words in the gap, then the pair. */
 body.netgame #roombar
 {
 	left: 28dp;
@@ -1902,9 +1938,16 @@ body.dlg-credits #back
 	margin-left: 0;
 }
 
+body.dlg-credits #original
+{
+	width: 150dp;
+	margin-left: 0;
+	margin-right: var(--gap-2);
+}
+
 body.dlg-savegame #reveal
 {
-	width: 560dp;
+	width: 700dp;
 	height: 452dp;
 	margin-top: -226dp;
 }
@@ -1920,7 +1963,7 @@ body.dlg-savegame #headings
 
 body.dlg-savegame #heading-description
 {
-	width: 300dp;
+	width: 440dp;
 	padding-left: 11dp;
 }
 
@@ -1952,19 +1995,19 @@ body.dlg-savegame #files .item
 body.dlg-savegame .cell-description
 {
 	left: 11dp;
-	width: 280dp;
+	width: 420dp;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
 
 body.dlg-savegame .cell-date
 {
-	left: 311dp;
+	left: 451dp;
 }
 
 body.dlg-savegame .cell-time
 {
-	left: 411dp;
+	left: 551dp;
 }
 
 body.dlg-savegame #files .item.unloadable
@@ -1977,7 +2020,7 @@ body.dlg-savegame #description
 {
 	display: block;
 	margin-top: 12dp;
-	width: 490dp;
+	width: 630dp;
 	height: 26dp;
 	padding: 3dp 6dp;
 }
@@ -1996,6 +2039,52 @@ body.dlg-savegame #accept, body.dlg-savegame #cancel
 body.dlg-savegame #accept
 {
 	margin-left: 0;
+}
+
+/* The lost mission: the mission's name under the title, then one big button to a line, as the in-game options. */
+body.dlg-missionlost #reveal
+{
+	width: 360dp;
+	height: 272dp;
+	margin-top: -136dp;
+}
+
+body.dlg-missionlost.saved #reveal
+{
+	height: 340dp;
+	margin-top: -170dp;
+}
+
+body.dlg-missionlost #content
+{
+	padding: 24dp 32dp 0 32dp;
+}
+
+body.dlg-missionlost #title, body.dlg-missionlost #mission, body.dlg-missionlost #saved-at
+{
+	text-align: left;
+}
+
+body.dlg-missionlost #mission
+{
+	font-size: var(--font-head);
+	line-height: 20dp;
+	height: 20dp;
+	color: var(--t-text-hot, #ffffff);
+}
+
+body.dlg-missionlost #saved-at
+{
+	color: var(--t-muted, #a99bc9);
+	margin-bottom: var(--gap-2);
+}
+
+body.dlg-missionlost #content > button
+{
+	display: block;
+	width: 100%;
+	height: var(--btn-big);
+	margin: 0 0 var(--gap-2) 0;
 }
 
 body.dlg-confirm #reveal
@@ -2062,6 +2151,94 @@ body.dlg-message #buttons button, body.dlg-message.net #buttons button, body.dlg
 	margin: 0;
 }
 
+/* The report window: what went wrong, the files of the zip, what they hold, where the report stands, and the buttons.
+   A result told later has only the title, the zips, the result and the buttons. */
+body.dlg-report #reveal
+{
+	width: 640dp;
+	height: 484dp;
+	margin-top: -242dp;
+}
+
+body.dlg-report.late #reveal
+{
+	height: 268dp;
+	margin-top: -134dp;
+}
+
+body.dlg-report #question, body.dlg-report #holds
+{
+	height: 20dp;
+	line-height: 20dp;
+	margin: 0;
+}
+
+body.dlg-report #holds
+{
+	margin-top: var(--gap-3);
+}
+
+body.dlg-report #words
+{
+	margin: var(--gap-1) 0 0 0;
+	width: 552dp;
+	height: 21dp;
+	padding: 6dp 11dp 5dp 11dp;
+}
+
+body.dlg-report #words:disabled
+{
+	color: var(--t-muted, #a99bc9);
+}
+
+body.dlg-report #files
+{
+	margin-top: var(--gap-1);
+	height: 116dp;
+}
+
+body.dlg-report.late #files
+{
+	margin-top: 0;
+	height: 64dp;
+}
+
+body.dlg-report #files .item
+{
+	height: auto;
+	line-height: 20dp;
+}
+
+body.dlg-report #privacy
+{
+	margin-top: var(--gap-2);
+	height: 54dp;
+	font-size: var(--font-small);
+	line-height: 18dp;
+	color: var(--t-caption, #d9c8ff);
+}
+
+body.dlg-report #status
+{
+	margin-top: var(--gap-2);
+	height: 22dp;
+	font-size: var(--font-head);
+	line-height: 22dp;
+	color: var(--t-text-hot, #ffffff);
+}
+
+body.dlg-report #detail
+{
+	height: 20dp;
+	line-height: 20dp;
+	font-size: var(--font-body);
+}
+
+body.dlg-report #buttons
+{
+	margin-top: var(--gap-3);
+}
+
 /* The in-game options: the title over a rule, then one big button to a line, the primary Resume button last. A network
    match adds a second column: the connection and the game speed over the list of players. */
 body.dlg-gameopt #reveal
@@ -2078,7 +2255,7 @@ body.dlg-gameopt.match #reveal
 	margin-top: -228dp;
 }
 
-body.dlg-gameopt #content > #report
+body.dlg-gameopt #content > #report, body.dlg-gameopt.match #content > #roster
 {
 	display: block;
 }
@@ -2210,6 +2387,115 @@ body.dlg-gameopt.internet #content > #connection-name
 body.dlg-gameopt.internet #cap-connection, body.dlg-gameopt.internet #connection-name { top: 66dp; }
 body.dlg-gameopt.internet #cap-speed, body.dlg-gameopt.internet #speed-name { top: 98dp; }
 
+/* The players of a match: rows like the match result, the local player's row lighter with a bar at its left. */
+body.dlg-players #reveal
+{
+	width: 880dp;
+	height: 498dp;
+	margin-top: -249dp;
+}
+
+body.dlg-players.few #reveal
+{
+	height: 338dp;
+	margin-top: -169dp;
+}
+
+body.dlg-players.many #reveal
+{
+	height: 626dp;
+	margin-top: -313dp;
+}
+
+body.dlg-players #content
+{
+	padding: 24dp 32dp 0 32dp;
+}
+
+body.dlg-players #heads
+{
+	height: 24dp;
+	margin: 0;
+	padding: 0 12dp 0 43dp;
+	font-size: var(--font-small);
+	font-weight: bold;
+	color: var(--t-muted, #a99bc9);
+}
+
+body.dlg-players #table
+{
+	max-height: 448dp;
+}
+
+body.dlg-players .row
+{
+	height: 38dp;
+	margin-bottom: 2dp;
+	padding: 0 12dp 0 12dp;
+	background-color: var(--t-field);
+	border-left: 3dp #00000000;
+}
+
+body.dlg-players.many .row
+{
+	height: 28dp;
+	margin-bottom: 0;
+}
+
+body.dlg-players .row.self
+{
+	background-color: var(--t-face-top);
+	border-left: 3dp var(--t-accent);
+}
+
+/* A player who is out of the match reads dimmer, and the State column says why. */
+body.dlg-players .row.out span
+{
+	color: var(--t-muted, #a99bc9);
+}
+
+body.dlg-players .row .chip
+{
+	width: 14dp;
+	height: 14dp;
+	margin-right: 11dp;
+}
+
+body.dlg-players #heads span, body.dlg-players .row .col-color, body.dlg-players .row .col-name, body.dlg-players .row .col-country,
+body.dlg-players .row .col-relation, body.dlg-players .row .col-state
+{
+	height: 20dp;
+	line-height: 20dp;
+}
+
+body.dlg-players .col-color { width: 140dp; }
+body.dlg-players .col-name { padding-right: 12dp; }
+body.dlg-players .col-country { width: 136dp; }
+body.dlg-players .col-relation { width: 124dp; }
+body.dlg-players .col-state { width: 84dp; }
+body.dlg-players .col-action { width: 104dp; }
+
+body.dlg-players .row .col-action
+{
+	height: var(--btn-small);
+}
+
+body.dlg-players .row button
+{
+	width: 104dp;
+	height: var(--btn-small);
+}
+
+body.dlg-players #buttons
+{
+	margin-top: var(--gap-4);
+}
+
+body.dlg-players #close
+{
+	width: var(--btn-pair-w);
+}
+
 /* A message box button takes the width its caption needs, never less than the pair width. */
 body.dlg-message #buttons button, body.dlg-message.net #buttons button, body.dlg-message.net #buttons.alone button
 {
@@ -2288,8 +2574,8 @@ body.dlg-version #ok
 body.dlg-desync #reveal
 {
 	width: 760dp;
-	height: 564dp;
-	margin-top: -282dp;
+	height: 604dp;
+	margin-top: -302dp;
 }
 
 body.dlg-desync #content
@@ -2305,14 +2591,14 @@ body.dlg-desync #players .cell-name { width: 110dp; margin-right: var(--gap-1); 
 body.dlg-desync #players .cell-status { width: 100dp; }
 body.dlg-desync #prose, body.dlg-desync #prose-wait { left: 328dp; top: 74dp; width: 400dp; line-height: 20dp; }
 body.dlg-desync #prose p, body.dlg-desync #prose-wait p { margin-bottom: var(--gap-2); }
-body.dlg-desync #chat { left: 32dp; top: 246dp; width: 696dp; height: 140dp; }
-body.dlg-desync #say { left: 32dp; top: 394dp; width: 696dp; height: var(--row-form); padding: 0 4dp; }
-body.dlg-desync #countdown { left: 32dp; top: 442dp; width: 220dp; height: 20dp; line-height: 20dp; }
-body.dlg-desync #countdown-frame { left: 260dp; top: 440dp; width: 180dp; height: 24dp; }
+body.dlg-desync #chat { left: 32dp; top: 286dp; width: 696dp; height: 140dp; }
+body.dlg-desync #say { left: 32dp; top: 434dp; width: 696dp; height: var(--row-form); padding: 0 4dp; }
+body.dlg-desync #countdown { left: 32dp; top: 482dp; width: 220dp; height: 20dp; line-height: 20dp; }
+body.dlg-desync #countdown-frame { left: 260dp; top: 480dp; width: 180dp; height: 24dp; }
 body.dlg-desync #countdown-bar { height: 22dp; }
 body.dlg-desync #load, body.dlg-desync #continue, body.dlg-desync #quit
 {
-	top: 484dp;
+	top: 524dp;
 	width: var(--btn-pair-w);
 	height: var(--btn-big);
 }
@@ -2326,9 +2612,9 @@ body.dlg-desync.wait #quit, body.dlg-desync.counting #quit { left: 592dp; }
    left, the messages and Cancel. */
 body.dlg-reconnect #reveal
 {
-	width: 600dp;
-	height: 420dp;
-	margin-top: -210dp;
+	width: 760dp;
+	height: 460dp;
+	margin-top: -230dp;
 }
 
 body.dlg-reconnect #content
@@ -2336,21 +2622,24 @@ body.dlg-reconnect #content
 	padding: 0;
 }
 
-body.dlg-reconnect #seats { width: 600dp; height: 420dp; }
-body.dlg-reconnect #seats > .seat { width: 264dp; height: var(--btn-mid); left: 32dp; }
-body.dlg-reconnect #seats > .seat > button { width: 150dp; height: var(--btn-mid); }
-body.dlg-reconnect #seats > .seat:nth-child(n) > .gauge { left: 160dp; top: 8dp; width: 100dp; height: 16dp; }
-body.dlg-reconnect #seats > .seat:nth-child(1) { top: 24dp; }
-body.dlg-reconnect #seats > .seat:nth-child(2) { top: 64dp; }
-body.dlg-reconnect #seats > .seat:nth-child(3) { top: 104dp; }
-body.dlg-reconnect #seats > .seat:nth-child(4) { top: 144dp; }
-body.dlg-reconnect #seats > .seat:nth-child(5) { left: 304dp; top: 24dp; }
-body.dlg-reconnect #seats > .seat:nth-child(6) { left: 304dp; top: 64dp; }
-body.dlg-reconnect #seats > .seat:nth-child(7) { left: 304dp; top: 104dp; }
-body.dlg-reconnect #seats > .seat:nth-child(8) { left: 304dp; top: 144dp; }
-body.dlg-reconnect #timeremaining { left: 32dp; top: 200dp; width: 536dp; height: 20dp; line-height: 20dp; }
-body.dlg-reconnect #messages { left: 32dp; top: 228dp; width: 536dp; height: 120dp; }
-body.dlg-reconnect #cancel { left: 432dp; top: 364dp; width: var(--btn-pair-w); height: var(--btn-big); }
+body.dlg-reconnect #title { position: absolute; left: 32dp; top: 20dp; width: 696dp; }
+body.dlg-reconnect #seats { width: 760dp; height: 460dp; }
+body.dlg-reconnect #seats > .seat { width: 348dp; height: var(--btn-mid); left: 32dp; }
+body.dlg-reconnect .seat > .name { top: 6dp; width: 104dp; height: 20dp; line-height: 20dp; }
+body.dlg-reconnect #seats > .seat:nth-child(n) > .gauge { left: 108dp; top: 8dp; width: 74dp; height: 16dp; }
+body.dlg-reconnect .seat > .waited { left: 186dp; top: 6dp; width: 34dp; height: 20dp; line-height: 20dp; }
+body.dlg-reconnect #seats > .seat > button { left: 228dp; width: 120dp; height: var(--btn-mid); padding-left: 0; padding-right: 0; font-size: var(--font-small); }
+body.dlg-reconnect #seats > .seat:nth-child(1) { top: 64dp; }
+body.dlg-reconnect #seats > .seat:nth-child(2) { top: 104dp; }
+body.dlg-reconnect #seats > .seat:nth-child(3) { top: 144dp; }
+body.dlg-reconnect #seats > .seat:nth-child(4) { top: 184dp; }
+body.dlg-reconnect #seats > .seat:nth-child(5) { left: 380dp; top: 64dp; }
+body.dlg-reconnect #seats > .seat:nth-child(6) { left: 380dp; top: 104dp; }
+body.dlg-reconnect #seats > .seat:nth-child(7) { left: 380dp; top: 144dp; }
+body.dlg-reconnect #seats > .seat:nth-child(8) { left: 380dp; top: 184dp; }
+body.dlg-reconnect #timeremaining { left: 32dp; top: 240dp; width: 696dp; height: 20dp; line-height: 20dp; }
+body.dlg-reconnect #messages { left: 32dp; top: 268dp; width: 696dp; height: 120dp; }
+body.dlg-reconnect #cancel { left: 592dp; top: 404dp; width: var(--btn-pair-w); height: var(--btn-big); }
 
 /* The map picker: the title and the filters over the list, the preview and details beside it, and the buttons at the
    lower right, Cancel and Create Random Map before the primary OK. */
@@ -2380,7 +2669,8 @@ body.dlg-scenario #detail { margin-top: var(--gap-3); line-height: 20dp; }
 body.dlg-scenario #file { line-height: 20dp; }
 body.dlg-scenario #hint { margin-top: var(--gap-3); line-height: 18dp; font-size: var(--font-small); color: var(--t-muted, #a99bc9); }
 body.dlg-scenario #buttons { margin-top: var(--gap-3); }
-body.dlg-scenario #buttons #random { width: auto; min-width: var(--btn-wide-w); }
+body.dlg-scenario #buttons #random,
+body.dlg-scenario #buttons #folder { width: auto; min-width: var(--btn-wide-w); }
 
 /* The CnCNet lobby: the title and status over a rule, the games and the chat as lists of the usual row height, the join
    and host buttons as in-panel buttons, and Back as the big button at the lower right. */
@@ -2938,6 +3228,12 @@ body.netlobby #nogames
 	color: var(--t-muted, #a99bc9);
 }
 
+body.netlobby #lanhint
+{
+	display: block;
+	margin-top: 6dp;
+}
+
 body.netlobby #cancel, body.netlobby #join, body.netlobby #new
 {
 	top: 482dp;
@@ -3013,25 +3309,25 @@ button.preset.wraps, button.preset.wraps:active
 }
 
 /* More than eight players: the seats run down two columns of eight and the box grows to hold them. */
-body.dlg-reconnect.many #reveal { height: 564dp; margin-top: -282dp; }
-body.dlg-reconnect.many #seats { height: 564dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(1) { left: 32dp; top: 24dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(2) { left: 32dp; top: 64dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(3) { left: 32dp; top: 104dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(4) { left: 32dp; top: 144dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(5) { left: 32dp; top: 184dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(6) { left: 32dp; top: 224dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(7) { left: 32dp; top: 264dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(8) { left: 32dp; top: 304dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(9) { left: 304dp; top: 24dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(10) { left: 304dp; top: 64dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(11) { left: 304dp; top: 104dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(12) { left: 304dp; top: 144dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(13) { left: 304dp; top: 184dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(14) { left: 304dp; top: 224dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(15) { left: 304dp; top: 264dp; }
-body.dlg-reconnect.many #seats > .seat:nth-child(16) { left: 304dp; top: 304dp; }
-body.dlg-reconnect.many #timeremaining { top: 344dp; }
-body.dlg-reconnect.many #messages { top: 372dp; }
-body.dlg-reconnect.many #cancel { top: 508dp; }
+body.dlg-reconnect.many #reveal { height: 604dp; margin-top: -302dp; }
+body.dlg-reconnect.many #seats { height: 604dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(1) { left: 32dp; top: 64dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(2) { left: 32dp; top: 104dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(3) { left: 32dp; top: 144dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(4) { left: 32dp; top: 184dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(5) { left: 32dp; top: 224dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(6) { left: 32dp; top: 264dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(7) { left: 32dp; top: 304dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(8) { left: 32dp; top: 344dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(9) { left: 380dp; top: 64dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(10) { left: 380dp; top: 104dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(11) { left: 380dp; top: 144dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(12) { left: 380dp; top: 184dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(13) { left: 380dp; top: 224dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(14) { left: 380dp; top: 264dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(15) { left: 380dp; top: 304dp; }
+body.dlg-reconnect.many #seats > .seat:nth-child(16) { left: 380dp; top: 344dp; }
+body.dlg-reconnect.many #timeremaining { top: 384dp; }
+body.dlg-reconnect.many #messages { top: 412dp; }
+body.dlg-reconnect.many #cancel { top: 548dp; }
 

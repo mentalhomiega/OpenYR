@@ -1,0 +1,18 @@
+; The online lobby with no chat server answering: the game list says it cannot connect and offers Try Again, which connects again at once.
+; Nothing listens on the port, so no server is reached.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/cncnet-no-server.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16699" -Filter "AUTOTEST text|UISCRIPT   "
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Online lobby 60
+ui press Online lobby
+ui waitbutton Try Again 60
+ui text #noserverline
+ui shot no-server
+ui click retry
+ui text #noserverline
+ui waitbutton Try Again 60
+ui text #noserverline
+ui click back
+ui wait 1200
+ui quit

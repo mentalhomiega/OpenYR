@@ -36,6 +36,8 @@ inline constexpr char const * CNCNET_OPTION_FOG_OF_WAR = "FogOfWar";
 inline constexpr char const * CNCNET_OPTION_BRIDGES = "Bridges";
 inline constexpr char const * CNCNET_OPTION_MULTI_ENGINEER = "MultiEngineer";
 inline constexpr char const * CNCNET_OPTION_MCV_REDEPLOY = "MCVRedeploy";
+inline constexpr char const * CNCNET_OPTION_SUPERWEAPONS = "SuperWeapons";
+inline constexpr char const * CNCNET_OPTION_BUILD_OFF_ALLY = "BuildOffAlly";
 inline constexpr char const * CNCNET_OPTION_GAME_SPEED = "GameSpeed";
 inline constexpr char const * CNCNET_OPTION_AI_PLAYERS = "AIPlayers";
 inline constexpr char const * CNCNET_OPTION_AI_DIFFICULTY = "AIDifficulty";
@@ -46,6 +48,8 @@ inline constexpr char const * CNCNET_OPTION_CREDITS = "Credits";
 inline constexpr char const * CNCNET_OPTION_EXTRA_SEATS = "ExtraSeats";
 // 0 when the host keeps spectators out of the room; absent (the text a room always had) allows them.
 inline constexpr char const * CNCNET_OPTION_SPECTATORS = "Spectators";
+// The frames between the match's timed saves, from the host's Autosave setting; absent when the host makes none.
+inline constexpr char const * CNCNET_OPTION_AUTOSAVE = "AutoSave";
 // A mod's declared lobby (docs/LOBBY_MODES.md): the chosen mode's name, the choice by name (a token for each option the
 // host set), and the declaration's signature and counts for the log. LobbyValues is the earlier, positional form.
 inline constexpr char const * CNCNET_OPTION_LOBBY_MODE = "LobbyMode";
@@ -65,6 +69,10 @@ struct CnCNetLobbyLaunchType
 	std::vector<std::pair<std::string, std::string>> Keys;
 	std::string Mode;
 	std::vector<std::pair<std::string, int>> Values;
+	// The computer players a co-op or challenge map seats, the people's allies first, and their difficulty. The launch
+	// file seats them after the people, in place of the room's AI players.
+	std::vector<LobbyEnemyType> Computers;
+	int ComputerHandicap = -1;
 };
 
 

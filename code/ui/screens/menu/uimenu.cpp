@@ -40,6 +40,9 @@ void UIMenuPresenterClass::Execute(UIIntent const & intent)
 		Choice = item.Choice;
 		Result = UI_RESULT_ACCEPTED;
 
+	} else if (intent.Name == "update_notes") {
+		Update_Open_Notes();
+
 	} else if (intent.Name == "update_later") {
 		Update_Later();
 
@@ -157,10 +160,11 @@ class UIMenuViewClass : public UIRmlViewClass
 		virtual void Sync(void) override
 		{
 			UpdateOfferType const offer = Update_Offer();
-			if (Document() == nullptr || offer.Visible == OfferShown && offer.Error == ErrorShown && offer.Note == NoteShown && offer.InstalledExperimental == ExperimentalShown) {
+			if (Document() == nullptr || offer.Visible == OfferShown && offer.Page == PageShown && offer.Error == ErrorShown && offer.Note == NoteShown && offer.InstalledExperimental == ExperimentalShown) {
 				return;
 			}
 			OfferShown = offer.Visible;
+			PageShown = offer.Page;
 			ErrorShown = offer.Error;
 			NoteShown = offer.Note;
 			ExperimentalShown = offer.InstalledExperimental;
@@ -170,6 +174,10 @@ class UIMenuViewClass : public UIRmlViewClass
 			Set_Text("update-line", offer.Line);
 			Set_Text("update-note", offer.Note);
 			Set_Text("update-error", offer.Error);
+			Rml::Element * notes = Document()->GetElementById("update-notes");
+			if (notes != nullptr) {
+				notes->SetClass("shown", !offer.Page.empty());
+			}
 			Rml::Element * note = Document()->GetElementById("update-note");
 			if (note != nullptr) {
 				note->SetClass("shown", !offer.Note.empty());
@@ -195,6 +203,7 @@ class UIMenuViewClass : public UIRmlViewClass
 
 		UIMenuPresenterClass & Data;
 		bool OfferShown = false;
+		std::string PageShown;
 		std::string ErrorShown;
 		std::string NoteShown;
 		bool ExperimentalShown = false;

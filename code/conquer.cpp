@@ -133,6 +133,7 @@
 #include "surface.h"
 #include "tactical.h"
 #include "theme.h"
+#include "ui/screens/players/uiplayers.h"
 #include "ui/uisettings.h"
 #include "unittype.h"
 #include "voc.h"
@@ -294,6 +295,11 @@ void Ingame_Menu_Dialog(void)
 
 				case SDLG_BRIEFING:
 					Show_Mission_Briefing(Scen);
+					SpecialDialog = SDLG_NONE;
+					break;
+
+				case SDLG_PLAYERS:
+					UI_Players_Dialog();
 					SpecialDialog = SDLG_NONE;
 					break;
 
@@ -783,7 +789,7 @@ void IPX_Call_Back(void)
 							break;
 
 						case NET_DESYNC_HEARTBEAT:
-							DesyncDialog.Notify_Heartbeat(sender->Player.ID);
+							DesyncDialog.Notify_Heartbeat(sender->Player.ID, Session.GPacket);
 							break;
 
 						case NET_DESYNC_CONTINUE:
@@ -791,7 +797,7 @@ void IPX_Call_Back(void)
 							break;
 
 						case NET_LOAD_GAME:
-							SaveManager.Multiplayer_Load_Receive(Session.GPacket.LoadGame.Slot);
+							SaveManager.Multiplayer_Load_Receive(Session.GPacket.LoadGame.Slot, Session.GPacket.LoadGame.ID);
 							break;
 
 						case NET_PEER_CHECK:

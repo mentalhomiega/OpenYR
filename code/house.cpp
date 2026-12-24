@@ -2957,14 +2957,15 @@ void HouseClass::Make_Ally(HouseClass * house, bool announce)
 
 			/*
 			**	Cause all structures to be revealed to the house that has been
-			**	allied with.
+			**	allied with. As 0x4ADCD0, the vehicles and soldiers show no ground before they move,
+			**	so a mission can hide them there until the player finds them.
 			*/
 			if (Rule->IsAllyReveal) {
-				for (int index = 0; index < Technos.Count(); index++) {
-					TechnoClass * t = Technos[index];
+				for (int index = 0; index < Buildings.Count(); index++) {
+					BuildingClass * building = Buildings[index];
 
-					if (!t->IsInLimbo && t->House == this) {
-						t->Look();
+					if (!building->IsInLimbo && building->House == this) {
+						building->Look();
 					}
 				}
 			}
@@ -7445,7 +7446,7 @@ void HouseClass::All_To_Hunt(void)
  * HISTORY:                                                                                    *
  *   09/23/1996 JLB : Created.                                                                 *
  *=============================================================================================*/
-bool HouseClass::Is_Allowed_To_Ally(HouseClass * house) const
+bool HouseClass::Is_Allowed_To_Ally(HouseClass const * house) const
 {
 	if (house != NULL) {
 		/*
@@ -10595,6 +10596,11 @@ void HouseClass::Recalc_Threat_Regions(void)
 
 	for (i = Technos.Count() - 1; i >= 0; i--) {
 		TechnoClass * techno = Technos[i];
+
+		// A dead object and one off the map are no threat (HouseClass::AdjustThreats, 0x509400).
+		if (!techno->IsActive || techno->IsInLimbo) {
+			continue;
+		}
 		int risk = techno->Risk();
 
 		if (risk > 0) {
@@ -12102,10 +12108,10 @@ bool HouseClass::Super_Weapon_Allowed(SuperClass const * super) const
 	if (Is_Human_Player() ? !keys.AllowPlayer : !keys.AllowAI) {
 		return(false);
 	}
-	if (keys.RequiredHouses.Count() > 0 && !keys.RequiredHouses.Is_In_List(Class->HeapID)) {
+	if (keys.RequiredHouses.Count() > 0 && !keys.RequiredHouses.Is_In_List(OwnCountry)) {
 		return(false);
 	}
-	if (keys.ForbiddenHouses.Count() > 0 && keys.ForbiddenHouses.Is_In_List(Class->HeapID)) {
+	if (keys.ForbiddenHouses.Count() > 0 && keys.ForbiddenHouses.Is_In_List(OwnCountry)) {
 		return(false);
 	}
 	if (keys.AuxBuildings.Count() > 0) {

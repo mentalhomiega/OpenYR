@@ -1,6 +1,6 @@
 # OpenYR play-test notes
 
-Beta 37.1 (experimental), 23 December 2026
+Beta 37.2 (experimental), 24 December 2026
 
 OpenYR is an open-source rebuild of the Red Alert 2: Yuri's Revenge engine. It plays Yuri's Revenge
 with a higher frame rate, map zoom, new menus and larger matches. It contains no game files, so you
@@ -75,8 +75,8 @@ The zip gets no in-game updates.
 
 Start OpenYR from the Start Menu or the desktop shortcut.
 
-- Campaign: Single Player > New Campaign lists every mission. Pick one, set the difficulty and press
-  Play.
+- Campaign: Single Player > Campaign lists every mission. Pick one, set the difficulty and press
+  Start.
 - Skirmish: Single Player > Skirmish.
 - Other people: Multiplayer in the main menu; see [Multiplayer](#multiplayer).
 - Mods: install and turn on a mod under Options > Mods, then restart. If a mod comes in parts,
@@ -104,30 +104,37 @@ Accessibility, Performance and Mods.
   any command.
 - **Counters:** Game > Power and harvester counters shows the power surplus and the harvesters at
   work beside the credits.
-- **Replays:** Game > Record replays saves every skirmish and network match you start. Play or delete
-  them from Replays in the main menu. Campaign missions and loaded games are not recorded.
-- **Colour-blind modes:** Accessibility > Colour-blind mode and Strength.
+- **Replays:** turn on Record under Replays in the main menu to save every skirmish and network match
+  you start, then play or delete them there. Campaign missions and loaded games are not recorded.
+- **Saving:** Ctrl+F5 saves and Ctrl+F9 loads. A mission also saves itself when you complete an objective;
+  Game > Objective saves turns that off.
+- **Volume:** Audio has a Master Volume and a Mute switch over all sound.
+- **Color-blind modes:** Accessibility > Color-blind mode and Strength.
 - **Speech priority:** Audio > Speech priority turns the effects down while EVA or a unit speaks.
 - **Original game font:** Graphics > Original game font, on by default, draws text with the font of
   Yuri's Revenge even when a mod has its own. Turn it off for a mod whose font has letters the
   original lacks, such as a translation. It applies at the next start.
-- **Other alphabets:** Graphics > Glyph fallback, on by default, draws Chinese, Japanese, Korean,
+- **Other alphabets:** Graphics > Backup font, on by default, draws Chinese, Japanese, Korean,
   Cyrillic and Greek from a font on your computer instead of question marks. It applies at the next
   start.
 
 ## What to try
 
-- Skirmish with several computer players, teams, start positions and colours. Does an open drop-down
+- Skirmish with several computer players, teams, start positions and colors. Does an open drop-down
   list draw over the rows below it?
 - Play against a computer Yuri. Does it build up, attack and keep mining?
 - Play campaign missions through. Tell us about any objective, timer, reinforcement or scripted event
   that comes at the wrong time or not at all.
+- Complete an objective in a mission, lose it and load the last save from the Mission Failed window.
+- Host a LAN or online match with teams and start positions, and open the Players window in it.
 - Harrier and Black Eagle attacks, landing after an airfield is destroyed, and ore unloading.
 - Building and infantry animations that look stuck, flicker or play at the wrong time.
 - Turn a mod on, restart, and check that it is still on and loaded.
 - Loading screens at your normal resolution, and your own custom maps.
+- To add a downloaded map, press Open Maps Folder on the Select Map screen, put the .yrm or .mpr
+  file there, then open Skirmish or LAN again.
 - The intro and campaign briefing movies. We decode them ourselves, so report stutter, lost sound or
-  wrong colours.
+  wrong colors.
 - The sidebar with Graphics > Modern interface on and off.
 - Mental Omega with Graphics > Original game font on and off, restarting in between. The `Game font:`
   line in the log names the archive the font came from.
@@ -142,7 +149,7 @@ two they are and who has to update.
 
 Choose Multiplayer > Local network (LAN). A match seats up to 16 players, computer players included.
 The host adds and removes seats with Add Seat and Remove Seat. Choose Spectator as your side to
-watch. If someone has joined but not pressed Accept, the host's Go! reads Force start.
+watch. If someone has joined but not pressed Accept, the host's Start reads Force start.
 
 ### Built-in CnCNet lobby (experimental)
 
@@ -151,10 +158,10 @@ test it. Our games show as normal Yuri's Revenge games in the CnCNet lists.
 
 1. In the main menu, choose Multiplayer, then Online lobby. The first connection takes a few seconds.
    Your name is at the top. Type another and press Enter to change it.
-2. To host, type a password if you want one, press Host game and choose a map. Tell your friends your
-   nickname and the password. Press Go! when everyone has accepted.
+2. To host, type a password if you want one, press Host Game and choose a map. Tell your friends your
+   nickname and the password. Press Start when everyone has accepted.
 3. To join, type the password if there is one, pick the host's game and press Join. A new game can
-   take up to 30 seconds to show in the list. Set your side, colour, team and start position, and
+   take up to 30 seconds to show in the list. Set your side, color, team and start position, and
    press Accept.
 4. Everyone must run the same OpenYR build. Stock Yuri's Revenge players cannot play in these games,
    so only join games from people you know are on OpenYR.
@@ -252,7 +259,7 @@ ScreenHeight=1080
 
 ## Known issues
 
-These are the known issues of Beta 37.1.
+These are the known issues of Beta 37.2.
 
 Not finished:
 
@@ -260,13 +267,16 @@ Not finished:
   behaves differently from the original, tell us its name and what it should do.
 - The classic menus are hidden until we rework them.
 - Start positions on a random map are not numbered in the lobby.
+- Thin fences can flicker while the map moves, and an order to several hundred units at once can make
+  the game stutter. Fixes for both are being tested.
+- A match that people only watch can end when the first computer player is defeated.
 
 Mental Omega:
 
 - Online matches with a Foehn player went out of sync in Beta 37. We fixed the causes we found, but
   have not played one online since. If a match goes out of sync, send us the report from every player.
-- Some missions are not confirmed winnable: Allied Hamartia [AHAMARTIA], Soviet 23: Fatal Impact
-  [SFATAL] and some of the late Epsilon and Foehn missions.
+- Some missions are not confirmed winnable: Soviet 23: Fatal Impact [SFATAL] and some of the
+  late Epsilon and Foehn missions.
 - Co-op Attack on Buggy can stop moving forward in about one match in twenty, more often on Mental.
   The map's own timers cause it, in the original too. Restart the mission.
 - We have not seen two players win co-op Blut Royale on Normal in our own tests.
@@ -276,24 +286,28 @@ Other problems:
 
 - A piece of cliff can vanish for a moment and then draw again. If it still happens, send a screenshot
   with the map name.
-- After Send, the title menu may say that your report could not be sent. Post the file from the folder
-  it names in our Discord instead.
-- Saves from Beta 36.3 to 37 load. Older saves do not.
+- After Send, the window may say that the report could not be sent. Press Copy there and paste the zip
+  in our Discord instead.
+- Saves from Beta 36.3 to 37.1 load. Older saves do not.
 - A 32-bit OpenYR (Beta 34.1 and earlier) cannot join a game with this build, and its replays do not
   play.
 
 ## Reporting a problem
 
 Press Escape in the game and choose Report Problem. The result screen after a match has the same
-button. It puts the logs in one zip and copies it. In our Discord, click the message box of
-`#bug-reports`, press Ctrl+V and say what went wrong. The zip is also kept in the `Reports` folder.
-Report Problem sends nothing by itself.
+button. The game opens the same window by itself after a crash, freeze or out-of-sync match. Type what
+went wrong, then:
 
-After a crash, freeze or out-of-sync match, the game asks what to do with its report. Send uploads it
-to our server, and the title menu then says whether it arrived. Copy for Discord copies the zip for
-you to paste, and Don't send drops it. The logs hold player nicknames and details of your PC, such as its Windows version, processor and graphics
-card. Crash dumps and logs can also hold chat text and folder names. Set `ReportUpload=never` under
-`[Options]` in `user\RA2MD.INI` if you never want to be asked.
+- Send uploads the zip to us, and the window says whether it arrived. The game can go on meanwhile. If
+  our server does not answer, the zip goes through Cloudflare to a private channel of our Discord.
+- Copy copies the zip. In our Discord, click the message box of `#bug-reports` and press Ctrl+V.
+- Open Folder shows the zip in the `Reports` folder.
+- Close sends nothing.
+
+A report that could not be sent is kept, and the next game start tries again. The window lists the
+files. The logs hold player nicknames and details of your PC, such as its Windows version, processor
+and graphics card. Crash dumps and logs can also hold chat text and folder names. Set
+`ReportUpload=never` under `[Options]` in `user\RA2MD.INI` if you never want to be asked.
 
 When a match goes out of sync, we need the file from every player.
 
@@ -301,71 +315,54 @@ With each problem, tell us:
 
 - what you did, step by step, and the map or mission;
 - what you expected and what happened;
-- the version text at the bottom left of the title menu, such as `Beta 37.1 (a1b2c3d, x64)`.
+- the version text at the bottom left of the title menu, such as `Beta 37.2 (a1b2c3d, x64)`.
 
 Attach a screenshot if you can, and the zip from Report Problem. Without the zip, attach the newest
 file in the `Debug` folder next to `OpenYRGame.exe`, and after a crash the newest folder in
 `Exceptions` beside it.
 
-## What changed in Beta 37.1
+## What changed in Beta 37.2
 
-Every player in a match needs 37.1; it does not play with 37.
-
-Multiplayer:
-
-- Fixed several causes of out-of-sync matches, among them a skirmish or mission played before a LAN
-  match, and Mental Omega matches with Foehn.
-- Long matches, matches of more than eight players and matches on a poor connection no longer lose
-  orders.
-- Network matches are recorded as replays.
-- Spectators and replay watchers have an interface of their own, with production and support powers.
-- You can show and change your name in the online lobby, and private chats open from their tab.
-- LAN lobbies take more than two people again, and say when a player cannot get the map.
-- A player who fails to load no longer takes the others out of the match.
+Every player in a match needs 37.2; it does not play with 37.1. Replays play only in the build that
+recorded them.
 
 Missions:
 
-- New Campaign lists all 14 Yuri's Revenge missions, and the Red Alert 2 missions with their own rules.
-- Epsilon 1: Peacekeeper can be completed.
-- Fixed bridges, transports, reinforcements and triggers that stopped or stalled missions.
-- Mental Omega has quick saves and automatic saves of its own.
+- A mission saves itself when an objective is completed, under the objective's name.
+- After a loss, load the last save, restart, or change the difficulty first.
+- The mission score is a window with Replay Mission and Main Menu.
+- Quick Save is on Ctrl+F5 and Quick Load on Ctrl+F9. Save names give the side and mission number.
+- The game no longer crashes when an airfield is destroyed under a team's aircraft.
+- Fixed Mental Omega missions where Libra died early, support powers disappeared, triggers repeated or
+  a prisoner joined too soon, among them Allied Hamartia.
 
-Units and structures:
+Multiplayer:
 
-- Vehicles no longer jump back after a Chronosphere or a Magnetron moved them.
-- Damage to some bridge piers no longer freezes the game.
-- Hovering vehicles are repaired at a naval yard instead of sinking.
-- Soldiers stop walking on the spot.
-- Dogs and other melee units keep up with their target.
-- Base defenders do not chase what they cannot shoot.
-- Transports go on unloading when room appears, and wait for soldiers on their way.
-- Every player hears an Ivan bomb tick.
-- Miners, Slave Miners, Tank Bunkers and Siege Choppers follow orders as in the original.
+- LAN rooms have teams and start positions, and the pins on the map can be clicked.
+- Online rooms can play a mod's co-op and challenge maps.
+- LAN and online matches save themselves. After an out-of-sync match the host can load a save made
+  before it.
+- A Players window lists everyone in a match and offers alliances.
+- Rooms start with Short Game, Re-Deployable MCV and alliances on, and have Superweapons and Build Off
+  Ally switches.
+- The game lists say why they show no games.
 
-Computer players:
+Menus and sound:
 
-- They send parked aircraft out in teams, replace lost miners and use their repair depots after a load.
-- A production limit or a lost naval yard no longer stops their attacks.
-
-Mental Omega:
-
-- More weapons, support powers and structures work as in the original mod.
-- Broken art, sounds, movies and maps no longer crash the game.
-
-Interface and sound:
-
-- Announcer lines for alliances, Robot Tanks, repairs and the power countdown play as in the original.
-- Radar transmissions play again, and the sound comes back after them.
-- Buttons in message boxes are evenly spaced, and long names and messages fit.
-- The picture returns after the graphics driver restarts.
+- The result window after a skirmish or online match answers the mouse and keyboard again.
+- Audio has a Master Volume and a Mute switch.
+- Report Problem is one window, also after a crash or an out-of-sync match, and says whether the report
+  arrived.
+- The title screen shows the mods in force.
+- Every button that starts a game reads Start. New Campaign is now Campaign.
+- The replay list has a Record switch, and the map screen an Open Maps Folder button.
+- Some settings moved to the page where they belong.
 
 Other changes:
 
-- Zooming, large vehicle battles and long games take less time to draw.
-- The same random map number makes a different map than in Beta 37.
-- An interrupted setup or mod install no longer leaves a broken copy behind.
-- The game starts under Wine and Proton on Linux. We have tried this only in a virtual Linux, not on a
-  real Linux PC.
+- A replay can no longer open files outside the game's folders.
+- Random maps keep rocks away from start points.
+- Looping sounds of animations return after a load.
 
 Changes in earlier builds are in the [build history](https://github.com/mentalhomiega/OpenYR/blob/modern/docs/BUILD_HISTORY.md).
 

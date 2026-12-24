@@ -132,7 +132,7 @@ void Read_Options(char const * text)
 
 	std::vector<char> work(text, text + std::strlen(text) + 1);
 	char * token = std::strtok(work.data(), ",");
-	for (int field = 0; field < 18; field++) {
+	for (int field = 0; field < 20; field++) {
 		if (token != NULL) {
 			(void)std::atol(token);
 		}
@@ -160,11 +160,10 @@ void Read_Options(char const * text)
 	}
 
 	for (int player = 0; player < MAX_NETWORK_PLAYERS; player++) {
-		token = std::strtok(NULL, ",:");
-		if (token == NULL) break;
-		token = std::strtok(NULL, ",:");
-		if (token == NULL) break;
-		token = std::strtok(NULL, ",:");
+		// Name, house, colour, team and start.
+		for (int part = 0; part < 5 && token != NULL; part++) {
+			token = std::strtok(NULL, ",:");
+		}
 		if (token == NULL) break;
 	}
 }

@@ -943,6 +943,13 @@ void Test_Global_Packets(void)
 	packet = Global_Packet(NET_DESYNC_HEARTBEAT);
 	Check_Global_Error(packet, packet_size, guest, NetGlobal::DecodeError::NONE,
 		"any member may send a heartbeat");
+	Check_Global_Error(packet, offsetof(GlobalPacketType, Heartbeat), guest, NetGlobal::DecodeError::NONE,
+		"a heartbeat from Beta 37.1, which names no saves, is accepted");
+	packet.Heartbeat.SaveCount = 1;
+	Check_Global_Error(packet, offsetof(GlobalPacketType, Heartbeat), guest, NetGlobal::DecodeError::INVALID_LENGTH,
+		"a heartbeat that names saves must carry them");
+	Check(NetGlobal::Send_Length(&packet, packet_size) == offsetof(GlobalPacketType, Heartbeat) + sizeof(packet.Heartbeat),
+		"a heartbeat that names saves is sent with them");
 
 	packet = Global_Packet(NET_DESYNC_CONTINUE);
 	Check_Global_Error(packet, packet_size, guest, NetGlobal::DecodeError::SENDER_NOT_MASTER,
@@ -1063,8 +1070,12 @@ void Test_Global_Wire_Lengths(void)
 	Check(NetGlobal::Send_Length(&packet, sizeof(packet)) == HEADER + sizeof(int),
 		"a start with no network choices is the short packet");
 	packet.ResponseTime.Options = 0x80000604u;
-	Check(NetGlobal::Send_Length(&packet, sizeof(packet)) == HEADER + sizeof(GlobalPacketType::ResponseTime),
+	Check(NetGlobal::Send_Length(&packet, sizeof(packet)) == HEADER + sizeof(int) + sizeof(unsigned int),
 		"a start with network choices carries them");
+	packet.ResponseTime.Options = 0;
+	packet.ResponseTime.AutosaveFrames = 36000;
+	Check(NetGlobal::Send_Length(&packet, sizeof(packet)) == HEADER + sizeof(GlobalPacketType::ResponseTime),
+		"a start with timed saves carries their interval");
 	Check(NetGlobal::Required_Length(&packet, HEADER + sizeof(int)) == HEADER + sizeof(int),
 		"a short start is not read past its end");
 
@@ -1189,32 +1200,40 @@ void Test_Gameopt_Text(void)
 		}
 	};
 
-	std::string const valid = "1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,";
+	std::string const valid = "1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,1,0,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,-1,-1,";
 	Check_Text(valid, NetGlobal::DecodeError::NONE, "a complete options text with one seat is accepted");
-	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,7,2,1,0,0,6,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,",
+	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,7,2,1,0,0,6,1,0,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,-1,-1,",
 		NetGlobal::DecodeError::INVALID_GAMEOPT, "a game speed above six is refused");
-	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,7,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,",
+	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,7,1,0,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,-1,-1,",
 		NetGlobal::DecodeError::INVALID_GAMEOPT, "the repeated game speed is checked too");
-	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,3,0,0,6,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,",
+	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,3,0,0,6,1,0,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,-1,-1,",
 		NetGlobal::DecodeError::INVALID_GAMEOPT, "a difficulty past the last one is refused");
-	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,17,1,0,0,6,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,",
+	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,17,1,0,0,6,1,0,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,-1,-1,",
 		NetGlobal::DecodeError::INVALID_GAMEOPT, "more AI players than the seats are refused");
-	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,4,2,",
+	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,1,0,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,4,2,-1,-1,",
 		NetGlobal::DecodeError::INVALID_HOUSE, "a seat with a house past the last house type is refused");
-	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,-1,2,",
+	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,1,0,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,-1,2,-1,-1,",
 		NetGlobal::DecodeError::INVALID_HOUSE, "a seat with a negative house is refused");
-	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,8,",
+	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,1,0,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,8,-1,-1,",
 		NetGlobal::DecodeError::INVALID_COLOR, "a seat with a color past the last color is refused");
-	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,Desc,0,1000," + std::string(260, 'N') + ",ABCDEF:Alpha,1,2,",
+	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,1,0,Desc,0,1000," + std::string(260, 'N') + ",ABCDEF:Alpha,1,2,-1,-1,",
 		NetGlobal::DecodeError::INVALID_GAMEOPT, "a scenario name longer than the scenario buffer is refused");
-	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,Desc,0,1000,SCU01EA.MAP," + std::string(34, 'D') + ":Alpha,1,2,",
+	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,1,0,Desc,0,1000,SCU01EA.MAP," + std::string(34, 'D') + ":Alpha,1,2,-1,-1,",
 		NetGlobal::DecodeError::INVALID_GAMEOPT, "a digest longer than its field is refused");
-	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2x4D82C9,",
+	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,1,0,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2x4D82C9,-1,-1,",
 		NetGlobal::DecodeError::NONE, "a seat with a free color is accepted");
-	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2x4D82C9Z,",
+	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,1,0,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2x4D82C9Z,-1,-1,",
 		NetGlobal::DecodeError::INVALID_COLOR, "a free color with trailing text is refused");
-	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,8x4D82C9,",
+	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,1,0,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,8x4D82C9,-1,-1,",
 		NetGlobal::DecodeError::INVALID_COLOR, "a free color on a seat past the last color is refused");
+	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,2,0,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,-1,-1,",
+		NetGlobal::DecodeError::INVALID_GAMEOPT, "a superweapon switch that is neither on nor off is refused");
+	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,1,0,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,3,15,",
+		NetGlobal::DecodeError::NONE, "a seat with the last team and start is accepted");
+	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,1,0,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,4,-1,",
+		NetGlobal::DecodeError::INVALID_GAMEOPT, "a seat with a team past the last one is refused");
+	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,1,0,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,-1,16,",
+		NetGlobal::DecodeError::INVALID_GAMEOPT, "a seat with a start past the last one is refused");
 	Check_Text("A1", NetGlobal::DecodeError::NONE, "an accept status is passed to its own handler");
 	Check_Text("1,2,3", NetGlobal::DecodeError::NONE, "a text that stops early is accepted, as the decoder reads missing fields as absent");
 

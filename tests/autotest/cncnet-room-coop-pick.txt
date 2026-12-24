@@ -1,0 +1,79 @@
+; The host of a CnCNet room, alone, under the tests/autotest/cncnet-room-coop test mod. On the normal map it sets one AI
+; player, then picks the two-person co-op map with Change Map: the room lists the map's ally and enemy as locked rows, locks
+; AI Players at 2 and says the map needs 2 people, so Start is off. The Co-Op Three mode says 3. Going back to Battle, and
+; picking the normal map with Change Map, gives the host its own one AI player back and takes the locked rows away.
+; Expected: "room layout co-op ... ally 5/2/1 enemy 6/1/2", "#startnote This map needs 2 people. ...", "disabled go 1",
+; "disabled aiplayers 1", "needs 3 people", then "disabled aiplayers 0" and value aiplayers 1.
+; Start the stand-in first (no live server is used): python -I scripts/cncnet_irc_standin.py --port 16733 --bots 0 --game-version 9.3.5
+; Run: scripts/run_autotest.ps1 -Build agent133 -Script src-agent133/tests/autotest/cncnet-room-coop-pick.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Mods src-agent133/tests/autotest/cncnet-room-coop -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16733`nHostMap=XMP29U2.MAP`nNick=Hosty" -Filter "AUTOTEST (text|value|disabled|room layout)|Exception"
+; Manual: needs the local CnCNet stand-in started by hand (see above).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 500
+ui press Host game
+ui waitfor go 60
+ui wait 4000
+ui set lobby-mode 0
+ui wait 1000
+ui set aiplayers 1
+ui wait 1000
+ui text #mapname
+ui value aiplayers
+ui press Change Map
+ui waitfor search 20
+ui wait 800
+ui set search duo
+ui wait 800
+ui key return
+ui wait 2000
+ui text #mapname
+ui text #players
+ui value aiplayers
+ui disabled aiplayers
+ui text #startnote
+ui disabled go
+ui shot cncnet-room-coop-duo
+ui set lobby-mode 1
+ui wait 2000
+ui text #mapname
+ui text #players
+ui text #startnote
+ui disabled go
+ui set lobby-mode 0
+ui wait 2000
+ui text #mapname
+ui text #players
+ui value aiplayers
+ui disabled aiplayers
+ui press Change Map
+ui waitfor search 20
+ui wait 800
+ui set search duo
+ui wait 800
+ui key return
+ui wait 2000
+ui value aiplayers
+ui press Change Map
+ui waitfor search 20
+ui wait 800
+ui set search open
+ui wait 800
+ui key return
+ui wait 2000
+ui text #mapname
+ui text #players
+ui value aiplayers
+ui disabled aiplayers
+ui shot cncnet-room-coop-open
+ui press Close room
+ui wait 2000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

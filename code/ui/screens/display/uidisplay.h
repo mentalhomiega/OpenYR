@@ -60,6 +60,7 @@ class UIDisplayServiceClass
 		virtual void Set_Frame_Rate(int rate) = 0;
 		virtual void Set_Cursor_Scale(int scale) = 0;
 		virtual void Set_Menu_Theme(int theme) = 0;
+		virtual void Set_Detail_Level(int) {}
 		virtual void Set_Renderer(int renderer) = 0;
 		virtual void Set_HDR_Output(int mode) = 0;
 		virtual void Set_HDR_Paper_White(int nits) = 0;
@@ -116,6 +117,9 @@ struct UIDisplayState
 	std::vector<UISettingRow> SettingRows;
 	// The rows declared for the accessibility page.
 	std::vector<UISettingRow> AccessibilityRows;
+	// How much detail the game draws, as an index into the levels, on the graphics page.
+	std::vector<UIChoice> DetailLevels;
+	int DetailLevel = 0;
 	std::vector<UIChoice> Filters;
 	int Filter = 0;
 	std::vector<UIChoice> FrameRates;

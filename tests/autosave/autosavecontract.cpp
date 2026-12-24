@@ -194,9 +194,33 @@ int main(void)
 	/*
 	 * The first timed save after the program starts takes a free slot, or the one written longest ago.
 	 */
+	Check(Objective_Save_File_Name(0) == "OBJECTIVE1.SAV" && Objective_Save_File_Name(9, "MentalOmega") == "OBJECTIVE10_MentalOmega.SAV",
+		"an objective save has files of its own, and each total conversion too");
+	Check(Is_Objective_Save_File("OBJECTIVE1.SAV") && Is_Objective_Save_File("objective10_MentalOmega.SAV"), "an objective save is known by its file name");
+	Check(!Is_Objective_Save_File("OBJECTIVE.SAV") && !Is_Objective_Save_File("OBJECTIVES1.SAV") && !Is_Objective_Save_File("AUTOSAVE1.SAV")
+			&& !Is_Objective_Save_File(""), "a save the player named is not one");
 	Check(AutosaveClass::Oldest_Slot({0, 0, 0, 0, 0}) == 0, "with no autosaves the ring starts at slot one");
 	Check(AutosaveClass::Oldest_Slot({30, 40, 0, 0, 0}) == 2, "a free slot is taken before any file is replaced");
 	Check(AutosaveClass::Oldest_Slot({60, 70, 30, 40, 50}) == 2, "a full ring goes on at the oldest file");
+
+	/*
+	 * A match against other machines counts frames, and a player's own minutes cannot make one of them save early.
+	 */
+	Check(AutosaveClass::Match_Interval(10, 60) == 36000 && AutosaveClass::Match_Interval(10, 10) == 6000,
+		"a match's interval follows its game speed");
+	Check(AutosaveClass::Match_Interval(0, 60) == 0 && AutosaveClass::Match_Interval(-5, 60) == 0, "a host without timed saves sends none");
+	Check(AutosaveClass::Match_Interval_Is_Valid(0) && AutosaveClass::Match_Interval_Is_Valid(AutosaveClass::Match_Interval(1, 10))
+			&& AutosaveClass::Match_Interval_Is_Valid(AutosaveClass::Match_Interval(100000, 60)), "every interval a host sends is accepted");
+	Check(!AutosaveClass::Match_Interval_Is_Valid(-1) && !AutosaveClass::Match_Interval_Is_Valid(1) && !AutosaveClass::Match_Interval_Is_Valid(0x7FFFFFFF),
+		"an interval no host sends is refused");
+	{
+		AutosaveClass autosave;
+		autosave.Set_Interval_Minutes(1);
+		autosave.Set_Interval(1000);
+		autosave.Schedule(0);
+		autosave.Tick(900, 1.0);
+		Check(autosave.Is_Due(900) && !autosave.Is_Due_On_Frame(900) && autosave.Is_Due_On_Frame(1000), "the frame count is not moved by the player's minutes");
+	}
 
 	std::printf("\n%s\n", Failures == 0 ? "PASSED" : "FAILED");
 	return(Failures == 0 ? 0 : 1);

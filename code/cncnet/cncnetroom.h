@@ -17,6 +17,7 @@
 
 #include "buildidentity.h"
 #include "cncnet/ircclient.h"
+#include "lobbymodes.h"
 #include "playerlimits.h"
 #include "spectators.h"
 
@@ -113,6 +114,10 @@ struct CnCNetRoomLimitsType
 	// The seats of the match, people and computer players together. A room holds more than MAX_CNCNET_PLAYERS people
 	// only while every player listed runs the host's build; see CnCNetRoomClass::Wide_Admission.
 	int MaxPlayers = 8;
+	// What a co-op or challenge map fixes: the countries, colors and starts a person may not take, and no teams.
+	LobbyLayoutType Layout;
+	// The countries in the order the lobby lists them, from which a person on a barred one is given another.
+	std::vector<int> Countries;
 };
 
 
@@ -342,6 +347,8 @@ class CnCNetRoomClass
 		CnCNetRoomPlayerType const * Host_Player(void) const;
 		bool Setup_Allowed(CnCNetRoomPlayerType const & player, int side, int color, int start, int team) const;
 		void Apply_Setup(CnCNetRoomPlayerType & player, int side, int color, int start, int team);
+		// Moves a person off a country, color, team or start that the layout does not let them take.
+		void Settle_Player(CnCNetRoomPlayerType & player) const;
 		void Clear_Ready(void);
 		void Send_Part(void);
 		void Send_CTCP(std::string const & command, std::string const & arguments, std::string const & key = std::string());

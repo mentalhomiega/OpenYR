@@ -27,7 +27,7 @@
 		</select>
 		<select id="view" data-if="favorites" tip="Show every map, only the maps you starred, or the last ten maps you played" data-event-change="queue('view', ev.value)">
 			<option value="0" data-attrif-selected="view == 0">All maps</option>
-			<option value="1" data-attrif-selected="view == 1">Favourites</option>
+			<option value="1" data-attrif-selected="view == 1">Favorites</option>
 			<option value="2" data-attrif-selected="view == 2">Recent</option>
 		</select>
 	</div>
@@ -35,7 +35,7 @@
 		<div id="left">
 			<div class="heading"><span class="col-name">Map</span><span class="col-players">Players</span></div>
 			<div id="maps" class="list"><div class="rows">
-				<div class="item" data-for="row : rows" data-class-selected="row.index == selected" data-event-click="queue('select', row.index)" data-event-dblclick="queue('ok')"><span class="col-name"><span class="star" data-if="favorites" data-attr-id="'star' + it_index" data-class-on="row.favorite" data-attr-tip="row.favorite ? 'Favourite: click to remove the star' : 'Click to star this map'" data-event-click="queue('star', row.index)"></span>{{row.label}}</span><span class="col-players">{{row.count}}</span></div>
+				<div class="item" data-for="row : rows" data-class-selected="row.index == selected" data-event-click="queue('select', row.index)" data-event-dblclick="queue('ok')"><span class="col-name"><span class="star" data-if="favorites" data-attr-id="'star' + it_index" data-class-on="row.favorite" data-attr-tip="row.favorite ? 'Favorite: click to remove the star' : 'Click to star this map'" data-event-click="queue('star', row.index)"></span>{{row.label}}</span><span class="col-players">{{row.count}}</span></div>
 				<p id="nomaps" data-if="rows.size == 0">{{nothing}}</p>
 			</div></div>
 			<p id="summary">{{summary}}</p>
@@ -50,6 +50,7 @@
 	<div id="buttons">
 		<button id="ok" class="big primary" data-class-disabled="rows.size == 0" data-event-click="queue('ok')">[[TXT_OK]]</button>
 		<button id="random" class="big" data-if="randomoffered" data-event-click="queue('random')">Create Random Map</button>
+		<button id="folder" class="big" tip="Open the folder for downloaded maps. Reopen Skirmish or LAN to list new ones." data-event-click="queue('folder')">Open Maps Folder</button>
 		<button id="cancel" class="big" data-event-click="queue('cancel')">[[TXT_CANCEL]]</button>
 	</div>
 </body>

@@ -9,6 +9,7 @@
 
 #include "cncnet/cncnetspawn.h"
 
+#include "autosave.h"
 #include "cncnet/cncnetlobby.h"
 #include "cncnet/cncnettext.h"
 #include "cncnet/spawnkeys.h"
@@ -364,8 +365,20 @@ std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string
 	line("FogOfWar", Yes_No(options, CNCNET_OPTION_FOG_OF_WAR, false));
 	line("MCVRedeploy", Yes_No(options, CNCNET_OPTION_MCV_REDEPLOY, true));
 	line("MultiEngineer", Yes_No(options, CNCNET_OPTION_MULTI_ENGINEER, false));
+	line("SuperWeapons", Yes_No(options, CNCNET_OPTION_SUPERWEAPONS, true));
+	line("BuildOffAlly", Yes_No(options, CNCNET_OPTION_BUILD_OFF_ALLY, false));
+	int const autosave = std::atoi(Option(options, CNCNET_OPTION_AUTOSAVE, "0").c_str());
+	if (autosave != 0 && AutosaveClass::Match_Interval_Is_Valid(autosave)) {
+		line("AutoSaveInterval", std::to_string(autosave));
+		line("AutoSaveKeep", std::to_string(AutosaveClass::SLOT_COUNT));
+	}
 	for (auto const & key : lobby.Keys) {
 		Put_Setting(ini, key.first, key.second);
+	}
+	if (!lobby.Computers.empty()) {
+		Put_Setting(ini, "AIPlayers", std::to_string(lobby.Computers.size()));
+		// A computer player is named after its level, as in a LAN game.
+		Put_Setting(ini, "DifficultyBasedAINames", "yes");
 	}
 
 	int other = 0;
@@ -400,6 +413,23 @@ std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string
 	for (std::size_t index = 0; index < sorted.size(); ++index) {
 		line("Multi" + std::to_string(index + 1), std::to_string(sorted[index]->Start));
 	}
+
+	// The computer players take the seats after the people, as the CnCNet client writes a co-op map's.
+	for (std::size_t index = 0; index < lobby.Computers.size(); ++index) {
+		line("Multi" + std::to_string(sorted.size() + index + 1), std::to_string(lobby.Computers[index].Start));
+	}
+	auto const computer_section = [&](char const * name, auto get) {
+		if (lobby.Computers.empty()) {
+			return;
+		}
+		ini += std::string("\n[") + name + "]\n";
+		for (std::size_t index = 0; index < lobby.Computers.size(); ++index) {
+			line("Multi" + std::to_string(sorted.size() + index + 1), std::to_string(get(lobby.Computers[index])));
+		}
+	};
+	computer_section("HouseCountries", [](LobbyEnemyType const & seat) { return(seat.Side); });
+	computer_section("HouseColors", [](LobbyEnemyType const & seat) { return(seat.Color); });
+	computer_section("HouseHandicaps", [&lobby](LobbyEnemyType const &) { return(lobby.ComputerHandicap); });
 
 	for (std::size_t index = 0; index < sorted.size(); ++index) {
 		if (sorted[index]->Team < 0) {

@@ -1,0 +1,26 @@
+; Report Problem in the pause menu opens the report window. A test run has ReportUpload=never, so the window says that sending is
+; off and leaves out Send; Copy and Open Folder still give the zip. An unattended run leaves the clipboard alone and opens no folder.
+; Expected: the title, "Sending is off", send not found, then "Copied", "Sending is off" again after Open Folder, and the window gone.
+; Regress: uncut the ui steps go on after the last frame step
+; Run: scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/report-problem-window.txt -Width 640 -Height 480 -Seconds 90 -Filter "AUTOTEST (text|shown|value|inside)|UISCRIPT|Report: (an|the)|UI: report|Exception"
+ui waitfor report 60
+ui click report
+ui waitfor words 20
+ui wait 500
+ui text #title
+ui text #status
+ui shown send
+ui inside close
+ui set words The tank got stuck
+ui press Copy
+ui wait 500
+ui text #status
+ui text #detail
+ui press Open Folder
+ui wait 500
+ui text #status
+ui press Close
+ui wait 500
+ui shown words
+ui quit
+30 hudclick options

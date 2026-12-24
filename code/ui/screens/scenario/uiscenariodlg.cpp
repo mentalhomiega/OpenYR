@@ -11,8 +11,10 @@
 
 #include "_ui.h"
 #include "conquer.h"
+#include "gamedirs.h"
 #include "language/language.h"
 #include "mapgen.h"
+#include "modinstall.h"
 #include "msgloop.h"
 #include "netdlg2.h"
 #include "netshare.h"
@@ -27,6 +29,7 @@
 #include "ui/uiview.h"
 #include "win.h"
 
+#include <filesystem>
 #include <map>
 #include <string>
 #include <utility>
@@ -72,6 +75,14 @@ class UIScenarioEngineServiceClass : public UIScenarioServiceClass
 		{
 			UI_Map_Favorites().Set_Favorite(file, starred);
 			UI_Map_Favorites_Save();
+		}
+
+		virtual void Open_Folder(void) override
+		{
+			// Without a user folder, loose maps are read from the folder the game runs in.
+			std::string const folder = User_Directory();
+			std::error_code error;
+			Open_Link(std::filesystem::absolute(folder.empty() ? "." : folder, error).lexically_normal().wstring());
 		}
 };
 

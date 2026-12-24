@@ -226,6 +226,8 @@ void PumpGameopts(bool force, bool now)
 	static bool _last_goodies = false;
 	static bool _last_short_game = false;
 	static bool _last_crap_engineers = false;
+	static bool _last_super_weapons = false;
+	static bool _last_build_off_ally = false;
 
 	static char _last_scenario_description[DESCRIP_MAX];
 	static std::string _last_scenario_file_name;
@@ -274,6 +276,8 @@ void PumpGameopts(bool force, bool now)
 		if (_last_short_game != Session.Options.ShortGame) do_pump = true;
 		if (_last_game_speed != Session.Options.GameSpeed) do_pump = true;
 		if (_last_crap_engineers != Session.Options.CrapEngineers) do_pump = true;
+		if (_last_super_weapons != Session.Options.SWAllowed) do_pump = true;
+		if (_last_build_off_ally != Session.Options.BuildOffAlly) do_pump = true;
 		if (_last_mcv_redeploy != Session.Options.MCVRedeploy) do_pump = true;
 		if (_last_allies_allowed != Session.Options.AlliesAllowed) do_pump = true;
 		if (_last_harvester_truce != Session.Options.HarvTruce) do_pump = true;
@@ -306,6 +310,8 @@ void PumpGameopts(bool force, bool now)
 			_last_short_game = Session.Options.ShortGame;
 			_last_game_speed = Session.Options.GameSpeed;
 			_last_crap_engineers = Session.Options.CrapEngineers;
+			_last_super_weapons = Session.Options.SWAllowed;
+			_last_build_off_ally = Session.Options.BuildOffAlly;
 			_last_allies_allowed = Session.Options.AlliesAllowed;
 			_last_harvester_truce = Session.Options.HarvTruce;
 			_last_capture_the_flag = Session.Options.CTF;
@@ -404,6 +410,8 @@ bool DecodePubGameopt(char * options, char * name)
 	static bool _last_goodies = false;
 	static bool _last_short_game = false;
 	static bool _last_crap_engineers = false;
+	static bool _last_super_weapons = false;
+	static bool _last_build_off_ally = false;
 
 	bool do_decode = false;
 
@@ -538,6 +546,16 @@ bool DecodePubGameopt(char * options, char * name)
 		Session.Options.GameSpeed = atol(token);
 	}
 
+	token = strtok(NULL, ",");
+	if (token != NULL) {
+		Session.Options.SWAllowed = atol(token) != false;
+	}
+
+	token = strtok(NULL, ",");
+	if (token != NULL) {
+		Session.Options.BuildOffAlly = atol(token) != false;
+	}
+
 	bool same_scenario = true;
 	char * scenario_field = strtok(NULL, ",");
 	std::string const scenario_description = scenario_field != NULL ? GameoptRules::Unescape_Description(scenario_field) : std::string();
@@ -623,6 +641,14 @@ bool DecodePubGameopt(char * options, char * name)
 		unsigned int custom = 0;
 		Player_Color_Parse(token, color, custom);
 
+		token = strtok(NULL, ",:");
+		if (token == NULL) break;
+		int team = atol(token);
+
+		token = strtok(NULL, ",:");
+		if (token == NULL) break;
+		int start = atol(token);
+
 		if (stricmp(handle, Session.Handle) == 0 && (color != Session.PrefColor || custom != Session.PrefCustomColor) && !IsColorChangePending) {
 			PMessagePrintf(-1, Fetch_String(TXT_COLOR_IN_USE));
 			Session.PrefColor = color;
@@ -633,7 +659,7 @@ bool DecodePubGameopt(char * options, char * name)
 			IsColorChangePending = false;
 		}
 
-		if (Net2SetHouseAndColor(handle, house, color, custom)) {
+		if (Net2SetHouseAndColor(handle, house, color, custom, team, start)) {
 			do_decode = true;
 		}
 	}
@@ -656,6 +682,8 @@ bool DecodePubGameopt(char * options, char * name)
 	if (_last_short_game != Session.Options.ShortGame) do_decode = true;
 	if (_last_game_speed != Session.Options.GameSpeed) do_decode = true;
 	if (_last_crap_engineers != Session.Options.CrapEngineers) do_decode = true;
+	if (_last_super_weapons != Session.Options.SWAllowed) do_decode = true;
+	if (_last_build_off_ally != Session.Options.BuildOffAlly) do_decode = true;
 
 	if (!same_scenario || do_decode) {
 		int accept = Net2GetAccept(NULL);
@@ -683,6 +711,8 @@ bool DecodePubGameopt(char * options, char * name)
 	_last_goodies = Session.Options.Goodies;
 	_last_bases = Session.Options.Bases;
 	_last_crap_engineers = Session.Options.CrapEngineers;
+	_last_super_weapons = Session.Options.SWAllowed;
+	_last_build_off_ally = Session.Options.BuildOffAlly;
 	_last_harvester_truce = Session.Options.HarvTruce;
 	_last_mcv_redeploy = Session.Options.MCVRedeploy;
 	_last_short_game = Session.Options.ShortGame;

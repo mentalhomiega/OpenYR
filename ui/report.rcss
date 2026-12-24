@@ -1,0 +1,112 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+
+
+#reveal
+{
+	width: 454dp;
+	height: 372dp;
+	top: 50%;
+	margin-top: -186dp;
+}
+
+.late #reveal
+{
+	height: 200dp;
+	margin-top: -100dp;
+}
+
+#content
+{
+	padding: 19dp 33dp 0 33dp;
+}
+
+#title
+{
+	height: 17dp;
+	line-height: 17dp;
+	text-align: center;
+	text-transform: uppercase;
+}
+
+#question
+{
+	margin-top: 8dp;
+	height: 17dp;
+	line-height: 17dp;
+}
+
+#words
+{
+	display: block;
+	width: 384dp;
+	height: 19dp;
+}
+
+#holds
+{
+	margin-top: 10dp;
+	height: 17dp;
+	line-height: 17dp;
+}
+
+#files
+{
+	margin-top: 2dp;
+	height: 86dp;
+}
+
+.late #files
+{
+	margin-top: 10dp;
+	height: 46dp;
+}
+
+#files .item
+{
+	height: auto;
+	white-space: pre-wrap;
+}
+
+#privacy
+{
+	margin-top: 8dp;
+	font-size: 13dp;
+	line-height: 14dp;
+	height: 58dp;
+}
+
+#status
+{
+	margin-top: 8dp;
+	height: 17dp;
+	line-height: 17dp;
+}
+
+#detail
+{
+	height: 17dp;
+	line-height: 17dp;
+	font-size: 13dp;
+}
+
+#buttons
+{
+	display: flex;
+	flex-direction: row-reverse;
+	justify-content: flex-start;
+	margin-top: 10dp;
+}
+
+button
+{
+	width: 94dp;
+	margin-left: 4dp;
+}

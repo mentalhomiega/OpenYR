@@ -997,6 +997,25 @@ bool Save_Game(const char *file_name, char const * descr)
 {
 	DebugString("\nSAVING GAME [%s - %s]\n", file_name, descr);
 
+	SaveFileClass file;
+	bool const res = Build_Save_File(file, descr) && Write_Save_File(file, Saved_Game_Name(file_name));
+
+	DebugString("SAVING GAME [%s - %s] - %s\n\n", file_name, descr, res ? "Complete" : "Failed");
+
+	if (res) {
+		SaveManager.Autosave.Schedule(Frame);
+		SaveManager.Note_Mission_Save(file_name);
+	}
+	return(res);
+}
+
+
+/// <summary>
+/// Puts the running game and its listing table into the file object, which can then be written at any time.
+/// </summary>
+/// <returns>bool; Was the whole game taken?</returns>
+bool Build_Save_File(SaveFileClass & file, char const * descr)
+{
 	Swizzler.Begin_Save();
 
 	SaveVersionInfo info;
@@ -1019,31 +1038,30 @@ bool Save_Game(const char *file_name, char const * descr)
 	info.Set_Start_Time(FileTime);
 	info.Set_Play_Time(FileTime);
 
-	SaveFileClass file;
 	info.Save(file);
 
 	DebugString("Calling Put_All()\n");
 	SaveStreamClass stream(file.Content, SaveStreamClass::MODE_SAVE);
-	bool res = Put_All(stream, 0);
+	bool const res = Put_All(stream, 0);
 	if (!res) {
 		DebugString("\t***** FAILED!\n");
 	}
-
-	if (res) {
-		DebugString("Writing %s\n", file_name);
-		SaveFileClass::ResultType const result = file.Write(Saved_Game_Name(file_name).c_str());
-		if (result != SaveFileClass::RESULT_OK) {
-			DebugString("\t***** FAILED! (%s)\n", SaveFileClass::Result_Text(result));
-			res = false;
-		}
-	}
-
-	DebugString("SAVING GAME [%s - %s] - %s\n\n", file_name, descr, res ? "Complete" : "Failed");
-
-	if (res) {
-		SaveManager.Autosave.Schedule(Frame);
-	}
 	return(res);
+}
+
+
+/// <summary>
+/// Compresses a save and writes it to disk. It reads nothing of the running game, so any thread may call it.
+/// </summary>
+/// <returns>bool; Is the whole file on disk?</returns>
+bool Write_Save_File(SaveFileClass const & file, std::string const & path)
+{
+	DebugString("Writing %s\n", path.c_str());
+	SaveFileClass::ResultType const result = file.Write(path.c_str());
+	if (result != SaveFileClass::RESULT_OK) {
+		DebugString("\t***** FAILED! (%s)\n", SaveFileClass::Result_Text(result));
+	}
+	return(result == SaveFileClass::RESULT_OK);
 }
 
 
@@ -1240,6 +1258,7 @@ bool Load_Game(const char *file_name)
 	auto const load_start = std::chrono::steady_clock::now();
 	unsigned int const probes_before = File_Probe_Open_Count();
 	Load_Progress_Step("Reading the saved game...", SAVE_STEP_FILE);
+	Log_Sound_Counts(true);
 	DebugString("\nLOADING GAME [%s]\n", file_name);
 
 	// The whole file is checked before the running game is torn down, so a damaged
@@ -1331,6 +1350,7 @@ bool Load_Game(const char *file_name)
 	Sync_Report_Reset();
 	UI_Stats_Match_Started();
 	SaveManager.Autosave.Schedule(Frame);
+	SaveManager.Begin_Objective_Saves(false);
 	LoadLeftGameUnplayable = false;
 
 	// Only a save that records its mods is compared; a load under a different list goes
@@ -1343,6 +1363,8 @@ bool Load_Game(const char *file_name)
 			SaveManager.Note_Different_Mods(info.Get_Mods(), active.c_str());
 		}
 	}
+
+	SaveManager.Note_Mission_Save(file_name);
 
 	DebugString("LOADING GAME [%s] - Complete\n", file_name);
 	DebugString("Load took %lld ms with %u file probes opened\n\n",

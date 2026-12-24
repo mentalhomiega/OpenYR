@@ -151,6 +151,10 @@ class NotifyTests(unittest.TestCase):
         self.assertIn('Seat 2', line)
         self.assertIn('2 KB', line)
 
+    def test_report_problem_is_a_problem_report(self):
+        line = notify.summary({'kind': 'crash', 'id': 'x', 'commit': 'c', 'files': ['a'], 'bytes': 1, 'folder': 'crash/x', 'source': 'player'})
+        self.assertIn('Problem report x', line)
+
 
 if __name__ == '__main__':
     unittest.main()

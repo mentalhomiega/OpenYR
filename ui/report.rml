@@ -1,0 +1,34 @@
+<!--
+	*************************************************************************
+	                              O P E N  T S
+	*************************************************************************
+	SPDX-License-Identifier: GPL-3.0-or-later
+	Copyright 2026 OpenTS contributors
+
+	See LICENSE.md for applicable additional terms and warranty disclaimers.
+-->
+<rml>
+<head>
+	<title>Report</title>
+	<link type="text/template" href="dialog.rml"/>
+	<link type="text/rcss" href="report.rcss"/>
+</head>
+<body class="dlg dlg-report" template="dialog" data-model="report" data-class-late="late">
+	<p id="title">{{title}}</p>
+	<p id="question" data-if="!late">What went wrong?</p>
+	<input type="text" id="words" data-if="!late" maxlength="300" data-attrif-disabled="locked" data-value="words" data-event-change="queue('words', ev.linebreak, ev.value)"/>
+	<p id="holds" class="sans" data-if="!late">The zip holds the text above and these files:</p>
+	<div id="files" class="list log"><div class="rows">
+		<div class="item" data-for="file : files">{{file}}</div>
+	</div></div>
+	<p id="privacy" class="sans" data-if="!late">Send uploads the zip to the OpenYR developers. If our server is down, it goes through Cloudflare and Discord. The logs contain player nicknames and details of this PC, such as its Windows version, processor and graphics card. Crash dumps and logs can also contain chat text and folder names.</p>
+	<p id="status">{{status}}</p>
+	<p id="detail" class="sans">{{detail}}</p>
+	<div id="buttons">
+		<button id="send" class="big primary" data-if="cansend" data-event-click="queue('send')">Send</button>
+		<button id="copy" class="big" data-if="canhandover" data-event-click="queue('copy')">Copy</button>
+		<button id="folder" class="big" data-if="canhandover" data-event-click="queue('folder')">Open Folder</button>
+		<button id="close" class="big" data-event-click="queue('close')">Close</button>
+	</div>
+</body>
+</rml>

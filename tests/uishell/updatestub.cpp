@@ -31,6 +31,11 @@ void Update_Later(void)
 }
 
 
+void Update_Open_Notes(void)
+{
+}
+
+
 bool Update_Now(void)
 {
 	return(false);

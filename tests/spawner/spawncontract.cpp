@@ -222,6 +222,12 @@ int main(void)
 		config = Read(both, sizeof(both) - 1);
 
 		Check(config.AutoSaveInterval == 10800, "AutoSaveGame wins when both keys are written");
+		Check(config.AutoSaveKeep == 0, "a client's match keeps every timed save");
+
+		char const kept[] =
+			"[Settings]\n"
+			"AutoSaveKeep=5\n";
+		Check(Read(kept, sizeof(kept) - 1).AutoSaveKeep == 5, "the number of timed saves to keep is read");
 	}
 
 	/*
@@ -1562,6 +1568,23 @@ int main(void)
 
 		static char const modeless[] = "[Settings]\nScenario=a.map\n[LobbyChoice]\nchkAlpha=1\n";
 		Check(Read(modeless, sizeof(modeless) - 1).LobbyChoice.empty(), "a choice without a mode is no choice");
+	}
+
+	/*
+	 * The launch text of a replay comes from whoever made it.
+	 */
+	{
+		static char const hostile[] =
+			"[Settings]\n"
+			"Scenario=XMP29U2.MAP\n"
+			"SaveGameName=\\\\host\\share\\a.sav\n"
+			"CustomLoadScreen=\\\\host\\share\\a.pcx\n"
+			"CustomLoadScreenPos=5,6\n";
+		SpawnerConfigClass config = Read(hostile, sizeof(hostile) - 1);
+		Check(config.CustomLoadScreen == "\\\\host\\share\\a.pcx" && config.SaveGameName == "a.sav", "a save's path is cut to its name");
+		config.Limit_To_Replay();
+		Check(config.CustomLoadScreen.empty() && config.CustomLoadScreenX == 0 && config.ScenarioName == "XMP29U2.MAP",
+			"a replay names no loading picture and keeps its map");
 	}
 
 	std::printf("\n%s\n", Failures == 0 ? "PASSED" : "FAILED");

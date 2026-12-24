@@ -30,6 +30,7 @@
 #include "stimer.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 #include "ui/screens/gameopt/uigameopt.h"
+#include "ui/screens/players/uiplayers.h"
 #include "ui/uienginehost.h"
 #include "ui/uishell.h"
 #include "ui/uiview.h"
@@ -119,8 +120,7 @@ class UIGameOptionsEngineServiceClass : public UIGameOptionsServiceClass
 		virtual void Save(void) override
 		{
 			char description[512];
-			std::strncpy(description, Scen->Description, sizeof(description) - 1);
-			description[sizeof(description) - 1] = '\0';
+			std::snprintf(description, sizeof(description), "%s", SaveManager.Save_Title().c_str());
 			LoadOptionsClass().Save(description, sizeof(description));
 		}
 
@@ -132,6 +132,11 @@ class UIGameOptionsEngineServiceClass : public UIGameOptionsServiceClass
 		virtual bool Load(void) override
 		{
 			return(LoadOptionsClass().Load());
+		}
+
+		virtual void Show_Players(void) override
+		{
+			UI_Players_Dialog();
 		}
 };
 
@@ -150,13 +155,16 @@ void UI_Game_Options_State(UIGameOptionsState & state)
 		state.DeleteEnabled = present;
 		state.BriefingEnabled = (Session.Type != GAME_SKIRMISH);
 	} else {
-		state.AbortCaption = "Leave Match";
-		state.ResumeCaption = "Resume Match";
 		state.SaveEnabled = SaveManager.Is_Multiplayer_Saving_Allowed();
 		state.LoadEnabled = SaveManager.Multiplayer_Load_Is_Allowed()
 			&& MultiplayerLoadOptionsClass().Files_Present();
 		Read_Players(state);
 		Read_Connection(state);
+	}
+
+	if (Session.Type != GAME_NORMAL) {
+		state.AbortCaption = "Leave Match";
+		state.ResumeCaption = "Resume Match";
 	}
 
 	// A replay is watched, so there is nothing to save, and a loaded save would leave the replay.

@@ -216,7 +216,7 @@ The start points are chosen from the finished terrain, in the same step as the t
 
 Each start point then claims the 400 nearest clear cells as **protected** ground. Protected ground gets no tiberium, no veinhole and no tree, and no ground-cover patch starts on it. The settlement passes avoid it, and hills do not raise or lower it.
 
-Protected ground can still receive some ground cover. A patch that starts nearby can spread onto it, and scattered rough-ground tiles and rock overlays can land on it.
+Protected ground can still receive some ground cover. A patch that starts nearby can spread onto it, and scattered rough-ground tiles and rock overlays can land on it. The ten-by-ten block a start point was picked for holds no rock overlay, so a construction yard is not blocked by one. Yuri's Revenge can put a rock there.
 
 If any start point cannot reach 400 clear cells, the generator discards all the start points and picks again from the next values in the random sequence. The terrain stays as it is. Nothing limits the number of retries.
 

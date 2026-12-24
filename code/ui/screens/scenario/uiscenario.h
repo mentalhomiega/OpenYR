@@ -39,6 +39,8 @@ class UIScenarioServiceClass
 		virtual int Random(void) = 0;
 		/// The player starred the map, or took its star away. Screens with no favourites keep this.
 		virtual void Set_Favorite(std::string const &, bool) {}
+		/// Opens the folder a downloaded map goes in.
+		virtual void Open_Folder(void) {}
 };
 
 

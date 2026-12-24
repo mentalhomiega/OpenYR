@@ -203,6 +203,8 @@ SessionClass::SessionClass(void)
 	Options.CTF=0;
 	Options.FogOfWar=false;
 	Options.MCVRedeploy=false;
+	Options.BuildOffAlly = false;
+	Options.SWAllowed = true;
 	Options.Reset_Unoffered();
 	Options.AIDifficulty = DIFF_NORMAL;
 
@@ -2075,12 +2077,10 @@ void GameOptionsType::Reset_Unoffered(void)
 {
 	CoachMode = false;
 	AITakeover = true;
-	BuildOffAlly = false;
 	AutoDeployMCV = false;
 	AttackNeutralUnits = false;
 	ScrapMetal = false;
 	ParallelPaths = false;
-	SWAllowed = true;
 	LobbyChoice.clear();
 }
 

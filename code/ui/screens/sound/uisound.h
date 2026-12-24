@@ -34,6 +34,9 @@ class UISoundServiceClass
 		virtual void Set_Voice_Volume(float volume, bool feedback) = 0;
 		virtual void Set_Unit_Voice_Volume(float volume, bool feedback) = 0;
 		virtual void Set_Movie_Volume(float volume, bool feedback) = 0;
+		// The volume of all sound and the mute switch. Screens that offer neither keep the defaults.
+		virtual void Set_Master_Volume(float, bool) {}
+		virtual void Set_Mute(bool) {}
 		virtual void Set_Shuffle(bool on) = 0;
 		virtual void Set_Repeat(bool on) = 0;
 		// The playlist source: 0 stock and custom tracks, 1 stock only, 2 custom only.
@@ -61,6 +64,8 @@ struct UISoundState
 	int Voice = 0;
 	int Unit = 0;
 	int Movie = 0;
+	int Master = 10;
+	bool Muted = false;
 	bool Shuffle = false;
 	bool Repeat = false;
 	bool DuckEffects = true;

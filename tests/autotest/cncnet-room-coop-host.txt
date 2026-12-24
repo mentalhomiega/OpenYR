@@ -1,0 +1,86 @@
+; The host of a CnCNet room under the tests/autotest/cncnet-room-coop test mod, with cncnet-room-coop-guest.txt. Alone on
+; the two-person co-op map the start note says it needs 2 people. With the guest in, the Co-Op Three mode needs 3, and Start
+; stays off although the guest is ready. Battle and Change Map go to the normal map and back. On the two-person map, with the
+; guest ready, Start starts the match, and both match copies (cncnet-room-coop-child.txt) must seat the map's ally and enemy
+; after the people and stay in step.
+; Expected: "needs 2 people" and "disabled go 1"; "needs 3 people" and "disabled go 1"; on the normal map no
+; "Set by the map" row; then "disabled go 0". Each child logs the same houses and allies lines, four playing houses, and
+; the SYNC lines of the two sync logs match.
+; Start the stand-ins first (no live server is used):
+;   python -I scripts/cncnet_irc_standin.py --port 16733 --bots 0 --game-version 9.3.5
+;   python -I scripts/cncnet_tunnel_relay.py --relay-port 50133
+; Run both copies at the same time, the guest from a copy of the build folder (run_autotest -BinDir), each with
+;   -Menus -Mods src-agent133/tests/autotest/cncnet-room-coop -Seconds 420
+;   -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16733`nTunnel=127.0.0.1:50133`nHostMap=XMP29U2.MAP`nNick=Hosty`nMatchArguments=-SYNCLOG -AUTOTEST=<path to cncnet-room-coop-child.txt>"
+; (the guest takes Nick=Guesty). The path in MatchArguments has no spaces.
+; Manual: needs the local CnCNet stand-ins started by hand (see above) and a second copy of the build folder.
+ui waitfor backdrop
+ui wait 8000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 500
+ui press Host game
+ui waitfor go 60
+ui wait 4000
+ui set lobby-mode 0
+ui wait 1000
+ui set aiplayers 1
+ui wait 1000
+ui press Change Map
+ui waitfor search 20
+ui wait 800
+ui set search duo
+ui wait 800
+ui key return
+ui wait 2000
+ui text #players
+ui text #startnote
+ui disabled go
+ui shot coop-host-alone
+ui wait 40000
+ui set lobby-mode 1
+ui wait 2000
+ui wait 18000
+ui text #players
+ui text #startnote
+ui disabled go
+ui shot coop-host-three
+ui set lobby-mode 0
+ui wait 2000
+ui press Change Map
+ui waitfor search 20
+ui wait 800
+ui set search open
+ui wait 800
+ui key return
+ui wait 3000
+ui text #mapname
+ui text #players
+ui value aiplayers
+ui disabled aiplayers
+ui press Change Map
+ui waitfor search 20
+ui wait 800
+ui set search duo
+ui wait 800
+ui key return
+ui wait 48000
+ui text #players
+ui text #startnote
+ui disabled go
+ui value aiplayers
+ui shot coop-host-room
+ui click go
+ui wait 90000
+ui text #startnote
+ui shot coop-host-after
+ui press Close room
+ui wait 1500
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

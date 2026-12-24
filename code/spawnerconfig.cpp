@@ -10,6 +10,7 @@
 
 #include "spawnerconfig.h"
 
+#include "autosave.h"
 #include "cncnet/spawnkeys.h"
 #include "crc.h"
 #include "diff.hh"
@@ -24,7 +25,6 @@
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
-#include <filesystem>
 #include <sstream>
 #include <vector>
 
@@ -49,7 +49,7 @@ char const * const READ_SETTINGS[] = {
 	"FrameSendRate", "MaxAhead", "Protocol", "HostTiming", "MeasuredMaxAhead", "StartRoundTrip", "QuickMatch", "SkipScoreScreen", "DifficultyBasedAINames",
 	"CoachMode", "AutoSurrender", "AttackNeutralUnits", "ScrapMetal", "ParallelPaths", "PlayMoviesInMultiplayer",
 	"CustomLoadScreen", "DifficultyName", "SyncLog", "CustomLoadScreenPos", "Name", "Color", "ColorRGB", "Side",
-	"IsSpectator", "Ip",
+	"IsSpectator", "Ip", "AutoSaveKeep",
 };
 
 
@@ -417,6 +417,14 @@ bool SpawnerConfigClass::Humans_Need_Wide_Colors(void) const
 }
 
 
+void SpawnerConfigClass::Limit_To_Replay(void)
+{
+	CustomLoadScreen.clear();
+	CustomLoadScreenX = 0;
+	CustomLoadScreenY = 0;
+}
+
+
 /// <summary>
 /// Judges whether this reading describes a game that can be played. The country and color
 /// counts are passed in because they come from the rules, which only a running game holds.
@@ -578,11 +586,13 @@ void SpawnerConfigClass::Read_INI(INIClass const & ini)
 	LoadSaveGame = Spawn_Bool(ini, SETTINGS, "LoadSaveGame", LoadSaveGame);
 
 	// Saves are opened by name in the saved-games folder, so a path is cut to its last part.
-	SaveGameName = std::filesystem::path(Read_Text(ini, SETTINGS, "SaveGameName", SaveGameName)).filename().string();
+	std::string const save = Read_Text(ini, SETTINGS, "SaveGameName", SaveGameName);
+	SaveGameName = save.substr(save.find_last_of("\\/:") + 1);
 
 	// AutoSaveGame wins when a file writes both keys; the CnCNet client writes AutoSaveInterval.
 	AutoSaveInterval = ini.Get_Int(SETTINGS, "AutoSaveInterval", AutoSaveInterval);
 	AutoSaveInterval = ini.Get_Int(SETTINGS, "AutoSaveGame", AutoSaveInterval);
+	AutoSaveKeep = std::clamp(ini.Get_Int(SETTINGS, "AutoSaveKeep", AutoSaveKeep), 0, MULTIPLAYER_SAVE_SLOTS / 2);
 
 	// The client counts automatic saves from one; the game counts from zero.
 	NextCampaignAutoSave = Count_From_Zero(ini.Get_Int(SETTINGS, "NextSPAutoSaveId", 1));

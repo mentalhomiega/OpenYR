@@ -11,6 +11,7 @@
 
 #include "ui/uiscreen.h"
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -49,7 +50,11 @@ struct UIReplaysState
 	std::string KeepCaption;
 	std::string UnkeepCaption;
 	std::string BackCaption;
+	// What the empty list says while matches are recorded, and while they are not.
 	std::string EmptyText;
+	std::string OffText;
+	// Whether matches are recorded, the setting the switch on the screen holds.
+	bool Record = false;
 	std::vector<UIReplayRow> Rows;
 	int Selected = 0;
 };
@@ -81,6 +86,8 @@ class UIReplaysPresenterClass : public UIPresenterClass
 		std::string Keep_Caption(void) const;
 
 		UIReplaysState State;
+		// Applies the switch as soon as the player turns it.
+		std::function<void(bool)> Set_Record;
 		UIReplaysChoice Choice = UI_REPLAYS_NONE;
 };
 

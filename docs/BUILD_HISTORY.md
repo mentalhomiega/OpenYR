@@ -1,7 +1,67 @@
 # Build history
 
-What changed in each play-test build before Beta 37.1, newest first. Current notes are in
+What changed in each play-test build before Beta 37.2, newest first. Current notes are in
 [TESTERS.md](TESTERS.md). An entry describes its own build, and later builds may have changed it.
+
+## New in Beta 37.1
+
+Every player in a match needs 37.1; it does not play with 37.
+
+Multiplayer:
+
+- Fixed several causes of out-of-sync matches, among them a skirmish or mission played before a LAN
+  match, and Mental Omega matches with Foehn.
+- Long matches, matches of more than eight players and matches on a poor connection no longer lose
+  orders.
+- Network matches are recorded as replays.
+- Spectators and replay watchers have an interface of their own, with production and support powers.
+- You can show and change your name in the online lobby, and private chats open from their tab.
+- LAN lobbies take more than two people again, and say when a player cannot get the map.
+- A player who fails to load no longer takes the others out of the match.
+
+Missions:
+
+- Campaign lists all 14 Yuri's Revenge missions, and the Red Alert 2 missions with their own rules.
+- Epsilon 1: Peacekeeper can be completed.
+- Fixed bridges, transports, reinforcements and triggers that stopped or stalled missions.
+- Mental Omega has quick saves and automatic saves of its own.
+
+Units and structures:
+
+- Vehicles no longer jump back after a Chronosphere or a Magnetron moved them.
+- Damage to some bridge piers no longer freezes the game.
+- Hovering vehicles are repaired at a naval yard instead of sinking.
+- Soldiers stop walking on the spot.
+- Dogs and other melee units keep up with their target.
+- Base defenders do not chase what they cannot shoot.
+- Transports go on unloading when room appears, and wait for soldiers on their way.
+- Every player hears an Ivan bomb tick.
+- Miners, Slave Miners, Tank Bunkers and Siege Choppers follow orders as in the original.
+
+Computer players:
+
+- They send parked aircraft out in teams, replace lost miners and use their repair depots after a load.
+- A production limit or a lost naval yard no longer stops their attacks.
+
+Mental Omega:
+
+- More weapons, support powers and structures work as in the original mod.
+- Broken art, sounds, movies and maps no longer crash the game.
+
+Interface and sound:
+
+- Announcer lines for alliances, Robot Tanks, repairs and the power countdown play as in the original.
+- Radar transmissions play again, and the sound comes back after them.
+- Buttons in message boxes are evenly spaced, and long names and messages fit.
+- The picture returns after the graphics driver restarts.
+
+Other changes:
+
+- Zooming, large vehicle battles and long games take less time to draw.
+- The same random map number makes a different map than in Beta 37.
+- An interrupted setup or mod install no longer leaves a broken copy behind.
+- The game starts under Wine and Proton on Linux. We have tried this only in a virtual Linux, not on a
+  real Linux PC.
 
 ## New in Beta 37
 

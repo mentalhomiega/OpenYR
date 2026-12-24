@@ -123,6 +123,10 @@ class OptionsClass {
 		void Set_Voice_Volume(float volume, bool feedback);
 		void Set_Unit_Voice_Volume(float volume, bool feedback);
 		void Set_Movie_Volume(float volume, bool feedback);
+		void Set_Master_Volume(float volume, bool feedback);
+		void Set_Mute(bool on);
+		// Gives the mixer the master volume, or silence while muted.
+		void Apply_Master_Volume(void) const;
 		int Normalize_Delay(int delay) const;
 		int Normalize_Volume(int volume) const;
 		int Get_Scroll_Method(void) const;
@@ -299,6 +303,7 @@ class OptionsClass {
 		 * A launch file's own interval, in frames, takes its place.
 		 */
 		int AutoSaveMinutes;
+		bool AutoSaveObjectives;
 
 		/*
 		 * These are the dimensions of the game screen, expressed in pixels. The tactical
@@ -532,6 +537,8 @@ class OptionsClass {
 		float ScoreVolume;				// Volume for scores.
 		float UnitVoiceVolume;			// Volume for unit and building voice responses.
 		float MovieVolume;				// Volume for movies, including the in-game radar movies.
+		float MasterVolume;				// Scales every sound over the levels above.
+		bool IsMuted;					// Silences every sound and keeps the levels.
 		bool IsScoreRepeat;				// Score should repeat?
 		bool IsScoreShuffle;			// Score list should shuffle?
 		CustomMusicModeType CustomMusic;	// Whether the playlist has the stock scores, the Music folder, or both.

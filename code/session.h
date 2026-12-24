@@ -38,6 +38,7 @@
 #include "event.h"
 #include "house.h" /// needed for HOUSE_NAME_MAX
 #include "ipxaddr.h"
+#include "matchsaves.h"
 #include "msglist.h"
 #include "nettiming.h"
 #include "peercheck.h"
@@ -236,6 +237,8 @@ struct NodeNameType {
 			int Handicap;				// difficulty asked for; -1 = the session default
 			unsigned AlliesMask;		// seats allied with, one bit per seat index
 			bool IsObserver;			// watches rather than plays; the house it becomes starts defeated
+			int Team;					// LAN lobby team asked for, from 0; -1 = none
+			bool IsRandomHouse;			// a computer whose country the lobby drew from a group, so its player saw only the group
 		} Player;
 		struct {
 			unsigned int LastTime;		// last time we heard from this guy
@@ -250,6 +253,7 @@ struct NodeNameType {
 		memset(this, 0, sizeof(*this));
 		Player.SpawnChoice = -1;
 		Player.Handicap = -1;
+		Player.Team = -1;
 
 		// The memset above wipes the broadcast address the default constructor supplies.
 		Address = IPXAddressClass();
@@ -342,6 +346,7 @@ struct GlobalPacketType {
 		struct {
 			int OneWay;							// one-way response time
 			unsigned int Options;				// NET_GO: the host's network choices, NetTiming::Pack_Host_Options; zero when none
+			int AutosaveFrames;					// NET_GO: the frames between the match's timed saves; zero for none. Beta 37.1 and older send none.
 		} ResponseTime;
 		struct {
 			int Why;							// why were we rejected from the game?
@@ -393,12 +398,22 @@ struct GlobalPacketType {
 		} Options;
 
 		/*
-		 * This names the numbered multiplayer save every machine is to load, by its slot.
-		 * It accompanies the NET_LOAD_GAME command.
+		 * This names the multiplayer save every machine is to load, by the state it holds and by
+		 * its slot on the sender's machine. It accompanies the NET_LOAD_GAME command.
 		 */
 		struct {
 			unsigned short Slot;
+			MatchSaveIDType ID;
 		} LoadGame;
+
+		/*
+		 * This lists the newest saves of the match the sender can load. It accompanies the
+		 * NET_DESYNC_HEARTBEAT command.
+		 */
+		struct {
+			unsigned int SaveCount;
+			MatchSaveIDType Saves[MATCH_SAVES_ANNOUNCED];
+		} Heartbeat;
 
 		/*
 		 * This gives the game build, the rules, art and AI file identities and the mods the sender

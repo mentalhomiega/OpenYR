@@ -1,0 +1,26 @@
+; Side A for scripts/run_netsync.ps1: alliances from the Players window (players-window-side-b.txt). Side A opens the window
+; with the panel's button, offers side B an alliance, keeps the window open while side B accepts, and breaks the alliance.
+; The presses travel as the alliance event the ally key sends, so both copies make each change on one frame.
+; Expected: IN SYNC, no gap in the match while the window is open, and side A's texts in order: Enemy and Offer; Ally offered
+; and Withdraw; Ally and Break; Enemy and Offer. Without the window the waits for its button find nothing.
+; Run: scripts/run_netsync.ps1 -Build agent131 -Map XMP29U2.MAP -AI 2 -ScriptA src-agent131/tests/netsync/players-window-side-a.txt -ScriptB src-agent131/tests/netsync/players-window-side-b.txt -SettingsLines AlliesAllowed=yes -InterfaceStyle Modern -GameSpeed 1 -Width 1920 -Height 1080 -Seconds 60 -KeepDir <folder>
+1 log netsync side A: offers and breaks an alliance in the Players window
+200 hudclick players
+ui waitfor alliance-1 20
+ui text .row:nth-child(2) .col-relation
+ui text #alliance-1
+ui shot players-net-enemy
+ui click alliance-1
+ui wait 1500
+ui text .row:nth-child(2) .col-relation
+ui text #alliance-1
+ui shot players-net-offered
+ui wait 12000
+ui text .row:nth-child(2) .col-relation
+ui text #alliance-1
+ui shot players-net-ally
+ui click alliance-1
+ui wait 1500
+ui text .row:nth-child(2) .col-relation
+ui text #alliance-1
+ui click close

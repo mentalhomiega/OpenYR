@@ -1,0 +1,22 @@
+; The guest half of lan-timed-saves-host.txt; see that file. Its own setting is 30 minutes, which the match does not use.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent130 -BinDir <copy of bin\Release> -Script src-agent130/tests/autotest/lan-timed-saves-guest.txt -Menus -Uncapped -MenuStyle Modern -Width 1280 -Height 720 -Seconds 420 -Filter "Lobby|Saving|held|out of sync|Exception" -Settings "[Options]<newline>AutoSaveMinutes=30<newline>SyncLog=yes"
+; Manual: needs the host (see above).
+ui waitfor backdrop
+ui wait 30000
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Guesty
+ui wait 12000
+ui choose Hosty's Game
+ui wait 800
+ui press Join
+ui waitfor accept 30
+ui wait 5000
+ui press Accept
+ui wait 3000
+7600 desynctest
+8400 log played on after the load
+8700 quit

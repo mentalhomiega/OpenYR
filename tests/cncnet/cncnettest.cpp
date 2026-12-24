@@ -269,7 +269,7 @@ void Test_Rename(void)
 	Check(CnCNet_Nick_From_Name("Red Baron", 15) == "Red_Baron", "nick: a space becomes an underscore");
 	Check(CnCNet_Nick_From_Name("1st Ivan-2", 15) == "st_Ivan-2", "nick: no digit comes first");
 	Check(CnCNet_Nick_From_Name("ABCDEFGHIJKLMNOPQ", 15) == "ABCDEFGHIJKLMNO", "nick: a long name is cut");
-	Check(CnCNet_Nick_From_Name("\xD0\x98 7", 15) == "_7" && CnCNet_Nick_From_Name("!", 15) == "Commander", "nick: signs are dropped, and nothing left gives Commander");
+	Check(CnCNet_Nick_From_Name("\xD0\x98 7", 15) == "_7" && CnCNet_Nick_From_Name("!", 15) == "Player", "nick: signs are dropped, and nothing left gives Player");
 
 	IRCClientClass client(Test_Config());
 	CnCNetLobbyClass lobby;
@@ -1616,10 +1616,19 @@ void Test_Spawn(void)
 	Check(Has(ini, "Credits=5000\n") && Has(ini, "Crates=yes\n") && Has(ini, "Bases=no\n") && Has(ini, "ShortGame=no\n"), "spawn: options written with defaults");
 	Check(Has(ini, "[Other1]\nName=Host\nSide=2\nColor=0\n") && Has(ini, "Ip=0.0.0.0\n" + host_port), "spawn: other player reached through the tunnel");
 	Check(Has(ini, "[Tunnel]\nIp=127.0.0.1\nPort=40000\n"), "spawn: tunnel section names the local bridge");
+	Check(Has(ini, "SuperWeapons=yes\n") && Has(ini, "BuildOffAlly=no\n"), "spawn: a room without the two switches writes the defaults");
+	std::string const switched = CnCNet_Spawn_Ini(teams, {{"Map", "lake.map"}, {"SuperWeapons", "0"}, {"BuildOffAlly", "1"}}, "GUEST", 40000, rules);
+	Check(Has(switched, "SuperWeapons=no\n") && Has(switched, "BuildOffAlly=yes\n"), "spawn: the two switches reach the launch file");
 	Check(Has(ini, "[SpawnLocations]\nMulti1=" + std::to_string(match.Seats[0].Start) + "\nMulti2=3\n"), "spawn: starts in colour order");
 	Check(Has(ini, "[Multi1_Alliances]\nHouseAllyOne=1\n") && Has(ini, "[Multi2_Alliances]\nHouseAllyOne=0\n"), "spawn: team mates allied by sorted seat");
 	Check(!Has(CnCNet_Spawn_Ini(match, options, "Guest", 40000, rules), "_Alliances"), "spawn: no alliances without teams");
 	Check(Has(ini, "TimingPolicy=Adaptive\n"), "spawn: adaptive timing by default");
+	Check(!Has(ini, "AutoSave"), "spawn: a room without timed saves writes no interval");
+	std::map<std::string, std::string> saving = options;
+	saving[CNCNET_OPTION_AUTOSAVE] = "36000";
+	Check(Has(CnCNet_Spawn_Ini(match, saving, "Guest", 40000, rules), "AutoSaveInterval=36000\nAutoSaveKeep=5\n"), "spawn: every player saves at the host's interval");
+	saving[CNCNET_OPTION_AUTOSAVE] = "3";
+	Check(!Has(CnCNet_Spawn_Ini(match, saving, "Guest", 40000, rules), "AutoSave"), "spawn: an interval no host sends is dropped");
 	Check(Has(CnCNet_Spawn_Ini(match, options, "Guest", 40000, rules, false), "TimingPolicy=Gamemd\n"), "spawn: gamemd timing when asked");
 	Check(Has(CnCNet_Spawn_Ini(match, options, "Host", 40000, rules), "Host=yes\n"), "spawn: the first seat hosts");
 	Check(Has(ini, "FrameSendRate=7\nProtocol=2\n") && !Has(ini, "HostTiming") && !Has(ini, "MaxAhead"), "spawn: no network choice writes the client's defaults");

@@ -20,7 +20,7 @@ related:
 
 Before a machine runs a frame's commands, it compares its own checksum with the checksums the other machines reported. Every machine therefore detects a divergence at the same frame. Games that [differ when the match starts](/using/out-of-sync-reports/#a-match-that-differs-from-the-start) take the same path. Each machine then writes its [out-of-sync report](/using/out-of-sync-reports/), halts the game, and opens the out-of-sync dialog.
 
-The [master](#the-master) gets a decision dialog with the buttons Load Game, Continue and Quit. When the master has no saved game of this match, the dialog says so and leaves Load Game out. Every other player gets a waiting dialog whose only button is Quit.
+The [master](#the-master) gets a decision dialog with the buttons Load Game, Continue and Quit. When there is no saved game of this match that every player holds, the dialog says so and leaves Load Game out. Every other player gets a waiting dialog whose only button is Quit. Both say that the players' games no longer match and that this is a fault in the game, not in the connection. Unless `ReportUpload=never` turns reports off, they also say that a report can be sent after the match.
 
 Both dialogs list the players. The host icon marks the master, and each player has one of these statuses:
 
@@ -42,13 +42,15 @@ The machines out of sync with the master drop the master in the same way, so the
 
 ## Loading a saved game
 
-The master can instead press Load Game and pick one of the match's [saved games](/formats/save-games/#loading-during-a-match). The button is there only when the master had a saved game of this match when the dialog opened. A match started from the menu or an online room makes no timed saves, so it has one only when a player saved during the match. The game stays halted for everyone while the master browses the list.
+The master can instead press Load Game and pick one of the match's [saved games](/formats/save-games/#loading-during-a-match). A match has [timed saves](/formats/save-games/#timed-saves-against-other-machines) unless its host turned them off. The game stays halted for everyone while the master browses the list.
 
-Once the master picks a save, every machine shows a five-second countdown in its dialog and then loads the [save with the same number](/formats/save-games/#numbered-multiplayer-saves) from its own Saved Games folder. The master's Load Game and Continue buttons are grayed out during the countdown. The computer plays the house of anyone who has left since the save was written.
+The list holds only saves made before the games split. Each machine knows up to which frame every player reported the same checksum as its own, and drops the saves made after that frame when the dialog opens. The machines also tell each other with their heartbeats which saves they still have, and a save is offered once every player in the match has named it. A player who is dropped or quits no longer counts.
+
+Once the master picks a save, every machine shows a five-second countdown in its dialog and then loads its own file of that save from its Saved Games folder. The master's Load Game and Continue buttons are grayed out during the countdown. The computer plays the house of anyone who has left since the save was written.
 
 A machine that cannot load the save shows the usual loading error and leaves the match. The other machines carry on without it.
 
-The machines compare their games again from 256 frames after the load.
+The machines compare the restored games before the first frame, and compare checksums again from 256 frames after the load. If the restored games already differ, the dialog opens again and that save is no longer offered.
 
 The master can start the same load from the options menu in a match that has not gone out of sync. There the game keeps running while the master browses the list. If the game goes out of sync while that load is counting down, each machine still writes its report, but no dialog opens and the load goes ahead.
 

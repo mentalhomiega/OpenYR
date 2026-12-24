@@ -220,7 +220,7 @@ void UISkirmishPresenterClass::Settle_Slots(void)
 		if (!slot.Playing && slot.Active) {
 			slot.Swatch.clear();
 			slot.ColorName = Spectator_Word();
-			slot.ColorTip = "A spectator takes no colour.";
+			slot.ColorTip = "A spectator takes no color.";
 		}
 	}
 

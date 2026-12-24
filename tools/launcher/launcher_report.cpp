@@ -102,13 +102,19 @@ bool Build_Install_Report(std::wstring const & folder, std::wstring const & buil
 }
 
 
-bool Send_Install_Report(InstallReportType const & report, std::wstring const & url, std::wstring & result)
+bool Send_Install_Report(InstallReportType const & report, std::vector<std::string> const & addresses, std::wstring & result)
 {
 	unsigned status = 0;
 	std::wstring error;
 	std::wstring const header = L"X-OpenYR-Report: " + Utf8_To_Wide(report.Meta) + L"\r\n";
-	Http_Post(url, report.Zip, L"application/zip", header, 30 * 1000, status, error);
-	switch (Report_Classify_Send(static_cast<int>(status))) {
+	ReportSendResult const sent = Report_Send_In_Turn(addresses, [&](std::string const & address) {
+		ReportAnswerType answer;
+		error.clear();
+		Http_Post(Utf8_To_Wide(address), report.Zip, L"application/zip", header, 30 * 1000, status, answer.Text, error);
+		answer.Status = static_cast<int>(status);
+		return(answer);
+	});
+	switch (sent) {
 		case ReportSendResult::Sent:
 			result = L"The report was sent. Thank you.";
 			return(true);
@@ -131,17 +137,21 @@ bool Offer_Install_Report(std::wstring const & folder, std::wstring const & what
 		return(false);
 	}
 
-	std::wstring const url = Utf8_To_Wide(REPORT_DEFAULT_URL);
+	std::vector<std::string> const addresses = Report_Addresses(std::string());
+	std::wstring shown;
+	for (std::string const & address : addresses) {
+		shown += (shown.empty() ? L"" : L" or, if that fails, to ") + Utf8_To_Wide(address);
+	}
 	std::wstring const content = what + L"\n\nSend the install log to the OpenYR developers so they can fix it? "
 		+ L"Nothing is sent unless you choose Send report. The report is a zip of the files below, with the OpenYR build; "
-		+ L"it goes to " + url + L".\n\nThe log has the folders involved (they can include your Windows user name) and the errors, nothing else.";
+		+ L"it goes to " + shown + L".\n\nThe log has the folders involved (they can include your Windows user name) and the errors, nothing else.";
 	std::wstring const detail = report.Summary + L"\n\nEnd of the newest log:\n" + report.Preview;
 	if (!Ask_Send(L"The install did not finish", content, detail, L"Send report", L"Don't send")) {
 		return(false);
 	}
 
 	std::wstring result;
-	bool const sent = Send_Install_Report(report, url, result);
+	bool const sent = Send_Install_Report(report, addresses, result);
 	Show_Message(result, !sent);
 	return(sent);
 }

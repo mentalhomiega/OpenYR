@@ -40,6 +40,7 @@
 #include "always.h"
 
 #include "cdfile.h"
+#include "dbgprint.h"
 #include "strutil.h"
 
 #include <filesystem>
@@ -61,6 +62,9 @@ static std::vector<std::string> PriorityPaths;
 // The map a LAN host sent for this match under the name of one the player has, and where it is kept.
 static std::string ReceivedName;
 static std::string ReceivedPath;
+
+// Whether a name that leads out of the game's folders finds no file.
+static bool KeepsInGameFolders = false;
 
 
 /// <summary>
@@ -254,6 +258,41 @@ std::string CDFileClass::Write_Path_For(char const * filename)
 
 
 /// <summary>
+/// Tells whether a name leads into the game's own folder, the player's, or one the game searches. A plain name does, since it
+/// is looked for in those.
+/// </summary>
+bool CDFileClass::Is_In_Game_Folders(char const * name)
+{
+	if (name == NULL || Stays_In_Folder(name)) {
+		return(true);
+	}
+
+	std::error_code error;
+	std::vector<std::string> folders = PriorityPaths;
+	folders.push_back((std::filesystem::current_path(error) / "").string());
+	folders.push_back(UserPath);
+	for (int index = 0; Search_Path(index) != NULL; index++) {
+		folders.push_back(Search_Path(index));
+	}
+	for (std::string const & folder : folders) {
+		for (std::string const & place : {folder, std::filesystem::absolute(folder, error).string()}) {
+			bool const ends_in_separator = !place.empty() && Directory_Prefix(place).size() == place.size();
+			if (ends_in_separator && Starts_With_No_Case(name, place) && Stays_In_Folder(std::string_view(name).substr(place.size()))) {
+				return(true);
+			}
+		}
+	}
+	return(false);
+}
+
+
+void CDFileClass::Keep_In_Game_Folders(bool on)
+{
+	KeepsInGameFolders = on;
+}
+
+
+/// <summary>
 /// Keeps a copy of the name the game asked for.
 /// The copy is this object's own, so that the name survives the object being pointed at a
 /// copy found elsewhere, and survives a mixfile lookup writing over the name in place.
@@ -262,6 +301,10 @@ std::string CDFileClass::Write_Path_For(char const * filename)
 /// <returns>The kept copy, which lasts until the next name is kept.</returns>
 char const * CDFileClass::Capture_Name(char const * filename)
 {
+	if (KeepsInGameFolders && !Is_In_Game_Folders(filename)) {
+		DebugString("Not opened, since it is outside the game's folders: %s\n", filename);
+		filename = "";
+	}
 	char * captured = (filename != NULL) ? strdup(filename) : NULL;
 
 	if (RequestedName != NULL) {

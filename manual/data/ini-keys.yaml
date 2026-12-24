@@ -7208,6 +7208,24 @@ AutoSaveMinutes:
       source: code/options.cpp
       guard: null
     level: OptionsClass
+AutoSaveObjectives:
+  key: AutoSaveObjectives
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: OptionsClass
+      member: AutoSaveObjectives
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
 AutoScroll:
   key: AutoScroll
   scopes:
@@ -37235,6 +37253,24 @@ MasterMindOverloadDeathSound:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+MasterVolume:
+  key: MasterVolume
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Audio
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: OptionsClass
+      member: null
+      source: code/options.cpp
+      guard: null
+    level: OptionsClass
 Max:
   key: Max
   scopes:
@@ -39973,6 +40009,24 @@ MutateWarhead:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+Mute:
+  key: Mute
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Audio
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: OptionsClass
+      member: null
+      source: code/options.cpp
+      guard: null
+    level: OptionsClass
 MuzzleFlash0:
   key: MuzzleFlash0
   scopes:

@@ -15,12 +15,12 @@ ui press Online lobby
 ui wait 10000
 ui shot live-host-lobby
 ui set password oyrtest
-ui press Host game
+ui press Host Game
 ui wait 4000
 ui shot live-host-room0
 ui wait 105000
 ui shot live-host-room
-ui press Go!
+ui press Start
 ui wait 8000
 ui shot live-host-waiting
 ui wait 150000

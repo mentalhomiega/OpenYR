@@ -9,13 +9,13 @@ ui waitfor backdrop
 ui wait 1500
 ui press Single Player
 ui wait 1200
-ui press New Campaign
+ui press Campaign
 ui waitfor missions
 ui wait 800
 ui shot pick-ra2
 ui choose Operation: Lone Guardian
 ui wait 800
-ui press Play
+ui press Start
 ui waitfor more
 ui briefing
 ui wait 1000
@@ -31,13 +31,13 @@ ui waitfor stamp
 ui waitfor stamp
 ui press Single Player
 ui wait 1200
-ui press New Campaign
+ui press Campaign
 ui waitfor missions
 ui wait 800
 ui shot pick-yr
 ui choose YR test Allied 4
 ui wait 800
-ui press Play
+ui press Start
 ui wait 1500
 110 command Options
 360 killtag 09275E6C

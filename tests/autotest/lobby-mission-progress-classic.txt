@@ -6,7 +6,7 @@ ui wait 1500
 ui press Single Player
 ui wait 1200
 ui forget
-ui press New Campaign
+ui press Campaign
 ui waitfor campaigns
 ui wait 800
 ui press Mission Select
@@ -19,7 +19,7 @@ ui wait 800
 ui key escape
 ui wait 1200
 ui won ALL01UMD.MAP
-ui press New Campaign
+ui press Campaign
 ui waitfor campaigns
 ui wait 800
 ui press Mission Select

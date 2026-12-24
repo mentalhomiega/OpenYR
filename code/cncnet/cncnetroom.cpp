@@ -764,8 +764,9 @@ void CnCNetRoomClass::Seat_Joiner(CnCNetRoomPlayerType player)
 		player.Side = CNCNET_SPECTATOR_SIDE;
 		player.Color = -1;
 	}
+	Settle_Player(player);
 	for (int color = 0; !watches && color < Config.Limits.Colors && player.Color < 0; ++color) {
-		if (Setup_Allowed(player, -1, color, -1, -1)) {
+		if (Setup_Allowed(player, player.Side, color, -1, -1)) {
 			player.Color = color;
 		}
 	}
@@ -885,6 +886,11 @@ bool CnCNetRoomClass::Setup_Allowed(CnCNetRoomPlayerType const & player, int sid
 		|| start < -1 || start >= limits.Starts || team < -1 || team >= limits.Teams) {
 		return(false);
 	}
+	LobbyLayoutType const & layout = limits.Layout;
+	if (layout.Coop && !spectator && (!layout.Side_Allowed(side) || (color >= 0 && !layout.Color_Allowed(color)) || team != -1
+			|| (start >= 0 && (layout.RandomStarts || layout.Start_Reserved(start))))) {
+		return(false);
+	}
 	for (CnCNetRoomPlayerType const & other : PlayerList) {
 		if (&other == &player) {
 			continue;
@@ -903,6 +909,32 @@ void CnCNetRoomClass::Apply_Setup(CnCNetRoomPlayerType & player, int side, int c
 	player.Color = side == CNCNET_SPECTATOR_SIDE ? -1 : color;
 	player.Start = start;
 	player.Team = team;
+	Settle_Player(player);
+}
+
+
+void CnCNetRoomClass::Settle_Player(CnCNetRoomPlayerType & player) const
+{
+	LobbyLayoutType const & layout = Config.Limits.Layout;
+	if (!layout.Coop || player.Side == CNCNET_SPECTATOR_SIDE) {
+		return;
+	}
+	int const side = layout.First_Side(Config.Limits.Countries);
+	if (!layout.Side_Allowed(player.Side) && side >= 0) {
+		player.Side = side;
+	}
+	player.Team = -1;
+	if (player.Start >= 0 && (layout.RandomStarts || layout.Start_Reserved(player.Start))) {
+		player.Start = -1;
+	}
+	// A random color could land on a barred one, so a map that bars any gives the person one.
+	if (player.Color < 0 ? !layout.DisallowedColors.empty() : !layout.Color_Allowed(player.Color)) {
+		player.Color = layout.First_Color(Config.Limits.Colors, [this, &player](int color) {
+			return(std::any_of(PlayerList.begin(), PlayerList.end(), [&player, color](CnCNetRoomPlayerType const & other) {
+				return(&other != &player && other.Side != CNCNET_SPECTATOR_SIDE && other.Color == color);
+			}));
+		});
+	}
 }
 
 
@@ -960,6 +992,7 @@ void CnCNetRoomClass::Set_Options(std::map<std::string, std::string> options)
 		for (CnCNetRoomPlayerType & player : PlayerList) {
 			if (player.Side == CNCNET_SPECTATOR_SIDE) {
 				player.Side = -1;
+				Settle_Player(player);
 			}
 		}
 	}
@@ -982,6 +1015,7 @@ void CnCNetRoomClass::Set_Limits(CnCNetRoomLimitsType const & limits)
 		if (player.Color >= limits.Colors) player.Color = -1;
 		if (player.Start >= limits.Starts) player.Start = -1;
 		if (player.Team >= limits.Teams) player.Team = -1;
+		Settle_Player(player);
 	}
 	Changed();
 	Send_Players();
@@ -1107,7 +1141,7 @@ std::string CnCNetRoomClass::Force_Problem(void) const
 			CnCNetRoomPlayerType const & one = PlayerList[first];
 			CnCNetRoomPlayerType const & other = PlayerList[second];
 			if (one.Color >= 0 && one.Color == other.Color && one.Side != CNCNET_SPECTATOR_SIDE && other.Side != CNCNET_SPECTATOR_SIDE) {
-				return(one.Name + " and " + other.Name + " are on the same colour.");
+				return(one.Name + " and " + other.Name + " are on the same color.");
 			}
 		}
 	}

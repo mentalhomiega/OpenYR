@@ -24,6 +24,7 @@
 #include "deploymentconfig.h"
 #include "_timer.h"
 #include "addon.h"
+#include "autosave.h"
 #include "autotest.h"
 #include "conquer.h"
 #include "data.h"
@@ -51,6 +52,7 @@
 #include "nettiming.h"
 #include "newmenu.h"
 #include "rules.h"
+#include "savemgr.h"
 #include "scenario.h"
 #include "sdl/sdlwindow.h"
 #include "sendfile.h"
@@ -353,6 +355,120 @@ void Net2Request_House_And_Color(int house, int color, unsigned int custom)
 }
 
 
+// Gives the person at index a team and a start, as the host decides it, and returns whether the row changed. A start
+// another player holds or the map does not have is refused, and a watcher takes neither.
+static bool Net2_Host_Take_Seat(int index, int team, int start)
+{
+	if (index < 0 || index >= Session.Players.Count() || Net2GameStarted == 1) {
+		return(false);
+	}
+	NodeNameType * who = Session.Players[index];
+	if (who->Player.IsObserver || team < -1 || team >= UI_NET_TEAMS) {
+		return(false);
+	}
+
+	std::vector<int> const & starts = Map_Starts(Session.ScenarioFileName);
+	bool free = start < 0 || std::find(starts.begin(), starts.end(), start) != starts.end();
+	for (int other = 0; other < Session.Players.Count(); other++) {
+		free = free && (other == index || start < 0 || Session.Players[other]->Player.SpawnChoice != start);
+	}
+	if (!free) {
+		start = who->Player.SpawnChoice;
+	}
+
+	bool const changed = who->Player.Team != team || who->Player.SpawnChoice != start;
+	who->Player.Team = team;
+	who->Player.SpawnChoice = start < 0 ? -1 : start;
+	return(changed);
+}
+
+
+void Net2Take_Team_Start(int team, int start)
+{
+	if (Net2LobbyPhase == NET2_LOBBY_HOST) {
+		if (Net2_Host_Take_Seat(0, team, start)) {
+			PumpGameopts(1, 0);
+		}
+		return;
+	}
+
+	// The row shows the choice at once; the host's next player list confirms it or restores the old one.
+	if (Session.Players.Count() > 0) {
+		Session.Players[0]->Player.Team = team;
+		Session.Players[0]->Player.SpawnChoice = start;
+	}
+	char options[32];
+	snprintf(options, sizeof(options), "T%d,%d", team, start);
+	SendPrivateGameopts(Session.GameName, options);
+}
+
+
+bool Net2_Settle_Teams_Starts(bool allowed)
+{
+	std::vector<int> const & starts = Map_Starts(Session.ScenarioFileName);
+	bool changed = false;
+	for (int index = 0; index < Session.Players.Count(); index++) {
+		NodeNameType * who = Session.Players[index];
+		bool const chooses = allowed && !who->Player.IsObserver;
+		if (!chooses && who->Player.Team >= 0) {
+			who->Player.Team = -1;
+			changed = true;
+		}
+		if (who->Player.SpawnChoice >= 0 && (!chooses || std::find(starts.begin(), starts.end(), who->Player.SpawnChoice) == starts.end())) {
+			who->Player.SpawnChoice = -1;
+			changed = true;
+		}
+	}
+	return(changed);
+}
+
+
+// Allies the players who chose the same team. Houses are made for people in the order of their colours, so a player's
+// house number, which an alliance mask counts in, is their place in that order.
+static void Net2_Apply_Teams(void)
+{
+	for (int index = 0; index < Session.Players.Count(); index++) {
+		NodeNameType * who = Session.Players[index];
+		who->Player.AlliesMask = 0;
+		if (who->Player.IsObserver || who->Player.Team < 0) {
+			continue;
+		}
+		for (int other = 0; other < Session.Players.Count(); other++) {
+			NodeNameType const * mate = Session.Players[other];
+			if (other == index || mate->Player.IsObserver || mate->Player.Team != who->Player.Team) {
+				continue;
+			}
+			int house = 0;
+			for (int before = 0; before < Session.Players.Count(); before++) {
+				house += Session.Players[before]->Player.Color < mate->Player.Color;
+			}
+			who->Player.AlliesMask |= 1u << house;
+		}
+	}
+}
+
+
+// A guest's request for a team and a start.
+static void Net2_Host_Team_Start_Request(void)
+{
+	int team = -1;
+	int start = -1;
+	if (sscanf(GameoptRules::Private_Fields(Session.GPacket.Options.Buf), "%d,%d", &team, &start) != 2
+		|| team < -1 || team >= UI_NET_TEAMS || start < -1 || start >= MAX_START_WAYPOINTS) {
+		DebugString("Private game options dropped: team or start out of range\n");
+		return;
+	}
+	for (int index = 1; index < Session.Players.Count(); index++) {
+		if (!strcmp(Session.Players[index]->Name, Session.GPacket.Name) && Session.Players[index]->Address == Session.GAddress) {
+			Net2_Host_Take_Seat(index, team, start);
+			// A refused request is answered too, so the guest's row goes back to what the host holds.
+			PumpGameopts(true, 0);
+			break;
+		}
+	}
+}
+
+
 // The host's network choices for the LAN game being set up. The host sets them with chat commands and sends them
 // in NET_GO; a guest keeps what NET_GO carried. Every lobby that opens starts from the defaults.
 static NetTiming::HostNetworkOptions Lan_Network_Options;
@@ -439,6 +555,14 @@ static void Net2Apply_Network_Options(void)
 {
 	Session.NetworkTimingChoice = Lan_Network_Options.Timing;
 	Session.CommProtocol = Lan_Network_Options.Protocol == 0 ? COMM_PROTOCOL_SINGLE_NO_COMP : COMM_PROTOCOL_MULTI_E_COMP;
+}
+
+
+// Every player of the match saves it on the same frames, at the interval the host sent.
+static void Set_Match_Autosave(int frames)
+{
+	SaveManager.Set_Match_Autosave(frames, AutosaveClass::SLOT_COUNT);
+	DebugString("[Lobby] The match saves itself every %d frames\n", frames);
 }
 
 
@@ -1008,7 +1132,7 @@ void Net2EncodeGameopt(char *out, int size)
 	// A comma in the map's name would split its field and shift every field after it, so the name is escaped.
 	std::string const description = GameoptRules::Escape_Description(Session.Options.ScenarioDescription);
 
-	int length = snprintf(out, size, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,"
+	int length = snprintf(out, size, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,"
 		"%s,%d,%d,%s,%s:",
 		Session.Options.UnitCount,
 		BuildLevel,
@@ -1028,6 +1152,8 @@ void Net2EncodeGameopt(char *out, int size)
 		Session.Options.ShortGame,
 		Session.Options.CrapEngineers,
 		Session.Options.GameSpeed,
+		Session.Options.SWAllowed,
+		Session.Options.BuildOffAlly,
 		description.c_str(),
 		Session.ScenarioIsOfficial,
 		Session.ScenarioFileLength,
@@ -1041,8 +1167,9 @@ void Net2EncodeGameopt(char *out, int size)
 	for (int i = 0; i < Session.Players.Count(); i++) {
 		char colortext[32];
 		Player_Color_Text(colortext, sizeof(colortext), Session.Players[i]->Player.Color, Session.Players[i]->Player.CustomColor);
-		int written = snprintf(out + length, size - length, "%s,%d,%s,", Session.Players[i]->Name,
-				Session.Players[i]->Player.IsObserver ? LOBBY_SPECTATOR_SIDE : Session.Players[i]->Player.House, colortext);
+		int written = snprintf(out + length, size - length, "%s,%d,%s,%d,%d,", Session.Players[i]->Name,
+				Session.Players[i]->Player.IsObserver ? LOBBY_SPECTATOR_SIDE : Session.Players[i]->Player.House, colortext,
+				Session.Players[i]->Player.Team, Session.Players[i]->Player.SpawnChoice);
 		if (written < 0 || written >= size - length) {
 			DebugString("Game options do not fit the packet for player %d\n", i);
 			out[length] = '\0';
@@ -1121,8 +1248,8 @@ int Net2GetAccept(char * who)
 /// color combo box is nudged along to agree with it.
 /// </summary>
 /// <param name="who">The name of the player to adjust.</param>
-/// <returns>Returns with TRUE if the player's house actually changed.</returns>
-int Net2SetHouseAndColor(char *who, int house, int color, unsigned int custom)
+/// <returns>Returns with TRUE if the player's house, team or start actually changed.</returns>
+int Net2SetHouseAndColor(char *who, int house, int color, unsigned int custom, int team, int start)
 {
 	int offset = -1;
 	int retval = 0;
@@ -1146,6 +1273,11 @@ int Net2SetHouseAndColor(char *who, int house, int color, unsigned int custom)
 		}
 		Session.Players[offset]->Player.Color = color;
 		Session.Players[offset]->Player.CustomColor = custom;
+		if (Session.Players[offset]->Player.Team != team || Session.Players[offset]->Player.SpawnChoice != start) {
+			retval = TRUE;
+		}
+		Session.Players[offset]->Player.Team = team;
+		Session.Players[offset]->Player.SpawnChoice = start;
 		}
 
 	if (offset == 0) {
@@ -1287,6 +1419,7 @@ bool Net2Remote_Connect(void)
 			MultiplayerMapPreview = NULL;
 
 			Net2_Set_Start_Timing();
+			Net2_Apply_Teams();
 			Lan_Lobby_Commit(false);
 
 			break;
@@ -1303,6 +1436,7 @@ bool Net2Remote_Connect(void)
 			}
 
 			Net2_Set_Start_Timing();
+			Net2_Apply_Teams();
 			Lan_Lobby_Commit(true);
 
 			Ipx.Set_Timing(std::max<unsigned>(TIMER_SECOND / 2, (unsigned int)Ipx.Global_Response_Time() + 2), (unsigned int)-1, 10 * TIMER_SECOND);
@@ -1312,6 +1446,8 @@ bool Net2Remote_Connect(void)
 			gpacket.Command = NET_GO;
 			gpacket.ResponseTime.OneWay = Session.MaxAhead;
 			gpacket.ResponseTime.Options = NetTiming::Pack_Host_Options(Lan_Network_Options);
+			gpacket.ResponseTime.AutosaveFrames = AutosaveClass::Match_Interval(Options.AutoSaveMinutes, NetTiming::Game_Speed_Frame_Rate(Session.Options.GameSpeed));
+			Set_Match_Autosave(gpacket.ResponseTime.AutosaveFrames);
 			for (int i = 1; i < Session.Players.Count(); i++) {
 				Ipx.Send_Global_Message(&gpacket, sizeof(gpacket), 1, &(Session.Players[i]->Address));
 			}
@@ -2303,6 +2439,10 @@ static void Get_Join_Responses(void)
 			if (!Lobby_Packet_Allowed()) {
 				continue;
 			}
+			if (Session.GPacket.Options.Buf[0] == 'T') {
+				Net2_Host_Team_Start_Request();
+				continue;
+			}
 			char *opts = strdup(GameoptRules::Private_Fields(Session.GPacket.Options.Buf));
 			if (opts == NULL) {
 				continue;
@@ -2512,16 +2652,14 @@ static void Get_Join_Responses(void)
 					PMessagePrintf(ColorSystem, "The host started the match without waiting for you to accept.");
 				}
 				if (Session.GPacket.Command == NET_GO) {
-					// A host that chose nothing sends the short packet, which leaves these at the defaults.
-					NetTiming::HostNetworkOptions received_options;
-					if (Session.GPacketlen >= static_cast<int>(offsetof(GlobalPacketType, ResponseTime) + sizeof(GlobalPacketType::ResponseTime))) {
-						std::optional<NetTiming::HostNetworkOptions> const unpacked = NetTiming::Unpack_Host_Options(Session.GPacket.ResponseTime.Options);
-						if (!unpacked) {
-							DebugString("Dropped a start packet with unreadable network options.\n");
-							continue;
-						}
-						received_options = *unpacked;
+					// A host that chose nothing sends the short packet, and the fields past its end are read as zeros, the defaults.
+					std::optional<NetTiming::HostNetworkOptions> const unpacked = NetTiming::Unpack_Host_Options(Session.GPacket.ResponseTime.Options);
+					if (!unpacked || !AutosaveClass::Match_Interval_Is_Valid(Session.GPacket.ResponseTime.AutosaveFrames)) {
+						DebugString("Dropped a start packet with unreadable options.\n");
+						continue;
 					}
+					Set_Match_Autosave(Session.GPacket.ResponseTime.AutosaveFrames);
+					NetTiming::HostNetworkOptions const received_options = *unpacked;
 					Lan_Network_Options = received_options;
 					if (!received_options.Is_Default()) {
 						PMessagePrintf(ColorSystem, "The host chose: %s.", NetTiming::Describe_Host_Options(received_options).c_str());

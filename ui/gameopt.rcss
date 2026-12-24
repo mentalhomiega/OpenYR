@@ -13,8 +13,9 @@
 	display: none;
 }
 
-/* The player list and the report button belong to the modern style; the classic style keeps the original panel. */
-#players, #report
+/* The player list, its button and the report button belong to the modern style; the classic style keeps the original
+   panel. A skirmish has no briefing, so there the Players button takes that place in both styles. */
+#players, #report, .match #roster
 {
 	display: none;
 }
@@ -65,7 +66,7 @@ button
 	margin-top: 6dp;
 }
 
-.solo #briefing, .solo #abort
+.solo #briefing, .solo #roster, .solo #abort
 {
 	margin-top: 4dp;
 }

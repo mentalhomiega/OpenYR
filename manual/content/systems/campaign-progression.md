@@ -86,6 +86,8 @@ Once the win takes effect, these steps run in order:
 
 When the game ends, the player returns to the main menu. A game that a client launched exits instead.
 
+In the modern menu style the score screen is a window with three buttons. Continue goes on with step 3. Replay Mission starts the won mission again from its beginning on the same difficulty, without its briefing and with the carry-over state it started with the first time. Main Menu ends the game, so the next mission is not started. The mission counts as won with all three. The window also names the difficulty, with the star the mission list gives a win on it when the list shows progress. The classic menu style has Continue only.
+
 The carry-over state comes from the won mission at step 7, but the terms of the handover come from the incoming mission, which has been loaded by step 10. Those terms are the share of money carried, the ceiling on it, and whether the timer is inherited. A mission reachable by two different routes therefore receives the same share from either.
 
 :::caution[An allow-win tag holds the victory for good]
@@ -173,13 +175,15 @@ The chosen stage's `Scenario=` value is opened as the mission file. A load that 
 
 ## Losing and restarting
 
-Losing plays the mission's [`Lose`](/keys/lose/) movie and asks whether to replay. Replaying, or choosing to restart from the in-game menu, reloads the current mission and applies the carry-over state to it again, as a win does. The mission therefore starts with the same flags, money and timer it received when it was first reached.
+Losing plays the mission's [`Lose`](/keys/lose/) movie and opens the Mission Failed window. It offers Load Last Save, when a save of the mission exists, Restart, Difficulty and Main Menu. Difficulty sets what the restart is played at; it changes no unit. Restart, or choosing to restart from the in-game menu, reloads the current mission and applies the carry-over state to it again, as a win does. The mission therefore starts with the same flags, money and timer it received when it was first reached.
 
 A reload skips the briefing: the `Intro`, `Brief` and `Action` movies do not play, and a mission without a briefing movie does not open with its objectives page. The difficulty message appears on every load.
 
 A reload reads the mission file from disk again, so a file edited or replaced since the mission started takes effect. With the deployment's [`CarryScenarioFile=yes`](/formats/opents-ini/#what-a-save-carries), it reads the copy kept when the mission was loaded instead. That copy is what lets a client restart a mission after resuming a [saved game](/formats/save-games/#what-the-file-holds), because the client replaces `spawnmap.ini` with a stub when it resumes one.
 
-Declining the replay ends the game. Abandoning the mission from the in-game menu also ends it, and sets the campaign level number back to `1`.
+Load Last Save loads the newest save of the mission: one this run of the game wrote or read, one whose name ends with the mission's name, as autosaves, quick saves and the suggested name do, or an [objective save](/formats/save-games/#objective-saves) of the mission.
+
+Main Menu ends the game. Abandoning the mission from the in-game menu also ends it, and sets the campaign level number back to `1`.
 
 ## The campaign level number
 
@@ -201,7 +205,7 @@ The introduction played is `INTR<n>.VQA`, where `n` is the campaign's [`CD=`](/k
 
 ## Yuri's Revenge missions
 
-Yuri's Revenge's own `BATTLEMD.INI` offers the first mission of each side and keeps the other twelve for testing with [`DebugOnly`](/keys/debugonly/). `ui/yrcampaigns.ini` offers those twelve to the player too, under the same campaign names, so New Campaign lists all 14. The game reads the file after every other campaign list. It leaves out a mission that another list already offers and a map that no list names or the game files lack. A mod turns the missions on or off with [`[Missions] YurisRevenge=`](/formats/mod-ini/); with `yes`, a map that no list names is added.
+Yuri's Revenge's own `BATTLEMD.INI` offers the first mission of each side and keeps the other twelve for testing with [`DebugOnly`](/keys/debugonly/). `ui/yrcampaigns.ini` offers those twelve to the player too, under the same campaign names, so Campaign lists all 14. The game reads the file after every other campaign list. It leaves out a mission that another list already offers and a map that no list names or the game files lack. A mod turns the missions on or off with [`[Missions] YurisRevenge=`](/formats/mod-ini/); with `yes`, a map that no list names is added.
 
 A campaign started from a later mission goes on to the next one as it does when played from the first.
 

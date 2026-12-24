@@ -136,6 +136,11 @@ class UIGameControlsEngineServiceClass : public UIGameControlsServiceClass
 			Options.ClassicGameSpeeds = on;
 		}
 
+		virtual void Set_Objective_Saves(bool on) override
+		{
+			Options.AutoSaveObjectives = on;
+		}
+
 		virtual void Set_Autosave_Interval(int minutes) override
 		{
 			Options.AutoSaveMinutes = minutes;
@@ -143,7 +148,8 @@ class UIGameControlsEngineServiceClass : public UIGameControlsServiceClass
 			// A launch file's interval stays in charge of the games it starts.
 			if (!Spawner_Is_Requested()) {
 				SaveManager.Autosave.Set_Interval_Minutes(minutes);
-				if (GameActive) {
+				// The machines of a match count to its next timed save alike.
+				if (GameActive && !Session.Has_Peers()) {
 					SaveManager.Autosave.Schedule(Frame);
 				}
 			}
@@ -209,6 +215,7 @@ void UI_Game_Controls_State(UIGameControlsState & state)
 	state.ShowSidebarCounters = Options.ShowSidebarCounters;
 	state.DebugMode = Options.DebugMode;
 	state.RecordReplays = Replay_Is_Recording_Enabled();
+	state.ObjectiveSaves = Options.AutoSaveObjectives;
 
 	// Real play time, in minutes; 10 is the default.
 	int const current = (Options.AutoSaveMinutes > 0) ? Options.AutoSaveMinutes : 0;
@@ -229,6 +236,7 @@ std::unique_ptr<UIGameControlsPresenterClass> UI_Game_Controls_New_Presenter(boo
 	if (tabbed) {
 		state.LeaveLabel = "OK";
 		state.Extras = true;
+		state.HasDetail = false;
 	}
 	return(std::make_unique<UIGameControlsPresenterClass>(UI_Game_Controls_Service(), state));
 }

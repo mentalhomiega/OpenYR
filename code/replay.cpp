@@ -546,6 +546,9 @@ void Replay_Request_Playback(char const * path)
 	IsPlaying = false;
 	PlaybackFault.clear();
 
+	// The map a replay holds can name files too, such as the image of a unit.
+	CDFileClass::Keep_In_Game_Folders(true);
+
 	ReplayFile::LoadResult const result = ReplayFile::Load(full.c_str(), Playback);
 	if (result != ReplayFile::LoadResult::OK) {
 		PlaybackFault = std::string(ReplayFile::Load_Result_Text(result)) + " " + full;
@@ -553,6 +556,10 @@ void Replay_Request_Playback(char const * path)
 	}
 	if (Playback.Header.SpawnIni.empty()) {
 		PlaybackFault = "The replay does not hold a launch file. " + full;
+		return;
+	}
+	if (!CDFileClass::Is_In_Game_Folders(Playback.Header.Map.c_str())) {
+		PlaybackFault = Replay_Foreign_Map_Text(Playback.Header.Map);
 		return;
 	}
 
@@ -611,6 +618,12 @@ int Replay_Seed(void)
 }
 
 
+std::string Replay_Foreign_Map_Text(std::string const & map)
+{
+	return("The replay names a map outside the game's folders: " + map);
+}
+
+
 /// <summary>
 /// Judges a recording against this game before any match is started: the build, the map file and the
 /// mods. The rules, art and AI checksums can be judged only once the match has loaded, where playback
@@ -624,6 +637,9 @@ std::string Replay_Playability(ReplayFile::HeaderType const & recorded)
 	current.Commit = OPENTS_COMMIT;
 	current.Architecture = OPENTS_ARCH;
 	current.Mods = ModSync::Encode(ModSync::Describe_Active());
+	if (!CDFileClass::Is_In_Game_Folders(recorded.Map.c_str())) {
+		return(Replay_Foreign_Map_Text(recorded.Map));
+	}
 	if (recorded.MapSize == 0) {
 		current.MapCrc = Map_Checksum(Map_Bytes(recorded.Map.c_str()));
 		if (current.MapCrc == 0) {
@@ -921,6 +937,7 @@ void Replay_Release(void)
 	IsFast = false;
 	PlaybackFault.clear();
 	Playback = ReplayFile::ReplayType();
+	CDFileClass::Keep_In_Game_Folders(false);
 }
 
 

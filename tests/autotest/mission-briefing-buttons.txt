@@ -9,14 +9,14 @@ ui waitfor backdrop
 ui wait 1500
 ui press Single Player
 ui wait 1200
-ui press New Campaign
+ui press Campaign
 ui waitfor missions
 ui wait 1200
 ui choose [+] Red Alert 2: Allied (12)
 ui wait 600
 ui choose Operation: Lone Guardian
 ui wait 800
-ui press Play
+ui press Start
 ui waitfor more 120
 ui wait 800
 ui shot briefing-more

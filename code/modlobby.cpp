@@ -14,6 +14,7 @@
 #include "autotest.h"
 #include "ccfile.h"
 #include "dbgprint.h"
+#include "diff.hh"
 #include "houstype.h"
 #include "ini.h"
 #include "mods.h"
@@ -257,6 +258,15 @@ int Mod_Lobby_Pick_House(std::vector<int> const & pool, int fallback, bool compu
 	unsigned const roll = AutoTest_Active() ? (unsigned)scripted() : real();
 	int const total = ObjectKeyRules::Weight_Total(weights);
 	return(total > 0 ? pool[ObjectKeyRules::Weighted_Index(weights, (int)(roll % (unsigned)total))] : pool[roll % pool.size()]);
+}
+
+
+void Mod_Lobby_Settle_Computers(LobbyLayoutType const & layout)
+{
+	Session.Options.AIPlayers = (int)layout.Computers().size();
+	if (layout.Difficulty >= 0) {
+		Session.Options.AIDifficulty = (DiffType)Opposite_Difficulty(layout.Difficulty);
+	}
 }
 
 

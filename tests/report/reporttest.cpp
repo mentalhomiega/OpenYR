@@ -26,6 +26,8 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -169,13 +171,13 @@ void Test_Decision(void)
 	Check(Report_Policy_From_Text("") == ReportPolicy::Ask, "an empty ReportUpload asks");
 	Check(Report_Policy_From_Text("maybe") == ReportPolicy::Ask, "an unknown ReportUpload asks");
 
-	std::string const url = "https://reports.example.org/report";
+	std::vector<std::string> const url = { "https://reports.example.org/report" };
 	Check(Report_Decide(ReportPolicy::Ask, url) == ReportDecision::Ask, "ask with a receiver shows the dialog");
 	Check(Report_Decide(ReportPolicy::Always, url) == ReportDecision::Send, "always with a receiver sends without asking");
 	Check(Report_Decide(ReportPolicy::Never, url) == ReportDecision::Skip, "never with a receiver skips");
-	Check(Report_Decide(ReportPolicy::Ask, "") == ReportDecision::Skip, "ask with no receiver skips, so no dialog");
-	Check(Report_Decide(ReportPolicy::Always, "  ") == ReportDecision::Skip, "always with a blank receiver skips");
-	Check(Report_Decide(ReportPolicy::Ask, REPORT_DEFAULT_URL) == ReportDecision::Ask, "the default receiver asks before sending");
+	Check(Report_Decide(ReportPolicy::Ask, {}) == ReportDecision::Skip, "ask with no receiver skips, so no dialog");
+	Check(Report_Decide(ReportPolicy::Always, {}) == ReportDecision::Skip, "always with no receiver skips");
+	Check(Report_Decide(ReportPolicy::Ask, Report_Addresses("")) == ReportDecision::Ask, "the default receiver asks before sending");
 
 	Check(std::string(REPORT_DEFAULT_URL) == "https://94-237-94-104.sslip.io/report", "the default receiver is the Debian server");
 	Check(REPORT_MAX_BYTES == 4u * 1024u * 1024u, "a report is capped at 4 MB");
@@ -390,21 +392,86 @@ void Test_Meta(void)
 	Check(Report_Meta_Json("c", ReportKind::Desync, "t", "i", "a \"b\" \\ c\n")
 		== "{\"format\":1,\"id\":\"i\",\"kind\":\"desync\",\"commit\":\"c\",\"time\":\"t\",\"session\":\"a \\\"b\\\" \\\\ c\\u000a\"}",
 		"a desync note adds the session, escaped, on one line");
+	Check(Report_Meta_Json("c", ReportKind::Crash, "t", "i", "", true)
+		== "{\"format\":1,\"id\":\"i\",\"kind\":\"crash\",\"commit\":\"c\",\"time\":\"t\",\"source\":\"player\"}",
+		"a report from Report Problem says so");
+}
+
+
+// Which receivers a report is offered to, and which of them a send tries.
+void Test_Addresses(void)
+{
+	std::vector<std::string> const builtin = Report_Addresses("");
+	Check(!builtin.empty() && builtin[0] == REPORT_DEFAULT_URL, "with no ReportURL the default receiver comes first");
+	Check(builtin.size() == 2 && builtin[1] == "https://reports.openyr-game.workers.dev/report", "the Cloudflare Worker comes second");
+	Check(Report_Addresses("  ") == builtin, "a blank ReportURL gives the built-in receivers");
+	Check(Report_Addresses("http://a/report") == std::vector<std::string>{ "http://a/report" }, "ReportURL replaces the built-in receivers");
+	Check(Report_Addresses(" http://a/report ,, http://b/report ") == std::vector<std::string>{ "http://a/report", "http://b/report" },
+		"ReportURL can name several, and an empty entry is skipped");
+	Check(Report_Addresses(",").empty(), "a ReportURL of nothing but a comma gives no receiver");
+
+	std::vector<std::string> tried;
+	std::map<std::string, ReportAnswerType> answers;
+	auto const post = [&](std::string const & address) {
+		tried.push_back(address);
+		return(answers[address]);
+	};
+	std::vector<std::string> const both = { "one", "two" };
+	answers = { { "one", { 201, "" } }, { "two", { 201, "" } } };
+	Check(Report_Send_In_Turn(both, post) == ReportSendResult::Sent && tried == std::vector<std::string>{ "one" }, "a report the first receiver takes goes nowhere else");
+	tried.clear();
+	answers = { { "one", { 0, "" } }, { "two", { 201, "" } } };
+	Check(Report_Send_In_Turn(both, post) == ReportSendResult::Sent && tried == both, "no answer from the first moves on to the second");
+	tried.clear();
+	answers = { { "one", { 503, "" } }, { "two", { 200, "" } } };
+	Check(Report_Send_In_Turn(both, post) == ReportSendResult::Sent && tried == both, "a 5xx answer moves on to the second");
+	tried.clear();
+	answers = { { "one", { 400, "" } }, { "two", { 200, "" } } };
+	Check(Report_Send_In_Turn(both, post) == ReportSendResult::Refused && tried == std::vector<std::string>{ "one" }, "a refusal is final");
+	tried.clear();
+	answers = { { "one", { 0, "" } }, { "two", { 429, "too many reports, try later" } } };
+	Check(Report_Send_In_Turn(both, post) == ReportSendResult::Refused, "the second receiver can refuse too");
+	answers = { { "one", { 0, "" } }, { "two", { 500, "" } } };
+	Check(Report_Send_In_Turn(both, post) == ReportSendResult::Retry, "a report no receiver could take is tried again later");
+	Check(Report_Send_In_Turn({}, post) == ReportSendResult::Retry, "with no receiver nothing is sent");
+}
+
+
+// What the player typed travels as a text file of its own.
+void Test_Words(fs::path const & root)
+{
+	Check(!Report_Words_Entry("  \n "), "a blank answer adds no file");
+	std::optional<ReportFileType> const words = Report_Words_Entry("  My tank got stuck. ");
+	Check(words && words->Name == REPORT_WORDS_FILE && Report_Wanted_File(words->Name), "an answer is a text file of the report");
+	if (!words) {
+		return;
+	}
+	fs::path const log = root / "words.log";
+	Write(log, "a line\n");
+	std::vector<ReportFileType> kept;
+	std::vector<ReportFileType> left_out;
+	std::string zip;
+	std::string error;
+	Check(Report_Build_Zip({ *words, File(log) }, REPORT_MAX_BYTES, kept, left_out, zip, error) && left_out.empty()
+		&& Verify_Zip(zip, { { REPORT_WORDS_FILE, 0, "My tank got stuck.\n" }, { "words.log", 0, "a line\n" } }),
+		"the answer goes in the zip beside the logs");
 }
 
 
 void Test_Classify(void)
 {
-	Check(Report_Classify_Send(200) == ReportSendResult::Sent && Report_Classify_Send(201) == ReportSendResult::Sent
-		&& Report_Classify_Send(204) == ReportSendResult::Sent, "2xx answers mean the report was received");
-	Check(Report_Classify_Send(400) == ReportSendResult::Refused && Report_Classify_Send(411) == ReportSendResult::Refused
-		&& Report_Classify_Send(413) == ReportSendResult::Refused && Report_Classify_Send(415) == ReportSendResult::Refused
-		&& Report_Classify_Send(429) == ReportSendResult::Refused && Report_Classify_Send(404) == ReportSendResult::Refused,
+	Check(Report_Classify_Send({ 200, "" }) == ReportSendResult::Sent && Report_Classify_Send({ 201, "" }) == ReportSendResult::Sent
+		&& Report_Classify_Send({ 204, "" }) == ReportSendResult::Sent, "2xx answers mean the report was received");
+	Check(Report_Classify_Send({ 400, "" }) == ReportSendResult::Refused && Report_Classify_Send({ 411, "" }) == ReportSendResult::Refused
+		&& Report_Classify_Send({ 413, "" }) == ReportSendResult::Refused && Report_Classify_Send({ 415, "" }) == ReportSendResult::Refused
+		&& Report_Classify_Send({ 429, "too many reports, try later" }) == ReportSendResult::Refused && Report_Classify_Send({ 404, "" }) == ReportSendResult::Refused,
 		"a 4xx answer drops the report with no retry");
-	Check(Report_Classify_Send(301) == ReportSendResult::Refused, "another answer that is not 2xx or 5xx drops the report with no retry");
-	Check(Report_Classify_Send(500) == ReportSendResult::Retry && Report_Classify_Send(503) == ReportSendResult::Retry
-		&& Report_Classify_Send(599) == ReportSendResult::Retry, "a 5xx answer keeps the report for a later start");
-	Check(Report_Classify_Send(0) == ReportSendResult::Retry, "no answer at all, a network error, keeps the report for a later start");
+	Check(Report_Classify_Send({ 301, "" }) == ReportSendResult::Refused, "another answer that is not 2xx or 5xx drops the report with no retry");
+	Check(Report_Classify_Send({ 500, "" }) == ReportSendResult::Retry && Report_Classify_Send({ 503, "" }) == ReportSendResult::Retry
+		&& Report_Classify_Send({ 599, "" }) == ReportSendResult::Retry, "a 5xx answer keeps the report for a later start");
+	Check(Report_Classify_Send({ 0, "" }) == ReportSendResult::Retry, "no answer at all, a network error, keeps the report for a later start");
+	Check(Report_Classify_Send({ 429, "<html>Error 1027</html>" }) == ReportSendResult::Retry && Report_Classify_Send({ 429, "" }) == ReportSendResult::Retry,
+		"a 429 that is not the receiver's own keeps the report for a later start");
 }
 
 
@@ -453,7 +520,7 @@ void Test_Results(void)
 	results.Expect("crash");
 	Check(!results.Ready(), "nothing is told while the report is on its way");
 	results.Settle("crash", ReportSendResult::Sent);
-	Check(results.Ready() && results.Take() == ReportSendResult::Sent, "a sent report is told");
+	Check(results.Ready() && results.Take().Result == ReportSendResult::Sent, "a sent report is told");
 	Check(!results.Ready(), "a result is told once");
 	results.Settle("crash", ReportSendResult::Retry);
 	Check(!results.Ready(), "a report that was told about stays quiet");
@@ -463,7 +530,15 @@ void Test_Results(void)
 	results.Settle("crash", ReportSendResult::Retry);
 	Check(!results.Ready(), "two reports are told together");
 	results.Settle("hang", ReportSendResult::Sent);
-	Check(results.Ready() && results.Take() == ReportSendResult::Retry, "a report that is still here outweighs one that was sent");
+	Check(results.Ready(), "and are ready once both have a result");
+	ReportResultsTaken const taken = results.Take();
+	Check(taken.Result == ReportSendResult::Retry && taken.Ids == std::vector<std::string>{ "crash" }, "a report that is still here outweighs one that was sent");
+
+	results.Expect("shown");
+	Check(!results.Take_One("shown"), "the report window sees no result while the report is on its way");
+	results.Settle("shown", ReportSendResult::Refused);
+	Check(results.Take_One("shown") == ReportSendResult::Refused, "the report window takes the result of its own report");
+	Check(!results.Ready() && !results.Take_One("shown"), "a result the window showed is not told again");
 }
 
 
@@ -531,6 +606,8 @@ int main(int argc, char ** argv)
 	Test_Session_Key();
 	Test_Session_Head(root);
 	Test_Meta();
+	Test_Addresses();
+	Test_Words(root);
 	Test_Classify();
 	Test_Queue(root);
 	Test_Results();

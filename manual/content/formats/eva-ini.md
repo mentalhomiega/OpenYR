@@ -61,6 +61,7 @@ Each line's section takes these keys:
 | `Type` | How the line waits: `QUEUE`, `STANDARD`, `INTERRUPT` or `QUEUED_INTERRUPT`. Anything else is `STANDARD`. |
 | `Priority` | `LOW`, `NORMAL`, `IMPORTANT` or `CRITICAL`. Anything else is `NORMAL`. |
 | `Volume` | A multiplier for the line's volume. Without it the line plays at full volume. |
+| `ObjectiveComplete` | `yes` marks the line as one that reports a completed objective, which [saves the mission](/formats/save-games/#objective-saves). `EVA_ObjectiveComplete`, `EVA_PrimaryObjectiveAchieved`, `EVA_SecondaryObjectiveAchieved`, `EVA_TertiaryObjectiveAchieved` and `EVA_QuaternaryObjectiveAchieved` are marked already, and `no` unmarks one. |
 
 [EVA speech](/systems/eva-speech/#order) gives what `Type` and `Priority` do. `Text` is not read.
 

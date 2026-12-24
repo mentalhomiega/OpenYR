@@ -1,0 +1,45 @@
+; Settings sit where players look for them: the detail level is on the Graphics page, not the Game page; Graphics has one
+; Interface group, with Backup font in it; Display has the menu theme in its own Menus group. Expected: "shown row-detail 0" on
+; Game, "shown detail-level 1" on Graphics, and a Low detail level chosen there is saved as DetailLevel=0 and reset to High (2).
+; Run: scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/settings-groups.txt -Menus -MenuStyle Modern -Width 640 -Height 480 -Seconds 90 -Filter "AUTOTEST (shown|value|settingsfile)|no such|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Options
+ui wait 2000
+ui click tab-game
+ui wait 800
+ui shown row-detail
+ui shot groups-game
+ui click tab-display
+ui wait 800
+ui focus menutheme
+ui wait 500
+ui shot groups-display
+ui click tab-graphics
+ui wait 800
+ui shown detail-level
+ui value detail-level
+ui focus modern-interface
+ui wait 500
+ui shot groups-interface
+ui focus detail-level
+ui wait 500
+ui shot groups-picture
+ui problems
+ui set detail-level 0
+ui wait 500
+ui click footer-ok
+ui wait 1500
+ui settingsfile Options DetailLevel
+ui press Options
+ui wait 2000
+ui click tab-graphics
+ui wait 800
+ui value detail-level
+ui click footer-reset
+ui wait 800
+ui value detail-level
+ui click footer-ok
+ui wait 1500
+ui settingsfile Options DetailLevel
+ui quit

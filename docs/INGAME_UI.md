@@ -94,6 +94,44 @@ the same arrangement whether or not the map is zoomed:
 settings screen has a matching switch. A change from the main menu applies when the settings
 close; one made in a game applies on the way back to the main menu.
 
+## Players window
+
+`code/ui/screens/players` lists the houses of a skirmish or network match: the colour and its name, the player's name or the
+computer's level, the country, the relation to the local player, and whether the player is playing, defeated, gone or an
+observer. It opens from three places:
+
+- the build panel's button between the wrench and the gear (`DiplomacyButton`, icon code `PR`). A mod with
+  `TogglePowerAllowed=yes` has its power button in that place, so there the pause menu is the way in;
+- the Players button of the pause menu, which in a skirmish stands where a mission has Restate Briefing;
+- the classic sidebar's Diplomacy button. In a campaign, and in a classic-style Cooperative match against other machines, that
+  button opens the briefing, as Yuri's Revenge does.
+
+The window reads the game (`UIPlayersEngineServiceClass`) and changes nothing in it. Its alliance button calls `Queue_Alliance`
+(`code/queue.h`), which the alliance key calls too, so the change travels as an `ALLY` event and every machine makes it on one
+frame. The window stays open and up to date while a network match goes on under it.
+
+It shows only what the player can know:
+
+- an enemy computer's country reads "Unknown" when the lobby left it to chance, and after a saved game is loaded, since the
+  save does not keep the lobby's choice;
+- an alliance offer shows when a person makes it, since the game announces those. A computer's one-sided alliance does not;
+- an observer reads team numbers in place of relations, and sees everything.
+
+The colour's name is the one the lobby gives it, in every player colour view, so players can use it when they talk to each
+other. The square beside it has the colour this machine draws the house in.
+
+## Mission score
+
+`code/ui/screens/missionscore` is the score of a won campaign mission in the modern menu style. `ScoreClass::Presentation`
+(`code/score.cpp`) collects the figures, plays the side's score theme and draws the side's blurred art behind the window, then
+`UI_Mission_Score_Dialog` shows it and returns the choice: Continue, Replay Mission or Main Menu. `Do_Win` (`code/scenario.cpp`)
+acts on it. The emblem animation is the side's `CampaignScore.Animation` shape with its dark blue background left out
+(`ScoreStageClass::Keyed_Picture`), and it steps every tenth of a second as in Yuri's Revenge.
+
+Enter continues. Escape does nothing, as on the original screen, so a player who skips the win movie with it still sees the
+score. The classic menu style keeps the drawn screen of the interface style, and the modern style falls back to its
+three panels if the window cannot open.
+
 ## Loading notice
 
 With the modern menus, a long load shows the loading notice: the wait box at the centre of the
@@ -227,7 +265,7 @@ the screen shows changes.
 - Drawn by the document: the frame in the side's colours, the background at the `SidebarOpacity` percent, the strip behind
   the top row of buttons, the radar's frame, the wells of the readouts and of the power bar, the column behind the tabs, the
   slots of the cameo grid, the top row of buttons (place beacon, sell, power down when the rules set `TogglePowerAllowed=yes`,
-  repair, options), the credits and the power readout, the tabs and the shown strip's scroll buttons
+  repair, players in a match, options), the credits and the power readout, the tabs and the shown strip's scroll buttons
   ([The look of the panels](#the-look-of-the-panels)). The buttons, tabs and scroll buttons show the normal, pressed or disabled
   frame of their sheets ([Icon sheets](#icon-sheets)): a mode button whose mode is on shows its pressed frame, and a button
   under the pointer is lighter inside a thin ring, on the normal frame only. The shown tab shows its pressed frame inside a
@@ -457,6 +495,9 @@ square one, centred in the panel; the parts below the radar move up or down with
 | Shortest | 64 | A map wider than 238 to 64 (3.7 to 1) leaves bars above and below the picture. |
 | Tallest | 150 | A tall map gives a box 150 high and as wide as its shape gives. |
 | Narrowest | 64 | A map narrower than 64 to 150 (0.43 to 1) leaves bars at the sides. |
+
+The side's emblem and the shutter that opens over it are drawn for the classic housing (`RADAR.SHP`, or `RADARY.SHP`). The sidebar
+surface clears the box and draws them as large as fits, centred, as it does a transmission. The script `radar-box` checks this.
 
 With no map loaded the box is 238 by 112, as it was before the box followed the map. The limits are values of the `radar`
 element's rules in `code/hudelements.cpp`: the vertical rule's `Min` and `Max` and the horizontal rule's `Min`, in the

@@ -53,7 +53,9 @@ enum UINetSwitch
 	UI_NET_FOG_OF_WAR,
 	UI_NET_BRIDGES,
 	UI_NET_ENGINEER,
-	UI_NET_REDEPLOY
+	UI_NET_REDEPLOY,
+	UI_NET_SUPERWEAPONS,
+	UI_NET_BUILD_OFF_ALLY
 };
 
 
@@ -139,7 +141,7 @@ struct UINetLobbyState
 	/// One line about the match's network options, with the longer text for its hover tip; empty for none.
 	std::string NetworkLine;
 	std::string NetworkTip;
-	/// Says in words why Go! or Accept is off, or what happens next; empty for none.
+	/// Says in words why Start or Accept is off, or what happens next; empty for none.
 	std::string StartNote;
 	/// What the leave button says; empty keeps the stock Cancel.
 	std::string LeaveLabel;
@@ -165,7 +167,7 @@ struct UINetLobbyState
 	int PickedHouse = -1;
 	std::vector<UINetOption> Colors;
 	int Color = 0;
-	/// Whether the lobby lets each player choose a team and a start; the LAN lobby does not.
+	/// Whether the lobby lets each player choose a team and a start; a co-op map settles both itself.
 	bool HasTeams = false;
 	std::vector<UINetOption> Teams;
 	int Team = 0;
@@ -202,6 +204,8 @@ struct UINetLobbyState
 	bool Bridges = true;
 	bool MultiEngineer = false;
 	bool Redeploy = true;
+	bool SuperWeapons = true;
+	bool BuildOffAlly = false;
 
 	int GameSpeed = 0;
 	int AIPlayers = 0;
@@ -237,7 +241,7 @@ struct UINetLobbyState
 
 	bool CanAccept = false;
 	bool CanGo = true;
-	/// Host only. Players are not ready and the start can be forced, so Go! reads Force start and asks first, naming the
+	/// Host only. Players are not ready and the start can be forced, so Start reads Force start and asks first, naming the
 	/// players in NotReady. A start that cannot be forced stays off, with the reason in StartNote. ForceOpen shows the
 	/// question, ForceText is its text; the presenter keeps both true to NotReady (forcestart.h).
 	bool GoForces = false;
@@ -251,7 +255,7 @@ struct UINetLobbyState
 
 	/// CnCNet rooms only. RoomTools shows the room's own controls: the ban, lock and auto-start buttons for the host
 	/// (HostTools), and the ignore button for everyone. Locked and AutoStart are the host's two switches; AutoStartDue
-	/// is set by the service when AutoStart is on and the match can start, and the presenter then acts as Go! does.
+	/// is set by the service when AutoStart is on and the match can start, and the presenter then acts as Start does.
 	bool RoomTools = false;
 	bool HostTools = false;
 	bool Locked = false;
@@ -336,7 +340,17 @@ class UINetLobbyPresenterClass : public UIPresenterClass
 std::unique_ptr<UIViewClass> UI_Net_Browser_View(UINetLobbyPresenterClass & presenter);
 std::unique_ptr<UIViewClass> UI_Net_Setup_View(UINetLobbyPresenterClass & presenter);
 
+// The teams a lobby offers, lettered from A.
+inline constexpr int UI_NET_TEAMS = 4;
+
 // Shared by the LAN and CnCNet lobby services; defined in uinetlobbydlg.cpp.
+// The map's start positions as waypoint numbers, read again only when the file name changes.
+std::vector<int> const & Map_Starts(char const * name);
+// The Team and Start choices for the current map, showing the team (from 0, -1 for none) and the start waypoint (-1 for
+// Random) this player holds.
+void UI_Net_Fill_Teams_Starts(UINetLobbyState & state, int team, int start);
+// Adds a player's team letter and start number to their row.
+void UI_Net_Add_Team_Start(UINetPlayerRow & row, int team, int start);
 bool UI_Net_Apply_Switch(UINetSwitch which, bool on);
 bool UI_Net_Apply_Slider(UINetSlider which, int value);
 void UI_Net_Fill_Options(UINetLobbyState & state, int ai_players_max, int credits_min);
@@ -351,6 +365,11 @@ inline constexpr char UI_NET_LOBBY_KEY[] = "LobbyOption";
 // Shows the declared lobby: its modes with the unplayable ones disabled, the chosen mode, and the options as rows,
 // which read_only locks, as a guest's are. The state shows no declared lobby when the choice names no declared mode.
 void UI_Net_Fill_Lobby(UINetLobbyState & state, LobbyDeclarationsClass const & lobby, LobbyChoiceType const & choice, bool read_only);
+// Greys the countries a co-op or challenge map bars, in a list that holds only countries.
+void UI_Net_Bar_Sides(UINetLobbyState & state, LobbyLayoutType const & layout);
+// Shows what a co-op or challenge map fixes, after the player rows and the options are filled: a locked row for each
+// computer seat, and the AI players and level locked at the map's. `room` names the lobby in an autotest's log.
+void UI_Net_Show_Layout(UINetLobbyState & state, LobbyLayoutType const & layout, char const * room);
 
 UINetLobbyServiceClass & UI_Net_Lobby_Service(void);
 UINetChoice UI_Net_Lobby_Run(void);

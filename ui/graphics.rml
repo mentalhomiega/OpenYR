@@ -22,7 +22,18 @@
 		<div id="list">
 			<template src="setting-rows"/>
 
+			<label class="check setting" id="switch-modern-interface" desc="Draws the map under panels that float over it. Off keeps the classic sidebar."><span class="caption">Modern interface</span><input type="checkbox" id="modern-interface" data-attrif-checked="moderninterface" data-event-click="queue('moderninterface', moderninterface ? 0 : 1)"/></label>
+			<p class="notice" id="restart-notice" data-if="ingame && moderninterface != moderninterfacerunning">The {{moderninterface ? 'modern interface' : 'classic sidebar'}} takes effect when you return to the main menu. GPU drawing works only in the modern interface.</p>
+			<div class="setting" id="rows-row" data-class-disabled="!moderninterface" desc="How many rows of buildings and units the sidebar shows. The preview beside the list shows the layout."><span class="caption">Sidebar rows</span><select id="sidebar-rows" data-value="rowcount" data-attrif-disabled="!moderninterface" data-event-change="queue('sidebarrows', ev.value)">
+				<option data-for="entry : rowcounts" data-attr-value="it_index">{{entry.label}}</option>
+			</select></div>
+			<div class="setting slider-row" id="sidebar-opacity-row" data-class-disabled="!moderninterface || sidebaropacityforced" desc="How solid the build panel's background is. The map shows through the rest, while the cameos, text and radar stay opaque. 100% is fully solid. A mod may fix this value for every player."><span class="caption">Sidebar opacity</span><input type="range" id="sidebar-opacity" min="0" max="100" step="5" data-attr-value="sidebaropacity" data-attrif-disabled="!moderninterface || sidebaropacityforced" data-event-change="queue('sidebaropacity', ev.value)"/><span class="value" id="sidebar-opacity-value">{{sidebaropacity}}%</span></div>
+			<label class="check setting" id="switch-bitmap-font" desc="Draws the interface text with the game's bitmap font, which stays sharp at its own size."><span class="caption">Pixel-perfect UI font</span><input type="checkbox" id="bitmap-font" data-attrif-checked="bitmapfont" data-event-click="queue('bitmapfont', bitmapfont ? 0 : 1)"/></label>
+
 			<p class="section">Picture</p>
+			<div class="setting" id="detail-row" desc="How much detail the game draws. Lower settings run faster on slower machines."><span class="caption">Detail level</span><select id="detail-level" data-value="detaillevel" data-event-change="queue('detail', ev.value)">
+				<option data-for="entry : detaillevels" data-attr-value="it_index">{{entry.label}}</option>
+			</select></div>
 			<div class="setting" id="filter-row" desc="How the game image is scaled to fit the window. Pixel art keeps the edges of pixels sharp."><span class="caption">Scaling filter</span><select id="filter" data-value="filter" data-event-change="queue('filter', ev.value)">
 				<option data-for="entry : filters" data-attr-value="it_index">{{entry.label}}</option>
 			</select></div>
@@ -31,15 +42,6 @@
 				<option data-for="entry : framerates" data-attr-value="it_index">{{entry.label}}</option>
 			</select></div>
 			<label class="check setting" id="switch-stretch" desc="Stretches cutscenes to fill the screen instead of keeping their shape."><span class="caption">Stretch videos</span><input type="checkbox" id="stretch" data-attrif-checked="stretch" data-event-click="queue('stretch', stretch ? 0 : 1)"/></label>
-
-			<p class="section">Interface</p>
-			<label class="check setting" id="switch-modern-interface" desc="Draws the map under panels that float over it. Off keeps the classic sidebar."><span class="caption">Modern interface</span><input type="checkbox" id="modern-interface" data-attrif-checked="moderninterface" data-event-click="queue('moderninterface', moderninterface ? 0 : 1)"/></label>
-			<p class="notice" id="restart-notice" data-if="ingame && moderninterface != moderninterfacerunning">The {{moderninterface ? 'modern interface' : 'classic sidebar'}} takes effect when you return to the main menu. GPU drawing works only in the modern interface.</p>
-			<div class="setting" id="rows-row" data-class-disabled="!moderninterface" desc="How many rows of buildings and units the sidebar shows. The preview beside the list shows the layout."><span class="caption">Sidebar rows</span><select id="sidebar-rows" data-value="rowcount" data-attrif-disabled="!moderninterface" data-event-change="queue('sidebarrows', ev.value)">
-				<option data-for="entry : rowcounts" data-attr-value="it_index">{{entry.label}}</option>
-			</select></div>
-			<div class="setting slider-row" id="sidebar-opacity-row" data-class-disabled="!moderninterface || sidebaropacityforced" desc="How solid the build panel's background is. The map shows through the rest, while the cameos, text and radar stay opaque. 100% is fully solid. A mod may fix this value for every player."><span class="caption">Sidebar opacity</span><input type="range" id="sidebar-opacity" min="0" max="100" step="5" data-attr-value="sidebaropacity" data-attrif-disabled="!moderninterface || sidebaropacityforced" data-event-change="queue('sidebaropacity', ev.value)"/><span class="value" id="sidebar-opacity-value">{{sidebaropacity}}%</span></div>
-			<label class="check setting" id="switch-bitmap-font" desc="Draws the interface text with the game's bitmap font, which stays sharp at its own size."><span class="caption">Pixel-perfect UI font</span><input type="checkbox" id="bitmap-font" data-attrif-checked="bitmapfont" data-event-click="queue('bitmapfont', bitmapfont ? 0 : 1)"/></label>
 
 			<p class="section">HDR</p>
 			<div class="setting" id="hdr-row" data-attr-desc="hdroutputtip"><span class="caption">HDR output</span><select id="hdr" data-value="hdroutput" data-event-change="queue('hdroutput', ev.value)">
@@ -65,7 +67,7 @@
 			<p id="side-title">Description</p>
 			<p id="description">Select a setting for details.</p>
 			<div id="panel-preview" class="setting-preview" data-class-disabled="!moderninterface"><p class="setting-preview-caption">{{preview.caption}}</p><div data-for="shape : preview.shapes" data-attr-class="shape.classes" data-style-left="shape.left" data-style-top="shape.top" data-style-width="shape.width" data-style-height="shape.height"></div></div>
-			<p class="side-note">Brightness, gamma and colour-blind changes show on the whole screen while this page is open. Cancel puts the old values back. HDR paper white and peak apply on OK.</p>
+			<p class="side-note">Brightness, gamma and color-blind changes show on the whole screen while this page is open. Cancel puts the old values back. HDR paper white and peak apply on OK.</p>
 		</div>
 	</div>
 	<div id="footer">

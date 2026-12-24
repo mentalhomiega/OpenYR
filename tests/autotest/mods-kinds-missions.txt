@@ -7,7 +7,7 @@ ui waitfor backdrop
 ui wait 1500
 ui press Single Player
 ui wait 1200
-ui press New Campaign
+ui press Campaign
 ui waitfor missions
 ui wait 1500
 ui shot mods-kinds-missions-open
@@ -19,7 +19,7 @@ ui choose Pack 01: the pack's own mission
 ui wait 800
 ui shot mods-kinds-missions-selected
 ui selected missions
-ui press Play
+ui press Start
 ui wait 4000
 ui problems
 200 quit

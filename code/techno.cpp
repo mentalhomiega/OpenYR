@@ -8104,7 +8104,7 @@ void TechnoClass::Attach_Warhead_Effects_To_Self(WarheadTypeClass const * warhea
 	if (Is_Iron_Curtained() && !warhead->AttachEffect.IsPenetratesIronCurtain) {
 		return;
 	}
-	AttachedEffects.Attach(this, warhead);
+	AttachedEffects.Attach(this, warhead, House);
 }
 
 
@@ -8189,19 +8189,19 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 		return(true);
 	}
 
-	// An AffectsAllies=no warhead does nothing to an object whose owner is an ally of the firer's house, forced or not
+	// An AffectsAllies=no warhead does nothing to an object whose owner the firer's house counts as an ally, forced or not
 	// (TechnoClass::ReceiveDamage, 0x701900). An object of the firer's own house follows AffectsOwner instead, and an
 	// owned animation's damage counts its owner as the firer (Ares).
 	HouseClass const * const attacking_house = source != NULL ? source->House : Blast_Attacking_House();
-	if (warhead != NULL && attacking_house != NULL && WarheadRules::Warhead_Spares_House(House == attacking_house, House->Is_Ally(attacking_house), warhead->IsAffectsOwner, warhead->IsAffectsAllies)) {
+	if (warhead != NULL && attacking_house != NULL && WarheadRules::Warhead_Spares_House(House == attacking_house, attacking_house->Is_Ally(House), warhead->IsAffectsOwner, warhead->IsAffectsAllies)) {
 		damage = 0;
 		return(true);
 	}
 
-	// An AffectsEnemies=no warhead does nothing to an object whose owner is no ally of the firer's house, which an explosion with no firer takes from the house it is credited to (Ares).
+	// An AffectsEnemies=no warhead does nothing to an object whose owner the firer's house does not count as an ally, which an explosion with no firer takes from the house it is credited to (Ares).
 	if (warhead != NULL && !warhead->IsAffectsEnemies) {
 		HouseClass const * const attacker = source != NULL ? source->House : sourcehouse;
-		if (attacker != NULL && !House->Is_Ally(attacker)) {
+		if (attacker != NULL && !attacker->Is_Ally(House)) {
 			damage = 0;
 			return(true);
 		}
@@ -8215,7 +8215,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	// A warhead with a 0% Verses against the object's armor attaches no effect (Ares AttachEffect).
 	if (warhead != NULL && warhead->AttachEffect.Is_Defined() && Strength > 0 && effects_apply
 		&& (!Is_Iron_Curtained() || warhead->AttachEffect.IsPenetratesIronCurtain)) {
-		AttachedEffects.Attach(this, warhead);
+		AttachedEffects.Attach(this, warhead, source == NULL && sourcehouse != NULL ? sourcehouse : attacking_house);
 	}
 
 	// A Flash.Duration warhead makes an object whose armor it affects flash for that many frames (Ares).

@@ -82,11 +82,7 @@ static void Show_House(UINetPlayerRow & row, int country)
 }
 
 
-/// <summary>
-/// Lists the computer players a co-op or challenge map seats after the people, as locked rows: the level, the country
-/// and the color are the map's, and the note says which start each holds.
-/// </summary>
-static void Log_Layout(UINetLobbyState const & state, LobbyLayoutType const & layout)
+static void Log_Layout(UINetLobbyState const & state, LobbyLayoutType const & layout, char const * room)
 {
 	if (!AutoTest_Active()) {
 		return;
@@ -99,25 +95,8 @@ static void Log_Layout(UINetLobbyState const & state, LobbyLayoutType const & la
 	if (text != logged) {
 		logged = text;
 		for (std::string_view line : Split_Views(text, '|')) {
-			DebugString("AUTOTEST lan layout %.*s\n", (int)line.size(), line.data());
+			DebugString("AUTOTEST %s layout %.*s\n", room, (int)line.size(), line.data());
 		}
-	}
-}
-
-
-static void Show_Layout_Computers(UINetLobbyState & state, LobbyLayoutType const & layout)
-{
-	std::size_t seat = 0;
-	for (LobbyEnemyType const & enemy : layout.Computers()) {
-		UINetPlayerRow row;
-		int const level = Opposite_Difficulty(layout.Difficulty >= 0 ? layout.Difficulty : DIFF_NORMAL);
-		row.Name = Computer_Difficulty_Name(level);
-		row.Color = UI_Color_Text(Lobby_Color_Ref(enemy.Color));
-		Show_House(row, enemy.Side);
-		row.Note = std::string("Set by the map, ") + (seat++ < layout.Allies.size() ? "on your team, " : "") + "start " + std::to_string(enemy.Start + 1);
-		row.Kickable = false;
-		row.Computer = true;
-		state.Players.push_back(row);
 	}
 }
 
@@ -138,6 +117,8 @@ bool UI_Net_Apply_Switch(UINetSwitch which, bool on)
 		case UI_NET_BRIDGES: Session.Options.BridgeDestruction = on; break;
 		case UI_NET_ENGINEER: Session.Options.CrapEngineers = on; break;
 		case UI_NET_REDEPLOY: Session.Options.MCVRedeploy = on; break;
+		case UI_NET_SUPERWEAPONS: Session.Options.SWAllowed = on; break;
+		case UI_NET_BUILD_OFF_ALLY: Session.Options.BuildOffAlly = on; break;
 		default: return(false);
 	}
 	return(true);
@@ -225,6 +206,66 @@ int UI_Net_Resolve_Side(UINetLobbyState & state, int row)
 }
 
 
+// The map's start positions as waypoint numbers, read again only when the file name changes.
+std::vector<int> const & Map_Starts(char const * name)
+{
+	static std::string last_name;
+	static std::vector<int> last_starts;
+	if (last_name != name) {
+		last_name = name;
+		last_starts.clear();
+		for (int index = 0; index < Session.Scenarios.Count(); index++) {
+			if (_stricmp(Session.Scenarios[index]->Get_Filename(), name) == 0) {
+				last_starts = RandomMapStartPositions(index);
+				break;
+			}
+		}
+	}
+	return(last_starts);
+}
+
+
+void UI_Net_Fill_Teams_Starts(UINetLobbyState & state, int team, int start)
+{
+	state.HasTeams = true;
+	state.Teams.clear();
+	for (int index = -1; index < UI_NET_TEAMS; index++) {
+		UINetOption option;
+		option.Label = index < 0 ? std::string("None") : std::string(1, static_cast<char>('A' + index));
+		option.Value = index;
+		state.Teams.push_back(option);
+	}
+	state.Team = (team >= 0 && team < UI_NET_TEAMS) ? team + 1 : 0;
+	state.Starts.clear();
+	state.Start = 0;
+	UINetOption random_start;
+	random_start.Label = "Random";
+	random_start.Value = -1;
+	state.Starts.push_back(random_start);
+	for (int waypoint : Map_Starts(Session.ScenarioFileName)) {
+		UINetOption option;
+		option.Label = std::to_string(waypoint + 1);
+		option.Value = waypoint;
+		if (start == waypoint) {
+			state.Start = static_cast<int>(state.Starts.size());
+		}
+		state.Starts.push_back(option);
+	}
+}
+
+
+void UI_Net_Add_Team_Start(UINetPlayerRow & row, int team, int start)
+{
+	if (team >= 0 && team < UI_NET_TEAMS) {
+		row.Detail = std::string(1, static_cast<char>('A' + team));
+	}
+	row.Start = start >= 0 ? start + 1 : 0;
+	if (start >= 0) {
+		row.Detail += (row.Detail.empty() ? "#" : " #") + std::to_string(start + 1);
+	}
+}
+
+
 void UI_Net_Fill_Options(UINetLobbyState & state, int ai_players_max, int credits_min)
 {
 	GameOptionsType const & options = Session.Options;
@@ -237,6 +278,8 @@ void UI_Net_Fill_Options(UINetLobbyState & state, int ai_players_max, int credit
 	state.Bridges = options.BridgeDestruction;
 	state.MultiEngineer = options.CrapEngineers;
 	state.Redeploy = options.MCVRedeploy;
+	state.SuperWeapons = options.SWAllowed;
+	state.BuildOffAlly = options.BuildOffAlly;
 
 	state.GameSpeed = OptionsClass::Slider_From_Speed(options.GameSpeed);
 	state.AIPlayers = options.AIPlayers;
@@ -277,6 +320,43 @@ void UI_Net_Fill_Lobby(UINetLobbyState & state, LobbyDeclarationsClass const & l
 }
 
 
+void UI_Net_Bar_Sides(UINetLobbyState & state, LobbyLayoutType const & layout)
+{
+	for (UINetOption & side : state.Sides) {
+		side.Disabled = layout.Coop && !layout.Side_Allowed(side.Value);
+	}
+}
+
+
+/// <summary>
+/// Lists the computer players a co-op or challenge map seats after the people, as locked rows: the level, the country
+/// and the color are the map's, and the note says which start each holds.
+/// </summary>
+void UI_Net_Show_Layout(UINetLobbyState & state, LobbyLayoutType const & layout, char const * room)
+{
+	if (!layout.Coop) {
+		return;
+	}
+	std::size_t seat = 0;
+	for (LobbyEnemyType const & enemy : layout.Computers()) {
+		UINetPlayerRow row;
+		int const level = Opposite_Difficulty(layout.Difficulty >= 0 ? layout.Difficulty : DIFF_NORMAL);
+		row.Name = Computer_Difficulty_Name(level);
+		row.Color = UI_Color_Text(Lobby_Color_Ref(enemy.Color));
+		Show_House(row, enemy.Side);
+		row.Note = std::string("Set by the map, ") + (seat++ < layout.Allies.size() ? "on your team, " : "") + "start " + std::to_string(enemy.Start + 1);
+		row.Start = enemy.Start + 1;
+		row.Kickable = false;
+		row.Computer = true;
+		state.Players.push_back(row);
+	}
+	state.AILocked = true;
+	state.AIPlayersMax = (int)layout.Computers().size();
+	state.ModeTip += (state.ModeTip.empty() ? "" : " ") + std::string("The people share a team against the computer players the map seats.");
+	Log_Layout(state, layout, room);
+}
+
+
 namespace
 {
 
@@ -289,6 +369,8 @@ class UINetLobbyEngineServiceClass : public UINetLobbyServiceClass
 		virtual void Select_Game(int index) override;
 		virtual void Say(char const * text) override;
 		virtual void Set_Side(int index) override;
+		virtual void Set_Team(int index) override;
+		virtual void Set_Start(int index) override;
 		virtual int Resolve_Side(UINetLobbyState & state, int row) override { return(UI_Net_Resolve_Side(state, row)); }
 		virtual void Set_Color(int index, unsigned int custom) override;
 		virtual void Set_Switch(UINetSwitch which, bool on) override;
@@ -337,7 +419,7 @@ static std::string Host_Start_Problem(std::string const & note, int starts, Seat
 		return(Sides_Problem(people + computers, watching));
 	}
 	if (people < 2 && computers == 0) {
-		return("Go! waits for another player to join, or for AI Players above 0.");
+		return("Start waits for another player to join, or for AI Players above 0.");
 	}
 	std::string const too_few = Lan_Lobby_Layout(true).People_Problem(people);
 	if (!too_few.empty()) {
@@ -445,7 +527,21 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 			PumpGameopts(1, 0);
 		}
 		layout = Lan_Lobby_Layout(state.Host);
-		Show_Layout_Computers(state, layout);
+	}
+
+	// Teams and starts, as an online room has them. A co-op map settles both itself.
+	state.HasTeams = false;
+	if (state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST) {
+		if (state.Host && Net2_Settle_Teams_Starts(!layout.Coop)) {
+			PumpGameopts(1, 0);
+		}
+		if (!layout.Coop && Session.Players.Count() > 0) {
+			NodeNameType const * self = Session.Players[0];
+			UI_Net_Fill_Teams_Starts(state, self->Player.Team, self->Player.SpawnChoice);
+		}
+		for (int index = 0; index < static_cast<int>(state.Players.size()) && index < Session.Players.Count(); index++) {
+			UI_Net_Add_Team_Start(state.Players[index], Session.Players[index]->Player.Team, Session.Players[index]->Player.SpawnChoice);
+		}
 	}
 
 	state.Chat.clear();
@@ -466,9 +562,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	bool const watching = Net2Is_Watching(0);
 	state.Watching = watching;
 	UI_Fill_Multiplay_Sides(state.Sides, watching ? -1 : Session.House, &state.Side);
-	for (UINetOption & side : state.Sides) {
-		side.Disabled = layout.Coop && !layout.Side_Allowed(side.Value);
-	}
+	UI_Net_Bar_Sides(state, layout);
 	if (state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST) {
 		UINetOption watch;
 		watch.Label = Spectator_Word();
@@ -497,7 +591,6 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 
 	state.MapName = Session.Options.ScenarioDescription;
 	UI_Map_Preview_Image(state.Preview);
-	// The LAN lobby has no message to ask for a start, so its pins only show where the starts are.
 	int const scenario = Session.Options.ScenarioIndex;
 	state.PinSpots = Scenario_Start_Spots_Named(scenario >= 0 && scenario < Session.Scenarios.Count() ? Session.Scenarios[scenario]->Get_Filename() : "");
 
@@ -542,12 +635,8 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 		PumpGameopts(1, 0);
 	}
 	UI_Net_Fill_Options(state, computers_max, UI_NET_MIN_MONEY);
-	state.AILocked = layout.Coop;
-	if (layout.Coop) {
-		state.AIPlayersMax = (int)layout.Computers().size();
-		state.ModeTip += (state.ModeTip.empty() ? "" : " ") + std::string("The people share a team against the computer players the map seats.");
-		Log_Layout(state, layout);
-	}
+	state.AILocked = false;
+	UI_Net_Show_Layout(state, layout, "lan");
 
 	state.CanAccept = state.Kind == UI_NET_LOBBY_GUEST && Session.Players.Count() > 0 && Session.Players[0]->Player.Status == 0
 		&& state.StartNote.empty();
@@ -620,6 +709,23 @@ void UINetLobbyEngineServiceClass::Set_Side(int index)
 			Session.Players[0]->Player.IsObserver = false;
 		}
 		Net2Request_House_And_Color(country, Session.ColorIdx, Session.CustomColor);
+	}
+}
+
+
+void UINetLobbyEngineServiceClass::Set_Team(int index)
+{
+	if (index >= 0 && index <= UI_NET_TEAMS && Session.Players.Count() > 0 && !Net2Is_Watching(0)) {
+		Net2Take_Team_Start(index - 1, Session.Players[0]->Player.SpawnChoice);
+	}
+}
+
+
+void UINetLobbyEngineServiceClass::Set_Start(int index)
+{
+	std::vector<int> const & starts = Map_Starts(Session.ScenarioFileName);
+	if (index >= 0 && index <= static_cast<int>(starts.size()) && Session.Players.Count() > 0 && !Net2Is_Watching(0)) {
+		Net2Take_Team_Start(Session.Players[0]->Player.Team, index == 0 ? -1 : starts[index - 1]);
 	}
 }
 

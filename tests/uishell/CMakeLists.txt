@@ -57,6 +57,8 @@ opents_add_test(UIShell
         ui/screens/mods/uimods.cpp
         ui/screens/movies/uimovies.cpp
         ui/screens/reconnect/uireconnect.cpp
+        ui/screens/players/uiplayers.cpp
+        ui/screens/report/uireport.cpp
         ui/screens/restate/uirestate.cpp
         ui/screens/msgbox/uimsgbox.cpp
         ui/screens/netlobby/uinetlobby.cpp
@@ -64,6 +66,7 @@ opents_add_test(UIShell
         spectators.cpp
         ui/screens/savegame/uisavegame.cpp
         ui/screens/scenario/uiscenario.cpp
+        ui/screens/missionscore/uimissionscore.cpp
         ui/screens/score/uiscore.cpp
         ui/screens/skirmish/uiskirmish.cpp
         ui/uimappins.cpp

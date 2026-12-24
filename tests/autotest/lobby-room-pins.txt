@@ -16,7 +16,7 @@ ui press Online lobby
 ui wait 25000
 ui set password test
 ui wait 500
-ui press Host game
+ui press Host Game
 ui wait 15000
 ui count .pin
 ui count .pin.free

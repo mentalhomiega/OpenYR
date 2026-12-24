@@ -216,8 +216,6 @@ body.main #content button:nth-child(6) { top: 423dp; }
 body.main #content button:nth-child(7) { top: 467dp; }
 body.main #content button.leave { top: 537dp; }
 body.singleplayer #content button:nth-child(4), body.netplay #content button:nth-child(4), body.movies #content button:nth-child(4) { top: 563dp; }
-/* Movies & Credits holds a fourth entry, OpenYR Credits, above the button that leaves. */
-body.movies #content button:nth-child(4) { top: 330dp; }
 /* The last button of a menu leaves it, and stands at the foot of the column. */
 body.netplay #content button.leave, body.movies #content button.leave { top: 563dp; }
 
@@ -287,6 +285,38 @@ body.main #content button:active, body.singleplayer #content button:active, body
 #update-error.shown
 {
 	display: block;
+}
+
+/* The release notes link, shown as text rather than as a button. */
+#update #update-notes
+{
+	display: none;
+	position: relative;
+	left: 0;
+	top: 0;
+	width: auto;
+	height: 16dp;
+	margin-top: 6dp;
+	padding: 0;
+	border-width: 0;
+	font-size: 11dp;
+	line-height: 14dp;
+	text-align: left;
+	text-decoration: underline;
+	color: #4eb6dc;
+	background-color: transparent;
+	decorator: none;
+}
+
+#update #update-notes.shown
+{
+	display: block;
+}
+
+#update #update-notes:hover
+{
+	color: #ffffff;
+	decorator: none;
 }
 
 #update-buttons
@@ -531,10 +561,10 @@ select selectarrow, select:disabled selectarrow, select.disabled selectarrow
 {
 	position: absolute;
 	left: 50%;
-	top: 50%;
+	bottom: 50%;
 	width: 316dp;
 	margin-left: -88dp;
-	margin-top: 271dp;
+	margin-bottom: -297dp;
 	text-align: right;
 	font-family: fullfnt;
 	font-size: 11dp;

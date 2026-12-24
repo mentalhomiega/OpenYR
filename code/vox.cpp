@@ -648,6 +648,7 @@ struct EvaLineType {
 	int Priority;
 	VoxControlType Control;
 	float Volume;
+	bool IsObjectiveComplete;
 };
 
 // The announcer's lines in the order the file lists them, which is the number a trigger names.
@@ -1247,6 +1248,15 @@ static int Eva_Priority_Named(std::string const & name)
 }
 
 
+// The lines with which the missions of Yuri's Revenge, Red Alert 2 and Mental Omega report a completed objective.
+static bool Is_Stock_Objective_Line(std::string const & name)
+{
+	static char const * const NAMES[] = {"EVA_ObjectiveComplete", "EVA_PrimaryObjectiveAchieved", "EVA_SecondaryObjectiveAchieved",
+		"EVA_TertiaryObjectiveAchieved", "EVA_QuaternaryObjectiveAchieved"};
+	return(std::any_of(std::begin(NAMES), std::end(NAMES), [&name](char const * stock) {return(_stricmp(name.c_str(), stock) == 0);}));
+}
+
+
 static void Append_Eva_Lines(CCINIClass const & ini, bool only_new)
 {
 	static char const * const LIST = "DialogList";
@@ -1284,6 +1294,7 @@ static void Append_Eva_Lines(CCINIClass const & ini, bool only_new)
 		line.Priority = Eva_Priority_Named(priority);
 
 		line.Volume = (float)ini.Get_Float(section, "Volume", 1.0);
+		line.IsObjectiveComplete = ini.Get_Bool(section, "ObjectiveComplete", Is_Stock_Objective_Line(line.Name));
 		EvaLines.push_back(line);
 	}
 }
@@ -1390,6 +1401,12 @@ std::string Eva_Sample_File(char const * name)
 int Eva_Line_Count(void)
 {
 	return((int)EvaLines.size());
+}
+
+
+bool Is_Objective_Eva_Line(int line)
+{
+	return(line >= 0 && line < (int)EvaLines.size() && EvaLines[line].IsObjectiveComplete);
 }
 
 

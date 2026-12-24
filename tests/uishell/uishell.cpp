@@ -26,6 +26,7 @@
 #include "ui/screens/display/uidisplay.h"
 #include "ui/screens/gamectrl/uigamectrl.h"
 #include "ui/screens/gameopt/uigameopt.h"
+#include "ui/screens/players/uiplayers.h"
 #include "ui/screens/keyboard/uikeyboard.h"
 #include "keybindings.h"
 #include "ui/uisettingshost.h"
@@ -36,11 +37,13 @@
 #include "ui/screens/mods/uimods.h"
 #include "ui/screens/movies/uimovies.h"
 #include "ui/screens/msgbox/uimsgbox.h"
+#include "ui/screens/report/uireport.h"
 #include "ui/screens/netlobby/uinetlobby.h"
 #include "ui/screens/reconnect/uireconnect.h"
 #include "ui/screens/restate/uirestate.h"
 #include "ui/screens/savegame/uisavegame.h"
 #include "ui/screens/scenario/uiscenario.h"
+#include "ui/screens/missionscore/uimissionscore.h"
 #include "ui/screens/score/uiscore.h"
 #include "ui/screens/skirmish/uiskirmish.h"
 #include "ui/screens/hudsettings/uihudsettings.h"
@@ -868,6 +871,8 @@ class RecordingSoundServiceClass : public UISoundServiceClass
 		virtual void Set_Voice_Volume(float volume, bool feedback) override { Record("voice", volume, feedback); }
 		virtual void Set_Unit_Voice_Volume(float volume, bool feedback) override { Record("unit", volume, feedback); }
 		virtual void Set_Movie_Volume(float volume, bool feedback) override { Record("movie", volume, feedback); }
+		virtual void Set_Master_Volume(float volume, bool feedback) override { Record("master", volume, feedback); }
+		virtual void Set_Mute(bool on) override { Calls.push_back(on ? "mute on" : "mute off"); }
 		virtual void Set_Shuffle(bool on) override { Calls.push_back(on ? "shuffle on" : "shuffle off"); }
 		virtual void Set_Repeat(bool on) override { Calls.push_back(on ? "repeat on" : "repeat off"); }
 		virtual void Set_Custom_Music(int mode) override { Calls.push_back("custom music " + std::to_string(mode)); }
@@ -1830,7 +1835,7 @@ void Test_Mods_Install(void)
 	result.Result = ModInstallResultType::CANCELLED;
 	service.End_Install(result);
 	presenter.Refresh();
-	Check(!state.Installing && state.Selected == missing && state.Status.find("cancelled") != std::string::npos && !state.Problem, "a cancelled install leaves the list as it was");
+	Check(!state.Installing && state.Selected == missing && state.Status.find("canceled") != std::string::npos && !state.Problem, "a cancelled install leaves the list as it was");
 
 	Drive(presenter, "toggle", state.Rows[4].Id);
 	std::string const list = presenter.Choice.List();
@@ -2093,8 +2098,33 @@ void Test_Sound_Presenter(void)
 	Drive(presenter, "duckeffects", 1);
 	service.Calls.clear();
 
+	Drive(presenter, "master", 6);
+	Check(presenter.State.Master == 6 && service.Joined() == "master 0.6 feedback", "the master slider previews the new volume at once");
+	service.Calls.clear();
+
+	Drive(presenter, "mute", 1);
+	Check(presenter.State.Muted && presenter.State.Master == 6 && service.Joined() == "mute on", "mute keeps the master level");
+	service.Calls.clear();
+
+	{
+		UISoundPresenterClass other(service, state);
+		Drive(other, "master", 3);
+		Drive(other, "mute", 1);
+		service.Calls.clear();
+		Drive(other, "cancel");
+		Check(service.Joined().starts_with("master 1.0;") && service.Joined().ends_with("mute off"), "Cancel puts the master volume and the mute switch back");
+		service.Calls.clear();
+
+		UISoundPresenterClass reset(service, state);
+		Drive(reset, "master", 3);
+		Drive(reset, "mute", 1);
+		Drive(reset, "reset");
+		Check(reset.State.Master == 10 && !reset.State.Muted, "Reset to defaults gives the full master volume and no mute");
+		service.Calls.clear();
+	}
+
 	Drive(presenter, "ok");
-	Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && service.Joined() == "score 0.4; sound 0.5; voice 1.0; unit 0.3; movie 0.0", "OK re-applies the levels without feedback and closes");
+	Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && service.Joined() == "master 0.6; score 0.4; sound 0.5; voice 1.0; unit 0.3; movie 0.0", "OK re-applies the levels without feedback and closes");
 }
 
 
@@ -2118,6 +2148,7 @@ class RecordingGameControlsServiceClass : public UIGameControlsServiceClass
 		virtual void Set_Classic_Game_Speeds(bool on) override { Calls.push_back(on ? "classic speeds on" : "classic speeds off"); }
 		virtual void Set_Aircraft_Body_Pick(bool on) override { Calls.push_back(on ? "airpick on" : "airpick off"); }
 		virtual void Set_Show_Sidebar_Counters(bool on) override { Calls.push_back(on ? "sidebar counters on" : "sidebar counters off"); }
+		virtual void Set_Objective_Saves(bool on) override { Calls.push_back(on ? "objective saves on" : "objective saves off"); }
 		virtual void Set_Autosave_Interval(int minutes) override { Calls.push_back("autosave " + std::to_string(minutes)); }
 		virtual void Set_Debug_Mode(bool on) override { Calls.push_back(on ? "debug mode on" : "debug mode off"); }
 		virtual void Save(void) override { Calls.push_back("save"); }
@@ -2245,6 +2276,26 @@ void Test_Game_Controls_Presenter(void)
 		Check(presenter.State.ShowSidebarCounters && service.Calls.empty(), "the sidebar counters switch is held until the player accepts");
 		Drive(presenter, "ok");
 		Check(service.Joined().find("sidebar counters on; save") != std::string::npos, "accepting applies the sidebar counters switch");
+	}
+
+	{
+		RecordingGameControlsServiceClass service;
+		UIGameControlsState state;
+		UIGameControlsPresenterClass presenter(service, state);
+		Check(presenter.State.ObjectiveSaves, "the objective saves start on");
+		Drive(presenter, "objectivesaves", 0);
+		Check(!presenter.State.ObjectiveSaves && service.Calls.empty(), "the objective saves switch is held until the player accepts");
+		Drive(presenter, "ok");
+		Check(service.Joined().find("objective saves off; save") != std::string::npos, "accepting applies the objective saves switch");
+	}
+
+	{
+		RecordingGameControlsServiceClass service;
+		UIGameControlsState state;
+		state.ObjectiveSaves = false;
+		UIGameControlsPresenterClass presenter(service, state);
+		Drive(presenter, "reset");
+		Check(presenter.State.ObjectiveSaves, "reset to defaults turns the objective saves on");
 	}
 
 	{
@@ -2693,6 +2744,19 @@ void Test_Credits_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 		"credits sections follow Sections=, an empty value is a gap and an unlisted section is left out");
 
 	int problems = system.Problems;
+	{
+		UICreditsPresenterClass offered(ordered);
+		offered.Original = true;
+		offered.OriginalEnabled = false;
+		offered.Queue(UIIntent{ "original", 0, "" });
+		offered.Drain();
+		Check(!offered.PlayOriginal && !offered.Result.has_value(), "a disabled Original Credits button plays nothing");
+		offered.OriginalEnabled = true;
+		offered.Queue(UIIntent{ "original", 0, "" });
+		offered.Drain();
+		Check(offered.PlayOriginal && offered.Result.has_value(), "Original Credits leaves the screen for the game's own roll");
+	}
+
 	UICreditsPresenterClass presenter(ordered);
 	std::unique_ptr<UIViewClass> view = UI_Credits_View(presenter);
 	Check(Rml(*view).Prepare(context), "the credits view prepares against the test context");
@@ -2972,6 +3036,130 @@ void Test_Message_Box_Screen(Rml::Context & context, CountingSystemInterfaceClas
 }
 
 
+// A report window's service that notes what the buttons asked for and answers as told.
+class TestReportServiceClass : public UIReportServiceClass
+{
+	public:
+		virtual bool Send(std::string const & words) override { Asked.push_back("send " + words); return(Works); }
+		virtual bool Copy(std::string const & words) override { Asked.push_back("copy " + words); return(Works); }
+		virtual bool Open_Folder(std::string const & words) override { Asked.push_back("folder " + words); return(Works); }
+		virtual std::optional<UIReportStage> Outcome(void) override { return(Result); }
+
+		bool Works = true;
+		std::optional<UIReportStage> Result;
+		std::vector<std::string> Asked;
+};
+
+
+std::string Button_Labels(Rml::ElementDocument * document)
+{
+	std::string labels;
+	for (Rml::Element * button : Visible_Buttons(document)) {
+		labels += (labels.empty() ? "" : "|") + std::string(button->GetInnerRML());
+	}
+	return(labels);
+}
+
+
+void Test_Report_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
+{
+	int const problems = system.Problems;
+	UIReportState state;
+	state.Title = "Report Problem";
+	state.Files = { "DEBUG_1.LOG  12 KB", "Total: 12 KB, 3 KB zipped" };
+
+	{
+		TestReportServiceClass service;
+		UIReportPresenterClass presenter(state, service);
+		std::unique_ptr<UIViewClass> view = UI_Report_View(presenter);
+		Check(Rml(*view).Prepare(context), "the report window prepares");
+		view->Show(true);
+		view->Placed();
+		auto const step = [&]() {
+			presenter.Drain();
+			presenter.Refresh();
+			view->Sync();
+			context.Update();
+		};
+		step();
+		context.Render();
+		Rml::ElementDocument * const document = Rml(*view).Document();
+		Check(system.Problems == problems, "the report window raises no RmlUi warning or error");
+		Check(Button_Labels(document) == "Close|Open Folder|Copy|Send", "the report window offers all four, Send at the right");
+
+		context.ProcessTextInput("Stuck");
+		step();
+		Check(presenter.State.Words == "Stuck", "the player can type what went wrong at once");
+		context.ProcessKeyDown(Rml::Input::KI_RETURN, 0);
+		context.ProcessKeyUp(Rml::Input::KI_RETURN, 0);
+		step();
+		Check(service.Asked.empty() && !presenter.Result, "Enter in the text field neither sends nor closes");
+
+		Click(context, document->GetElementById("copy"));
+		step();
+		Check(service.Asked == std::vector<std::string>{ "copy Stuck" } && presenter.Status() == "Copied", "Copy hands over the zip and says so");
+
+		Click(context, document->GetElementById("send"));
+		step();
+		Check(service.Asked.back() == "send Stuck" && presenter.Status() == "Sending", "Send hands the text to the sender");
+		Check(Button_Labels(document) == "Close", "while it sends the window can only be closed");
+		Check(document->GetElementById("words")->HasAttribute("disabled"), "and the text is locked");
+
+		service.Result = UIReportStage::Waiting;
+		step();
+		Check(presenter.Status() == "Could not be sent" && Button_Labels(document) == "Close|Open Folder|Copy", "a report that did not go offers Copy and Open Folder");
+		Click(context, document->GetElementById("folder"));
+		step();
+		Check(service.Asked.back() == "folder Stuck", "Open Folder asks for the folder");
+		context.ProcessKeyDown(Rml::Input::KI_ESCAPE, 0);
+		context.ProcessKeyUp(Rml::Input::KI_ESCAPE, 0);
+		context.Update();
+		presenter.Drain();
+		Check(presenter.Result.has_value(), "Escape closes the window");
+		view->Release();
+		context.Update();
+	}
+
+	{
+		TestReportServiceClass service;
+		UIReportPresenterClass presenter(state, service);
+		service.Works = false;
+		presenter.Execute(UIIntent{ "send" });
+		Check(presenter.State.Stage == UIReportStage::Ready && presenter.Status() == "Not saved", "a report that cannot be saved can be sent again");
+		service.Works = true;
+		service.Result = UIReportStage::Sent;
+		presenter.Execute(UIIntent{ "send" });
+		presenter.Refresh();
+		Check(presenter.Status() == "Sent" && !presenter.Can_Hand_Over(), "a sent report leaves only Close");
+	}
+
+	{
+		TestReportServiceClass service;
+		state.CanSend = false;
+		UIReportPresenterClass presenter(state, service);
+		presenter.Execute(UIIntent{ "send" });
+		Check(service.Asked.empty() && presenter.Can_Hand_Over() && presenter.Status() == "Sending is off", "with sending off the zip can still be handed over");
+	}
+
+	{
+		TestReportServiceClass service;
+		state.Late = true;
+		state.Stage = UIReportStage::Refused;
+		UIReportPresenterClass presenter(state, service);
+		std::unique_ptr<UIViewClass> view = UI_Report_View(presenter);
+		Check(Rml(*view).Prepare(context), "the window for a late result prepares");
+		view->Show(true);
+		view->Placed();
+		context.Update();
+		Check(Button_Labels(Rml(*view).Document()) == "Close|Open Folder|Copy" && !Rml(*view).Document()->GetElementById("words")->IsVisible(),
+			"a late result offers Copy and Open Folder and no text field");
+		view->Release();
+		context.Update();
+	}
+	Check(system.Problems == problems, "no state of the report window raises an RmlUi warning or error");
+}
+
+
 std::vector<Rml::Element *> Visible_Of_Class(Rml::ElementDocument * document, char const * name)
 {
 	std::vector<Rml::Element *> found;
@@ -3080,7 +3268,7 @@ void Test_Sound_Screen(Rml::Context & context, CountingSystemInterfaceClass & sy
 				sliders++;
 			}
 		}
-		Check(sliders == 5, "the sound screen has five sliders");
+		Check(sliders == 6, "the sound screen has six sliders");
 
 		Rml::ElementList selects;
 		document->GetElementsByTagName(selects, "select");
@@ -4299,7 +4487,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 	}
 
 	{
-		// The Graphics page: picture, interface, GPU drawing, HDR, picture level and renderer, then the footer.
+		// The Graphics page: GPU drawing, interface, picture, HDR, picture level and renderer, then the footer.
 		RecordingDisplayServiceClass service;
 		UIDisplayState state = Graphics_Fixture();
 		Fixture_Row(state, "GpuRender")->Value = 1;
@@ -4320,8 +4508,8 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 
 		// The Advanced rows are skipped while the fold is closed.
 		char const * const order[] = {
-			"graphics-quality", "advanced", "perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "live-menu-background", "original-game-font", "glyph-fallback", "filter", "integer-scaling", "framerate", "stretch", "modern-interface", "sidebar-rows", "sidebar-opacity",
-			"bitmap-font", "hdr", "highlights", "paper-white", "peak-brightness", "brightness", "gamma", "renderer",
+			"graphics-quality", "advanced", "perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "live-menu-background", "original-game-font", "glyph-fallback", "modern-interface", "sidebar-rows", "sidebar-opacity",
+			"bitmap-font", "detail-level", "filter", "integer-scaling", "framerate", "stretch", "hdr", "highlights", "paper-white", "peak-brightness", "brightness", "gamma", "renderer",
 			"footer-reset", "footer-cancel", "footer-ok"
 		};
 		bool in_order = true;
@@ -4343,7 +4531,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 		Check(Fixture_Row(presenter.State, "Advanced")->Value == 1, "Enter on the Advanced button opens it");
 		char const * const open_order[] = {
 			"gpu-render", "gpu-voxels", "gpu-voxel-smooth", "gpu-voxel-subpixel", "gpu-voxel-scale", "steady-voxel-placement", "shadow-stacking",
-			"perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "live-menu-background", "original-game-font", "glyph-fallback", "filter"
+			"perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "live-menu-background", "original-game-font", "glyph-fallback", "modern-interface", "sidebar-rows", "sidebar-opacity", "bitmap-font", "detail-level", "filter"
 		};
 		in_order = true;
 		for (char const * id : open_order) {
@@ -5495,7 +5683,7 @@ void Test_Settings_Tab_Buttons(void)
 			debug_labels.push_back(row.Label);
 		}
 	}
-	for (char const * label : { "Defence range", "Combat units first", "Flat placement grid", "Support powers tab",
+	for (char const * label : { "Defense range", "Combat units first", "Flat placement grid", "Support powers tab",
 			"Cameo label plates", "Sort Sidebar", "Original game speeds", "Battle background", "Modern sound mix", "Background playback" }) {
 		Check(std::find(debug_labels.begin(), debug_labels.end(), label) != debug_labels.end(), (std::string("the Debug page holds ") + label).c_str());
 	}
@@ -5651,7 +5839,7 @@ void Test_Classic_Options_Presenter(void)
 		Drive(presenter, "ok");
 		Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && presenter.Next == UIClassicOptionsPresenterClass::NEXT_NONE, "OK accepts and goes nowhere else");
 		Check(parts.Game.Joined().find("detail 0") != std::string::npos && parts.Game.Joined().find("tooltips off") != std::string::npos && parts.Game.Joined().find("scroll 3") != std::string::npos && parts.Game.Calls.back() == "save", "OK applies and saves the game settings");
-		Check(parts.Sound.Joined() == "score 0.7; sound 0.5; voice 0.6; unit 0.5; movie 0.9", "OK sets the volumes without feedback");
+		Check(parts.Sound.Joined() == "master 1.0; score 0.7; sound 0.5; voice 0.6; unit 0.5; movie 0.9", "OK sets the volumes without feedback");
 		Check(parts.Display.Calls.back() == "scale 20" && presenter.Display.Picked.has_value() && presenter.Display.Picked->Width == 1920, "OK applies the scale and picks the mode");
 	}
 
@@ -6043,6 +6231,12 @@ class RecordingScenarioServiceClass : public UIScenarioServiceClass
 		{
 			Starred = file + (starred ? " on" : " off");
 		}
+
+		int Opened = 0;
+		virtual void Open_Folder(void) override
+		{
+			Opened++;
+		}
 };
 
 
@@ -6088,6 +6282,9 @@ void Test_Scenario_Screen(Rml::Context & context, CountingSystemInterfaceClass &
 	Drive(presenter, "random");
 	Check(!presenter.Result.has_value() && service.Generated == 1, "the generator button runs the generator over the dialog, which stays open");
 	Check(presenter.State.Selected == 3 && service.Row == 3, "and the dialog takes the map it made, with its picture");
+
+	Drive(presenter, "folder");
+	Check(!presenter.Result.has_value() && service.Opened == 1, "Open Maps Folder asks for the folder and the dialog stays open");
 
 	view->Release();
 	context.Update();
@@ -6344,6 +6541,9 @@ void Test_Game_Options_Screen(Rml::Context & context, CountingSystemInterfaceCla
 			virtual void Save(void) override {}
 			virtual void Delete(void) override { Files = false; }
 			virtual bool Load(void) override { return(false); }
+			virtual void Show_Players(void) override { Shown++; }
+
+			int Shown = 0;
 	};
 	RecordingGameOptionsServiceClass service;
 
@@ -6402,10 +6602,10 @@ void Test_Game_Options_Screen(Rml::Context & context, CountingSystemInterfaceCla
 	Rml::ElementDocument * match_document = Rml(*match_view).Document();
 	float bottom = 0.0f;
 	bool apart = match_document != nullptr;
-	for (char const * id : {"controls", "load", "save", "report", "abort", "resume"}) {
+	for (char const * id : {"controls", "roster", "load", "save", "report", "abort", "resume"}) {
 		Rml::Element * button = match_document != nullptr ? match_document->GetElementById(id) : nullptr;
 		if (button != nullptr && !button->IsVisible()) {
-			continue;		// The classic style has no report button.
+			continue;		// The classic style has no report and no Players button.
 		}
 		apart = apart && button != nullptr && button->GetAbsoluteOffset(Rml::BoxArea::Border).y >= bottom;
 		if (button != nullptr) {
@@ -6414,7 +6614,153 @@ void Test_Game_Options_Screen(Rml::Context & context, CountingSystemInterfaceCla
 	}
 	Check(apart, "the match menu's buttons do not overlap");
 
+	Drive(match_presenter, "roster");
+	Check(match_service.Shown == 1 && !match_presenter.Result, "Players opens its window over the menu, which stays open");
+
 	match_view->Release();
+	context.Update();
+
+	// A skirmish has no briefing, so Players takes its place and the menu keeps its height.
+	UIGameOptionsState skirmish;
+	skirmish.BriefingEnabled = false;
+	UIGameOptionsPresenterClass skirmish_presenter(match_service, skirmish);
+	std::unique_ptr<UIViewClass> skirmish_view = UI_Game_Options_View(skirmish_presenter);
+	Check(Rml(*skirmish_view).Prepare(context), "the skirmish menu prepares against the test context");
+	skirmish_view->Show(true);
+	skirmish_view->Sync();
+	context.Update();
+	Rml::ElementDocument * skirmish_document = Rml(*skirmish_view).Document();
+	Check(skirmish_document->GetElementById("roster")->IsVisible() && !skirmish_document->GetElementById("briefing")->IsVisible(), "a skirmish offers Players in place of the briefing");
+	skirmish_view->Release();
+	context.Update();
+}
+
+
+// Seats as the engine would read them, and the alliance presses it was asked for.
+class TestPlayersServiceClass : public UIPlayersServiceClass
+{
+	public:
+		virtual void Read(UIPlayersState & state) override { state = Match; }
+		virtual void Toggle_Alliance(int house) override
+		{
+			Asked.push_back(house);
+			for (UIPlayerSeat & seat : Match.Seats) {
+				seat.Pending = seat.Pending || seat.House == house;
+			}
+		}
+
+		UIPlayersState Match;
+		std::vector<int> Asked;
+};
+
+
+UIPlayerSeat Test_Seat(int house, char const * name, UIPlayerRelation relation, UIPlayerState state = UIPlayerState::Playing)
+{
+	UIPlayerSeat seat;
+	seat.House = house;
+	seat.Name = name;
+	seat.Color = "Sky Blue";
+	seat.ChipStyle = "background-color: #14b1ff";
+	seat.Country = "Great Britain";
+	seat.Relation = relation;
+	seat.State = state;
+	return(seat);
+}
+
+
+void Test_Players_Rows(void)
+{
+	auto const row_of = [](UIPlayerRelation relation, bool can_change) {
+		UIPlayerSeat seat = Test_Seat(1, "Guest", relation);
+		seat.CanChange = can_change;
+		return(UI_Players_Row(seat, false));
+	};
+	Check(row_of(UIPlayerRelation::Enemy, true).Action == "Offer" && row_of(UIPlayerRelation::Offered, true).Action == "Withdraw"
+		&& row_of(UIPlayerRelation::Asking, true).Action == "Accept" && row_of(UIPlayerRelation::Ally, true).Action == "Break", "the alliance button says what a press does");
+	Check(row_of(UIPlayerRelation::Enemy, false).Action.empty() && row_of(UIPlayerRelation::Ally, false).Action.empty(), "an alliance that is not ours to change has no button");
+	Check(row_of(UIPlayerRelation::Offered, true).Relation == "Ally offered" && row_of(UIPlayerRelation::Asking, true).Relation == "Offers alliance", "a one-sided offer reads apart for each side");
+
+	UIPlayerSeat last = Test_Seat(1, "Guest", UIPlayerRelation::Enemy);
+	last.CanChange = true;
+	last.LastEnemy = true;
+	Check(UI_Players_Row(last, false).Disabled, "the last enemy cannot be offered an alliance");
+
+	UIPlayerSeat random = Test_Seat(2, "Hard AI", UIPlayerRelation::Enemy);
+	random.Country.clear();
+	Check(UI_Players_Row(random, false).Country == "Unknown", "a country nobody told us reads Unknown");
+
+	UIPlayerSeat left = Test_Seat(1, "Guest", UIPlayerRelation::Enemy, UIPlayerState::Left);
+	Check(UI_Players_Row(left, false).StateTip.empty() && UI_Players_Row(left, false).Out, "a player who left is out of the match");
+	left.Computer = true;
+	Check(UI_Players_Row(left, false).State == "Left" && !UI_Players_Row(left, false).StateTip.empty(), "a computer that took over is told in the tip");
+
+	UIPlayerSeat teamed = Test_Seat(1, "Guest", UIPlayerRelation::Enemy);
+	teamed.Team = 2;
+	Check(UI_Players_Row(teamed, true).Relation == "Team 2" && UI_Players_Row(Test_Seat(3, "Alone", UIPlayerRelation::Enemy), true).Relation == "-", "a watcher reads teams in place of relations");
+}
+
+
+void Test_Players_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
+{
+	Test_Players_Rows();
+
+	int const problems = system.Problems;
+	TestPlayersServiceClass service;
+	service.Match.Seats = { Test_Seat(0, "Host", UIPlayerRelation::Self), Test_Seat(1, "Guest", UIPlayerRelation::Enemy), Test_Seat(2, "Hard AI", UIPlayerRelation::Enemy) };
+	service.Match.Seats[1].CanChange = true;
+	service.Match.Alliances = true;
+
+	UIPlayersPresenterClass presenter(service);
+	std::unique_ptr<UIViewClass> view = UI_Players_View(presenter);
+	Check(Rml(*view).Prepare(context), "the Players window prepares");
+	view->Show(true);
+	view->Placed();
+	auto const step = [&]() {
+		presenter.Drain();
+		presenter.Refresh();
+		view->Sync();
+		context.Update();
+	};
+	step();
+	context.Render();
+	Rml::ElementDocument * const document = Rml(*view).Document();
+	Check(system.Problems == problems, "the Players window raises no RmlUi warning or error");
+	Check(Visible_Of_Class(document, "row").size() == 3 && Button_Labels(document) == "Close|Offer", "only a person has an alliance button");
+
+	Rml::Element * const offer = document->GetElementById("alliance-1");
+	Click(context, offer);
+	step();
+	Check(service.Asked == std::vector<int>{ 1 } && offer->IsClassSet("disabled"), "a press asks for the alliance once and locks the button");
+	Click(context, offer);
+	step();
+	Check(service.Asked.size() == 1, "a press while the change is on its way asks for nothing more");
+
+	service.Match.Seats[1].Relation = UIPlayerRelation::Ally;
+	service.Match.Seats[1].Pending = false;
+	step();
+	Check(document->GetElementById("alliance-1")->GetInnerRML() == "Break", "the open window follows the match");
+
+	Drive(presenter, "alliance", 2);
+	Check(service.Asked.size() == 1, "an intent for a computer asks for nothing");
+
+	context.ProcessKeyDown(Rml::Input::KI_ESCAPE, 0);
+	context.ProcessKeyUp(Rml::Input::KI_ESCAPE, 0);
+	context.Update();
+	presenter.Drain();
+	Check(presenter.Result.has_value(), "Escape closes the Players window");
+	view->Release();
+	context.Update();
+
+	// Sixteen players stand inside the window without a scroll bar.
+	service.Match.Seats.assign(16, Test_Seat(3, "Hard AI", UIPlayerRelation::Enemy));
+	UIPlayersPresenterClass full(service);
+	std::unique_ptr<UIViewClass> full_view = UI_Players_View(full);
+	Check(Rml(*full_view).Prepare(context), "a match of sixteen prepares");
+	full_view->Show(true);
+	context.Update();
+	Rml::Element * const table = Rml(*full_view).Document()->GetElementById("table");
+	Check(table->GetScrollHeight() <= table->GetClientHeight() + 1.0f, "sixteen rows fit");
+	full_view->Release();
 	context.Update();
 }
 
@@ -7525,6 +7871,99 @@ static void Check_Skirmish_Layout(Rml::Context & context, CountingSystemInterfac
 }
 
 
+void Test_Mission_Score_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
+{
+	std::filesystem::path const before = Enter_Style_Folder("missionscore-modern", "modern");
+	Rml::Vector2i const size = context.GetDimensions();
+
+	UIMissionScoreState state;
+	state.Title = "Mission Score";
+	state.Mission = "Time Lapse";
+	state.Rank = "Your rank is: 1st Lieutenant";
+	state.Message = "Your quick thinking caught both the Soviets and Yuri off guard. The Soviet invasion of San Francisco has been thwarted, and Yuri's plans have been thrown into disarray. Well done, Commander.";
+	state.EnemiesLabel = "Enemies Destroyed";
+	state.EnemiesValue = "1234";
+	state.ParLabel = "Par Time";
+	state.ParValue = "00:20:00";
+	state.YourLabel = "Your Time";
+	state.YourValue = "12:34:56";
+	state.Difficulty = "Hard";
+	state.Medal = 4;
+	state.ContinueCaption = "Continue";
+	state.ContinueTip = "Continue to the next scenario.";
+
+	FakeClockClass clock;
+	int pictures = 0;
+	auto const picture = [&pictures](UIMapPreviewImage & image) {
+		pictures++;
+		image.Width = 424;
+		image.Height = 220;
+		image.Pixels.assign(424 * 220 * 4, 128);
+		return(true);
+	};
+
+	auto const choice_of = [&](char const * intent) {
+		UIMissionScorePresenterClass presenter(state, clock, picture);
+		Drive(presenter, intent);
+		return(presenter.Result.has_value() ? (int)presenter.Choice : -1);
+	};
+	Check(choice_of("continue") == (int)UIMissionScoreChoice::Continue && choice_of("ok") == (int)UIMissionScoreChoice::Continue, "the mission score goes on with its button and with Enter");
+	Check(choice_of("replay") == (int)UIMissionScoreChoice::Replay && choice_of("mainmenu") == (int)UIMissionScoreChoice::MainMenu, "the mission score offers the mission again and the main menu");
+	Check(choice_of("cancel") == -1, "Escape does not leave the mission score");
+
+	pictures = 0;
+	clock.Now = 0;
+	UIMissionScorePresenterClass animated(state, clock, picture);
+	Check(pictures == 1, "the emblem shows its first frame at once");
+	clock.Now = 99;
+	animated.Refresh();
+	Check(pictures == 1, "the emblem holds a frame for a tenth of a second");
+	clock.Now = 100;
+	animated.Refresh();
+	animated.Refresh();
+	Check(pictures == 2, "the emblem then steps by one frame");
+
+	UIMissionScorePresenterClass still(state, clock, [](UIMapPreviewImage &) { return(false); });
+	Check(still.Emblem.Generation == 0, "a side with no emblem shows none");
+
+	int const problems = system.Problems;
+	UIMissionScorePresenterClass presenter(state, clock, picture);
+	std::unique_ptr<UIViewClass> view = UI_Mission_Score_View(presenter);
+	Check(Rml(*view).Prepare(context), "the mission score prepares against the test context");
+	view->Show(true);
+	view->Sync();
+	context.Update();
+	context.Render();
+	Check(system.Problems == problems, "the mission score raises no RmlUi warning or error");
+
+	Rml::ElementDocument * document = Rml(*view).Document();
+	Check(document->QuerySelector("#star.gold") != nullptr, "the mission score shows the star of the difficulty");
+	auto const edge = [document](char const * id) {
+		Rml::Element * const element = document->GetElementById(id);
+		return(element == nullptr ? Rml::Vector2f(100000.0f, 100000.0f) : element->GetAbsoluteOffset(Rml::BoxArea::Border) + element->GetBox().GetSize(Rml::BoxArea::Border));
+	};
+	Rml::Vector2f const window = edge("reveal");
+	bool inside = true;
+	for (char const * const id : {"side-emblem", "words", "your", "replay", "continue"}) {
+		inside = inside && edge(id).x < window.x - 8.0f && edge(id).y < window.y - 8.0f;
+	}
+	Check(inside && window.y - edge("continue").y < 40.0f, "the mission score fits its window, with the buttons at its foot");
+	Rml::Element * const emblem = document->GetElementById("side-emblem");
+	Check(emblem != nullptr && emblem->GetClientWidth() == 424.0f && emblem->GetClientHeight() == 220.0f, "the emblem keeps the shape of its frames");
+	Rml::Element * const words = document->GetElementById("words");
+	Check(words != nullptr && words->GetScrollHeight() <= words->GetClientHeight() + 1.0f, "a long commendation fits beside the emblem");
+	view->Release();
+	context.Update();
+
+	context.SetDimensions(size);
+	std::filesystem::path const folder = std::filesystem::current_path();
+	std::filesystem::current_path(before);
+	std::filesystem::remove_all(folder);
+	Rml::Factory::ClearStyleSheetCache();
+	Rml::Factory::ClearTemplateCache();
+}
+
+
 void Test_Score_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
 {
 	std::filesystem::path const before = Enter_Style_Folder("score-modern", "modern");
@@ -8478,8 +8917,11 @@ void Test_Documents(void)
 		Test_Credits_Screen(*context, system);
 		Test_Save_Game_Screen(*context, system);
 		Test_Score_Screen(*context, system);
+		Test_Mission_Score_Screen(*context, system);
 		Test_Game_Options_Screen(*context, system);
 		Test_Message_Box_Screen(*context, system);
+		Test_Report_Screen(*context, system);
+		Test_Players_Screen(*context, system);
 		Test_Sound_Screen(*context, system);
 		Test_Game_Controls_Screen(*context, system);
 		Test_Settings_Tab_Buttons();

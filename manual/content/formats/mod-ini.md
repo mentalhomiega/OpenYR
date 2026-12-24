@@ -44,6 +44,7 @@ AI=ai.ini
 | --- | --- |
 | `Name` | The name the debug log and the [Mods screen](/using/mods/#the-mods-screen) give the mod. Without it, the name of the mod's folder. |
 | `Description` | A description of the mod, which the Mods screen shows for the selected mod. |
+| `Version` | The mod's version, which the title screen shows after its name. Without it, the title screen shows the name alone. |
 | `Rules` | The rules overlay |
 | `Art` | The art overlay |
 | `AI` | The AI overlay |
@@ -279,7 +280,7 @@ FINALE.MAP=END.BIK | The End
 | `[Missions]` | A map file, then the number of its heading. The missions of a heading keep the order of the keys. A map that no campaign starts, or a number no heading has, is passed over. |
 | `[Epilogues]` | A map file that is an epilogue, not a mission, then the movie that shows it and, after a `\|`, the name the Movies list gives it. No campaign list offers the map as a mission. The Movies list shows it in an Epilogues section: with a movie, picking it plays that video (when the game finds the file); with nothing before the `\|`, picking it plays the map as a cinematic, which the player only watches. Both the movie and the title are optional. |
 
-A cinematic loads like a mission, without the briefing, and runs with no sidebar, radar or command bar and no input: nothing can be selected or ordered. Esc or a click ends it, as does the map's own win or lose action, and the game returns to Movies & Credits. It shows no win, lose or score screen and writes no campaign progress, autosave or replay. Epilogue maps with no `\|` title are named by their file name.
+A cinematic loads like a mission, without the briefing, and runs with no sidebar, radar or command bar and no input: nothing can be selected or ordered. Esc or a click ends it, as does the map's own win or lose action, and the game returns to the Movies menu. It shows no win, lose or score screen and writes no campaign progress, autosave or replay. Epilogue maps with no `\|` title are named by their file name.
 
 The headings of the client's mission list come first, then the grouping's headings, then the missions that neither names in their usual groups. The mission list wins over the grouping for a mission both name. Stock Yuri's Revenge and Red Alert 2 have no such file, so their groups do not change. Mental Omega's file groups the missions by faction and act from the `SideName=` and `Act=` keys of its client list; `scripts/make_mission_groups.py` writes it.
 

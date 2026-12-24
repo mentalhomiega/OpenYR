@@ -16,10 +16,12 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <functional>
+#include <map>
 #include <mutex>
 #include <optional>
-#include <set>
 #include <string>
+#include <string_view>
 #include <vector>
 
 
@@ -54,8 +56,19 @@ enum class ReportSendResult
 {
 	Sent,		// 2xx: the receiver has it, so it leaves the queue.
 	Refused,	// 4xx, or an answer that is neither 2xx nor 5xx: it leaves the queue with no retry.
-	Retry,		// No answer, or 5xx: it stays queued for a later game start.
+	Retry,		// No answer, which a bad certificate gives too, 5xx, or a 429 from the host: it stays queued for a later start.
 };
+
+// A receiver's answer to a send. Status is 0 when no answer arrived.
+struct ReportAnswerType
+{
+	int Status = 0;
+	std::string Text;
+};
+
+// Both receivers begin their own 429 with this. A 429 without it comes from the service that hosts a receiver, whose
+// limit says nothing about the report.
+constexpr char const REPORT_TOO_MANY_TEXT[] = "too many reports";
 
 // One file of a report.
 struct ReportFileType
@@ -64,11 +77,21 @@ struct ReportFileType
 	std::filesystem::path Path;
 	std::uintmax_t Size = 0;
 	std::uintmax_t Sent = 0;		// Bytes in the zip; set for each kept file, and below Size when only the end was read.
+	std::optional<std::string> Text;	// The content, for an entry that is no file on the disk; Path is then empty.
 };
 
-// The receiver that reports go to unless [Options] ReportURL names another. The INI
-// loader drops a key with no value, so an empty ReportURL= line gives this default.
+// The receiver that reports go to first, unless [Options] ReportURL names others.
 constexpr char const REPORT_DEFAULT_URL[] = "https://94-237-94-104.sslip.io/report";
+
+// The receiver tried when the first gives no answer or 5xx: tools/report-worker. Empty is skipped.
+constexpr char const REPORT_SECOND_URL[] = "https://reports.openyr-game.workers.dev/report";
+
+static_assert(std::string_view(REPORT_DEFAULT_URL).starts_with("https://")
+	&& (std::string_view(REPORT_SECOND_URL).empty() || std::string_view(REPORT_SECOND_URL).starts_with("https://")),
+	"reports hold player names, so the built-in receivers take them over HTTPS only");
+
+// The zip entry that holds the player's answer to "What went wrong?".
+constexpr char const REPORT_WORDS_FILE[] = "what-went-wrong.txt";
 
 // The largest report as sent: the zip, with its files deflated, in bytes. A file whose
 // entry would take the zip past it is left out, and named in the dialog as left out.
@@ -93,8 +116,16 @@ constexpr char const REPORT_DECIDED_MARKER[] = "report-decided.txt";
 // Reads the [Options] ReportUpload text. Anything unknown asks.
 ReportPolicy Report_Policy_From_Text(std::string const & text);
 
-// Settles what to do. An empty receiver address always skips, whatever the policy.
-ReportDecision Report_Decide(ReportPolicy policy, std::string const & url);
+// The receivers to try, in order: those of the [Options] ReportURL text, separated by commas, or the built-in ones when
+// the text is empty. Empty entries are left out, so ReportURL=, gives no receiver at all.
+std::vector<std::string> Report_Addresses(std::string const & setting);
+
+// Settles what to do. No receiver always skips, whatever the policy.
+ReportDecision Report_Decide(ReportPolicy policy, std::vector<std::string> const & addresses);
+
+// Offers one report to the receivers in order. post sends it to one address and returns the HTTP status, or 0 when no
+// answer arrived. The next address is tried only after a result of Retry, so a refusal ends it.
+ReportSendResult Report_Send_In_Turn(std::vector<std::string> const & addresses, std::function<ReportAnswerType(std::string const &)> const & post);
 
 // The name the receiver files a report under: crash, hang or desync.
 char const * Report_Kind_Name(ReportKind kind);
@@ -121,6 +152,9 @@ bool Report_File_Entry(std::filesystem::path const & path, ReportFileType & out)
 // The files of a crash or hang folder that go in a report, in name order.
 std::vector<ReportFileType> Report_Folder_Files(std::filesystem::path const & folder);
 
+// The zip entry for what the player typed, or nothing when it is blank.
+std::optional<ReportFileType> Report_Words_Entry(std::string const & words);
+
 // Deflates the files into a zip, in order. A file whose entry would take the zip past
 // max_bytes goes to left_out, and the files after it are still tried. A file over
 // REPORT_WHOLE_READ_MAX goes to left_out unread unless it is a log, which is zipped from
@@ -145,9 +179,10 @@ std::string Report_Desync_Session_Key(std::string const & sync_text);
 // reads. Empty when the file cannot be opened.
 std::string Report_Read_Session_Head(std::filesystem::path const & sync_file);
 
-// The note that rides with a report. timestamp is UTC, as 2026-10-24T01:02:03Z.
+// The note that rides with a report. timestamp is UTC, as 2026-10-24T01:02:03Z. by_player marks a report from Report
+// Problem; its kind only says which files it holds.
 std::string Report_Meta_Json(std::string const & commit, ReportKind kind, std::string const & timestamp,
-	std::string const & id, std::string const & session_key);
+	std::string const & id, std::string const & session_key, bool by_player = false);
 
 // Puts a report in the waiting folder as <id>.zip and <id>.json. The zip is
 // written first and the note last, so a note always has its zip.
@@ -167,9 +202,8 @@ bool Report_Add_File(std::vector<ReportFileType> & files, std::filesystem::path 
 // Removes a report from the waiting folder, with its count of failed starts.
 void Report_Remove_Pending(std::filesystem::path const & pending, std::string const & id);
 
-// Maps the HTTP status of a send's answer to what happens to the report. Pass 0 when
-// no answer arrived.
-ReportSendResult Report_Classify_Send(int http_status);
+// Maps the answer to a send to what happens to the report.
+ReportSendResult Report_Classify_Send(ReportAnswerType const & answer);
 
 // Records one game start in which the waiting report failed to send, and returns how
 // many such starts there have been.
@@ -177,6 +211,14 @@ int Report_Count_Failed_Start(std::filesystem::path const & pending, std::string
 
 // Whether no send of the waiting report has failed in any game start so far.
 bool Report_Never_Failed(std::filesystem::path const & pending, std::string const & id);
+
+
+// The results the player has not been told, and the reports with the worst of them.
+struct ReportResultsTaken
+{
+	ReportSendResult Result = ReportSendResult::Sent;
+	std::vector<std::string> Ids;
+};
 
 
 // What became of the reports the player chose to send, so that he is told once. The sender thread settles a
@@ -195,12 +237,14 @@ class ReportResultsClass
 
 		// The result to tell, which is the worst of them: Retry, then Refused, then Sent. Forgets the results.
 		// Call it only when Ready.
-		ReportSendResult Take(void);
+		ReportResultsTaken Take(void);
+
+		// The result of one report, which is then forgotten, or nothing while it is on its way.
+		std::optional<ReportSendResult> Take_One(std::string const & id);
 
 	private:
 		mutable std::mutex Lock;
-		std::set<std::string> Expected;
-		std::optional<ReportSendResult> Worst;
+		std::map<std::string, std::optional<ReportSendResult>> Expected;
 };
 
 

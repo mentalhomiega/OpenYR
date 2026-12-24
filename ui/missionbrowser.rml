@@ -49,7 +49,7 @@
 		<div id="play-note" data-if="!playable">{{notice}}</div>
 		<div id="actions">
 			<button id="back" class="big" data-event-click="queue('cancel')">[[TXT_CANCEL]]</button>
-			<button id="play" class="big primary" data-class-disabled="!playable" data-event-click="queue('ok')">Play</button>
+			<button id="play" class="big primary" data-class-disabled="!playable" data-event-click="queue('ok')">Start</button>
 		</div>
 	</div>
 </body>

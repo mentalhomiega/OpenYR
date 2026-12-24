@@ -1,4 +1,4 @@
-; The Red Alert 2 missions in the New Campaign list on plain game data, with no mod: OpenYR's own list (ui/ra2campaigns.ini) gives them. The list shows
+; The Red Alert 2 missions in the Campaign list on plain game data, with no mod: OpenYR's own list (ui/ra2campaigns.ini) gives them. The list shows
 ; the groups Red Alert 2: Boot Camp (2), Allied (12) and Soviet (12) after Yuri's Revenge's two, each mission by the name the game gives it, with its picture, its briefing
 ; and the difficulty. The script shows a mission of each group, then plays Soviet 1.
 ; Expected: "Campaigns: 26 Red Alert 2 missions listed, 0 without a map." once for each time the list is read, each choice found, and the log steps in the mission.
@@ -7,9 +7,9 @@ ui waitfor backdrop
 ui waitbutton Single Player 90
 ui wait 500
 ui press Single Player
-ui waitbutton New Campaign 30
+ui waitbutton Campaign 30
 ui wait 500
-ui press New Campaign
+ui press Campaign
 ui waitfor missions 90
 ui wait 1200
 ui shot ra2-list-open
@@ -28,7 +28,7 @@ ui choose Operation: Red Dawn
 ui wait 1000
 ui shot ra2-list-soviet
 ui problems
-ui press Play
+ui press Start
 ui briefing
 60 log in Soviet 1
 90 quit

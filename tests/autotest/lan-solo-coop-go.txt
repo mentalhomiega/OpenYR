@@ -1,4 +1,4 @@
-; Needs Mental Omega. Hosts a LAN game as the only person. The Co-Op Easy mode's maps need two people, so Go! is off there and the
+; Needs Mental Omega. Hosts a LAN game as the only person. The Co-Op Easy mode's maps need two people, so Start is off there and the
 ; start note says so; lan-coop-people.txt tests the same without the mod. Then it picks the Challenge Easy mode, whose map also
 ; seats computer players but needs one person, and presses Go. The match must start and run: the log has "lansolocoop frame 300" and "frame 600".
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent54 -Script src-agent54/tests/autotest/lan-solo-coop-go.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Mods MentalOmega -Filter "UISCRIPT|AUTOTEST (text|disabled)|Exception|lansolocoop"

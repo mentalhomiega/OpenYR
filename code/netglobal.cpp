@@ -160,6 +160,9 @@ namespace NetGlobal
 					return(value >= 0 && value <= MAX_MATCH_HOUSES);
 				case 14:	// AIDifficulty
 					return(value >= 0 && value < GAMEOPT_DIFFICULTY_COUNT);
+				case 18:	// SuperWeapons
+				case 19:	// BuildOffAlly
+					return(value == 0 || value == 1);
 				default:
 					return(true);
 			}
@@ -231,9 +234,19 @@ namespace NetGlobal
 			case NET_PREVIEW_ACK:
 			case NET_REQ_PREVIEW:
 			case NET_HOST_ANNOUNCE:
-			case NET_DESYNC_HEARTBEAT:
 			case NET_DESYNC_CONTINUE:
 				return(HEADER_SIZE);
+
+			case NET_DESYNC_HEARTBEAT:
+			{
+				// One that names no saves is the short packet of Beta 37.1 and older.
+				std::size_t const full_length = HEADER_SIZE + sizeof(GlobalPacketType::Heartbeat);
+				unsigned int count = 0;
+				if (available >= full_length) {
+					std::memcpy(&count, static_cast<char const *>(packet) + HEADER_SIZE, sizeof(count));
+				}
+				return(count != 0 ? full_length : HEADER_SIZE);
+			}
 
 			case NET_ANSWER_GAME:
 				return(HEADER_SIZE + sizeof(GlobalPacketType::GameInfo));
@@ -255,15 +268,16 @@ namespace NetGlobal
 			case NET_GO:
 			case NET_LOADGAME:
 			{
-				// The host's network choices follow the look-ahead only when it chose any, so a start with
-				// none is the short packet every build has sent.
+				// The host's network choices and save interval follow the look-ahead only when it has any, so a start
+				// with none is the short packet every build has sent.
 				std::size_t const short_length = HEADER_SIZE + sizeof(int);
 				std::size_t const full_length = HEADER_SIZE + sizeof(GlobalPacketType::ResponseTime);
-				unsigned int chosen = 0;
-				if (available >= full_length) {
-					std::memcpy(&chosen, static_cast<char const *>(packet) + short_length, sizeof(chosen));
+				decltype(GlobalPacketType::ResponseTime) start = {};
+				std::memcpy(&start, static_cast<char const *>(packet) + HEADER_SIZE, std::clamp(available, HEADER_SIZE, full_length) - HEADER_SIZE);
+				if (start.AutosaveFrames != 0) {
+					return(full_length);
 				}
-				return(chosen != 0 ? full_length : short_length);
+				return(start.Options != 0 ? short_length + sizeof(start.Options) : short_length);
 			}
 
 			case NET_PROGRESS_REPORT:
@@ -547,7 +561,7 @@ namespace NetGlobal
 		std::vector<char> work(text, text + std::strlen(text) + 1);
 
 		char * token = std::strtok(work.data(), ",");
-		for (int field = 0; field < 18; field++) {
+		for (int field = 0; field < 20; field++) {
 			if (token != NULL && !Gameopt_Number_Is_Valid(field, std::atol(token))) {
 				return(DecodeError::INVALID_GAMEOPT);
 			}
@@ -573,6 +587,10 @@ namespace NetGlobal
 			if (house == NULL) break;
 			char * color = std::strtok(NULL, ",:");
 			if (color == NULL) break;
+			char * team = std::strtok(NULL, ",:");
+			if (team == NULL) break;
+			char * start = std::strtok(NULL, ",:");
+			if (start == NULL) break;
 
 			long const house_number = std::atol(house);
 			if ((house_number < 0 && house_number != LOBBY_SPECTATOR_SIDE) || house_number >= house_count) {
@@ -582,6 +600,11 @@ namespace NetGlobal
 			unsigned int custom = 0;
 			if (!Player_Color_Parse(color, seat, custom) || !Color_Is_Valid(seat)) {
 				return(DecodeError::INVALID_COLOR);
+			}
+			long const team_number = std::atol(team);
+			long const start_number = std::atol(start);
+			if (team_number < -1 || team_number >= GAMEOPT_TEAM_COUNT || start_number < -1 || start_number >= MAX_START_WAYPOINTS) {
+				return(DecodeError::INVALID_GAMEOPT);
 			}
 		}
 

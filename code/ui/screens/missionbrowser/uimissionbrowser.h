@@ -290,6 +290,9 @@ void UI_Mission_Browser_Layout(UIMissionBrowserState & state);
 /// </summary>
 std::string UI_Mission_Browser_Won_Text(UIMissionBrowserState const & state, UIBrowserMission const & mission);
 
+// The star of a win on a difficulty, by its place in the difficulty list (Easy first).
+UIMedalType UI_Mission_Level_Medal(int level);
+
 // The star a mission carries, under the same conditions as its win in words.
 UIMedalType UI_Mission_Browser_Medal(UIMissionBrowserState const & state, UIBrowserMission const & mission);
 

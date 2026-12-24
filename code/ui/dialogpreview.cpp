@@ -16,6 +16,7 @@
 #include "ui/screens/abort/uiabort.h"
 #include "ui/screens/desync/uidesync.h"
 #include "ui/screens/display/uidisplay.h"
+#include "ui/screens/missionlost/uimissionlost.h"
 #include "ui/screens/msgbox/uimsgbox.h"
 #include "ui/screens/reconnect/uireconnect.h"
 #include "ui/screens/version/uiversion.h"
@@ -44,6 +45,7 @@ class PreviewDesyncServiceClass : public UIDesyncServiceClass
 			};
 			state.Chat = {"Mentalhomiega: what happened?", "Guest Two: my game stopped at frame 4021"};
 			state.LoadEnabled = Host;
+			state.Report = true;
 			state.ContinueEnabled = Host;
 			state.QuitEnabled = true;
 			state.Counting = !Host;
@@ -78,6 +80,15 @@ bool UI_Show_Sample_Dialog(std::string const & name)
 		UIAbortPresenterClass presenter(state);
 		std::unique_ptr<UIViewClass> view = UI_Abort_View(presenter);
 		UI_Run_Modal(*view);
+	} else if (name == "mission-lost" || name == "mission-lost-new") {
+		UIMissionLostState state;
+		state.Mission = "Operation: Time Lapse";
+		state.SaveStamp = (name == "mission-lost") ? "23/12/2026  15:04" : "";
+		state.Difficulty = 1;
+		state.DifficultyNames = UI_Difficulty_Names();
+		UIMissionLostPresenterClass presenter(state);
+		std::unique_ptr<UIViewClass> view = UI_Mission_Lost_View(presenter);
+		UI_Run_Modal(*view);
 	} else if (name == "desync" || name == "desync-wait") {
 		PreviewDesyncServiceClass service(name == "desync");
 		UIDesyncPresenterClass presenter(service);
@@ -89,7 +100,7 @@ bool UI_Show_Sample_Dialog(std::string const & name)
 		UI_Version_Dialog();
 	} else if (name == "reconnect") {
 		UIReconnectState state;
-		state.Players = {{"Guest Two", 0.7f, "#ff6060"}, {"Guest Three", 0.3f, "#ffcc66"}};
+		state.Players = {{"You", 1.0f, "#00c800"}, {"Guest Two", 0.3f, "#c80000", "11 s", true}, {"Guest Three", 0.7f, "#c8c800", "5 s", true}};
 		state.Messages = {"Waiting for Guest Two", "Guest Three is catching up"};
 		state.TimeRemaining = "Time remaining: 0:42";
 		Reconnect_Box().Show(state);

@@ -32,13 +32,17 @@
 				<div class="item game" data-for="entry : games" data-class-selected="entry.selected" data-class-closed="!entry.joinable" data-attr-tip="entry.hover" data-event-click="queue('game', it_index)" data-event-dblclick="queue('join')">
 					<span class="col-name"><span class="glyph" data-for="g : entry.glyphs" data-attr-class="'glyph g-' + g.name" data-attr-tip="g.tip"></span>{{entry.name}}</span><span class="col-map">{{entry.map}}</span><span class="col-players">{{entry.players}}</span><span class="col-status">{{entry.status}}</span>
 				</div>
+				<div id="noserver" data-if="!online && games.size == 0">
+					<p id="noserverline">{{failed ? 'Cannot connect' : 'Connecting...'}}</p>
+					<button id="retry" data-if="failed" tip="Try the chat servers again now" data-event-click="queue('retry')">Try Again</button>
+				</div>
 			</div></div>
 			<p id="gamecount">{{gamecount}}</p>
 			<p id="detail">{{detail}}</p>
 			<div class="row" id="gamebuttons">
 				<span id="passwordlabel">Password<span class="colon">:</span></span><input type="text" id="password" maxlength="20" tip="The password for the game you join or host" data-value="password" data-event-change="queue('password', 0, ev.value)"/>
 				<button id="join" class="primary" data-class-disabled="!canjoin" data-attr-tip="jointip" data-event-click="queue('join')">[[TXT_JOIN]]</button>
-				<button id="host" data-class-disabled="!canhost" data-attr-tip="hosttip" data-event-click="queue('host')">Host game</button>
+				<button id="host" data-class-disabled="!canhost" data-attr-tip="hosttip" data-event-click="queue('host')">Host Game</button>
 			</div>
 		</div>
 		<div id="right">

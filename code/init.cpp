@@ -953,7 +953,16 @@ static bool Init_Rules(void)
 	Session.Options.UnitCount = Rule->MPUnitCount;
 	BuildLevel = Rule->MPBuildLevel;
 	Session.Options.Credits = Rule->MPMoney;
-	Session.Options.FogOfWar = false;
+	// A lobby nobody has set up starts from the rules, as the skirmish lobby does.
+	Session.Options.GameSpeed = Rule->MPGameSpeed;
+	Session.Options.ShortGame = Rule->IsMPShortGame;
+	Session.Options.MCVRedeploy = Rule->IsMPMCVRedeploys;
+	Session.Options.CrapEngineers = Rule->IsMPMultiEngineer;
+	Session.Options.FogOfWar = Rule->IsMPFogOfWar;
+	Session.Options.SWAllowed = Rule->IsMPSuperWeapons;
+	Session.Options.BuildOffAlly = Rule->IsMPBuildOffAlly;
+	// Unlike Yuri's Revenge, whose room starts from AlliesAllowed, a room lets players ally while the rules let alliances change.
+	Session.Options.AlliesAllowed = Rule->AllyChangeAllowed;
 	Session.Options.BridgeDestruction = Rule->IsMPBridgeDestruction;
 	Session.Options.Goodies = Rule->IsMPCrates;
 	Session.Options.Bases = Rule->IsMPBasesOn;
@@ -1434,6 +1443,12 @@ restart:
 
 		if (Session.Type != GAME_NORMAL) {
 			Session.PlayerHouse = (HousesType)Session.Players[0]->Player.House;
+		}
+
+		// A mission has its superweapons and no building off an ally, whatever a lobby last chose.
+		if (Session.Type == GAME_NORMAL) {
+			Session.Options.SWAllowed = true;
+			Session.Options.BuildOffAlly = false;
 		}
 
 		Replay_Note_Menu_Match();
@@ -3342,7 +3357,8 @@ static void Show_Title_Badges(UIMenuState & menu)
 {
 	menu.UpdateExitChoice = SEL_EXIT;
 	if (!Options.IsClassicMenus) {
-		menu.Version = Version_Text();
+		std::string const mods = Active_Mod_Titles();
+		menu.Version = mods.empty() ? Version_Text() : Version_Text() + "  |  " + mods;
 		menu.Profile = (Session.Handle[0] != 0) ? Session.Handle : Fetch_String(TXT_NONAME);
 	}
 }
@@ -3355,14 +3371,22 @@ static UIMenuActionType Button_Action(UIMenuButtonType button)
 }
 
 
+// A stock label that is reworded gives way to the fallback; a translation and a mod's own text stay.
+static std::string Reworded(char const * label, char const * fallback, char const * stock)
+{
+	std::string const text = StringTable.Find_UTF8(label, fallback);
+	return(stock != nullptr && text == stock ? std::string(fallback) : text);
+}
+
+
 // Adds a title menu button unless its action hides it, and shows it disabled when its action disables it.
-static void Add_Button(UIMenuState & menu, UIMenuButtonType button, char const * label, char const * fallback, int selection, bool enabled, char const * hint = "")
+static void Add_Button(UIMenuState & menu, UIMenuButtonType button, char const * label, char const * fallback, int selection, bool enabled, char const * hint = "", char const * stock = nullptr)
 {
 	UIMenuActionType const action = Button_Action(button);
 	if (action == UI_ACTION_HIDE) {
 		return;
 	}
-	menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8(label, fallback), selection, enabled && action != UI_ACTION_DISABLE, hint});
+	menu.Items.push_back(UIMenuItemType{Reworded(label, fallback, stock), selection, enabled && action != UI_ACTION_DISABLE, hint});
 }
 
 
@@ -3389,13 +3413,25 @@ static int Button_Choice(UIMenuButtonType button, char const * message_label, in
 }
 
 
+// Shows the Credits screen, which also offers the game's own credit roll. Returns SEL_VIEW_CREDITS when the player asks
+// for the roll, else SEL_NONE.
+static int Credits_Screen(void)
+{
+	UIMenuActionType const roll = Button_Action(UI_BUTTON_VIEW_CREDITS);
+	if (!UI_Credits_Dialog(roll != UI_ACTION_HIDE, roll != UI_ACTION_DISABLE)) {
+		return(SEL_NONE);
+	}
+	return(Button_Choice(UI_BUTTON_VIEW_CREDITS, "TXT_VIEWCREDITSBUTTON_MSG", SEL_VIEW_CREDITS));
+}
+
+
 static int Single_Player_Menu(void)
 {
 	while (true) {
 		UIMenuState menu;
 		menu.Kind = UI_MENU_SINGLE_PLAYER;
 		menu.Title = StringTable.Find_UTF8("GUI:SinglePlayerMenu", "Single Player");
-		Add_Button(menu, UI_BUTTON_CAMPAIGN, "GUI:NewCampaign", "New Campaign", SEL_CAMPAIGN_GAME, true);
+		Add_Button(menu, UI_BUTTON_CAMPAIGN, "GUI:NewCampaign", "Campaign", SEL_CAMPAIGN_GAME, true, "", "New Campaign");
 		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:LoadSavedGame", "Load Saved Game"), SEL_LOAD_GAME, LoadOptionsClass().Files_Present()});
 		Add_Button(menu, UI_BUTTON_SKIRMISH, "GUI:Skirmish", "Skirmish", MENU_SKIRMISH, true);
 		menu.Items.push_back(Back_Item());
@@ -3425,10 +3461,10 @@ static int Multiplayer_Menu(void)
 		menu.Kind = UI_MENU_TITLE_MULTIPLAYER;
 		menu.Title = StringTable.Find_UTF8("GUI:Multiplayer", "Multiplayer");
 		if (UI_CnCNet_Lobby_Enabled()) {
-			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:OnlineLobby", "Online lobby"), MENU_CNCNET_LOBBY, true, "Play on CnCNet from inside the game (experimental)"});
+			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:OnlineLobby", "Online lobby"), MENU_CNCNET_LOBBY, true, "Play others online (experimental)"});
 		}
-		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:CnCNetClient", "CnCNet client"), MENU_CNCNET, true, "Set up OpenYR for the CnCNet client"});
-		Add_Button(menu, UI_BUTTON_NETWORK, "GUI:LocalNetwork", "Local network (LAN)", MENU_NETWORK, true, "Play with computers on the same network");
+		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:CnCNetClient", "CnCNet client"), MENU_CNCNET, true, "Use if you have the CnCNet client"});
+		Add_Button(menu, UI_BUTTON_NETWORK, "GUI:LocalNetwork", "Local network (LAN)", MENU_NETWORK, true, "Use for players on one network");
 		menu.Items.push_back(Back_Item());
 		Show_Title_Badges(menu);
 		UI_Menu_Place(menu);
@@ -3461,12 +3497,12 @@ static int Movies_Menu(void)
 	while (true) {
 		UIMenuState menu;
 		menu.Kind = UI_MENU_MOVIES;
-		menu.Title = StringTable.Find_UTF8("GUI:MoviesAndCredits", "Movies & Credits");
+		// The modern title menu has its own Credits entry, so there this menu holds movies only.
+		menu.Title = Reworded("GUI:MoviesAndCredits", Options.IsClassicMenus ? "Movies & Credits" : "Movies", "Movies & Credits");
 		Add_Button(menu, UI_BUTTON_SNEAK_PEEKS, "GUI:SneakPeeks", "Sneak Peeks", SEL_INTRO, true);
 		Add_Button(menu, UI_BUTTON_PLAY_MOVIES, "GUI:PlayMovies", "Play Movies", MENU_PLAY_MOVIES, true);
-		Add_Button(menu, UI_BUTTON_VIEW_CREDITS, "GUI:ViewCredits", "View Credits", SEL_VIEW_CREDITS, true);
 		if (Options.IsClassicMenus) {
-			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:OpenYRCredits", "OpenYR Credits"), MENU_CREDITS, true});
+			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Credits", "Credits"), MENU_CREDITS, true});
 		}
 		menu.Items.push_back(Back_Item());
 		Show_Title_Badges(menu);
@@ -3487,10 +3523,7 @@ static int Movies_Menu(void)
 			}
 			continue;
 		} else if (choice == MENU_CREDITS) {
-			UI_Credits_Dialog();
-			continue;
-		} else if (choice == SEL_VIEW_CREDITS) {
-			choice = Button_Choice(UI_BUTTON_VIEW_CREDITS, "TXT_VIEWCREDITSBUTTON_MSG", choice);
+			choice = Credits_Screen();
 		}
 		if (choice != SEL_NONE) {
 			return(choice);
@@ -3514,8 +3547,7 @@ static int Menu_Selection(int choice)
 			return(SEL_REPLAYS);
 
 		case MENU_CREDITS:
-			UI_Credits_Dialog();
-			return(SEL_NONE);
+			return(Credits_Screen());
 
 		case MENU_STATISTICS:
 			UI_Stats_Page_Dialog();
@@ -3589,13 +3621,17 @@ int Main_Menu(unsigned int timeout)
 		if (!Options.IsClassicMenus) {
 			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Statistics", "Statistics"), MENU_STATISTICS, true});
 		}
-		Add_Button(menu, UI_BUTTON_MOVIES_AND_CREDITS, "GUI:MoviesAndCredits", "Movies & Credits", MENU_MOVIES, true);
+		Add_Button(menu, UI_BUTTON_MOVIES_AND_CREDITS, "GUI:MoviesAndCredits", Options.IsClassicMenus ? "Movies & Credits" : "Movies", MENU_MOVIES, true, "", "Movies & Credits");
 		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Options", "Options"), SEL_OPTIONS, true});
 		if (!Options.IsClassicMenus) {
 			menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:Credits", "Credits"), MENU_CREDITS, true});
 		}
 		menu.Items.push_back(UIMenuItemType{StringTable.Find_UTF8("GUI:ExitGame", "Exit Game"), SEL_EXIT, true});
 		if (Options.IsClassicMenus) {
+			std::string const mods = Active_Mod_Titles();
+			if (!mods.empty()) {
+				menu.Stamp.push_back(mods);
+			}
 			menu.Stamp.push_back(Version_Text());
 		}
 		Show_Title_Badges(menu);
@@ -3604,7 +3640,7 @@ int Main_Menu(unsigned int timeout)
 
 		int choice = MENU_SINGLE_PLAYER;
 		if (Cinematic_Take_Reopen()) {
-			// A cinematic ended: back to Movies & Credits, where it was started from.
+			// A cinematic ended: back to the movies menu, where it was started from.
 			ReopenSinglePlayerMenu = false;
 			choice = MENU_MOVIES;
 		} else if (!ReopenSinglePlayerMenu) {
@@ -4390,12 +4426,8 @@ class AllianceCommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
-			if (Session.Type != GAME_NORMAL && !Scen->Special.IsAllianceFixed && Session.Options.AlliesAllowed && Rule->AllyChangeAllowed) {
-				if (CurrentObject.Count() && !PlayerPtr->IsDefeated) {
-					if (CurrentObject[0]->Owner_HouseClass() != PlayerPtr && CurrentObject[0]->Owner_HouseClass()->IsHuman) {
-						OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::ALLY, CurrentObject[0]->Owner()));
-					}
-				}
+			if (CurrentObject.Count()) {
+				Queue_Alliance(CurrentObject[0]->Owner_HouseClass());
 			}
 		}
 };
@@ -6539,22 +6571,6 @@ class RepeatLastAircraftCommandClass : public CommandClass
 };
 
 
-/// <summary>
-/// Whether a quick save or load may run: a campaign or skirmish game in play that is not
-/// being won or lost, with the player's input unlocked.
-/// </summary>
-static bool Quick_Save_Allowed(void)
-{
-	if (!ScenarioActive || Session.Play || Scen->IsInputLocked) {
-		return(false);
-	}
-	if (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) {
-		return(false);
-	}
-	return(!PlayerPtr->IsToWin && !PlayerPtr->IsToLose && !PlayerPtr->IsToDie);
-}
-
-
 class QuickSaveCommandClass : public CommandClass
 {
 	public:
@@ -6572,8 +6588,11 @@ class QuickSaveCommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
-			if (Quick_Save_Allowed()) {
+			if (SaveManagerClass::Quick_Save_Allowed()) {
 				SaveManager.Request_Quick_Save();
+			} else {
+				DebugString("Quick save refused\n");
+				SaveManager.Post_Save_Notice(TXT_CANNOT_SAVE_NOW);
 			}
 		}
 };
@@ -6596,7 +6615,9 @@ class QuickLoadCommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
-			if (!Quick_Save_Allowed()) {
+			if (!SaveManagerClass::Quick_Save_Allowed()) {
+				DebugString("Quick load refused\n");
+				SaveManager.Post_Save_Notice(TXT_CANNOT_LOAD_NOW);
 				return;
 			}
 
@@ -8167,6 +8188,24 @@ void Hotkey_Release(int key)
 {
 	Run_Hotkey_Fires(HotkeyTiming.Release(key));
 	Sync_Grid_Labels();
+}
+
+
+/// <summary>
+/// Locked input drops every binding. The quick save and load keys still run their commands, which then say that they cannot.
+/// </summary>
+/// <param name="key">The key pressed, with its modifier bits.</param>
+void Hotkey_Run_Locked(int key)
+{
+	CommandClass const * const command = HotkeyCommands[(KeyNumType)key];
+	if (command == NULL) {
+		return;
+	}
+
+	std::string_view const name = command->Get_Unique_Name();
+	if (name == "QuickSave" || name == "QuickLoad") {
+		command->Execute();
+	}
 }
 
 

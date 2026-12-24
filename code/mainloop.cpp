@@ -884,6 +884,8 @@ void Keyboard_Process(KeyNumType & input)
 			} else {
 				Queue_Options();
 			}
+		} else {
+			Hotkey_Run_Locked(input);
 		}
 		return;
 	}

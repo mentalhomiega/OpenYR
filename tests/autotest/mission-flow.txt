@@ -10,7 +10,7 @@ ui shot flow-title
 ui press Single Player
 ui wait 1200
 ui shot flow-singleplayer
-ui press New Campaign
+ui press Campaign
 ui waitfor missions
 ui wait 2000
 ui shot flow-browser
@@ -28,12 +28,12 @@ ui wait 500
 ui key escape
 ui wait 1200
 ui shot flow-back
-ui press New Campaign
+ui press Campaign
 ui waitfor missions
 ui wait 1200
 ui selected missions
 ui shot flow-browser-again
-ui press Play
+ui press Start
 ui wait 4000
 ui problems
 200 quit

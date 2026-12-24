@@ -11,7 +11,7 @@ when_omitted:
 
 A replay holds the build, the checksums of the map, rules, art and AI files, the mods, the random seed, the match as launch file text, every order the match executed with its frame, and a hash of the game state every 30 frames. A map that does not come with the game or a mod is kept in the file. Chat and the players' addresses are not. `-REPLAY=<file>`, or Play in the main menu's Replays list, plays it back from that data on one machine, ignores the orders the player gives, and compares the state hashes with the ones recorded.
 
-Campaign missions and resumed saved games are not recorded. The setting does not change the match, and players with and without it can play together. The Record replays switch on the Game tab of the options changes the same setting. The replay file also keeps the players' names, the map's title, the length and the result, which the Replays list shows.
+Campaign missions and resumed saved games are not recorded. The setting does not change the match, and players with and without it can play together. The Record replays switch on the Game tab of the options and the Record switch on the Replays list change the same setting. The replay file also keeps the players' names, the map's title, the length and the result, which the Replays list shows.
 
 When a match ends, the oldest recordings are deleted until at most 50 files and 200 MB are left. A recording that was renamed, or marked with Keep in the Replays list, is never deleted.
 

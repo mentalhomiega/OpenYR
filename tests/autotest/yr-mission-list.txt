@@ -1,4 +1,4 @@
-; The 14 Yuri's Revenge missions in the New Campaign list on plain game data, with no mod: the first of each side from the game's own battle list, the others from
+; The 14 Yuri's Revenge missions in the Campaign list on plain game data, with no mod: the first of each side from the game's own battle list, the others from
 ; OpenYR's (ui/yrcampaigns.ini). Each mission is chosen by the name the game gives it, then Allied 4 is played.
 ; Expected: "Campaigns: 12 of 12 more Yuri's Revenge missions listed." and "Campaigns: 26 Red Alert 2 missions listed, 0 without a map." once for each time the lists are read,
 ; each choice found, 45 rows (14 and 26 missions under 5 headings), no ui problems, and the log steps in Allied 4 (ALL04DMD.MAP).
@@ -7,9 +7,9 @@ ui waitfor backdrop
 ui waitbutton Single Player 90
 ui wait 500
 ui press Single Player
-ui waitbutton New Campaign 30
+ui waitbutton Campaign 30
 ui wait 500
-ui press New Campaign
+ui press Campaign
 ui waitfor missions 90
 ui wait 1200
 ui count #missions .item
@@ -65,7 +65,7 @@ ui problems
 ui choose Operation: Tomb Raided
 ui wait 1000
 ui shot yr-list-allied4
-ui press Play
+ui press Start
 ui briefing
 60 log in Allied 4
 90 quit

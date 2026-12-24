@@ -6,7 +6,7 @@ A replay plays only in the build that recorded it, with the same map and mods. T
 
 ## What is recorded
 
-Recording is off by default. `RecordReplays=yes` under `[Options]` in `RA2MD.INI` records every skirmish and every multiplayer match: LAN games, matches of the built-in online room, and matches a launch file (`-SPAWN`) starts, which is how the CnCNet client starts them. The Record replays switch on the Game tab of the options sets the same key. A campaign mission and a resumed save are not recorded, and a save loaded during a match ends the recording at the last frame before it. The file is written to `Replays\<map>-<date>-<time>.rep` in the user directory.
+Recording is off by default. `RecordReplays=yes` under `[Options]` in `RA2MD.INI` records every skirmish and every multiplayer match: LAN games, matches of the built-in online room, and matches a launch file (`-SPAWN`) starts, which is how the CnCNet client starts them. The Record replays switch on the Game tab of the options and the Record switch on the Replays list set the same key. A campaign mission and a resumed save are not recorded, and a save loaded during a match ends the recording at the last frame before it. The file is written to `Replays\<map>-<date>-<time>.rep` in the user directory.
 
 Every machine in a match can record it, a spectator's too, and each writes its own file. The recording only reads the game: it draws no random number and sends nothing, so players with and without it can play together. A thread of its own writes the file, so the game loop never waits on the disk. No other program can open the file until the match has ended, because it names what every player does.
 
@@ -61,6 +61,8 @@ Keyboard files saved before version 6 gain these keys when they name no other co
 A replay of a network match plays on one machine and opens no network. `Session.Type` is still the type of the recorded match, because rules of the match depend on it, and `SessionClass::Has_Peers()` says whether there are other machines to talk to. The person watches as the house that made the recording.
 
 The game refuses the replay, writes a `REPLAY refused:` line to the debug log and ends, when the build (version, commit and platform), the map file, the rules, art or AI checksums, the mods, the random seed or the player's house differ from the recording. Run with the same `-MOD=` switches as the recording. A map the file holds is read from the file in place of any map of that name on the machine, and is not written to the disk.
+
+Anybody can have written a replay, so it opens no file outside the game's folders: the game's own, the user directory, the mods' and the searched ones. A replay is refused when its map or the `Scenario=` of its launch text is on another machine, on a drive or in a folder outside those, or names a Windows device. The launch text's `CustomLoadScreen=` is not read. The names in the map that the file holds, such as a unit's image, find no file outside those folders either (`CDFileClass::Keep_In_Game_Folders`).
 
 Each frame, `Replay_Run_Frame` in `code/replay.cpp` takes the place of the order queue. It lets the watcher's options menu and leaving through, discards every other order the player and the autotest script queued, and executes the recorded events of that frame in the order they ran. Nothing else is replaced: the view, the selection and the menus still respond, and a script step that changes the simulation without an event (the `strike`, `move` and `attack` steps in a skirmish) changes the match.
 

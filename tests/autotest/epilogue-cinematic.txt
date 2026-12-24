@@ -1,11 +1,11 @@
-; An epilogue that is a map (mission-groups-mod: SOV03UMD.MAP, "Test Cinematic") plays from Movies & Credits as a watch-only cinematic: it
+; An epilogue that is a map (mission-groups-mod: SOV03UMD.MAP, "Test Cinematic") plays from the Movies menu as a watch-only cinematic: it
 ; starts with no player input, shows no sidebar, locks the input and hides the pointer, and keeps running by itself (the log's two
 ; `AUTOTEST cinematic` lines show active 1, sidebar 0, locked 1). Esc ends it and the game goes back to the menu with no win, lose or
-; score screen (no `AUTOTEST game over` line, and `AUTOTEST cinematic ended`); the title menu shows again with Movies & Credits open (the shot).
+; score screen (no `AUTOTEST game over` line, and `AUTOTEST cinematic ended`); the title menu shows again with the Movies menu open (the shot).
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent66 -Script src-agent66/tests/autotest/epilogue-cinematic.txt -Menus -MenuStyle Modern -Mods "E:\Claude ra2 decomp\src-agent66\tests\autotest\mission-groups-mod" -Settings "[Options]`nMenuTheme=Soviet" -Width 1280 -Height 720 -Seconds 100 -Filter "AUTOTEST cinematic|AUTOTEST game over|AUTOTEST text|AUTOTEST selected|UISCRIPT waitfor|Exception|Passing over"
 ui waitfor backdrop
 ui wait 2000
-ui press Movies & Credits
+ui press Movies
 ui waitbutton Play Movies 30
 ui press Play Movies
 ui waitfor movies 30

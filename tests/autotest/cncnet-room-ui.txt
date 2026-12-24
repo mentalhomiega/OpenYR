@@ -15,7 +15,7 @@ ui wait 34000
 ui set password test
 ui wait 500
 ui shot room-1-browser
-ui press Host game
+ui press Host Game
 ui wait 20000
 ui shot room-3-host
 ui press Change Map

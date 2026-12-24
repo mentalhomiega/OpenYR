@@ -51,7 +51,7 @@ struct DownloadOptionsType
 	// Continue a partial file at the path with a range request, and keep it when the download fails or is cancelled.
 	bool Resume = false;
 
-	// Polled between blocks; the download stops with the error "Cancelled." when it returns true.
+	// Polled between blocks; the download stops with the error "Canceled." when it returns true.
 	std::function<bool()> Cancelled;
 
 	// The longest the whole download may take. Zero means 15 minutes.
@@ -109,8 +109,8 @@ void Set_Silent(bool silent);
 bool Ask_Update(std::wstring const & question);
 
 // Sends bytes to an https address with POST. `header` is one extra header line ending in \r\n, or empty. False with the
-// reason in error when no answer came; status is the HTTP status of the answer (0 when none).
-bool Http_Post(std::wstring const & url, std::string const & body, std::wstring const & content_type, std::wstring const & header, unsigned timeout_ms, unsigned & status, std::wstring & error);
+// reason in error when no answer came; status is the HTTP status of the answer (0 when none) and answer the start of its text.
+bool Http_Post(std::wstring const & url, std::string const & body, std::wstring const & content_type, std::wstring const & header, unsigned timeout_ms, unsigned & status, std::string & answer, std::wstring & error);
 
 // A question with a body of text and a fold-out detail, for what is about to be sent. True when the player chooses the
 // first button; a silent run answers no.

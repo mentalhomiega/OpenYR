@@ -19,9 +19,11 @@
 #include "cncnet/cncnetsession.h"
 #include "cncnet/cncnettext.h"
 #include "cncnet/cncnettunnelchoice.h"
+#include "data.h"
 #include "deploymentconfig.h"
 #include "gamedirs.h"
 #include "globals.h"
+#include "language/language.h"
 #include "session.h"
 #include "ui/uicncnetignore.h"
 #include "ui/uienginehost.h"
@@ -155,7 +157,7 @@ bool UI_CnCNet_Lobby_Dialog(void)
 	// The multiplayer handle is read from the settings only when a game setup opens, which may not have happened yet.
 	std::string name = Setting("Nick", "");
 	if (name.empty()) {
-		name = Session.Handle[0] != '\0' ? std::string(Session.Handle) : ConfigINI.Get_String("MultiPlayer", "Handle", "");
+		name = Session.Handle[0] != '\0' ? std::string(Session.Handle) : ConfigINI.Get_String("MultiPlayer", "Handle", Fetch_String(TXT_NONAME));
 	}
 	int const nick_length = config.IRC.MaxNickLength;
 	config.IRC.Nick = CnCNet_Nick_From_Name(name, nick_length);

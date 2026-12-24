@@ -11,6 +11,8 @@
 
 #include "_ui.h"
 #include "bgfxbackend.h"
+#include "data.h"
+#include "gamedlg.h"
 #include "globals.h"
 #include "goptions.h"
 #include "hdrcolour.h"
@@ -21,6 +23,7 @@
 #include "optionsettings.h"
 #include "playerdisplay.h"
 #include "ui/screens/display/uidisplay.h"
+#include "ui/screens/gamectrl/uigamectrl.h"
 #include "ui/uienginehost.h"
 #include "ui/uishell.h"
 #include "ui/uitheme.h"
@@ -160,6 +163,11 @@ class UIDisplayEngineServiceClass : public UIDisplayServiceClass
 		{
 			UI_Setting_Rows_Apply(Option_Settings(), rows, Options);
 			Apply_HDR_Highlights();
+		}
+
+		virtual void Set_Detail_Level(int level) override
+		{
+			UI_Game_Controls_Service().Set_Detail_Level(level);
 		}
 
 		virtual void Set_Filter(int mode) override
@@ -518,6 +526,10 @@ void UI_Display_State(UIDisplayState & state)
 	state.Brightness = Options.Brightness;
 	state.Gamma = (int)std::lround(Options.Gamma * 100.0f);
 
+	for (int level = 0; level < OptionsClass::MAX_DETAIL_SETTING; level++) {
+		state.DetailLevels.push_back({ level, Fetch_String(GameDetailLevelNames[level]) });
+	}
+	state.DetailLevel = Options.DetailLevel;
 	state.Filter = Fill_Choices(state.Filters, {
 		{VIDEO_SCALE_PIXELART, "Pixel art"},
 		{VIDEO_SCALE_NEAREST, "Nearest"},

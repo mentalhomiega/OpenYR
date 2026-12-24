@@ -72,7 +72,7 @@ to the first map on hand that the mode offers.
 The skirmish map preview carries a numbered pin on each start the map places (`#pins`, `code/ui/uimappins.*`). The pin lies
 where the preview's own start mark does, from the map's `[Waypoints]` and `[Map]` `Size` and `LocalSize`. A free pin is a hollow
 disc with the number; a seat's pin is a square in the seat's colour. Clicking a free pin gives the player's own seat that start.
-The LAN room and the CnCNet room show the same pins over their preview. In the CnCNet room a pin is taken by the player whose start it is, in that player's colour, and a click on a free pin sets the player's own start through the room's start choice. The LAN room has no start choice, so its pins only show where the starts are.
+The LAN room and the CnCNet room show the same pins over their preview. In the CnCNet room a pin is taken by the player whose start it is, in that player's colour, and a click on a free pin sets the player's own start through the room's start choice. The LAN room has the same choice: the host takes it, and refuses a start another player holds.
 
 The skirmish lobby also offers presets: the bar above the options saves the current setup under a typed name in `LobbyPresets.ini` of the user folder, in the layout of the remembered setup, and loads or deletes a saved one. A mod can turn the bar off with `Presets=no` in `[Lobby]` of its `mod.ini`.
 
@@ -84,7 +84,8 @@ that lists every declared mode, `MultiplayerOnly` ones too, and sets the options
 `HumanPlayersOnly` is true takes the AI players away. The map picker lists the maps the mode offers, and choosing a mode
 the shown map is not in moves the room to the first map on hand that the mode offers, as the skirmish lobby does. The
 declared options replace the room's own switches and the speed, units, tech and credits sliders; the AI sliders stay.
-A guest sees the host's mode and the rows greyed with "Set by the host".
+A guest sees the host's mode and the rows greyed with "Set by the host". A co-op or challenge map fixes the room's seats too
+([Co-op and challenge seats](#co-op-and-challenge-seats)).
 
 The room sends the choice with its other options as three keys: `LobbyMode`, the mode's name; `LobbyValues`, one
 character per declared option in declared order, a base 36 digit for a value the host set and `.` for the rest; and
@@ -122,7 +123,7 @@ client uses too, so a stock client in the channel sees nothing it does not know.
 | Kick | Tells the guest why (`OYRREFUSE`), then removes it. | `KICK` |
 | Ban | Kicks, then refuses the nick for the rest of this room's session. A ban is never written to a file. | `MODE #room +b nick!*@*` before the `KICK`; a nick that gets in anyway is kicked again |
 | Lock / Unlock | Nobody new gets in; the players in the room stay. The game list shows the padlock. | `MODE #room +i` and `-i`; the room's `GAME` listing carries the locked flag |
-| Auto-start | Starts the match by itself the moment every guest is ready, as a press of Go! does. | Nothing: it only changes when the host's own screen presses Go! |
+| Auto-start | Starts the match by itself the moment every guest is ready, as a press of Start does. | Nothing: it only changes when the host's own screen presses Start |
 
 The XNA client's game lobby has the same four: Kick and Ban, Lock Game, and Auto Launch (since 3.0.1), as our research
 of the client lists them. We have not read its source for these controls, so the wire commands above are the chat
@@ -142,7 +143,7 @@ The list is `CnCNetIgnore.ini` in the user folder: a `[Format]` `Version=1` entr
 nicks. It holds nicks only and is kept between sessions. A nick matches without regard to case, with the chat network's
 folding of `[]\~` and `{}|^`.
 
-The host's Go! reads Force start while guests are not ready and the start can be forced; it asks first and names them. The messages and the rules are in NETCODE.md under Force start.
+The host's Start reads Force start while guests are not ready and the start can be forced; it asks first and names them. The messages and the rules are in NETCODE.md under Force start.
 
 The code: `CnCNetRoomClass::Ban_Player`, `Set_Locked`, `Set_Auto_Start` (`code/cncnet/cncnetroom.*`), `CnCNetIgnoreListClass`
 (`code/cncnet/cncnetignore.*`), `CnCNetLobbyClass::Set_Ignored`, and the file in `code/ui/uicncnetignore.*`.
@@ -175,7 +176,7 @@ can fight, the "Watching:" line and the host's `/spectators on|off` command. A m
 in a room with a spectator in it, so the text of a room without spectators is unchanged.
 
 - Skirmish: Spectator is the last choice in the country list, after the selectors, on the person's row only. The choice is not remembered. The
-  row's start, colour and team are off and the colour button says Spectator. Go! needs two sides among the computer players.
+  row's start, colour and team are off and the colour button says Spectator. Start needs two sides among the computer players.
 - CnCNet room: Spectator is side -3 (`CNCNET_SPECTATOR_SIDE`) in the room's player list; no colour, start or team travel with it.
   A joiner who arrives when every seat is taken becomes a spectator. The host turns spectators off for the room with `/spectators off`,
   which adds the option `Spectators=0` to the room options and puts spectators back on a side. The channel limit rises to 16 once
@@ -244,7 +245,7 @@ does. We read these keys of the map's section:
 | --- | --- |
 | `AllyHouse0`, `AllyHouse1`, ... | The same, for computer players on the people's team. They come before the enemy seats in the lobby rows and in the seat list, and their starts are reserved too. |
 | `EnemyHouse0`, `EnemyHouse1`, ... | One computer seat each, `country,color,start`: the country and color as the client numbers them (the same numbers the launch file uses), and the map's start waypoint counted from 0. The list ends at the first number the map lacks. |
-| `MinPlayers` | The fewest people who may start the match in the LAN lobby; spectators and computer players do not count. A map without the key can be started by one person. |
+| `MinPlayers` | The fewest people who may start the match in the LAN lobby and the CnCNet room; spectators and computer players do not count. A map without the key can be started by one person. |
 | `DisallowedPlayerSides` | The countries a person may not take. Random is barred with them, since it could land on one. |
 | `DisallowedPlayerColors` | The colors a person may not take. The free color picker is off on such a map. |
 
@@ -264,19 +265,25 @@ The lobbies then show:
 - A mode with `ForceNoTeams` shows every team as None and locks the team column; `ForceRandomStartLocations` does the
   same for the start column.
 
+- The CnCNet room lists the computer seats as the LAN lobby does and locks the AI players and AI level. The host takes
+  every player off a country, color or start the map keeps and gives them the first one allowed, puts them on no team,
+  and refuses a later request for one. The computer seats do not count toward the people the room seats, so a person who
+  joins once those are taken watches. The match's launch file seats the computer players after the people, as the client
+  writes them (`AIPlayers`, `[HouseCountries]`, `[HouseColors]`, `[HouseHandicaps]`, `[SpawnLocations]`), and every copy
+  joins the teams from `[LobbyChoice]`. The game list shows the people's seats only. The host's own AI players and AI
+  level return with the next map that fixes no seats.
+
 A mod's `[Lobby] CoopEnemiesAllied=no` leaves each computer seat on its own team instead of one team of allies.
 
 The Gedo Edition's "Co-Op MO2Easy" and "Co-Op MO2Hard" write `HHumanPlayersOnly` in their sections; the client reads
 nothing from that key, so we do not either, and those modes leave the AI slider where the seats put it.
 
-A LAN host with fewer people than the map's `MinPlayers` cannot start: Go! is off and the note reads "This map needs 2 people.
+A LAN or CnCNet host with fewer people than the map's `MinPlayers` cannot start: Start is off and the note reads "This map needs 2 people.
 Computer players cannot take their place." Every Mental Omega co-op map has `MinPlayers=2`, and its challenge maps have 1. The
 maps give units, heroes and entry triggers to each of the two seats, so a seat without a person leaves some of them out of the match.
 The skirmish lobby lists a co-op mode only when the mod does not mark it `MultiplayerOnly`; there the start note says how many people the map is made
-for, and the match can start. A mod's `[Lobby] CoopMinPlayers=no` lets one person start any of its co-op maps on a LAN.
-
-The built-in CnCNet room does not arrange co-op seats yet, so a co-op or challenge map would start without its enemies. The host's Go! and Force start are off
-on such a map, and the note says to pick another game mode or to play the map on a local network.
+for, and the match can start. A mod's `[Lobby] CoopMinPlayers=no` lets one person start any of its co-op maps on a LAN; a CnCNet match still needs two
+people in the room.
 
 ## Player colors
 
@@ -300,6 +307,5 @@ The random map screen offers 2 to 16 players. [Matches of more than eight player
 ## Not done yet
 
 - `MinPlayersOverride`, which sets how many people a room needs, and `MinPlayers` of a map that is not a co-op map.
-- The built-in CnCNet room's co-op seats.
 - Randomized map code (`RandomizedMapCodeIniNames`), `MultiplayerGlobalCode.ini`, the difficulty drop-down's overlays,
   and options that disable sides (`DisallowedSideIndices`).

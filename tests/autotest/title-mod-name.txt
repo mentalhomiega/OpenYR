@@ -1,0 +1,12 @@
+; The mods in force beside the build number on the title screen. The test mod title-mod-version expects "Version Test 1.2"
+; in the text of #badge-version (in the Classic style, a line of #stamp). A mod without Version=, such as -Mods MentalOmega
+; with the stock install, shows its name alone; without -Mods the line is the build alone.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent126 -Script src-agent126/tests/autotest/title-mod-name.txt -Menus -Mods src-agent126/tests/autotest/title-mod-version -Width 1920 -Height 1080 -Seconds 150 -Filter "AUTOTEST (text|audit)|overflow|UISCRIPT|Exception"
+ui waitfor backdrop 120
+ui wait 3000
+ui shot title-mod
+ui text #badge-version
+ui text #stamp
+ui audit
+ui overflow
+ui quit

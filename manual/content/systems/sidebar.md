@@ -283,7 +283,7 @@ With something selected, a left click in the radar picture can act as a click on
 
 ### The diplomacy and options buttons
 
-In the classic interface, the two buttons above the radar pane are diplomacy on the left and options on the right. The modern interface has the options button but no diplomacy button. Options opens the same menu as [Options](/commands/options/). In a campaign, and in a Cooperative game against other machines, diplomacy opens the mission briefing text. In skirmish and every other multiplayer game it does nothing yet, because OpenYR has no diplomacy screen.
+In the classic interface, the two buttons above the radar pane are diplomacy on the left and options on the right. In a skirmish or network game the modern interface has both in its top row of buttons, and in a campaign only options. Options opens the same menu as [Options](/commands/options/). In a campaign, and in a Cooperative game against other machines, diplomacy opens the mission briefing text. In skirmish and every other multiplayer game it opens the [Players window](/systems/players-window/).
 
 ### The mode buttons
 

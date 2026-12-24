@@ -1,0 +1,128 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+
+/* The players of a match, a row to a player: up to four in a low window, up to eight in a higher one, and more in short
+   rows. The view sets the class few or many. */
+#reveal
+{
+	width: 600dp;
+	height: 318dp;
+	top: 50%;
+	margin-top: -159dp;
+}
+
+.few #reveal
+{
+	height: 218dp;
+	margin-top: -109dp;
+}
+
+.many #reveal
+{
+	height: 446dp;
+	margin-top: -223dp;
+}
+
+#content
+{
+	padding: 19dp 20dp 0 20dp;
+}
+
+#title
+{
+	height: 17dp;
+	line-height: 17dp;
+	text-align: center;
+	text-transform: uppercase;
+}
+
+#heads, .row
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	box-sizing: border-box;
+	padding: 0 6dp 0 6dp;
+}
+
+#heads
+{
+	margin-top: 8dp;
+	height: 18dp;
+	padding-left: 28dp;
+}
+
+#table
+{
+	max-height: 340dp;
+	overflow-y: auto;
+}
+
+.row
+{
+	height: 26dp;
+}
+
+.many .row
+{
+	height: 21dp;
+}
+
+.many .row button, .many .row .col-action
+{
+	height: 20dp;
+}
+
+.row .chip
+{
+	flex: 0 0 auto;
+	width: 12dp;
+	height: 12dp;
+	margin-right: 8dp;
+	border: 1dp #000000;
+}
+
+.col-color, .col-name, .col-country, .col-relation, .col-state, .col-action
+{
+	flex: 0 0 auto;
+	height: 17dp;
+	line-height: 17dp;
+	overflow: hidden;
+	white-space: nowrap;
+}
+
+.col-color { width: 82dp; }
+.col-name { flex: 1 1 0; padding-right: 6dp; }
+.col-country { width: 100dp; }
+.col-relation { width: 104dp; }
+.col-state { width: 64dp; }
+.col-action { width: 84dp; }
+
+.row .col-action
+{
+	height: 24dp;
+}
+
+.row button
+{
+	width: 84dp;
+}
+
+#buttons
+{
+	display: flex;
+	flex-direction: row-reverse;
+	margin-top: 10dp;
+}
+
+#close
+{
+	width: 94dp;
+}
