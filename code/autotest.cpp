@@ -8631,7 +8631,7 @@ static void For_Path_Foot(StepType const & step, bool player_owned, std::functio
 static void Find_Path_For_Owner(StepType const & step, bool player_owned)
 {
 	For_Path_Foot(step, player_owned, [&](FootClass * foot) {
-			FacingType moves[256];
+			FacingType moves[PATH_LENGTH_MAX + 1];
 			PathStruct * path = Search.Find_Path(foot->Get_Cell(), Cell(step.X, step.Y), foot, moves, -1, MZONE_NONE, AStarClass::AVOIDANCE_NONE);
 			DebugString("AUTOTEST   findpath %s from %d,%d to %d,%d: %s\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y, step.X, step.Y, path != NULL ? "found" : "none");
 		});
