@@ -157,25 +157,31 @@ body.page-hud #hud-hint
 	color: #ffffff;
 }
 
-body.page-hud #framework-notice
+/* While the Movable HUD is off the page shows the layouts, the row that turns it on and the message size. */
+body.page-hud.fixed-hud #hudscroll > .movable-only
+{
+	display: none;
+}
+
+body.page-hud #framework-row
 {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
-	margin: 0 0 4dp 0;
+	margin: 4dp 0;
 	padding: 4dp 6dp 4dp 10dp;
 	border-left: 4dp #c8b8ff;
 	background-color: #2a2145;
 }
 
-body.page-hud #framework-notice p
+body.page-hud #framework-row p
 {
 	flex: 1 1 auto;
-	font-size: var(--font-small);
-	line-height: 16dp;
+	font-size: 14dp;
+	line-height: 18dp;
 }
 
-body.page-hud #framework-notice button
+body.page-hud #framework-row button
 {
 	flex: 0 0 auto;
 	width: 100dp;
@@ -624,6 +630,11 @@ body.page-hud #hud-footer button
 .page-hud .mock-screen
 {
 	background-color: #1a1626;
+	border: 1dp #b9aad6;
+}
+
+.page-hud .mock-outline
+{
 	border: 1dp #b9aad6;
 }
 

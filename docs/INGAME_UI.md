@@ -1025,16 +1025,20 @@ document-drawn HUD is on. A change previews at once and reverts on Back.
 
 #### The panel
 
-From the top:
+While the `HudFramework` switch is off, only the Layout, the Movable HUD row and Message Size show, with the Back and OK buttons:
+nothing else on the page does anything then. The stage shows where the parts of the chosen layout stand, and none of them can
+be picked. HUD size is among the hidden controls because only the documents scale; the code draws its panel at one size.
+
+From the top, with the switch on:
 
 - a line on how to drag, resize and use the keys;
-- while the `HudFramework` switch is off, a notice that moving and resizing need the document-drawn HUD, with a Turn it on
-  button that ticks the switch;
 - Layout: a button for each preset, with "In use" under the name of the one in use and a thicker frame, or "Apply". A line
   under them says "In use:" and the preset, or that the layout is the player's own and in which interface style. In a game, a
   second line says when the chosen interface style takes over (below);
+- while the `HudFramework` switch is off, a **Movable HUD** row with an Enable button that ticks the switch;
 - HUD size: the buttons 100%, 125%, 150% and 200%, each with "In use" or "Apply" under it and a thicker frame on the one in
-  use, greyed while the document-drawn HUD is off ([HUD size](#hud-size));
+  use ([HUD size](#hud-size));
+- Message Size: the buttons Auto, 100%, 150% and 200%, in the same form ([Message size](#message-size));
 - Selected part: the picked element's name, its description (the table's `Description`), the reason its settings do
   nothing when they do nothing, a line with its place in interface units, size and opacity, such as "Left 6, top 654 of
   1280 x 720, size 100%, opacity 100%.", and after a drag that lined up, which line it lined up with. Then its size, opacity

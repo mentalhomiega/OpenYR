@@ -22,7 +22,7 @@
 	<link type="text/rcss" href="setting-preview.rcss"/>
 	<link type="text/rcss" href="hudsettings.rcss"/>
 </head>
-<body template="dialog" class="page-settings page-hud settings-backdrop" reveal="none" data-model="hudsettings" data-class-ingame="ingame" data-class-dock-right="dockright" data-class-dock-left="dockleft">
+<body template="dialog" class="page-settings page-hud settings-backdrop" reveal="none" data-model="hudsettings" data-class-ingame="ingame" data-class-fixed-hud="!framework.on" data-class-dock-right="dockright" data-class-dock-left="dockleft">
 	<div id="hudstage">
 		<p id="stage-caption" class="setting-preview-caption" data-if="!ingame">{{preview.caption}}</p>
 		<div id="stage">
@@ -32,16 +32,16 @@
 	</div>
 	<div id="hudpanel">
 		<div id="hudscroll">
-			<p id="hud-hint">Drag a part of the HUD to move it and its corner handle to resize it. Tab picks the next part; then the arrow keys move it and + and - resize it.</p>
-			<div id="framework-notice" data-if="!framework.on"><p>Moving and resizing the HUD needs the Movable HUD, which is still experimental.</p><button id="framework-on" data-event-click="queue('hudframework', 1)">Enable</button></div>
+			<p id="hud-hint" class="movable-only">Drag a part of the HUD to move it and its corner handle to resize it. Tab picks the next part; then the arrow keys move it and + and - resize it.</p>
 			<p class="section">Layout</p>
 			<div id="presets">
 				<button data-for="preset : presets" data-attr-id="preset.id" data-class-current="preset.current" data-attr-desc="preset.description" data-event-click="queue('preset', it_index)"><span class="preset-name">{{preset.label}}</span><span class="preset-state">{{preset.current ? 'In use' : 'Apply'}}</span></button>
 			</div>
 			<p id="preset-note" class="note-line">{{presetnote}}</p>
 			<p id="style-note" class="note-line" data-if="stylenote != ''">{{stylenote}}</p>
-			<label class="check setting" id="switch-panel-art" data-if="art.label != ''" data-attr-desc="art.tip"><span class="caption">{{art.label}}</span><input type="checkbox" id="panel-art" data-attrif-checked="art.on" data-attrif-disabled="art.disabled" data-event-click="queue('panelart', art.on ? 0 : 1)"/></label>
-			<div data-if="hudsize.label != ''">
+			<div id="framework-row" data-if="!framework.on" data-attr-desc="framework.tip"><p>{{framework.label}}</p><button id="framework-on" data-event-click="queue('hudframework', 1)">Enable</button></div>
+			<label class="check setting movable-only" id="switch-panel-art" data-if="art.label != ''" data-attr-desc="art.tip"><span class="caption">{{art.label}}</span><input type="checkbox" id="panel-art" data-attrif-checked="art.on" data-attrif-disabled="art.disabled" data-event-click="queue('panelart', art.on ? 0 : 1)"/></label>
+			<div class="movable-only" data-if="hudsize.label != ''">
 				<p class="section">HUD size</p>
 				<div id="hud-size" data-class-disabled="hudsize.disabled" data-attr-desc="hudsize.tip">
 					<button id="size-100" data-class-current="hudsize.value == 100" data-event-click="queue('hudsize', 100)"><span class="preset-name">100%</span><span class="preset-state">{{hudsize.value == 100 ? 'In use' : 'Apply'}}</span></button>
@@ -61,26 +61,26 @@
 				</div>
 				<p id="message-size-note" class="note-line" data-if="messagesize.value != 0 && messagesize.value != 100 && messagesize.value != 150 && messagesize.value != 200">{{messagesize.valuetext}} in use.</p>
 			</div>
-			<p class="section">Selected part</p>
-			<div id="picked">
+			<p class="section movable-only">Selected part</p>
+			<div id="picked" class="movable-only">
 				<p id="picked-name" data-class-ignored="reason != ''">{{name}}</p>
 				<p id="picked-description">{{description}}</p>
 				<p id="picked-reason" data-if="reason != ''">{{reason}}</p>
 				<p id="picked-status" data-if="reason == ''">{{status}}</p>
 				<p id="picked-snap" data-if="snap != ''">{{snap}}</p>
 			</div>
-			<div id="controls">
+			<div id="controls" class="movable-only">
 				<template src="setting-rows"/>
 			</div>
-			<div id="hud-buttons">
+			<div id="hud-buttons" class="movable-only">
 				<button id="reset-element" data-class-disabled="reason != ''" data-event-click="queue('resetelement')" desc="Puts the selected part back where the interface style places it, at its natural size.">Reset part</button>
 				<button id="reset-all" data-event-click="queue('resetall')" desc="Puts every part of the HUD back where the interface style places it, at its natural size. The two switches under Advanced stay as they are.">Reset all</button>
 			</div>
-			<p class="section">All parts</p>
-			<div id="elements" class="list"><div class="rows">
+			<p class="section movable-only">All parts</p>
+			<div id="elements" class="list movable-only"><div class="rows">
 				<div class="item" data-for="entry : elements" data-if="entry.listed" data-class-part="entry.part" data-attr-id="entry.id" data-class-selected="it_index == selected" data-class-ignored="entry.ignored" data-event-click="queue('select', it_index)"><span class="name">{{entry.label}}</span><span class="state" data-if="entry.ignored">locked</span></div>
 			</div></div>
-			<div id="advanced-part">
+			<div id="advanced-part" class="movable-only">
 				<button class="fold" id="advanced-fold" data-class-open="advanced" data-event-click="queue('advanced', advanced ? 0 : 1)" desc="Shows or hides the switches that turn the document-drawn HUD and the separate build panel parts on and off."><span class="fold-mark"></span>Advanced</button>
 				<label class="check setting" id="switch-hud-framework" data-if="advanced" data-attr-desc="framework.tip"><span class="caption">{{framework.label}}</span><input type="checkbox" id="hud-framework" data-attrif-checked="framework.on" data-event-click="queue('hudframework', framework.on ? 0 : 1)"/></label>
 				<label class="check setting" id="switch-hud-parts" data-if="advanced && parts.label != ''" data-attr-desc="parts.tip"><span class="caption">{{parts.label}}</span><input type="checkbox" id="hud-parts" data-attrif-checked="parts.on" data-attrif-disabled="parts.disabled" data-event-click="queue('hudparts', parts.on ? 0 : 1)"/></label>

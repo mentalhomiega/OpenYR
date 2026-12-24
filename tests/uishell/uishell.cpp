@@ -5110,6 +5110,7 @@ void Test_Hud_Settings_Presenter(void)
 			"the position rows start folded, and the preset whose layout is on the page is marked in use");
 		Check(presenter.State.Elements[0].Ignored && presenter.State.Elements[1].Reason == "Turn it on." && Hud_Row(presenter, "OffsetX")->Disabled
 			&& presenter.State.Reason == "Turn it on.", "with the framework off every element is greyed with its reason, and its rows are locked");
+		Check(presenter.State.Boxes.empty() && presenter.State.Preview.Shapes.empty() && presenter.State.Preview.Caption.empty(), "with the framework off no element is a box on the stage in a game");
 		Drive(presenter, "offsetx", 50);
 		Check(service.Shown.OffsetX == 0 && presenter.Pending_Of(0).OffsetX == 0, "a greyed row ignores a change");
 
@@ -5213,12 +5214,14 @@ void Test_Hud_Settings_Presenter(void)
 	{
 		service.Game = false;
 		UIHudSettingsPresenterClass presenter(service, Hud_Test_Framework_Row());
+		Check(presenter.State.Preview.Caption == "1000 x 500" && presenter.State.Boxes.empty() && presenter.State.Preview.Shapes.size() > 1,
+			"with the framework off the mock shows the screen and where the elements stand, with none to pick");
+		Drive(presenter, "hudframework", 1);
 		Check(!presenter.State.InGame && presenter.State.Preview.Caption == "One, 1000 x 500" && !presenter.State.Preview.Shapes.empty()
 			&& presenter.State.Preview.Shapes[0].Classes.find("mock-screen") != std::string::npos
 			&& Hud_Stage_Box(presenter, "outline-hit") != nullptr && Hud_Stage_Box(presenter, "outline-hit")->Classes.find("mock") != std::string::npos,
 			"at the main menu the page shows a mock of the screen with each element as a box");
 		Drive(presenter, "stage", 500, "300");
-		Drive(presenter, "hudframework", 1);
 		Check(Hud_Stage_Box(presenter, "outline-hit")->Left == "65.00px", "the mock is fitted into the stage the view measured");
 		Drive(presenter, "grab", 0, "0 0");
 		Drive(presenter, "drag", 10, "0");

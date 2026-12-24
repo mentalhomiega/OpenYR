@@ -771,7 +771,14 @@ void UIHudSettingsPresenterClass::Refresh(void)
 void UIHudSettingsPresenterClass::Update_Preview(void)
 {
 	Layout = Service.Layout(Shown_Modern());
-	int const index = Index_In_Range(State.Selected, Ids.size()) ? State.Selected : -1;
+	// While no part can be moved the stage shows where the parts stand, with none picked, named or taking a press.
+	bool const fixed = !Framework_On();
+	int const index = (!fixed && Index_In_Range(State.Selected, Ids.size())) ? State.Selected : -1;
+	auto const listed = [this](UIHudBoxType const & each) {
+		auto const found = std::find(Ids.begin(), Ids.end(), each.Id);
+		return(found != Ids.end() && State.Elements[found - Ids.begin()].Listed);
+	};
+	auto const large = [this](UIHudBoxType const & each) { return(each.Width * each.Height * 4 > Layout.Width * Layout.Height); };
 	UIHudBoxType const * box = (index >= 0) ? Box_Of(Layout, Ids[index]) : nullptr;
 	float const scale = Stage_Scale();
 	float const unit = (Layout.PageRatio > 1.0f) ? Layout.PageRatio : 1.0f;
@@ -785,8 +792,8 @@ void UIHudSettingsPresenterClass::Update_Preview(void)
 		next.Caption = ((box != nullptr) ? State.Elements[index].Label + ", " : std::string()) + std::to_string(Layout.Width) + " x " + std::to_string(Layout.Height);
 		Add_Shape(next, "mock-screen", left, top, Layout.Width * scale, Layout.Height * scale, "px");
 		for (UIHudBoxType const & each : Layout.Boxes) {
-			if (!each.Settable) {
-				Add_Shape(next, "mock-context", left + each.X * scale, top + each.Y * scale, each.Width * scale, each.Height * scale, "px");
+			if (!each.Settable || (fixed && listed(each) && !large(each))) {
+				Add_Shape(next, each.Settable ? "mock-outline" : "mock-context", left + each.X * scale, top + each.Y * scale, each.Width * scale, each.Height * scale, "px");
 			}
 		}
 	} else if (box != nullptr) {
@@ -796,11 +803,9 @@ void UIHudSettingsPresenterClass::Update_Preview(void)
 	// In table order, where a part follows the panel it belongs to, so that it stands over the panel and takes the press; an
 	// element that covers much of the screen goes under the rest. The order stays when an element is picked or resized, so
 	// the box that has the keyboard focus keeps standing for the same element.
-	auto const large = [this](UIHudBoxType const & each) { return(each.Width * each.Height * 4 > Layout.Width * Layout.Height); };
 	std::vector<UIHudBoxType> order;
 	for (UIHudBoxType const & each : Layout.Boxes) {
-		auto const found = std::find(Ids.begin(), Ids.end(), each.Id);
-		if (each.Settable && found != Ids.end() && State.Elements[found - Ids.begin()].Listed) {
+		if (!fixed && each.Settable && listed(each)) {
 			order.push_back(each);
 		}
 	}
