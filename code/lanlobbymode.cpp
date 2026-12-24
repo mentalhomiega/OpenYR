@@ -39,7 +39,7 @@ std::string GuestProblem;
 
 bool Lan_Lobby_Offered(void)
 {
-	return(!Mod_Lobby_Network().Is_Empty());
+	return(!Match_Lobby(true).Is_Empty());
 }
 
 
@@ -49,9 +49,9 @@ LobbyChoiceType & Lan_Lobby_Host_Choice(void)
 }
 
 
-void Lan_Lobby_Settle_Host(void)
+void Lan_Lobby_Settle_Host(bool opening)
 {
-	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
+	LobbyDeclarationsClass const & lobby = Match_Lobby(true);
 	if (lobby.Is_Empty()) {
 		return;
 	}
@@ -59,7 +59,7 @@ void Lan_Lobby_Settle_Host(void)
 		HostChoice.Mode = lobby.Modes[std::max(0, lobby.Playable_Mode(0))].Name;
 	}
 	int const mode = lobby.Find_Mode(HostChoice.Mode);
-	int const index = Mod_Lobby_Map_For_Mode(lobby, mode);
+	int const index = Mod_Lobby_Map_For_Mode(lobby, mode, opening);
 	if (index >= 0 && index != Session.Options.ScenarioIndex) {
 		Net2_Set_Map(index);
 	}
@@ -71,7 +71,7 @@ void Lan_Lobby_Settle_Host(void)
 
 LobbyLayoutType Lan_Lobby_Layout(bool host)
 {
-	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
+	LobbyDeclarationsClass const & lobby = Match_Lobby(true);
 	LobbyChoiceType const & choice = host ? HostChoice : GuestChoice;
 	return(lobby.Layout(lobby.Find_Mode(choice.Mode), Session.ScenarioFileName));
 }
@@ -125,13 +125,13 @@ void Lan_Lobby_Send(void)
 	if (Net2LobbyPhase != NET2_LOBBY_HOST || !Lan_Lobby_Offered()) {
 		return;
 	}
-	SendPublicGameopts(Mod_Lobby_Network().Network_Text(HostChoice).c_str());
+	SendPublicGameopts(Match_Lobby(true).Network_Text(HostChoice).c_str());
 }
 
 
 bool Lan_Lobby_Take_Text(char const * text)
 {
-	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
+	LobbyDeclarationsClass const & lobby = Match_Lobby(true);
 	LobbyChoiceType choice;
 	using ReadType = LobbyDeclarationsClass::NetworkReadType;
 	std::string why;
@@ -142,7 +142,7 @@ bool Lan_Lobby_Take_Text(char const * text)
 		case ReadType::OK:
 			break;
 		case ReadType::UNKNOWN_MODE:
-			problem = why.empty() ? "The host plays a game mode that your copy of the mod does not declare. Install the host's mod files." : why;
+			problem = why.empty() ? "The host plays a game mode that your copy of the game does not have. Install the host's mod files." : why;
 			break;
 		case ReadType::UNPLAYABLE:
 			problem = "The host's game mode " + choice.Mode + " cannot be played here. " + lobby.Modes[lobby.Find_Mode(choice.Mode)].Problem;
@@ -220,6 +220,10 @@ void Lan_Lobby_Commit(bool host)
 	LobbyChoiceType const & choice = host ? HostChoice : GuestChoice;
 	if (!Lan_Lobby_Offered() || choice.Is_Empty() || (!host && !GuestProblem.empty())) {
 		Session.Options.LobbyChoice.clear();
+		return;
+	}
+	if (Match_Lobby(true).Stock) {
+		Spawner_Commit_Stock_Mode(choice);
 		return;
 	}
 	Spawner_Commit_Lobby_Choice(choice, Session.ScenarioFileName, true);

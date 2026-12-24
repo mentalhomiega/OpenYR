@@ -18,6 +18,7 @@
 
 #include "ini.h"
 #include "lobbymodes.h"
+#include "stocklobby.h"
 #include "xstraw.h"
 
 namespace {
@@ -511,6 +512,73 @@ void Check_Co_Op_Layout()
 }
 
 
+// The game's own modes as declarations: which are offered, which maps each takes, and what each asks of the teams.
+static void Check_Stock_Modes(void)
+{
+	auto const mode = [](int index, MPModeKind kind, char const * label, char const * rules, char const * filter, bool random, bool allies, bool must) {
+		MPModeType type;
+		type.Index = index;
+		type.Kind = kind;
+		type.Name = label;
+		type.Tip = std::string("STT:") + label;
+		type.RulesOverride = rules;
+		type.MapFilter = filter;
+		type.RandomMapsAllowed = random;
+		type.AlliesAllowed = allies;
+		type.MustAlly = must;
+		return(type);
+	};
+	std::vector<MPModeType> const modes = {
+		mode(1, MPModeKind::Battle, "GUI:Battle", "battle.ini", "standard", true, true, false),
+		mode(2, MPModeKind::FreeForAll, "GUI:FreeForAll", "ffa.ini", "standard", true, false, false),
+		mode(3, MPModeKind::Cooperative, "GUI:Cooperative", "coop.ini", "cooperative", false, true, false),
+		mode(4, MPModeKind::Unholy, "GUI:UnholyAlliance", "unholy.ini", "standard", false, true, false),
+		mode(5, MPModeKind::ManBattle, "GUI:Megawealth", "missing.ini", "megawealth", false, true, false),
+		mode(9, MPModeKind::Battle, "GUI:TeamGame", "team.ini", "teamgame", false, true, true),
+	};
+	std::vector<StockMapType> const maps = {
+		{"PLAIN.MAP", "", false},
+		{"Both.MAP", "Standard, teamgame ", false},
+		{"RICH.MAP", "megawealth", false},
+		{"COOP.MAP", "cooperative ", false},
+		{"own.yrm", "somethingelse", true},
+		{"ownrich.yrm", "megawealth", true},
+	};
+	LobbyDeclarationsClass const lobby = Stock_Lobby_Build(modes, maps, "RandMap.Sed",
+		[](std::string const & label) { return(label == "GUI:FreeForAll" ? std::string("Jeder gegen jeden") : label); },
+		[](std::string const & file) { return(file != "missing.ini"); });
+
+	Check(lobby.Stock && lobby.Modes.size() == 5 && lobby.Find_Mode("Cooperative") < 0, "stock modes are offered without Cooperative");
+	int const battle = lobby.Find_Mode("Battle");
+	int const free_for_all = lobby.Find_Mode("FreeForAll");
+	int const unholy = lobby.Find_Mode("UnholyAlliance");
+	int const rich = lobby.Find_Mode("Megawealth");
+	int const team = lobby.Find_Mode("TeamGame");
+	Check(battle == 0, "the first stock mode is Battle");
+	Check(lobby.Modes[free_for_all].UIName == "Jeder gegen jeden", "a stock mode shows the string table's name and keeps its own");
+	Check(lobby.Mode_Is_Playable(battle) && !lobby.Mode_Is_Playable(rich), "a stock mode without its rules file cannot be picked");
+
+	Check(lobby.Map_In_Mode("plain.map", battle) && lobby.Map_In_Mode("plain.map", unholy) && !lobby.Map_In_Mode("plain.map", team), "a map with no list is a standard map");
+	Check(lobby.Map_In_Mode("both.map", battle) && lobby.Map_In_Mode("both.map", team) && !lobby.Map_In_Mode("both.map", rich), "a map is offered in the modes it lists");
+	Check(lobby.Map_In_Mode("rich.map", rich) && !lobby.Map_In_Mode("rich.map", battle), "a mode's own copy of a map is offered in that mode alone");
+	Check(!lobby.Map_In_Mode("coop.map", battle) && !lobby.Map_In_Mode("coop.map", team), "a cooperative map is offered in no mode");
+	Check(lobby.Map_In_Mode("own.yrm", battle) && !lobby.Map_In_Mode("ownrich.yrm", battle) && lobby.Map_In_Mode("ownrich.yrm", rich), "a map file with a list no mode knows is a standard map");
+	Check(lobby.Map_In_Mode("randmap.sed", battle) && lobby.Map_In_Mode("RandMap.Sed", free_for_all) && !lobby.Map_In_Mode("RandMap.Sed", unholy), "a random map is offered where the mode's flag is set");
+
+	LobbyLayoutType const open = lobby.Layout(battle, "plain.map");
+	LobbyLayoutType const alone = lobby.Layout(free_for_all, "plain.map");
+	LobbyLayoutType const allied = lobby.Layout(team, "both.map");
+	Check(open.Settled_Team(-1, {}) == -1 && open.Settled_Team(2, {}) == 2 && !open.NoTeams, "Battle leaves the teams alone");
+	Check(alone.NoTeams && alone.Settled_Team(2, {}) == -1, "Free For All takes the teams away");
+	Check(allied.Settled_Team(-1, {}) == 0 && allied.Settled_Team(-1, {0}) == 1 && allied.Settled_Team(-1, {0, 1}) == 0 && allied.Settled_Team(3, {0}) == 3,
+		"Team Alliance gives everyone a team");
+	Check(lobby.Layout(unholy, "plain.map").ForceBases && !open.ForceBases, "Unholy Alliance is played with bases");
+
+	std::vector<LobbyKeyValueType> const keys = lobby.Launch_Keys(LobbyChoiceType::From_Text("TeamGame"), "both.map");
+	Check(keys.size() == 1 && keys[0].Key == "GameMode" && keys[0].Value == "9", "a stock mode writes its GameMode number");
+}
+
+
 int main(void)
 {
 	LobbyIniClass maps;
@@ -692,6 +760,7 @@ int main(void)
 	Check_Differing_Declarations();
 	Check_Map_Names();
 	Check_Co_Op_Layout();
+	Check_Stock_Modes();
 
 	std::printf("%s\n", Failures == 0 ? "all checks passed" : "CHECKS FAILED");
 	return(Failures == 0 ? 0 : 1);

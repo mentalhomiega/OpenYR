@@ -14,6 +14,7 @@
 #include "lobbymodes.h"
 
 #include <string>
+#include <string_view>
 #include <vector>
 
 class INIClass;
@@ -27,6 +28,22 @@ LobbyDeclarationsClass const & Mod_Lobby(void);
 // its options file: the modes and maps are the skirmish lobby's, the options are the room's own.
 LobbyDeclarationsClass const & Mod_Lobby_Network(void);
 
+// The game's own modes and the maps each one offers, for a game whose mods declare no modes; empty when one does, or when
+// MPModesMD.ini cannot be read. Stock_Lobby_Forget has them built again, for a map list that changed.
+LobbyDeclarationsClass const & Stock_Lobby(void);
+void Stock_Lobby_Forget(void);
+
+// The modes a lobby offers: the mod's own for the skirmish or a network lobby, or the game's.
+LobbyDeclarationsClass const & Match_Lobby(bool network);
+
+// The place in Stock_Lobby of the mode a choice names, or -1 for the first mode, which is the match a lobby sets up
+// without a choice, and for any other text.
+int Stock_Lobby_Mode(std::string_view choice);
+
+// Whether the running match keeps its computer players on one team, as Team Alliance does in a network match, where the
+// lobby gives them no teams of their own.
+bool Stock_Lobby_Allies_Computers(void);
+
 // The launch keys a choice writes for a map, as the CnCNet client writes them into its launch file. A network room's
 // choice is read against the room's declarations.
 std::vector<LobbyKeyValueType> Mod_Lobby_Launch_Keys(LobbyChoiceType const & choice, char const * map, bool network = false);
@@ -37,7 +54,9 @@ std::string Mod_Lobby_Map_Name(char const * file, char const * own);
 
 // Where a lobby moves its map when the mode changes: the session's own map when the mode offers it, otherwise the
 // first map on hand the mode offers, as an index in Session.Scenarios. -1 when no map on hand is offered in the mode.
-int Mod_Lobby_Map_For_Mode(LobbyDeclarationsClass const & lobby, int mode);
+// A lobby that opens in the first of the game's own modes keeps its map whatever the mode lists, so a remembered setup
+// from before the modes is still there.
+int Mod_Lobby_Map_For_Mode(LobbyDeclarationsClass const & lobby, int mode, bool opening = false);
 
 // How many maps on hand the declaration names in the mode. A custom mode also offers every map the declaration lacks,
 // such as the snapshots and dumps a test or a player leaves in the user's folder; those are left out, so the number

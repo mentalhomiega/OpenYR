@@ -1,0 +1,34 @@
+; The host of a two-player LAN game in the stock mode Team Alliance, picked from the Game Mode list (lan-stock-mode-guest.txt joins).
+; Expected: both copies say the match is played as TeamGame, the host is on team A and the guest on team B, the computer player is
+; an ally of neither, the Allies allowed box is ticked and locked, and no copy reports an out-of-sync game.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/lan-stock-mode-host.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 260 -Filter "AUTOTEST|\[Lobby\]|Processing MP|StartState|out of sync|Exception" -Settings "[Options]<newline>SyncLog=yes"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1; the guest runs from a copy of the build folder (-BinDir).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Modey
+ui wait 500
+ui click new
+ui waitfor color-pick 60
+ui wait 1000
+ui shot lan-stock-mode-battle
+ui set lobby-mode 7
+ui wait 500
+ui set aiplayers 1
+ui wait 500
+ui text #mapname
+ui attr #switch-allies input checked
+ui attr #switch-allies input disabled
+ui wait 60000
+ui text #players
+ui shot lan-stock-mode-host
+ui click go
+ui wait 3000
+10 allies #0
+10 allies #1
+10 allies #2
+600 log after game frame 600
+900 quit

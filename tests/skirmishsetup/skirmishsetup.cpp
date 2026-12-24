@@ -233,6 +233,25 @@ int main(void)
 		Check(team.Choice != UI_SKIRMISH_START, "computer players on one team are one side");
 	}
 
+	// What a mode of the game's own fixes cannot be changed: Team Alliance leaves no row without a team, Unholy Alliance the bases on.
+	{
+		UISkirmishPresenterClass presenter = Restore(4, FOUR_PLAYERS);
+		presenter.State.Teams[0].Disabled = true;
+		presenter.State.Slots[0].Team = 1;
+		presenter.Execute(UIIntent{"slotteam", 0, "0"});
+		Check(presenter.State.Slots[0].Team == 1, "a team the mode bars is refused");
+		presenter.Execute(UIIntent{"slotteam", 0, "2"});
+		Check(presenter.State.Slots[0].Team == 2, "another team is taken");
+
+		presenter.State.Bases = true;
+		presenter.State.Layout.ForceBases = true;
+		presenter.Execute(UIIntent{"bases", 0, ""});
+		Check(presenter.State.Bases, "a mode played with bases keeps the switch");
+		presenter.State.Layout.ForceBases = false;
+		presenter.Execute(UIIntent{"bases", 0, ""});
+		Check(!presenter.State.Bases, "the bases switch works in another mode");
+	}
+
 	std::printf("skirmishsetup: %d checks, %d failures\n", Checked, Failures);
 	return(Failures == 0 ? 0 : 1);
 }

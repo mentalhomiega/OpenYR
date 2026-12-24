@@ -887,7 +887,10 @@ bool CnCNetRoomClass::Setup_Allowed(CnCNetRoomPlayerType const & player, int sid
 		return(false);
 	}
 	LobbyLayoutType const & layout = limits.Layout;
-	if (layout.Coop && !spectator && (!layout.Side_Allowed(side) || (color >= 0 && !layout.Color_Allowed(color)) || team != -1
+	if (!spectator && !layout.Team_Allowed(team)) {
+		return(false);
+	}
+	if (layout.Coop && !spectator && (!layout.Side_Allowed(side) || (color >= 0 && !layout.Color_Allowed(color))
 			|| (start >= 0 && (layout.RandomStarts || layout.Start_Reserved(start))))) {
 		return(false);
 	}
@@ -916,14 +919,23 @@ void CnCNetRoomClass::Apply_Setup(CnCNetRoomPlayerType & player, int side, int c
 void CnCNetRoomClass::Settle_Player(CnCNetRoomPlayerType & player) const
 {
 	LobbyLayoutType const & layout = Config.Limits.Layout;
-	if (!layout.Coop || player.Side == CNCNET_SPECTATOR_SIDE) {
+	if (player.Side == CNCNET_SPECTATOR_SIDE) {
+		return;
+	}
+	std::vector<int> others;
+	for (CnCNetRoomPlayerType const & other : PlayerList) {
+		if (&other != &player) {
+			others.push_back(other.Team);
+		}
+	}
+	player.Team = layout.Settled_Team(player.Team, others);
+	if (!layout.Coop) {
 		return;
 	}
 	int const side = layout.First_Side(Config.Limits.Countries);
 	if (!layout.Side_Allowed(player.Side) && side >= 0) {
 		player.Side = side;
 	}
-	player.Team = -1;
 	if (player.Start >= 0 && (layout.RandomStarts || layout.Start_Reserved(player.Start))) {
 		player.Start = -1;
 	}

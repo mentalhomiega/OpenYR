@@ -488,6 +488,10 @@ class MultiMission
 		// the entry lists none, as a loose map's does not.
 		char const * Game_Modes(void) const {return(GameModes.c_str());}
 
+		// A map file from a folder lists its modes in its own [Basic] GameMode=.
+		void Set_Loose(char const * modes) {IsLoose = true; GameModes = modes;}
+		bool Is_Loose(void) const {return(IsLoose);}
+
 		// Does the packet entry list that mode (without regard to case)?
 		bool Lists_Mode(char const * mode) const;
 
@@ -497,6 +501,7 @@ class MultiMission
 		char Digest[32];
 		bool IsOfficial;
 		bool IsPlaceholder;
+		bool IsLoose = false;
 		std::string GameModes;
 
 		/*

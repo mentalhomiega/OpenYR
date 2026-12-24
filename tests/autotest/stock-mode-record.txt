@@ -1,0 +1,17 @@
+; Records a Land Rush skirmish, chosen in the lobby, for stock-mode-replay.txt to play back. Run it first with the build under test.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/stock-mode-record.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 200 -Uncapped -Filter "AUTOTEST   statecrc|Exception"
+0 recordreplay stockmode.rep
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor lobby-mode 60
+ui wait 1000
+ui set units 10
+ui set lobby-mode 4
+ui wait 500
+ui click ok
+ui wait 1000
+5 statecrc 5
+300 quit

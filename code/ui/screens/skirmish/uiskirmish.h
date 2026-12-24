@@ -168,8 +168,10 @@ struct UISkirmishState
 	UIColorPickState Picker;
 
 	/// A mod's declared lobby (docs/LOBBY_MODES.md): its game modes, the person's choice, and the game options as
-	/// rows, which take the place of the switches and sliders above. Declared is false, and the rest empty, without one.
+	/// rows, which take the place of the switches and sliders above. Declared is false, and the rows empty, without one.
 	bool Declared = false;
+	/// Whether there are modes to choose from: a mod's, or the game's own, which keep the switches and sliders.
+	bool HasModes = false;
 	std::vector<UISkirmishOption> Modes;
 	int Mode = 0;
 	std::string ModeTip;
@@ -182,6 +184,8 @@ struct UISkirmishState
 	/// The person's own rows, kept while a co-op layout holds the list, so a later mode gets them back.
 	std::vector<UISkirmishSlot> OwnSlots;
 	bool OwnKept = false;
+	/// Each row's team, kept while a mode of the game rules the teams, so another mode gets them back; empty otherwise.
+	std::vector<int> OwnTeams;
 	bool TeamsLocked = false;
 	bool StartsLocked = false;
 

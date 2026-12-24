@@ -1,0 +1,27 @@
+; The guest half of lan-stock-mode-host.txt. It joins Modey's LAN game, reads the mode and the map the host chose, accepts and plays.
+; Start it about 6 seconds after the host, from a copy of the build folder.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -BinDir <copy of bin\Release> -Script src-agent145/tests/autotest/lan-stock-mode-guest.txt -Menus -MenuStyle Classic -Width 640 -Height 480 -Seconds 260 -Filter "AUTOTEST|\[Lobby\]|Processing MP|StartState|out of sync|Exception" -Settings "[Options]<newline>SyncLog=yes"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1.
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Modette
+ui wait 30000
+ui choose Modey's Game
+ui wait 800
+ui press Join
+ui waitfor accept 30
+ui wait 3000
+ui value lobby-mode
+ui text #mapname
+ui text #players
+ui shot lan-stock-mode-guest
+ui click accept
+10 allies #0
+10 allies #1
+10 allies #2
+600 log after game frame 600
+900 quit

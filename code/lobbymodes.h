@@ -111,10 +111,26 @@ struct LobbyOptionType
 };
 
 
+// What one of the game's own modes asks of the teams. A mod's modes leave it FREE and use ForceNoTeams instead.
+enum class LobbyTeamRule
+{
+	FREE,
+	// Free For All: nobody has a team, and nobody can ally during the match.
+	NONE,
+	// Team Alliance: every player has a team, and the alliances stay as they are.
+	REQUIRED,
+};
+
+
 struct LobbyModeType
 {
 	std::string Name;
 	std::string UIName;
+	// What the mode is, in a sentence, for its tip; empty for a mod's mode.
+	std::string Tip;
+	LobbyTeamRule Teams = LobbyTeamRule::FREE;
+	// The players start with a base whatever the Bases switch says.
+	bool ForceBases = false;
 	// The rules overlay, as a path from the declaration folder.
 	std::string MapCode;
 	// The file name an older client's CustomIniPath gives the mode's overlay, which the same folder holds; empty when
@@ -184,6 +200,14 @@ struct LobbyLayoutType
 	bool NoTeams = false;
 	bool RandomStarts = false;
 	bool HumansOnly = false;
+	LobbyTeamRule Teams = LobbyTeamRule::FREE;
+	bool ForceBases = false;
+
+	// Whether a person or computer player who plays may have this team; -1 is no team.
+	bool Team_Allowed(int team) const;
+	// The team of a person in a network lobby: their own when they may have it, otherwise none, or where everyone needs a
+	// team the first or the second, whichever holds fewer of the others.
+	int Settled_Team(int team, std::vector<int> const & others) const;
 
 	// Every computer seat the map fixes, the people's allies first.
 	std::vector<LobbyEnemyType> Computers(void) const;
@@ -217,6 +241,27 @@ inline bool LobbyLayoutType::Side_Allowed(int side) const
 inline bool LobbyLayoutType::Color_Allowed(int color) const
 {
 	return(std::find(DisallowedColors.begin(), DisallowedColors.end(), color) == DisallowedColors.end());
+}
+
+
+inline bool LobbyLayoutType::Team_Allowed(int team) const
+{
+	if (Teams == LobbyTeamRule::REQUIRED) {
+		return(team >= 0);
+	}
+	return(team < 0 || (!Coop && Teams == LobbyTeamRule::FREE));
+}
+
+
+inline int LobbyLayoutType::Settled_Team(int team, std::vector<int> const & others) const
+{
+	if (Team_Allowed(team)) {
+		return(team);
+	}
+	if (Teams != LobbyTeamRule::REQUIRED) {
+		return(-1);
+	}
+	return(std::count(others.begin(), others.end(), 1) < std::count(others.begin(), others.end(), 0) ? 1 : 0);
 }
 
 
@@ -410,6 +455,9 @@ class LobbyDeclarationsClass
 			UNPLAYABLE,
 		};
 		NetworkReadType Network_Read(std::string_view text, LobbyChoiceType & choice, std::string * problem = nullptr) const;
+
+		// These are the game's own modes (stocklobby.h), not a mod's: the first is the match a lobby sets up without a mode.
+		bool Stock = false;
 
 		std::vector<LobbyModeType> Modes;
 		std::vector<LobbyOptionType> Options;

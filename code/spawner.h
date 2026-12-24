@@ -38,6 +38,13 @@ std::string Spawner_Describe_Session(void);
 // the multiplayer mode as a launch file's would, and the session keeps the choice for the scenario's overlays.
 void Spawner_Commit_Lobby_Choice(LobbyChoiceType const & choice, char const * map, bool network = false);
 
+// Plays the match the menus set up in the mode of the game a choice names: the mode's rules file applies, and the session
+// keeps the choice. The first mode changes nothing, so a match nobody chose a mode for is played as it always was.
+void Spawner_Commit_Stock_Mode(LobbyChoiceType const & choice);
+
+// Plays on in the mode the session's choice names, after a save is loaded; a save holds the choice and not the mode.
+void Spawner_Resume_Stock_Mode(void);
+
 // Plays the replay file from the menus. Answers false when the replay cannot be played, after the
 // player has been told why, and leaves the menus as they were.
 bool Spawner_Play_Replay(char const * path, bool & gameloaded);

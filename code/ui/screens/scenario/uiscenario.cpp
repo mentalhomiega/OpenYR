@@ -139,7 +139,7 @@ void UIScenarioPresenterClass::Rebuild(void)
 		std::map<std::string, int>::iterator const known = file.empty() ? first_of_file.end() : first_of_file.find(file);
 		if (known == first_of_file.end()) {
 			first_of_file[file.empty() ? std::to_string(index) + "#" : file] = index;
-			named[Lower(entry.Label)]++;
+			named[Lower(entry.Label)] += entry.InMode || !State.NamesInMode;
 			listed[index] = index;
 		} else {
 			listed[index] = known->second;

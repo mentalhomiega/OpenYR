@@ -1,0 +1,20 @@
+; Plays a skirmish in the stock game mode Megawealth, chosen from the Game Mode list of the skirmish lobby (docs/LOBBY_MODES.md, "The stock modes").
+; Expected: the lobby moves to the Megawealth copy of the map, MPMWMD.ini is processed, and refineries and harvesters are level 11.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/stock-mode-megawealth.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Uncapped -Filter "AUTOTEST|\[Lobby\]|Processing MP|Exception" -Settings "[Skirmish]<newline>Map=XMP03T4.MAP"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor lobby-mode 60
+ui wait 1000
+ui set lobby-mode 3
+ui wait 1000
+ui text #mapname
+ui shot stock-mode-megawealth
+ui click ok
+ui wait 1000
+5 canbuild GAREFN
+5 canbuild HARV
+5 canbuild ENGINEER
+30 quit

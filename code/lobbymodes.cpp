@@ -741,6 +741,8 @@ LobbyLayoutType LobbyDeclarationsClass::Layout(int mode, std::string_view file) 
 	layout.NoTeams = chosen.ForceNoTeams;
 	layout.RandomStarts = chosen.ForceRandomStarts;
 	layout.HumansOnly = chosen.HumanPlayersOnly;
+	layout.Teams = chosen.Teams;
+	layout.ForceBases = chosen.ForceBases;
 	layout.EnemiesAllied = CoopEnemiesAllied;
 
 	int const map = Find_Map(file);

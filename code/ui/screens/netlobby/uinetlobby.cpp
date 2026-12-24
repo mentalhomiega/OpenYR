@@ -694,7 +694,7 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 			Dirty({"host", "side", "sidetip", "teams", "team", "starts", "start", "colorname", "colortip", "colorstyle",
 				"mapname", "bases", "crates", "shortgame", "allies", "truce", "fog", "bridges", "engineer",
 				"redeploy", "superweapons", "buildoffally", "speed", "seatrow", "seatnote", "extraseats", "canaddseat", "canremoveseat", "aiplayersmax", "aiplayers", "ailevel", "ailocked", "sides", "units", "tech", "credits", "canaccept", "cango", "goforces", "forceopen", "forcetext",
-				"declared", "modes", "mode", "modetip", "settingrows", "pins"});
+				"declared", "modeson", "baseslocked", "allieslocked", "modes", "mode", "modetip", "settingrows", "pins"});
 			Dirty_Color_Picker(Model);
 
 			Show_Surface("preview", Shown, Data.State.Preview);
@@ -779,6 +779,9 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 				&& model.Bind("forcetext", &state.ForceText)
 				&& UI_Rml_Setting_Rows_Bind(model, "settingrows", state.LobbyRows)
 				&& model.Bind("declared", &state.Declared)
+				&& model.Bind("modeson", &state.HasModes)
+				&& model.Bind("baseslocked", &state.BasesLocked)
+				&& model.Bind("allieslocked", &state.AlliesLocked)
 				&& model.Bind("modes", &state.Modes)
 				&& model.Bind("mode", &state.Mode)
 				&& model.Bind("modetip", &state.ModeTip));

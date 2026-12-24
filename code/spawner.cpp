@@ -653,6 +653,37 @@ void Spawner_Commit_Lobby_Choice(LobbyChoiceType const & choice, char const * ma
 }
 
 
+// The mode of the game's table that a stock choice plays.
+static MPModeType Stock_Mode_Rules(LobbyChoiceType const & choice)
+{
+	bool found = false;
+	return(MPMode_Resolve(Lobby_Launch_Config(choice, Session.ScenarioFileName).GameMode, found));
+}
+
+
+void Spawner_Commit_Stock_Mode(LobbyChoiceType const & choice)
+{
+	Session.Options.LobbyChoice.clear();
+	if (Stock_Lobby_Mode(choice.Mode) < 0) {
+		return;
+	}
+	Session.Options.LobbyChoice = choice.Mode;
+	Spawner_Bind_Mode(Stock_Mode_Rules(choice));
+	DebugString("[Lobby] The match is played as %s.\n", choice.Mode.c_str());
+}
+
+
+void Spawner_Resume_Stock_Mode(void)
+{
+	if (Session.Type != GAME_NORMAL && Stock_Lobby_Mode(Session.Options.LobbyChoice) >= 0) {
+		MPMode_Set_Current(Stock_Mode_Rules(LobbyChoiceType::From_Text(Session.Options.LobbyChoice)));
+		DebugString("[Lobby] The saved match is played on as %s.\n", Session.Options.LobbyChoice.c_str());
+	} else if (Mod_Lobby().Is_Empty() && !Spawner_Is_Active()) {
+		MPMode_Clear_Current();
+	}
+}
+
+
 /// <summary>
 /// Describes the skirmish or LAN match a menu committed to the session as launch file text, so that a launch
 /// can start the same match again: the options, the people's seats, the computers' seats with their

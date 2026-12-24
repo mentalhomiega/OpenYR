@@ -2078,6 +2078,25 @@ CnCNetRoomConfigType Guest_Config(std::string const & nick, std::string const & 
 }
 
 
+// The teams a game mode rules: Team Alliance gives everyone one and spreads the people over two, Free For All takes them away.
+void Test_Mode_Teams(void)
+{
+	std::string const build = "1234abcd";
+	CnCNetRoomClass host = Wide_Host({"Host", "Guest"}, build, false);
+	CnCNetRoomLimitsType limits;
+	limits.MaxPlayers = 4;
+	Check(host.Players()[0].Team == -1 && host.Players()[1].Team == -1, "mode teams: a room starts without teams");
+
+	limits.Layout.Teams = LobbyTeamRule::REQUIRED;
+	host.Set_Limits(limits);
+	Check(host.Players()[0].Team == 0 && host.Players()[1].Team == 1, "mode teams: a mode that needs teams puts two people on two teams");
+
+	limits.Layout.Teams = LobbyTeamRule::NONE;
+	host.Set_Limits(limits);
+	Check(host.Players()[0].Team == -1 && host.Players()[1].Team == -1, "mode teams: a mode without teams takes them away");
+}
+
+
 void Test_Wide_Room(void)
 {
 	std::string const build = Build_Id("a48ea63", false, "x64", 0x20000);
@@ -2629,6 +2648,7 @@ int main(void)
 	Test_Spawn();
 	Test_Room_Line_Limit();
 	Test_Room_Options_Line_Limit();
+	Test_Mode_Teams();
 	Test_Wide_Room();
 	Test_Match_End_Marker();
 	Test_TCP_Stop();

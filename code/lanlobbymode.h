@@ -7,7 +7,7 @@
  * See LICENSE.md for applicable additional terms and warranty disclaimers.
  ******************************************************************************/
 
-// The game mode and options of a mod's declared lobby (docs/LOBBY_MODES.md) in a LAN game: the host's choice, and the
+// The game mode and options of a mod's declared lobby, or the game's own mode (docs/LOBBY_MODES.md), in a LAN game: the host's choice, and the
 // one a guest received from it.
 
 #pragma once
@@ -17,14 +17,14 @@
 #include <string>
 
 
-// Whether a mod declares a lobby for network games.
+// Whether a LAN game has modes to choose from: a mod's, or the game's own.
 bool Lan_Lobby_Offered(void);
 
 // The host's choice, kept while the game runs so that a new LAN game starts where the last one left off.
 LobbyChoiceType & Lan_Lobby_Host_Choice(void);
 
 // Gives the host's choice a mode that can be played.
-void Lan_Lobby_Settle_Host(void);
+void Lan_Lobby_Settle_Host(bool opening = false);
 
 // The host sends its choice to every guest, with the other game options.
 void Lan_Lobby_Send(void);

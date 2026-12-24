@@ -16,7 +16,7 @@
 	<link type="text/rcss" href="lobbyextras.rcss"/>
 	<link type="text/rcss" href="colorpick.rcss"/>
 </head>
-<body class="lobby" template="dialog" data-model="skirmish">
+<body class="lobby" template="dialog" data-model="skirmish" data-class-stockmodes="modeson && !declared">
 	<p id="title">Skirmish</p>
 	<div id="columns">
 		<div id="left">
@@ -51,7 +51,7 @@
 					</div>
 					<div class="cell col-team">
 						<select class="pick team" data-attr-id="'team' + row" data-attrif-disabled="!slot.playing || slot.locked || teamslocked" data-attr-desc="slot.locked ? slot.note : 'Seats on the same team are allies.'" data-event-change="queue('slotteam', row, ev.value)">
-							<option data-for="entry : teams" data-attr-value="it_index" data-attrif-selected="it_index == slot.team">{{entry.label}}</option>
+							<option data-for="entry : teams" data-attr-value="it_index" data-attrif-selected="it_index == slot.team" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
 						</select>
 					</div>
 				</div>
@@ -76,7 +76,7 @@
 				<template src="setting-rows"/>
 			</div>
 			<div id="switches" class="frame" data-if="!declared">
-				<label class="check" id="switch-bases" desc="Players begin with an MCV. Off, they begin with units only."><input type="checkbox" data-attrif-checked="bases" data-event-click="queue('bases', bases ? 0 : 1)"/>Bases</label>
+				<label class="check" id="switch-bases" desc="Players begin with an MCV. Off, they begin with units only."><input type="checkbox" data-attrif-checked="bases || baseslocked" data-attrif-disabled="baseslocked" data-event-click="queue('bases', bases ? 0 : 1)"/>Bases</label>
 				<label class="check" desc="Bonus crates appear on the map for anyone to collect."><input type="checkbox" data-attrif-checked="crates" data-event-click="queue('crates', crates ? 0 : 1)"/>Crates</label>
 				<label class="check" desc="Ground you are not looking at is hidden, so you cannot see enemy moves."><input type="checkbox" data-attrif-checked="fog" data-event-click="queue('fog', fog ? 0 : 1)"/>Fog Of War</label>
 				<label class="check" desc="Bridges can be destroyed, which cuts the way across."><input type="checkbox" data-attrif-checked="bridges" data-event-click="queue('bridges', bridges ? 0 : 1)"/>Bridges Destroyable</label>
@@ -96,8 +96,8 @@
 			</div>
 			<span class="caption" id="mapname">{{mapname}}</span>
 			<button id="pick" class="mid" desc="Choose another map to play on." data-event-click="queue('map')">Change Map</button>
-			<div id="lobby-mode-frame" class="frame" data-if="declared">
-				<span class="caption">Game Mode</span>
+			<div id="lobby-mode-frame" class="frame" data-if="modeson">
+				<span class="caption">Game Mode<span class="colon" data-if="!declared">:</span></span>
 				<select id="lobby-mode" data-attr-desc="modetip != '' ? modetip : 'The rules of the match. Some modes set options for you.'" data-event-change="queue('lobbymode', ev.value)">
 					<option data-for="entry : modes" data-attr-value="it_index" data-attrif-selected="it_index == mode" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
 				</select>

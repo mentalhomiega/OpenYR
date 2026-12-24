@@ -116,6 +116,7 @@
 #include "side.h"
 #include "sidebar.h"
 #include "smudtype.h"
+#include "spawner.h"
 #include "stimer.h"
 #include "sun.h"
 #include "super.h"
@@ -1365,6 +1366,7 @@ bool Load_Game(const char *file_name)
 	}
 
 	SaveManager.Note_Mission_Save(file_name);
+	Spawner_Resume_Stock_Mode();
 
 	DebugString("LOADING GAME [%s] - Complete\n", file_name);
 	DebugString("Load took %lld ms with %u file probes opened\n\n",

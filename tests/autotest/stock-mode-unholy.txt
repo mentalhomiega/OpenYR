@@ -1,0 +1,25 @@
+; Plays a skirmish in the stock game mode Unholy Alliance, chosen from the Game Mode list of the skirmish lobby (docs/LOBBY_MODES.md, "The stock modes").
+; Expected: each house starts with an AMCV, an SMCV and a PCV although Bases was off, and the Bases box reads ticked and locked.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/stock-mode-unholy.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Uncapped -Filter "AUTOTEST|\[Lobby\]|Processing MP|Exception" -Settings "[Skirmish]<newline>Map=XMP03T4.MAP"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor lobby-mode 60
+ui wait 1000
+ui click switch-bases
+ui wait 500
+ui set lobby-mode 2
+ui wait 1000
+ui attr #switch-bases input checked
+ui attr #switch-bases input disabled
+ui text #mapname
+ui shot stock-mode-unholy
+ui click ok
+ui wait 1000
+1 where AMCV
+1 where SMCV
+1 where PCV
+5 canbuild GAPILE
+30 quit

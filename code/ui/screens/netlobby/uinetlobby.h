@@ -218,6 +218,9 @@ struct UINetLobbyState
 	bool CanRemoveSeat = false;
 	std::string SeatNote;
 	int AILevel = 0;
+	/// The mode sets the Bases or the Allies allowed switch.
+	bool BasesLocked = false;
+	bool AlliesLocked = false;
 	/// A co-op or challenge map fixes the computer players and their level, so the host cannot change them.
 	bool AILocked = false;
 	int UnitCount = 0;
@@ -234,6 +237,8 @@ struct UINetLobbyState
 	/// as rows, which take the place of the switches and the sliders but the AI ones. Declared is false, and the rest
 	/// empty, when no mod declares one. A guest's mode and rows are the host's, locked.
 	bool Declared = false;
+	/// Whether there are modes to choose from: a mod's, or the game's own, which keep the switches and sliders.
+	bool HasModes = false;
 	std::vector<UINetOption> Modes;
 	int Mode = 0;
 	std::string ModeTip;
@@ -367,8 +372,9 @@ inline constexpr char UI_NET_LOBBY_KEY[] = "LobbyOption";
 void UI_Net_Fill_Lobby(UINetLobbyState & state, LobbyDeclarationsClass const & lobby, LobbyChoiceType const & choice, bool read_only);
 // Greys the countries a co-op or challenge map bars, in a list that holds only countries.
 void UI_Net_Bar_Sides(UINetLobbyState & state, LobbyLayoutType const & layout);
-// Shows what a co-op or challenge map fixes, after the player rows and the options are filled: a locked row for each
-// computer seat, and the AI players and level locked at the map's. `room` names the lobby in an autotest's log.
+// Shows what the mode and the map fix, after the player rows, the teams and the options are filled: the teams, the bases
+// and the alliances a mode of the game rules, and for a co-op or challenge map a locked row for each computer seat, and the
+// AI players and level locked at the map's. `room` names the lobby in an autotest's log.
 void UI_Net_Show_Layout(UINetLobbyState & state, LobbyLayoutType const & layout, char const * room);
 
 UINetLobbyServiceClass & UI_Net_Lobby_Service(void);
