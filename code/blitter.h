@@ -93,6 +93,10 @@ class Blitter {
 		// Fills desc and returns true for the kinds a GPU renderer can draw; false for every other kind.
 		virtual bool Describe(BlitDesc & desc) const {return(false);}
 
+		// Fills desc and returns true for a kind that also writes depth wherever it draws, which only the GPU tile
+		// layer draws; false for every other kind.
+		virtual bool Describe_Depth_Write(BlitDesc & desc) const {return(false);}
+
 		void Blit(void * dest, void const * source, int length) const {if (dest < source) BlitBackward(dest, source, length); else BlitForward(dest, source, length);}
 };
 

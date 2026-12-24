@@ -19,6 +19,7 @@
 #include <bgfx/embedded_shader.h>
 #include "bgfxviews.hh"
 #include <cstring>
+#include <utility>
 #include <vector>
 
 #include "shaders/mapdraw/fs_maplayer.bin.h"
@@ -36,13 +37,23 @@ static uint64_t const POINT_CLAMP = BGFX_SAMPLER_MIN_POINT | BGFX_SAMPLER_MAG_PO
 
 // The store grows by this many rows of texels at a time.
 static int const STORE_ROW_STEP = 256;
+// A blit arena grows by this many rows of bytes at a time.
+static int const ARENA_ROW_STEP = 1024;
 
 enum
 {
 	MODE_TILE,
 	MODE_FLAT,
-	MODE_FAR
+	MODE_FAR,
+	MODE_BLIT,
+	MODE_MOVE
 };
+
+static uint64_t const STATE_COLOUR = BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A;
+static uint64_t const STATE_DEPTH_ONLY = BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_ALWAYS;
+// A blit's alpha is the share of the colour under the pixel that stays: none for a copy, one half below a pixel that
+// darkens. Both kinds have this one state, so that a run of them is one draw.
+static uint64_t const STATE_BLIT = BGFX_STATE_WRITE_RGB | BGFX_STATE_BLEND_FUNC(BGFX_STATE_BLEND_ONE, BGFX_STATE_BLEND_SRC_ALPHA);
 
 static bool _Started = false;
 static bool _Failed = false;
@@ -52,6 +63,18 @@ static bgfx::UniformHandle _TilesSampler = BGFX_INVALID_HANDLE;
 static bgfx::UniformHandle _LayerSampler = BGFX_INVALID_HANDLE;
 static bgfx::UniformHandle _LayerDepthSampler = BGFX_INVALID_HANDLE;
 static bgfx::UniformHandle _LayerUniform = BGFX_INVALID_HANDLE;
+static bgfx::UniformHandle _PixelSampler = BGFX_INVALID_HANDLE;
+static bgfx::UniformHandle _ZShapeSampler = BGFX_INVALID_HANDLE;
+
+// The colour indices and depth shapes of the shape blits a frame repeats, in rows of GPU_LAYER_STORE_WIDTH bytes.
+struct Arena
+{
+	bgfx::TextureHandle Texture = BGFX_INVALID_HANDLE;
+	int Rows = 0;
+};
+
+static Arena _PixelArena;
+static Arena _ZShapeArena;
 
 // The layer: a colour and a depth target of the map area's size, addressed as a ring in both directions, so that a
 // scroll moves _OriginX, _OriginY, the texel of the area's top left pixel, and copies nothing.
@@ -62,6 +85,13 @@ static int _Width = 0;
 static int _Height = 0;
 static int _OriginX = 0;
 static int _OriginY = 0;
+
+// The targets of the size before a view change, for the frame that moves their picture into the new ones, and their
+// origin and size.
+static bgfx::TextureHandle _OldColour = BGFX_INVALID_HANDLE;
+static bgfx::TextureHandle _OldDepth = BGFX_INVALID_HANDLE;
+static bgfx::FrameBufferHandle _OldTarget = BGFX_INVALID_HANDLE;
+static float _OldLayer[4] = {};
 
 // True while the targets hold every draw recorded since the full redraw _Epoch counts.
 static bool _Complete = false;
@@ -83,6 +113,7 @@ static std::uint32_t _ReadFrame = 0;
 static std::vector<unsigned char> _ReadPixels;
 static std::vector<unsigned short> _ExpectedColour;
 static std::vector<unsigned short> _ExpectedDepth;
+static Rect _ExpectedPart;
 static int _ExpectedFrame = 0;
 
 
@@ -105,6 +136,8 @@ static bool Start(void)
 	_LayerSampler = bgfx::createUniform("s_layer", bgfx::UniformType::Sampler);
 	_LayerDepthSampler = bgfx::createUniform("s_layerz", bgfx::UniformType::Sampler);
 	_LayerUniform = bgfx::createUniform("u_layer", bgfx::UniformType::Vec4);
+	_PixelSampler = bgfx::createUniform("s_layerpix", bgfx::UniformType::Sampler);
+	_ZShapeSampler = bgfx::createUniform("s_zshape", bgfx::UniformType::Sampler);
 	_Failed = false;
 	_Started = true;
 	return(true);
@@ -119,6 +152,40 @@ static void Destroy_Targets(void)
 	_Width = 0;
 	_Height = 0;
 	_Complete = false;
+}
+
+
+static void Release_Old_Targets(void)
+{
+	Release_Handle(_OldTarget);
+	Release_Handle(_OldColour);
+	Release_Handle(_OldDepth);
+}
+
+
+static bool Size_Targets(int width, int height);
+
+
+// Makes targets of the new size and keeps the ones in use as the old targets, which the first draws of the frame
+// read. False leaves no targets.
+static bool Move_Targets(int width, int height)
+{
+	if (!bgfx::isValid(_Target)) {
+		return(false);
+	}
+	Release_Old_Targets();
+	_OldLayer[0] = (float)_OriginX;
+	_OldLayer[1] = (float)_OriginY;
+	_OldLayer[2] = (float)_Width;
+	_OldLayer[3] = (float)_Height;
+	_OldColour = std::exchange(_Colour, bgfx::TextureHandle(BGFX_INVALID_HANDLE));
+	_OldDepth = std::exchange(_Depth, bgfx::TextureHandle(BGFX_INVALID_HANDLE));
+	_OldTarget = std::exchange(_Target, bgfx::FrameBufferHandle(BGFX_INVALID_HANDLE));
+	if (!Size_Targets(width, height)) {
+		Release_Old_Targets();
+		return(false);
+	}
+	return(true);
 }
 
 
@@ -181,11 +248,39 @@ static bool Send_Store(GpuLayerState const & state)
 }
 
 
+// Makes the arena's texture hold bytes, which a frame's blits read by offset.
+static bool Send_Arena(Arena & arena, void const * bytes, std::size_t size)
+{
+	std::size_t const rowsneeded = (size + GPU_LAYER_STORE_WIDTH - 1) / GPU_LAYER_STORE_WIDTH;
+	if (rowsneeded > bgfx::getCaps()->limits.maxTextureSize) {
+		return(false);
+	}
+	int const rows = (int)rowsneeded;
+	if (!bgfx::isValid(arena.Texture) || rows > arena.Rows) {
+		Release_Handle(arena.Texture);
+		arena.Rows = std::min(std::max((rows + ARENA_ROW_STEP - 1) / ARENA_ROW_STEP, 1) * ARENA_ROW_STEP, (int)bgfx::getCaps()->limits.maxTextureSize);
+		arena.Texture = Create_Texture(GPU_LAYER_STORE_WIDTH, arena.Rows, bgfx::TextureFormat::R8, POINT_CLAMP);
+		if (!bgfx::isValid(arena.Texture)) {
+			arena.Rows = 0;
+			return(false);
+		}
+		Slow_Draw_Note(SLOW_DRAW_TEXTURE_MADE);
+	}
+	if (size == 0) {
+		return(true);
+	}
+	bgfx::Memory const * const memory = bgfx::alloc((uint32_t)rows * GPU_LAYER_STORE_WIDTH);
+	std::memcpy(memory->data, bytes, size);
+	std::memset(memory->data + size, 0, memory->size - size);
+	bgfx::updateTexture2D(arena.Texture, 0, 0, 0, 0, GPU_LAYER_STORE_WIDTH, (uint16_t)rows, memory);
+	return(true);
+}
+
+
 // A run of quads that one draw call takes.
 struct LayerDraw
 {
-	int Mode;
-	bool Depth;
+	uint64_t State;
 	int First;
 	int Count;
 };
@@ -203,10 +298,10 @@ static int Wrapped(int value, int size)
 
 // Adds the quad of width by height area pixels at x, y, which shows the image from sx, sy, split where it crosses
 // the edges of the targets' ring.
-static void Add_Quad(int mode, bool depth, int x, int y, int width, int height, int sx, int sy, float const * t1, float value)
+static void Add_Quad(uint64_t state, int x, int y, int width, int height, int sx, int sy, float const * t1, float const * t2, float const * t3)
 {
-	if (_Draws.empty() || _Draws.back().Mode != mode || _Draws.back().Depth != depth) {
-		_Draws.push_back(LayerDraw{ mode, depth, (int)_Vertices.size(), 0 });
+	if (_Draws.empty() || _Draws.back().State != state) {
+		_Draws.push_back(LayerDraw{ state, (int)_Vertices.size(), 0 });
 	}
 	int const left = Wrapped(x + _OriginX, _Width);
 	int const top = Wrapped(y + _OriginY, _Height);
@@ -234,8 +329,8 @@ static void Add_Quad(int mode, bool depth, int x, int y, int width, int height, 
 			v.T0[2] = (float)(x + dx) + corner[0];
 			v.T0[3] = (float)(y + dy) + corner[1];
 			std::memcpy(v.T1, t1, sizeof(v.T1));
-			v.T2[0] = value;
-			v.T2[1] = (float)mode;
+			std::memcpy(v.T2, t2, sizeof(v.T2));
+			std::memcpy(v.T3, t3, sizeof(v.T3));
 			_Vertices.push_back(v);
 		}
 		_Draws.back().Count += 6;
@@ -246,8 +341,9 @@ static void Add_Quad(int mode, bool depth, int x, int y, int width, int height, 
 static void Add_Far(int x, int y, int width, int height)
 {
 	static float const none[4] = { 0.0f, 1.0f, 0.0f, -1.0f };
+	static float const far[4] = { 65535.0f, (float)MODE_FAR, 0.0f, 0.0f };
 	if (width > 0 && height > 0) {
-		Add_Quad(MODE_FAR, true, x, y, width, height, 0, 0, none, 65535.0f);
+		Add_Quad(STATE_DEPTH_ONLY, x, y, width, height, 0, 0, none, far, none);
 	}
 }
 
@@ -279,24 +375,41 @@ static void Build_Draws(std::vector<GpuLayerOp> const & ops, GpuMapLayerTables c
 			case GpuLayerOp::DEPTH_RECT:
 				Add_Far(op.X, op.Y, op.Width, op.Height);
 				break;
+			case GpuLayerOp::RESIZE: {
+				static float const move[4] = { 0.0f, (float)MODE_MOVE, 0.0f, 0.0f };
+				static float const none[4] = { 0.0f, 0.0f, -1.0f, 0.0f };
+				Add_Far(0, 0, _Width, _Height);
+				Add_Quad(STATE_COLOUR | STATE_DEPTH_ONLY, op.X, op.Y, op.Width, op.Height, op.SourceX, op.SourceY, _OldLayer, move, none);
+				break;
+			}
 			case GpuLayerOp::TILE: {
 				float t1[4] = { (float)op.Image, (float)op.Pitch, 0.0f, -1.0f };
 				tables.Rows(op.Translator, op.Remap, op.Level, t1[2], t1[3]);
-				Add_Quad(op.DepthOnly ? MODE_FLAT : MODE_TILE, op.Depth, op.X, op.Y, op.Width, op.Height, op.SourceX, op.SourceY, t1, (float)op.Value);
+				float const t2[4] = { (float)op.Value, (float)(op.DepthOnly ? MODE_FLAT : MODE_TILE), 0.0f, 0.0f };
+				static float const t3[4] = { 0.0f, 0.0f, -1.0f, 0.0f };
+				uint64_t const state = op.DepthOnly ? STATE_DEPTH_ONLY : op.Depth ? STATE_COLOUR | BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_LEQUAL : STATE_COLOUR;
+				Add_Quad(state, op.X, op.Y, op.Width, op.Height, op.SourceX, op.SourceY, t1, t2, t3);
+				break;
+			}
+			case GpuLayerOp::BLIT: {
+				float t1[4] = { (float)op.Image, (float)op.Pitch, 0.0f, -1.0f };
+				if (op.Translator != NULL) {
+					tables.Rows(op.Translator, op.Remap, op.Level, t1[2], t1[3]);
+				}
+				// The arenas outgrow the whole numbers a float holds, so an offset goes as a row and a column.
+				t1[0] = (float)(op.Image / GPU_LAYER_STORE_WIDTH);
+				float const t2[4] = { (float)op.ZFirst, (float)(MODE_BLIT + (op.Blend == GpuLayerOp::DARKEN ? 8 : 0)), (float)(op.ZFraction + GPU_LAYER_Z_STEP_LIMIT * op.ZNumerator), (float)(op.Image % GPU_LAYER_STORE_WIDTH) };
+				float const t3[4] = { (float)op.ZDenominator, (float)op.ZWrap, op.ZShape < 0 ? -1.0f : (float)(op.ZShape / GPU_LAYER_STORE_WIDTH), op.ZShape < 0 ? 0.0f : (float)(op.ZShape % GPU_LAYER_STORE_WIDTH) };
+				uint64_t state = STATE_BLIT;
+				if (op.DepthTest) {
+					// The blitters draw a pixel whose depth is below the layer's.
+					state |= BGFX_STATE_DEPTH_TEST_LESS | (op.DepthWrite ? BGFX_STATE_WRITE_Z : 0);
+				}
+				Add_Quad(state, op.X, op.Y, op.Width, op.Height, 0, 0, t1, t2, t3);
 				break;
 			}
 		}
 	}
-}
-
-
-static uint64_t State_Of(LayerDraw const & draw)
-{
-	if (draw.Mode == MODE_FAR || draw.Mode == MODE_FLAT) {
-		return(BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_ALWAYS);
-	}
-	uint64_t const colour = BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A;
-	return(draw.Depth ? colour | BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_LEQUAL : colour);
 }
 
 
@@ -326,8 +439,14 @@ static bool Submit_Draws(GpuMapLayerTables const & tables)
 		}
 		tables.Bind();
 		bgfx::setTexture(0, _TilesSampler, _Store);
+		bgfx::setTexture(5, _ZShapeSampler, _ZShapeArena.Texture);
+		bgfx::setTexture(7, _PixelSampler, _PixelArena.Texture);
+		if (bgfx::isValid(_OldColour)) {
+			bgfx::setTexture(8, _LayerSampler, _OldColour);
+			bgfx::setTexture(9, _LayerDepthSampler, _OldDepth);
+		}
 		bgfx::setVertexBuffer(0, &buffer, (uint32_t)draw.First, (uint32_t)draw.Count);
-		bgfx::setState(State_Of(draw));
+		bgfx::setState(draw.State);
 		bgfx::submit(VIEW_MAPLAYER, _Program);
 	}
 	Perf_Count(PERF_COUNT_GPU_LAYER_QUADS, count / 6);
@@ -340,7 +459,8 @@ static void Log_Unchecked(char const * why)
 	std::vector<unsigned short> colour;
 	std::vector<unsigned short> depth;
 	int frame = 0;
-	if (GpuLayer_Check_Expected(colour, depth, frame)) {
+	Rect part;
+	if (GpuLayer_Check_Expected(colour, depth, frame, part)) {
 		DebugString("GPU_LAYER frame %d: not compared, %s\n", frame, why);
 	}
 }
@@ -353,7 +473,7 @@ static void Start_Check(GpuMapLayerTables const & tables)
 		return;
 	}
 	int frame = 0;
-	if (!GpuLayer_Check_Expected(_ExpectedColour, _ExpectedDepth, frame)) {
+	if (!GpuLayer_Check_Expected(_ExpectedColour, _ExpectedDepth, frame, _ExpectedPart)) {
 		return;
 	}
 	_ExpectedFrame = frame;
@@ -411,7 +531,7 @@ void GpuMapLayer_For_Each_Table(std::function<void(unsigned short const *, Alpha
 		return;
 	}
 	for (GpuLayerOp const & op : *state.Ops) {
-		if (op.Kind == GpuLayerOp::TILE) {
+		if ((op.Kind == GpuLayerOp::TILE || op.Kind == GpuLayerOp::BLIT) && op.Translator != NULL) {
 			visit(op.Translator, op.Remap);
 		}
 	}
@@ -426,11 +546,13 @@ void GpuMapLayer_Submit(GpuMapLayerTables const & tables)
 		Log_Unchecked("the record is not whole since the last full redraw");
 		return;
 	}
-	if (!Start() || !Size_Targets(state.Width, state.Height)) {
+	bool const fresh = state.Epoch != _Epoch || !_Complete;
+	bool const moved = !fresh && !state.Ops->empty() && state.Ops->front().Kind == GpuLayerOp::RESIZE;
+	if (!Start() || !(moved ? Move_Targets(state.Width, state.Height) : Size_Targets(state.Width, state.Height))) {
 		GpuLayer_Invalidate("the GPU has no layer targets");
+		_Complete = false;
 		return;
 	}
-	bool const fresh = state.Epoch != _Epoch || !_Complete;
 	if (fresh && (state.Ops->empty() || state.Ops->front().Kind != GpuLayerOp::DEPTH_CLEAR)) {
 		// The targets miss draws that are no longer in the record.
 		GpuLayer_Invalidate("the GPU's layer missed draws");
@@ -438,11 +560,14 @@ void GpuMapLayer_Submit(GpuMapLayerTables const & tables)
 		return;
 	}
 	Build_Draws(*state.Ops, tables);
-	if (!Send_Store(state) || !Submit_Draws(tables)) {
+	if (!Send_Store(state) || !Send_Arena(_PixelArena, state.Pixels->data(), state.Pixels->size())
+		|| !Send_Arena(_ZShapeArena, state.ZShapes->data(), state.ZShapes->size()) || !Submit_Draws(tables)) {
 		GpuLayer_Invalidate("the layer's draws do not fit the frame");
+		Release_Old_Targets();
 		_Complete = false;
 		return;
 	}
+	Release_Old_Targets();
 	_Epoch = state.Epoch;
 	_Complete = true;
 	GpuLayer_Taken();
@@ -464,7 +589,11 @@ void GpuMapLayer_After_Frame(std::uint32_t frame)
 	int colours = 0;
 	int depths = 0;
 	std::size_t first = pixels;
+	Rect box;
 	for (std::size_t i = 0; i < pixels; i++) {
+		if (!_ExpectedPart.Is_Overlapping(Rect((int)(i % _ReadWidth), (int)(i / _ReadWidth), 1, 1))) {
+			continue;
+		}
 		unsigned char const * const read = &_ReadPixels[i * 4];
 		// The readback is BGRA or RGBA by renderer; Direct3D 11 gives RGBA for an RGBA8 texture.
 		unsigned const colour = (unsigned)read[0] << 8 | read[1];
@@ -473,17 +602,18 @@ void GpuMapLayer_After_Frame(std::uint32_t frame)
 		bool const depthdiffers = depth != _ExpectedDepth[i];
 		colours += colourdiffers;
 		depths += depthdiffers;
-		if ((colourdiffers || depthdiffers) && first == pixels) {
-			first = i;
+		if (colourdiffers || depthdiffers) {
+			first = std::min(first, i);
+			box = Union(box, Rect((int)(i % _ReadWidth), (int)(i / _ReadWidth), 1, 1));
 		}
 	}
 	if (first == pixels) {
-		DebugString("GPU_LAYER frame %d: %dx%d, colour differing 0, depth differing 0\n", _ExpectedFrame, _ReadWidth, _ReadHeight);
+		DebugString("GPU_LAYER frame %d: %dx%d, colour differing 0, depth differing 0\n", _ExpectedFrame, _ExpectedPart.Width, _ExpectedPart.Height);
 		return;
 	}
 	unsigned char const * const read = &_ReadPixels[first * 4];
-	DebugString("GPU_LAYER frame %d: %dx%d, colour differing %d, depth differing %d, first at %d,%d: colour %04x for %04x, depth %04x for %04x\n",
-		_ExpectedFrame, _ReadWidth, _ReadHeight, colours, depths, (int)(first % _ReadWidth), (int)(first / _ReadWidth),
+	DebugString("GPU_LAYER frame %d: %dx%d, colour differing %d, depth differing %d, within %dx%d at %d,%d, first at %d,%d: colour %04x for %04x, depth %04x for %04x\n",
+		_ExpectedFrame, _ExpectedPart.Width, _ExpectedPart.Height, colours, depths, box.Width, box.Height, box.X, box.Y, (int)(first % _ReadWidth), (int)(first / _ReadWidth),
 		(unsigned)read[0] << 8 | read[1], _ExpectedColour[first], (unsigned)read[2] << 8 | read[3], _ExpectedDepth[first]);
 }
 
@@ -491,7 +621,12 @@ void GpuMapLayer_After_Frame(std::uint32_t frame)
 void GpuMapLayer_Shutdown(void)
 {
 	Destroy_Targets();
+	Release_Old_Targets();
 	Release_Handle(_Store);
+	Release_Handle(_PixelArena.Texture);
+	Release_Handle(_ZShapeArena.Texture);
+	_PixelArena.Rows = 0;
+	_ZShapeArena.Rows = 0;
 	_StoreRows = 0;
 	_StoreSent = 0;
 	Release_Handle(_ReadTarget);
@@ -502,7 +637,7 @@ void GpuMapLayer_Shutdown(void)
 	_ReadPending = false;
 	Release_Handle(_Program);
 	Release_Handle(_ReadProgram);
-	for (bgfx::UniformHandle * uniform : { &_TilesSampler, &_LayerSampler, &_LayerDepthSampler, &_LayerUniform }) {
+	for (bgfx::UniformHandle * uniform : { &_TilesSampler, &_LayerSampler, &_LayerDepthSampler, &_LayerUniform, &_PixelSampler, &_ZShapeSampler }) {
 		Release_Handle(*uniform);
 	}
 	_Started = false;

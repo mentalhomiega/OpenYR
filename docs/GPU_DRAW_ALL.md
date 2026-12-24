@@ -277,7 +277,7 @@ Order: what causes the longest frames first, then what the processor pays in eve
 | Stage | What moves to the GPU | Removes | Key | Check |
 |---|---|---|---|---|
 | 0 (done) | Nothing: the slow sample log, the vertex room, interface-only redraws | A software fallback for large selections; four needless layer redraws | None | `gpu-mass-select.txt`, `gpu-mass-select-check.txt`, `hud-redraw-keeps-layer.txt`, the `PerfStat` unit test |
-| 1 | The tile layer, in the five steps of the `gpu-terrain` design: ground tiles; the layer's shape blits; layer targets; the kept targets with the software layer stopped; shroud, fog and light as shader inputs | Full redraws of 70 to 190 ms, the layer, depth and alpha uploads, the deferred light fade | `GpuTerrain`, off | `gpucheck` with 0 pixels differing at each step; `drawevents` with no layer redraw for a light change at step 5 |
+| 1 (steps 1 and 2 done) | The tile layer, in the five steps of the `gpu-terrain` design: ground tiles; the layer's shape blits; layer targets; the kept targets with the software layer stopped; shroud, fog and light as shader inputs | Full redraws of 70 to 190 ms, the layer, depth and alpha uploads, the deferred light fade | `GpuTerrain`, off | `layercheck` at steps 1 and 2 and `gpucheck` from step 3, with 0 pixels differing at each step; `drawevents` with no layer redraw for a light change at step 5 |
 | 2 | The interface: `HudFramework` on by default, then documents or quads for the super weapon bar, the side counters and the frame graph, and textures for the radar, the build icons and the power bar | 0.25 ms a draw on ETOTAL, and the frame's key fill, copy, compare and widening | `HudFramework` | The interface tests in both styles; a draw with no frame upload |
 | 3 | Marks and quads: health bars and pips as one instanced quad a bar, and every blit as an instance in place of six vertices | 7.5 ms a draw for a very large selection; the vertex limit | `GpuInstancedQuads`, off | `gpu-mass-select-check.txt` at 0 differing |
 | 4 | Effects that force a software pass: the chronoshift effect as a shader, the RING1 glow, and the screen shake as an offset of the map layer | The software pass and the whole-frame copies while they run | With the effect | `gpucheck` during the effect |
@@ -287,16 +287,113 @@ Order: what causes the longest frames first, then what the processor pays in eve
 
 ### Stage 1 on this base
 
-The `gpu-terrain` branch holds the design (`docs/GPU_TERRAIN.md` there) and its step 1, 2,313 commits behind this
-base. Its commit applies here with 16 conflicts in ten files, two of them source files of the map pass
-(`gpumap.cpp`, three conflicts, and `cell.cpp`, one); the rest are key tables, counters and documents. The map pass
-has changed under it since: the tile layer is read in place, passes gather their blits, and draws are kept between
-passes. So the step must pass `gpucheck` again here before anything is built on it.
+Steps 1 and 2 are in, behind `[Video] GpuTerrain`, which stays off: with it on the GPU keeps a second copy of the
+layer and nothing reads that copy yet, so it costs time and memory and makes no frame shorter. Steps 3 to 5 are not
+started.
 
-The earlier work was set aside because terrain was not the bottleneck: `draw.terrain` is 0.04 ms a draw. The
-measurements above agree with that for the average and disagree for the worst frame: every draw over 100 ms is a
-redraw of the layer. Stage 1 is therefore worth its cost only when it reaches step 4, where the software layer
-stops; steps 1 to 3 draw both and make nothing faster.
+**How the layer is kept.** We did not rebuild the layer from the map on the GPU, as the `gpu-terrain` design did.
+The background pass of `Tactical::Render` already knows what to draw and in what order, for a full redraw, a scroll
+strip, a redrawn cell and a dirty rectangle alike, so `gpulayer.cpp` records what it draws and `gpumaplayer.cpp`
+repeats the record in order into two kept targets:
+
+- The record holds the clear of the depth, each scroll, each depth rectangle the pass wipes, each ground tile
+  (`IsometricTileTypeClass::Draw_Tile`), each shape blit and plain blit into the layer (through the
+  `Blit_Record_RLE` and `Blit_Record_Bit` hooks of `blit.h`, which the software drawing still follows), and a view
+  change. A full redraw starts the record again.
+- The colour target is RGBA16 with each channel of the 565 colour in its top bits, so that the halving a shadow
+  does loses nothing however often it repeats. The depth target is D16 and holds the map's row depth. Both are
+  rings, as the software layer and `DepthBuffer` are, so a scroll moves an origin and draws only the new strips.
+- Tile pictures are kept in a store texture. The colour indices and depth shapes of the blits go up each frame in
+  two byte arenas. Their offsets pass 2^24 on a full redraw at 3840x2160, which a float in a vertex cannot hold, so
+  the shader gets each offset as a row and a column.
+- Both kinds of blit, the copy and the shadow that halves, share one blend state (the colour plus the colour below
+  times the alpha the shader writes), so a run of them is one draw call. A full redraw is then a handful of draw
+  calls; as separate states it was over a thousand on a stock map at 1280x720.
+
+This order differs from the plan's (light as a shader input second). A full redraw of the GPU layer costs the walk
+over the map that makes the record and no drawing on the processor, so light, shroud and fog as shader inputs become
+a later saving and not a condition for removing the long frames. What removes them is step 4, and the record must
+get cheaper first: see the cost below.
+
+**What the software does that the record repeats.** Three things were not what we expected:
+
+- A zoom step does not redraw the layer. `DisplayClass::Set_View_Dimensions` copies the part of the picture the new
+  view keeps into new layers and draws only the rest. The record holds this as a view change, and the GPU copies
+  the kept part from the old targets into new ones.
+- A jump of the view that lands inside the old view's reach is a scroll, not a redraw.
+- A blit with a depth shape whose left edge is clipped does not step the shape over a see-through run that the clip
+  cuts (`Skip_Leading_Pixels`), so the rest of that row reads the shape that many pixels to the left. Buildings are
+  drawn as one slice a cell and then whole, so the slices leave such depths wherever the whole building does not
+  draw nearer. The record shifts the shape rows the same way.
+
+**What ends the record.** The layer then counts as not held until the next full redraw, and `layercheck` writes
+`not compared`:
+
+- A blit of a kind the record does not hold: the translucent kinds (25, 50 and 75 percent). One plain 50 percent
+  blit into the layer was seen, on ETOTAL near game frame 1,100 (`BlitTransLucent50AlphaZReadWrite`); we did not
+  find what drew it.
+- A view change, or a change of a drawing table, before the frame took the record.
+- A view change that keeps no picture, a record of more than 400,000 draws, and a blit arena past the largest
+  texture (64 MB of colour indices in one frame).
+
+**Checked.** `layercheck` reads both targets back and compares every pixel of colour and depth with the software
+layer and `DepthBuffer`. `tests/autotest/gpu-layer-tiles.txt` and `tests/autotest/gpu-layer-full.txt` (26 checks:
+under the shroud, after a reveal, three jumps, scrolls, zoom steps to 0.5 and to the limit, a wheel glide, two
+ambient light changes by trigger action and a lost device) give 0 differing pixels on XMP29U2 (urban), XMP22S8
+(snow), XMP04T8 (temperate), XMP18DU (with concrete bridges) and XMP29MW at 1280x720 against three computer
+players. `scratch-agent/gpu-tile-layer/layer-mo.txt` (13 checks at 3840x2160 with a reveal, scrolls, light changes
+and zoom steps) gives 0 on the Mental Omega missions SARCHE and ETOTAL, where 12 of ETOTAL's 13 were compared and
+one fell after the translucent blit above.
+
+Not checked: `gpucheck`, which cannot see the GPU layer until step 3 draws from it; a lightning storm; desert and
+lunar maps by name (we did not look up which stock maps have those theatres); fog of war on; cliffs were on the
+maps above but no check was aimed at one.
+
+**Cost with the key on.** One run each at 3840x2160, the two runs of a pair with the same number of other test
+games on the PC (six or seven):
+
+| Scene | Draw | Key off | Key on |
+|---|---|---:|---:|
+| XMP04T8, three computer players, `spike-triggers.txt` | Reveal of the whole map | 186.9 ms | 194.7 ms |
+| | Worst draw of a view jump | 85.6 | 92.6 |
+| | Worst draw of the ambient light changes | 126.3 | 113.8 |
+| SARCHE, `mission-survey.txt`: the shroud growing back at frames 901, 1801, 2701 and 3601 | Draw | 148.1, 147.4, 155.7, 170.7 | 227.4, 185.7, 205.9, 207.4 |
+| | Present | 23.7, 25.4, 23.7, 26.4 | 43.7, 30.6, 40.9, 42.8 |
+
+So the record and its replay add 40 to 80 ms to a full redraw of a busy 3840x2160 view, and under 10 ms on the
+stock map. Most of it is in the record: it decodes the pixels of every shape blit into the arena and uploads them,
+which is about a third of what drawing them costs. Step 4 would then still leave a redraw of that length. The
+record must first name a blit's picture and not copy it: shape frames kept in a store texture as the tiles are,
+or in the object pass's atlas, so that a blit is a few numbers.
+
+ETOTAL gave 157.8 ms as its worst draw with the key on and six other games, and 235.4 ms with it off and 25 other
+games, which compares nothing. With two processors by affinity (mask 5) on the stock map and the key on: reveal
+212.8 ms, jump 97.7 ms, ambient light 135.8 ms with seven other games; the run with the key off fell under fourteen
+other games (reveal 299.5 ms) and is not comparable either. No pass fell back to software in any run.
+
+On the GPU the key adds 79 MB of render targets at 3840x2160 (ten bytes a pixel: 126.5 to 205.6 MB) and 16 to 24 MB
+of textures (the tile store and the two arenas); a zoom step holds the old and the new targets for one frame. The
+fixed draw lists below are main memory, which we did not measure.
+
+**Left.**
+
+1. The translucent blits, so that no drawing into the layer ends the record, and the blit pictures in a store, so
+   that the record copies no pixels.
+2. Step 3: the object pass reads the layer's colour and depth from these targets in place of the uploaded layer and
+   depth textures, with the software layer still made, so that `gpucheck` judges the picture on screen. The pass
+   must fall back to the uploads while the layer is not held.
+3. Step 4: stop making the software layer while every pass goes to the GPU, and make it whole again before a pass
+   that falls back, a screenshot, `gpucheck` and `gpureplay`. Only this removes the 70 to 190 ms redraws. What
+   reads the layer's pixels must be listed first ([What must stay readable](#what-must-stay-readable-by-the-processor)).
+4. Step 5: light, tint, shroud and fog as shader inputs, so that a light change redraws nothing.
+5. A netsync run at steps 3 and 4, as the one made now: two copies over 127.0.0.1 on XMP29U2 with two computer
+   players, the key on one copy only, stayed in step over 8,905 game frames, with four `layercheck` steps at 0 on
+   the copy that had it.
+
+**bgfx dropped draws.** This work found that bgfx sizes its draw lists by the busiest of the last 120 frames, in
+blocks of 1,024, and drops the draws of a frame that needs more than the current size. A frame with over a thousand
+draw calls after a quiet stretch lost its last ones, for that frame only, whatever drew them. We now give bgfx a
+fixed list of its largest size (65,535 draws), as it had before it sized them by use.
 
 ### Risks
 

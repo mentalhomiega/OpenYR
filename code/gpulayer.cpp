@@ -9,17 +9,24 @@
 
 #include "gpulayer.h"
 
+#include "_tactica.h"
+#include "blit.h"
+#include "blitter.h"
 #include "dbgprint.h"
 #include "ftimer.h"
 #include "globals.h"
+#include "gpudraw.h"
 #include "isotype.h"
 #include "keptcopy.h"
+#include "rlerle.h"
 #include "surface.h"
+#include "tactical.h"
 #include "zbuffer.h"
 
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
+#include <typeinfo>
 #include <unordered_map>
 
 
@@ -38,6 +45,8 @@ static Rect _Area;
 static std::vector<GpuLayerOp> _Ops;
 // The count of drawing table changes (keptcopy.h) when the oldest op in _Ops was recorded.
 static unsigned _OpsGeneration = 0;
+static std::vector<unsigned char> _Pixels;
+static std::vector<signed char> _ZShapes;
 
 struct StoredImage
 {
@@ -88,11 +97,15 @@ bool GpuLayer_Enabled(void)
 
 void GpuLayer_Invalidate(char const * reason)
 {
-	if (_Valid) {
+	static char const * logged = NULL;
+	if (_Valid || reason != logged) {
 		DebugString("GPU_LAYER invalid: %s\n", reason);
+		logged = reason;
 	}
 	_Valid = false;
 	_Ops.clear();
+	_Pixels.clear();
+	_ZShapes.clear();
 }
 
 
@@ -104,8 +117,16 @@ static void Empty_Store(void)
 }
 
 
+// True after a view change until the pass or scroll that names the tile layer of the new area.
+static bool _AdoptTiles = false;
+
+
 static bool Recording(Surface const & surface)
 {
+	if (_AdoptTiles) {
+		_AdoptTiles = false;
+		_Tiles = &surface;
+	}
 	return(_Enabled && _Valid && &surface == _Tiles);
 }
 
@@ -122,12 +143,138 @@ static GpuLayerOp & Add_Op(GpuLayerOp::KindType kind)
 }
 
 
+// Adds the blit of width by height pixels at x, y of the surface, whose colour indices are yet to be written at the
+// op's Image, with the depth of its first row and the step from row to row.
+static GpuLayerOp & Add_Blit(int x, int y, int width, int height, int z, int zfraction, int znumerator, int zdenominator, int zwrap)
+{
+	GpuLayerOp & op = Add_Op(GpuLayerOp::BLIT);
+	op.X = x - _Area.X;
+	op.Y = y - _Area.Y;
+	op.Width = width;
+	op.Height = height;
+	op.Image = (std::uint32_t)_Pixels.size();
+	op.Pitch = width;
+	op.ZFirst = z;
+	op.ZFraction = zfraction;
+	op.ZNumerator = std::max(znumerator, 1);
+	op.ZDenominator = zdenominator;
+	op.ZWrap = zwrap;
+	op.ZShape = -1;
+	_Pixels.resize(_Pixels.size() + (std::size_t)width * height);
+	return(op);
+}
+
+
+// Whether the record can hold a blit whose depth steps by this fraction, and ends the record when it cannot.
+static bool Step_Fits(int zfraction, int znumerator)
+{
+	if (zfraction >= 0 && zfraction < GPU_LAYER_Z_STEP_LIMIT && znumerator < GPU_LAYER_Z_STEP_LIMIT) {
+		return(true);
+	}
+	GpuLayer_Invalidate("a blit whose depth step the record cannot hold");
+	return(false);
+}
+
+
+// Records a shape blit into the layer. The software draws it all the same.
+static bool Record_RLE(Surface const & dest, RLEBlitter const & blitter, int x, int y, int width, int height, void const * rows, int leftmargin, int z, int zfraction, int znumerator, int zdenominator, int zwrap, signed char const * zshape, int zshapepitch, int alpha)
+{
+	if (!Recording(dest) || width <= 0 || height <= 0) {
+		return(false);
+	}
+	BlitDesc desc;
+	bool const writes = blitter.Describe_Depth_Write(desc);
+	if ((!writes && !blitter.Describe(desc)) || (desc.Kind != BlitDesc::XLAT && desc.Kind != BlitDesc::DARKEN)) {
+		DebugString("GPU_LAYER blitter not recorded: %s\n", typeid(blitter).name());
+		GpuLayer_Invalidate("a blit the record cannot hold");
+		return(false);
+	}
+	if (!Step_Fits(zfraction, znumerator)) {
+		return(false);
+	}
+	GpuLayerOp & op = Add_Blit(x, y, width, height, z, zfraction, znumerator, zshape != NULL ? 0 : zdenominator, zwrap);
+	op.DepthTest = desc.ZRead;
+	op.DepthWrite = writes;
+	op.Blend = desc.Kind == BlitDesc::DARKEN ? GpuLayerOp::DARKEN : GpuLayerOp::COPY;
+	op.Translator = desc.Translator;
+	op.Remap = desc.AlphaRemap;
+	op.Level = alpha;
+	GpuDraw_Decode_RLE_Rows(&_Pixels[op.Image], rows, leftmargin, width, height);
+	if (zshape != NULL) {
+		op.ZShape = (std::int32_t)_ZShapes.size();
+		_ZShapes.resize(_ZShapes.size() + (std::size_t)width * height);
+		signed char * out = &_ZShapes[op.ZShape];
+		unsigned char const * row = (unsigned char const *)rows;
+		for (int r = 0; r < height; r++) {
+			// The blitters do not step the depth shape over a see-through run that the left clip edge cuts, so the
+			// rest of that row reads the shape that many pixels to the left.
+			unsigned char const * data = row + sizeof(unsigned short);
+			int const lag = leftmargin > 0 ? std::min(Skip_Leading_Pixels(data, leftmargin), width) : 0;
+			std::memset(out, 0, (std::size_t)lag);
+			std::memcpy(out + lag, zshape + r * zshapepitch, (std::size_t)(width - lag));
+			out += width;
+			row += *(unsigned short const *)row;
+		}
+	}
+	return(false);
+}
+
+
+// Records a plain blit into the layer, which draws the pixels below the depth of each row and writes that depth: a
+// bridge's shadow is one.
+static bool Record_Bit(Surface const & dest, Blitter const & blitter, int x, int y, int width, int height, unsigned char const * pixels, int pitch, int z, int zfraction, int znumerator, int zdenominator, int zwrap, int alpha)
+{
+	if (!Recording(dest)) {
+		return(false);
+	}
+	BlitDesc desc;
+	if (!blitter.Describe_Depth_Write(desc) || pixels == NULL || Blit_Record_Source.Base == NULL) {
+		DebugString("GPU_LAYER blitter not recorded: %s\n", typeid(blitter).name());
+		GpuLayer_Invalidate("a plain blit the record cannot hold");
+		return(false);
+	}
+	if (width <= 0 || height <= 0 || !Step_Fits(zfraction, znumerator)) {
+		return(false);
+	}
+	GpuLayerOp & op = Add_Blit(x, y, width, height, z, zfraction, znumerator, zdenominator, zwrap);
+	op.DepthTest = true;
+	op.DepthWrite = true;
+	op.Blend = desc.Kind == BlitDesc::DARKEN ? GpuLayerOp::DARKEN : GpuLayerOp::COPY;
+	op.Translator = desc.Translator;
+	op.Remap = desc.AlphaRemap;
+	op.Level = alpha;
+	for (int r = 0; r < height; r++) {
+		std::memcpy(&_Pixels[op.Image + (std::size_t)r * width], pixels + r * pitch, (std::size_t)width);
+	}
+	return(false);
+}
+
+
+// Starts the record again at a pass that draws every pixel of the map in the area, so what was recorded before it
+// is not needed.
+static void Start_Whole_Record(void)
+{
+	_Ops.clear();
+	_Pixels.clear();
+	_ZShapes.clear();
+	_Valid = true;
+	_Epoch++;
+	Add_Op(GpuLayerOp::DEPTH_CLEAR);
+	Blit_Record_RLE = Record_RLE;
+	Blit_Record_Bit = Record_Bit;
+}
+
+
 void GpuLayer_Begin_Pass(Surface const & tiles, Rect const & area, bool fullredraw)
 {
 	if (!_Enabled) {
 		return;
 	}
 	_Pass++;
+	if (_AdoptTiles && area == _Area) {
+		_AdoptTiles = false;
+		_Tiles = &tiles;
+	}
 	if (&tiles != _Tiles || area != _Area) {
 		GpuLayer_Invalidate("another layer or area");
 		_Tiles = &tiles;
@@ -136,19 +283,23 @@ void GpuLayer_Begin_Pass(Surface const & tiles, Rect const & area, bool fullredr
 	if (_Ops.size() > OPS_LIMIT) {
 		GpuLayer_Invalidate("the draws were not taken");
 	}
-	if (fullredraw) {
-		// A full redraw draws every pixel of the map in the area, so what was recorded before it is not needed.
-		_Ops.clear();
-		_Valid = true;
-		_Epoch++;
-		Add_Op(GpuLayerOp::DEPTH_CLEAR);
-	}
 	_InPass = true;
+	if (fullredraw) {
+		Start_Whole_Record();
+	} else if (_Valid) {
+		Blit_Record_RLE = Record_RLE;
+		Blit_Record_Bit = Record_Bit;
+	}
 }
+
+
+static Rect _CheckPart;
 
 
 static void Copy_Expected(void)
 {
+	Rect const whole(0, 0, _Area.Width, _Area.Height);
+	_CheckPart = TacticalMap != NULL ? Intersect(TacticalMap->Drawn_Picture_Part(whole.Width, whole.Height), whole) : whole;
 	Surface & tiles = const_cast<Surface &>(*_Tiles);
 	_CheckColour.assign((std::size_t)_Area.Width * _Area.Height, 0);
 	_CheckDepth.assign((std::size_t)_Area.Width * _Area.Height, 0);
@@ -176,7 +327,36 @@ static void Copy_Expected(void)
 
 void GpuLayer_End_Pass(void)
 {
+	if (_InPass && _Enabled) {
+		Blit_Record_RLE = NULL;
+		Blit_Record_Bit = NULL;
+	}
 	_InPass = false;
+}
+
+
+void GpuLayer_View_Changed(Rect const & area, Rect const & from, Point2D const & to)
+{
+	if (!_Enabled || !_Valid) {
+		return;
+	}
+	if (!from.Is_Valid()) {
+		GpuLayer_Invalidate("the view changed and kept no picture");
+		return;
+	}
+	if (!_Ops.empty()) {
+		GpuLayer_Invalidate("the view changed before the draws were taken");
+		return;
+	}
+	GpuLayerOp & op = Add_Op(GpuLayerOp::RESIZE);
+	op.X = to.X;
+	op.Y = to.Y;
+	op.Width = from.Width;
+	op.Height = from.Height;
+	op.SourceX = from.X;
+	op.SourceY = from.Y;
+	_Area = area;
+	_AdoptTiles = true;
 }
 
 
@@ -201,11 +381,17 @@ void GpuLayer_Depth_Clear(Surface const & tiles)
 
 void GpuLayer_Depth_Rect(Rect const & rect)
 {
-	if (!_Enabled || !_Valid) {
+	if (!_Enabled || !_InPass) {
 		return;
 	}
-	Rect const clipped = Intersect(rect, Rect(0, 0, _Area.Width, _Area.Height));
-	if (!clipped.Is_Valid()) {
+	Rect const whole(0, 0, _Area.Width, _Area.Height);
+	Rect const clipped = Intersect(rect, whole);
+	if (clipped == whole) {
+		// A zoom step redraws the layer as one area over the whole view.
+		Start_Whole_Record();
+		return;
+	}
+	if (!_Valid || !clipped.Is_Valid()) {
 		return;
 	}
 	GpuLayerOp & op = Add_Op(GpuLayerOp::DEPTH_RECT);
@@ -367,6 +553,8 @@ GpuLayerState GpuLayer_State(void)
 	state.Ops = &_Ops;
 	state.Store = &_Store;
 	state.StoreEpoch = _StoreEpoch;
+	state.Pixels = &_Pixels;
+	state.ZShapes = &_ZShapes;
 	return(state);
 }
 
@@ -374,6 +562,8 @@ GpuLayerState GpuLayer_State(void)
 void GpuLayer_Taken(void)
 {
 	_Ops.clear();
+	_Pixels.clear();
+	_ZShapes.clear();
 }
 
 
@@ -384,7 +574,7 @@ void GpuLayer_Request_Check(void)
 }
 
 
-bool GpuLayer_Check_Expected(std::vector<unsigned short> & colour, std::vector<unsigned short> & depth, int & frame)
+bool GpuLayer_Check_Expected(std::vector<unsigned short> & colour, std::vector<unsigned short> & depth, int & frame, Rect & part)
 {
 	if (_CheckRequested && _Enabled && _Tiles != NULL && DepthBuffer != NULL) {
 		_CheckRequested = false;
@@ -397,5 +587,6 @@ bool GpuLayer_Check_Expected(std::vector<unsigned short> & colour, std::vector<u
 	colour.swap(_CheckColour);
 	depth.swap(_CheckDepth);
 	frame = _CheckFrame;
+	part = _CheckPart;
 	return(true);
 }

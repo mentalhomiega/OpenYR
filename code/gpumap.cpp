@@ -1495,7 +1495,7 @@ static void Build_Translator_Stacks(GpuDrawList const & list, TranslatorStacks &
 			// The tile layer's draws go through the same stacks.
 			GpuMapLayer_For_Each_Table([&](unsigned short const * translator, AlphaLightingRemapClass const * remap) {
 				TranslatorStacks::Remap placed = { 0, 1, 0 };
-				current = current && Stack_Remap(stacks, remap, placed) && Stack_Translator(stacks, translator, placed.Bands);
+				current = current && (remap == NULL || Stack_Remap(stacks, remap, placed)) && Stack_Translator(stacks, translator, placed.Bands);
 			});
 		}
 		if (current) {
@@ -2134,7 +2134,7 @@ static bool Submit_Pass(GpuMapPass const & pass, int scale)
 		tables.Layout = &_Layout;
 		tables.Rows = [](unsigned short const * translator, AlphaLightingRemapClass const * remap, int level, float & lutfirst, float & alutrow) {
 			lutfirst = (float)_Translators.Translators.at(translator).First;
-			alutrow = (float)(_Translators.Remaps.at(remap).Base + std::min((261 * std::max(level, 0)) >> 11, 254));
+			alutrow = remap == NULL ? -1.0f : (float)(_Translators.Remaps.at(remap).Base + std::min((261 * std::max(level, 0)) >> 11, 254));
 		};
 		tables.Bind = [&ring]() { Bind_Stores(ring); };
 		GpuMapLayer_Submit(tables);
