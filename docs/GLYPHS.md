@@ -51,7 +51,7 @@ Chinese check is skipped on a machine without a Chinese system font.
 ## Bitmap font fallback
 
 `BitFontClass` draws a character that `GAME.FNT` lacks from a system TrueType
-font. The setting is `[Options] GlyphFallback` (Graphics > Glyph fallback, on
+font. The setting is `[Options] GlyphFallback` (Graphics > Backup font, on
 by default, applies at the next start), and a mod forces it for every player
 with `[Display] GlyphFallback=yes` or `no`.
 
