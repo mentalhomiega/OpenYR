@@ -17,12 +17,15 @@
 24 own HTNK 50 46
 25 own TTNK 60 47
 26 own SREF 60 37
+27 own E1 51 39
+28 own E1 60 41
 30 view 55 41
 90 forceattack TELE 59 41
 91 forceattack TTNK 53 41
 92 forceattack SREF 59 43
 93 forceattack MTNK 58 38
 94 forceattack HTNK 58 46
+95 forceattack E1 57 42
 100 playanim RING1 55 41
 130 playanim RING1 56 43
 135 playanim RING1 53 40

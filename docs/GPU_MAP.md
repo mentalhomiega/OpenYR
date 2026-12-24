@@ -335,7 +335,7 @@ lines in the file.
   blends some pixels from their neighbour's. An additive laser glow that saturates a channel stops at
   white in that channel, while the software hands the excess to the other channels. This makes every difference
   above 3 steps of a 565 channel in our ETOTAL scene (up to 63): with a replay that stops at white as well, the
-  largest is 3.
+  largest is 3. A RING1 glow over a pixel that is one step off can leave it two steps off.
 - A plain sloped line from `XSurface::Draw_Line`, such as the action line of a selected unit, is one
   solid fill drawn as a parallelogram one pixel deep (`GpuBlit::Slant`, `code/linestrip.h`), so it
   takes no room in the pixel arena however long it is. The parallelogram's corners are whole 1/256
