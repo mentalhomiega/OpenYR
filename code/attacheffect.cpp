@@ -330,7 +330,7 @@ bool AttachedEffectsClass::Is_Cloakable(void) const
  * TemporalHidesAnim effect, not being warped out. It loops until the effect ends.
  * The animation of the object's own effect belongs to the object's current owner, so
  * the damage it deals spares that house under an AffectsAllies=no warhead. One shown again
- * after it was hidden has no house, because the effect does not keep its attacker.
+ * after it was hidden keeps the attacker's house, except after a load, as the attacker is not saved.
  */
 void AttachedEffectsClass::Update_Anim(TechnoClass * owner, EffectStruct & effect)
 {
