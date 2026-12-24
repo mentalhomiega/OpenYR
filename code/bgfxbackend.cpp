@@ -174,6 +174,8 @@ static long long _TexturesMade = 0;
 // A map pass takes six vertices of 72 bytes for each blit, and bgfx's own 6 MB hold under 14,000 blits, fewer than
 // the health pips of 1,500 selected units. A pass that does not fit is drawn in software.
 constexpr uint32_t TRANSIENT_VERTEX_BYTES = 32u << 20;
+// The most draw calls bgfx takes in a frame (BGFX_CONFIG_MAX_DRAW_CALLS).
+constexpr uint32_t BGFX_DRAW_CALLS = (64u << 10) - 1;
 static long long _TextureBytesMade = 0;
 static unsigned int _VerifyMismatches = 0;
 // The keyed mask texture as the sent rectangles build it. It is empty until checking has seen a full upload.
@@ -1365,6 +1367,10 @@ static bool Start_Renderer(NativeWindow const & window, int drawablewidth, int d
 	// With fallback, an API that fails to start is struck off for the rest of the process and another one starts.
 	init.fallback = fallback;
 	init.limits.maxTransientVbSize = TRANSIENT_VERTEX_BYTES;
+	// bgfx sizes its draw lists by the last frames and drops the draws of a frame that needs more, so a quiet game
+	// lost the end of its first busy frame. A fixed size of bgfx's most drops none.
+	init.limits.numDrawCalls = BGFX_DRAW_CALLS;
+	init.limits.numDrawCallPeakFrames = 0;
 
 	switch (renderer) {
 		case BACKEND_RENDERER_D3D11:
