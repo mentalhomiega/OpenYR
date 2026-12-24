@@ -336,12 +336,17 @@ std::span<HudElementId const> Hud_Panel_Parts(void);
 // superweapon timers are drawn that much larger than their own Scale says, when the player's settings apply.
 int Hud_Scale_Percent(void);
 
+// The size of the message list in percent: Options.MessageSize, or the value a settings screen previews, with Auto resolved
+// for the interface scale. It multiplies the list's own Scale, and applies with HudFramework off too.
+int Hud_Message_Size_Percent(void);
+
 // Keeps new settings for an element, for the framework or for the separate parts, and drops the previews of them.
 void Hud_Settings_Set(HudElementId id, HudElementSettings const & settings);
 void Hud_Framework_Set(bool on);
 void Hud_Separate_Parts_Set(bool on);
 void Hud_Panel_Art_Set(bool classic);
 void Hud_Scale_Set(int percent);
+void Hud_Message_Size_Set(int percent);
 
 // The table as hudelements.cpp holds it, and the table in force: with HudFramework on and a mod's layout file read, the
 // built-in table with the file's changes (hudmod.h).

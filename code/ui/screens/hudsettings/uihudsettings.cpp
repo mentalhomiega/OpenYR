@@ -201,7 +201,7 @@ int UI_Hud_Moved_Along_Axis(int start, int length, int delta, int extent, bool s
 }
 
 
-UIHudSettingsPresenterClass::UIHudSettingsPresenterClass(UIHudSettingsServiceClass & service, UISettingRow framework, UISettingRow parts, UIHudStyleLink style, UISettingRow size, UISettingRow art) :
+UIHudSettingsPresenterClass::UIHudSettingsPresenterClass(UIHudSettingsServiceClass & service, UISettingRow framework, UISettingRow parts, UIHudStyleLink style, UISettingRow size, UISettingRow art, UISettingRow message) :
 	Service(service),
 	Style(std::move(style)),
 	GuideX(INT_MIN),
@@ -218,6 +218,7 @@ UIHudSettingsPresenterClass::UIHudSettingsPresenterClass(UIHudSettingsServiceCla
 	State.Parts = std::move(parts);
 	State.Art = std::move(art);
 	State.Size = std::move(size);
+	State.Message = std::move(message);
 	for (UIHudElementType const & element : service.Elements()) {
 		Ids.push_back(element.Id);
 		UIHudElementEntry entry;
@@ -627,6 +628,9 @@ void UIHudSettingsPresenterClass::Apply(void)
 	if (!State.Art.Key.empty()) {
 		Service.Apply_Art(Art_On());
 	}
+	if (!State.Message.Key.empty()) {
+		Service.Apply_Message_Size(State.Message.Value);
+	}
 	if (OwnStyle) {
 		Service.Apply_Style(Style_Modern());
 	}
@@ -666,6 +670,13 @@ void UIHudSettingsPresenterClass::Execute(UIIntent const & intent)
 		if (!State.Size.Key.empty() && !State.Size.Disabled) {
 			State.Size.Value = (State.Size.Min < State.Size.Max) ? std::clamp(intent.Value, State.Size.Min, State.Size.Max) : intent.Value;
 			UI_Setting_Preview_Show("HudScale", State.Size.Value);
+			Select(State.Selected);
+		}
+
+	} else if (intent.Name == "messagesize") {
+		if (!State.Message.Key.empty()) {
+			State.Message.Value = (intent.Value != 0 && State.Message.Min < State.Message.Max) ? std::clamp(intent.Value, State.Message.Min, State.Message.Max) : intent.Value;
+			UI_Setting_Preview_Show("MessageSize", State.Message.Value);
 			Select(State.Selected);
 		}
 
@@ -892,7 +903,7 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 			Measure_Stage();
 			if (Data.Changed) {
 				Data.Changed = false;
-				Dirty({"settingrows", "framework", "parts", "hudsize", "art", "elements", "selected", "name", "reason", "description", "status", "snap", "advanced", "presets",
+				Dirty({"settingrows", "framework", "parts", "hudsize", "messagesize", "art", "elements", "selected", "name", "reason", "description", "status", "snap", "advanced", "presets",
 					"presetnote", "stylenote"});
 			}
 			if (Data.PreviewChanged) {
@@ -952,6 +963,7 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 				&& model.Bind("parts", &state.Parts)
 				&& model.Bind("art", &state.Art)
 				&& model.Bind("hudsize", &state.Size)
+				&& model.Bind("messagesize", &state.Message)
 				&& model.Bind("advanced", &state.Advanced)
 				&& model.Bind("selected", &state.Selected)
 				&& model.Bind("name", &state.Name)

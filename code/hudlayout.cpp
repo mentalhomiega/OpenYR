@@ -29,12 +29,14 @@
 #include "tab.h"
 #include "tactical.h"
 #include "ui/uisettingpreview.h"
+#include "vidscale.h"
 #include "viewzoom.h"
 #include "watchhud.h"
 #include "watchview.h"
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <iterator>
 #include <optional>
 #include <string>
@@ -158,6 +160,12 @@ std::optional<bool> PartsPreview;
 std::optional<bool> ArtPreview;
 // The value a settings screen previews for HudScale, until it is reverted.
 std::optional<int> ScalePreview;
+
+// The value a settings screen previews for MessageSize, until it is reverted.
+std::optional<int> MessagePreview;
+
+// Auto message size draws each pixel of the game's font at least this many screen pixels high.
+constexpr double AUTO_MESSAGE_PIXELS = 1.5;
 
 
 Rect Gadget_Rect(GadgetClass const & gadget)
@@ -284,6 +292,16 @@ int Hud_Scale_Percent(void)
 }
 
 
+int Hud_Message_Size_Percent(void)
+{
+	int const chosen = MessagePreview.value_or(Options.MessageSize);
+	if (chosen > 0) {
+		return(std::clamp(chosen, 50, 200));
+	}
+	return(std::max(100, (int)std::lround(100.0 * AUTO_MESSAGE_PIXELS / InterfaceScale)));
+}
+
+
 std::span<HudElementId const> Hud_Panel_Parts(void)
 {
 	static std::vector<HudElementId> const _parts = []() {
@@ -360,6 +378,13 @@ void Hud_Scale_Set(int percent)
 }
 
 
+void Hud_Message_Size_Set(int percent)
+{
+	Options.MessageSize = percent;
+	MessagePreview.reset();
+}
+
+
 std::span<Setting<HudElementSettings> const> Hud_Setting_Rows(HudElementId id)
 {
 	return(std::span<Setting<HudElementSettings> const>(Generated_Rows().Rows[id]));
@@ -431,6 +456,9 @@ HudElementSettings HudLayoutClass::Applied_Settings(HudElementId id) const
 		if (Input.Modern && Hud_Element(id).FollowsHudScale) {
 			applied.Scale = applied.Scale * Hud_Scale_Percent() / 100;
 		}
+	}
+	if (id == HUD_MESSAGES) {
+		applied.Scale = applied.Scale * Hud_Message_Size_Percent() / 100;
 	}
 	return(applied);
 }
@@ -1064,6 +1092,14 @@ void Hud_Register_Setting_Previews(void)
 		ScalePreview.reset();
 	};
 	UI_Setting_Preview_Register("HudScale", scale);
+	UISettingPreview message;
+	message.Preview = [](int value) {
+		MessagePreview = value;
+	};
+	message.Revert = []() {
+		MessagePreview.reset();
+	};
+	UI_Setting_Preview_Register("MessageSize", message);
 
 	GeneratedRowsClass const & generated = Generated_Rows();
 	for (int id = 0; id < HUD_ELEMENT_COUNT; id++) {

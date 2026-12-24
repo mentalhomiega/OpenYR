@@ -34,7 +34,7 @@ MessageBreakType Message_Line_Break(std::string_view line, std::size_t prefix, i
 	MessageBreakType const whole{line.size(), line.size()};
 	std::size_t at = 0;
 	std::size_t space = 0;
-	int used = 0;
+	double used = 0;
 	while (at < line.size() && line[at] != '\n') {
 		int length = 0;
 		used += char_width(UTF8::Peek(line.data() + at, length));

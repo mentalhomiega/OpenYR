@@ -954,6 +954,24 @@ that places the panel's document. The elements are the ones whose table entry ha
 
 The script `hud-scale-layout` logs the layout at 100 and 150 percent, and `hud-scale-clicks` the panel's clicks and the band selection.
 
+### Message size
+
+`[Options] MessageSize=` (50 to 200 percent, or 0 for Auto, the default) sets the size of the message list at the top left of the
+map: the chat, the announcer's and the mission's lines, and the chat line while it is typed. The Interface page's **Message Size**
+buttons set it to Auto, 100%, 150% and 200%. Auto draws each pixel of the game's font at least 1.5 screen pixels high, so it is
+150 percent at an interface scale of 1 (1366x768, 1920x1080) and 100 percent at a scale of 1.5 or more (3840x2160).
+
+- With and without the framework, and in both interface styles. The code draws the list at 100 percent only, so at any other
+  size `UIHudClass::Update` puts the message document up, with `HudFramework=no` too. The value multiplies the element's own
+  `Scale` (`HudLayoutClass::Applied_Settings`).
+- Wrapping. The list breaks its lines by the width the document gives each letter (`UI_Hud_Message_Char_Width`), since the
+  modern style's letters are wider than the game's own, so a line ends left of the build panel at every size. A line that was
+  broken stays broken when a smaller size is picked while it shows.
+- The classic interface style prints in the game's font. A size that is no whole multiple of the font uses a copy of it
+  enlarged smoothly, so that its strokes keep one width.
+
+The scripts `message-size`, `message-size-classic` and `message-size-4k` log the lines, their places and the panel's edge.
+
 ### The Interface page
 
 The Interface page of the settings screen arranges the HUD by dragging. It is made from the element table and the presets

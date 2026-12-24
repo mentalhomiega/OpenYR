@@ -60,6 +60,7 @@
 #include "dialog.h"
 #include "font.h"
 #include "hud.h"
+#include "hudlayout.h"
 #include "keyboard.h"
 #include "msgwrap.h"
 #include "rules.h"
@@ -67,16 +68,40 @@
 #include "superbar.h"
 #include "surface.h"
 #include "txtlabel.h"
+#include "ui/hud/uihud.h"
 #include "utf8.h"
 #include "vector.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <string>
 #include <vector>
 
 
 /**************************** Globals **************************************/
+
+
+// The width a character takes in the list as it is shown: in the message document while that is up, whose letters are wider
+// than those of the game's font, else in the font given.
+static double Shown_Char_Width(FontClass const * font, char32_t code)
+{
+	float const document = UI_Hud_Message_Char_Width(code);
+	return(document > 0.0f ? document : font->Char_Pixel_Width(code));
+}
+
+
+static int Shown_Width(FontClass const * font, char const * text)
+{
+	if (UI_Hud_Message_Char_Width(U' ') <= 0.0f) {
+		return(font->String_Pixel_Width(text));
+	}
+	double width = 0;
+	while (*text != '\0') {
+		width += Shown_Char_Width(font, UTF8::Decode(text));
+	}
+	return((int)std::ceil(width));
+}
 
 
 /************************************************************************** *
@@ -378,9 +403,9 @@ TextLabelClass * MessageListClass::Add_Message(char const * name, int id, char c
 	std::size_t const prefix = name != NULL ? strlen(name) + 2 : 0;
 	std::string rest;
 	bool rest_has_name = true;
-	if (font->String_Pixel_Width(message) > Line_Width()) {
+	if (Shown_Width(font, message) > Line_Width()) {
 		MessageBreakType const wrap = Message_Line_Break(message, prefix, Line_Width(), [font](char32_t code) {
-			return(font->Char_Pixel_Width(code));
+			return(Shown_Char_Width(font, code));
 		});
 		rest = message + wrap.Next;
 		rest_has_name = wrap.Next > prefix;
@@ -647,12 +672,12 @@ int MessageListClass::Concat_Message(char const * name, int id, char const * txt
 		char *concat_test = new char [MaxChars+1];
 		FontClass *font = Font_From_TPF(tlabel->Style);
 //		Fancy_Text_Print(TXT_NONE, 0, 0, tlabel->Color, TBLACK, tlabel->Style);
-		int name_width = font->String_Pixel_Width(tlabel->Text) - font->String_Pixel_Width(msg);
+		int name_width = Shown_Width(font, tlabel->Text) - Shown_Width(font, msg);
 		int width;
 
 		strcpy (concat_test, msg);
 		strcat (concat_test, txt);
-		width = font->String_Pixel_Width(concat_test) + name_width;
+		width = Shown_Width(font, concat_test) + name_width;
 		min_chars = 10;
 
 		while (width >= Line_Width()){
@@ -667,7 +692,7 @@ int MessageListClass::Concat_Message(char const * name, int id, char const * txt
 			strcpy (concat_test, msg);
 			strcat (concat_test, txt);
 
-			width = font->String_Pixel_Width(concat_test) + name_width;
+			width = Shown_Width(font, concat_test) + name_width;
 		};
 
 		delete [] concat_test;
@@ -1138,7 +1163,7 @@ int MessageListClass::Input(KeyNumType &input)
 						*/
 						//Fancy_Text_Print(TXT_NONE, 0, 0, EditLabel->Color, TBLACK, EditLabel->Style);
 						FontClass *font = Font_From_TPF(EditLabel->Style);
-						int width = font->String_Pixel_Width(EditBuf);
+						int width = Shown_Width(font, EditBuf);
 						if (width >= Line_Width()-10) {
 							overflowed = true;
 							EditCurPos -= length;
@@ -1181,17 +1206,25 @@ int MessageListClass::Text_Left(void)
 }
 
 
+// The size the message document draws the list at, in percent of the game's own font: the Message Size setting, and the
+// element's own Scale while HudFramework is on.
+static int Shown_Percent(void)
+{
+	return(std::max(1, Hud_Drawn_Settings(HUD_MESSAGES).Scale));
+}
+
+
 /// <summary>
-/// The width a line may take: the list width less the shift that moves the text right of the superweapon column,
-/// and cut at the build panel's left edge while the panel floats over the view. A line is never narrower than
-/// MIN_LINE_WIDTH, so a narrow screen still wraps its text.
+/// The width a line may take, in pixels of the game's font before the list's size enlarges it: the list width less the
+/// shift that moves the text right of the superweapon column, and cut at the build panel's left edge while the panel
+/// floats over the view. A line is never narrower than MIN_LINE_WIDTH, so a narrow screen still wraps its text.
 /// </summary>
 int MessageListClass::Line_Width(void)
 {
 	int const shift = Text_Left() - MessageX;
 	int const stock = std::max(Width - shift, Width / 2);
 	int const beside_panel = Hud_Text_Right(Text_Left() + stock) - Text_Left();
-	return(std::max(std::min(stock, beside_panel), MIN_LINE_WIDTH));
+	return(std::max(std::min(stock, beside_panel) * 100 / Shown_Percent(), MIN_LINE_WIDTH));
 }
 
 
@@ -1201,7 +1234,7 @@ int MessageListClass::Text_Right(void)
 	GadgetClass * gadg = MessageList;
 	while (gadg) {
 		TextLabelClass const * label = (TextLabelClass const *)gadg;
-		right = std::max(right, label->X + Font_From_TPF(label->Style)->String_Pixel_Width(label->Text));
+		right = std::max(right, label->X + Shown_Width(Font_From_TPF(label->Style), label->Text) * Shown_Percent() / 100);
 		gadg = (GadgetClass *)gadg->Get_Next();
 	}
 	return(right);
@@ -1210,7 +1243,7 @@ int MessageListClass::Text_Right(void)
 
 int MessageListClass::Text_Limit(void)
 {
-	return(Text_Left() + Line_Width());
+	return(Text_Left() + Line_Width() * Shown_Percent() / 100);
 }
 
 
@@ -1218,12 +1251,12 @@ int MessageListClass::Text_Limit(void)
 // Returns the text when not even its first character fits.
 static char * Break_Point(FontClass * font, char * text, int width)
 {
-	int used = 0;
+	double used = 0;
 	char * space = NULL;
 	char * at = text;
 	while (*at) {
 		int length = 0;
-		used += font->Char_Pixel_Width(UTF8::Peek(at, length));
+		used += Shown_Char_Width(font, UTF8::Peek(at, length));
 		if (used > width) {
 			break;
 		}
@@ -1262,7 +1295,7 @@ void MessageListClass::Rewrap_Labels(int width)
 	for (size_t i = 0; i < lines.size(); i++) {
 		TextLabelClass * label = lines[i];
 		FontClass * font = Font_From_TPF(label->Style);
-		if (font->String_Pixel_Width(label->Text) <= width) {
+		if (Shown_Width(font, label->Text) <= width) {
 			continue;
 		}
 		char * const cut = Break_Point(font, label->Text, width);
@@ -1431,6 +1464,9 @@ int MessageListClass::Num_Messages(void)
 
 std::vector<MessageLineType> MessageListClass::Display_Lines(void)
 {
+	// The message document does not draw through Draw, so the lines are wrapped for this frame here.
+	Place_Labels();
+
 	std::vector<MessageLineType> lines;
 	if (IsEdit) {
 		std::string text = EditLabel->Text;
@@ -1453,7 +1489,7 @@ std::vector<MessageLineType> MessageListClass::Display_Lines(void)
 int MessageListClass::Bottom_Y(void)
 {
 	int const lines = Num_Messages();
-	return(lines > 0 ? Hud_Text_Top(MessageY) + lines * Height : 0);
+	return(lines > 0 ? Hud_Text_Top(MessageY) + lines * Height * Shown_Percent() / 100 : 0);
 }
 
 

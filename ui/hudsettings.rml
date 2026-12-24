@@ -51,6 +51,16 @@
 				</div>
 				<p id="size-note" class="note-line" data-if="hudsize.value != 100 && hudsize.value != 125 && hudsize.value != 150 && hudsize.value != 200">{{hudsize.valuetext}} in use.</p>
 			</div>
+			<div data-if="messagesize.label != ''">
+				<p class="section">{{messagesize.label}}</p>
+				<div id="message-size" data-attr-desc="messagesize.tip">
+					<button id="message-auto" data-class-current="messagesize.value == 0" data-event-click="queue('messagesize', 0)"><span class="preset-name">Auto</span><span class="preset-state">{{messagesize.value == 0 ? 'In use' : 'Apply'}}</span></button>
+					<button id="message-100" data-class-current="messagesize.value == 100" data-event-click="queue('messagesize', 100)"><span class="preset-name">100%</span><span class="preset-state">{{messagesize.value == 100 ? 'In use' : 'Apply'}}</span></button>
+					<button id="message-150" data-class-current="messagesize.value == 150" data-event-click="queue('messagesize', 150)"><span class="preset-name">150%</span><span class="preset-state">{{messagesize.value == 150 ? 'In use' : 'Apply'}}</span></button>
+					<button id="message-200" data-class-current="messagesize.value == 200" data-event-click="queue('messagesize', 200)"><span class="preset-name">200%</span><span class="preset-state">{{messagesize.value == 200 ? 'In use' : 'Apply'}}</span></button>
+				</div>
+				<p id="message-size-note" class="note-line" data-if="messagesize.value != 0 && messagesize.value != 100 && messagesize.value != 150 && messagesize.value != 200">{{messagesize.valuetext}} in use.</p>
+			</div>
 			<p class="section">Selected part</p>
 			<div id="picked">
 				<p id="picked-name" data-class-ignored="reason != ''">{{name}}</p>

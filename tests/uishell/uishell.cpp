@@ -5015,6 +5015,7 @@ class FakeHudSettingsServiceClass : public UIHudSettingsServiceClass
 		virtual void Apply_Parts(bool on) override { PartsKept = on; }
 		virtual void Apply_Art(bool classic) override { ArtKept = classic; }
 		virtual void Apply_Size(int percent) override { SizeKept = percent; }
+		virtual void Apply_Message_Size(int percent) override { MessageKept = percent; }
 		virtual std::vector<UIHudPresetType> Presets(void) override
 		{
 			return(std::vector<UIHudPresetType>{ { "modern", "Modern compact", "", true }, { "classic", "Classic sidebar", "", false } });
@@ -5034,6 +5035,7 @@ class FakeHudSettingsServiceClass : public UIHudSettingsServiceClass
 		bool ArtKept = false;
 		int SizeShown = 100;
 		int SizeKept = 100;
+		int MessageKept = 0;
 		int Applied = 0;
 };
 
@@ -5268,6 +5270,22 @@ void Test_Hud_Settings_Presenter(void)
 		Check(service.SizeKept == 125, "OK keeps the HUD size");
 		service.SizeKept = 100;
 		service.SizeShown = 100;
+	}
+
+	{
+		UISettingRow message;
+		message.Key = "MessageSize";
+		message.Label = "Message Size";
+		message.Min = 0;
+		message.Max = 200;
+		UIHudSettingsPresenterClass presenter(service, Hud_Test_Framework_Row(), UISettingRow(), UIHudStyleLink(), UISettingRow(), UISettingRow(), message);
+		Drive(presenter, "messagesize", 150);
+		Check(!presenter.State.Message.Disabled && presenter.State.Message.Value == 150, "a message size is chosen with the framework off");
+		Drive(presenter, "messagesize", 0);
+		Check(presenter.State.Message.Value == 0, "Auto message size is chosen");
+		Drive(presenter, "messagesize", 200);
+		Drive(presenter, "ok");
+		Check(service.MessageKept == 200, "OK keeps the message size");
 	}
 }
 

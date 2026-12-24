@@ -409,6 +409,14 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Needs = "HudFramework", .Unit = "%",
 	},
 	{
+		// The Interface page shows this one with a row of its own.
+		.Section = "Options", .Key = "MessageSize",
+		.Number = &OptionsClass::MessageSize, .Default = 0, .Min = 0, .Max = 200,
+		.Page = "interface", .Group = "Size", .Label = "Message Size",
+		.Tip = "Sets the size of chat, announcer and mission messages at the top left of the map, and of the chat line. Auto is 150% where the interface scale is 100%, and 100% where the interface scale already doubles everything, as on a 4K screen.",
+		.Unit = "%", .ZeroText = "Auto",
+	},
+	{
 		// The picker above the spectator's table shows this one.
 		.Section = "Options", .Key = "SpectatorPage",
 		.Number = &OptionsClass::SpectatorPage, .Default = (int)WatchPage::BASIC, .Names = SpectatorPage_Names,

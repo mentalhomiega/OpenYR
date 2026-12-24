@@ -192,14 +192,14 @@ body.page-hud .section
 }
 
 /* Each preset is a button with its name and, under it, "In use" or "Apply". The one in use has a thick frame. */
-body.page-hud #presets, body.page-hud #hud-size
+body.page-hud #presets, body.page-hud #hud-size, body.page-hud #message-size
 {
 	display: flex;
 	flex-direction: row;
 	margin: 0 0 2dp 0;
 }
 
-body.page-hud #presets button, body.page-hud #hud-size button
+body.page-hud #presets button, body.page-hud #hud-size button, body.page-hud #message-size button
 {
 	flex: 1 1 0px;
 	white-space: nowrap;
@@ -211,20 +211,20 @@ body.page-hud #presets button, body.page-hud #hud-size button
 	border-width: 1dp;
 }
 
-body.page-hud #presets button.current, body.page-hud #hud-size button.current
+body.page-hud #presets button.current, body.page-hud #hud-size button.current, body.page-hud #message-size button.current
 {
 	border-width: 3dp;
 	border-color: #ffffff;
 }
 
-body.page-hud #presets .preset-name, body.page-hud #hud-size .preset-name
+body.page-hud #presets .preset-name, body.page-hud #hud-size .preset-name, body.page-hud #message-size .preset-name
 {
 	display: block;
 	font-size: 14dp;
 	line-height: 18dp;
 }
 
-body.page-hud #presets .preset-state, body.page-hud #hud-size .preset-state
+body.page-hud #presets .preset-state, body.page-hud #hud-size .preset-state, body.page-hud #message-size .preset-state
 {
 	display: block;
 	font-size: var(--font-small);

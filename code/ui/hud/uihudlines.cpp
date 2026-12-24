@@ -16,6 +16,8 @@
 #include "hud.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 
+#include <cmath>
+
 
 std::string UI_Hud_Line_Color(RGBClass const & rgb)
 {
@@ -41,11 +43,12 @@ bool UIHudLinesClass::Update(UIHudFrameType const & frame, HudLayoutClass & layo
 	bool const bottom = rule.Y.Edge == HudEdge::END;
 	bool const centre = rule.X.Edge == HudEdge::CENTER;
 	Rect const box = layout.Box(Id());
-	int const x = centre ? box.X : layout.Anchor(Id(), false);
+	int const x = centre ? box.X : Text_Left(layout.Anchor(Id(), false));
 	int const y = layout.Anchor(Id(), true);
 	float const size = frame.Scale * (layout.Applied_Settings(Id()).Scale / 100.0f);
 	std::string const none = "auto";
 
+	Fit_Font((int)std::lround(UI_Hud_Text_Height(Font) * size));
 	changed |= Assign(State.FontSize, UI_Hud_Pixels((float)UI_Hud_Text_Height(Font), size), "font_size");
 	changed |= Assign(State.LineHeight, UI_Hud_Pixels((float)LineHeight, size), "line_height");
 	changed |= Assign(State.Left, right ? none : UI_Hud_Pixels((float)x, frame.Scale), "left");

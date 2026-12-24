@@ -350,7 +350,10 @@ void UIHudClass::Update(void)
 	Watch_Stats_Update();
 	Watch_Hud_Update();
 	bool const framework = Hud_Framework_On() && Match_On_Screen();
-	bool const on = framework || (Match_On_Screen() && Spectator_View_On());
+	bool const watching = Match_On_Screen() && Spectator_View_On();
+	// The code draws the messages at one size only, so any other Message Size puts the message document up.
+	bool const messages = Match_On_Screen() && Hud_Message_Size_Percent() != 100;
+	bool const on = framework || watching || messages;
 	bool changed = false;
 	UIHudFrameType const frame = on ? Current_Frame() : UIHudFrameType();
 	HudLayoutClass layout(on ? Hud_Current_Input(framework) : HudLayoutInput());
@@ -364,7 +367,8 @@ void UIHudClass::Update(void)
 		UIHudSlot & slot = Slots[index];
 		HudElementId const id = Entries[index].Id;
 		char const * name = Hud_Element(id).Name;
-		bool const wanted = (framework || (on && Hud_Element(id).Audience == HudAudience::SPECTATOR)) && Hud_Kind(id, layout.Layout_Input().Modern) != HudKind::OLD
+		bool const wanted = (framework || (watching && Hud_Element(id).Audience == HudAudience::SPECTATOR) || (messages && id == HUD_MESSAGES))
+			&& Hud_Kind(id, layout.Layout_Input().Modern) != HudKind::OLD
 			&& Hud_Placement_Rule(id, layout.Layout_Input().Modern).Place != HudPlace::ABSENT && layout.Is_For_Viewer(id)
 			&& (Entries[index].Wanted == nullptr || Entries[index].Wanted());
 		if (!wanted) {

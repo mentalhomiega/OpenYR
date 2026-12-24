@@ -303,6 +303,7 @@ struct Old_Gpu
 	bool HudSeparateParts = false;
 	int PanelArt = PANEL_ART_MODERN;
 	int HudScale = 100;
+	int MessageSize = 0;
 	int SpectatorPage = 1;
 	int SoundMix = SOUND_MIX_MODERN;
 	bool DuckEffects = true;
@@ -364,6 +365,7 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	ini.Get_String("Options", "PanelArt", "Modern", name, sizeof(name));
 	old.PanelArt = Enum_From_Name(PanelArt_Names, name, PANEL_ART_MODERN);
 	old.HudScale = std::clamp(ini.Get_Int("Options", "HudScale", old.HudScale), 50, 200);
+	old.MessageSize = std::clamp(ini.Get_Int("Options", "MessageSize", old.MessageSize), 0, 200);
 	ini.Get_String("Options", "SpectatorPage", "Basic", name, sizeof(name));
 	old.SpectatorPage = Enum_From_Name(SpectatorPage_Names, name, 1);
 	ini.Get_String("Audio", "SoundMix", "Modern", name, sizeof(name));
@@ -422,6 +424,7 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Bool("Options", "HudSeparateParts", old.HudSeparateParts);
 	ini.Put_String("Options", "PanelArt", Enum_Name(PanelArt_Names, old.PanelArt, "Modern"));
 	ini.Put_Int("Options", "HudScale", old.HudScale);
+	ini.Put_Int("Options", "MessageSize", old.MessageSize);
 	ini.Put_String("Options", "SpectatorPage", Enum_Name(SpectatorPage_Names, old.SpectatorPage, "Basic"));
 	ini.Put_String("Audio", "SoundMix", Enum_Name(SoundMix_Names, old.SoundMix, "Modern"));
 	ini.Put_Bool("Audio", "DuckEffects", old.DuckEffects);
@@ -486,7 +489,7 @@ void Test_Real_Table(void)
 	std::vector<std::string> const old_order = {
 		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "GpuVoxelBatching", "GpuKeptFrames", "GpuKeptDraws", "RenderItems", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
 		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "LiveMenuBackground", "OriginalGameFont", "GlyphFallback", "AutoSaveObjectives", "KeepMoviesPlaying", "ShowDefenceRange", "CombatSelectionFirst", "FlatPlacementGrid", "SupportPowersTab", "CameoLabelPlates", "SidebarSorting", "MenuBattle", "HudFramework",
-		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts", "PanelArt", "HudScale", "SpectatorPage",
+		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts", "PanelArt", "HudScale", "MessageSize", "SpectatorPage",
 		"SoundMix", "DuckEffects", "LobbyAlerts",
 	};
 	Check(keys == old_order, "the table lists the [Video] GPU keys in the order the settings file has always had them, then the path search keys, the airstrike cue, the debug switches, the HUD switches, the panel art and the spectator's page, the game speed switch and the sound mix switches");
@@ -523,7 +526,7 @@ void Test_Real_Table(void)
 	Check(folded.size() == 10 && folded.front() == "Graphics card" && folded.back() == "Stacked shadows", "every row and heading from the GPU drawing group to the vehicle details sits under the Advanced fold, and no other does");
 
 	std::vector<UISettingRow> const interface_rows = UI_Setting_Rows(settings, "interface", [](Setting<OptionsClass> const & setting) { return(setting.Default); });
-	Check(interface_rows.size() == 6 && interface_rows[0].Label == "Experimental" && interface_rows[1].Key == "HudFramework"
+	Check(interface_rows.size() == 7 && interface_rows[0].Label == "Experimental" && interface_rows[1].Key == "HudFramework"
 		&& interface_rows[1].Label == "Movable HUD" && interface_rows[2].Key == "HudSeparateParts"
 		&& interface_rows[2].Label == "Split build panel",
 		"the Interface page's table rows start with the two experimental HUD switches");
@@ -531,7 +534,9 @@ void Test_Real_Table(void)
 		"the panel art switch follows them");
 	Check(interface_rows[4].Label == "Size" && interface_rows[5].Key == "HudScale"
 		&& interface_rows[5].Kind == UISettingRowKind::SLIDER && interface_rows[5].Min == 50 && interface_rows[5].Max == 200 && interface_rows[5].Default == 100 && interface_rows[5].Needs == "HudFramework",
-		"the Interface page's last row is the HUD size slider");
+		"the HUD size slider follows the panel art");
+	Check(interface_rows[6].Key == "MessageSize" && interface_rows[6].Default == 0 && interface_rows[6].Needs.empty(),
+		"the Interface page's last row is the message size, which needs no other setting");
 
 	char const * const texts[] = {
 		"[Video]\r\n",
