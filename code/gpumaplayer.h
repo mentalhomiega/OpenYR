@@ -9,12 +9,15 @@
 
 #pragma once
 
-#include <bgfx/bgfx.h>
-
 #include <cstdint>
 #include <functional>
 
 class AlphaLightingRemapClass;
+
+namespace bgfx
+{
+struct VertexLayout;
+}
 
 
 // The GPU's copy of the map view's tile layer (docs/GPU_DRAW_ALL.md, stage 1), which gpumap.cpp draws with its map
