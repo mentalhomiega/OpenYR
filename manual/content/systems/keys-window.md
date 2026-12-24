@@ -2,6 +2,7 @@
 title: Keys window
 summary: "Lists the key of every command, by group, from the pause menu of a game."
 category: interface-controls
+keys: []
 related:
   - type: system
     id: players-window

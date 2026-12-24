@@ -27127,13 +27127,28 @@ GameMode:
   key: GameMode
   scopes:
   - applies_to:
+    - multiplayer maps
+    file: map file (.yrm, .mpr)
+    section:
+      kind: literal
+      name: Basic
+    value_type: string
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: SessionClass
+      member: null
+      source: code/session.cpp
+      guard: null
+    level: SessionClass
+  - applies_to:
     - map packets
     file: scenario packet (.pkt)
     section:
       kind: identifier
       source: multiplayer-map
     value_type: string
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: ''
       declared_in: MultiMission
@@ -38184,6 +38199,24 @@ MessageDelay:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+MessageSize:
+  key: MessageSize
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: OptionsClass
+      member: MessageSize
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
 MessageTextColor:
   key: MessageTextColor
   scopes:
