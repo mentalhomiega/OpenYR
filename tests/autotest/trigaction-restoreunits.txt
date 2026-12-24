@@ -1,7 +1,9 @@
 ; Restore Starting Units (action 126) puts back what the player's house had when the scenario
 ; loaded: its construction vehicle is destroyed, then returns. A second action adds none, since the first
 ; stands on that cell (gamemd 0x50D440 does not set ScenarioInit, so Unlimbo refuses an occupied cell). The house is number 0, the Americans.
+; A soldier keeps the player in the match while the vehicle is gone; whether a crewman climbs out is chance.
 30 command CenterBase
+35 own E1 60 24
 40 count AMCV
 50 kill AMCV 1
 60 count AMCV
