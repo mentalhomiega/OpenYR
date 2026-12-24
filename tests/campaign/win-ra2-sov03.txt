@@ -3,7 +3,7 @@
 ; (grantunit, standing in for the engineers a player would train) then enter the Allied Battle Lab at 101,27, which makes the Soviet ally build the Psychic Beacon. The tanks
 ; stand beside the beacon and beat off the Allied drop-pod teams until its 300 second countdown ends and the win chain runs.
 ; Before the engineers come, the tanks clear the Allied tanks, rifle infantry and FV that guard the lab (strikeobj, then waitgone). Left alone, the guards shot the engineers on the way in.
-; The tanks leave the lab for 102,32 before the engineers get in: the beacon takes the lab's place, and when the tanks
+; The tanks leave the lab for 102,32 well before the engineers set out: the beacon takes the lab's place, and when the tanks
 ; were still crossing those cells it was never placed and the mission was lost.
 ; The capture orders stop once an engineer is in the lab: a spare engineer sent again while the lab is being sold stands where the beacon goes, and it is never built.
 ; Expected: "AUTOTEST game over frame N: won" (frame 20286 in the last run).
@@ -125,9 +125,9 @@ ui briefing
 14001 grantunit SENGINEER 106 44
 14002 grantunit SENGINEER 104 46
 14003 grantunit SENGINEER 106 46
-14200 capture SENGINEER 101 27
-14300 move APOC 102 32
-14500 capture SENGINEER 101 27
-14800 capture SENGINEER 101 27
-14801 waittrigger 09AC9C20 3000
+14005 move APOC 102 32
+14700 capture SENGINEER 101 27
+15000 capture SENGINEER 101 27
+15300 capture SENGINEER 101 27
+15301 waittrigger 09AC9C20 3000
 19000 counts player
