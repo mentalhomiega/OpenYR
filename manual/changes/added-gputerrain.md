@@ -10,4 +10,4 @@ credit:
 - MentalHomiega
 ---
 
-[`GpuTerrain=yes`](/keys/gputerrain/) makes the graphics card keep its own copy of the map view's ground. The default `no` changes nothing.
+[`GpuTerrain=yes`](/keys/gputerrain/) makes the graphics card keep its own copy of the map view's ground and draw the map view from it. The default `no` changes nothing.
