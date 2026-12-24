@@ -6879,6 +6879,7 @@ static HouseTypeClass * House_Type_For_Entry(CCINIClass const & ini, char const 
 	if (type != NULL && HouseTypes.Count() > known && parent != NULL) {
 		type->Inherit_Country(*parent);
 		type->Inherit_Side(*parent);
+		type->Inherit_Lists(*parent);
 	}
 	return(type);
 }
