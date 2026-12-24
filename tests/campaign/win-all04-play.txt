@@ -3,7 +3,7 @@
 ; ImmuneToPsionics and hover. The Robot Control Center and two power plants (own) and the 153 Robot Tanks and four Grizzlies
 ; (grantunit) stand in for what a player builds. The Robot Tanks destroy the eight Bio Reactors (Einstein is rescued),
 ; then sweep Yuri's base type by type, strike and wait for the type to be gone, and hunt the
-; Slave Miners and their deployed refineries. 'It's OVER!' needs every Yuri building and unit destroyed.
+; Slave Miners and their deployed refineries, also those that have moved to another ore field. 'It's OVER!' needs every Yuri building and unit destroyed.
 ; At the end the Robot Tanks come home for the Yuri Clone at the power plants (82,175): he takes over a Grizzly there,
 ; and the mission is won only when he is dead too.
 ; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-all04-play.txt -Campaign -Map ALL04DMD.MAP -Width 800 -Height 600 -Seconds 600 -Uncapped -Filter "AUTOTEST +(sprung|win|game over)|Exception"
@@ -785,6 +785,18 @@ ui briefing
 3516 waitgone SLAV 98 36 15 250
 3517 strikeobj SLAV 98 36 15 land ROBO
 3518 waitgone SLAV 98 36 15 250
+3518 strikeobj YAREFN 88 50 30 land ROBO
+3518 waitgone YAREFN 88 50 30 600
+3518 strikeobj SMIN 88 50 30 land ROBO
+3518 waitgone SMIN 88 50 30 600
+3518 strikeobj YAREFN 88 50 30 land ROBO
+3518 waitgone YAREFN 88 50 30 600
+3518 strikeobj SMIN 88 50 30 land ROBO
+3518 waitgone SMIN 88 50 30 600
+3518 strikeobj YAREFN 88 50 30 land ROBO
+3518 waitgone YAREFN 88 50 30 600
+3518 strikeobj SMIN 88 50 30 land ROBO
+3518 waitgone SMIN 88 50 30 600
 3519 strikeobj INIT 75 175 8 land MTNK
 3520 counts YuriCountry
 3521 counts Americans
