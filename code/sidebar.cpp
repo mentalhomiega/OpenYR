@@ -725,6 +725,7 @@ void SidebarClass::Init_For_House(void)
 	OptionsButton.ShapeDrawer = SidebarDrawer;
 	DiplomacyButton.Set_Shape((ShapeSet *)MFCD::Retrieve("DIPLOBTN.SHP"));
 	DiplomacyButton.ShapeDrawer = SidebarDrawer;
+	BeaconButton.ShapeDrawer = SidebarDrawer;
 
 	SidebarShape = (ShapeSet *)MFCD::Retrieve("SIDE1.SHP");
 	SidebarMiddleShape = (ShapeSet *)MFCD::Retrieve("SIDE2.SHP");
@@ -773,7 +774,6 @@ void SidebarClass::Use_Hud_Icons(void)
 	BeaconButton.IsSticky = true;
 	BeaconButton.ID = BUTTON_BEACON;
 	BeaconButton.DrawOnSidebar = true;
-	BeaconButton.ShapeDrawer = SidebarDrawer;
 	BeaconButton.IsToggleType = true;
 	BeaconButton.ReflectButtonState = true;
 
