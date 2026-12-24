@@ -1,9 +1,9 @@
 ; A computer team's garrison step sends each occupier soldier to the nearest garrisonable structure by distance only (FootClass::GarrisonStructure
-; 0x4DFE00). Here the only house is walled in, so the walk to it fails: Basic_Path drops the destination and queues Area Guard (FootClass::UpdatePathfinding
-; 0x4D3920 queues Area_Guard), the Area Guard mission looks again (FootClass::Mission_AreaGuard 0x4D6AA0 while ShouldGarrisonStructure is set) and
+; 0x4DFE00). Here the only house is walled in, so it lies in another movement zone: the walk drops the destination and keeps the order (FootClass::UpdatePathfinding
+; 0x4D3920 returns before its search), and the Area Guard mission looks again when its turn comes (FootClass::Mission_AreaGuard 0x4D6AA0 while ShouldGarrisonStructure is set) and
 ; GarrisonStructure sets the same destination and the Capture mission again. This test measures that cycle: it does not assert a rate.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent32 -Map XMP29U2.MAP -Script src-agent32/tests/autotest/garrison-unreachable-retry.txt -Seconds 120 -Filter "AUTOTEST   where|looks again|Exception"
-; Expected: each of the three E2 logs its first "looks again ... CAHSE02 at 60,42" line, then a line with "(retry 1000)" on its 1000th retry (the search itself still runs once per game frame, as in gamemd; only the log is thinned, 6 lines in all).
+; Expected: each of the three E2 logs its first "looks again ... CAHSE02 at 60,42" line, and none has a destination in the where lines. A "(retry 1000)" line would mean that a soldier looks again on every frame.
 30 reveal
 31 wall GAWALL 57 39
 32 wall GAWALL 57 47

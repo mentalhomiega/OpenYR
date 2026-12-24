@@ -1,7 +1,7 @@
 ; Mental Omega Allied Special Op: Gridlock (AGRID). The Rocket Control Units (YARCON 118,212 and 124,212) lie outside the playable area until trigger 545 ('1-Map', TIME 19 s = frame 285,
-; RESIZE_PLAYER_VIEW) widens it. Before that, Zone_Reset marks the cells beyond the local rectangle PASSABLE_OUTSIDE, so the route search from the engineers at 119,209 to 118,212 finds none and
-; Basic_Path drops the engineer's destination one frame after the capture order (FootClass::AI -> Basic_Path -> Assign_Destination(NULL)); the order is not ignored by a timer. From frame 285 the
-; search finds the way and the same order works. findpath at 250 and 284 says none, at 285 found; a capture at 255 leaves the engineer on Guard (SOLDIER lines), one at 300 sends it (mission Capture).
+; RESIZE_PLAYER_VIEW) widens it. Before that, Zone_Reset marks the cells beyond the local rectangle PASSABLE_OUTSIDE, so the engineers at 119,209 stand in another movement zone than 118,212 and
+; the engineer's destination is dropped one frame after the capture order (IsInSameZoneAsCoords, 0x4D3810), while the order itself stays; it is not ignored by a timer. From frame 285 the
+; search finds the way and the same order works. findpath at 250 and 284 says none, at 285 found; a capture at 255 leaves the engineer where it is on mission Capture with nav 0 (SOLDIER lines), one at 300 sends it (nav 1).
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-grid-capture-area.txt -Mods MentalOmega -Map AGRID.MAP -Campaign -Width 640 -Height 480 -Seconds 60 -Uncapped -Filter "findpath ENGINEER from|AUTOTEST capture|AUTOTEST SOLDIER frame (25[5-9]|26[0-1]|30[0-9]) |sprung 01000545|Exception|AUTOTEST quit"
 1 triggerlog 1
 150 killhouse PsiCorps 2
