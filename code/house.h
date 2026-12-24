@@ -928,6 +928,7 @@ class HouseClass : public AbstractClass
 		void AI_Super_Weapon_Defense(SuperClass const * super, Cell const & target);
 		void Restore_Mind_Controlled_Base(HouseClass * target);
 		void All_To_Hunt(void);
+		bool Is_Coop_Partner(void) const;
 
 		virtual RTTIType Fetch_RTTI(void) const override;
 		virtual void Compute_CRC(CRCEngine &) const override;

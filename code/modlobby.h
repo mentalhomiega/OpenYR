@@ -93,6 +93,10 @@ void Mod_Lobby_Settle_Computers(LobbyLayoutType const & layout);
 // the map fixes none.
 LobbyLayoutType Mod_Lobby_Session_Layout(void);
 
+// Whether the match, in any kind of session, is on a co-op or challenge map that keeps this start, counted from 0, for a
+// person rather than for one of its own computer seats.
+bool Mod_Lobby_Is_Person_Start(int start);
+
 // Applies the overlays of the session's lobby choice over the scenario being read, in the client's order. Only a
 // skirmish or a match a launch file started has a choice; any other game, and a game with no choice, is left alone.
 // False, with nothing applied, when the choice's mode cannot be played or a file it needs is missing: the game must

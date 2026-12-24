@@ -1,0 +1,11 @@
+; Mental Omega co-op map Television Lies [coop_elies] with the computer in the second seat and no input: that house has no base, and its Adept stays at 78,25.
+; The computer's check for a house with no factory runs about every 110 frames from frame 982 on and used to send the Adept hunting. An order to hunt, as a map's own trigger gives it, still works.
+; Expected: the Adept of the second seat is at 78,25 on Guard at frames 900, 1200 and 2400, and on Hunt at 2420, after the order. The player's own Adept at 76,143 stays on Guard throughout.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-coop-partner-stays.txt -SpawnIni src-agent120/tests/autotest/mo-coop-partner-stays.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "where YURI of|allhunt|Game end|AUTOTEST game over|Exception"
+1 detaillog 0
+900 where YURI
+1200 where YURI
+2400 where YURI
+2410 allhunt #1
+2420 where YURI
+2430 quit

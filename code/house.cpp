@@ -170,6 +170,7 @@
 #include "language/language.h"
 #include "lightcon.h"
 #include "logic.h"
+#include "modlobby.h"
 #include "mono.h"
 #include "mouse.h"
 #include "mpmode.h"
@@ -5264,7 +5265,8 @@ int HouseClass::Expert_AI(void)
 /// Determines how urgently this house should sell off its base.
 /// This routine is part of the computer's emergency handling. A house with no building
 /// that can produce is finished, whether it owns other buildings or none, and there is no
-/// reason to leave the base standing (gamemd 0x4FD88A-0x4FD8B2).
+/// reason to leave the base standing (gamemd 0x4FD88A-0x4FD8B2). A computer partner in a
+/// co-op map is never finished this way.
 /// </summary>
 /// <returns>Returns with the urgency of selling the base off.</returns>
 UrgencyType HouseClass::Check_Fire_Sale(void)
@@ -5280,7 +5282,7 @@ UrgencyType HouseClass::Check_Fire_Sale(void)
 				return(URGENCY_NONE);
 			}
 		}
-		return(URGENCY_CRITICAL);
+		return(Is_Coop_Partner() ? URGENCY_NONE : URGENCY_CRITICAL);
 	}
 	return(URGENCY_NONE);
 }
@@ -5549,7 +5551,9 @@ bool HouseClass::AI_Raise_Money(UrgencyType urgency)
 
 	if (i <= 0) {
 		GO_HUNT:
-		All_To_Hunt();
+		if (!Is_Coop_Partner()) {
+			All_To_Hunt();
+		}
 	}
 	return(false);
 }
@@ -7470,6 +7474,25 @@ void HouseClass::All_To_Hunt(void)
 	}
 
 	IsAllToHunt = true;
+}
+
+
+/// <summary>
+/// Does the computer play a seat that a mod's co-op or challenge map keeps for a person, on the side of a person? Such a
+/// seat may start with no base, and its units can be ones the mission needs.
+/// </summary>
+bool HouseClass::Is_Coop_Partner(void) const
+{
+	if (Session.Type == GAME_NORMAL || Is_Human_Player() || Class->IsMultiplayPassive) {
+		return(false);
+	}
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass const * person = Houses[index];
+		if (person->Is_Human_Player() && !person->IsObserver && Is_Ally(person)) {
+			return(Mod_Lobby_Is_Person_Start(SpawnWaypoint));
+		}
+	}
+	return(false);
 }
 
 

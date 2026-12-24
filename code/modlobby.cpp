@@ -22,6 +22,7 @@
 #include "mods.h"
 #include "mpmode.h"
 #include "objectkeyrules.h"
+#include "scenario.h"
 #include "session.h"
 #include "shellmap.h"
 #include "spawner.h"
@@ -331,13 +332,26 @@ void Mod_Lobby_Settle_Computers(LobbyLayoutType const & layout)
 }
 
 
-LobbyLayoutType Mod_Lobby_Session_Layout(void)
+static LobbyLayoutType Chosen_Layout(LobbyDeclarationsClass const & lobby, char const * map)
 {
-	if (Session.Options.LobbyChoice.empty() || Session.Type == GAME_SKIRMISH) {
+	if (Session.Options.LobbyChoice.empty()) {
 		return(LobbyLayoutType());
 	}
-	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
-	return(lobby.Layout(lobby.Find_Mode(LobbyChoiceType::From_Text(Session.Options.LobbyChoice).Mode), Session.ScenarioFileName));
+	return(lobby.Layout(lobby.Find_Mode(LobbyChoiceType::From_Text(Session.Options.LobbyChoice).Mode), map));
+}
+
+
+LobbyLayoutType Mod_Lobby_Session_Layout(void)
+{
+	return(Session.Type == GAME_SKIRMISH ? LobbyLayoutType() : Chosen_Layout(Mod_Lobby_Network(), Session.ScenarioFileName));
+}
+
+
+bool Mod_Lobby_Is_Person_Start(int start)
+{
+	// A loaded game restores the scenario's name but not the session's.
+	LobbyLayoutType const layout = Chosen_Layout(Session.Type == GAME_SKIRMISH ? Mod_Lobby() : Mod_Lobby_Network(), Scen->ScenarioName);
+	return(layout.Coop && !layout.Start_Reserved(start));
 }
 
 
