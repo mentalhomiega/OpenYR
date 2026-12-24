@@ -108,6 +108,9 @@ struct UIScenarioState
 	std::string Nothing;
 	// Whether the screen can make a random map.
 	bool RandomOffered = true;
+	// Whether only the listed maps can make a name need its file name beside it. The game ships a map again under one name
+	// for each mode that needs its own copy.
+	bool NamesInMode = false;
 
 	// Text the screen shows: how many maps pass the filter, and the highlighted map's players and file.
 	std::string Summary;
@@ -151,8 +154,9 @@ void UI_Scenario_State(UIScenarioState & state);
 // The service, when there is one, runs as well while the screen is open, and closes it by returning true.
 bool UI_Scenario_Dialog(std::function<bool(void)> const & service = nullptr);
 
-// Limits the maps the next dialogs list to those keep accepts by file name; an empty function lists every map.
-void UI_Scenario_Dialog_Filter(std::function<bool(std::string const & file)> keep);
+// Limits the next dialogs to the maps a mode of Match_Lobby offers, by its place in the skirmish or the network lobby's
+// list, and to a random map only when one of the game's own modes takes it; -1 lists every map.
+void UI_Scenario_Dialog_Mode(bool network, int mode);
 
 // Whether the next dialogs offer to make a random map and list the one made before; on until it is turned off.
 void UI_Scenario_Dialog_Random(bool offered);

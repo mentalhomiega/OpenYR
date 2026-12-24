@@ -950,11 +950,18 @@ body.lobby #lobby-mode
 	width: 264dp;
 }
 
+body.lobby.stockmodes #lobby-mode-frame { padding: 6dp 12dp; }
+body.lobby.stockmodes #lobby-mode { width: auto; }
+
 body.lobby #map
 {
 	width: 288dp;
 	height: 162dp;
 }
+
+body.lobby.stockmodes #map { height: 120dp; }
+body.lobby.stockmodes #preview { height: 118dp; }
+body.lobby.stockmodes #preview-caption { top: 47dp; }
 
 body.lobby #preview
 {
@@ -1205,6 +1212,9 @@ body.netgame #switches > label > input { margin-right: var(--gap-2); vertical-al
 body.netgame #lobby > * { position: relative; left: auto; top: auto; }
 body.netgame #cap-mode { display: inline-block; width: 90dp; height: var(--row-form); line-height: var(--row-form); text-align: left; }
 body.netgame #lobby-mode { display: inline-block; width: 262dp; height: var(--row-form); margin: 0; }
+body.netgame.stockmodes #lobby { margin-top: var(--gap-2); }
+body.netgame.stockmodes #map { height: 106dp; }
+body.netgame.stockmodes #preview { height: 105dp; }
 body.netgame #lobby-options
 {
 	width: 364dp;

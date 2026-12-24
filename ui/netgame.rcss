@@ -308,6 +308,17 @@ body.teams.seatrow #cap-chat { display: none; }
 #lobby-mode { box-sizing: border-box; margin: 0; left: 333dp; top: 42dp; width: 280dp; height: 22dp; }
 .declared #row-ailevel { left: 430dp; top: 69dp; }
 
+/* The game's own modes leave the sliders and switches in place: the drop-down takes the first of the slider rows, which
+   stand closer together for it. */
+.stockmodes #cap-mode { left: 239dp; top: 42dp; width: 84dp; text-align: right; }
+.stockmodes #lobby-mode { left: 327dp; top: 38dp; width: 113dp; height: 25dp; }
+.stockmodes #row-speed { top: 65dp; }
+.stockmodes #row-aiplayers { top: 87dp; }
+.stockmodes #row-ailevel { top: 109dp; }
+.stockmodes #row-units { top: 131dp; }
+.stockmodes #row-tech { top: 153dp; }
+.stockmodes #row-credits { top: 175dp; }
+
 #lobby-options
 {
 	box-sizing: border-box;

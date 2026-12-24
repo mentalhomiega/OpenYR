@@ -58,6 +58,12 @@ bool MPMode_Load(void)
 }
 
 
+std::vector<MPModeType> const & MPMode_Table(void)
+{
+	return(Loaded);
+}
+
+
 /// <summary>
 /// Resolves a launch file's index against the loaded table. An unreadable table lists nothing, so
 /// every index resolves to Battle.

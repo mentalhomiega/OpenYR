@@ -93,12 +93,15 @@ struct SkirmishMemory
 	int MultiEngineer = -1;
 	int SuperWeapons = -1;
 	int BuildOffAlly = -1;
+	int HarvesterTruce = -1;
 
 	// The rows added past the map's numbered starts.
 	int ExtraRows = -1;
 
 	// The declared lobby's mode and options, as LobbyChoiceType text; empty when the settings file holds none.
 	std::string Lobby;
+	// The mode of the game's own, by the name its label gives.
+	std::string Mode;
 };
 
 static SkirmishMemory Memory;
@@ -250,6 +253,9 @@ static SkirmishOption const SKIRMISH_OPTIONS[] = {
 	{ "BuildOffAlly", &SkirmishMemory::BuildOffAlly,
 		[](UISkirmishState const & state) { return state.BuildOffAlly ? 1 : 0; },
 		[](UISkirmishState & state, int saved) { state.BuildOffAlly = saved != 0; } },
+	{ "HarvesterTruce", &SkirmishMemory::HarvesterTruce,
+		[](UISkirmishState const & state) { return state.HarvesterTruce ? 1 : 0; },
+		[](UISkirmishState & state, int saved) { state.HarvesterTruce = saved != 0; } },
 };
 
 
@@ -271,6 +277,7 @@ static void Read_Setup(INIClass const & ini, char const * section, SkirmishMemor
 	}
 	memory.ExtraRows = ini.Get_Int(section, "ExtraSeats", -1);
 	memory.Lobby = ini.Get_String(section, "Lobby", "");
+	memory.Mode = ini.Get_String(section, "Mode", "");
 }
 
 
@@ -285,11 +292,27 @@ static void Load_Memory(void)
 }
 
 
-/// The state with the person's own rows in place of a co-op map's seats, for what the settings file keeps.
+/// Puts back the teams the rows had before a mode of the game ruled them.
+static void Restore_Own_Teams(UISkirmishState & state)
+{
+	for (std::size_t row = 0; row < state.OwnTeams.size() && row < state.Slots.size(); row++) {
+		state.Slots[row].Team = state.OwnTeams[row];
+	}
+	state.OwnTeams.clear();
+}
+
+
+/// The state with the person's own rows in place of a co-op map's seats, and their own teams in place of the none that
+/// Free For All gives, for what the settings file keeps.
 static UISkirmishState Own_State(UISkirmishState const & state)
 {
 	UISkirmishState own = state;
-	own.Slots = state.OwnSlots;
+	if (state.OwnKept) {
+		own.Slots = state.OwnSlots;
+	}
+	if (state.Layout.Teams == LobbyTeamRule::NONE) {
+		Restore_Own_Teams(own);
+	}
 	return(own);
 }
 
@@ -301,8 +324,7 @@ static UISkirmishState Own_State(UISkirmishState const & state)
 static void Write_Setup(INIClass & ini, char const * section, UISkirmishState const & state)
 {
 	ini.Put_String(section, "Map", Session.ScenarioFileName);
-	// A co-op map's seats are its own; the person's rows are the ones kept.
-	UISkirmishState const & own = state.OwnKept ? Own_State(state) : state;
+	UISkirmishState const own = Own_State(state);
 	for (int row = 0; row < (int)state.Slots.size(); row++) {
 		char key[16];
 		std::snprintf(key, sizeof(key), "Slot%d", row + 1);
@@ -316,6 +338,8 @@ static void Write_Setup(INIClass & ini, char const * section, UISkirmishState co
 	// A game without declarations leaves the remembered choice for the next run of the mod.
 	if (state.Declared) {
 		ini.Put_String(section, "Lobby", state.Lobby.To_Text().c_str());
+	} else if (state.HasModes) {
+		ini.Put_String(section, "Mode", state.Lobby.Mode.c_str());
 	}
 }
 
@@ -449,7 +473,7 @@ static void Commit(UISkirmishState const & state)
 	Session.Options.BridgeDestruction = state.Bridges;
 	Session.Options.MCVRedeploy = state.Redeploy;
 	Session.Options.ShortGame = state.ShortGame;
-	Session.Options.HarvTruce = false;
+	Session.Options.HarvTruce = state.HarvesterTruce;
 	Session.Options.CrapEngineers = state.MultiEngineer;
 	// A skirmish has no switch for this and keeps the rules' own answer.
 	Session.Options.AlliesAllowed = Rule->AlliesAllowed;
@@ -460,6 +484,8 @@ static void Commit(UISkirmishState const & state)
 	Session.Options.LobbyChoice.clear();
 	if (state.Declared) {
 		Spawner_Commit_Lobby_Choice(state.Lobby, Session.ScenarioFileName);
+	} else if (state.HasModes) {
+		Spawner_Commit_Stock_Mode(state.Lobby);
 	}
 
 	delete MultiplayerMapPreview;
@@ -485,10 +511,10 @@ static void Fill_Starts(UISkirmishState & state)
 }
 
 
-/// The place in the declarations of the mode the lobby shows, or -1 without one.
+/// The place among the modes offered of the one the lobby shows, or -1 without one.
 static int Declared_Mode(UISkirmishState const & state)
 {
-	return(state.Declared && Index_In_Range(state.Mode, state.Modes.size()) ? state.Modes[state.Mode].Value : -1);
+	return(state.HasModes && Index_In_Range(state.Mode, state.Modes.size()) ? state.Modes[state.Mode].Value : -1);
 }
 
 
@@ -504,10 +530,10 @@ static void Show_Session_Map(UISkirmishState & state)
 /// Moves the lobby to the first map on hand that the mode offers, unless the mode offers the map it shows. With no
 /// such map the lobby keeps its map, and the log says so.
 /// </summary>
-static void Move_To_Mode_Map(UISkirmishState & state, int mode)
+static void Move_To_Mode_Map(UISkirmishState & state, int mode, bool opening)
 {
-	LobbyDeclarationsClass const & lobby = Mod_Lobby();
-	int const index = Mod_Lobby_Map_For_Mode(lobby, mode);
+	LobbyDeclarationsClass const & lobby = Match_Lobby(false);
+	int const index = Mod_Lobby_Map_For_Mode(lobby, mode, opening);
 	if (index == Session.Options.ScenarioIndex) {
 		return;
 	}
@@ -605,7 +631,7 @@ static void Seat_Co_Op_Rows(UISkirmishState & state, LobbyLayoutType const & lay
 static void Apply_Layout(UISkirmishState & state)
 {
 	int const mode = Declared_Mode(state);
-	LobbyLayoutType const layout = mode >= 0 ? Mod_Lobby().Layout(mode, Session.ScenarioFileName) : LobbyLayoutType();
+	LobbyLayoutType const layout = mode >= 0 ? Match_Lobby(false).Layout(mode, Session.ScenarioFileName) : LobbyLayoutType();
 	state.Layout = layout;
 	state.TeamsLocked = layout.Coop || layout.NoTeams;
 	state.StartsLocked = layout.RandomStarts;
@@ -626,6 +652,17 @@ static void Apply_Layout(UISkirmishState & state)
 		state.OwnKept = false;
 	}
 
+	if (layout.Teams == LobbyTeamRule::FREE) {
+		Restore_Own_Teams(state);
+	} else if (state.OwnTeams.empty()) {
+		for (UISkirmishSlot const & slot : state.Slots) {
+			state.OwnTeams.push_back(slot.Team);
+		}
+	}
+	for (UISkirmishOption & team : state.Teams) {
+		team.Disabled = team.Value == 0 && layout.Teams == LobbyTeamRule::REQUIRED;
+	}
+
 	if (layout.Coop) {
 		Seat_Co_Op_Rows(state, layout);
 	}
@@ -635,6 +672,11 @@ static void Apply_Layout(UISkirmishState & state)
 			slot.Note.clear();
 		}
 		slot.Team = layout.NoTeams ? 0 : slot.Team;
+		bool const person = &slot == &state.Slots[0];
+		if (layout.Teams == LobbyTeamRule::REQUIRED && slot.Team == 0 && !(person && state.Watching())) {
+			// As gamemd seats them: the person on the first team and the computer players on the last.
+			slot.Team = person ? 1 : UI_SKIRMISH_MAX_TEAMS;
+		}
 		slot.Start = layout.RandomStarts ? 0 : slot.Start;
 	}
 
@@ -648,25 +690,27 @@ static void Apply_Layout(UISkirmishState & state)
 /// Builds the declared game options as rows from the choice and the map: a value the mode or the map sets is
 /// locked, and its note and tip name who set it. Hidden options keep their values in the choice but have no row.
 /// </summary>
-static void Settle_Lobby(UISkirmishState & state, bool mode_changed)
+static void Settle_Lobby(UISkirmishState & state, bool mode_changed, bool opening = false)
 {
 	int const mode = Declared_Mode(state);
 	if (mode < 0) {
 		return;
 	}
-	LobbyDeclarationsClass const & lobby = Mod_Lobby();
+	LobbyDeclarationsClass const & lobby = Match_Lobby(false);
 	state.Lobby.Mode = lobby.Modes[mode].Name;
 	if (mode_changed) {
-		Move_To_Mode_Map(state, mode);
+		Move_To_Mode_Map(state, mode, opening);
 	}
 
 	int const locked = UI_Lobby_Build_Rows(lobby, state.Lobby, Session.ScenarioFileName, UI_SKIRMISH_LOBBY_KEY, false, state.LobbyRows);
-	state.ModeTip = UI_Lobby_Mode_Tip(lobby, locked);
+	state.ModeTip = UI_Lobby_Mode_Tip(lobby, mode, locked);
 	Apply_Layout(state);
 	// The lobby settles again on every redraw's change event; the log lists each distinct result once.
 	static std::string logged;
 	std::string const now = lobby.Modes[mode].Name + "|" + Session.ScenarioFileName + "|" + std::to_string(locked);
-	if (AutoTest_Active() && now != logged) {
+	// The game's first mode is the lobby without a choice, which says nothing.
+	bool const chosen = !lobby.Stock || mode > 0 || !logged.empty();
+	if (AutoTest_Active() && chosen && now != logged) {
 		logged = now;
 		DebugString("AUTOTEST lobby settled mode %s map %s offered %d locked %d\n", lobby.Modes[mode].Name.c_str(), Session.ScenarioFileName,
 			Mod_Lobby_Maps_Offered(lobby, mode), locked);
@@ -675,12 +719,14 @@ static void Settle_Lobby(UISkirmishState & state, bool mode_changed)
 
 
 /// <summary>
-/// Offers the modes a mod declares, apart from those only a network match offers, and takes the remembered choice.
+/// Offers the modes a mod declares, apart from those only a network match offers, or the game's own, and takes the
+/// remembered choice.
 /// </summary>
 static void Fill_Lobby(UISkirmishState & state)
 {
-	LobbyDeclarationsClass const & lobby = Mod_Lobby();
+	LobbyDeclarationsClass const & lobby = Match_Lobby(false);
 	state.Declared = false;
+	state.HasModes = false;
 	state.Modes.clear();
 	for (std::size_t index = 0; index < lobby.Modes.size(); index++) {
 		if (!lobby.Modes[index].MultiplayerOnly) {
@@ -695,8 +741,9 @@ static void Fill_Lobby(UISkirmishState & state)
 		return;
 	}
 
-	state.Declared = true;
-	state.Lobby = LobbyChoiceType::From_Text(Memory.Lobby);
+	state.HasModes = true;
+	state.Declared = !lobby.Stock;
+	state.Lobby = LobbyChoiceType::From_Text(lobby.Stock ? Memory.Mode : Memory.Lobby);
 	state.Mode = 0;
 	for (std::size_t index = 0; index < state.Modes.size(); index++) {
 		if (Equals_No_Case(lobby.Modes[state.Modes[index].Value].Name, state.Lobby.Mode) && !state.Modes[index].Disabled) {
@@ -714,7 +761,7 @@ static void Fill_Lobby(UISkirmishState & state)
 			}
 		}
 	}
-	Settle_Lobby(state, true);
+	Settle_Lobby(state, true, true);
 }
 
 
@@ -723,11 +770,9 @@ static void Pick_Map(UISkirmishState & state)
 	int old = Session.Options.ScenarioIndex;
 
 	int const mode = Declared_Mode(state);
-	if (mode >= 0) {
-		UI_Scenario_Dialog_Filter([mode](std::string const & file) { return(Mod_Lobby().Map_In_Mode(file, mode)); });
-	}
+	UI_Scenario_Dialog_Mode(false, mode);
 	bool const picked = Scenario_Dialog();
-	UI_Scenario_Dialog_Filter(nullptr);
+	UI_Scenario_Dialog_Mode(false, -1);
 
 	if (!picked) {
 		Session.Options.ScenarioIndex = old;
@@ -824,9 +869,14 @@ static bool Load_Preset(std::string const & name, UISkirmishState & state)
 		}
 	}
 
-	if (state.Declared && !saved.Lobby.empty()) {
-		LobbyDeclarationsClass const & lobby = Mod_Lobby();
-		state.Lobby = LobbyChoiceType::From_Text(saved.Lobby);
+	// A preset without a mode of the game's own was saved from a lobby that played the first one.
+	if (state.HasModes && !state.Declared) {
+		state.Mode = 0;
+	}
+	std::string const & chosen = state.Declared ? saved.Lobby : saved.Mode;
+	if (state.HasModes && !chosen.empty()) {
+		LobbyDeclarationsClass const & lobby = Match_Lobby(false);
+		state.Lobby = LobbyChoiceType::From_Text(chosen);
 		for (std::size_t index = 0; index < state.Modes.size(); index++) {
 			if (Equals_No_Case(lobby.Modes[state.Modes[index].Value].Name, state.Lobby.Mode) && !state.Modes[index].Disabled) {
 				state.Mode = (int)index;
@@ -850,6 +900,7 @@ static bool Load_Preset(std::string const & name, UISkirmishState & state)
 	state.Slots[0].Kind = UI_SKIRMISH_SLOT_OPEN;
 	state.ExtraRows = UI_Skirmish_Extra_Rows(state, saved.ExtraRows);
 	state.OwnKept = false;
+	state.OwnTeams.clear();
 	Apply_Layout(state);
 	return(true);
 }
@@ -976,6 +1027,7 @@ static void Fill_Rule_Options(UISkirmishState & state)
 	state.MultiEngineer = rules_defaults ? Rule->IsMPMultiEngineer : Session.Options.CrapEngineers;
 	state.SuperWeapons = rules_defaults ? Rule->IsMPSuperWeapons : Session.Options.SWAllowed;
 	state.BuildOffAlly = rules_defaults ? Rule->IsMPBuildOffAlly : Session.Options.BuildOffAlly;
+	state.HarvesterTruce = !rules_defaults && Session.Options.HarvTruce;
 }
 
 
@@ -1043,6 +1095,7 @@ void UI_Skirmish_State(UISkirmishState & state)
 	state.PresetsOn = DeploymentConfig.LobbyPresets.value_or(true);
 	// Fill_Lobby's layout pass ran on empty rows; the player's rows are kept only from here.
 	state.OwnKept = false;
+	state.OwnTeams.clear();
 	Apply_Layout(state);
 
 	// A remembered setup with players past the map's numbered starts brings its extra rows back.
@@ -1062,11 +1115,11 @@ void UI_Skirmish_State(UISkirmishState & state)
 /// </summary>
 static void Log_Lobby_Setup(UISkirmishState const & state)
 {
-	DebugString("AUTOTEST lobby map %s rows %d units %d credits %d tech %d speed %d bases %d crates %d fog %d bridges %d redeploy %d shortgame %d engineer %d superweapons %d buildoffally %d\n",
+	DebugString("AUTOTEST lobby map %s rows %d units %d credits %d tech %d speed %d bases %d crates %d fog %d bridges %d redeploy %d shortgame %d engineer %d superweapons %d buildoffally %d truce %d\n",
 		Session.ScenarioFileName, state.Rows, state.UnitCount, state.Credits, state.TechLevel, state.GameSpeed,
 		state.Bases, state.Crates, state.Fog, state.Bridges, state.Redeploy, state.ShortGame, state.MultiEngineer,
-		state.SuperWeapons, state.BuildOffAlly);
-	if (state.Declared) {
+		state.SuperWeapons, state.BuildOffAlly, state.HarvesterTruce);
+	if (state.Declared || state.Mode > 0) {
 		DebugString("AUTOTEST lobby mode %s choice %s\n", state.Lobby.Mode.c_str(), state.Lobby.To_Text().c_str());
 	}
 	for (int row = 0; row < state.Rows && row < (int)state.Slots.size(); row++) {

@@ -8,6 +8,7 @@ opents_add_test(LobbyModesContract
     ENGINE
         lobbymodes.cpp
         lobbymapcode.cpp
+        stocklobby.cpp
         ini.cpp
         startuptrace.cpp
         utf8.cpp

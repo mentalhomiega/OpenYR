@@ -2,7 +2,8 @@
 
 A mod can give our skirmish lobby and the room of our built-in CnCNet lobby its own game modes and game options. We
 read them from the files of the CnCNet client the mod is played through, so a mod such as Mental Omega needs no files
-written for us. When no mod declares any, both lobbies keep their stock switches and sliders.
+written for us. When no mod declares any, the lobbies offer the game's own modes and keep their stock switches and
+sliders ([The stock modes](#the-stock-modes)).
 
 ## The files
 
@@ -310,7 +311,41 @@ person; with no computer players either, the lobby says "Only one player?".
 
 The random map screen offers 2 to 16 players. [Matches of more than eight players](MULTIPLAYER_MODES.md#matches-of-more-than-eight-players) gives the map sizes and the rules for the starts. The lobby reads the player count of the saved seed (`RandMap.Sed`) as the map's numbered starts, so seats, start choices and pins follow it. The seed also carries `[Basic] StartWaypoints=` past 8 players. A guest builds the map from the seed it receives, as before.
 
+## The stock modes
+
+A game whose mods declare no modes gets the modes of `MPModesMD.ini` ([Multiplayer game modes](MULTIPLAYER_MODES.md)) in the
+Skirmish, LAN and CnCNet rooms, in the same **Game Mode** drop-down: Battle, Free For All, Unholy Alliance, Megawealth,
+Land Rush, Meat Grinder, Naval War and Team Alliance. The names and tips come from the string table. The stock switches
+and sliders stay, since these modes set no options. `code/stocklobby.cpp` builds the same declarations a mod's files give,
+so the lobbies treat both alike.
+
+- **Maps.** A mode lists the maps whose `GameMode=` list names the mode's map filter. A map with no list is a standard map,
+  as in gamemd. The list is in the packet (`MISSIONSMD.PKT`) for the game's own maps and in `[Basic]` for a map file of the
+  player's own; a map file whose list names no mode we offer is a standard map too, so it is never lost. The game ships
+  some maps again for Megawealth and Land Rush under the same name. Each mode shows only its own copy, so no name carries a
+  file name, and a change of mode moves to the copy of the same map when the mode has one. A random map is offered in
+  Battle and Free For All only. Some maps, such as Territorial and the other team maps, are listed for Team Alliance alone. A
+  lobby that opens in Battle still keeps a remembered map of that kind.
+- **Battle** is the first mode and the default. It writes no choice, applies no rules file and sends nothing in a CnCNet
+  room, so a player who leaves the list alone plays the match we always set up. gamemd applies `MPBattleMD.ini` here,
+  whose `AlliesAllowed=yes` lets the computer players band together. A menu skirmish or LAN game of ours does not.
+- **Any other mode** plays under its rules file (`MPDuelMD.ini` and the rest) on every machine. The session keeps the
+  mode's name, such as `Megawealth`, which is its label without `GUI:` and the same in every language. It travels in the
+  LAN lobby's `LN` line, in the room's `LobbyMode` option with `GameMode=` in the launch file, in a replay's launch text and
+  in a save. Loading the save sets the mode again.
+- **Free For All** takes the teams away and locks the Allies allowed switch off. **Team Alliance** greys the None team and
+  locks alliances during the match. In a skirmish it puts the person on team 1 and the computer players on team 4, as gamemd
+  does. In a network room a person without a team joins team A or B, whichever is smaller, and the computer players share a
+  team of their own. The teams a skirmish had before come back with another mode.
+- **Unholy Alliance** is always played with bases, so the Bases switch is ticked and locked.
+- **Cooperative** is left out, with its maps, because its campaign chain and seats are not done.
+
+`[Skirmish] Mode=` in the settings file keeps the skirmish lobby's mode, apart from a mod's `Lobby=`. The CnCNet game list
+shows `Standard` for Battle, as before, and the mode's name for the rest.
+
 ## Not done yet
+
+- The stock Cooperative mode in the lobbies.
 
 - `MinPlayersOverride`, which sets how many people a room needs, and `MinPlayers` of a map that is not a co-op map.
 - Randomized map code (`RandomizedMapCodeIniNames`), `MultiplayerGlobalCode.ini`, the difficulty drop-down's overlays,

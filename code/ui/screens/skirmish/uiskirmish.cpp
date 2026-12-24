@@ -299,7 +299,7 @@ void UISkirmishPresenterClass::Choose(int row, int field, int index)
 			break;
 
 		case FIELD_TEAM:
-			if (index >= 0 && index <= UI_SKIRMISH_MAX_TEAMS && !state.TeamsLocked) {
+			if (Index_In_Range(index, state.Teams.size()) && !state.Teams[index].Disabled && !state.TeamsLocked) {
 				slot.Team = index;
 			}
 			break;
@@ -425,7 +425,7 @@ void UISkirmishPresenterClass::Execute(UIIntent const & intent)
 	} else if (intent.Name == "slotteam") {
 		Choose(intent.Value, FIELD_TEAM, std::atoi(intent.Text.c_str()));
 	} else if (intent.Name == "bases") {
-		State.Bases = intent.Value != 0;
+		State.Bases = intent.Value != 0 || State.Layout.ForceBases;
 
 		if (!State.Bases) {
 			State.ShortGame = false;
@@ -445,6 +445,8 @@ void UISkirmishPresenterClass::Execute(UIIntent const & intent)
 		State.Redeploy = intent.Value != 0;
 	} else if (intent.Name == "engineer") {
 		State.MultiEngineer = intent.Value != 0;
+	} else if (intent.Name == "truce") {
+		State.HarvesterTruce = intent.Value != 0;
 	} else if (intent.Name == "superweapons") {
 		State.SuperWeapons = intent.Value != 0;
 	} else if (intent.Name == "buildoffally") {
@@ -800,8 +802,9 @@ class UISkirmishViewClass : public UIColorPickViewClass
 				&& live("starts", &state.Starts)
 				&& live("teamslocked", &state.TeamsLocked)
 				&& live("startslocked", &state.StartsLocked)
-				&& model.Bind("teams", &state.Teams)
+				&& live("teams", &state.Teams)
 				&& model.Bind("declared", &state.Declared)
+				&& model.Bind("modeson", &state.HasModes)
 				&& model.Bind("modes", &state.Modes)
 				&& live("mode", &state.Mode)
 				&& live("modetip", &state.ModeTip)
@@ -812,9 +815,11 @@ class UISkirmishViewClass : public UIColorPickViewClass
 				&& live("startnote", &state.StartNote)
 				&& live("mapname", &state.MapName)
 				&& live("bases", &state.Bases)
+				&& live("baseslocked", &state.Layout.ForceBases)
 				&& live("crates", &state.Crates)
 				&& live("fog", &state.Fog)
 				&& live("bridges", &state.Bridges)
+				&& live("truce", &state.HarvesterTruce)
 				&& live("redeploy", &state.Redeploy)
 				&& live("shortgame", &state.ShortGame)
 				&& live("engineer", &state.MultiEngineer)

@@ -170,12 +170,13 @@ The lobby's own team defaults are not established. Slot 12 returns 3 when `Allie
 
 - FreeForAll's start-spot renumbering (slots 4 to 6 and 20) is not ported. A FreeForAll launch keeps the port's existing start assignment.
 - Siege is not selectable, since the shipped file has no `[Siege]` section. Its overrides (slots 4 to 6, 15, 31, 33, 48, 50) are not ported.
-- Team Game's `MustAlly` (slots 11 and 13) is not ported. The port has no per-seat alliance lock.
-- `RandomMapsAllowed` (field 5) is stored but not used. A launch file names a fixed scenario.
-- The lobby's team defaults for computer seats (slots 11 and 12) are not ported.
+- Team Game's `MustAlly` (slots 11 and 13) is applied by our lobbies ([The stock modes](LOBBY_MODES.md#the-stock-modes)). A launch file's seats are taken as they are.
+- `RandomMapsAllowed` (field 5) decides which modes of our lobbies offer a random map. A launch file names a fixed scenario.
+- The lobby's team defaults for computer seats (slots 11 and 12) are ported for Team Alliance only. In the other modes our computer seats start without a team, where gamemd puts them all on team D.
+- Our lobbies do not offer Cooperative yet.
 - Cooperative's next-mission and retry chain is not ported: slot 40 and the win and defeat paths in the table above.
 - The meaning of slots 16, 38 and 47 is not identified.
-- `AllyChangeAllowed` is in the Team Game file. The constructor does not read it, and its reader was not located.
+- `AllyChangeAllowed` is in the Team Game file. The rules read it, and an ally order is refused while it is off.
 - The per-mode options the client sends for Unholy Alliance and Free For All are not established. The Yuri's Revenge entries of its configuration were not in the readable repositories. The `GameMode` key and its meaning match the CnCNet spawner's reader.
 - Whether a computer house starts allied in Unholy Alliance under the lobby's team defaults is not established. The port does not ally computer houses.
 

@@ -2682,6 +2682,10 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 	if (Session.Type != GAME_NORMAL && !Session.Options.BridgeDestruction) {
 		Special.IsDestroyBridges = Session.Options.BridgeDestruction;
 	}
+	// Set both ways, so a truce of an earlier match does not stay.
+	if (Session.Type == GAME_SKIRMISH) {
+		Special.IsHarvesterImmune = Session.Options.HarvTruce;
+	}
 	Special.Apply_To_Game();
 
 	Call_Back();
@@ -2755,7 +2759,7 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 	}
 	// A mod lobby's "No Spawn Previews" option empties the [Header] entries that place the starts, which removes them from the
 	// merged map; the load screen then shows no start marks.
-	bool const show_starts = Session.Options.LobbyChoice.empty() || !ini.Is_Present("Header") || ini.Is_Present("Header", "NumberStartingPoints");
+	bool const show_starts = Session.Options.LobbyChoice.empty() || Stock_Lobby_Mode(Session.Options.LobbyChoice) >= 0 || !ini.Is_Present("Header") || ini.Is_Present("Header", "NumberStartingPoints");
 	if (!show_starts) {
 		DebugString("[LoadScreen] The map shows no start positions.\n");
 	}
@@ -3333,6 +3337,12 @@ void Assign_Houses(void)
 	 */
 	if (MPMode_Is_Cooperative()) {
 		Ally_Players_By_Kind(true, true);
+	}
+
+	// gamemd's network lobby starts every computer player on one team. Our lobbies give theirs none, which the mode does
+	// not allow.
+	if (Stock_Lobby_Allies_Computers()) {
+		Ally_Players_By_Kind(false, true);
 	}
 
 	// A co-op or challenge map of a mod's lobby seats the people as one team, and its computer seats as another unless

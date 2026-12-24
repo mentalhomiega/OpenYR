@@ -254,7 +254,6 @@ static void Spawner_Bind_Match_Options(SpawnerConfigClass const & config)
 	// AutoSurrender=no hands a departing player's base to the computer.
 	Session.Options.AITakeover = !config.AutoSurrender;
 
-	// Only a network match applies the truce; a skirmish records it and ignores it.
 	Session.Options.HarvTruce = config.HarvesterTruce;
 
 	Session.Options.LobbyChoice = config.LobbyChoice;
@@ -650,6 +649,37 @@ void Spawner_Commit_Lobby_Choice(LobbyChoiceType const & choice, char const * ma
 	}
 	Spawner_Bind_Mode(mode);
 	DebugString("[Lobby] %s in %s on %s with %s.\n", network ? "LAN game" : "Skirmish", choice.Mode.c_str(), map, config.LobbyChoice.c_str());
+}
+
+
+// The mode of the game's table that a stock choice plays.
+static MPModeType Stock_Mode_Rules(LobbyChoiceType const & choice)
+{
+	bool found = false;
+	return(MPMode_Resolve(Lobby_Launch_Config(choice, Session.ScenarioFileName).GameMode, found));
+}
+
+
+void Spawner_Commit_Stock_Mode(LobbyChoiceType const & choice)
+{
+	Session.Options.LobbyChoice.clear();
+	if (Stock_Lobby_Mode(choice.Mode) < 0) {
+		return;
+	}
+	Session.Options.LobbyChoice = choice.Mode;
+	Spawner_Bind_Mode(Stock_Mode_Rules(choice));
+	DebugString("[Lobby] The match is played as %s.\n", choice.Mode.c_str());
+}
+
+
+void Spawner_Resume_Stock_Mode(void)
+{
+	if (Session.Type != GAME_NORMAL && Stock_Lobby_Mode(Session.Options.LobbyChoice) >= 0) {
+		MPMode_Set_Current(Stock_Mode_Rules(LobbyChoiceType::From_Text(Session.Options.LobbyChoice)));
+		DebugString("[Lobby] The saved match is played on as %s.\n", Session.Options.LobbyChoice.c_str());
+	} else if (Mod_Lobby().Is_Empty() && !Spawner_Is_Active()) {
+		MPMode_Clear_Current();
+	}
 }
 
 

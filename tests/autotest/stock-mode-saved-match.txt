@@ -1,0 +1,59 @@
+; The rules of a stock game mode stay in their own match, and a saved match brings its mode back.
+; The script plays Megawealth, saves, leaves, plays Battle from the same lobby, leaves, and loads the save from the title menu.
+; Expected: canbuild HARV and GAREFN say no in the first match, yes in Battle, and no again after the load, which logs
+; "[Lobby] The saved match is played on as Megawealth".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/stock-mode-saved-match.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 300 -Uncapped -Filter "AUTOTEST|\[Lobby\]|Processing MP|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor lobby-mode 60
+ui wait 1000
+ui set lobby-mode 3
+ui wait 500
+ui text #mapname
+ui click ok
+ui wait 1000
+5 canbuild HARV
+5 canbuild GAREFN
+20 command QuickSave
+40 command Options
+ui waitfor abort 120
+ui wait 500
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor lobby-mode 120
+ui wait 1000
+ui value lobby-mode
+ui set lobby-mode 0
+ui wait 500
+ui text #mapname
+ui click ok
+ui wait 1000
+60 canbuild HARV
+60 canbuild GAREFN
+70 command Options
+ui waitfor abort 120
+ui wait 500
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor lobby-mode 120
+ui wait 1000
+ui click cancel
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Load Saved Game 60
+ui press Load Saved Game
+ui waitfor files 60
+ui wait 800
+ui click accept
+ui wait 3000
+100 canbuild HARV
+100 canbuild GAREFN
+110 quit

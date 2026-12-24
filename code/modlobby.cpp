@@ -13,15 +13,19 @@
 
 #include "autotest.h"
 #include "ccfile.h"
+#include "csf.h"
 #include "dbgprint.h"
 #include "diff.hh"
 #include "houstype.h"
 #include "ini.h"
+#include "mapgen.h"
 #include "mods.h"
+#include "mpmode.h"
 #include "objectkeyrules.h"
 #include "session.h"
 #include "shellmap.h"
 #include "spawner.h"
+#include "stocklobby.h"
 #include "strutil.h"
 
 #include <algorithm>
@@ -44,6 +48,7 @@ struct DeclaredType
 
 DeclaredType Skirmish;
 DeclaredType Network;
+DeclaredType Stock;
 // The declaring mod's folder, ending in a separator, which the declarations' file paths are taken from.
 std::string Folder;
 // [Lobby] TidyMapNames= of the declaring mod.
@@ -161,9 +166,60 @@ LobbyDeclarationsClass const & Mod_Lobby_Network(void)
 }
 
 
+LobbyDeclarationsClass const & Stock_Lobby(void)
+{
+	if (Stock.Read) {
+		return(Stock.Declarations);
+	}
+	Stock.Read = true;
+	Stock.Declarations = LobbyDeclarationsClass();
+	if (!Mod_Lobby().Is_Empty() || !Mod_Lobby_Network().Is_Empty() || !MPMode_Load()) {
+		return(Stock.Declarations);
+	}
+
+	std::vector<StockMapType> maps;
+	for (int index = 0; index < Session.Scenarios.Count(); index++) {
+		MultiMission const & mission = *Session.Scenarios[index];
+		maps.push_back({mission.Get_Filename(), mission.Game_Modes(), mission.Is_Loose()});
+	}
+	Stock.Declarations = Stock_Lobby_Build(MPMode_Table(), maps, RANDOM_MAP_FILE_NAME,
+		[](std::string const & label) { return(StringTable.Find_UTF8(label.c_str())); },
+		[](std::string const & file) { return(CCFileClass(file.c_str()).Is_Available()); });
+	DebugString("[Lobby] The game offers %d modes for %d maps.\n", (int)Stock.Declarations.Modes.size(), (int)maps.size());
+	return(Stock.Declarations);
+}
+
+
+void Stock_Lobby_Forget(void)
+{
+	Stock.Read = false;
+}
+
+
+LobbyDeclarationsClass const & Match_Lobby(bool network)
+{
+	LobbyDeclarationsClass const & declared = network ? Mod_Lobby_Network() : Mod_Lobby();
+	return(declared.Is_Empty() ? Stock_Lobby() : declared);
+}
+
+
+int Stock_Lobby_Mode(std::string_view choice)
+{
+	int const mode = choice.empty() ? -1 : Stock_Lobby().Find_Mode(LobbyChoiceType::From_Text(choice).Mode);
+	return(mode > 0 ? mode : -1);
+}
+
+
+bool Stock_Lobby_Allies_Computers(void)
+{
+	int const mode = Session.Type == GAME_SKIRMISH ? -1 : Stock_Lobby_Mode(Session.Options.LobbyChoice);
+	return(mode >= 0 && Stock_Lobby().Modes[mode].Teams == LobbyTeamRule::REQUIRED);
+}
+
+
 std::vector<LobbyKeyValueType> Mod_Lobby_Launch_Keys(LobbyChoiceType const & choice, char const * map, bool network)
 {
-	return((network ? Mod_Lobby_Network() : Mod_Lobby()).Launch_Keys(choice, map != nullptr ? map : ""));
+	return(Match_Lobby(network).Launch_Keys(choice, map != nullptr ? map : ""));
 }
 
 
@@ -178,18 +234,23 @@ std::string Mod_Lobby_Map_Name(char const * file, char const * own)
 }
 
 
-int Mod_Lobby_Map_For_Mode(LobbyDeclarationsClass const & lobby, int mode)
+int Mod_Lobby_Map_For_Mode(LobbyDeclarationsClass const & lobby, int mode, bool opening)
 {
-	if (lobby.Map_In_Mode(Session.ScenarioFileName, mode)) {
+	if ((opening && lobby.Stock && mode == 0) || lobby.Map_In_Mode(Session.ScenarioFileName, mode)) {
 		return(Session.Options.ScenarioIndex);
 	}
+	int first = -1;
 	for (int index = 0; index < Session.Scenarios.Count(); index++) {
 		char const * file = Session.Scenarios[index]->Get_Filename();
 		if (lobby.Map_In_Mode(file, mode) && CCFileClass(file).Is_Available()) {
-			return(index);
+			// The game ships a map again under the same name for each mode that needs its own copy.
+			if (!lobby.Stock || Equals_No_Case(Session.Scenarios[index]->Description(), Session.Options.ScenarioDescription)) {
+				return(index);
+			}
+			first = first < 0 ? index : first;
 		}
 	}
-	return(-1);
+	return(first);
 }
 
 
@@ -286,6 +347,9 @@ bool Mod_Lobby_Apply_To_Scenario(INIClass & scenario, char const * map)
 		return(true);
 	}
 	if (Session.Type != GAME_SKIRMISH && Session.Type != GAME_IPX && !Spawner_Is_Active()) {
+		return(true);
+	}
+	if (Stock_Lobby_Mode(Session.Options.LobbyChoice) >= 0) {
 		return(true);
 	}
 	// A skirmish took its choice from the skirmish lobby; a network match, from the room's or the LAN lobby's.

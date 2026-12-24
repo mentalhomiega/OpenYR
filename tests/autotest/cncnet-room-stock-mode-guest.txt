@@ -1,0 +1,24 @@
+; The guest half of cncnet-room-stock-mode-host.txt.
+; Manual: needs the local CnCNet stand-ins and the host copy (see cncnet-room-stock-mode-host.txt).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 30000
+ui choose Hosty's game
+ui wait 1000
+ui press Join
+ui wait 8000
+ui value lobby-mode
+ui attr #switch-bases input checked
+ui press Accept
+ui wait 3000
+ui shot room-stock-mode-guest
+ui wait 60000
+ui quit
+30 quit

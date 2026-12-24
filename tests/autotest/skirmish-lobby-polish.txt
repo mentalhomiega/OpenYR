@@ -9,7 +9,7 @@ ui wait 3000
 ui shot sk-1-default
 ui press Change Map
 ui wait 2000
-ui set search territorial
+ui set search russian roulette
 ui wait 800
 ui key return
 ui wait 1500

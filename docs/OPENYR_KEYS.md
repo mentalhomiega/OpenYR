@@ -484,7 +484,7 @@ Credits=10000
 | [`[Settings] AIDifficulty`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `1` | The computer players' difficulty: `0` easy, `1` normal, `2` hard. |
 | [`[Settings] AlliesAllowed`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `no` | `no` stops players from changing alliances during play. |
 | [`[Settings] GameMode`](../manual/content/formats/spawn-ini.md#the-multiplayer-mode) | `1` | The index of a multiplayer mode in `MPModesMD.ini`; `1` is Battle. |
-| [`[Settings] HarvesterTruce`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `no` | The harvester truce option. A skirmish ignores it. |
+| [`[Settings] HarvesterTruce`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `no` | The harvester truce option. |
 | [`[Settings] FogOfWar`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `no` | The Fog Of War option. A match option. |
 | [`[Settings] MCVRedeploy`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `yes` | The Re-Deployable MCV option. A match option. |
 | [`[Settings] AutoDeployMCV`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `no` | `yes` deploys every house's starting base unit as the match opens. |

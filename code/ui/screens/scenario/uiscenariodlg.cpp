@@ -15,6 +15,7 @@
 #include "language/language.h"
 #include "mapgen.h"
 #include "modinstall.h"
+#include "modlobby.h"
 #include "msgloop.h"
 #include "netdlg2.h"
 #include "netshare.h"
@@ -102,15 +103,21 @@ bool Service_Pick(void)
 }
 
 
-// The game mode's map filter, set by the skirmish lobby of a mod that declares modes.
+// The game mode's map filter, set by the lobby that opens the dialog.
 static std::function<bool(std::string const &)> ModeFilter;
+// The mode is one of the game's own.
+static bool ModeIsStock = false;
 
 static bool RandomMaps = true;
 
 
-void UI_Scenario_Dialog_Filter(std::function<bool(std::string const & file)> keep)
+void UI_Scenario_Dialog_Mode(bool network, int mode)
 {
-	ModeFilter = std::move(keep);
+	ModeFilter = nullptr;
+	ModeIsStock = mode >= 0 && Match_Lobby(network).Stock;
+	if (mode >= 0) {
+		ModeFilter = [network, mode](std::string const & file) { return(Match_Lobby(network).Map_In_Mode(file, mode)); };
+	}
 }
 
 
@@ -152,7 +159,8 @@ static int Start_Count(int index)
 void UI_Scenario_State(UIScenarioState & state)
 {
 	state.FavoritesOn = UI_Map_Favorites_In_Force();
-	state.RandomOffered = RandomMaps;
+	state.RandomOffered = RandomMaps && (!ModeIsStock || ModeFilter(RANDOM_MAP_FILE_NAME));
+	state.NamesInMode = ModeIsStock;
 	UIMapFavoritesClass const & favorites = UI_Map_Favorites();
 	state.Entries.clear();
 	for (int index = 0; index < Session.Scenarios.Count(); index++) {

@@ -1,0 +1,6 @@
+; The match a cncnet-room-stock-mode-host.txt test starts in its child copy.
+1 where AMCV
+1 where SMCV
+1 where PCV
+300 log room stock mode frame 300
+900 quit

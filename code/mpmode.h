@@ -57,6 +57,9 @@ void MPMode_Read_Dialog_Settings(MPModeType & mode, INIClass const & rules);
 // Loads MPModesMD.ini and the overrides files it names; false when MPModesMD.ini cannot be read.
 bool MPMode_Load(void);
 
+// The table MPMode_Load read last, ordered by index.
+std::vector<MPModeType> const & MPMode_Table(void);
+
 // Picks the mode with this index from a list; an unlisted index picks Battle and sets found to false.
 MPModeType MPMode_Pick(std::vector<MPModeType> const & modes, int index, bool & found);
 

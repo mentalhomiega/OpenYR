@@ -16,7 +16,7 @@
 	<link type="text/rcss" href="lobbyextras.rcss"/>
 	<link type="text/rcss" href="colorpick.rcss"/>
 </head>
-<body class="netgame" template="dialog" data-model="netlobby" data-class-declared="declared" data-class-tools="roomtools">
+<body class="netgame" template="dialog" data-model="netlobby" data-class-declared="declared" data-class-stockmodes="modeson && !declared" data-class-tools="roomtools">
 	<span class="caption" id="cap-side">Your Side<span class="colon">:</span></span>
 	<select id="side" desc="Your country. Random picks one when the game starts." data-attr-tip="sidetip" data-event-change="queue('side', ev.value)">
 		<option data-for="entry : sides" data-attr-value="it_index" data-attrif-selected="it_index == side" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
@@ -71,20 +71,20 @@
 			<div class="row" id="row-credits" desc="The money each player starts with." data-if="!declared"><span class="caption">Credits<span class="colon">:</span></span><input type="range" id="credits" step="100" min="2500" max="10000" data-attr-step="creditsstep" data-attr-min="creditsmin" data-attr-max="creditsmax" data-attr-value="credits" data-attrif-disabled="!host" data-event-change="queue('credits', ev.value)"/><span class="trough">{{credits}}</span><span class="trough-edge"></span></div>
 		</div>
 
-		<div id="lobby" data-if="declared">
+		<div id="lobby" data-if="modeson">
 			<span class="caption" id="cap-mode">Game Mode<span class="colon">:</span></span>
 			<select id="lobby-mode" data-attrif-disabled="!host" data-attr-tip="modetip" data-attr-desc="modetip != '' ? modetip : 'The rules of the match. Some modes set options for you.'" data-event-change="queue('lobbymode', ev.value)">
 				<option data-for="entry : modes" data-attr-value="it_index" data-attrif-selected="it_index == mode" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
 			</select>
-			<div id="lobby-options" class="frame">
+			<div id="lobby-options" class="frame" data-if="declared">
 				<template src="setting-rows"/>
 			</div>
 		</div>
 
 		<div id="switches" data-if="!declared">
-			<label class="check" id="switch-allies" desc="Players may form alliances during the game."><input type="checkbox" data-attrif-checked="allies" data-attrif-disabled="!host" data-event-click="queue('allies', allies ? 0 : 1)"/>Allies allowed</label>
+			<label class="check" id="switch-allies" desc="Players may form alliances during the game."><input type="checkbox" data-attrif-checked="allies" data-attrif-disabled="!host || allieslocked" data-event-click="queue('allies', allies ? 0 : 1)"/>Allies allowed</label>
 			<label class="check" id="switch-truce" desc="Harvesters are left alone by enemy units."><input type="checkbox" data-attrif-checked="truce" data-attrif-disabled="!host" data-event-click="queue('truce', truce ? 0 : 1)"/>Harvester Truce</label>
-			<label class="check" id="switch-bases" desc="Players begin with an MCV. Off, they begin with units only."><input type="checkbox" data-attrif-checked="bases" data-attrif-disabled="!host" data-event-click="queue('bases', bases ? 0 : 1)"/>Bases</label>
+			<label class="check" id="switch-bases" desc="Players begin with an MCV. Off, they begin with units only."><input type="checkbox" data-attrif-checked="bases" data-attrif-disabled="!host || baseslocked" data-event-click="queue('bases', bases ? 0 : 1)"/>Bases</label>
 			<label class="check" id="switch-redeploy" desc="A Construction Yard can be packed back into an MCV and moved."><input type="checkbox" data-attrif-checked="redeploy" data-attrif-disabled="!host" data-event-click="queue('redeploy', redeploy ? 0 : 1)"/>Re-Deployable MCV</label>
 			<label class="check" id="switch-fog" desc="Ground you are not looking at is hidden, so you cannot see enemy moves."><input type="checkbox" data-attrif-checked="fog" data-attrif-disabled="!host" data-event-click="queue('fog', fog ? 0 : 1)"/>Fog Of War</label>
 			<label class="check" id="switch-bridges" desc="Bridges can be destroyed, which cuts the way across."><input type="checkbox" data-attrif-checked="bridges" data-attrif-disabled="!host" data-event-click="queue('bridges', bridges ? 0 : 1)"/>Bridges Destroyable</label>

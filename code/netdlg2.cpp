@@ -405,15 +405,22 @@ void Net2Take_Team_Start(int team, int start)
 }
 
 
-bool Net2_Settle_Teams_Starts(bool allowed)
+bool Net2_Settle_Teams_Starts(LobbyLayoutType const & layout)
 {
 	std::vector<int> const & starts = Map_Starts(Session.ScenarioFileName);
 	bool changed = false;
 	for (int index = 0; index < Session.Players.Count(); index++) {
 		NodeNameType * who = Session.Players[index];
-		bool const chooses = allowed && !who->Player.IsObserver;
-		if (!chooses && who->Player.Team >= 0) {
-			who->Player.Team = -1;
+		bool const chooses = !layout.Coop && !who->Player.IsObserver;
+		std::vector<int> others;
+		for (int other = 0; other < Session.Players.Count(); other++) {
+			if (other != index) {
+				others.push_back(Session.Players[other]->Player.Team);
+			}
+		}
+		int const team = chooses ? layout.Settled_Team(who->Player.Team, others) : -1;
+		if (who->Player.Team != team) {
+			who->Player.Team = team;
 			changed = true;
 		}
 		if (who->Player.SpawnChoice >= 0 && (!chooses || std::find(starts.begin(), starts.end(), who->Player.SpawnChoice) == starts.end())) {
@@ -1078,7 +1085,7 @@ void Net2_Show_Lobby(Net2LobbyPhaseType phase)
 		Lan_Lobby_Forget_Guest();
 	}
 	if (phase == NET2_LOBBY_HOST) {
-		Lan_Lobby_Settle_Host();
+		Lan_Lobby_Settle_Host(true);
 	}
 }
 

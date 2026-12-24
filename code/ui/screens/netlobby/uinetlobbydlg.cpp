@@ -301,6 +301,7 @@ void UI_Net_Fill_Options(UINetLobbyState & state, int ai_players_max, int credit
 void UI_Net_Fill_Lobby(UINetLobbyState & state, LobbyDeclarationsClass const & lobby, LobbyChoiceType const & choice, bool read_only)
 {
 	state.Declared = false;
+	state.HasModes = false;
 	state.Modes.clear();
 	state.LobbyRows.clear();
 	int const mode = lobby.Find_Mode(choice.Mode);
@@ -308,7 +309,8 @@ void UI_Net_Fill_Lobby(UINetLobbyState & state, LobbyDeclarationsClass const & l
 		return;
 	}
 
-	state.Declared = true;
+	state.HasModes = true;
+	state.Declared = !lobby.Stock;
 	for (int index = 0; index < static_cast<int>(lobby.Modes.size()); index++) {
 		UINetOption option;
 		option.Label = UI_Lobby_Mode_Label(lobby.Modes[index]);
@@ -317,7 +319,7 @@ void UI_Net_Fill_Lobby(UINetLobbyState & state, LobbyDeclarationsClass const & l
 	}
 	state.Mode = mode;
 	int const locked = UI_Lobby_Build_Rows(lobby, choice, Session.ScenarioFileName, UI_NET_LOBBY_KEY, read_only, state.LobbyRows);
-	state.ModeTip = UI_Lobby_Mode_Tip(lobby, locked);
+	state.ModeTip = UI_Lobby_Mode_Tip(lobby, mode, locked);
 }
 
 
@@ -330,11 +332,21 @@ void UI_Net_Bar_Sides(UINetLobbyState & state, LobbyLayoutType const & layout)
 
 
 /// <summary>
+/// Greys the teams and locks the switches that one of the game's own modes rules.
 /// Lists the computer players a co-op or challenge map seats after the people, as locked rows: the level, the country
 /// and the color are the map's, and the note says which start each holds.
 /// </summary>
 void UI_Net_Show_Layout(UINetLobbyState & state, LobbyLayoutType const & layout, char const * room)
 {
+	state.BasesLocked = layout.ForceBases;
+	state.Bases = state.Bases || layout.ForceBases;
+	state.AlliesLocked = layout.Teams != LobbyTeamRule::FREE;
+	if (state.AlliesLocked) {
+		state.Allies = layout.Teams == LobbyTeamRule::REQUIRED;
+		for (UINetOption & team : state.Teams) {
+			team.Disabled = !layout.Team_Allowed(team.Value);
+		}
+	}
 	if (!layout.Coop) {
 		return;
 	}
@@ -551,7 +563,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	// Teams and starts, as an online room has them. A co-op map settles both itself.
 	state.HasTeams = false;
 	if (state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST) {
-		if (state.Host && Net2_Settle_Teams_Starts(!layout.Coop)) {
+		if (state.Host && Net2_Settle_Teams_Starts(layout)) {
 			PumpGameopts(1, 0);
 		}
 		if (!layout.Coop && Session.Players.Count() > 0) {
@@ -617,10 +629,11 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	bool humans_only = false;
 	state.StartNote.clear();
 	state.Declared = false;
+	state.HasModes = false;
 	state.Modes.clear();
 	state.LobbyRows.clear();
 	if (Lan_Lobby_Offered() && (state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST)) {
-		LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
+		LobbyDeclarationsClass const & lobby = Match_Lobby(true);
 		LobbyChoiceType const & choice = state.Host ? Lan_Lobby_Host_Choice() : Lan_Lobby_Guest_Choice();
 		UI_Net_Fill_Lobby(state, lobby, choice, !state.Host);
 		int const mode = lobby.Find_Mode(choice.Mode);
@@ -803,7 +816,7 @@ void UINetLobbyEngineServiceClass::Set_Extra_Seats(int seats)
 
 void UINetLobbyEngineServiceClass::Set_Lobby_Mode(int index)
 {
-	LobbyDeclarationsClass const & lobby = Mod_Lobby_Network();
+	LobbyDeclarationsClass const & lobby = Match_Lobby(true);
 	if (Net2LobbyPhase != NET2_LOBBY_HOST || !lobby.Mode_Is_Playable(index)) {
 		return;
 	}
@@ -847,13 +860,11 @@ void UINetLobbyEngineServiceClass::Accept(void)
 
 void UINetLobbyEngineServiceClass::Pick_Map(void)
 {
-	// A declared lobby offers only the maps its mode lists.
-	int const mode = Lan_Lobby_Offered() ? Mod_Lobby_Network().Find_Mode(Lan_Lobby_Host_Choice().Mode) : -1;
-	if (mode >= 0) {
-		UI_Scenario_Dialog_Filter([mode](std::string const & file) { return(Mod_Lobby_Network().Map_In_Mode(file, mode)); });
-	}
+	// The lobby offers only the maps its mode lists.
+	int const mode = Lan_Lobby_Offered() ? Match_Lobby(true).Find_Mode(Lan_Lobby_Host_Choice().Mode) : -1;
+	UI_Scenario_Dialog_Mode(true, mode);
 	Net2Pick_Map();
-	UI_Scenario_Dialog_Filter(nullptr);
+	UI_Scenario_Dialog_Mode(true, -1);
 }
 
 

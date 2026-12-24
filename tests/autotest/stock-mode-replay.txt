@@ -1,0 +1,7 @@
+; Plays back the Land Rush match stock-mode-record.txt recorded. Expected: each statecrc line equals the same frame's line of the
+; recording, the log has "Processing MPDuelMD.ini" (the name the files give Land Rush), and the result line reads REPLAY result MATCH.
+; Manual: needs the replay that stock-mode-record.txt writes
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/stock-mode-replay.txt -Width 1280 -Height 720 -Seconds 150 -Uncapped -Filter "AUTOTEST   statecrc|\[Lobby\]|REPLAY|esync|Exception"
+0 playreplay stockmode.rep
+5 statecrc 5
+340 quit

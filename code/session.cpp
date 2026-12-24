@@ -1357,12 +1357,17 @@ void SessionClass::Read_Scenario_Descriptions(void)
 			ini.Get_String("Basic", "Name", "No Name", name_buffer, sizeof(name_buffer) );
 			ini.Get_String("Digest", "1", NO_DIGEST, digest_buffer, sizeof(digest_buffer) );
 			DebugString("Loose map %s: %s\n", file_name.c_str(), name_buffer);
-			Scenarios.Add(new MultiMission(file_name.c_str(), name_buffer, digest_buffer,ini.Get_Bool("Basic", "Official", false)));
+			MultiMission * const mission = new MultiMission(file_name.c_str(), name_buffer, digest_buffer, ini.Get_Bool("Basic", "Official", false));
+			if (Mod_Lobby().Is_Empty()) {
+				mission->Set_Loose(ini.Get_String("Basic", "GameMode").c_str());
+			}
+			Scenarios.Add(mission);
 		}
 	}
 
 	ini.Clear();
 	Write_Kept_Map_Infos();
+	Stock_Lobby_Forget();
 
 	// A mod that declares a lobby has its maps named in one format.
 	if (!Mod_Lobby().Is_Empty()) {

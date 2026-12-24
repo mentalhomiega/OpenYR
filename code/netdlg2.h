@@ -46,9 +46,10 @@ void Net2Select_Game(int index);
 void Net2Host_Take_Color(int color, unsigned int custom = 0);
 // Asks for a team (from 0, -1 for none) and a start waypoint (-1 for any): the host takes them, a guest asks the host.
 void Net2Take_Team_Start(int team, int start);
-// Takes back a team or start that a watcher holds, that the map has no place for, or all of them where the lobby does not
-// offer the choice. Returns whether a row changed. The host's.
-bool Net2_Settle_Teams_Starts(bool allowed);
+// Takes back a team or start that a watcher holds, that the map has no place for, or that the mode does not allow, all of
+// them on a co-op map, and gives a team to everyone who plays where the mode asks for one. Returns whether a row changed.
+// The host's.
+bool Net2_Settle_Teams_Starts(LobbyLayoutType const & layout);
 void Net2Request_House_And_Color(int house, int color, unsigned int custom = 0);
 void Net2Send_Chat(char const * text);
 void Net2Set_Handle(char const * name);

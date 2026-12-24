@@ -1,0 +1,57 @@
+; Pictures and texts of the stock Game Mode list in the skirmish and the LAN lobby, and of the map picker, whose list must name each map
+; once, without a file name in brackets. Run it at 640x480 and 1920x1080 in both menu styles.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/lobby-stock-modes-layout.txt -Menus -MenuStyle Modern -Width 640 -Height 480 -Seconds 150 -Filter "AUTOTEST|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor lobby-mode 60
+ui wait 1000
+ui value lobby-mode
+ui text #lobby-mode
+ui hover lobby-mode
+ui wait 500
+ui text #lobbytip
+ui shot stock-modes-skirmish-battle
+ui problems
+ui click pick
+ui waitfor maps 60
+ui wait 1000
+ui count #maps .item
+ui shot stock-modes-picker-battle
+ui click cancel
+ui wait 800
+ui set lobby-mode 3
+ui wait 800
+ui shot stock-modes-skirmish-megawealth
+ui click pick
+ui waitfor maps 60
+ui wait 1000
+ui count #maps .item
+ui shot stock-modes-picker-megawealth
+ui click cancel
+ui wait 800
+ui set lobby-mode 7
+ui wait 800
+ui shot stock-modes-skirmish-team
+ui set lobby-mode 0
+ui wait 500
+ui click cancel
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Hosty
+ui wait 500
+ui click new
+ui waitfor color-pick 60
+ui wait 1000
+ui set lobby-mode 1
+ui wait 800
+ui shot stock-modes-lan
+ui problems
+ui quit
+30 quit

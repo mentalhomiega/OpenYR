@@ -11,6 +11,8 @@
 
 #include "ui/uilobbyrows.h"
 
+#include "ui/uiclamp.h"
+
 
 int UI_Lobby_Build_Rows(LobbyDeclarationsClass const & lobby, LobbyChoiceType const & choice, std::string_view map_file,
 	std::string_view key_prefix, bool read_only, std::vector<UISettingRow> & rows)
@@ -66,9 +68,12 @@ std::string UI_Lobby_Mode_Label(LobbyModeType const & mode)
 }
 
 
-std::string UI_Lobby_Mode_Tip(LobbyDeclarationsClass const & lobby, int locked)
+std::string UI_Lobby_Mode_Tip(LobbyDeclarationsClass const & lobby, int mode, int locked)
 {
-	std::string tip = UI_Lobby_Locked_Tip(locked);
+	std::string tip = Index_In_Range(mode, lobby.Modes.size()) ? lobby.Modes[mode].Tip : std::string();
+	if (locked != 0) {
+		tip += (tip.empty() ? "" : " ") + UI_Lobby_Locked_Tip(locked);
+	}
 	for (LobbyModeType const & mode : lobby.Modes) {
 		if (!mode.Problem.empty()) {
 			tip += (tip.empty() ? "" : " ") + mode.UIName + " is unavailable. " + mode.Problem;
