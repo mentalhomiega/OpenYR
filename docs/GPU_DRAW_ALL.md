@@ -392,8 +392,12 @@ line ends in `ground from the layer` when the pass read the targets.
 - `gpucheck` on ETOTAL and SARCHE is not at 0 with the key off either: the object pass rounds some pixels one step
   apart there, and ETOTAL has passes that differ by more. With the key on, the count, the size and the first
   differing pixel were the same as with it off in every pass both runs judged (383 and 500 frames).
+- The window's picture with the key off and on is the same on XMP29U2 (20 pictures: jumps, a zoom step, light fades, a
+  pass in software, a dropped record, a lost device, the chronoshift effect and `GpuVoxels=yes`). On SARCHE it differs
+  in 21 pixels after a jump, which no draw of the scrolled-in strip covers: each layer shows what it held there before.
+  The key off shows such a leftover too.
 - State hashes with the key on and off: the same 1500 lines over 6000 frames. A network match with the key on in
-  one copy only stayed in sync over 6639 ticks.
+  one copy only stayed in sync over 6639 ticks. At step 4, 1501 equal lines and 6656 ticks.
 
 A pass can go untaken, when two draws come before one present or while `gpucheck` still reads a pass back. The GPU
 lights the draws by the alpha buffer as it is when it takes them, so if that buffer changes while draws wait, the
@@ -447,8 +451,9 @@ on or off (`gpu-line-depth.txt`). What is left finds the layer whole, or reads n
 | Presenting a map the software drew | `Video_Set_Map_Layer` and the panel copy in `GScreenClass::Render` | P | A pass in software |
 | Checks | `GpuDraw_Begin` and `GpuDraw_End` (`gpucheck`, `gpureplay`), `Copy_Expected` in `gpulayer.cpp` (`layercheck`), `Video_Note_Draw_Digest`, and the `shroudholes` step in `autotest.cpp` | P, D | In tests |
 
-The player's screenshot reads the map's composite surface and not the tile layer. That surface does not hold the map
-while the GPU draws it, whatever `GpuTerrain` is; we have not looked at such a screenshot. `shroudholes` refuses to run
+The player's screenshot reads the visible frame and the map's composite surface, not the tile layer. Neither holds the
+map while the GPU draws it, whatever `GpuTerrain` is: at a zoom of 1 the file shows the magenta layer key where the map
+belongs. That is a fault to fix on its own, with a readback as the `windowshot` step does. `shroudholes` refuses to run
 while the layer is not whole.
 
 **Left.**
@@ -482,7 +487,7 @@ fixed list of its largest size (65,535 draws), as it had before it sized them by
 ## Not checked
 
 - Movies, loading screens, the score screen, the chronoshift effect and the screen shake have no times here.
-- The player's screenshot and the screen shake with a map the GPU drew.
+- The screen shake with a map the GPU drew.
 - No run was made on a slow processor or on integrated graphics; [A slower PC](#a-slower-pc) says what the
   stand-in covers.
 - A zoom step and a falling bridge on the stock map, and the bridge and large-explosion cases in general: no
