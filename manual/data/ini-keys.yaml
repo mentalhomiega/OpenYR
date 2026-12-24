@@ -8015,9 +8015,9 @@ BerserkROFMultiplier:
     value_type: floating point
     status: generated
     _provenance:
-      default_candidate: null
+      default_candidate: '0.5'
       declared_in: RulesClass
-      member: null
+      member: BerserkROFMultiplier
       source: code/rules.cpp
       guard: null
     level: RulesClass
@@ -27570,6 +27570,24 @@ GpuRender:
       source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
+GpuTerrain:
+  key: GpuTerrain
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Video
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: OptionsClass
+      member: GpuTerrain
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
 GpuVoxelBatching:
   key: GpuVoxelBatching
   scopes:
@@ -37485,9 +37503,9 @@ MaxLowPowerProductionSpeed:
     value_type: floating point
     status: generated
     _provenance:
-      default_candidate: null
+      default_candidate: '.9'
       declared_in: RulesClass
-      member: null
+      member: MaxLowPowerProductionSpeed
       source: code/rules.cpp
       guard: null
     level: RulesClass
@@ -39878,9 +39896,9 @@ MultipleFactory:
     value_type: floating point
     status: generated
     _provenance:
-      default_candidate: null
+      default_candidate: '1'
       declared_in: RulesClass
-      member: null
+      member: MultipleFactory
       source: code/rules.cpp
       guard: null
     level: RulesClass
@@ -41881,9 +41899,9 @@ OccupyDamageMultiplier:
     value_type: floating point
     status: generated
     _provenance:
-      default_candidate: null
+      default_candidate: '1.0'
       declared_in: RulesClass
-      member: null
+      member: OccupyDamageMultiplier
       source: code/rules.cpp
       guard: null
     level: RulesClass
@@ -41933,9 +41951,9 @@ OccupyROFMultiplier:
     value_type: floating point
     status: generated
     _provenance:
-      default_candidate: null
+      default_candidate: '1.0'
       declared_in: RulesClass
-      member: null
+      member: OccupyROFMultiplier
       source: code/rules.cpp
       guard: null
     level: RulesClass
@@ -42693,9 +42711,9 @@ OpenToppedDamageMultiplier:
     value_type: floating point
     status: generated
     _provenance:
-      default_candidate: null
+      default_candidate: '1.0'
       declared_in: RulesClass
-      member: null
+      member: OpenToppedDamageMultiplier
       source: code/rules.cpp
       guard: null
     level: RulesClass

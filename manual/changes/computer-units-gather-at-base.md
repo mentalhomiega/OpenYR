@@ -2,6 +2,10 @@
 title: Call a computer player's first units to its base
 category: fix
 release: 0.2.0
+targets:
+- type: system
+  id: ai-base-building
+  effect: changed
 credit: [MentalHomiega]
 ---
 

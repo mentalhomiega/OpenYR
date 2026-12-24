@@ -636,9 +636,12 @@ def find_body(text, header_re):
 # Extraction
 # ---------------------------------------------------------------------------
 
+# Read_Rules_Single (rules.cpp) wraps Get_Float for the numbers the original keeps in single precision.
+SINGLE_READER = "Read_Rules_Single"
+
 GET_CALL_RE = re.compile(
     r"(?:(?P<recv>[A-Za-z_]\w*)\s*\.\s*)?"
-    r"(?P<fn>T?Get_[A-Za-z_]\w*)"
+    r"(?P<fn>T?Get_[A-Za-z_]\w*|" + SINGLE_READER + r")"
     r"(?:<\s*(?P<targ>[A-Za-z_]\w*)\s*>)?\s*\("
 )
 
@@ -650,6 +653,12 @@ GET_CALL_RE = re.compile(
 # ini_inventory.scan_source share this contract and must keep sharing it, or a
 # site can be extracted without being inventoried.
 KEY_NAME_RE = re.compile(r"\w[\w.]*")
+
+
+def accessor_suffix(fn):
+    """The part of an accessor's name that names the value type: Get_Int and TGet_Int give Int."""
+    return "Float" if fn == SINGLE_READER else fn.removeprefix("T").removeprefix("Get_")
+
 
 CLASS_RE = re.compile(r"^class\s+([A-Za-z_]\w*)\s*:\s*public\s+([A-Za-z_]\w*)", re.M)
 
@@ -941,7 +950,7 @@ def _literal_records(path, cls, raw, body, offset, start, stop):
             continue
 
         recv, fn, targ = m.group("recv"), m.group("fn"), m.group("targ")
-        suffix = fn[5:] if fn.startswith("TGet_") else fn[4:]
+        suffix = accessor_suffix(fn)
 
         # Free-function forms take the INI object as their first argument.
         if recv is None:
@@ -1123,7 +1132,7 @@ def extract_globals(path, cls, methods, opts=None):
             # Get_VocType_List(ini, section, ...) passes the file twice.
             if args and args[0] in INI_FILES:
                 args = args[1:]
-            suffix = fn[5:] if fn.startswith("TGet_") else fn[4:]
+            suffix = accessor_suffix(fn)
             # The entry is always the argument after the section, whether the
             # section is a literal -- Get_X("Options", "GameSpeed", ...) -- or a
             # variable. A literal past that position is a default value.
