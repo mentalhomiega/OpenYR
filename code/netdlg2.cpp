@@ -858,6 +858,18 @@ std::string Net2_Cannot_Play(void)
 }
 
 
+std::string Net2_Sides_Problem(void)
+{
+	std::vector<int> teams;
+	for (int index = 0; index < Session.Players.Count(); index++) {
+		if (!Net2Is_Watching(index)) {
+			teams.push_back(Session.Players[index]->Player.Team);
+		}
+	}
+	return(Room_Sides_Problem(teams, Session.Options.AIPlayers, Session.Players.Count() - static_cast<int>(teams.size())));
+}
+
+
 bool Net2Can_Start(bool allow_unaccepted)
 {
 	Session.Write_MultiPlayer_Settings();
@@ -869,8 +881,8 @@ bool Net2Can_Start(bool allow_unaccepted)
 
 	bool ok = true;
 	int const playing = Net2Playing_Count();
-	if (playing < Session.Players.Count() && !Sides_Problem(playing + Session.Options.AIPlayers, Session.Players.Count() - playing).empty()) {
-		PMessagePrintf(-1, "%s", Sides_Problem(playing + Session.Options.AIPlayers, Session.Players.Count() - playing).c_str());
+	if (std::string const one_side = Net2_Sides_Problem(); !one_side.empty()) {
+		PMessagePrintf(-1, "%s", one_side.c_str());
 		ok = false;
 	} else if (Session.Players.Count() == 1 && Session.Options.AIPlayers == 0) {
 		PMessagePrintf(-1, Fetch_String(TXT_ONLY_ONE));
@@ -1170,6 +1182,7 @@ void Net2EncodeGameopt(char *out, int size)
 {
 	// A comma in the map's name would split its field and shift every field after it, so the name is escaped.
 	std::string const description = GameoptRules::Escape_Description(Session.Options.ScenarioDescription);
+	std::string const digest_field = GameoptRules::Digest_Field(Session.ScenarioDigest);
 
 	int length = snprintf(out, size, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,"
 		"%s,%d,%d,%s,%s:",
@@ -1197,7 +1210,7 @@ void Net2EncodeGameopt(char *out, int size)
 		Session.ScenarioIsOfficial,
 		Session.ScenarioFileLength,
 		Session.ScenarioFileName,
-		Session.ScenarioDigest);
+		digest_field.c_str());
 	if (length < 0 || length >= size) {
 		DebugString("Game options do not fit the packet\n");
 		return;

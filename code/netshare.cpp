@@ -603,10 +603,11 @@ bool DecodePubGameopt(char * options, char * name)
 
 	char * digest = strtok(NULL, ":");
 	if (digest != NULL) {
-		if (strcmp(Session.ScenarioDigest, digest) != 0) {
+		char const * const value = GameoptRules::Field_Digest(digest);
+		if (strcmp(Session.ScenarioDigest, value) != 0) {
 			same_scenario = false;
 		}
-		strncpy(Session.ScenarioDigest, digest, sizeof(Session.ScenarioDigest)-1);
+		strncpy(Session.ScenarioDigest, value, sizeof(Session.ScenarioDigest)-1);
 		Session.ScenarioDigest[sizeof(Session.ScenarioDigest)-1] = '\0';
 	}
 

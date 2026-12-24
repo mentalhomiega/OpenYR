@@ -182,7 +182,7 @@ std::string CnCNetRoomClass::Sides_Note(void) const
 	}
 	auto const computers = OptionList.find(CNCNET_OPTION_AI_PLAYERS);
 	int const ai = computers == OptionList.end() ? 0 : std::max(0, To_Int(computers->second, 0));
-	return(Sides_Problem(Fighting_Sides(teams, ai), Watching_Count()));
+	return(Room_Sides_Problem(teams, ai, Watching_Count()));
 }
 
 

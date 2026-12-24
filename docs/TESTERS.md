@@ -149,7 +149,8 @@ two they are and who has to update.
 
 Choose Multiplayer > Local network (LAN). A match seats up to 16 players, computer players included.
 The host adds and removes seats with Add Seat and Remove Seat. Choose Spectator as your side to
-watch. If someone has joined but not pressed Accept, the host's Start reads Force start.
+watch. If someone has joined but not pressed Accept, the host's Start reads Force start. A match
+needs two sides: Start stays off while everyone is on one team and there is no computer player.
 
 Up to four people can also watch a match that is already running. This works on a local network only
 for now, not in the CnCNet lobby.
@@ -170,7 +171,8 @@ test it. Our games show as normal Yuri's Revenge games in the CnCNet lists.
 1. In the main menu, choose Multiplayer, then Online lobby. The first connection takes a few seconds.
    Your name is at the top. Type another and press Enter to change it.
 2. To host, type a password if you want one, press Host Game and choose a map. Tell your friends your
-   nickname and the password. Press Start when everyone has accepted.
+   nickname and the password. Press Start when everyone has accepted. It stays off while everyone
+   is on one team and there is no computer player.
 3. To join, type the password if there is one, pick the host's game and press Join. A new game can
    take up to 30 seconds to show in the list. Set your side, color, team and start position, and
    press Accept.

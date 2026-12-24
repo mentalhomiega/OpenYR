@@ -69,6 +69,15 @@ std::string Sides_Problem(int sides, int watching)
 }
 
 
+std::string Room_Sides_Problem(std::vector<int> const & player_teams, int computers, int watching)
+{
+	if (watching == 0 && static_cast<int>(player_teams.size()) + std::max(computers, 0) < 2) {
+		return(std::string());
+	}
+	return(Sides_Problem(Fighting_Sides(player_teams, computers), watching));
+}
+
+
 std::string Watching_Line(std::vector<std::string> const & names)
 {
 	return(names.empty() ? std::string() : "Watching: " + Force_Start_Names(names));

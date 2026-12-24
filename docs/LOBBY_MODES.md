@@ -172,8 +172,10 @@ view to see in place of the build panel ([INGAME_UI.md](INGAME_UI.md#spectator-v
 
 The shared rules are in `code/spectators.*`: the 16-person cap, who joins as a player or a watcher, the count of sides that
 can fight, the "Watching:" line and the host's `/spectators on|off` command. A match needs two sides that can fight
-(a computer player is a side, and players of one team are one side); the start note says so when only one is left, but only
-in a room with a spectator in it, so the text of a room without spectators is unchanged.
+(a computer player is a side, and players of one team are one side). The LAN lobby and the CnCNet room share
+`Room_Sides_Problem`: when there is only one side, the start note says so and neither Start nor Force start goes ahead.
+One person alone with no spectator gets the room's usual message instead. A co-op map clears the teams, so its people
+are not held back.
 
 - Skirmish: Spectator is the last choice in the country list, after the selectors, on the person's row only. The choice is not remembered. The
   row's start, colour and team are off and the colour button says Spectator. Start needs two sides among the computer players.

@@ -1,0 +1,23 @@
+; The host of a LAN game on a mod's loose .MAP file (lan-loose-map-guest.txt joins). Such a map has no digest, and the host's
+; options packet used to carry an empty field for it, which the guest refused: it never learned the map and did not start.
+; Expected: "disabled go 0" after the guest accepts, then "loose map frame 600" in both logs, with no difference in the SYNC lines.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/lan-loose-map-host.txt -Mods MentalOmega -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 300 -Settings "[Options]`nSyncLog=yes`n[LAN]`nMap=bermudatriangle.map" -Filter "AUTOTEST"
+; Manual: needs Mental Omega and two game copies with OPENYR_LAN_MEET=1; the guest runs from a copy of the build folder (-BinDir), started about 5 seconds after the host.
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Hosty
+ui wait 500
+ui click new
+ui waitfor color-pick 90
+ui wait 60000
+ui text #players
+ui disabled go
+ui click go
+
+0 log loose map start
+600 log loose map frame 600
+610 quit

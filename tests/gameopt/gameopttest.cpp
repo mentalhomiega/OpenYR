@@ -68,6 +68,18 @@ void Test_RoundTrip(void)
 	Check(exact, "every name survives a round trip, and its field holds no comma");
 }
 
+
+void Test_Digest(void)
+{
+	using GameoptRules::Digest_Field;
+	using GameoptRules::Field_Digest;
+
+	Check(Digest_Field("") == "-", "a map with no digest is not sent as an empty field");
+	Check(Digest_Field("fd/ldLFz+0=") == "fd/ldLFz+0=", "a digest is sent unchanged");
+	Check(std::string(Field_Digest("-")).empty(), "the placeholder is read as no digest");
+	Check(std::string(Field_Digest("fd/ldLFz+0=")) == "fd/ldLFz+0=", "a digest is read unchanged");
+}
+
 }
 
 
@@ -76,6 +88,7 @@ int main(void)
 	Test_Escape();
 	Test_Unescape();
 	Test_RoundTrip();
+	Test_Digest();
 	std::printf("%d checks, %d failed\n", Checked, Failures);
 	return(Failures == 0 ? 0 : 1);
 }
