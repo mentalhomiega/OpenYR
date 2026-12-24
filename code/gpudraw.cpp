@@ -28,6 +28,7 @@
 #include "emissive.h"
 #include "fnv.h"
 #include "globals.h"
+#include "goptions.h"
 #include "gpulayer.h"
 #include "gpumap.h"
 #include "gpumapvoxel.h"
@@ -63,6 +64,7 @@
 #include <map>
 #include <string>
 #include <unordered_map>
+#include <utility>
 
 
 static bool _ReplayCheck = false;
@@ -269,6 +271,25 @@ static void Add_Z_Shape(GpuBlit & blit, signed char const * zshape, int zshapepi
 
 static bool Finish_Render(Surface & target);
 static void Defer_Flush(void);
+
+
+// Redraws the software's tile layer when it misses draws that only the GPU made, before the software reads it for the
+// pass. Returns true when it did.
+static bool Make_Layer_Whole(void)
+{
+	if (GpuLayer_Software_Is_Whole() || TacticalMap == NULL) {
+		return(false);
+	}
+	// The layer's draws are none of the pass's.
+	Surface * const target = std::exchange(_Target, nullptr);
+	auto const record_rle = std::exchange(Blit_Record_RLE, nullptr);
+	auto const record_bit = std::exchange(Blit_Record_Bit, nullptr);
+	TacticalMap->Make_Layer_Whole("a pass in software");
+	Blit_Record_RLE = record_rle;
+	Blit_Record_Bit = record_bit;
+	_Target = target;
+	return(true);
+}
 
 
 // Called before a draw the list cannot hold writes the target of a pass the GPU was to draw: draws what the pass
@@ -1746,7 +1767,8 @@ static bool Finish_Render(Surface & target)
 		Apply_Mask_Ops(*_MaskPlane);
 	}
 	_MaskListed = false;
-	if (inplace && !Read_Area(*TileSurface, _Area, base)) {
+	bool const redrawn = Make_Layer_Whole();
+	if ((inplace || redrawn) && !Read_Area(*TileSurface, _Area, base)) {
 		return(false);
 	}
 	Render_Voxel_Pixels();
@@ -2446,6 +2468,13 @@ bool GpuDraw_Tiles_Left(void)
 }
 
 
+bool GpuDraw_Layer_Is_Gpus(void)
+{
+	// The layer's emissive mask is made by the software's blits alone, and a pass with voxels reads it.
+	return(_TilesLeft && !_ReplayCheck && !_GpuCheck && !(Emissive_Is_Enabled() && (Options.GpuVoxels || Emissive_Debug_View())));
+}
+
+
 bool GpuDraw_Steady(void)
 {
 	return(_CleanPasses >= 30 && Backend_Is_Running());
@@ -2456,6 +2485,7 @@ bool GpuDraw_Steady(void)
 static void Restore_Tiles(Surface & target)
 {
 	if (_TilesLeft && TileSurface != NULL) {
+		Make_Layer_Whole();
 		target.Blit_From(TacticalRect, *TileSurface, TacticalRect);
 	}
 	_TilesLeft = false;
@@ -2684,6 +2714,7 @@ void GpuDraw_Log_Fallbacks(void)
 	_FallbacksSinceLog.clear();
 	if (GpuLayer_Enabled()) {
 		GpuMap_Log_Layer_Passes();
+		GpuLayer_Log_Whole();
 	}
 }
 

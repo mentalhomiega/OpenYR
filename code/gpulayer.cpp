@@ -17,6 +17,7 @@
 #include "globals.h"
 #include "isotype.h"
 #include "keptcopy.h"
+#include "layerfade.h"
 #include "rlerle.h"
 #include "surface.h"
 #include "tactical.h"
@@ -50,6 +51,18 @@ static GpuAtlasClass _Pictures(GPU_LAYER_PICTURE_BYTES, true);
 static std::vector<unsigned char> _Arena;
 // True from the end of a pass that recorded draws until the GPU takes them.
 static bool _PassWaits = false;
+// True once the GPU has taken a record of the whole layer, until the record ends.
+static bool _Taken = false;
+// True during a pass whose recorded draws the software leaves out, and while its layer misses any.
+static bool _GpuOnly = false;
+static bool _Misses = false;
+// True during a whole redraw for the software's layer, and when only that layer gets it.
+static bool _MakingWhole = false;
+static bool _SoftwareOnly = false;
+static bool _KeepSoftware = false;
+static int _MadeWhole = 0;
+static char const * const WHOLE_FOR_FRAME = "a frame that reads it";
+static char const * _WholeFor = WHOLE_FOR_FRAME;
 
 struct StoredImage
 {
@@ -96,6 +109,7 @@ void GpuLayer_Set_Enabled(bool enabled)
 	if (enabled != _Enabled) {
 		_Enabled = enabled;
 		_Valid = false;
+		_Taken = false;
 		Forget_Ops();
 	}
 }
@@ -109,7 +123,7 @@ bool GpuLayer_Enabled(void)
 
 void GpuLayer_Invalidate(char const * reason)
 {
-	if (!_Enabled) {
+	if (!_Enabled || _SoftwareOnly) {
 		return;
 	}
 	static char const * logged = NULL;
@@ -118,6 +132,7 @@ void GpuLayer_Invalidate(char const * reason)
 		logged = reason;
 	}
 	_Valid = false;
+	_Taken = false;
 	Forget_Ops();
 }
 
@@ -148,7 +163,15 @@ static bool Recording(Surface const & surface)
 		_AdoptTiles = false;
 		_Tiles = &surface;
 	}
-	return(_Enabled && _Valid && &surface == _Tiles);
+	return(_Enabled && _Valid && !_SoftwareOnly && &surface == _Tiles);
+}
+
+
+// Says whether the software leaves out the draw just recorded.
+static bool Left_To_Gpu(void)
+{
+	_Misses = _Misses || _GpuOnly;
+	return(_GpuOnly);
 }
 
 
@@ -281,7 +304,7 @@ static void Set_Z_Shape(GpuLayerOp & op, signed char const * zshape, int zshapep
 }
 
 
-// Records a shape blit into the layer. The software draws it all the same.
+// Records a shape blit into the layer. True means only the GPU draws it.
 static bool Record_RLE(Surface const & dest, RLEBlitter const & blitter, int x, int y, int width, int height, void const * rows, int leftmargin, int z, int zfraction, int znumerator, int zdenominator, int zwrap, signed char const * zshape, int zshapepitch, int alpha)
 {
 	if (!Recording(dest) || width <= 0 || height <= 0) {
@@ -297,7 +320,7 @@ static bool Record_RLE(Surface const & dest, RLEBlitter const & blitter, int x, 
 	if (zshape != NULL) {
 		Set_Z_Shape(*op, zshape, zshapepitch, rows, leftmargin);
 	}
-	return(false);
+	return(Left_To_Gpu());
 }
 
 
@@ -320,7 +343,7 @@ static bool Record_Bit(Surface const & dest, Blitter const & blitter, int x, int
 			std::memcpy(out + (std::size_t)r * width, pixels + r * pitch, (std::size_t)width);
 		}
 	}
-	return(false);
+	return(Left_To_Gpu());
 }
 
 
@@ -337,9 +360,24 @@ static void Start_Whole_Record(void)
 }
 
 
-void GpuLayer_Begin_Pass(Surface const & tiles, Rect const & area, bool fullredraw)
+// Counts a whole redraw that the software's layer gets.
+static void Note_Whole(void)
 {
-	if (!_Enabled) {
+	if (_Misses) {
+		DebugString("GPU_LAYER frame %d: the software's layer is made whole for %s\n", Frame, _WholeFor);
+		_MadeWhole++;
+		_Misses = false;
+	}
+}
+
+
+void GpuLayer_Begin_Pass(Surface const & tiles, Rect const & area, bool fullredraw, bool gpu_only)
+{
+	_GpuOnly = _Enabled && _Taken && gpu_only && !_MakingWhole && !_KeepSoftware;
+	if (fullredraw && !_GpuOnly) {
+		Note_Whole();
+	}
+	if (!_Enabled || _SoftwareOnly) {
 		return;
 	}
 	_Pass++;
@@ -406,6 +444,49 @@ void GpuLayer_End_Pass(void)
 		_PassWaits = !_Ops.empty();
 	}
 	_InPass = false;
+	_GpuOnly = false;
+}
+
+
+bool GpuLayer_Software_Is_Whole(void)
+{
+	return(!_Misses);
+}
+
+
+bool GpuLayer_Needs_Whole(bool gpu_only)
+{
+	return(_Misses && !(gpu_only && _Enabled && _Valid && !_KeepSoftware));
+}
+
+
+GpuLayerWholeScope::GpuLayerWholeScope(char const * reason)
+{
+	_WholeFor = reason;
+	// A light fade that waits (layerfade.h) starts again at a whole redraw, so the GPU's layer must start again too.
+	_MakingWhole = true;
+	_SoftwareOnly = _Enabled && _Valid && !LayerFade_Active();
+}
+
+
+GpuLayerWholeScope::~GpuLayerWholeScope(void)
+{
+	_WholeFor = WHOLE_FOR_FRAME;
+	_MakingWhole = false;
+	_SoftwareOnly = false;
+}
+
+
+void GpuLayer_Keep_Software(bool keep)
+{
+	_KeepSoftware = keep;
+}
+
+
+void GpuLayer_Log_Whole(void)
+{
+	DebugString("GPU_LAYER software layer made whole %d times\n", _MadeWhole);
+	_MadeWhole = 0;
 }
 
 
@@ -578,22 +659,22 @@ static bool Stored_Image(IsoTileRecord const & record, bool extra, std::uint32_t
 }
 
 
-void GpuLayer_Tile(Surface const & surface, IsoTileRecord const & record, bool extra, int x, int y, Rect const & clip, bool depth, bool wipe, unsigned short base, unsigned short const * translator, AlphaLightingRemapClass * remap, int level)
+bool GpuLayer_Tile(Surface const & surface, IsoTileRecord const & record, bool extra, int x, int y, Rect const & clip, bool depth, bool wipe, unsigned short base, unsigned short const * translator, AlphaLightingRemapClass * remap, int level)
 {
 	if (!Recording(surface)) {
-		return;
+		return(false);
 	}
 	int const width = extra ? record.ExtraWidth : ISO_TILE_PIXEL_W;
 	// The last row of a diamond is empty and never drawn.
 	int const height = extra ? record.ExtraHeight : ISO_TILE_PIXEL_H - 1;
 	Rect const shown = Intersect(Intersect(Rect(x, y, width, height), clip), _Area);
 	if (!shown.Is_Valid()) {
-		return;
+		return(false);
 	}
 	std::uint32_t image = 0;
 	if (!Stored_Image(record, extra, image)) {
 		GpuLayer_Invalidate("the tile store was emptied");
-		return;
+		return(false);
 	}
 	GpuLayerOp & op = Add_Op(GpuLayerOp::TILE);
 	op.Depth = depth;
@@ -609,6 +690,7 @@ void GpuLayer_Tile(Surface const & surface, IsoTileRecord const & record, bool e
 	op.Value = wipe ? 0xFFFF : base;
 	op.Table = Table_Index(translator, remap);
 	op.Level = level;
+	return(Left_To_Gpu());
 }
 
 
@@ -636,6 +718,7 @@ GpuLayerState GpuLayer_State(void)
 void GpuLayer_Taken(void)
 {
 	Forget_Ops();
+	_Taken = _Valid;
 }
 
 
@@ -643,6 +726,12 @@ void GpuLayer_Request_Check(void)
 {
 	_CheckRequested = true;
 	_CheckReady = false;
+}
+
+
+bool GpuLayer_Check_Requested(void)
+{
+	return(_CheckRequested);
 }
 
 

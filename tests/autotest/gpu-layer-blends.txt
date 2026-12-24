@@ -5,7 +5,9 @@
 ; log has a "GPU_LAYER frame" line for each comparison, each "colour differing 0, depth differing 0", with translucent
 ; blits counted between 75 and 91 and between 191 and 213. There are 34 at 60 frames a second, and fewer without the
 ; frame limit. Before the record held these blits, the first of them ended it.
+; layerkeep 1 keeps the software drawing the layer too, so that every draw is compared.
 ; Run: scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/gpu-layer-blends.txt -Mods src-agent120/tests/autotest/cloakgen-overlap-rules -Map XMP29U2.MAP -AIPlayers 0 -Width 1280 -Height 720 -Seconds 120 -Settings "[Video]`nGpuRender=yes`nGpuTerrain=yes" -Filter "GPU_LAYER invalid|not compared|differing [1-9]|Exception|: quit"
+1 layerkeep 1
 30 reveal
 31 view 60 60
 40 own GAREFN 57 57

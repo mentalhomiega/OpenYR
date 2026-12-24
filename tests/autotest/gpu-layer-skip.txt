@@ -1,0 +1,36 @@
+; While the GPU keeps the tile layer (GpuTerrain=yes) and draws every pass, the software leaves the same draws out of its own layer (docs/GPU_DRAW_ALL.md, stage 1,
+; step 4). Each thing that reads the software's layer makes it whole first with one redraw, and the log says for what. A view jump before each reader leaves something
+; out of the layer.
+; Expected, in this order: "made whole 0 times" after a reveal, jumps, scrolls and zoom steps; "is made whole for layercheck"; "is made whole for a pass in software" and
+; "GPU_REFUSE passes handed to the software yes"; "is made whole for a frame that reads it" for the chronoshift effect, and again after "invalid: the layerdrop step";
+; "made whole 4 times". The lost device needs no whole layer, because the redraw it asks for makes a new record. No "the GPU lost the layer" line.
+; Before the step the software drew both layers always, so the log had no "made whole" line.
+; Run: scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/gpu-layer-skip.txt -Map XMP29U2.MAP -AIPlayers 3 -Width 1280 -Height 720 -Seconds 120 -Settings "[Video]`nGpuRender=yes`nGpuTerrain=yes" -Filter "made whole|lost the layer|GPU_LAYER invalid|GPU_REFUSE|Exception|: quit"
+60 reveal
+100 view 60 60
+110 panview 13 7
+111 panview 13 7
+112 panview 13 7
+120 view 90 40
+130 zoom 0.5
+150 zoom 1.0
+200 view 60 60
+210 view 120 90
+230 view 60 60
+240 gpufallbacks
+245 view 62 60
+246 layercheck
+260 gpurefuse 1
+262 view 60 60
+265 own E1 60 60
+270 playanim TWLT070 60 60
+290 gpurefuse 0
+360 view 120 90
+362 chrono 10
+500 view 60 60
+510 layerdrop
+580 view 120 90
+590 devicelost
+600 view 60 60
+640 gpufallbacks
+650 quit

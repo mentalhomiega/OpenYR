@@ -246,6 +246,7 @@ class Tactical : public AbstractClass
 		void Clip_Dirty_Areas(int xoff, int yoff);
 		void Take_Kept_Ground(Rect const & xpanrect, Rect const & ypanrect, Point2D const & offset, bool fullredraw);
 		void Put_Kept_Ground(void);
+		void Render_Layer(int xoffset, int yoffset, bool fullredraw);
 		void Wipe_Depth(bool fullredraw, Rect const & cliprect);
 		void Note_Layer_Writes(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw);
 		void Render_Tiles(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw);
@@ -259,6 +260,7 @@ class Tactical : public AbstractClass
 		void Render_Outside_Map(Surface & surface);
 		void Render(Surface & surface, bool fullredraw, int drawpass);
 		void Render_Foreground(Surface & composite);
+		void Make_Layer_Whole(char const * reason);
 		bool Blit_Tiles(void);
 
 		/*

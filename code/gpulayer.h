@@ -147,9 +147,36 @@ bool GpuLayer_Enabled(void);
 void GpuLayer_Alpha_Changes(void);
 
 // Brackets the background pass of the map view. area is the map area on tiles, the tile layer the pass draws into,
-// and fullredraw says the pass draws the whole area. Between the two calls the draws below are recorded.
-void GpuLayer_Begin_Pass(Surface const & tiles, Rect const & area, bool fullredraw);
+// and fullredraw says the pass draws the whole area. Between the two calls the draws below are recorded. With gpu_only,
+// nothing of this frame reads the software's layer, so the recorded draws are left out of it once the GPU holds the
+// record. The software's layer then misses them until GpuLayer_Software_Is_Whole.
+void GpuLayer_Begin_Pass(Surface const & tiles, Rect const & area, bool fullredraw, bool gpu_only);
 void GpuLayer_End_Pass(void);
+
+// False while the software's tile layer and its depths miss draws that only the GPU made.
+bool GpuLayer_Software_Is_Whole(void);
+
+// True when the software's layer misses draws and something is about to read it: the pass is not gpu_only, or the record
+// has ended and the GPU cannot show the layer either. The caller then redraws the whole layer.
+bool GpuLayer_Needs_Whole(bool gpu_only);
+
+// While one lives, the background pass draws the whole layer in software: without a record when the GPU's layer is good
+// as it is, so that it stays, and with a new record otherwise. reason goes to the log.
+class GpuLayerWholeScope
+{
+	public:
+		explicit GpuLayerWholeScope(char const * reason);
+		~GpuLayerWholeScope(void);
+		GpuLayerWholeScope(GpuLayerWholeScope const &) = delete;
+		GpuLayerWholeScope & operator=(GpuLayerWholeScope const &) = delete;
+};
+
+// With keep, the software draws its layer beside the GPU's, so that layercheck can compare the two draw for draw (the
+// layerkeep autotest step).
+void GpuLayer_Keep_Software(bool keep);
+
+// Logs how often the software's layer was made whole since the last call.
+void GpuLayer_Log_Whole(void);
 
 // The map area changed to area, as a zoom step does. With a valid from, the layers kept that part of the picture, in
 // pixels of the old area, with its corner at to in the new one; otherwise they kept nothing.
@@ -166,8 +193,8 @@ void GpuLayer_Depth_Rect(Rect const & rect);
 
 // A tile image was drawn at x, y on surface, clipped to clip: the diamond of record, or its extra image with extra.
 // depth says its pixels test and write depth, which is base plus each pixel's depth byte; with wipe it writes the
-// far depth and no colour.
-void GpuLayer_Tile(Surface const & surface, IsoTileRecord const & record, bool extra, int x, int y, Rect const & clip, bool depth, bool wipe, unsigned short base, unsigned short const * translator, AlphaLightingRemapClass * remap, int level);
+// far depth and no colour. True means only the GPU draws it and the caller must not.
+bool GpuLayer_Tile(Surface const & surface, IsoTileRecord const & record, bool extra, int x, int y, Rect const & clip, bool depth, bool wipe, unsigned short base, unsigned short const * translator, AlphaLightingRemapClass * remap, int level);
 
 // Something the record cannot hold was drawn into the layer; the GPU's layer is wrong until the next full redraw.
 void GpuLayer_Invalidate(char const * reason);
@@ -206,5 +233,6 @@ void GpuLayer_Taken(void);
 // Asks for one comparison of the GPU's layer with the software's (the layercheck autotest step). The next
 // GpuLayer_Check_Expected call copies the software layer and its depths as they stand and returns true.
 void GpuLayer_Request_Check(void);
+bool GpuLayer_Check_Requested(void);
 // part is the part of the area the layer holds drawn, which is all a comparison may cover.
 bool GpuLayer_Check_Expected(std::vector<unsigned short> & colour, std::vector<unsigned short> & depth, int & frame, Rect & part);

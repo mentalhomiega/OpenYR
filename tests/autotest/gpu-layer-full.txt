@@ -7,7 +7,9 @@
 ; While each kind of blit was its own draw call, the reveal's frame took over a thousand draw calls after frames of
 ; about a hundred and lost its last ones, because bgfx sized its draw lists by the frames before: the check at 90
 ; then differed in thousands of pixels.
+; layerkeep 1 keeps the software drawing the layer too, so that every draw is compared.
 ; Run: scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/gpu-layer-full.txt -Map XMP29U2.MAP -AIPlayers 3 -Width 1280 -Height 720 -Seconds 300 -Settings "[Video]`nGpuRender=yes`nGpuTerrain=yes" -Filter "GPU_LAYER|Exception|: quit"
+1 layerkeep 1
 30 layercheck
 60 layercheck
 61 reveal

@@ -14,6 +14,7 @@
 #include "bgfxbackend.h"
 #include "dbgprint.h"
 #include "gpudraw.h"
+#include "gpulayer.h"
 #include "gpuorder.h"
 #include "gpumaplayer.h"
 #include "gpumapvoxel.h"
@@ -2218,6 +2219,11 @@ static bool Submit_Pass(GpuMapPass const & pass, int scale)
 		tables.Bind = [&ring]() { Bind_Stores(ring); };
 		GpuMapLayer_Submit(tables);
 		Take_Layer(pass, ring);
+		if (!_LayerBase && !GpuLayer_Software_Is_Whole()) {
+			// The uploads would show a layer that misses draws. The next pass goes to the software, which redraws it.
+			DebugString("GPU_LAYER frame %d: the GPU lost the layer\n", pass.Frame);
+			return(false);
+		}
 		valid = Upload_Ground_Stores(pass, reference, ring);
 	}
 

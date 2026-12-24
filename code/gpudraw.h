@@ -306,6 +306,9 @@ struct GpuDrawList
 void GpuDraw_Plan(bool render);
 bool GpuDraw_Tiles_Left(void);
 
+// True when also nothing else of the pass being planned reads the software's tile layer.
+bool GpuDraw_Layer_Is_Gpus(void);
+
 // Gets the GPU map pass ready to read a watched tile layer, such as the zoomed map's, from the first pass that does.
 // Call it when the layer is made, before anything is drawn into it.
 void GpuDraw_Preload_Tile_Layer(DSurface const & tiles);

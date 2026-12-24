@@ -1265,6 +1265,170 @@ void Tactical::Note_Layer_Writes(Rect const & xpanrect, Rect const & ypanrect, b
 
 
 /// <summary>
+/// Draws the tile layer: the ground and whatever stays in it between frames.
+/// This is the drawing part of the background pass. A pan has moved the layer already.
+/// </summary>
+/// <param name="xoffset">How far the pan moved the layer right.</param>
+/// <param name="yoffset">How far the pan moved the layer down.</param>
+/// <param name="fullredraw">Redraw the whole view rather than just the scrolled strips?</param>
+void Tactical::Render_Layer(int xoffset, int yoffset, bool fullredraw)
+{
+	unsigned const panwidth = abs(xoffset);
+	unsigned const panheight = abs(yoffset);
+	Surface * prevlogical = LogicalSurface;
+	LogicalSurface = TileSurface;
+	LogicalSurface->Lock();
+
+	PerfScope terrain_scope(PERF_DRAW_TERRAIN);
+	if (fullredraw) {
+		Slow_Draw_Note(SLOW_DRAW_LAYER_REDRAW);
+	}
+
+	/*
+	 * Build the two redraw strips that the pan exposed. 'xpanrect' is the full-height strip
+	 * revealed by horizontal scrolling (left edge if scrolled right, right edge if scrolled
+	 * left), 'ypanrect' the strip revealed by vertical scrolling. 'bounds' is the region
+	 * that the blit above preserved, used to clip the depth wipe and shroud.
+	 */
+	bool scrolled_left = LastTacPixelX > TacPixelX;
+	bool scrolled_right = LastTacPixelX < TacPixelX;
+	bool scrolled_up = LastTacPixelY > TacPixelY;
+	bool scrolled_down = LastTacPixelY < TacPixelY;
+
+	Rect leftstrip(TacticalRect.X, TacticalRect.Y, panwidth, TacticalRect.Height);
+	Rect rightstrip(TacticalRect.X + TacticalRect.Width - panwidth, TacticalRect.Y, panwidth, TacticalRect.Height);
+	Rect leftclip = Intersect(leftstrip, TacticalRect);
+	Rect rightclip = Intersect(rightstrip, TacticalRect);
+
+	Rect topstrip;
+	Rect bottomstrip;
+	if (scrolled_left || scrolled_right) {
+		int stripx = scrolled_left ? TacticalRect.X + panwidth : TacticalRect.X;
+		topstrip = Rect(stripx, TacticalRect.Y, TacticalRect.Width - panwidth, panheight);
+		bottomstrip = Rect(stripx, TacticalRect.Y + TacticalRect.Height - panheight, TacticalRect.Width - panwidth, panheight);
+	} else {
+		topstrip = Rect(TacticalRect.X, TacticalRect.Y, TacticalRect.Width, panheight);
+		bottomstrip = Rect(TacticalRect.X, TacticalRect.Y + TacticalRect.Height - panheight, TacticalRect.Width, panheight);
+	}
+	Rect topclip = Intersect(topstrip, TacticalRect);
+	Rect bottomclip = Intersect(bottomstrip, TacticalRect);
+
+	Rect bounds(TacticalRect.X + (scrolled_left ? panwidth : 0),
+			TacticalRect.Y + (scrolled_up ? panheight : 0),
+			TacticalRect.Width - panwidth, TacticalRect.Height - panheight);
+
+	Rect xpanrect(0, 0, 0, 0);
+	Rect ypanrect(0, 0, 0, 0);
+	if (scrolled_left) {
+		xpanrect = leftclip;
+	} else if (scrolled_right) {
+		xpanrect = rightclip;
+	}
+	if (scrolled_up) {
+		ypanrect = topclip;
+	} else if (scrolled_down) {
+		ypanrect = bottomclip;
+	}
+
+	// The strip draws repaint colour without touching the emissive mask, so the mask in each strip starts clear.
+	// Whatever is drawn into the tile layer while a light fade is deferred takes the light the layer's picture has.
+	static std::vector<CellClass *> fade_cells;
+	fade_cells.clear();
+	if (LayerFade_Active() && !fullredraw) {
+		if (xpanrect.Is_Valid()) {
+			Cells_Under(xpanrect, fade_cells);
+		}
+		if (ypanrect.Is_Valid()) {
+			Cells_Under(ypanrect, fade_cells);
+		}
+		for (int index = 0; index < DirtyAreas.Count(); index++) {
+			// The pan moves the areas in Clip_Dirty_Areas below, and they are drawn where it puts them.
+			Rect redraw = DirtyAreas[index].Area + Point2D(xoffset, yoffset);
+			redraw.Y += TacticalRect.Y;
+			redraw = Intersect(TacticalRect, redraw);
+			if (redraw.Is_Valid()) {
+				Cells_Under(redraw, fade_cells);
+			}
+		}
+		for (CellClass * cell : CellRedraw) {
+			Cells_Under(cell->Cell_Render_Rect(), fade_cells);
+		}
+	}
+	LayerFadeDrawScope fade_scope(fullredraw, fade_cells);
+
+	Emissive_After_Fill(*LogicalSurface, xpanrect);
+	Emissive_After_Fill(*LogicalSurface, ypanrect);
+	GpuLayer_Begin_Pass(*TileSurface, TacticalRect, fullredraw, GpuDraw_Layer_Is_Gpus());
+	if (!fullredraw) {
+		Clip_Dirty_Areas(xoffset, yoffset);
+	}
+	Note_Layer_Writes(xpanrect, ypanrect, fullredraw);
+	Take_Kept_Ground(xpanrect, ypanrect, Point2D(xoffset, yoffset), fullredraw);
+	Wipe_Depth(fullredraw, bounds);
+	{
+		PerfScope shroud_scope(PERF_DRAW_SHROUD);
+		Render_Shroud(xpanrect, ypanrect, bounds, fullredraw);
+	}
+	Render_Tiles(xpanrect, ypanrect, fullredraw);
+	if (GpuLayer_Software_Draws(GPU_LAYER_FOGGED)) {
+		Render_Fogged_Objects(xpanrect, ypanrect, fullredraw);
+	}
+	if (GpuLayer_Software_Draws(GPU_LAYER_OVERLAYS)) {
+		Render_Overlays(xpanrect, ypanrect, fullredraw);
+	}
+	if (GpuLayer_Software_Draws(GPU_LAYER_TERRAIN)) {
+		Render_Terrain(xpanrect, ypanrect, fullredraw);
+	}
+	if (GpuLayer_Software_Draws(GPU_LAYER_SHADOWS)) {
+		Render_Tile_Shadows(xpanrect, ypanrect, fullredraw);
+	}
+	Put_Kept_Ground();
+	if (GpuLayer_Software_Draws(GPU_LAYER_BUILDINGS)) {
+		Render_Buildings(xpanrect, ypanrect, fullredraw);
+	}
+	GpuLayer_End_Pass();
+
+	for (int index = DirtyAreas.Count() - 1; index >= 0; index--) {
+		DirtyAreas.Delete_Index(index);
+	}
+
+	LogicalSurface->Unlock();
+	LogicalSurface = prevlogical;
+	CellRedraw.clear();
+}
+
+
+/// <summary>
+/// Draws the whole tile layer again in software after draws that only the GPU made (gpulayer.h).
+/// It leaves the areas registered for the next background pass alone.
+/// </summary>
+/// <param name="reason">What is about to read the layer, for the log.</param>
+void Tactical::Make_Layer_Whole(char const * reason)
+{
+	GpuLayerWholeScope whole_scope(reason);
+	std::vector<DirtyAreaStruct> areas;
+	for (int index = 0; index < DirtyAreas.Count(); index++) {
+		areas.push_back(DirtyAreas[index]);
+	}
+	DirtyAreas.Clear();
+	std::vector<CellClass *> cells;
+	cells.swap(CellRedraw);
+
+	// The depths keep their bias, which the objects recorded so far were placed by; Fill would reset it.
+	Rect const whole(0, 0, TacticalRect.Width, TacticalRect.Height);
+	DepthBuffer->Update(whole);
+	AlphaBuffer->Update(whole);
+	Emissive_After_Fill(*TileSurface, TacticalRect);
+	Render_Layer(0, 0, true);
+
+	for (DirtyAreaStruct const & area : areas) {
+		DirtyAreas.Add(area);
+	}
+	cells.swap(CellRedraw);
+}
+
+
+/// <summary>
 /// Renders the tactical map for one display pass.
 /// A frame is assembled from several passes. The pan pass scrolls the cached surfaces, the
 /// background pass rebuilds the terrain layers into them, and the foreground pass draws the
@@ -1413,127 +1577,8 @@ void Tactical::Render(Surface & surface, bool fullredraw, int drawpass)
 			Register_Dirty_Buildings(Rect(TacticalRect.X - 64, TacticalRect.Y - 64, TacticalRect.Width + 128, TacticalRect.Height + 128));
 		}
 
-		Surface * prevlogical = LogicalSurface;
-		LogicalSurface = TileSurface;
-		LogicalSurface->Lock();
-
 		if (drawpass == DRAW_PASS_BACKGROUND || drawpass == DRAW_PASS_FULL) {
-			PerfScope terrain_scope(PERF_DRAW_TERRAIN);
-			if (fullredraw) {
-				Slow_Draw_Note(SLOW_DRAW_LAYER_REDRAW);
-			}
-
-			/*
-			 * Build the two redraw strips that the pan exposed. 'xpanrect' is the full-height strip
-			 * revealed by horizontal scrolling (left edge if scrolled right, right edge if scrolled
-			 * left), 'ypanrect' the strip revealed by vertical scrolling. 'bounds' is the region
-			 * that the blit above preserved, used to clip the depth wipe and shroud.
-			 */
-			bool scrolled_left = LastTacPixelX > TacPixelX;
-			bool scrolled_right = LastTacPixelX < TacPixelX;
-			bool scrolled_up = LastTacPixelY > TacPixelY;
-			bool scrolled_down = LastTacPixelY < TacPixelY;
-
-			Rect leftstrip(TacticalRect.X, TacticalRect.Y, panwidth, TacticalRect.Height);
-			Rect rightstrip(TacticalRect.X + TacticalRect.Width - panwidth, TacticalRect.Y, panwidth, TacticalRect.Height);
-			Rect leftclip = Intersect(leftstrip, TacticalRect);
-			Rect rightclip = Intersect(rightstrip, TacticalRect);
-
-			Rect topstrip;
-			Rect bottomstrip;
-			if (scrolled_left || scrolled_right) {
-				int stripx = scrolled_left ? TacticalRect.X + panwidth : TacticalRect.X;
-				topstrip = Rect(stripx, TacticalRect.Y, TacticalRect.Width - panwidth, panheight);
-				bottomstrip = Rect(stripx, TacticalRect.Y + TacticalRect.Height - panheight, TacticalRect.Width - panwidth, panheight);
-			} else {
-				topstrip = Rect(TacticalRect.X, TacticalRect.Y, TacticalRect.Width, panheight);
-				bottomstrip = Rect(TacticalRect.X, TacticalRect.Y + TacticalRect.Height - panheight, TacticalRect.Width, panheight);
-			}
-			Rect topclip = Intersect(topstrip, TacticalRect);
-			Rect bottomclip = Intersect(bottomstrip, TacticalRect);
-
-			Rect bounds(TacticalRect.X + (scrolled_left ? panwidth : 0),
-					TacticalRect.Y + (scrolled_up ? panheight : 0),
-					TacticalRect.Width - panwidth, TacticalRect.Height - panheight);
-
-			Rect xpanrect(0, 0, 0, 0);
-			Rect ypanrect(0, 0, 0, 0);
-			if (scrolled_left) {
-				xpanrect = leftclip;
-			} else if (scrolled_right) {
-				xpanrect = rightclip;
-			}
-			if (scrolled_up) {
-				ypanrect = topclip;
-			} else if (scrolled_down) {
-				ypanrect = bottomclip;
-			}
-
-			// The strip draws repaint colour without touching the emissive mask, so the mask in each strip starts clear.
-			// Whatever is drawn into the tile layer while a light fade is deferred takes the light the layer's picture has.
-			static std::vector<CellClass *> fade_cells;
-			fade_cells.clear();
-			if (LayerFade_Active() && !fullredraw) {
-				if (xpanrect.Is_Valid()) {
-					Cells_Under(xpanrect, fade_cells);
-				}
-				if (ypanrect.Is_Valid()) {
-					Cells_Under(ypanrect, fade_cells);
-				}
-				for (int index = 0; index < DirtyAreas.Count(); index++) {
-					// The pan moves the areas in Clip_Dirty_Areas below, and they are drawn where it puts them.
-					Rect redraw = DirtyAreas[index].Area + Point2D(xoffset, yoffset);
-					redraw.Y += TacticalRect.Y;
-					redraw = Intersect(TacticalRect, redraw);
-					if (redraw.Is_Valid()) {
-						Cells_Under(redraw, fade_cells);
-					}
-				}
-				for (CellClass * cell : CellRedraw) {
-					Cells_Under(cell->Cell_Render_Rect(), fade_cells);
-				}
-			}
-			LayerFadeDrawScope fade_scope(fullredraw, fade_cells);
-
-			Emissive_After_Fill(*LogicalSurface, xpanrect);
-			Emissive_After_Fill(*LogicalSurface, ypanrect);
-			GpuLayer_Begin_Pass(*TileSurface, TacticalRect, fullredraw);
-			if (!fullredraw) {
-				Clip_Dirty_Areas(xoffset, yoffset);
-			}
-			Note_Layer_Writes(xpanrect, ypanrect, fullredraw);
-			Take_Kept_Ground(xpanrect, ypanrect, Point2D(xoffset, yoffset), fullredraw);
-			Wipe_Depth(fullredraw, bounds);
-			{
-				PerfScope shroud_scope(PERF_DRAW_SHROUD);
-				Render_Shroud(xpanrect, ypanrect, bounds, fullredraw);
-			}
-			Render_Tiles(xpanrect, ypanrect, fullredraw);
-			if (GpuLayer_Software_Draws(GPU_LAYER_FOGGED)) {
-				Render_Fogged_Objects(xpanrect, ypanrect, fullredraw);
-			}
-			if (GpuLayer_Software_Draws(GPU_LAYER_OVERLAYS)) {
-				Render_Overlays(xpanrect, ypanrect, fullredraw);
-			}
-			if (GpuLayer_Software_Draws(GPU_LAYER_TERRAIN)) {
-				Render_Terrain(xpanrect, ypanrect, fullredraw);
-			}
-			if (GpuLayer_Software_Draws(GPU_LAYER_SHADOWS)) {
-				Render_Tile_Shadows(xpanrect, ypanrect, fullredraw);
-			}
-			Put_Kept_Ground();
-			if (GpuLayer_Software_Draws(GPU_LAYER_BUILDINGS)) {
-				Render_Buildings(xpanrect, ypanrect, fullredraw);
-			}
-			GpuLayer_End_Pass();
-
-			for (int index = DirtyAreas.Count() - 1; index >= 0; index--) {
-				DirtyAreas.Delete_Index(index);
-			}
-
-			LogicalSurface->Unlock();
-			LogicalSurface = prevlogical;
-			CellRedraw.clear();
+			Render_Layer(xoffset, yoffset, fullredraw);
 		}
 	}
 
@@ -1544,6 +1589,14 @@ void Tactical::Render(Surface & surface, bool fullredraw, int drawpass)
 	LastTacticalCoord.Y = TacticalCoord.Y;
 	LastTacPixelX = TacPixelX;
 	LastTacPixelY = TacPixelY;
+
+	if (drawpass == DRAW_PASS_BACKGROUND) {
+		if (GpuLayer_Needs_Whole(GpuDraw_Layer_Is_Gpus())) {
+			Make_Layer_Whole("a record that ended");
+		} else if (GpuLayer_Check_Requested() && !GpuLayer_Software_Is_Whole()) {
+			Make_Layer_Whole("layercheck");
+		}
+	}
 
 	if ((drawpass == DRAW_PASS_BACKGROUND && !GpuDraw_Tiles_Left()) || drawpass == DRAW_PASS_FULL) {
 		PerfScope tilecopy_scope(PERF_DRAW_TILECOPY);

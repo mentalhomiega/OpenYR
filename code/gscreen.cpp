@@ -819,11 +819,12 @@ void GScreenClass::Render(void)
 
 	// The chronoshift effect swirls a snapshot of the finished map view, which only the software pass holds.
 	bool const gpu_render = Options.GpuRender && Modern_Interface() && Video_Map_Layer_Supported() && !Chrono_Screen_Effect_Is_Running();
-	bool const map_redraw = redraw && !_MapPictureKept;
+	bool map_redraw = redraw && !_MapPictureKept;
 	_MapPictureKept = false;
 	ShadowOnce_Set_Enabled(!Options.ShadowStacking);
 	GpuDraw_Plan(gpu_render);
 	GpuLayer_Set_Enabled(Options.GpuTerrain && GpuMap_Supported());
+	map_redraw = map_redraw || GpuLayer_Needs_Whole(GpuDraw_Layer_Is_Gpus());
 	// Pictures cached under the old placement are dropped before this frame draws any.
 	if (VoxelDrawSystem::SteadyCenter != Options.SteadyVoxelPlacement) {
 		VoxelDrawSystem::SteadyCenter = Options.SteadyVoxelPlacement;

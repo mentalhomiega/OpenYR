@@ -5,7 +5,9 @@
 ; redraw, after jumps across the map, after scrolls by rows, columns and diagonals, which redraw strips and move the
 ; targets' origin, and after cells flagged for redraw.
 ; Expected: every GPU_LAYER line reads "colour differing 0, depth differing 0", and none reads "not compared".
+; layerkeep 1 keeps the software drawing the layer too, so that every draw is compared.
 ; Run: $env:OPENYR_LAYER_PARTS='none'; scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/gpu-layer-tiles.txt -Map XMP08T2.MAP -AIPlayers 0 -Width 800 -Height 600 -Seconds 180 -Settings "[Video]`nGpuRender=yes`nGpuTerrain=yes" -Filter "GPU_LAYER|Exception|: quit"
+1 layerkeep 1
 1 view 50 57
 2 reveal
 40 layercheck

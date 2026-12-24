@@ -8487,6 +8487,10 @@ static void Shroudholes_Step(StepType const & step)
 		DebugString("AUTOTEST shroudholes %s FAILED no map view\n", name.c_str());
 		return;
 	}
+	if (!GpuLayer_Software_Is_Whole()) {
+		DebugString("AUTOTEST shroudholes %s FAILED only the GPU holds the tile layer; run layerkeep 1 first\n", name.c_str());
+		return;
+	}
 	auto solid = [](Cell const & cell) {
 		for (int dy = -1; dy <= 1; dy++) {
 			for (int dx = -1; dx <= 1; dx++) {
@@ -10780,6 +10784,14 @@ static void Layerdrop_Step(StepType const &)
 }
 
 
+// layerkeep <0|1>: 1 makes the software draw its tile layer beside the GPU's (GpuTerrain), as layercheck needs to compare
+// every draw; without it the software's layer is redrawn whole for a layercheck.
+static void Layerkeep_Step(StepType const & step)
+{
+	GpuLayer_Keep_Software(std::atoi(step.Argument.c_str()) != 0);
+}
+
+
 // devicelost [refusals]: the next present reports a lost graphics device, as a failed Direct3D 11 present would, and
 // the next refusals restarts of the renderer fail.
 static void Devicelost_Step(StepType const & step)
@@ -12729,6 +12741,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"gpumemory", Gpumemory_Step},
 		{"layercheck", Layercheck_Step},
 		{"layerdrop", Layerdrop_Step},
+		{"layerkeep", Layerkeep_Step},
 		{"devicelost", Devicelost_Step},
 		{"devicestate", Devicestate_Step},
 		{"minimised", Minimised_Step},
