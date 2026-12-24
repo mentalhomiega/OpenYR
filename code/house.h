@@ -1066,6 +1066,7 @@ class HouseClass : public AbstractClass
 		void Update_Present_Super_Weapons(void);
 		bool Super_Weapon_Allowed(SuperClass const * super) const;
 		bool Super_Weapon_Uses_Chosen_Target(SuperClass const * super) const;
+		bool Super_Constraints_Hold(SuperClass const * super, bool by_hand = false) const;
 		bool Pick_Super_Target(SuperClass const * super, Cell & cell, bool by_hand = false);
 		Cell Preferred_Super_Cell(SuperClass const * super, SuperRules::AIPreference fallback) const;
 		int Battery_Power(void) const;

@@ -1,0 +1,9 @@
+; SW.AITargeting.Constraints holds the computer back from a super weapon of a stock type too, one without SW.AITargeting (Ares). Mental Omega
+; gives its paradrops Constraints=enemy this way, so a computer player must not call them before it has an enemy.
+; Expected: TEAMTRACE lines for AmericanParaDropSpecial and none for ParaDropSpecial, whose condition never holds.
+; Before the fix the list was read, but it was checked only for a weapon with SW.AITargeting.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/ai-super-constraint-stock-type.txt -AICountries 5 -Seconds 90 -Uncapped -Filter "TEAMTRACE .* super |Exception"
+5 teamtrace 1
+10 rules ai-super-constraint-stock-type.ini
+600 spawn CAAIRP 60 50
+2000 quit

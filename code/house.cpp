@@ -10793,6 +10793,8 @@ void HouseClass::AI_Super_Weapons(void)
 					continue;
 				}
 
+				if (!Super_Constraints_Hold(super)) continue;
+
 				/*
 				**	A trigger action can aim the missile, the storm and the support powers at a cell of
 				**	its own, with no need for the computer to find a target. The missile and the storm
@@ -12245,6 +12247,34 @@ bool HouseClass::Super_Weapon_Uses_Chosen_Target(SuperClass const * super) const
 
 
 /// <summary>
+/// Do all the conditions of SW.AITargeting.Constraints hold for this house? They count for a superweapon of any type,
+/// also one that aims by the computer's stock rules (Ares).
+/// </summary>
+/// <param name="by_hand">Does a player's click fire it? The Attacked, LowPower, LightningStorm_Inactive and
+/// Dominator_Inactive constraints do not hold a player back (Ares).</param>
+bool HouseClass::Super_Constraints_Hold(SuperClass const * super, bool by_hand) const
+{
+	using namespace SuperRules;
+
+	unsigned const not_by_hand = CONSTRAINT_ATTACKED | CONSTRAINT_LOW_POWER | CONSTRAINT_STORM_INACTIVE | CONSTRAINT_DOMINATOR_INACTIVE;
+	SuperWeaponKeys const & keys = super->Class->Keys;
+	unsigned const need = by_hand ? keys.AIConstraints & ~not_by_hand : keys.AIConstraints;
+	bool const attacked = LATime != 0 && LATime + TICKS_PER_MINUTE > Frame;
+	bool const low_power = Power_Fraction() < 1.0;
+	if ((need & CONSTRAINT_ENEMY) && Enemy == HOUSE_NONE) return(false);
+	if ((need & CONSTRAINT_STORM_INACTIVE) && LightningStormClass::Is_Active_Or_Pending()) return(false);
+	if ((need & CONSTRAINT_DOMINATOR_INACTIVE) && PsychicDominatorClass::Is_Active()) return(false);
+	if ((need & CONSTRAINT_ATTACKED) && !attacked) return(false);
+	if ((need & CONSTRAINT_LOW_POWER) && !low_power) return(false);
+	if ((need & CONSTRAINT_OFFENSIVE_SET) && PreferredTargetCell == CELL_NONE) return(false);
+	if ((need & CONSTRAINT_OFFENSIVE_CLEAR) && PreferredTargetCell != CELL_NONE) return(false);
+	if ((need & CONSTRAINT_DEFENSIVE_SET) && PreferredDefensiveCell == CELL_NONE) return(false);
+	if ((need & CONSTRAINT_DEFENSIVE_CLEAR) && PreferredDefensiveCell != CELL_NONE) return(false);
+	return(true);
+}
+
+
+/// <summary>
 /// Chooses where this house fires a superweapon by the rules SW.AITargeting names (or the behavior's
 /// default), as the computer does and as SW.AutoFire and SW.UseAITargeting do for a player.
 /// </summary>
@@ -12264,20 +12294,10 @@ bool HouseClass::Pick_Super_Target(SuperClass const * super, Cell & cell, bool b
 	}
 	cell = CELL_NONE;
 
-	unsigned const not_by_hand = CONSTRAINT_ATTACKED | CONSTRAINT_LOW_POWER | CONSTRAINT_STORM_INACTIVE | CONSTRAINT_DOMINATOR_INACTIVE;
-	unsigned const need = by_hand ? keys.AIConstraints & ~not_by_hand : keys.AIConstraints;
+	if (!Super_Constraints_Hold(super, by_hand)) return(false);
+
 	bool const attacked = LATime != 0 && LATime + TICKS_PER_MINUTE > Frame;
 	bool const low_power = Power_Fraction() < 1.0;
-	if ((need & CONSTRAINT_ENEMY) && Enemy == HOUSE_NONE) return(false);
-	if ((need & CONSTRAINT_STORM_INACTIVE) && LightningStormClass::Is_Active_Or_Pending()) return(false);
-	if ((need & CONSTRAINT_DOMINATOR_INACTIVE) && PsychicDominatorClass::Is_Active()) return(false);
-	if ((need & CONSTRAINT_ATTACKED) && !attacked) return(false);
-	if ((need & CONSTRAINT_LOW_POWER) && !low_power) return(false);
-	if ((need & CONSTRAINT_OFFENSIVE_SET) && PreferredTargetCell == CELL_NONE) return(false);
-	if ((need & CONSTRAINT_OFFENSIVE_CLEAR) && PreferredTargetCell != CELL_NONE) return(false);
-	if ((need & CONSTRAINT_DEFENSIVE_SET) && PreferredDefensiveCell == CELL_NONE) return(false);
-	if ((need & CONSTRAINT_DEFENSIVE_CLEAR) && PreferredDefensiveCell != CELL_NONE) return(false);
-
 	bool needs_cell = true;
 	switch (mode) {
 		case AITarget::Default:
