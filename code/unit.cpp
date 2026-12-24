@@ -1694,6 +1694,9 @@ bool UnitClass::Take_Driver(HouseClass * owner, bool remove_veterancy)
 	if (!Set_Owning_House(owner, false)) {
 		return(false);
 	}
+	// Nobody is left to aim: in Mental Omega under Ares the vehicle stands on Harmless from the frame of the hit.
+	Assign_Mission(MISSION_HARMLESS);
+	Commence();
 	if (remove_veterancy) {
 		Veterancy.Set_Rookie(true);
 	}
