@@ -86,6 +86,10 @@ class FactoryClass : public AbstractClass, private StageClass
 
 		int Build_Rate(void) const;
 
+		// The frames between production steps for an object that takes so many frames, and the frames all the steps take together.
+		static int Rate_For_Time(int time);
+		static int Frames_For_Time(int time) {return(Rate_For_Time(time) * STEP_COUNT);}
+
 		void Resume_Queue(void);
 		bool Remove_From_Queue(const TechnoTypeClass *type);
 		int Total(const TechnoTypeClass *type);

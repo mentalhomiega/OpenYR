@@ -135,6 +135,11 @@ class UIHudSettingsEngineServiceClass : public UIHudSettingsServiceClass
 			Hud_Scale_Set(percent);
 		}
 
+		virtual void Apply_Message_Size(int percent) override
+		{
+			Hud_Message_Size_Set(percent);
+		}
+
 		virtual std::vector<UIHudPresetType> Presets(void) override
 		{
 			std::vector<UIHudPresetType> presets;
@@ -193,6 +198,7 @@ std::unique_ptr<UIHudSettingsPresenterClass> New_Presenter(UIHudStyleLink style)
 	UISettingRow parts;
 	UISettingRow art;
 	UISettingRow size;
+	UISettingRow message;
 	for (UISettingRow const & row : rows) {
 		if (row.Kind != UISettingRowKind::HEADING && row.Key == "HudFramework") {
 			framework = row;
@@ -206,8 +212,11 @@ std::unique_ptr<UIHudSettingsPresenterClass> New_Presenter(UIHudStyleLink style)
 		if (row.Kind != UISettingRowKind::HEADING && row.Key == "PanelArt") {
 			art = row;
 		}
+		if (row.Kind != UISettingRowKind::HEADING && row.Key == "MessageSize") {
+			message = row;
+		}
 	}
-	return(std::make_unique<UIHudSettingsPresenterClass>(_Service, framework, parts, std::move(style), size, std::move(art)));
+	return(std::make_unique<UIHudSettingsPresenterClass>(_Service, framework, parts, std::move(style), size, std::move(art), std::move(message)));
 }
 
 }

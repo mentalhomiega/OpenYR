@@ -248,6 +248,10 @@ class UIHudSuspendClass
 
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Timers(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Messages(UIPresenterClass & presenter);
+
+// The width of a character in the message document, in pixels of the list at 100 percent, or 0 while the document is not up.
+float UI_Hud_Message_Char_Width(char32_t code);
+
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Fps(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Command_Bar(UIPresenterClass & presenter);
 std::unique_ptr<UIHudElementClass> UI_Hud_Make_Panel(UIPresenterClass & presenter);

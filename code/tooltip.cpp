@@ -19,6 +19,7 @@
 #include "dbgprint.h"
 #include "hud.h"
 #include "sdl/sdlwindow.h"
+#include "utf8.h"
 #include "vidscale.h"
 #include "windowevent.hh"
 
@@ -360,7 +361,7 @@ bool ToolTipManager::Process(void)
 
 		if (str != NULL && strlen(str) > 0) {
 
-			strncpy(CurrentToolTipInfo.Text, str, sizeof(CurrentToolTipInfo.Text));
+			UTF8::Copy(CurrentToolTipInfo.Text, sizeof(CurrentToolTipInfo.Text), str);
 
 			CurrentToolTipInfo.Pos.X = LastMousePos.X;
 			CurrentToolTipInfo.Pos.Y = LastMousePos.Y;

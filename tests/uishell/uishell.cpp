@@ -26,6 +26,7 @@
 #include "ui/screens/display/uidisplay.h"
 #include "ui/screens/gamectrl/uigamectrl.h"
 #include "ui/screens/gameopt/uigameopt.h"
+#include "ui/screens/keys/uikeys.h"
 #include "ui/screens/players/uiplayers.h"
 #include "ui/screens/keyboard/uikeyboard.h"
 #include "keybindings.h"
@@ -5015,6 +5016,7 @@ class FakeHudSettingsServiceClass : public UIHudSettingsServiceClass
 		virtual void Apply_Parts(bool on) override { PartsKept = on; }
 		virtual void Apply_Art(bool classic) override { ArtKept = classic; }
 		virtual void Apply_Size(int percent) override { SizeKept = percent; }
+		virtual void Apply_Message_Size(int percent) override { MessageKept = percent; }
 		virtual std::vector<UIHudPresetType> Presets(void) override
 		{
 			return(std::vector<UIHudPresetType>{ { "modern", "Modern compact", "", true }, { "classic", "Classic sidebar", "", false } });
@@ -5034,6 +5036,7 @@ class FakeHudSettingsServiceClass : public UIHudSettingsServiceClass
 		bool ArtKept = false;
 		int SizeShown = 100;
 		int SizeKept = 100;
+		int MessageKept = 0;
 		int Applied = 0;
 };
 
@@ -5108,6 +5111,7 @@ void Test_Hud_Settings_Presenter(void)
 			"the position rows start folded, and the preset whose layout is on the page is marked in use");
 		Check(presenter.State.Elements[0].Ignored && presenter.State.Elements[1].Reason == "Turn it on." && Hud_Row(presenter, "OffsetX")->Disabled
 			&& presenter.State.Reason == "Turn it on.", "with the framework off every element is greyed with its reason, and its rows are locked");
+		Check(presenter.State.Boxes.empty() && presenter.State.Preview.Shapes.empty() && presenter.State.Preview.Caption.empty(), "with the framework off no element is a box on the stage in a game");
 		Drive(presenter, "offsetx", 50);
 		Check(service.Shown.OffsetX == 0 && presenter.Pending_Of(0).OffsetX == 0, "a greyed row ignores a change");
 
@@ -5211,12 +5215,14 @@ void Test_Hud_Settings_Presenter(void)
 	{
 		service.Game = false;
 		UIHudSettingsPresenterClass presenter(service, Hud_Test_Framework_Row());
+		Check(presenter.State.Preview.Caption == "1000 x 500" && presenter.State.Boxes.empty() && presenter.State.Preview.Shapes.size() > 1,
+			"with the framework off the mock shows the screen and where the elements stand, with none to pick");
+		Drive(presenter, "hudframework", 1);
 		Check(!presenter.State.InGame && presenter.State.Preview.Caption == "One, 1000 x 500" && !presenter.State.Preview.Shapes.empty()
 			&& presenter.State.Preview.Shapes[0].Classes.find("mock-screen") != std::string::npos
 			&& Hud_Stage_Box(presenter, "outline-hit") != nullptr && Hud_Stage_Box(presenter, "outline-hit")->Classes.find("mock") != std::string::npos,
 			"at the main menu the page shows a mock of the screen with each element as a box");
 		Drive(presenter, "stage", 500, "300");
-		Drive(presenter, "hudframework", 1);
 		Check(Hud_Stage_Box(presenter, "outline-hit")->Left == "65.00px", "the mock is fitted into the stage the view measured");
 		Drive(presenter, "grab", 0, "0 0");
 		Drive(presenter, "drag", 10, "0");
@@ -5268,6 +5274,22 @@ void Test_Hud_Settings_Presenter(void)
 		Check(service.SizeKept == 125, "OK keeps the HUD size");
 		service.SizeKept = 100;
 		service.SizeShown = 100;
+	}
+
+	{
+		UISettingRow message;
+		message.Key = "MessageSize";
+		message.Label = "Message Size";
+		message.Min = 0;
+		message.Max = 200;
+		UIHudSettingsPresenterClass presenter(service, Hud_Test_Framework_Row(), UISettingRow(), UIHudStyleLink(), UISettingRow(), UISettingRow(), message);
+		Drive(presenter, "messagesize", 150);
+		Check(!presenter.State.Message.Disabled && presenter.State.Message.Value == 150, "a message size is chosen with the framework off");
+		Drive(presenter, "messagesize", 0);
+		Check(presenter.State.Message.Value == 0, "Auto message size is chosen");
+		Drive(presenter, "messagesize", 200);
+		Drive(presenter, "ok");
+		Check(service.MessageKept == 200, "OK keeps the message size");
 	}
 }
 
@@ -6542,8 +6564,10 @@ void Test_Game_Options_Screen(Rml::Context & context, CountingSystemInterfaceCla
 			virtual void Delete(void) override { Files = false; }
 			virtual bool Load(void) override { return(false); }
 			virtual void Show_Players(void) override { Shown++; }
+			virtual void Show_Keys(void) override { KeysShown++; }
 
 			int Shown = 0;
+			int KeysShown = 0;
 	};
 	RecordingGameOptionsServiceClass service;
 
@@ -6602,7 +6626,7 @@ void Test_Game_Options_Screen(Rml::Context & context, CountingSystemInterfaceCla
 	Rml::ElementDocument * match_document = Rml(*match_view).Document();
 	float bottom = 0.0f;
 	bool apart = match_document != nullptr;
-	for (char const * id : {"controls", "roster", "load", "save", "report", "abort", "resume"}) {
+	for (char const * id : {"controls", "keys", "roster", "load", "save", "report", "abort", "resume"}) {
 		Rml::Element * button = match_document != nullptr ? match_document->GetElementById(id) : nullptr;
 		if (button != nullptr && !button->IsVisible()) {
 			continue;		// The classic style has no report and no Players button.
@@ -6616,6 +6640,8 @@ void Test_Game_Options_Screen(Rml::Context & context, CountingSystemInterfaceCla
 
 	Drive(match_presenter, "roster");
 	Check(match_service.Shown == 1 && !match_presenter.Result, "Players opens its window over the menu, which stays open");
+	Drive(match_presenter, "keys");
+	Check(match_service.KeysShown == 1 && !match_presenter.Result, "Keys opens its window over the menu, which stays open");
 
 	match_view->Release();
 	context.Update();
@@ -6761,6 +6787,43 @@ void Test_Players_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 	Rml::Element * const table = Rml(*full_view).Document()->GetElementById("table");
 	Check(table->GetScrollHeight() <= table->GetClientHeight() + 1.0f, "sixteen rows fit");
 	full_view->Release();
+	context.Update();
+}
+
+
+void Test_Keys_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
+{
+	// Scatter gets a second key, repair moves to another one and sell loses its key.
+	RecordingKeyboardServiceClass service;
+	UIKeyboardState fixture = Keyboard_Fixture();
+	Hotkey_Assign(fixture.Bindings, "ScatterObject", 1, 89, HOTKEY_DOUBLE, false);
+	Hotkey_Assign(fixture.Bindings, "ToggleRepair", 0, 90, HOTKEY_PRESS, false);
+	Hotkey_Clear(fixture.Bindings, "ToggleSell", 0);
+	UIKeyboardPresenterClass keyboard(service, fixture);
+
+	int const problems = system.Problems;
+	UIKeysPresenterClass presenter(UI_Keys_Rows(keyboard.State));
+	std::string listed;
+	for (UIKeysRow const & row : presenter.Rows) {
+		listed += (row.Heading ? "[" + row.Name + "]" : row.Name + "=" + row.Primary + "/" + row.Secondary) + "|";
+	}
+	Check(listed == "[Selection]|Select same type=K84/|[Commands]|Toggle repair=K90/|Scatter=K88/2x K89|", "the key overview lists the keys in force by group and leaves a command without a key out");
+
+	std::unique_ptr<UIViewClass> view = UI_Keys_View(presenter);
+	Check(Rml(*view).Prepare(context), "the key overview prepares");
+	view->Show(true);
+	view->Sync();
+	context.Update();
+	context.Render();
+	Check(system.Problems == problems, "the key overview raises no RmlUi warning or error");
+	Check(Visible_Rows(Rml(*view).Document(), "lines").size() == presenter.Rows.size(), "the key overview shows its rows");
+
+	context.ProcessKeyDown(Rml::Input::KI_ESCAPE, 0);
+	context.ProcessKeyUp(Rml::Input::KI_ESCAPE, 0);
+	context.Update();
+	presenter.Drain();
+	Check(presenter.Result.has_value(), "Escape closes the key overview");
+	view->Release();
 	context.Update();
 }
 
@@ -8922,6 +8985,7 @@ void Test_Documents(void)
 		Test_Message_Box_Screen(*context, system);
 		Test_Report_Screen(*context, system);
 		Test_Players_Screen(*context, system);
+		Test_Keys_Screen(*context, system);
 		Test_Sound_Screen(*context, system);
 		Test_Game_Controls_Screen(*context, system);
 		Test_Settings_Tab_Buttons();

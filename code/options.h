@@ -432,6 +432,10 @@ class OptionsClass {
 		// each element's own Scale (docs/INGAME_UI.md, "HUD size").
 		int HudScale;
 
+		// The size of the chat, announcer and mission messages in percent of the size the interface scale gives the game's font, or
+		// 0 for Auto (docs/INGAME_UI.md, "Message size").
+		int MessageSize;
+
 		// A WatchPage: the page of the spectator's table shown last (docs/INGAME_UI.md, "Spectator view").
 		int SpectatorPage;
 

@@ -1,0 +1,49 @@
+; The cameo tooltips of Mental Omega, whose names are longer, with the build time and what a dark cameo waits for.
+; Expected: every box ends left of the build panel (its x plus its width is below 1030) and starts at 0 or more, no text is cut, and
+; "Build Time" is in each. The shots mo-tip-structure and mo-tip-busy show two of them.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/mo-tooltip-build-time.txt -Mods MentalOmega -Country 0 -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST   (tooltip|buildtime)|AUTOTEST own|Exception"
+10 command CenterBase
+20 credits 50000
+30 own GACNST 60 108
+31 own GAPOWR 46 92
+32 own GAPOWR 42 92
+33 own GAPILE 54 92
+34 own GAWEAP 44 98
+35 own GAREFN 38 98
+36 own GAAIRC 40 104
+37 own GATECH 56 100
+90 command StructureTab
+101 tooltip cameo0
+104 windowshot mo-tip-structure
+105 tooltip cameo1
+106 tooltip cameo2
+107 tooltip cameo3
+108 tooltip cameo4
+109 tooltip cameo5
+110 tooltip cameo6
+111 tooltip cameo7
+112 produce GAREFN
+125 tooltip cameo4
+128 windowshot mo-tip-busy
+130 command InfantryTab
+140 tooltip cameo0
+141 tooltip cameo1
+142 tooltip cameo2
+143 tooltip cameo3
+144 tooltip cameo4
+145 tooltip cameo5
+146 tooltip cameo6
+147 tooltip cameo7
+148 tooltip cameo8
+160 command UnitTab
+170 tooltip cameo0
+171 tooltip cameo1
+172 tooltip cameo2
+173 tooltip cameo3
+174 tooltip cameo4
+175 tooltip cameo5
+176 tooltip cameo6
+177 tooltip cameo7
+178 tooltip cameo8
+185 quit

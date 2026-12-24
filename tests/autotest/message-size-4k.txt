@@ -1,0 +1,17 @@
+; The messages at Auto at 3840x2160, where the interface scale is 2: 100 percent, drawn by the code as before.
+; Expected: hudtexts lists no message document; msgpanel has under 0.
+; Run: scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/message-size-4k.txt -Width 3840 -Height 2160 -Seconds 120 -Filter "AUTOTEST   messageline|AUTOTEST hud|AUTOTEST msgpanel|UIHud|Exception"
+20 command CenterBase
+60 own GACNST 56 40
+90 view 56 40
+95 reveal
+100 message 900 Game saved.
+101 message 900 Difficulty: Medium
+102 message 900 A long chat line that is far wider than the screen, so that it has to wrap: Command and Conquer Yuri's Revenge is a real time strategy game, and this text only fills the line out so that the list breaks it in two at the last space that fits, and it goes on with more words after that until the line is long enough to be broken into three parts as well, for the check of the wrapping of long messages
+110 messageedit To All: 
+112 wintype Hello there
+130 windowshot message-size
+132 messagelines
+134 hudtexts
+136 msgpanel
+200 quit

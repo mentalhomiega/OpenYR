@@ -1,0 +1,18 @@
+; The Keys window in a network match of two copies on 127.0.0.1: the pause menu has the Keys button, the window opens over the running game, and Escape
+; goes back to the pause menu.
+; Expected: "waitfor resume" and "waitfor close" found, "shown resume 1", and both copies in sync to the end.
+; Run: scripts/run_netsync.ps1 -Build agent129 -ScriptA src-agent129/tests/netsync/keys-window-side-a.txt -Seconds 60 -AI 0 -InterfaceStyle Modern -Width 1280 -Height 720
+60 command Options
+ui waitfor resume 60
+ui wait 800
+ui shot keys-net-pause
+ui click keys
+ui waitfor close 20
+ui wait 800
+ui overflow keys
+ui shot keys-net
+ui wkey escape
+ui wait 600
+ui shown resume
+ui click resume
+300 log keys-window: done

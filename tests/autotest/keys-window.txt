@@ -1,0 +1,42 @@
+; The Keys window of the pause menu: every command that has a key, under its group, with the keys now in force.
+; The script gives Stop Object the key J (74) before the window opens, so the window shows a changed key and the default one is not listed.
+; The list scrolls by the keyboard, and Escape goes back to the pause menu, then Close does.
+; Expected: "waitfor resume", "waitfor close": found; keys-top, keys-page and keys-bottom show the first commands, one and two pages further (Stop Object with J), and the last ones; "shown resume 1" after Escape
+; and after Close; overflow totals 0; no Exception. Runs the same in a campaign (-Campaign -Map ALL01UMD.MAP) and in the classic menu style (-MenuStyle Classic).
+; Run: scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/keys-window.txt -Width 1920 -Height 1080 -Seconds 90 -Filter "AUTOTEST (text|shown|error|audit|overflow)|AUTOTEST   (bind|binding)|UISCRIPT|Exception"
+40 bind StopObject 74
+50 binding J
+60 command Options
+ui waitfor resume 60
+ui wait 800
+ui overflow pause
+ui audit pause
+ui shot keys-pause
+ui click keys
+ui waitfor close 20
+ui wait 800
+ui overflow keys
+ui audit keys
+ui text #lines .item:nth-child(1) .command
+ui text #lines .item:nth-child(2) .command
+ui text #lines .item:nth-child(2) .key
+ui shot keys-top
+ui wkey pagedown
+ui wait 500
+ui shot keys-page
+ui wkey pagedown
+ui wait 500
+ui shot keys-page2
+ui wkey end
+ui wait 500
+ui shot keys-bottom
+ui wkey escape
+ui wait 600
+ui shown resume
+ui click keys
+ui waitfor close 20
+ui click close
+ui wait 600
+ui shown resume
+ui click resume
+100 quit

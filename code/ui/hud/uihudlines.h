@@ -66,6 +66,12 @@ class UIHudLinesClass : public UIHudElementClass
 		// The lines to show now, the top one first.
 		virtual std::vector<UIHudLine> Lines(void) = 0;
 
+		// The column, in frame pixels, the lines start from when the layout anchors them at x.
+		virtual int Text_Left(int x) {return(x);}
+
+		// Called with the height the lines are about to be set at, in window pixels, for a subclass that needs a face made for it.
+		virtual void Fit_Font(int pixels) {}
+
 	private:
 		TextPrintType Font;
 		int LineHeight;

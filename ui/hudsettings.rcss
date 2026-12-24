@@ -157,25 +157,31 @@ body.page-hud #hud-hint
 	color: #ffffff;
 }
 
-body.page-hud #framework-notice
+/* While the Movable HUD is off the page shows the layouts, the row that turns it on and the message size. */
+body.page-hud.fixed-hud #hudscroll > .movable-only
+{
+	display: none;
+}
+
+body.page-hud #framework-row
 {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
-	margin: 0 0 4dp 0;
+	margin: 4dp 0;
 	padding: 4dp 6dp 4dp 10dp;
 	border-left: 4dp #c8b8ff;
 	background-color: #2a2145;
 }
 
-body.page-hud #framework-notice p
+body.page-hud #framework-row p
 {
 	flex: 1 1 auto;
-	font-size: var(--font-small);
-	line-height: 16dp;
+	font-size: 14dp;
+	line-height: 18dp;
 }
 
-body.page-hud #framework-notice button
+body.page-hud #framework-row button
 {
 	flex: 0 0 auto;
 	width: 100dp;
@@ -192,14 +198,14 @@ body.page-hud .section
 }
 
 /* Each preset is a button with its name and, under it, "In use" or "Apply". The one in use has a thick frame. */
-body.page-hud #presets, body.page-hud #hud-size
+body.page-hud #presets, body.page-hud #hud-size, body.page-hud #message-size
 {
 	display: flex;
 	flex-direction: row;
 	margin: 0 0 2dp 0;
 }
 
-body.page-hud #presets button, body.page-hud #hud-size button
+body.page-hud #presets button, body.page-hud #hud-size button, body.page-hud #message-size button
 {
 	flex: 1 1 0px;
 	white-space: nowrap;
@@ -211,20 +217,20 @@ body.page-hud #presets button, body.page-hud #hud-size button
 	border-width: 1dp;
 }
 
-body.page-hud #presets button.current, body.page-hud #hud-size button.current
+body.page-hud #presets button.current, body.page-hud #hud-size button.current, body.page-hud #message-size button.current
 {
 	border-width: 3dp;
 	border-color: #ffffff;
 }
 
-body.page-hud #presets .preset-name, body.page-hud #hud-size .preset-name
+body.page-hud #presets .preset-name, body.page-hud #hud-size .preset-name, body.page-hud #message-size .preset-name
 {
 	display: block;
 	font-size: 14dp;
 	line-height: 18dp;
 }
 
-body.page-hud #presets .preset-state, body.page-hud #hud-size .preset-state
+body.page-hud #presets .preset-state, body.page-hud #hud-size .preset-state, body.page-hud #message-size .preset-state
 {
 	display: block;
 	font-size: var(--font-small);
@@ -624,6 +630,11 @@ body.page-hud #hud-footer button
 .page-hud .mock-screen
 {
 	background-color: #1a1626;
+	border: 1dp #b9aad6;
+}
+
+.page-hud .mock-outline
+{
 	border: 1dp #b9aad6;
 }
 

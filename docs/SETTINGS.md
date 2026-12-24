@@ -132,7 +132,7 @@ in scripted tests.
 Some parts stay written by hand:
 
 - The Interface page is its own screen (`code/ui/screens/hudsettings/`), like the Graphics page. The rows whose `.Page`
-  is `interface` (`HudFramework`, `HudSeparateParts`, `PanelArt` and `HudScale`) are on it, with the generated rows of
+  is `interface` (`HudFramework`, `HudSeparateParts`, `PanelArt`, `HudScale` and `MessageSize`) are on it, with the generated rows of
   the HUD element settings, which `Hud_Setting_Rows` in `code/hudsettings.h` gives with labels, one set for each element that takes
   settings ([INGAME_UI.md](INGAME_UI.md#the-interface-page)). It has a tab of its own, after Graphics, with no entry in
   `Pages[]`.
@@ -208,7 +208,7 @@ writes every row back when any value changed, then calls `Apply_HDR_Highlights`.
 
 ## Converted settings
 
-Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`, `GpuVoxelScale`, `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `RenderItems`, `SteadyVoxelPlacement`, `ShadowStacking`, `StockArtFixes`, `RenderThread`, `FastestGpu`, `PerfOverlay`, `ZoomOutView`, `ShowFPS` and `ShowFrameGraph`. Under `[Options]`: `ParallelPaths`, `PathThreads`, `ClassicGameSpeeds`, `AirstrikeRechargeCue`, `LiveMenuBackground`, `KeepMoviesPlaying`, `OriginalGameFont`, `GlyphFallback`, `BlockedPlacementCross`, `ShowDefenceRange`, `CombatSelectionFirst`, `FlatPlacementGrid`, `SupportPowersTab`, `CameoLabelPlates`, `SidebarSorting`, `MenuBattle`, `HudFramework`, `HudSeparateParts`, `PanelArt`, `HudScale`, `SidebarRows` and `SidebarOpacity`. Under `[Audio]`: `SoundMix`, `DuckEffects` and `LobbyAlerts`. The preset choice `GraphicsQuality` is declared too, with no key.
+Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`, `GpuVoxelScale`, `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `RenderItems`, `SteadyVoxelPlacement`, `ShadowStacking`, `StockArtFixes`, `RenderThread`, `FastestGpu`, `PerfOverlay`, `ZoomOutView`, `ShowFPS` and `ShowFrameGraph`. Under `[Options]`: `ParallelPaths`, `PathThreads`, `ClassicGameSpeeds`, `AirstrikeRechargeCue`, `LiveMenuBackground`, `KeepMoviesPlaying`, `OriginalGameFont`, `GlyphFallback`, `BlockedPlacementCross`, `ShowDefenceRange`, `CombatSelectionFirst`, `FlatPlacementGrid`, `SupportPowersTab`, `CameoLabelPlates`, `SidebarSorting`, `MenuBattle`, `HudFramework`, `HudSeparateParts`, `PanelArt`, `HudScale`, `MessageSize`, `SidebarRows` and `SidebarOpacity`. Under `[Audio]`: `SoundMix`, `DuckEffects` and `LobbyAlerts`. The preset choice `GraphicsQuality` is declared too, with no key.
 
 - `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `RenderItems` and `StockArtFixes` have no row. `StockArtFixes` is read from the settings file only, at the next start.
 - `ClassicGameSpeeds` is the Original game speeds switch on the Debug page. It changes only the frame length of a campaign or skirmish.

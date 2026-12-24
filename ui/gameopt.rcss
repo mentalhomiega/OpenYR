@@ -23,15 +23,15 @@
 #reveal
 {
 	width: 314dp;
-	height: 123dp;
+	height: 151dp;
 	top: 50%;
-	margin-top: -61dp;
+	margin-top: -75dp;
 }
 
 .solo #reveal
 {
-	height: 228dp;
-	margin-top: -114dp;
+	height: 256dp;
+	margin-top: -128dp;
 }
 
 #content
@@ -54,6 +54,11 @@ button
 .solo button
 {
 	width: 173dp;
+}
+
+#keys
+{
+	margin-top: 4dp;
 }
 
 #abort
@@ -84,8 +89,8 @@ button
 .internet #reveal
 {
 	width: 510dp;
-	height: 302dp;
-	margin-top: -151dp;
+	height: 330dp;
+	margin-top: -165dp;
 }
 
 .internet #content
@@ -107,21 +112,22 @@ button
 }
 
 .internet #controls { top: 13dp; }
-.internet #load { top: 41dp; }
-.internet #save { top: 68dp; }
-.internet #abort { top: 96dp; }
-.internet #resume { top: 123dp; }
+.internet #keys { top: 41dp; }
+.internet #load { top: 69dp; }
+.internet #save { top: 96dp; }
+.internet #abort { top: 124dp; }
+.internet #resume { top: 151dp; }
 
 #timing
 {
 	left: 42dp;
-	top: 157dp;
+	top: 185dp;
 	width: 426dp;
 	height: 104dp;
 	padding: 0;
 }
 
-.internet #abort, .internet #resume
+.internet #keys, .internet #abort, .internet #resume
 {
 	margin-top: 0;
 }
@@ -172,8 +178,8 @@ button
 	padding-right: 1dp;
 }
 
-#cap-connection, #connection, #trough-connection, #edge-connection, #connection-name { top: 179dp; }
-#cap-speed, #speed, #trough-speed, #edge-speed, #speed-name { top: 215dp; }
+#cap-connection, #connection, #trough-connection, #edge-connection, #connection-name { top: 207dp; }
+#cap-speed, #speed, #trough-speed, #edge-speed, #speed-name { top: 243dp; }
 
 #trough-connection, #trough-speed { left: 314dp; }
 #edge-connection, #edge-speed { left: 364dp; }

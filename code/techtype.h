@@ -1712,6 +1712,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		virtual int Cost_Of(HouseClass * house = NULL) const override;
 		int Refund(HouseClass const * house, bool unscaled) const;
 		virtual int Time_To_Build(void) const override;
+		int Time_To_Build_For(HouseClass const & house) const;
 		virtual int Get_Ownable(void) const override;
 		virtual int Max_Pips(void) const override;
 		bool In_Range(Coord const & coord, AbstractClass * target, WeaponTypeClass * weapon, int bonus = 0) const;

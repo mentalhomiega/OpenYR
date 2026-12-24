@@ -38,7 +38,9 @@ At 1920x1080:
   hover label prints on a row below the messages, and below the ShowFPS counts, when beside its
   cameo it would overlap them.
 - Tooltips for the build panel show on the map to the panel's left, level with the pointer,
-  in a frame of the side's colour.
+  in a frame of the side's colour. A cameo's tooltip has the name, the price, a structure's power, the build
+  time and, for a dark cameo, what it waits for (`Cameo_Block` in `sidebar.cpp`, which the drawing uses too).
+  The time is `TechnoTypeClass::Time_To_Build_For` through `FactoryClass::Frames_For_Time`, the functions production uses.
 
 A tab with nothing to build is shown dimmed, as in Yuri's Revenge, and a tab whose cameo has
 finished building flashes. Each tab has a tooltip from the string table (`Tip:Tab1` to `Tip:Tab5`).
@@ -93,6 +95,12 @@ the same arrangement whether or not the map is zoomed:
 `[Options] InterfaceStyle=Modern|Classic` in the user settings. The default is Modern. The
 settings screen has a matching switch. A change from the main menu applies when the settings
 close; one made in a game applies on the way back to the main menu.
+
+## Keys window
+
+`code/ui/screens/keys` lists the commands that have a key, by group, from the Keys button of the pause menu, in every kind of
+game and both menu styles. `UI_Keys_Rows` takes its rows from the state of the Keyboard page's presenter, so the groups, the
+order and the keys in force are that page's. The window changes nothing. The script `keys-window` opens it.
 
 ## Players window
 
@@ -954,6 +962,24 @@ that places the panel's document. The elements are the ones whose table entry ha
 
 The script `hud-scale-layout` logs the layout at 100 and 150 percent, and `hud-scale-clicks` the panel's clicks and the band selection.
 
+### Message size
+
+`[Options] MessageSize=` (50 to 200 percent, or 0 for Auto, the default) sets the size of the message list at the top left of the
+map: the chat, the announcer's and the mission's lines, and the chat line while it is typed. The Interface page's **Message Size**
+buttons set it to Auto, 100%, 150% and 200%. Auto draws each pixel of the game's font at least 1.5 screen pixels high, so it is
+150 percent at an interface scale of 1 (1366x768, 1920x1080) and 100 percent at a scale of 1.5 or more (3840x2160).
+
+- With and without the framework, and in both interface styles. The code draws the list at 100 percent only, so at any other
+  size `UIHudClass::Update` puts the message document up, with `HudFramework=no` too. The value multiplies the element's own
+  `Scale` (`HudLayoutClass::Applied_Settings`).
+- Wrapping. The list breaks its lines by the width the document gives each letter (`UI_Hud_Message_Char_Width`), since the
+  modern style's letters are wider than the game's own, so a line ends left of the build panel at every size. A line that was
+  broken stays broken when a smaller size is picked while it shows.
+- The classic interface style prints in the game's font. A size that is no whole multiple of the font uses a copy of it
+  enlarged smoothly, so that its strokes keep one width.
+
+The scripts `message-size`, `message-size-classic` and `message-size-4k` log the lines, their places and the panel's edge.
+
 ### The Interface page
 
 The Interface page of the settings screen arranges the HUD by dragging. It is made from the element table and the presets
@@ -1007,16 +1033,20 @@ document-drawn HUD is on. A change previews at once and reverts on Back.
 
 #### The panel
 
-From the top:
+While the `HudFramework` switch is off, only the Layout, the Movable HUD row and Message Size show, with the Back and OK buttons:
+nothing else on the page does anything then. The stage shows where the parts of the chosen layout stand, and none of them can
+be picked. HUD size is among the hidden controls because only the documents scale; the code draws its panel at one size.
+
+From the top, with the switch on:
 
 - a line on how to drag, resize and use the keys;
-- while the `HudFramework` switch is off, a notice that moving and resizing need the document-drawn HUD, with a Turn it on
-  button that ticks the switch;
 - Layout: a button for each preset, with "In use" under the name of the one in use and a thicker frame, or "Apply". A line
   under them says "In use:" and the preset, or that the layout is the player's own and in which interface style. In a game, a
   second line says when the chosen interface style takes over (below);
+- while the `HudFramework` switch is off, a **Movable HUD** row with an Enable button that ticks the switch;
 - HUD size: the buttons 100%, 125%, 150% and 200%, each with "In use" or "Apply" under it and a thicker frame on the one in
-  use, greyed while the document-drawn HUD is off ([HUD size](#hud-size));
+  use ([HUD size](#hud-size));
+- Message Size: the buttons Auto, 100%, 150% and 200%, in the same form ([Message size](#message-size));
 - Selected part: the picked element's name, its description (the table's `Description`), the reason its settings do
   nothing when they do nothing, a line with its place in interface units, size and opacity, such as "Left 6, top 654 of
   1280 x 720, size 100%, opacity 100%.", and after a drag that lined up, which line it lined up with. Then its size, opacity

@@ -432,10 +432,13 @@ int FactoryClass::Build_Rate(void) const
 		time = Object->Time_To_Build();
 	}
 
-	time /= STEP_COUNT;
-	time = std::clamp(time, 1, 255);
+	return(Rate_For_Time(time));
+}
 
-	return(time);
+
+int FactoryClass::Rate_For_Time(int time)
+{
+	return(std::clamp(time / STEP_COUNT, 1, 255));
 }
 
 
