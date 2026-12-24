@@ -284,6 +284,17 @@ void Emissive_Settle(EmissivePlane const & plane)
 }
 
 
+bool Emissive_Rect_Lit(EmissivePlane const & plane, int x, int y, int width, int height)
+{
+	for (int row = y; row < y + height; row++) {
+		if (Emissive_Row_Lit(plane, row) && (plane.Lit == NULL || (plane.LitLeft[row] < x + width && plane.LitRight[row] > x))) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
 void Emissive_Mark_Rows(EmissivePlane & plane, int top, int count, int left, int right)
 {
 	int const first = std::max(top, 0);

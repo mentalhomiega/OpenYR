@@ -177,6 +177,36 @@ void RingBuffer16::Update(Rect rect)
 }
 
 
+// A packed block of width by height entries as a ring that never wraps.
+static RingRows Packed_Rows(unsigned short const * entries, Rect const & rect)
+{
+	return(RingRows{ const_cast<unsigned short *>(entries), rect.Width * rect.Height, 0, rect.Width });
+}
+
+
+void RingBuffer16::Copy_Out(Rect const & rect, unsigned short * entries) const
+{
+	Copy_Ring_Rows(Packed_Rows(entries, rect), Point2D(0, 0), Ring_Rows(), rect);
+}
+
+
+void RingBuffer16::Copy_In(Rect const & rect, unsigned short const * entries)
+{
+	Written.Note_Picture((std::size_t)(Get_Buffer_Offset(Point2D(rect.X, rect.Y)) - BufferStart), BufferWidth, BufferHeight, rect.Width, rect.Height);
+	Copy_Ring_Rows(Ring_Rows(), rect.Top_Left(), Packed_Rows(entries, rect), Rect(0, 0, rect.Width, rect.Height));
+}
+
+
+bool RingBuffer16::Holds(Rect const & rect, unsigned short const * entries) const
+{
+	bool same = true;
+	Copy_Ring_Rows(Packed_Rows(entries, rect), Point2D(0, 0), Ring_Rows(), rect, [&](unsigned short const * block, unsigned short const * stored, int count) {
+		same = same && std::memcmp(block, stored, (std::size_t)count * sizeof(*block)) == 0;
+	});
+	return(same);
+}
+
+
 void RingBuffer16::Reset(Rect rect, unsigned short value)
 {
 	unsigned short * buffptr = Get_Buffer_Offset(Point2D(rect.X, rect.Y));

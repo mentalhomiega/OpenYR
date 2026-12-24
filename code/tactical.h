@@ -94,10 +94,11 @@ struct DirtyAreaStruct
 	 */
 	bool IsToRefreshShroud;
 
-	DirtyAreaStruct(void) : Area(0,0,0,0), IsToRefreshShroud(false) {}
-	DirtyAreaStruct(Rect const & area, bool refresh_shroud) : Area(area), IsToRefreshShroud(refresh_shroud) {}
+	// Whether nothing but the pictures of buildings changed in the area, so that the ground below them can be a copy.
+	bool IsOnlyBuildings = false;
 
-	DirtyAreaStruct(DirtyAreaStruct const & that) : Area(that.Area), IsToRefreshShroud(that.IsToRefreshShroud) {}
+	DirtyAreaStruct(void) : Area(0,0,0,0), IsToRefreshShroud(false) {}
+	DirtyAreaStruct(Rect const & area, bool refresh_shroud, bool only_buildings = false) : Area(area), IsToRefreshShroud(refresh_shroud), IsOnlyBuildings(only_buildings) {}
 
 	bool operator == (DirtyAreaStruct const &that) const { return(IsToRefreshShroud == that.IsToRefreshShroud && Area == that.Area); }
 	bool operator != (DirtyAreaStruct const &that) const { return(IsToRefreshShroud != that.IsToRefreshShroud || Area != that.Area); }
@@ -174,7 +175,7 @@ class Tactical : public AbstractClass
 		 * Redraw registration.
 		 */
 		void Register_Dirty_Area(Rect area, bool refresh_shroud = false);
-		void Add_Dirty_Area(Rect area, bool refresh_shroud);
+		void Add_Dirty_Area(Rect area, bool refresh_shroud, bool only_buildings = false);
 		Point2D Drawn_Picture_Offset(void) const;
 		Rect Drawn_Picture_Part(int width, int height) const;
 		void Picture_Moved_To_View(Rect const & kept);
@@ -242,7 +243,10 @@ class Tactical : public AbstractClass
 		/*
 		 * Terrain rendering passes.
 		 */
-		void Wipe_Depth(bool fullredraw, int xoff, int yoff, Rect const & cliprect);
+		void Clip_Dirty_Areas(int xoff, int yoff);
+		void Take_Kept_Ground(Rect const & xpanrect, Rect const & ypanrect, Point2D const & offset, bool fullredraw);
+		void Put_Kept_Ground(void);
+		void Wipe_Depth(bool fullredraw, Rect const & cliprect);
 		void Note_Layer_Writes(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw);
 		void Render_Tiles(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw);
 		void Render_Tile_Shadows(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw);

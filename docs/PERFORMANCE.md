@@ -2101,6 +2101,37 @@ The rest of the step is spread over `RadarClass::Reset_Radar`, `CellClass::Recal
   is what repairs them. That fault has to be fixed first.
 - gamemd keeps a transport that finds no room unloading until there is some (0x73DC71); ours ends the unload.
 
+## The opening of Soviet 23, December 2026
+
+We looked for what costs time in the opening of Soviet 23: Fatal Impact (SFATAL): frames 1200 to 3200 on Hard
+without input, at the furthest view a player reaches, 3840x2160, with `GpuVoxels=no`.
+
+### The ground under a building redrawn every frame
+
+A building under an Iron Curtain is redrawn every frame for its brightness pulse, and so is one an airstrike
+attacks. Its picture is part of the tile layer, so each time the tiles, overlays, terrain objects and shadows of its
+area were drawn again under it. SFATAL has two `YASPAT` under a long Iron Curtain in view, two areas of 188x187
+pixels a frame, and that was most of `draw.terrain`.
+
+`keptground.cpp` now keeps a copy of the colours and depths of such an area as they stand before the buildings are
+drawn. When the same area comes up again and only pictures of buildings changed in it, the copy goes back into the
+tile layer and only the buildings are drawn. A copy is made the second time an area comes up. It is dropped when
+anything else is redrawn within reach of it: a cell, a dirty area registered for another reason, a strip that scrolls
+in, or the whole view. It is not used while its light values, its depth base or its emissive mask differ from when it
+was made, while a light step fades, or where two areas overlap, because shadows drawn twice are darker. A copy goes
+after 64 passes without use, and all copies together hold at most 2 million pixels.
+
+`OPENYR_KEPT_GROUND_CHECK=1`, or the `keptgroundcheck 1` step, draws the ground in full and compares it with the copy
+at each use. It found no difference on SFATAL. `tests/autotest/kept-ground.txt` runs the check with scrolls, blasts, a building placed and
+destroyed beside the pulsing ones and zoom changes, and then compares the window with one drawn afresh.
+
+| SFATAL, frames 1200 to 3200, two runs each | Before | After |
+|---|---|---|
+| Pictures a second | 190 / 187 | 198 / 196 |
+| `draw.terrain`, average | 0.57 / 0.57 ms | 0.35 / 0.35 ms |
+
+What is left of `draw.terrain` is mostly the cost under "Page faults of the watched stores".
+
 ## Build variants
 
 We measured four other ways to build the Release game against the plain 32-bit Release of the same source

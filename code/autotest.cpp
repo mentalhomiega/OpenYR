@@ -27,6 +27,7 @@
 #include "chat.h"
 #include "combat.h"
 #include "ebolt.h"
+#include "keptground.h"
 #include "laser.h"
 #include "lobbycolor.h"
 #include "monotonic.h"
@@ -4065,6 +4066,15 @@ static void Exactvoxels_Step(StepType const &)
 {
 	ExactVoxelStats const stats = Exact_Voxel_Stats();
 	DebugString("AUTOTEST   exactvoxels kept %s used %s differences %d\n", stats.Kept > 0 ? "yes" : "no", stats.Hits > 0 ? "yes" : "no", stats.Differences);
+}
+
+
+// keptground: whether the tile layer has taken the ground under a building from a copy, and how many keptgroundcheck
+// comparisons failed.
+static void Keptground_Step(StepType const &)
+{
+	KeptGroundStats const stats = Kept_Ground_Stats();
+	DebugString("AUTOTEST   keptground used %s differences %d\n", stats.Uses > 0 ? "yes" : "no", stats.Differences);
 }
 
 
@@ -12194,6 +12204,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"uploadcheck", [](StepType const & step) {GpuMap_Set_Upload_Check(step.Argument_Int() != 0);}},
 		{"exactvoxelcheck", [](StepType const & step) {Exact_Voxel_Check_Set(step.Argument_Int() != 0);}},
 		{"exactvoxels", Exactvoxels_Step},
+		{"keptgroundcheck", [](StepType const & step) {Kept_Ground_Check_Set(step.Argument_Int() != 0);}},
+		{"keptground", Keptground_Step},
 		{"maskcheck", [](StepType const & step) {GpuDraw_Set_Mask_Check(step.Argument_Int() != 0);}},
 		{"maskprobe", [](StepType const & step) {Backend_Set_Mask_Probe(step.Argument_Int()); DebugString("AUTOTEST %s\n", step.Command.c_str());}},
 		{"gpushadowcount", [](StepType const & step) {GpuMap_Count_Shadows(); DebugString("AUTOTEST %s\n", step.Command.c_str());}},

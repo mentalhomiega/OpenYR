@@ -462,6 +462,62 @@ void Run_Copy(char const * name, unsigned short reset, bool depth)
 
 
 /// <summary>
+/// Copies an area of a panned buffer, whose rows wrap around the end of its memory, to a packed block and back.
+/// The block holds the area row by row, putting it back restores the area and nothing else, and Holds sees the
+/// change of any one entry.
+/// </summary>
+template<typename BufferT>
+void Run_Block(char const * name)
+{
+	char what[160];
+	BufferT buffer(Rect(0, 0, BUFFER_W, BUFFER_H));
+	buffer.Pan(BUFFER_W / 2, BUFFER_H / 2, 0);
+	auto const value = [](int x, int y) { return((unsigned short)(0x4000 + y * 64 + x)); };
+	auto const entry = [&](int x, int y) -> unsigned short & { return(*(unsigned short *)buffer.Get_Buffer_Offset(Point2D(x, y))); };
+	for (int y = 0; y < BUFFER_H; y++) {
+		for (int x = 0; x < BUFFER_W; x++) {
+			entry(x, y) = value(x, y);
+		}
+	}
+
+	Rect const area(2, 1, BUFFER_W - 5, BUFFER_H - 3);
+	std::vector<unsigned short> block((std::size_t)area.Width * area.Height);
+	buffer.Copy_Out(area, block.data());
+	int wrong = 0;
+	for (int y = 0; y < area.Height; y++) {
+		for (int x = 0; x < area.Width; x++) {
+			wrong += block[(std::size_t)y * area.Width + x] != value(area.X + x, area.Y + y);
+		}
+	}
+	std::snprintf(what, sizeof(what), "%s: a block holds its area row by row", name);
+	Check(wrong == 0, what);
+
+	int missed = buffer.Holds(area, block.data()) ? 0 : 1;
+	for (int y = 0; y < area.Height; y++) {
+		for (int x = 0; x < area.Width; x++) {
+			unsigned short & changed = entry(area.X + x, area.Y + y);
+			changed ^= 1;
+			missed += buffer.Holds(area, block.data());
+			changed ^= 1;
+		}
+	}
+	std::snprintf(what, sizeof(what), "%s: a block is held until any entry changes", name);
+	Check(missed == 0, what);
+
+	buffer.Fill(MARKER);
+	buffer.Copy_In(area, block.data());
+	wrong = 0;
+	for (int y = 0; y < BUFFER_H; y++) {
+		for (int x = 0; x < BUFFER_W; x++) {
+			wrong += entry(x, y) != (area.Is_Point_Within(Point2D(x, y)) ? value(x, y) : MARKER);
+		}
+	}
+	std::snprintf(what, sizeof(what), "%s: putting a block back writes its area only", name);
+	Check(wrong == 0, what);
+}
+
+
+/// <summary>
 /// Moves the area of a buffer with room to spare, as a zoom change does: out to a larger area with the
 /// picture's corner inside it, then in to a smaller one. The entries stay where the picture took them,
 /// the depth bias follows the corner, everything outside the picture is reset, and a pan of the smaller
@@ -547,6 +603,8 @@ int main(void)
 	Run<ABuffer>("alpha", 0x007F);
 	Run_Write_Watch<ZBuffer>("depth");
 	Run_Write_Watch<ABuffer>("alpha");
+	Run_Block<ZBuffer>("depth");
+	Run_Block<ABuffer>("alpha");
 	Run_Copy<ZBuffer>("depth", 0xFFFF, true);
 	Run_Copy<ABuffer>("alpha", 0x007F, false);
 

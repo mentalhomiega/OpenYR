@@ -39,6 +39,13 @@ class RingBuffer16
 		// Resets a rectangle of the covered area, which may straddle the wrap point, to the clear value.
 		void Update(Rect rect);
 
+		// Copies the entries of a rectangle inside the covered area to or from a packed block of its size.
+		void Copy_Out(Rect const & rect, unsigned short * entries) const;
+		void Copy_In(Rect const & rect, unsigned short const * entries);
+
+		// Whether the rectangle holds the entries of such a block.
+		bool Holds(Rect const & rect, unsigned short const * entries) const;
+
 		// Covers bounds from now on without allocating, and returns false, changing nothing, when bounds is larger than
 		// the capacity. With keep, the entries of the area covered so far stay with the picture, whose corner lies at
 		// offset in bounds, and the rest of bounds is cleared; without keep, all of it is cleared.

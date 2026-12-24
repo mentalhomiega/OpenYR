@@ -1,0 +1,43 @@
+; A building under an Iron Curtain is redrawn every frame. The tile layer then takes the ground under it from a copy in place of drawing the tiles, overlays,
+; terrain objects and shadows of its area again. With keptgroundcheck on, the area is still drawn in full and compared with the copy at each use.
+; An Iron Curtain covers a power plant and a barracks at frame 60. While it lasts a tank drives past them, the view scrolls in both directions, blasts leave
+; marks on the ground beside them, a second plant is placed next to them and destroyed, and the zoom changes. From frame 400 the check is off and the copies are
+; used: windowcompare then compares the window with one drawn afresh.
+; Expected: each keptground line reads "used yes differences 0", no KEPT GROUND CHECK DIFFERENCE line, and windowcompare lines with "differing 0". They compare the part
+; of the window around the buildings, without the interface.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent147 -Script src-agent147/tests/autotest/kept-ground.txt -Seconds 120 -Filter "AUTOTEST   keptground|KEPT GROUND|windowcompare|Exception"
+5 keptgroundcheck 1
+10 command CenterBase
+20 reveal
+30 view 57 42
+35 own GAPOWR 56 40
+37 own GAPILE 59 40
+38 own MTNK 53 44
+40 grant IronCurtainSpecial
+60 fire IronCurtainSpecial 58 41
+100 move MTNK 63 44
+150 panview 90 0
+160 panview -150 40
+170 panview 60 -200
+180 panview 0 160
+200 blast HE:20 62 42
+210 blast HE:20 55 43
+220 own GAPOWR 56 37
+260 kill GAPOWR 1
+270 keptground
+280 zoom 0.5
+300 zoom 1
+330 move MTNK 53 44
+390 keptground
+400 keptgroundcheck 0
+401 grant IronCurtainSpecial
+410 fire IronCurtainSpecial 58 41
+450 windowcompare still 150 100 250 230
+470 panview 40 30
+480 windowcompare scrolled 150 100 250 230
+490 move MTNK 63 44
+530 windowcompare driven 150 100 250 230
+540 blast HE:20 62 43
+560 windowcompare blasted 150 100 250 230
+580 keptground
+590 quit

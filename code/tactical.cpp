@@ -20,6 +20,7 @@
 #include "gpulayer.h"
 #include "shadowonce.h"
 #include "tactical.h"
+#include "keptground.h"
 #include "layerfade.h"
 #include "flyingtext.h"
 #include "utf16.h"
@@ -539,7 +540,7 @@ void Tactical::Register_Dirty_Area(Rect area, bool refresh_shroud)
 
 
 // Adds an area given where the last drawn picture had it.
-void Tactical::Add_Dirty_Area(Rect area, bool refresh_shroud)
+void Tactical::Add_Dirty_Area(Rect area, bool refresh_shroud, bool only_buildings)
 {
 	int best_index = -1;
 	int best = 0x7FFFFFFF;
@@ -553,10 +554,12 @@ void Tactical::Add_Dirty_Area(Rect area, bool refresh_shroud)
 		if (inter.Is_Valid()) {
 			if (inter == area) {
 				if (!refresh_shroud || DirtyAreas[i].IsToRefreshShroud) {
+					DirtyAreas[i].IsOnlyBuildings &= only_buildings;
 					return;
 				}
 			} else if (inter == rect) {
 				if (refresh_shroud || !DirtyAreas[i].IsToRefreshShroud) {
+					only_buildings &= DirtyAreas[i].IsOnlyBuildings;
 					DirtyAreas.Delete_Index(i);
 					i--;
 				}
@@ -572,9 +575,9 @@ void Tactical::Add_Dirty_Area(Rect area, bool refresh_shroud)
 	}
 
 	if (best_index == -1) {
-		DirtyAreas.Add(DirtyAreaStruct(area, refresh_shroud));
+		DirtyAreas.Add(DirtyAreaStruct(area, refresh_shroud, only_buildings));
 	} else {
-		DirtyAreas[best_index] = DirtyAreaStruct(Union(area, DirtyAreas[best_index].Area), refresh_shroud || DirtyAreas[best_index].IsToRefreshShroud);
+		DirtyAreas[best_index] = DirtyAreaStruct(Union(area, DirtyAreas[best_index].Area), refresh_shroud || DirtyAreas[best_index].IsToRefreshShroud, only_buildings && DirtyAreas[best_index].IsOnlyBuildings);
 	}
 }
 
@@ -585,31 +588,140 @@ void Tactical_noop(int,int,int,int)
 }
 
 
+// Shifts the dirty areas by the scroll offset, clips them to the view and discards those that scrolled out of it.
+void Tactical::Clip_Dirty_Areas(int xoff, int yoff)
+{
+	for (int i = DirtyAreas.Count() - 1; i >= 0; i--) {
+		DirtyAreas[i].Area = Intersect(TacticalRect - TacticalRect.TopLeft, DirtyAreas[i].Area + Point2D(xoff, yoff));
+		if (!DirtyAreas[i].Area.Is_Valid()) {
+			DirtyAreas.Delete_Index(i);
+		}
+	}
+}
+
+
+// The redraw of one cell draws the tiles of higher ground over it as well, with their extra pictures. This is further
+// than any of them reaches from the cell.
+static int const CELL_REDRAW_REACH = 256;
+
+static KeptGroundList _KeptGround;
+
+// The areas of this pass that take their ground from a copy, out of DirtyAreas until Put_Kept_Ground, and the areas
+// whose ground is copied then.
+static std::vector<std::pair<DirtyAreaStruct, KeptGround *>> _GroundFromCopy;
+static std::vector<KeptGround *> _GroundToKeep;
+
+
+// Whether the ground of the tile layer can be copied and put back: nothing records its draws and no light fade is deferred.
+static bool Can_Keep_Ground(bool fullredraw)
+{
+	return(!fullredraw && !Debug_Map && !GpuLayer_Enabled() && !LayerFade_Active() && TileSurface->Bytes_Per_Pixel() == 2);
+}
+
+
+/// <summary>
+/// Takes the dirty areas whose ground can come from a copy out of the list, so that the passes below the buildings
+/// skip them. Put_Kept_Ground must follow those passes.
+/// </summary>
+/// <param name="xpanrect">The strip that scrolled in horizontally, if there is one.</param>
+/// <param name="ypanrect">The strip that scrolled in vertically, if there is one.</param>
+/// <param name="offset">How far the picture moved since the last pass.</param>
+/// <param name="fullredraw">Is the whole view being redrawn?</param>
+void Tactical::Take_Kept_Ground(Rect const & xpanrect, Rect const & ypanrect, Point2D const & offset, bool fullredraw)
+{
+	static Surface const * layer = NULL;
+	static Rect view;
+	_GroundFromCopy.clear();
+	_GroundToKeep.clear();
+	if (layer != TileSurface || view != TacticalRect || !Can_Keep_Ground(fullredraw)) {
+		layer = TileSurface;
+		view = TacticalRect;
+		_KeptGround.Clear();
+		return;
+	}
+	_KeptGround.Begin_Pass(offset, TacticalRect.Width, TacticalRect.Height);
+
+	// Everything redrawn in this pass for another reason than a building's picture.
+	std::vector<Rect> others;
+	Point2D const corner = TacticalRect.Top_Left();
+	for (Rect const & strip : {xpanrect, ypanrect}) {
+		if (strip.Is_Valid()) {
+			others.push_back(strip - corner);
+		}
+	}
+	for (CellClass * cell : CellRedraw) {
+		Point2D pixel;
+		Coord_To_Pixel(Coord_Whole(Coord(cell->Fetch_CellID())), pixel);
+		others.push_back(Rect(pixel.X - CELL_REDRAW_REACH, pixel.Y - CELL_REDRAW_REACH, 2 * CELL_REDRAW_REACH, 2 * CELL_REDRAW_REACH));
+	}
+	for (int i = 0; i < DirtyAreas.Count(); i++) {
+		if (!DirtyAreas[i].IsOnlyBuildings) {
+			others.push_back(DirtyAreas[i].Area);
+		}
+	}
+	for (Rect const & rect : others) {
+		_KeptGround.Drop_Touching(rect);
+	}
+
+	// Where two areas overlap, the shadows of the ground are drawn twice, so such an area is drawn as it is without copies.
+	std::vector<bool> alone(DirtyAreas.Count());
+	for (int i = 0; i < DirtyAreas.Count(); i++) {
+		Rect const & area = DirtyAreas[i].Area;
+		alone[i] = DirtyAreas[i].IsOnlyBuildings && !DirtyAreas[i].IsToRefreshShroud
+			&& std::none_of(others.begin(), others.end(), [&](Rect const & rect) {return(rect.Is_Overlapping(area));});
+		for (int j = 0; j < DirtyAreas.Count() && alone[i]; j++) {
+			alone[i] = i == j || !DirtyAreas[j].Area.Is_Overlapping(area);
+		}
+	}
+
+	for (int i = DirtyAreas.Count() - 1; i >= 0; i--) {
+		if (!alone[i]) {
+			continue;
+		}
+		bool is_new;
+		KeptGround & entry = _KeptGround.Entry_Of(DirtyAreas[i].Area, is_new);
+		if (Kept_Ground_Is_Current(entry)) {
+			_GroundFromCopy.emplace_back(DirtyAreas[i], &entry);
+			if (!Kept_Ground_Is_Checked()) {
+				DirtyAreas.Delete_Index(i);
+			}
+		} else if (!is_new) {
+			_GroundToKeep.push_back(&entry);
+		}
+	}
+}
+
+
+/// <summary>
+/// Puts the copies Take_Kept_Ground chose into the tile layer, returns their areas to the dirty list for the building
+/// pass, and copies the ground of the areas that came up again without a copy.
+/// </summary>
+void Tactical::Put_Kept_Ground(void)
+{
+	for (auto const & [area, entry] : _GroundFromCopy) {
+		Kept_Ground_Use(*entry);
+		if (!Kept_Ground_Is_Checked()) {
+			DirtyAreas.Add(area);
+		}
+	}
+	for (KeptGround * entry : _GroundToKeep) {
+		Kept_Ground_Fill(*entry);
+	}
+}
+
+
 /// <summary>
 /// Clears the depth buffer over the parts of the view that are about to be redrawn.
-/// This routine is called by Render before the background pass. The registered dirty areas
-/// are shifted by the scroll offset and brought back inside the view first, so this routine
-/// also discards the areas that have scrolled away entirely.
+/// This routine is called by Render before the background pass, after Clip_Dirty_Areas.
 /// </summary>
 /// <param name="fullredraw">Is the whole view being redrawn anyway?</param>
-/// <param name="xoff">Horizontal scroll offset to shift the dirty areas by.</param>
-/// <param name="yoff">Vertical scroll offset to shift the dirty areas by.</param>
 /// <param name="cliprect">The clipping rectangle for the per-cell depth wipes.</param>
-void Tactical::Wipe_Depth(bool fullredraw, int xoff, int yoff, Rect const & cliprect)
+void Tactical::Wipe_Depth(bool fullredraw, Rect const & cliprect)
 {
-	if (!fullredraw && DirtyAreas.Count()) {
+	if (!fullredraw) {
 		for (int i = DirtyAreas.Count() - 1; i >= 0; i--) {
-			Rect redraw = DirtyAreas[i].Area;
-			redraw += Point2D(xoff, yoff);
-			redraw = Intersect(TacticalRect - TacticalRect.TopLeft, redraw);
-			DirtyAreas[i].Area = redraw;
-
-			if (!redraw.Is_Valid()) {
-				DirtyAreas.Delete_Index(i);
-			} else {
-				DepthBuffer->Update(redraw);
-				GpuLayer_Depth_Rect(redraw);
-			}
+			DepthBuffer->Update(DirtyAreas[i].Area);
+			GpuLayer_Depth_Rect(DirtyAreas[i].Area);
 		}
 	}
 
@@ -1367,7 +1479,7 @@ void Tactical::Render(Surface & surface, bool fullredraw, int drawpass)
 					Cells_Under(ypanrect, fade_cells);
 				}
 				for (int index = 0; index < DirtyAreas.Count(); index++) {
-					// The pan moves the areas in Wipe_Depth below, and they are drawn where it puts them.
+					// The pan moves the areas in Clip_Dirty_Areas below, and they are drawn where it puts them.
 					Rect redraw = DirtyAreas[index].Area + Point2D(xoffset, yoffset);
 					redraw.Y += TacticalRect.Y;
 					redraw = Intersect(TacticalRect, redraw);
@@ -1384,8 +1496,12 @@ void Tactical::Render(Surface & surface, bool fullredraw, int drawpass)
 			Emissive_After_Fill(*LogicalSurface, xpanrect);
 			Emissive_After_Fill(*LogicalSurface, ypanrect);
 			GpuLayer_Begin_Pass(*TileSurface, TacticalRect, fullredraw);
-			Wipe_Depth(fullredraw, xoffset, yoffset, bounds);
+			if (!fullredraw) {
+				Clip_Dirty_Areas(xoffset, yoffset);
+			}
 			Note_Layer_Writes(xpanrect, ypanrect, fullredraw);
+			Take_Kept_Ground(xpanrect, ypanrect, Point2D(xoffset, yoffset), fullredraw);
+			Wipe_Depth(fullredraw, bounds);
 			{
 				PerfScope shroud_scope(PERF_DRAW_SHROUD);
 				Render_Shroud(xpanrect, ypanrect, bounds, fullredraw);
@@ -1403,6 +1519,7 @@ void Tactical::Render(Surface & surface, bool fullredraw, int drawpass)
 			if (GpuLayer_Software_Draws(GPU_LAYER_SHADOWS)) {
 				Render_Tile_Shadows(xpanrect, ypanrect, fullredraw);
 			}
+			Put_Kept_Ground();
 			if (GpuLayer_Software_Draws(GPU_LAYER_BUILDINGS)) {
 				Render_Buildings(xpanrect, ypanrect, fullredraw);
 			}
@@ -2186,6 +2303,7 @@ void Tactical::Picture_Moved_To_View(Rect const & kept)
 	}
 	LastTacPixelX = TacPixelX;
 	LastTacPixelY = TacPixelY;
+	_KeptGround.Clear();
 
 	Rect const view(0, 0, TacticalDimensions.Width, TacticalDimensions.Height);
 	_DrawnPart = Intersect(view, kept);
@@ -3640,7 +3758,7 @@ void Tactical::Register_Dirty_Buildings(Rect area)
 		if (obj->RTTI == RTTI_BUILDING && obj->IsToDisplay) {
 			Rect render = obj->Get_Render_Rect();
 			if (area.Is_Overlapping(render + Point2D(TacticalRect.X, TacticalRect.Y))) {
-				Register_Dirty_Area(render);
+				Add_Dirty_Area(render - Drawn_Picture_Offset(), false, true);
 				obj->IsToDisplay = false;
 			}
 		}

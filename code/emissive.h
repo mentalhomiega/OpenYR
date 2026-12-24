@@ -145,6 +145,9 @@ class SurfacePlaneTable
 // Whether a row may hold a value other than zero.
 inline bool Emissive_Row_Lit(EmissivePlane const & plane, int row) { return(plane.Lit == nullptr || plane.Lit[row] != 0); }
 
+// Whether any row of a rectangle inside the plane may hold a value other than zero within its columns.
+bool Emissive_Rect_Lit(EmissivePlane const & plane, int x, int y, int width, int height);
+
 // Marks the columns from left up to right of rows as possibly holding values. A caller that writes Pixels
 // directly marks what it wrote.
 void Emissive_Mark_Rows(EmissivePlane & plane, int top, int count, int left, int right);
