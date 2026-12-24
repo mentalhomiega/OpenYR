@@ -2464,6 +2464,58 @@ static char const * Name_And_Cost(std::string & text, char const * name, int cos
 }
 
 
+// Why a cameo with no production of its own is dark.
+enum class CameoBlock
+{
+	NONE,
+	BUSY,		// Another structure of its kind is under construction.
+	LIMIT,		// The house has as many as the build limit allows.
+	OFFLINE,	// Every factory that could make it is switched off.
+};
+
+
+static CameoBlock Cameo_Block(TechnoTypeClass const & type)
+{
+	if (type.RTTI == RTTI_BUILDINGTYPE && PlayerPtr->Fetch_Factory(type.RTTI, type.Fetch_Heap_ID()) != NULL) {
+		return(CameoBlock::BUSY);
+	}
+	if (PlayerPtr->Can_Build(&type, false, false) == -1) {
+		return(CameoBlock::LIMIT);
+	}
+	return(type.Who_Can_Build_Me(true, true, true, PlayerPtr) == NULL ? CameoBlock::OFFLINE : CameoBlock::NONE);
+}
+
+
+// The tooltip line that says what a dark cameo waits for, or an empty text.
+static std::string Cameo_Block_Line(TechnoTypeClass const & type)
+{
+	switch (Cameo_Block(type)) {
+		case CameoBlock::BUSY:
+			return("Queue Busy");
+		case CameoBlock::LIMIT:
+			return("Build Limit " + std::to_string(type.BuildLimit));
+		case CameoBlock::OFFLINE: {
+			BuildingClass const * factory = type.Who_Can_Build_Me(true, false, false, PlayerPtr);
+			return(factory != NULL ? std::string(factory->Class->Full_Name()) + " Offline" : std::string());
+		}
+		case CameoBlock::NONE:
+			break;
+	}
+	return(std::string());
+}
+
+
+// The build time as the superweapon timers count time: 15 frames to the second.
+static std::string Build_Time_Line(TechnoTypeClass const & type)
+{
+	int const frames = FactoryClass::Frames_For_Time(type.Time_To_Build_For(*PlayerPtr));
+	int const seconds = (frames + TICKS_PER_SECOND - 1) / TICKS_PER_SECOND;
+	char line[32];
+	std::snprintf(line, sizeof(line), "Build Time %d:%02d", seconds / 60, seconds % 60);
+	return(line);
+}
+
+
 /// <summary>
 /// Fetches the tooltip text for one of the strip's cameos.
 /// This routine composes the name and cost line that appears when the mouse lingers over a
@@ -2514,6 +2566,11 @@ char const * SidebarClass::StripClass::Help_Text(int id)
 					if (power != 0) {
 						_text += "\n" + Panel_Text("GUI:Power", "Power") + (power > 0 ? " +" : " ") + std::to_string(power);
 					}
+				}
+				_text += "\n" + Build_Time_Line(*choice);
+				std::string const block = Buildables[i].Factory == NULL ? Cameo_Block_Line(*choice) : std::string();
+				if (!block.empty()) {
+					_text += "\n" + block;
 				}
 				return(_text.c_str());
 			}
@@ -2622,18 +2679,7 @@ void SidebarClass::StripClass::Draw_It(bool complete)
 						**	If there is already a factory producing this kind of object, then all
 						**	objects of this type are displays in a disabled state.
 						*/
-						bool isbusy = false;
-						if (obj->RTTI == RTTI_BUILDINGTYPE) {
-							isbusy = (PlayerPtr->Fetch_Factory(Buildables[index].BuildableType, Buildables[index].BuildableID) != NULL);
-						}
-
-						if (obj->Who_Can_Build_Me(true, true, true, PlayerPtr) == NULL) {
-							isbusy = true;
-						}
-
-						if (!isbusy && PlayerPtr->Can_Build(Fetch_Techno_Type(Buildables[index].BuildableType, Buildables[index].BuildableID), false, false) == -1) {
-							isbusy = true;
-						}
+						bool const isbusy = Cameo_Block(*obj) != CameoBlock::NONE;
 
 						shapefile = (ShapeSet const *)obj->Get_Cameo_Data();
 						pcx = PCX_Cameo(obj->Get_Cameo_PCX());

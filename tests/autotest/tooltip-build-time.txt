@@ -1,0 +1,52 @@
+; A cameo's tooltip in the modern interface gives the build time, and for a dark cameo what it waits for.
+; Americans on the skirmish map with a construction yard, two power plants, a barracks, a war factory, a radar and a battle lab.
+; Expected: the "Build Time" of the Ore Refinery's and the GI's tooltips is the minutes and seconds of the frames `buildtime` writes for the
+; same type, cut to 54 whole steps and rounded up to a second of 15 frames. A second barracks shortens the GI's time, and the base short of power lengthens it.
+; While a refinery is built the power plant's tooltip ends in "Queue Busy". Tanya, of whom the player has the one the rules
+; allow, reads "Build Limit 1". With both barracks switched off the GI's tooltip reads "Barracks Offline".
+; The shots tip-structure, tip-busy, tip-limit and tip-offline show the box left of the panel.
+; The power plants are destroyed at frame 180, which leaves the base short of power.
+; Run: scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/tooltip-build-time.txt -Width 1920 -Height 1080 -Seconds 90 -Filter "AUTOTEST   (tooltip|buildtime|poweroff|cameo|power )|AUTOTEST overflow|Exception"
+10 command CenterBase
+20 credits 50000
+30 own GACNST 60 108
+31 own GAPOWR 46 92
+32 own GAPOWR 42 92
+33 own GAPILE 54 92
+34 own GAWEAP 44 98
+35 own GAREFN 38 98
+36 own AMRADR 40 104
+37 own GATECH 56 100
+38 own E1 60 92
+39 own TANY 61 92
+90 command StructureTab
+100 cameos
+101 tooltip cameo0
+104 windowshot tip-structure
+105 tooltip cameo1
+106 buildtime GAPOWR
+107 buildtime GAREFN
+110 produce GAREFN
+125 tooltip cameo0
+128 windowshot tip-busy
+130 command InfantryTab
+140 tooltip cameo0
+141 buildtime E1
+150 tooltip cameo1
+151 tooltip cameo2
+152 tooltip cameo3
+153 tooltip cameo4
+154 tooltip cameo5
+155 tooltip cameo6
+156 tooltip cameo7
+157 tooltip cameo8
+160 own GAPILE 60 104
+170 tooltip cameo0
+171 buildtime E1
+180 kill GAPOWR 1
+200 tooltip cameo0
+201 buildtime E1
+210 poweroff GAPILE
+230 tooltip cameo0
+234 windowshot tip-offline
+240 quit

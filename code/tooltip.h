@@ -53,7 +53,7 @@ struct ToolTipText
 	Point2D Pos;
 	int TextWidth;
 	int TextHeight;
-	char Text[256];
+	char Text[512];
 };
 
 class ToolTipManager

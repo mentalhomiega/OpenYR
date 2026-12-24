@@ -38,7 +38,9 @@ At 1920x1080:
   hover label prints on a row below the messages, and below the ShowFPS counts, when beside its
   cameo it would overlap them.
 - Tooltips for the build panel show on the map to the panel's left, level with the pointer,
-  in a frame of the side's colour.
+  in a frame of the side's colour. A cameo's tooltip has the name, the price, a structure's power, the build
+  time and, for a dark cameo, what it waits for (`Cameo_Block` in `sidebar.cpp`, which the drawing uses too).
+  The time is `TechnoTypeClass::Time_To_Build_For` through `FactoryClass::Frames_For_Time`, the functions production uses.
 
 A tab with nothing to build is shown dimmed, as in Yuri's Revenge, and a tab whose cameo has
 finished building flashes. Each tab has a tooltip from the string table (`Tip:Tab1` to `Tip:Tab5`).

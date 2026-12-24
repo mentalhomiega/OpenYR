@@ -1096,41 +1096,7 @@ TechnoClass::~TechnoClass(void)
  *=============================================================================================*/
 int TechnoClass::Time_To_Build(void) const
 {
-	int val = Class_Of()->Time_To_Build();
-
-	// Each step is rounded down (TechnoClass::TimeToBuild).
-	val *= House->Country_Build_Time_Multiplier(TClass);
-	val *= TClass->BuildTimeMultiplier;
-
-	/*
-	**	Adjust the time to build based on the power output of the owning house. The shortfall,
-	**	scaled by LowPowerPenaltyModifier, sets the speed. The speed is held between the
-	**	minimum and, while the house is short, the maximum (TechnoClass::TimeToBuild, 0x6F47A0).
-	*/
-	// gamemd stores the power ratio as a float32 truncated toward zero (TechnoClass::TimeToBuild, 0x6F4808).
-	// The zero-speed floor is gamemd's float32 0.01 (TechnoClass::TimeToBuild, 0x7F4E34), not the double.
-	double const penalty = ProductionRules::Type_Or_Rule(TClass->BuildTimeLowPowerPenalty, Rule->LowPowerPenaltyModifier);
-	double const min_speed = ProductionRules::Type_Or_Rule(TClass->BuildTimeMinLowPower, Rule->MinLowPowerProductionSpeed);
-	double const max_speed = ProductionRules::Type_Or_Rule(TClass->BuildTimeMaxLowPower, Rule->MaxLowPowerProductionSpeed);
-	val = ProductionRules::Low_Power_Build_Time(val, House->Power_Fraction(), penalty, min_speed, max_speed);
-
-	// A ship counts the ship factories alone and a vehicle the vehicle factories alone (HouseClass 0x500910, read by TechnoClass::TimeToBuild).
-	bool const naval = RTTI == RTTI_UNIT && TClass != NULL && TClass->IsNaval;
-	int extra = House->Factory_Count(RTTI, naval) - 1;
-	if (Rule->MultipleFactoryCap > 0) {
-		extra = std::min(extra, Rule->MultipleFactoryCap - 1);
-	}
-	double const multiple = TClass->BuildTimeMultipleFactory >= 0 ? TClass->BuildTimeMultipleFactory : Rule->MultipleFactory;
-	if (multiple > 0) {
-		for (; extra > 0; extra--) {
-			val *= multiple;
-		}
-	}
-	// A wall with its own BuildTime.Speed keeps that time (Ares).
-	if (RTTI == RTTI_BUILDING && ((BuildingClass *)this)->Class->IsWall && TClass->BuildTimeSpeed < 0) {
-		val *= Rule->WallBuildSpeedCoefficient;
-	}
-	return(val);
+	return(TClass->Time_To_Build_For(*House));
 }
 
 

@@ -32,6 +32,7 @@
 #include "findmake.h"
 #include "phobostarget.h"
 #include "globals.h"
+#include "house.h"
 #include "houstype.h"
 #include "infatype.h"
 #include "mixfile.h"
@@ -659,6 +660,50 @@ int TechnoTypeClass::Time_To_Build(void) const
 	int const cost = ProductionRules::Type_Or_Rule(BuildTimeCost, Cost);
 	double const speed = ProductionRules::Type_Or_Rule(BuildTimeSpeed, Rule->BuildSpeedBias);
 	return(ProductionRules::Base_Build_Time(cost, speed, TICKS_PER_MINUTE));
+}
+
+
+/// <summary>
+/// The frames the house needs to build an object of this type now, with its country's multiplier, its power, its number of
+/// factories and the type's own build time keys counted in. The house need not have the object yet.
+/// </summary>
+int TechnoTypeClass::Time_To_Build_For(HouseClass const & house) const
+{
+	int val = Time_To_Build();
+
+	// Each step is rounded down (TechnoClass::TimeToBuild).
+	val *= house.Country_Build_Time_Multiplier(this);
+	val *= BuildTimeMultiplier;
+
+	/*
+	**	Adjust the time to build based on the power output of the owning house. The shortfall,
+	**	scaled by LowPowerPenaltyModifier, sets the speed. The speed is held between the
+	**	minimum and, while the house is short, the maximum (TechnoClass::TimeToBuild, 0x6F47A0).
+	*/
+	// gamemd stores the power ratio as a float32 truncated toward zero (TechnoClass::TimeToBuild, 0x6F4808).
+	// The zero-speed floor is gamemd's float32 0.01 (TechnoClass::TimeToBuild, 0x7F4E34), not the double.
+	double const penalty = ProductionRules::Type_Or_Rule(BuildTimeLowPowerPenalty, Rule->LowPowerPenaltyModifier);
+	double const min_speed = ProductionRules::Type_Or_Rule(BuildTimeMinLowPower, Rule->MinLowPowerProductionSpeed);
+	double const max_speed = ProductionRules::Type_Or_Rule(BuildTimeMaxLowPower, Rule->MaxLowPowerProductionSpeed);
+	val = ProductionRules::Low_Power_Build_Time(val, house.Power_Fraction(), penalty, min_speed, max_speed);
+
+	// A ship counts the ship factories alone and a vehicle the vehicle factories alone (HouseClass 0x500910, read by TechnoClass::TimeToBuild).
+	bool const naval = RTTI == RTTI_UNITTYPE && IsNaval;
+	int extra = house.Factory_Count(RTTI, naval) - 1;
+	if (Rule->MultipleFactoryCap > 0) {
+		extra = std::min(extra, Rule->MultipleFactoryCap - 1);
+	}
+	double const multiple = BuildTimeMultipleFactory >= 0 ? BuildTimeMultipleFactory : Rule->MultipleFactory;
+	if (multiple > 0) {
+		for (; extra > 0; extra--) {
+			val *= multiple;
+		}
+	}
+	// A wall with its own BuildTime.Speed keeps that time (Ares).
+	if (RTTI == RTTI_BUILDINGTYPE && static_cast<BuildingTypeClass const *>(this)->IsWall && BuildTimeSpeed < 0) {
+		val *= Rule->WallBuildSpeedCoefficient;
+	}
+	return(val);
 }
 
 
