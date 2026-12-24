@@ -42,7 +42,7 @@ A player who left reads Left. When a computer plays on for them, the tip of that
 
 ## Changing an alliance
 
-The row of another person has a button when the game allows alliances and [`AllyChangeAllowed`](/keys/allychangeallowed--global-rules/) is not `no`:
+The row of another person has a button when the game allows alliances and [`AllyChangeAllowed`](/keys/allychangeallowed/) is not `no`:
 
 - Offer makes an offer. The alliance forms when the other player accepts.
 - Accept forms the alliance the other player offered.
