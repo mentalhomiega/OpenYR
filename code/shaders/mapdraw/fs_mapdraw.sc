@@ -182,7 +182,8 @@ void main()
 	}
 
 	if (kind == 12 || kind == 13) {
-		int c = int(v_texcoord1.z + 0.5);
+		// Adding 0.5 would round a colour from 2^23 up, as for the offsets above.
+		int c = int(v_texcoord1.z);
 		ivec3 c8 = ivec3((c / 65536) % 256, (c / 256) % 256, c % 256);
 		vec3 scale = vec3(1.0 / (8.0 * 31.0), 1.0 / (4.0 * 63.0), 1.0 / (8.0 * 31.0));
 		if (kind == 12) {
