@@ -151,6 +151,7 @@ struct UISkirmishState
 	bool ShortGame = false;
 	bool MultiEngineer = false;
 	bool SuperWeapons = true;
+	bool HarvesterTruce = false;
 	bool BuildOffAlly = false;
 
 	int UnitCount = 0;

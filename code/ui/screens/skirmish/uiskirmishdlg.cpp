@@ -93,6 +93,7 @@ struct SkirmishMemory
 	int MultiEngineer = -1;
 	int SuperWeapons = -1;
 	int BuildOffAlly = -1;
+	int HarvesterTruce = -1;
 
 	// The rows added past the map's numbered starts.
 	int ExtraRows = -1;
@@ -252,6 +253,9 @@ static SkirmishOption const SKIRMISH_OPTIONS[] = {
 	{ "BuildOffAlly", &SkirmishMemory::BuildOffAlly,
 		[](UISkirmishState const & state) { return state.BuildOffAlly ? 1 : 0; },
 		[](UISkirmishState & state, int saved) { state.BuildOffAlly = saved != 0; } },
+	{ "HarvesterTruce", &SkirmishMemory::HarvesterTruce,
+		[](UISkirmishState const & state) { return state.HarvesterTruce ? 1 : 0; },
+		[](UISkirmishState & state, int saved) { state.HarvesterTruce = saved != 0; } },
 };
 
 
@@ -469,7 +473,7 @@ static void Commit(UISkirmishState const & state)
 	Session.Options.BridgeDestruction = state.Bridges;
 	Session.Options.MCVRedeploy = state.Redeploy;
 	Session.Options.ShortGame = state.ShortGame;
-	Session.Options.HarvTruce = false;
+	Session.Options.HarvTruce = state.HarvesterTruce;
 	Session.Options.CrapEngineers = state.MultiEngineer;
 	// A skirmish has no switch for this and keeps the rules' own answer.
 	Session.Options.AlliesAllowed = Rule->AlliesAllowed;
@@ -1023,6 +1027,7 @@ static void Fill_Rule_Options(UISkirmishState & state)
 	state.MultiEngineer = rules_defaults ? Rule->IsMPMultiEngineer : Session.Options.CrapEngineers;
 	state.SuperWeapons = rules_defaults ? Rule->IsMPSuperWeapons : Session.Options.SWAllowed;
 	state.BuildOffAlly = rules_defaults ? Rule->IsMPBuildOffAlly : Session.Options.BuildOffAlly;
+	state.HarvesterTruce = !rules_defaults && Session.Options.HarvTruce;
 }
 
 
@@ -1110,10 +1115,10 @@ void UI_Skirmish_State(UISkirmishState & state)
 /// </summary>
 static void Log_Lobby_Setup(UISkirmishState const & state)
 {
-	DebugString("AUTOTEST lobby map %s rows %d units %d credits %d tech %d speed %d bases %d crates %d fog %d bridges %d redeploy %d shortgame %d engineer %d superweapons %d buildoffally %d\n",
+	DebugString("AUTOTEST lobby map %s rows %d units %d credits %d tech %d speed %d bases %d crates %d fog %d bridges %d redeploy %d shortgame %d engineer %d superweapons %d buildoffally %d truce %d\n",
 		Session.ScenarioFileName, state.Rows, state.UnitCount, state.Credits, state.TechLevel, state.GameSpeed,
 		state.Bases, state.Crates, state.Fog, state.Bridges, state.Redeploy, state.ShortGame, state.MultiEngineer,
-		state.SuperWeapons, state.BuildOffAlly);
+		state.SuperWeapons, state.BuildOffAlly, state.HarvesterTruce);
 	if (state.Declared || state.Mode > 0) {
 		DebugString("AUTOTEST lobby mode %s choice %s\n", state.Lobby.Mode.c_str(), state.Lobby.To_Text().c_str());
 	}

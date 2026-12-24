@@ -273,7 +273,7 @@ spawn_ini: |
   Settings | AIDifficulty | 1 | the-options-every-house-plays-under | The computer players' difficulty: `0` easy, `1` normal, `2` hard.
   Settings | AlliesAllowed | no | the-options-every-house-plays-under | `no` stops players from changing alliances during play.
   Settings | GameMode | 1 | the-multiplayer-mode | The index of a multiplayer mode in `MPModesMD.ini`; `1` is Battle.
-  Settings | HarvesterTruce | no | the-options-every-house-plays-under | The harvester truce option. A skirmish ignores it.
+  Settings | HarvesterTruce | no | the-options-every-house-plays-under | The harvester truce option.
   Settings | FogOfWar | no | the-options-every-house-plays-under | The Fog Of War option. A match option.
   Settings | MCVRedeploy | yes | the-options-every-house-plays-under | The Re-Deployable MCV option. A match option.
   Settings | AutoDeployMCV | no | the-options-every-house-plays-under | `yes` deploys every house's starting base unit as the match opens.

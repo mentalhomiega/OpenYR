@@ -254,7 +254,6 @@ static void Spawner_Bind_Match_Options(SpawnerConfigClass const & config)
 	// AutoSurrender=no hands a departing player's base to the computer.
 	Session.Options.AITakeover = !config.AutoSurrender;
 
-	// Only a network match applies the truce; a skirmish records it and ignores it.
 	Session.Options.HarvTruce = config.HarvesterTruce;
 
 	Session.Options.LobbyChoice = config.LobbyChoice;

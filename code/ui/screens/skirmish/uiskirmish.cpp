@@ -445,6 +445,8 @@ void UISkirmishPresenterClass::Execute(UIIntent const & intent)
 		State.Redeploy = intent.Value != 0;
 	} else if (intent.Name == "engineer") {
 		State.MultiEngineer = intent.Value != 0;
+	} else if (intent.Name == "truce") {
+		State.HarvesterTruce = intent.Value != 0;
 	} else if (intent.Name == "superweapons") {
 		State.SuperWeapons = intent.Value != 0;
 	} else if (intent.Name == "buildoffally") {
@@ -817,6 +819,7 @@ class UISkirmishViewClass : public UIColorPickViewClass
 				&& live("crates", &state.Crates)
 				&& live("fog", &state.Fog)
 				&& live("bridges", &state.Bridges)
+				&& live("truce", &state.HarvesterTruce)
 				&& live("redeploy", &state.Redeploy)
 				&& live("shortgame", &state.ShortGame)
 				&& live("engineer", &state.MultiEngineer)

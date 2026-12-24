@@ -85,6 +85,7 @@
 				<label class="check" desc="Capturing a building takes several Engineers, not just one."><input type="checkbox" data-attrif-checked="engineer" data-event-click="queue('engineer', engineer ? 0 : 1)"/>Multi Engineer</label>
 				<label class="check" desc="Superweapon buildings can be built."><input type="checkbox" data-attrif-checked="superweapons" data-event-click="queue('superweapons', superweapons ? 0 : 1)"/>Superweapons</label>
 				<label class="check" desc="Players can build next to their allies' structures."><input type="checkbox" data-attrif-checked="buildoffally" data-event-click="queue('buildoffally', buildoffally ? 0 : 1)"/>Build Off Ally</label>
+				<label class="check" id="switch-truce" desc="Harvesters are left alone by enemy units."><input type="checkbox" data-attrif-checked="truce" data-event-click="queue('truce', truce ? 0 : 1)"/>Harvester Truce</label>
 			</div>
 			<p id="lobbytip"></p>
 		</div>

@@ -1,0 +1,36 @@
+; The Harvester Truce box of the skirmish lobby. A tank's warhead hits a harvester in a match with the truce on, then in one with it
+; off again. Expected: "hit HARV" reads strength 1000 in the first match and less in the second.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/skirmish-harvester-truce.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 300 -Uncapped -Filter "AUTOTEST (attr|hit|lobby map)|AUTOTEST   hit|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor lobby-mode 60
+ui wait 1000
+ui attr #switch-truce input checked
+ui click switch-truce
+ui wait 300
+ui attr #switch-truce input checked
+ui shot skirmish-harvester-truce
+ui click ok
+ui wait 1000
+10 grantunit HARV 60 60
+15 hit HARV:AP 100
+30 command Options
+ui waitfor abort 120
+ui wait 500
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor lobby-mode 120
+ui wait 1000
+ui attr #switch-truce input checked
+ui click switch-truce
+ui wait 300
+ui click ok
+ui wait 1000
+60 grantunit HARV 60 60
+65 hit HARV:AP 100
+80 quit

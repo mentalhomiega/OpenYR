@@ -27,5 +27,5 @@ While the truce is on, the hunter-seeker drone skips any vehicle whose type is [
 Outside single-player missions the truce has one more effect. When a player is defeated, every vehicle and ship that player owns is removed from the game at once, with no explosion. Harvesters are removed with the rest, and they count toward keeping a player in the game like any other vehicle.
 
 :::caution[The entry is read in campaigns only]
-Only a single-player mission reads `[SpecialFlags]` from the map. In a game against other machines, the game's harvester truce option sets the truce: the launch file's `HarvesterTruce`, or the truce checkbox in the network lobby. A skirmish leaves it off, unless a network match earlier in the same session turned it on.
+Only a single-player mission reads `[SpecialFlags]` from the map. In a skirmish or a game against other machines, the game's harvester truce option sets the truce: the launch file's `HarvesterTruce`, or the truce checkbox in the lobby.
 :::

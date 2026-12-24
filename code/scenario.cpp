@@ -2682,6 +2682,10 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 	if (Session.Type != GAME_NORMAL && !Session.Options.BridgeDestruction) {
 		Special.IsDestroyBridges = Session.Options.BridgeDestruction;
 	}
+	// Set both ways, so a truce of an earlier match does not stay.
+	if (Session.Type == GAME_SKIRMISH) {
+		Special.IsHarvesterImmune = Session.Options.HarvTruce;
+	}
 	Special.Apply_To_Game();
 
 	Call_Back();
