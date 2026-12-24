@@ -1145,38 +1145,32 @@ VoxelDrawSetup VoxelLibrary::Setup_Object(VoxelRenderStruct const & voxel, Vecto
 /// <param name="state">The projection, stride and voxel data setup for this object.</param>
 void __cdecl Draw_Voxel_Shadow(VoxelFuncArgumentStruct * state)
 {
-	/// Set starting 2D projection position
-	unsigned short pixel_x = state->TransformMatrix[0].I;
-	unsigned short pixel_y = state->TransformMatrix[0].J;
+	Vector3i16 const (&steps)[4] = state->TransformMatrix;
+	unsigned int const * const columns = (unsigned int const *)state->EndOffset;
+	unsigned int const column_x = steps[1].I, column_y = steps[1].J;
+	unsigned int const x_size = state->XSize;
+	int const stride = state->StrideX;
 
-	/// Iterate over voxel Y slices (rows)
-	for (unsigned int y = 0; y < state->YSize; y++) {
-		unsigned int base_index = state->StartIndex;
-		unsigned short row_start_x = pixel_x;
-		unsigned short row_start_y = pixel_y;
+	unsigned int row_x = steps[0].I;
+	unsigned int row_y = steps[0].J;
+	int row_index = state->StartIndex;
 
-		/// Iterate over voxel X columns (within the current Y row)
-		for (unsigned int x = 0; x < state->XSize; x++) {
-			unsigned int data_offset = ((unsigned int *)state->EndOffset)[state->StartIndex];
-			unsigned short column_start_x = pixel_x;
-			unsigned short column_start_y = pixel_y;
+	for (unsigned int y = state->YSize; y != 0; y--) {
+		unsigned int pixel_x = row_x;
+		unsigned int pixel_y = row_y;
+		int index = row_index;
 
-			if (data_offset != UINT_MAX) {
-				unsigned char color_index = 1;
-				unsigned int buffer_index = (pixel_x >> 8) | (pixel_y & 0xFF00);
-				Voxel_Put_Pair(buffer_index, color_index, 0);
+		for (unsigned int x = x_size; x != 0; x--) {
+			if (columns[index] != UINT_MAX) {
+				Voxel_Put_Pair(((pixel_x >> 8) & 0xFF) | (pixel_y & 0xFF00), 1, 0);
 			}
-
-			/// Advance to next voxel in X direction
-			pixel_x = column_start_x + state->TransformMatrix[1].I;
-			pixel_y = column_start_y + state->TransformMatrix[1].J;
-			state->StartIndex = state->StrideX + state->StartIndex;
+			pixel_x += column_x;
+			pixel_y += column_y;
+			index += stride;
 		}
-
-		/// Advance to next voxel row (Y direction)
-		pixel_x = row_start_x + state->TransformMatrix[2].I;
-		pixel_y = row_start_y + state->TransformMatrix[2].J;
-		state->StartIndex = state->StrideY + base_index;
+		row_x += steps[2].I;
+		row_y += steps[2].J;
+		row_index += state->StrideY;
 	}
 }
 
@@ -1769,6 +1763,104 @@ void __cdecl Draw_Voxel_Reverse_Normals_ZBuffer(VoxelFuncArgumentStruct * state)
 }
 
 
+// Draws a lit layer without the depth buffer, from its nearest column to its farthest or the other way round.
+// The buffers are bytes and may alias anything, so what the walk reads again for every voxel is kept in locals.
+template<bool REVERSED, bool MASKED>
+static void Draw_Lit_Layer(VoxelFuncArgumentStruct const & state)
+{
+	unsigned int const * const columns = (unsigned int const *)(REVERSED ? state.EndOffset : state.StartOffset);
+	unsigned char const * const data = state.DataOffset;
+	unsigned char const * const colors = &VoxelPaletteTranslateTable[0][0];
+	unsigned int const z_size = state.ZSize;
+	int const step = REVERSED ? -1 : 1;
+
+	// Only the low 16 bits of a position count, so the steps may carry into the rest.
+	Vector3i16 const (&steps)[4] = state.TransformMatrix;
+	unsigned int const column_x = steps[1].I, column_y = steps[1].J;
+	unsigned int const voxel_x = steps[3].I, voxel_y = steps[3].J;
+
+	unsigned char highlights[MAX_PALETTE_LOOKUP_ENTRIES];
+	if (MASKED) {
+		for (int row = 0; row < MAX_PALETTE_LOOKUP_ENTRIES; row++) {
+			highlights[row] = Emissive_Voxel_Highlight(row);
+		}
+	}
+
+	unsigned int row_x = steps[0].I;
+	unsigned int row_y = steps[0].J;
+	int row_index = state.StartIndex;
+
+	for (unsigned int y = 0; y < state.YSize; y++) {
+		unsigned int start_x = row_x;
+		unsigned int start_y = row_y;
+		int index = row_index;
+
+		for (unsigned int x = 0; x < state.XSize; x++) {
+			unsigned int const offset = columns[index];
+			if (offset != UINT_MAX) {
+				unsigned char const * ptr = data + offset;
+				unsigned int pixel_x = start_x;
+				unsigned int pixel_y = start_y;
+
+				// Each span is the voxels skipped, the length of the run, a color and a normal for each voxel, and the length again.
+				for (unsigned int remaining = z_size; remaining != 0;) {
+					if (!REVERSED) {
+						unsigned int const skip = *ptr++;
+						pixel_x += voxel_x * skip;
+						pixel_y += voxel_y * skip;
+						remaining -= skip;
+					}
+
+					unsigned int const run = *ptr;
+					ptr += step;
+					remaining -= run;
+					for (unsigned int voxel = 0; voxel < run; voxel++) {
+						unsigned int const shade = VoxelNormalTranslateTable[ptr[REVERSED ? 0 : 1]];
+						unsigned char const color = colors[shade * VOXEL_PALETTE_SIZE + ptr[REVERSED ? -1 : 0]];
+						ptr += 2 * step;
+
+						unsigned int const buffer_index = ((pixel_x >> 8) & 0xFF) | (pixel_y & 0xFF00);
+						VoxelDrawBuffer[buffer_index] = color;
+						VoxelDrawBuffer[buffer_index + 1] = color;
+						if (MASKED) {
+							VoxelMaskBuffer[buffer_index] = highlights[shade];
+							VoxelMaskBuffer[buffer_index + 1] = highlights[shade];
+						}
+						pixel_x += voxel_x;
+						pixel_y += voxel_y;
+					}
+					ptr += step;
+
+					if (REVERSED) {
+						unsigned int const skip = *ptr--;
+						pixel_x += voxel_x * skip;
+						pixel_y += voxel_y * skip;
+						remaining -= skip;
+					}
+				}
+			}
+			start_x += column_x;
+			start_y += column_y;
+			index += state.StrideX;
+		}
+		row_x += steps[2].I;
+		row_y += steps[2].J;
+		row_index += state.StrideY;
+	}
+}
+
+
+template<bool REVERSED>
+static void Draw_Lit_Layer(VoxelFuncArgumentStruct const & state)
+{
+	if (VoxelMaskActive) {
+		Draw_Lit_Layer<REVERSED, true>(state);
+	} else {
+		Draw_Lit_Layer<REVERSED, false>(state);
+	}
+}
+
+
 /// <summary>
 /// Draws a shaded voxel object.
 /// This is the low level drawer for the forward orientations, used when the draw system
@@ -1779,94 +1871,7 @@ void __cdecl Draw_Voxel_Reverse_Normals_ZBuffer(VoxelFuncArgumentStruct * state)
 /// <param name="state">The projection, stride and voxel data setup for this object.</param>
 void __cdecl Draw_Voxel_Regular_Normals_Lighting(VoxelFuncArgumentStruct * state)
 {
-	/*
-	 * Precompute screen projection deltas for every Z step
-	 */
-	Fill_Delta_Table1(state);
-
-	/// Set starting 2D projection position
-	unsigned short pixel_x = state->TransformMatrix[0].I;
-	unsigned short pixel_y = state->TransformMatrix[0].J;
-
-	/// Iterate over voxel Y slices (rows)
-	for (unsigned int y = 0; y < state->YSize; y++) {
-		unsigned int base_index = state->StartIndex;
-		unsigned short row_start_x = pixel_x;
-		unsigned short row_start_y = pixel_y;
-
-		/// Iterate over voxel X columns (within the current Y row)
-		for (unsigned int x = 0; x < state->XSize; x++) {
-			unsigned int data_offset = ((unsigned int *)state->StartOffset)[state->StartIndex];
-			unsigned short column_start_x = pixel_x;
-			unsigned short column_start_y = pixel_y;
-
-			if (data_offset != UINT_MAX) {
-				unsigned char * ptr = state->DataOffset + data_offset;
-				unsigned int remaining = state->ZSize;
-
-				/// Parse voxel run-length encoded data along Z axis
-				while (remaining) {
-
-					/*
-					 * Byte 0 - pixel delta
-					 */
-					unsigned char delta = *ptr;
-					ptr++;
-
-					pixel_x += VoxelPixelDeltaTable[delta][0];
-					pixel_y += VoxelPixelDeltaTable[delta][1];
-
-					remaining -= delta;
-
-					// Byte 1 - run length(forward)
-					unsigned int run_length = *ptr;
-					ptr++;
-
-					if (run_length) {
-						remaining -= run_length;
-						while (run_length) {
-
-							/*
-							 * Byte 2 - color index
-							 */
-							unsigned char color_index = *ptr;
-							ptr++;
-
-							/*
-							 * Byte 3 - normal index
-							 */
-							unsigned char normal_index = *ptr;
-							unsigned char table_index = VoxelNormalTranslateTable[normal_index];
-							ptr++;
-
-							/// Compute buffer index and write color
-							unsigned int buffer_index = (pixel_x >> 8) | (pixel_y & 0xFF00);
-							color_index = VoxelPaletteTranslateTable[table_index][color_index];
-
-							Voxel_Put_Pair(buffer_index, color_index, Emissive_Voxel_Highlight(table_index));
-
-							pixel_x += state->TransformMatrix[3].I;
-							pixel_y += state->TransformMatrix[3].J;
-							run_length--;
-						}
-					}
-
-					// Byte 4 - run length(backward)
-					ptr++;
-				}
-			}
-
-			/// Advance to next voxel in X direction
-			pixel_x = column_start_x + state->TransformMatrix[1].I;
-			pixel_y = column_start_y + state->TransformMatrix[1].J;
-			state->StartIndex = state->StrideX + state->StartIndex;
-		}
-
-		/// Advance to next voxel row (Y direction)
-		pixel_x = row_start_x + state->TransformMatrix[2].I;
-		pixel_y = row_start_y + state->TransformMatrix[2].J;
-		state->StartIndex = state->StrideY + base_index;
-	}
+	Draw_Lit_Layer<false>(*state);
 }
 
 
@@ -1880,94 +1885,7 @@ void __cdecl Draw_Voxel_Regular_Normals_Lighting(VoxelFuncArgumentStruct * state
 /// <param name="state">The projection, stride and voxel data setup for this object.</param>
 void __cdecl Draw_Voxel_Reverse_Normals_Lighting(VoxelFuncArgumentStruct * state)
 {
-	/*
-	 * Precompute screen projection deltas for every Z step
-	 */
-	Fill_Delta_Table2(state);
-
-	/// Set starting 2D projection position
-	unsigned short pixel_x = state->TransformMatrix[0].I;
-	unsigned short pixel_y = state->TransformMatrix[0].J;
-
-	/// Iterate over voxel Y slices (rows)
-	for (unsigned int y = 0; y < state->YSize; y++) {
-		unsigned int base_index = state->StartIndex;
-		unsigned short row_start_x = pixel_x;
-		unsigned short row_start_y = pixel_y;
-
-		/// Iterate over voxel X columns (within the current Y row)
-		for (unsigned int x = 0; x < state->XSize; x++) {
-			unsigned int data_offset = ((unsigned int *)state->EndOffset)[state->StartIndex];
-			unsigned short column_start_x = pixel_x;
-			unsigned short column_start_y = pixel_y;
-
-			if (data_offset != UINT_MAX) {
-				unsigned char * ptr = state->DataOffset + data_offset;
-				unsigned int remaining = state->ZSize;
-
-				/// Parse voxel run-length encoded data along Z axis
-				while (remaining) {
-
-					// Byte 4 - run length(backward)
-					unsigned int run_length = *ptr;
-					ptr--;
-
-					if (run_length) {
-						remaining -= run_length;
-						while (run_length) {
-
-							/*
-							 * Byte 3 - normal index
-							 */
-							unsigned char normal_index = *ptr;
-							unsigned char table_index = VoxelNormalTranslateTable[normal_index];
-							ptr--;
-
-							/*
-							 * Byte 2 - color index
-							 */
-							unsigned char color_index = *ptr;
-							ptr--;
-
-							/// Compute buffer index and write color
-							unsigned int buffer_index = (pixel_x >> 8) | (pixel_y & 0xFF00);
-							color_index = VoxelPaletteTranslateTable[table_index][color_index];
-
-							Voxel_Put_Pair(buffer_index, color_index, Emissive_Voxel_Highlight(table_index));
-
-							pixel_x += state->TransformMatrix[3].I;
-							pixel_y += state->TransformMatrix[3].J;
-							run_length--;
-						}
-					}
-
-					// Byte 1 - run length(forward)
-					ptr--;
-
-					/*
-					 * Byte 0 - pixel delta
-					 */
-					unsigned char delta = *ptr;
-					ptr--;
-
-					pixel_x += VoxelPixelDeltaTable[delta][0];
-					pixel_y += VoxelPixelDeltaTable[delta][1];
-
-					remaining -= delta;
-				}
-			}
-
-			/// Advance to next voxel in X direction
-			pixel_x = column_start_x + state->TransformMatrix[1].I;
-			pixel_y = column_start_y + state->TransformMatrix[1].J;
-			state->StartIndex = state->StrideX + state->StartIndex;
-		}
-
-		/// Advance to next voxel row (Y direction)
-		pixel_x = row_start_x + state->TransformMatrix[2].I;
-		pixel_y = row_start_y + state->TransformMatrix[2].J;
-		state->StartIndex = state->StrideY + base_index;
-	}
+	Draw_Lit_Layer<true>(*state);
 }
 
 

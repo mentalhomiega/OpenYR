@@ -2132,6 +2132,24 @@ destroyed beside the pulsing ones and zoom changes, and then compares the window
 
 What is left of `draw.terrain` is mostly the cost under "Page faults of the watched stores".
 
+### The voxel loop
+
+The slowest frames of the opening are 1804 to 1824: an army turns, and 60 to 140 hulls, turrets and barrels need a
+new picture in each frame. The two drawers for lit layers took 18% of the samples of those frames. For every voxel
+they read the transform and the table addresses from memory again, because the bytes they write may alias them, and
+called `Emissive_Voxel_Highlight`.
+
+`Draw_Lit_Layer` keeps the steps in locals, adds positions in 32 bits (only the low 16 count), and works out the
+highlight of each shade row once a layer. It replaces both drawers. `Draw_Voxel_Shadow` keeps its steps in locals the
+same way. The `voxeldraw` test holds the drawers to the recorded output as before, and now also to a plain loop over
+400 random layers, with steps of either sign and with and without the highlight mask.
+
+| SFATAL, frames 1200 to 3200, two runs each | Before | After |
+|---|---|---|
+| Pictures a second | 198 / 196 | 198 / 198 |
+| `draw.voxels`, average | 0.37 / 0.39 ms | 0.32 / 0.32 ms |
+| Slowest 1%, frames 1200 to 2200 | 10.5 / 11.8 ms | 10.1 / 10.4 ms |
+
 ## Build variants
 
 We measured four other ways to build the Release game against the plain 32-bit Release of the same source

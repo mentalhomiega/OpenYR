@@ -18,6 +18,7 @@
 #include <cstring>
 #include <climits>
 
+#include "emissive.h"
 #include "voxdrsys.h"
 #include "voxlib.h"
 
@@ -209,11 +210,99 @@ void Setup(VoxelFuncArgumentStruct & arg)
 	arg.ZSize = 8;
 }
 
+
+// What the two lit drawers must draw, written for one voxel at a time with 16 bit positions.
+void Draw_Lit_Plainly(VoxelFuncArgumentStruct const & arg, bool reversed, unsigned char * picture, unsigned char * mask)
+{
+	auto const step = [](unsigned short & x, unsigned short & y, Vector3i16 const & by, int times) {
+		x = (unsigned short)(x + by.I * times);
+		y = (unsigned short)(y + by.J * times);
+	};
+	unsigned int const * const columns = (unsigned int const *)(reversed ? arg.EndOffset : arg.StartOffset);
+	for (int row = 0; row < (int)arg.YSize; row++) {
+		for (int column = 0; column < (int)arg.XSize; column++) {
+			unsigned int const offset = columns[arg.StartIndex + row * arg.StrideY + column * arg.StrideX];
+			if (offset == UINT_MAX) {
+				continue;
+			}
+			unsigned short x = (unsigned short)arg.TransformMatrix[0].I;
+			unsigned short y = (unsigned short)arg.TransformMatrix[0].J;
+			step(x, y, arg.TransformMatrix[1], column);
+			step(x, y, arg.TransformMatrix[2], row);
+
+			unsigned char const * data = arg.DataOffset + offset;
+			int left = arg.ZSize;
+			while (left > 0) {
+				int const skip = reversed ? 0 : *data++;
+				step(x, y, arg.TransformMatrix[3], skip);
+				int const run = *data;
+				data += reversed ? -1 : 1;
+				left -= skip + run;
+				for (int voxel = 0; voxel < run; voxel++) {
+					unsigned char const color = reversed ? data[-1] : data[0];
+					unsigned char const shade = VoxelNormalTranslateTable[reversed ? data[0] : data[1]];
+					data += reversed ? -2 : 2;
+					int const at = (y & 0xFF00) | (x >> 8);
+					for (int pixel = at; pixel <= at + 1; pixel++) {
+						picture[pixel] = VoxelPaletteTranslateTable[shade][color];
+						if (VoxelMaskActive) {
+							mask[pixel] = Emissive_Voxel_Highlight(shade);
+						}
+					}
+					step(x, y, arg.TransformMatrix[3], 1);
+				}
+				data += reversed ? -1 : 1;
+				if (reversed) {
+					int const behind = *data--;
+					step(x, y, arg.TransformMatrix[3], behind);
+					left -= behind;
+				}
+			}
+		}
+	}
+}
+
+
+// Compares the lit drawers with the plain ones over steps of either sign, with and without the highlight mask.
+void Check_Lit_Drawers(void)
+{
+	static unsigned char picture[sizeof(VoxelDrawBuffer)];
+	static unsigned char mask[sizeof(VoxelMaskBuffer)];
+	for (int test = 0; test < 400; test++) {
+		Build_Layer(1000 + test, 64, 8, true);
+		VoxelFuncArgumentStruct arg;
+		Setup(arg);
+		for (int i = 0; i < 4; i++) {
+			// The origin lies in the middle of the buffer, so that no voxel of these steps leaves it.
+			int const middle = i == 0 ? 0x7800 : 0;
+			arg.TransformMatrix[i].I = (short)(middle + (int)(Next_Random() % 2048) - 1024);
+			arg.TransformMatrix[i].J = (short)(middle + (int)(Next_Random() % 2048) - 1024);
+		}
+		bool const reversed = (test & 1) != 0;
+		VoxelMaskActive = (test & 2) != 0;
+
+		std::memset(VoxelDrawBuffer, 0, sizeof(VoxelDrawBuffer));
+		std::memset(VoxelMaskBuffer, 0, sizeof(VoxelMaskBuffer));
+		std::memset(picture, 0, sizeof(picture));
+		std::memset(mask, 0, sizeof(mask));
+		Drawers[reversed ? 3 : 2](&arg);
+		Draw_Lit_Plainly(arg, reversed, picture, mask);
+		if (std::memcmp(picture, VoxelDrawBuffer, sizeof(picture)) != 0 || std::memcmp(mask, VoxelMaskBuffer, sizeof(mask)) != 0) {
+			std::printf("FAILED %s differs from the plain drawer in test %d\n", Names[reversed ? 3 : 2], test);
+			Failures++;
+		}
+		Checked++;
+	}
+	VoxelMaskActive = false;
+}
+
 }	// namespace
 
 
 int main(void)
 {
+	Check_Lit_Drawers();
+
 	for (int i = 0; i < VoxelGoldenCaseCount; i++) {
 		VoxelGoldenCase const & test = VoxelGoldenCases[i];
 
