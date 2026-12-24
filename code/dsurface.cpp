@@ -1452,16 +1452,24 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 	};
 	static std::vector<NeighborPixel> neighbors;
 	neighbors.clear();
-	// The entry of the depth buffer tested lies lag pixels left of the line pixel.
-	auto const record_pair = [&](void const * line, int lidx, void const * neighbor, int oidx, unsigned short depth, int lag) {
+	// Records a step that covers its pixels at all; false means the caller draws it. The entry of the depth buffer tested
+	// lies lag pixels left of the line pixel.
+	auto const record_pair = [&](int coverage, void const * line, int lineweight, void const * neighbor, int neighborweight, unsigned short depth, int lag) {
+		if (!record || coverage == 0) {
+			return(record);
+		}
+		auto const value = [&](int weight) {
+			return(std::clamp((int)((double)weight * intensity), 0, 254) + 1);
+		};
 		auto const place = [&](void const * pixel) {
 			std::ptrdiff_t const offset = (char const *)pixel - origin;
 			return(Point2D((int)(offset % Stride()) / 2, (int)(offset / Stride())));
 		};
 		Point2D const at = place(line);
 		Point2D const beside = place(neighbor);
-		GpuDraw_Line_Pixel(at.X, at.Y, std::clamp(lidx, 0, 254) + 1, depth, -lag);
-		neighbors.push_back(NeighborPixel{ beside, std::clamp(oidx, 0, 254) + 1, depth, Point2D(at.X - lag - beside.X, at.Y - beside.Y) });
+		GpuDraw_Line_Pixel(at.X, at.Y, value(lineweight), depth, -lag);
+		neighbors.push_back(NeighborPixel{ beside, value(neighborweight), depth, Point2D(at.X - lag - beside.X, at.Y - beside.Y) });
+		return(true);
 	};
 	auto const end_record = [&]() {
 		for (NeighborPixel const & pixel : neighbors) {
@@ -1519,11 +1527,7 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 					int otherweight = 0;
 					do {
 						int cov = *abuffer;
-						if (record) {
-							if (cov) {
-								record_pair((char *)buffer + 2 * xoff, (int)((double)weight * intensity), (char *)buffer + neighoff, (int)((double)otherweight * intensity), z, 0);
-							}
-						} else if (z < *zbuffer) {
+						if (!record_pair(cov, (char *)buffer + 2 * xoff, weight, (char *)buffer + neighoff, otherweight, z, 0) && z < *zbuffer) {
 							if (cov) {
 								int lidx = (int)((double)weight * intensity);
 								int oidx = (int)((double)otherweight * intensity);
@@ -1630,11 +1634,7 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 					int i = abs_dy;
 					do {
 						int cov = *abuffer;
-						if (record) {
-							if (cov) {
-								record_pair((char *)buffer + byteoff, (int)((double)weight * intensity), (char *)buffer + byteoff + 2, (int)((double)otherweight * intensity), z, 0);
-							}
-						} else if (z < *zbuffer) {
+						if (!record_pair(cov, (char *)buffer + byteoff, weight, (char *)buffer + byteoff + 2, otherweight, z, 0) && z < *zbuffer) {
 							if (cov) {
 								int lidx = (int)((double)weight * intensity);
 								int oidx = (int)((double)otherweight * intensity);
@@ -1746,11 +1746,7 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 					int neighoff = 2 * half_pitch;
 					do {
 						int cov = *abuffer;
-						if (record) {
-							if (cov) {
-								record_pair((char *)buffer + 2 * xoff, (int)((double)weight * intensity), (char *)buffer + neighoff, (int)((double)otherweight * intensity), z, xoff / 2);
-							}
-						} else if (z < *zbuffer) {
+						if (!record_pair(cov, (char *)buffer + 2 * xoff, weight, (char *)buffer + neighoff, otherweight, z, xoff / 2) && z < *zbuffer) {
 							if (cov) {
 								int lidx = (int)((double)weight * intensity);
 								int oidx = (int)((double)otherweight * intensity);
@@ -1849,11 +1845,7 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 					int yadjust = zwrap + astep;
 					do {
 						int cov = *abuffer;
-						if (record) {
-							if (cov) {
-								record_pair((char *)buffer + byteoff, (int)((double)weight * intensity), (char *)buffer + byteoff + 2, (int)((double)otherweight * intensity), z, 0);
-							}
-						} else if (z < *zbuffer) {
+						if (!record_pair(cov, (char *)buffer + byteoff, weight, (char *)buffer + byteoff + 2, otherweight, z, 0) && z < *zbuffer) {
 							if (cov) {
 								int lidx = (int)((double)weight * intensity);
 								int oidx = (int)((double)otherweight * intensity);
