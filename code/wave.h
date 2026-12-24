@@ -56,8 +56,8 @@ class WaveClass : public ObjectClass
 		static unsigned short Custom_Tint(unsigned short color, int mult, int const * tint);
 
 	private:
-		void Set_Sonic_Pixel(int x, int xoff, int y, int yscreen, unsigned short * buffer, Rect const & cliprect) const;
-		void Set_Laser_Pixel(int x, int y, unsigned short * buffer, int mult) const;
+		void Set_Sonic_Pixel(int x, int xoff, int y, int yscreen, unsigned short * buffer, Rect const & cliprect, unsigned short ground, unsigned short wave) const;
+		void Set_Laser_Pixel(int x, int y, unsigned short * buffer, int mult, unsigned short ground, unsigned short wave) const;
 		bool Tint_Pixel(unsigned short * buffer, int mult) const;
 
 		void Laser_AI(void);

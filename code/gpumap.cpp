@@ -84,14 +84,15 @@ enum ShaderKind
 	KIND_ANTIALIASED_LINE,
 	KIND_SONIC,
 	KIND_ION,
+	KIND_RING,
 };
-static_assert(KIND_SONIC == KIND_LINE + GPU_LINE_SONIC && KIND_ION == KIND_LINE + GPU_LINE_ION);
+static_assert(KIND_SONIC == KIND_LINE + GPU_LINE_SONIC && KIND_ION == KIND_LINE + GPU_LINE_ION && KIND_RING == KIND_LINE + GPU_LINE_RING);
 
 
 // A sonic wave and an ion blast draw from the copy of the target as it stood before them.
 static bool Reads_Snapshot(int kind)
 {
-	return(kind == KIND_SONIC || kind == KIND_ION);
+	return(kind == KIND_SONIC || kind == KIND_ION || kind == KIND_RING);
 }
 
 enum SamplerSlot
@@ -1319,11 +1320,11 @@ static int Count_Shadow_Blits(GpuDrawList const & list)
 }
 
 
-// The sonic waves and ion blasts of the list, each of which takes one of the VIEW_MAPWAVE views.
+// The sonic waves, ion blasts and ring glows of the list, each of which takes one of the VIEW_MAPWAVE views.
 static int Count_Waves(GpuDrawList const & list)
 {
 	return((int)std::count_if(list.Blits.begin(), list.Blits.end(), [](GpuBlit const & blit) {
-		return(blit.Line >= 0 && (blit.LineKind == GPU_LINE_SONIC || blit.LineKind == GPU_LINE_ION));
+		return(blit.Class() == GPU_BLIT_LINE && Reads_Snapshot(KIND_LINE + blit.LineKind));
 	}));
 }
 
@@ -1660,8 +1661,6 @@ static bool Upload_Ground_Stores(GpuMapPass const & pass, bool reference, float 
 }
 
 
-// Writes the base quad, then one quad per blit, into vertex. Returns each blit's shader kind in blit
-// order; the draw loop reads these back.
 // The shader kind of a blit's quad.
 static int Blit_Kind(GpuBlit const & blit)
 {
@@ -1675,6 +1674,19 @@ static int Blit_Kind(GpuBlit const & blit)
 		default:
 			return(Shader_Kind(blit.Desc));
 	}
+}
+
+
+// The depth values of a blit that plots line pixels: where each pixel's depth is tested goes in the fields that hold a
+// picture's row depths.
+static void Set_Line_Depth(GpuBlit const & blit, float * t2, float * t3)
+{
+	t2[0] = (float)blit.ZFirst;
+	t2[1] = (float)blit.ZColumn;
+	t2[2] = (float)blit.ZRow;
+	t2[3] = 0.0f;
+	t3[1] = (float)blit.ZShape;
+	t3[3] = blit.Desc.ZRead ? 0.0f : 1.0f;
 }
 
 
@@ -1696,17 +1708,22 @@ static std::vector<int> Fill_Pass_Vertices(GpuDrawList const & list, std::vector
 		kinds[i] = kind;
 		if (blitclass == GPU_BLIT_LIGHT) {
 			float const t1[4] = { Index_Offset(blit), (float)blit.Pitch, (float)blit.Brighten, -1.0f };
-			float const t2[4] = { 0.0f, 0.0f, 1.0f, 0.0f };
-			float const t3[4] = { 0.0f, -1.0f, (float)KIND_BRIGHTEN, 1.0f };
+			float t2[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+			float t3[4] = { 0.0f, -1.0f, (float)KIND_BRIGHTEN, 1.0f };
+			Set_Line_Depth(blit, t2, t3);
 			Set_Quad(vertex + (i + 1) * 6, area, blit.X, blit.Y, blit.Width, blit.Height, t1, t2, t3);
 			continue;
 		}
 		if (blitclass == GPU_BLIT_LINE) {
 			float const t1[4] = { Index_Offset(blit), (float)blit.Pitch, (float)blit.Line, (float)blit.Fade };
-			float t2[4] = { 0.0f, 0.0f, 1.0f, 0.0f };
+			float t2[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 			float t3[4] = { 0.0f, -1.0f, (float)(KIND_LINE + blit.LineKind), 1.0f };
+			Set_Line_Depth(blit, t2, t3);
+			if (blit.LineKind == GPU_LINE_SONIC) {
+				t3[3] = (float)blit.ZFirst;
+			}
 			if (blit.LineKind == GPU_LINE_SONIC && blit.Line >= GPU_WAVE_CUSTOM) {
-				// A line has no depth, so a custom wave colour rides in the depth fields: the scales, then the constants.
+				// A wave has one depth, so a custom wave colour rides in the other depth fields: the scales, then the constants.
 				t2[0] = (float)blit.Tint[0];
 				t2[1] = (float)blit.Tint[1];
 				t2[2] = (float)blit.Tint[2];
@@ -1725,8 +1742,9 @@ static std::vector<int> Fill_Pass_Vertices(GpuDrawList const & list, std::vector
 		}
 		if (blitclass == GPU_BLIT_FILL) {
 			float const t1[4] = { (float)blit.Colour, 1.0f, 0.0f, -1.0f };
-			float const t2[4] = { 0.0f, 0.0f, 1.0f, 0.0f };
-			float const t3[4] = { 0.0f, -1.0f, (float)KIND_PIXEL, 0.0f };
+			float t2[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+			float t3[4] = { 0.0f, -1.0f, (float)KIND_PIXEL, 1.0f };
+			Set_Line_Depth(blit, t2, t3);
 			if (blit.Slant != 0) {
 				int x0, y0, x1, y1;
 				Set_Strip_Quad(vertex + (i + 1) * 6, area, blit.Slant_Strip(x0, y0, x1, y1), t1, t2, t3);

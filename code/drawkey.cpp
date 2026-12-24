@@ -608,7 +608,7 @@ KeyBlit Blit_Of(GpuDrawList const & list, GpuBlit const & blit)
 	f[KEY_PREDATOR] = (std::uint64_t)blit.Predator;
 	f[KEY_Z_NUMERATOR] = (std::uint64_t)blit.ZNumerator;
 	f[KEY_Z_DENOMINATOR] = (std::uint64_t)blit.ZDenominator;
-	f[KEY_Z_WRAP] = (std::uint64_t)blit.ZWrap;
+	f[KEY_Z_WRAP] = Add(Add(Add(FNV64_BASIS, blit.ZWrap), blit.ZColumn), blit.ZRow);
 	if (blit.Line >= GPU_WAVE_CUSTOM) {
 		f[KEY_TINT] = Add(FNV64_BASIS, blit.Tint);
 	}

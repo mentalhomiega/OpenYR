@@ -47,6 +47,8 @@ enum GpuLineKind
 	GPU_LINE_SONIC,
 	// An ion blast's shockwave (GpuDraw_Ion_Blast).
 	GPU_LINE_ION,
+	// The glow of a RING1 animation (GpuDraw_Ring_Glow).
+	GPU_LINE_RING,
 	// A depth glow line. Its pixels are added to the list as a light blit of the line's strength, not as a line.
 	GPU_LINE_GLOW
 };
@@ -96,6 +98,10 @@ struct GpuBlit
 	int ZDenominator;
 	int ZWrap;
 
+	// For a blit that plots line pixels with Desc.ZRead: the depth buffer is read this far from each pixel.
+	int ZColumn;
+	int ZRow;
+
 	int AlphaLevel;
 
 	// The 565 colour of a solid fill, which the GPU writes untested; -1 for a blit.
@@ -119,6 +125,9 @@ struct GpuBlit
 	// colour it takes, from the target as it stood before the blast; 0 leaves the pixel alone. A pixel in row r is
 	// replaced where the depth buffer value under it, ZFraction rows further down, is above ZFirst - r as a 16-bit
 	// number, and where the pixel it takes lies left of area column Tint[0] and above area row Tint[1].
+	// With Desc.ZRead a line pixel is drawn where ZFirst less its ZShape offset is below the depth buffer value, a sonic
+	// wave's in row r where ZFirst - r is, as a 16-bit number, and a ring glow's where that number is not above it. A ring
+	// glow holds its colour as 0xRRGGBB, and Pixels its brightness at each pixel.
 	int Line;
 	GpuLineKind LineKind;
 
@@ -312,8 +321,9 @@ void GpuDraw_Begin(Surface & target, Rect const & area, bool render = false);
 // the GPU could not draw is drawn into the target in software. The checks log their lines here.
 bool GpuDraw_End(void);
 
-// Records a pixel of the object pass; true means the GPU draws it and the caller must not.
-bool GpuDraw_Pixel(Surface const & surface, Point2D const & pixel, unsigned short colour);
+// Records a pixel of the object pass that shows where depth is below the depth buffer's value under it; true means the
+// GPU tests and draws it and the caller must not.
+bool GpuDraw_Pixel(Surface const & surface, Point2D const & pixel, unsigned short colour, int depth);
 
 // Records a solid fill of the object pass, clipped to the surface; true means the GPU draws it and
 // the caller must not.
@@ -328,6 +338,11 @@ bool GpuDraw_Brighten(Surface const & surface, Rect const & clip, Rect const & d
 // shifts holds a value for each pixel of dest, row after row, and depth the wave's depth in the first row, as
 // GpuBlit::Line describes them. True means the GPU draws it and the caller must not touch the surface.
 bool GpuDraw_Ion_Blast(Surface const & surface, Rect const & dest, unsigned char const * shifts, int depth);
+
+// Records the glow of a RING1 animation over dest, which the caller has clipped to the depth buffer and locked surface
+// for. values holds the brightness of each pixel of dest, row after row, colour is 0xRRGGBB, and depth the glow's depth in
+// the first row. True means the GPU draws it and the caller must not touch the surface.
+bool GpuDraw_Ring_Glow(Surface const & surface, Rect const & dest, unsigned char const * values, int colour, unsigned short depth);
 
 // True while a pass records and GpuVoxels is on: a voxel object prepared now should be handed to
 // GpuDraw_Voxel_Part.
@@ -433,6 +448,10 @@ bool GpuDraw_Line_Begin(Surface const & surface, GpuLineKind kind, int colour, i
 // Records a pixel the line plots with its GpuBlit::Pixels value; a value of 0 or less records
 // nothing. True means the GPU draws it and the caller must not.
 bool GpuDraw_Line_Pixel(int x, int y, int value);
+
+// Records a pixel that the line plots where depth is below the depth buffer's value, which is read zcolumn, zrow pixels
+// from it. The caller records every pixel the line covers: true means the GPU tests and draws it.
+bool GpuDraw_Line_Pixel(int x, int y, int value, unsigned short depth, int zcolumn = 0, int zrow = 0);
 
 void GpuDraw_Line_End(void);
 

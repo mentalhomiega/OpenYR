@@ -236,7 +236,9 @@ WaveClass::~WaveClass(void)
 /// <param name="yscreen">The screen row of the pixel.</param>
 /// <param name="buffer">Pointer to the screen pixel to distort.</param>
 /// <param name="cliprect">The clipping rectangle the replacement may be lifted from.</param>
-void WaveClass::Set_Sonic_Pixel(int x, int xoff, int y, int yscreen, unsigned short * buffer, Rect const & cliprect) const
+/// <param name="ground">The depth buffer value under the pixel.</param>
+/// <param name="wave">The wave's depth, which must lie below ground for the pixel to change.</param>
+void WaveClass::Set_Sonic_Pixel(int x, int xoff, int y, int yscreen, unsigned short * buffer, Rect const & cliprect, unsigned short ground, unsigned short wave) const
 {
 	// A wave longer or wider than the tables, which a long weapon range or a large view allows,
 	// takes the last entry rather than whatever lies past the table.
@@ -244,7 +246,11 @@ void WaveClass::Set_Sonic_Pixel(int x, int xoff, int y, int yscreen, unsigned sh
 	int radius = RadiusTable[std::min(y, _RADIUS_TABLE_SIZE - 1)][across];
 	int amplitude = abs(SineTable[std::clamp(WaveEC + radius, 0, _SINE_TABLE_SIZE - 1)]);
 
-	if (_sonic_recording && GpuDraw_Line_Pixel(x, yscreen, amplitude + 1)) {
+	// The GPU tests the depth of a recorded pixel itself.
+	if (_sonic_recording && GpuDraw_Line_Pixel(x, yscreen, amplitude + 1, wave)) {
+		return;
+	}
+	if (ground <= wave) {
 		return;
 	}
 
@@ -337,10 +343,15 @@ unsigned short WaveClass::Custom_Tint(unsigned short color, int mult, int const 
 /// <param name="buffer">Pointer to the screen pixel to brighten.</param>
 /// <param name="mult">The strength of the brightening. The wave fades this out
 /// over its life.</param>
-void WaveClass::Set_Laser_Pixel(int x, int y, unsigned short * buffer, int mult) const
+/// <param name="ground">The depth buffer value under the pixel.</param>
+/// <param name="wave">The wave's depth, which must lie below ground for the pixel to change.</param>
+void WaveClass::Set_Laser_Pixel(int x, int y, unsigned short * buffer, int mult, unsigned short ground, unsigned short wave) const
 {
 	// The GPU map pass draws a recorded pixel as a sonic pixel of amplitude 0, which takes no shift and tints by the line's strength.
-	if (_sonic_recording && GpuDraw_Line_Pixel(x, y, 1)) {
+	if (_sonic_recording && GpuDraw_Line_Pixel(x, y, 1, wave)) {
+		return;
+	}
+	if (ground <= wave) {
 		return;
 	}
 	if (HasCustomColor) {
@@ -810,9 +821,7 @@ void WaveClass::Draw_Sonic(Point2D const & point, Rect const & cliprect)
 							int x;
 							int ypos = abs(y - yoff - WaveStartMiddle.Y);
 							for (x = xstart; x <= xstop; x++) {
-								if (*zoffset > zval) {
-									Set_Sonic_Pixel(x, xoff, ypos, y, dest, cliprect);
-								}
+								Set_Sonic_Pixel(x, xoff, ypos, y, dest, cliprect, *zoffset, zval);
 								++zoffset;
 								dest++;
 							}
@@ -845,9 +854,7 @@ void WaveClass::Draw_Sonic(Point2D const & point, Rect const & cliprect)
 							int zy = y - TacticalRect.Y;
 							int ypos = abs(y - yoff - WaveStartMiddle.Y);
 							for (int x = xstart; x <= xstop; x++) {
-								if (*(unsigned short *)DepthBuffer->Get_Buffer_Offset(Point2D(xpos, zy)) > zval) {
-									Set_Sonic_Pixel(x, xoff, ypos, y, dest, cliprect);
-								}
+								Set_Sonic_Pixel(x, xoff, ypos, y, dest, cliprect, *DepthBuffer->Get_Buffer_Offset(Point2D(xpos, zy)), zval);
 								xpos++;
 								dest++;
 							}
@@ -890,9 +897,7 @@ void WaveClass::Draw_Sonic(Point2D const & point, Rect const & cliprect)
 							int x;
 							int ypos = abs(y - yoff - WaveStartMiddle.Y);
 							for (x = xstart; x >= xstop; x--) {
-								if (*zptr > zval) {
-									Set_Sonic_Pixel(x, xoff, ypos, y, dest, cliprect);
-								}
+								Set_Sonic_Pixel(x, xoff, ypos, y, dest, cliprect, *zptr, zval);
 								zptr--;
 								dest--;
 							}
@@ -927,9 +932,7 @@ void WaveClass::Draw_Sonic(Point2D const & point, Rect const & cliprect)
 							int xpos = xstart;
 							int ypos = abs(y - yoff - WaveStartMiddle.Y);
 							for (int x = xstart; x >= xstop; x--) {
-								if (*(unsigned short *)DepthBuffer->Get_Buffer_Offset(Point2D(xpos, zy)) > zval) {
-									Set_Sonic_Pixel(x, xoff, ypos, y, dest, cliprect);
-								}
+								Set_Sonic_Pixel(x, xoff, ypos, y, dest, cliprect, *DepthBuffer->Get_Buffer_Offset(Point2D(xpos, zy)), zval);
 								xpos--;
 								dest--;
 							}
@@ -987,8 +990,10 @@ void WaveClass::Draw_Laser(Point2D const & point, Rect const & cliprect)
 				int ystart = yoff + DrawData.BaseY;
 				int yend = std::min(DrawData.Count + ystart - 1, bottom);
 
-				int const tint[6] = {ColorScale[0], ColorScale[1], ColorScale[2], ColorAdd[0], ColorAdd[1], ColorAdd[2]};
-				_sonic_recording = HasCustomColor && GpuDraw_Line_Begin(*LogicalSurface, GPU_LINE_SONIC, Direction, LaserEC, tint);
+				int const custom[6] = {ColorScale[0], ColorScale[1], ColorScale[2], ColorAdd[0], ColorAdd[1], ColorAdd[2]};
+				// The stock laser's brightening of red in the terms of a custom colour.
+				int const stock[6] = {256, 0, 0, 0, 0, 0};
+				_sonic_recording = GpuDraw_Line_Begin(*LogicalSurface, GPU_LINE_SONIC, Direction, LaserEC, HasCustomColor ? custom : stock);
 
 				unsigned short base_z = DepthBuffer->Get_Scroll_Delta(zpix);
 				unsigned short depth = base_z - ystart - 2;
@@ -1023,9 +1028,7 @@ void WaveClass::Draw_Laser(Point2D const & point, Rect const & cliprect)
 
 							int x = xstart;
 							for (; x <= xstop; x++) {
-								if (*zoff > depth) {
-									Set_Laser_Pixel(x, y, scrptr, LaserEC);
-								}
+								Set_Laser_Pixel(x, y, scrptr, LaserEC, *zoff, depth);
 								++zoff;
 								scrptr++;
 							}
@@ -1062,9 +1065,7 @@ void WaveClass::Draw_Laser(Point2D const & point, Rect const & cliprect)
 							int ypos = y - TacticalRect.Y;
 
 							for (int x = xstart; x <= xstop; x++) {
-								if (*(unsigned short *)DepthBuffer->Get_Buffer_Offset(Point2D(x, ypos)) > depth) {
-									Set_Laser_Pixel(x, y, scrptr, LaserEC);
-								}
+								Set_Laser_Pixel(x, y, scrptr, LaserEC, *DepthBuffer->Get_Buffer_Offset(Point2D(x, ypos)), depth);
 								scrptr++;
 							}
 						}

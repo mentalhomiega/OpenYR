@@ -9,6 +9,8 @@ $input v_texcoord0, v_texcoord1, v_texcoord2, v_texcoord3
 //   v_texcoord2     x: depth of the first row, y: fraction, z: numerator, w: denominator (0 when every row has x)
 //   v_texcoord3     x: depth step, y: offset of its depth shape in s_zshape (-1 for none), z: kind,
 //                   w: 1 to skip the depth test
+// The kinds that plot line pixels (7 and 10 to 13) test each pixel's depth, x of v_texcoord2 less its depth shape, at the
+// area pixel y columns and z rows away from it.
 // Kind: 0 copy, 1 darken, 2 75% source, 3 half, 4 25% source, 5 the area's base picture, 6 copy without depth test,
 // 7 a solid fill of the 565 colour in v_texcoord1.x, 8 a shadow's coverage written as 1 into the shadow mask,
 // 9 the base picture darkened by the shadow mask in s_shadow, 10 a spot light's brightening factor
@@ -17,10 +19,12 @@ $input v_texcoord0, v_texcoord1, v_texcoord2, v_texcoord3
 // 12 additive line pixels whose index is the alpha buffer value (v_texcoord1.z holds 0xRRGGBB), 13 antialiased line
 // pixels whose index is the colour weight plus 1 (v_texcoord1.z holds 0xRRGGBB; the target's weight goes out in alpha),
 // 14 sonic wave pixels whose index is the amplitude plus 1, shifted and tinted from s_snapshot (v_texcoord1.z holds
-// the facing plus 8 for a magnetron beam or 16 for a custom colour, w the tint at amplitude 0), 15 ion blast pixels
+// the facing plus 8 for a magnetron beam or 16 for a custom colour, w the tint at amplitude 0; v_texcoord3.w holds the
+// wave's depth in the first row), 15 ion blast pixels
 // whose index is the number of rows below the pixel that its colour comes from in s_snapshot (v_texcoord2 holds x the
 // wave's depth in the first row, y the rows the depth buffer is read further down, z and w the area column and row
-// the source pixel must lie before).
+// the source pixel must lie before), 16 ring glow pixels whose index is the brightness, added to s_snapshot
+// (v_texcoord1.z holds the colour as 0xRRGGBB, v_texcoord2.x the glow's depth in the first row).
 // The second output is for the scene target's voxel attachment (code/gpumap.cpp): the base picture empties it, and the
 // blend keeps it under every other blit.
 // u_scale: x the scale the target is drawn at, 1 to 4 (a blit's coordinates stay in map pixels, so the target shows
@@ -42,6 +46,19 @@ uniform vec4 u_scale;
 SAMPLER2D(s_fade, 10);
 uniform vec4 u_fade;
 
+// The depth in blit row row of a wave whose first row has the depth first: it falls by one a row as a 16-bit number.
+int Wave_Depth(float first, int row)
+{
+	int depth = int(first + 0.5) - row;
+	return depth < 0 ? depth + 65536 : depth;
+}
+
+// The channels of a 565 colour as 8 bits, the top bits repeated below.
+ivec3 Widen565(ivec3 c)
+{
+	return c * ivec3(8, 4, 8) + c / ivec3(4, 16, 4);
+}
+
 void main()
 {
 	gl_FragData[1] = vec4_splat(0.0);
@@ -62,6 +79,14 @@ void main()
 		return;
 	}
 
+	int width = int(v_texcoord1.y + 0.5);
+	if ((kind == 7 || (kind >= 10 && kind <= 13)) && v_texcoord3.w < 0.5) {
+		ivec2 tested = area + ivec2(floor(v_texcoord2.yz + vec2(0.5, 0.5)));
+		if (!Row_Depth_Passes(local, tested, width, vec4(v_texcoord2.x, 0.0, 1.0, 0.0), v_texcoord3)) {
+			discard;
+		}
+	}
+
 	if (kind == 7) {
 		gl_FragData[0] = vec4(Rgb565(int(v_texcoord1.x + 0.5)), 1.0);
 		return;
@@ -69,7 +94,6 @@ void main()
 
 	int scale = int(u_scale.x + 0.5);
 	ivec2 sub = min(ivec2(floor(fract(v_texcoord0.zw) * float(scale))), ivec2(scale - 1, scale - 1));
-	int width = int(v_texcoord1.y + 0.5);
 	// Offsets are whole numbers, and adding 0.5 would round them from 2^23 up, where a float spaces by one.
 	int offset = int(v_texcoord1.x);
 	int index = Fetch8(s_index, offset + local.y * width + local.x);
@@ -99,6 +123,9 @@ void main()
 
 	if (kind == 14) {
 		// WaveClass::Sonic_Shift and WaveClass::Sonic_Tint.
+		if (Fetch16(s_zbuf, Ring(area, u_ring[0])) <= Wave_Depth(v_texcoord3.w, local.y)) {
+			discard;
+		}
 		int amplitude = index - 1;
 		int wave = int(v_texcoord1.z + 0.5);
 		int facing = wave % 8;
@@ -130,18 +157,27 @@ void main()
 
 	if (kind == 15) {
 		// IonBlastClass::Draw_It.
-		int wave = int(v_texcoord2.x + 0.5) - local.y;
-		if (wave < 0) {
-			wave += 65536;
-		}
 		ivec2 source = area + ivec2(0, index);
 		if (area.x >= int(v_texcoord2.z + 0.5) || source.y >= int(v_texcoord2.w + 0.5)) {
 			discard;
 		}
-		if (Fetch16(s_zbuf, Ring(area + ivec2(0, int(v_texcoord2.y + 0.5)), u_ring[0])) <= wave) {
+		if (Fetch16(s_zbuf, Ring(area + ivec2(0, int(v_texcoord2.y + 0.5)), u_ring[0])) <= Wave_Depth(v_texcoord2.x, local.y)) {
 			discard;
 		}
 		gl_FragData[0] = vec4(texelFetch(s_snapshot, source * scale + sub, 0).xyz, 1.0);
+		return;
+	}
+
+	if (kind == 16) {
+		// Ring_Glow_Light.
+		if (Fetch16(s_zbuf, Ring(area, u_ring[0])) < Wave_Depth(v_texcoord2.x, local.y)) {
+			discard;
+		}
+		int c = int(v_texcoord1.z);
+		ivec3 colour = ivec3((c / 65536) % 256, (c / 256) % 256, c % 256);
+		ivec3 under = ivec3(floor(texelFetch(s_snapshot, area * scale + sub, 0).xyz * vec3(31.0, 63.0, 31.0) + 0.5));
+		ivec3 lit = Widen565(under) + (Widen565(ivec3(index / 8, index / 4, index / 8)) * colour + 127) / 255;
+		gl_FragData[0] = vec4(vec3(min(lit, ivec3(255, 255, 255)) / ivec3(8, 4, 8)) * vec3(1.0 / 31.0, 1.0 / 63.0, 1.0 / 31.0), 1.0);
 		return;
 	}
 

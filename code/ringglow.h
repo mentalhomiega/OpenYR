@@ -19,5 +19,8 @@ class Surface;
 // a depth test against the tactical depth buffer.
 void Ring_Glow_Add(Point2D const & center, int elapsed, int duration, int depth, Rect const & cliprect);
 
+// The 565 colour pixel takes where the glow's texture has the grey value; colour is the glow's, 0xRRGGBB.
+unsigned short Ring_Glow_Light(unsigned short pixel, int value, int colour);
+
 // Draws the queued glows onto the surface, which holds 16-bit pixels, and empties the queue.
 void Ring_Glow_Flush(Surface & surface);

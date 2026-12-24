@@ -1,0 +1,33 @@
+; Effects that test their depth pixel by pixel, drawn by the GPU map pass (docs/GPU_DRAW_ALL.md, stage 1): Tesla bolts, a Prism beam, a Magnetron beam, the
+; two laser waves and RING1 glows cross and pass behind buildings. The record carries each pixel's depth and the shader tests it, so nothing here reads the software's tile layer.
+; Expected: "GPU_FALLBACKS 0". Before a laser wave without a custom colour and a RING1 glow were recorded, every pass that showed one was drawn in software
+; and the line counted them as "target locked outside a blit".
+; Run: scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/gpu-line-depth.txt -Seconds 120 -Country 8 -Width 1280 -Height 720 -Settings "[Video]`nGpuRender=yes`nGpuTerrain=yes" -Filter "GPU_FALLBACKS|GPU_DIFF|Exception|: quit"
+5 rules gpu-line-depth.ini
+10 command CenterBase
+12 reveal
+15 own GAPOWR 54 38
+16 own GAPOWR 54 42
+17 own GAPOWR 57 40
+18 own GAPILE 57 44
+20 own TELE 50 40
+21 own TTNK 50 42
+22 own SREF 50 44
+23 own MTNK 50 37
+24 own HTNK 50 46
+25 own TTNK 60 47
+26 own SREF 60 37
+30 view 55 41
+90 forceattack TELE 59 41
+91 forceattack TTNK 53 41
+92 forceattack SREF 59 43
+93 forceattack MTNK 58 38
+94 forceattack HTNK 58 46
+100 playanim RING1 55 41
+130 playanim RING1 56 43
+135 playanim RING1 53 40
+150 panview 40 20
+160 panview -60 10
+200 playanim RING1 55 41
+300 gpufallbacks
+301 quit

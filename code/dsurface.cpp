@@ -1109,16 +1109,22 @@ bool DSurface::Draw_Depth_Glow_Line(Rect const & cliprect, Point2D const & start
 	Bytes_Per_Pixel();
 	void * buffer = Lock(start);
 
-	// While the GPU draws the object pass, the pixels that pass the depth test here are recorded as a light of this strength.
-	bool const record = buffer != NULL && glow_strength > 0 && glow_strength < 256 && GpuDraw_Line_Begin(*this, GPU_LINE_GLOW, 0, 0);
+	// While the GPU draws the object pass, the pixels are recorded as a light of this strength, which tests their depth.
+	bool const record = buffer != NULL && DepthBuffer != NULL && !write_depth && glow_strength > 0 && glow_strength < 256 && GpuDraw_Line_Begin(*this, GPU_LINE_GLOW, 0, 0);
 	char const * const origin = (char const *)buffer - start.Y * Stride() - start.X * 2;
-	// Brightens one pixel that passed the depth test: each channel gains glow_strength 256ths of itself.
-	auto plot = [&](unsigned short * pixel) {
+	// Brightens one pixel that passes the depth test: each channel gains glow_strength 256ths of itself.
+	auto plot = [&](unsigned short * pixel, unsigned short * zpixel, unsigned short depth) {
 		if (record) {
 			std::ptrdiff_t const position = (char const *)pixel - origin;
-			if (GpuDraw_Line_Pixel((int)(position % Stride()) / 2, (int)(position / Stride()), glow_strength)) {
+			if (GpuDraw_Line_Pixel((int)(position % Stride()) / 2, (int)(position / Stride()), glow_strength, depth)) {
 				return;
 			}
+		}
+		if (depth >= *zpixel) {
+			return;
+		}
+		if (write_depth) {
+			*zpixel = depth;
 		}
 		RGBClass const rgb = Deconstruct_Hicolor_Pixel(*pixel);
 		int const red = std::min(255, ((glow_strength * rgb.Get_Red()) >> 8) + rgb.Get_Red());
@@ -1178,12 +1184,7 @@ bool DSurface::Draw_Depth_Glow_Line(Rect const & cliprect, Point2D const & start
 			int offset = 0;
 			for (int i = abs_dz; i != 0; i--) {
 
-				if ((unsigned short)z < *zbuffer) {
-					plot((unsigned short *)((char *)buffer + offset));
-					if (write_depth) {
-						*zbuffer = (unsigned short)z;
-					}
-				}
+				plot((unsigned short *)((char *)buffer + offset), zbuffer, z);
 
 				if (xdelta > 0) {
 					buffer = (unsigned char *)buffer + pitch;
@@ -1221,12 +1222,7 @@ bool DSurface::Draw_Depth_Glow_Line(Rect const & cliprect, Point2D const & start
 		if (dx > 0) {
 			do {
 
-				if ((unsigned short)z < *zbuffer) {
-					plot((unsigned short *)buffer + offset);
-					if (write_depth) {
-						*zbuffer = (unsigned short)z;
-					}
-				}
+				plot((unsigned short *)buffer + offset, zbuffer, z);
 
 				if (ydelta > 0) {
 					buffer = (unsigned char *)buffer + pitch;
@@ -1263,12 +1259,7 @@ bool DSurface::Draw_Depth_Glow_Line(Rect const & cliprect, Point2D const & start
 			int offset = 0;
 			for (int i = abs_dy; i != 0; i--) {
 
-				if ((unsigned short)z < *zbuffer) {
-					plot((unsigned short *)((char *)buffer + offset));
-					if (write_depth) {
-						*zbuffer = (unsigned short)z;
-					}
-				}
+				plot((unsigned short *)((char *)buffer + offset), zbuffer, z);
 
 				if (xdelta > 0) {
 					zbuffer++;
@@ -1447,15 +1438,36 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 	}
 
 	// While the GPU draws the object pass, each step records the line pixel and its neighbour with the
-	// colour weight each takes.
-	bool const record = GpuDraw_Is_Rendering(*this) && GpuDraw_Line_Begin(*this, GPU_LINE_ANTIALIASED,
+	// colour weight each takes. Both show where the line pixel passes the depth test.
+	bool const record = !write_depth && GpuDraw_Is_Rendering(*this) && GpuDraw_Line_Begin(*this, GPU_LINE_ANTIALIASED,
 		(red << 16) | (green << 8) | blue, (blend_red ? GPU_LINE_RED : 0) | (blend_green ? GPU_LINE_GREEN : 0) | (blend_blue ? GPU_LINE_BLUE : 0));
 	char const * const origin = (char const *)buffer - start.Y * Stride() - start.X * 2;
-	auto const record_pair = [&](void const * line, int lidx, void const * neighbor, int oidx) {
-		std::ptrdiff_t const loffset = (char const *)line - origin;
-		std::ptrdiff_t const noffset = (char const *)neighbor - origin;
-		GpuDraw_Line_Pixel((int)(loffset % Stride()) / 2, (int)(loffset / Stride()), std::clamp(lidx, 0, 254) + 1);
-		GpuDraw_Line_Pixel((int)(noffset % Stride()) / 2, (int)(noffset / Stride()), std::clamp(oidx, 0, 254) + 1);
+	// The neighbours, which read their depth elsewhere than at their own pixel, go after the line pixels to keep the runs long.
+	struct NeighborPixel
+	{
+		Point2D At;
+		int Value;
+		unsigned short Depth;
+		Point2D Tested;
+	};
+	static std::vector<NeighborPixel> neighbors;
+	neighbors.clear();
+	// The entry of the depth buffer tested lies lag pixels left of the line pixel.
+	auto const record_pair = [&](void const * line, int lidx, void const * neighbor, int oidx, unsigned short depth, int lag) {
+		auto const place = [&](void const * pixel) {
+			std::ptrdiff_t const offset = (char const *)pixel - origin;
+			return(Point2D((int)(offset % Stride()) / 2, (int)(offset / Stride())));
+		};
+		Point2D const at = place(line);
+		Point2D const beside = place(neighbor);
+		GpuDraw_Line_Pixel(at.X, at.Y, std::clamp(lidx, 0, 254) + 1, depth, -lag);
+		neighbors.push_back(NeighborPixel{ beside, std::clamp(oidx, 0, 254) + 1, depth, Point2D(at.X - lag - beside.X, at.Y - beside.Y) });
+	};
+	auto const end_record = [&]() {
+		for (NeighborPixel const & pixel : neighbors) {
+			GpuDraw_Line_Pixel(pixel.At.X, pixel.At.Y, pixel.Value, pixel.Depth, pixel.Tested.X, pixel.Tested.Y);
+		}
+		GpuDraw_Line_End();
 	};
 
 	/*
@@ -1507,10 +1519,12 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 					int otherweight = 0;
 					do {
 						int cov = *abuffer;
-						if (z < *zbuffer) {
-							if (cov && record) {
-								record_pair((char *)buffer + 2 * xoff, (int)((double)weight * intensity), (char *)buffer + neighoff, (int)((double)otherweight * intensity));
-							} else if (cov) {
+						if (record) {
+							if (cov) {
+								record_pair((char *)buffer + 2 * xoff, (int)((double)weight * intensity), (char *)buffer + neighoff, (int)((double)otherweight * intensity), z, 0);
+							}
+						} else if (z < *zbuffer) {
+							if (cov) {
 								int lidx = (int)((double)weight * intensity);
 								int oidx = (int)((double)otherweight * intensity);
 								int lbk = GradientTable[256 - lidx];
@@ -1616,10 +1630,12 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 					int i = abs_dy;
 					do {
 						int cov = *abuffer;
-						if (z < *zbuffer) {
-							if (cov && record) {
-								record_pair((char *)buffer + byteoff, (int)((double)weight * intensity), (char *)buffer + byteoff + 2, (int)((double)otherweight * intensity));
-							} else if (cov) {
+						if (record) {
+							if (cov) {
+								record_pair((char *)buffer + byteoff, (int)((double)weight * intensity), (char *)buffer + byteoff + 2, (int)((double)otherweight * intensity), z, 0);
+							}
+						} else if (z < *zbuffer) {
+							if (cov) {
 								int lidx = (int)((double)weight * intensity);
 								int oidx = (int)((double)otherweight * intensity);
 								int nbk = GradientTable[256 - oidx];
@@ -1730,10 +1746,12 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 					int neighoff = 2 * half_pitch;
 					do {
 						int cov = *abuffer;
-						if (z < *zbuffer) {
-							if (cov && record) {
-								record_pair((char *)buffer + 2 * xoff, (int)((double)weight * intensity), (char *)buffer + neighoff, (int)((double)otherweight * intensity));
-							} else if (cov) {
+						if (record) {
+							if (cov) {
+								record_pair((char *)buffer + 2 * xoff, (int)((double)weight * intensity), (char *)buffer + neighoff, (int)((double)otherweight * intensity), z, xoff / 2);
+							}
+						} else if (z < *zbuffer) {
+							if (cov) {
 								int lidx = (int)((double)weight * intensity);
 								int oidx = (int)((double)otherweight * intensity);
 								int nf = GradientTable[oidx];
@@ -1831,10 +1849,12 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 					int yadjust = zwrap + astep;
 					do {
 						int cov = *abuffer;
-						if (z < *zbuffer) {
-							if (cov && record) {
-								record_pair((char *)buffer + byteoff, (int)((double)weight * intensity), (char *)buffer + byteoff + 2, (int)((double)otherweight * intensity));
-							} else if (cov) {
+						if (record) {
+							if (cov) {
+								record_pair((char *)buffer + byteoff, (int)((double)weight * intensity), (char *)buffer + byteoff + 2, (int)((double)otherweight * intensity), z, 0);
+							}
+						} else if (z < *zbuffer) {
+							if (cov) {
 								int lidx = (int)((double)weight * intensity);
 								int oidx = (int)((double)otherweight * intensity);
 								int lf = GradientTable[lidx];
@@ -1925,14 +1945,14 @@ bool DSurface::Draw_Depth_Antialiased_Line(Rect const & cliprect, Point2D const 
 		}
 
 		if (record) {
-			GpuDraw_Line_End();
+			end_record();
 		}
 		Unlock();
 		return(true);
 	}
 
 	if (record) {
-		GpuDraw_Line_End();
+		end_record();
 	}
 	Unlock();
 	return(false);
@@ -2502,24 +2522,21 @@ bool DSurface::Draw_Depth_Shaded_Line(Rect const & cliprect, Point2D const & sta
 	Point2D const end = span.end;
 	auto [buffer, zbuffer, abuffer, z, zwidth] = buffers;
 
-	// While the GPU draws the object pass, the line's pixels are recorded at the depth and alpha tested here.
-	bool const record = GpuDraw_Line_Begin(*this, GPU_LINE_SHADED, (unsigned short)color, fade);
+	// While the GPU draws the object pass, the line's pixels are recorded with their depth and the alpha read here.
+	bool const record = !write_depth && GpuDraw_Line_Begin(*this, GPU_LINE_SHADED, (unsigned short)color, fade);
 	char const * const origin = (char const *)buffer - start.Y * Stride() - start.X * 2;
-	auto const plot = [&](unsigned short * pixel, int v) {
-		if (record) {
-			std::ptrdiff_t const offset = (char const *)pixel - origin;
-			if (GpuDraw_Line_Pixel((int)(offset % Stride()) / 2, (int)(offset / Stride()), v)) {
-				return;
-			}
-		}
-		*pixel = Shade_Line_Pixel(*pixel, color, v, fade);
-	};
 
 	Walk_Depth_Line<true>(Stride(), buffer, zbuffer, abuffer, z, zwidth, end.X - start.X, end.Y - start.Y, span.zend - span.zstart,
 		[&](unsigned short * pixel, unsigned short * zpixel, unsigned short * apixel, unsigned short depth) {
 			int v = shade_by_alpha ? *apixel : 127;
+			if (record) {
+				std::ptrdiff_t const offset = (char const *)pixel - origin;
+				if (GpuDraw_Line_Pixel((int)(offset % Stride()) / 2, (int)(offset / Stride()), v, depth)) {
+					return;
+				}
+			}
 			if (depth < *zpixel && v != 0) {
-				plot(pixel, v);
+				*pixel = Shade_Line_Pixel(*pixel, color, v, fade);
 				if (write_depth) {
 					*zpixel = depth;
 				}
@@ -2630,20 +2647,20 @@ bool DSurface::Draw_Depth_Additive_Line(Rect const & cliprect, Point2D const & s
 	Point2D const end = span.end;
 	auto [buffer, zbuffer, abuffer, z, zwidth] = buffers;
 
-	// While the GPU draws the object pass, the line's pixels are recorded at the depth and alpha tested here.
+	// While the GPU draws the object pass, the line's pixels are recorded with their depth and the alpha read here.
 	bool const record = GpuDraw_Line_Begin(*this, GPU_LINE_ADDITIVE, (red << 16) | (green << 8) | blue, 0);
 	char const * const origin = (char const *)buffer - start.Y * Stride() - start.X * 2;
 
 	Walk_Depth_Line<false>(Stride(), buffer, zbuffer, abuffer, z, zwidth, end.X - start.X, end.Y - start.Y, span.zend - span.zstart,
 		[&](unsigned short * pixel, unsigned short * zpixel, unsigned short * apixel, unsigned short depth) {
-			if (depth < *zpixel) {
-				int const alpha = *apixel;
-				if (record) {
-					std::ptrdiff_t const position = (char const *)pixel - origin;
-					if (GpuDraw_Line_Pixel((int)(position % Stride()) / 2, (int)(position / Stride()), alpha)) {
-						return;
-					}
+			int const alpha = *apixel;
+			if (record) {
+				std::ptrdiff_t const position = (char const *)pixel - origin;
+				if (GpuDraw_Line_Pixel((int)(position % Stride()) / 2, (int)(position / Stride()), alpha, depth)) {
+					return;
 				}
+			}
+			if (depth < *zpixel) {
 				*pixel = Add_Beam_Light(*pixel, (alpha * red) >> 7, (alpha * green) >> 7, (alpha * blue) >> 7);
 			}
 		});

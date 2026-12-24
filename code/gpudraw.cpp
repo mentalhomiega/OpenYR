@@ -34,6 +34,7 @@
 #include "objtype.h"
 #include "ovrlight.h"
 #include "perfstat.h"
+#include "ringglow.h"
 #include "slowdraw.h"
 #include "surface.h"
 #include "terrain.h"
@@ -217,6 +218,8 @@ static GpuBlit & Add_Blit(BlitDesc const & desc, int x, int y, int width, int he
 	blit.ZNumerator = znumerator;
 	blit.ZDenominator = zdenominator;
 	blit.ZWrap = zwrap;
+	blit.ZColumn = 0;
+	blit.ZRow = 0;
 	blit.AlphaLevel = alpha;
 	blit.Colour = -1;
 	blit.Slant = 0;
@@ -438,6 +441,23 @@ static unsigned short * Picture_At(std::vector<unsigned short> & picture, int x,
 }
 
 
+static unsigned short Depth_At(int x, int y)
+{
+	return(*DepthBuffer->Get_Buffer_Offset(Point2D(x, y - DepthBuffer->Get_Bounds().Y)));
+}
+
+
+// Whether pixel i of row r of a blit that plots line pixels passes the depth test it was recorded with.
+static bool Line_Depth_Passes(GpuBlit const & blit, int r, int i)
+{
+	if (!blit.Desc.ZRead || DepthBuffer == NULL) {
+		return(true);
+	}
+	int const offset = blit.ZShape >= 0 ? _List.ZShapeArena[blit.ZShape + (std::size_t)r * blit.Width + i] : 0;
+	return(blit.ZFirst - offset < (int)Depth_At(blit.X + i + blit.ZColumn, blit.Y + r + blit.ZRow));
+}
+
+
 // Brightens the picture under a spot light the way Brighten_Color does, each enabled channel by
 // its own value times the shape's over 256.
 static void Replay_Brighten(GpuBlit const & blit, std::vector<unsigned short> & picture)
@@ -449,7 +469,7 @@ static void Replay_Brighten(GpuBlit const & blit, std::vector<unsigned short> & 
 			int const y = blit.Y + r;
 			int const multiplier = shape[r * blit.Pitch + i];
 			unsigned short * const target = Picture_At(picture, x, y);
-			if (multiplier == 0 || target == NULL) {
+			if (multiplier == 0 || target == NULL || !Line_Depth_Passes(blit, r, i)) {
 				continue;
 			}
 			unsigned short & pixel = *target;
@@ -489,10 +509,31 @@ static void Replay_Ion_Blast(GpuBlit const & blit, std::vector<unsigned short> &
 }
 
 
+// Lights the picture under a ring glow the way Ring_Glow_Flush does.
+static void Replay_Ring_Glow(GpuBlit const & blit, std::vector<unsigned short> & picture)
+{
+	unsigned char const * const values = &_List.PixelArena[blit.Pixels];
+	for (int r = 0; r < blit.Height; r++) {
+		unsigned short const z = (unsigned short)(blit.ZFirst - r);
+		for (int i = 0; i < blit.Width; i++) {
+			unsigned short * const target = Picture_At(picture, blit.X + i, blit.Y + r);
+			int const value = values[r * blit.Width + i];
+			if (value != 0 && target != NULL && z <= Depth_At(blit.X + i, blit.Y + r)) {
+				*target = Ring_Glow_Light(*target, value, blit.Line);
+			}
+		}
+	}
+}
+
+
 static void Replay_Line(GpuBlit const & blit, std::vector<unsigned short> & picture)
 {
 	if (blit.LineKind == GPU_LINE_ION) {
 		Replay_Ion_Blast(blit, picture);
+		return;
+	}
+	if (blit.LineKind == GPU_LINE_RING) {
+		Replay_Ring_Glow(blit, picture);
 		return;
 	}
 	unsigned char const * values = &_List.PixelArena[blit.Pixels];
@@ -501,11 +542,12 @@ static void Replay_Line(GpuBlit const & blit, std::vector<unsigned short> & pict
 		std::vector<unsigned short> const before = picture;
 		FacingType const facing = (FacingType)(blit.Line & 7);
 		for (int r = 0; r < blit.Height; r++) {
+			unsigned short const wave = (unsigned short)(blit.ZFirst - r);
 			for (int i = 0; i < blit.Width; i++) {
 				int const x = blit.X + i;
 				int const y = blit.Y + r;
 				int const value = values[r * blit.Width + i];
-				if (value == 0 || !_Area.Is_Point_Within(Point2D(x, y))) {
+				if (value == 0 || !_Area.Is_Point_Within(Point2D(x, y)) || Depth_At(x, y) <= wave) {
 					continue;
 				}
 				Point2D const shift = WaveClass::Sonic_Shift(value - 1, facing);
@@ -530,7 +572,7 @@ static void Replay_Line(GpuBlit const & blit, std::vector<unsigned short> & pict
 			int const y = blit.Y + r;
 			int const value = values[r * blit.Width + i];
 			unsigned short * const target = Picture_At(picture, x, y);
-			if (value == 0 || target == NULL) {
+			if (value == 0 || target == NULL || !Line_Depth_Passes(blit, r, i)) {
 				continue;
 			}
 			unsigned short & pixel = *target;
@@ -576,6 +618,9 @@ static void Replay(std::vector<unsigned short> & picture)
 					*target = (unsigned short)blit.Colour;
 				}
 			}
+			continue;
+		}
+		if (blitclass == GPU_BLIT_FILL && !Line_Depth_Passes(blit, 0, 0)) {
 			continue;
 		}
 		if (blitclass == GPU_BLIT_FILL) {
@@ -950,11 +995,32 @@ bool GpuDraw_Ion_Blast(Surface const & surface, Rect const & dest, unsigned char
 }
 
 
+bool GpuDraw_Ring_Glow(Surface const & surface, Rect const & dest, unsigned char const * values, int colour, unsigned short depth)
+{
+	if (&surface != _Target || DepthBuffer == NULL) {
+		return(false);
+	}
+	_Locks--;
+	Mark_Lock_Recorded();
+	GpuBlit & blit = Add_Special_Blit(dest.X, dest.Y, dest.Width, dest.Height, true);
+	blit.Line = colour;
+	blit.LineKind = GPU_LINE_RING;
+	blit.ZFirst = depth;
+	std::memcpy(&_List.PixelArena[blit.Pixels], values, (std::size_t)dest.Width * dest.Height);
+	return(_Render);
+}
+
+
 struct LinePixel
 {
 	int X;
 	int Y;
 	int Value;
+	// Unused without Tested.
+	unsigned short Depth;
+	bool Tested;
+	int ZColumn;
+	int ZRow;
 };
 
 static std::vector<LinePixel> _LinePixels;
@@ -1023,22 +1089,90 @@ bool GpuDraw_Text_Begin(Surface const & surface)
 bool GpuDraw_Line_Pixel(int x, int y, int value)
 {
 	if (value > 0) {
-		_LinePixels.push_back(LinePixel{ x, y, std::min(value, 255) });
+		_LinePixels.push_back(LinePixel{ x, y, std::min(value, 255), 0, false, 0, 0 });
 	}
 	return(_Render);
 }
 
 
+bool GpuDraw_Line_Pixel(int x, int y, int value, unsigned short depth, int zcolumn, int zrow)
+{
+	if (value <= 0) {
+		return(_Render);
+	}
+	// A line whose depth changes faster than its place plots one pixel at several depths; the nearest decides.
+	if (!_LinePixels.empty() && _LinePixels.back().X == x && _LinePixels.back().Y == y && _LineKind != GPU_LINE_ANTIALIASED) {
+		_LinePixels.back().Depth = std::min(_LinePixels.back().Depth, depth);
+		return(_Render);
+	}
+	_LinePixels.push_back(LinePixel{ x, y, std::min(value, 255), depth, true, zcolumn, zrow });
+	return(_Render);
+}
+
+
+// The end of the run of line pixels that starts at first. A run holds up to 64 pixels, so that its rectangle stays
+// small, which read their depth at the same place and whose depths a signed byte each can tell apart. A sonic wave is
+// one run, because the GPU copies the target once for each.
+static std::size_t Line_Run_End(std::size_t first)
+{
+	if (_LineKind == GPU_LINE_SONIC) {
+		return(_LinePixels.size());
+	}
+	LinePixel const & head = _LinePixels[first];
+	int nearest = head.Depth;
+	int farthest = head.Depth;
+	std::size_t const limit = std::min(first + 64, _LinePixels.size());
+	std::size_t last = first + 1;
+	for (; last < limit; last++) {
+		LinePixel const & pixel = _LinePixels[last];
+		nearest = std::min<int>(nearest, pixel.Depth);
+		farthest = std::max<int>(farthest, pixel.Depth);
+		if (farthest - nearest > 255 || pixel.ZColumn != head.ZColumn || pixel.ZRow != head.ZRow) {
+			break;
+		}
+	}
+	return(last);
+}
+
+
+// Gives the blit of the line pixels first to last - 1 the depths they are tested at.
+static void Set_Line_Depths(GpuBlit & blit, std::size_t first, std::size_t last)
+{
+	LinePixel const & head = _LinePixels[first];
+	if (!head.Tested) {
+		return;
+	}
+	blit.Desc.ZRead = true;
+	blit.ZColumn = head.ZColumn;
+	blit.ZRow = head.ZRow;
+	if (_LineKind == GPU_LINE_SONIC) {
+		// The depth of a wave falls by one for each row down.
+		blit.ZFirst = (unsigned short)(head.Depth + head.Y - blit.Y);
+		return;
+	}
+	int nearest = head.Depth;
+	for (std::size_t i = first; i < last; i++) {
+		nearest = std::min<int>(nearest, _LinePixels[i].Depth);
+	}
+	blit.ZFirst = nearest + 127;
+	blit.ZShape = (std::int32_t)_List.ZShapeArena.size();
+	_List.ZShapeArena.resize(_List.ZShapeArena.size() + (std::size_t)blit.Width * blit.Height);
+	signed char * const offsets = &_List.ZShapeArena[blit.ZShape];
+	for (std::size_t i = first; i < last; i++) {
+		LinePixel const & pixel = _LinePixels[i];
+		offsets[(pixel.Y - blit.Y) * blit.Width + (pixel.X - blit.X)] = (signed char)(blit.ZFirst - pixel.Depth);
+	}
+}
+
+
 /// <summary>
-/// Ends the line GpuDraw_Line_Begin started, adding its pixels to the list in runs of up to 64 so
-/// each run's rectangle stays small. A sonic wave is added as one run, because the GPU copies the
-/// target once for each.
+/// Ends the line GpuDraw_Line_Begin started, adding its pixels to the list in runs.
 /// </summary>
 void GpuDraw_Line_End(void)
 {
-	std::size_t const RUN = _LineKind == GPU_LINE_SONIC ? std::max<std::size_t>(_LinePixels.size(), 1) : 64;
-	for (std::size_t first = 0; first < _LinePixels.size(); first += RUN) {
-		std::size_t const last = std::min(first + RUN, _LinePixels.size());
+	std::size_t last = 0;
+	for (std::size_t first = 0; first < _LinePixels.size(); first = last) {
+		last = Line_Run_End(first);
 		int left = _LinePixels[first].X;
 		int top = _LinePixels[first].Y;
 		int right = left;
@@ -1050,6 +1184,7 @@ void GpuDraw_Line_End(void)
 			bottom = std::max(bottom, _LinePixels[i].Y);
 		}
 		GpuBlit & blit = Add_Special_Blit(left, top, right - left + 1, bottom - top + 1, true);
+		Set_Line_Depths(blit, first, last);
 		if (_LineKind == GPU_LINE_GLOW) {
 			blit.Brighten = 0;
 		} else {
@@ -2328,12 +2463,18 @@ static void Restore_Tiles(Surface & target)
 
 
 /// <summary>
-/// Records one pixel the object pass puts into surface. True means the GPU draws it and the caller
-/// must not write it.
+/// Records one pixel the object pass puts into surface where depth is below the depth buffer's value. True means the
+/// GPU tests and draws it and the caller must not write it.
 /// </summary>
-bool GpuDraw_Pixel(Surface const & surface, Point2D const & pixel, unsigned short colour)
+bool GpuDraw_Pixel(Surface const & surface, Point2D const & pixel, unsigned short colour, int depth)
 {
-	return(GpuDraw_Fill(surface, Rect(pixel.X, pixel.Y, 1, 1), colour));
+	std::size_t const before = _List.Blits.size();
+	bool const drawn = GpuDraw_Fill(surface, Rect(pixel.X, pixel.Y, 1, 1), colour);
+	if (_List.Blits.size() > before) {
+		_List.Blits.back().Desc.ZRead = true;
+		_List.Blits.back().ZFirst = depth;
+	}
+	return(drawn);
 }
 
 
