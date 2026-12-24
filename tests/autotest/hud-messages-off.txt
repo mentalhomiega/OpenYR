@@ -1,7 +1,7 @@
-; HudFramework=no: The message list at the top left of the map: a trigger text, an EVA line (the Nuke ready announcement), seven short lines that push the first off the list of six, a
+; HudFramework=no and MessageSize=100, at which the code draws the messages: The message list at the top left of the map: a trigger text, an EVA line (the Nuke ready announcement), seven short lines that push the first off the list of six, a
 ; line long enough to wrap, a line that expires after 20 ticks, and the chat line typed (To All: then the text AB) and closed, then a second chat line with a caret.
 ; Expected: the messageline lines below, which the framework on gives the same; no hud document is listed.
-; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/hud-messages-off.txt -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nHudFramework=no" -Filter "AUTOTEST   messageline|AUTOTEST hud|AUTOTEST hudlayout messages|UIHud|Exception"
+; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/hud-messages-off.txt -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nHudFramework=no`nMessageSize=100" -Filter "AUTOTEST   messageline|AUTOTEST hud|AUTOTEST hudlayout messages|UIHud|Exception"
 10 command CenterBase
 30 view 56 40
 35 reveal
