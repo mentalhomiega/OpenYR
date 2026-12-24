@@ -1,4 +1,5 @@
 ; Mental Omega Allied Special Op: Gridlock (AGRID): the chain to the win is short: entering both Rocket Control Units (YARCON at 118,212 and 124,212, tags 607 and 614) sets locals 83 and 84, trigger 533 enables 539, then 374 (Objective 2 Complete), 461 and the win 469 nine seconds later; the missile-timer triggers only add a loss when it runs out. Forced: two engineers granted next to the units (the army starts 170 cells north in the Epsilon area) and ordered in with capture, the PsiCorps, Latin, PC2 and PC3 units killed every 10 frames and their YAGGUN, YARAIL, YARIFTAI, YAPSIS, NACLON and YAHADE structures killed (a player fights through that base).
+; The Iron Curtain Devices (NAIRON) go first: while one stands, a house allied with the owner of the two units shields them and no engineer can enter; the last shield runs out within 500 frames.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent104 -Script tests/autotest/mo-grid-win.txt -Mods MentalOmega -Map AGRID.MAP -Campaign -Width 640 -Height 480 -Seconds 90 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
 1 triggerlog 1
 150 killhouse PsiCorps 2
@@ -11,6 +12,7 @@
 150 kill YAPSIS
 150 kill NACLON
 150 kill YAHADE
+150 kill NAIRON
 160 killhouse PsiCorps 2
 160 killhouse Latin 2
 160 killhouse PC2 2
@@ -31,8 +33,6 @@
 200 killhouse Latin 2
 200 killhouse PC2 2
 200 killhouse PC3 2
-200 grantunit ENGINEER 119 209
-200 grantunit ENGINEER 123 209
 220 killhouse PsiCorps 2
 220 killhouse Latin 2
 220 killhouse PC2 2
@@ -71,12 +71,10 @@
 290 killhouse Latin 2
 290 killhouse PC2 2
 290 killhouse PC3 2
-300 capture ENGINEER 118 212 1
 300 killhouse PsiCorps 2
 300 killhouse Latin 2
 300 killhouse PC2 2
 300 killhouse PC3 2
-301 capture ENGINEER 124 212 1
 310 killhouse PsiCorps 2
 310 killhouse Latin 2
 310 killhouse PC2 2
@@ -199,6 +197,8 @@
 590 killhouse Latin 2
 590 killhouse PC2 2
 590 killhouse PC3 2
+600 grantunit ENGINEER 119 209
+600 grantunit ENGINEER 123 209
 600 killhouse PsiCorps 2
 600 killhouse Latin 2
 600 killhouse PC2 2
@@ -239,4 +239,6 @@
 690 killhouse Latin 2
 690 killhouse PC2 2
 690 killhouse PC3 2
-1200 quit
+800 capture ENGINEER 118 212 1
+801 capture ENGINEER 124 212 1
+1700 quit
