@@ -1352,19 +1352,22 @@ int AircraftClass::Do_MISSION_MOVE_Normal(void)
 				return(1);
 			}
 
-			if (Locomotion->Is_Moving()) {
-				if (NavCom != NULL && !Cell_Seems_Ok(NavCom->Destination_Coord_For(this).As_Cell(), false)) {
-					Status = VALIDATE_LZ;
-				} else {
-					Status = LAND;
-				}
-			} else {
+			if (!Locomotion->Is_Moving() || Is_Over_Destination_Cell()) {
 				Status = IDLE;
+			} else if (NavCom != NULL && !Cell_Seems_Ok(NavCom->Destination_Coord_For(this).As_Cell(), true)) {
+				Status = VALIDATE_LZ;
+			} else {
+				Status = LAND;
 			}
 			return(1);
 
+		/*
+		**	Finish the approach. Nothing sends the aircraft to another cell any more (state 3, 0x4169A2).
+		*/
 		case IDLE:
-			Enter_Idle_Mode();
+			if (!Locomotion->Is_Moving()) {
+				Enter_Idle_Mode();
+			}
 			return(1);
 
 		/*
@@ -1377,12 +1380,10 @@ int AircraftClass::Do_MISSION_MOVE_Normal(void)
 				}
 				return(1);
 			}
-			if (Locomotion->Is_Moving()) {
-				if (NavCom != NULL && !Cell_Seems_Ok(NavCom->Destination_Coord_For(this).As_Cell(), true)) {
-					Status = VALIDATE_LZ;
-				}
-			} else {
+			if (!Locomotion->Is_Moving() || Is_Over_Destination_Cell()) {
 				Status = IDLE;
+			} else if (NavCom != NULL && !Cell_Seems_Ok(NavCom->Destination_Coord_For(this).As_Cell(), true)) {
+				Status = VALIDATE_LZ;
 			}
 			return(1);
 
@@ -2296,6 +2297,16 @@ int AircraftClass::Turning_Radius(void) const
 {
 	double const radians_per_frame = std::abs(PrimaryFacing.Rate()) * (2.0 * 3.14159265358979323846 / 65536.0);
 	return(radians_per_frame > 1e-10 ? (int)((double)(int)Class->MaxSpeed / radians_per_frame) : 0);
+}
+
+
+/// <summary>
+/// Is the aircraft in the cell of its destination? Its move mission then keeps to that cell instead of looking for another
+/// place to land (AircraftClass::Mission_Move, 0x4166C0, states 2 and 4).
+/// </summary>
+bool AircraftClass::Is_Over_Destination_Cell(void) const
+{
+	return(NavCom != NULL && NavCom->Destination_Coord_For(this).As_Cell() == Get_Cell());
 }
 
 
@@ -3378,12 +3389,13 @@ bool AircraftClass::Cell_Seems_Ok(Cell const & cell, bool strict) const
 
 	/*
 	**	Make sure that no other aircraft are heading to the selected location. If they
-	**	are, then don't consider the location as valid.
+	**	are, then don't consider the location as valid. The owner that a spawned aircraft
+	**	flies back to is not in the way, even when it hovers over the cell.
 	*/
 	AbstractClass * astarget = &Map[cell];
 	for (int index = 0; index < Feet.Count(); index++) {
 		FootClass * foot = Feet[index];
-		if (foot && (!is_toting || NavCom != foot) && (strict || foot != this) && !foot->IsInLimbo && foot->IsDown) {
+		if (foot && foot != SpawnOwner && (!is_toting || NavCom != foot) && (strict || foot != this) && !foot->IsInLimbo && foot->IsDown) {
 			if (foot->PositionCell == cell) {
 				return(false);
 			}

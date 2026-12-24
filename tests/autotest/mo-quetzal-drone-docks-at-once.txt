@@ -1,0 +1,22 @@
+; The drone of a Quetzal (QUETZ) that comes back stays on course for its owner once it is over the owner's cell, comes down and docks. An
+; aircraft in the cell of its destination does not look for another place to land (AircraftClass::Mission_Move, 0x4166C0, states 2 and 4).
+; Four Quetzals attack one construction yard from different sides.
+; Expected: every SEEKERD is in limbo (docked) from frame 240 to 280 and out again for its second attack at frame 300.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/mo-quetzal-drone-docks-at-once.txt -Mods MentalOmega -Uncapped -Seconds 150 -Filter "frame [0-9]+: where|where SEEKERD|Exception"
+30 command CenterBase
+100 own QUETZ 50 38
+100 own QUETZ 60 41
+100 own QUETZ 55 35
+100 own QUETZ 53 45
+101 spawn GACNST 54 39
+150 forceattack QUETZ 55 40
+240 where SEEKERD
+260 where SEEKERD
+280 where SEEKERD
+300 where SEEKERD
+320 where SEEKERD
+340 where SEEKERD
+360 where SEEKERD
+420 where SEEKERD
+450 quit

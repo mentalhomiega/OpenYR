@@ -130,6 +130,7 @@ class AircraftClass : public FootClass, public IFlyControl
 		int Turning_Radius(void) const;
 		bool Is_Heading_To_Dock(void) const;
 		Coord Rear_Approach_Point(Coord const & destination);
+		bool Is_Over_Destination_Cell(void) const;
 		bool Smooth_Moving_Arrived(void) const;
 		bool Circle_Without_Dock(void);
 		void Update_Without_Dock(void);
