@@ -12987,6 +12987,7 @@ BuildingClass * TechnoClass::Find_Docking_Bay(BuildingTypeClass const * b, bool 
 		for (int index = 0; index < Buildings.Count(); index++) {
 			BuildingClass * building = Buildings[index];
 
+			// The zone is that of the building's middle, as gamemd's (0x4DEE80): the corner cell of one on the map's edge may be out of play.
 			/*
 			**	Check to see if the building qualifies (preliminary scan).
 			*/
@@ -12995,7 +12996,7 @@ BuildingClass * TechnoClass::Find_Docking_Bay(BuildingTypeClass const * b, bool 
 				!building->IsInLimbo &&
 				building->Class == b &&
 				(!unoccupied || building->Has_Free_Link(this)) &&
-				(RTTI == RTTI_AIRCRAFT || Map.Is_Same_Cell_Zone(Destination_Coord().As_Cell(), building->PositionCoord.As_Cell(), TClass->MZone, Is_Moving_Onto_Bridge(), false, false)) &&
+				(RTTI == RTTI_AIRCRAFT || Map.Is_Same_Cell_Zone(Destination_Coord().As_Cell(), building->Center_Coord().As_Cell(), TClass->MZone, Is_Moving_Onto_Bridge(), false, false)) &&
 				((TechnoClass *)this)->Transmit_Message(RADIO_CAN_LOAD, building) == RADIO_ROGER) {
 
 				/*
