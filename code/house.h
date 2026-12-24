@@ -1127,7 +1127,7 @@ class HouseClass : public AbstractClass
 
 		TechnoTypeClass const * Suggest_New_Object(RTTIType objectype, bool kennel=false) const;
 		BuildingTypeClass const * Suggest_New_Building(void) const;
-		void Recalc_Center(void);
+		void Recalc_Center(BuildingClass const * left_out = NULL);
 		Cell Starting_Cell_Or_Default(void) const;
 		Coord Starting_Coord_Or_Default(void) const;
 		bool Does_Enemy_Building_Exist(StructType) const;

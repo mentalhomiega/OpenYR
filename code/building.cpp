@@ -5684,7 +5684,9 @@ void BuildingClass::Update_Capture_Records(HouseClass * oldowner)
 	// Runs after the owner change, so House is the new owner here.
 	oldowner->ToCapture = this;
 	oldowner->Recalc_Center();
-	House->Recalc_Center();
+	// The new owner's list of structures does not hold this one yet (SetOwningHouse, 0x448C81, adds it at 0x44919D), so its base
+	// center leaves it out until another structure is placed, lost or taken.
+	House->Recalc_Center(this);
 
 	if (House->ToCapture == this) {
 		House->ToCapture = NULL;

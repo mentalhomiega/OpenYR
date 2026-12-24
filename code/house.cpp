@@ -4938,7 +4938,7 @@ Coord HouseClass::Find_Build_Location(BuildingClass * building) const
  *    out and where to protect the most. This routine should be called whenever a building     *
  *    is created or destroyed.                                                                 *
  *                                                                                             *
- * INPUT:   none                                                                               *
+ * INPUT:   left_out -- A building that does not count yet, or NULL.                           *
  *                                                                                             *
  * OUTPUT:  none                                                                               *
  *                                                                                             *
@@ -4947,7 +4947,7 @@ Coord HouseClass::Find_Build_Location(BuildingClass * building) const
  * HISTORY:                                                                                    *
  *   09/28/1995 JLB : Created.                                                                 *
  *=============================================================================================*/
-void HouseClass::Recalc_Center(void)
+void HouseClass::Recalc_Center(BuildingClass const * left_out)
 {
 	/*
 	**	First presume that there is no base. If there is a base, then these values will be
@@ -4961,6 +4961,10 @@ void HouseClass::Recalc_Center(void)
 		ZoneInfo[zone].ArmorDefense = 0;
 		ZoneInfo[zone].InfantryDefense = 0;
 	}
+
+	auto const counts = [this, left_out](BuildingClass const * b) {
+		return(b != NULL && b != left_out && !b->IsInLimbo && b->House == this && b->Strength > 0);
+	};
 
 	/*
 	**	Only process the center base size/position calculation if there are buildings to
@@ -4978,7 +4982,7 @@ void HouseClass::Recalc_Center(void)
 		for (index = 0; index < Buildings.Count(); index++) {
 			BuildingClass const * b = Buildings[index];
 
-			if (b != NULL && !b->IsInLimbo && b->House == this && b->Strength > 0) {
+			if (counts(b)) {
 
 				/*
 				**	Give more "weight" to buildings that cost more. The presumption is that cheap
@@ -5024,7 +5028,7 @@ void HouseClass::Recalc_Center(void)
 			for (index = 0; index < Buildings.Count(); index++) {
 				BuildingClass const * b = Buildings[index];
 
-				if (b != NULL && !b->IsInLimbo && (HouseClass *)b->House == this && b->Strength > 0) {
+				if (counts(b)) {
 					radius += Gamemd_Distance(start, b->Center_Coord());
 				}
 			}
@@ -5036,7 +5040,7 @@ void HouseClass::Recalc_Center(void)
 			for (index = 0; index < Buildings.Count(); index++) {
 				BuildingClass const * b = Buildings[index];
 
-				if (b != NULL && !b->IsInLimbo && (HouseClass *)b->House == this && b->Strength > 0) {
+				if (counts(b)) {
 					ZoneType z = Which_Zone(b);
 
 					if (z != ZONE_NONE) {
