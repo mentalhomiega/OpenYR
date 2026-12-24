@@ -84,6 +84,17 @@ outside every named rectangle goes up as whole rows, so a draw that names nothin
 unless it shares a page of 4,096 bytes with a named rectangle. More than 512 rectangles named between two
 passes count as the whole buffer.
 
+The depth and alpha buffers find the written pages with a write watch that keeps a page steady
+(`WriteWatch_Take` with `steady` and `bounded`): a page written before 16 passes in a row is no longer reset,
+because the next write to a reset page is a page fault, and counts as written in every pass. An area redrawn in
+every frame, such as the ground under a structure that pulses under the Iron Curtain, then costs no faults. A pass
+that sends rows whole ends the steady state of their pages (`WriteWatch_Release`), so they are sent again only
+when they are written again. That is one upload more than the page needed, which is why a page a moving picture
+writes for a few passes does not turn steady. A pass that finds more than a quarter of a buffer's pages written, or more than 64
+separate runs of them, resets all pages at once and turns none steady, so a scroll leaves no steady pages behind.
+While no page is steady or one pass short of it, the watch is read and reset in one call, as before.
+`tests/autotest/steady-redraw-uploads.txt` scrolls past two such structures under the upload check.
+
 The emissive mask under the map view goes to the GPU with `GpuVoxels` while the mask is kept
 ([EMISSIVE_MASK.md](EMISSIVE_MASK.md)). A pass compares it with the copy the GPU holds in tiles of 32 by 16 pixels
 and sends only the tiles that changed.

@@ -1,0 +1,59 @@
+; Checks the uploads of an area that is redrawn in every pass, whose pages the GPU map pass keeps steady (docs/GPU_MAP.md,
+; Uploads). Two power plants stand under the Iron Curtain for 150 frames and pulse, so the background pass redraws their
+; areas each frame. The view scrolls sideways and down while they pulse, a tank drives past them, and the run goes on
+; after the curtains end, when the pages of the two areas are sent whole once and watched again.
+; Expected: no UPLOAD_CHECK DIFFERENCE line, then "UPLOAD_CHECK differences 0, uploads of named rectangles yes" and the quit line.
+; Run: scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/steady-redraw-uploads.txt -Seconds 120 -Country 8 -Settings "[Video]`nGpuRender=yes" -Filter "UPLOAD_CHECK|AUTOTEST curtain|Exception|: quit" -Uncapped
+10 command CenterBase
+20 reveal
+35 own GAPOWR 66 40
+36 own GAPOWR 76 46
+37 own MTNK 70 46
+40 view 72 43
+60 uploadcheck 1
+70 ironcurtain GAPOWR 150
+100 move MTNK 80 42
+110 panview 7 0
+111 panview 7 0
+112 panview 7 0
+113 panview 7 0
+114 panview 7 0
+115 panview 7 0
+116 panview 7 0
+117 panview 7 0
+118 panview 7 0
+119 panview 7 0
+120 panview 7 0
+121 panview 7 0
+122 panview 0 5
+123 panview 0 5
+124 panview 0 5
+125 panview 0 5
+126 panview 0 5
+127 panview 0 5
+128 panview 0 5
+129 panview 0 5
+130 panview -7 0
+131 panview -7 0
+132 panview -7 0
+133 panview -7 0
+134 panview -7 0
+135 panview -7 0
+136 panview -7 0
+137 panview -7 0
+138 panview -7 0
+139 panview -7 0
+140 panview -7 0
+141 panview -7 0
+142 panview 0 -5
+143 panview 0 -5
+144 panview 0 -5
+145 panview 0 -5
+146 panview 0 -5
+147 panview 0 -5
+148 panview 0 -5
+149 panview 0 -5
+260 panview 9 4
+261 panview -9 -4
+320 uploadcheck 0
+321 quit

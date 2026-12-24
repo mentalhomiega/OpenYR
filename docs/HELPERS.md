@@ -331,6 +331,7 @@ a default and returns it when the section or entry is missing.
 | `LayerFade_Defer`, `LayerFade_Resolve`, `LayerFadeDrawScope` | `layerfade.h` | Keep the tile layer's picture through an ambient light fade and let the GPU map pass scale it ([GPU_MAP.md](GPU_MAP.md#light-fades)). A change that makes the whole layer stale must still ask for a full redraw. |
 | `CellClass::Tile_Brightness_At(ambient)` | `cell.h` | The ground brightness `Recalc_Light` would give a cell at that ambient light level. |
 | `WrittenRects` | `writtenrects.h` | The rectangles of a buffer that its writers named since a reader last took them: `Note`, `Note_Run` and `Note_Picture` add, `Take` moves them out. The GPU map pass uploads from these lists. |
+| `WriteWatch_Release(memory, first, end)` | `writewatch.h` | Ends the steady state of the pages of a byte range in a watched block, once their values have been read whole, so a steady `WriteWatch_Take` lists them only when they are written again. |
 | `WriteWatch_Serial(memory)` | `writewatch.h` | A number that tells a block `WriteWatch_Alloc` made from a later block made at the same address, for a cache keyed by the block's memory. |
 | `DSurface::Scroll(dx, dy)` | `dsurface.h` | Moves the picture of a surface constructed with `scrolls` without copying it. False means nothing moved and the caller must copy. |
 | `GScreenClass::Is_Map_Picture_Kept()` | `gscreen.h` | Whether this draw may keep the map picture of the last one. A draw that depends on the kept picture asks this in place of the single conditions. |

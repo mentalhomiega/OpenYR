@@ -761,7 +761,10 @@ static bool Fill_R16_Watched(Store & store, unsigned short const * values, int w
 	static std::vector<std::pair<std::size_t, std::size_t>> runs;
 	static std::vector<Rect> rects;
 	static std::vector<Rect> sent;
-	bool const listed = WriteWatch_Take(values, bytes, runs);
+	// An area redrawn in every pass keeps its pages steady. The take is bounded, so the pages of a scroll or a
+	// whole redraw are not sent again when it ends.
+	std::size_t const page = WriteWatch_Page_Size();
+	bool const listed = WriteWatch_Take(values, bytes, runs, true, true);
 	bool const named = written != NULL && written->Take(rects);
 	sent.clear();
 	if (!listed || !store.Tracked || store.Width != width || store.Height != rows) {
@@ -777,7 +780,6 @@ static bool Fill_R16_Watched(Store & store, unsigned short const * values, int w
 		return(true);
 	}
 	std::size_t const pitch = (std::size_t)width * sizeof(unsigned short);
-	std::size_t const page = WriteWatch_Page_Size();
 	static std::vector<unsigned char> covered;
 	if (named) {
 		_NamedUploads += rects.empty() ? 0 : 1;
@@ -797,6 +799,7 @@ static bool Fill_R16_Watched(Store & store, unsigned short const * values, int w
 		}
 	}
 	int done = 0;
+	// The pages go up whole, so a steady page among them need not be sent again until it is written.
 	auto send_rows = [&](std::size_t from, std::size_t to) {
 		int const first = std::max(done, (int)(from / pitch));
 		int const end = std::min(rows, (int)((to + pitch - 1) / pitch));
@@ -805,6 +808,7 @@ static bool Fill_R16_Watched(Store & store, unsigned short const * values, int w
 			sent.push_back(Rect(0, first, width, end - first));
 			done = end;
 		}
+		WriteWatch_Release(values, from, to);
 	};
 	for (auto const & run : runs) {
 		if (!named) {

@@ -2130,7 +2130,7 @@ destroyed beside the pulsing ones and zoom changes, and then compares the window
 | Pictures a second | 190 / 187 | 198 / 196 |
 | `draw.terrain`, average | 0.57 / 0.57 ms | 0.35 / 0.35 ms |
 
-What is left of `draw.terrain` is mostly the cost under "Page faults of the watched stores".
+What is left of `draw.terrain` is mostly page faults, covered under "Areas redrawn in every frame".
 
 ### The voxel loop
 
@@ -2149,6 +2149,57 @@ same way. The `voxeldraw` test holds the drawers to the recorded output as befor
 | Pictures a second | 198 / 196 | 198 / 198 |
 | `draw.voxels`, average | 0.37 / 0.39 ms | 0.32 / 0.32 ms |
 | Slowest 1%, frames 1200 to 2200 | 10.5 / 11.8 ms | 10.1 / 10.4 ms |
+
+## Areas redrawn in every frame, December 2026
+
+Measured on the opening of Soviet 23: Fatal Impact (`SFATAL`), frames 1,200 to 3,200, Hard, no input, 3840x2160 at
+the furthest zoom, in two rounds of old, new, new, old.
+
+| | frames a second | ms a frame | draw ms | slowest 1% of frames, ms |
+|---|---|---|---|---|
+| before | 194 to 196 | 5.12 to 5.14 | 2.69 to 2.71 | 10.4 to 10.5 |
+| after | 203 to 204 | 4.91 | 2.46 to 2.47 | 10.0 to 10.1 |
+
+Two Spatha Defense Systems (`YASPAT`) stand under an Iron Curtain for the whole opening. A structure under the Iron
+Curtain pulses, so `BuildingClass::AI` marks it in every frame and the background pass draws two areas of 188 by 187
+pixels again each time: the depth values are wiped and the tiles, structures and terrain objects inside are drawn.
+A sampling profile put 43% of a frame in the draw, and of the draw 6% in the depth wipe and 13% in the tiles, most
+of it page faults. The write watch of the depth and alpha buffers was reset in every pass, and the first write to a
+reset page is a fault of about 1,700 cycles.
+
+The two buffers now use the steady write watch the frame surface has (`WriteWatch_Take` with `steady`), with two
+changes for buffers that scroll ([GPU_MAP.md](GPU_MAP.md#uploads)). A pass that sends rows whole releases their
+steady pages (`WriteWatch_Release`), so a page that is no longer written is not sent again, and the full reset
+every 32 takes is left out. A take that lists more than a quarter of the pages, or more than 64 runs, resets all
+pages in one call and turns none steady. A page turns steady after 16 takes in a row, not two: with two, pages
+that are written for a few frames were each sent once more, and the opening of `EMIGDAL` uploaded 542 KB a frame
+in place of 507 KB and ran 0.4% slower in three rounds. With 16 it uploads 514 KB and runs as fast as before.
+While no page is steady or one take short of it, the take reads and resets the watch in one call, as before;
+resetting the listed pages run by run cost `EMIGDAL` the same 0.4%. The depth
+wipe fell to 0.4% of the draw.
+
+The hash lines and the window pictures at frames 1,301, 1,810, 2,000, 2,001 and 2,500 equal the build before, and
+the upload check finds no difference over the whole opening.
+
+### Tried and left out
+
+- Vehicles with more than eight turret pictures (`TurretCount`, 56 on `AMC`) render the
+  turret in every draw, because the key of a rendered part has three bits for the turret. Keys for the other
+  turrets took the uncached renders from three a frame to none and the vehicle phase from 0.39 to 0.34 ms, but the
+  frame rate did not move in two rounds.
+- The run loop of `IsometricTileTypeClass::Draw_Tile` with its pointers in locals: 1% (199 to 200 against 201 to
+  202 frames a second in two rounds).
+
+### Open after this round
+
+- The redraw of the two areas still walks the whole ground layer for the structures in them (`Ground_Objects_In`).
+- A structure under the Iron Curtain is marked in every frame, although its brightness only changes in the two
+  pulse stages.
+- Every soldier is filled into the render scene again in every frame (`RenderScene_Fill`, 4% of a frame), and
+  `LayerClass::Sort` asks each object for its sort value twice (2%).
+- The slowest frames of the opening are frames 1,804 to 1,827, after the trigger at frame 1,800 brings in a force:
+  first renders of vehicle poses are 42% of their draw and the shroud its sight uncovers is 21% of their logic.
+- The message list fills a background rectangle for each glyph (6% of the draw phase's own time).
 
 ## Build variants
 

@@ -317,6 +317,74 @@ void Run_Write_Watch(char const * name)
 	Check(runs.size() == 1 && runs[0].first <= offset && offset < runs[0].second && runs[0].second - runs[0].first < size, what);
 }
 
+
+/// <summary>
+/// Checks the steady pages of a watched buffer: a page written in enough takes in a row is listed by every take
+/// after them until it is released, and a bounded take that lists more than a quarter of the pages turns none steady.
+/// </summary>
+void Run_Steady_Watch(void)
+{
+	int const WIDE = 1024;
+	int const TALL = 64;
+	ZBuffer buffer(Rect(0, 0, WIDE, TALL));
+	char * const memory = (char *)buffer.Get_Buffer_Offset(Point2D(0, 0));
+	std::size_t const size = (std::size_t)WIDE * TALL * BPP;
+	std::size_t const page = WriteWatch_Page_Size();
+	std::size_t const pages = size / page;
+
+	std::vector<std::pair<std::size_t, std::size_t>> runs;
+	if (!WriteWatch_Take(memory, size, runs) || pages < 16) {
+		return;
+	}
+	auto const lists = [&](std::size_t index) {
+		for (auto const & run : runs) {
+			if (run.first <= index * page && index * page < run.second) {
+				return(true);
+			}
+		}
+		return(false);
+	};
+	auto const write_and_take = [&](std::size_t first, std::size_t count) {
+		for (std::size_t index = first; index < first + count; index++) {
+			memory[index * page + 8] = 1;
+		}
+		WriteWatch_Take(memory, size, runs, true, true);
+	};
+
+	auto const write_and_take_often = [&](std::size_t first, std::size_t count, unsigned takes) {
+		for (unsigned take = 0; take < takes; take++) {
+			write_and_take(first, count);
+		}
+	};
+
+	write_and_take_often(3, 1, STEADY_AFTER_BOUNDED - 1);
+	write_and_take(0, 0);
+	Check(runs.empty(), "steady: a page written in one take too few is not steady");
+	write_and_take_often(3, 1, STEADY_AFTER_BOUNDED);
+	Check(lists(3), "steady: a page written in enough takes is listed by the last");
+	write_and_take_often(0, 0, STICKY_FULL_RESET_EVERY + 1);
+	Check(lists(3) && !lists(4), "steady: the page is listed by every take it was not written before");
+	WriteWatch_Release(memory, 3 * page, 4 * page);
+	write_and_take(0, 0);
+	Check(runs.empty(), "steady: a released page is no longer listed");
+	write_and_take(3, 1);
+	Check(lists(3), "steady: a released page is listed when it is written again");
+	write_and_take(0, 0);
+	Check(runs.empty(), "steady: one write after the release does not make the page steady");
+
+	std::size_t const many = pages / 4 + 1;
+	write_and_take_often(0, many, STEADY_AFTER_BOUNDED);
+	Check(lists(0) && lists(many - 1), "steady: a take of more than a quarter of the pages lists them");
+	write_and_take(0, 0);
+	Check(runs.empty(), "steady: such a take turns no page steady");
+
+	write_and_take_often(5, 1, STEADY_AFTER_BOUNDED - 1);
+	write_and_take(0, many);
+	write_and_take(5, 1);
+	write_and_take(0, 0);
+	Check(lists(5) && !lists(6), "steady: a page such a take kept from turning steady does so in the next take");
+}
+
 } // namespace
 
 
@@ -605,6 +673,7 @@ int main(void)
 	Run_Write_Watch<ABuffer>("alpha");
 	Run_Block<ZBuffer>("depth");
 	Run_Block<ABuffer>("alpha");
+	Run_Steady_Watch();
 	Run_Copy<ZBuffer>("depth", 0xFFFF, true);
 	Run_Copy<ABuffer>("alpha", 0x007F, false);
 

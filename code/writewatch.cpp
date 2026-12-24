@@ -19,15 +19,19 @@
 
 
 // Resetting a page's watch makes its next write a page fault, which costs far more than the write. A page
-// written in two takes in a row is therefore left unreset and reported as written by every take until the next
-// full reset, so a take can report a page that was not written but never misses one.
+// written in enough takes in a row is therefore left unreset and reported as written by every take until the next
+// full reset or its release, so a take can report a page that was not written but never misses one.
 struct WatchState {
 	unsigned Serial = 0;
 	// Pages that are no longer reset.
 	std::vector<unsigned char> Sticky;
-	// Pages reported and reset by the previous take.
+	// For each page, the number of takes in a row up to the previous one that reported and reset it.
 	std::vector<unsigned char> Last;
 	unsigned Takes = 0;
+	// The number of pages set in Sticky.
+	std::size_t Steady = 0;
+	// The previous take listed a page that turns steady if the next one lists it too.
+	bool IsOneDue = false;
 };
 
 static std::mutex Watch_Lock;
@@ -91,7 +95,7 @@ std::size_t WriteWatch_Page_Size(void)
 }
 
 
-bool WriteWatch_Take(void const * memory, std::size_t size, std::vector<std::pair<std::size_t, std::size_t>> & runs, bool steady)
+bool WriteWatch_Take(void const * memory, std::size_t size, std::vector<std::pair<std::size_t, std::size_t>> & runs, bool steady, bool bounded)
 {
 	runs.clear();
 #ifdef _WIN32
@@ -113,7 +117,8 @@ bool WriteWatch_Take(void const * memory, std::size_t size, std::vector<std::pai
 	ULONG_PTR count = most;
 	DWORD granularity = 0;
 	// A take that resets every page does so in the same call that lists them.
-	bool const reset_all = !steady || ++state->Takes % STICKY_FULL_RESET_EVERY == 0;
+	// So does a bounded take while no page is steady or about to be, which then costs what a plain take does.
+	bool const reset_all = !steady || (bounded ? state->Steady == 0 && !state->IsOneDue : ++state->Takes % STICKY_FULL_RESET_EVERY == 0);
 	if (GetWriteWatch(reset_all ? WRITE_WATCH_FLAG_RESET : 0, (void *)memory, size, pages.data(), &count, &granularity) != 0) {
 		return(false);
 	}
@@ -131,45 +136,107 @@ bool WriteWatch_Take(void const * memory, std::size_t size, std::vector<std::pai
 	if (state->Sticky.size() != page_count) {
 		state->Sticky.assign(page_count, 0);
 		state->Last.assign(page_count, 0);
+		state->Steady = 0;
 	}
-	if (reset_all) {
+	if (reset_all && !bounded) {
 		std::fill(state->Sticky.begin(), state->Sticky.end(), (unsigned char)0);
 		std::fill(state->Last.begin(), state->Last.end(), (unsigned char)0);
+		state->Steady = 0;
+		state->IsOneDue = false;
 		return(true);
 	}
 
-	std::vector<unsigned char> reported(page_count, 0);
-	char * run_start = NULL;
-	std::size_t run_length = 0;
+	// The listed pages that are not steady: the ones listed in enough takes in a row turn steady, the others
+	// are reset. The count of a page that is not listed starts again.
+	unsigned char const enough = (unsigned char)(bounded ? STEADY_AFTER_BOUNDED : STEADY_AFTER);
+	static thread_local std::vector<std::size_t> turning;
+	static thread_local std::vector<std::size_t> resetting;
+	static thread_local std::vector<unsigned char> listed;
+	turning.clear();
+	resetting.clear();
+	listed.assign(page_count, 0);
+	std::size_t reset_runs = 0;
+	bool one_due = false;
 	for (ULONG_PTR i = 0; i < count; i++) {
 		std::size_t const index = (std::size_t)((char const *)pages[i] - (char const *)memory) / granularity;
-		if (index >= page_count || state->Sticky[index]) {
+		if (index >= page_count) {
 			continue;
 		}
-		if (state->Last[index]) {
-			state->Sticky[index] = 1;
+		if (state->Sticky[index]) {
+			listed[index] = enough - 1;
 			continue;
 		}
-		reported[index] = 1;
-		char * const page = (char *)pages[i];
-		if (run_length != 0 && run_start + run_length == page) {
-			run_length += granularity;
-		} else {
-			if (run_length != 0) {
-				ResetWriteWatch(run_start, run_length);
-			}
-			run_start = page;
-			run_length = granularity;
+		listed[index] = (std::min)((unsigned char)(state->Last[index] + 1), (unsigned char)(enough - 1));
+		one_due = one_due || listed[index] == enough - 1;
+		if (state->Last[index] + 1 >= enough) {
+			turning.push_back(index);
+			continue;
 		}
+		if (resetting.empty() || resetting.back() + 1 != index) {
+			reset_runs++;
+		}
+		resetting.push_back(index);
 	}
-	if (run_length != 0) {
-		ResetWriteWatch(run_start, run_length);
+	state->Last.swap(listed);
+	state->IsOneDue = one_due;
+
+	if (bounded && (count > page_count / 4 || (!reset_all && reset_runs > STEADY_RESET_RUNS))) {
+		// The pages that would have turned steady now, or were steady, can turn steady in the next take.
+		if (!reset_all) {
+			ResetWriteWatch((void *)memory, size);
+			std::fill(state->Sticky.begin(), state->Sticky.end(), (unsigned char)0);
+			state->Steady = 0;
+		}
+		return(true);
 	}
-	state->Last.swap(reported);
+
+	// A page this take has reset cannot turn steady: only a page that stays unreset is listed by every take.
+	if (reset_all) {
+		return(true);
+	}
+	for (std::size_t const index : turning) {
+		state->Sticky[index] = 1;
+	}
+	state->Steady += turning.size();
+	std::size_t at = 0;
+	while (at < resetting.size()) {
+		std::size_t end = at + 1;
+		while (end < resetting.size() && resetting[end] == resetting[end - 1] + 1) {
+			end++;
+		}
+		ResetWriteWatch((char *)memory + resetting[at] * granularity, (end - at) * granularity);
+		at = end;
+	}
 	return(true);
 #else
 	(void)memory;
 	(void)size;
 	return(false);
+#endif
+}
+
+
+void WriteWatch_Release(void const * memory, std::size_t first, std::size_t end)
+{
+#ifdef _WIN32
+	std::lock_guard<std::mutex> guard(Watch_Lock);
+	auto const found = Watched_Blocks.find(memory);
+	if (found == Watched_Blocks.end()) {
+		return;
+	}
+	WatchState & state = found->second;
+	std::size_t const page = WriteWatch_Page_Size();
+	for (std::size_t index = first / page; index < state.Sticky.size() && index * page < end; index++) {
+		if (state.Sticky[index]) {
+			state.Sticky[index] = 0;
+			state.Last[index] = 0;
+			state.Steady--;
+			ResetWriteWatch((char *)memory + index * page, page);
+		}
+	}
+#else
+	(void)memory;
+	(void)first;
+	(void)end;
 #endif
 }
