@@ -451,23 +451,10 @@ bool FootClass::Is_In_Same_Zone(Coord const & coord) const
 		return(false);
 	}
 
-	/*
-	**	The zone is compared with the ultimate destination of this foot, or with its own position when it has
-	**	none. That is the locomotor's destination, not the step it is heading to (gamemd's
-	**	FootClass::IsInSameZoneAsCoords, 0x4D3810, through FootClass::GetDestination, 0x4DBDF0).
-	*/
-	Coord const dest = Locomotion->Destination();
-	Coord const target = (dest != COORD_NONE ? dest : Center_Coord());
-	Cell cell2 = target.As_Cell();
-
-	/*
-	**	The bridge state is judged toward the ultimate destination, as gamemd's ObjectClass::IsOnBridge
-	**	does. A foot with no path yet has no next step to judge from, so a bridge deck would be refused.
-	*/
-	bool const from_bridge = (CurrentTube >= 0) ? false : Is_On_Bridge_Toward(target);
-
-	return(Map.Is_Same_Cell_Zone(cell2, cell1, zone, from_bridge, Map[cell1].IsUnderBridge, Is_Allowed_To_Leave_Map()));
-	return(0);
+	// The zone of the cell this foot is stepping into, or of its own cell when it stands still, is compared with the zone
+	// of the given cell (FootClass::IsInSameZoneAsCoords, 0x4D3810). FootClass::GetDestination (0x4DBDF0) asks the locomotor
+	// for Head_To_Coord, not for the end of the journey.
+	return(Map.Is_Same_Cell_Zone(Destination_Coord().As_Cell(), cell1, zone, Is_Moving_Onto_Bridge(), Map[cell1].IsUnderBridge, Is_Allowed_To_Leave_Map()));
 }
 
 
