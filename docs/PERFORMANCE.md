@@ -264,7 +264,7 @@ A request is the start cell, the goal cell, the mover's type, whether it is on a
 
 A record holds up to two proofs that the search would fail again, and the request is skipped when either holds.
 
-- Closure. After the failed search, `Compute_Fail_Closure` floods every cell and bridge level the cell search could ever reach from the start, taking every step the mover may take and ignoring the zone corridor, step costs and the search's limits. If the flood reaches the goal, or reaches a blocked goal from a cell the search would stop beside, the request has no closure proof. Otherwise the proof is the list of steps the flood was refused. Only a step that was refused can open the way, so the proof holds while every such step is still refused. A step into a cell that held nothing and had no reservation was refused by the terrain; it is tested again only when something now stands in the cell, and otherwise holds while the terrain of the cells the flood read is unchanged. A step into an occupied, reserved, walled or crate cell is asked of the mover's cell entry test again each time. The proof is dropped when a flood exceeds 150,000 states or 60,000 refused steps.
+- Closure. After the failed search, `Compute_Fail_Closure` floods every cell and bridge level the cell search could ever reach from the start, taking every step the mover may take and ignoring the zone corridor, step costs and the search's limits. If the flood reaches the goal, or a cell beside it on nearly the same level, the request has no closure proof. The first flood goes through every occupied, reserved, walled or crate cell as if it were open. When that one stays away from the goal, the terrain alone shuts the goal off, and few steps need another look. Otherwise a second flood takes the verdicts as they are. The proof is the list of steps the flood was refused, without those the levels, the bridges or the edge of the map refuse and those that lead back into the flood. Only a listed step can open the way, so the proof holds while every one is still refused. A step into a cell that held nothing was refused by the ground; it is tested again only when something now stands in the cell, and otherwise holds while the terrain of the cells the flood read is unchanged. A step into an occupied, reserved, walled or crate cell is asked of the mover's cell entry test again each time. The proof is dropped when a flood exceeds 150,000 states or 60,000 refused steps.
 - Exact replay. The recorder notes every cell the search read, as a signature of what the verdicts read of the terrain (heights, ramp, bridge flags, tunnel, passability, whether the ground is closed to the mover's speed type, a wall or crate overlay), whether it was occupied or reserved, and, for the cells the zone corridor skipped, whether objects stand beside it. It also notes the verdict and step cost of every occupied cell. The proof holds while every signature, occupancy flag and adjacency answer is the same and every noted verdict and cost comes out the same. It is dropped when more than 20,000 cells were read.
 
 The terrain epoch of the closure proof is counted per block of 8 by 8 cells and per speed type. `CellClass::Recalc_Attributes` and `Set_Under_Bridge` add to it when a cell's height, ramp, tunnel or bridge flags change, or its land type changes whether the ground is closed to a speed type, in the blocks within two cells of it. A tiberium patch growing next to the cells a closure touched leaves it standing; a wall or a bridge changing inside it ends it.
@@ -1760,6 +1760,61 @@ when the game keeps its pace:
 
 The frame that takes the order still has one long logic step, 11 to 24 ms in these runs, for the routes of 390
 units; it is the same before and after.
+
+## Move orders to a very large selection, December 2026
+
+One move order to a very large selection made a single long game frame. gamemd searches every unit's path in the
+frame the order takes effect: `FootClass::Basic_Path` (0x4D3920) searches when the locomotor asks, with no limit on
+the searches of a frame and no queue, and only a failed search waits `PathDelay` before the next. A path holds 24
+steps, so a long way is searched again about every 24 cells and the group stays busy after the order. We do the same.
+
+`tests/autotest/path-mass-order.txt` is the scene: 1,521 selected units on XMP04T8 at 3840x2160, ordered four times.
+Its first order made 1,239 searches in one frame. The last order goes to a place 379 of 1,297 units cannot reach, and
+each of those searched everything it could reach before it gave up. The time went to:
+
+- the entry test of each neighbour cell, through `Can_Enter_Cell`, 48% of the game logic after the orders; a software arctangent in the test for two vehicles that meet head on was 19% by itself;
+- cells the search had already visited, which were still tested in full;
+- the open list, whose entries were 24 bytes and were swapped at each step of the sort;
+- the line of units that wait one behind the other, followed anew from every unit in it, about 11%;
+- searches for a goal out of reach, one full search for each unit.
+
+What we changed leaves every path as it was:
+
+- `AStarClass::Read_Step_Rules` reads once for a search what the entry test asks of the mover. `Enter_Verdict` answers for an empty cell from those and the terrain, and asks only `Occupied_Cell_Verdict` of an occupied one. Trains, tunnellers, units held to a land type and cells with a tunnel take the whole `Can_Enter_Cell`.
+- A cell this search has visited is passed over before the corridor and entry tests, unless it is the goal or a recorder is running.
+- The fields of `CellClass` that a search reads lie together, and a cell's visit stamp and cost lie side by side.
+- An open-list entry is 8 bytes, and `PriorityQueueClass::Heapify` sinks a hole in place of swapping, in the same order. The straight-line distance comes from a table.
+- `Moving_Chain_Length` keeps the length of each line of waiting units for the length of one search.
+- Units that cannot reach the same goal share the proof of it (`AStarClass::UnreachedGoal`). It is the closure of [Failed path searches](#failed-path-searches), made after two failed searches of 200 cells or more to one goal by one type of unit. It holds for any start inside the closure. A start outside it, or a refused step that is open to this unit, adds the cells it leads to, and the proof falls only when they reach the goal. Eight goals are kept; a goal whose proofs go unused waits twice as many failures each time.
+
+Worst game frame in ms, 2026-12-24, with zero to two other test games on the PC. The mass order has three runs of each
+build (the range; one run of the new build beside a compile gave 147 and 164), the others one or two. On ETOTAL the order
+goes to 136 selected units.
+
+| Scene | Before | After |
+|---|---:|---:|
+| 1,521 units, first order | 208 to 215 | 111 to 114 |
+| 1,521 units, four orders | 440 to 475 | 111 to 114 |
+| The same on two processors, first order / four orders | 217 / 458 | 116 / 128 |
+| ETOTAL, frames 1,499 to 2,199 | 52 | 28 |
+| The same on two processors | 48 | 28 |
+| 1,521 units with `ParallelPaths` and 8 threads, first order / four orders | | 50 / 78 |
+
+The searches of the first order's frame took 301 ms and take 85 to 97 ms, and all 54,880 searches of the run took 18.4 s
+and take 6.1 s, on a busier PC. The frame of a mass order is still about five normal frames of 22 ms long.
+
+The paths of 73 test scripts, 1.01 million searches, were compared line by line between the two builds, with their cost,
+length, moves and heights, and none differed. The scripts include Mental Omega missions, bridges, tunnels, walls going
+up, hover, amphibious and naval units, harvesters and teams.
+
+`OPENYR_ASTAR_CHECK=1` also runs the whole entry test beside every shortened one and logs `AStar cell check: DIFFERENCE`
+for any that differs. `OPENYR_PATHFAIL_CHECK=1` also runs the real search beside every use of a shared proof.
+
+What did not help or was left out:
+
+- A proof that was dropped when a refused step opened was hardly used: in a moving crowd some step always opens. It grows now.
+- Searching ahead on several threads and checking each result in order was not built. A search in a crowd reads the cells the units before it have just moved in, so most results would be thrown away, and a PC with two processors gains nothing.
+- `ParallelPaths` shortens the frame further, but its paths are not the original game's, so it stays a rule of the match that is off by default.
 
 ## The draw side of the slow missions, December 2026
 

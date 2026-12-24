@@ -27,6 +27,7 @@
 #include <vector>
 
 #include "facing.hh"
+#include "land.hh"
 #include "move.hh"
 #include "mzone.hh"
 #include "zone.hh"
@@ -110,14 +111,6 @@ class AStarClass
 			 * The finished route is recovered by walking the chain back from the destination.
 			 */
 			RegularNode * Parent;
-		};
-
-		struct RegularOpenNode {
-			/*
-			 * Pointer to the search node this open set entry stands for. Entries are copied
-			 * by value, so the cell and its parent link live in the shared node record.
-			 */
-			RegularNode * Node;
 
 			/*
 			 * This is the total cost of the steps taken to reach this node from the cell the
@@ -126,23 +119,21 @@ class AStarClass
 			float MovementCost;
 
 			/*
-			 * This is the MovementCost plus a straight line estimate of the distance left to
-			 * run, and it is the value the open set orders its entries by.
-			 */
-			float Score;
-
-			/*
 			 * This is the number of cells on the route to this node, the starting cell
 			 * included. It becomes the length of the finished path.
 			 */
 			int PathLength;
+		};
 
-			RegularOpenNode(void)
-			{
-				PathLength = 0;
-				Score = 0;
-				MovementCost = 0;
-			}
+		// An entry of the open set. It holds no more than the sort needs, because the queue copies entries often.
+		struct RegularOpenNode {
+			int NodeIndex = 0;		// the node's place in the pool
+
+			/*
+			 * This is the node's MovementCost plus a straight line estimate of the distance left to
+			 * run, and it is the value the open set orders its entries by.
+			 */
+			float Score = 0;
 
 			bool operator==(const RegularOpenNode & other) const { return((double)Score == (double)other.Score); }
 			bool operator!=(const RegularOpenNode & other) const { return((double)Score != (double)other.Score); }
@@ -172,8 +163,25 @@ class AStarClass
 		 * Regular pathfinder (cell-level A*)
 		 */
 		PathStruct * Find_Path_Regular(Cell const & from, Cell const & to, FootClass * foot, FacingType * moves, int max_loops, bool with_hs);
-		RegularOpenNode Create_Node(std::optional<RegularOpenNode> const & parent, CellClass ** cell, Cell const & to, float movement_cost);
-		bool Is_Visited(int, bool base_level, int index);
+		RegularOpenNode Create_Node(RegularNode * parent, CellClass ** cell, Cell const & to, float movement_cost);
+
+		// A cell and the height a mover stands at in it.
+		struct ClosureNode {
+			int Slot;
+			int Height;
+		};
+
+		// What the entry test asks of the mover before it looks at what stands in the cell, read once for a whole search.
+		struct StepRules {
+			bool IsUsable;					// false when the mover's own test has to be asked everywhere
+			bool IsInfantry;
+			bool IsHeldOnMap;
+			bool IsClosed[LAND_COUNT];		// the lands the mover cannot cross
+			float StepCost[FACING_COUNT];	// the price of a step with the verdict MOVE_OK
+		};
+		void Read_Step_Rules(FootClass * foot, StepRules & rules);
+		bool Is_Step_Open(StepRules const & rules, CellClass const * cell, CellClass const * from, bool & bridge) const;
+		MoveType Enter_Verdict(StepRules const & rules, FootClass * foot, CellClass const * cell, FacingType face, CellClass const * from);
 		double Get_Movement_Cost(CellClass ** from, CellClass ** to, bool bridge, MoveType move, FootClass * foot);
 		void Apply_Path_Collision_Avoidance(FootClass * foot);
 		FootClass * Find_Moving_Blocker(Cell const & cell, int cell_height);
@@ -193,12 +201,35 @@ class AStarClass
 		bool Replay_Fail_Probe(PathFailProbe const & probe, FootClass * foot);
 		void Replay_Fail_Logs(PathFailEntry const & entry, FootClass const * foot) const;
 		PathStruct * Check_Fail_Hit(PathFailEntry const & entry, bool closure, Cell const & from, Cell const & to, FootClass * foot, FacingType * moves, int max_loops, MZoneType mzone, ObstacleAvoidanceType avoidance);
+		void Count_Fail_Compared(void);
 		void Abort_Fail_Record(void);
 		bool Note_Search_Cell(int slot, CellClass const * cell);
 		static int Terrain_Block(int slot);
-		bool Compute_Fail_Closure(Cell const & from, Cell const & to, FootClass * foot, std::vector<PathFailBlock> & blocks, std::vector<std::pair<int, unsigned>> & terrain);
+		bool Compute_Fail_Closure(Cell const & from, Cell const & to, FootClass * foot, std::vector<PathFailBlock> & blocks, std::vector<std::pair<int, unsigned>> & terrain, bool & through_occupied);
+		void Begin_Closure(void);
+		bool Reach_Closure_State(int state);
+		bool Flood_Closure(std::vector<ClosureNode> & open, Cell const & to, FootClass * foot, bool through_occupied, std::vector<PathFailBlock> & blocks, std::vector<std::pair<int, unsigned>> & terrain);
 		bool Is_Fail_Closure_Valid(PathFailEntry const & entry, FootClass * foot);
+		static bool Is_Terrain_Mover(FootClass const * foot);
+		static int Fail_Mover_Flags(FootClass const * foot);
+		static int Fail_State(int slot, CellClass const * cell, int height);
+		// A goal that searches with no corridor failed to reach. The proof holds for every mover of the key's
+		// type that starts from one of the states, so the units of one order share it.
+		struct UnreachedGoal {
+			PathFailEntry Proof;				// Key without the start cell, and the closure once HasClosure
+			std::vector<int> States;			// the states the failed search could reach, by Fail_State
+			std::vector<bool> IsReached;		// whether each state is one of them
+			bool IsThroughOccupied = false;		// the closure takes occupied cells as open
+			int Failures = 0;					// failed searches since the last attempt at a proof
+			int Wait = 2;						// how many it takes to try again; doubles when a proof went unused
+			bool WasUsed = false;
+		};
+		PathStruct * Find_Path_Unconfined(Cell const & from, Cell const & to, FootClass * foot, FacingType * moves, int max_loops);
+		bool Is_Goal_Shut_Off(PathFailKey const & key, ClosureNode const & start, FootClass * foot);
+		bool Does_Unreached_Goal_Hold(UnreachedGoal & goal, ClosureNode const & start, FootClass * foot);
+		void Note_Unreached_Goal(PathFailKey const & key, Cell const & from, Cell const & to, FootClass * foot);
 		bool Replay_Fail_Block(PathFailBlock const & block, FootClass * foot);
+		float Price_Step(double cost, FacingType face) const;
 		float Step_Cost(CellClass ** from, CellClass ** to, bool bridge, MoveType move, FootClass * foot, FacingType face);
 		void Log_No_Hierarchy(Cell const & hs_from, Cell const & hs_to);
 		void Log_Regular_Failure(Cell const & hs_from, Cell const & hs_to, FootClass const * foot, int from_zone, int to_zone);
@@ -259,30 +290,15 @@ class AStarClass
 		 */
 		PriorityQueueClass<RegularOpenNode> * RegularQueue;
 
-		/*
-		 * This holds the UniqueID of the search that last visited each cell at ground level.
-		 * Stamping the cells rather than clearing the table is what makes a search cheap to
-		 * start.
-		 */
-		int * RegularVisited;
+		// A cell was visited by the search whose UniqueID its Stamp holds, at the cost beside it.
+		struct VisitMark {
+			int Stamp;
+			float Cost;
+		};
 
-		/*
-		 * This is the RegularVisited table's counterpart for cells reached up on a bridge
-		 * deck. A cell may therefore be visited twice, once at each elevation.
-		 */
-		int * RegularBridgeVisited;
-
-		/*
-		 * This is the RegularMovementCosts table's counterpart for cells reached up on a
-		 * bridge deck, which have to be costed separately from the ground beneath them.
-		 */
-		float * RegularBridgeMovementCosts;
-
-		/*
-		 * This is the cost of reaching each cell at ground level as of its last visit. An
-		 * already visited cell is expanded again only if it can be reached for less.
-		 */
-		float * RegularMovementCosts;
+		// One mark for each cell at ground level, and one for each cell up on a bridge deck.
+		std::vector<VisitMark> RegularVisits;
+		std::vector<VisitMark> RegularBridgeVisits;
 
 		/*
 		 * This is the stamp written into the visit and cost tables by the current search.
@@ -454,10 +470,29 @@ class AStarClass
 		unsigned FailDifferences;
 		unsigned FailClosureHits;
 		unsigned FailLogDifferences;
+		unsigned FailSharedHits;
 		std::vector<unsigned> TerrainEpochs;
 		std::vector<unsigned> TerrainBlockStamp;
 		std::vector<unsigned> ClosureStamp;
 		unsigned ClosureID;
+
+		enum { UNREACHED_GOALS = 8 };
+		std::vector<UnreachedGoal> UnreachedGoals;
+		int NextUnreachedGoal;
+		std::vector<int> ClosureStates;			// the states of the last closure
+		int RegularTries;						// how many nodes the last cell search expanded
+
+		// How many occupiers wait one behind the other from a cell on, for each cell and level. A length is
+		// good for one search, whose number its Stamp holds.
+		struct ChainMark {
+			unsigned Stamp;
+			int Length;
+		};
+		enum { CHAIN_LIMIT = 10 };
+		std::vector<ChainMark> Chains;
+		unsigned ChainID;
+		int Moving_Chain_Length(CellClass const * cell, bool on_bridge);
+		void Forget_Chains(void);
 
 		// Counts of the map changes this pathfinder was told of, and of those it last followed.
 		unsigned int DimensionSerial;

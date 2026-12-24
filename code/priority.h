@@ -173,18 +173,26 @@ inline bool PriorityQueueClass<T>::Remove_Matching(T const & item)
 template<typename T>
 inline void PriorityQueueClass<T>::Heapify(std::size_t index)
 {
+	std::size_t const count = Heap.size();
+	if (index >= count) {
+		return;
+	}
+
+	// The element sinks as a hole that its smaller child fills, the left one of an equal pair.
+	T const sinking = Heap[index];
 	for (;;) {
-		std::size_t left = Left_Child(index);
-		std::size_t right = Right_Child(index);
-
-		std::size_t smallest = left < Heap.size() && Heap[left] < Heap[index] ? left : index;
-		smallest = right < Heap.size() && Heap[right] < Heap[smallest] ? right : smallest;
-
-		if (smallest == index) {
+		std::size_t child = Left_Child(index);
+		if (child >= count) {
 			break;
 		}
-
-		std::swap(Heap[index], Heap[smallest]);
-		index = smallest;
+		if (child + 1 < count && Heap[child + 1] < Heap[child]) {
+			child++;
+		}
+		if (!(Heap[child] < sinking)) {
+			break;
+		}
+		Heap[index] = Heap[child];
+		index = child;
 	}
+	Heap[index] = sinking;
 }

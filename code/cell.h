@@ -75,184 +75,7 @@ class CellClass : public AbstractClass
 		*/
 		Cell CellID;
 
-		// The radiation the sites around this cell give it.
-		double RadLevel;
-
-		// The human houses a working gap generator keeps this cell shrouded for.
-		HouseSet GapShrouded;
-
-		// The destroyed structure whose rubble this cell draws, set on the structure's top left cell only.
-		BuildingTypeClass * Rubble;
-
-		/*
-		 * When the cell falls under fog, the objects standing in it are replaced by
-		 * snapshots so the player keeps seeing what was there when he last looked. This
-		 * is the list of those snapshots, and it stays NULL until the first one is needed.
-		 */
-		FOGGED_OBJECT_LIST * FoggedObjects;
-
-		/*
-		 * On a cell beneath a bridge deck (that does not host the deck piece itself),
-		 * points to the bridge deck cell governing this location. NULL on deck cells
-		 * and non-bridge cells.
-		 */
-		CellClass * BridgeDeckCell;
-
-		/// Unused
-		CellClass * UnusedCell;
-
-		/*
-		 * This is the converter that supplies the remap tables the cell's terrain is drawn
-		 * through, chosen to match its tint values. Cells that light alike share one, so
-		 * it is reference counted rather than owned.
-		 */
-		LightConvertClass * Drawer;
-
-		/*
-		**	This contains the icon number and set to use for the base
-		**	of the terrain. All rendering on an icon occurs AFTER the icon
-		**	specified by this element is rendered. It is the lowest of the low.
-		*/
-		IsometricTileType ITType;
-
-		/*
-		 * Pointer to the tag attached to this cell, or NULL if it carries none. A unit
-		 * that enters a tagged cell springs the tag's trigger, which is how the scenario
-		 * detects a unit reaching or crossing a particular place.
-		 */
-		TagClass * Tag;
-
-		/*
-		**	The second layer of 'terrain' icons is represented by a simple
-		**	type number and a value byte. This is sufficient for handling
-		**	concrete and walls.
-		*/
-		OverlayType Overlay;
-
-		/*
-		**	This is used to specify any special 'stain' overlay icon. This
-		**	typically includes infantry bodies or other temporary marks.
-		*/
-		SmudgeType Smudge;
-
-		/*
-		 * This is how freely the cell can be crossed, derived from the terrain and its
-		 * occupiers by Recalc_Passability. The zone builder groups cells of matching
-		 * passability, so this value decides the shape of the reachability map as much as
-		 * it decides whether any one unit may enter.
-		 */
-		PassabilityType Passability;
-
-		/*
-		**	Smudges and walls need to record ownership values. For walls, this
-		**	allows adjacent building placement logic to work. For smudges, it
-		**	allows building over smudges that are no longer attached to buildings
-		**	in addition to fixing the adjacent placement logic.
-		*/
-		HousesType Owner;
-
-		/*
-		**	This flag tells you what type of infantry currently occupy the
-		**	cell or are moving into it.
-		*/
-		HousesType InfType;
-		HousesType BridgeInfType;
-
-		/*
-		 * This is the frame this cell was last flagged for redraw on. A cell can be
-		 * flagged many times over in the course of one frame, so a repeat within the same
-		 * frame is recognized here and dropped rather than drawn a second time.
-		 */
-		int LastRedrawFrame;
-
-		/// Unused
-		int LastUnknownDrawFrame;
-
-		/*
-		 * These record the frame and the clipping rectangle the bridge deck over this
-		 * cell was last drawn with. A deck piece spans several cells and would otherwise
-		 * be drawn once for each of them, so a repeat within the same frame and the same
-		 * window is skipped.
-		 */
-		int LastBridgeDrawFrame;
-		Rect LastBridgeDrawRect;
-
-		/*
-		 * These count, for each house, the cloak generators and sensor arrays covering this
-		 * cell, and mark the houses that have built over it. Cloaking and sensing are per house
-		 * because an object hidden from one player may be plainly visible to another, and the
-		 * occupation marks let base placement logic tell whose structures already stand here.
-		 */
-		HouseArray<std::uint16_t> CloakCount;
-		// Signed: an array's removal may take a count below zero (BuildingClass::SensorArrayDeactivate, 0x4556D0).
-		HouseArray<std::int16_t> SensorCount;
-
-		// The number of disguise detectors of each house covering this cell.
-		HouseArray<std::uint16_t> DisguiseSensorCount;
-		HouseSet OccupiedBy;
-
-		// The number of placed buildings whose bulk screens this cell from view.
-		int OccupyHeightsCoveringMe;
-
-	private:
-
-		/*
-		**	These point to the object(s) that are located in this cell or overlap
-		**	this cell.
-		*/
-		ObjectClass * OccupierPtr;
-		ObjectClass * BridgeOccupierPtr;
-
-		/*
-		**	The land type of this cell.
-		*/
-		LandType Land;
-
-	public:
-
-		/*
-		 * These are the lighting values in force on this cell, recomputed by Init_Drawer
-		 * whenever the light sources over it change. Intensity and Ambient say how strongly
-		 * the cell is lit, the brightness values scale the tile and the objects standing on
-		 * it, and the tints shift their color. Caching them here spares the renderer a fresh
-		 * gather of nearby light sources for every cell it draws.
-		 */
-		int Intensity;
-		short Ambient;
-		short Brightness;
-		short TileBrightness;
-		short AltBrightness;
-		short RedTint;
-		short GreenTint;
-		short BlueTint;
-
-		/*
-		 * If a tunnel passes through this cell, then this is the tube it belongs to.
-		 * Otherwise it is -1. Pathfinding follows it to cross terrain that is otherwise
-		 * unreachable.
-		 */
-		short Tube;
-
-		/*
-		 * This is the map redraw counter as of the last bridge draw, recorded alongside
-		 * LastBridgeDrawFrame so that a redraw forced from outside the normal frame
-		 * sequence still repaints the deck.
-		 */
-		unsigned char LastBridgeDrawRedraws;
-
-		/*
-		 * If ice is permitted to form over this cell, then this flag will be true. It is
-		 * a property of the scenario rather than of the terrain, so it survives in the
-		 * saved game.
-		 */
-		unsigned char IsIceGrowthAllowed;
-
-		/*
-		 * This is which piece of its isometric tile the cell holds. A tile covers several
-		 * cells, so this index selects the artwork, the sub position bits and the slope
-		 * that belong to this corner of it.
-		 */
-		unsigned char SubTile;
+		// What a path search reads of a cell stays together from here to Land, in one or two cache lines.
 
 		/*
 		 * This is the ground level of the cell, expressed in whole height levels. It is
@@ -269,33 +92,11 @@ class CellClass : public AbstractClass
 		unsigned char Ramp;
 
 		/*
-		 * This is how far the cell's artwork rises above the nominal tile height, expressed
-		 * in quarter tile steps. Tall terrain such as a cliff face overhangs the cells behind
-		 * it, so the renderer consults this to decide which of them must be redrawn with it.
-		 */
-		char Elevation;
-
-		/*
 		 * This is the value byte that goes with the overlay type. For walls it records
 		 * the damage stage and the shape needed to join the neighboring wall sections;
 		 * for tiberium it records how much has grown here.
 		 */
 		unsigned char OverlayData;
-
-		/*
-		 * This is the value byte that goes with the smudge type. A smudge larger than a
-		 * single cell uses it to record which piece of the stain this cell holds.
-		 */
-		unsigned char SmudgeData;
-
-		/*
-		 * These are the shroud and fog shape frames for this cell, as returned by Cell_Shadow.
-		 * They record how much of the cell is covered and from which direction, so the piece
-		 * can be drawn without examining the neighborhood again. A frame of -1 means the cell
-		 * is fully revealed, and -2 means it is solid black.
-		 */
-		char ShadowFrame;
-		char FogFrame;
 
 		/*
 		 * This is the number of objects standing in the eight cells adjacent to this one.
@@ -346,6 +147,256 @@ class CellClass : public AbstractClass
 			} Occupy;
 			unsigned char Composite;
 		} BridgeFlag;
+
+		/*
+		 * This cell hosts a bridge deck piece: it carries the bridge overlay and
+		 * draws the raised deck (lifted by BRIDGE_CELL_HEIGHT). This is the center
+		 * cell of a bridge row.
+		 */
+		unsigned IsBridgeDeck:1;
+
+		/*
+		 * This cell is covered by a bridge overlay (on this cell, or on a
+		 * neighbor cell).
+		 */
+		unsigned IsUnderBridge:1;
+
+		/*
+		 * A walking unit may stand on, or move onto and off of, the bridge deck at
+		 * this cell; it gates the bridge-height step during pathfinding. The far
+		 * end of a span is deliberately excluded.
+		 */
+		unsigned IsBridgeTraversable:1;
+
+		/*
+		 * If this cell was spanned by a bridge that has since been destroyed, then this
+		 * flag will be true. It preserves the footprint of the wrecked span so that the
+		 * bridge can be located and repaired, and so bridge height still applies here.
+		 */
+		unsigned WasUnderBridge:1;
+
+		/*
+		 * Orientation of the bridge deck at this cell. Set for bridges placed facing
+		 * FACING_N and clear for those placed facing FACING_W; this selects which
+		 * adjacent cell continues the bridge body.
+		 */
+		unsigned IsBridgeEastWest:1;
+
+		/*
+		 * The rendered bridge deck surface covers this cell's footprint (the
+		 * under-bridge shadow shifted one cell forward, since the deck is drawn
+		 * raised). It applies the deck-height offset when resolving which cell a
+		 * coordinate falls on.
+		 */
+		unsigned IsBridgeSurface:1;
+
+		/*
+		 * If the bridge spanning this cell has taken damage, then this flag will be true.
+		 * It selects the cracked artwork for the deck and for the bridge end pieces, so
+		 * that the damage shows before the span actually collapses.
+		 */
+		unsigned IsBridgeDamaged:1;
+
+		/*
+		 * If a tunnel passes through this cell, then this is the tube it belongs to.
+		 * Otherwise it is -1. Pathfinding follows it to cross terrain that is otherwise
+		 * unreachable.
+		 */
+		short Tube;
+
+		/*
+		**	The second layer of 'terrain' icons is represented by a simple
+		**	type number and a value byte. This is sufficient for handling
+		**	concrete and walls.
+		*/
+		OverlayType Overlay;
+
+		/*
+		 * This is how freely the cell can be crossed, derived from the terrain and its
+		 * occupiers by Recalc_Passability. The zone builder groups cells of matching
+		 * passability, so this value decides the shape of the reachability map as much as
+		 * it decides whether any one unit may enter.
+		 */
+		PassabilityType Passability;
+
+		/*
+		**	This flag tells you what type of infantry currently occupy the
+		**	cell or are moving into it.
+		*/
+		HousesType InfType;
+		HousesType BridgeInfType;
+
+	private:
+
+		/*
+		**	These point to the object(s) that are located in this cell or overlap
+		**	this cell.
+		*/
+		ObjectClass * OccupierPtr;
+		ObjectClass * BridgeOccupierPtr;
+
+		/*
+		**	The land type of this cell.
+		*/
+		LandType Land;
+
+	public:
+
+		// The radiation the sites around this cell give it.
+		double RadLevel;
+
+		// The human houses a working gap generator keeps this cell shrouded for.
+		HouseSet GapShrouded;
+
+		// The destroyed structure whose rubble this cell draws, set on the structure's top left cell only.
+		BuildingTypeClass * Rubble;
+
+		/*
+		 * When the cell falls under fog, the objects standing in it are replaced by
+		 * snapshots so the player keeps seeing what was there when he last looked. This
+		 * is the list of those snapshots, and it stays NULL until the first one is needed.
+		 */
+		FOGGED_OBJECT_LIST * FoggedObjects;
+
+		/*
+		 * On a cell beneath a bridge deck (that does not host the deck piece itself),
+		 * points to the bridge deck cell governing this location. NULL on deck cells
+		 * and non-bridge cells.
+		 */
+		CellClass * BridgeDeckCell;
+
+		/// Unused
+		CellClass * UnusedCell;
+
+		/*
+		 * This is the converter that supplies the remap tables the cell's terrain is drawn
+		 * through, chosen to match its tint values. Cells that light alike share one, so
+		 * it is reference counted rather than owned.
+		 */
+		LightConvertClass * Drawer;
+
+		/*
+		**	This contains the icon number and set to use for the base
+		**	of the terrain. All rendering on an icon occurs AFTER the icon
+		**	specified by this element is rendered. It is the lowest of the low.
+		*/
+		IsometricTileType ITType;
+
+		/*
+		 * Pointer to the tag attached to this cell, or NULL if it carries none. A unit
+		 * that enters a tagged cell springs the tag's trigger, which is how the scenario
+		 * detects a unit reaching or crossing a particular place.
+		 */
+		TagClass * Tag;
+
+		/*
+		**	This is used to specify any special 'stain' overlay icon. This
+		**	typically includes infantry bodies or other temporary marks.
+		*/
+		SmudgeType Smudge;
+
+		/*
+		**	Smudges and walls need to record ownership values. For walls, this
+		**	allows adjacent building placement logic to work. For smudges, it
+		**	allows building over smudges that are no longer attached to buildings
+		**	in addition to fixing the adjacent placement logic.
+		*/
+		HousesType Owner;
+
+		/*
+		 * This is the frame this cell was last flagged for redraw on. A cell can be
+		 * flagged many times over in the course of one frame, so a repeat within the same
+		 * frame is recognized here and dropped rather than drawn a second time.
+		 */
+		int LastRedrawFrame;
+
+		/// Unused
+		int LastUnknownDrawFrame;
+
+		/*
+		 * These record the frame and the clipping rectangle the bridge deck over this
+		 * cell was last drawn with. A deck piece spans several cells and would otherwise
+		 * be drawn once for each of them, so a repeat within the same frame and the same
+		 * window is skipped.
+		 */
+		int LastBridgeDrawFrame;
+		Rect LastBridgeDrawRect;
+
+		/*
+		 * These count, for each house, the cloak generators and sensor arrays covering this
+		 * cell, and mark the houses that have built over it. Cloaking and sensing are per house
+		 * because an object hidden from one player may be plainly visible to another, and the
+		 * occupation marks let base placement logic tell whose structures already stand here.
+		 */
+		HouseArray<std::uint16_t> CloakCount;
+		// Signed: an array's removal may take a count below zero (BuildingClass::SensorArrayDeactivate, 0x4556D0).
+		HouseArray<std::int16_t> SensorCount;
+
+		// The number of disguise detectors of each house covering this cell.
+		HouseArray<std::uint16_t> DisguiseSensorCount;
+		HouseSet OccupiedBy;
+
+		// The number of placed buildings whose bulk screens this cell from view.
+		int OccupyHeightsCoveringMe;
+
+		/*
+		 * These are the lighting values in force on this cell, recomputed by Init_Drawer
+		 * whenever the light sources over it change. Intensity and Ambient say how strongly
+		 * the cell is lit, the brightness values scale the tile and the objects standing on
+		 * it, and the tints shift their color. Caching them here spares the renderer a fresh
+		 * gather of nearby light sources for every cell it draws.
+		 */
+		int Intensity;
+		short Ambient;
+		short Brightness;
+		short TileBrightness;
+		short AltBrightness;
+		short RedTint;
+		short GreenTint;
+		short BlueTint;
+
+		/*
+		 * This is the map redraw counter as of the last bridge draw, recorded alongside
+		 * LastBridgeDrawFrame so that a redraw forced from outside the normal frame
+		 * sequence still repaints the deck.
+		 */
+		unsigned char LastBridgeDrawRedraws;
+
+		/*
+		 * If ice is permitted to form over this cell, then this flag will be true. It is
+		 * a property of the scenario rather than of the terrain, so it survives in the
+		 * saved game.
+		 */
+		unsigned char IsIceGrowthAllowed;
+
+		/*
+		 * This is which piece of its isometric tile the cell holds. A tile covers several
+		 * cells, so this index selects the artwork, the sub position bits and the slope
+		 * that belong to this corner of it.
+		 */
+		unsigned char SubTile;
+
+		/*
+		 * This is how far the cell's artwork rises above the nominal tile height, expressed
+		 * in quarter tile steps. Tall terrain such as a cliff face overhangs the cells behind
+		 * it, so the renderer consults this to decide which of them must be redrawn with it.
+		 */
+		char Elevation;
+
+		/*
+		 * This is the value byte that goes with the smudge type. A smudge larger than a
+		 * single cell uses it to record which piece of the stain this cell holds.
+		 */
+		unsigned char SmudgeData;
+
+		/*
+		 * These are the shroud and fog shape frames for this cell, as returned by Cell_Shadow.
+		 * They record how much of the cell is covered and from which direction, so the piece
+		 * can be drawn without examining the neighborhood again. A frame of -1 means the cell
+		 * is fully revealed, and -2 means it is solid black.
+		 */
+		char ShadowFrame;
+		char FogFrame;
 
 		/*
 		**	Does this cell need to be updated on the radar map?  If something changes in the cell
@@ -416,55 +467,6 @@ class CellClass : public AbstractClass
 		 * cells for determining fog regrowth logic.
 		 */
 		HouseSet IsToFog;
-
-		/*
-		 * This cell hosts a bridge deck piece: it carries the bridge overlay and
-		 * draws the raised deck (lifted by BRIDGE_CELL_HEIGHT). This is the center
-		 * cell of a bridge row.
-		 */
-		unsigned IsBridgeDeck:1;
-
-		/*
-		 * This cell is covered by a bridge overlay (on this cell, or on a
-		 * neighbor cell).
-		 */
-		unsigned IsUnderBridge:1;
-
-		/*
-		 * A walking unit may stand on, or move onto and off of, the bridge deck at
-		 * this cell; it gates the bridge-height step during pathfinding. The far
-		 * end of a span is deliberately excluded.
-		 */
-		unsigned IsBridgeTraversable:1;
-
-		/*
-		 * If this cell was spanned by a bridge that has since been destroyed, then this
-		 * flag will be true. It preserves the footprint of the wrecked span so that the
-		 * bridge can be located and repaired, and so bridge height still applies here.
-		 */
-		unsigned WasUnderBridge:1;
-
-		/*
-		 * Orientation of the bridge deck at this cell. Set for bridges placed facing
-		 * FACING_N and clear for those placed facing FACING_W; this selects which
-		 * adjacent cell continues the bridge body.
-		 */
-		unsigned IsBridgeEastWest:1;
-
-		/*
-		 * The rendered bridge deck surface covers this cell's footprint (the
-		 * under-bridge shadow shifted one cell forward, since the deck is drawn
-		 * raised). It applies the deck-height offset when resolving which cell a
-		 * coordinate falls on.
-		 */
-		unsigned IsBridgeSurface:1;
-
-		/*
-		 * If the bridge spanning this cell has taken damage, then this flag will be true.
-		 * It selects the cracked artwork for the deck and for the bridge end pieces, so
-		 * that the damage shows before the span actually collapses.
-		 */
-		unsigned IsBridgeDamaged:1;
 
 		/*
 		 * This is a working flag used to help keep track of what cells should grow ice.
@@ -558,6 +560,11 @@ class CellClass : public AbstractClass
 		Cell Fetch_CellID(void) const {return(CellID);}
 		void Set_CellID(Cell const & cell);
 		Coord Cell_Coord(void) const;
+
+		// May a mover at `cell_height` step from an adjacent cell into this one, as far as their levels and
+		// bridges allow? A height of -1 is set to the bridge deck when `from` lies under one, and `onto_bridge` is
+		// set to true when the step climbs onto a deck.
+		bool Can_Step_Into(CellClass const * from, int & cell_height, bool & onto_bridge) const;
 		Coord Closest_Free_Spot(Coord const & coord, bool any=false, bool bridge=false) const;
 		Coord Free_Spot(void) const {return(Closest_Free_Spot(Cell_Coord()));}
 		CellClass & Adjacent_Cell(FacingType face) {return((CellClass &)((*((CellClass const *)this)).Adjacent_Cell(face)));}
@@ -761,4 +768,42 @@ inline CellClass * AbstractClass::As_CellClass(void)
 inline CellClass const * AbstractClass::As_CellClass(void) const
 {
 	return(dynamic_cast<CellClass const *>(this));
+}
+
+
+inline bool CellClass::Can_Step_Into(CellClass const * from, int & cell_height, bool & onto_bridge) const
+{
+	if (cell_height == -1 && from->IsUnderBridge) {
+		cell_height = from->Height + BRIDGE_CELL_HEIGHT;
+		if (!IsBridgeTraversable) {
+			return(false);
+		}
+	}
+
+	int const from_height = from->IsUnderBridge ? from->Height : cell_height;
+	int const height = Height;
+
+	switch (abs(from_height - height)) {
+		case 0:
+			return(IsUnderBridge && IsBridgeTraversable && from->IsUnderBridge || cell_height == -1 || cell_height == height);
+
+		case 1:
+			return((from_height > height ? Ramp : from->Ramp) != 0);
+
+		case BRIDGE_CELL_HEIGHT:
+			if (from->Height == height - BRIDGE_CELL_HEIGHT && (cell_height != height || !from->IsUnderBridge)) {
+				return(false);
+			}
+			if (height != from->Height - BRIDGE_CELL_HEIGHT) {
+				return(true);
+			}
+			if (!IsUnderBridge || !IsBridgeTraversable) {
+				return(false);
+			}
+			onto_bridge = true;
+			return(true);
+
+		default:
+			return(false);
+	}
 }

@@ -745,10 +745,14 @@ inline void Note_Cell_Occupied(Cell const & cell)
 }
 
 // Call Refresh_Cell_Occupancy before the first test of a scan.
+inline bool Cell_Slot_May_Be_Occupied(unsigned slot)
+{
+	return(slot >= MAP_CELL_TOTAL || (CellOccupancyBits[slot >> 5] & (1u << (slot & 31))) != 0);
+}
+
 inline bool Cell_May_Be_Occupied(Cell const & cell)
 {
-	unsigned const slot = (unsigned)(cell.X + cell.Y * MAP_CELL_H);
-	return(slot >= MAP_CELL_TOTAL || (CellOccupancyBits[slot >> 5] & (1u << (slot & 31))) != 0);
+	return(Cell_Slot_May_Be_Occupied((unsigned)(cell.X + cell.Y * MAP_CELL_H)));
 }
 
 // The first position from first to last along a line whose cell may be occupied, or last + 1 when the filter
@@ -775,3 +779,34 @@ void Note_Cell_Read_Empty(Cell const & cell);
 void Check_Cell_Skipped_Empty(Cell const & cell);
 
 extern int MZonePassability[MZONE_COUNT][PASSABLE_COUNT];
+
+
+/// <summary>
+/// Works out the slot a cell coordinate has in the zone tables, whether or not the cell lies inside them.
+/// Slot = cell.X + cell.Y * (PlayRect.Height + PlayRect.Width + 1). A cell off the playfield square
+/// has a slot below 0 or at CellZoneCount and over; use this to tell such a cell from one that has a record.
+/// </summary>
+/// <param name="cell">The cell to convert.</param>
+/// <returns>The slot of the cell, which may lie outside the tables.</returns>
+inline int MapClass::Cell_Zone_Slot(Cell const & cell) const
+{
+	return(cell.X + cell.Y * (PlayRect.Height + PlayRect.Width + 1));
+}
+
+
+/// <summary>
+/// Converts a cell coordinate into a flat index into the CellZones array.
+/// Index = cell.X + cell.Y * (PlayRect.Height + PlayRect.Width + 1), held inside the table as gamemd does
+/// (MapClass::Get_Cell_Zone_Index, 0x56D3F0): a cell before the first record gets the first, and a cell past the
+/// last gets the last. Pathing reaches such a cell when an object's target stands off the playfield square.
+/// </summary>
+/// <param name="cell">The cell to convert.</param>
+/// <returns>The flat array index for the cell, always inside the table.</returns>
+inline int MapClass::Get_Cell_Zone_Index(Cell const & cell)
+{
+	int const slot = Cell_Zone_Slot(cell);
+	if (slot < 0) {
+		return(0);
+	}
+	return(slot >= CellZoneCount ? CellZoneCount - 1 : slot);
+}

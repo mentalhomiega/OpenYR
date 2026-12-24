@@ -4254,46 +4254,8 @@ MoveType FootClass::Can_Reach(CellClass const * current_cell, FacingType facing,
 			return(MOVE_OK);
 		}
 
-		if (cell_height == -1 && adjacent_cell->IsUnderBridge) {
-			cell_height = adjacent_cell->Height + BRIDGE_CELL_HEIGHT;
-			if (!current_cell->IsBridgeTraversable) {
-				return(MOVE_NO);
-			}
-		}
-
-		int height_difference = adjacent_cell->IsUnderBridge ? adjacent_cell->Height : cell_height;
-		int current_height = current_cell->Height;
-
-		switch (abs(height_difference - current_height)) {
-			case 0:
-				if ((!current_cell->IsUnderBridge || !current_cell->IsBridgeTraversable || !adjacent_cell->IsUnderBridge) && cell_height != -1 && cell_height != current_height) {
-					return(MOVE_NO);
-				}
-				break;
-
-			case 1:
-				if ((height_difference - current_height) > 0) {
-					if (current_cell->Ramp == 0) {
-						return(MOVE_NO);
-					}
-				} else if (adjacent_cell->Ramp == 0) {
-					return(MOVE_NO);
-				}
-				break;
-
-			case BRIDGE_CELL_HEIGHT:
-				if (adjacent_cell->Height == current_height - BRIDGE_CELL_HEIGHT) {
-					if (cell_height != current_height) return(MOVE_NO);
-					if (!adjacent_cell->IsUnderBridge) return(MOVE_NO);
-				}
-				if (current_height != adjacent_cell->Height - BRIDGE_CELL_HEIGHT) return(MOVE_OK);
-				if (!current_cell->IsUnderBridge) return(MOVE_NO);
-				if (!current_cell->IsBridgeTraversable) return(MOVE_NO);
-				onto_bridge = true;
-				break;
-
-			default:
-				return(MOVE_NO);
+		if (!current_cell->Can_Step_Into(adjacent_cell, cell_height, onto_bridge)) {
+			return(MOVE_NO);
 		}
 	} else {
 		if (cell_height == -1 && current_cell->IsUnderBridge) {

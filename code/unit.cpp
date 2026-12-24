@@ -4828,9 +4828,6 @@ int UnitClass::Do_MISSION_HUNT(void)
 MoveType UnitClass::Can_Enter_Cell(CellClass const * cellptr, FacingType dir, int cell_height, CellClass const *cellptr2, bool use_locomotor_enter_check) const
 {
 	bool bridge = cellptr->IsUnderBridge && (cell_height == -1 || abs(cell_height - cellptr->Height) > 1);
-	unsigned char flags = cellptr->Flag.Composite;
-	bool vehicle = cellptr->Flag.Occupy.Vehicle;
-	HousesType inftype = cellptr->InfType;
 	TubeClass *tunnel = cellptr->Get_Tunnel();
 
 	if (Restricted_Land_Blocks_Entry(cellptr, cell_height)) {
@@ -4857,12 +4854,6 @@ MoveType UnitClass::Can_Enter_Cell(CellClass const * cellptr, FacingType dir, in
 		return(MOVE_NO);
 	}
 
-	if (cell_height != -1 && cellptr->IsUnderBridge && cell_height == cellptr->Height + BRIDGE_CELL_HEIGHT) {
-		flags = cellptr->BridgeFlag.Composite;
-		vehicle = cellptr->BridgeFlag.Occupy.Vehicle;
-		inftype = cellptr->BridgeInfType;
-	}
-
 	/*
 	**	Moving off the edge of the map is not allowed unless
 	**	this is a loaner vehicle.
@@ -4877,6 +4868,27 @@ MoveType UnitClass::Can_Enter_Cell(CellClass const * cellptr, FacingType dir, in
 		return(MOVE_NO);
 	}
 
+	return(Occupied_Cell_Verdict(cellptr, dir, cell_height, bridge, retval));
+}
+
+
+/// <summary>
+/// Gives the part of the Can_Enter_Cell verdict that reads what stands in the cell, the ground included. The
+/// levels, the tunnels, the edge of the map and the locomotor have to allow the step already.
+/// </summary>
+/// <param name="cell_height">The height the unit enters at, or -1 when it is not known.</param>
+/// <param name="bridge">Does the step lead onto the bridge deck over the cell?</param>
+/// <param name="retval">The verdict so far.</param>
+MoveType UnitClass::Occupied_Cell_Verdict(CellClass const * cellptr, FacingType dir, int cell_height, bool bridge, MoveType retval) const
+{
+	unsigned char flags = cellptr->Flag.Composite;
+	bool vehicle = cellptr->Flag.Occupy.Vehicle;
+	HousesType inftype = cellptr->InfType;
+	if (cell_height != -1 && cellptr->IsUnderBridge && cell_height == cellptr->Height + BRIDGE_CELL_HEIGHT) {
+		flags = cellptr->BridgeFlag.Composite;
+		vehicle = cellptr->BridgeFlag.Occupy.Vehicle;
+		inftype = cellptr->BridgeInfType;
+	}
 
 	if (Overlay_Blocks_Entry(cellptr, retval)) {
 		return(MOVE_NO);
@@ -4899,7 +4911,8 @@ MoveType UnitClass::Can_Enter_Cell(CellClass const * cellptr, FacingType dir, in
 
 			// A structure in radio contact with this vehicle does not stop it on a cell outside the structure's
 			// NumberImpassableRows (UnitClass::CanReach, 0x73F0A0).
-			if (obj->RTTI == RTTI_BUILDING && obj == Contact_With_Whom() && !((BuildingClass *)obj)->Blocks_Cell(cellptr)) {
+			RTTIType const rtti = obj->RTTI;
+			if (rtti == RTTI_BUILDING && obj == Contact_With_Whom() && !((BuildingClass *)obj)->Blocks_Cell(cellptr)) {
 				obj = obj->Next;
 				continue;
 			}
@@ -4911,18 +4924,18 @@ MoveType UnitClass::Can_Enter_Cell(CellClass const * cellptr, FacingType dir, in
 			if (obj == Contact_With_Whom() && IsTethered) {
 				return(MOVE_OK);
 			}
-			if (obj == NavCom && (Mission == MISSION_ENTER || Mission == MISSION_EATEN) && obj->RTTI == RTTI_BUILDING && ((BuildingClass *)obj)->Takes_Walk_Ins(this)) {
+			if (obj == NavCom && (Mission == MISSION_ENTER || Mission == MISSION_EATEN) && rtti == RTTI_BUILDING && ((BuildingClass *)obj)->Takes_Walk_Ins(this)) {
 				return(MOVE_OK);
 			}
 			if (obj == BunkerLinkedItem) {
 				return(MOVE_OK);
 			}
 
-			if (Class->IsSmallVisceroid && obj->RTTI == RTTI_UNIT && ((UnitClass *)obj)->Class->IsSmallVisceroid) {
+			if (Class->IsSmallVisceroid && rtti == RTTI_UNIT && ((UnitClass *)obj)->Class->IsSmallVisceroid) {
 				return(MOVE_OK);
 			}
 
-			if (obj->RTTI == RTTI_BUILDING) {
+			if (rtti == RTTI_BUILDING) {
 				bool skip = false;
 				std::optional<MoveType> const verdict = Building_Occupant_Verdict(obj, cellptr, dir, retval, skip);
 				if (verdict) {
@@ -5200,8 +5213,7 @@ std::optional<MoveType> UnitClass::Occupant_Verdict(ObjectClass * obj, MoveType 
 			int face = PrimaryFacing.Current().As_Dir8();
 			DirType d = ((FootClass const *)obj)->PrimaryFacing.Current().Right_180();
 			int techface = d.As_Dir8();
-			DirType direction = ::Direction(PositionCoord, ((ObjectClass *)obj)->PositionCoord);
-			if (face == techface && Distance(((ObjectClass *)obj)->Center_Coord()) <= 2 * CELL_LEPTON - 1 && direction.As_Dir8() == face) {
+			if (face == techface && Distance(((ObjectClass *)obj)->Center_Coord()) <= 2 * CELL_LEPTON - 1 && ::Direction(PositionCoord, ((ObjectClass *)obj)->PositionCoord).As_Dir8() == face) {
 				return(MOVE_NO);
 			}
 			if ((foot->IsOccupyingCell && foot->RTTI != RTTI_INFANTRY) || foot->Locomotion->Will_Jump_Tracks()) {
