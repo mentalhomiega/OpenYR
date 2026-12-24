@@ -1,0 +1,9 @@
+; A vehicle that has lost its driver stands on the Harmless mission (23) and not on Guard (5), as in Mental Omega under Ares.
+; The test mod of tests/autotest/ares-small-e-keys defines KillDriverTestWH.
+; Expected: the MTNK change line of frame 100 or 101 has another house and mission 23, and no later one has mission 5.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/kill-driver-harmless.txt -Mods src-agent134/tests/autotest/ares-small-e-keys -Seconds 60 -Filter "AUTOTEST change .* MTNK|Exception"
+30 command CenterBase
+40 own MTNK 56 36
+90 samplechanges 1
+100 hit MTNK:KillDriverTestWH 1
+200 quit

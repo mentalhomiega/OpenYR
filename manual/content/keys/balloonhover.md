@@ -7,7 +7,7 @@ when_omitted:
   value: "no"
 ---
 
-A jumpjet object whose type sets `BalloonHover=yes` stays in the air once it has flown. It takes off when it is given a destination, and one that is placed without orders stays on the ground until then. It flies to the exact cell it is sent to, over a structure if need be, and hovers there instead of landing. Stopping it while it moves glides it to the middle of a nearby cell, where it hovers at the height it keeps above the terrain and structures under it, as it does in flight. An ion storm still destroys it, as it does any airborne jumpjet. The Rocketeer, the Floating Disc and the Cosmonaut set it.
+A jumpjet object whose type sets `BalloonHover=yes` stays in the air once it has flown. It takes off when it is given a destination, and one that is placed without orders stays on the ground until then. A vehicle climbs straight up to half its [`JumpjetHeight`](/keys/jumpjetheight/) before it turns and sets off, where other jumpjets climb to a quarter. It flies to the exact cell it is sent to, over a structure if need be, and hovers there instead of landing. Stopping it while it moves glides it to the middle of a nearby cell, where it hovers at the height it keeps above the terrain and structures under it, as it does in flight. An ion storm still destroys it, as it does any airborne jumpjet. The Rocketeer, the Floating Disc and the Cosmonaut set it.
 
 A BalloonHover type whose selected weapon fires a vertical projectile, such as the Kirov's bombs, flies onto its target and keeps it. It bombs the target until the target is destroyed, and it does not search for a firing spot as other units do.
 

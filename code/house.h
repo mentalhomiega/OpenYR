@@ -1025,6 +1025,7 @@ class HouseClass : public AbstractClass
 		void Begin_Construction(void);
 		void Begin_Construction(Cell const & center);
 		void Start_Computer_Base(BuildingClass const & yard);
+		void Gather_At_Base(void);
 		int Acted_Mask(void) const;
 		int Own_Mask(void) const;
 		char const * Own_Country_Name(void) const;
@@ -1065,6 +1066,7 @@ class HouseClass : public AbstractClass
 		void Update_Present_Super_Weapons(void);
 		bool Super_Weapon_Allowed(SuperClass const * super) const;
 		bool Super_Weapon_Uses_Chosen_Target(SuperClass const * super) const;
+		bool Super_Constraints_Hold(SuperClass const * super, bool by_hand = false) const;
 		bool Pick_Super_Target(SuperClass const * super, Cell & cell, bool by_hand = false);
 		Cell Preferred_Super_Cell(SuperClass const * super, SuperRules::AIPreference fallback) const;
 		int Battery_Power(void) const;
@@ -1126,7 +1128,7 @@ class HouseClass : public AbstractClass
 
 		TechnoTypeClass const * Suggest_New_Object(RTTIType objectype, bool kennel=false) const;
 		BuildingTypeClass const * Suggest_New_Building(void) const;
-		void Recalc_Center(void);
+		void Recalc_Center(BuildingClass const * left_out = NULL);
 		Cell Starting_Cell_Or_Default(void) const;
 		Coord Starting_Coord_Or_Default(void) const;
 		bool Does_Enemy_Building_Exist(StructType) const;

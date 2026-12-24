@@ -1,0 +1,15 @@
+; A computer team whose script orders an Eradicator (DESOR, IsDesolator) to deploy repeats the order, so the soldier digs in and packs up in
+; turn. It takes no target while it is dug in (TechnoClass::CanOpportunityFire, 0x709290), and it waits for the end of its deploy animation
+; before the next order (InfantryClass::Mission_Unload, 0x51F76D). So it never erupts and fires its beam at the enemies beside it whenever it
+; has packed up, as the real Mental Omega does.
+; Expected: both soldiers (E1) are gone by frame 420, and there is no muzzle line of RadEradicationWeapon. The beam has no muzzle flash.
+; Before the change the soldier took a target while it dug in and erupted.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/mo-eradicator-team-deploys.txt -Mods MentalOmega -AICountries 1 -Uncapped -Seconds 150 -Filter "muzzle .* DESOR |gone|Exception"
+300 spawn DESOR 42 35
+320 teamini mo-eradicator-team-deploys.ini
+325 own E1 44 35
+325 own E1 45 35
+330 samplechanges 1
+330 team TSTEMPT
+600 quit

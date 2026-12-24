@@ -1,0 +1,14 @@
+; A railgun without AmbientDamage does nothing along its beam in the real Mental Omega; only the shot itself hurts the target.
+; The Tyrant (MARA) fires one MagnetTankRailgun shot at an Apocalypse six cells away.
+; Expected: one "railgun" line, and the Apocalypse goes from strength 620 to 492 (the shot takes 128).
+; Before, the beam took one more point from everything on its path, the target included, which left 491.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/mo-railgun-no-ambient-damage.txt -Mods MentalOmega -Uncapped -Seconds 150 -Filter "AUTOTEST railgun|AUTOTEST   where|Exception"
+30 command CenterBase
+35 reveal
+100 own MARA 56 36
+101 spawn APOC 62 36
+150 where APOC
+151 strike MARA 62 36
+230 where APOC
+240 quit

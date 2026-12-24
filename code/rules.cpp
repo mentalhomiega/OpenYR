@@ -1355,6 +1355,20 @@ static void Read_Late_Types(CCINIClass const & ini)
 }
 
 
+/// <summary>
+/// Reads a number the original keeps in single precision. Yuri's Revenge cuts the value off there, so .2 becomes a little
+/// less than .2, while Mental Omega's Ares rules hold the nearest value.
+/// </summary>
+/// <returns>float; The entry's value, or defvalue when it is missing or not a number.</returns>
+float Read_Rules_Single(CCINIClass const & ini, char const * section, char const * entry, float defvalue)
+{
+	if (Are_Ares_Rules()) {
+		return(static_cast<float>(ini.Get_Float(section, entry, defvalue)));
+	}
+	return(Truncate_To_Single(ini.Get_Double(section, entry, defvalue)));
+}
+
+
 /***********************************************************************************************
  * RulesClass::Process -- Fetch the bulk of the rule data from the control file.               *
  *                                                                                             *
@@ -1867,9 +1881,9 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 	if (ini.Is_Present(COMBATDAMAGE)) {
 		AmmoCrateDamage = ini.Get_Int(COMBATDAMAGE, "AmmoCrateDamage", AmmoCrateDamage);
 		// gamemd keeps these multipliers as float32 truncated from the INI value (RulesClass reader, (float) stores).
-		OccupyDamageMultiplier = Truncate_To_Single(ini.Get_Double(COMBATDAMAGE, "OccupyDamageMultiplier", OccupyDamageMultiplier));
-		OpenToppedDamageMultiplier = Truncate_To_Single(ini.Get_Double(COMBATDAMAGE, "OpenToppedDamageMultiplier", OpenToppedDamageMultiplier));
-		BerserkROFMultiplier = Truncate_To_Single(ini.Get_Double(COMBATDAMAGE, "BerserkROFMultiplier", BerserkROFMultiplier));
+		OccupyDamageMultiplier = Read_Rules_Single(ini, COMBATDAMAGE, "OccupyDamageMultiplier", OccupyDamageMultiplier);
+		OpenToppedDamageMultiplier = Read_Rules_Single(ini, COMBATDAMAGE, "OpenToppedDamageMultiplier", OpenToppedDamageMultiplier);
+		BerserkROFMultiplier = Read_Rules_Single(ini, COMBATDAMAGE, "BerserkROFMultiplier", BerserkROFMultiplier);
 		CrushSpeed = ini.Get_Double(COMBATDAMAGE, "CrushSpeed", CrushSpeed);
 		OpenToppedRangeBonus = ini.Get_Int(COMBATDAMAGE, "OpenToppedRangeBonus", OpenToppedRangeBonus);
 		OpenTransportRangeBonus = ini.Get_Int(COMBATDAMAGE, "OpenTransport.RangeBonus", OpenTransportRangeBonus);
@@ -1910,7 +1924,7 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 		IsPlayerAutoRepel = ini.Get_Bool(COMBATDAMAGE, "PlayerAutoRepel", IsPlayerAutoRepel);
 		DeathWeapon = TGet_Class(ini, COMBATDAMAGE, "DeathWeapon", DeathWeapon);
 		IvanIconFlickerRate = ini.Get_Int(COMBATDAMAGE, "IvanIconFlickerRate", IvanIconFlickerRate);
-		OccupyROFMultiplier = Truncate_To_Single(ini.Get_Double(COMBATDAMAGE, "OccupyROFMultiplier", OccupyROFMultiplier));
+		OccupyROFMultiplier = Read_Rules_Single(ini, COMBATDAMAGE, "OccupyROFMultiplier", OccupyROFMultiplier);
 		OccupyWeaponRange = ini.Get_Int(COMBATDAMAGE, "OccupyWeaponRange", OccupyWeaponRange);
 		IronCurtainDuration = ini.Get_Int(COMBATDAMAGE, "IronCurtainDuration", IronCurtainDuration);
 		PsychicRevealRadius = ini.Get_Int(COMBATDAMAGE, "PsychicRevealRadius", PsychicRevealRadius);
@@ -2281,9 +2295,9 @@ bool RulesClass::General(CCINIClass const & ini)
 		IsShroudedSubteranneanMovesAllowed = ini.Get_Bool(GENERAL, "AllowShroudedSubteranneanMoves", IsShroudedSubteranneanMovesAllowed);
 		AircraftFogReveal = ini.Get_Int(GENERAL, "AircraftFogReveal", AircraftFogReveal);
 		MinLowPowerProductionSpeed = ini.Get_Float(GENERAL, "MinLowPowerProductionSpeed", MinLowPowerProductionSpeed);
-		MaxLowPowerProductionSpeed = Truncate_To_Single(ini.Get_Double(GENERAL, "MaxLowPowerProductionSpeed", MaxLowPowerProductionSpeed));
+		MaxLowPowerProductionSpeed = Read_Rules_Single(ini, GENERAL, "MaxLowPowerProductionSpeed", MaxLowPowerProductionSpeed);
 		LowPowerPenaltyModifier = ini.Get_Float(GENERAL, "LowPowerPenaltyModifier", LowPowerPenaltyModifier);
-		MultipleFactory = Truncate_To_Single(ini.Get_Double(GENERAL, "MultipleFactory", MultipleFactory));
+		MultipleFactory = Read_Rules_Single(ini, GENERAL, "MultipleFactory", MultipleFactory);
 		MultipleFactoryCap = ini.Get_Int(GENERAL, "MultipleFactoryCap", MultipleFactoryCap);
 		MaximumCheerRate = ini.Get_Int(GENERAL, "MaximumCheerRate", MaximumCheerRate);
 		IsAttackCursorOnDisguise = ini.Get_Bool(GENERAL, "AttackCursorOnDisguise", IsAttackCursorOnDisguise);

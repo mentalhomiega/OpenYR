@@ -26,11 +26,11 @@ A cell passes when **all of**:
 - No other aircraft has it as its destination, whichever house that aircraft belongs to.
 - It passes the approach check below.
 
-A cell holding the aircraft itself, or an object the aircraft is in radio contact with such as the helipad it is docking at, skips the occupant, tracked-vehicle and destination checks. It must still lie inside the playable area and pass the approach check. A spawned aircraft may also land on a cell holding a spawner or another spawned aircraft.
+A cell holding the aircraft itself, or an object the aircraft is in radio contact with such as the helipad it is docking at, skips the occupant, tracked-vehicle and destination checks. It must still lie inside the playable area and pass the approach check. A spawned aircraft may also land on a cell holding a spawner or another spawned aircraft. Its own spawner never keeps it from landing, even when the spawner hovers over the cell.
 
 ### Checking during the approach
 
-A move or patrol order for any aircraft other than a carryall keeps testing the landing zone while the aircraft flies to it. When the test fails, the aircraft chooses a landing zone again as described above. Cells outside the playable area never fail it.
+A move or patrol order for any aircraft other than a carryall keeps testing the landing zone while the aircraft flies to it. A move order stops testing once the aircraft is over the cell. When the test fails, the aircraft chooses a landing zone again as described above. Cells outside the playable area never fail it.
 
 The approach check fails when **any of**:
 
@@ -45,7 +45,7 @@ An attacking aircraft uses the same check when it picks a cell to fire from. The
 
 ## Completing a normal move
 
-A move order ends only when the aircraft has stopped moving. Entering the destination cell while still in motion does not end it. Until the aircraft stops, it keeps checking its landing zone and chooses a new one if the check fails. Carryalls use a separate move sequence, so this does not apply to them.
+A move order ends only when the aircraft has stopped moving. Entering the destination cell while still in motion does not end it, but from then on the aircraft keeps to that cell and no longer looks for another landing zone. Carryalls use a separate move sequence, so this does not apply to them.
 
 ## Unloading cargo
 

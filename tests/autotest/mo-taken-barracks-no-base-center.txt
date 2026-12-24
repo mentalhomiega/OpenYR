@@ -1,0 +1,15 @@
+; Mental Omega Allied 01: Red Dawn Rising [AREDDAWN]: at frame 660 a trigger hands a barracks, the player's only structure, to the player.
+; A structure that has just changed hands is not in its new owner's list yet when the base center is worked out (SetOwningHouse, 0x448C81),
+; so the player has no base center and a Soviet transport that hunts and finds no target stays on Hunt where it is, as in the real game.
+; The mission's American house also gets its paratroopers from a PDPLANEUS, the ParaDrop.Aircraft of the country it plays.
+; Expected: 'where SAPC' names the same cell at column 218 and mission Hunt at 700, 800 and 900, and a PDPLANEUS change line follows frame 900.
+; Before the changes the transport drove off at about 665 and the plane was a PDPLANE.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/mo-taken-barracks-no-base-center.txt -Mods MentalOmega -Map AREDDAWN.MAP -Campaign -Uncapped -Seconds 150 -Filter "where SAPC of|frame 9.0 .*PDPLANE|Exception"
+300 teamini mo-stopped-unit-keeps-hunt.ini
+310 trigactionline 1,80,1,TSTEMPT,0,0,0,0,T
+400 trigactionline 1,6,0,3,0,0,0,0,A
+700 where SAPC
+800 where SAPC
+900 where SAPC
+901 samplechanges 10
+960 quit

@@ -484,6 +484,42 @@ void BulletClass::Vanish_If_Off_Map(Coord & coord, bool & forced, ImpactType & i
 }
 
 
+/// <summary>
+/// A projectile without a rate of turn that passes within half a cell of somebody bursts, on that object unless the
+/// projectile is Inaccurate. The firer and its allies are ignored (BulletClass::Update, 0x4678F8 to 0x467A10).
+/// </summary>
+/// <returns>bool; Did it burst? The checks that follow in the original are then skipped.</returns>
+bool BulletClass::Burst_On_Passed_Techno(Coord & coord, bool & forced, ImpactType & impact) const
+{
+	TechnoClass const * techno = Map[coord].Cell_Techno();
+	if (techno == NULL || techno == Payback || (Payback != NULL && Payback->House->Is_Ally(techno))) {
+		return(false);
+	}
+	if (coord.Gamemd_Distance_To(techno->PositionCoord) >= CELL_LEPTON / 2) {
+		return(false);
+	}
+	forced = true;
+	impact = IMPACT_NORMAL;
+	if (!Class->IsInaccurate) {
+		coord = techno->PositionCoord;
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// A projectile without a rate of turn that barely moves close to the ground has finished its flight. An invisible
+/// Vertical one, which stands still at its target from the start, goes off this way (BulletClass::Update, 0x467B1A).
+/// </summary>
+void BulletClass::Burst_If_At_Rest(bool & forced, ImpactType & impact) const
+{
+	if (Velocity.Speed() < 10 && HeightAGL < 10) {
+		forced = true;
+		impact = IMPACT_NORMAL;
+	}
+}
+
+
 void BulletClass::Fly_Vertical(Coord & coord, bool & forced, ImpactType & impact)
 {
 	/*
@@ -513,7 +549,11 @@ void BulletClass::Fly_Vertical(Coord & coord, bool & forced, ImpactType & impact
 			impact = IMPACT_NORMAL;
 		}
 	}
+	if (Burst_On_Passed_Techno(coord, forced, impact)) {
+		return;
+	}
 	Vanish_If_Off_Map(coord, forced, impact);
+	Burst_If_At_Rest(forced, impact);
 }
 
 
@@ -825,21 +865,8 @@ void BulletClass::Fly_Ballistic(Coord & coord, bool & forced, bool & collided, I
 		return;
 	}
 
-	/*
-	 * A projectile that passes within half a cell of somebody bursts, on that object unless the projectile is
-	 * Inaccurate, and skips the checks below. The firer and its allies are ignored (BulletClass::Update, 0x4678F8
-	 * to 0x467A10).
-	 */
-	TechnoClass * techno = Map[coord].Cell_Techno();
-	if (techno != NULL && techno != Payback && (Payback == NULL || !Payback->House->Is_Ally(techno))) {
-		if (coord.Gamemd_Distance_To(techno->PositionCoord) < CELL_LEPTON / 2) {
-			forced = true;
-			impact = IMPACT_NORMAL;
-			if (!Class->IsInaccurate) {
-				coord = techno->PositionCoord;
-			}
-			return;
-		}
+	if (Burst_On_Passed_Techno(coord, forced, impact)) {
+		return;
 	}
 
 	/*
@@ -852,14 +879,7 @@ void BulletClass::Fly_Ballistic(Coord & coord, bool & forced, bool & collided, I
 	new_velocity.Y = velocity.Y;
 	Velocity = TVelocity3D<double>(new_velocity.X, new_velocity.Y, velocity.Z);
 
-	/*
-	 * A projectile that is barely moving and lying close to the ground has
-	 * finished bouncing and settles where it is.
-	 */
-	if (Velocity.Speed() < 10 && HeightAGL < 10) {
-		forced = true;
-		impact = IMPACT_NORMAL;
-	}
+	Burst_If_At_Rest(forced, impact);
 }
 
 
@@ -2059,11 +2079,12 @@ void BulletClass::Web(Coord const & coord)
 
 
 /// <summary>
-/// The velocity of a bomblet sent straight down (pitch DIR_S) with a random heading, at the weapon's speed.
+/// The velocity of a bomblet sent straight down (pitch DIR_S) with a random heading, at a tenth of the weapon's speed
+/// (BulletClass::Detonate, 0x469FA0 and 0x46A172).
 /// </summary>
 static TVelocity3D<double> Random_Bomblet_Velocity(WeaponTypeClass const * weapon)
 {
-	return(TVelocity3D<double>(DirType((Dir256)Random_Pick(DIR_MIN, DIR_NE)), DirType(DIR_S), weapon->MaxSpeed));
+	return(TVelocity3D<double>(DirType((Dir256)Random_Pick(DIR_MIN, DIR_NE)), DirType(DIR_S), weapon->MaxSpeed / 10));
 }
 
 

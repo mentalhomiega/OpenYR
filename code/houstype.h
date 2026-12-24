@@ -251,6 +251,7 @@ class HouseTypeClass : public AbstractTypeClass
 		HousesType Root_Country(void) const;
 		void Inherit_Country(HouseTypeClass const & parent);
 		void Inherit_Side(HouseTypeClass const & parent);
+		void Inherit_Lists(HouseTypeClass const & country);
 
 		virtual bool Read_INI(CCINIClass const & ini) override;
 };

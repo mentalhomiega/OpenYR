@@ -4863,8 +4863,10 @@ void TechnoClass::Stun_AI(void)
 						unit->Assign_Mission(MISSION_HARVEST);
 					}
 				}
-				if (ObjectKeyRules::Takes_EMP_Recover_Mission(Rule->EMPAIRecoverMission != MISSION_NONE, House->Is_Human_Player(), harvester, Mission == MISSION_UNLOAD)) {
-					Assign_Mission(Rule->EMPAIRecoverMission);
+				// Without EMPAIRecoverMission Ares sends them on a hunt.
+				MissionType const recover = (Rule->EMPAIRecoverMission == MISSION_NONE && Are_Ares_Rules()) ? MISSION_HUNT : Rule->EMPAIRecoverMission;
+				if (ObjectKeyRules::Takes_EMP_Recover_Mission(recover != MISSION_NONE, House->Is_Human_Player(), harvester, Mission == MISSION_UNLOAD)) {
+					Assign_Mission(recover);
 				}
 				for (int i = 0; i < Anims.Count(); i++) {
 					AnimClass * anim = Anims[i];
@@ -6761,7 +6763,8 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 	bool const valid_arc = Launch_Pitch(bullet, which, max_speed, displacement, turret_coord, pitch);
 	velocity.Set_Pitch(pitch);
 
-	if (!valid_arc || !bullet->Unlimbo(turret_coord, velocity)) {
+	// Launch_Direction has moved fire_coord for a dropping projectile, which starts at the firer's center (TechnoClass::Fire, 0x6FF00C).
+	if (!valid_arc || !bullet->Unlimbo(fire_coord, velocity)) {
 		delete bullet;
 		return(NULL);
 	}
@@ -6773,7 +6776,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 	if (AutoTest_Active() && AutoTest_Fire_Logging()) {
 		TechnoClass const * aimed = target->As_TechnoClass();
 		DebugString("AUTOTEST fire frame %d %s weapon %s burst %d from %d,%d,%d at %s\n", (int)Frame, TClass->Name(), weapon->Name(), BurstIndex,
-			turret_coord.X, turret_coord.Y, turret_coord.Z, aimed != NULL ? aimed->TClass->Name() : "cell");
+			fire_coord.X, fire_coord.Y, fire_coord.Z, aimed != NULL ? aimed->TClass->Name() : "cell");
 	}
 
 	// gamemd starts the recoil of any object with a turret in TechnoClass::Fire (0x6FDD50), for units and buildings alike.
@@ -8053,11 +8056,6 @@ void TechnoClass::Set_Owner(HouseClass * newowner)
 
 
 /// <summary>
-/// Adjusts damage for armor, veterancy and immunities, and applies the effects a hit has before
-/// it does any damage. Returns true when Take_Damage must return RESULT_NONE without applying
-/// the hit. keep_zero leaves a hit of no damage at zero instead of raising it to one point.
-/// </summary>
-/// <summary>
 /// Attaches the warhead's effect to this object when it fired the warhead itself. The damage skips the firer, but
 /// the effect follows the usual rules: the armor needs a nonzero Verses and an owner-affecting warhead.
 /// </summary>
@@ -8074,6 +8072,25 @@ void TechnoClass::Attach_Warhead_Effects_To_Self(WarheadTypeClass const * warhea
 }
 
 
+/// <summary>
+/// Gives this object the EMP of a warhead it fired itself, under the usual rules: the armor needs a nonzero Verses, the warhead
+/// must affect its owner and the Iron Curtain keeps it off. The EMP never destroys its own firer.
+/// </summary>
+void TechnoClass::Stun_Self(WarheadTypeClass const * warhead)
+{
+	bool const spared = WarheadRules::Warhead_Spares_House(true, true, warhead->IsAffectsOwner, warhead->IsAffectsAllies);
+	if (warhead->EMPDuration == 0 || spared || Strength <= 0 || warhead->Versus(TClass->Armor) == 0.0 || Is_Iron_Curtained()) {
+		return;
+	}
+	EMPulseClass::Hit(this, warhead, this);
+}
+
+
+/// <summary>
+/// Adjusts damage for armor, veterancy and immunities, and applies the effects a hit has before
+/// it does any damage. Returns true when Take_Damage must return RESULT_NONE without applying
+/// the hit. keep_zero leaves a hit of no damage at zero instead of raising it to one point.
+/// </summary>
 bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * & warhead, TechnoClass * source, bool & forced, bool negative, HouseClass * sourcehouse, bool & effects_apply, bool keep_zero)
 {
 	DamageWarhead = warhead;
@@ -12386,9 +12403,11 @@ bool TechnoClass::Can_Opportunity_Fire(void)
 		if (Mission != MISSION_GUARD) {
 			return(false);
 		}
-		WeaponTypeClass const * weapon = Get_Class_Weapon_Data(0)->Weapon;
-		int const select = TarCom != NULL ? What_Weapon_Should_I_Use(TarCom) : 0;
-		if (weapon != NULL && weapon->IsAreaFire && select == 0) {
+		// An object about to use an AreaFire second weapon, such as a dug-in Desolator, looks for no target. A SprayAttack type is asked
+		// about its first weapon instead (TechnoClass::vt_entry_3E4, 0x70DD70).
+		int const area = TClass->IsSprayAttack ? 0 : 1;
+		WeaponTypeClass const * weapon = Get_Class_Weapon_Data(area)->Weapon;
+		if (weapon != NULL && weapon->IsAreaFire && What_Weapon_Should_I_Use(TarCom) == area) {
 			return(false);
 		}
 	}
@@ -13911,7 +13930,10 @@ Coord TechnoClass::Railgun_Beam_Damage(Coord & coord, AbstractClass *abstract, W
 		}
 	}
 
-	for (int j = 0; j < targets.Count(); j++) {
+	// gamemd lifts a hit of no damage to one point (0x701900), so a beam without AmbientDamage adds a point to its own shot. Real Mental
+	// Omega, under Ares, shows the shot's damage alone.
+	bool const beam_hurts = weapon->AmbientDamage != 0 || !Are_Ares_Rules();
+	for (int j = 0; j < targets.Count() && beam_hurts; j++) {
 		int damage = weapon->AmbientDamage;
 		targets[j]->Take_Damage(damage, 0, weapon->WarheadPtr, this);
 	}

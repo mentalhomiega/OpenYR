@@ -1,0 +1,10 @@
+; A Flak Track brings three Conscripts as a reinforcement. A Yunru's weapon stuns it while it unloads, which takes it off its team.
+; Expected, as gamemd's UnitClass::EnterIdleMode (0x738CFA) never replaces the Unload mission: the Flak Track stays on mission 16 while its emp
+; counter runs, and all three Conscripts (E2) get out. Before the change it went to mission 5 (Guard) at once and kept them aboard.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/mo-emp-unload-goes-on.txt -Mods MentalOmega -Uncapped -Seconds 150 -Filter "reinforce|change .* type (HTK|E2) |Exception"
+100 teamini mo-emp-unload-goes-on.ini
+110 samplechanges 1
+120 reinforce TSTUNLT 56 36
+125 hit HTK:EMPYunru 0
+400 quit

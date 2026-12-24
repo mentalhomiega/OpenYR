@@ -1694,6 +1694,9 @@ bool UnitClass::Take_Driver(HouseClass * owner, bool remove_veterancy)
 	if (!Set_Owning_House(owner, false)) {
 		return(false);
 	}
+	// Nobody is left to aim: in Mental Omega under Ares the vehicle stands on Harmless from the frame of the hit.
+	Assign_Mission(MISSION_HARMLESS);
+	Commence();
 	if (remove_veterancy) {
 		Veterancy.Set_Rookie(true);
 	}
@@ -2271,7 +2274,8 @@ bool UnitClass::Enter_Idle_Mode(bool initial, bool resume_waypoint)
 			return(res);
 		}
 	}
-	if (CurrentMission != MISSION_PATROL && CurrentMission != MISSION_GUARD_AREA) {
+	// A vehicle that is unloading finishes that first, also when it leaves its team half way (UnitClass::EnterIdleMode, 0x738CFA).
+	if (CurrentMission != MISSION_PATROL && CurrentMission != MISSION_GUARD_AREA && CurrentMission != MISSION_UNLOAD && CurrentMission != MISSION_EATEN) {
 		Assign_Mission(order);
 	}
 	return(res);

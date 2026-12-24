@@ -3427,3 +3427,7 @@ class RulesClass
 		// EnemyWrench (Ares): whether houses not allied with a structure's owner see its repair wrench.
 		bool IsEnemyWrench;
 };
+
+
+// Reads a number the original keeps in single precision: cut off as in Yuri's Revenge, or the nearest one with Ares rules.
+float Read_Rules_Single(CCINIClass const & ini, char const * section, char const * entry, float defvalue);

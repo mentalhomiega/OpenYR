@@ -1,0 +1,13 @@
+; A weapon that goes off on its own firer stuns it, if the warhead affects its owner (Ares EMP.Duration). The M.A.D.M.A.N. (MAD) bursts a shell
+; at its own muzzle when it deploys, whose warhead has EMP.Duration=99999, so it can no longer drive away before it blows up.
+; Expected: a change line soon after frame 150 shows emp 24999 (99999 by its EMP.Modifier of 25%), x and y stay the same until it is gone about 120
+; frames later. Before the change the emp value stayed 0.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/mo-mad-stuns-itself.txt -Mods MentalOmega -Uncapped -Seconds 150 -Filter "(change|gone) .* type MAD|Exception"
+30 command CenterBase
+100 own MAD 56 36
+148 samplechanges 1
+149 select MAD
+150 command DeployObject
+160 move MAD 62 36
+300 quit

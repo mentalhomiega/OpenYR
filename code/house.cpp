@@ -4948,7 +4948,7 @@ Coord HouseClass::Find_Build_Location(BuildingClass * building) const
  *    out and where to protect the most. This routine should be called whenever a building     *
  *    is created or destroyed.                                                                 *
  *                                                                                             *
- * INPUT:   none                                                                               *
+ * INPUT:   left_out -- A building that does not count yet, or NULL.                           *
  *                                                                                             *
  * OUTPUT:  none                                                                               *
  *                                                                                             *
@@ -4957,7 +4957,7 @@ Coord HouseClass::Find_Build_Location(BuildingClass * building) const
  * HISTORY:                                                                                    *
  *   09/28/1995 JLB : Created.                                                                 *
  *=============================================================================================*/
-void HouseClass::Recalc_Center(void)
+void HouseClass::Recalc_Center(BuildingClass const * left_out)
 {
 	/*
 	**	First presume that there is no base. If there is a base, then these values will be
@@ -4971,6 +4971,10 @@ void HouseClass::Recalc_Center(void)
 		ZoneInfo[zone].ArmorDefense = 0;
 		ZoneInfo[zone].InfantryDefense = 0;
 	}
+
+	auto const counts = [this, left_out](BuildingClass const * b) {
+		return(b != NULL && b != left_out && !b->IsInLimbo && b->House == this && b->Strength > 0);
+	};
 
 	/*
 	**	Only process the center base size/position calculation if there are buildings to
@@ -4988,7 +4992,7 @@ void HouseClass::Recalc_Center(void)
 		for (index = 0; index < Buildings.Count(); index++) {
 			BuildingClass const * b = Buildings[index];
 
-			if (b != NULL && !b->IsInLimbo && b->House == this && b->Strength > 0) {
+			if (counts(b)) {
 
 				/*
 				**	Give more "weight" to buildings that cost more. The presumption is that cheap
@@ -5034,7 +5038,7 @@ void HouseClass::Recalc_Center(void)
 			for (index = 0; index < Buildings.Count(); index++) {
 				BuildingClass const * b = Buildings[index];
 
-				if (b != NULL && !b->IsInLimbo && (HouseClass *)b->House == this && b->Strength > 0) {
+				if (counts(b)) {
 					radius += Gamemd_Distance(start, b->Center_Coord());
 				}
 			}
@@ -5046,7 +5050,7 @@ void HouseClass::Recalc_Center(void)
 			for (index = 0; index < Buildings.Count(); index++) {
 				BuildingClass const * b = Buildings[index];
 
-				if (b != NULL && !b->IsInLimbo && (HouseClass *)b->House == this && b->Strength > 0) {
+				if (counts(b)) {
 					ZoneType z = Which_Zone(b);
 
 					if (z != ZONE_NONE) {
@@ -6889,6 +6893,7 @@ static HouseTypeClass * House_Type_For_Entry(CCINIClass const & ini, char const 
 	if (type != NULL && HouseTypes.Count() > known && parent != NULL) {
 		type->Inherit_Country(*parent);
 		type->Inherit_Side(*parent);
+		type->Inherit_Lists(*parent);
 	}
 	return(type);
 }
@@ -7302,7 +7307,7 @@ bool HouseClass::Place_Scenario_Building(BuildingTypeClass const * type, Cell co
 /// <summary>
 /// Starts a computer house's base around its new construction yard in a multiplayer match: the house takes the yard as its
 /// center and spawn cell, forms its computer alliances, and begins building. Runs when the base unit deploys and when a
-/// yard stands at the start (StartInMultiplayer.WithConst).
+/// yard stands at the start (StartInMultiplayer.WithConst). The units it already has gather at the base.
 /// </summary>
 /// <param name="yard">The construction yard just placed.</param>
 void HouseClass::Start_Computer_Base(BuildingClass const & yard)
@@ -7320,6 +7325,36 @@ void HouseClass::Start_Computer_Base(BuildingClass const & yard)
 	IsStarted = true;
 	IsAITriggersOn = true;
 	IsBaseBuilding = true;
+	Gather_At_Base();
+}
+
+
+/// <summary>
+/// Orders the units this house already has to a free place beside its base, as gamemd does when a computer player's
+/// base unit deploys (0x50C920). Structures, aircraft and other base units stay where they are.
+/// </summary>
+void HouseClass::Gather_At_Base(void)
+{
+	Cell const base = Starting_Cell_Or_Default();
+	Cell place = Map.Nearby_Location(base, SPEED_FOOT, -1, MZONE_NORMAL, false, Point2D(4, 4));
+	if (place == CELL_NONE || base == CELL_NONE) {
+		return;
+	}
+	place = place + Cell(1, 1);
+
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass * const techno = Technos[index];
+		if (techno == NULL || techno->House != this || techno->RTTI == RTTI_BUILDING || techno->RTTI == RTTI_AIRCRAFT) {
+			continue;
+		}
+		BuildingTypeClass const * const deployed = techno->TClass->DeploysInto;
+		if (deployed != NULL && deployed->IsConstructionYard) {
+			continue;
+		}
+		techno->Assign_Destination(&Map[place]);
+		techno->Assign_Archive_Target(NULL);
+		techno->Assign_Mission(MISSION_MOVE);
+	}
 }
 
 
@@ -10778,6 +10813,8 @@ void HouseClass::AI_Super_Weapons(void)
 					continue;
 				}
 
+				if (!Super_Constraints_Hold(super)) continue;
+
 				/*
 				**	A trigger action can aim the missile, the storm and the support powers at a cell of
 				**	its own, with no need for the computer to find a target. The missile and the storm
@@ -12230,6 +12267,34 @@ bool HouseClass::Super_Weapon_Uses_Chosen_Target(SuperClass const * super) const
 
 
 /// <summary>
+/// Do all the conditions of SW.AITargeting.Constraints hold for this house? They count for a superweapon of any type,
+/// also one that aims by the computer's stock rules (Ares).
+/// </summary>
+/// <param name="by_hand">Does a player's click fire it? The Attacked, LowPower, LightningStorm_Inactive and
+/// Dominator_Inactive constraints do not hold a player back (Ares).</param>
+bool HouseClass::Super_Constraints_Hold(SuperClass const * super, bool by_hand) const
+{
+	using namespace SuperRules;
+
+	unsigned const not_by_hand = CONSTRAINT_ATTACKED | CONSTRAINT_LOW_POWER | CONSTRAINT_STORM_INACTIVE | CONSTRAINT_DOMINATOR_INACTIVE;
+	SuperWeaponKeys const & keys = super->Class->Keys;
+	unsigned const need = by_hand ? keys.AIConstraints & ~not_by_hand : keys.AIConstraints;
+	bool const attacked = LATime != 0 && LATime + TICKS_PER_MINUTE > Frame;
+	bool const low_power = Power_Fraction() < 1.0;
+	if ((need & CONSTRAINT_ENEMY) && Enemy == HOUSE_NONE) return(false);
+	if ((need & CONSTRAINT_STORM_INACTIVE) && LightningStormClass::Is_Active_Or_Pending()) return(false);
+	if ((need & CONSTRAINT_DOMINATOR_INACTIVE) && PsychicDominatorClass::Is_Active()) return(false);
+	if ((need & CONSTRAINT_ATTACKED) && !attacked) return(false);
+	if ((need & CONSTRAINT_LOW_POWER) && !low_power) return(false);
+	if ((need & CONSTRAINT_OFFENSIVE_SET) && PreferredTargetCell == CELL_NONE) return(false);
+	if ((need & CONSTRAINT_OFFENSIVE_CLEAR) && PreferredTargetCell != CELL_NONE) return(false);
+	if ((need & CONSTRAINT_DEFENSIVE_SET) && PreferredDefensiveCell == CELL_NONE) return(false);
+	if ((need & CONSTRAINT_DEFENSIVE_CLEAR) && PreferredDefensiveCell != CELL_NONE) return(false);
+	return(true);
+}
+
+
+/// <summary>
 /// Chooses where this house fires a superweapon by the rules SW.AITargeting names (or the behavior's
 /// default), as the computer does and as SW.AutoFire and SW.UseAITargeting do for a player.
 /// </summary>
@@ -12249,20 +12314,10 @@ bool HouseClass::Pick_Super_Target(SuperClass const * super, Cell & cell, bool b
 	}
 	cell = CELL_NONE;
 
-	unsigned const not_by_hand = CONSTRAINT_ATTACKED | CONSTRAINT_LOW_POWER | CONSTRAINT_STORM_INACTIVE | CONSTRAINT_DOMINATOR_INACTIVE;
-	unsigned const need = by_hand ? keys.AIConstraints & ~not_by_hand : keys.AIConstraints;
+	if (!Super_Constraints_Hold(super, by_hand)) return(false);
+
 	bool const attacked = LATime != 0 && LATime + TICKS_PER_MINUTE > Frame;
 	bool const low_power = Power_Fraction() < 1.0;
-	if ((need & CONSTRAINT_ENEMY) && Enemy == HOUSE_NONE) return(false);
-	if ((need & CONSTRAINT_STORM_INACTIVE) && LightningStormClass::Is_Active_Or_Pending()) return(false);
-	if ((need & CONSTRAINT_DOMINATOR_INACTIVE) && PsychicDominatorClass::Is_Active()) return(false);
-	if ((need & CONSTRAINT_ATTACKED) && !attacked) return(false);
-	if ((need & CONSTRAINT_LOW_POWER) && !low_power) return(false);
-	if ((need & CONSTRAINT_OFFENSIVE_SET) && PreferredTargetCell == CELL_NONE) return(false);
-	if ((need & CONSTRAINT_OFFENSIVE_CLEAR) && PreferredTargetCell != CELL_NONE) return(false);
-	if ((need & CONSTRAINT_DEFENSIVE_SET) && PreferredDefensiveCell == CELL_NONE) return(false);
-	if ((need & CONSTRAINT_DEFENSIVE_CLEAR) && PreferredDefensiveCell != CELL_NONE) return(false);
-
 	bool needs_cell = true;
 	switch (mode) {
 		case AITarget::Default:

@@ -448,6 +448,24 @@ void HouseTypeClass::Inherit_Side(HouseTypeClass const & parent)
 
 
 /// <summary>
+/// Takes over the type lists and effects of the country a map house plays. In gamemd such a house has no type of its own but
+/// uses that country's (0x5009B0), so it has all of them. A country with ParentCountry= does not take them.
+/// </summary>
+/// <param name="country">The country the house plays.</param>
+void HouseTypeClass::Inherit_Lists(HouseTypeClass const & country)
+{
+	VeteranInfantry = country.VeteranInfantry;
+	VeteranUnits = country.VeteranUnits;
+	VeteranAircraft = country.VeteranAircraft;
+	VeteranBuildings = country.VeteranBuildings;
+	AIPowerPlants = country.AIPowerPlants;
+	ParaDrop = country.ParaDrop;
+	EffectAttach = country.EffectAttach;
+	AttachEffectAttachOnOwnerChange = country.AttachEffectAttachOnOwnerChange;
+}
+
+
+/// <summary>
 /// Submits this house type to the game state checksum.
 /// The network sync check uses this routine to prove that every machine in the game is
 /// running with identical house rules.

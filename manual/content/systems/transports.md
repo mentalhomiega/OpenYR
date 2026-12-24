@@ -91,7 +91,7 @@ A vehicle transport standing on water it cannot unload onto first drives to a ne
 
 Infantry take one of the spots that let several soldiers share a cell. A vehicle is placed at the center of the neighboring cell, or of the nearest clear cell inside the playable area when the neighboring cell lies outside it or is not clear.
 
-If the transport is on a team, a passenger that gets out joins that team.
+If the transport is on a team, a passenger that gets out joins that team. A transport that leaves its team while it is unloading, for example because an EMP stuns it, still lets the rest out.
 
 If a passenger finds no cell, it goes back aboard, and the transport tries again each time its unload mission runs, until everyone is out or it gets another order.
 

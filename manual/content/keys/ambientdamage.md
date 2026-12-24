@@ -21,7 +21,7 @@ A sonic wave deals the damage on every frame to each object on the ground in a c
 
 At elite rank, the wave uses the elite first-slot weapon. Put a sonic weapon in the first slot, or give the first-slot weapon the values the wave should use.
 
-A railgun beam deals the damage once to each victim, at the moment the weapon fires. [`IsRailgun`](/keys/israilgun/) and [`RailgunDamageRadius`](/keys/railgundamageradius/) cover which objects count as victims. If ground higher than the beam cuts it short, the beam deals no damage to anything, including objects it passed before reaching the hill.
+A railgun beam deals the damage once to each victim, at the moment the weapon fires. [`IsRailgun`](/keys/israilgun/) and [`RailgunDamageRadius`](/keys/railgundamageradius/) cover which objects count as victims. If ground higher than the beam cuts it short, the beam deals no damage to anything, including objects it passed before reaching the hill. With `AmbientDamage=0` the beam still takes one point from each victim. In Ares rules, which declare [armor types](/systems/armor-types/), it takes nothing.
 
 `AmbientDamage` also counts toward the object's attack strength, which is the weapon's [`Damage=`](/keys/damage/#scope-weapontype) plus this value, averaged over the object's two weapon slots. An object whose type has [`TurretCount`](/keys/turretcount/) above `0` and is not a gattling type takes its strength from its current turret weapon alone. That strength [decides whether an object is treated as a healer and whether it fires back](/systems/target-selection/#retaliation). A positive `AmbientDamage` on a healing weapon can raise that strength to zero or more, and the object then stops behaving as a healer.
 

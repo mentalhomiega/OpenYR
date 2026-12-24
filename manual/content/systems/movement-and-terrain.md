@@ -187,7 +187,7 @@ Before a route is planned, the engine checks that the destination is reachable o
 
 1. Every cell gets one of eight **blockage ratings**.
 2. Each of the thirteen [movement zone](/reference/enums/movement-zone/) classes accepts some ratings and refuses the others.
-3. Each connected run of accepted cells becomes one of that class's [movement zones](/glossary/#movement-zone). A destination outside the object's zone is unreachable.
+3. Each connected run of accepted cells becomes one of that class's [movement zones](/glossary/#movement-zone). A destination outside the object's zone is unreachable. The object's zone is that of the cell it is stepping into, or of its own cell while it stands still. No route is searched for an unreachable destination.
 
 A cell takes the first rating in this table that fits. The rating ignores the object, its speed type and every terrain column except `Wheel`, so one rating serves every class.
 

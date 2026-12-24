@@ -74,6 +74,7 @@ void Remove_Status_Anim(AnimClass * & anim);
 class AttachedEffectsClass
 {
 	public:
+		// The animation belongs to attacker, the house that fired the warhead, when it is known.
 		void Attach(TechnoClass * owner, WarheadTypeClass const * warhead, HouseClass const * attacker);
 		void AI(TechnoClass * owner);
 		void Limbo(TechnoClass * owner);
@@ -114,12 +115,15 @@ class AttachedEffectsClass
 
 			AnimClass * Anim = nullptr;
 
+			// The house that fired the warhead, or null. It is not saved: after a load the animation itself still has its house.
+			HouseClass const * Attacker = nullptr;
+
 			AttachEffectTypeClass const & Type(void) const;
 			bool Is_Own(TechnoTypeClass const * own) const;
 			void Serialize(SaveStreamClass & stream);
 		};
 
-		void Update_Anim(TechnoClass * owner, EffectStruct & effect, HouseClass const * attacker = nullptr);
+		void Update_Anim(TechnoClass * owner, EffectStruct & effect);
 		static void Remove_Anim(EffectStruct & effect);
 		double Product(double AttachEffectTypeClass::* member) const;
 

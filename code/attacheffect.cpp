@@ -126,6 +126,7 @@ void AttachedEffectsClass::Attach(TechnoClass * owner, WarheadTypeClass const * 
 	}
 
 	if (effect != nullptr) {
+		effect->Attacker = attacker;
 		effect->Remaining = type.Duration;
 		if (type.IsAnimResetOnReapply) {
 			Remove_Anim(*effect);
@@ -133,13 +134,14 @@ void AttachedEffectsClass::Attach(TechnoClass * owner, WarheadTypeClass const * 
 	} else {
 		EffectStruct added;
 		added.Warhead = warhead;
+		added.Attacker = attacker;
 		added.Remaining = type.Duration;
 		Effects.push_back(added);
 		effect = &Effects.back();
 	}
 
 	Force_Decloak(owner, type);
-	Update_Anim(owner, *effect, attacker);
+	Update_Anim(owner, *effect);
 }
 
 
@@ -330,14 +332,14 @@ bool AttachedEffectsClass::Is_Cloakable(void) const
  * the damage it deals spares that house under an AffectsAllies=no warhead. One shown again
  * after it was hidden has no house, because the effect does not keep its attacker.
  */
-void AttachedEffectsClass::Update_Anim(TechnoClass * owner, EffectStruct & effect, HouseClass const * attacker)
+void AttachedEffectsClass::Update_Anim(TechnoClass * owner, EffectStruct & effect)
 {
 	AttachEffectTypeClass const & type = effect.Type();
 	bool const show = type.Animation != nullptr && !owner->IsInLimbo && owner->Cloak == UNCLOAKED
 		&& !(type.IsTemporalHidesAnim && owner->IsBeingWarpedOut);
 
 	if (show && effect.Anim == nullptr) {
-		effect.Anim = Create_Status_Anim(owner, type.Animation, attacker);
+		effect.Anim = Create_Status_Anim(owner, type.Animation, effect.Attacker);
 	} else if (!show) {
 		Remove_Anim(effect);
 	}

@@ -1,0 +1,13 @@
+; A Chrono Miner that jumps home does not hold after the landing, however far it came: gamemd gives a harvester a hold of 0 frames
+; (TeleportLocomotionClass::Process, 0x71958D to 0x7195B6), so it starts to unload at once. A full Chrono Miner is sent to a refinery
+; 20 cells away.
+; Expected: the "warp in CMIN" line has the same number for its frame and for "hold until", and "warp released CMIN" comes on the next
+; frame. Before the change the miner stood there for its distance divided by ChronoDistanceFactor, over 100 frames.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/chrono-miner-no-warp-hold.txt -Uncapped -Seconds 90 -Filter "warp (in|released) CMIN|CMIN docks|Exception"
+1 reveal
+2 view 58 40
+10 own GAREFN 56 40
+13 own CMIN 78 42
+20 load CMIN
+22 enter CMIN 56 40
+400 quit

@@ -1,0 +1,12 @@
+; With Ares rules a unit that an EMP warhead stuns leaves its team for good, and a computer player's goes hunting afterwards. A team of one
+; computer Flak Track drives east to cell 72,36 when a Yunru's weapon stuns it.
+; Expected: the change line where emp rises from 0 shows mission 5 (Guard), and when emp is back at 0 it gets mission 15 (Hunt), not
+; mission 2 (Move) from its team. Before the change it drove on to 72,36.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/mo-emp-leaves-team.txt -Mods MentalOmega -AICountries 1 -Uncapped -Seconds 150 -Filter "change .* type HTK|Exception"
+300 spawn HTK 42 35
+320 teamini mo-emp-leaves-team.ini
+330 team TSTEMPT
+350 samplechanges 1
+400 hit HTK:EMPYunru 0
+1000 quit

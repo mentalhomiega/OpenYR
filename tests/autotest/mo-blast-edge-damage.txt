@@ -1,0 +1,12 @@
+; The damage at the edge of a blast uses the nearest single precision value of PercentAtMax with Ares rules, as Mental Omega does, and the
+; cut off one of Yuri's Revenge otherwise. The warhead Mad2WH (CellSpread=2, PercentAtMax=.2) goes off with 500 damage two cells from a
+; Flak Track.
+; Expected: the change line of frame 150 or 151 shows 151 health, 179 less than 330 (100 at the edge, 180% against light armor). Before the change
+; it was 152, from an edge of 99.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent134/tests/autotest/mo-blast-edge-damage.txt -Mods MentalOmega -Uncapped -Seconds 150 -Filter "change .* type HTK|Exception"
+30 command CenterBase
+101 spawn HTK 60 36
+148 samplechanges 1
+150 blast Mad2WH:500 58 36
+160 quit

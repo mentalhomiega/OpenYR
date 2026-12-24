@@ -16,6 +16,7 @@
 #include "aircraft.h"
 #include "airctype.h"
 #include "anim.h"
+#include "armortypes.h"
 #include "building.h"
 #include "ccrand.h"
 #include "cell.h"
@@ -29,6 +30,7 @@
 #include "savestream.h"
 #include "sun.h"
 #include "tag.h"
+#include "team.h"
 #include "tracker.h"
 #include "unit.h"
 #include "unittype.h"
@@ -161,7 +163,7 @@ bool EMPulseClass::Is_Sparkles(AnimTypeClass const * type)
 /// <summary>
 /// Changes the EMP counter of an object a blast has damaged, as a warhead with a nonzero EMP.Duration does (Ares). The
 /// kinds of object are those a pulse stuns, and soldiers whose type sets ImmuneToEMP=no. An immune object only springs its paralyzed event, and a positive duration
-/// is scaled by the type's EMP.Modifier. The blast's firer is spared a positive duration.
+/// is scaled by the type's EMP.Modifier.
 /// </summary>
 /// <returns>bool; Does the hit destroy the object, because a flying aircraft is caught or the counter passes EMP.Threshold?</returns>
 bool EMPulseClass::Hit(TechnoClass * techno, WarheadTypeClass const * warhead, TechnoClass * source)
@@ -189,10 +191,6 @@ bool EMPulseClass::Hit(TechnoClass * techno, WarheadTypeClass const * warhead, T
 		default:
 			return(false);
 	}
-	if (duration > 0 && techno == source) {
-		return(false);
-	}
-
 	if (techno->Is_Immune_To_EMP()) {
 		if (duration > 0) {
 			techno->Spring_Tag(TEVENT_PARALYZED, techno, CELL_NONE, false, source);
@@ -240,6 +238,10 @@ bool EMPulseClass::Hit(TechnoClass * techno, WarheadTypeClass const * warhead, T
 			}
 		} else {
 			FootClass * foot = static_cast<FootClass *>(techno);
+			// With Ares rules a stunned object leaves its team for good, and a computer player's goes hunting afterwards (Stun_AI).
+			if (foot->Team != NULL && Are_Ares_Rules()) {
+				foot->Team->Remove(foot);
+			}
 			foot->Locomotion->Power_Off();
 			if (foot->Locomotion->Is_Moving()) {
 				foot->Locomotion->Stop_Moving();
