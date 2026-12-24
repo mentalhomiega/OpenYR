@@ -6797,7 +6797,8 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 	bool const valid_arc = Launch_Pitch(bullet, which, max_speed, displacement, turret_coord, pitch);
 	velocity.Set_Pitch(pitch);
 
-	if (!valid_arc || !bullet->Unlimbo(turret_coord, velocity)) {
+	// Launch_Direction has moved fire_coord for a dropping projectile, which starts at the firer's center (TechnoClass::Fire, 0x6FF00C).
+	if (!valid_arc || !bullet->Unlimbo(fire_coord, velocity)) {
 		delete bullet;
 		return(NULL);
 	}
@@ -6809,7 +6810,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 	if (AutoTest_Active() && AutoTest_Fire_Logging()) {
 		TechnoClass const * aimed = target->As_TechnoClass();
 		DebugString("AUTOTEST fire frame %d %s weapon %s burst %d from %d,%d,%d at %s\n", (int)Frame, TClass->Name(), weapon->Name(), BurstIndex,
-			turret_coord.X, turret_coord.Y, turret_coord.Z, aimed != NULL ? aimed->TClass->Name() : "cell");
+			fire_coord.X, fire_coord.Y, fire_coord.Z, aimed != NULL ? aimed->TClass->Name() : "cell");
 	}
 
 	// gamemd starts the recoil of any object with a turret in TechnoClass::Fire (0x6FDD50), for units and buildings alike.
