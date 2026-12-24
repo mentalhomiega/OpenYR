@@ -188,7 +188,7 @@ try {
 	$clock = [Diagnostics.Stopwatch]::StartNew()
 	$run = Download 'stallcancel.bin' 'cancel=2000'
 	$clock.Stop()
-	Check (-not $run.Ok -and $run.Error -match 'Cancelled' -and $clock.Elapsed.TotalSeconds -lt 20 -and (Get-Requests '/stallcancel.bin').Count -eq 1) 'a cancel aborts a download blocked on a stalled server within seconds, without a retry'
+	Check (-not $run.Ok -and $run.Error -match 'Canceled' -and $clock.Elapsed.TotalSeconds -lt 20 -and (Get-Requests '/stallcancel.bin').Count -eq 1) 'a cancel aborts a download blocked on a stalled server within seconds, without a retry'
 
 	# The long cases last: a stall past the receive timeout, and a body that is always short.
 	$run = Download 'stall.bin'
