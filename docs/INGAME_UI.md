@@ -96,6 +96,12 @@ the same arrangement whether or not the map is zoomed:
 settings screen has a matching switch. A change from the main menu applies when the settings
 close; one made in a game applies on the way back to the main menu.
 
+## Keys window
+
+`code/ui/screens/keys` lists the commands that have a key, by group, from the Keys button of the pause menu, in every kind of
+game and both menu styles. `UI_Keys_Rows` takes its rows from the state of the Keyboard page's presenter, so the groups, the
+order and the keys in force are that page's. The window changes nothing. The script `keys-window` opens it.
+
 ## Players window
 
 `code/ui/screens/players` lists the houses of a skirmish or network match: the colour and its name, the player's name or the

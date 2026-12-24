@@ -1,0 +1,98 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+
+/* The key overview: a row to a command under the heading of its group. Each key column holds the longest binding, such
+   as "Ctrl+Shift+Alt+F12". */
+#reveal
+{
+	width: 600dp;
+	height: 372dp;
+	top: 50%;
+	margin-top: -186dp;
+}
+
+#content
+{
+	padding: 19dp 33dp 0 33dp;
+}
+
+#title
+{
+	height: 14dp;
+	line-height: 17dp;
+	text-align: center;
+	text-transform: uppercase;
+}
+
+#heads, #lines .item
+{
+	display: flex;
+	flex-direction: row;
+	box-sizing: border-box;
+	padding: 0 4dp 0 6dp;
+}
+
+/* The list keeps a scroll bar at its right edge, which the headings leave free. */
+#heads
+{
+	height: 18dp;
+	margin-top: 8dp;
+	padding-right: 26dp;
+	line-height: 18dp;
+}
+
+#lines
+{
+	height: 256dp;
+}
+
+#lines .item
+{
+	height: 17dp;
+	line-height: 17dp;
+}
+
+#lines .item.heading
+{
+	height: 24dp;
+	padding-top: 7dp;
+	text-transform: uppercase;
+}
+
+.command
+{
+	display: block;
+	flex: 1 1 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.key
+{
+	display: block;
+	flex: 0 0 auto;
+	width: 140dp;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+#buttons
+{
+	display: flex;
+	flex-direction: row-reverse;
+	margin-top: 14dp;
+}
+
+button
+{
+	width: 120dp;
+}

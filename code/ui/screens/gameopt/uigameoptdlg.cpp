@@ -30,6 +30,7 @@
 #include "stimer.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 #include "ui/screens/gameopt/uigameopt.h"
+#include "ui/screens/keys/uikeys.h"
 #include "ui/screens/players/uiplayers.h"
 #include "ui/uienginehost.h"
 #include "ui/uishell.h"
@@ -137,6 +138,11 @@ class UIGameOptionsEngineServiceClass : public UIGameOptionsServiceClass
 		virtual void Show_Players(void) override
 		{
 			UI_Players_Dialog();
+		}
+
+		virtual void Show_Keys(void) override
+		{
+			UI_Keys_Dialog();
 		}
 };
 

@@ -36,6 +36,8 @@ void UIGameOptionsPresenterClass::Execute(UIIntent const & intent)
 		}
 	} else if (intent.Name == "roster") {
 		Service.Show_Players();
+	} else if (intent.Name == "keys") {
+		Service.Show_Keys();
 	} else if (intent.Name == "save") {
 		if (State.SaveEnabled) {
 			if (!State.Solo) {

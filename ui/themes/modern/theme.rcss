@@ -1947,6 +1947,54 @@ body.dlg-credits #original
 	margin-right: var(--gap-2);
 }
 
+/* The key overview of the pause menu. */
+body.dlg-keys #reveal
+{
+	width: 800dp;
+	height: 620dp;
+	margin-top: -310dp;
+}
+
+body.dlg-keys #heads
+{
+	height: 24dp;
+	margin: 0;
+	padding: 0 32dp 0 12dp;
+	font-size: var(--font-small);
+	font-weight: bold;
+	line-height: 24dp;
+	color: var(--t-muted, #a99bc9);
+}
+
+body.dlg-keys #lines
+{
+	height: 442dp;
+}
+
+body.dlg-keys #lines .item
+{
+	height: 28dp;
+	padding: 0 12dp;
+	line-height: 28dp;
+}
+
+body.dlg-keys #lines .item.heading
+{
+	height: 38dp;
+	padding-top: 10dp;
+	color: var(--t-accent-strong, #d29bff);
+}
+
+body.dlg-keys .key
+{
+	width: 190dp;
+}
+
+body.dlg-keys #buttons
+{
+	margin-top: 16dp;
+}
+
 body.dlg-savegame #reveal
 {
 	width: 700dp;
@@ -2246,15 +2294,15 @@ body.dlg-report #buttons
 body.dlg-gameopt #reveal
 {
 	width: 360dp;
-	height: 472dp;
-	margin-top: -236dp;
+	height: 520dp;
+	margin-top: -260dp;
 }
 
 body.dlg-gameopt.match #reveal
 {
 	width: 720dp;
-	height: 456dp;
-	margin-top: -228dp;
+	height: 504dp;
+	margin-top: -252dp;
 }
 
 body.dlg-gameopt #content > #report, body.dlg-gameopt.match #content > #roster
@@ -2294,14 +2342,14 @@ body.dlg-gameopt.match #content > #players
 	left: 364dp;
 	top: 66dp;
 	width: 324dp;
-	max-height: 384dp;
+	max-height: 432dp;
 	overflow-y: auto;
 }
 
 body.dlg-gameopt.internet #content > #players
 {
 	top: 142dp;
-	max-height: 308dp;
+	max-height: 356dp;
 }
 
 body.dlg-gameopt #players .heading

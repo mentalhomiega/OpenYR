@@ -26,6 +26,7 @@
 #include "ui/screens/display/uidisplay.h"
 #include "ui/screens/gamectrl/uigamectrl.h"
 #include "ui/screens/gameopt/uigameopt.h"
+#include "ui/screens/keys/uikeys.h"
 #include "ui/screens/players/uiplayers.h"
 #include "ui/screens/keyboard/uikeyboard.h"
 #include "keybindings.h"
@@ -6563,8 +6564,10 @@ void Test_Game_Options_Screen(Rml::Context & context, CountingSystemInterfaceCla
 			virtual void Delete(void) override { Files = false; }
 			virtual bool Load(void) override { return(false); }
 			virtual void Show_Players(void) override { Shown++; }
+			virtual void Show_Keys(void) override { KeysShown++; }
 
 			int Shown = 0;
+			int KeysShown = 0;
 	};
 	RecordingGameOptionsServiceClass service;
 
@@ -6623,7 +6626,7 @@ void Test_Game_Options_Screen(Rml::Context & context, CountingSystemInterfaceCla
 	Rml::ElementDocument * match_document = Rml(*match_view).Document();
 	float bottom = 0.0f;
 	bool apart = match_document != nullptr;
-	for (char const * id : {"controls", "roster", "load", "save", "report", "abort", "resume"}) {
+	for (char const * id : {"controls", "keys", "roster", "load", "save", "report", "abort", "resume"}) {
 		Rml::Element * button = match_document != nullptr ? match_document->GetElementById(id) : nullptr;
 		if (button != nullptr && !button->IsVisible()) {
 			continue;		// The classic style has no report and no Players button.
@@ -6637,6 +6640,8 @@ void Test_Game_Options_Screen(Rml::Context & context, CountingSystemInterfaceCla
 
 	Drive(match_presenter, "roster");
 	Check(match_service.Shown == 1 && !match_presenter.Result, "Players opens its window over the menu, which stays open");
+	Drive(match_presenter, "keys");
+	Check(match_service.KeysShown == 1 && !match_presenter.Result, "Keys opens its window over the menu, which stays open");
 
 	match_view->Release();
 	context.Update();
@@ -6782,6 +6787,43 @@ void Test_Players_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 	Rml::Element * const table = Rml(*full_view).Document()->GetElementById("table");
 	Check(table->GetScrollHeight() <= table->GetClientHeight() + 1.0f, "sixteen rows fit");
 	full_view->Release();
+	context.Update();
+}
+
+
+void Test_Keys_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
+{
+	// Scatter gets a second key, repair moves to another one and sell loses its key.
+	RecordingKeyboardServiceClass service;
+	UIKeyboardState fixture = Keyboard_Fixture();
+	Hotkey_Assign(fixture.Bindings, "ScatterObject", 1, 89, HOTKEY_DOUBLE, false);
+	Hotkey_Assign(fixture.Bindings, "ToggleRepair", 0, 90, HOTKEY_PRESS, false);
+	Hotkey_Clear(fixture.Bindings, "ToggleSell", 0);
+	UIKeyboardPresenterClass keyboard(service, fixture);
+
+	int const problems = system.Problems;
+	UIKeysPresenterClass presenter(UI_Keys_Rows(keyboard.State));
+	std::string listed;
+	for (UIKeysRow const & row : presenter.Rows) {
+		listed += (row.Heading ? "[" + row.Name + "]" : row.Name + "=" + row.Primary + "/" + row.Secondary) + "|";
+	}
+	Check(listed == "[Selection]|Select same type=K84/|[Commands]|Toggle repair=K90/|Scatter=K88/2x K89|", "the key overview lists the keys in force by group and leaves a command without a key out");
+
+	std::unique_ptr<UIViewClass> view = UI_Keys_View(presenter);
+	Check(Rml(*view).Prepare(context), "the key overview prepares");
+	view->Show(true);
+	view->Sync();
+	context.Update();
+	context.Render();
+	Check(system.Problems == problems, "the key overview raises no RmlUi warning or error");
+	Check(Visible_Rows(Rml(*view).Document(), "lines").size() == presenter.Rows.size(), "the key overview shows its rows");
+
+	context.ProcessKeyDown(Rml::Input::KI_ESCAPE, 0);
+	context.ProcessKeyUp(Rml::Input::KI_ESCAPE, 0);
+	context.Update();
+	presenter.Drain();
+	Check(presenter.Result.has_value(), "Escape closes the key overview");
+	view->Release();
 	context.Update();
 }
 
@@ -8943,6 +8985,7 @@ void Test_Documents(void)
 		Test_Message_Box_Screen(*context, system);
 		Test_Report_Screen(*context, system);
 		Test_Players_Screen(*context, system);
+		Test_Keys_Screen(*context, system);
 		Test_Sound_Screen(*context, system);
 		Test_Game_Controls_Screen(*context, system);
 		Test_Settings_Tab_Buttons();

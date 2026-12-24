@@ -46,6 +46,7 @@ class UIGameOptionsServiceClass
 		virtual void Delete(void) = 0;
 		virtual bool Load(void) = 0;
 		virtual void Show_Players(void) = 0;
+		virtual void Show_Keys(void) = 0;
 };
 
 
