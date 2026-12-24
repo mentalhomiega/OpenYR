@@ -1707,9 +1707,9 @@ test('A screen capture is named in the folder it is kept in', () => {
 			'sprintf(fname, "SCRN%04d.png", index);',
 			'path = Screenshot_Name(fname);',
 			'} while (RawFileClass(path.c_str()).Is_Available());',
-			'RawFileClass file(path.c_str());',
+			'Save_Window_Picture(path)',
 		],
-		'the free number is looked for in that folder alone, and the file is opened by name',
+		'the free number is looked for in that folder alone, and the window is saved under that name',
 	);
 
 	for (const [pattern, why] of [
@@ -1720,13 +1720,21 @@ test('A screen capture is named in the folder it is kept in', () => {
 	}
 
 	assertOrdered(
-		capture,
+		functionBody(
+			source('code/init.cpp'),
+			'static bool Save_Window_Picture(std::string const & name)',
+		),
 		[
-			'surface->Get_Buffer()',
-			'Write_PNG_File(file, surface->Get_Width(), surface->Get_Height(), surface->Stride(), pixels)',
-			'file.Delete();',
+			'Backend_Request_Window_Capture(path.c_str())',
+			'Video_Present();',
+			'Backend_Window_Capture_Pending()',
 		],
-		'the frame as presented is written out whole, and a failed one is not left behind',
+		'the window is read back as it is shown, with a map that only the GPU holds',
+	);
+	assertOrdered(
+		functionBody(source('code/bgfxbackend.cpp'), 'static void Write_Capture_File'),
+		['Write_PNG_File(file,', 'file.Delete();'],
+		'and a picture that could not be written whole is not left behind',
 	);
 
 	for (const gone of [/Blit_From/, /Hide_Mouse/, /Show_Mouse/, /HiddenSurface/]) {

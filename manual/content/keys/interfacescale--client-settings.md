@@ -17,6 +17,6 @@ At `Auto`, or with the key missing, the scale is [`ScreenHeight`](/keys/screenhe
 
 The map's zoom is measured from the screen's own pixels: at a zoom of 1, one map pixel is one screen pixel, whatever the scale. The mouse wheel zooms from 0.5 to 2 as before, and a multiplayer game zooms out no further than 0.75. A game starts at a zoom of 1, and picking a new screen size on the display options screen works out the scale again and returns the zoom to 1.
 
-Screenshots taken with the screenshot command are the size of the interface area, not of the screen, with the map scaled down into them.
+Screenshots taken with the [screenshot command](/commands/screencapture/) are the size of the window at every scale.
 
 The setting is read when the game starts. The display options screen has a UI scale drop-down with `Auto`, 100%, 150%, 200%, 250% and 300%, below the list of resolutions. Accepting the screen applies the choice the way a new resolution is applied, as a trial the player confirms or lets time out, and writes `Auto` or the number back to `RA2MD.INI` with the other video settings. A value in the file that is not one of the choices, such as 4, is added to the drop-down as 400%, so it is not lost.
