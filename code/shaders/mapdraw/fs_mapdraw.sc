@@ -50,8 +50,8 @@ void main()
 	ivec2 area = ivec2(floor(v_texcoord0.zw));
 
 	if (kind == 5 || kind == 9) {
-		vec3 stored = texelFetch(s_base, Ring(area, u_basering), 0).xyz * 65535.0 + vec3_splat(0.5);
-		vec3 base = u_basering.z < 0.0 ? vec3(ivec3(stored) / ivec3(2048, 1024, 2048)) / vec3(31.0, 63.0, 31.0) : Rgb565(int(stored.x));
+		ivec3 stored = ivec3(texelFetch(s_base, Ring(area, u_basering), 0).xyz * 65535.0 + vec3_splat(0.5));
+		vec3 base = Rgb565(u_basering.z < 0.0 ? (stored.x / 2048) * 2048 + (stored.y / 1024) * 32 + stored.z / 2048 : stored.x);
 		if (u_fade.x > 0.0) {
 			base = min(base * (texture2D(s_fade, (vec2(area) + vec2(0.5, 0.5)) / u_fade.yz).x * u_fade.w), vec3_splat(1.0));
 		}

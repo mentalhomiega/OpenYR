@@ -48,6 +48,8 @@ static std::vector<GpuLayerTable> _Tables;
 static std::size_t _LastTable = 0;
 static GpuAtlasClass _Pictures(GPU_LAYER_PICTURE_BYTES, true);
 static std::vector<unsigned char> _Arena;
+// True from the end of a pass that recorded draws until the GPU takes them.
+static bool _PassWaits = false;
 
 struct StoredImage
 {
@@ -77,6 +79,7 @@ static void Forget_Ops(void)
 	_Ops.clear();
 	_Tables.clear();
 	_Arena.clear();
+	_PassWaits = false;
 }
 
 
@@ -116,6 +119,14 @@ void GpuLayer_Invalidate(char const * reason)
 	}
 	_Valid = false;
 	Forget_Ops();
+}
+
+
+void GpuLayer_Alpha_Changes(void)
+{
+	if (_PassWaits) {
+		GpuLayer_Invalidate("the alpha buffer changed before the draws were taken");
+	}
 }
 
 
@@ -392,6 +403,7 @@ void GpuLayer_End_Pass(void)
 	if (_InPass && _Enabled) {
 		Blit_Record_RLE = NULL;
 		Blit_Record_Bit = NULL;
+		_PassWaits = !_Ops.empty();
 	}
 	_InPass = false;
 }

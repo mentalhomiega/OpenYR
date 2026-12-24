@@ -142,6 +142,10 @@ bool GpuLayer_Software_Draws(GpuLayerPart part);
 void GpuLayer_Set_Enabled(bool enabled);
 bool GpuLayer_Enabled(void);
 
+// Call it before a pass that is no whole redraw writes the alpha buffer. The GPU lights the recorded draws by that
+// buffer as it is when it takes them, so draws still waiting from an earlier pass end the record.
+void GpuLayer_Alpha_Changes(void);
+
 // Brackets the background pass of the map view. area is the map area on tiles, the tile layer the pass draws into,
 // and fullredraw says the pass draws the whole area. Between the two calls the draws below are recorded.
 void GpuLayer_Begin_Pass(Surface const & tiles, Rect const & area, bool fullredraw);

@@ -30,7 +30,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"dirtyarea", "hoverat", "pips", "pickat", "schemes", "lobbycolors", "detaillog", "cameos", "queuestate",
 	"prereqs", "selected", "fullname", "combatfirst", "record", "fps", "sounds", "firelog", "logicailog", "audiocapture",
 	"audiodump", "volume", "soundmix", "duckeffects", "playsound", "music", "movie", "radarmovie", "ranking", "skipscore",
-	"zoomlevel", "gpumemory", "layercheck", "gpufallbacks", "devicelost", "devicestate", "minimised", "texturecheck", "mapbuffers",
+	"zoomlevel", "gpumemory", "layercheck", "layerdrop", "gpufallbacks", "devicelost", "devicestate", "minimised", "texturecheck", "mapbuffers",
 	"spareplanes", "zoom", "interfacescale", "wheel", "viewstate", "shellmaps", "options", "windowshot",
 	"blendshot", "blendprobe", "drawnpath", "windowcompare", "windowdark", "windowred", "laserpin", "glideclock",
 	"overlaypresent", "scriptedzoom", "defencerange", "sidebarcounters", "supportpowerstab", "cameoplates",

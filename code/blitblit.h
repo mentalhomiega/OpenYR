@@ -1301,6 +1301,7 @@ class BlitTransLucent50AlphaZReadWarp : public Blitter {
 template<class T>
 class BlitTransLucent50AlphaZReadWrite : public Blitter {
 	public:
+		virtual bool Describe_Depth_Write(BlitDesc & desc) const override {return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT50, TranslateTable, AlphaLightingRemap, Mask));}
 		BlitTransLucent50AlphaZReadWrite(T const * translator, int intensity_levels, T mask) : TranslateTable(translator), AlphaLightingRemap(NULL), Mask(mask) {AlphaLightingRemap = AlphaLightingRemapInit.Init(intensity_levels);}
 		virtual ~BlitTransLucent50AlphaZReadWrite(void) override { AlphaLightingRemapInit.Deinit(AlphaLightingRemap); AlphaLightingRemap = NULL; }
 
@@ -1334,11 +1335,6 @@ class BlitTransLucent50AlphaZReadWrite : public Blitter {
 		**	version arrises.
 		*/
 		virtual void BlitBackward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000) const override {BlitForward(dest, source, length, z_min, z_buff, a_buff, alpha_level);}
-
-		virtual bool Describe_Depth_Write(BlitDesc & desc) const override
-		{
-			return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT50, TranslateTable, AlphaLightingRemap, Mask));
-		}
 
 	private:
 		T const * TranslateTable;
@@ -1433,6 +1429,7 @@ class BlitTransLucent50ZReadWarp : public Blitter {
 template<class T>
 class BlitTransLucent50ZReadWrite : public Blitter {
 	public:
+		virtual bool Describe_Depth_Write(BlitDesc & desc) const override {return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT50, TranslateTable, NULL, Mask));}
 		BlitTransLucent50ZReadWrite(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
@@ -1459,11 +1456,6 @@ class BlitTransLucent50ZReadWrite : public Blitter {
 		**	version arrises.
 		*/
 		virtual void BlitBackward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000) const override {BlitForward(dest, source, length, z_min, z_buff, a_buff, alpha_level);}
-
-		virtual bool Describe_Depth_Write(BlitDesc & desc) const override
-		{
-			return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT50, TranslateTable, NULL, Mask));
-		}
 
 	private:
 		T const * TranslateTable;
@@ -1745,6 +1737,7 @@ class BlitTransLucent25AlphaZReadWarp : public Blitter {
 template<class T>
 class BlitTransLucent25AlphaZReadWrite : public Blitter {
 	public:
+		virtual bool Describe_Depth_Write(BlitDesc & desc) const override {return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT25, TranslateTable, AlphaLightingRemap, Mask));}
 		BlitTransLucent25AlphaZReadWrite(T const * translator, int intensity_levels, T mask) : TranslateTable(translator), AlphaLightingRemap(NULL), Mask(mask) {AlphaLightingRemap = AlphaLightingRemapInit.Init(intensity_levels);}
 		virtual ~BlitTransLucent25AlphaZReadWrite(void) override { AlphaLightingRemapInit.Deinit(AlphaLightingRemap); AlphaLightingRemap = NULL; }
 
@@ -1780,11 +1773,6 @@ class BlitTransLucent25AlphaZReadWrite : public Blitter {
 		**	version arrises.
 		*/
 		virtual void BlitBackward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000) const override {BlitForward(dest, source, length, z_min, z_buff, a_buff, alpha_level);}
-
-		virtual bool Describe_Depth_Write(BlitDesc & desc) const override
-		{
-			return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT25, TranslateTable, AlphaLightingRemap, Mask));
-		}
 
 	private:
 		T const * TranslateTable;
@@ -1883,6 +1871,7 @@ class BlitTransLucent25ZReadWarp : public Blitter {
 template<class T>
 class BlitTransLucent25ZReadWrite : public Blitter {
 	public:
+		virtual bool Describe_Depth_Write(BlitDesc & desc) const override {return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT25, TranslateTable, NULL, Mask));}
 		BlitTransLucent25ZReadWrite(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
@@ -1911,11 +1900,6 @@ class BlitTransLucent25ZReadWrite : public Blitter {
 		**	version arrises.
 		*/
 		virtual void BlitBackward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000) const override {BlitForward(dest, source, length, z_min, z_buff, a_buff, alpha_level);}
-
-		virtual bool Describe_Depth_Write(BlitDesc & desc) const override
-		{
-			return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT25, TranslateTable, NULL, Mask));
-		}
 
 	private:
 		T const * TranslateTable;
@@ -2115,6 +2099,7 @@ class BlitTransLucent75AlphaZReadWarp : public Blitter {
 template<class T>
 class BlitTransLucent75AlphaZReadWrite : public Blitter {
 	public:
+		virtual bool Describe_Depth_Write(BlitDesc & desc) const override {return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT75, TranslateTable, AlphaLightingRemap, Mask));}
 		BlitTransLucent75AlphaZReadWrite(T const * translator, int intensity_levels, T mask) : TranslateTable(translator), AlphaLightingRemap(NULL), Mask(mask) {AlphaLightingRemap = AlphaLightingRemapInit.Init(intensity_levels);}
 		virtual ~BlitTransLucent75AlphaZReadWrite(void) override { AlphaLightingRemapInit.Deinit(AlphaLightingRemap); AlphaLightingRemap = NULL; }
 
@@ -2148,11 +2133,6 @@ class BlitTransLucent75AlphaZReadWrite : public Blitter {
 		**	version arrises.
 		*/
 		virtual void BlitBackward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000) const override {BlitForward(dest, source, length, z_min, z_buff, a_buff, alpha_level);}
-
-		virtual bool Describe_Depth_Write(BlitDesc & desc) const override
-		{
-			return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT75, TranslateTable, AlphaLightingRemap, Mask));
-		}
 
 	private:
 		T const * TranslateTable;
@@ -2251,6 +2231,7 @@ class BlitTransLucent75ZReadWarp : public Blitter {
 template<class T>
 class BlitTransLucent75ZReadWrite : public Blitter {
 	public:
+		virtual bool Describe_Depth_Write(BlitDesc & desc) const override {return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT75, TranslateTable, NULL, Mask));}
 		BlitTransLucent75ZReadWrite(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {assert(TranslateTable != NULL);}
 		virtual void BlitForward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000, int warp_offset = 0) const override
 		{
@@ -2279,11 +2260,6 @@ class BlitTransLucent75ZReadWrite : public Blitter {
 		**	version arrises.
 		*/
 		virtual void BlitBackward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000) const override {BlitForward(dest, source, length, z_min, z_buff, a_buff, alpha_level);}
-
-		virtual bool Describe_Depth_Write(BlitDesc & desc) const override
-		{
-			return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT75, TranslateTable, NULL, Mask));
-		}
 
 	private:
 		T const * TranslateTable;

@@ -1604,6 +1604,7 @@ template<class T>
 class RLEBlitTransLucent50AlphaZReadWrite : public RLEBlitter
 {
 	public:
+		virtual bool Describe_Depth_Write(BlitDesc & desc) const override {return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT50, TranslateTable, AlphaLightingRemap, Mask));}
 		RLEBlitTransLucent50AlphaZReadWrite(T const * translator, int intensity_levels, T mask) : TranslateTable(translator), Mask(mask), AlphaLightingRemap(NULL) {AlphaLightingRemap = AlphaLightingRemapInit.Init(intensity_levels);}
 		virtual ~RLEBlitTransLucent50AlphaZReadWrite(void) override { AlphaLightingRemapInit.Deinit(AlphaLightingRemap); AlphaLightingRemap = NULL; }
 
@@ -1665,11 +1666,6 @@ class RLEBlitTransLucent50AlphaZReadWrite : public RLEBlitter
 				zp = Blit_Wrap_Z_Buffer(zp);
 				ap = Blit_Wrap_A_Buffer(ap);
 			}
-		}
-
-		virtual bool Describe_Depth_Write(BlitDesc & desc) const override
-		{
-			return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT50, TranslateTable, AlphaLightingRemap, Mask));
 		}
 
 	private:
@@ -1800,6 +1796,7 @@ template<class T>
 class RLEBlitTransLucent50ZReadWrite : public RLEBlitter
 {
 	public:
+		virtual bool Describe_Depth_Write(BlitDesc & desc) const override {return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT50, TranslateTable, NULL, Mask));}
 		RLEBlitTransLucent50ZReadWrite(T const * translator, T mask) : TranslateTable(translator), Mask(mask) {assert(TranslateTable != NULL);}
 
 		virtual void Blit(void * dest, void const * source, int length, int leadskip = 0, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 0, int warp_offset = 0, void * zshape = NULL) const override
@@ -1848,11 +1845,6 @@ class RLEBlitTransLucent50ZReadWrite : public RLEBlitter
 				}
 				zp = Blit_Wrap_Z_Buffer(zp);
 			}
-		}
-
-		virtual bool Describe_Depth_Write(BlitDesc & desc) const override
-		{
-			return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT50, TranslateTable, NULL, Mask));
 		}
 
 	private:
@@ -2134,6 +2126,7 @@ template<class T>
 class RLEBlitTransLucent25AlphaZReadWrite : public RLEBlitter
 {
 	public:
+		virtual bool Describe_Depth_Write(BlitDesc & desc) const override {return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT25, TranslateTable, AlphaLightingRemap, Mask));}
 		RLEBlitTransLucent25AlphaZReadWrite(T const * translator, int intensity_levels, T mask) : TranslateTable(translator), Mask(mask), AlphaLightingRemap(NULL) {AlphaLightingRemap = AlphaLightingRemapInit.Init(intensity_levels);}
 		virtual ~RLEBlitTransLucent25AlphaZReadWrite(void) override { AlphaLightingRemapInit.Deinit(AlphaLightingRemap); AlphaLightingRemap = NULL; }
 
@@ -2195,11 +2188,6 @@ class RLEBlitTransLucent25AlphaZReadWrite : public RLEBlitter
 				zp = Blit_Wrap_Z_Buffer(zp);
 				ap = Blit_Wrap_A_Buffer(ap);
 			}
-		}
-
-		virtual bool Describe_Depth_Write(BlitDesc & desc) const override
-		{
-			return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT25, TranslateTable, AlphaLightingRemap, Mask));
 		}
 
 	private:
@@ -2606,6 +2594,7 @@ template<class T>
 class RLEBlitTransLucent75AlphaZReadWrite : public RLEBlitter
 {
 	public:
+		virtual bool Describe_Depth_Write(BlitDesc & desc) const override {return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT75, TranslateTable, AlphaLightingRemap, Mask));}
 		RLEBlitTransLucent75AlphaZReadWrite(T const * translator, int intensity_levels, T mask) : TranslateTable(translator), Mask(mask), AlphaLightingRemap(NULL) {AlphaLightingRemap = AlphaLightingRemapInit.Init(intensity_levels);}
 		virtual ~RLEBlitTransLucent75AlphaZReadWrite(void) override { AlphaLightingRemapInit.Deinit(AlphaLightingRemap); AlphaLightingRemap = NULL; }
 
@@ -2669,11 +2658,6 @@ class RLEBlitTransLucent75AlphaZReadWrite : public RLEBlitter
 				zp = Blit_Wrap_Z_Buffer(zp);
 				ap = Blit_Wrap_A_Buffer(ap);
 			}
-		}
-
-		virtual bool Describe_Depth_Write(BlitDesc & desc) const override
-		{
-			return(Describe_Depth_Blend<T>(desc, BlitDesc::LUCENT75, TranslateTable, AlphaLightingRemap, Mask));
 		}
 
 	private:

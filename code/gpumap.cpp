@@ -504,6 +504,7 @@ static bool _LayerBase = false;
 // With GpuTerrain, the passes since the last GPU_LAYER passes line that read both from the layer, and those that did not.
 static int _LayerPasses = 0;
 static int _UploadPasses = 0;
+
 // The values of the listed plane writes that copy values (GPU_MASK_VALUES), for the plane program.
 static Store _MaskValueStore;
 

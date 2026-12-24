@@ -1013,6 +1013,7 @@ void Tactical::Render_Shroud(Rect const & xpanrect, Rect const & ypanrect, Rect 
 	 * The cells that were flagged for redraw.
 	 */
 	if (!CellRedraw.empty() && !fullredraw) {
+		GpuLayer_Alpha_Changes();
 		for (int i = 0; i < (int)CellRedraw.size(); i++) {
 			Coord coord = CellRedraw[i]->Cell_Coord();
 			coord.Z = 0;
@@ -1048,6 +1049,7 @@ void Tactical::Render_Shroud(Rect const & xpanrect, Rect const & ypanrect, Rect 
 		Rect inter = Intersect(redraw, cliprect);
 
 		if (DirtyAreas[i].IsToRefreshShroud) {
+			GpuLayer_Alpha_Changes();
 			AlphaBuffer->Update(inter);
 			Draw_Shroud(inter);
 		}

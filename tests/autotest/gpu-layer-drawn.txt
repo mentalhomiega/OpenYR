@@ -1,27 +1,17 @@
 ; The object pass draws from the tile layer the GPU keeps with GpuTerrain=yes (docs/GPU_DRAW_ALL.md, stage 1): its
 ; depth test and its base picture read the layer's targets instead of uploads of the software's. gpucheck draws each
 ; recorded pass on the GPU and compares it with the software picture, under the shroud, after a reveal, jumps, scrolls,
-; zoom steps, light changes and a lost device. The layerdrop step at 1300 ends the record, so the check at 1302 reads
+; zoom steps, light changes and a lost device. The layerdrop step at 1300 ends the record, so the passes after it read
 ; the uploads, and the light change at 1310 is a whole redraw that brings the layer back.
-; Expected: every GPU_DIFF line has "differing 0" and ends in "ground from the layer", but for those of frames 1303 and
-; 1304; the GPU_LAYER passes line at the end counts both kinds.
-; Run: scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/gpu-layer-drawn.txt -Map XMP29U2.MAP -AIPlayers 3 -Width 1280 -Height 720 -Seconds 300 -Settings "[Video]`nGpuRender=no`nGpuTerrain=yes" -Filter "GPU_DIFF|GPU_LAYER|Exception|: quit"
-30 gpucheck 1
-32 gpucheck 0
-60 gpucheck 1
-62 gpucheck 0
+; Expected: no GPU_DIFF line, since the filter keeps only those with a differing pixel, and two "GPU_LAYER invalid"
+; lines, the first at the start and the second for the layerdrop step. In the whole log the GPU_DIFF lines end in
+; "ground from the layer" but for a few after the layerdrop step, and the GPU_LAYER passes line counts both kinds.
+; Run: scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/gpu-layer-drawn.txt -Map XMP29U2.MAP -AIPlayers 3 -Width 1280 -Height 720 -Seconds 300 -Settings "[Video]`nGpuRender=no`nGpuTerrain=yes" -Filter "GPU_DIFF.* differing [1-9]|GPU_LAYER invalid|Exception|: quit"
+2 gpucheck 1
 61 reveal
-90 gpucheck 1
-92 gpucheck 0
 95 view 60 60
-110 gpucheck 1
-112 gpucheck 0
 115 view 30 80
-130 gpucheck 1
-132 gpucheck 0
 135 view 90 40
-150 gpucheck 1
-152 gpucheck 0
 160 panview 13 0
 161 panview 13 0
 162 panview 13 0
@@ -38,8 +28,6 @@
 173 panview 13 0
 174 panview 13 0
 175 panview 13 0
-185 gpucheck 1
-187 gpucheck 0
 190 panview -17 9
 191 panview -17 9
 192 panview -17 9
@@ -56,8 +44,6 @@
 203 panview -17 9
 204 panview -17 9
 205 panview -17 9
-215 gpucheck 1
-217 gpucheck 0
 220 panview 0 -7
 221 panview 0 -7
 222 panview 0 -7
@@ -74,14 +60,8 @@
 233 panview 0 -7
 234 panview 0 -7
 235 panview 0 -7
-245 gpucheck 1
-247 gpucheck 0
 250 zoom 0.5
-265 gpucheck 1
-267 gpucheck 0
 270 zoom 0.1
-285 gpucheck 1
-287 gpucheck 0
 290 panview 21 5
 291 panview 21 5
 292 panview 21 5
@@ -90,50 +70,18 @@
 295 panview 21 5
 296 panview 21 5
 297 panview 21 5
-305 gpucheck 1
-307 gpucheck 0
 310 view 50 50
-325 gpucheck 1
-327 gpucheck 0
 330 wheel 0.1
 333 wheel 0.1
 336 wheel 0.1
 339 wheel 0.1
 342 wheel 0.1
 345 wheel 0.1
-347 gpucheck 1
-349 gpucheck 0
-360 gpucheck 1
-362 gpucheck 0
 365 zoom 1.0
-380 gpucheck 1
-382 gpucheck 0
 385 trigaction 73 60 0
-400 gpucheck 1
-402 gpucheck 0
-440 gpucheck 1
-442 gpucheck 0
-500 gpucheck 1
-502 gpucheck 0
 505 trigaction 73 100 0
-520 gpucheck 1
-522 gpucheck 0
-600 gpucheck 1
-602 gpucheck 0
 605 devicelost
-640 gpucheck 1
-642 gpucheck 0
-700 gpucheck 1
-702 gpucheck 0
-900 gpucheck 1
-902 gpucheck 0
-1200 gpucheck 1
-1202 gpucheck 0
 1300 layerdrop
-1302 gpucheck 1
-1304 gpucheck 0
 1310 trigaction 73 70 0
-1500 gpucheck 1
-1502 gpucheck 0
 1501 gpufallbacks
 1501 quit
