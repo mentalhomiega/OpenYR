@@ -65,6 +65,10 @@ struct GpuMapPass
 	// is watched memory (writewatch.h) and Base and BaseChanged are unused. Values is NULL otherwise.
 	GpuRing BaseRing = {};
 
+	// The base picture is the tile layer as the background pass left it, so the GPU's own copy of that layer
+	// (gpumaplayer.h) can stand in for it.
+	bool OnTiles = false;
+
 	// With GPU voxels while the emissive mask is kept, the emissive plane under Area and the tiles of it that changed
 	// since the GPU last took them, sized for Area; NULL otherwise. The tiles the GPU takes are cleared.
 	std::vector<unsigned char> const * Emissive = NULL;
@@ -102,6 +106,9 @@ bool GpuMap_Draw(GpuMapPass const & pass);
 
 // Why the last GpuMap_Draw call that returned false did so, in a few words.
 char const * GpuMap_Refusal(void);
+
+// Logs and restarts the count of the passes that read the tile layer from the GPU's own copy (GpuTerrain).
+void GpuMap_Log_Layer_Passes(void);
 
 // Forgets the pass GpuMap_Draw kept; call it before changing the list or buffers that pass uses.
 void GpuMap_Drop(void);

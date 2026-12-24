@@ -31,7 +31,8 @@ $input v_texcoord0, v_texcoord1, v_texcoord2, v_texcoord3
 
 SAMPLER2D(s_index, 0);
 SAMPLER2D(s_base, 6);
-// The base store's ring addressing, as a u_ring entry: the store is the area's picture or the tile layer's memory.
+// The base store's ring addressing, as a u_ring entry: the store is the area's picture, the tile layer's memory or, with
+// a negative width, the GPU's copy of that layer, which has a channel's 565 value in the top bits of its own.
 uniform vec4 u_basering;
 SAMPLER2D(s_shadow, 7);
 SAMPLER2D(s_snapshot, 8);
@@ -49,7 +50,8 @@ void main()
 	ivec2 area = ivec2(floor(v_texcoord0.zw));
 
 	if (kind == 5 || kind == 9) {
-		vec3 base = Rgb565(Fetch16(s_base, Ring(area, u_basering)));
+		vec3 stored = texelFetch(s_base, Ring(area, u_basering), 0).xyz * 65535.0 + vec3_splat(0.5);
+		vec3 base = u_basering.z < 0.0 ? vec3(ivec3(stored) / ivec3(2048, 1024, 2048)) / vec3(31.0, 63.0, 31.0) : Rgb565(int(stored.x));
 		if (u_fade.x > 0.0) {
 			base = min(base * (texture2D(s_fade, (vec2(area) + vec2(0.5, 0.5)) / u_fade.yz).x * u_fade.w), vec3_splat(1.0));
 		}

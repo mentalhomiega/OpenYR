@@ -304,6 +304,19 @@ static void Note_Undescribed(char const * blitter)
 }
 
 
+// Hands a blit the list cannot hold to the software. One that writes depth changes the depths under the tile layer,
+// which the GPU's copy of the layer (gpulayer.h) then misses.
+template<class BlitterType>
+static void Refuse_Blit(BlitterType const & blitter)
+{
+	BlitDesc desc;
+	if (blitter.Describe_Depth_Write(desc)) {
+		GpuLayer_Invalidate("the object pass wrote depth");
+	}
+	Note_Undescribed(typeid(blitter).name());
+}
+
+
 static bool Record_RLE(Surface const & dest, RLEBlitter const & blitter, int x, int y, int width, int height, void const * rows, int leftmargin, int z, int zfraction, int znumerator, int zdenominator, int zwrap, signed char const * zshape, int zshapepitch, int alpha)
 {
 	if (&dest != _Target) {
@@ -311,7 +324,7 @@ static bool Record_RLE(Surface const & dest, RLEBlitter const & blitter, int x, 
 	}
 	BlitDesc desc;
 	if (!blitter.Describe(desc) || !Is_Recordable(desc) || width <= 0 || height <= 0) {
-		Note_Undescribed(typeid(blitter).name());
+		Refuse_Blit(blitter);
 		return(false);
 	}
 	// A cached image is read from the atlas at the clipped corner, so no colour indices are copied.
@@ -343,7 +356,7 @@ static bool Record_Bit(Surface const & dest, Blitter const & blitter, int x, int
 	}
 	BlitDesc desc;
 	if (!blitter.Describe(desc) || !Is_Recordable(desc) || width <= 0 || height <= 0) {
-		Note_Undescribed(typeid(blitter).name());
+		Refuse_Blit(blitter);
 		return(false);
 	}
 	// A picture in registered shape memory is read from the atlas at the clipped corner, as an RLE frame is.
@@ -1572,6 +1585,7 @@ static bool Finish_Render(Surface & target)
 		pass.AlphaRing = alpharead || GpuLayer_Enabled() ? Ring_Of(AlphaBuffer, upload[2]) : GpuRing{};
 		pass.List = &_List;
 		pass.Persistent = true;
+		pass.OnTiles = tilesleft;
 		pass.BaseChanged = &changed;
 		pass.Emissive = emissive != NULL ? &emissivevalues : NULL;
 		pass.EmissiveTiles = emissive != NULL ? &emissivetiles : NULL;
@@ -2443,6 +2457,7 @@ bool GpuDraw_End(void)
 		pass.Alpha = &alpha;
 		pass.List = &_List;
 		pass.Persistent = false;
+		pass.OnTiles = true;
 		// Compared with the software replay, so draws the record does not hold do not count.
 		std::vector<unsigned short> replayed = _Before;
 		Replay(replayed);
@@ -2526,6 +2541,9 @@ void GpuDraw_Log_Fallbacks(void)
 	}
 	DebugString("GPU_FALLBACKS %d%s\n", total, reasons.c_str());
 	_FallbacksSinceLog.clear();
+	if (GpuLayer_Enabled()) {
+		GpuMap_Log_Layer_Passes();
+	}
 }
 
 

@@ -58,6 +58,19 @@ void GpuMapLayer_For_Each_Table(std::function<void(unsigned short const *, Alpha
 // translator stacks hold the tables GpuMapLayer_For_Each_Table names.
 void GpuMapLayer_Submit(GpuMapLayerTables const & tables);
 
+// The layer's targets as bgfx texture indices, and their texel of the map area's top left pixel. Each row and column
+// starts over at the target's edge. A colour target holds each 565 channel in its channel's top bits.
+struct GpuMapLayerSource
+{
+	std::uint16_t Colour;
+	std::uint16_t Depth;
+	int Column;
+	int Row;
+};
+
+// True when the last GpuMapLayer_Submit left the targets equal to the software's layer of a width by height map area.
+bool GpuMapLayer_Held(int width, int height, GpuMapLayerSource & source);
+
 // Compares the layer read back by an earlier GpuMapLayer_Submit with the software's and logs a GPU_LAYER line.
 void GpuMapLayer_After_Frame(std::uint32_t frame);
 

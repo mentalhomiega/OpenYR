@@ -220,6 +220,7 @@ static std::vector<unsigned char> _MaskPixels;
 static std::vector<unsigned char> _ExpectedMask;
 static int _PendingFrame = 0;
 static int _PendingBlits = 0;
+static bool _PendingLayer = false;
 
 // One pass read back for GpuMap_Count_Shadows: its voxel shadow rectangles in area pixels, the base picture and the target.
 struct ShadowCountState
@@ -493,6 +494,16 @@ struct Store
 };
 
 static Store _Stores[SLOT_COUNT];
+
+// The GPU's copy of the tile layer while the pass being drawn reads its depths, and its base picture, from there
+// instead of from the uploaded stores (Take_Layer).
+static GpuMapLayerSource _Layer;
+static bool _LayerDepth = false;
+static bool _LayerBase = false;
+
+// With GpuTerrain, the passes since the last GPU_LAYER passes line that read both from the layer, and those that did not.
+static int _LayerPasses = 0;
+static int _UploadPasses = 0;
 // The values of the listed plane writes that copy values (GPU_MASK_VALUES), for the plane program.
 static Store _MaskValueStore;
 
@@ -1045,7 +1056,13 @@ static GpuVoxelDirectBlit Direct_Blit(GpuBlit const & blit, MapVertex const & qu
 static void Bind_Stores(float const * ring)
 {
 	for (int slot = 0; slot < SLOT_COUNT; slot++) {
-		bgfx::setTexture((uint8_t)slot, _Samplers[slot], _Stores[slot].Handle);
+		bgfx::TextureHandle handle = _Stores[slot].Handle;
+		if (slot == SLOT_ZBUF && _LayerDepth) {
+			handle.idx = _Layer.Depth;
+		} else if (slot == SLOT_BASE && _LayerBase) {
+			handle.idx = _Layer.Colour;
+		}
+		bgfx::setTexture((uint8_t)slot, _Samplers[slot], handle);
 	}
 	bgfx::setUniform(_RingUniform, ring, 2);
 	bgfx::setUniform(_BaseRingUniform, ring + 8);
@@ -1104,12 +1121,8 @@ static void Submit_Shadows(GpuDrawList const & list, int scale, Rect const & are
 			end++;
 		}
 		bgfx::setVertexBuffer(0, &buffer, (uint32_t)i * 6, (uint32_t)(end - i) * 6);
-		for (int slot = 0; slot < SLOT_COUNT; slot++) {
-			bgfx::setTexture((uint8_t)slot, _Samplers[slot], _Stores[slot].Handle);
-		}
+		Bind_Stores(ring);
 		bgfx::setUniform(_ScaleUniform, shadow_scale);
-		bgfx::setUniform(_RingUniform, ring, 2);
-		bgfx::setUniform(_BaseRingUniform, ring + 8);
 		bgfx::setState(BGFX_STATE_WRITE_RGB);
 		bgfx::submit(VIEW_MAPSHADOW, _Program);
 		i = end;
@@ -1539,45 +1552,92 @@ static void Set_Ring(float * ring, int column, int row, int width, int height)
 }
 
 
-// Uploads the translator stacks and the pass's depth, alpha, shape and base stores. ring receives
-// the depth, alpha and base ring addressing that the shadow and blit shaders read. False means a store
+// Makes the ring buffer's store hold what source holds. reference is as for Fill_R16.
+static bool Send_Ring(Store & store, GpuRing const & source, bool reference, float * ring)
+{
+	if (source.Values != NULL) {
+		Set_Ring(ring, source.Start % source.Width, source.Start / source.Width, source.Width, source.Height);
+		return(Fill_R16_Watched(store, source.Values, source.Width, source.Height, reference, source.Written));
+	}
+	// No blit reads this store, so it only has to exist.
+	static unsigned short const unread = 0;
+	return(bgfx::isValid(store.Handle) || Fill_R16(store, &unread, 1, 1, true));
+}
+
+
+// A pass the GPU has not read yet still holds the buffers' memory, so this one is copied, and so is every pass while a
+// render thread can read them after the frame is handed over. True means the pass's memory can be read in place.
+static bool Refer_To_Buffers(GpuMapPass const & pass)
+{
+	if (!pass.Persistent || _Referenced || RenderThread_Running()) {
+		return(false);
+	}
+	static bool registered = false;
+	if (!registered) {
+		registered = true;
+		std::atexit(GpuMap_Release_References);
+	}
+	_Referenced = true;
+	return(true);
+}
+
+
+// Uploads the translator stacks and the pass's index, alpha and shape stores. ring receives the depth, alpha and base
+// ring addressing that the shadow and blit shaders read, and this fills in the alpha buffer's. False means a store
 // could not take its data.
-static bool Upload_Pass_Stores(GpuMapPass const & pass, TranslatorStacks & stacks, float * ring)
+static bool Upload_Pass_Stores(GpuMapPass const & pass, TranslatorStacks & stacks, bool reference, float * ring)
 {
 	GpuDrawList const & list = *pass.List;
-	Rect const & area = pass.Area;
 	bool valid = Fill_Index(_Stores[SLOT_INDEX], GpuDraw_Atlas(), list.PixelArena.data(), list.PixelArena.size());
 	valid = Send_Translator_Stack(_Stores[SLOT_LUT], stacks.Lut, stacks.LutSent) && valid;
 	valid = Send_Translator_Stack(_Stores[SLOT_ALUT], stacks.Alut, stacks.AlutSent) && valid;
-	// A pass the GPU has not read yet still holds the buffers' memory, so this one is copied, and so is every pass while a render thread can read them after the frame is handed over.
-	bool const reference = pass.Persistent && !_Referenced && !RenderThread_Running();
-	if (reference) {
-		static bool registered = false;
-		if (!registered) {
-			registered = true;
-			std::atexit(GpuMap_Release_References);
-		}
-		_Referenced = true;
-	}
-	if (pass.Persistent) {
-		GpuRing const * const rings[2] = { &pass.DepthRing, &pass.AlphaRing };
-		Store * const stores[2] = { &_Stores[SLOT_ZBUF], &_Stores[SLOT_ABUF] };
-		for (int i = 0; i < 2; i++) {
-			GpuRing const & source = *rings[i];
-			if (source.Values != NULL) {
-				valid = Fill_R16_Watched(*stores[i], source.Values, source.Width, source.Height, reference, source.Written) && valid;
-				Set_Ring(ring + i * 4, source.Start % source.Width, source.Start / source.Width, source.Width, source.Height);
-			} else if (!bgfx::isValid(stores[i]->Handle)) {
-				// No blit reads this store, so it only has to exist.
-				static unsigned short const unread = 0;
-				valid = Fill_R16(*stores[i], &unread, 1, 1, true) && valid;
-			}
-		}
-	} else {
-		valid = Fill_R16(_Stores[SLOT_ZBUF], pass.Depth->data(), area.Width, area.Height, true) && valid;
-		valid = Fill_R16(_Stores[SLOT_ABUF], pass.Alpha->data(), area.Width, area.Height, true) && valid;
-	}
 	valid = Fill_Arena(_Stores[SLOT_ZSHAPE], list.ZShapeArena.data(), list.ZShapeArena.size()) && valid;
+	if (pass.Persistent) {
+		return(Send_Ring(_Stores[SLOT_ABUF], pass.AlphaRing, reference, ring + 4) && valid);
+	}
+	return(Fill_R16(_Stores[SLOT_ABUF], pass.Alpha->data(), pass.Area.Width, pass.Area.Height, true) && valid);
+}
+
+
+// Finds which of the pass's depths and base picture the GPU's own copy of the tile layer has, and fills in their ring
+// addressing. A negative width says that the colour is the layer's and that a row does not run on (mapcommon.sh).
+static void Take_Layer(GpuMapPass const & pass, float * ring)
+{
+	_LayerDepth = GpuMapLayer_Held(pass.Area.Width, pass.Area.Height, _Layer);
+	_LayerBase = _LayerDepth && pass.OnTiles;
+	if (_LayerDepth) {
+		Set_Ring(ring, _Layer.Column, _Layer.Row, -pass.Area.Width, pass.Area.Height);
+	}
+	if (_LayerBase) {
+		Set_Ring(ring + 8, _Layer.Column, _Layer.Row, -pass.Area.Width, pass.Area.Height);
+	}
+	_LayerPasses += _LayerBase;
+	_UploadPasses += !_LayerBase;
+}
+
+
+void GpuMap_Log_Layer_Passes(void)
+{
+	DebugString("GPU_LAYER passes from the layer %d, from uploads %d\n", _LayerPasses, _UploadPasses);
+	_LayerPasses = 0;
+	_UploadPasses = 0;
+}
+
+
+// Uploads the pass's depth and base stores and fills in their ring addressing, but leaves out what Take_Layer found.
+// What the software writes meanwhile stays listed as written, so a later upload sends it. False means a store could
+// not take its data.
+static bool Upload_Ground_Stores(GpuMapPass const & pass, bool reference, float * ring)
+{
+	Rect const & area = pass.Area;
+	bool valid = true;
+	if (!_LayerDepth) {
+		valid = pass.Persistent ? Send_Ring(_Stores[SLOT_ZBUF], pass.DepthRing, reference, ring)
+			: Fill_R16(_Stores[SLOT_ZBUF], pass.Depth->data(), area.Width, area.Height, true);
+	}
+	if (_LayerBase) {
+		return(valid);
+	}
 	// A store filled one way holds nothing the other way can add to.
 	bool const inplace = pass.Persistent && pass.BaseRing.Values != NULL;
 	if (inplace != _BaseInPlace) {
@@ -1588,10 +1648,8 @@ static bool Upload_Pass_Stores(GpuMapPass const & pass, TranslatorStacks & stack
 		_BaseKey = BaseKey();
 	}
 	if (inplace) {
-		GpuRing const & source = pass.BaseRing;
-		Use_Base_Store(source.Values);
-		valid = Fill_R16_Watched(_Stores[SLOT_BASE], source.Values, source.Width, source.Height, reference, source.Written) && valid;
-		Set_Ring(ring + 8, source.Start % source.Width, source.Start / source.Width, source.Width, source.Height);
+		Use_Base_Store(pass.BaseRing.Values);
+		valid = Send_Ring(_Stores[SLOT_BASE], pass.BaseRing, reference, ring + 8) && valid;
 	} else if (pass.Persistent && pass.BaseChanged != NULL) {
 		valid = Fill_R16_Changed(_Stores[SLOT_BASE], pass.Base->data(), area.Width, area.Height, *pass.BaseChanged) && valid;
 	} else {
@@ -2073,9 +2131,7 @@ static void Submit_Draws(GpuDrawList const & list, std::vector<int> const & orde
 			}
 		}
 		bgfx::setVertexBuffer(0, &buffer, (uint32_t)i * 6, (uint32_t)joined * 6);
-		for (int slot = 0; slot < SLOT_COUNT; slot++) {
-			bgfx::setTexture((uint8_t)slot, _Samplers[slot], _Stores[slot].Handle);
-		}
+		Bind_Stores(ring);
 		if (i == 0 && shadowed) {
 			bgfx::setTexture(SLOT_COUNT, _ShadowSampler, _ShadowTexture);
 		}
@@ -2092,8 +2148,6 @@ static void Submit_Draws(GpuDrawList const & list, std::vector<int> const & orde
 			view = Begin_Snapshot_View(view, area, projection, scale);
 			bgfx::setTexture(SLOT_COUNT + 1, _SnapshotSampler, _Snapshot);
 		}
-		bgfx::setUniform(_RingUniform, ring, 2);
-		bgfx::setUniform(_BaseRingUniform, ring + 8);
 		if (i > 0 && keep_voxel_top) {
 			bgfx::setState(state | BGFX_STATE_BLEND_INDEPENDENT, KEEP_VOXEL_TOP);
 		} else {
@@ -2132,7 +2186,10 @@ static bool Submit_Pass(GpuMapPass const & pass, int scale)
 	Set_Ring(ring, 0, 0, area.Width, area.Height);
 	Set_Ring(ring + 4, 0, 0, area.Width, area.Height);
 	Set_Ring(ring + 8, 0, 0, area.Width, area.Height);
-	bool valid = Upload_Pass_Stores(pass, _Translators, ring);
+	bool const reference = Refer_To_Buffers(pass);
+	bool valid = Upload_Pass_Stores(pass, _Translators, reference, ring);
+	_LayerDepth = false;
+	_LayerBase = false;
 	if (valid) {
 		GpuMapLayerTables tables;
 		tables.Layout = &_Layout;
@@ -2141,6 +2198,8 @@ static bool Submit_Pass(GpuMapPass const & pass, int scale)
 		};
 		tables.Bind = [&ring]() { Bind_Stores(ring); };
 		GpuMapLayer_Submit(tables);
+		Take_Layer(pass, ring);
+		valid = Upload_Ground_Stores(pass, reference, ring);
 	}
 
 	int const shadows = _UnionShadows ? Count_Shadow_Blits(list) : 0;
@@ -2272,6 +2331,7 @@ bool GpuMap_Check(GpuMapPass const & pass, std::vector<unsigned short> const & e
 	_Expected = expected;
 	_PendingFrame = pass.Frame;
 	_PendingBlits = (int)pass.List->Blits.size();
+	_PendingLayer = _LayerBase;
 	_Pending = true;
 	return(true);
 }
@@ -2664,8 +2724,8 @@ void GpuMap_After_Frame(std::uint32_t frame)
 			largest = std::max(largest, diff);
 		}
 	}
-	DebugString("GPU_DIFF frame %d blits %d pixels %d differing %d over1 %d maxdiff %d first %d,%d\n", _PendingFrame, _PendingBlits, (int)_Expected.size(), differing, beyond, largest,
-		first < 0 ? -1 : first % _TargetWidth, first < 0 ? -1 : first / _TargetWidth);
+	DebugString("GPU_DIFF frame %d blits %d pixels %d differing %d over1 %d maxdiff %d first %d,%d%s\n", _PendingFrame, _PendingBlits, (int)_Expected.size(), differing, beyond, largest,
+		first < 0 ? -1 : first % _TargetWidth, first < 0 ? -1 : first / _TargetWidth, _PendingLayer ? ", ground from the layer" : "");
 }
 
 

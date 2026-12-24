@@ -24,12 +24,13 @@ int Fetch16(sampler2D s, ivec2 p)
 }
 
 // The texel of a ring buffer holding area pixel p; ring is u_ring[i]. A row runs on into the next one, and the last row
-// into the first. The ring is passed as a column and a row because a float holds a linear offset past 2^24 inexactly.
+// into the first. With a negative width, the GPU's own copy of the tile layer (code/gpumaplayer.h), each row starts over
+// at its end instead. The ring is passed as a column and a row because a float holds a linear offset past 2^24 inexactly.
 ivec2 Ring(ivec2 p, vec4 ring)
 {
-	int width = int(ring.z + 0.5);
+	int width = int(abs(ring.z) + 0.5);
 	int column = int(ring.x + 0.5) + p.x;
-	int row = int(ring.y + 0.5) + p.y + column / width;
+	int row = int(ring.y + 0.5) + p.y + (ring.z < 0.0 ? 0 : column / width);
 	return ivec2(column % width, row % int(ring.w + 0.5));
 }
 

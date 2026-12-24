@@ -10772,6 +10772,14 @@ static void Layercheck_Step(StepType const &)
 }
 
 
+// layerdrop: ends the record of the GPU's tile layer (GpuTerrain), so that the map passes read the software's layer
+// from uploads until the next whole redraw.
+static void Layerdrop_Step(StepType const &)
+{
+	GpuLayer_Invalidate("the layerdrop step");
+}
+
+
 // devicelost [refusals]: the next present reports a lost graphics device, as a failed Direct3D 11 present would, and
 // the next refusals restarts of the renderer fail.
 static void Devicelost_Step(StepType const & step)
@@ -12720,6 +12728,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"zoomlevel", Zoomlevel_Step},
 		{"gpumemory", Gpumemory_Step},
 		{"layercheck", Layercheck_Step},
+		{"layerdrop", Layerdrop_Step},
 		{"devicelost", Devicelost_Step},
 		{"devicestate", Devicestate_Step},
 		{"minimised", Minimised_Step},

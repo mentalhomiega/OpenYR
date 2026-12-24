@@ -678,6 +678,16 @@ void GpuMapLayer_Submit(GpuMapLayerTables const & tables)
 }
 
 
+bool GpuMapLayer_Held(int width, int height, GpuMapLayerSource & source)
+{
+	if (!_Complete || width != _Width || height != _Height) {
+		return(false);
+	}
+	source = GpuMapLayerSource{ _Colour.idx, _Depth.idx, _OriginX, _OriginY };
+	return(true);
+}
+
+
 void GpuMapLayer_After_Frame(std::uint32_t frame)
 {
 	if (!_ReadPending || frame < _ReadFrame) {
