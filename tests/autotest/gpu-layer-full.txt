@@ -1,0 +1,110 @@
+; Compares the whole tile layer the GPU keeps with GpuTerrain=yes (docs/GPU_DRAW_ALL.md, stage 1) with the software's:
+; ground, smudges, overlays, terrain objects, tile shadows and still buildings, and the depth each writes. The
+; layercheck steps follow the start under the shroud, a reveal, jumps across the map, scrolls, zoom steps and glides,
+; ambient light changes and a lost device.
+; Expected: 26 "GPU_LAYER frame" lines, each "colour differing 0, depth differing 0" over the whole view (1280x720,
+; 2560x1440 after the zoom to 0.5 and 1163x654 after the wheel steps), and no "not compared" line.
+; While each kind of blit was its own draw call, the reveal's frame took over a thousand draw calls after frames of
+; about a hundred and lost its last ones, because bgfx sized its draw lists by the frames before: the check at 90
+; then differed in thousands of pixels.
+; Run: scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/gpu-layer-full.txt -Map XMP29U2.MAP -AIPlayers 3 -Width 1280 -Height 720 -Seconds 300 -Settings "[Video]`nGpuRender=yes`nGpuTerrain=yes" -Filter "GPU_LAYER|Exception|: quit"
+30 layercheck
+60 layercheck
+61 reveal
+90 layercheck
+95 view 60 60
+110 layercheck
+115 view 30 80
+130 layercheck
+135 view 90 40
+150 layercheck
+160 panview 13 0
+161 panview 13 0
+162 panview 13 0
+163 panview 13 0
+164 panview 13 0
+165 panview 13 0
+166 panview 13 0
+167 panview 13 0
+168 panview 13 0
+169 panview 13 0
+170 panview 13 0
+171 panview 13 0
+172 panview 13 0
+173 panview 13 0
+174 panview 13 0
+175 panview 13 0
+185 layercheck
+190 panview -17 9
+191 panview -17 9
+192 panview -17 9
+193 panview -17 9
+194 panview -17 9
+195 panview -17 9
+196 panview -17 9
+197 panview -17 9
+198 panview -17 9
+199 panview -17 9
+200 panview -17 9
+201 panview -17 9
+202 panview -17 9
+203 panview -17 9
+204 panview -17 9
+205 panview -17 9
+215 layercheck
+220 panview 0 -7
+221 panview 0 -7
+222 panview 0 -7
+223 panview 0 -7
+224 panview 0 -7
+225 panview 0 -7
+226 panview 0 -7
+227 panview 0 -7
+228 panview 0 -7
+229 panview 0 -7
+230 panview 0 -7
+231 panview 0 -7
+232 panview 0 -7
+233 panview 0 -7
+234 panview 0 -7
+235 panview 0 -7
+245 layercheck
+250 zoom 0.5
+265 layercheck
+270 zoom 0.1
+285 layercheck
+290 panview 21 5
+291 panview 21 5
+292 panview 21 5
+293 panview 21 5
+294 panview 21 5
+295 panview 21 5
+296 panview 21 5
+297 panview 21 5
+305 layercheck
+310 view 50 50
+325 layercheck
+330 wheel 0.1
+333 wheel 0.1
+336 wheel 0.1
+339 wheel 0.1
+342 wheel 0.1
+345 wheel 0.1
+347 layercheck
+360 layercheck
+365 zoom 1.0
+380 layercheck
+385 trigaction 73 60 0
+400 layercheck
+440 layercheck
+500 layercheck
+505 trigaction 73 100 0
+520 layercheck
+600 layercheck
+605 devicelost
+640 layercheck
+700 layercheck
+900 layercheck
+1200 layercheck
+1500 layercheck
+1501 quit

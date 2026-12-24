@@ -448,6 +448,13 @@ class BlitTransXlatAlphaZReadWrite : public Blitter {
 		*/
 		virtual void BlitBackward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000) const override {BlitForward(dest, source, length, z_min, z_buff, a_buff, alpha_level);}
 
+		virtual bool Describe_Depth_Write(BlitDesc & desc) const override
+		{
+			if constexpr (sizeof(T) != sizeof(unsigned short)) return(false);
+			desc = BlitDesc{BlitDesc::XLAT, true, (unsigned short const *)TranslateTable, AlphaLightingRemap, 0};
+			return(true);
+		}
+
 	private:
 		T const * TranslateTable;
 		AlphaLightingRemapClass *AlphaLightingRemap;
@@ -1030,6 +1037,13 @@ class BlitTransDarkenZReadWrite : public Blitter {
 		**	version arrises.
 		*/
 		virtual void BlitBackward(void * dest, void const * source, int length, int z_min = 0, unsigned short * z_buff = NULL, unsigned short * a_buff = NULL, int alpha_level = 1000) const override {BlitForward(dest, source, length, z_min, z_buff, a_buff, alpha_level);}
+
+		virtual bool Describe_Depth_Write(BlitDesc & desc) const override
+		{
+			if constexpr (sizeof(T) != sizeof(unsigned short)) return(false);
+			desc = BlitDesc{BlitDesc::DARKEN, true, (unsigned short const *)NULL, NULL, (unsigned short)Mask};
+			return(true);
+		}
 
 	private:
 		T Mask;

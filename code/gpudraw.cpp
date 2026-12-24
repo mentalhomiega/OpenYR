@@ -28,6 +28,7 @@
 #include "emissive.h"
 #include "fnv.h"
 #include "globals.h"
+#include "gpulayer.h"
 #include "gpumap.h"
 #include "gpumapvoxel.h"
 #include "keptcopy.h"
@@ -145,14 +146,10 @@ static bool _AtlasStale = false;
 static std::size_t _AtlasLimit = GPU_ATLAS_BYTES;
 
 
-// Writes the columns from leftmargin on, width texels a row, into out. Returns the end of the compressed rows.
-static unsigned char const * Decode_RLE_Rows(unsigned char * out, void const * rows, int leftmargin, int width, int height);
-
-
 // Decodes the whole RLE source image into out, Width bytes a row, and returns the size of its compressed rows.
 static std::size_t Decode_Image(BlitRecordSource const & source, unsigned char * out)
 {
-	unsigned char const * const rowsend = Decode_RLE_Rows(out, source.Base, 0, source.Width, source.Height);
+	unsigned char const * const rowsend = GpuDraw_Decode_RLE_Rows(out, source.Base, 0, source.Width, source.Height);
 	return((std::size_t)(rowsend - (unsigned char const *)source.Base));
 }
 
@@ -528,7 +525,7 @@ static void Add_Z_Shape(GpuBlit & blit, signed char const * zshape, int zshapepi
 }
 
 
-static unsigned char const * Decode_RLE_Rows(unsigned char * out, void const * rows, int leftmargin, int width, int height)
+unsigned char const * GpuDraw_Decode_RLE_Rows(unsigned char * out, void const * rows, int leftmargin, int width, int height)
 {
 	unsigned char const * row = (unsigned char const *)rows;
 	int const end = leftmargin + width;
@@ -630,7 +627,7 @@ static bool Record_RLE(Surface const & dest, RLEBlitter const & blitter, int x, 
 	_LockedBlits++;
 	Mark_Lock_Recorded();
 	if (image < 0) {
-		Decode_RLE_Rows(&_List.PixelArena[blit.Pixels], rows, leftmargin, width, height);
+		GpuDraw_Decode_RLE_Rows(&_List.PixelArena[blit.Pixels], rows, leftmargin, width, height);
 	}
 	if (zshape != NULL) {
 		Add_Z_Shape(blit, zshape, zshapepitch, width, height);
@@ -1871,7 +1868,8 @@ static bool Finish_Render(Surface & target)
 			pass.BaseRing = Tile_Layer_Ring(*tiles, _Area);
 		}
 		pass.DepthRing = Ring_Of(DepthBuffer, upload[1]);
-		pass.AlphaRing = alpharead ? Ring_Of(AlphaBuffer, upload[2]) : GpuRing{};
+		// The tile layer's draws read the alpha buffer for their lighting.
+		pass.AlphaRing = alpharead || GpuLayer_Enabled() ? Ring_Of(AlphaBuffer, upload[2]) : GpuRing{};
 		pass.List = &_List;
 		pass.Persistent = true;
 		pass.BaseChanged = &changed;

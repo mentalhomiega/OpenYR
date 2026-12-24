@@ -148,6 +148,7 @@ char const * const Counter_Names[PERF_COUNTER_COUNT] = {
 	"logic over 20 ms", "logic over 33 ms", "logic over 50 ms", "presents held",
 	"path fail hits", "path fail records",
 	"gpu frame compares", "gpu arena bytes", "gpu quad draws", "gpu kept draws", "gpu moved draws", "gpu kept orders",
+	"gpu layer quads",
 };
 
 // Enough for five seconds of draws at 400 a second.
@@ -228,8 +229,6 @@ void Clear_State(void)
 }
 
 
-// Closes one sample of every phase in the domain. A phase still open is not sampled, so a
-// domain must end outside its own phases.
 // Hands the sample's total to the slow sample log, with its phases of half a millisecond or more when it is slow.
 void Note_Slow_Sample(PerfDomain domain)
 {
@@ -253,6 +252,8 @@ void Note_Slow_Sample(PerfDomain domain)
 }
 
 
+// Closes one sample of every phase in the domain. A phase still open is not sampled, so a
+// domain must end outside its own phases.
 void Push_Samples(PerfDomain domain)
 {
 	bool const logging = Logging();

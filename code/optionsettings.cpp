@@ -202,6 +202,10 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Flag = &OptionsClass::GpuKeptDraws, .Default = true,
 	},
 	{
+		.Section = "Video", .Key = "GpuTerrain",
+		.Flag = &OptionsClass::GpuTerrain, .Default = false,
+	},
+	{
 		.Section = "Video", .Key = "RenderItems",
 		.Flag = &OptionsClass::RenderItems, .Default = true,
 	},

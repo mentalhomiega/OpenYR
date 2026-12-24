@@ -125,6 +125,7 @@
 #include "effects.h"
 #include "foot.h"
 #include "globals.h"
+#include "gpulayer.h"
 #include "hud.h"
 #include "goptions.h"
 #include "gpumap.h"
@@ -446,6 +447,7 @@ void DisplayClass::Set_View_Dimensions(Rect const & dimensions)
 		if (keep) {
 			TacticalMap->Picture_Moved_To_View(Rect(kept.To.X, kept.To.Y, kept.From.Width, kept.From.Height));
 		}
+		GpuLayer_View_Changed(TacticalRect, kept.From, kept.To);
 
 		Show_Mouse();
 	}

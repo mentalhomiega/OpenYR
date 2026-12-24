@@ -299,6 +299,10 @@ struct GpuDrawList
 };
 
 
+// Decodes height rows of an RLE shape frame from rows on, width pixels from pixel leftmargin of each, into out, and
+// returns the row after them.
+unsigned char const * GpuDraw_Decode_RLE_Rows(unsigned char * out, void const * rows, int leftmargin, int width, int height);
+
 // Called before the map's background pass with the render flag the next GpuDraw_Begin will get.
 // While GpuDraw_Tiles_Left is true, the background pass must not copy the cached terrain into the
 // target: the GPU pass reads it from TileSurface, and GpuDraw_Begin copies it when it cannot.
