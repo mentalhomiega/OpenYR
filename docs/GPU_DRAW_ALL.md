@@ -30,7 +30,7 @@ values. A draw took 2.51 ms in all (`draw.total`), 205 draws a second.
 | Upload of the three | `gpumap.cpp`, in named rectangles ([GPU_MAP.md](GPU_MAP.md#uploads)) | After each of the above | Part of `present.upload` (0.44 ms a draw); 9 to 16 ms after a full redraw |
 | Voxel pictures of vehicles and aircraft (`GpuVoxels=no`, the default) | `TechnoClass::Draw_Voxel`, the voxel picture cache | When a picture is not in the cache: a new facing, a new type | 0.025 ms a draw (`draw.voxels`): 8,800 voxel draws a second, one of them a cache miss |
 | Recording the object pass: the walk over the objects, the blit records, pixels copied for frames outside the atlas | `Tactical::Draw_Objects`, `gpudraw.cpp` | Every draw | 1.20 ms a draw (`draw.objects`), the largest part. It is recording, which stays on the processor until draws are kept across game frames ([GPU_MAP.md](GPU_MAP.md#draw-keys)) |
-| Line pixels: dashed, horizontal and vertical lines, lasers, bolts, trails, selection brackets | `XSurface::Draw_Line`, `Draw_Dashed_Line`, `gpudraw.cpp` (`GpuDraw_Line_Pixel`) | Every draw that shows them. Each pixel is tested against the depth buffer on the processor when it is recorded | In `draw.objects` and `draw.fx` (0.035 ms) |
+| Line pixels: dashed, horizontal and vertical lines, lasers, bolts, trails, selection brackets | `XSurface::Draw_Line`, `Draw_Dashed_Line`, `gpudraw.cpp` (`GpuDraw_Line_Pixel`) | Every draw that shows them. The record carries each pixel's depth and the shader tests it; plain lines from `XSurface::Draw_Line` have none | In `draw.objects` and `draw.fx` (0.035 ms) |
 | Health pips, brackets and other marks of selected objects | `TechnoClass::Draw_Post_Render`, `Draw_Pips`, `Draw_Health_Bar` | Every draw, one blit a pip | 15 blits a selected unit; 7.5 ms a draw for 1,521 selected units ([A very large selection](#a-very-large-selection)) |
 | Emissive mask of the map view (HDR highlights) | `emissive.cpp` | With each blit that has a strength | Not measured in this run |
 | The whole object pass | `Replay` in `gpudraw.cpp` | A pass the GPU cannot draw ([GPU_MAP.md](GPU_MAP.md), fallbacks) | 40.8 ms a draw against 12.7 ms on the GPU for a pass of 22,800 blits ([A very large selection](#a-very-large-selection)); earlier cases are in [PERFORMANCE.md](PERFORMANCE.md#gpu-pass-fallbacks) |
@@ -277,19 +277,19 @@ Order: what causes the longest frames first, then what the processor pays in eve
 | Stage | What moves to the GPU | Removes | Key | Check |
 |---|---|---|---|---|
 | 0 (done) | Nothing: the slow sample log, the vertex room, interface-only redraws | A software fallback for large selections; four needless layer redraws | None | `gpu-mass-select.txt`, `gpu-mass-select-check.txt`, `hud-redraw-keeps-layer.txt`, the `PerfStat` unit test |
-| 1 (steps 1 to 3 done) | The tile layer, in the five steps of the `gpu-terrain` design: ground tiles; the layer's shape blits; layer targets; the kept targets with the software layer stopped; shroud, fog and light as shader inputs | Full redraws of 70 to 190 ms, the layer, depth and alpha uploads, the deferred light fade | `GpuTerrain`, off | `layercheck` at steps 1 and 2 and `gpucheck` from step 3, with 0 pixels differing at each step; `drawevents` with no layer redraw for a light change at step 5 |
+| 1 (steps 1 to 4 done) | The tile layer, in the five steps of the `gpu-terrain` design: ground tiles; the layer's shape blits; layer targets; the kept targets with the software layer stopped; shroud, fog and light as shader inputs | Full redraws of 70 to 190 ms, the layer, depth and alpha uploads, the deferred light fade | `GpuTerrain`, off | `layercheck` at steps 1 and 2 and `gpucheck` from step 3, with 0 pixels differing at each step; `drawevents` with no layer redraw for a light change at step 5 |
 | 2 | The interface: `HudFramework` on by default, then documents or quads for the super weapon bar, the side counters and the frame graph, and textures for the radar, the build icons and the power bar | 0.25 ms a draw on ETOTAL, and the frame's key fill, copy, compare and widening | `HudFramework` | The interface tests in both styles; a draw with no frame upload |
 | 3 | Marks and quads: health bars and pips as one instanced quad a bar, and every blit as an instance in place of six vertices | 7.5 ms a draw for a very large selection; the vertex limit | `GpuInstancedQuads`, off | `gpu-mass-select-check.txt` at 0 differing |
-| 4 | Effects that force a software pass: the chronoshift effect as a shader, the RING1 glow, and the screen shake as an offset of the map layer | The software pass and the whole-frame copies while they run | With the effect | `gpucheck` during the effect |
+| 4 | Effects that force a software pass: the chronoshift effect as a shader and the screen shake as an offset of the map layer | The software pass and the whole-frame copies while they run | With the effect | `gpucheck` during the effect |
 | 5 | Voxels by default: `GpuVoxels=yes` once it is no slower in the headline scene | Voxel pictures made by the processor | `GpuVoxels` | [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md) |
 | 6 | Movies: the decoded YUV planes as textures, converted and scaled by a shader; loading, score and credits screens as documents or textured quads | Colour conversion and the stretch of every movie frame; whole-frame copies | `GpuMovies`, off | A frame dump of a movie compared with the software's |
-| 7 | Line pixels tested against depth in the shader (falls out of stage 1, step 4); the emissive mask written only on the GPU | The processor's depth test of each line pixel; the mask's memory | None | `gpucheck`, `maskcheck` |
+| 7 | The emissive mask written only on the GPU (the depth test of line pixels is done) | The mask's memory; the software layer that stage 1 still draws for the mask | None | `gpucheck`, `maskcheck` |
 
 ### Stage 1 on this base
 
-Steps 1 to 3 are in, behind `[Video] GpuTerrain`, which stays off: with it on the GPU keeps its own copy of the
-layer, and the map pass takes its base picture and its depth test from that copy. The software still makes its layer
-as well, so no long frame is shorter yet. Steps 4 and 5 are not started.
+Steps 1 to 4 are in, behind `[Video] GpuTerrain`, which stays off: with it on the GPU keeps its own copy of the
+layer, the map pass takes its base picture and its depth test from that copy, and the software leaves its layer
+undrawn until something reads it. Step 5 is not started.
 
 **How the layer is kept.** We did not rebuild the layer from the map on the GPU, as the `gpu-terrain` design did.
 The background pass of `Tactical::Render` already knows what to draw and in what order, for a full redraw, a scroll
@@ -298,7 +298,7 @@ repeats the record in order into two kept targets:
 
 - The record holds the clear of the depth, each scroll, each depth rectangle the pass wipes, each ground tile
   (`IsometricTileTypeClass::Draw_Tile`), each shape blit and plain blit into the layer (through the
-  `Blit_Record_RLE` and `Blit_Record_Bit` hooks of `blit.h`, which the software drawing still follows), and a view
+  `Blit_Record_RLE` and `Blit_Record_Bit` hooks of `blit.h`), and a view
   change. A full redraw starts the record again.
 - The colour target is RGBA16 with each channel of the 565 colour in its top bits, so that the halving a shadow
   does loses nothing however often it repeats. The depth target is D16 and holds the map's row depth. Both are
@@ -322,8 +322,7 @@ repeats the record in order into two kept targets:
 
 This order differs from the plan's (light as a shader input second). A full redraw of the GPU layer costs the walk
 over the map that makes the record and no drawing on the processor, so light, shroud and fog as shader inputs become
-a later saving and not a condition for removing the long frames. What removes them is step 4, and the record must
-get cheaper first: see the cost below.
+a later saving and not a condition for shortening the long frames.
 
 **What the software does that the record repeats.** Three things were not what we expected:
 
@@ -350,7 +349,35 @@ and `layercheck` writes `not compared`:
 - The first 30 map passes after the start or after a pass in software read the uploads as well, because the
   background pass still copies the layer into the frame then.
 
-Nothing asks for a full redraw when the record ends, so the uploads stay in use until something else does.
+When the software's layer misses draws at that point, the same frame redraws it whole and so starts a new record.
+Otherwise nothing asks for a full redraw, and the uploads stay in use until something else does.
+
+**When the software leaves its layer undrawn.** `GpuDraw_Layer_Is_Gpus` in `gpudraw.cpp` says whether the pass being
+planned reads the software's layer: it does in the first 30 passes, under `gpucheck` and `gpureplay`, and while the
+emissive mask is kept with `GpuVoxels=yes` or its debug view, because only the software's blits make the layer's
+mask. When it does not, and the GPU has taken a record of the whole layer (`_Taken` in `gpulayer.cpp`), each recorded
+tile and blit is left out of the software's layer (`Left_To_Gpu`). The walk over the map, the shroud and the alpha
+buffer stay on the processor, and so do the scrolls and the depth buffer's clears.
+
+From the first draw left out, the software's layer is not whole. `Tactical::Make_Layer_Whole` redraws it before
+anything reads it, and the log says what for (`GPU_LAYER frame N: the software's layer is made whole for ...`):
+
+- *a frame that reads it*: the pass is planned as one in software, as for the chronoshift effect, or the record ended
+  between frames. `GScreenClass::Render` then asks for a full redraw.
+- *a record that ended*: it ended during the background pass, which redraws the layer once more.
+- *a pass in software*: a pass the GPU was to draw fell back part way or at its end. The depth buffer keeps its scroll
+  bias in this redraw, since the objects recorded so far were placed by it.
+- *layercheck*: the step compares the whole software layer.
+
+The GPU's copy stays as it is during such a redraw when it is still good (`GpuLayerWholeScope`). When the GPU loses its
+targets after a pass was planned, `Submit_Pass` refuses the pass, the last picture stays on screen, and the next pass
+is drawn in software. `gpufallbacks` logs how often the layer was made whole. When we are unsure whether something reads
+the layer, we make it whole.
+
+A layer drawn whole is not always the one the draws since the last redraw had left. On XMP29U2 up to 56 pixels of
+colour and 9601 of depth differ after view jumps and zoom steps, and they differ the same way when the software draws
+every step itself, so any full redraw shows it. `layerkeep 1` keeps the software drawing beside the GPU, which is how
+`layercheck` still compares draw for draw.
 
 **Checked.** `layercheck` reads both targets back and compares every pixel of colour and depth with the software
 layer and `DepthBuffer`. `gpucheck` draws the recorded pass on the GPU and compares it with the software picture; its
@@ -376,62 +403,59 @@ Not checked: a lightning storm, fog of war, desert and lunar theatres, `RenderTh
 than the one in the test PC.
 
 **Cost with the key on.** 3840x2160 and `ZoomOutView=4K`, on a quiet PC,
-`scratch-agent/gpu-tile-layer/redraw-bench.txt`. Draw and present together, in milliseconds, and the same runs
-before the blit pictures were kept.
+`scratch-agent/gpu-tile-layer/redraw-bench.txt`. Draw and present together, in milliseconds, for the game frame with
+the most drawing after each event.
 
-| Scene | Draw | Key off | Key on | Key on, before |
+| Scene | Draw | Key off | Key on | Key on, before step 4 |
 |---|---|---:|---:|---:|
-| SARCHE | Whole redraw (light change) | 113.8 | 87.5 | 123.1 |
-| | View jump | 70.3 | 52.6 | 81.9 |
-| | Reveal of the whole map | 551.0 | 530.0 | 645.9 |
-| ETOTAL | Whole redraw | 94.6 | 73.9 | |
-| | Reveal | 96.0 | 69.3 | |
-| XMP04T8 | Whole redraw | 87.4 | 69.2 | |
-| | View jump | 70.4 | 50.0 | |
-| | Reveal | 138.8 | 110.0 | |
+| SARCHE | Whole redraw (light change) | 108.1 | 41.6 | 87.5 |
+| | View jump | 64.4 | 24.4 | 52.6 |
+| | Reveal of the whole map | 537.0 | 434.1 | 530.0 |
+| ETOTAL | Whole redraw | 92.2 | 35.1 | 73.9 |
+| | View jump | 27.1 | 9.3 | |
+| | Reveal | 91.6 | 27.4 | 69.3 |
+| XMP04T8 | Whole redraw | 83.8 | 30.5 | 69.2 |
+| | View jump | 63.5 | 20.3 | 50.0 |
+| | Reveal | 133.5 | 66.0 | 110.0 |
 
-Means of four runs, two in each of two rounds; the last column is one run. The build before this work gives the same
-times with the key off, within 3 ms. On a whole redraw the present is 8 to 14 ms shorter, since a held
-layer needs no upload, and the draw 10 to 13 ms. The record and its replay by themselves add nothing we can measure to a
-whole redraw: 109 to 111 ms against 110 with the object pass still reading the uploads. The rest of the time is the
-software layer, which step 4 stops making. A pass that redraws nothing costs the same with the key on.
+Means of two runs each, interleaved with two of the build before step 4 with the key off, which gives the same times
+within 3 ms. The last column comes from the runs made for step 3, which averaged the jumps. Presents under 3 ms are not logged, so the ETOTAL jump
+with the key on leaves its present out. The software's layer was never made whole in these runs. What is left of a
+whole redraw is mostly the walk over the map that makes the record, with the shroud and the alpha buffer: 22 of the 31 ms
+of drawing on SARCHE. A pass in software after such a redraw pays for one whole software redraw first.
 
-The key takes 22 MB of texture memory more on SARCHE (190.0 against 167.8 MB).
+The key takes 22 MB of texture memory more on SARCHE (190.0 against 167.8 MB, measured at step 3).
 
-**Step 4: what reads the layer on the processor.** With the software layer no longer made, each of these needs the
-GPU's, a layer made whole first, or a change. `P` reads pixels, `D` reads depths:
+**What reads the layer on the processor.** `P` reads pixels, `D` reads depths. Lines, waves, one pixel sparks and the
+RING1 glow were in this list; their records now carry each pixel's depth and the shader tests it, with `GpuTerrain`
+on or off (`gpu-line-depth.txt`). What is left finds the layer whole, or reads nothing while it is not:
 
 | Reader | Where | Reads | When |
 |---|---|---|---|
-| Depth test and glow of laser, electric and plain lines | `DSurface::Draw_Depth_Glow_Line`, `Draw_Depth_Antialiased_Line`, `Begin_Depth_Line` and `Walk_Depth_Line` in `dsurface.cpp` | D | Every pass with such a line; only the pixels that pass are recorded for the GPU |
-| Sonic, magnetron and laser waves | `WaveClass::Draw_Sonic`, `WaveClass::Draw_Laser` in `wave.cpp` | D | While a wave shows |
-| Spark particles that are one pixel | `ParticleClass::Draw_It` in `particle.cpp` | D | While one shows |
-| Ion blast | `IonBlastClass::Draw_It` in `ionblast.cpp` | D | Only without a GPU pass; the shader reads the depth itself |
-| `RING1` glow | `Ring_Glow_Flush` in `ringglow.cpp` | P, D | While the glow shows; it is a software pass today |
-| Emissive mask of the layer | `RLE_Blit` in `blit.cpp`, through `Emissive_RLE_Row` | D | Each blit into the layer clears or sets the mask of the pixels it passes. The mask must keep being made, or move to a third target |
-| Emissive mask of the object pass | `Apply_Mask_Shape` in `gpudraw.cpp` | D | While the GPU plane is not ready, and under `maskcheck` |
+| Lines that write depth, and every line, wave, spark, glow and ion blast without a GPU pass | `dsurface.cpp`, `wave.cpp`, `particle.cpp`, `ringglow.cpp`, `ionblast.cpp` | P, D | A pass in software |
+| Emissive mask of the layer | `RLE_Blit` in `blit.cpp`, through `Emissive_RLE_Row` | D | Each blit into the layer clears or sets the mask of the pixels it passes. A pass reads the mask with `GpuVoxels=yes` and Enhanced highlights, and the software then draws the layer always |
+| Emissive mask of the object pass | `Apply_Mask_Shape` in `gpudraw.cpp` | D | While the GPU plane is not ready, and under `maskcheck`; only with `GpuVoxels=yes`, as above |
 | A pass that falls back | `Finish_Render`, `Restore_Tiles`, `Read_Area`, `Read_Changes`, `Replay` and `Replay_Ion_Blast` in `gpudraw.cpp`, and the blitters behind `Bit_Blit` and `RLE_Blit` | P, D | The passes in software, the first 30 passes, and the chronoshift effect |
-| Uploads while the layer is not held | `Upload_Ground_Stores` and `GpuMap_Preload_Base` in `gpumap.cpp` | P, D | See what ends the record |
+| Uploads while the layer is not held | `Upload_Ground_Stores` and `GpuMap_Preload_Base` in `gpumap.cpp` | P, D | See what ends the record; `Submit_Pass` refuses the pass when the layer is not whole |
 | True-colour art | `TrueColour_Draw` in `truecolour.cpp` | P, D | Art drawn outside the palette. Into the layer it ends the record, so it needs a store and a draw of its own |
 | Background copy into the frame | `Tactical::Render` (`DRAW_PASS_FULL` and an untaken `DRAW_PASS_BACKGROUND`), `Tactical::Blit_Tiles` in `tactical.cpp` | P | `GpuRender=no`, the first 30 passes |
-| Scroll | `Scroll_Tile_Layer` and the copy in `Tactical::Render` in `tactical.cpp`, `DepthBuffer->Pan` | P, D | The software layer's own scroll; stops with it |
+| Scroll | `Scroll_Tile_Layer` and the copy in `Tactical::Render` in `tactical.cpp`, `DepthBuffer->Pan` | P, D | The software layer's own scroll, which still runs |
 | Zoom step | `DisplayClass::Set_View_Dimensions` (`Fit_View_Buffer`) in `display.cpp`, `Reframe_Map_Surfaces` and `Allocate_Map_Surfaces` in `viewzoom.cpp` | P, D | Copies the kept part into new layers; the GPU copy does the same by itself |
 | Ground kept under pulsing buildings | `Kept_Ground_Fill` and `Kept_Ground_Use` in `keptground.cpp` | P, D | Off while the key is on (`Can_Keep_Ground` in `tactical.cpp`) |
-| Tile and shape blits into the layer | `IsometricTileTypeClass::Draw_Tile` in `isotype.cpp`, `Bit_Blit` and `RLE_Blit` | P, D | They test the depth they write; stop with the layer |
+| Tile and shape blits into the layer | `IsometricTileTypeClass::Draw_Tile` in `isotype.cpp`, `Bit_Blit` and `RLE_Blit` | P, D | They test the depth they write; left out with the layer |
 | The player's screenshot | `ScreenCaptureCommandClass`, from the visible and the map surfaces | P | On the key |
 | Presenting a map the software drew | `Video_Set_Map_Layer` and the panel copy in `GScreenClass::Render` | P | A pass in software |
 | Checks | `GpuDraw_Begin` and `GpuDraw_End` (`gpucheck`, `gpureplay`), `Copy_Expected` in `gpulayer.cpp` (`layercheck`), `Video_Note_Draw_Digest`, and the `shroudholes` step in `autotest.cpp` | P, D | In tests |
 
-The first four are the ones a match meets all the time. Lines and waves need their depth test in the shader (stage 7)
-and the spark particle a depth in its record.
+The player's screenshot reads the map's composite surface and not the tile layer. That surface does not hold the map
+while the GPU draws it, whatever `GpuTerrain` is; we have not looked at such a screenshot. `shroudholes` refuses to run
+while the layer is not whole.
 
 **Left.**
 
-1. Step 4: stop making the software layer while every pass goes to the GPU, and make it whole again before a pass
-   that falls back, a screenshot, `gpucheck` and `gpureplay`. Only this removes the 70 to 190 ms redraws. A record
-   that ends must then ask for a full redraw, since there is no upload to read instead.
-2. Step 5: light, tint, shroud and fog as shader inputs, so that a light change redraws nothing.
-3. A netsync run at step 4, as the ones made at steps 2 and 3.
+1. Step 5: light, tint, shroud and fog as shader inputs, so that a light change redraws nothing.
+2. The emissive mask as a third target, so that `GpuVoxels=yes` with Enhanced highlights gains from step 4 as well.
+3. The walk over the map that makes the record, which is what is left of a full redraw.
 
 **bgfx dropped draws.** This work found that bgfx sizes its draw lists by the busiest of the last 120 frames, in
 blocks of 1,024, and drops the draws of a frame that needs more than the current size. A frame with over a thousand
@@ -445,8 +469,8 @@ fixed list of its largest size (65,535 draws), as it had before it sized them by
 - **Game state.** Drawing must change none. A stage is checked with `pacing-determinism.txt` hashes and a netsync
   run with its key off on one copy and on on the other.
 - **The fallback gets slower.** Once the software layer is no longer kept up to date, a pass that falls back must
-  first redraw it whole (70 to 190 ms). Fallbacks must be rare before step 4 of stage 1: `gpufallbacks` in the
-  mission sweeps must stay at 0.
+  first redraw it whole (70 to 190 ms). Fallbacks must be rare before `GpuTerrain` goes on by default: `gpufallbacks`
+  in the mission sweeps must stay at 0.
 - **Weak graphics cards.** See [A slower PC](#a-slower-pc).
 - **Memory on the GPU.** The layer targets, the tile store and the 32 MB of transient vertices (bgfx keeps two
   such buffers) add to what a PC with shared graphics memory takes from main memory.

@@ -9,7 +9,7 @@ page of the settings, to draw in software everywhere.
 
 | Part | File | Role |
 |---|---|---|
-| Recorder | `code/gpudraw.cpp` | Records each draw of the object pass into the map view as a `GpuBlit`: blits from `RLE_Blit` and `Bit_Blit` (colour indices, depth values, translator, lighting remap and blend kind), solid fills, particle pixels, spot lights, the pixels of plain, depth-shaded, additive and antialiased lines (mind-control links, trails, electric bolts and lasers), the pixels sonic and magnetron waves shift, and the pixels an ion blast's shockwave moves. |
+| Recorder | `code/gpudraw.cpp` | Records each draw of the object pass into the map view as a `GpuBlit`: blits from `RLE_Blit` and `Bit_Blit` (colour indices, depth values, translator, lighting remap and blend kind), solid fills, particle pixels, spot lights, the pixels of plain, depth-shaded, additive and antialiased lines (mind-control links, trails, electric bolts and lasers), the pixels sonic and magnetron waves shift, the pixels an ion blast's shockwave moves, and the RING1 glow. |
 | GPU renderer | `code/gpumap.cpp` | Draws a recorded pass with the map shaders into a texture that the present shows in place of the software picture. |
 | Shaders | `code/shaders/mapdraw/` | `vs_mapdraw.sc`, `fs_mapdraw.sc` (the pass), `fs_mapplane.sc` (the emissive plane of a pass that listed its writes), `fs_mapmask.sc` (the emissive mask of a pass with GPU voxels), `vs_mapclear.sc` with `fs_mapclear.sc` (emptying depth and stencil in the middle of a pass), and `vs_voxelscene.sc` and `vs_voxelface.sc` with `fs_voxelscene.sc` (voxel parts drawn straight into the pass as lines, cube outlines and faces, [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md)), each compiled into a `.bin.h` header. `mapcommon.sh`, `voxelwalk.sh` and `voxelshade.sh` hold the code those shaders share. |
 | Voxel renderer | `code/gpumapvoxel.cpp` | Draws the voxel parts of a pass straight into it, at the place of their blits ([GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md)). |
@@ -29,7 +29,7 @@ change of state starts a new draw call, and so does every change between a voxel
 `GpuBlitGrouping=no` it draws its blits in the order they were recorded. Until 2026-12-13 only a pass with GPU voxel
 parts gathered its blits ([PERFORMANCE.md](PERFORMANCE.md#draw-calls-of-a-pass-without-gpu-voxels)). Each blit joins the earliest run of its state that comes after every blit whose rectangle
 it touches, so the picture is the one the recorded order gives. The rectangles are compared on a grid of 128 by 128
-cells over the area, and two blits in one cell count as touching. A sonic wave, an ion blast's shockwave and a rippled
+cells over the area, and two blits in one cell count as touching. A sonic wave, an ion blast's shockwave, a RING1 glow and a rippled
 cloak show the picture under them, so no blit moves across one. A pass whose blits have the rectangles, states
 and barriers of the pass before takes that pass's order without working it out again; the upload check works it out
 all the same and logs `UPLOAD_CHECK DIFFERENCE kept blit order` when the two differ.
@@ -160,7 +160,7 @@ the copy does not hold:
   its writes).
 
 A draw that does something a later pass cannot repeat from the list calls `GpuDraw_Note_Unkept()` and is not kept
-either. The RING1 animation does: it queues its glow for the end of the frame and records no blit.
+either. The RING1 animation does: it queues its glow for the end of the pass, where `Ring_Glow_Flush` records it (`GpuDraw_Ring_Glow`).
 
 **When it is used.** In the next pass the scope adds the kept draw, and `Draw_Objects` skips the object's
 `Draw_Pre_Render` and `Render`, when all of these hold:
@@ -254,7 +254,7 @@ made again when the area changes, so a zoom step makes the scene target of its s
 `ShadowStacking=no` is read by pixel position, so it is made for the largest area so far or the view `GpuMap_Reserve`
 names, which the map surfaces ([PERFORMANCE.md](PERFORMANCE.md#zoom-changes)) set to the largest view the zoom limit
 allows, and a pass uses its corner.
-The readback and the snapshot exist only for `gpucheck` and for sonic waves, ion blast shockwaves and rippled cloaks. The `gpumemory` autotest step
+The readback and the snapshot exist only for `gpucheck` and for sonic waves, ion blast shockwaves, RING1 glows and rippled cloaks. The `gpumemory` autotest step
 logs what is held and how many textures have been made ([AUTOTEST.md](AUTOTEST.md)).
 
 ## Light fades
@@ -329,11 +329,13 @@ lines in the file.
   difference was 4 steps.
 - Spot lights brighten in 8-bit colour on the GPU, so they can differ from the software result by
   one step.
-- Lines are tested against the depth buffer when they are recorded, so their pixels match the
-  software line. A fading trail and an antialiased laser blend in the hardware blend without the
+- The record of a line, wave, spark or RING1 glow carries each pixel's depth, and the shader tests it
+  as the software does. A fading trail and an antialiased laser blend in the hardware blend without the
   software's rounding. An antialiased laser blends each pixel from its own colour, while the software
   blends some pixels from their neighbour's. An additive laser glow that saturates a channel stops at
-  white in that channel, while the software hands the excess to the other channels.
+  white in that channel, while the software hands the excess to the other channels. This makes every difference
+  above 3 steps of a 565 channel in our ETOTAL scene (up to 63): with a replay that stops at white as well, the
+  largest is 3.
 - A plain sloped line from `XSurface::Draw_Line`, such as the action line of a selected unit, is one
   solid fill drawn as a parallelogram one pixel deep (`GpuBlit::Slant`, `code/linestrip.h`), so it
   takes no room in the pixel arena however long it is. The parallelogram's corners are whole 1/256
@@ -345,7 +347,8 @@ lines in the file.
   `tests/autotest/perf-mass-move-lines.txt` checks that 390 lines across a 3840x2160 view stay on the GPU.
 - A sonic or magnetron wave lifts each shifted pixel from the picture as it stood before the wave.
   The software lifts some pixels from ones the wave has already shifted, so the ripple can differ by
-  a pixel. A pass with more than 8 waves is drawn in software.
+  a pixel. A pass with more than 8 waves is drawn in software; a wave wholly behind the ground counts too, since
+  its depth is tested in the shader.
 - An ion blast's shockwave (the ion cannon, the Psychic Dominator, and a warhead with `IonCannon.Ripple`) moves the
   same pixels as the software's, from the picture as it stood before the blast: each pixel the wave covers takes the
   colour of one a few rows below it, where the depth buffer is behind the wave (`IonBlastClass::Draw_It`). Each
