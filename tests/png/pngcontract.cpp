@@ -195,6 +195,22 @@ static void Test_A_Picture_Round_Trips(void)
 }
 
 
+static void Test_A_32_Bit_Picture_Is_The_Same_As_A_16_Bit_One(void)
+{
+	// Red, green, blue and white in 565, two rows of two, and the same as BGRA from the bottom row up.
+	unsigned short const narrow[4] = {0xF800, 0x07E0, 0x001F, 0xFFFF};
+	unsigned char const wide[16] = {
+		255, 0, 0, 9, 255, 255, 255, 9,
+		0, 0, 255, 9, 0, 255, 0, 9
+	};
+	MemoryFileClass from_narrow;
+	MemoryFileClass from_wide;
+	Check(Write_PNG_File(from_narrow, 2, 2, 4, narrow), "a 565 picture is written");
+	Check(Write_PNG_File(from_wide, 2, 2, 8, wide, true), "a 32 bit picture is written");
+	Check(from_narrow.Bytes == from_wide.Bytes, "and both are the same file");
+}
+
+
 static void Test_A_Picture_With_Nothing_In_It_Is_Refused(void)
 {
 	unsigned short pixel = 0;
@@ -210,6 +226,7 @@ static void Test_A_Picture_With_Nothing_In_It_Is_Refused(void)
 int main(void)
 {
 	Test_A_Picture_Round_Trips();
+	Test_A_32_Bit_Picture_Is_The_Same_As_A_16_Bit_One();
 	Test_A_Picture_With_Nothing_In_It_Is_Refused();
 
 	if (Failures != 0) {

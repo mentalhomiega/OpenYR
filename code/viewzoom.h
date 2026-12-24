@@ -116,10 +116,6 @@ Rect Shown_Map_Rect(void);
 // Moves DisplayZoom along a glide in progress. Call it before each draw.
 void Update_Display_Zoom(void);
 
-// A copy of the frame with the map layer drawn in, as the presenter shows it, or null when the
-// map is drawn into the frame itself.
-std::unique_ptr<DSurface> Frame_With_Map_Layer(DSurface const & frame);
-
 // The part of the last drawn map picture that a new map view keeps: an area of the old view and where its corner
 // lands in the new view, both in pixels from the view's corner.
 struct KeptMapPicture {

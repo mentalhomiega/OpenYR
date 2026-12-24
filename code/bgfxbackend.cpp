@@ -19,9 +19,12 @@
 #include "gpumap.h"
 
 #include "hdrcolour.h"
+#include "png.h"
+#include "rawfile.h"
 #include "rendererorder.h"
 #include "renderthread.h"
 #include "rgb565.h"
+#include "strutil.h"
 #include "tilediff.h"
 #include "winehost.h"
 
@@ -268,6 +271,29 @@ static void Write_Tga_Header(FILE * file, uint32_t width, uint32_t height, bool 
 }
 
 
+// Writes a capture of the window: a PNG when the path ends in .png, otherwise a 32-bit TGA. The pixels are BGRA. A picture
+// that cannot be written whole leaves no file.
+static void Write_Capture_File(char const * path, uint32_t width, uint32_t height, uint32_t pitch, void const * pixels, bool yflip)
+{
+	if (Ends_With_No_Case(path, ".png")) {
+		RawFileClass file(path);
+		if (!Write_PNG_File(file, (int)width, (int)height, (int)pitch, (unsigned char const *)pixels, yflip)) {
+			file.Delete();
+		}
+		return;
+	}
+	FILE * file = std::fopen(path, "wb");
+	if (file == NULL) {
+		return;
+	}
+	Write_Tga_Header(file, width, height, yflip);
+	for (uint32_t y = 0; y < height; y++) {
+		std::fwrite((unsigned char const *)pixels + (size_t)y * pitch, 4, width, file);
+	}
+	std::fclose(file);
+}
+
+
 // A window capture can measure a rectangle instead of being saved: the request names it with this path, and the
 // captures arrive in the order they were asked for.
 static char const MeasurePath[] = "window-measure";
@@ -394,7 +420,6 @@ class BackendCallback : public bgfx::CallbackI
 		virtual uint32_t cacheReadSize(uint64_t) override { return(0); }
 		virtual bool cacheRead(uint64_t, void *, uint32_t) override { return(false); }
 		virtual void cacheWrite(uint64_t, const void *, uint32_t) override {}
-		// Writes a capture of the window as a 32-bit TGA file.
 		virtual void screenShot(const char * filepath, uint32_t width, uint32_t height, uint32_t pitch, bgfx::TextureFormat::Enum, const void * data, uint32_t, bool yflip) override
 		{
 			if (std::strcmp(filepath, MeasurePath) == 0) {
@@ -402,16 +427,7 @@ class BackendCallback : public bgfx::CallbackI
 				_CapturesPending--;
 				return;
 			}
-			FILE * file = std::fopen(filepath, "wb");
-			if (file == NULL) {
-				_CapturesPending--;
-				return;
-			}
-			Write_Tga_Header(file, width, height, yflip);
-			for (uint32_t y = 0; y < height; y++) {
-				std::fwrite((unsigned char const *)data + y * pitch, 4, width, file);
-			}
-			std::fclose(file);
+			Write_Capture_File(filepath, width, height, pitch, data, yflip);
 			_CapturesPending--;
 		}
 		virtual void captureBegin(uint32_t, uint32_t, uint32_t, bgfx::TextureFormat::Enum, bool) override {}
@@ -1200,7 +1216,7 @@ static void Submit_Composite(bgfx::ViewId view, bgfx::FrameBufferHandle target, 
 
 
 /// <summary>
-/// Writes the capture that the readback has finished, as a 32-bit TGA of the drawable area.
+/// Writes the capture of the drawable area that the readback has finished.
 /// </summary>
 static void Write_Capture(void)
 {
@@ -1210,12 +1226,7 @@ static void Write_Capture(void)
 		_CapturesPending--;
 		return;
 	}
-	FILE * file = std::fopen(_ReadbackPath.c_str(), "wb");
-	if (file != NULL) {
-		Write_Tga_Header(file, (uint32_t)_DrawableWidth, (uint32_t)_DrawableHeight, false);
-		std::fwrite(_ReadbackPixels.data(), 1, _ReadbackPixels.size(), file);
-		std::fclose(file);
-	}
+	Write_Capture_File(_ReadbackPath.c_str(), (uint32_t)_DrawableWidth, (uint32_t)_DrawableHeight, (uint32_t)_DrawableWidth * 4, _ReadbackPixels.data(), false);
 	_CapturesPending--;
 }
 

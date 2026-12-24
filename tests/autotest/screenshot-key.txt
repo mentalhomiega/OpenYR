@@ -1,0 +1,9 @@
+; The screenshot key saves the window as shown, with the map in it. With GpuRender=yes only the graphics card holds the map, and the file once showed the map magenta or black.
+; Expected: SCRN0000.png and SCRN0001.png in the Screenshots folder show the map and the sidebar, the second zoomed out and with the message of the first.
+; Run: scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/screenshot-key.txt -Map XMP29U2.MAP -Width 1280 -Height 720 -Seconds 60 -Settings "[Video]`nGpuRender=yes" -Filter "screen capture|Exception|: quit"
+10 reveal
+40 view 60 60
+60 command ScreenCapture
+80 zoom 0.5
+100 command ScreenCapture
+120 quit

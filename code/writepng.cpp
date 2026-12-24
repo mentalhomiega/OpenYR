@@ -80,18 +80,10 @@ static bool Write_Header(FileClass & file, int width, int height)
 }
 
 
-static bool Write_Rows(FileClass & file, int width, int height, int stride, unsigned short const * pixels)
+// fill(y, target) writes row y of the picture as red, green and blue bytes to target.
+template<class FillType>
+static bool Write_Rows(FileClass & file, int width, int height, FillType fill)
 {
-	// The levels are spread across the whole byte, so a component at its maximum reaches 255.
-	unsigned char five[32];
-	unsigned char six[64];
-	for (int level = 0; level < 64; level++) {
-		six[level] = (unsigned char)(level * 255 / 63);
-		if (level < 32) {
-			five[level] = (unsigned char)(level * 255 / 31);
-		}
-	}
-
 	int const rowsize = width * 3;
 
 	std::unique_ptr<unsigned char[]> row(new (std::nothrow) unsigned char[rowsize + 1]);
@@ -117,18 +109,8 @@ static bool Write_Rows(FileClass & file, int width, int height, int stride, unsi
 	bool ok = true;
 
 	for (int y = 0; ok && y < height; y++) {
-		unsigned short const * source = (unsigned short const *)((unsigned char const *)pixels + (size_t)y * (size_t)stride);
-		unsigned char * target = row.get() + 1;
-
 		row[0] = PNG_FILTER_UP;
-
-		for (int x = 0; x < width; x++) {
-			unsigned short const value = source[x];
-			target[0] = five[(value >> 11) & 0x1F];
-			target[1] = six[(value >> 5) & 0x3F];
-			target[2] = five[value & 0x1F];
-			target += 3;
-		}
+		fill(y, row.get() + 1);
 
 		// The row above the first is taken as zero, which makes this the same as no filter there.
 		for (int index = 0; index < rowsize; index++) {
@@ -178,15 +160,10 @@ static bool Write_Rows(FileClass & file, int width, int height, int stride, unsi
 }
 
 
-/// <summary>
-/// Writes 565 pixels to the file as a PNG, opening and closing it if needed. On failure the
-/// caller removes whatever was written.
-/// </summary>
-/// <param name="stride">The bytes from one row of 565 pixels to the next.</param>
-/// <returns>bool; Was the whole picture written?</returns>
-bool Write_PNG_File(FileClass & file, int width, int height, int stride, unsigned short const * pixels)
+template<class FillType>
+static bool Write_Picture(FileClass & file, int width, int height, FillType fill)
 {
-	if (width <= 0 || height <= 0 || pixels == NULL) {
+	if (width <= 0 || height <= 0) {
 		return(false);
 	}
 
@@ -198,11 +175,62 @@ bool Write_PNG_File(FileClass & file, int width, int height, int stride, unsigne
 		opened = true;
 	}
 
-	bool const ok = Write_Header(file, width, height) && Write_Rows(file, width, height, stride, pixels);
+	bool const ok = Write_Header(file, width, height) && Write_Rows(file, width, height, fill);
 
 	if (opened) {
 		file.Close();
 	}
 
 	return(ok);
+}
+
+
+/// <summary>
+/// Writes 565 pixels to the file as a PNG, opening and closing it if needed. On failure the
+/// caller removes whatever was written.
+/// </summary>
+/// <param name="stride">The bytes from one row of 565 pixels to the next.</param>
+/// <returns>bool; Was the whole picture written?</returns>
+bool Write_PNG_File(FileClass & file, int width, int height, int stride, unsigned short const * pixels)
+{
+	if (pixels == NULL) {
+		return(false);
+	}
+
+	// The levels are spread across the whole byte, so a component at its maximum reaches 255.
+	unsigned char five[32];
+	unsigned char six[64];
+	for (int level = 0; level < 64; level++) {
+		six[level] = (unsigned char)(level * 255 / 63);
+		if (level < 32) {
+			five[level] = (unsigned char)(level * 255 / 31);
+		}
+	}
+
+	return(Write_Picture(file, width, height, [&](int y, unsigned char * target) {
+		unsigned short const * source = (unsigned short const *)((unsigned char const *)pixels + (size_t)y * (size_t)stride);
+		for (int x = 0; x < width; x++) {
+			unsigned short const value = source[x];
+			*target++ = five[(value >> 11) & 0x1F];
+			*target++ = six[(value >> 5) & 0x3F];
+			*target++ = five[value & 0x1F];
+		}
+	}));
+}
+
+
+bool Write_PNG_File(FileClass & file, int width, int height, int stride, unsigned char const * pixels, bool bottomup)
+{
+	if (pixels == NULL) {
+		return(false);
+	}
+
+	return(Write_Picture(file, width, height, [&](int y, unsigned char * target) {
+		unsigned char const * source = pixels + (size_t)(bottomup ? height - 1 - y : y) * (size_t)stride;
+		for (int x = 0; x < width; x++, source += 4) {
+			*target++ = source[2];
+			*target++ = source[1];
+			*target++ = source[0];
+		}
+	}));
 }

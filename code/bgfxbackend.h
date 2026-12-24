@@ -173,7 +173,7 @@ void Backend_Log_Gpu_Memory(char const * label);
 // How many textures the map passes and the presenter have made since the game started.
 long long Backend_Textures_Made(void);
 
-// Saves what the window shows after the next present as a TGA file. Returns false when there is no renderer to ask.
+// Saves what the window shows after the next present, as a PNG when the path ends in .png and as a TGA otherwise. Returns false when there is no renderer to ask.
 bool Backend_Request_Window_Capture(char const * filepath);
 
 // Asks for the same capture, and logs one `AUTOTEST windowdark` line with the mean and the darkest brightness of the

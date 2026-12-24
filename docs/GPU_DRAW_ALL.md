@@ -451,9 +451,7 @@ on or off (`gpu-line-depth.txt`). What is left finds the layer whole, or reads n
 | Presenting a map the software drew | `Video_Set_Map_Layer` and the panel copy in `GScreenClass::Render` | P | A pass in software |
 | Checks | `GpuDraw_Begin` and `GpuDraw_End` (`gpucheck`, `gpureplay`), `Copy_Expected` in `gpulayer.cpp` (`layercheck`), `Video_Note_Draw_Digest`, and the `shroudholes` step in `autotest.cpp` | P, D | In tests |
 
-The player's screenshot reads the visible frame and the map's composite surface, not the tile layer. Neither holds the
-map while the GPU draws it, whatever `GpuTerrain` is: at a zoom of 1 the file shows the magenta layer key where the map
-belongs. That is a fault to fix on its own, with a readback as the `windowshot` step does. `shroudholes` refuses to run
+The player's screenshot saves the window as shown, so it reads no layer (`screenshot-key.txt`). `shroudholes` refuses to run
 while the layer is not whole.
 
 **Left.**

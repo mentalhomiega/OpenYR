@@ -102,6 +102,7 @@
 #include "autosave.h"
 #include "beacon.h"
 #include "bench.h"
+#include "bgfxbackend.h"
 #include "bitfont.h"
 #include "gamefont.h"
 #include "blight.h"
@@ -187,7 +188,6 @@
 #include "ownrdraw.h"
 #include "partsys.h"
 #include "planning.h"
-#include "png.h"
 #include "queue.h"
 #include "ramfile.h"
 #include "rawfile.h"
@@ -5914,8 +5914,31 @@ class PlanningModeCommandClass : public CommandClass
 		}
 };
 
+/// <summary>
+/// Saves the window as the presenter shows it to a PNG file, with the map that only the GPU may hold. Waits for the file.
+/// </summary>
+/// <returns>bool; Was there a renderer to ask? The file is missing when it could not be written.</returns>
+static bool Save_Window_Picture(std::string const & name)
+{
+	unsigned int const WAIT_MS = 5000;
+
+	// The request keeps the path's address until a frame is shown.
+	static std::string path;
+	path = name;
+	if (!Backend_Request_Window_Capture(path.c_str())) {
+		return(false);
+	}
+	unsigned int const started = timeGetTime();
+	do {
+		Video_Present();
+		Sleep(1);
+	} while (Backend_Window_Capture_Pending() && timeGetTime() - started < WAIT_MS);
+	return(true);
+}
+
+
 /*
- * Capture the screen to SCRNnnnn.PCX file.
+ * Saves the window to the next free SCRNnnnn.png in the Screenshots folder.
  */
 class ScreenCaptureCommandClass : public CommandClass
 {
@@ -5933,39 +5956,22 @@ class ScreenCaptureCommandClass : public CommandClass
 			return(Fetch_String(TXT_SCRNCAP_DESC));
 		}
 		virtual void Execute(void) const {
-			{
-				// The presented frame, at render resolution whatever the window size.
-				DSurface const * surface = (DSurface const *)VisibleSurface;
+			// Only the Screenshots folder is searched for a free number.
+			char fname[128];
+			std::string path;
+			int index = -1;
 
-				std::unique_ptr<DSurface> composed = Frame_With_Map_Layer(*surface);
-				if (composed != nullptr) {
-					surface = composed.get();
-				}
+			do {
+				index++;
+				sprintf(fname, "SCRN%04d.png", index);
+				path = Screenshot_Name(fname);
+			} while (RawFileClass(path.c_str()).Is_Available());
 
-				unsigned short const * pixels = (unsigned short const *)surface->Get_Buffer();
-				if (pixels == NULL) {
-					return;
-				}
-
-				// Only the Screenshots folder is searched for a free number.
-				char fname[128];
-				std::string path;
-				int index = -1;
-
-				do {
-					index++;
-					sprintf(fname, "SCRN%04d.png", index);
-					path = Screenshot_Name(fname);
-				} while (RawFileClass(path.c_str()).Is_Available());
-
-				RawFileClass file(path.c_str());
-				if (!Write_PNG_File(file, surface->Get_Width(), surface->Get_Height(), surface->Stride(), pixels)) {
-					DebugString("Failed to write screen capture %s!\n", path.c_str());
-					file.Delete();
-					Post_Player_Message("Screenshot failed: the file could not be written.", TICKS_PER_SECOND * 4);
-				} else {
-					Post_Player_Message((std::string("Screenshot saved: ") + fname).c_str(), TICKS_PER_SECOND * 4);
-				}
+			if (!Save_Window_Picture(path) || !RawFileClass(path.c_str()).Is_Available()) {
+				DebugString("Failed to write screen capture %s!\n", path.c_str());
+				Post_Player_Message("Screenshot failed: the file could not be written.", TICKS_PER_SECOND * 4);
+			} else {
+				Post_Player_Message((std::string("Screenshot saved: ") + fname).c_str(), TICKS_PER_SECOND * 4);
 			}
 		}
 };

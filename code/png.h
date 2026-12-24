@@ -13,3 +13,6 @@
 
 // The pixels are the 16 bit 565 the surfaces hold, and the stride is in bytes.
 bool Write_PNG_File(FileClass & file, int width, int height, int stride, unsigned short const * pixels);
+
+// The same for 32 bit pixels in the order blue, green, red, unused. With bottomup the first row given is the last of the picture.
+bool Write_PNG_File(FileClass & file, int width, int height, int stride, unsigned char const * pixels, bool bottomup);
