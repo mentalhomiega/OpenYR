@@ -2486,10 +2486,17 @@ int Placed_Count_In(DynamicVectorClass<T *> & list, HouseClass const * house, Te
 
 
 // How many of the type the house owns and has placed. A structure still in production is in the
-// house's quantity but not on the map, so it is not counted.
+// house's quantity but not on the map, so it is not counted. An upgrade counts on the structure it is on.
 int Placed_Count(HouseClass const * house, TechnoTypeClass const * type)
 {
-	return(Placed_Count_In(Buildings, house, type) + Placed_Count_In(Units, house, type)
+	int upgrades = 0;
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass const * building = Buildings[index];
+		if (building->House == house && !building->IsInLimbo) {
+			upgrades += static_cast<int>(std::count(std::begin(building->Upgrades), std::end(building->Upgrades), type));
+		}
+	}
+	return(upgrades + Placed_Count_In(Buildings, house, type) + Placed_Count_In(Units, house, type)
 		+ Placed_Count_In(Infantry, house, type) + Placed_Count_In(Aircraft, house, type));
 }
 
