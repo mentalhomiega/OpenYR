@@ -5616,6 +5616,11 @@ BaseNodeClass * HouseClass::Next_Buildable_Node(void)
 			found = &Base.Nodes[i];
 		}
 	}
+
+	// Outside the campaign the house forgets where a lost structure stood and looks for a place anew, as gamemd (0x42EB50) does.
+	if (found != NULL && found->Placed && Session.Type != GAME_NORMAL) {
+		found->CellID = Cell(0, 0);
+	}
 	return(found);
 }
 

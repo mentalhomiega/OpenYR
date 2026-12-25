@@ -1,0 +1,9 @@
+; A computer player that lost its barracks looks for a new place when it comes to build it again.
+; Expected: the first and the second "starts GAPILE" line both have cell 0,0, which stands for no cell yet. Before the fix the second one had
+; the cell of the lost barracks.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/ai-lost-structure-new-place.txt -AICountries 0 -Uncapped -Seconds 300 -Filter "BUILDTRACE.*GAPILE|AUTOTEST.*(waitowns|kill)|Exception"
+10 buildtrace 1
+35 forceshield AMCV
+40 waitowns #1 GAPILE 1 20000
+41 kill GAPILE
+6000 quit
