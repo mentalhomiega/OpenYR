@@ -90,6 +90,23 @@ static std::string Briefing_Text(ScenarioClass * scen)
 }
 
 
+// The briefing text as the page shows it: a mission whose text is missing or blank says so, not an empty page.
+static std::string Shown_Briefing_Text(ScenarioClass * scen)
+{
+	return(Has_Mission_Briefing(scen) ? Briefing_Text(scen) : std::string("This mission has no briefing."));
+}
+
+
+/// <summary>
+/// Does the scenario have a briefing to read? A mission without one, such as Mental Omega's epilogues, whose briefing is blank, starts
+/// with no briefing page.
+/// </summary>
+bool Has_Mission_Briefing(ScenarioClass * scen)
+{
+	return(scen != NULL && Briefing_Text(scen).find_first_not_of(" \t\r\n") != std::string::npos);
+}
+
+
 /***********************************************************************************************
  * Restate_Mission -- Handles restating the mission objective.                                 *
  *                                                                                             *
@@ -114,7 +131,7 @@ void Restate_Mission(ScenarioClass * scen)
 		return;
 	}
 
-	std::string const text = Briefing_Text(scen);
+	std::string const text = Shown_Briefing_Text(scen);
 
 	bool save_started = ScenarioActive;
 	ScenarioActive = false;
@@ -135,7 +152,7 @@ void Show_Mission_Briefing(ScenarioClass * scen)
 		return;
 	}
 
-	std::string const text = Briefing_Text(scen);
+	std::string const text = Shown_Briefing_Text(scen);
 
 	bool save_started = ScenarioActive;
 	ScenarioActive = false;
