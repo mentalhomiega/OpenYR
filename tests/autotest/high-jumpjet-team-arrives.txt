@@ -1,0 +1,12 @@
+; A Kirov that flies higher than twice [General] Stray comes on as a team and is sent to the second player start.
+; Expected: the team goes on to line 1 of its script (TEAMTRACE "line 1/2").
+; Before the change the height counted as distance, so the team stayed on line 0 for good. In Mental Omega's Withershins
+; this stopped the Paradox Engine, and with it the mission, when a soldier stood below it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent120/tests/autotest/high-jumpjet-team-arrives.txt -Uncapped -Seconds 150 -Filter "reinforce|where ZEP|TEAMTRACE.*TSTHIGHT|Exception"
+100 rules high-jumpjet-team-arrives.ini
+105 teamini high-jumpjet-team-arrives.ini
+110 teamtrace 1
+120 reinforce TSTHIGHT 56 36
+2000 where ZEP
+3900 where ZEP
+4000 quit

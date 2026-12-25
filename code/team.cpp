@@ -1993,6 +1993,14 @@ void TeamClass::Coordinate_Move(void)
 
 					int dist = unit->Distance(Target);
 
+					// The distance counts height, so a jumpjet that hovers higher than the stray distance would never
+					// arrive and its team would stay on this line for good. It is judged by its flat distance instead.
+					// The factor of two takes back the doubled stray, as Phobos' Check2DDistanceInsteadOf3D does.
+					if (unit->In_Air() && unit->RTTI != RTTI_AIRCRAFT &&
+						std::abs(unit->Center_Coord().Z - Target->Center_Coord().Z) > stray) {
+						dist = unit->Planar_Distance(Target) * 2;
+					}
+
 					if (dist > stray ||
 						(unit->HeightAGL < 0 &&
 						Script->Get_Next_Mission().Mission != TMISSION_MOVE) ||
