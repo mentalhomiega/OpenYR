@@ -925,6 +925,12 @@ body.lobby #lobby-options label.setting
 	line-height: 24dp;
 }
 
+/* The caption takes the row's line height, so it stands level with its box. */
+body.lobby #lobby-options label.check > .caption, body.netgame #lobby-options label.check > .caption
+{
+	line-height: 24dp;
+}
+
 body.lobby #lobby-options label.check > input
 {
 	top: 4dp;
@@ -1188,10 +1194,10 @@ body.netgame #settings > .row
 
 body.netgame #settings > .row > .caption { width: 104dp; height: 20dp; line-height: 20dp; margin: 4dp 0 0 0; text-align: left; }
 body.netgame #settings > #row-credits > .caption { margin-top: 4dp; }
-body.netgame #settings input[type='range'] { margin: 3dp 0 0 8dp; width: 140dp; }
+body.netgame #settings input[type='range'] { margin: 3dp 0 0 8dp; width: 128dp; }
 /* Drawn over the panel: behind it the value was too dim to read. */
-body.netgame #settings .trough { margin: 4dp 0 0 -1dp; z-index: 0; }
-body.netgame #settings .trough-edge { margin-top: 4dp; }
+body.netgame #settings .trough { margin: 3dp 0 0 -1dp; width: 62dp; height: 22dp; border-bottom: 1dp var(--t-edge-dim, #4d3d6b); line-height: 20dp; z-index: 0; }
+body.netgame #settings .trough-edge { display: none; }
 
 body.netgame #switches > label
 {

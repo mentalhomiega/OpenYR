@@ -1,0 +1,20 @@
+; A hosted LAN room at 1920x1080: the AI Level is written as a word that fits its value box, the heading says Country, and the buttons
+; keep their order (Kick Player left of Cancel, Cancel left of Start).
+; Expected: "AUTOTEST text #row-ailevel .trough Medium", no overflow line for #row-ailevel, "AUTOTEST text" of the heading Country, and no failed gap.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/lan-room-values.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 90 -Filter "AUTOTEST (text|overflow|inside)"
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui click new
+ui waitfor color-pick 60
+ui wait 1500
+ui text #row-ailevel .trough
+ui text #cap-side
+ui inside kick reveal
+ui inside cancel reveal
+ui inside go reveal
+ui overflow room
+ui quit
