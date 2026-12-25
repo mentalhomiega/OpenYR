@@ -1,0 +1,4606 @@
+; Mental Omega special operation Epsilon 3: Blood Rage (ERAGE), won through every objective by orders.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-erage-win.txt -Mods MentalOmega -Map ERAGE.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Filter "AUTOTEST game over|Game end:|AUTOTEST wait|Exception"
+; Forced: the enemy units are killed every 60 frames up to frame 12500 (Libra and the Drakuv stay), and the Infiltrators, the Elites, the Virus, the Drakuv and Libra are shielded.
+; By orders: the army breaks the Chinese gate at 104,19, an Infiltrator enters the Field Bureau at 114,19, the Elites take the Drakuv at 55,80, the eight minute hold runs in full, the Virus shoots Libra, the Drakuv captures her and walks to 55,68.
+; The Virus must hold fire once Libra is an enemy: her death ends the mission.
+; Expected: 01000237, 01000106, 01000100, 01000150 and 01000163 spring in that order, then 01000171 wins at frame 16627 and the game is over near frame 16700.
+1 triggerlog 1
+2 detaillog 0
+300 kill E2
+300 kill CTNK
+300 kill GYRO
+300 kill DRON
+300 kill HTK
+300 kill SHK
+300 kill SENT
+300 kill FLAKT
+300 kill DOG
+300 kill EMPR
+300 kill EDRN
+300 kill DTRUCK
+300 kill ARMA
+300 kill DESOR
+300 killhouse Chinese1_House 3
+300 killhouse Chinese2_House 3
+300 killhouse Yunru_force_House 3
+300 killhouse Latin_House 3
+300 killhouse USSR_House 3
+300 killhouse Guild3_House 3
+300 killhouse Guild1_House 3
+360 kill E2
+360 kill CTNK
+360 kill GYRO
+360 kill DRON
+360 kill HTK
+360 kill SHK
+360 kill SENT
+360 kill FLAKT
+360 kill DOG
+360 kill EMPR
+360 kill EDRN
+360 kill DTRUCK
+360 kill ARMA
+360 kill DESOR
+360 killhouse Chinese1_House 3
+360 killhouse Chinese2_House 3
+360 killhouse Yunru_force_House 3
+360 killhouse Latin_House 3
+360 killhouse USSR_House 3
+360 killhouse Guild3_House 3
+360 killhouse Guild1_House 3
+420 kill E2
+420 kill CTNK
+420 kill GYRO
+420 kill DRON
+420 kill HTK
+420 kill SHK
+420 kill SENT
+420 kill FLAKT
+420 kill DOG
+420 kill EMPR
+420 kill EDRN
+420 kill DTRUCK
+420 kill ARMA
+420 kill DESOR
+420 killhouse Chinese1_House 3
+420 killhouse Chinese2_House 3
+420 killhouse Yunru_force_House 3
+420 killhouse Latin_House 3
+420 killhouse USSR_House 3
+420 killhouse Guild3_House 3
+420 killhouse Guild1_House 3
+480 kill E2
+480 kill CTNK
+480 kill GYRO
+480 kill DRON
+480 kill HTK
+480 kill SHK
+480 kill SENT
+480 kill FLAKT
+480 kill DOG
+480 kill EMPR
+480 kill EDRN
+480 kill DTRUCK
+480 kill ARMA
+480 kill DESOR
+480 killhouse Chinese1_House 3
+480 killhouse Chinese2_House 3
+480 killhouse Yunru_force_House 3
+480 killhouse Latin_House 3
+480 killhouse USSR_House 3
+480 killhouse Guild3_House 3
+480 killhouse Guild1_House 3
+540 kill E2
+540 kill CTNK
+540 kill GYRO
+540 kill DRON
+540 kill HTK
+540 kill SHK
+540 kill SENT
+540 kill FLAKT
+540 kill DOG
+540 kill EMPR
+540 kill EDRN
+540 kill DTRUCK
+540 kill ARMA
+540 kill DESOR
+540 killhouse Chinese1_House 3
+540 killhouse Chinese2_House 3
+540 killhouse Yunru_force_House 3
+540 killhouse Latin_House 3
+540 killhouse USSR_House 3
+540 killhouse Guild3_House 3
+540 killhouse Guild1_House 3
+600 kill E2
+600 kill CTNK
+600 kill GYRO
+600 kill DRON
+600 kill HTK
+600 kill SHK
+600 kill SENT
+600 kill FLAKT
+600 kill DOG
+600 kill EMPR
+600 kill EDRN
+600 kill DTRUCK
+600 kill ARMA
+600 kill DESOR
+600 killhouse Chinese1_House 3
+600 killhouse Chinese2_House 3
+600 killhouse Yunru_force_House 3
+600 killhouse Latin_House 3
+600 killhouse USSR_House 3
+600 killhouse Guild3_House 3
+600 killhouse Guild1_House 3
+660 kill E2
+660 kill CTNK
+660 kill GYRO
+660 kill DRON
+660 kill HTK
+660 kill SHK
+660 kill SENT
+660 kill FLAKT
+660 kill DOG
+660 kill EMPR
+660 kill EDRN
+660 kill DTRUCK
+660 kill ARMA
+660 kill DESOR
+660 killhouse Chinese1_House 3
+660 killhouse Chinese2_House 3
+660 killhouse Yunru_force_House 3
+660 killhouse Latin_House 3
+660 killhouse USSR_House 3
+660 killhouse Guild3_House 3
+660 killhouse Guild1_House 3
+720 kill E2
+720 kill CTNK
+720 kill GYRO
+720 kill DRON
+720 kill HTK
+720 kill SHK
+720 kill SENT
+720 kill FLAKT
+720 kill DOG
+720 kill EMPR
+720 kill EDRN
+720 kill DTRUCK
+720 kill ARMA
+720 kill DESOR
+720 killhouse Chinese1_House 3
+720 killhouse Chinese2_House 3
+720 killhouse Yunru_force_House 3
+720 killhouse Latin_House 3
+720 killhouse USSR_House 3
+720 killhouse Guild3_House 3
+720 killhouse Guild1_House 3
+780 kill E2
+780 kill CTNK
+780 kill GYRO
+780 kill DRON
+780 kill HTK
+780 kill SHK
+780 kill SENT
+780 kill FLAKT
+780 kill DOG
+780 kill EMPR
+780 kill EDRN
+780 kill DTRUCK
+780 kill ARMA
+780 kill DESOR
+780 killhouse Chinese1_House 3
+780 killhouse Chinese2_House 3
+780 killhouse Yunru_force_House 3
+780 killhouse Latin_House 3
+780 killhouse USSR_House 3
+780 killhouse Guild3_House 3
+780 killhouse Guild1_House 3
+840 kill E2
+840 kill CTNK
+840 kill GYRO
+840 kill DRON
+840 kill HTK
+840 kill SHK
+840 kill SENT
+840 kill FLAKT
+840 kill DOG
+840 kill EMPR
+840 kill EDRN
+840 kill DTRUCK
+840 kill ARMA
+840 kill DESOR
+840 killhouse Chinese1_House 3
+840 killhouse Chinese2_House 3
+840 killhouse Yunru_force_House 3
+840 killhouse Latin_House 3
+840 killhouse USSR_House 3
+840 killhouse Guild3_House 3
+840 killhouse Guild1_House 3
+850 forceshield INTRUDER 400
+850 forceshield YURIPR 400
+850 forceshield LIBRA 400
+850 forceshield VIRUS 400
+850 forceshield CABARR 400
+900 kill E2
+900 kill CTNK
+900 kill GYRO
+900 kill DRON
+900 kill HTK
+900 kill SHK
+900 kill SENT
+900 kill FLAKT
+900 kill DOG
+900 kill EMPR
+900 kill EDRN
+900 kill DTRUCK
+900 kill ARMA
+900 kill DESOR
+900 killhouse Chinese1_House 3
+900 killhouse Chinese2_House 3
+900 killhouse Yunru_force_House 3
+900 killhouse Latin_House 3
+900 killhouse USSR_House 3
+900 killhouse Guild3_House 3
+900 killhouse Guild1_House 3
+960 kill E2
+960 kill CTNK
+960 kill GYRO
+960 kill DRON
+960 kill HTK
+960 kill SHK
+960 kill SENT
+960 kill FLAKT
+960 kill DOG
+960 kill EMPR
+960 kill EDRN
+960 kill DTRUCK
+960 kill ARMA
+960 kill DESOR
+960 killhouse Chinese1_House 3
+960 killhouse Chinese2_House 3
+960 killhouse Yunru_force_House 3
+960 killhouse Latin_House 3
+960 killhouse USSR_House 3
+960 killhouse Guild3_House 3
+960 killhouse Guild1_House 3
+1000 strikeobj NAGATE_B 104 19
+1000 move INTRUDER 100 24
+1020 kill E2
+1020 kill CTNK
+1020 kill GYRO
+1020 kill DRON
+1020 kill HTK
+1020 kill SHK
+1020 kill SENT
+1020 kill FLAKT
+1020 kill DOG
+1020 kill EMPR
+1020 kill EDRN
+1020 kill DTRUCK
+1020 kill ARMA
+1020 kill DESOR
+1020 killhouse Chinese1_House 3
+1020 killhouse Chinese2_House 3
+1020 killhouse Yunru_force_House 3
+1020 killhouse Latin_House 3
+1020 killhouse USSR_House 3
+1020 killhouse Guild3_House 3
+1020 killhouse Guild1_House 3
+1080 kill E2
+1080 kill CTNK
+1080 kill GYRO
+1080 kill DRON
+1080 kill HTK
+1080 kill SHK
+1080 kill SENT
+1080 kill FLAKT
+1080 kill DOG
+1080 kill EMPR
+1080 kill EDRN
+1080 kill DTRUCK
+1080 kill ARMA
+1080 kill DESOR
+1080 killhouse Chinese1_House 3
+1080 killhouse Chinese2_House 3
+1080 killhouse Yunru_force_House 3
+1080 killhouse Latin_House 3
+1080 killhouse USSR_House 3
+1080 killhouse Guild3_House 3
+1080 killhouse Guild1_House 3
+1140 kill E2
+1140 kill CTNK
+1140 kill GYRO
+1140 kill DRON
+1140 kill HTK
+1140 kill SHK
+1140 kill SENT
+1140 kill FLAKT
+1140 kill DOG
+1140 kill EMPR
+1140 kill EDRN
+1140 kill DTRUCK
+1140 kill ARMA
+1140 kill DESOR
+1140 killhouse Chinese1_House 3
+1140 killhouse Chinese2_House 3
+1140 killhouse Yunru_force_House 3
+1140 killhouse Latin_House 3
+1140 killhouse USSR_House 3
+1140 killhouse Guild3_House 3
+1140 killhouse Guild1_House 3
+1150 forceshield INTRUDER 400
+1150 forceshield YURIPR 400
+1150 forceshield LIBRA 400
+1150 forceshield VIRUS 400
+1150 forceshield CABARR 400
+1200 kill E2
+1200 kill CTNK
+1200 kill GYRO
+1200 kill DRON
+1200 kill HTK
+1200 kill SHK
+1200 kill SENT
+1200 kill FLAKT
+1200 kill DOG
+1200 kill EMPR
+1200 kill EDRN
+1200 kill DTRUCK
+1200 kill ARMA
+1200 kill DESOR
+1200 killhouse Chinese1_House 3
+1200 killhouse Chinese2_House 3
+1200 killhouse Yunru_force_House 3
+1200 killhouse Latin_House 3
+1200 killhouse USSR_House 3
+1200 killhouse Guild3_House 3
+1200 killhouse Guild1_House 3
+1260 kill E2
+1260 kill CTNK
+1260 kill GYRO
+1260 kill DRON
+1260 kill HTK
+1260 kill SHK
+1260 kill SENT
+1260 kill FLAKT
+1260 kill DOG
+1260 kill EMPR
+1260 kill EDRN
+1260 kill DTRUCK
+1260 kill ARMA
+1260 kill DESOR
+1260 killhouse Chinese1_House 3
+1260 killhouse Chinese2_House 3
+1260 killhouse Yunru_force_House 3
+1260 killhouse Latin_House 3
+1260 killhouse USSR_House 3
+1260 killhouse Guild3_House 3
+1260 killhouse Guild1_House 3
+1300 strikeobj NAGATE_B 104 19
+1320 kill E2
+1320 kill CTNK
+1320 kill GYRO
+1320 kill DRON
+1320 kill HTK
+1320 kill SHK
+1320 kill SENT
+1320 kill FLAKT
+1320 kill DOG
+1320 kill EMPR
+1320 kill EDRN
+1320 kill DTRUCK
+1320 kill ARMA
+1320 kill DESOR
+1320 killhouse Chinese1_House 3
+1320 killhouse Chinese2_House 3
+1320 killhouse Yunru_force_House 3
+1320 killhouse Latin_House 3
+1320 killhouse USSR_House 3
+1320 killhouse Guild3_House 3
+1320 killhouse Guild1_House 3
+1380 kill E2
+1380 kill CTNK
+1380 kill GYRO
+1380 kill DRON
+1380 kill HTK
+1380 kill SHK
+1380 kill SENT
+1380 kill FLAKT
+1380 kill DOG
+1380 kill EMPR
+1380 kill EDRN
+1380 kill DTRUCK
+1380 kill ARMA
+1380 kill DESOR
+1380 killhouse Chinese1_House 3
+1380 killhouse Chinese2_House 3
+1380 killhouse Yunru_force_House 3
+1380 killhouse Latin_House 3
+1380 killhouse USSR_House 3
+1380 killhouse Guild3_House 3
+1380 killhouse Guild1_House 3
+1440 kill E2
+1440 kill CTNK
+1440 kill GYRO
+1440 kill DRON
+1440 kill HTK
+1440 kill SHK
+1440 kill SENT
+1440 kill FLAKT
+1440 kill DOG
+1440 kill EMPR
+1440 kill EDRN
+1440 kill DTRUCK
+1440 kill ARMA
+1440 kill DESOR
+1440 killhouse Chinese1_House 3
+1440 killhouse Chinese2_House 3
+1440 killhouse Yunru_force_House 3
+1440 killhouse Latin_House 3
+1440 killhouse USSR_House 3
+1440 killhouse Guild3_House 3
+1440 killhouse Guild1_House 3
+1450 forceshield INTRUDER 400
+1450 forceshield YURIPR 400
+1450 forceshield LIBRA 400
+1450 forceshield VIRUS 400
+1450 forceshield CABARR 400
+1500 kill E2
+1500 kill CTNK
+1500 kill GYRO
+1500 kill DRON
+1500 kill HTK
+1500 kill SHK
+1500 kill SENT
+1500 kill FLAKT
+1500 kill DOG
+1500 kill EMPR
+1500 kill EDRN
+1500 kill DTRUCK
+1500 kill ARMA
+1500 kill DESOR
+1500 killhouse Chinese1_House 3
+1500 killhouse Chinese2_House 3
+1500 killhouse Yunru_force_House 3
+1500 killhouse Latin_House 3
+1500 killhouse USSR_House 3
+1500 killhouse Guild3_House 3
+1500 killhouse Guild1_House 3
+1560 kill E2
+1560 kill CTNK
+1560 kill GYRO
+1560 kill DRON
+1560 kill HTK
+1560 kill SHK
+1560 kill SENT
+1560 kill FLAKT
+1560 kill DOG
+1560 kill EMPR
+1560 kill EDRN
+1560 kill DTRUCK
+1560 kill ARMA
+1560 kill DESOR
+1560 killhouse Chinese1_House 3
+1560 killhouse Chinese2_House 3
+1560 killhouse Yunru_force_House 3
+1560 killhouse Latin_House 3
+1560 killhouse USSR_House 3
+1560 killhouse Guild3_House 3
+1560 killhouse Guild1_House 3
+1600 strikeobj NAGATE_B 104 19
+1620 kill E2
+1620 kill CTNK
+1620 kill GYRO
+1620 kill DRON
+1620 kill HTK
+1620 kill SHK
+1620 kill SENT
+1620 kill FLAKT
+1620 kill DOG
+1620 kill EMPR
+1620 kill EDRN
+1620 kill DTRUCK
+1620 kill ARMA
+1620 kill DESOR
+1620 killhouse Chinese1_House 3
+1620 killhouse Chinese2_House 3
+1620 killhouse Yunru_force_House 3
+1620 killhouse Latin_House 3
+1620 killhouse USSR_House 3
+1620 killhouse Guild3_House 3
+1620 killhouse Guild1_House 3
+1680 kill E2
+1680 kill CTNK
+1680 kill GYRO
+1680 kill DRON
+1680 kill HTK
+1680 kill SHK
+1680 kill SENT
+1680 kill FLAKT
+1680 kill DOG
+1680 kill EMPR
+1680 kill EDRN
+1680 kill DTRUCK
+1680 kill ARMA
+1680 kill DESOR
+1680 killhouse Chinese1_House 3
+1680 killhouse Chinese2_House 3
+1680 killhouse Yunru_force_House 3
+1680 killhouse Latin_House 3
+1680 killhouse USSR_House 3
+1680 killhouse Guild3_House 3
+1680 killhouse Guild1_House 3
+1740 kill E2
+1740 kill CTNK
+1740 kill GYRO
+1740 kill DRON
+1740 kill HTK
+1740 kill SHK
+1740 kill SENT
+1740 kill FLAKT
+1740 kill DOG
+1740 kill EMPR
+1740 kill EDRN
+1740 kill DTRUCK
+1740 kill ARMA
+1740 kill DESOR
+1740 killhouse Chinese1_House 3
+1740 killhouse Chinese2_House 3
+1740 killhouse Yunru_force_House 3
+1740 killhouse Latin_House 3
+1740 killhouse USSR_House 3
+1740 killhouse Guild3_House 3
+1740 killhouse Guild1_House 3
+1750 forceshield INTRUDER 400
+1750 forceshield YURIPR 400
+1750 forceshield LIBRA 400
+1750 forceshield VIRUS 400
+1750 forceshield CABARR 400
+1800 kill E2
+1800 kill CTNK
+1800 kill GYRO
+1800 kill DRON
+1800 kill HTK
+1800 kill SHK
+1800 kill SENT
+1800 kill FLAKT
+1800 kill DOG
+1800 kill EMPR
+1800 kill EDRN
+1800 kill DTRUCK
+1800 kill ARMA
+1800 kill DESOR
+1800 killhouse Chinese1_House 3
+1800 killhouse Chinese2_House 3
+1800 killhouse Yunru_force_House 3
+1800 killhouse Latin_House 3
+1800 killhouse USSR_House 3
+1800 killhouse Guild3_House 3
+1800 killhouse Guild1_House 3
+1860 kill E2
+1860 kill CTNK
+1860 kill GYRO
+1860 kill DRON
+1860 kill HTK
+1860 kill SHK
+1860 kill SENT
+1860 kill FLAKT
+1860 kill DOG
+1860 kill EMPR
+1860 kill EDRN
+1860 kill DTRUCK
+1860 kill ARMA
+1860 kill DESOR
+1860 killhouse Chinese1_House 3
+1860 killhouse Chinese2_House 3
+1860 killhouse Yunru_force_House 3
+1860 killhouse Latin_House 3
+1860 killhouse USSR_House 3
+1860 killhouse Guild3_House 3
+1860 killhouse Guild1_House 3
+1900 strikeobj NAGATE_B 104 19
+1920 kill E2
+1920 kill CTNK
+1920 kill GYRO
+1920 kill DRON
+1920 kill HTK
+1920 kill SHK
+1920 kill SENT
+1920 kill FLAKT
+1920 kill DOG
+1920 kill EMPR
+1920 kill EDRN
+1920 kill DTRUCK
+1920 kill ARMA
+1920 kill DESOR
+1920 killhouse Chinese1_House 3
+1920 killhouse Chinese2_House 3
+1920 killhouse Yunru_force_House 3
+1920 killhouse Latin_House 3
+1920 killhouse USSR_House 3
+1920 killhouse Guild3_House 3
+1920 killhouse Guild1_House 3
+1980 kill E2
+1980 kill CTNK
+1980 kill GYRO
+1980 kill DRON
+1980 kill HTK
+1980 kill SHK
+1980 kill SENT
+1980 kill FLAKT
+1980 kill DOG
+1980 kill EMPR
+1980 kill EDRN
+1980 kill DTRUCK
+1980 kill ARMA
+1980 kill DESOR
+1980 killhouse Chinese1_House 3
+1980 killhouse Chinese2_House 3
+1980 killhouse Yunru_force_House 3
+1980 killhouse Latin_House 3
+1980 killhouse USSR_House 3
+1980 killhouse Guild3_House 3
+1980 killhouse Guild1_House 3
+2040 kill E2
+2040 kill CTNK
+2040 kill GYRO
+2040 kill DRON
+2040 kill HTK
+2040 kill SHK
+2040 kill SENT
+2040 kill FLAKT
+2040 kill DOG
+2040 kill EMPR
+2040 kill EDRN
+2040 kill DTRUCK
+2040 kill ARMA
+2040 kill DESOR
+2040 killhouse Chinese1_House 3
+2040 killhouse Chinese2_House 3
+2040 killhouse Yunru_force_House 3
+2040 killhouse Latin_House 3
+2040 killhouse USSR_House 3
+2040 killhouse Guild3_House 3
+2040 killhouse Guild1_House 3
+2050 forceshield INTRUDER 400
+2050 forceshield YURIPR 400
+2050 forceshield LIBRA 400
+2050 forceshield VIRUS 400
+2050 forceshield CABARR 400
+2100 kill E2
+2100 kill CTNK
+2100 kill GYRO
+2100 kill DRON
+2100 kill HTK
+2100 kill SHK
+2100 kill SENT
+2100 kill FLAKT
+2100 kill DOG
+2100 kill EMPR
+2100 kill EDRN
+2100 kill DTRUCK
+2100 kill ARMA
+2100 kill DESOR
+2100 killhouse Chinese1_House 3
+2100 killhouse Chinese2_House 3
+2100 killhouse Yunru_force_House 3
+2100 killhouse Latin_House 3
+2100 killhouse USSR_House 3
+2100 killhouse Guild3_House 3
+2100 killhouse Guild1_House 3
+2160 kill E2
+2160 kill CTNK
+2160 kill GYRO
+2160 kill DRON
+2160 kill HTK
+2160 kill SHK
+2160 kill SENT
+2160 kill FLAKT
+2160 kill DOG
+2160 kill EMPR
+2160 kill EDRN
+2160 kill DTRUCK
+2160 kill ARMA
+2160 kill DESOR
+2160 killhouse Chinese1_House 3
+2160 killhouse Chinese2_House 3
+2160 killhouse Yunru_force_House 3
+2160 killhouse Latin_House 3
+2160 killhouse USSR_House 3
+2160 killhouse Guild3_House 3
+2160 killhouse Guild1_House 3
+2200 strikeobj NAGATE_B 104 19
+2220 kill E2
+2220 kill CTNK
+2220 kill GYRO
+2220 kill DRON
+2220 kill HTK
+2220 kill SHK
+2220 kill SENT
+2220 kill FLAKT
+2220 kill DOG
+2220 kill EMPR
+2220 kill EDRN
+2220 kill DTRUCK
+2220 kill ARMA
+2220 kill DESOR
+2220 killhouse Chinese1_House 3
+2220 killhouse Chinese2_House 3
+2220 killhouse Yunru_force_House 3
+2220 killhouse Latin_House 3
+2220 killhouse USSR_House 3
+2220 killhouse Guild3_House 3
+2220 killhouse Guild1_House 3
+2280 kill E2
+2280 kill CTNK
+2280 kill GYRO
+2280 kill DRON
+2280 kill HTK
+2280 kill SHK
+2280 kill SENT
+2280 kill FLAKT
+2280 kill DOG
+2280 kill EMPR
+2280 kill EDRN
+2280 kill DTRUCK
+2280 kill ARMA
+2280 kill DESOR
+2280 killhouse Chinese1_House 3
+2280 killhouse Chinese2_House 3
+2280 killhouse Yunru_force_House 3
+2280 killhouse Latin_House 3
+2280 killhouse USSR_House 3
+2280 killhouse Guild3_House 3
+2280 killhouse Guild1_House 3
+2340 kill E2
+2340 kill CTNK
+2340 kill GYRO
+2340 kill DRON
+2340 kill HTK
+2340 kill SHK
+2340 kill SENT
+2340 kill FLAKT
+2340 kill DOG
+2340 kill EMPR
+2340 kill EDRN
+2340 kill DTRUCK
+2340 kill ARMA
+2340 kill DESOR
+2340 killhouse Chinese1_House 3
+2340 killhouse Chinese2_House 3
+2340 killhouse Yunru_force_House 3
+2340 killhouse Latin_House 3
+2340 killhouse USSR_House 3
+2340 killhouse Guild3_House 3
+2340 killhouse Guild1_House 3
+2350 forceshield INTRUDER 400
+2350 forceshield YURIPR 400
+2350 forceshield LIBRA 400
+2350 forceshield VIRUS 400
+2350 forceshield CABARR 400
+2400 kill E2
+2400 kill CTNK
+2400 kill GYRO
+2400 kill DRON
+2400 kill HTK
+2400 kill SHK
+2400 kill SENT
+2400 kill FLAKT
+2400 kill DOG
+2400 kill EMPR
+2400 kill EDRN
+2400 kill DTRUCK
+2400 kill ARMA
+2400 kill DESOR
+2400 killhouse Chinese1_House 3
+2400 killhouse Chinese2_House 3
+2400 killhouse Yunru_force_House 3
+2400 killhouse Latin_House 3
+2400 killhouse USSR_House 3
+2400 killhouse Guild3_House 3
+2400 killhouse Guild1_House 3
+2460 kill E2
+2460 kill CTNK
+2460 kill GYRO
+2460 kill DRON
+2460 kill HTK
+2460 kill SHK
+2460 kill SENT
+2460 kill FLAKT
+2460 kill DOG
+2460 kill EMPR
+2460 kill EDRN
+2460 kill DTRUCK
+2460 kill ARMA
+2460 kill DESOR
+2460 killhouse Chinese1_House 3
+2460 killhouse Chinese2_House 3
+2460 killhouse Yunru_force_House 3
+2460 killhouse Latin_House 3
+2460 killhouse USSR_House 3
+2460 killhouse Guild3_House 3
+2460 killhouse Guild1_House 3
+2500 strikeobj NAGATE_B 104 19
+2520 kill E2
+2520 kill CTNK
+2520 kill GYRO
+2520 kill DRON
+2520 kill HTK
+2520 kill SHK
+2520 kill SENT
+2520 kill FLAKT
+2520 kill DOG
+2520 kill EMPR
+2520 kill EDRN
+2520 kill DTRUCK
+2520 kill ARMA
+2520 kill DESOR
+2520 killhouse Chinese1_House 3
+2520 killhouse Chinese2_House 3
+2520 killhouse Yunru_force_House 3
+2520 killhouse Latin_House 3
+2520 killhouse USSR_House 3
+2520 killhouse Guild3_House 3
+2520 killhouse Guild1_House 3
+2580 kill E2
+2580 kill CTNK
+2580 kill GYRO
+2580 kill DRON
+2580 kill HTK
+2580 kill SHK
+2580 kill SENT
+2580 kill FLAKT
+2580 kill DOG
+2580 kill EMPR
+2580 kill EDRN
+2580 kill DTRUCK
+2580 kill ARMA
+2580 kill DESOR
+2580 killhouse Chinese1_House 3
+2580 killhouse Chinese2_House 3
+2580 killhouse Yunru_force_House 3
+2580 killhouse Latin_House 3
+2580 killhouse USSR_House 3
+2580 killhouse Guild3_House 3
+2580 killhouse Guild1_House 3
+2640 kill E2
+2640 kill CTNK
+2640 kill GYRO
+2640 kill DRON
+2640 kill HTK
+2640 kill SHK
+2640 kill SENT
+2640 kill FLAKT
+2640 kill DOG
+2640 kill EMPR
+2640 kill EDRN
+2640 kill DTRUCK
+2640 kill ARMA
+2640 kill DESOR
+2640 killhouse Chinese1_House 3
+2640 killhouse Chinese2_House 3
+2640 killhouse Yunru_force_House 3
+2640 killhouse Latin_House 3
+2640 killhouse USSR_House 3
+2640 killhouse Guild3_House 3
+2640 killhouse Guild1_House 3
+2650 forceshield INTRUDER 400
+2650 forceshield YURIPR 400
+2650 forceshield LIBRA 400
+2650 forceshield VIRUS 400
+2650 forceshield CABARR 400
+2700 kill E2
+2700 kill CTNK
+2700 kill GYRO
+2700 kill DRON
+2700 kill HTK
+2700 kill SHK
+2700 kill SENT
+2700 kill FLAKT
+2700 kill DOG
+2700 kill EMPR
+2700 kill EDRN
+2700 kill DTRUCK
+2700 kill ARMA
+2700 kill DESOR
+2700 killhouse Chinese1_House 3
+2700 killhouse Chinese2_House 3
+2700 killhouse Yunru_force_House 3
+2700 killhouse Latin_House 3
+2700 killhouse USSR_House 3
+2700 killhouse Guild3_House 3
+2700 killhouse Guild1_House 3
+2760 kill E2
+2760 kill CTNK
+2760 kill GYRO
+2760 kill DRON
+2760 kill HTK
+2760 kill SHK
+2760 kill SENT
+2760 kill FLAKT
+2760 kill DOG
+2760 kill EMPR
+2760 kill EDRN
+2760 kill DTRUCK
+2760 kill ARMA
+2760 kill DESOR
+2760 killhouse Chinese1_House 3
+2760 killhouse Chinese2_House 3
+2760 killhouse Yunru_force_House 3
+2760 killhouse Latin_House 3
+2760 killhouse USSR_House 3
+2760 killhouse Guild3_House 3
+2760 killhouse Guild1_House 3
+2800 strikeobj NAGATE_B 104 19
+2820 kill E2
+2820 kill CTNK
+2820 kill GYRO
+2820 kill DRON
+2820 kill HTK
+2820 kill SHK
+2820 kill SENT
+2820 kill FLAKT
+2820 kill DOG
+2820 kill EMPR
+2820 kill EDRN
+2820 kill DTRUCK
+2820 kill ARMA
+2820 kill DESOR
+2820 killhouse Chinese1_House 3
+2820 killhouse Chinese2_House 3
+2820 killhouse Yunru_force_House 3
+2820 killhouse Latin_House 3
+2820 killhouse USSR_House 3
+2820 killhouse Guild3_House 3
+2820 killhouse Guild1_House 3
+2880 kill E2
+2880 kill CTNK
+2880 kill GYRO
+2880 kill DRON
+2880 kill HTK
+2880 kill SHK
+2880 kill SENT
+2880 kill FLAKT
+2880 kill DOG
+2880 kill EMPR
+2880 kill EDRN
+2880 kill DTRUCK
+2880 kill ARMA
+2880 kill DESOR
+2880 killhouse Chinese1_House 3
+2880 killhouse Chinese2_House 3
+2880 killhouse Yunru_force_House 3
+2880 killhouse Latin_House 3
+2880 killhouse USSR_House 3
+2880 killhouse Guild3_House 3
+2880 killhouse Guild1_House 3
+2940 kill E2
+2940 kill CTNK
+2940 kill GYRO
+2940 kill DRON
+2940 kill HTK
+2940 kill SHK
+2940 kill SENT
+2940 kill FLAKT
+2940 kill DOG
+2940 kill EMPR
+2940 kill EDRN
+2940 kill DTRUCK
+2940 kill ARMA
+2940 kill DESOR
+2940 killhouse Chinese1_House 3
+2940 killhouse Chinese2_House 3
+2940 killhouse Yunru_force_House 3
+2940 killhouse Latin_House 3
+2940 killhouse USSR_House 3
+2940 killhouse Guild3_House 3
+2940 killhouse Guild1_House 3
+2950 forceshield INTRUDER 400
+2950 forceshield YURIPR 400
+2950 forceshield LIBRA 400
+2950 forceshield VIRUS 400
+2950 forceshield CABARR 400
+3000 kill E2
+3000 kill CTNK
+3000 kill GYRO
+3000 kill DRON
+3000 kill HTK
+3000 kill SHK
+3000 kill SENT
+3000 kill FLAKT
+3000 kill DOG
+3000 kill EMPR
+3000 kill EDRN
+3000 kill DTRUCK
+3000 kill ARMA
+3000 kill DESOR
+3000 killhouse Chinese1_House 3
+3000 killhouse Chinese2_House 3
+3000 killhouse Yunru_force_House 3
+3000 killhouse Latin_House 3
+3000 killhouse USSR_House 3
+3000 killhouse Guild3_House 3
+3000 killhouse Guild1_House 3
+3060 kill E2
+3060 kill CTNK
+3060 kill GYRO
+3060 kill DRON
+3060 kill HTK
+3060 kill SHK
+3060 kill SENT
+3060 kill FLAKT
+3060 kill DOG
+3060 kill EMPR
+3060 kill EDRN
+3060 kill DTRUCK
+3060 kill ARMA
+3060 kill DESOR
+3060 killhouse Chinese1_House 3
+3060 killhouse Chinese2_House 3
+3060 killhouse Yunru_force_House 3
+3060 killhouse Latin_House 3
+3060 killhouse USSR_House 3
+3060 killhouse Guild3_House 3
+3060 killhouse Guild1_House 3
+3120 kill E2
+3120 kill CTNK
+3120 kill GYRO
+3120 kill DRON
+3120 kill HTK
+3120 kill SHK
+3120 kill SENT
+3120 kill FLAKT
+3120 kill DOG
+3120 kill EMPR
+3120 kill EDRN
+3120 kill DTRUCK
+3120 kill ARMA
+3120 kill DESOR
+3120 killhouse Chinese1_House 3
+3120 killhouse Chinese2_House 3
+3120 killhouse Yunru_force_House 3
+3120 killhouse Latin_House 3
+3120 killhouse USSR_House 3
+3120 killhouse Guild3_House 3
+3120 killhouse Guild1_House 3
+3180 kill E2
+3180 kill CTNK
+3180 kill GYRO
+3180 kill DRON
+3180 kill HTK
+3180 kill SHK
+3180 kill SENT
+3180 kill FLAKT
+3180 kill DOG
+3180 kill EMPR
+3180 kill EDRN
+3180 kill DTRUCK
+3180 kill ARMA
+3180 kill DESOR
+3180 killhouse Chinese1_House 3
+3180 killhouse Chinese2_House 3
+3180 killhouse Yunru_force_House 3
+3180 killhouse Latin_House 3
+3180 killhouse USSR_House 3
+3180 killhouse Guild3_House 3
+3180 killhouse Guild1_House 3
+3240 kill E2
+3240 kill CTNK
+3240 kill GYRO
+3240 kill DRON
+3240 kill HTK
+3240 kill SHK
+3240 kill SENT
+3240 kill FLAKT
+3240 kill DOG
+3240 kill EMPR
+3240 kill EDRN
+3240 kill DTRUCK
+3240 kill ARMA
+3240 kill DESOR
+3240 killhouse Chinese1_House 3
+3240 killhouse Chinese2_House 3
+3240 killhouse Yunru_force_House 3
+3240 killhouse Latin_House 3
+3240 killhouse USSR_House 3
+3240 killhouse Guild3_House 3
+3240 killhouse Guild1_House 3
+3250 forceshield INTRUDER 400
+3250 forceshield YURIPR 400
+3250 forceshield LIBRA 400
+3250 forceshield VIRUS 400
+3250 forceshield CABARR 400
+3300 kill E2
+3300 kill CTNK
+3300 kill GYRO
+3300 kill DRON
+3300 kill HTK
+3300 kill SHK
+3300 kill SENT
+3300 kill FLAKT
+3300 kill DOG
+3300 kill EMPR
+3300 kill EDRN
+3300 kill DTRUCK
+3300 kill ARMA
+3300 kill DESOR
+3300 killhouse Chinese1_House 3
+3300 killhouse Chinese2_House 3
+3300 killhouse Yunru_force_House 3
+3300 killhouse Latin_House 3
+3300 killhouse USSR_House 3
+3300 killhouse Guild3_House 3
+3300 killhouse Guild1_House 3
+3360 kill E2
+3360 kill CTNK
+3360 kill GYRO
+3360 kill DRON
+3360 kill HTK
+3360 kill SHK
+3360 kill SENT
+3360 kill FLAKT
+3360 kill DOG
+3360 kill EMPR
+3360 kill EDRN
+3360 kill DTRUCK
+3360 kill ARMA
+3360 kill DESOR
+3360 killhouse Chinese1_House 3
+3360 killhouse Chinese2_House 3
+3360 killhouse Yunru_force_House 3
+3360 killhouse Latin_House 3
+3360 killhouse USSR_House 3
+3360 killhouse Guild3_House 3
+3360 killhouse Guild1_House 3
+3400 spy INTRUDER 114 19
+3420 kill E2
+3420 kill CTNK
+3420 kill GYRO
+3420 kill DRON
+3420 kill HTK
+3420 kill SHK
+3420 kill SENT
+3420 kill FLAKT
+3420 kill DOG
+3420 kill EMPR
+3420 kill EDRN
+3420 kill DTRUCK
+3420 kill ARMA
+3420 kill DESOR
+3420 killhouse Chinese1_House 3
+3420 killhouse Chinese2_House 3
+3420 killhouse Yunru_force_House 3
+3420 killhouse Latin_House 3
+3420 killhouse USSR_House 3
+3420 killhouse Guild3_House 3
+3420 killhouse Guild1_House 3
+3480 kill E2
+3480 kill CTNK
+3480 kill GYRO
+3480 kill DRON
+3480 kill HTK
+3480 kill SHK
+3480 kill SENT
+3480 kill FLAKT
+3480 kill DOG
+3480 kill EMPR
+3480 kill EDRN
+3480 kill DTRUCK
+3480 kill ARMA
+3480 kill DESOR
+3480 killhouse Chinese1_House 3
+3480 killhouse Chinese2_House 3
+3480 killhouse Yunru_force_House 3
+3480 killhouse Latin_House 3
+3480 killhouse USSR_House 3
+3480 killhouse Guild3_House 3
+3480 killhouse Guild1_House 3
+3540 kill E2
+3540 kill CTNK
+3540 kill GYRO
+3540 kill DRON
+3540 kill HTK
+3540 kill SHK
+3540 kill SENT
+3540 kill FLAKT
+3540 kill DOG
+3540 kill EMPR
+3540 kill EDRN
+3540 kill DTRUCK
+3540 kill ARMA
+3540 kill DESOR
+3540 killhouse Chinese1_House 3
+3540 killhouse Chinese2_House 3
+3540 killhouse Yunru_force_House 3
+3540 killhouse Latin_House 3
+3540 killhouse USSR_House 3
+3540 killhouse Guild3_House 3
+3540 killhouse Guild1_House 3
+3550 forceshield INTRUDER 400
+3550 forceshield YURIPR 400
+3550 forceshield LIBRA 400
+3550 forceshield VIRUS 400
+3550 forceshield CABARR 400
+3600 kill E2
+3600 kill CTNK
+3600 kill GYRO
+3600 kill DRON
+3600 kill HTK
+3600 kill SHK
+3600 kill SENT
+3600 kill FLAKT
+3600 kill DOG
+3600 kill EMPR
+3600 kill EDRN
+3600 kill DTRUCK
+3600 kill ARMA
+3600 kill DESOR
+3600 killhouse Chinese1_House 3
+3600 killhouse Chinese2_House 3
+3600 killhouse Yunru_force_House 3
+3600 killhouse Latin_House 3
+3600 killhouse USSR_House 3
+3600 killhouse Guild3_House 3
+3600 killhouse Guild1_House 3
+3660 kill E2
+3660 kill CTNK
+3660 kill GYRO
+3660 kill DRON
+3660 kill HTK
+3660 kill SHK
+3660 kill SENT
+3660 kill FLAKT
+3660 kill DOG
+3660 kill EMPR
+3660 kill EDRN
+3660 kill DTRUCK
+3660 kill ARMA
+3660 kill DESOR
+3660 killhouse Chinese1_House 3
+3660 killhouse Chinese2_House 3
+3660 killhouse Yunru_force_House 3
+3660 killhouse Latin_House 3
+3660 killhouse USSR_House 3
+3660 killhouse Guild3_House 3
+3660 killhouse Guild1_House 3
+3700 spy INTRUDER 114 19
+3720 kill E2
+3720 kill CTNK
+3720 kill GYRO
+3720 kill DRON
+3720 kill HTK
+3720 kill SHK
+3720 kill SENT
+3720 kill FLAKT
+3720 kill DOG
+3720 kill EMPR
+3720 kill EDRN
+3720 kill DTRUCK
+3720 kill ARMA
+3720 kill DESOR
+3720 killhouse Chinese1_House 3
+3720 killhouse Chinese2_House 3
+3720 killhouse Yunru_force_House 3
+3720 killhouse Latin_House 3
+3720 killhouse USSR_House 3
+3720 killhouse Guild3_House 3
+3720 killhouse Guild1_House 3
+3780 kill E2
+3780 kill CTNK
+3780 kill GYRO
+3780 kill DRON
+3780 kill HTK
+3780 kill SHK
+3780 kill SENT
+3780 kill FLAKT
+3780 kill DOG
+3780 kill EMPR
+3780 kill EDRN
+3780 kill DTRUCK
+3780 kill ARMA
+3780 kill DESOR
+3780 killhouse Chinese1_House 3
+3780 killhouse Chinese2_House 3
+3780 killhouse Yunru_force_House 3
+3780 killhouse Latin_House 3
+3780 killhouse USSR_House 3
+3780 killhouse Guild3_House 3
+3780 killhouse Guild1_House 3
+3840 kill E2
+3840 kill CTNK
+3840 kill GYRO
+3840 kill DRON
+3840 kill HTK
+3840 kill SHK
+3840 kill SENT
+3840 kill FLAKT
+3840 kill DOG
+3840 kill EMPR
+3840 kill EDRN
+3840 kill DTRUCK
+3840 kill ARMA
+3840 kill DESOR
+3840 killhouse Chinese1_House 3
+3840 killhouse Chinese2_House 3
+3840 killhouse Yunru_force_House 3
+3840 killhouse Latin_House 3
+3840 killhouse USSR_House 3
+3840 killhouse Guild3_House 3
+3840 killhouse Guild1_House 3
+3850 forceshield INTRUDER 400
+3850 forceshield YURIPR 400
+3850 forceshield LIBRA 400
+3850 forceshield VIRUS 400
+3850 forceshield CABARR 400
+3900 kill E2
+3900 kill CTNK
+3900 kill GYRO
+3900 kill DRON
+3900 kill HTK
+3900 kill SHK
+3900 kill SENT
+3900 kill FLAKT
+3900 kill DOG
+3900 kill EMPR
+3900 kill EDRN
+3900 kill DTRUCK
+3900 kill ARMA
+3900 kill DESOR
+3900 killhouse Chinese1_House 3
+3900 killhouse Chinese2_House 3
+3900 killhouse Yunru_force_House 3
+3900 killhouse Latin_House 3
+3900 killhouse USSR_House 3
+3900 killhouse Guild3_House 3
+3900 killhouse Guild1_House 3
+3960 kill E2
+3960 kill CTNK
+3960 kill GYRO
+3960 kill DRON
+3960 kill HTK
+3960 kill SHK
+3960 kill SENT
+3960 kill FLAKT
+3960 kill DOG
+3960 kill EMPR
+3960 kill EDRN
+3960 kill DTRUCK
+3960 kill ARMA
+3960 kill DESOR
+3960 killhouse Chinese1_House 3
+3960 killhouse Chinese2_House 3
+3960 killhouse Yunru_force_House 3
+3960 killhouse Latin_House 3
+3960 killhouse USSR_House 3
+3960 killhouse Guild3_House 3
+3960 killhouse Guild1_House 3
+4000 spy INTRUDER 114 19
+4020 kill E2
+4020 kill CTNK
+4020 kill GYRO
+4020 kill DRON
+4020 kill HTK
+4020 kill SHK
+4020 kill SENT
+4020 kill FLAKT
+4020 kill DOG
+4020 kill EMPR
+4020 kill EDRN
+4020 kill DTRUCK
+4020 kill ARMA
+4020 kill DESOR
+4020 killhouse Chinese1_House 3
+4020 killhouse Chinese2_House 3
+4020 killhouse Yunru_force_House 3
+4020 killhouse Latin_House 3
+4020 killhouse USSR_House 3
+4020 killhouse Guild3_House 3
+4020 killhouse Guild1_House 3
+4080 kill E2
+4080 kill CTNK
+4080 kill GYRO
+4080 kill DRON
+4080 kill HTK
+4080 kill SHK
+4080 kill SENT
+4080 kill FLAKT
+4080 kill DOG
+4080 kill EMPR
+4080 kill EDRN
+4080 kill DTRUCK
+4080 kill ARMA
+4080 kill DESOR
+4080 killhouse Chinese1_House 3
+4080 killhouse Chinese2_House 3
+4080 killhouse Yunru_force_House 3
+4080 killhouse Latin_House 3
+4080 killhouse USSR_House 3
+4080 killhouse Guild3_House 3
+4080 killhouse Guild1_House 3
+4140 kill E2
+4140 kill CTNK
+4140 kill GYRO
+4140 kill DRON
+4140 kill HTK
+4140 kill SHK
+4140 kill SENT
+4140 kill FLAKT
+4140 kill DOG
+4140 kill EMPR
+4140 kill EDRN
+4140 kill DTRUCK
+4140 kill ARMA
+4140 kill DESOR
+4140 killhouse Chinese1_House 3
+4140 killhouse Chinese2_House 3
+4140 killhouse Yunru_force_House 3
+4140 killhouse Latin_House 3
+4140 killhouse USSR_House 3
+4140 killhouse Guild3_House 3
+4140 killhouse Guild1_House 3
+4150 forceshield INTRUDER 400
+4150 forceshield YURIPR 400
+4150 forceshield LIBRA 400
+4150 forceshield VIRUS 400
+4150 forceshield CABARR 400
+4200 kill E2
+4200 kill CTNK
+4200 kill GYRO
+4200 kill DRON
+4200 kill HTK
+4200 kill SHK
+4200 kill SENT
+4200 kill FLAKT
+4200 kill DOG
+4200 kill EMPR
+4200 kill EDRN
+4200 kill DTRUCK
+4200 kill ARMA
+4200 kill DESOR
+4200 killhouse Chinese1_House 3
+4200 killhouse Chinese2_House 3
+4200 killhouse Yunru_force_House 3
+4200 killhouse Latin_House 3
+4200 killhouse USSR_House 3
+4200 killhouse Guild3_House 3
+4200 killhouse Guild1_House 3
+4260 kill E2
+4260 kill CTNK
+4260 kill GYRO
+4260 kill DRON
+4260 kill HTK
+4260 kill SHK
+4260 kill SENT
+4260 kill FLAKT
+4260 kill DOG
+4260 kill EMPR
+4260 kill EDRN
+4260 kill DTRUCK
+4260 kill ARMA
+4260 kill DESOR
+4260 killhouse Chinese1_House 3
+4260 killhouse Chinese2_House 3
+4260 killhouse Yunru_force_House 3
+4260 killhouse Latin_House 3
+4260 killhouse USSR_House 3
+4260 killhouse Guild3_House 3
+4260 killhouse Guild1_House 3
+4300 spy INTRUDER 114 19
+4320 kill E2
+4320 kill CTNK
+4320 kill GYRO
+4320 kill DRON
+4320 kill HTK
+4320 kill SHK
+4320 kill SENT
+4320 kill FLAKT
+4320 kill DOG
+4320 kill EMPR
+4320 kill EDRN
+4320 kill DTRUCK
+4320 kill ARMA
+4320 kill DESOR
+4320 killhouse Chinese1_House 3
+4320 killhouse Chinese2_House 3
+4320 killhouse Yunru_force_House 3
+4320 killhouse Latin_House 3
+4320 killhouse USSR_House 3
+4320 killhouse Guild3_House 3
+4320 killhouse Guild1_House 3
+4380 kill E2
+4380 kill CTNK
+4380 kill GYRO
+4380 kill DRON
+4380 kill HTK
+4380 kill SHK
+4380 kill SENT
+4380 kill FLAKT
+4380 kill DOG
+4380 kill EMPR
+4380 kill EDRN
+4380 kill DTRUCK
+4380 kill ARMA
+4380 kill DESOR
+4380 killhouse Chinese1_House 3
+4380 killhouse Chinese2_House 3
+4380 killhouse Yunru_force_House 3
+4380 killhouse Latin_House 3
+4380 killhouse USSR_House 3
+4380 killhouse Guild3_House 3
+4380 killhouse Guild1_House 3
+4440 kill E2
+4440 kill CTNK
+4440 kill GYRO
+4440 kill DRON
+4440 kill HTK
+4440 kill SHK
+4440 kill SENT
+4440 kill FLAKT
+4440 kill DOG
+4440 kill EMPR
+4440 kill EDRN
+4440 kill DTRUCK
+4440 kill ARMA
+4440 kill DESOR
+4440 killhouse Chinese1_House 3
+4440 killhouse Chinese2_House 3
+4440 killhouse Yunru_force_House 3
+4440 killhouse Latin_House 3
+4440 killhouse USSR_House 3
+4440 killhouse Guild3_House 3
+4440 killhouse Guild1_House 3
+4450 forceshield INTRUDER 400
+4450 forceshield YURIPR 400
+4450 forceshield LIBRA 400
+4450 forceshield VIRUS 400
+4450 forceshield CABARR 400
+4500 kill E2
+4500 kill CTNK
+4500 kill GYRO
+4500 kill DRON
+4500 kill HTK
+4500 kill SHK
+4500 kill SENT
+4500 kill FLAKT
+4500 kill DOG
+4500 kill EMPR
+4500 kill EDRN
+4500 kill DTRUCK
+4500 kill ARMA
+4500 kill DESOR
+4500 killhouse Chinese1_House 3
+4500 killhouse Chinese2_House 3
+4500 killhouse Yunru_force_House 3
+4500 killhouse Latin_House 3
+4500 killhouse USSR_House 3
+4500 killhouse Guild3_House 3
+4500 killhouse Guild1_House 3
+4560 kill E2
+4560 kill CTNK
+4560 kill GYRO
+4560 kill DRON
+4560 kill HTK
+4560 kill SHK
+4560 kill SENT
+4560 kill FLAKT
+4560 kill DOG
+4560 kill EMPR
+4560 kill EDRN
+4560 kill DTRUCK
+4560 kill ARMA
+4560 kill DESOR
+4560 killhouse Chinese1_House 3
+4560 killhouse Chinese2_House 3
+4560 killhouse Yunru_force_House 3
+4560 killhouse Latin_House 3
+4560 killhouse USSR_House 3
+4560 killhouse Guild3_House 3
+4560 killhouse Guild1_House 3
+4600 spy INTRUDER 114 19
+4620 kill E2
+4620 kill CTNK
+4620 kill GYRO
+4620 kill DRON
+4620 kill HTK
+4620 kill SHK
+4620 kill SENT
+4620 kill FLAKT
+4620 kill DOG
+4620 kill EMPR
+4620 kill EDRN
+4620 kill DTRUCK
+4620 kill ARMA
+4620 kill DESOR
+4620 killhouse Chinese1_House 3
+4620 killhouse Chinese2_House 3
+4620 killhouse Yunru_force_House 3
+4620 killhouse Latin_House 3
+4620 killhouse USSR_House 3
+4620 killhouse Guild3_House 3
+4620 killhouse Guild1_House 3
+4680 kill E2
+4680 kill CTNK
+4680 kill GYRO
+4680 kill DRON
+4680 kill HTK
+4680 kill SHK
+4680 kill SENT
+4680 kill FLAKT
+4680 kill DOG
+4680 kill EMPR
+4680 kill EDRN
+4680 kill DTRUCK
+4680 kill ARMA
+4680 kill DESOR
+4680 killhouse Chinese1_House 3
+4680 killhouse Chinese2_House 3
+4680 killhouse Yunru_force_House 3
+4680 killhouse Latin_House 3
+4680 killhouse USSR_House 3
+4680 killhouse Guild3_House 3
+4680 killhouse Guild1_House 3
+4740 kill E2
+4740 kill CTNK
+4740 kill GYRO
+4740 kill DRON
+4740 kill HTK
+4740 kill SHK
+4740 kill SENT
+4740 kill FLAKT
+4740 kill DOG
+4740 kill EMPR
+4740 kill EDRN
+4740 kill DTRUCK
+4740 kill ARMA
+4740 kill DESOR
+4740 killhouse Chinese1_House 3
+4740 killhouse Chinese2_House 3
+4740 killhouse Yunru_force_House 3
+4740 killhouse Latin_House 3
+4740 killhouse USSR_House 3
+4740 killhouse Guild3_House 3
+4740 killhouse Guild1_House 3
+4750 forceshield INTRUDER 400
+4750 forceshield YURIPR 400
+4750 forceshield LIBRA 400
+4750 forceshield VIRUS 400
+4750 forceshield CABARR 400
+4800 kill E2
+4800 kill CTNK
+4800 kill GYRO
+4800 kill DRON
+4800 kill HTK
+4800 kill SHK
+4800 kill SENT
+4800 kill FLAKT
+4800 kill DOG
+4800 kill EMPR
+4800 kill EDRN
+4800 kill DTRUCK
+4800 kill ARMA
+4800 kill DESOR
+4800 killhouse Chinese1_House 3
+4800 killhouse Chinese2_House 3
+4800 killhouse Yunru_force_House 3
+4800 killhouse Latin_House 3
+4800 killhouse USSR_House 3
+4800 killhouse Guild3_House 3
+4800 killhouse Guild1_House 3
+4860 kill E2
+4860 kill CTNK
+4860 kill GYRO
+4860 kill DRON
+4860 kill HTK
+4860 kill SHK
+4860 kill SENT
+4860 kill FLAKT
+4860 kill DOG
+4860 kill EMPR
+4860 kill EDRN
+4860 kill DTRUCK
+4860 kill ARMA
+4860 kill DESOR
+4860 killhouse Chinese1_House 3
+4860 killhouse Chinese2_House 3
+4860 killhouse Yunru_force_House 3
+4860 killhouse Latin_House 3
+4860 killhouse USSR_House 3
+4860 killhouse Guild3_House 3
+4860 killhouse Guild1_House 3
+4900 spy INTRUDER 114 19
+4920 kill E2
+4920 kill CTNK
+4920 kill GYRO
+4920 kill DRON
+4920 kill HTK
+4920 kill SHK
+4920 kill SENT
+4920 kill FLAKT
+4920 kill DOG
+4920 kill EMPR
+4920 kill EDRN
+4920 kill DTRUCK
+4920 kill ARMA
+4920 kill DESOR
+4920 killhouse Chinese1_House 3
+4920 killhouse Chinese2_House 3
+4920 killhouse Yunru_force_House 3
+4920 killhouse Latin_House 3
+4920 killhouse USSR_House 3
+4920 killhouse Guild3_House 3
+4920 killhouse Guild1_House 3
+4980 kill E2
+4980 kill CTNK
+4980 kill GYRO
+4980 kill DRON
+4980 kill HTK
+4980 kill SHK
+4980 kill SENT
+4980 kill FLAKT
+4980 kill DOG
+4980 kill EMPR
+4980 kill EDRN
+4980 kill DTRUCK
+4980 kill ARMA
+4980 kill DESOR
+4980 killhouse Chinese1_House 3
+4980 killhouse Chinese2_House 3
+4980 killhouse Yunru_force_House 3
+4980 killhouse Latin_House 3
+4980 killhouse USSR_House 3
+4980 killhouse Guild3_House 3
+4980 killhouse Guild1_House 3
+5040 kill E2
+5040 kill CTNK
+5040 kill GYRO
+5040 kill DRON
+5040 kill HTK
+5040 kill SHK
+5040 kill SENT
+5040 kill FLAKT
+5040 kill DOG
+5040 kill EMPR
+5040 kill EDRN
+5040 kill DTRUCK
+5040 kill ARMA
+5040 kill DESOR
+5040 killhouse Chinese1_House 3
+5040 killhouse Chinese2_House 3
+5040 killhouse Yunru_force_House 3
+5040 killhouse Latin_House 3
+5040 killhouse USSR_House 3
+5040 killhouse Guild3_House 3
+5040 killhouse Guild1_House 3
+5050 forceshield INTRUDER 400
+5050 forceshield YURIPR 400
+5050 forceshield LIBRA 400
+5050 forceshield VIRUS 400
+5050 forceshield CABARR 400
+5100 kill E2
+5100 kill CTNK
+5100 kill GYRO
+5100 kill DRON
+5100 kill HTK
+5100 kill SHK
+5100 kill SENT
+5100 kill FLAKT
+5100 kill DOG
+5100 kill EMPR
+5100 kill EDRN
+5100 kill DTRUCK
+5100 kill ARMA
+5100 kill DESOR
+5100 killhouse Chinese1_House 3
+5100 killhouse Chinese2_House 3
+5100 killhouse Yunru_force_House 3
+5100 killhouse Latin_House 3
+5100 killhouse USSR_House 3
+5100 killhouse Guild3_House 3
+5100 killhouse Guild1_House 3
+5160 kill E2
+5160 kill CTNK
+5160 kill GYRO
+5160 kill DRON
+5160 kill HTK
+5160 kill SHK
+5160 kill SENT
+5160 kill FLAKT
+5160 kill DOG
+5160 kill EMPR
+5160 kill EDRN
+5160 kill DTRUCK
+5160 kill ARMA
+5160 kill DESOR
+5160 killhouse Chinese1_House 3
+5160 killhouse Chinese2_House 3
+5160 killhouse Yunru_force_House 3
+5160 killhouse Latin_House 3
+5160 killhouse USSR_House 3
+5160 killhouse Guild3_House 3
+5160 killhouse Guild1_House 3
+5200 spy INTRUDER 114 19
+5220 kill E2
+5220 kill CTNK
+5220 kill GYRO
+5220 kill DRON
+5220 kill HTK
+5220 kill SHK
+5220 kill SENT
+5220 kill FLAKT
+5220 kill DOG
+5220 kill EMPR
+5220 kill EDRN
+5220 kill DTRUCK
+5220 kill ARMA
+5220 kill DESOR
+5220 killhouse Chinese1_House 3
+5220 killhouse Chinese2_House 3
+5220 killhouse Yunru_force_House 3
+5220 killhouse Latin_House 3
+5220 killhouse USSR_House 3
+5220 killhouse Guild3_House 3
+5220 killhouse Guild1_House 3
+5280 kill E2
+5280 kill CTNK
+5280 kill GYRO
+5280 kill DRON
+5280 kill HTK
+5280 kill SHK
+5280 kill SENT
+5280 kill FLAKT
+5280 kill DOG
+5280 kill EMPR
+5280 kill EDRN
+5280 kill DTRUCK
+5280 kill ARMA
+5280 kill DESOR
+5280 killhouse Chinese1_House 3
+5280 killhouse Chinese2_House 3
+5280 killhouse Yunru_force_House 3
+5280 killhouse Latin_House 3
+5280 killhouse USSR_House 3
+5280 killhouse Guild3_House 3
+5280 killhouse Guild1_House 3
+5340 kill E2
+5340 kill CTNK
+5340 kill GYRO
+5340 kill DRON
+5340 kill HTK
+5340 kill SHK
+5340 kill SENT
+5340 kill FLAKT
+5340 kill DOG
+5340 kill EMPR
+5340 kill EDRN
+5340 kill DTRUCK
+5340 kill ARMA
+5340 kill DESOR
+5340 killhouse Chinese1_House 3
+5340 killhouse Chinese2_House 3
+5340 killhouse Yunru_force_House 3
+5340 killhouse Latin_House 3
+5340 killhouse USSR_House 3
+5340 killhouse Guild3_House 3
+5340 killhouse Guild1_House 3
+5350 forceshield INTRUDER 400
+5350 forceshield YURIPR 400
+5350 forceshield LIBRA 400
+5350 forceshield VIRUS 400
+5350 forceshield CABARR 400
+5400 kill E2
+5400 kill CTNK
+5400 kill GYRO
+5400 kill DRON
+5400 kill HTK
+5400 kill SHK
+5400 kill SENT
+5400 kill FLAKT
+5400 kill DOG
+5400 kill EMPR
+5400 kill EDRN
+5400 kill DTRUCK
+5400 kill ARMA
+5400 kill DESOR
+5400 killhouse Chinese1_House 3
+5400 killhouse Chinese2_House 3
+5400 killhouse Yunru_force_House 3
+5400 killhouse Latin_House 3
+5400 killhouse USSR_House 3
+5400 killhouse Guild3_House 3
+5400 killhouse Guild1_House 3
+5460 kill E2
+5460 kill CTNK
+5460 kill GYRO
+5460 kill DRON
+5460 kill HTK
+5460 kill SHK
+5460 kill SENT
+5460 kill FLAKT
+5460 kill DOG
+5460 kill EMPR
+5460 kill EDRN
+5460 kill DTRUCK
+5460 kill ARMA
+5460 kill DESOR
+5460 killhouse Chinese1_House 3
+5460 killhouse Chinese2_House 3
+5460 killhouse Yunru_force_House 3
+5460 killhouse Latin_House 3
+5460 killhouse USSR_House 3
+5460 killhouse Guild3_House 3
+5460 killhouse Guild1_House 3
+5500 spy INTRUDER 114 19
+5520 kill E2
+5520 kill CTNK
+5520 kill GYRO
+5520 kill DRON
+5520 kill HTK
+5520 kill SHK
+5520 kill SENT
+5520 kill FLAKT
+5520 kill DOG
+5520 kill EMPR
+5520 kill EDRN
+5520 kill DTRUCK
+5520 kill ARMA
+5520 kill DESOR
+5520 killhouse Chinese1_House 3
+5520 killhouse Chinese2_House 3
+5520 killhouse Yunru_force_House 3
+5520 killhouse Latin_House 3
+5520 killhouse USSR_House 3
+5520 killhouse Guild3_House 3
+5520 killhouse Guild1_House 3
+5580 kill E2
+5580 kill CTNK
+5580 kill GYRO
+5580 kill DRON
+5580 kill HTK
+5580 kill SHK
+5580 kill SENT
+5580 kill FLAKT
+5580 kill DOG
+5580 kill EMPR
+5580 kill EDRN
+5580 kill DTRUCK
+5580 kill ARMA
+5580 kill DESOR
+5580 killhouse Chinese1_House 3
+5580 killhouse Chinese2_House 3
+5580 killhouse Yunru_force_House 3
+5580 killhouse Latin_House 3
+5580 killhouse USSR_House 3
+5580 killhouse Guild3_House 3
+5580 killhouse Guild1_House 3
+5640 kill E2
+5640 kill CTNK
+5640 kill GYRO
+5640 kill DRON
+5640 kill HTK
+5640 kill SHK
+5640 kill SENT
+5640 kill FLAKT
+5640 kill DOG
+5640 kill EMPR
+5640 kill EDRN
+5640 kill DTRUCK
+5640 kill ARMA
+5640 kill DESOR
+5640 killhouse Chinese1_House 3
+5640 killhouse Chinese2_House 3
+5640 killhouse Yunru_force_House 3
+5640 killhouse Latin_House 3
+5640 killhouse USSR_House 3
+5640 killhouse Guild3_House 3
+5640 killhouse Guild1_House 3
+5650 forceshield INTRUDER 400
+5650 forceshield YURIPR 400
+5650 forceshield LIBRA 400
+5650 forceshield VIRUS 400
+5650 forceshield CABARR 400
+5700 kill E2
+5700 kill CTNK
+5700 kill GYRO
+5700 kill DRON
+5700 kill HTK
+5700 kill SHK
+5700 kill SENT
+5700 kill FLAKT
+5700 kill DOG
+5700 kill EMPR
+5700 kill EDRN
+5700 kill DTRUCK
+5700 kill ARMA
+5700 kill DESOR
+5700 killhouse Chinese1_House 3
+5700 killhouse Chinese2_House 3
+5700 killhouse Yunru_force_House 3
+5700 killhouse Latin_House 3
+5700 killhouse USSR_House 3
+5700 killhouse Guild3_House 3
+5700 killhouse Guild1_House 3
+5760 kill E2
+5760 kill CTNK
+5760 kill GYRO
+5760 kill DRON
+5760 kill HTK
+5760 kill SHK
+5760 kill SENT
+5760 kill FLAKT
+5760 kill DOG
+5760 kill EMPR
+5760 kill EDRN
+5760 kill DTRUCK
+5760 kill ARMA
+5760 kill DESOR
+5760 killhouse Chinese1_House 3
+5760 killhouse Chinese2_House 3
+5760 killhouse Yunru_force_House 3
+5760 killhouse Latin_House 3
+5760 killhouse USSR_House 3
+5760 killhouse Guild3_House 3
+5760 killhouse Guild1_House 3
+5800 spy INTRUDER 114 19
+5820 kill E2
+5820 kill CTNK
+5820 kill GYRO
+5820 kill DRON
+5820 kill HTK
+5820 kill SHK
+5820 kill SENT
+5820 kill FLAKT
+5820 kill DOG
+5820 kill EMPR
+5820 kill EDRN
+5820 kill DTRUCK
+5820 kill ARMA
+5820 kill DESOR
+5820 killhouse Chinese1_House 3
+5820 killhouse Chinese2_House 3
+5820 killhouse Yunru_force_House 3
+5820 killhouse Latin_House 3
+5820 killhouse USSR_House 3
+5820 killhouse Guild3_House 3
+5820 killhouse Guild1_House 3
+5880 kill E2
+5880 kill CTNK
+5880 kill GYRO
+5880 kill DRON
+5880 kill HTK
+5880 kill SHK
+5880 kill SENT
+5880 kill FLAKT
+5880 kill DOG
+5880 kill EMPR
+5880 kill EDRN
+5880 kill DTRUCK
+5880 kill ARMA
+5880 kill DESOR
+5880 killhouse Chinese1_House 3
+5880 killhouse Chinese2_House 3
+5880 killhouse Yunru_force_House 3
+5880 killhouse Latin_House 3
+5880 killhouse USSR_House 3
+5880 killhouse Guild3_House 3
+5880 killhouse Guild1_House 3
+5940 kill E2
+5940 kill CTNK
+5940 kill GYRO
+5940 kill DRON
+5940 kill HTK
+5940 kill SHK
+5940 kill SENT
+5940 kill FLAKT
+5940 kill DOG
+5940 kill EMPR
+5940 kill EDRN
+5940 kill DTRUCK
+5940 kill ARMA
+5940 kill DESOR
+5940 killhouse Chinese1_House 3
+5940 killhouse Chinese2_House 3
+5940 killhouse Yunru_force_House 3
+5940 killhouse Latin_House 3
+5940 killhouse USSR_House 3
+5940 killhouse Guild3_House 3
+5940 killhouse Guild1_House 3
+5950 forceshield INTRUDER 400
+5950 forceshield YURIPR 400
+5950 forceshield LIBRA 400
+5950 forceshield VIRUS 400
+5950 forceshield CABARR 400
+6000 kill E2
+6000 kill CTNK
+6000 kill GYRO
+6000 kill DRON
+6000 kill HTK
+6000 kill SHK
+6000 kill SENT
+6000 kill FLAKT
+6000 kill DOG
+6000 kill EMPR
+6000 kill EDRN
+6000 kill DTRUCK
+6000 kill ARMA
+6000 kill DESOR
+6000 killhouse Chinese1_House 3
+6000 killhouse Chinese2_House 3
+6000 killhouse Yunru_force_House 3
+6000 killhouse Latin_House 3
+6000 killhouse USSR_House 3
+6000 killhouse Guild3_House 3
+6000 killhouse Guild1_House 3
+6060 kill E2
+6060 kill CTNK
+6060 kill GYRO
+6060 kill DRON
+6060 kill HTK
+6060 kill SHK
+6060 kill SENT
+6060 kill FLAKT
+6060 kill DOG
+6060 kill EMPR
+6060 kill EDRN
+6060 kill DTRUCK
+6060 kill ARMA
+6060 kill DESOR
+6060 killhouse Chinese1_House 3
+6060 killhouse Chinese2_House 3
+6060 killhouse Yunru_force_House 3
+6060 killhouse Latin_House 3
+6060 killhouse USSR_House 3
+6060 killhouse Guild3_House 3
+6060 killhouse Guild1_House 3
+6120 kill E2
+6120 kill CTNK
+6120 kill GYRO
+6120 kill DRON
+6120 kill HTK
+6120 kill SHK
+6120 kill SENT
+6120 kill FLAKT
+6120 kill DOG
+6120 kill EMPR
+6120 kill EDRN
+6120 kill DTRUCK
+6120 kill ARMA
+6120 kill DESOR
+6120 killhouse Chinese1_House 3
+6120 killhouse Chinese2_House 3
+6120 killhouse Yunru_force_House 3
+6120 killhouse Latin_House 3
+6120 killhouse USSR_House 3
+6120 killhouse Guild3_House 3
+6120 killhouse Guild1_House 3
+6180 kill E2
+6180 kill CTNK
+6180 kill GYRO
+6180 kill DRON
+6180 kill HTK
+6180 kill SHK
+6180 kill SENT
+6180 kill FLAKT
+6180 kill DOG
+6180 kill EMPR
+6180 kill EDRN
+6180 kill DTRUCK
+6180 kill ARMA
+6180 kill DESOR
+6180 killhouse Chinese1_House 3
+6180 killhouse Chinese2_House 3
+6180 killhouse Yunru_force_House 3
+6180 killhouse Latin_House 3
+6180 killhouse USSR_House 3
+6180 killhouse Guild3_House 3
+6180 killhouse Guild1_House 3
+6240 kill E2
+6240 kill CTNK
+6240 kill GYRO
+6240 kill DRON
+6240 kill HTK
+6240 kill SHK
+6240 kill SENT
+6240 kill FLAKT
+6240 kill DOG
+6240 kill EMPR
+6240 kill EDRN
+6240 kill DTRUCK
+6240 kill ARMA
+6240 kill DESOR
+6240 killhouse Chinese1_House 3
+6240 killhouse Chinese2_House 3
+6240 killhouse Yunru_force_House 3
+6240 killhouse Latin_House 3
+6240 killhouse USSR_House 3
+6240 killhouse Guild3_House 3
+6240 killhouse Guild1_House 3
+6250 forceshield INTRUDER 400
+6250 forceshield YURIPR 400
+6250 forceshield LIBRA 400
+6250 forceshield VIRUS 400
+6250 forceshield CABARR 400
+6300 kill E2
+6300 kill CTNK
+6300 kill GYRO
+6300 kill DRON
+6300 kill HTK
+6300 kill SHK
+6300 kill SENT
+6300 kill FLAKT
+6300 kill DOG
+6300 kill EMPR
+6300 kill EDRN
+6300 kill DTRUCK
+6300 kill ARMA
+6300 kill DESOR
+6300 killhouse Chinese1_House 3
+6300 killhouse Chinese2_House 3
+6300 killhouse Yunru_force_House 3
+6300 killhouse Latin_House 3
+6300 killhouse USSR_House 3
+6300 killhouse Guild3_House 3
+6300 killhouse Guild1_House 3
+6360 kill E2
+6360 kill CTNK
+6360 kill GYRO
+6360 kill DRON
+6360 kill HTK
+6360 kill SHK
+6360 kill SENT
+6360 kill FLAKT
+6360 kill DOG
+6360 kill EMPR
+6360 kill EDRN
+6360 kill DTRUCK
+6360 kill ARMA
+6360 kill DESOR
+6360 killhouse Chinese1_House 3
+6360 killhouse Chinese2_House 3
+6360 killhouse Yunru_force_House 3
+6360 killhouse Latin_House 3
+6360 killhouse USSR_House 3
+6360 killhouse Guild3_House 3
+6360 killhouse Guild1_House 3
+6420 kill E2
+6420 kill CTNK
+6420 kill GYRO
+6420 kill DRON
+6420 kill HTK
+6420 kill SHK
+6420 kill SENT
+6420 kill FLAKT
+6420 kill DOG
+6420 kill EMPR
+6420 kill EDRN
+6420 kill DTRUCK
+6420 kill ARMA
+6420 kill DESOR
+6420 killhouse Chinese1_House 3
+6420 killhouse Chinese2_House 3
+6420 killhouse Yunru_force_House 3
+6420 killhouse Latin_House 3
+6420 killhouse USSR_House 3
+6420 killhouse Guild3_House 3
+6420 killhouse Guild1_House 3
+6480 kill E2
+6480 kill CTNK
+6480 kill GYRO
+6480 kill DRON
+6480 kill HTK
+6480 kill SHK
+6480 kill SENT
+6480 kill FLAKT
+6480 kill DOG
+6480 kill EMPR
+6480 kill EDRN
+6480 kill DTRUCK
+6480 kill ARMA
+6480 kill DESOR
+6480 killhouse Chinese1_House 3
+6480 killhouse Chinese2_House 3
+6480 killhouse Yunru_force_House 3
+6480 killhouse Latin_House 3
+6480 killhouse USSR_House 3
+6480 killhouse Guild3_House 3
+6480 killhouse Guild1_House 3
+6540 kill E2
+6540 kill CTNK
+6540 kill GYRO
+6540 kill DRON
+6540 kill HTK
+6540 kill SHK
+6540 kill SENT
+6540 kill FLAKT
+6540 kill DOG
+6540 kill EMPR
+6540 kill EDRN
+6540 kill DTRUCK
+6540 kill ARMA
+6540 kill DESOR
+6540 killhouse Chinese1_House 3
+6540 killhouse Chinese2_House 3
+6540 killhouse Yunru_force_House 3
+6540 killhouse Latin_House 3
+6540 killhouse USSR_House 3
+6540 killhouse Guild3_House 3
+6540 killhouse Guild1_House 3
+6550 forceshield INTRUDER 400
+6550 forceshield YURIPR 400
+6550 forceshield LIBRA 400
+6550 forceshield VIRUS 400
+6550 forceshield CABARR 400
+6600 kill E2
+6600 kill CTNK
+6600 kill GYRO
+6600 kill DRON
+6600 kill HTK
+6600 kill SHK
+6600 kill SENT
+6600 kill FLAKT
+6600 kill DOG
+6600 kill EMPR
+6600 kill EDRN
+6600 kill DTRUCK
+6600 kill ARMA
+6600 kill DESOR
+6600 killhouse Chinese1_House 3
+6600 killhouse Chinese2_House 3
+6600 killhouse Yunru_force_House 3
+6600 killhouse Latin_House 3
+6600 killhouse USSR_House 3
+6600 killhouse Guild3_House 3
+6600 killhouse Guild1_House 3
+6660 kill E2
+6660 kill CTNK
+6660 kill GYRO
+6660 kill DRON
+6660 kill HTK
+6660 kill SHK
+6660 kill SENT
+6660 kill FLAKT
+6660 kill DOG
+6660 kill EMPR
+6660 kill EDRN
+6660 kill DTRUCK
+6660 kill ARMA
+6660 kill DESOR
+6660 killhouse Chinese1_House 3
+6660 killhouse Chinese2_House 3
+6660 killhouse Yunru_force_House 3
+6660 killhouse Latin_House 3
+6660 killhouse USSR_House 3
+6660 killhouse Guild3_House 3
+6660 killhouse Guild1_House 3
+6720 kill E2
+6720 kill CTNK
+6720 kill GYRO
+6720 kill DRON
+6720 kill HTK
+6720 kill SHK
+6720 kill SENT
+6720 kill FLAKT
+6720 kill DOG
+6720 kill EMPR
+6720 kill EDRN
+6720 kill DTRUCK
+6720 kill ARMA
+6720 kill DESOR
+6720 killhouse Chinese1_House 3
+6720 killhouse Chinese2_House 3
+6720 killhouse Yunru_force_House 3
+6720 killhouse Latin_House 3
+6720 killhouse USSR_House 3
+6720 killhouse Guild3_House 3
+6720 killhouse Guild1_House 3
+6780 kill E2
+6780 kill CTNK
+6780 kill GYRO
+6780 kill DRON
+6780 kill HTK
+6780 kill SHK
+6780 kill SENT
+6780 kill FLAKT
+6780 kill DOG
+6780 kill EMPR
+6780 kill EDRN
+6780 kill DTRUCK
+6780 kill ARMA
+6780 kill DESOR
+6780 killhouse Chinese1_House 3
+6780 killhouse Chinese2_House 3
+6780 killhouse Yunru_force_House 3
+6780 killhouse Latin_House 3
+6780 killhouse USSR_House 3
+6780 killhouse Guild3_House 3
+6780 killhouse Guild1_House 3
+6840 kill E2
+6840 kill CTNK
+6840 kill GYRO
+6840 kill DRON
+6840 kill HTK
+6840 kill SHK
+6840 kill SENT
+6840 kill FLAKT
+6840 kill DOG
+6840 kill EMPR
+6840 kill EDRN
+6840 kill DTRUCK
+6840 kill ARMA
+6840 kill DESOR
+6840 killhouse Chinese1_House 3
+6840 killhouse Chinese2_House 3
+6840 killhouse Yunru_force_House 3
+6840 killhouse Latin_House 3
+6840 killhouse USSR_House 3
+6840 killhouse Guild3_House 3
+6840 killhouse Guild1_House 3
+6850 forceshield INTRUDER 400
+6850 forceshield YURIPR 400
+6850 forceshield LIBRA 400
+6850 forceshield VIRUS 400
+6850 forceshield CABARR 400
+6900 kill E2
+6900 kill CTNK
+6900 kill GYRO
+6900 kill DRON
+6900 kill HTK
+6900 kill SHK
+6900 kill SENT
+6900 kill FLAKT
+6900 kill DOG
+6900 kill EMPR
+6900 kill EDRN
+6900 kill DTRUCK
+6900 kill ARMA
+6900 kill DESOR
+6900 killhouse Chinese1_House 3
+6900 killhouse Chinese2_House 3
+6900 killhouse Yunru_force_House 3
+6900 killhouse Latin_House 3
+6900 killhouse USSR_House 3
+6900 killhouse Guild3_House 3
+6900 killhouse Guild1_House 3
+6960 kill E2
+6960 kill CTNK
+6960 kill GYRO
+6960 kill DRON
+6960 kill HTK
+6960 kill SHK
+6960 kill SENT
+6960 kill FLAKT
+6960 kill DOG
+6960 kill EMPR
+6960 kill EDRN
+6960 kill DTRUCK
+6960 kill ARMA
+6960 kill DESOR
+6960 killhouse Chinese1_House 3
+6960 killhouse Chinese2_House 3
+6960 killhouse Yunru_force_House 3
+6960 killhouse Latin_House 3
+6960 killhouse USSR_House 3
+6960 killhouse Guild3_House 3
+6960 killhouse Guild1_House 3
+7000 move YURIPR 55 80
+7020 kill E2
+7020 kill CTNK
+7020 kill GYRO
+7020 kill DRON
+7020 kill HTK
+7020 kill SHK
+7020 kill SENT
+7020 kill FLAKT
+7020 kill DOG
+7020 kill EMPR
+7020 kill EDRN
+7020 kill DTRUCK
+7020 kill ARMA
+7020 kill DESOR
+7020 killhouse Chinese1_House 3
+7020 killhouse Chinese2_House 3
+7020 killhouse Yunru_force_House 3
+7020 killhouse Latin_House 3
+7020 killhouse USSR_House 3
+7020 killhouse Guild3_House 3
+7020 killhouse Guild1_House 3
+7080 kill E2
+7080 kill CTNK
+7080 kill GYRO
+7080 kill DRON
+7080 kill HTK
+7080 kill SHK
+7080 kill SENT
+7080 kill FLAKT
+7080 kill DOG
+7080 kill EMPR
+7080 kill EDRN
+7080 kill DTRUCK
+7080 kill ARMA
+7080 kill DESOR
+7080 killhouse Chinese1_House 3
+7080 killhouse Chinese2_House 3
+7080 killhouse Yunru_force_House 3
+7080 killhouse Latin_House 3
+7080 killhouse USSR_House 3
+7080 killhouse Guild3_House 3
+7080 killhouse Guild1_House 3
+7140 kill E2
+7140 kill CTNK
+7140 kill GYRO
+7140 kill DRON
+7140 kill HTK
+7140 kill SHK
+7140 kill SENT
+7140 kill FLAKT
+7140 kill DOG
+7140 kill EMPR
+7140 kill EDRN
+7140 kill DTRUCK
+7140 kill ARMA
+7140 kill DESOR
+7140 killhouse Chinese1_House 3
+7140 killhouse Chinese2_House 3
+7140 killhouse Yunru_force_House 3
+7140 killhouse Latin_House 3
+7140 killhouse USSR_House 3
+7140 killhouse Guild3_House 3
+7140 killhouse Guild1_House 3
+7150 forceshield INTRUDER 400
+7150 forceshield YURIPR 400
+7150 forceshield LIBRA 400
+7150 forceshield VIRUS 400
+7150 forceshield CABARR 400
+7200 kill E2
+7200 kill CTNK
+7200 kill GYRO
+7200 kill DRON
+7200 kill HTK
+7200 kill SHK
+7200 kill SENT
+7200 kill FLAKT
+7200 kill DOG
+7200 kill EMPR
+7200 kill EDRN
+7200 kill DTRUCK
+7200 kill ARMA
+7200 kill DESOR
+7200 killhouse Chinese1_House 3
+7200 killhouse Chinese2_House 3
+7200 killhouse Yunru_force_House 3
+7200 killhouse Latin_House 3
+7200 killhouse USSR_House 3
+7200 killhouse Guild3_House 3
+7200 killhouse Guild1_House 3
+7260 kill E2
+7260 kill CTNK
+7260 kill GYRO
+7260 kill DRON
+7260 kill HTK
+7260 kill SHK
+7260 kill SENT
+7260 kill FLAKT
+7260 kill DOG
+7260 kill EMPR
+7260 kill EDRN
+7260 kill DTRUCK
+7260 kill ARMA
+7260 kill DESOR
+7260 killhouse Chinese1_House 3
+7260 killhouse Chinese2_House 3
+7260 killhouse Yunru_force_House 3
+7260 killhouse Latin_House 3
+7260 killhouse USSR_House 3
+7260 killhouse Guild3_House 3
+7260 killhouse Guild1_House 3
+7320 kill E2
+7320 kill CTNK
+7320 kill GYRO
+7320 kill DRON
+7320 kill HTK
+7320 kill SHK
+7320 kill SENT
+7320 kill FLAKT
+7320 kill DOG
+7320 kill EMPR
+7320 kill EDRN
+7320 kill DTRUCK
+7320 kill ARMA
+7320 kill DESOR
+7320 killhouse Chinese1_House 3
+7320 killhouse Chinese2_House 3
+7320 killhouse Yunru_force_House 3
+7320 killhouse Latin_House 3
+7320 killhouse USSR_House 3
+7320 killhouse Guild3_House 3
+7320 killhouse Guild1_House 3
+7380 kill E2
+7380 kill CTNK
+7380 kill GYRO
+7380 kill DRON
+7380 kill HTK
+7380 kill SHK
+7380 kill SENT
+7380 kill FLAKT
+7380 kill DOG
+7380 kill EMPR
+7380 kill EDRN
+7380 kill DTRUCK
+7380 kill ARMA
+7380 kill DESOR
+7380 killhouse Chinese1_House 3
+7380 killhouse Chinese2_House 3
+7380 killhouse Yunru_force_House 3
+7380 killhouse Latin_House 3
+7380 killhouse USSR_House 3
+7380 killhouse Guild3_House 3
+7380 killhouse Guild1_House 3
+7440 kill E2
+7440 kill CTNK
+7440 kill GYRO
+7440 kill DRON
+7440 kill HTK
+7440 kill SHK
+7440 kill SENT
+7440 kill FLAKT
+7440 kill DOG
+7440 kill EMPR
+7440 kill EDRN
+7440 kill DTRUCK
+7440 kill ARMA
+7440 kill DESOR
+7440 killhouse Chinese1_House 3
+7440 killhouse Chinese2_House 3
+7440 killhouse Yunru_force_House 3
+7440 killhouse Latin_House 3
+7440 killhouse USSR_House 3
+7440 killhouse Guild3_House 3
+7440 killhouse Guild1_House 3
+7450 forceshield INTRUDER 400
+7450 forceshield YURIPR 400
+7450 forceshield LIBRA 400
+7450 forceshield VIRUS 400
+7450 forceshield CABARR 400
+7500 kill E2
+7500 kill CTNK
+7500 kill GYRO
+7500 kill DRON
+7500 kill HTK
+7500 kill SHK
+7500 kill SENT
+7500 kill FLAKT
+7500 kill DOG
+7500 kill EMPR
+7500 kill EDRN
+7500 kill DTRUCK
+7500 kill ARMA
+7500 kill DESOR
+7500 killhouse Chinese1_House 3
+7500 killhouse Chinese2_House 3
+7500 killhouse Yunru_force_House 3
+7500 killhouse Latin_House 3
+7500 killhouse USSR_House 3
+7500 killhouse Guild3_House 3
+7500 killhouse Guild1_House 3
+7560 kill E2
+7560 kill CTNK
+7560 kill GYRO
+7560 kill DRON
+7560 kill HTK
+7560 kill SHK
+7560 kill SENT
+7560 kill FLAKT
+7560 kill DOG
+7560 kill EMPR
+7560 kill EDRN
+7560 kill DTRUCK
+7560 kill ARMA
+7560 kill DESOR
+7560 killhouse Chinese1_House 3
+7560 killhouse Chinese2_House 3
+7560 killhouse Yunru_force_House 3
+7560 killhouse Latin_House 3
+7560 killhouse USSR_House 3
+7560 killhouse Guild3_House 3
+7560 killhouse Guild1_House 3
+7620 kill E2
+7620 kill CTNK
+7620 kill GYRO
+7620 kill DRON
+7620 kill HTK
+7620 kill SHK
+7620 kill SENT
+7620 kill FLAKT
+7620 kill DOG
+7620 kill EMPR
+7620 kill EDRN
+7620 kill DTRUCK
+7620 kill ARMA
+7620 kill DESOR
+7620 killhouse Chinese1_House 3
+7620 killhouse Chinese2_House 3
+7620 killhouse Yunru_force_House 3
+7620 killhouse Latin_House 3
+7620 killhouse USSR_House 3
+7620 killhouse Guild3_House 3
+7620 killhouse Guild1_House 3
+7680 kill E2
+7680 kill CTNK
+7680 kill GYRO
+7680 kill DRON
+7680 kill HTK
+7680 kill SHK
+7680 kill SENT
+7680 kill FLAKT
+7680 kill DOG
+7680 kill EMPR
+7680 kill EDRN
+7680 kill DTRUCK
+7680 kill ARMA
+7680 kill DESOR
+7680 killhouse Chinese1_House 3
+7680 killhouse Chinese2_House 3
+7680 killhouse Yunru_force_House 3
+7680 killhouse Latin_House 3
+7680 killhouse USSR_House 3
+7680 killhouse Guild3_House 3
+7680 killhouse Guild1_House 3
+7740 kill E2
+7740 kill CTNK
+7740 kill GYRO
+7740 kill DRON
+7740 kill HTK
+7740 kill SHK
+7740 kill SENT
+7740 kill FLAKT
+7740 kill DOG
+7740 kill EMPR
+7740 kill EDRN
+7740 kill DTRUCK
+7740 kill ARMA
+7740 kill DESOR
+7740 killhouse Chinese1_House 3
+7740 killhouse Chinese2_House 3
+7740 killhouse Yunru_force_House 3
+7740 killhouse Latin_House 3
+7740 killhouse USSR_House 3
+7740 killhouse Guild3_House 3
+7740 killhouse Guild1_House 3
+7750 forceshield INTRUDER 400
+7750 forceshield YURIPR 400
+7750 forceshield LIBRA 400
+7750 forceshield VIRUS 400
+7750 forceshield CABARR 400
+7800 kill E2
+7800 kill CTNK
+7800 kill GYRO
+7800 kill DRON
+7800 kill HTK
+7800 kill SHK
+7800 kill SENT
+7800 kill FLAKT
+7800 kill DOG
+7800 kill EMPR
+7800 kill EDRN
+7800 kill DTRUCK
+7800 kill ARMA
+7800 kill DESOR
+7800 killhouse Chinese1_House 3
+7800 killhouse Chinese2_House 3
+7800 killhouse Yunru_force_House 3
+7800 killhouse Latin_House 3
+7800 killhouse USSR_House 3
+7800 killhouse Guild3_House 3
+7800 killhouse Guild1_House 3
+7860 kill E2
+7860 kill CTNK
+7860 kill GYRO
+7860 kill DRON
+7860 kill HTK
+7860 kill SHK
+7860 kill SENT
+7860 kill FLAKT
+7860 kill DOG
+7860 kill EMPR
+7860 kill EDRN
+7860 kill DTRUCK
+7860 kill ARMA
+7860 kill DESOR
+7860 killhouse Chinese1_House 3
+7860 killhouse Chinese2_House 3
+7860 killhouse Yunru_force_House 3
+7860 killhouse Latin_House 3
+7860 killhouse USSR_House 3
+7860 killhouse Guild3_House 3
+7860 killhouse Guild1_House 3
+7920 kill E2
+7920 kill CTNK
+7920 kill GYRO
+7920 kill DRON
+7920 kill HTK
+7920 kill SHK
+7920 kill SENT
+7920 kill FLAKT
+7920 kill DOG
+7920 kill EMPR
+7920 kill EDRN
+7920 kill DTRUCK
+7920 kill ARMA
+7920 kill DESOR
+7920 killhouse Chinese1_House 3
+7920 killhouse Chinese2_House 3
+7920 killhouse Yunru_force_House 3
+7920 killhouse Latin_House 3
+7920 killhouse USSR_House 3
+7920 killhouse Guild3_House 3
+7920 killhouse Guild1_House 3
+7980 kill E2
+7980 kill CTNK
+7980 kill GYRO
+7980 kill DRON
+7980 kill HTK
+7980 kill SHK
+7980 kill SENT
+7980 kill FLAKT
+7980 kill DOG
+7980 kill EMPR
+7980 kill EDRN
+7980 kill DTRUCK
+7980 kill ARMA
+7980 kill DESOR
+7980 killhouse Chinese1_House 3
+7980 killhouse Chinese2_House 3
+7980 killhouse Yunru_force_House 3
+7980 killhouse Latin_House 3
+7980 killhouse USSR_House 3
+7980 killhouse Guild3_House 3
+7980 killhouse Guild1_House 3
+8040 kill E2
+8040 kill CTNK
+8040 kill GYRO
+8040 kill DRON
+8040 kill HTK
+8040 kill SHK
+8040 kill SENT
+8040 kill FLAKT
+8040 kill DOG
+8040 kill EMPR
+8040 kill EDRN
+8040 kill DTRUCK
+8040 kill ARMA
+8040 kill DESOR
+8040 killhouse Chinese1_House 3
+8040 killhouse Chinese2_House 3
+8040 killhouse Yunru_force_House 3
+8040 killhouse Latin_House 3
+8040 killhouse USSR_House 3
+8040 killhouse Guild3_House 3
+8040 killhouse Guild1_House 3
+8050 forceshield INTRUDER 400
+8050 forceshield YURIPR 400
+8050 forceshield LIBRA 400
+8050 forceshield VIRUS 400
+8050 forceshield CABARR 400
+8100 kill E2
+8100 kill CTNK
+8100 kill GYRO
+8100 kill DRON
+8100 kill HTK
+8100 kill SHK
+8100 kill SENT
+8100 kill FLAKT
+8100 kill DOG
+8100 kill EMPR
+8100 kill EDRN
+8100 kill DTRUCK
+8100 kill ARMA
+8100 kill DESOR
+8100 killhouse Chinese1_House 3
+8100 killhouse Chinese2_House 3
+8100 killhouse Yunru_force_House 3
+8100 killhouse Latin_House 3
+8100 killhouse USSR_House 3
+8100 killhouse Guild3_House 3
+8100 killhouse Guild1_House 3
+8160 kill E2
+8160 kill CTNK
+8160 kill GYRO
+8160 kill DRON
+8160 kill HTK
+8160 kill SHK
+8160 kill SENT
+8160 kill FLAKT
+8160 kill DOG
+8160 kill EMPR
+8160 kill EDRN
+8160 kill DTRUCK
+8160 kill ARMA
+8160 kill DESOR
+8160 killhouse Chinese1_House 3
+8160 killhouse Chinese2_House 3
+8160 killhouse Yunru_force_House 3
+8160 killhouse Latin_House 3
+8160 killhouse USSR_House 3
+8160 killhouse Guild3_House 3
+8160 killhouse Guild1_House 3
+8220 kill E2
+8220 kill CTNK
+8220 kill GYRO
+8220 kill DRON
+8220 kill HTK
+8220 kill SHK
+8220 kill SENT
+8220 kill FLAKT
+8220 kill DOG
+8220 kill EMPR
+8220 kill EDRN
+8220 kill DTRUCK
+8220 kill ARMA
+8220 kill DESOR
+8220 killhouse Chinese1_House 3
+8220 killhouse Chinese2_House 3
+8220 killhouse Yunru_force_House 3
+8220 killhouse Latin_House 3
+8220 killhouse USSR_House 3
+8220 killhouse Guild3_House 3
+8220 killhouse Guild1_House 3
+8280 kill E2
+8280 kill CTNK
+8280 kill GYRO
+8280 kill DRON
+8280 kill HTK
+8280 kill SHK
+8280 kill SENT
+8280 kill FLAKT
+8280 kill DOG
+8280 kill EMPR
+8280 kill EDRN
+8280 kill DTRUCK
+8280 kill ARMA
+8280 kill DESOR
+8280 killhouse Chinese1_House 3
+8280 killhouse Chinese2_House 3
+8280 killhouse Yunru_force_House 3
+8280 killhouse Latin_House 3
+8280 killhouse USSR_House 3
+8280 killhouse Guild3_House 3
+8280 killhouse Guild1_House 3
+8340 kill E2
+8340 kill CTNK
+8340 kill GYRO
+8340 kill DRON
+8340 kill HTK
+8340 kill SHK
+8340 kill SENT
+8340 kill FLAKT
+8340 kill DOG
+8340 kill EMPR
+8340 kill EDRN
+8340 kill DTRUCK
+8340 kill ARMA
+8340 kill DESOR
+8340 killhouse Chinese1_House 3
+8340 killhouse Chinese2_House 3
+8340 killhouse Yunru_force_House 3
+8340 killhouse Latin_House 3
+8340 killhouse USSR_House 3
+8340 killhouse Guild3_House 3
+8340 killhouse Guild1_House 3
+8350 forceshield INTRUDER 400
+8350 forceshield YURIPR 400
+8350 forceshield LIBRA 400
+8350 forceshield VIRUS 400
+8350 forceshield CABARR 400
+8400 kill E2
+8400 kill CTNK
+8400 kill GYRO
+8400 kill DRON
+8400 kill HTK
+8400 kill SHK
+8400 kill SENT
+8400 kill FLAKT
+8400 kill DOG
+8400 kill EMPR
+8400 kill EDRN
+8400 kill DTRUCK
+8400 kill ARMA
+8400 kill DESOR
+8400 killhouse Chinese1_House 3
+8400 killhouse Chinese2_House 3
+8400 killhouse Yunru_force_House 3
+8400 killhouse Latin_House 3
+8400 killhouse USSR_House 3
+8400 killhouse Guild3_House 3
+8400 killhouse Guild1_House 3
+8460 kill E2
+8460 kill CTNK
+8460 kill GYRO
+8460 kill DRON
+8460 kill HTK
+8460 kill SHK
+8460 kill SENT
+8460 kill FLAKT
+8460 kill DOG
+8460 kill EMPR
+8460 kill EDRN
+8460 kill DTRUCK
+8460 kill ARMA
+8460 kill DESOR
+8460 killhouse Chinese1_House 3
+8460 killhouse Chinese2_House 3
+8460 killhouse Yunru_force_House 3
+8460 killhouse Latin_House 3
+8460 killhouse USSR_House 3
+8460 killhouse Guild3_House 3
+8460 killhouse Guild1_House 3
+8520 kill E2
+8520 kill CTNK
+8520 kill GYRO
+8520 kill DRON
+8520 kill HTK
+8520 kill SHK
+8520 kill SENT
+8520 kill FLAKT
+8520 kill DOG
+8520 kill EMPR
+8520 kill EDRN
+8520 kill DTRUCK
+8520 kill ARMA
+8520 kill DESOR
+8520 killhouse Chinese1_House 3
+8520 killhouse Chinese2_House 3
+8520 killhouse Yunru_force_House 3
+8520 killhouse Latin_House 3
+8520 killhouse USSR_House 3
+8520 killhouse Guild3_House 3
+8520 killhouse Guild1_House 3
+8580 kill E2
+8580 kill CTNK
+8580 kill GYRO
+8580 kill DRON
+8580 kill HTK
+8580 kill SHK
+8580 kill SENT
+8580 kill FLAKT
+8580 kill DOG
+8580 kill EMPR
+8580 kill EDRN
+8580 kill DTRUCK
+8580 kill ARMA
+8580 kill DESOR
+8580 killhouse Chinese1_House 3
+8580 killhouse Chinese2_House 3
+8580 killhouse Yunru_force_House 3
+8580 killhouse Latin_House 3
+8580 killhouse USSR_House 3
+8580 killhouse Guild3_House 3
+8580 killhouse Guild1_House 3
+8640 kill E2
+8640 kill CTNK
+8640 kill GYRO
+8640 kill DRON
+8640 kill HTK
+8640 kill SHK
+8640 kill SENT
+8640 kill FLAKT
+8640 kill DOG
+8640 kill EMPR
+8640 kill EDRN
+8640 kill DTRUCK
+8640 kill ARMA
+8640 kill DESOR
+8640 killhouse Chinese1_House 3
+8640 killhouse Chinese2_House 3
+8640 killhouse Yunru_force_House 3
+8640 killhouse Latin_House 3
+8640 killhouse USSR_House 3
+8640 killhouse Guild3_House 3
+8640 killhouse Guild1_House 3
+8650 forceshield INTRUDER 400
+8650 forceshield YURIPR 400
+8650 forceshield LIBRA 400
+8650 forceshield VIRUS 400
+8650 forceshield CABARR 400
+8700 kill E2
+8700 kill CTNK
+8700 kill GYRO
+8700 kill DRON
+8700 kill HTK
+8700 kill SHK
+8700 kill SENT
+8700 kill FLAKT
+8700 kill DOG
+8700 kill EMPR
+8700 kill EDRN
+8700 kill DTRUCK
+8700 kill ARMA
+8700 kill DESOR
+8700 killhouse Chinese1_House 3
+8700 killhouse Chinese2_House 3
+8700 killhouse Yunru_force_House 3
+8700 killhouse Latin_House 3
+8700 killhouse USSR_House 3
+8700 killhouse Guild3_House 3
+8700 killhouse Guild1_House 3
+8760 kill E2
+8760 kill CTNK
+8760 kill GYRO
+8760 kill DRON
+8760 kill HTK
+8760 kill SHK
+8760 kill SENT
+8760 kill FLAKT
+8760 kill DOG
+8760 kill EMPR
+8760 kill EDRN
+8760 kill DTRUCK
+8760 kill ARMA
+8760 kill DESOR
+8760 killhouse Chinese1_House 3
+8760 killhouse Chinese2_House 3
+8760 killhouse Yunru_force_House 3
+8760 killhouse Latin_House 3
+8760 killhouse USSR_House 3
+8760 killhouse Guild3_House 3
+8760 killhouse Guild1_House 3
+8820 kill E2
+8820 kill CTNK
+8820 kill GYRO
+8820 kill DRON
+8820 kill HTK
+8820 kill SHK
+8820 kill SENT
+8820 kill FLAKT
+8820 kill DOG
+8820 kill EMPR
+8820 kill EDRN
+8820 kill DTRUCK
+8820 kill ARMA
+8820 kill DESOR
+8820 killhouse Chinese1_House 3
+8820 killhouse Chinese2_House 3
+8820 killhouse Yunru_force_House 3
+8820 killhouse Latin_House 3
+8820 killhouse USSR_House 3
+8820 killhouse Guild3_House 3
+8820 killhouse Guild1_House 3
+8880 kill E2
+8880 kill CTNK
+8880 kill GYRO
+8880 kill DRON
+8880 kill HTK
+8880 kill SHK
+8880 kill SENT
+8880 kill FLAKT
+8880 kill DOG
+8880 kill EMPR
+8880 kill EDRN
+8880 kill DTRUCK
+8880 kill ARMA
+8880 kill DESOR
+8880 killhouse Chinese1_House 3
+8880 killhouse Chinese2_House 3
+8880 killhouse Yunru_force_House 3
+8880 killhouse Latin_House 3
+8880 killhouse USSR_House 3
+8880 killhouse Guild3_House 3
+8880 killhouse Guild1_House 3
+8940 kill E2
+8940 kill CTNK
+8940 kill GYRO
+8940 kill DRON
+8940 kill HTK
+8940 kill SHK
+8940 kill SENT
+8940 kill FLAKT
+8940 kill DOG
+8940 kill EMPR
+8940 kill EDRN
+8940 kill DTRUCK
+8940 kill ARMA
+8940 kill DESOR
+8940 killhouse Chinese1_House 3
+8940 killhouse Chinese2_House 3
+8940 killhouse Yunru_force_House 3
+8940 killhouse Latin_House 3
+8940 killhouse USSR_House 3
+8940 killhouse Guild3_House 3
+8940 killhouse Guild1_House 3
+8950 forceshield INTRUDER 400
+8950 forceshield YURIPR 400
+8950 forceshield LIBRA 400
+8950 forceshield VIRUS 400
+8950 forceshield CABARR 400
+9000 kill E2
+9000 kill CTNK
+9000 kill GYRO
+9000 kill DRON
+9000 kill HTK
+9000 kill SHK
+9000 kill SENT
+9000 kill FLAKT
+9000 kill DOG
+9000 kill EMPR
+9000 kill EDRN
+9000 kill DTRUCK
+9000 kill ARMA
+9000 kill DESOR
+9000 killhouse Chinese1_House 3
+9000 killhouse Chinese2_House 3
+9000 killhouse Yunru_force_House 3
+9000 killhouse Latin_House 3
+9000 killhouse USSR_House 3
+9000 killhouse Guild3_House 3
+9000 killhouse Guild1_House 3
+9000 forceshield RAVA 300
+9060 kill E2
+9060 kill CTNK
+9060 kill GYRO
+9060 kill DRON
+9060 kill HTK
+9060 kill SHK
+9060 kill SENT
+9060 kill FLAKT
+9060 kill DOG
+9060 kill EMPR
+9060 kill EDRN
+9060 kill DTRUCK
+9060 kill ARMA
+9060 kill DESOR
+9060 killhouse Chinese1_House 3
+9060 killhouse Chinese2_House 3
+9060 killhouse Yunru_force_House 3
+9060 killhouse Latin_House 3
+9060 killhouse USSR_House 3
+9060 killhouse Guild3_House 3
+9060 killhouse Guild1_House 3
+9100 move RAVA 100 118
+9120 kill E2
+9120 kill CTNK
+9120 kill GYRO
+9120 kill DRON
+9120 kill HTK
+9120 kill SHK
+9120 kill SENT
+9120 kill FLAKT
+9120 kill DOG
+9120 kill EMPR
+9120 kill EDRN
+9120 kill DTRUCK
+9120 kill ARMA
+9120 kill DESOR
+9120 killhouse Chinese1_House 3
+9120 killhouse Chinese2_House 3
+9120 killhouse Yunru_force_House 3
+9120 killhouse Latin_House 3
+9120 killhouse USSR_House 3
+9120 killhouse Guild3_House 3
+9120 killhouse Guild1_House 3
+9180 kill E2
+9180 kill CTNK
+9180 kill GYRO
+9180 kill DRON
+9180 kill HTK
+9180 kill SHK
+9180 kill SENT
+9180 kill FLAKT
+9180 kill DOG
+9180 kill EMPR
+9180 kill EDRN
+9180 kill DTRUCK
+9180 kill ARMA
+9180 kill DESOR
+9180 killhouse Chinese1_House 3
+9180 killhouse Chinese2_House 3
+9180 killhouse Yunru_force_House 3
+9180 killhouse Latin_House 3
+9180 killhouse USSR_House 3
+9180 killhouse Guild3_House 3
+9180 killhouse Guild1_House 3
+9200 forceshield RAVA 300
+9240 kill E2
+9240 kill CTNK
+9240 kill GYRO
+9240 kill DRON
+9240 kill HTK
+9240 kill SHK
+9240 kill SENT
+9240 kill FLAKT
+9240 kill DOG
+9240 kill EMPR
+9240 kill EDRN
+9240 kill DTRUCK
+9240 kill ARMA
+9240 kill DESOR
+9240 killhouse Chinese1_House 3
+9240 killhouse Chinese2_House 3
+9240 killhouse Yunru_force_House 3
+9240 killhouse Latin_House 3
+9240 killhouse USSR_House 3
+9240 killhouse Guild3_House 3
+9240 killhouse Guild1_House 3
+9250 forceshield INTRUDER 400
+9250 forceshield YURIPR 400
+9250 forceshield LIBRA 400
+9250 forceshield VIRUS 400
+9250 forceshield CABARR 400
+9300 kill E2
+9300 kill CTNK
+9300 kill GYRO
+9300 kill DRON
+9300 kill HTK
+9300 kill SHK
+9300 kill SENT
+9300 kill FLAKT
+9300 kill DOG
+9300 kill EMPR
+9300 kill EDRN
+9300 kill DTRUCK
+9300 kill ARMA
+9300 kill DESOR
+9300 killhouse Chinese1_House 3
+9300 killhouse Chinese2_House 3
+9300 killhouse Yunru_force_House 3
+9300 killhouse Latin_House 3
+9300 killhouse USSR_House 3
+9300 killhouse Guild3_House 3
+9300 killhouse Guild1_House 3
+9360 kill E2
+9360 kill CTNK
+9360 kill GYRO
+9360 kill DRON
+9360 kill HTK
+9360 kill SHK
+9360 kill SENT
+9360 kill FLAKT
+9360 kill DOG
+9360 kill EMPR
+9360 kill EDRN
+9360 kill DTRUCK
+9360 kill ARMA
+9360 kill DESOR
+9360 killhouse Chinese1_House 3
+9360 killhouse Chinese2_House 3
+9360 killhouse Yunru_force_House 3
+9360 killhouse Latin_House 3
+9360 killhouse USSR_House 3
+9360 killhouse Guild3_House 3
+9360 killhouse Guild1_House 3
+9400 forceshield RAVA 300
+9420 kill E2
+9420 kill CTNK
+9420 kill GYRO
+9420 kill DRON
+9420 kill HTK
+9420 kill SHK
+9420 kill SENT
+9420 kill FLAKT
+9420 kill DOG
+9420 kill EMPR
+9420 kill EDRN
+9420 kill DTRUCK
+9420 kill ARMA
+9420 kill DESOR
+9420 killhouse Chinese1_House 3
+9420 killhouse Chinese2_House 3
+9420 killhouse Yunru_force_House 3
+9420 killhouse Latin_House 3
+9420 killhouse USSR_House 3
+9420 killhouse Guild3_House 3
+9420 killhouse Guild1_House 3
+9480 kill E2
+9480 kill CTNK
+9480 kill GYRO
+9480 kill DRON
+9480 kill HTK
+9480 kill SHK
+9480 kill SENT
+9480 kill FLAKT
+9480 kill DOG
+9480 kill EMPR
+9480 kill EDRN
+9480 kill DTRUCK
+9480 kill ARMA
+9480 kill DESOR
+9480 killhouse Chinese1_House 3
+9480 killhouse Chinese2_House 3
+9480 killhouse Yunru_force_House 3
+9480 killhouse Latin_House 3
+9480 killhouse USSR_House 3
+9480 killhouse Guild3_House 3
+9480 killhouse Guild1_House 3
+9500 where RAVA
+9540 kill E2
+9540 kill CTNK
+9540 kill GYRO
+9540 kill DRON
+9540 kill HTK
+9540 kill SHK
+9540 kill SENT
+9540 kill FLAKT
+9540 kill DOG
+9540 kill EMPR
+9540 kill EDRN
+9540 kill DTRUCK
+9540 kill ARMA
+9540 kill DESOR
+9540 killhouse Chinese1_House 3
+9540 killhouse Chinese2_House 3
+9540 killhouse Yunru_force_House 3
+9540 killhouse Latin_House 3
+9540 killhouse USSR_House 3
+9540 killhouse Guild3_House 3
+9540 killhouse Guild1_House 3
+9550 forceshield INTRUDER 400
+9550 forceshield YURIPR 400
+9550 forceshield LIBRA 400
+9550 forceshield VIRUS 400
+9550 forceshield CABARR 400
+9600 kill E2
+9600 kill CTNK
+9600 kill GYRO
+9600 kill DRON
+9600 kill HTK
+9600 kill SHK
+9600 kill SENT
+9600 kill FLAKT
+9600 kill DOG
+9600 kill EMPR
+9600 kill EDRN
+9600 kill DTRUCK
+9600 kill ARMA
+9600 kill DESOR
+9600 killhouse Chinese1_House 3
+9600 killhouse Chinese2_House 3
+9600 killhouse Yunru_force_House 3
+9600 killhouse Latin_House 3
+9600 killhouse USSR_House 3
+9600 killhouse Guild3_House 3
+9600 killhouse Guild1_House 3
+9600 forceshield RAVA 300
+9660 kill E2
+9660 kill CTNK
+9660 kill GYRO
+9660 kill DRON
+9660 kill HTK
+9660 kill SHK
+9660 kill SENT
+9660 kill FLAKT
+9660 kill DOG
+9660 kill EMPR
+9660 kill EDRN
+9660 kill DTRUCK
+9660 kill ARMA
+9660 kill DESOR
+9660 killhouse Chinese1_House 3
+9660 killhouse Chinese2_House 3
+9660 killhouse Yunru_force_House 3
+9660 killhouse Latin_House 3
+9660 killhouse USSR_House 3
+9660 killhouse Guild3_House 3
+9660 killhouse Guild1_House 3
+9720 kill E2
+9720 kill CTNK
+9720 kill GYRO
+9720 kill DRON
+9720 kill HTK
+9720 kill SHK
+9720 kill SENT
+9720 kill FLAKT
+9720 kill DOG
+9720 kill EMPR
+9720 kill EDRN
+9720 kill DTRUCK
+9720 kill ARMA
+9720 kill DESOR
+9720 killhouse Chinese1_House 3
+9720 killhouse Chinese2_House 3
+9720 killhouse Yunru_force_House 3
+9720 killhouse Latin_House 3
+9720 killhouse USSR_House 3
+9720 killhouse Guild3_House 3
+9720 killhouse Guild1_House 3
+9780 kill E2
+9780 kill CTNK
+9780 kill GYRO
+9780 kill DRON
+9780 kill HTK
+9780 kill SHK
+9780 kill SENT
+9780 kill FLAKT
+9780 kill DOG
+9780 kill EMPR
+9780 kill EDRN
+9780 kill DTRUCK
+9780 kill ARMA
+9780 kill DESOR
+9780 killhouse Chinese1_House 3
+9780 killhouse Chinese2_House 3
+9780 killhouse Yunru_force_House 3
+9780 killhouse Latin_House 3
+9780 killhouse USSR_House 3
+9780 killhouse Guild3_House 3
+9780 killhouse Guild1_House 3
+9800 forceshield RAVA 300
+9840 kill E2
+9840 kill CTNK
+9840 kill GYRO
+9840 kill DRON
+9840 kill HTK
+9840 kill SHK
+9840 kill SENT
+9840 kill FLAKT
+9840 kill DOG
+9840 kill EMPR
+9840 kill EDRN
+9840 kill DTRUCK
+9840 kill ARMA
+9840 kill DESOR
+9840 killhouse Chinese1_House 3
+9840 killhouse Chinese2_House 3
+9840 killhouse Yunru_force_House 3
+9840 killhouse Latin_House 3
+9840 killhouse USSR_House 3
+9840 killhouse Guild3_House 3
+9840 killhouse Guild1_House 3
+9850 forceshield INTRUDER 400
+9850 forceshield YURIPR 400
+9850 forceshield LIBRA 400
+9850 forceshield VIRUS 400
+9850 forceshield CABARR 400
+9900 kill E2
+9900 kill CTNK
+9900 kill GYRO
+9900 kill DRON
+9900 kill HTK
+9900 kill SHK
+9900 kill SENT
+9900 kill FLAKT
+9900 kill DOG
+9900 kill EMPR
+9900 kill EDRN
+9900 kill DTRUCK
+9900 kill ARMA
+9900 kill DESOR
+9900 killhouse Chinese1_House 3
+9900 killhouse Chinese2_House 3
+9900 killhouse Yunru_force_House 3
+9900 killhouse Latin_House 3
+9900 killhouse USSR_House 3
+9900 killhouse Guild3_House 3
+9900 killhouse Guild1_House 3
+9960 kill E2
+9960 kill CTNK
+9960 kill GYRO
+9960 kill DRON
+9960 kill HTK
+9960 kill SHK
+9960 kill SENT
+9960 kill FLAKT
+9960 kill DOG
+9960 kill EMPR
+9960 kill EDRN
+9960 kill DTRUCK
+9960 kill ARMA
+9960 kill DESOR
+9960 killhouse Chinese1_House 3
+9960 killhouse Chinese2_House 3
+9960 killhouse Yunru_force_House 3
+9960 killhouse Latin_House 3
+9960 killhouse USSR_House 3
+9960 killhouse Guild3_House 3
+9960 killhouse Guild1_House 3
+10000 forceshield RAVA 300
+10000 where RAVA
+10020 kill E2
+10020 kill CTNK
+10020 kill GYRO
+10020 kill DRON
+10020 kill HTK
+10020 kill SHK
+10020 kill SENT
+10020 kill FLAKT
+10020 kill DOG
+10020 kill EMPR
+10020 kill EDRN
+10020 kill DTRUCK
+10020 kill ARMA
+10020 kill DESOR
+10020 killhouse Chinese1_House 3
+10020 killhouse Chinese2_House 3
+10020 killhouse Yunru_force_House 3
+10020 killhouse Latin_House 3
+10020 killhouse USSR_House 3
+10020 killhouse Guild3_House 3
+10020 killhouse Guild1_House 3
+10080 kill E2
+10080 kill CTNK
+10080 kill GYRO
+10080 kill DRON
+10080 kill HTK
+10080 kill SHK
+10080 kill SENT
+10080 kill FLAKT
+10080 kill DOG
+10080 kill EMPR
+10080 kill EDRN
+10080 kill DTRUCK
+10080 kill ARMA
+10080 kill DESOR
+10080 killhouse Chinese1_House 3
+10080 killhouse Chinese2_House 3
+10080 killhouse Yunru_force_House 3
+10080 killhouse Latin_House 3
+10080 killhouse USSR_House 3
+10080 killhouse Guild3_House 3
+10080 killhouse Guild1_House 3
+10140 kill E2
+10140 kill CTNK
+10140 kill GYRO
+10140 kill DRON
+10140 kill HTK
+10140 kill SHK
+10140 kill SENT
+10140 kill FLAKT
+10140 kill DOG
+10140 kill EMPR
+10140 kill EDRN
+10140 kill DTRUCK
+10140 kill ARMA
+10140 kill DESOR
+10140 killhouse Chinese1_House 3
+10140 killhouse Chinese2_House 3
+10140 killhouse Yunru_force_House 3
+10140 killhouse Latin_House 3
+10140 killhouse USSR_House 3
+10140 killhouse Guild3_House 3
+10140 killhouse Guild1_House 3
+10150 forceshield INTRUDER 400
+10150 forceshield YURIPR 400
+10150 forceshield LIBRA 400
+10150 forceshield VIRUS 400
+10150 forceshield CABARR 400
+10200 kill E2
+10200 kill CTNK
+10200 kill GYRO
+10200 kill DRON
+10200 kill HTK
+10200 kill SHK
+10200 kill SENT
+10200 kill FLAKT
+10200 kill DOG
+10200 kill EMPR
+10200 kill EDRN
+10200 kill DTRUCK
+10200 kill ARMA
+10200 kill DESOR
+10200 killhouse Chinese1_House 3
+10200 killhouse Chinese2_House 3
+10200 killhouse Yunru_force_House 3
+10200 killhouse Latin_House 3
+10200 killhouse USSR_House 3
+10200 killhouse Guild3_House 3
+10200 killhouse Guild1_House 3
+10200 forceshield RAVA 300
+10260 kill E2
+10260 kill CTNK
+10260 kill GYRO
+10260 kill DRON
+10260 kill HTK
+10260 kill SHK
+10260 kill SENT
+10260 kill FLAKT
+10260 kill DOG
+10260 kill EMPR
+10260 kill EDRN
+10260 kill DTRUCK
+10260 kill ARMA
+10260 kill DESOR
+10260 killhouse Chinese1_House 3
+10260 killhouse Chinese2_House 3
+10260 killhouse Yunru_force_House 3
+10260 killhouse Latin_House 3
+10260 killhouse USSR_House 3
+10260 killhouse Guild3_House 3
+10260 killhouse Guild1_House 3
+10320 kill E2
+10320 kill CTNK
+10320 kill GYRO
+10320 kill DRON
+10320 kill HTK
+10320 kill SHK
+10320 kill SENT
+10320 kill FLAKT
+10320 kill DOG
+10320 kill EMPR
+10320 kill EDRN
+10320 kill DTRUCK
+10320 kill ARMA
+10320 kill DESOR
+10320 killhouse Chinese1_House 3
+10320 killhouse Chinese2_House 3
+10320 killhouse Yunru_force_House 3
+10320 killhouse Latin_House 3
+10320 killhouse USSR_House 3
+10320 killhouse Guild3_House 3
+10320 killhouse Guild1_House 3
+10380 kill E2
+10380 kill CTNK
+10380 kill GYRO
+10380 kill DRON
+10380 kill HTK
+10380 kill SHK
+10380 kill SENT
+10380 kill FLAKT
+10380 kill DOG
+10380 kill EMPR
+10380 kill EDRN
+10380 kill DTRUCK
+10380 kill ARMA
+10380 kill DESOR
+10380 killhouse Chinese1_House 3
+10380 killhouse Chinese2_House 3
+10380 killhouse Yunru_force_House 3
+10380 killhouse Latin_House 3
+10380 killhouse USSR_House 3
+10380 killhouse Guild3_House 3
+10380 killhouse Guild1_House 3
+10400 forceshield RAVA 300
+10440 kill E2
+10440 kill CTNK
+10440 kill GYRO
+10440 kill DRON
+10440 kill HTK
+10440 kill SHK
+10440 kill SENT
+10440 kill FLAKT
+10440 kill DOG
+10440 kill EMPR
+10440 kill EDRN
+10440 kill DTRUCK
+10440 kill ARMA
+10440 kill DESOR
+10440 killhouse Chinese1_House 3
+10440 killhouse Chinese2_House 3
+10440 killhouse Yunru_force_House 3
+10440 killhouse Latin_House 3
+10440 killhouse USSR_House 3
+10440 killhouse Guild3_House 3
+10440 killhouse Guild1_House 3
+10450 forceshield INTRUDER 400
+10450 forceshield YURIPR 400
+10450 forceshield LIBRA 400
+10450 forceshield VIRUS 400
+10450 forceshield CABARR 400
+10500 kill E2
+10500 kill CTNK
+10500 kill GYRO
+10500 kill DRON
+10500 kill HTK
+10500 kill SHK
+10500 kill SENT
+10500 kill FLAKT
+10500 kill DOG
+10500 kill EMPR
+10500 kill EDRN
+10500 kill DTRUCK
+10500 kill ARMA
+10500 kill DESOR
+10500 killhouse Chinese1_House 3
+10500 killhouse Chinese2_House 3
+10500 killhouse Yunru_force_House 3
+10500 killhouse Latin_House 3
+10500 killhouse USSR_House 3
+10500 killhouse Guild3_House 3
+10500 killhouse Guild1_House 3
+10500 where RAVA
+10560 kill E2
+10560 kill CTNK
+10560 kill GYRO
+10560 kill DRON
+10560 kill HTK
+10560 kill SHK
+10560 kill SENT
+10560 kill FLAKT
+10560 kill DOG
+10560 kill EMPR
+10560 kill EDRN
+10560 kill DTRUCK
+10560 kill ARMA
+10560 kill DESOR
+10560 killhouse Chinese1_House 3
+10560 killhouse Chinese2_House 3
+10560 killhouse Yunru_force_House 3
+10560 killhouse Latin_House 3
+10560 killhouse USSR_House 3
+10560 killhouse Guild3_House 3
+10560 killhouse Guild1_House 3
+10600 forceshield RAVA 300
+10620 kill E2
+10620 kill CTNK
+10620 kill GYRO
+10620 kill DRON
+10620 kill HTK
+10620 kill SHK
+10620 kill SENT
+10620 kill FLAKT
+10620 kill DOG
+10620 kill EMPR
+10620 kill EDRN
+10620 kill DTRUCK
+10620 kill ARMA
+10620 kill DESOR
+10620 killhouse Chinese1_House 3
+10620 killhouse Chinese2_House 3
+10620 killhouse Yunru_force_House 3
+10620 killhouse Latin_House 3
+10620 killhouse USSR_House 3
+10620 killhouse Guild3_House 3
+10620 killhouse Guild1_House 3
+10680 kill E2
+10680 kill CTNK
+10680 kill GYRO
+10680 kill DRON
+10680 kill HTK
+10680 kill SHK
+10680 kill SENT
+10680 kill FLAKT
+10680 kill DOG
+10680 kill EMPR
+10680 kill EDRN
+10680 kill DTRUCK
+10680 kill ARMA
+10680 kill DESOR
+10680 killhouse Chinese1_House 3
+10680 killhouse Chinese2_House 3
+10680 killhouse Yunru_force_House 3
+10680 killhouse Latin_House 3
+10680 killhouse USSR_House 3
+10680 killhouse Guild3_House 3
+10680 killhouse Guild1_House 3
+10740 kill E2
+10740 kill CTNK
+10740 kill GYRO
+10740 kill DRON
+10740 kill HTK
+10740 kill SHK
+10740 kill SENT
+10740 kill FLAKT
+10740 kill DOG
+10740 kill EMPR
+10740 kill EDRN
+10740 kill DTRUCK
+10740 kill ARMA
+10740 kill DESOR
+10740 killhouse Chinese1_House 3
+10740 killhouse Chinese2_House 3
+10740 killhouse Yunru_force_House 3
+10740 killhouse Latin_House 3
+10740 killhouse USSR_House 3
+10740 killhouse Guild3_House 3
+10740 killhouse Guild1_House 3
+10750 forceshield INTRUDER 400
+10750 forceshield YURIPR 400
+10750 forceshield LIBRA 400
+10750 forceshield VIRUS 400
+10750 forceshield CABARR 400
+10800 kill E2
+10800 kill CTNK
+10800 kill GYRO
+10800 kill DRON
+10800 kill HTK
+10800 kill SHK
+10800 kill SENT
+10800 kill FLAKT
+10800 kill DOG
+10800 kill EMPR
+10800 kill EDRN
+10800 kill DTRUCK
+10800 kill ARMA
+10800 kill DESOR
+10800 killhouse Chinese1_House 3
+10800 killhouse Chinese2_House 3
+10800 killhouse Yunru_force_House 3
+10800 killhouse Latin_House 3
+10800 killhouse USSR_House 3
+10800 killhouse Guild3_House 3
+10800 killhouse Guild1_House 3
+10800 forceshield RAVA 300
+10860 kill E2
+10860 kill CTNK
+10860 kill GYRO
+10860 kill DRON
+10860 kill HTK
+10860 kill SHK
+10860 kill SENT
+10860 kill FLAKT
+10860 kill DOG
+10860 kill EMPR
+10860 kill EDRN
+10860 kill DTRUCK
+10860 kill ARMA
+10860 kill DESOR
+10860 killhouse Chinese1_House 3
+10860 killhouse Chinese2_House 3
+10860 killhouse Yunru_force_House 3
+10860 killhouse Latin_House 3
+10860 killhouse USSR_House 3
+10860 killhouse Guild3_House 3
+10860 killhouse Guild1_House 3
+10920 kill E2
+10920 kill CTNK
+10920 kill GYRO
+10920 kill DRON
+10920 kill HTK
+10920 kill SHK
+10920 kill SENT
+10920 kill FLAKT
+10920 kill DOG
+10920 kill EMPR
+10920 kill EDRN
+10920 kill DTRUCK
+10920 kill ARMA
+10920 kill DESOR
+10920 killhouse Chinese1_House 3
+10920 killhouse Chinese2_House 3
+10920 killhouse Yunru_force_House 3
+10920 killhouse Latin_House 3
+10920 killhouse USSR_House 3
+10920 killhouse Guild3_House 3
+10920 killhouse Guild1_House 3
+10980 kill E2
+10980 kill CTNK
+10980 kill GYRO
+10980 kill DRON
+10980 kill HTK
+10980 kill SHK
+10980 kill SENT
+10980 kill FLAKT
+10980 kill DOG
+10980 kill EMPR
+10980 kill EDRN
+10980 kill DTRUCK
+10980 kill ARMA
+10980 kill DESOR
+10980 killhouse Chinese1_House 3
+10980 killhouse Chinese2_House 3
+10980 killhouse Yunru_force_House 3
+10980 killhouse Latin_House 3
+10980 killhouse USSR_House 3
+10980 killhouse Guild3_House 3
+10980 killhouse Guild1_House 3
+11000 forceshield RAVA 300
+11000 where RAVA
+11040 kill E2
+11040 kill CTNK
+11040 kill GYRO
+11040 kill DRON
+11040 kill HTK
+11040 kill SHK
+11040 kill SENT
+11040 kill FLAKT
+11040 kill DOG
+11040 kill EMPR
+11040 kill EDRN
+11040 kill DTRUCK
+11040 kill ARMA
+11040 kill DESOR
+11040 killhouse Chinese1_House 3
+11040 killhouse Chinese2_House 3
+11040 killhouse Yunru_force_House 3
+11040 killhouse Latin_House 3
+11040 killhouse USSR_House 3
+11040 killhouse Guild3_House 3
+11040 killhouse Guild1_House 3
+11050 forceshield INTRUDER 400
+11050 forceshield YURIPR 400
+11050 forceshield LIBRA 400
+11050 forceshield VIRUS 400
+11050 forceshield CABARR 400
+11100 kill E2
+11100 kill CTNK
+11100 kill GYRO
+11100 kill DRON
+11100 kill HTK
+11100 kill SHK
+11100 kill SENT
+11100 kill FLAKT
+11100 kill DOG
+11100 kill EMPR
+11100 kill EDRN
+11100 kill DTRUCK
+11100 kill ARMA
+11100 kill DESOR
+11100 killhouse Chinese1_House 3
+11100 killhouse Chinese2_House 3
+11100 killhouse Yunru_force_House 3
+11100 killhouse Latin_House 3
+11100 killhouse USSR_House 3
+11100 killhouse Guild3_House 3
+11100 killhouse Guild1_House 3
+11160 kill E2
+11160 kill CTNK
+11160 kill GYRO
+11160 kill DRON
+11160 kill HTK
+11160 kill SHK
+11160 kill SENT
+11160 kill FLAKT
+11160 kill DOG
+11160 kill EMPR
+11160 kill EDRN
+11160 kill DTRUCK
+11160 kill ARMA
+11160 kill DESOR
+11160 killhouse Chinese1_House 3
+11160 killhouse Chinese2_House 3
+11160 killhouse Yunru_force_House 3
+11160 killhouse Latin_House 3
+11160 killhouse USSR_House 3
+11160 killhouse Guild3_House 3
+11160 killhouse Guild1_House 3
+11200 forceshield RAVA 300
+11220 kill E2
+11220 kill CTNK
+11220 kill GYRO
+11220 kill DRON
+11220 kill HTK
+11220 kill SHK
+11220 kill SENT
+11220 kill FLAKT
+11220 kill DOG
+11220 kill EMPR
+11220 kill EDRN
+11220 kill DTRUCK
+11220 kill ARMA
+11220 kill DESOR
+11220 killhouse Chinese1_House 3
+11220 killhouse Chinese2_House 3
+11220 killhouse Yunru_force_House 3
+11220 killhouse Latin_House 3
+11220 killhouse USSR_House 3
+11220 killhouse Guild3_House 3
+11220 killhouse Guild1_House 3
+11280 kill E2
+11280 kill CTNK
+11280 kill GYRO
+11280 kill DRON
+11280 kill HTK
+11280 kill SHK
+11280 kill SENT
+11280 kill FLAKT
+11280 kill DOG
+11280 kill EMPR
+11280 kill EDRN
+11280 kill DTRUCK
+11280 kill ARMA
+11280 kill DESOR
+11280 killhouse Chinese1_House 3
+11280 killhouse Chinese2_House 3
+11280 killhouse Yunru_force_House 3
+11280 killhouse Latin_House 3
+11280 killhouse USSR_House 3
+11280 killhouse Guild3_House 3
+11280 killhouse Guild1_House 3
+11340 kill E2
+11340 kill CTNK
+11340 kill GYRO
+11340 kill DRON
+11340 kill HTK
+11340 kill SHK
+11340 kill SENT
+11340 kill FLAKT
+11340 kill DOG
+11340 kill EMPR
+11340 kill EDRN
+11340 kill DTRUCK
+11340 kill ARMA
+11340 kill DESOR
+11340 killhouse Chinese1_House 3
+11340 killhouse Chinese2_House 3
+11340 killhouse Yunru_force_House 3
+11340 killhouse Latin_House 3
+11340 killhouse USSR_House 3
+11340 killhouse Guild3_House 3
+11340 killhouse Guild1_House 3
+11350 forceshield INTRUDER 400
+11350 forceshield YURIPR 400
+11350 forceshield LIBRA 400
+11350 forceshield VIRUS 400
+11350 forceshield CABARR 400
+11400 kill E2
+11400 kill CTNK
+11400 kill GYRO
+11400 kill DRON
+11400 kill HTK
+11400 kill SHK
+11400 kill SENT
+11400 kill FLAKT
+11400 kill DOG
+11400 kill EMPR
+11400 kill EDRN
+11400 kill DTRUCK
+11400 kill ARMA
+11400 kill DESOR
+11400 killhouse Chinese1_House 3
+11400 killhouse Chinese2_House 3
+11400 killhouse Yunru_force_House 3
+11400 killhouse Latin_House 3
+11400 killhouse USSR_House 3
+11400 killhouse Guild3_House 3
+11400 killhouse Guild1_House 3
+11400 forceshield RAVA 300
+11460 kill E2
+11460 kill CTNK
+11460 kill GYRO
+11460 kill DRON
+11460 kill HTK
+11460 kill SHK
+11460 kill SENT
+11460 kill FLAKT
+11460 kill DOG
+11460 kill EMPR
+11460 kill EDRN
+11460 kill DTRUCK
+11460 kill ARMA
+11460 kill DESOR
+11460 killhouse Chinese1_House 3
+11460 killhouse Chinese2_House 3
+11460 killhouse Yunru_force_House 3
+11460 killhouse Latin_House 3
+11460 killhouse USSR_House 3
+11460 killhouse Guild3_House 3
+11460 killhouse Guild1_House 3
+11500 move VIRUS 97 138
+11500 where RAVA
+11520 kill E2
+11520 kill CTNK
+11520 kill GYRO
+11520 kill DRON
+11520 kill HTK
+11520 kill SHK
+11520 kill SENT
+11520 kill FLAKT
+11520 kill DOG
+11520 kill EMPR
+11520 kill EDRN
+11520 kill DTRUCK
+11520 kill ARMA
+11520 kill DESOR
+11520 killhouse Chinese1_House 3
+11520 killhouse Chinese2_House 3
+11520 killhouse Yunru_force_House 3
+11520 killhouse Latin_House 3
+11520 killhouse USSR_House 3
+11520 killhouse Guild3_House 3
+11520 killhouse Guild1_House 3
+11580 kill E2
+11580 kill CTNK
+11580 kill GYRO
+11580 kill DRON
+11580 kill HTK
+11580 kill SHK
+11580 kill SENT
+11580 kill FLAKT
+11580 kill DOG
+11580 kill EMPR
+11580 kill EDRN
+11580 kill DTRUCK
+11580 kill ARMA
+11580 kill DESOR
+11580 killhouse Chinese1_House 3
+11580 killhouse Chinese2_House 3
+11580 killhouse Yunru_force_House 3
+11580 killhouse Latin_House 3
+11580 killhouse USSR_House 3
+11580 killhouse Guild3_House 3
+11580 killhouse Guild1_House 3
+11600 forceshield RAVA 300
+11640 kill E2
+11640 kill CTNK
+11640 kill GYRO
+11640 kill DRON
+11640 kill HTK
+11640 kill SHK
+11640 kill SENT
+11640 kill FLAKT
+11640 kill DOG
+11640 kill EMPR
+11640 kill EDRN
+11640 kill DTRUCK
+11640 kill ARMA
+11640 kill DESOR
+11640 killhouse Chinese1_House 3
+11640 killhouse Chinese2_House 3
+11640 killhouse Yunru_force_House 3
+11640 killhouse Latin_House 3
+11640 killhouse USSR_House 3
+11640 killhouse Guild3_House 3
+11640 killhouse Guild1_House 3
+11650 forceshield INTRUDER 400
+11650 forceshield YURIPR 400
+11650 forceshield LIBRA 400
+11650 forceshield VIRUS 400
+11650 forceshield CABARR 400
+11700 kill E2
+11700 kill CTNK
+11700 kill GYRO
+11700 kill DRON
+11700 kill HTK
+11700 kill SHK
+11700 kill SENT
+11700 kill FLAKT
+11700 kill DOG
+11700 kill EMPR
+11700 kill EDRN
+11700 kill DTRUCK
+11700 kill ARMA
+11700 kill DESOR
+11700 killhouse Chinese1_House 3
+11700 killhouse Chinese2_House 3
+11700 killhouse Yunru_force_House 3
+11700 killhouse Latin_House 3
+11700 killhouse USSR_House 3
+11700 killhouse Guild3_House 3
+11700 killhouse Guild1_House 3
+11700 move VIRUS 97 138
+11760 kill E2
+11760 kill CTNK
+11760 kill GYRO
+11760 kill DRON
+11760 kill HTK
+11760 kill SHK
+11760 kill SENT
+11760 kill FLAKT
+11760 kill DOG
+11760 kill EMPR
+11760 kill EDRN
+11760 kill DTRUCK
+11760 kill ARMA
+11760 kill DESOR
+11760 killhouse Chinese1_House 3
+11760 killhouse Chinese2_House 3
+11760 killhouse Yunru_force_House 3
+11760 killhouse Latin_House 3
+11760 killhouse USSR_House 3
+11760 killhouse Guild3_House 3
+11760 killhouse Guild1_House 3
+11800 forceshield RAVA 300
+11820 kill E2
+11820 kill CTNK
+11820 kill GYRO
+11820 kill DRON
+11820 kill HTK
+11820 kill SHK
+11820 kill SENT
+11820 kill FLAKT
+11820 kill DOG
+11820 kill EMPR
+11820 kill EDRN
+11820 kill DTRUCK
+11820 kill ARMA
+11820 kill DESOR
+11820 killhouse Chinese1_House 3
+11820 killhouse Chinese2_House 3
+11820 killhouse Yunru_force_House 3
+11820 killhouse Latin_House 3
+11820 killhouse USSR_House 3
+11820 killhouse Guild3_House 3
+11820 killhouse Guild1_House 3
+11880 kill E2
+11880 kill CTNK
+11880 kill GYRO
+11880 kill DRON
+11880 kill HTK
+11880 kill SHK
+11880 kill SENT
+11880 kill FLAKT
+11880 kill DOG
+11880 kill EMPR
+11880 kill EDRN
+11880 kill DTRUCK
+11880 kill ARMA
+11880 kill DESOR
+11880 killhouse Chinese1_House 3
+11880 killhouse Chinese2_House 3
+11880 killhouse Yunru_force_House 3
+11880 killhouse Latin_House 3
+11880 killhouse USSR_House 3
+11880 killhouse Guild3_House 3
+11880 killhouse Guild1_House 3
+11900 move VIRUS 97 138
+11940 kill E2
+11940 kill CTNK
+11940 kill GYRO
+11940 kill DRON
+11940 kill HTK
+11940 kill SHK
+11940 kill SENT
+11940 kill FLAKT
+11940 kill DOG
+11940 kill EMPR
+11940 kill EDRN
+11940 kill DTRUCK
+11940 kill ARMA
+11940 kill DESOR
+11940 killhouse Chinese1_House 3
+11940 killhouse Chinese2_House 3
+11940 killhouse Yunru_force_House 3
+11940 killhouse Latin_House 3
+11940 killhouse USSR_House 3
+11940 killhouse Guild3_House 3
+11940 killhouse Guild1_House 3
+11950 forceshield INTRUDER 400
+11950 forceshield YURIPR 400
+11950 forceshield LIBRA 400
+11950 forceshield VIRUS 400
+11950 forceshield CABARR 400
+12000 kill E2
+12000 kill CTNK
+12000 kill GYRO
+12000 kill DRON
+12000 kill HTK
+12000 kill SHK
+12000 kill SENT
+12000 kill FLAKT
+12000 kill DOG
+12000 kill EMPR
+12000 kill EDRN
+12000 kill DTRUCK
+12000 kill ARMA
+12000 kill DESOR
+12000 killhouse Chinese1_House 3
+12000 killhouse Chinese2_House 3
+12000 killhouse Yunru_force_House 3
+12000 killhouse Latin_House 3
+12000 killhouse USSR_House 3
+12000 killhouse Guild3_House 3
+12000 killhouse Guild1_House 3
+12000 forceshield RAVA 300
+12000 where RAVA
+12060 kill E2
+12060 kill CTNK
+12060 kill GYRO
+12060 kill DRON
+12060 kill HTK
+12060 kill SHK
+12060 kill SENT
+12060 kill FLAKT
+12060 kill DOG
+12060 kill EMPR
+12060 kill EDRN
+12060 kill DTRUCK
+12060 kill ARMA
+12060 kill DESOR
+12060 killhouse Chinese1_House 3
+12060 killhouse Chinese2_House 3
+12060 killhouse Yunru_force_House 3
+12060 killhouse Latin_House 3
+12060 killhouse USSR_House 3
+12060 killhouse Guild3_House 3
+12060 killhouse Guild1_House 3
+12120 kill E2
+12120 kill CTNK
+12120 kill GYRO
+12120 kill DRON
+12120 kill HTK
+12120 kill SHK
+12120 kill SENT
+12120 kill FLAKT
+12120 kill DOG
+12120 kill EMPR
+12120 kill EDRN
+12120 kill DTRUCK
+12120 kill ARMA
+12120 kill DESOR
+12120 killhouse Chinese1_House 3
+12120 killhouse Chinese2_House 3
+12120 killhouse Yunru_force_House 3
+12120 killhouse Latin_House 3
+12120 killhouse USSR_House 3
+12120 killhouse Guild3_House 3
+12120 killhouse Guild1_House 3
+12180 kill E2
+12180 kill CTNK
+12180 kill GYRO
+12180 kill DRON
+12180 kill HTK
+12180 kill SHK
+12180 kill SENT
+12180 kill FLAKT
+12180 kill DOG
+12180 kill EMPR
+12180 kill EDRN
+12180 kill DTRUCK
+12180 kill ARMA
+12180 kill DESOR
+12180 killhouse Chinese1_House 3
+12180 killhouse Chinese2_House 3
+12180 killhouse Yunru_force_House 3
+12180 killhouse Latin_House 3
+12180 killhouse USSR_House 3
+12180 killhouse Guild3_House 3
+12180 killhouse Guild1_House 3
+12200 forceshield RAVA 300
+12240 kill E2
+12240 kill CTNK
+12240 kill GYRO
+12240 kill DRON
+12240 kill HTK
+12240 kill SHK
+12240 kill SENT
+12240 kill FLAKT
+12240 kill DOG
+12240 kill EMPR
+12240 kill EDRN
+12240 kill DTRUCK
+12240 kill ARMA
+12240 kill DESOR
+12240 killhouse Chinese1_House 3
+12240 killhouse Chinese2_House 3
+12240 killhouse Yunru_force_House 3
+12240 killhouse Latin_House 3
+12240 killhouse USSR_House 3
+12240 killhouse Guild3_House 3
+12240 killhouse Guild1_House 3
+12250 forceshield INTRUDER 400
+12250 forceshield YURIPR 400
+12250 forceshield LIBRA 400
+12250 forceshield VIRUS 400
+12250 forceshield CABARR 400
+12300 kill E2
+12300 kill CTNK
+12300 kill GYRO
+12300 kill DRON
+12300 kill HTK
+12300 kill SHK
+12300 kill SENT
+12300 kill FLAKT
+12300 kill DOG
+12300 kill EMPR
+12300 kill EDRN
+12300 kill DTRUCK
+12300 kill ARMA
+12300 kill DESOR
+12300 killhouse Chinese1_House 3
+12300 killhouse Chinese2_House 3
+12300 killhouse Yunru_force_House 3
+12300 killhouse Latin_House 3
+12300 killhouse USSR_House 3
+12300 killhouse Guild3_House 3
+12300 killhouse Guild1_House 3
+12360 kill E2
+12360 kill CTNK
+12360 kill GYRO
+12360 kill DRON
+12360 kill HTK
+12360 kill SHK
+12360 kill SENT
+12360 kill FLAKT
+12360 kill DOG
+12360 kill EMPR
+12360 kill EDRN
+12360 kill DTRUCK
+12360 kill ARMA
+12360 kill DESOR
+12360 killhouse Chinese1_House 3
+12360 killhouse Chinese2_House 3
+12360 killhouse Yunru_force_House 3
+12360 killhouse Latin_House 3
+12360 killhouse USSR_House 3
+12360 killhouse Guild3_House 3
+12360 killhouse Guild1_House 3
+12400 forceshield RAVA 300
+12420 kill E2
+12420 kill CTNK
+12420 kill GYRO
+12420 kill DRON
+12420 kill HTK
+12420 kill SHK
+12420 kill SENT
+12420 kill FLAKT
+12420 kill DOG
+12420 kill EMPR
+12420 kill EDRN
+12420 kill DTRUCK
+12420 kill ARMA
+12420 kill DESOR
+12420 killhouse Chinese1_House 3
+12420 killhouse Chinese2_House 3
+12420 killhouse Yunru_force_House 3
+12420 killhouse Latin_House 3
+12420 killhouse USSR_House 3
+12420 killhouse Guild3_House 3
+12420 killhouse Guild1_House 3
+12480 kill E2
+12480 kill CTNK
+12480 kill GYRO
+12480 kill DRON
+12480 kill HTK
+12480 kill SHK
+12480 kill SENT
+12480 kill FLAKT
+12480 kill DOG
+12480 kill EMPR
+12480 kill EDRN
+12480 kill DTRUCK
+12480 kill ARMA
+12480 kill DESOR
+12480 killhouse Chinese1_House 3
+12480 killhouse Chinese2_House 3
+12480 killhouse Yunru_force_House 3
+12480 killhouse Latin_House 3
+12480 killhouse USSR_House 3
+12480 killhouse Guild3_House 3
+12480 killhouse Guild1_House 3
+12500 where RAVA
+12510 forceshield RAVA 20000
+12510 forceshield VIRUS 20000
+12510 forceshield LIBRA 20000
+12520 strikeobj LIBRA 97 138 30 all VIRUS
+12620 strikeobj LIBRA 97 138 30 all VIRUS
+12720 strikeobj LIBRA 97 138 30 all VIRUS
+12820 strikeobj LIBRA 97 138 30 all VIRUS
+12920 strikeobj LIBRA 97 138 30 all VIRUS
+12930 waittrigger 01000150 3000
+12931 stop VIRUS
+12932 where VIRUS
+12932 where LIBRA
+12932 where RAVA
+12940 strikeobj LIBRA 97 138 30 all RAVA
+12940 where RAVA
+12940 where LIBRA
+13040 strikeobj LIBRA 97 138 30 all RAVA
+13040 where RAVA
+13040 where LIBRA
+13140 strikeobj LIBRA 97 138 30 all RAVA
+13140 where RAVA
+13140 where LIBRA
+13240 strikeobj LIBRA 97 138 30 all RAVA
+13240 where RAVA
+13240 where LIBRA
+13340 strikeobj LIBRA 97 138 30 all RAVA
+13340 where RAVA
+13340 where LIBRA
+13440 strikeobj LIBRA 97 138 30 all RAVA
+13440 where RAVA
+13440 where LIBRA
+13540 strikeobj LIBRA 97 138 30 all RAVA
+13540 where RAVA
+13540 where LIBRA
+13640 strikeobj LIBRA 97 138 30 all RAVA
+13640 where RAVA
+13640 where LIBRA
+13740 strikeobj LIBRA 97 138 30 all RAVA
+13740 where RAVA
+13740 where LIBRA
+13840 strikeobj LIBRA 97 138 30 all RAVA
+13840 where RAVA
+13840 where LIBRA
+13940 strikeobj LIBRA 97 138 30 all RAVA
+13940 where RAVA
+13940 where LIBRA
+14000 waittrigger 01000163 100
+14010 move RAVA 55 68
+14010 where RAVA
+14310 move RAVA 55 68
+14310 where RAVA
+14610 move RAVA 55 68
+14610 where RAVA
+14910 move RAVA 55 68
+14910 where RAVA
+15210 move RAVA 55 68
+15210 where RAVA
+15510 move RAVA 55 68
+15510 where RAVA
+15810 move RAVA 55 68
+15810 where RAVA
+16110 move RAVA 55 68
+16110 where RAVA
+16410 move RAVA 55 68
+16410 where RAVA
+16710 move RAVA 55 68
+16710 where RAVA
+17010 move RAVA 55 68
+17010 where RAVA
+17020 waittrigger 01000171 2000
+17620 quit
