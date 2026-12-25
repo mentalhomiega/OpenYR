@@ -1,0 +1,22 @@
+; Plays the match that lan-running-look.txt looks at (host); see that file.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -BinDir <copy of bin\Release> -Script src-agent125/tests/autotest/lan-running-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 300 -Filter "AUTOTEST|UISCRIPT|Exception"
+; Manual: needs the other copies (see above).
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui click new
+ui waitfor color-pick 60
+ui waittext players|Guest2 200
+ui wait 9000
+ui click go
+ui wait 2000
+0 continuewin
+0 continuelose
+0 keepscore
+40 select AMCV
+60 command DeployObject
+7000 quit

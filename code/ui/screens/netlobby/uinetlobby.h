@@ -260,9 +260,9 @@ struct UINetLobbyState
 	std::vector<std::string> NotReady;
 	bool ForceOpen = false;
 	std::string ForceText;
-	bool CanJoin = false;   // The Network games list has a game picked other than the lobby itself.
-	bool CanWatch = false;  // The picked game runs and its host lets people watch.
-	std::string JoinLabel;  // What the Join button reads: Watch for such a game.
+	bool CanJoin = false;   // The Network games list has a game picked that can be joined or watched.
+	std::string JoinLabel;  // What the Join button reads: Watch for a running game its host lets people watch, Running for another.
+	std::string JoinTip;
 	/// Set by the presenter: whether a player the host may remove is picked in the list, and the kick button's tip.
 	bool CanKick = false;
 	std::string KickTip;

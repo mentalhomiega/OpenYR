@@ -1,5 +1,5 @@
 ; The guest of lan-late-second-host.txt; see that file. After the first match it opens the LAN page again and looks at the host's second match.
-; Expected: "AUTOTEST text #join" reads Join and not Watch.
+; Expected: "AUTOTEST text #join" reads Running and not Watch.
 ; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -BinDir <copy of bin\Release> -Script tests/autotest/lan-late-second-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 420 -Filter "AUTOTEST|WATCH|Exception"
 ; Manual: needs the host (see above).
 ui waitfor backdrop

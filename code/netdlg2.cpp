@@ -769,6 +769,12 @@ bool Net2Can_Watch_Game(void)
 }
 
 
+bool Net2Game_Closed(void)
+{
+	return(CurGame >= 1 && CurGame < Session.Games.Count() && !Session.Games[CurGame]->Game.IsOpen);
+}
+
+
 /// <summary>
 /// What the game list says about the mods of the game at that place: nothing when neither its host nor this machine runs
 /// any, or when its host is an older build that does not say.

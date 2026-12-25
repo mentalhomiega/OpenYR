@@ -70,7 +70,7 @@ Each recorded hash is compared on its frame. The debug log gets `REPLAY mismatch
 
 ## Late spectators
 
-A match in the LAN lobby can be watched by people who come after it has started. The host switches Late Spectators on in the room; it is off each time a room opens, and guests see it. In the Network games list of another machine the running game then has a Watch button in place of Join. The spectator sees the match with a delay, three minutes unless a mod sets `LateSpectatorDelay` in `[Lobby]` of its `mod.ini`, so that watching tells a player's friends nothing they can use.
+A match in the LAN lobby can be watched by people who come after it has started. The host switches Late Spectators on in the room; it is off each time a room opens, and guests see it. In the Network games list of another machine the running game then has a Watch button in place of Join; a running game that is not offered to spectators reads Running, and the button is off. The spectator sees the match with a delay, three minutes unless a mod sets `LateSpectatorDelay` in `[Lobby]` of its `mod.ini`, so that watching tells a player's friends nothing they can use.
 
 The host's game serves the recording of the match as it is made, whether or not `RecordReplays` writes it to a file, and the spectator's game plays it as a replay that is still growing. The spectator takes no part in the match: the players' machines wait for nothing from late spectators and take no orders from them. What [Watching a replay](#watching-a-replay) says holds for them too.
 

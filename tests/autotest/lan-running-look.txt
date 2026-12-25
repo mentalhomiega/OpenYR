@@ -1,0 +1,32 @@
+; A third machine in the LAN lobby looks at the game of lan-running-host.txt before and after it starts.
+; Expected: "#join" reads Join and is on, then reads Running and is off, and a click on it adds no line to the chat. When the host runs
+; lan-running-late-host.txt, which allows late spectators, it reads Watch and is on.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -BinDir <copy of bin\Release> -Script src-agent125/tests/autotest/lan-running-look.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 300 -Filter "AUTOTEST|UISCRIPT|Exception"
+; Manual: needs three game copies with OPENYR_LAN_MEET=1, one for each script, with Handle=Hosty, Guest2 and Guest3 in [MultiPlayer] and Map=XMP03T4.MAP in [LAN].
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui waittext Hosty's Game 240
+ui wait 500
+ui choose Hosty's Game
+ui wait 500
+ui text #join
+ui disabled join
+ui shot lan-running-open
+ui wait 40000
+ui choose [Hosty's Game]
+ui wait 1500
+ui text #join
+ui disabled join
+ui hover join
+ui wait 600
+ui shot lan-running-running
+ui pointer join 0.5 0.5
+ui wait 1500
+ui text #chat
+ui shot lan-running-after
+ui quit

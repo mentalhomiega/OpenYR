@@ -511,9 +511,13 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 		state.Game = Net2CurrentGame() < 0 ? 0 : Net2CurrentGame();
 	}
 
-	state.CanJoin = state.Game >= 1;
-	state.CanWatch = Net2Can_Watch_Game();
-	state.JoinLabel = state.CanWatch ? "Watch" : Fetch_String(TXT_JOIN);
+	bool const watch = Net2Can_Watch_Game();
+	bool const running = !watch && Net2Game_Closed();
+	state.CanJoin = state.Game >= 1 && !running;
+	state.JoinLabel = watch ? "Watch" : running ? "Running" : Fetch_String(TXT_JOIN);
+	state.JoinTip = watch ? "This match is running. Watch it with a delay."
+		: running ? "This match is running, so nobody can join it. Its host does not offer it to spectators."
+		: state.CanJoin ? "Join the picked game." : "Pick a game from the list first.";
 	state.LateRow = state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST;
 	state.LateSpectators = Watch_Live_Allowed();
 	state.LateTip = Late_Spectator_Tip();

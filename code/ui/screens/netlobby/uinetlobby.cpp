@@ -667,7 +667,7 @@ class UINetBrowserViewClass : public UINetLobbyViewClass
 				&& model.Bind("games", &state.Games)
 				&& model.Bind("game", &state.Game)
 				&& model.Bind("canjoin", &state.CanJoin)
-				&& model.Bind("canwatch", &state.CanWatch)
+				&& model.Bind("jointip", &state.JoinTip)
 				&& model.Bind("joinlabel", &state.JoinLabel)
 				&& model.Bind("handle", &state.Handle));
 		}

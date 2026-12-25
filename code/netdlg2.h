@@ -62,6 +62,8 @@ void Net2_Set_Map(int index);
 // Joins the open game that is picked, or leaves the lobby to watch a running one whose host allows it.
 void Net2Join_Game(void);
 bool Net2Can_Watch_Game(void);
+// Whether the picked game is running, or about to, so that nobody can join it.
+bool Net2Game_Closed(void);
 std::string Net2Game_Mods(int index);
 
 // Whether the player left the lobby to watch a match, and where its host is. Asking forgets it.
