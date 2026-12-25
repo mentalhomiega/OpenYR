@@ -12,13 +12,22 @@
 
 #pragma once
 
+#include <string>
+
 class Cell;
 class CellClass;
 class HouseClass;
 
-// Does the person at this machine only watch the match on screen? True for a Spectator's seat and while a replay plays. A
-// player with a seat in the match is no watcher, not even once beaten.
+// Does the person at this machine only watch the match on screen? True for a Spectator's seat, while a replay plays, and for a
+// player who is out of a match that others play on. A player beaten in coach mode is no watcher: they keep their allies' view.
 bool Is_Watching_Match(void);
+
+// Was the local player beaten, or did they surrender, in a match that others play on? True in coach mode too.
+bool Is_Out_Of_Match(void);
+
+// The line the interface keeps at the top of the map: the replay's label, or for a player who is out how to leave. Empty while
+// neither holds. The spectator interface shows both in its own places.
+std::string Match_Label_Text(void);
 
 // Does the spectator interface stand in place of the build panel and the command bar? It does for a watcher in the modern
 // interface style.

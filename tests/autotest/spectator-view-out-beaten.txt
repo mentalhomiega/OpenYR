@@ -1,0 +1,12 @@
+; A player beaten in a network match that others play on gets the spectator interface and a lasting notice. spectator-view-coach-ally.txt is the script of the other copy.
+; Expected: watchstats says watching 0 before the defeat and watching 1 with the players after it, hudlayout has a place for watch-out, and both copies stay in sync.
+; With -InterfaceStyle Classic, or with CoachMode=yes in -SettingsLines, the view stays 0 and the picture has the "You are out" line at the top of the map.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_netsync.ps1 -Build agent125 -Map XMP22S8.MAP -AI 2 -AlliedHumans -Seconds 60 -Uncapped -InterfaceStyle Modern -Width 1280 -Height 720 -ScriptA src-agent125/tests/autotest/spectator-view-out-beaten.txt -ScriptB src-agent125/tests/autotest/spectator-view-coach-ally.txt -KeepDir <folder>
+; Manual: a network match of two copies, which run_netsync.ps1 starts.
+100 watchstats
+200 defeat player
+300 watchstats
+300 hudlayout
+301 windowshot out-beaten
+1200 watchstats
+1200 windowshot out-beaten-later

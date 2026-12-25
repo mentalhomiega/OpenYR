@@ -1197,7 +1197,7 @@ for entries beyond `HudElementId`, which its arrays and the settings sections do
 
 ## Spectator view
 
-A person who watches gets an interface of their own in the modern interface style, in place of the build panel and the command bar. `Is_Watching_Match` (`code/watchview.h`) says who that is: a person in a Spectator's seat in a skirmish, a LAN game or the online room, and anyone while a replay plays. A player with a seat in the match never gets it, not even once beaten and whether or not coach mode is on. The classic interface style keeps its sidebar for a spectator.
+A person who watches gets an interface of their own in the modern interface style, in place of the build panel and the command bar. `Is_Watching_Match` (`code/watchview.h`) says who that is: a person in a Spectator's seat in a skirmish, a LAN game or the online room, anyone while a replay plays, and a player who was beaten or surrendered in a network match that others play on. The match's last defeat changes nothing, since the score follows. A player beaten in coach mode keeps the build panel and the allies' view. The classic interface style keeps its sidebar for a spectator.
 
 | Part | Element | Where |
 |---|---|---|
@@ -1208,7 +1208,10 @@ A person who watches gets an interface of their own in the modern interface styl
 | Minimap | `watch-panel`, `watch-radar` | Top right. The radar is always on. |
 | View menu | `watch-views` | Under the minimap: Whole map, or one player. A list that would run past the bottom of the frame shows what fits, and the wheel scrolls the rest. |
 | Values | `watch-values` | Under the view menu: what the selected objects cost, for each owner. |
+| Notice | `watch-out` | Bottom centre, only for a player who is out: "You are out", "Watching the match" and a Leave Match button, which opens the leave question. |
 | Card | `watch-card` | Bottom right: the picture, name, kind, owner, cost and strength of one selected object. |
+
+A player who is out without this interface, because of the classic style or coach mode, reads "You are out. To leave: Options, Leave Match" at the top of the map for the rest of the match, in the place of the replay label (`Match_Label_Text`).
 
 The elements are entries of the element table whose `Audience` is `SPECTATOR`; the elements a watcher does not get have the audience `PLAYER`, and `HudLayoutClass::Place` answers `ABSENT` for an element of the other audience. One document, `ui/hudwatch.rml`, draws them all, also with `HudFramework=no`. With `HudFramework=yes` they follow the HUD size. The messages and the frame rate counts stand under the table.
 
@@ -1235,7 +1238,7 @@ The table takes at most two fifths of the screen's height. Players who do not fi
 What the figures count:
 
 - Kills, losses, score and money spent are the figures the game keeps for each house, as the score screen reads them. An object taken over counts as a loss of its old owner and a kill of its new one, as there.
-- Harvested, income, the values destroyed and lost and the APM are counted by `code/watchstats.cpp` from the calls `Watch_Note_Harvest`, `Watch_Note_Income`, `Watch_Note_Kill`, `Watch_Note_Loss` and `Watch_Note_Event`, only on a machine that watches. They are not saved, so after a saved game is loaded they start from zero.
+- Harvested, income, the values destroyed and lost and the APM are counted by `code/watchstats.cpp` from the calls `Watch_Note_Harvest`, `Watch_Note_Income`, `Watch_Note_Kill`, `Watch_Note_Loss` and `Watch_Note_Event` in every match but a campaign mission's, so a player who is beaten finds the figures of the whole match. They are not saved, so after a saved game is loaded they start from zero.
 - Income is the ore delivered and other money earned (oil derricks, crates, theft, bounties) in the last minute. Money returned for a sale or a cancelled order is not income.
 - APM is the person's orders in the last minute. An order to a group is one, and a computer player shows "-", since its orders are not events.
 - Army value leaves out ore miners and construction vehicles. Units inside transports and buildings count.
@@ -1250,7 +1253,7 @@ A watcher selects the units of any players together with a selection box. Select
 
 ### Checks
 
-`tests/watchtable` pins the pages, the text, the sizes at four screen sizes and with 2 to 16 players, the colours and the rates. `spectator-view-pages` and `spectator-view-16` open every page and save pictures, `spectator-view-clicks` works the menus, the minimap and a selection box by mouse, `spectator-view-refused` and `spectator-view-coach-beaten` check that a person who plays gets none of it, not even beaten in coach mode, `spectator-view-net-watch` runs a spectator in a network match, and `tests/replay/playback-spectator-view.txt` changes pages, views and the selection during a replay that must still match its recording.
+`tests/watchtable` pins the pages, the text, the sizes at four screen sizes and with 2 to 16 players, the colours and the rates. `spectator-view-pages` and `spectator-view-16` open every page and save pictures, `spectator-view-clicks` works the menus, the minimap and a selection box by mouse, `spectator-view-refused` and `spectator-view-coach-beaten` check that a person who plays gets none of it, not even beaten in coach mode, `spectator-view-net-watch` runs a spectator in a network match, `spectator-view-out-beaten` beats a player whom others outlive, `lan-out-host` has a LAN player surrender and watch, and `tests/replay/playback-spectator-view.txt` changes pages, views and the selection during a replay that must still match its recording.
 
 ## Debug console
 

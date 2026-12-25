@@ -29,6 +29,7 @@ constexpr int BAR_HEIGHT = WATCH_PICKER_HEIGHT;
 constexpr int VALUES_HEADING = 16;
 constexpr int VALUES_ROW = 17;
 constexpr int CARD_HEIGHT = 64;
+constexpr int OUT_HEIGHT = 48;
 constexpr int TEXT_GAP = 4;
 
 HudWatchInput Input;
@@ -87,6 +88,7 @@ void Watch_Hud_Update(void)
 	Input.ViewsHeight = BAR_HEIGHT + (Menu == WatchMenu::VIEWS ? ViewRows * WATCH_MENU_ROW_HEIGHT + WATCH_TABLE_PADDING : 0);
 	Input.ValuesHeight = values > 0 ? VALUES_HEADING + values * VALUES_ROW : 0;
 	Input.CardHeight = values > 0 ? CARD_HEIGHT : 0;
+	Input.OutHeight = Is_Out_Of_Match() ? OUT_HEIGHT : 0;
 	Input.TextTop = (HUD_MARGIN + BAR_HEIGHT + TEXT_GAP + (Table.Height > 0 ? Table.Height + TEXT_GAP : 0)) * scale / 100;
 }
 

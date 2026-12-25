@@ -92,7 +92,7 @@ void Advance_Clock(void)
 
 Counts * Counts_Of(HouseClass const * house)
 {
-	return(house != NULL && Is_Watching_Match() ? &Counted[House_Slot(house)] : NULL);
+	return(house != NULL && Session.Type != GAME_NORMAL ? &Counted[House_Slot(house)] : NULL);
 }
 
 

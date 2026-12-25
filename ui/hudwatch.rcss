@@ -516,3 +516,19 @@
 {
 	text-align: right;
 }
+
+#out-text
+{
+	position: absolute;
+	left: 12em;
+	top: 7em;
+}
+
+#out-leave
+{
+	position: absolute;
+	right: 11em;
+	top: 11em;
+	width: 96em;
+	height: 26em;
+}

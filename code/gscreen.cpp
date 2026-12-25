@@ -739,11 +739,12 @@ static void Draw_Frame_Rates(Surface & surface)
 
 
 /// <summary>
-/// Draws the replay label at the top centre of the game view, so that a replay is never mistaken for a live game.
+/// Draws the match label at the top centre of the game view, so that a replay is never mistaken for a live game and a player
+/// who is out of the match knows it.
 /// </summary>
-static void Draw_Replay_Label(Surface & surface)
+static void Draw_Match_Label(Surface & surface)
 {
-	std::string const label = Replay_Label_Text();
+	std::string const label = Match_Label_Text();
 	Fancy_Text_Print(label.c_str(), surface, surface.Get_Rect(), Point2D(ScreenTacticalRect.X + ScreenTacticalRect.Width / 2, ScreenTacticalRect.Y + 6),
 		Fetch_Scheme_By_Name("Yellow"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW | TPF_CENTER));
 }
@@ -937,8 +938,8 @@ void GScreenClass::Render(void)
 			Draw_Frame_Rates(*LogicalSurface);
 		}
 
-		if (hud && Replay_Is_Playing() && !UIHud.Replaces("replay-label") && !Spectator_View_On()) {
-			Draw_Replay_Label(*LogicalSurface);
+		if (hud && UI_Hud_Replay_Wanted() && !UIHud.Replaces("replay-label") && !Spectator_View_On()) {
+			Draw_Match_Label(*LogicalSurface);
 		}
 
 		if (hud && ToolTips != NULL) {

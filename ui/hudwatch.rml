@@ -53,5 +53,9 @@
 		<div id="card-text"><div class="t big">{{card_shown.name}}</div><div class="t">{{card_shown.kind}}</div><div class="t dim">{{card_shown.owner}}</div></div>
 		<div id="card-numbers"><div class="t big">{{card_shown.cost}}</div><div class="t dim">{{card_shown.health}}</div></div>
 	</div>
+	<div id="watch-out" class="box" data-if="is_out" data-style-left="out.left" data-style-top="out.top" data-style-width="out.width" data-style-height="out.height"><div class="frame chrome" data-style-font-size="line"><div class="chrome-fill" data-style-image-color="solid"></div><div class="chrome-edge" data-style-image-color="border"></div></div>
+		<div id="out-text"><div class="t big">You are out</div><div class="t">Watching the match</div></div>
+		<div id="out-leave" class="takes button" data-event-click="queue('leave')"><div class="face" data-style-font-size="line"><div class="face-fill" data-style-image-color="face"></div><div class="face-line" data-style-image-color="border"></div><div class="face-glow"></div></div><div class="t middle">Leave Match</div></div>
+	</div>
 </body>
 </rml>

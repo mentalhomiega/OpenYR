@@ -34,6 +34,7 @@ namespace
 
 HouseClass * Watched = NULL;
 bool IsWhole = false;
+bool IsOut = false;
 
 
 // Makes everything that is kept between draws again for the view chosen now.
@@ -51,12 +52,44 @@ void Refresh_View(void)
 	Map.Flag_To_Redraw(GS_REDRAW_ALL);
 }
 
+
+// Notes the local player's defeat in a match that others play on. A defeat that ends the match flags the player to win or
+// lose at once, and then the interface stays as it is until the score.
+void Note_Defeat(void)
+{
+	bool const beaten = PlayerPtr != NULL && GameActive && Session.Type != GAME_NORMAL && PlayerPtr->IsDefeated && !PlayerPtr->IsObserver
+		&& !Shellmap_Running() && !Replay_Is_Playing();
+	if (!beaten) {
+		IsOut = false;
+	} else if (!IsOut && !PlayerPtr->IsToWin && !PlayerPtr->IsToLose) {
+		IsOut = true;
+		Map.PendingObjectPtr = NULL;
+		Map.PendingObject = NULL;
+		Map.PendingHouse = HOUSE_NONE;
+		Map.Set_Cursor_Shape(NULL);
+		Map.Cancel_Order_Modes(true);
+	}
+}
+
+}
+
+
+bool Is_Out_Of_Match(void)
+{
+	return(IsOut);
+}
+
+
+std::string Match_Label_Text(void)
+{
+	return(IsOut ? "You are out. To leave: Options, Leave Match" : Replay_Label_Text());
 }
 
 
 bool Is_Watching_Match(void)
 {
-	return(PlayerPtr != NULL && GameActive && !Debug_Map && !Shellmap_Running() && (PlayerPtr->IsObserver || Replay_Is_Playing()));
+	return(PlayerPtr != NULL && GameActive && !Debug_Map && !Shellmap_Running()
+		&& (PlayerPtr->IsObserver || Replay_Is_Playing() || (IsOut && PlayerPtr->Is_Watching())));
 }
 
 
@@ -89,6 +122,7 @@ HouseClass * Watched_House(void)
 
 void Watch_View_Update(void)
 {
+	Note_Defeat();
 	if (!Is_Watching_Match()) {
 		if (Watched != NULL || IsWhole) {
 			Watch_View_Reset();
@@ -111,6 +145,7 @@ void Watch_View_Reset(void)
 {
 	Watched = NULL;
 	IsWhole = false;
+	IsOut = false;
 	Invalidate_Shroud_Filter();
 }
 

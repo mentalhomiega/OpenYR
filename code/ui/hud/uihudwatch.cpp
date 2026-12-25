@@ -130,6 +130,8 @@ struct WatchState
 	WatchBox Views;
 	WatchBox Values;
 	WatchBox Card;
+	WatchBox Out;
+	bool IsOut = false;
 	std::string Page;
 	std::string View;
 	std::string ViewSwatch;
@@ -240,6 +242,8 @@ class UIHudWatchClass : public UIHudElementClass
 		{
 			if (intent.Name == "options") {
 				Hud_Press_Button(SidebarClass::OptionsButton.ID);
+			} else if (intent.Name == "leave") {
+				SpecialDialog = SDLG_ABORT;
 			} else if (intent.Name == "menu") {
 				Watch_Hud_Toggle_Menu((WatchMenu)intent.Value);
 			} else if (intent.Name == "page") {
@@ -355,6 +359,8 @@ class UIHudWatchClass : public UIHudElementClass
 				&& model.Bind("views", &State.Views)
 				&& model.Bind("values", &State.Values)
 				&& model.Bind("card", &State.Card)
+				&& model.Bind("out", &State.Out)
+				&& model.Bind("is_out", &State.IsOut)
 				&& model.Bind("page", &State.Page)
 				&& model.Bind("view", &State.View)
 				&& model.Bind("view_swatch", &State.ViewSwatch)
@@ -424,6 +430,8 @@ class UIHudWatchClass : public UIHudElementClass
 			changed |= Assign(State.Views, box(HUD_WATCH_VIEWS), "views");
 			changed |= Assign(State.Values, box(HUD_WATCH_VALUES), "values");
 			changed |= Assign(State.Card, box(HUD_WATCH_CARD), "card");
+			changed |= Assign(State.Out, box(HUD_WATCH_OUT), "out");
+			changed |= Assign(State.IsOut, Is_Out_Of_Match(), "is_out");
 			return(changed);
 		}
 

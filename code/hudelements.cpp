@@ -100,6 +100,7 @@ constexpr int WATCH_GAP = 4;
 constexpr int WATCH_OPTIONS_WIDTH = 84;
 constexpr int WATCH_PAGES_WIDTH = 130;
 constexpr int WATCH_CLOCK_WIDTH = 92;
+constexpr int WATCH_OUT_WIDTH = 270;
 constexpr int FRAME_GRAPH_GAP = 2;
 constexpr int FRAME_GRAPH_HEIGHT = 40;
 
@@ -391,6 +392,12 @@ constexpr HudElementType Elements[] = {
 		.Id = HUD_WATCH_CARD, .Name = "watch-card", .Kind = HudKind::DOCUMENT,
 		.Modern = Laid_Out(At(HUD_WATCH_PANEL, START, START, 0, Match(HUD_WATCH_PANEL, 0)), At(HUD_SCREEN, END, END, 0, Measured(HudMeasure::WATCH_CARD_HEIGHT))),
 		.FollowsHudScale = true, .Layer = LAYER_PANEL, .Audience = HudAudience::SPECTATOR,
+	},
+	{
+		// The notice for a player who is out of the match, with its Leave button.
+		.Id = HUD_WATCH_OUT, .Name = "watch-out", .Kind = HudKind::DOCUMENT,
+		.Modern = Laid_Out(At(HUD_SCREEN, CENTER, CENTER, 0, Fixed(WATCH_OUT_WIDTH)), At(HUD_SCREEN, END, END, -HUD_MARGIN, Measured(HudMeasure::WATCH_OUT_HEIGHT))),
+		.FollowsHudScale = true, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::SPECTATOR,
 	},
 };
 
