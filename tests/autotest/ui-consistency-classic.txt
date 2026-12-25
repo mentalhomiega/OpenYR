@@ -14,6 +14,9 @@ ui text #setting-speed .caption
 ui text #pick
 ui press Cancel
 ui wait 1500
+ui waitbutton Main Menu
+ui press Main Menu
+ui wait 1000
 ui press Multiplayer
 ui waitbutton Local network (LAN) 60
 ui press Local network (LAN)

@@ -27,6 +27,9 @@ ui waitfor ok 120
 ui wait 1000
 ui click cancel
 ui waitfor backdrop
+ui waitbutton Back
+ui press Back
+ui wait 1000
 ui waitbutton Multiplayer 60
 ui press Multiplayer
 ui waitbutton Local network (LAN) 60

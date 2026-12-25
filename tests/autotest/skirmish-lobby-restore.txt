@@ -24,8 +24,6 @@ ui wait 1000
 ui shot skirmish-lobby-after-game
 ui click cancel
 ui wait 2000
-ui press Single Player
-ui wait 1500
 ui press Skirmish
 ui wait 3000
 ui shot skirmish-lobby-after-cancel

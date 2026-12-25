@@ -46,8 +46,6 @@ ui waitfor lobby-mode 120
 ui wait 1000
 ui click cancel
 ui waitfor backdrop
-ui waitbutton Single Player 60
-ui press Single Player
 ui waitbutton Load Saved Game 60
 ui press Load Saved Game
 ui waitfor files 60

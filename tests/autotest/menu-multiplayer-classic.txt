@@ -19,8 +19,6 @@ ui wait 2500
 ui shot menu-multiplayer-network-classic
 ui press Cancel
 ui wait 1500
-ui press Multiplayer
-ui wait 1500
 ui press Main Menu
 ui wait 1500
 ui shot menu-main-back-classic

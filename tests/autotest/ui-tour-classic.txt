@@ -32,6 +32,9 @@ ui key escape
 ui wait 800
 ui press Cancel
 ui wait 1500
+ui waitbutton Main Menu
+ui press Main Menu
+ui wait 1000
 ui press Multiplayer
 ui wait 1500
 ui shot TOUR-multi
@@ -62,6 +65,9 @@ ui click cancel
 ui wait 1500
 ui click cancel
 ui wait 1500
+ui waitbutton Main Menu
+ui press Main Menu
+ui wait 1000
 ui press Options
 ui wait 1500
 ui shot TOUR-options

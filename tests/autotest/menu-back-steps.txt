@@ -1,0 +1,43 @@
+; Backing out of a screen returns to the menu that opened it: the skirmish lobby to the Single Player menu and the LAN lobby
+; to the Multiplayer menu. Escape on the title menu asks before it ends the game, with Cancel as the default.
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui waitbutton Campaign
+ui press Skirmish
+ui wait 2000
+ui key escape
+ui wait 1500
+ui waitbutton Campaign
+ui shot single
+ui key escape
+ui wait 1000
+ui press Multiplayer
+ui wait 1000
+ui press Local network (LAN)
+ui wait 2000
+ui key escape
+ui wait 1500
+ui waitbutton Local network (LAN)
+ui shot multi
+ui key escape
+ui wait 1000
+ui waitbutton Single Player
+ui key escape
+ui wait 1000
+ui shot ask
+ui waitbutton Cancel
+ui key return
+ui wait 1000
+ui waitbutton Single Player
+ui key escape
+ui wait 1000
+ui key escape
+ui wait 1000
+ui waitbutton Single Player
+ui shot title
+ui key escape
+ui wait 1000
+ui press Exit Game
+ui wait 5000
+ui shot stillopen

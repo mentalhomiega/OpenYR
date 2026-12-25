@@ -29,6 +29,9 @@ ui click picker-back
 ui wait 500
 ui press Cancel
 ui wait 1500
+ui waitbutton Back
+ui press Back
+ui wait 1000
 ui press Multiplayer
 ui waitbutton Local network (LAN) 60
 ui press Local network (LAN)
@@ -48,6 +51,9 @@ ui click cancel
 ui wait 1500
 ui click cancel
 ui wait 1500
+ui waitbutton Back
+ui press Back
+ui wait 1000
 ui press Options
 ui wait 1500
 ui click tab-graphics

@@ -238,6 +238,7 @@
 #include "ui/screens/credits/uicredits.h"
 #include "ui/screens/menu/uimenu.h"
 #include "ui/screens/movies/uimovies.h"
+#include "ui/screens/msgbox/uimsgbox.h"
 #include "ui/screens/replays/uireplays.h"
 #include "ui/screens/stats/uistatspage.h"
 #include "ui/screens/version/uiversion.h"
@@ -318,9 +319,15 @@ static bool Init_Rules(void);
 static void Init_Commands(void);
 static CampaignType Choose_Campaign(void);
 
-// Set when the player backs out of a screen that the Single Player menu opened, so the title menu comes back on that menu
-// rather than on the main one.
-static bool ReopenSinglePlayerMenu = false;
+// The menu the title menu comes back on. A player who backs out of a screen that the Single Player or the Multiplayer menu
+// opened returns to that menu rather than to the main one.
+enum TitleMenuType {
+	TITLE_MENU_MAIN,
+	TITLE_MENU_SINGLE_PLAYER,
+	TITLE_MENU_MULTIPLAYER,
+};
+static TitleMenuType ReopenMenu = TITLE_MENU_MAIN;
+
 static void Init_Threads(void);
 void Version_Dialog(void);
 
@@ -1028,6 +1035,10 @@ bool Select_Game(bool )
 	/// RA2 calls this here, bugfix?
 	//Theme.Play_Song(Fetch_Main_Menu_Theme());
 
+	if (Game_Window_Close_Requested()) {
+		return(false);
+	}
+
 	Show_Mouse();
 
 restart:
@@ -1035,10 +1046,6 @@ restart:
 	process = true;
 
 	/*
-	if (Game_Window_Close_Requested()) {
-		return(false);
-	}
-
 	**	[Re]set any globals that need it, in preparation for a new scenario
 	*/
 	GameActive = true;
@@ -1184,7 +1191,7 @@ restart:
 					if (Scen->Campaign == CAMPAIGN_NONE) {
 						process = true;
 						selection = SEL_NONE;
-						ReopenSinglePlayerMenu = true;
+						ReopenMenu = TITLE_MENU_SINGLE_PLAYER;
 						break;
 					}
 
@@ -1215,7 +1222,7 @@ restart:
 						// What the failed load left behind is not the game that starts next.
 						Load_Forget_Unplayable();
 						selection = SEL_NONE;
-						ReopenSinglePlayerMenu = true;
+						ReopenMenu = TITLE_MENU_SINGLE_PLAYER;
 					}
 
 					break;
@@ -1255,6 +1262,7 @@ restart:
 							if (!Skirmish_Mode_Dialog()) {
 								Session.Type = GAME_NORMAL;
 								selection = SEL_NONE;
+								ReopenMenu = TITLE_MENU_SINGLE_PLAYER;
 							}
 							break;
 
@@ -1295,6 +1303,7 @@ restart:
 								// user hit cancel, or init failed
 								Session.Type = GAME_NORMAL;
 								selection = SEL_NONE;
+								ReopenMenu = TITLE_MENU_MULTIPLAYER;
 
 								Ipx.Shutdown();
 
@@ -3437,6 +3446,14 @@ static int Credits_Screen(void)
 }
 
 
+// Escape goes back one menu at a time, so one press too many on the title menu asks before it ends the game.
+static bool Escape_Exits(void)
+{
+	std::string const exit = StringTable.Find_UTF8("GUI:ExitGame", "Exit Game");
+	return(UI_Message_Box("Do you want to exit the game?", 1, exit.c_str(), Fetch_String(TXT_CANCEL), nullptr) == 0);
+}
+
+
 static int Single_Player_Menu(void)
 {
 	while (true) {
@@ -3650,18 +3667,21 @@ int Main_Menu(unsigned int timeout)
 		menu.Stamp.push_back(Fetch_String(TXT_COPYRIGHT));
 		UI_Menu_Place(menu);
 
-		int choice = MENU_SINGLE_PLAYER;
+		int choice = SEL_NONE;
 		if (Cinematic_Take_Reopen()) {
 			// A cinematic ended: back to the movies menu, where it was started from.
-			ReopenSinglePlayerMenu = false;
 			choice = MENU_MOVIES;
-		} else if (!ReopenSinglePlayerMenu) {
+		} else if (ReopenMenu == TITLE_MENU_SINGLE_PLAYER) {
+			choice = MENU_SINGLE_PLAYER;
+		} else if (ReopenMenu == TITLE_MENU_MULTIPLAYER) {
+			choice = MENU_MULTIPLAYER;
+		} else {
 			choice = UI_Menu_Dialog(menu, SEL_NONE, Main_Menu_Keys);
 			if (choice == SEL_NONE) {
-				choice = (MainMenuKeyResult != SEL_NONE) ? MainMenuKeyResult : SEL_EXIT;
+				choice = (MainMenuKeyResult != SEL_NONE) ? MainMenuKeyResult : Escape_Exits() ? SEL_EXIT : MENU_BACK;
 			}
 		}
-		ReopenSinglePlayerMenu = false;
+		ReopenMenu = TITLE_MENU_MAIN;
 
 		if (choice == MENU_SINGLE_PLAYER) {
 			choice = Button_Choice(UI_BUTTON_SINGLE_PLAYER, "TXT_SINGLEPLAYERBUTTON_MSG", choice);
