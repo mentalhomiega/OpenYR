@@ -1,28 +1,215 @@
-; Mental Omega Soviet 21: Meltdown (SMELT) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Mental Omega Soviet 21 Meltdown [SMELT] won by orders: no trigger is run by the test.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-smelt.txt -Mods MentalOmega -Map SMELT.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
-; Expected: game over: won from [WIN]/3.End Scenario
-; Forced: the Psychic Dominators (YAPPET) destroyed and the two launch pad captures 01000096 and 01000100 run as triggers (the real engineers walk 150 cells through the PsiCorps base; a spawned one dies to its defenders).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-win-smelt.txt -Mods MentalOmega -Map SMELT.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
+; Volkov breaks the gate at 71,101, Chitzkoi boards the fortress by a click, and the fortress destroys the Iron Curtain device and the two Psychic Dominators.
+; The map's engineers then walk through the base and capture the launch pads at 55,154 and 211,107, which ends the mission.
+; Forced: the player's units are invulnerable, the PsiCorps vehicles are destroyed as an army would, and the gates and defences on the engineers' way fall after the Dominators.
+; Expected: 01000052, 01000059, 01000067, 01000100, 01000112 and "Game end: USSR House win" near frame 21600, with no "wait timed out".
 1 triggerlog 1
-1 detaillog 0
-1 waittrigger 01000034 4000
-10 kill YAPPET
-40 runtrigger 01000096
-70 runtrigger 01000100
-410 kill YAPPET
-440 runtrigger 01000096
-470 runtrigger 01000100
-810 kill YAPPET
-840 runtrigger 01000096
-870 runtrigger 01000100
-1210 kill YAPPET
-1240 runtrigger 01000096
-1270 runtrigger 01000100
-1610 kill YAPPET
-1640 runtrigger 01000096
-1670 runtrigger 01000100
-2010 kill YAPPET
-2040 runtrigger 01000096
-2070 runtrigger 01000100
-2600 waittrigger 01000112 3000
-300 quit
+2 detaillog 0
+3 command DebugInvulnerable
+5 waittrigger 01000034 4000
+12 forceshield CHITZ 40000
+13 forceshield VOLKOV 40000
+16 move VOLKOV 72 96
+1000 where VOLKOV
+1400 where VOLKOV
+1800 where VOLKOV
+2200 where VOLKOV
+2600 where VOLKOV
+3000 where VOLKOV
+3200 where VOLKOV
+3200 waitcell VOLKOV 72 96 3 4000
+3210 strikeobj YAGATE_A 71 101 6 all VOLKOV
+3410 strikeobj YAGATE_A 71 101 6 all VOLKOV
+3610 strikeobj YAGATE_A 71 101 6 all VOLKOV
+3810 strikeobj YAGATE_A 71 101 6 all VOLKOV
+4010 strikeobj YAGATE_A 71 101 6 all VOLKOV
+4210 strikeobj YAGATE_A 71 101 6 all VOLKOV
+4300 waitgone YAGATE_A 71 101 6 2000
+4310 clickon CHITZ 71 113
+4320 waittrigger 01000052 6000
+4330 waittrigger 01000059 600
+4700 where GOTTER
+4710 strikeobj NAIRON 146 152 6 all GOTTER
+5100 strikeobj NAIRON 146 152 6 all GOTTER
+5100 where GOTTER
+5100 where NAIRON
+5400 strikeobj NAIRON 146 152 6 all GOTTER
+5400 where GOTTER
+5400 where NAIRON
+5700 strikeobj NAIRON 146 152 6 all GOTTER
+5700 where GOTTER
+5700 where NAIRON
+6000 strikeobj NAIRON 146 152 6 all GOTTER
+6000 where GOTTER
+6000 where NAIRON
+6300 strikeobj NAIRON 146 152 6 all GOTTER
+6300 where GOTTER
+6300 where NAIRON
+6600 strikeobj NAIRON 146 152 6 all GOTTER
+6600 where GOTTER
+6600 where NAIRON
+6900 strikeobj NAIRON 146 152 6 all GOTTER
+6900 where GOTTER
+6900 where NAIRON
+7200 strikeobj NAIRON 146 152 6 all GOTTER
+7200 where GOTTER
+7200 where NAIRON
+7500 strikeobj NAIRON 146 152 6 all GOTTER
+7500 where GOTTER
+7500 where NAIRON
+7800 strikeobj NAIRON 146 152 6 all GOTTER
+7800 where GOTTER
+7800 where NAIRON
+8200 strikeobj YAPPET 116 132 8 all GOTTER
+8200 where GOTTER
+8600 strikeobj YAPPET 116 132 8 all GOTTER
+8600 where GOTTER
+9000 strikeobj YAPPET 116 132 8 all GOTTER
+9000 where GOTTER
+9400 strikeobj YAPPET 116 132 8 all GOTTER
+9400 where GOTTER
+9800 strikeobj YAPPET 116 132 8 all GOTTER
+9800 where GOTTER
+10200 strikeobj YAPPET 116 132 8 all GOTTER
+10200 where GOTTER
+10600 strikeobj YAPPET 116 132 8 all GOTTER
+10600 where GOTTER
+11000 strikeobj YAPPET 116 132 8 all GOTTER
+11000 where GOTTER
+11400 strikeobj YAPPET 116 132 8 all GOTTER
+11400 where GOTTER
+11800 strikeobj YAPPET 116 132 8 all GOTTER
+11800 where GOTTER
+12100 where YAPPET
+12110 waitgone YAPPET 116 132 8 6000
+12120 waittrigger 01000067 2000
+12200 kill YAGATE_A
+12201 kill YAGATE_B
+12202 kill NAGATE_B
+12203 kill YAPSYT
+12204 kill YARAIL
+12205 kill YARIFTAI
+12206 kill YAHADE
+12207 kill GAPILL
+12208 kill NANRCT
+12209 kill GACPIL
+12210 kill GTGCAN
+12210 killhouse PsiCorps_House 2
+12211 kill GAGUN
+12212 kill YAVNMM
+12250 capture SENGINEER 55 154 1
+12290 capture SENGINEER 211 107 1
+12310 killhouse PsiCorps_House 2
+12410 killhouse PsiCorps_House 2
+12510 killhouse PsiCorps_House 2
+12610 killhouse PsiCorps_House 2
+12710 killhouse PsiCorps_House 2
+12810 killhouse PsiCorps_House 2
+12910 killhouse PsiCorps_House 2
+13000 where SENGINEER
+13010 killhouse PsiCorps_House 2
+13110 killhouse PsiCorps_House 2
+13150 capture SENGINEER 55 154 1
+13190 capture SENGINEER 211 107 1
+13210 killhouse PsiCorps_House 2
+13310 killhouse PsiCorps_House 2
+13400 where SENGINEER
+13410 killhouse PsiCorps_House 2
+13510 killhouse PsiCorps_House 2
+13610 killhouse PsiCorps_House 2
+13710 killhouse PsiCorps_House 2
+13800 where SENGINEER
+13810 killhouse PsiCorps_House 2
+13910 killhouse PsiCorps_House 2
+14010 killhouse PsiCorps_House 2
+14050 capture SENGINEER 55 154 1
+14090 capture SENGINEER 211 107 1
+14110 killhouse PsiCorps_House 2
+14200 where SENGINEER
+14210 killhouse PsiCorps_House 2
+14310 killhouse PsiCorps_House 2
+14410 killhouse PsiCorps_House 2
+14510 killhouse PsiCorps_House 2
+14600 where SENGINEER
+14610 killhouse PsiCorps_House 2
+14710 killhouse PsiCorps_House 2
+14810 killhouse PsiCorps_House 2
+14910 killhouse PsiCorps_House 2
+14950 capture SENGINEER 55 154 1
+14990 capture SENGINEER 211 107 1
+15000 where SENGINEER
+15010 killhouse PsiCorps_House 2
+15110 killhouse PsiCorps_House 2
+15210 killhouse PsiCorps_House 2
+15310 killhouse PsiCorps_House 2
+15400 where SENGINEER
+15410 killhouse PsiCorps_House 2
+15510 killhouse PsiCorps_House 2
+15610 killhouse PsiCorps_House 2
+15710 killhouse PsiCorps_House 2
+15800 where SENGINEER
+15810 killhouse PsiCorps_House 2
+15850 capture SENGINEER 55 154 1
+15890 capture SENGINEER 211 107 1
+15910 killhouse PsiCorps_House 2
+16010 killhouse PsiCorps_House 2
+16110 killhouse PsiCorps_House 2
+16200 where SENGINEER
+16210 killhouse PsiCorps_House 2
+16310 killhouse PsiCorps_House 2
+16410 killhouse PsiCorps_House 2
+16510 killhouse PsiCorps_House 2
+16600 where SENGINEER
+16610 killhouse PsiCorps_House 2
+16710 killhouse PsiCorps_House 2
+16750 capture SENGINEER 55 154 1
+16790 capture SENGINEER 211 107 1
+16810 killhouse PsiCorps_House 2
+16910 killhouse PsiCorps_House 2
+17000 where SENGINEER
+17010 killhouse PsiCorps_House 2
+17110 killhouse PsiCorps_House 2
+17210 killhouse PsiCorps_House 2
+17310 killhouse PsiCorps_House 2
+17400 where SENGINEER
+17410 killhouse PsiCorps_House 2
+17510 killhouse PsiCorps_House 2
+17610 killhouse PsiCorps_House 2
+17650 capture SENGINEER 55 154 1
+17690 capture SENGINEER 211 107 1
+17710 killhouse PsiCorps_House 2
+17800 where SENGINEER
+17810 killhouse PsiCorps_House 2
+17910 killhouse PsiCorps_House 2
+18010 killhouse PsiCorps_House 2
+18110 killhouse PsiCorps_House 2
+18200 where SENGINEER
+18210 killhouse PsiCorps_House 2
+18310 killhouse PsiCorps_House 2
+18410 killhouse PsiCorps_House 2
+18510 killhouse PsiCorps_House 2
+18550 capture SENGINEER 55 154 1
+18590 capture SENGINEER 211 107 1
+18600 where SENGINEER
+18610 killhouse PsiCorps_House 2
+18710 killhouse PsiCorps_House 2
+18810 killhouse PsiCorps_House 2
+18910 killhouse PsiCorps_House 2
+19000 where SENGINEER
+19010 killhouse PsiCorps_House 2
+19110 killhouse PsiCorps_House 2
+19210 killhouse PsiCorps_House 2
+19310 killhouse PsiCorps_House 2
+19400 where SENGINEER
+19410 killhouse PsiCorps_House 2
+19510 killhouse PsiCorps_House 2
+19610 killhouse PsiCorps_House 2
+19710 killhouse PsiCorps_House 2
+19800 where SENGINEER
+19810 killhouse PsiCorps_House 2
+19910 killhouse PsiCorps_House 2
+20100 waittrigger 01000100 3000
+20110 waittrigger 01000112 2000
+20710 quit
