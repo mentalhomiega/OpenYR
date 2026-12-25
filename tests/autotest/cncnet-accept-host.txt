@@ -1,0 +1,19 @@
+; The host of cncnet-accept-guest.txt; see that file. It opens a room and waits.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -BinDir <copy of bin\Release> -Script src-agent125/tests/autotest/cncnet-accept-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 300 -Filter "AUTOTEST|UISCRIPT|Exception"
+; Manual: needs the guest and the two local stand-ins.
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Online lobby 60
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 500
+ui press Host Game
+ui waitfor go 60
+ui waittext players|Guesty 200
+ui wait 30000
+ui text #players
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

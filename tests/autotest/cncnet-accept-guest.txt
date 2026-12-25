@@ -1,0 +1,58 @@
+; The guest of an online room presses Accept while its earlier settings still wait for their turn on the chat server.
+; Expected: 50 ms after the click the own row reads Ready, Accept is off and the note reads "You are ready. Telling the host..."; the last
+; note reads "Waiting for the host to start the game". Before the fix the row read "Not ready" for more than 3.5 seconds.
+; Run: see cncnet-match-host.txt for the stand-ins and the settings, with Nick=Hosty for cncnet-accept-host.txt and Nick=Guesty and AllowLiveServers=no here.
+;   powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -BinDir <copy of bin\Release> -Script src-agent125/tests/autotest/cncnet-accept-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 300 -Filter "AUTOTEST|UISCRIPT|Exception"
+; Manual: needs two copies and the two local stand-ins.
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Online lobby 60
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 500
+ui waittext Hosty's game 200
+ui choose Hosty's game
+ui wait 1000
+ui press Join
+ui waitfor accept 60
+ui wait 9000
+ui text #players
+ui text #startnote
+ui disabled accept
+ui set team 1
+ui wait 300
+ui set team 2
+ui wait 300
+ui set team 1
+ui wait 300
+ui set team 2
+ui wait 300
+ui pointer accept 0.5 0.5
+ui wait 50
+ui text #players
+ui text #startnote
+ui disabled accept
+ui shot accept-asked
+ui wait 500
+ui text #players
+ui text #startnote
+ui disabled accept
+ui wait 1000
+ui text #players
+ui text #startnote
+ui disabled accept
+ui wait 1500
+ui text #players
+ui text #startnote
+ui disabled accept
+ui wait 3000
+ui wait 5000
+ui text #players
+ui text #startnote
+ui disabled accept
+ui shot accept-confirmed
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

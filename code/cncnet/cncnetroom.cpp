@@ -49,6 +49,7 @@ char const * const FORCED_KEY = "Forced";
 // How long after a start the match can still be cancelled, and how often a guest looks at its files again.
 constexpr uint64_t ABORT_WINDOW_MS = 60000;
 constexpr uint64_t FILES_CHECK_MS = 2000;
+constexpr uint64_t READY_ANSWER_MS = 15000;
 constexpr std::size_t DECLINE_REASON_LIMIT = 160;
 // What a guest's report says while its copy of a match runs; it follows the guest's name.
 char const * const IN_MATCH = "is still in the last match";
@@ -514,7 +515,12 @@ void CnCNetRoomClass::Guest_Build(IRCEventType const & event)
 
 void CnCNetRoomClass::Guest_Options(IRCEventType const & event)
 {
-	OptionList = Decode_Map(event.Text);
+	std::map<std::string, std::string> options = Decode_Map(event.Text);
+	if (options != OptionList) {
+		// The host drops every accept when it changes the options.
+		ReadyAsked = false;
+	}
+	OptionList = std::move(options);
 	FilesDirty = true;
 	if (CurrentStatus == CnCNetRoomStatus::WAITING_HOST) {
 		CurrentStatus = CnCNetRoomStatus::IN_ROOM;
@@ -525,8 +531,7 @@ void CnCNetRoomClass::Guest_Options(IRCEventType const & event)
 
 void CnCNetRoomClass::Guest_Players(IRCEventType const & event)
 {
-	PlayerList = Decode_Players(event.Text);
-	Changed();
+	Take_Players(Decode_Players(event.Text));
 }
 
 
@@ -534,8 +539,7 @@ void CnCNetRoomClass::Guest_Player_Piece(IRCEventType const & event)
 {
 	std::string text;
 	if (PlayerPieces.Add(event.Text, '|', text)) {
-		PlayerList = Decode_Players(text);
-		Changed();
+		Take_Players(Decode_Players(text));
 	}
 }
 
@@ -702,6 +706,10 @@ void CnCNetRoomClass::Tick(uint64_t now)
 		Send_Part();
 		Close("The host did not answer. The room may not be an OpenYR game.");
 		return;
+	}
+	if (ReadyAsked && now - ReadyAskedAt >= READY_ANSWER_MS) {
+		ReadyAsked = false;
+		Changed();
 	}
 	if (!IsHost && (FilesDirty || now >= NextFilesCheck)) {
 		FilesDirty = false;
@@ -956,6 +964,8 @@ void CnCNetRoomClass::Request_Setup(int side, int color, int start, int team)
 		return;
 	}
 	if (!IsHost) {
+		// The host drops the accept of a player who changes the setup.
+		ReadyAsked = false;
 		Send_CTCP(REQUEST, std::to_string(side) + "," + std::to_string(color) + "," + std::to_string(start) + "," + std::to_string(team),
 			"oyrreq:" + Config.Channel);
 		// The choice shows at once; the host's next player list confirms it or puts the old one back.
@@ -980,7 +990,32 @@ void CnCNetRoomClass::Set_Ready(bool ready)
 	if (CurrentStatus != CnCNetRoomStatus::IN_ROOM || IsHost) {
 		return;
 	}
+	ReadyAsked = ready;
+	ReadyAskedAt = Now;
+	Changed();
 	Send_CTCP(READY, ready ? "1" : "0", "oyrready:" + Config.Channel);
+}
+
+
+bool CnCNetRoomClass::Ready_Asked(void) const
+{
+	CnCNetRoomPlayerType const * self = Find_Player(Config.OwnNick);
+	return(ReadyAsked && CurrentStatus == CnCNetRoomStatus::IN_ROOM && self != nullptr && !self->Ready);
+}
+
+
+/// <summary>
+/// Takes the host's list of players. An accept of ours stays asked until a list shows it; a list without it may have left
+/// the host before the accept got there.
+/// </summary>
+void CnCNetRoomClass::Take_Players(std::vector<CnCNetRoomPlayerType> players)
+{
+	PlayerList = std::move(players);
+	CnCNetRoomPlayerType const * self = Find_Player(Config.OwnNick);
+	if (self != nullptr && self->Ready) {
+		ReadyAsked = false;
+	}
+	Changed();
 }
 
 
@@ -1249,6 +1284,7 @@ void CnCNetRoomClass::Return_To_Room(void)
 	StartOptions.clear();
 	Forget_Start();
 	FilesDirty = true;
+	ReadyAsked = false;
 	Clear_Ready();
 	Changed();
 	if (IsHost) {

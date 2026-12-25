@@ -219,6 +219,10 @@ class CnCNetRoomClass
 		void Request_Setup(int side, int color, int start, int team);
 		void Set_Ready(bool ready);
 
+		// Guest only: we asked to be ready and the host has not confirmed it yet. It ends with the host's answer, with changed
+		// options or a changed setup of our own, or after 15 seconds without an answer.
+		bool Ready_Asked(void) const;
+
 		// Host only.
 		void Set_Options(std::map<std::string, std::string> options);
 		void Set_Limits(CnCNetRoomLimitsType const & limits);
@@ -350,6 +354,7 @@ class CnCNetRoomClass
 		// Moves a person off a country, color, team or start that the layout does not let them take.
 		void Settle_Player(CnCNetRoomPlayerType & player) const;
 		void Clear_Ready(void);
+		void Take_Players(std::vector<CnCNetRoomPlayerType> players);
 		void Send_Part(void);
 		void Send_CTCP(std::string const & command, std::string const & arguments, std::string const & key = std::string());
 		void Send_Options(void);
@@ -383,6 +388,8 @@ class CnCNetRoomClass
 		std::string FilesSent;
 		bool FilesDirty = true;
 		uint64_t NextFilesCheck = 0;
+		bool ReadyAsked = false;
+		uint64_t ReadyAskedAt = 0;
 		// Guest only: the build a host on another one named to us. Beta 37 and older hosts name none.
 		BuildIdentity HostBuild;
 		std::map<std::string, std::string> OptionList;

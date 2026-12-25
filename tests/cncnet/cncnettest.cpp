@@ -789,14 +789,32 @@ void Test_Room(void)
 
 	Check(!host.Can_Start(), "room: the host cannot start before the guests are ready");
 	guest.Set_Ready(true);
+	Check(guest.Ready_Asked() && !guest.Find_Player("Guest")->Ready, "room: an accept shows as asked before the host confirms it");
+	host.Request_Setup(1, 0, -1, -1);
+	Deliver(host, "Host", {&guest}, 490);
+	Check(guest.Ready_Asked(), "room: a player list the host sent before it got the accept leaves it asked");
 	Deliver(guest, "Guest", {&host}, 500);
 	Deliver(host, "Host", {&guest}, 500);
-	Check(host.Can_Start() && guest.Find_Player("Guest")->Ready, "room: a ready guest lets the host start");
+	Check(host.Can_Start() && guest.Find_Player("Guest")->Ready && !guest.Ready_Asked(), "room: a ready guest lets the host start");
 
 	host.Set_Options({{"Map", "Island"}});
 	Deliver(host, "Host", {&guest}, 600);
 	Check(!host.Can_Start() && !guest.Find_Player("Guest")->Ready && guest.Options().at("Map") == "Island",
 		"room: changed options clear the guests' ready");
+	guest.Set_Ready(true);
+	guest.Take_Outgoing();
+	host.Set_Options({{"Map", "Lake"}});
+	Deliver(host, "Host", {&guest}, 610);
+	Check(!guest.Ready_Asked(), "room: changed options drop an accept that waits for the host");
+	guest.Set_Ready(true);
+	guest.Take_Outgoing();
+	guest.Tick(610 + 14999);
+	Check(guest.Ready_Asked(), "room: an accept waits for the host");
+	guest.Tick(610 + 15000);
+	Check(!guest.Ready_Asked(), "room: an accept the host never answers can be made again");
+	guest.Take_Outgoing();
+	host.Set_Options({{"Map", "Island"}});
+	Deliver(host, "Host", {&guest}, 620);
 
 	CnCNetRoomClass other = CnCNetRoomClass::Guest(Room_Config("Other", "b2"), 700);
 	other.Apply(Room_Event(IRCEventKind::JOINED, "Other", ROOM), 700);

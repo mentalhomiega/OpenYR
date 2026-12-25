@@ -866,7 +866,7 @@ void CnCNetRoomServiceClass::Read(UINetLobbyState & state)
 	Fill_Seats(state);
 	UI_Net_Show_Layout(state, Room_Layout(), "room");
 
-	state.CanAccept = !TheRoom.Is_Host() && TheRoom.Status() == CnCNetRoomStatus::IN_ROOM && self != nullptr && !self->Ready && map_ready
+	state.CanAccept = !TheRoom.Is_Host() && TheRoom.Status() == CnCNetRoomStatus::IN_ROOM && self != nullptr && !self->Ready && !TheRoom.Ready_Asked() && map_ready
 		&& LobbyProblem.empty() && !TheRoom.Build_Differs_From_Host();
 	state.NotReady = TheRoom.Not_Ready();
 	state.GoForces = TheRoom.Is_Host() && !state.NotReady.empty() && Force_Block().empty();
@@ -937,7 +937,7 @@ void CnCNetRoomServiceClass::Fill_Players(UINetLobbyState & state, CnCNetRoomPla
 			row.Note += (row.Note.empty() ? "Ignored: their chat is hidden" : "; ignored");
 		}
 		row.ColorName = (player.Color >= 0 && player.Color < (int)state.Colors.size()) ? state.Colors[player.Color].Label : std::string("Random");
-		row.Set_Standing(player.Host, player.Ready);
+		row.Set_Standing(player.Host, player.Ready || (row.Own && TheRoom.Ready_Asked()));
 		row.Color = (player.Color >= 0 && player.Color < Room_Color_Count()) ? Room_Color_Text(player.Color) : std::string(PLAIN);
 		if (player.Side == CNCNET_SPECTATOR_SIDE) {
 			row.House = "nodi.pcx";
@@ -1160,6 +1160,9 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 		}
 		if (self != nullptr && self->Ready) {
 			return("You are ready. Waiting for the host to start the game.");
+		}
+		if (TheRoom.Ready_Asked()) {
+			return("You are ready. Telling the host...");
 		}
 		return("Press Accept when you are ready to play.");
 	}
