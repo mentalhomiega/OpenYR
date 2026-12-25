@@ -3,9 +3,9 @@
 ; The seed decides which house runs out of room. When a change to the game moves the match, play seeds 1 to 16 and take one where all four houses
 ; survive and two of them drop a node after three searches. Seed 14 served until the computer players chose their production every eighth frame.
 ; Expected: BUILDTRACE "finds no place for FACLDP (node yes)" for Guild2 at frames 8980, 10228 and 11476, and after the third failed search
-; "drops FACLDP node 11". ScorpionCell does the same with YATXCH at 14360, 14632 and 14904 (node 35) and YAWEAPB at 21936, 23288 and 24640 (node 44).
-; Guild2 drops FACLDP_B at 16396 after one search.
-; The aisummary at frame 20000 has Europeans with 21 structures, Latin 19, ScorpionCell 29 and Guild2 23, and at frame 25000 25, 19, 29 and 32.
+; "drops FACLDP node 11". ScorpionCell does the same with YATXCH at 14360, 14632 and 14904 (node 35). Guild2 drops FACLDP_B at 16396 after
+; one search. ScorpionCell also fails twice with YAWEAPB (22632, 23984); the match ends before its third search.
+; The aisummary at frame 20000 has Europeans with 22 structures, Latin 15, ScorpionCell 28 and Guild2 21, and at frame 25000 28, 13, 29 and 30.
 ; ai-unplaceable-node.txt covers the drop rule itself.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/mo-ai-unplaceable.txt -Mods MentalOmega -Map combatzone.map -Country 0 -AICountries 1,4,7,10 -AIPlayers 4 -Uncapped -Seconds 900 -Settings "[Settings]`nIsSpectator=yes`nSeed=10" -Filter "BUILDTRACE.*(drops|no place)|aisummary|Exception"
 10 buildtrace 1

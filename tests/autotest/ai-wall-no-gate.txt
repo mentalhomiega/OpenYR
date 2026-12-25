@@ -1,10 +1,12 @@
 ; A computer player that plans a wall but may not build any listed gate lays the wall without gates; it must not crash.
 ; The mod in tests/autotest/ai-wall-no-gate lists only gates the Americans cannot build. Run from the repository root with an
 ; American computer player and a long game, so the plan reaches its wall step:
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent2 -Script src-agent2/tests/autotest/ai-wall-no-gate.txt -Mods tests/autotest/ai-wall-no-gate -AICountries 0 -Seconds 240 -Filter "BUILDTRACE.*(GAWALL|GAGATE)|AUTOTEST   census|Exception"
-; The run ends at frame 9000 with a census line of the computer's structures (concrete walls are overlays, so it does not list them);
-; the BUILDTRACE lines show the wall laid from frame 2330 on, with no gate among them.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent2 -Script src-agent2/tests/autotest/ai-wall-no-gate.txt -Mods tests/autotest/ai-wall-no-gate -AICountries 0 -Seconds 240 -Filter "BUILDTRACE.*(GAWALL|GAGATE)|AUTOTEST   census|AUTOTEST   wallcensus GAWALL|Exception"
+; Expected: BUILDTRACE lines of the wall being laid with no gate among them, and at frame 9000 "wallcensus GAWALL ... loaded 20", the
+; whole ring (the four corners join up along the sides as they are placed, so four pieces can close it). When it is laid depends on the
+; seed: the first piece came between frames 2072 and 5064 on four seeds.
 10 buildtrace 1
 30 command CenterBase
 9000 census
+9000 wallcensus
 9001 quit
