@@ -34,6 +34,8 @@ extern Net2LobbyPhaseType Net2LobbyPhase;
 
 void Net2_Show_Lobby(Net2LobbyPhaseType phase);
 void Net2_Close_Lobby(void);
+// Tells the players of an open lobby that this one is gone, for a game that ends without closing the lobby.
+void Net2_Leave_Lobby_Now(void);
 
 UINetChoice Net2Response(void);
 int Net2CurrentGame(void);

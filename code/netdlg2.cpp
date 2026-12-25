@@ -3005,6 +3005,33 @@ static void Net2_Sign_Off(void)
 }
 
 
+void Net2_Leave_Lobby_Now(void)
+{
+	if (Net2LobbyPhase == NET2_LOBBY_NONE) {
+		return;
+	}
+
+	GlobalPacketType packet = {};
+	packet.Command = NET_SIGN_OFF;
+	strcpy(packet.Name, Session.Handle);
+
+	// Not to myself.
+	for (int i = 1; i < Session.Players.Count(); i++) {
+		Ipx.Send_Global_Message(&packet, sizeof(packet), 1, &(Session.Players[i]->Address));
+	}
+	if (Net2LobbyPhase == NET2_LOBBY_GUEST && CurGame >= 0 && CurGame < Session.Games.Count() && !Session.Games[CurGame]->Address.Is_Broadcast()) {
+		Ipx.Send_Global_Message(&packet, sizeof(packet), 1, &(Session.Games[CurGame]->Address));
+	}
+	Ipx.Send_Global_Message(&packet, sizeof(packet), 0, NULL);
+
+	// The window is already gone for the player, so an answer is not waited for longer than this.
+	CDTimerClass<SystemTimerClass> timeout = TIMER_SECOND;
+	while (Ipx.Global_Num_Send() > 0 && Ipx.Service() != 0 && timeout != 0) {
+		Sleep(1);
+	}
+}
+
+
 /// <summary>
 /// Determines if this machine is ready for the game to begin.
 /// The scenario the host has chosen is located, and fetched from the host when this

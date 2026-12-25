@@ -28,9 +28,12 @@
 #include "init.h"
 #include "misc.h"
 #include "movies.h"
+#include "netdlg2.h"
 #include "queue.h"
+#include "replay.h"
 #include "sdl/sdlwindow.h"
 #include "session.h"
+#include "shellmap.h"
 #include "startupfail.h"
 #include "ui/uishell.h"
 #include "hud.h"
@@ -42,10 +45,12 @@
 #include "wwmouse.h"
 
 #include <commctrl.h>
+#include <cstdlib>
 
 
 static bool _HandlingMouseWheel = false;
 static bool _InterfaceTookKey = false;
+static bool _CloseRequested = false;
 
 
 static bool Is_Mouse_Event(WindowEventType type)
@@ -146,6 +151,36 @@ static void Update_Cursor(void)
 }
 
 
+/// <summary>
+/// Ends the game because the player closed its window. A match that is being played is left first, as Leave Match
+/// does, so that it is counted and the other players are told; Select_Game then ends the program in place of the
+/// menus. A menu, or a menu that pauses the match, has nothing to finish. A second request does not wait for the match,
+/// which may be loading or showing its score.
+/// </summary>
+static void Close_Game(void)
+{
+	// A start the player closes is not one that failed.
+	Startup_Mods_Done();
+
+	bool const match = GameActive && PlayerPtr != NULL && !Session.Play && !Replay_Is_Playing() && !Shellmap_Running();
+	if (match && !_CloseRequested && (Session.Has_Peers() || !UIShell.Screen_Shown())) {
+		_CloseRequested = true;
+		Queue_Exit();
+		return;
+	}
+
+	DebugString("The game's window was closed.\n");
+	Net2_Leave_Lobby_Now();
+	std::exit(EXIT_SUCCESS);
+}
+
+
+bool Game_Window_Close_Requested(void)
+{
+	return(_CloseRequested);
+}
+
+
 static bool Handle_Event(WindowEvent const & event)
 {
 	if (ToolTips != NULL) {
@@ -219,14 +254,8 @@ static bool Handle_Event(WindowEvent const & event)
 			}
 			break;
 
-		// A running game resigns through the queue and then ends itself; otherwise the request
-		// is ignored.
 		case WINDOW_EVENT_CLOSE_REQUESTED:
-			// A start the player closes is not one that failed.
-			Startup_Mods_Done();
-			if (GameActive && PlayerPtr != NULL && !Session.Play) {
-				Queue_Exit();
-			}
+			Close_Game();
 			break;
 
 		default:

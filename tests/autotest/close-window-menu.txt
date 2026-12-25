@@ -1,0 +1,10 @@
+; The close button of the window ends the game on the title menu, here from a lobby two menus deep.
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui waitbutton Campaign
+ui press Skirmish
+ui wait 2000
+ui closewindow
+ui wait 3000
+ui shot stillopen

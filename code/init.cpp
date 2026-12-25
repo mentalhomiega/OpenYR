@@ -144,6 +144,7 @@
 #include "fog.h"
 #include "gamedirs.h"
 #include "gamedlg.h"
+#include "gamewindow.h"
 #include "getcpu.h"
 #include "globals.h"
 #include "house.h"
@@ -1034,6 +1035,10 @@ restart:
 	process = true;
 
 	/*
+	if (Game_Window_Close_Requested()) {
+		return(false);
+	}
+
 	**	[Re]set any globals that need it, in preparation for a new scenario
 	*/
 	GameActive = true;

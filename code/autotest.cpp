@@ -12791,6 +12791,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"receivemap", Receive_Map_Step},
 		{"alphashapes", Alphashapes_Step},
 		{"leftovers", [](StepType const &) {AutoTest_Log_Leftovers();}},
+		{"closewindow", [](StepType const &) {AutoTest_Close_Window();}},
 		{"blackout", Blackout_Step},
 		{"emp", Emp_Step},
 		{"cameos", Cameos_Step},
@@ -12952,6 +12953,15 @@ void Run(StepType const & step)
 	DebugString("AUTOTEST unknown command %s\n", step.Command.c_str());
 }
 
+}
+
+
+void AutoTest_Close_Window(void)
+{
+	DebugString("AUTOTEST closewindow\n");
+	WindowEvent event;
+	event.Type = WINDOW_EVENT_CLOSE_REQUESTED;
+	Game_Window_Handle_Event(event);
 }
 
 

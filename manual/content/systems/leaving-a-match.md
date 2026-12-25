@@ -52,4 +52,4 @@ A match in which every seat is an [observer](/systems/observers/) runs until one
 
 ## The close button
 
-During a game, the window's close button and Alt+F4 quit the same way as Leave Match in the options menu. In a network game the other players are told the player left, and the departure then follows the rules above. Outside a game, and while a recorded game plays back, the close button does nothing.
+During a game, the window's close button and Alt+F4 quit the same way as Leave Match in the options menu. In a network game the other players are told the player left, and the departure then follows the rules above. The game then closes instead of returning to the main menu. In a menu, in the pause menu of a mission or a skirmish, and while a recorded game plays back, the game closes at once. So does a second press while a match is still being left.

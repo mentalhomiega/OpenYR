@@ -109,6 +109,8 @@ void AutoTest_Rules_Read(void);
 
 // Logs what of the last game could still be there: objects no list of their kind holds, debris, blasts and a held button.
 void AutoTest_Log_Leftovers(void);
+// Closes the game's window, as its close button and Alt+F4 do.
+void AutoTest_Close_Window(void);
 
 // Saves the window once the multiplayer score screen is drawn in full, when a script is running.
 void AutoTest_Score_Shown(void);

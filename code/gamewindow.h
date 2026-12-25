@@ -17,3 +17,6 @@ void Game_Window_Begin_Shutdown(void);
 void Game_Window_Close(void);
 
 void Game_Window_Handle_Event(WindowEvent const & event);
+
+// Whether the player closed the window during a match, so the game ends once the match has been left.
+bool Game_Window_Close_Requested(void);

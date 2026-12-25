@@ -1,0 +1,13 @@
+; The close button of the window during a match leaves the match and then ends the game: the title menu never comes.
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui waitbutton Campaign
+ui press Skirmish
+ui wait 2000
+ui click ok
+60 closewindow
+400 shot stillopen
+ui waitfor backdrop
+ui wait 1000
+ui shot menuagain

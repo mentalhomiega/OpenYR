@@ -1609,6 +1609,14 @@ bool Step_Quit(Rml::Context *, UIStepType const &, long long)
 }
 
 
+// Closes the game's window, as its close button and Alt+F4 do.
+bool Step_Closewindow(Rml::Context *, UIStepType const &, long long)
+{
+	AutoTest_Close_Window();
+	return(false);
+}
+
+
 StepHandler Find_Step_Handler(std::string const & command)
 {
 	static struct { char const * Command; StepHandler Handler; } const handlers[] = {
@@ -1684,6 +1692,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"failload", Step_Failload},
 		{"leftovers", Step_Leftovers},
 		{"quit", Step_Quit},
+		{"closewindow", Step_Closewindow},
 	};
 	for (auto const & entry : handlers) {
 		if (command == entry.Command) {
