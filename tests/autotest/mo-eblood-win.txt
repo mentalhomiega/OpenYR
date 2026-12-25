@@ -1,7 +1,9 @@
-; Mental Omega Epsilon A2 Dance of Blood [EBLOOD]: the player's win by a scripted play.
-; Forced: the units of the Chinese houses killed every 300 frames from frame 6000 and the three China sell triggers. Not forced: the rocket timer, the Libra paradrop and the win 01001679.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-eblood-win.txt -Mods MentalOmega -Map EBLOOD.MAP -Campaign -Width 640 -Height 480 -Seconds 3000 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: AUTOTEST game over: won at frame 33860.
+; Mental Omega special operation Epsilon 1: Dance of Blood (EBLOOD), won with every trigger springing by itself.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-eblood-win.txt -Mods MentalOmega -Map EBLOOD.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Filter "AUTOTEST game over|Game end:|AUTOTEST wait|Exception"
+; Forced: the units of the Chinese houses are killed every 300 frames from frame 6000, and the structures of the three China bases are destroyed.
+; Not forced: the sale of each base, the rocket timer, the paradrop of Libra and the win.
+; Expected: 01001679 wins near frame 33950 and the game is over near frame 34040.
 1 triggerlog 1
 2 detaillog 0
 3 damagetrace YAROCK
@@ -556,11 +558,43 @@
 33003 where LIBRA
 33004 waitlocal 75 1 6000
 33005 killhouse China1_House 1
-33006 runtrigger 01001665
 33007 killhouse China2_House 1
-33008 runtrigger 01001667
 33009 killhouse China3_House 1
-33010 runtrigger 01001669
-33011 waittrigger 01001679 12000
-33012 where LIBRA
-33013 quit
+33005 killhouse China1_House 1
+33005 killhouse China2_House 1
+33005 killhouse China3_House 1
+33065 killhouse China1_House 1
+33065 killhouse China2_House 1
+33065 killhouse China3_House 1
+33125 killhouse China1_House 1
+33125 killhouse China2_House 1
+33125 killhouse China3_House 1
+33185 killhouse China1_House 1
+33185 killhouse China2_House 1
+33185 killhouse China3_House 1
+33245 killhouse China1_House 1
+33245 killhouse China2_House 1
+33245 killhouse China3_House 1
+33305 killhouse China1_House 1
+33305 killhouse China2_House 1
+33305 killhouse China3_House 1
+33365 killhouse China1_House 1
+33365 killhouse China2_House 1
+33365 killhouse China3_House 1
+33425 killhouse China1_House 1
+33425 killhouse China2_House 1
+33425 killhouse China3_House 1
+33485 killhouse China1_House 1
+33485 killhouse China2_House 1
+33485 killhouse China3_House 1
+33545 killhouse China1_House 1
+33545 killhouse China2_House 1
+33545 killhouse China3_House 1
+33605 killhouse China1_House 1
+33605 killhouse China2_House 1
+33605 killhouse China3_House 1
+33665 killhouse China1_House 1
+33665 killhouse China2_House 1
+33665 killhouse China3_House 1
+33700 waittrigger 01001679 12000
+33800 quit
