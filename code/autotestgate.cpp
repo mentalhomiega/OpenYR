@@ -50,7 +50,7 @@ static std::string_view const EVENT_STEPS[] = {
 	"alliance", "sell", "repairon", "superbarclick", "superbarfire", "poweroff", "rally", "rallyclick",
 	"beacon", "primary", "command", "produce", "place", "placeat", "move", "order", "attack", "strike",
 	"moveonto", "attackmoveobject", "attackmovecell", "planmove", "planguard", "forceattack", "click", "windowclick", "commandbutton",
-	"windowdouble", "windowpress", "windowrelease", "windowcell", "xbutton", "mapclick", "spy", "fire",
+	"windowdouble", "windowpress", "windowrelease", "windowcell", "windowobject", "xbutton", "mapclick", "spy", "fire",
 	"clickcell", "clickcameo", "cameopress", "rightdrag",
 	"hudclick", "windowrightclick", "takeover", "closewindow",
 };
@@ -60,7 +60,7 @@ static std::string_view const STATE_STEPS[] = {
 	"forceshield", "link", "lose", "paralyze", "tilecells", "shield", "bridge", "bridgecensus", "wallcensus", "clearwalls",
 	"bridgearea", "bridgeunit", "bridgeobj", "repairbridge", "bridgehit", "bridgehut", "bridgedecks",
 	"concretehit", "bridgefix", "passable", "targetaction", "enemystrike", "enemymove", "cloudcheck",
-	"crushcheck", "settarget", "threat", "hutc4", "c4watch", "airborne", "rocket", "spawns", "waypoint",
+	"crushcheck", "settarget", "threat", "hutc4", "c4watch", "airborne", "rocket", "spawns", "setammo", "waypoint",
 	"wpstate", "padstate", "wpcell", "wpset", "swaim", "speed", "sample", "sampletrace", "sampletarget",
 	"samplechanges", "samplevisible", "spawntrack", "sampleprod", "samplevet", "samplesuper", "samplebullets", "sampleslaves",
 	"samplecrates", "sampleai", "sampleharvest", "scatter", "chrono", "liveanims", "killanims", "landed",

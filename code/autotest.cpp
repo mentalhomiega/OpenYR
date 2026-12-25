@@ -2555,7 +2555,12 @@ bool Wait_Met(std::vector<std::string> const & words)
 	if (command == "waitowns") {
 		HouseClass * house = Named_House(Word(words, 2));
 		TechnoTypeClass const * type = Find_Type(Word(words, 3));
-		return(house != NULL && type != NULL && Placed_Count(house, type) >= Number(words, 4, 0));
+		if (house == NULL || type == NULL) {
+			return(false);
+		}
+		int const count = Placed_Count(house, type);
+		int const wanted = Number(words, 4, 0);
+		return(wanted > 0 ? count >= wanted : count == 0);
 	}
 	if (command == "waitlocal") {
 		bool value = false;
@@ -8339,6 +8344,37 @@ static void Animlog_Step(StepType const & step)
 }
 
 
+// The window pixel the clickable list of the last render draws an object at, or -1,-1 when the list does not hold it.
+static Point2D Clickable_Window_Pixel(ObjectClass const * object)
+{
+	for (Tactical::Selectable const & entry : Tactical::SelectableObjects) {
+		if (entry.Object == object) {
+			return(View_To_Screen_Point(entry.Position - Point2D(TacticalMap->TacPixelX, TacticalMap->TacPixelY)));
+		}
+	}
+	return(Point2D(-1, -1));
+}
+
+
+// windowobject <TypeID>: windowclick at the pixel the first listed object of that type the player owns is drawn at.
+static void Windowobject_Step(StepType const & step)
+{
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass const * techno = Technos[index];
+		Point2D const window = Is_Player_Object_Named(techno, step.Argument) ? Clickable_Window_Pixel(techno) : Point2D(-1, -1);
+		if (window != Point2D(-1, -1)) {
+			StepType at = step;
+			at.Argument = std::to_string(window.X);
+			at.X = window.Y;
+			DebugString("AUTOTEST   windowobject %s at window %d,%d\n", techno->TClass->Name(), window.X, window.Y);
+			Window_Click(at, 1);
+			return;
+		}
+	}
+	DebugString("AUTOTEST   windowobject %s: none listed\n", step.Argument.c_str());
+}
+
+
 // pickable <TypeID>: each object of that type the player owns, and whether the clickable list
 // holds it. The list is the one the last render built, which the on-screen type select reads.
 static void Pickable_Step(StepType const & step)
@@ -8346,14 +8382,8 @@ static void Pickable_Step(StepType const & step)
 	For_Technos(
 		[&](TechnoClass const * techno) {return(Is_Player_Object_Named(techno, step.Argument));},
 		[&](TechnoClass const * techno) {
-			bool listed = false;
-			Point2D window(-1, -1);
-			for (Tactical::Selectable const & entry : Tactical::SelectableObjects) {
-				if (!listed && entry.Object == static_cast<ObjectClass const *>(techno)) {
-					listed = true;
-					window = View_To_Screen_Point(entry.Position - Point2D(TacticalMap->TacPixelX, TacticalMap->TacPixelY));
-				}
-			}
+			Point2D const window = Clickable_Window_Pixel(techno);
+			bool const listed = window != Point2D(-1, -1);
 			DebugString("AUTOTEST   pickable %s cell %d,%d selected %d listed %d window %d,%d\n", techno->TClass->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, (int)techno->IsSelected, (int)listed, window.X, window.Y);
 		});
 }
@@ -9305,6 +9335,21 @@ static void Ammo_Step(StepType const & step)
 		if (stricmp(unit->Class->Name(), step.Argument.c_str()) != 0) continue;
 		DebugString("AUTOTEST   ammo %s of %s ammo %d of %d reload %d trail type %d art %d graphic %s line %d frame %d\n", unit->Class->Name(), unit->House->Class->Name(), unit->Ammo, unit->Class->MaxAmmo, (int)unit->Reload, (int)unit->Class->IsUseLineTrail, (int)ArtINI.Get_Bool(unit->Class->Graphic_Name(), "UseLineTrail", false), unit->Class->Graphic_Name(), (int)(unit->LineTrailer != NULL), Frame);
 	}
+}
+
+
+// setammo <TypeID> <count>: sets the ammunition of the first live object of that type the player owns.
+static void Setammo_Step(StepType const & step)
+{
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass * techno = Technos[index];
+		if (techno->House == PlayerPtr && !techno->IsInLimbo && techno->Strength > 0 && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+			techno->Ammo = step.X;
+			DebugString("AUTOTEST   setammo %s at %d,%d: ammo %d\n", techno->TClass->Name(), techno->Center_Coord().As_Cell().X, techno->Center_Coord().As_Cell().Y, techno->Ammo);
+			return;
+		}
+	}
+	DebugString("AUTOTEST   setammo %s: none\n", step.Argument.c_str());
 }
 
 
@@ -12561,6 +12606,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"windowpress", [](StepType const & step) {Window_Press(step, true);}},
 		{"windowrelease", [](StepType const & step) {Window_Press(step, false);}},
 		{"windowcell", Windowcell_Step},
+		{"windowobject", Windowobject_Step},
 		{"xbutton", Xbutton_Step},
 		{"mapclick", Mapclick_Step},
 		{"cell", Cell_Step},
@@ -12765,6 +12811,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"ambient", Ambient_Step},
 		{"trails", Trails_Step},
 		{"ammo", Ammo_Step},
+		{"setammo", Setammo_Step},
 		{"houses", Houses_Step},
 		{"killcounts", Killcounts_Step},
 		{"powerreadout", Powerreadout_Step},
