@@ -1,0 +1,35 @@
+; Drop-downs in declared option rows, worked with real mouse presses. Each list opens on a press, and its third item can be picked: the
+; log has "AUTOTEST value graphics-quality 2" and "AUTOTEST value lobby-optioncmb-tech 2". When a row passed its clicks to a hidden
+; button, a press on the list picked the first or second item and the list never opened, so the values were 0 or 1.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/option-lists-mouse.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Mods src-agent141/tests/autotest/lobby-modes -Filter "AUTOTEST value|no such|Exception"
+ui waitfor backdrop
+ui waitbutton Options 60
+ui wait 1000
+ui press Options
+ui waitfor tab-graphics 30
+ui wait 1000
+ui click tab-graphics
+ui waitfor graphics-quality 30
+ui wait 500
+ui value graphics-quality
+ui pointer graphics-quality 0.5 0.5
+ui wait 500
+ui shot option-list-graphics
+ui pointer graphics-quality 0.4 2.9
+ui wait 500
+ui value graphics-quality
+ui click footer-cancel
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor lobby-optioncmb-tech 60
+ui wait 1000
+ui value lobby-optioncmb-tech
+ui pointer lobby-optioncmb-tech 0.5 0.5
+ui wait 500
+ui shot option-list-lobby
+ui pointer lobby-optioncmb-tech 0.4 2.9
+ui wait 500
+ui value lobby-optioncmb-tech
+ui quit
