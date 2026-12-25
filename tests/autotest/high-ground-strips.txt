@@ -1,0 +1,55 @@
+; The tiles of high ground at the lower edge of what a scroll brings into the view. The Mental Omega mission on SARCHE has a
+; plateau 13 levels up whose cliffs reach another level higher, so a tile there is drawn 14 rows of cells or more above its place on
+; flat ground. layerpaint fills the tile layer with magenta, and layerpainted counts the magenta pixels left in the part of
+; the view that came in since then: pixels no tile was drawn on, which show what the layer held there before.
+; Expected: every `layerpainted` line ends in `undrawn 0`.
+; When the walk over the cells stopped 17 rows below the strip, the last scroll left 631 pixels undrawn at 1280x720.
+; Run: scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/high-ground-strips.txt -Map SARCHE.MAP -Campaign -Mods MentalOmega -Width 1280 -Height 720 -Seconds 200 -Settings "[Video]`nGpuRender=no" -Filter "AUTOTEST layerpaint|Exception|: quit"
+1 layerkeep 1
+30 reveal
+60 view 85 95
+64 layerpaint
+64 panview -4 -16
+67 panview -4 -16
+70 panview -4 -16
+73 panview -4 -16
+76 panview -4 -16
+79 panview -4 -16
+82 panview -4 -16
+85 panview -4 -16
+88 panview -4 -16
+91 panview -4 -16
+94 panview -4 -16
+97 panview -4 -16
+104 layerpainted scroll1
+106 view 75 95
+110 layerpaint
+110 panview -20 -7
+113 panview -20 -7
+116 panview -20 -7
+119 panview -20 -7
+122 panview -20 -7
+125 panview -20 -7
+128 panview -20 -7
+131 panview -20 -7
+134 panview -20 -7
+137 panview -20 -7
+140 panview -20 -7
+143 panview -20 -7
+150 layerpainted scroll2
+152 view 85 85
+156 layerpaint
+156 panview -15 -13
+159 panview -15 -13
+162 panview -15 -13
+165 panview -15 -13
+168 panview -15 -13
+171 panview -15 -13
+174 panview -15 -13
+177 panview -15 -13
+180 panview -15 -13
+183 panview -15 -13
+186 panview -15 -13
+189 panview -15 -13
+196 layerpainted scroll3
+198 quit

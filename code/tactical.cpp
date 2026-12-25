@@ -2892,6 +2892,21 @@ void Tactical::Draw_Shroud(Rect const & area)
 }
 
 
+// How far above its cell's place at level 0 a tile is drawn at most: the highest ground we found in a map, 14 levels in Mental
+// Omega's ETOTAL, with the tallest extra picture we found, 89 pixels.
+static int const TILE_REACH = 14 * LEVEL_PIXEL_H + 90;
+
+
+// How many rows of cells a rectangle this high can show tiles of, from the row that starts two above its top corner's cell.
+// That row starts less than four rows above the rectangle. gamemd (0x6D7560) walks 17 rows more than the rectangle has, which
+// leaves out high ground at the bottom of a scrolled strip.
+static int Tile_Rows(int height)
+{
+	int const row = ISO_TILE_PIXEL_H / 2;
+	return((height + TILE_REACH + row - 1) / row + 4);
+}
+
+
 /// <summary>
 /// Draws the iso tiles whose visual footprint falls within the given pixel rectangle. The
 /// rectangle origin is projected back into cell space to find the start cell, then the resulting
@@ -2906,7 +2921,7 @@ void Tactical::Draw_Tiles(Rect const & area, Rect const & cliprect)
 	Cell origin = lepton.As_Cell();
 	Cell base(origin.X - 2, origin.Y);
 
-	int ycount = area.Height / (ISO_TILE_PIXEL_H / 2) + 17;
+	int const ycount = Tile_Rows(area.Height);
 	int xcount = area.Width / ISO_TILE_PIXEL_W + 4;
 
 	int ix, iy;

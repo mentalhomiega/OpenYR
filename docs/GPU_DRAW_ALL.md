@@ -394,8 +394,9 @@ line ends in `ground from the layer` when the pass read the targets.
   differing pixel were the same as with it off in every pass both runs judged (383 and 500 frames).
 - The window's picture with the key off and on is the same on XMP29U2 (20 pictures: jumps, a zoom step, light fades, a
   pass in software, a dropped record, a lost device, the chronoshift effect and `GpuVoxels=yes`). On SARCHE it differs
-  in 21 pixels after a jump, which no draw of the scrolled-in strip covers: each layer shows what it held there before.
-  The key off shows such a leftover too.
+  in up to 28 pixels after a jump. Two cliff pieces of that map do not meet between the cells 68,98 and 70,98, and no
+  tile covers the gap in any draw, a whole redraw included: each layer shows what it held there before. The key off
+  shows such a leftover too.
 - State hashes with the key on and off: the same 1500 lines over 6000 frames. A network match with the key on in
   one copy only stayed in sync over 6639 ticks. At step 4, 1501 equal lines and 6656 ticks.
 

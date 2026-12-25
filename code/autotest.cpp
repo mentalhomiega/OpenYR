@@ -8494,6 +8494,22 @@ static void Overlayradarcolors_Step(StepType const &)
 }
 
 
+// The software's tile layer, or NULL with a line in the log when there is none or it misses draws the GPU made.
+static Surface * Software_Tile_Layer(std::string const & step)
+{
+	Surface * const tiles = (MapTileSurface != NULL) ? MapTileSurface : TileSurface;
+	if (TacticalMap == NULL || tiles == NULL) {
+		DebugString("AUTOTEST %s FAILED no map view\n", step.c_str());
+		return(NULL);
+	}
+	if (!GpuLayer_Software_Is_Whole()) {
+		DebugString("AUTOTEST %s FAILED only the GPU holds the tile layer; run layerkeep 1 first\n", step.c_str());
+		return(NULL);
+	}
+	return(tiles);
+}
+
+
 // shroudholes <name>: logs how many cells of the map view lie in solid shroud (the cell and those of its eight neighbours that
 // are on the map fully shrouded for the player) and how many of them show ground in the cached tile layer through
 // their corners or across the seams with their neighbours, which the shroud should cover in black.
@@ -8501,13 +8517,8 @@ static void Overlayradarcolors_Step(StepType const &)
 static void Shroudholes_Step(StepType const & step)
 {
 	std::string const name = step.Words.size() > 2 ? step.Words[2] : step.Argument;
-	Surface const * const tiles = (MapTileSurface != NULL) ? MapTileSurface : TileSurface;
-	if (TacticalMap == NULL || tiles == NULL) {
-		DebugString("AUTOTEST shroudholes %s FAILED no map view\n", name.c_str());
-		return;
-	}
-	if (!GpuLayer_Software_Is_Whole()) {
-		DebugString("AUTOTEST shroudholes %s FAILED only the GPU holds the tile layer; run layerkeep 1 first\n", name.c_str());
+	Surface const * const tiles = Software_Tile_Layer("shroudholes " + name);
+	if (tiles == NULL) {
 		return;
 	}
 	auto solid = [](Cell const & cell) {
@@ -8565,6 +8576,71 @@ static void Shroudholes_Step(StepType const & step)
 	if (open != 0) {
 		DebugString("AUTOTEST   shroudholes %s open cells lie in x %d-%d y %d-%d of the view\n", name.c_str(), left, right, top, bottom);
 	}
+}
+
+
+// The colour layerpaint fills the tile layer with, a magenta no ground picture holds.
+static int const LAYER_PAINT = 0xF81F;
+
+
+// Where the view lay when layerpaint filled the tile layer, in map pixels.
+static Point2D _LayerPaintedAt;
+
+
+// Where the view lay when the tile layer was last drawn. A mission can have moved it since.
+static Point2D Layer_Drawn_At(void)
+{
+	return(Point2D(TacticalMap->TacPixelX, TacticalMap->TacPixelY) + TacticalMap->Drawn_Picture_Offset());
+}
+
+
+// layerpaint: fills the tile layer with magenta, so that layerpainted finds what the next draws leave undrawn.
+static void Layerpaint_Step(StepType const &)
+{
+	if (Surface * const tiles = Software_Tile_Layer("layerpaint")) {
+		tiles->Fill_Rect(TacticalRect, LAYER_PAINT);
+		_LayerPaintedAt = Layer_Drawn_At();
+		DebugString("AUTOTEST   layerpaint\n");
+	}
+}
+
+
+// layerpainted <name>: looks at the part of the map view that came into it since layerpaint, which the draws since then had
+// to cover, and logs how many of its pixels still hold the paint, the rectangle they lie in and the first of them.
+static void Layerpainted_Step(StepType const & step)
+{
+	std::string const name = step.Words.size() > 2 ? step.Words[2] : step.Argument;
+	Surface * const tiles = Software_Tile_Layer("layerpainted " + name);
+	if (tiles == NULL) {
+		return;
+	}
+	Point2D const moved = _LayerPaintedAt - Layer_Drawn_At();
+	Rect const kept(moved.X, moved.Y, TacticalRect.Width, TacticalRect.Height);
+	int looked = 0;
+	int painted = 0;
+	Point2D first;
+	Point2D least(TacticalRect.Width, TacticalRect.Height);
+	Point2D most;
+	for (int y = 0; y < TacticalRect.Height; y++) {
+		for (int x = 0; x < TacticalRect.Width; x++) {
+			if (kept.Is_Point_Within(Point2D(x, y))) {
+				continue;
+			}
+			looked++;
+			if ((tiles->Get_Pixel(Point2D(x, y) + TacticalRect.Top_Left()) & 0xFFFF) == LAYER_PAINT) {
+				if (painted++ == 0) {
+					first = Point2D(x, y);
+				}
+				least = Point2D(std::min(least.X, x), std::min(least.Y, y));
+				most = Point2D(std::max(most.X, x), std::max(most.Y, y));
+			}
+		}
+	}
+	DebugString("AUTOTEST layerpainted %s moved %d,%d new pixels %d undrawn %d", name.c_str(), -moved.X, -moved.Y, looked, painted);
+	if (painted != 0) {
+		DebugString(" within %dx%d at %d,%d first %d,%d", most.X - least.X + 1, most.Y - least.Y + 1, least.X, least.Y, first.X, first.Y);
+	}
+	DebugString("\n");
 }
 
 
@@ -12638,6 +12714,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"radarcell", Radarcell_Step},
 		{"overlayradarcolors", Overlayradarcolors_Step},
 		{"shroudholes", Shroudholes_Step},
+		{"layerpaint", Layerpaint_Step},
+		{"layerpainted", Layerpainted_Step},
 		{"dirtyarea", Dirtyarea_Step},
 		{"tilecheck", Tilecheck_Step},
 		{"settile", Settile_Step},
