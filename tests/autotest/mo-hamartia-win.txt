@@ -1,9 +1,13 @@
-; Mental Omega Allied 24 Hamartia [AHAMARTIA]: a win by ordinary orders on Easy, through all objectives.
+; Mental Omega Allied 24 Hamartia [AHAMARTIA]: a win by ordinary orders on every difficulty, through all objectives.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-hamartia-win.txt -Mods MentalOmega -Map AHAMARTIA.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Difficulty 0 -Filter "AUTOTEST game over|Game end:|timed out|missiontimer|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-hamartia-win.txt -Mods MentalOmega -Map AHAMARTIA.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Difficulty 1 -Filter "AUTOTEST game over|Game end:|timed out|missiontimer|SUPER StasisGrid|Exception"
 ; Tanya, Siegfried and the Paradox Engine are led through the train, the flight and the landing. Twelve Kirovs destroy the Epsilon base at the highland and the two Psychic Beacons that appear during the defence. The repair time then runs out, and the last Engine drives to the marked cells.
 ; Forced: twelve Kirovs are granted, the player's units are invulnerable, the heroes and the Engine are shielded, and enemy units the player can see are destroyed. No objective, trigger or timer is forced.
-; Played on Easy, since the map cannot be finished on Normal: there the repair time runs at double speed and is over before the trigger that waits for it (01001075) is switched on. The trigger that gives the time back (CNTADD) is marked for Easy and Hard only, and the original game does not switch on a trigger that the difficulty leaves out either (0x6E2AF0).
+; Objective 4 ends when the repair time expires (trigger 01001075, switched on by 01001049 "BattleControlOnline"). On Easy and Hard the time is still running then. On Normal it runs at
+; double speed (the map gives CNTADD, the trigger that adds time back, to Easy and Hard only), so it reaches 0 and stops before 01001075 waits for it. A player gets past this with one of
+; the six chronosphere powers of the statue (CASTAT04) the map hands over: each use adds time (01000917 to 01000956), which starts the stopped timer again. After BattleControlOnline the
+; script clicks the first power in the superweapon sidebar (Thor Gunships, StasisGridSpawn) and then a cell beside the Paradox Engine, on every difficulty.
+; Expected on Normal: "missiontimer stopped left 0", then 01000956, "missiontimer running" and 01001075 about 230 frames after the click.
 1 triggerlog 0
 2 detaillog 0
 3 command DebugInvulnerable
@@ -2194,7 +2198,16 @@
 54646 strikeobj NAPSYB 237 214 3 land ZEP
 54647 waitgone NAPSYB 237 214 1 3000
 54648 move ZEP 285 268
-54650 waittrigger 01001075 40000
+; the repair time: the first chronosphere power, clicked in the superweapon sidebar and then on the map beside the Paradox Engine
+54649 uimd fps-superbar-uimd.ini
+54649 view 288 262
+54651 superbar
+54651 missiontimer
+54652 superbarclick 0
+54656 windowcell click 288 262
+54657 waittrigger 01000956 300
+54658 missiontimer
+54659 waittrigger 01001075 40000
 54660 waittrigger 01005243 4000
 54670 forceshield BUS 3000
 54680 waittrigger 01001329 3000
