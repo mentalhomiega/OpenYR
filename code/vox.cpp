@@ -23,7 +23,13 @@
 #include "_deploymentconfig.h"
 #include "deploymentconfig.h"
 #include "globals.h"
+#include "goptions.h"
+#include "house.h"
+#include "playerdisplay.h"
 #include "replay.h"
+#include "_rules.h"
+#include "rules.h"
+#include "session.h"
 #include "shellmap.h"
 #include "side.h"
 #include "stimer.h"
@@ -650,6 +656,7 @@ struct EvaLineType {
 	VoxControlType Control;
 	float Volume;
 	bool IsObjectiveComplete;
+	std::string Text;	// what the voice says, as the announcer file writes it
 };
 
 // The announcer's lines in the order the file lists them, which is the number a trigger names.
@@ -1013,6 +1020,18 @@ void Speak_Eva_Index_As(int line, int type, int level)
 }
 
 
+// Writes what the announcer says among the messages, for a player who has the sound off or cannot hear it.
+static void Show_Line_Text(int line)
+{
+	if (!Options.AnnouncerText || !ScenarioActive || PlayerPtr == NULL || line < 0 || line >= (int)EvaLines.size() || EvaLines[line].Text.empty()) {
+		return;
+	}
+
+	Session.Messages.Add_Message(NULL, 0, EvaLines[line].Text.c_str(), House_Display_Scheme(PlayerPtr),
+		TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), int(Rule->MessageDelay * TICKS_PER_MINUTE));
+}
+
+
 /***********************************************************************************************
  * Speak_AI -- Handles starting the EVA voices.                                                *
  *                                                                                             *
@@ -1071,6 +1090,7 @@ void Speak_AI(void)
 		if (Current.Is_Valid()) {
 			CurrentLine = next;
 			DebugString("Speech: %s\n", name);
+			Show_Line_Text(next);
 			Trace_Line("start", next, "file=%s h=%u volume=%.3f", AudioTraceClass::Word(name).c_str(), Current.Raw(), volume);
 			return;
 		}
@@ -1295,6 +1315,7 @@ static void Append_Eva_Lines(CCINIClass const & ini, bool only_new)
 		line.Priority = Eva_Priority_Named(priority);
 
 		line.Volume = (float)ini.Get_Float(section, "Volume", 1.0);
+		line.Text = ini.Get_String(section, "Text");
 		line.IsObjectiveComplete = ini.Get_Bool(section, "ObjectiveComplete", Is_Stock_Objective_Line(line.Name));
 		EvaLines.push_back(line);
 	}

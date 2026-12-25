@@ -30,6 +30,7 @@ The settings marked Debug are for testing. Their tab shows only while Debug mode
 | Live pause background | Graphics | `[Options] LiveMenuBackground` | on |
 | Performance overlay | Graphics | `[Video] PerfOverlay` (`Off`, `Basic` or `Detailed`) | `Off` |
 | Blocked cell markers | Accessibility | `[Options] BlockedPlacementCross` | on |
+| Announcer text | Accessibility | `[Options] AnnouncerText` | off |
 | Original game font | Graphics | `[Options] OriginalGameFont` | on |
 | Backup font | Graphics | `[Options] GlyphFallback` | on |
 | Colour-blind mode and strength | Accessibility | `[Video] ColorBlindMode`, `ColorBlindStrength` | off |

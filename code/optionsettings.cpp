@@ -282,6 +282,12 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Tip = "Draws a white cross over each cell where the building you are placing cannot go, so a blocked spot differs from a valid one by shape and not only by red and green. A mod or map can turn it on or off for every player.",
 	},
 	{
+		.Section = "Options", .Key = "AnnouncerText",
+		.Flag = &OptionsClass::AnnouncerText, .Default = false,
+		.Page = ACCESSIBILITY, .Group = "Hearing", .Label = "Announcer text",
+		.Tip = "Writes what the announcer says among the messages at the top left, such as \"Our base is under attack.\", for playing with the sound off.",
+	},
+	{
 		.Section = "Options", .Key = "LiveMenuBackground",
 		.Flag = &OptionsClass::LiveMenuBackground, .Default = true,
 		.Page = GRAPHICS, .Group = "Interface", .Label = "Live pause background",

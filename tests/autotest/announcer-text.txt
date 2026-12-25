@@ -1,0 +1,9 @@
+; Announcer text: with the switch on, a line the announcer starts to say is written among the messages.
+; Expected: messagelines at 60 hold "Low power." once.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/announcer-text.txt -Width 800 -Height 600 -Seconds 60 -Settings "[Options]`nAnnouncerText=yes" -Filter "AUTOTEST +messageline|Exception"
+10 sounds 2
+20 volume voice 1
+30 speak EVA_LowPower
+60 messagelines
+61 windowshot announcer-text
+70 quit

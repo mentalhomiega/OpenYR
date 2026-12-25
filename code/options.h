@@ -466,6 +466,9 @@ class OptionsClass {
 		// Draws a cross over each cell where the pending building cannot be placed, so placement does not rest on colour alone (Show_Blocked_Placement_Cross).
 		bool BlockedPlacementCross;
 
+		// Writes the announcer's lines among the messages, for a player who does not hear them (Show_Line_Text).
+		bool AnnouncerText;
+
 		/*
 		 * If presents are to wait for the display's refresh, then this flag will be true.
 		 * Presents are already limited to the refresh rate without it.
