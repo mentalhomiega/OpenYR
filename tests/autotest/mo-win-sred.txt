@@ -1,9 +1,10 @@
 ; Mental Omega Soviet 19 Power Hunger [SRED]: a win by ordinary orders, through all three objectives.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Also won with -Difficulty 0 and -Difficulty 2.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-win-sred.txt -Mods MentalOmega -Map SRED.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
 ; The army destroys the three EMP Control Stations and the reactor, Morales boards the driller, the Seawolves and Akulas clear the enemy drillers and Hammers, and engineers from the last drop capture the headquarters.
 ; Forced: the player's units are invulnerable, and enemy units the player can see are destroyed. No objective, trigger or timer is forced.
-; Expected: every wait done, "Game end: USSR House win" near frame 22500.
+; Expected: every wait done, "Game end: USSR House win" between frames 22300 and 24100.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -882,51 +883,31 @@
 14980 killhouse Chinese_House 3
 14980 killhouse China3_House 3
 15000 attackmovecell E2 172 119
-15020 killhouse Chinese_House 3
 15020 killhouse China3_House 3
-15060 killhouse Chinese_House 3
 15060 killhouse China3_House 3
-15100 killhouse Chinese_House 3
 15100 killhouse China3_House 3
-15140 killhouse Chinese_House 3
 15140 killhouse China3_House 3
 15140 where MORALES
-15180 killhouse Chinese_House 3
 15180 killhouse China3_House 3
 15200 attackmovecell E2 172 119
-15220 killhouse Chinese_House 3
 15220 killhouse China3_House 3
-15260 killhouse Chinese_House 3
 15260 killhouse China3_House 3
-15300 killhouse Chinese_House 3
 15300 killhouse China3_House 3
-15340 killhouse Chinese_House 3
 15340 killhouse China3_House 3
-15380 killhouse Chinese_House 3
 15380 killhouse China3_House 3
 15400 attackmovecell E2 172 119
-15420 killhouse Chinese_House 3
 15420 killhouse China3_House 3
 15440 where MORALES
-15460 killhouse Chinese_House 3
 15460 killhouse China3_House 3
-15500 killhouse Chinese_House 3
 15500 killhouse China3_House 3
-15540 killhouse Chinese_House 3
 15540 killhouse China3_House 3
-15580 killhouse Chinese_House 3
 15580 killhouse China3_House 3
 15600 attackmovecell E2 172 119
-15620 killhouse Chinese_House 3
 15620 killhouse China3_House 3
-15660 killhouse Chinese_House 3
 15660 killhouse China3_House 3
-15700 killhouse Chinese_House 3
 15700 killhouse China3_House 3
-15740 killhouse Chinese_House 3
 15740 killhouse China3_House 3
 15740 where MORALES
-15780 killhouse Chinese_House 3
 15780 killhouse China3_House 3
 15800 attackmovecell E2 172 119
 15900 waittrigger 01001086 6000
@@ -944,18 +925,16 @@
 16090 killhouse China3_House 3
 16100 forceshield SENGINEER 400
 16100 forceshield SMCV 400
-16110 findpath SENGINEER 97 39
 16130 killhouse Chinese_House 3
 16130 killhouse China2_House 3
 16130 killhouse China3_House 3
 16170 killhouse Chinese_House 3
 16170 killhouse China2_House 3
 16170 killhouse China3_House 3
-16200 capture SENGINEER 97 37
+16200 spy SENGINEER 97 37
 16210 killhouse Chinese_House 3
 16210 killhouse China2_House 3
 16210 killhouse China3_House 3
-16210 where SENGINEER
 16250 killhouse Chinese_House 3
 16250 killhouse China2_House 3
 16250 killhouse China3_House 3
@@ -998,7 +977,6 @@
 16690 killhouse China3_House 3
 16700 forceshield SENGINEER 400
 16700 forceshield SMCV 400
-16710 where SENGINEER
 16730 killhouse Chinese_House 3
 16730 killhouse China2_House 3
 16730 killhouse China3_House 3
@@ -1022,7 +1000,7 @@
 16970 killhouse Chinese_House 3
 16970 killhouse China2_House 3
 16970 killhouse China3_House 3
-17000 capture SENGINEER 97 37
+17000 spy SENGINEER 97 37
 17010 killhouse Chinese_House 3
 17010 killhouse China2_House 3
 17010 killhouse China3_House 3
@@ -1043,7 +1021,6 @@
 17210 killhouse Chinese_House 3
 17210 killhouse China2_House 3
 17210 killhouse China3_House 3
-17210 where SENGINEER
 17250 killhouse Chinese_House 3
 17250 killhouse China2_House 3
 17250 killhouse China3_House 3
@@ -1086,14 +1063,13 @@
 17690 killhouse China3_House 3
 17700 forceshield SENGINEER 400
 17700 forceshield SMCV 400
-17710 where SENGINEER
 17730 killhouse Chinese_House 3
 17730 killhouse China2_House 3
 17730 killhouse China3_House 3
 17770 killhouse Chinese_House 3
 17770 killhouse China2_House 3
 17770 killhouse China3_House 3
-17800 capture SENGINEER 97 37
+17800 spy SENGINEER 97 37
 17810 killhouse Chinese_House 3
 17810 killhouse China2_House 3
 17810 killhouse China3_House 3
@@ -1131,7 +1107,6 @@
 18210 killhouse Chinese_House 3
 18210 killhouse China2_House 3
 18210 killhouse China3_House 3
-18210 where SENGINEER
 18250 killhouse Chinese_House 3
 18250 killhouse China2_House 3
 18250 killhouse China3_House 3
@@ -1163,7 +1138,7 @@
 18570 killhouse Chinese_House 3
 18570 killhouse China2_House 3
 18570 killhouse China3_House 3
-18600 capture SENGINEER 97 37
+18600 spy SENGINEER 97 37
 18610 killhouse Chinese_House 3
 18610 killhouse China2_House 3
 18610 killhouse China3_House 3
@@ -1175,7 +1150,6 @@
 18690 killhouse China3_House 3
 18700 forceshield SENGINEER 400
 18700 forceshield SMCV 400
-18710 where SENGINEER
 18730 killhouse Chinese_House 3
 18730 killhouse China2_House 3
 18730 killhouse China3_House 3
@@ -1219,7 +1193,6 @@
 19210 killhouse Chinese_House 3
 19210 killhouse China2_House 3
 19210 killhouse China3_House 3
-19210 where SENGINEER
 19250 killhouse Chinese_House 3
 19250 killhouse China2_House 3
 19250 killhouse China3_House 3
@@ -1234,7 +1207,7 @@
 19370 killhouse Chinese_House 3
 19370 killhouse China2_House 3
 19370 killhouse China3_House 3
-19400 capture SENGINEER 97 37
+19400 spy SENGINEER 97 37
 19410 killhouse Chinese_House 3
 19410 killhouse China2_House 3
 19410 killhouse China3_House 3
@@ -1263,7 +1236,6 @@
 19690 killhouse China3_House 3
 19700 forceshield SENGINEER 400
 19700 forceshield SMCV 400
-19710 where SENGINEER
 19730 killhouse Chinese_House 3
 19730 killhouse China2_House 3
 19730 killhouse China3_House 3
@@ -1304,11 +1276,10 @@
 20170 killhouse Chinese_House 3
 20170 killhouse China2_House 3
 20170 killhouse China3_House 3
-20200 capture SENGINEER 97 37
+20200 spy SENGINEER 97 37
 20210 killhouse Chinese_House 3
 20210 killhouse China2_House 3
 20210 killhouse China3_House 3
-20210 where SENGINEER
 20250 killhouse Chinese_House 3
 20250 killhouse China2_House 3
 20250 killhouse China3_House 3
@@ -1351,7 +1322,6 @@
 20690 killhouse China3_House 3
 20700 forceshield SENGINEER 400
 20700 forceshield SMCV 400
-20710 where SENGINEER
 20730 killhouse Chinese_House 3
 20730 killhouse China2_House 3
 20730 killhouse China3_House 3
@@ -1375,7 +1345,7 @@
 20970 killhouse Chinese_House 3
 20970 killhouse China2_House 3
 20970 killhouse China3_House 3
-21000 capture SENGINEER 97 37
+21000 spy SENGINEER 97 37
 21010 killhouse Chinese_House 3
 21010 killhouse China2_House 3
 21010 killhouse China3_House 3
@@ -1396,7 +1366,6 @@
 21210 killhouse Chinese_House 3
 21210 killhouse China2_House 3
 21210 killhouse China3_House 3
-21210 where SENGINEER
 21250 killhouse Chinese_House 3
 21250 killhouse China2_House 3
 21250 killhouse China3_House 3
@@ -1439,14 +1408,13 @@
 21690 killhouse China3_House 3
 21700 forceshield SENGINEER 400
 21700 forceshield SMCV 400
-21710 where SENGINEER
 21730 killhouse Chinese_House 3
 21730 killhouse China2_House 3
 21730 killhouse China3_House 3
 21770 killhouse Chinese_House 3
 21770 killhouse China2_House 3
 21770 killhouse China3_House 3
-21800 capture SENGINEER 97 37
+21800 spy SENGINEER 97 37
 21810 killhouse Chinese_House 3
 21810 killhouse China2_House 3
 21810 killhouse China3_House 3
@@ -1484,7 +1452,6 @@
 22210 killhouse Chinese_House 3
 22210 killhouse China2_House 3
 22210 killhouse China3_House 3
-22210 where SENGINEER
 22250 killhouse Chinese_House 3
 22250 killhouse China2_House 3
 22250 killhouse China3_House 3
@@ -1516,7 +1483,7 @@
 22570 killhouse Chinese_House 3
 22570 killhouse China2_House 3
 22570 killhouse China3_House 3
-22600 capture SENGINEER 97 37
+22600 spy SENGINEER 97 37
 22610 killhouse Chinese_House 3
 22610 killhouse China2_House 3
 22610 killhouse China3_House 3
@@ -1528,7 +1495,6 @@
 22690 killhouse China3_House 3
 22700 forceshield SENGINEER 400
 22700 forceshield SMCV 400
-22710 where SENGINEER
 22730 killhouse Chinese_House 3
 22730 killhouse China2_House 3
 22730 killhouse China3_House 3
@@ -1572,7 +1538,6 @@
 23210 killhouse Chinese_House 3
 23210 killhouse China2_House 3
 23210 killhouse China3_House 3
-23210 where SENGINEER
 23250 killhouse Chinese_House 3
 23250 killhouse China2_House 3
 23250 killhouse China3_House 3
@@ -1587,7 +1552,7 @@
 23370 killhouse Chinese_House 3
 23370 killhouse China2_House 3
 23370 killhouse China3_House 3
-23400 capture SENGINEER 97 37
+23400 spy SENGINEER 97 37
 23410 killhouse Chinese_House 3
 23410 killhouse China2_House 3
 23410 killhouse China3_House 3
@@ -1616,7 +1581,6 @@
 23690 killhouse China3_House 3
 23700 forceshield SENGINEER 400
 23700 forceshield SMCV 400
-23710 where SENGINEER
 23730 killhouse Chinese_House 3
 23730 killhouse China2_House 3
 23730 killhouse China3_House 3
@@ -1657,11 +1621,10 @@
 24170 killhouse Chinese_House 3
 24170 killhouse China2_House 3
 24170 killhouse China3_House 3
-24200 capture SENGINEER 97 37
+24200 spy SENGINEER 97 37
 24210 killhouse Chinese_House 3
 24210 killhouse China2_House 3
 24210 killhouse China3_House 3
-24210 where SENGINEER
 24250 killhouse Chinese_House 3
 24250 killhouse China2_House 3
 24250 killhouse China3_House 3
@@ -1704,7 +1667,6 @@
 24690 killhouse China3_House 3
 24700 forceshield SENGINEER 400
 24700 forceshield SMCV 400
-24710 where SENGINEER
 24730 killhouse Chinese_House 3
 24730 killhouse China2_House 3
 24730 killhouse China3_House 3
@@ -1728,7 +1690,7 @@
 24970 killhouse Chinese_House 3
 24970 killhouse China2_House 3
 24970 killhouse China3_House 3
-25000 capture SENGINEER 97 37
+25000 spy SENGINEER 97 37
 25010 killhouse Chinese_House 3
 25010 killhouse China2_House 3
 25010 killhouse China3_House 3
@@ -1749,7 +1711,6 @@
 25210 killhouse Chinese_House 3
 25210 killhouse China2_House 3
 25210 killhouse China3_House 3
-25210 where SENGINEER
 25250 killhouse Chinese_House 3
 25250 killhouse China2_House 3
 25250 killhouse China3_House 3
@@ -1792,14 +1753,13 @@
 25690 killhouse China3_House 3
 25700 forceshield SENGINEER 400
 25700 forceshield SMCV 400
-25710 where SENGINEER
 25730 killhouse Chinese_House 3
 25730 killhouse China2_House 3
 25730 killhouse China3_House 3
 25770 killhouse Chinese_House 3
 25770 killhouse China2_House 3
 25770 killhouse China3_House 3
-25800 capture SENGINEER 97 37
+25800 spy SENGINEER 97 37
 25810 killhouse Chinese_House 3
 25810 killhouse China2_House 3
 25810 killhouse China3_House 3
@@ -1837,7 +1797,6 @@
 26210 killhouse Chinese_House 3
 26210 killhouse China2_House 3
 26210 killhouse China3_House 3
-26210 where SENGINEER
 26250 killhouse Chinese_House 3
 26250 killhouse China2_House 3
 26250 killhouse China3_House 3
@@ -1869,7 +1828,7 @@
 26570 killhouse Chinese_House 3
 26570 killhouse China2_House 3
 26570 killhouse China3_House 3
-26600 capture SENGINEER 97 37
+26600 spy SENGINEER 97 37
 26610 killhouse Chinese_House 3
 26610 killhouse China2_House 3
 26610 killhouse China3_House 3
@@ -1881,7 +1840,6 @@
 26690 killhouse China3_House 3
 26700 forceshield SENGINEER 400
 26700 forceshield SMCV 400
-26710 where SENGINEER
 26730 killhouse Chinese_House 3
 26730 killhouse China2_House 3
 26730 killhouse China3_House 3
@@ -1925,7 +1883,6 @@
 27210 killhouse Chinese_House 3
 27210 killhouse China2_House 3
 27210 killhouse China3_House 3
-27210 where SENGINEER
 27250 killhouse Chinese_House 3
 27250 killhouse China2_House 3
 27250 killhouse China3_House 3
@@ -1940,7 +1897,7 @@
 27370 killhouse Chinese_House 3
 27370 killhouse China2_House 3
 27370 killhouse China3_House 3
-27400 capture SENGINEER 97 37
+27400 spy SENGINEER 97 37
 27410 killhouse Chinese_House 3
 27410 killhouse China2_House 3
 27410 killhouse China3_House 3
@@ -1969,7 +1926,6 @@
 27690 killhouse China3_House 3
 27700 forceshield SENGINEER 400
 27700 forceshield SMCV 400
-27710 where SENGINEER
 27730 killhouse Chinese_House 3
 27730 killhouse China2_House 3
 27730 killhouse China3_House 3
@@ -2010,11 +1966,10 @@
 28170 killhouse Chinese_House 3
 28170 killhouse China2_House 3
 28170 killhouse China3_House 3
-28200 capture SENGINEER 97 37
+28200 spy SENGINEER 97 37
 28210 killhouse Chinese_House 3
 28210 killhouse China2_House 3
 28210 killhouse China3_House 3
-28210 where SENGINEER
 28250 killhouse Chinese_House 3
 28250 killhouse China2_House 3
 28250 killhouse China3_House 3
@@ -2057,7 +2012,6 @@
 28690 killhouse China3_House 3
 28700 forceshield SENGINEER 400
 28700 forceshield SMCV 400
-28710 where SENGINEER
 28730 killhouse Chinese_House 3
 28730 killhouse China2_House 3
 28730 killhouse China3_House 3
@@ -2081,7 +2035,7 @@
 28970 killhouse Chinese_House 3
 28970 killhouse China2_House 3
 28970 killhouse China3_House 3
-29000 capture SENGINEER 97 37
+29000 spy SENGINEER 97 37
 29010 killhouse Chinese_House 3
 29010 killhouse China2_House 3
 29010 killhouse China3_House 3
@@ -2102,7 +2056,6 @@
 29210 killhouse Chinese_House 3
 29210 killhouse China2_House 3
 29210 killhouse China3_House 3
-29210 where SENGINEER
 29250 killhouse Chinese_House 3
 29250 killhouse China2_House 3
 29250 killhouse China3_House 3
@@ -2145,14 +2098,13 @@
 29690 killhouse China3_House 3
 29700 forceshield SENGINEER 400
 29700 forceshield SMCV 400
-29710 where SENGINEER
 29730 killhouse Chinese_House 3
 29730 killhouse China2_House 3
 29730 killhouse China3_House 3
 29770 killhouse Chinese_House 3
 29770 killhouse China2_House 3
 29770 killhouse China3_House 3
-29800 capture SENGINEER 97 37
+29800 spy SENGINEER 97 37
 29810 killhouse Chinese_House 3
 29810 killhouse China2_House 3
 29810 killhouse China3_House 3
@@ -2190,7 +2142,6 @@
 30210 killhouse Chinese_House 3
 30210 killhouse China2_House 3
 30210 killhouse China3_House 3
-30210 where SENGINEER
 30250 killhouse Chinese_House 3
 30250 killhouse China2_House 3
 30250 killhouse China3_House 3
@@ -2222,7 +2173,7 @@
 30570 killhouse Chinese_House 3
 30570 killhouse China2_House 3
 30570 killhouse China3_House 3
-30600 capture SENGINEER 97 37
+30600 spy SENGINEER 97 37
 30610 killhouse Chinese_House 3
 30610 killhouse China2_House 3
 30610 killhouse China3_House 3
@@ -2234,7 +2185,6 @@
 30690 killhouse China3_House 3
 30700 forceshield SENGINEER 400
 30700 forceshield SMCV 400
-30710 where SENGINEER
 30730 killhouse Chinese_House 3
 30730 killhouse China2_House 3
 30730 killhouse China3_House 3
@@ -2278,7 +2228,6 @@
 31210 killhouse Chinese_House 3
 31210 killhouse China2_House 3
 31210 killhouse China3_House 3
-31210 where SENGINEER
 31250 killhouse Chinese_House 3
 31250 killhouse China2_House 3
 31250 killhouse China3_House 3
@@ -2293,7 +2242,7 @@
 31370 killhouse Chinese_House 3
 31370 killhouse China2_House 3
 31370 killhouse China3_House 3
-31400 capture SENGINEER 97 37
+31400 spy SENGINEER 97 37
 31410 killhouse Chinese_House 3
 31410 killhouse China2_House 3
 31410 killhouse China3_House 3
@@ -2322,7 +2271,6 @@
 31690 killhouse China3_House 3
 31700 forceshield SENGINEER 400
 31700 forceshield SMCV 400
-31710 where SENGINEER
 31730 killhouse Chinese_House 3
 31730 killhouse China2_House 3
 31730 killhouse China3_House 3
@@ -2363,11 +2311,10 @@
 32170 killhouse Chinese_House 3
 32170 killhouse China2_House 3
 32170 killhouse China3_House 3
-32200 capture SENGINEER 97 37
+32200 spy SENGINEER 97 37
 32210 killhouse Chinese_House 3
 32210 killhouse China2_House 3
 32210 killhouse China3_House 3
-32210 where SENGINEER
 32250 killhouse Chinese_House 3
 32250 killhouse China2_House 3
 32250 killhouse China3_House 3
@@ -2410,7 +2357,6 @@
 32690 killhouse China3_House 3
 32700 forceshield SENGINEER 400
 32700 forceshield SMCV 400
-32710 where SENGINEER
 32730 killhouse Chinese_House 3
 32730 killhouse China2_House 3
 32730 killhouse China3_House 3
@@ -2434,7 +2380,7 @@
 32970 killhouse Chinese_House 3
 32970 killhouse China2_House 3
 32970 killhouse China3_House 3
-33000 capture SENGINEER 97 37
+33000 spy SENGINEER 97 37
 33010 killhouse Chinese_House 3
 33010 killhouse China2_House 3
 33010 killhouse China3_House 3
@@ -4688,3 +4634,4 @@
 62970 killhouse China2_House 3
 62970 killhouse China3_House 3
 63570 quit
+64170 quit

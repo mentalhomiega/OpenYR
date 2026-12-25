@@ -1,10 +1,12 @@
 ; Mental Omega Soviet 24 Death's Hand [SHAND]: a win by ordinary orders, through all objectives.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Also won with -Difficulty 0 and -Difficulty 2.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-win-shand.txt -Mods MentalOmega -Map SHAND.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
 ; Kirovs and Vultures destroy the hidden devices (from frame 13500, when their cover ends) and the four devices that shield the Kremlin, then shoot the Kremlin to yellow, which brings Volkov out. The player's Chitzkoi drop brings Chitzkoi, who kills Volkov, and the Kremlin falls. Two Vultures wait at each of the nine escape points that the map marks and shoot Yuri's transport down.
 ; Forced: 16 Kirovs and 42 Vultures are granted, the player's units are invulnerable, and enemy units the player can see are destroyed until Volkov is killed. No objective, trigger or timer is forced.
 ; The enemy loop stops before Volkov dies, because the Kremlin's two Death's Hands, which must survive, change to Yuri's house afterwards.
-; Expected: every wait done, "Game end: USSR House win" from 01002062 near frame 59100.
+; On Hard Yuri's Iron Curtain Device at 129,161 is not disabled by the map, so it is destroyed too, and the hidden devices get as much time as they need.
+; Expected: every wait done, "Game end: USSR House win" from 01002062 between frames 59000 and 62000.
 1 triggerlog 0
 2 detaillog 0
 3 command DebugInvulnerable
@@ -4989,42 +4991,162 @@
 27020 killhouse Europeans_House 3
 27020 killhouse Special_House 3
 27020 waittrigger 01000779 1000
+27021 strikeobj NAIRON8 102 140 90 all ZEP
+27021 strikeobj NAIRON8 102 140 90 all SCHP
 27022 killhouse PsiCorps_House 3
+27022 strikeobj NAIRON7 129 161 5 all ZEP
+27022 strikeobj NAIRON7 129 161 5 all SCHP
+27023 waittrigger 01000779 700
+27031 strikeobj NAIRON8 102 140 90 all ZEP
+27031 strikeobj NAIRON8 102 140 90 all SCHP
+27032 strikeobj NAIRON7 129 161 5 all ZEP
+27032 strikeobj NAIRON7 129 161 5 all SCHP
+27033 waittrigger 01000779 700
+27041 strikeobj NAIRON8 102 140 90 all ZEP
+27041 strikeobj NAIRON8 102 140 90 all SCHP
+27042 strikeobj NAIRON7 129 161 5 all ZEP
+27042 strikeobj NAIRON7 129 161 5 all SCHP
+27043 waittrigger 01000779 700
+27051 strikeobj NAIRON8 102 140 90 all ZEP
+27051 strikeobj NAIRON8 102 140 90 all SCHP
+27052 strikeobj NAIRON7 129 161 5 all ZEP
+27052 strikeobj NAIRON7 129 161 5 all SCHP
+27053 waittrigger 01000779 700
 27060 killhouse Headquaters_House 3
 27060 killhouse ScorpionCell_House 3
 27060 killhouse SovietEP_House 3
 27060 killhouse Kremlin_House 3
 27060 killhouse Europeans_House 3
 27060 killhouse Special_House 3
+27061 strikeobj NAIRON8 102 140 90 all ZEP
+27061 strikeobj NAIRON8 102 140 90 all SCHP
 27062 killhouse PsiCorps_House 3
+27062 strikeobj NAIRON7 129 161 5 all ZEP
+27062 strikeobj NAIRON7 129 161 5 all SCHP
+27063 waittrigger 01000779 700
+27071 strikeobj NAIRON8 102 140 90 all ZEP
+27071 strikeobj NAIRON8 102 140 90 all SCHP
+27072 strikeobj NAIRON7 129 161 5 all ZEP
+27072 strikeobj NAIRON7 129 161 5 all SCHP
+27073 waittrigger 01000779 700
+27081 strikeobj NAIRON8 102 140 90 all ZEP
+27081 strikeobj NAIRON8 102 140 90 all SCHP
+27082 strikeobj NAIRON7 129 161 5 all ZEP
+27082 strikeobj NAIRON7 129 161 5 all SCHP
+27083 waittrigger 01000779 700
+27091 strikeobj NAIRON8 102 140 90 all ZEP
+27091 strikeobj NAIRON8 102 140 90 all SCHP
+27092 strikeobj NAIRON7 129 161 5 all ZEP
+27092 strikeobj NAIRON7 129 161 5 all SCHP
+27093 waittrigger 01000779 700
 27100 killhouse Headquaters_House 3
 27100 killhouse ScorpionCell_House 3
 27100 killhouse SovietEP_House 3
 27100 killhouse Kremlin_House 3
 27100 killhouse Europeans_House 3
 27100 killhouse Special_House 3
+27101 strikeobj NAIRON8 102 140 90 all ZEP
+27101 strikeobj NAIRON8 102 140 90 all SCHP
 27102 killhouse PsiCorps_House 3
+27102 strikeobj NAIRON7 129 161 5 all ZEP
+27102 strikeobj NAIRON7 129 161 5 all SCHP
+27103 waittrigger 01000779 700
+27111 strikeobj NAIRON8 102 140 90 all ZEP
+27111 strikeobj NAIRON8 102 140 90 all SCHP
+27112 strikeobj NAIRON7 129 161 5 all ZEP
+27112 strikeobj NAIRON7 129 161 5 all SCHP
+27113 waittrigger 01000779 700
+27121 strikeobj NAIRON8 102 140 90 all ZEP
+27121 strikeobj NAIRON8 102 140 90 all SCHP
+27122 strikeobj NAIRON7 129 161 5 all ZEP
+27122 strikeobj NAIRON7 129 161 5 all SCHP
+27123 waittrigger 01000779 700
+27131 strikeobj NAIRON8 102 140 90 all ZEP
+27131 strikeobj NAIRON8 102 140 90 all SCHP
+27132 strikeobj NAIRON7 129 161 5 all ZEP
+27132 strikeobj NAIRON7 129 161 5 all SCHP
+27133 waittrigger 01000779 700
 27140 killhouse Headquaters_House 3
 27140 killhouse ScorpionCell_House 3
 27140 killhouse SovietEP_House 3
 27140 killhouse Kremlin_House 3
 27140 killhouse Europeans_House 3
 27140 killhouse Special_House 3
+27141 strikeobj NAIRON8 102 140 90 all ZEP
+27141 strikeobj NAIRON8 102 140 90 all SCHP
 27142 killhouse PsiCorps_House 3
+27142 strikeobj NAIRON7 129 161 5 all ZEP
+27142 strikeobj NAIRON7 129 161 5 all SCHP
+27143 waittrigger 01000779 700
+27151 strikeobj NAIRON8 102 140 90 all ZEP
+27151 strikeobj NAIRON8 102 140 90 all SCHP
+27152 strikeobj NAIRON7 129 161 5 all ZEP
+27152 strikeobj NAIRON7 129 161 5 all SCHP
+27153 waittrigger 01000779 700
+27161 strikeobj NAIRON8 102 140 90 all ZEP
+27161 strikeobj NAIRON8 102 140 90 all SCHP
+27162 strikeobj NAIRON7 129 161 5 all ZEP
+27162 strikeobj NAIRON7 129 161 5 all SCHP
+27163 waittrigger 01000779 700
+27171 strikeobj NAIRON8 102 140 90 all ZEP
+27171 strikeobj NAIRON8 102 140 90 all SCHP
+27172 strikeobj NAIRON7 129 161 5 all ZEP
+27172 strikeobj NAIRON7 129 161 5 all SCHP
+27173 waittrigger 01000779 700
 27180 killhouse Headquaters_House 3
 27180 killhouse ScorpionCell_House 3
 27180 killhouse SovietEP_House 3
 27180 killhouse Kremlin_House 3
 27180 killhouse Europeans_House 3
 27180 killhouse Special_House 3
+27181 strikeobj NAIRON8 102 140 90 all ZEP
+27181 strikeobj NAIRON8 102 140 90 all SCHP
 27182 killhouse PsiCorps_House 3
+27182 strikeobj NAIRON7 129 161 5 all ZEP
+27182 strikeobj NAIRON7 129 161 5 all SCHP
+27183 waittrigger 01000779 700
+27191 strikeobj NAIRON8 102 140 90 all ZEP
+27191 strikeobj NAIRON8 102 140 90 all SCHP
+27192 strikeobj NAIRON7 129 161 5 all ZEP
+27192 strikeobj NAIRON7 129 161 5 all SCHP
+27193 waittrigger 01000779 700
+27201 strikeobj NAIRON8 102 140 90 all ZEP
+27201 strikeobj NAIRON8 102 140 90 all SCHP
+27202 strikeobj NAIRON7 129 161 5 all ZEP
+27202 strikeobj NAIRON7 129 161 5 all SCHP
+27203 waittrigger 01000779 700
+27211 strikeobj NAIRON8 102 140 90 all ZEP
+27211 strikeobj NAIRON8 102 140 90 all SCHP
+27212 strikeobj NAIRON7 129 161 5 all ZEP
+27212 strikeobj NAIRON7 129 161 5 all SCHP
+27213 waittrigger 01000779 700
 27220 killhouse Headquaters_House 3
 27220 killhouse ScorpionCell_House 3
 27220 killhouse SovietEP_House 3
 27220 killhouse Kremlin_House 3
 27220 killhouse Europeans_House 3
 27220 killhouse Special_House 3
+27221 strikeobj NAIRON8 102 140 90 all ZEP
+27221 strikeobj NAIRON8 102 140 90 all SCHP
 27222 killhouse PsiCorps_House 3
+27222 strikeobj NAIRON7 129 161 5 all ZEP
+27222 strikeobj NAIRON7 129 161 5 all SCHP
+27223 waittrigger 01000779 700
+27231 strikeobj NAIRON8 102 140 90 all ZEP
+27231 strikeobj NAIRON8 102 140 90 all SCHP
+27232 strikeobj NAIRON7 129 161 5 all ZEP
+27232 strikeobj NAIRON7 129 161 5 all SCHP
+27233 waittrigger 01000779 700
+27241 strikeobj NAIRON8 102 140 90 all ZEP
+27241 strikeobj NAIRON8 102 140 90 all SCHP
+27242 strikeobj NAIRON7 129 161 5 all ZEP
+27242 strikeobj NAIRON7 129 161 5 all SCHP
+27243 waittrigger 01000779 700
+27251 strikeobj NAIRON8 102 140 90 all ZEP
+27251 strikeobj NAIRON8 102 140 90 all SCHP
+27252 strikeobj NAIRON7 129 161 5 all ZEP
+27252 strikeobj NAIRON7 129 161 5 all SCHP
+27253 waittrigger 01000779 700
 27260 killhouse Headquaters_House 3
 27260 killhouse ScorpionCell_House 3
 27260 killhouse SovietEP_House 3
@@ -20240,3 +20362,4 @@
 89980 killhouse Europeans_House 3
 89980 killhouse Special_House 3
 90580 quit
+91180 quit

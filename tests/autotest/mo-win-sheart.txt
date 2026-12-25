@@ -1,9 +1,10 @@
 ; Mental Omega Soviet 18 Heartwork [SHEART]: a win by ordinary orders, through all objectives.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Also won with -Difficulty 0 and -Difficulty 2.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-win-sheart.txt -Mods MentalOmega -Map SHEART.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
-; Tanks destroy the first Nanocentrifuge, break the gates at 104,58 and 102,32 for the saboteur, who infiltrates the Atomheart, and the reinforcements destroy the other three Nanocentrifuges.
+; Tanks destroy the first Nanocentrifuge. The saboteur walks to the Atomheart; his order is repeated, because he stops at the gates at 104,58 and 102,32 until a patrol opens them. He infiltrates it, and the reinforcements destroy the other three Nanocentrifuges.
 ; Forced: the player's units are invulnerable, and enemy units the player can see are destroyed. No objective, trigger or timer is forced.
-; Expected: every wait done, "Game end: USSR House win" near frame 15763.
+; Expected: every wait done, "Game end: USSR House win" between frames 15400 and 20600.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -371,8 +372,86 @@
 7860 killhouse Chinese_House 3
 7900 killhouse Chinese_House 3
 7940 killhouse Chinese_House 3
+7941 spy SBTR 102 29
+7942 waittrigger 01000178 200
+7943 spy SBTR 102 29
+7944 waittrigger 01000178 200
+7945 spy SBTR 102 29
+7946 waittrigger 01000178 200
+7947 spy SBTR 102 29
+7948 waittrigger 01000178 200
+7949 spy SBTR 102 29
+7950 waittrigger 01000178 200
+7951 spy SBTR 102 29
+7952 waittrigger 01000178 200
+7953 spy SBTR 102 29
+7954 waittrigger 01000178 200
+7955 spy SBTR 102 29
+7956 waittrigger 01000178 200
+7957 spy SBTR 102 29
+7958 waittrigger 01000178 200
+7959 spy SBTR 102 29
+7960 waittrigger 01000178 200
+7961 spy SBTR 102 29
+7962 waittrigger 01000178 200
+7963 spy SBTR 102 29
+7964 waittrigger 01000178 200
+7965 spy SBTR 102 29
+7966 waittrigger 01000178 200
+7967 spy SBTR 102 29
+7968 waittrigger 01000178 200
+7969 spy SBTR 102 29
+7970 waittrigger 01000178 200
+7971 spy SBTR 102 29
+7972 waittrigger 01000178 200
+7973 spy SBTR 102 29
+7974 waittrigger 01000178 200
+7975 spy SBTR 102 29
+7976 waittrigger 01000178 200
+7977 spy SBTR 102 29
+7978 waittrigger 01000178 200
+7979 spy SBTR 102 29
 7980 killhouse Chinese_House 3
+7980 waittrigger 01000178 200
+7981 spy SBTR 102 29
+7982 waittrigger 01000178 200
+7983 spy SBTR 102 29
+7984 waittrigger 01000178 200
+7985 spy SBTR 102 29
+7986 waittrigger 01000178 200
+7987 spy SBTR 102 29
+7988 waittrigger 01000178 200
+7989 spy SBTR 102 29
+7990 waittrigger 01000178 200
+7991 spy SBTR 102 29
+7992 waittrigger 01000178 200
+7993 spy SBTR 102 29
+7994 waittrigger 01000178 200
+7995 spy SBTR 102 29
+7996 waittrigger 01000178 200
+7997 spy SBTR 102 29
+7998 waittrigger 01000178 200
+7999 spy SBTR 102 29
+8000 waittrigger 01000178 200
+8001 spy SBTR 102 29
+8002 waittrigger 01000178 200
+8003 spy SBTR 102 29
+8004 waittrigger 01000178 200
+8005 spy SBTR 102 29
+8006 waittrigger 01000178 200
+8007 spy SBTR 102 29
+8008 waittrigger 01000178 200
+8009 spy SBTR 102 29
 8010 where SBTR
+8010 waittrigger 01000178 200
+8011 spy SBTR 102 29
+8012 waittrigger 01000178 200
+8013 spy SBTR 102 29
+8014 waittrigger 01000178 200
+8015 spy SBTR 102 29
+8016 waittrigger 01000178 200
+8017 spy SBTR 102 29
+8018 waittrigger 01000178 200
 8020 killhouse Chinese_House 3
 8020 waittrigger 01000178 6000
 8022 forceshield SBTR 400
@@ -2100,3 +2179,4 @@
 59940 killhouse Chinese_House 3
 59980 killhouse Chinese_House 3
 60580 quit
+61180 quit

@@ -1,7 +1,8 @@
 ; Mental Omega Soviet 11 Unshakeable [SMACHINE]: a win by ordinary orders, through all three objectives.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Also won with -Difficulty 0 and -Difficulty 2.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-win-smachine.txt -Mods MentalOmega -Map SMACHINE.MAP -Campaign -Width 640 -Height 480 -Seconds 1200 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
-; Saboteurs infiltrate the Tech Center, Morales opens the way for the paradropped engineers who capture the seismic stabilizer, the army holds it for thirteen minutes, and the Chinese who are left are hunted down.
+; Saboteurs infiltrate the Tech Center (on Hard a gate in front of it is shut, so their order is repeated until a guard dog opens the gate), Morales opens the way for the paradropped engineers who capture the seismic stabilizer, the army holds it for thirteen minutes, and the Chinese who are left are hunted down.
 ; Forced: the player's units are invulnerable until the counter-attack is over, and enemy units the player can see are destroyed. No objective, trigger or timer is forced.
 ; Expected: every wait done, "Game end: USSR House win" near frame 72195.
 1 triggerlog 1
@@ -19,6 +20,70 @@
 900 spy SBTR 79 98
 1020 forceshield SBTR 400
 1100 spy SBTR 79 98
+1101 spy SBTR 79 98
+1102 waittrigger 01000060 100
+1104 spy SBTR 79 98
+1105 waittrigger 01000060 100
+1107 spy SBTR 79 98
+1108 waittrigger 01000060 100
+1110 spy SBTR 79 98
+1111 waittrigger 01000060 100
+1113 spy SBTR 79 98
+1114 waittrigger 01000060 100
+1116 spy SBTR 79 98
+1117 waittrigger 01000060 100
+1119 spy SBTR 79 98
+1120 waittrigger 01000060 100
+1122 spy SBTR 79 98
+1123 waittrigger 01000060 100
+1125 spy SBTR 79 98
+1126 waittrigger 01000060 100
+1128 spy SBTR 79 98
+1129 waittrigger 01000060 100
+1131 spy SBTR 79 98
+1132 waittrigger 01000060 100
+1134 spy SBTR 79 98
+1135 waittrigger 01000060 100
+1137 spy SBTR 79 98
+1138 waittrigger 01000060 100
+1140 spy SBTR 79 98
+1141 waittrigger 01000060 100
+1143 spy SBTR 79 98
+1144 waittrigger 01000060 100
+1146 spy SBTR 79 98
+1147 waittrigger 01000060 100
+1149 spy SBTR 79 98
+1150 waittrigger 01000060 100
+1152 spy SBTR 79 98
+1153 waittrigger 01000060 100
+1155 spy SBTR 79 98
+1156 waittrigger 01000060 100
+1158 spy SBTR 79 98
+1159 waittrigger 01000060 100
+1161 spy SBTR 79 98
+1162 waittrigger 01000060 100
+1164 spy SBTR 79 98
+1165 waittrigger 01000060 100
+1167 spy SBTR 79 98
+1168 waittrigger 01000060 100
+1170 spy SBTR 79 98
+1171 waittrigger 01000060 100
+1173 spy SBTR 79 98
+1174 waittrigger 01000060 100
+1176 spy SBTR 79 98
+1177 waittrigger 01000060 100
+1179 spy SBTR 79 98
+1180 waittrigger 01000060 100
+1182 spy SBTR 79 98
+1183 waittrigger 01000060 100
+1185 spy SBTR 79 98
+1186 waittrigger 01000060 100
+1188 spy SBTR 79 98
+1189 waittrigger 01000060 100
+1191 spy SBTR 79 98
+1192 waittrigger 01000060 100
+1194 spy SBTR 79 98
+1195 waittrigger 01000060 100
 1200 waittrigger 01000060 4000
 1210 dump
 1220 forceshield SBTR 400
@@ -3642,3 +3707,4 @@
 59980 killhouse Pacific_House 3
 59980 killhouse Chinese_House 3
 60580 quit
+61180 quit

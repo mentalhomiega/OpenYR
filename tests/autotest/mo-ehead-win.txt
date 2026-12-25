@@ -1,7 +1,8 @@
 ; Mental Omega Epsilon 20 Machinehead [EHEAD]: a win by ordinary orders, through all five objectives.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Also won with -Difficulty 0 and -Difficulty 2.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-ehead-win.txt -Mods MentalOmega -Map EHEAD.MAP -Campaign -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
-; The army destroys the four Hammers, an Infiltrator takes the power plant down, engineers capture the four airfields, sixteen Foxtrots are built and bomb the Centurion.
+; The army destroys the four Hammers, an Infiltrator takes the power plant down, engineers capture the four airfields, the Mobile Grinder is deployed and turns the Duneriders into money (Hard gives 15000 credits, too little for the Foxtrots), sixteen Foxtrots are built and bomb the Centurion.
 ; Libra then walks to the Iron Curtain Device and the Iron Dragons, and her anti-gravity field tips the Centurion over.
 ; Forced: the player's units are invulnerable, and enemy units the player can see are destroyed. No objective, trigger or timer is forced.
 ; Expected: every wait done, "Game end: PsiCorps House win" near frame 58000.
@@ -886,6 +887,8 @@
 35100 waittrigger 01000904 3000
 35110 waittrigger 01000920 3000
 35120 dump
+35130 select GRND
+35135 command DeployObject
 35200 killhouse Chinese_House 3
 35200 killhouse Chinese2_House 3
 35200 produce FOX
@@ -905,6 +908,8 @@
 35400 killhouse Chinese2_House 3
 35400 produce FOX
 35400 place FOX
+35400 enter DUNE 219 156
+35410 dump
 35440 produce FOX
 35440 place FOX
 35480 produce FOX
@@ -947,6 +952,7 @@
 36000 killhouse Chinese2_House 3
 36000 produce FOX
 36000 place FOX
+36000 enter DUNE 219 156
 36040 produce FOX
 36040 place FOX
 36080 produce FOX
@@ -990,6 +996,7 @@
 36600 killhouse Chinese2_House 3
 36600 produce FOX
 36600 place FOX
+36600 enter DUNE 219 156
 36640 produce FOX
 36640 place FOX
 36680 produce FOX
@@ -1032,6 +1039,7 @@
 37200 killhouse Chinese2_House 3
 37200 produce FOX
 37200 place FOX
+37200 enter DUNE 219 156
 37210 where FOX
 37240 produce FOX
 37240 place FOX
@@ -1075,6 +1083,7 @@
 37800 killhouse Chinese2_House 3
 37800 produce FOX
 37800 place FOX
+37800 enter DUNE 219 156
 37840 produce FOX
 37840 place FOX
 37880 produce FOX
@@ -1118,6 +1127,8 @@
 38400 killhouse Chinese2_House 3
 38400 produce FOX
 38400 place FOX
+38400 enter DUNE 219 156
+38410 dump
 38440 produce FOX
 38440 place FOX
 38480 produce FOX
@@ -1160,6 +1171,7 @@
 39000 killhouse Chinese2_House 3
 39000 produce FOX
 39000 place FOX
+39000 enter DUNE 219 156
 39040 produce FOX
 39040 place FOX
 39080 produce FOX
@@ -1203,6 +1215,7 @@
 39600 killhouse Chinese2_House 3
 39600 produce FOX
 39600 place FOX
+39600 enter DUNE 219 156
 39640 produce FOX
 39640 place FOX
 39680 produce FOX
@@ -1245,6 +1258,7 @@
 40200 killhouse Chinese2_House 3
 40200 produce FOX
 40200 place FOX
+40200 enter DUNE 219 156
 40210 where FOX
 40240 produce FOX
 40240 place FOX
@@ -1288,6 +1302,7 @@
 40800 killhouse Chinese2_House 3
 40800 produce FOX
 40800 place FOX
+40800 enter DUNE 219 156
 40840 produce FOX
 40840 place FOX
 40880 produce FOX
@@ -1331,6 +1346,8 @@
 41400 killhouse Chinese2_House 3
 41400 produce FOX
 41400 place FOX
+41400 enter DUNE 219 156
+41410 dump
 41440 produce FOX
 41440 place FOX
 41480 produce FOX
@@ -1373,6 +1390,7 @@
 42000 killhouse Chinese2_House 3
 42000 produce FOX
 42000 place FOX
+42000 enter DUNE 219 156
 42040 produce FOX
 42040 place FOX
 42080 produce FOX
@@ -1416,6 +1434,7 @@
 42600 killhouse Chinese2_House 3
 42600 produce FOX
 42600 place FOX
+42600 enter DUNE 219 156
 42640 produce FOX
 42640 place FOX
 42680 produce FOX
@@ -1458,6 +1477,7 @@
 43200 killhouse Chinese2_House 3
 43200 produce FOX
 43200 place FOX
+43200 enter DUNE 219 156
 43210 where FOX
 43240 produce FOX
 43240 place FOX
@@ -1501,6 +1521,7 @@
 43800 killhouse Chinese2_House 3
 43800 produce FOX
 43800 place FOX
+43800 enter DUNE 219 156
 43840 produce FOX
 43840 place FOX
 43880 produce FOX
@@ -1544,6 +1565,7 @@
 44400 killhouse Chinese2_House 3
 44400 produce FOX
 44400 place FOX
+44400 enter DUNE 219 156
 44440 produce FOX
 44440 place FOX
 44480 produce FOX
@@ -1938,52 +1960,107 @@
 56100 waitcell LIBRA 59 165 3 6000
 56110 where CNTR
 56120 select LIBRA
-56121 command StopObject
 56124 command DeployObject
+56163 select LIBRA
+56167 command DeployObject
 56200 killhouse Chinese_House 3
 56200 killhouse Chinese2_House 3
+56206 select LIBRA
+56210 command DeployObject
 56220 where LIBRA
+56249 select LIBRA
+56253 command DeployObject
+56292 select LIBRA
+56296 command DeployObject
 56300 killhouse Chinese_House 3
 56300 killhouse Chinese2_House 3
+56335 select LIBRA
+56339 command DeployObject
+56378 select LIBRA
+56382 command DeployObject
 56400 killhouse Chinese_House 3
 56400 killhouse Chinese2_House 3
-56420 select LIBRA
-56421 command StopObject
-56424 command DeployObject
+56421 select LIBRA
+56425 command DeployObject
+56464 select LIBRA
+56468 command DeployObject
 56500 killhouse Chinese_House 3
 56500 killhouse Chinese2_House 3
+56507 select LIBRA
+56511 command DeployObject
+56550 select LIBRA
+56554 command DeployObject
+56593 select LIBRA
+56597 command DeployObject
 56600 killhouse Chinese_House 3
 56600 killhouse Chinese2_House 3
 56620 where LIBRA
+56636 select LIBRA
+56640 command DeployObject
+56679 select LIBRA
+56683 command DeployObject
 56700 killhouse Chinese_House 3
 56700 killhouse Chinese2_House 3
-56720 select LIBRA
-56721 command StopObject
-56724 command DeployObject
+56722 select LIBRA
+56726 command DeployObject
+56765 select LIBRA
+56769 command DeployObject
 56800 killhouse Chinese_House 3
 56800 killhouse Chinese2_House 3
+56808 select LIBRA
+56812 command DeployObject
+56851 select LIBRA
+56855 command DeployObject
+56894 select LIBRA
+56898 command DeployObject
 56900 killhouse Chinese_House 3
 56900 killhouse Chinese2_House 3
+56937 select LIBRA
+56941 command DeployObject
+56980 select LIBRA
+56984 command DeployObject
 57000 killhouse Chinese_House 3
 57000 killhouse Chinese2_House 3
 57020 where LIBRA
-57020 select LIBRA
-57021 command StopObject
-57024 command DeployObject
+57023 select LIBRA
+57027 command DeployObject
+57066 select LIBRA
+57070 command DeployObject
 57100 killhouse Chinese_House 3
 57100 killhouse Chinese2_House 3
+57109 select LIBRA
+57113 command DeployObject
+57152 select LIBRA
+57156 command DeployObject
+57195 select LIBRA
+57199 command DeployObject
 57200 killhouse Chinese_House 3
 57200 killhouse Chinese2_House 3
+57238 select LIBRA
+57242 command DeployObject
+57281 select LIBRA
+57285 command DeployObject
 57300 killhouse Chinese_House 3
 57300 killhouse Chinese2_House 3
-57320 select LIBRA
-57321 command StopObject
-57324 command DeployObject
+57324 select LIBRA
+57328 command DeployObject
+57367 select LIBRA
+57371 command DeployObject
 57400 killhouse Chinese_House 3
 57400 killhouse Chinese2_House 3
+57410 select LIBRA
+57414 command DeployObject
 57420 where LIBRA
+57453 select LIBRA
+57457 command DeployObject
+57496 select LIBRA
 57500 killhouse Chinese_House 3
 57500 killhouse Chinese2_House 3
+57500 command DeployObject
+57539 select LIBRA
+57543 command DeployObject
+57582 select LIBRA
+57586 command DeployObject
 57600 killhouse Chinese_House 3
 57600 killhouse Chinese2_House 3
 57700 killhouse Chinese_House 3

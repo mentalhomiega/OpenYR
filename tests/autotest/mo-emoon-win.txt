@@ -1,7 +1,8 @@
 ; Mental Omega Epsilon 12 Moonlight [EMOON] won by orders: no trigger is run by the test.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Also won with -Difficulty 0 and -Difficulty 2.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-emoon-win.txt -Mods MentalOmega -Map EMOON.MAP -Campaign -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
-; Engineers land with the player's army and capture the four radar stations one after the other, each by its own road; the Drillers then make the ten trips from every station.
+; Engineers land with the player's army and capture the four radar stations one after the other, each by its own road, once the army has destroyed the Iron Curtain Device at 71,182, which can shield the stations; the Drillers then make the ten trips from every station.
 ; Forced: the player's units are invulnerable, and the enemy units and the gate of the third station are destroyed as an army would.
 ; Expected: the Drillers of stations 2, 3 and 4 count to 10 and "Game end: PsiCorps House win" by 01000288 near frame 41000, with no "wait timed out".
 1 triggerlog 1
@@ -969,6 +970,12 @@
 20600 killhouse USSR1_House 2
 20600 killhouse USSR2_House 2
 20600 killhouse USSR_House 2
+20600 strikeobj NAIRON 71 182 3 all LTNK
+20600 strikeobj NAIRON 71 182 3 all YTNK
+20600 strikeobj NAIRON 71 182 3 all TTNK
+20600 strikeobj NAIRON 71 182 3 all SHK
+20600 strikeobj NAIRON 71 182 3 all WOLF
+20600 strikeobj NAIRON 71 182 3 all FLAMER
 20600 where SENGINEER
 20700 killhouse Chinese_House 2
 20700 killhouse USSR1_House 2
@@ -978,6 +985,12 @@
 20800 killhouse USSR1_House 2
 20800 killhouse USSR2_House 2
 20800 killhouse USSR_House 2
+20800 strikeobj NAIRON 71 182 3 all LTNK
+20800 strikeobj NAIRON 71 182 3 all YTNK
+20800 strikeobj NAIRON 71 182 3 all TTNK
+20800 strikeobj NAIRON 71 182 3 all SHK
+20800 strikeobj NAIRON 71 182 3 all WOLF
+20800 strikeobj NAIRON 71 182 3 all FLAMER
 20900 killhouse Chinese_House 2
 20900 killhouse USSR1_House 2
 20900 killhouse USSR2_House 2
@@ -986,7 +999,12 @@
 21000 killhouse USSR1_House 2
 21000 killhouse USSR2_House 2
 21000 killhouse USSR_House 2
-21000 move SENGINEER 73 152
+21000 strikeobj NAIRON 71 182 3 all LTNK
+21000 strikeobj NAIRON 71 182 3 all YTNK
+21000 strikeobj NAIRON 71 182 3 all TTNK
+21000 strikeobj NAIRON 71 182 3 all SHK
+21000 strikeobj NAIRON 71 182 3 all WOLF
+21000 strikeobj NAIRON 71 182 3 all FLAMER
 21100 killhouse Chinese_House 2
 21100 killhouse USSR1_House 2
 21100 killhouse USSR2_House 2
@@ -996,6 +1014,12 @@
 21200 killhouse USSR1_House 2
 21200 killhouse USSR2_House 2
 21200 killhouse USSR_House 2
+21200 strikeobj NAIRON 71 182 3 all LTNK
+21200 strikeobj NAIRON 71 182 3 all YTNK
+21200 strikeobj NAIRON 71 182 3 all TTNK
+21200 strikeobj NAIRON 71 182 3 all SHK
+21200 strikeobj NAIRON 71 182 3 all WOLF
+21200 strikeobj NAIRON 71 182 3 all FLAMER
 21300 killhouse Chinese_House 2
 21300 killhouse USSR1_House 2
 21300 killhouse USSR2_House 2
@@ -1004,6 +1028,12 @@
 21400 killhouse USSR1_House 2
 21400 killhouse USSR2_House 2
 21400 killhouse USSR_House 2
+21400 strikeobj NAIRON 71 182 3 all LTNK
+21400 strikeobj NAIRON 71 182 3 all YTNK
+21400 strikeobj NAIRON 71 182 3 all TTNK
+21400 strikeobj NAIRON 71 182 3 all SHK
+21400 strikeobj NAIRON 71 182 3 all WOLF
+21400 strikeobj NAIRON 71 182 3 all FLAMER
 21500 killhouse Chinese_House 2
 21500 killhouse USSR1_House 2
 21500 killhouse USSR2_House 2
@@ -1012,6 +1042,12 @@
 21600 killhouse USSR1_House 2
 21600 killhouse USSR2_House 2
 21600 killhouse USSR_House 2
+21600 strikeobj NAIRON 71 182 3 all LTNK
+21600 strikeobj NAIRON 71 182 3 all YTNK
+21600 strikeobj NAIRON 71 182 3 all TTNK
+21600 strikeobj NAIRON 71 182 3 all SHK
+21600 strikeobj NAIRON 71 182 3 all WOLF
+21600 strikeobj NAIRON 71 182 3 all FLAMER
 21600 where SENGINEER
 21700 killhouse Chinese_House 2
 21700 killhouse USSR1_House 2
@@ -1021,6 +1057,12 @@
 21800 killhouse USSR1_House 2
 21800 killhouse USSR2_House 2
 21800 killhouse USSR_House 2
+21800 strikeobj NAIRON 71 182 3 all LTNK
+21800 strikeobj NAIRON 71 182 3 all YTNK
+21800 strikeobj NAIRON 71 182 3 all TTNK
+21800 strikeobj NAIRON 71 182 3 all SHK
+21800 strikeobj NAIRON 71 182 3 all WOLF
+21800 strikeobj NAIRON 71 182 3 all FLAMER
 21900 killhouse Chinese_House 2
 21900 killhouse USSR1_House 2
 21900 killhouse USSR2_House 2
@@ -1029,6 +1071,14 @@
 22000 killhouse USSR1_House 2
 22000 killhouse USSR2_House 2
 22000 killhouse USSR_House 2
+22000 strikeobj NAIRON 71 182 3 all LTNK
+22000 strikeobj NAIRON 71 182 3 all YTNK
+22000 strikeobj NAIRON 71 182 3 all TTNK
+22000 strikeobj NAIRON 71 182 3 all SHK
+22000 strikeobj NAIRON 71 182 3 all WOLF
+22000 strikeobj NAIRON 71 182 3 all FLAMER
+22010 waitgone NAIRON 71 182 3 9000
+22020 move SENGINEER 73 152
 22100 killhouse Chinese_House 2
 22100 killhouse USSR1_House 2
 22100 killhouse USSR2_House 2
@@ -1348,13 +1398,11 @@
 29500 killhouse USSR1_House 2
 29500 killhouse USSR2_House 2
 29500 killhouse USSR_House 2
-29500 capture SENGINEER 70 105 1
 29600 killhouse Chinese_House 2
 29600 killhouse USSR1_House 2
 29600 killhouse USSR2_House 2
 29600 killhouse USSR_House 2
 29600 where SENGINEER
-29600 capture SENGINEER 102 241 1
 29700 killhouse Chinese_House 2
 29700 killhouse USSR1_House 2
 29700 killhouse USSR2_House 2
@@ -1371,11 +1419,13 @@
 30000 killhouse USSR1_House 2
 30000 killhouse USSR2_House 2
 30000 killhouse USSR_House 2
+30000 capture SENGINEER 70 105 1
 30100 killhouse Chinese_House 2
 30100 killhouse USSR1_House 2
 30100 killhouse USSR2_House 2
 30100 killhouse USSR_House 2
 30100 where SENGINEER
+30100 capture SENGINEER 102 241 1
 30200 killhouse Chinese_House 2
 30200 killhouse USSR1_House 2
 30200 killhouse USSR2_House 2
@@ -1667,11 +1717,13 @@
 37000 killhouse USSR1_House 2
 37000 killhouse USSR2_House 2
 37000 killhouse USSR_House 2
+37000 capture SENGINEER 70 105 1
 37100 killhouse Chinese_House 2
 37100 killhouse USSR1_House 2
 37100 killhouse USSR2_House 2
 37100 killhouse USSR_House 2
 37100 where SENGINEER
+37100 capture SENGINEER 102 241 1
 37200 killhouse Chinese_House 2
 37200 killhouse USSR1_House 2
 37200 killhouse USSR2_House 2
@@ -1813,10 +1865,12 @@
 40500 killhouse USSR1_House 2
 40500 killhouse USSR2_House 2
 40500 killhouse USSR_House 2
+40500 capture SENGINEER 70 105 1
 40600 killhouse Chinese_House 2
 40600 killhouse USSR1_House 2
 40600 killhouse USSR2_House 2
 40600 killhouse USSR_House 2
+40600 capture SENGINEER 102 241 1
 40700 killhouse Chinese_House 2
 40700 killhouse USSR1_House 2
 40700 killhouse USSR2_House 2

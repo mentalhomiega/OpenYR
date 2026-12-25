@@ -1,14 +1,17 @@
 ; Mental Omega Epsilon 1: Peacekeeper [EPEACE], the whole mission by a player's orders.
 ; Objective 1 as in mo-epeace-voyager-play. Objective 2: the beacon at 55,130 is clicked, the engineers land and capture the satellite centre
-; (25,93). Objective 3: a PsiCorps Trooper takes the spy at 132,49 over and he walks into the Allied Tech Center (93,34).
+; (25,93). Objective 3: a PsiCorps Trooper takes the spy over where he patrols and he walks into the Allied Tech Center (93,34).
+; On Hard a shut gate at 93,36 stands in front of the center. A spy sent on would infiltrate the gate and be used up, so the gate is destroyed first.
 ; In the street the Prime takes over the guard at 113,186 and calls him to his side. The port's guard dog follows; the dug-in guard shoots it
 ; and the Prime's psychic wave kills it when it comes close. Alone, the Prime was bitten in more than half of the runs.
 ; Forced: from objective 2 on the player's troopers, engineers, spy and captured centre are under a force shield, in place of the care a
-; player takes. No trigger is run, nothing is created and nothing is destroyed by the script.
-; Expected: Game end: win near frame 12950 by trigger 01000313 [Finale]8:Win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-epeace-win.txt -Mods MentalOmega -Map EPEACE.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait"
+; player takes, the player's units are invulnerable, and the gate is destroyed. No trigger is run and nothing is created.
+; Expected: Game end: win near frame 12900 by trigger 01000313 [Finale]8:Win.
+; Also won with -Difficulty 0 and -Difficulty 2.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-epeace-win.txt -Mods MentalOmega -Map EPEACE.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait"
 1 triggerlog 1
 2 detaillog 0
+1390 command DebugInvulnerable
 1400 move YURIPR 130 174
 1650 move YURIPR 130 181
 1800 move YURIPR 128 191
@@ -24,7 +27,7 @@
 2826 command DeployObject
 2860 select YURIPR
 2861 command DeployObject
-2862 waitgone ADOG 113 188 10 100
+2862 waitgone ADOG 113 188 10 300
 2865 select YURIPR
 2866 command DeployObject
 2880 select YURIPR
@@ -45,15 +48,28 @@
 3547 move YURI 38 93
 4210 capture SENGINEER 25 93
 4220 waittrigger 01000027 1500
-4230 waittrigger 01000271 1500
+4230 waittrigger 01000277 1500
 4302 forceshield YURI 30000
 4302 forceshield CACOMN 30000
-4303 move YURI 129 54
-4310 waitcell YURI 129 54 3 4000
-4312 strikeobj SPY 132 49 6 all YURI
-4320 waittrigger 01000376 1500
+4303 strikeobj SPY 100 90 150 all YURI
+4305 waittrigger 01000376 3000
+4306 strikeobj SPY 100 90 150 all YURI
+4307 waittrigger 01000376 3000
 4321 forceshield SPY 30000
+4322 move SPY 129 54
+4323 waitcell SPY 129 54 3 3000
+4325 kill GAGATE_C
 4326 capture SPY 93 34
-5310 waittrigger 01000238 1500
+4330 waittrigger 01000238 1000
+4336 capture SPY 93 34
+4340 waittrigger 01000238 1000
+4346 capture SPY 93 34
+4350 waittrigger 01000238 1000
+4356 capture SPY 93 34
+4360 waittrigger 01000238 1000
+4366 capture SPY 93 34
+4370 waittrigger 01000238 1000
+4376 capture SPY 93 34
+4380 waittrigger 01000238 1000
 5320 waittrigger 01000313 2500
 5400 quit

@@ -1,34 +1,57 @@
 ; Mental Omega Allied 13: The Mermaid [ASIREN], the whole mission by a player's orders.
-; Siegfried erases the three closed gates in Tanya's way (116,107, 126,111 and 105,119). Tanya walks to the crate at 47,106 in the Soviet
+; Siegfried erases the four closed gates on Tanya's ways west (116,107, 126,111, 105,119 and 130,119), walking up to each one first. Tanya walks to the crate at 47,106 in the Soviet
 ; outpost, which makes her elite and gives her the laser rifle and C4. She blows up the barricade at 52,91, the gate at 51,89 and the
 ; gate at 63,32, swims the river and enters the Archon at 75,15.
-; She sets off 45 frames after the last wait: the guards open and close the gate at 105,119, and she gives up when it is shut in front of her.
+; She stops at a gate that shuts in front of her, because she cannot hurt it, so the order to walk on is repeated.
 ; Forced: both heroes are under a force shield, in place of the stealth a player uses. No wall is removed, no trigger is run.
-; Expected: Game end: win near frame 8440 by trigger 01000123 [WIN]/2.Tanya Teleport.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-asiren-win.txt -Mods MentalOmega -Map ASIREN.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait"
+; Expected: Game end: win by trigger 01000123 [WIN]/2.Tanya Teleport.
+; Also won with -Difficulty 0 and -Difficulty 2.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-asiren-win.txt -Mods MentalOmega -Map ASIREN.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait"
 1 triggerlog 1
 2 detaillog 0
 540 forceshield TANY 30000
 540 forceshield CLEG 30000
+545 move CLEG 116 104
 560 strikeobj NAGATE_A 117 107 2 all CLEG
 570 waitgone NAGATE_A 117 107 2 1500
-580 strikeobj NAGATE_A 127 111 2 all CLEG
-590 waitgone NAGATE_A 127 111 2 1500
-600 strikeobj NAGATE_B 105 120 2 all CLEG
-610 waitgone NAGATE_B 105 120 2 1500
-665 move TANY 47 106
-675 waitcell TANY 47 106 1 3000
-695 waittrigger 01000153 200
-715 strike TANY 52 91
-725 waitgone CABARR02 52 91 0 900
-745 strike TANY 52 89
-755 waitgone NAGATE_A 52 89 1 900
-775 move TANY 62 34
-785 waitcell TANY 62 34 3 3000
-805 strikeobj NAGATE_A 63 32 4 all TANY
-815 waitgone NAGATE_A 63 32 1 900
-835 move TANY 76 17
-845 waitcell TANY 76 17 2 1500
-865 enter TANY 75 15 ally
-875 waittrigger 01000123 1500
-1075 quit
+575 move CLEG 126 109
+620 strikeobj NAGATE_A 127 111 2 all CLEG
+630 waitgone NAGATE_A 127 111 2 1500
+635 move CLEG 105 116
+640 strikeobj NAGATE_B 105 120 2 all CLEG
+650 waitgone NAGATE_B 105 120 2 1500
+655 move CLEG 126 117
+680 strikeobj NAGATE_B 130 120 2 all CLEG
+690 waitgone NAGATE_B 130 120 2 1500
+765 move TANY 47 106
+766 waitcell TANY 47 106 1 500
+767 move TANY 47 106
+768 waitcell TANY 47 106 1 500
+769 move TANY 47 106
+770 waitcell TANY 47 106 1 500
+771 move TANY 47 106
+772 waitcell TANY 47 106 1 500
+773 move TANY 47 106
+774 waitcell TANY 47 106 1 500
+775 move TANY 47 106
+776 waitcell TANY 47 106 1 500
+777 move TANY 47 106
+778 waitcell TANY 47 106 1 500
+779 move TANY 47 106
+780 waitcell TANY 47 106 1 500
+795 waittrigger 01000153 200
+815 strike TANY 52 91
+825 waitgone CABARR02 52 91 0 900
+845 strike TANY 52 89
+855 waitgone NAGATE_A 52 89 1 900
+875 move TANY 62 34
+885 waitcell TANY 62 34 3 3000
+905 strikeobj NAGATE_A 63 32 4 all TANY
+915 waitgone NAGATE_A 63 32 1 900
+935 move TANY 76 17
+945 waitcell TANY 76 17 2 1500
+955 move TANY 76 17
+960 waitcell TANY 76 17 2 600
+965 enter TANY 75 15 ally
+975 waittrigger 01000123 1500
+1575 quit

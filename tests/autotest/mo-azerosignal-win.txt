@@ -1,8 +1,10 @@
 ; Mental Omega Allied 9 Zero Signal [AZEROSIGNAL]: a win by ordinary orders with the units the mission gives.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
+; On Normal the wall round the last relay station has no gap by then, so tanks are ordered to shoot a hole at 131,55 for the engineer.
+; Also won with -Difficulty 0 and -Difficulty 2.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-azerosignal-win.txt -Mods MentalOmega -Map AZEROSIGNAL.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
 ; The two engineers in the transports get out, the Cavaliers shoot a gap in the wall around the relay at 167,101, and the three engineers capture the relays at 68,106, 167,101 and 129,53. The Cavaliers and Mirage Tanks then destroy every Soviet building.
-; Forced: the player's units are invulnerable, and enemy units the player can see are destroyed. No objective, trigger or wall is forced.
+; Forced: the player's units are invulnerable, Terror Drones are destroyed (one inside an invulnerable tank never comes out), and enemy units the player can see are destroyed. No objective, trigger or wall is forced.
 ; Expected: "Game end: Europeans House win" between frames 47000 and 62000.
 1 triggerlog 1
 2 detaillog 0
@@ -11,36 +13,43 @@
 20 killhouse Latin_House 3
 60 killhouse USSR_House 3
 60 killhouse Latin_House 3
+100 kill DRON
 100 killhouse USSR_House 3
 100 killhouse Latin_House 3
 140 killhouse USSR_House 3
 140 killhouse Latin_House 3
 180 killhouse USSR_House 3
 180 killhouse Latin_House 3
+200 kill DRON
 220 killhouse USSR_House 3
 220 killhouse Latin_House 3
 260 killhouse USSR_House 3
 260 killhouse Latin_House 3
+300 kill DRON
 300 killhouse USSR_House 3
 300 killhouse Latin_House 3
 340 killhouse USSR_House 3
 340 killhouse Latin_House 3
 380 killhouse USSR_House 3
 380 killhouse Latin_House 3
+400 kill DRON
 420 killhouse USSR_House 3
 420 killhouse Latin_House 3
 460 killhouse USSR_House 3
 460 killhouse Latin_House 3
+500 kill DRON
 500 killhouse USSR_House 3
 500 killhouse Latin_House 3
 540 killhouse USSR_House 3
 540 killhouse Latin_House 3
 580 killhouse USSR_House 3
 580 killhouse Latin_House 3
+600 kill DRON
 620 killhouse USSR_House 3
 620 killhouse Latin_House 3
 660 killhouse USSR_House 3
 660 killhouse Latin_House 3
+700 kill DRON
 700 killhouse USSR_House 3
 700 killhouse Latin_House 3
 700 move MTNK 72 110
@@ -51,16 +60,19 @@
 740 killhouse Latin_House 3
 780 killhouse USSR_House 3
 780 killhouse Latin_House 3
+800 kill DRON
 820 killhouse USSR_House 3
 820 killhouse Latin_House 3
 860 killhouse USSR_House 3
 860 killhouse Latin_House 3
+900 kill DRON
 900 killhouse USSR_House 3
 900 killhouse Latin_House 3
 940 killhouse USSR_House 3
 940 killhouse Latin_House 3
 980 killhouse USSR_House 3
 980 killhouse Latin_House 3
+1000 kill DRON
 1000 move MTNK 72 110
 1000 move ENGINEER 72 118
 1000 attackmovecell MGTK 78 112
@@ -69,16 +81,19 @@
 1020 killhouse Latin_House 3
 1060 killhouse USSR_House 3
 1060 killhouse Latin_House 3
+1100 kill DRON
 1100 killhouse USSR_House 3
 1100 killhouse Latin_House 3
 1140 killhouse USSR_House 3
 1140 killhouse Latin_House 3
 1180 killhouse USSR_House 3
 1180 killhouse Latin_House 3
+1200 kill DRON
 1220 killhouse USSR_House 3
 1220 killhouse Latin_House 3
 1260 killhouse USSR_House 3
 1260 killhouse Latin_House 3
+1300 kill DRON
 1300 killhouse USSR_House 3
 1300 killhouse Latin_House 3
 1300 move MTNK 72 110
@@ -89,16 +104,19 @@
 1340 killhouse Latin_House 3
 1380 killhouse USSR_House 3
 1380 killhouse Latin_House 3
+1400 kill DRON
 1420 killhouse USSR_House 3
 1420 killhouse Latin_House 3
 1460 killhouse USSR_House 3
 1460 killhouse Latin_House 3
+1500 kill DRON
 1500 killhouse USSR_House 3
 1500 killhouse Latin_House 3
 1540 killhouse USSR_House 3
 1540 killhouse Latin_House 3
 1580 killhouse USSR_House 3
 1580 killhouse Latin_House 3
+1600 kill DRON
 1600 move MTNK 72 110
 1600 move ENGINEER 72 118
 1600 attackmovecell MGTK 78 112
@@ -106,16 +124,19 @@
 1620 killhouse Latin_House 3
 1660 killhouse USSR_House 3
 1660 killhouse Latin_House 3
+1700 kill DRON
 1700 killhouse USSR_House 3
 1700 killhouse Latin_House 3
 1740 killhouse USSR_House 3
 1740 killhouse Latin_House 3
 1780 killhouse USSR_House 3
 1780 killhouse Latin_House 3
+1800 kill DRON
 1820 killhouse USSR_House 3
 1820 killhouse Latin_House 3
 1860 killhouse USSR_House 3
 1860 killhouse Latin_House 3
+1900 kill DRON
 1900 killhouse USSR_House 3
 1900 killhouse Latin_House 3
 1900 move MTNK 72 110
@@ -127,11 +148,13 @@
 1951 command DeployObject
 1980 killhouse USSR_House 3
 1980 killhouse Latin_House 3
+2000 kill DRON
 2000 forceattack MTNK 70 107
 2020 killhouse USSR_House 3
 2020 killhouse Latin_House 3
 2060 killhouse USSR_House 3
 2060 killhouse Latin_House 3
+2100 kill DRON
 2100 killhouse USSR_House 3
 2100 killhouse Latin_House 3
 2140 killhouse USSR_House 3
@@ -140,10 +163,12 @@
 2160 forceattack MTNK 70 106
 2180 killhouse USSR_House 3
 2180 killhouse Latin_House 3
+2200 kill DRON
 2220 killhouse USSR_House 3
 2220 killhouse Latin_House 3
 2260 killhouse USSR_House 3
 2260 killhouse Latin_House 3
+2300 kill DRON
 2300 killhouse USSR_House 3
 2300 killhouse Latin_House 3
 2300 forceattack MTNK 70 106
@@ -153,56 +178,67 @@
 2340 killhouse Latin_House 3
 2380 killhouse USSR_House 3
 2380 killhouse Latin_House 3
+2400 kill DRON
 2420 killhouse USSR_House 3
 2420 killhouse Latin_House 3
 2460 killhouse USSR_House 3
 2460 killhouse Latin_House 3
+2500 kill DRON
 2500 killhouse USSR_House 3
 2500 killhouse Latin_House 3
 2540 killhouse USSR_House 3
 2540 killhouse Latin_House 3
 2580 killhouse USSR_House 3
 2580 killhouse Latin_House 3
+2600 kill DRON
 2620 killhouse USSR_House 3
 2620 killhouse Latin_House 3
 2660 killhouse USSR_House 3
 2660 killhouse Latin_House 3
+2700 kill DRON
 2700 killhouse USSR_House 3
 2700 killhouse Latin_House 3
 2740 killhouse USSR_House 3
 2740 killhouse Latin_House 3
 2780 killhouse USSR_House 3
 2780 killhouse Latin_House 3
+2800 kill DRON
 2820 killhouse USSR_House 3
 2820 killhouse Latin_House 3
 2860 killhouse USSR_House 3
 2860 killhouse Latin_House 3
+2900 kill DRON
 2900 killhouse USSR_House 3
 2900 killhouse Latin_House 3
 2940 killhouse USSR_House 3
 2940 killhouse Latin_House 3
 2980 killhouse USSR_House 3
 2980 killhouse Latin_House 3
+3000 kill DRON
 3020 killhouse USSR_House 3
 3020 killhouse Latin_House 3
 3060 killhouse USSR_House 3
 3060 killhouse Latin_House 3
+3100 kill DRON
 3100 killhouse USSR_House 3
 3100 killhouse Latin_House 3
 3140 killhouse USSR_House 3
 3140 killhouse Latin_House 3
 3180 killhouse USSR_House 3
 3180 killhouse Latin_House 3
+3200 kill DRON
 3220 killhouse USSR_House 3
 3220 killhouse Latin_House 3
 3260 killhouse USSR_House 3
 3260 killhouse Latin_House 3
+3300 kill DRON
 3300 killhouse USSR_House 3
 3300 killhouse Latin_House 3
 3340 killhouse USSR_House 3
 3340 killhouse Latin_House 3
 3380 killhouse USSR_House 3
 3380 killhouse Latin_House 3
+3400 kill DRON
 3410 waittrigger 01000134 1000
 3420 killhouse USSR_House 3
 3420 killhouse Latin_House 3
@@ -211,16 +247,19 @@
 3425 move MTNK 172 106
 3460 killhouse USSR_House 3
 3460 killhouse Latin_House 3
+3500 kill DRON
 3500 killhouse USSR_House 3
 3500 killhouse Latin_House 3
 3540 killhouse USSR_House 3
 3540 killhouse Latin_House 3
 3580 killhouse USSR_House 3
 3580 killhouse Latin_House 3
+3600 kill DRON
 3620 killhouse USSR_House 3
 3620 killhouse Latin_House 3
 3660 killhouse USSR_House 3
 3660 killhouse Latin_House 3
+3700 kill DRON
 3700 killhouse USSR_House 3
 3700 killhouse Latin_House 3
 3720 move ENGINEER 166 112
@@ -229,16 +268,19 @@
 3740 killhouse Latin_House 3
 3780 killhouse USSR_House 3
 3780 killhouse Latin_House 3
+3800 kill DRON
 3820 killhouse USSR_House 3
 3820 killhouse Latin_House 3
 3860 killhouse USSR_House 3
 3860 killhouse Latin_House 3
+3900 kill DRON
 3900 killhouse USSR_House 3
 3900 killhouse Latin_House 3
 3940 killhouse USSR_House 3
 3940 killhouse Latin_House 3
 3980 killhouse USSR_House 3
 3980 killhouse Latin_House 3
+4000 kill DRON
 4020 killhouse USSR_House 3
 4020 killhouse Latin_House 3
 4020 move ENGINEER 166 112
@@ -246,16 +288,19 @@
 4025 move MTNK 172 106
 4060 killhouse USSR_House 3
 4060 killhouse Latin_House 3
+4100 kill DRON
 4100 killhouse USSR_House 3
 4100 killhouse Latin_House 3
 4140 killhouse USSR_House 3
 4140 killhouse Latin_House 3
 4180 killhouse USSR_House 3
 4180 killhouse Latin_House 3
+4200 kill DRON
 4220 killhouse USSR_House 3
 4220 killhouse Latin_House 3
 4260 killhouse USSR_House 3
 4260 killhouse Latin_House 3
+4300 kill DRON
 4300 killhouse USSR_House 3
 4300 killhouse Latin_House 3
 4320 move ENGINEER 166 112
@@ -264,16 +309,19 @@
 4340 killhouse Latin_House 3
 4380 killhouse USSR_House 3
 4380 killhouse Latin_House 3
+4400 kill DRON
 4420 killhouse USSR_House 3
 4420 killhouse Latin_House 3
 4460 killhouse USSR_House 3
 4460 killhouse Latin_House 3
+4500 kill DRON
 4500 killhouse USSR_House 3
 4500 killhouse Latin_House 3
 4540 killhouse USSR_House 3
 4540 killhouse Latin_House 3
 4580 killhouse USSR_House 3
 4580 killhouse Latin_House 3
+4600 kill DRON
 4620 killhouse USSR_House 3
 4620 killhouse Latin_House 3
 4620 move ENGINEER 166 112
@@ -281,16 +329,19 @@
 4625 move MTNK 172 106
 4660 killhouse USSR_House 3
 4660 killhouse Latin_House 3
+4700 kill DRON
 4700 killhouse USSR_House 3
 4700 killhouse Latin_House 3
 4740 killhouse USSR_House 3
 4740 killhouse Latin_House 3
 4780 killhouse USSR_House 3
 4780 killhouse Latin_House 3
+4800 kill DRON
 4820 killhouse USSR_House 3
 4820 killhouse Latin_House 3
 4860 killhouse USSR_House 3
 4860 killhouse Latin_House 3
+4900 kill DRON
 4900 killhouse USSR_House 3
 4900 killhouse Latin_House 3
 4920 move ENGINEER 166 112
@@ -299,16 +350,19 @@
 4940 killhouse Latin_House 3
 4980 killhouse USSR_House 3
 4980 killhouse Latin_House 3
+5000 kill DRON
 5020 killhouse USSR_House 3
 5020 killhouse Latin_House 3
 5060 killhouse USSR_House 3
 5060 killhouse Latin_House 3
+5100 kill DRON
 5100 killhouse USSR_House 3
 5100 killhouse Latin_House 3
 5140 killhouse USSR_House 3
 5140 killhouse Latin_House 3
 5180 killhouse USSR_House 3
 5180 killhouse Latin_House 3
+5200 kill DRON
 5220 killhouse USSR_House 3
 5220 killhouse Latin_House 3
 5220 move ENGINEER 166 112
@@ -316,16 +370,19 @@
 5225 move MTNK 172 106
 5260 killhouse USSR_House 3
 5260 killhouse Latin_House 3
+5300 kill DRON
 5300 killhouse USSR_House 3
 5300 killhouse Latin_House 3
 5340 killhouse USSR_House 3
 5340 killhouse Latin_House 3
 5380 killhouse USSR_House 3
 5380 killhouse Latin_House 3
+5400 kill DRON
 5420 killhouse USSR_House 3
 5420 killhouse Latin_House 3
 5460 killhouse USSR_House 3
 5460 killhouse Latin_House 3
+5500 kill DRON
 5500 killhouse USSR_House 3
 5500 killhouse Latin_House 3
 5520 move ENGINEER 166 112
@@ -334,16 +391,19 @@
 5540 killhouse Latin_House 3
 5580 killhouse USSR_House 3
 5580 killhouse Latin_House 3
+5600 kill DRON
 5620 killhouse USSR_House 3
 5620 killhouse Latin_House 3
 5660 killhouse USSR_House 3
 5660 killhouse Latin_House 3
+5700 kill DRON
 5700 killhouse USSR_House 3
 5700 killhouse Latin_House 3
 5740 killhouse USSR_House 3
 5740 killhouse Latin_House 3
 5780 killhouse USSR_House 3
 5780 killhouse Latin_House 3
+5800 kill DRON
 5820 killhouse USSR_House 3
 5820 killhouse Latin_House 3
 5820 move ENGINEER 166 112
@@ -351,16 +411,19 @@
 5825 move MTNK 172 106
 5860 killhouse USSR_House 3
 5860 killhouse Latin_House 3
+5900 kill DRON
 5900 killhouse USSR_House 3
 5900 killhouse Latin_House 3
 5940 killhouse USSR_House 3
 5940 killhouse Latin_House 3
 5980 killhouse USSR_House 3
 5980 killhouse Latin_House 3
+6000 kill DRON
 6020 killhouse USSR_House 3
 6020 killhouse Latin_House 3
 6060 killhouse USSR_House 3
 6060 killhouse Latin_House 3
+6100 kill DRON
 6100 killhouse USSR_House 3
 6100 killhouse Latin_House 3
 6120 move ENGINEER 166 112
@@ -369,16 +432,19 @@
 6140 killhouse Latin_House 3
 6180 killhouse USSR_House 3
 6180 killhouse Latin_House 3
+6200 kill DRON
 6220 killhouse USSR_House 3
 6220 killhouse Latin_House 3
 6260 killhouse USSR_House 3
 6260 killhouse Latin_House 3
+6300 kill DRON
 6300 killhouse USSR_House 3
 6300 killhouse Latin_House 3
 6340 killhouse USSR_House 3
 6340 killhouse Latin_House 3
 6380 killhouse USSR_House 3
 6380 killhouse Latin_House 3
+6400 kill DRON
 6420 killhouse USSR_House 3
 6420 killhouse Latin_House 3
 6420 move ENGINEER 166 112
@@ -386,16 +452,19 @@
 6425 move MTNK 172 106
 6460 killhouse USSR_House 3
 6460 killhouse Latin_House 3
+6500 kill DRON
 6500 killhouse USSR_House 3
 6500 killhouse Latin_House 3
 6540 killhouse USSR_House 3
 6540 killhouse Latin_House 3
 6580 killhouse USSR_House 3
 6580 killhouse Latin_House 3
+6600 kill DRON
 6620 killhouse USSR_House 3
 6620 killhouse Latin_House 3
 6660 killhouse USSR_House 3
 6660 killhouse Latin_House 3
+6700 kill DRON
 6700 killhouse USSR_House 3
 6700 killhouse Latin_House 3
 6720 move ENGINEER 166 112
@@ -404,16 +473,19 @@
 6740 killhouse Latin_House 3
 6780 killhouse USSR_House 3
 6780 killhouse Latin_House 3
+6800 kill DRON
 6820 killhouse USSR_House 3
 6820 killhouse Latin_House 3
 6860 killhouse USSR_House 3
 6860 killhouse Latin_House 3
+6900 kill DRON
 6900 killhouse USSR_House 3
 6900 killhouse Latin_House 3
 6940 killhouse USSR_House 3
 6940 killhouse Latin_House 3
 6980 killhouse USSR_House 3
 6980 killhouse Latin_House 3
+7000 kill DRON
 7020 killhouse USSR_House 3
 7020 killhouse Latin_House 3
 7020 move ENGINEER 166 112
@@ -421,16 +493,19 @@
 7025 move MTNK 172 106
 7060 killhouse USSR_House 3
 7060 killhouse Latin_House 3
+7100 kill DRON
 7100 killhouse USSR_House 3
 7100 killhouse Latin_House 3
 7140 killhouse USSR_House 3
 7140 killhouse Latin_House 3
 7180 killhouse USSR_House 3
 7180 killhouse Latin_House 3
+7200 kill DRON
 7220 killhouse USSR_House 3
 7220 killhouse Latin_House 3
 7260 killhouse USSR_House 3
 7260 killhouse Latin_House 3
+7300 kill DRON
 7300 killhouse USSR_House 3
 7300 killhouse Latin_House 3
 7320 move ENGINEER 166 112
@@ -439,16 +514,19 @@
 7340 killhouse Latin_House 3
 7380 killhouse USSR_House 3
 7380 killhouse Latin_House 3
+7400 kill DRON
 7420 killhouse USSR_House 3
 7420 killhouse Latin_House 3
 7460 killhouse USSR_House 3
 7460 killhouse Latin_House 3
+7500 kill DRON
 7500 killhouse USSR_House 3
 7500 killhouse Latin_House 3
 7540 killhouse USSR_House 3
 7540 killhouse Latin_House 3
 7580 killhouse USSR_House 3
 7580 killhouse Latin_House 3
+7600 kill DRON
 7620 killhouse USSR_House 3
 7620 killhouse Latin_House 3
 7620 move ENGINEER 166 112
@@ -456,16 +534,19 @@
 7625 move MTNK 172 106
 7660 killhouse USSR_House 3
 7660 killhouse Latin_House 3
+7700 kill DRON
 7700 killhouse USSR_House 3
 7700 killhouse Latin_House 3
 7740 killhouse USSR_House 3
 7740 killhouse Latin_House 3
 7780 killhouse USSR_House 3
 7780 killhouse Latin_House 3
+7800 kill DRON
 7820 killhouse USSR_House 3
 7820 killhouse Latin_House 3
 7860 killhouse USSR_House 3
 7860 killhouse Latin_House 3
+7900 kill DRON
 7900 killhouse USSR_House 3
 7900 killhouse Latin_House 3
 7920 move ENGINEER 166 112
@@ -474,16 +555,19 @@
 7940 killhouse Latin_House 3
 7980 killhouse USSR_House 3
 7980 killhouse Latin_House 3
+8000 kill DRON
 8020 killhouse USSR_House 3
 8020 killhouse Latin_House 3
 8060 killhouse USSR_House 3
 8060 killhouse Latin_House 3
+8100 kill DRON
 8100 killhouse USSR_House 3
 8100 killhouse Latin_House 3
 8140 killhouse USSR_House 3
 8140 killhouse Latin_House 3
 8180 killhouse USSR_House 3
 8180 killhouse Latin_House 3
+8200 kill DRON
 8220 killhouse USSR_House 3
 8220 killhouse Latin_House 3
 8220 move ENGINEER 166 112
@@ -491,16 +575,19 @@
 8225 move MTNK 172 106
 8260 killhouse USSR_House 3
 8260 killhouse Latin_House 3
+8300 kill DRON
 8300 killhouse USSR_House 3
 8300 killhouse Latin_House 3
 8340 killhouse USSR_House 3
 8340 killhouse Latin_House 3
 8380 killhouse USSR_House 3
 8380 killhouse Latin_House 3
+8400 kill DRON
 8420 killhouse USSR_House 3
 8420 killhouse Latin_House 3
 8460 killhouse USSR_House 3
 8460 killhouse Latin_House 3
+8500 kill DRON
 8500 killhouse USSR_House 3
 8500 killhouse Latin_House 3
 8520 move ENGINEER 166 112
@@ -509,16 +596,19 @@
 8540 killhouse Latin_House 3
 8580 killhouse USSR_House 3
 8580 killhouse Latin_House 3
+8600 kill DRON
 8620 killhouse USSR_House 3
 8620 killhouse Latin_House 3
 8660 killhouse USSR_House 3
 8660 killhouse Latin_House 3
+8700 kill DRON
 8700 killhouse USSR_House 3
 8700 killhouse Latin_House 3
 8740 killhouse USSR_House 3
 8740 killhouse Latin_House 3
 8780 killhouse USSR_House 3
 8780 killhouse Latin_House 3
+8800 kill DRON
 8820 killhouse USSR_House 3
 8820 killhouse Latin_House 3
 8820 move ENGINEER 166 112
@@ -526,16 +616,19 @@
 8825 move MTNK 172 106
 8860 killhouse USSR_House 3
 8860 killhouse Latin_House 3
+8900 kill DRON
 8900 killhouse USSR_House 3
 8900 killhouse Latin_House 3
 8940 killhouse USSR_House 3
 8940 killhouse Latin_House 3
 8980 killhouse USSR_House 3
 8980 killhouse Latin_House 3
+9000 kill DRON
 9020 killhouse USSR_House 3
 9020 killhouse Latin_House 3
 9060 killhouse USSR_House 3
 9060 killhouse Latin_House 3
+9100 kill DRON
 9100 killhouse USSR_House 3
 9100 killhouse Latin_House 3
 9120 move ENGINEER 166 112
@@ -544,22 +637,26 @@
 9140 killhouse Latin_House 3
 9180 killhouse USSR_House 3
 9180 killhouse Latin_House 3
+9200 kill DRON
 9220 killhouse USSR_House 3
 9220 killhouse Latin_House 3
 9260 killhouse USSR_House 3
 9260 killhouse Latin_House 3
+9300 kill DRON
 9300 killhouse USSR_House 3
 9300 killhouse Latin_House 3
 9340 killhouse USSR_House 3
 9340 killhouse Latin_House 3
 9380 killhouse USSR_House 3
 9380 killhouse Latin_House 3
+9400 kill DRON
 9420 killhouse USSR_House 3
 9420 killhouse Latin_House 3
 9420 move ENGINEER 166 112
 9420 attackmovecell MGTK 172 108
 9460 killhouse USSR_House 3
 9460 killhouse Latin_House 3
+9500 kill DRON
 9500 killhouse USSR_House 3
 9500 killhouse Latin_House 3
 9520 forceattack MTNK 169 101
@@ -567,11 +664,13 @@
 9540 killhouse Latin_House 3
 9580 killhouse USSR_House 3
 9580 killhouse Latin_House 3
+9600 kill DRON
 9620 killhouse USSR_House 3
 9620 killhouse Latin_House 3
 9640 forceattack MTNK 169 101
 9660 killhouse USSR_House 3
 9660 killhouse Latin_House 3
+9700 kill DRON
 9700 killhouse USSR_House 3
 9700 killhouse Latin_House 3
 9740 killhouse USSR_House 3
@@ -579,22 +678,26 @@
 9760 forceattack MTNK 169 101
 9780 killhouse USSR_House 3
 9780 killhouse Latin_House 3
+9800 kill DRON
 9820 killhouse USSR_House 3
 9820 killhouse Latin_House 3
 9860 killhouse USSR_House 3
 9860 killhouse Latin_House 3
 9880 forceattack MTNK 169 101
+9900 kill DRON
 9900 killhouse USSR_House 3
 9900 killhouse Latin_House 3
 9940 killhouse USSR_House 3
 9940 killhouse Latin_House 3
 9980 killhouse USSR_House 3
 9980 killhouse Latin_House 3
+10000 kill DRON
 10000 forceattack MTNK 169 101
 10020 killhouse USSR_House 3
 10020 killhouse Latin_House 3
 10060 killhouse USSR_House 3
 10060 killhouse Latin_House 3
+10100 kill DRON
 10100 killhouse USSR_House 3
 10100 killhouse Latin_House 3
 10140 killhouse USSR_House 3
@@ -602,22 +705,26 @@
 10160 forceattack MTNK 169 102
 10180 killhouse USSR_House 3
 10180 killhouse Latin_House 3
+10200 kill DRON
 10220 killhouse USSR_House 3
 10220 killhouse Latin_House 3
 10260 killhouse USSR_House 3
 10260 killhouse Latin_House 3
 10280 forceattack MTNK 169 102
+10300 kill DRON
 10300 killhouse USSR_House 3
 10300 killhouse Latin_House 3
 10340 killhouse USSR_House 3
 10340 killhouse Latin_House 3
 10380 killhouse USSR_House 3
 10380 killhouse Latin_House 3
+10400 kill DRON
 10400 forceattack MTNK 169 102
 10420 killhouse USSR_House 3
 10420 killhouse Latin_House 3
 10460 killhouse USSR_House 3
 10460 killhouse Latin_House 3
+10500 kill DRON
 10500 killhouse USSR_House 3
 10500 killhouse Latin_House 3
 10520 forceattack MTNK 169 102
@@ -625,11 +732,13 @@
 10540 killhouse Latin_House 3
 10580 killhouse USSR_House 3
 10580 killhouse Latin_House 3
+10600 kill DRON
 10620 killhouse USSR_House 3
 10620 killhouse Latin_House 3
 10640 forceattack MTNK 169 102
 10660 killhouse USSR_House 3
 10660 killhouse Latin_House 3
+10700 kill DRON
 10700 killhouse USSR_House 3
 10700 killhouse Latin_House 3
 10740 killhouse USSR_House 3
@@ -638,50 +747,60 @@
 10750 capture ENGINEER 167 101 1
 10780 killhouse USSR_House 3
 10780 killhouse Latin_House 3
+10800 kill DRON
 10820 killhouse USSR_House 3
 10820 killhouse Latin_House 3
 10860 killhouse USSR_House 3
 10860 killhouse Latin_House 3
+10900 kill DRON
 10900 killhouse USSR_House 3
 10900 killhouse Latin_House 3
 10940 killhouse USSR_House 3
 10940 killhouse Latin_House 3
 10980 killhouse USSR_House 3
 10980 killhouse Latin_House 3
+11000 kill DRON
 11020 killhouse USSR_House 3
 11020 killhouse Latin_House 3
 11060 killhouse USSR_House 3
 11060 killhouse Latin_House 3
+11100 kill DRON
 11100 killhouse USSR_House 3
 11100 killhouse Latin_House 3
 11140 killhouse USSR_House 3
 11140 killhouse Latin_House 3
 11180 killhouse USSR_House 3
 11180 killhouse Latin_House 3
+11200 kill DRON
 11220 killhouse USSR_House 3
 11220 killhouse Latin_House 3
 11260 killhouse USSR_House 3
 11260 killhouse Latin_House 3
+11300 kill DRON
 11300 killhouse USSR_House 3
 11300 killhouse Latin_House 3
 11340 killhouse USSR_House 3
 11340 killhouse Latin_House 3
 11380 killhouse USSR_House 3
 11380 killhouse Latin_House 3
+11400 kill DRON
 11420 killhouse USSR_House 3
 11420 killhouse Latin_House 3
 11460 killhouse USSR_House 3
 11460 killhouse Latin_House 3
+11500 kill DRON
 11500 killhouse USSR_House 3
 11500 killhouse Latin_House 3
 11540 killhouse USSR_House 3
 11540 killhouse Latin_House 3
 11580 killhouse USSR_House 3
 11580 killhouse Latin_House 3
+11600 kill DRON
 11620 killhouse USSR_House 3
 11620 killhouse Latin_House 3
 11660 killhouse USSR_House 3
 11660 killhouse Latin_House 3
+11700 kill DRON
 11700 killhouse USSR_House 3
 11700 killhouse Latin_House 3
 11700 waittrigger 01000128 1500
@@ -691,31 +810,37 @@
 11740 killhouse Latin_House 3
 11780 killhouse USSR_House 3
 11780 killhouse Latin_House 3
+11800 kill DRON
 11820 killhouse USSR_House 3
 11820 killhouse Latin_House 3
 11860 killhouse USSR_House 3
 11860 killhouse Latin_House 3
+11900 kill DRON
 11900 killhouse USSR_House 3
 11900 killhouse Latin_House 3
 11940 killhouse USSR_House 3
 11940 killhouse Latin_House 3
 11980 killhouse USSR_House 3
 11980 killhouse Latin_House 3
+12000 kill DRON
 12000 move ENGINEER 134 84
 12020 killhouse USSR_House 3
 12020 killhouse Latin_House 3
 12060 killhouse USSR_House 3
 12060 killhouse Latin_House 3
+12100 kill DRON
 12100 killhouse USSR_House 3
 12100 killhouse Latin_House 3
 12140 killhouse USSR_House 3
 12140 killhouse Latin_House 3
 12180 killhouse USSR_House 3
 12180 killhouse Latin_House 3
+12200 kill DRON
 12220 killhouse USSR_House 3
 12220 killhouse Latin_House 3
 12260 killhouse USSR_House 3
 12260 killhouse Latin_House 3
+12300 kill DRON
 12300 killhouse USSR_House 3
 12300 killhouse Latin_House 3
 12300 move ENGINEER 134 84
@@ -725,31 +850,37 @@
 12340 killhouse Latin_House 3
 12380 killhouse USSR_House 3
 12380 killhouse Latin_House 3
+12400 kill DRON
 12420 killhouse USSR_House 3
 12420 killhouse Latin_House 3
 12460 killhouse USSR_House 3
 12460 killhouse Latin_House 3
+12500 kill DRON
 12500 killhouse USSR_House 3
 12500 killhouse Latin_House 3
 12540 killhouse USSR_House 3
 12540 killhouse Latin_House 3
 12580 killhouse USSR_House 3
 12580 killhouse Latin_House 3
+12600 kill DRON
 12600 move ENGINEER 134 84
 12620 killhouse USSR_House 3
 12620 killhouse Latin_House 3
 12660 killhouse USSR_House 3
 12660 killhouse Latin_House 3
+12700 kill DRON
 12700 killhouse USSR_House 3
 12700 killhouse Latin_House 3
 12740 killhouse USSR_House 3
 12740 killhouse Latin_House 3
 12780 killhouse USSR_House 3
 12780 killhouse Latin_House 3
+12800 kill DRON
 12820 killhouse USSR_House 3
 12820 killhouse Latin_House 3
 12860 killhouse USSR_House 3
 12860 killhouse Latin_House 3
+12900 kill DRON
 12900 killhouse USSR_House 3
 12900 killhouse Latin_House 3
 12900 move ENGINEER 134 84
@@ -759,31 +890,37 @@
 12940 killhouse Latin_House 3
 12980 killhouse USSR_House 3
 12980 killhouse Latin_House 3
+13000 kill DRON
 13020 killhouse USSR_House 3
 13020 killhouse Latin_House 3
 13060 killhouse USSR_House 3
 13060 killhouse Latin_House 3
+13100 kill DRON
 13100 killhouse USSR_House 3
 13100 killhouse Latin_House 3
 13140 killhouse USSR_House 3
 13140 killhouse Latin_House 3
 13180 killhouse USSR_House 3
 13180 killhouse Latin_House 3
+13200 kill DRON
 13200 move ENGINEER 134 84
 13220 killhouse USSR_House 3
 13220 killhouse Latin_House 3
 13260 killhouse USSR_House 3
 13260 killhouse Latin_House 3
+13300 kill DRON
 13300 killhouse USSR_House 3
 13300 killhouse Latin_House 3
 13340 killhouse USSR_House 3
 13340 killhouse Latin_House 3
 13380 killhouse USSR_House 3
 13380 killhouse Latin_House 3
+13400 kill DRON
 13420 killhouse USSR_House 3
 13420 killhouse Latin_House 3
 13460 killhouse USSR_House 3
 13460 killhouse Latin_House 3
+13500 kill DRON
 13500 killhouse USSR_House 3
 13500 killhouse Latin_House 3
 13500 move ENGINEER 134 84
@@ -793,31 +930,37 @@
 13540 killhouse Latin_House 3
 13580 killhouse USSR_House 3
 13580 killhouse Latin_House 3
+13600 kill DRON
 13620 killhouse USSR_House 3
 13620 killhouse Latin_House 3
 13660 killhouse USSR_House 3
 13660 killhouse Latin_House 3
+13700 kill DRON
 13700 killhouse USSR_House 3
 13700 killhouse Latin_House 3
 13740 killhouse USSR_House 3
 13740 killhouse Latin_House 3
 13780 killhouse USSR_House 3
 13780 killhouse Latin_House 3
+13800 kill DRON
 13800 move ENGINEER 134 84
 13820 killhouse USSR_House 3
 13820 killhouse Latin_House 3
 13860 killhouse USSR_House 3
 13860 killhouse Latin_House 3
+13900 kill DRON
 13900 killhouse USSR_House 3
 13900 killhouse Latin_House 3
 13940 killhouse USSR_House 3
 13940 killhouse Latin_House 3
 13980 killhouse USSR_House 3
 13980 killhouse Latin_House 3
+14000 kill DRON
 14020 killhouse USSR_House 3
 14020 killhouse Latin_House 3
 14060 killhouse USSR_House 3
 14060 killhouse Latin_House 3
+14100 kill DRON
 14100 killhouse USSR_House 3
 14100 killhouse Latin_House 3
 14100 move ENGINEER 134 84
@@ -827,31 +970,37 @@
 14140 killhouse Latin_House 3
 14180 killhouse USSR_House 3
 14180 killhouse Latin_House 3
+14200 kill DRON
 14220 killhouse USSR_House 3
 14220 killhouse Latin_House 3
 14260 killhouse USSR_House 3
 14260 killhouse Latin_House 3
+14300 kill DRON
 14300 killhouse USSR_House 3
 14300 killhouse Latin_House 3
 14340 killhouse USSR_House 3
 14340 killhouse Latin_House 3
 14380 killhouse USSR_House 3
 14380 killhouse Latin_House 3
+14400 kill DRON
 14400 move ENGINEER 134 84
 14420 killhouse USSR_House 3
 14420 killhouse Latin_House 3
 14460 killhouse USSR_House 3
 14460 killhouse Latin_House 3
+14500 kill DRON
 14500 killhouse USSR_House 3
 14500 killhouse Latin_House 3
 14540 killhouse USSR_House 3
 14540 killhouse Latin_House 3
 14580 killhouse USSR_House 3
 14580 killhouse Latin_House 3
+14600 kill DRON
 14620 killhouse USSR_House 3
 14620 killhouse Latin_House 3
 14660 killhouse USSR_House 3
 14660 killhouse Latin_House 3
+14700 kill DRON
 14700 killhouse USSR_House 3
 14700 killhouse Latin_House 3
 14700 move ENGINEER 134 84
@@ -861,31 +1010,37 @@
 14740 killhouse Latin_House 3
 14780 killhouse USSR_House 3
 14780 killhouse Latin_House 3
+14800 kill DRON
 14820 killhouse USSR_House 3
 14820 killhouse Latin_House 3
 14860 killhouse USSR_House 3
 14860 killhouse Latin_House 3
+14900 kill DRON
 14900 killhouse USSR_House 3
 14900 killhouse Latin_House 3
 14940 killhouse USSR_House 3
 14940 killhouse Latin_House 3
 14980 killhouse USSR_House 3
 14980 killhouse Latin_House 3
+15000 kill DRON
 15000 move ENGINEER 134 84
 15020 killhouse USSR_House 3
 15020 killhouse Latin_House 3
 15060 killhouse USSR_House 3
 15060 killhouse Latin_House 3
+15100 kill DRON
 15100 killhouse USSR_House 3
 15100 killhouse Latin_House 3
 15140 killhouse USSR_House 3
 15140 killhouse Latin_House 3
 15180 killhouse USSR_House 3
 15180 killhouse Latin_House 3
+15200 kill DRON
 15220 killhouse USSR_House 3
 15220 killhouse Latin_House 3
 15260 killhouse USSR_House 3
 15260 killhouse Latin_House 3
+15300 kill DRON
 15300 killhouse USSR_House 3
 15300 killhouse Latin_House 3
 15300 move ENGINEER 134 84
@@ -895,10 +1050,12 @@
 15340 killhouse Latin_House 3
 15380 killhouse USSR_House 3
 15380 killhouse Latin_House 3
+15400 kill DRON
 15420 killhouse USSR_House 3
 15420 killhouse Latin_House 3
 15460 killhouse USSR_House 3
 15460 killhouse Latin_House 3
+15500 kill DRON
 15500 killhouse USSR_House 3
 15500 killhouse Latin_House 3
 15509 strikeobj NACNST 122 30 0 all MTNK
@@ -907,11 +1064,13 @@
 15540 killhouse Latin_House 3
 15580 killhouse USSR_House 3
 15580 killhouse Latin_House 3
+15600 kill DRON
 15600 move ENGINEER 134 84
 15620 killhouse USSR_House 3
 15620 killhouse Latin_House 3
 15660 killhouse USSR_House 3
 15660 killhouse Latin_House 3
+15700 kill DRON
 15700 killhouse USSR_House 3
 15700 killhouse Latin_House 3
 15708 strikeobj NACNST 122 30 0 all MTNK
@@ -920,10 +1079,12 @@
 15740 killhouse Latin_House 3
 15780 killhouse USSR_House 3
 15780 killhouse Latin_House 3
+15800 kill DRON
 15820 killhouse USSR_House 3
 15820 killhouse Latin_House 3
 15860 killhouse USSR_House 3
 15860 killhouse Latin_House 3
+15900 kill DRON
 15900 killhouse USSR_House 3
 15900 killhouse Latin_House 3
 15900 move ENGINEER 134 84
@@ -935,10 +1096,12 @@
 15940 killhouse Latin_House 3
 15980 killhouse USSR_House 3
 15980 killhouse Latin_House 3
+16000 kill DRON
 16020 killhouse USSR_House 3
 16020 killhouse Latin_House 3
 16060 killhouse USSR_House 3
 16060 killhouse Latin_House 3
+16100 kill DRON
 16100 killhouse USSR_House 3
 16100 killhouse Latin_House 3
 16109 strikeobj NAWEAP 131 59 0 all MTNK
@@ -947,11 +1110,13 @@
 16140 killhouse Latin_House 3
 16180 killhouse USSR_House 3
 16180 killhouse Latin_House 3
+16200 kill DRON
 16200 move ENGINEER 134 84
 16220 killhouse USSR_House 3
 16220 killhouse Latin_House 3
 16260 killhouse USSR_House 3
 16260 killhouse Latin_House 3
+16300 kill DRON
 16300 killhouse USSR_House 3
 16300 killhouse Latin_House 3
 16308 strikeobj NAWEAP 131 59 0 all MTNK
@@ -960,10 +1125,12 @@
 16340 killhouse Latin_House 3
 16380 killhouse USSR_House 3
 16380 killhouse Latin_House 3
+16400 kill DRON
 16420 killhouse USSR_House 3
 16420 killhouse Latin_House 3
 16460 killhouse USSR_House 3
 16460 killhouse Latin_House 3
+16500 kill DRON
 16500 killhouse USSR_House 3
 16500 killhouse Latin_House 3
 16500 move ENGINEER 134 84
@@ -975,10 +1142,12 @@
 16540 killhouse Latin_House 3
 16580 killhouse USSR_House 3
 16580 killhouse Latin_House 3
+16600 kill DRON
 16620 killhouse USSR_House 3
 16620 killhouse Latin_House 3
 16660 killhouse USSR_House 3
 16660 killhouse Latin_House 3
+16700 kill DRON
 16700 killhouse USSR_House 3
 16700 killhouse Latin_House 3
 16709 strikeobj NAHAND 112 33 0 all MTNK
@@ -987,11 +1156,13 @@
 16740 killhouse Latin_House 3
 16780 killhouse USSR_House 3
 16780 killhouse Latin_House 3
+16800 kill DRON
 16800 move ENGINEER 134 84
 16820 killhouse USSR_House 3
 16820 killhouse Latin_House 3
 16860 killhouse USSR_House 3
 16860 killhouse Latin_House 3
+16900 kill DRON
 16900 killhouse USSR_House 3
 16900 killhouse Latin_House 3
 16908 strikeobj NAHAND 112 33 0 all MTNK
@@ -1000,10 +1171,12 @@
 16940 killhouse Latin_House 3
 16980 killhouse USSR_House 3
 16980 killhouse Latin_House 3
+17000 kill DRON
 17020 killhouse USSR_House 3
 17020 killhouse Latin_House 3
 17060 killhouse USSR_House 3
 17060 killhouse Latin_House 3
+17100 kill DRON
 17100 killhouse USSR_House 3
 17100 killhouse Latin_House 3
 17100 move ENGINEER 134 84
@@ -1015,10 +1188,12 @@
 17140 killhouse Latin_House 3
 17180 killhouse USSR_House 3
 17180 killhouse Latin_House 3
+17200 kill DRON
 17220 killhouse USSR_House 3
 17220 killhouse Latin_House 3
 17260 killhouse USSR_House 3
 17260 killhouse Latin_House 3
+17300 kill DRON
 17300 killhouse USSR_House 3
 17300 killhouse Latin_House 3
 17309 strikeobj NAREFN 129 30 0 all MTNK
@@ -1027,11 +1202,13 @@
 17340 killhouse Latin_House 3
 17380 killhouse USSR_House 3
 17380 killhouse Latin_House 3
+17400 kill DRON
 17400 move ENGINEER 134 84
 17420 killhouse USSR_House 3
 17420 killhouse Latin_House 3
 17460 killhouse USSR_House 3
 17460 killhouse Latin_House 3
+17500 kill DRON
 17500 killhouse USSR_House 3
 17500 killhouse Latin_House 3
 17508 strikeobj NAREFN 129 30 0 all MTNK
@@ -1040,10 +1217,12 @@
 17540 killhouse Latin_House 3
 17580 killhouse USSR_House 3
 17580 killhouse Latin_House 3
+17600 kill DRON
 17620 killhouse USSR_House 3
 17620 killhouse Latin_House 3
 17660 killhouse USSR_House 3
 17660 killhouse Latin_House 3
+17700 kill DRON
 17700 killhouse USSR_House 3
 17700 killhouse Latin_House 3
 17700 move ENGINEER 134 84
@@ -1055,10 +1234,12 @@
 17740 killhouse Latin_House 3
 17780 killhouse USSR_House 3
 17780 killhouse Latin_House 3
+17800 kill DRON
 17820 killhouse USSR_House 3
 17820 killhouse Latin_House 3
 17860 killhouse USSR_House 3
 17860 killhouse Latin_House 3
+17900 kill DRON
 17900 killhouse USSR_House 3
 17900 killhouse Latin_House 3
 17909 strikeobj NATECHR 129 36 0 all MTNK
@@ -1067,11 +1248,13 @@
 17940 killhouse Latin_House 3
 17980 killhouse USSR_House 3
 17980 killhouse Latin_House 3
+18000 kill DRON
 18000 move ENGINEER 134 84
 18020 killhouse USSR_House 3
 18020 killhouse Latin_House 3
 18060 killhouse USSR_House 3
 18060 killhouse Latin_House 3
+18100 kill DRON
 18100 killhouse USSR_House 3
 18100 killhouse Latin_House 3
 18108 strikeobj NATECHR 129 36 0 all MTNK
@@ -1080,10 +1263,12 @@
 18140 killhouse Latin_House 3
 18180 killhouse USSR_House 3
 18180 killhouse Latin_House 3
+18200 kill DRON
 18220 killhouse USSR_House 3
 18220 killhouse Latin_House 3
 18260 killhouse USSR_House 3
 18260 killhouse Latin_House 3
+18300 kill DRON
 18300 killhouse USSR_House 3
 18300 killhouse Latin_House 3
 18300 move ENGINEER 134 84
@@ -1095,10 +1280,12 @@
 18340 killhouse Latin_House 3
 18380 killhouse USSR_House 3
 18380 killhouse Latin_House 3
+18400 kill DRON
 18420 killhouse USSR_House 3
 18420 killhouse Latin_House 3
 18460 killhouse USSR_House 3
 18460 killhouse Latin_House 3
+18500 kill DRON
 18500 killhouse USSR_House 3
 18500 killhouse Latin_House 3
 18509 strikeobj NAREFN 120 53 0 all MTNK
@@ -1107,11 +1294,13 @@
 18540 killhouse Latin_House 3
 18580 killhouse USSR_House 3
 18580 killhouse Latin_House 3
+18600 kill DRON
 18600 move ENGINEER 134 84
 18620 killhouse USSR_House 3
 18620 killhouse Latin_House 3
 18660 killhouse USSR_House 3
 18660 killhouse Latin_House 3
+18700 kill DRON
 18700 killhouse USSR_House 3
 18700 killhouse Latin_House 3
 18708 strikeobj NAREFN 120 53 0 all MTNK
@@ -1120,10 +1309,12 @@
 18740 killhouse Latin_House 3
 18780 killhouse USSR_House 3
 18780 killhouse Latin_House 3
+18800 kill DRON
 18820 killhouse USSR_House 3
 18820 killhouse Latin_House 3
 18860 killhouse USSR_House 3
 18860 killhouse Latin_House 3
+18900 kill DRON
 18900 killhouse USSR_House 3
 18900 killhouse Latin_House 3
 18900 move ENGINEER 134 84
@@ -1135,10 +1326,12 @@
 18940 killhouse Latin_House 3
 18980 killhouse USSR_House 3
 18980 killhouse Latin_House 3
+19000 kill DRON
 19020 killhouse USSR_House 3
 19020 killhouse Latin_House 3
 19060 killhouse USSR_House 3
 19060 killhouse Latin_House 3
+19100 kill DRON
 19100 killhouse USSR_House 3
 19100 killhouse Latin_House 3
 19109 strikeobj NAAIR 140 46 0 all MTNK
@@ -1147,10 +1340,12 @@
 19140 killhouse Latin_House 3
 19180 killhouse USSR_House 3
 19180 killhouse Latin_House 3
+19200 kill DRON
 19220 killhouse USSR_House 3
 19220 killhouse Latin_House 3
 19260 killhouse USSR_House 3
 19260 killhouse Latin_House 3
+19300 kill DRON
 19300 killhouse USSR_House 3
 19300 killhouse Latin_House 3
 19308 strikeobj NAAIR 140 46 0 all MTNK
@@ -1159,10 +1354,12 @@
 19340 killhouse Latin_House 3
 19380 killhouse USSR_House 3
 19380 killhouse Latin_House 3
+19400 kill DRON
 19420 killhouse USSR_House 3
 19420 killhouse Latin_House 3
 19460 killhouse USSR_House 3
 19460 killhouse Latin_House 3
+19500 kill DRON
 19500 killhouse USSR_House 3
 19500 killhouse Latin_House 3
 19507 strikeobj NAAIR 140 46 0 all MTNK
@@ -1173,10 +1370,12 @@
 19540 killhouse Latin_House 3
 19580 killhouse USSR_House 3
 19580 killhouse Latin_House 3
+19600 kill DRON
 19620 killhouse USSR_House 3
 19620 killhouse Latin_House 3
 19660 killhouse USSR_House 3
 19660 killhouse Latin_House 3
+19700 kill DRON
 19700 killhouse USSR_House 3
 19700 killhouse Latin_House 3
 19709 strikeobj NAAIR 146 46 0 all MTNK
@@ -1185,10 +1384,12 @@
 19740 killhouse Latin_House 3
 19780 killhouse USSR_House 3
 19780 killhouse Latin_House 3
+19800 kill DRON
 19820 killhouse USSR_House 3
 19820 killhouse Latin_House 3
 19860 killhouse USSR_House 3
 19860 killhouse Latin_House 3
+19900 kill DRON
 19900 killhouse USSR_House 3
 19900 killhouse Latin_House 3
 19908 strikeobj NAAIR 146 46 0 all MTNK
@@ -1197,10 +1398,12 @@
 19940 killhouse Latin_House 3
 19980 killhouse USSR_House 3
 19980 killhouse Latin_House 3
+20000 kill DRON
 20020 killhouse USSR_House 3
 20020 killhouse Latin_House 3
 20060 killhouse USSR_House 3
 20060 killhouse Latin_House 3
+20100 kill DRON
 20100 killhouse USSR_House 3
 20100 killhouse Latin_House 3
 20107 strikeobj NAAIR 146 46 0 all MTNK
@@ -1211,10 +1414,12 @@
 20140 killhouse Latin_House 3
 20180 killhouse USSR_House 3
 20180 killhouse Latin_House 3
+20200 kill DRON
 20220 killhouse USSR_House 3
 20220 killhouse Latin_House 3
 20260 killhouse USSR_House 3
 20260 killhouse Latin_House 3
+20300 kill DRON
 20300 killhouse USSR_House 3
 20300 killhouse Latin_House 3
 20309 strikeobj NARADR 146 54 0 all MTNK
@@ -1223,10 +1428,12 @@
 20340 killhouse Latin_House 3
 20380 killhouse USSR_House 3
 20380 killhouse Latin_House 3
+20400 kill DRON
 20420 killhouse USSR_House 3
 20420 killhouse Latin_House 3
 20460 killhouse USSR_House 3
 20460 killhouse Latin_House 3
+20500 kill DRON
 20500 killhouse USSR_House 3
 20500 killhouse Latin_House 3
 20508 strikeobj NARADR 146 54 0 all MTNK
@@ -1235,10 +1442,12 @@
 20540 killhouse Latin_House 3
 20580 killhouse USSR_House 3
 20580 killhouse Latin_House 3
+20600 kill DRON
 20620 killhouse USSR_House 3
 20620 killhouse Latin_House 3
 20660 killhouse USSR_House 3
 20660 killhouse Latin_House 3
+20700 kill DRON
 20700 killhouse USSR_House 3
 20700 killhouse Latin_House 3
 20707 strikeobj NARADR 146 54 0 all MTNK
@@ -1249,10 +1458,12 @@
 20740 killhouse Latin_House 3
 20780 killhouse USSR_House 3
 20780 killhouse Latin_House 3
+20800 kill DRON
 20820 killhouse USSR_House 3
 20820 killhouse Latin_House 3
 20860 killhouse USSR_House 3
 20860 killhouse Latin_House 3
+20900 kill DRON
 20900 killhouse USSR_House 3
 20900 killhouse Latin_House 3
 20909 strikeobj NANRCT 129 23 0 all MTNK
@@ -1261,10 +1472,12 @@
 20940 killhouse Latin_House 3
 20980 killhouse USSR_House 3
 20980 killhouse Latin_House 3
+21000 kill DRON
 21020 killhouse USSR_House 3
 21020 killhouse Latin_House 3
 21060 killhouse USSR_House 3
 21060 killhouse Latin_House 3
+21100 kill DRON
 21100 killhouse USSR_House 3
 21100 killhouse Latin_House 3
 21108 strikeobj NANRCT 129 23 0 all MTNK
@@ -1273,10 +1486,12 @@
 21140 killhouse Latin_House 3
 21180 killhouse USSR_House 3
 21180 killhouse Latin_House 3
+21200 kill DRON
 21220 killhouse USSR_House 3
 21220 killhouse Latin_House 3
 21260 killhouse USSR_House 3
 21260 killhouse Latin_House 3
+21300 kill DRON
 21300 killhouse USSR_House 3
 21300 killhouse Latin_House 3
 21307 strikeobj NANRCT 129 23 0 all MTNK
@@ -1287,10 +1502,12 @@
 21340 killhouse Latin_House 3
 21380 killhouse USSR_House 3
 21380 killhouse Latin_House 3
+21400 kill DRON
 21420 killhouse USSR_House 3
 21420 killhouse Latin_House 3
 21460 killhouse USSR_House 3
 21460 killhouse Latin_House 3
+21500 kill DRON
 21500 killhouse USSR_House 3
 21500 killhouse Latin_House 3
 21509 strikeobj NANRCT 156 50 0 all MTNK
@@ -1299,10 +1516,12 @@
 21540 killhouse Latin_House 3
 21580 killhouse USSR_House 3
 21580 killhouse Latin_House 3
+21600 kill DRON
 21620 killhouse USSR_House 3
 21620 killhouse Latin_House 3
 21660 killhouse USSR_House 3
 21660 killhouse Latin_House 3
+21700 kill DRON
 21700 killhouse USSR_House 3
 21700 killhouse Latin_House 3
 21708 strikeobj NANRCT 156 50 0 all MTNK
@@ -1311,10 +1530,12 @@
 21740 killhouse Latin_House 3
 21780 killhouse USSR_House 3
 21780 killhouse Latin_House 3
+21800 kill DRON
 21820 killhouse USSR_House 3
 21820 killhouse Latin_House 3
 21860 killhouse USSR_House 3
 21860 killhouse Latin_House 3
+21900 kill DRON
 21900 killhouse USSR_House 3
 21900 killhouse Latin_House 3
 21907 strikeobj NANRCT 156 50 0 all MTNK
@@ -1325,10 +1546,12 @@
 21940 killhouse Latin_House 3
 21980 killhouse USSR_House 3
 21980 killhouse Latin_House 3
+22000 kill DRON
 22020 killhouse USSR_House 3
 22020 killhouse Latin_House 3
 22060 killhouse USSR_House 3
 22060 killhouse Latin_House 3
+22100 kill DRON
 22100 killhouse USSR_House 3
 22100 killhouse Latin_House 3
 22109 strikeobj NAPOWR 150 46 0 all MTNK
@@ -1337,10 +1560,12 @@
 22140 killhouse Latin_House 3
 22180 killhouse USSR_House 3
 22180 killhouse Latin_House 3
+22200 kill DRON
 22220 killhouse USSR_House 3
 22220 killhouse Latin_House 3
 22260 killhouse USSR_House 3
 22260 killhouse Latin_House 3
+22300 kill DRON
 22300 killhouse USSR_House 3
 22300 killhouse Latin_House 3
 22308 strikeobj NAPOWR 150 46 0 all MTNK
@@ -1349,10 +1574,12 @@
 22340 killhouse Latin_House 3
 22380 killhouse USSR_House 3
 22380 killhouse Latin_House 3
+22400 kill DRON
 22420 killhouse USSR_House 3
 22420 killhouse Latin_House 3
 22460 killhouse USSR_House 3
 22460 killhouse Latin_House 3
+22500 kill DRON
 22500 killhouse USSR_House 3
 22500 killhouse Latin_House 3
 22507 strikeobj NAPOWR 150 46 0 all MTNK
@@ -1363,10 +1590,12 @@
 22540 killhouse Latin_House 3
 22580 killhouse USSR_House 3
 22580 killhouse Latin_House 3
+22600 kill DRON
 22620 killhouse USSR_House 3
 22620 killhouse Latin_House 3
 22660 killhouse USSR_House 3
 22660 killhouse Latin_House 3
+22700 kill DRON
 22700 killhouse USSR_House 3
 22700 killhouse Latin_House 3
 22709 strikeobj NAPOWR 150 49 0 all MTNK
@@ -1375,10 +1604,12 @@
 22740 killhouse Latin_House 3
 22780 killhouse USSR_House 3
 22780 killhouse Latin_House 3
+22800 kill DRON
 22820 killhouse USSR_House 3
 22820 killhouse Latin_House 3
 22860 killhouse USSR_House 3
 22860 killhouse Latin_House 3
+22900 kill DRON
 22900 killhouse USSR_House 3
 22900 killhouse Latin_House 3
 22908 strikeobj NAPOWR 150 49 0 all MTNK
@@ -1387,10 +1618,12 @@
 22940 killhouse Latin_House 3
 22980 killhouse USSR_House 3
 22980 killhouse Latin_House 3
+23000 kill DRON
 23020 killhouse USSR_House 3
 23020 killhouse Latin_House 3
 23060 killhouse USSR_House 3
 23060 killhouse Latin_House 3
+23100 kill DRON
 23100 killhouse USSR_House 3
 23100 killhouse Latin_House 3
 23107 strikeobj NAPOWR 150 49 0 all MTNK
@@ -1401,10 +1634,12 @@
 23140 killhouse Latin_House 3
 23180 killhouse USSR_House 3
 23180 killhouse Latin_House 3
+23200 kill DRON
 23220 killhouse USSR_House 3
 23220 killhouse Latin_House 3
 23260 killhouse USSR_House 3
 23260 killhouse Latin_House 3
+23300 kill DRON
 23300 killhouse USSR_House 3
 23300 killhouse Latin_House 3
 23309 strikeobj NAMISL 122 23 0 all MTNK
@@ -1413,10 +1648,12 @@
 23340 killhouse Latin_House 3
 23380 killhouse USSR_House 3
 23380 killhouse Latin_House 3
+23400 kill DRON
 23420 killhouse USSR_House 3
 23420 killhouse Latin_House 3
 23460 killhouse USSR_House 3
 23460 killhouse Latin_House 3
+23500 kill DRON
 23500 killhouse USSR_House 3
 23500 killhouse Latin_House 3
 23508 strikeobj NAMISL 122 23 0 all MTNK
@@ -1425,10 +1662,12 @@
 23540 killhouse Latin_House 3
 23580 killhouse USSR_House 3
 23580 killhouse Latin_House 3
+23600 kill DRON
 23620 killhouse USSR_House 3
 23620 killhouse Latin_House 3
 23660 killhouse USSR_House 3
 23660 killhouse Latin_House 3
+23700 kill DRON
 23700 killhouse USSR_House 3
 23700 killhouse Latin_House 3
 23707 strikeobj NAMISL 122 23 0 all MTNK
@@ -1439,10 +1678,12 @@
 23740 killhouse Latin_House 3
 23780 killhouse USSR_House 3
 23780 killhouse Latin_House 3
+23800 kill DRON
 23820 killhouse USSR_House 3
 23820 killhouse Latin_House 3
 23860 killhouse USSR_House 3
 23860 killhouse Latin_House 3
+23900 kill DRON
 23900 killhouse USSR_House 3
 23900 killhouse Latin_House 3
 23909 strikeobj NAHOSP 133 50 0 all MTNK
@@ -1451,11 +1692,13 @@
 23940 killhouse Latin_House 3
 23980 killhouse USSR_House 3
 23980 killhouse Latin_House 3
+24000 kill DRON
 24000 move ENGINEER 133 57
 24020 killhouse USSR_House 3
 24020 killhouse Latin_House 3
 24060 killhouse USSR_House 3
 24060 killhouse Latin_House 3
+24100 kill DRON
 24100 killhouse USSR_House 3
 24100 killhouse Latin_House 3
 24108 strikeobj NAHOSP 133 50 0 all MTNK
@@ -1464,10 +1707,12 @@
 24140 killhouse Latin_House 3
 24180 killhouse USSR_House 3
 24180 killhouse Latin_House 3
+24200 kill DRON
 24220 killhouse USSR_House 3
 24220 killhouse Latin_House 3
 24260 killhouse USSR_House 3
 24260 killhouse Latin_House 3
+24300 kill DRON
 24300 killhouse USSR_House 3
 24300 killhouse Latin_House 3
 24300 move ENGINEER 133 57
@@ -1479,10 +1724,12 @@
 24340 killhouse Latin_House 3
 24380 killhouse USSR_House 3
 24380 killhouse Latin_House 3
+24400 kill DRON
 24420 killhouse USSR_House 3
 24420 killhouse Latin_House 3
 24460 killhouse USSR_House 3
 24460 killhouse Latin_House 3
+24500 kill DRON
 24500 killhouse USSR_House 3
 24500 killhouse Latin_House 3
 24509 strikeobj NADRON 137 50 0 all MTNK
@@ -1491,11 +1738,13 @@
 24540 killhouse Latin_House 3
 24580 killhouse USSR_House 3
 24580 killhouse Latin_House 3
+24600 kill DRON
 24600 move ENGINEER 133 57
 24620 killhouse USSR_House 3
 24620 killhouse Latin_House 3
 24660 killhouse USSR_House 3
 24660 killhouse Latin_House 3
+24700 kill DRON
 24700 killhouse USSR_House 3
 24700 killhouse Latin_House 3
 24708 strikeobj NADRON 137 50 0 all MTNK
@@ -1504,10 +1753,12 @@
 24740 killhouse Latin_House 3
 24780 killhouse USSR_House 3
 24780 killhouse Latin_House 3
+24800 kill DRON
 24820 killhouse USSR_House 3
 24820 killhouse Latin_House 3
 24860 killhouse USSR_House 3
 24860 killhouse Latin_House 3
+24900 kill DRON
 24900 killhouse USSR_House 3
 24900 killhouse Latin_House 3
 24900 move ENGINEER 133 57
@@ -1519,10 +1770,12 @@
 24940 killhouse Latin_House 3
 24980 killhouse USSR_House 3
 24980 killhouse Latin_House 3
+25000 kill DRON
 25020 killhouse USSR_House 3
 25020 killhouse Latin_House 3
 25060 killhouse USSR_House 3
 25060 killhouse Latin_House 3
+25100 kill DRON
 25100 killhouse USSR_House 3
 25100 killhouse Latin_House 3
 25109 strikeobj NAFLAK 117 30 0 all MTNK
@@ -1531,11 +1784,13 @@
 25140 killhouse Latin_House 3
 25180 killhouse USSR_House 3
 25180 killhouse Latin_House 3
+25200 kill DRON
 25200 move ENGINEER 133 57
 25220 killhouse USSR_House 3
 25220 killhouse Latin_House 3
 25260 killhouse USSR_House 3
 25260 killhouse Latin_House 3
+25300 kill DRON
 25300 killhouse USSR_House 3
 25300 killhouse Latin_House 3
 25308 strikeobj NAFLAK 117 30 0 all MTNK
@@ -1544,10 +1799,12 @@
 25340 killhouse Latin_House 3
 25380 killhouse USSR_House 3
 25380 killhouse Latin_House 3
+25400 kill DRON
 25420 killhouse USSR_House 3
 25420 killhouse Latin_House 3
 25460 killhouse USSR_House 3
 25460 killhouse Latin_House 3
+25500 kill DRON
 25500 killhouse USSR_House 3
 25500 killhouse Latin_House 3
 25500 move ENGINEER 133 57
@@ -1559,10 +1816,12 @@
 25540 killhouse Latin_House 3
 25580 killhouse USSR_House 3
 25580 killhouse Latin_House 3
+25600 kill DRON
 25620 killhouse USSR_House 3
 25620 killhouse Latin_House 3
 25660 killhouse USSR_House 3
 25660 killhouse Latin_House 3
+25700 kill DRON
 25700 killhouse USSR_House 3
 25700 killhouse Latin_House 3
 25709 strikeobj NAFLAK 124 38 0 all MTNK
@@ -1571,11 +1830,13 @@
 25740 killhouse Latin_House 3
 25780 killhouse USSR_House 3
 25780 killhouse Latin_House 3
+25800 kill DRON
 25800 move ENGINEER 133 57
 25820 killhouse USSR_House 3
 25820 killhouse Latin_House 3
 25860 killhouse USSR_House 3
 25860 killhouse Latin_House 3
+25900 kill DRON
 25900 killhouse USSR_House 3
 25900 killhouse Latin_House 3
 25908 strikeobj NAFLAK 124 38 0 all MTNK
@@ -1584,24 +1845,29 @@
 25940 killhouse Latin_House 3
 25980 killhouse USSR_House 3
 25980 killhouse Latin_House 3
+26000 kill DRON
 26020 killhouse USSR_House 3
 26020 killhouse Latin_House 3
 26060 killhouse USSR_House 3
 26060 killhouse Latin_House 3
+26100 kill DRON
 26100 killhouse USSR_House 3
 26100 killhouse Latin_House 3
 26107 strikeobj NAFLAK 124 38 0 all MTNK
 26107 strikeobj NAGATE_A 127 66 0 all MGTK
 26110 strikeobj NAFLAK 135 24 0 all MTNK
 26110 strikeobj NAGATE_A 109 36 0 all MGTK
+26120 forceattack MGTK 131 55
 26140 killhouse USSR_House 3
 26140 killhouse Latin_House 3
 26180 killhouse USSR_House 3
 26180 killhouse Latin_House 3
+26200 kill DRON
 26220 killhouse USSR_House 3
 26220 killhouse Latin_House 3
 26260 killhouse USSR_House 3
 26260 killhouse Latin_House 3
+26300 kill DRON
 26300 killhouse USSR_House 3
 26300 killhouse Latin_House 3
 26300 capture ENGINEER 129 53 1
@@ -1611,10 +1877,12 @@
 26340 killhouse Latin_House 3
 26380 killhouse USSR_House 3
 26380 killhouse Latin_House 3
+26400 kill DRON
 26420 killhouse USSR_House 3
 26420 killhouse Latin_House 3
 26460 killhouse USSR_House 3
 26460 killhouse Latin_House 3
+26500 kill DRON
 26500 killhouse USSR_House 3
 26500 killhouse Latin_House 3
 26508 strikeobj NAFLAK 135 24 0 all MTNK
@@ -1623,24 +1891,30 @@
 26540 killhouse Latin_House 3
 26580 killhouse USSR_House 3
 26580 killhouse Latin_House 3
+26600 kill DRON
 26620 killhouse USSR_House 3
 26620 killhouse Latin_House 3
 26660 killhouse USSR_House 3
 26660 killhouse Latin_House 3
+26690 capture ENGINEER 129 53 1
+26700 kill DRON
 26700 killhouse USSR_House 3
 26700 killhouse Latin_House 3
 26707 strikeobj NAFLAK 135 24 0 all MTNK
 26707 strikeobj NAGATE_A 109 36 0 all MGTK
 26710 strikeobj NAFLAK 147 40 0 all MTNK
 26710 strikeobj NAGATE_A 134 40 0 all MGTK
+26720 forceattack MGTK 131 55
 26740 killhouse USSR_House 3
 26740 killhouse Latin_House 3
 26780 killhouse USSR_House 3
 26780 killhouse Latin_House 3
+26800 kill DRON
 26820 killhouse USSR_House 3
 26820 killhouse Latin_House 3
 26860 killhouse USSR_House 3
 26860 killhouse Latin_House 3
+26900 kill DRON
 26900 killhouse USSR_House 3
 26900 killhouse Latin_House 3
 26909 strikeobj NAFLAK 147 40 0 all MTNK
@@ -1649,10 +1923,12 @@
 26940 killhouse Latin_House 3
 26980 killhouse USSR_House 3
 26980 killhouse Latin_House 3
+27000 kill DRON
 27020 killhouse USSR_House 3
 27020 killhouse Latin_House 3
 27060 killhouse USSR_House 3
 27060 killhouse Latin_House 3
+27100 kill DRON
 27100 killhouse USSR_House 3
 27100 killhouse Latin_House 3
 27108 strikeobj NAFLAK 147 40 0 all MTNK
@@ -1661,37 +1937,44 @@
 27140 killhouse Latin_House 3
 27180 killhouse USSR_House 3
 27180 killhouse Latin_House 3
+27200 kill DRON
 27220 killhouse USSR_House 3
 27220 killhouse Latin_House 3
 27260 killhouse USSR_House 3
 27260 killhouse Latin_House 3
+27290 capture ENGINEER 129 53 1
+27300 kill DRON
 27300 killhouse USSR_House 3
 27300 killhouse Latin_House 3
 27307 strikeobj NAFLAK 147 40 0 all MTNK
 27307 strikeobj NAGATE_A 134 40 0 all MGTK
 27310 strikeobj NAFLAK 161 50 0 all MTNK
 27310 strikeobj NAGATE_B 112 48 0 all MGTK
+27320 forceattack MGTK 131 55
 27340 killhouse USSR_House 3
 27340 killhouse Latin_House 3
 27380 killhouse USSR_House 3
 27380 killhouse Latin_House 3
+27400 kill DRON
 27420 killhouse USSR_House 3
 27420 killhouse Latin_House 3
 27460 killhouse USSR_House 3
 27460 killhouse Latin_House 3
+27500 kill DRON
 27500 killhouse USSR_House 3
 27500 killhouse Latin_House 3
-27500 capture ENGINEER 129 53 1
 27509 strikeobj NAFLAK 161 50 0 all MTNK
 27509 strikeobj NAGATE_B 112 48 0 all MGTK
 27540 killhouse USSR_House 3
 27540 killhouse Latin_House 3
 27580 killhouse USSR_House 3
 27580 killhouse Latin_House 3
+27600 kill DRON
 27620 killhouse USSR_House 3
 27620 killhouse Latin_House 3
 27660 killhouse USSR_House 3
 27660 killhouse Latin_House 3
+27700 kill DRON
 27700 killhouse USSR_House 3
 27700 killhouse Latin_House 3
 27708 strikeobj NAFLAK 161 50 0 all MTNK
@@ -1700,24 +1983,30 @@
 27740 killhouse Latin_House 3
 27780 killhouse USSR_House 3
 27780 killhouse Latin_House 3
+27800 kill DRON
 27820 killhouse USSR_House 3
 27820 killhouse Latin_House 3
 27860 killhouse USSR_House 3
 27860 killhouse Latin_House 3
+27890 capture ENGINEER 129 53 1
+27900 kill DRON
 27900 killhouse USSR_House 3
 27900 killhouse Latin_House 3
 27907 strikeobj NAFLAK 161 50 0 all MTNK
 27907 strikeobj NAGATE_B 112 48 0 all MGTK
 27910 strikeobj NAFLAK 151 53 0 all MTNK
 27910 strikeobj CARUFGL 117 36 0 all MGTK
+27920 forceattack MGTK 131 55
 27940 killhouse USSR_House 3
 27940 killhouse Latin_House 3
 27980 killhouse USSR_House 3
 27980 killhouse Latin_House 3
+28000 kill DRON
 28020 killhouse USSR_House 3
 28020 killhouse Latin_House 3
 28060 killhouse USSR_House 3
 28060 killhouse Latin_House 3
+28100 kill DRON
 28100 killhouse USSR_House 3
 28100 killhouse Latin_House 3
 28109 strikeobj NAFLAK 151 53 0 all MTNK
@@ -1726,10 +2015,12 @@
 28140 killhouse Latin_House 3
 28180 killhouse USSR_House 3
 28180 killhouse Latin_House 3
+28200 kill DRON
 28220 killhouse USSR_House 3
 28220 killhouse Latin_House 3
 28260 killhouse USSR_House 3
 28260 killhouse Latin_House 3
+28300 kill DRON
 28300 killhouse USSR_House 3
 28300 killhouse Latin_House 3
 28308 strikeobj NAFLAK 151 53 0 all MTNK
@@ -1738,24 +2029,30 @@
 28340 killhouse Latin_House 3
 28380 killhouse USSR_House 3
 28380 killhouse Latin_House 3
+28400 kill DRON
 28420 killhouse USSR_House 3
 28420 killhouse Latin_House 3
 28460 killhouse USSR_House 3
 28460 killhouse Latin_House 3
+28490 capture ENGINEER 129 53 1
+28500 kill DRON
 28500 killhouse USSR_House 3
 28500 killhouse Latin_House 3
 28507 strikeobj NAFLAK 151 53 0 all MTNK
 28507 strikeobj CARUFGL 117 36 0 all MGTK
 28510 strikeobj NASPOT 144 49 0 all MTNK
 28510 strikeobj CARUFGL 130 41 0 all MGTK
+28520 forceattack MGTK 131 55
 28540 killhouse USSR_House 3
 28540 killhouse Latin_House 3
 28580 killhouse USSR_House 3
 28580 killhouse Latin_House 3
+28600 kill DRON
 28620 killhouse USSR_House 3
 28620 killhouse Latin_House 3
 28660 killhouse USSR_House 3
 28660 killhouse Latin_House 3
+28700 kill DRON
 28700 killhouse USSR_House 3
 28700 killhouse Latin_House 3
 28709 strikeobj NASPOT 144 49 0 all MTNK
@@ -1764,10 +2061,12 @@
 28740 killhouse Latin_House 3
 28780 killhouse USSR_House 3
 28780 killhouse Latin_House 3
+28800 kill DRON
 28820 killhouse USSR_House 3
 28820 killhouse Latin_House 3
 28860 killhouse USSR_House 3
 28860 killhouse Latin_House 3
+28900 kill DRON
 28900 killhouse USSR_House 3
 28900 killhouse Latin_House 3
 28908 strikeobj NASPOT 144 49 0 all MTNK
@@ -1776,24 +2075,30 @@
 28940 killhouse Latin_House 3
 28980 killhouse USSR_House 3
 28980 killhouse Latin_House 3
+29000 kill DRON
 29020 killhouse USSR_House 3
 29020 killhouse Latin_House 3
 29060 killhouse USSR_House 3
 29060 killhouse Latin_House 3
+29090 capture ENGINEER 129 53 1
+29100 kill DRON
 29100 killhouse USSR_House 3
 29100 killhouse Latin_House 3
 29107 strikeobj NASPOT 144 49 0 all MTNK
 29107 strikeobj CARUFGL 130 41 0 all MGTK
 29110 strikeobj NASPOT 113 40 0 all MTNK
 29110 strikeobj CARUFGL 129 60 0 all MGTK
+29120 forceattack MGTK 131 55
 29140 killhouse USSR_House 3
 29140 killhouse Latin_House 3
 29180 killhouse USSR_House 3
 29180 killhouse Latin_House 3
+29200 kill DRON
 29220 killhouse USSR_House 3
 29220 killhouse Latin_House 3
 29260 killhouse USSR_House 3
 29260 killhouse Latin_House 3
+29300 kill DRON
 29300 killhouse USSR_House 3
 29300 killhouse Latin_House 3
 29309 strikeobj NASPOT 113 40 0 all MTNK
@@ -1802,10 +2107,12 @@
 29340 killhouse Latin_House 3
 29380 killhouse USSR_House 3
 29380 killhouse Latin_House 3
+29400 kill DRON
 29420 killhouse USSR_House 3
 29420 killhouse Latin_House 3
 29460 killhouse USSR_House 3
 29460 killhouse Latin_House 3
+29500 kill DRON
 29500 killhouse USSR_House 3
 29500 killhouse Latin_House 3
 29508 strikeobj NASPOT 113 40 0 all MTNK
@@ -1814,24 +2121,30 @@
 29540 killhouse Latin_House 3
 29580 killhouse USSR_House 3
 29580 killhouse Latin_House 3
+29600 kill DRON
 29620 killhouse USSR_House 3
 29620 killhouse Latin_House 3
 29660 killhouse USSR_House 3
 29660 killhouse Latin_House 3
+29690 capture ENGINEER 129 53 1
+29700 kill DRON
 29700 killhouse USSR_House 3
 29700 killhouse Latin_House 3
 29707 strikeobj NASPOT 113 40 0 all MTNK
 29707 strikeobj CARUFGL 129 60 0 all MGTK
 29710 strikeobj NASPOT 122 57 0 all MTNK
 29710 strikeobj NAPOWR 150 46 0 all MGTK
+29720 forceattack MGTK 131 55
 29740 killhouse USSR_House 3
 29740 killhouse Latin_House 3
 29780 killhouse USSR_House 3
 29780 killhouse Latin_House 3
+29800 kill DRON
 29820 killhouse USSR_House 3
 29820 killhouse Latin_House 3
 29860 killhouse USSR_House 3
 29860 killhouse Latin_House 3
+29900 kill DRON
 29900 killhouse USSR_House 3
 29900 killhouse Latin_House 3
 29909 strikeobj NASPOT 122 57 0 all MTNK
@@ -1840,10 +2153,12 @@
 29940 killhouse Latin_House 3
 29980 killhouse USSR_House 3
 29980 killhouse Latin_House 3
+30000 kill DRON
 30020 killhouse USSR_House 3
 30020 killhouse Latin_House 3
 30060 killhouse USSR_House 3
 30060 killhouse Latin_House 3
+30100 kill DRON
 30100 killhouse USSR_House 3
 30100 killhouse Latin_House 3
 30108 strikeobj NASPOT 122 57 0 all MTNK
@@ -1852,10 +2167,13 @@
 30140 killhouse Latin_House 3
 30180 killhouse USSR_House 3
 30180 killhouse Latin_House 3
+30200 kill DRON
 30220 killhouse USSR_House 3
 30220 killhouse Latin_House 3
 30260 killhouse USSR_House 3
 30260 killhouse Latin_House 3
+30290 capture ENGINEER 129 53 1
+30300 kill DRON
 30300 killhouse USSR_House 3
 30300 killhouse Latin_House 3
 30307 strikeobj NASPOT 122 57 0 all MTNK
@@ -1866,10 +2184,12 @@
 30340 killhouse Latin_House 3
 30380 killhouse USSR_House 3
 30380 killhouse Latin_House 3
+30400 kill DRON
 30420 killhouse USSR_House 3
 30420 killhouse Latin_House 3
 30460 killhouse USSR_House 3
 30460 killhouse Latin_House 3
+30500 kill DRON
 30500 killhouse USSR_House 3
 30500 killhouse Latin_House 3
 30509 strikeobj NASPOT 111 66 0 all MTNK
@@ -1878,10 +2198,12 @@
 30540 killhouse Latin_House 3
 30580 killhouse USSR_House 3
 30580 killhouse Latin_House 3
+30600 kill DRON
 30620 killhouse USSR_House 3
 30620 killhouse Latin_House 3
 30660 killhouse USSR_House 3
 30660 killhouse Latin_House 3
+30700 kill DRON
 30700 killhouse USSR_House 3
 30700 killhouse Latin_House 3
 30708 strikeobj NASPOT 111 66 0 all MTNK
@@ -1890,10 +2212,12 @@
 30740 killhouse Latin_House 3
 30780 killhouse USSR_House 3
 30780 killhouse Latin_House 3
+30800 kill DRON
 30820 killhouse USSR_House 3
 30820 killhouse Latin_House 3
 30860 killhouse USSR_House 3
 30860 killhouse Latin_House 3
+30900 kill DRON
 30900 killhouse USSR_House 3
 30900 killhouse Latin_House 3
 30907 strikeobj NASPOT 111 66 0 all MTNK
@@ -1904,10 +2228,12 @@
 30940 killhouse Latin_House 3
 30980 killhouse USSR_House 3
 30980 killhouse Latin_House 3
+31000 kill DRON
 31020 killhouse USSR_House 3
 31020 killhouse Latin_House 3
 31060 killhouse USSR_House 3
 31060 killhouse Latin_House 3
+31100 kill DRON
 31100 killhouse USSR_House 3
 31100 killhouse Latin_House 3
 31109 strikeobj NAFLAK 115 44 0 all MTNK
@@ -1916,10 +2242,12 @@
 31140 killhouse Latin_House 3
 31180 killhouse USSR_House 3
 31180 killhouse Latin_House 3
+31200 kill DRON
 31220 killhouse USSR_House 3
 31220 killhouse Latin_House 3
 31260 killhouse USSR_House 3
 31260 killhouse Latin_House 3
+31300 kill DRON
 31300 killhouse USSR_House 3
 31300 killhouse Latin_House 3
 31308 strikeobj NAFLAK 115 44 0 all MTNK
@@ -1928,10 +2256,12 @@
 31340 killhouse Latin_House 3
 31380 killhouse USSR_House 3
 31380 killhouse Latin_House 3
+31400 kill DRON
 31420 killhouse USSR_House 3
 31420 killhouse Latin_House 3
 31460 killhouse USSR_House 3
 31460 killhouse Latin_House 3
+31500 kill DRON
 31500 killhouse USSR_House 3
 31500 killhouse Latin_House 3
 31507 strikeobj NAFLAK 115 44 0 all MTNK
@@ -1942,10 +2272,12 @@
 31540 killhouse Latin_House 3
 31580 killhouse USSR_House 3
 31580 killhouse Latin_House 3
+31600 kill DRON
 31620 killhouse USSR_House 3
 31620 killhouse Latin_House 3
 31660 killhouse USSR_House 3
 31660 killhouse Latin_House 3
+31700 kill DRON
 31700 killhouse USSR_House 3
 31700 killhouse Latin_House 3
 31709 strikeobj NAFLAK 108 57 0 all MTNK
@@ -1954,10 +2286,12 @@
 31740 killhouse Latin_House 3
 31780 killhouse USSR_House 3
 31780 killhouse Latin_House 3
+31800 kill DRON
 31820 killhouse USSR_House 3
 31820 killhouse Latin_House 3
 31860 killhouse USSR_House 3
 31860 killhouse Latin_House 3
+31900 kill DRON
 31900 killhouse USSR_House 3
 31900 killhouse Latin_House 3
 31908 strikeobj NAFLAK 108 57 0 all MTNK
@@ -1966,10 +2300,12 @@
 31940 killhouse Latin_House 3
 31980 killhouse USSR_House 3
 31980 killhouse Latin_House 3
+32000 kill DRON
 32020 killhouse USSR_House 3
 32020 killhouse Latin_House 3
 32060 killhouse USSR_House 3
 32060 killhouse Latin_House 3
+32100 kill DRON
 32100 killhouse USSR_House 3
 32100 killhouse Latin_House 3
 32107 strikeobj NAFLAK 108 57 0 all MTNK
@@ -1980,10 +2316,12 @@
 32140 killhouse Latin_House 3
 32180 killhouse USSR_House 3
 32180 killhouse Latin_House 3
+32200 kill DRON
 32220 killhouse USSR_House 3
 32220 killhouse Latin_House 3
 32260 killhouse USSR_House 3
 32260 killhouse Latin_House 3
+32300 kill DRON
 32300 killhouse USSR_House 3
 32300 killhouse Latin_House 3
 32309 strikeobj NAFLAK 118 66 0 all MTNK
@@ -1992,10 +2330,12 @@
 32340 killhouse Latin_House 3
 32380 killhouse USSR_House 3
 32380 killhouse Latin_House 3
+32400 kill DRON
 32420 killhouse USSR_House 3
 32420 killhouse Latin_House 3
 32460 killhouse USSR_House 3
 32460 killhouse Latin_House 3
+32500 kill DRON
 32500 killhouse USSR_House 3
 32500 killhouse Latin_House 3
 32508 strikeobj NAFLAK 118 66 0 all MTNK
@@ -2004,10 +2344,12 @@
 32540 killhouse Latin_House 3
 32580 killhouse USSR_House 3
 32580 killhouse Latin_House 3
+32600 kill DRON
 32620 killhouse USSR_House 3
 32620 killhouse Latin_House 3
 32660 killhouse USSR_House 3
 32660 killhouse Latin_House 3
+32700 kill DRON
 32700 killhouse USSR_House 3
 32700 killhouse Latin_House 3
 32707 strikeobj NAFLAK 118 66 0 all MTNK
@@ -2018,10 +2360,12 @@
 32740 killhouse Latin_House 3
 32780 killhouse USSR_House 3
 32780 killhouse Latin_House 3
+32800 kill DRON
 32820 killhouse USSR_House 3
 32820 killhouse Latin_House 3
 32860 killhouse USSR_House 3
 32860 killhouse Latin_House 3
+32900 kill DRON
 32900 killhouse USSR_House 3
 32900 killhouse Latin_House 3
 32909 strikeobj CARUFGL 135 37 0 all MTNK
@@ -2030,10 +2374,12 @@
 32940 killhouse Latin_House 3
 32980 killhouse USSR_House 3
 32980 killhouse Latin_House 3
+33000 kill DRON
 33020 killhouse USSR_House 3
 33020 killhouse Latin_House 3
 33060 killhouse USSR_House 3
 33060 killhouse Latin_House 3
+33100 kill DRON
 33100 killhouse USSR_House 3
 33100 killhouse Latin_House 3
 33108 strikeobj CARUFGL 135 37 0 all MTNK
@@ -2042,10 +2388,12 @@
 33140 killhouse Latin_House 3
 33180 killhouse USSR_House 3
 33180 killhouse Latin_House 3
+33200 kill DRON
 33220 killhouse USSR_House 3
 33220 killhouse Latin_House 3
 33260 killhouse USSR_House 3
 33260 killhouse Latin_House 3
+33300 kill DRON
 33300 killhouse USSR_House 3
 33300 killhouse Latin_House 3
 33307 strikeobj CARUFGL 135 37 0 all MTNK
@@ -2056,10 +2404,12 @@
 33340 killhouse Latin_House 3
 33380 killhouse USSR_House 3
 33380 killhouse Latin_House 3
+33400 kill DRON
 33420 killhouse USSR_House 3
 33420 killhouse Latin_House 3
 33460 killhouse USSR_House 3
 33460 killhouse Latin_House 3
+33500 kill DRON
 33500 killhouse USSR_House 3
 33500 killhouse Latin_House 3
 33509 strikeobj CARUFGL 139 41 0 all MTNK
@@ -2068,10 +2418,12 @@
 33540 killhouse Latin_House 3
 33580 killhouse USSR_House 3
 33580 killhouse Latin_House 3
+33600 kill DRON
 33620 killhouse USSR_House 3
 33620 killhouse Latin_House 3
 33660 killhouse USSR_House 3
 33660 killhouse Latin_House 3
+33700 kill DRON
 33700 killhouse USSR_House 3
 33700 killhouse Latin_House 3
 33708 strikeobj CARUFGL 139 41 0 all MTNK
@@ -2080,10 +2432,12 @@
 33740 killhouse Latin_House 3
 33780 killhouse USSR_House 3
 33780 killhouse Latin_House 3
+33800 kill DRON
 33820 killhouse USSR_House 3
 33820 killhouse Latin_House 3
 33860 killhouse USSR_House 3
 33860 killhouse Latin_House 3
+33900 kill DRON
 33900 killhouse USSR_House 3
 33900 killhouse Latin_House 3
 33907 strikeobj CARUFGL 139 41 0 all MTNK
@@ -2094,10 +2448,12 @@
 33940 killhouse Latin_House 3
 33980 killhouse USSR_House 3
 33980 killhouse Latin_House 3
+34000 kill DRON
 34020 killhouse USSR_House 3
 34020 killhouse Latin_House 3
 34060 killhouse USSR_House 3
 34060 killhouse Latin_House 3
+34100 kill DRON
 34100 killhouse USSR_House 3
 34100 killhouse Latin_House 3
 34109 strikeobj CARUFGL 144 47 0 all MTNK
@@ -2106,10 +2462,12 @@
 34140 killhouse Latin_House 3
 34180 killhouse USSR_House 3
 34180 killhouse Latin_House 3
+34200 kill DRON
 34220 killhouse USSR_House 3
 34220 killhouse Latin_House 3
 34260 killhouse USSR_House 3
 34260 killhouse Latin_House 3
+34300 kill DRON
 34300 killhouse USSR_House 3
 34300 killhouse Latin_House 3
 34308 strikeobj CARUFGL 144 47 0 all MTNK
@@ -2118,10 +2476,12 @@
 34340 killhouse Latin_House 3
 34380 killhouse USSR_House 3
 34380 killhouse Latin_House 3
+34400 kill DRON
 34420 killhouse USSR_House 3
 34420 killhouse Latin_House 3
 34460 killhouse USSR_House 3
 34460 killhouse Latin_House 3
+34500 kill DRON
 34500 killhouse USSR_House 3
 34500 killhouse Latin_House 3
 34507 strikeobj CARUFGL 144 47 0 all MTNK
@@ -2132,10 +2492,12 @@
 34540 killhouse Latin_House 3
 34580 killhouse USSR_House 3
 34580 killhouse Latin_House 3
+34600 kill DRON
 34620 killhouse USSR_House 3
 34620 killhouse Latin_House 3
 34660 killhouse USSR_House 3
 34660 killhouse Latin_House 3
+34700 kill DRON
 34700 killhouse USSR_House 3
 34700 killhouse Latin_House 3
 34709 strikeobj NAHAND 77 74 0 all MTNK
@@ -2144,10 +2506,12 @@
 34740 killhouse Latin_House 3
 34780 killhouse USSR_House 3
 34780 killhouse Latin_House 3
+34800 kill DRON
 34820 killhouse USSR_House 3
 34820 killhouse Latin_House 3
 34860 killhouse USSR_House 3
 34860 killhouse Latin_House 3
+34900 kill DRON
 34900 killhouse USSR_House 3
 34900 killhouse Latin_House 3
 34908 strikeobj NAHAND 77 74 0 all MTNK
@@ -2156,10 +2520,12 @@
 34940 killhouse Latin_House 3
 34980 killhouse USSR_House 3
 34980 killhouse Latin_House 3
+35000 kill DRON
 35020 killhouse USSR_House 3
 35020 killhouse Latin_House 3
 35060 killhouse USSR_House 3
 35060 killhouse Latin_House 3
+35100 kill DRON
 35100 killhouse USSR_House 3
 35100 killhouse Latin_House 3
 35107 strikeobj NAHAND 77 74 0 all MTNK
@@ -2170,10 +2536,12 @@
 35140 killhouse Latin_House 3
 35180 killhouse USSR_House 3
 35180 killhouse Latin_House 3
+35200 kill DRON
 35220 killhouse USSR_House 3
 35220 killhouse Latin_House 3
 35260 killhouse USSR_House 3
 35260 killhouse Latin_House 3
+35300 kill DRON
 35300 killhouse USSR_House 3
 35300 killhouse Latin_House 3
 35309 strikeobj NAREFN 71 81 0 all MTNK
@@ -2182,10 +2550,12 @@
 35340 killhouse Latin_House 3
 35380 killhouse USSR_House 3
 35380 killhouse Latin_House 3
+35400 kill DRON
 35420 killhouse USSR_House 3
 35420 killhouse Latin_House 3
 35460 killhouse USSR_House 3
 35460 killhouse Latin_House 3
+35500 kill DRON
 35500 killhouse USSR_House 3
 35500 killhouse Latin_House 3
 35508 strikeobj NAREFN 71 81 0 all MTNK
@@ -2194,10 +2564,12 @@
 35540 killhouse Latin_House 3
 35580 killhouse USSR_House 3
 35580 killhouse Latin_House 3
+35600 kill DRON
 35620 killhouse USSR_House 3
 35620 killhouse Latin_House 3
 35660 killhouse USSR_House 3
 35660 killhouse Latin_House 3
+35700 kill DRON
 35700 killhouse USSR_House 3
 35700 killhouse Latin_House 3
 35707 strikeobj NAREFN 71 81 0 all MTNK
@@ -2208,10 +2580,12 @@
 35740 killhouse Latin_House 3
 35780 killhouse USSR_House 3
 35780 killhouse Latin_House 3
+35800 kill DRON
 35820 killhouse USSR_House 3
 35820 killhouse Latin_House 3
 35860 killhouse USSR_House 3
 35860 killhouse Latin_House 3
+35900 kill DRON
 35900 killhouse USSR_House 3
 35900 killhouse Latin_House 3
 35909 strikeobj NAPOWR 80 81 0 all MTNK
@@ -2220,10 +2594,12 @@
 35940 killhouse Latin_House 3
 35980 killhouse USSR_House 3
 35980 killhouse Latin_House 3
+36000 kill DRON
 36020 killhouse USSR_House 3
 36020 killhouse Latin_House 3
 36060 killhouse USSR_House 3
 36060 killhouse Latin_House 3
+36100 kill DRON
 36100 killhouse USSR_House 3
 36100 killhouse Latin_House 3
 36108 strikeobj NAPOWR 80 81 0 all MTNK
@@ -2232,10 +2608,12 @@
 36140 killhouse Latin_House 3
 36180 killhouse USSR_House 3
 36180 killhouse Latin_House 3
+36200 kill DRON
 36220 killhouse USSR_House 3
 36220 killhouse Latin_House 3
 36260 killhouse USSR_House 3
 36260 killhouse Latin_House 3
+36300 kill DRON
 36300 killhouse USSR_House 3
 36300 killhouse Latin_House 3
 36307 strikeobj NAPOWR 80 81 0 all MTNK
@@ -2246,10 +2624,12 @@
 36340 killhouse Latin_House 3
 36380 killhouse USSR_House 3
 36380 killhouse Latin_House 3
+36400 kill DRON
 36420 killhouse USSR_House 3
 36420 killhouse Latin_House 3
 36460 killhouse USSR_House 3
 36460 killhouse Latin_House 3
+36500 kill DRON
 36500 killhouse USSR_House 3
 36500 killhouse Latin_House 3
 36509 strikeobj NAPOWR 80 84 0 all MTNK
@@ -2258,10 +2638,12 @@
 36540 killhouse Latin_House 3
 36580 killhouse USSR_House 3
 36580 killhouse Latin_House 3
+36600 kill DRON
 36620 killhouse USSR_House 3
 36620 killhouse Latin_House 3
 36660 killhouse USSR_House 3
 36660 killhouse Latin_House 3
+36700 kill DRON
 36700 killhouse USSR_House 3
 36700 killhouse Latin_House 3
 36708 strikeobj NAPOWR 80 84 0 all MTNK
@@ -2270,10 +2652,12 @@
 36740 killhouse Latin_House 3
 36780 killhouse USSR_House 3
 36780 killhouse Latin_House 3
+36800 kill DRON
 36820 killhouse USSR_House 3
 36820 killhouse Latin_House 3
 36860 killhouse USSR_House 3
 36860 killhouse Latin_House 3
+36900 kill DRON
 36900 killhouse USSR_House 3
 36900 killhouse Latin_House 3
 36907 strikeobj NAPOWR 80 84 0 all MTNK
@@ -2284,10 +2668,12 @@
 36940 killhouse Latin_House 3
 36980 killhouse USSR_House 3
 36980 killhouse Latin_House 3
+37000 kill DRON
 37020 killhouse USSR_House 3
 37020 killhouse Latin_House 3
 37060 killhouse USSR_House 3
 37060 killhouse Latin_House 3
+37100 kill DRON
 37100 killhouse USSR_House 3
 37100 killhouse Latin_House 3
 37109 strikeobj NAFLAK 72 85 0 all MTNK
@@ -2296,10 +2682,12 @@
 37140 killhouse Latin_House 3
 37180 killhouse USSR_House 3
 37180 killhouse Latin_House 3
+37200 kill DRON
 37220 killhouse USSR_House 3
 37220 killhouse Latin_House 3
 37260 killhouse USSR_House 3
 37260 killhouse Latin_House 3
+37300 kill DRON
 37300 killhouse USSR_House 3
 37300 killhouse Latin_House 3
 37308 strikeobj NAFLAK 72 85 0 all MTNK
@@ -2308,10 +2696,12 @@
 37340 killhouse Latin_House 3
 37380 killhouse USSR_House 3
 37380 killhouse Latin_House 3
+37400 kill DRON
 37420 killhouse USSR_House 3
 37420 killhouse Latin_House 3
 37460 killhouse USSR_House 3
 37460 killhouse Latin_House 3
+37500 kill DRON
 37500 killhouse USSR_House 3
 37500 killhouse Latin_House 3
 37507 strikeobj NAFLAK 72 85 0 all MTNK
@@ -2322,10 +2712,12 @@
 37540 killhouse Latin_House 3
 37580 killhouse USSR_House 3
 37580 killhouse Latin_House 3
+37600 kill DRON
 37620 killhouse USSR_House 3
 37620 killhouse Latin_House 3
 37660 killhouse USSR_House 3
 37660 killhouse Latin_House 3
+37700 kill DRON
 37700 killhouse USSR_House 3
 37700 killhouse Latin_House 3
 37709 strikeobj NASPOT 69 87 0 all MTNK
@@ -2334,10 +2726,12 @@
 37740 killhouse Latin_House 3
 37780 killhouse USSR_House 3
 37780 killhouse Latin_House 3
+37800 kill DRON
 37820 killhouse USSR_House 3
 37820 killhouse Latin_House 3
 37860 killhouse USSR_House 3
 37860 killhouse Latin_House 3
+37900 kill DRON
 37900 killhouse USSR_House 3
 37900 killhouse Latin_House 3
 37908 strikeobj NASPOT 69 87 0 all MTNK
@@ -2346,10 +2740,12 @@
 37940 killhouse Latin_House 3
 37980 killhouse USSR_House 3
 37980 killhouse Latin_House 3
+38000 kill DRON
 38020 killhouse USSR_House 3
 38020 killhouse Latin_House 3
 38060 killhouse USSR_House 3
 38060 killhouse Latin_House 3
+38100 kill DRON
 38100 killhouse USSR_House 3
 38100 killhouse Latin_House 3
 38107 strikeobj NASPOT 69 87 0 all MTNK
@@ -2360,10 +2756,12 @@
 38140 killhouse Latin_House 3
 38180 killhouse USSR_House 3
 38180 killhouse Latin_House 3
+38200 kill DRON
 38220 killhouse USSR_House 3
 38220 killhouse Latin_House 3
 38260 killhouse USSR_House 3
 38260 killhouse Latin_House 3
+38300 kill DRON
 38300 killhouse USSR_House 3
 38300 killhouse Latin_House 3
 38309 strikeobj NACNST 122 30 0 all MTNK
@@ -2372,10 +2770,12 @@
 38340 killhouse Latin_House 3
 38380 killhouse USSR_House 3
 38380 killhouse Latin_House 3
+38400 kill DRON
 38420 killhouse USSR_House 3
 38420 killhouse Latin_House 3
 38460 killhouse USSR_House 3
 38460 killhouse Latin_House 3
+38500 kill DRON
 38500 killhouse USSR_House 3
 38500 killhouse Latin_House 3
 38508 strikeobj NACNST 122 30 0 all MTNK
@@ -2384,10 +2784,12 @@
 38540 killhouse Latin_House 3
 38580 killhouse USSR_House 3
 38580 killhouse Latin_House 3
+38600 kill DRON
 38620 killhouse USSR_House 3
 38620 killhouse Latin_House 3
 38660 killhouse USSR_House 3
 38660 killhouse Latin_House 3
+38700 kill DRON
 38700 killhouse USSR_House 3
 38700 killhouse Latin_House 3
 38707 strikeobj NACNST 122 30 0 all MTNK
@@ -2398,10 +2800,12 @@
 38740 killhouse Latin_House 3
 38780 killhouse USSR_House 3
 38780 killhouse Latin_House 3
+38800 kill DRON
 38820 killhouse USSR_House 3
 38820 killhouse Latin_House 3
 38860 killhouse USSR_House 3
 38860 killhouse Latin_House 3
+38900 kill DRON
 38900 killhouse USSR_House 3
 38900 killhouse Latin_House 3
 38909 strikeobj NAWEAP 131 59 0 all MTNK
@@ -2410,10 +2814,12 @@
 38940 killhouse Latin_House 3
 38980 killhouse USSR_House 3
 38980 killhouse Latin_House 3
+39000 kill DRON
 39020 killhouse USSR_House 3
 39020 killhouse Latin_House 3
 39060 killhouse USSR_House 3
 39060 killhouse Latin_House 3
+39100 kill DRON
 39100 killhouse USSR_House 3
 39100 killhouse Latin_House 3
 39108 strikeobj NAWEAP 131 59 0 all MTNK
@@ -2422,10 +2828,12 @@
 39140 killhouse Latin_House 3
 39180 killhouse USSR_House 3
 39180 killhouse Latin_House 3
+39200 kill DRON
 39220 killhouse USSR_House 3
 39220 killhouse Latin_House 3
 39260 killhouse USSR_House 3
 39260 killhouse Latin_House 3
+39300 kill DRON
 39300 killhouse USSR_House 3
 39300 killhouse Latin_House 3
 39307 strikeobj NAWEAP 131 59 0 all MTNK
@@ -2436,10 +2844,12 @@
 39340 killhouse Latin_House 3
 39380 killhouse USSR_House 3
 39380 killhouse Latin_House 3
+39400 kill DRON
 39420 killhouse USSR_House 3
 39420 killhouse Latin_House 3
 39460 killhouse USSR_House 3
 39460 killhouse Latin_House 3
+39500 kill DRON
 39500 killhouse USSR_House 3
 39500 killhouse Latin_House 3
 39509 strikeobj NAHAND 112 33 0 all MTNK
@@ -2448,10 +2858,12 @@
 39540 killhouse Latin_House 3
 39580 killhouse USSR_House 3
 39580 killhouse Latin_House 3
+39600 kill DRON
 39620 killhouse USSR_House 3
 39620 killhouse Latin_House 3
 39660 killhouse USSR_House 3
 39660 killhouse Latin_House 3
+39700 kill DRON
 39700 killhouse USSR_House 3
 39700 killhouse Latin_House 3
 39708 strikeobj NAHAND 112 33 0 all MTNK
@@ -2460,10 +2872,12 @@
 39740 killhouse Latin_House 3
 39780 killhouse USSR_House 3
 39780 killhouse Latin_House 3
+39800 kill DRON
 39820 killhouse USSR_House 3
 39820 killhouse Latin_House 3
 39860 killhouse USSR_House 3
 39860 killhouse Latin_House 3
+39900 kill DRON
 39900 killhouse USSR_House 3
 39900 killhouse Latin_House 3
 39907 strikeobj NAHAND 112 33 0 all MTNK
@@ -2474,10 +2888,12 @@
 39940 killhouse Latin_House 3
 39980 killhouse USSR_House 3
 39980 killhouse Latin_House 3
+40000 kill DRON
 40020 killhouse USSR_House 3
 40020 killhouse Latin_House 3
 40060 killhouse USSR_House 3
 40060 killhouse Latin_House 3
+40100 kill DRON
 40100 killhouse USSR_House 3
 40100 killhouse Latin_House 3
 40109 strikeobj NAREFN 129 30 0 all MTNK
@@ -2486,10 +2902,12 @@
 40140 killhouse Latin_House 3
 40180 killhouse USSR_House 3
 40180 killhouse Latin_House 3
+40200 kill DRON
 40220 killhouse USSR_House 3
 40220 killhouse Latin_House 3
 40260 killhouse USSR_House 3
 40260 killhouse Latin_House 3
+40300 kill DRON
 40300 killhouse USSR_House 3
 40300 killhouse Latin_House 3
 40308 strikeobj NAREFN 129 30 0 all MTNK
@@ -2498,10 +2916,12 @@
 40340 killhouse Latin_House 3
 40380 killhouse USSR_House 3
 40380 killhouse Latin_House 3
+40400 kill DRON
 40420 killhouse USSR_House 3
 40420 killhouse Latin_House 3
 40460 killhouse USSR_House 3
 40460 killhouse Latin_House 3
+40500 kill DRON
 40500 killhouse USSR_House 3
 40500 killhouse Latin_House 3
 40507 strikeobj NAREFN 129 30 0 all MTNK
@@ -2512,10 +2932,12 @@
 40540 killhouse Latin_House 3
 40580 killhouse USSR_House 3
 40580 killhouse Latin_House 3
+40600 kill DRON
 40620 killhouse USSR_House 3
 40620 killhouse Latin_House 3
 40660 killhouse USSR_House 3
 40660 killhouse Latin_House 3
+40700 kill DRON
 40700 killhouse USSR_House 3
 40700 killhouse Latin_House 3
 40709 strikeobj NATECHR 129 36 0 all MTNK
@@ -2524,10 +2946,12 @@
 40740 killhouse Latin_House 3
 40780 killhouse USSR_House 3
 40780 killhouse Latin_House 3
+40800 kill DRON
 40820 killhouse USSR_House 3
 40820 killhouse Latin_House 3
 40860 killhouse USSR_House 3
 40860 killhouse Latin_House 3
+40900 kill DRON
 40900 killhouse USSR_House 3
 40900 killhouse Latin_House 3
 40908 strikeobj NATECHR 129 36 0 all MTNK
@@ -2536,10 +2960,12 @@
 40940 killhouse Latin_House 3
 40980 killhouse USSR_House 3
 40980 killhouse Latin_House 3
+41000 kill DRON
 41020 killhouse USSR_House 3
 41020 killhouse Latin_House 3
 41060 killhouse USSR_House 3
 41060 killhouse Latin_House 3
+41100 kill DRON
 41100 killhouse USSR_House 3
 41100 killhouse Latin_House 3
 41107 strikeobj NATECHR 129 36 0 all MTNK
@@ -2550,10 +2976,12 @@
 41140 killhouse Latin_House 3
 41180 killhouse USSR_House 3
 41180 killhouse Latin_House 3
+41200 kill DRON
 41220 killhouse USSR_House 3
 41220 killhouse Latin_House 3
 41260 killhouse USSR_House 3
 41260 killhouse Latin_House 3
+41300 kill DRON
 41300 killhouse USSR_House 3
 41300 killhouse Latin_House 3
 41309 strikeobj NAREFN 120 53 0 all MTNK
@@ -2562,10 +2990,12 @@
 41340 killhouse Latin_House 3
 41380 killhouse USSR_House 3
 41380 killhouse Latin_House 3
+41400 kill DRON
 41420 killhouse USSR_House 3
 41420 killhouse Latin_House 3
 41460 killhouse USSR_House 3
 41460 killhouse Latin_House 3
+41500 kill DRON
 41500 killhouse USSR_House 3
 41500 killhouse Latin_House 3
 41508 strikeobj NAREFN 120 53 0 all MTNK
@@ -2574,10 +3004,12 @@
 41540 killhouse Latin_House 3
 41580 killhouse USSR_House 3
 41580 killhouse Latin_House 3
+41600 kill DRON
 41620 killhouse USSR_House 3
 41620 killhouse Latin_House 3
 41660 killhouse USSR_House 3
 41660 killhouse Latin_House 3
+41700 kill DRON
 41700 killhouse USSR_House 3
 41700 killhouse Latin_House 3
 41707 strikeobj NAREFN 120 53 0 all MTNK
@@ -2588,10 +3020,12 @@
 41740 killhouse Latin_House 3
 41780 killhouse USSR_House 3
 41780 killhouse Latin_House 3
+41800 kill DRON
 41820 killhouse USSR_House 3
 41820 killhouse Latin_House 3
 41860 killhouse USSR_House 3
 41860 killhouse Latin_House 3
+41900 kill DRON
 41900 killhouse USSR_House 3
 41900 killhouse Latin_House 3
 41909 strikeobj NAAIR 140 46 0 all MTNK
@@ -2600,10 +3034,12 @@
 41940 killhouse Latin_House 3
 41980 killhouse USSR_House 3
 41980 killhouse Latin_House 3
+42000 kill DRON
 42020 killhouse USSR_House 3
 42020 killhouse Latin_House 3
 42060 killhouse USSR_House 3
 42060 killhouse Latin_House 3
+42100 kill DRON
 42100 killhouse USSR_House 3
 42100 killhouse Latin_House 3
 42108 strikeobj NAAIR 140 46 0 all MTNK
@@ -2612,10 +3048,12 @@
 42140 killhouse Latin_House 3
 42180 killhouse USSR_House 3
 42180 killhouse Latin_House 3
+42200 kill DRON
 42220 killhouse USSR_House 3
 42220 killhouse Latin_House 3
 42260 killhouse USSR_House 3
 42260 killhouse Latin_House 3
+42300 kill DRON
 42300 killhouse USSR_House 3
 42300 killhouse Latin_House 3
 42307 strikeobj NAAIR 140 46 0 all MTNK
@@ -2626,10 +3064,12 @@
 42340 killhouse Latin_House 3
 42380 killhouse USSR_House 3
 42380 killhouse Latin_House 3
+42400 kill DRON
 42420 killhouse USSR_House 3
 42420 killhouse Latin_House 3
 42460 killhouse USSR_House 3
 42460 killhouse Latin_House 3
+42500 kill DRON
 42500 killhouse USSR_House 3
 42500 killhouse Latin_House 3
 42509 strikeobj NAAIR 146 46 0 all MTNK
@@ -2638,10 +3078,12 @@
 42540 killhouse Latin_House 3
 42580 killhouse USSR_House 3
 42580 killhouse Latin_House 3
+42600 kill DRON
 42620 killhouse USSR_House 3
 42620 killhouse Latin_House 3
 42660 killhouse USSR_House 3
 42660 killhouse Latin_House 3
+42700 kill DRON
 42700 killhouse USSR_House 3
 42700 killhouse Latin_House 3
 42708 strikeobj NAAIR 146 46 0 all MTNK
@@ -2650,10 +3092,12 @@
 42740 killhouse Latin_House 3
 42780 killhouse USSR_House 3
 42780 killhouse Latin_House 3
+42800 kill DRON
 42820 killhouse USSR_House 3
 42820 killhouse Latin_House 3
 42860 killhouse USSR_House 3
 42860 killhouse Latin_House 3
+42900 kill DRON
 42900 killhouse USSR_House 3
 42900 killhouse Latin_House 3
 42907 strikeobj NAAIR 146 46 0 all MTNK
@@ -2664,10 +3108,12 @@
 42940 killhouse Latin_House 3
 42980 killhouse USSR_House 3
 42980 killhouse Latin_House 3
+43000 kill DRON
 43020 killhouse USSR_House 3
 43020 killhouse Latin_House 3
 43060 killhouse USSR_House 3
 43060 killhouse Latin_House 3
+43100 kill DRON
 43100 killhouse USSR_House 3
 43100 killhouse Latin_House 3
 43109 strikeobj NARADR 146 54 0 all MTNK
@@ -2676,10 +3122,12 @@
 43140 killhouse Latin_House 3
 43180 killhouse USSR_House 3
 43180 killhouse Latin_House 3
+43200 kill DRON
 43220 killhouse USSR_House 3
 43220 killhouse Latin_House 3
 43260 killhouse USSR_House 3
 43260 killhouse Latin_House 3
+43300 kill DRON
 43300 killhouse USSR_House 3
 43300 killhouse Latin_House 3
 43308 strikeobj NARADR 146 54 0 all MTNK
@@ -2688,10 +3136,12 @@
 43340 killhouse Latin_House 3
 43380 killhouse USSR_House 3
 43380 killhouse Latin_House 3
+43400 kill DRON
 43420 killhouse USSR_House 3
 43420 killhouse Latin_House 3
 43460 killhouse USSR_House 3
 43460 killhouse Latin_House 3
+43500 kill DRON
 43500 killhouse USSR_House 3
 43500 killhouse Latin_House 3
 43507 strikeobj NARADR 146 54 0 all MTNK
@@ -2702,10 +3152,12 @@
 43540 killhouse Latin_House 3
 43580 killhouse USSR_House 3
 43580 killhouse Latin_House 3
+43600 kill DRON
 43620 killhouse USSR_House 3
 43620 killhouse Latin_House 3
 43660 killhouse USSR_House 3
 43660 killhouse Latin_House 3
+43700 kill DRON
 43700 killhouse USSR_House 3
 43700 killhouse Latin_House 3
 43709 strikeobj NANRCT 129 23 0 all MTNK
@@ -2714,10 +3166,12 @@
 43740 killhouse Latin_House 3
 43780 killhouse USSR_House 3
 43780 killhouse Latin_House 3
+43800 kill DRON
 43820 killhouse USSR_House 3
 43820 killhouse Latin_House 3
 43860 killhouse USSR_House 3
 43860 killhouse Latin_House 3
+43900 kill DRON
 43900 killhouse USSR_House 3
 43900 killhouse Latin_House 3
 43908 strikeobj NANRCT 129 23 0 all MTNK
@@ -2726,10 +3180,12 @@
 43940 killhouse Latin_House 3
 43980 killhouse USSR_House 3
 43980 killhouse Latin_House 3
+44000 kill DRON
 44020 killhouse USSR_House 3
 44020 killhouse Latin_House 3
 44060 killhouse USSR_House 3
 44060 killhouse Latin_House 3
+44100 kill DRON
 44100 killhouse USSR_House 3
 44100 killhouse Latin_House 3
 44107 strikeobj NANRCT 129 23 0 all MTNK
@@ -2740,10 +3196,12 @@
 44140 killhouse Latin_House 3
 44180 killhouse USSR_House 3
 44180 killhouse Latin_House 3
+44200 kill DRON
 44220 killhouse USSR_House 3
 44220 killhouse Latin_House 3
 44260 killhouse USSR_House 3
 44260 killhouse Latin_House 3
+44300 kill DRON
 44300 killhouse USSR_House 3
 44300 killhouse Latin_House 3
 44309 strikeobj NANRCT 156 50 0 all MTNK
@@ -2752,10 +3210,12 @@
 44340 killhouse Latin_House 3
 44380 killhouse USSR_House 3
 44380 killhouse Latin_House 3
+44400 kill DRON
 44420 killhouse USSR_House 3
 44420 killhouse Latin_House 3
 44460 killhouse USSR_House 3
 44460 killhouse Latin_House 3
+44500 kill DRON
 44500 killhouse USSR_House 3
 44500 killhouse Latin_House 3
 44508 strikeobj NANRCT 156 50 0 all MTNK
@@ -2764,10 +3224,12 @@
 44540 killhouse Latin_House 3
 44580 killhouse USSR_House 3
 44580 killhouse Latin_House 3
+44600 kill DRON
 44620 killhouse USSR_House 3
 44620 killhouse Latin_House 3
 44660 killhouse USSR_House 3
 44660 killhouse Latin_House 3
+44700 kill DRON
 44700 killhouse USSR_House 3
 44700 killhouse Latin_House 3
 44707 strikeobj NANRCT 156 50 0 all MTNK
@@ -2778,10 +3240,12 @@
 44740 killhouse Latin_House 3
 44780 killhouse USSR_House 3
 44780 killhouse Latin_House 3
+44800 kill DRON
 44820 killhouse USSR_House 3
 44820 killhouse Latin_House 3
 44860 killhouse USSR_House 3
 44860 killhouse Latin_House 3
+44900 kill DRON
 44900 killhouse USSR_House 3
 44900 killhouse Latin_House 3
 44909 strikeobj NAPOWR 150 46 0 all MTNK
@@ -2790,10 +3254,12 @@
 44940 killhouse Latin_House 3
 44980 killhouse USSR_House 3
 44980 killhouse Latin_House 3
+45000 kill DRON
 45020 killhouse USSR_House 3
 45020 killhouse Latin_House 3
 45060 killhouse USSR_House 3
 45060 killhouse Latin_House 3
+45100 kill DRON
 45100 killhouse USSR_House 3
 45100 killhouse Latin_House 3
 45108 strikeobj NAPOWR 150 46 0 all MTNK
@@ -2802,10 +3268,12 @@
 45140 killhouse Latin_House 3
 45180 killhouse USSR_House 3
 45180 killhouse Latin_House 3
+45200 kill DRON
 45220 killhouse USSR_House 3
 45220 killhouse Latin_House 3
 45260 killhouse USSR_House 3
 45260 killhouse Latin_House 3
+45300 kill DRON
 45300 killhouse USSR_House 3
 45300 killhouse Latin_House 3
 45307 strikeobj NAPOWR 150 46 0 all MTNK
@@ -2816,10 +3284,12 @@
 45340 killhouse Latin_House 3
 45380 killhouse USSR_House 3
 45380 killhouse Latin_House 3
+45400 kill DRON
 45420 killhouse USSR_House 3
 45420 killhouse Latin_House 3
 45460 killhouse USSR_House 3
 45460 killhouse Latin_House 3
+45500 kill DRON
 45500 killhouse USSR_House 3
 45500 killhouse Latin_House 3
 45509 strikeobj NAPOWR 150 49 0 all MTNK
@@ -2828,10 +3298,12 @@
 45540 killhouse Latin_House 3
 45580 killhouse USSR_House 3
 45580 killhouse Latin_House 3
+45600 kill DRON
 45620 killhouse USSR_House 3
 45620 killhouse Latin_House 3
 45660 killhouse USSR_House 3
 45660 killhouse Latin_House 3
+45700 kill DRON
 45700 killhouse USSR_House 3
 45700 killhouse Latin_House 3
 45708 strikeobj NAPOWR 150 49 0 all MTNK
@@ -2840,10 +3312,12 @@
 45740 killhouse Latin_House 3
 45780 killhouse USSR_House 3
 45780 killhouse Latin_House 3
+45800 kill DRON
 45820 killhouse USSR_House 3
 45820 killhouse Latin_House 3
 45860 killhouse USSR_House 3
 45860 killhouse Latin_House 3
+45900 kill DRON
 45900 killhouse USSR_House 3
 45900 killhouse Latin_House 3
 45907 strikeobj NAPOWR 150 49 0 all MTNK
@@ -2854,10 +3328,12 @@
 45940 killhouse Latin_House 3
 45980 killhouse USSR_House 3
 45980 killhouse Latin_House 3
+46000 kill DRON
 46020 killhouse USSR_House 3
 46020 killhouse Latin_House 3
 46060 killhouse USSR_House 3
 46060 killhouse Latin_House 3
+46100 kill DRON
 46100 killhouse USSR_House 3
 46100 killhouse Latin_House 3
 46109 strikeobj NAMISL 122 23 0 all MTNK
@@ -2866,10 +3342,12 @@
 46140 killhouse Latin_House 3
 46180 killhouse USSR_House 3
 46180 killhouse Latin_House 3
+46200 kill DRON
 46220 killhouse USSR_House 3
 46220 killhouse Latin_House 3
 46260 killhouse USSR_House 3
 46260 killhouse Latin_House 3
+46300 kill DRON
 46300 killhouse USSR_House 3
 46300 killhouse Latin_House 3
 46308 strikeobj NAMISL 122 23 0 all MTNK
@@ -2878,10 +3356,12 @@
 46340 killhouse Latin_House 3
 46380 killhouse USSR_House 3
 46380 killhouse Latin_House 3
+46400 kill DRON
 46420 killhouse USSR_House 3
 46420 killhouse Latin_House 3
 46460 killhouse USSR_House 3
 46460 killhouse Latin_House 3
+46500 kill DRON
 46500 killhouse USSR_House 3
 46500 killhouse Latin_House 3
 46507 strikeobj NAMISL 122 23 0 all MTNK
@@ -2892,10 +3372,12 @@
 46540 killhouse Latin_House 3
 46580 killhouse USSR_House 3
 46580 killhouse Latin_House 3
+46600 kill DRON
 46620 killhouse USSR_House 3
 46620 killhouse Latin_House 3
 46660 killhouse USSR_House 3
 46660 killhouse Latin_House 3
+46700 kill DRON
 46700 killhouse USSR_House 3
 46700 killhouse Latin_House 3
 46709 strikeobj NAHOSP 133 50 0 all MTNK
@@ -2904,10 +3386,12 @@
 46740 killhouse Latin_House 3
 46780 killhouse USSR_House 3
 46780 killhouse Latin_House 3
+46800 kill DRON
 46820 killhouse USSR_House 3
 46820 killhouse Latin_House 3
 46860 killhouse USSR_House 3
 46860 killhouse Latin_House 3
+46900 kill DRON
 46900 killhouse USSR_House 3
 46900 killhouse Latin_House 3
 46908 strikeobj NAHOSP 133 50 0 all MTNK
@@ -2916,10 +3400,12 @@
 46940 killhouse Latin_House 3
 46980 killhouse USSR_House 3
 46980 killhouse Latin_House 3
+47000 kill DRON
 47020 killhouse USSR_House 3
 47020 killhouse Latin_House 3
 47060 killhouse USSR_House 3
 47060 killhouse Latin_House 3
+47100 kill DRON
 47100 killhouse USSR_House 3
 47100 killhouse Latin_House 3
 47107 strikeobj NAHOSP 133 50 0 all MTNK
@@ -2930,10 +3416,12 @@
 47140 killhouse Latin_House 3
 47180 killhouse USSR_House 3
 47180 killhouse Latin_House 3
+47200 kill DRON
 47220 killhouse USSR_House 3
 47220 killhouse Latin_House 3
 47260 killhouse USSR_House 3
 47260 killhouse Latin_House 3
+47300 kill DRON
 47300 killhouse USSR_House 3
 47300 killhouse Latin_House 3
 47309 strikeobj NADRON 137 50 0 all MTNK
@@ -2942,10 +3430,12 @@
 47340 killhouse Latin_House 3
 47380 killhouse USSR_House 3
 47380 killhouse Latin_House 3
+47400 kill DRON
 47420 killhouse USSR_House 3
 47420 killhouse Latin_House 3
 47460 killhouse USSR_House 3
 47460 killhouse Latin_House 3
+47500 kill DRON
 47500 killhouse USSR_House 3
 47500 killhouse Latin_House 3
 47508 strikeobj NADRON 137 50 0 all MTNK
@@ -2954,10 +3444,12 @@
 47540 killhouse Latin_House 3
 47580 killhouse USSR_House 3
 47580 killhouse Latin_House 3
+47600 kill DRON
 47620 killhouse USSR_House 3
 47620 killhouse Latin_House 3
 47660 killhouse USSR_House 3
 47660 killhouse Latin_House 3
+47700 kill DRON
 47700 killhouse USSR_House 3
 47700 killhouse Latin_House 3
 47707 strikeobj NADRON 137 50 0 all MTNK
@@ -2968,10 +3460,12 @@
 47740 killhouse Latin_House 3
 47780 killhouse USSR_House 3
 47780 killhouse Latin_House 3
+47800 kill DRON
 47820 killhouse USSR_House 3
 47820 killhouse Latin_House 3
 47860 killhouse USSR_House 3
 47860 killhouse Latin_House 3
+47900 kill DRON
 47900 killhouse USSR_House 3
 47900 killhouse Latin_House 3
 47909 strikeobj NAFLAK 117 30 0 all MTNK
@@ -2980,10 +3474,12 @@
 47940 killhouse Latin_House 3
 47980 killhouse USSR_House 3
 47980 killhouse Latin_House 3
+48000 kill DRON
 48020 killhouse USSR_House 3
 48020 killhouse Latin_House 3
 48060 killhouse USSR_House 3
 48060 killhouse Latin_House 3
+48100 kill DRON
 48100 killhouse USSR_House 3
 48100 killhouse Latin_House 3
 48108 strikeobj NAFLAK 117 30 0 all MTNK
@@ -2992,10 +3488,12 @@
 48140 killhouse Latin_House 3
 48180 killhouse USSR_House 3
 48180 killhouse Latin_House 3
+48200 kill DRON
 48220 killhouse USSR_House 3
 48220 killhouse Latin_House 3
 48260 killhouse USSR_House 3
 48260 killhouse Latin_House 3
+48300 kill DRON
 48300 killhouse USSR_House 3
 48300 killhouse Latin_House 3
 48307 strikeobj NAFLAK 117 30 0 all MTNK
@@ -3006,10 +3504,12 @@
 48340 killhouse Latin_House 3
 48380 killhouse USSR_House 3
 48380 killhouse Latin_House 3
+48400 kill DRON
 48420 killhouse USSR_House 3
 48420 killhouse Latin_House 3
 48460 killhouse USSR_House 3
 48460 killhouse Latin_House 3
+48500 kill DRON
 48500 killhouse USSR_House 3
 48500 killhouse Latin_House 3
 48509 strikeobj NAFLAK 124 38 0 all MTNK
@@ -3018,10 +3518,12 @@
 48540 killhouse Latin_House 3
 48580 killhouse USSR_House 3
 48580 killhouse Latin_House 3
+48600 kill DRON
 48620 killhouse USSR_House 3
 48620 killhouse Latin_House 3
 48660 killhouse USSR_House 3
 48660 killhouse Latin_House 3
+48700 kill DRON
 48700 killhouse USSR_House 3
 48700 killhouse Latin_House 3
 48708 strikeobj NAFLAK 124 38 0 all MTNK
@@ -3030,10 +3532,12 @@
 48740 killhouse Latin_House 3
 48780 killhouse USSR_House 3
 48780 killhouse Latin_House 3
+48800 kill DRON
 48820 killhouse USSR_House 3
 48820 killhouse Latin_House 3
 48860 killhouse USSR_House 3
 48860 killhouse Latin_House 3
+48900 kill DRON
 48900 killhouse USSR_House 3
 48900 killhouse Latin_House 3
 48907 strikeobj NAFLAK 124 38 0 all MTNK
@@ -3044,10 +3548,12 @@
 48940 killhouse Latin_House 3
 48980 killhouse USSR_House 3
 48980 killhouse Latin_House 3
+49000 kill DRON
 49020 killhouse USSR_House 3
 49020 killhouse Latin_House 3
 49060 killhouse USSR_House 3
 49060 killhouse Latin_House 3
+49100 kill DRON
 49100 killhouse USSR_House 3
 49100 killhouse Latin_House 3
 49109 strikeobj NAFLAK 135 24 0 all MTNK
@@ -3056,10 +3562,12 @@
 49140 killhouse Latin_House 3
 49180 killhouse USSR_House 3
 49180 killhouse Latin_House 3
+49200 kill DRON
 49220 killhouse USSR_House 3
 49220 killhouse Latin_House 3
 49260 killhouse USSR_House 3
 49260 killhouse Latin_House 3
+49300 kill DRON
 49300 killhouse USSR_House 3
 49300 killhouse Latin_House 3
 49308 strikeobj NAFLAK 135 24 0 all MTNK
@@ -3068,10 +3576,12 @@
 49340 killhouse Latin_House 3
 49380 killhouse USSR_House 3
 49380 killhouse Latin_House 3
+49400 kill DRON
 49420 killhouse USSR_House 3
 49420 killhouse Latin_House 3
 49460 killhouse USSR_House 3
 49460 killhouse Latin_House 3
+49500 kill DRON
 49500 killhouse USSR_House 3
 49500 killhouse Latin_House 3
 49507 strikeobj NAFLAK 135 24 0 all MTNK
@@ -3082,10 +3592,12 @@
 49540 killhouse Latin_House 3
 49580 killhouse USSR_House 3
 49580 killhouse Latin_House 3
+49600 kill DRON
 49620 killhouse USSR_House 3
 49620 killhouse Latin_House 3
 49660 killhouse USSR_House 3
 49660 killhouse Latin_House 3
+49700 kill DRON
 49700 killhouse USSR_House 3
 49700 killhouse Latin_House 3
 49709 strikeobj NAFLAK 147 40 0 all MTNK
@@ -3094,10 +3606,12 @@
 49740 killhouse Latin_House 3
 49780 killhouse USSR_House 3
 49780 killhouse Latin_House 3
+49800 kill DRON
 49820 killhouse USSR_House 3
 49820 killhouse Latin_House 3
 49860 killhouse USSR_House 3
 49860 killhouse Latin_House 3
+49900 kill DRON
 49900 killhouse USSR_House 3
 49900 killhouse Latin_House 3
 49908 strikeobj NAFLAK 147 40 0 all MTNK
@@ -3106,10 +3620,12 @@
 49940 killhouse Latin_House 3
 49980 killhouse USSR_House 3
 49980 killhouse Latin_House 3
+50000 kill DRON
 50020 killhouse USSR_House 3
 50020 killhouse Latin_House 3
 50060 killhouse USSR_House 3
 50060 killhouse Latin_House 3
+50100 kill DRON
 50100 killhouse USSR_House 3
 50100 killhouse Latin_House 3
 50107 strikeobj NAFLAK 147 40 0 all MTNK
@@ -3120,10 +3636,12 @@
 50140 killhouse Latin_House 3
 50180 killhouse USSR_House 3
 50180 killhouse Latin_House 3
+50200 kill DRON
 50220 killhouse USSR_House 3
 50220 killhouse Latin_House 3
 50260 killhouse USSR_House 3
 50260 killhouse Latin_House 3
+50300 kill DRON
 50300 killhouse USSR_House 3
 50300 killhouse Latin_House 3
 50309 strikeobj NAFLAK 161 50 0 all MTNK
@@ -3132,10 +3650,12 @@
 50340 killhouse Latin_House 3
 50380 killhouse USSR_House 3
 50380 killhouse Latin_House 3
+50400 kill DRON
 50420 killhouse USSR_House 3
 50420 killhouse Latin_House 3
 50460 killhouse USSR_House 3
 50460 killhouse Latin_House 3
+50500 kill DRON
 50500 killhouse USSR_House 3
 50500 killhouse Latin_House 3
 50508 strikeobj NAFLAK 161 50 0 all MTNK
@@ -3144,10 +3664,12 @@
 50540 killhouse Latin_House 3
 50580 killhouse USSR_House 3
 50580 killhouse Latin_House 3
+50600 kill DRON
 50620 killhouse USSR_House 3
 50620 killhouse Latin_House 3
 50660 killhouse USSR_House 3
 50660 killhouse Latin_House 3
+50700 kill DRON
 50700 killhouse USSR_House 3
 50700 killhouse Latin_House 3
 50707 strikeobj NAFLAK 161 50 0 all MTNK
@@ -3158,10 +3680,12 @@
 50740 killhouse Latin_House 3
 50780 killhouse USSR_House 3
 50780 killhouse Latin_House 3
+50800 kill DRON
 50820 killhouse USSR_House 3
 50820 killhouse Latin_House 3
 50860 killhouse USSR_House 3
 50860 killhouse Latin_House 3
+50900 kill DRON
 50900 killhouse USSR_House 3
 50900 killhouse Latin_House 3
 50909 strikeobj NAFLAK 151 53 0 all MTNK
@@ -3170,10 +3694,12 @@
 50940 killhouse Latin_House 3
 50980 killhouse USSR_House 3
 50980 killhouse Latin_House 3
+51000 kill DRON
 51020 killhouse USSR_House 3
 51020 killhouse Latin_House 3
 51060 killhouse USSR_House 3
 51060 killhouse Latin_House 3
+51100 kill DRON
 51100 killhouse USSR_House 3
 51100 killhouse Latin_House 3
 51108 strikeobj NAFLAK 151 53 0 all MTNK
@@ -3182,10 +3708,12 @@
 51140 killhouse Latin_House 3
 51180 killhouse USSR_House 3
 51180 killhouse Latin_House 3
+51200 kill DRON
 51220 killhouse USSR_House 3
 51220 killhouse Latin_House 3
 51260 killhouse USSR_House 3
 51260 killhouse Latin_House 3
+51300 kill DRON
 51300 killhouse USSR_House 3
 51300 killhouse Latin_House 3
 51307 strikeobj NAFLAK 151 53 0 all MTNK
@@ -3196,10 +3724,12 @@
 51340 killhouse Latin_House 3
 51380 killhouse USSR_House 3
 51380 killhouse Latin_House 3
+51400 kill DRON
 51420 killhouse USSR_House 3
 51420 killhouse Latin_House 3
 51460 killhouse USSR_House 3
 51460 killhouse Latin_House 3
+51500 kill DRON
 51500 killhouse USSR_House 3
 51500 killhouse Latin_House 3
 51509 strikeobj NASPOT 144 49 0 all MTNK
@@ -3208,10 +3738,12 @@
 51540 killhouse Latin_House 3
 51580 killhouse USSR_House 3
 51580 killhouse Latin_House 3
+51600 kill DRON
 51620 killhouse USSR_House 3
 51620 killhouse Latin_House 3
 51660 killhouse USSR_House 3
 51660 killhouse Latin_House 3
+51700 kill DRON
 51700 killhouse USSR_House 3
 51700 killhouse Latin_House 3
 51708 strikeobj NASPOT 144 49 0 all MTNK
@@ -3220,10 +3752,12 @@
 51740 killhouse Latin_House 3
 51780 killhouse USSR_House 3
 51780 killhouse Latin_House 3
+51800 kill DRON
 51820 killhouse USSR_House 3
 51820 killhouse Latin_House 3
 51860 killhouse USSR_House 3
 51860 killhouse Latin_House 3
+51900 kill DRON
 51900 killhouse USSR_House 3
 51900 killhouse Latin_House 3
 51907 strikeobj NASPOT 144 49 0 all MTNK
@@ -3234,10 +3768,12 @@
 51940 killhouse Latin_House 3
 51980 killhouse USSR_House 3
 51980 killhouse Latin_House 3
+52000 kill DRON
 52020 killhouse USSR_House 3
 52020 killhouse Latin_House 3
 52060 killhouse USSR_House 3
 52060 killhouse Latin_House 3
+52100 kill DRON
 52100 killhouse USSR_House 3
 52100 killhouse Latin_House 3
 52109 strikeobj NASPOT 113 40 0 all MTNK
@@ -3246,10 +3782,12 @@
 52140 killhouse Latin_House 3
 52180 killhouse USSR_House 3
 52180 killhouse Latin_House 3
+52200 kill DRON
 52220 killhouse USSR_House 3
 52220 killhouse Latin_House 3
 52260 killhouse USSR_House 3
 52260 killhouse Latin_House 3
+52300 kill DRON
 52300 killhouse USSR_House 3
 52300 killhouse Latin_House 3
 52308 strikeobj NASPOT 113 40 0 all MTNK
@@ -3258,10 +3796,12 @@
 52340 killhouse Latin_House 3
 52380 killhouse USSR_House 3
 52380 killhouse Latin_House 3
+52400 kill DRON
 52420 killhouse USSR_House 3
 52420 killhouse Latin_House 3
 52460 killhouse USSR_House 3
 52460 killhouse Latin_House 3
+52500 kill DRON
 52500 killhouse USSR_House 3
 52500 killhouse Latin_House 3
 52507 strikeobj NASPOT 113 40 0 all MTNK
@@ -3272,10 +3812,12 @@
 52540 killhouse Latin_House 3
 52580 killhouse USSR_House 3
 52580 killhouse Latin_House 3
+52600 kill DRON
 52620 killhouse USSR_House 3
 52620 killhouse Latin_House 3
 52660 killhouse USSR_House 3
 52660 killhouse Latin_House 3
+52700 kill DRON
 52700 killhouse USSR_House 3
 52700 killhouse Latin_House 3
 52709 strikeobj NASPOT 122 57 0 all MTNK
@@ -3284,10 +3826,12 @@
 52740 killhouse Latin_House 3
 52780 killhouse USSR_House 3
 52780 killhouse Latin_House 3
+52800 kill DRON
 52820 killhouse USSR_House 3
 52820 killhouse Latin_House 3
 52860 killhouse USSR_House 3
 52860 killhouse Latin_House 3
+52900 kill DRON
 52900 killhouse USSR_House 3
 52900 killhouse Latin_House 3
 52908 strikeobj NASPOT 122 57 0 all MTNK
@@ -3296,10 +3840,12 @@
 52940 killhouse Latin_House 3
 52980 killhouse USSR_House 3
 52980 killhouse Latin_House 3
+53000 kill DRON
 53020 killhouse USSR_House 3
 53020 killhouse Latin_House 3
 53060 killhouse USSR_House 3
 53060 killhouse Latin_House 3
+53100 kill DRON
 53100 killhouse USSR_House 3
 53100 killhouse Latin_House 3
 53107 strikeobj NASPOT 122 57 0 all MTNK
@@ -3310,10 +3856,12 @@
 53140 killhouse Latin_House 3
 53180 killhouse USSR_House 3
 53180 killhouse Latin_House 3
+53200 kill DRON
 53220 killhouse USSR_House 3
 53220 killhouse Latin_House 3
 53260 killhouse USSR_House 3
 53260 killhouse Latin_House 3
+53300 kill DRON
 53300 killhouse USSR_House 3
 53300 killhouse Latin_House 3
 53309 strikeobj NASPOT 111 66 0 all MTNK
@@ -3322,10 +3870,12 @@
 53340 killhouse Latin_House 3
 53380 killhouse USSR_House 3
 53380 killhouse Latin_House 3
+53400 kill DRON
 53420 killhouse USSR_House 3
 53420 killhouse Latin_House 3
 53460 killhouse USSR_House 3
 53460 killhouse Latin_House 3
+53500 kill DRON
 53500 killhouse USSR_House 3
 53500 killhouse Latin_House 3
 53508 strikeobj NASPOT 111 66 0 all MTNK
@@ -3334,10 +3884,12 @@
 53540 killhouse Latin_House 3
 53580 killhouse USSR_House 3
 53580 killhouse Latin_House 3
+53600 kill DRON
 53620 killhouse USSR_House 3
 53620 killhouse Latin_House 3
 53660 killhouse USSR_House 3
 53660 killhouse Latin_House 3
+53700 kill DRON
 53700 killhouse USSR_House 3
 53700 killhouse Latin_House 3
 53707 strikeobj NASPOT 111 66 0 all MTNK
@@ -3348,10 +3900,12 @@
 53740 killhouse Latin_House 3
 53780 killhouse USSR_House 3
 53780 killhouse Latin_House 3
+53800 kill DRON
 53820 killhouse USSR_House 3
 53820 killhouse Latin_House 3
 53860 killhouse USSR_House 3
 53860 killhouse Latin_House 3
+53900 kill DRON
 53900 killhouse USSR_House 3
 53900 killhouse Latin_House 3
 53909 strikeobj NAFLAK 115 44 0 all MTNK
@@ -3360,10 +3914,12 @@
 53940 killhouse Latin_House 3
 53980 killhouse USSR_House 3
 53980 killhouse Latin_House 3
+54000 kill DRON
 54020 killhouse USSR_House 3
 54020 killhouse Latin_House 3
 54060 killhouse USSR_House 3
 54060 killhouse Latin_House 3
+54100 kill DRON
 54100 killhouse USSR_House 3
 54100 killhouse Latin_House 3
 54108 strikeobj NAFLAK 115 44 0 all MTNK
@@ -3372,10 +3928,12 @@
 54140 killhouse Latin_House 3
 54180 killhouse USSR_House 3
 54180 killhouse Latin_House 3
+54200 kill DRON
 54220 killhouse USSR_House 3
 54220 killhouse Latin_House 3
 54260 killhouse USSR_House 3
 54260 killhouse Latin_House 3
+54300 kill DRON
 54300 killhouse USSR_House 3
 54300 killhouse Latin_House 3
 54307 strikeobj NAFLAK 115 44 0 all MTNK
@@ -3386,10 +3944,12 @@
 54340 killhouse Latin_House 3
 54380 killhouse USSR_House 3
 54380 killhouse Latin_House 3
+54400 kill DRON
 54420 killhouse USSR_House 3
 54420 killhouse Latin_House 3
 54460 killhouse USSR_House 3
 54460 killhouse Latin_House 3
+54500 kill DRON
 54500 killhouse USSR_House 3
 54500 killhouse Latin_House 3
 54509 strikeobj NAFLAK 108 57 0 all MTNK
@@ -3398,10 +3958,12 @@
 54540 killhouse Latin_House 3
 54580 killhouse USSR_House 3
 54580 killhouse Latin_House 3
+54600 kill DRON
 54620 killhouse USSR_House 3
 54620 killhouse Latin_House 3
 54660 killhouse USSR_House 3
 54660 killhouse Latin_House 3
+54700 kill DRON
 54700 killhouse USSR_House 3
 54700 killhouse Latin_House 3
 54708 strikeobj NAFLAK 108 57 0 all MTNK
@@ -3410,10 +3972,12 @@
 54740 killhouse Latin_House 3
 54780 killhouse USSR_House 3
 54780 killhouse Latin_House 3
+54800 kill DRON
 54820 killhouse USSR_House 3
 54820 killhouse Latin_House 3
 54860 killhouse USSR_House 3
 54860 killhouse Latin_House 3
+54900 kill DRON
 54900 killhouse USSR_House 3
 54900 killhouse Latin_House 3
 54907 strikeobj NAFLAK 108 57 0 all MTNK
@@ -3424,10 +3988,12 @@
 54940 killhouse Latin_House 3
 54980 killhouse USSR_House 3
 54980 killhouse Latin_House 3
+55000 kill DRON
 55020 killhouse USSR_House 3
 55020 killhouse Latin_House 3
 55060 killhouse USSR_House 3
 55060 killhouse Latin_House 3
+55100 kill DRON
 55100 killhouse USSR_House 3
 55100 killhouse Latin_House 3
 55109 strikeobj NAFLAK 118 66 0 all MTNK
@@ -3436,10 +4002,12 @@
 55140 killhouse Latin_House 3
 55180 killhouse USSR_House 3
 55180 killhouse Latin_House 3
+55200 kill DRON
 55220 killhouse USSR_House 3
 55220 killhouse Latin_House 3
 55260 killhouse USSR_House 3
 55260 killhouse Latin_House 3
+55300 kill DRON
 55300 killhouse USSR_House 3
 55300 killhouse Latin_House 3
 55308 strikeobj NAFLAK 118 66 0 all MTNK
@@ -3448,10 +4016,12 @@
 55340 killhouse Latin_House 3
 55380 killhouse USSR_House 3
 55380 killhouse Latin_House 3
+55400 kill DRON
 55420 killhouse USSR_House 3
 55420 killhouse Latin_House 3
 55460 killhouse USSR_House 3
 55460 killhouse Latin_House 3
+55500 kill DRON
 55500 killhouse USSR_House 3
 55500 killhouse Latin_House 3
 55507 strikeobj NAFLAK 118 66 0 all MTNK
@@ -3462,10 +4032,12 @@
 55540 killhouse Latin_House 3
 55580 killhouse USSR_House 3
 55580 killhouse Latin_House 3
+55600 kill DRON
 55620 killhouse USSR_House 3
 55620 killhouse Latin_House 3
 55660 killhouse USSR_House 3
 55660 killhouse Latin_House 3
+55700 kill DRON
 55700 killhouse USSR_House 3
 55700 killhouse Latin_House 3
 55709 strikeobj CARUFGL 135 37 0 all MTNK
@@ -3474,10 +4046,12 @@
 55740 killhouse Latin_House 3
 55780 killhouse USSR_House 3
 55780 killhouse Latin_House 3
+55800 kill DRON
 55820 killhouse USSR_House 3
 55820 killhouse Latin_House 3
 55860 killhouse USSR_House 3
 55860 killhouse Latin_House 3
+55900 kill DRON
 55900 killhouse USSR_House 3
 55900 killhouse Latin_House 3
 55908 strikeobj CARUFGL 135 37 0 all MTNK
@@ -3486,10 +4060,12 @@
 55940 killhouse Latin_House 3
 55980 killhouse USSR_House 3
 55980 killhouse Latin_House 3
+56000 kill DRON
 56020 killhouse USSR_House 3
 56020 killhouse Latin_House 3
 56060 killhouse USSR_House 3
 56060 killhouse Latin_House 3
+56100 kill DRON
 56100 killhouse USSR_House 3
 56100 killhouse Latin_House 3
 56107 strikeobj CARUFGL 135 37 0 all MTNK
@@ -3500,10 +4076,12 @@
 56140 killhouse Latin_House 3
 56180 killhouse USSR_House 3
 56180 killhouse Latin_House 3
+56200 kill DRON
 56220 killhouse USSR_House 3
 56220 killhouse Latin_House 3
 56260 killhouse USSR_House 3
 56260 killhouse Latin_House 3
+56300 kill DRON
 56300 killhouse USSR_House 3
 56300 killhouse Latin_House 3
 56309 strikeobj CARUFGL 139 41 0 all MTNK
@@ -3512,10 +4090,12 @@
 56340 killhouse Latin_House 3
 56380 killhouse USSR_House 3
 56380 killhouse Latin_House 3
+56400 kill DRON
 56420 killhouse USSR_House 3
 56420 killhouse Latin_House 3
 56460 killhouse USSR_House 3
 56460 killhouse Latin_House 3
+56500 kill DRON
 56500 killhouse USSR_House 3
 56500 killhouse Latin_House 3
 56508 strikeobj CARUFGL 139 41 0 all MTNK
@@ -3524,10 +4104,12 @@
 56540 killhouse Latin_House 3
 56580 killhouse USSR_House 3
 56580 killhouse Latin_House 3
+56600 kill DRON
 56620 killhouse USSR_House 3
 56620 killhouse Latin_House 3
 56660 killhouse USSR_House 3
 56660 killhouse Latin_House 3
+56700 kill DRON
 56700 killhouse USSR_House 3
 56700 killhouse Latin_House 3
 56707 strikeobj CARUFGL 139 41 0 all MTNK
@@ -3538,10 +4120,12 @@
 56740 killhouse Latin_House 3
 56780 killhouse USSR_House 3
 56780 killhouse Latin_House 3
+56800 kill DRON
 56820 killhouse USSR_House 3
 56820 killhouse Latin_House 3
 56860 killhouse USSR_House 3
 56860 killhouse Latin_House 3
+56900 kill DRON
 56900 killhouse USSR_House 3
 56900 killhouse Latin_House 3
 56909 strikeobj CARUFGL 144 47 0 all MTNK
@@ -3550,10 +4134,12 @@
 56940 killhouse Latin_House 3
 56980 killhouse USSR_House 3
 56980 killhouse Latin_House 3
+57000 kill DRON
 57020 killhouse USSR_House 3
 57020 killhouse Latin_House 3
 57060 killhouse USSR_House 3
 57060 killhouse Latin_House 3
+57100 kill DRON
 57100 killhouse USSR_House 3
 57100 killhouse Latin_House 3
 57108 strikeobj CARUFGL 144 47 0 all MTNK
@@ -3562,10 +4148,12 @@
 57140 killhouse Latin_House 3
 57180 killhouse USSR_House 3
 57180 killhouse Latin_House 3
+57200 kill DRON
 57220 killhouse USSR_House 3
 57220 killhouse Latin_House 3
 57260 killhouse USSR_House 3
 57260 killhouse Latin_House 3
+57300 kill DRON
 57300 killhouse USSR_House 3
 57300 killhouse Latin_House 3
 57307 strikeobj CARUFGL 144 47 0 all MTNK
@@ -3576,10 +4164,12 @@
 57340 killhouse Latin_House 3
 57380 killhouse USSR_House 3
 57380 killhouse Latin_House 3
+57400 kill DRON
 57420 killhouse USSR_House 3
 57420 killhouse Latin_House 3
 57460 killhouse USSR_House 3
 57460 killhouse Latin_House 3
+57500 kill DRON
 57500 killhouse USSR_House 3
 57500 killhouse Latin_House 3
 57509 strikeobj NAHAND 77 74 0 all MTNK
@@ -3588,10 +4178,12 @@
 57540 killhouse Latin_House 3
 57580 killhouse USSR_House 3
 57580 killhouse Latin_House 3
+57600 kill DRON
 57620 killhouse USSR_House 3
 57620 killhouse Latin_House 3
 57660 killhouse USSR_House 3
 57660 killhouse Latin_House 3
+57700 kill DRON
 57700 killhouse USSR_House 3
 57700 killhouse Latin_House 3
 57708 strikeobj NAHAND 77 74 0 all MTNK
@@ -3600,10 +4192,12 @@
 57740 killhouse Latin_House 3
 57780 killhouse USSR_House 3
 57780 killhouse Latin_House 3
+57800 kill DRON
 57820 killhouse USSR_House 3
 57820 killhouse Latin_House 3
 57860 killhouse USSR_House 3
 57860 killhouse Latin_House 3
+57900 kill DRON
 57900 killhouse USSR_House 3
 57900 killhouse Latin_House 3
 57907 strikeobj NAHAND 77 74 0 all MTNK
@@ -3614,10 +4208,12 @@
 57940 killhouse Latin_House 3
 57980 killhouse USSR_House 3
 57980 killhouse Latin_House 3
+58000 kill DRON
 58020 killhouse USSR_House 3
 58020 killhouse Latin_House 3
 58060 killhouse USSR_House 3
 58060 killhouse Latin_House 3
+58100 kill DRON
 58100 killhouse USSR_House 3
 58100 killhouse Latin_House 3
 58109 strikeobj NAREFN 71 81 0 all MTNK
@@ -3626,10 +4222,12 @@
 58140 killhouse Latin_House 3
 58180 killhouse USSR_House 3
 58180 killhouse Latin_House 3
+58200 kill DRON
 58220 killhouse USSR_House 3
 58220 killhouse Latin_House 3
 58260 killhouse USSR_House 3
 58260 killhouse Latin_House 3
+58300 kill DRON
 58300 killhouse USSR_House 3
 58300 killhouse Latin_House 3
 58308 strikeobj NAREFN 71 81 0 all MTNK
@@ -3638,10 +4236,12 @@
 58340 killhouse Latin_House 3
 58380 killhouse USSR_House 3
 58380 killhouse Latin_House 3
+58400 kill DRON
 58420 killhouse USSR_House 3
 58420 killhouse Latin_House 3
 58460 killhouse USSR_House 3
 58460 killhouse Latin_House 3
+58500 kill DRON
 58500 killhouse USSR_House 3
 58500 killhouse Latin_House 3
 58507 strikeobj NAREFN 71 81 0 all MTNK
@@ -3652,10 +4252,12 @@
 58540 killhouse Latin_House 3
 58580 killhouse USSR_House 3
 58580 killhouse Latin_House 3
+58600 kill DRON
 58620 killhouse USSR_House 3
 58620 killhouse Latin_House 3
 58660 killhouse USSR_House 3
 58660 killhouse Latin_House 3
+58700 kill DRON
 58700 killhouse USSR_House 3
 58700 killhouse Latin_House 3
 58709 strikeobj NAPOWR 80 81 0 all MTNK
@@ -3664,10 +4266,12 @@
 58740 killhouse Latin_House 3
 58780 killhouse USSR_House 3
 58780 killhouse Latin_House 3
+58800 kill DRON
 58820 killhouse USSR_House 3
 58820 killhouse Latin_House 3
 58860 killhouse USSR_House 3
 58860 killhouse Latin_House 3
+58900 kill DRON
 58900 killhouse USSR_House 3
 58900 killhouse Latin_House 3
 58908 strikeobj NAPOWR 80 81 0 all MTNK
@@ -3676,10 +4280,12 @@
 58940 killhouse Latin_House 3
 58980 killhouse USSR_House 3
 58980 killhouse Latin_House 3
+59000 kill DRON
 59020 killhouse USSR_House 3
 59020 killhouse Latin_House 3
 59060 killhouse USSR_House 3
 59060 killhouse Latin_House 3
+59100 kill DRON
 59100 killhouse USSR_House 3
 59100 killhouse Latin_House 3
 59107 strikeobj NAPOWR 80 81 0 all MTNK
@@ -3690,10 +4296,12 @@
 59140 killhouse Latin_House 3
 59180 killhouse USSR_House 3
 59180 killhouse Latin_House 3
+59200 kill DRON
 59220 killhouse USSR_House 3
 59220 killhouse Latin_House 3
 59260 killhouse USSR_House 3
 59260 killhouse Latin_House 3
+59300 kill DRON
 59300 killhouse USSR_House 3
 59300 killhouse Latin_House 3
 59309 strikeobj NAPOWR 80 84 0 all MTNK
@@ -3702,10 +4310,12 @@
 59340 killhouse Latin_House 3
 59380 killhouse USSR_House 3
 59380 killhouse Latin_House 3
+59400 kill DRON
 59420 killhouse USSR_House 3
 59420 killhouse Latin_House 3
 59460 killhouse USSR_House 3
 59460 killhouse Latin_House 3
+59500 kill DRON
 59500 killhouse USSR_House 3
 59500 killhouse Latin_House 3
 59508 strikeobj NAPOWR 80 84 0 all MTNK
@@ -3714,10 +4324,12 @@
 59540 killhouse Latin_House 3
 59580 killhouse USSR_House 3
 59580 killhouse Latin_House 3
+59600 kill DRON
 59620 killhouse USSR_House 3
 59620 killhouse Latin_House 3
 59660 killhouse USSR_House 3
 59660 killhouse Latin_House 3
+59700 kill DRON
 59700 killhouse USSR_House 3
 59700 killhouse Latin_House 3
 59707 strikeobj NAPOWR 80 84 0 all MTNK
@@ -3728,10 +4340,12 @@
 59740 killhouse Latin_House 3
 59780 killhouse USSR_House 3
 59780 killhouse Latin_House 3
+59800 kill DRON
 59820 killhouse USSR_House 3
 59820 killhouse Latin_House 3
 59860 killhouse USSR_House 3
 59860 killhouse Latin_House 3
+59900 kill DRON
 59900 killhouse USSR_House 3
 59900 killhouse Latin_House 3
 59909 strikeobj NAFLAK 72 85 0 all MTNK
@@ -3740,10 +4354,12 @@
 59940 killhouse Latin_House 3
 59980 killhouse USSR_House 3
 59980 killhouse Latin_House 3
+60000 kill DRON
 60020 killhouse USSR_House 3
 60020 killhouse Latin_House 3
 60060 killhouse USSR_House 3
 60060 killhouse Latin_House 3
+60100 kill DRON
 60100 killhouse USSR_House 3
 60100 killhouse Latin_House 3
 60108 strikeobj NAFLAK 72 85 0 all MTNK
@@ -3752,10 +4368,12 @@
 60140 killhouse Latin_House 3
 60180 killhouse USSR_House 3
 60180 killhouse Latin_House 3
+60200 kill DRON
 60220 killhouse USSR_House 3
 60220 killhouse Latin_House 3
 60260 killhouse USSR_House 3
 60260 killhouse Latin_House 3
+60300 kill DRON
 60300 killhouse USSR_House 3
 60300 killhouse Latin_House 3
 60307 strikeobj NAFLAK 72 85 0 all MTNK
@@ -3766,10 +4384,12 @@
 60340 killhouse Latin_House 3
 60380 killhouse USSR_House 3
 60380 killhouse Latin_House 3
+60400 kill DRON
 60420 killhouse USSR_House 3
 60420 killhouse Latin_House 3
 60460 killhouse USSR_House 3
 60460 killhouse Latin_House 3
+60500 kill DRON
 60500 killhouse USSR_House 3
 60500 killhouse Latin_House 3
 60509 strikeobj NASPOT 69 87 0 all MTNK
@@ -3778,10 +4398,12 @@
 60540 killhouse Latin_House 3
 60580 killhouse USSR_House 3
 60580 killhouse Latin_House 3
+60600 kill DRON
 60620 killhouse USSR_House 3
 60620 killhouse Latin_House 3
 60660 killhouse USSR_House 3
 60660 killhouse Latin_House 3
+60700 kill DRON
 60700 killhouse USSR_House 3
 60700 killhouse Latin_House 3
 60708 strikeobj NASPOT 69 87 0 all MTNK
@@ -3790,10 +4412,12 @@
 60740 killhouse Latin_House 3
 60780 killhouse USSR_House 3
 60780 killhouse Latin_House 3
+60800 kill DRON
 60820 killhouse USSR_House 3
 60820 killhouse Latin_House 3
 60860 killhouse USSR_House 3
 60860 killhouse Latin_House 3
+60900 kill DRON
 60900 killhouse USSR_House 3
 60900 killhouse Latin_House 3
 60907 strikeobj NASPOT 69 87 0 all MTNK
@@ -3804,10 +4428,12 @@
 60940 killhouse Latin_House 3
 60980 killhouse USSR_House 3
 60980 killhouse Latin_House 3
+61000 kill DRON
 61020 killhouse USSR_House 3
 61020 killhouse Latin_House 3
 61060 killhouse USSR_House 3
 61060 killhouse Latin_House 3
+61100 kill DRON
 61100 killhouse USSR_House 3
 61100 killhouse Latin_House 3
 61109 strikeobj NACNST 122 30 0 all MTNK
@@ -3816,10 +4442,12 @@
 61140 killhouse Latin_House 3
 61180 killhouse USSR_House 3
 61180 killhouse Latin_House 3
+61200 kill DRON
 61220 killhouse USSR_House 3
 61220 killhouse Latin_House 3
 61260 killhouse USSR_House 3
 61260 killhouse Latin_House 3
+61300 kill DRON
 61300 killhouse USSR_House 3
 61300 killhouse Latin_House 3
 61308 strikeobj NACNST 122 30 0 all MTNK
@@ -3828,10 +4456,12 @@
 61340 killhouse Latin_House 3
 61380 killhouse USSR_House 3
 61380 killhouse Latin_House 3
+61400 kill DRON
 61420 killhouse USSR_House 3
 61420 killhouse Latin_House 3
 61460 killhouse USSR_House 3
 61460 killhouse Latin_House 3
+61500 kill DRON
 61500 killhouse USSR_House 3
 61500 killhouse Latin_House 3
 61507 strikeobj NACNST 122 30 0 all MTNK
@@ -3842,10 +4472,12 @@
 61540 killhouse Latin_House 3
 61580 killhouse USSR_House 3
 61580 killhouse Latin_House 3
+61600 kill DRON
 61620 killhouse USSR_House 3
 61620 killhouse Latin_House 3
 61660 killhouse USSR_House 3
 61660 killhouse Latin_House 3
+61700 kill DRON
 61700 killhouse USSR_House 3
 61700 killhouse Latin_House 3
 61709 strikeobj NAWEAP 131 59 0 all MTNK
@@ -3854,10 +4486,12 @@
 61740 killhouse Latin_House 3
 61780 killhouse USSR_House 3
 61780 killhouse Latin_House 3
+61800 kill DRON
 61820 killhouse USSR_House 3
 61820 killhouse Latin_House 3
 61860 killhouse USSR_House 3
 61860 killhouse Latin_House 3
+61900 kill DRON
 61900 killhouse USSR_House 3
 61900 killhouse Latin_House 3
 61908 strikeobj NAWEAP 131 59 0 all MTNK
@@ -3866,10 +4500,12 @@
 61940 killhouse Latin_House 3
 61980 killhouse USSR_House 3
 61980 killhouse Latin_House 3
+62000 kill DRON
 62020 killhouse USSR_House 3
 62020 killhouse Latin_House 3
 62060 killhouse USSR_House 3
 62060 killhouse Latin_House 3
+62100 kill DRON
 62100 killhouse USSR_House 3
 62100 killhouse Latin_House 3
 62107 strikeobj NAWEAP 131 59 0 all MTNK
@@ -3880,10 +4516,12 @@
 62140 killhouse Latin_House 3
 62180 killhouse USSR_House 3
 62180 killhouse Latin_House 3
+62200 kill DRON
 62220 killhouse USSR_House 3
 62220 killhouse Latin_House 3
 62260 killhouse USSR_House 3
 62260 killhouse Latin_House 3
+62300 kill DRON
 62300 killhouse USSR_House 3
 62300 killhouse Latin_House 3
 62309 strikeobj NAHAND 112 33 0 all MTNK
@@ -3892,10 +4530,12 @@
 62340 killhouse Latin_House 3
 62380 killhouse USSR_House 3
 62380 killhouse Latin_House 3
+62400 kill DRON
 62420 killhouse USSR_House 3
 62420 killhouse Latin_House 3
 62460 killhouse USSR_House 3
 62460 killhouse Latin_House 3
+62500 kill DRON
 62500 killhouse USSR_House 3
 62500 killhouse Latin_House 3
 62508 strikeobj NAHAND 112 33 0 all MTNK
@@ -3904,10 +4544,12 @@
 62540 killhouse Latin_House 3
 62580 killhouse USSR_House 3
 62580 killhouse Latin_House 3
+62600 kill DRON
 62620 killhouse USSR_House 3
 62620 killhouse Latin_House 3
 62660 killhouse USSR_House 3
 62660 killhouse Latin_House 3
+62700 kill DRON
 62700 killhouse USSR_House 3
 62700 killhouse Latin_House 3
 62707 strikeobj NAHAND 112 33 0 all MTNK
@@ -3918,10 +4560,12 @@
 62740 killhouse Latin_House 3
 62780 killhouse USSR_House 3
 62780 killhouse Latin_House 3
+62800 kill DRON
 62820 killhouse USSR_House 3
 62820 killhouse Latin_House 3
 62860 killhouse USSR_House 3
 62860 killhouse Latin_House 3
+62900 kill DRON
 62900 killhouse USSR_House 3
 62900 killhouse Latin_House 3
 62909 strikeobj NAREFN 129 30 0 all MTNK
@@ -3930,10 +4574,12 @@
 62940 killhouse Latin_House 3
 62980 killhouse USSR_House 3
 62980 killhouse Latin_House 3
+63000 kill DRON
 63020 killhouse USSR_House 3
 63020 killhouse Latin_House 3
 63060 killhouse USSR_House 3
 63060 killhouse Latin_House 3
+63100 kill DRON
 63100 killhouse USSR_House 3
 63100 killhouse Latin_House 3
 63108 strikeobj NAREFN 129 30 0 all MTNK
@@ -3942,10 +4588,12 @@
 63140 killhouse Latin_House 3
 63180 killhouse USSR_House 3
 63180 killhouse Latin_House 3
+63200 kill DRON
 63220 killhouse USSR_House 3
 63220 killhouse Latin_House 3
 63260 killhouse USSR_House 3
 63260 killhouse Latin_House 3
+63300 kill DRON
 63300 killhouse USSR_House 3
 63300 killhouse Latin_House 3
 63307 strikeobj NAREFN 129 30 0 all MTNK
@@ -3956,10 +4604,12 @@
 63340 killhouse Latin_House 3
 63380 killhouse USSR_House 3
 63380 killhouse Latin_House 3
+63400 kill DRON
 63420 killhouse USSR_House 3
 63420 killhouse Latin_House 3
 63460 killhouse USSR_House 3
 63460 killhouse Latin_House 3
+63500 kill DRON
 63500 killhouse USSR_House 3
 63500 killhouse Latin_House 3
 63509 strikeobj NATECHR 129 36 0 all MTNK
@@ -3968,10 +4618,12 @@
 63540 killhouse Latin_House 3
 63580 killhouse USSR_House 3
 63580 killhouse Latin_House 3
+63600 kill DRON
 63620 killhouse USSR_House 3
 63620 killhouse Latin_House 3
 63660 killhouse USSR_House 3
 63660 killhouse Latin_House 3
+63700 kill DRON
 63700 killhouse USSR_House 3
 63700 killhouse Latin_House 3
 63708 strikeobj NATECHR 129 36 0 all MTNK
@@ -3980,10 +4632,12 @@
 63740 killhouse Latin_House 3
 63780 killhouse USSR_House 3
 63780 killhouse Latin_House 3
+63800 kill DRON
 63820 killhouse USSR_House 3
 63820 killhouse Latin_House 3
 63860 killhouse USSR_House 3
 63860 killhouse Latin_House 3
+63900 kill DRON
 63900 killhouse USSR_House 3
 63900 killhouse Latin_House 3
 63907 strikeobj NATECHR 129 36 0 all MTNK
@@ -3994,10 +4648,12 @@
 63940 killhouse Latin_House 3
 63980 killhouse USSR_House 3
 63980 killhouse Latin_House 3
+64000 kill DRON
 64020 killhouse USSR_House 3
 64020 killhouse Latin_House 3
 64060 killhouse USSR_House 3
 64060 killhouse Latin_House 3
+64100 kill DRON
 64100 killhouse USSR_House 3
 64100 killhouse Latin_House 3
 64109 strikeobj NAREFN 120 53 0 all MTNK
@@ -4006,10 +4662,12 @@
 64140 killhouse Latin_House 3
 64180 killhouse USSR_House 3
 64180 killhouse Latin_House 3
+64200 kill DRON
 64220 killhouse USSR_House 3
 64220 killhouse Latin_House 3
 64260 killhouse USSR_House 3
 64260 killhouse Latin_House 3
+64300 kill DRON
 64300 killhouse USSR_House 3
 64300 killhouse Latin_House 3
 64308 strikeobj NAREFN 120 53 0 all MTNK
@@ -4018,10 +4676,12 @@
 64340 killhouse Latin_House 3
 64380 killhouse USSR_House 3
 64380 killhouse Latin_House 3
+64400 kill DRON
 64420 killhouse USSR_House 3
 64420 killhouse Latin_House 3
 64460 killhouse USSR_House 3
 64460 killhouse Latin_House 3
+64500 kill DRON
 64500 killhouse USSR_House 3
 64500 killhouse Latin_House 3
 64507 strikeobj NAREFN 120 53 0 all MTNK
@@ -4032,10 +4692,12 @@
 64540 killhouse Latin_House 3
 64580 killhouse USSR_House 3
 64580 killhouse Latin_House 3
+64600 kill DRON
 64620 killhouse USSR_House 3
 64620 killhouse Latin_House 3
 64660 killhouse USSR_House 3
 64660 killhouse Latin_House 3
+64700 kill DRON
 64700 killhouse USSR_House 3
 64700 killhouse Latin_House 3
 64709 strikeobj NAAIR 140 46 0 all MTNK
@@ -4044,10 +4706,12 @@
 64740 killhouse Latin_House 3
 64780 killhouse USSR_House 3
 64780 killhouse Latin_House 3
+64800 kill DRON
 64820 killhouse USSR_House 3
 64820 killhouse Latin_House 3
 64860 killhouse USSR_House 3
 64860 killhouse Latin_House 3
+64900 kill DRON
 64900 killhouse USSR_House 3
 64900 killhouse Latin_House 3
 64908 strikeobj NAAIR 140 46 0 all MTNK
@@ -4056,10 +4720,12 @@
 64940 killhouse Latin_House 3
 64980 killhouse USSR_House 3
 64980 killhouse Latin_House 3
+65000 kill DRON
 65020 killhouse USSR_House 3
 65020 killhouse Latin_House 3
 65060 killhouse USSR_House 3
 65060 killhouse Latin_House 3
+65100 kill DRON
 65100 killhouse USSR_House 3
 65100 killhouse Latin_House 3
 65107 strikeobj NAAIR 140 46 0 all MTNK
@@ -4070,10 +4736,12 @@
 65140 killhouse Latin_House 3
 65180 killhouse USSR_House 3
 65180 killhouse Latin_House 3
+65200 kill DRON
 65220 killhouse USSR_House 3
 65220 killhouse Latin_House 3
 65260 killhouse USSR_House 3
 65260 killhouse Latin_House 3
+65300 kill DRON
 65300 killhouse USSR_House 3
 65300 killhouse Latin_House 3
 65309 strikeobj NAAIR 146 46 0 all MTNK
@@ -4082,10 +4750,12 @@
 65340 killhouse Latin_House 3
 65380 killhouse USSR_House 3
 65380 killhouse Latin_House 3
+65400 kill DRON
 65420 killhouse USSR_House 3
 65420 killhouse Latin_House 3
 65460 killhouse USSR_House 3
 65460 killhouse Latin_House 3
+65500 kill DRON
 65500 killhouse USSR_House 3
 65500 killhouse Latin_House 3
 65508 strikeobj NAAIR 146 46 0 all MTNK
@@ -4094,10 +4764,12 @@
 65540 killhouse Latin_House 3
 65580 killhouse USSR_House 3
 65580 killhouse Latin_House 3
+65600 kill DRON
 65620 killhouse USSR_House 3
 65620 killhouse Latin_House 3
 65660 killhouse USSR_House 3
 65660 killhouse Latin_House 3
+65700 kill DRON
 65700 killhouse USSR_House 3
 65700 killhouse Latin_House 3
 65707 strikeobj NAAIR 146 46 0 all MTNK
@@ -4108,30 +4780,36 @@
 65740 killhouse Latin_House 3
 65780 killhouse USSR_House 3
 65780 killhouse Latin_House 3
+65800 kill DRON
 65820 killhouse USSR_House 3
 65820 killhouse Latin_House 3
 65860 killhouse USSR_House 3
 65860 killhouse Latin_House 3
+65900 kill DRON
 65900 killhouse USSR_House 3
 65900 killhouse Latin_House 3
 65940 killhouse USSR_House 3
 65940 killhouse Latin_House 3
 65980 killhouse USSR_House 3
 65980 killhouse Latin_House 3
+66000 kill DRON
 66020 killhouse USSR_House 3
 66020 killhouse Latin_House 3
 66060 killhouse USSR_House 3
 66060 killhouse Latin_House 3
+66100 kill DRON
 66100 killhouse USSR_House 3
 66100 killhouse Latin_House 3
 66140 killhouse USSR_House 3
 66140 killhouse Latin_House 3
 66180 killhouse USSR_House 3
 66180 killhouse Latin_House 3
+66200 kill DRON
 66220 killhouse USSR_House 3
 66220 killhouse Latin_House 3
 66260 killhouse USSR_House 3
 66260 killhouse Latin_House 3
+66300 kill DRON
 66300 killhouse USSR_House 3
 66300 killhouse Latin_House 3
 66330 attackmovecell MTNK 128 60
@@ -4140,30 +4818,36 @@
 66340 killhouse Latin_House 3
 66380 killhouse USSR_House 3
 66380 killhouse Latin_House 3
+66400 kill DRON
 66420 killhouse USSR_House 3
 66420 killhouse Latin_House 3
 66460 killhouse USSR_House 3
 66460 killhouse Latin_House 3
+66500 kill DRON
 66500 killhouse USSR_House 3
 66500 killhouse Latin_House 3
 66540 killhouse USSR_House 3
 66540 killhouse Latin_House 3
 66580 killhouse USSR_House 3
 66580 killhouse Latin_House 3
+66600 kill DRON
 66620 killhouse USSR_House 3
 66620 killhouse Latin_House 3
 66660 killhouse USSR_House 3
 66660 killhouse Latin_House 3
+66700 kill DRON
 66700 killhouse USSR_House 3
 66700 killhouse Latin_House 3
 66740 killhouse USSR_House 3
 66740 killhouse Latin_House 3
 66780 killhouse USSR_House 3
 66780 killhouse Latin_House 3
+66800 kill DRON
 66820 killhouse USSR_House 3
 66820 killhouse Latin_House 3
 66860 killhouse USSR_House 3
 66860 killhouse Latin_House 3
+66900 kill DRON
 66900 killhouse USSR_House 3
 66900 killhouse Latin_House 3
 66930 attackmovecell MTNK 128 60
@@ -4172,30 +4856,36 @@
 66940 killhouse Latin_House 3
 66980 killhouse USSR_House 3
 66980 killhouse Latin_House 3
+67000 kill DRON
 67020 killhouse USSR_House 3
 67020 killhouse Latin_House 3
 67060 killhouse USSR_House 3
 67060 killhouse Latin_House 3
+67100 kill DRON
 67100 killhouse USSR_House 3
 67100 killhouse Latin_House 3
 67140 killhouse USSR_House 3
 67140 killhouse Latin_House 3
 67180 killhouse USSR_House 3
 67180 killhouse Latin_House 3
+67200 kill DRON
 67220 killhouse USSR_House 3
 67220 killhouse Latin_House 3
 67260 killhouse USSR_House 3
 67260 killhouse Latin_House 3
+67300 kill DRON
 67300 killhouse USSR_House 3
 67300 killhouse Latin_House 3
 67340 killhouse USSR_House 3
 67340 killhouse Latin_House 3
 67380 killhouse USSR_House 3
 67380 killhouse Latin_House 3
+67400 kill DRON
 67420 killhouse USSR_House 3
 67420 killhouse Latin_House 3
 67460 killhouse USSR_House 3
 67460 killhouse Latin_House 3
+67500 kill DRON
 67500 killhouse USSR_House 3
 67500 killhouse Latin_House 3
 67530 attackmovecell MTNK 128 60
@@ -4204,30 +4894,36 @@
 67540 killhouse Latin_House 3
 67580 killhouse USSR_House 3
 67580 killhouse Latin_House 3
+67600 kill DRON
 67620 killhouse USSR_House 3
 67620 killhouse Latin_House 3
 67660 killhouse USSR_House 3
 67660 killhouse Latin_House 3
+67700 kill DRON
 67700 killhouse USSR_House 3
 67700 killhouse Latin_House 3
 67740 killhouse USSR_House 3
 67740 killhouse Latin_House 3
 67780 killhouse USSR_House 3
 67780 killhouse Latin_House 3
+67800 kill DRON
 67820 killhouse USSR_House 3
 67820 killhouse Latin_House 3
 67860 killhouse USSR_House 3
 67860 killhouse Latin_House 3
+67900 kill DRON
 67900 killhouse USSR_House 3
 67900 killhouse Latin_House 3
 67940 killhouse USSR_House 3
 67940 killhouse Latin_House 3
 67980 killhouse USSR_House 3
 67980 killhouse Latin_House 3
+68000 kill DRON
 68020 killhouse USSR_House 3
 68020 killhouse Latin_House 3
 68060 killhouse USSR_House 3
 68060 killhouse Latin_House 3
+68100 kill DRON
 68100 killhouse USSR_House 3
 68100 killhouse Latin_House 3
 68130 attackmovecell MTNK 128 60
@@ -4236,30 +4932,36 @@
 68140 killhouse Latin_House 3
 68180 killhouse USSR_House 3
 68180 killhouse Latin_House 3
+68200 kill DRON
 68220 killhouse USSR_House 3
 68220 killhouse Latin_House 3
 68260 killhouse USSR_House 3
 68260 killhouse Latin_House 3
+68300 kill DRON
 68300 killhouse USSR_House 3
 68300 killhouse Latin_House 3
 68340 killhouse USSR_House 3
 68340 killhouse Latin_House 3
 68380 killhouse USSR_House 3
 68380 killhouse Latin_House 3
+68400 kill DRON
 68420 killhouse USSR_House 3
 68420 killhouse Latin_House 3
 68460 killhouse USSR_House 3
 68460 killhouse Latin_House 3
+68500 kill DRON
 68500 killhouse USSR_House 3
 68500 killhouse Latin_House 3
 68540 killhouse USSR_House 3
 68540 killhouse Latin_House 3
 68580 killhouse USSR_House 3
 68580 killhouse Latin_House 3
+68600 kill DRON
 68620 killhouse USSR_House 3
 68620 killhouse Latin_House 3
 68660 killhouse USSR_House 3
 68660 killhouse Latin_House 3
+68700 kill DRON
 68700 killhouse USSR_House 3
 68700 killhouse Latin_House 3
 68730 attackmovecell MTNK 128 60
@@ -4268,30 +4970,36 @@
 68740 killhouse Latin_House 3
 68780 killhouse USSR_House 3
 68780 killhouse Latin_House 3
+68800 kill DRON
 68820 killhouse USSR_House 3
 68820 killhouse Latin_House 3
 68860 killhouse USSR_House 3
 68860 killhouse Latin_House 3
+68900 kill DRON
 68900 killhouse USSR_House 3
 68900 killhouse Latin_House 3
 68940 killhouse USSR_House 3
 68940 killhouse Latin_House 3
 68980 killhouse USSR_House 3
 68980 killhouse Latin_House 3
+69000 kill DRON
 69020 killhouse USSR_House 3
 69020 killhouse Latin_House 3
 69060 killhouse USSR_House 3
 69060 killhouse Latin_House 3
+69100 kill DRON
 69100 killhouse USSR_House 3
 69100 killhouse Latin_House 3
 69140 killhouse USSR_House 3
 69140 killhouse Latin_House 3
 69180 killhouse USSR_House 3
 69180 killhouse Latin_House 3
+69200 kill DRON
 69220 killhouse USSR_House 3
 69220 killhouse Latin_House 3
 69260 killhouse USSR_House 3
 69260 killhouse Latin_House 3
+69300 kill DRON
 69300 killhouse USSR_House 3
 69300 killhouse Latin_House 3
 69330 attackmovecell MTNK 128 60
@@ -4300,30 +5008,36 @@
 69340 killhouse Latin_House 3
 69380 killhouse USSR_House 3
 69380 killhouse Latin_House 3
+69400 kill DRON
 69420 killhouse USSR_House 3
 69420 killhouse Latin_House 3
 69460 killhouse USSR_House 3
 69460 killhouse Latin_House 3
+69500 kill DRON
 69500 killhouse USSR_House 3
 69500 killhouse Latin_House 3
 69540 killhouse USSR_House 3
 69540 killhouse Latin_House 3
 69580 killhouse USSR_House 3
 69580 killhouse Latin_House 3
+69600 kill DRON
 69620 killhouse USSR_House 3
 69620 killhouse Latin_House 3
 69660 killhouse USSR_House 3
 69660 killhouse Latin_House 3
+69700 kill DRON
 69700 killhouse USSR_House 3
 69700 killhouse Latin_House 3
 69740 killhouse USSR_House 3
 69740 killhouse Latin_House 3
 69780 killhouse USSR_House 3
 69780 killhouse Latin_House 3
+69800 kill DRON
 69820 killhouse USSR_House 3
 69820 killhouse Latin_House 3
 69860 killhouse USSR_House 3
 69860 killhouse Latin_House 3
+69900 kill DRON
 69900 killhouse USSR_House 3
 69900 killhouse Latin_House 3
 69930 attackmovecell MTNK 128 60
@@ -4332,30 +5046,36 @@
 69940 killhouse Latin_House 3
 69980 killhouse USSR_House 3
 69980 killhouse Latin_House 3
+70000 kill DRON
 70020 killhouse USSR_House 3
 70020 killhouse Latin_House 3
 70060 killhouse USSR_House 3
 70060 killhouse Latin_House 3
+70100 kill DRON
 70100 killhouse USSR_House 3
 70100 killhouse Latin_House 3
 70140 killhouse USSR_House 3
 70140 killhouse Latin_House 3
 70180 killhouse USSR_House 3
 70180 killhouse Latin_House 3
+70200 kill DRON
 70220 killhouse USSR_House 3
 70220 killhouse Latin_House 3
 70260 killhouse USSR_House 3
 70260 killhouse Latin_House 3
+70300 kill DRON
 70300 killhouse USSR_House 3
 70300 killhouse Latin_House 3
 70340 killhouse USSR_House 3
 70340 killhouse Latin_House 3
 70380 killhouse USSR_House 3
 70380 killhouse Latin_House 3
+70400 kill DRON
 70420 killhouse USSR_House 3
 70420 killhouse Latin_House 3
 70460 killhouse USSR_House 3
 70460 killhouse Latin_House 3
+70500 kill DRON
 70500 killhouse USSR_House 3
 70500 killhouse Latin_House 3
 70530 attackmovecell MTNK 128 60
@@ -4364,30 +5084,36 @@
 70540 killhouse Latin_House 3
 70580 killhouse USSR_House 3
 70580 killhouse Latin_House 3
+70600 kill DRON
 70620 killhouse USSR_House 3
 70620 killhouse Latin_House 3
 70660 killhouse USSR_House 3
 70660 killhouse Latin_House 3
+70700 kill DRON
 70700 killhouse USSR_House 3
 70700 killhouse Latin_House 3
 70740 killhouse USSR_House 3
 70740 killhouse Latin_House 3
 70780 killhouse USSR_House 3
 70780 killhouse Latin_House 3
+70800 kill DRON
 70820 killhouse USSR_House 3
 70820 killhouse Latin_House 3
 70860 killhouse USSR_House 3
 70860 killhouse Latin_House 3
+70900 kill DRON
 70900 killhouse USSR_House 3
 70900 killhouse Latin_House 3
 70940 killhouse USSR_House 3
 70940 killhouse Latin_House 3
 70980 killhouse USSR_House 3
 70980 killhouse Latin_House 3
+71000 kill DRON
 71020 killhouse USSR_House 3
 71020 killhouse Latin_House 3
 71060 killhouse USSR_House 3
 71060 killhouse Latin_House 3
+71100 kill DRON
 71100 killhouse USSR_House 3
 71100 killhouse Latin_House 3
 71130 attackmovecell MTNK 128 60
@@ -4396,30 +5122,36 @@
 71140 killhouse Latin_House 3
 71180 killhouse USSR_House 3
 71180 killhouse Latin_House 3
+71200 kill DRON
 71220 killhouse USSR_House 3
 71220 killhouse Latin_House 3
 71260 killhouse USSR_House 3
 71260 killhouse Latin_House 3
+71300 kill DRON
 71300 killhouse USSR_House 3
 71300 killhouse Latin_House 3
 71340 killhouse USSR_House 3
 71340 killhouse Latin_House 3
 71380 killhouse USSR_House 3
 71380 killhouse Latin_House 3
+71400 kill DRON
 71420 killhouse USSR_House 3
 71420 killhouse Latin_House 3
 71460 killhouse USSR_House 3
 71460 killhouse Latin_House 3
+71500 kill DRON
 71500 killhouse USSR_House 3
 71500 killhouse Latin_House 3
 71540 killhouse USSR_House 3
 71540 killhouse Latin_House 3
 71580 killhouse USSR_House 3
 71580 killhouse Latin_House 3
+71600 kill DRON
 71620 killhouse USSR_House 3
 71620 killhouse Latin_House 3
 71660 killhouse USSR_House 3
 71660 killhouse Latin_House 3
+71700 kill DRON
 71700 killhouse USSR_House 3
 71700 killhouse Latin_House 3
 71730 attackmovecell MTNK 128 60
@@ -4428,30 +5160,36 @@
 71740 killhouse Latin_House 3
 71780 killhouse USSR_House 3
 71780 killhouse Latin_House 3
+71800 kill DRON
 71820 killhouse USSR_House 3
 71820 killhouse Latin_House 3
 71860 killhouse USSR_House 3
 71860 killhouse Latin_House 3
+71900 kill DRON
 71900 killhouse USSR_House 3
 71900 killhouse Latin_House 3
 71940 killhouse USSR_House 3
 71940 killhouse Latin_House 3
 71980 killhouse USSR_House 3
 71980 killhouse Latin_House 3
+72000 kill DRON
 72020 killhouse USSR_House 3
 72020 killhouse Latin_House 3
 72060 killhouse USSR_House 3
 72060 killhouse Latin_House 3
+72100 kill DRON
 72100 killhouse USSR_House 3
 72100 killhouse Latin_House 3
 72140 killhouse USSR_House 3
 72140 killhouse Latin_House 3
 72180 killhouse USSR_House 3
 72180 killhouse Latin_House 3
+72200 kill DRON
 72220 killhouse USSR_House 3
 72220 killhouse Latin_House 3
 72260 killhouse USSR_House 3
 72260 killhouse Latin_House 3
+72300 kill DRON
 72300 killhouse USSR_House 3
 72300 killhouse Latin_House 3
 72330 attackmovecell MTNK 128 60
@@ -4460,30 +5198,36 @@
 72340 killhouse Latin_House 3
 72380 killhouse USSR_House 3
 72380 killhouse Latin_House 3
+72400 kill DRON
 72420 killhouse USSR_House 3
 72420 killhouse Latin_House 3
 72460 killhouse USSR_House 3
 72460 killhouse Latin_House 3
+72500 kill DRON
 72500 killhouse USSR_House 3
 72500 killhouse Latin_House 3
 72540 killhouse USSR_House 3
 72540 killhouse Latin_House 3
 72580 killhouse USSR_House 3
 72580 killhouse Latin_House 3
+72600 kill DRON
 72620 killhouse USSR_House 3
 72620 killhouse Latin_House 3
 72660 killhouse USSR_House 3
 72660 killhouse Latin_House 3
+72700 kill DRON
 72700 killhouse USSR_House 3
 72700 killhouse Latin_House 3
 72740 killhouse USSR_House 3
 72740 killhouse Latin_House 3
 72780 killhouse USSR_House 3
 72780 killhouse Latin_House 3
+72800 kill DRON
 72820 killhouse USSR_House 3
 72820 killhouse Latin_House 3
 72860 killhouse USSR_House 3
 72860 killhouse Latin_House 3
+72900 kill DRON
 72900 killhouse USSR_House 3
 72900 killhouse Latin_House 3
 72930 attackmovecell MTNK 128 60
@@ -4492,30 +5236,36 @@
 72940 killhouse Latin_House 3
 72980 killhouse USSR_House 3
 72980 killhouse Latin_House 3
+73000 kill DRON
 73020 killhouse USSR_House 3
 73020 killhouse Latin_House 3
 73060 killhouse USSR_House 3
 73060 killhouse Latin_House 3
+73100 kill DRON
 73100 killhouse USSR_House 3
 73100 killhouse Latin_House 3
 73140 killhouse USSR_House 3
 73140 killhouse Latin_House 3
 73180 killhouse USSR_House 3
 73180 killhouse Latin_House 3
+73200 kill DRON
 73220 killhouse USSR_House 3
 73220 killhouse Latin_House 3
 73260 killhouse USSR_House 3
 73260 killhouse Latin_House 3
+73300 kill DRON
 73300 killhouse USSR_House 3
 73300 killhouse Latin_House 3
 73340 killhouse USSR_House 3
 73340 killhouse Latin_House 3
 73380 killhouse USSR_House 3
 73380 killhouse Latin_House 3
+73400 kill DRON
 73420 killhouse USSR_House 3
 73420 killhouse Latin_House 3
 73460 killhouse USSR_House 3
 73460 killhouse Latin_House 3
+73500 kill DRON
 73500 killhouse USSR_House 3
 73500 killhouse Latin_House 3
 73530 attackmovecell MTNK 128 60
@@ -4524,30 +5274,36 @@
 73540 killhouse Latin_House 3
 73580 killhouse USSR_House 3
 73580 killhouse Latin_House 3
+73600 kill DRON
 73620 killhouse USSR_House 3
 73620 killhouse Latin_House 3
 73660 killhouse USSR_House 3
 73660 killhouse Latin_House 3
+73700 kill DRON
 73700 killhouse USSR_House 3
 73700 killhouse Latin_House 3
 73740 killhouse USSR_House 3
 73740 killhouse Latin_House 3
 73780 killhouse USSR_House 3
 73780 killhouse Latin_House 3
+73800 kill DRON
 73820 killhouse USSR_House 3
 73820 killhouse Latin_House 3
 73860 killhouse USSR_House 3
 73860 killhouse Latin_House 3
+73900 kill DRON
 73900 killhouse USSR_House 3
 73900 killhouse Latin_House 3
 73940 killhouse USSR_House 3
 73940 killhouse Latin_House 3
 73980 killhouse USSR_House 3
 73980 killhouse Latin_House 3
+74000 kill DRON
 74020 killhouse USSR_House 3
 74020 killhouse Latin_House 3
 74060 killhouse USSR_House 3
 74060 killhouse Latin_House 3
+74100 kill DRON
 74100 killhouse USSR_House 3
 74100 killhouse Latin_House 3
 74130 attackmovecell MTNK 128 60
@@ -4556,30 +5312,36 @@
 74140 killhouse Latin_House 3
 74180 killhouse USSR_House 3
 74180 killhouse Latin_House 3
+74200 kill DRON
 74220 killhouse USSR_House 3
 74220 killhouse Latin_House 3
 74260 killhouse USSR_House 3
 74260 killhouse Latin_House 3
+74300 kill DRON
 74300 killhouse USSR_House 3
 74300 killhouse Latin_House 3
 74340 killhouse USSR_House 3
 74340 killhouse Latin_House 3
 74380 killhouse USSR_House 3
 74380 killhouse Latin_House 3
+74400 kill DRON
 74420 killhouse USSR_House 3
 74420 killhouse Latin_House 3
 74460 killhouse USSR_House 3
 74460 killhouse Latin_House 3
+74500 kill DRON
 74500 killhouse USSR_House 3
 74500 killhouse Latin_House 3
 74540 killhouse USSR_House 3
 74540 killhouse Latin_House 3
 74580 killhouse USSR_House 3
 74580 killhouse Latin_House 3
+74600 kill DRON
 74620 killhouse USSR_House 3
 74620 killhouse Latin_House 3
 74660 killhouse USSR_House 3
 74660 killhouse Latin_House 3
+74700 kill DRON
 74700 killhouse USSR_House 3
 74700 killhouse Latin_House 3
 74730 attackmovecell MTNK 128 60
@@ -4588,30 +5350,36 @@
 74740 killhouse Latin_House 3
 74780 killhouse USSR_House 3
 74780 killhouse Latin_House 3
+74800 kill DRON
 74820 killhouse USSR_House 3
 74820 killhouse Latin_House 3
 74860 killhouse USSR_House 3
 74860 killhouse Latin_House 3
+74900 kill DRON
 74900 killhouse USSR_House 3
 74900 killhouse Latin_House 3
 74940 killhouse USSR_House 3
 74940 killhouse Latin_House 3
 74980 killhouse USSR_House 3
 74980 killhouse Latin_House 3
+75000 kill DRON
 75020 killhouse USSR_House 3
 75020 killhouse Latin_House 3
 75060 killhouse USSR_House 3
 75060 killhouse Latin_House 3
+75100 kill DRON
 75100 killhouse USSR_House 3
 75100 killhouse Latin_House 3
 75140 killhouse USSR_House 3
 75140 killhouse Latin_House 3
 75180 killhouse USSR_House 3
 75180 killhouse Latin_House 3
+75200 kill DRON
 75220 killhouse USSR_House 3
 75220 killhouse Latin_House 3
 75260 killhouse USSR_House 3
 75260 killhouse Latin_House 3
+75300 kill DRON
 75300 killhouse USSR_House 3
 75300 killhouse Latin_House 3
 75330 attackmovecell MTNK 128 60
@@ -4620,30 +5388,36 @@
 75340 killhouse Latin_House 3
 75380 killhouse USSR_House 3
 75380 killhouse Latin_House 3
+75400 kill DRON
 75420 killhouse USSR_House 3
 75420 killhouse Latin_House 3
 75460 killhouse USSR_House 3
 75460 killhouse Latin_House 3
+75500 kill DRON
 75500 killhouse USSR_House 3
 75500 killhouse Latin_House 3
 75540 killhouse USSR_House 3
 75540 killhouse Latin_House 3
 75580 killhouse USSR_House 3
 75580 killhouse Latin_House 3
+75600 kill DRON
 75620 killhouse USSR_House 3
 75620 killhouse Latin_House 3
 75660 killhouse USSR_House 3
 75660 killhouse Latin_House 3
+75700 kill DRON
 75700 killhouse USSR_House 3
 75700 killhouse Latin_House 3
 75740 killhouse USSR_House 3
 75740 killhouse Latin_House 3
 75780 killhouse USSR_House 3
 75780 killhouse Latin_House 3
+75800 kill DRON
 75820 killhouse USSR_House 3
 75820 killhouse Latin_House 3
 75860 killhouse USSR_House 3
 75860 killhouse Latin_House 3
+75900 kill DRON
 75900 killhouse USSR_House 3
 75900 killhouse Latin_House 3
 75930 attackmovecell MTNK 128 60
@@ -4652,30 +5426,36 @@
 75940 killhouse Latin_House 3
 75980 killhouse USSR_House 3
 75980 killhouse Latin_House 3
+76000 kill DRON
 76020 killhouse USSR_House 3
 76020 killhouse Latin_House 3
 76060 killhouse USSR_House 3
 76060 killhouse Latin_House 3
+76100 kill DRON
 76100 killhouse USSR_House 3
 76100 killhouse Latin_House 3
 76140 killhouse USSR_House 3
 76140 killhouse Latin_House 3
 76180 killhouse USSR_House 3
 76180 killhouse Latin_House 3
+76200 kill DRON
 76220 killhouse USSR_House 3
 76220 killhouse Latin_House 3
 76260 killhouse USSR_House 3
 76260 killhouse Latin_House 3
+76300 kill DRON
 76300 killhouse USSR_House 3
 76300 killhouse Latin_House 3
 76340 killhouse USSR_House 3
 76340 killhouse Latin_House 3
 76380 killhouse USSR_House 3
 76380 killhouse Latin_House 3
+76400 kill DRON
 76420 killhouse USSR_House 3
 76420 killhouse Latin_House 3
 76460 killhouse USSR_House 3
 76460 killhouse Latin_House 3
+76500 kill DRON
 76500 killhouse USSR_House 3
 76500 killhouse Latin_House 3
 76530 attackmovecell MTNK 128 60
@@ -4684,30 +5464,36 @@
 76540 killhouse Latin_House 3
 76580 killhouse USSR_House 3
 76580 killhouse Latin_House 3
+76600 kill DRON
 76620 killhouse USSR_House 3
 76620 killhouse Latin_House 3
 76660 killhouse USSR_House 3
 76660 killhouse Latin_House 3
+76700 kill DRON
 76700 killhouse USSR_House 3
 76700 killhouse Latin_House 3
 76740 killhouse USSR_House 3
 76740 killhouse Latin_House 3
 76780 killhouse USSR_House 3
 76780 killhouse Latin_House 3
+76800 kill DRON
 76820 killhouse USSR_House 3
 76820 killhouse Latin_House 3
 76860 killhouse USSR_House 3
 76860 killhouse Latin_House 3
+76900 kill DRON
 76900 killhouse USSR_House 3
 76900 killhouse Latin_House 3
 76940 killhouse USSR_House 3
 76940 killhouse Latin_House 3
 76980 killhouse USSR_House 3
 76980 killhouse Latin_House 3
+77000 kill DRON
 77020 killhouse USSR_House 3
 77020 killhouse Latin_House 3
 77060 killhouse USSR_House 3
 77060 killhouse Latin_House 3
+77100 kill DRON
 77100 killhouse USSR_House 3
 77100 killhouse Latin_House 3
 77130 attackmovecell MTNK 128 60
@@ -4716,30 +5502,36 @@
 77140 killhouse Latin_House 3
 77180 killhouse USSR_House 3
 77180 killhouse Latin_House 3
+77200 kill DRON
 77220 killhouse USSR_House 3
 77220 killhouse Latin_House 3
 77260 killhouse USSR_House 3
 77260 killhouse Latin_House 3
+77300 kill DRON
 77300 killhouse USSR_House 3
 77300 killhouse Latin_House 3
 77340 killhouse USSR_House 3
 77340 killhouse Latin_House 3
 77380 killhouse USSR_House 3
 77380 killhouse Latin_House 3
+77400 kill DRON
 77420 killhouse USSR_House 3
 77420 killhouse Latin_House 3
 77460 killhouse USSR_House 3
 77460 killhouse Latin_House 3
+77500 kill DRON
 77500 killhouse USSR_House 3
 77500 killhouse Latin_House 3
 77540 killhouse USSR_House 3
 77540 killhouse Latin_House 3
 77580 killhouse USSR_House 3
 77580 killhouse Latin_House 3
+77600 kill DRON
 77620 killhouse USSR_House 3
 77620 killhouse Latin_House 3
 77660 killhouse USSR_House 3
 77660 killhouse Latin_House 3
+77700 kill DRON
 77700 killhouse USSR_House 3
 77700 killhouse Latin_House 3
 77730 attackmovecell MTNK 128 60
@@ -4748,30 +5540,36 @@
 77740 killhouse Latin_House 3
 77780 killhouse USSR_House 3
 77780 killhouse Latin_House 3
+77800 kill DRON
 77820 killhouse USSR_House 3
 77820 killhouse Latin_House 3
 77860 killhouse USSR_House 3
 77860 killhouse Latin_House 3
+77900 kill DRON
 77900 killhouse USSR_House 3
 77900 killhouse Latin_House 3
 77940 killhouse USSR_House 3
 77940 killhouse Latin_House 3
 77980 killhouse USSR_House 3
 77980 killhouse Latin_House 3
+78000 kill DRON
 78020 killhouse USSR_House 3
 78020 killhouse Latin_House 3
 78060 killhouse USSR_House 3
 78060 killhouse Latin_House 3
+78100 kill DRON
 78100 killhouse USSR_House 3
 78100 killhouse Latin_House 3
 78140 killhouse USSR_House 3
 78140 killhouse Latin_House 3
 78180 killhouse USSR_House 3
 78180 killhouse Latin_House 3
+78200 kill DRON
 78220 killhouse USSR_House 3
 78220 killhouse Latin_House 3
 78260 killhouse USSR_House 3
 78260 killhouse Latin_House 3
+78300 kill DRON
 78300 killhouse USSR_House 3
 78300 killhouse Latin_House 3
 78330 attackmovecell MTNK 128 60
@@ -4780,30 +5578,36 @@
 78340 killhouse Latin_House 3
 78380 killhouse USSR_House 3
 78380 killhouse Latin_House 3
+78400 kill DRON
 78420 killhouse USSR_House 3
 78420 killhouse Latin_House 3
 78460 killhouse USSR_House 3
 78460 killhouse Latin_House 3
+78500 kill DRON
 78500 killhouse USSR_House 3
 78500 killhouse Latin_House 3
 78540 killhouse USSR_House 3
 78540 killhouse Latin_House 3
 78580 killhouse USSR_House 3
 78580 killhouse Latin_House 3
+78600 kill DRON
 78620 killhouse USSR_House 3
 78620 killhouse Latin_House 3
 78660 killhouse USSR_House 3
 78660 killhouse Latin_House 3
+78700 kill DRON
 78700 killhouse USSR_House 3
 78700 killhouse Latin_House 3
 78740 killhouse USSR_House 3
 78740 killhouse Latin_House 3
 78780 killhouse USSR_House 3
 78780 killhouse Latin_House 3
+78800 kill DRON
 78820 killhouse USSR_House 3
 78820 killhouse Latin_House 3
 78860 killhouse USSR_House 3
 78860 killhouse Latin_House 3
+78900 kill DRON
 78900 killhouse USSR_House 3
 78900 killhouse Latin_House 3
 78930 attackmovecell MTNK 128 60
@@ -4812,30 +5616,36 @@
 78940 killhouse Latin_House 3
 78980 killhouse USSR_House 3
 78980 killhouse Latin_House 3
+79000 kill DRON
 79020 killhouse USSR_House 3
 79020 killhouse Latin_House 3
 79060 killhouse USSR_House 3
 79060 killhouse Latin_House 3
+79100 kill DRON
 79100 killhouse USSR_House 3
 79100 killhouse Latin_House 3
 79140 killhouse USSR_House 3
 79140 killhouse Latin_House 3
 79180 killhouse USSR_House 3
 79180 killhouse Latin_House 3
+79200 kill DRON
 79220 killhouse USSR_House 3
 79220 killhouse Latin_House 3
 79260 killhouse USSR_House 3
 79260 killhouse Latin_House 3
+79300 kill DRON
 79300 killhouse USSR_House 3
 79300 killhouse Latin_House 3
 79340 killhouse USSR_House 3
 79340 killhouse Latin_House 3
 79380 killhouse USSR_House 3
 79380 killhouse Latin_House 3
+79400 kill DRON
 79420 killhouse USSR_House 3
 79420 killhouse Latin_House 3
 79460 killhouse USSR_House 3
 79460 killhouse Latin_House 3
+79500 kill DRON
 79500 killhouse USSR_House 3
 79500 killhouse Latin_House 3
 79530 attackmovecell MTNK 128 60
@@ -4844,26 +5654,31 @@
 79540 killhouse Latin_House 3
 79580 killhouse USSR_House 3
 79580 killhouse Latin_House 3
+79600 kill DRON
 79620 killhouse USSR_House 3
 79620 killhouse Latin_House 3
 79660 killhouse USSR_House 3
 79660 killhouse Latin_House 3
+79700 kill DRON
 79700 killhouse USSR_House 3
 79700 killhouse Latin_House 3
 79740 killhouse USSR_House 3
 79740 killhouse Latin_House 3
 79780 killhouse USSR_House 3
 79780 killhouse Latin_House 3
+79800 kill DRON
 79820 killhouse USSR_House 3
 79820 killhouse Latin_House 3
 79860 killhouse USSR_House 3
 79860 killhouse Latin_House 3
+79900 kill DRON
 79900 killhouse USSR_House 3
 79900 killhouse Latin_House 3
 79940 killhouse USSR_House 3
 79940 killhouse Latin_House 3
 79980 killhouse USSR_House 3
 79980 killhouse Latin_House 3
+80000 kill DRON
 80020 killhouse USSR_House 3
 80020 killhouse Latin_House 3
 80060 killhouse USSR_House 3

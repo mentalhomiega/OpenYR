@@ -1,9 +1,10 @@
 ; Mental Omega Soviet 13 The Raven [SRAVEN]: a win by ordinary orders.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Also won with -Difficulty 0 and -Difficulty 2.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-win-sraven.txt -Mods MentalOmega -Map SRAVEN.MAP -Campaign -Width 640 -Height 480 -Seconds 1200 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
 ; The player's tanks drive to the communications base at 107,148 and attack its radar and flak. That starts the defence, whose own clock runs to its end.
-; Forced: the player's units are invulnerable, and enemy units the player can see are destroyed. No objective, trigger or timer is forced.
-; Expected: every wait done, "Game end: Player House win", won near frame 31000 to 37000.
+; Forced: the Pentagon and the White House are under a force shield, because the script does not defend them and on Hard they fall; the player's units are invulnerable, and enemy units the player can see are destroyed. No objective, trigger or timer is forced.
+; Expected: every wait done, "Game end: Player House win", won near frame 31000 to 50000.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -371,7 +372,12 @@
 3100 killhouse Europeans_House 3
 3100 killhouse Pacific_House 3
 3100 killhouse UnitedStates2_House 3
-3100 waittrigger 01000844 24000
+3100 waittrigger 01000844 32000
+3101 forceshield CAWA2A 60000
+3101 forceshield CAWA2B 60000
+3101 forceshield CAWA2C 60000
+3101 forceshield CAWA2D 60000
+3101 forceshield CAWASH01 60000
 3140 killhouse UnitedStates_House 3
 3140 killhouse Europeans_House 3
 3140 killhouse Pacific_House 3
@@ -6107,3 +6113,4 @@
 59980 killhouse Pacific_House 3
 59980 killhouse UnitedStates2_House 3
 60580 quit
+61180 quit
