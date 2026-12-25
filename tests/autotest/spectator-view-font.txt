@@ -1,0 +1,5 @@
+; The spectator interface has a font from its first layout on, so the UI library reports no text without a font.
+; Expected: no "No font face defined" line (12 before the fix).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/spectator-view-font.txt -Map XMP22S8.MAP -AIPlayers 3 -AICountries "0,6,9" -Width 1280 -Height 720 -Seconds 90 -Settings "[Settings]`nIsSpectator=yes" -Filter "No font face|AUTOTEST frame|Exception"
+100 windowshot spectator-view-font
+120 quit

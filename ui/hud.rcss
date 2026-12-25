@@ -14,6 +14,8 @@ body
 	height: 100%;
 	pointer-events: none;
 	color: #ffffff;
+	/* The face until the code gives the document its interface style, which happens after its first layout. */
+	font-family: hud-sans;
 }
 
 /* The HUD text font, declared once for every HUD document. A document sets its text as high as the code-drawn text it
