@@ -1,20 +1,29 @@
-; Mental Omega Special Ops Brothers in Arms (SARMS) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Mental Omega special operation Soviet: Brothers in Arms (SARMS), won with both colonels taken into the truck by orders.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/mo-win-sarms.txt -Mods MentalOmega -Map SARMS.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
-; Expected: game over: won from [5-Win victory] (frame 13160 when written)
-; Forced: the leaking reactor tag 01000246 destroyed; a Krukov and a Reznov placed beside the Kamaz at 90,210 (the real colonels must cross the Latin base) and Krukov really boards it; the second boarding trigger 01000297 run (its tag 01000298 is attached to no object in the map); then every later goal of the chain forced as generated. No PsiCorps object is destroyed before the Kamaz has loaded, because that destroys the truck and springs [1-Truck Lose].
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-win-sarms.txt -Mods MentalOmega -Map SARMS.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Filter "AUTOTEST game over|Game end:|AUTOTEST wait|Exception"
+; Forced: the enemies are destroyed; the engineers that take the Psychic Dominators are placed beside them.
+; By orders: Krukov and Reznov walk to the truck and board it, which springs 01000295 and 01000297.
+; Expected: 01000983 wins at frame 14216 and the game is over at frame 14306.
 1 triggerlog 1
 1 detaillog 0
-;; forced: the leaking reactor (tag 01000246) falls, which starts the Kamaz flow
+1000 waittrigger 01000128 2000
+1002 forceshield KRUKOV 60000
+1002 forceshield REZNOV 60000
 1100 killtag 01000246
-;; forced: a Krukov and a Reznov are placed beside the Kamaz at 90,210 (the real colonels would have to cross the Latin base); Krukov really boards it
-1300 own KRUKOV 88 208
-1300 own REZNOV 88 207
-1400 enter KRUKOV 90 210
-;; forced: the second boarding. Load2 (01000297) is linked to Load1 on the Kamaz's own tag 01000296 and springs when an object of the Pacific house boards; the Reznov that script 'Reznov-PF' hands to Pacific is far away, so the trigger is run directly
-1900 runtrigger 01000297
-2000 waittrigger 01000264 3000
-;; r0 forced: every object of PsiCorps, ScorpionCell, Headquaters, Guild1, Guild2, Guild3, PsiCorps1, PsiCorps2 destroyed at the start of each round
+1101 killhouse Latin_House 2
+1110 waittrigger 01000201 900
+1120 waittrigger 01000303 900
+1201 enter KRUKOV 90 210
+1202 enter REZNOV 90 210 ally
+1210 killhouse Latin_House 2
+1220 waitgone NAGATE_B 57 143 1 3000
+1230 killhouse Latin_House 2
+1240 enter KRUKOV 90 210
+1241 enter REZNOV 90 210 ally
+1300 waittrigger 01000295 2000
+1310 waittrigger 01000297 600
+1320 waittrigger 01000247 300
+1330 waittrigger 01000264 3000
 10 killhouse PsiCorps 0
 40 killhouse ScorpionCell 0
 70 killhouse Headquaters 0
@@ -23,89 +32,48 @@
 160 killhouse Guild3 0
 190 killhouse PsiCorps1 0
 220 killhouse PsiCorps2 0
-;; r0 01000337 destroy house Guild1
 250 killhouse Guild1 0
-;; r0 01000397 destroy house Guild3
 280 killhouse Guild3 0
-;; r0 01000431 destroy house Guild2
 310 killhouse Guild2 0
-;; r0 01000941 own NACNST
-;; r0 01000957 destroy NAFIST
 340 kill NAFIST
-;; r0 01000959 destroy NAFIST
 370 kill NAFIST
-;; r0 01000961 destroy NAFIST
 400 kill NAFIST
-;; r0 01000963 destroy YAWEAP
 430 kill YAWEAP
-;; r0 01000965 destroy YAWEAP
 460 kill YAWEAP
-;; r0 01000967 destroy YAWEAP
 490 kill YAWEAP
-;; r0 01000947 destroy NAPSYA
 520 kill NAPSYA
-;; r0 01000888 destroy YAPPET
 550 kill YAPPET
-;; r0 01001372 touch_object ANY YAPPET at 83,118 (engineer SENGINEER spawned beside it and ordered in)
 580 own SENGINEER 80 118
 610 capture SENGINEER 83 118
-;; r0 01001495 touch_object ANY YAPPET at 135,26 (engineer SENGINEER spawned beside it and ordered in)
 640 own SENGINEER 132 26
 670 capture SENGINEER 135 26
-;; r0 01001497 touch_object ANY YAPPET at 129,191 (engineer SENGINEER spawned beside it and ordered in)
 700 own SENGINEER 126 191
 730 capture SENGINEER 129 191
-;; r0 01001004 no factories PsiCorps
 760 killhouse PsiCorps 1
-;; r0 01001004 destroy YAPSIS
 790 kill YAPSIS
-;; r0 01001004 destroy YATECH
 820 kill YATECH
-;; r0 01001004 destroy NACLON
 850 kill NACLON
-;; r0 01001004 destroy YAPPET
 880 kill YAPPET
-;; r0 01001004 destroy YAGNTC
 910 kill YAGNTC
-;; r0 01001004 destroy NAEMPS
 940 kill NAEMPS
-;; r0 01001004 destroy YAVULT
 970 kill YAVULT
-;; r0 01001004 destroy NAPSYA
 1000 kill NAPSYA
-;; r0 01001004 destroy NAFIST
 1030 kill NAFIST
-;; r0 01001006 no factories PsiCorps1
 1060 killhouse PsiCorps1 1
-;; r0 01001006 destroy YAPSIS
 1090 kill YAPSIS
-;; r0 01001006 destroy YATECH
 1120 kill YATECH
-;; r0 01001006 destroy NACLON
 1150 kill NACLON
-;; r0 01001006 destroy YAPPET
 1180 kill YAPPET
-;; r0 01001006 destroy YAGNTC
 1210 kill YAGNTC
-;; r0 01001006 destroy YAVULT
 1240 kill YAVULT
-;; r0 01001006 destroy NAFIST
 1270 kill NAFIST
-;; r0 01001008 no factories PsiCorps2
 1300 killhouse PsiCorps2 1
-;; r0 01001008 destroy YAPSIS
 1330 kill YAPSIS
-;; r0 01001008 destroy YATECH
 1360 kill YATECH
-;; r0 01001008 destroy NACLON
 1390 kill NACLON
-;; r0 01001008 destroy YAPPET
 1420 kill YAPPET
-;; r0 01001008 destroy YAGNTC
 1450 kill YAGNTC
-;; r0 01001008 destroy YAVULT
 1480 kill YAVULT
-;; r0 01001008 destroy NAFIST
 1510 kill NAFIST
 
 1740 killhouse PsiCorps 0
