@@ -16,9 +16,9 @@ ui wait 800
 ui press Join
 ui waitfor accept 30
 ui wait 3000
-ui click say
+ui wclick say
 ui set say hi Hosty
-ui key return
+ui wkey return
 ui wait 1500
 ui text #chat
 ui wait 2000

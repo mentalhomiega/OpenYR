@@ -15,9 +15,9 @@ ui wait 500
 ui click new
 ui waitfor color-pick 60
 ui wait 45000
-ui click say
+ui wclick say
 ui set say hello guest
-ui key return
+ui wkey return
 ui wait 1500
 ui text #chat
 ui wait 20000
