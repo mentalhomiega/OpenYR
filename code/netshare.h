@@ -39,6 +39,8 @@ int Find_Available_Scenario(char const * filename);
 void Commit_Session_Specials(void);
 void PregameSetup(void);
 bool Update_Network_Dialog_Preview(void);
+// Whether this machine holds the map the lobby shows, as the last Update_Network_Dialog_Preview found it. The host always does.
+bool Room_Map_Is_Here(void);
 // Shows the random map's picture as the network dialog preview. When the picture is missing, it calls
 // Update_Network_Dialog_Preview instead.
 void Show_Random_Map_Preview(void);

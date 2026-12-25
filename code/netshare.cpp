@@ -951,6 +951,15 @@ void Show_Random_Map_Preview(void)
 }
 
 
+// Does this machine hold the very map the room plays? A guest may have another of the same name, or none.
+static bool HasRoomMap = true;
+
+bool Room_Map_Is_Here(void)
+{
+	return(HasRoomMap);
+}
+
+
 /// <summary>
 /// Updates the map preview shown in a network game dialog.
 /// This routine is called whenever the selected scenario changes. A guest that does not have
@@ -963,10 +972,12 @@ bool Update_Network_Dialog_Preview(void)
 {
 	delete MultiplayerMapPreview;
 	MultiplayerMapPreview = NULL;
+	HasRoomMap = true;
 
 	switch (Session.Type) {
 		case GAME_IPX:
 			if (Net2LobbyPhase == NET2_LOBBY_GUEST && !Find_Local_Scenario(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest, Session.ScenarioIsOfficial)) {
+				HasRoomMap = false;
 				GlobalPacketType packet;
 				memset(&packet, 0, sizeof(packet));
 				packet.Command = NET_REQ_PREVIEW;

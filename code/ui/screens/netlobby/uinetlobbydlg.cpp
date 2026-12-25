@@ -625,8 +625,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 
 	state.MapName = Session.Options.ScenarioDescription;
 	UI_Map_Preview_Image(state.Preview);
-	int const scenario = Session.Options.ScenarioIndex;
-	state.PinSpots = Scenario_Start_Spots_Named(scenario >= 0 && scenario < Session.Scenarios.Count() ? Session.Scenarios[scenario]->Get_Filename() : "");
+	state.PinSpots = Scenario_Start_Spots_Named(Room_Map_Is_Here() ? Session.ScenarioFileName : "");
 
 	// A mod's declared lobby: the host chooses, and a guest sees the host's choice, or why it cannot be played.
 	bool humans_only = false;
