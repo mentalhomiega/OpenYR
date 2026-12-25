@@ -1,35 +1,106 @@
-; Mental Omega Epsilon A2 Reality Check [EREALITY]: the win through all four stages.
-; Forced: DebugInvulnerable; every Sisters unit killed twice (16 LIBRD, then the 4 reinforced by the destroyed YABIO1/YABIO2 biolabs); the stage 2 discovery trigger 01003147 run; CAACOM, PENTGENX and PENTCLEG, ARMR killed; the 4-07 and 4-12 triggers run. Not forced: the 20-kill count, the stage changes, the 4-R chain and the Win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-ereality-win.txt -Mods MentalOmega -Map EREALITY.MAP -Campaign -Width 640 -Height 480 -Seconds 500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: Game end: PsiCorps House win at frame 7901 by trigger 01003565 '4-R 12-Accomplished'; 01001910 Sister Count 20-Complete fires at frame 712.
-; Stage 1 ends here before its intro does, so its random thunder stays on and can light the map up during the fade that 2-3 Outro 09 waits for; 01003273 (map light to 0) is run again for that case.
-; The 20 Sisters losses are 16 LIBRD plus 4 LIBRD that triggers 1-2 Sister 284..287 reinforce when a YABIO is destroyed.
+; Mental Omega Epsilon 23 Reality Check [EREALITY] won through its four stages: no trigger is run by the test.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-ereality-win.txt -Mods MentalOmega -Map EREALITY.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
+; Libra walks to the reveal of stage 1, destroys nothing by script herself, and walks the road of stage 2 cell by cell so that every event on it comes by itself.
+; Stage 1 may only end after its introduction: the Sisters fall after 01000553 and 01000556.
+; Forced: the player's units are invulnerable; the Sisters, the two bio labs and the targets of stages 2 to 4 are destroyed as an army would.
+; Expected: 01002178, 01003147, 01003271, 01003390, 01003411, 01003426, 01003565 and "Game end: PsiCorps House win" near frame 12740, with no "wait timed out".
 1 triggerlog 1
 3 command DebugInvulnerable
 2 detaillog 0
-610 killhouse Sisters 2
-700 kill YABIO1
-701 kill YABIO2
-706 killhouse Sisters 2
 708 waittrigger 01000457 3000
 710 move LIBRA 36 205
 712 waittrigger 01000521 3000
 714 waittrigger 01000553 3000
-720 waittrigger 01002178 9000
-722 runtrigger 01003147
-724 waittrigger 01003161 3000
-727 kill CAACOM
-728 kill PENTGENX
-729 waittrigger 01003230 1000
-731 kill PENTCLEG
-732 waittrigger 01003271 2000
-932 runtrigger 01003273
-933 waittrigger 01000006 4000
-935 kill ARMR
-936 waittrigger 01000117 3000
-938 waittrigger 01003390 9000
-939 runtrigger 01003411
-940 waittrigger 01003426 6000
-940 runtrigger 01003426
-940 waittrigger 01003565 6000
-941 quit
+714 waittrigger 01000556 600
+1315 killhouse Sisters 2
+1405 kill YABIO1
+1406 kill YABIO2
+1411 killhouse Sisters 2
+1500 killhouse Sisters 2
+1520 waittrigger 01002178 9000
+1600 move LIBRA2 218 38
+1658 where LIBRA2
+1660 move LIBRA2 216 45
+1718 where LIBRA2
+1720 move LIBRA2 209 45
+1778 where LIBRA2
+1780 move LIBRA2 208 51
+1838 where LIBRA2
+1840 move LIBRA2 210 56
+1898 where LIBRA2
+1900 move LIBRA2 209 60
+1958 where LIBRA2
+1960 move LIBRA2 214 69
+2018 where LIBRA2
+2020 move LIBRA2 220 73
+2078 where LIBRA2
+2080 move LIBRA2 227 75
+2138 where LIBRA2
+2140 move LIBRA2 234 76
+2198 where LIBRA2
+2200 move LIBRA2 241 76
+2258 where LIBRA2
+2260 move LIBRA2 248 76
+2318 where LIBRA2
+2320 move LIBRA2 250 73
+2378 where LIBRA2
+2380 move LIBRA2 255 78
+2438 where LIBRA2
+2440 move LIBRA2 260 83
+2498 where LIBRA2
+2500 move LIBRA2 263 86
+2558 where LIBRA2
+2560 move LIBRA2 267 91
+2618 where LIBRA2
+2620 move LIBRA2 270 93
+2678 where LIBRA2
+2680 move LIBRA2 275 98
+2738 where LIBRA2
+2740 move LIBRA2 280 102
+2798 where LIBRA2
+2800 move LIBRA2 285 108
+2858 where LIBRA2
+2860 move LIBRA2 290 114
+2918 where LIBRA2
+2920 move LIBRA2 295 118
+2978 where LIBRA2
+2980 move LIBRA2 300 123
+3038 where LIBRA2
+3040 move LIBRA2 305 128
+3098 where LIBRA2
+3100 move LIBRA2 310 133
+3158 where LIBRA2
+3160 move LIBRA2 315 138
+3218 where LIBRA2
+3220 move LIBRA2 320 144
+3278 where LIBRA2
+3280 move LIBRA2 325 148
+3338 where LIBRA2
+3340 move LIBRA2 330 154
+3398 where LIBRA2
+3400 move LIBRA2 335 158
+3458 where LIBRA2
+3460 move LIBRA2 340 164
+3518 where LIBRA2
+3520 move LIBRA2 345 168
+3578 where LIBRA2
+3580 move LIBRA2 350 173
+3638 where LIBRA2
+3640 waittrigger 01003147 300
+3642 waittrigger 01003161 600
+3645 kill CAACOM
+3646 kill PENTGENX
+3647 waittrigger 01003230 1000
+3649 kill PENTCLEG
+3650 waittrigger 01003271 2000
+3850 waittrigger 01000006 9000
+3852 kill ARMR
+3854 waittrigger 01000117 3000
+3856 waittrigger 01003390 9000
+3857 dump
+3860 waittrigger 01003411 6000
+3861 dump
+3862 waittrigger 01003426 6000
+3864 waittrigger 01003565 6000
+4265 quit
