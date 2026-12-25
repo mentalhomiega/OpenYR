@@ -222,6 +222,20 @@ int main(void)
 	}
 
 	/*
+	 * A game list names the mods of another machine's game, and says that there are none only to a player who runs some.
+	 */
+	{
+		ModSync::Signature wire;
+		wire.Mods.push_back({"Alpha", 1});
+		wire.Mods.push_back({"Beta", 2});
+		ModSync::Signature const plain;
+		Check_Text(ModSync::Game_Tag(wire, plain), ModSync::List_Names(wire), "a game with mods shows their names");
+		Check_Text(ModSync::Game_Tag(wire, wire), ModSync::List_Names(wire), "a game with this machine's own mods shows them too");
+		Check_Text(ModSync::Game_Tag(plain, wire), "No mods", "a game without mods says so to a player with mods");
+		Check_Text(ModSync::Game_Tag(plain, plain), "", "a game without mods shows nothing to a player without any");
+	}
+
+	/*
 	 * The hash follows the contents of mod.ini and of the overlays it names, and nothing else.
 	 */
 	{

@@ -1024,8 +1024,15 @@ void Test_Global_Wire_Lengths(void)
 	};
 
 	Check(required(NET_QUERY_GAME) == HEADER, "a header-only command needs the command header");
-	Check(required(NET_ANSWER_GAME) == HEADER + sizeof(GlobalPacketType::GameInfo),
-		"NET_ANSWER_GAME needs its game info after the header");
+	constexpr std::size_t PLAIN_GAME = offsetof(GlobalPacketType, GameInfo.Mods);
+	Check(required(NET_ANSWER_GAME) == PLAIN_GAME, "a game that names no mods is announced as Beta 37.2 announces it");
+	packet.Command = NET_ANSWER_GAME;
+	std::strcpy(packet.GameInfo.Mods, "MentalOmega=0123abcd");
+	Check(NetGlobal::Required_Length(&packet, sizeof(packet)) == PLAIN_GAME + MOD_SIGNATURE_MAX, "a game that names its mods is announced in full");
+	Check(NetGlobal::Validate_Received_Packet(&packet, PLAIN_GAME) == NetGlobal::DecodeError::NONE,
+		"a game announced by Beta 37.2 is accepted, whatever lies behind it");
+	std::memset(packet.GameInfo.Mods, 'M', sizeof(packet.GameInfo.Mods));
+	Check(NetGlobal::Validate_Received_Packet(&packet, sizeof(packet)) == NetGlobal::DecodeError::UNTERMINATED_MODS, "a game whose mods have no end is dropped");
 	Check(required(NET_ANSWER_PLAYER) == offsetof(GlobalPacketType, PlayerInfo.CustomColor) + sizeof(unsigned int),
 		"NET_ANSWER_PLAYER needs the player info arm up to the build, as Beta 37 sends it");
 	Check(required(NET_QUERY_JOIN) == offsetof(GlobalPacketType, PlayerInfo.Build) && required(NET_REJECT_JOIN) == offsetof(GlobalPacketType, Reject.Build),

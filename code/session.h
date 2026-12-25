@@ -211,6 +211,9 @@ struct MPlayerScoreType {
 	int Score[MAX_MULTI_GAMES];
 };
 
+// The room a packet gives to a mod signature, terminating zero included (ModSync::CAPACITY).
+#define MOD_SIGNATURE_MAX	384
+
 #pragma pack(1)
 //...........................................................................
 // This is a "node", used for the lists of available games & players.  The
@@ -225,6 +228,8 @@ struct NodeNameType {
 			unsigned char Addon;
 			unsigned int LastTime;		// last time we heard from this guy
 			unsigned int WatchTime;		// last time its host said that late spectators may watch, or 0
+			char Mods[MOD_SIGNATURE_MAX];	// the mods its host runs, as ModSync writes them
+			bool NamesMods;				// did the host say which mods it runs?
 		} Game;
 		struct {
 			int House;					// "ActLike" House of this player
@@ -285,9 +290,6 @@ struct RemoteFileTransferType {
 // tunnel header are counted.
 #define MAX_GAMEOPT_LENGTH	900
 
-// The room a packet gives to a mod signature, terminating zero included (ModSync::CAPACITY).
-#define MOD_SIGNATURE_MAX	384
-
 
 //...........................................................................
 // Packet sent over the network Global Channel
@@ -301,6 +303,8 @@ struct GlobalPacketType {
 			unsigned int IsOpen		: 1;		// 1 = game is open for joining
 			unsigned int IsFirestorm : 1;		//
 			unsigned int IsWatchable : 1;		// 1 = the sender serves its running match to late spectators
+			unsigned int NamesMods	: 1;		// 1 = Mods holds the mods the sender runs, empty for none. Beta 37.2 and older send 0.
+			char Mods[MOD_SIGNATURE_MAX];		// As ModSync writes them.
 		} GameInfo;
 		struct {
 			int House;							// player's House

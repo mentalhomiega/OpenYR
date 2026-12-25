@@ -87,6 +87,10 @@ namespace ModSync
 	// The names of the mods, in order, or "none". A mod found in installed goes by its title, any other by its folder's name.
 	std::string List_Names(Signature const & signature, std::vector<ModClass> const & installed = {});
 
+	// The mods of another machine's game as a game list shows them: their names, "No mods" when only this machine runs any, or
+	// empty when neither does.
+	std::string Game_Tag(Signature const & there, Signature const & here, std::vector<ModClass> const & installed = {});
+
 	// Tells a player how the mods of who, such as "The host", differ from his own, naming them as List_Names does.
 	std::string Describe_Difference(Difference const & difference, Signature const & here, Signature const & there, std::string const & who, std::vector<ModClass> const & installed = {});
 

@@ -69,6 +69,15 @@
 	width: 94dp;
 }
 
+/* The mods a game runs, on a second line of its row. */
+#games .item.modded { height: 32dp; }
+#games .item .mods
+{
+	display: block;
+	line-height: 14dp;
+	padding-left: 10dp;
+}
+
 /* The page title, the chat caption and the empty-list hint belong to the modern style, whose sheet
    shows them. */
 #title, #cap-chat, #nogames

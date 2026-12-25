@@ -71,6 +71,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstring>
+#include <map>
 #include <set>
 #include <string>
 #include <utility>
@@ -106,6 +107,13 @@ static void Put_Packet_Mod_Signature(char (&field)[MOD_SIGNATURE_MAX], ModSync::
 	std::string const text = ModSync::Encode(signature);
 	std::memset(field, 0, sizeof(field));
 	std::memcpy(field, text.data(), std::min(text.size(), sizeof(field) - 1));
+}
+
+// Keeps the mods that the game answer in Session.GPacket names for its place in the list.
+static void Keep_Game_Mods(NodeNameType & game)
+{
+	game.Game.NamesMods = Session.GPacket.GameInfo.NamesMods;
+	UTF8::Copy(game.Game.Mods, sizeof(game.Game.Mods), Session.GPacket.GameInfo.Mods);
 }
 
 // Reads the build a packet field names. Beta 37 and older leave it empty.
@@ -754,6 +762,27 @@ bool Net2Can_Watch_Game(void)
 	}
 	NodeNameType const & game = *Session.Games[CurGame];
 	return(!game.Game.IsOpen && game.Game.WatchTime != 0 && TickCount - game.Game.WatchTime < 15 * TIMER_SECOND);
+}
+
+
+/// <summary>
+/// What the game list says about the mods of the game at that place: nothing when neither its host nor this machine runs
+/// any, or when its host is an older build that does not say.
+/// </summary>
+std::string Net2Game_Mods(int index)
+{
+	NodeNameType const & game = *Session.Games[index];
+	if (!game.Game.NamesMods) {
+		return(std::string());
+	}
+
+	// The list is read again many times a second, and the mods installed and in force stay the same while it shows.
+	static std::map<std::string, std::string> tags;
+	auto const [entry, added] = tags.try_emplace(game.Game.Mods);
+	if (added) {
+		entry->second = ModSync::Game_Tag(Packet_Mod_Signature(game.Game.Mods), Local_Mod_Signature(), Find_Mods(Data_Directory()));
+	}
+	return(entry->second);
 }
 
 
@@ -1951,6 +1980,10 @@ bool Process_Global_Packet(GlobalPacketType *packet, IPXAddressClass *address)
 			mypacket.GameInfo.IsOpen = Session.NetOpen;
 			mypacket.GameInfo.IsFirestorm = Addon_Enabled(ADDON_FIRESTORM);
 			mypacket.GameInfo.IsWatchable = !Session.NetOpen && ScenarioActive && Watch_Live_Is_Serving();
+			// The mods in force stay the same for the whole run, and a query can arrive during a match.
+			static ModSync::Signature const mods = Local_Mod_Signature();
+			mypacket.GameInfo.NamesMods = true;
+			Put_Packet_Mod_Signature(mypacket.GameInfo.Mods, mods);
 
 			Ipx.Send_Global_Message (&mypacket, sizeof(GlobalPacketType), 1,
 				address);
@@ -2185,6 +2218,7 @@ static void Get_Join_Responses(void)
 					// If name was found, update the node's time stamp & IsOpen flag.
 					//...............................................................
 					Session.Games[i]->Game.LastTime = TickCount;
+					Keep_Game_Mods(*Session.Games[i]);
 					if (Session.Games[i]->Game.IsOpen != Session.GPacket.GameInfo.IsOpen) {
 						Session.Games[i]->Game.IsOpen = Session.GPacket.GameInfo.IsOpen;
 
@@ -2234,6 +2268,7 @@ static void Get_Join_Responses(void)
 				who->Game.Addon = Session.GPacket.GameInfo.IsFirestorm;
 				who->Game.LastTime = TickCount;
 				who->Game.WatchTime = watchable ? static_cast<unsigned int>(TickCount) : 0;
+				Keep_Game_Mods(*who);
 				Session.Games.Add (who);
 
 				//..................................................................

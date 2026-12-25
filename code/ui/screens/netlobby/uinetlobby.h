@@ -78,6 +78,8 @@ struct UINetOption
 	std::string Color;
 	/// The tip shown while the pointer rests on the box that holds the option; empty for none.
 	std::string Tip;
+	/// A second text on the row of a game in the Network games list: the mods it runs. Empty for none.
+	std::string Note;
 	/// Shown but not pickable, such as a game mode whose files the mod lacks.
 	bool Disabled = false;
 };

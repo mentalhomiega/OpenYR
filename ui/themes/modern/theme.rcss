@@ -3314,6 +3314,16 @@ body.netlobby .list .item
 	line-height: 28dp;
 }
 
+body.netlobby #games .item.modded { height: 48dp; }
+body.netlobby #games .item .mods
+{
+	padding-left: 0;
+	margin-top: -3dp;
+	font-size: 12dp;
+	line-height: 18dp;
+	color: var(--t-caption, #d9c8ff);
+}
+
 body.netlobby #games .item:hover
 {
 	background-color: var(--t-face-bottom, #18131f);

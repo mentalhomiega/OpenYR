@@ -569,6 +569,7 @@ class UINetLobbyViewClass : public UIColorPickViewClass
 			option.RegisterMember("value", &UINetOption::Value);
 			option.RegisterMember("color", &UINetOption::Color);
 			option.RegisterMember("tip", &UINetOption::Tip);
+			option.RegisterMember("note", &UINetOption::Note);
 			option.RegisterMember("disabled", &UINetOption::Disabled);
 			line.RegisterMember("text", &UINetChatLine::Text);
 			line.RegisterMember("color", &UINetChatLine::Color);

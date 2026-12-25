@@ -320,6 +320,16 @@ namespace ModSync
 	}
 
 
+	std::string Game_Tag(Signature const & there, Signature const & here, std::vector<ModClass> const & installed)
+	{
+		auto const none = [](Signature const & signature) { return(!signature.IsDigest && signature.Mods.empty()); };
+		if (none(there)) {
+			return(none(here) ? std::string() : std::string("No mods"));
+		}
+		return(List_Names(there, installed));
+	}
+
+
 	std::string Describe_Difference(Difference const & difference, Signature const & here, Signature const & there, std::string const & who, std::vector<ModClass> const & installed)
 	{
 		std::string text = who + " uses mods: " + List_Names(there, installed) + ". You use: " + List_Names(here, installed) + ".";

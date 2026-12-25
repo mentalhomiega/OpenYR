@@ -332,6 +332,10 @@ The LAN lobby treats every packet as input from an untrusted machine. No packet 
 
 A host that runs a mod with `MPUnitCount` above 100 is refused by its guests; the lobby's own limit is 10.
 
+### Mods in the game list
+
+A host that runs mods adds its mod signature ([`code/modsync.h`](../code/modsync.h)) to `NET_ANSWER_GAME`, after what Beta 37.2 sends, and sets the bit `NamesMods`. A host without mods sets the bit alone, so its packet keeps the old length. The packet's size limit stays the same, and Beta 37.2 and older accept the longer answer and ignore the rest. The list shows the mods' names under the game. It shows "No mods" when only this machine runs any, and nothing for a host that does not set the bit.
+
 ## Players per match
 
 A LAN match holds up to 16 players: MAX_NETWORK_PLAYERS people, and in all MAX_MATCH_HOUSES houses with computer players. A room of the built-in CnCNet lobby holds up to 16 too; see [CnCNet rooms above eight players](#cncnet-rooms-above-eight-players). A room of the CnCNet client, and every launch file the client writes, stays at MAX_CNCNET_PLAYERS (8). A launch file may seat up to 16 people.

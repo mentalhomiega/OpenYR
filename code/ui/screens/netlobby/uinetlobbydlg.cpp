@@ -499,6 +499,9 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 
 		UINetOption option;
 		option.Label = buffer;
+		if (index > 0) {
+			option.Note = Net2Game_Mods(index);
+		}
 		state.Games.push_back(option);
 	}
 

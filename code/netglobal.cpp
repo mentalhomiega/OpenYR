@@ -46,6 +46,8 @@ namespace NetGlobal
 		// The options arm is the widest, so a packet with it ends where the struct ends.
 		static_assert(HEADER_SIZE + sizeof(GlobalPacketType::Options) == PACKET_SIZE);
 
+		static_assert(offsetof(GlobalPacketType, GameInfo.Mods) + MOD_SIGNATURE_MAX == HEADER_SIZE + sizeof(GlobalPacketType::GameInfo));
+
 		// Length_With_Build finds the build at the end of these arms.
 		static_assert(offsetof(GlobalPacketType, PlayerInfo.Build) + BUILD_IDENTITY_MAX == HEADER_SIZE + sizeof(GlobalPacketType::PlayerInfo));
 		static_assert(offsetof(GlobalPacketType, Reject.Build) + BUILD_IDENTITY_MAX == HEADER_SIZE + sizeof(GlobalPacketType::Reject));
@@ -251,7 +253,13 @@ namespace NetGlobal
 			}
 
 			case NET_ANSWER_GAME:
-				return(HEADER_SIZE + sizeof(GlobalPacketType::GameInfo));
+			{
+				// A host without mods sends the short packet of Beta 37.2 and older.
+				std::size_t const full_length = HEADER_SIZE + sizeof(GlobalPacketType::GameInfo);
+				std::size_t const short_length = full_length - MOD_SIGNATURE_MAX;
+				bool const named = available >= full_length && static_cast<char const *>(packet)[short_length] != '\0';
+				return(named ? full_length : short_length);
+			}
 
 			case NET_ANSWER_PLAYER:
 			case NET_QUERY_JOIN:
@@ -501,6 +509,13 @@ namespace NetGlobal
 
 		GlobalPacketType const * const message = static_cast<GlobalPacketType const *>(packet);
 		switch (command) {
+			case NET_ANSWER_GAME:
+				if (Required_Length(packet, packet_length) > offsetof(GlobalPacketType, GameInfo.Mods)
+					&& !Has_Terminator(message->GameInfo.Mods, sizeof(message->GameInfo.Mods))) {
+					return(DecodeError::UNTERMINATED_MODS);
+				}
+				break;
+
 			case NET_QUERY_JOIN:
 			case NET_ANSWER_PLAYER:
 			case NET_CONFIRM_JOIN:
