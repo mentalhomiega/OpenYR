@@ -1,17 +1,124 @@
-; Campaign win check for Soviet 9 (Red Alert 2). The President (PRES, French) arrives at frame 525 and stands by his limousine at 63,59 inside a ring of SEALs and Allied Tesla coils. The mission is won when the Africans house attacks him ("Pres is Captured", Attacked by house 5) and lost when anything else damages him ("Pres is Dead", first damage).
-; Eight Yuri Primes of the Africans (houseunit, the force the mission drops at waypoint AL) are placed at frame 561, six cells south of him and out of the SEALs' splash on him, and ordered at 569 to attack him with strikeobj ... YURIPR. A Yuri Prime's mind control shot offers the President's tag the attacked events before the capture is tried, which springs "Pres is Captured".
-; Expected: "AUTOTEST game over frame N: won" (frame 666 in the last run).
+; Campaign win check for Soviet 9 (Red Alert 2). The President (PRES, French) stands by his limousine at 63,59 inside a ring of SEALs and Allied Tesla coils. The mission is won when the Africans house attacks him ("Pres is Captured", Attacked by house 5) and lost when anything else damages him ("Pres is Dead", first damage) or both Yuris die.
+; The two Yuris the mission drops at 35,70 walk past the guards to 63,66 and take the President with their mind control, as a player does it. A mind control shot offers the President's tag the attacked events before the capture is tried, which springs "Pres is Captured".
+; Forced: the Yuris are shielded. No unit is placed and no trigger is forced.
+; Expected: "AUTOTEST game over frame N: won" (frame 2754 in the last run).
 ; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-ra2-sov09.txt -Campaign -Map SOV09U.MAP -Mods tests/autotest/ra2-campaigns -Width 800 -Height 600 -Seconds 100 -Filter "AUTOTEST +(sprung|win|game over|wait|counts)|Exception"
 ; The ui briefing step clicks through the briefing page, waiting for it to show; the mission needs a window of at least 800x600.
-0 requirera2
 ui briefing
+0 requirera2
 1 triggerlog 1
-561 houseunit YURIPR@Africans 59 68
-562 houseunit YURIPR@Africans 61 68
-563 houseunit YURIPR@Africans 63 68
-564 houseunit YURIPR@Africans 65 68
-565 houseunit YURIPR@Africans 67 68
-566 houseunit YURIPR@Africans 69 68
-567 houseunit YURIPR@Africans 62 69
-568 houseunit YURIPR@Africans 64 69
-569 strikeobj PRES 63 62 6 all YURIPR
+870 move YURI 44 60
+880 forceshield YURI 120
+900 where YURI
+900 where PRES
+970 forceshield YURI 120
+1060 forceshield YURI 120
+1070 move YURI 44 60
+1100 where YURI
+1100 where PRES
+1150 forceshield YURI 120
+1240 forceshield YURI 120
+1270 move YURI 44 60
+1300 where YURI
+1300 where PRES
+1330 forceshield YURI 120
+1420 forceshield YURI 120
+1470 move YURI 44 60
+1500 where YURI
+1500 where PRES
+1510 forceshield YURI 120
+1600 forceshield YURI 120
+1600 move YURI 63 66
+1690 forceshield YURI 120
+1700 where YURI
+1700 where PRES
+1780 forceshield YURI 120
+1800 move YURI 63 66
+1870 forceshield YURI 120
+1900 where YURI
+1900 where PRES
+1960 forceshield YURI 120
+2000 move YURI 63 66
+2050 forceshield YURI 120
+2100 where YURI
+2100 where PRES
+2140 forceshield YURI 120
+2200 move YURI 63 66
+2230 forceshield YURI 120
+2300 where YURI
+2300 where PRES
+2320 forceshield YURI 120
+2400 move YURI 63 66
+2410 forceshield YURI 120
+2500 forceshield YURI 120
+2500 where YURI
+2500 where PRES
+2500 strikeobj PRES 63 62 30 all YURI
+2590 forceshield YURI 120
+2650 strikeobj PRES 63 62 30 all YURI
+2680 forceshield YURI 120
+2700 where YURI
+2700 where PRES
+2770 forceshield YURI 120
+2800 strikeobj PRES 63 62 30 all YURI
+2860 forceshield YURI 120
+2900 where YURI
+2900 where PRES
+2950 forceshield YURI 120
+2950 strikeobj PRES 63 62 30 all YURI
+3040 forceshield YURI 120
+3100 where YURI
+3100 where PRES
+3100 strikeobj PRES 63 62 30 all YURI
+3130 forceshield YURI 120
+3220 forceshield YURI 120
+3250 strikeobj PRES 63 62 30 all YURI
+3300 where YURI
+3300 where PRES
+3310 forceshield YURI 120
+3400 forceshield YURI 120
+3400 strikeobj PRES 63 62 30 all YURI
+3490 forceshield YURI 120
+3500 where YURI
+3500 where PRES
+3550 strikeobj PRES 63 62 30 all YURI
+3580 forceshield YURI 120
+3670 forceshield YURI 120
+3700 where YURI
+3700 where PRES
+3700 strikeobj PRES 63 62 30 all YURI
+3760 forceshield YURI 120
+3850 forceshield YURI 120
+3850 strikeobj PRES 63 62 30 all YURI
+3900 where YURI
+3900 where PRES
+3940 forceshield YURI 120
+4000 strikeobj PRES 63 62 30 all YURI
+4030 forceshield YURI 120
+4100 where YURI
+4100 where PRES
+4120 forceshield YURI 120
+4150 strikeobj PRES 63 62 30 all YURI
+4210 forceshield YURI 120
+4300 forceshield YURI 120
+4300 where YURI
+4300 where PRES
+4300 strikeobj PRES 63 62 30 all YURI
+4390 forceshield YURI 120
+4450 strikeobj PRES 63 62 30 all YURI
+4480 forceshield YURI 120
+4500 where YURI
+4500 where PRES
+4570 forceshield YURI 120
+4600 strikeobj PRES 63 62 30 all YURI
+4660 forceshield YURI 120
+4700 where YURI
+4700 where PRES
+4750 forceshield YURI 120
+4750 strikeobj PRES 63 62 30 all YURI
+4840 forceshield YURI 120
+4900 where YURI
+4900 where PRES
+4900 strikeobj PRES 63 62 30 all YURI
+4930 forceshield YURI 120
+5530 quit
