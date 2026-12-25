@@ -449,6 +449,7 @@ void UIRmlViewClass::Placed(void)
 	Place_Wallpaper();
 	Size_Grips();
 	Follow_Lists();
+	Serve_Focus_Description();
 	Serve_Tip();
 }
 
@@ -1131,10 +1132,25 @@ static void Describe_Setting(Rml::ElementDocument * doc, Rml::Element * element)
 }
 
 
+// The library sends the focus event to the focused element and to each element around it, in no fixed order, and only then
+// moves the focus. So the text is set here, once a frame, and not from the event.
+void UIRmlViewClass::Serve_Focus_Description(void)
+{
+	if (!FocusMoved || Doc == nullptr || Host == nullptr) {
+		return;
+	}
+	FocusMoved = false;
+	Rml::Element * const focused = Host->GetFocusElement();
+	if (focused != nullptr && focused->GetOwnerDocument() == Doc) {
+		Describe_Setting(Doc, focused);
+	}
+}
+
+
 void UIRmlViewClass::ProcessEvent(Rml::Event & event)
 {
 	if (event.GetId() == Rml::EventId::Focus) {
-		Describe_Setting(Doc, event.GetTargetElement());
+		FocusMoved = true;
 	}
 
 	if (event.GetId() == Rml::EventId::Mouseover) {
@@ -1146,6 +1162,7 @@ void UIRmlViewClass::ProcessEvent(Rml::Event & event)
 	}
 
 	if (event.GetId() == Rml::EventId::Mousemove) {
+		FocusMoved = false;
 		Describe_Setting(Doc, event.GetTargetElement());
 		Rml::Element * tipped = Tip_Of(event.GetTargetElement());
 		TipAt = Rml::Vector2f(event.GetParameter<float>("mouse_x", 0.0f),

@@ -120,6 +120,7 @@ class UIRmlViewClass : public Rml::EventListener, public UIViewClass
 		Rml::Element * Tip_Of(Rml::Element * element) const;
 		void Drop_Tip(void);
 		void Serve_Tip(void);
+		void Serve_Focus_Description(void);
 
 		UIPresenterClass & Owner;
 		Rml::Context * Host = nullptr;
@@ -134,6 +135,7 @@ class UIRmlViewClass : public Rml::EventListener, public UIViewClass
 		int TipArmed = 0;
 		int TipDropped = 0;
 		bool TipUp = false;
+		bool FocusMoved = false;	// the text about the focused control is due
 		float Wallpaper = 1.0e9f;
 		bool Anchored = false;
 		// Set by Set_Tab for a view that is one page of a tabbed Settings screen; UI_TAB_NONE otherwise.
