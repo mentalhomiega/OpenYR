@@ -513,13 +513,13 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 
 	bool transit_playing = false;
 
-	if (briefing && Session.Type == GAME_NORMAL && !has_briefing_movie && !briefing_on_loading_screen && Has_Mission_Briefing(Scen)) {
+	if (briefing && Session.Type == GAME_NORMAL && !has_briefing_movie && !briefing_on_loading_screen) {
 		if (Scen->TransitTheme != THEME_NONE) {
 			Theme.Play_Song(Scen->TransitTheme);
 			transit_playing = true;
 		}
 
-		Restate_Mission(Scen);
+		Restate_Mission(Scen, true);
 	}
 
 	/*

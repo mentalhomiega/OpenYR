@@ -15,6 +15,5 @@
 
 class ScenarioClass;
 
-bool Has_Mission_Briefing(ScenarioClass * scen);
-void Restate_Mission(ScenarioClass * scen);
+void Restate_Mission(ScenarioClass * scen, bool skip_blank = false);
 void Show_Mission_Briefing(ScenarioClass * scen);
