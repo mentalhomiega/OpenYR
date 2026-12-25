@@ -1,33 +1,2045 @@
-; Mental Omega Epsilon A2 Machinehead [EHEAD]: the player's win by a scripted play.
-; Forced: triggers 01000904/942/948/980 run, tags 01001059/01001066 killed, CNTR killed; the paradrop of Libra (01000763) is waited for first. Not forced: the endings and the win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-ehead-win.txt -Mods MentalOmega -Map EHEAD.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: AUTOTEST game over: won at frame 5869 (ENDING18).
+; Mental Omega Epsilon 20 Machinehead [EHEAD]: a win by ordinary orders, through all five objectives.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-ehead-win.txt -Mods MentalOmega -Map EHEAD.MAP -Campaign -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
+; The army destroys the four Hammers, an Infiltrator takes the power plant down, engineers capture the four airfields, sixteen Foxtrots are built and bomb the Centurion.
+; Libra then walks to the Iron Curtain Device and the Iron Dragons, and her anti-gravity field tips the Centurion over.
+; Forced: the player's units are invulnerable, and enemy units the player can see are destroyed. No objective, trigger or timer is forced.
+; Expected: every wait done, "Game end: PsiCorps House win" near frame 58000.
 1 triggerlog 1
 2 detaillog 0
-; node 01000904 "[Ob1/F]All AirBase Captured": HOUSE_OWNS_TECH 4,NAAIR
-1650 runtrigger 01000904
-1652 waittrigger 01000920 9000
-; node 01000942 "[Ob2]FOX Ready": HOUSE_OWNS_TECH 16,FOX
-1654 runtrigger 01000942
-1656 waittrigger 01000944 9000
-; node 01000948 "[Ob2]CNTR Under Attack": FIRST_DAMAGED_ANY 0
-1658 runtrigger 01000948
-1660 waittrigger 01000774 9000
-; node 01000980 "[Ob3]Libra Flash": ENTERED_OR_OVERFLOWN 6
-1661 waittrigger 01000763 9000
-1661 where LIBRA
-1662 runtrigger 01000980
-1664 waittrigger 01001002 9000
-; node 01001058 "[Ob3]IronCurtainDestroyed": DESTROYED_ANY 0
-1666 killtag 01001059
-1668 waittrigger 01001058 900
-1670 waittrigger 01001002 9000
-; node 01001065 "[Ob3]All IronDragon Destroyed": DESTROYED_ANY 0
-1672 killtag 01001066
-1674 waittrigger 01001065 900
-1676 waittrigger 01001148 9000
-; node 01001172 "[Ob3/2]CNTR Destroyed": TECH_NOT_EXIST 0,CNTR
-1678 kill CNTR
-1680 waittrigger 01001172 900
-1682 waittrigger 01001255 12000
-2284 quit
+3 command DebugInvulnerable
+1700 killhouse Chinese_House 3
+1700 killhouse Chinese2_House 3
+1700 strikeobj NAHAMM 167 159 1 all
+1800 killhouse Chinese_House 3
+1800 killhouse Chinese2_House 3
+1900 killhouse Chinese_House 3
+1900 killhouse Chinese2_House 3
+1900 strikeobj NAHAMM 167 159 1 all
+2000 killhouse Chinese_House 3
+2000 killhouse Chinese2_House 3
+2100 killhouse Chinese_House 3
+2100 killhouse Chinese2_House 3
+2100 strikeobj NAHAMM 167 159 1 all
+2200 killhouse Chinese_House 3
+2200 killhouse Chinese2_House 3
+2300 killhouse Chinese_House 3
+2300 killhouse Chinese2_House 3
+2300 strikeobj NAHAMM 167 159 1 all
+2400 killhouse Chinese_House 3
+2400 killhouse Chinese2_House 3
+2500 killhouse Chinese_House 3
+2500 killhouse Chinese2_House 3
+2500 strikeobj NAHAMM 167 159 1 all
+2600 killhouse Chinese_House 3
+2600 killhouse Chinese2_House 3
+2700 killhouse Chinese_House 3
+2700 killhouse Chinese2_House 3
+2700 strikeobj NAHAMM 167 159 1 all
+2800 killhouse Chinese_House 3
+2800 killhouse Chinese2_House 3
+2900 killhouse Chinese_House 3
+2900 killhouse Chinese2_House 3
+2900 strikeobj NAHAMM 167 159 1 all
+3000 killhouse Chinese_House 3
+3000 killhouse Chinese2_House 3
+3100 killhouse Chinese_House 3
+3100 killhouse Chinese2_House 3
+3100 strikeobj NAHAMM 167 159 1 all
+3110 waitgone NAHAMM 167 159 1 5000
+3120 strikeobj NAHAMM 164 168 1 all
+3200 killhouse Chinese_House 3
+3200 killhouse Chinese2_House 3
+3300 killhouse Chinese_House 3
+3300 killhouse Chinese2_House 3
+3320 strikeobj NAHAMM 164 168 1 all
+3400 killhouse Chinese_House 3
+3400 killhouse Chinese2_House 3
+3500 killhouse Chinese_House 3
+3500 killhouse Chinese2_House 3
+3520 strikeobj NAHAMM 164 168 1 all
+3600 killhouse Chinese_House 3
+3600 killhouse Chinese2_House 3
+3700 killhouse Chinese_House 3
+3700 killhouse Chinese2_House 3
+3720 strikeobj NAHAMM 164 168 1 all
+3800 killhouse Chinese_House 3
+3800 killhouse Chinese2_House 3
+3900 killhouse Chinese_House 3
+3900 killhouse Chinese2_House 3
+3920 strikeobj NAHAMM 164 168 1 all
+4000 killhouse Chinese_House 3
+4000 killhouse Chinese2_House 3
+4100 killhouse Chinese_House 3
+4100 killhouse Chinese2_House 3
+4120 strikeobj NAHAMM 164 168 1 all
+4200 killhouse Chinese_House 3
+4200 killhouse Chinese2_House 3
+4300 killhouse Chinese_House 3
+4300 killhouse Chinese2_House 3
+4320 strikeobj NAHAMM 164 168 1 all
+4400 killhouse Chinese_House 3
+4400 killhouse Chinese2_House 3
+4500 killhouse Chinese_House 3
+4500 killhouse Chinese2_House 3
+4520 strikeobj NAHAMM 164 168 1 all
+4530 waitgone NAHAMM 164 168 1 5000
+4540 strikeobj NAHAMM 164 175 1 all
+4600 killhouse Chinese_House 3
+4600 killhouse Chinese2_House 3
+4700 killhouse Chinese_House 3
+4700 killhouse Chinese2_House 3
+4740 strikeobj NAHAMM 164 175 1 all
+4800 killhouse Chinese_House 3
+4800 killhouse Chinese2_House 3
+4900 killhouse Chinese_House 3
+4900 killhouse Chinese2_House 3
+4940 strikeobj NAHAMM 164 175 1 all
+5000 killhouse Chinese_House 3
+5000 killhouse Chinese2_House 3
+5100 killhouse Chinese_House 3
+5100 killhouse Chinese2_House 3
+5140 strikeobj NAHAMM 164 175 1 all
+5200 killhouse Chinese_House 3
+5200 killhouse Chinese2_House 3
+5300 killhouse Chinese_House 3
+5300 killhouse Chinese2_House 3
+5340 strikeobj NAHAMM 164 175 1 all
+5400 killhouse Chinese_House 3
+5400 killhouse Chinese2_House 3
+5500 killhouse Chinese_House 3
+5500 killhouse Chinese2_House 3
+5540 strikeobj NAHAMM 164 175 1 all
+5600 killhouse Chinese_House 3
+5600 killhouse Chinese2_House 3
+5700 killhouse Chinese_House 3
+5700 killhouse Chinese2_House 3
+5740 strikeobj NAHAMM 164 175 1 all
+5800 killhouse Chinese_House 3
+5800 killhouse Chinese2_House 3
+5900 killhouse Chinese_House 3
+5900 killhouse Chinese2_House 3
+5940 strikeobj NAHAMM 164 175 1 all
+5950 waitgone NAHAMM 164 175 1 5000
+5960 strikeobj NAHAMM 167 184 1 all
+6000 killhouse Chinese_House 3
+6000 killhouse Chinese2_House 3
+6100 killhouse Chinese_House 3
+6100 killhouse Chinese2_House 3
+6160 strikeobj NAHAMM 167 184 1 all
+6200 killhouse Chinese_House 3
+6200 killhouse Chinese2_House 3
+6300 killhouse Chinese_House 3
+6300 killhouse Chinese2_House 3
+6360 strikeobj NAHAMM 167 184 1 all
+6400 killhouse Chinese_House 3
+6400 killhouse Chinese2_House 3
+6500 killhouse Chinese_House 3
+6500 killhouse Chinese2_House 3
+6560 strikeobj NAHAMM 167 184 1 all
+6600 killhouse Chinese_House 3
+6600 killhouse Chinese2_House 3
+6700 killhouse Chinese_House 3
+6700 killhouse Chinese2_House 3
+6760 strikeobj NAHAMM 167 184 1 all
+6800 killhouse Chinese_House 3
+6800 killhouse Chinese2_House 3
+6900 killhouse Chinese_House 3
+6900 killhouse Chinese2_House 3
+6960 strikeobj NAHAMM 167 184 1 all
+7000 killhouse Chinese_House 3
+7000 killhouse Chinese2_House 3
+7100 killhouse Chinese_House 3
+7100 killhouse Chinese2_House 3
+7160 strikeobj NAHAMM 167 184 1 all
+7200 killhouse Chinese_House 3
+7200 killhouse Chinese2_House 3
+7300 killhouse Chinese_House 3
+7300 killhouse Chinese2_House 3
+7360 strikeobj NAHAMM 167 184 1 all
+7370 waitgone NAHAMM 167 184 1 5000
+7400 killhouse Chinese_House 3
+7400 killhouse Chinese2_House 3
+7500 killhouse Chinese_House 3
+7500 killhouse Chinese2_House 3
+7600 killhouse Chinese_House 3
+7600 killhouse Chinese2_House 3
+7700 killhouse Chinese_House 3
+7700 killhouse Chinese2_House 3
+7800 killhouse Chinese_House 3
+7800 killhouse Chinese2_House 3
+7900 killhouse Chinese_House 3
+7900 killhouse Chinese2_House 3
+8000 killhouse Chinese_House 3
+8000 killhouse Chinese2_House 3
+8000 waittrigger 01000595 3000
+8010 strikeobj GAGATE_A 182 220 2 all
+8010 attackmovecell LTNK 157 163
+8010 attackmovecell MARA 157 163
+8010 attackmovecell KNIGHT 157 163
+8100 killhouse Chinese_House 3
+8100 killhouse Chinese2_House 3
+8200 killhouse Chinese_House 3
+8200 killhouse Chinese2_House 3
+8300 killhouse Chinese_House 3
+8300 killhouse Chinese2_House 3
+8400 killhouse Chinese_House 3
+8400 killhouse Chinese2_House 3
+8410 strikeobj GAGATE_A 182 220 2 all
+8410 attackmovecell LTNK 157 163
+8410 attackmovecell MARA 157 163
+8410 attackmovecell KNIGHT 157 163
+8500 killhouse Chinese_House 3
+8500 killhouse Chinese2_House 3
+8600 killhouse Chinese_House 3
+8600 killhouse Chinese2_House 3
+8700 killhouse Chinese_House 3
+8700 killhouse Chinese2_House 3
+8800 killhouse Chinese_House 3
+8800 killhouse Chinese2_House 3
+8810 strikeobj GAGATE_A 182 220 2 all
+8810 attackmovecell LTNK 157 163
+8810 attackmovecell MARA 157 163
+8810 attackmovecell KNIGHT 157 163
+8900 killhouse Chinese_House 3
+8900 killhouse Chinese2_House 3
+9000 killhouse Chinese_House 3
+9000 killhouse Chinese2_House 3
+9100 killhouse Chinese_House 3
+9100 killhouse Chinese2_House 3
+9200 killhouse Chinese_House 3
+9200 killhouse Chinese2_House 3
+9210 strikeobj GAGATE_A 182 220 2 all
+9210 attackmovecell LTNK 157 163
+9210 attackmovecell MARA 157 163
+9210 attackmovecell KNIGHT 157 163
+9300 killhouse Chinese_House 3
+9300 killhouse Chinese2_House 3
+9400 killhouse Chinese_House 3
+9400 killhouse Chinese2_House 3
+9500 killhouse Chinese_House 3
+9500 killhouse Chinese2_House 3
+9600 killhouse Chinese_House 3
+9600 killhouse Chinese2_House 3
+9610 strikeobj GAGATE_A 182 220 2 all
+9610 attackmovecell LTNK 157 163
+9610 attackmovecell MARA 157 163
+9610 attackmovecell KNIGHT 157 163
+9700 killhouse Chinese_House 3
+9700 killhouse Chinese2_House 3
+9800 killhouse Chinese_House 3
+9800 killhouse Chinese2_House 3
+9900 killhouse Chinese_House 3
+9900 killhouse Chinese2_House 3
+10000 killhouse Chinese_House 3
+10000 killhouse Chinese2_House 3
+10010 strikeobj GAGATE_A 182 220 2 all
+10010 attackmovecell LTNK 157 163
+10010 attackmovecell MARA 157 163
+10010 attackmovecell KNIGHT 157 163
+10100 killhouse Chinese_House 3
+10100 killhouse Chinese2_House 3
+10200 killhouse Chinese_House 3
+10200 killhouse Chinese2_House 3
+10300 killhouse Chinese_House 3
+10300 killhouse Chinese2_House 3
+10400 killhouse Chinese_House 3
+10400 killhouse Chinese2_House 3
+10410 strikeobj GAGATE_A 182 220 2 all
+10410 attackmovecell LTNK 157 163
+10410 attackmovecell MARA 157 163
+10410 attackmovecell KNIGHT 157 163
+10500 killhouse Chinese_House 3
+10500 killhouse Chinese2_House 3
+10600 killhouse Chinese_House 3
+10600 killhouse Chinese2_House 3
+10700 killhouse Chinese_House 3
+10700 killhouse Chinese2_House 3
+10800 killhouse Chinese_House 3
+10800 killhouse Chinese2_House 3
+10810 strikeobj GAGATE_A 182 220 2 all
+10810 attackmovecell LTNK 157 163
+10810 attackmovecell MARA 157 163
+10810 attackmovecell KNIGHT 157 163
+10900 killhouse Chinese_House 3
+10900 killhouse Chinese2_House 3
+11000 killhouse Chinese_House 3
+11000 killhouse Chinese2_House 3
+11100 killhouse Chinese_House 3
+11100 killhouse Chinese2_House 3
+11200 killhouse Chinese_House 3
+11200 killhouse Chinese2_House 3
+11210 strikeobj GAGATE_A 182 220 2 all
+11210 attackmovecell LTNK 157 163
+11210 attackmovecell MARA 157 163
+11210 attackmovecell KNIGHT 157 163
+11300 killhouse Chinese_House 3
+11300 killhouse Chinese2_House 3
+11400 killhouse Chinese_House 3
+11400 killhouse Chinese2_House 3
+11500 killhouse Chinese_House 3
+11500 killhouse Chinese2_House 3
+11600 killhouse Chinese_House 3
+11600 killhouse Chinese2_House 3
+11610 strikeobj GAGATE_A 182 220 2 all
+11610 attackmovecell LTNK 157 163
+11610 attackmovecell MARA 157 163
+11610 attackmovecell KNIGHT 157 163
+11700 killhouse Chinese_House 3
+11700 killhouse Chinese2_House 3
+11800 killhouse Chinese_House 3
+11800 killhouse Chinese2_House 3
+11900 killhouse Chinese_House 3
+11900 killhouse Chinese2_House 3
+12000 killhouse Chinese_House 3
+12000 killhouse Chinese2_House 3
+12010 strikeobj GAGATE_A 182 220 2 all
+12010 attackmovecell LTNK 157 163
+12010 attackmovecell MARA 157 163
+12010 attackmovecell KNIGHT 157 163
+12100 killhouse Chinese_House 3
+12100 killhouse Chinese2_House 3
+12200 killhouse Chinese_House 3
+12200 killhouse Chinese2_House 3
+12300 killhouse Chinese_House 3
+12300 killhouse Chinese2_House 3
+12400 killhouse Chinese_House 3
+12400 killhouse Chinese2_House 3
+12410 strikeobj GAGATE_A 182 220 2 all
+12410 attackmovecell LTNK 157 163
+12410 attackmovecell MARA 157 163
+12410 attackmovecell KNIGHT 157 163
+12500 killhouse Chinese_House 3
+12500 killhouse Chinese2_House 3
+12600 killhouse Chinese_House 3
+12600 killhouse Chinese2_House 3
+12700 killhouse Chinese_House 3
+12700 killhouse Chinese2_House 3
+12800 killhouse Chinese_House 3
+12800 killhouse Chinese2_House 3
+12810 strikeobj GAGATE_A 182 220 2 all
+12810 attackmovecell LTNK 157 163
+12810 attackmovecell MARA 157 163
+12810 attackmovecell KNIGHT 157 163
+12900 killhouse Chinese_House 3
+12900 killhouse Chinese2_House 3
+13000 killhouse Chinese_House 3
+13000 killhouse Chinese2_House 3
+13100 killhouse Chinese_House 3
+13100 killhouse Chinese2_House 3
+13200 killhouse Chinese_House 3
+13200 killhouse Chinese2_House 3
+13210 strikeobj GAGATE_A 182 220 2 all
+13210 attackmovecell LTNK 157 163
+13210 attackmovecell MARA 157 163
+13210 attackmovecell KNIGHT 157 163
+13300 killhouse Chinese_House 3
+13300 killhouse Chinese2_House 3
+13400 killhouse Chinese_House 3
+13400 killhouse Chinese2_House 3
+13500 killhouse Chinese_House 3
+13500 killhouse Chinese2_House 3
+13600 killhouse Chinese_House 3
+13600 killhouse Chinese2_House 3
+13610 strikeobj GAGATE_A 182 220 2 all
+13610 attackmovecell LTNK 157 163
+13610 attackmovecell MARA 157 163
+13610 attackmovecell KNIGHT 157 163
+13700 killhouse Chinese_House 3
+13700 killhouse Chinese2_House 3
+13800 killhouse Chinese_House 3
+13800 killhouse Chinese2_House 3
+13900 killhouse Chinese_House 3
+13900 killhouse Chinese2_House 3
+14000 killhouse Chinese_House 3
+14000 killhouse Chinese2_House 3
+14010 waittrigger 01000805 12000
+14020 forceshield INTRUDER 30000
+14040 strikeobj GAGATE_A 182 220 2 all
+14100 killhouse Chinese_House 3
+14100 killhouse Chinese2_House 3
+14100 spy INTRUDER 192 249
+14200 killhouse Chinese_House 3
+14200 killhouse Chinese2_House 3
+14300 killhouse Chinese_House 3
+14300 killhouse Chinese2_House 3
+14400 killhouse Chinese_House 3
+14400 killhouse Chinese2_House 3
+14500 killhouse Chinese_House 3
+14500 killhouse Chinese2_House 3
+14540 strikeobj GAGATE_A 182 220 2 all
+14600 killhouse Chinese_House 3
+14600 killhouse Chinese2_House 3
+14700 killhouse Chinese_House 3
+14700 killhouse Chinese2_House 3
+14700 spy INTRUDER 192 249
+14800 killhouse Chinese_House 3
+14800 killhouse Chinese2_House 3
+14900 killhouse Chinese_House 3
+14900 killhouse Chinese2_House 3
+15000 killhouse Chinese_House 3
+15000 killhouse Chinese2_House 3
+15040 strikeobj GAGATE_A 182 220 2 all
+15100 killhouse Chinese_House 3
+15100 killhouse Chinese2_House 3
+15200 killhouse Chinese_House 3
+15200 killhouse Chinese2_House 3
+15300 killhouse Chinese_House 3
+15300 killhouse Chinese2_House 3
+15300 spy INTRUDER 192 249
+15400 killhouse Chinese_House 3
+15400 killhouse Chinese2_House 3
+15500 killhouse Chinese_House 3
+15500 killhouse Chinese2_House 3
+15540 strikeobj GAGATE_A 182 220 2 all
+15600 killhouse Chinese_House 3
+15600 killhouse Chinese2_House 3
+15700 killhouse Chinese_House 3
+15700 killhouse Chinese2_House 3
+15800 killhouse Chinese_House 3
+15800 killhouse Chinese2_House 3
+15900 killhouse Chinese_House 3
+15900 killhouse Chinese2_House 3
+15900 spy INTRUDER 192 249
+16000 killhouse Chinese_House 3
+16000 killhouse Chinese2_House 3
+16040 strikeobj GAGATE_A 182 220 2 all
+16100 killhouse Chinese_House 3
+16100 killhouse Chinese2_House 3
+16200 killhouse Chinese_House 3
+16200 killhouse Chinese2_House 3
+16300 killhouse Chinese_House 3
+16300 killhouse Chinese2_House 3
+16400 killhouse Chinese_House 3
+16400 killhouse Chinese2_House 3
+16500 killhouse Chinese_House 3
+16500 killhouse Chinese2_House 3
+16500 spy INTRUDER 192 249
+16540 strikeobj GAGATE_A 182 220 2 all
+16600 killhouse Chinese_House 3
+16600 killhouse Chinese2_House 3
+16700 killhouse Chinese_House 3
+16700 killhouse Chinese2_House 3
+16800 killhouse Chinese_House 3
+16800 killhouse Chinese2_House 3
+16900 killhouse Chinese_House 3
+16900 killhouse Chinese2_House 3
+17000 killhouse Chinese_House 3
+17000 killhouse Chinese2_House 3
+17040 strikeobj GAGATE_A 182 220 2 all
+17100 killhouse Chinese_House 3
+17100 killhouse Chinese2_House 3
+17100 spy INTRUDER 192 249
+17200 killhouse Chinese_House 3
+17200 killhouse Chinese2_House 3
+17300 killhouse Chinese_House 3
+17300 killhouse Chinese2_House 3
+17400 killhouse Chinese_House 3
+17400 killhouse Chinese2_House 3
+17500 killhouse Chinese_House 3
+17500 killhouse Chinese2_House 3
+17540 strikeobj GAGATE_A 182 220 2 all
+17600 killhouse Chinese_House 3
+17600 killhouse Chinese2_House 3
+17700 killhouse Chinese_House 3
+17700 killhouse Chinese2_House 3
+17700 spy INTRUDER 192 249
+17800 killhouse Chinese_House 3
+17800 killhouse Chinese2_House 3
+17900 killhouse Chinese_House 3
+17900 killhouse Chinese2_House 3
+18000 killhouse Chinese_House 3
+18000 killhouse Chinese2_House 3
+18040 strikeobj GAGATE_A 182 220 2 all
+18100 killhouse Chinese_House 3
+18100 killhouse Chinese2_House 3
+18200 killhouse Chinese_House 3
+18200 killhouse Chinese2_House 3
+18300 killhouse Chinese_House 3
+18300 killhouse Chinese2_House 3
+18300 spy INTRUDER 192 249
+18400 killhouse Chinese_House 3
+18400 killhouse Chinese2_House 3
+18500 killhouse Chinese_House 3
+18500 killhouse Chinese2_House 3
+18540 strikeobj GAGATE_A 182 220 2 all
+18600 killhouse Chinese_House 3
+18600 killhouse Chinese2_House 3
+18700 killhouse Chinese_House 3
+18700 killhouse Chinese2_House 3
+18800 killhouse Chinese_House 3
+18800 killhouse Chinese2_House 3
+18900 killhouse Chinese_House 3
+18900 killhouse Chinese2_House 3
+18900 spy INTRUDER 192 249
+19000 killhouse Chinese_House 3
+19000 killhouse Chinese2_House 3
+19040 strikeobj GAGATE_A 182 220 2 all
+19100 killhouse Chinese_House 3
+19100 killhouse Chinese2_House 3
+19200 killhouse Chinese_House 3
+19200 killhouse Chinese2_House 3
+19300 killhouse Chinese_House 3
+19300 killhouse Chinese2_House 3
+19400 killhouse Chinese_House 3
+19400 killhouse Chinese2_House 3
+19500 killhouse Chinese_House 3
+19500 killhouse Chinese2_House 3
+19500 spy INTRUDER 192 249
+19540 strikeobj GAGATE_A 182 220 2 all
+19600 killhouse Chinese_House 3
+19600 killhouse Chinese2_House 3
+19700 killhouse Chinese_House 3
+19700 killhouse Chinese2_House 3
+19800 killhouse Chinese_House 3
+19800 killhouse Chinese2_House 3
+19900 killhouse Chinese_House 3
+19900 killhouse Chinese2_House 3
+20000 killhouse Chinese_House 3
+20000 killhouse Chinese2_House 3
+20100 killhouse Chinese_House 3
+20100 killhouse Chinese2_House 3
+20100 waittrigger 01000753 6000
+20110 waittrigger 01000855 6000
+20120 dump
+20200 killhouse Chinese_House 3
+20200 killhouse Chinese2_House 3
+20200 strikeobj NAFLAK 168 252 8 all
+20300 killhouse Chinese_House 3
+20300 killhouse Chinese2_House 3
+20400 killhouse Chinese_House 3
+20400 killhouse Chinese2_House 3
+20400 strikeobj NAFLAK 168 252 8 all
+20500 killhouse Chinese_House 3
+20500 killhouse Chinese2_House 3
+20600 killhouse Chinese_House 3
+20600 killhouse Chinese2_House 3
+20600 strikeobj NAFLAK 168 252 8 all
+20700 killhouse Chinese_House 3
+20700 killhouse Chinese2_House 3
+20800 killhouse Chinese_House 3
+20800 killhouse Chinese2_House 3
+20800 strikeobj NAFLAK 168 252 8 all
+20900 killhouse Chinese_House 3
+20900 killhouse Chinese2_House 3
+21000 killhouse Chinese_House 3
+21000 killhouse Chinese2_House 3
+21000 strikeobj NAFLAK 168 252 8 all
+21100 killhouse Chinese_House 3
+21100 killhouse Chinese2_House 3
+21200 killhouse Chinese_House 3
+21200 killhouse Chinese2_House 3
+21200 strikeobj NAFLAK 168 252 8 all
+21300 killhouse Chinese_House 3
+21300 killhouse Chinese2_House 3
+21400 killhouse Chinese_House 3
+21400 killhouse Chinese2_House 3
+21400 strikeobj NAFLAK 168 252 8 all
+21500 killhouse Chinese_House 3
+21500 killhouse Chinese2_House 3
+21600 killhouse Chinese_House 3
+21600 killhouse Chinese2_House 3
+21600 strikeobj NAFLAK 168 252 8 all
+21700 killhouse Chinese_House 3
+21700 killhouse Chinese2_House 3
+21800 killhouse Chinese_House 3
+21800 killhouse Chinese2_House 3
+21800 strikeobj NAFLAK 168 252 8 all
+21900 killhouse Chinese_House 3
+21900 killhouse Chinese2_House 3
+22000 killhouse Chinese_House 3
+22000 killhouse Chinese2_House 3
+22000 strikeobj NAFLAK 168 252 8 all
+22100 killhouse Chinese_House 3
+22100 killhouse Chinese2_House 3
+22200 killhouse Chinese_House 3
+22200 killhouse Chinese2_House 3
+22200 strikeobj NAFLAK 168 252 8 all
+22300 killhouse Chinese_House 3
+22300 killhouse Chinese2_House 3
+22400 killhouse Chinese_House 3
+22400 killhouse Chinese2_House 3
+22400 strikeobj NAFLAK 168 252 8 all
+22500 killhouse Chinese_House 3
+22500 killhouse Chinese2_House 3
+22600 killhouse Chinese_House 3
+22600 killhouse Chinese2_House 3
+22600 strikeobj NAFLAK 168 252 8 all
+22700 killhouse Chinese_House 3
+22700 killhouse Chinese2_House 3
+22800 killhouse Chinese_House 3
+22800 killhouse Chinese2_House 3
+22800 strikeobj NAFLAK 168 252 8 all
+22900 killhouse Chinese_House 3
+22900 killhouse Chinese2_House 3
+23000 killhouse Chinese_House 3
+23000 killhouse Chinese2_House 3
+23000 strikeobj NAFLAK 168 252 8 all
+23100 killhouse Chinese_House 3
+23100 killhouse Chinese2_House 3
+23100 waitgone NAFLAK 168 252 8 4000
+23200 killhouse Chinese_House 3
+23200 killhouse Chinese2_House 3
+23200 strikeobj SENT 176 248 18 all
+23300 killhouse Chinese_House 3
+23300 killhouse Chinese2_House 3
+23400 killhouse Chinese_House 3
+23400 killhouse Chinese2_House 3
+23400 strikeobj SENT 176 248 18 all
+23500 killhouse Chinese_House 3
+23500 killhouse Chinese2_House 3
+23600 killhouse Chinese_House 3
+23600 killhouse Chinese2_House 3
+23600 strikeobj SENT 176 248 18 all
+23700 killhouse Chinese_House 3
+23700 killhouse Chinese2_House 3
+23800 killhouse Chinese_House 3
+23800 killhouse Chinese2_House 3
+23800 strikeobj SENT 176 248 18 all
+23900 killhouse Chinese_House 3
+23900 killhouse Chinese2_House 3
+24000 killhouse Chinese_House 3
+24000 killhouse Chinese2_House 3
+24000 strikeobj SENT 176 248 18 all
+24100 killhouse Chinese_House 3
+24100 killhouse Chinese2_House 3
+24200 killhouse Chinese_House 3
+24200 killhouse Chinese2_House 3
+24200 strikeobj SENT 176 248 18 all
+24300 killhouse Chinese_House 3
+24300 killhouse Chinese2_House 3
+24400 killhouse Chinese_House 3
+24400 killhouse Chinese2_House 3
+24400 strikeobj SENT 176 248 18 all
+24500 killhouse Chinese_House 3
+24500 killhouse Chinese2_House 3
+24600 killhouse Chinese_House 3
+24600 killhouse Chinese2_House 3
+24600 strikeobj SENT 176 248 18 all
+24700 killhouse Chinese_House 3
+24700 killhouse Chinese2_House 3
+24800 killhouse Chinese_House 3
+24800 killhouse Chinese2_House 3
+24800 strikeobj SENT 176 248 18 all
+24900 killhouse Chinese_House 3
+24900 killhouse Chinese2_House 3
+25000 killhouse Chinese_House 3
+25000 killhouse Chinese2_House 3
+25000 strikeobj SENT 176 248 18 all
+25100 killhouse Chinese_House 3
+25100 killhouse Chinese2_House 3
+25200 killhouse Chinese_House 3
+25200 killhouse Chinese2_House 3
+25200 strikeobj SENT 176 248 18 all
+25300 killhouse Chinese_House 3
+25300 killhouse Chinese2_House 3
+25400 killhouse Chinese_House 3
+25400 killhouse Chinese2_House 3
+25400 strikeobj SENT 176 248 18 all
+25500 killhouse Chinese_House 3
+25500 killhouse Chinese2_House 3
+25600 killhouse Chinese_House 3
+25600 killhouse Chinese2_House 3
+25600 strikeobj HTK 178 256 14 all
+25700 killhouse Chinese_House 3
+25700 killhouse Chinese2_House 3
+25800 killhouse Chinese_House 3
+25800 killhouse Chinese2_House 3
+25800 strikeobj HTK 178 256 14 all
+25900 killhouse Chinese_House 3
+25900 killhouse Chinese2_House 3
+26000 killhouse Chinese_House 3
+26000 killhouse Chinese2_House 3
+26000 strikeobj HTK 178 256 14 all
+26100 killhouse Chinese_House 3
+26100 killhouse Chinese2_House 3
+26200 killhouse Chinese_House 3
+26200 killhouse Chinese2_House 3
+26200 strikeobj HTK 178 256 14 all
+26300 killhouse Chinese_House 3
+26300 killhouse Chinese2_House 3
+26400 killhouse Chinese_House 3
+26400 killhouse Chinese2_House 3
+26400 strikeobj HTK 178 256 14 all
+26500 killhouse Chinese_House 3
+26500 killhouse Chinese2_House 3
+26600 killhouse Chinese_House 3
+26600 killhouse Chinese2_House 3
+26600 strikeobj HTK 178 256 14 all
+26700 killhouse Chinese_House 3
+26700 killhouse Chinese2_House 3
+26800 killhouse Chinese_House 3
+26800 killhouse Chinese2_House 3
+26800 strikeobj HTK 178 256 14 all
+26900 killhouse Chinese_House 3
+26900 killhouse Chinese2_House 3
+27000 killhouse Chinese_House 3
+27000 killhouse Chinese2_House 3
+27000 strikeobj HTK 178 256 14 all
+27100 killhouse Chinese_House 3
+27100 killhouse Chinese2_House 3
+27200 killhouse Chinese_House 3
+27200 killhouse Chinese2_House 3
+27200 strikeobj HTK 178 256 14 all
+27300 killhouse Chinese_House 3
+27300 killhouse Chinese2_House 3
+27400 killhouse Chinese_House 3
+27400 killhouse Chinese2_House 3
+27400 strikeobj HTK 178 256 14 all
+27500 killhouse Chinese_House 3
+27500 killhouse Chinese2_House 3
+27600 killhouse Chinese_House 3
+27600 killhouse Chinese2_House 3
+27600 strikeobj HTK 178 256 14 all
+27700 killhouse Chinese_House 3
+27700 killhouse Chinese2_House 3
+27800 killhouse Chinese_House 3
+27800 killhouse Chinese2_House 3
+27800 strikeobj HTK 178 256 14 all
+27900 killhouse Chinese_House 3
+27900 killhouse Chinese2_House 3
+27900 findpath LTNK 236 126
+27902 findpath LTNK 129 286
+27910 listhouse ChineseAA_House
+28000 killhouse Chinese_House 3
+28000 killhouse Chinese2_House 3
+28000 strikeobj FATRAP 236 124 3 all BASIL
+28002 strikeobj YASPOT 127 286 3 all
+28005 where BASIL
+28100 killhouse Chinese_House 3
+28100 killhouse Chinese2_House 3
+28200 killhouse Chinese_House 3
+28200 killhouse Chinese2_House 3
+28300 killhouse Chinese_House 3
+28300 killhouse Chinese2_House 3
+28400 killhouse Chinese_House 3
+28400 killhouse Chinese2_House 3
+28400 where BASIL
+28500 killhouse Chinese_House 3
+28500 killhouse Chinese2_House 3
+28600 killhouse Chinese_House 3
+28600 killhouse Chinese2_House 3
+28700 killhouse Chinese_House 3
+28700 killhouse Chinese2_House 3
+28800 killhouse Chinese_House 3
+28800 killhouse Chinese2_House 3
+28900 killhouse Chinese_House 3
+28900 killhouse Chinese2_House 3
+29000 killhouse Chinese_House 3
+29000 killhouse Chinese2_House 3
+29000 where BASIL
+29010 strikeobj FATRAP 236 124 3 all BASIL
+29100 killhouse Chinese_House 3
+29100 killhouse Chinese2_House 3
+29200 killhouse Chinese_House 3
+29200 killhouse Chinese2_House 3
+29300 killhouse Chinese_House 3
+29300 killhouse Chinese2_House 3
+29400 killhouse Chinese_House 3
+29400 killhouse Chinese2_House 3
+29500 killhouse Chinese_House 3
+29500 killhouse Chinese2_House 3
+29600 killhouse Chinese_House 3
+29600 killhouse Chinese2_House 3
+29700 killhouse Chinese_House 3
+29700 killhouse Chinese2_House 3
+29800 killhouse Chinese_House 3
+29800 killhouse Chinese2_House 3
+29900 killhouse Chinese_House 3
+29900 killhouse Chinese2_House 3
+30000 killhouse Chinese_House 3
+30000 killhouse Chinese2_House 3
+30000 waitgone FATRAP 236 124 3 4000
+30010 strikeobj YASPOT 127 286 3 all
+30020 waitgone YASPOT 127 286 3 5000
+30030 where BASIL
+30040 listhouse ChineseAA_House
+30100 killhouse Chinese_House 3
+30100 killhouse Chinese2_House 3
+30200 killhouse Chinese_House 3
+30200 killhouse Chinese2_House 3
+30300 killhouse Chinese_House 3
+30300 killhouse Chinese2_House 3
+30400 killhouse Chinese_House 3
+30400 killhouse Chinese2_House 3
+30500 killhouse Chinese_House 3
+30500 killhouse Chinese2_House 3
+30600 killhouse Chinese_House 3
+30600 killhouse Chinese2_House 3
+30700 killhouse Chinese_House 3
+30700 killhouse Chinese2_House 3
+30800 killhouse Chinese_House 3
+30800 killhouse Chinese2_House 3
+30900 killhouse Chinese_House 3
+30900 killhouse Chinese2_House 3
+31000 killhouse Chinese_House 3
+31000 killhouse Chinese2_House 3
+31100 killhouse Chinese_House 3
+31100 killhouse Chinese2_House 3
+31200 killhouse Chinese_House 3
+31200 killhouse Chinese2_House 3
+31300 killhouse Chinese_House 3
+31300 killhouse Chinese2_House 3
+31400 killhouse Chinese_House 3
+31400 killhouse Chinese2_House 3
+31500 killhouse Chinese_House 3
+31500 killhouse Chinese2_House 3
+31600 killhouse Chinese_House 3
+31600 killhouse Chinese2_House 3
+31700 killhouse Chinese_House 3
+31700 killhouse Chinese2_House 3
+31800 killhouse Chinese_House 3
+31800 killhouse Chinese2_House 3
+31900 killhouse Chinese_House 3
+31900 killhouse Chinese2_House 3
+32000 killhouse Chinese_House 3
+32000 killhouse Chinese2_House 3
+32100 killhouse Chinese_House 3
+32100 killhouse Chinese2_House 3
+32100 waittrigger 01000900 9000
+32110 dump
+32200 killhouse Chinese_House 3
+32200 killhouse Chinese2_House 3
+32200 where YENGINEER
+32210 forceshield YENGINEER 20000
+32220 capture YENGINEER 185 236 1
+32250 capture YENGINEER 185 247 1
+32280 capture YENGINEER 177 236 1
+32300 killhouse Chinese_House 3
+32300 killhouse Chinese2_House 3
+32310 capture YENGINEER 177 247 1
+32400 killhouse Chinese_House 3
+32400 killhouse Chinese2_House 3
+32500 killhouse Chinese_House 3
+32500 killhouse Chinese2_House 3
+32500 where YENGINEER
+32600 killhouse Chinese_House 3
+32600 killhouse Chinese2_House 3
+32700 killhouse Chinese_House 3
+32700 killhouse Chinese2_House 3
+32800 killhouse Chinese_House 3
+32800 killhouse Chinese2_House 3
+32800 where YENGINEER
+32900 killhouse Chinese_House 3
+32900 killhouse Chinese2_House 3
+33000 killhouse Chinese_House 3
+33000 killhouse Chinese2_House 3
+33100 killhouse Chinese_House 3
+33100 killhouse Chinese2_House 3
+33100 where YENGINEER
+33200 killhouse Chinese_House 3
+33200 killhouse Chinese2_House 3
+33200 capture YENGINEER 185 236 1
+33230 capture YENGINEER 185 247 1
+33260 capture YENGINEER 177 236 1
+33290 capture YENGINEER 177 247 1
+33300 killhouse Chinese_House 3
+33300 killhouse Chinese2_House 3
+33400 killhouse Chinese_House 3
+33400 killhouse Chinese2_House 3
+33400 where YENGINEER
+33500 killhouse Chinese_House 3
+33500 killhouse Chinese2_House 3
+33600 killhouse Chinese_House 3
+33600 killhouse Chinese2_House 3
+33700 killhouse Chinese_House 3
+33700 killhouse Chinese2_House 3
+33700 where YENGINEER
+33800 killhouse Chinese_House 3
+33800 killhouse Chinese2_House 3
+33800 capture YENGINEER 185 236 1
+33830 capture YENGINEER 185 247 1
+33860 capture YENGINEER 177 236 1
+33890 capture YENGINEER 177 247 1
+33900 killhouse Chinese_House 3
+33900 killhouse Chinese2_House 3
+34000 killhouse Chinese_House 3
+34000 killhouse Chinese2_House 3
+34000 where YENGINEER
+34100 killhouse Chinese_House 3
+34100 killhouse Chinese2_House 3
+34200 killhouse Chinese_House 3
+34200 killhouse Chinese2_House 3
+34300 killhouse Chinese_House 3
+34300 killhouse Chinese2_House 3
+34400 killhouse Chinese_House 3
+34400 killhouse Chinese2_House 3
+34400 capture YENGINEER 185 236 1
+34430 capture YENGINEER 185 247 1
+34460 capture YENGINEER 177 236 1
+34490 capture YENGINEER 177 247 1
+34500 killhouse Chinese_House 3
+34500 killhouse Chinese2_House 3
+34600 killhouse Chinese_House 3
+34600 killhouse Chinese2_House 3
+34700 killhouse Chinese_House 3
+34700 killhouse Chinese2_House 3
+34800 killhouse Chinese_House 3
+34800 killhouse Chinese2_House 3
+34900 killhouse Chinese_House 3
+34900 killhouse Chinese2_House 3
+35000 killhouse Chinese_House 3
+35000 killhouse Chinese2_House 3
+35000 capture YENGINEER 185 236 1
+35100 killhouse Chinese_House 3
+35100 killhouse Chinese2_House 3
+35100 waittrigger 01000904 3000
+35110 waittrigger 01000920 3000
+35120 dump
+35200 killhouse Chinese_House 3
+35200 killhouse Chinese2_House 3
+35200 produce FOX
+35200 place FOX
+35210 where FOX
+35240 produce FOX
+35240 place FOX
+35280 produce FOX
+35280 place FOX
+35300 killhouse Chinese_House 3
+35300 killhouse Chinese2_House 3
+35320 produce FOX
+35320 place FOX
+35360 produce FOX
+35360 place FOX
+35400 killhouse Chinese_House 3
+35400 killhouse Chinese2_House 3
+35400 produce FOX
+35400 place FOX
+35440 produce FOX
+35440 place FOX
+35480 produce FOX
+35480 place FOX
+35500 killhouse Chinese_House 3
+35500 killhouse Chinese2_House 3
+35520 produce FOX
+35520 place FOX
+35560 produce FOX
+35560 place FOX
+35600 killhouse Chinese_House 3
+35600 killhouse Chinese2_House 3
+35600 produce FOX
+35600 place FOX
+35640 produce FOX
+35640 place FOX
+35680 produce FOX
+35680 place FOX
+35700 killhouse Chinese_House 3
+35700 killhouse Chinese2_House 3
+35720 produce FOX
+35720 place FOX
+35760 produce FOX
+35760 place FOX
+35800 killhouse Chinese_House 3
+35800 killhouse Chinese2_House 3
+35800 produce FOX
+35800 place FOX
+35840 produce FOX
+35840 place FOX
+35880 produce FOX
+35880 place FOX
+35900 killhouse Chinese_House 3
+35900 killhouse Chinese2_House 3
+35920 produce FOX
+35920 place FOX
+35960 produce FOX
+35960 place FOX
+36000 killhouse Chinese_House 3
+36000 killhouse Chinese2_House 3
+36000 produce FOX
+36000 place FOX
+36040 produce FOX
+36040 place FOX
+36080 produce FOX
+36080 place FOX
+36100 killhouse Chinese_House 3
+36100 killhouse Chinese2_House 3
+36120 produce FOX
+36120 place FOX
+36160 produce FOX
+36160 place FOX
+36200 killhouse Chinese_House 3
+36200 killhouse Chinese2_House 3
+36200 produce FOX
+36200 place FOX
+36210 where FOX
+36240 produce FOX
+36240 place FOX
+36280 produce FOX
+36280 place FOX
+36300 killhouse Chinese_House 3
+36300 killhouse Chinese2_House 3
+36320 produce FOX
+36320 place FOX
+36360 produce FOX
+36360 place FOX
+36400 killhouse Chinese_House 3
+36400 killhouse Chinese2_House 3
+36400 produce FOX
+36400 place FOX
+36440 produce FOX
+36440 place FOX
+36480 produce FOX
+36480 place FOX
+36500 killhouse Chinese_House 3
+36500 killhouse Chinese2_House 3
+36520 produce FOX
+36520 place FOX
+36560 produce FOX
+36560 place FOX
+36600 killhouse Chinese_House 3
+36600 killhouse Chinese2_House 3
+36600 produce FOX
+36600 place FOX
+36640 produce FOX
+36640 place FOX
+36680 produce FOX
+36680 place FOX
+36700 killhouse Chinese_House 3
+36700 killhouse Chinese2_House 3
+36720 produce FOX
+36720 place FOX
+36760 produce FOX
+36760 place FOX
+36800 killhouse Chinese_House 3
+36800 killhouse Chinese2_House 3
+36800 produce FOX
+36800 place FOX
+36840 produce FOX
+36840 place FOX
+36880 produce FOX
+36880 place FOX
+36900 killhouse Chinese_House 3
+36900 killhouse Chinese2_House 3
+36920 produce FOX
+36920 place FOX
+36960 produce FOX
+36960 place FOX
+37000 killhouse Chinese_House 3
+37000 killhouse Chinese2_House 3
+37000 produce FOX
+37000 place FOX
+37040 produce FOX
+37040 place FOX
+37080 produce FOX
+37080 place FOX
+37100 killhouse Chinese_House 3
+37100 killhouse Chinese2_House 3
+37120 produce FOX
+37120 place FOX
+37160 produce FOX
+37160 place FOX
+37200 killhouse Chinese_House 3
+37200 killhouse Chinese2_House 3
+37200 produce FOX
+37200 place FOX
+37210 where FOX
+37240 produce FOX
+37240 place FOX
+37280 produce FOX
+37280 place FOX
+37300 killhouse Chinese_House 3
+37300 killhouse Chinese2_House 3
+37320 produce FOX
+37320 place FOX
+37360 produce FOX
+37360 place FOX
+37400 killhouse Chinese_House 3
+37400 killhouse Chinese2_House 3
+37400 produce FOX
+37400 place FOX
+37440 produce FOX
+37440 place FOX
+37480 produce FOX
+37480 place FOX
+37500 killhouse Chinese_House 3
+37500 killhouse Chinese2_House 3
+37520 produce FOX
+37520 place FOX
+37560 produce FOX
+37560 place FOX
+37600 killhouse Chinese_House 3
+37600 killhouse Chinese2_House 3
+37600 produce FOX
+37600 place FOX
+37640 produce FOX
+37640 place FOX
+37680 produce FOX
+37680 place FOX
+37700 killhouse Chinese_House 3
+37700 killhouse Chinese2_House 3
+37720 produce FOX
+37720 place FOX
+37760 produce FOX
+37760 place FOX
+37800 killhouse Chinese_House 3
+37800 killhouse Chinese2_House 3
+37800 produce FOX
+37800 place FOX
+37840 produce FOX
+37840 place FOX
+37880 produce FOX
+37880 place FOX
+37900 killhouse Chinese_House 3
+37900 killhouse Chinese2_House 3
+37920 produce FOX
+37920 place FOX
+37960 produce FOX
+37960 place FOX
+38000 killhouse Chinese_House 3
+38000 killhouse Chinese2_House 3
+38000 produce FOX
+38000 place FOX
+38040 produce FOX
+38040 place FOX
+38080 produce FOX
+38080 place FOX
+38100 killhouse Chinese_House 3
+38100 killhouse Chinese2_House 3
+38120 produce FOX
+38120 place FOX
+38160 produce FOX
+38160 place FOX
+38200 killhouse Chinese_House 3
+38200 killhouse Chinese2_House 3
+38200 produce FOX
+38200 place FOX
+38210 where FOX
+38240 produce FOX
+38240 place FOX
+38280 produce FOX
+38280 place FOX
+38300 killhouse Chinese_House 3
+38300 killhouse Chinese2_House 3
+38320 produce FOX
+38320 place FOX
+38360 produce FOX
+38360 place FOX
+38400 killhouse Chinese_House 3
+38400 killhouse Chinese2_House 3
+38400 produce FOX
+38400 place FOX
+38440 produce FOX
+38440 place FOX
+38480 produce FOX
+38480 place FOX
+38500 killhouse Chinese_House 3
+38500 killhouse Chinese2_House 3
+38520 produce FOX
+38520 place FOX
+38560 produce FOX
+38560 place FOX
+38600 killhouse Chinese_House 3
+38600 killhouse Chinese2_House 3
+38600 produce FOX
+38600 place FOX
+38640 produce FOX
+38640 place FOX
+38680 produce FOX
+38680 place FOX
+38700 killhouse Chinese_House 3
+38700 killhouse Chinese2_House 3
+38720 produce FOX
+38720 place FOX
+38760 produce FOX
+38760 place FOX
+38800 killhouse Chinese_House 3
+38800 killhouse Chinese2_House 3
+38800 produce FOX
+38800 place FOX
+38840 produce FOX
+38840 place FOX
+38880 produce FOX
+38880 place FOX
+38900 killhouse Chinese_House 3
+38900 killhouse Chinese2_House 3
+38920 produce FOX
+38920 place FOX
+38960 produce FOX
+38960 place FOX
+39000 killhouse Chinese_House 3
+39000 killhouse Chinese2_House 3
+39000 produce FOX
+39000 place FOX
+39040 produce FOX
+39040 place FOX
+39080 produce FOX
+39080 place FOX
+39100 killhouse Chinese_House 3
+39100 killhouse Chinese2_House 3
+39120 produce FOX
+39120 place FOX
+39160 produce FOX
+39160 place FOX
+39200 killhouse Chinese_House 3
+39200 killhouse Chinese2_House 3
+39200 produce FOX
+39200 place FOX
+39210 where FOX
+39240 produce FOX
+39240 place FOX
+39280 produce FOX
+39280 place FOX
+39300 killhouse Chinese_House 3
+39300 killhouse Chinese2_House 3
+39320 produce FOX
+39320 place FOX
+39360 produce FOX
+39360 place FOX
+39400 killhouse Chinese_House 3
+39400 killhouse Chinese2_House 3
+39400 produce FOX
+39400 place FOX
+39440 produce FOX
+39440 place FOX
+39480 produce FOX
+39480 place FOX
+39500 killhouse Chinese_House 3
+39500 killhouse Chinese2_House 3
+39520 produce FOX
+39520 place FOX
+39560 produce FOX
+39560 place FOX
+39600 killhouse Chinese_House 3
+39600 killhouse Chinese2_House 3
+39600 produce FOX
+39600 place FOX
+39640 produce FOX
+39640 place FOX
+39680 produce FOX
+39680 place FOX
+39700 killhouse Chinese_House 3
+39700 killhouse Chinese2_House 3
+39720 produce FOX
+39720 place FOX
+39760 produce FOX
+39760 place FOX
+39800 killhouse Chinese_House 3
+39800 killhouse Chinese2_House 3
+39800 produce FOX
+39800 place FOX
+39840 produce FOX
+39840 place FOX
+39880 produce FOX
+39880 place FOX
+39900 killhouse Chinese_House 3
+39900 killhouse Chinese2_House 3
+39920 produce FOX
+39920 place FOX
+39960 produce FOX
+39960 place FOX
+40000 killhouse Chinese_House 3
+40000 killhouse Chinese2_House 3
+40000 produce FOX
+40000 place FOX
+40040 produce FOX
+40040 place FOX
+40080 produce FOX
+40080 place FOX
+40100 killhouse Chinese_House 3
+40100 killhouse Chinese2_House 3
+40120 produce FOX
+40120 place FOX
+40160 produce FOX
+40160 place FOX
+40200 killhouse Chinese_House 3
+40200 killhouse Chinese2_House 3
+40200 produce FOX
+40200 place FOX
+40210 where FOX
+40240 produce FOX
+40240 place FOX
+40280 produce FOX
+40280 place FOX
+40300 killhouse Chinese_House 3
+40300 killhouse Chinese2_House 3
+40320 produce FOX
+40320 place FOX
+40360 produce FOX
+40360 place FOX
+40400 killhouse Chinese_House 3
+40400 killhouse Chinese2_House 3
+40400 produce FOX
+40400 place FOX
+40440 produce FOX
+40440 place FOX
+40480 produce FOX
+40480 place FOX
+40500 killhouse Chinese_House 3
+40500 killhouse Chinese2_House 3
+40520 produce FOX
+40520 place FOX
+40560 produce FOX
+40560 place FOX
+40600 killhouse Chinese_House 3
+40600 killhouse Chinese2_House 3
+40600 produce FOX
+40600 place FOX
+40640 produce FOX
+40640 place FOX
+40680 produce FOX
+40680 place FOX
+40700 killhouse Chinese_House 3
+40700 killhouse Chinese2_House 3
+40720 produce FOX
+40720 place FOX
+40760 produce FOX
+40760 place FOX
+40800 killhouse Chinese_House 3
+40800 killhouse Chinese2_House 3
+40800 produce FOX
+40800 place FOX
+40840 produce FOX
+40840 place FOX
+40880 produce FOX
+40880 place FOX
+40900 killhouse Chinese_House 3
+40900 killhouse Chinese2_House 3
+40920 produce FOX
+40920 place FOX
+40960 produce FOX
+40960 place FOX
+41000 killhouse Chinese_House 3
+41000 killhouse Chinese2_House 3
+41000 produce FOX
+41000 place FOX
+41040 produce FOX
+41040 place FOX
+41080 produce FOX
+41080 place FOX
+41100 killhouse Chinese_House 3
+41100 killhouse Chinese2_House 3
+41120 produce FOX
+41120 place FOX
+41160 produce FOX
+41160 place FOX
+41200 killhouse Chinese_House 3
+41200 killhouse Chinese2_House 3
+41200 produce FOX
+41200 place FOX
+41210 where FOX
+41240 produce FOX
+41240 place FOX
+41280 produce FOX
+41280 place FOX
+41300 killhouse Chinese_House 3
+41300 killhouse Chinese2_House 3
+41320 produce FOX
+41320 place FOX
+41360 produce FOX
+41360 place FOX
+41400 killhouse Chinese_House 3
+41400 killhouse Chinese2_House 3
+41400 produce FOX
+41400 place FOX
+41440 produce FOX
+41440 place FOX
+41480 produce FOX
+41480 place FOX
+41500 killhouse Chinese_House 3
+41500 killhouse Chinese2_House 3
+41520 produce FOX
+41520 place FOX
+41560 produce FOX
+41560 place FOX
+41600 killhouse Chinese_House 3
+41600 killhouse Chinese2_House 3
+41600 produce FOX
+41600 place FOX
+41640 produce FOX
+41640 place FOX
+41680 produce FOX
+41680 place FOX
+41700 killhouse Chinese_House 3
+41700 killhouse Chinese2_House 3
+41720 produce FOX
+41720 place FOX
+41760 produce FOX
+41760 place FOX
+41800 killhouse Chinese_House 3
+41800 killhouse Chinese2_House 3
+41800 produce FOX
+41800 place FOX
+41840 produce FOX
+41840 place FOX
+41880 produce FOX
+41880 place FOX
+41900 killhouse Chinese_House 3
+41900 killhouse Chinese2_House 3
+41920 produce FOX
+41920 place FOX
+41960 produce FOX
+41960 place FOX
+42000 killhouse Chinese_House 3
+42000 killhouse Chinese2_House 3
+42000 produce FOX
+42000 place FOX
+42040 produce FOX
+42040 place FOX
+42080 produce FOX
+42080 place FOX
+42100 killhouse Chinese_House 3
+42100 killhouse Chinese2_House 3
+42120 produce FOX
+42120 place FOX
+42160 produce FOX
+42160 place FOX
+42200 killhouse Chinese_House 3
+42200 killhouse Chinese2_House 3
+42200 produce FOX
+42200 place FOX
+42210 where FOX
+42240 produce FOX
+42240 place FOX
+42280 produce FOX
+42280 place FOX
+42300 killhouse Chinese_House 3
+42300 killhouse Chinese2_House 3
+42320 produce FOX
+42320 place FOX
+42360 produce FOX
+42360 place FOX
+42400 killhouse Chinese_House 3
+42400 killhouse Chinese2_House 3
+42400 produce FOX
+42400 place FOX
+42440 produce FOX
+42440 place FOX
+42480 produce FOX
+42480 place FOX
+42500 killhouse Chinese_House 3
+42500 killhouse Chinese2_House 3
+42520 produce FOX
+42520 place FOX
+42560 produce FOX
+42560 place FOX
+42600 killhouse Chinese_House 3
+42600 killhouse Chinese2_House 3
+42600 produce FOX
+42600 place FOX
+42640 produce FOX
+42640 place FOX
+42680 produce FOX
+42680 place FOX
+42700 killhouse Chinese_House 3
+42700 killhouse Chinese2_House 3
+42720 produce FOX
+42720 place FOX
+42760 produce FOX
+42760 place FOX
+42800 killhouse Chinese_House 3
+42800 killhouse Chinese2_House 3
+42800 produce FOX
+42800 place FOX
+42840 produce FOX
+42840 place FOX
+42880 produce FOX
+42880 place FOX
+42900 killhouse Chinese_House 3
+42900 killhouse Chinese2_House 3
+42920 produce FOX
+42920 place FOX
+42960 produce FOX
+42960 place FOX
+43000 killhouse Chinese_House 3
+43000 killhouse Chinese2_House 3
+43000 produce FOX
+43000 place FOX
+43040 produce FOX
+43040 place FOX
+43080 produce FOX
+43080 place FOX
+43100 killhouse Chinese_House 3
+43100 killhouse Chinese2_House 3
+43120 produce FOX
+43120 place FOX
+43160 produce FOX
+43160 place FOX
+43200 killhouse Chinese_House 3
+43200 killhouse Chinese2_House 3
+43200 produce FOX
+43200 place FOX
+43210 where FOX
+43240 produce FOX
+43240 place FOX
+43280 produce FOX
+43280 place FOX
+43300 killhouse Chinese_House 3
+43300 killhouse Chinese2_House 3
+43320 produce FOX
+43320 place FOX
+43360 produce FOX
+43360 place FOX
+43400 killhouse Chinese_House 3
+43400 killhouse Chinese2_House 3
+43400 produce FOX
+43400 place FOX
+43440 produce FOX
+43440 place FOX
+43480 produce FOX
+43480 place FOX
+43500 killhouse Chinese_House 3
+43500 killhouse Chinese2_House 3
+43520 produce FOX
+43520 place FOX
+43560 produce FOX
+43560 place FOX
+43600 killhouse Chinese_House 3
+43600 killhouse Chinese2_House 3
+43600 produce FOX
+43600 place FOX
+43640 produce FOX
+43640 place FOX
+43680 produce FOX
+43680 place FOX
+43700 killhouse Chinese_House 3
+43700 killhouse Chinese2_House 3
+43720 produce FOX
+43720 place FOX
+43760 produce FOX
+43760 place FOX
+43800 killhouse Chinese_House 3
+43800 killhouse Chinese2_House 3
+43800 produce FOX
+43800 place FOX
+43840 produce FOX
+43840 place FOX
+43880 produce FOX
+43880 place FOX
+43900 killhouse Chinese_House 3
+43900 killhouse Chinese2_House 3
+43920 produce FOX
+43920 place FOX
+43960 produce FOX
+43960 place FOX
+44000 killhouse Chinese_House 3
+44000 killhouse Chinese2_House 3
+44000 produce FOX
+44000 place FOX
+44040 produce FOX
+44040 place FOX
+44080 produce FOX
+44080 place FOX
+44100 killhouse Chinese_House 3
+44100 killhouse Chinese2_House 3
+44120 produce FOX
+44120 place FOX
+44160 produce FOX
+44160 place FOX
+44200 killhouse Chinese_House 3
+44200 killhouse Chinese2_House 3
+44200 produce FOX
+44200 place FOX
+44210 where FOX
+44240 produce FOX
+44240 place FOX
+44280 produce FOX
+44280 place FOX
+44300 killhouse Chinese_House 3
+44300 killhouse Chinese2_House 3
+44320 produce FOX
+44320 place FOX
+44360 produce FOX
+44360 place FOX
+44400 killhouse Chinese_House 3
+44400 killhouse Chinese2_House 3
+44400 produce FOX
+44400 place FOX
+44440 produce FOX
+44440 place FOX
+44480 produce FOX
+44480 place FOX
+44500 killhouse Chinese_House 3
+44500 killhouse Chinese2_House 3
+44520 produce FOX
+44520 place FOX
+44560 produce FOX
+44560 place FOX
+44600 killhouse Chinese_House 3
+44600 killhouse Chinese2_House 3
+44600 produce FOX
+44600 place FOX
+44640 produce FOX
+44640 place FOX
+44680 produce FOX
+44680 place FOX
+44700 killhouse Chinese_House 3
+44700 killhouse Chinese2_House 3
+44720 produce FOX
+44720 place FOX
+44760 produce FOX
+44760 place FOX
+44800 killhouse Chinese_House 3
+44800 killhouse Chinese2_House 3
+44800 produce FOX
+44800 place FOX
+44840 produce FOX
+44840 place FOX
+44880 produce FOX
+44880 place FOX
+44900 killhouse Chinese_House 3
+44900 killhouse Chinese2_House 3
+44920 produce FOX
+44920 place FOX
+44960 produce FOX
+44960 place FOX
+45000 killhouse Chinese_House 3
+45000 killhouse Chinese2_House 3
+45000 produce FOX
+45000 place FOX
+45100 killhouse Chinese_House 3
+45100 killhouse Chinese2_House 3
+45100 dump
+45110 waittrigger 01000942 9000
+45150 where CNTR
+45200 killhouse Chinese_House 3
+45200 killhouse Chinese2_House 3
+45200 forceattack FOX 115 162
+45220 where FOX
+45300 killhouse Chinese_House 3
+45300 killhouse Chinese2_House 3
+45350 where CNTR
+45400 killhouse Chinese_House 3
+45400 killhouse Chinese2_House 3
+45500 killhouse Chinese_House 3
+45500 killhouse Chinese2_House 3
+45550 where CNTR
+45600 killhouse Chinese_House 3
+45600 killhouse Chinese2_House 3
+45600 forceattack FOX 115 162
+45620 where FOX
+45700 killhouse Chinese_House 3
+45700 killhouse Chinese2_House 3
+45750 where CNTR
+45800 killhouse Chinese_House 3
+45800 killhouse Chinese2_House 3
+45900 killhouse Chinese_House 3
+45900 killhouse Chinese2_House 3
+45950 where CNTR
+46000 killhouse Chinese_House 3
+46000 killhouse Chinese2_House 3
+46000 forceattack FOX 115 162
+46100 killhouse Chinese_House 3
+46100 killhouse Chinese2_House 3
+46100 waittrigger 01000948 4000
+46110 waittrigger 01000774 6000
+46120 dump
+46130 waittrigger 01000763 6000
+46200 killhouse Chinese_House 3
+46200 killhouse Chinese2_House 3
+46200 forceshield LIBRA 500
+46210 move LIBRA 104 96
+46220 where LIBRA
+46300 killhouse Chinese_House 3
+46300 killhouse Chinese2_House 3
+46400 killhouse Chinese_House 3
+46400 killhouse Chinese2_House 3
+46410 move LIBRA 104 96
+46500 killhouse Chinese_House 3
+46500 killhouse Chinese2_House 3
+46500 forceshield LIBRA 500
+46600 killhouse Chinese_House 3
+46600 killhouse Chinese2_House 3
+46610 move LIBRA 104 96
+46620 where LIBRA
+46700 killhouse Chinese_House 3
+46700 killhouse Chinese2_House 3
+46800 killhouse Chinese_House 3
+46800 killhouse Chinese2_House 3
+46800 forceshield LIBRA 500
+46810 move LIBRA 104 96
+46900 killhouse Chinese_House 3
+46900 killhouse Chinese2_House 3
+47000 killhouse Chinese_House 3
+47000 killhouse Chinese2_House 3
+47020 where LIBRA
+47100 killhouse Chinese_House 3
+47100 killhouse Chinese2_House 3
+47100 forceshield LIBRA 500
+47100 waittrigger 01000980 4000
+47110 waittrigger 01001002 6000
+47200 killhouse Chinese_House 3
+47200 killhouse Chinese2_House 3
+47200 strikeobj NAIRON 108 177 2 all
+47300 killhouse Chinese_House 3
+47300 killhouse Chinese2_House 3
+47400 killhouse Chinese_House 3
+47400 killhouse Chinese2_House 3
+47400 forceshield LIBRA 500
+47400 strikeobj NAIRON 108 177 2 all
+47420 where LIBRA
+47500 killhouse Chinese_House 3
+47500 killhouse Chinese2_House 3
+47600 killhouse Chinese_House 3
+47600 killhouse Chinese2_House 3
+47600 strikeobj NAIRON 108 177 2 all
+47700 killhouse Chinese_House 3
+47700 killhouse Chinese2_House 3
+47700 forceshield LIBRA 500
+47800 killhouse Chinese_House 3
+47800 killhouse Chinese2_House 3
+47800 strikeobj NAIRON 108 177 2 all
+47820 where LIBRA
+47900 killhouse Chinese_House 3
+47900 killhouse Chinese2_House 3
+48000 killhouse Chinese_House 3
+48000 killhouse Chinese2_House 3
+48000 forceshield LIBRA 500
+48000 strikeobj NAIRON 108 177 2 all
+48100 killhouse Chinese_House 3
+48100 killhouse Chinese2_House 3
+48200 killhouse Chinese_House 3
+48200 killhouse Chinese2_House 3
+48200 strikeobj NAIRON 108 177 2 all
+48220 where LIBRA
+48300 killhouse Chinese_House 3
+48300 killhouse Chinese2_House 3
+48300 forceshield LIBRA 500
+48400 killhouse Chinese_House 3
+48400 killhouse Chinese2_House 3
+48400 strikeobj NAIRON 108 177 2 all
+48500 killhouse Chinese_House 3
+48500 killhouse Chinese2_House 3
+48600 killhouse Chinese_House 3
+48600 killhouse Chinese2_House 3
+48600 forceshield LIBRA 500
+48600 strikeobj NAIRON 108 177 2 all
+48620 where LIBRA
+48700 killhouse Chinese_House 3
+48700 killhouse Chinese2_House 3
+48800 killhouse Chinese_House 3
+48800 killhouse Chinese2_House 3
+48800 strikeobj NAIRON 108 177 2 all
+48900 killhouse Chinese_House 3
+48900 killhouse Chinese2_House 3
+48900 forceshield LIBRA 500
+49000 killhouse Chinese_House 3
+49000 killhouse Chinese2_House 3
+49000 strikeobj NAIRON 108 177 2 all
+49020 where LIBRA
+49100 killhouse Chinese_House 3
+49100 killhouse Chinese2_House 3
+49200 killhouse Chinese_House 3
+49200 killhouse Chinese2_House 3
+49200 forceshield LIBRA 500
+49200 strikeobj NAIRON 108 177 2 all
+49300 killhouse Chinese_House 3
+49300 killhouse Chinese2_House 3
+49400 killhouse Chinese_House 3
+49400 killhouse Chinese2_House 3
+49400 strikeobj NAIRON 108 177 2 all
+49420 where LIBRA
+49500 killhouse Chinese_House 3
+49500 killhouse Chinese2_House 3
+49500 forceshield LIBRA 500
+49600 killhouse Chinese_House 3
+49600 killhouse Chinese2_House 3
+49600 strikeobj NAIRON 108 177 2 all
+49700 killhouse Chinese_House 3
+49700 killhouse Chinese2_House 3
+49800 killhouse Chinese_House 3
+49800 killhouse Chinese2_House 3
+49800 forceshield LIBRA 500
+49800 strikeobj NAIRON 108 177 2 all
+49820 where LIBRA
+49900 killhouse Chinese_House 3
+49900 killhouse Chinese2_House 3
+50000 killhouse Chinese_House 3
+50000 killhouse Chinese2_House 3
+50000 strikeobj NAIRON 108 177 2 all
+50100 killhouse Chinese_House 3
+50100 killhouse Chinese2_House 3
+50100 forceshield LIBRA 500
+50100 waitgone NAIRON 108 177 1 9000
+50110 waittrigger 01001058 300
+50200 killhouse Chinese_House 3
+50200 killhouse Chinese2_House 3
+50200 strikeobj IDRAG 84 170 8 all
+50220 where LIBRA
+50300 killhouse Chinese_House 3
+50300 killhouse Chinese2_House 3
+50400 killhouse Chinese_House 3
+50400 killhouse Chinese2_House 3
+50400 forceshield LIBRA 500
+50400 strikeobj IDRAG 84 170 8 all
+50500 killhouse Chinese_House 3
+50500 killhouse Chinese2_House 3
+50600 killhouse Chinese_House 3
+50600 killhouse Chinese2_House 3
+50600 strikeobj IDRAG 84 170 8 all
+50620 where LIBRA
+50700 killhouse Chinese_House 3
+50700 killhouse Chinese2_House 3
+50700 forceshield LIBRA 500
+50800 killhouse Chinese_House 3
+50800 killhouse Chinese2_House 3
+50800 strikeobj IDRAG 84 170 8 all
+50900 killhouse Chinese_House 3
+50900 killhouse Chinese2_House 3
+51000 killhouse Chinese_House 3
+51000 killhouse Chinese2_House 3
+51000 forceshield LIBRA 500
+51000 strikeobj IDRAG 84 170 8 all
+51020 where LIBRA
+51100 killhouse Chinese_House 3
+51100 killhouse Chinese2_House 3
+51200 killhouse Chinese_House 3
+51200 killhouse Chinese2_House 3
+51200 strikeobj IDRAG 84 170 8 all
+51300 killhouse Chinese_House 3
+51300 killhouse Chinese2_House 3
+51300 forceshield LIBRA 500
+51400 killhouse Chinese_House 3
+51400 killhouse Chinese2_House 3
+51400 strikeobj IDRAG 84 170 8 all
+51420 where LIBRA
+51500 killhouse Chinese_House 3
+51500 killhouse Chinese2_House 3
+51600 killhouse Chinese_House 3
+51600 killhouse Chinese2_House 3
+51600 forceshield LIBRA 500
+51600 strikeobj IDRAG 84 170 8 all
+51700 killhouse Chinese_House 3
+51700 killhouse Chinese2_House 3
+51800 killhouse Chinese_House 3
+51800 killhouse Chinese2_House 3
+51800 strikeobj IDRAG 84 170 8 all
+51820 where LIBRA
+51900 killhouse Chinese_House 3
+51900 killhouse Chinese2_House 3
+51900 forceshield LIBRA 500
+52000 killhouse Chinese_House 3
+52000 killhouse Chinese2_House 3
+52000 strikeobj IDRAG 84 170 8 all
+52100 killhouse Chinese_House 3
+52100 killhouse Chinese2_House 3
+52100 waitgone IDRAG 84 170 6 6000
+52200 killhouse Chinese_House 3
+52200 killhouse Chinese2_House 3
+52200 forceshield LIBRA 500
+52200 strikeobj IDRAG 84 154 8 all
+52220 where LIBRA
+52300 killhouse Chinese_House 3
+52300 killhouse Chinese2_House 3
+52400 killhouse Chinese_House 3
+52400 killhouse Chinese2_House 3
+52400 strikeobj IDRAG 84 154 8 all
+52500 killhouse Chinese_House 3
+52500 killhouse Chinese2_House 3
+52500 forceshield LIBRA 500
+52600 killhouse Chinese_House 3
+52600 killhouse Chinese2_House 3
+52600 strikeobj IDRAG 84 154 8 all
+52620 where LIBRA
+52700 killhouse Chinese_House 3
+52700 killhouse Chinese2_House 3
+52800 killhouse Chinese_House 3
+52800 killhouse Chinese2_House 3
+52800 forceshield LIBRA 500
+52800 strikeobj IDRAG 84 154 8 all
+52900 killhouse Chinese_House 3
+52900 killhouse Chinese2_House 3
+53000 killhouse Chinese_House 3
+53000 killhouse Chinese2_House 3
+53000 strikeobj IDRAG 84 154 8 all
+53020 where LIBRA
+53100 killhouse Chinese_House 3
+53100 killhouse Chinese2_House 3
+53100 forceshield LIBRA 500
+53200 killhouse Chinese_House 3
+53200 killhouse Chinese2_House 3
+53200 strikeobj IDRAG 84 154 8 all
+53300 killhouse Chinese_House 3
+53300 killhouse Chinese2_House 3
+53400 killhouse Chinese_House 3
+53400 killhouse Chinese2_House 3
+53400 forceshield LIBRA 500
+53400 strikeobj IDRAG 84 154 8 all
+53420 where LIBRA
+53500 killhouse Chinese_House 3
+53500 killhouse Chinese2_House 3
+53600 killhouse Chinese_House 3
+53600 killhouse Chinese2_House 3
+53600 strikeobj IDRAG 84 154 8 all
+53700 killhouse Chinese_House 3
+53700 killhouse Chinese2_House 3
+53700 forceshield LIBRA 500
+53800 killhouse Chinese_House 3
+53800 killhouse Chinese2_House 3
+53800 strikeobj IDRAG 84 154 8 all
+53820 where LIBRA
+53900 killhouse Chinese_House 3
+53900 killhouse Chinese2_House 3
+54000 killhouse Chinese_House 3
+54000 killhouse Chinese2_House 3
+54000 forceshield LIBRA 500
+54000 strikeobj IDRAG 84 154 8 all
+54100 killhouse Chinese_House 3
+54100 killhouse Chinese2_House 3
+54100 waittrigger 01001065 6000
+54110 waittrigger 01001148 6000
+54200 killhouse Chinese_House 3
+54200 killhouse Chinese2_House 3
+54200 move LIBRA 59 165
+54220 where LIBRA
+54300 killhouse Chinese_House 3
+54300 killhouse Chinese2_House 3
+54300 forceshield LIBRA 500
+54400 killhouse Chinese_House 3
+54400 killhouse Chinese2_House 3
+54500 killhouse Chinese_House 3
+54500 killhouse Chinese2_House 3
+54500 move LIBRA 59 165
+54600 killhouse Chinese_House 3
+54600 killhouse Chinese2_House 3
+54600 forceshield LIBRA 500
+54620 where LIBRA
+54700 killhouse Chinese_House 3
+54700 killhouse Chinese2_House 3
+54800 killhouse Chinese_House 3
+54800 killhouse Chinese2_House 3
+54800 move LIBRA 59 165
+54900 killhouse Chinese_House 3
+54900 killhouse Chinese2_House 3
+54900 forceshield LIBRA 500
+55000 killhouse Chinese_House 3
+55000 killhouse Chinese2_House 3
+55020 where LIBRA
+55100 killhouse Chinese_House 3
+55100 killhouse Chinese2_House 3
+55100 move LIBRA 59 165
+55200 killhouse Chinese_House 3
+55200 killhouse Chinese2_House 3
+55200 forceshield LIBRA 500
+55300 killhouse Chinese_House 3
+55300 killhouse Chinese2_House 3
+55400 killhouse Chinese_House 3
+55400 killhouse Chinese2_House 3
+55400 move LIBRA 59 165
+55420 where LIBRA
+55500 killhouse Chinese_House 3
+55500 killhouse Chinese2_House 3
+55500 forceshield LIBRA 500
+55600 killhouse Chinese_House 3
+55600 killhouse Chinese2_House 3
+55700 killhouse Chinese_House 3
+55700 killhouse Chinese2_House 3
+55700 move LIBRA 59 165
+55800 killhouse Chinese_House 3
+55800 killhouse Chinese2_House 3
+55800 forceshield LIBRA 500
+55820 where LIBRA
+55900 killhouse Chinese_House 3
+55900 killhouse Chinese2_House 3
+56000 killhouse Chinese_House 3
+56000 killhouse Chinese2_House 3
+56000 move LIBRA 59 165
+56100 killhouse Chinese_House 3
+56100 killhouse Chinese2_House 3
+56100 waitcell LIBRA 59 165 3 6000
+56110 where CNTR
+56120 select LIBRA
+56121 command StopObject
+56124 command DeployObject
+56200 killhouse Chinese_House 3
+56200 killhouse Chinese2_House 3
+56220 where LIBRA
+56300 killhouse Chinese_House 3
+56300 killhouse Chinese2_House 3
+56400 killhouse Chinese_House 3
+56400 killhouse Chinese2_House 3
+56420 select LIBRA
+56421 command StopObject
+56424 command DeployObject
+56500 killhouse Chinese_House 3
+56500 killhouse Chinese2_House 3
+56600 killhouse Chinese_House 3
+56600 killhouse Chinese2_House 3
+56620 where LIBRA
+56700 killhouse Chinese_House 3
+56700 killhouse Chinese2_House 3
+56720 select LIBRA
+56721 command StopObject
+56724 command DeployObject
+56800 killhouse Chinese_House 3
+56800 killhouse Chinese2_House 3
+56900 killhouse Chinese_House 3
+56900 killhouse Chinese2_House 3
+57000 killhouse Chinese_House 3
+57000 killhouse Chinese2_House 3
+57020 where LIBRA
+57020 select LIBRA
+57021 command StopObject
+57024 command DeployObject
+57100 killhouse Chinese_House 3
+57100 killhouse Chinese2_House 3
+57200 killhouse Chinese_House 3
+57200 killhouse Chinese2_House 3
+57300 killhouse Chinese_House 3
+57300 killhouse Chinese2_House 3
+57320 select LIBRA
+57321 command StopObject
+57324 command DeployObject
+57400 killhouse Chinese_House 3
+57400 killhouse Chinese2_House 3
+57420 where LIBRA
+57500 killhouse Chinese_House 3
+57500 killhouse Chinese2_House 3
+57600 killhouse Chinese_House 3
+57600 killhouse Chinese2_House 3
+57700 killhouse Chinese_House 3
+57700 killhouse Chinese2_House 3
+57700 waittrigger 01001172 3000
+57710 waittrigger 01001255 12000
+57800 killhouse Chinese_House 3
+57800 killhouse Chinese2_House 3
+57820 where LIBRA
+57900 killhouse Chinese_House 3
+57900 killhouse Chinese2_House 3
+58000 killhouse Chinese_House 3
+58000 killhouse Chinese2_House 3
+58100 killhouse Chinese_House 3
+58100 killhouse Chinese2_House 3
+58200 killhouse Chinese_House 3
+58200 killhouse Chinese2_House 3
+58220 where LIBRA
+58300 killhouse Chinese_House 3
+58300 killhouse Chinese2_House 3
+58400 killhouse Chinese_House 3
+58400 killhouse Chinese2_House 3
+58500 killhouse Chinese_House 3
+58500 killhouse Chinese2_House 3
+58600 killhouse Chinese_House 3
+58600 killhouse Chinese2_House 3
+58620 where LIBRA
+58700 killhouse Chinese_House 3
+58700 killhouse Chinese2_House 3
+58800 killhouse Chinese_House 3
+58800 killhouse Chinese2_House 3
+58900 killhouse Chinese_House 3
+58900 killhouse Chinese2_House 3
+59000 killhouse Chinese_House 3
+59000 killhouse Chinese2_House 3
+59020 where LIBRA
+59100 killhouse Chinese_House 3
+59100 killhouse Chinese2_House 3
+59200 killhouse Chinese_House 3
+59200 killhouse Chinese2_House 3
+59300 killhouse Chinese_House 3
+59300 killhouse Chinese2_House 3
+59400 killhouse Chinese_House 3
+59400 killhouse Chinese2_House 3
+59420 where LIBRA
+59500 killhouse Chinese_House 3
+59500 killhouse Chinese2_House 3
+59600 killhouse Chinese_House 3
+59600 killhouse Chinese2_House 3
+59700 killhouse Chinese_House 3
+59700 killhouse Chinese2_House 3
+59800 killhouse Chinese_House 3
+59800 killhouse Chinese2_House 3
+59820 where LIBRA
+59900 killhouse Chinese_House 3
+59900 killhouse Chinese2_House 3
+60000 killhouse Chinese_House 3
+60000 killhouse Chinese2_House 3
+60600 quit
