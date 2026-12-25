@@ -1,9 +1,9 @@
 ; Mental Omega Epsilon 13 The Conqueror [EDILEMMA], objective 2: a Topol-M taken by mind control is driven to the outpost by the map.
 ; The map makes the Topol-M (ICBM) unselectable, so the player cannot move one he has taken. A team of his own house (01000176) waits without members,
 ; recruits it as soon as the Adept holds it, and drives it to 144,275 and 144,289, where it counts and disappears.
-; Forced: objective 1 (the reactors are destroyed), the player's units are invulnerable, and the other Topol-Ms are destroyed so that none escapes.
-; By orders: an Adept (YURI) walks to the parade route and a click on the passing Topol-M takes it.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent133 -Script src-agent133/tests/autotest/mo-edilemma-topol.txt -Mods MentalOmega -Map EDILEMMA.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST   (action|where ICBM of PsiC)|trigger fired frame [0-9]+: 0100(0038|0346|0162|0340)|AUTOTEST wait|Game end|Exception"
+; Forced: objective 1 (the reactors are destroyed), the player's units are invulnerable, the escorts of the convoy are destroyed as it passes, and the other Topol-Ms are destroyed so that none escapes.
+; By orders: an Adept (YURI) walks to the parade route and clicks across the road, repeated while the convoy passes, take the first Topol-M under one of them.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-edilemma-topol.txt -Mods MentalOmega -Map EDILEMMA.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST   (action|where ICBM of PsiC)|trigger fired frame [0-9]+: 0100(0038|0346|0162|0340)|AUTOTEST wait|Game end|Exception"
 ; Expected: "action YURI on ICBM: Attack", trigger 01000038 "Topol Run Yuri" springs, the Topol-M goes from 205,129 to 144,289, and 01000346
 ; "1x ICBM" springs near frame 9125, followed by 01000162 "[Ob2] Complete".
 1 triggerlog 1
@@ -13,10 +13,179 @@
 502 kill NANRCT
 504 waittrigger 01000085 600
 506 waittrigger 01000158 4000
-520 move YURI 203 131
-2310 clickon YURI 205 129
+510 move YURI 203 131
+512 forceshield YURI 9000
+2159 kill SP_HTNK
+2159 kill SCAR
+2159 kill HTNK
+2160 clickon YURI 205 127
+2160 clickon YURI 205 128
+2160 clickon YURI 205 129
+2160 clickon YURI 205 130
+2160 clickon YURI 205 131
+2160 clickon YURI 205 132
+2160 clickon YURI 205 133
+2160 clickon YURI 205 134
+2160 clickon YURI 205 135
+2179 kill SP_HTNK
+2179 kill SCAR
+2179 kill HTNK
+2180 clickon YURI 205 127
+2180 clickon YURI 205 128
+2180 clickon YURI 205 129
+2180 clickon YURI 205 130
+2180 clickon YURI 205 131
+2180 clickon YURI 205 132
+2180 clickon YURI 205 133
+2180 clickon YURI 205 134
+2180 clickon YURI 205 135
+2199 kill SP_HTNK
+2199 kill SCAR
+2199 kill HTNK
+2200 clickon YURI 205 127
+2200 clickon YURI 205 128
+2200 clickon YURI 205 129
+2200 clickon YURI 205 130
+2200 clickon YURI 205 131
+2200 clickon YURI 205 132
+2200 clickon YURI 205 133
+2200 clickon YURI 205 134
+2200 clickon YURI 205 135
+2219 kill SP_HTNK
+2219 kill SCAR
+2219 kill HTNK
+2220 clickon YURI 205 127
+2220 clickon YURI 205 128
+2220 clickon YURI 205 129
+2220 clickon YURI 205 130
+2220 clickon YURI 205 131
+2220 clickon YURI 205 132
+2220 clickon YURI 205 133
+2220 clickon YURI 205 134
+2220 clickon YURI 205 135
+2239 kill SP_HTNK
+2239 kill SCAR
+2239 kill HTNK
+2240 clickon YURI 205 127
+2240 clickon YURI 205 128
+2240 clickon YURI 205 129
+2240 clickon YURI 205 130
+2240 clickon YURI 205 131
+2240 clickon YURI 205 132
+2240 clickon YURI 205 133
+2240 clickon YURI 205 134
+2240 clickon YURI 205 135
+2259 kill SP_HTNK
+2259 kill SCAR
+2259 kill HTNK
+2260 clickon YURI 205 127
+2260 clickon YURI 205 128
+2260 clickon YURI 205 129
+2260 clickon YURI 205 130
+2260 clickon YURI 205 131
+2260 clickon YURI 205 132
+2260 clickon YURI 205 133
+2260 clickon YURI 205 134
+2260 clickon YURI 205 135
+2279 kill SP_HTNK
+2279 kill SCAR
+2279 kill HTNK
+2280 clickon YURI 205 127
+2280 clickon YURI 205 128
+2280 clickon YURI 205 129
+2280 clickon YURI 205 130
+2280 clickon YURI 205 131
+2280 clickon YURI 205 132
+2280 clickon YURI 205 133
+2280 clickon YURI 205 134
+2280 clickon YURI 205 135
+2299 kill SP_HTNK
+2299 kill SCAR
+2299 kill HTNK
+2300 clickon YURI 205 127
+2300 clickon YURI 205 128
+2300 clickon YURI 205 129
+2300 clickon YURI 205 130
+2300 clickon YURI 205 131
+2300 clickon YURI 205 132
+2300 clickon YURI 205 133
+2300 clickon YURI 205 134
+2300 clickon YURI 205 135
+2319 kill SP_HTNK
+2319 kill SCAR
+2319 kill HTNK
+2320 clickon YURI 205 127
+2320 clickon YURI 205 128
+2320 clickon YURI 205 129
+2320 clickon YURI 205 130
+2320 clickon YURI 205 131
+2320 clickon YURI 205 132
+2320 clickon YURI 205 133
+2320 clickon YURI 205 134
+2320 clickon YURI 205 135
+2339 kill SP_HTNK
+2339 kill SCAR
+2339 kill HTNK
+2340 clickon YURI 205 127
+2340 clickon YURI 205 128
+2340 clickon YURI 205 129
+2340 clickon YURI 205 130
+2340 clickon YURI 205 131
+2340 clickon YURI 205 132
+2340 clickon YURI 205 133
+2340 clickon YURI 205 134
+2340 clickon YURI 205 135
+2359 kill SP_HTNK
+2359 kill SCAR
+2359 kill HTNK
+2360 clickon YURI 205 127
+2360 clickon YURI 205 128
+2360 clickon YURI 205 129
+2360 clickon YURI 205 130
+2360 clickon YURI 205 131
+2360 clickon YURI 205 132
+2360 clickon YURI 205 133
+2360 clickon YURI 205 134
+2360 clickon YURI 205 135
+2379 kill SP_HTNK
+2379 kill SCAR
+2379 kill HTNK
+2380 clickon YURI 205 127
+2380 clickon YURI 205 128
+2380 clickon YURI 205 129
+2380 clickon YURI 205 130
+2380 clickon YURI 205 131
+2380 clickon YURI 205 132
+2380 clickon YURI 205 133
+2380 clickon YURI 205 134
+2380 clickon YURI 205 135
+2399 kill SP_HTNK
+2399 kill SCAR
+2399 kill HTNK
+2400 clickon YURI 205 127
+2400 clickon YURI 205 128
+2400 clickon YURI 205 129
+2400 clickon YURI 205 130
+2400 clickon YURI 205 131
+2400 clickon YURI 205 132
+2400 clickon YURI 205 133
+2400 clickon YURI 205 134
+2400 clickon YURI 205 135
+2419 kill SP_HTNK
+2419 kill SCAR
+2419 kill HTNK
+2420 clickon YURI 205 127
+2420 clickon YURI 205 128
+2420 clickon YURI 205 129
+2420 clickon YURI 205 130
+2420 clickon YURI 205 131
+2420 clickon YURI 205 132
+2420 clickon YURI 205 133
+2420 clickon YURI 205 134
+2420 clickon YURI 205 135
 2430 kill ICBM
 2440 where ICBM
+3500 forceshield YURI 9000
 4000 where ICBM
 6000 where ICBM
 6010 waittrigger 01000346 4000
