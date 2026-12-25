@@ -1,0 +1,20 @@
+; The Mods page takes the settings pages' layout: its list and its OK button stand where the other pages have theirs.
+; Expected: the box of #ok on the Mods page equals the box of #footer-ok on the Game page, and the box of #mods ends above the buttons.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/settings-mods-layout.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Filter "UISCRIPT|Exception"
+ui waitfor backdrop
+ui waitbutton Options 90
+ui press Options
+ui waitfor footer-ok 30
+ui wait 800
+ui box footer-ok
+ui box footer-cancel
+ui click tab-mods
+ui waitfor mods 30
+ui wait 800
+ui box ok
+ui box cancel
+ui box mods
+ui box install
+ui box about
+ui shot mods-layout
+ui quit

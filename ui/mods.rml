@@ -25,7 +25,7 @@
 		</div></div>
 	</div>
 	<div class="group" id="about" data-class-browsing="browsing">
-		<div class="rule"><span></span><label>Description:</label><span></span></div>
+		<div class="rule"><span></span><label>Description<span class="colon">:</span></label><span></span></div>
 		<div id="kindline">{{kindline}}</div>
 		<div id="description">{{description}}</div>
 		<div id="folder" data-if="!browsing">{{folder}}</div>

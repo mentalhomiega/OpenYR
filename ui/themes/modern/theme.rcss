@@ -1716,7 +1716,8 @@ body.page-settings #capture .prompt
 	color: var(--t-muted, #a99bc9);
 }
 
-/* The Mods page is its own panel to the right of the tab column. */
+/* The Mods page fills the window to the right of the tab column as the settings pages do: the list at the left, the
+   description at the right, the install buttons under both, and the pages' footer with OK at its right. */
 body.page-mods #reveal
 {
 	position: absolute;
@@ -1729,16 +1730,33 @@ body.page-mods #reveal
 	margin: 0;
 }
 
-body.page-mods #content
+body.page-mods #chrome, body.page-mods #content
 {
-	width: 800dp;
-	padding: 24dp 32dp 0 32dp;
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	width: auto;
+	height: auto;
+	padding: 0;
 }
 
-body.page-mods #mods
+body.page-mods #title
 {
-	margin-top: 0;
-	height: 270dp;
+	display: none;
+}
+
+body.page-mods #mods, body.page-mods #browsepane
+{
+	position: absolute;
+	left: 32dp;
+	right: 340dp;
+	top: 20dp;
+	bottom: 172dp;
+	width: auto;
+	height: auto;
+	margin: 0;
 }
 
 body.page-mods #mods .item
@@ -1747,9 +1765,27 @@ body.page-mods #mods .item
 	line-height: 28dp;
 }
 
+body.page-mods #searchrow
+{
+	margin-top: 0;
+}
+
 body.page-mods #browselist
 {
-	height: 150dp;
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 34dp;
+	bottom: 0;
+	width: auto;
+	height: auto;
+	margin: 0;
+}
+
+body.page-mods #browselist .item
+{
+	height: 30dp;
+	line-height: 28dp;
 }
 
 body.page-mods #mods .radio
@@ -1769,20 +1805,60 @@ body.page-mods #mods .kind, body.page-mods #browselist .kind, body.page-mods #mo
 
 body.page-mods #kindline
 {
-	margin-top: 6dp;
+	height: auto;
+	margin: 6dp 0 8dp 0;
+	line-height: 20dp;
+	white-space: normal;
 }
 
-body.page-mods #about
+body.page-mods #about, body.page-mods #about.browsing
 {
-	margin-top: 28dp;
-	height: 110dp;
+	position: absolute;
+	right: 28dp;
+	top: 46dp;
+	bottom: 172dp;
+	width: 288dp;
+	height: auto;
+	margin: 0;
 	background-color: var(--t-field-list, #0b0812a0);
+}
+
+body.page-mods #description, body.page-mods #folder, body.page-mods #facts, body.page-mods #verdict
+{
+	height: auto;
+	margin-top: 8dp;
+	line-height: 20dp;
+	white-space: normal;
+	word-break: break-word;
+}
+
+body.page-mods #about > .rule label
+{
+	font-size: 12dp;
+	font-weight: bold;
+	text-transform: uppercase;
+	letter-spacing: 1.5dp;
+}
+
+body.page-mods #about #description
+{
+	margin-top: 0;
+}
+
+body.page-mods #verdict > span
+{
+	display: block;
+	margin: 0;
 }
 
 body.page-mods #status
 {
-	margin-top: 10dp;
+	position: absolute;
+	left: 32dp;
+	right: 28dp;
+	bottom: 122dp;
 	height: 36dp;
+	margin: 0;
 	line-height: 18dp;
 	color: var(--t-muted, #a99bc9);
 }
@@ -1796,30 +1872,20 @@ body.page-mods #status.problem
 
 body.page-mods .install
 {
+	position: absolute;
+	left: 32dp;
+	right: 28dp;
+	bottom: 78dp;
 	height: var(--btn-mid);
-	margin-top: 10dp;
+	margin: 0;
+	justify-content: flex-start;
 }
 
-body.page-mods .install button
-{
-	width: 150dp;
-	margin-right: 8dp;
-}
-
-body.page-mods #install #fromfolder
+body.page-mods .install button, body.page-mods #fromfolder, body.page-mods #get, body.page-mods #browsebtn,
+body.page-mods #getcontent, body.page-mods #back
 {
 	width: 176dp;
-}
-
-body.page-mods #install #get
-{
-	width: 130dp;
-}
-
-body.page-mods #install #getcontent
-{
-	width: 136dp;
-	margin-right: 0;
+	margin: 0 var(--gap-3) 0 0;
 }
 
 body.page-mods #installtext
@@ -1828,24 +1894,27 @@ body.page-mods #installtext
 	line-height: 18dp;
 }
 
-body.page-mods #installing #stop
-{
-	margin-right: 0;
-}
-
 body.page-mods #buttons
 {
-	margin-top: 14dp;
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	height: 64dp;
+	margin: 0;
+	padding: 0 28dp 0 32dp;
+	background-color: var(--t-column, #0a0814e6);
+	border-top: 1dp var(--t-column-edge, #3b2f55);
 }
 
-body.page-mods #toggle, body.page-mods #up, body.page-mods #down
+body.page-mods #buttons button
 {
-	width: 120dp;
-}
-
-body.page-mods #up, body.page-mods #down
-{
-	margin-left: 8dp;
+	width: var(--btn-pair-w);
+	height: var(--btn-big);
+	margin: 0 var(--gap-3) 0 0;
 }
 
 body.page-mods #buttons .pair
@@ -1854,19 +1923,9 @@ body.page-mods #buttons .pair
 	margin-left: auto;
 }
 
-body.page-mods #ok, body.page-mods #cancel
+body.page-mods #buttons .pair button
 {
-	width: var(--btn-pair-w);
-}
-
-body.page-mods #ok
-{
-	margin-left: var(--gap-3);
-}
-
-body.page-mods #cancel
-{
-	margin-left: 0;
+	margin: 0 0 0 var(--gap-3);
 }
 
 /* The small dialogs: Movies, Load, Save and Delete, Confirm and the message boxes. Each is a panel with the
