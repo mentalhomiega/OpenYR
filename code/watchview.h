@@ -19,7 +19,8 @@ class CellClass;
 class HouseClass;
 
 // Does the person at this machine only watch the match on screen? True for a Spectator's seat, while a replay plays, and for a
-// player who is out of a match that others play on. A player beaten in coach mode is no watcher: they keep their allies' view.
+// player who is out of a match that others play on. A player beaten in coach mode, or while a person allied with
+// them still plays, is no watcher: the spectator tables would tell their side the enemy's money and production.
 bool Is_Watching_Match(void);
 
 // Was the local player beaten, or did they surrender, in a match that others play on? True in coach mode too.

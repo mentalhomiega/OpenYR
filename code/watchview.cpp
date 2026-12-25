@@ -35,6 +35,7 @@ namespace
 HouseClass * Watched = NULL;
 bool IsWhole = false;
 bool IsOut = false;
+bool HasAllyInPlay = false;
 
 
 // Makes everything that is kept between draws again for the view chosen now.
@@ -50,6 +51,19 @@ void Refresh_View(void)
 	}
 	Map.Complete_Radar_Refresh();
 	Map.Flag_To_Redraw(GS_REDRAW_ALL);
+}
+
+
+// Does a person allied with the local player still play? A beaten player could tell them what the spectator tables show.
+bool Ally_Still_Plays(void)
+{
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass const * house = Houses[index];
+		if (house != PlayerPtr && house->IsHuman && !house->IsDefeated && !house->IsObserver && PlayerPtr->Is_Ally(house)) {
+			return(true);
+		}
+	}
+	return(false);
 }
 
 
@@ -69,6 +83,7 @@ void Note_Defeat(void)
 		Map.Set_Cursor_Shape(NULL);
 		Map.Cancel_Order_Modes(true);
 	}
+	HasAllyInPlay = IsOut && Ally_Still_Plays();
 }
 
 }
@@ -89,7 +104,7 @@ std::string Match_Label_Text(void)
 bool Is_Watching_Match(void)
 {
 	return(PlayerPtr != NULL && GameActive && !Debug_Map && !Shellmap_Running()
-		&& (PlayerPtr->IsObserver || Replay_Is_Playing() || (IsOut && PlayerPtr->Is_Watching())));
+		&& (PlayerPtr->IsObserver || Replay_Is_Playing() || (IsOut && !HasAllyInPlay && PlayerPtr->Is_Watching())));
 }
 
 
@@ -146,6 +161,7 @@ void Watch_View_Reset(void)
 	Watched = NULL;
 	IsWhole = false;
 	IsOut = false;
+	HasAllyInPlay = false;
 	Invalidate_Shroud_Filter();
 }
 

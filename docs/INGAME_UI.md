@@ -1197,7 +1197,7 @@ for entries beyond `HudElementId`, which its arrays and the settings sections do
 
 ## Spectator view
 
-A person who watches gets an interface of their own in the modern interface style, in place of the build panel and the command bar. `Is_Watching_Match` (`code/watchview.h`) says who that is: a person in a Spectator's seat in a skirmish, a LAN game or the online room, anyone while a replay plays, and a player who was beaten or surrendered in a network match that others play on. The match's last defeat changes nothing, since the score follows. A player beaten in coach mode keeps the build panel and the allies' view. The classic interface style keeps its sidebar for a spectator.
+A person who watches gets an interface of their own in the modern interface style, in place of the build panel and the command bar. `Is_Watching_Match` (`code/watchview.h`) says who that is: a person in a Spectator's seat in a skirmish, a LAN game or the online room, anyone while a replay plays, and a player who was beaten or surrendered in a network match that others play on, once no person allied with them is left in it. While an ally plays, the tables would tell their side the enemy's money and production, so the beaten player keeps the build panel and the whole map. The match's last defeat changes nothing, since the score follows. A player beaten in coach mode keeps the build panel and the allies' view. The classic interface style keeps its sidebar for a spectator.
 
 | Part | Element | Where |
 |---|---|---|
@@ -1211,7 +1211,7 @@ A person who watches gets an interface of their own in the modern interface styl
 | Notice | `watch-out` | Bottom centre, only for a player who is out: "You are out", "Watching the match" and a Leave Match button, which opens the leave question. |
 | Card | `watch-card` | Bottom right: the picture, name, kind, owner, cost and strength of one selected object. |
 
-A player who is out without this interface, because of the classic style or coach mode, reads "You are out. To leave: Options, Leave Match" at the top of the map for the rest of the match, in the place of the replay label (`Match_Label_Text`).
+A player who is out without this interface, because of the classic style, coach mode or an ally who still plays, reads "You are out. To leave: Options, Leave Match" at the top of the map for the rest of the match, in the place of the replay label (`Match_Label_Text`).
 
 The elements are entries of the element table whose `Audience` is `SPECTATOR`; the elements a watcher does not get have the audience `PLAYER`, and `HudLayoutClass::Place` answers `ABSENT` for an element of the other audience. One document, `ui/hudwatch.rml`, draws them all, also with `HudFramework=no`. With `HudFramework=yes` they follow the HUD size. The messages and the frame rate counts stand under the table.
 
