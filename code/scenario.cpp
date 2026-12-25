@@ -565,7 +565,7 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 		 * A mission is named by how hard it is rather than by the slot the computer plays at,
 		 * and the two run opposite ways: the computer on its easiest table is the hardest game.
 		 */
-		static int const _difficulty_names[DIFF_COUNT] = { TXT_HARD, TXT_MEDIUM, TXT_EASY };
+		static int const _difficulty_names[DIFF_COUNT] = { TXT_HARD, TXT_NORMAL, TXT_EASY };
 
 		char message[64];
 		char const * named = Session.DifficultyName;
