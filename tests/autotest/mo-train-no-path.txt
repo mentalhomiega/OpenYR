@@ -1,0 +1,198 @@
+; The cars of a train keep their orders when the engine finds no way ahead (FootClass::Basic_Path, gamemd 0x4D3EEB, reads leftover memory then).
+; Needs the Mental Omega files in game\Mods\MentalOmega. The mission is Mental Omega Allied 24 Hamartia [AHAMARTIA]; the steps are the start of mo-hamartia-win.
+; At frame 6202 the subway train looks ahead and finds no path. Before the fix its three cars then stood in one of two places, by chance.
+; Expected at frame 6225: the three SSUBCAR lines always name the same cells and destinations.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/mo-train-no-path.txt -Mods MentalOmega -Map AHAMARTIA.MAP -Campaign -Width 640 -Height 480 -Seconds 150 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "where SSUBCAR|Exception"
+1 triggerlog 0
+2 detaillog 0
+3 command DebugInvulnerable
+20 killhouse AirforceEps_House 3
+60 killhouse AirforceEps_House 3
+100 killhouse AirforceEps_House 3
+140 killhouse AirforceEps_House 3
+180 killhouse AirforceEps_House 3
+220 killhouse AirforceEps_House 3
+260 killhouse AirforceEps_House 3
+300 killhouse AirforceEps_House 3
+340 killhouse AirforceEps_House 3
+380 killhouse AirforceEps_House 3
+420 killhouse AirforceEps_House 3
+460 killhouse AirforceEps_House 3
+500 killhouse AirforceEps_House 3
+540 killhouse AirforceEps_House 3
+580 killhouse AirforceEps_House 3
+620 killhouse AirforceEps_House 3
+660 killhouse AirforceEps_House 3
+700 killhouse AirforceEps_House 3
+740 killhouse AirforceEps_House 3
+780 killhouse AirforceEps_House 3
+820 killhouse AirforceEps_House 3
+860 killhouse AirforceEps_House 3
+900 killhouse AirforceEps_House 3
+940 killhouse AirforceEps_House 3
+980 killhouse AirforceEps_House 3
+1020 killhouse AirforceEps_House 3
+1060 killhouse AirforceEps_House 3
+1100 killhouse AirforceEps_House 3
+1140 killhouse AirforceEps_House 3
+1180 killhouse AirforceEps_House 3
+1220 killhouse AirforceEps_House 3
+1260 killhouse AirforceEps_House 3
+1300 killhouse AirforceEps_House 3
+1340 killhouse AirforceEps_House 3
+1380 killhouse AirforceEps_House 3
+1420 killhouse AirforceEps_House 3
+1460 killhouse AirforceEps_House 3
+1500 killhouse AirforceEps_House 3
+1540 killhouse AirforceEps_House 3
+1580 killhouse AirforceEps_House 3
+1600 move ATANY 284 151
+1600 move ASIEG 284 152
+1620 killhouse AirforceEps_House 3
+1660 killhouse AirforceEps_House 3
+1700 killhouse AirforceEps_House 3
+1740 killhouse AirforceEps_House 3
+1780 killhouse AirforceEps_House 3
+1820 killhouse AirforceEps_House 3
+1860 killhouse AirforceEps_House 3
+1900 move ATANY 284 151
+1900 move ASIEG 284 152
+1900 killhouse AirforceEps_House 3
+1940 killhouse AirforceEps_House 3
+1980 killhouse AirforceEps_House 3
+2020 killhouse AirforceEps_House 3
+2060 killhouse AirforceEps_House 3
+2100 killhouse AirforceEps_House 3
+2140 killhouse AirforceEps_House 3
+2180 killhouse AirforceEps_House 3
+2200 move ATANY 284 151
+2200 move ASIEG 284 152
+2220 killhouse AirforceEps_House 3
+2260 killhouse AirforceEps_House 3
+2300 killhouse AirforceEps_House 3
+2340 killhouse AirforceEps_House 3
+2380 killhouse AirforceEps_House 3
+2420 killhouse AirforceEps_House 3
+2460 killhouse AirforceEps_House 3
+2500 move ATANY 284 151
+2500 move ASIEG 284 152
+2500 killhouse AirforceEps_House 3
+2540 killhouse AirforceEps_House 3
+2580 killhouse AirforceEps_House 3
+2620 killhouse AirforceEps_House 3
+2660 killhouse AirforceEps_House 3
+2700 killhouse AirforceEps_House 3
+2740 killhouse AirforceEps_House 3
+2780 killhouse AirforceEps_House 3
+2800 move ATANY 284 151
+2800 move ASIEG 284 152
+2820 killhouse AirforceEps_House 3
+2860 killhouse AirforceEps_House 3
+2900 killhouse AirforceEps_House 3
+2940 killhouse AirforceEps_House 3
+2980 killhouse AirforceEps_House 3
+3020 killhouse AirforceEps_House 3
+3060 killhouse AirforceEps_House 3
+3100 move ATANY 284 151
+3100 move ASIEG 284 152
+3100 killhouse AirforceEps_House 3
+3140 killhouse AirforceEps_House 3
+3180 killhouse AirforceEps_House 3
+3220 killhouse AirforceEps_House 3
+3260 killhouse AirforceEps_House 3
+3300 killhouse AirforceEps_House 3
+3340 killhouse AirforceEps_House 3
+3380 killhouse AirforceEps_House 3
+3400 move ATANY 284 151
+3400 move ASIEG 284 152
+3420 killhouse AirforceEps_House 3
+3460 killhouse AirforceEps_House 3
+3500 killhouse AirforceEps_House 3
+3540 killhouse AirforceEps_House 3
+3580 killhouse AirforceEps_House 3
+3620 killhouse AirforceEps_House 3
+3660 killhouse AirforceEps_House 3
+3700 move ATANY 284 151
+3700 move ASIEG 284 152
+3700 killhouse AirforceEps_House 3
+3740 killhouse AirforceEps_House 3
+3780 killhouse AirforceEps_House 3
+3820 killhouse AirforceEps_House 3
+3860 killhouse AirforceEps_House 3
+3900 killhouse AirforceEps_House 3
+3940 killhouse AirforceEps_House 3
+3980 killhouse AirforceEps_House 3
+4000 move ATANY 284 151
+4000 move ASIEG 284 152
+4020 killhouse AirforceEps_House 3
+4060 killhouse AirforceEps_House 3
+4100 killhouse AirforceEps_House 3
+4140 killhouse AirforceEps_House 3
+4180 killhouse AirforceEps_House 3
+4220 killhouse AirforceEps_House 3
+4260 killhouse AirforceEps_House 3
+4300 move ATANY 284 151
+4300 move ASIEG 284 152
+4300 killhouse AirforceEps_House 3
+4340 killhouse AirforceEps_House 3
+4380 killhouse AirforceEps_House 3
+4420 killhouse AirforceEps_House 3
+4460 killhouse AirforceEps_House 3
+4500 killhouse AirforceEps_House 3
+4540 killhouse AirforceEps_House 3
+4580 killhouse AirforceEps_House 3
+4600 move ATANY 284 151
+4600 move ASIEG 284 152
+4620 killhouse AirforceEps_House 3
+4660 killhouse AirforceEps_House 3
+4700 killhouse AirforceEps_House 3
+4740 killhouse AirforceEps_House 3
+4780 killhouse AirforceEps_House 3
+4820 killhouse AirforceEps_House 3
+4860 killhouse AirforceEps_House 3
+4900 move ATANY 284 151
+4900 move ASIEG 284 152
+4900 killhouse AirforceEps_House 3
+4940 killhouse AirforceEps_House 3
+4980 killhouse AirforceEps_House 3
+5020 killhouse AirforceEps_House 3
+5060 killhouse AirforceEps_House 3
+5100 killhouse AirforceEps_House 3
+5140 killhouse AirforceEps_House 3
+5180 killhouse AirforceEps_House 3
+5200 move ATANY 284 151
+5200 move ASIEG 284 152
+5220 killhouse AirforceEps_House 3
+5260 killhouse AirforceEps_House 3
+5300 killhouse AirforceEps_House 3
+5340 killhouse AirforceEps_House 3
+5380 killhouse AirforceEps_House 3
+5420 killhouse AirforceEps_House 3
+5460 killhouse AirforceEps_House 3
+5500 move ATANY 284 151
+5500 move ASIEG 284 152
+5500 killhouse AirforceEps_House 3
+5540 killhouse AirforceEps_House 3
+5580 killhouse AirforceEps_House 3
+5620 killhouse AirforceEps_House 3
+5660 killhouse AirforceEps_House 3
+5700 killhouse AirforceEps_House 3
+5740 killhouse AirforceEps_House 3
+5780 killhouse AirforceEps_House 3
+5800 move ATANY 284 151
+5800 move ASIEG 284 152
+5820 killhouse AirforceEps_House 3
+5860 killhouse AirforceEps_House 3
+5900 killhouse AirforceEps_House 3
+5940 killhouse AirforceEps_House 3
+5980 killhouse AirforceEps_House 3
+6020 killhouse AirforceEps_House 3
+6060 killhouse AirforceEps_House 3
+6100 move ATANY 284 151
+6100 move ASIEG 284 152
+6100 killhouse AirforceEps_House 3
+6140 killhouse AirforceEps_House 3
+6180 killhouse AirforceEps_House 3
+6220 killhouse AirforceEps_House 3
+6225 where SSUBCAR
+6226 quit

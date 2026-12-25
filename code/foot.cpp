@@ -632,18 +632,17 @@ bool FootClass::Basic_Path(Cell cell, int path_offset, int avoidance)
 
 		PathDelay = 0;
 
-		if (RTTI == RTTI_UNIT && Path[0] != FACING_NONE) {
+		// The cars of a train line up behind the last step of the path, so they keep their orders when there is no step. gamemd
+		// (0x4D3EEB) goes on without one and reads whatever the stack holds, which differs from run to run.
+		int const last_step = path != NULL ? path->Length - 2 : -1;	// the length counts the end mark too
+		if (RTTI == RTTI_UNIT && Path[0] != FACING_NONE && last_step >= 0) {
 			UnitClass * unit = (UnitClass *)this;
 			UnitClass * follower = unit->FollowingMe;
-			int length = 0;
-			if (path != NULL) {
-				length = path->Length - 2;
-			}
 			Cell ncell = cell;
 			if (follower != NULL && !unit->IsFollowing) {
 				while (follower != NULL) {
 					CellClass *cptr = &Map[ncell];
-					ncell = cptr->Adjacent_Cell(FacingType((workpath[length] + FACING_180) % FACING_COUNT)).Fetch_CellID();
+					ncell = cptr->Adjacent_Cell(FacingType((workpath[last_step] + FACING_180) % FACING_COUNT)).Fetch_CellID();
 					AbstractClass *nav = follower->NavCom;
 					if (nav == NULL || nav->Destination_Coord().As_Cell() != ncell) {
 						follower->Assign_Mission(MISSION_MOVE);
