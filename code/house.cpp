@@ -1984,6 +1984,9 @@ void HouseClass::Check_Multiplayer_Defeat(void)
 
 void HouseClass::Run_Computer_Production(void)
 {
+	// gamemd makes these choices on every eighth frame only (HouseClass::Update, 0x4F8440).
+	if ((Frame % 8) != 0) return;
+
 	if (!Is_Human_Player() && !Class->IsMultiplayPassive) {
 		if (ProductionMode == EVERYTHING || Session.Type == GAME_NORMAL) {
 			AI_Building();

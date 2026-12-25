@@ -1,0 +1,14 @@
+; A computer player chooses its production on every eighth frame, as in gamemd (HouseClass::Update, 0x4F8440). One Soviet computer player
+; stands alone on XMP01T4, as in the ai_build_soviet scenario.
+; Expected: "structures 2" (the barracks) from frame 656 and "structures 3" (the refinery) from frame 1900. gamemd shows them at 657 and
+; 1901 on its counter, which is one ahead. With the choice made on every frame they came at 653 and 1897.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/computer-production-pace.txt -Map XMP01T4.MAP -AIPlayers 1 -AICountries 8 -Seconds 100 -Uncapped -Filter "census frame|economy|Exception"
+652 census
+653 census
+655 census
+656 census
+1896 census
+1897 census
+1899 census
+1900 census
+1910 quit
