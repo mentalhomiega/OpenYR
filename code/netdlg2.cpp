@@ -271,11 +271,12 @@ int Net2Country_At(int index)
 /// name in use.</remarks>
 void Net2Set_Handle(char const * name)
 {
-	if (strcmp(name, Session.Handle) == 0) {
+	std::string const fit = GameoptRules::Player_Name(name);
+	if (fit == Session.Handle) {
 		return;
 	}
 
-	UTF8::Copy(Session.Handle, sizeof(Session.Handle), name);
+	UTF8::Copy(Session.Handle, sizeof(Session.Handle), fit.c_str());
 	Send_Join_Queries(0, 0, 1, 0);
 }
 
@@ -1504,6 +1505,7 @@ int Net2SetHouseAndColor(char *who, int house, int color, unsigned int custom, i
  *=============================================================================================*/
 bool Net2Remote_Connect(void)
 {
+	UTF8::Copy(Session.Handle, sizeof(Session.Handle), GameoptRules::Player_Name(Session.Handle).c_str());
 	RulesID = RulesClass::Get_Rule_Unique_ID();
 	RulesClass::Load_Art_INI();
 	ArtID = RulesClass::Get_Art_Unique_ID();

@@ -36,6 +36,15 @@ namespace GameoptRules
 		return(result);
 	}
 
+	// The name a player goes by in a LAN room. Names stand in the options string unescaped, where a comma or colon ends a field.
+	inline std::string Player_Name(std::string name)
+	{
+		for (char & letter : name) {
+			letter = letter == ',' || letter == ':' ? '-' : letter;
+		}
+		return(name);
+	}
+
 	// The field text for a map's digest. A loose map has none, and the readers skip an empty field, so it is sent as "-".
 	inline std::string Digest_Field(char const * digest)
 	{

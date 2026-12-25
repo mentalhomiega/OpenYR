@@ -41,6 +41,7 @@ void Test_Escape(void)
 	Check(Escape_Description("a;b") == "a;b", "a semicolon is sent unchanged");
 	Check(Escape_Description("Gate, 50%") == "Gate%2C 50%25", "commas and percent signs are both escaped");
 	Check(Escape_Description("") == "", "an empty name stays empty");
+	Check(GameoptRules::Player_Name("Kim, J: 50%") == "Kim- J- 50%", "a player's name holds no comma or colon");
 }
 
 
