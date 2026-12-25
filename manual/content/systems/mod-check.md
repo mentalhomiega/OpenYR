@@ -10,7 +10,7 @@ related:
     id: network-packet-validation
 ---
 
-A player who asks to join a LAN game sends the mods in force on his machine, in the order the game reads them. The host compares them with its own and refuses a player whose mods differ. The refused player sees a message naming the host's mods and which of them differ, and the host sees the same comparison in the lobby's message list, headed by the player's name. When a list is too long to send, the message says less about the difference; see Long lists below.
+A player who asks to join a LAN game sends the mods in force on his machine, in the order the game reads them. The host compares them with its own and refuses a player whose mods differ. The refused player sees a message naming the host's mods and which of them differ, each by its title when it is installed on this machine, and the host sees the same comparison in the lobby's message list, headed by the player's name. When a list is too long to send, the message says less about the difference; see Long lists below.
 
 ## What is compared
 

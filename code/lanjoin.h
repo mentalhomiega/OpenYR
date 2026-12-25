@@ -44,6 +44,6 @@ struct LanJoinDecision
 
 
 // Judges a request against the room, which holds at most people_cap people, and against what the host runs.
-// The verdict's text is for the host and calls the joiner by name.
+// The verdict's text is for the host, calls the joiner by name and gives a mod found in installed its title.
 LanJoinDecision Lan_Judge_Join(std::span<LanSeat const> room, int people_cap, std::string_view name,
-	PeerCheck::Facts const & host, PeerCheck::Facts const & joiner);
+	PeerCheck::Facts const & host, PeerCheck::Facts const & joiner, std::vector<ModClass> const & installed = {});

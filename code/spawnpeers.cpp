@@ -161,6 +161,7 @@ bool Peers_Verify(void)
 		Sleep(20);
 	}
 
+	std::vector<ModClass> const installed = Find_Mods(Data_Directory());
 	std::string differences;
 	for (int seat = 1; seat < Session.Players.Count(); seat++) {
 		std::string const name = Session.Players[seat]->Name;
@@ -169,7 +170,7 @@ bool Peers_Verify(void)
 			continue;
 		}
 
-		PeerCheck::Verdict const verdict = PeerCheck::Judge(LocalFacts, Reports.Get(static_cast<std::size_t>(seat)), name);
+		PeerCheck::Verdict const verdict = PeerCheck::Judge(LocalFacts, Reports.Get(static_cast<std::size_t>(seat)), name, installed);
 		if (verdict.Differs == PeerCheck::Level::SAME) {
 			continue;
 		}

@@ -279,6 +279,9 @@ int main(void)
 
 		std::string const text = ModSync::Describe_Difference(host_has_more, only_alpha, both, "The host");
 		Check(text.find("Beta") != std::string::npos && text.find("The host uses mods: Alpha, Beta") != std::string::npos, "the message names the host's mods and the missing one");
+		ModClass titled = beta;
+		titled.Name = "Beta the Mod";
+		Check_Text(ModSync::Describe_Difference(host_has_more, only_alpha, both, "The host", {titled}), "The host uses mods: Alpha, Beta the Mod. You use: Alpha. You lack: Beta the Mod.", "the message gives an installed mod its title");
 		Check_Text(ModSync::Describe_Difference(order, both, reversed, "Bob"), "Bob uses mods: Beta, Alpha. You use: Alpha, Beta. The order differs.", "the message reports a different order");
 	}
 

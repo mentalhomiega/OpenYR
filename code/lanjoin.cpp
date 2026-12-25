@@ -13,7 +13,7 @@
 
 
 LanJoinDecision Lan_Judge_Join(std::span<LanSeat const> room, int people_cap, std::string_view name,
-	PeerCheck::Facts const & host, PeerCheck::Facts const & joiner)
+	PeerCheck::Facts const & host, PeerCheck::Facts const & joiner, std::vector<ModClass> const & installed)
 {
 	auto const same = std::find_if(room.begin(), room.end(), [name](LanSeat const & seat) {return(seat.Name == name);});
 	if (same != room.end()) {
@@ -24,6 +24,6 @@ LanJoinDecision Lan_Judge_Join(std::span<LanSeat const> room, int people_cap, st
 		return{LanJoinAnswer::ROOM_FULL, {}};
 	}
 
-	PeerCheck::Verdict const verdict = PeerCheck::Judge(host, joiner, std::string(name));
+	PeerCheck::Verdict const verdict = PeerCheck::Judge(host, joiner, std::string(name), installed);
 	return{verdict.Differs == PeerCheck::Level::SAME ? LanJoinAnswer::ACCEPT : LanJoinAnswer::REFUSED, verdict};
 }

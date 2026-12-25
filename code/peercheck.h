@@ -70,7 +70,8 @@ namespace PeerCheck
 		std::string Text;
 	};
 
-	Verdict Judge(Facts const & here, Facts const & there, std::string const & who);
+	// The text gives a mod found in installed its title (ModSync::List_Names).
+	Verdict Judge(Facts const & here, Facts const & there, std::string const & who, std::vector<ModClass> const & installed = {});
 
 	// The values of a game's starting state, taken once the map has loaded and before the first orders run.
 	enum class StartValue : std::size_t

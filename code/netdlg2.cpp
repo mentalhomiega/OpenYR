@@ -2064,7 +2064,7 @@ static LanJoinDecision Judge_Join_Request(void)
 	joiner.AI = Session.GPacket.PlayerInfo.AICheatCheck;
 	joiner.Mods = Packet_Mod_Signature(Session.GPacket.PlayerInfo.Mods);
 
-	return(Lan_Judge_Join(room, people_cap, Session.GPacket.Name, host, joiner));
+	return(Lan_Judge_Join(room, people_cap, Session.GPacket.Name, host, joiner, Find_Mods(Data_Directory())));
 }
 
 
@@ -2481,7 +2481,7 @@ static void Get_Join_Responses(void)
 					static char modtext[640];
 					ModSync::Signature const mine = Local_Mod_Signature();
 					ModSync::Signature const theirs = Packet_Mod_Signature(Session.GPacket.Reject.Mods);
-					std::string const text = "The host cannot take you in. " + ModSync::Describe_Difference(ModSync::Compare(mine, theirs), mine, theirs, "The host");
+					std::string const text = "The host cannot take you in. " + ModSync::Difference_Message(mine, theirs, "The host");
 					UTF8::Copy(modtext, sizeof(modtext), text.c_str());
 					item = modtext;
 				}

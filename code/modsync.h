@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "gamedirs.h"
 #include "mods.h"
 
 #include <cstdint>
@@ -83,9 +84,15 @@ namespace ModSync
 
 	Difference Compare(Signature const & here, Signature const & there);
 
-	// The names of the mods, in order, or "none".
-	std::string List_Names(Signature const & signature);
+	// The names of the mods, in order, or "none". A mod found in installed goes by its title, any other by its folder's name.
+	std::string List_Names(Signature const & signature, std::vector<ModClass> const & installed = {});
 
-	// Tells a player how the mods of who, such as "The host", differ from his own.
-	std::string Describe_Difference(Difference const & difference, Signature const & here, Signature const & there, std::string const & who);
+	// Tells a player how the mods of who, such as "The host", differ from his own, naming them as List_Names does.
+	std::string Describe_Difference(Difference const & difference, Signature const & here, Signature const & there, std::string const & who, std::vector<ModClass> const & installed = {});
+
+	// The same for a message on the screen: the mods in this machine's Mods folders go by their titles.
+	inline std::string Difference_Message(Signature const & here, Signature const & there, std::string const & who)
+	{
+		return(Describe_Difference(Compare(here, there), here, there, who, Find_Mods(Data_Directory())));
+	}
 }

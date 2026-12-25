@@ -124,11 +124,28 @@ namespace ModSync
 		}
 
 
-		void Append_Names(std::string & text, std::vector<std::string> const & names)
+		std::string Signature_Name(ModClass const & mod)
+		{
+			return(Clean_Name(Mod_Folder_Own_Name(mod.Folder)));
+		}
+
+
+		std::string Shown_Name(std::string const & name, std::vector<ModClass> const & installed)
+		{
+			for (ModClass const & mod : installed) {
+				if (Lower(Signature_Name(mod)) == Lower(name) && !mod.Name.empty()) {
+					return(mod.Name);
+				}
+			}
+			return(name);
+		}
+
+
+		void Append_Names(std::string & text, std::vector<std::string> const & names, std::vector<ModClass> const & installed)
 		{
 			for (std::size_t index = 0; index < names.size(); index++) {
 				text += index == 0 ? "" : ", ";
-				text += names[index];
+				text += Shown_Name(names[index], installed);
 			}
 		}
 
@@ -168,7 +185,7 @@ namespace ModSync
 		Signature signature;
 		for (ModClass const & mod : mods) {
 			Entry entry;
-			entry.Name = Clean_Name(Mod_Folder_Own_Name(mod.Folder));
+			entry.Name = Signature_Name(mod);
 			entry.Hash = Hash_Mod(mod);
 			signature.Mods.push_back(entry);
 		}
@@ -284,7 +301,7 @@ namespace ModSync
 	}
 
 
-	std::string List_Names(Signature const & signature)
+	std::string List_Names(Signature const & signature, std::vector<ModClass> const & installed)
 	{
 		if (signature.IsDigest) {
 			return(std::to_string(signature.DigestCount) + (signature.DigestCount == 1 ? " mod" : " mods"));
@@ -298,14 +315,14 @@ namespace ModSync
 			names.push_back(entry.Name);
 		}
 		std::string text;
-		Append_Names(text, names);
+		Append_Names(text, names, installed);
 		return(text);
 	}
 
 
-	std::string Describe_Difference(Difference const & difference, Signature const & here, Signature const & there, std::string const & who)
+	std::string Describe_Difference(Difference const & difference, Signature const & here, Signature const & there, std::string const & who, std::vector<ModClass> const & installed)
 	{
-		std::string text = who + " uses mods: " + List_Names(there) + ". You use: " + List_Names(here) + ".";
+		std::string text = who + " uses mods: " + List_Names(there, installed) + ". You use: " + List_Names(here, installed) + ".";
 
 		// A digest carries no names, so the message cannot say which mods differ.
 		if (difference.IsOpaque) {
@@ -313,17 +330,17 @@ namespace ModSync
 		}
 		if (!difference.OnlyThere.empty()) {
 			text += " You lack: ";
-			Append_Names(text, difference.OnlyThere);
+			Append_Names(text, difference.OnlyThere, installed);
 			text += ".";
 		}
 		if (!difference.OnlyHere.empty()) {
 			text += " " + who + " lacks: ";
-			Append_Names(text, difference.OnlyHere);
+			Append_Names(text, difference.OnlyHere, installed);
 			text += ".";
 		}
 		if (!difference.Changed.empty()) {
 			text += " Files differ in: ";
-			Append_Names(text, difference.Changed);
+			Append_Names(text, difference.Changed, installed);
 			text += ".";
 		}
 		if (difference.OrderDiffers) {

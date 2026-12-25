@@ -60,7 +60,7 @@ namespace PeerCheck
 	}
 
 
-	Verdict Judge(Facts const & here, Facts const & there, std::string const & who)
+	Verdict Judge(Facts const & here, Facts const & there, std::string const & who, std::vector<ModClass> const & installed)
 	{
 		Verdict verdict;
 
@@ -79,7 +79,7 @@ namespace PeerCheck
 		ModSync::Difference const difference = ModSync::Compare(here.Mods, there.Mods);
 		if (!difference.Same()) {
 			verdict.Differs = Level::MODS;
-			verdict.Text = ModSync::Describe_Difference(difference, here.Mods, there.Mods, who);
+			verdict.Text = ModSync::Describe_Difference(difference, here.Mods, there.Mods, who, installed);
 			return(verdict);
 		}
 

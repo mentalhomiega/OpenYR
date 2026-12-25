@@ -71,7 +71,7 @@ std::string Refusal_Text(WatchStream::AnswerType const & answer)
 			ModSync::Signature const here = ModSync::Describe_Active();
 			ModSync::Signature there;
 			ModSync::Decode(answer.Host.Mods, there);
-			return(ModSync::Describe_Difference(ModSync::Compare(here, there), here, there, "The host"));
+			return(ModSync::Difference_Message(here, there, "The host"));
 		}
 
 		default:
