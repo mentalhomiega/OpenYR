@@ -562,7 +562,14 @@ bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 		IsPingPong = ini.Get_Bool(Name(), "PingPong", IsPingPong);
 		IsReverse = ini.Get_Bool(Name(), "Reverse", IsReverse);
 		IsPsiWarning = ini.Get_Bool(Name(), "PsiWarning", IsPsiWarning);
+		// The image was counted before Shadow was known, and its second half holds the shadows. The halved counts are the defaults of
+		// End and LoopEnd below, so an animation that names only End still loops within the body frames (gamemd 0x427D00).
+		bool const was_shadow = IsShadow;
 		IsShadow = ini.Get_Bool(Name(), "Shadow", IsShadow);
+		if (IsShadow != was_shadow) {
+			Stages = IsShadow ? Stages / 2 : Stages * 2;
+			LoopEnd = std::min(LoopEnd, Stages);
+		}
 		IsTiberiumChainReaction = ini.Get_Bool(Name(), "TiberiumChainReaction", IsTiberiumChainReaction);
 
 		int delay = ini.Get_Int(Name(), "Rate", -1);
@@ -577,16 +584,6 @@ bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 		LoopStart = ini.Get_Int(Name(), "LoopStart", LoopStart);
 		LoopEnd = ini.Get_Int(Name(), "LoopEnd", LoopEnd);
 
-		// The image was counted before Shadow was known; its second half holds the shadows.
-		if (IsShadow && ImageData != NULL && !ini.Is_Present(Name(), "End")) {
-			int const count = ((ShapeSet const *)ImageData)->Get_Count();
-			if (Stages == count) {
-				Stages = count / 2;
-			}
-			if (LoopEnd == count && !ini.Is_Present(Name(), "LoopEnd")) {
-				LoopEnd = Stages;
-			}
-		}
 		Loops = ini.Get_Int(Name(), "LoopCount", Loops);
 		ChainTo = TGet_Class(ini, Name(), "Next", ChainTo);
 

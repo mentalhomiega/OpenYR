@@ -1,0 +1,45 @@
+; A Prism Tower (ATESLA) below half strength charges with GAPRIS_AD, whose art names Start=10 and End=19 of a 40 frame file and no
+; LoopEnd: 20 body frames, then their 20 shadows. The charge plays stages 0 to 9 (frames 10 to 19) and ends.
+; Expected: every "liveanim GAPRIS_AD" line reads stage 9 or below. Before the fix LoopEnd kept the 40 frames counted before Shadow was
+; read, so the charge ran on to stage 18 and drew the shadow frames as a flat purple shape, with the tower's crystal gone.
+; gamemd halves both counts when it reads Shadow (AnimTypeClass::LoadFromINI, 0x427D00).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/prism-damaged-charge.txt -Map XMP08T2.MAP -Country 0 -Seconds 90 -Filter "AUTOTEST   liveanim GAPRIS|AUTOTEST   liveanims|Exception"
+20 command CenterBase
+30 reveal
+40 own GAPOWR 56 40
+41 own GAPOWR 60 40
+42 own GAPOWR 64 40
+200 own ATESLA 56 46
+210 hurtany ATESLA 40
+220 enemy HTNK 56 51
+222 liveanims GAPRIS_AD
+226 liveanims GAPRIS_AD
+230 liveanims GAPRIS_AD
+234 liveanims GAPRIS_AD
+238 liveanims GAPRIS_AD
+242 liveanims GAPRIS_AD
+246 liveanims GAPRIS_AD
+250 liveanims GAPRIS_AD
+254 liveanims GAPRIS_AD
+258 liveanims GAPRIS_AD
+262 liveanims GAPRIS_AD
+266 liveanims GAPRIS_AD
+270 liveanims GAPRIS_AD
+274 liveanims GAPRIS_AD
+278 liveanims GAPRIS_AD
+282 liveanims GAPRIS_AD
+286 liveanims GAPRIS_AD
+290 liveanims GAPRIS_AD
+294 liveanims GAPRIS_AD
+298 liveanims GAPRIS_AD
+302 liveanims GAPRIS_AD
+306 liveanims GAPRIS_AD
+310 liveanims GAPRIS_AD
+314 liveanims GAPRIS_AD
+318 liveanims GAPRIS_AD
+322 liveanims GAPRIS_AD
+326 liveanims GAPRIS_AD
+330 liveanims GAPRIS_AD
+334 liveanims GAPRIS_AD
+338 liveanims GAPRIS_AD
+345 quit
