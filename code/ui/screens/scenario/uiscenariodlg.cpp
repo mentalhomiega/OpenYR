@@ -16,6 +16,7 @@
 #include "mapgen.h"
 #include "modinstall.h"
 #include "modlobby.h"
+#include "monotonic.h"
 #include "msgloop.h"
 #include "netdlg2.h"
 #include "netshare.h"
@@ -38,6 +39,25 @@
 
 namespace
 {
+
+/// The number of start positions of each map read in this run. The generated map's changes, so it is not kept.
+std::map<std::string, int> KnownStarts;
+
+
+int Start_Count(int index)
+{
+	std::string const file = Session.Scenarios[index]->Get_Filename();
+	auto const found = KnownStarts.find(file);
+	if (found != KnownStarts.end()) {
+		return(found->second);
+	}
+	int const count = RandomMapWaypointCount(index);
+	if (!Equals_No_Case(file, RANDOM_MAP_FILE_NAME)) {
+		KnownStarts[file] = count;
+	}
+	return(count);
+}
+
 
 class UIScenarioEngineServiceClass : public UIScenarioServiceClass
 {
@@ -70,6 +90,24 @@ class UIScenarioEngineServiceClass : public UIScenarioServiceClass
 		virtual int Random(void) override
 		{
 			return(CreateRandomMap());
+		}
+
+		virtual bool Read_Players(UIScenarioState & state) override
+		{
+			constexpr std::int64_t PASS_NANOSECONDS = 8000000;
+			std::int64_t const end = Monotonic_Nanoseconds() + PASS_NANOSECONDS;
+			bool read = false;
+			for (int index = 0; index < (int)state.Entries.size(); index++) {
+				UIScenarioEntry & entry = state.Entries[index];
+				if (entry.Players == UI_SCENARIO_PLAYERS_UNREAD) {
+					if (read && Monotonic_Nanoseconds() >= end) {
+						return(false);
+					}
+					entry.Players = Start_Count(index);
+					read = true;
+				}
+			}
+			return(read);
 		}
 
 		virtual void Set_Favorite(std::string const & file, bool starred) override
@@ -134,28 +172,6 @@ UIScenarioServiceClass & UI_Scenario_Service(void)
 }
 
 
-/// The number of start positions in the map. A map is read once per run, except the generated one, whose size changes.
-static int Start_Count(int index)
-{
-	static std::map<std::string, int> known;
-
-	std::string const file = Session.Scenarios[index]->Get_Filename();
-	bool const generated = stricmp(file.c_str(), RANDOM_MAP_FILE_NAME) == 0;
-	if (!generated) {
-		auto const found = known.find(file);
-		if (found != known.end()) {
-			return(found->second);
-		}
-	}
-
-	int const count = RandomMapWaypointCount(index);
-	if (!generated) {
-		known[file] = count;
-	}
-	return(count);
-}
-
-
 void UI_Scenario_State(UIScenarioState & state)
 {
 	state.FavoritesOn = UI_Map_Favorites_In_Force();
@@ -168,7 +184,11 @@ void UI_Scenario_State(UIScenarioState & state)
 		entry.Label = Session.Scenarios[index]->Description();
 		entry.File = Session.Scenarios[index]->Get_Filename();
 		entry.InMode = (!ModeFilter || ModeFilter(entry.File)) && (RandomMaps || !Equals_No_Case(entry.File, RANDOM_MAP_FILE_NAME));
-		entry.Players = entry.InMode ? Start_Count(index) : 0;
+		if (entry.InMode) {
+			// A folder of hundreds of maps takes seconds to read, so the counts not known yet follow while the screen is open.
+			bool const now = index == Session.Options.ScenarioIndex || KnownStarts.count(entry.File) != 0 || Equals_No_Case(entry.File, RANDOM_MAP_FILE_NAME);
+			entry.Players = now ? Start_Count(index) : UI_SCENARIO_PLAYERS_UNREAD;
+		}
 		if (state.FavoritesOn) {
 			entry.Favorite = favorites.Is_Favorite(entry.File);
 			entry.Recent = favorites.Recent_Rank(entry.File);

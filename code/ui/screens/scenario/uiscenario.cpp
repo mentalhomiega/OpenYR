@@ -92,6 +92,9 @@ std::vector<std::string> Words_Of(std::string const & text)
 
 std::string Count_Text(int players)
 {
+	if (players == UI_SCENARIO_PLAYERS_UNREAD) {
+		return("...");
+	}
 	if (players <= 0) {
 		return("?");
 	}
@@ -334,8 +337,12 @@ void UIScenarioPresenterClass::Execute(UIIntent const & intent)
 }
 
 
+/// Reads the maps' player counts a few at a time while the list is open, and lists them once all are known.
 void UIScenarioPresenterClass::Refresh(void)
 {
+	if (Service.Read_Players(State)) {
+		Rebuild();
+	}
 }
 
 

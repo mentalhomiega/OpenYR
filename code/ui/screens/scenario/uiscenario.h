@@ -37,6 +37,9 @@ class UIScenarioServiceClass
 		virtual void Preview(int index, UIMapPreviewImage & image) = 0;
 		virtual void Read(UIScenarioState & state) = 0;
 		virtual int Random(void) = 0;
+		/// Reads the start positions of some maps whose Players is UI_SCENARIO_PLAYERS_UNREAD, for a moment only, so that
+		/// the screen stays live. Returns true when it has read the last of them.
+		virtual bool Read_Players(UIScenarioState &) {return(false);}
 		/// The player starred the map, or took its star away. Screens with no favourites keep this.
 		virtual void Set_Favorite(std::string const &, bool) {}
 		/// Opens the folder a downloaded map goes in.
@@ -59,6 +62,10 @@ enum UIScenarioView
 	UI_SCENARIO_VIEW_FAVORITES,
 	UI_SCENARIO_VIEW_RECENT,
 };
+
+
+/// The player count of a map whose file has not been read yet.
+constexpr int UI_SCENARIO_PLAYERS_UNREAD = -1;
 
 
 /// One map the engine offers. Players is the number of start positions, or 0 when the map could not be read.

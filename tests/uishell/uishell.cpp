@@ -6259,7 +6259,42 @@ class RecordingScenarioServiceClass : public UIScenarioServiceClass
 		{
 			Opened++;
 		}
+
+		// Reads one map a pass, as three players.
+		virtual bool Read_Players(UIScenarioState & state) override
+		{
+			for (std::size_t index = 0; index < state.Entries.size(); index++) {
+				if (state.Entries[index].Players == UI_SCENARIO_PLAYERS_UNREAD) {
+					state.Entries[index].Players = 3;
+					return(index + 1 == state.Entries.size());
+				}
+			}
+			return(false);
+		}
 };
+
+
+void Test_Scenario_Unread(void)
+{
+	RecordingScenarioServiceClass service;
+	UIScenarioState state;
+	for (char const * label : {"Alamo", "Dustbowl"}) {
+		UIScenarioEntry entry;
+		entry.Label = label;
+		entry.Players = UI_SCENARIO_PLAYERS_UNREAD;
+		state.Entries.push_back(entry);
+	}
+	UIScenarioPresenterClass presenter(service, std::move(state));
+	Check(presenter.State.Rows.size() == 2 && presenter.State.Rows[1].Count == "..." && presenter.State.Counts.size() == 1,
+		"the map list opens before the maps' player counts are read");
+	presenter.Refresh();
+	Check(presenter.State.Rows[0].Count == "...", "the list waits for the last count");
+	presenter.Refresh();
+	Check(presenter.State.Rows[1].Count == "3 players" && presenter.State.Counts.size() == 2, "the counts and the player filter follow once they are read");
+	unsigned const generation = presenter.State.Generation;
+	presenter.Refresh();
+	Check(presenter.State.Generation == generation, "a list with every count read stays as it is");
+}
 
 
 void Test_Scenario_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
@@ -8972,6 +9007,7 @@ void Test_Documents(void)
 		Test_Scenario_List(*context, system);
 		Test_Scenario_Duplicates();
 		Test_Scenario_Favorites();
+		Test_Scenario_Unread();
 		Test_Skirmish_Presets();
 		Test_Net_Browser_Screen(*context, system);
 		Test_Net_Setup_Screen(*context, system);
