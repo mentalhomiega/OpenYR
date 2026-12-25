@@ -7282,6 +7282,9 @@ void UnitClass::Scatter(Coord const & threat, bool forced, bool nokidding)
 {
 	if (!Can_Scatter()) return;
 
+	// A vehicle that stands on its own Teleport locomotor never scatters. One that is driving carries it, and does.
+	if (Locomotion_Class_ID(Locomotion.get()) == ClassID_TeleportLocomotion) return;
+
 	/*
 	**	Certain missions prevent scattering regardless of whether it would be
 	**	a good idea or not.
@@ -7291,6 +7294,12 @@ void UnitClass::Scatter(Coord const & threat, bool forced, bool nokidding)
 	if (PrimaryFacing.Is_Rotating()) return;
 
 	if (NavCom != NULL && !nokidding) return;
+
+	// The frame of the deploying animation is set while a simple deployer deploys or packs up.
+	if (IsSimpleDeployed || SimpleDeployFrame != -1) return;
+
+	// This holds a vehicle that is being repaired on a depot, stunned by an EM pulse or cut off from its power.
+	if (!Locomotion->Is_Powered()) return;
 
 	if (threat == COORD_NONE) {
 		Cell nearby = Map.Nearby_Location(Destination_Coord().As_Cell(), Class->Speed, -1, MZONE_NORMAL, IsOnBridge, Point2D(1,1), false, true);

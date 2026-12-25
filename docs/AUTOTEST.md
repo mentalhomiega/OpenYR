@@ -393,7 +393,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `rounding <near\|chop\|up\|down\|drift>` | Sets the game thread's rounding mode for the rest of the run, so one copy of a network test can play in a different mode from the others. `drift` sets nearest once and lets the next frame put the mode back, as it does when a driver changes it. The game starts in round toward zero, logged as `Rounding mode at frame 0` with `(toward zero)`, and a later change is logged as `Rounding mode changed` |
 | `quit` | Ends the process |
 | `options` | opens the options menu, as Escape does during play |
-| `scatter <TypeID> x y [forced] [nokidding]` | calls Scatter on each live soldier of that type, whoever owns it, with the threat at the centre of the cell (x -1 for no threat), then writes its cell and sub-cell position, the destination it was given and how many numbers the game's random generator handed out |
+| `scatter <TypeID> x y [forced] [nokidding]` | calls Scatter on each live soldier or vehicle of that type, whoever owns it, with the threat at the centre of the cell (x -1 for no threat), then writes its cell and sub-cell position (for a vehicle its cell, and whether it stood on a Teleport locomotor, was deployed and had power), the destination it was given and how many numbers the game's random generator handed out |
 | `cameos` | writes each sidebar strip's cameos in order, with the type and whether the player can build it now |
 | `clickcameo <TypeID>` | Left-clicks the type's visible cameo, which starts, resumes or places its production as a click does; the Shift state the script holds applies |
 | `prereqs <TypeID>` | writes the prerequisites the type lists, then each type whose Prerequisite list names it |

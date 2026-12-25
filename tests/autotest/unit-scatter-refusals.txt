@@ -1,0 +1,32 @@
+; Vehicles that no scatter moves, not even a forced and insistent one (UnitClass::Scatter, 0x743A50): one that stands on
+; its own Teleport locomotor (an idle Chrono Miner, CMIN), one that is deploying, deployed or packing up (a Siege Chopper,
+; SCHP), and one whose locomotor has no power (a Robot Tank, ROBO, without a control center, and a Rhino Tank, HTNK, under
+; an EM pulse). A Grizzly Tank (MTNK) with none of these drives to the cell next to it, and so does the Siege Chopper once it has packed up.
+; Expected: nav -1,-1 on every CMIN, ROBO and HTNK line and on the SCHP lines with deployed 1; a cell on the MTNK line and on the last SCHP line.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/unit-scatter-refusals.txt -Seconds 60 -Filter "AUTOTEST +(scatter|where)|Deploy:|Exception"
+1 view 62 46
+2 reveal
+40 grantunit MTNK 56 46
+40 grantunit CMIN 59 40
+40 grantunit SCHP 62 46
+40 grantunit ROBO 66 46
+40 grantunit HTNK 70 46
+60 emp 600 70 46
+70 select SCHP
+71 command DeployObject
+75 scatter SCHP -1 -1 1 1
+200 scatter SCHP -1 -1 1 1
+200 scatter MTNK -1 -1 1 1
+200 scatter CMIN -1 -1 1 1
+200 scatter ROBO -1 -1 1 1
+200 scatter HTNK -1 -1 1 1
+300 where MTNK
+300 where CMIN
+300 where SCHP
+300 where ROBO
+300 where HTNK
+310 select SCHP
+311 command DeployObject
+315 scatter SCHP -1 -1 1 1
+500 scatter SCHP -1 -1 1 1
+520 quit

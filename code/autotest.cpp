@@ -1158,8 +1158,17 @@ void Strike_Object(std::string const & name, int x, int y, int radius, std::stri
 }
 
 
-// scatter: Scatter is called on each live soldier of the type with the given threat, and the result is written.
-// Frames before and after the call show where it sent the soldier.
+// Calls Scatter on the object and returns how many numbers the random generator handed out for it.
+static int Scatter_And_Count_Draws(FootClass & foot, Coord const & threat, bool forced, bool nokidding)
+{
+	int const before = Scen->RandomNumber.Index_1();
+	foot.Scatter(threat, forced, nokidding);
+	return((Scen->RandomNumber.Index_1() - before + Random2Class::TABLE_SIZE) % Random2Class::TABLE_SIZE);
+}
+
+
+// scatter: Scatter is called on each live soldier or vehicle of the type with the given threat, and the result is written.
+// Frames before and after the call show where it sent the object.
 void Scatter_Objects(std::string const & name, int x, int y, bool forced, bool nokidding)
 {
 	Coord const threat = x == -1 ? COORD_NONE : Cell(x, y).As_Coord();
@@ -1167,12 +1176,22 @@ void Scatter_Objects(std::string const & name, int x, int y, bool forced, bool n
 		InfantryClass * soldier = Infantry[index];
 		if (soldier->IsInLimbo || !soldier->IsActive || soldier->Strength <= 0 || stricmp(soldier->Class->Name(), name.c_str()) != 0) continue;
 		Coord const from = soldier->PositionCoord;
-		int const before = Scen->RandomNumber.Index_1();
-		soldier->Scatter(threat, forced, nokidding);
-		int const draws = (Scen->RandomNumber.Index_1() - before + Random2Class::TABLE_SIZE) % Random2Class::TABLE_SIZE;
+		int const draws = Scatter_And_Count_Draws(*soldier, threat, forced, nokidding);
 		Cell const nav = Cell_Or_None(soldier->NavCom);
 		DebugString("AUTOTEST   scatter %s of %s at %d,%d (%d,%d) do %d threat %d,%d forced %d nokidding %d: mission %s nav %d,%d draws %d\n", soldier->Class->Name(), soldier->House->Class->Name(), soldier->Get_Cell().X, soldier->Get_Cell().Y,
 			from.X & 255, from.Y & 255, (int)soldier->Doing, x, y, (int)forced, (int)nokidding, MissionClass::Mission_Name(soldier->Get_Mission()), nav.X, nav.Y, draws);
+	}
+	for (int index = 0; index < Units.Count(); index++) {
+		UnitClass * unit = Units[index];
+		if (unit->IsInLimbo || !unit->IsActive || unit->Strength <= 0 || stricmp(unit->Class->Name(), name.c_str()) != 0) continue;
+		Cell const from = unit->Get_Cell();
+		int const powered = unit->Locomotion->Is_Powered();
+		int const teleports = Locomotion_Class_ID(unit->Locomotion.get()) == ClassID_TeleportLocomotion;
+		int const deployed = unit->IsSimpleDeployed || unit->SimpleDeployFrame != -1;
+		int const draws = Scatter_And_Count_Draws(*unit, threat, forced, nokidding);
+		Cell const nav = Cell_Or_None(unit->NavCom);
+		DebugString("AUTOTEST   scatter %s of %s at %d,%d teleports %d deployed %d powered %d threat %d,%d forced %d nokidding %d: mission %s nav %d,%d draws %d\n", unit->Class->Name(), unit->House->Class->Name(), from.X, from.Y,
+			teleports, deployed, powered, x, y, (int)forced, (int)nokidding, MissionClass::Mission_Name(unit->Get_Mission()), nav.X, nav.Y, draws);
 	}
 }
 
