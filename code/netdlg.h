@@ -18,7 +18,7 @@ void Shutdown_Network (void);
 bool Remote_Connect (void);
 void Destroy_Connection(int id, int error);
 void Sign_Off_Match(void);
-unsigned int Compute_Name_CRC(char *name);
+unsigned int Compute_Name_CRC(char const *name);
 void Net_Reconnect_Dialog(int reconn, int fresh, int oldest_index, unsigned int timeval);
 
 

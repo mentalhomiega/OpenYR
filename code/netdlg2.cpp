@@ -1926,6 +1926,27 @@ static void Send_Join_Queries(int gamenow, int playernow, int chatnow, int init)
 }	/* end of Send_Join_Queries */
 
 
+// The name other machines list this machine's game under. A game goes by its host's name, but once the host has left the running
+// match it needs that name to host again, so the match then goes by the first player still in it.
+static char const * Answered_Game_Name(void)
+{
+	if (Session.NetOpen || !ScenarioActive || Session.Players.Count() == 0) {
+		return(Session.GameName);
+	}
+	NodeNameType const * first = Session.Players[0];
+	for (int index = 0; index < Session.Players.Count(); index++) {
+		NodeNameType const * const player = Session.Players[index];
+		if (strcmp(player->Name, Session.GameName) == 0) {
+			return(Session.GameName);
+		}
+		if (player->Player.ID < first->Player.ID) {
+			first = player;
+		}
+	}
+	return(first->Name);
+}
+
+
 /***********************************************************************************************
  * Process_Global_Packet -- responds to remote queries                                         *
  *                                                                                             *
@@ -1976,7 +1997,7 @@ bool Process_Global_Packet(GlobalPacketType *packet, IPXAddressClass *address)
 			memset (&mypacket, 0, sizeof(GlobalPacketType));
 
 			mypacket.Command = NET_ANSWER_GAME;
-			strcpy(mypacket.Name, Session.GameName);
+			strcpy(mypacket.Name, Answered_Game_Name());
 			mypacket.GameInfo.IsOpen = Session.NetOpen;
 			mypacket.GameInfo.IsFirestorm = Addon_Enabled(ADDON_FIRESTORM);
 			mypacket.GameInfo.IsWatchable = !Session.NetOpen && ScenarioActive && Watch_Live_Is_Serving();
@@ -1995,7 +2016,7 @@ bool Process_Global_Packet(GlobalPacketType *packet, IPXAddressClass *address)
 	// Another system asking what player I am
 	//------------------------------------------------------------------------
 	else if (packet->Command==NET_QUERY_PLAYER &&
-		!strcmp (packet->Name, Session.GameName) &&
+		!strcmp (packet->Name, Answered_Game_Name()) &&
 			(strlen(Session.GameName) > 0) && Session.NetStealth==0 && JoinState >= JOIN_CONFIRMED) {
 
 		memset (&mypacket, 0, sizeof(GlobalPacketType));		// changed DRD 9/26
@@ -2005,7 +2026,7 @@ bool Process_Global_Packet(GlobalPacketType *packet, IPXAddressClass *address)
 		mypacket.PlayerInfo.House = Session.House;
 		mypacket.PlayerInfo.Color = Session.ColorIdx;
 		mypacket.PlayerInfo.CustomColor = Session.CustomColor;
-		mypacket.PlayerInfo.NameCRC = Compute_Name_CRC(Session.GameName);
+		mypacket.PlayerInfo.NameCRC = Compute_Name_CRC(Answered_Game_Name());
 
 		Ipx.Send_Global_Message (&mypacket, sizeof(GlobalPacketType), 1, address);
 		return(true);

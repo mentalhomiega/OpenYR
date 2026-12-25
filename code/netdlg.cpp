@@ -324,7 +324,7 @@ void Destroy_Connection(int id, int error)
  * HISTORY:                                                                *
  *   06/29/1995 BRR : Created.                                             *
  *=========================================================================*/
-unsigned int Compute_Name_CRC(char *name)
+unsigned int Compute_Name_CRC(char const *name)
 {
 	char buf[80];
 	unsigned int crc = 0L;
