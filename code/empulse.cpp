@@ -238,8 +238,10 @@ bool EMPulseClass::Hit(TechnoClass * techno, WarheadTypeClass const * warhead, T
 			}
 		} else {
 			FootClass * foot = static_cast<FootClass *>(techno);
-			// With Ares rules a stunned object leaves its team for good, and a computer player's goes hunting afterwards (Stun_AI).
-			if (foot->Team != NULL && Are_Ares_Rules()) {
+			// With Ares rules a computer player's stunned object leaves its team for good, and goes hunting afterwards (Stun_AI).
+			// A player's stays: Mental Omega's Hamartia stuns the player's Tanya in the frame that brings her team, whose script
+			// has to walk her to the train afterwards.
+			if (foot->Team != NULL && Are_Ares_Rules() && !foot->House->Is_Human_Player()) {
 				foot->Team->Remove(foot);
 			}
 			foot->Locomotion->Power_Off();

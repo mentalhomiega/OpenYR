@@ -1,0 +1,18 @@
+; With Ares rules a player's unit that a trigger has put in a team stays in it when an EMP warhead stuns it, and goes on with the team's
+; script afterwards. A team of one Flak Track of the player drives to the second player start when a Yunru's weapon stuns it.
+; Expected: the Flak Track stands near 49,32 while the stun lasts, then drives on to 65,21, and the team goes on to line 1 of its script.
+; Before the change the team was gone at the hit and the Flak Track stayed where the stun caught it. In Mental Omega's Hamartia this
+; kept Tanya from walking to the train, so the mission could not go on. mo-emp-leaves-team covers the computer's side.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent120/tests/autotest/mo-emp-keeps-player-team.txt -Mods MentalOmega -AICountries 1 -Uncapped -Seconds 150 -Filter "reinforce|where HTK|hit HTK|TEAMTRACE.*TSTKEEPT|Exception"
+310 teamini mo-emp-keeps-player-team.ini
+320 teamtrace 1
+330 reinforce TSTKEEPT 42 35
+380 where HTK
+400 hit HTK:EMPYunru 0
+420 where HTK
+600 where HTK
+900 where HTK
+1500 where HTK
+3000 where HTK
+3100 quit
