@@ -432,7 +432,7 @@ The house sends every vehicle, infantry and aircraft it owns to hunt in any of t
 
 A structure taken off the map, destroyed or sold, no longer matches its node, so the node becomes a gap the house fills again in list order, subject to the hold-back below.
 
-In a skirmish or multiplayer game, a node that has held a structure is checked when its structure is lost. A node that has never held one is filled at once. For a node that has held one, the first rule below that applies decides. A node whose cell was cleared to `0,0` is checked the same way as a node with a cell.
+In a skirmish or multiplayer game, a node that has held a structure is checked when its structure is lost. A node that has never held one is filled at once. For a node that has held one, the first rule below that applies decides. A node whose cell was cleared to `0,0` is checked the same way as a node with a cell. A structure that can pack up into a vehicle, such as the Slave Miner's deployed refinery, counts for the first node of its type that has held nothing when it is put down away from its own node.
 
 - A structure with both [`ResourceGatherer=yes`](/keys/resourcegatherer/) and [`ResourceDestination=yes`](/keys/resourcedestination/), such as the Slave Miner's deployed refinery, is filled only while the house has fewer ore gatherers than its [`AISlaveMinerNumber`](/keys/aislaveminernumber/) entry for its difficulty slot. A slot past the end of the list counts as `0`, which never allows it. Time does not matter.
 - An armed structure, one with a primary weapon, and a power plant are filled at once.

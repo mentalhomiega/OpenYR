@@ -341,6 +341,28 @@ BaseNodeClass * BaseClass::Get_Node(Cell const & cell)
 }
 
 
+/// <summary>
+/// Marks the node of a structure the house has just put on the map as having held one, as gamemd (0x42F260) does. A
+/// structure that packs up into a vehicle, such as the Slave Miner, stands where it drove to and not on its node's
+/// cell. It marks the first node of its type that has held none, so the house counts it instead of building another.
+/// </summary>
+void BaseClass::Mark_Placed(BuildingClass const & building)
+{
+	BaseNodeClass * node = Get_Node(&building);
+	if (node == NULL && building.Class->UndeploysInto != NULL) {
+		for (int index = 0; index < Nodes.Count() && node == NULL; index++) {
+			if (Nodes[index].Type == building.Class->HeapID && !Nodes[index].Placed) {
+				node = &Nodes[index];
+			}
+		}
+	}
+	if (node != NULL) {
+		node->Placed = true;
+		node->Attempts = 0;
+	}
+}
+
+
 /***********************************************************************************************
  * BaseClass::Next_Buildable -- returns ptr to the next node that needs to be built            *
  *                                                                                             *

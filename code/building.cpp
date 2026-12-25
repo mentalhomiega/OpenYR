@@ -2537,6 +2537,10 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 			}
 		}
 
+		if (!House->Is_Human_Player()) {
+			House->Base.Mark_Placed(*this);
+		}
+
 		House->Update_Factories(Class->ToBuild, Class->IsNaval);
 
 		// Placing a construction yard recomputes the base edge; gamemd reaches it from BuildingClass::Unlimbo (0x440580) through 0x448070.

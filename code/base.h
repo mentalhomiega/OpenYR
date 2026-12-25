@@ -148,6 +148,7 @@ class BaseClass
 		/*
 		**	Returns a pointer to the next "hole" in the Nodes list.
 		*/
+		void Mark_Placed(BuildingClass const & building);
 		BaseNodeClass * Next_Buildable(StructType type = STRUCT_NONE);
 		int Next_Buildable_Index(StructType type = STRUCT_NONE);
 

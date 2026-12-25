@@ -1,0 +1,13 @@
+; A Yuri computer house stops at the AISlaveMinerNumber entry of its difficulty (3 on Medium) and goes on with its base plan. Its
+; start on this map has no ore beside the base, so every Slave Miner it builds packs up and drives to a field away from its node.
+; Expected: BUILDTRACE places YAREFN a few times, then starts YAWEAP and other structures; the last summary has a power drain of
+; more than 300. Before the fix the house placed a new YAREFN at 52,150 every 1250
+; frames to the end, had 13 of them at frame 15000, and built nothing else.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/ai-slave-miner-limit.txt -Map XMP04T8.MAP -AIPlayers 7 -AICountries "5,1,9,6,3,8,4" -Uncapped -Seconds 300 -Settings "[Settings]`nIsSpectator=yes" -Filter "aisummary YuriCountry|BUILDTRACE.*YuriCountry|Exception"
+5 buildtrace 1
+3000 aisummary
+6000 aisummary
+9000 aisummary
+12000 aisummary
+15000 aisummary
+15010 quit
