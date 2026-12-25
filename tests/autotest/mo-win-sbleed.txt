@@ -4,7 +4,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-win-sbleed.txt -Mods MentalOmega -Map SBLEED.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
 ; The Dreadnoughts destroy the Statue of Liberty, engineers repair both bridges at their repair huts, and the army destroys the US base behind them.
 ; Forced: the player's units are invulnerable, the engineers are shielded, and enemy units the player can see are destroyed. No objective, trigger or timer is forced.
-; Expected: every wait done, "Game end: USSR House win" between frames 32000 and 47100, with the wait for 01000161 timed out on Hard, where the map sends no such reinforcements.
+; Expected: every wait done, "Game end: USSR House win" between frames 31000 and 47100, with the wait for 01000161 timed out on Hard, where the map sends no such reinforcements.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable

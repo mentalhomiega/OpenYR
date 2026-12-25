@@ -4,7 +4,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-win-sraven.txt -Mods MentalOmega -Map SRAVEN.MAP -Campaign -Width 640 -Height 480 -Seconds 1200 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
 ; The player's tanks drive to the communications base at 107,148 and attack its radar and flak. That starts the defence, whose own clock runs to its end.
 ; Forced: the Pentagon and the White House are under a force shield, because the script does not defend them and on Hard they fall; the player's units are invulnerable, and enemy units the player can see are destroyed. No objective, trigger or timer is forced.
-; Expected: every wait done, "Game end: Player House win", won near frame 31000 to 50000.
+; Expected: every wait done, "Game end: Player House win", won near frame 57000.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable

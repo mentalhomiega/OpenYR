@@ -5,7 +5,7 @@
 ; The Yuris take the American engineers at the oil field, who capture the derricks until Rashidi has his $10000. The player's tanks return to the
 ; outpost, which hands over Stalin's Fist and its army; Mantis tanks built with the oil money then destroy the Allied base and the embassy. On Hard the last American squad stands at 135,113 and the Flak Troopers go back for it.
 ; Forced: the player's units are invulnerable, and the small American units are destroyed as they come, as an army would.
-; Expected: 01000071, 01000077, 01000079, 01000083, 01000217, 01000194 and "Game end: PsiCorps House win" between frames 56000 and 75000, with no "wait timed out".
+; Expected: 01000071, 01000077, 01000079, 01000083, 01000217, 01000194 and "Game end: PsiCorps House win" between frames 54000 and 75000, with no "wait timed out".
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable

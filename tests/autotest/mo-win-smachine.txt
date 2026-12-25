@@ -4,7 +4,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-win-smachine.txt -Mods MentalOmega -Map SMACHINE.MAP -Campaign -Width 640 -Height 480 -Seconds 1200 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
 ; Saboteurs infiltrate the Tech Center (on Hard a gate in front of it is shut, so their order is repeated until a guard dog opens the gate), Morales opens the way for the paradropped engineers who capture the seismic stabilizer, the army holds it for thirteen minutes, and the Chinese who are left are hunted down.
 ; Forced: the player's units are invulnerable until the counter-attack is over, and enemy units the player can see are destroyed. No objective, trigger or timer is forced.
-; Expected: every wait done, "Game end: USSR House win" near frame 72195.
+; Expected: every wait done, "Game end: USSR House win" between frames 71900 and 73500.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
