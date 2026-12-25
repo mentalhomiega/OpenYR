@@ -1,8 +1,8 @@
 ; Mental Omega co-op map Television Lies [coop_elies]: the Adept takes the engineer and walks him onto the launch pad.
 ; The engineer starts at 32,95 and walks to the Soviet base when its construction vehicle unpacks. The Adept waits for him at 108,84 and takes him there. One move brings him to 72,86, west of the launch pad, and one click sends him into it at 82,82.
-; The second seat is the computer's. It has no base, and its Adept at 78,25 stays there. It used to hunt its way into the enemy base.
+; The engineer starts at 32,95 and walks to the Soviet base when its construction vehicle unpacks. The Adept waits for him at 108,84 and takes him there. The order to 72,86, west of the launch pad, is given again every 60 frames, since the way leads through the Soviet gate at 102,81: it closes behind him, and he gives up at a closed gate until a Soviet soldier opens it. One click then sends him into the launch pad at 82,82.
 ; Forced: the Adepts and the taken engineer are under a force shield, since the guards shoot at them and a dead engineer loses the match.
-; Expected: YURI at 78,25 on Guard at frame 2598, 01000054 [WIN]/Captured Spaceport P1, 01000056 [WIN]/Victory, "Game end: PsiCorps win".
+; Expected: YURI at 78,25 on Guard, 01000054 [WIN]/Captured Spaceport P1, 01000056 [WIN]/Victory, "Game end: PsiCorps win".
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent127 -Script src-agent127/tests/autotest/mo-coop-elies-engineer-play.txt -SpawnIni src-agent127/tests/autotest/mo-coop-elies-engineer-play.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "sprung 010000(25|54|56)|where YURI of|Game end|AUTOTEST game over|Exception"
 1 detaillog 0
 380 forceshield YURI 30000
@@ -12,9 +12,24 @@
 420 waitowns PsiCorps ENGINEER 1 1500
 421 forceshield ENGINEER 30000
 430 planmove ENGINEER 72 86
-440 waitcell ENGINEER 72 86 2 3000
-441 where YURI
-450 clickon ENGINEER 82 82
-460 waittrigger 01000054 2500
-470 waittrigger 01000056 600
-900 quit
+490 planmove ENGINEER 72 86
+550 planmove ENGINEER 72 86
+610 planmove ENGINEER 72 86
+670 planmove ENGINEER 72 86
+730 planmove ENGINEER 72 86
+790 planmove ENGINEER 72 86
+850 planmove ENGINEER 72 86
+910 planmove ENGINEER 72 86
+970 planmove ENGINEER 72 86
+1030 planmove ENGINEER 72 86
+1090 planmove ENGINEER 72 86
+1150 planmove ENGINEER 72 86
+1210 planmove ENGINEER 72 86
+1270 planmove ENGINEER 72 86
+1330 planmove ENGINEER 72 86
+1340 waitcell ENGINEER 72 86 2 3000
+1341 where YURI
+1350 clickon ENGINEER 82 82
+1360 waittrigger 01000054 2500
+1370 waittrigger 01000056 600
+1800 quit
