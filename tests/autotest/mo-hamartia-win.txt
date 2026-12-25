@@ -1,0 +1,2555 @@
+; Mental Omega Allied 24 Hamartia [AHAMARTIA]: a win by ordinary orders on Easy, through all objectives.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-hamartia-win.txt -Mods MentalOmega -Map AHAMARTIA.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Difficulty 0 -Filter "AUTOTEST game over|Game end:|timed out|missiontimer|Exception"
+; Tanya, Siegfried and the Paradox Engine are led through the train, the flight and the landing. Twelve Kirovs destroy the Epsilon base at the highland and the two Psychic Beacons that appear during the defence. The repair time then runs out, and the last Engine drives to the marked cells.
+; Forced: twelve Kirovs are granted, the player's units are invulnerable, the heroes and the Engine are shielded, and enemy units the player can see are destroyed. No objective, trigger or timer is forced.
+; Played on Easy, since the map cannot be finished on Normal: there the repair time runs at double speed and is over before the trigger that waits for it (01001075) is switched on. The trigger that gives the time back (CNTADD) is marked for Easy and Hard only, and the original game does not switch on a trigger that the difficulty leaves out either (0x6E2AF0).
+1 triggerlog 0
+2 detaillog 0
+3 command DebugInvulnerable
+20 killhouse AirforceEps_House 3
+60 killhouse AirforceEps_House 3
+100 where ATANY
+100 where ASIEG
+100 killhouse AirforceEps_House 3
+140 killhouse AirforceEps_House 3
+180 killhouse AirforceEps_House 3
+220 killhouse AirforceEps_House 3
+260 killhouse AirforceEps_House 3
+300 where ATANY
+300 where ASIEG
+300 killhouse AirforceEps_House 3
+340 killhouse AirforceEps_House 3
+380 killhouse AirforceEps_House 3
+420 killhouse AirforceEps_House 3
+460 killhouse AirforceEps_House 3
+500 where ATANY
+500 where ASIEG
+500 killhouse AirforceEps_House 3
+540 killhouse AirforceEps_House 3
+580 killhouse AirforceEps_House 3
+620 killhouse AirforceEps_House 3
+660 killhouse AirforceEps_House 3
+700 where ATANY
+700 where ASIEG
+700 killhouse AirforceEps_House 3
+740 killhouse AirforceEps_House 3
+780 killhouse AirforceEps_House 3
+820 killhouse AirforceEps_House 3
+860 killhouse AirforceEps_House 3
+900 where ATANY
+900 where ASIEG
+900 killhouse AirforceEps_House 3
+940 killhouse AirforceEps_House 3
+980 killhouse AirforceEps_House 3
+1020 killhouse AirforceEps_House 3
+1060 killhouse AirforceEps_House 3
+1100 where ATANY
+1100 where ASIEG
+1100 killhouse AirforceEps_House 3
+1140 killhouse AirforceEps_House 3
+1180 killhouse AirforceEps_House 3
+1220 killhouse AirforceEps_House 3
+1260 killhouse AirforceEps_House 3
+1300 where ATANY
+1300 where ASIEG
+1300 killhouse AirforceEps_House 3
+1340 killhouse AirforceEps_House 3
+1380 killhouse AirforceEps_House 3
+1420 killhouse AirforceEps_House 3
+1460 killhouse AirforceEps_House 3
+1500 where ATANY
+1500 where ASIEG
+1500 killhouse AirforceEps_House 3
+1540 killhouse AirforceEps_House 3
+1580 killhouse AirforceEps_House 3
+1600 move ATANY 284 151
+1600 move ASIEG 284 152
+1620 killhouse AirforceEps_House 3
+1660 killhouse AirforceEps_House 3
+1700 where ATANY
+1700 where ASIEG
+1700 killhouse AirforceEps_House 3
+1740 killhouse AirforceEps_House 3
+1780 killhouse AirforceEps_House 3
+1820 killhouse AirforceEps_House 3
+1860 killhouse AirforceEps_House 3
+1900 move ATANY 284 151
+1900 move ASIEG 284 152
+1900 killhouse AirforceEps_House 3
+1940 killhouse AirforceEps_House 3
+1980 killhouse AirforceEps_House 3
+2020 killhouse AirforceEps_House 3
+2060 killhouse AirforceEps_House 3
+2100 killhouse AirforceEps_House 3
+2140 killhouse AirforceEps_House 3
+2180 killhouse AirforceEps_House 3
+2200 move ATANY 284 151
+2200 move ASIEG 284 152
+2220 killhouse AirforceEps_House 3
+2260 killhouse AirforceEps_House 3
+2300 where ATANY
+2300 where ASIEG
+2300 killhouse AirforceEps_House 3
+2340 killhouse AirforceEps_House 3
+2380 killhouse AirforceEps_House 3
+2420 killhouse AirforceEps_House 3
+2460 killhouse AirforceEps_House 3
+2500 move ATANY 284 151
+2500 move ASIEG 284 152
+2500 killhouse AirforceEps_House 3
+2540 killhouse AirforceEps_House 3
+2580 killhouse AirforceEps_House 3
+2620 killhouse AirforceEps_House 3
+2660 killhouse AirforceEps_House 3
+2700 killhouse AirforceEps_House 3
+2740 killhouse AirforceEps_House 3
+2780 killhouse AirforceEps_House 3
+2800 move ATANY 284 151
+2800 move ASIEG 284 152
+2820 killhouse AirforceEps_House 3
+2860 killhouse AirforceEps_House 3
+2900 where ATANY
+2900 where ASIEG
+2900 killhouse AirforceEps_House 3
+2940 killhouse AirforceEps_House 3
+2980 killhouse AirforceEps_House 3
+3020 killhouse AirforceEps_House 3
+3060 killhouse AirforceEps_House 3
+3100 move ATANY 284 151
+3100 move ASIEG 284 152
+3100 killhouse AirforceEps_House 3
+3140 killhouse AirforceEps_House 3
+3180 killhouse AirforceEps_House 3
+3220 killhouse AirforceEps_House 3
+3260 killhouse AirforceEps_House 3
+3300 killhouse AirforceEps_House 3
+3340 killhouse AirforceEps_House 3
+3380 killhouse AirforceEps_House 3
+3400 move ATANY 284 151
+3400 move ASIEG 284 152
+3420 killhouse AirforceEps_House 3
+3460 killhouse AirforceEps_House 3
+3500 where ATANY
+3500 where ASIEG
+3500 killhouse AirforceEps_House 3
+3540 killhouse AirforceEps_House 3
+3580 killhouse AirforceEps_House 3
+3620 killhouse AirforceEps_House 3
+3660 killhouse AirforceEps_House 3
+3700 move ATANY 284 151
+3700 move ASIEG 284 152
+3700 killhouse AirforceEps_House 3
+3740 killhouse AirforceEps_House 3
+3780 killhouse AirforceEps_House 3
+3820 killhouse AirforceEps_House 3
+3860 killhouse AirforceEps_House 3
+3900 killhouse AirforceEps_House 3
+3940 killhouse AirforceEps_House 3
+3980 killhouse AirforceEps_House 3
+4000 move ATANY 284 151
+4000 move ASIEG 284 152
+4020 killhouse AirforceEps_House 3
+4060 killhouse AirforceEps_House 3
+4100 where ATANY
+4100 where ASIEG
+4100 killhouse AirforceEps_House 3
+4140 killhouse AirforceEps_House 3
+4180 killhouse AirforceEps_House 3
+4220 killhouse AirforceEps_House 3
+4260 killhouse AirforceEps_House 3
+4300 move ATANY 284 151
+4300 move ASIEG 284 152
+4300 killhouse AirforceEps_House 3
+4340 killhouse AirforceEps_House 3
+4380 killhouse AirforceEps_House 3
+4420 killhouse AirforceEps_House 3
+4460 killhouse AirforceEps_House 3
+4500 killhouse AirforceEps_House 3
+4540 killhouse AirforceEps_House 3
+4580 killhouse AirforceEps_House 3
+4600 move ATANY 284 151
+4600 move ASIEG 284 152
+4620 killhouse AirforceEps_House 3
+4660 killhouse AirforceEps_House 3
+4700 where ATANY
+4700 where ASIEG
+4700 killhouse AirforceEps_House 3
+4740 killhouse AirforceEps_House 3
+4780 killhouse AirforceEps_House 3
+4820 killhouse AirforceEps_House 3
+4860 killhouse AirforceEps_House 3
+4900 move ATANY 284 151
+4900 move ASIEG 284 152
+4900 killhouse AirforceEps_House 3
+4940 killhouse AirforceEps_House 3
+4980 killhouse AirforceEps_House 3
+5020 killhouse AirforceEps_House 3
+5060 killhouse AirforceEps_House 3
+5100 killhouse AirforceEps_House 3
+5140 killhouse AirforceEps_House 3
+5180 killhouse AirforceEps_House 3
+5200 move ATANY 284 151
+5200 move ASIEG 284 152
+5220 killhouse AirforceEps_House 3
+5260 killhouse AirforceEps_House 3
+5300 where ATANY
+5300 where ASIEG
+5300 killhouse AirforceEps_House 3
+5340 killhouse AirforceEps_House 3
+5380 killhouse AirforceEps_House 3
+5420 killhouse AirforceEps_House 3
+5460 killhouse AirforceEps_House 3
+5500 move ATANY 284 151
+5500 move ASIEG 284 152
+5500 killhouse AirforceEps_House 3
+5540 killhouse AirforceEps_House 3
+5580 killhouse AirforceEps_House 3
+5620 killhouse AirforceEps_House 3
+5660 killhouse AirforceEps_House 3
+5700 killhouse AirforceEps_House 3
+5740 killhouse AirforceEps_House 3
+5780 killhouse AirforceEps_House 3
+5800 move ATANY 284 151
+5800 move ASIEG 284 152
+5820 killhouse AirforceEps_House 3
+5860 killhouse AirforceEps_House 3
+5900 where ATANY
+5900 where ASIEG
+5900 killhouse AirforceEps_House 3
+5940 killhouse AirforceEps_House 3
+5980 killhouse AirforceEps_House 3
+6020 killhouse AirforceEps_House 3
+6060 killhouse AirforceEps_House 3
+6100 move ATANY 284 151
+6100 move ASIEG 284 152
+6100 killhouse AirforceEps_House 3
+6140 killhouse AirforceEps_House 3
+6180 killhouse AirforceEps_House 3
+6220 killhouse AirforceEps_House 3
+6260 killhouse AirforceEps_House 3
+6300 killhouse AirforceEps_House 3
+6340 killhouse AirforceEps_House 3
+6380 killhouse AirforceEps_House 3
+6400 move ATANY 284 151
+6400 move ASIEG 284 152
+6420 killhouse AirforceEps_House 3
+6460 killhouse AirforceEps_House 3
+6500 where ATANY
+6500 where ASIEG
+6500 killhouse AirforceEps_House 3
+6540 killhouse AirforceEps_House 3
+6580 killhouse AirforceEps_House 3
+6620 killhouse AirforceEps_House 3
+6660 killhouse AirforceEps_House 3
+6700 move ATANY 284 151
+6700 move ASIEG 284 152
+6700 killhouse AirforceEps_House 3
+6740 killhouse AirforceEps_House 3
+6780 killhouse AirforceEps_House 3
+6820 killhouse AirforceEps_House 3
+6860 killhouse AirforceEps_House 3
+6900 killhouse AirforceEps_House 3
+6940 killhouse AirforceEps_House 3
+6980 killhouse AirforceEps_House 3
+7000 move ATANY 284 151
+7000 move ASIEG 284 152
+7020 killhouse AirforceEps_House 3
+7060 killhouse AirforceEps_House 3
+7100 where ATANY
+7100 where ASIEG
+7100 killhouse AirforceEps_House 3
+7140 killhouse AirforceEps_House 3
+7180 killhouse AirforceEps_House 3
+7220 killhouse AirforceEps_House 3
+7260 killhouse AirforceEps_House 3
+7300 move ATANY 284 151
+7300 move ASIEG 284 152
+7300 killhouse AirforceEps_House 3
+7340 killhouse AirforceEps_House 3
+7380 killhouse AirforceEps_House 3
+7420 killhouse AirforceEps_House 3
+7460 killhouse AirforceEps_House 3
+7500 killhouse AirforceEps_House 3
+7540 killhouse AirforceEps_House 3
+7580 killhouse AirforceEps_House 3
+7600 move ATANY 284 151
+7600 move ASIEG 284 152
+7620 killhouse AirforceEps_House 3
+7660 killhouse AirforceEps_House 3
+7700 where ATANY
+7700 where ASIEG
+7700 killhouse AirforceEps_House 3
+7740 killhouse AirforceEps_House 3
+7780 killhouse AirforceEps_House 3
+7820 killhouse AirforceEps_House 3
+7860 killhouse AirforceEps_House 3
+7900 move ATANY 284 151
+7900 move ASIEG 284 152
+7900 killhouse AirforceEps_House 3
+7940 killhouse AirforceEps_House 3
+7980 killhouse AirforceEps_House 3
+8020 killhouse AirforceEps_House 3
+8060 killhouse AirforceEps_House 3
+8100 killhouse AirforceEps_House 3
+8140 killhouse AirforceEps_House 3
+8180 killhouse AirforceEps_House 3
+8200 move ATANY 284 151
+8200 move ASIEG 284 152
+8220 killhouse AirforceEps_House 3
+8260 killhouse AirforceEps_House 3
+8300 where ATANY
+8300 where ASIEG
+8300 killhouse AirforceEps_House 3
+8340 killhouse AirforceEps_House 3
+8380 killhouse AirforceEps_House 3
+8420 killhouse AirforceEps_House 3
+8460 killhouse AirforceEps_House 3
+8500 move ATANY 284 151
+8500 move ASIEG 284 152
+8500 killhouse AirforceEps_House 3
+8540 killhouse AirforceEps_House 3
+8580 killhouse AirforceEps_House 3
+8620 killhouse AirforceEps_House 3
+8660 killhouse AirforceEps_House 3
+8700 killhouse AirforceEps_House 3
+8740 killhouse AirforceEps_House 3
+8780 killhouse AirforceEps_House 3
+8800 move ATANY 284 151
+8800 move ASIEG 284 152
+8820 killhouse AirforceEps_House 3
+8860 killhouse AirforceEps_House 3
+8900 where ATANY
+8900 where ASIEG
+8900 killhouse AirforceEps_House 3
+8940 killhouse AirforceEps_House 3
+8980 killhouse AirforceEps_House 3
+9010 strikeobj CACRSSX 279 149 8 all ATANY
+9010 strikeobj YADYNA 280 147 8 all ASIEG
+9020 killhouse AirforceEps_House 3
+9060 killhouse AirforceEps_House 3
+9100 killhouse AirforceEps_House 3
+9110 strikeobj CACRSSX 279 149 8 all ATANY
+9110 strikeobj YADYNA 280 147 8 all ASIEG
+9140 killhouse AirforceEps_House 3
+9180 killhouse AirforceEps_House 3
+9210 strikeobj CACRSSX 279 149 8 all ATANY
+9210 strikeobj YADYNA 280 147 8 all ASIEG
+9220 killhouse AirforceEps_House 3
+9260 killhouse AirforceEps_House 3
+9300 killhouse AirforceEps_House 3
+9310 strikeobj CACRSSX 279 149 8 all ATANY
+9310 strikeobj YADYNA 280 147 8 all ASIEG
+9340 killhouse AirforceEps_House 3
+9380 killhouse AirforceEps_House 3
+9410 strikeobj CACRSSX 279 149 8 all ATANY
+9410 strikeobj YADYNA 280 147 8 all ASIEG
+9420 killhouse AirforceEps_House 3
+9460 killhouse AirforceEps_House 3
+9500 killhouse AirforceEps_House 3
+9510 strikeobj CACRSSX 279 149 8 all ATANY
+9510 strikeobj YADYNA 280 147 8 all ASIEG
+9540 killhouse AirforceEps_House 3
+9580 killhouse AirforceEps_House 3
+9610 strikeobj CACRSSX 279 149 8 all ATANY
+9610 strikeobj YADYNA 280 147 8 all ASIEG
+9620 killhouse AirforceEps_House 3
+9660 killhouse AirforceEps_House 3
+9700 killhouse AirforceEps_House 3
+9710 strikeobj CACRSSX 279 149 8 all ATANY
+9710 strikeobj YADYNA 280 147 8 all ASIEG
+9740 killhouse AirforceEps_House 3
+9780 killhouse AirforceEps_House 3
+9810 strikeobj CACRSSX 279 149 8 all ATANY
+9810 strikeobj YADYNA 280 147 8 all ASIEG
+9820 killhouse AirforceEps_House 3
+9860 killhouse AirforceEps_House 3
+9900 killhouse AirforceEps_House 3
+9910 strikeobj CACRSSX 279 149 8 all ATANY
+9910 strikeobj YADYNA 280 147 8 all ASIEG
+9940 killhouse AirforceEps_House 3
+9980 killhouse AirforceEps_House 3
+10010 strikeobj CACRSSX 279 149 8 all ATANY
+10010 strikeobj YADYNA 280 147 8 all ASIEG
+10020 killhouse AirforceEps_House 3
+10060 killhouse AirforceEps_House 3
+10100 killhouse AirforceEps_House 3
+10110 strikeobj CACRSSX 279 149 8 all ATANY
+10110 strikeobj YADYNA 280 147 8 all ASIEG
+10140 killhouse AirforceEps_House 3
+10180 killhouse AirforceEps_House 3
+10210 strikeobj CACRSSX 279 149 8 all ATANY
+10210 strikeobj YADYNA 280 147 8 all ASIEG
+10220 killhouse AirforceEps_House 3
+10260 killhouse AirforceEps_House 3
+10300 killhouse AirforceEps_House 3
+10310 strikeobj CACRSSX 279 149 8 all ATANY
+10310 strikeobj YADYNA 280 147 8 all ASIEG
+10340 killhouse AirforceEps_House 3
+10380 killhouse AirforceEps_House 3
+10410 strikeobj CACRSSX 279 149 8 all ATANY
+10410 strikeobj YADYNA 280 147 8 all ASIEG
+10420 killhouse AirforceEps_House 3
+10460 killhouse AirforceEps_House 3
+10500 killhouse AirforceEps_House 3
+10510 strikeobj CACRSSX 279 149 8 all ATANY
+10510 strikeobj YADYNA 280 147 8 all ASIEG
+10540 killhouse AirforceEps_House 3
+10580 killhouse AirforceEps_House 3
+10610 strikeobj CACRSSX 279 149 8 all ATANY
+10610 strikeobj YADYNA 280 147 8 all ASIEG
+10620 killhouse AirforceEps_House 3
+10660 killhouse AirforceEps_House 3
+10700 killhouse AirforceEps_House 3
+10710 strikeobj CACRSSX 279 149 8 all ATANY
+10710 strikeobj YADYNA 280 147 8 all ASIEG
+10740 killhouse AirforceEps_House 3
+10780 killhouse AirforceEps_House 3
+10810 strikeobj CACRSSX 279 149 8 all ATANY
+10810 strikeobj YADYNA 280 147 8 all ASIEG
+10820 killhouse AirforceEps_House 3
+10860 killhouse AirforceEps_House 3
+10900 killhouse AirforceEps_House 3
+10910 strikeobj CACRSSX 279 149 8 all ATANY
+10910 strikeobj YADYNA 280 147 8 all ASIEG
+10940 killhouse AirforceEps_House 3
+10980 killhouse AirforceEps_House 3
+11010 strikeobj CACRSSX 279 149 8 all ATANY
+11010 strikeobj YADYNA 280 147 8 all ASIEG
+11020 killhouse AirforceEps_House 3
+11060 killhouse AirforceEps_House 3
+11100 killhouse AirforceEps_House 3
+11110 strikeobj CACRSSX 279 149 8 all ATANY
+11110 strikeobj YADYNA 280 147 8 all ASIEG
+11140 killhouse AirforceEps_House 3
+11180 killhouse AirforceEps_House 3
+11210 strikeobj CACRSSX 279 149 8 all ATANY
+11210 strikeobj YADYNA 280 147 8 all ASIEG
+11220 killhouse AirforceEps_House 3
+11260 killhouse AirforceEps_House 3
+11300 killhouse AirforceEps_House 3
+11310 strikeobj CACRSSX 279 149 8 all ATANY
+11310 strikeobj YADYNA 280 147 8 all ASIEG
+11340 killhouse AirforceEps_House 3
+11380 killhouse AirforceEps_House 3
+11410 strikeobj CACRSSX 279 149 8 all ATANY
+11410 strikeobj YADYNA 280 147 8 all ASIEG
+11420 killhouse AirforceEps_House 3
+11460 killhouse AirforceEps_House 3
+11500 killhouse AirforceEps_House 3
+11510 strikeobj CACRSSX 279 149 8 all ATANY
+11510 strikeobj YADYNA 280 147 8 all ASIEG
+11540 killhouse AirforceEps_House 3
+11580 killhouse AirforceEps_House 3
+11610 strikeobj CACRSSX 279 149 8 all ATANY
+11610 strikeobj YADYNA 280 147 8 all ASIEG
+11620 killhouse AirforceEps_House 3
+11660 killhouse AirforceEps_House 3
+11700 killhouse AirforceEps_House 3
+11710 strikeobj CACRSSX 279 149 8 all ATANY
+11710 strikeobj YADYNA 280 147 8 all ASIEG
+11740 killhouse AirforceEps_House 3
+11780 killhouse AirforceEps_House 3
+11810 strikeobj CACRSSX 279 149 8 all ATANY
+11810 strikeobj YADYNA 280 147 8 all ASIEG
+11820 killhouse AirforceEps_House 3
+11860 killhouse AirforceEps_House 3
+11900 killhouse AirforceEps_House 3
+11910 strikeobj CACRSSX 279 149 8 all ATANY
+11910 strikeobj YADYNA 280 147 8 all ASIEG
+11940 killhouse AirforceEps_House 3
+11980 killhouse AirforceEps_House 3
+12010 waittrigger 01000034 2000
+12020 waittrigger 01000305 2000
+12045 killhouse AirforceEps_House 3
+12060 move ATANY 321 173
+12060 move ASIEG 320 173
+12085 killhouse AirforceEps_House 3
+12125 killhouse AirforceEps_House 3
+12165 killhouse AirforceEps_House 3
+12205 killhouse AirforceEps_House 3
+12245 killhouse AirforceEps_House 3
+12285 killhouse AirforceEps_House 3
+12325 killhouse AirforceEps_House 3
+12360 move ATANY 321 173
+12360 move ASIEG 320 173
+12365 killhouse AirforceEps_House 3
+12405 killhouse AirforceEps_House 3
+12445 killhouse AirforceEps_House 3
+12485 killhouse AirforceEps_House 3
+12525 killhouse AirforceEps_House 3
+12565 killhouse AirforceEps_House 3
+12605 killhouse AirforceEps_House 3
+12645 killhouse AirforceEps_House 3
+12660 move ATANY 321 173
+12660 move ASIEG 320 173
+12685 killhouse AirforceEps_House 3
+12725 killhouse AirforceEps_House 3
+12765 killhouse AirforceEps_House 3
+12805 killhouse AirforceEps_House 3
+12845 killhouse AirforceEps_House 3
+12885 killhouse AirforceEps_House 3
+12925 killhouse AirforceEps_House 3
+12960 move ATANY 321 173
+12960 move ASIEG 320 173
+12965 killhouse AirforceEps_House 3
+13005 killhouse AirforceEps_House 3
+13045 killhouse AirforceEps_House 3
+13085 killhouse AirforceEps_House 3
+13125 killhouse AirforceEps_House 3
+13165 killhouse AirforceEps_House 3
+13205 killhouse AirforceEps_House 3
+13245 killhouse AirforceEps_House 3
+13260 move ATANY 321 173
+13260 move ASIEG 320 173
+13285 killhouse AirforceEps_House 3
+13325 killhouse AirforceEps_House 3
+13365 killhouse AirforceEps_House 3
+13405 killhouse AirforceEps_House 3
+13445 killhouse AirforceEps_House 3
+13485 killhouse AirforceEps_House 3
+13525 killhouse AirforceEps_House 3
+13560 move ATANY 321 173
+13560 move ASIEG 320 173
+13565 killhouse AirforceEps_House 3
+13605 killhouse AirforceEps_House 3
+13645 killhouse AirforceEps_House 3
+13685 killhouse AirforceEps_House 3
+13725 killhouse AirforceEps_House 3
+13765 killhouse AirforceEps_House 3
+13805 killhouse AirforceEps_House 3
+13845 killhouse AirforceEps_House 3
+13860 move ATANY 321 173
+13860 move ASIEG 320 173
+13885 killhouse AirforceEps_House 3
+13925 killhouse AirforceEps_House 3
+13965 killhouse AirforceEps_House 3
+14005 killhouse AirforceEps_House 3
+14020 move ATANY 310 223
+14020 move ASIEG 310 224
+14045 killhouse AirforceEps_House 3
+14085 killhouse AirforceEps_House 3
+14125 killhouse AirforceEps_House 3
+14165 killhouse AirforceEps_House 3
+14205 killhouse AirforceEps_House 3
+14245 killhouse AirforceEps_House 3
+14285 killhouse AirforceEps_House 3
+14320 move ATANY 310 223
+14320 move ASIEG 310 224
+14325 killhouse AirforceEps_House 3
+14365 killhouse AirforceEps_House 3
+14405 killhouse AirforceEps_House 3
+14445 killhouse AirforceEps_House 3
+14485 killhouse AirforceEps_House 3
+14525 killhouse AirforceEps_House 3
+14565 killhouse AirforceEps_House 3
+14605 killhouse AirforceEps_House 3
+14620 move ATANY 310 223
+14620 move ASIEG 310 224
+14645 killhouse AirforceEps_House 3
+14685 killhouse AirforceEps_House 3
+14725 killhouse AirforceEps_House 3
+14765 killhouse AirforceEps_House 3
+14805 killhouse AirforceEps_House 3
+14845 killhouse AirforceEps_House 3
+14885 killhouse AirforceEps_House 3
+14920 move ATANY 310 223
+14920 move ASIEG 310 224
+14925 killhouse AirforceEps_House 3
+14965 killhouse AirforceEps_House 3
+15005 killhouse AirforceEps_House 3
+15045 killhouse AirforceEps_House 3
+15085 killhouse AirforceEps_House 3
+15125 killhouse AirforceEps_House 3
+15165 killhouse AirforceEps_House 3
+15205 killhouse AirforceEps_House 3
+15220 move ATANY 310 223
+15220 move ASIEG 310 224
+15245 killhouse AirforceEps_House 3
+15285 killhouse AirforceEps_House 3
+15325 killhouse AirforceEps_House 3
+15365 killhouse AirforceEps_House 3
+15405 killhouse AirforceEps_House 3
+15445 killhouse AirforceEps_House 3
+15485 killhouse AirforceEps_House 3
+15520 move ATANY 310 223
+15520 move ASIEG 310 224
+15525 killhouse AirforceEps_House 3
+15565 killhouse AirforceEps_House 3
+15605 killhouse AirforceEps_House 3
+15645 killhouse AirforceEps_House 3
+15685 killhouse AirforceEps_House 3
+15725 killhouse AirforceEps_House 3
+15765 killhouse AirforceEps_House 3
+15805 killhouse AirforceEps_House 3
+15820 move ATANY 310 223
+15820 move ASIEG 310 224
+15845 killhouse AirforceEps_House 3
+15885 killhouse AirforceEps_House 3
+15925 killhouse AirforceEps_House 3
+15965 killhouse AirforceEps_House 3
+16005 killhouse AirforceEps_House 3
+16045 killhouse AirforceEps_House 3
+16085 killhouse AirforceEps_House 3
+16120 move ATANY 310 223
+16120 move ASIEG 310 224
+16125 killhouse AirforceEps_House 3
+16165 killhouse AirforceEps_House 3
+16205 killhouse AirforceEps_House 3
+16245 killhouse AirforceEps_House 3
+16285 killhouse AirforceEps_House 3
+16325 killhouse AirforceEps_House 3
+16365 killhouse AirforceEps_House 3
+16405 killhouse AirforceEps_House 3
+16420 move ATANY 310 223
+16420 move ASIEG 310 224
+16445 killhouse AirforceEps_House 3
+16485 killhouse AirforceEps_House 3
+16525 killhouse AirforceEps_House 3
+16565 killhouse AirforceEps_House 3
+16605 killhouse AirforceEps_House 3
+16645 killhouse AirforceEps_House 3
+16685 killhouse AirforceEps_House 3
+16720 move ATANY 310 223
+16720 move ASIEG 310 224
+16725 killhouse AirforceEps_House 3
+16765 killhouse AirforceEps_House 3
+16805 killhouse AirforceEps_House 3
+16845 killhouse AirforceEps_House 3
+16885 killhouse AirforceEps_House 3
+16925 killhouse AirforceEps_House 3
+16965 killhouse AirforceEps_House 3
+17005 killhouse AirforceEps_House 3
+17010 forceattack ASIEG 313 224
+17010 forceattack ATANY 313 223
+17045 killhouse AirforceEps_House 3
+17085 killhouse AirforceEps_House 3
+17125 killhouse AirforceEps_House 3
+17165 killhouse AirforceEps_House 3
+17205 killhouse AirforceEps_House 3
+17210 forceattack ASIEG 313 224
+17210 forceattack ATANY 313 223
+17245 killhouse AirforceEps_House 3
+17285 killhouse AirforceEps_House 3
+17325 killhouse AirforceEps_House 3
+17365 killhouse AirforceEps_House 3
+17405 killhouse AirforceEps_House 3
+17410 forceattack ASIEG 313 224
+17410 forceattack ATANY 313 223
+17445 killhouse AirforceEps_House 3
+17485 killhouse AirforceEps_House 3
+17525 killhouse AirforceEps_House 3
+17565 killhouse AirforceEps_House 3
+17605 killhouse AirforceEps_House 3
+17610 forceattack ASIEG 313 224
+17610 forceattack ATANY 313 223
+17645 killhouse AirforceEps_House 3
+17685 killhouse AirforceEps_House 3
+17725 killhouse AirforceEps_House 3
+17765 killhouse AirforceEps_House 3
+17805 killhouse AirforceEps_House 3
+17810 forceattack ASIEG 313 224
+17810 forceattack ATANY 313 223
+17845 killhouse AirforceEps_House 3
+17885 killhouse AirforceEps_House 3
+17925 killhouse AirforceEps_House 3
+17965 killhouse AirforceEps_House 3
+18005 killhouse AirforceEps_House 3
+18010 forceattack ASIEG 313 224
+18010 forceattack ATANY 313 223
+18045 killhouse AirforceEps_House 3
+18085 killhouse AirforceEps_House 3
+18125 killhouse AirforceEps_House 3
+18165 killhouse AirforceEps_House 3
+18205 killhouse AirforceEps_House 3
+18210 forceattack ASIEG 313 224
+18210 forceattack ATANY 313 223
+18245 killhouse AirforceEps_House 3
+18285 killhouse AirforceEps_House 3
+18325 killhouse AirforceEps_House 3
+18365 killhouse AirforceEps_House 3
+18405 killhouse AirforceEps_House 3
+18410 forceattack ASIEG 313 224
+18410 forceattack ATANY 313 223
+18445 killhouse AirforceEps_House 3
+18485 killhouse AirforceEps_House 3
+18520 strikeobj YARIFTAI 315 224 0 all
+18525 killhouse AirforceEps_House 3
+18565 killhouse AirforceEps_House 3
+18605 killhouse AirforceEps_House 3
+18645 killhouse AirforceEps_House 3
+18685 killhouse AirforceEps_House 3
+18720 strikeobj YARIFTAI 315 224 0 all
+18725 killhouse AirforceEps_House 3
+18765 killhouse AirforceEps_House 3
+18805 killhouse AirforceEps_House 3
+18845 killhouse AirforceEps_House 3
+18885 killhouse AirforceEps_House 3
+18920 strikeobj YARIFTAI 315 224 0 all
+18925 killhouse AirforceEps_House 3
+18965 killhouse AirforceEps_House 3
+19005 killhouse AirforceEps_House 3
+19045 killhouse AirforceEps_House 3
+19085 killhouse AirforceEps_House 3
+19120 strikeobj YARIFTAI 315 224 0 all
+19125 killhouse AirforceEps_House 3
+19165 killhouse AirforceEps_House 3
+19205 killhouse AirforceEps_House 3
+19245 killhouse AirforceEps_House 3
+19285 killhouse AirforceEps_House 3
+19320 strikeobj YARIFTAI 315 224 0 all
+19325 killhouse AirforceEps_House 3
+19365 killhouse AirforceEps_House 3
+19405 killhouse AirforceEps_House 3
+19445 killhouse AirforceEps_House 3
+19485 killhouse AirforceEps_House 3
+19520 strikeobj YARIFTAI 315 224 0 all
+19525 killhouse AirforceEps_House 3
+19565 killhouse AirforceEps_House 3
+19605 killhouse AirforceEps_House 3
+19645 killhouse AirforceEps_House 3
+19685 killhouse AirforceEps_House 3
+19720 strikeobj YARIFTAI 315 224 0 all
+19725 killhouse AirforceEps_House 3
+19765 killhouse AirforceEps_House 3
+19805 killhouse AirforceEps_House 3
+19845 killhouse AirforceEps_House 3
+19885 killhouse AirforceEps_House 3
+19920 strikeobj YARIFTAI 315 224 0 all
+19925 killhouse AirforceEps_House 3
+19965 killhouse AirforceEps_House 3
+20005 killhouse AirforceEps_House 3
+20020 forceattack ASIEG 317 224
+20020 forceattack ATANY 317 225
+20045 killhouse AirforceEps_House 3
+20085 killhouse AirforceEps_House 3
+20125 killhouse AirforceEps_House 3
+20165 killhouse AirforceEps_House 3
+20205 killhouse AirforceEps_House 3
+20220 forceattack ASIEG 317 224
+20220 forceattack ATANY 317 225
+20245 killhouse AirforceEps_House 3
+20285 killhouse AirforceEps_House 3
+20325 killhouse AirforceEps_House 3
+20365 killhouse AirforceEps_House 3
+20405 killhouse AirforceEps_House 3
+20420 forceattack ASIEG 317 224
+20420 forceattack ATANY 317 225
+20445 killhouse AirforceEps_House 3
+20485 killhouse AirforceEps_House 3
+20525 killhouse AirforceEps_House 3
+20565 killhouse AirforceEps_House 3
+20605 killhouse AirforceEps_House 3
+20620 forceattack ASIEG 317 224
+20620 forceattack ATANY 317 225
+20645 killhouse AirforceEps_House 3
+20685 killhouse AirforceEps_House 3
+20725 killhouse AirforceEps_House 3
+20765 killhouse AirforceEps_House 3
+20805 killhouse AirforceEps_House 3
+20820 forceattack ASIEG 317 224
+20820 forceattack ATANY 317 225
+20845 killhouse AirforceEps_House 3
+20885 killhouse AirforceEps_House 3
+20925 killhouse AirforceEps_House 3
+20965 killhouse AirforceEps_House 3
+21005 killhouse AirforceEps_House 3
+21020 forceattack ASIEG 317 224
+21020 forceattack ATANY 317 225
+21045 killhouse AirforceEps_House 3
+21085 killhouse AirforceEps_House 3
+21125 killhouse AirforceEps_House 3
+21165 killhouse AirforceEps_House 3
+21205 killhouse AirforceEps_House 3
+21220 forceattack ASIEG 317 224
+21220 forceattack ATANY 317 225
+21245 killhouse AirforceEps_House 3
+21285 killhouse AirforceEps_House 3
+21325 killhouse AirforceEps_House 3
+21365 killhouse AirforceEps_House 3
+21405 killhouse AirforceEps_House 3
+21420 forceattack ASIEG 317 224
+21420 forceattack ATANY 317 225
+21445 killhouse AirforceEps_House 3
+21485 killhouse AirforceEps_House 3
+21520 move ATANY 326 236
+21520 move ASIEG 325 236
+21525 killhouse AirforceEps_House 3
+21565 killhouse AirforceEps_House 3
+21605 killhouse AirforceEps_House 3
+21645 killhouse AirforceEps_House 3
+21685 killhouse AirforceEps_House 3
+21725 killhouse AirforceEps_House 3
+21765 killhouse AirforceEps_House 3
+21805 killhouse AirforceEps_House 3
+21820 move ATANY 326 236
+21820 move ASIEG 325 236
+21845 killhouse AirforceEps_House 3
+21885 killhouse AirforceEps_House 3
+21925 killhouse AirforceEps_House 3
+21965 killhouse AirforceEps_House 3
+22005 killhouse AirforceEps_House 3
+22045 killhouse AirforceEps_House 3
+22085 killhouse AirforceEps_House 3
+22120 move ATANY 326 236
+22120 move ASIEG 325 236
+22125 killhouse AirforceEps_House 3
+22165 killhouse AirforceEps_House 3
+22205 killhouse AirforceEps_House 3
+22245 killhouse AirforceEps_House 3
+22285 killhouse AirforceEps_House 3
+22325 killhouse AirforceEps_House 3
+22365 killhouse AirforceEps_House 3
+22405 killhouse AirforceEps_House 3
+22420 move ATANY 326 236
+22420 move ASIEG 325 236
+22445 killhouse AirforceEps_House 3
+22485 killhouse AirforceEps_House 3
+22525 killhouse AirforceEps_House 3
+22565 killhouse AirforceEps_House 3
+22605 killhouse AirforceEps_House 3
+22645 killhouse AirforceEps_House 3
+22685 killhouse AirforceEps_House 3
+22720 move ATANY 326 236
+22720 move ASIEG 325 236
+22725 killhouse AirforceEps_House 3
+22765 killhouse AirforceEps_House 3
+22805 killhouse AirforceEps_House 3
+22845 killhouse AirforceEps_House 3
+22885 killhouse AirforceEps_House 3
+22925 killhouse AirforceEps_House 3
+22965 killhouse AirforceEps_House 3
+23005 killhouse AirforceEps_House 3
+23020 move ATANY 326 236
+23020 move ASIEG 325 236
+23045 killhouse AirforceEps_House 3
+23085 killhouse AirforceEps_House 3
+23125 killhouse AirforceEps_House 3
+23165 killhouse AirforceEps_House 3
+23205 killhouse AirforceEps_House 3
+23245 killhouse AirforceEps_House 3
+23285 killhouse AirforceEps_House 3
+23320 move ATANY 326 236
+23320 move ASIEG 325 236
+23325 killhouse AirforceEps_House 3
+23365 killhouse AirforceEps_House 3
+23405 killhouse AirforceEps_House 3
+23445 killhouse AirforceEps_House 3
+23485 killhouse AirforceEps_House 3
+23525 killhouse AirforceEps_House 3
+23565 killhouse AirforceEps_House 3
+23605 killhouse AirforceEps_House 3
+23620 move ATANY 326 236
+23620 move ASIEG 325 236
+23645 killhouse AirforceEps_House 3
+23685 killhouse AirforceEps_House 3
+23725 killhouse AirforceEps_House 3
+23765 killhouse AirforceEps_House 3
+23805 killhouse AirforceEps_House 3
+23845 killhouse AirforceEps_House 3
+23885 killhouse AirforceEps_House 3
+23920 move ATANY 326 236
+23920 move ASIEG 325 236
+23925 killhouse AirforceEps_House 3
+23965 killhouse AirforceEps_House 3
+24005 killhouse AirforceEps_House 3
+24045 killhouse AirforceEps_House 3
+24085 killhouse AirforceEps_House 3
+24125 killhouse AirforceEps_House 3
+24165 killhouse AirforceEps_House 3
+24205 killhouse AirforceEps_House 3
+24220 move ATANY 326 236
+24220 move ASIEG 325 236
+24245 killhouse AirforceEps_House 3
+24285 killhouse AirforceEps_House 3
+24325 killhouse AirforceEps_House 3
+24365 killhouse AirforceEps_House 3
+24405 killhouse AirforceEps_House 3
+24445 killhouse AirforceEps_House 3
+24485 killhouse AirforceEps_House 3
+24520 move ATANY 343 225
+24520 move ASIEG 344 225
+24525 killhouse AirforceEps_House 3
+24565 killhouse AirforceEps_House 3
+24605 killhouse AirforceEps_House 3
+24645 killhouse AirforceEps_House 3
+24685 killhouse AirforceEps_House 3
+24725 killhouse AirforceEps_House 3
+24765 killhouse AirforceEps_House 3
+24805 killhouse AirforceEps_House 3
+24820 move ATANY 343 225
+24820 move ASIEG 344 225
+24845 killhouse AirforceEps_House 3
+24885 killhouse AirforceEps_House 3
+24925 killhouse AirforceEps_House 3
+24965 killhouse AirforceEps_House 3
+25005 killhouse AirforceEps_House 3
+25045 killhouse AirforceEps_House 3
+25085 killhouse AirforceEps_House 3
+25120 move ATANY 343 225
+25120 move ASIEG 344 225
+25125 killhouse AirforceEps_House 3
+25165 killhouse AirforceEps_House 3
+25205 killhouse AirforceEps_House 3
+25245 killhouse AirforceEps_House 3
+25285 killhouse AirforceEps_House 3
+25325 killhouse AirforceEps_House 3
+25365 killhouse AirforceEps_House 3
+25405 killhouse AirforceEps_House 3
+25420 move ATANY 343 225
+25420 move ASIEG 344 225
+25445 killhouse AirforceEps_House 3
+25485 killhouse AirforceEps_House 3
+25525 killhouse AirforceEps_House 3
+25565 killhouse AirforceEps_House 3
+25605 killhouse AirforceEps_House 3
+25645 killhouse AirforceEps_House 3
+25685 killhouse AirforceEps_House 3
+25720 move ATANY 343 225
+25720 move ASIEG 344 225
+25725 killhouse AirforceEps_House 3
+25765 killhouse AirforceEps_House 3
+25805 killhouse AirforceEps_House 3
+25845 killhouse AirforceEps_House 3
+25885 killhouse AirforceEps_House 3
+25925 killhouse AirforceEps_House 3
+25965 killhouse AirforceEps_House 3
+26005 killhouse AirforceEps_House 3
+26020 move ATANY 343 225
+26020 move ASIEG 344 225
+26045 killhouse AirforceEps_House 3
+26085 killhouse AirforceEps_House 3
+26125 killhouse AirforceEps_House 3
+26165 killhouse AirforceEps_House 3
+26205 killhouse AirforceEps_House 3
+26245 killhouse AirforceEps_House 3
+26285 killhouse AirforceEps_House 3
+26320 move ATANY 343 225
+26320 move ASIEG 344 225
+26325 killhouse AirforceEps_House 3
+26365 killhouse AirforceEps_House 3
+26405 killhouse AirforceEps_House 3
+26445 killhouse AirforceEps_House 3
+26485 killhouse AirforceEps_House 3
+26525 killhouse AirforceEps_House 3
+26565 killhouse AirforceEps_House 3
+26605 killhouse AirforceEps_House 3
+26620 move ATANY 343 225
+26620 move ASIEG 344 225
+26645 killhouse AirforceEps_House 3
+26685 killhouse AirforceEps_House 3
+26725 killhouse AirforceEps_House 3
+26765 killhouse AirforceEps_House 3
+26805 killhouse AirforceEps_House 3
+26845 killhouse AirforceEps_House 3
+26885 killhouse AirforceEps_House 3
+26920 move ATANY 343 225
+26920 move ASIEG 344 225
+26925 killhouse AirforceEps_House 3
+26965 killhouse AirforceEps_House 3
+27005 killhouse AirforceEps_House 3
+27045 killhouse AirforceEps_House 3
+27085 killhouse AirforceEps_House 3
+27125 killhouse AirforceEps_House 3
+27165 killhouse AirforceEps_House 3
+27205 killhouse AirforceEps_House 3
+27220 move ATANY 343 225
+27220 move ASIEG 344 225
+27245 killhouse AirforceEps_House 3
+27285 killhouse AirforceEps_House 3
+27325 killhouse AirforceEps_House 3
+27365 killhouse AirforceEps_House 3
+27405 killhouse AirforceEps_House 3
+27445 killhouse AirforceEps_House 3
+27485 killhouse AirforceEps_House 3
+27510 where ATANY
+27520 move ATANY 355 208
+27520 move ASIEG 355 209
+27525 killhouse AirforceEps_House 3
+27565 killhouse AirforceEps_House 3
+27605 killhouse AirforceEps_House 3
+27645 killhouse AirforceEps_House 3
+27685 killhouse AirforceEps_House 3
+27725 killhouse AirforceEps_House 3
+27765 killhouse AirforceEps_House 3
+27805 killhouse AirforceEps_House 3
+27820 move ATANY 355 208
+27820 move ASIEG 355 209
+27845 killhouse AirforceEps_House 3
+27885 killhouse AirforceEps_House 3
+27925 killhouse AirforceEps_House 3
+27965 killhouse AirforceEps_House 3
+28005 killhouse AirforceEps_House 3
+28045 killhouse AirforceEps_House 3
+28085 killhouse AirforceEps_House 3
+28120 move ATANY 355 208
+28120 move ASIEG 355 209
+28125 killhouse AirforceEps_House 3
+28165 killhouse AirforceEps_House 3
+28205 killhouse AirforceEps_House 3
+28245 killhouse AirforceEps_House 3
+28285 killhouse AirforceEps_House 3
+28325 killhouse AirforceEps_House 3
+28365 killhouse AirforceEps_House 3
+28405 killhouse AirforceEps_House 3
+28420 move ATANY 355 208
+28420 move ASIEG 355 209
+28445 killhouse AirforceEps_House 3
+28485 killhouse AirforceEps_House 3
+28525 killhouse AirforceEps_House 3
+28565 killhouse AirforceEps_House 3
+28605 killhouse AirforceEps_House 3
+28645 killhouse AirforceEps_House 3
+28685 killhouse AirforceEps_House 3
+28720 move ATANY 355 208
+28720 move ASIEG 355 209
+28725 killhouse AirforceEps_House 3
+28765 killhouse AirforceEps_House 3
+28805 killhouse AirforceEps_House 3
+28845 killhouse AirforceEps_House 3
+28885 killhouse AirforceEps_House 3
+28925 killhouse AirforceEps_House 3
+28965 killhouse AirforceEps_House 3
+29005 killhouse AirforceEps_House 3
+29020 move ATANY 355 208
+29020 move ASIEG 355 209
+29045 killhouse AirforceEps_House 3
+29085 killhouse AirforceEps_House 3
+29125 killhouse AirforceEps_House 3
+29165 killhouse AirforceEps_House 3
+29205 killhouse AirforceEps_House 3
+29245 killhouse AirforceEps_House 3
+29285 killhouse AirforceEps_House 3
+29320 move ATANY 355 208
+29320 move ASIEG 355 209
+29325 killhouse AirforceEps_House 3
+29365 killhouse AirforceEps_House 3
+29405 killhouse AirforceEps_House 3
+29445 killhouse AirforceEps_House 3
+29485 killhouse AirforceEps_House 3
+29525 killhouse AirforceEps_House 3
+29565 killhouse AirforceEps_House 3
+29605 killhouse AirforceEps_House 3
+29620 move ATANY 355 208
+29620 move ASIEG 355 209
+29645 killhouse AirforceEps_House 3
+29685 killhouse AirforceEps_House 3
+29725 killhouse AirforceEps_House 3
+29765 killhouse AirforceEps_House 3
+29805 killhouse AirforceEps_House 3
+29845 killhouse AirforceEps_House 3
+29885 killhouse AirforceEps_House 3
+29920 move ATANY 355 208
+29920 move ASIEG 355 209
+29925 killhouse AirforceEps_House 3
+29965 killhouse AirforceEps_House 3
+30005 killhouse AirforceEps_House 3
+30045 killhouse AirforceEps_House 3
+30085 killhouse AirforceEps_House 3
+30125 killhouse AirforceEps_House 3
+30165 killhouse AirforceEps_House 3
+30205 killhouse AirforceEps_House 3
+30220 move ATANY 355 208
+30220 move ASIEG 355 209
+30245 killhouse AirforceEps_House 3
+30285 killhouse AirforceEps_House 3
+30325 killhouse AirforceEps_House 3
+30365 killhouse AirforceEps_House 3
+30405 killhouse AirforceEps_House 3
+30445 killhouse AirforceEps_House 3
+30485 killhouse AirforceEps_House 3
+30510 where ATANY
+30511 where ASIEG
+30512 findpath ATANY 373 213
+30513 findpath ATANY 372 212
+30514 findpath ATANY 371 212
+30520 move ATANY 372 213
+30520 move ASIEG 370 213
+30525 killhouse AirforceEps_House 3
+30565 killhouse AirforceEps_House 3
+30605 killhouse AirforceEps_House 3
+30645 killhouse AirforceEps_House 3
+30685 killhouse AirforceEps_House 3
+30725 killhouse AirforceEps_House 3
+30765 killhouse AirforceEps_House 3
+30805 killhouse AirforceEps_House 3
+30820 move ATANY 372 213
+30820 move ASIEG 370 213
+30845 killhouse AirforceEps_House 3
+30885 killhouse AirforceEps_House 3
+30925 killhouse AirforceEps_House 3
+30965 killhouse AirforceEps_House 3
+31005 killhouse AirforceEps_House 3
+31045 killhouse AirforceEps_House 3
+31085 killhouse AirforceEps_House 3
+31120 move ATANY 372 213
+31120 move ASIEG 370 213
+31125 killhouse AirforceEps_House 3
+31165 killhouse AirforceEps_House 3
+31205 killhouse AirforceEps_House 3
+31245 killhouse AirforceEps_House 3
+31285 killhouse AirforceEps_House 3
+31325 killhouse AirforceEps_House 3
+31365 killhouse AirforceEps_House 3
+31405 killhouse AirforceEps_House 3
+31420 move ATANY 372 213
+31420 move ASIEG 370 213
+31445 killhouse AirforceEps_House 3
+31485 killhouse AirforceEps_House 3
+31510 waittrigger 01000642 3000
+31520 waittrigger 01001661 3000
+31525 killhouse AirforceEps_House 3
+31530 waittrigger 01000644 6000
+31535 teamtrace 1
+31540 where ATANY
+31565 killhouse AirforceEps_House 3
+31580 where ATANY
+31605 killhouse AirforceEps_House 3
+31620 where ATANY
+31645 killhouse AirforceEps_House 3
+31660 where ATANY
+31685 killhouse AirforceEps_House 3
+31700 where ATANY
+31725 killhouse AirforceEps_House 3
+31740 where ATANY
+31765 killhouse AirforceEps_House 3
+31780 where ATANY
+31805 killhouse AirforceEps_House 3
+31820 where ATANY
+31845 killhouse AirforceEps_House 3
+31860 where ATANY
+31885 killhouse AirforceEps_House 3
+31900 where ATANY
+31900 findpath ATANY 380 200
+31901 findpath ATANY 379 200
+31902 cell 380 200
+31903 entergrid ATANY 362 194 392 216
+31925 killhouse AirforceEps_House 3
+31940 where ATANY
+31965 killhouse AirforceEps_House 3
+31980 where ATANY
+32005 killhouse AirforceEps_House 3
+32020 where ATANY
+32045 killhouse AirforceEps_House 3
+32060 where ATANY
+32085 killhouse AirforceEps_House 3
+32100 where ATANY
+32125 killhouse AirforceEps_House 3
+32140 where ATANY
+32165 killhouse AirforceEps_House 3
+32180 where ATANY
+32205 killhouse AirforceEps_House 3
+32220 where ATANY
+32245 killhouse AirforceEps_House 3
+32260 where ATANY
+32285 killhouse AirforceEps_House 3
+32300 where ATANY
+32325 killhouse AirforceEps_House 3
+32340 where ATANY
+32365 killhouse AirforceEps_House 3
+32380 where ATANY
+32405 killhouse AirforceEps_House 3
+32420 where ATANY
+32445 killhouse AirforceEps_House 3
+32460 where ATANY
+32485 killhouse AirforceEps_House 3
+32500 where ATANY
+32525 killhouse AirforceEps_House 3
+32540 where ATANY
+32565 killhouse AirforceEps_House 3
+32580 where ATANY
+32605 killhouse AirforceEps_House 3
+32620 where ATANY
+32645 killhouse AirforceEps_House 3
+32660 where ATANY
+32685 killhouse AirforceEps_House 3
+32700 where ATANY
+32725 killhouse AirforceEps_House 3
+32740 where ATANY
+32765 killhouse AirforceEps_House 3
+32780 where ATANY
+32805 killhouse AirforceEps_House 3
+32810 teamtrace 0
+32820 waittrigger 01000735 4000
+32845 killhouse AirforceEps_House 3
+32885 killhouse AirforceEps_House 3
+32925 killhouse AirforceEps_House 3
+32965 killhouse AirforceEps_House 3
+33005 killhouse AirforceEps_House 3
+33045 killhouse AirforceEps_House 3
+33085 killhouse AirforceEps_House 3
+33125 killhouse AirforceEps_House 3
+33165 killhouse AirforceEps_House 3
+33205 killhouse AirforceEps_House 3
+33245 killhouse AirforceEps_House 3
+33285 killhouse AirforceEps_House 3
+33325 killhouse AirforceEps_House 3
+33365 killhouse AirforceEps_House 3
+33405 killhouse AirforceEps_House 3
+33445 killhouse AirforceEps_House 3
+33485 killhouse AirforceEps_House 3
+33525 killhouse AirforceEps_House 3
+33550 waittrigger 01003770 3000
+33560 waittrigger 01003806 12000
+33565 killhouse AirforceEps_House 3
+33570 waittrigger 01000866 9000
+33580 where BUS
+33605 killhouse AirforceEps_House 3
+33620 forceshield BUS 400
+33620 forceshield STARDUSTA 400
+33620 forceshield STARDUSTB 400
+33620 forceshield ATANY 400
+33620 forceshield ASIEG 400
+33645 killhouse AirforceEps_House 3
+33685 killhouse AirforceEps_House 3
+33725 killhouse AirforceEps_House 3
+33765 killhouse AirforceEps_House 3
+33805 killhouse AirforceEps_House 3
+33820 forceshield BUS 400
+33820 forceshield STARDUSTA 400
+33820 forceshield STARDUSTB 400
+33820 forceshield ATANY 400
+33820 forceshield ASIEG 400
+33845 killhouse AirforceEps_House 3
+33885 killhouse AirforceEps_House 3
+33925 killhouse AirforceEps_House 3
+33965 killhouse AirforceEps_House 3
+34005 killhouse AirforceEps_House 3
+34020 forceshield BUS 400
+34020 forceshield STARDUSTA 400
+34020 forceshield STARDUSTB 400
+34020 forceshield ATANY 400
+34020 forceshield ASIEG 400
+34045 killhouse AirforceEps_House 3
+34085 killhouse AirforceEps_House 3
+34125 killhouse AirforceEps_House 3
+34165 killhouse AirforceEps_House 3
+34205 killhouse AirforceEps_House 3
+34220 forceshield BUS 400
+34220 forceshield STARDUSTA 400
+34220 forceshield STARDUSTB 400
+34220 forceshield ATANY 400
+34220 forceshield ASIEG 400
+34245 killhouse AirforceEps_House 3
+34285 killhouse AirforceEps_House 3
+34325 killhouse AirforceEps_House 3
+34365 killhouse AirforceEps_House 3
+34405 killhouse AirforceEps_House 3
+34420 forceshield BUS 400
+34420 forceshield STARDUSTA 400
+34420 forceshield STARDUSTB 400
+34420 forceshield ATANY 400
+34420 forceshield ASIEG 400
+34445 killhouse AirforceEps_House 3
+34485 killhouse AirforceEps_House 3
+34525 killhouse AirforceEps_House 3
+34565 killhouse AirforceEps_House 3
+34605 killhouse AirforceEps_House 3
+34620 forceshield BUS 400
+34620 forceshield STARDUSTA 400
+34620 forceshield STARDUSTB 400
+34620 forceshield ATANY 400
+34620 forceshield ASIEG 400
+34645 killhouse AirforceEps_House 3
+34685 killhouse AirforceEps_House 3
+34725 killhouse AirforceEps_House 3
+34765 killhouse AirforceEps_House 3
+34805 killhouse AirforceEps_House 3
+34820 forceshield BUS 400
+34820 forceshield STARDUSTA 400
+34820 forceshield STARDUSTB 400
+34820 forceshield ATANY 400
+34820 forceshield ASIEG 400
+34845 killhouse AirforceEps_House 3
+34885 killhouse AirforceEps_House 3
+34925 killhouse AirforceEps_House 3
+34965 killhouse AirforceEps_House 3
+35005 killhouse AirforceEps_House 3
+35020 forceshield BUS 400
+35020 forceshield STARDUSTA 400
+35020 forceshield STARDUSTB 400
+35020 forceshield ATANY 400
+35020 forceshield ASIEG 400
+35045 killhouse AirforceEps_House 3
+35085 killhouse AirforceEps_House 3
+35125 killhouse AirforceEps_House 3
+35165 killhouse AirforceEps_House 3
+35205 killhouse AirforceEps_House 3
+35220 forceshield BUS 400
+35220 forceshield STARDUSTA 400
+35220 forceshield STARDUSTB 400
+35220 forceshield ATANY 400
+35220 forceshield ASIEG 400
+35245 killhouse AirforceEps_House 3
+35285 killhouse AirforceEps_House 3
+35325 killhouse AirforceEps_House 3
+35365 killhouse AirforceEps_House 3
+35405 killhouse AirforceEps_House 3
+35420 forceshield BUS 400
+35420 forceshield STARDUSTA 400
+35420 forceshield STARDUSTB 400
+35420 forceshield ATANY 400
+35420 forceshield ASIEG 400
+35445 killhouse AirforceEps_House 3
+35485 killhouse AirforceEps_House 3
+35525 killhouse AirforceEps_House 3
+35565 killhouse AirforceEps_House 3
+35605 killhouse AirforceEps_House 3
+35620 forceshield BUS 400
+35620 forceshield STARDUSTA 400
+35620 forceshield STARDUSTB 400
+35620 forceshield ATANY 400
+35620 forceshield ASIEG 400
+35645 killhouse AirforceEps_House 3
+35685 killhouse AirforceEps_House 3
+35725 killhouse AirforceEps_House 3
+35765 killhouse AirforceEps_House 3
+35805 killhouse AirforceEps_House 3
+35820 forceshield BUS 400
+35820 forceshield STARDUSTA 400
+35820 forceshield STARDUSTB 400
+35820 forceshield ATANY 400
+35820 forceshield ASIEG 400
+35845 killhouse AirforceEps_House 3
+35885 killhouse AirforceEps_House 3
+35925 killhouse AirforceEps_House 3
+35965 killhouse AirforceEps_House 3
+36005 killhouse AirforceEps_House 3
+36020 forceshield BUS 400
+36020 forceshield STARDUSTA 400
+36020 forceshield STARDUSTB 400
+36020 forceshield ATANY 400
+36020 forceshield ASIEG 400
+36045 killhouse AirforceEps_House 3
+36085 killhouse AirforceEps_House 3
+36125 killhouse AirforceEps_House 3
+36165 killhouse AirforceEps_House 3
+36205 killhouse AirforceEps_House 3
+36220 forceshield BUS 400
+36220 forceshield STARDUSTA 400
+36220 forceshield STARDUSTB 400
+36220 forceshield ATANY 400
+36220 forceshield ASIEG 400
+36245 killhouse AirforceEps_House 3
+36285 killhouse AirforceEps_House 3
+36325 killhouse AirforceEps_House 3
+36365 killhouse AirforceEps_House 3
+36405 killhouse AirforceEps_House 3
+36420 forceshield BUS 400
+36420 forceshield STARDUSTA 400
+36420 forceshield STARDUSTB 400
+36420 forceshield ATANY 400
+36420 forceshield ASIEG 400
+36445 killhouse AirforceEps_House 3
+36485 killhouse AirforceEps_House 3
+36525 killhouse AirforceEps_House 3
+36565 killhouse AirforceEps_House 3
+36605 killhouse AirforceEps_House 3
+36620 forceshield BUS 400
+36620 forceshield STARDUSTA 400
+36620 forceshield STARDUSTB 400
+36620 forceshield ATANY 400
+36620 forceshield ASIEG 400
+36645 killhouse AirforceEps_House 3
+36685 killhouse AirforceEps_House 3
+36725 killhouse AirforceEps_House 3
+36765 killhouse AirforceEps_House 3
+36805 killhouse AirforceEps_House 3
+36820 forceshield BUS 400
+36820 forceshield STARDUSTA 400
+36820 forceshield STARDUSTB 400
+36820 forceshield ATANY 400
+36820 forceshield ASIEG 400
+36845 killhouse AirforceEps_House 3
+36885 killhouse AirforceEps_House 3
+36925 killhouse AirforceEps_House 3
+36965 killhouse AirforceEps_House 3
+37005 killhouse AirforceEps_House 3
+37020 forceshield BUS 400
+37020 forceshield STARDUSTA 400
+37020 forceshield STARDUSTB 400
+37020 forceshield ATANY 400
+37020 forceshield ASIEG 400
+37045 killhouse AirforceEps_House 3
+37085 killhouse AirforceEps_House 3
+37125 killhouse AirforceEps_House 3
+37165 killhouse AirforceEps_House 3
+37205 killhouse AirforceEps_House 3
+37220 forceshield BUS 400
+37220 forceshield STARDUSTA 400
+37220 forceshield STARDUSTB 400
+37220 forceshield ATANY 400
+37220 forceshield ASIEG 400
+37245 killhouse AirforceEps_House 3
+37285 killhouse AirforceEps_House 3
+37325 killhouse AirforceEps_House 3
+37365 killhouse AirforceEps_House 3
+37405 killhouse AirforceEps_House 3
+37420 forceshield BUS 400
+37420 forceshield STARDUSTA 400
+37420 forceshield STARDUSTB 400
+37420 forceshield ATANY 400
+37420 forceshield ASIEG 400
+37445 killhouse AirforceEps_House 3
+37485 killhouse AirforceEps_House 3
+37525 killhouse AirforceEps_House 3
+37565 killhouse AirforceEps_House 3
+37605 killhouse AirforceEps_House 3
+37620 forceshield BUS 400
+37620 forceshield STARDUSTA 400
+37620 forceshield STARDUSTB 400
+37620 forceshield ATANY 400
+37620 forceshield ASIEG 400
+37645 killhouse AirforceEps_House 3
+37685 killhouse AirforceEps_House 3
+37725 killhouse AirforceEps_House 3
+37765 killhouse AirforceEps_House 3
+37805 killhouse AirforceEps_House 3
+37820 forceshield BUS 400
+37820 forceshield STARDUSTA 400
+37820 forceshield STARDUSTB 400
+37820 forceshield ATANY 400
+37820 forceshield ASIEG 400
+37845 killhouse AirforceEps_House 3
+37885 killhouse AirforceEps_House 3
+37925 killhouse AirforceEps_House 3
+37965 killhouse AirforceEps_House 3
+38005 killhouse AirforceEps_House 3
+38020 forceshield BUS 400
+38020 forceshield STARDUSTA 400
+38020 forceshield STARDUSTB 400
+38020 forceshield ATANY 400
+38020 forceshield ASIEG 400
+38045 killhouse AirforceEps_House 3
+38085 killhouse AirforceEps_House 3
+38125 killhouse AirforceEps_House 3
+38165 killhouse AirforceEps_House 3
+38205 killhouse AirforceEps_House 3
+38220 forceshield BUS 400
+38220 forceshield STARDUSTA 400
+38220 forceshield STARDUSTB 400
+38220 forceshield ATANY 400
+38220 forceshield ASIEG 400
+38245 killhouse AirforceEps_House 3
+38285 killhouse AirforceEps_House 3
+38325 killhouse AirforceEps_House 3
+38365 killhouse AirforceEps_House 3
+38405 killhouse AirforceEps_House 3
+38420 forceshield BUS 400
+38420 forceshield STARDUSTA 400
+38420 forceshield STARDUSTB 400
+38420 forceshield ATANY 400
+38420 forceshield ASIEG 400
+38445 killhouse AirforceEps_House 3
+38485 killhouse AirforceEps_House 3
+38525 killhouse AirforceEps_House 3
+38565 killhouse AirforceEps_House 3
+38605 killhouse AirforceEps_House 3
+38620 forceshield BUS 400
+38620 forceshield STARDUSTA 400
+38620 forceshield STARDUSTB 400
+38620 forceshield ATANY 400
+38620 forceshield ASIEG 400
+38645 killhouse AirforceEps_House 3
+38685 killhouse AirforceEps_House 3
+38725 killhouse AirforceEps_House 3
+38765 killhouse AirforceEps_House 3
+38805 killhouse AirforceEps_House 3
+38820 forceshield BUS 400
+38820 forceshield STARDUSTA 400
+38820 forceshield STARDUSTB 400
+38820 forceshield ATANY 400
+38820 forceshield ASIEG 400
+38845 killhouse AirforceEps_House 3
+38885 killhouse AirforceEps_House 3
+38925 killhouse AirforceEps_House 3
+38965 killhouse AirforceEps_House 3
+39005 killhouse AirforceEps_House 3
+39020 forceshield BUS 400
+39020 forceshield STARDUSTA 400
+39020 forceshield STARDUSTB 400
+39020 forceshield ATANY 400
+39020 forceshield ASIEG 400
+39045 killhouse AirforceEps_House 3
+39085 killhouse AirforceEps_House 3
+39125 killhouse AirforceEps_House 3
+39165 killhouse AirforceEps_House 3
+39205 killhouse AirforceEps_House 3
+39220 forceshield BUS 400
+39220 forceshield STARDUSTA 400
+39220 forceshield STARDUSTB 400
+39220 forceshield ATANY 400
+39220 forceshield ASIEG 400
+39245 killhouse AirforceEps_House 3
+39285 killhouse AirforceEps_House 3
+39325 killhouse AirforceEps_House 3
+39365 killhouse AirforceEps_House 3
+39405 killhouse AirforceEps_House 3
+39420 forceshield BUS 400
+39420 forceshield STARDUSTA 400
+39420 forceshield STARDUSTB 400
+39420 forceshield ATANY 400
+39420 forceshield ASIEG 400
+39445 killhouse AirforceEps_House 3
+39485 killhouse AirforceEps_House 3
+39525 killhouse AirforceEps_House 3
+39565 killhouse AirforceEps_House 3
+39605 killhouse AirforceEps_House 3
+39620 forceshield BUS 400
+39620 forceshield STARDUSTA 400
+39620 forceshield STARDUSTB 400
+39620 forceshield ATANY 400
+39620 forceshield ASIEG 400
+39645 killhouse AirforceEps_House 3
+39685 killhouse AirforceEps_House 3
+39725 killhouse AirforceEps_House 3
+39765 killhouse AirforceEps_House 3
+39805 killhouse AirforceEps_House 3
+39820 forceshield BUS 400
+39820 forceshield STARDUSTA 400
+39820 forceshield STARDUSTB 400
+39820 forceshield ATANY 400
+39820 forceshield ASIEG 400
+39845 killhouse AirforceEps_House 3
+39885 killhouse AirforceEps_House 3
+39925 killhouse AirforceEps_House 3
+39965 killhouse AirforceEps_House 3
+40005 killhouse AirforceEps_House 3
+40020 forceshield BUS 400
+40020 forceshield STARDUSTA 400
+40020 forceshield STARDUSTB 400
+40020 forceshield ATANY 400
+40020 forceshield ASIEG 400
+40045 killhouse AirforceEps_House 3
+40085 killhouse AirforceEps_House 3
+40125 killhouse AirforceEps_House 3
+40165 killhouse AirforceEps_House 3
+40205 killhouse AirforceEps_House 3
+40220 forceshield BUS 400
+40220 forceshield STARDUSTA 400
+40220 forceshield STARDUSTB 400
+40220 forceshield ATANY 400
+40220 forceshield ASIEG 400
+40245 killhouse AirforceEps_House 3
+40285 killhouse AirforceEps_House 3
+40325 killhouse AirforceEps_House 3
+40365 killhouse AirforceEps_House 3
+40405 killhouse AirforceEps_House 3
+40420 forceshield BUS 400
+40420 forceshield STARDUSTA 400
+40420 forceshield STARDUSTB 400
+40420 forceshield ATANY 400
+40420 forceshield ASIEG 400
+40445 killhouse AirforceEps_House 3
+40485 killhouse AirforceEps_House 3
+40525 killhouse AirforceEps_House 3
+40565 killhouse AirforceEps_House 3
+40605 killhouse AirforceEps_House 3
+40620 forceshield BUS 400
+40620 forceshield STARDUSTA 400
+40620 forceshield STARDUSTB 400
+40620 forceshield ATANY 400
+40620 forceshield ASIEG 400
+40645 killhouse AirforceEps_House 3
+40685 killhouse AirforceEps_House 3
+40725 killhouse AirforceEps_House 3
+40765 killhouse AirforceEps_House 3
+40805 killhouse AirforceEps_House 3
+40820 forceshield BUS 400
+40820 forceshield STARDUSTA 400
+40820 forceshield STARDUSTB 400
+40820 forceshield ATANY 400
+40820 forceshield ASIEG 400
+40845 killhouse AirforceEps_House 3
+40885 killhouse AirforceEps_House 3
+40925 killhouse AirforceEps_House 3
+40965 killhouse AirforceEps_House 3
+41005 killhouse AirforceEps_House 3
+41020 forceshield BUS 400
+41020 forceshield STARDUSTA 400
+41020 forceshield STARDUSTB 400
+41020 forceshield ATANY 400
+41020 forceshield ASIEG 400
+41045 killhouse AirforceEps_House 3
+41085 killhouse AirforceEps_House 3
+41125 killhouse AirforceEps_House 3
+41165 killhouse AirforceEps_House 3
+41205 killhouse AirforceEps_House 3
+41220 forceshield BUS 400
+41220 forceshield STARDUSTA 400
+41220 forceshield STARDUSTB 400
+41220 forceshield ATANY 400
+41220 forceshield ASIEG 400
+41245 killhouse AirforceEps_House 3
+41285 killhouse AirforceEps_House 3
+41325 killhouse AirforceEps_House 3
+41365 killhouse AirforceEps_House 3
+41405 killhouse AirforceEps_House 3
+41420 forceshield BUS 400
+41420 forceshield STARDUSTA 400
+41420 forceshield STARDUSTB 400
+41420 forceshield ATANY 400
+41420 forceshield ASIEG 400
+41445 killhouse AirforceEps_House 3
+41485 killhouse AirforceEps_House 3
+41525 killhouse AirforceEps_House 3
+41565 killhouse AirforceEps_House 3
+41605 killhouse AirforceEps_House 3
+41620 forceshield BUS 400
+41620 forceshield STARDUSTA 400
+41620 forceshield STARDUSTB 400
+41620 forceshield ATANY 400
+41620 forceshield ASIEG 400
+41645 killhouse AirforceEps_House 3
+41685 killhouse AirforceEps_House 3
+41725 killhouse AirforceEps_House 3
+41765 killhouse AirforceEps_House 3
+41805 killhouse AirforceEps_House 3
+41820 forceshield BUS 400
+41820 forceshield STARDUSTA 400
+41820 forceshield STARDUSTB 400
+41820 forceshield ATANY 400
+41820 forceshield ASIEG 400
+41845 killhouse AirforceEps_House 3
+41885 killhouse AirforceEps_House 3
+41925 killhouse AirforceEps_House 3
+41965 killhouse AirforceEps_House 3
+42005 killhouse AirforceEps_House 3
+42020 forceshield BUS 400
+42020 forceshield STARDUSTA 400
+42020 forceshield STARDUSTB 400
+42020 forceshield ATANY 400
+42020 forceshield ASIEG 400
+42045 killhouse AirforceEps_House 3
+42085 killhouse AirforceEps_House 3
+42125 killhouse AirforceEps_House 3
+42165 killhouse AirforceEps_House 3
+42205 killhouse AirforceEps_House 3
+42220 forceshield BUS 400
+42220 forceshield STARDUSTA 400
+42220 forceshield STARDUSTB 400
+42220 forceshield ATANY 400
+42220 forceshield ASIEG 400
+42245 killhouse AirforceEps_House 3
+42285 killhouse AirforceEps_House 3
+42325 killhouse AirforceEps_House 3
+42365 killhouse AirforceEps_House 3
+42405 killhouse AirforceEps_House 3
+42420 forceshield BUS 400
+42420 forceshield STARDUSTA 400
+42420 forceshield STARDUSTB 400
+42420 forceshield ATANY 400
+42420 forceshield ASIEG 400
+42445 killhouse AirforceEps_House 3
+42485 killhouse AirforceEps_House 3
+42525 killhouse AirforceEps_House 3
+42565 killhouse AirforceEps_House 3
+42605 killhouse AirforceEps_House 3
+42620 forceshield BUS 400
+42620 forceshield STARDUSTA 400
+42620 forceshield STARDUSTB 400
+42620 forceshield ATANY 400
+42620 forceshield ASIEG 400
+42645 killhouse AirforceEps_House 3
+42685 killhouse AirforceEps_House 3
+42725 killhouse AirforceEps_House 3
+42765 killhouse AirforceEps_House 3
+42805 killhouse AirforceEps_House 3
+42820 forceshield BUS 400
+42820 forceshield STARDUSTA 400
+42820 forceshield STARDUSTB 400
+42820 forceshield ATANY 400
+42820 forceshield ASIEG 400
+42845 killhouse AirforceEps_House 3
+42885 killhouse AirforceEps_House 3
+42925 killhouse AirforceEps_House 3
+42965 killhouse AirforceEps_House 3
+43005 killhouse AirforceEps_House 3
+43020 forceshield BUS 400
+43020 forceshield STARDUSTA 400
+43020 forceshield STARDUSTB 400
+43020 forceshield ATANY 400
+43020 forceshield ASIEG 400
+43045 killhouse AirforceEps_House 3
+43085 killhouse AirforceEps_House 3
+43125 killhouse AirforceEps_House 3
+43165 killhouse AirforceEps_House 3
+43205 killhouse AirforceEps_House 3
+43220 forceshield BUS 400
+43220 forceshield STARDUSTA 400
+43220 forceshield STARDUSTB 400
+43220 forceshield ATANY 400
+43220 forceshield ASIEG 400
+43245 killhouse AirforceEps_House 3
+43285 killhouse AirforceEps_House 3
+43325 killhouse AirforceEps_House 3
+43365 killhouse AirforceEps_House 3
+43405 killhouse AirforceEps_House 3
+43420 forceshield BUS 400
+43420 forceshield STARDUSTA 400
+43420 forceshield STARDUSTB 400
+43420 forceshield ATANY 400
+43420 forceshield ASIEG 400
+43445 killhouse AirforceEps_House 3
+43485 killhouse AirforceEps_House 3
+43525 killhouse AirforceEps_House 3
+43565 killhouse AirforceEps_House 3
+43605 killhouse AirforceEps_House 3
+43620 forceshield BUS 400
+43620 forceshield STARDUSTA 400
+43620 forceshield STARDUSTB 400
+43620 forceshield ATANY 400
+43620 forceshield ASIEG 400
+43645 killhouse AirforceEps_House 3
+43685 killhouse AirforceEps_House 3
+43725 killhouse AirforceEps_House 3
+43765 killhouse AirforceEps_House 3
+43805 killhouse AirforceEps_House 3
+43820 forceshield BUS 400
+43820 forceshield STARDUSTA 400
+43820 forceshield STARDUSTB 400
+43820 forceshield ATANY 400
+43820 forceshield ASIEG 400
+43845 killhouse AirforceEps_House 3
+43885 killhouse AirforceEps_House 3
+43925 killhouse AirforceEps_House 3
+43965 killhouse AirforceEps_House 3
+44005 killhouse AirforceEps_House 3
+44020 forceshield BUS 400
+44020 forceshield STARDUSTA 400
+44020 forceshield STARDUSTB 400
+44020 forceshield ATANY 400
+44020 forceshield ASIEG 400
+44045 killhouse AirforceEps_House 3
+44085 killhouse AirforceEps_House 3
+44125 killhouse AirforceEps_House 3
+44165 killhouse AirforceEps_House 3
+44205 killhouse AirforceEps_House 3
+44220 forceshield BUS 400
+44220 forceshield STARDUSTA 400
+44220 forceshield STARDUSTB 400
+44220 forceshield ATANY 400
+44220 forceshield ASIEG 400
+44245 killhouse AirforceEps_House 3
+44285 killhouse AirforceEps_House 3
+44325 killhouse AirforceEps_House 3
+44365 killhouse AirforceEps_House 3
+44405 killhouse AirforceEps_House 3
+44420 forceshield BUS 400
+44420 forceshield STARDUSTA 400
+44420 forceshield STARDUSTB 400
+44420 forceshield ATANY 400
+44420 forceshield ASIEG 400
+44445 killhouse AirforceEps_House 3
+44485 killhouse AirforceEps_House 3
+44525 killhouse AirforceEps_House 3
+44565 killhouse AirforceEps_House 3
+44605 killhouse AirforceEps_House 3
+44620 forceshield BUS 400
+44620 forceshield STARDUSTA 400
+44620 forceshield STARDUSTB 400
+44620 forceshield ATANY 400
+44620 forceshield ASIEG 400
+44645 killhouse AirforceEps_House 3
+44685 killhouse AirforceEps_House 3
+44725 killhouse AirforceEps_House 3
+44765 killhouse AirforceEps_House 3
+44805 killhouse AirforceEps_House 3
+44820 forceshield BUS 400
+44820 forceshield STARDUSTA 400
+44820 forceshield STARDUSTB 400
+44820 forceshield ATANY 400
+44820 forceshield ASIEG 400
+44845 killhouse AirforceEps_House 3
+44885 killhouse AirforceEps_House 3
+44925 killhouse AirforceEps_House 3
+44965 killhouse AirforceEps_House 3
+45020 forceshield BUS 400
+45020 forceshield STARDUSTA 400
+45020 forceshield STARDUSTB 400
+45020 forceshield ATANY 400
+45020 forceshield ASIEG 400
+45220 forceshield BUS 400
+45220 forceshield STARDUSTA 400
+45220 forceshield STARDUSTB 400
+45220 forceshield ATANY 400
+45220 forceshield ASIEG 400
+45420 forceshield BUS 400
+45420 forceshield STARDUSTA 400
+45420 forceshield STARDUSTB 400
+45420 forceshield ATANY 400
+45420 forceshield ASIEG 400
+45620 forceshield BUS 400
+45620 forceshield STARDUSTA 400
+45620 forceshield STARDUSTB 400
+45620 forceshield ATANY 400
+45620 forceshield ASIEG 400
+45820 forceshield BUS 400
+45820 forceshield STARDUSTA 400
+45820 forceshield STARDUSTB 400
+45820 forceshield ATANY 400
+45820 forceshield ASIEG 400
+46020 forceshield BUS 400
+46020 forceshield STARDUSTA 400
+46020 forceshield STARDUSTB 400
+46020 forceshield ATANY 400
+46020 forceshield ASIEG 400
+46220 forceshield BUS 400
+46220 forceshield STARDUSTA 400
+46220 forceshield STARDUSTB 400
+46220 forceshield ATANY 400
+46220 forceshield ASIEG 400
+46420 forceshield BUS 400
+46420 forceshield STARDUSTA 400
+46420 forceshield STARDUSTB 400
+46420 forceshield ATANY 400
+46420 forceshield ASIEG 400
+46620 forceshield BUS 400
+46620 forceshield STARDUSTA 400
+46620 forceshield STARDUSTB 400
+46620 forceshield ATANY 400
+46620 forceshield ASIEG 400
+46820 forceshield BUS 400
+46820 forceshield STARDUSTA 400
+46820 forceshield STARDUSTB 400
+46820 forceshield ATANY 400
+46820 forceshield ASIEG 400
+47020 forceshield BUS 400
+47020 forceshield STARDUSTA 400
+47020 forceshield STARDUSTB 400
+47020 forceshield ATANY 400
+47020 forceshield ASIEG 400
+47220 forceshield BUS 400
+47220 forceshield STARDUSTA 400
+47220 forceshield STARDUSTB 400
+47220 forceshield ATANY 400
+47220 forceshield ASIEG 400
+47420 forceshield BUS 400
+47420 forceshield STARDUSTA 400
+47420 forceshield STARDUSTB 400
+47420 forceshield ATANY 400
+47420 forceshield ASIEG 400
+47620 forceshield BUS 400
+47620 forceshield STARDUSTA 400
+47620 forceshield STARDUSTB 400
+47620 forceshield ATANY 400
+47620 forceshield ASIEG 400
+47820 forceshield BUS 400
+47820 forceshield STARDUSTA 400
+47820 forceshield STARDUSTB 400
+47820 forceshield ATANY 400
+47820 forceshield ASIEG 400
+48020 forceshield BUS 400
+48020 forceshield STARDUSTA 400
+48020 forceshield STARDUSTB 400
+48020 forceshield ATANY 400
+48020 forceshield ASIEG 400
+48220 forceshield BUS 400
+48220 forceshield STARDUSTA 400
+48220 forceshield STARDUSTB 400
+48220 forceshield ATANY 400
+48220 forceshield ASIEG 400
+48420 forceshield BUS 400
+48420 forceshield STARDUSTA 400
+48420 forceshield STARDUSTB 400
+48420 forceshield ATANY 400
+48420 forceshield ASIEG 400
+48620 forceshield BUS 400
+48620 forceshield STARDUSTA 400
+48620 forceshield STARDUSTB 400
+48620 forceshield ATANY 400
+48620 forceshield ASIEG 400
+48820 forceshield BUS 400
+48820 forceshield STARDUSTA 400
+48820 forceshield STARDUSTB 400
+48820 forceshield ATANY 400
+48820 forceshield ASIEG 400
+49020 forceshield BUS 400
+49020 forceshield STARDUSTA 400
+49020 forceshield STARDUSTB 400
+49020 forceshield ATANY 400
+49020 forceshield ASIEG 400
+49220 forceshield BUS 400
+49220 forceshield STARDUSTA 400
+49220 forceshield STARDUSTB 400
+49220 forceshield ATANY 400
+49220 forceshield ASIEG 400
+49420 forceshield BUS 400
+49420 forceshield STARDUSTA 400
+49420 forceshield STARDUSTB 400
+49420 forceshield ATANY 400
+49420 forceshield ASIEG 400
+49620 forceshield BUS 400
+49620 forceshield STARDUSTA 400
+49620 forceshield STARDUSTB 400
+49620 forceshield ATANY 400
+49620 forceshield ASIEG 400
+49820 forceshield BUS 400
+49820 forceshield STARDUSTA 400
+49820 forceshield STARDUSTB 400
+49820 forceshield ATANY 400
+49820 forceshield ASIEG 400
+50020 forceshield BUS 400
+50020 forceshield STARDUSTA 400
+50020 forceshield STARDUSTB 400
+50020 forceshield ATANY 400
+50020 forceshield ASIEG 400
+50220 forceshield BUS 400
+50220 forceshield STARDUSTA 400
+50220 forceshield STARDUSTB 400
+50220 forceshield ATANY 400
+50220 forceshield ASIEG 400
+50420 forceshield BUS 400
+50420 forceshield STARDUSTA 400
+50420 forceshield STARDUSTB 400
+50420 forceshield ATANY 400
+50420 forceshield ASIEG 400
+50620 forceshield BUS 400
+50620 forceshield STARDUSTA 400
+50620 forceshield STARDUSTB 400
+50620 forceshield ATANY 400
+50620 forceshield ASIEG 400
+50820 forceshield BUS 400
+50820 forceshield STARDUSTA 400
+50820 forceshield STARDUSTB 400
+50820 forceshield ATANY 400
+50820 forceshield ASIEG 400
+51000 move STARDUSTB 299 267
+51000 move STARDUSTA 299 267
+51020 forceshield BUS 400
+51020 forceshield STARDUSTA 400
+51020 forceshield STARDUSTB 400
+51020 forceshield ATANY 400
+51020 forceshield ASIEG 400
+51220 forceshield BUS 400
+51220 forceshield STARDUSTA 400
+51220 forceshield STARDUSTB 400
+51220 forceshield ATANY 400
+51220 forceshield ASIEG 400
+51420 forceshield BUS 400
+51420 forceshield STARDUSTA 400
+51420 forceshield STARDUSTB 400
+51420 forceshield ATANY 400
+51420 forceshield ASIEG 400
+51500 move STARDUSTB 299 267
+51500 move STARDUSTA 299 267
+51620 forceshield BUS 400
+51620 forceshield STARDUSTA 400
+51620 forceshield STARDUSTB 400
+51620 forceshield ATANY 400
+51620 forceshield ASIEG 400
+51820 forceshield BUS 400
+51820 forceshield STARDUSTA 400
+51820 forceshield STARDUSTB 400
+51820 forceshield ATANY 400
+51820 forceshield ASIEG 400
+52000 move STARDUSTB 299 267
+52000 move STARDUSTA 299 267
+52020 forceshield BUS 400
+52020 forceshield STARDUSTA 400
+52020 forceshield STARDUSTB 400
+52020 forceshield ATANY 400
+52020 forceshield ASIEG 400
+52220 forceshield BUS 400
+52220 forceshield STARDUSTA 400
+52220 forceshield STARDUSTB 400
+52220 forceshield ATANY 400
+52220 forceshield ASIEG 400
+52420 forceshield BUS 400
+52420 forceshield STARDUSTA 400
+52420 forceshield STARDUSTB 400
+52420 forceshield ATANY 400
+52420 forceshield ASIEG 400
+52500 move STARDUSTB 299 267
+52500 move STARDUSTA 299 267
+52620 forceshield BUS 400
+52620 forceshield STARDUSTA 400
+52620 forceshield STARDUSTB 400
+52620 forceshield ATANY 400
+52620 forceshield ASIEG 400
+52820 forceshield BUS 400
+52820 forceshield STARDUSTA 400
+52820 forceshield STARDUSTB 400
+52820 forceshield ATANY 400
+52820 forceshield ASIEG 400
+53000 move STARDUSTB 299 267
+53000 move STARDUSTA 299 267
+53000 grantunit ZEP 272 262
+53000 grantunit ZEP 273 262
+53000 grantunit ZEP 274 262
+53000 grantunit ZEP 275 262
+53000 grantunit ZEP 272 263
+53000 grantunit ZEP 273 263
+53000 grantunit ZEP 274 263
+53000 grantunit ZEP 275 263
+53000 grantunit ZEP 272 264
+53000 grantunit ZEP 273 264
+53000 grantunit ZEP 274 264
+53000 grantunit ZEP 275 264
+53020 forceshield BUS 400
+53020 forceshield STARDUSTA 400
+53020 forceshield STARDUSTB 400
+53020 forceshield ATANY 400
+53020 forceshield ASIEG 400
+53220 forceshield BUS 400
+53220 forceshield STARDUSTA 400
+53220 forceshield STARDUSTB 400
+53220 forceshield ATANY 400
+53220 forceshield ASIEG 400
+53420 forceshield BUS 400
+53420 forceshield STARDUSTA 400
+53420 forceshield STARDUSTB 400
+53420 forceshield ATANY 400
+53420 forceshield ASIEG 400
+53500 move STARDUSTB 299 267
+53500 move STARDUSTA 299 267
+53620 forceshield BUS 400
+53620 forceshield STARDUSTA 400
+53620 forceshield STARDUSTB 400
+53620 forceshield ATANY 400
+53620 forceshield ASIEG 400
+53820 forceshield BUS 400
+53820 forceshield STARDUSTA 400
+53820 forceshield STARDUSTB 400
+53820 forceshield ATANY 400
+53820 forceshield ASIEG 400
+54000 move STARDUSTB 299 267
+54000 move STARDUSTA 299 267
+54001 where STARDUSTA
+54001 where STARDUSTB
+54005 forceshield STARDUSTA 3000
+54005 forceshield STARDUSTB 3000
+54005 forceshield ATANY 3000
+54005 forceshield ASIEG 3000
+54006 strikeobj YACNST 295 268 4 land ZEP
+54007 waitgone YACNST 295 268 1 2500
+54010 forceshield STARDUSTA 3000
+54010 forceshield STARDUSTB 3000
+54010 forceshield ATANY 3000
+54010 forceshield ASIEG 3000
+54011 strikeobj YAAIRF 288 274 4 land ZEP
+54013 waitgone YAAIRF 288 274 0 2500
+54020 forceshield STARDUSTA 3000
+54020 forceshield STARDUSTB 3000
+54020 forceshield ATANY 3000
+54020 forceshield ASIEG 3000
+54021 strikeobj YAAIRF 288 260 4 land ZEP
+54023 waitgone YAAIRF 288 260 0 2500
+54030 forceshield STARDUSTA 3000
+54030 forceshield STARDUSTB 3000
+54030 forceshield ATANY 3000
+54030 forceshield ASIEG 3000
+54031 strikeobj YAAIRF 303 262 4 land ZEP
+54033 waitgone YAAIRF 303 262 0 2500
+54040 forceshield STARDUSTA 3000
+54040 forceshield STARDUSTB 3000
+54040 forceshield ATANY 3000
+54040 forceshield ASIEG 3000
+54041 strikeobj YAAIRF 303 272 4 land ZEP
+54043 waitgone YAAIRF 303 272 0 2500
+54050 forceshield STARDUSTA 3000
+54050 forceshield STARDUSTB 3000
+54050 forceshield ATANY 3000
+54050 forceshield ASIEG 3000
+54051 strikeobj YAPSIS 283 278 4 land ZEP
+54053 waitgone YAPSIS 283 278 0 2500
+54060 forceshield STARDUSTA 3000
+54060 forceshield STARDUSTB 3000
+54060 forceshield ATANY 3000
+54060 forceshield ASIEG 3000
+54061 strikeobj YAPSIS 283 259 4 land ZEP
+54063 waitgone YAPSIS 283 259 0 2500
+54070 forceshield STARDUSTA 3000
+54070 forceshield STARDUSTB 3000
+54070 forceshield ATANY 3000
+54070 forceshield ASIEG 3000
+54071 strikeobj YATECH 311 274 4 land ZEP
+54073 waitgone YATECH 311 274 0 2500
+54080 forceshield STARDUSTA 3000
+54080 forceshield STARDUSTB 3000
+54080 forceshield ATANY 3000
+54080 forceshield ASIEG 3000
+54081 strikeobj YAPPET 287 247 4 land ZEP
+54083 waitgone YAPPET 287 247 0 2500
+54090 forceshield STARDUSTA 3000
+54090 forceshield STARDUSTB 3000
+54090 forceshield ATANY 3000
+54090 forceshield ASIEG 3000
+54091 strikeobj YAGNTC 288 268 4 land ZEP
+54093 waitgone YAGNTC 288 268 0 2500
+54094 listhouse RaidEps_House
+54100 forceshield STARDUSTA 3000
+54100 forceshield STARDUSTB 3000
+54100 forceshield ATANY 3000
+54100 forceshield ASIEG 3000
+54101 strikeobj YAAIRF 295 268 45 land ZEP
+54102 waitgone YAAIRF 295 268 45 1500
+54104 forceshield STARDUSTA 3000
+54104 forceshield STARDUSTB 3000
+54104 forceshield ATANY 3000
+54104 forceshield ASIEG 3000
+54105 strikeobj YAPSIS 295 268 45 land ZEP
+54106 waitgone YAPSIS 295 268 45 1500
+54108 forceshield STARDUSTA 3000
+54108 forceshield STARDUSTB 3000
+54108 forceshield ATANY 3000
+54108 forceshield ASIEG 3000
+54109 strikeobj YATECH 295 268 45 land ZEP
+54110 waitgone YATECH 295 268 45 1500
+54112 forceshield STARDUSTA 3000
+54112 forceshield STARDUSTB 3000
+54112 forceshield ATANY 3000
+54112 forceshield ASIEG 3000
+54113 strikeobj YAPPET 295 268 45 land ZEP
+54114 waitgone YAPPET 295 268 45 1500
+54116 forceshield STARDUSTA 3000
+54116 forceshield STARDUSTB 3000
+54116 forceshield ATANY 3000
+54116 forceshield ASIEG 3000
+54117 strikeobj YAGNTC 295 268 45 land ZEP
+54118 waitgone YAGNTC 295 268 45 1500
+54120 forceshield STARDUSTA 3000
+54120 forceshield STARDUSTB 3000
+54120 forceshield ATANY 3000
+54120 forceshield ASIEG 3000
+54121 strikeobj YAAIRF 295 268 45 land ZEP
+54122 waitgone YAAIRF 295 268 45 1500
+54124 forceshield STARDUSTA 3000
+54124 forceshield STARDUSTB 3000
+54124 forceshield ATANY 3000
+54124 forceshield ASIEG 3000
+54125 strikeobj YAPSIS 295 268 45 land ZEP
+54126 waitgone YAPSIS 295 268 45 1500
+54128 forceshield STARDUSTA 3000
+54128 forceshield STARDUSTB 3000
+54128 forceshield ATANY 3000
+54128 forceshield ASIEG 3000
+54129 strikeobj YATECH 295 268 45 land ZEP
+54130 waitgone YATECH 295 268 45 1500
+54132 forceshield STARDUSTA 3000
+54132 forceshield STARDUSTB 3000
+54132 forceshield ATANY 3000
+54132 forceshield ASIEG 3000
+54133 strikeobj YAPPET 295 268 45 land ZEP
+54134 waitgone YAPPET 295 268 45 1500
+54136 forceshield STARDUSTA 3000
+54136 forceshield STARDUSTB 3000
+54136 forceshield ATANY 3000
+54136 forceshield ASIEG 3000
+54137 strikeobj YAGNTC 295 268 45 land ZEP
+54138 waitgone YAGNTC 295 268 45 1500
+54140 forceshield STARDUSTA 3000
+54140 forceshield STARDUSTB 3000
+54140 forceshield ATANY 3000
+54140 forceshield ASIEG 3000
+54141 strikeobj YAAIRF 295 268 45 land ZEP
+54142 waitgone YAAIRF 295 268 45 1500
+54144 forceshield STARDUSTA 3000
+54144 forceshield STARDUSTB 3000
+54144 forceshield ATANY 3000
+54144 forceshield ASIEG 3000
+54145 strikeobj YAPSIS 295 268 45 land ZEP
+54146 waitgone YAPSIS 295 268 45 1500
+54148 forceshield STARDUSTA 3000
+54148 forceshield STARDUSTB 3000
+54148 forceshield ATANY 3000
+54148 forceshield ASIEG 3000
+54149 strikeobj YATECH 295 268 45 land ZEP
+54150 waitgone YATECH 295 268 45 1500
+54152 forceshield STARDUSTA 3000
+54152 forceshield STARDUSTB 3000
+54152 forceshield ATANY 3000
+54152 forceshield ASIEG 3000
+54153 strikeobj YAPPET 295 268 45 land ZEP
+54154 waitgone YAPPET 295 268 45 1500
+54156 forceshield STARDUSTA 3000
+54156 forceshield STARDUSTB 3000
+54156 forceshield ATANY 3000
+54156 forceshield ASIEG 3000
+54157 strikeobj YAGNTC 295 268 45 land ZEP
+54158 waitgone YAGNTC 295 268 45 1500
+54160 listhouse RaidEps_House
+54160 forceshield STARDUSTA 9000
+54160 forceshield STARDUSTB 9000
+54160 forceshield ATANY 30000
+54160 forceshield ASIEG 30000
+54199 waittrigger 01001243 1500
+54200 forceshield STARDUSTA 12000
+54200 forceshield STARDUSTB 12000
+54210 move STARDUSTA 288 262
+54210 move STARDUSTB 288 262
+54500 move STARDUSTA 299 267
+54500 move STARDUSTB 299 267
+54510 waittrigger 01001195 3000
+54520 waittrigger 01001049 9000
+54640 forceshield BUS 45000
+54640 forceshield ATANY 45000
+54640 forceshield ASIEG 45000
+54641 where BUS
+54642 missiontimer
+54642 listhouse UnitedStates_House
+54643 waittrigger 01001655 6000
+54644 strikeobj NAPSYB 237 231 3 land ZEP
+54645 waitgone NAPSYB 237 231 1 6000
+54646 strikeobj NAPSYB 237 214 3 land ZEP
+54647 waitgone NAPSYB 237 214 1 3000
+54648 move ZEP 285 268
+54650 waittrigger 01001075 40000
+54660 waittrigger 01005243 4000
+54670 forceshield BUS 3000
+54680 waittrigger 01001329 3000
+54690 forceshield STARDUSTD 400
+54690 forceshield STARDUSTE 400
+54690 forceshield STARDUSTA 400
+54690 forceshield STARDUSTB 400
+54690 where STARDUSTD
+54690 where STARDUSTE
+54690 where STARDUSTA
+54690 where STARDUSTB
+54790 forceshield STARDUSTD 400
+54790 forceshield STARDUSTE 400
+54790 forceshield STARDUSTA 400
+54790 forceshield STARDUSTB 400
+54790 where STARDUSTD
+54790 where STARDUSTE
+54790 where STARDUSTA
+54790 where STARDUSTB
+54890 forceshield STARDUSTD 400
+54890 forceshield STARDUSTE 400
+54890 forceshield STARDUSTA 400
+54890 forceshield STARDUSTB 400
+54890 where STARDUSTD
+54890 where STARDUSTE
+54890 where STARDUSTA
+54890 where STARDUSTB
+54990 forceshield STARDUSTD 400
+54990 forceshield STARDUSTE 400
+54990 forceshield STARDUSTA 400
+54990 forceshield STARDUSTB 400
+54990 where STARDUSTD
+54990 where STARDUSTE
+54990 where STARDUSTA
+54990 where STARDUSTB
+55090 forceshield STARDUSTD 400
+55090 forceshield STARDUSTE 400
+55090 forceshield STARDUSTA 400
+55090 forceshield STARDUSTB 400
+55090 where STARDUSTD
+55090 where STARDUSTE
+55090 where STARDUSTA
+55090 where STARDUSTB
+55190 forceshield STARDUSTD 400
+55190 forceshield STARDUSTE 400
+55190 forceshield STARDUSTA 400
+55190 forceshield STARDUSTB 400
+55190 where STARDUSTD
+55190 where STARDUSTE
+55190 where STARDUSTA
+55190 where STARDUSTB
+55290 forceshield STARDUSTD 400
+55290 forceshield STARDUSTE 400
+55290 forceshield STARDUSTA 400
+55290 forceshield STARDUSTB 400
+55290 where STARDUSTD
+55290 where STARDUSTE
+55290 where STARDUSTA
+55290 where STARDUSTB
+55291 forceshield STARDUSTD 8000
+55291 forceshield STARDUSTE 8000
+55291 forceshield STARDUSTA 8000
+55300 waittrigger 01003130 8000
+55400 forceshield STARDUSTD 400
+55400 forceshield STARDUSTE 400
+55400 forceshield ATANY 400
+55400 forceshield ASIEG 400
+55500 move STARDUSTD 191 211
+55500 move STARDUSTE 191 211
+55500 where STARDUSTD
+55500 where STARDUSTE
+55600 forceshield STARDUSTD 400
+55600 forceshield STARDUSTE 400
+55600 forceshield ATANY 400
+55600 forceshield ASIEG 400
+55800 forceshield STARDUSTD 400
+55800 forceshield STARDUSTE 400
+55800 forceshield ATANY 400
+55800 forceshield ASIEG 400
+56000 forceshield STARDUSTD 400
+56000 forceshield STARDUSTE 400
+56000 forceshield ATANY 400
+56000 forceshield ASIEG 400
+56200 forceshield STARDUSTD 400
+56200 forceshield STARDUSTE 400
+56200 forceshield ATANY 400
+56200 forceshield ASIEG 400
+56400 forceshield STARDUSTD 400
+56400 forceshield STARDUSTE 400
+56400 forceshield ATANY 400
+56400 forceshield ASIEG 400
+56500 move STARDUSTD 191 211
+56500 move STARDUSTE 191 211
+56500 where STARDUSTD
+56500 where STARDUSTE
+56600 forceshield STARDUSTD 400
+56600 forceshield STARDUSTE 400
+56600 forceshield ATANY 400
+56600 forceshield ASIEG 400
+56800 forceshield STARDUSTD 400
+56800 forceshield STARDUSTE 400
+56800 forceshield ATANY 400
+56800 forceshield ASIEG 400
+57000 forceshield STARDUSTD 400
+57000 forceshield STARDUSTE 400
+57000 forceshield ATANY 400
+57000 forceshield ASIEG 400
+57200 forceshield STARDUSTD 400
+57200 forceshield STARDUSTE 400
+57200 forceshield ATANY 400
+57200 forceshield ASIEG 400
+57400 forceshield STARDUSTD 400
+57400 forceshield STARDUSTE 400
+57400 forceshield ATANY 400
+57400 forceshield ASIEG 400
+57500 move STARDUSTD 191 211
+57500 move STARDUSTE 191 211
+57500 where STARDUSTD
+57500 where STARDUSTE
+57600 forceshield STARDUSTD 400
+57600 forceshield STARDUSTE 400
+57600 forceshield ATANY 400
+57600 forceshield ASIEG 400
+57800 forceshield STARDUSTD 400
+57800 forceshield STARDUSTE 400
+57800 forceshield ATANY 400
+57800 forceshield ASIEG 400
+58000 forceshield STARDUSTD 400
+58000 forceshield STARDUSTE 400
+58000 forceshield ATANY 400
+58000 forceshield ASIEG 400
+58200 forceshield STARDUSTD 400
+58200 forceshield STARDUSTE 400
+58200 forceshield ATANY 400
+58200 forceshield ASIEG 400
+58400 forceshield STARDUSTD 400
+58400 forceshield STARDUSTE 400
+58400 forceshield ATANY 400
+58400 forceshield ASIEG 400
+58500 move STARDUSTD 191 211
+58500 move STARDUSTE 191 211
+58500 where STARDUSTD
+58500 where STARDUSTE
+58600 forceshield STARDUSTD 400
+58600 forceshield STARDUSTE 400
+58600 forceshield ATANY 400
+58600 forceshield ASIEG 400
+58800 forceshield STARDUSTD 400
+58800 forceshield STARDUSTE 400
+58800 forceshield ATANY 400
+58800 forceshield ASIEG 400
+59000 forceshield STARDUSTD 400
+59000 forceshield STARDUSTE 400
+59000 forceshield ATANY 400
+59000 forceshield ASIEG 400
+59200 forceshield STARDUSTD 400
+59200 forceshield STARDUSTE 400
+59200 forceshield ATANY 400
+59200 forceshield ASIEG 400
+59400 forceshield STARDUSTD 400
+59400 forceshield STARDUSTE 400
+59400 forceshield ATANY 400
+59400 forceshield ASIEG 400
+59500 move STARDUSTD 191 211
+59500 move STARDUSTE 191 211
+59500 where STARDUSTD
+59500 where STARDUSTE
+59600 forceshield STARDUSTD 400
+59600 forceshield STARDUSTE 400
+59600 forceshield ATANY 400
+59600 forceshield ASIEG 400
+59800 forceshield STARDUSTD 400
+59800 forceshield STARDUSTE 400
+59800 forceshield ATANY 400
+59800 forceshield ASIEG 400
+60000 forceshield STARDUSTD 400
+60000 forceshield STARDUSTE 400
+60000 forceshield ATANY 400
+60000 forceshield ASIEG 400
+60200 forceshield STARDUSTD 400
+60200 forceshield STARDUSTE 400
+60200 forceshield ATANY 400
+60200 forceshield ASIEG 400
+60400 forceshield STARDUSTD 400
+60400 forceshield STARDUSTE 400
+60400 forceshield ATANY 400
+60400 forceshield ASIEG 400
+60500 move STARDUSTD 191 211
+60500 move STARDUSTE 191 211
+60500 where STARDUSTD
+60500 where STARDUSTE
+60600 forceshield STARDUSTD 400
+60600 forceshield STARDUSTE 400
+60600 forceshield ATANY 400
+60600 forceshield ASIEG 400
+60800 forceshield STARDUSTD 400
+60800 forceshield STARDUSTE 400
+60800 forceshield ATANY 400
+60800 forceshield ASIEG 400
+61000 forceshield STARDUSTD 400
+61000 forceshield STARDUSTE 400
+61000 forceshield ATANY 400
+61000 forceshield ASIEG 400
+61200 forceshield STARDUSTD 400
+61200 forceshield STARDUSTE 400
+61200 forceshield ATANY 400
+61200 forceshield ASIEG 400
+61400 forceshield STARDUSTD 400
+61400 forceshield STARDUSTE 400
+61400 forceshield ATANY 400
+61400 forceshield ASIEG 400
+61500 move STARDUSTD 191 211
+61500 move STARDUSTE 191 211
+61500 where STARDUSTD
+61500 where STARDUSTE
+61600 forceshield STARDUSTD 400
+61600 forceshield STARDUSTE 400
+61600 forceshield ATANY 400
+61600 forceshield ASIEG 400
+61800 forceshield STARDUSTD 400
+61800 forceshield STARDUSTE 400
+61800 forceshield ATANY 400
+61800 forceshield ASIEG 400
+62000 forceshield STARDUSTD 400
+62000 forceshield STARDUSTE 400
+62000 forceshield ATANY 400
+62000 forceshield ASIEG 400
+62200 forceshield STARDUSTD 400
+62200 forceshield STARDUSTE 400
+62200 forceshield ATANY 400
+62200 forceshield ASIEG 400
+62400 forceshield STARDUSTD 400
+62400 forceshield STARDUSTE 400
+62400 forceshield ATANY 400
+62400 forceshield ASIEG 400
+62500 move STARDUSTD 191 211
+62500 move STARDUSTE 191 211
+62500 where STARDUSTD
+62500 where STARDUSTE
+62600 forceshield STARDUSTD 400
+62600 forceshield STARDUSTE 400
+62600 forceshield ATANY 400
+62600 forceshield ASIEG 400
+62800 forceshield STARDUSTD 400
+62800 forceshield STARDUSTE 400
+62800 forceshield ATANY 400
+62800 forceshield ASIEG 400
+63000 forceshield STARDUSTD 400
+63000 forceshield STARDUSTE 400
+63000 forceshield ATANY 400
+63000 forceshield ASIEG 400
+63200 forceshield STARDUSTD 400
+63200 forceshield STARDUSTE 400
+63200 forceshield ATANY 400
+63200 forceshield ASIEG 400
+63400 forceshield STARDUSTD 400
+63400 forceshield STARDUSTE 400
+63400 forceshield ATANY 400
+63400 forceshield ASIEG 400
+63500 move STARDUSTD 191 211
+63500 move STARDUSTE 191 211
+63500 where STARDUSTD
+63500 where STARDUSTE
+63600 forceshield STARDUSTD 400
+63600 forceshield STARDUSTE 400
+63600 forceshield ATANY 400
+63600 forceshield ASIEG 400
+63800 forceshield STARDUSTD 400
+63800 forceshield STARDUSTE 400
+63800 forceshield ATANY 400
+63800 forceshield ASIEG 400
+64000 forceshield STARDUSTD 400
+64000 forceshield STARDUSTE 400
+64000 forceshield ATANY 400
+64000 forceshield ASIEG 400
+64200 forceshield STARDUSTD 400
+64200 forceshield STARDUSTE 400
+64200 forceshield ATANY 400
+64200 forceshield ASIEG 400
+64400 forceshield STARDUSTD 400
+64400 forceshield STARDUSTE 400
+64400 forceshield ATANY 400
+64400 forceshield ASIEG 400
+64500 move STARDUSTD 191 211
+64500 move STARDUSTE 191 211
+64500 where STARDUSTD
+64500 where STARDUSTE
+64600 forceshield STARDUSTD 400
+64600 forceshield STARDUSTE 400
+64600 forceshield ATANY 400
+64600 forceshield ASIEG 400
+64800 forceshield STARDUSTD 400
+64800 forceshield STARDUSTE 400
+64800 forceshield ATANY 400
+64800 forceshield ASIEG 400
+65000 forceshield STARDUSTD 400
+65000 forceshield STARDUSTE 400
+65000 forceshield ATANY 400
+65000 forceshield ASIEG 400
+65200 forceshield STARDUSTD 400
+65200 forceshield STARDUSTE 400
+65200 forceshield ATANY 400
+65200 forceshield ASIEG 400
+65400 forceshield STARDUSTD 400
+65400 forceshield STARDUSTE 400
+65400 forceshield ATANY 400
+65400 forceshield ASIEG 400
+65500 move STARDUSTD 191 211
+65500 move STARDUSTE 191 211
+65500 where STARDUSTD
+65500 where STARDUSTE
+65600 forceshield STARDUSTD 400
+65600 forceshield STARDUSTE 400
+65600 forceshield ATANY 400
+65600 forceshield ASIEG 400
+65800 forceshield STARDUSTD 400
+65800 forceshield STARDUSTE 400
+65800 forceshield ATANY 400
+65800 forceshield ASIEG 400
+66000 forceshield STARDUSTD 400
+66000 forceshield STARDUSTE 400
+66000 forceshield ATANY 400
+66000 forceshield ASIEG 400
+66200 forceshield STARDUSTD 400
+66200 forceshield STARDUSTE 400
+66200 forceshield ATANY 400
+66200 forceshield ASIEG 400
+66400 forceshield STARDUSTD 400
+66400 forceshield STARDUSTE 400
+66400 forceshield ATANY 400
+66400 forceshield ASIEG 400
+66500 move STARDUSTD 191 211
+66500 move STARDUSTE 191 211
+66500 where STARDUSTD
+66500 where STARDUSTE
+66600 forceshield STARDUSTD 400
+66600 forceshield STARDUSTE 400
+66600 forceshield ATANY 400
+66600 forceshield ASIEG 400
+66800 forceshield STARDUSTD 400
+66800 forceshield STARDUSTE 400
+66800 forceshield ATANY 400
+66800 forceshield ASIEG 400
+67000 forceshield STARDUSTD 400
+67000 forceshield STARDUSTE 400
+67000 forceshield ATANY 400
+67000 forceshield ASIEG 400
+67200 forceshield STARDUSTD 400
+67200 forceshield STARDUSTE 400
+67200 forceshield ATANY 400
+67200 forceshield ASIEG 400
+67400 forceshield STARDUSTD 400
+67400 forceshield STARDUSTE 400
+67400 forceshield ATANY 400
+67400 forceshield ASIEG 400
+67500 waittrigger 01003869 9000
+67510 waittrigger 01003982 6000
+68110 quit
