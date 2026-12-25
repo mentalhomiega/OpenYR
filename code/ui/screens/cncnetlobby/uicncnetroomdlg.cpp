@@ -1109,7 +1109,8 @@ std::string CnCNetRoomServiceClass::Open_Ground_Note(void) const
 	int const numbered = starts.empty() ? -1 : static_cast<int>(starts.size());
 	int const playing = Playing_Count() + Session.Options.AIPlayers;
 	int const open_ground = Open_Ground_Starts(numbered, playing);
-	if (open_ground <= 0) {
+	// Start waits when the room does not hold them all, and the line above Start says so.
+	if (open_ground <= 0 || playing > Map_Player_Limit()) {
 		return(std::string());
 	}
 	return(std::to_string(open_ground) + " of " + std::to_string(playing) + " players start on open ground: the map has "
@@ -1824,7 +1825,7 @@ std::string CnCNetRoomServiceClass::Run_Child(CnCNetTunnelBridgeClass & bridge, 
 	if (relay_failed) {
 		return("The tunnel " + match.TunnelHost + " could not be found.");
 	}
-	return(code == 0 ? "The match has ended." : "The match ended with exit code " + std::to_string(code) + ".");
+	return(code == 0 ? "The match has ended." : "The match closed because of an error.");
 }
 #endif
 
