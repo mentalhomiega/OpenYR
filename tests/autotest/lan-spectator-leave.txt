@@ -8,11 +8,8 @@ ui waitbutton Local network (LAN) 60
 ui press Local network (LAN)
 ui waitfor new 60
 ui set handle Watchy
-ui wait 15000
-ui choose Hosty's Game
-ui wait 8000
-ui choose Hosty's Game
-ui wait 8000
+ui waittext Hosty's Game 240
+ui wait 500
 ui choose Hosty's Game
 ui wait 800
 ui press Join
