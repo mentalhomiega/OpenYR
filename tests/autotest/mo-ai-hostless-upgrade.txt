@@ -1,11 +1,11 @@
 ; Needs the Mental Omega files in game\Mods\MentalOmega. Six computer players on avalanche.map (Europeans, Chinese,
-; ScorpionCell, Guild1, UnitedStates, Headquaters) with a spectator, at Seed=2. UnitedStates starts the Power Plant upgrade (GAPOWRUP) with
-; nothing to put it on. Expected: BUILDTRACE "finds no place for GAPOWRUP" and "drops GAPOWRUP node 34 after 1 failed searches" at frame
-; 15562; aisummary shows UnitedStates with 15 structures at frame 15000. UnitedStates loses at frame 17581, so the second summary is at 17000.
-; Without the drop the house would start and abandon the upgrade without end (see ai-hostless-upgrade.txt).
-; The case this test was first written for, the Airforce Command upgrade (GAAIRC_D) at Seed=5, no longer comes up: UnitedStates is down to one
-; structure by frame 15000 there.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/mo-ai-hostless-upgrade.txt -Mods MentalOmega -Map avalanche.map -Country 0 -AICountries 1,5,7,9,0,8 -AIPlayers 6 -Uncapped -Seconds 900 -Settings "[Settings]`nIsSpectator=yes`nSeed=2" -Filter "BUILDTRACE.*(drops|no place)|aisummary|Exception"
+; ScorpionCell, Guild1, UnitedStates, Headquaters) with a spectator, at Seed=8. UnitedStates builds the Airforce Command upgrade (GAAIRC_D)
+; and then has no Airforce Command to put it on. Expected: BUILDTRACE "finds no place for GAAIRC_D" and "drops
+; GAAIRC_D node 13 after 1 failed searches" at frame 8992, and UnitedStates starts no other GAAIRC_D for that node.
+; Without the drop the house would start and abandon the upgrade without end (see ai-hostless-upgrade.txt, which covers the rule itself).
+; The seed decides whether a house ends up without that structure. When a change to the game moves the match, play seeds 1 to 16 and take one
+; where an upgrade is dropped after one search.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/mo-ai-hostless-upgrade.txt -Mods MentalOmega -Map avalanche.map -Country 0 -AICountries 1,5,7,9,0,8 -AIPlayers 6 -Uncapped -Seconds 900 -Settings "[Settings]`nIsSpectator=yes`nSeed=8" -Filter "BUILDTRACE.*(drops|no place)|aisummary|Exception"
 10 buildtrace 1
 15000 aisummary
 17000 aisummary
