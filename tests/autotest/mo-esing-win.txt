@@ -1,9 +1,11 @@
 ; Mental Omega Epsilon 11 Singularity [ESING]: a win by ordinary orders, through all objectives.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Also won with -Difficulty 0 and -Difficulty 2.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-esing-win.txt -Mods MentalOmega -Map ESING.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
+; The units wait at the gate at 143,129 until a guard opens it, and the Ivan bombs the gate at 102,75 on the way back, which stays shut on Hard.
 ; Yuri takes control of the Crazy Ivan at the first base, and the Ivan bombs the four targets and the Iron Curtain Device. A mind controller who holds a unit may not board, so the Ivan is then removed; Malver, the Virus and Yuri walk to the Driller at 167,41 and enter it.
 ; Forced: the player's units, Yuri and (until the device falls) the Ivan are invulnerable, Terror Drones are destroyed, enemy units the player can see are destroyed, and the Ivan is removed after his last target. No objective, trigger or timer is forced.
-; Expected: every wait done, "Game end: PsiCorps House win" near frame 46000.
+; Expected: "Game end: PsiCorps House win" between frames 49000 and 56000.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -404,6 +406,11 @@
 2740 killhouse Pacific_House 3
 2740 killhouse UnitedStates_House 3
 2740 killhouse Europeans_House 3
+2750 strikeobj NAGATE_A 143 129 2 all UNDER
+2751 strikeobj NAGATE_A 143 129 2 all VIRUS
+2760 waitgone NAGATE_A 143 129 2 900
+2770 move UNDER 111 85
+2770 move VIRUS 111 85
 2780 killhouse Chinese_House 3
 2780 killhouse USSR_House 3
 2780 killhouse Pacific_House 3
@@ -427,8 +434,6 @@
 2900 killhouse UnitedStates_House 3
 2900 killhouse Europeans_House 3
 2904 kill DRON
-2910 move UNDER 111 85
-2910 move VIRUS 111 85
 2940 killhouse Chinese_House 3
 2940 killhouse USSR_House 3
 2940 killhouse Pacific_House 3
@@ -451,6 +456,8 @@
 3060 killhouse Pacific_House 3
 3060 killhouse UnitedStates_House 3
 3060 killhouse Europeans_House 3
+3070 move UNDER 111 85
+3070 move VIRUS 111 85
 3084 kill DRON
 3100 killhouse Chinese_House 3
 3100 killhouse USSR_House 3
@@ -469,9 +476,7 @@
 3180 killhouse UnitedStates_House 3
 3180 killhouse Europeans_House 3
 3204 kill DRON
-3207 forceshield YURI 400
-3210 move UNDER 111 85
-3210 move VIRUS 111 85
+3207 forceshield YURI 30000
 3220 killhouse Chinese_House 3
 3220 killhouse USSR_House 3
 3220 killhouse Pacific_House 3
@@ -494,13 +499,15 @@
 3340 killhouse Pacific_House 3
 3340 killhouse UnitedStates_House 3
 3340 killhouse Europeans_House 3
+3370 move UNDER 111 85
+3370 move VIRUS 111 85
 3380 killhouse Chinese_House 3
 3380 killhouse USSR_House 3
 3380 killhouse Pacific_House 3
 3380 killhouse UnitedStates_House 3
 3380 killhouse Europeans_House 3
 3384 kill DRON
-3407 forceshield YURI 400
+3407 forceshield YURI 30000
 3420 killhouse Chinese_House 3
 3420 killhouse USSR_House 3
 3420 killhouse Pacific_House 3
@@ -518,8 +525,6 @@
 3500 killhouse UnitedStates_House 3
 3500 killhouse Europeans_House 3
 3504 kill DRON
-3510 move UNDER 111 85
-3510 move VIRUS 111 85
 3540 killhouse Chinese_House 3
 3540 killhouse USSR_House 3
 3540 killhouse Pacific_House 3
@@ -531,7 +536,7 @@
 3580 killhouse Pacific_House 3
 3580 killhouse UnitedStates_House 3
 3580 killhouse Europeans_House 3
-3607 forceshield YURI 400
+3607 forceshield YURI 30000
 3620 killhouse Chinese_House 3
 3620 killhouse USSR_House 3
 3620 killhouse Pacific_House 3
@@ -543,6 +548,8 @@
 3660 killhouse Pacific_House 3
 3660 killhouse UnitedStates_House 3
 3660 killhouse Europeans_House 3
+3670 move UNDER 111 85
+3670 move VIRUS 111 85
 3684 kill DRON
 3700 killhouse Chinese_House 3
 3700 killhouse USSR_House 3
@@ -561,9 +568,7 @@
 3780 killhouse UnitedStates_House 3
 3780 killhouse Europeans_House 3
 3804 kill DRON
-3807 forceshield YURI 400
-3810 move UNDER 111 85
-3810 move VIRUS 111 85
+3807 forceshield YURI 30000
 3820 killhouse Chinese_House 3
 3820 killhouse USSR_House 3
 3820 killhouse Pacific_House 3
@@ -586,13 +591,15 @@
 3940 killhouse Pacific_House 3
 3940 killhouse UnitedStates_House 3
 3940 killhouse Europeans_House 3
+3970 move UNDER 111 85
+3970 move VIRUS 111 85
 3980 killhouse Chinese_House 3
 3980 killhouse USSR_House 3
 3980 killhouse Pacific_House 3
 3980 killhouse UnitedStates_House 3
 3980 killhouse Europeans_House 3
 3984 kill DRON
-4007 forceshield YURI 400
+4007 forceshield YURI 30000
 4020 killhouse Chinese_House 3
 4020 killhouse USSR_House 3
 4020 killhouse Pacific_House 3
@@ -610,8 +617,6 @@
 4100 killhouse UnitedStates_House 3
 4100 killhouse Europeans_House 3
 4104 kill DRON
-4110 move UNDER 111 85
-4110 move VIRUS 111 85
 4140 killhouse Chinese_House 3
 4140 killhouse USSR_House 3
 4140 killhouse Pacific_House 3
@@ -623,7 +628,7 @@
 4180 killhouse Pacific_House 3
 4180 killhouse UnitedStates_House 3
 4180 killhouse Europeans_House 3
-4207 forceshield YURI 400
+4207 forceshield YURI 30000
 4220 killhouse Chinese_House 3
 4220 killhouse USSR_House 3
 4220 killhouse Pacific_House 3
@@ -635,6 +640,8 @@
 4260 killhouse Pacific_House 3
 4260 killhouse UnitedStates_House 3
 4260 killhouse Europeans_House 3
+4270 move UNDER 111 85
+4270 move VIRUS 111 85
 4284 kill DRON
 4300 killhouse Chinese_House 3
 4300 killhouse USSR_House 3
@@ -653,9 +660,7 @@
 4380 killhouse UnitedStates_House 3
 4380 killhouse Europeans_House 3
 4404 kill DRON
-4407 forceshield YURI 400
-4410 move UNDER 111 85
-4410 move VIRUS 111 85
+4407 forceshield YURI 30000
 4420 killhouse Chinese_House 3
 4420 killhouse USSR_House 3
 4420 killhouse Pacific_House 3
@@ -678,13 +683,15 @@
 4540 killhouse Pacific_House 3
 4540 killhouse UnitedStates_House 3
 4540 killhouse Europeans_House 3
+4570 move UNDER 111 85
+4570 move VIRUS 111 85
 4580 killhouse Chinese_House 3
 4580 killhouse USSR_House 3
 4580 killhouse Pacific_House 3
 4580 killhouse UnitedStates_House 3
 4580 killhouse Europeans_House 3
 4584 kill DRON
-4607 forceshield YURI 400
+4607 forceshield YURI 30000
 4620 killhouse Chinese_House 3
 4620 killhouse USSR_House 3
 4620 killhouse Pacific_House 3
@@ -702,8 +709,6 @@
 4700 killhouse UnitedStates_House 3
 4700 killhouse Europeans_House 3
 4704 kill DRON
-4710 move UNDER 111 85
-4710 move VIRUS 111 85
 4740 killhouse Chinese_House 3
 4740 killhouse USSR_House 3
 4740 killhouse Pacific_House 3
@@ -715,7 +720,7 @@
 4780 killhouse Pacific_House 3
 4780 killhouse UnitedStates_House 3
 4780 killhouse Europeans_House 3
-4807 forceshield YURI 400
+4807 forceshield YURI 30000
 4820 killhouse Chinese_House 3
 4820 killhouse USSR_House 3
 4820 killhouse Pacific_House 3
@@ -727,6 +732,8 @@
 4860 killhouse Pacific_House 3
 4860 killhouse UnitedStates_House 3
 4860 killhouse Europeans_House 3
+4870 move UNDER 111 85
+4870 move VIRUS 111 85
 4884 kill DRON
 4900 killhouse Chinese_House 3
 4900 killhouse USSR_House 3
@@ -745,9 +752,7 @@
 4980 killhouse UnitedStates_House 3
 4980 killhouse Europeans_House 3
 5004 kill DRON
-5007 forceshield YURI 400
-5010 move UNDER 111 85
-5010 move VIRUS 111 85
+5007 forceshield YURI 30000
 5020 killhouse Chinese_House 3
 5020 killhouse USSR_House 3
 5020 killhouse Pacific_House 3
@@ -770,13 +775,15 @@
 5140 killhouse Pacific_House 3
 5140 killhouse UnitedStates_House 3
 5140 killhouse Europeans_House 3
+5170 move UNDER 111 85
+5170 move VIRUS 111 85
 5180 killhouse Chinese_House 3
 5180 killhouse USSR_House 3
 5180 killhouse Pacific_House 3
 5180 killhouse UnitedStates_House 3
 5180 killhouse Europeans_House 3
 5184 kill DRON
-5207 forceshield YURI 400
+5207 forceshield YURI 30000
 5220 killhouse Chinese_House 3
 5220 killhouse USSR_House 3
 5220 killhouse Pacific_House 3
@@ -794,8 +801,6 @@
 5300 killhouse UnitedStates_House 3
 5300 killhouse Europeans_House 3
 5304 kill DRON
-5310 move UNDER 111 85
-5310 move VIRUS 111 85
 5340 killhouse Chinese_House 3
 5340 killhouse USSR_House 3
 5340 killhouse Pacific_House 3
@@ -807,7 +812,7 @@
 5380 killhouse Pacific_House 3
 5380 killhouse UnitedStates_House 3
 5380 killhouse Europeans_House 3
-5407 forceshield YURI 400
+5407 forceshield YURI 30000
 5420 killhouse Chinese_House 3
 5420 killhouse USSR_House 3
 5420 killhouse Pacific_House 3
@@ -819,6 +824,8 @@
 5460 killhouse Pacific_House 3
 5460 killhouse UnitedStates_House 3
 5460 killhouse Europeans_House 3
+5470 move UNDER 111 85
+5470 move VIRUS 111 85
 5484 kill DRON
 5500 killhouse Chinese_House 3
 5500 killhouse USSR_House 3
@@ -837,9 +844,7 @@
 5580 killhouse UnitedStates_House 3
 5580 killhouse Europeans_House 3
 5604 kill DRON
-5607 forceshield YURI 400
-5610 move UNDER 111 85
-5610 move VIRUS 111 85
+5607 forceshield YURI 30000
 5620 killhouse Chinese_House 3
 5620 killhouse USSR_House 3
 5620 killhouse Pacific_House 3
@@ -862,13 +867,15 @@
 5740 killhouse Pacific_House 3
 5740 killhouse UnitedStates_House 3
 5740 killhouse Europeans_House 3
+5770 move UNDER 111 85
+5770 move VIRUS 111 85
 5780 killhouse Chinese_House 3
 5780 killhouse USSR_House 3
 5780 killhouse Pacific_House 3
 5780 killhouse UnitedStates_House 3
 5780 killhouse Europeans_House 3
 5784 kill DRON
-5807 forceshield YURI 400
+5807 forceshield YURI 30000
 5820 killhouse Chinese_House 3
 5820 killhouse USSR_House 3
 5820 killhouse Pacific_House 3
@@ -886,8 +893,6 @@
 5900 killhouse UnitedStates_House 3
 5900 killhouse Europeans_House 3
 5904 kill DRON
-5910 move UNDER 111 85
-5910 move VIRUS 111 85
 5940 killhouse Chinese_House 3
 5940 killhouse USSR_House 3
 5940 killhouse Pacific_House 3
@@ -899,7 +904,7 @@
 5980 killhouse Pacific_House 3
 5980 killhouse UnitedStates_House 3
 5980 killhouse Europeans_House 3
-6007 forceshield YURI 400
+6007 forceshield YURI 30000
 6020 killhouse Chinese_House 3
 6020 killhouse USSR_House 3
 6020 killhouse Pacific_House 3
@@ -910,8 +915,6 @@
 6030 waittrigger 01000120 6000
 6040 strikeobj IVAN 139 100 60 all YURI
 6041 strikeobj NAAIR 110 53 0 all UNDER
-6045 where YURI
-6045 where IVAN
 6060 killhouse Chinese_House 3
 6060 killhouse USSR_House 3
 6060 killhouse Pacific_House 3
@@ -936,7 +939,6 @@
 6180 killhouse Europeans_House 3
 6190 strikeobj IVAN 139 100 60 all YURI
 6204 kill DRON
-6207 forceshield YURI 400
 6220 killhouse Chinese_House 3
 6220 killhouse USSR_House 3
 6220 killhouse Pacific_House 3
@@ -961,15 +963,12 @@
 6340 killhouse Europeans_House 3
 6340 strikeobj IVAN 139 100 60 all YURI
 6341 strikeobj NAAIR 110 53 0 all UNDER
-6345 where YURI
-6345 where IVAN
 6380 killhouse Chinese_House 3
 6380 killhouse USSR_House 3
 6380 killhouse Pacific_House 3
 6380 killhouse UnitedStates_House 3
 6380 killhouse Europeans_House 3
 6384 kill DRON
-6407 forceshield YURI 400
 6420 killhouse Chinese_House 3
 6420 killhouse USSR_House 3
 6420 killhouse Pacific_House 3
@@ -999,7 +998,6 @@
 6580 killhouse Pacific_House 3
 6580 killhouse UnitedStates_House 3
 6580 killhouse Europeans_House 3
-6607 forceshield YURI 400
 6620 killhouse Chinese_House 3
 6620 killhouse USSR_House 3
 6620 killhouse Pacific_House 3
@@ -1008,8 +1006,6 @@
 6624 kill DRON
 6640 strikeobj IVAN 139 100 60 all YURI
 6641 strikeobj NAAIR 110 53 0 all UNDER
-6645 where YURI
-6645 where IVAN
 6660 killhouse Chinese_House 3
 6660 killhouse USSR_House 3
 6660 killhouse Pacific_House 3
@@ -1034,7 +1030,6 @@
 6780 killhouse Europeans_House 3
 6790 strikeobj IVAN 139 100 60 all YURI
 6804 kill DRON
-6807 forceshield YURI 400
 6820 killhouse Chinese_House 3
 6820 killhouse USSR_House 3
 6820 killhouse Pacific_House 3
@@ -1059,15 +1054,12 @@
 6940 killhouse Europeans_House 3
 6940 strikeobj IVAN 139 100 60 all YURI
 6941 strikeobj NAAIR 110 53 0 all UNDER
-6945 where YURI
-6945 where IVAN
 6980 killhouse Chinese_House 3
 6980 killhouse USSR_House 3
 6980 killhouse Pacific_House 3
 6980 killhouse UnitedStates_House 3
 6980 killhouse Europeans_House 3
 6984 kill DRON
-7007 forceshield YURI 400
 7020 killhouse Chinese_House 3
 7020 killhouse USSR_House 3
 7020 killhouse Pacific_House 3
@@ -1097,7 +1089,6 @@
 7180 killhouse Pacific_House 3
 7180 killhouse UnitedStates_House 3
 7180 killhouse Europeans_House 3
-7207 forceshield YURI 400
 7220 killhouse Chinese_House 3
 7220 killhouse USSR_House 3
 7220 killhouse Pacific_House 3
@@ -1106,8 +1097,6 @@
 7224 kill DRON
 7240 strikeobj IVAN 139 100 60 all YURI
 7241 strikeobj NAAIR 110 53 0 all UNDER
-7245 where YURI
-7245 where IVAN
 7260 killhouse Chinese_House 3
 7260 killhouse USSR_House 3
 7260 killhouse Pacific_House 3
@@ -1132,7 +1121,6 @@
 7380 killhouse Europeans_House 3
 7390 strikeobj IVAN 139 100 60 all YURI
 7404 kill DRON
-7407 forceshield YURI 400
 7420 killhouse Chinese_House 3
 7420 killhouse USSR_House 3
 7420 killhouse Pacific_House 3
@@ -1157,15 +1145,12 @@
 7540 killhouse Europeans_House 3
 7540 strikeobj IVAN 139 100 60 all YURI
 7541 strikeobj NAAIR 110 53 0 all UNDER
-7545 where YURI
-7545 where IVAN
 7580 killhouse Chinese_House 3
 7580 killhouse USSR_House 3
 7580 killhouse Pacific_House 3
 7580 killhouse UnitedStates_House 3
 7580 killhouse Europeans_House 3
 7584 kill DRON
-7607 forceshield YURI 400
 7620 killhouse Chinese_House 3
 7620 killhouse USSR_House 3
 7620 killhouse Pacific_House 3
@@ -1195,7 +1180,6 @@
 7780 killhouse Pacific_House 3
 7780 killhouse UnitedStates_House 3
 7780 killhouse Europeans_House 3
-7807 forceshield YURI 400
 7820 killhouse Chinese_House 3
 7820 killhouse USSR_House 3
 7820 killhouse Pacific_House 3
@@ -1204,8 +1188,6 @@
 7824 kill DRON
 7840 strikeobj IVAN 139 100 60 all YURI
 7841 strikeobj NAAIR 110 53 0 all UNDER
-7845 where YURI
-7845 where IVAN
 7860 killhouse Chinese_House 3
 7860 killhouse USSR_House 3
 7860 killhouse Pacific_House 3
@@ -1230,7 +1212,6 @@
 7980 killhouse Europeans_House 3
 7990 strikeobj IVAN 139 100 60 all YURI
 8004 kill DRON
-8007 forceshield YURI 400
 8020 killhouse Chinese_House 3
 8020 killhouse USSR_House 3
 8020 killhouse Pacific_House 3
@@ -1255,15 +1236,12 @@
 8140 killhouse Europeans_House 3
 8140 strikeobj IVAN 139 100 60 all YURI
 8141 strikeobj NAAIR 110 53 0 all UNDER
-8145 where YURI
-8145 where IVAN
 8180 killhouse Chinese_House 3
 8180 killhouse USSR_House 3
 8180 killhouse Pacific_House 3
 8180 killhouse UnitedStates_House 3
 8180 killhouse Europeans_House 3
 8184 kill DRON
-8207 forceshield YURI 400
 8220 killhouse Chinese_House 3
 8220 killhouse USSR_House 3
 8220 killhouse Pacific_House 3
@@ -1293,7 +1271,6 @@
 8380 killhouse Pacific_House 3
 8380 killhouse UnitedStates_House 3
 8380 killhouse Europeans_House 3
-8407 forceshield YURI 400
 8420 killhouse Chinese_House 3
 8420 killhouse USSR_House 3
 8420 killhouse Pacific_House 3
@@ -1302,8 +1279,6 @@
 8424 kill DRON
 8440 strikeobj IVAN 139 100 60 all YURI
 8441 strikeobj NAAIR 110 53 0 all UNDER
-8445 where YURI
-8445 where IVAN
 8460 killhouse Chinese_House 3
 8460 killhouse USSR_House 3
 8460 killhouse Pacific_House 3
@@ -1328,7 +1303,6 @@
 8580 killhouse Europeans_House 3
 8590 strikeobj IVAN 139 100 60 all YURI
 8604 kill DRON
-8607 forceshield YURI 400
 8620 killhouse Chinese_House 3
 8620 killhouse USSR_House 3
 8620 killhouse Pacific_House 3
@@ -1353,15 +1327,12 @@
 8740 killhouse Europeans_House 3
 8740 strikeobj IVAN 139 100 60 all YURI
 8741 strikeobj NAAIR 110 53 0 all UNDER
-8745 where YURI
-8745 where IVAN
 8780 killhouse Chinese_House 3
 8780 killhouse USSR_House 3
 8780 killhouse Pacific_House 3
 8780 killhouse UnitedStates_House 3
 8780 killhouse Europeans_House 3
 8784 kill DRON
-8807 forceshield YURI 400
 8820 killhouse Chinese_House 3
 8820 killhouse USSR_House 3
 8820 killhouse Pacific_House 3
@@ -1391,7 +1362,6 @@
 8980 killhouse Pacific_House 3
 8980 killhouse UnitedStates_House 3
 8980 killhouse Europeans_House 3
-9007 forceshield YURI 400
 9020 killhouse Chinese_House 3
 9020 killhouse USSR_House 3
 9020 killhouse Pacific_House 3
@@ -1400,8 +1370,6 @@
 9024 kill DRON
 9040 strikeobj IVAN 139 100 60 all YURI
 9041 strikeobj NAAIR 110 53 0 all UNDER
-9045 where YURI
-9045 where IVAN
 9060 killhouse Chinese_House 3
 9060 killhouse USSR_House 3
 9060 killhouse Pacific_House 3
@@ -1426,7 +1394,6 @@
 9180 killhouse Europeans_House 3
 9190 strikeobj IVAN 139 100 60 all YURI
 9204 kill DRON
-9207 forceshield YURI 400
 9220 killhouse Chinese_House 3
 9220 killhouse USSR_House 3
 9220 killhouse Pacific_House 3
@@ -1451,15 +1418,12 @@
 9340 killhouse Europeans_House 3
 9340 strikeobj IVAN 139 100 60 all YURI
 9341 strikeobj NAAIR 110 53 0 all UNDER
-9345 where YURI
-9345 where IVAN
 9380 killhouse Chinese_House 3
 9380 killhouse USSR_House 3
 9380 killhouse Pacific_House 3
 9380 killhouse UnitedStates_House 3
 9380 killhouse Europeans_House 3
 9384 kill DRON
-9407 forceshield YURI 400
 9420 killhouse Chinese_House 3
 9420 killhouse USSR_House 3
 9420 killhouse Pacific_House 3
@@ -1489,7 +1453,6 @@
 9580 killhouse Pacific_House 3
 9580 killhouse UnitedStates_House 3
 9580 killhouse Europeans_House 3
-9607 forceshield YURI 400
 9620 killhouse Chinese_House 3
 9620 killhouse USSR_House 3
 9620 killhouse Pacific_House 3
@@ -1498,8 +1461,6 @@
 9624 kill DRON
 9640 strikeobj IVAN 139 100 60 all YURI
 9641 strikeobj NAAIR 110 53 0 all UNDER
-9645 where YURI
-9645 where IVAN
 9660 killhouse Chinese_House 3
 9660 killhouse USSR_House 3
 9660 killhouse Pacific_House 3
@@ -1524,7 +1485,6 @@
 9780 killhouse Europeans_House 3
 9790 strikeobj IVAN 139 100 60 all YURI
 9804 kill DRON
-9807 forceshield YURI 400
 9820 killhouse Chinese_House 3
 9820 killhouse USSR_House 3
 9820 killhouse Pacific_House 3
@@ -1549,15 +1509,12 @@
 9940 killhouse Europeans_House 3
 9940 strikeobj IVAN 139 100 60 all YURI
 9941 strikeobj NAAIR 110 53 0 all UNDER
-9945 where YURI
-9945 where IVAN
 9980 killhouse Chinese_House 3
 9980 killhouse USSR_House 3
 9980 killhouse Pacific_House 3
 9980 killhouse UnitedStates_House 3
 9980 killhouse Europeans_House 3
 9984 kill DRON
-10007 forceshield YURI 400
 10020 killhouse Chinese_House 3
 10020 killhouse USSR_House 3
 10020 killhouse Pacific_House 3
@@ -1565,8 +1522,6 @@
 10020 killhouse Europeans_House 3
 10040 strikeobj NAAIR 110 53 0 all IVAN
 10044 kill DRON
-10045 where IVAN
-10045 where UNDER
 10060 killhouse Chinese_House 3
 10060 killhouse USSR_House 3
 10060 killhouse Pacific_House 3
@@ -1589,7 +1544,6 @@
 10180 killhouse Pacific_House 3
 10180 killhouse UnitedStates_House 3
 10180 killhouse Europeans_House 3
-10207 forceshield YURI 400
 10220 killhouse Chinese_House 3
 10220 killhouse USSR_House 3
 10220 killhouse Pacific_House 3
@@ -1620,7 +1574,6 @@
 10380 killhouse UnitedStates_House 3
 10380 killhouse Europeans_House 3
 10404 kill DRON
-10407 forceshield YURI 400
 10420 killhouse Chinese_House 3
 10420 killhouse USSR_House 3
 10420 killhouse Pacific_House 3
@@ -1643,15 +1596,12 @@
 10540 killhouse Pacific_House 3
 10540 killhouse UnitedStates_House 3
 10540 killhouse Europeans_House 3
-10545 where IVAN
-10545 where UNDER
 10580 killhouse Chinese_House 3
 10580 killhouse USSR_House 3
 10580 killhouse Pacific_House 3
 10580 killhouse UnitedStates_House 3
 10580 killhouse Europeans_House 3
 10584 kill DRON
-10607 forceshield YURI 400
 10620 killhouse Chinese_House 3
 10620 killhouse USSR_House 3
 10620 killhouse Pacific_House 3
@@ -1681,7 +1631,6 @@
 10780 killhouse Pacific_House 3
 10780 killhouse UnitedStates_House 3
 10780 killhouse Europeans_House 3
-10807 forceshield YURI 400
 10820 killhouse Chinese_House 3
 10820 killhouse USSR_House 3
 10820 killhouse Pacific_House 3
@@ -1712,14 +1661,11 @@
 10980 killhouse UnitedStates_House 3
 10980 killhouse Europeans_House 3
 11004 kill DRON
-11007 forceshield YURI 400
 11020 killhouse Chinese_House 3
 11020 killhouse USSR_House 3
 11020 killhouse Pacific_House 3
 11020 killhouse UnitedStates_House 3
 11020 killhouse Europeans_House 3
-11045 where IVAN
-11045 where UNDER
 11060 killhouse Chinese_House 3
 11060 killhouse USSR_House 3
 11060 killhouse Pacific_House 3
@@ -1743,7 +1689,6 @@
 11180 killhouse UnitedStates_House 3
 11180 killhouse Europeans_House 3
 11184 kill DRON
-11207 forceshield YURI 400
 11220 killhouse Chinese_House 3
 11220 killhouse USSR_House 3
 11220 killhouse Pacific_House 3
@@ -1773,7 +1718,6 @@
 11380 killhouse Pacific_House 3
 11380 killhouse UnitedStates_House 3
 11380 killhouse Europeans_House 3
-11407 forceshield YURI 400
 11420 killhouse Chinese_House 3
 11420 killhouse USSR_House 3
 11420 killhouse Pacific_House 3
@@ -1798,15 +1742,12 @@
 11540 killhouse Europeans_House 3
 11540 strikeobj NAAIR 110 53 0 all IVAN
 11544 kill DRON
-11545 where IVAN
-11545 where UNDER
 11580 killhouse Chinese_House 3
 11580 killhouse USSR_House 3
 11580 killhouse Pacific_House 3
 11580 killhouse UnitedStates_House 3
 11580 killhouse Europeans_House 3
 11604 kill DRON
-11607 forceshield YURI 400
 11620 killhouse Chinese_House 3
 11620 killhouse USSR_House 3
 11620 killhouse Pacific_House 3
@@ -1835,7 +1776,6 @@
 11780 killhouse UnitedStates_House 3
 11780 killhouse Europeans_House 3
 11784 kill DRON
-11807 forceshield YURI 400
 11820 killhouse Chinese_House 3
 11820 killhouse USSR_House 3
 11820 killhouse Pacific_House 3
@@ -1865,15 +1805,12 @@
 11980 killhouse Pacific_House 3
 11980 killhouse UnitedStates_House 3
 11980 killhouse Europeans_House 3
-12007 forceshield YURI 400
 12020 killhouse Chinese_House 3
 12020 killhouse USSR_House 3
 12020 killhouse Pacific_House 3
 12020 killhouse UnitedStates_House 3
 12020 killhouse Europeans_House 3
 12024 kill DRON
-12045 where IVAN
-12045 where UNDER
 12060 killhouse Chinese_House 3
 12060 killhouse USSR_House 3
 12060 killhouse Pacific_House 3
@@ -1898,7 +1835,6 @@
 12180 killhouse UnitedStates_House 3
 12180 killhouse Europeans_House 3
 12204 kill DRON
-12207 forceshield YURI 400
 12220 killhouse Chinese_House 3
 12220 killhouse USSR_House 3
 12220 killhouse Pacific_House 3
@@ -1927,7 +1863,6 @@
 12380 killhouse UnitedStates_House 3
 12380 killhouse Europeans_House 3
 12384 kill DRON
-12407 forceshield YURI 400
 12420 killhouse Chinese_House 3
 12420 killhouse USSR_House 3
 12420 killhouse Pacific_House 3
@@ -1951,15 +1886,12 @@
 12540 killhouse Pacific_House 3
 12540 killhouse UnitedStates_House 3
 12540 killhouse Europeans_House 3
-12545 where IVAN
-12545 where UNDER
 12564 kill DRON
 12580 killhouse Chinese_House 3
 12580 killhouse USSR_House 3
 12580 killhouse Pacific_House 3
 12580 killhouse UnitedStates_House 3
 12580 killhouse Europeans_House 3
-12607 forceshield YURI 400
 12620 killhouse Chinese_House 3
 12620 killhouse USSR_House 3
 12620 killhouse Pacific_House 3
@@ -1990,7 +1922,6 @@
 12780 killhouse UnitedStates_House 3
 12780 killhouse Europeans_House 3
 12804 kill DRON
-12807 forceshield YURI 400
 12820 killhouse Chinese_House 3
 12820 killhouse USSR_House 3
 12820 killhouse Pacific_House 3
@@ -2019,7 +1950,6 @@
 12980 killhouse UnitedStates_House 3
 12980 killhouse Europeans_House 3
 12984 kill DRON
-13007 forceshield YURI 400
 13020 killhouse Chinese_House 3
 13020 killhouse USSR_House 3
 13020 killhouse Pacific_House 3
@@ -2027,8 +1957,6 @@
 13020 killhouse Europeans_House 3
 13040 strikeobj NAAIR 110 53 0 all IVAN
 13044 kill DRON
-13045 where IVAN
-13045 where UNDER
 13060 killhouse Chinese_House 3
 13060 killhouse USSR_House 3
 13060 killhouse Pacific_House 3
@@ -2051,7 +1979,6 @@
 13180 killhouse Pacific_House 3
 13180 killhouse UnitedStates_House 3
 13180 killhouse Europeans_House 3
-13207 forceshield YURI 400
 13220 killhouse Chinese_House 3
 13220 killhouse USSR_House 3
 13220 killhouse Pacific_House 3
@@ -2082,7 +2009,6 @@
 13380 killhouse UnitedStates_House 3
 13380 killhouse Europeans_House 3
 13404 kill DRON
-13407 forceshield YURI 400
 13420 killhouse Chinese_House 3
 13420 killhouse USSR_House 3
 13420 killhouse Pacific_House 3
@@ -2105,15 +2031,12 @@
 13540 killhouse Pacific_House 3
 13540 killhouse UnitedStates_House 3
 13540 killhouse Europeans_House 3
-13545 where IVAN
-13545 where UNDER
 13580 killhouse Chinese_House 3
 13580 killhouse USSR_House 3
 13580 killhouse Pacific_House 3
 13580 killhouse UnitedStates_House 3
 13580 killhouse Europeans_House 3
 13584 kill DRON
-13607 forceshield YURI 400
 13620 killhouse Chinese_House 3
 13620 killhouse USSR_House 3
 13620 killhouse Pacific_House 3
@@ -2143,7 +2066,6 @@
 13780 killhouse Pacific_House 3
 13780 killhouse UnitedStates_House 3
 13780 killhouse Europeans_House 3
-13807 forceshield YURI 400
 13820 killhouse Chinese_House 3
 13820 killhouse USSR_House 3
 13820 killhouse Pacific_House 3
@@ -2174,7 +2096,6 @@
 13980 killhouse UnitedStates_House 3
 13980 killhouse Europeans_House 3
 14004 kill DRON
-14007 forceshield YURI 400
 14010 waittrigger 01000441 6000
 14020 killhouse Chinese_House 3
 14020 killhouse USSR_House 3
@@ -2183,8 +2104,6 @@
 14020 killhouse Europeans_House 3
 14030 strikeobj NARADR 125 124 0 all IVAN
 14031 strikeobj NARADR 125 124 0 all UNDER
-14045 where IVAN
-14045 where UNDER
 14060 killhouse Chinese_House 3
 14060 killhouse USSR_House 3
 14060 killhouse Pacific_House 3
@@ -2208,7 +2127,6 @@
 14180 killhouse UnitedStates_House 3
 14180 killhouse Europeans_House 3
 14184 kill DRON
-14207 forceshield YURI 400
 14220 killhouse Chinese_House 3
 14220 killhouse USSR_House 3
 14220 killhouse Pacific_House 3
@@ -2239,7 +2157,6 @@
 14380 killhouse Pacific_House 3
 14380 killhouse UnitedStates_House 3
 14380 killhouse Europeans_House 3
-14407 forceshield YURI 400
 14420 killhouse Chinese_House 3
 14420 killhouse USSR_House 3
 14420 killhouse Pacific_House 3
@@ -2263,15 +2180,12 @@
 14540 killhouse UnitedStates_House 3
 14540 killhouse Europeans_House 3
 14544 kill DRON
-14545 where IVAN
-14545 where UNDER
 14580 killhouse Chinese_House 3
 14580 killhouse USSR_House 3
 14580 killhouse Pacific_House 3
 14580 killhouse UnitedStates_House 3
 14580 killhouse Europeans_House 3
 14604 kill DRON
-14607 forceshield YURI 400
 14620 killhouse Chinese_House 3
 14620 killhouse USSR_House 3
 14620 killhouse Pacific_House 3
@@ -2302,7 +2216,6 @@
 14780 killhouse UnitedStates_House 3
 14780 killhouse Europeans_House 3
 14784 kill DRON
-14807 forceshield YURI 400
 14820 killhouse Chinese_House 3
 14820 killhouse USSR_House 3
 14820 killhouse Pacific_House 3
@@ -2333,15 +2246,12 @@
 14980 killhouse Pacific_House 3
 14980 killhouse UnitedStates_House 3
 14980 killhouse Europeans_House 3
-15007 forceshield YURI 400
 15020 killhouse Chinese_House 3
 15020 killhouse USSR_House 3
 15020 killhouse Pacific_House 3
 15020 killhouse UnitedStates_House 3
 15020 killhouse Europeans_House 3
 15024 kill DRON
-15045 where IVAN
-15045 where UNDER
 15060 killhouse Chinese_House 3
 15060 killhouse USSR_House 3
 15060 killhouse Pacific_House 3
@@ -2365,7 +2275,6 @@
 15180 killhouse UnitedStates_House 3
 15180 killhouse Europeans_House 3
 15204 kill DRON
-15207 forceshield YURI 400
 15220 killhouse Chinese_House 3
 15220 killhouse USSR_House 3
 15220 killhouse Pacific_House 3
@@ -2396,7 +2305,6 @@
 15380 killhouse UnitedStates_House 3
 15380 killhouse Europeans_House 3
 15384 kill DRON
-15407 forceshield YURI 400
 15420 killhouse Chinese_House 3
 15420 killhouse USSR_House 3
 15420 killhouse Pacific_House 3
@@ -2421,15 +2329,12 @@
 15540 killhouse Pacific_House 3
 15540 killhouse UnitedStates_House 3
 15540 killhouse Europeans_House 3
-15545 where IVAN
-15545 where UNDER
 15564 kill DRON
 15580 killhouse Chinese_House 3
 15580 killhouse USSR_House 3
 15580 killhouse Pacific_House 3
 15580 killhouse UnitedStates_House 3
 15580 killhouse Europeans_House 3
-15607 forceshield YURI 400
 15620 killhouse Chinese_House 3
 15620 killhouse USSR_House 3
 15620 killhouse Pacific_House 3
@@ -2459,7 +2364,6 @@
 15780 killhouse UnitedStates_House 3
 15780 killhouse Europeans_House 3
 15804 kill DRON
-15807 forceshield YURI 400
 15820 killhouse Chinese_House 3
 15820 killhouse USSR_House 3
 15820 killhouse Pacific_House 3
@@ -2490,15 +2394,12 @@
 15980 killhouse UnitedStates_House 3
 15980 killhouse Europeans_House 3
 15984 kill DRON
-16007 forceshield YURI 400
 16020 killhouse Chinese_House 3
 16020 killhouse USSR_House 3
 16020 killhouse Pacific_House 3
 16020 killhouse UnitedStates_House 3
 16020 killhouse Europeans_House 3
 16044 kill DRON
-16045 where IVAN
-16045 where UNDER
 16060 killhouse Chinese_House 3
 16060 killhouse USSR_House 3
 16060 killhouse Pacific_House 3
@@ -2523,7 +2424,6 @@
 16180 killhouse Pacific_House 3
 16180 killhouse UnitedStates_House 3
 16180 killhouse Europeans_House 3
-16207 forceshield YURI 400
 16220 killhouse Chinese_House 3
 16220 killhouse USSR_House 3
 16220 killhouse Pacific_House 3
@@ -2553,7 +2453,6 @@
 16380 killhouse UnitedStates_House 3
 16380 killhouse Europeans_House 3
 16404 kill DRON
-16407 forceshield YURI 400
 16420 killhouse Chinese_House 3
 16420 killhouse USSR_House 3
 16420 killhouse Pacific_House 3
@@ -2578,15 +2477,12 @@
 16540 killhouse Pacific_House 3
 16540 killhouse UnitedStates_House 3
 16540 killhouse Europeans_House 3
-16545 where IVAN
-16545 where UNDER
 16580 killhouse Chinese_House 3
 16580 killhouse USSR_House 3
 16580 killhouse Pacific_House 3
 16580 killhouse UnitedStates_House 3
 16580 killhouse Europeans_House 3
 16584 kill DRON
-16607 forceshield YURI 400
 16620 killhouse Chinese_House 3
 16620 killhouse USSR_House 3
 16620 killhouse Pacific_House 3
@@ -2617,7 +2513,6 @@
 16780 killhouse Pacific_House 3
 16780 killhouse UnitedStates_House 3
 16780 killhouse Europeans_House 3
-16807 forceshield YURI 400
 16820 killhouse Chinese_House 3
 16820 killhouse USSR_House 3
 16820 killhouse Pacific_House 3
@@ -2647,7 +2542,6 @@
 16980 killhouse UnitedStates_House 3
 16980 killhouse Europeans_House 3
 17004 kill DRON
-17007 forceshield YURI 400
 17020 killhouse Chinese_House 3
 17020 killhouse USSR_House 3
 17020 killhouse Pacific_House 3
@@ -2655,8 +2549,6 @@
 17020 killhouse Europeans_House 3
 17030 strikeobj NARADR 125 124 0 all IVAN
 17031 strikeobj NARADR 125 124 0 all UNDER
-17045 where IVAN
-17045 where UNDER
 17060 killhouse Chinese_House 3
 17060 killhouse USSR_House 3
 17060 killhouse Pacific_House 3
@@ -2680,7 +2572,6 @@
 17180 killhouse UnitedStates_House 3
 17180 killhouse Europeans_House 3
 17184 kill DRON
-17207 forceshield YURI 400
 17220 killhouse Chinese_House 3
 17220 killhouse USSR_House 3
 17220 killhouse Pacific_House 3
@@ -2711,7 +2602,6 @@
 17380 killhouse Pacific_House 3
 17380 killhouse UnitedStates_House 3
 17380 killhouse Europeans_House 3
-17407 forceshield YURI 400
 17420 killhouse Chinese_House 3
 17420 killhouse USSR_House 3
 17420 killhouse Pacific_House 3
@@ -2735,15 +2625,12 @@
 17540 killhouse UnitedStates_House 3
 17540 killhouse Europeans_House 3
 17544 kill DRON
-17545 where IVAN
-17545 where UNDER
 17580 killhouse Chinese_House 3
 17580 killhouse USSR_House 3
 17580 killhouse Pacific_House 3
 17580 killhouse UnitedStates_House 3
 17580 killhouse Europeans_House 3
 17604 kill DRON
-17607 forceshield YURI 400
 17620 killhouse Chinese_House 3
 17620 killhouse USSR_House 3
 17620 killhouse Pacific_House 3
@@ -2774,7 +2661,6 @@
 17780 killhouse UnitedStates_House 3
 17780 killhouse Europeans_House 3
 17784 kill DRON
-17807 forceshield YURI 400
 17820 killhouse Chinese_House 3
 17820 killhouse USSR_House 3
 17820 killhouse Pacific_House 3
@@ -2805,7 +2691,6 @@
 17980 killhouse Pacific_House 3
 17980 killhouse UnitedStates_House 3
 17980 killhouse Europeans_House 3
-18007 forceshield YURI 400
 18010 waittrigger 01000340 6000
 18020 killhouse Chinese_House 3
 18020 killhouse USSR_House 3
@@ -2815,8 +2700,6 @@
 18024 kill DRON
 18030 strikeobj GASCPF 124 240 0 all IVAN
 18031 strikeobj GASCPF 124 240 0 all UNDER
-18045 where IVAN
-18045 where UNDER
 18060 killhouse Chinese_House 3
 18060 killhouse USSR_House 3
 18060 killhouse Pacific_House 3
@@ -2840,7 +2723,6 @@
 18180 killhouse UnitedStates_House 3
 18180 killhouse Europeans_House 3
 18204 kill DRON
-18207 forceshield YURI 400
 18220 killhouse Chinese_House 3
 18220 killhouse USSR_House 3
 18220 killhouse Pacific_House 3
@@ -2871,7 +2753,6 @@
 18380 killhouse UnitedStates_House 3
 18380 killhouse Europeans_House 3
 18384 kill DRON
-18407 forceshield YURI 400
 18420 killhouse Chinese_House 3
 18420 killhouse USSR_House 3
 18420 killhouse Pacific_House 3
@@ -2894,15 +2775,12 @@
 18540 killhouse Pacific_House 3
 18540 killhouse UnitedStates_House 3
 18540 killhouse Europeans_House 3
-18545 where IVAN
-18545 where UNDER
 18564 kill DRON
 18580 killhouse Chinese_House 3
 18580 killhouse USSR_House 3
 18580 killhouse Pacific_House 3
 18580 killhouse UnitedStates_House 3
 18580 killhouse Europeans_House 3
-18607 forceshield YURI 400
 18620 killhouse Chinese_House 3
 18620 killhouse USSR_House 3
 18620 killhouse Pacific_House 3
@@ -2934,7 +2812,6 @@
 18780 killhouse UnitedStates_House 3
 18780 killhouse Europeans_House 3
 18804 kill DRON
-18807 forceshield YURI 400
 18820 killhouse Chinese_House 3
 18820 killhouse USSR_House 3
 18820 killhouse Pacific_House 3
@@ -2965,15 +2842,12 @@
 18980 killhouse UnitedStates_House 3
 18980 killhouse Europeans_House 3
 18984 kill DRON
-19007 forceshield YURI 400
 19020 killhouse Chinese_House 3
 19020 killhouse USSR_House 3
 19020 killhouse Pacific_House 3
 19020 killhouse UnitedStates_House 3
 19020 killhouse Europeans_House 3
 19044 kill DRON
-19045 where IVAN
-19045 where UNDER
 19060 killhouse Chinese_House 3
 19060 killhouse USSR_House 3
 19060 killhouse Pacific_House 3
@@ -2996,7 +2870,6 @@
 19180 killhouse Pacific_House 3
 19180 killhouse UnitedStates_House 3
 19180 killhouse Europeans_House 3
-19207 forceshield YURI 400
 19220 killhouse Chinese_House 3
 19220 killhouse USSR_House 3
 19220 killhouse Pacific_House 3
@@ -3028,7 +2901,6 @@
 19380 killhouse UnitedStates_House 3
 19380 killhouse Europeans_House 3
 19404 kill DRON
-19407 forceshield YURI 400
 19420 killhouse Chinese_House 3
 19420 killhouse USSR_House 3
 19420 killhouse Pacific_House 3
@@ -3053,15 +2925,12 @@
 19540 killhouse Pacific_House 3
 19540 killhouse UnitedStates_House 3
 19540 killhouse Europeans_House 3
-19545 where IVAN
-19545 where UNDER
 19580 killhouse Chinese_House 3
 19580 killhouse USSR_House 3
 19580 killhouse Pacific_House 3
 19580 killhouse UnitedStates_House 3
 19580 killhouse Europeans_House 3
 19584 kill DRON
-19607 forceshield YURI 400
 19620 killhouse Chinese_House 3
 19620 killhouse USSR_House 3
 19620 killhouse Pacific_House 3
@@ -3090,7 +2959,6 @@
 19780 killhouse Pacific_House 3
 19780 killhouse UnitedStates_House 3
 19780 killhouse Europeans_House 3
-19807 forceshield YURI 400
 19820 killhouse Chinese_House 3
 19820 killhouse USSR_House 3
 19820 killhouse Pacific_House 3
@@ -3122,14 +2990,11 @@
 19980 killhouse UnitedStates_House 3
 19980 killhouse Europeans_House 3
 20004 kill DRON
-20007 forceshield YURI 400
 20020 killhouse Chinese_House 3
 20020 killhouse USSR_House 3
 20020 killhouse Pacific_House 3
 20020 killhouse UnitedStates_House 3
 20020 killhouse Europeans_House 3
-20045 where IVAN
-20045 where UNDER
 20060 killhouse Chinese_House 3
 20060 killhouse USSR_House 3
 20060 killhouse Pacific_House 3
@@ -3155,7 +3020,6 @@
 20180 killhouse UnitedStates_House 3
 20180 killhouse Europeans_House 3
 20184 kill DRON
-20207 forceshield YURI 400
 20220 killhouse Chinese_House 3
 20220 killhouse USSR_House 3
 20220 killhouse Pacific_House 3
@@ -3184,7 +3048,6 @@
 20380 killhouse Pacific_House 3
 20380 killhouse UnitedStates_House 3
 20380 killhouse Europeans_House 3
-20407 forceshield YURI 400
 20420 killhouse Chinese_House 3
 20420 killhouse USSR_House 3
 20420 killhouse Pacific_House 3
@@ -3210,15 +3073,12 @@
 20540 killhouse UnitedStates_House 3
 20540 killhouse Europeans_House 3
 20544 kill DRON
-20545 where IVAN
-20545 where UNDER
 20580 killhouse Chinese_House 3
 20580 killhouse USSR_House 3
 20580 killhouse Pacific_House 3
 20580 killhouse UnitedStates_House 3
 20580 killhouse Europeans_House 3
 20604 kill DRON
-20607 forceshield YURI 400
 20620 killhouse Chinese_House 3
 20620 killhouse USSR_House 3
 20620 killhouse Pacific_House 3
@@ -3249,7 +3109,6 @@
 20780 killhouse UnitedStates_House 3
 20780 killhouse Europeans_House 3
 20784 kill DRON
-20807 forceshield YURI 400
 20820 killhouse Chinese_House 3
 20820 killhouse USSR_House 3
 20820 killhouse Pacific_House 3
@@ -3278,7 +3137,6 @@
 20980 killhouse Pacific_House 3
 20980 killhouse UnitedStates_House 3
 20980 killhouse Europeans_House 3
-21007 forceshield YURI 400
 21020 killhouse Chinese_House 3
 21020 killhouse USSR_House 3
 21020 killhouse Pacific_House 3
@@ -3287,8 +3145,6 @@
 21024 kill DRON
 21030 strikeobj GASCPF 124 240 0 all IVAN
 21031 strikeobj GASCPF 124 240 0 all UNDER
-21045 where IVAN
-21045 where UNDER
 21060 killhouse Chinese_House 3
 21060 killhouse USSR_House 3
 21060 killhouse Pacific_House 3
@@ -3312,7 +3168,6 @@
 21180 killhouse UnitedStates_House 3
 21180 killhouse Europeans_House 3
 21204 kill DRON
-21207 forceshield YURI 400
 21220 killhouse Chinese_House 3
 21220 killhouse USSR_House 3
 21220 killhouse Pacific_House 3
@@ -3343,7 +3198,6 @@
 21380 killhouse UnitedStates_House 3
 21380 killhouse Europeans_House 3
 21384 kill DRON
-21407 forceshield YURI 400
 21420 killhouse Chinese_House 3
 21420 killhouse USSR_House 3
 21420 killhouse Pacific_House 3
@@ -3366,15 +3220,12 @@
 21540 killhouse Pacific_House 3
 21540 killhouse UnitedStates_House 3
 21540 killhouse Europeans_House 3
-21545 where IVAN
-21545 where UNDER
 21564 kill DRON
 21580 killhouse Chinese_House 3
 21580 killhouse USSR_House 3
 21580 killhouse Pacific_House 3
 21580 killhouse UnitedStates_House 3
 21580 killhouse Europeans_House 3
-21607 forceshield YURI 400
 21620 killhouse Chinese_House 3
 21620 killhouse USSR_House 3
 21620 killhouse Pacific_House 3
@@ -3406,7 +3257,6 @@
 21780 killhouse UnitedStates_House 3
 21780 killhouse Europeans_House 3
 21804 kill DRON
-21807 forceshield YURI 400
 21820 killhouse Chinese_House 3
 21820 killhouse USSR_House 3
 21820 killhouse Pacific_House 3
@@ -3437,15 +3287,12 @@
 21980 killhouse UnitedStates_House 3
 21980 killhouse Europeans_House 3
 21984 kill DRON
-22007 forceshield YURI 400
 22020 killhouse Chinese_House 3
 22020 killhouse USSR_House 3
 22020 killhouse Pacific_House 3
 22020 killhouse UnitedStates_House 3
 22020 killhouse Europeans_House 3
 22044 kill DRON
-22045 where IVAN
-22045 where UNDER
 22060 killhouse Chinese_House 3
 22060 killhouse USSR_House 3
 22060 killhouse Pacific_House 3
@@ -3468,7 +3315,6 @@
 22180 killhouse Pacific_House 3
 22180 killhouse UnitedStates_House 3
 22180 killhouse Europeans_House 3
-22207 forceshield YURI 400
 22220 killhouse Chinese_House 3
 22220 killhouse USSR_House 3
 22220 killhouse Pacific_House 3
@@ -3500,7 +3346,6 @@
 22380 killhouse UnitedStates_House 3
 22380 killhouse Europeans_House 3
 22404 kill DRON
-22407 forceshield YURI 400
 22420 killhouse Chinese_House 3
 22420 killhouse USSR_House 3
 22420 killhouse Pacific_House 3
@@ -3525,15 +3370,12 @@
 22540 killhouse Pacific_House 3
 22540 killhouse UnitedStates_House 3
 22540 killhouse Europeans_House 3
-22545 where IVAN
-22545 where UNDER
 22580 killhouse Chinese_House 3
 22580 killhouse USSR_House 3
 22580 killhouse Pacific_House 3
 22580 killhouse UnitedStates_House 3
 22580 killhouse Europeans_House 3
 22584 kill DRON
-22607 forceshield YURI 400
 22620 killhouse Chinese_House 3
 22620 killhouse USSR_House 3
 22620 killhouse Pacific_House 3
@@ -3562,7 +3404,6 @@
 22780 killhouse Pacific_House 3
 22780 killhouse UnitedStates_House 3
 22780 killhouse Europeans_House 3
-22807 forceshield YURI 400
 22820 killhouse Chinese_House 3
 22820 killhouse USSR_House 3
 22820 killhouse Pacific_House 3
@@ -3594,14 +3435,11 @@
 22980 killhouse UnitedStates_House 3
 22980 killhouse Europeans_House 3
 23004 kill DRON
-23007 forceshield YURI 400
 23020 killhouse Chinese_House 3
 23020 killhouse USSR_House 3
 23020 killhouse Pacific_House 3
 23020 killhouse UnitedStates_House 3
 23020 killhouse Europeans_House 3
-23045 where IVAN
-23045 where UNDER
 23060 killhouse Chinese_House 3
 23060 killhouse USSR_House 3
 23060 killhouse Pacific_House 3
@@ -3627,7 +3465,6 @@
 23180 killhouse UnitedStates_House 3
 23180 killhouse Europeans_House 3
 23184 kill DRON
-23207 forceshield YURI 400
 23220 killhouse Chinese_House 3
 23220 killhouse USSR_House 3
 23220 killhouse Pacific_House 3
@@ -3656,7 +3493,6 @@
 23380 killhouse Pacific_House 3
 23380 killhouse UnitedStates_House 3
 23380 killhouse Europeans_House 3
-23407 forceshield YURI 400
 23420 killhouse Chinese_House 3
 23420 killhouse USSR_House 3
 23420 killhouse Pacific_House 3
@@ -3682,15 +3518,12 @@
 23540 killhouse UnitedStates_House 3
 23540 killhouse Europeans_House 3
 23544 kill DRON
-23545 where IVAN
-23545 where UNDER
 23580 killhouse Chinese_House 3
 23580 killhouse USSR_House 3
 23580 killhouse Pacific_House 3
 23580 killhouse UnitedStates_House 3
 23580 killhouse Europeans_House 3
 23604 kill DRON
-23607 forceshield YURI 400
 23620 killhouse Chinese_House 3
 23620 killhouse USSR_House 3
 23620 killhouse Pacific_House 3
@@ -3721,7 +3554,6 @@
 23780 killhouse UnitedStates_House 3
 23780 killhouse Europeans_House 3
 23784 kill DRON
-23807 forceshield YURI 400
 23820 killhouse Chinese_House 3
 23820 killhouse USSR_House 3
 23820 killhouse Pacific_House 3
@@ -3750,7 +3582,6 @@
 23980 killhouse Pacific_House 3
 23980 killhouse UnitedStates_House 3
 23980 killhouse Europeans_House 3
-24007 forceshield YURI 400
 24010 waittrigger 01000313 6000
 24020 killhouse Chinese_House 3
 24020 killhouse USSR_House 3
@@ -3760,8 +3591,6 @@
 24024 kill DRON
 24030 strikeobj GAAIRC 157 270 0 all IVAN
 24031 strikeobj GAAIRC 157 270 0 all UNDER
-24045 where IVAN
-24045 where UNDER
 24060 killhouse Chinese_House 3
 24060 killhouse USSR_House 3
 24060 killhouse Pacific_House 3
@@ -3785,7 +3614,6 @@
 24180 killhouse UnitedStates_House 3
 24180 killhouse Europeans_House 3
 24204 kill DRON
-24207 forceshield YURI 400
 24220 killhouse Chinese_House 3
 24220 killhouse USSR_House 3
 24220 killhouse Pacific_House 3
@@ -3816,7 +3644,6 @@
 24380 killhouse UnitedStates_House 3
 24380 killhouse Europeans_House 3
 24384 kill DRON
-24407 forceshield YURI 400
 24420 killhouse Chinese_House 3
 24420 killhouse USSR_House 3
 24420 killhouse Pacific_House 3
@@ -3839,15 +3666,12 @@
 24540 killhouse Pacific_House 3
 24540 killhouse UnitedStates_House 3
 24540 killhouse Europeans_House 3
-24545 where IVAN
-24545 where UNDER
 24564 kill DRON
 24580 killhouse Chinese_House 3
 24580 killhouse USSR_House 3
 24580 killhouse Pacific_House 3
 24580 killhouse UnitedStates_House 3
 24580 killhouse Europeans_House 3
-24607 forceshield YURI 400
 24620 killhouse Chinese_House 3
 24620 killhouse USSR_House 3
 24620 killhouse Pacific_House 3
@@ -3879,7 +3703,6 @@
 24780 killhouse UnitedStates_House 3
 24780 killhouse Europeans_House 3
 24804 kill DRON
-24807 forceshield YURI 400
 24820 killhouse Chinese_House 3
 24820 killhouse USSR_House 3
 24820 killhouse Pacific_House 3
@@ -3910,15 +3733,12 @@
 24980 killhouse UnitedStates_House 3
 24980 killhouse Europeans_House 3
 24984 kill DRON
-25007 forceshield YURI 400
 25020 killhouse Chinese_House 3
 25020 killhouse USSR_House 3
 25020 killhouse Pacific_House 3
 25020 killhouse UnitedStates_House 3
 25020 killhouse Europeans_House 3
 25044 kill DRON
-25045 where IVAN
-25045 where UNDER
 25060 killhouse Chinese_House 3
 25060 killhouse USSR_House 3
 25060 killhouse Pacific_House 3
@@ -3941,7 +3761,6 @@
 25180 killhouse Pacific_House 3
 25180 killhouse UnitedStates_House 3
 25180 killhouse Europeans_House 3
-25207 forceshield YURI 400
 25220 killhouse Chinese_House 3
 25220 killhouse USSR_House 3
 25220 killhouse Pacific_House 3
@@ -3973,7 +3792,6 @@
 25380 killhouse UnitedStates_House 3
 25380 killhouse Europeans_House 3
 25404 kill DRON
-25407 forceshield YURI 400
 25420 killhouse Chinese_House 3
 25420 killhouse USSR_House 3
 25420 killhouse Pacific_House 3
@@ -3998,15 +3816,12 @@
 25540 killhouse Pacific_House 3
 25540 killhouse UnitedStates_House 3
 25540 killhouse Europeans_House 3
-25545 where IVAN
-25545 where UNDER
 25580 killhouse Chinese_House 3
 25580 killhouse USSR_House 3
 25580 killhouse Pacific_House 3
 25580 killhouse UnitedStates_House 3
 25580 killhouse Europeans_House 3
 25584 kill DRON
-25607 forceshield YURI 400
 25620 killhouse Chinese_House 3
 25620 killhouse USSR_House 3
 25620 killhouse Pacific_House 3
@@ -4035,7 +3850,6 @@
 25780 killhouse Pacific_House 3
 25780 killhouse UnitedStates_House 3
 25780 killhouse Europeans_House 3
-25807 forceshield YURI 400
 25820 killhouse Chinese_House 3
 25820 killhouse USSR_House 3
 25820 killhouse Pacific_House 3
@@ -4067,14 +3881,11 @@
 25980 killhouse UnitedStates_House 3
 25980 killhouse Europeans_House 3
 26004 kill DRON
-26007 forceshield YURI 400
 26020 killhouse Chinese_House 3
 26020 killhouse USSR_House 3
 26020 killhouse Pacific_House 3
 26020 killhouse UnitedStates_House 3
 26020 killhouse Europeans_House 3
-26045 where IVAN
-26045 where UNDER
 26060 killhouse Chinese_House 3
 26060 killhouse USSR_House 3
 26060 killhouse Pacific_House 3
@@ -4100,7 +3911,6 @@
 26180 killhouse UnitedStates_House 3
 26180 killhouse Europeans_House 3
 26184 kill DRON
-26207 forceshield YURI 400
 26220 killhouse Chinese_House 3
 26220 killhouse USSR_House 3
 26220 killhouse Pacific_House 3
@@ -4129,7 +3939,6 @@
 26380 killhouse Pacific_House 3
 26380 killhouse UnitedStates_House 3
 26380 killhouse Europeans_House 3
-26407 forceshield YURI 400
 26420 killhouse Chinese_House 3
 26420 killhouse USSR_House 3
 26420 killhouse Pacific_House 3
@@ -4155,15 +3964,12 @@
 26540 killhouse UnitedStates_House 3
 26540 killhouse Europeans_House 3
 26544 kill DRON
-26545 where IVAN
-26545 where UNDER
 26580 killhouse Chinese_House 3
 26580 killhouse USSR_House 3
 26580 killhouse Pacific_House 3
 26580 killhouse UnitedStates_House 3
 26580 killhouse Europeans_House 3
 26604 kill DRON
-26607 forceshield YURI 400
 26620 killhouse Chinese_House 3
 26620 killhouse USSR_House 3
 26620 killhouse Pacific_House 3
@@ -4194,7 +4000,6 @@
 26780 killhouse UnitedStates_House 3
 26780 killhouse Europeans_House 3
 26784 kill DRON
-26807 forceshield YURI 400
 26820 killhouse Chinese_House 3
 26820 killhouse USSR_House 3
 26820 killhouse Pacific_House 3
@@ -4223,7 +4028,6 @@
 26980 killhouse Pacific_House 3
 26980 killhouse UnitedStates_House 3
 26980 killhouse Europeans_House 3
-27007 forceshield YURI 400
 27020 killhouse Chinese_House 3
 27020 killhouse USSR_House 3
 27020 killhouse Pacific_House 3
@@ -4232,8 +4036,6 @@
 27024 kill DRON
 27030 strikeobj GAAIRC 157 270 0 all IVAN
 27031 strikeobj GAAIRC 157 270 0 all UNDER
-27045 where IVAN
-27045 where UNDER
 27060 killhouse Chinese_House 3
 27060 killhouse USSR_House 3
 27060 killhouse Pacific_House 3
@@ -4257,7 +4059,6 @@
 27180 killhouse UnitedStates_House 3
 27180 killhouse Europeans_House 3
 27204 kill DRON
-27207 forceshield YURI 400
 27220 killhouse Chinese_House 3
 27220 killhouse USSR_House 3
 27220 killhouse Pacific_House 3
@@ -4288,7 +4089,6 @@
 27380 killhouse UnitedStates_House 3
 27380 killhouse Europeans_House 3
 27384 kill DRON
-27407 forceshield YURI 400
 27420 killhouse Chinese_House 3
 27420 killhouse USSR_House 3
 27420 killhouse Pacific_House 3
@@ -4311,15 +4111,12 @@
 27540 killhouse Pacific_House 3
 27540 killhouse UnitedStates_House 3
 27540 killhouse Europeans_House 3
-27545 where IVAN
-27545 where UNDER
 27564 kill DRON
 27580 killhouse Chinese_House 3
 27580 killhouse USSR_House 3
 27580 killhouse Pacific_House 3
 27580 killhouse UnitedStates_House 3
 27580 killhouse Europeans_House 3
-27607 forceshield YURI 400
 27620 killhouse Chinese_House 3
 27620 killhouse USSR_House 3
 27620 killhouse Pacific_House 3
@@ -4351,7 +4148,6 @@
 27780 killhouse UnitedStates_House 3
 27780 killhouse Europeans_House 3
 27804 kill DRON
-27807 forceshield YURI 400
 27820 killhouse Chinese_House 3
 27820 killhouse USSR_House 3
 27820 killhouse Pacific_House 3
@@ -4382,7 +4178,6 @@
 27980 killhouse UnitedStates_House 3
 27980 killhouse Europeans_House 3
 27984 kill DRON
-28007 forceshield YURI 400
 28010 waittrigger 01000535 6000
 28020 killhouse Chinese_House 3
 28020 killhouse USSR_House 3
@@ -4391,7 +4186,7 @@
 28020 killhouse Europeans_House 3
 28030 move IVAN 58 106
 28031 move UNDER 60 108
-28032 forceshield IVAN 220
+28032 forceshield IVAN 2050
 28044 kill DRON
 28060 killhouse Chinese_House 3
 28060 killhouse USSR_House 3
@@ -4415,14 +4210,13 @@
 28180 killhouse Pacific_House 3
 28180 killhouse UnitedStates_House 3
 28180 killhouse Europeans_House 3
-28207 forceshield YURI 400
 28220 killhouse Chinese_House 3
 28220 killhouse USSR_House 3
 28220 killhouse Pacific_House 3
 28220 killhouse UnitedStates_House 3
 28220 killhouse Europeans_House 3
 28224 kill DRON
-28232 forceshield IVAN 220
+28232 forceshield IVAN 2050
 28260 killhouse Chinese_House 3
 28260 killhouse USSR_House 3
 28260 killhouse Pacific_House 3
@@ -4446,13 +4240,12 @@
 28380 killhouse UnitedStates_House 3
 28380 killhouse Europeans_House 3
 28404 kill DRON
-28407 forceshield YURI 400
 28420 killhouse Chinese_House 3
 28420 killhouse USSR_House 3
 28420 killhouse Pacific_House 3
 28420 killhouse UnitedStates_House 3
 28420 killhouse Europeans_House 3
-28432 forceshield IVAN 220
+28432 forceshield IVAN 2050
 28460 killhouse Chinese_House 3
 28460 killhouse USSR_House 3
 28460 killhouse Pacific_House 3
@@ -4476,13 +4269,12 @@
 28580 killhouse UnitedStates_House 3
 28580 killhouse Europeans_House 3
 28584 kill DRON
-28607 forceshield YURI 400
 28620 killhouse Chinese_House 3
 28620 killhouse USSR_House 3
 28620 killhouse Pacific_House 3
 28620 killhouse UnitedStates_House 3
 28620 killhouse Europeans_House 3
-28632 forceshield IVAN 220
+28632 forceshield IVAN 2050
 28644 kill DRON
 28660 killhouse Chinese_House 3
 28660 killhouse USSR_House 3
@@ -4506,14 +4298,13 @@
 28780 killhouse Pacific_House 3
 28780 killhouse UnitedStates_House 3
 28780 killhouse Europeans_House 3
-28807 forceshield YURI 400
 28820 killhouse Chinese_House 3
 28820 killhouse USSR_House 3
 28820 killhouse Pacific_House 3
 28820 killhouse UnitedStates_House 3
 28820 killhouse Europeans_House 3
 28824 kill DRON
-28832 forceshield IVAN 220
+28832 forceshield IVAN 2050
 28860 killhouse Chinese_House 3
 28860 killhouse USSR_House 3
 28860 killhouse Pacific_House 3
@@ -4539,13 +4330,12 @@
 28980 killhouse UnitedStates_House 3
 28980 killhouse Europeans_House 3
 29004 kill DRON
-29007 forceshield YURI 400
 29020 killhouse Chinese_House 3
 29020 killhouse USSR_House 3
 29020 killhouse Pacific_House 3
 29020 killhouse UnitedStates_House 3
 29020 killhouse Europeans_House 3
-29032 forceshield IVAN 220
+29032 forceshield IVAN 2050
 29060 killhouse Chinese_House 3
 29060 killhouse USSR_House 3
 29060 killhouse Pacific_House 3
@@ -4569,13 +4359,12 @@
 29180 killhouse UnitedStates_House 3
 29180 killhouse Europeans_House 3
 29184 kill DRON
-29207 forceshield YURI 400
 29220 killhouse Chinese_House 3
 29220 killhouse USSR_House 3
 29220 killhouse Pacific_House 3
 29220 killhouse UnitedStates_House 3
 29220 killhouse Europeans_House 3
-29232 forceshield IVAN 220
+29232 forceshield IVAN 2050
 29244 kill DRON
 29260 killhouse Chinese_House 3
 29260 killhouse USSR_House 3
@@ -4599,14 +4388,13 @@
 29380 killhouse Pacific_House 3
 29380 killhouse UnitedStates_House 3
 29380 killhouse Europeans_House 3
-29407 forceshield YURI 400
 29420 killhouse Chinese_House 3
 29420 killhouse USSR_House 3
 29420 killhouse Pacific_House 3
 29420 killhouse UnitedStates_House 3
 29420 killhouse Europeans_House 3
 29424 kill DRON
-29432 forceshield IVAN 220
+29432 forceshield IVAN 2050
 29460 killhouse Chinese_House 3
 29460 killhouse USSR_House 3
 29460 killhouse Pacific_House 3
@@ -4630,13 +4418,12 @@
 29580 killhouse UnitedStates_House 3
 29580 killhouse Europeans_House 3
 29604 kill DRON
-29607 forceshield YURI 400
 29620 killhouse Chinese_House 3
 29620 killhouse USSR_House 3
 29620 killhouse Pacific_House 3
 29620 killhouse UnitedStates_House 3
 29620 killhouse Europeans_House 3
-29632 forceshield IVAN 220
+29632 forceshield IVAN 2050
 29660 killhouse Chinese_House 3
 29660 killhouse USSR_House 3
 29660 killhouse Pacific_House 3
@@ -4660,7 +4447,6 @@
 29780 killhouse UnitedStates_House 3
 29780 killhouse Europeans_House 3
 29784 kill DRON
-29807 forceshield YURI 400
 29820 killhouse Chinese_House 3
 29820 killhouse USSR_House 3
 29820 killhouse Pacific_House 3
@@ -4668,7 +4454,7 @@
 29820 killhouse Europeans_House 3
 29830 move IVAN 58 106
 29831 move UNDER 60 108
-29832 forceshield IVAN 220
+29832 forceshield IVAN 2050
 29844 kill DRON
 29860 killhouse Chinese_House 3
 29860 killhouse USSR_House 3
@@ -4692,14 +4478,14 @@
 29980 killhouse Pacific_House 3
 29980 killhouse UnitedStates_House 3
 29980 killhouse Europeans_House 3
-30007 forceshield YURI 400
+30007 forceshield YURI 30000
 30020 killhouse Chinese_House 3
 30020 killhouse USSR_House 3
 30020 killhouse Pacific_House 3
 30020 killhouse UnitedStates_House 3
 30020 killhouse Europeans_House 3
 30024 kill DRON
-30032 forceshield IVAN 220
+30032 forceshield IVAN 2050
 30060 killhouse Chinese_House 3
 30060 killhouse USSR_House 3
 30060 killhouse Pacific_House 3
@@ -4723,13 +4509,12 @@
 30180 killhouse UnitedStates_House 3
 30180 killhouse Europeans_House 3
 30204 kill DRON
-30207 forceshield YURI 400
 30220 killhouse Chinese_House 3
 30220 killhouse USSR_House 3
 30220 killhouse Pacific_House 3
 30220 killhouse UnitedStates_House 3
 30220 killhouse Europeans_House 3
-30232 forceshield IVAN 220
+30232 forceshield IVAN 2050
 30260 killhouse Chinese_House 3
 30260 killhouse USSR_House 3
 30260 killhouse Pacific_House 3
@@ -4753,13 +4538,12 @@
 30380 killhouse UnitedStates_House 3
 30380 killhouse Europeans_House 3
 30384 kill DRON
-30407 forceshield YURI 400
 30420 killhouse Chinese_House 3
 30420 killhouse USSR_House 3
 30420 killhouse Pacific_House 3
 30420 killhouse UnitedStates_House 3
 30420 killhouse Europeans_House 3
-30432 forceshield IVAN 220
+30432 forceshield IVAN 2050
 30444 kill DRON
 30460 killhouse Chinese_House 3
 30460 killhouse USSR_House 3
@@ -4783,14 +4567,13 @@
 30580 killhouse Pacific_House 3
 30580 killhouse UnitedStates_House 3
 30580 killhouse Europeans_House 3
-30607 forceshield YURI 400
 30620 killhouse Chinese_House 3
 30620 killhouse USSR_House 3
 30620 killhouse Pacific_House 3
 30620 killhouse UnitedStates_House 3
 30620 killhouse Europeans_House 3
 30624 kill DRON
-30632 forceshield IVAN 220
+30632 forceshield IVAN 2050
 30660 killhouse Chinese_House 3
 30660 killhouse USSR_House 3
 30660 killhouse Pacific_House 3
@@ -4816,13 +4599,12 @@
 30780 killhouse UnitedStates_House 3
 30780 killhouse Europeans_House 3
 30804 kill DRON
-30807 forceshield YURI 400
 30820 killhouse Chinese_House 3
 30820 killhouse USSR_House 3
 30820 killhouse Pacific_House 3
 30820 killhouse UnitedStates_House 3
 30820 killhouse Europeans_House 3
-30832 forceshield IVAN 220
+30832 forceshield IVAN 2050
 30860 killhouse Chinese_House 3
 30860 killhouse USSR_House 3
 30860 killhouse Pacific_House 3
@@ -4846,13 +4628,12 @@
 30980 killhouse UnitedStates_House 3
 30980 killhouse Europeans_House 3
 30984 kill DRON
-31007 forceshield YURI 400
 31020 killhouse Chinese_House 3
 31020 killhouse USSR_House 3
 31020 killhouse Pacific_House 3
 31020 killhouse UnitedStates_House 3
 31020 killhouse Europeans_House 3
-31032 forceshield IVAN 220
+31032 forceshield IVAN 2050
 31044 kill DRON
 31060 killhouse Chinese_House 3
 31060 killhouse USSR_House 3
@@ -4876,14 +4657,13 @@
 31180 killhouse Pacific_House 3
 31180 killhouse UnitedStates_House 3
 31180 killhouse Europeans_House 3
-31207 forceshield YURI 400
 31220 killhouse Chinese_House 3
 31220 killhouse USSR_House 3
 31220 killhouse Pacific_House 3
 31220 killhouse UnitedStates_House 3
 31220 killhouse Europeans_House 3
 31224 kill DRON
-31232 forceshield IVAN 220
+31232 forceshield IVAN 2050
 31260 killhouse Chinese_House 3
 31260 killhouse USSR_House 3
 31260 killhouse Pacific_House 3
@@ -4907,13 +4687,12 @@
 31380 killhouse UnitedStates_House 3
 31380 killhouse Europeans_House 3
 31404 kill DRON
-31407 forceshield YURI 400
 31420 killhouse Chinese_House 3
 31420 killhouse USSR_House 3
 31420 killhouse Pacific_House 3
 31420 killhouse UnitedStates_House 3
 31420 killhouse Europeans_House 3
-31432 forceshield IVAN 220
+31432 forceshield IVAN 2050
 31460 killhouse Chinese_House 3
 31460 killhouse USSR_House 3
 31460 killhouse Pacific_House 3
@@ -4937,7 +4716,6 @@
 31580 killhouse UnitedStates_House 3
 31580 killhouse Europeans_House 3
 31584 kill DRON
-31607 forceshield YURI 400
 31620 killhouse Chinese_House 3
 31620 killhouse USSR_House 3
 31620 killhouse Pacific_House 3
@@ -4945,7 +4723,7 @@
 31620 killhouse Europeans_House 3
 31630 move IVAN 58 106
 31631 move UNDER 60 108
-31632 forceshield IVAN 220
+31632 forceshield IVAN 2050
 31644 kill DRON
 31660 killhouse Chinese_House 3
 31660 killhouse USSR_House 3
@@ -4969,14 +4747,13 @@
 31780 killhouse Pacific_House 3
 31780 killhouse UnitedStates_House 3
 31780 killhouse Europeans_House 3
-31807 forceshield YURI 400
 31820 killhouse Chinese_House 3
 31820 killhouse USSR_House 3
 31820 killhouse Pacific_House 3
 31820 killhouse UnitedStates_House 3
 31820 killhouse Europeans_House 3
 31824 kill DRON
-31832 forceshield IVAN 220
+31832 forceshield IVAN 2050
 31860 killhouse Chinese_House 3
 31860 killhouse USSR_House 3
 31860 killhouse Pacific_House 3
@@ -5000,13 +4777,12 @@
 31980 killhouse UnitedStates_House 3
 31980 killhouse Europeans_House 3
 32004 kill DRON
-32007 forceshield YURI 400
 32020 killhouse Chinese_House 3
 32020 killhouse USSR_House 3
 32020 killhouse Pacific_House 3
 32020 killhouse UnitedStates_House 3
 32020 killhouse Europeans_House 3
-32032 forceshield IVAN 220
+32032 forceshield IVAN 2050
 32060 killhouse Chinese_House 3
 32060 killhouse USSR_House 3
 32060 killhouse Pacific_House 3
@@ -5030,13 +4806,12 @@
 32180 killhouse UnitedStates_House 3
 32180 killhouse Europeans_House 3
 32184 kill DRON
-32207 forceshield YURI 400
 32220 killhouse Chinese_House 3
 32220 killhouse USSR_House 3
 32220 killhouse Pacific_House 3
 32220 killhouse UnitedStates_House 3
 32220 killhouse Europeans_House 3
-32232 forceshield IVAN 220
+32232 forceshield IVAN 2050
 32244 kill DRON
 32260 killhouse Chinese_House 3
 32260 killhouse USSR_House 3
@@ -5060,14 +4835,13 @@
 32380 killhouse Pacific_House 3
 32380 killhouse UnitedStates_House 3
 32380 killhouse Europeans_House 3
-32407 forceshield YURI 400
 32420 killhouse Chinese_House 3
 32420 killhouse USSR_House 3
 32420 killhouse Pacific_House 3
 32420 killhouse UnitedStates_House 3
 32420 killhouse Europeans_House 3
 32424 kill DRON
-32432 forceshield IVAN 220
+32432 forceshield IVAN 2050
 32460 killhouse Chinese_House 3
 32460 killhouse USSR_House 3
 32460 killhouse Pacific_House 3
@@ -5091,77 +4865,114 @@
 32580 killhouse Pacific_House 3
 32580 killhouse UnitedStates_House 3
 32580 killhouse Europeans_House 3
+32600 move IVAN 58 106
+32601 waitcell IVAN 58 106 2 400
 32604 kill DRON
-32607 forceshield YURI 400
 32620 killhouse Chinese_House 3
 32620 killhouse USSR_House 3
 32620 killhouse Pacific_House 3
 32620 killhouse UnitedStates_House 3
 32620 killhouse Europeans_House 3
-32632 forceshield IVAN 220
+32620 move IVAN 58 106
+32621 waitcell IVAN 58 106 2 400
+32632 forceshield IVAN 2050
+32640 move IVAN 58 106
+32641 waitcell IVAN 58 106 2 400
 32660 killhouse Chinese_House 3
 32660 killhouse USSR_House 3
 32660 killhouse Pacific_House 3
 32660 killhouse UnitedStates_House 3
 32660 killhouse Europeans_House 3
+32660 move IVAN 58 106
+32661 waitcell IVAN 58 106 2 400
 32664 kill DRON
+32680 move IVAN 58 106
+32681 waitcell IVAN 58 106 2 400
 32700 killhouse Chinese_House 3
 32700 killhouse USSR_House 3
 32700 killhouse Pacific_House 3
 32700 killhouse UnitedStates_House 3
 32700 killhouse Europeans_House 3
+32700 move IVAN 58 106
+32701 waitcell IVAN 58 106 2 400
+32720 move IVAN 58 106
+32721 waitcell IVAN 58 106 2 400
 32724 kill DRON
 32740 killhouse Chinese_House 3
 32740 killhouse USSR_House 3
 32740 killhouse Pacific_House 3
 32740 killhouse UnitedStates_House 3
 32740 killhouse Europeans_House 3
+32740 move IVAN 58 106
+32741 waitcell IVAN 58 106 2 400
+32760 move IVAN 58 106
+32761 waitcell IVAN 58 106 2 400
 32780 killhouse Chinese_House 3
 32780 killhouse USSR_House 3
 32780 killhouse Pacific_House 3
 32780 killhouse UnitedStates_House 3
 32780 killhouse Europeans_House 3
+32780 move IVAN 58 106
+32781 waitcell IVAN 58 106 2 400
 32784 kill DRON
-32807 forceshield YURI 400
+32800 move IVAN 58 106
+32801 waitcell IVAN 58 106 2 400
 32820 killhouse Chinese_House 3
 32820 killhouse USSR_House 3
 32820 killhouse Pacific_House 3
 32820 killhouse UnitedStates_House 3
 32820 killhouse Europeans_House 3
-32832 forceshield IVAN 220
+32820 move IVAN 58 106
+32821 waitcell IVAN 58 106 2 400
+32832 forceshield IVAN 2050
+32840 move IVAN 58 106
+32841 waitcell IVAN 58 106 2 400
 32844 kill DRON
 32860 killhouse Chinese_House 3
 32860 killhouse USSR_House 3
 32860 killhouse Pacific_House 3
 32860 killhouse UnitedStates_House 3
 32860 killhouse Europeans_House 3
+32860 move IVAN 58 106
+32861 waitcell IVAN 58 106 2 400
+32880 move IVAN 58 106
+32881 waitcell IVAN 58 106 2 400
 32900 killhouse Chinese_House 3
 32900 killhouse USSR_House 3
 32900 killhouse Pacific_House 3
 32900 killhouse UnitedStates_House 3
 32900 killhouse Europeans_House 3
+32900 move IVAN 58 106
+32901 waitcell IVAN 58 106 2 400
 32904 kill DRON
+32920 move IVAN 58 106
+32921 waitcell IVAN 58 106 2 400
 32940 killhouse Chinese_House 3
 32940 killhouse USSR_House 3
 32940 killhouse Pacific_House 3
 32940 killhouse UnitedStates_House 3
 32940 killhouse Europeans_House 3
+32940 move IVAN 58 106
+32941 waitcell IVAN 58 106 2 400
+32960 move IVAN 58 106
+32961 waitcell IVAN 58 106 2 400
 32964 kill DRON
 32980 killhouse Chinese_House 3
 32980 killhouse USSR_House 3
 32980 killhouse Pacific_House 3
 32980 killhouse UnitedStates_House 3
 32980 killhouse Europeans_House 3
+32980 move IVAN 58 106
+32981 waitcell IVAN 58 106 2 400
 33000 strikeobj NAIRON 56 103 6 all IVAN
 33000 strikeobj NAIRON 56 103 6 all UNDER
-33007 forceshield YURI 400
 33020 killhouse Chinese_House 3
 33020 killhouse USSR_House 3
 33020 killhouse Pacific_House 3
 33020 killhouse UnitedStates_House 3
 33020 killhouse Europeans_House 3
 33024 kill DRON
-33032 forceshield IVAN 220
+33032 forceshield IVAN 2050
 33060 killhouse Chinese_House 3
 33060 killhouse USSR_House 3
 33060 killhouse Pacific_House 3
@@ -5189,13 +5000,12 @@
 33200 strikeobj NAIRON 56 103 6 all IVAN
 33200 strikeobj NAIRON 56 103 6 all UNDER
 33204 kill DRON
-33207 forceshield YURI 400
 33220 killhouse Chinese_House 3
 33220 killhouse USSR_House 3
 33220 killhouse Pacific_House 3
 33220 killhouse UnitedStates_House 3
 33220 killhouse Europeans_House 3
-33232 forceshield IVAN 220
+33232 forceshield IVAN 2050
 33260 killhouse Chinese_House 3
 33260 killhouse USSR_House 3
 33260 killhouse Pacific_House 3
@@ -5223,14 +5033,13 @@
 33384 kill DRON
 33400 strikeobj NAIRON 56 103 6 all IVAN
 33400 strikeobj NAIRON 56 103 6 all UNDER
-33407 forceshield YURI 400
 33420 killhouse Chinese_House 3
 33420 killhouse USSR_House 3
 33420 killhouse Pacific_House 3
 33420 killhouse UnitedStates_House 3
 33420 killhouse Europeans_House 3
 33431 move UNDER 60 108
-33432 forceshield IVAN 220
+33432 forceshield IVAN 2050
 33444 kill DRON
 33460 killhouse Chinese_House 3
 33460 killhouse USSR_House 3
@@ -5258,14 +5067,13 @@
 33580 killhouse Europeans_House 3
 33600 strikeobj NAIRON 56 103 6 all IVAN
 33600 strikeobj NAIRON 56 103 6 all UNDER
-33607 forceshield YURI 400
 33620 killhouse Chinese_House 3
 33620 killhouse USSR_House 3
 33620 killhouse Pacific_House 3
 33620 killhouse UnitedStates_House 3
 33620 killhouse Europeans_House 3
 33624 kill DRON
-33632 forceshield IVAN 220
+33632 forceshield IVAN 2050
 33660 killhouse Chinese_House 3
 33660 killhouse USSR_House 3
 33660 killhouse Pacific_House 3
@@ -5293,13 +5101,12 @@
 33800 strikeobj NAIRON 56 103 6 all IVAN
 33800 strikeobj NAIRON 56 103 6 all UNDER
 33804 kill DRON
-33807 forceshield YURI 400
 33820 killhouse Chinese_House 3
 33820 killhouse USSR_House 3
 33820 killhouse Pacific_House 3
 33820 killhouse UnitedStates_House 3
 33820 killhouse Europeans_House 3
-33832 forceshield IVAN 220
+33832 forceshield IVAN 2050
 33860 killhouse Chinese_House 3
 33860 killhouse USSR_House 3
 33860 killhouse Pacific_House 3
@@ -5327,13 +5134,12 @@
 33984 kill DRON
 34000 strikeobj NAIRON 56 103 6 all IVAN
 34000 strikeobj NAIRON 56 103 6 all UNDER
-34007 forceshield YURI 400
 34020 killhouse Chinese_House 3
 34020 killhouse USSR_House 3
 34020 killhouse Pacific_House 3
 34020 killhouse UnitedStates_House 3
 34020 killhouse Europeans_House 3
-34032 forceshield IVAN 220
+34032 forceshield IVAN 2050
 34044 kill DRON
 34060 killhouse Chinese_House 3
 34060 killhouse USSR_House 3
@@ -5361,14 +5167,13 @@
 34180 killhouse Europeans_House 3
 34200 strikeobj NAIRON 56 103 6 all IVAN
 34200 strikeobj NAIRON 56 103 6 all UNDER
-34207 forceshield YURI 400
 34220 killhouse Chinese_House 3
 34220 killhouse USSR_House 3
 34220 killhouse Pacific_House 3
 34220 killhouse UnitedStates_House 3
 34220 killhouse Europeans_House 3
 34224 kill DRON
-34232 forceshield IVAN 220
+34232 forceshield IVAN 2050
 34260 killhouse Chinese_House 3
 34260 killhouse USSR_House 3
 34260 killhouse Pacific_House 3
@@ -5397,13 +5202,12 @@
 34400 strikeobj NAIRON 56 103 6 all IVAN
 34400 strikeobj NAIRON 56 103 6 all UNDER
 34404 kill DRON
-34407 forceshield YURI 400
 34420 killhouse Chinese_House 3
 34420 killhouse USSR_House 3
 34420 killhouse Pacific_House 3
 34420 killhouse UnitedStates_House 3
 34420 killhouse Europeans_House 3
-34432 forceshield IVAN 220
+34432 forceshield IVAN 2050
 34460 killhouse Chinese_House 3
 34460 killhouse USSR_House 3
 34460 killhouse Pacific_House 3
@@ -5431,13 +5235,12 @@
 34584 kill DRON
 34600 strikeobj NAIRON 56 103 6 all IVAN
 34600 strikeobj NAIRON 56 103 6 all UNDER
-34607 forceshield YURI 400
 34620 killhouse Chinese_House 3
 34620 killhouse USSR_House 3
 34620 killhouse Pacific_House 3
 34620 killhouse UnitedStates_House 3
 34620 killhouse Europeans_House 3
-34632 forceshield IVAN 220
+34632 forceshield IVAN 2050
 34644 kill DRON
 34660 killhouse Chinese_House 3
 34660 killhouse USSR_House 3
@@ -5465,14 +5268,13 @@
 34780 killhouse Europeans_House 3
 34800 strikeobj NAIRON 56 103 6 all IVAN
 34800 strikeobj NAIRON 56 103 6 all UNDER
-34807 forceshield YURI 400
 34820 killhouse Chinese_House 3
 34820 killhouse USSR_House 3
 34820 killhouse Pacific_House 3
 34820 killhouse UnitedStates_House 3
 34820 killhouse Europeans_House 3
 34824 kill DRON
-34832 forceshield IVAN 220
+34832 forceshield IVAN 2050
 34860 killhouse Chinese_House 3
 34860 killhouse USSR_House 3
 34860 killhouse Pacific_House 3
@@ -5500,13 +5302,12 @@
 35000 strikeobj NAIRON 56 103 6 all IVAN
 35000 strikeobj NAIRON 56 103 6 all UNDER
 35004 kill DRON
-35007 forceshield YURI 400
 35020 killhouse Chinese_House 3
 35020 killhouse USSR_House 3
 35020 killhouse Pacific_House 3
 35020 killhouse UnitedStates_House 3
 35020 killhouse Europeans_House 3
-35032 forceshield IVAN 220
+35032 forceshield IVAN 2050
 35060 killhouse Chinese_House 3
 35060 killhouse USSR_House 3
 35060 killhouse Pacific_House 3
@@ -5534,13 +5335,12 @@
 35184 kill DRON
 35200 strikeobj NAIRON 56 103 6 all IVAN
 35200 strikeobj NAIRON 56 103 6 all UNDER
-35207 forceshield YURI 400
 35220 killhouse Chinese_House 3
 35220 killhouse USSR_House 3
 35220 killhouse Pacific_House 3
 35220 killhouse UnitedStates_House 3
 35220 killhouse Europeans_House 3
-35232 forceshield IVAN 220
+35232 forceshield IVAN 2050
 35244 kill DRON
 35260 killhouse Chinese_House 3
 35260 killhouse USSR_House 3
@@ -5568,14 +5368,13 @@
 35380 killhouse Europeans_House 3
 35400 strikeobj NAIRON 56 103 6 all IVAN
 35400 strikeobj NAIRON 56 103 6 all UNDER
-35407 forceshield YURI 400
 35420 killhouse Chinese_House 3
 35420 killhouse USSR_House 3
 35420 killhouse Pacific_House 3
 35420 killhouse UnitedStates_House 3
 35420 killhouse Europeans_House 3
 35424 kill DRON
-35432 forceshield IVAN 220
+35432 forceshield IVAN 2050
 35460 killhouse Chinese_House 3
 35460 killhouse USSR_House 3
 35460 killhouse Pacific_House 3
@@ -5603,13 +5402,12 @@
 35600 strikeobj NAIRON 56 103 6 all IVAN
 35600 strikeobj NAIRON 56 103 6 all UNDER
 35604 kill DRON
-35607 forceshield YURI 400
 35620 killhouse Chinese_House 3
 35620 killhouse USSR_House 3
 35620 killhouse Pacific_House 3
 35620 killhouse UnitedStates_House 3
 35620 killhouse Europeans_House 3
-35632 forceshield IVAN 220
+35632 forceshield IVAN 2050
 35660 killhouse Chinese_House 3
 35660 killhouse USSR_House 3
 35660 killhouse Pacific_House 3
@@ -5637,13 +5435,12 @@
 35784 kill DRON
 35800 strikeobj NAIRON 56 103 6 all IVAN
 35800 strikeobj NAIRON 56 103 6 all UNDER
-35807 forceshield YURI 400
 35820 killhouse Chinese_House 3
 35820 killhouse USSR_House 3
 35820 killhouse Pacific_House 3
 35820 killhouse UnitedStates_House 3
 35820 killhouse Europeans_House 3
-35832 forceshield IVAN 220
+35832 forceshield IVAN 2050
 35844 kill DRON
 35860 killhouse Chinese_House 3
 35860 killhouse USSR_House 3
@@ -5671,7 +5468,7 @@
 35980 killhouse Europeans_House 3
 36000 strikeobj NAIRON 56 103 6 all IVAN
 36000 strikeobj NAIRON 56 103 6 all UNDER
-36007 forceshield YURI 400
+36007 forceshield YURI 30000
 36020 killhouse Chinese_House 3
 36020 killhouse USSR_House 3
 36020 killhouse Pacific_House 3
@@ -5679,16 +5476,18 @@
 36020 killhouse Europeans_House 3
 36020 waittrigger 01000533 6000
 36024 kill DRON
-36040 move UNDER 167 42
+36032 forceshield IVAN 2050
 36040 move YURI 167 42
-36041 move VIRUS 144 41
-36042 move IVAN 140 39
+36050 strikeobj NAGATE_B 102 75 1 all IVAN
+36051 waitgone NAGATE_B 102 75 1 500
 36060 killhouse Chinese_House 3
 36060 killhouse USSR_House 3
 36060 killhouse Pacific_House 3
 36060 killhouse UnitedStates_House 3
 36060 killhouse Europeans_House 3
 36084 kill DRON
+36090 strikeobj NAGATE_B 102 75 1 all IVAN
+36091 waitgone NAGATE_B 102 75 1 500
 36100 killhouse Chinese_House 3
 36100 killhouse USSR_House 3
 36100 killhouse Pacific_House 3
@@ -5696,12 +5495,16 @@
 36100 killhouse Europeans_House 3
 36100 strikeobj NAIRON 56 103 6 all IVAN
 36100 strikeobj NAIRON 56 103 6 all UNDER
+36130 strikeobj NAGATE_B 102 75 1 all IVAN
+36131 waitgone NAGATE_B 102 75 1 500
 36140 killhouse Chinese_House 3
 36140 killhouse USSR_House 3
 36140 killhouse Pacific_House 3
 36140 killhouse UnitedStates_House 3
 36140 killhouse Europeans_House 3
 36144 kill DRON
+36170 strikeobj NAGATE_B 102 75 1 all IVAN
+36171 waitgone NAGATE_B 102 75 1 500
 36180 killhouse Chinese_House 3
 36180 killhouse USSR_House 3
 36180 killhouse Pacific_House 3
@@ -5710,18 +5513,24 @@
 36200 strikeobj NAIRON 56 103 6 all IVAN
 36200 strikeobj NAIRON 56 103 6 all UNDER
 36204 kill DRON
-36207 forceshield YURI 400
+36210 strikeobj NAGATE_B 102 75 1 all IVAN
+36211 waitgone NAGATE_B 102 75 1 500
 36220 killhouse Chinese_House 3
 36220 killhouse USSR_House 3
 36220 killhouse Pacific_House 3
 36220 killhouse UnitedStates_House 3
 36220 killhouse Europeans_House 3
+36232 forceshield IVAN 2050
+36250 strikeobj NAGATE_B 102 75 1 all IVAN
+36251 waitgone NAGATE_B 102 75 1 500
 36260 killhouse Chinese_House 3
 36260 killhouse USSR_House 3
 36260 killhouse Pacific_House 3
 36260 killhouse UnitedStates_House 3
 36260 killhouse Europeans_House 3
 36264 kill DRON
+36290 strikeobj NAGATE_B 102 75 1 all IVAN
+36291 waitgone NAGATE_B 102 75 1 500
 36300 killhouse Chinese_House 3
 36300 killhouse USSR_House 3
 36300 killhouse Pacific_House 3
@@ -5730,15 +5539,16 @@
 36300 strikeobj NAIRON 56 103 6 all IVAN
 36300 strikeobj NAIRON 56 103 6 all UNDER
 36324 kill DRON
+36330 strikeobj NAGATE_B 102 75 1 all IVAN
+36331 waitgone NAGATE_B 102 75 1 500
 36340 killhouse Chinese_House 3
 36340 killhouse USSR_House 3
 36340 killhouse Pacific_House 3
 36340 killhouse UnitedStates_House 3
 36340 killhouse Europeans_House 3
-36340 move UNDER 167 42
 36340 move YURI 167 42
-36341 move VIRUS 144 41
-36342 move IVAN 140 39
+36370 strikeobj NAGATE_B 102 75 1 all IVAN
+36371 waitgone NAGATE_B 102 75 1 500
 36380 killhouse Chinese_House 3
 36380 killhouse USSR_House 3
 36380 killhouse Pacific_House 3
@@ -5747,12 +5557,15 @@
 36384 kill DRON
 36400 strikeobj NAIRON 56 103 6 all IVAN
 36400 strikeobj NAIRON 56 103 6 all UNDER
-36407 forceshield YURI 400
+36410 strikeobj NAGATE_B 102 75 1 all IVAN
+36411 waitgone NAGATE_B 102 75 1 500
 36420 killhouse Chinese_House 3
 36420 killhouse USSR_House 3
 36420 killhouse Pacific_House 3
 36420 killhouse UnitedStates_House 3
 36420 killhouse Europeans_House 3
+36432 forceshield IVAN 2050
+36441 move VIRUS 144 41
 36444 kill DRON
 36460 killhouse Chinese_House 3
 36460 killhouse USSR_House 3
@@ -5780,17 +5593,14 @@
 36580 killhouse Europeans_House 3
 36600 strikeobj NAIRON 56 103 6 all IVAN
 36600 strikeobj NAIRON 56 103 6 all UNDER
-36607 forceshield YURI 400
 36620 killhouse Chinese_House 3
 36620 killhouse USSR_House 3
 36620 killhouse Pacific_House 3
 36620 killhouse UnitedStates_House 3
 36620 killhouse Europeans_House 3
 36624 kill DRON
-36640 move UNDER 167 42
+36632 forceshield IVAN 2050
 36640 move YURI 167 42
-36641 move VIRUS 144 41
-36642 move IVAN 140 39
 36660 killhouse Chinese_House 3
 36660 killhouse USSR_House 3
 36660 killhouse Pacific_House 3
@@ -5809,6 +5619,7 @@
 36740 killhouse Pacific_House 3
 36740 killhouse UnitedStates_House 3
 36740 killhouse Europeans_House 3
+36741 move VIRUS 144 41
 36744 kill DRON
 36780 killhouse Chinese_House 3
 36780 killhouse USSR_House 3
@@ -5818,12 +5629,12 @@
 36800 strikeobj NAIRON 56 103 6 all IVAN
 36800 strikeobj NAIRON 56 103 6 all UNDER
 36804 kill DRON
-36807 forceshield YURI 400
 36820 killhouse Chinese_House 3
 36820 killhouse USSR_House 3
 36820 killhouse Pacific_House 3
 36820 killhouse UnitedStates_House 3
 36820 killhouse Europeans_House 3
+36832 forceshield IVAN 2050
 36860 killhouse Chinese_House 3
 36860 killhouse USSR_House 3
 36860 killhouse Pacific_House 3
@@ -5843,10 +5654,7 @@
 36940 killhouse Pacific_House 3
 36940 killhouse UnitedStates_House 3
 36940 killhouse Europeans_House 3
-36940 move UNDER 167 42
 36940 move YURI 167 42
-36941 move VIRUS 144 41
-36942 move IVAN 140 39
 36980 killhouse Chinese_House 3
 36980 killhouse USSR_House 3
 36980 killhouse Pacific_House 3
@@ -5855,12 +5663,13 @@
 36984 kill DRON
 37000 strikeobj NAIRON 56 103 6 all IVAN
 37000 strikeobj NAIRON 56 103 6 all UNDER
-37007 forceshield YURI 400
 37020 killhouse Chinese_House 3
 37020 killhouse USSR_House 3
 37020 killhouse Pacific_House 3
 37020 killhouse UnitedStates_House 3
 37020 killhouse Europeans_House 3
+37032 forceshield IVAN 2050
+37041 move VIRUS 144 41
 37044 kill DRON
 37060 killhouse Chinese_House 3
 37060 killhouse USSR_House 3
@@ -5884,17 +5693,14 @@
 37180 killhouse Pacific_House 3
 37180 killhouse UnitedStates_House 3
 37180 killhouse Europeans_House 3
-37207 forceshield YURI 400
 37220 killhouse Chinese_House 3
 37220 killhouse USSR_House 3
 37220 killhouse Pacific_House 3
 37220 killhouse UnitedStates_House 3
 37220 killhouse Europeans_House 3
 37224 kill DRON
-37240 move UNDER 167 42
+37232 forceshield IVAN 2050
 37240 move YURI 167 42
-37241 move VIRUS 144 41
-37242 move IVAN 140 39
 37260 killhouse Chinese_House 3
 37260 killhouse USSR_House 3
 37260 killhouse Pacific_House 3
@@ -5911,6 +5717,7 @@
 37340 killhouse Pacific_House 3
 37340 killhouse UnitedStates_House 3
 37340 killhouse Europeans_House 3
+37341 move VIRUS 144 41
 37344 kill DRON
 37380 killhouse Chinese_House 3
 37380 killhouse USSR_House 3
@@ -5918,12 +5725,12 @@
 37380 killhouse UnitedStates_House 3
 37380 killhouse Europeans_House 3
 37404 kill DRON
-37407 forceshield YURI 400
 37420 killhouse Chinese_House 3
 37420 killhouse USSR_House 3
 37420 killhouse Pacific_House 3
 37420 killhouse UnitedStates_House 3
 37420 killhouse Europeans_House 3
+37432 forceshield IVAN 2050
 37460 killhouse Chinese_House 3
 37460 killhouse USSR_House 3
 37460 killhouse Pacific_House 3
@@ -5941,22 +5748,20 @@
 37540 killhouse Pacific_House 3
 37540 killhouse UnitedStates_House 3
 37540 killhouse Europeans_House 3
-37540 move UNDER 167 42
 37540 move YURI 167 42
-37541 move VIRUS 144 41
-37542 move IVAN 140 39
 37580 killhouse Chinese_House 3
 37580 killhouse USSR_House 3
 37580 killhouse Pacific_House 3
 37580 killhouse UnitedStates_House 3
 37580 killhouse Europeans_House 3
 37584 kill DRON
-37607 forceshield YURI 400
 37620 killhouse Chinese_House 3
 37620 killhouse USSR_House 3
 37620 killhouse Pacific_House 3
 37620 killhouse UnitedStates_House 3
 37620 killhouse Europeans_House 3
+37632 forceshield IVAN 2050
+37641 move VIRUS 144 41
 37644 kill DRON
 37660 killhouse Chinese_House 3
 37660 killhouse USSR_House 3
@@ -5980,17 +5785,14 @@
 37780 killhouse Pacific_House 3
 37780 killhouse UnitedStates_House 3
 37780 killhouse Europeans_House 3
-37807 forceshield YURI 400
 37820 killhouse Chinese_House 3
 37820 killhouse USSR_House 3
 37820 killhouse Pacific_House 3
 37820 killhouse UnitedStates_House 3
 37820 killhouse Europeans_House 3
 37824 kill DRON
-37840 move UNDER 167 42
+37832 forceshield IVAN 2050
 37840 move YURI 167 42
-37841 move VIRUS 144 41
-37842 move IVAN 140 39
 37860 killhouse Chinese_House 3
 37860 killhouse USSR_House 3
 37860 killhouse Pacific_House 3
@@ -6007,6 +5809,7 @@
 37940 killhouse Pacific_House 3
 37940 killhouse UnitedStates_House 3
 37940 killhouse Europeans_House 3
+37941 move VIRUS 144 41
 37944 kill DRON
 37980 killhouse Chinese_House 3
 37980 killhouse USSR_House 3
@@ -6014,12 +5817,14 @@
 37980 killhouse UnitedStates_House 3
 37980 killhouse Europeans_House 3
 38004 kill DRON
-38007 forceshield YURI 400
 38020 killhouse Chinese_House 3
 38020 killhouse USSR_House 3
 38020 killhouse Pacific_House 3
 38020 killhouse UnitedStates_House 3
 38020 killhouse Europeans_House 3
+38020 move UNDER 167 42
+38032 forceshield IVAN 2050
+38042 strikeobj NAGATE_B 141 75 1 all IVAN
 38060 killhouse Chinese_House 3
 38060 killhouse USSR_House 3
 38060 killhouse Pacific_House 3
@@ -6037,22 +5842,20 @@
 38140 killhouse Pacific_House 3
 38140 killhouse UnitedStates_House 3
 38140 killhouse Europeans_House 3
-38140 move UNDER 167 42
 38140 move YURI 167 42
-38141 move VIRUS 144 41
-38142 move IVAN 140 39
 38180 killhouse Chinese_House 3
 38180 killhouse USSR_House 3
 38180 killhouse Pacific_House 3
 38180 killhouse UnitedStates_House 3
 38180 killhouse Europeans_House 3
 38184 kill DRON
-38207 forceshield YURI 400
 38220 killhouse Chinese_House 3
 38220 killhouse USSR_House 3
 38220 killhouse Pacific_House 3
 38220 killhouse UnitedStates_House 3
 38220 killhouse Europeans_House 3
+38232 forceshield IVAN 2050
+38241 move VIRUS 144 41
 38244 kill DRON
 38260 killhouse Chinese_House 3
 38260 killhouse USSR_House 3
@@ -6065,28 +5868,27 @@
 38300 killhouse UnitedStates_House 3
 38300 killhouse Europeans_House 3
 38304 kill DRON
+38320 move UNDER 167 42
 38340 killhouse Chinese_House 3
 38340 killhouse USSR_House 3
 38340 killhouse Pacific_House 3
 38340 killhouse UnitedStates_House 3
 38340 killhouse Europeans_House 3
+38342 strikeobj NAGATE_B 141 75 1 all IVAN
 38364 kill DRON
 38380 killhouse Chinese_House 3
 38380 killhouse USSR_House 3
 38380 killhouse Pacific_House 3
 38380 killhouse UnitedStates_House 3
 38380 killhouse Europeans_House 3
-38407 forceshield YURI 400
 38420 killhouse Chinese_House 3
 38420 killhouse USSR_House 3
 38420 killhouse Pacific_House 3
 38420 killhouse UnitedStates_House 3
 38420 killhouse Europeans_House 3
 38424 kill DRON
-38440 move UNDER 167 42
+38432 forceshield IVAN 2050
 38440 move YURI 167 42
-38441 move VIRUS 144 41
-38442 move IVAN 140 39
 38460 killhouse Chinese_House 3
 38460 killhouse USSR_House 3
 38460 killhouse Pacific_House 3
@@ -6111,12 +5913,14 @@
 38580 killhouse Europeans_House 3
 38600 forceattack VIRUS 140 39
 38604 kill DRON
-38607 forceshield YURI 400
 38620 killhouse Chinese_House 3
 38620 killhouse USSR_House 3
 38620 killhouse Pacific_House 3
 38620 killhouse UnitedStates_House 3
 38620 killhouse Europeans_House 3
+38620 move UNDER 167 42
+38632 forceshield IVAN 2050
+38642 strikeobj NAGATE_B 141 75 1 all IVAN
 38660 killhouse Chinese_House 3
 38660 killhouse USSR_House 3
 38660 killhouse Pacific_House 3
@@ -6134,21 +5938,19 @@
 38740 killhouse Pacific_House 3
 38740 killhouse UnitedStates_House 3
 38740 killhouse Europeans_House 3
-38740 move UNDER 167 42
 38740 move YURI 167 42
-38742 move IVAN 140 39
 38780 killhouse Chinese_House 3
 38780 killhouse USSR_House 3
 38780 killhouse Pacific_House 3
 38780 killhouse UnitedStates_House 3
 38780 killhouse Europeans_House 3
 38784 kill DRON
-38807 forceshield YURI 400
 38820 killhouse Chinese_House 3
 38820 killhouse USSR_House 3
 38820 killhouse Pacific_House 3
 38820 killhouse UnitedStates_House 3
 38820 killhouse Europeans_House 3
+38832 forceshield IVAN 2050
 38844 kill DRON
 38860 killhouse Chinese_House 3
 38860 killhouse USSR_House 3
@@ -6161,27 +5963,27 @@
 38900 killhouse UnitedStates_House 3
 38900 killhouse Europeans_House 3
 38904 kill DRON
+38920 move UNDER 167 42
 38940 killhouse Chinese_House 3
 38940 killhouse USSR_House 3
 38940 killhouse Pacific_House 3
 38940 killhouse UnitedStates_House 3
 38940 killhouse Europeans_House 3
+38942 strikeobj NAGATE_B 141 75 1 all IVAN
 38964 kill DRON
 38980 killhouse Chinese_House 3
 38980 killhouse USSR_House 3
 38980 killhouse Pacific_House 3
 38980 killhouse UnitedStates_House 3
 38980 killhouse Europeans_House 3
-39007 forceshield YURI 400
 39020 killhouse Chinese_House 3
 39020 killhouse USSR_House 3
 39020 killhouse Pacific_House 3
 39020 killhouse UnitedStates_House 3
 39020 killhouse Europeans_House 3
 39024 kill DRON
-39040 move UNDER 167 42
+39032 forceshield IVAN 2050
 39040 move YURI 167 42
-39042 move IVAN 140 39
 39060 killhouse Chinese_House 3
 39060 killhouse USSR_House 3
 39060 killhouse Pacific_House 3
@@ -6205,12 +6007,14 @@
 39180 killhouse UnitedStates_House 3
 39180 killhouse Europeans_House 3
 39204 kill DRON
-39207 forceshield YURI 400
 39220 killhouse Chinese_House 3
 39220 killhouse USSR_House 3
 39220 killhouse Pacific_House 3
 39220 killhouse UnitedStates_House 3
 39220 killhouse Europeans_House 3
+39220 move UNDER 167 42
+39232 forceshield IVAN 2050
+39242 strikeobj NAGATE_B 141 75 1 all IVAN
 39260 killhouse Chinese_House 3
 39260 killhouse USSR_House 3
 39260 killhouse Pacific_House 3
@@ -6228,9 +6032,7 @@
 39340 killhouse Pacific_House 3
 39340 killhouse UnitedStates_House 3
 39340 killhouse Europeans_House 3
-39340 move UNDER 167 42
 39340 move YURI 167 42
-39342 move IVAN 140 39
 39380 killhouse Chinese_House 3
 39380 killhouse USSR_House 3
 39380 killhouse Pacific_House 3
@@ -6238,12 +6040,12 @@
 39380 killhouse Europeans_House 3
 39384 kill DRON
 39400 forceattack VIRUS 140 39
-39407 forceshield YURI 400
 39420 killhouse Chinese_House 3
 39420 killhouse USSR_House 3
 39420 killhouse Pacific_House 3
 39420 killhouse UnitedStates_House 3
 39420 killhouse Europeans_House 3
+39432 forceshield IVAN 2050
 39444 kill DRON
 39460 killhouse Chinese_House 3
 39460 killhouse USSR_House 3
@@ -6256,6 +6058,9 @@
 39500 killhouse UnitedStates_House 3
 39500 killhouse Europeans_House 3
 39504 kill DRON
+39510 waitgone NAGATE_B 141 75 1 1500
+39520 move UNDER 167 42
+39522 strikeobj NAGATE_B 147 50 1 all IVAN
 39540 killhouse Chinese_House 3
 39540 killhouse USSR_House 3
 39540 killhouse Pacific_House 3
@@ -6267,16 +6072,14 @@
 39580 killhouse Pacific_House 3
 39580 killhouse UnitedStates_House 3
 39580 killhouse Europeans_House 3
-39607 forceshield YURI 400
 39620 killhouse Chinese_House 3
 39620 killhouse USSR_House 3
 39620 killhouse Pacific_House 3
 39620 killhouse UnitedStates_House 3
 39620 killhouse Europeans_House 3
 39624 kill DRON
-39640 move UNDER 167 42
+39632 forceshield IVAN 2050
 39640 move YURI 167 42
-39642 move IVAN 140 39
 39660 killhouse Chinese_House 3
 39660 killhouse USSR_House 3
 39660 killhouse Pacific_House 3
@@ -6300,12 +6103,14 @@
 39780 killhouse UnitedStates_House 3
 39780 killhouse Europeans_House 3
 39804 kill DRON
-39807 forceshield YURI 400
 39820 killhouse Chinese_House 3
 39820 killhouse USSR_House 3
 39820 killhouse Pacific_House 3
 39820 killhouse UnitedStates_House 3
 39820 killhouse Europeans_House 3
+39820 move UNDER 167 42
+39822 strikeobj NAGATE_B 147 50 1 all IVAN
+39832 forceshield IVAN 2050
 39860 killhouse Chinese_House 3
 39860 killhouse USSR_House 3
 39860 killhouse Pacific_House 3
@@ -6323,21 +6128,19 @@
 39940 killhouse Pacific_House 3
 39940 killhouse UnitedStates_House 3
 39940 killhouse Europeans_House 3
-39940 move UNDER 167 42
 39940 move YURI 167 42
-39942 move IVAN 140 39
 39980 killhouse Chinese_House 3
 39980 killhouse USSR_House 3
 39980 killhouse Pacific_House 3
 39980 killhouse UnitedStates_House 3
 39980 killhouse Europeans_House 3
 39984 kill DRON
-40007 forceshield YURI 400
 40020 killhouse Chinese_House 3
 40020 killhouse USSR_House 3
 40020 killhouse Pacific_House 3
 40020 killhouse UnitedStates_House 3
 40020 killhouse Europeans_House 3
+40032 forceshield IVAN 2050
 40044 kill DRON
 40060 killhouse Chinese_House 3
 40060 killhouse USSR_House 3
@@ -6350,6 +6153,8 @@
 40100 killhouse UnitedStates_House 3
 40100 killhouse Europeans_House 3
 40104 kill DRON
+40120 move UNDER 167 42
+40122 strikeobj NAGATE_B 147 50 1 all IVAN
 40140 killhouse Chinese_House 3
 40140 killhouse USSR_House 3
 40140 killhouse Pacific_House 3
@@ -6362,16 +6167,14 @@
 40180 killhouse UnitedStates_House 3
 40180 killhouse Europeans_House 3
 40200 forceattack VIRUS 140 39
-40207 forceshield YURI 400
 40220 killhouse Chinese_House 3
 40220 killhouse USSR_House 3
 40220 killhouse Pacific_House 3
 40220 killhouse UnitedStates_House 3
 40220 killhouse Europeans_House 3
 40224 kill DRON
-40240 move UNDER 167 42
+40232 forceshield IVAN 2050
 40240 move YURI 167 42
-40242 move IVAN 140 39
 40260 killhouse Chinese_House 3
 40260 killhouse USSR_House 3
 40260 killhouse Pacific_House 3
@@ -6395,12 +6198,14 @@
 40380 killhouse UnitedStates_House 3
 40380 killhouse Europeans_House 3
 40404 kill DRON
-40407 forceshield YURI 400
 40420 killhouse Chinese_House 3
 40420 killhouse USSR_House 3
 40420 killhouse Pacific_House 3
 40420 killhouse UnitedStates_House 3
 40420 killhouse Europeans_House 3
+40420 move UNDER 167 42
+40422 strikeobj NAGATE_B 147 50 1 all IVAN
+40432 forceshield IVAN 2050
 40460 killhouse Chinese_House 3
 40460 killhouse USSR_House 3
 40460 killhouse Pacific_House 3
@@ -6418,21 +6223,19 @@
 40540 killhouse Pacific_House 3
 40540 killhouse UnitedStates_House 3
 40540 killhouse Europeans_House 3
-40540 move UNDER 167 42
 40540 move YURI 167 42
-40542 move IVAN 140 39
 40580 killhouse Chinese_House 3
 40580 killhouse USSR_House 3
 40580 killhouse Pacific_House 3
 40580 killhouse UnitedStates_House 3
 40580 killhouse Europeans_House 3
 40584 kill DRON
-40607 forceshield YURI 400
 40620 killhouse Chinese_House 3
 40620 killhouse USSR_House 3
 40620 killhouse Pacific_House 3
 40620 killhouse UnitedStates_House 3
 40620 killhouse Europeans_House 3
+40632 forceshield IVAN 2050
 40644 kill DRON
 40660 killhouse Chinese_House 3
 40660 killhouse USSR_House 3
@@ -6445,6 +6248,8 @@
 40700 killhouse UnitedStates_House 3
 40700 killhouse Europeans_House 3
 40704 kill DRON
+40720 move UNDER 167 42
+40722 strikeobj NAGATE_B 147 50 1 all IVAN
 40740 killhouse Chinese_House 3
 40740 killhouse USSR_House 3
 40740 killhouse Pacific_House 3
@@ -6456,16 +6261,14 @@
 40780 killhouse Pacific_House 3
 40780 killhouse UnitedStates_House 3
 40780 killhouse Europeans_House 3
-40807 forceshield YURI 400
 40820 killhouse Chinese_House 3
 40820 killhouse USSR_House 3
 40820 killhouse Pacific_House 3
 40820 killhouse UnitedStates_House 3
 40820 killhouse Europeans_House 3
 40824 kill DRON
-40840 move UNDER 167 42
+40832 forceshield IVAN 2050
 40840 move YURI 167 42
-40842 move IVAN 140 39
 40860 killhouse Chinese_House 3
 40860 killhouse USSR_House 3
 40860 killhouse Pacific_House 3
@@ -6490,12 +6293,14 @@
 40980 killhouse Europeans_House 3
 41000 forceattack VIRUS 140 39
 41004 kill DRON
-41007 forceshield YURI 400
+41010 waitgone NAGATE_B 147 50 1 1500
 41020 killhouse Chinese_House 3
 41020 killhouse USSR_House 3
 41020 killhouse Pacific_House 3
 41020 killhouse UnitedStates_House 3
 41020 killhouse Europeans_House 3
+41020 move UNDER 167 42
+41042 move IVAN 140 39
 41060 killhouse Chinese_House 3
 41060 killhouse USSR_House 3
 41060 killhouse Pacific_House 3
@@ -6513,7 +6318,6 @@
 41140 killhouse Pacific_House 3
 41140 killhouse UnitedStates_House 3
 41140 killhouse Europeans_House 3
-41140 move UNDER 167 42
 41140 move YURI 167 42
 41180 killhouse Chinese_House 3
 41180 killhouse USSR_House 3
@@ -6521,7 +6325,6 @@
 41180 killhouse UnitedStates_House 3
 41180 killhouse Europeans_House 3
 41184 kill DRON
-41207 forceshield YURI 400
 41220 killhouse Chinese_House 3
 41220 killhouse USSR_House 3
 41220 killhouse Pacific_House 3
@@ -6539,25 +6342,25 @@
 41300 killhouse UnitedStates_House 3
 41300 killhouse Europeans_House 3
 41304 kill DRON
+41320 move UNDER 167 42
 41340 killhouse Chinese_House 3
 41340 killhouse USSR_House 3
 41340 killhouse Pacific_House 3
 41340 killhouse UnitedStates_House 3
 41340 killhouse Europeans_House 3
+41342 move IVAN 140 39
 41364 kill DRON
 41380 killhouse Chinese_House 3
 41380 killhouse USSR_House 3
 41380 killhouse Pacific_House 3
 41380 killhouse UnitedStates_House 3
 41380 killhouse Europeans_House 3
-41407 forceshield YURI 400
 41420 killhouse Chinese_House 3
 41420 killhouse USSR_House 3
 41420 killhouse Pacific_House 3
 41420 killhouse UnitedStates_House 3
 41420 killhouse Europeans_House 3
 41424 kill DRON
-41440 move UNDER 167 42
 41440 move YURI 167 42
 41460 killhouse Chinese_House 3
 41460 killhouse USSR_House 3
@@ -6582,12 +6385,13 @@
 41580 killhouse UnitedStates_House 3
 41580 killhouse Europeans_House 3
 41604 kill DRON
-41607 forceshield YURI 400
 41620 killhouse Chinese_House 3
 41620 killhouse USSR_House 3
 41620 killhouse Pacific_House 3
 41620 killhouse UnitedStates_House 3
 41620 killhouse Europeans_House 3
+41620 move UNDER 167 42
+41642 move IVAN 140 39
 41660 killhouse Chinese_House 3
 41660 killhouse USSR_House 3
 41660 killhouse Pacific_House 3
@@ -6605,7 +6409,6 @@
 41740 killhouse Pacific_House 3
 41740 killhouse UnitedStates_House 3
 41740 killhouse Europeans_House 3
-41740 move UNDER 167 42
 41740 move YURI 167 42
 41780 killhouse Chinese_House 3
 41780 killhouse USSR_House 3
@@ -6614,7 +6417,6 @@
 41780 killhouse Europeans_House 3
 41784 kill DRON
 41800 forceattack VIRUS 140 39
-41807 forceshield YURI 400
 41820 killhouse Chinese_House 3
 41820 killhouse USSR_House 3
 41820 killhouse Pacific_House 3
@@ -6632,25 +6434,26 @@
 41900 killhouse UnitedStates_House 3
 41900 killhouse Europeans_House 3
 41904 kill DRON
+41920 move UNDER 167 42
 41940 killhouse Chinese_House 3
 41940 killhouse USSR_House 3
 41940 killhouse Pacific_House 3
 41940 killhouse UnitedStates_House 3
 41940 killhouse Europeans_House 3
+41942 move IVAN 140 39
 41964 kill DRON
 41980 killhouse Chinese_House 3
 41980 killhouse USSR_House 3
 41980 killhouse Pacific_House 3
 41980 killhouse UnitedStates_House 3
 41980 killhouse Europeans_House 3
-42007 forceshield YURI 400
+42007 forceshield YURI 30000
 42020 killhouse Chinese_House 3
 42020 killhouse USSR_House 3
 42020 killhouse Pacific_House 3
 42020 killhouse UnitedStates_House 3
 42020 killhouse Europeans_House 3
 42024 kill DRON
-42040 move UNDER 167 42
 42040 move YURI 167 42
 42060 killhouse Chinese_House 3
 42060 killhouse USSR_House 3
@@ -6675,12 +6478,13 @@
 42180 killhouse UnitedStates_House 3
 42180 killhouse Europeans_House 3
 42204 kill DRON
-42207 forceshield YURI 400
 42220 killhouse Chinese_House 3
 42220 killhouse USSR_House 3
 42220 killhouse Pacific_House 3
 42220 killhouse UnitedStates_House 3
 42220 killhouse Europeans_House 3
+42220 move UNDER 167 42
+42242 move IVAN 140 39
 42260 killhouse Chinese_House 3
 42260 killhouse USSR_House 3
 42260 killhouse Pacific_House 3
@@ -6698,7 +6502,6 @@
 42340 killhouse Pacific_House 3
 42340 killhouse UnitedStates_House 3
 42340 killhouse Europeans_House 3
-42340 move UNDER 167 42
 42340 move YURI 167 42
 42380 killhouse Chinese_House 3
 42380 killhouse USSR_House 3
@@ -6706,7 +6509,6 @@
 42380 killhouse UnitedStates_House 3
 42380 killhouse Europeans_House 3
 42384 kill DRON
-42407 forceshield YURI 400
 42420 killhouse Chinese_House 3
 42420 killhouse USSR_House 3
 42420 killhouse Pacific_House 3
@@ -6724,6 +6526,7 @@
 42500 killhouse UnitedStates_House 3
 42500 killhouse Europeans_House 3
 42504 kill DRON
+42520 move UNDER 167 42
 42540 killhouse Chinese_House 3
 42540 killhouse USSR_House 3
 42540 killhouse Pacific_House 3
@@ -6736,14 +6539,12 @@
 42580 killhouse UnitedStates_House 3
 42580 killhouse Europeans_House 3
 42600 forceattack VIRUS 140 39
-42607 forceshield YURI 400
 42620 killhouse Chinese_House 3
 42620 killhouse USSR_House 3
 42620 killhouse Pacific_House 3
 42620 killhouse UnitedStates_House 3
 42620 killhouse Europeans_House 3
 42624 kill DRON
-42640 move UNDER 167 42
 42640 move YURI 167 42
 42660 killhouse Chinese_House 3
 42660 killhouse USSR_House 3
@@ -6768,12 +6569,12 @@
 42780 killhouse UnitedStates_House 3
 42780 killhouse Europeans_House 3
 42804 kill DRON
-42807 forceshield YURI 400
 42820 killhouse Chinese_House 3
 42820 killhouse USSR_House 3
 42820 killhouse Pacific_House 3
 42820 killhouse UnitedStates_House 3
 42820 killhouse Europeans_House 3
+42820 move UNDER 167 42
 42860 killhouse Chinese_House 3
 42860 killhouse USSR_House 3
 42860 killhouse Pacific_House 3
@@ -6791,7 +6592,6 @@
 42940 killhouse Pacific_House 3
 42940 killhouse UnitedStates_House 3
 42940 killhouse Europeans_House 3
-42940 move UNDER 167 42
 42940 move YURI 167 42
 42980 killhouse Chinese_House 3
 42980 killhouse USSR_House 3
@@ -6799,10 +6599,7 @@
 42980 killhouse UnitedStates_House 3
 42980 killhouse Europeans_House 3
 42984 kill DRON
-43005 where IVAN
-43006 where VIRUS
 43006 command DebugInvulnerable
-43007 forceshield YURI 400
 43007 kill IVAN 1
 43008 command DebugInvulnerable
 43010 move VIRUS 167 42
@@ -6823,6 +6620,7 @@
 43100 killhouse UnitedStates_House 3
 43100 killhouse Europeans_House 3
 43104 kill DRON
+43120 move UNDER 167 42
 43140 killhouse Chinese_House 3
 43140 killhouse USSR_House 3
 43140 killhouse Pacific_House 3
@@ -6834,14 +6632,12 @@
 43180 killhouse Pacific_House 3
 43180 killhouse UnitedStates_House 3
 43180 killhouse Europeans_House 3
-43207 forceshield YURI 400
 43220 killhouse Chinese_House 3
 43220 killhouse USSR_House 3
 43220 killhouse Pacific_House 3
 43220 killhouse UnitedStates_House 3
 43220 killhouse Europeans_House 3
 43224 kill DRON
-43240 move UNDER 167 42
 43240 move YURI 167 42
 43260 killhouse Chinese_House 3
 43260 killhouse USSR_House 3
@@ -6867,12 +6663,12 @@
 43380 killhouse UnitedStates_House 3
 43380 killhouse Europeans_House 3
 43404 kill DRON
-43407 forceshield YURI 400
 43420 killhouse Chinese_House 3
 43420 killhouse USSR_House 3
 43420 killhouse Pacific_House 3
 43420 killhouse UnitedStates_House 3
 43420 killhouse Europeans_House 3
+43420 move UNDER 167 42
 43460 killhouse Chinese_House 3
 43460 killhouse USSR_House 3
 43460 killhouse Pacific_House 3
@@ -6890,7 +6686,6 @@
 43540 killhouse Pacific_House 3
 43540 killhouse UnitedStates_House 3
 43540 killhouse Europeans_House 3
-43540 move UNDER 167 42
 43540 move YURI 167 42
 43580 killhouse Chinese_House 3
 43580 killhouse USSR_House 3
@@ -6898,7 +6693,6 @@
 43580 killhouse UnitedStates_House 3
 43580 killhouse Europeans_House 3
 43584 kill DRON
-43607 forceshield YURI 400
 43610 move VIRUS 167 42
 43620 killhouse Chinese_House 3
 43620 killhouse USSR_House 3
@@ -6917,6 +6711,7 @@
 43700 killhouse UnitedStates_House 3
 43700 killhouse Europeans_House 3
 43704 kill DRON
+43720 move UNDER 167 42
 43740 killhouse Chinese_House 3
 43740 killhouse USSR_House 3
 43740 killhouse Pacific_House 3
@@ -6928,14 +6723,12 @@
 43780 killhouse Pacific_House 3
 43780 killhouse UnitedStates_House 3
 43780 killhouse Europeans_House 3
-43807 forceshield YURI 400
 43820 killhouse Chinese_House 3
 43820 killhouse USSR_House 3
 43820 killhouse Pacific_House 3
 43820 killhouse UnitedStates_House 3
 43820 killhouse Europeans_House 3
 43824 kill DRON
-43840 move UNDER 167 42
 43840 move YURI 167 42
 43860 killhouse Chinese_House 3
 43860 killhouse USSR_House 3
@@ -6961,7 +6754,6 @@
 43980 killhouse UnitedStates_House 3
 43980 killhouse Europeans_House 3
 44004 kill DRON
-44007 forceshield YURI 400
 44020 killhouse Chinese_House 3
 44020 killhouse USSR_House 3
 44020 killhouse Pacific_House 3
@@ -6990,7 +6782,6 @@
 44180 killhouse UnitedStates_House 3
 44180 killhouse Europeans_House 3
 44184 kill DRON
-44207 forceshield YURI 400
 44210 move VIRUS 167 42
 44220 killhouse Chinese_House 3
 44220 killhouse USSR_House 3
@@ -7020,7 +6811,6 @@
 44380 killhouse Pacific_House 3
 44380 killhouse UnitedStates_House 3
 44380 killhouse Europeans_House 3
-44407 forceshield YURI 400
 44420 killhouse Chinese_House 3
 44420 killhouse USSR_House 3
 44420 killhouse Pacific_House 3
@@ -7051,7 +6841,6 @@
 44580 killhouse UnitedStates_House 3
 44580 killhouse Europeans_House 3
 44604 kill DRON
-44607 forceshield YURI 400
 44620 killhouse Chinese_House 3
 44620 killhouse USSR_House 3
 44620 killhouse Pacific_House 3
@@ -7080,7 +6869,6 @@
 44780 killhouse UnitedStates_House 3
 44780 killhouse Europeans_House 3
 44784 kill DRON
-44807 forceshield YURI 400
 44810 move VIRUS 167 42
 44820 killhouse Chinese_House 3
 44820 killhouse USSR_House 3
@@ -7110,7 +6898,6 @@
 44980 killhouse Pacific_House 3
 44980 killhouse UnitedStates_House 3
 44980 killhouse Europeans_House 3
-45007 forceshield YURI 400
 45020 killhouse Chinese_House 3
 45020 killhouse USSR_House 3
 45020 killhouse Pacific_House 3
@@ -7141,7 +6928,6 @@
 45180 killhouse UnitedStates_House 3
 45180 killhouse Europeans_House 3
 45204 kill DRON
-45207 forceshield YURI 400
 45220 killhouse Chinese_House 3
 45220 killhouse USSR_House 3
 45220 killhouse Pacific_House 3
@@ -7172,7 +6958,6 @@
 45380 killhouse UnitedStates_House 3
 45380 killhouse Europeans_House 3
 45384 kill DRON
-45407 forceshield YURI 400
 45420 killhouse Chinese_House 3
 45420 killhouse USSR_House 3
 45420 killhouse Pacific_House 3
@@ -7201,7 +6986,6 @@
 45580 killhouse Pacific_House 3
 45580 killhouse UnitedStates_House 3
 45580 killhouse Europeans_House 3
-45607 forceshield YURI 400
 45620 killhouse Chinese_House 3
 45620 killhouse USSR_House 3
 45620 killhouse Pacific_House 3
@@ -7232,7 +7016,6 @@
 45780 killhouse UnitedStates_House 3
 45780 killhouse Europeans_House 3
 45804 kill DRON
-45807 forceshield YURI 400
 45820 killhouse Chinese_House 3
 45820 killhouse USSR_House 3
 45820 killhouse Pacific_House 3
@@ -7263,7 +7046,6 @@
 45980 killhouse UnitedStates_House 3
 45980 killhouse Europeans_House 3
 45984 kill DRON
-46007 forceshield YURI 400
 46020 killhouse Chinese_House 3
 46020 killhouse USSR_House 3
 46020 killhouse Pacific_House 3
@@ -7292,7 +7074,6 @@
 46180 killhouse Pacific_House 3
 46180 killhouse UnitedStates_House 3
 46180 killhouse Europeans_House 3
-46207 forceshield YURI 400
 46220 killhouse Chinese_House 3
 46220 killhouse USSR_House 3
 46220 killhouse Pacific_House 3
@@ -7323,7 +7104,6 @@
 46380 killhouse UnitedStates_House 3
 46380 killhouse Europeans_House 3
 46404 kill DRON
-46407 forceshield YURI 400
 46420 killhouse Chinese_House 3
 46420 killhouse USSR_House 3
 46420 killhouse Pacific_House 3
@@ -7354,7 +7134,6 @@
 46580 killhouse UnitedStates_House 3
 46580 killhouse Europeans_House 3
 46584 kill DRON
-46607 forceshield YURI 400
 46620 killhouse Chinese_House 3
 46620 killhouse USSR_House 3
 46620 killhouse Pacific_House 3
@@ -7383,7 +7162,6 @@
 46780 killhouse Pacific_House 3
 46780 killhouse UnitedStates_House 3
 46780 killhouse Europeans_House 3
-46807 forceshield YURI 400
 46820 killhouse Chinese_House 3
 46820 killhouse USSR_House 3
 46820 killhouse Pacific_House 3
@@ -7414,7 +7192,6 @@
 46980 killhouse UnitedStates_House 3
 46980 killhouse Europeans_House 3
 47004 kill DRON
-47007 forceshield YURI 400
 47020 killhouse Chinese_House 3
 47020 killhouse USSR_House 3
 47020 killhouse Pacific_House 3
@@ -7445,7 +7222,6 @@
 47180 killhouse UnitedStates_House 3
 47180 killhouse Europeans_House 3
 47184 kill DRON
-47207 forceshield YURI 400
 47220 killhouse Chinese_House 3
 47220 killhouse USSR_House 3
 47220 killhouse Pacific_House 3
@@ -7474,7 +7250,6 @@
 47380 killhouse Pacific_House 3
 47380 killhouse UnitedStates_House 3
 47380 killhouse Europeans_House 3
-47407 forceshield YURI 400
 47420 killhouse Chinese_House 3
 47420 killhouse USSR_House 3
 47420 killhouse Pacific_House 3
@@ -7504,7 +7279,6 @@
 47580 killhouse UnitedStates_House 3
 47580 killhouse Europeans_House 3
 47604 kill DRON
-47607 forceshield YURI 400
 47620 killhouse Chinese_House 3
 47620 killhouse USSR_House 3
 47620 killhouse Pacific_House 3
@@ -7533,7 +7307,6 @@
 47780 killhouse UnitedStates_House 3
 47780 killhouse Europeans_House 3
 47784 kill DRON
-47807 forceshield YURI 400
 47820 killhouse Chinese_House 3
 47820 killhouse USSR_House 3
 47820 killhouse Pacific_House 3
@@ -7562,7 +7335,7 @@
 47980 killhouse Pacific_House 3
 47980 killhouse UnitedStates_House 3
 47980 killhouse Europeans_House 3
-48007 forceshield YURI 400
+48007 forceshield YURI 30000
 48020 killhouse Chinese_House 3
 48020 killhouse USSR_House 3
 48020 killhouse Pacific_House 3
@@ -7592,7 +7365,6 @@
 48180 killhouse UnitedStates_House 3
 48180 killhouse Europeans_House 3
 48204 kill DRON
-48207 forceshield YURI 400
 48220 killhouse Chinese_House 3
 48220 killhouse USSR_House 3
 48220 killhouse Pacific_House 3
@@ -7621,7 +7393,6 @@
 48380 killhouse UnitedStates_House 3
 48380 killhouse Europeans_House 3
 48384 kill DRON
-48407 forceshield YURI 400
 48420 killhouse Chinese_House 3
 48420 killhouse USSR_House 3
 48420 killhouse Pacific_House 3
@@ -7650,7 +7421,6 @@
 48580 killhouse Pacific_House 3
 48580 killhouse UnitedStates_House 3
 48580 killhouse Europeans_House 3
-48607 forceshield YURI 400
 48620 killhouse Chinese_House 3
 48620 killhouse USSR_House 3
 48620 killhouse Pacific_House 3
@@ -7680,7 +7450,6 @@
 48780 killhouse UnitedStates_House 3
 48780 killhouse Europeans_House 3
 48804 kill DRON
-48807 forceshield YURI 400
 48820 killhouse Chinese_House 3
 48820 killhouse USSR_House 3
 48820 killhouse Pacific_House 3
@@ -7709,7 +7478,6 @@
 48980 killhouse UnitedStates_House 3
 48980 killhouse Europeans_House 3
 48984 kill DRON
-49007 forceshield YURI 400
 49020 killhouse Chinese_House 3
 49020 killhouse USSR_House 3
 49020 killhouse Pacific_House 3
@@ -7738,7 +7506,6 @@
 49180 killhouse Pacific_House 3
 49180 killhouse UnitedStates_House 3
 49180 killhouse Europeans_House 3
-49207 forceshield YURI 400
 49220 killhouse Chinese_House 3
 49220 killhouse USSR_House 3
 49220 killhouse Pacific_House 3
@@ -7768,7 +7535,6 @@
 49380 killhouse UnitedStates_House 3
 49380 killhouse Europeans_House 3
 49404 kill DRON
-49407 forceshield YURI 400
 49420 killhouse Chinese_House 3
 49420 killhouse USSR_House 3
 49420 killhouse Pacific_House 3
@@ -7797,7 +7563,6 @@
 49580 killhouse UnitedStates_House 3
 49580 killhouse Europeans_House 3
 49584 kill DRON
-49607 forceshield YURI 400
 49620 killhouse Chinese_House 3
 49620 killhouse USSR_House 3
 49620 killhouse Pacific_House 3
@@ -7826,7 +7591,6 @@
 49780 killhouse Pacific_House 3
 49780 killhouse UnitedStates_House 3
 49780 killhouse Europeans_House 3
-49807 forceshield YURI 400
 49820 killhouse Chinese_House 3
 49820 killhouse USSR_House 3
 49820 killhouse Pacific_House 3
@@ -7856,7 +7620,6 @@
 49980 killhouse UnitedStates_House 3
 49980 killhouse Europeans_House 3
 50004 kill DRON
-50007 forceshield YURI 400
 50020 killhouse Chinese_House 3
 50020 killhouse USSR_House 3
 50020 killhouse Pacific_House 3
@@ -7885,7 +7648,6 @@
 50180 killhouse UnitedStates_House 3
 50180 killhouse Europeans_House 3
 50184 kill DRON
-50207 forceshield YURI 400
 50220 killhouse Chinese_House 3
 50220 killhouse USSR_House 3
 50220 killhouse Pacific_House 3
@@ -7914,7 +7676,6 @@
 50380 killhouse Pacific_House 3
 50380 killhouse UnitedStates_House 3
 50380 killhouse Europeans_House 3
-50407 forceshield YURI 400
 50420 killhouse Chinese_House 3
 50420 killhouse USSR_House 3
 50420 killhouse Pacific_House 3
@@ -7944,7 +7705,6 @@
 50580 killhouse UnitedStates_House 3
 50580 killhouse Europeans_House 3
 50604 kill DRON
-50607 forceshield YURI 400
 50620 killhouse Chinese_House 3
 50620 killhouse USSR_House 3
 50620 killhouse Pacific_House 3
@@ -7973,7 +7733,6 @@
 50780 killhouse UnitedStates_House 3
 50780 killhouse Europeans_House 3
 50784 kill DRON
-50807 forceshield YURI 400
 50820 killhouse Chinese_House 3
 50820 killhouse USSR_House 3
 50820 killhouse Pacific_House 3
@@ -8002,7 +7761,6 @@
 50980 killhouse Pacific_House 3
 50980 killhouse UnitedStates_House 3
 50980 killhouse Europeans_House 3
-51007 forceshield YURI 400
 51020 killhouse Chinese_House 3
 51020 killhouse USSR_House 3
 51020 killhouse Pacific_House 3
@@ -8032,7 +7790,6 @@
 51180 killhouse UnitedStates_House 3
 51180 killhouse Europeans_House 3
 51204 kill DRON
-51207 forceshield YURI 400
 51220 killhouse Chinese_House 3
 51220 killhouse USSR_House 3
 51220 killhouse Pacific_House 3
@@ -8061,7 +7818,6 @@
 51380 killhouse UnitedStates_House 3
 51380 killhouse Europeans_House 3
 51384 kill DRON
-51407 forceshield YURI 400
 51420 killhouse Chinese_House 3
 51420 killhouse USSR_House 3
 51420 killhouse Pacific_House 3
@@ -8090,7 +7846,6 @@
 51580 killhouse Pacific_House 3
 51580 killhouse UnitedStates_House 3
 51580 killhouse Europeans_House 3
-51607 forceshield YURI 400
 51620 killhouse Chinese_House 3
 51620 killhouse USSR_House 3
 51620 killhouse Pacific_House 3
@@ -8120,7 +7875,6 @@
 51780 killhouse UnitedStates_House 3
 51780 killhouse Europeans_House 3
 51804 kill DRON
-51807 forceshield YURI 400
 51820 killhouse Chinese_House 3
 51820 killhouse USSR_House 3
 51820 killhouse Pacific_House 3
@@ -8149,7 +7903,6 @@
 51980 killhouse UnitedStates_House 3
 51980 killhouse Europeans_House 3
 51984 kill DRON
-52007 forceshield YURI 400
 52020 killhouse Chinese_House 3
 52020 killhouse USSR_House 3
 52020 killhouse Pacific_House 3
@@ -8178,7 +7931,6 @@
 52180 killhouse Pacific_House 3
 52180 killhouse UnitedStates_House 3
 52180 killhouse Europeans_House 3
-52207 forceshield YURI 400
 52220 killhouse Chinese_House 3
 52220 killhouse USSR_House 3
 52220 killhouse Pacific_House 3
@@ -8208,7 +7960,6 @@
 52380 killhouse UnitedStates_House 3
 52380 killhouse Europeans_House 3
 52404 kill DRON
-52407 forceshield YURI 400
 52420 killhouse Chinese_House 3
 52420 killhouse USSR_House 3
 52420 killhouse Pacific_House 3
@@ -8237,7 +7988,6 @@
 52580 killhouse UnitedStates_House 3
 52580 killhouse Europeans_House 3
 52584 kill DRON
-52607 forceshield YURI 400
 52620 killhouse Chinese_House 3
 52620 killhouse USSR_House 3
 52620 killhouse Pacific_House 3
@@ -8266,7 +8016,6 @@
 52780 killhouse Pacific_House 3
 52780 killhouse UnitedStates_House 3
 52780 killhouse Europeans_House 3
-52807 forceshield YURI 400
 52820 killhouse Chinese_House 3
 52820 killhouse USSR_House 3
 52820 killhouse Pacific_House 3
@@ -8296,7 +8045,6 @@
 52980 killhouse UnitedStates_House 3
 52980 killhouse Europeans_House 3
 53004 kill DRON
-53007 forceshield YURI 400
 53020 killhouse Chinese_House 3
 53020 killhouse USSR_House 3
 53020 killhouse Pacific_House 3
@@ -8325,7 +8073,6 @@
 53180 killhouse UnitedStates_House 3
 53180 killhouse Europeans_House 3
 53184 kill DRON
-53207 forceshield YURI 400
 53220 killhouse Chinese_House 3
 53220 killhouse USSR_House 3
 53220 killhouse Pacific_House 3
@@ -8354,7 +8101,6 @@
 53380 killhouse Pacific_House 3
 53380 killhouse UnitedStates_House 3
 53380 killhouse Europeans_House 3
-53407 forceshield YURI 400
 53420 killhouse Chinese_House 3
 53420 killhouse USSR_House 3
 53420 killhouse Pacific_House 3
@@ -8384,7 +8130,6 @@
 53580 killhouse UnitedStates_House 3
 53580 killhouse Europeans_House 3
 53604 kill DRON
-53607 forceshield YURI 400
 53620 killhouse Chinese_House 3
 53620 killhouse USSR_House 3
 53620 killhouse Pacific_House 3
@@ -8413,7 +8158,6 @@
 53780 killhouse UnitedStates_House 3
 53780 killhouse Europeans_House 3
 53784 kill DRON
-53807 forceshield YURI 400
 53820 killhouse Chinese_House 3
 53820 killhouse USSR_House 3
 53820 killhouse Pacific_House 3
@@ -8442,7 +8186,7 @@
 53980 killhouse Pacific_House 3
 53980 killhouse UnitedStates_House 3
 53980 killhouse Europeans_House 3
-54007 forceshield YURI 400
+54007 forceshield YURI 30000
 54020 killhouse Chinese_House 3
 54020 killhouse USSR_House 3
 54020 killhouse Pacific_House 3
@@ -8472,7 +8216,6 @@
 54180 killhouse UnitedStates_House 3
 54180 killhouse Europeans_House 3
 54204 kill DRON
-54207 forceshield YURI 400
 54220 killhouse Chinese_House 3
 54220 killhouse USSR_House 3
 54220 killhouse Pacific_House 3
@@ -8501,7 +8244,6 @@
 54380 killhouse UnitedStates_House 3
 54380 killhouse Europeans_House 3
 54384 kill DRON
-54407 forceshield YURI 400
 54420 killhouse Chinese_House 3
 54420 killhouse USSR_House 3
 54420 killhouse Pacific_House 3
@@ -8530,7 +8272,6 @@
 54580 killhouse Pacific_House 3
 54580 killhouse UnitedStates_House 3
 54580 killhouse Europeans_House 3
-54607 forceshield YURI 400
 54620 killhouse Chinese_House 3
 54620 killhouse USSR_House 3
 54620 killhouse Pacific_House 3
@@ -8560,7 +8301,6 @@
 54780 killhouse UnitedStates_House 3
 54780 killhouse Europeans_House 3
 54804 kill DRON
-54807 forceshield YURI 400
 54820 killhouse Chinese_House 3
 54820 killhouse USSR_House 3
 54820 killhouse Pacific_House 3
@@ -8589,7 +8329,6 @@
 54980 killhouse UnitedStates_House 3
 54980 killhouse Europeans_House 3
 54984 kill DRON
-55007 forceshield YURI 400
 55020 killhouse Chinese_House 3
 55020 killhouse USSR_House 3
 55020 killhouse Pacific_House 3
@@ -8618,7 +8357,6 @@
 55180 killhouse Pacific_House 3
 55180 killhouse UnitedStates_House 3
 55180 killhouse Europeans_House 3
-55207 forceshield YURI 400
 55220 killhouse Chinese_House 3
 55220 killhouse USSR_House 3
 55220 killhouse Pacific_House 3
@@ -8648,7 +8386,6 @@
 55380 killhouse UnitedStates_House 3
 55380 killhouse Europeans_House 3
 55404 kill DRON
-55407 forceshield YURI 400
 55420 killhouse Chinese_House 3
 55420 killhouse USSR_House 3
 55420 killhouse Pacific_House 3
@@ -8677,7 +8414,6 @@
 55580 killhouse UnitedStates_House 3
 55580 killhouse Europeans_House 3
 55584 kill DRON
-55607 forceshield YURI 400
 55620 killhouse Chinese_House 3
 55620 killhouse USSR_House 3
 55620 killhouse Pacific_House 3
@@ -8706,7 +8442,6 @@
 55780 killhouse Pacific_House 3
 55780 killhouse UnitedStates_House 3
 55780 killhouse Europeans_House 3
-55807 forceshield YURI 400
 55820 killhouse Chinese_House 3
 55820 killhouse USSR_House 3
 55820 killhouse Pacific_House 3
@@ -8736,7 +8471,6 @@
 55980 killhouse UnitedStates_House 3
 55980 killhouse Europeans_House 3
 56004 kill DRON
-56007 forceshield YURI 400
 56020 killhouse Chinese_House 3
 56020 killhouse USSR_House 3
 56020 killhouse Pacific_House 3
@@ -8765,7 +8499,6 @@
 56180 killhouse UnitedStates_House 3
 56180 killhouse Europeans_House 3
 56184 kill DRON
-56207 forceshield YURI 400
 56220 killhouse Chinese_House 3
 56220 killhouse USSR_House 3
 56220 killhouse Pacific_House 3
@@ -8794,7 +8527,6 @@
 56380 killhouse Pacific_House 3
 56380 killhouse UnitedStates_House 3
 56380 killhouse Europeans_House 3
-56407 forceshield YURI 400
 56420 killhouse Chinese_House 3
 56420 killhouse USSR_House 3
 56420 killhouse Pacific_House 3
@@ -8824,7 +8556,6 @@
 56580 killhouse UnitedStates_House 3
 56580 killhouse Europeans_House 3
 56604 kill DRON
-56607 forceshield YURI 400
 56620 killhouse Chinese_House 3
 56620 killhouse USSR_House 3
 56620 killhouse Pacific_House 3
@@ -8853,7 +8584,6 @@
 56780 killhouse UnitedStates_House 3
 56780 killhouse Europeans_House 3
 56784 kill DRON
-56807 forceshield YURI 400
 56820 killhouse Chinese_House 3
 56820 killhouse USSR_House 3
 56820 killhouse Pacific_House 3
@@ -8882,7 +8612,6 @@
 56980 killhouse Pacific_House 3
 56980 killhouse UnitedStates_House 3
 56980 killhouse Europeans_House 3
-57007 forceshield YURI 400
 57020 killhouse Chinese_House 3
 57020 killhouse USSR_House 3
 57020 killhouse Pacific_House 3
@@ -8912,7 +8641,6 @@
 57180 killhouse UnitedStates_House 3
 57180 killhouse Europeans_House 3
 57204 kill DRON
-57207 forceshield YURI 400
 57220 killhouse Chinese_House 3
 57220 killhouse USSR_House 3
 57220 killhouse Pacific_House 3
@@ -8941,7 +8669,6 @@
 57380 killhouse UnitedStates_House 3
 57380 killhouse Europeans_House 3
 57384 kill DRON
-57407 forceshield YURI 400
 57420 killhouse Chinese_House 3
 57420 killhouse USSR_House 3
 57420 killhouse Pacific_House 3
@@ -8970,7 +8697,6 @@
 57580 killhouse Pacific_House 3
 57580 killhouse UnitedStates_House 3
 57580 killhouse Europeans_House 3
-57607 forceshield YURI 400
 57620 killhouse Chinese_House 3
 57620 killhouse USSR_House 3
 57620 killhouse Pacific_House 3
@@ -9000,7 +8726,6 @@
 57780 killhouse UnitedStates_House 3
 57780 killhouse Europeans_House 3
 57804 kill DRON
-57807 forceshield YURI 400
 57820 killhouse Chinese_House 3
 57820 killhouse USSR_House 3
 57820 killhouse Pacific_House 3
@@ -9029,7 +8754,6 @@
 57980 killhouse UnitedStates_House 3
 57980 killhouse Europeans_House 3
 57984 kill DRON
-58007 forceshield YURI 400
 58020 killhouse Chinese_House 3
 58020 killhouse USSR_House 3
 58020 killhouse Pacific_House 3
@@ -9058,7 +8782,6 @@
 58180 killhouse Pacific_House 3
 58180 killhouse UnitedStates_House 3
 58180 killhouse Europeans_House 3
-58207 forceshield YURI 400
 58220 killhouse Chinese_House 3
 58220 killhouse USSR_House 3
 58220 killhouse Pacific_House 3
@@ -9088,7 +8811,6 @@
 58380 killhouse UnitedStates_House 3
 58380 killhouse Europeans_House 3
 58404 kill DRON
-58407 forceshield YURI 400
 58420 killhouse Chinese_House 3
 58420 killhouse USSR_House 3
 58420 killhouse Pacific_House 3
@@ -9117,7 +8839,6 @@
 58580 killhouse UnitedStates_House 3
 58580 killhouse Europeans_House 3
 58584 kill DRON
-58607 forceshield YURI 400
 58620 killhouse Chinese_House 3
 58620 killhouse USSR_House 3
 58620 killhouse Pacific_House 3
@@ -9146,7 +8867,6 @@
 58780 killhouse Pacific_House 3
 58780 killhouse UnitedStates_House 3
 58780 killhouse Europeans_House 3
-58807 forceshield YURI 400
 58820 killhouse Chinese_House 3
 58820 killhouse USSR_House 3
 58820 killhouse Pacific_House 3
@@ -9176,7 +8896,6 @@
 58980 killhouse UnitedStates_House 3
 58980 killhouse Europeans_House 3
 59004 kill DRON
-59007 forceshield YURI 400
 59020 killhouse Chinese_House 3
 59020 killhouse USSR_House 3
 59020 killhouse Pacific_House 3
@@ -9205,7 +8924,6 @@
 59180 killhouse UnitedStates_House 3
 59180 killhouse Europeans_House 3
 59184 kill DRON
-59207 forceshield YURI 400
 59220 killhouse Chinese_House 3
 59220 killhouse USSR_House 3
 59220 killhouse Pacific_House 3
@@ -9234,7 +8952,6 @@
 59380 killhouse Pacific_House 3
 59380 killhouse UnitedStates_House 3
 59380 killhouse Europeans_House 3
-59407 forceshield YURI 400
 59420 killhouse Chinese_House 3
 59420 killhouse USSR_House 3
 59420 killhouse Pacific_House 3
@@ -9264,7 +8981,6 @@
 59580 killhouse UnitedStates_House 3
 59580 killhouse Europeans_House 3
 59604 kill DRON
-59607 forceshield YURI 400
 59620 killhouse Chinese_House 3
 59620 killhouse USSR_House 3
 59620 killhouse Pacific_House 3
@@ -9293,7 +9009,6 @@
 59780 killhouse UnitedStates_House 3
 59780 killhouse Europeans_House 3
 59784 kill DRON
-59807 forceshield YURI 400
 59820 killhouse Chinese_House 3
 59820 killhouse USSR_House 3
 59820 killhouse Pacific_House 3
@@ -9322,7 +9037,7 @@
 59980 killhouse Pacific_House 3
 59980 killhouse UnitedStates_House 3
 59980 killhouse Europeans_House 3
-60007 forceshield YURI 400
+60007 forceshield YURI 30000
 60020 killhouse Chinese_House 3
 60020 killhouse USSR_House 3
 60020 killhouse Pacific_House 3
@@ -9352,7 +9067,6 @@
 60180 killhouse UnitedStates_House 3
 60180 killhouse Europeans_House 3
 60204 kill DRON
-60207 forceshield YURI 400
 60220 killhouse Chinese_House 3
 60220 killhouse USSR_House 3
 60220 killhouse Pacific_House 3
@@ -9381,7 +9095,6 @@
 60380 killhouse UnitedStates_House 3
 60380 killhouse Europeans_House 3
 60384 kill DRON
-60407 forceshield YURI 400
 60420 killhouse Chinese_House 3
 60420 killhouse USSR_House 3
 60420 killhouse Pacific_House 3
@@ -9410,7 +9123,6 @@
 60580 killhouse Pacific_House 3
 60580 killhouse UnitedStates_House 3
 60580 killhouse Europeans_House 3
-60607 forceshield YURI 400
 60620 killhouse Chinese_House 3
 60620 killhouse USSR_House 3
 60620 killhouse Pacific_House 3
@@ -9440,7 +9152,6 @@
 60780 killhouse UnitedStates_House 3
 60780 killhouse Europeans_House 3
 60804 kill DRON
-60807 forceshield YURI 400
 60820 killhouse Chinese_House 3
 60820 killhouse USSR_House 3
 60820 killhouse Pacific_House 3
@@ -9469,7 +9180,6 @@
 60980 killhouse UnitedStates_House 3
 60980 killhouse Europeans_House 3
 60984 kill DRON
-61007 forceshield YURI 400
 61020 killhouse Chinese_House 3
 61020 killhouse USSR_House 3
 61020 killhouse Pacific_House 3
@@ -9498,7 +9208,6 @@
 61180 killhouse Pacific_House 3
 61180 killhouse UnitedStates_House 3
 61180 killhouse Europeans_House 3
-61207 forceshield YURI 400
 61220 killhouse Chinese_House 3
 61220 killhouse USSR_House 3
 61220 killhouse Pacific_House 3
@@ -9528,7 +9237,6 @@
 61380 killhouse UnitedStates_House 3
 61380 killhouse Europeans_House 3
 61404 kill DRON
-61407 forceshield YURI 400
 61420 killhouse Chinese_House 3
 61420 killhouse USSR_House 3
 61420 killhouse Pacific_House 3
@@ -9557,7 +9265,6 @@
 61580 killhouse UnitedStates_House 3
 61580 killhouse Europeans_House 3
 61584 kill DRON
-61607 forceshield YURI 400
 61620 killhouse Chinese_House 3
 61620 killhouse USSR_House 3
 61620 killhouse Pacific_House 3
@@ -9586,7 +9293,6 @@
 61780 killhouse Pacific_House 3
 61780 killhouse UnitedStates_House 3
 61780 killhouse Europeans_House 3
-61807 forceshield YURI 400
 61820 killhouse Chinese_House 3
 61820 killhouse USSR_House 3
 61820 killhouse Pacific_House 3
@@ -9616,7 +9322,6 @@
 61980 killhouse UnitedStates_House 3
 61980 killhouse Europeans_House 3
 62004 kill DRON
-62007 forceshield YURI 400
 62020 killhouse Chinese_House 3
 62020 killhouse USSR_House 3
 62020 killhouse Pacific_House 3
@@ -9645,7 +9350,6 @@
 62180 killhouse UnitedStates_House 3
 62180 killhouse Europeans_House 3
 62184 kill DRON
-62207 forceshield YURI 400
 62220 killhouse Chinese_House 3
 62220 killhouse USSR_House 3
 62220 killhouse Pacific_House 3
@@ -9674,7 +9378,6 @@
 62380 killhouse Pacific_House 3
 62380 killhouse UnitedStates_House 3
 62380 killhouse Europeans_House 3
-62407 forceshield YURI 400
 62420 killhouse Chinese_House 3
 62420 killhouse USSR_House 3
 62420 killhouse Pacific_House 3
@@ -9704,7 +9407,6 @@
 62580 killhouse UnitedStates_House 3
 62580 killhouse Europeans_House 3
 62604 kill DRON
-62607 forceshield YURI 400
 62620 killhouse Chinese_House 3
 62620 killhouse USSR_House 3
 62620 killhouse Pacific_House 3
@@ -9733,7 +9435,6 @@
 62780 killhouse UnitedStates_House 3
 62780 killhouse Europeans_House 3
 62784 kill DRON
-62807 forceshield YURI 400
 62820 killhouse Chinese_House 3
 62820 killhouse USSR_House 3
 62820 killhouse Pacific_House 3
@@ -9762,7 +9463,6 @@
 62980 killhouse Pacific_House 3
 62980 killhouse UnitedStates_House 3
 62980 killhouse Europeans_House 3
-63007 forceshield YURI 400
 63020 killhouse Chinese_House 3
 63020 killhouse USSR_House 3
 63020 killhouse Pacific_House 3
@@ -9792,7 +9492,6 @@
 63180 killhouse UnitedStates_House 3
 63180 killhouse Europeans_House 3
 63204 kill DRON
-63207 forceshield YURI 400
 63220 killhouse Chinese_House 3
 63220 killhouse USSR_House 3
 63220 killhouse Pacific_House 3
@@ -9821,7 +9520,6 @@
 63380 killhouse UnitedStates_House 3
 63380 killhouse Europeans_House 3
 63384 kill DRON
-63407 forceshield YURI 400
 63420 killhouse Chinese_House 3
 63420 killhouse USSR_House 3
 63420 killhouse Pacific_House 3
@@ -9850,7 +9548,6 @@
 63580 killhouse Pacific_House 3
 63580 killhouse UnitedStates_House 3
 63580 killhouse Europeans_House 3
-63607 forceshield YURI 400
 63620 killhouse Chinese_House 3
 63620 killhouse USSR_House 3
 63620 killhouse Pacific_House 3
@@ -9880,7 +9577,6 @@
 63780 killhouse UnitedStates_House 3
 63780 killhouse Europeans_House 3
 63804 kill DRON
-63807 forceshield YURI 400
 63820 killhouse Chinese_House 3
 63820 killhouse USSR_House 3
 63820 killhouse Pacific_House 3
@@ -9909,7 +9605,6 @@
 63980 killhouse UnitedStates_House 3
 63980 killhouse Europeans_House 3
 63984 kill DRON
-64007 forceshield YURI 400
 64020 killhouse Chinese_House 3
 64020 killhouse USSR_House 3
 64020 killhouse Pacific_House 3
@@ -9938,7 +9633,6 @@
 64180 killhouse Pacific_House 3
 64180 killhouse UnitedStates_House 3
 64180 killhouse Europeans_House 3
-64207 forceshield YURI 400
 64220 killhouse Chinese_House 3
 64220 killhouse USSR_House 3
 64220 killhouse Pacific_House 3
@@ -9968,7 +9662,6 @@
 64380 killhouse UnitedStates_House 3
 64380 killhouse Europeans_House 3
 64404 kill DRON
-64407 forceshield YURI 400
 64420 killhouse Chinese_House 3
 64420 killhouse USSR_House 3
 64420 killhouse Pacific_House 3
@@ -9997,7 +9690,6 @@
 64580 killhouse UnitedStates_House 3
 64580 killhouse Europeans_House 3
 64584 kill DRON
-64607 forceshield YURI 400
 64620 killhouse Chinese_House 3
 64620 killhouse USSR_House 3
 64620 killhouse Pacific_House 3
@@ -10026,7 +9718,6 @@
 64780 killhouse Pacific_House 3
 64780 killhouse UnitedStates_House 3
 64780 killhouse Europeans_House 3
-64807 forceshield YURI 400
 64820 killhouse Chinese_House 3
 64820 killhouse USSR_House 3
 64820 killhouse Pacific_House 3
@@ -10056,7 +9747,6 @@
 64980 killhouse UnitedStates_House 3
 64980 killhouse Europeans_House 3
 65004 kill DRON
-65007 forceshield YURI 400
 65020 killhouse Chinese_House 3
 65020 killhouse USSR_House 3
 65020 killhouse Pacific_House 3
@@ -10085,7 +9775,6 @@
 65180 killhouse UnitedStates_House 3
 65180 killhouse Europeans_House 3
 65184 kill DRON
-65207 forceshield YURI 400
 65220 killhouse Chinese_House 3
 65220 killhouse USSR_House 3
 65220 killhouse Pacific_House 3
@@ -10114,7 +9803,6 @@
 65380 killhouse Pacific_House 3
 65380 killhouse UnitedStates_House 3
 65380 killhouse Europeans_House 3
-65407 forceshield YURI 400
 65420 killhouse Chinese_House 3
 65420 killhouse USSR_House 3
 65420 killhouse Pacific_House 3
@@ -10144,7 +9832,6 @@
 65580 killhouse UnitedStates_House 3
 65580 killhouse Europeans_House 3
 65604 kill DRON
-65607 forceshield YURI 400
 65620 killhouse Chinese_House 3
 65620 killhouse USSR_House 3
 65620 killhouse Pacific_House 3
@@ -10173,7 +9860,6 @@
 65780 killhouse UnitedStates_House 3
 65780 killhouse Europeans_House 3
 65784 kill DRON
-65807 forceshield YURI 400
 65820 killhouse Chinese_House 3
 65820 killhouse USSR_House 3
 65820 killhouse Pacific_House 3
@@ -10202,7 +9888,7 @@
 65980 killhouse Pacific_House 3
 65980 killhouse UnitedStates_House 3
 65980 killhouse Europeans_House 3
-66007 forceshield YURI 400
+66007 forceshield YURI 30000
 66020 killhouse Chinese_House 3
 66020 killhouse USSR_House 3
 66020 killhouse Pacific_House 3
@@ -10232,7 +9918,6 @@
 66180 killhouse UnitedStates_House 3
 66180 killhouse Europeans_House 3
 66204 kill DRON
-66207 forceshield YURI 400
 66220 killhouse Chinese_House 3
 66220 killhouse USSR_House 3
 66220 killhouse Pacific_House 3
@@ -10261,7 +9946,6 @@
 66380 killhouse UnitedStates_House 3
 66380 killhouse Europeans_House 3
 66384 kill DRON
-66407 forceshield YURI 400
 66420 killhouse Chinese_House 3
 66420 killhouse USSR_House 3
 66420 killhouse Pacific_House 3
@@ -10290,7 +9974,6 @@
 66580 killhouse Pacific_House 3
 66580 killhouse UnitedStates_House 3
 66580 killhouse Europeans_House 3
-66607 forceshield YURI 400
 66620 killhouse Chinese_House 3
 66620 killhouse USSR_House 3
 66620 killhouse Pacific_House 3
@@ -10320,7 +10003,6 @@
 66780 killhouse UnitedStates_House 3
 66780 killhouse Europeans_House 3
 66804 kill DRON
-66807 forceshield YURI 400
 66820 killhouse Chinese_House 3
 66820 killhouse USSR_House 3
 66820 killhouse Pacific_House 3
@@ -10349,7 +10031,6 @@
 66980 killhouse UnitedStates_House 3
 66980 killhouse Europeans_House 3
 66984 kill DRON
-67007 forceshield YURI 400
 67020 killhouse Chinese_House 3
 67020 killhouse USSR_House 3
 67020 killhouse Pacific_House 3
@@ -10378,7 +10059,6 @@
 67180 killhouse Pacific_House 3
 67180 killhouse UnitedStates_House 3
 67180 killhouse Europeans_House 3
-67207 forceshield YURI 400
 67220 killhouse Chinese_House 3
 67220 killhouse USSR_House 3
 67220 killhouse Pacific_House 3
@@ -10408,7 +10088,6 @@
 67380 killhouse UnitedStates_House 3
 67380 killhouse Europeans_House 3
 67404 kill DRON
-67407 forceshield YURI 400
 67420 killhouse Chinese_House 3
 67420 killhouse USSR_House 3
 67420 killhouse Pacific_House 3
@@ -10437,7 +10116,6 @@
 67580 killhouse UnitedStates_House 3
 67580 killhouse Europeans_House 3
 67584 kill DRON
-67607 forceshield YURI 400
 67620 killhouse Chinese_House 3
 67620 killhouse USSR_House 3
 67620 killhouse Pacific_House 3
@@ -10466,7 +10144,6 @@
 67780 killhouse Pacific_House 3
 67780 killhouse UnitedStates_House 3
 67780 killhouse Europeans_House 3
-67807 forceshield YURI 400
 67820 killhouse Chinese_House 3
 67820 killhouse USSR_House 3
 67820 killhouse Pacific_House 3
@@ -10496,7 +10173,6 @@
 67980 killhouse UnitedStates_House 3
 67980 killhouse Europeans_House 3
 68004 kill DRON
-68007 forceshield YURI 400
 68020 killhouse Chinese_House 3
 68020 killhouse USSR_House 3
 68020 killhouse Pacific_House 3
@@ -10525,7 +10201,6 @@
 68180 killhouse UnitedStates_House 3
 68180 killhouse Europeans_House 3
 68184 kill DRON
-68207 forceshield YURI 400
 68220 killhouse Chinese_House 3
 68220 killhouse USSR_House 3
 68220 killhouse Pacific_House 3
@@ -10554,7 +10229,6 @@
 68380 killhouse Pacific_House 3
 68380 killhouse UnitedStates_House 3
 68380 killhouse Europeans_House 3
-68407 forceshield YURI 400
 68420 killhouse Chinese_House 3
 68420 killhouse USSR_House 3
 68420 killhouse Pacific_House 3
@@ -10584,7 +10258,6 @@
 68580 killhouse UnitedStates_House 3
 68580 killhouse Europeans_House 3
 68604 kill DRON
-68607 forceshield YURI 400
 68620 killhouse Chinese_House 3
 68620 killhouse USSR_House 3
 68620 killhouse Pacific_House 3
@@ -10613,7 +10286,6 @@
 68780 killhouse UnitedStates_House 3
 68780 killhouse Europeans_House 3
 68784 kill DRON
-68807 forceshield YURI 400
 68820 killhouse Chinese_House 3
 68820 killhouse USSR_House 3
 68820 killhouse Pacific_House 3
@@ -10642,7 +10314,6 @@
 68980 killhouse Pacific_House 3
 68980 killhouse UnitedStates_House 3
 68980 killhouse Europeans_House 3
-69007 forceshield YURI 400
 69020 killhouse Chinese_House 3
 69020 killhouse USSR_House 3
 69020 killhouse Pacific_House 3
@@ -10672,7 +10343,6 @@
 69180 killhouse UnitedStates_House 3
 69180 killhouse Europeans_House 3
 69204 kill DRON
-69207 forceshield YURI 400
 69220 killhouse Chinese_House 3
 69220 killhouse USSR_House 3
 69220 killhouse Pacific_House 3
@@ -10701,7 +10371,6 @@
 69380 killhouse UnitedStates_House 3
 69380 killhouse Europeans_House 3
 69384 kill DRON
-69407 forceshield YURI 400
 69420 killhouse Chinese_House 3
 69420 killhouse USSR_House 3
 69420 killhouse Pacific_House 3
@@ -10730,7 +10399,6 @@
 69580 killhouse Pacific_House 3
 69580 killhouse UnitedStates_House 3
 69580 killhouse Europeans_House 3
-69607 forceshield YURI 400
 69620 killhouse Chinese_House 3
 69620 killhouse USSR_House 3
 69620 killhouse Pacific_House 3
@@ -10760,7 +10428,6 @@
 69780 killhouse UnitedStates_House 3
 69780 killhouse Europeans_House 3
 69804 kill DRON
-69807 forceshield YURI 400
 69820 killhouse Chinese_House 3
 69820 killhouse USSR_House 3
 69820 killhouse Pacific_House 3
@@ -10789,7 +10456,6 @@
 69980 killhouse UnitedStates_House 3
 69980 killhouse Europeans_House 3
 69984 kill DRON
-70007 forceshield YURI 400
 70020 killhouse Chinese_House 3
 70020 killhouse USSR_House 3
 70020 killhouse Pacific_House 3
@@ -10818,7 +10484,6 @@
 70180 killhouse Pacific_House 3
 70180 killhouse UnitedStates_House 3
 70180 killhouse Europeans_House 3
-70207 forceshield YURI 400
 70220 killhouse Chinese_House 3
 70220 killhouse USSR_House 3
 70220 killhouse Pacific_House 3
@@ -10848,7 +10513,6 @@
 70380 killhouse UnitedStates_House 3
 70380 killhouse Europeans_House 3
 70404 kill DRON
-70407 forceshield YURI 400
 70420 killhouse Chinese_House 3
 70420 killhouse USSR_House 3
 70420 killhouse Pacific_House 3
@@ -10877,7 +10541,6 @@
 70580 killhouse UnitedStates_House 3
 70580 killhouse Europeans_House 3
 70584 kill DRON
-70607 forceshield YURI 400
 70620 killhouse Chinese_House 3
 70620 killhouse USSR_House 3
 70620 killhouse Pacific_House 3
@@ -10906,7 +10569,6 @@
 70780 killhouse Pacific_House 3
 70780 killhouse UnitedStates_House 3
 70780 killhouse Europeans_House 3
-70807 forceshield YURI 400
 70820 killhouse Chinese_House 3
 70820 killhouse USSR_House 3
 70820 killhouse Pacific_House 3
@@ -10936,7 +10598,6 @@
 70980 killhouse UnitedStates_House 3
 70980 killhouse Europeans_House 3
 71004 kill DRON
-71007 forceshield YURI 400
 71020 killhouse Chinese_House 3
 71020 killhouse USSR_House 3
 71020 killhouse Pacific_House 3
@@ -10965,7 +10626,6 @@
 71180 killhouse UnitedStates_House 3
 71180 killhouse Europeans_House 3
 71184 kill DRON
-71207 forceshield YURI 400
 71220 killhouse Chinese_House 3
 71220 killhouse USSR_House 3
 71220 killhouse Pacific_House 3
@@ -10994,7 +10654,6 @@
 71380 killhouse Pacific_House 3
 71380 killhouse UnitedStates_House 3
 71380 killhouse Europeans_House 3
-71407 forceshield YURI 400
 71420 killhouse Chinese_House 3
 71420 killhouse USSR_House 3
 71420 killhouse Pacific_House 3
@@ -11024,7 +10683,6 @@
 71580 killhouse UnitedStates_House 3
 71580 killhouse Europeans_House 3
 71604 kill DRON
-71607 forceshield YURI 400
 71620 killhouse Chinese_House 3
 71620 killhouse USSR_House 3
 71620 killhouse Pacific_House 3
@@ -11053,7 +10711,6 @@
 71780 killhouse UnitedStates_House 3
 71780 killhouse Europeans_House 3
 71784 kill DRON
-71807 forceshield YURI 400
 71820 killhouse Chinese_House 3
 71820 killhouse USSR_House 3
 71820 killhouse Pacific_House 3
@@ -11082,7 +10739,7 @@
 71980 killhouse Pacific_House 3
 71980 killhouse UnitedStates_House 3
 71980 killhouse Europeans_House 3
-72007 forceshield YURI 400
+72007 forceshield YURI 30000
 72020 killhouse Chinese_House 3
 72020 killhouse USSR_House 3
 72020 killhouse Pacific_House 3
@@ -11112,7 +10769,6 @@
 72180 killhouse UnitedStates_House 3
 72180 killhouse Europeans_House 3
 72204 kill DRON
-72207 forceshield YURI 400
 72220 killhouse Chinese_House 3
 72220 killhouse USSR_House 3
 72220 killhouse Pacific_House 3
@@ -11141,7 +10797,6 @@
 72380 killhouse UnitedStates_House 3
 72380 killhouse Europeans_House 3
 72384 kill DRON
-72407 forceshield YURI 400
 72420 killhouse Chinese_House 3
 72420 killhouse USSR_House 3
 72420 killhouse Pacific_House 3
@@ -11170,7 +10825,6 @@
 72580 killhouse Pacific_House 3
 72580 killhouse UnitedStates_House 3
 72580 killhouse Europeans_House 3
-72607 forceshield YURI 400
 72620 killhouse Chinese_House 3
 72620 killhouse USSR_House 3
 72620 killhouse Pacific_House 3
@@ -11200,7 +10854,6 @@
 72780 killhouse UnitedStates_House 3
 72780 killhouse Europeans_House 3
 72804 kill DRON
-72807 forceshield YURI 400
 72820 killhouse Chinese_House 3
 72820 killhouse USSR_House 3
 72820 killhouse Pacific_House 3
@@ -11229,7 +10882,6 @@
 72980 killhouse UnitedStates_House 3
 72980 killhouse Europeans_House 3
 72984 kill DRON
-73007 forceshield YURI 400
 73020 killhouse Chinese_House 3
 73020 killhouse USSR_House 3
 73020 killhouse Pacific_House 3
@@ -11258,7 +10910,6 @@
 73180 killhouse Pacific_House 3
 73180 killhouse UnitedStates_House 3
 73180 killhouse Europeans_House 3
-73207 forceshield YURI 400
 73220 killhouse Chinese_House 3
 73220 killhouse USSR_House 3
 73220 killhouse Pacific_House 3
@@ -11288,7 +10939,6 @@
 73380 killhouse UnitedStates_House 3
 73380 killhouse Europeans_House 3
 73404 kill DRON
-73407 forceshield YURI 400
 73420 killhouse Chinese_House 3
 73420 killhouse USSR_House 3
 73420 killhouse Pacific_House 3
@@ -11317,7 +10967,6 @@
 73580 killhouse UnitedStates_House 3
 73580 killhouse Europeans_House 3
 73584 kill DRON
-73607 forceshield YURI 400
 73620 killhouse Chinese_House 3
 73620 killhouse USSR_House 3
 73620 killhouse Pacific_House 3
@@ -11346,7 +10995,6 @@
 73780 killhouse Pacific_House 3
 73780 killhouse UnitedStates_House 3
 73780 killhouse Europeans_House 3
-73807 forceshield YURI 400
 73820 killhouse Chinese_House 3
 73820 killhouse USSR_House 3
 73820 killhouse Pacific_House 3
@@ -11376,7 +11024,6 @@
 73980 killhouse UnitedStates_House 3
 73980 killhouse Europeans_House 3
 74004 kill DRON
-74007 forceshield YURI 400
 74020 killhouse Chinese_House 3
 74020 killhouse USSR_House 3
 74020 killhouse Pacific_House 3
@@ -11405,7 +11052,6 @@
 74180 killhouse UnitedStates_House 3
 74180 killhouse Europeans_House 3
 74184 kill DRON
-74207 forceshield YURI 400
 74220 killhouse Chinese_House 3
 74220 killhouse USSR_House 3
 74220 killhouse Pacific_House 3
@@ -11434,7 +11080,6 @@
 74380 killhouse Pacific_House 3
 74380 killhouse UnitedStates_House 3
 74380 killhouse Europeans_House 3
-74407 forceshield YURI 400
 74420 killhouse Chinese_House 3
 74420 killhouse USSR_House 3
 74420 killhouse Pacific_House 3
@@ -11464,7 +11109,6 @@
 74580 killhouse UnitedStates_House 3
 74580 killhouse Europeans_House 3
 74604 kill DRON
-74607 forceshield YURI 400
 74620 killhouse Chinese_House 3
 74620 killhouse USSR_House 3
 74620 killhouse Pacific_House 3
@@ -11493,7 +11137,6 @@
 74780 killhouse UnitedStates_House 3
 74780 killhouse Europeans_House 3
 74784 kill DRON
-74807 forceshield YURI 400
 74820 killhouse Chinese_House 3
 74820 killhouse USSR_House 3
 74820 killhouse Pacific_House 3
@@ -11522,7 +11165,6 @@
 74980 killhouse Pacific_House 3
 74980 killhouse UnitedStates_House 3
 74980 killhouse Europeans_House 3
-75007 forceshield YURI 400
 75020 killhouse Chinese_House 3
 75020 killhouse USSR_House 3
 75020 killhouse Pacific_House 3
@@ -11552,7 +11194,6 @@
 75180 killhouse UnitedStates_House 3
 75180 killhouse Europeans_House 3
 75204 kill DRON
-75207 forceshield YURI 400
 75220 killhouse Chinese_House 3
 75220 killhouse USSR_House 3
 75220 killhouse Pacific_House 3
@@ -11581,7 +11222,6 @@
 75380 killhouse UnitedStates_House 3
 75380 killhouse Europeans_House 3
 75384 kill DRON
-75407 forceshield YURI 400
 75420 killhouse Chinese_House 3
 75420 killhouse USSR_House 3
 75420 killhouse Pacific_House 3
@@ -11610,7 +11250,6 @@
 75580 killhouse Pacific_House 3
 75580 killhouse UnitedStates_House 3
 75580 killhouse Europeans_House 3
-75607 forceshield YURI 400
 75620 killhouse Chinese_House 3
 75620 killhouse USSR_House 3
 75620 killhouse Pacific_House 3
@@ -11640,7 +11279,6 @@
 75780 killhouse UnitedStates_House 3
 75780 killhouse Europeans_House 3
 75804 kill DRON
-75807 forceshield YURI 400
 75820 killhouse Chinese_House 3
 75820 killhouse USSR_House 3
 75820 killhouse Pacific_House 3
@@ -11669,7 +11307,6 @@
 75980 killhouse UnitedStates_House 3
 75980 killhouse Europeans_House 3
 75984 kill DRON
-76007 forceshield YURI 400
 76020 killhouse Chinese_House 3
 76020 killhouse USSR_House 3
 76020 killhouse Pacific_House 3
@@ -11698,7 +11335,6 @@
 76180 killhouse Pacific_House 3
 76180 killhouse UnitedStates_House 3
 76180 killhouse Europeans_House 3
-76207 forceshield YURI 400
 76220 killhouse Chinese_House 3
 76220 killhouse USSR_House 3
 76220 killhouse Pacific_House 3
@@ -11728,7 +11364,6 @@
 76380 killhouse UnitedStates_House 3
 76380 killhouse Europeans_House 3
 76404 kill DRON
-76407 forceshield YURI 400
 76420 killhouse Chinese_House 3
 76420 killhouse USSR_House 3
 76420 killhouse Pacific_House 3
@@ -11757,7 +11392,6 @@
 76580 killhouse UnitedStates_House 3
 76580 killhouse Europeans_House 3
 76584 kill DRON
-76607 forceshield YURI 400
 76620 killhouse Chinese_House 3
 76620 killhouse USSR_House 3
 76620 killhouse Pacific_House 3
@@ -11786,7 +11420,6 @@
 76780 killhouse Pacific_House 3
 76780 killhouse UnitedStates_House 3
 76780 killhouse Europeans_House 3
-76807 forceshield YURI 400
 76820 killhouse Chinese_House 3
 76820 killhouse USSR_House 3
 76820 killhouse Pacific_House 3
@@ -11816,7 +11449,6 @@
 76980 killhouse UnitedStates_House 3
 76980 killhouse Europeans_House 3
 77004 kill DRON
-77007 forceshield YURI 400
 77020 killhouse Chinese_House 3
 77020 killhouse USSR_House 3
 77020 killhouse Pacific_House 3
@@ -11845,7 +11477,6 @@
 77180 killhouse UnitedStates_House 3
 77180 killhouse Europeans_House 3
 77184 kill DRON
-77207 forceshield YURI 400
 77220 killhouse Chinese_House 3
 77220 killhouse USSR_House 3
 77220 killhouse Pacific_House 3
@@ -11874,7 +11505,6 @@
 77380 killhouse Pacific_House 3
 77380 killhouse UnitedStates_House 3
 77380 killhouse Europeans_House 3
-77407 forceshield YURI 400
 77420 killhouse Chinese_House 3
 77420 killhouse USSR_House 3
 77420 killhouse Pacific_House 3
@@ -11904,7 +11534,6 @@
 77580 killhouse UnitedStates_House 3
 77580 killhouse Europeans_House 3
 77604 kill DRON
-77607 forceshield YURI 400
 77620 killhouse Chinese_House 3
 77620 killhouse USSR_House 3
 77620 killhouse Pacific_House 3
@@ -11933,7 +11562,6 @@
 77780 killhouse UnitedStates_House 3
 77780 killhouse Europeans_House 3
 77784 kill DRON
-77807 forceshield YURI 400
 77820 killhouse Chinese_House 3
 77820 killhouse USSR_House 3
 77820 killhouse Pacific_House 3
@@ -11962,7 +11590,7 @@
 77980 killhouse Pacific_House 3
 77980 killhouse UnitedStates_House 3
 77980 killhouse Europeans_House 3
-78007 forceshield YURI 400
+78007 forceshield YURI 30000
 78020 killhouse Chinese_House 3
 78020 killhouse USSR_House 3
 78020 killhouse Pacific_House 3
@@ -11992,7 +11620,6 @@
 78180 killhouse UnitedStates_House 3
 78180 killhouse Europeans_House 3
 78204 kill DRON
-78207 forceshield YURI 400
 78220 killhouse Chinese_House 3
 78220 killhouse USSR_House 3
 78220 killhouse Pacific_House 3
@@ -12021,7 +11648,6 @@
 78380 killhouse UnitedStates_House 3
 78380 killhouse Europeans_House 3
 78384 kill DRON
-78407 forceshield YURI 400
 78420 killhouse Chinese_House 3
 78420 killhouse USSR_House 3
 78420 killhouse Pacific_House 3
@@ -12050,7 +11676,6 @@
 78580 killhouse Pacific_House 3
 78580 killhouse UnitedStates_House 3
 78580 killhouse Europeans_House 3
-78607 forceshield YURI 400
 78620 killhouse Chinese_House 3
 78620 killhouse USSR_House 3
 78620 killhouse Pacific_House 3
@@ -12080,7 +11705,6 @@
 78780 killhouse UnitedStates_House 3
 78780 killhouse Europeans_House 3
 78804 kill DRON
-78807 forceshield YURI 400
 78820 killhouse Chinese_House 3
 78820 killhouse USSR_House 3
 78820 killhouse Pacific_House 3
@@ -12109,7 +11733,6 @@
 78980 killhouse UnitedStates_House 3
 78980 killhouse Europeans_House 3
 78984 kill DRON
-79007 forceshield YURI 400
 79020 killhouse Chinese_House 3
 79020 killhouse USSR_House 3
 79020 killhouse Pacific_House 3
@@ -12138,7 +11761,6 @@
 79180 killhouse Pacific_House 3
 79180 killhouse UnitedStates_House 3
 79180 killhouse Europeans_House 3
-79207 forceshield YURI 400
 79220 killhouse Chinese_House 3
 79220 killhouse USSR_House 3
 79220 killhouse Pacific_House 3
@@ -12168,7 +11790,6 @@
 79380 killhouse UnitedStates_House 3
 79380 killhouse Europeans_House 3
 79404 kill DRON
-79407 forceshield YURI 400
 79420 killhouse Chinese_House 3
 79420 killhouse USSR_House 3
 79420 killhouse Pacific_House 3
@@ -12197,7 +11818,6 @@
 79580 killhouse UnitedStates_House 3
 79580 killhouse Europeans_House 3
 79584 kill DRON
-79607 forceshield YURI 400
 79620 killhouse Chinese_House 3
 79620 killhouse USSR_House 3
 79620 killhouse Pacific_House 3
@@ -12226,7 +11846,6 @@
 79780 killhouse Pacific_House 3
 79780 killhouse UnitedStates_House 3
 79780 killhouse Europeans_House 3
-79807 forceshield YURI 400
 79820 killhouse Chinese_House 3
 79820 killhouse USSR_House 3
 79820 killhouse Pacific_House 3
@@ -12256,7 +11875,6 @@
 79980 killhouse UnitedStates_House 3
 79980 killhouse Europeans_House 3
 80004 kill DRON
-80007 forceshield YURI 400
 80020 killhouse Chinese_House 3
 80020 killhouse USSR_House 3
 80020 killhouse Pacific_House 3
@@ -12285,7 +11903,6 @@
 80180 killhouse UnitedStates_House 3
 80180 killhouse Europeans_House 3
 80184 kill DRON
-80207 forceshield YURI 400
 80220 killhouse Chinese_House 3
 80220 killhouse USSR_House 3
 80220 killhouse Pacific_House 3
@@ -12314,7 +11931,6 @@
 80380 killhouse Pacific_House 3
 80380 killhouse UnitedStates_House 3
 80380 killhouse Europeans_House 3
-80407 forceshield YURI 400
 80420 killhouse Chinese_House 3
 80420 killhouse USSR_House 3
 80420 killhouse Pacific_House 3
@@ -12344,7 +11960,6 @@
 80580 killhouse UnitedStates_House 3
 80580 killhouse Europeans_House 3
 80604 kill DRON
-80607 forceshield YURI 400
 80620 killhouse Chinese_House 3
 80620 killhouse USSR_House 3
 80620 killhouse Pacific_House 3
@@ -12373,7 +11988,6 @@
 80780 killhouse UnitedStates_House 3
 80780 killhouse Europeans_House 3
 80784 kill DRON
-80807 forceshield YURI 400
 80820 killhouse Chinese_House 3
 80820 killhouse USSR_House 3
 80820 killhouse Pacific_House 3
@@ -12402,7 +12016,6 @@
 80980 killhouse Pacific_House 3
 80980 killhouse UnitedStates_House 3
 80980 killhouse Europeans_House 3
-81007 forceshield YURI 400
 81020 killhouse Chinese_House 3
 81020 killhouse USSR_House 3
 81020 killhouse Pacific_House 3
@@ -12432,7 +12045,6 @@
 81180 killhouse UnitedStates_House 3
 81180 killhouse Europeans_House 3
 81204 kill DRON
-81207 forceshield YURI 400
 81220 killhouse Chinese_House 3
 81220 killhouse USSR_House 3
 81220 killhouse Pacific_House 3
@@ -12461,7 +12073,6 @@
 81380 killhouse UnitedStates_House 3
 81380 killhouse Europeans_House 3
 81384 kill DRON
-81407 forceshield YURI 400
 81420 killhouse Chinese_House 3
 81420 killhouse USSR_House 3
 81420 killhouse Pacific_House 3
@@ -12490,7 +12101,6 @@
 81580 killhouse Pacific_House 3
 81580 killhouse UnitedStates_House 3
 81580 killhouse Europeans_House 3
-81607 forceshield YURI 400
 81620 killhouse Chinese_House 3
 81620 killhouse USSR_House 3
 81620 killhouse Pacific_House 3
@@ -12520,7 +12130,6 @@
 81780 killhouse UnitedStates_House 3
 81780 killhouse Europeans_House 3
 81804 kill DRON
-81807 forceshield YURI 400
 81820 killhouse Chinese_House 3
 81820 killhouse USSR_House 3
 81820 killhouse Pacific_House 3
@@ -12549,7 +12158,6 @@
 81980 killhouse UnitedStates_House 3
 81980 killhouse Europeans_House 3
 81984 kill DRON
-82007 forceshield YURI 400
 82020 killhouse Chinese_House 3
 82020 killhouse USSR_House 3
 82020 killhouse Pacific_House 3
@@ -12578,7 +12186,6 @@
 82180 killhouse Pacific_House 3
 82180 killhouse UnitedStates_House 3
 82180 killhouse Europeans_House 3
-82207 forceshield YURI 400
 82220 killhouse Chinese_House 3
 82220 killhouse USSR_House 3
 82220 killhouse Pacific_House 3
@@ -12608,7 +12215,6 @@
 82380 killhouse UnitedStates_House 3
 82380 killhouse Europeans_House 3
 82404 kill DRON
-82407 forceshield YURI 400
 82420 killhouse Chinese_House 3
 82420 killhouse USSR_House 3
 82420 killhouse Pacific_House 3
@@ -12637,7 +12243,6 @@
 82580 killhouse UnitedStates_House 3
 82580 killhouse Europeans_House 3
 82584 kill DRON
-82607 forceshield YURI 400
 82620 killhouse Chinese_House 3
 82620 killhouse USSR_House 3
 82620 killhouse Pacific_House 3
@@ -12666,7 +12271,6 @@
 82780 killhouse Pacific_House 3
 82780 killhouse UnitedStates_House 3
 82780 killhouse Europeans_House 3
-82807 forceshield YURI 400
 82820 killhouse Chinese_House 3
 82820 killhouse USSR_House 3
 82820 killhouse Pacific_House 3
@@ -12696,7 +12300,6 @@
 82980 killhouse UnitedStates_House 3
 82980 killhouse Europeans_House 3
 83004 kill DRON
-83007 forceshield YURI 400
 83020 killhouse Chinese_House 3
 83020 killhouse USSR_House 3
 83020 killhouse Pacific_House 3
@@ -12725,7 +12328,6 @@
 83180 killhouse UnitedStates_House 3
 83180 killhouse Europeans_House 3
 83184 kill DRON
-83207 forceshield YURI 400
 83220 killhouse Chinese_House 3
 83220 killhouse USSR_House 3
 83220 killhouse Pacific_House 3
@@ -12754,7 +12356,6 @@
 83380 killhouse Pacific_House 3
 83380 killhouse UnitedStates_House 3
 83380 killhouse Europeans_House 3
-83407 forceshield YURI 400
 83420 killhouse Chinese_House 3
 83420 killhouse USSR_House 3
 83420 killhouse Pacific_House 3
@@ -12784,7 +12385,6 @@
 83580 killhouse UnitedStates_House 3
 83580 killhouse Europeans_House 3
 83604 kill DRON
-83607 forceshield YURI 400
 83620 killhouse Chinese_House 3
 83620 killhouse USSR_House 3
 83620 killhouse Pacific_House 3
@@ -12813,7 +12413,6 @@
 83780 killhouse UnitedStates_House 3
 83780 killhouse Europeans_House 3
 83784 kill DRON
-83807 forceshield YURI 400
 83820 killhouse Chinese_House 3
 83820 killhouse USSR_House 3
 83820 killhouse Pacific_House 3
@@ -12842,7 +12441,7 @@
 83980 killhouse Pacific_House 3
 83980 killhouse UnitedStates_House 3
 83980 killhouse Europeans_House 3
-84007 forceshield YURI 400
+84007 forceshield YURI 30000
 84020 killhouse Chinese_House 3
 84020 killhouse USSR_House 3
 84020 killhouse Pacific_House 3
@@ -12872,7 +12471,6 @@
 84180 killhouse UnitedStates_House 3
 84180 killhouse Europeans_House 3
 84204 kill DRON
-84207 forceshield YURI 400
 84220 killhouse Chinese_House 3
 84220 killhouse USSR_House 3
 84220 killhouse Pacific_House 3
@@ -12901,7 +12499,6 @@
 84380 killhouse UnitedStates_House 3
 84380 killhouse Europeans_House 3
 84384 kill DRON
-84407 forceshield YURI 400
 84420 killhouse Chinese_House 3
 84420 killhouse USSR_House 3
 84420 killhouse Pacific_House 3
@@ -12930,7 +12527,6 @@
 84580 killhouse Pacific_House 3
 84580 killhouse UnitedStates_House 3
 84580 killhouse Europeans_House 3
-84607 forceshield YURI 400
 84620 killhouse Chinese_House 3
 84620 killhouse USSR_House 3
 84620 killhouse Pacific_House 3
@@ -12960,7 +12556,6 @@
 84780 killhouse UnitedStates_House 3
 84780 killhouse Europeans_House 3
 84804 kill DRON
-84807 forceshield YURI 400
 84820 killhouse Chinese_House 3
 84820 killhouse USSR_House 3
 84820 killhouse Pacific_House 3
@@ -12989,7 +12584,6 @@
 84980 killhouse UnitedStates_House 3
 84980 killhouse Europeans_House 3
 84984 kill DRON
-85007 forceshield YURI 400
 85020 killhouse Chinese_House 3
 85020 killhouse USSR_House 3
 85020 killhouse Pacific_House 3
@@ -13018,7 +12612,6 @@
 85180 killhouse Pacific_House 3
 85180 killhouse UnitedStates_House 3
 85180 killhouse Europeans_House 3
-85207 forceshield YURI 400
 85220 killhouse Chinese_House 3
 85220 killhouse USSR_House 3
 85220 killhouse Pacific_House 3
@@ -13048,7 +12641,6 @@
 85380 killhouse UnitedStates_House 3
 85380 killhouse Europeans_House 3
 85404 kill DRON
-85407 forceshield YURI 400
 85420 killhouse Chinese_House 3
 85420 killhouse USSR_House 3
 85420 killhouse Pacific_House 3
@@ -13077,7 +12669,6 @@
 85580 killhouse UnitedStates_House 3
 85580 killhouse Europeans_House 3
 85584 kill DRON
-85607 forceshield YURI 400
 85620 killhouse Chinese_House 3
 85620 killhouse USSR_House 3
 85620 killhouse Pacific_House 3
@@ -13106,7 +12697,6 @@
 85780 killhouse Pacific_House 3
 85780 killhouse UnitedStates_House 3
 85780 killhouse Europeans_House 3
-85807 forceshield YURI 400
 85820 killhouse Chinese_House 3
 85820 killhouse USSR_House 3
 85820 killhouse Pacific_House 3
@@ -13136,7 +12726,6 @@
 85980 killhouse UnitedStates_House 3
 85980 killhouse Europeans_House 3
 86004 kill DRON
-86007 forceshield YURI 400
 86020 killhouse Chinese_House 3
 86020 killhouse USSR_House 3
 86020 killhouse Pacific_House 3
@@ -13165,7 +12754,6 @@
 86180 killhouse UnitedStates_House 3
 86180 killhouse Europeans_House 3
 86184 kill DRON
-86207 forceshield YURI 400
 86220 killhouse Chinese_House 3
 86220 killhouse USSR_House 3
 86220 killhouse Pacific_House 3
@@ -13194,7 +12782,6 @@
 86380 killhouse Pacific_House 3
 86380 killhouse UnitedStates_House 3
 86380 killhouse Europeans_House 3
-86407 forceshield YURI 400
 86420 killhouse Chinese_House 3
 86420 killhouse USSR_House 3
 86420 killhouse Pacific_House 3
@@ -13224,7 +12811,6 @@
 86580 killhouse UnitedStates_House 3
 86580 killhouse Europeans_House 3
 86604 kill DRON
-86607 forceshield YURI 400
 86620 killhouse Chinese_House 3
 86620 killhouse USSR_House 3
 86620 killhouse Pacific_House 3
@@ -13253,7 +12839,6 @@
 86780 killhouse UnitedStates_House 3
 86780 killhouse Europeans_House 3
 86784 kill DRON
-86807 forceshield YURI 400
 86820 killhouse Chinese_House 3
 86820 killhouse USSR_House 3
 86820 killhouse Pacific_House 3
@@ -13282,7 +12867,6 @@
 86980 killhouse Pacific_House 3
 86980 killhouse UnitedStates_House 3
 86980 killhouse Europeans_House 3
-87007 forceshield YURI 400
 87020 killhouse Chinese_House 3
 87020 killhouse USSR_House 3
 87020 killhouse Pacific_House 3
@@ -13312,7 +12896,6 @@
 87180 killhouse UnitedStates_House 3
 87180 killhouse Europeans_House 3
 87204 kill DRON
-87207 forceshield YURI 400
 87220 killhouse Chinese_House 3
 87220 killhouse USSR_House 3
 87220 killhouse Pacific_House 3
@@ -13341,7 +12924,6 @@
 87380 killhouse UnitedStates_House 3
 87380 killhouse Europeans_House 3
 87384 kill DRON
-87407 forceshield YURI 400
 87420 killhouse Chinese_House 3
 87420 killhouse USSR_House 3
 87420 killhouse Pacific_House 3
@@ -13370,7 +12952,6 @@
 87580 killhouse Pacific_House 3
 87580 killhouse UnitedStates_House 3
 87580 killhouse Europeans_House 3
-87607 forceshield YURI 400
 87620 killhouse Chinese_House 3
 87620 killhouse USSR_House 3
 87620 killhouse Pacific_House 3
@@ -13400,7 +12981,6 @@
 87780 killhouse UnitedStates_House 3
 87780 killhouse Europeans_House 3
 87804 kill DRON
-87807 forceshield YURI 400
 87820 killhouse Chinese_House 3
 87820 killhouse USSR_House 3
 87820 killhouse Pacific_House 3
@@ -13429,7 +13009,6 @@
 87980 killhouse UnitedStates_House 3
 87980 killhouse Europeans_House 3
 87984 kill DRON
-88007 forceshield YURI 400
 88020 killhouse Chinese_House 3
 88020 killhouse USSR_House 3
 88020 killhouse Pacific_House 3
@@ -13458,7 +13037,6 @@
 88180 killhouse Pacific_House 3
 88180 killhouse UnitedStates_House 3
 88180 killhouse Europeans_House 3
-88207 forceshield YURI 400
 88220 killhouse Chinese_House 3
 88220 killhouse USSR_House 3
 88220 killhouse Pacific_House 3
@@ -13488,7 +13066,6 @@
 88380 killhouse UnitedStates_House 3
 88380 killhouse Europeans_House 3
 88404 kill DRON
-88407 forceshield YURI 400
 88420 killhouse Chinese_House 3
 88420 killhouse USSR_House 3
 88420 killhouse Pacific_House 3
@@ -13517,7 +13094,6 @@
 88580 killhouse UnitedStates_House 3
 88580 killhouse Europeans_House 3
 88584 kill DRON
-88607 forceshield YURI 400
 88620 killhouse Chinese_House 3
 88620 killhouse USSR_House 3
 88620 killhouse Pacific_House 3
@@ -13546,7 +13122,6 @@
 88780 killhouse Pacific_House 3
 88780 killhouse UnitedStates_House 3
 88780 killhouse Europeans_House 3
-88807 forceshield YURI 400
 88820 killhouse Chinese_House 3
 88820 killhouse USSR_House 3
 88820 killhouse Pacific_House 3
@@ -13576,7 +13151,6 @@
 88980 killhouse UnitedStates_House 3
 88980 killhouse Europeans_House 3
 89004 kill DRON
-89007 forceshield YURI 400
 89020 killhouse Chinese_House 3
 89020 killhouse USSR_House 3
 89020 killhouse Pacific_House 3
@@ -13605,7 +13179,6 @@
 89180 killhouse UnitedStates_House 3
 89180 killhouse Europeans_House 3
 89184 kill DRON
-89207 forceshield YURI 400
 89220 killhouse Chinese_House 3
 89220 killhouse USSR_House 3
 89220 killhouse Pacific_House 3
@@ -13634,7 +13207,6 @@
 89380 killhouse Pacific_House 3
 89380 killhouse UnitedStates_House 3
 89380 killhouse Europeans_House 3
-89407 forceshield YURI 400
 89420 killhouse Chinese_House 3
 89420 killhouse USSR_House 3
 89420 killhouse Pacific_House 3
@@ -13664,7 +13236,6 @@
 89580 killhouse UnitedStates_House 3
 89580 killhouse Europeans_House 3
 89604 kill DRON
-89607 forceshield YURI 400
 89620 killhouse Chinese_House 3
 89620 killhouse USSR_House 3
 89620 killhouse Pacific_House 3
@@ -13693,7 +13264,6 @@
 89780 killhouse UnitedStates_House 3
 89780 killhouse Europeans_House 3
 89784 kill DRON
-89807 forceshield YURI 400
 89820 killhouse Chinese_House 3
 89820 killhouse USSR_House 3
 89820 killhouse Pacific_House 3
