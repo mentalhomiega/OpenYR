@@ -1,0 +1,41 @@
+; The guest of lan-surrender-host.txt: joins, accepts, and at frame 800 picks Leave Match and Surrender.
+; Expected: see lan-surrender-host.txt.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -BinDir <copy of bin\Release> -Script src-agent125/tests/autotest/lan-surrender-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 300 -Filter "UISCRIPT|AUTOTEST|Game end|Exception" -Settings "[MultiPlayer]<newline>Handle=Guest2"
+; Manual: needs the host (see above).
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui waittext Hosty's Game 240
+ui wait 1000
+ui choose Hosty's Game
+ui wait 500
+ui press Join
+ui waitfor accept 30
+ui wait 3000
+ui press Accept
+ui wait 5000
+ui shot lan-surrender-guest-room
+0 continuelose
+0 keepscore
+40 select AMCV
+60 command DeployObject
+800 command Options
+ui waitfor abort 120
+ui wait 800
+ui click abort
+ui wait 1000
+ui shot lan-surrender-guest-leave
+ui click restart
+ui waitfor continue 120
+ui wait 1500
+ui text #table
+ui shot lan-surrender-guest-score
+ui wait 3000
+ui click continue
+ui waitfor new 60
+ui wait 1500
+ui quit
