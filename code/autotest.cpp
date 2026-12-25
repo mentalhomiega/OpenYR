@@ -502,6 +502,9 @@ int WaitBegan = 0;
 bool TriggerLog = false;
 std::map<TriggerTypeClass const *, int> TriggerSprings;
 
+// How many springs of one trigger type are written to the log. waittrigger and triggercoverage count them all.
+int const MAX_LOGGED_SPRINGS = 10000;
+
 
 // The first type in the list whose name matches, ignoring case, or NULL.
 template<class T>
@@ -13809,8 +13812,13 @@ void AutoTest_Trigger_Sprung(TriggerTypeClass const * type)
 	if (!Active || type == NULL) {
 		return;
 	}
-	TriggerSprings[type]++;
+	// A map can hold triggers that spring on every frame, whose lines alone would fill the log file.
+	int const springs = ++TriggerSprings[type];
 	AgentBridge_Trigger_Sprung(type);
+	if (springs > MAX_LOGGED_SPRINGS) {
+		return;
+	}
+	DebugString("AUTOTEST   sprung %s '%s' frame %d%s\n", (char const *)type->IniName, (char const *)type->GivenName, Frame, springs == MAX_LOGGED_SPRINGS ? ", not logged from here on" : "");
 	if (TriggerLog) {
 		DebugString("AUTOTEST trigger fired frame %d: %s %s house %s\n", Frame, (char const *)type->IniName, (char const *)type->GivenName, type->House != NULL ? type->House->Class->Name() : "NOHOUSE");
 	}
