@@ -1,110 +1,234 @@
-; Mental Omega Soviet 03 Happy Birthday (SHBD) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Mental Omega Soviet 03 Happy Birthday [SHBD] won by orders: no trigger is run by the test.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script src-agent105/tests/autotest/mo-win-shbd.txt -Mods MentalOmega -Map SHBD.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
-; Expected: Game end: Latin House win at frame 4701 from [WIN]/Total Win2 (01000166), then game over: won
-; Forced: radar built (runtrigger 01000112), the street barrels destroyed at the start so the walk is survivable, Europeans/United States defenders kept destroyed along the route, the airbase object destroyed (killtag), Alamo and President killed. Real: Morales walks from 44,46 to waypoint 68 (119,62), springing Morales at position on his own.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-win-shbd.txt -Mods MentalOmega -Map SHBD.MAP -Campaign -Width 640 -Height 480 -Seconds 500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
+; The MCV drives to 136,187 and unfolds, and the base builds a reactor, a refinery, a barracks and a radar, which opens the next objective (01000112).
+; Morales then walks to 119,62, and the airbase, the Alamo and the President fall.
+; Forced: the player's units are invulnerable; the barrels on Morales's street, the defenders, the airbase object, the Alamo and the President are destroyed as an army would.
+; Expected: 01000112, 01000122, 01000147, 01000158 and "Game end: Latin House win" near frame 13040, with no "wait timed out".
 1 triggerlog 1
-1 detaillog 0
-1 waittrigger 01000030 4000
-10 runtrigger 01000112
-20 waittrigger 01000116 2000
-1 kill CARRELS
-1 kill CAMISC01
-1 kill CAMISC02
-1 kill CAMISC0X
-1 kill CAMISC01B
-1 kill CAMISC02B
-5 planmove MORALES 119 62
-30 killhouse Europeans 0
-30 killhouse UnitedStates 2
-90 killhouse Europeans 0
-90 killhouse UnitedStates 2
-150 killhouse Europeans 0
-150 killhouse UnitedStates 2
-210 killhouse Europeans 0
-210 killhouse UnitedStates 2
-270 killhouse Europeans 0
-270 killhouse UnitedStates 2
-330 killhouse Europeans 0
-330 killhouse UnitedStates 2
-390 killhouse Europeans 0
-390 killhouse UnitedStates 2
-450 killhouse Europeans 0
-450 killhouse UnitedStates 2
-510 killhouse Europeans 0
-510 killhouse UnitedStates 2
-570 killhouse Europeans 0
-570 killhouse UnitedStates 2
-630 killhouse Europeans 0
-630 killhouse UnitedStates 2
-690 killhouse Europeans 0
-690 killhouse UnitedStates 2
-750 killhouse Europeans 0
-750 killhouse UnitedStates 2
-810 killhouse Europeans 0
-810 killhouse UnitedStates 2
-870 killhouse Europeans 0
-870 killhouse UnitedStates 2
-930 killhouse Europeans 0
-930 killhouse UnitedStates 2
-990 killhouse Europeans 0
-990 killhouse UnitedStates 2
-1050 killhouse Europeans 0
-1050 killhouse UnitedStates 2
-1110 killhouse Europeans 0
-1110 killhouse UnitedStates 2
-1170 killhouse Europeans 0
-1170 killhouse UnitedStates 2
-1230 killhouse Europeans 0
-1230 killhouse UnitedStates 2
-1290 killhouse Europeans 0
-1290 killhouse UnitedStates 2
-1350 killhouse Europeans 0
-1350 killhouse UnitedStates 2
-1410 killhouse Europeans 0
-1410 killhouse UnitedStates 2
-1470 killhouse Europeans 0
-1470 killhouse UnitedStates 2
-1530 killhouse Europeans 0
-1530 killhouse UnitedStates 2
-1590 killhouse Europeans 0
-1590 killhouse UnitedStates 2
-1650 killhouse Europeans 0
-1650 killhouse UnitedStates 2
-1710 killhouse Europeans 0
-1710 killhouse UnitedStates 2
-1770 killhouse Europeans 0
-1770 killhouse UnitedStates 2
-1830 killhouse Europeans 0
-1830 killhouse UnitedStates 2
-1890 killhouse Europeans 0
-1890 killhouse UnitedStates 2
-1950 killhouse Europeans 0
-1950 killhouse UnitedStates 2
-2010 killhouse Europeans 0
-2010 killhouse UnitedStates 2
-2070 killhouse Europeans 0
-2070 killhouse UnitedStates 2
-2130 killhouse Europeans 0
-2130 killhouse UnitedStates 2
-2190 killhouse Europeans 0
-2190 killhouse UnitedStates 2
-2250 killhouse Europeans 0
-2250 killhouse UnitedStates 2
-2310 killhouse Europeans 0
-2310 killhouse UnitedStates 2
-2370 killhouse Europeans 0
-2370 killhouse UnitedStates 2
-2400 waittrigger 01000122 8000
-10 killtag 01000137
-20 waittrigger 01000147 8000
-10 kill CATEXS02
-20 waittrigger 01000152 8000
-10 kill PRES
-60 kill PRES
-200 waittrigger 01000158 8000
-10 killhouse UnitedStates 0
-60 killhouse UnitedStates 0
-120 killhouse UnitedStates 0
-400 waittrigger 01000166 3000
-300 quit
+2 detaillog 0
+5 command DebugInvulnerable
+740 killhouse Pacific_House 2
+800 killhouse Pacific_House 2
+850 waittrigger 01000038 1000
+1300 where SMCV
+1300 where NACNST
+1400 move SMCV 136 187
+1550 where SMCV
+1550 where NACNST
+1800 where SMCV
+1800 where NACNST
+2000 select SMCV
+2002 command DeployObject
+2050 where SMCV
+2050 where NACNST
+2150 select SMCV
+2152 command DeployObject
+2300 where SMCV
+2300 where NACNST
+2300 select SMCV
+2302 command DeployObject
+2310 dump
+2350 move SMCV 145 188
+2400 produce NAPOWR
+2400 place NAPOWR
+2600 select SMCV
+2600 produce NAPOWR
+2600 place NAPOWR
+2602 command DeployObject
+2750 move SMCV 135 194
+2800 produce NAPOWR
+2800 place NAPOWR
+3000 produce NAPOWR
+3000 place NAPOWR
+3050 select SMCV
+3052 command DeployObject
+3200 produce NAPOWR
+3200 place NAPOWR
+3400 produce NAPOWR
+3400 place NAPOWR
+3500 produce NAREFN
+3500 place NAREFN
+3500 produce NAHAND
+3500 place NAHAND
+3700 produce NAREFN
+3700 place NAREFN
+3700 produce NAHAND
+3700 place NAHAND
+3900 produce NAREFN
+3900 place NAREFN
+3900 produce NAHAND
+3900 place NAHAND
+4100 produce NAREFN
+4100 place NAREFN
+4100 produce NAHAND
+4100 place NAHAND
+4300 produce NAREFN
+4300 place NAREFN
+4300 produce NAHAND
+4300 place NAHAND
+4500 produce NAREFN
+4500 place NAREFN
+4500 produce NAHAND
+4500 place NAHAND
+4700 produce NAREFN
+4700 place NAREFN
+4700 produce NAHAND
+4700 place NAHAND
+4900 produce NAREFN
+4900 place NAREFN
+4900 produce NAHAND
+4900 place NAHAND
+5100 produce NAREFN
+5100 place NAREFN
+5100 produce NAHAND
+5100 place NAHAND
+5300 produce NAREFN
+5300 place NAREFN
+5300 produce NAHAND
+5300 place NAHAND
+5500 produce NAREFN
+5500 place NAREFN
+5500 produce NAHAND
+5500 place NAHAND
+5550 dump
+5600 produce NARADR
+5600 place NARADR
+5800 produce NARADR
+5800 place NARADR
+6000 produce NARADR
+6000 place NARADR
+6200 produce NARADR
+6200 place NARADR
+6400 produce NARADR
+6400 place NARADR
+6600 produce NARADR
+6600 place NARADR
+6800 produce NARADR
+6800 place NARADR
+7000 produce NARADR
+7000 place NARADR
+7200 produce NARADR
+7200 place NARADR
+7400 produce NARADR
+7400 place NARADR
+7600 produce NARADR
+7600 place NARADR
+7800 produce NARADR
+7800 place NARADR
+8000 produce NARADR
+8000 place NARADR
+8200 produce NARADR
+8200 place NARADR
+8400 produce NARADR
+8400 place NARADR
+8600 produce NARADR
+8600 place NARADR
+8800 produce NARADR
+8800 place NARADR
+9000 produce NARADR
+9000 place NARADR
+9050 dump
+9100 waittrigger 01000112 1000
+9110 waittrigger 01000116 2000
+9111 kill CARRELS
+9112 kill CAMISC01
+9112 kill CAMISC02
+9112 kill CAMISC0X
+9112 kill CAMISC01B
+9112 kill CAMISC02B
+9120 planmove MORALES 119 62
+9130 killhouse Europeans 0
+9130 killhouse UnitedStates 2
+9190 killhouse Europeans 0
+9190 killhouse UnitedStates 2
+9250 killhouse Europeans 0
+9250 killhouse UnitedStates 2
+9310 killhouse Europeans 0
+9310 killhouse UnitedStates 2
+9370 killhouse Europeans 0
+9370 killhouse UnitedStates 2
+9430 killhouse Europeans 0
+9430 killhouse UnitedStates 2
+9490 killhouse Europeans 0
+9490 killhouse UnitedStates 2
+9550 killhouse Europeans 0
+9550 killhouse UnitedStates 2
+9610 killhouse Europeans 0
+9610 killhouse UnitedStates 2
+9670 killhouse Europeans 0
+9670 killhouse UnitedStates 2
+9730 killhouse Europeans 0
+9730 killhouse UnitedStates 2
+9790 killhouse Europeans 0
+9790 killhouse UnitedStates 2
+9850 killhouse Europeans 0
+9850 killhouse UnitedStates 2
+9910 killhouse Europeans 0
+9910 killhouse UnitedStates 2
+9970 killhouse Europeans 0
+9970 killhouse UnitedStates 2
+10030 killhouse Europeans 0
+10030 killhouse UnitedStates 2
+10090 killhouse Europeans 0
+10090 killhouse UnitedStates 2
+10150 killhouse Europeans 0
+10150 killhouse UnitedStates 2
+10210 killhouse Europeans 0
+10210 killhouse UnitedStates 2
+10270 killhouse Europeans 0
+10270 killhouse UnitedStates 2
+10330 killhouse Europeans 0
+10330 killhouse UnitedStates 2
+10390 killhouse Europeans 0
+10390 killhouse UnitedStates 2
+10450 killhouse Europeans 0
+10450 killhouse UnitedStates 2
+10510 killhouse Europeans 0
+10510 killhouse UnitedStates 2
+10570 killhouse Europeans 0
+10570 killhouse UnitedStates 2
+10630 killhouse Europeans 0
+10630 killhouse UnitedStates 2
+10690 killhouse Europeans 0
+10690 killhouse UnitedStates 2
+10750 killhouse Europeans 0
+10750 killhouse UnitedStates 2
+10810 killhouse Europeans 0
+10810 killhouse UnitedStates 2
+10870 killhouse Europeans 0
+10870 killhouse UnitedStates 2
+10930 killhouse Europeans 0
+10930 killhouse UnitedStates 2
+10990 killhouse Europeans 0
+10990 killhouse UnitedStates 2
+11050 killhouse Europeans 0
+11050 killhouse UnitedStates 2
+11110 killhouse Europeans 0
+11110 killhouse UnitedStates 2
+11170 killhouse Europeans 0
+11170 killhouse UnitedStates 2
+11230 killhouse Europeans 0
+11230 killhouse UnitedStates 2
+11290 killhouse Europeans 0
+11290 killhouse UnitedStates 2
+11350 killhouse Europeans 0
+11350 killhouse UnitedStates 2
+11410 killhouse Europeans 0
+11410 killhouse UnitedStates 2
+11470 killhouse Europeans 0
+11470 killhouse UnitedStates 2
+11520 waittrigger 01000122 8000
+11530 killtag 01000137
+11540 waittrigger 01000147 8000
+11550 kill CATEXS02
+11560 waittrigger 01000152 8000
+11570 kill PRES
+11595 kill PRES
+11620 kill PRES
+11800 waittrigger 01000158 8000
+11810 killhouse UnitedStates_House 0
+11870 killhouse UnitedStates_House 0
+11930 killhouse UnitedStates_House 0
+12200 waittrigger 01000166 3000
+12800 quit
