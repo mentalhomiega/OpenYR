@@ -442,7 +442,11 @@ static std::string Host_Start_Problem(std::string const & note, int starts, Seat
 		return(too_few);
 	}
 	if (starts >= 0 && people + computers > seats.Total) {
-		std::string const who = std::to_string(people) + " people and " + std::to_string(computers) + " computer players. ";
+		std::string who = std::to_string(people) + (people == 1 ? " person" : " people");
+		if (computers > 0) {
+			who += " and " + std::to_string(computers) + (computers == 1 ? " computer player" : " computer players");
+		}
+		who += ". ";
 		if (seats.Extra < seats.ExtraMax) {
 			return("This map has " + std::to_string(starts) + " numbered start positions, too few for " + who
 				+ "Add Seat starts more players on open ground, or pick a larger map.");
@@ -660,7 +664,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	state.CanRemoveSeat = state.Host && seats.Extra > 0;
 	state.SeatNote.clear();
 	int const open_ground = Open_Ground_Starts(starts, playing + Session.Options.AIPlayers);
-	if (open_ground > 0) {
+	if (open_ground > 0 && playing + Session.Options.AIPlayers <= seats.Total) {
 		state.SeatNote = std::to_string(open_ground) + " of " + std::to_string(playing + Session.Options.AIPlayers)
 			+ " players start on open ground: the map has " + std::to_string(starts) + " numbered starts.";
 	}
