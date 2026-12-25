@@ -1234,6 +1234,9 @@ body.netgame #lobby-options label.setting { height: 26dp; line-height: 24dp; }
 body.netgame #lobby-options label.check > input { top: 4dp; }
 body.netgame #lobby-options .setting.disabled > .caption, body.netgame #lobby-options .note { color: var(--t-muted, #a99bc9); }
 
+body.lobby #lobbytip, body.netgame #lobbytip { height: 32dp; margin-top: 6dp; line-height: 16dp; }
+body.netgame #lobbytip { width: 356dp; }
+
 /* The kick button says what it does instead of showing the boot. It kicks the player picked in the list. */
 body.netgame #kick, body.netgame #kick:active
 {
