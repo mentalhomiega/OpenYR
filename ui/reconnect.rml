@@ -27,7 +27,7 @@
 
 	<span id="timeremaining" class="sans">{{timeremaining}}</span>
 
-	<div id="messages" class="list log"><div class="rows">
+	<div id="messages" class="list log guide"><div class="rows">
 		<div class="item" data-for="line : messages">{{line}}</div>
 	</div></div>
 

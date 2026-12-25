@@ -482,7 +482,8 @@ void UIRmlViewClass::Follow_Lists(void)
 		if (list->IsClassSet("log")) {
 			int & seen = Logged[list];
 			int count = Line_Count(list);
-			if (count > seen) {
+			// A log that opens with instructions shows their start; the lines that come later scroll it to its end.
+			if (count > seen && (seen > 0 || !list->IsClassSet("guide"))) {
 				list->SetScrollTop(list->GetScrollHeight());
 			}
 			seen = count;
