@@ -1,0 +1,12 @@
+; Watchtowers whose searchlights share an alarm trigger change owner while that trigger is still remembered as sprung.
+; Mental Omega's Warranty Void [ELORD]: a tower sees our engineers, and the trigger that hands the Chinese base over springs the alarm trigger once more for towers whose searchlight has already lost its owner. The game crashed there.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build <build> -Script tests/autotest/spotlight-owner-change.txt -Mods MentalOmega -Map ELORD.MAP -Campaign -Width 640 -Height 480 -Seconds 120 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "sprung 01000156|timed out|Exception|AUTOTEST quit"
+; Expected: "sprung 01000156", then "AUTOTEST quit". Before the fix there was an exception in BuildingLightClass::Set_Behavior_Type instead.
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+10 waittrigger 01000057 4000
+20 capture YENGINEER 39 81
+30 waittrigger 01000031 3000
+32 runtrigger 01000156
+200 quit

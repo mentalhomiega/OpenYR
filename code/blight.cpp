@@ -383,7 +383,8 @@ void BuildingLightClass::Set_Behavior_Type(LightBehaviorType type)
 	Behavior = type;
 	Speed = 0;
 
-	if (Behavior == LIGHT_BEHAVIOR_FOLLOW) {
+	// A light has no owner between the owner's change of hands and its own next update, which removes it. gamemd (0x436BE0) reads the missing owner and crashes.
+	if (Behavior == LIGHT_BEHAVIOR_FOLLOW && Owner != NULL) {
 		Cell cell = PositionCell;
 
 		int mindist = 9999999;
