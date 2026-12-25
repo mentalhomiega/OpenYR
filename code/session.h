@@ -651,6 +651,7 @@ class SessionClass
 		int Scheme_For_Color(int id, unsigned int custom);
 		std::string Shown_Name(int house, char const * name) const;
 		std::string Shown_Name(HouseClass const * house) const;
+		std::string Shown_Computer_Name(HouseClass const * house) const;
 		std::string Shown_Seat_Name(NodeNameType const * node) const;
 
 		//.....................................................................

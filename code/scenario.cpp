@@ -3530,7 +3530,7 @@ static void Seat_Out_For_No_Room(HouseClass * housep)
 	housep->IsDefeated = true;
 	DebugString("House %s has no start position left on this map and sits out\n", (char const *)housep->IniName);
 	char text[128];
-	std::snprintf(text, sizeof(text), "The map has no room for %s; it sits out.", (char const *)housep->IniName);
+	std::snprintf(text, sizeof(text), "The map has no room for %s; it sits out.", Session.Shown_Name(housep).c_str());
 	Session.Messages.Add_Message(NULL, 0, text, House_Display_Scheme(PlayerPtr), TextPrintType(TPF_USE_GRAD_PAL | TPF_FULLSHADOW | TPF_6PT_GRAD), TICKS_PER_SECOND * 10);
 }
 

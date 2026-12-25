@@ -50,6 +50,7 @@
 #include "mods.h"
 #include "modlobby.h"
 #include "mapgen.h"
+#include "houstype.h"
 #include "mplayer.h"
 #include "mpmode.h"
 #include "lobbycolor.h"
@@ -1633,7 +1634,42 @@ std::string SessionClass::Shown_Name(int house, char const * name) const
 
 std::string SessionClass::Shown_Name(HouseClass const * house) const
 {
+	if (Type != GAME_NORMAL && !QuickMatch && !house->IsHuman) {
+		return(Shown_Computer_Name(house));
+	}
 	return(Shown_Name(house->HeapID, house->IniName));
+}
+
+
+// A computer player's own name, or its level when a room or a launch file gave it none.
+static std::string Computer_Base_Name(HouseClass const * house)
+{
+	if (house->IniName == Fetch_String(TXT_COMPUTER)) {
+		return(Computer_Difficulty_Name(Opposite_Difficulty(house->Difficulty)));
+	}
+	return(house->IniName.c_str());
+}
+
+
+/// <summary>
+/// The name shown for a computer player of a match. Computers that share a name are numbered in house order, which is the same on
+/// every machine: "Hard AI 1" and "Hard AI 2". Defeated ones keep their numbers.
+/// </summary>
+std::string SessionClass::Shown_Computer_Name(HouseClass const * house) const
+{
+	std::string const name = Computer_Base_Name(house);
+	int number = 0;
+	int sharing = 0;
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass const * const other = Houses[index];
+		if (!other->IsHuman && !other->Class->IsMultiplayPassive && Computer_Base_Name(other) == name) {
+			sharing++;
+			if (index <= house->HeapID) {
+				number++;
+			}
+		}
+	}
+	return(sharing > 1 && !house->Class->IsMultiplayPassive ? name + " " + std::to_string(number) : name);
 }
 
 

@@ -28,7 +28,7 @@ The classic style draws Yuri's Revenge's score screen. The picture and the row b
 
 The screen has one row for each house that played. Houses whose country sets [`MultiplayPassive=yes`](/keys/multiplaypassive/) are left out, and so are [observers](/systems/observers/). Defeated players keep their rows, so a four-player match always ends with four rows.
 
-Each row shows the house's name in the match, computer players included. With [`QuickMatch=yes`](/formats/spawn-ini/#what-a-player-is-shown) in the launch file, each row shows the player's number instead of a name.
+Each row shows the house's name in the match, computer players included. Computer players that share a name are numbered. With [`QuickMatch=yes`](/formats/spawn-ini/#what-a-player-is-shown) in the launch file, each row shows the player's number instead of a name.
 
 Undefeated houses are listed first, then defeated ones. Within each group, the house with the higher score ranks first.
 

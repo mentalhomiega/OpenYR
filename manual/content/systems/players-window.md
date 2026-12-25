@@ -31,7 +31,7 @@ A skirmish stops while the window is open. A network game goes on, and the windo
 | Column | What is shown |
 | --- | --- |
 | Color | The color the player has on the battlefield, and the name the lobby gives that color. |
-| Name | The player's name, or the level of a computer player. |
+| Name | The player's name, or the level of a computer player, with a number when several share it. |
 | Country | The country's name. An enemy computer player whose country was left to chance reads Unknown, and after a saved game is loaded every enemy computer player does. Someone who is given the whole map sees every country. |
 | Relation | You, Ally, Enemy, Ally offered for an offer the player made, or Offers alliance for one another person made. |
 | State | Playing, Defeated, Left or Observer. |

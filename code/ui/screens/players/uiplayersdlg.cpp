@@ -11,12 +11,10 @@
 
 #include "_ui.h"
 #include "data.h"
-#include "diff.hh"
 #include "globals.h"
 #include "house.h"
 #include "houstype.h"
 #include "ipxmgr.h"
-#include "language/language.h"
 #include "lobbycolor.h"
 #include "playerdisplay.h"
 #include "queue.h"
@@ -52,17 +50,6 @@ std::string Color_Word(HouseClass const & house)
 		}
 	}
 	return(UI_Color_Name(stock, house.CustomColor));
-}
-
-
-// The name of a player, or the level of a computer that a launch file or an older save left without a name of its own.
-std::string Name_Of(HouseClass const & house, bool person)
-{
-	std::string const name = Session.Shown_Name(&house);
-	if (!person && name == Fetch_String(TXT_COMPUTER)) {
-		return(Computer_Difficulty_Name(Opposite_Difficulty(house.Difficulty)));
-	}
-	return(name);
 }
 
 
@@ -195,7 +182,7 @@ class UIPlayersEngineServiceClass : public UIPlayersServiceClass
 		{
 			UIPlayerSeat seat;
 			seat.House = house.HeapID;
-			seat.Name = Name_Of(house, person);
+			seat.Name = Session.Shown_Name(&house);
 			seat.Color = Color_Word(house);
 			seat.ChipStyle = "background-color: " + UI_Color_CSS(House_Display_RGB(&house));
 			seat.Computer = !house.IsHuman;

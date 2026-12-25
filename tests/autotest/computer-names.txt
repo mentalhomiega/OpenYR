@@ -1,0 +1,9 @@
+; Computer players without a name of their own are shown by level, with a number where several share one, in messages and in the
+; spectator's table. The numbers follow the house list, so every machine shows the same.
+; Expected: the message lines read "Tester has allied with Medium AI 1" and "Tester has allied with Medium AI 2". Before the fix both read "Computer".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/computer-names.txt -Map XMP22S8.MAP -AIPlayers 3 -AICountries "0,6,9" -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST   messageline|Exception"
+100 alliance 1
+102 alliance 2
+120 messagelines
+125 windowshot computer-names
+130 quit
