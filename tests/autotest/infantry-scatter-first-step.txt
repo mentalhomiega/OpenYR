@@ -1,0 +1,17 @@
+; A soldier sent away by a forced scatter with no threat prepares its first step in the same frame (InfantryClass::Scatter,
+; 0x51D0D0, runs the locomotor once after it gives the destination), so it moves in that frame. A scatter from a threat only
+; gives the destination, and the soldier moves a frame later. The unforced scatter at 111 does nothing to a player's soldier;
+; its line gives the soldier's place inside the cell, in brackets.
+; Expected: the place of E1 at 111 differs from its place at 110; the place of E2 at 111 is the one at 110.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/infantry-scatter-first-step.txt -Seconds 60 -Filter "AUTOTEST +(scatter|where)|Exception"
+1 view 62 62
+2 reveal
+50 grantunit E1 62 64
+50 grantunit E2 58 60
+110 scatter E1 -1 -1 1
+110 scatter E2 58 62 1
+111 scatter E1 62 62
+111 scatter E2 62 62
+160 where E1
+160 where E2
+170 quit

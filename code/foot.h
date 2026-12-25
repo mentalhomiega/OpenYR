@@ -549,6 +549,7 @@ class FootClass : public TechnoClass
 
 		// Repeats the movement step that Path_Ahead_Put_Off cut short earlier in this frame.
 		void Late_Move_Start(bool step_flag);
+		void Step_Locomotor_At_Once(void);
 		void Advance_Path(int count);
 
 		virtual void Compute_CRC(CRCEngine &) const override;

@@ -474,6 +474,32 @@ void FootClass::Late_Move_Start(bool step_flag)
 }
 
 
+/// <summary>
+/// Runs one step of the locomotor now, so that a move just ordered starts in this frame. A soldier sent away by a
+/// scatter with no threat starts so (InfantryClass::Scatter, 0x51D0D0). It may be called while a step is running.
+/// </summary>
+/// <remarks>A soldier whose step is blocked scatters the ones in its way, and they step at once in turn. gamemd sets no
+/// limit to that chain; here it ends after MAX_CHAIN soldiers, and the rest start with their own next step.</remarks>
+void FootClass::Step_Locomotor_At_Once(void)
+{
+	static int const MAX_CHAIN = 16;
+	static int chain = 0;
+
+	if (!IsActive || IsInLimbo || Locomotion == NULL || chain >= MAX_CHAIN) {
+		return;
+	}
+	bool const in_step = IsLocomotorProcessing;
+	IsLocomotorProcessing = true;
+	chain++;
+	Locomotion->Process();
+	chain--;
+	IsLocomotorProcessing = in_step;
+	if (!in_step) {
+		Finish_Locomotor_Replacement();
+	}
+}
+
+
 /***********************************************************************************************
  * FootClass::Basic_Path -- Finds the basic path for a ground object.                          *
  *                                                                                             *

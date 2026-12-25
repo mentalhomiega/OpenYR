@@ -2966,6 +2966,7 @@ void InfantryClass::Scatter(Coord const & threat, bool forced, bool nokidding)
 
 			if (nearbyloc != CELL_NONE) {
 				Assign_Destination(&Map[nearbyloc]);
+				Step_Locomotor_At_Once();
 				return;
 			}
 		}
