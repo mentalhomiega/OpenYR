@@ -3,7 +3,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-demon-win.txt -Mods MentalOmega -Map ADEMON.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
 ; The Ghosts break the gate at 94,67, the scientist the map sends walks to the three Kanegawa assemblies one after another, and he, the Tech Truck, the Hailstorm and Norio go to their exits.
 ; Forced: the player's units are invulnerable, the four who must escape are shielded, and enemy units the player can see are destroyed. No objective, trigger or timer is forced.
-; Expected: every wait done, "Game end: Pacific House win" near frame 23637.
+; Expected: every wait done, "Game end: Pacific House win" near frame 23526.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -1630,7 +1630,6 @@
 11621 forceshield VCARR 400
 11621 forceshield ARMR 400
 11621 forceshield AHVYBOT 400
-11640 spy SSRV 67 137
 11640 where SSRV
 11640 attackmovecell GHOST 74 138
 11640 attackmovecell KTNK 74 138

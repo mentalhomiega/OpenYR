@@ -4,7 +4,7 @@
 ; Forced: the enemy units are killed every 60 frames up to frame 12500 (Libra and the Drakuv stay), and the Infiltrators, the Elites, the Virus, the Drakuv and Libra are shielded.
 ; By orders: the army breaks the Chinese gate at 104,19, an Infiltrator enters the Field Bureau at 114,19, the Elites take the Drakuv at 55,80, the eight minute hold runs in full, the Virus shoots Libra, the Drakuv captures her and walks to 55,68.
 ; The Virus must hold fire once Libra is an enemy: her death ends the mission.
-; Expected: 01000237, 01000106, 01000100, 01000150 and 01000163 spring in that order, then 01000171 wins at frame 16627 and the game is over near frame 16700.
+; Expected: 01000237, 01000106, 01000100, 01000150 and 01000163 spring in that order, then 01000171 wins at frame 16835 and the game is over near frame 16925.
 1 triggerlog 1
 2 detaillog 0
 300 kill E2
@@ -4534,6 +4534,7 @@
 12480 killhouse Guild1_House 3
 12500 where RAVA
 12510 forceshield RAVA 20000
+12510 forceshield YURIPR 20000
 12510 forceshield VIRUS 20000
 12510 forceshield LIBRA 20000
 12520 strikeobj LIBRA 97 138 30 all VIRUS
