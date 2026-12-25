@@ -324,7 +324,7 @@ bool Click_Visible(Rml::Element * element, UIStepType const & step, long long no
 }
 
 
-// A waitfor or waitbutton argument is a target, then optionally a number of seconds. A button label may hold spaces, so a last
+// The argument of a waitfor, waitbutton or waittext is a target, then optionally a number of seconds. A label or text may hold spaces, so a last
 // word of digits after at least one other word is the seconds.
 void Split_Seconds(std::string & target, int & seconds)
 {
@@ -669,17 +669,21 @@ bool Step_Wclick(Rml::Context * context, UIStepType const & step, long long now)
 }
 
 
-// "id|label" looks only inside the element with that id, such as one drop-down.
+// "id|text" looks only inside the element with that id, such as one drop-down.
+Rml::Element * Find_Named_Text(Rml::Context * context, std::string const & argument)
+{
+	std::size_t const bar = argument.find('|');
+	if (bar == std::string::npos) {
+		return(Find_Text(context, argument));
+	}
+	Rml::Element * within = Find_Element(context, argument.substr(0, bar));
+	return(within != nullptr ? Find_Text(within, argument.substr(bar + 1)) : nullptr);
+}
+
+
 bool Step_Choose(Rml::Context * context, UIStepType const & step, long long now)
 {
-	std::string label = step.Argument;
-	Rml::Element * within = nullptr;
-	std::size_t const bar = label.find('|');
-	if (bar != std::string::npos) {
-		within = Find_Element(context, label.substr(0, bar));
-		label.erase(0, bar + 1);
-	}
-	Rml::Element * element = bar != std::string::npos ? (within != nullptr ? Find_Text(within, label) : nullptr) : Find_Text(context, label);
+	Rml::Element * element = Find_Named_Text(context, step.Argument);
 	if (element == nullptr) {
 		DebugString("UISCRIPT   choose %s: no such visible text\n", step.Argument.c_str());
 		return(false);
@@ -1770,7 +1774,7 @@ bool UIScript_Pending(void)
 /// <summary>
 /// Carries out the menu steps that are due. A step that opens a screen running its own loop
 /// returns only when that screen closes, and the steps after it run from that loop's ticks.
-/// Steps: wait (milliseconds), waitfor (an element id, then optionally the seconds to wait for it, 20 when not given), waitbutton (a button's label, then optionally the seconds, as waitfor), briefing (clicks the mission
+/// Steps: wait (milliseconds), waitfor (an element id, then optionally the seconds to wait for it, 20 when not given), waitbutton (a button's label, then optionally the seconds, as waitfor), waittext (as choose finds it, then optionally the seconds), briefing (clicks the mission
 /// briefing's More button until its Resume button shows, then Resume; waits up to 120 seconds, or the number it is given), click (an element
 /// id), pointer (an element id and two fractions of its box, where the mouse is pressed and released),
 /// set (a slider's id and the value to give it, separated by a space; a text box's id alone empties it),
@@ -1802,15 +1806,16 @@ void UIScript_Tick(Rml::Context * context)
 
 		UIStepType const step = Steps[Next];
 
-		if (step.Command == "waitfor" || step.Command == "waitbutton") {
-			bool const button = step.Command == "waitbutton";
+		if (step.Command == "waitfor" || step.Command == "waitbutton" || step.Command == "waittext") {
 			std::string target = step.Argument;
 			int seconds = 20;
 			Split_Seconds(target, seconds);
 			if (WaitForSince == 0) {
 				WaitForSince = now;
 			}
-			bool const present = button ? Find_Button(context, target) != nullptr : Find_Element(context, target) != nullptr;
+			Rml::Element const * found = step.Command == "waitbutton" ? Find_Button(context, target)
+				: step.Command == "waittext" ? Find_Named_Text(context, target) : Find_Element(context, target);
+			bool const present = found != nullptr;
 			if (!present) {
 				if (now - WaitForSince < seconds * 1000LL) {
 					return;
