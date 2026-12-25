@@ -120,7 +120,7 @@ class UIHudMessagesClass : public UIHudLinesClass
 		{
 			std::vector<UIHudLine> rows;
 			for (MessageLineType const & line : Session.Messages.Display_Lines()) {
-				rows.push_back({line.Text, UI_Hud_Line_Color(Scheme_Text_RGB(*ColorSchemes[line.Color]))});
+				rows.push_back(UI_Hud_Line(line.Text, Scheme_Text_RGB(*ColorSchemes[line.Color])));
 			}
 			return(rows);
 		}

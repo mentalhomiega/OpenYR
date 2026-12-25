@@ -45,7 +45,7 @@ class UIHudTimersClass : public UIHudLinesClass
 			if (TacticalMap != nullptr) {
 				std::vector<Tactical::SuperTimerLine> const lines = TacticalMap->Super_Timer_Lines();
 				for (auto line = lines.rbegin(); line != lines.rend(); ++line) {
-					rows.push_back({line->Text, UI_Hud_Line_Color(Scheme_Text_RGB(*line->Scheme))});
+					rows.push_back(UI_Hud_Line(line->Text, Scheme_Text_RGB(*line->Scheme)));
 				}
 			}
 			return(rows);

@@ -23,13 +23,19 @@
 std::string UI_Hud_Line_Color(RGBClass const & rgb);
 
 
+// One line of text and its color.
 struct UIHudLine
 {
 	std::string Text;
 	std::string Color;		// A CSS color.
+	bool Dark = false;		// Whether the text needs the solid plate to stand out over light ground.
 
 	bool operator==(UIHudLine const &) const = default;
 };
+
+
+// A line of text in a scheme's color, on the plate that color needs.
+UIHudLine UI_Hud_Line(std::string text, RGBClass const & rgb);
 
 
 // The model of ui/hudlines.rml: the lines from the top down, and the CSS lengths that place and size them for the frame.

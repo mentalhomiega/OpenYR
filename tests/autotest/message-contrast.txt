@@ -1,0 +1,12 @@
+; Messages in a dark player color over snow, and the money and power figures of the build panel over snow. The color is Dark Blue.
+; Expected: the plate of the message line is nearly solid (mean 36, and 46 with the see-through plate before the fix), and the money
+; has a black outline (darkest 0, and 26 before). The pictures show the text and both figures.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/message-contrast.txt -Map XMP22S8.MAP -AIPlayers 1 -Width 1280 -Height 720 -Seconds 90 -Settings "[Settings]`nColor=2" -Filter "AUTOTEST windowdark|AUTOTEST   textcolor|Exception"
+95 reveal
+100 message 900 Warning: Nuclear Missile launched against your base at the river.
+110 view 40 70
+112 textcolor
+115 windowdark plate 0 2 590 20
+120 windowdark money 1078 154 32 16
+125 windowshot message-contrast
+130 quit

@@ -17,7 +17,7 @@
 	<div id="lines" data-class-right="right != 'auto'" data-style-left="left" data-style-right="right" data-style-top="top" data-style-bottom="bottom" data-style-font-size="font_size" data-style-line-height="font_size">
 		<div class="ink"><p class="line" id="measure"></p></div>
 		<div class="plate">
-			<p class="line" data-for="row : rows" data-style-height="line_height"><span class="text" data-style-height="line_height">{{row.text}}</span></p>
+			<p class="line" data-for="row : rows" data-style-height="line_height"><span class="text" data-class-dark="row.dark" data-style-height="line_height">{{row.text}}</span></p>
 		</div>
 		<div class="ink">
 			<p class="line" data-for="row : rows" data-style-height="line_height"><span class="text" data-style-color="row.color">{{row.text}}</span></p>

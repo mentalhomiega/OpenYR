@@ -15,13 +15,27 @@
 
 #include "hud.h"
 #include "ui/screens/colorpick/uicolorpick.h"
+#include "watchtable.h"
 
 #include <cmath>
+#include <utility>
 
 
 std::string UI_Hud_Line_Color(RGBClass const & rgb)
 {
 	return(UI_Color_CSS(Modern_Interface() ? rgb : Hud_Frame_Color(rgb)));
+}
+
+
+UIHudLine UI_Hud_Line(std::string text, RGBClass const & rgb)
+{
+	// Snow, the lightest ground of the game, under the see-through plate of ui/hudlines.rcss.
+	constexpr WatchRGB LIGHT_GROUND_PLATE = {75, 78, 86};
+	// The least contrast that large text needs (WCAG 2, level AA).
+	constexpr double LEAST_CONTRAST = 3.0;
+
+	double const contrast = Watch_White_Contrast(LIGHT_GROUND_PLATE) / Watch_White_Contrast({rgb.Get_Red(), rgb.Get_Green(), rgb.Get_Blue()});
+	return(UIHudLine{std::move(text), UI_Hud_Line_Color(rgb), contrast < LEAST_CONTRAST});
 }
 
 
@@ -68,6 +82,7 @@ bool UIHudLinesClass::Bind(Rml::DataModelConstructor & model)
 	}
 	row.RegisterMember("text", &UIHudLine::Text);
 	row.RegisterMember("color", &UIHudLine::Color);
+	row.RegisterMember("dark", &UIHudLine::Dark);
 
 	return(model.RegisterArray<std::vector<UIHudLine>>()
 		&& model.Bind("rows", &State.Rows)

@@ -40,7 +40,7 @@ class UIHudReplayClass : public UIHudLinesClass
 	protected:
 		virtual std::vector<UIHudLine> Lines(void) override
 		{
-			return(std::vector<UIHudLine>{{Match_Label_Text(), UI_Hud_Line_Color(Scheme_Text_RGB(*Fetch_Scheme_By_Name("Yellow")))}});
+			return(std::vector<UIHudLine>{UI_Hud_Line(Match_Label_Text(), Scheme_Text_RGB(*Fetch_Scheme_By_Name("Yellow")))});
 		}
 };
 

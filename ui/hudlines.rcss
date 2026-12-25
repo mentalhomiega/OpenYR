@@ -49,6 +49,12 @@
 	color: transparent;
 }
 
+/* A dark color, such as a dark teal or blue player's, needs a nearly solid plate to stand out over light ground. */
+.plate .text.dark
+{
+	background-color: #000000e8;
+}
+
 .ink
 {
 	position: absolute;
