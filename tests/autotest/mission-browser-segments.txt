@@ -3,7 +3,7 @@
 ; Expected: every samesize line ends in 1, and no decorator line reads none or vertical-gradient: the part on show reads
 ; ninepatch(btn-pri, ...), the other ninepatch(btn, ...), ninepatch(btn-on, ...) while pressed, and a focused part adds
 ; ninepatch(btn-focus, ...). Look at the shots. Run again with -Mods MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/mission-browser-segments.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 100 -Filter "AUTOTEST samesize|AUTOTEST style|UISCRIPT|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/mission-browser-segments.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 100 -Settings "[Options]`nMenuTheme=Yuri" -Filter "AUTOTEST samesize|AUTOTEST style|UISCRIPT|Exception"
 ui waitfor backdrop
 ui wait 1500
 ui waitbutton Single Player 60

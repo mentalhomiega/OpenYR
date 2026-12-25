@@ -3,7 +3,7 @@
 ; The list scrolls by the keyboard, and Escape goes back to the pause menu, then Close does.
 ; Expected: "waitfor resume", "waitfor close": found; keys-top, keys-page and keys-bottom show the first commands, one and two pages further (Stop Object with J), and the last ones; "shown resume 1" after Escape
 ; and after Close; overflow totals 0; no Exception. Runs the same in a campaign (-Campaign -Map ALL01UMD.MAP) and in the classic menu style (-MenuStyle Classic).
-; Run: scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/keys-window.txt -Width 1920 -Height 1080 -Seconds 90 -Filter "AUTOTEST (text|shown|error|audit|overflow)|AUTOTEST   (bind|binding)|UISCRIPT|Exception"
+; Run: scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/keys-window.txt -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nMenuTheme=Yuri" -Filter "AUTOTEST (text|shown|error|audit|overflow)|AUTOTEST   (bind|binding)|UISCRIPT|Exception"
 40 bind StopObject 74
 50 binding J
 60 command Options
