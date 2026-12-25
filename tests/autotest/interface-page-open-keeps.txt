@@ -6,7 +6,7 @@
 30 hudlayout
 60 options
 ui wait 5000
-ui press Game Controls
+ui press Options
 ui wait 1500
 ui hudlayout
 ui click tab-interface
@@ -15,7 +15,7 @@ ui hudlayout
 ui click footer-cancel
 ui wait 1200
 ui hudlayout
-ui press Game Controls
+ui press Options
 ui wait 1500
 ui hudlayout
 ui click tab-interface
@@ -24,7 +24,7 @@ ui hudlayout
 ui click footer-cancel
 ui wait 1200
 ui hudlayout
-ui press Game Controls
+ui press Options
 ui wait 1500
 ui hudlayout
 ui click tab-interface
@@ -33,7 +33,7 @@ ui hudlayout
 ui click footer-cancel
 ui wait 1200
 ui hudlayout
-ui press Game Controls
+ui press Options
 ui wait 1500
 ui hudlayout
 ui click tab-interface

@@ -985,7 +985,7 @@ The scripts `message-size`, `message-size-classic` and `message-size-4k` log the
 The Interface page of the settings screen arranges the HUD by dragging. It is made from the element table and the presets
 table (`Hud_Layout_Presets` in `code/hudelements.cpp`); no element has code of its own on it. It is a tab of the Settings
 screen in the modern menu style. In the classic menu style it opens from the Interface layout button of the options page at
-the main menu, and from the Interface button of the Game Controls dialog in a game. The page is a stage, where the elements
+the main menu, and from the Interface button of the in-game Options. The page is a stage, where the elements
 are moved, and a panel at the right edge.
 
 #### The stage

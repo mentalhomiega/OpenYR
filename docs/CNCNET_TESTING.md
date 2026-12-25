@@ -208,7 +208,7 @@ Each frame waits 1000 divided by the frame rate, in whole milliseconds. Every ma
 
 Build 21 averaged 29 FPS. The two copies disagreed about which of them was master, so neither sent a timing event and the rate stayed at 30 FPS. Later builds make the announced host the master on every machine before the first frame ([Master](NETCODE.md#master)). With two copies on loopback, `GameSpeed=0` and the host in the higher seat, it ran 6945 frames in sync over 120 seconds, about 59 FPS.
 
-Any seated player who is not watching can change the speed from the Game Controls slider. The change goes to every machine as a game order and applies when that order runs. The master picks up the new rate at its next timing evaluation, every 256 frames.
+Any seated player who is not watching can change the speed with the Game speed slider of the in-game Options. The change goes to every machine as a game order and applies when that order runs. The master picks up the new rate at its next timing evaluation, every 256 frames.
 
 Gamemd limits the slider further. Online games are game mode 4. Game mode 0, which the campaign uses, hides the slider and forces speed 2 unless the game runs with `-SPEEDCONTROL`. Game mode 5 sends no speed change. Our build sends the change in every online mode. We have not mapped the lobby's modes to gamemd's game-mode values, so this difference is open.
 

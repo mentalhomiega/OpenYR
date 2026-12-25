@@ -5,7 +5,7 @@
 20 hudlayout
 60 options
 ui wait 5000
-ui press Game Controls
+ui press Options
 ui wait 1500
 ui click tab-interface
 ui wait 800

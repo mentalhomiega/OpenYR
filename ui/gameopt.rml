@@ -15,7 +15,7 @@
 </head>
 <body class="dlg dlg-gameopt" template="dialog" data-model="gameopt" data-class-solo="solo" data-class-match="!solo" data-class-internet="internet">
 	<p id="title">Game Options</p>
-	<button id="controls" class="big" data-event-click="queue('controls')">Game Controls</button>
+	<button id="controls" class="big" data-event-click="queue('controls')">Options</button>
 	<button id="keys" class="big" data-event-click="queue('keys')">Keys</button>
 	<button id="briefing" class="big" data-if="solo && briefingenabled" data-event-click="queue('briefing')">Restate Briefing</button>
 	<button id="roster" class="big" data-if="!solo || !briefingenabled" data-event-click="queue('roster')">Players</button>

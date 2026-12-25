@@ -6,7 +6,7 @@
 ; Expected: "AUTOTEST hud rows 2 saved 4" after the choose line, "AUTOTEST hud rows 4 saved 4" after Cancel, and no Exception line.
 60 options
 ui wait 5000
-ui press Game Controls
+ui press Options
 ui wait 1500
 ui click tab-graphics
 ui wait 1500
