@@ -244,6 +244,7 @@ struct NodeNameType {
 			unsigned AlliesMask;		// seats allied with, one bit per seat index
 			bool IsObserver;			// watches rather than plays; the house it becomes starts defeated
 			int Team;					// LAN lobby team asked for, from 0; -1 = none
+			unsigned int LastTime;		// last time a LAN room's host heard from this player, or 0
 			bool IsRandomHouse;			// a computer whose country the lobby drew from a group, so its player saw only the group
 		} Player;
 		struct {

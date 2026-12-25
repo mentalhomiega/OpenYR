@@ -1,0 +1,19 @@
+; The host of a LAN room that stops answering for 40 seconds, as one whose game crashed does. The guest is lan-lost-host-guest.txt.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/lan-lost-host-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Filter "UISCRIPT|AUTOTEST|Lobby|Exception" -Settings "[MultiPlayer]<newline>Handle=Hosty"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1, started together.
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui click new
+ui waitfor color-pick 60
+ui waittext players|Guest2 240
+ui wait 3000
+ui stall 40000
+ui wait 4000
+ui count #players .item
+ui shot lan-lost-host-host
+ui quit

@@ -1,0 +1,23 @@
+; The guest of lan-lost-guest-host.txt: joins and then holds its main thread for 40 seconds.
+; Expected: when it runs again it finds itself out of the room, back at the game list.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -BinDir <copy of bin\Release> -Script src-agent125/tests/autotest/lan-lost-guest-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Filter "UISCRIPT|AUTOTEST|Lobby|Exception" -Settings "[MultiPlayer]<newline>Handle=Guest2"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1, started together.
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui waittext Hosty's Game 240
+ui wait 500
+ui choose Hosty's Game
+ui wait 500
+ui press Join
+ui waitfor accept 30
+ui wait 1000
+ui stall 40000
+ui wait 8000
+ui shot lan-lost-guest-guest
+ui ids
+ui quit

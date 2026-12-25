@@ -458,7 +458,7 @@ static std::string Host_Start_Problem(std::string const & note, int starts, Seat
 		std::string const names = Force_Start_Names(waiting);
 		std::string const blocked = Net2_Cannot_Play();
 		if (!blocked.empty()) {
-			return("Waiting for " + names + " to press Accept. Force start is off: " + blocked + " cannot play this match, since its map or game mode files are missing.");
+			return("Waiting for " + names + " to press Accept. Force start is off: " + blocked + " cannot play this match yet. The map or game mode files are missing, or there is no connection to another player.");
 		}
 		can_force = true;
 		return("Waiting for " + names + " to press Accept. Force start goes ahead without them.");

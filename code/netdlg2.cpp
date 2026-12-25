@@ -85,6 +85,7 @@ static_assert(ModSync::CAPACITY == MOD_SIGNATURE_MAX, "the packet field holds on
 */
 static int Request_To_Join(int join_index);
 static void Unjoin_Game(int game_index);
+static void Host_Remove_Player(int index);
 static void Send_Join_Queries(int gamenow, int playernow, int chatnow, int init = 0);
 static void Get_Join_Responses(void);
 
@@ -294,6 +295,8 @@ void Net2Kick(char const * name)
 			Session.GPacket.Command = NET_REJECT_JOIN;
 			Session.GPacket.Reject.Why = (int)REJECT_BY_OWNER;
 			Ipx.Send_Global_Message(&Session.GPacket, sizeof(Session.GPacket), 1, &Session.Players[index]->Address);
+			// The player's own sign-off tells the others, but one whose machine is gone sends none.
+			Host_Remove_Player(index);
 			break;
 		}
 	}
@@ -969,10 +972,60 @@ static bool Net2_Map_Is_Out_Of_Reach(void)
 }
 
 
+// The people in the host's room, as its last game options list them.
+static std::vector<std::string> RoomNames;
+
+
+void Net2_Take_Room_Names(std::vector<std::string> const & names)
+{
+	if (Net2LobbyPhase != NET2_LOBBY_GUEST) {
+		return;
+	}
+	RoomNames = names;
+
+	// A player the host dropped, or one whose sign-off was lost, is gone here too. As after a sign-off, everyone accepts again.
+	bool removed = false;
+	for (int index = Session.Players.Count() - 1; index > 0; index--) {
+		NodeNameType const * const player = Session.Players[index];
+		if (std::find(names.begin(), names.end(), player->Name) == names.end()) {
+			DebugString("[Lobby] %s is no longer in the host's room.\n", player->Name);
+			delete player;
+			Session.Players.Delete_Index(index);
+			Sound_Effect(Rule->PlayerLeft);
+			removed = true;
+		}
+	}
+	for (int index = 0; index < Session.Players.Count() && removed; index++) {
+		Session.Players[index]->Player.Status = 0;
+	}
+}
+
+
+// The people in the host's room that this machine has not heard from. A match needs a connection to each.
+static std::string Unmet_Names(void)
+{
+	std::vector<std::string> unmet;
+	for (std::string const & name : RoomNames) {
+		bool met = false;
+		for (int index = 0; index < Session.Players.Count(); index++) {
+			met = met || name == Session.Players[index]->Name;
+		}
+		if (!met) {
+			unmet.push_back(name);
+		}
+	}
+	return(Force_Start_Names(unmet));
+}
+
+
 std::string Net2_Guest_Problem(void)
 {
 	if (Net2LobbyPhase != NET2_LOBBY_GUEST) {
 		return(std::string());
+	}
+	std::string const unmet = Unmet_Names();
+	if (!unmet.empty()) {
+		return("No connection to " + unmet + " yet.");
 	}
 	if (!Lan_Lobby_Guest_Problem().empty()) {
 		return(Lan_Lobby_Guest_Problem());
@@ -1078,6 +1131,7 @@ static void Net2_Enter_Lobby(Net2LobbyPhaseType phase)
 			break;
 
 		case NET2_LOBBY_GUEST: {
+			RoomNames.clear();
 			int self = -1;
 			for (int index = 0; index < Session.Players.Count(); index++) {
 				if (strcmp(Session.Players[index]->Name, Session.Handle) == 0) {
@@ -1161,6 +1215,61 @@ bool Net2Init_Network (void)
 }	/* end of Init_Network */
 
 
+/// <summary>Takes a player out of the room this machine hosts, and has the others accept again.</summary>
+static void Host_Remove_Player(int index)
+{
+	delete Session.Players[index];
+	Session.Players.Delete_Index(index);
+	Sound_Effect(Rule->PlayerLeft);
+	for (int other = 1; other < Session.Players.Count(); other++) {
+		Session.Players[other]->Player.Status = 0;
+	}
+	PumpGameopts(1, 0);
+}
+
+
+/// <summary>
+/// Notices the machine that went away without a sign-off, as one that crashed or lost its network does. A guest asks for the
+/// players and the game about once a second and the host answers, so a silence of LOST_TIME is a machine that is gone. The host
+/// drops such a guest, and a guest leaves the room of such a host.
+/// </summary>
+static void Drop_Silent_Players(void)
+{
+	constexpr unsigned int LOST_TIME = 20 * TIMER_SECOND;
+	static unsigned int last_pass = 0;
+
+	// After a pause of our own, such as a map being made, nobody could be heard.
+	unsigned int const now = TickCount;
+	bool const paused = now - last_pass > 2 * TIMER_SECOND;
+	last_pass = now;
+
+	if (Net2LobbyPhase == NET2_LOBBY_HOST && !Net2GameStarted) {
+		for (int index = Session.Players.Count() - 1; index > 0; index--) {
+			NodeNameType & player = *Session.Players[index];
+			if (paused || player.Player.LastTime == 0) {
+				player.Player.LastTime = now;
+			} else if (now - player.Player.LastTime > LOST_TIME) {
+				DebugString("[Lobby] %s has not been heard from and is dropped.\n", player.Name);
+				PMessagePrintf(ColorSystem, "%s lost the connection.", player.Name);
+				Net2Kick(std::string(player.Name).c_str());
+			}
+		}
+	}
+
+	if (Net2LobbyPhase == NET2_LOBBY_GUEST && JoinState == JOIN_CONFIRMED && NetSemantic::Index_Is_Valid(CurGame, Session.Games.Count())) {
+		NodeNameType & game = *Session.Games[CurGame];
+		if (paused) {
+			game.Game.LastTime = now;
+		} else if (now - game.Game.LastTime > LOST_TIME) {
+			DebugString("[Lobby] The host has not been heard from; leaving its room.\n");
+			JoinState = JOIN_REJECTED;
+			UI_Network_Message_Box("The connection to the host was lost.", UI_NETWORK_MESSAGE_OK, Net2Callback);
+			_netresponse = UI_NET_CANCEL;
+		}
+	}
+}
+
+
 /// <summary>
 /// Ages out the games and chatters that have gone quiet.
 /// This routine is called regularly while the lobby is up. A host that has stopped
@@ -1170,6 +1279,8 @@ bool Net2Init_Network (void)
 void Net2ServiceGameList(void)
 {
 	int i;
+
+	Drop_Silent_Players();
 
 	for (i = 1; i < Session.Games.Count(); i++) {
 		if (strcmp(Session.Games[i]->Name, Session.GameName) != 0) {
@@ -2178,6 +2289,12 @@ static void Get_Join_Responses(void)
 		&Session.GPacketlen, &Session.GAddress, &Session.GProductID)) != 0; Call_Back()) {
 		if (Session.GProductID != IPXGlobalConnClass::COMMAND_AND_CONQUER2) {
 			continue;
+		}
+
+		for (i = 1; i < Session.Players.Count(); i++) {
+			if (Session.Players[i]->Address == Session.GAddress) {
+				Session.Players[i]->Player.LastTime = TickCount;
+			}
 		}
 
 		//------------------------------------------------------------------------

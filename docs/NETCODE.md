@@ -336,6 +336,12 @@ A host that runs a mod with `MPUnitCount` above 100 is refused by its guests; th
 
 A host that runs mods adds its mod signature ([`code/modsync.h`](../code/modsync.h)) to `NET_ANSWER_GAME`, after what Beta 37.2 sends, and sets the bit `NamesMods`. A host without mods sets the bit alone, so its packet keeps the old length. The packet's size limit stays the same, and Beta 37.2 and older accept the longer answer and ignore the rest. The list shows the mods' names under the game. It shows "No mods" when only this machine runs any, and nothing for a host that does not set the bit.
 
+### Players who go away
+
+A guest asks for the room's players and its game about once a second. A host that has not heard from a guest for 20 seconds drops it and says so in the chat. A guest that has not heard from its host for 20 seconds leaves the room with a message. A pause of our own of more than two seconds starts the count again. Kick takes a player out of the host's room at once, since a player whose game is gone sends no sign-off.
+
+Guests also keep to the names in the host's options text. A player who is no longer in it is taken out of the guest's room and everybody accepts again, as after a sign-off. A guest that has not met a player in it says so and cannot accept. When the host starts anyway, that guest leaves, because the match would run with a player missing on its machine.
+
 ## Players per match
 
 A LAN match holds up to 16 players: MAX_NETWORK_PLAYERS people, and in all MAX_MATCH_HOUSES houses with computer players. A room of the built-in CnCNet lobby holds up to 16 too; see [CnCNet rooms above eight players](#cncnet-rooms-above-eight-players). A room of the CnCNet client, and every launch file the client writes, stays at MAX_CNCNET_PLAYERS (8). A launch file may seat up to 16 people.

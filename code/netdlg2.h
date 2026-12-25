@@ -86,6 +86,8 @@ std::string Net2_Cannot_Play(void);
 // Why this machine cannot play the match of the LAN host it joined, in words; empty when it can. The host is told, and
 // cannot start while it is so.
 std::string Net2_Guest_Problem(void);
+// Takes the names of the people in the host's room, this player's included, from its game options.
+void Net2_Take_Room_Names(std::vector<std::string> const & names);
 
 int Net2FirstFreeColor(int reqcolor, int index);
 bool Net2Callback(void);

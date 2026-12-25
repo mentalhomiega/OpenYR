@@ -647,6 +647,7 @@ bool DecodePubGameopt(char * options, char * name)
 		PMessagePrintf(-1, "Gameopt parse failed");
 	}
 
+	std::vector<std::string> names;
 	for (int i = 0; i < MAX_NETWORK_PLAYERS; i++) {
 		token = strtok(NULL, ",:");
 		if (token == NULL) break;
@@ -680,10 +681,12 @@ bool DecodePubGameopt(char * options, char * name)
 			IsColorChangePending = false;
 		}
 
+		names.push_back(handle);
 		if (Net2SetHouseAndColor(handle, house, color, custom, team, start)) {
 			do_decode = true;
 		}
 	}
+	Net2_Take_Room_Names(names);
 
 	free(string);
 
