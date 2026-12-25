@@ -29,6 +29,7 @@
 #include "mpscore.h"
 #include "nettiming.h"
 #include "playerdisplay.h"
+#include "replay.h"
 #include "rules.h"
 #include "scenario.h"
 #include "session.h"
@@ -73,14 +74,16 @@ int ClockFrame = 0;
 
 bool Clock_Follows_Frames(void)
 {
-	return(Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH);
+	return(Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH || Replay_Is_Playing());
 }
 
 
 void Advance_Clock(void)
 {
 	if (Clock_Follows_Frames() && Frame > ClockFrame) {
-		NetTiming::FramePeriod const period = NetTiming::Solo_Frame_Period(Options.GameSpeed, Session.Type == GAME_NORMAL, Options.ClassicGameSpeeds);
+		bool const solo = Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH;
+		NetTiming::FramePeriod const period = solo ? NetTiming::Solo_Frame_Period(Options.GameSpeed, Session.Type == GAME_NORMAL, Options.ClassicGameSpeeds)
+			: NetTiming::Frame_Period_For_Rate(std::clamp(Session.DesiredFrameRate, 1, 60));
 		ClockNanoseconds += (double)period.Nanoseconds / std::max(1u, period.Frames) * (Frame - ClockFrame);
 		ClockFrame = Frame;
 	}
