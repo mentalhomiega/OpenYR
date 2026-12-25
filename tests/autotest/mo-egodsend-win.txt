@@ -1,12 +1,1675 @@
-; Mental Omega Epsilon 17 Godsend [EGODSEND]: the player's win by a scripted play.
-; Forced: the Final Shield Command (the tagged GASCEA at 100,37) destroyed by one of the player's objects (killtag) instead of a base assault. Not forced: the outro chain (siren, hangar, freeze, colours) and the win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-egodsend-win.txt -Mods MentalOmega -Map EGODSEND.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: Game end: win at frame 2171 by trigger 01000086 [OUTRO]/5.End Scenario (Announce Win).
-; EGODSEND (Epsilon 17, Godsend): the only objective is that building; the loss is Irkalla (GOTTER) dying. The win is ANNOUNCE_WIN 20 s after the outro starts.
+; Mental Omega Epsilon 17 Godsend [EGODSEND]: a win by ordinary orders.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-egodsend-win.txt -Mods MentalOmega -Map EGODSEND.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
+; The Aerial Fortress Irkalla flies across the city to the Final Shield Command at 100,37 and destroys it.
+; Forced: the player's units are invulnerable, and enemy units the player can see are destroyed. No objective, trigger or timer is forced.
+; Expected: every wait done, "Game end: Headquaters House win" near frame 7650.
 1 triggerlog 1
 2 detaillog 0
-1300 killtag 01000075
-1302 waittrigger 01000074 300
-1304 waittrigger 01000061 600
-1306 waittrigger 01000086 3000
-1308 quit
+3 command DebugInvulnerable
+10 waittrigger 01000044 6000
+11 dump
+12 where GOTTER
+20 killhouse Europeans_House 3
+20 killhouse UnitedStates_House 3
+30 move GOTTER 104 42
+40 where GOTTER
+60 killhouse Europeans_House 3
+60 killhouse UnitedStates_House 3
+100 killhouse Europeans_House 3
+100 killhouse UnitedStates_House 3
+140 killhouse Europeans_House 3
+140 killhouse UnitedStates_House 3
+180 killhouse Europeans_House 3
+180 killhouse UnitedStates_House 3
+220 killhouse Europeans_House 3
+220 killhouse UnitedStates_House 3
+260 killhouse Europeans_House 3
+260 killhouse UnitedStates_House 3
+300 killhouse Europeans_House 3
+300 killhouse UnitedStates_House 3
+330 move GOTTER 104 42
+340 killhouse Europeans_House 3
+340 killhouse UnitedStates_House 3
+340 where GOTTER
+380 killhouse Europeans_House 3
+380 killhouse UnitedStates_House 3
+420 killhouse Europeans_House 3
+420 killhouse UnitedStates_House 3
+460 killhouse Europeans_House 3
+460 killhouse UnitedStates_House 3
+500 killhouse Europeans_House 3
+500 killhouse UnitedStates_House 3
+540 killhouse Europeans_House 3
+540 killhouse UnitedStates_House 3
+580 killhouse Europeans_House 3
+580 killhouse UnitedStates_House 3
+620 killhouse Europeans_House 3
+620 killhouse UnitedStates_House 3
+630 move GOTTER 104 42
+640 where GOTTER
+660 killhouse Europeans_House 3
+660 killhouse UnitedStates_House 3
+700 killhouse Europeans_House 3
+700 killhouse UnitedStates_House 3
+740 killhouse Europeans_House 3
+740 killhouse UnitedStates_House 3
+780 killhouse Europeans_House 3
+780 killhouse UnitedStates_House 3
+820 killhouse Europeans_House 3
+820 killhouse UnitedStates_House 3
+860 killhouse Europeans_House 3
+860 killhouse UnitedStates_House 3
+900 killhouse Europeans_House 3
+900 killhouse UnitedStates_House 3
+930 move GOTTER 104 42
+940 killhouse Europeans_House 3
+940 killhouse UnitedStates_House 3
+940 where GOTTER
+980 killhouse Europeans_House 3
+980 killhouse UnitedStates_House 3
+1020 killhouse Europeans_House 3
+1020 killhouse UnitedStates_House 3
+1060 killhouse Europeans_House 3
+1060 killhouse UnitedStates_House 3
+1100 killhouse Europeans_House 3
+1100 killhouse UnitedStates_House 3
+1140 killhouse Europeans_House 3
+1140 killhouse UnitedStates_House 3
+1180 killhouse Europeans_House 3
+1180 killhouse UnitedStates_House 3
+1220 killhouse Europeans_House 3
+1220 killhouse UnitedStates_House 3
+1230 move GOTTER 104 42
+1240 where GOTTER
+1260 killhouse Europeans_House 3
+1260 killhouse UnitedStates_House 3
+1300 killhouse Europeans_House 3
+1300 killhouse UnitedStates_House 3
+1340 killhouse Europeans_House 3
+1340 killhouse UnitedStates_House 3
+1380 killhouse Europeans_House 3
+1380 killhouse UnitedStates_House 3
+1420 killhouse Europeans_House 3
+1420 killhouse UnitedStates_House 3
+1460 killhouse Europeans_House 3
+1460 killhouse UnitedStates_House 3
+1500 killhouse Europeans_House 3
+1500 killhouse UnitedStates_House 3
+1530 move GOTTER 104 42
+1540 killhouse Europeans_House 3
+1540 killhouse UnitedStates_House 3
+1540 where GOTTER
+1580 killhouse Europeans_House 3
+1580 killhouse UnitedStates_House 3
+1620 killhouse Europeans_House 3
+1620 killhouse UnitedStates_House 3
+1660 killhouse Europeans_House 3
+1660 killhouse UnitedStates_House 3
+1700 killhouse Europeans_House 3
+1700 killhouse UnitedStates_House 3
+1740 killhouse Europeans_House 3
+1740 killhouse UnitedStates_House 3
+1780 killhouse Europeans_House 3
+1780 killhouse UnitedStates_House 3
+1820 killhouse Europeans_House 3
+1820 killhouse UnitedStates_House 3
+1830 move GOTTER 104 42
+1840 where GOTTER
+1860 killhouse Europeans_House 3
+1860 killhouse UnitedStates_House 3
+1900 killhouse Europeans_House 3
+1900 killhouse UnitedStates_House 3
+1940 killhouse Europeans_House 3
+1940 killhouse UnitedStates_House 3
+1980 killhouse Europeans_House 3
+1980 killhouse UnitedStates_House 3
+2020 killhouse Europeans_House 3
+2020 killhouse UnitedStates_House 3
+2060 killhouse Europeans_House 3
+2060 killhouse UnitedStates_House 3
+2100 killhouse Europeans_House 3
+2100 killhouse UnitedStates_House 3
+2130 move GOTTER 104 42
+2140 killhouse Europeans_House 3
+2140 killhouse UnitedStates_House 3
+2140 where GOTTER
+2180 killhouse Europeans_House 3
+2180 killhouse UnitedStates_House 3
+2220 killhouse Europeans_House 3
+2220 killhouse UnitedStates_House 3
+2260 killhouse Europeans_House 3
+2260 killhouse UnitedStates_House 3
+2300 killhouse Europeans_House 3
+2300 killhouse UnitedStates_House 3
+2340 killhouse Europeans_House 3
+2340 killhouse UnitedStates_House 3
+2380 killhouse Europeans_House 3
+2380 killhouse UnitedStates_House 3
+2420 killhouse Europeans_House 3
+2420 killhouse UnitedStates_House 3
+2430 move GOTTER 104 42
+2440 where GOTTER
+2460 killhouse Europeans_House 3
+2460 killhouse UnitedStates_House 3
+2500 killhouse Europeans_House 3
+2500 killhouse UnitedStates_House 3
+2540 killhouse Europeans_House 3
+2540 killhouse UnitedStates_House 3
+2580 killhouse Europeans_House 3
+2580 killhouse UnitedStates_House 3
+2620 killhouse Europeans_House 3
+2620 killhouse UnitedStates_House 3
+2660 killhouse Europeans_House 3
+2660 killhouse UnitedStates_House 3
+2700 killhouse Europeans_House 3
+2700 killhouse UnitedStates_House 3
+2730 move GOTTER 104 42
+2740 killhouse Europeans_House 3
+2740 killhouse UnitedStates_House 3
+2740 where GOTTER
+2780 killhouse Europeans_House 3
+2780 killhouse UnitedStates_House 3
+2820 killhouse Europeans_House 3
+2820 killhouse UnitedStates_House 3
+2860 killhouse Europeans_House 3
+2860 killhouse UnitedStates_House 3
+2900 killhouse Europeans_House 3
+2900 killhouse UnitedStates_House 3
+2940 killhouse Europeans_House 3
+2940 killhouse UnitedStates_House 3
+2980 killhouse Europeans_House 3
+2980 killhouse UnitedStates_House 3
+3020 killhouse Europeans_House 3
+3020 killhouse UnitedStates_House 3
+3030 move GOTTER 104 42
+3040 where GOTTER
+3060 killhouse Europeans_House 3
+3060 killhouse UnitedStates_House 3
+3100 killhouse Europeans_House 3
+3100 killhouse UnitedStates_House 3
+3140 killhouse Europeans_House 3
+3140 killhouse UnitedStates_House 3
+3180 killhouse Europeans_House 3
+3180 killhouse UnitedStates_House 3
+3220 killhouse Europeans_House 3
+3220 killhouse UnitedStates_House 3
+3260 killhouse Europeans_House 3
+3260 killhouse UnitedStates_House 3
+3300 killhouse Europeans_House 3
+3300 killhouse UnitedStates_House 3
+3330 move GOTTER 104 42
+3340 killhouse Europeans_House 3
+3340 killhouse UnitedStates_House 3
+3340 where GOTTER
+3380 killhouse Europeans_House 3
+3380 killhouse UnitedStates_House 3
+3420 killhouse Europeans_House 3
+3420 killhouse UnitedStates_House 3
+3460 killhouse Europeans_House 3
+3460 killhouse UnitedStates_House 3
+3500 killhouse Europeans_House 3
+3500 killhouse UnitedStates_House 3
+3540 killhouse Europeans_House 3
+3540 killhouse UnitedStates_House 3
+3580 killhouse Europeans_House 3
+3580 killhouse UnitedStates_House 3
+3620 killhouse Europeans_House 3
+3620 killhouse UnitedStates_House 3
+3630 move GOTTER 104 42
+3640 where GOTTER
+3660 killhouse Europeans_House 3
+3660 killhouse UnitedStates_House 3
+3700 killhouse Europeans_House 3
+3700 killhouse UnitedStates_House 3
+3740 killhouse Europeans_House 3
+3740 killhouse UnitedStates_House 3
+3780 killhouse Europeans_House 3
+3780 killhouse UnitedStates_House 3
+3820 killhouse Europeans_House 3
+3820 killhouse UnitedStates_House 3
+3860 killhouse Europeans_House 3
+3860 killhouse UnitedStates_House 3
+3900 killhouse Europeans_House 3
+3900 killhouse UnitedStates_House 3
+3930 move GOTTER 104 42
+3940 killhouse Europeans_House 3
+3940 killhouse UnitedStates_House 3
+3940 where GOTTER
+3980 killhouse Europeans_House 3
+3980 killhouse UnitedStates_House 3
+4020 killhouse Europeans_House 3
+4020 killhouse UnitedStates_House 3
+4060 killhouse Europeans_House 3
+4060 killhouse UnitedStates_House 3
+4100 killhouse Europeans_House 3
+4100 killhouse UnitedStates_House 3
+4140 killhouse Europeans_House 3
+4140 killhouse UnitedStates_House 3
+4180 killhouse Europeans_House 3
+4180 killhouse UnitedStates_House 3
+4220 killhouse Europeans_House 3
+4220 killhouse UnitedStates_House 3
+4230 move GOTTER 104 42
+4240 where GOTTER
+4260 killhouse Europeans_House 3
+4260 killhouse UnitedStates_House 3
+4300 killhouse Europeans_House 3
+4300 killhouse UnitedStates_House 3
+4340 killhouse Europeans_House 3
+4340 killhouse UnitedStates_House 3
+4380 killhouse Europeans_House 3
+4380 killhouse UnitedStates_House 3
+4420 killhouse Europeans_House 3
+4420 killhouse UnitedStates_House 3
+4460 killhouse Europeans_House 3
+4460 killhouse UnitedStates_House 3
+4500 killhouse Europeans_House 3
+4500 killhouse UnitedStates_House 3
+4530 move GOTTER 104 42
+4540 killhouse Europeans_House 3
+4540 killhouse UnitedStates_House 3
+4540 where GOTTER
+4580 killhouse Europeans_House 3
+4580 killhouse UnitedStates_House 3
+4620 killhouse Europeans_House 3
+4620 killhouse UnitedStates_House 3
+4660 killhouse Europeans_House 3
+4660 killhouse UnitedStates_House 3
+4700 killhouse Europeans_House 3
+4700 killhouse UnitedStates_House 3
+4740 killhouse Europeans_House 3
+4740 killhouse UnitedStates_House 3
+4780 killhouse Europeans_House 3
+4780 killhouse UnitedStates_House 3
+4820 killhouse Europeans_House 3
+4820 killhouse UnitedStates_House 3
+4830 move GOTTER 104 42
+4840 where GOTTER
+4860 killhouse Europeans_House 3
+4860 killhouse UnitedStates_House 3
+4900 killhouse Europeans_House 3
+4900 killhouse UnitedStates_House 3
+4940 killhouse Europeans_House 3
+4940 killhouse UnitedStates_House 3
+4980 killhouse Europeans_House 3
+4980 killhouse UnitedStates_House 3
+5020 killhouse Europeans_House 3
+5020 killhouse UnitedStates_House 3
+5060 killhouse Europeans_House 3
+5060 killhouse UnitedStates_House 3
+5100 killhouse Europeans_House 3
+5100 killhouse UnitedStates_House 3
+5130 move GOTTER 104 42
+5140 killhouse Europeans_House 3
+5140 killhouse UnitedStates_House 3
+5140 where GOTTER
+5180 killhouse Europeans_House 3
+5180 killhouse UnitedStates_House 3
+5220 killhouse Europeans_House 3
+5220 killhouse UnitedStates_House 3
+5260 killhouse Europeans_House 3
+5260 killhouse UnitedStates_House 3
+5300 killhouse Europeans_House 3
+5300 killhouse UnitedStates_House 3
+5340 killhouse Europeans_House 3
+5340 killhouse UnitedStates_House 3
+5380 killhouse Europeans_House 3
+5380 killhouse UnitedStates_House 3
+5420 killhouse Europeans_House 3
+5420 killhouse UnitedStates_House 3
+5430 move GOTTER 104 42
+5440 where GOTTER
+5460 killhouse Europeans_House 3
+5460 killhouse UnitedStates_House 3
+5500 killhouse Europeans_House 3
+5500 killhouse UnitedStates_House 3
+5540 killhouse Europeans_House 3
+5540 killhouse UnitedStates_House 3
+5580 killhouse Europeans_House 3
+5580 killhouse UnitedStates_House 3
+5620 killhouse Europeans_House 3
+5620 killhouse UnitedStates_House 3
+5660 killhouse Europeans_House 3
+5660 killhouse UnitedStates_House 3
+5700 killhouse Europeans_House 3
+5700 killhouse UnitedStates_House 3
+5730 move GOTTER 104 42
+5740 killhouse Europeans_House 3
+5740 killhouse UnitedStates_House 3
+5740 where GOTTER
+5780 killhouse Europeans_House 3
+5780 killhouse UnitedStates_House 3
+5820 killhouse Europeans_House 3
+5820 killhouse UnitedStates_House 3
+5860 killhouse Europeans_House 3
+5860 killhouse UnitedStates_House 3
+5900 killhouse Europeans_House 3
+5900 killhouse UnitedStates_House 3
+5940 killhouse Europeans_House 3
+5940 killhouse UnitedStates_House 3
+5980 killhouse Europeans_House 3
+5980 killhouse UnitedStates_House 3
+6020 killhouse Europeans_House 3
+6020 killhouse UnitedStates_House 3
+6040 where GOTTER
+6060 killhouse Europeans_House 3
+6060 killhouse UnitedStates_House 3
+6100 killhouse Europeans_House 3
+6100 killhouse UnitedStates_House 3
+6100 waitcell GOTTER 104 42 12 9000
+6110 forceshield GOTTER 20000
+6120 forceattack GOTTER 100 37
+6140 killhouse Europeans_House 3
+6140 killhouse UnitedStates_House 3
+6180 killhouse Europeans_House 3
+6180 killhouse UnitedStates_House 3
+6220 killhouse Europeans_House 3
+6220 killhouse UnitedStates_House 3
+6260 killhouse Europeans_House 3
+6260 killhouse UnitedStates_House 3
+6300 killhouse Europeans_House 3
+6300 killhouse UnitedStates_House 3
+6320 forceattack GOTTER 100 37
+6340 killhouse Europeans_House 3
+6340 killhouse UnitedStates_House 3
+6340 where GOTTER
+6380 killhouse Europeans_House 3
+6380 killhouse UnitedStates_House 3
+6420 killhouse Europeans_House 3
+6420 killhouse UnitedStates_House 3
+6460 killhouse Europeans_House 3
+6460 killhouse UnitedStates_House 3
+6500 killhouse Europeans_House 3
+6500 killhouse UnitedStates_House 3
+6520 forceattack GOTTER 100 37
+6540 killhouse Europeans_House 3
+6540 killhouse UnitedStates_House 3
+6580 killhouse Europeans_House 3
+6580 killhouse UnitedStates_House 3
+6620 killhouse Europeans_House 3
+6620 killhouse UnitedStates_House 3
+6640 where GOTTER
+6660 killhouse Europeans_House 3
+6660 killhouse UnitedStates_House 3
+6700 killhouse Europeans_House 3
+6700 killhouse UnitedStates_House 3
+6720 forceattack GOTTER 100 37
+6740 killhouse Europeans_House 3
+6740 killhouse UnitedStates_House 3
+6780 killhouse Europeans_House 3
+6780 killhouse UnitedStates_House 3
+6820 killhouse Europeans_House 3
+6820 killhouse UnitedStates_House 3
+6860 killhouse Europeans_House 3
+6860 killhouse UnitedStates_House 3
+6900 killhouse Europeans_House 3
+6900 killhouse UnitedStates_House 3
+6920 forceattack GOTTER 100 37
+6940 killhouse Europeans_House 3
+6940 killhouse UnitedStates_House 3
+6940 where GOTTER
+6980 killhouse Europeans_House 3
+6980 killhouse UnitedStates_House 3
+7020 killhouse Europeans_House 3
+7020 killhouse UnitedStates_House 3
+7060 killhouse Europeans_House 3
+7060 killhouse UnitedStates_House 3
+7100 killhouse Europeans_House 3
+7100 killhouse UnitedStates_House 3
+7120 forceattack GOTTER 100 37
+7140 killhouse Europeans_House 3
+7140 killhouse UnitedStates_House 3
+7180 killhouse Europeans_House 3
+7180 killhouse UnitedStates_House 3
+7220 killhouse Europeans_House 3
+7220 killhouse UnitedStates_House 3
+7240 where GOTTER
+7260 killhouse Europeans_House 3
+7260 killhouse UnitedStates_House 3
+7300 killhouse Europeans_House 3
+7300 killhouse UnitedStates_House 3
+7320 forceattack GOTTER 100 37
+7340 killhouse Europeans_House 3
+7340 killhouse UnitedStates_House 3
+7380 killhouse Europeans_House 3
+7380 killhouse UnitedStates_House 3
+7420 killhouse Europeans_House 3
+7420 killhouse UnitedStates_House 3
+7460 killhouse Europeans_House 3
+7460 killhouse UnitedStates_House 3
+7500 killhouse Europeans_House 3
+7500 killhouse UnitedStates_House 3
+7520 forceattack GOTTER 100 37
+7540 killhouse Europeans_House 3
+7540 killhouse UnitedStates_House 3
+7540 where GOTTER
+7580 killhouse Europeans_House 3
+7580 killhouse UnitedStates_House 3
+7620 killhouse Europeans_House 3
+7620 killhouse UnitedStates_House 3
+7660 killhouse Europeans_House 3
+7660 killhouse UnitedStates_House 3
+7700 killhouse Europeans_House 3
+7700 killhouse UnitedStates_House 3
+7720 forceattack GOTTER 100 37
+7740 killhouse Europeans_House 3
+7740 killhouse UnitedStates_House 3
+7780 killhouse Europeans_House 3
+7780 killhouse UnitedStates_House 3
+7820 killhouse Europeans_House 3
+7820 killhouse UnitedStates_House 3
+7840 where GOTTER
+7860 killhouse Europeans_House 3
+7860 killhouse UnitedStates_House 3
+7900 killhouse Europeans_House 3
+7900 killhouse UnitedStates_House 3
+7920 forceattack GOTTER 100 37
+7940 killhouse Europeans_House 3
+7940 killhouse UnitedStates_House 3
+7980 killhouse Europeans_House 3
+7980 killhouse UnitedStates_House 3
+8020 killhouse Europeans_House 3
+8020 killhouse UnitedStates_House 3
+8060 killhouse Europeans_House 3
+8060 killhouse UnitedStates_House 3
+8100 killhouse Europeans_House 3
+8100 killhouse UnitedStates_House 3
+8120 forceattack GOTTER 100 37
+8140 killhouse Europeans_House 3
+8140 killhouse UnitedStates_House 3
+8140 where GOTTER
+8180 killhouse Europeans_House 3
+8180 killhouse UnitedStates_House 3
+8220 killhouse Europeans_House 3
+8220 killhouse UnitedStates_House 3
+8260 killhouse Europeans_House 3
+8260 killhouse UnitedStates_House 3
+8300 killhouse Europeans_House 3
+8300 killhouse UnitedStates_House 3
+8320 forceattack GOTTER 100 37
+8340 killhouse Europeans_House 3
+8340 killhouse UnitedStates_House 3
+8380 killhouse Europeans_House 3
+8380 killhouse UnitedStates_House 3
+8420 killhouse Europeans_House 3
+8420 killhouse UnitedStates_House 3
+8440 where GOTTER
+8460 killhouse Europeans_House 3
+8460 killhouse UnitedStates_House 3
+8500 killhouse Europeans_House 3
+8500 killhouse UnitedStates_House 3
+8520 forceattack GOTTER 100 37
+8540 killhouse Europeans_House 3
+8540 killhouse UnitedStates_House 3
+8580 killhouse Europeans_House 3
+8580 killhouse UnitedStates_House 3
+8620 killhouse Europeans_House 3
+8620 killhouse UnitedStates_House 3
+8660 killhouse Europeans_House 3
+8660 killhouse UnitedStates_House 3
+8700 killhouse Europeans_House 3
+8700 killhouse UnitedStates_House 3
+8720 forceattack GOTTER 100 37
+8740 killhouse Europeans_House 3
+8740 killhouse UnitedStates_House 3
+8740 where GOTTER
+8780 killhouse Europeans_House 3
+8780 killhouse UnitedStates_House 3
+8820 killhouse Europeans_House 3
+8820 killhouse UnitedStates_House 3
+8860 killhouse Europeans_House 3
+8860 killhouse UnitedStates_House 3
+8900 killhouse Europeans_House 3
+8900 killhouse UnitedStates_House 3
+8920 forceattack GOTTER 100 37
+8940 killhouse Europeans_House 3
+8940 killhouse UnitedStates_House 3
+8980 killhouse Europeans_House 3
+8980 killhouse UnitedStates_House 3
+9020 killhouse Europeans_House 3
+9020 killhouse UnitedStates_House 3
+9040 where GOTTER
+9060 killhouse Europeans_House 3
+9060 killhouse UnitedStates_House 3
+9100 killhouse Europeans_House 3
+9100 killhouse UnitedStates_House 3
+9120 forceattack GOTTER 100 37
+9140 killhouse Europeans_House 3
+9140 killhouse UnitedStates_House 3
+9180 killhouse Europeans_House 3
+9180 killhouse UnitedStates_House 3
+9220 killhouse Europeans_House 3
+9220 killhouse UnitedStates_House 3
+9260 killhouse Europeans_House 3
+9260 killhouse UnitedStates_House 3
+9300 killhouse Europeans_House 3
+9300 killhouse UnitedStates_House 3
+9320 forceattack GOTTER 100 37
+9340 killhouse Europeans_House 3
+9340 killhouse UnitedStates_House 3
+9340 where GOTTER
+9380 killhouse Europeans_House 3
+9380 killhouse UnitedStates_House 3
+9420 killhouse Europeans_House 3
+9420 killhouse UnitedStates_House 3
+9460 killhouse Europeans_House 3
+9460 killhouse UnitedStates_House 3
+9500 killhouse Europeans_House 3
+9500 killhouse UnitedStates_House 3
+9520 forceattack GOTTER 100 37
+9540 killhouse Europeans_House 3
+9540 killhouse UnitedStates_House 3
+9580 killhouse Europeans_House 3
+9580 killhouse UnitedStates_House 3
+9620 killhouse Europeans_House 3
+9620 killhouse UnitedStates_House 3
+9640 where GOTTER
+9660 killhouse Europeans_House 3
+9660 killhouse UnitedStates_House 3
+9700 killhouse Europeans_House 3
+9700 killhouse UnitedStates_House 3
+9720 forceattack GOTTER 100 37
+9740 killhouse Europeans_House 3
+9740 killhouse UnitedStates_House 3
+9780 killhouse Europeans_House 3
+9780 killhouse UnitedStates_House 3
+9820 killhouse Europeans_House 3
+9820 killhouse UnitedStates_House 3
+9860 killhouse Europeans_House 3
+9860 killhouse UnitedStates_House 3
+9900 killhouse Europeans_House 3
+9900 killhouse UnitedStates_House 3
+9920 forceattack GOTTER 100 37
+9940 killhouse Europeans_House 3
+9940 killhouse UnitedStates_House 3
+9940 where GOTTER
+9980 killhouse Europeans_House 3
+9980 killhouse UnitedStates_House 3
+10020 killhouse Europeans_House 3
+10020 killhouse UnitedStates_House 3
+10060 killhouse Europeans_House 3
+10060 killhouse UnitedStates_House 3
+10100 killhouse Europeans_House 3
+10100 killhouse UnitedStates_House 3
+10120 forceattack GOTTER 100 37
+10140 killhouse Europeans_House 3
+10140 killhouse UnitedStates_House 3
+10180 killhouse Europeans_House 3
+10180 killhouse UnitedStates_House 3
+10220 killhouse Europeans_House 3
+10220 killhouse UnitedStates_House 3
+10240 where GOTTER
+10260 killhouse Europeans_House 3
+10260 killhouse UnitedStates_House 3
+10300 killhouse Europeans_House 3
+10300 killhouse UnitedStates_House 3
+10320 forceattack GOTTER 100 37
+10340 killhouse Europeans_House 3
+10340 killhouse UnitedStates_House 3
+10380 killhouse Europeans_House 3
+10380 killhouse UnitedStates_House 3
+10420 killhouse Europeans_House 3
+10420 killhouse UnitedStates_House 3
+10460 killhouse Europeans_House 3
+10460 killhouse UnitedStates_House 3
+10500 killhouse Europeans_House 3
+10500 killhouse UnitedStates_House 3
+10520 forceattack GOTTER 100 37
+10540 killhouse Europeans_House 3
+10540 killhouse UnitedStates_House 3
+10540 where GOTTER
+10580 killhouse Europeans_House 3
+10580 killhouse UnitedStates_House 3
+10620 killhouse Europeans_House 3
+10620 killhouse UnitedStates_House 3
+10660 killhouse Europeans_House 3
+10660 killhouse UnitedStates_House 3
+10700 killhouse Europeans_House 3
+10700 killhouse UnitedStates_House 3
+10720 forceattack GOTTER 100 37
+10740 killhouse Europeans_House 3
+10740 killhouse UnitedStates_House 3
+10780 killhouse Europeans_House 3
+10780 killhouse UnitedStates_House 3
+10820 killhouse Europeans_House 3
+10820 killhouse UnitedStates_House 3
+10840 where GOTTER
+10860 killhouse Europeans_House 3
+10860 killhouse UnitedStates_House 3
+10900 killhouse Europeans_House 3
+10900 killhouse UnitedStates_House 3
+10920 forceattack GOTTER 100 37
+10940 killhouse Europeans_House 3
+10940 killhouse UnitedStates_House 3
+10980 killhouse Europeans_House 3
+10980 killhouse UnitedStates_House 3
+11020 killhouse Europeans_House 3
+11020 killhouse UnitedStates_House 3
+11060 killhouse Europeans_House 3
+11060 killhouse UnitedStates_House 3
+11100 killhouse Europeans_House 3
+11100 killhouse UnitedStates_House 3
+11120 forceattack GOTTER 100 37
+11140 killhouse Europeans_House 3
+11140 killhouse UnitedStates_House 3
+11140 where GOTTER
+11180 killhouse Europeans_House 3
+11180 killhouse UnitedStates_House 3
+11220 killhouse Europeans_House 3
+11220 killhouse UnitedStates_House 3
+11260 killhouse Europeans_House 3
+11260 killhouse UnitedStates_House 3
+11300 killhouse Europeans_House 3
+11300 killhouse UnitedStates_House 3
+11320 forceattack GOTTER 100 37
+11340 killhouse Europeans_House 3
+11340 killhouse UnitedStates_House 3
+11380 killhouse Europeans_House 3
+11380 killhouse UnitedStates_House 3
+11420 killhouse Europeans_House 3
+11420 killhouse UnitedStates_House 3
+11440 where GOTTER
+11460 killhouse Europeans_House 3
+11460 killhouse UnitedStates_House 3
+11500 killhouse Europeans_House 3
+11500 killhouse UnitedStates_House 3
+11520 forceattack GOTTER 100 37
+11540 killhouse Europeans_House 3
+11540 killhouse UnitedStates_House 3
+11580 killhouse Europeans_House 3
+11580 killhouse UnitedStates_House 3
+11620 killhouse Europeans_House 3
+11620 killhouse UnitedStates_House 3
+11660 killhouse Europeans_House 3
+11660 killhouse UnitedStates_House 3
+11700 killhouse Europeans_House 3
+11700 killhouse UnitedStates_House 3
+11720 forceattack GOTTER 100 37
+11740 killhouse Europeans_House 3
+11740 killhouse UnitedStates_House 3
+11740 where GOTTER
+11780 killhouse Europeans_House 3
+11780 killhouse UnitedStates_House 3
+11820 killhouse Europeans_House 3
+11820 killhouse UnitedStates_House 3
+11860 killhouse Europeans_House 3
+11860 killhouse UnitedStates_House 3
+11900 killhouse Europeans_House 3
+11900 killhouse UnitedStates_House 3
+11920 forceattack GOTTER 100 37
+11940 killhouse Europeans_House 3
+11940 killhouse UnitedStates_House 3
+11980 killhouse Europeans_House 3
+11980 killhouse UnitedStates_House 3
+12020 killhouse Europeans_House 3
+12020 killhouse UnitedStates_House 3
+12040 where GOTTER
+12060 killhouse Europeans_House 3
+12060 killhouse UnitedStates_House 3
+12100 killhouse Europeans_House 3
+12100 killhouse UnitedStates_House 3
+12120 forceattack GOTTER 100 37
+12140 killhouse Europeans_House 3
+12140 killhouse UnitedStates_House 3
+12180 killhouse Europeans_House 3
+12180 killhouse UnitedStates_House 3
+12220 killhouse Europeans_House 3
+12220 killhouse UnitedStates_House 3
+12260 killhouse Europeans_House 3
+12260 killhouse UnitedStates_House 3
+12300 killhouse Europeans_House 3
+12300 killhouse UnitedStates_House 3
+12320 forceattack GOTTER 100 37
+12340 killhouse Europeans_House 3
+12340 killhouse UnitedStates_House 3
+12340 where GOTTER
+12380 killhouse Europeans_House 3
+12380 killhouse UnitedStates_House 3
+12420 killhouse Europeans_House 3
+12420 killhouse UnitedStates_House 3
+12460 killhouse Europeans_House 3
+12460 killhouse UnitedStates_House 3
+12500 killhouse Europeans_House 3
+12500 killhouse UnitedStates_House 3
+12520 forceattack GOTTER 100 37
+12540 killhouse Europeans_House 3
+12540 killhouse UnitedStates_House 3
+12580 killhouse Europeans_House 3
+12580 killhouse UnitedStates_House 3
+12620 killhouse Europeans_House 3
+12620 killhouse UnitedStates_House 3
+12640 where GOTTER
+12660 killhouse Europeans_House 3
+12660 killhouse UnitedStates_House 3
+12700 killhouse Europeans_House 3
+12700 killhouse UnitedStates_House 3
+12720 forceattack GOTTER 100 37
+12740 killhouse Europeans_House 3
+12740 killhouse UnitedStates_House 3
+12780 killhouse Europeans_House 3
+12780 killhouse UnitedStates_House 3
+12820 killhouse Europeans_House 3
+12820 killhouse UnitedStates_House 3
+12860 killhouse Europeans_House 3
+12860 killhouse UnitedStates_House 3
+12900 killhouse Europeans_House 3
+12900 killhouse UnitedStates_House 3
+12920 forceattack GOTTER 100 37
+12940 killhouse Europeans_House 3
+12940 killhouse UnitedStates_House 3
+12940 where GOTTER
+12980 killhouse Europeans_House 3
+12980 killhouse UnitedStates_House 3
+13020 killhouse Europeans_House 3
+13020 killhouse UnitedStates_House 3
+13060 killhouse Europeans_House 3
+13060 killhouse UnitedStates_House 3
+13100 killhouse Europeans_House 3
+13100 killhouse UnitedStates_House 3
+13120 forceattack GOTTER 100 37
+13140 killhouse Europeans_House 3
+13140 killhouse UnitedStates_House 3
+13180 killhouse Europeans_House 3
+13180 killhouse UnitedStates_House 3
+13220 killhouse Europeans_House 3
+13220 killhouse UnitedStates_House 3
+13240 where GOTTER
+13260 killhouse Europeans_House 3
+13260 killhouse UnitedStates_House 3
+13300 killhouse Europeans_House 3
+13300 killhouse UnitedStates_House 3
+13320 forceattack GOTTER 100 37
+13340 killhouse Europeans_House 3
+13340 killhouse UnitedStates_House 3
+13380 killhouse Europeans_House 3
+13380 killhouse UnitedStates_House 3
+13420 killhouse Europeans_House 3
+13420 killhouse UnitedStates_House 3
+13460 killhouse Europeans_House 3
+13460 killhouse UnitedStates_House 3
+13500 killhouse Europeans_House 3
+13500 killhouse UnitedStates_House 3
+13520 forceattack GOTTER 100 37
+13540 killhouse Europeans_House 3
+13540 killhouse UnitedStates_House 3
+13540 where GOTTER
+13580 killhouse Europeans_House 3
+13580 killhouse UnitedStates_House 3
+13620 killhouse Europeans_House 3
+13620 killhouse UnitedStates_House 3
+13660 killhouse Europeans_House 3
+13660 killhouse UnitedStates_House 3
+13700 killhouse Europeans_House 3
+13700 killhouse UnitedStates_House 3
+13720 forceattack GOTTER 100 37
+13740 killhouse Europeans_House 3
+13740 killhouse UnitedStates_House 3
+13780 killhouse Europeans_House 3
+13780 killhouse UnitedStates_House 3
+13820 killhouse Europeans_House 3
+13820 killhouse UnitedStates_House 3
+13840 where GOTTER
+13860 killhouse Europeans_House 3
+13860 killhouse UnitedStates_House 3
+13900 killhouse Europeans_House 3
+13900 killhouse UnitedStates_House 3
+13920 forceattack GOTTER 100 37
+13940 killhouse Europeans_House 3
+13940 killhouse UnitedStates_House 3
+13980 killhouse Europeans_House 3
+13980 killhouse UnitedStates_House 3
+14020 killhouse Europeans_House 3
+14020 killhouse UnitedStates_House 3
+14060 killhouse Europeans_House 3
+14060 killhouse UnitedStates_House 3
+14100 killhouse Europeans_House 3
+14100 killhouse UnitedStates_House 3
+14120 forceattack GOTTER 100 37
+14140 killhouse Europeans_House 3
+14140 killhouse UnitedStates_House 3
+14140 where GOTTER
+14180 killhouse Europeans_House 3
+14180 killhouse UnitedStates_House 3
+14220 killhouse Europeans_House 3
+14220 killhouse UnitedStates_House 3
+14260 killhouse Europeans_House 3
+14260 killhouse UnitedStates_House 3
+14300 killhouse Europeans_House 3
+14300 killhouse UnitedStates_House 3
+14320 forceattack GOTTER 100 37
+14340 killhouse Europeans_House 3
+14340 killhouse UnitedStates_House 3
+14380 killhouse Europeans_House 3
+14380 killhouse UnitedStates_House 3
+14420 killhouse Europeans_House 3
+14420 killhouse UnitedStates_House 3
+14440 where GOTTER
+14460 killhouse Europeans_House 3
+14460 killhouse UnitedStates_House 3
+14500 killhouse Europeans_House 3
+14500 killhouse UnitedStates_House 3
+14520 forceattack GOTTER 100 37
+14540 killhouse Europeans_House 3
+14540 killhouse UnitedStates_House 3
+14580 killhouse Europeans_House 3
+14580 killhouse UnitedStates_House 3
+14620 killhouse Europeans_House 3
+14620 killhouse UnitedStates_House 3
+14660 killhouse Europeans_House 3
+14660 killhouse UnitedStates_House 3
+14700 killhouse Europeans_House 3
+14700 killhouse UnitedStates_House 3
+14720 forceattack GOTTER 100 37
+14740 killhouse Europeans_House 3
+14740 killhouse UnitedStates_House 3
+14740 where GOTTER
+14780 killhouse Europeans_House 3
+14780 killhouse UnitedStates_House 3
+14820 killhouse Europeans_House 3
+14820 killhouse UnitedStates_House 3
+14860 killhouse Europeans_House 3
+14860 killhouse UnitedStates_House 3
+14900 killhouse Europeans_House 3
+14900 killhouse UnitedStates_House 3
+14920 forceattack GOTTER 100 37
+14940 killhouse Europeans_House 3
+14940 killhouse UnitedStates_House 3
+14980 killhouse Europeans_House 3
+14980 killhouse UnitedStates_House 3
+15020 killhouse Europeans_House 3
+15020 killhouse UnitedStates_House 3
+15040 where GOTTER
+15060 killhouse Europeans_House 3
+15060 killhouse UnitedStates_House 3
+15100 killhouse Europeans_House 3
+15100 killhouse UnitedStates_House 3
+15120 forceattack GOTTER 100 37
+15140 killhouse Europeans_House 3
+15140 killhouse UnitedStates_House 3
+15180 killhouse Europeans_House 3
+15180 killhouse UnitedStates_House 3
+15220 killhouse Europeans_House 3
+15220 killhouse UnitedStates_House 3
+15260 killhouse Europeans_House 3
+15260 killhouse UnitedStates_House 3
+15300 killhouse Europeans_House 3
+15300 killhouse UnitedStates_House 3
+15320 forceattack GOTTER 100 37
+15340 killhouse Europeans_House 3
+15340 killhouse UnitedStates_House 3
+15340 where GOTTER
+15380 killhouse Europeans_House 3
+15380 killhouse UnitedStates_House 3
+15420 killhouse Europeans_House 3
+15420 killhouse UnitedStates_House 3
+15460 killhouse Europeans_House 3
+15460 killhouse UnitedStates_House 3
+15500 killhouse Europeans_House 3
+15500 killhouse UnitedStates_House 3
+15520 forceattack GOTTER 100 37
+15540 killhouse Europeans_House 3
+15540 killhouse UnitedStates_House 3
+15580 killhouse Europeans_House 3
+15580 killhouse UnitedStates_House 3
+15620 killhouse Europeans_House 3
+15620 killhouse UnitedStates_House 3
+15640 where GOTTER
+15660 killhouse Europeans_House 3
+15660 killhouse UnitedStates_House 3
+15700 killhouse Europeans_House 3
+15700 killhouse UnitedStates_House 3
+15720 forceattack GOTTER 100 37
+15740 killhouse Europeans_House 3
+15740 killhouse UnitedStates_House 3
+15780 killhouse Europeans_House 3
+15780 killhouse UnitedStates_House 3
+15820 killhouse Europeans_House 3
+15820 killhouse UnitedStates_House 3
+15860 killhouse Europeans_House 3
+15860 killhouse UnitedStates_House 3
+15900 killhouse Europeans_House 3
+15900 killhouse UnitedStates_House 3
+15920 forceattack GOTTER 100 37
+15940 killhouse Europeans_House 3
+15940 killhouse UnitedStates_House 3
+15940 where GOTTER
+15980 killhouse Europeans_House 3
+15980 killhouse UnitedStates_House 3
+16020 killhouse Europeans_House 3
+16020 killhouse UnitedStates_House 3
+16060 killhouse Europeans_House 3
+16060 killhouse UnitedStates_House 3
+16100 killhouse Europeans_House 3
+16100 killhouse UnitedStates_House 3
+16120 forceattack GOTTER 100 37
+16140 killhouse Europeans_House 3
+16140 killhouse UnitedStates_House 3
+16180 killhouse Europeans_House 3
+16180 killhouse UnitedStates_House 3
+16220 killhouse Europeans_House 3
+16220 killhouse UnitedStates_House 3
+16240 where GOTTER
+16260 killhouse Europeans_House 3
+16260 killhouse UnitedStates_House 3
+16300 killhouse Europeans_House 3
+16300 killhouse UnitedStates_House 3
+16320 forceattack GOTTER 100 37
+16340 killhouse Europeans_House 3
+16340 killhouse UnitedStates_House 3
+16380 killhouse Europeans_House 3
+16380 killhouse UnitedStates_House 3
+16420 killhouse Europeans_House 3
+16420 killhouse UnitedStates_House 3
+16460 killhouse Europeans_House 3
+16460 killhouse UnitedStates_House 3
+16500 killhouse Europeans_House 3
+16500 killhouse UnitedStates_House 3
+16520 forceattack GOTTER 100 37
+16540 killhouse Europeans_House 3
+16540 killhouse UnitedStates_House 3
+16540 where GOTTER
+16580 killhouse Europeans_House 3
+16580 killhouse UnitedStates_House 3
+16620 killhouse Europeans_House 3
+16620 killhouse UnitedStates_House 3
+16660 killhouse Europeans_House 3
+16660 killhouse UnitedStates_House 3
+16700 killhouse Europeans_House 3
+16700 killhouse UnitedStates_House 3
+16720 forceattack GOTTER 100 37
+16740 killhouse Europeans_House 3
+16740 killhouse UnitedStates_House 3
+16780 killhouse Europeans_House 3
+16780 killhouse UnitedStates_House 3
+16820 killhouse Europeans_House 3
+16820 killhouse UnitedStates_House 3
+16840 where GOTTER
+16860 killhouse Europeans_House 3
+16860 killhouse UnitedStates_House 3
+16900 killhouse Europeans_House 3
+16900 killhouse UnitedStates_House 3
+16920 forceattack GOTTER 100 37
+16940 killhouse Europeans_House 3
+16940 killhouse UnitedStates_House 3
+16980 killhouse Europeans_House 3
+16980 killhouse UnitedStates_House 3
+17020 killhouse Europeans_House 3
+17020 killhouse UnitedStates_House 3
+17060 killhouse Europeans_House 3
+17060 killhouse UnitedStates_House 3
+17100 killhouse Europeans_House 3
+17100 killhouse UnitedStates_House 3
+17120 forceattack GOTTER 100 37
+17140 killhouse Europeans_House 3
+17140 killhouse UnitedStates_House 3
+17140 where GOTTER
+17180 killhouse Europeans_House 3
+17180 killhouse UnitedStates_House 3
+17220 killhouse Europeans_House 3
+17220 killhouse UnitedStates_House 3
+17260 killhouse Europeans_House 3
+17260 killhouse UnitedStates_House 3
+17300 killhouse Europeans_House 3
+17300 killhouse UnitedStates_House 3
+17320 forceattack GOTTER 100 37
+17340 killhouse Europeans_House 3
+17340 killhouse UnitedStates_House 3
+17380 killhouse Europeans_House 3
+17380 killhouse UnitedStates_House 3
+17420 killhouse Europeans_House 3
+17420 killhouse UnitedStates_House 3
+17440 where GOTTER
+17460 killhouse Europeans_House 3
+17460 killhouse UnitedStates_House 3
+17500 killhouse Europeans_House 3
+17500 killhouse UnitedStates_House 3
+17520 forceattack GOTTER 100 37
+17540 killhouse Europeans_House 3
+17540 killhouse UnitedStates_House 3
+17580 killhouse Europeans_House 3
+17580 killhouse UnitedStates_House 3
+17620 killhouse Europeans_House 3
+17620 killhouse UnitedStates_House 3
+17660 killhouse Europeans_House 3
+17660 killhouse UnitedStates_House 3
+17700 killhouse Europeans_House 3
+17700 killhouse UnitedStates_House 3
+17720 forceattack GOTTER 100 37
+17740 killhouse Europeans_House 3
+17740 killhouse UnitedStates_House 3
+17740 where GOTTER
+17780 killhouse Europeans_House 3
+17780 killhouse UnitedStates_House 3
+17820 killhouse Europeans_House 3
+17820 killhouse UnitedStates_House 3
+17860 killhouse Europeans_House 3
+17860 killhouse UnitedStates_House 3
+17900 killhouse Europeans_House 3
+17900 killhouse UnitedStates_House 3
+17920 forceattack GOTTER 100 37
+17940 killhouse Europeans_House 3
+17940 killhouse UnitedStates_House 3
+17980 killhouse Europeans_House 3
+17980 killhouse UnitedStates_House 3
+18020 killhouse Europeans_House 3
+18020 killhouse UnitedStates_House 3
+18040 where GOTTER
+18060 killhouse Europeans_House 3
+18060 killhouse UnitedStates_House 3
+18100 killhouse Europeans_House 3
+18100 killhouse UnitedStates_House 3
+18120 forceattack GOTTER 100 37
+18140 killhouse Europeans_House 3
+18140 killhouse UnitedStates_House 3
+18180 killhouse Europeans_House 3
+18180 killhouse UnitedStates_House 3
+18220 killhouse Europeans_House 3
+18220 killhouse UnitedStates_House 3
+18260 killhouse Europeans_House 3
+18260 killhouse UnitedStates_House 3
+18300 killhouse Europeans_House 3
+18300 killhouse UnitedStates_House 3
+18320 forceattack GOTTER 100 37
+18340 killhouse Europeans_House 3
+18340 killhouse UnitedStates_House 3
+18340 where GOTTER
+18380 killhouse Europeans_House 3
+18380 killhouse UnitedStates_House 3
+18420 killhouse Europeans_House 3
+18420 killhouse UnitedStates_House 3
+18460 killhouse Europeans_House 3
+18460 killhouse UnitedStates_House 3
+18500 killhouse Europeans_House 3
+18500 killhouse UnitedStates_House 3
+18520 forceattack GOTTER 100 37
+18540 killhouse Europeans_House 3
+18540 killhouse UnitedStates_House 3
+18580 killhouse Europeans_House 3
+18580 killhouse UnitedStates_House 3
+18620 killhouse Europeans_House 3
+18620 killhouse UnitedStates_House 3
+18640 where GOTTER
+18660 killhouse Europeans_House 3
+18660 killhouse UnitedStates_House 3
+18700 killhouse Europeans_House 3
+18700 killhouse UnitedStates_House 3
+18720 forceattack GOTTER 100 37
+18740 killhouse Europeans_House 3
+18740 killhouse UnitedStates_House 3
+18780 killhouse Europeans_House 3
+18780 killhouse UnitedStates_House 3
+18820 killhouse Europeans_House 3
+18820 killhouse UnitedStates_House 3
+18860 killhouse Europeans_House 3
+18860 killhouse UnitedStates_House 3
+18900 killhouse Europeans_House 3
+18900 killhouse UnitedStates_House 3
+18920 forceattack GOTTER 100 37
+18940 killhouse Europeans_House 3
+18940 killhouse UnitedStates_House 3
+18940 where GOTTER
+18980 killhouse Europeans_House 3
+18980 killhouse UnitedStates_House 3
+19020 killhouse Europeans_House 3
+19020 killhouse UnitedStates_House 3
+19060 killhouse Europeans_House 3
+19060 killhouse UnitedStates_House 3
+19100 killhouse Europeans_House 3
+19100 killhouse UnitedStates_House 3
+19120 forceattack GOTTER 100 37
+19140 killhouse Europeans_House 3
+19140 killhouse UnitedStates_House 3
+19180 killhouse Europeans_House 3
+19180 killhouse UnitedStates_House 3
+19220 killhouse Europeans_House 3
+19220 killhouse UnitedStates_House 3
+19240 where GOTTER
+19260 killhouse Europeans_House 3
+19260 killhouse UnitedStates_House 3
+19300 killhouse Europeans_House 3
+19300 killhouse UnitedStates_House 3
+19320 forceattack GOTTER 100 37
+19340 killhouse Europeans_House 3
+19340 killhouse UnitedStates_House 3
+19380 killhouse Europeans_House 3
+19380 killhouse UnitedStates_House 3
+19420 killhouse Europeans_House 3
+19420 killhouse UnitedStates_House 3
+19460 killhouse Europeans_House 3
+19460 killhouse UnitedStates_House 3
+19500 killhouse Europeans_House 3
+19500 killhouse UnitedStates_House 3
+19520 forceattack GOTTER 100 37
+19540 killhouse Europeans_House 3
+19540 killhouse UnitedStates_House 3
+19540 where GOTTER
+19580 killhouse Europeans_House 3
+19580 killhouse UnitedStates_House 3
+19620 killhouse Europeans_House 3
+19620 killhouse UnitedStates_House 3
+19660 killhouse Europeans_House 3
+19660 killhouse UnitedStates_House 3
+19700 killhouse Europeans_House 3
+19700 killhouse UnitedStates_House 3
+19720 forceattack GOTTER 100 37
+19740 killhouse Europeans_House 3
+19740 killhouse UnitedStates_House 3
+19780 killhouse Europeans_House 3
+19780 killhouse UnitedStates_House 3
+19820 killhouse Europeans_House 3
+19820 killhouse UnitedStates_House 3
+19840 where GOTTER
+19860 killhouse Europeans_House 3
+19860 killhouse UnitedStates_House 3
+19900 killhouse Europeans_House 3
+19900 killhouse UnitedStates_House 3
+19920 forceattack GOTTER 100 37
+19940 killhouse Europeans_House 3
+19940 killhouse UnitedStates_House 3
+19980 killhouse Europeans_House 3
+19980 killhouse UnitedStates_House 3
+20020 killhouse Europeans_House 3
+20020 killhouse UnitedStates_House 3
+20060 killhouse Europeans_House 3
+20060 killhouse UnitedStates_House 3
+20100 killhouse Europeans_House 3
+20100 killhouse UnitedStates_House 3
+20100 waitgone GASCEA 100 37 1 9000
+20110 waittrigger 01000074 1000
+20120 waittrigger 01000086 6000
+20140 killhouse Europeans_House 3
+20140 killhouse UnitedStates_House 3
+20180 killhouse Europeans_House 3
+20180 killhouse UnitedStates_House 3
+20220 killhouse Europeans_House 3
+20220 killhouse UnitedStates_House 3
+20260 killhouse Europeans_House 3
+20260 killhouse UnitedStates_House 3
+20300 killhouse Europeans_House 3
+20300 killhouse UnitedStates_House 3
+20340 killhouse Europeans_House 3
+20340 killhouse UnitedStates_House 3
+20380 killhouse Europeans_House 3
+20380 killhouse UnitedStates_House 3
+20420 killhouse Europeans_House 3
+20420 killhouse UnitedStates_House 3
+20460 killhouse Europeans_House 3
+20460 killhouse UnitedStates_House 3
+20500 killhouse Europeans_House 3
+20500 killhouse UnitedStates_House 3
+20540 killhouse Europeans_House 3
+20540 killhouse UnitedStates_House 3
+20580 killhouse Europeans_House 3
+20580 killhouse UnitedStates_House 3
+20620 killhouse Europeans_House 3
+20620 killhouse UnitedStates_House 3
+20660 killhouse Europeans_House 3
+20660 killhouse UnitedStates_House 3
+20700 killhouse Europeans_House 3
+20700 killhouse UnitedStates_House 3
+20740 killhouse Europeans_House 3
+20740 killhouse UnitedStates_House 3
+20780 killhouse Europeans_House 3
+20780 killhouse UnitedStates_House 3
+20820 killhouse Europeans_House 3
+20820 killhouse UnitedStates_House 3
+20860 killhouse Europeans_House 3
+20860 killhouse UnitedStates_House 3
+20900 killhouse Europeans_House 3
+20900 killhouse UnitedStates_House 3
+20940 killhouse Europeans_House 3
+20940 killhouse UnitedStates_House 3
+20980 killhouse Europeans_House 3
+20980 killhouse UnitedStates_House 3
+21020 killhouse Europeans_House 3
+21020 killhouse UnitedStates_House 3
+21060 killhouse Europeans_House 3
+21060 killhouse UnitedStates_House 3
+21100 killhouse Europeans_House 3
+21100 killhouse UnitedStates_House 3
+21140 killhouse Europeans_House 3
+21140 killhouse UnitedStates_House 3
+21180 killhouse Europeans_House 3
+21180 killhouse UnitedStates_House 3
+21220 killhouse Europeans_House 3
+21220 killhouse UnitedStates_House 3
+21260 killhouse Europeans_House 3
+21260 killhouse UnitedStates_House 3
+21300 killhouse Europeans_House 3
+21300 killhouse UnitedStates_House 3
+21340 killhouse Europeans_House 3
+21340 killhouse UnitedStates_House 3
+21380 killhouse Europeans_House 3
+21380 killhouse UnitedStates_House 3
+21420 killhouse Europeans_House 3
+21420 killhouse UnitedStates_House 3
+21460 killhouse Europeans_House 3
+21460 killhouse UnitedStates_House 3
+21500 killhouse Europeans_House 3
+21500 killhouse UnitedStates_House 3
+21540 killhouse Europeans_House 3
+21540 killhouse UnitedStates_House 3
+21580 killhouse Europeans_House 3
+21580 killhouse UnitedStates_House 3
+21620 killhouse Europeans_House 3
+21620 killhouse UnitedStates_House 3
+21660 killhouse Europeans_House 3
+21660 killhouse UnitedStates_House 3
+21700 killhouse Europeans_House 3
+21700 killhouse UnitedStates_House 3
+21740 killhouse Europeans_House 3
+21740 killhouse UnitedStates_House 3
+21780 killhouse Europeans_House 3
+21780 killhouse UnitedStates_House 3
+21820 killhouse Europeans_House 3
+21820 killhouse UnitedStates_House 3
+21860 killhouse Europeans_House 3
+21860 killhouse UnitedStates_House 3
+21900 killhouse Europeans_House 3
+21900 killhouse UnitedStates_House 3
+21940 killhouse Europeans_House 3
+21940 killhouse UnitedStates_House 3
+21980 killhouse Europeans_House 3
+21980 killhouse UnitedStates_House 3
+22020 killhouse Europeans_House 3
+22020 killhouse UnitedStates_House 3
+22060 killhouse Europeans_House 3
+22060 killhouse UnitedStates_House 3
+22100 killhouse Europeans_House 3
+22100 killhouse UnitedStates_House 3
+22140 killhouse Europeans_House 3
+22140 killhouse UnitedStates_House 3
+22180 killhouse Europeans_House 3
+22180 killhouse UnitedStates_House 3
+22220 killhouse Europeans_House 3
+22220 killhouse UnitedStates_House 3
+22260 killhouse Europeans_House 3
+22260 killhouse UnitedStates_House 3
+22300 killhouse Europeans_House 3
+22300 killhouse UnitedStates_House 3
+22340 killhouse Europeans_House 3
+22340 killhouse UnitedStates_House 3
+22380 killhouse Europeans_House 3
+22380 killhouse UnitedStates_House 3
+22420 killhouse Europeans_House 3
+22420 killhouse UnitedStates_House 3
+22460 killhouse Europeans_House 3
+22460 killhouse UnitedStates_House 3
+22500 killhouse Europeans_House 3
+22500 killhouse UnitedStates_House 3
+22540 killhouse Europeans_House 3
+22540 killhouse UnitedStates_House 3
+22580 killhouse Europeans_House 3
+22580 killhouse UnitedStates_House 3
+22620 killhouse Europeans_House 3
+22620 killhouse UnitedStates_House 3
+22660 killhouse Europeans_House 3
+22660 killhouse UnitedStates_House 3
+22700 killhouse Europeans_House 3
+22700 killhouse UnitedStates_House 3
+22740 killhouse Europeans_House 3
+22740 killhouse UnitedStates_House 3
+22780 killhouse Europeans_House 3
+22780 killhouse UnitedStates_House 3
+22820 killhouse Europeans_House 3
+22820 killhouse UnitedStates_House 3
+22860 killhouse Europeans_House 3
+22860 killhouse UnitedStates_House 3
+22900 killhouse Europeans_House 3
+22900 killhouse UnitedStates_House 3
+22940 killhouse Europeans_House 3
+22940 killhouse UnitedStates_House 3
+22980 killhouse Europeans_House 3
+22980 killhouse UnitedStates_House 3
+23020 killhouse Europeans_House 3
+23020 killhouse UnitedStates_House 3
+23060 killhouse Europeans_House 3
+23060 killhouse UnitedStates_House 3
+23100 killhouse Europeans_House 3
+23100 killhouse UnitedStates_House 3
+23140 killhouse Europeans_House 3
+23140 killhouse UnitedStates_House 3
+23180 killhouse Europeans_House 3
+23180 killhouse UnitedStates_House 3
+23220 killhouse Europeans_House 3
+23220 killhouse UnitedStates_House 3
+23260 killhouse Europeans_House 3
+23260 killhouse UnitedStates_House 3
+23300 killhouse Europeans_House 3
+23300 killhouse UnitedStates_House 3
+23340 killhouse Europeans_House 3
+23340 killhouse UnitedStates_House 3
+23380 killhouse Europeans_House 3
+23380 killhouse UnitedStates_House 3
+23420 killhouse Europeans_House 3
+23420 killhouse UnitedStates_House 3
+23460 killhouse Europeans_House 3
+23460 killhouse UnitedStates_House 3
+23500 killhouse Europeans_House 3
+23500 killhouse UnitedStates_House 3
+23540 killhouse Europeans_House 3
+23540 killhouse UnitedStates_House 3
+23580 killhouse Europeans_House 3
+23580 killhouse UnitedStates_House 3
+23620 killhouse Europeans_House 3
+23620 killhouse UnitedStates_House 3
+23660 killhouse Europeans_House 3
+23660 killhouse UnitedStates_House 3
+23700 killhouse Europeans_House 3
+23700 killhouse UnitedStates_House 3
+23740 killhouse Europeans_House 3
+23740 killhouse UnitedStates_House 3
+23780 killhouse Europeans_House 3
+23780 killhouse UnitedStates_House 3
+23820 killhouse Europeans_House 3
+23820 killhouse UnitedStates_House 3
+23860 killhouse Europeans_House 3
+23860 killhouse UnitedStates_House 3
+23900 killhouse Europeans_House 3
+23900 killhouse UnitedStates_House 3
+23940 killhouse Europeans_House 3
+23940 killhouse UnitedStates_House 3
+23980 killhouse Europeans_House 3
+23980 killhouse UnitedStates_House 3
+24020 killhouse Europeans_House 3
+24020 killhouse UnitedStates_House 3
+24060 killhouse Europeans_House 3
+24060 killhouse UnitedStates_House 3
+24100 killhouse Europeans_House 3
+24100 killhouse UnitedStates_House 3
+24140 killhouse Europeans_House 3
+24140 killhouse UnitedStates_House 3
+24180 killhouse Europeans_House 3
+24180 killhouse UnitedStates_House 3
+24220 killhouse Europeans_House 3
+24220 killhouse UnitedStates_House 3
+24260 killhouse Europeans_House 3
+24260 killhouse UnitedStates_House 3
+24300 killhouse Europeans_House 3
+24300 killhouse UnitedStates_House 3
+24340 killhouse Europeans_House 3
+24340 killhouse UnitedStates_House 3
+24380 killhouse Europeans_House 3
+24380 killhouse UnitedStates_House 3
+24420 killhouse Europeans_House 3
+24420 killhouse UnitedStates_House 3
+24460 killhouse Europeans_House 3
+24460 killhouse UnitedStates_House 3
+24500 killhouse Europeans_House 3
+24500 killhouse UnitedStates_House 3
+24540 killhouse Europeans_House 3
+24540 killhouse UnitedStates_House 3
+24580 killhouse Europeans_House 3
+24580 killhouse UnitedStates_House 3
+24620 killhouse Europeans_House 3
+24620 killhouse UnitedStates_House 3
+24660 killhouse Europeans_House 3
+24660 killhouse UnitedStates_House 3
+24700 killhouse Europeans_House 3
+24700 killhouse UnitedStates_House 3
+24740 killhouse Europeans_House 3
+24740 killhouse UnitedStates_House 3
+24780 killhouse Europeans_House 3
+24780 killhouse UnitedStates_House 3
+24820 killhouse Europeans_House 3
+24820 killhouse UnitedStates_House 3
+24860 killhouse Europeans_House 3
+24860 killhouse UnitedStates_House 3
+24900 killhouse Europeans_House 3
+24900 killhouse UnitedStates_House 3
+24940 killhouse Europeans_House 3
+24940 killhouse UnitedStates_House 3
+24980 killhouse Europeans_House 3
+24980 killhouse UnitedStates_House 3
+25020 killhouse Europeans_House 3
+25020 killhouse UnitedStates_House 3
+25060 killhouse Europeans_House 3
+25060 killhouse UnitedStates_House 3
+25100 killhouse Europeans_House 3
+25100 killhouse UnitedStates_House 3
+25140 killhouse Europeans_House 3
+25140 killhouse UnitedStates_House 3
+25180 killhouse Europeans_House 3
+25180 killhouse UnitedStates_House 3
+25220 killhouse Europeans_House 3
+25220 killhouse UnitedStates_House 3
+25260 killhouse Europeans_House 3
+25260 killhouse UnitedStates_House 3
+25300 killhouse Europeans_House 3
+25300 killhouse UnitedStates_House 3
+25340 killhouse Europeans_House 3
+25340 killhouse UnitedStates_House 3
+25380 killhouse Europeans_House 3
+25380 killhouse UnitedStates_House 3
+25420 killhouse Europeans_House 3
+25420 killhouse UnitedStates_House 3
+25460 killhouse Europeans_House 3
+25460 killhouse UnitedStates_House 3
+25500 killhouse Europeans_House 3
+25500 killhouse UnitedStates_House 3
+25540 killhouse Europeans_House 3
+25540 killhouse UnitedStates_House 3
+25580 killhouse Europeans_House 3
+25580 killhouse UnitedStates_House 3
+25620 killhouse Europeans_House 3
+25620 killhouse UnitedStates_House 3
+25660 killhouse Europeans_House 3
+25660 killhouse UnitedStates_House 3
+25700 killhouse Europeans_House 3
+25700 killhouse UnitedStates_House 3
+25740 killhouse Europeans_House 3
+25740 killhouse UnitedStates_House 3
+25780 killhouse Europeans_House 3
+25780 killhouse UnitedStates_House 3
+25820 killhouse Europeans_House 3
+25820 killhouse UnitedStates_House 3
+25860 killhouse Europeans_House 3
+25860 killhouse UnitedStates_House 3
+25900 killhouse Europeans_House 3
+25900 killhouse UnitedStates_House 3
+25940 killhouse Europeans_House 3
+25940 killhouse UnitedStates_House 3
+25980 killhouse Europeans_House 3
+25980 killhouse UnitedStates_House 3
+26020 killhouse Europeans_House 3
+26020 killhouse UnitedStates_House 3
+26060 killhouse Europeans_House 3
+26060 killhouse UnitedStates_House 3
+26100 killhouse Europeans_House 3
+26100 killhouse UnitedStates_House 3
+26140 killhouse Europeans_House 3
+26140 killhouse UnitedStates_House 3
+26180 killhouse Europeans_House 3
+26180 killhouse UnitedStates_House 3
+26220 killhouse Europeans_House 3
+26220 killhouse UnitedStates_House 3
+26260 killhouse Europeans_House 3
+26260 killhouse UnitedStates_House 3
+26300 killhouse Europeans_House 3
+26300 killhouse UnitedStates_House 3
+26340 killhouse Europeans_House 3
+26340 killhouse UnitedStates_House 3
+26380 killhouse Europeans_House 3
+26380 killhouse UnitedStates_House 3
+26420 killhouse Europeans_House 3
+26420 killhouse UnitedStates_House 3
+26460 killhouse Europeans_House 3
+26460 killhouse UnitedStates_House 3
+26500 killhouse Europeans_House 3
+26500 killhouse UnitedStates_House 3
+26540 killhouse Europeans_House 3
+26540 killhouse UnitedStates_House 3
+26580 killhouse Europeans_House 3
+26580 killhouse UnitedStates_House 3
+26620 killhouse Europeans_House 3
+26620 killhouse UnitedStates_House 3
+26660 killhouse Europeans_House 3
+26660 killhouse UnitedStates_House 3
+26700 killhouse Europeans_House 3
+26700 killhouse UnitedStates_House 3
+26740 killhouse Europeans_House 3
+26740 killhouse UnitedStates_House 3
+26780 killhouse Europeans_House 3
+26780 killhouse UnitedStates_House 3
+26820 killhouse Europeans_House 3
+26820 killhouse UnitedStates_House 3
+26860 killhouse Europeans_House 3
+26860 killhouse UnitedStates_House 3
+26900 killhouse Europeans_House 3
+26900 killhouse UnitedStates_House 3
+26940 killhouse Europeans_House 3
+26940 killhouse UnitedStates_House 3
+26980 killhouse Europeans_House 3
+26980 killhouse UnitedStates_House 3
+27020 killhouse Europeans_House 3
+27020 killhouse UnitedStates_House 3
+27060 killhouse Europeans_House 3
+27060 killhouse UnitedStates_House 3
+27100 killhouse Europeans_House 3
+27100 killhouse UnitedStates_House 3
+27140 killhouse Europeans_House 3
+27140 killhouse UnitedStates_House 3
+27180 killhouse Europeans_House 3
+27180 killhouse UnitedStates_House 3
+27220 killhouse Europeans_House 3
+27220 killhouse UnitedStates_House 3
+27260 killhouse Europeans_House 3
+27260 killhouse UnitedStates_House 3
+27300 killhouse Europeans_House 3
+27300 killhouse UnitedStates_House 3
+27340 killhouse Europeans_House 3
+27340 killhouse UnitedStates_House 3
+27380 killhouse Europeans_House 3
+27380 killhouse UnitedStates_House 3
+27420 killhouse Europeans_House 3
+27420 killhouse UnitedStates_House 3
+27460 killhouse Europeans_House 3
+27460 killhouse UnitedStates_House 3
+27500 killhouse Europeans_House 3
+27500 killhouse UnitedStates_House 3
+27540 killhouse Europeans_House 3
+27540 killhouse UnitedStates_House 3
+27580 killhouse Europeans_House 3
+27580 killhouse UnitedStates_House 3
+27620 killhouse Europeans_House 3
+27620 killhouse UnitedStates_House 3
+27660 killhouse Europeans_House 3
+27660 killhouse UnitedStates_House 3
+27700 killhouse Europeans_House 3
+27700 killhouse UnitedStates_House 3
+27740 killhouse Europeans_House 3
+27740 killhouse UnitedStates_House 3
+27780 killhouse Europeans_House 3
+27780 killhouse UnitedStates_House 3
+27820 killhouse Europeans_House 3
+27820 killhouse UnitedStates_House 3
+27860 killhouse Europeans_House 3
+27860 killhouse UnitedStates_House 3
+27900 killhouse Europeans_House 3
+27900 killhouse UnitedStates_House 3
+27940 killhouse Europeans_House 3
+27940 killhouse UnitedStates_House 3
+27980 killhouse Europeans_House 3
+27980 killhouse UnitedStates_House 3
+28020 killhouse Europeans_House 3
+28020 killhouse UnitedStates_House 3
+28060 killhouse Europeans_House 3
+28060 killhouse UnitedStates_House 3
+28100 killhouse Europeans_House 3
+28100 killhouse UnitedStates_House 3
+28140 killhouse Europeans_House 3
+28140 killhouse UnitedStates_House 3
+28180 killhouse Europeans_House 3
+28180 killhouse UnitedStates_House 3
+28220 killhouse Europeans_House 3
+28220 killhouse UnitedStates_House 3
+28260 killhouse Europeans_House 3
+28260 killhouse UnitedStates_House 3
+28300 killhouse Europeans_House 3
+28300 killhouse UnitedStates_House 3
+28340 killhouse Europeans_House 3
+28340 killhouse UnitedStates_House 3
+28380 killhouse Europeans_House 3
+28380 killhouse UnitedStates_House 3
+28420 killhouse Europeans_House 3
+28420 killhouse UnitedStates_House 3
+28460 killhouse Europeans_House 3
+28460 killhouse UnitedStates_House 3
+28500 killhouse Europeans_House 3
+28500 killhouse UnitedStates_House 3
+28540 killhouse Europeans_House 3
+28540 killhouse UnitedStates_House 3
+28580 killhouse Europeans_House 3
+28580 killhouse UnitedStates_House 3
+28620 killhouse Europeans_House 3
+28620 killhouse UnitedStates_House 3
+28660 killhouse Europeans_House 3
+28660 killhouse UnitedStates_House 3
+28700 killhouse Europeans_House 3
+28700 killhouse UnitedStates_House 3
+28740 killhouse Europeans_House 3
+28740 killhouse UnitedStates_House 3
+28780 killhouse Europeans_House 3
+28780 killhouse UnitedStates_House 3
+28820 killhouse Europeans_House 3
+28820 killhouse UnitedStates_House 3
+28860 killhouse Europeans_House 3
+28860 killhouse UnitedStates_House 3
+28900 killhouse Europeans_House 3
+28900 killhouse UnitedStates_House 3
+28940 killhouse Europeans_House 3
+28940 killhouse UnitedStates_House 3
+28980 killhouse Europeans_House 3
+28980 killhouse UnitedStates_House 3
+29020 killhouse Europeans_House 3
+29020 killhouse UnitedStates_House 3
+29060 killhouse Europeans_House 3
+29060 killhouse UnitedStates_House 3
+29100 killhouse Europeans_House 3
+29100 killhouse UnitedStates_House 3
+29140 killhouse Europeans_House 3
+29140 killhouse UnitedStates_House 3
+29180 killhouse Europeans_House 3
+29180 killhouse UnitedStates_House 3
+29220 killhouse Europeans_House 3
+29220 killhouse UnitedStates_House 3
+29260 killhouse Europeans_House 3
+29260 killhouse UnitedStates_House 3
+29300 killhouse Europeans_House 3
+29300 killhouse UnitedStates_House 3
+29340 killhouse Europeans_House 3
+29340 killhouse UnitedStates_House 3
+29380 killhouse Europeans_House 3
+29380 killhouse UnitedStates_House 3
+29420 killhouse Europeans_House 3
+29420 killhouse UnitedStates_House 3
+29460 killhouse Europeans_House 3
+29460 killhouse UnitedStates_House 3
+29500 killhouse Europeans_House 3
+29500 killhouse UnitedStates_House 3
+29540 killhouse Europeans_House 3
+29540 killhouse UnitedStates_House 3
+29580 killhouse Europeans_House 3
+29580 killhouse UnitedStates_House 3
+29620 killhouse Europeans_House 3
+29620 killhouse UnitedStates_House 3
+29660 killhouse Europeans_House 3
+29660 killhouse UnitedStates_House 3
+29700 killhouse Europeans_House 3
+29700 killhouse UnitedStates_House 3
+29740 killhouse Europeans_House 3
+29740 killhouse UnitedStates_House 3
+29780 killhouse Europeans_House 3
+29780 killhouse UnitedStates_House 3
+29820 killhouse Europeans_House 3
+29820 killhouse UnitedStates_House 3
+29860 killhouse Europeans_House 3
+29860 killhouse UnitedStates_House 3
+29900 killhouse Europeans_House 3
+29900 killhouse UnitedStates_House 3
+29940 killhouse Europeans_House 3
+29940 killhouse UnitedStates_House 3
+29980 killhouse Europeans_House 3
+29980 killhouse UnitedStates_House 3
+30580 quit
