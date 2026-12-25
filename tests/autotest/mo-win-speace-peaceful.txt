@@ -3,6 +3,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-speace-peaceful.txt -Mods MentalOmega -Map SPEACE.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|sprung 01000012|SUPER PsychicBeaconSpecial|where CASHGIVE"
 ; Expected: game over: won from Finale3 (frame 37745 when written); "SUPER PsychicBeaconSpecial fired by USSR House" a little before frame 37520, where CASHGIVE prints UnitedStates House until then and trigger 01000012 springs at 37520
 ; real: read from real Mental Omega on a copy of the map with the beacon weapon handed to USSR at the start and a short recharge: the blast converts every enemy structure in range at once (Latin power plants and CASHGIVE changed to USSR in the frame it fired). Forced: the hostile houses' units are killed every 300 frames so none reaches the beacon (their buildings stay, since losing them ends the mission through the Finale Alter route at four minutes); Europeans are killed at the start (arena cleared). CASHGIVE sits on a plateau ringed by cliffs with the map edge behind it: no ground route leads in, so it is not captured by hand.
+; The computer aims its tech missile at the beacon three times, and each hit takes 356 of its 1200 strength. The beacon is repaired every 300 frames, as a player would; without that, three hits and a little more damage destroy it.
 1 detaillog 0
 1 waittrigger 01000062 3000
 5 killhouse Europeans 0
@@ -11,6 +12,7 @@
 650 place NAPSYB
 100 waittrigger 01000149 3000
 300 killhouse UnitedStates 2
+300 repairon NAPSYB
 300 killhouse US 2
 300 killhouse USA 2
 300 killhouse Latin 2
@@ -18,6 +20,7 @@
 300 killhouse Pacific 2
 300 killhouse Guild1 2
 600 killhouse UnitedStates 2
+600 repairon NAPSYB
 600 killhouse US 2
 600 killhouse USA 2
 600 killhouse Latin 2
@@ -25,6 +28,7 @@
 600 killhouse Pacific 2
 600 killhouse Guild1 2
 900 killhouse UnitedStates 2
+900 repairon NAPSYB
 900 killhouse US 2
 900 killhouse USA 2
 900 killhouse Latin 2
@@ -32,6 +36,7 @@
 900 killhouse Pacific 2
 900 killhouse Guild1 2
 1200 killhouse UnitedStates 2
+1200 repairon NAPSYB
 1200 killhouse US 2
 1200 killhouse USA 2
 1200 killhouse Latin 2
@@ -39,6 +44,7 @@
 1200 killhouse Pacific 2
 1200 killhouse Guild1 2
 1500 killhouse UnitedStates 2
+1500 repairon NAPSYB
 1500 killhouse US 2
 1500 killhouse USA 2
 1500 killhouse Latin 2
@@ -46,6 +52,7 @@
 1500 killhouse Pacific 2
 1500 killhouse Guild1 2
 1800 killhouse UnitedStates 2
+1800 repairon NAPSYB
 1800 killhouse US 2
 1800 killhouse USA 2
 1800 killhouse Latin 2
@@ -53,6 +60,7 @@
 1800 killhouse Pacific 2
 1800 killhouse Guild1 2
 2100 killhouse UnitedStates 2
+2100 repairon NAPSYB
 2100 killhouse US 2
 2100 killhouse USA 2
 2100 killhouse Latin 2
@@ -60,6 +68,7 @@
 2100 killhouse Pacific 2
 2100 killhouse Guild1 2
 2400 killhouse UnitedStates 2
+2400 repairon NAPSYB
 2400 killhouse US 2
 2400 killhouse USA 2
 2400 killhouse Latin 2
@@ -67,6 +76,7 @@
 2400 killhouse Pacific 2
 2400 killhouse Guild1 2
 2700 killhouse UnitedStates 2
+2700 repairon NAPSYB
 2700 killhouse US 2
 2700 killhouse USA 2
 2700 killhouse Latin 2
@@ -74,6 +84,7 @@
 2700 killhouse Pacific 2
 2700 killhouse Guild1 2
 3000 killhouse UnitedStates 2
+3000 repairon NAPSYB
 3000 killhouse US 2
 3000 killhouse USA 2
 3000 killhouse Latin 2
@@ -81,6 +92,7 @@
 3000 killhouse Pacific 2
 3000 killhouse Guild1 2
 3300 killhouse UnitedStates 2
+3300 repairon NAPSYB
 3300 killhouse US 2
 3300 killhouse USA 2
 3300 killhouse Latin 2
@@ -88,6 +100,7 @@
 3300 killhouse Pacific 2
 3300 killhouse Guild1 2
 3600 killhouse UnitedStates 2
+3600 repairon NAPSYB
 3600 killhouse US 2
 3600 killhouse USA 2
 3600 killhouse Latin 2
@@ -95,6 +108,7 @@
 3600 killhouse Pacific 2
 3600 killhouse Guild1 2
 3900 killhouse UnitedStates 2
+3900 repairon NAPSYB
 3900 killhouse US 2
 3900 killhouse USA 2
 3900 killhouse Latin 2
@@ -102,6 +116,7 @@
 3900 killhouse Pacific 2
 3900 killhouse Guild1 2
 4200 killhouse UnitedStates 2
+4200 repairon NAPSYB
 4200 killhouse US 2
 4200 killhouse USA 2
 4200 killhouse Latin 2
@@ -109,6 +124,7 @@
 4200 killhouse Pacific 2
 4200 killhouse Guild1 2
 4500 killhouse UnitedStates 2
+4500 repairon NAPSYB
 4500 killhouse US 2
 4500 killhouse USA 2
 4500 killhouse Latin 2
@@ -116,6 +132,7 @@
 4500 killhouse Pacific 2
 4500 killhouse Guild1 2
 4800 killhouse UnitedStates 2
+4800 repairon NAPSYB
 4800 killhouse US 2
 4800 killhouse USA 2
 4800 killhouse Latin 2
@@ -123,6 +140,7 @@
 4800 killhouse Pacific 2
 4800 killhouse Guild1 2
 5100 killhouse UnitedStates 2
+5100 repairon NAPSYB
 5100 killhouse US 2
 5100 killhouse USA 2
 5100 killhouse Latin 2
@@ -130,6 +148,7 @@
 5100 killhouse Pacific 2
 5100 killhouse Guild1 2
 5400 killhouse UnitedStates 2
+5400 repairon NAPSYB
 5400 killhouse US 2
 5400 killhouse USA 2
 5400 killhouse Latin 2
@@ -137,6 +156,7 @@
 5400 killhouse Pacific 2
 5400 killhouse Guild1 2
 5700 killhouse UnitedStates 2
+5700 repairon NAPSYB
 5700 killhouse US 2
 5700 killhouse USA 2
 5700 killhouse Latin 2
@@ -144,6 +164,7 @@
 5700 killhouse Pacific 2
 5700 killhouse Guild1 2
 6000 killhouse UnitedStates 2
+6000 repairon NAPSYB
 6000 killhouse US 2
 6000 killhouse USA 2
 6000 killhouse Latin 2
@@ -151,6 +172,7 @@
 6000 killhouse Pacific 2
 6000 killhouse Guild1 2
 6300 killhouse UnitedStates 2
+6300 repairon NAPSYB
 6300 killhouse US 2
 6300 killhouse USA 2
 6300 killhouse Latin 2
@@ -158,6 +180,7 @@
 6300 killhouse Pacific 2
 6300 killhouse Guild1 2
 6600 killhouse UnitedStates 2
+6600 repairon NAPSYB
 6600 killhouse US 2
 6600 killhouse USA 2
 6600 killhouse Latin 2
@@ -165,6 +188,7 @@
 6600 killhouse Pacific 2
 6600 killhouse Guild1 2
 6900 killhouse UnitedStates 2
+6900 repairon NAPSYB
 6900 killhouse US 2
 6900 killhouse USA 2
 6900 killhouse Latin 2
@@ -172,6 +196,7 @@
 6900 killhouse Pacific 2
 6900 killhouse Guild1 2
 7200 killhouse UnitedStates 2
+7200 repairon NAPSYB
 7200 killhouse US 2
 7200 killhouse USA 2
 7200 killhouse Latin 2
@@ -179,6 +204,7 @@
 7200 killhouse Pacific 2
 7200 killhouse Guild1 2
 7500 killhouse UnitedStates 2
+7500 repairon NAPSYB
 7500 killhouse US 2
 7500 killhouse USA 2
 7500 killhouse Latin 2
@@ -186,6 +212,7 @@
 7500 killhouse Pacific 2
 7500 killhouse Guild1 2
 7800 killhouse UnitedStates 2
+7800 repairon NAPSYB
 7800 killhouse US 2
 7800 killhouse USA 2
 7800 killhouse Latin 2
@@ -193,6 +220,7 @@
 7800 killhouse Pacific 2
 7800 killhouse Guild1 2
 8100 killhouse UnitedStates 2
+8100 repairon NAPSYB
 8100 killhouse US 2
 8100 killhouse USA 2
 8100 killhouse Latin 2
@@ -200,6 +228,7 @@
 8100 killhouse Pacific 2
 8100 killhouse Guild1 2
 8400 killhouse UnitedStates 2
+8400 repairon NAPSYB
 8400 killhouse US 2
 8400 killhouse USA 2
 8400 killhouse Latin 2
@@ -207,6 +236,7 @@
 8400 killhouse Pacific 2
 8400 killhouse Guild1 2
 8700 killhouse UnitedStates 2
+8700 repairon NAPSYB
 8700 killhouse US 2
 8700 killhouse USA 2
 8700 killhouse Latin 2
@@ -214,6 +244,7 @@
 8700 killhouse Pacific 2
 8700 killhouse Guild1 2
 9000 killhouse UnitedStates 2
+9000 repairon NAPSYB
 9000 killhouse US 2
 9000 killhouse USA 2
 9000 killhouse Latin 2
@@ -221,6 +252,7 @@
 9000 killhouse Pacific 2
 9000 killhouse Guild1 2
 9300 killhouse UnitedStates 2
+9300 repairon NAPSYB
 9300 killhouse US 2
 9300 killhouse USA 2
 9300 killhouse Latin 2
@@ -228,6 +260,7 @@
 9300 killhouse Pacific 2
 9300 killhouse Guild1 2
 9600 killhouse UnitedStates 2
+9600 repairon NAPSYB
 9600 killhouse US 2
 9600 killhouse USA 2
 9600 killhouse Latin 2
@@ -235,6 +268,7 @@
 9600 killhouse Pacific 2
 9600 killhouse Guild1 2
 9900 killhouse UnitedStates 2
+9900 repairon NAPSYB
 9900 killhouse US 2
 9900 killhouse USA 2
 9900 killhouse Latin 2
@@ -242,6 +276,7 @@
 9900 killhouse Pacific 2
 9900 killhouse Guild1 2
 10200 killhouse UnitedStates 2
+10200 repairon NAPSYB
 10200 killhouse US 2
 10200 killhouse USA 2
 10200 killhouse Latin 2
@@ -249,6 +284,7 @@
 10200 killhouse Pacific 2
 10200 killhouse Guild1 2
 10500 killhouse UnitedStates 2
+10500 repairon NAPSYB
 10500 killhouse US 2
 10500 killhouse USA 2
 10500 killhouse Latin 2
@@ -256,6 +292,7 @@
 10500 killhouse Pacific 2
 10500 killhouse Guild1 2
 10800 killhouse UnitedStates 2
+10800 repairon NAPSYB
 10800 killhouse US 2
 10800 killhouse USA 2
 10800 killhouse Latin 2
@@ -263,6 +300,7 @@
 10800 killhouse Pacific 2
 10800 killhouse Guild1 2
 11100 killhouse UnitedStates 2
+11100 repairon NAPSYB
 11100 killhouse US 2
 11100 killhouse USA 2
 11100 killhouse Latin 2
@@ -270,6 +308,7 @@
 11100 killhouse Pacific 2
 11100 killhouse Guild1 2
 11400 killhouse UnitedStates 2
+11400 repairon NAPSYB
 11400 killhouse US 2
 11400 killhouse USA 2
 11400 killhouse Latin 2
@@ -277,6 +316,7 @@
 11400 killhouse Pacific 2
 11400 killhouse Guild1 2
 11700 killhouse UnitedStates 2
+11700 repairon NAPSYB
 11700 killhouse US 2
 11700 killhouse USA 2
 11700 killhouse Latin 2
@@ -284,6 +324,7 @@
 11700 killhouse Pacific 2
 11700 killhouse Guild1 2
 12000 killhouse UnitedStates 2
+12000 repairon NAPSYB
 12000 killhouse US 2
 12000 killhouse USA 2
 12000 killhouse Latin 2
@@ -291,6 +332,7 @@
 12000 killhouse Pacific 2
 12000 killhouse Guild1 2
 12300 killhouse UnitedStates 2
+12300 repairon NAPSYB
 12300 killhouse US 2
 12300 killhouse USA 2
 12300 killhouse Latin 2
@@ -298,6 +340,7 @@
 12300 killhouse Pacific 2
 12300 killhouse Guild1 2
 12600 killhouse UnitedStates 2
+12600 repairon NAPSYB
 12600 killhouse US 2
 12600 killhouse USA 2
 12600 killhouse Latin 2
@@ -305,6 +348,7 @@
 12600 killhouse Pacific 2
 12600 killhouse Guild1 2
 12900 killhouse UnitedStates 2
+12900 repairon NAPSYB
 12900 killhouse US 2
 12900 killhouse USA 2
 12900 killhouse Latin 2
@@ -312,6 +356,7 @@
 12900 killhouse Pacific 2
 12900 killhouse Guild1 2
 13200 killhouse UnitedStates 2
+13200 repairon NAPSYB
 13200 killhouse US 2
 13200 killhouse USA 2
 13200 killhouse Latin 2
@@ -319,6 +364,7 @@
 13200 killhouse Pacific 2
 13200 killhouse Guild1 2
 13500 killhouse UnitedStates 2
+13500 repairon NAPSYB
 13500 killhouse US 2
 13500 killhouse USA 2
 13500 killhouse Latin 2
@@ -326,6 +372,7 @@
 13500 killhouse Pacific 2
 13500 killhouse Guild1 2
 13800 killhouse UnitedStates 2
+13800 repairon NAPSYB
 13800 killhouse US 2
 13800 killhouse USA 2
 13800 killhouse Latin 2
@@ -333,6 +380,7 @@
 13800 killhouse Pacific 2
 13800 killhouse Guild1 2
 14100 killhouse UnitedStates 2
+14100 repairon NAPSYB
 14100 killhouse US 2
 14100 killhouse USA 2
 14100 killhouse Latin 2
@@ -340,6 +388,7 @@
 14100 killhouse Pacific 2
 14100 killhouse Guild1 2
 14400 killhouse UnitedStates 2
+14400 repairon NAPSYB
 14400 killhouse US 2
 14400 killhouse USA 2
 14400 killhouse Latin 2
@@ -347,6 +396,7 @@
 14400 killhouse Pacific 2
 14400 killhouse Guild1 2
 14700 killhouse UnitedStates 2
+14700 repairon NAPSYB
 14700 killhouse US 2
 14700 killhouse USA 2
 14700 killhouse Latin 2
@@ -354,6 +404,7 @@
 14700 killhouse Pacific 2
 14700 killhouse Guild1 2
 15000 killhouse UnitedStates 2
+15000 repairon NAPSYB
 15000 killhouse US 2
 15000 killhouse USA 2
 15000 killhouse Latin 2
@@ -361,6 +412,7 @@
 15000 killhouse Pacific 2
 15000 killhouse Guild1 2
 15300 killhouse UnitedStates 2
+15300 repairon NAPSYB
 15300 killhouse US 2
 15300 killhouse USA 2
 15300 killhouse Latin 2
@@ -368,6 +420,7 @@
 15300 killhouse Pacific 2
 15300 killhouse Guild1 2
 15600 killhouse UnitedStates 2
+15600 repairon NAPSYB
 15600 killhouse US 2
 15600 killhouse USA 2
 15600 killhouse Latin 2
@@ -375,6 +428,7 @@
 15600 killhouse Pacific 2
 15600 killhouse Guild1 2
 15900 killhouse UnitedStates 2
+15900 repairon NAPSYB
 15900 killhouse US 2
 15900 killhouse USA 2
 15900 killhouse Latin 2
@@ -382,6 +436,7 @@
 15900 killhouse Pacific 2
 15900 killhouse Guild1 2
 16200 killhouse UnitedStates 2
+16200 repairon NAPSYB
 16200 killhouse US 2
 16200 killhouse USA 2
 16200 killhouse Latin 2
@@ -389,6 +444,7 @@
 16200 killhouse Pacific 2
 16200 killhouse Guild1 2
 16500 killhouse UnitedStates 2
+16500 repairon NAPSYB
 16500 killhouse US 2
 16500 killhouse USA 2
 16500 killhouse Latin 2
@@ -396,6 +452,7 @@
 16500 killhouse Pacific 2
 16500 killhouse Guild1 2
 16800 killhouse UnitedStates 2
+16800 repairon NAPSYB
 16800 killhouse US 2
 16800 killhouse USA 2
 16800 killhouse Latin 2
@@ -403,6 +460,7 @@
 16800 killhouse Pacific 2
 16800 killhouse Guild1 2
 17100 killhouse UnitedStates 2
+17100 repairon NAPSYB
 17100 killhouse US 2
 17100 killhouse USA 2
 17100 killhouse Latin 2
@@ -410,6 +468,7 @@
 17100 killhouse Pacific 2
 17100 killhouse Guild1 2
 17400 killhouse UnitedStates 2
+17400 repairon NAPSYB
 17400 killhouse US 2
 17400 killhouse USA 2
 17400 killhouse Latin 2
@@ -417,6 +476,7 @@
 17400 killhouse Pacific 2
 17400 killhouse Guild1 2
 17700 killhouse UnitedStates 2
+17700 repairon NAPSYB
 17700 killhouse US 2
 17700 killhouse USA 2
 17700 killhouse Latin 2
@@ -424,6 +484,7 @@
 17700 killhouse Pacific 2
 17700 killhouse Guild1 2
 18000 killhouse UnitedStates 2
+18000 repairon NAPSYB
 18000 killhouse US 2
 18000 killhouse USA 2
 18000 killhouse Latin 2
@@ -432,6 +493,7 @@
 18000 killhouse Guild1 2
 18000 where CASHGIVE
 18300 killhouse UnitedStates 2
+18300 repairon NAPSYB
 18300 killhouse US 2
 18300 killhouse USA 2
 18300 killhouse Latin 2
@@ -439,6 +501,7 @@
 18300 killhouse Pacific 2
 18300 killhouse Guild1 2
 18600 killhouse UnitedStates 2
+18600 repairon NAPSYB
 18600 killhouse US 2
 18600 killhouse USA 2
 18600 killhouse Latin 2
@@ -446,6 +509,7 @@
 18600 killhouse Pacific 2
 18600 killhouse Guild1 2
 18900 killhouse UnitedStates 2
+18900 repairon NAPSYB
 18900 killhouse US 2
 18900 killhouse USA 2
 18900 killhouse Latin 2
@@ -453,6 +517,7 @@
 18900 killhouse Pacific 2
 18900 killhouse Guild1 2
 19200 killhouse UnitedStates 2
+19200 repairon NAPSYB
 19200 killhouse US 2
 19200 killhouse USA 2
 19200 killhouse Latin 2
@@ -460,6 +525,7 @@
 19200 killhouse Pacific 2
 19200 killhouse Guild1 2
 19500 killhouse UnitedStates 2
+19500 repairon NAPSYB
 19500 killhouse US 2
 19500 killhouse USA 2
 19500 killhouse Latin 2
@@ -467,6 +533,7 @@
 19500 killhouse Pacific 2
 19500 killhouse Guild1 2
 19800 killhouse UnitedStates 2
+19800 repairon NAPSYB
 19800 killhouse US 2
 19800 killhouse USA 2
 19800 killhouse Latin 2
@@ -474,6 +541,7 @@
 19800 killhouse Pacific 2
 19800 killhouse Guild1 2
 20100 killhouse UnitedStates 2
+20100 repairon NAPSYB
 20100 killhouse US 2
 20100 killhouse USA 2
 20100 killhouse Latin 2
@@ -481,6 +549,7 @@
 20100 killhouse Pacific 2
 20100 killhouse Guild1 2
 20400 killhouse UnitedStates 2
+20400 repairon NAPSYB
 20400 killhouse US 2
 20400 killhouse USA 2
 20400 killhouse Latin 2
@@ -488,6 +557,7 @@
 20400 killhouse Pacific 2
 20400 killhouse Guild1 2
 20700 killhouse UnitedStates 2
+20700 repairon NAPSYB
 20700 killhouse US 2
 20700 killhouse USA 2
 20700 killhouse Latin 2
@@ -495,6 +565,7 @@
 20700 killhouse Pacific 2
 20700 killhouse Guild1 2
 21000 killhouse UnitedStates 2
+21000 repairon NAPSYB
 21000 killhouse US 2
 21000 killhouse USA 2
 21000 killhouse Latin 2
@@ -502,6 +573,7 @@
 21000 killhouse Pacific 2
 21000 killhouse Guild1 2
 21300 killhouse UnitedStates 2
+21300 repairon NAPSYB
 21300 killhouse US 2
 21300 killhouse USA 2
 21300 killhouse Latin 2
@@ -509,6 +581,7 @@
 21300 killhouse Pacific 2
 21300 killhouse Guild1 2
 21600 killhouse UnitedStates 2
+21600 repairon NAPSYB
 21600 killhouse US 2
 21600 killhouse USA 2
 21600 killhouse Latin 2
@@ -516,6 +589,7 @@
 21600 killhouse Pacific 2
 21600 killhouse Guild1 2
 21900 killhouse UnitedStates 2
+21900 repairon NAPSYB
 21900 killhouse US 2
 21900 killhouse USA 2
 21900 killhouse Latin 2
@@ -523,6 +597,7 @@
 21900 killhouse Pacific 2
 21900 killhouse Guild1 2
 22200 killhouse UnitedStates 2
+22200 repairon NAPSYB
 22200 killhouse US 2
 22200 killhouse USA 2
 22200 killhouse Latin 2
@@ -530,6 +605,7 @@
 22200 killhouse Pacific 2
 22200 killhouse Guild1 2
 22500 killhouse UnitedStates 2
+22500 repairon NAPSYB
 22500 killhouse US 2
 22500 killhouse USA 2
 22500 killhouse Latin 2
@@ -537,6 +613,7 @@
 22500 killhouse Pacific 2
 22500 killhouse Guild1 2
 22800 killhouse UnitedStates 2
+22800 repairon NAPSYB
 22800 killhouse US 2
 22800 killhouse USA 2
 22800 killhouse Latin 2
@@ -544,6 +621,7 @@
 22800 killhouse Pacific 2
 22800 killhouse Guild1 2
 23100 killhouse UnitedStates 2
+23100 repairon NAPSYB
 23100 killhouse US 2
 23100 killhouse USA 2
 23100 killhouse Latin 2
@@ -551,6 +629,7 @@
 23100 killhouse Pacific 2
 23100 killhouse Guild1 2
 23400 killhouse UnitedStates 2
+23400 repairon NAPSYB
 23400 killhouse US 2
 23400 killhouse USA 2
 23400 killhouse Latin 2
@@ -558,6 +637,7 @@
 23400 killhouse Pacific 2
 23400 killhouse Guild1 2
 23700 killhouse UnitedStates 2
+23700 repairon NAPSYB
 23700 killhouse US 2
 23700 killhouse USA 2
 23700 killhouse Latin 2
@@ -565,6 +645,7 @@
 23700 killhouse Pacific 2
 23700 killhouse Guild1 2
 24000 killhouse UnitedStates 2
+24000 repairon NAPSYB
 24000 killhouse US 2
 24000 killhouse USA 2
 24000 killhouse Latin 2
@@ -572,6 +653,7 @@
 24000 killhouse Pacific 2
 24000 killhouse Guild1 2
 24300 killhouse UnitedStates 2
+24300 repairon NAPSYB
 24300 killhouse US 2
 24300 killhouse USA 2
 24300 killhouse Latin 2
@@ -579,6 +661,7 @@
 24300 killhouse Pacific 2
 24300 killhouse Guild1 2
 24600 killhouse UnitedStates 2
+24600 repairon NAPSYB
 24600 killhouse US 2
 24600 killhouse USA 2
 24600 killhouse Latin 2
@@ -586,6 +669,7 @@
 24600 killhouse Pacific 2
 24600 killhouse Guild1 2
 24900 killhouse UnitedStates 2
+24900 repairon NAPSYB
 24900 killhouse US 2
 24900 killhouse USA 2
 24900 killhouse Latin 2
@@ -593,6 +677,7 @@
 24900 killhouse Pacific 2
 24900 killhouse Guild1 2
 25200 killhouse UnitedStates 2
+25200 repairon NAPSYB
 25200 killhouse US 2
 25200 killhouse USA 2
 25200 killhouse Latin 2
@@ -600,6 +685,7 @@
 25200 killhouse Pacific 2
 25200 killhouse Guild1 2
 25500 killhouse UnitedStates 2
+25500 repairon NAPSYB
 25500 killhouse US 2
 25500 killhouse USA 2
 25500 killhouse Latin 2
@@ -607,6 +693,7 @@
 25500 killhouse Pacific 2
 25500 killhouse Guild1 2
 25800 killhouse UnitedStates 2
+25800 repairon NAPSYB
 25800 killhouse US 2
 25800 killhouse USA 2
 25800 killhouse Latin 2
@@ -614,6 +701,7 @@
 25800 killhouse Pacific 2
 25800 killhouse Guild1 2
 26100 killhouse UnitedStates 2
+26100 repairon NAPSYB
 26100 killhouse US 2
 26100 killhouse USA 2
 26100 killhouse Latin 2
@@ -621,6 +709,7 @@
 26100 killhouse Pacific 2
 26100 killhouse Guild1 2
 26400 killhouse UnitedStates 2
+26400 repairon NAPSYB
 26400 killhouse US 2
 26400 killhouse USA 2
 26400 killhouse Latin 2
@@ -628,6 +717,7 @@
 26400 killhouse Pacific 2
 26400 killhouse Guild1 2
 26700 killhouse UnitedStates 2
+26700 repairon NAPSYB
 26700 killhouse US 2
 26700 killhouse USA 2
 26700 killhouse Latin 2
@@ -635,6 +725,7 @@
 26700 killhouse Pacific 2
 26700 killhouse Guild1 2
 27000 killhouse UnitedStates 2
+27000 repairon NAPSYB
 27000 killhouse US 2
 27000 killhouse USA 2
 27000 killhouse Latin 2
@@ -642,6 +733,7 @@
 27000 killhouse Pacific 2
 27000 killhouse Guild1 2
 27300 killhouse UnitedStates 2
+27300 repairon NAPSYB
 27300 killhouse US 2
 27300 killhouse USA 2
 27300 killhouse Latin 2
@@ -649,6 +741,7 @@
 27300 killhouse Pacific 2
 27300 killhouse Guild1 2
 27600 killhouse UnitedStates 2
+27600 repairon NAPSYB
 27600 killhouse US 2
 27600 killhouse USA 2
 27600 killhouse Latin 2
@@ -656,6 +749,7 @@
 27600 killhouse Pacific 2
 27600 killhouse Guild1 2
 27900 killhouse UnitedStates 2
+27900 repairon NAPSYB
 27900 killhouse US 2
 27900 killhouse USA 2
 27900 killhouse Latin 2
@@ -663,6 +757,7 @@
 27900 killhouse Pacific 2
 27900 killhouse Guild1 2
 28200 killhouse UnitedStates 2
+28200 repairon NAPSYB
 28200 killhouse US 2
 28200 killhouse USA 2
 28200 killhouse Latin 2
@@ -670,6 +765,7 @@
 28200 killhouse Pacific 2
 28200 killhouse Guild1 2
 28500 killhouse UnitedStates 2
+28500 repairon NAPSYB
 28500 killhouse US 2
 28500 killhouse USA 2
 28500 killhouse Latin 2
@@ -677,6 +773,7 @@
 28500 killhouse Pacific 2
 28500 killhouse Guild1 2
 28800 killhouse UnitedStates 2
+28800 repairon NAPSYB
 28800 killhouse US 2
 28800 killhouse USA 2
 28800 killhouse Latin 2
@@ -684,6 +781,7 @@
 28800 killhouse Pacific 2
 28800 killhouse Guild1 2
 29100 killhouse UnitedStates 2
+29100 repairon NAPSYB
 29100 killhouse US 2
 29100 killhouse USA 2
 29100 killhouse Latin 2
@@ -691,6 +789,7 @@
 29100 killhouse Pacific 2
 29100 killhouse Guild1 2
 29400 killhouse UnitedStates 2
+29400 repairon NAPSYB
 29400 killhouse US 2
 29400 killhouse USA 2
 29400 killhouse Latin 2
@@ -698,6 +797,7 @@
 29400 killhouse Pacific 2
 29400 killhouse Guild1 2
 29700 killhouse UnitedStates 2
+29700 repairon NAPSYB
 29700 killhouse US 2
 29700 killhouse USA 2
 29700 killhouse Latin 2
@@ -705,6 +805,7 @@
 29700 killhouse Pacific 2
 29700 killhouse Guild1 2
 30000 killhouse UnitedStates 2
+30000 repairon NAPSYB
 30000 killhouse US 2
 30000 killhouse USA 2
 30000 killhouse Latin 2
@@ -712,6 +813,7 @@
 30000 killhouse Pacific 2
 30000 killhouse Guild1 2
 30300 killhouse UnitedStates 2
+30300 repairon NAPSYB
 30300 killhouse US 2
 30300 killhouse USA 2
 30300 killhouse Latin 2
@@ -719,6 +821,7 @@
 30300 killhouse Pacific 2
 30300 killhouse Guild1 2
 30600 killhouse UnitedStates 2
+30600 repairon NAPSYB
 30600 killhouse US 2
 30600 killhouse USA 2
 30600 killhouse Latin 2
@@ -726,6 +829,7 @@
 30600 killhouse Pacific 2
 30600 killhouse Guild1 2
 30900 killhouse UnitedStates 2
+30900 repairon NAPSYB
 30900 killhouse US 2
 30900 killhouse USA 2
 30900 killhouse Latin 2
@@ -733,6 +837,7 @@
 30900 killhouse Pacific 2
 30900 killhouse Guild1 2
 31200 killhouse UnitedStates 2
+31200 repairon NAPSYB
 31200 killhouse US 2
 31200 killhouse USA 2
 31200 killhouse Latin 2
@@ -740,6 +845,7 @@
 31200 killhouse Pacific 2
 31200 killhouse Guild1 2
 31500 killhouse UnitedStates 2
+31500 repairon NAPSYB
 31500 killhouse US 2
 31500 killhouse USA 2
 31500 killhouse Latin 2
@@ -747,6 +853,7 @@
 31500 killhouse Pacific 2
 31500 killhouse Guild1 2
 31800 killhouse UnitedStates 2
+31800 repairon NAPSYB
 31800 killhouse US 2
 31800 killhouse USA 2
 31800 killhouse Latin 2
@@ -754,6 +861,7 @@
 31800 killhouse Pacific 2
 31800 killhouse Guild1 2
 32100 killhouse UnitedStates 2
+32100 repairon NAPSYB
 32100 killhouse US 2
 32100 killhouse USA 2
 32100 killhouse Latin 2
@@ -761,6 +869,7 @@
 32100 killhouse Pacific 2
 32100 killhouse Guild1 2
 32400 killhouse UnitedStates 2
+32400 repairon NAPSYB
 32400 killhouse US 2
 32400 killhouse USA 2
 32400 killhouse Latin 2
@@ -768,6 +877,7 @@
 32400 killhouse Pacific 2
 32400 killhouse Guild1 2
 32700 killhouse UnitedStates 2
+32700 repairon NAPSYB
 32700 killhouse US 2
 32700 killhouse USA 2
 32700 killhouse Latin 2
@@ -775,6 +885,7 @@
 32700 killhouse Pacific 2
 32700 killhouse Guild1 2
 33000 killhouse UnitedStates 2
+33000 repairon NAPSYB
 33000 killhouse US 2
 33000 killhouse USA 2
 33000 killhouse Latin 2
@@ -782,6 +893,7 @@
 33000 killhouse Pacific 2
 33000 killhouse Guild1 2
 33300 killhouse UnitedStates 2
+33300 repairon NAPSYB
 33300 killhouse US 2
 33300 killhouse USA 2
 33300 killhouse Latin 2
@@ -789,6 +901,7 @@
 33300 killhouse Pacific 2
 33300 killhouse Guild1 2
 33600 killhouse UnitedStates 2
+33600 repairon NAPSYB
 33600 killhouse US 2
 33600 killhouse USA 2
 33600 killhouse Latin 2
@@ -796,6 +909,7 @@
 33600 killhouse Pacific 2
 33600 killhouse Guild1 2
 33900 killhouse UnitedStates 2
+33900 repairon NAPSYB
 33900 killhouse US 2
 33900 killhouse USA 2
 33900 killhouse Latin 2
@@ -803,6 +917,7 @@
 33900 killhouse Pacific 2
 33900 killhouse Guild1 2
 34200 killhouse UnitedStates 2
+34200 repairon NAPSYB
 34200 killhouse US 2
 34200 killhouse USA 2
 34200 killhouse Latin 2
@@ -810,6 +925,7 @@
 34200 killhouse Pacific 2
 34200 killhouse Guild1 2
 34500 killhouse UnitedStates 2
+34500 repairon NAPSYB
 34500 killhouse US 2
 34500 killhouse USA 2
 34500 killhouse Latin 2
@@ -817,6 +933,7 @@
 34500 killhouse Pacific 2
 34500 killhouse Guild1 2
 34800 killhouse UnitedStates 2
+34800 repairon NAPSYB
 34800 killhouse US 2
 34800 killhouse USA 2
 34800 killhouse Latin 2
@@ -824,6 +941,7 @@
 34800 killhouse Pacific 2
 34800 killhouse Guild1 2
 35100 killhouse UnitedStates 2
+35100 repairon NAPSYB
 35100 killhouse US 2
 35100 killhouse USA 2
 35100 killhouse Latin 2
@@ -831,6 +949,7 @@
 35100 killhouse Pacific 2
 35100 killhouse Guild1 2
 35400 killhouse UnitedStates 2
+35400 repairon NAPSYB
 35400 killhouse US 2
 35400 killhouse USA 2
 35400 killhouse Latin 2
@@ -838,6 +957,7 @@
 35400 killhouse Pacific 2
 35400 killhouse Guild1 2
 35700 killhouse UnitedStates 2
+35700 repairon NAPSYB
 35700 killhouse US 2
 35700 killhouse USA 2
 35700 killhouse Latin 2
@@ -845,6 +965,7 @@
 35700 killhouse Pacific 2
 35700 killhouse Guild1 2
 36000 killhouse UnitedStates 2
+36000 repairon NAPSYB
 36000 killhouse US 2
 36000 killhouse USA 2
 36000 killhouse Latin 2
@@ -852,6 +973,7 @@
 36000 killhouse Pacific 2
 36000 killhouse Guild1 2
 36300 killhouse UnitedStates 2
+36300 repairon NAPSYB
 36300 killhouse US 2
 36300 killhouse USA 2
 36300 killhouse Latin 2
@@ -859,6 +981,7 @@
 36300 killhouse Pacific 2
 36300 killhouse Guild1 2
 36600 killhouse UnitedStates 2
+36600 repairon NAPSYB
 36600 killhouse US 2
 36600 killhouse USA 2
 36600 killhouse Latin 2
@@ -866,6 +989,7 @@
 36600 killhouse Pacific 2
 36600 killhouse Guild1 2
 36900 killhouse UnitedStates 2
+36900 repairon NAPSYB
 36900 killhouse US 2
 36900 killhouse USA 2
 36900 killhouse Latin 2
@@ -873,6 +997,7 @@
 36900 killhouse Pacific 2
 36900 killhouse Guild1 2
 37200 killhouse UnitedStates 2
+37200 repairon NAPSYB
 37200 killhouse US 2
 37200 killhouse USA 2
 37200 killhouse Latin 2
@@ -880,6 +1005,7 @@
 37200 killhouse Pacific 2
 37200 killhouse Guild1 2
 37500 killhouse UnitedStates 2
+37500 repairon NAPSYB
 37500 killhouse US 2
 37500 killhouse USA 2
 37500 killhouse Latin 2
@@ -888,6 +1014,7 @@
 37500 killhouse Guild1 2
 37500 where CASHGIVE
 37800 killhouse UnitedStates 2
+37800 repairon NAPSYB
 37800 killhouse US 2
 37800 killhouse USA 2
 37800 killhouse Latin 2
@@ -895,6 +1022,7 @@
 37800 killhouse Pacific 2
 37800 killhouse Guild1 2
 38100 killhouse UnitedStates 2
+38100 repairon NAPSYB
 38100 killhouse US 2
 38100 killhouse USA 2
 38100 killhouse Latin 2
@@ -902,6 +1030,7 @@
 38100 killhouse Pacific 2
 38100 killhouse Guild1 2
 38400 killhouse UnitedStates 2
+38400 repairon NAPSYB
 38400 killhouse US 2
 38400 killhouse USA 2
 38400 killhouse Latin 2
@@ -909,6 +1038,7 @@
 38400 killhouse Pacific 2
 38400 killhouse Guild1 2
 38700 killhouse UnitedStates 2
+38700 repairon NAPSYB
 38700 killhouse US 2
 38700 killhouse USA 2
 38700 killhouse Latin 2
@@ -916,6 +1046,7 @@
 38700 killhouse Pacific 2
 38700 killhouse Guild1 2
 39000 killhouse UnitedStates 2
+39000 repairon NAPSYB
 39000 killhouse US 2
 39000 killhouse USA 2
 39000 killhouse Latin 2
