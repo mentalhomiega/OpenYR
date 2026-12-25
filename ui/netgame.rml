@@ -17,11 +17,11 @@
 	<link type="text/rcss" href="colorpick.rcss"/>
 </head>
 <body class="netgame" template="dialog" data-model="netlobby" data-class-declared="declared" data-class-stockmodes="modeson && !declared" data-class-tools="roomtools">
-	<span class="caption" id="cap-side">Your Side<span class="colon">:</span></span>
+	<span class="caption" id="cap-side">Country<span class="colon">:</span></span>
 	<select id="side" desc="Your country. Random picks one when the game starts." data-attr-tip="sidetip" data-event-change="queue('side', ev.value)">
 		<option data-for="entry : sides" data-attr-value="it_index" data-attrif-selected="it_index == side" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
 	</select>
-	<span class="caption" id="cap-color">Your Color<span class="colon">:</span></span>
+	<span class="caption" id="cap-color">Color<span class="colon">:</span></span>
 	<button id="color-pick" class="mid" desc="Your color. Opens the color picker." data-attr-tip="colortip" data-event-click="queue('pickopen')"><span class="chip" data-attr-style="colorstyle"></span><span class="colour-name">{{colorname}}</span></button>
 
 	<span class="caption" id="cap-players">Players<span class="colon">:</span></span>
@@ -34,7 +34,7 @@
 	<span id="roomtitle" data-if="roomtitle != ''" data-attr-tip="roomtip">{{roomtitle}}</span>
 	<span id="roomchannel" data-if="roomtitle != ''">{{roomchannel}}</span>
 	<div id="player-head">
-		<span class="head-mark"></span><span class="head-house"></span><span class="head-name">Player</span><span class="head-side">Side</span><span class="head-color">Color</span><span class="head-status">Status</span><span class="head-detail" data-if="hasteams">Team / Start</span>
+		<span class="head-mark"></span><span class="head-house"></span><span class="head-name">Player</span><span class="head-side">Country</span><span class="head-color">Color</span><span class="head-status">Status</span><span class="head-detail" data-if="hasteams">Team / Start</span>
 	</div>
 	<div id="players" class="list"><div class="rows">
 		<div class="item" data-for="row : players" data-class-selected="row.selected" data-class-noted="row.note != ''" data-class-ignored="row.ignored" data-event-click="queue('pick', it_index)">
@@ -65,7 +65,7 @@
 		<div id="settings">
 			<div class="row" id="row-speed" desc="How fast the game runs, from the slowest to the fastest." data-if="!declared"><span class="caption">Game Speed<span class="colon">:</span></span><input type="range" id="speed" step="1" min="0" max="6" data-attr-value="speed" data-attrif-disabled="!host" data-event-change="queue('speed', ev.value)"/><span class="trough">{{speed}}</span><span class="trough-edge"></span></div>
 			<div class="row" id="row-aiplayers" desc="How many computer players join the game."><span class="caption">AI Players<span class="colon">:</span></span><input type="range" id="aiplayers" step="1" min="0" max="6" data-attr-max="aiplayersmax" data-attr-value="aiplayers" data-attrif-disabled="!host || ailocked" data-event-change="queue('aiplayers', ev.value)"/><span class="trough">{{aiplayers}}</span><span class="trough-edge"></span></div>
-			<div class="row" id="row-ailevel" desc="How hard the computer players play."><span class="caption">AI Level<span class="colon">:</span></span><input type="range" id="ailevel" step="1" min="0" max="2" data-attr-value="ailevel" data-attrif-disabled="!host || ailocked" data-event-change="queue('ailevel', ev.value)"/><span class="trough">{{ailevel}}</span><span class="trough-edge"></span></div>
+			<div class="row" id="row-ailevel" desc="How hard the computer players play."><span class="caption">AI Level<span class="colon">:</span></span><input type="range" id="ailevel" step="1" min="0" max="2" data-attr-value="ailevel" data-attrif-disabled="!host || ailocked" data-event-change="queue('ailevel', ev.value)"/><span class="trough">{{ailevel == 0 ? 'Easy' : (ailevel == 1 ? 'Medium' : 'Hard')}}</span><span class="trough-edge"></span></div>
 			<div class="row" id="row-units" desc="How many units each player starts with." data-if="!declared"><span class="caption">Unit Count<span class="colon">:</span></span><input type="range" id="units" step="1" min="1" max="10" data-attr-min="unitsmin" data-attr-max="unitsmax" data-attr-value="units" data-attrif-disabled="!host" data-event-change="queue('units', ev.value)"/><span class="trough">{{units}}</span><span class="trough-edge"></span></div>
 			<div class="row" id="row-tech" desc="The highest tech level that players can build." data-if="!declared"><span class="caption">Tech Level<span class="colon">:</span></span><input type="range" id="tech" step="1" min="1" max="10" data-attr-max="techmax" data-attr-value="tech" data-attrif-disabled="!host" data-event-change="queue('tech', ev.value)"/><span class="trough">{{tech}}</span><span class="trough-edge"></span></div>
 			<div class="row" id="row-credits" desc="The money each player starts with." data-if="!declared"><span class="caption">Credits<span class="colon">:</span></span><input type="range" id="credits" step="100" min="2500" max="10000" data-attr-step="creditsstep" data-attr-min="creditsmin" data-attr-max="creditsmax" data-attr-value="credits" data-attrif-disabled="!host" data-event-change="queue('credits', ev.value)"/><span class="trough">{{credits}}</span><span class="trough-edge"></span></div>
@@ -123,7 +123,7 @@
 		<div id="force-panel" class="frame">
 			<span class="caption">Force start?</span>
 			<span id="force-text">{{forcetext}}</span>
-			<span id="force-note">Their current side, color, start and team are kept.</span>
+			<span id="force-note">Their current country, color, start and team are kept.</span>
 			<div id="force-buttons">
 				<button id="force-yes" class="big primary" data-event-click="queue('forceyes')">Start</button>
 				<button id="force-no" class="big" data-event-click="queue('forceno')">Wait</button>

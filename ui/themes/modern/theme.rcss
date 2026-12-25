@@ -703,7 +703,8 @@ body.titlemenu.count-7 #backdrop #reveal
 	margin-top: -207dp;
 }
 
-/* The main menu has no caption: its buttons start at the top of the panel. */
+/* The main menu has no caption: its buttons start at the top of the panel. A longer menu grows downwards, so it stays
+   clear of the game's logo. */
 body.titlemenu.main #backdrop #reveal
 {
 	height: 328dp;
@@ -713,13 +714,11 @@ body.titlemenu.main #backdrop #reveal
 body.titlemenu.main.count-7 #backdrop #reveal
 {
 	height: 376dp;
-	margin-top: -188dp;
 }
 
 body.titlemenu.main.count-8 #backdrop #reveal
 {
 	height: 424dp;
-	margin-top: -212dp;
 }
 
 body.titlemenu #wallpaper, body.lobby #wallpaper, body.missionbrowser #wallpaper, body.dlg #wallpaper
@@ -1190,7 +1189,8 @@ body.netgame #settings > .row
 body.netgame #settings > .row > .caption { width: 104dp; height: 20dp; line-height: 20dp; margin: 4dp 0 0 0; text-align: left; }
 body.netgame #settings > #row-credits > .caption { margin-top: 4dp; }
 body.netgame #settings input[type='range'] { margin: 3dp 0 0 8dp; width: 140dp; }
-body.netgame #settings .trough { margin: 4dp 0 0 -1dp; }
+/* Drawn over the panel: behind it the value was too dim to read. */
+body.netgame #settings .trough { margin: 4dp 0 0 -1dp; z-index: 0; }
 body.netgame #settings .trough-edge { margin-top: 4dp; }
 
 body.netgame #switches > label
@@ -1288,8 +1288,12 @@ body.netgame #roombar
 	display: flex;
 	flex-direction: row;
 	align-items: center;
+	justify-content: flex-end;
 	pointer-events: auto;
 }
+
+/* Without the start note between them, Kick Player still stays at the left and the other buttons at the right. */
+body.netgame #kick { margin-right: auto; }
 
 body.netgame #startnote { display: block; flex: 1 1 0; width: auto; height: var(--btn-big); margin-left: var(--gap-3); line-height: 15dp; overflow: hidden; font-size: var(--font-small); }
 

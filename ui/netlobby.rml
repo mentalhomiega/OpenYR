@@ -15,7 +15,7 @@
 </head>
 <body class="netlobby" template="dialog" data-model="netlobby">
 	<p id="title">Network games</p>
-	<span class="caption" id="cap-name">Your Name<span class="colon">:</span></span>
+	<span class="caption" id="cap-name">Name<span class="colon">:</span></span>
 	<input type="text" id="handle" maxlength="16" data-value="handle" data-event-change="queue('handle', 0, ev.value)"/>
 	<span class="caption" id="cap-chat">Lobby chat</span>
 	<div id="chat" class="list log"><div class="rows">
