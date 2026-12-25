@@ -18,7 +18,7 @@ The settings marked Debug are for testing. Their tab shows only while Debug mode
 | Flat placement grid | Debug | `[Options] FlatPlacementGrid` | on |
 | Support powers tab | Debug | `[Options] SupportPowersTab` | on |
 | Cameo label plates | Debug | `[Options] CameoLabelPlates` | on |
-| Sort Sidebar | Debug | `[Options] SidebarSorting` | on |
+| Sort sidebar | Debug | `[Options] SidebarSorting` | on |
 | Background playback | Debug | `[Options] KeepMoviesPlaying` | off |
 | Original game speeds | Debug | `[Options] ClassicGameSpeeds` | off |
 | Battle background | Debug | `[Options] MenuBattle` | on |

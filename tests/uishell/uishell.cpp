@@ -5279,7 +5279,7 @@ void Test_Hud_Settings_Presenter(void)
 	{
 		UISettingRow message;
 		message.Key = "MessageSize";
-		message.Label = "Message Size";
+		message.Label = "Message size";
 		message.Min = 0;
 		message.Max = 200;
 		UIHudSettingsPresenterClass presenter(service, Hud_Test_Framework_Row(), UISettingRow(), UIHudStyleLink(), UISettingRow(), UISettingRow(), message);
@@ -5706,7 +5706,7 @@ void Test_Settings_Tab_Buttons(void)
 		}
 	}
 	for (char const * label : { "Defense range", "Combat units first", "Flat placement grid", "Support powers tab",
-			"Cameo label plates", "Sort Sidebar", "Original game speeds", "Battle background", "Modern sound mix", "Background playback" }) {
+			"Cameo label plates", "Sort sidebar", "Original game speeds", "Battle background", "Modern sound mix", "Background playback" }) {
 		Check(std::find(debug_labels.begin(), debug_labels.end(), label) != debug_labels.end(), (std::string("the Debug page holds ") + label).c_str());
 	}
 

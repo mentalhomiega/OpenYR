@@ -82,7 +82,7 @@
 		</div>
 
 		<div id="switches" data-if="!declared">
-			<label class="check" id="switch-allies" desc="Players may form alliances during the game."><input type="checkbox" data-attrif-checked="allies" data-attrif-disabled="!host || allieslocked" data-event-click="queue('allies', allies ? 0 : 1)"/>Allies allowed</label>
+			<label class="check" id="switch-allies" desc="Players may form alliances during the game."><input type="checkbox" data-attrif-checked="allies" data-attrif-disabled="!host || allieslocked" data-event-click="queue('allies', allies ? 0 : 1)"/>Allies Allowed</label>
 			<label class="check" id="switch-truce" desc="Harvesters are left alone by enemy units."><input type="checkbox" data-attrif-checked="truce" data-attrif-disabled="!host" data-event-click="queue('truce', truce ? 0 : 1)"/>Harvester Truce</label>
 			<label class="check" id="switch-bases" desc="Players begin with an MCV. Off, they begin with units only."><input type="checkbox" data-attrif-checked="bases" data-attrif-disabled="!host || baseslocked" data-event-click="queue('bases', bases ? 0 : 1)"/>Bases</label>
 			<label class="check" id="switch-redeploy" desc="A Construction Yard can be packed back into an MCV and moved."><input type="checkbox" data-attrif-checked="redeploy" data-attrif-disabled="!host" data-event-click="queue('redeploy', redeploy ? 0 : 1)"/>Re-Deployable MCV</label>

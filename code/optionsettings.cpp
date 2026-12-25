@@ -349,7 +349,7 @@ constexpr Setting<OptionsClass> Settings[] = {
 	{
 		.Section = "Options", .Key = "SidebarSorting",
 		.Flag = &OptionsClass::SidebarSorting, .Default = true,
-		.Page = DEBUG, .Group = "Sidebar", .Label = "Sort Sidebar",
+		.Page = DEBUG, .Group = "Sidebar", .Label = "Sort sidebar",
 		.Tip = "Keeps the sidebar cameos in a fixed order.",
 	},
 	{
@@ -416,7 +416,7 @@ constexpr Setting<OptionsClass> Settings[] = {
 		// The Interface page shows this one with a row of its own.
 		.Section = "Options", .Key = "MessageSize",
 		.Number = &OptionsClass::MessageSize, .Default = 0, .Min = 0, .Max = 200,
-		.Page = "interface", .Group = "Size", .Label = "Message Size",
+		.Page = "interface", .Group = "Size", .Label = "Message size",
 		.Tip = "Sets the size of chat, announcer and mission messages at the top left of the map, and of the chat line. Auto is 150% where the interface scale is 100%, and 100% where the interface scale already doubles everything, as on a 4K screen.",
 		.Unit = "%", .ZeroText = "Auto",
 	},

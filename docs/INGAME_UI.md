@@ -965,7 +965,7 @@ The script `hud-scale-layout` logs the layout at 100 and 150 percent, and `hud-s
 ### Message size
 
 `[Options] MessageSize=` (50 to 200 percent, or 0 for Auto, the default) sets the size of the message list at the top left of the
-map: the chat, the announcer's and the mission's lines, and the chat line while it is typed. The Interface page's **Message Size**
+map: the chat, the announcer's and the mission's lines, and the chat line while it is typed. The Interface page's **Message size**
 buttons set it to Auto, 100%, 150% and 200%. Auto draws each pixel of the game's font at least 1.5 screen pixels high, so it is
 150 percent at an interface scale of 1 (1366x768, 1920x1080) and 100 percent at a scale of 1.5 or more (3840x2160).
 
