@@ -1,0 +1,26 @@
+; The guest half of lan-missing-map-host.txt. Run it once without a mymap.yrm in this copy's user folder, and once with another map
+; of that name there.
+; Expected: "#startnote" reads "The host sends you this map at the start. Press Accept when you are ready." and "#mapname" the title of the host's
+; map, never that of this copy's own file. The preview is empty and has no start pins.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -BinDir <copy of bin\Release> -Script src-agent125/tests/autotest/lan-missing-map-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Filter "AUTOTEST (text|frame)|Exception" -Settings "[MultiPlayer]`nHandle=Guesty"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1 (see above).
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui waittext Hosty's Game 240
+ui wait 500
+ui choose Hosty's Game
+ui wait 500
+ui press Join
+ui waitfor accept 30
+ui wait 7000
+ui shot lan-missing-map-guest
+ui text #startnote
+ui text #mapname
+ui press Accept
+300 windowshot lan-missing-map-guest-play
+600 quit

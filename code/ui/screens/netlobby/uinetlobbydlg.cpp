@@ -683,7 +683,9 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 		&& state.StartNote.empty();
 	state.CanGo = true;
 	if (state.Kind == UI_NET_LOBBY_GUEST && state.StartNote.empty() && Session.Players.Count() > 0) {
-		state.StartNote = "The host sets the game options. " + (Session.Players[0]->Player.Status == 0
+		// A generated map's picture comes from the host. Any other map the guest lacks has none until it is sent.
+		bool const map_comes = !Room_Map_Is_Here() && stricmp(Session.ScenarioFileName, RANDOM_MAP_FILE_NAME) != 0;
+		state.StartNote = (map_comes ? "The host sends you this map at the start. " : "The host sets the game options. ") + (Session.Players[0]->Player.Status == 0
 			? std::string("Press Accept when you are ready.") : "Waiting for " + std::string(Session.GameName) + " to start the game.");
 	}
 	if (state.Kind == UI_NET_LOBBY_HOST) {

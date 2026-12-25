@@ -641,6 +641,11 @@ bool DecodePubGameopt(char * options, char * name)
 	if (!same_scenario) {
 		DebugString("Not same scenario...");
 		Update_Network_Dialog_Preview();
+
+		// The guest's own map of this file name has a title of its own; the room plays the host's.
+		if (!Room_Map_Is_Here() && scenario_field != NULL && stricmp(Session.ScenarioFileName, RANDOM_MAP_FILE_NAME) != 0) {
+			snprintf(Session.Options.ScenarioDescription, sizeof(Session.Options.ScenarioDescription), "%s", scenario_description.c_str());
+		}
 	}
 
 	if (digest == NULL) {
