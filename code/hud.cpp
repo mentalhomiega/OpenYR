@@ -694,6 +694,41 @@ void Draw_Hud_Well(Surface & surface, Rect const & rect)
 }
 
 
+void Outline_Hud_Readout(Surface & surface, Rect const & well)
+{
+	Rect const inside = Intersect(surface.Get_Rect(), Rect(well.X + 1, well.Y + 1, well.Width - 2, well.Height - 2));
+	SurfaceLock lock(surface);
+	if (!inside.Is_Valid() || !lock.Is_Valid() || surface.Bytes_Per_Pixel() != 2) {
+		return;
+	}
+
+	unsigned short * const pixels = lock.As<unsigned short>();
+	int const stride = surface.Stride() / 2;
+	unsigned short const empty = static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(Hud_Well_Color()));
+	unsigned short const black = static_cast<unsigned short>(DSurface::Build_Hicolor_Pixel(RGBClass(0, 0, 0)));
+	auto const is_drawn = [&](int x, int y) {
+		unsigned short const pixel = pixels[y * stride + x];
+		return(pixel != empty && pixel != black);
+	};
+	for (int y = inside.Y; y < inside.Y + inside.Height; y++) {
+		for (int x = inside.X; x < inside.X + inside.Width; x++) {
+			if (pixels[y * stride + x] != empty) {
+				continue;
+			}
+			bool beside = false;
+			for (int ny = std::max(y - 1, inside.Y); ny <= std::min(y + 1, inside.Y + inside.Height - 1); ny++) {
+				for (int nx = std::max(x - 1, inside.X); nx <= std::min(x + 1, inside.X + inside.Width - 1); nx++) {
+					beside = beside || is_drawn(nx, ny);
+				}
+			}
+			if (beside) {
+				pixels[y * stride + x] = black;
+			}
+		}
+	}
+}
+
+
 void Draw_Hud_Highlight(Surface & surface, Rect const & rect)
 {
 	Draw_Hud_Well(surface, rect);

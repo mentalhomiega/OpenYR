@@ -570,7 +570,7 @@ class UIHudPanelClass : public UIHudElementClass
 			changed |= Assign(State.FallingIcon, glyph("down", trend), "falling_icon");
 			MarkUnit = readout_unit;
 			changed |= Assign(State.FontSize, UI_Hud_Pixels((float)UI_Hud_Text_Height(TextPrintType(TPF_METAL12)), readout_unit), "font_size");
-			changed |= Assign(State.Shadow, "shadow(" + UI_Hud_Pixels(1.0f, readout_unit) + " " + UI_Hud_Pixels(1.0f, readout_unit) + " #000000)", "shadow");
+			changed |= Assign(State.Shadow, "outline(" + UI_Hud_Pixels(1.0f, readout_unit) + " #000000)", "shadow");
 			changed |= Assign(State.Border, Css_Colour(border, 255), "border");
 			changed |= Assign(State.Shade, Css_Colour(shade, 255), "shade");
 			changed |= Assign(State.Fill, Css_Colour(Hud_Fill_Color(), alpha), "fill");

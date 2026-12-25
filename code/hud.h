@@ -186,6 +186,9 @@ void Draw_Hud_Frame(Surface & surface, Rect const & rect);
 // Draws the dark well that a cameo slot, the radar or a readout sits in.
 void Draw_Hud_Well(Surface & surface, Rect const & rect);
 
+// Puts a black outline round what stands in a readout's well, so the figures keep their contrast over light ground behind the panel.
+void Outline_Hud_Readout(Surface & surface, Rect const & well);
+
 // Draws a well with a border in the player's side colour, for a button under the pointer.
 void Draw_Hud_Highlight(Surface & surface, Rect const & rect);
 

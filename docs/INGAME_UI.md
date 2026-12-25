@@ -233,7 +233,8 @@ modern style; at 3840x2160 with the interface scale at Auto the scale is 1.875 a
 
 The message list keeps its own logic. `MessageListClass` still wraps a line at the width of the map view, expires it after its
 timeout, drops the oldest line at six, and takes the keyboard for the chat line, so the document shows the same lines in the same
-order at the same 14 pixel spacing as the list draws without it. In the modern style each line has a dark plate,
+order at the same 14 pixel spacing as the list draws without it. In the modern style each line has a dark plate, which is nearly
+solid for a color with a contrast below 3 on the see-through plate over snow (`UI_Hud_Line`),
 and a line's owner is told by its color and by the name that begins it, as before. The list holds no caret in a chat line; a line that has
 one shows it after the text. A message does not fade. Both interface styles show the document. The autotest steps `message`,
 `messageedit` and `messagelines` put lines on the list and log it, so the scripts `hud-messages-off` and `hud-messages-on`
@@ -334,7 +335,8 @@ is a plain border in the side's colour.
 value for every player with `SidebarOpacity=` in the `[Display]` section of its `mod.ini` (`Sidebar_Opacity_Forced`, `Sidebar_Opacity_In_Force`
 in `hud.h`); 100 gives a solid panel and 0 a clear one. The Graphics page then shows the mod's value on a greyed slider. The game's own code
 reads the value in force, never `Options.SidebarOpacity`, so every drawing of the panel agrees. The fill of the two readout wells and of
-the power bar's well never goes below 70 percent, so the numbers keep their contrast over a clear panel.
+the power bar's well never goes below 70 percent, so the numbers keep their contrast over a clear panel. The figures also have a black
+outline, which the panel drawn by code gets from `Outline_Hud_Readout`.
 
 **The look.** What stands inside the panel is the look, `ui/hudlook.rcss` with its sprites in `ui/hudframes.png`. Both documents read it
 after `hud.rcss` and their own sheet. `tools/uitheme/make_hud_look.py` writes both files, and the shipped look is its `bracket`:

@@ -655,3 +655,6 @@ to a header when a second file needs it.
 | `CnCNet_Split_Room_Text(channel, command, text, separator, set)`, `CnCNetRoomPiecesReaderClass` | `cncnet/cncnetroom.cpp` | Splits a room message too long for one chat line into numbered pieces and puts the pieces of a set back together in any order. |
 | `Parse_Mod_List(text, list, error)`, `Newest_List(versions)`, `Mod_Matches_Search(mod, query)`, `Classify_Download(name)`, `DownloadWatchType` | `tools/launcher/launcher_content.cpp`, `launcher_modlist.cpp` | Reads the untrusted mod list, picks the newest copy of it, matches a search, and notices the file a browser has finished downloading. |
 | `Lobby_Colors_Widen(wide)` | `lobbycolor.cpp` | Makes a launched match offer all 16 lobby colours; a LAN game always does. |
+| `Session.Shown_Name(house)` | `session.cpp` | The name of a house for messages and tables; computer players that share a name are numbered. |
+| `UI_Hud_Line(text, rgb)` | `ui/hud/uihudlines.cpp` | A line of HUD text on the plate its color needs over light ground. |
+| `Outline_Hud_Readout(surface, well)` | `hud.cpp` | A black outline around what is drawn in a money or power well. |

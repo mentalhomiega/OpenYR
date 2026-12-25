@@ -164,7 +164,9 @@ void CreditClass::Graphic_Logic(bool forced)
 			Fancy_Text_Print(std::to_string(Current).c_str(), canvas, canvas.Get_Rect(), Point2D(xx, yy), Text_Color_Scheme(), TBLACK, TextPrintType(TPF_USE_GRAD_PAL|TPF_CENTER|TPF_METAL12));
 		}
 
-		if (!Modern_Interface()) {
+		if (Modern_Interface()) {
+			Outline_Hud_Readout(canvas, Hud_Layout().Credits);
+		} else {
 			Sidebar_Counters_Draw_Strip(*SidebarSurface, Rect(0, 0, SidebarSurface->Get_Width(), SidebarClass::CREDITS_HEIGHT));
 		}
 
