@@ -149,6 +149,9 @@ bool UI_CnCNet_Lobby_Dialog(void)
 		return(false);
 	}
 
+	// As for a LAN game, a map added since the program started is offered.
+	Session.Read_Scenario_Descriptions();
+
 	std::string const version = Setting("ClientVersion", "9.3.5");
 	std::string const game = Setting("GameID", "yr");
 
