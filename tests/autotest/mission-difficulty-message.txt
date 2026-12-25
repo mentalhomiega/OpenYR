@@ -1,0 +1,13 @@
+; The message at the start of a campaign mission names the difficulty as the mission list does: Easy, Normal or Hard.
+; Expected: one of the messagelines reads "Difficulty: Normal".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/mission-difficulty-message.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST +messageline"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Campaign
+ui press Campaign
+ui waitfor missions
+ui wait 1500
+ui press Start
+60 messagelines
+70 quit
