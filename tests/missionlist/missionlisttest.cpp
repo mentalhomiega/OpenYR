@@ -239,6 +239,13 @@ void Check_Plain_List(void)
 	UI_Mission_Browser_Build_Groups(state);
 	Check(state.Groups.size() == 1 && state.ListHeadings.empty() && state.Groups[0].ListGroup < 0,
 		"with no mission list the groups are the stock ones");
+
+	state.Missions = {Make_Mission("ALLEND", "ALLEND.MAP", UI_BROWSER_EPILOGUES, 0), Make_Mission("B", "B.MAP", UI_BROWSER_OTHER, 1)};
+	UI_Mission_Browser_Build_Groups(state);
+	Check(state.Groups.size() == 2 && UI_Mission_Browser_Group_Name(state, state.Groups[0]) == "Missions"
+		&& UI_Mission_Browser_Group_Name(state, state.Groups[1]) == "Epilogues",
+		"a mod's missions without a list come before its epilogues");
+	Check(UI_Mission_Browser_First_Playable(state) == 1, "the browser opens on the first mission, not on an epilogue");
 }
 
 }

@@ -1,6 +1,6 @@
 ; Needs Mental Omega, and the mod's client list in its folder (INI\BattleClient.ini, which scripts/setup_mo_mod.ps1 copies): the mission
 ; browser groups the missions by the client's headings in the client's order, with the client's names. Without the list the
-; browser has one "Other campaigns" group. The log shows how many of the list's missions were placed, and the Endings group holds the four epilogue maps (ALLEND, SOVEND, EPSEND, FOEEND) under their map names.
+; browser has its missions in one "Missions" group and the epilogues after them. The log shows how many of the list's missions were placed, and the Endings group holds the four epilogue maps (ALLEND, SOVEND, EPSEND, FOEEND) under their map names.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent53 -Script src-agent53/tests/autotest/mission-list-mo.txt -Menus -MenuStyle Modern -Mods MentalOmega -Width 1920 -Height 1080 -Seconds 120 -Filter "AUTOTEST ui problems|AUTOTEST selected|UISCRIPT choose|Mission browser|Exception"
 ui waitfor backdrop
 ui wait 1500

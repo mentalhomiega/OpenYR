@@ -1,0 +1,25 @@
+; Needs Mental Omega without the client's mission list (no INI\BattleClient.ini in the mod's folder): the mission browser opens on the
+; first mission, and the four epilogues, which are maps that only end the game, stand in a group of their own after the missions.
+; Expected: the first rows read "Missions" and "Allied 01: Red Dawn Rising", row 99 "Epilogues" and row 100 "Allied Epilogue".
+; A click on the fourth row selects Allied 03. Before the fix the list opened on "Allied Epilogue" under "Yuri's Revenge: Allied".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/mission-list-mo-no-list.txt -Menus -MenuStyle Modern -Mods MentalOmega -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST (text|selected)|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Campaign 60
+ui press Campaign
+ui waitfor missions
+ui wait 2500
+ui selected missions
+ui text #missions .item:nth-child(1) .name
+ui text #missions .item:nth-child(2) .name
+ui text #missions .item:nth-child(98) .name
+ui text #missions .item:nth-child(99) .name
+ui text #missions .item:nth-child(100) .name
+ui pointer missions 0.4 0.176
+ui wait 300
+ui selected missions
+ui text #subtitle
+ui shot mission-list-mo-no-list
+ui quit

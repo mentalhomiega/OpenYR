@@ -208,6 +208,10 @@ void Add_Missions(UIMissionBrowserState & state, std::string const & pack, CCINI
 		std::string map_name;
 		Read_Map_Basic(mission.Map.c_str(), map_name, mission.Ending);
 		mission.Title = Mission_Title(*campaign, ra2_missions, map_name);
+		// A mod's epilogue is a campaign without a description of its own whose map only ends the game.
+		if (mission.Ending && _stricmp(campaign->Description, campaign->Name()) == 0) {
+			mission.Group = UI_BROWSER_EPILOGUES;
+		}
 
 		if (!CCFileClass(mission.Map.c_str()).Is_Available()) {
 			mission.Playable = false;

@@ -27,6 +27,7 @@ char const * const GROUP_TITLES[UI_BROWSER_GROUP_COUNT] = {
 	"Red Alert 2: Allied",
 	"Red Alert 2: Soviet",
 	"Other campaigns",
+	"Epilogues",
 	"Testing",
 };
 
@@ -136,6 +137,12 @@ std::string UI_Mission_Browser_Group_Name(UIMissionBrowserState const & state, U
 {
 	if (Index_In_Range(group.ListGroup, state.ListHeadings.size())) {
 		return(state.ListHeadings[group.ListGroup]);
+	}
+	// A mod whose missions are the only ones on offer has nothing for them to be other than.
+	if (group.Type == UI_BROWSER_OTHER && std::none_of(state.Groups.begin(), state.Groups.end(), [](UIBrowserGroup const & shown) {
+			return(shown.ListGroup >= 0 || shown.Type < UI_BROWSER_OTHER);
+		})) {
+		return("Missions");
 	}
 	return(UI_Mission_Browser_Group_Title(group.Type));
 }
@@ -478,8 +485,7 @@ void UIMissionBrowserPresenterClass::Select(int index)
 	State.Selected = index;
 	State.HasMission = true;
 	UIBrowserMission const & mission = State.Missions[index];
-	State.Subtitle = Index_In_Range(mission.ListGroup, State.ListHeadings.size()) ? State.ListHeadings[mission.ListGroup]
-		: std::string(UI_Mission_Browser_Group_Title(mission.Group));
+	State.Subtitle = UI_Mission_Browser_Group_Name(State, UIBrowserGroup{mission.Group, mission.ListGroup});
 	State.Title = mission.Title;
 	State.MapName = mission.Map;
 	State.Playable = mission.Playable;
