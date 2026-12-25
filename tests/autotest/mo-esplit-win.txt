@@ -1,0 +1,53 @@
+; Mental Omega special operation Epsilon 4: Split Seconds (ESPLIT), won through all its phases with no trigger run by the script.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-esplit-win.txt -Mods MentalOmega -Map ESPLIT.MAP -Campaign -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|AUTOTEST wait|Exception"
+; Forced: DebugInvulnerable; the USSR outpost is killed at the start; the Pacific Front base and the Experimental Forces' assemblies are killed in the last phase.
+; By orders: the army attacks the Pacific power plants, which wakes the Harbingers. The Chinese leave after the map's own time limit and the MCV arrives by itself.
+; Expected: every wait is done, objectives 4 and 5 set locals 28 and 29, and the game is won at frame 70005.
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+560 killhouse USSR_House 0
+576 killhouse USSR_House 0
+592 killhouse USSR_House 0
+608 killhouse USSR_House 0
+624 killhouse USSR_House 0
+640 killhouse USSR_House 0
+656 killhouse USSR_House 0
+672 killhouse USSR_House 0
+688 killhouse USSR_House 0
+704 killhouse USSR_House 0
+706 waittrigger 01000046 2000
+710 waittrigger 01000077 4000
+720 waittrigger 01000083 21000
+730 waittrigger 01000110 9000
+735 dump
+740 strikeobj GAPOWR 107 35
+940 strikeobj GAPOWR 107 35
+1140 strikeobj GAPOWR 107 35
+1340 strikeobj GAPOWR 107 35
+1540 strikeobj GAPOWR 107 35
+1740 strikeobj GAPOWR 107 35
+1940 strikeobj GAPOWR 107 35
+2140 strikeobj GAPOWR 107 35
+2340 strikeobj GAPOWR 107 35
+2540 strikeobj GAPOWR 107 35
+2740 strikeobj GAPOWR 107 35
+2800 waittrigger 01000258 6000
+2810 waittrigger 01000368 9000
+2820 waittrigger 01000507 22000
+3000 waittrigger 01000765 9000
+3020 waittrigger 01000773 30000
+3030 waittrigger 01000426 9000
+3400 killhouse Pacific_House 0
+3400 kill CAKANE05
+3500 killhouse Pacific_House 0
+3500 kill CAKANE05
+3600 killhouse Pacific_House 0
+3600 kill CAKANE05
+3700 killhouse Pacific_House 0
+3700 kill CAKANE05
+3800 killhouse Pacific_House 0
+3800 kill CAKANE05
+3900 waittrigger 01000543 6000
+4500 quit
