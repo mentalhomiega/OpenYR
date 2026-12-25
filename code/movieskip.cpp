@@ -19,6 +19,7 @@
 #include "dbgprint.h"
 #include "dialog.h"
 #include "font.h"
+#include "gamewindow.h"
 #include "globals.h"
 #include "ipxmgr.h"
 #include "keyboard.h"
@@ -208,10 +209,15 @@ namespace MovieSkip
 	/// <summary>
 	/// Runs once per pass of the fullscreen movie loop and answers whether the movie should stop.
 	/// In a game against other machines it services the network, tells the other machines where
-	/// this one is, and turns ESC into a vote; otherwise ESC stops the movie at once.
+	/// this one is, and turns ESC into a vote; otherwise ESC stops the movie at once. A player who
+	/// closed the game's window is done watching, so that ends the movie for this machine.
 	/// </summary>
 	bool Idle(void)
 	{
+		if (Game_Window_Close_Requested()) {
+			return(true);
+		}
+
 		bool const escape = Keyboard->Check() && Keyboard->Get() == (KN_ESC|WWKEY_RLS_BIT);
 		if (!State.IsActive) {
 			return(escape);

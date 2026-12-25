@@ -1,0 +1,10 @@
+; A mission's movie does not hold up a player who closed the window: the movie stops and the game ends. The step order stands in for
+; the close button pressed while the movie plays, as no step runs during it.
+; Expected: "AUTOTEST closewindow", then "BINK A00_F00E.BIK: skipped" and "AUTOTEST movie A00_F00E.BIK done", and the run ends by
+; itself without the picture "stillopen". Before the fix the movie played its four minutes first.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/close-window-movie.txt -Campaign -Map ALL01UMD.MAP -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST (closewindow|movie|quit)|BINK|Exception"
+ui briefing
+60 closewindow
+60 movie A00_F00E.BIK
+400 shot stillopen
+410 quit
