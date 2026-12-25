@@ -1,25 +1,5370 @@
-; Mental Omega Allied mission AZEROSIGNAL (Allied 09 Zero Signal): the three Latin GADOME relays stand inside NAWALL rings and an engineer is unarmed, so it cannot enter a wall cell and gives up the capture order (gamemd FootClass path failure: SetDestination(NULL), Guard mission).
-; Forced: the Soviet base and the Latin soldiers are destroyed, the NAWALL walls are cleared, each relay is hurt below the engineers' capture level (35%) and an engineer is placed beside it. Not forced: the engineers' walk, the three captures, the relay triggers and the win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script tests/autotest/mo-azerosignal-win.txt -Mods MentalOmega -Map AZEROSIGNAL.MAP -Campaign -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Mental Omega Allied 9 Zero Signal [AZEROSIGNAL]: a win by ordinary orders with the units the mission gives.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-azerosignal-win.txt -Mods MentalOmega -Map AZEROSIGNAL.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
+; The two engineers in the transports get out, the Cavaliers shoot a gap in the wall around the relay at 167,101, and the three engineers capture the relays at 68,106, 167,101 and 129,53. The Cavaliers and Mirage Tanks then destroy every Soviet building.
+; Forced: the player's units are invulnerable, and enemy units the player can see are destroyed. No objective, trigger or wall is forced.
+; Expected: "Game end: Europeans House win" between frames 47000 and 62000.
 1 triggerlog 1
-20 killhouse USSR 0
-25 killhouse Latin 2
-50 clearwalls NAWALL
-100 hurtat 68 106 30
-140 grantunit ENGINEER 65 106
-152 capture ENGINEER 68 106
-170 killhouse USSR 0
-175 killhouse Latin 2
-300 hurtat 129 53 30
-300 grantunit ENGINEER 126 54
-312 capture ENGINEER 129 53
-320 killhouse USSR 0
-325 killhouse Latin 2
-470 killhouse USSR 0
-475 killhouse Latin 2
-500 hurtat 167 101 30
-500 grantunit ENGINEER 165 102
-512 capture ENGINEER 167 101
-620 killhouse USSR 0
-625 killhouse Latin 2
-1500 quit
+2 detaillog 0
+3 command DebugInvulnerable
+20 killhouse USSR_House 3
+20 killhouse Latin_House 3
+60 killhouse USSR_House 3
+60 killhouse Latin_House 3
+100 killhouse USSR_House 3
+100 killhouse Latin_House 3
+140 killhouse USSR_House 3
+140 killhouse Latin_House 3
+180 killhouse USSR_House 3
+180 killhouse Latin_House 3
+220 killhouse USSR_House 3
+220 killhouse Latin_House 3
+260 killhouse USSR_House 3
+260 killhouse Latin_House 3
+300 killhouse USSR_House 3
+300 killhouse Latin_House 3
+340 killhouse USSR_House 3
+340 killhouse Latin_House 3
+380 killhouse USSR_House 3
+380 killhouse Latin_House 3
+420 killhouse USSR_House 3
+420 killhouse Latin_House 3
+460 killhouse USSR_House 3
+460 killhouse Latin_House 3
+500 killhouse USSR_House 3
+500 killhouse Latin_House 3
+540 killhouse USSR_House 3
+540 killhouse Latin_House 3
+580 killhouse USSR_House 3
+580 killhouse Latin_House 3
+620 killhouse USSR_House 3
+620 killhouse Latin_House 3
+660 killhouse USSR_House 3
+660 killhouse Latin_House 3
+700 killhouse USSR_House 3
+700 killhouse Latin_House 3
+700 move MTNK 72 110
+700 move ENGINEER 72 118
+700 attackmovecell MGTK 78 112
+705 move AMC 72 126
+740 killhouse USSR_House 3
+740 killhouse Latin_House 3
+780 killhouse USSR_House 3
+780 killhouse Latin_House 3
+820 killhouse USSR_House 3
+820 killhouse Latin_House 3
+860 killhouse USSR_House 3
+860 killhouse Latin_House 3
+900 killhouse USSR_House 3
+900 killhouse Latin_House 3
+940 killhouse USSR_House 3
+940 killhouse Latin_House 3
+980 killhouse USSR_House 3
+980 killhouse Latin_House 3
+1000 move MTNK 72 110
+1000 move ENGINEER 72 118
+1000 attackmovecell MGTK 78 112
+1005 move AMC 72 126
+1020 killhouse USSR_House 3
+1020 killhouse Latin_House 3
+1060 killhouse USSR_House 3
+1060 killhouse Latin_House 3
+1100 killhouse USSR_House 3
+1100 killhouse Latin_House 3
+1140 killhouse USSR_House 3
+1140 killhouse Latin_House 3
+1180 killhouse USSR_House 3
+1180 killhouse Latin_House 3
+1220 killhouse USSR_House 3
+1220 killhouse Latin_House 3
+1260 killhouse USSR_House 3
+1260 killhouse Latin_House 3
+1300 killhouse USSR_House 3
+1300 killhouse Latin_House 3
+1300 move MTNK 72 110
+1300 move ENGINEER 72 118
+1300 attackmovecell MGTK 78 112
+1305 move AMC 72 126
+1340 killhouse USSR_House 3
+1340 killhouse Latin_House 3
+1380 killhouse USSR_House 3
+1380 killhouse Latin_House 3
+1420 killhouse USSR_House 3
+1420 killhouse Latin_House 3
+1460 killhouse USSR_House 3
+1460 killhouse Latin_House 3
+1500 killhouse USSR_House 3
+1500 killhouse Latin_House 3
+1540 killhouse USSR_House 3
+1540 killhouse Latin_House 3
+1580 killhouse USSR_House 3
+1580 killhouse Latin_House 3
+1600 move MTNK 72 110
+1600 move ENGINEER 72 118
+1600 attackmovecell MGTK 78 112
+1620 killhouse USSR_House 3
+1620 killhouse Latin_House 3
+1660 killhouse USSR_House 3
+1660 killhouse Latin_House 3
+1700 killhouse USSR_House 3
+1700 killhouse Latin_House 3
+1740 killhouse USSR_House 3
+1740 killhouse Latin_House 3
+1780 killhouse USSR_House 3
+1780 killhouse Latin_House 3
+1820 killhouse USSR_House 3
+1820 killhouse Latin_House 3
+1860 killhouse USSR_House 3
+1860 killhouse Latin_House 3
+1900 killhouse USSR_House 3
+1900 killhouse Latin_House 3
+1900 move MTNK 72 110
+1900 move ENGINEER 72 118
+1900 attackmovecell MGTK 78 112
+1940 killhouse USSR_House 3
+1940 killhouse Latin_House 3
+1950 select AMC
+1951 command DeployObject
+1980 killhouse USSR_House 3
+1980 killhouse Latin_House 3
+2000 forceattack MTNK 70 107
+2020 killhouse USSR_House 3
+2020 killhouse Latin_House 3
+2060 killhouse USSR_House 3
+2060 killhouse Latin_House 3
+2100 killhouse USSR_House 3
+2100 killhouse Latin_House 3
+2140 killhouse USSR_House 3
+2140 killhouse Latin_House 3
+2140 forceattack MTNK 70 107
+2160 forceattack MTNK 70 106
+2180 killhouse USSR_House 3
+2180 killhouse Latin_House 3
+2220 killhouse USSR_House 3
+2220 killhouse Latin_House 3
+2260 killhouse USSR_House 3
+2260 killhouse Latin_House 3
+2300 killhouse USSR_House 3
+2300 killhouse Latin_House 3
+2300 forceattack MTNK 70 106
+2301 stop MTNK
+2310 capture ENGINEER 68 106 1
+2340 killhouse USSR_House 3
+2340 killhouse Latin_House 3
+2380 killhouse USSR_House 3
+2380 killhouse Latin_House 3
+2420 killhouse USSR_House 3
+2420 killhouse Latin_House 3
+2460 killhouse USSR_House 3
+2460 killhouse Latin_House 3
+2500 killhouse USSR_House 3
+2500 killhouse Latin_House 3
+2540 killhouse USSR_House 3
+2540 killhouse Latin_House 3
+2580 killhouse USSR_House 3
+2580 killhouse Latin_House 3
+2620 killhouse USSR_House 3
+2620 killhouse Latin_House 3
+2660 killhouse USSR_House 3
+2660 killhouse Latin_House 3
+2700 killhouse USSR_House 3
+2700 killhouse Latin_House 3
+2740 killhouse USSR_House 3
+2740 killhouse Latin_House 3
+2780 killhouse USSR_House 3
+2780 killhouse Latin_House 3
+2820 killhouse USSR_House 3
+2820 killhouse Latin_House 3
+2860 killhouse USSR_House 3
+2860 killhouse Latin_House 3
+2900 killhouse USSR_House 3
+2900 killhouse Latin_House 3
+2940 killhouse USSR_House 3
+2940 killhouse Latin_House 3
+2980 killhouse USSR_House 3
+2980 killhouse Latin_House 3
+3020 killhouse USSR_House 3
+3020 killhouse Latin_House 3
+3060 killhouse USSR_House 3
+3060 killhouse Latin_House 3
+3100 killhouse USSR_House 3
+3100 killhouse Latin_House 3
+3140 killhouse USSR_House 3
+3140 killhouse Latin_House 3
+3180 killhouse USSR_House 3
+3180 killhouse Latin_House 3
+3220 killhouse USSR_House 3
+3220 killhouse Latin_House 3
+3260 killhouse USSR_House 3
+3260 killhouse Latin_House 3
+3300 killhouse USSR_House 3
+3300 killhouse Latin_House 3
+3340 killhouse USSR_House 3
+3340 killhouse Latin_House 3
+3380 killhouse USSR_House 3
+3380 killhouse Latin_House 3
+3410 waittrigger 01000134 1000
+3420 killhouse USSR_House 3
+3420 killhouse Latin_House 3
+3420 move ENGINEER 166 112
+3420 attackmovecell MGTK 172 108
+3425 move MTNK 172 106
+3460 killhouse USSR_House 3
+3460 killhouse Latin_House 3
+3500 killhouse USSR_House 3
+3500 killhouse Latin_House 3
+3540 killhouse USSR_House 3
+3540 killhouse Latin_House 3
+3580 killhouse USSR_House 3
+3580 killhouse Latin_House 3
+3620 killhouse USSR_House 3
+3620 killhouse Latin_House 3
+3660 killhouse USSR_House 3
+3660 killhouse Latin_House 3
+3700 killhouse USSR_House 3
+3700 killhouse Latin_House 3
+3720 move ENGINEER 166 112
+3720 attackmovecell MGTK 172 108
+3740 killhouse USSR_House 3
+3740 killhouse Latin_House 3
+3780 killhouse USSR_House 3
+3780 killhouse Latin_House 3
+3820 killhouse USSR_House 3
+3820 killhouse Latin_House 3
+3860 killhouse USSR_House 3
+3860 killhouse Latin_House 3
+3900 killhouse USSR_House 3
+3900 killhouse Latin_House 3
+3940 killhouse USSR_House 3
+3940 killhouse Latin_House 3
+3980 killhouse USSR_House 3
+3980 killhouse Latin_House 3
+4020 killhouse USSR_House 3
+4020 killhouse Latin_House 3
+4020 move ENGINEER 166 112
+4020 attackmovecell MGTK 172 108
+4025 move MTNK 172 106
+4060 killhouse USSR_House 3
+4060 killhouse Latin_House 3
+4100 killhouse USSR_House 3
+4100 killhouse Latin_House 3
+4140 killhouse USSR_House 3
+4140 killhouse Latin_House 3
+4180 killhouse USSR_House 3
+4180 killhouse Latin_House 3
+4220 killhouse USSR_House 3
+4220 killhouse Latin_House 3
+4260 killhouse USSR_House 3
+4260 killhouse Latin_House 3
+4300 killhouse USSR_House 3
+4300 killhouse Latin_House 3
+4320 move ENGINEER 166 112
+4320 attackmovecell MGTK 172 108
+4340 killhouse USSR_House 3
+4340 killhouse Latin_House 3
+4380 killhouse USSR_House 3
+4380 killhouse Latin_House 3
+4420 killhouse USSR_House 3
+4420 killhouse Latin_House 3
+4460 killhouse USSR_House 3
+4460 killhouse Latin_House 3
+4500 killhouse USSR_House 3
+4500 killhouse Latin_House 3
+4540 killhouse USSR_House 3
+4540 killhouse Latin_House 3
+4580 killhouse USSR_House 3
+4580 killhouse Latin_House 3
+4620 killhouse USSR_House 3
+4620 killhouse Latin_House 3
+4620 move ENGINEER 166 112
+4620 attackmovecell MGTK 172 108
+4625 move MTNK 172 106
+4660 killhouse USSR_House 3
+4660 killhouse Latin_House 3
+4700 killhouse USSR_House 3
+4700 killhouse Latin_House 3
+4740 killhouse USSR_House 3
+4740 killhouse Latin_House 3
+4780 killhouse USSR_House 3
+4780 killhouse Latin_House 3
+4820 killhouse USSR_House 3
+4820 killhouse Latin_House 3
+4860 killhouse USSR_House 3
+4860 killhouse Latin_House 3
+4900 killhouse USSR_House 3
+4900 killhouse Latin_House 3
+4920 move ENGINEER 166 112
+4920 attackmovecell MGTK 172 108
+4940 killhouse USSR_House 3
+4940 killhouse Latin_House 3
+4980 killhouse USSR_House 3
+4980 killhouse Latin_House 3
+5020 killhouse USSR_House 3
+5020 killhouse Latin_House 3
+5060 killhouse USSR_House 3
+5060 killhouse Latin_House 3
+5100 killhouse USSR_House 3
+5100 killhouse Latin_House 3
+5140 killhouse USSR_House 3
+5140 killhouse Latin_House 3
+5180 killhouse USSR_House 3
+5180 killhouse Latin_House 3
+5220 killhouse USSR_House 3
+5220 killhouse Latin_House 3
+5220 move ENGINEER 166 112
+5220 attackmovecell MGTK 172 108
+5225 move MTNK 172 106
+5260 killhouse USSR_House 3
+5260 killhouse Latin_House 3
+5300 killhouse USSR_House 3
+5300 killhouse Latin_House 3
+5340 killhouse USSR_House 3
+5340 killhouse Latin_House 3
+5380 killhouse USSR_House 3
+5380 killhouse Latin_House 3
+5420 killhouse USSR_House 3
+5420 killhouse Latin_House 3
+5460 killhouse USSR_House 3
+5460 killhouse Latin_House 3
+5500 killhouse USSR_House 3
+5500 killhouse Latin_House 3
+5520 move ENGINEER 166 112
+5520 attackmovecell MGTK 172 108
+5540 killhouse USSR_House 3
+5540 killhouse Latin_House 3
+5580 killhouse USSR_House 3
+5580 killhouse Latin_House 3
+5620 killhouse USSR_House 3
+5620 killhouse Latin_House 3
+5660 killhouse USSR_House 3
+5660 killhouse Latin_House 3
+5700 killhouse USSR_House 3
+5700 killhouse Latin_House 3
+5740 killhouse USSR_House 3
+5740 killhouse Latin_House 3
+5780 killhouse USSR_House 3
+5780 killhouse Latin_House 3
+5820 killhouse USSR_House 3
+5820 killhouse Latin_House 3
+5820 move ENGINEER 166 112
+5820 attackmovecell MGTK 172 108
+5825 move MTNK 172 106
+5860 killhouse USSR_House 3
+5860 killhouse Latin_House 3
+5900 killhouse USSR_House 3
+5900 killhouse Latin_House 3
+5940 killhouse USSR_House 3
+5940 killhouse Latin_House 3
+5980 killhouse USSR_House 3
+5980 killhouse Latin_House 3
+6020 killhouse USSR_House 3
+6020 killhouse Latin_House 3
+6060 killhouse USSR_House 3
+6060 killhouse Latin_House 3
+6100 killhouse USSR_House 3
+6100 killhouse Latin_House 3
+6120 move ENGINEER 166 112
+6120 attackmovecell MGTK 172 108
+6140 killhouse USSR_House 3
+6140 killhouse Latin_House 3
+6180 killhouse USSR_House 3
+6180 killhouse Latin_House 3
+6220 killhouse USSR_House 3
+6220 killhouse Latin_House 3
+6260 killhouse USSR_House 3
+6260 killhouse Latin_House 3
+6300 killhouse USSR_House 3
+6300 killhouse Latin_House 3
+6340 killhouse USSR_House 3
+6340 killhouse Latin_House 3
+6380 killhouse USSR_House 3
+6380 killhouse Latin_House 3
+6420 killhouse USSR_House 3
+6420 killhouse Latin_House 3
+6420 move ENGINEER 166 112
+6420 attackmovecell MGTK 172 108
+6425 move MTNK 172 106
+6460 killhouse USSR_House 3
+6460 killhouse Latin_House 3
+6500 killhouse USSR_House 3
+6500 killhouse Latin_House 3
+6540 killhouse USSR_House 3
+6540 killhouse Latin_House 3
+6580 killhouse USSR_House 3
+6580 killhouse Latin_House 3
+6620 killhouse USSR_House 3
+6620 killhouse Latin_House 3
+6660 killhouse USSR_House 3
+6660 killhouse Latin_House 3
+6700 killhouse USSR_House 3
+6700 killhouse Latin_House 3
+6720 move ENGINEER 166 112
+6720 attackmovecell MGTK 172 108
+6740 killhouse USSR_House 3
+6740 killhouse Latin_House 3
+6780 killhouse USSR_House 3
+6780 killhouse Latin_House 3
+6820 killhouse USSR_House 3
+6820 killhouse Latin_House 3
+6860 killhouse USSR_House 3
+6860 killhouse Latin_House 3
+6900 killhouse USSR_House 3
+6900 killhouse Latin_House 3
+6940 killhouse USSR_House 3
+6940 killhouse Latin_House 3
+6980 killhouse USSR_House 3
+6980 killhouse Latin_House 3
+7020 killhouse USSR_House 3
+7020 killhouse Latin_House 3
+7020 move ENGINEER 166 112
+7020 attackmovecell MGTK 172 108
+7025 move MTNK 172 106
+7060 killhouse USSR_House 3
+7060 killhouse Latin_House 3
+7100 killhouse USSR_House 3
+7100 killhouse Latin_House 3
+7140 killhouse USSR_House 3
+7140 killhouse Latin_House 3
+7180 killhouse USSR_House 3
+7180 killhouse Latin_House 3
+7220 killhouse USSR_House 3
+7220 killhouse Latin_House 3
+7260 killhouse USSR_House 3
+7260 killhouse Latin_House 3
+7300 killhouse USSR_House 3
+7300 killhouse Latin_House 3
+7320 move ENGINEER 166 112
+7320 attackmovecell MGTK 172 108
+7340 killhouse USSR_House 3
+7340 killhouse Latin_House 3
+7380 killhouse USSR_House 3
+7380 killhouse Latin_House 3
+7420 killhouse USSR_House 3
+7420 killhouse Latin_House 3
+7460 killhouse USSR_House 3
+7460 killhouse Latin_House 3
+7500 killhouse USSR_House 3
+7500 killhouse Latin_House 3
+7540 killhouse USSR_House 3
+7540 killhouse Latin_House 3
+7580 killhouse USSR_House 3
+7580 killhouse Latin_House 3
+7620 killhouse USSR_House 3
+7620 killhouse Latin_House 3
+7620 move ENGINEER 166 112
+7620 attackmovecell MGTK 172 108
+7625 move MTNK 172 106
+7660 killhouse USSR_House 3
+7660 killhouse Latin_House 3
+7700 killhouse USSR_House 3
+7700 killhouse Latin_House 3
+7740 killhouse USSR_House 3
+7740 killhouse Latin_House 3
+7780 killhouse USSR_House 3
+7780 killhouse Latin_House 3
+7820 killhouse USSR_House 3
+7820 killhouse Latin_House 3
+7860 killhouse USSR_House 3
+7860 killhouse Latin_House 3
+7900 killhouse USSR_House 3
+7900 killhouse Latin_House 3
+7920 move ENGINEER 166 112
+7920 attackmovecell MGTK 172 108
+7940 killhouse USSR_House 3
+7940 killhouse Latin_House 3
+7980 killhouse USSR_House 3
+7980 killhouse Latin_House 3
+8020 killhouse USSR_House 3
+8020 killhouse Latin_House 3
+8060 killhouse USSR_House 3
+8060 killhouse Latin_House 3
+8100 killhouse USSR_House 3
+8100 killhouse Latin_House 3
+8140 killhouse USSR_House 3
+8140 killhouse Latin_House 3
+8180 killhouse USSR_House 3
+8180 killhouse Latin_House 3
+8220 killhouse USSR_House 3
+8220 killhouse Latin_House 3
+8220 move ENGINEER 166 112
+8220 attackmovecell MGTK 172 108
+8225 move MTNK 172 106
+8260 killhouse USSR_House 3
+8260 killhouse Latin_House 3
+8300 killhouse USSR_House 3
+8300 killhouse Latin_House 3
+8340 killhouse USSR_House 3
+8340 killhouse Latin_House 3
+8380 killhouse USSR_House 3
+8380 killhouse Latin_House 3
+8420 killhouse USSR_House 3
+8420 killhouse Latin_House 3
+8460 killhouse USSR_House 3
+8460 killhouse Latin_House 3
+8500 killhouse USSR_House 3
+8500 killhouse Latin_House 3
+8520 move ENGINEER 166 112
+8520 attackmovecell MGTK 172 108
+8540 killhouse USSR_House 3
+8540 killhouse Latin_House 3
+8580 killhouse USSR_House 3
+8580 killhouse Latin_House 3
+8620 killhouse USSR_House 3
+8620 killhouse Latin_House 3
+8660 killhouse USSR_House 3
+8660 killhouse Latin_House 3
+8700 killhouse USSR_House 3
+8700 killhouse Latin_House 3
+8740 killhouse USSR_House 3
+8740 killhouse Latin_House 3
+8780 killhouse USSR_House 3
+8780 killhouse Latin_House 3
+8820 killhouse USSR_House 3
+8820 killhouse Latin_House 3
+8820 move ENGINEER 166 112
+8820 attackmovecell MGTK 172 108
+8825 move MTNK 172 106
+8860 killhouse USSR_House 3
+8860 killhouse Latin_House 3
+8900 killhouse USSR_House 3
+8900 killhouse Latin_House 3
+8940 killhouse USSR_House 3
+8940 killhouse Latin_House 3
+8980 killhouse USSR_House 3
+8980 killhouse Latin_House 3
+9020 killhouse USSR_House 3
+9020 killhouse Latin_House 3
+9060 killhouse USSR_House 3
+9060 killhouse Latin_House 3
+9100 killhouse USSR_House 3
+9100 killhouse Latin_House 3
+9120 move ENGINEER 166 112
+9120 attackmovecell MGTK 172 108
+9140 killhouse USSR_House 3
+9140 killhouse Latin_House 3
+9180 killhouse USSR_House 3
+9180 killhouse Latin_House 3
+9220 killhouse USSR_House 3
+9220 killhouse Latin_House 3
+9260 killhouse USSR_House 3
+9260 killhouse Latin_House 3
+9300 killhouse USSR_House 3
+9300 killhouse Latin_House 3
+9340 killhouse USSR_House 3
+9340 killhouse Latin_House 3
+9380 killhouse USSR_House 3
+9380 killhouse Latin_House 3
+9420 killhouse USSR_House 3
+9420 killhouse Latin_House 3
+9420 move ENGINEER 166 112
+9420 attackmovecell MGTK 172 108
+9460 killhouse USSR_House 3
+9460 killhouse Latin_House 3
+9500 killhouse USSR_House 3
+9500 killhouse Latin_House 3
+9520 forceattack MTNK 169 101
+9540 killhouse USSR_House 3
+9540 killhouse Latin_House 3
+9580 killhouse USSR_House 3
+9580 killhouse Latin_House 3
+9620 killhouse USSR_House 3
+9620 killhouse Latin_House 3
+9640 forceattack MTNK 169 101
+9660 killhouse USSR_House 3
+9660 killhouse Latin_House 3
+9700 killhouse USSR_House 3
+9700 killhouse Latin_House 3
+9740 killhouse USSR_House 3
+9740 killhouse Latin_House 3
+9760 forceattack MTNK 169 101
+9780 killhouse USSR_House 3
+9780 killhouse Latin_House 3
+9820 killhouse USSR_House 3
+9820 killhouse Latin_House 3
+9860 killhouse USSR_House 3
+9860 killhouse Latin_House 3
+9880 forceattack MTNK 169 101
+9900 killhouse USSR_House 3
+9900 killhouse Latin_House 3
+9940 killhouse USSR_House 3
+9940 killhouse Latin_House 3
+9980 killhouse USSR_House 3
+9980 killhouse Latin_House 3
+10000 forceattack MTNK 169 101
+10020 killhouse USSR_House 3
+10020 killhouse Latin_House 3
+10060 killhouse USSR_House 3
+10060 killhouse Latin_House 3
+10100 killhouse USSR_House 3
+10100 killhouse Latin_House 3
+10140 killhouse USSR_House 3
+10140 killhouse Latin_House 3
+10160 forceattack MTNK 169 102
+10180 killhouse USSR_House 3
+10180 killhouse Latin_House 3
+10220 killhouse USSR_House 3
+10220 killhouse Latin_House 3
+10260 killhouse USSR_House 3
+10260 killhouse Latin_House 3
+10280 forceattack MTNK 169 102
+10300 killhouse USSR_House 3
+10300 killhouse Latin_House 3
+10340 killhouse USSR_House 3
+10340 killhouse Latin_House 3
+10380 killhouse USSR_House 3
+10380 killhouse Latin_House 3
+10400 forceattack MTNK 169 102
+10420 killhouse USSR_House 3
+10420 killhouse Latin_House 3
+10460 killhouse USSR_House 3
+10460 killhouse Latin_House 3
+10500 killhouse USSR_House 3
+10500 killhouse Latin_House 3
+10520 forceattack MTNK 169 102
+10540 killhouse USSR_House 3
+10540 killhouse Latin_House 3
+10580 killhouse USSR_House 3
+10580 killhouse Latin_House 3
+10620 killhouse USSR_House 3
+10620 killhouse Latin_House 3
+10640 forceattack MTNK 169 102
+10660 killhouse USSR_House 3
+10660 killhouse Latin_House 3
+10700 killhouse USSR_House 3
+10700 killhouse Latin_House 3
+10740 killhouse USSR_House 3
+10740 killhouse Latin_House 3
+10740 stop MTNK
+10750 capture ENGINEER 167 101 1
+10780 killhouse USSR_House 3
+10780 killhouse Latin_House 3
+10820 killhouse USSR_House 3
+10820 killhouse Latin_House 3
+10860 killhouse USSR_House 3
+10860 killhouse Latin_House 3
+10900 killhouse USSR_House 3
+10900 killhouse Latin_House 3
+10940 killhouse USSR_House 3
+10940 killhouse Latin_House 3
+10980 killhouse USSR_House 3
+10980 killhouse Latin_House 3
+11020 killhouse USSR_House 3
+11020 killhouse Latin_House 3
+11060 killhouse USSR_House 3
+11060 killhouse Latin_House 3
+11100 killhouse USSR_House 3
+11100 killhouse Latin_House 3
+11140 killhouse USSR_House 3
+11140 killhouse Latin_House 3
+11180 killhouse USSR_House 3
+11180 killhouse Latin_House 3
+11220 killhouse USSR_House 3
+11220 killhouse Latin_House 3
+11260 killhouse USSR_House 3
+11260 killhouse Latin_House 3
+11300 killhouse USSR_House 3
+11300 killhouse Latin_House 3
+11340 killhouse USSR_House 3
+11340 killhouse Latin_House 3
+11380 killhouse USSR_House 3
+11380 killhouse Latin_House 3
+11420 killhouse USSR_House 3
+11420 killhouse Latin_House 3
+11460 killhouse USSR_House 3
+11460 killhouse Latin_House 3
+11500 killhouse USSR_House 3
+11500 killhouse Latin_House 3
+11540 killhouse USSR_House 3
+11540 killhouse Latin_House 3
+11580 killhouse USSR_House 3
+11580 killhouse Latin_House 3
+11620 killhouse USSR_House 3
+11620 killhouse Latin_House 3
+11660 killhouse USSR_House 3
+11660 killhouse Latin_House 3
+11700 killhouse USSR_House 3
+11700 killhouse Latin_House 3
+11700 waittrigger 01000128 1500
+11710 move MTNK 128 72
+11710 attackmovecell MGTK 128 72
+11740 killhouse USSR_House 3
+11740 killhouse Latin_House 3
+11780 killhouse USSR_House 3
+11780 killhouse Latin_House 3
+11820 killhouse USSR_House 3
+11820 killhouse Latin_House 3
+11860 killhouse USSR_House 3
+11860 killhouse Latin_House 3
+11900 killhouse USSR_House 3
+11900 killhouse Latin_House 3
+11940 killhouse USSR_House 3
+11940 killhouse Latin_House 3
+11980 killhouse USSR_House 3
+11980 killhouse Latin_House 3
+12000 move ENGINEER 134 84
+12020 killhouse USSR_House 3
+12020 killhouse Latin_House 3
+12060 killhouse USSR_House 3
+12060 killhouse Latin_House 3
+12100 killhouse USSR_House 3
+12100 killhouse Latin_House 3
+12140 killhouse USSR_House 3
+12140 killhouse Latin_House 3
+12180 killhouse USSR_House 3
+12180 killhouse Latin_House 3
+12220 killhouse USSR_House 3
+12220 killhouse Latin_House 3
+12260 killhouse USSR_House 3
+12260 killhouse Latin_House 3
+12300 killhouse USSR_House 3
+12300 killhouse Latin_House 3
+12300 move ENGINEER 134 84
+12310 move MTNK 128 72
+12310 attackmovecell MGTK 128 72
+12340 killhouse USSR_House 3
+12340 killhouse Latin_House 3
+12380 killhouse USSR_House 3
+12380 killhouse Latin_House 3
+12420 killhouse USSR_House 3
+12420 killhouse Latin_House 3
+12460 killhouse USSR_House 3
+12460 killhouse Latin_House 3
+12500 killhouse USSR_House 3
+12500 killhouse Latin_House 3
+12540 killhouse USSR_House 3
+12540 killhouse Latin_House 3
+12580 killhouse USSR_House 3
+12580 killhouse Latin_House 3
+12600 move ENGINEER 134 84
+12620 killhouse USSR_House 3
+12620 killhouse Latin_House 3
+12660 killhouse USSR_House 3
+12660 killhouse Latin_House 3
+12700 killhouse USSR_House 3
+12700 killhouse Latin_House 3
+12740 killhouse USSR_House 3
+12740 killhouse Latin_House 3
+12780 killhouse USSR_House 3
+12780 killhouse Latin_House 3
+12820 killhouse USSR_House 3
+12820 killhouse Latin_House 3
+12860 killhouse USSR_House 3
+12860 killhouse Latin_House 3
+12900 killhouse USSR_House 3
+12900 killhouse Latin_House 3
+12900 move ENGINEER 134 84
+12910 move MTNK 128 72
+12910 attackmovecell MGTK 128 72
+12940 killhouse USSR_House 3
+12940 killhouse Latin_House 3
+12980 killhouse USSR_House 3
+12980 killhouse Latin_House 3
+13020 killhouse USSR_House 3
+13020 killhouse Latin_House 3
+13060 killhouse USSR_House 3
+13060 killhouse Latin_House 3
+13100 killhouse USSR_House 3
+13100 killhouse Latin_House 3
+13140 killhouse USSR_House 3
+13140 killhouse Latin_House 3
+13180 killhouse USSR_House 3
+13180 killhouse Latin_House 3
+13200 move ENGINEER 134 84
+13220 killhouse USSR_House 3
+13220 killhouse Latin_House 3
+13260 killhouse USSR_House 3
+13260 killhouse Latin_House 3
+13300 killhouse USSR_House 3
+13300 killhouse Latin_House 3
+13340 killhouse USSR_House 3
+13340 killhouse Latin_House 3
+13380 killhouse USSR_House 3
+13380 killhouse Latin_House 3
+13420 killhouse USSR_House 3
+13420 killhouse Latin_House 3
+13460 killhouse USSR_House 3
+13460 killhouse Latin_House 3
+13500 killhouse USSR_House 3
+13500 killhouse Latin_House 3
+13500 move ENGINEER 134 84
+13510 move MTNK 128 72
+13510 attackmovecell MGTK 128 72
+13540 killhouse USSR_House 3
+13540 killhouse Latin_House 3
+13580 killhouse USSR_House 3
+13580 killhouse Latin_House 3
+13620 killhouse USSR_House 3
+13620 killhouse Latin_House 3
+13660 killhouse USSR_House 3
+13660 killhouse Latin_House 3
+13700 killhouse USSR_House 3
+13700 killhouse Latin_House 3
+13740 killhouse USSR_House 3
+13740 killhouse Latin_House 3
+13780 killhouse USSR_House 3
+13780 killhouse Latin_House 3
+13800 move ENGINEER 134 84
+13820 killhouse USSR_House 3
+13820 killhouse Latin_House 3
+13860 killhouse USSR_House 3
+13860 killhouse Latin_House 3
+13900 killhouse USSR_House 3
+13900 killhouse Latin_House 3
+13940 killhouse USSR_House 3
+13940 killhouse Latin_House 3
+13980 killhouse USSR_House 3
+13980 killhouse Latin_House 3
+14020 killhouse USSR_House 3
+14020 killhouse Latin_House 3
+14060 killhouse USSR_House 3
+14060 killhouse Latin_House 3
+14100 killhouse USSR_House 3
+14100 killhouse Latin_House 3
+14100 move ENGINEER 134 84
+14110 move MTNK 128 72
+14110 attackmovecell MGTK 128 72
+14140 killhouse USSR_House 3
+14140 killhouse Latin_House 3
+14180 killhouse USSR_House 3
+14180 killhouse Latin_House 3
+14220 killhouse USSR_House 3
+14220 killhouse Latin_House 3
+14260 killhouse USSR_House 3
+14260 killhouse Latin_House 3
+14300 killhouse USSR_House 3
+14300 killhouse Latin_House 3
+14340 killhouse USSR_House 3
+14340 killhouse Latin_House 3
+14380 killhouse USSR_House 3
+14380 killhouse Latin_House 3
+14400 move ENGINEER 134 84
+14420 killhouse USSR_House 3
+14420 killhouse Latin_House 3
+14460 killhouse USSR_House 3
+14460 killhouse Latin_House 3
+14500 killhouse USSR_House 3
+14500 killhouse Latin_House 3
+14540 killhouse USSR_House 3
+14540 killhouse Latin_House 3
+14580 killhouse USSR_House 3
+14580 killhouse Latin_House 3
+14620 killhouse USSR_House 3
+14620 killhouse Latin_House 3
+14660 killhouse USSR_House 3
+14660 killhouse Latin_House 3
+14700 killhouse USSR_House 3
+14700 killhouse Latin_House 3
+14700 move ENGINEER 134 84
+14710 move MTNK 128 72
+14710 attackmovecell MGTK 128 72
+14740 killhouse USSR_House 3
+14740 killhouse Latin_House 3
+14780 killhouse USSR_House 3
+14780 killhouse Latin_House 3
+14820 killhouse USSR_House 3
+14820 killhouse Latin_House 3
+14860 killhouse USSR_House 3
+14860 killhouse Latin_House 3
+14900 killhouse USSR_House 3
+14900 killhouse Latin_House 3
+14940 killhouse USSR_House 3
+14940 killhouse Latin_House 3
+14980 killhouse USSR_House 3
+14980 killhouse Latin_House 3
+15000 move ENGINEER 134 84
+15020 killhouse USSR_House 3
+15020 killhouse Latin_House 3
+15060 killhouse USSR_House 3
+15060 killhouse Latin_House 3
+15100 killhouse USSR_House 3
+15100 killhouse Latin_House 3
+15140 killhouse USSR_House 3
+15140 killhouse Latin_House 3
+15180 killhouse USSR_House 3
+15180 killhouse Latin_House 3
+15220 killhouse USSR_House 3
+15220 killhouse Latin_House 3
+15260 killhouse USSR_House 3
+15260 killhouse Latin_House 3
+15300 killhouse USSR_House 3
+15300 killhouse Latin_House 3
+15300 move ENGINEER 134 84
+15310 strikeobj NACNST 122 30 0 all MTNK
+15310 strikeobj TESLA 131 41 0 all MGTK
+15340 killhouse USSR_House 3
+15340 killhouse Latin_House 3
+15380 killhouse USSR_House 3
+15380 killhouse Latin_House 3
+15420 killhouse USSR_House 3
+15420 killhouse Latin_House 3
+15460 killhouse USSR_House 3
+15460 killhouse Latin_House 3
+15500 killhouse USSR_House 3
+15500 killhouse Latin_House 3
+15509 strikeobj NACNST 122 30 0 all MTNK
+15509 strikeobj TESLA 131 41 0 all MGTK
+15540 killhouse USSR_House 3
+15540 killhouse Latin_House 3
+15580 killhouse USSR_House 3
+15580 killhouse Latin_House 3
+15600 move ENGINEER 134 84
+15620 killhouse USSR_House 3
+15620 killhouse Latin_House 3
+15660 killhouse USSR_House 3
+15660 killhouse Latin_House 3
+15700 killhouse USSR_House 3
+15700 killhouse Latin_House 3
+15708 strikeobj NACNST 122 30 0 all MTNK
+15708 strikeobj TESLA 131 41 0 all MGTK
+15740 killhouse USSR_House 3
+15740 killhouse Latin_House 3
+15780 killhouse USSR_House 3
+15780 killhouse Latin_House 3
+15820 killhouse USSR_House 3
+15820 killhouse Latin_House 3
+15860 killhouse USSR_House 3
+15860 killhouse Latin_House 3
+15900 killhouse USSR_House 3
+15900 killhouse Latin_House 3
+15900 move ENGINEER 134 84
+15907 strikeobj NACNST 122 30 0 all MTNK
+15907 strikeobj TESLA 131 41 0 all MGTK
+15910 strikeobj NAWEAP 131 59 0 all MTNK
+15910 strikeobj TESLA 138 41 0 all MGTK
+15940 killhouse USSR_House 3
+15940 killhouse Latin_House 3
+15980 killhouse USSR_House 3
+15980 killhouse Latin_House 3
+16020 killhouse USSR_House 3
+16020 killhouse Latin_House 3
+16060 killhouse USSR_House 3
+16060 killhouse Latin_House 3
+16100 killhouse USSR_House 3
+16100 killhouse Latin_House 3
+16109 strikeobj NAWEAP 131 59 0 all MTNK
+16109 strikeobj TESLA 138 41 0 all MGTK
+16140 killhouse USSR_House 3
+16140 killhouse Latin_House 3
+16180 killhouse USSR_House 3
+16180 killhouse Latin_House 3
+16200 move ENGINEER 134 84
+16220 killhouse USSR_House 3
+16220 killhouse Latin_House 3
+16260 killhouse USSR_House 3
+16260 killhouse Latin_House 3
+16300 killhouse USSR_House 3
+16300 killhouse Latin_House 3
+16308 strikeobj NAWEAP 131 59 0 all MTNK
+16308 strikeobj TESLA 138 41 0 all MGTK
+16340 killhouse USSR_House 3
+16340 killhouse Latin_House 3
+16380 killhouse USSR_House 3
+16380 killhouse Latin_House 3
+16420 killhouse USSR_House 3
+16420 killhouse Latin_House 3
+16460 killhouse USSR_House 3
+16460 killhouse Latin_House 3
+16500 killhouse USSR_House 3
+16500 killhouse Latin_House 3
+16500 move ENGINEER 134 84
+16507 strikeobj NAWEAP 131 59 0 all MTNK
+16507 strikeobj TESLA 138 41 0 all MGTK
+16510 strikeobj NAHAND 112 33 0 all MTNK
+16510 strikeobj TESLA 132 65 0 all MGTK
+16540 killhouse USSR_House 3
+16540 killhouse Latin_House 3
+16580 killhouse USSR_House 3
+16580 killhouse Latin_House 3
+16620 killhouse USSR_House 3
+16620 killhouse Latin_House 3
+16660 killhouse USSR_House 3
+16660 killhouse Latin_House 3
+16700 killhouse USSR_House 3
+16700 killhouse Latin_House 3
+16709 strikeobj NAHAND 112 33 0 all MTNK
+16709 strikeobj TESLA 132 65 0 all MGTK
+16740 killhouse USSR_House 3
+16740 killhouse Latin_House 3
+16780 killhouse USSR_House 3
+16780 killhouse Latin_House 3
+16800 move ENGINEER 134 84
+16820 killhouse USSR_House 3
+16820 killhouse Latin_House 3
+16860 killhouse USSR_House 3
+16860 killhouse Latin_House 3
+16900 killhouse USSR_House 3
+16900 killhouse Latin_House 3
+16908 strikeobj NAHAND 112 33 0 all MTNK
+16908 strikeobj TESLA 132 65 0 all MGTK
+16940 killhouse USSR_House 3
+16940 killhouse Latin_House 3
+16980 killhouse USSR_House 3
+16980 killhouse Latin_House 3
+17020 killhouse USSR_House 3
+17020 killhouse Latin_House 3
+17060 killhouse USSR_House 3
+17060 killhouse Latin_House 3
+17100 killhouse USSR_House 3
+17100 killhouse Latin_House 3
+17100 move ENGINEER 134 84
+17107 strikeobj NAHAND 112 33 0 all MTNK
+17107 strikeobj TESLA 132 65 0 all MGTK
+17110 strikeobj NAREFN 129 30 0 all MTNK
+17110 strikeobj TESLA 122 65 0 all MGTK
+17140 killhouse USSR_House 3
+17140 killhouse Latin_House 3
+17180 killhouse USSR_House 3
+17180 killhouse Latin_House 3
+17220 killhouse USSR_House 3
+17220 killhouse Latin_House 3
+17260 killhouse USSR_House 3
+17260 killhouse Latin_House 3
+17300 killhouse USSR_House 3
+17300 killhouse Latin_House 3
+17309 strikeobj NAREFN 129 30 0 all MTNK
+17309 strikeobj TESLA 122 65 0 all MGTK
+17340 killhouse USSR_House 3
+17340 killhouse Latin_House 3
+17380 killhouse USSR_House 3
+17380 killhouse Latin_House 3
+17400 move ENGINEER 134 84
+17420 killhouse USSR_House 3
+17420 killhouse Latin_House 3
+17460 killhouse USSR_House 3
+17460 killhouse Latin_House 3
+17500 killhouse USSR_House 3
+17500 killhouse Latin_House 3
+17508 strikeobj NAREFN 129 30 0 all MTNK
+17508 strikeobj TESLA 122 65 0 all MGTK
+17540 killhouse USSR_House 3
+17540 killhouse Latin_House 3
+17580 killhouse USSR_House 3
+17580 killhouse Latin_House 3
+17620 killhouse USSR_House 3
+17620 killhouse Latin_House 3
+17660 killhouse USSR_House 3
+17660 killhouse Latin_House 3
+17700 killhouse USSR_House 3
+17700 killhouse Latin_House 3
+17700 move ENGINEER 134 84
+17707 strikeobj NAREFN 129 30 0 all MTNK
+17707 strikeobj TESLA 122 65 0 all MGTK
+17710 strikeobj NATECHR 129 36 0 all MTNK
+17710 strikeobj NAPRIS 117 38 0 all MGTK
+17740 killhouse USSR_House 3
+17740 killhouse Latin_House 3
+17780 killhouse USSR_House 3
+17780 killhouse Latin_House 3
+17820 killhouse USSR_House 3
+17820 killhouse Latin_House 3
+17860 killhouse USSR_House 3
+17860 killhouse Latin_House 3
+17900 killhouse USSR_House 3
+17900 killhouse Latin_House 3
+17909 strikeobj NATECHR 129 36 0 all MTNK
+17909 strikeobj NAPRIS 117 38 0 all MGTK
+17940 killhouse USSR_House 3
+17940 killhouse Latin_House 3
+17980 killhouse USSR_House 3
+17980 killhouse Latin_House 3
+18000 move ENGINEER 134 84
+18020 killhouse USSR_House 3
+18020 killhouse Latin_House 3
+18060 killhouse USSR_House 3
+18060 killhouse Latin_House 3
+18100 killhouse USSR_House 3
+18100 killhouse Latin_House 3
+18108 strikeobj NATECHR 129 36 0 all MTNK
+18108 strikeobj NAPRIS 117 38 0 all MGTK
+18140 killhouse USSR_House 3
+18140 killhouse Latin_House 3
+18180 killhouse USSR_House 3
+18180 killhouse Latin_House 3
+18220 killhouse USSR_House 3
+18220 killhouse Latin_House 3
+18260 killhouse USSR_House 3
+18260 killhouse Latin_House 3
+18300 killhouse USSR_House 3
+18300 killhouse Latin_House 3
+18300 move ENGINEER 134 84
+18307 strikeobj NATECHR 129 36 0 all MTNK
+18307 strikeobj NAPRIS 117 38 0 all MGTK
+18310 strikeobj NAREFN 120 53 0 all MTNK
+18310 strikeobj NALASR 126 67 0 all MGTK
+18340 killhouse USSR_House 3
+18340 killhouse Latin_House 3
+18380 killhouse USSR_House 3
+18380 killhouse Latin_House 3
+18420 killhouse USSR_House 3
+18420 killhouse Latin_House 3
+18460 killhouse USSR_House 3
+18460 killhouse Latin_House 3
+18500 killhouse USSR_House 3
+18500 killhouse Latin_House 3
+18509 strikeobj NAREFN 120 53 0 all MTNK
+18509 strikeobj NALASR 126 67 0 all MGTK
+18540 killhouse USSR_House 3
+18540 killhouse Latin_House 3
+18580 killhouse USSR_House 3
+18580 killhouse Latin_House 3
+18600 move ENGINEER 134 84
+18620 killhouse USSR_House 3
+18620 killhouse Latin_House 3
+18660 killhouse USSR_House 3
+18660 killhouse Latin_House 3
+18700 killhouse USSR_House 3
+18700 killhouse Latin_House 3
+18708 strikeobj NAREFN 120 53 0 all MTNK
+18708 strikeobj NALASR 126 67 0 all MGTK
+18740 killhouse USSR_House 3
+18740 killhouse Latin_House 3
+18780 killhouse USSR_House 3
+18780 killhouse Latin_House 3
+18820 killhouse USSR_House 3
+18820 killhouse Latin_House 3
+18860 killhouse USSR_House 3
+18860 killhouse Latin_House 3
+18900 killhouse USSR_House 3
+18900 killhouse Latin_House 3
+18900 move ENGINEER 134 84
+18907 strikeobj NAREFN 120 53 0 all MTNK
+18907 strikeobj NALASR 126 67 0 all MGTK
+18910 strikeobj NAAIR 140 46 0 all MTNK
+18910 strikeobj NALASR 130 67 0 all MGTK
+18940 killhouse USSR_House 3
+18940 killhouse Latin_House 3
+18980 killhouse USSR_House 3
+18980 killhouse Latin_House 3
+19020 killhouse USSR_House 3
+19020 killhouse Latin_House 3
+19060 killhouse USSR_House 3
+19060 killhouse Latin_House 3
+19100 killhouse USSR_House 3
+19100 killhouse Latin_House 3
+19109 strikeobj NAAIR 140 46 0 all MTNK
+19109 strikeobj NALASR 130 67 0 all MGTK
+19140 killhouse USSR_House 3
+19140 killhouse Latin_House 3
+19180 killhouse USSR_House 3
+19180 killhouse Latin_House 3
+19220 killhouse USSR_House 3
+19220 killhouse Latin_House 3
+19260 killhouse USSR_House 3
+19260 killhouse Latin_House 3
+19300 killhouse USSR_House 3
+19300 killhouse Latin_House 3
+19308 strikeobj NAAIR 140 46 0 all MTNK
+19308 strikeobj NALASR 130 67 0 all MGTK
+19340 killhouse USSR_House 3
+19340 killhouse Latin_House 3
+19380 killhouse USSR_House 3
+19380 killhouse Latin_House 3
+19420 killhouse USSR_House 3
+19420 killhouse Latin_House 3
+19460 killhouse USSR_House 3
+19460 killhouse Latin_House 3
+19500 killhouse USSR_House 3
+19500 killhouse Latin_House 3
+19507 strikeobj NAAIR 140 46 0 all MTNK
+19507 strikeobj NALASR 130 67 0 all MGTK
+19510 strikeobj NAAIR 146 46 0 all MTNK
+19510 strikeobj NABNKR 123 67 0 all MGTK
+19540 killhouse USSR_House 3
+19540 killhouse Latin_House 3
+19580 killhouse USSR_House 3
+19580 killhouse Latin_House 3
+19620 killhouse USSR_House 3
+19620 killhouse Latin_House 3
+19660 killhouse USSR_House 3
+19660 killhouse Latin_House 3
+19700 killhouse USSR_House 3
+19700 killhouse Latin_House 3
+19709 strikeobj NAAIR 146 46 0 all MTNK
+19709 strikeobj NABNKR 123 67 0 all MGTK
+19740 killhouse USSR_House 3
+19740 killhouse Latin_House 3
+19780 killhouse USSR_House 3
+19780 killhouse Latin_House 3
+19820 killhouse USSR_House 3
+19820 killhouse Latin_House 3
+19860 killhouse USSR_House 3
+19860 killhouse Latin_House 3
+19900 killhouse USSR_House 3
+19900 killhouse Latin_House 3
+19908 strikeobj NAAIR 146 46 0 all MTNK
+19908 strikeobj NABNKR 123 67 0 all MGTK
+19940 killhouse USSR_House 3
+19940 killhouse Latin_House 3
+19980 killhouse USSR_House 3
+19980 killhouse Latin_House 3
+20020 killhouse USSR_House 3
+20020 killhouse Latin_House 3
+20060 killhouse USSR_House 3
+20060 killhouse Latin_House 3
+20100 killhouse USSR_House 3
+20100 killhouse Latin_House 3
+20107 strikeobj NAAIR 146 46 0 all MTNK
+20107 strikeobj NABNKR 123 67 0 all MGTK
+20110 strikeobj NARADR 146 54 0 all MTNK
+20110 strikeobj NABNKR 132 67 0 all MGTK
+20140 killhouse USSR_House 3
+20140 killhouse Latin_House 3
+20180 killhouse USSR_House 3
+20180 killhouse Latin_House 3
+20220 killhouse USSR_House 3
+20220 killhouse Latin_House 3
+20260 killhouse USSR_House 3
+20260 killhouse Latin_House 3
+20300 killhouse USSR_House 3
+20300 killhouse Latin_House 3
+20309 strikeobj NARADR 146 54 0 all MTNK
+20309 strikeobj NABNKR 132 67 0 all MGTK
+20340 killhouse USSR_House 3
+20340 killhouse Latin_House 3
+20380 killhouse USSR_House 3
+20380 killhouse Latin_House 3
+20420 killhouse USSR_House 3
+20420 killhouse Latin_House 3
+20460 killhouse USSR_House 3
+20460 killhouse Latin_House 3
+20500 killhouse USSR_House 3
+20500 killhouse Latin_House 3
+20508 strikeobj NARADR 146 54 0 all MTNK
+20508 strikeobj NABNKR 132 67 0 all MGTK
+20540 killhouse USSR_House 3
+20540 killhouse Latin_House 3
+20580 killhouse USSR_House 3
+20580 killhouse Latin_House 3
+20620 killhouse USSR_House 3
+20620 killhouse Latin_House 3
+20660 killhouse USSR_House 3
+20660 killhouse Latin_House 3
+20700 killhouse USSR_House 3
+20700 killhouse Latin_House 3
+20707 strikeobj NARADR 146 54 0 all MTNK
+20707 strikeobj NABNKR 132 67 0 all MGTK
+20710 strikeobj NANRCT 129 23 0 all MTNK
+20710 strikeobj NALASR 118 34 0 all MGTK
+20740 killhouse USSR_House 3
+20740 killhouse Latin_House 3
+20780 killhouse USSR_House 3
+20780 killhouse Latin_House 3
+20820 killhouse USSR_House 3
+20820 killhouse Latin_House 3
+20860 killhouse USSR_House 3
+20860 killhouse Latin_House 3
+20900 killhouse USSR_House 3
+20900 killhouse Latin_House 3
+20909 strikeobj NANRCT 129 23 0 all MTNK
+20909 strikeobj NALASR 118 34 0 all MGTK
+20940 killhouse USSR_House 3
+20940 killhouse Latin_House 3
+20980 killhouse USSR_House 3
+20980 killhouse Latin_House 3
+21020 killhouse USSR_House 3
+21020 killhouse Latin_House 3
+21060 killhouse USSR_House 3
+21060 killhouse Latin_House 3
+21100 killhouse USSR_House 3
+21100 killhouse Latin_House 3
+21108 strikeobj NANRCT 129 23 0 all MTNK
+21108 strikeobj NALASR 118 34 0 all MGTK
+21140 killhouse USSR_House 3
+21140 killhouse Latin_House 3
+21180 killhouse USSR_House 3
+21180 killhouse Latin_House 3
+21220 killhouse USSR_House 3
+21220 killhouse Latin_House 3
+21260 killhouse USSR_House 3
+21260 killhouse Latin_House 3
+21300 killhouse USSR_House 3
+21300 killhouse Latin_House 3
+21307 strikeobj NANRCT 129 23 0 all MTNK
+21307 strikeobj NALASR 118 34 0 all MGTK
+21310 strikeobj NANRCT 156 50 0 all MTNK
+21310 strikeobj NALASR 134 27 0 all MGTK
+21340 killhouse USSR_House 3
+21340 killhouse Latin_House 3
+21380 killhouse USSR_House 3
+21380 killhouse Latin_House 3
+21420 killhouse USSR_House 3
+21420 killhouse Latin_House 3
+21460 killhouse USSR_House 3
+21460 killhouse Latin_House 3
+21500 killhouse USSR_House 3
+21500 killhouse Latin_House 3
+21509 strikeobj NANRCT 156 50 0 all MTNK
+21509 strikeobj NALASR 134 27 0 all MGTK
+21540 killhouse USSR_House 3
+21540 killhouse Latin_House 3
+21580 killhouse USSR_House 3
+21580 killhouse Latin_House 3
+21620 killhouse USSR_House 3
+21620 killhouse Latin_House 3
+21660 killhouse USSR_House 3
+21660 killhouse Latin_House 3
+21700 killhouse USSR_House 3
+21700 killhouse Latin_House 3
+21708 strikeobj NANRCT 156 50 0 all MTNK
+21708 strikeobj NALASR 134 27 0 all MGTK
+21740 killhouse USSR_House 3
+21740 killhouse Latin_House 3
+21780 killhouse USSR_House 3
+21780 killhouse Latin_House 3
+21820 killhouse USSR_House 3
+21820 killhouse Latin_House 3
+21860 killhouse USSR_House 3
+21860 killhouse Latin_House 3
+21900 killhouse USSR_House 3
+21900 killhouse Latin_House 3
+21907 strikeobj NANRCT 156 50 0 all MTNK
+21907 strikeobj NALASR 134 27 0 all MGTK
+21910 strikeobj NAPOWR 150 46 0 all MTNK
+21910 strikeobj TESLA 108 35 0 all MGTK
+21940 killhouse USSR_House 3
+21940 killhouse Latin_House 3
+21980 killhouse USSR_House 3
+21980 killhouse Latin_House 3
+22020 killhouse USSR_House 3
+22020 killhouse Latin_House 3
+22060 killhouse USSR_House 3
+22060 killhouse Latin_House 3
+22100 killhouse USSR_House 3
+22100 killhouse Latin_House 3
+22109 strikeobj NAPOWR 150 46 0 all MTNK
+22109 strikeobj TESLA 108 35 0 all MGTK
+22140 killhouse USSR_House 3
+22140 killhouse Latin_House 3
+22180 killhouse USSR_House 3
+22180 killhouse Latin_House 3
+22220 killhouse USSR_House 3
+22220 killhouse Latin_House 3
+22260 killhouse USSR_House 3
+22260 killhouse Latin_House 3
+22300 killhouse USSR_House 3
+22300 killhouse Latin_House 3
+22308 strikeobj NAPOWR 150 46 0 all MTNK
+22308 strikeobj TESLA 108 35 0 all MGTK
+22340 killhouse USSR_House 3
+22340 killhouse Latin_House 3
+22380 killhouse USSR_House 3
+22380 killhouse Latin_House 3
+22420 killhouse USSR_House 3
+22420 killhouse Latin_House 3
+22460 killhouse USSR_House 3
+22460 killhouse Latin_House 3
+22500 killhouse USSR_House 3
+22500 killhouse Latin_House 3
+22507 strikeobj NAPOWR 150 46 0 all MTNK
+22507 strikeobj TESLA 108 35 0 all MGTK
+22510 strikeobj NAPOWR 150 49 0 all MTNK
+22510 strikeobj TESLA 112 44 0 all MGTK
+22540 killhouse USSR_House 3
+22540 killhouse Latin_House 3
+22580 killhouse USSR_House 3
+22580 killhouse Latin_House 3
+22620 killhouse USSR_House 3
+22620 killhouse Latin_House 3
+22660 killhouse USSR_House 3
+22660 killhouse Latin_House 3
+22700 killhouse USSR_House 3
+22700 killhouse Latin_House 3
+22709 strikeobj NAPOWR 150 49 0 all MTNK
+22709 strikeobj TESLA 112 44 0 all MGTK
+22740 killhouse USSR_House 3
+22740 killhouse Latin_House 3
+22780 killhouse USSR_House 3
+22780 killhouse Latin_House 3
+22820 killhouse USSR_House 3
+22820 killhouse Latin_House 3
+22860 killhouse USSR_House 3
+22860 killhouse Latin_House 3
+22900 killhouse USSR_House 3
+22900 killhouse Latin_House 3
+22908 strikeobj NAPOWR 150 49 0 all MTNK
+22908 strikeobj TESLA 112 44 0 all MGTK
+22940 killhouse USSR_House 3
+22940 killhouse Latin_House 3
+22980 killhouse USSR_House 3
+22980 killhouse Latin_House 3
+23020 killhouse USSR_House 3
+23020 killhouse Latin_House 3
+23060 killhouse USSR_House 3
+23060 killhouse Latin_House 3
+23100 killhouse USSR_House 3
+23100 killhouse Latin_House 3
+23107 strikeobj NAPOWR 150 49 0 all MTNK
+23107 strikeobj TESLA 112 44 0 all MGTK
+23110 strikeobj NAMISL 122 23 0 all MTNK
+23110 strikeobj NAFLAK 136 55 0 all MGTK
+23140 killhouse USSR_House 3
+23140 killhouse Latin_House 3
+23180 killhouse USSR_House 3
+23180 killhouse Latin_House 3
+23220 killhouse USSR_House 3
+23220 killhouse Latin_House 3
+23260 killhouse USSR_House 3
+23260 killhouse Latin_House 3
+23300 killhouse USSR_House 3
+23300 killhouse Latin_House 3
+23309 strikeobj NAMISL 122 23 0 all MTNK
+23309 strikeobj NAFLAK 136 55 0 all MGTK
+23340 killhouse USSR_House 3
+23340 killhouse Latin_House 3
+23380 killhouse USSR_House 3
+23380 killhouse Latin_House 3
+23420 killhouse USSR_House 3
+23420 killhouse Latin_House 3
+23460 killhouse USSR_House 3
+23460 killhouse Latin_House 3
+23500 killhouse USSR_House 3
+23500 killhouse Latin_House 3
+23508 strikeobj NAMISL 122 23 0 all MTNK
+23508 strikeobj NAFLAK 136 55 0 all MGTK
+23540 killhouse USSR_House 3
+23540 killhouse Latin_House 3
+23580 killhouse USSR_House 3
+23580 killhouse Latin_House 3
+23620 killhouse USSR_House 3
+23620 killhouse Latin_House 3
+23660 killhouse USSR_House 3
+23660 killhouse Latin_House 3
+23700 killhouse USSR_House 3
+23700 killhouse Latin_House 3
+23707 strikeobj NAMISL 122 23 0 all MTNK
+23707 strikeobj NAFLAK 136 55 0 all MGTK
+23710 strikeobj NAHOSP 133 50 0 all MTNK
+23710 strikeobj NABNKR 115 49 0 all MGTK
+23740 killhouse USSR_House 3
+23740 killhouse Latin_House 3
+23780 killhouse USSR_House 3
+23780 killhouse Latin_House 3
+23820 killhouse USSR_House 3
+23820 killhouse Latin_House 3
+23860 killhouse USSR_House 3
+23860 killhouse Latin_House 3
+23900 killhouse USSR_House 3
+23900 killhouse Latin_House 3
+23909 strikeobj NAHOSP 133 50 0 all MTNK
+23909 strikeobj NABNKR 115 49 0 all MGTK
+23940 killhouse USSR_House 3
+23940 killhouse Latin_House 3
+23980 killhouse USSR_House 3
+23980 killhouse Latin_House 3
+24000 move ENGINEER 133 57
+24020 killhouse USSR_House 3
+24020 killhouse Latin_House 3
+24060 killhouse USSR_House 3
+24060 killhouse Latin_House 3
+24100 killhouse USSR_House 3
+24100 killhouse Latin_House 3
+24108 strikeobj NAHOSP 133 50 0 all MTNK
+24108 strikeobj NABNKR 115 49 0 all MGTK
+24140 killhouse USSR_House 3
+24140 killhouse Latin_House 3
+24180 killhouse USSR_House 3
+24180 killhouse Latin_House 3
+24220 killhouse USSR_House 3
+24220 killhouse Latin_House 3
+24260 killhouse USSR_House 3
+24260 killhouse Latin_House 3
+24300 killhouse USSR_House 3
+24300 killhouse Latin_House 3
+24300 move ENGINEER 133 57
+24307 strikeobj NAHOSP 133 50 0 all MTNK
+24307 strikeobj NABNKR 115 49 0 all MGTK
+24310 strikeobj NADRON 137 50 0 all MTNK
+24310 strikeobj NALASR 111 47 0 all MGTK
+24340 killhouse USSR_House 3
+24340 killhouse Latin_House 3
+24380 killhouse USSR_House 3
+24380 killhouse Latin_House 3
+24420 killhouse USSR_House 3
+24420 killhouse Latin_House 3
+24460 killhouse USSR_House 3
+24460 killhouse Latin_House 3
+24500 killhouse USSR_House 3
+24500 killhouse Latin_House 3
+24509 strikeobj NADRON 137 50 0 all MTNK
+24509 strikeobj NALASR 111 47 0 all MGTK
+24540 killhouse USSR_House 3
+24540 killhouse Latin_House 3
+24580 killhouse USSR_House 3
+24580 killhouse Latin_House 3
+24600 move ENGINEER 133 57
+24620 killhouse USSR_House 3
+24620 killhouse Latin_House 3
+24660 killhouse USSR_House 3
+24660 killhouse Latin_House 3
+24700 killhouse USSR_House 3
+24700 killhouse Latin_House 3
+24708 strikeobj NADRON 137 50 0 all MTNK
+24708 strikeobj NALASR 111 47 0 all MGTK
+24740 killhouse USSR_House 3
+24740 killhouse Latin_House 3
+24780 killhouse USSR_House 3
+24780 killhouse Latin_House 3
+24820 killhouse USSR_House 3
+24820 killhouse Latin_House 3
+24860 killhouse USSR_House 3
+24860 killhouse Latin_House 3
+24900 killhouse USSR_House 3
+24900 killhouse Latin_House 3
+24900 move ENGINEER 133 57
+24907 strikeobj NADRON 137 50 0 all MTNK
+24907 strikeobj NALASR 111 47 0 all MGTK
+24910 strikeobj NAFLAK 117 30 0 all MTNK
+24910 strikeobj NALASR 111 51 0 all MGTK
+24940 killhouse USSR_House 3
+24940 killhouse Latin_House 3
+24980 killhouse USSR_House 3
+24980 killhouse Latin_House 3
+25020 killhouse USSR_House 3
+25020 killhouse Latin_House 3
+25060 killhouse USSR_House 3
+25060 killhouse Latin_House 3
+25100 killhouse USSR_House 3
+25100 killhouse Latin_House 3
+25109 strikeobj NAFLAK 117 30 0 all MTNK
+25109 strikeobj NALASR 111 51 0 all MGTK
+25140 killhouse USSR_House 3
+25140 killhouse Latin_House 3
+25180 killhouse USSR_House 3
+25180 killhouse Latin_House 3
+25200 move ENGINEER 133 57
+25220 killhouse USSR_House 3
+25220 killhouse Latin_House 3
+25260 killhouse USSR_House 3
+25260 killhouse Latin_House 3
+25300 killhouse USSR_House 3
+25300 killhouse Latin_House 3
+25308 strikeobj NAFLAK 117 30 0 all MTNK
+25308 strikeobj NALASR 111 51 0 all MGTK
+25340 killhouse USSR_House 3
+25340 killhouse Latin_House 3
+25380 killhouse USSR_House 3
+25380 killhouse Latin_House 3
+25420 killhouse USSR_House 3
+25420 killhouse Latin_House 3
+25460 killhouse USSR_House 3
+25460 killhouse Latin_House 3
+25500 killhouse USSR_House 3
+25500 killhouse Latin_House 3
+25500 move ENGINEER 133 57
+25507 strikeobj NAFLAK 117 30 0 all MTNK
+25507 strikeobj NALASR 111 51 0 all MGTK
+25510 strikeobj NAFLAK 124 38 0 all MTNK
+25510 strikeobj NAGATE_A 127 66 0 all MGTK
+25540 killhouse USSR_House 3
+25540 killhouse Latin_House 3
+25580 killhouse USSR_House 3
+25580 killhouse Latin_House 3
+25620 killhouse USSR_House 3
+25620 killhouse Latin_House 3
+25660 killhouse USSR_House 3
+25660 killhouse Latin_House 3
+25700 killhouse USSR_House 3
+25700 killhouse Latin_House 3
+25709 strikeobj NAFLAK 124 38 0 all MTNK
+25709 strikeobj NAGATE_A 127 66 0 all MGTK
+25740 killhouse USSR_House 3
+25740 killhouse Latin_House 3
+25780 killhouse USSR_House 3
+25780 killhouse Latin_House 3
+25800 move ENGINEER 133 57
+25820 killhouse USSR_House 3
+25820 killhouse Latin_House 3
+25860 killhouse USSR_House 3
+25860 killhouse Latin_House 3
+25900 killhouse USSR_House 3
+25900 killhouse Latin_House 3
+25908 strikeobj NAFLAK 124 38 0 all MTNK
+25908 strikeobj NAGATE_A 127 66 0 all MGTK
+25940 killhouse USSR_House 3
+25940 killhouse Latin_House 3
+25980 killhouse USSR_House 3
+25980 killhouse Latin_House 3
+26020 killhouse USSR_House 3
+26020 killhouse Latin_House 3
+26060 killhouse USSR_House 3
+26060 killhouse Latin_House 3
+26100 killhouse USSR_House 3
+26100 killhouse Latin_House 3
+26107 strikeobj NAFLAK 124 38 0 all MTNK
+26107 strikeobj NAGATE_A 127 66 0 all MGTK
+26110 strikeobj NAFLAK 135 24 0 all MTNK
+26110 strikeobj NAGATE_A 109 36 0 all MGTK
+26140 killhouse USSR_House 3
+26140 killhouse Latin_House 3
+26180 killhouse USSR_House 3
+26180 killhouse Latin_House 3
+26220 killhouse USSR_House 3
+26220 killhouse Latin_House 3
+26260 killhouse USSR_House 3
+26260 killhouse Latin_House 3
+26300 killhouse USSR_House 3
+26300 killhouse Latin_House 3
+26300 capture ENGINEER 129 53 1
+26309 strikeobj NAFLAK 135 24 0 all MTNK
+26309 strikeobj NAGATE_A 109 36 0 all MGTK
+26340 killhouse USSR_House 3
+26340 killhouse Latin_House 3
+26380 killhouse USSR_House 3
+26380 killhouse Latin_House 3
+26420 killhouse USSR_House 3
+26420 killhouse Latin_House 3
+26460 killhouse USSR_House 3
+26460 killhouse Latin_House 3
+26500 killhouse USSR_House 3
+26500 killhouse Latin_House 3
+26508 strikeobj NAFLAK 135 24 0 all MTNK
+26508 strikeobj NAGATE_A 109 36 0 all MGTK
+26540 killhouse USSR_House 3
+26540 killhouse Latin_House 3
+26580 killhouse USSR_House 3
+26580 killhouse Latin_House 3
+26620 killhouse USSR_House 3
+26620 killhouse Latin_House 3
+26660 killhouse USSR_House 3
+26660 killhouse Latin_House 3
+26700 killhouse USSR_House 3
+26700 killhouse Latin_House 3
+26707 strikeobj NAFLAK 135 24 0 all MTNK
+26707 strikeobj NAGATE_A 109 36 0 all MGTK
+26710 strikeobj NAFLAK 147 40 0 all MTNK
+26710 strikeobj NAGATE_A 134 40 0 all MGTK
+26740 killhouse USSR_House 3
+26740 killhouse Latin_House 3
+26780 killhouse USSR_House 3
+26780 killhouse Latin_House 3
+26820 killhouse USSR_House 3
+26820 killhouse Latin_House 3
+26860 killhouse USSR_House 3
+26860 killhouse Latin_House 3
+26900 killhouse USSR_House 3
+26900 killhouse Latin_House 3
+26909 strikeobj NAFLAK 147 40 0 all MTNK
+26909 strikeobj NAGATE_A 134 40 0 all MGTK
+26940 killhouse USSR_House 3
+26940 killhouse Latin_House 3
+26980 killhouse USSR_House 3
+26980 killhouse Latin_House 3
+27020 killhouse USSR_House 3
+27020 killhouse Latin_House 3
+27060 killhouse USSR_House 3
+27060 killhouse Latin_House 3
+27100 killhouse USSR_House 3
+27100 killhouse Latin_House 3
+27108 strikeobj NAFLAK 147 40 0 all MTNK
+27108 strikeobj NAGATE_A 134 40 0 all MGTK
+27140 killhouse USSR_House 3
+27140 killhouse Latin_House 3
+27180 killhouse USSR_House 3
+27180 killhouse Latin_House 3
+27220 killhouse USSR_House 3
+27220 killhouse Latin_House 3
+27260 killhouse USSR_House 3
+27260 killhouse Latin_House 3
+27300 killhouse USSR_House 3
+27300 killhouse Latin_House 3
+27307 strikeobj NAFLAK 147 40 0 all MTNK
+27307 strikeobj NAGATE_A 134 40 0 all MGTK
+27310 strikeobj NAFLAK 161 50 0 all MTNK
+27310 strikeobj NAGATE_B 112 48 0 all MGTK
+27340 killhouse USSR_House 3
+27340 killhouse Latin_House 3
+27380 killhouse USSR_House 3
+27380 killhouse Latin_House 3
+27420 killhouse USSR_House 3
+27420 killhouse Latin_House 3
+27460 killhouse USSR_House 3
+27460 killhouse Latin_House 3
+27500 killhouse USSR_House 3
+27500 killhouse Latin_House 3
+27500 capture ENGINEER 129 53 1
+27509 strikeobj NAFLAK 161 50 0 all MTNK
+27509 strikeobj NAGATE_B 112 48 0 all MGTK
+27540 killhouse USSR_House 3
+27540 killhouse Latin_House 3
+27580 killhouse USSR_House 3
+27580 killhouse Latin_House 3
+27620 killhouse USSR_House 3
+27620 killhouse Latin_House 3
+27660 killhouse USSR_House 3
+27660 killhouse Latin_House 3
+27700 killhouse USSR_House 3
+27700 killhouse Latin_House 3
+27708 strikeobj NAFLAK 161 50 0 all MTNK
+27708 strikeobj NAGATE_B 112 48 0 all MGTK
+27740 killhouse USSR_House 3
+27740 killhouse Latin_House 3
+27780 killhouse USSR_House 3
+27780 killhouse Latin_House 3
+27820 killhouse USSR_House 3
+27820 killhouse Latin_House 3
+27860 killhouse USSR_House 3
+27860 killhouse Latin_House 3
+27900 killhouse USSR_House 3
+27900 killhouse Latin_House 3
+27907 strikeobj NAFLAK 161 50 0 all MTNK
+27907 strikeobj NAGATE_B 112 48 0 all MGTK
+27910 strikeobj NAFLAK 151 53 0 all MTNK
+27910 strikeobj CARUFGL 117 36 0 all MGTK
+27940 killhouse USSR_House 3
+27940 killhouse Latin_House 3
+27980 killhouse USSR_House 3
+27980 killhouse Latin_House 3
+28020 killhouse USSR_House 3
+28020 killhouse Latin_House 3
+28060 killhouse USSR_House 3
+28060 killhouse Latin_House 3
+28100 killhouse USSR_House 3
+28100 killhouse Latin_House 3
+28109 strikeobj NAFLAK 151 53 0 all MTNK
+28109 strikeobj CARUFGL 117 36 0 all MGTK
+28140 killhouse USSR_House 3
+28140 killhouse Latin_House 3
+28180 killhouse USSR_House 3
+28180 killhouse Latin_House 3
+28220 killhouse USSR_House 3
+28220 killhouse Latin_House 3
+28260 killhouse USSR_House 3
+28260 killhouse Latin_House 3
+28300 killhouse USSR_House 3
+28300 killhouse Latin_House 3
+28308 strikeobj NAFLAK 151 53 0 all MTNK
+28308 strikeobj CARUFGL 117 36 0 all MGTK
+28340 killhouse USSR_House 3
+28340 killhouse Latin_House 3
+28380 killhouse USSR_House 3
+28380 killhouse Latin_House 3
+28420 killhouse USSR_House 3
+28420 killhouse Latin_House 3
+28460 killhouse USSR_House 3
+28460 killhouse Latin_House 3
+28500 killhouse USSR_House 3
+28500 killhouse Latin_House 3
+28507 strikeobj NAFLAK 151 53 0 all MTNK
+28507 strikeobj CARUFGL 117 36 0 all MGTK
+28510 strikeobj NASPOT 144 49 0 all MTNK
+28510 strikeobj CARUFGL 130 41 0 all MGTK
+28540 killhouse USSR_House 3
+28540 killhouse Latin_House 3
+28580 killhouse USSR_House 3
+28580 killhouse Latin_House 3
+28620 killhouse USSR_House 3
+28620 killhouse Latin_House 3
+28660 killhouse USSR_House 3
+28660 killhouse Latin_House 3
+28700 killhouse USSR_House 3
+28700 killhouse Latin_House 3
+28709 strikeobj NASPOT 144 49 0 all MTNK
+28709 strikeobj CARUFGL 130 41 0 all MGTK
+28740 killhouse USSR_House 3
+28740 killhouse Latin_House 3
+28780 killhouse USSR_House 3
+28780 killhouse Latin_House 3
+28820 killhouse USSR_House 3
+28820 killhouse Latin_House 3
+28860 killhouse USSR_House 3
+28860 killhouse Latin_House 3
+28900 killhouse USSR_House 3
+28900 killhouse Latin_House 3
+28908 strikeobj NASPOT 144 49 0 all MTNK
+28908 strikeobj CARUFGL 130 41 0 all MGTK
+28940 killhouse USSR_House 3
+28940 killhouse Latin_House 3
+28980 killhouse USSR_House 3
+28980 killhouse Latin_House 3
+29020 killhouse USSR_House 3
+29020 killhouse Latin_House 3
+29060 killhouse USSR_House 3
+29060 killhouse Latin_House 3
+29100 killhouse USSR_House 3
+29100 killhouse Latin_House 3
+29107 strikeobj NASPOT 144 49 0 all MTNK
+29107 strikeobj CARUFGL 130 41 0 all MGTK
+29110 strikeobj NASPOT 113 40 0 all MTNK
+29110 strikeobj CARUFGL 129 60 0 all MGTK
+29140 killhouse USSR_House 3
+29140 killhouse Latin_House 3
+29180 killhouse USSR_House 3
+29180 killhouse Latin_House 3
+29220 killhouse USSR_House 3
+29220 killhouse Latin_House 3
+29260 killhouse USSR_House 3
+29260 killhouse Latin_House 3
+29300 killhouse USSR_House 3
+29300 killhouse Latin_House 3
+29309 strikeobj NASPOT 113 40 0 all MTNK
+29309 strikeobj CARUFGL 129 60 0 all MGTK
+29340 killhouse USSR_House 3
+29340 killhouse Latin_House 3
+29380 killhouse USSR_House 3
+29380 killhouse Latin_House 3
+29420 killhouse USSR_House 3
+29420 killhouse Latin_House 3
+29460 killhouse USSR_House 3
+29460 killhouse Latin_House 3
+29500 killhouse USSR_House 3
+29500 killhouse Latin_House 3
+29508 strikeobj NASPOT 113 40 0 all MTNK
+29508 strikeobj CARUFGL 129 60 0 all MGTK
+29540 killhouse USSR_House 3
+29540 killhouse Latin_House 3
+29580 killhouse USSR_House 3
+29580 killhouse Latin_House 3
+29620 killhouse USSR_House 3
+29620 killhouse Latin_House 3
+29660 killhouse USSR_House 3
+29660 killhouse Latin_House 3
+29700 killhouse USSR_House 3
+29700 killhouse Latin_House 3
+29707 strikeobj NASPOT 113 40 0 all MTNK
+29707 strikeobj CARUFGL 129 60 0 all MGTK
+29710 strikeobj NASPOT 122 57 0 all MTNK
+29710 strikeobj NAPOWR 150 46 0 all MGTK
+29740 killhouse USSR_House 3
+29740 killhouse Latin_House 3
+29780 killhouse USSR_House 3
+29780 killhouse Latin_House 3
+29820 killhouse USSR_House 3
+29820 killhouse Latin_House 3
+29860 killhouse USSR_House 3
+29860 killhouse Latin_House 3
+29900 killhouse USSR_House 3
+29900 killhouse Latin_House 3
+29909 strikeobj NASPOT 122 57 0 all MTNK
+29909 strikeobj NAPOWR 150 46 0 all MGTK
+29940 killhouse USSR_House 3
+29940 killhouse Latin_House 3
+29980 killhouse USSR_House 3
+29980 killhouse Latin_House 3
+30020 killhouse USSR_House 3
+30020 killhouse Latin_House 3
+30060 killhouse USSR_House 3
+30060 killhouse Latin_House 3
+30100 killhouse USSR_House 3
+30100 killhouse Latin_House 3
+30108 strikeobj NASPOT 122 57 0 all MTNK
+30108 strikeobj NAPOWR 150 46 0 all MGTK
+30140 killhouse USSR_House 3
+30140 killhouse Latin_House 3
+30180 killhouse USSR_House 3
+30180 killhouse Latin_House 3
+30220 killhouse USSR_House 3
+30220 killhouse Latin_House 3
+30260 killhouse USSR_House 3
+30260 killhouse Latin_House 3
+30300 killhouse USSR_House 3
+30300 killhouse Latin_House 3
+30307 strikeobj NASPOT 122 57 0 all MTNK
+30307 strikeobj NAPOWR 150 46 0 all MGTK
+30310 strikeobj NASPOT 111 66 0 all MTNK
+30310 strikeobj NAPOWR 150 49 0 all MGTK
+30340 killhouse USSR_House 3
+30340 killhouse Latin_House 3
+30380 killhouse USSR_House 3
+30380 killhouse Latin_House 3
+30420 killhouse USSR_House 3
+30420 killhouse Latin_House 3
+30460 killhouse USSR_House 3
+30460 killhouse Latin_House 3
+30500 killhouse USSR_House 3
+30500 killhouse Latin_House 3
+30509 strikeobj NASPOT 111 66 0 all MTNK
+30509 strikeobj NAPOWR 150 49 0 all MGTK
+30540 killhouse USSR_House 3
+30540 killhouse Latin_House 3
+30580 killhouse USSR_House 3
+30580 killhouse Latin_House 3
+30620 killhouse USSR_House 3
+30620 killhouse Latin_House 3
+30660 killhouse USSR_House 3
+30660 killhouse Latin_House 3
+30700 killhouse USSR_House 3
+30700 killhouse Latin_House 3
+30708 strikeobj NASPOT 111 66 0 all MTNK
+30708 strikeobj NAPOWR 150 49 0 all MGTK
+30740 killhouse USSR_House 3
+30740 killhouse Latin_House 3
+30780 killhouse USSR_House 3
+30780 killhouse Latin_House 3
+30820 killhouse USSR_House 3
+30820 killhouse Latin_House 3
+30860 killhouse USSR_House 3
+30860 killhouse Latin_House 3
+30900 killhouse USSR_House 3
+30900 killhouse Latin_House 3
+30907 strikeobj NASPOT 111 66 0 all MTNK
+30907 strikeobj NAPOWR 150 49 0 all MGTK
+30910 strikeobj NAFLAK 115 44 0 all MTNK
+30910 strikeobj NANRCT 156 50 0 all MGTK
+30940 killhouse USSR_House 3
+30940 killhouse Latin_House 3
+30980 killhouse USSR_House 3
+30980 killhouse Latin_House 3
+31020 killhouse USSR_House 3
+31020 killhouse Latin_House 3
+31060 killhouse USSR_House 3
+31060 killhouse Latin_House 3
+31100 killhouse USSR_House 3
+31100 killhouse Latin_House 3
+31109 strikeobj NAFLAK 115 44 0 all MTNK
+31109 strikeobj NANRCT 156 50 0 all MGTK
+31140 killhouse USSR_House 3
+31140 killhouse Latin_House 3
+31180 killhouse USSR_House 3
+31180 killhouse Latin_House 3
+31220 killhouse USSR_House 3
+31220 killhouse Latin_House 3
+31260 killhouse USSR_House 3
+31260 killhouse Latin_House 3
+31300 killhouse USSR_House 3
+31300 killhouse Latin_House 3
+31308 strikeobj NAFLAK 115 44 0 all MTNK
+31308 strikeobj NANRCT 156 50 0 all MGTK
+31340 killhouse USSR_House 3
+31340 killhouse Latin_House 3
+31380 killhouse USSR_House 3
+31380 killhouse Latin_House 3
+31420 killhouse USSR_House 3
+31420 killhouse Latin_House 3
+31460 killhouse USSR_House 3
+31460 killhouse Latin_House 3
+31500 killhouse USSR_House 3
+31500 killhouse Latin_House 3
+31507 strikeobj NAFLAK 115 44 0 all MTNK
+31507 strikeobj NANRCT 156 50 0 all MGTK
+31510 strikeobj NAFLAK 108 57 0 all MTNK
+31510 strikeobj NAAIR 146 46 0 all MGTK
+31540 killhouse USSR_House 3
+31540 killhouse Latin_House 3
+31580 killhouse USSR_House 3
+31580 killhouse Latin_House 3
+31620 killhouse USSR_House 3
+31620 killhouse Latin_House 3
+31660 killhouse USSR_House 3
+31660 killhouse Latin_House 3
+31700 killhouse USSR_House 3
+31700 killhouse Latin_House 3
+31709 strikeobj NAFLAK 108 57 0 all MTNK
+31709 strikeobj NAAIR 146 46 0 all MGTK
+31740 killhouse USSR_House 3
+31740 killhouse Latin_House 3
+31780 killhouse USSR_House 3
+31780 killhouse Latin_House 3
+31820 killhouse USSR_House 3
+31820 killhouse Latin_House 3
+31860 killhouse USSR_House 3
+31860 killhouse Latin_House 3
+31900 killhouse USSR_House 3
+31900 killhouse Latin_House 3
+31908 strikeobj NAFLAK 108 57 0 all MTNK
+31908 strikeobj NAAIR 146 46 0 all MGTK
+31940 killhouse USSR_House 3
+31940 killhouse Latin_House 3
+31980 killhouse USSR_House 3
+31980 killhouse Latin_House 3
+32020 killhouse USSR_House 3
+32020 killhouse Latin_House 3
+32060 killhouse USSR_House 3
+32060 killhouse Latin_House 3
+32100 killhouse USSR_House 3
+32100 killhouse Latin_House 3
+32107 strikeobj NAFLAK 108 57 0 all MTNK
+32107 strikeobj NAAIR 146 46 0 all MGTK
+32110 strikeobj NAFLAK 118 66 0 all MTNK
+32110 strikeobj NARADR 146 54 0 all MGTK
+32140 killhouse USSR_House 3
+32140 killhouse Latin_House 3
+32180 killhouse USSR_House 3
+32180 killhouse Latin_House 3
+32220 killhouse USSR_House 3
+32220 killhouse Latin_House 3
+32260 killhouse USSR_House 3
+32260 killhouse Latin_House 3
+32300 killhouse USSR_House 3
+32300 killhouse Latin_House 3
+32309 strikeobj NAFLAK 118 66 0 all MTNK
+32309 strikeobj NARADR 146 54 0 all MGTK
+32340 killhouse USSR_House 3
+32340 killhouse Latin_House 3
+32380 killhouse USSR_House 3
+32380 killhouse Latin_House 3
+32420 killhouse USSR_House 3
+32420 killhouse Latin_House 3
+32460 killhouse USSR_House 3
+32460 killhouse Latin_House 3
+32500 killhouse USSR_House 3
+32500 killhouse Latin_House 3
+32508 strikeobj NAFLAK 118 66 0 all MTNK
+32508 strikeobj NARADR 146 54 0 all MGTK
+32540 killhouse USSR_House 3
+32540 killhouse Latin_House 3
+32580 killhouse USSR_House 3
+32580 killhouse Latin_House 3
+32620 killhouse USSR_House 3
+32620 killhouse Latin_House 3
+32660 killhouse USSR_House 3
+32660 killhouse Latin_House 3
+32700 killhouse USSR_House 3
+32700 killhouse Latin_House 3
+32707 strikeobj NAFLAK 118 66 0 all MTNK
+32707 strikeobj NARADR 146 54 0 all MGTK
+32710 strikeobj CARUFGL 135 37 0 all MTNK
+32710 strikeobj NAAIR 140 46 0 all MGTK
+32740 killhouse USSR_House 3
+32740 killhouse Latin_House 3
+32780 killhouse USSR_House 3
+32780 killhouse Latin_House 3
+32820 killhouse USSR_House 3
+32820 killhouse Latin_House 3
+32860 killhouse USSR_House 3
+32860 killhouse Latin_House 3
+32900 killhouse USSR_House 3
+32900 killhouse Latin_House 3
+32909 strikeobj CARUFGL 135 37 0 all MTNK
+32909 strikeobj NAAIR 140 46 0 all MGTK
+32940 killhouse USSR_House 3
+32940 killhouse Latin_House 3
+32980 killhouse USSR_House 3
+32980 killhouse Latin_House 3
+33020 killhouse USSR_House 3
+33020 killhouse Latin_House 3
+33060 killhouse USSR_House 3
+33060 killhouse Latin_House 3
+33100 killhouse USSR_House 3
+33100 killhouse Latin_House 3
+33108 strikeobj CARUFGL 135 37 0 all MTNK
+33108 strikeobj NAAIR 140 46 0 all MGTK
+33140 killhouse USSR_House 3
+33140 killhouse Latin_House 3
+33180 killhouse USSR_House 3
+33180 killhouse Latin_House 3
+33220 killhouse USSR_House 3
+33220 killhouse Latin_House 3
+33260 killhouse USSR_House 3
+33260 killhouse Latin_House 3
+33300 killhouse USSR_House 3
+33300 killhouse Latin_House 3
+33307 strikeobj CARUFGL 135 37 0 all MTNK
+33307 strikeobj NAAIR 140 46 0 all MGTK
+33310 strikeobj CARUFGL 139 41 0 all MTNK
+33310 strikeobj NAREFN 129 30 0 all MGTK
+33340 killhouse USSR_House 3
+33340 killhouse Latin_House 3
+33380 killhouse USSR_House 3
+33380 killhouse Latin_House 3
+33420 killhouse USSR_House 3
+33420 killhouse Latin_House 3
+33460 killhouse USSR_House 3
+33460 killhouse Latin_House 3
+33500 killhouse USSR_House 3
+33500 killhouse Latin_House 3
+33509 strikeobj CARUFGL 139 41 0 all MTNK
+33509 strikeobj NAREFN 129 30 0 all MGTK
+33540 killhouse USSR_House 3
+33540 killhouse Latin_House 3
+33580 killhouse USSR_House 3
+33580 killhouse Latin_House 3
+33620 killhouse USSR_House 3
+33620 killhouse Latin_House 3
+33660 killhouse USSR_House 3
+33660 killhouse Latin_House 3
+33700 killhouse USSR_House 3
+33700 killhouse Latin_House 3
+33708 strikeobj CARUFGL 139 41 0 all MTNK
+33708 strikeobj NAREFN 129 30 0 all MGTK
+33740 killhouse USSR_House 3
+33740 killhouse Latin_House 3
+33780 killhouse USSR_House 3
+33780 killhouse Latin_House 3
+33820 killhouse USSR_House 3
+33820 killhouse Latin_House 3
+33860 killhouse USSR_House 3
+33860 killhouse Latin_House 3
+33900 killhouse USSR_House 3
+33900 killhouse Latin_House 3
+33907 strikeobj CARUFGL 139 41 0 all MTNK
+33907 strikeobj NAREFN 129 30 0 all MGTK
+33910 strikeobj CARUFGL 144 47 0 all MTNK
+33910 strikeobj NATECHR 129 36 0 all MGTK
+33940 killhouse USSR_House 3
+33940 killhouse Latin_House 3
+33980 killhouse USSR_House 3
+33980 killhouse Latin_House 3
+34020 killhouse USSR_House 3
+34020 killhouse Latin_House 3
+34060 killhouse USSR_House 3
+34060 killhouse Latin_House 3
+34100 killhouse USSR_House 3
+34100 killhouse Latin_House 3
+34109 strikeobj CARUFGL 144 47 0 all MTNK
+34109 strikeobj NATECHR 129 36 0 all MGTK
+34140 killhouse USSR_House 3
+34140 killhouse Latin_House 3
+34180 killhouse USSR_House 3
+34180 killhouse Latin_House 3
+34220 killhouse USSR_House 3
+34220 killhouse Latin_House 3
+34260 killhouse USSR_House 3
+34260 killhouse Latin_House 3
+34300 killhouse USSR_House 3
+34300 killhouse Latin_House 3
+34308 strikeobj CARUFGL 144 47 0 all MTNK
+34308 strikeobj NATECHR 129 36 0 all MGTK
+34340 killhouse USSR_House 3
+34340 killhouse Latin_House 3
+34380 killhouse USSR_House 3
+34380 killhouse Latin_House 3
+34420 killhouse USSR_House 3
+34420 killhouse Latin_House 3
+34460 killhouse USSR_House 3
+34460 killhouse Latin_House 3
+34500 killhouse USSR_House 3
+34500 killhouse Latin_House 3
+34507 strikeobj CARUFGL 144 47 0 all MTNK
+34507 strikeobj NATECHR 129 36 0 all MGTK
+34510 strikeobj NAHAND 77 74 0 all MTNK
+34510 strikeobj NALASR 78 88 0 all MGTK
+34540 killhouse USSR_House 3
+34540 killhouse Latin_House 3
+34580 killhouse USSR_House 3
+34580 killhouse Latin_House 3
+34620 killhouse USSR_House 3
+34620 killhouse Latin_House 3
+34660 killhouse USSR_House 3
+34660 killhouse Latin_House 3
+34700 killhouse USSR_House 3
+34700 killhouse Latin_House 3
+34709 strikeobj NAHAND 77 74 0 all MTNK
+34709 strikeobj NALASR 78 88 0 all MGTK
+34740 killhouse USSR_House 3
+34740 killhouse Latin_House 3
+34780 killhouse USSR_House 3
+34780 killhouse Latin_House 3
+34820 killhouse USSR_House 3
+34820 killhouse Latin_House 3
+34860 killhouse USSR_House 3
+34860 killhouse Latin_House 3
+34900 killhouse USSR_House 3
+34900 killhouse Latin_House 3
+34908 strikeobj NAHAND 77 74 0 all MTNK
+34908 strikeobj NALASR 78 88 0 all MGTK
+34940 killhouse USSR_House 3
+34940 killhouse Latin_House 3
+34980 killhouse USSR_House 3
+34980 killhouse Latin_House 3
+35020 killhouse USSR_House 3
+35020 killhouse Latin_House 3
+35060 killhouse USSR_House 3
+35060 killhouse Latin_House 3
+35100 killhouse USSR_House 3
+35100 killhouse Latin_House 3
+35107 strikeobj NAHAND 77 74 0 all MTNK
+35107 strikeobj NALASR 78 88 0 all MGTK
+35110 strikeobj NAREFN 71 81 0 all MTNK
+35110 strikeobj NALASR 73 88 0 all MGTK
+35140 killhouse USSR_House 3
+35140 killhouse Latin_House 3
+35180 killhouse USSR_House 3
+35180 killhouse Latin_House 3
+35220 killhouse USSR_House 3
+35220 killhouse Latin_House 3
+35260 killhouse USSR_House 3
+35260 killhouse Latin_House 3
+35300 killhouse USSR_House 3
+35300 killhouse Latin_House 3
+35309 strikeobj NAREFN 71 81 0 all MTNK
+35309 strikeobj NALASR 73 88 0 all MGTK
+35340 killhouse USSR_House 3
+35340 killhouse Latin_House 3
+35380 killhouse USSR_House 3
+35380 killhouse Latin_House 3
+35420 killhouse USSR_House 3
+35420 killhouse Latin_House 3
+35460 killhouse USSR_House 3
+35460 killhouse Latin_House 3
+35500 killhouse USSR_House 3
+35500 killhouse Latin_House 3
+35508 strikeobj NAREFN 71 81 0 all MTNK
+35508 strikeobj NALASR 73 88 0 all MGTK
+35540 killhouse USSR_House 3
+35540 killhouse Latin_House 3
+35580 killhouse USSR_House 3
+35580 killhouse Latin_House 3
+35620 killhouse USSR_House 3
+35620 killhouse Latin_House 3
+35660 killhouse USSR_House 3
+35660 killhouse Latin_House 3
+35700 killhouse USSR_House 3
+35700 killhouse Latin_House 3
+35707 strikeobj NAREFN 71 81 0 all MTNK
+35707 strikeobj NALASR 73 88 0 all MGTK
+35710 strikeobj NAPOWR 80 81 0 all MTNK
+35710 strikeobj NALASR 69 74 0 all MGTK
+35740 killhouse USSR_House 3
+35740 killhouse Latin_House 3
+35780 killhouse USSR_House 3
+35780 killhouse Latin_House 3
+35820 killhouse USSR_House 3
+35820 killhouse Latin_House 3
+35860 killhouse USSR_House 3
+35860 killhouse Latin_House 3
+35900 killhouse USSR_House 3
+35900 killhouse Latin_House 3
+35909 strikeobj NAPOWR 80 81 0 all MTNK
+35909 strikeobj NALASR 69 74 0 all MGTK
+35940 killhouse USSR_House 3
+35940 killhouse Latin_House 3
+35980 killhouse USSR_House 3
+35980 killhouse Latin_House 3
+36020 killhouse USSR_House 3
+36020 killhouse Latin_House 3
+36060 killhouse USSR_House 3
+36060 killhouse Latin_House 3
+36100 killhouse USSR_House 3
+36100 killhouse Latin_House 3
+36108 strikeobj NAPOWR 80 81 0 all MTNK
+36108 strikeobj NALASR 69 74 0 all MGTK
+36140 killhouse USSR_House 3
+36140 killhouse Latin_House 3
+36180 killhouse USSR_House 3
+36180 killhouse Latin_House 3
+36220 killhouse USSR_House 3
+36220 killhouse Latin_House 3
+36260 killhouse USSR_House 3
+36260 killhouse Latin_House 3
+36300 killhouse USSR_House 3
+36300 killhouse Latin_House 3
+36307 strikeobj NAPOWR 80 81 0 all MTNK
+36307 strikeobj NALASR 69 74 0 all MGTK
+36310 strikeobj NAPOWR 80 84 0 all MTNK
+36310 strikeobj NALASR 71 104 0 all MGTK
+36340 killhouse USSR_House 3
+36340 killhouse Latin_House 3
+36380 killhouse USSR_House 3
+36380 killhouse Latin_House 3
+36420 killhouse USSR_House 3
+36420 killhouse Latin_House 3
+36460 killhouse USSR_House 3
+36460 killhouse Latin_House 3
+36500 killhouse USSR_House 3
+36500 killhouse Latin_House 3
+36509 strikeobj NAPOWR 80 84 0 all MTNK
+36509 strikeobj NALASR 71 104 0 all MGTK
+36540 killhouse USSR_House 3
+36540 killhouse Latin_House 3
+36580 killhouse USSR_House 3
+36580 killhouse Latin_House 3
+36620 killhouse USSR_House 3
+36620 killhouse Latin_House 3
+36660 killhouse USSR_House 3
+36660 killhouse Latin_House 3
+36700 killhouse USSR_House 3
+36700 killhouse Latin_House 3
+36708 strikeobj NAPOWR 80 84 0 all MTNK
+36708 strikeobj NALASR 71 104 0 all MGTK
+36740 killhouse USSR_House 3
+36740 killhouse Latin_House 3
+36780 killhouse USSR_House 3
+36780 killhouse Latin_House 3
+36820 killhouse USSR_House 3
+36820 killhouse Latin_House 3
+36860 killhouse USSR_House 3
+36860 killhouse Latin_House 3
+36900 killhouse USSR_House 3
+36900 killhouse Latin_House 3
+36907 strikeobj NAPOWR 80 84 0 all MTNK
+36907 strikeobj NALASR 71 104 0 all MGTK
+36910 strikeobj NAFLAK 72 85 0 all MTNK
+36910 strikeobj NAHAND 77 74 0 all MGTK
+36940 killhouse USSR_House 3
+36940 killhouse Latin_House 3
+36980 killhouse USSR_House 3
+36980 killhouse Latin_House 3
+37020 killhouse USSR_House 3
+37020 killhouse Latin_House 3
+37060 killhouse USSR_House 3
+37060 killhouse Latin_House 3
+37100 killhouse USSR_House 3
+37100 killhouse Latin_House 3
+37109 strikeobj NAFLAK 72 85 0 all MTNK
+37109 strikeobj NAHAND 77 74 0 all MGTK
+37140 killhouse USSR_House 3
+37140 killhouse Latin_House 3
+37180 killhouse USSR_House 3
+37180 killhouse Latin_House 3
+37220 killhouse USSR_House 3
+37220 killhouse Latin_House 3
+37260 killhouse USSR_House 3
+37260 killhouse Latin_House 3
+37300 killhouse USSR_House 3
+37300 killhouse Latin_House 3
+37308 strikeobj NAFLAK 72 85 0 all MTNK
+37308 strikeobj NAHAND 77 74 0 all MGTK
+37340 killhouse USSR_House 3
+37340 killhouse Latin_House 3
+37380 killhouse USSR_House 3
+37380 killhouse Latin_House 3
+37420 killhouse USSR_House 3
+37420 killhouse Latin_House 3
+37460 killhouse USSR_House 3
+37460 killhouse Latin_House 3
+37500 killhouse USSR_House 3
+37500 killhouse Latin_House 3
+37507 strikeobj NAFLAK 72 85 0 all MTNK
+37507 strikeobj NAHAND 77 74 0 all MGTK
+37510 strikeobj NASPOT 69 87 0 all MTNK
+37510 strikeobj NAREFN 71 81 0 all MGTK
+37540 killhouse USSR_House 3
+37540 killhouse Latin_House 3
+37580 killhouse USSR_House 3
+37580 killhouse Latin_House 3
+37620 killhouse USSR_House 3
+37620 killhouse Latin_House 3
+37660 killhouse USSR_House 3
+37660 killhouse Latin_House 3
+37700 killhouse USSR_House 3
+37700 killhouse Latin_House 3
+37709 strikeobj NASPOT 69 87 0 all MTNK
+37709 strikeobj NAREFN 71 81 0 all MGTK
+37740 killhouse USSR_House 3
+37740 killhouse Latin_House 3
+37780 killhouse USSR_House 3
+37780 killhouse Latin_House 3
+37820 killhouse USSR_House 3
+37820 killhouse Latin_House 3
+37860 killhouse USSR_House 3
+37860 killhouse Latin_House 3
+37900 killhouse USSR_House 3
+37900 killhouse Latin_House 3
+37908 strikeobj NASPOT 69 87 0 all MTNK
+37908 strikeobj NAREFN 71 81 0 all MGTK
+37940 killhouse USSR_House 3
+37940 killhouse Latin_House 3
+37980 killhouse USSR_House 3
+37980 killhouse Latin_House 3
+38020 killhouse USSR_House 3
+38020 killhouse Latin_House 3
+38060 killhouse USSR_House 3
+38060 killhouse Latin_House 3
+38100 killhouse USSR_House 3
+38100 killhouse Latin_House 3
+38107 strikeobj NASPOT 69 87 0 all MTNK
+38107 strikeobj NAREFN 71 81 0 all MGTK
+38110 strikeobj NACNST 122 30 0 all MTNK
+38110 strikeobj CAEUR04 97 114 0 all MGTK
+38140 killhouse USSR_House 3
+38140 killhouse Latin_House 3
+38180 killhouse USSR_House 3
+38180 killhouse Latin_House 3
+38220 killhouse USSR_House 3
+38220 killhouse Latin_House 3
+38260 killhouse USSR_House 3
+38260 killhouse Latin_House 3
+38300 killhouse USSR_House 3
+38300 killhouse Latin_House 3
+38309 strikeobj NACNST 122 30 0 all MTNK
+38309 strikeobj CAEUR04 97 114 0 all MGTK
+38340 killhouse USSR_House 3
+38340 killhouse Latin_House 3
+38380 killhouse USSR_House 3
+38380 killhouse Latin_House 3
+38420 killhouse USSR_House 3
+38420 killhouse Latin_House 3
+38460 killhouse USSR_House 3
+38460 killhouse Latin_House 3
+38500 killhouse USSR_House 3
+38500 killhouse Latin_House 3
+38508 strikeobj NACNST 122 30 0 all MTNK
+38508 strikeobj CAEUR04 97 114 0 all MGTK
+38540 killhouse USSR_House 3
+38540 killhouse Latin_House 3
+38580 killhouse USSR_House 3
+38580 killhouse Latin_House 3
+38620 killhouse USSR_House 3
+38620 killhouse Latin_House 3
+38660 killhouse USSR_House 3
+38660 killhouse Latin_House 3
+38700 killhouse USSR_House 3
+38700 killhouse Latin_House 3
+38707 strikeobj NACNST 122 30 0 all MTNK
+38707 strikeobj CAEUR04 97 114 0 all MGTK
+38710 strikeobj NAWEAP 131 59 0 all MTNK
+38710 strikeobj CAHSE01 119 115 0 all MGTK
+38740 killhouse USSR_House 3
+38740 killhouse Latin_House 3
+38780 killhouse USSR_House 3
+38780 killhouse Latin_House 3
+38820 killhouse USSR_House 3
+38820 killhouse Latin_House 3
+38860 killhouse USSR_House 3
+38860 killhouse Latin_House 3
+38900 killhouse USSR_House 3
+38900 killhouse Latin_House 3
+38909 strikeobj NAWEAP 131 59 0 all MTNK
+38909 strikeobj CAHSE01 119 115 0 all MGTK
+38940 killhouse USSR_House 3
+38940 killhouse Latin_House 3
+38980 killhouse USSR_House 3
+38980 killhouse Latin_House 3
+39020 killhouse USSR_House 3
+39020 killhouse Latin_House 3
+39060 killhouse USSR_House 3
+39060 killhouse Latin_House 3
+39100 killhouse USSR_House 3
+39100 killhouse Latin_House 3
+39108 strikeobj NAWEAP 131 59 0 all MTNK
+39108 strikeobj CAHSE01 119 115 0 all MGTK
+39140 killhouse USSR_House 3
+39140 killhouse Latin_House 3
+39180 killhouse USSR_House 3
+39180 killhouse Latin_House 3
+39220 killhouse USSR_House 3
+39220 killhouse Latin_House 3
+39260 killhouse USSR_House 3
+39260 killhouse Latin_House 3
+39300 killhouse USSR_House 3
+39300 killhouse Latin_House 3
+39307 strikeobj NAWEAP 131 59 0 all MTNK
+39307 strikeobj CAHSE01 119 115 0 all MGTK
+39310 strikeobj NAHAND 112 33 0 all MTNK
+39310 strikeobj CAHSE02 110 114 0 all MGTK
+39340 killhouse USSR_House 3
+39340 killhouse Latin_House 3
+39380 killhouse USSR_House 3
+39380 killhouse Latin_House 3
+39420 killhouse USSR_House 3
+39420 killhouse Latin_House 3
+39460 killhouse USSR_House 3
+39460 killhouse Latin_House 3
+39500 killhouse USSR_House 3
+39500 killhouse Latin_House 3
+39509 strikeobj NAHAND 112 33 0 all MTNK
+39509 strikeobj CAHSE02 110 114 0 all MGTK
+39540 killhouse USSR_House 3
+39540 killhouse Latin_House 3
+39580 killhouse USSR_House 3
+39580 killhouse Latin_House 3
+39620 killhouse USSR_House 3
+39620 killhouse Latin_House 3
+39660 killhouse USSR_House 3
+39660 killhouse Latin_House 3
+39700 killhouse USSR_House 3
+39700 killhouse Latin_House 3
+39708 strikeobj NAHAND 112 33 0 all MTNK
+39708 strikeobj CAHSE02 110 114 0 all MGTK
+39740 killhouse USSR_House 3
+39740 killhouse Latin_House 3
+39780 killhouse USSR_House 3
+39780 killhouse Latin_House 3
+39820 killhouse USSR_House 3
+39820 killhouse Latin_House 3
+39860 killhouse USSR_House 3
+39860 killhouse Latin_House 3
+39900 killhouse USSR_House 3
+39900 killhouse Latin_House 3
+39907 strikeobj NAHAND 112 33 0 all MTNK
+39907 strikeobj CAHSE02 110 114 0 all MGTK
+39910 strikeobj NAREFN 129 30 0 all MTNK
+39910 strikeobj CAFARM01 130 115 0 all MGTK
+39940 killhouse USSR_House 3
+39940 killhouse Latin_House 3
+39980 killhouse USSR_House 3
+39980 killhouse Latin_House 3
+40020 killhouse USSR_House 3
+40020 killhouse Latin_House 3
+40060 killhouse USSR_House 3
+40060 killhouse Latin_House 3
+40100 killhouse USSR_House 3
+40100 killhouse Latin_House 3
+40109 strikeobj NAREFN 129 30 0 all MTNK
+40109 strikeobj CAFARM01 130 115 0 all MGTK
+40140 killhouse USSR_House 3
+40140 killhouse Latin_House 3
+40180 killhouse USSR_House 3
+40180 killhouse Latin_House 3
+40220 killhouse USSR_House 3
+40220 killhouse Latin_House 3
+40260 killhouse USSR_House 3
+40260 killhouse Latin_House 3
+40300 killhouse USSR_House 3
+40300 killhouse Latin_House 3
+40308 strikeobj NAREFN 129 30 0 all MTNK
+40308 strikeobj CAFARM01 130 115 0 all MGTK
+40340 killhouse USSR_House 3
+40340 killhouse Latin_House 3
+40380 killhouse USSR_House 3
+40380 killhouse Latin_House 3
+40420 killhouse USSR_House 3
+40420 killhouse Latin_House 3
+40460 killhouse USSR_House 3
+40460 killhouse Latin_House 3
+40500 killhouse USSR_House 3
+40500 killhouse Latin_House 3
+40507 strikeobj NAREFN 129 30 0 all MTNK
+40507 strikeobj CAFARM01 130 115 0 all MGTK
+40510 strikeobj NATECHR 129 36 0 all MTNK
+40510 strikeobj TESLA 131 41 0 all MGTK
+40540 killhouse USSR_House 3
+40540 killhouse Latin_House 3
+40580 killhouse USSR_House 3
+40580 killhouse Latin_House 3
+40620 killhouse USSR_House 3
+40620 killhouse Latin_House 3
+40660 killhouse USSR_House 3
+40660 killhouse Latin_House 3
+40700 killhouse USSR_House 3
+40700 killhouse Latin_House 3
+40709 strikeobj NATECHR 129 36 0 all MTNK
+40709 strikeobj TESLA 131 41 0 all MGTK
+40740 killhouse USSR_House 3
+40740 killhouse Latin_House 3
+40780 killhouse USSR_House 3
+40780 killhouse Latin_House 3
+40820 killhouse USSR_House 3
+40820 killhouse Latin_House 3
+40860 killhouse USSR_House 3
+40860 killhouse Latin_House 3
+40900 killhouse USSR_House 3
+40900 killhouse Latin_House 3
+40908 strikeobj NATECHR 129 36 0 all MTNK
+40908 strikeobj TESLA 131 41 0 all MGTK
+40940 killhouse USSR_House 3
+40940 killhouse Latin_House 3
+40980 killhouse USSR_House 3
+40980 killhouse Latin_House 3
+41020 killhouse USSR_House 3
+41020 killhouse Latin_House 3
+41060 killhouse USSR_House 3
+41060 killhouse Latin_House 3
+41100 killhouse USSR_House 3
+41100 killhouse Latin_House 3
+41107 strikeobj NATECHR 129 36 0 all MTNK
+41107 strikeobj TESLA 131 41 0 all MGTK
+41110 strikeobj NAREFN 120 53 0 all MTNK
+41110 strikeobj TESLA 138 41 0 all MGTK
+41140 killhouse USSR_House 3
+41140 killhouse Latin_House 3
+41180 killhouse USSR_House 3
+41180 killhouse Latin_House 3
+41220 killhouse USSR_House 3
+41220 killhouse Latin_House 3
+41260 killhouse USSR_House 3
+41260 killhouse Latin_House 3
+41300 killhouse USSR_House 3
+41300 killhouse Latin_House 3
+41309 strikeobj NAREFN 120 53 0 all MTNK
+41309 strikeobj TESLA 138 41 0 all MGTK
+41340 killhouse USSR_House 3
+41340 killhouse Latin_House 3
+41380 killhouse USSR_House 3
+41380 killhouse Latin_House 3
+41420 killhouse USSR_House 3
+41420 killhouse Latin_House 3
+41460 killhouse USSR_House 3
+41460 killhouse Latin_House 3
+41500 killhouse USSR_House 3
+41500 killhouse Latin_House 3
+41508 strikeobj NAREFN 120 53 0 all MTNK
+41508 strikeobj TESLA 138 41 0 all MGTK
+41540 killhouse USSR_House 3
+41540 killhouse Latin_House 3
+41580 killhouse USSR_House 3
+41580 killhouse Latin_House 3
+41620 killhouse USSR_House 3
+41620 killhouse Latin_House 3
+41660 killhouse USSR_House 3
+41660 killhouse Latin_House 3
+41700 killhouse USSR_House 3
+41700 killhouse Latin_House 3
+41707 strikeobj NAREFN 120 53 0 all MTNK
+41707 strikeobj TESLA 138 41 0 all MGTK
+41710 strikeobj NAAIR 140 46 0 all MTNK
+41710 strikeobj TESLA 132 65 0 all MGTK
+41740 killhouse USSR_House 3
+41740 killhouse Latin_House 3
+41780 killhouse USSR_House 3
+41780 killhouse Latin_House 3
+41820 killhouse USSR_House 3
+41820 killhouse Latin_House 3
+41860 killhouse USSR_House 3
+41860 killhouse Latin_House 3
+41900 killhouse USSR_House 3
+41900 killhouse Latin_House 3
+41909 strikeobj NAAIR 140 46 0 all MTNK
+41909 strikeobj TESLA 132 65 0 all MGTK
+41940 killhouse USSR_House 3
+41940 killhouse Latin_House 3
+41980 killhouse USSR_House 3
+41980 killhouse Latin_House 3
+42020 killhouse USSR_House 3
+42020 killhouse Latin_House 3
+42060 killhouse USSR_House 3
+42060 killhouse Latin_House 3
+42100 killhouse USSR_House 3
+42100 killhouse Latin_House 3
+42108 strikeobj NAAIR 140 46 0 all MTNK
+42108 strikeobj TESLA 132 65 0 all MGTK
+42140 killhouse USSR_House 3
+42140 killhouse Latin_House 3
+42180 killhouse USSR_House 3
+42180 killhouse Latin_House 3
+42220 killhouse USSR_House 3
+42220 killhouse Latin_House 3
+42260 killhouse USSR_House 3
+42260 killhouse Latin_House 3
+42300 killhouse USSR_House 3
+42300 killhouse Latin_House 3
+42307 strikeobj NAAIR 140 46 0 all MTNK
+42307 strikeobj TESLA 132 65 0 all MGTK
+42310 strikeobj NAAIR 146 46 0 all MTNK
+42310 strikeobj TESLA 122 65 0 all MGTK
+42340 killhouse USSR_House 3
+42340 killhouse Latin_House 3
+42380 killhouse USSR_House 3
+42380 killhouse Latin_House 3
+42420 killhouse USSR_House 3
+42420 killhouse Latin_House 3
+42460 killhouse USSR_House 3
+42460 killhouse Latin_House 3
+42500 killhouse USSR_House 3
+42500 killhouse Latin_House 3
+42509 strikeobj NAAIR 146 46 0 all MTNK
+42509 strikeobj TESLA 122 65 0 all MGTK
+42540 killhouse USSR_House 3
+42540 killhouse Latin_House 3
+42580 killhouse USSR_House 3
+42580 killhouse Latin_House 3
+42620 killhouse USSR_House 3
+42620 killhouse Latin_House 3
+42660 killhouse USSR_House 3
+42660 killhouse Latin_House 3
+42700 killhouse USSR_House 3
+42700 killhouse Latin_House 3
+42708 strikeobj NAAIR 146 46 0 all MTNK
+42708 strikeobj TESLA 122 65 0 all MGTK
+42740 killhouse USSR_House 3
+42740 killhouse Latin_House 3
+42780 killhouse USSR_House 3
+42780 killhouse Latin_House 3
+42820 killhouse USSR_House 3
+42820 killhouse Latin_House 3
+42860 killhouse USSR_House 3
+42860 killhouse Latin_House 3
+42900 killhouse USSR_House 3
+42900 killhouse Latin_House 3
+42907 strikeobj NAAIR 146 46 0 all MTNK
+42907 strikeobj TESLA 122 65 0 all MGTK
+42910 strikeobj NARADR 146 54 0 all MTNK
+42910 strikeobj NAPRIS 117 38 0 all MGTK
+42940 killhouse USSR_House 3
+42940 killhouse Latin_House 3
+42980 killhouse USSR_House 3
+42980 killhouse Latin_House 3
+43020 killhouse USSR_House 3
+43020 killhouse Latin_House 3
+43060 killhouse USSR_House 3
+43060 killhouse Latin_House 3
+43100 killhouse USSR_House 3
+43100 killhouse Latin_House 3
+43109 strikeobj NARADR 146 54 0 all MTNK
+43109 strikeobj NAPRIS 117 38 0 all MGTK
+43140 killhouse USSR_House 3
+43140 killhouse Latin_House 3
+43180 killhouse USSR_House 3
+43180 killhouse Latin_House 3
+43220 killhouse USSR_House 3
+43220 killhouse Latin_House 3
+43260 killhouse USSR_House 3
+43260 killhouse Latin_House 3
+43300 killhouse USSR_House 3
+43300 killhouse Latin_House 3
+43308 strikeobj NARADR 146 54 0 all MTNK
+43308 strikeobj NAPRIS 117 38 0 all MGTK
+43340 killhouse USSR_House 3
+43340 killhouse Latin_House 3
+43380 killhouse USSR_House 3
+43380 killhouse Latin_House 3
+43420 killhouse USSR_House 3
+43420 killhouse Latin_House 3
+43460 killhouse USSR_House 3
+43460 killhouse Latin_House 3
+43500 killhouse USSR_House 3
+43500 killhouse Latin_House 3
+43507 strikeobj NARADR 146 54 0 all MTNK
+43507 strikeobj NAPRIS 117 38 0 all MGTK
+43510 strikeobj NANRCT 129 23 0 all MTNK
+43510 strikeobj NALASR 126 67 0 all MGTK
+43540 killhouse USSR_House 3
+43540 killhouse Latin_House 3
+43580 killhouse USSR_House 3
+43580 killhouse Latin_House 3
+43620 killhouse USSR_House 3
+43620 killhouse Latin_House 3
+43660 killhouse USSR_House 3
+43660 killhouse Latin_House 3
+43700 killhouse USSR_House 3
+43700 killhouse Latin_House 3
+43709 strikeobj NANRCT 129 23 0 all MTNK
+43709 strikeobj NALASR 126 67 0 all MGTK
+43740 killhouse USSR_House 3
+43740 killhouse Latin_House 3
+43780 killhouse USSR_House 3
+43780 killhouse Latin_House 3
+43820 killhouse USSR_House 3
+43820 killhouse Latin_House 3
+43860 killhouse USSR_House 3
+43860 killhouse Latin_House 3
+43900 killhouse USSR_House 3
+43900 killhouse Latin_House 3
+43908 strikeobj NANRCT 129 23 0 all MTNK
+43908 strikeobj NALASR 126 67 0 all MGTK
+43940 killhouse USSR_House 3
+43940 killhouse Latin_House 3
+43980 killhouse USSR_House 3
+43980 killhouse Latin_House 3
+44020 killhouse USSR_House 3
+44020 killhouse Latin_House 3
+44060 killhouse USSR_House 3
+44060 killhouse Latin_House 3
+44100 killhouse USSR_House 3
+44100 killhouse Latin_House 3
+44107 strikeobj NANRCT 129 23 0 all MTNK
+44107 strikeobj NALASR 126 67 0 all MGTK
+44110 strikeobj NANRCT 156 50 0 all MTNK
+44110 strikeobj NALASR 130 67 0 all MGTK
+44140 killhouse USSR_House 3
+44140 killhouse Latin_House 3
+44180 killhouse USSR_House 3
+44180 killhouse Latin_House 3
+44220 killhouse USSR_House 3
+44220 killhouse Latin_House 3
+44260 killhouse USSR_House 3
+44260 killhouse Latin_House 3
+44300 killhouse USSR_House 3
+44300 killhouse Latin_House 3
+44309 strikeobj NANRCT 156 50 0 all MTNK
+44309 strikeobj NALASR 130 67 0 all MGTK
+44340 killhouse USSR_House 3
+44340 killhouse Latin_House 3
+44380 killhouse USSR_House 3
+44380 killhouse Latin_House 3
+44420 killhouse USSR_House 3
+44420 killhouse Latin_House 3
+44460 killhouse USSR_House 3
+44460 killhouse Latin_House 3
+44500 killhouse USSR_House 3
+44500 killhouse Latin_House 3
+44508 strikeobj NANRCT 156 50 0 all MTNK
+44508 strikeobj NALASR 130 67 0 all MGTK
+44540 killhouse USSR_House 3
+44540 killhouse Latin_House 3
+44580 killhouse USSR_House 3
+44580 killhouse Latin_House 3
+44620 killhouse USSR_House 3
+44620 killhouse Latin_House 3
+44660 killhouse USSR_House 3
+44660 killhouse Latin_House 3
+44700 killhouse USSR_House 3
+44700 killhouse Latin_House 3
+44707 strikeobj NANRCT 156 50 0 all MTNK
+44707 strikeobj NALASR 130 67 0 all MGTK
+44710 strikeobj NAPOWR 150 46 0 all MTNK
+44710 strikeobj NABNKR 123 67 0 all MGTK
+44740 killhouse USSR_House 3
+44740 killhouse Latin_House 3
+44780 killhouse USSR_House 3
+44780 killhouse Latin_House 3
+44820 killhouse USSR_House 3
+44820 killhouse Latin_House 3
+44860 killhouse USSR_House 3
+44860 killhouse Latin_House 3
+44900 killhouse USSR_House 3
+44900 killhouse Latin_House 3
+44909 strikeobj NAPOWR 150 46 0 all MTNK
+44909 strikeobj NABNKR 123 67 0 all MGTK
+44940 killhouse USSR_House 3
+44940 killhouse Latin_House 3
+44980 killhouse USSR_House 3
+44980 killhouse Latin_House 3
+45020 killhouse USSR_House 3
+45020 killhouse Latin_House 3
+45060 killhouse USSR_House 3
+45060 killhouse Latin_House 3
+45100 killhouse USSR_House 3
+45100 killhouse Latin_House 3
+45108 strikeobj NAPOWR 150 46 0 all MTNK
+45108 strikeobj NABNKR 123 67 0 all MGTK
+45140 killhouse USSR_House 3
+45140 killhouse Latin_House 3
+45180 killhouse USSR_House 3
+45180 killhouse Latin_House 3
+45220 killhouse USSR_House 3
+45220 killhouse Latin_House 3
+45260 killhouse USSR_House 3
+45260 killhouse Latin_House 3
+45300 killhouse USSR_House 3
+45300 killhouse Latin_House 3
+45307 strikeobj NAPOWR 150 46 0 all MTNK
+45307 strikeobj NABNKR 123 67 0 all MGTK
+45310 strikeobj NAPOWR 150 49 0 all MTNK
+45310 strikeobj NABNKR 132 67 0 all MGTK
+45340 killhouse USSR_House 3
+45340 killhouse Latin_House 3
+45380 killhouse USSR_House 3
+45380 killhouse Latin_House 3
+45420 killhouse USSR_House 3
+45420 killhouse Latin_House 3
+45460 killhouse USSR_House 3
+45460 killhouse Latin_House 3
+45500 killhouse USSR_House 3
+45500 killhouse Latin_House 3
+45509 strikeobj NAPOWR 150 49 0 all MTNK
+45509 strikeobj NABNKR 132 67 0 all MGTK
+45540 killhouse USSR_House 3
+45540 killhouse Latin_House 3
+45580 killhouse USSR_House 3
+45580 killhouse Latin_House 3
+45620 killhouse USSR_House 3
+45620 killhouse Latin_House 3
+45660 killhouse USSR_House 3
+45660 killhouse Latin_House 3
+45700 killhouse USSR_House 3
+45700 killhouse Latin_House 3
+45708 strikeobj NAPOWR 150 49 0 all MTNK
+45708 strikeobj NABNKR 132 67 0 all MGTK
+45740 killhouse USSR_House 3
+45740 killhouse Latin_House 3
+45780 killhouse USSR_House 3
+45780 killhouse Latin_House 3
+45820 killhouse USSR_House 3
+45820 killhouse Latin_House 3
+45860 killhouse USSR_House 3
+45860 killhouse Latin_House 3
+45900 killhouse USSR_House 3
+45900 killhouse Latin_House 3
+45907 strikeobj NAPOWR 150 49 0 all MTNK
+45907 strikeobj NABNKR 132 67 0 all MGTK
+45910 strikeobj NAMISL 122 23 0 all MTNK
+45910 strikeobj NALASR 118 34 0 all MGTK
+45940 killhouse USSR_House 3
+45940 killhouse Latin_House 3
+45980 killhouse USSR_House 3
+45980 killhouse Latin_House 3
+46020 killhouse USSR_House 3
+46020 killhouse Latin_House 3
+46060 killhouse USSR_House 3
+46060 killhouse Latin_House 3
+46100 killhouse USSR_House 3
+46100 killhouse Latin_House 3
+46109 strikeobj NAMISL 122 23 0 all MTNK
+46109 strikeobj NALASR 118 34 0 all MGTK
+46140 killhouse USSR_House 3
+46140 killhouse Latin_House 3
+46180 killhouse USSR_House 3
+46180 killhouse Latin_House 3
+46220 killhouse USSR_House 3
+46220 killhouse Latin_House 3
+46260 killhouse USSR_House 3
+46260 killhouse Latin_House 3
+46300 killhouse USSR_House 3
+46300 killhouse Latin_House 3
+46308 strikeobj NAMISL 122 23 0 all MTNK
+46308 strikeobj NALASR 118 34 0 all MGTK
+46340 killhouse USSR_House 3
+46340 killhouse Latin_House 3
+46380 killhouse USSR_House 3
+46380 killhouse Latin_House 3
+46420 killhouse USSR_House 3
+46420 killhouse Latin_House 3
+46460 killhouse USSR_House 3
+46460 killhouse Latin_House 3
+46500 killhouse USSR_House 3
+46500 killhouse Latin_House 3
+46507 strikeobj NAMISL 122 23 0 all MTNK
+46507 strikeobj NALASR 118 34 0 all MGTK
+46510 strikeobj NAHOSP 133 50 0 all MTNK
+46510 strikeobj NALASR 134 27 0 all MGTK
+46540 killhouse USSR_House 3
+46540 killhouse Latin_House 3
+46580 killhouse USSR_House 3
+46580 killhouse Latin_House 3
+46620 killhouse USSR_House 3
+46620 killhouse Latin_House 3
+46660 killhouse USSR_House 3
+46660 killhouse Latin_House 3
+46700 killhouse USSR_House 3
+46700 killhouse Latin_House 3
+46709 strikeobj NAHOSP 133 50 0 all MTNK
+46709 strikeobj NALASR 134 27 0 all MGTK
+46740 killhouse USSR_House 3
+46740 killhouse Latin_House 3
+46780 killhouse USSR_House 3
+46780 killhouse Latin_House 3
+46820 killhouse USSR_House 3
+46820 killhouse Latin_House 3
+46860 killhouse USSR_House 3
+46860 killhouse Latin_House 3
+46900 killhouse USSR_House 3
+46900 killhouse Latin_House 3
+46908 strikeobj NAHOSP 133 50 0 all MTNK
+46908 strikeobj NALASR 134 27 0 all MGTK
+46940 killhouse USSR_House 3
+46940 killhouse Latin_House 3
+46980 killhouse USSR_House 3
+46980 killhouse Latin_House 3
+47020 killhouse USSR_House 3
+47020 killhouse Latin_House 3
+47060 killhouse USSR_House 3
+47060 killhouse Latin_House 3
+47100 killhouse USSR_House 3
+47100 killhouse Latin_House 3
+47107 strikeobj NAHOSP 133 50 0 all MTNK
+47107 strikeobj NALASR 134 27 0 all MGTK
+47110 strikeobj NADRON 137 50 0 all MTNK
+47110 strikeobj TESLA 108 35 0 all MGTK
+47140 killhouse USSR_House 3
+47140 killhouse Latin_House 3
+47180 killhouse USSR_House 3
+47180 killhouse Latin_House 3
+47220 killhouse USSR_House 3
+47220 killhouse Latin_House 3
+47260 killhouse USSR_House 3
+47260 killhouse Latin_House 3
+47300 killhouse USSR_House 3
+47300 killhouse Latin_House 3
+47309 strikeobj NADRON 137 50 0 all MTNK
+47309 strikeobj TESLA 108 35 0 all MGTK
+47340 killhouse USSR_House 3
+47340 killhouse Latin_House 3
+47380 killhouse USSR_House 3
+47380 killhouse Latin_House 3
+47420 killhouse USSR_House 3
+47420 killhouse Latin_House 3
+47460 killhouse USSR_House 3
+47460 killhouse Latin_House 3
+47500 killhouse USSR_House 3
+47500 killhouse Latin_House 3
+47508 strikeobj NADRON 137 50 0 all MTNK
+47508 strikeobj TESLA 108 35 0 all MGTK
+47540 killhouse USSR_House 3
+47540 killhouse Latin_House 3
+47580 killhouse USSR_House 3
+47580 killhouse Latin_House 3
+47620 killhouse USSR_House 3
+47620 killhouse Latin_House 3
+47660 killhouse USSR_House 3
+47660 killhouse Latin_House 3
+47700 killhouse USSR_House 3
+47700 killhouse Latin_House 3
+47707 strikeobj NADRON 137 50 0 all MTNK
+47707 strikeobj TESLA 108 35 0 all MGTK
+47710 strikeobj NAFLAK 117 30 0 all MTNK
+47710 strikeobj TESLA 112 44 0 all MGTK
+47740 killhouse USSR_House 3
+47740 killhouse Latin_House 3
+47780 killhouse USSR_House 3
+47780 killhouse Latin_House 3
+47820 killhouse USSR_House 3
+47820 killhouse Latin_House 3
+47860 killhouse USSR_House 3
+47860 killhouse Latin_House 3
+47900 killhouse USSR_House 3
+47900 killhouse Latin_House 3
+47909 strikeobj NAFLAK 117 30 0 all MTNK
+47909 strikeobj TESLA 112 44 0 all MGTK
+47940 killhouse USSR_House 3
+47940 killhouse Latin_House 3
+47980 killhouse USSR_House 3
+47980 killhouse Latin_House 3
+48020 killhouse USSR_House 3
+48020 killhouse Latin_House 3
+48060 killhouse USSR_House 3
+48060 killhouse Latin_House 3
+48100 killhouse USSR_House 3
+48100 killhouse Latin_House 3
+48108 strikeobj NAFLAK 117 30 0 all MTNK
+48108 strikeobj TESLA 112 44 0 all MGTK
+48140 killhouse USSR_House 3
+48140 killhouse Latin_House 3
+48180 killhouse USSR_House 3
+48180 killhouse Latin_House 3
+48220 killhouse USSR_House 3
+48220 killhouse Latin_House 3
+48260 killhouse USSR_House 3
+48260 killhouse Latin_House 3
+48300 killhouse USSR_House 3
+48300 killhouse Latin_House 3
+48307 strikeobj NAFLAK 117 30 0 all MTNK
+48307 strikeobj TESLA 112 44 0 all MGTK
+48310 strikeobj NAFLAK 124 38 0 all MTNK
+48310 strikeobj NAFLAK 136 55 0 all MGTK
+48340 killhouse USSR_House 3
+48340 killhouse Latin_House 3
+48380 killhouse USSR_House 3
+48380 killhouse Latin_House 3
+48420 killhouse USSR_House 3
+48420 killhouse Latin_House 3
+48460 killhouse USSR_House 3
+48460 killhouse Latin_House 3
+48500 killhouse USSR_House 3
+48500 killhouse Latin_House 3
+48509 strikeobj NAFLAK 124 38 0 all MTNK
+48509 strikeobj NAFLAK 136 55 0 all MGTK
+48540 killhouse USSR_House 3
+48540 killhouse Latin_House 3
+48580 killhouse USSR_House 3
+48580 killhouse Latin_House 3
+48620 killhouse USSR_House 3
+48620 killhouse Latin_House 3
+48660 killhouse USSR_House 3
+48660 killhouse Latin_House 3
+48700 killhouse USSR_House 3
+48700 killhouse Latin_House 3
+48708 strikeobj NAFLAK 124 38 0 all MTNK
+48708 strikeobj NAFLAK 136 55 0 all MGTK
+48740 killhouse USSR_House 3
+48740 killhouse Latin_House 3
+48780 killhouse USSR_House 3
+48780 killhouse Latin_House 3
+48820 killhouse USSR_House 3
+48820 killhouse Latin_House 3
+48860 killhouse USSR_House 3
+48860 killhouse Latin_House 3
+48900 killhouse USSR_House 3
+48900 killhouse Latin_House 3
+48907 strikeobj NAFLAK 124 38 0 all MTNK
+48907 strikeobj NAFLAK 136 55 0 all MGTK
+48910 strikeobj NAFLAK 135 24 0 all MTNK
+48910 strikeobj NABNKR 115 49 0 all MGTK
+48940 killhouse USSR_House 3
+48940 killhouse Latin_House 3
+48980 killhouse USSR_House 3
+48980 killhouse Latin_House 3
+49020 killhouse USSR_House 3
+49020 killhouse Latin_House 3
+49060 killhouse USSR_House 3
+49060 killhouse Latin_House 3
+49100 killhouse USSR_House 3
+49100 killhouse Latin_House 3
+49109 strikeobj NAFLAK 135 24 0 all MTNK
+49109 strikeobj NABNKR 115 49 0 all MGTK
+49140 killhouse USSR_House 3
+49140 killhouse Latin_House 3
+49180 killhouse USSR_House 3
+49180 killhouse Latin_House 3
+49220 killhouse USSR_House 3
+49220 killhouse Latin_House 3
+49260 killhouse USSR_House 3
+49260 killhouse Latin_House 3
+49300 killhouse USSR_House 3
+49300 killhouse Latin_House 3
+49308 strikeobj NAFLAK 135 24 0 all MTNK
+49308 strikeobj NABNKR 115 49 0 all MGTK
+49340 killhouse USSR_House 3
+49340 killhouse Latin_House 3
+49380 killhouse USSR_House 3
+49380 killhouse Latin_House 3
+49420 killhouse USSR_House 3
+49420 killhouse Latin_House 3
+49460 killhouse USSR_House 3
+49460 killhouse Latin_House 3
+49500 killhouse USSR_House 3
+49500 killhouse Latin_House 3
+49507 strikeobj NAFLAK 135 24 0 all MTNK
+49507 strikeobj NABNKR 115 49 0 all MGTK
+49510 strikeobj NAFLAK 147 40 0 all MTNK
+49510 strikeobj NALASR 111 47 0 all MGTK
+49540 killhouse USSR_House 3
+49540 killhouse Latin_House 3
+49580 killhouse USSR_House 3
+49580 killhouse Latin_House 3
+49620 killhouse USSR_House 3
+49620 killhouse Latin_House 3
+49660 killhouse USSR_House 3
+49660 killhouse Latin_House 3
+49700 killhouse USSR_House 3
+49700 killhouse Latin_House 3
+49709 strikeobj NAFLAK 147 40 0 all MTNK
+49709 strikeobj NALASR 111 47 0 all MGTK
+49740 killhouse USSR_House 3
+49740 killhouse Latin_House 3
+49780 killhouse USSR_House 3
+49780 killhouse Latin_House 3
+49820 killhouse USSR_House 3
+49820 killhouse Latin_House 3
+49860 killhouse USSR_House 3
+49860 killhouse Latin_House 3
+49900 killhouse USSR_House 3
+49900 killhouse Latin_House 3
+49908 strikeobj NAFLAK 147 40 0 all MTNK
+49908 strikeobj NALASR 111 47 0 all MGTK
+49940 killhouse USSR_House 3
+49940 killhouse Latin_House 3
+49980 killhouse USSR_House 3
+49980 killhouse Latin_House 3
+50020 killhouse USSR_House 3
+50020 killhouse Latin_House 3
+50060 killhouse USSR_House 3
+50060 killhouse Latin_House 3
+50100 killhouse USSR_House 3
+50100 killhouse Latin_House 3
+50107 strikeobj NAFLAK 147 40 0 all MTNK
+50107 strikeobj NALASR 111 47 0 all MGTK
+50110 strikeobj NAFLAK 161 50 0 all MTNK
+50110 strikeobj NALASR 111 51 0 all MGTK
+50140 killhouse USSR_House 3
+50140 killhouse Latin_House 3
+50180 killhouse USSR_House 3
+50180 killhouse Latin_House 3
+50220 killhouse USSR_House 3
+50220 killhouse Latin_House 3
+50260 killhouse USSR_House 3
+50260 killhouse Latin_House 3
+50300 killhouse USSR_House 3
+50300 killhouse Latin_House 3
+50309 strikeobj NAFLAK 161 50 0 all MTNK
+50309 strikeobj NALASR 111 51 0 all MGTK
+50340 killhouse USSR_House 3
+50340 killhouse Latin_House 3
+50380 killhouse USSR_House 3
+50380 killhouse Latin_House 3
+50420 killhouse USSR_House 3
+50420 killhouse Latin_House 3
+50460 killhouse USSR_House 3
+50460 killhouse Latin_House 3
+50500 killhouse USSR_House 3
+50500 killhouse Latin_House 3
+50508 strikeobj NAFLAK 161 50 0 all MTNK
+50508 strikeobj NALASR 111 51 0 all MGTK
+50540 killhouse USSR_House 3
+50540 killhouse Latin_House 3
+50580 killhouse USSR_House 3
+50580 killhouse Latin_House 3
+50620 killhouse USSR_House 3
+50620 killhouse Latin_House 3
+50660 killhouse USSR_House 3
+50660 killhouse Latin_House 3
+50700 killhouse USSR_House 3
+50700 killhouse Latin_House 3
+50707 strikeobj NAFLAK 161 50 0 all MTNK
+50707 strikeobj NALASR 111 51 0 all MGTK
+50710 strikeobj NAFLAK 151 53 0 all MTNK
+50710 strikeobj NAGATE_A 127 66 0 all MGTK
+50740 killhouse USSR_House 3
+50740 killhouse Latin_House 3
+50780 killhouse USSR_House 3
+50780 killhouse Latin_House 3
+50820 killhouse USSR_House 3
+50820 killhouse Latin_House 3
+50860 killhouse USSR_House 3
+50860 killhouse Latin_House 3
+50900 killhouse USSR_House 3
+50900 killhouse Latin_House 3
+50909 strikeobj NAFLAK 151 53 0 all MTNK
+50909 strikeobj NAGATE_A 127 66 0 all MGTK
+50940 killhouse USSR_House 3
+50940 killhouse Latin_House 3
+50980 killhouse USSR_House 3
+50980 killhouse Latin_House 3
+51020 killhouse USSR_House 3
+51020 killhouse Latin_House 3
+51060 killhouse USSR_House 3
+51060 killhouse Latin_House 3
+51100 killhouse USSR_House 3
+51100 killhouse Latin_House 3
+51108 strikeobj NAFLAK 151 53 0 all MTNK
+51108 strikeobj NAGATE_A 127 66 0 all MGTK
+51140 killhouse USSR_House 3
+51140 killhouse Latin_House 3
+51180 killhouse USSR_House 3
+51180 killhouse Latin_House 3
+51220 killhouse USSR_House 3
+51220 killhouse Latin_House 3
+51260 killhouse USSR_House 3
+51260 killhouse Latin_House 3
+51300 killhouse USSR_House 3
+51300 killhouse Latin_House 3
+51307 strikeobj NAFLAK 151 53 0 all MTNK
+51307 strikeobj NAGATE_A 127 66 0 all MGTK
+51310 strikeobj NASPOT 144 49 0 all MTNK
+51310 strikeobj NAGATE_A 109 36 0 all MGTK
+51340 killhouse USSR_House 3
+51340 killhouse Latin_House 3
+51380 killhouse USSR_House 3
+51380 killhouse Latin_House 3
+51420 killhouse USSR_House 3
+51420 killhouse Latin_House 3
+51460 killhouse USSR_House 3
+51460 killhouse Latin_House 3
+51500 killhouse USSR_House 3
+51500 killhouse Latin_House 3
+51509 strikeobj NASPOT 144 49 0 all MTNK
+51509 strikeobj NAGATE_A 109 36 0 all MGTK
+51540 killhouse USSR_House 3
+51540 killhouse Latin_House 3
+51580 killhouse USSR_House 3
+51580 killhouse Latin_House 3
+51620 killhouse USSR_House 3
+51620 killhouse Latin_House 3
+51660 killhouse USSR_House 3
+51660 killhouse Latin_House 3
+51700 killhouse USSR_House 3
+51700 killhouse Latin_House 3
+51708 strikeobj NASPOT 144 49 0 all MTNK
+51708 strikeobj NAGATE_A 109 36 0 all MGTK
+51740 killhouse USSR_House 3
+51740 killhouse Latin_House 3
+51780 killhouse USSR_House 3
+51780 killhouse Latin_House 3
+51820 killhouse USSR_House 3
+51820 killhouse Latin_House 3
+51860 killhouse USSR_House 3
+51860 killhouse Latin_House 3
+51900 killhouse USSR_House 3
+51900 killhouse Latin_House 3
+51907 strikeobj NASPOT 144 49 0 all MTNK
+51907 strikeobj NAGATE_A 109 36 0 all MGTK
+51910 strikeobj NASPOT 113 40 0 all MTNK
+51910 strikeobj NAGATE_A 134 40 0 all MGTK
+51940 killhouse USSR_House 3
+51940 killhouse Latin_House 3
+51980 killhouse USSR_House 3
+51980 killhouse Latin_House 3
+52020 killhouse USSR_House 3
+52020 killhouse Latin_House 3
+52060 killhouse USSR_House 3
+52060 killhouse Latin_House 3
+52100 killhouse USSR_House 3
+52100 killhouse Latin_House 3
+52109 strikeobj NASPOT 113 40 0 all MTNK
+52109 strikeobj NAGATE_A 134 40 0 all MGTK
+52140 killhouse USSR_House 3
+52140 killhouse Latin_House 3
+52180 killhouse USSR_House 3
+52180 killhouse Latin_House 3
+52220 killhouse USSR_House 3
+52220 killhouse Latin_House 3
+52260 killhouse USSR_House 3
+52260 killhouse Latin_House 3
+52300 killhouse USSR_House 3
+52300 killhouse Latin_House 3
+52308 strikeobj NASPOT 113 40 0 all MTNK
+52308 strikeobj NAGATE_A 134 40 0 all MGTK
+52340 killhouse USSR_House 3
+52340 killhouse Latin_House 3
+52380 killhouse USSR_House 3
+52380 killhouse Latin_House 3
+52420 killhouse USSR_House 3
+52420 killhouse Latin_House 3
+52460 killhouse USSR_House 3
+52460 killhouse Latin_House 3
+52500 killhouse USSR_House 3
+52500 killhouse Latin_House 3
+52507 strikeobj NASPOT 113 40 0 all MTNK
+52507 strikeobj NAGATE_A 134 40 0 all MGTK
+52510 strikeobj NASPOT 122 57 0 all MTNK
+52510 strikeobj NAGATE_B 112 48 0 all MGTK
+52540 killhouse USSR_House 3
+52540 killhouse Latin_House 3
+52580 killhouse USSR_House 3
+52580 killhouse Latin_House 3
+52620 killhouse USSR_House 3
+52620 killhouse Latin_House 3
+52660 killhouse USSR_House 3
+52660 killhouse Latin_House 3
+52700 killhouse USSR_House 3
+52700 killhouse Latin_House 3
+52709 strikeobj NASPOT 122 57 0 all MTNK
+52709 strikeobj NAGATE_B 112 48 0 all MGTK
+52740 killhouse USSR_House 3
+52740 killhouse Latin_House 3
+52780 killhouse USSR_House 3
+52780 killhouse Latin_House 3
+52820 killhouse USSR_House 3
+52820 killhouse Latin_House 3
+52860 killhouse USSR_House 3
+52860 killhouse Latin_House 3
+52900 killhouse USSR_House 3
+52900 killhouse Latin_House 3
+52908 strikeobj NASPOT 122 57 0 all MTNK
+52908 strikeobj NAGATE_B 112 48 0 all MGTK
+52940 killhouse USSR_House 3
+52940 killhouse Latin_House 3
+52980 killhouse USSR_House 3
+52980 killhouse Latin_House 3
+53020 killhouse USSR_House 3
+53020 killhouse Latin_House 3
+53060 killhouse USSR_House 3
+53060 killhouse Latin_House 3
+53100 killhouse USSR_House 3
+53100 killhouse Latin_House 3
+53107 strikeobj NASPOT 122 57 0 all MTNK
+53107 strikeobj NAGATE_B 112 48 0 all MGTK
+53110 strikeobj NASPOT 111 66 0 all MTNK
+53110 strikeobj CARUFGL 117 36 0 all MGTK
+53140 killhouse USSR_House 3
+53140 killhouse Latin_House 3
+53180 killhouse USSR_House 3
+53180 killhouse Latin_House 3
+53220 killhouse USSR_House 3
+53220 killhouse Latin_House 3
+53260 killhouse USSR_House 3
+53260 killhouse Latin_House 3
+53300 killhouse USSR_House 3
+53300 killhouse Latin_House 3
+53309 strikeobj NASPOT 111 66 0 all MTNK
+53309 strikeobj CARUFGL 117 36 0 all MGTK
+53340 killhouse USSR_House 3
+53340 killhouse Latin_House 3
+53380 killhouse USSR_House 3
+53380 killhouse Latin_House 3
+53420 killhouse USSR_House 3
+53420 killhouse Latin_House 3
+53460 killhouse USSR_House 3
+53460 killhouse Latin_House 3
+53500 killhouse USSR_House 3
+53500 killhouse Latin_House 3
+53508 strikeobj NASPOT 111 66 0 all MTNK
+53508 strikeobj CARUFGL 117 36 0 all MGTK
+53540 killhouse USSR_House 3
+53540 killhouse Latin_House 3
+53580 killhouse USSR_House 3
+53580 killhouse Latin_House 3
+53620 killhouse USSR_House 3
+53620 killhouse Latin_House 3
+53660 killhouse USSR_House 3
+53660 killhouse Latin_House 3
+53700 killhouse USSR_House 3
+53700 killhouse Latin_House 3
+53707 strikeobj NASPOT 111 66 0 all MTNK
+53707 strikeobj CARUFGL 117 36 0 all MGTK
+53710 strikeobj NAFLAK 115 44 0 all MTNK
+53710 strikeobj CARUFGL 130 41 0 all MGTK
+53740 killhouse USSR_House 3
+53740 killhouse Latin_House 3
+53780 killhouse USSR_House 3
+53780 killhouse Latin_House 3
+53820 killhouse USSR_House 3
+53820 killhouse Latin_House 3
+53860 killhouse USSR_House 3
+53860 killhouse Latin_House 3
+53900 killhouse USSR_House 3
+53900 killhouse Latin_House 3
+53909 strikeobj NAFLAK 115 44 0 all MTNK
+53909 strikeobj CARUFGL 130 41 0 all MGTK
+53940 killhouse USSR_House 3
+53940 killhouse Latin_House 3
+53980 killhouse USSR_House 3
+53980 killhouse Latin_House 3
+54020 killhouse USSR_House 3
+54020 killhouse Latin_House 3
+54060 killhouse USSR_House 3
+54060 killhouse Latin_House 3
+54100 killhouse USSR_House 3
+54100 killhouse Latin_House 3
+54108 strikeobj NAFLAK 115 44 0 all MTNK
+54108 strikeobj CARUFGL 130 41 0 all MGTK
+54140 killhouse USSR_House 3
+54140 killhouse Latin_House 3
+54180 killhouse USSR_House 3
+54180 killhouse Latin_House 3
+54220 killhouse USSR_House 3
+54220 killhouse Latin_House 3
+54260 killhouse USSR_House 3
+54260 killhouse Latin_House 3
+54300 killhouse USSR_House 3
+54300 killhouse Latin_House 3
+54307 strikeobj NAFLAK 115 44 0 all MTNK
+54307 strikeobj CARUFGL 130 41 0 all MGTK
+54310 strikeobj NAFLAK 108 57 0 all MTNK
+54310 strikeobj CARUFGL 129 60 0 all MGTK
+54340 killhouse USSR_House 3
+54340 killhouse Latin_House 3
+54380 killhouse USSR_House 3
+54380 killhouse Latin_House 3
+54420 killhouse USSR_House 3
+54420 killhouse Latin_House 3
+54460 killhouse USSR_House 3
+54460 killhouse Latin_House 3
+54500 killhouse USSR_House 3
+54500 killhouse Latin_House 3
+54509 strikeobj NAFLAK 108 57 0 all MTNK
+54509 strikeobj CARUFGL 129 60 0 all MGTK
+54540 killhouse USSR_House 3
+54540 killhouse Latin_House 3
+54580 killhouse USSR_House 3
+54580 killhouse Latin_House 3
+54620 killhouse USSR_House 3
+54620 killhouse Latin_House 3
+54660 killhouse USSR_House 3
+54660 killhouse Latin_House 3
+54700 killhouse USSR_House 3
+54700 killhouse Latin_House 3
+54708 strikeobj NAFLAK 108 57 0 all MTNK
+54708 strikeobj CARUFGL 129 60 0 all MGTK
+54740 killhouse USSR_House 3
+54740 killhouse Latin_House 3
+54780 killhouse USSR_House 3
+54780 killhouse Latin_House 3
+54820 killhouse USSR_House 3
+54820 killhouse Latin_House 3
+54860 killhouse USSR_House 3
+54860 killhouse Latin_House 3
+54900 killhouse USSR_House 3
+54900 killhouse Latin_House 3
+54907 strikeobj NAFLAK 108 57 0 all MTNK
+54907 strikeobj CARUFGL 129 60 0 all MGTK
+54910 strikeobj NAFLAK 118 66 0 all MTNK
+54910 strikeobj NAPOWR 150 46 0 all MGTK
+54940 killhouse USSR_House 3
+54940 killhouse Latin_House 3
+54980 killhouse USSR_House 3
+54980 killhouse Latin_House 3
+55020 killhouse USSR_House 3
+55020 killhouse Latin_House 3
+55060 killhouse USSR_House 3
+55060 killhouse Latin_House 3
+55100 killhouse USSR_House 3
+55100 killhouse Latin_House 3
+55109 strikeobj NAFLAK 118 66 0 all MTNK
+55109 strikeobj NAPOWR 150 46 0 all MGTK
+55140 killhouse USSR_House 3
+55140 killhouse Latin_House 3
+55180 killhouse USSR_House 3
+55180 killhouse Latin_House 3
+55220 killhouse USSR_House 3
+55220 killhouse Latin_House 3
+55260 killhouse USSR_House 3
+55260 killhouse Latin_House 3
+55300 killhouse USSR_House 3
+55300 killhouse Latin_House 3
+55308 strikeobj NAFLAK 118 66 0 all MTNK
+55308 strikeobj NAPOWR 150 46 0 all MGTK
+55340 killhouse USSR_House 3
+55340 killhouse Latin_House 3
+55380 killhouse USSR_House 3
+55380 killhouse Latin_House 3
+55420 killhouse USSR_House 3
+55420 killhouse Latin_House 3
+55460 killhouse USSR_House 3
+55460 killhouse Latin_House 3
+55500 killhouse USSR_House 3
+55500 killhouse Latin_House 3
+55507 strikeobj NAFLAK 118 66 0 all MTNK
+55507 strikeobj NAPOWR 150 46 0 all MGTK
+55510 strikeobj CARUFGL 135 37 0 all MTNK
+55510 strikeobj NAPOWR 150 49 0 all MGTK
+55540 killhouse USSR_House 3
+55540 killhouse Latin_House 3
+55580 killhouse USSR_House 3
+55580 killhouse Latin_House 3
+55620 killhouse USSR_House 3
+55620 killhouse Latin_House 3
+55660 killhouse USSR_House 3
+55660 killhouse Latin_House 3
+55700 killhouse USSR_House 3
+55700 killhouse Latin_House 3
+55709 strikeobj CARUFGL 135 37 0 all MTNK
+55709 strikeobj NAPOWR 150 49 0 all MGTK
+55740 killhouse USSR_House 3
+55740 killhouse Latin_House 3
+55780 killhouse USSR_House 3
+55780 killhouse Latin_House 3
+55820 killhouse USSR_House 3
+55820 killhouse Latin_House 3
+55860 killhouse USSR_House 3
+55860 killhouse Latin_House 3
+55900 killhouse USSR_House 3
+55900 killhouse Latin_House 3
+55908 strikeobj CARUFGL 135 37 0 all MTNK
+55908 strikeobj NAPOWR 150 49 0 all MGTK
+55940 killhouse USSR_House 3
+55940 killhouse Latin_House 3
+55980 killhouse USSR_House 3
+55980 killhouse Latin_House 3
+56020 killhouse USSR_House 3
+56020 killhouse Latin_House 3
+56060 killhouse USSR_House 3
+56060 killhouse Latin_House 3
+56100 killhouse USSR_House 3
+56100 killhouse Latin_House 3
+56107 strikeobj CARUFGL 135 37 0 all MTNK
+56107 strikeobj NAPOWR 150 49 0 all MGTK
+56110 strikeobj CARUFGL 139 41 0 all MTNK
+56110 strikeobj NANRCT 156 50 0 all MGTK
+56140 killhouse USSR_House 3
+56140 killhouse Latin_House 3
+56180 killhouse USSR_House 3
+56180 killhouse Latin_House 3
+56220 killhouse USSR_House 3
+56220 killhouse Latin_House 3
+56260 killhouse USSR_House 3
+56260 killhouse Latin_House 3
+56300 killhouse USSR_House 3
+56300 killhouse Latin_House 3
+56309 strikeobj CARUFGL 139 41 0 all MTNK
+56309 strikeobj NANRCT 156 50 0 all MGTK
+56340 killhouse USSR_House 3
+56340 killhouse Latin_House 3
+56380 killhouse USSR_House 3
+56380 killhouse Latin_House 3
+56420 killhouse USSR_House 3
+56420 killhouse Latin_House 3
+56460 killhouse USSR_House 3
+56460 killhouse Latin_House 3
+56500 killhouse USSR_House 3
+56500 killhouse Latin_House 3
+56508 strikeobj CARUFGL 139 41 0 all MTNK
+56508 strikeobj NANRCT 156 50 0 all MGTK
+56540 killhouse USSR_House 3
+56540 killhouse Latin_House 3
+56580 killhouse USSR_House 3
+56580 killhouse Latin_House 3
+56620 killhouse USSR_House 3
+56620 killhouse Latin_House 3
+56660 killhouse USSR_House 3
+56660 killhouse Latin_House 3
+56700 killhouse USSR_House 3
+56700 killhouse Latin_House 3
+56707 strikeobj CARUFGL 139 41 0 all MTNK
+56707 strikeobj NANRCT 156 50 0 all MGTK
+56710 strikeobj CARUFGL 144 47 0 all MTNK
+56710 strikeobj NAAIR 146 46 0 all MGTK
+56740 killhouse USSR_House 3
+56740 killhouse Latin_House 3
+56780 killhouse USSR_House 3
+56780 killhouse Latin_House 3
+56820 killhouse USSR_House 3
+56820 killhouse Latin_House 3
+56860 killhouse USSR_House 3
+56860 killhouse Latin_House 3
+56900 killhouse USSR_House 3
+56900 killhouse Latin_House 3
+56909 strikeobj CARUFGL 144 47 0 all MTNK
+56909 strikeobj NAAIR 146 46 0 all MGTK
+56940 killhouse USSR_House 3
+56940 killhouse Latin_House 3
+56980 killhouse USSR_House 3
+56980 killhouse Latin_House 3
+57020 killhouse USSR_House 3
+57020 killhouse Latin_House 3
+57060 killhouse USSR_House 3
+57060 killhouse Latin_House 3
+57100 killhouse USSR_House 3
+57100 killhouse Latin_House 3
+57108 strikeobj CARUFGL 144 47 0 all MTNK
+57108 strikeobj NAAIR 146 46 0 all MGTK
+57140 killhouse USSR_House 3
+57140 killhouse Latin_House 3
+57180 killhouse USSR_House 3
+57180 killhouse Latin_House 3
+57220 killhouse USSR_House 3
+57220 killhouse Latin_House 3
+57260 killhouse USSR_House 3
+57260 killhouse Latin_House 3
+57300 killhouse USSR_House 3
+57300 killhouse Latin_House 3
+57307 strikeobj CARUFGL 144 47 0 all MTNK
+57307 strikeobj NAAIR 146 46 0 all MGTK
+57310 strikeobj NAHAND 77 74 0 all MTNK
+57310 strikeobj NARADR 146 54 0 all MGTK
+57340 killhouse USSR_House 3
+57340 killhouse Latin_House 3
+57380 killhouse USSR_House 3
+57380 killhouse Latin_House 3
+57420 killhouse USSR_House 3
+57420 killhouse Latin_House 3
+57460 killhouse USSR_House 3
+57460 killhouse Latin_House 3
+57500 killhouse USSR_House 3
+57500 killhouse Latin_House 3
+57509 strikeobj NAHAND 77 74 0 all MTNK
+57509 strikeobj NARADR 146 54 0 all MGTK
+57540 killhouse USSR_House 3
+57540 killhouse Latin_House 3
+57580 killhouse USSR_House 3
+57580 killhouse Latin_House 3
+57620 killhouse USSR_House 3
+57620 killhouse Latin_House 3
+57660 killhouse USSR_House 3
+57660 killhouse Latin_House 3
+57700 killhouse USSR_House 3
+57700 killhouse Latin_House 3
+57708 strikeobj NAHAND 77 74 0 all MTNK
+57708 strikeobj NARADR 146 54 0 all MGTK
+57740 killhouse USSR_House 3
+57740 killhouse Latin_House 3
+57780 killhouse USSR_House 3
+57780 killhouse Latin_House 3
+57820 killhouse USSR_House 3
+57820 killhouse Latin_House 3
+57860 killhouse USSR_House 3
+57860 killhouse Latin_House 3
+57900 killhouse USSR_House 3
+57900 killhouse Latin_House 3
+57907 strikeobj NAHAND 77 74 0 all MTNK
+57907 strikeobj NARADR 146 54 0 all MGTK
+57910 strikeobj NAREFN 71 81 0 all MTNK
+57910 strikeobj NAAIR 140 46 0 all MGTK
+57940 killhouse USSR_House 3
+57940 killhouse Latin_House 3
+57980 killhouse USSR_House 3
+57980 killhouse Latin_House 3
+58020 killhouse USSR_House 3
+58020 killhouse Latin_House 3
+58060 killhouse USSR_House 3
+58060 killhouse Latin_House 3
+58100 killhouse USSR_House 3
+58100 killhouse Latin_House 3
+58109 strikeobj NAREFN 71 81 0 all MTNK
+58109 strikeobj NAAIR 140 46 0 all MGTK
+58140 killhouse USSR_House 3
+58140 killhouse Latin_House 3
+58180 killhouse USSR_House 3
+58180 killhouse Latin_House 3
+58220 killhouse USSR_House 3
+58220 killhouse Latin_House 3
+58260 killhouse USSR_House 3
+58260 killhouse Latin_House 3
+58300 killhouse USSR_House 3
+58300 killhouse Latin_House 3
+58308 strikeobj NAREFN 71 81 0 all MTNK
+58308 strikeobj NAAIR 140 46 0 all MGTK
+58340 killhouse USSR_House 3
+58340 killhouse Latin_House 3
+58380 killhouse USSR_House 3
+58380 killhouse Latin_House 3
+58420 killhouse USSR_House 3
+58420 killhouse Latin_House 3
+58460 killhouse USSR_House 3
+58460 killhouse Latin_House 3
+58500 killhouse USSR_House 3
+58500 killhouse Latin_House 3
+58507 strikeobj NAREFN 71 81 0 all MTNK
+58507 strikeobj NAAIR 140 46 0 all MGTK
+58510 strikeobj NAPOWR 80 81 0 all MTNK
+58510 strikeobj NAREFN 129 30 0 all MGTK
+58540 killhouse USSR_House 3
+58540 killhouse Latin_House 3
+58580 killhouse USSR_House 3
+58580 killhouse Latin_House 3
+58620 killhouse USSR_House 3
+58620 killhouse Latin_House 3
+58660 killhouse USSR_House 3
+58660 killhouse Latin_House 3
+58700 killhouse USSR_House 3
+58700 killhouse Latin_House 3
+58709 strikeobj NAPOWR 80 81 0 all MTNK
+58709 strikeobj NAREFN 129 30 0 all MGTK
+58740 killhouse USSR_House 3
+58740 killhouse Latin_House 3
+58780 killhouse USSR_House 3
+58780 killhouse Latin_House 3
+58820 killhouse USSR_House 3
+58820 killhouse Latin_House 3
+58860 killhouse USSR_House 3
+58860 killhouse Latin_House 3
+58900 killhouse USSR_House 3
+58900 killhouse Latin_House 3
+58908 strikeobj NAPOWR 80 81 0 all MTNK
+58908 strikeobj NAREFN 129 30 0 all MGTK
+58940 killhouse USSR_House 3
+58940 killhouse Latin_House 3
+58980 killhouse USSR_House 3
+58980 killhouse Latin_House 3
+59020 killhouse USSR_House 3
+59020 killhouse Latin_House 3
+59060 killhouse USSR_House 3
+59060 killhouse Latin_House 3
+59100 killhouse USSR_House 3
+59100 killhouse Latin_House 3
+59107 strikeobj NAPOWR 80 81 0 all MTNK
+59107 strikeobj NAREFN 129 30 0 all MGTK
+59110 strikeobj NAPOWR 80 84 0 all MTNK
+59110 strikeobj NATECHR 129 36 0 all MGTK
+59140 killhouse USSR_House 3
+59140 killhouse Latin_House 3
+59180 killhouse USSR_House 3
+59180 killhouse Latin_House 3
+59220 killhouse USSR_House 3
+59220 killhouse Latin_House 3
+59260 killhouse USSR_House 3
+59260 killhouse Latin_House 3
+59300 killhouse USSR_House 3
+59300 killhouse Latin_House 3
+59309 strikeobj NAPOWR 80 84 0 all MTNK
+59309 strikeobj NATECHR 129 36 0 all MGTK
+59340 killhouse USSR_House 3
+59340 killhouse Latin_House 3
+59380 killhouse USSR_House 3
+59380 killhouse Latin_House 3
+59420 killhouse USSR_House 3
+59420 killhouse Latin_House 3
+59460 killhouse USSR_House 3
+59460 killhouse Latin_House 3
+59500 killhouse USSR_House 3
+59500 killhouse Latin_House 3
+59508 strikeobj NAPOWR 80 84 0 all MTNK
+59508 strikeobj NATECHR 129 36 0 all MGTK
+59540 killhouse USSR_House 3
+59540 killhouse Latin_House 3
+59580 killhouse USSR_House 3
+59580 killhouse Latin_House 3
+59620 killhouse USSR_House 3
+59620 killhouse Latin_House 3
+59660 killhouse USSR_House 3
+59660 killhouse Latin_House 3
+59700 killhouse USSR_House 3
+59700 killhouse Latin_House 3
+59707 strikeobj NAPOWR 80 84 0 all MTNK
+59707 strikeobj NATECHR 129 36 0 all MGTK
+59710 strikeobj NAFLAK 72 85 0 all MTNK
+59710 strikeobj NALASR 78 88 0 all MGTK
+59740 killhouse USSR_House 3
+59740 killhouse Latin_House 3
+59780 killhouse USSR_House 3
+59780 killhouse Latin_House 3
+59820 killhouse USSR_House 3
+59820 killhouse Latin_House 3
+59860 killhouse USSR_House 3
+59860 killhouse Latin_House 3
+59900 killhouse USSR_House 3
+59900 killhouse Latin_House 3
+59909 strikeobj NAFLAK 72 85 0 all MTNK
+59909 strikeobj NALASR 78 88 0 all MGTK
+59940 killhouse USSR_House 3
+59940 killhouse Latin_House 3
+59980 killhouse USSR_House 3
+59980 killhouse Latin_House 3
+60020 killhouse USSR_House 3
+60020 killhouse Latin_House 3
+60060 killhouse USSR_House 3
+60060 killhouse Latin_House 3
+60100 killhouse USSR_House 3
+60100 killhouse Latin_House 3
+60108 strikeobj NAFLAK 72 85 0 all MTNK
+60108 strikeobj NALASR 78 88 0 all MGTK
+60140 killhouse USSR_House 3
+60140 killhouse Latin_House 3
+60180 killhouse USSR_House 3
+60180 killhouse Latin_House 3
+60220 killhouse USSR_House 3
+60220 killhouse Latin_House 3
+60260 killhouse USSR_House 3
+60260 killhouse Latin_House 3
+60300 killhouse USSR_House 3
+60300 killhouse Latin_House 3
+60307 strikeobj NAFLAK 72 85 0 all MTNK
+60307 strikeobj NALASR 78 88 0 all MGTK
+60310 strikeobj NASPOT 69 87 0 all MTNK
+60310 strikeobj NALASR 73 88 0 all MGTK
+60340 killhouse USSR_House 3
+60340 killhouse Latin_House 3
+60380 killhouse USSR_House 3
+60380 killhouse Latin_House 3
+60420 killhouse USSR_House 3
+60420 killhouse Latin_House 3
+60460 killhouse USSR_House 3
+60460 killhouse Latin_House 3
+60500 killhouse USSR_House 3
+60500 killhouse Latin_House 3
+60509 strikeobj NASPOT 69 87 0 all MTNK
+60509 strikeobj NALASR 73 88 0 all MGTK
+60540 killhouse USSR_House 3
+60540 killhouse Latin_House 3
+60580 killhouse USSR_House 3
+60580 killhouse Latin_House 3
+60620 killhouse USSR_House 3
+60620 killhouse Latin_House 3
+60660 killhouse USSR_House 3
+60660 killhouse Latin_House 3
+60700 killhouse USSR_House 3
+60700 killhouse Latin_House 3
+60708 strikeobj NASPOT 69 87 0 all MTNK
+60708 strikeobj NALASR 73 88 0 all MGTK
+60740 killhouse USSR_House 3
+60740 killhouse Latin_House 3
+60780 killhouse USSR_House 3
+60780 killhouse Latin_House 3
+60820 killhouse USSR_House 3
+60820 killhouse Latin_House 3
+60860 killhouse USSR_House 3
+60860 killhouse Latin_House 3
+60900 killhouse USSR_House 3
+60900 killhouse Latin_House 3
+60907 strikeobj NASPOT 69 87 0 all MTNK
+60907 strikeobj NALASR 73 88 0 all MGTK
+60910 strikeobj NACNST 122 30 0 all MTNK
+60910 strikeobj NALASR 69 74 0 all MGTK
+60940 killhouse USSR_House 3
+60940 killhouse Latin_House 3
+60980 killhouse USSR_House 3
+60980 killhouse Latin_House 3
+61020 killhouse USSR_House 3
+61020 killhouse Latin_House 3
+61060 killhouse USSR_House 3
+61060 killhouse Latin_House 3
+61100 killhouse USSR_House 3
+61100 killhouse Latin_House 3
+61109 strikeobj NACNST 122 30 0 all MTNK
+61109 strikeobj NALASR 69 74 0 all MGTK
+61140 killhouse USSR_House 3
+61140 killhouse Latin_House 3
+61180 killhouse USSR_House 3
+61180 killhouse Latin_House 3
+61220 killhouse USSR_House 3
+61220 killhouse Latin_House 3
+61260 killhouse USSR_House 3
+61260 killhouse Latin_House 3
+61300 killhouse USSR_House 3
+61300 killhouse Latin_House 3
+61308 strikeobj NACNST 122 30 0 all MTNK
+61308 strikeobj NALASR 69 74 0 all MGTK
+61340 killhouse USSR_House 3
+61340 killhouse Latin_House 3
+61380 killhouse USSR_House 3
+61380 killhouse Latin_House 3
+61420 killhouse USSR_House 3
+61420 killhouse Latin_House 3
+61460 killhouse USSR_House 3
+61460 killhouse Latin_House 3
+61500 killhouse USSR_House 3
+61500 killhouse Latin_House 3
+61507 strikeobj NACNST 122 30 0 all MTNK
+61507 strikeobj NALASR 69 74 0 all MGTK
+61510 strikeobj NAWEAP 131 59 0 all MTNK
+61510 strikeobj NALASR 71 104 0 all MGTK
+61540 killhouse USSR_House 3
+61540 killhouse Latin_House 3
+61580 killhouse USSR_House 3
+61580 killhouse Latin_House 3
+61620 killhouse USSR_House 3
+61620 killhouse Latin_House 3
+61660 killhouse USSR_House 3
+61660 killhouse Latin_House 3
+61700 killhouse USSR_House 3
+61700 killhouse Latin_House 3
+61709 strikeobj NAWEAP 131 59 0 all MTNK
+61709 strikeobj NALASR 71 104 0 all MGTK
+61740 killhouse USSR_House 3
+61740 killhouse Latin_House 3
+61780 killhouse USSR_House 3
+61780 killhouse Latin_House 3
+61820 killhouse USSR_House 3
+61820 killhouse Latin_House 3
+61860 killhouse USSR_House 3
+61860 killhouse Latin_House 3
+61900 killhouse USSR_House 3
+61900 killhouse Latin_House 3
+61908 strikeobj NAWEAP 131 59 0 all MTNK
+61908 strikeobj NALASR 71 104 0 all MGTK
+61940 killhouse USSR_House 3
+61940 killhouse Latin_House 3
+61980 killhouse USSR_House 3
+61980 killhouse Latin_House 3
+62020 killhouse USSR_House 3
+62020 killhouse Latin_House 3
+62060 killhouse USSR_House 3
+62060 killhouse Latin_House 3
+62100 killhouse USSR_House 3
+62100 killhouse Latin_House 3
+62107 strikeobj NAWEAP 131 59 0 all MTNK
+62107 strikeobj NALASR 71 104 0 all MGTK
+62110 strikeobj NAHAND 112 33 0 all MTNK
+62110 strikeobj NAHAND 77 74 0 all MGTK
+62140 killhouse USSR_House 3
+62140 killhouse Latin_House 3
+62180 killhouse USSR_House 3
+62180 killhouse Latin_House 3
+62220 killhouse USSR_House 3
+62220 killhouse Latin_House 3
+62260 killhouse USSR_House 3
+62260 killhouse Latin_House 3
+62300 killhouse USSR_House 3
+62300 killhouse Latin_House 3
+62309 strikeobj NAHAND 112 33 0 all MTNK
+62309 strikeobj NAHAND 77 74 0 all MGTK
+62340 killhouse USSR_House 3
+62340 killhouse Latin_House 3
+62380 killhouse USSR_House 3
+62380 killhouse Latin_House 3
+62420 killhouse USSR_House 3
+62420 killhouse Latin_House 3
+62460 killhouse USSR_House 3
+62460 killhouse Latin_House 3
+62500 killhouse USSR_House 3
+62500 killhouse Latin_House 3
+62508 strikeobj NAHAND 112 33 0 all MTNK
+62508 strikeobj NAHAND 77 74 0 all MGTK
+62540 killhouse USSR_House 3
+62540 killhouse Latin_House 3
+62580 killhouse USSR_House 3
+62580 killhouse Latin_House 3
+62620 killhouse USSR_House 3
+62620 killhouse Latin_House 3
+62660 killhouse USSR_House 3
+62660 killhouse Latin_House 3
+62700 killhouse USSR_House 3
+62700 killhouse Latin_House 3
+62707 strikeobj NAHAND 112 33 0 all MTNK
+62707 strikeobj NAHAND 77 74 0 all MGTK
+62710 strikeobj NAREFN 129 30 0 all MTNK
+62710 strikeobj NAREFN 71 81 0 all MGTK
+62740 killhouse USSR_House 3
+62740 killhouse Latin_House 3
+62780 killhouse USSR_House 3
+62780 killhouse Latin_House 3
+62820 killhouse USSR_House 3
+62820 killhouse Latin_House 3
+62860 killhouse USSR_House 3
+62860 killhouse Latin_House 3
+62900 killhouse USSR_House 3
+62900 killhouse Latin_House 3
+62909 strikeobj NAREFN 129 30 0 all MTNK
+62909 strikeobj NAREFN 71 81 0 all MGTK
+62940 killhouse USSR_House 3
+62940 killhouse Latin_House 3
+62980 killhouse USSR_House 3
+62980 killhouse Latin_House 3
+63020 killhouse USSR_House 3
+63020 killhouse Latin_House 3
+63060 killhouse USSR_House 3
+63060 killhouse Latin_House 3
+63100 killhouse USSR_House 3
+63100 killhouse Latin_House 3
+63108 strikeobj NAREFN 129 30 0 all MTNK
+63108 strikeobj NAREFN 71 81 0 all MGTK
+63140 killhouse USSR_House 3
+63140 killhouse Latin_House 3
+63180 killhouse USSR_House 3
+63180 killhouse Latin_House 3
+63220 killhouse USSR_House 3
+63220 killhouse Latin_House 3
+63260 killhouse USSR_House 3
+63260 killhouse Latin_House 3
+63300 killhouse USSR_House 3
+63300 killhouse Latin_House 3
+63307 strikeobj NAREFN 129 30 0 all MTNK
+63307 strikeobj NAREFN 71 81 0 all MGTK
+63310 strikeobj NATECHR 129 36 0 all MTNK
+63310 strikeobj CAEUR04 97 114 0 all MGTK
+63340 killhouse USSR_House 3
+63340 killhouse Latin_House 3
+63380 killhouse USSR_House 3
+63380 killhouse Latin_House 3
+63420 killhouse USSR_House 3
+63420 killhouse Latin_House 3
+63460 killhouse USSR_House 3
+63460 killhouse Latin_House 3
+63500 killhouse USSR_House 3
+63500 killhouse Latin_House 3
+63509 strikeobj NATECHR 129 36 0 all MTNK
+63509 strikeobj CAEUR04 97 114 0 all MGTK
+63540 killhouse USSR_House 3
+63540 killhouse Latin_House 3
+63580 killhouse USSR_House 3
+63580 killhouse Latin_House 3
+63620 killhouse USSR_House 3
+63620 killhouse Latin_House 3
+63660 killhouse USSR_House 3
+63660 killhouse Latin_House 3
+63700 killhouse USSR_House 3
+63700 killhouse Latin_House 3
+63708 strikeobj NATECHR 129 36 0 all MTNK
+63708 strikeobj CAEUR04 97 114 0 all MGTK
+63740 killhouse USSR_House 3
+63740 killhouse Latin_House 3
+63780 killhouse USSR_House 3
+63780 killhouse Latin_House 3
+63820 killhouse USSR_House 3
+63820 killhouse Latin_House 3
+63860 killhouse USSR_House 3
+63860 killhouse Latin_House 3
+63900 killhouse USSR_House 3
+63900 killhouse Latin_House 3
+63907 strikeobj NATECHR 129 36 0 all MTNK
+63907 strikeobj CAEUR04 97 114 0 all MGTK
+63910 strikeobj NAREFN 120 53 0 all MTNK
+63910 strikeobj CAHSE01 119 115 0 all MGTK
+63940 killhouse USSR_House 3
+63940 killhouse Latin_House 3
+63980 killhouse USSR_House 3
+63980 killhouse Latin_House 3
+64020 killhouse USSR_House 3
+64020 killhouse Latin_House 3
+64060 killhouse USSR_House 3
+64060 killhouse Latin_House 3
+64100 killhouse USSR_House 3
+64100 killhouse Latin_House 3
+64109 strikeobj NAREFN 120 53 0 all MTNK
+64109 strikeobj CAHSE01 119 115 0 all MGTK
+64140 killhouse USSR_House 3
+64140 killhouse Latin_House 3
+64180 killhouse USSR_House 3
+64180 killhouse Latin_House 3
+64220 killhouse USSR_House 3
+64220 killhouse Latin_House 3
+64260 killhouse USSR_House 3
+64260 killhouse Latin_House 3
+64300 killhouse USSR_House 3
+64300 killhouse Latin_House 3
+64308 strikeobj NAREFN 120 53 0 all MTNK
+64308 strikeobj CAHSE01 119 115 0 all MGTK
+64340 killhouse USSR_House 3
+64340 killhouse Latin_House 3
+64380 killhouse USSR_House 3
+64380 killhouse Latin_House 3
+64420 killhouse USSR_House 3
+64420 killhouse Latin_House 3
+64460 killhouse USSR_House 3
+64460 killhouse Latin_House 3
+64500 killhouse USSR_House 3
+64500 killhouse Latin_House 3
+64507 strikeobj NAREFN 120 53 0 all MTNK
+64507 strikeobj CAHSE01 119 115 0 all MGTK
+64510 strikeobj NAAIR 140 46 0 all MTNK
+64510 strikeobj CAHSE02 110 114 0 all MGTK
+64540 killhouse USSR_House 3
+64540 killhouse Latin_House 3
+64580 killhouse USSR_House 3
+64580 killhouse Latin_House 3
+64620 killhouse USSR_House 3
+64620 killhouse Latin_House 3
+64660 killhouse USSR_House 3
+64660 killhouse Latin_House 3
+64700 killhouse USSR_House 3
+64700 killhouse Latin_House 3
+64709 strikeobj NAAIR 140 46 0 all MTNK
+64709 strikeobj CAHSE02 110 114 0 all MGTK
+64740 killhouse USSR_House 3
+64740 killhouse Latin_House 3
+64780 killhouse USSR_House 3
+64780 killhouse Latin_House 3
+64820 killhouse USSR_House 3
+64820 killhouse Latin_House 3
+64860 killhouse USSR_House 3
+64860 killhouse Latin_House 3
+64900 killhouse USSR_House 3
+64900 killhouse Latin_House 3
+64908 strikeobj NAAIR 140 46 0 all MTNK
+64908 strikeobj CAHSE02 110 114 0 all MGTK
+64940 killhouse USSR_House 3
+64940 killhouse Latin_House 3
+64980 killhouse USSR_House 3
+64980 killhouse Latin_House 3
+65020 killhouse USSR_House 3
+65020 killhouse Latin_House 3
+65060 killhouse USSR_House 3
+65060 killhouse Latin_House 3
+65100 killhouse USSR_House 3
+65100 killhouse Latin_House 3
+65107 strikeobj NAAIR 140 46 0 all MTNK
+65107 strikeobj CAHSE02 110 114 0 all MGTK
+65110 strikeobj NAAIR 146 46 0 all MTNK
+65110 strikeobj CAFARM01 130 115 0 all MGTK
+65140 killhouse USSR_House 3
+65140 killhouse Latin_House 3
+65180 killhouse USSR_House 3
+65180 killhouse Latin_House 3
+65220 killhouse USSR_House 3
+65220 killhouse Latin_House 3
+65260 killhouse USSR_House 3
+65260 killhouse Latin_House 3
+65300 killhouse USSR_House 3
+65300 killhouse Latin_House 3
+65309 strikeobj NAAIR 146 46 0 all MTNK
+65309 strikeobj CAFARM01 130 115 0 all MGTK
+65340 killhouse USSR_House 3
+65340 killhouse Latin_House 3
+65380 killhouse USSR_House 3
+65380 killhouse Latin_House 3
+65420 killhouse USSR_House 3
+65420 killhouse Latin_House 3
+65460 killhouse USSR_House 3
+65460 killhouse Latin_House 3
+65500 killhouse USSR_House 3
+65500 killhouse Latin_House 3
+65508 strikeobj NAAIR 146 46 0 all MTNK
+65508 strikeobj CAFARM01 130 115 0 all MGTK
+65540 killhouse USSR_House 3
+65540 killhouse Latin_House 3
+65580 killhouse USSR_House 3
+65580 killhouse Latin_House 3
+65620 killhouse USSR_House 3
+65620 killhouse Latin_House 3
+65660 killhouse USSR_House 3
+65660 killhouse Latin_House 3
+65700 killhouse USSR_House 3
+65700 killhouse Latin_House 3
+65707 strikeobj NAAIR 146 46 0 all MTNK
+65707 strikeobj CAFARM01 130 115 0 all MGTK
+65730 attackmovecell MTNK 128 60
+65730 attackmovecell MGTK 125 45
+65740 killhouse USSR_House 3
+65740 killhouse Latin_House 3
+65780 killhouse USSR_House 3
+65780 killhouse Latin_House 3
+65820 killhouse USSR_House 3
+65820 killhouse Latin_House 3
+65860 killhouse USSR_House 3
+65860 killhouse Latin_House 3
+65900 killhouse USSR_House 3
+65900 killhouse Latin_House 3
+65940 killhouse USSR_House 3
+65940 killhouse Latin_House 3
+65980 killhouse USSR_House 3
+65980 killhouse Latin_House 3
+66020 killhouse USSR_House 3
+66020 killhouse Latin_House 3
+66060 killhouse USSR_House 3
+66060 killhouse Latin_House 3
+66100 killhouse USSR_House 3
+66100 killhouse Latin_House 3
+66140 killhouse USSR_House 3
+66140 killhouse Latin_House 3
+66180 killhouse USSR_House 3
+66180 killhouse Latin_House 3
+66220 killhouse USSR_House 3
+66220 killhouse Latin_House 3
+66260 killhouse USSR_House 3
+66260 killhouse Latin_House 3
+66300 killhouse USSR_House 3
+66300 killhouse Latin_House 3
+66330 attackmovecell MTNK 128 60
+66330 attackmovecell MGTK 125 45
+66340 killhouse USSR_House 3
+66340 killhouse Latin_House 3
+66380 killhouse USSR_House 3
+66380 killhouse Latin_House 3
+66420 killhouse USSR_House 3
+66420 killhouse Latin_House 3
+66460 killhouse USSR_House 3
+66460 killhouse Latin_House 3
+66500 killhouse USSR_House 3
+66500 killhouse Latin_House 3
+66540 killhouse USSR_House 3
+66540 killhouse Latin_House 3
+66580 killhouse USSR_House 3
+66580 killhouse Latin_House 3
+66620 killhouse USSR_House 3
+66620 killhouse Latin_House 3
+66660 killhouse USSR_House 3
+66660 killhouse Latin_House 3
+66700 killhouse USSR_House 3
+66700 killhouse Latin_House 3
+66740 killhouse USSR_House 3
+66740 killhouse Latin_House 3
+66780 killhouse USSR_House 3
+66780 killhouse Latin_House 3
+66820 killhouse USSR_House 3
+66820 killhouse Latin_House 3
+66860 killhouse USSR_House 3
+66860 killhouse Latin_House 3
+66900 killhouse USSR_House 3
+66900 killhouse Latin_House 3
+66930 attackmovecell MTNK 128 60
+66930 attackmovecell MGTK 125 45
+66940 killhouse USSR_House 3
+66940 killhouse Latin_House 3
+66980 killhouse USSR_House 3
+66980 killhouse Latin_House 3
+67020 killhouse USSR_House 3
+67020 killhouse Latin_House 3
+67060 killhouse USSR_House 3
+67060 killhouse Latin_House 3
+67100 killhouse USSR_House 3
+67100 killhouse Latin_House 3
+67140 killhouse USSR_House 3
+67140 killhouse Latin_House 3
+67180 killhouse USSR_House 3
+67180 killhouse Latin_House 3
+67220 killhouse USSR_House 3
+67220 killhouse Latin_House 3
+67260 killhouse USSR_House 3
+67260 killhouse Latin_House 3
+67300 killhouse USSR_House 3
+67300 killhouse Latin_House 3
+67340 killhouse USSR_House 3
+67340 killhouse Latin_House 3
+67380 killhouse USSR_House 3
+67380 killhouse Latin_House 3
+67420 killhouse USSR_House 3
+67420 killhouse Latin_House 3
+67460 killhouse USSR_House 3
+67460 killhouse Latin_House 3
+67500 killhouse USSR_House 3
+67500 killhouse Latin_House 3
+67530 attackmovecell MTNK 128 60
+67530 attackmovecell MGTK 125 45
+67540 killhouse USSR_House 3
+67540 killhouse Latin_House 3
+67580 killhouse USSR_House 3
+67580 killhouse Latin_House 3
+67620 killhouse USSR_House 3
+67620 killhouse Latin_House 3
+67660 killhouse USSR_House 3
+67660 killhouse Latin_House 3
+67700 killhouse USSR_House 3
+67700 killhouse Latin_House 3
+67740 killhouse USSR_House 3
+67740 killhouse Latin_House 3
+67780 killhouse USSR_House 3
+67780 killhouse Latin_House 3
+67820 killhouse USSR_House 3
+67820 killhouse Latin_House 3
+67860 killhouse USSR_House 3
+67860 killhouse Latin_House 3
+67900 killhouse USSR_House 3
+67900 killhouse Latin_House 3
+67940 killhouse USSR_House 3
+67940 killhouse Latin_House 3
+67980 killhouse USSR_House 3
+67980 killhouse Latin_House 3
+68020 killhouse USSR_House 3
+68020 killhouse Latin_House 3
+68060 killhouse USSR_House 3
+68060 killhouse Latin_House 3
+68100 killhouse USSR_House 3
+68100 killhouse Latin_House 3
+68130 attackmovecell MTNK 128 60
+68130 attackmovecell MGTK 125 45
+68140 killhouse USSR_House 3
+68140 killhouse Latin_House 3
+68180 killhouse USSR_House 3
+68180 killhouse Latin_House 3
+68220 killhouse USSR_House 3
+68220 killhouse Latin_House 3
+68260 killhouse USSR_House 3
+68260 killhouse Latin_House 3
+68300 killhouse USSR_House 3
+68300 killhouse Latin_House 3
+68340 killhouse USSR_House 3
+68340 killhouse Latin_House 3
+68380 killhouse USSR_House 3
+68380 killhouse Latin_House 3
+68420 killhouse USSR_House 3
+68420 killhouse Latin_House 3
+68460 killhouse USSR_House 3
+68460 killhouse Latin_House 3
+68500 killhouse USSR_House 3
+68500 killhouse Latin_House 3
+68540 killhouse USSR_House 3
+68540 killhouse Latin_House 3
+68580 killhouse USSR_House 3
+68580 killhouse Latin_House 3
+68620 killhouse USSR_House 3
+68620 killhouse Latin_House 3
+68660 killhouse USSR_House 3
+68660 killhouse Latin_House 3
+68700 killhouse USSR_House 3
+68700 killhouse Latin_House 3
+68730 attackmovecell MTNK 128 60
+68730 attackmovecell MGTK 125 45
+68740 killhouse USSR_House 3
+68740 killhouse Latin_House 3
+68780 killhouse USSR_House 3
+68780 killhouse Latin_House 3
+68820 killhouse USSR_House 3
+68820 killhouse Latin_House 3
+68860 killhouse USSR_House 3
+68860 killhouse Latin_House 3
+68900 killhouse USSR_House 3
+68900 killhouse Latin_House 3
+68940 killhouse USSR_House 3
+68940 killhouse Latin_House 3
+68980 killhouse USSR_House 3
+68980 killhouse Latin_House 3
+69020 killhouse USSR_House 3
+69020 killhouse Latin_House 3
+69060 killhouse USSR_House 3
+69060 killhouse Latin_House 3
+69100 killhouse USSR_House 3
+69100 killhouse Latin_House 3
+69140 killhouse USSR_House 3
+69140 killhouse Latin_House 3
+69180 killhouse USSR_House 3
+69180 killhouse Latin_House 3
+69220 killhouse USSR_House 3
+69220 killhouse Latin_House 3
+69260 killhouse USSR_House 3
+69260 killhouse Latin_House 3
+69300 killhouse USSR_House 3
+69300 killhouse Latin_House 3
+69330 attackmovecell MTNK 128 60
+69330 attackmovecell MGTK 125 45
+69340 killhouse USSR_House 3
+69340 killhouse Latin_House 3
+69380 killhouse USSR_House 3
+69380 killhouse Latin_House 3
+69420 killhouse USSR_House 3
+69420 killhouse Latin_House 3
+69460 killhouse USSR_House 3
+69460 killhouse Latin_House 3
+69500 killhouse USSR_House 3
+69500 killhouse Latin_House 3
+69540 killhouse USSR_House 3
+69540 killhouse Latin_House 3
+69580 killhouse USSR_House 3
+69580 killhouse Latin_House 3
+69620 killhouse USSR_House 3
+69620 killhouse Latin_House 3
+69660 killhouse USSR_House 3
+69660 killhouse Latin_House 3
+69700 killhouse USSR_House 3
+69700 killhouse Latin_House 3
+69740 killhouse USSR_House 3
+69740 killhouse Latin_House 3
+69780 killhouse USSR_House 3
+69780 killhouse Latin_House 3
+69820 killhouse USSR_House 3
+69820 killhouse Latin_House 3
+69860 killhouse USSR_House 3
+69860 killhouse Latin_House 3
+69900 killhouse USSR_House 3
+69900 killhouse Latin_House 3
+69930 attackmovecell MTNK 128 60
+69930 attackmovecell MGTK 125 45
+69940 killhouse USSR_House 3
+69940 killhouse Latin_House 3
+69980 killhouse USSR_House 3
+69980 killhouse Latin_House 3
+70020 killhouse USSR_House 3
+70020 killhouse Latin_House 3
+70060 killhouse USSR_House 3
+70060 killhouse Latin_House 3
+70100 killhouse USSR_House 3
+70100 killhouse Latin_House 3
+70140 killhouse USSR_House 3
+70140 killhouse Latin_House 3
+70180 killhouse USSR_House 3
+70180 killhouse Latin_House 3
+70220 killhouse USSR_House 3
+70220 killhouse Latin_House 3
+70260 killhouse USSR_House 3
+70260 killhouse Latin_House 3
+70300 killhouse USSR_House 3
+70300 killhouse Latin_House 3
+70340 killhouse USSR_House 3
+70340 killhouse Latin_House 3
+70380 killhouse USSR_House 3
+70380 killhouse Latin_House 3
+70420 killhouse USSR_House 3
+70420 killhouse Latin_House 3
+70460 killhouse USSR_House 3
+70460 killhouse Latin_House 3
+70500 killhouse USSR_House 3
+70500 killhouse Latin_House 3
+70530 attackmovecell MTNK 128 60
+70530 attackmovecell MGTK 125 45
+70540 killhouse USSR_House 3
+70540 killhouse Latin_House 3
+70580 killhouse USSR_House 3
+70580 killhouse Latin_House 3
+70620 killhouse USSR_House 3
+70620 killhouse Latin_House 3
+70660 killhouse USSR_House 3
+70660 killhouse Latin_House 3
+70700 killhouse USSR_House 3
+70700 killhouse Latin_House 3
+70740 killhouse USSR_House 3
+70740 killhouse Latin_House 3
+70780 killhouse USSR_House 3
+70780 killhouse Latin_House 3
+70820 killhouse USSR_House 3
+70820 killhouse Latin_House 3
+70860 killhouse USSR_House 3
+70860 killhouse Latin_House 3
+70900 killhouse USSR_House 3
+70900 killhouse Latin_House 3
+70940 killhouse USSR_House 3
+70940 killhouse Latin_House 3
+70980 killhouse USSR_House 3
+70980 killhouse Latin_House 3
+71020 killhouse USSR_House 3
+71020 killhouse Latin_House 3
+71060 killhouse USSR_House 3
+71060 killhouse Latin_House 3
+71100 killhouse USSR_House 3
+71100 killhouse Latin_House 3
+71130 attackmovecell MTNK 128 60
+71130 attackmovecell MGTK 125 45
+71140 killhouse USSR_House 3
+71140 killhouse Latin_House 3
+71180 killhouse USSR_House 3
+71180 killhouse Latin_House 3
+71220 killhouse USSR_House 3
+71220 killhouse Latin_House 3
+71260 killhouse USSR_House 3
+71260 killhouse Latin_House 3
+71300 killhouse USSR_House 3
+71300 killhouse Latin_House 3
+71340 killhouse USSR_House 3
+71340 killhouse Latin_House 3
+71380 killhouse USSR_House 3
+71380 killhouse Latin_House 3
+71420 killhouse USSR_House 3
+71420 killhouse Latin_House 3
+71460 killhouse USSR_House 3
+71460 killhouse Latin_House 3
+71500 killhouse USSR_House 3
+71500 killhouse Latin_House 3
+71540 killhouse USSR_House 3
+71540 killhouse Latin_House 3
+71580 killhouse USSR_House 3
+71580 killhouse Latin_House 3
+71620 killhouse USSR_House 3
+71620 killhouse Latin_House 3
+71660 killhouse USSR_House 3
+71660 killhouse Latin_House 3
+71700 killhouse USSR_House 3
+71700 killhouse Latin_House 3
+71730 attackmovecell MTNK 128 60
+71730 attackmovecell MGTK 125 45
+71740 killhouse USSR_House 3
+71740 killhouse Latin_House 3
+71780 killhouse USSR_House 3
+71780 killhouse Latin_House 3
+71820 killhouse USSR_House 3
+71820 killhouse Latin_House 3
+71860 killhouse USSR_House 3
+71860 killhouse Latin_House 3
+71900 killhouse USSR_House 3
+71900 killhouse Latin_House 3
+71940 killhouse USSR_House 3
+71940 killhouse Latin_House 3
+71980 killhouse USSR_House 3
+71980 killhouse Latin_House 3
+72020 killhouse USSR_House 3
+72020 killhouse Latin_House 3
+72060 killhouse USSR_House 3
+72060 killhouse Latin_House 3
+72100 killhouse USSR_House 3
+72100 killhouse Latin_House 3
+72140 killhouse USSR_House 3
+72140 killhouse Latin_House 3
+72180 killhouse USSR_House 3
+72180 killhouse Latin_House 3
+72220 killhouse USSR_House 3
+72220 killhouse Latin_House 3
+72260 killhouse USSR_House 3
+72260 killhouse Latin_House 3
+72300 killhouse USSR_House 3
+72300 killhouse Latin_House 3
+72330 attackmovecell MTNK 128 60
+72330 attackmovecell MGTK 125 45
+72340 killhouse USSR_House 3
+72340 killhouse Latin_House 3
+72380 killhouse USSR_House 3
+72380 killhouse Latin_House 3
+72420 killhouse USSR_House 3
+72420 killhouse Latin_House 3
+72460 killhouse USSR_House 3
+72460 killhouse Latin_House 3
+72500 killhouse USSR_House 3
+72500 killhouse Latin_House 3
+72540 killhouse USSR_House 3
+72540 killhouse Latin_House 3
+72580 killhouse USSR_House 3
+72580 killhouse Latin_House 3
+72620 killhouse USSR_House 3
+72620 killhouse Latin_House 3
+72660 killhouse USSR_House 3
+72660 killhouse Latin_House 3
+72700 killhouse USSR_House 3
+72700 killhouse Latin_House 3
+72740 killhouse USSR_House 3
+72740 killhouse Latin_House 3
+72780 killhouse USSR_House 3
+72780 killhouse Latin_House 3
+72820 killhouse USSR_House 3
+72820 killhouse Latin_House 3
+72860 killhouse USSR_House 3
+72860 killhouse Latin_House 3
+72900 killhouse USSR_House 3
+72900 killhouse Latin_House 3
+72930 attackmovecell MTNK 128 60
+72930 attackmovecell MGTK 125 45
+72940 killhouse USSR_House 3
+72940 killhouse Latin_House 3
+72980 killhouse USSR_House 3
+72980 killhouse Latin_House 3
+73020 killhouse USSR_House 3
+73020 killhouse Latin_House 3
+73060 killhouse USSR_House 3
+73060 killhouse Latin_House 3
+73100 killhouse USSR_House 3
+73100 killhouse Latin_House 3
+73140 killhouse USSR_House 3
+73140 killhouse Latin_House 3
+73180 killhouse USSR_House 3
+73180 killhouse Latin_House 3
+73220 killhouse USSR_House 3
+73220 killhouse Latin_House 3
+73260 killhouse USSR_House 3
+73260 killhouse Latin_House 3
+73300 killhouse USSR_House 3
+73300 killhouse Latin_House 3
+73340 killhouse USSR_House 3
+73340 killhouse Latin_House 3
+73380 killhouse USSR_House 3
+73380 killhouse Latin_House 3
+73420 killhouse USSR_House 3
+73420 killhouse Latin_House 3
+73460 killhouse USSR_House 3
+73460 killhouse Latin_House 3
+73500 killhouse USSR_House 3
+73500 killhouse Latin_House 3
+73530 attackmovecell MTNK 128 60
+73530 attackmovecell MGTK 125 45
+73540 killhouse USSR_House 3
+73540 killhouse Latin_House 3
+73580 killhouse USSR_House 3
+73580 killhouse Latin_House 3
+73620 killhouse USSR_House 3
+73620 killhouse Latin_House 3
+73660 killhouse USSR_House 3
+73660 killhouse Latin_House 3
+73700 killhouse USSR_House 3
+73700 killhouse Latin_House 3
+73740 killhouse USSR_House 3
+73740 killhouse Latin_House 3
+73780 killhouse USSR_House 3
+73780 killhouse Latin_House 3
+73820 killhouse USSR_House 3
+73820 killhouse Latin_House 3
+73860 killhouse USSR_House 3
+73860 killhouse Latin_House 3
+73900 killhouse USSR_House 3
+73900 killhouse Latin_House 3
+73940 killhouse USSR_House 3
+73940 killhouse Latin_House 3
+73980 killhouse USSR_House 3
+73980 killhouse Latin_House 3
+74020 killhouse USSR_House 3
+74020 killhouse Latin_House 3
+74060 killhouse USSR_House 3
+74060 killhouse Latin_House 3
+74100 killhouse USSR_House 3
+74100 killhouse Latin_House 3
+74130 attackmovecell MTNK 128 60
+74130 attackmovecell MGTK 125 45
+74140 killhouse USSR_House 3
+74140 killhouse Latin_House 3
+74180 killhouse USSR_House 3
+74180 killhouse Latin_House 3
+74220 killhouse USSR_House 3
+74220 killhouse Latin_House 3
+74260 killhouse USSR_House 3
+74260 killhouse Latin_House 3
+74300 killhouse USSR_House 3
+74300 killhouse Latin_House 3
+74340 killhouse USSR_House 3
+74340 killhouse Latin_House 3
+74380 killhouse USSR_House 3
+74380 killhouse Latin_House 3
+74420 killhouse USSR_House 3
+74420 killhouse Latin_House 3
+74460 killhouse USSR_House 3
+74460 killhouse Latin_House 3
+74500 killhouse USSR_House 3
+74500 killhouse Latin_House 3
+74540 killhouse USSR_House 3
+74540 killhouse Latin_House 3
+74580 killhouse USSR_House 3
+74580 killhouse Latin_House 3
+74620 killhouse USSR_House 3
+74620 killhouse Latin_House 3
+74660 killhouse USSR_House 3
+74660 killhouse Latin_House 3
+74700 killhouse USSR_House 3
+74700 killhouse Latin_House 3
+74730 attackmovecell MTNK 128 60
+74730 attackmovecell MGTK 125 45
+74740 killhouse USSR_House 3
+74740 killhouse Latin_House 3
+74780 killhouse USSR_House 3
+74780 killhouse Latin_House 3
+74820 killhouse USSR_House 3
+74820 killhouse Latin_House 3
+74860 killhouse USSR_House 3
+74860 killhouse Latin_House 3
+74900 killhouse USSR_House 3
+74900 killhouse Latin_House 3
+74940 killhouse USSR_House 3
+74940 killhouse Latin_House 3
+74980 killhouse USSR_House 3
+74980 killhouse Latin_House 3
+75020 killhouse USSR_House 3
+75020 killhouse Latin_House 3
+75060 killhouse USSR_House 3
+75060 killhouse Latin_House 3
+75100 killhouse USSR_House 3
+75100 killhouse Latin_House 3
+75140 killhouse USSR_House 3
+75140 killhouse Latin_House 3
+75180 killhouse USSR_House 3
+75180 killhouse Latin_House 3
+75220 killhouse USSR_House 3
+75220 killhouse Latin_House 3
+75260 killhouse USSR_House 3
+75260 killhouse Latin_House 3
+75300 killhouse USSR_House 3
+75300 killhouse Latin_House 3
+75330 attackmovecell MTNK 128 60
+75330 attackmovecell MGTK 125 45
+75340 killhouse USSR_House 3
+75340 killhouse Latin_House 3
+75380 killhouse USSR_House 3
+75380 killhouse Latin_House 3
+75420 killhouse USSR_House 3
+75420 killhouse Latin_House 3
+75460 killhouse USSR_House 3
+75460 killhouse Latin_House 3
+75500 killhouse USSR_House 3
+75500 killhouse Latin_House 3
+75540 killhouse USSR_House 3
+75540 killhouse Latin_House 3
+75580 killhouse USSR_House 3
+75580 killhouse Latin_House 3
+75620 killhouse USSR_House 3
+75620 killhouse Latin_House 3
+75660 killhouse USSR_House 3
+75660 killhouse Latin_House 3
+75700 killhouse USSR_House 3
+75700 killhouse Latin_House 3
+75740 killhouse USSR_House 3
+75740 killhouse Latin_House 3
+75780 killhouse USSR_House 3
+75780 killhouse Latin_House 3
+75820 killhouse USSR_House 3
+75820 killhouse Latin_House 3
+75860 killhouse USSR_House 3
+75860 killhouse Latin_House 3
+75900 killhouse USSR_House 3
+75900 killhouse Latin_House 3
+75930 attackmovecell MTNK 128 60
+75930 attackmovecell MGTK 125 45
+75940 killhouse USSR_House 3
+75940 killhouse Latin_House 3
+75980 killhouse USSR_House 3
+75980 killhouse Latin_House 3
+76020 killhouse USSR_House 3
+76020 killhouse Latin_House 3
+76060 killhouse USSR_House 3
+76060 killhouse Latin_House 3
+76100 killhouse USSR_House 3
+76100 killhouse Latin_House 3
+76140 killhouse USSR_House 3
+76140 killhouse Latin_House 3
+76180 killhouse USSR_House 3
+76180 killhouse Latin_House 3
+76220 killhouse USSR_House 3
+76220 killhouse Latin_House 3
+76260 killhouse USSR_House 3
+76260 killhouse Latin_House 3
+76300 killhouse USSR_House 3
+76300 killhouse Latin_House 3
+76340 killhouse USSR_House 3
+76340 killhouse Latin_House 3
+76380 killhouse USSR_House 3
+76380 killhouse Latin_House 3
+76420 killhouse USSR_House 3
+76420 killhouse Latin_House 3
+76460 killhouse USSR_House 3
+76460 killhouse Latin_House 3
+76500 killhouse USSR_House 3
+76500 killhouse Latin_House 3
+76530 attackmovecell MTNK 128 60
+76530 attackmovecell MGTK 125 45
+76540 killhouse USSR_House 3
+76540 killhouse Latin_House 3
+76580 killhouse USSR_House 3
+76580 killhouse Latin_House 3
+76620 killhouse USSR_House 3
+76620 killhouse Latin_House 3
+76660 killhouse USSR_House 3
+76660 killhouse Latin_House 3
+76700 killhouse USSR_House 3
+76700 killhouse Latin_House 3
+76740 killhouse USSR_House 3
+76740 killhouse Latin_House 3
+76780 killhouse USSR_House 3
+76780 killhouse Latin_House 3
+76820 killhouse USSR_House 3
+76820 killhouse Latin_House 3
+76860 killhouse USSR_House 3
+76860 killhouse Latin_House 3
+76900 killhouse USSR_House 3
+76900 killhouse Latin_House 3
+76940 killhouse USSR_House 3
+76940 killhouse Latin_House 3
+76980 killhouse USSR_House 3
+76980 killhouse Latin_House 3
+77020 killhouse USSR_House 3
+77020 killhouse Latin_House 3
+77060 killhouse USSR_House 3
+77060 killhouse Latin_House 3
+77100 killhouse USSR_House 3
+77100 killhouse Latin_House 3
+77130 attackmovecell MTNK 128 60
+77130 attackmovecell MGTK 125 45
+77140 killhouse USSR_House 3
+77140 killhouse Latin_House 3
+77180 killhouse USSR_House 3
+77180 killhouse Latin_House 3
+77220 killhouse USSR_House 3
+77220 killhouse Latin_House 3
+77260 killhouse USSR_House 3
+77260 killhouse Latin_House 3
+77300 killhouse USSR_House 3
+77300 killhouse Latin_House 3
+77340 killhouse USSR_House 3
+77340 killhouse Latin_House 3
+77380 killhouse USSR_House 3
+77380 killhouse Latin_House 3
+77420 killhouse USSR_House 3
+77420 killhouse Latin_House 3
+77460 killhouse USSR_House 3
+77460 killhouse Latin_House 3
+77500 killhouse USSR_House 3
+77500 killhouse Latin_House 3
+77540 killhouse USSR_House 3
+77540 killhouse Latin_House 3
+77580 killhouse USSR_House 3
+77580 killhouse Latin_House 3
+77620 killhouse USSR_House 3
+77620 killhouse Latin_House 3
+77660 killhouse USSR_House 3
+77660 killhouse Latin_House 3
+77700 killhouse USSR_House 3
+77700 killhouse Latin_House 3
+77730 attackmovecell MTNK 128 60
+77730 attackmovecell MGTK 125 45
+77740 killhouse USSR_House 3
+77740 killhouse Latin_House 3
+77780 killhouse USSR_House 3
+77780 killhouse Latin_House 3
+77820 killhouse USSR_House 3
+77820 killhouse Latin_House 3
+77860 killhouse USSR_House 3
+77860 killhouse Latin_House 3
+77900 killhouse USSR_House 3
+77900 killhouse Latin_House 3
+77940 killhouse USSR_House 3
+77940 killhouse Latin_House 3
+77980 killhouse USSR_House 3
+77980 killhouse Latin_House 3
+78020 killhouse USSR_House 3
+78020 killhouse Latin_House 3
+78060 killhouse USSR_House 3
+78060 killhouse Latin_House 3
+78100 killhouse USSR_House 3
+78100 killhouse Latin_House 3
+78140 killhouse USSR_House 3
+78140 killhouse Latin_House 3
+78180 killhouse USSR_House 3
+78180 killhouse Latin_House 3
+78220 killhouse USSR_House 3
+78220 killhouse Latin_House 3
+78260 killhouse USSR_House 3
+78260 killhouse Latin_House 3
+78300 killhouse USSR_House 3
+78300 killhouse Latin_House 3
+78330 attackmovecell MTNK 128 60
+78330 attackmovecell MGTK 125 45
+78340 killhouse USSR_House 3
+78340 killhouse Latin_House 3
+78380 killhouse USSR_House 3
+78380 killhouse Latin_House 3
+78420 killhouse USSR_House 3
+78420 killhouse Latin_House 3
+78460 killhouse USSR_House 3
+78460 killhouse Latin_House 3
+78500 killhouse USSR_House 3
+78500 killhouse Latin_House 3
+78540 killhouse USSR_House 3
+78540 killhouse Latin_House 3
+78580 killhouse USSR_House 3
+78580 killhouse Latin_House 3
+78620 killhouse USSR_House 3
+78620 killhouse Latin_House 3
+78660 killhouse USSR_House 3
+78660 killhouse Latin_House 3
+78700 killhouse USSR_House 3
+78700 killhouse Latin_House 3
+78740 killhouse USSR_House 3
+78740 killhouse Latin_House 3
+78780 killhouse USSR_House 3
+78780 killhouse Latin_House 3
+78820 killhouse USSR_House 3
+78820 killhouse Latin_House 3
+78860 killhouse USSR_House 3
+78860 killhouse Latin_House 3
+78900 killhouse USSR_House 3
+78900 killhouse Latin_House 3
+78930 attackmovecell MTNK 128 60
+78930 attackmovecell MGTK 125 45
+78940 killhouse USSR_House 3
+78940 killhouse Latin_House 3
+78980 killhouse USSR_House 3
+78980 killhouse Latin_House 3
+79020 killhouse USSR_House 3
+79020 killhouse Latin_House 3
+79060 killhouse USSR_House 3
+79060 killhouse Latin_House 3
+79100 killhouse USSR_House 3
+79100 killhouse Latin_House 3
+79140 killhouse USSR_House 3
+79140 killhouse Latin_House 3
+79180 killhouse USSR_House 3
+79180 killhouse Latin_House 3
+79220 killhouse USSR_House 3
+79220 killhouse Latin_House 3
+79260 killhouse USSR_House 3
+79260 killhouse Latin_House 3
+79300 killhouse USSR_House 3
+79300 killhouse Latin_House 3
+79340 killhouse USSR_House 3
+79340 killhouse Latin_House 3
+79380 killhouse USSR_House 3
+79380 killhouse Latin_House 3
+79420 killhouse USSR_House 3
+79420 killhouse Latin_House 3
+79460 killhouse USSR_House 3
+79460 killhouse Latin_House 3
+79500 killhouse USSR_House 3
+79500 killhouse Latin_House 3
+79530 attackmovecell MTNK 128 60
+79530 attackmovecell MGTK 125 45
+79540 killhouse USSR_House 3
+79540 killhouse Latin_House 3
+79580 killhouse USSR_House 3
+79580 killhouse Latin_House 3
+79620 killhouse USSR_House 3
+79620 killhouse Latin_House 3
+79660 killhouse USSR_House 3
+79660 killhouse Latin_House 3
+79700 killhouse USSR_House 3
+79700 killhouse Latin_House 3
+79740 killhouse USSR_House 3
+79740 killhouse Latin_House 3
+79780 killhouse USSR_House 3
+79780 killhouse Latin_House 3
+79820 killhouse USSR_House 3
+79820 killhouse Latin_House 3
+79860 killhouse USSR_House 3
+79860 killhouse Latin_House 3
+79900 killhouse USSR_House 3
+79900 killhouse Latin_House 3
+79940 killhouse USSR_House 3
+79940 killhouse Latin_House 3
+79980 killhouse USSR_House 3
+79980 killhouse Latin_House 3
+80020 killhouse USSR_House 3
+80020 killhouse Latin_House 3
+80060 killhouse USSR_House 3
+80060 killhouse Latin_House 3
+80100 killhouse USSR_House 3
+80100 killhouse Latin_House 3
+80130 attackmovecell MTNK 128 60
+80130 attackmovecell MGTK 125 45
+80140 killhouse USSR_House 3
+80140 killhouse Latin_House 3
+80180 killhouse USSR_House 3
+80180 killhouse Latin_House 3
+80220 killhouse USSR_House 3
+80220 killhouse Latin_House 3
+80260 killhouse USSR_House 3
+80260 killhouse Latin_House 3
+80300 killhouse USSR_House 3
+80300 killhouse Latin_House 3
+80340 killhouse USSR_House 3
+80340 killhouse Latin_House 3
+80380 killhouse USSR_House 3
+80380 killhouse Latin_House 3
+80420 killhouse USSR_House 3
+80420 killhouse Latin_House 3
+80460 killhouse USSR_House 3
+80460 killhouse Latin_House 3
+80500 killhouse USSR_House 3
+80500 killhouse Latin_House 3
+80540 killhouse USSR_House 3
+80540 killhouse Latin_House 3
+80580 killhouse USSR_House 3
+80580 killhouse Latin_House 3
+80620 killhouse USSR_House 3
+80620 killhouse Latin_House 3
+80660 killhouse USSR_House 3
+80660 killhouse Latin_House 3
+80700 killhouse USSR_House 3
+80700 killhouse Latin_House 3
+80730 waittrigger 01000071 500
+80740 killhouse USSR_House 3
+80740 killhouse Latin_House 3
+80780 killhouse USSR_House 3
+80780 killhouse Latin_House 3
+80820 killhouse USSR_House 3
+80820 killhouse Latin_House 3
+80860 killhouse USSR_House 3
+80860 killhouse Latin_House 3
+80900 killhouse USSR_House 3
+80900 killhouse Latin_House 3
+80940 killhouse USSR_House 3
+80940 killhouse Latin_House 3
+80980 killhouse USSR_House 3
+80980 killhouse Latin_House 3
+81020 killhouse USSR_House 3
+81020 killhouse Latin_House 3
+81060 killhouse USSR_House 3
+81060 killhouse Latin_House 3
+81100 killhouse USSR_House 3
+81100 killhouse Latin_House 3
+81140 killhouse USSR_House 3
+81140 killhouse Latin_House 3
+81180 killhouse USSR_House 3
+81180 killhouse Latin_House 3
+81220 killhouse USSR_House 3
+81220 killhouse Latin_House 3
+81260 killhouse USSR_House 3
+81260 killhouse Latin_House 3
+81300 killhouse USSR_House 3
+81300 killhouse Latin_House 3
+81340 killhouse USSR_House 3
+81340 killhouse Latin_House 3
+81380 killhouse USSR_House 3
+81380 killhouse Latin_House 3
+81420 killhouse USSR_House 3
+81420 killhouse Latin_House 3
+81460 killhouse USSR_House 3
+81460 killhouse Latin_House 3
+81500 killhouse USSR_House 3
+81500 killhouse Latin_House 3
+81540 killhouse USSR_House 3
+81540 killhouse Latin_House 3
+81580 killhouse USSR_House 3
+81580 killhouse Latin_House 3
+81620 killhouse USSR_House 3
+81620 killhouse Latin_House 3
+81660 killhouse USSR_House 3
+81660 killhouse Latin_House 3
+81700 killhouse USSR_House 3
+81700 killhouse Latin_House 3
+81740 killhouse USSR_House 3
+81740 killhouse Latin_House 3
+81780 killhouse USSR_House 3
+81780 killhouse Latin_House 3
+81820 killhouse USSR_House 3
+81820 killhouse Latin_House 3
+81860 killhouse USSR_House 3
+81860 killhouse Latin_House 3
+81900 killhouse USSR_House 3
+81900 killhouse Latin_House 3
+81940 killhouse USSR_House 3
+81940 killhouse Latin_House 3
+81980 killhouse USSR_House 3
+81980 killhouse Latin_House 3
+82020 killhouse USSR_House 3
+82020 killhouse Latin_House 3
+82060 killhouse USSR_House 3
+82060 killhouse Latin_House 3
+82100 killhouse USSR_House 3
+82100 killhouse Latin_House 3
+82140 killhouse USSR_House 3
+82140 killhouse Latin_House 3
+82180 killhouse USSR_House 3
+82180 killhouse Latin_House 3
+82220 killhouse USSR_House 3
+82220 killhouse Latin_House 3
+82260 killhouse USSR_House 3
+82260 killhouse Latin_House 3
+82300 killhouse USSR_House 3
+82300 killhouse Latin_House 3
+82340 killhouse USSR_House 3
+82340 killhouse Latin_House 3
+82380 killhouse USSR_House 3
+82380 killhouse Latin_House 3
+82420 killhouse USSR_House 3
+82420 killhouse Latin_House 3
+82460 killhouse USSR_House 3
+82460 killhouse Latin_House 3
+82500 killhouse USSR_House 3
+82500 killhouse Latin_House 3
+82540 killhouse USSR_House 3
+82540 killhouse Latin_House 3
+82580 killhouse USSR_House 3
+82580 killhouse Latin_House 3
+82620 killhouse USSR_House 3
+82620 killhouse Latin_House 3
+82660 killhouse USSR_House 3
+82660 killhouse Latin_House 3
+82700 killhouse USSR_House 3
+82700 killhouse Latin_House 3
+82740 killhouse USSR_House 3
+82740 killhouse Latin_House 3
+82780 killhouse USSR_House 3
+82780 killhouse Latin_House 3
+82820 killhouse USSR_House 3
+82820 killhouse Latin_House 3
+82860 killhouse USSR_House 3
+82860 killhouse Latin_House 3
+82900 killhouse USSR_House 3
+82900 killhouse Latin_House 3
+82940 killhouse USSR_House 3
+82940 killhouse Latin_House 3
+82980 killhouse USSR_House 3
+82980 killhouse Latin_House 3
+83020 killhouse USSR_House 3
+83020 killhouse Latin_House 3
+83060 killhouse USSR_House 3
+83060 killhouse Latin_House 3
+83100 killhouse USSR_House 3
+83100 killhouse Latin_House 3
+83140 killhouse USSR_House 3
+83140 killhouse Latin_House 3
+83180 killhouse USSR_House 3
+83180 killhouse Latin_House 3
+83220 killhouse USSR_House 3
+83220 killhouse Latin_House 3
+83260 killhouse USSR_House 3
+83260 killhouse Latin_House 3
+83300 killhouse USSR_House 3
+83300 killhouse Latin_House 3
+83340 killhouse USSR_House 3
+83340 killhouse Latin_House 3
+83380 killhouse USSR_House 3
+83380 killhouse Latin_House 3
+83420 killhouse USSR_House 3
+83420 killhouse Latin_House 3
+83460 killhouse USSR_House 3
+83460 killhouse Latin_House 3
+83500 killhouse USSR_House 3
+83500 killhouse Latin_House 3
+83540 killhouse USSR_House 3
+83540 killhouse Latin_House 3
+83580 killhouse USSR_House 3
+83580 killhouse Latin_House 3
+83620 killhouse USSR_House 3
+83620 killhouse Latin_House 3
+83660 killhouse USSR_House 3
+83660 killhouse Latin_House 3
+83700 killhouse USSR_House 3
+83700 killhouse Latin_House 3
+83740 killhouse USSR_House 3
+83740 killhouse Latin_House 3
+83780 killhouse USSR_House 3
+83780 killhouse Latin_House 3
+83820 killhouse USSR_House 3
+83820 killhouse Latin_House 3
+83860 killhouse USSR_House 3
+83860 killhouse Latin_House 3
+83900 killhouse USSR_House 3
+83900 killhouse Latin_House 3
+83940 killhouse USSR_House 3
+83940 killhouse Latin_House 3
+83980 killhouse USSR_House 3
+83980 killhouse Latin_House 3
+84020 killhouse USSR_House 3
+84020 killhouse Latin_House 3
+84060 killhouse USSR_House 3
+84060 killhouse Latin_House 3
+84100 killhouse USSR_House 3
+84100 killhouse Latin_House 3
+84140 killhouse USSR_House 3
+84140 killhouse Latin_House 3
+84180 killhouse USSR_House 3
+84180 killhouse Latin_House 3
+84220 killhouse USSR_House 3
+84220 killhouse Latin_House 3
+84260 killhouse USSR_House 3
+84260 killhouse Latin_House 3
+84300 killhouse USSR_House 3
+84300 killhouse Latin_House 3
+84340 killhouse USSR_House 3
+84340 killhouse Latin_House 3
+84380 killhouse USSR_House 3
+84380 killhouse Latin_House 3
+84420 killhouse USSR_House 3
+84420 killhouse Latin_House 3
+84460 killhouse USSR_House 3
+84460 killhouse Latin_House 3
+84500 killhouse USSR_House 3
+84500 killhouse Latin_House 3
+84540 killhouse USSR_House 3
+84540 killhouse Latin_House 3
+84580 killhouse USSR_House 3
+84580 killhouse Latin_House 3
+84620 killhouse USSR_House 3
+84620 killhouse Latin_House 3
+84660 killhouse USSR_House 3
+84660 killhouse Latin_House 3
+84700 killhouse USSR_House 3
+84700 killhouse Latin_House 3
+84740 killhouse USSR_House 3
+84740 killhouse Latin_House 3
+84780 killhouse USSR_House 3
+84780 killhouse Latin_House 3
+84820 killhouse USSR_House 3
+84820 killhouse Latin_House 3
+84860 killhouse USSR_House 3
+84860 killhouse Latin_House 3
+84900 killhouse USSR_House 3
+84900 killhouse Latin_House 3
+84940 killhouse USSR_House 3
+84940 killhouse Latin_House 3
+84980 killhouse USSR_House 3
+84980 killhouse Latin_House 3
+85020 killhouse USSR_House 3
+85020 killhouse Latin_House 3
+85060 killhouse USSR_House 3
+85060 killhouse Latin_House 3
+85100 killhouse USSR_House 3
+85100 killhouse Latin_House 3
+85140 killhouse USSR_House 3
+85140 killhouse Latin_House 3
+85180 killhouse USSR_House 3
+85180 killhouse Latin_House 3
+85220 killhouse USSR_House 3
+85220 killhouse Latin_House 3
+85260 killhouse USSR_House 3
+85260 killhouse Latin_House 3
+85300 killhouse USSR_House 3
+85300 killhouse Latin_House 3
+85340 killhouse USSR_House 3
+85340 killhouse Latin_House 3
+85380 killhouse USSR_House 3
+85380 killhouse Latin_House 3
+85420 killhouse USSR_House 3
+85420 killhouse Latin_House 3
+85460 killhouse USSR_House 3
+85460 killhouse Latin_House 3
+85500 killhouse USSR_House 3
+85500 killhouse Latin_House 3
+85540 killhouse USSR_House 3
+85540 killhouse Latin_House 3
+85580 killhouse USSR_House 3
+85580 killhouse Latin_House 3
+85620 killhouse USSR_House 3
+85620 killhouse Latin_House 3
+85660 killhouse USSR_House 3
+85660 killhouse Latin_House 3
+85700 killhouse USSR_House 3
+85700 killhouse Latin_House 3
+85740 killhouse USSR_House 3
+85740 killhouse Latin_House 3
+85780 killhouse USSR_House 3
+85780 killhouse Latin_House 3
+85820 killhouse USSR_House 3
+85820 killhouse Latin_House 3
+85860 killhouse USSR_House 3
+85860 killhouse Latin_House 3
+85900 killhouse USSR_House 3
+85900 killhouse Latin_House 3
+85940 killhouse USSR_House 3
+85940 killhouse Latin_House 3
+85980 killhouse USSR_House 3
+85980 killhouse Latin_House 3
+86020 killhouse USSR_House 3
+86020 killhouse Latin_House 3
+86060 killhouse USSR_House 3
+86060 killhouse Latin_House 3
+86100 killhouse USSR_House 3
+86100 killhouse Latin_House 3
+86140 killhouse USSR_House 3
+86140 killhouse Latin_House 3
+86180 killhouse USSR_House 3
+86180 killhouse Latin_House 3
+86220 killhouse USSR_House 3
+86220 killhouse Latin_House 3
+86260 killhouse USSR_House 3
+86260 killhouse Latin_House 3
+86300 killhouse USSR_House 3
+86300 killhouse Latin_House 3
+86340 killhouse USSR_House 3
+86340 killhouse Latin_House 3
+86380 killhouse USSR_House 3
+86380 killhouse Latin_House 3
+86420 killhouse USSR_House 3
+86420 killhouse Latin_House 3
+86460 killhouse USSR_House 3
+86460 killhouse Latin_House 3
+86500 killhouse USSR_House 3
+86500 killhouse Latin_House 3
+86540 killhouse USSR_House 3
+86540 killhouse Latin_House 3
+86580 killhouse USSR_House 3
+86580 killhouse Latin_House 3
+86620 killhouse USSR_House 3
+86620 killhouse Latin_House 3
+86660 killhouse USSR_House 3
+86660 killhouse Latin_House 3
+86700 killhouse USSR_House 3
+86700 killhouse Latin_House 3
+86740 killhouse USSR_House 3
+86740 killhouse Latin_House 3
+86780 killhouse USSR_House 3
+86780 killhouse Latin_House 3
+86820 killhouse USSR_House 3
+86820 killhouse Latin_House 3
+86860 killhouse USSR_House 3
+86860 killhouse Latin_House 3
+86900 killhouse USSR_House 3
+86900 killhouse Latin_House 3
+86940 killhouse USSR_House 3
+86940 killhouse Latin_House 3
+86980 killhouse USSR_House 3
+86980 killhouse Latin_House 3
+87020 killhouse USSR_House 3
+87020 killhouse Latin_House 3
+87060 killhouse USSR_House 3
+87060 killhouse Latin_House 3
+87100 killhouse USSR_House 3
+87100 killhouse Latin_House 3
+87140 killhouse USSR_House 3
+87140 killhouse Latin_House 3
+87180 killhouse USSR_House 3
+87180 killhouse Latin_House 3
+87220 killhouse USSR_House 3
+87220 killhouse Latin_House 3
+87260 killhouse USSR_House 3
+87260 killhouse Latin_House 3
+87300 killhouse USSR_House 3
+87300 killhouse Latin_House 3
+87340 killhouse USSR_House 3
+87340 killhouse Latin_House 3
+87380 killhouse USSR_House 3
+87380 killhouse Latin_House 3
+87420 killhouse USSR_House 3
+87420 killhouse Latin_House 3
+87460 killhouse USSR_House 3
+87460 killhouse Latin_House 3
+87500 killhouse USSR_House 3
+87500 killhouse Latin_House 3
+87540 killhouse USSR_House 3
+87540 killhouse Latin_House 3
+87580 killhouse USSR_House 3
+87580 killhouse Latin_House 3
+87620 killhouse USSR_House 3
+87620 killhouse Latin_House 3
+87660 killhouse USSR_House 3
+87660 killhouse Latin_House 3
+87700 killhouse USSR_House 3
+87700 killhouse Latin_House 3
+87740 killhouse USSR_House 3
+87740 killhouse Latin_House 3
+87780 killhouse USSR_House 3
+87780 killhouse Latin_House 3
+87820 killhouse USSR_House 3
+87820 killhouse Latin_House 3
+87860 killhouse USSR_House 3
+87860 killhouse Latin_House 3
+87900 killhouse USSR_House 3
+87900 killhouse Latin_House 3
+87940 killhouse USSR_House 3
+87940 killhouse Latin_House 3
+87980 killhouse USSR_House 3
+87980 killhouse Latin_House 3
+88020 killhouse USSR_House 3
+88020 killhouse Latin_House 3
+88060 killhouse USSR_House 3
+88060 killhouse Latin_House 3
+88100 killhouse USSR_House 3
+88100 killhouse Latin_House 3
+88140 killhouse USSR_House 3
+88140 killhouse Latin_House 3
+88180 killhouse USSR_House 3
+88180 killhouse Latin_House 3
+88220 killhouse USSR_House 3
+88220 killhouse Latin_House 3
+88260 killhouse USSR_House 3
+88260 killhouse Latin_House 3
+88300 killhouse USSR_House 3
+88300 killhouse Latin_House 3
+88340 killhouse USSR_House 3
+88340 killhouse Latin_House 3
+88380 killhouse USSR_House 3
+88380 killhouse Latin_House 3
+88420 killhouse USSR_House 3
+88420 killhouse Latin_House 3
+88460 killhouse USSR_House 3
+88460 killhouse Latin_House 3
+88500 killhouse USSR_House 3
+88500 killhouse Latin_House 3
+88540 killhouse USSR_House 3
+88540 killhouse Latin_House 3
+88580 killhouse USSR_House 3
+88580 killhouse Latin_House 3
+88620 killhouse USSR_House 3
+88620 killhouse Latin_House 3
+88660 killhouse USSR_House 3
+88660 killhouse Latin_House 3
+88700 killhouse USSR_House 3
+88700 killhouse Latin_House 3
+88740 killhouse USSR_House 3
+88740 killhouse Latin_House 3
+88780 killhouse USSR_House 3
+88780 killhouse Latin_House 3
+88820 killhouse USSR_House 3
+88820 killhouse Latin_House 3
+88860 killhouse USSR_House 3
+88860 killhouse Latin_House 3
+88900 killhouse USSR_House 3
+88900 killhouse Latin_House 3
+88940 killhouse USSR_House 3
+88940 killhouse Latin_House 3
+88980 killhouse USSR_House 3
+88980 killhouse Latin_House 3
+89020 killhouse USSR_House 3
+89020 killhouse Latin_House 3
+89060 killhouse USSR_House 3
+89060 killhouse Latin_House 3
+89100 killhouse USSR_House 3
+89100 killhouse Latin_House 3
+89140 killhouse USSR_House 3
+89140 killhouse Latin_House 3
+89180 killhouse USSR_House 3
+89180 killhouse Latin_House 3
+89220 killhouse USSR_House 3
+89220 killhouse Latin_House 3
+89260 killhouse USSR_House 3
+89260 killhouse Latin_House 3
+89300 killhouse USSR_House 3
+89300 killhouse Latin_House 3
+89340 killhouse USSR_House 3
+89340 killhouse Latin_House 3
+89380 killhouse USSR_House 3
+89380 killhouse Latin_House 3
+89420 killhouse USSR_House 3
+89420 killhouse Latin_House 3
+89460 killhouse USSR_House 3
+89460 killhouse Latin_House 3
+89500 killhouse USSR_House 3
+89500 killhouse Latin_House 3
+89540 killhouse USSR_House 3
+89540 killhouse Latin_House 3
+89580 killhouse USSR_House 3
+89580 killhouse Latin_House 3
+89620 killhouse USSR_House 3
+89620 killhouse Latin_House 3
+89660 killhouse USSR_House 3
+89660 killhouse Latin_House 3
+89700 killhouse USSR_House 3
+89700 killhouse Latin_House 3
+89740 killhouse USSR_House 3
+89740 killhouse Latin_House 3
+89780 killhouse USSR_House 3
+89780 killhouse Latin_House 3
+89820 killhouse USSR_House 3
+89820 killhouse Latin_House 3
+89860 killhouse USSR_House 3
+89860 killhouse Latin_House 3
+89900 killhouse USSR_House 3
+89900 killhouse Latin_House 3
+89940 killhouse USSR_House 3
+89940 killhouse Latin_House 3
+89980 killhouse USSR_House 3
+89980 killhouse Latin_House 3
+90580 quit
