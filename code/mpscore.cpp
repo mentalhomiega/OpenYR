@@ -123,9 +123,11 @@ std::string Time_Text(unsigned time)
 }
 
 
+// The number of the match, or nothing for an online match, which only Westwood Online numbered.
 std::string Match_Number_Text(void)
 {
-	return(Fill_Numbers(Fetch_String_UTF8("TXT_GAME"), {Session.Type == GAME_INTERNET ? (int)WestwoodOnline_GameID : Session.GamesPlayed}));
+	int const number = Session.Type == GAME_INTERNET ? WestwoodOnline_GameID : Session.GamesPlayed;
+	return(number > 0 ? Fill_Numbers(Fetch_String_UTF8("TXT_GAME"), {number}) : std::string());
 }
 
 
