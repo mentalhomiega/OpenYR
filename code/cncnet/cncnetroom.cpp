@@ -679,6 +679,7 @@ void CnCNetRoomClass::Player_Left(std::string const & nick)
 	Forget_Pending(nick);
 	std::erase_if(Waiting, [&](WaitingType const & waiting) { return(CnCNetLobbyClass::Same_Nick(waiting.Player.Name, nick)); });
 	if (!IsHost && CnCNetLobbyClass::Same_Nick(nick, Config.HostNick)) {
+		Send_Part();
 		Close("The host left the room.");
 		return;
 	}

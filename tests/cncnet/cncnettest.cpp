@@ -859,7 +859,8 @@ void Test_Room(void)
 	CnCNetRoomClass left = CnCNetRoomClass::Guest(Room_Config("Left", "b1"), 0);
 	left.Apply(Room_Event(IRCEventKind::JOINED, "Left", ROOM), 0);
 	left.Apply(Room_Event(IRCEventKind::QUIT, "Host", std::string()), 10);
-	Check(left.Status() == CnCNetRoomStatus::CLOSED, "room: the room closes for guests when the host quits");
+	Check(left.Status() == CnCNetRoomStatus::CLOSED && Sent(left.Take_Outgoing(), CnCNetRoomSendKind::PART, std::string()),
+		"room: the room closes for guests when the host quits, and they leave its channel");
 
 	CnCNetRoomClass refused = CnCNetRoomClass::Guest(Room_Config("Refused", "b1"), 0);
 	refused.Apply(Room_Event(IRCEventKind::CHANNEL_REFUSED, std::string(), ROOM, "475"), 0);
