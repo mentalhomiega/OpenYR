@@ -65,6 +65,10 @@ static SpawnerConfigClass SpawnConfig;
 // The mode this launch resolved to, set before the session is assembled.
 static MPModeType SpawnMode;
 
+// The GameMode a replay's launch text gives for a match without a mode, which the lobbies set up for Battle. A launch file with no
+// GameMode plays Battle with the rules file of that mode, so the text cannot leave the key out.
+static int constexpr NO_GAME_MODE = 0;
+
 
 /// <summary>
 /// Refuses the launch, telling the player why and leaving the reason in the log.
@@ -298,6 +302,10 @@ static void Spawner_Bind_Options(void)
 /// <param name="playing">What runs as Battle, for the debug line.</param>
 static MPModeType Spawner_Resolve_Mode(char const * playing)
 {
+	if (Replay_Is_Playing() && SpawnConfig.GameMode == NO_GAME_MODE) {
+		return(MPModeType());
+	}
+
 	bool loaded = MPMode_Load();
 	bool found = false;
 	MPModeType mode = MPMode_Resolve(SpawnConfig.GameMode, found);
@@ -599,7 +607,11 @@ static void Spawner_Setup_Session(void)
 	Clear_Vector(&Session.Computers);
 
 	Spawner_Bind_Options();
-	Spawner_Bind_Mode(SpawnMode);
+	if (Replay_Is_Playing() && SpawnConfig.GameMode == NO_GAME_MODE) {
+		MPMode_Clear_Current();
+	} else {
+		Spawner_Bind_Mode(SpawnMode);
+	}
 
 	if (Session.Type != GAME_SKIRMISH) {
 		Commit_Session_Specials();
@@ -732,9 +744,7 @@ std::string Spawner_Describe_Session(void)
 	config.ScrapMetal = Session.Options.ScrapMetal;
 	config.ParallelPaths = Session.Options.ParallelPaths;
 	config.AINamesByDifficulty = true;
-	if (MPMode_Has_Current()) {
-		config.GameMode = MPMode_Current().Index;
-	}
+	config.GameMode = MPMode_Has_Current() ? MPMode_Current().Index : NO_GAME_MODE;
 	config.LobbyChoice = Session.Options.LobbyChoice;
 	if (!config.LobbyChoice.empty()) {
 		config.UnreadSettings = Lobby_Launch_Config(LobbyChoiceType::From_Text(config.LobbyChoice), Scen->ScenarioName, Session.Type == GAME_IPX).UnreadSettings;

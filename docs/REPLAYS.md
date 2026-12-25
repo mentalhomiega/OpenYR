@@ -130,7 +130,7 @@ The machines ran the same events, and each file has the state hashes of its own 
 | Build | Packed version, commit, whether the tree had uncommitted changes, architecture |
 | Data | Map file name and checksum, checksums of the rules, art and AI files in force, the mod signature |
 | Match | Random seed, game speed setting, frames between hashes, the house the player controlled |
-| Launch file | The launch file text that starts the match again |
+| Launch file | The launch file text that starts the match again. `GameMode=0` stands for a match without a mode, which the lobbies set up for Battle and which reads no rules file of a mode |
 | List | The map's title, the time the recording started, and for each seat its name, whether it is a computer or a spectator, its house, country and color, and its allies |
 | Kind | Skirmish, LAN or online |
 | Name | The name the recording gave the file |
