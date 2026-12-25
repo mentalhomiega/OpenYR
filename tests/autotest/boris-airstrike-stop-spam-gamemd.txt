@@ -1,13 +1,14 @@
 ; The same script as boris-airstrike-stop-spam.txt with [General] AirstrikeRechargeAnyTarget=no, which is gamemd's rule
 ; (AirstrikeClass::CanFire, 0x41D7E0): Stop makes the designator forget the last strike's target, so a new order on the same structure
-; during the recharge calls the planes at once ("AUTOTEST airstrike call BORIS frame 494 planes 2", before the recharge ends at 503),
-; and the next Stop and order calls another strike at 554. The default rule refuses both.
+; during the recharge calls the planes again before it ends ("AUTOTEST airstrike recharge BORIS frame 469 ready 569", then "AUTOTEST
+; airstrike call BORIS frame 498 planes 2"). The default rule refuses that order. The frames depend on the seed.
 ; Run: scripts/run_autotest.ps1 -Build agent30 -Script src-agent30/tests/autotest/boris-airstrike-stop-spam-gamemd.txt -Country 8 -Width 800 -Height 600 -Seconds 150 -Uncapped -StopAfterSteps -Filter "AUTOTEST airstrike (call|abort|recharge|charging)|AUTOTEST   airstrike plane|Exception"
 10 rules boris-airstrike-stop-spam-gamemd.ini
 30 view 46 36
 40 grantunit BORIS 44 36
 55 hurtat 46 36 100
 70 strike BORIS 46 36
+78 waitcell BPLN 46 36 7 1500
 80 stop BORIS
 81 stop BORIS
 82 stop BORIS
@@ -50,66 +51,67 @@
 119 stop BORIS
 125 airstrike BORIS
 130 strike BORIS 46 36
-300 airstrike BORIS
-446 stop BORIS
-447 strike BORIS 46 36
-449 stop BORIS
-450 strike BORIS 46 36
-452 stop BORIS
-453 strike BORIS 46 36
-455 stop BORIS
-456 strike BORIS 46 36
-458 stop BORIS
-459 strike BORIS 46 36
-461 stop BORIS
-462 strike BORIS 46 36
-464 stop BORIS
-465 strike BORIS 46 36
-467 stop BORIS
-468 strike BORIS 46 36
-470 stop BORIS
-471 strike BORIS 46 36
-473 stop BORIS
-474 strike BORIS 46 36
-476 stop BORIS
-477 strike BORIS 46 36
-479 stop BORIS
-480 strike BORIS 46 36
-482 stop BORIS
-483 strike BORIS 46 36
-485 stop BORIS
-486 strike BORIS 46 36
-488 stop BORIS
-489 strike BORIS 46 36
-491 stop BORIS
-492 strike BORIS 46 36
-494 stop BORIS
-495 strike BORIS 46 36
-497 stop BORIS
-498 strike BORIS 46 36
-500 stop BORIS
-501 strike BORIS 46 36
-503 stop BORIS
-504 strike BORIS 46 36
-506 stop BORIS
-507 strike BORIS 46 36
-509 stop BORIS
-510 strike BORIS 46 36
-512 stop BORIS
-513 strike BORIS 46 36
-515 stop BORIS
-516 strike BORIS 46 36
-518 stop BORIS
-519 strike BORIS 46 36
-521 stop BORIS
-522 strike BORIS 46 36
-524 stop BORIS
-525 strike BORIS 46 36
-527 stop BORIS
-528 strike BORIS 46 36
-530 stop BORIS
-531 strike BORIS 46 36
-533 stop BORIS
-534 strike BORIS 46 36
-700 airstrike BORIS
-800 quit
+138 airstrike BORIS
+140 waitowns player BPLN 0 1500
+146 stop BORIS
+147 strike BORIS 46 36
+149 stop BORIS
+150 strike BORIS 46 36
+152 stop BORIS
+153 strike BORIS 46 36
+155 stop BORIS
+156 strike BORIS 46 36
+158 stop BORIS
+159 strike BORIS 46 36
+161 stop BORIS
+162 strike BORIS 46 36
+164 stop BORIS
+165 strike BORIS 46 36
+167 stop BORIS
+168 strike BORIS 46 36
+170 stop BORIS
+171 strike BORIS 46 36
+173 stop BORIS
+174 strike BORIS 46 36
+176 stop BORIS
+177 strike BORIS 46 36
+179 stop BORIS
+180 strike BORIS 46 36
+182 stop BORIS
+183 strike BORIS 46 36
+185 stop BORIS
+186 strike BORIS 46 36
+188 stop BORIS
+189 strike BORIS 46 36
+191 stop BORIS
+192 strike BORIS 46 36
+194 stop BORIS
+195 strike BORIS 46 36
+197 stop BORIS
+198 strike BORIS 46 36
+200 stop BORIS
+201 strike BORIS 46 36
+203 stop BORIS
+204 strike BORIS 46 36
+206 stop BORIS
+207 strike BORIS 46 36
+209 stop BORIS
+210 strike BORIS 46 36
+212 stop BORIS
+213 strike BORIS 46 36
+215 stop BORIS
+216 strike BORIS 46 36
+218 stop BORIS
+219 strike BORIS 46 36
+221 stop BORIS
+222 strike BORIS 46 36
+224 stop BORIS
+225 strike BORIS 46 36
+227 stop BORIS
+228 strike BORIS 46 36
+230 stop BORIS
+231 strike BORIS 46 36
+233 stop BORIS
+234 strike BORIS 46 36
+320 airstrike BORIS
+330 quit
