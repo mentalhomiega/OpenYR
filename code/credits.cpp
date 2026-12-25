@@ -48,6 +48,7 @@
 #include "house.h"
 #include "hud.h"
 #include "language/language.h"
+#include "playercolor.h"
 #include "rules.h"
 #include "scenario.h"
 #include "scheme.h"
@@ -86,6 +87,19 @@ CreditClass::CreditClass(void) :
 	IsAudible(false),
 	Countdown(0)
 {
+}
+
+
+/// <summary>
+/// The colour scheme of the money readout. The modern build panel prints it in the colour of the symbol
+/// beside it. A mod's first colour scheme can be any player colour, such as Mental Omega's dark teal.
+/// </summary>
+ColorScheme * CreditClass::Text_Color_Scheme(void)
+{
+	if (!Modern_Interface()) {
+		return(ColorSchemes[0]);
+	}
+	return(ColorSchemes[Custom_Color_Scheme_Index(Player_Color_From_RGB(Hud_Glyph_Color(HUD_GLYPH_CREDITS)))]);
 }
 
 
@@ -142,12 +156,12 @@ void CreditClass::Graphic_Logic(bool forced)
 			int minutes = (Current / 60) % 60;
 			int seconds = Current % 60;
 			if (hours != 0) {
-				Fancy_Text_Print(TXT_TIME_FORMAT_HOURS, canvas, canvas.Get_Rect(), Point2D(xx, yy), ColorSchemes[0], TBLACK, TextPrintType(TPF_USE_GRAD_PAL|TPF_CENTER|TPF_METAL12), hours, minutes, seconds);
+				Fancy_Text_Print(TXT_TIME_FORMAT_HOURS, canvas, canvas.Get_Rect(), Point2D(xx, yy), Text_Color_Scheme(), TBLACK, TextPrintType(TPF_USE_GRAD_PAL|TPF_CENTER|TPF_METAL12), hours, minutes, seconds);
 			} else {
-				Fancy_Text_Print(TXT_TIME_FORMAT_NO_HOURS, canvas, canvas.Get_Rect(), Point2D(xx, yy), ColorSchemes[0], TBLACK, TextPrintType(TPF_USE_GRAD_PAL|TPF_CENTER|TPF_METAL12), minutes, seconds);
+				Fancy_Text_Print(TXT_TIME_FORMAT_NO_HOURS, canvas, canvas.Get_Rect(), Point2D(xx, yy), Text_Color_Scheme(), TBLACK, TextPrintType(TPF_USE_GRAD_PAL|TPF_CENTER|TPF_METAL12), minutes, seconds);
 			}
 		} else {
-			Fancy_Text_Print(std::to_string(Current).c_str(), canvas, canvas.Get_Rect(), Point2D(xx, yy), ColorSchemes[0], TBLACK, TextPrintType(TPF_USE_GRAD_PAL|TPF_CENTER|TPF_METAL12));
+			Fancy_Text_Print(std::to_string(Current).c_str(), canvas, canvas.Get_Rect(), Point2D(xx, yy), Text_Color_Scheme(), TBLACK, TextPrintType(TPF_USE_GRAD_PAL|TPF_CENTER|TPF_METAL12));
 		}
 
 		if (!Modern_Interface()) {

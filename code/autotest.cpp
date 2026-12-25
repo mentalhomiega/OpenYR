@@ -4259,8 +4259,9 @@ static void Text_Color_Step(StepType const &)
 	ColorScheme & scheme = *ColorSchemes[House_Display_Scheme(PlayerPtr)];
 	RGBClass const text = Scheme_Text_RGB(scheme);
 	RGBClass const lit = Scheme_Entry_RGB(scheme, scheme.Color);
-	DebugString("AUTOTEST   textcolor %s text %d,%d,%d objects %d,%d,%d\n", scheme.Name, text.Get_Red(), text.Get_Green(), text.Get_Blue(),
-		lit.Get_Red(), lit.Get_Green(), lit.Get_Blue());
+	RGBClass const credits = Scheme_Text_RGB(*CreditClass::Text_Color_Scheme());
+	DebugString("AUTOTEST   textcolor %s text %d,%d,%d objects %d,%d,%d credits %d,%d,%d\n", scheme.Name, text.Get_Red(), text.Get_Green(), text.Get_Blue(),
+		lit.Get_Red(), lit.Get_Green(), lit.Get_Blue(), credits.Get_Red(), credits.Get_Green(), credits.Get_Blue());
 }
 
 

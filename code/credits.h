@@ -33,6 +33,9 @@
 #pragma once
 
 
+class ColorScheme;
+
+
 /****************************************************************************
 **	The animating credit counter display is controlled by this class.
 */
@@ -52,6 +55,7 @@ class CreditClass {
 
 		void Graphic_Logic(bool forced=false);
 		void AI(bool forced=false);
+		static ColorScheme * Text_Color_Scheme(void);
 
 		// Carries the credit readout to or from a save game.
 		template<typename S>

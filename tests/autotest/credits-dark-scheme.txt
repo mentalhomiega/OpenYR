@@ -1,0 +1,8 @@
+; The money readout of the modern build panel has the colour of the symbol beside it, whatever colour a mod lists first in [Colors].
+; Expected: scheme 0 is LightGold and textcolor ends in the same orange "credits" colour with and without the mod. Before the fix the mod gave the readout a
+; dark teal that could hardly be read over the panel.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/credits-dark-scheme.txt -Mods src-agent125/tests/autotest/credits-dark-scheme -Settings "[Options]`nModernInterface=yes" -Filter "AUTOTEST   textcolor|Exception"
+40 textcolor
+42 schemes
+45 windowshot credits
+50 quit
