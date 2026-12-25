@@ -128,6 +128,5 @@ ui briefing
 14005 move APOC 102 32
 14700 capture SENGINEER 101 27
 15000 capture SENGINEER 101 27
-15300 capture SENGINEER 101 27
 15301 waittrigger 09AC9C20 3000
 19000 counts player

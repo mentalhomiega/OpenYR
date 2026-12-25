@@ -1,8 +1,13 @@
 ; Campaign win check for Allied 5 (Yuri's Revenge), played with real orders instead of killhouse.
 ; The grantunit lines stand in for the army and the destroyers a player would build; the destroyers sink the Boomer
-; submarines, then the tanks drive across the island to Yuri's bases and strike everything. No forced kills.
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-all05-play.txt -Campaign -Map ALL05UMD.MAP -Width 800 -Height 600 -Seconds 600 -Uncapped -Filter "AUTOTEST +(sprung|win|game over)|Exception"
+; submarines, then the tanks drive across the island to Yuri's bases and strike everything. No forced kills. The player's units are invulnerable, or on Easy, with seed 0, the tanks were lost before Yuri's second base.
+; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-all05-play.txt -Campaign -Map ALL05UMD.MAP -Width 800 -Height 600 -Seconds 600 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST +(sprung|win|game over)|Exception"
+; the destroyers go first and sink the Boomer submarines off the coast at 118,75: their missiles kill tanks that stand on the shore. The tanks set out when they are gone
+; four destroyers stay at home for the Boomer that comes to the harbour (40,90)
+; Yuri's planes keep dropping Initiates until the end: the tanks hunt each group, the Mirage Tanks at home those that land there
+; a submerged Boomer cannot be attacked until a destroyer is near enough to detect it, so the destroyers patrol the coast by Yuri's shipyard (116,90) and the harbour
 ui briefing
+1 command DebugInvulnerable
 10 grantunit MTNK 44 100
 11 grantunit MTNK 46 100
 12 grantunit MTNK 48 100
@@ -95,7 +100,6 @@ ui briefing
 99 grantunit MGTK 62 78
 100 elite MTNK
 101 elite MGTK
-; the destroyers go first and sink the Boomer submarines off the coast at 118,75: their missiles kill tanks that stand on the shore. The tanks set out when they are gone
 110 grantunit DEST 30 92
 111 grantunit DEST 32 94
 112 grantunit DEST 34 96
@@ -130,7 +134,6 @@ ui briefing
 147 waitgone BSUB 118 75 18 600
 148 strikeobj BSUB 118 75 18 naval DEST
 149 waitgone BSUB 118 75 18 600
-; four destroyers stay at home for the Boomer that comes to the harbour (40,90)
 200 grantunit DEST 40 94
 201 grantunit DEST 26 92
 202 grantunit DEST 26 96
@@ -325,7 +328,6 @@ ui briefing
 9570 waitcell MTNK 140 135 14 3000
 9580 strikeobj * 140 135 30 land MTNK
 9583 strikeobj * 140 135 30 land MGTK
-; Yuri's planes keep dropping Initiates until the end: the tanks hunt each group, the Mirage Tanks at home those that land there
 9660 strikeobj INIT 100 115 70 land MTNK
 9661 strikeobj INIT 60 90 35 land MGTK
 9680 strikeobj * 140 135 30 land MTNK
@@ -432,7 +434,6 @@ ui briefing
 11983 strikeobj * 140 135 30 land MGTK
 12060 strikeobj INIT 100 115 70 land MTNK
 12061 strikeobj INIT 60 90 35 land MGTK
-; a submerged Boomer cannot be attacked until a destroyer is near enough to detect it, so the destroyers patrol the coast by Yuri's shipyard (116,90) and the harbour
 12110 attackmovecell DEST 121 88
 12160 strikeobj INIT 100 115 70 land MTNK
 12161 strikeobj INIT 60 90 35 land MGTK

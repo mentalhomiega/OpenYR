@@ -4,6 +4,7 @@
 ; tanks shoot the Masterminds first. After the treaty set piece the heavy tanks and Grizzlies drive north and raze
 ; Yuri's base, including his naval yard. A third wave of 44 Grizzlies and 20 Rhinos is granted with the second, because Yuri's teams now gather and wear the first army down on the way north. No forced kills or triggers.
 ; From frame 29150 to the treaty the Grizzlies also shoot any Prism tank that a Mastermind has taken near the Parliament: one alone destroys it in 1200 frames.
+; The Grizzlies repeat their orders until the treaty (Setpiece2_End): on Easy a Mastermind outlived the older timed rounds. "wait timed out" lines before it are part of that.
 ; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-all06-play.txt -Campaign -Map ALL06UMD.MAP -Width 800 -Height 600 -Seconds 900 -Uncapped -Filter "AUTOTEST +(sprung|win|game over)|Exception"
 ui briefing
 10 grantunit MTNK 100 126
@@ -761,7 +762,90 @@ ui briefing
 30450 strikeobj SREF 91 114 14 land MTNK
 30455 strikeobj MIND 91 114 16 land SREF
 30460 strikeobj YTNK 91 114 14 land MTNK
-30500 waittrigger Setpiece2_End 3000
+30501 strikeobj SREF 91 114 14 land MTNK
+30502 strikeobj MIND 91 114 16 land SREF
+30503 strikeobj YTNK 91 114 14 land MTNK
+30504 strikeobj DISK 85 80 45 all JUMPJET
+30505 strikeobj BSUB 104 98 30 naval DEST
+30506 waittrigger Setpiece2_End 1000
+30508 strikeobj SREF 91 114 14 land MTNK
+30509 strikeobj MIND 91 114 16 land SREF
+30510 strikeobj YTNK 91 114 14 land MTNK
+30511 strikeobj DISK 85 80 45 all JUMPJET
+30512 strikeobj BSUB 104 98 30 naval DEST
+30513 waittrigger Setpiece2_End 1000
+30515 strikeobj SREF 91 114 14 land MTNK
+30516 strikeobj MIND 91 114 16 land SREF
+30517 strikeobj YTNK 91 114 14 land MTNK
+30518 strikeobj DISK 85 80 45 all JUMPJET
+30519 strikeobj BSUB 104 98 30 naval DEST
+30520 waittrigger Setpiece2_End 1000
+30522 strikeobj SREF 91 114 14 land MTNK
+30523 strikeobj MIND 91 114 16 land SREF
+30524 strikeobj YTNK 91 114 14 land MTNK
+30525 strikeobj DISK 85 80 45 all JUMPJET
+30526 strikeobj BSUB 104 98 30 naval DEST
+30527 waittrigger Setpiece2_End 1000
+30529 strikeobj SREF 91 114 14 land MTNK
+30530 strikeobj MIND 91 114 16 land SREF
+30531 strikeobj YTNK 91 114 14 land MTNK
+30532 strikeobj DISK 85 80 45 all JUMPJET
+30533 strikeobj BSUB 104 98 30 naval DEST
+30534 waittrigger Setpiece2_End 1000
+30536 strikeobj SREF 91 114 14 land MTNK
+30537 strikeobj MIND 91 114 16 land SREF
+30538 strikeobj YTNK 91 114 14 land MTNK
+30539 strikeobj DISK 85 80 45 all JUMPJET
+30540 strikeobj BSUB 104 98 30 naval DEST
+30541 waittrigger Setpiece2_End 1000
+30543 strikeobj SREF 91 114 14 land MTNK
+30544 strikeobj MIND 91 114 16 land SREF
+30545 strikeobj YTNK 91 114 14 land MTNK
+30546 strikeobj DISK 85 80 45 all JUMPJET
+30547 strikeobj BSUB 104 98 30 naval DEST
+30548 waittrigger Setpiece2_End 1000
+30550 strikeobj SREF 91 114 14 land MTNK
+30551 strikeobj MIND 91 114 16 land SREF
+30552 strikeobj YTNK 91 114 14 land MTNK
+30553 strikeobj DISK 85 80 45 all JUMPJET
+30554 strikeobj BSUB 104 98 30 naval DEST
+30555 waittrigger Setpiece2_End 1000
+30557 strikeobj SREF 91 114 14 land MTNK
+30558 strikeobj MIND 91 114 16 land SREF
+30559 strikeobj YTNK 91 114 14 land MTNK
+30560 strikeobj DISK 85 80 45 all JUMPJET
+30561 strikeobj BSUB 104 98 30 naval DEST
+30562 waittrigger Setpiece2_End 1000
+30564 strikeobj SREF 91 114 14 land MTNK
+30565 strikeobj MIND 91 114 16 land SREF
+30566 strikeobj YTNK 91 114 14 land MTNK
+30567 strikeobj DISK 85 80 45 all JUMPJET
+30568 strikeobj BSUB 104 98 30 naval DEST
+30569 waittrigger Setpiece2_End 1000
+30571 strikeobj SREF 91 114 14 land MTNK
+30572 strikeobj MIND 91 114 16 land SREF
+30573 strikeobj YTNK 91 114 14 land MTNK
+30574 strikeobj DISK 85 80 45 all JUMPJET
+30575 strikeobj BSUB 104 98 30 naval DEST
+30576 waittrigger Setpiece2_End 1000
+30578 strikeobj SREF 91 114 14 land MTNK
+30579 strikeobj MIND 91 114 16 land SREF
+30580 strikeobj YTNK 91 114 14 land MTNK
+30581 strikeobj DISK 85 80 45 all JUMPJET
+30582 strikeobj BSUB 104 98 30 naval DEST
+30583 waittrigger Setpiece2_End 1000
+30585 strikeobj SREF 91 114 14 land MTNK
+30586 strikeobj MIND 91 114 16 land SREF
+30587 strikeobj YTNK 91 114 14 land MTNK
+30588 strikeobj DISK 85 80 45 all JUMPJET
+30589 strikeobj BSUB 104 98 30 naval DEST
+30590 waittrigger Setpiece2_End 1000
+30592 strikeobj SREF 91 114 14 land MTNK
+30593 strikeobj MIND 91 114 16 land SREF
+30594 strikeobj YTNK 91 114 14 land MTNK
+30595 strikeobj DISK 85 80 45 all JUMPJET
+30596 strikeobj BSUB 104 98 30 naval DEST
+30597 waittrigger Setpiece2_End 3000
 30600 grantunit MTNK 68 120
 30601 grantunit MTNK 70 120
 30602 grantunit MTNK 72 120

@@ -5,7 +5,7 @@
 ; Red's soldiers are attacked first, as one group, one cluster at a time: Red's idle GIs dig in on Area Guard (as gamemd's InfantryClass::Mission_AreaGuard
 ; does) and a dug-in GI shoots from beyond a GI's range, so a stream of GIs walking past them is shot down. The east pair (54,49) goes first because the
 ; walk to the rest passes it, then the ones at 42,51, 42,55 and 42,59. Then the Construction Yard (attack E1, twelve orders 400 frames apart, as about
-; seven GIs are left and Red repairs it) and each building that is left (strikeobj).
+; seven GIs are left and Red repairs it) and each building that is left (strikeobj), in rounds until the last one has fallen.
 ; One Red GI gathers at the base and shoots the Construction Yard from frame 7600 on; the first GIs are ordered onto it six times (strikeobj at 46,32).
 ; Expected: "AUTOTEST game over frame 49066: won".
 ; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-trn02.txt -Campaign -Map TRN02T.MAP -Mods tests/autotest/ra2-campaigns -Width 800 -Height 600 -Seconds 900 -Filter "AUTOTEST +(sprung|win|game over|wait)|Exception"
@@ -192,5 +192,54 @@ ui briefing
 29100 strikeobj GAREFN 38 64 4 all
 29600 strikeobj GAPOWR 35 64 4 all
 30100 strikeobj GAPOWR 32 64 4 all
-30600 counts RedTeam_House
-31200 quit
+30600 listhouse RedTeam_House
+30700 strikeobj E1 44 55 40 all
+30800 strikeobj GAPILE 47 57 4 all
+30900 strikeobj GAPOWR 50 55 4 all
+31000 strikeobj GAREFN 38 64 4 all
+31100 strikeobj GAPOWR 35 64 4 all
+31200 strikeobj GAPOWR 32 64 4 all
+31300 strikeobj E1 44 55 40 all
+31400 strikeobj GAPILE 47 57 4 all
+31500 strikeobj GAPOWR 50 55 4 all
+31600 strikeobj GAREFN 38 64 4 all
+31700 strikeobj GAPOWR 35 64 4 all
+31800 strikeobj GAPOWR 32 64 4 all
+31900 strikeobj E1 44 55 40 all
+32000 strikeobj GAPILE 47 57 4 all
+32100 strikeobj GAPOWR 50 55 4 all
+32200 strikeobj GAREFN 38 64 4 all
+32300 strikeobj GAPOWR 35 64 4 all
+32400 strikeobj GAPOWR 32 64 4 all
+32500 strikeobj E1 44 55 40 all
+32600 strikeobj GAPILE 47 57 4 all
+32700 strikeobj GAPOWR 50 55 4 all
+32800 strikeobj GAREFN 38 64 4 all
+32900 strikeobj GAPOWR 35 64 4 all
+33000 strikeobj GAPOWR 32 64 4 all
+33100 strikeobj E1 44 55 40 all
+33200 strikeobj GAPILE 47 57 4 all
+33300 strikeobj GAPOWR 50 55 4 all
+33400 strikeobj GAREFN 38 64 4 all
+33500 strikeobj GAPOWR 35 64 4 all
+33600 strikeobj GAPOWR 32 64 4 all
+33700 strikeobj E1 44 55 40 all
+33800 strikeobj GAPILE 47 57 4 all
+33900 strikeobj GAPOWR 50 55 4 all
+34000 strikeobj GAREFN 38 64 4 all
+34100 strikeobj GAPOWR 35 64 4 all
+34200 strikeobj GAPOWR 32 64 4 all
+34300 strikeobj E1 44 55 40 all
+34400 strikeobj GAPILE 47 57 4 all
+34500 strikeobj GAPOWR 50 55 4 all
+34600 strikeobj GAREFN 38 64 4 all
+34700 strikeobj GAPOWR 35 64 4 all
+34800 strikeobj GAPOWR 32 64 4 all
+34900 strikeobj E1 44 55 40 all
+35000 strikeobj GAPILE 47 57 4 all
+35100 strikeobj GAPOWR 50 55 4 all
+35200 strikeobj GAREFN 38 64 4 all
+35300 strikeobj GAPOWR 35 64 4 all
+35400 strikeobj GAPOWR 32 64 4 all
+35600 quit
+36200 quit
