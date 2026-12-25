@@ -1,0 +1,18 @@
+; Needs Mental Omega. The classic LAN room of a mod with its own option list: Late Spectators stands below the list, not on its last row.
+; Expected: the box of latewatch starts at or below the bottom of lobby-options. Before the fix it started above it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/lan-room-options-classic-mo.txt -Menus -MenuStyle Classic -Mods MentalOmega -Width 1280 -Height 720 -Seconds 120 -Filter "UISCRIPT   box #(latewatch|lobby-options)|Exception"
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui click new
+ui waitfor color-pick 60
+ui wait 1500
+ui box latewatch
+ui box lobby-options
+ui shot lan-room-options-classic-mo
+ui click cancel
+ui wait 1200
+ui quit
