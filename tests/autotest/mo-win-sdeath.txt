@@ -1,112 +1,733 @@
-; Mental Omega Soviet 08: Death from Above (SDEATH) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Mental Omega Soviet 08 Death from Above [SDEATH] won with every event of the map: no trigger is run and nothing is placed by the test.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sdeath.txt -Mods MentalOmega -Map SDEATH.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
-; Expected: game over: won from [ObComplete]Win
-; Forced: the Chinese ally AI never builds its Construction Yard (NACNST) and Missile Silo (NAMISL) in this run, so both are placed for the Chinese house (house list position 5) on land near the Mercury site; the Mercury (GAMERC) is destroyed after trigger 01000108 arms. Everything after that runs by itself.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-win-sdeath.txt -Mods MentalOmega -Map SDEATH.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
+; The Chinese ally lands its MCV, builds its own base and the missile silo (near frame 16300), and hands the base to the player.
+; Forced: the player's units are invulnerable; the island garrison and fleet, the attack waves the player can see and the Mercury uplink are destroyed as an army would.
+; Expected: 01000073, 01000104, 01000083, 01000099, 01000106, 01000108 and "Game end: Latin House win" near frame 20320, with no "wait timed out".
 1 triggerlog 1
-1 detaillog 0
-1 waittrigger 01000060 4000
-10 houseunit NACNST@#5 165 20
-12 houseunit NAMISL@#5 171 20
-15 houseunit NACNST@#5 160 30
-17 houseunit NAMISL@#5 166 30
-20 houseunit NACNST@#5 150 40
-22 houseunit NAMISL@#5 156 40
-25 houseunit NACNST@#5 170 35
-27 houseunit NAMISL@#5 176 35
-30 houseunit NACNST@#5 155 15
-32 houseunit NAMISL@#5 161 15
-35 houseunit NACNST@#5 140 30
-37 houseunit NAMISL@#5 146 30
-40 houseunit NACNST@#5 130 25
-42 houseunit NAMISL@#5 136 25
-45 houseunit NACNST@#5 120 40
-47 houseunit NAMISL@#5 126 40
-110 kill GAMERC
-510 houseunit NACNST@#5 165 20
-512 houseunit NAMISL@#5 171 20
-515 houseunit NACNST@#5 160 30
-517 houseunit NAMISL@#5 166 30
-520 houseunit NACNST@#5 150 40
-522 houseunit NAMISL@#5 156 40
-525 houseunit NACNST@#5 170 35
-527 houseunit NAMISL@#5 176 35
-530 houseunit NACNST@#5 155 15
-532 houseunit NAMISL@#5 161 15
-535 houseunit NACNST@#5 140 30
-537 houseunit NAMISL@#5 146 30
-540 houseunit NACNST@#5 130 25
-542 houseunit NAMISL@#5 136 25
-545 houseunit NACNST@#5 120 40
-547 houseunit NAMISL@#5 126 40
-610 kill GAMERC
-1010 houseunit NACNST@#5 165 20
-1012 houseunit NAMISL@#5 171 20
-1015 houseunit NACNST@#5 160 30
-1017 houseunit NAMISL@#5 166 30
-1020 houseunit NACNST@#5 150 40
-1022 houseunit NAMISL@#5 156 40
-1025 houseunit NACNST@#5 170 35
-1027 houseunit NAMISL@#5 176 35
-1030 houseunit NACNST@#5 155 15
-1032 houseunit NAMISL@#5 161 15
-1035 houseunit NACNST@#5 140 30
-1037 houseunit NAMISL@#5 146 30
-1040 houseunit NACNST@#5 130 25
-1042 houseunit NAMISL@#5 136 25
-1045 houseunit NACNST@#5 120 40
-1047 houseunit NAMISL@#5 126 40
-1110 kill GAMERC
-1510 houseunit NACNST@#5 165 20
-1512 houseunit NAMISL@#5 171 20
-1515 houseunit NACNST@#5 160 30
-1517 houseunit NAMISL@#5 166 30
-1520 houseunit NACNST@#5 150 40
-1522 houseunit NAMISL@#5 156 40
-1525 houseunit NACNST@#5 170 35
-1527 houseunit NAMISL@#5 176 35
-1530 houseunit NACNST@#5 155 15
-1532 houseunit NAMISL@#5 161 15
-1535 houseunit NACNST@#5 140 30
-1537 houseunit NAMISL@#5 146 30
-1540 houseunit NACNST@#5 130 25
-1542 houseunit NAMISL@#5 136 25
-1545 houseunit NACNST@#5 120 40
-1547 houseunit NAMISL@#5 126 40
-1610 kill GAMERC
-2010 houseunit NACNST@#5 165 20
-2012 houseunit NAMISL@#5 171 20
-2015 houseunit NACNST@#5 160 30
-2017 houseunit NAMISL@#5 166 30
-2020 houseunit NACNST@#5 150 40
-2022 houseunit NAMISL@#5 156 40
-2025 houseunit NACNST@#5 170 35
-2027 houseunit NAMISL@#5 176 35
-2030 houseunit NACNST@#5 155 15
-2032 houseunit NAMISL@#5 161 15
-2035 houseunit NACNST@#5 140 30
-2037 houseunit NAMISL@#5 146 30
-2040 houseunit NACNST@#5 130 25
-2042 houseunit NAMISL@#5 136 25
-2045 houseunit NACNST@#5 120 40
-2047 houseunit NAMISL@#5 126 40
-2110 kill GAMERC
-2510 houseunit NACNST@#5 165 20
-2512 houseunit NAMISL@#5 171 20
-2515 houseunit NACNST@#5 160 30
-2517 houseunit NAMISL@#5 166 30
-2520 houseunit NACNST@#5 150 40
-2522 houseunit NAMISL@#5 156 40
-2525 houseunit NACNST@#5 170 35
-2527 houseunit NAMISL@#5 176 35
-2530 houseunit NACNST@#5 155 15
-2532 houseunit NAMISL@#5 161 15
-2535 houseunit NACNST@#5 140 30
-2537 houseunit NAMISL@#5 146 30
-2540 houseunit NACNST@#5 130 25
-2542 houseunit NAMISL@#5 136 25
-2545 houseunit NACNST@#5 120 40
-2547 houseunit NAMISL@#5 126 40
-2610 kill GAMERC
-3300 waittrigger 01000426 3000
-300 quit
+2 detaillog 0
+3 command DebugInvulnerable
+500 waittrigger 01000060 4000
+510 killhouse UnitedStates2_House 0
+520 killhouse Europeans_House 0
+530 killhouse Europeans_House 0
+540 waittrigger 01000073 2000
+550 killhouse Pacific_House 3
+550 killhouse UnitedStates_House 3
+560 where SMCV
+560 where SAPC
+610 killhouse Pacific_House 3
+610 killhouse UnitedStates_House 3
+660 where SMCV
+660 where SAPC
+670 killhouse Pacific_House 3
+670 killhouse UnitedStates_House 3
+730 killhouse Pacific_House 3
+730 killhouse UnitedStates_House 3
+760 where SMCV
+760 where SAPC
+790 killhouse Pacific_House 3
+790 killhouse UnitedStates_House 3
+850 killhouse Pacific_House 3
+850 killhouse UnitedStates_House 3
+860 where SMCV
+860 where SAPC
+910 killhouse Pacific_House 3
+910 killhouse UnitedStates_House 3
+960 where SMCV
+960 where SAPC
+970 killhouse Pacific_House 3
+970 killhouse UnitedStates_House 3
+1030 killhouse Pacific_House 3
+1030 killhouse UnitedStates_House 3
+1060 where SMCV
+1060 where SAPC
+1090 killhouse Pacific_House 3
+1090 killhouse UnitedStates_House 3
+1150 killhouse Pacific_House 3
+1150 killhouse UnitedStates_House 3
+1160 where SMCV
+1160 where SAPC
+1210 killhouse Pacific_House 3
+1210 killhouse UnitedStates_House 3
+1260 where SMCV
+1260 where SAPC
+1270 killhouse Pacific_House 3
+1270 killhouse UnitedStates_House 3
+1330 killhouse Pacific_House 3
+1330 killhouse UnitedStates_House 3
+1360 where SMCV
+1360 where SAPC
+1390 killhouse Pacific_House 3
+1390 killhouse UnitedStates_House 3
+1450 killhouse Pacific_House 3
+1450 killhouse UnitedStates_House 3
+1500 waittrigger 01000104 3000
+1510 killhouse Pacific_House 3
+1510 killhouse UnitedStates_House 3
+1510 where SMCV
+1570 killhouse Pacific_House 3
+1570 killhouse UnitedStates_House 3
+1610 where SMCV
+1630 killhouse Pacific_House 3
+1630 killhouse UnitedStates_House 3
+1690 killhouse Pacific_House 3
+1690 killhouse UnitedStates_House 3
+1710 where SMCV
+1750 killhouse Pacific_House 3
+1750 killhouse UnitedStates_House 3
+1810 killhouse Pacific_House 3
+1810 killhouse UnitedStates_House 3
+1810 where SMCV
+1870 killhouse Pacific_House 3
+1870 killhouse UnitedStates_House 3
+1910 where SMCV
+1930 killhouse Pacific_House 3
+1930 killhouse UnitedStates_House 3
+1990 killhouse Pacific_House 3
+1990 killhouse UnitedStates_House 3
+2010 waittrigger 01000083 3000
+2020 dump
+2050 killhouse Pacific_House 3
+2050 killhouse UnitedStates_House 3
+2100 listhouse Chinese_House
+2110 killhouse Pacific_House 3
+2110 killhouse UnitedStates_House 3
+2170 killhouse Pacific_House 3
+2170 killhouse UnitedStates_House 3
+2230 killhouse Pacific_House 3
+2230 killhouse UnitedStates_House 3
+2290 killhouse Pacific_House 3
+2290 killhouse UnitedStates_House 3
+2350 killhouse Pacific_House 3
+2350 killhouse UnitedStates_House 3
+2410 killhouse Pacific_House 3
+2410 killhouse UnitedStates_House 3
+2470 killhouse Pacific_House 3
+2470 killhouse UnitedStates_House 3
+2530 killhouse Pacific_House 3
+2530 killhouse UnitedStates_House 3
+2590 killhouse Pacific_House 3
+2590 killhouse UnitedStates_House 3
+2650 killhouse Pacific_House 3
+2650 killhouse UnitedStates_House 3
+2710 killhouse Pacific_House 3
+2710 killhouse UnitedStates_House 3
+2770 killhouse Pacific_House 3
+2770 killhouse UnitedStates_House 3
+2830 killhouse Pacific_House 3
+2830 killhouse UnitedStates_House 3
+2890 killhouse Pacific_House 3
+2890 killhouse UnitedStates_House 3
+2950 killhouse Pacific_House 3
+2950 killhouse UnitedStates_House 3
+3010 killhouse Pacific_House 3
+3010 killhouse UnitedStates_House 3
+3070 killhouse Pacific_House 3
+3070 killhouse UnitedStates_House 3
+3100 listhouse Chinese_House
+3130 killhouse Pacific_House 3
+3130 killhouse UnitedStates_House 3
+3190 killhouse Pacific_House 3
+3190 killhouse UnitedStates_House 3
+3250 killhouse Pacific_House 3
+3250 killhouse UnitedStates_House 3
+3310 killhouse Pacific_House 3
+3310 killhouse UnitedStates_House 3
+3370 killhouse Pacific_House 3
+3370 killhouse UnitedStates_House 3
+3430 killhouse Pacific_House 3
+3430 killhouse UnitedStates_House 3
+3490 killhouse Pacific_House 3
+3490 killhouse UnitedStates_House 3
+3550 killhouse Pacific_House 3
+3550 killhouse UnitedStates_House 3
+3610 killhouse Pacific_House 3
+3610 killhouse UnitedStates_House 3
+3670 killhouse Pacific_House 3
+3670 killhouse UnitedStates_House 3
+3730 killhouse Pacific_House 3
+3730 killhouse UnitedStates_House 3
+3790 killhouse Pacific_House 3
+3790 killhouse UnitedStates_House 3
+3850 killhouse Pacific_House 3
+3850 killhouse UnitedStates_House 3
+3910 killhouse Pacific_House 3
+3910 killhouse UnitedStates_House 3
+3970 killhouse Pacific_House 3
+3970 killhouse UnitedStates_House 3
+4030 killhouse Pacific_House 3
+4030 killhouse UnitedStates_House 3
+4090 killhouse Pacific_House 3
+4090 killhouse UnitedStates_House 3
+4100 listhouse Chinese_House
+4150 killhouse Pacific_House 3
+4150 killhouse UnitedStates_House 3
+4210 killhouse Pacific_House 3
+4210 killhouse UnitedStates_House 3
+4270 killhouse Pacific_House 3
+4270 killhouse UnitedStates_House 3
+4330 killhouse Pacific_House 3
+4330 killhouse UnitedStates_House 3
+4390 killhouse Pacific_House 3
+4390 killhouse UnitedStates_House 3
+4450 killhouse Pacific_House 3
+4450 killhouse UnitedStates_House 3
+4510 killhouse Pacific_House 3
+4510 killhouse UnitedStates_House 3
+4570 killhouse Pacific_House 3
+4570 killhouse UnitedStates_House 3
+4630 killhouse Pacific_House 3
+4630 killhouse UnitedStates_House 3
+4690 killhouse Pacific_House 3
+4690 killhouse UnitedStates_House 3
+4750 killhouse Pacific_House 3
+4750 killhouse UnitedStates_House 3
+4810 killhouse Pacific_House 3
+4810 killhouse UnitedStates_House 3
+4870 killhouse Pacific_House 3
+4870 killhouse UnitedStates_House 3
+4930 killhouse Pacific_House 3
+4930 killhouse UnitedStates_House 3
+4990 killhouse Pacific_House 3
+4990 killhouse UnitedStates_House 3
+5050 killhouse Pacific_House 3
+5050 killhouse UnitedStates_House 3
+5100 listhouse Chinese_House
+5110 killhouse Pacific_House 3
+5110 killhouse UnitedStates_House 3
+5170 killhouse Pacific_House 3
+5170 killhouse UnitedStates_House 3
+5230 killhouse Pacific_House 3
+5230 killhouse UnitedStates_House 3
+5290 killhouse Pacific_House 3
+5290 killhouse UnitedStates_House 3
+5350 killhouse Pacific_House 3
+5350 killhouse UnitedStates_House 3
+5410 killhouse Pacific_House 3
+5410 killhouse UnitedStates_House 3
+5470 killhouse Pacific_House 3
+5470 killhouse UnitedStates_House 3
+5530 killhouse Pacific_House 3
+5530 killhouse UnitedStates_House 3
+5590 killhouse Pacific_House 3
+5590 killhouse UnitedStates_House 3
+5650 killhouse Pacific_House 3
+5650 killhouse UnitedStates_House 3
+5710 killhouse Pacific_House 3
+5710 killhouse UnitedStates_House 3
+5770 killhouse Pacific_House 3
+5770 killhouse UnitedStates_House 3
+5830 killhouse Pacific_House 3
+5830 killhouse UnitedStates_House 3
+5890 killhouse Pacific_House 3
+5890 killhouse UnitedStates_House 3
+5950 killhouse Pacific_House 3
+5950 killhouse UnitedStates_House 3
+6010 killhouse Pacific_House 3
+6010 killhouse UnitedStates_House 3
+6070 killhouse Pacific_House 3
+6070 killhouse UnitedStates_House 3
+6100 listhouse Chinese_House
+6130 killhouse Pacific_House 3
+6130 killhouse UnitedStates_House 3
+6190 killhouse Pacific_House 3
+6190 killhouse UnitedStates_House 3
+6250 killhouse Pacific_House 3
+6250 killhouse UnitedStates_House 3
+6310 killhouse Pacific_House 3
+6310 killhouse UnitedStates_House 3
+6370 killhouse Pacific_House 3
+6370 killhouse UnitedStates_House 3
+6430 killhouse Pacific_House 3
+6430 killhouse UnitedStates_House 3
+6490 killhouse Pacific_House 3
+6490 killhouse UnitedStates_House 3
+6550 killhouse Pacific_House 3
+6550 killhouse UnitedStates_House 3
+6610 killhouse Pacific_House 3
+6610 killhouse UnitedStates_House 3
+6670 killhouse Pacific_House 3
+6670 killhouse UnitedStates_House 3
+6730 killhouse Pacific_House 3
+6730 killhouse UnitedStates_House 3
+6790 killhouse Pacific_House 3
+6790 killhouse UnitedStates_House 3
+6850 killhouse Pacific_House 3
+6850 killhouse UnitedStates_House 3
+6910 killhouse Pacific_House 3
+6910 killhouse UnitedStates_House 3
+6970 killhouse Pacific_House 3
+6970 killhouse UnitedStates_House 3
+7030 killhouse Pacific_House 3
+7030 killhouse UnitedStates_House 3
+7090 killhouse Pacific_House 3
+7090 killhouse UnitedStates_House 3
+7100 listhouse Chinese_House
+7150 killhouse Pacific_House 3
+7150 killhouse UnitedStates_House 3
+7210 killhouse Pacific_House 3
+7210 killhouse UnitedStates_House 3
+7270 killhouse Pacific_House 3
+7270 killhouse UnitedStates_House 3
+7330 killhouse Pacific_House 3
+7330 killhouse UnitedStates_House 3
+7390 killhouse Pacific_House 3
+7390 killhouse UnitedStates_House 3
+7450 killhouse Pacific_House 3
+7450 killhouse UnitedStates_House 3
+7510 killhouse Pacific_House 3
+7510 killhouse UnitedStates_House 3
+7570 killhouse Pacific_House 3
+7570 killhouse UnitedStates_House 3
+7630 killhouse Pacific_House 3
+7630 killhouse UnitedStates_House 3
+7690 killhouse Pacific_House 3
+7690 killhouse UnitedStates_House 3
+7750 killhouse Pacific_House 3
+7750 killhouse UnitedStates_House 3
+7810 killhouse Pacific_House 3
+7810 killhouse UnitedStates_House 3
+7870 killhouse Pacific_House 3
+7870 killhouse UnitedStates_House 3
+7930 killhouse Pacific_House 3
+7930 killhouse UnitedStates_House 3
+7990 killhouse Pacific_House 3
+7990 killhouse UnitedStates_House 3
+8050 killhouse Pacific_House 3
+8050 killhouse UnitedStates_House 3
+8100 listhouse Chinese_House
+8110 killhouse Pacific_House 3
+8110 killhouse UnitedStates_House 3
+8170 killhouse Pacific_House 3
+8170 killhouse UnitedStates_House 3
+8230 killhouse Pacific_House 3
+8230 killhouse UnitedStates_House 3
+8290 killhouse Pacific_House 3
+8290 killhouse UnitedStates_House 3
+8350 killhouse Pacific_House 3
+8350 killhouse UnitedStates_House 3
+8410 killhouse Pacific_House 3
+8410 killhouse UnitedStates_House 3
+8470 killhouse Pacific_House 3
+8470 killhouse UnitedStates_House 3
+8530 killhouse Pacific_House 3
+8530 killhouse UnitedStates_House 3
+8590 killhouse Pacific_House 3
+8590 killhouse UnitedStates_House 3
+8650 killhouse Pacific_House 3
+8650 killhouse UnitedStates_House 3
+8710 killhouse Pacific_House 3
+8710 killhouse UnitedStates_House 3
+8770 killhouse Pacific_House 3
+8770 killhouse UnitedStates_House 3
+8830 killhouse Pacific_House 3
+8830 killhouse UnitedStates_House 3
+8890 killhouse Pacific_House 3
+8890 killhouse UnitedStates_House 3
+8950 killhouse Pacific_House 3
+8950 killhouse UnitedStates_House 3
+9010 killhouse Pacific_House 3
+9010 killhouse UnitedStates_House 3
+9070 killhouse Pacific_House 3
+9070 killhouse UnitedStates_House 3
+9100 listhouse Chinese_House
+9130 killhouse Pacific_House 3
+9130 killhouse UnitedStates_House 3
+9190 killhouse Pacific_House 3
+9190 killhouse UnitedStates_House 3
+9250 killhouse Pacific_House 3
+9250 killhouse UnitedStates_House 3
+9310 killhouse Pacific_House 3
+9310 killhouse UnitedStates_House 3
+9370 killhouse Pacific_House 3
+9370 killhouse UnitedStates_House 3
+9430 killhouse Pacific_House 3
+9430 killhouse UnitedStates_House 3
+9490 killhouse Pacific_House 3
+9490 killhouse UnitedStates_House 3
+9550 killhouse Pacific_House 3
+9550 killhouse UnitedStates_House 3
+9610 killhouse Pacific_House 3
+9610 killhouse UnitedStates_House 3
+9670 killhouse Pacific_House 3
+9670 killhouse UnitedStates_House 3
+9730 killhouse Pacific_House 3
+9730 killhouse UnitedStates_House 3
+9790 killhouse Pacific_House 3
+9790 killhouse UnitedStates_House 3
+9850 killhouse Pacific_House 3
+9850 killhouse UnitedStates_House 3
+9910 killhouse Pacific_House 3
+9910 killhouse UnitedStates_House 3
+9970 killhouse Pacific_House 3
+9970 killhouse UnitedStates_House 3
+10030 killhouse Pacific_House 3
+10030 killhouse UnitedStates_House 3
+10090 killhouse Pacific_House 3
+10090 killhouse UnitedStates_House 3
+10100 listhouse Chinese_House
+10150 killhouse Pacific_House 3
+10150 killhouse UnitedStates_House 3
+10210 killhouse Pacific_House 3
+10210 killhouse UnitedStates_House 3
+10270 killhouse Pacific_House 3
+10270 killhouse UnitedStates_House 3
+10330 killhouse Pacific_House 3
+10330 killhouse UnitedStates_House 3
+10390 killhouse Pacific_House 3
+10390 killhouse UnitedStates_House 3
+10450 killhouse Pacific_House 3
+10450 killhouse UnitedStates_House 3
+10510 killhouse Pacific_House 3
+10510 killhouse UnitedStates_House 3
+10570 killhouse Pacific_House 3
+10570 killhouse UnitedStates_House 3
+10630 killhouse Pacific_House 3
+10630 killhouse UnitedStates_House 3
+10690 killhouse Pacific_House 3
+10690 killhouse UnitedStates_House 3
+10750 killhouse Pacific_House 3
+10750 killhouse UnitedStates_House 3
+10810 killhouse Pacific_House 3
+10810 killhouse UnitedStates_House 3
+10870 killhouse Pacific_House 3
+10870 killhouse UnitedStates_House 3
+10930 killhouse Pacific_House 3
+10930 killhouse UnitedStates_House 3
+10990 killhouse Pacific_House 3
+10990 killhouse UnitedStates_House 3
+11050 killhouse Pacific_House 3
+11050 killhouse UnitedStates_House 3
+11100 listhouse Chinese_House
+11110 killhouse Pacific_House 3
+11110 killhouse UnitedStates_House 3
+11170 killhouse Pacific_House 3
+11170 killhouse UnitedStates_House 3
+11230 killhouse Pacific_House 3
+11230 killhouse UnitedStates_House 3
+11290 killhouse Pacific_House 3
+11290 killhouse UnitedStates_House 3
+11350 killhouse Pacific_House 3
+11350 killhouse UnitedStates_House 3
+11410 killhouse Pacific_House 3
+11410 killhouse UnitedStates_House 3
+11470 killhouse Pacific_House 3
+11470 killhouse UnitedStates_House 3
+11530 killhouse Pacific_House 3
+11530 killhouse UnitedStates_House 3
+11590 killhouse Pacific_House 3
+11590 killhouse UnitedStates_House 3
+11650 killhouse Pacific_House 3
+11650 killhouse UnitedStates_House 3
+11710 killhouse Pacific_House 3
+11710 killhouse UnitedStates_House 3
+11770 killhouse Pacific_House 3
+11770 killhouse UnitedStates_House 3
+11830 killhouse Pacific_House 3
+11830 killhouse UnitedStates_House 3
+11890 killhouse Pacific_House 3
+11890 killhouse UnitedStates_House 3
+11950 killhouse Pacific_House 3
+11950 killhouse UnitedStates_House 3
+12010 killhouse Pacific_House 3
+12010 killhouse UnitedStates_House 3
+12070 killhouse Pacific_House 3
+12070 killhouse UnitedStates_House 3
+12100 listhouse Chinese_House
+12130 killhouse Pacific_House 3
+12130 killhouse UnitedStates_House 3
+12190 killhouse Pacific_House 3
+12190 killhouse UnitedStates_House 3
+12250 killhouse Pacific_House 3
+12250 killhouse UnitedStates_House 3
+12310 killhouse Pacific_House 3
+12310 killhouse UnitedStates_House 3
+12370 killhouse Pacific_House 3
+12370 killhouse UnitedStates_House 3
+12430 killhouse Pacific_House 3
+12430 killhouse UnitedStates_House 3
+12490 killhouse Pacific_House 3
+12490 killhouse UnitedStates_House 3
+12550 killhouse Pacific_House 3
+12550 killhouse UnitedStates_House 3
+12610 killhouse Pacific_House 3
+12610 killhouse UnitedStates_House 3
+12670 killhouse Pacific_House 3
+12670 killhouse UnitedStates_House 3
+12730 killhouse Pacific_House 3
+12730 killhouse UnitedStates_House 3
+12790 killhouse Pacific_House 3
+12790 killhouse UnitedStates_House 3
+12850 killhouse Pacific_House 3
+12850 killhouse UnitedStates_House 3
+12910 killhouse Pacific_House 3
+12910 killhouse UnitedStates_House 3
+12970 killhouse Pacific_House 3
+12970 killhouse UnitedStates_House 3
+13030 killhouse Pacific_House 3
+13030 killhouse UnitedStates_House 3
+13090 killhouse Pacific_House 3
+13090 killhouse UnitedStates_House 3
+13100 listhouse Chinese_House
+13150 killhouse Pacific_House 3
+13150 killhouse UnitedStates_House 3
+13210 killhouse Pacific_House 3
+13210 killhouse UnitedStates_House 3
+13270 killhouse Pacific_House 3
+13270 killhouse UnitedStates_House 3
+13330 killhouse Pacific_House 3
+13330 killhouse UnitedStates_House 3
+13390 killhouse Pacific_House 3
+13390 killhouse UnitedStates_House 3
+13450 killhouse Pacific_House 3
+13450 killhouse UnitedStates_House 3
+13510 killhouse Pacific_House 3
+13510 killhouse UnitedStates_House 3
+13570 killhouse Pacific_House 3
+13570 killhouse UnitedStates_House 3
+13630 killhouse Pacific_House 3
+13630 killhouse UnitedStates_House 3
+13690 killhouse Pacific_House 3
+13690 killhouse UnitedStates_House 3
+13750 killhouse Pacific_House 3
+13750 killhouse UnitedStates_House 3
+13810 killhouse Pacific_House 3
+13810 killhouse UnitedStates_House 3
+13870 killhouse Pacific_House 3
+13870 killhouse UnitedStates_House 3
+13930 killhouse Pacific_House 3
+13930 killhouse UnitedStates_House 3
+13990 killhouse Pacific_House 3
+13990 killhouse UnitedStates_House 3
+14050 killhouse Pacific_House 3
+14050 killhouse UnitedStates_House 3
+14100 listhouse Chinese_House
+14110 killhouse Pacific_House 3
+14110 killhouse UnitedStates_House 3
+14170 killhouse Pacific_House 3
+14170 killhouse UnitedStates_House 3
+14230 killhouse Pacific_House 3
+14230 killhouse UnitedStates_House 3
+14290 killhouse Pacific_House 3
+14290 killhouse UnitedStates_House 3
+14350 killhouse Pacific_House 3
+14350 killhouse UnitedStates_House 3
+14410 killhouse Pacific_House 3
+14410 killhouse UnitedStates_House 3
+14470 killhouse Pacific_House 3
+14470 killhouse UnitedStates_House 3
+14530 killhouse Pacific_House 3
+14530 killhouse UnitedStates_House 3
+14590 killhouse Pacific_House 3
+14590 killhouse UnitedStates_House 3
+14650 killhouse Pacific_House 3
+14650 killhouse UnitedStates_House 3
+14710 killhouse Pacific_House 3
+14710 killhouse UnitedStates_House 3
+14770 killhouse Pacific_House 3
+14770 killhouse UnitedStates_House 3
+14830 killhouse Pacific_House 3
+14830 killhouse UnitedStates_House 3
+14890 killhouse Pacific_House 3
+14890 killhouse UnitedStates_House 3
+14950 killhouse Pacific_House 3
+14950 killhouse UnitedStates_House 3
+15010 killhouse Pacific_House 3
+15010 killhouse UnitedStates_House 3
+15070 killhouse Pacific_House 3
+15070 killhouse UnitedStates_House 3
+15100 listhouse Chinese_House
+15130 killhouse Pacific_House 3
+15130 killhouse UnitedStates_House 3
+15190 killhouse Pacific_House 3
+15190 killhouse UnitedStates_House 3
+15250 killhouse Pacific_House 3
+15250 killhouse UnitedStates_House 3
+15310 killhouse Pacific_House 3
+15310 killhouse UnitedStates_House 3
+15370 killhouse Pacific_House 3
+15370 killhouse UnitedStates_House 3
+15430 killhouse Pacific_House 3
+15430 killhouse UnitedStates_House 3
+15490 killhouse Pacific_House 3
+15490 killhouse UnitedStates_House 3
+15550 killhouse Pacific_House 3
+15550 killhouse UnitedStates_House 3
+15610 killhouse Pacific_House 3
+15610 killhouse UnitedStates_House 3
+15670 killhouse Pacific_House 3
+15670 killhouse UnitedStates_House 3
+15730 killhouse Pacific_House 3
+15730 killhouse UnitedStates_House 3
+15790 killhouse Pacific_House 3
+15790 killhouse UnitedStates_House 3
+15850 killhouse Pacific_House 3
+15850 killhouse UnitedStates_House 3
+15910 killhouse Pacific_House 3
+15910 killhouse UnitedStates_House 3
+15970 killhouse Pacific_House 3
+15970 killhouse UnitedStates_House 3
+16030 killhouse Pacific_House 3
+16030 killhouse UnitedStates_House 3
+16090 killhouse Pacific_House 3
+16090 killhouse UnitedStates_House 3
+16100 listhouse Chinese_House
+16150 killhouse Pacific_House 3
+16150 killhouse UnitedStates_House 3
+16210 killhouse Pacific_House 3
+16210 killhouse UnitedStates_House 3
+16270 killhouse Pacific_House 3
+16270 killhouse UnitedStates_House 3
+16330 killhouse Pacific_House 3
+16330 killhouse UnitedStates_House 3
+16390 killhouse Pacific_House 3
+16390 killhouse UnitedStates_House 3
+16450 killhouse Pacific_House 3
+16450 killhouse UnitedStates_House 3
+16510 killhouse Pacific_House 3
+16510 killhouse UnitedStates_House 3
+16570 killhouse Pacific_House 3
+16570 killhouse UnitedStates_House 3
+16630 killhouse Pacific_House 3
+16630 killhouse UnitedStates_House 3
+16690 killhouse Pacific_House 3
+16690 killhouse UnitedStates_House 3
+16750 killhouse Pacific_House 3
+16750 killhouse UnitedStates_House 3
+16810 killhouse Pacific_House 3
+16810 killhouse UnitedStates_House 3
+16870 killhouse Pacific_House 3
+16870 killhouse UnitedStates_House 3
+16930 killhouse Pacific_House 3
+16930 killhouse UnitedStates_House 3
+16990 killhouse Pacific_House 3
+16990 killhouse UnitedStates_House 3
+17050 killhouse Pacific_House 3
+17050 killhouse UnitedStates_House 3
+17100 listhouse Chinese_House
+17110 killhouse Pacific_House 3
+17110 killhouse UnitedStates_House 3
+17170 killhouse Pacific_House 3
+17170 killhouse UnitedStates_House 3
+17230 killhouse Pacific_House 3
+17230 killhouse UnitedStates_House 3
+17290 killhouse Pacific_House 3
+17290 killhouse UnitedStates_House 3
+17350 killhouse Pacific_House 3
+17350 killhouse UnitedStates_House 3
+17410 killhouse Pacific_House 3
+17410 killhouse UnitedStates_House 3
+17470 killhouse Pacific_House 3
+17470 killhouse UnitedStates_House 3
+17530 killhouse Pacific_House 3
+17530 killhouse UnitedStates_House 3
+17590 killhouse Pacific_House 3
+17590 killhouse UnitedStates_House 3
+17650 killhouse Pacific_House 3
+17650 killhouse UnitedStates_House 3
+17710 killhouse Pacific_House 3
+17710 killhouse UnitedStates_House 3
+17770 killhouse Pacific_House 3
+17770 killhouse UnitedStates_House 3
+17830 killhouse Pacific_House 3
+17830 killhouse UnitedStates_House 3
+17890 killhouse Pacific_House 3
+17890 killhouse UnitedStates_House 3
+17950 killhouse Pacific_House 3
+17950 killhouse UnitedStates_House 3
+18010 killhouse Pacific_House 3
+18010 killhouse UnitedStates_House 3
+18070 killhouse Pacific_House 3
+18070 killhouse UnitedStates_House 3
+18100 listhouse Chinese_House
+18130 killhouse Pacific_House 3
+18130 killhouse UnitedStates_House 3
+18190 killhouse Pacific_House 3
+18190 killhouse UnitedStates_House 3
+18250 killhouse Pacific_House 3
+18250 killhouse UnitedStates_House 3
+18310 killhouse Pacific_House 3
+18310 killhouse UnitedStates_House 3
+18370 killhouse Pacific_House 3
+18370 killhouse UnitedStates_House 3
+18430 killhouse Pacific_House 3
+18430 killhouse UnitedStates_House 3
+18490 killhouse Pacific_House 3
+18490 killhouse UnitedStates_House 3
+18550 killhouse Pacific_House 3
+18550 killhouse UnitedStates_House 3
+18610 killhouse Pacific_House 3
+18610 killhouse UnitedStates_House 3
+18670 killhouse Pacific_House 3
+18670 killhouse UnitedStates_House 3
+18730 killhouse Pacific_House 3
+18730 killhouse UnitedStates_House 3
+18790 killhouse Pacific_House 3
+18790 killhouse UnitedStates_House 3
+18850 killhouse Pacific_House 3
+18850 killhouse UnitedStates_House 3
+18910 killhouse Pacific_House 3
+18910 killhouse UnitedStates_House 3
+18970 killhouse Pacific_House 3
+18970 killhouse UnitedStates_House 3
+19030 killhouse Pacific_House 3
+19030 killhouse UnitedStates_House 3
+19090 killhouse Pacific_House 3
+19090 killhouse UnitedStates_House 3
+19100 listhouse Chinese_House
+19150 killhouse Pacific_House 3
+19150 killhouse UnitedStates_House 3
+19210 killhouse Pacific_House 3
+19210 killhouse UnitedStates_House 3
+19270 killhouse Pacific_House 3
+19270 killhouse UnitedStates_House 3
+19330 killhouse Pacific_House 3
+19330 killhouse UnitedStates_House 3
+19390 killhouse Pacific_House 3
+19390 killhouse UnitedStates_House 3
+19450 killhouse Pacific_House 3
+19450 killhouse UnitedStates_House 3
+19510 killhouse Pacific_House 3
+19510 killhouse UnitedStates_House 3
+19570 killhouse Pacific_House 3
+19570 killhouse UnitedStates_House 3
+19630 killhouse Pacific_House 3
+19630 killhouse UnitedStates_House 3
+19690 killhouse Pacific_House 3
+19690 killhouse UnitedStates_House 3
+19750 killhouse Pacific_House 3
+19750 killhouse UnitedStates_House 3
+19810 killhouse Pacific_House 3
+19810 killhouse UnitedStates_House 3
+19870 killhouse Pacific_House 3
+19870 killhouse UnitedStates_House 3
+19930 killhouse Pacific_House 3
+19930 killhouse UnitedStates_House 3
+19990 killhouse Pacific_House 3
+19990 killhouse UnitedStates_House 3
+20010 waittrigger 01000099 30000
+20020 waittrigger 01000114 3000
+20030 kill GAMERC
+20040 waittrigger 01000426 3000
+20050 killhouse Pacific_House 3
+20050 killhouse UnitedStates_House 3
+20110 killhouse Pacific_House 3
+20110 killhouse UnitedStates_House 3
+20170 killhouse Pacific_House 3
+20170 killhouse UnitedStates_House 3
+20230 killhouse Pacific_House 3
+20230 killhouse UnitedStates_House 3
+20290 killhouse Pacific_House 3
+20290 killhouse UnitedStates_House 3
+20350 killhouse Pacific_House 3
+20350 killhouse UnitedStates_House 3
+20410 killhouse Pacific_House 3
+20410 killhouse UnitedStates_House 3
+20470 killhouse Pacific_House 3
+20470 killhouse UnitedStates_House 3
+20530 killhouse Pacific_House 3
+20530 killhouse UnitedStates_House 3
+20590 killhouse Pacific_House 3
+20590 killhouse UnitedStates_House 3
+21190 quit
