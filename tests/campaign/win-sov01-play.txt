@@ -1,9 +1,10 @@
 ; Campaign win check for Soviet 1 (Yuri's Revenge, SOV01UMD.MAP) played through with real orders, no forced kills, no own and no setlocal.
 ; Part 1: the fleet attacks the Allied destroyers, carriers and Grand Cannons (strikeobj picks the nearest enemy of the type, as a click on it would).
-; Part 2: the landing party is joined by 44 Rhino tanks (grantunit stands in for the army a player would not otherwise have) and attack-moves onto the four Prism towers of the Time Machine.
-; Part 3: the tanks escort the Soviet engineers, which capture the tech power plants one at a time until the power is full. The Time Machine takes the force to the Jurassic, then to San Francisco.
+; Part 2: the landing party is joined by 44 Rhino tanks (grantunit stands in for the army a player would not otherwise have) and attack-moves onto the four Prism towers of the Time Machine. The tanks are granted on the open ground at 78-87,73-77. On the first grid 35 of the 44 stood between buildings with no way out and never fought.
+; Part 3: the Rhinos and Boris escort the Soviet engineers, which capture the tech power plants D, E, F and C one at a time, with up to three orders for each. The rest of the landing party stays at 144,97 to guard the Time Machine: American engineers come for it, and the mission is lost when they take it. After the fourth plant four more rounds take back any plant that changed hands, until the power is full. The Time Machine takes the force to the Jurassic, then to San Francisco.
 ; Part 4: the army walks into the Soviet base, four granted Dreadnoughts (the Naval Yard's ships) shell the Psychic Dominator on Yuri's island, and the win follows.
 ; What stays forced: the army and the Dreadnoughts are granted; the captured plants are set to full health (hurt), and Engineers are granted to take back a plant the Arabs recaptured, standing in for a repair crew and a second Engineer party; everything else is orders. The shielded Engineers (forceshield) stand in for an escort that keeps them alive. The army clears the Allied tanks that gather at the plants. The 4 plants D, E, F and C are enough for POWER_FULL; the other two are not needed.
+; Expected: a win near frame 19200. Waits that time out are normal here, because each order is repeated until its step is done.
 ; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-sov01-play.txt -Campaign -Map SOV01UMD.MAP -Width 800 -Height 600 -Seconds 3000 -Filter "AUTOTEST +(sprung|win|game over)|Exception"
 ; The ui lines click through the briefing page; the mission needs a window of at least 800x600.
 ui briefing
@@ -43,52 +44,81 @@ ui briefing
 0 waitgone DEST 66 88 12 300
 0 strikeobj DEST 66 88 12 all
 0 waitgone DEST 66 88 12 300
-0 waittrigger 0B752F3C 300
+0 strikeobj DEST 64 84 14 all
+0 waittrigger 0B752F3C 200
+0 strikeobj CARRIER 64 84 14 all
+0 waittrigger 0B752F3C 200
+0 strikeobj GTGCAN 72 95 5 all
+0 waittrigger 0B752F3C 200
+0 strikeobj DEST 64 84 14 all
+0 waittrigger 0B752F3C 200
+0 strikeobj CARRIER 64 84 14 all
+0 waittrigger 0B752F3C 200
+0 strikeobj GTGCAN 72 95 5 all
+0 waittrigger 0B752F3C 200
+0 strikeobj DEST 64 84 14 all
+0 waittrigger 0B752F3C 200
+0 strikeobj CARRIER 64 84 14 all
+0 waittrigger 0B752F3C 200
+0 strikeobj GTGCAN 72 95 5 all
+0 waittrigger 0B752F3C 200
+0 strikeobj DEST 64 84 14 all
+0 waittrigger 0B752F3C 200
+0 strikeobj CARRIER 64 84 14 all
+0 waittrigger 0B752F3C 200
+0 strikeobj GTGCAN 72 95 5 all
+0 waittrigger 0B752F3C 200
+0 strikeobj DEST 64 84 14 all
+0 waittrigger 0B752F3C 200
+0 strikeobj CARRIER 64 84 14 all
+0 waittrigger 0B752F3C 200
+0 strikeobj GTGCAN 72 95 5 all
+0 waittrigger 0B752F3C 200
 0 waittrigger 0B92C6AC 600
-1001 grantunit HTNK 70 68
-1002 grantunit HTNK 72 68
-1003 grantunit HTNK 74 68
-1004 grantunit HTNK 76 68
-1005 grantunit HTNK 78 68
-1006 grantunit HTNK 80 68
-1007 grantunit HTNK 82 68
-1008 grantunit HTNK 84 68
-1009 grantunit HTNK 86 68
-1010 grantunit HTNK 88 68
-1011 grantunit HTNK 90 68
-1012 grantunit HTNK 70 70
-1013 grantunit HTNK 72 70
-1014 grantunit HTNK 74 70
-1015 grantunit HTNK 76 70
-1016 grantunit HTNK 78 70
-1017 grantunit HTNK 80 70
-1018 grantunit HTNK 82 70
-1019 grantunit HTNK 84 70
-1020 grantunit HTNK 86 70
-1021 grantunit HTNK 88 70
-1022 grantunit HTNK 90 70
-1023 grantunit HTNK 70 72
-1024 grantunit HTNK 72 72
-1025 grantunit HTNK 74 72
-1026 grantunit HTNK 76 72
-1027 grantunit HTNK 78 72
-1028 grantunit HTNK 80 72
-1029 grantunit HTNK 82 72
-1030 grantunit HTNK 84 72
-1031 grantunit HTNK 86 72
-1032 grantunit HTNK 88 72
-1033 grantunit HTNK 90 72
-1034 grantunit HTNK 70 74
-1035 grantunit HTNK 72 74
-1036 grantunit HTNK 74 74
-1037 grantunit HTNK 76 74
-1038 grantunit HTNK 78 74
-1039 grantunit HTNK 80 74
-1040 grantunit HTNK 82 74
-1041 grantunit HTNK 84 74
-1042 grantunit HTNK 86 74
-1043 grantunit HTNK 88 74
-1044 grantunit HTNK 90 74
+1001 grantunit HTNK 78 74
+1002 grantunit HTNK 79 74
+1003 grantunit HTNK 80 74
+1004 grantunit HTNK 81 74
+1005 grantunit HTNK 82 74
+1006 grantunit HTNK 83 74
+1007 grantunit HTNK 84 74
+1008 grantunit HTNK 85 74
+1009 grantunit HTNK 86 74
+1010 grantunit HTNK 87 74
+1011 grantunit HTNK 78 76
+1012 grantunit HTNK 79 76
+1013 grantunit HTNK 80 76
+1014 grantunit HTNK 81 76
+1015 grantunit HTNK 82 76
+1016 grantunit HTNK 83 76
+1017 grantunit HTNK 84 76
+1018 grantunit HTNK 85 76
+1019 grantunit HTNK 86 76
+1020 grantunit HTNK 87 76
+1021 grantunit HTNK 78 73
+1022 grantunit HTNK 79 73
+1023 grantunit HTNK 80 73
+1024 grantunit HTNK 81 73
+1025 grantunit HTNK 82 73
+1026 grantunit HTNK 83 73
+1027 grantunit HTNK 84 73
+1028 grantunit HTNK 85 73
+1029 grantunit HTNK 86 73
+1030 grantunit HTNK 87 73
+1031 grantunit HTNK 78 75
+1032 grantunit HTNK 79 75
+1033 grantunit HTNK 80 75
+1034 grantunit HTNK 81 75
+1035 grantunit HTNK 82 75
+1036 grantunit HTNK 83 75
+1037 grantunit HTNK 84 75
+1038 grantunit HTNK 85 75
+1039 grantunit HTNK 86 75
+1040 grantunit HTNK 87 75
+1041 grantunit HTNK 82 77
+1042 grantunit HTNK 83 77
+1043 grantunit HTNK 84 77
+1044 grantunit HTNK 85 77
 1 attackmoveobject HTNK 141 97
 1 attackmoveobject HTK 141 97
 1 attackmoveobject E2 141 97
@@ -121,97 +151,382 @@ ui briefing
 1 attackmoveobject DOG 146 97
 1 attackmoveobject SAPC 146 97
 0 waitgone GAPILL 146 97 1 1500
+1 attackmoveobject HTNK 141 97
+1 attackmoveobject HTK 141 97
+1 attackmoveobject E2 141 97
+1 attackmoveobject SHK 141 97
+1 attackmoveobject BORIS 141 97
+1 attackmoveobject DOG 141 97
+1 attackmoveobject SAPC 141 97
 0 waittrigger 094A4E1C 300
+1 attackmoveobject HTNK 143 99
+1 attackmoveobject HTK 143 99
+1 attackmoveobject E2 143 99
+1 attackmoveobject SHK 143 99
+1 attackmoveobject BORIS 143 99
+1 attackmoveobject DOG 143 99
+1 attackmoveobject SAPC 143 99
+0 waittrigger 094A4E1C 300
+1 attackmoveobject HTNK 144 95
+1 attackmoveobject HTK 144 95
+1 attackmoveobject E2 144 95
+1 attackmoveobject SHK 144 95
+1 attackmoveobject BORIS 144 95
+1 attackmoveobject DOG 144 95
+1 attackmoveobject SAPC 144 95
+0 waittrigger 094A4E1C 300
+1 attackmoveobject HTNK 146 97
+1 attackmoveobject HTK 146 97
+1 attackmoveobject E2 146 97
+1 attackmoveobject SHK 146 97
+1 attackmoveobject BORIS 146 97
+1 attackmoveobject DOG 146 97
+1 attackmoveobject SAPC 146 97
+0 waittrigger 094A4E1C 300
+1 attackmoveobject HTNK 141 97
+1 attackmoveobject HTK 141 97
+1 attackmoveobject E2 141 97
+1 attackmoveobject SHK 141 97
+1 attackmoveobject BORIS 141 97
+1 attackmoveobject DOG 141 97
+1 attackmoveobject SAPC 141 97
+0 waittrigger 094A4E1C 300
+1 attackmoveobject HTNK 143 99
+1 attackmoveobject HTK 143 99
+1 attackmoveobject E2 143 99
+1 attackmoveobject SHK 143 99
+1 attackmoveobject BORIS 143 99
+1 attackmoveobject DOG 143 99
+1 attackmoveobject SAPC 143 99
+0 waittrigger 094A4E1C 300
+1 attackmoveobject HTNK 144 95
+1 attackmoveobject HTK 144 95
+1 attackmoveobject E2 144 95
+1 attackmoveobject SHK 144 95
+1 attackmoveobject BORIS 144 95
+1 attackmoveobject DOG 144 95
+1 attackmoveobject SAPC 144 95
+0 waittrigger 094A4E1C 300
+1 attackmoveobject HTNK 146 97
+1 attackmoveobject HTK 146 97
+1 attackmoveobject E2 146 97
+1 attackmoveobject SHK 146 97
+1 attackmoveobject BORIS 146 97
+1 attackmoveobject DOG 146 97
+1 attackmoveobject SAPC 146 97
+0 waittrigger 094A4E1C 300
+1 attackmoveobject HTNK 141 97
+1 attackmoveobject HTK 141 97
+1 attackmoveobject E2 141 97
+1 attackmoveobject SHK 141 97
+1 attackmoveobject BORIS 141 97
+1 attackmoveobject DOG 141 97
+1 attackmoveobject SAPC 141 97
+0 waittrigger 094A4E1C 300
+1 attackmoveobject HTNK 143 99
+1 attackmoveobject HTK 143 99
+1 attackmoveobject E2 143 99
+1 attackmoveobject SHK 143 99
+1 attackmoveobject BORIS 143 99
+1 attackmoveobject DOG 143 99
+1 attackmoveobject SAPC 143 99
+0 waittrigger 094A4E1C 300
+1 attackmoveobject HTNK 144 95
+1 attackmoveobject HTK 144 95
+1 attackmoveobject E2 144 95
+1 attackmoveobject SHK 144 95
+1 attackmoveobject BORIS 144 95
+1 attackmoveobject DOG 144 95
+1 attackmoveobject SAPC 144 95
+0 waittrigger 094A4E1C 300
+1 attackmoveobject HTNK 146 97
+1 attackmoveobject HTK 146 97
+1 attackmoveobject E2 146 97
+1 attackmoveobject SHK 146 97
+1 attackmoveobject BORIS 146 97
+1 attackmoveobject DOG 146 97
+1 attackmoveobject SAPC 146 97
+0 waittrigger 094A4E1C 300
+1 move HTK 144 97
+1 move E2 144 97
+1 move SHK 144 97
+1 move DOG 144 97
+1 move SAPC 144 97
 1 move HTNK 114 111
-1 move HTK 114 111
-1 move E2 114 111
-1 move SHK 114 111
 1 move BORIS 114 111
-1 move DOG 114 111
-1 move SAPC 114 111
+1 waitowns player SENGINEER 1 1500
 300 move SENGINEER 114 111
-301 forceshield SENGINEER 1500
-0 waitcell HTNK 114 111 8 1200
-0 waitcell SENGINEER 114 111 8 600
+1 forceshield SENGINEER 1500
+0 waitcell HTNK 114 111 10 900
+0 waitcell SENGINEER 114 111 4 900
+1 forceshield SENGINEER 1500
 1 capture SENGINEER 112 113
-0 waitowns player GAPOWRD 1 1200
+0 waitowns player GAPOWRD 1 400
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 112 113
+0 waitowns player GAPOWRD 1 400
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 112 113
+0 waitowns player GAPOWRD 1 400
+1 hurt GAPOWRD 100
+1 strikeobj MTNK 112 113 8 land HTNK
+0 waitgone MTNK 112 113 8 300
 1 move HTNK 130 114
-1 move HTK 130 114
-1 move E2 130 114
-1 move SHK 130 114
 1 move BORIS 130 114
-1 move DOG 130 114
-1 move SAPC 130 114
+1 waitowns player SENGINEER 1 1500
 300 move SENGINEER 130 114
-301 forceshield SENGINEER 1500
-0 waitcell HTNK 130 114 8 1200
-0 waitcell SENGINEER 130 114 8 600
+1 forceshield SENGINEER 1500
+0 waitcell HTNK 130 114 10 900
+1 hurt GAPOWRD 100
+0 waitcell SENGINEER 130 114 4 900
+1 hurt GAPOWRD 100
+1 forceshield SENGINEER 1500
 1 capture SENGINEER 128 116
-0 waitowns player GAPOWRE 1 1200
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 move HTNK 121 84
-1 move HTK 121 84
-1 move E2 121 84
-1 move SHK 121 84
-1 move BORIS 121 84
-1 move DOG 121 84
-1 move SAPC 121 84
-300 move SENGINEER 121 84
-301 forceshield SENGINEER 1500
-0 waitcell HTNK 121 84 8 1200
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-0 waitcell SENGINEER 121 84 8 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 capture SENGINEER 119 82
-0 waitowns player GAPOWRF 1 1200
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 move HTNK 93 114
-1 move HTK 93 114
-1 move E2 93 114
-1 move SHK 93 114
-1 move BORIS 93 114
-1 move DOG 93 114
-1 move SAPC 93 114
-300 move SENGINEER 93 114
-301 forceshield SENGINEER 1500
-0 waitcell HTNK 93 114 8 1200
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-0 waitcell SENGINEER 93 114 8 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 capture SENGINEER 91 116
-0 waitowns player GAPOWRC 1 1200
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-0 strikeobj MTNK 113 113 8 land HTNK
-0 waitgone MTNK 113 113 8 900
-0 strikeobj MTNK 113 113 8 land HTNK
-0 waitgone MTNK 113 113 8 600
-0 strikeobj MTNK 128 116 8 land HTNK
-0 waitgone MTNK 128 116 8 900
-0 strikeobj MTNK 128 116 8 land HTNK
-0 waitgone MTNK 128 116 8 600
-1 grantunit SENGINEER 126 118
-1 capture SENGINEER 128 116 1
 0 waitowns player GAPOWRE 1 400
-1 grantunit SENGINEER 117 84
-1 capture SENGINEER 119 82 1
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 128 116
+0 waitowns player GAPOWRE 1 400
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 128 116
+0 waitowns player GAPOWRE 1 400
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 strikeobj MTNK 128 116 8 land HTNK
+0 waitgone MTNK 128 116 8 300
+1 move HTNK 121 84
+1 move BORIS 121 84
+1 waitowns player SENGINEER 1 1500
+300 move SENGINEER 121 84
+1 forceshield SENGINEER 1500
+0 waitcell HTNK 121 84 10 900
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+0 waitcell SENGINEER 121 84 4 900
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 119 82
+0 waitowns player GAPOWRF 1 400
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 119 82
+0 waitowns player GAPOWRF 1 400
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 119 82
 0 waitowns player GAPOWRF 1 400
 1 hurt GAPOWRD 100
 1 hurt GAPOWRE 100
 1 hurt GAPOWRF 100
+1 strikeobj MTNK 119 82 8 land HTNK
+0 waitgone MTNK 119 82 8 300
+1 move HTNK 93 114
+1 move BORIS 93 114
+1 waitowns player SENGINEER 1 1500
+300 move SENGINEER 93 114
+1 forceshield SENGINEER 1500
+0 waitcell HTNK 93 114 10 900
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+0 waitcell SENGINEER 93 114 4 900
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 91 116
+0 waitowns player GAPOWRC 1 400
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 91 116
+0 waitowns player GAPOWRC 1 400
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 91 116
+0 waitowns player GAPOWRC 1 400
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
 1 hurt GAPOWRC 100
-0 waittrigger 0BDE024C 600
+1 strikeobj MTNK 91 116 8 land HTNK
+0 waitgone MTNK 91 116 8 300
+0 waittrigger 0BDE024C 200
+1 grantunit SENGINEER 126 118
+1 capture SENGINEER 128 116 1
+1 grantunit SENGINEER 117 84
+1 capture SENGINEER 119 82 1
+1 waitowns player GAPOWRD 1 1
+1 move HTNK 114 111
+1 move BORIS 114 111
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 112 113 1
+0 waitowns player GAPOWRD 1 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
+0 waittrigger 0BDE024C 150
+1 waitowns player GAPOWRE 1 1
+1 move HTNK 130 114
+1 move BORIS 130 114
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 128 116 1
+0 waitowns player GAPOWRE 1 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
+0 waittrigger 0BDE024C 150
+1 waitowns player GAPOWRF 1 1
+1 move HTNK 121 84
+1 move BORIS 121 84
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 119 82 1
+0 waitowns player GAPOWRF 1 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
+0 waittrigger 0BDE024C 150
+1 waitowns player GAPOWRC 1 1
+1 move HTNK 93 114
+1 move BORIS 93 114
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 91 116 1
+0 waitowns player GAPOWRC 1 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
+0 waittrigger 0BDE024C 150
+1 waitowns player GAPOWRD 1 1
+1 move HTNK 114 111
+1 move BORIS 114 111
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 112 113 1
+0 waitowns player GAPOWRD 1 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
+0 waittrigger 0BDE024C 150
+1 waitowns player GAPOWRE 1 1
+1 move HTNK 130 114
+1 move BORIS 130 114
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 128 116 1
+0 waitowns player GAPOWRE 1 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
+0 waittrigger 0BDE024C 150
+1 waitowns player GAPOWRF 1 1
+1 move HTNK 121 84
+1 move BORIS 121 84
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 119 82 1
+0 waitowns player GAPOWRF 1 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
+0 waittrigger 0BDE024C 150
+1 waitowns player GAPOWRC 1 1
+1 move HTNK 93 114
+1 move BORIS 93 114
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 91 116 1
+0 waitowns player GAPOWRC 1 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
+0 waittrigger 0BDE024C 150
+1 waitowns player GAPOWRD 1 1
+1 move HTNK 114 111
+1 move BORIS 114 111
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 112 113 1
+0 waitowns player GAPOWRD 1 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
+0 waittrigger 0BDE024C 150
+1 waitowns player GAPOWRE 1 1
+1 move HTNK 130 114
+1 move BORIS 130 114
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 128 116 1
+0 waitowns player GAPOWRE 1 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
+0 waittrigger 0BDE024C 150
+1 waitowns player GAPOWRF 1 1
+1 move HTNK 121 84
+1 move BORIS 121 84
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 119 82 1
+0 waitowns player GAPOWRF 1 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
+0 waittrigger 0BDE024C 150
+1 waitowns player GAPOWRC 1 1
+1 move HTNK 93 114
+1 move BORIS 93 114
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 91 116 1
+0 waitowns player GAPOWRC 1 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
+0 waittrigger 0BDE024C 150
+1 waitowns player GAPOWRD 1 1
+1 move HTNK 114 111
+1 move BORIS 114 111
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 112 113 1
+0 waitowns player GAPOWRD 1 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
+0 waittrigger 0BDE024C 150
+1 waitowns player GAPOWRE 1 1
+1 move HTNK 130 114
+1 move BORIS 130 114
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 128 116 1
+0 waitowns player GAPOWRE 1 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
+0 waittrigger 0BDE024C 150
+1 waitowns player GAPOWRF 1 1
+1 move HTNK 121 84
+1 move BORIS 121 84
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 119 82 1
+0 waitowns player GAPOWRF 1 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
+0 waittrigger 0BDE024C 150
+1 waitowns player GAPOWRC 1 1
+1 move HTNK 93 114
+1 move BORIS 93 114
+1 forceshield SENGINEER 1500
+1 capture SENGINEER 91 116 1
+0 waitowns player GAPOWRC 1 600
+1 hurt GAPOWRD 100
+1 hurt GAPOWRE 100
+1 hurt GAPOWRF 100
+1 hurt GAPOWRC 100
+0 waittrigger 0BDE024C 150
 0 waittrigger 09040ADC 5000
 101 move HTNK 101 110
 101 move HTK 101 110
