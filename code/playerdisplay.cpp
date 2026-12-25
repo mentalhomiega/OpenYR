@@ -181,11 +181,13 @@ RGBClass Scheme_Entry_RGB(ColorScheme const & scheme, int entry)
 
 
 /// <summary>
-/// Gives the color a scheme prints plain text in, which is the color the document-drawn HUD copies.
+/// Gives the color a scheme prints plain text in, which is the color the document-drawn HUD copies. The light of the map does not
+/// dim it.
 /// </summary>
-RGBClass Scheme_Text_RGB(ColorScheme const & scheme)
+RGBClass Scheme_Text_RGB(ColorScheme & scheme)
 {
-	return(Scheme_Entry_RGB(scheme, scheme.Color));
+	ColorScheme const & unlit = *Text_Scheme(&scheme);
+	return(Scheme_Entry_RGB(unlit, unlit.Color));
 }
 
 

@@ -290,6 +290,7 @@ Point2D Simple_Text_Print(char const * text, Surface & surface, Rect const & rec
 		}
 		scheme = ColorSchemes[0];
 	}
+	scheme = Text_Scheme(scheme);
 
 	/*
 	**	Init the font palette to the given background color

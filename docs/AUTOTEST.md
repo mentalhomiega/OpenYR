@@ -502,6 +502,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `price <TypeID>` | writes what the player pays for the type |
 | `types <prefix>` | writes every structure type whose ID starts with the prefix |
 | `schemes` | writes the color schemes and the scheme each house draws with |
+| `textcolor` | writes the colour the player's text is printed in, then the colour his scheme draws objects in under the map's light |
 | `lobbycolors` | writes the number of colors the lobbies offer, then for each its name, swatch and the color scheme (list position and name) a player who picks it is drawn in |
 | `seq <TypeID>` | writes an infantry type's art sequences |
 | `plan` | writes each computer house's base plan |

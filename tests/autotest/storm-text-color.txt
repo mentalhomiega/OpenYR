@@ -1,0 +1,10 @@
+; The light of a lightning storm dims the player's objects but not his text: messages, super weapon timers and labels keep their colour.
+; Expected: the first textcolor line gives the same colour twice; the second, in the storm, has the same "text" colour and a darker
+; "objects" colour. Before the fix the text had the darker colour, and a message posted in the storm stayed dark after it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/storm-text-color.txt -Map XMP08T2.MAP -Country 0 -Seconds 90 -Filter "AUTOTEST   textcolor|Exception"
+20 command CenterBase
+30 textcolor
+40 grant LightningStormSpecial
+42 fire LightningStormSpecial 64 40
+420 textcolor
+425 quit

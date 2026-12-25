@@ -12551,7 +12551,7 @@ void TechnoClass::Draw_Radial_Indicator(void) const
 /// <param name="point">The label's top-left corner, or the middle of its top edge when centered.</param>
 static void Draw_House_Label(HouseClass const * house, char const * text, Point2D const & point, bool centered, Rect const & cliprect)
 {
-	ColorScheme * scheme = ColorSchemes[(house->Scheme >= 0 && house->Scheme < ColorSchemes.Count()) ? house->Scheme : 0];
+	ColorScheme * scheme = Text_Scheme(ColorSchemes[(house->Scheme >= 0 && house->Scheme < ColorSchemes.Count()) ? house->Scheme : 0]);
 	FontClass const * font = Font_From_TPF(TextPrintType(TPF_EFNT));
 	int width = 0;
 	int lines = 1;

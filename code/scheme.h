@@ -131,5 +131,6 @@ extern bool _indexes[256];
 ColorScheme * Fetch_Scheme_By_Name(const char * name, int intensity_levels = 1);
 int Fetch_Scheme_Index_By_Name(char const * name, int intensity_levels = 1);
 int Custom_Color_Scheme_Index(unsigned int packed);
+ColorScheme * Text_Scheme(ColorScheme * scheme);
 
 extern DynamicVectorClass<ColorScheme *> ColorSchemes;

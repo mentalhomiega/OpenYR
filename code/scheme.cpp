@@ -361,6 +361,22 @@ int Fetch_Scheme_Index_By_Name(char const * name, int intensity_levels)
 
 
 /// <summary>
+/// Fetches the scheme to print text in: the one of the same name that the light of the map, such as a lightning storm's, does not
+/// tint. A house keeps the lit scheme its objects are drawn in; its text is as bright as the scheme is defined in every light.
+/// </summary>
+/// <param name="scheme">The scheme the text is in.</param>
+/// <returns>Returns with the unlit scheme, or the scheme itself when there is none.</returns>
+ColorScheme * Text_Scheme(ColorScheme * scheme)
+{
+	if (scheme == NULL || scheme->IntensityLevels <= 1) {
+		return(scheme);
+	}
+	ColorScheme * const unlit = Fetch_Scheme_By_Name(scheme->Name);
+	return(unlit != NULL ? unlit : scheme);
+}
+
+
+/// <summary>
 /// Finds or builds the color scheme of a custom player color.
 /// The scheme is named after its packed value, so every player who picks the same color shares
 /// one scheme. A scheme built during a game takes the lighting the stock schemes carry at that

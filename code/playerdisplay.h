@@ -46,7 +46,7 @@ RGBClass Scheme_Remap_RGB(int scheme);
 
 // The color a scheme draws a palette entry in, and the color of its plain text (its Color entry).
 RGBClass Scheme_Entry_RGB(ColorScheme const & scheme, int entry);
-RGBClass Scheme_Text_RGB(ColorScheme const & scheme);
+RGBClass Scheme_Text_RGB(ColorScheme & scheme);
 
 // Clears the cached schemes. Call after the view or the colors in UI.INI change.
 void Player_View_Changed(void);

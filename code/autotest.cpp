@@ -4253,6 +4253,17 @@ static void Scheme_Step(StepType const & step)
 }
 
 
+// textcolor: writes the color the player's text is printed in, then the color his scheme draws objects in under the map's light.
+static void Text_Color_Step(StepType const &)
+{
+	ColorScheme & scheme = *ColorSchemes[House_Display_Scheme(PlayerPtr)];
+	RGBClass const text = Scheme_Text_RGB(scheme);
+	RGBClass const lit = Scheme_Entry_RGB(scheme, scheme.Color);
+	DebugString("AUTOTEST   textcolor %s text %d,%d,%d objects %d,%d,%d\n", scheme.Name, text.Get_Red(), text.Get_Green(), text.Get_Blue(),
+		lit.Get_Red(), lit.Get_Green(), lit.Get_Blue());
+}
+
+
 // bind <Command> <vk> [trigger]: gives the command the virtual-key code vk (decimal) with the trigger, a HotkeyTrigger
 // number (0 Press, 1 Double, 2 Hold, 3 Held), displacing a conflicting binding as the keyboard screen does.
 static void Bind_Step(StepType const & step)
@@ -12758,6 +12769,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"quantity", Quantity_Step},
 		{"effects", Effects_Step},
 		{"schemes", Schemes_Step},
+		{"textcolor", Text_Color_Step},
 		{"lobbycolors", Lobby_Colors_Step},
 		{"seq", Seq_Step},
 		{"plan", Plan_Step},

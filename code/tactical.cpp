@@ -4468,6 +4468,7 @@ static void Draw_Beacon_Label(char const * text, Point2D const & point, ColorSch
 		return;
 	}
 
+	scheme = Text_Scheme(scheme);
 	LogicalSurface->Fill_Rect(shown, scheme->Converter->Convert_Pixel(TBLACK));
 	LogicalSurface->Draw_Rect(shown, scheme->Converter->Convert_Pixel(scheme->Color));
 
