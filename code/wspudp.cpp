@@ -54,8 +54,10 @@
 #include <winsock.h>
 
 // OPENYR_LAN_MEET=1 lets copies on one PC list each other's games: a later copy keeps broadcasting to the first copy's
-// port, and a copy drops only the packets from its own port. Copies on one PC share a serial number, so a host
-// that has this set also lets more than two of them join. Tests of a LAN guest use it.
+// port, and a copy drops only the packets from its own port. Copies on the loopback address, as every test is, also
+// broadcast to the ports of the later copies, up to LAN_COPIES_MAX, so all of them see each other. Copies on
+// one PC share a serial number, so a host that has this set also lets more than two of them join. Tests of a LAN guest use it.
+static constexpr int LAN_COPIES_MAX = 8;
 bool Lan_Copies_Meet(void)
 {
 	char const * const meet = std::getenv("OPENYR_LAN_MEET");
@@ -415,7 +417,12 @@ void UDPInterfaceClass::Register_Local_Addresses()
 		unsigned char * local = new unsigned char[4];
 		std::memcpy(local, &loopback, sizeof(loopback));
 		LocalAddresses.Add(local);
-		BroadcastAddresses.Add(new IPXAddressClass(htonl(0x7FFFFFFF), 0));
+		// Copies that meet hold a port each, from the first copy's on.
+		int const ports = Lan_Copies_Meet() ? LAN_COPIES_MAX : 1;
+		int const first = DestinationPortSet ? DestinationPort : WestwoodOnline_PortNumber;
+		for (int copy = 0; copy < ports; copy++) {
+			BroadcastAddresses.Add(new IPXAddressClass(htonl(0x7FFFFFFF), Socket_Network_Port(static_cast<unsigned short>(first + copy))));
+		}
 		return;
 	}
 
