@@ -332,6 +332,16 @@ int TerrainClass::Occupation_Bits(void) const
 
 
 /// <summary>
+/// Gives the soldier spots of a cell that this terrain object fills, as the bits of the cell's occupation flags. An object
+/// that covers several cells fills spots only in the cell it stands in.
+/// </summary>
+unsigned char TerrainClass::Occupied_Spots(CellClass const & cell) const
+{
+	return(Get_Coord().As_Cell() == cell.CellID ? (unsigned char)((Occupation_Bits() & 7) << 2) : 0);
+}
+
+
+/// <summary>
 /// Clears the occupation bits for this terrain object in the cell.
 /// This routine releases the sub-positions of the cell that the terrain object was
 /// filling, so that infantry may stand there once the object is gone. Which

@@ -119,6 +119,7 @@ class TerrainClass : public ObjectClass, public StageClass
 		virtual void Clear_Occupy_Bit(Coord const & coord) override;
 
 		int Occupation_Bits(void) const;
+		unsigned char Occupied_Spots(CellClass const & cell) const;
 
 		/*
 		**	AI.

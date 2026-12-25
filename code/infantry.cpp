@@ -144,6 +144,7 @@
 #include "tag.h"
 #include "tagtype.h"
 #include "team.h"
+#include "terrain.h"
 #include "tiberium.h"
 #include "tracker.h"
 #include "tube.h"
@@ -5253,6 +5254,21 @@ void InfantryClass::Set_Occupy_Bit(Coord const & coord)
 }
 
 
+/// <summary>
+/// Does a soldier still hold a spot on the ground of this cell? The spots a tree fills are left out. gamemd counts them
+/// (0x521850), so there a cell with a tree stayed with the last soldier's house for good, and enemy soldiers stopped before it.
+/// </summary>
+static bool Soldiers_Hold_Ground(CellClass const & cell)
+{
+	unsigned char spots = cell.Flag.Composite & 0x1C;
+	TerrainClass const * const terrain = spots != 0 ? cell.Cell_Terrain() : NULL;
+	if (terrain != NULL) {
+		spots &= ~terrain->Occupied_Spots(cell);
+	}
+	return(spots != 0);
+}
+
+
 /***************************************************************************
  * InfantryClass::Clear_Occupy_Bit -- Clears occupy bit and given cell     *
  *                                                                         *
@@ -5297,7 +5313,7 @@ void InfantryClass::Clear_Occupy_Bit(Coord const & coord)
 		**	If he was the last infantry recorded in the cell then
 		**	remove the infantry ownership flag.
 		*/
-		if (!(cell.Flag.Composite & 0x1C)) {
+		if (!Soldiers_Hold_Ground(cell)) {
 			cell.InfType = HOUSE_NONE;
 		}
 	}

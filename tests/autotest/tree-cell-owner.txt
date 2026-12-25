@@ -1,0 +1,23 @@
+; A cell that a tree partly fills no longer belongs to the last soldier who stood in it. gamemd counts the tree's spots as soldiers when a
+; soldier leaves (0x521850), so the cell stays with his house and soldiers of an enemy house stop in front of it. We leave the tree's spots out.
+; A computer conscript stands on the tree cell 70,40 and is ordered away, again and again because he would walk back. An engineer and a GI are then ordered onto the cell.
+; Expected at frame 340: the conscript is far away, and the ENGINEER and the E1 are both on 70,40. Before the fix the engineer stood on 69,40 and the GI shot at the tree.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/tree-cell-owner.txt -Seconds 120 -Filter "AUTOTEST   where|Exception"
+2 command DebugInvulnerable
+20 reveal
+30 view 72 40
+35 enemy E2 70 40
+60 where E2
+70 enemymove E2 84 52
+150 enemymove E2 84 52
+200 enemymove E2 84 52
+200 own ENGINEER 68 40
+200 own E1 68 42
+205 order ENGINEER 70 40
+205 order E1 70 40
+250 enemymove E2 84 52
+300 enemymove E2 84 52
+340 where ENGINEER
+340 where E1
+340 where E2
+341 quit
