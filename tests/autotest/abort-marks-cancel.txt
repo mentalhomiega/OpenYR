@@ -1,0 +1,27 @@
+; The question of Abort Mission marks Cancel, not Abort, so Enter or a click by habit keeps the mission going.
+; Expected: #cancel's decorator names btn-pri, the marked button's frame, and #abort's names btn; Enter leaves the mission running, so the
+; script opens the pause menu again and finds its Resume Mission button. The pause menu's settings button is named Options.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/abort-marks-cancel.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST (style|shown|text)|UISCRIPT|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 90
+ui press Single Player
+ui waitbutton Campaign
+ui press Campaign
+ui waitfor missions 60
+ui wait 1500
+ui press Start
+30 options
+ui waitfor abort 60
+ui wait 800
+ui text #controls
+ui press Abort Mission
+ui waitfor restart 20
+ui wait 800
+ui style #cancel decorator
+ui style #abort decorator
+ui wkey return
+ui wait 1500
+ui command Options
+ui waitfor resume 20
+ui shown resume
+ui quit

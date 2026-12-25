@@ -60,8 +60,7 @@ class UIAbortViewClass : public UIRmlViewClass
 			return(model.Bind("question", &Data.State.Question)
 				&& model.Bind("abortcaption", &Data.State.AbortCaption)
 				&& model.Bind("restartcaption", &Data.State.RestartCaption)
-				&& model.Bind("restartenabled", &Data.State.RestartEnabled)
-				&& model.Bind("cancelsuggested", &Data.State.CancelSuggested));
+				&& model.Bind("restartenabled", &Data.State.RestartEnabled));
 		}
 
 	private:

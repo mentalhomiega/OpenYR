@@ -29,7 +29,6 @@ void UI_Abort_State(UIAbortState & state)
 	if (Session.Type != GAME_NORMAL) {
 		state.Question = "Do you want to leave the match?";
 		state.AbortCaption = "Leave";
-		state.CancelSuggested = true;
 		state.RestartCaption = Fetch_String(TXT_SURRENDER);
 		if (PlayerPtr != NULL) {
 			state.RestartEnabled = !(PlayerPtr->IsDefeated || PlayerPtr->IsToWin
