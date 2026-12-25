@@ -149,6 +149,12 @@ The port's netsync run in `tests/netsync/unholy-mode-side-a.txt` shows the same 
 
 The lobby's own team defaults are not established. Slot 12 returns 3 when `AlliesAllowed` is set, and the lobby stores that as a new computer seat's team value. `AllyTeams` (slot 34) allies houses that share a team value. Whether team 3 is a shared team for all computer seats is not established, so the port sets no team for a computer seat.
 
+## Free For All
+
+Slots 5 and 6 (`5C5D40`, `5C5D90`) number the lobby's seats again: a seat whose field at `+0x6B` is not -1 gets its place in the list there. The field is the seat's lobby group and not its start position, which slots 33 and 49 give out, nor its team, which is at `+0x63` and becomes the house's `StartingAllies` (`ScenarioClass.c`, the house set-up). A match only asks whether the field is -1, which marks an observer; Siege alone reads other values. The renumbering keeps every -1, so it changes nothing in a match and the port needs no copy of it. Slot 20 fills the seat's drop-down in the lobby with its own group and the observer's, which our lobbies replace.
+
+What the mode changes in a match is its rules file and `AlliesAllowed=no`, both of which the port applies.
+
 ## How a mode reaches gamemd
 
 - The lobby. Selecting a mode in the lobby's combo box sets `SessionClass::Config.MPModeIndex` and `MPGameMode` (`0x5E7160`). The map selection sets `Config.ScenarioIndex`.
@@ -168,7 +174,6 @@ The lobby's own team defaults are not established. Slot 12 returns 3 when `Allie
 
 ## Open items
 
-- FreeForAll's start-spot renumbering (slots 4 to 6 and 20) is not ported. A FreeForAll launch keeps the port's existing start assignment.
 - Siege is not selectable, since the shipped file has no `[Siege]` section. Its overrides (slots 4 to 6, 15, 31, 33, 48, 50) are not ported.
 - Team Game's `MustAlly` (slots 11 and 13) is applied by our lobbies ([The stock modes](LOBBY_MODES.md#the-stock-modes)). A launch file's seats are taken as they are.
 - `RandomMapsAllowed` (field 5) decides which modes of our lobbies offer a random map. A launch file names a fixed scenario.

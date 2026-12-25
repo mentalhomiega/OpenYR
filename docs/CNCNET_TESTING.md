@@ -184,7 +184,7 @@ The lobby's `GameMode` value is the mode's index in `MPModesMD.ini`. The table g
 | Lobby mode | `GameMode` | Map code | Status | Advice |
 | --- | --- | --- | --- | --- |
 | Battle | 1 | `Standard.ini` (empty) | Plays as Battle | Use |
-| Free For All | 2 | `Free For All.ini` (empty) | Forbids alliances. The start-spot renumbering is not ported | Avoid. No network match tests it |
+| Free For All | 2 | `Free For All.ini` (empty) | Forbids alliances | Avoid. Only a two-player sync test covers it |
 | Cooperative | 3 | `Cooperative.ini` (empty) | Allies win together. The hostile-pair check and the campaign chain are not ported | Avoid. No network match tests it |
 | Unholy Alliance | 4 | `Unholy Alliance.ini` | Turns bases on and gives each house every base unit. Whether computer houses start allied is not established | Avoid. Only a two-player sync test covers it |
 | Megawealth | 5 | `Megawealth.ini` | Plays as a ManBattle mode | Use |
