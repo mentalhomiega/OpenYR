@@ -1,9 +1,9 @@
 ; A plane on the Retreat, paradrop or spy-plane mission that is in no airstrike refuses any other mission (AircraftClass::ForceMission
 ; 0x41B9F0, QueueMission 0x41BA90, Override_Mission 0x41BB30). Each givemission line queues a mission and writes the plane's mission
 ; before and after and the mission it then has queued. Expected:
-; - the paradrop plane on Paradrop Approach (121), Paradrop Overfly (301) and Retreat (331) and the spy plane on Spyplane Approach (131)
-;   and Spyplane Overfly (261) keep their mission with nothing queued ("queued <none>"), and the where lines after show them flying on;
-; - Boris's two MiGs, recalled by the stop order at 170 and on the Retreat mission, belong to his airstrike, so they take the order
+; - the paradrop plane on Paradrop Approach (61), Paradrop Overfly (over its target) and Retreat (after its drop) and the spy plane on Spyplane Approach (161)
+;   and Spyplane Overfly (over its target) keep their mission with nothing queued ("queued <none>"), and the where lines after show them flying on;
+; - Boris's two MiGs, recalled by the stop order once they are near their target and on the Retreat mission, belong to his airstrike, so they take the order
 ;   ("queued Move").
 ; Before, every plane queued the new mission (the paradrop plane flew to its new destination instead of dropping).
 ; Run: scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/aircraft-flight-plan-missions.txt -Country 8 -Width 800 -Height 600 -Seconds 60 -Filter "AUTOTEST   givemission|AUTOTEST   where (PDPLANE|SPYP)|Exception"
@@ -11,22 +11,26 @@
 20 grantunit BORIS 44 36
 30 grant AmericanParaDropSpecial
 40 fire AmericanParaDropSpecial 50 40
-50 grant SpyPlaneSpecial
-70 fire SpyPlaneSpecial 40 30
-90 strike BORIS 46 36
+60 where PDPLANE
+61 givemission PDPLANE Move
+62 where PDPLANE
+63 waitcell PDPLANE 50 40 2 1500
+64 where PDPLANE
+65 givemission PDPLANE Move
+66 where PDPLANE
+110 where PDPLANE
+111 givemission PDPLANE Move
 120 where PDPLANE
-121 givemission PDPLANE Move
-122 where PDPLANE
-130 where SPYP
-131 givemission SPYP Guard
-170 stop BORIS
-181 givemission BPLN Move
-200 where SPYP
-260 where SPYP
-261 givemission SPYP Guard
-300 where PDPLANE
-301 givemission PDPLANE Move
-330 where PDPLANE
-331 givemission PDPLANE Move
-340 where PDPLANE
-360 quit
+130 grant SpyPlaneSpecial
+150 fire SpyPlaneSpecial 40 30
+160 where SPYP
+161 givemission SPYP Guard
+162 waitcell SPYP 40 30 2 1500
+170 where SPYP
+171 givemission SPYP Guard
+180 where SPYP
+200 strike BORIS 46 36
+230 waitcell BPLN 46 36 9 1500
+231 stop BORIS
+240 givemission BPLN Move
+250 quit

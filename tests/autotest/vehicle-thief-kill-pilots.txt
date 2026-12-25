@@ -1,7 +1,8 @@
 ; VehicleThief.KillPilots (Ares). The overlay vehicle-thief-kill-pilots.ini gives the Grizzly (MTNK) two pilots that always escape, and makes
 ; CIV1 (KillPilots=-1) and CIV2 (KillPilots=1) one-time vehicle thieves. Each steals one neutral Grizzly, and then the player's Grizzlies die.
-; Expected: at frame 400 `where MTNK` shows both Grizzlies with the player; at frame 700 `where E1` lists one GI, the one pilot CIV2 left
-; alive, standing by the Grizzly at 64,44. Without the key both Grizzlies would leave two GIs each.
+; Expected: at frame 400 `where MTNK` shows both Grizzlies with the player; right after the Grizzlies die at frame 500 `where E1` and
+; `where CTECH` list one soldier between them, the one pilot CIV2 left alive, by the Grizzly at 64,44. A pilot is a GI or, at random, a
+; Technician. Without the key both Grizzlies would leave two pilots each.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/vehicle-thief-kill-pilots.txt -Seconds 90 -Filter "AUTOTEST   where|Exception"
 10 rules vehicle-thief-kill-pilots.ini
 30 command CenterBase
@@ -14,5 +15,6 @@
 71 clickon CIV2 64 44
 400 where MTNK
 500 kill MTNK 1
-700 where E1
-750 quit
+500 where E1
+500 where CTECH
+550 quit

@@ -5,8 +5,9 @@
 ; a ConsideredAircraft object (FootClass 0x4D7221), and skips any object in the ground layer (InWhichLayer 2, as a
 ; parachuting soldier is). A paratrooper is so no air-scan target: the AA-only SAM leaves it alone, and a weapon that also
 ; fires on the ground reaches it through the infantry cell scan (the soldier stands in its cell's occupier chain from
-; ObjectClass::SpawnParachuted, 0x5F5940). Observed on 2026-12-04: the SAM stays on Guard with no target while the GIs fall, and the
-; Flak Track at 62,26 takes the falling GI at 62,24 as its target from about frame 760, once the plane is gone.
+; ObjectClass::SpawnParachuted, 0x5F5940). Expected: the SAM never has a GI as its target (it may
+; shoot at the plane, tarcom PDPLANE), and a Flak Track takes a falling GI as its target (tarcom E1), at the latest when the plane is
+; gone; which GI and which frame depend on the seed.
 ; Run: scripts/run_autotest.ps1 -Build agent9 -Script src-agent9/tests/autotest/aa-paradrop-target.txt -Seconds 250 -Filter "AUTOTEST   where (NASAM|HTK|PDPLANE) |AUTOTEST   airborne E1|Exception"
 5 view 62 24
 6 reveal

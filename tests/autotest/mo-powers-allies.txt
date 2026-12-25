@@ -6,7 +6,7 @@
 ;   ChronoSphereSpecial    Chronosphere: the MTNK from 54,39 stands at 54,43 at frame 240.
 ;   ChronoliftSpecial      Chronolift: the GAPILE from 60,39 stands at 63,42 at frame 240.
 ;   BackwarpSpecial        Backwarp: the MTNK at 48,45 goes from strength 180 to 450.
-;   AmericanParaDropSpecial, BloodhoundsSpecial  Airborne and Bloodhounds: 6 E1 and 4 GGI, 2 FV and 3 AHMV at frame 1500.
+;   AmericanParaDropSpecial, BloodhoundsSpecial  Airborne and Bloodhounds: at least 6 E1, 4 GGI, 2 FV and 3 AHMV at frame 1500.
 ;   WarpMinersSpecial      Ultra Miner: 1 UMIN. KingsnakesSpecial: 1 F_KSNAK. LightningRodSpecial: 1 GAROD. ZephyrBeaconSpecial
 ;                          (Zephyrobot): 1 ZTARGET of Neutral. PaladinAidSpecial: 2 PANTHER at the damaged structure.
 ;   CryoshotSpecial        Cryoshot: CryoshotSuperWH hits around 54,45 at frame 486. CryospearSpecial: an HTNK has speed x0.000.
