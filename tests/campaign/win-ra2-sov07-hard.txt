@@ -3,7 +3,9 @@
 ; Three things threaten the lab. Allied Harriers (the 5 at frame 25000 and the 2 of the last wave) fly in from 96,139 and bomb it, so 20 Flak Tracks stand on their route (82-88,92-96 and 78-84,78-80), a second set granted at 38100 for the last wave, after the first set has been worn down. Prism tanks (SREF) outrange the Apocalypse tanks and fire at the lab from the east and north, so 12 Rhinos (HTNK) are granted at frame 60 and 16 more at 38120. From frame 9000 they are sent every 300 frames against a Prism tank within 12 cells of the lab, and from 30000 against the nearest one (strikeobj SREF ... HTNK); the enemy's own tanks hit hard enough to wear the Flak Tracks down early.
 ; From frame 38400 the Rhinos strike every 100 frames to clear "Massive Last Attempt". Once "PlayerWin1" is enabled at frame 38250, BadGuy1 must have no unit left ("UNITS_DEAD"): its two Engineers at 41,81 and 98,21 hunt from frame 40500 and are struck from frame 41000, and so is a Sniper of its "Sniper/GI" team that may be left standing near 58,66 once the team's script ends.
 ; From 32400 to 33800 the Rhinos strike every 50 frames: at 300 the Prism tanks of that wave got three shots at the lab and destroyed it.
-; Expected: "AUTOTEST game over frame N: won" (frame 41149 in the last run).
+; The same wave has a second group of Prism tanks that comes down from the north, past 78,44. From 32700 a Prism tank within 13 cells of 80,50 is the Rhinos' first target; without that they all fought in the east while this group shot the lab. The lab is also repaired every 300 frames.
+; Rocketeers may be the last units left, and the Rhinos cannot hit them, so the Flak Tracks hunt them from 41010.
+; Expected: "AUTOTEST game over frame N: won" (frame 41229 in the last run).
 ; The ui briefing step clicks through the briefing page, waiting for it to show; the mission needs a window of at least 800x600.
 0 requirera2
 ui briefing
@@ -72,83 +74,168 @@ ui briefing
 69 grantunit HTNK 86 72
 70 grantunit HTNK 88 72
 71 grantunit HTNK 90 72
+6600 repairon NATECH
+6900 repairon NATECH
+7200 repairon NATECH
+7500 repairon NATECH
+7800 repairon NATECH
+8100 repairon NATECH
+8400 repairon NATECH
+8700 repairon NATECH
 9000 strikeobj SREF 76 65 12 land HTNK
+9000 repairon NATECH
 9300 strikeobj SREF 76 65 12 land HTNK
+9300 repairon NATECH
 9600 strikeobj SREF 76 65 12 land HTNK
+9600 repairon NATECH
 9900 strikeobj SREF 76 65 12 land HTNK
+9900 repairon NATECH
 10200 strikeobj SREF 76 65 12 land HTNK
+10200 repairon NATECH
 10500 strikeobj SREF 76 65 12 land HTNK
+10500 repairon NATECH
 10800 strikeobj SREF 76 65 12 land HTNK
+10800 repairon NATECH
 11100 strikeobj SREF 76 65 12 land HTNK
+11100 repairon NATECH
 11400 strikeobj SREF 76 65 12 land HTNK
+11400 repairon NATECH
 11700 strikeobj SREF 76 65 12 land HTNK
+11700 repairon NATECH
 12000 strikeobj SREF 76 65 12 land HTNK
+12000 repairon NATECH
 12300 strikeobj SREF 76 65 12 land HTNK
+12300 repairon NATECH
 12600 strikeobj SREF 76 65 12 land HTNK
+12600 repairon NATECH
 12900 strikeobj SREF 76 65 12 land HTNK
+12900 repairon NATECH
 13200 strikeobj SREF 76 65 12 land HTNK
+13200 repairon NATECH
 13500 strikeobj SREF 76 65 12 land HTNK
+13500 repairon NATECH
 13800 strikeobj SREF 76 65 12 land HTNK
+13800 repairon NATECH
 14100 strikeobj SREF 76 65 12 land HTNK
+14100 repairon NATECH
 14400 strikeobj SREF 76 65 12 land HTNK
+14400 repairon NATECH
 14700 strikeobj SREF 76 65 12 land HTNK
+14700 repairon NATECH
 15000 strikeobj SREF 76 65 12 land HTNK
+15000 repairon NATECH
 15300 strikeobj SREF 76 65 12 land HTNK
+15300 repairon NATECH
 15600 strikeobj SREF 76 65 12 land HTNK
+15600 repairon NATECH
 15900 strikeobj SREF 76 65 12 land HTNK
+15900 repairon NATECH
 16200 strikeobj SREF 76 65 12 land HTNK
+16200 repairon NATECH
 16500 strikeobj SREF 76 65 12 land HTNK
+16500 repairon NATECH
 16800 strikeobj SREF 76 65 12 land HTNK
+16800 repairon NATECH
 17100 strikeobj SREF 76 65 12 land HTNK
+17100 repairon NATECH
 17400 strikeobj SREF 76 65 12 land HTNK
+17400 repairon NATECH
 17700 strikeobj SREF 76 65 12 land HTNK
+17700 repairon NATECH
 18000 strikeobj SREF 76 65 12 land HTNK
+18000 repairon NATECH
 18300 strikeobj SREF 76 65 12 land HTNK
+18300 repairon NATECH
 18600 strikeobj SREF 76 65 12 land HTNK
+18600 repairon NATECH
 18900 strikeobj SREF 76 65 12 land HTNK
+18900 repairon NATECH
 19200 strikeobj SREF 76 65 12 land HTNK
+19200 repairon NATECH
 19500 strikeobj SREF 76 65 12 land HTNK
+19500 repairon NATECH
 19800 strikeobj SREF 76 65 12 land HTNK
+19800 repairon NATECH
 20100 strikeobj SREF 76 65 12 land HTNK
+20100 repairon NATECH
 20400 strikeobj SREF 76 65 12 land HTNK
+20400 repairon NATECH
 20700 strikeobj SREF 76 65 12 land HTNK
+20700 repairon NATECH
 21000 strikeobj SREF 76 65 12 land HTNK
+21000 repairon NATECH
 21300 strikeobj SREF 76 65 12 land HTNK
+21300 repairon NATECH
 21600 strikeobj SREF 76 65 12 land HTNK
+21600 repairon NATECH
 21900 strikeobj SREF 76 65 12 land HTNK
+21900 repairon NATECH
 22200 strikeobj SREF 76 65 12 land HTNK
+22200 repairon NATECH
 22500 strikeobj SREF 76 65 12 land HTNK
+22500 repairon NATECH
 22800 strikeobj SREF 76 65 12 land HTNK
+22800 repairon NATECH
 23100 strikeobj SREF 76 65 12 land HTNK
+23100 repairon NATECH
 23400 strikeobj SREF 76 65 12 land HTNK
+23400 repairon NATECH
 23700 strikeobj SREF 76 65 12 land HTNK
+23700 repairon NATECH
 24000 strikeobj SREF 76 65 12 land HTNK
+24000 repairon NATECH
 24300 strikeobj SREF 76 65 12 land HTNK
+24300 repairon NATECH
 24600 strikeobj SREF 76 65 12 land HTNK
+24600 repairon NATECH
 24900 strikeobj SREF 76 65 12 land HTNK
+24900 repairon NATECH
 25200 strikeobj SREF 76 65 12 land HTNK
+25200 repairon NATECH
 25500 strikeobj SREF 76 65 12 land HTNK
+25500 repairon NATECH
 25800 strikeobj SREF 76 65 12 land HTNK
+25800 repairon NATECH
 26100 strikeobj SREF 76 65 12 land HTNK
+26100 repairon NATECH
 26400 strikeobj SREF 76 65 12 land HTNK
+26400 repairon NATECH
 26700 strikeobj SREF 76 65 12 land HTNK
+26700 repairon NATECH
 27000 strikeobj SREF 76 65 12 land HTNK
+27000 repairon NATECH
 27300 strikeobj SREF 76 65 12 land HTNK
+27300 repairon NATECH
 27600 strikeobj SREF 76 65 12 land HTNK
+27600 repairon NATECH
 27900 strikeobj SREF 76 65 12 land HTNK
+27900 repairon NATECH
 28200 strikeobj SREF 76 65 12 land HTNK
+28200 repairon NATECH
 28500 strikeobj SREF 76 65 12 land HTNK
+28500 repairon NATECH
 28800 strikeobj SREF 76 65 12 land HTNK
+28800 repairon NATECH
 29100 strikeobj SREF 76 65 12 land HTNK
+29100 repairon NATECH
 29400 strikeobj SREF 76 65 12 land HTNK
+29400 repairon NATECH
 29700 strikeobj SREF 76 65 12 land HTNK
+29700 repairon NATECH
 30000 strikeobj SREF 100 72 100 land HTNK
+30000 repairon NATECH
 30300 strikeobj SREF 100 72 100 land HTNK
+30300 repairon NATECH
 30600 strikeobj SREF 100 72 100 land HTNK
+30600 repairon NATECH
 30900 strikeobj SREF 100 72 100 land HTNK
+30900 repairon NATECH
 31200 strikeobj SREF 100 72 100 land HTNK
+31200 repairon NATECH
 31500 strikeobj SREF 100 72 100 land HTNK
+31500 repairon NATECH
 31800 strikeobj SREF 100 72 100 land HTNK
+31800 repairon NATECH
 32000 grantunit HTNK 70 52
 32001 grantunit HTNK 72 52
 32002 grantunit HTNK 74 52
@@ -174,52 +261,98 @@ ui briefing
 32022 grantunit HTNK 82 56
 32023 grantunit HTNK 84 56
 32100 strikeobj SREF 100 72 100 land HTNK
+32100 repairon NATECH
 32400 strikeobj SREF 100 72 100 land HTNK
+32400 repairon NATECH
 32450 strikeobj SREF 100 72 100 land HTNK
 32500 strikeobj SREF 100 72 100 land HTNK
 32550 strikeobj SREF 100 72 100 land HTNK
 32600 strikeobj SREF 100 72 100 land HTNK
 32650 strikeobj SREF 100 72 100 land HTNK
 32700 strikeobj SREF 100 72 100 land HTNK
+32700 strikeobj SREF 80 50 13 land HTNK
+32700 repairon NATECH
 32750 strikeobj SREF 100 72 100 land HTNK
+32750 strikeobj SREF 80 50 13 land HTNK
 32800 strikeobj SREF 100 72 100 land HTNK
+32800 strikeobj SREF 80 50 13 land HTNK
 32850 strikeobj SREF 100 72 100 land HTNK
+32850 strikeobj SREF 80 50 13 land HTNK
 32900 strikeobj SREF 100 72 100 land HTNK
+32900 strikeobj SREF 80 50 13 land HTNK
 32950 strikeobj SREF 100 72 100 land HTNK
+32950 strikeobj SREF 80 50 13 land HTNK
 33000 strikeobj SREF 100 72 100 land HTNK
+33000 strikeobj SREF 80 50 13 land HTNK
+33000 repairon NATECH
 33050 strikeobj SREF 100 72 100 land HTNK
+33050 strikeobj SREF 80 50 13 land HTNK
 33100 strikeobj SREF 100 72 100 land HTNK
+33100 strikeobj SREF 80 50 13 land HTNK
 33150 strikeobj SREF 100 72 100 land HTNK
+33150 strikeobj SREF 80 50 13 land HTNK
 33200 strikeobj SREF 100 72 100 land HTNK
+33200 strikeobj SREF 80 50 13 land HTNK
 33250 strikeobj SREF 100 72 100 land HTNK
+33250 strikeobj SREF 80 50 13 land HTNK
 33300 strikeobj SREF 100 72 100 land HTNK
+33300 strikeobj SREF 80 50 13 land HTNK
+33300 repairon NATECH
 33350 strikeobj SREF 100 72 100 land HTNK
+33350 strikeobj SREF 80 50 13 land HTNK
 33400 strikeobj SREF 100 72 100 land HTNK
+33400 strikeobj SREF 80 50 13 land HTNK
 33450 strikeobj SREF 100 72 100 land HTNK
+33450 strikeobj SREF 80 50 13 land HTNK
 33500 strikeobj SREF 100 72 100 land HTNK
+33500 strikeobj SREF 80 50 13 land HTNK
 33550 strikeobj SREF 100 72 100 land HTNK
+33550 strikeobj SREF 80 50 13 land HTNK
 33600 strikeobj SREF 100 72 100 land HTNK
+33600 strikeobj SREF 80 50 13 land HTNK
+33600 repairon NATECH
 33650 strikeobj SREF 100 72 100 land HTNK
+33650 strikeobj SREF 80 50 13 land HTNK
 33700 strikeobj SREF 100 72 100 land HTNK
+33700 strikeobj SREF 80 50 13 land HTNK
 33750 strikeobj SREF 100 72 100 land HTNK
+33750 strikeobj SREF 80 50 13 land HTNK
 33800 strikeobj SREF 100 72 100 land HTNK
+33800 strikeobj SREF 80 50 13 land HTNK
 33850 strikeobj SREF 100 72 100 land HTNK
+33850 strikeobj SREF 80 50 13 land HTNK
 33900 strikeobj SREF 100 72 100 land HTNK
+33900 strikeobj SREF 80 50 13 land HTNK
+33900 repairon NATECH
 34200 strikeobj SREF 100 72 100 land HTNK
+34200 repairon NATECH
 34500 strikeobj SREF 100 72 100 land HTNK
+34500 repairon NATECH
 34800 strikeobj SREF 100 72 100 land HTNK
+34800 repairon NATECH
 35100 strikeobj SREF 100 72 100 land HTNK
+35100 repairon NATECH
 35400 strikeobj SREF 100 72 100 land HTNK
+35400 repairon NATECH
 35700 strikeobj SREF 100 72 100 land HTNK
+35700 repairon NATECH
 36000 strikeobj SREF 100 72 100 land HTNK
+36000 repairon NATECH
 36300 strikeobj SREF 100 72 100 land HTNK
+36300 repairon NATECH
 36600 strikeobj SREF 100 72 100 land HTNK
+36600 repairon NATECH
 36900 strikeobj SREF 100 72 100 land HTNK
+36900 repairon NATECH
 37200 strikeobj SREF 100 72 100 land HTNK
+37200 repairon NATECH
 37500 strikeobj SREF 100 72 100 land HTNK
+37500 repairon NATECH
 37800 strikeobj SREF 100 72 100 land HTNK
+37800 repairon NATECH
 38100 strikeobj SREF 100 72 100 land HTNK
 38100 grantunit HTK 82 92
+38100 repairon NATECH
 38101 grantunit HTK 84 92
 38102 grantunit HTK 86 92
 38103 grantunit HTK 88 92
@@ -257,85 +390,121 @@ ui briefing
 38135 grantunit HTNK 88 64
 38400 strikeobj SREF 100 72 100 land HTNK
 38400 strikeobj SREF 90 70 100 land HTNK
+38400 repairon NATECH
 38500 strikeobj SREF 90 70 100 land HTNK
 38600 strikeobj SREF 90 70 100 land HTNK
 38700 strikeobj SREF 100 72 100 land HTNK
 38700 strikeobj SREF 90 70 100 land HTNK
+38700 repairon NATECH
 38800 strikeobj SREF 90 70 100 land HTNK
 38900 strikeobj SREF 90 70 100 land HTNK
 39000 strikeobj SREF 100 72 100 land HTNK
 39000 strikeobj SREF 90 70 100 land HTNK
+39000 repairon NATECH
 39100 strikeobj SREF 90 70 100 land HTNK
 39200 strikeobj SREF 90 70 100 land HTNK
 39300 strikeobj SREF 100 72 100 land HTNK
 39300 strikeobj SREF 90 70 100 land HTNK
+39300 repairon NATECH
 39400 strikeobj SREF 90 70 100 land HTNK
 39500 strikeobj SREF 90 70 100 land HTNK
 39600 strikeobj SREF 100 72 100 land HTNK
 39600 strikeobj SREF 90 70 100 land HTNK
+39600 repairon NATECH
 39700 strikeobj SREF 90 70 100 land HTNK
 39800 strikeobj SREF 90 70 100 land HTNK
 39900 strikeobj SREF 100 72 100 land HTNK
 39900 strikeobj SREF 90 70 100 land HTNK
+39900 repairon NATECH
 40000 strikeobj SREF 90 70 100 land HTNK
 40100 strikeobj SREF 90 70 100 land HTNK
 40200 strikeobj SREF 100 72 100 land HTNK
 40200 strikeobj SREF 90 70 100 land HTNK
+40200 repairon NATECH
 40300 strikeobj SREF 90 70 100 land HTNK
 40400 strikeobj SREF 90 70 100 land HTNK
 40500 strikeobj SREF 100 72 100 land HTNK
 40500 strikeobj SREF 90 70 100 land HTNK
+40500 repairon NATECH
 40600 strikeobj SREF 90 70 100 land HTNK
 40700 strikeobj SREF 90 70 100 land HTNK
 40800 strikeobj SREF 100 72 100 land HTNK
 40800 strikeobj SREF 90 70 100 land HTNK
+40800 repairon NATECH
 40900 strikeobj SREF 90 70 100 land HTNK
 41000 strikeobj SREF 90 70 100 land HTNK
 41000 strikeobj ENGINEER 41 81 15 land HTNK
 41002 strikeobj SNIPE 58 66 20 land HTNK
 41001 strikeobj ENGINEER 98 21 15 land APOC
+41010 strikeobj JUMPJET 75 65 120 land HTK
 41100 strikeobj SREF 100 72 100 land HTNK
 41100 strikeobj SREF 90 70 100 land HTNK
+41100 repairon NATECH
 41200 strikeobj SREF 90 70 100 land HTNK
 41300 strikeobj SREF 90 70 100 land HTNK
 41300 strikeobj ENGINEER 41 81 15 land HTNK
 41302 strikeobj SNIPE 58 66 20 land HTNK
 41301 strikeobj ENGINEER 98 21 15 land APOC
+41310 strikeobj JUMPJET 75 65 120 land HTK
 41400 strikeobj SREF 100 72 100 land HTNK
 41400 strikeobj SREF 90 70 100 land HTNK
+41400 repairon NATECH
 41500 strikeobj SREF 90 70 100 land HTNK
 41600 strikeobj SREF 90 70 100 land HTNK
 41600 strikeobj ENGINEER 41 81 15 land HTNK
 41602 strikeobj SNIPE 58 66 20 land HTNK
 41601 strikeobj ENGINEER 98 21 15 land APOC
+41610 strikeobj JUMPJET 75 65 120 land HTK
 41700 strikeobj SREF 100 72 100 land HTNK
 41700 strikeobj SREF 90 70 100 land HTNK
+41700 repairon NATECH
 41800 strikeobj SREF 90 70 100 land HTNK
 41900 strikeobj SREF 90 70 100 land HTNK
 41900 strikeobj ENGINEER 41 81 15 land HTNK
 41902 strikeobj SNIPE 58 66 20 land HTNK
 41901 strikeobj ENGINEER 98 21 15 land APOC
+41910 strikeobj JUMPJET 75 65 120 land HTK
 42000 strikeobj SREF 100 72 100 land HTNK
 42000 strikeobj SREF 90 70 100 land HTNK
+42000 repairon NATECH
 42100 strikeobj SREF 90 70 100 land HTNK
 42200 strikeobj SREF 90 70 100 land HTNK
 42200 strikeobj ENGINEER 41 81 15 land HTNK
 42202 strikeobj SNIPE 58 66 20 land HTNK
 42201 strikeobj ENGINEER 98 21 15 land APOC
+42210 strikeobj JUMPJET 75 65 120 land HTK
 42300 strikeobj SREF 100 72 100 land HTNK
 42300 strikeobj SREF 90 70 100 land HTNK
+42300 repairon NATECH
 42400 strikeobj SREF 90 70 100 land HTNK
 42500 strikeobj SREF 90 70 100 land HTNK
 42500 strikeobj ENGINEER 41 81 15 land HTNK
 42502 strikeobj SNIPE 58 66 20 land HTNK
 42501 strikeobj ENGINEER 98 21 15 land APOC
+42510 strikeobj JUMPJET 75 65 120 land HTK
 42600 strikeobj SREF 100 72 100 land HTNK
 42600 strikeobj SREF 90 70 100 land HTNK
+42600 repairon NATECH
 42700 strikeobj SREF 90 70 100 land HTNK
 42800 strikeobj SREF 90 70 100 land HTNK
 42800 strikeobj ENGINEER 41 81 15 land HTNK
 42802 strikeobj SNIPE 58 66 20 land HTNK
 42801 strikeobj ENGINEER 98 21 15 land APOC
+42810 strikeobj JUMPJET 75 65 120 land HTK
 42900 strikeobj SREF 100 72 100 land HTNK
 42900 strikeobj SREF 90 70 100 land HTNK
+42900 repairon NATECH
 43000 strikeobj SREF 90 70 100 land HTNK
+43110 strikeobj JUMPJET 75 65 120 land HTK
+43410 strikeobj JUMPJET 75 65 120 land HTK
+43710 strikeobj JUMPJET 75 65 120 land HTK
+44010 strikeobj JUMPJET 75 65 120 land HTK
+44310 strikeobj JUMPJET 75 65 120 land HTK
+44610 strikeobj JUMPJET 75 65 120 land HTK
+44910 strikeobj JUMPJET 75 65 120 land HTK
+45210 strikeobj JUMPJET 75 65 120 land HTK
+45510 strikeobj JUMPJET 75 65 120 land HTK
+45810 strikeobj JUMPJET 75 65 120 land HTK
+46110 strikeobj JUMPJET 75 65 120 land HTK
+46410 strikeobj JUMPJET 75 65 120 land HTK
+46710 strikeobj JUMPJET 75 65 120 land HTK
