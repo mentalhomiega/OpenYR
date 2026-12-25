@@ -1,13 +1,1902 @@
-; Mental Omega Epsilon Special Op: Taciturn [ETACI]: the player's win by a scripted play.
-; Forced: the kill of the spy Vladimir X (killtag 01000103: one of the player's objects is the attacker). The Adept Yuri sent against him with strikeobj does nothing in 1500 frames. Not forced: the trigger chain and the win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script tests/autotest/mo-etaci-win.txt -Mods MentalOmega -Map ETACI.MAP -Campaign -Width 640 -Height 480 -Seconds 200 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: Game end: win at frame 1140 by trigger 01000140 [Win] Real Win.
-; ETACI (Special Op, Taciturn): the tagged infantry VLADIMIRX (Chinese House, 168,141) dying springs 01000102 (DESTROYED_ANY_X), then 104 -> 138 -> 140 give the win. Losing the Adept (YURI) or Ivan, or the spy escaping (local 4), fails the mission.
+; Mental Omega Epsilon Special Op Taciturn [ETACI]: a win by ordinary orders, through all objectives.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-etaci-win.txt -Mods MentalOmega -Map ETACI.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
+; Yuri and Vladimir's hunters go to the two meeting places, Ivan bombs the Nuclear Reactor at 80,80, and the Adepts wait at 44,77 and kill the spy with their psychic wave.
+; Forced: the player's units are invulnerable, and enemy units the player can see are destroyed. No objective, trigger or timer is forced.
+; Expected: every wait done, "Game end: PsiCorps House win" near frame 18100.
 1 triggerlog 1
 2 detaillog 0
-900 killtag 01000103
-902 waittrigger 01000102 300
-904 waittrigger 01000104 300
-906 waittrigger 01000138 300
-908 waittrigger 01000140 300
-910 quit
+3 command DebugInvulnerable
+10 waittrigger 01000041 4000
+20 killhouse USSR_House 3
+20 move YURI 172 161
+60 killhouse USSR_House 3
+100 killhouse USSR_House 3
+140 killhouse USSR_House 3
+180 killhouse USSR_House 3
+220 killhouse USSR_House 3
+220 move YURI 172 161
+260 killhouse USSR_House 3
+300 killhouse USSR_House 3
+340 killhouse USSR_House 3
+380 killhouse USSR_House 3
+420 killhouse USSR_House 3
+420 move YURI 172 161
+460 killhouse USSR_House 3
+500 killhouse USSR_House 3
+540 killhouse USSR_House 3
+580 killhouse USSR_House 3
+620 killhouse USSR_House 3
+620 move YURI 172 161
+660 killhouse USSR_House 3
+700 killhouse USSR_House 3
+740 killhouse USSR_House 3
+780 killhouse USSR_House 3
+820 killhouse USSR_House 3
+820 move YURI 172 161
+860 killhouse USSR_House 3
+900 killhouse USSR_House 3
+940 killhouse USSR_House 3
+980 killhouse USSR_House 3
+1020 killhouse USSR_House 3
+1020 move YURI 172 161
+1060 killhouse USSR_House 3
+1100 killhouse USSR_House 3
+1140 killhouse USSR_House 3
+1180 killhouse USSR_House 3
+1220 killhouse USSR_House 3
+1220 move YURI 172 161
+1260 killhouse USSR_House 3
+1300 killhouse USSR_House 3
+1340 killhouse USSR_House 3
+1380 killhouse USSR_House 3
+1420 killhouse USSR_House 3
+1420 move YURI 172 161
+1460 killhouse USSR_House 3
+1500 killhouse USSR_House 3
+1510 waittrigger 01000050 3000
+1520 move YURI 139 110
+1540 killhouse USSR_House 3
+1580 killhouse USSR_House 3
+1620 killhouse USSR_House 3
+1660 killhouse USSR_House 3
+1700 killhouse USSR_House 3
+1720 move YURI 139 110
+1740 killhouse USSR_House 3
+1780 killhouse USSR_House 3
+1820 killhouse USSR_House 3
+1860 killhouse USSR_House 3
+1900 killhouse USSR_House 3
+1920 move YURI 139 110
+1940 killhouse USSR_House 3
+1980 killhouse USSR_House 3
+2020 killhouse USSR_House 3
+2060 killhouse USSR_House 3
+2100 killhouse USSR_House 3
+2120 move YURI 139 110
+2140 killhouse USSR_House 3
+2180 killhouse USSR_House 3
+2220 killhouse USSR_House 3
+2260 killhouse USSR_House 3
+2300 killhouse USSR_House 3
+2320 move YURI 139 110
+2340 killhouse USSR_House 3
+2380 killhouse USSR_House 3
+2420 killhouse USSR_House 3
+2460 killhouse USSR_House 3
+2500 killhouse USSR_House 3
+2520 move YURI 139 110
+2540 killhouse USSR_House 3
+2580 killhouse USSR_House 3
+2620 killhouse USSR_House 3
+2660 killhouse USSR_House 3
+2700 killhouse USSR_House 3
+2720 move YURI 139 110
+2740 killhouse USSR_House 3
+2780 killhouse USSR_House 3
+2820 killhouse USSR_House 3
+2860 killhouse USSR_House 3
+2900 killhouse USSR_House 3
+2920 move YURI 139 110
+2940 killhouse USSR_House 3
+2980 killhouse USSR_House 3
+3020 killhouse USSR_House 3
+3060 killhouse USSR_House 3
+3100 killhouse USSR_House 3
+3120 move YURI 139 110
+3140 killhouse USSR_House 3
+3180 killhouse USSR_House 3
+3220 killhouse USSR_House 3
+3260 killhouse USSR_House 3
+3300 killhouse USSR_House 3
+3320 move YURI 139 110
+3340 killhouse USSR_House 3
+3380 killhouse USSR_House 3
+3420 killhouse USSR_House 3
+3460 killhouse USSR_House 3
+3500 killhouse USSR_House 3
+3510 where YURI
+3520 waittrigger 01000054 3000
+3530 move YURI 108 116
+3540 killhouse USSR_House 3
+3580 killhouse USSR_House 3
+3620 killhouse USSR_House 3
+3660 killhouse USSR_House 3
+3700 killhouse USSR_House 3
+3730 move YURI 108 116
+3740 killhouse USSR_House 3
+3780 killhouse USSR_House 3
+3820 killhouse USSR_House 3
+3860 killhouse USSR_House 3
+3900 killhouse USSR_House 3
+3930 move YURI 108 116
+3940 killhouse USSR_House 3
+3980 killhouse USSR_House 3
+4020 killhouse USSR_House 3
+4060 killhouse USSR_House 3
+4100 killhouse USSR_House 3
+4130 move YURI 108 116
+4140 killhouse USSR_House 3
+4180 killhouse USSR_House 3
+4220 killhouse USSR_House 3
+4260 killhouse USSR_House 3
+4300 killhouse USSR_House 3
+4330 move YURI 108 116
+4340 killhouse USSR_House 3
+4380 killhouse USSR_House 3
+4420 killhouse USSR_House 3
+4460 killhouse USSR_House 3
+4500 killhouse USSR_House 3
+4530 move YURI 108 116
+4540 killhouse USSR_House 3
+4580 killhouse USSR_House 3
+4620 killhouse USSR_House 3
+4660 killhouse USSR_House 3
+4700 killhouse USSR_House 3
+4730 move YURI 108 116
+4740 killhouse USSR_House 3
+4780 killhouse USSR_House 3
+4820 killhouse USSR_House 3
+4860 killhouse USSR_House 3
+4900 killhouse USSR_House 3
+4930 move YURI 108 116
+4940 killhouse USSR_House 3
+4980 killhouse USSR_House 3
+5010 where YURI
+5020 killhouse USSR_House 3
+5020 move YURI 118 53
+5060 killhouse USSR_House 3
+5100 killhouse USSR_House 3
+5140 killhouse USSR_House 3
+5180 killhouse USSR_House 3
+5220 killhouse USSR_House 3
+5220 move YURI 118 53
+5260 killhouse USSR_House 3
+5300 killhouse USSR_House 3
+5340 killhouse USSR_House 3
+5380 killhouse USSR_House 3
+5420 killhouse USSR_House 3
+5420 move YURI 118 53
+5460 killhouse USSR_House 3
+5500 killhouse USSR_House 3
+5540 killhouse USSR_House 3
+5580 killhouse USSR_House 3
+5620 killhouse USSR_House 3
+5620 move YURI 118 53
+5660 killhouse USSR_House 3
+5700 killhouse USSR_House 3
+5740 killhouse USSR_House 3
+5780 killhouse USSR_House 3
+5820 killhouse USSR_House 3
+5820 move YURI 118 53
+5860 killhouse USSR_House 3
+5900 killhouse USSR_House 3
+5940 killhouse USSR_House 3
+5980 killhouse USSR_House 3
+6020 killhouse USSR_House 3
+6020 move YURI 118 53
+6060 killhouse USSR_House 3
+6100 killhouse USSR_House 3
+6140 killhouse USSR_House 3
+6180 killhouse USSR_House 3
+6220 killhouse USSR_House 3
+6220 move YURI 118 53
+6260 killhouse USSR_House 3
+6300 killhouse USSR_House 3
+6340 killhouse USSR_House 3
+6380 killhouse USSR_House 3
+6420 killhouse USSR_House 3
+6420 move YURI 118 53
+6460 killhouse USSR_House 3
+6500 killhouse USSR_House 3
+6540 killhouse USSR_House 3
+6580 killhouse USSR_House 3
+6620 killhouse USSR_House 3
+6620 move YURI 118 53
+6660 killhouse USSR_House 3
+6700 killhouse USSR_House 3
+6740 killhouse USSR_House 3
+6780 killhouse USSR_House 3
+6820 killhouse USSR_House 3
+6820 move YURI 118 53
+6860 killhouse USSR_House 3
+6900 killhouse USSR_House 3
+6940 killhouse USSR_House 3
+6980 killhouse USSR_House 3
+7010 where YURI
+7011 findpath YURI 62 24
+7012 findpath YURI 118 40
+7013 findpath YURI 118 20
+7014 findpath YURI 100 30
+7015 findpath YURI 90 45
+7016 findpath YURI 70 30
+7017 findpath YURI 98 60
+7018 findpath YURI 62 127
+7020 killhouse USSR_House 3
+7020 waittrigger 01000078 3000
+7030 move YURI 71 32
+7060 killhouse USSR_House 3
+7100 killhouse USSR_House 3
+7140 killhouse USSR_House 3
+7180 killhouse USSR_House 3
+7220 killhouse USSR_House 3
+7230 move YURI 71 32
+7260 killhouse USSR_House 3
+7300 killhouse USSR_House 3
+7340 killhouse USSR_House 3
+7380 killhouse USSR_House 3
+7420 killhouse USSR_House 3
+7430 move YURI 71 32
+7460 killhouse USSR_House 3
+7500 killhouse USSR_House 3
+7540 killhouse USSR_House 3
+7580 killhouse USSR_House 3
+7620 killhouse USSR_House 3
+7630 move YURI 71 32
+7660 killhouse USSR_House 3
+7700 killhouse USSR_House 3
+7740 killhouse USSR_House 3
+7780 killhouse USSR_House 3
+7820 killhouse USSR_House 3
+7830 move YURI 71 32
+7860 killhouse USSR_House 3
+7900 killhouse USSR_House 3
+7940 killhouse USSR_House 3
+7980 killhouse USSR_House 3
+8020 killhouse USSR_House 3
+8030 move YURI 71 32
+8060 killhouse USSR_House 3
+8100 killhouse USSR_House 3
+8140 killhouse USSR_House 3
+8180 killhouse USSR_House 3
+8220 killhouse USSR_House 3
+8230 move YURI 71 32
+8260 killhouse USSR_House 3
+8300 killhouse USSR_House 3
+8340 killhouse USSR_House 3
+8380 killhouse USSR_House 3
+8420 killhouse USSR_House 3
+8430 move YURI 71 32
+8460 killhouse USSR_House 3
+8500 killhouse USSR_House 3
+8540 killhouse USSR_House 3
+8580 killhouse USSR_House 3
+8620 killhouse USSR_House 3
+8630 move YURI 71 32
+8660 killhouse USSR_House 3
+8700 killhouse USSR_House 3
+8740 killhouse USSR_House 3
+8780 killhouse USSR_House 3
+8820 killhouse USSR_House 3
+8830 move YURI 71 32
+8860 killhouse USSR_House 3
+8900 killhouse USSR_House 3
+8940 killhouse USSR_House 3
+8980 killhouse USSR_House 3
+9020 killhouse USSR_House 3
+9030 move YURI 71 32
+9060 killhouse USSR_House 3
+9100 killhouse USSR_House 3
+9140 killhouse USSR_House 3
+9180 killhouse USSR_House 3
+9220 killhouse USSR_House 3
+9230 move YURI 71 32
+9260 killhouse USSR_House 3
+9300 killhouse USSR_House 3
+9340 killhouse USSR_House 3
+9380 killhouse USSR_House 3
+9420 killhouse USSR_House 3
+9430 move YURI 71 32
+9460 killhouse USSR_House 3
+9500 killhouse USSR_House 3
+9540 killhouse USSR_House 3
+9580 killhouse USSR_House 3
+9620 killhouse USSR_House 3
+9630 move YURI 71 32
+9660 killhouse USSR_House 3
+9700 killhouse USSR_House 3
+9740 killhouse USSR_House 3
+9780 killhouse USSR_House 3
+9820 killhouse USSR_House 3
+9830 move YURI 71 32
+9860 killhouse USSR_House 3
+9900 killhouse USSR_House 3
+9940 killhouse USSR_House 3
+9980 killhouse USSR_House 3
+10020 killhouse USSR_House 3
+10030 move YURI 71 32
+10060 killhouse USSR_House 3
+10100 killhouse USSR_House 3
+10140 killhouse USSR_House 3
+10180 killhouse USSR_House 3
+10220 killhouse USSR_House 3
+10230 move YURI 71 32
+10260 killhouse USSR_House 3
+10300 killhouse USSR_House 3
+10340 killhouse USSR_House 3
+10380 killhouse USSR_House 3
+10420 killhouse USSR_House 3
+10430 move YURI 71 32
+10460 killhouse USSR_House 3
+10500 killhouse USSR_House 3
+10540 killhouse USSR_House 3
+10580 killhouse USSR_House 3
+10620 killhouse USSR_House 3
+10630 move YURI 71 32
+10660 killhouse USSR_House 3
+10700 killhouse USSR_House 3
+10740 killhouse USSR_House 3
+10780 killhouse USSR_House 3
+10820 killhouse USSR_House 3
+10830 move YURI 71 32
+10860 killhouse USSR_House 3
+10900 killhouse USSR_House 3
+10940 killhouse USSR_House 3
+10980 killhouse USSR_House 3
+11010 where YURI
+11020 killhouse USSR_House 3
+11020 waittrigger 01000088 3000
+11030 where IVAN
+11050 move IVAN 82 77
+11060 killhouse USSR_House 3
+11060 move YURI 44 77
+11100 killhouse USSR_House 3
+11140 killhouse USSR_House 3
+11180 killhouse USSR_House 3
+11220 killhouse USSR_House 3
+11250 move IVAN 82 77
+11260 killhouse USSR_House 3
+11300 killhouse USSR_House 3
+11340 killhouse USSR_House 3
+11360 move YURI 44 77
+11380 killhouse USSR_House 3
+11420 killhouse USSR_House 3
+11450 move IVAN 82 77
+11460 killhouse USSR_House 3
+11500 killhouse USSR_House 3
+11540 killhouse USSR_House 3
+11580 killhouse USSR_House 3
+11620 killhouse USSR_House 3
+11650 move IVAN 82 77
+11660 killhouse USSR_House 3
+11660 move YURI 44 77
+11700 killhouse USSR_House 3
+11740 killhouse USSR_House 3
+11780 killhouse USSR_House 3
+11820 killhouse USSR_House 3
+11850 move IVAN 82 77
+11860 killhouse USSR_House 3
+11900 killhouse USSR_House 3
+11940 killhouse USSR_House 3
+11960 move YURI 44 77
+11980 killhouse USSR_House 3
+12020 killhouse USSR_House 3
+12050 move IVAN 82 77
+12060 killhouse USSR_House 3
+12100 killhouse USSR_House 3
+12100 where IVAN
+12100 where YURI
+12100 where VLADIMIRX
+12140 killhouse USSR_House 3
+12180 killhouse USSR_House 3
+12220 killhouse USSR_House 3
+12250 move IVAN 82 77
+12260 killhouse USSR_House 3
+12260 move YURI 44 77
+12300 killhouse USSR_House 3
+12340 killhouse USSR_House 3
+12380 killhouse USSR_House 3
+12420 killhouse USSR_House 3
+12450 move IVAN 82 77
+12460 killhouse USSR_House 3
+12500 killhouse USSR_House 3
+12540 killhouse USSR_House 3
+12580 killhouse USSR_House 3
+12600 where IVAN
+12600 where YURI
+12600 where VLADIMIRX
+12620 killhouse USSR_House 3
+12650 move IVAN 82 77
+12660 killhouse USSR_House 3
+12700 killhouse USSR_House 3
+12740 killhouse USSR_House 3
+12780 killhouse USSR_House 3
+12820 killhouse USSR_House 3
+12850 move IVAN 82 77
+12860 killhouse USSR_House 3
+12900 killhouse USSR_House 3
+12940 killhouse USSR_House 3
+12980 killhouse USSR_House 3
+13000 select YURI
+13000 command DeployObject
+13020 killhouse USSR_House 3
+13050 move IVAN 82 77
+13060 killhouse USSR_House 3
+13060 select YURI
+13060 command DeployObject
+13100 killhouse USSR_House 3
+13100 where IVAN
+13100 where YURI
+13100 where VLADIMIRX
+13120 select YURI
+13120 command DeployObject
+13140 killhouse USSR_House 3
+13180 killhouse USSR_House 3
+13180 select YURI
+13180 command DeployObject
+13220 killhouse USSR_House 3
+13240 select YURI
+13240 command DeployObject
+13250 move IVAN 82 77
+13260 killhouse USSR_House 3
+13300 killhouse USSR_House 3
+13300 select YURI
+13300 command DeployObject
+13340 killhouse USSR_House 3
+13360 select YURI
+13360 command DeployObject
+13380 killhouse USSR_House 3
+13420 killhouse USSR_House 3
+13420 select YURI
+13420 command DeployObject
+13450 move IVAN 82 77
+13460 killhouse USSR_House 3
+13480 select YURI
+13480 command DeployObject
+13500 killhouse USSR_House 3
+13540 killhouse USSR_House 3
+13540 select YURI
+13540 command DeployObject
+13580 killhouse USSR_House 3
+13600 where IVAN
+13600 where YURI
+13600 where VLADIMIRX
+13600 select YURI
+13600 command DeployObject
+13620 killhouse USSR_House 3
+13650 move IVAN 82 77
+13660 killhouse USSR_House 3
+13660 select YURI
+13660 command DeployObject
+13700 killhouse USSR_House 3
+13720 select YURI
+13720 command DeployObject
+13740 killhouse USSR_House 3
+13780 killhouse USSR_House 3
+13780 select YURI
+13780 command DeployObject
+13820 killhouse USSR_House 3
+13840 select YURI
+13840 command DeployObject
+13850 move IVAN 82 77
+13860 killhouse USSR_House 3
+13900 killhouse USSR_House 3
+13900 select YURI
+13900 command DeployObject
+13940 killhouse USSR_House 3
+13960 select YURI
+13960 command DeployObject
+13980 killhouse USSR_House 3
+14020 killhouse USSR_House 3
+14020 select YURI
+14020 command DeployObject
+14050 move IVAN 82 77
+14060 killhouse USSR_House 3
+14080 select YURI
+14080 command DeployObject
+14100 killhouse USSR_House 3
+14100 where IVAN
+14100 where YURI
+14100 where VLADIMIRX
+14140 killhouse USSR_House 3
+14140 select YURI
+14140 command DeployObject
+14180 killhouse USSR_House 3
+14200 select YURI
+14200 command DeployObject
+14220 killhouse USSR_House 3
+14250 move IVAN 82 77
+14260 killhouse USSR_House 3
+14260 select YURI
+14260 command DeployObject
+14300 killhouse USSR_House 3
+14320 select YURI
+14320 command DeployObject
+14340 killhouse USSR_House 3
+14380 killhouse USSR_House 3
+14380 select YURI
+14380 command DeployObject
+14420 killhouse USSR_House 3
+14440 select YURI
+14440 command DeployObject
+14450 move IVAN 82 77
+14460 killhouse USSR_House 3
+14500 killhouse USSR_House 3
+14500 select YURI
+14500 command DeployObject
+14540 killhouse USSR_House 3
+14560 select YURI
+14560 command DeployObject
+14580 killhouse USSR_House 3
+14600 where IVAN
+14600 where YURI
+14600 where VLADIMIRX
+14620 killhouse USSR_House 3
+14620 select YURI
+14620 command DeployObject
+14650 move IVAN 82 77
+14660 killhouse USSR_House 3
+14680 select YURI
+14680 command DeployObject
+14700 killhouse USSR_House 3
+14740 killhouse USSR_House 3
+14740 select YURI
+14740 command DeployObject
+14780 killhouse USSR_House 3
+14800 select YURI
+14800 command DeployObject
+14820 killhouse USSR_House 3
+14860 killhouse USSR_House 3
+14860 select YURI
+14860 command DeployObject
+14900 killhouse USSR_House 3
+14920 select YURI
+14920 command DeployObject
+14940 killhouse USSR_House 3
+14980 killhouse USSR_House 3
+14980 select YURI
+14980 command DeployObject
+15020 killhouse USSR_House 3
+15040 select YURI
+15040 command DeployObject
+15050 strikeobj NANRCT 80 80 0 all IVAN
+15060 killhouse USSR_House 3
+15100 killhouse USSR_House 3
+15100 where IVAN
+15100 where YURI
+15100 where VLADIMIRX
+15100 select YURI
+15100 command DeployObject
+15140 killhouse USSR_House 3
+15160 select YURI
+15160 command DeployObject
+15180 killhouse USSR_House 3
+15220 killhouse USSR_House 3
+15220 select YURI
+15220 command DeployObject
+15260 killhouse USSR_House 3
+15280 select YURI
+15280 command DeployObject
+15300 killhouse USSR_House 3
+15340 killhouse USSR_House 3
+15340 select YURI
+15340 command DeployObject
+15380 killhouse USSR_House 3
+15400 select YURI
+15400 command DeployObject
+15420 killhouse USSR_House 3
+15460 killhouse USSR_House 3
+15460 select YURI
+15460 command DeployObject
+15500 killhouse USSR_House 3
+15520 select YURI
+15520 command DeployObject
+15540 killhouse USSR_House 3
+15580 killhouse USSR_House 3
+15580 select YURI
+15580 command DeployObject
+15600 where IVAN
+15600 where YURI
+15600 where VLADIMIRX
+15620 killhouse USSR_House 3
+15640 select YURI
+15640 command DeployObject
+15660 killhouse USSR_House 3
+15700 killhouse USSR_House 3
+15700 select YURI
+15700 command DeployObject
+15740 killhouse USSR_House 3
+15760 select YURI
+15760 command DeployObject
+15780 killhouse USSR_House 3
+15820 killhouse USSR_House 3
+15820 select YURI
+15820 command DeployObject
+15860 killhouse USSR_House 3
+15880 select YURI
+15880 command DeployObject
+15900 killhouse USSR_House 3
+15940 killhouse USSR_House 3
+15940 select YURI
+15940 command DeployObject
+15980 killhouse USSR_House 3
+16000 select YURI
+16000 command DeployObject
+16020 killhouse USSR_House 3
+16060 killhouse USSR_House 3
+16060 select YURI
+16060 command DeployObject
+16100 killhouse USSR_House 3
+16100 where IVAN
+16100 where YURI
+16100 where VLADIMIRX
+16120 select YURI
+16120 command DeployObject
+16140 killhouse USSR_House 3
+16180 killhouse USSR_House 3
+16180 select YURI
+16180 command DeployObject
+16220 killhouse USSR_House 3
+16240 select YURI
+16240 command DeployObject
+16260 killhouse USSR_House 3
+16300 killhouse USSR_House 3
+16300 select YURI
+16300 command DeployObject
+16340 killhouse USSR_House 3
+16360 select YURI
+16360 command DeployObject
+16380 killhouse USSR_House 3
+16420 killhouse USSR_House 3
+16420 select YURI
+16420 command DeployObject
+16460 killhouse USSR_House 3
+16480 select YURI
+16480 command DeployObject
+16500 killhouse USSR_House 3
+16500 move IVAN 82 77
+16540 killhouse USSR_House 3
+16540 select YURI
+16540 command DeployObject
+16580 killhouse USSR_House 3
+16600 where IVAN
+16600 where YURI
+16600 where VLADIMIRX
+16600 select YURI
+16600 command DeployObject
+16620 killhouse USSR_House 3
+16660 killhouse USSR_House 3
+16660 select YURI
+16660 command DeployObject
+16700 killhouse USSR_House 3
+16700 move IVAN 82 77
+16720 select YURI
+16720 command DeployObject
+16740 killhouse USSR_House 3
+16780 killhouse USSR_House 3
+16780 select YURI
+16780 command DeployObject
+16820 killhouse USSR_House 3
+16840 select YURI
+16840 command DeployObject
+16860 killhouse USSR_House 3
+16900 killhouse USSR_House 3
+16900 move IVAN 82 77
+16900 select YURI
+16900 command DeployObject
+16940 killhouse USSR_House 3
+16960 select YURI
+16960 command DeployObject
+16980 killhouse USSR_House 3
+17020 killhouse USSR_House 3
+17020 select YURI
+17020 command DeployObject
+17060 killhouse USSR_House 3
+17080 select YURI
+17080 command DeployObject
+17100 killhouse USSR_House 3
+17100 move IVAN 82 77
+17100 where IVAN
+17100 where YURI
+17100 where VLADIMIRX
+17140 killhouse USSR_House 3
+17140 select YURI
+17140 command DeployObject
+17180 killhouse USSR_House 3
+17200 select YURI
+17200 command DeployObject
+17220 killhouse USSR_House 3
+17260 killhouse USSR_House 3
+17260 select YURI
+17260 command DeployObject
+17300 killhouse USSR_House 3
+17300 move IVAN 82 77
+17320 select YURI
+17320 command DeployObject
+17340 killhouse USSR_House 3
+17380 killhouse USSR_House 3
+17380 select YURI
+17380 command DeployObject
+17420 killhouse USSR_House 3
+17440 select YURI
+17440 command DeployObject
+17460 killhouse USSR_House 3
+17500 killhouse USSR_House 3
+17500 move IVAN 82 77
+17500 select YURI
+17500 command DeployObject
+17540 killhouse USSR_House 3
+17560 select YURI
+17560 command DeployObject
+17580 killhouse USSR_House 3
+17600 where IVAN
+17600 where YURI
+17600 where VLADIMIRX
+17620 killhouse USSR_House 3
+17620 select YURI
+17620 command DeployObject
+17660 killhouse USSR_House 3
+17680 select YURI
+17680 command DeployObject
+17700 killhouse USSR_House 3
+17700 move IVAN 82 77
+17740 killhouse USSR_House 3
+17740 select YURI
+17740 command DeployObject
+17780 killhouse USSR_House 3
+17800 select YURI
+17800 command DeployObject
+17820 killhouse USSR_House 3
+17860 killhouse USSR_House 3
+17860 select YURI
+17860 command DeployObject
+17900 killhouse USSR_House 3
+17900 move IVAN 82 77
+17920 select YURI
+17920 command DeployObject
+17940 killhouse USSR_House 3
+17980 killhouse USSR_House 3
+17980 select YURI
+17980 command DeployObject
+18020 killhouse USSR_House 3
+18040 select YURI
+18040 command DeployObject
+18050 strikeobj NANRCT 80 80 0 all IVAN
+18060 killhouse USSR_House 3
+18100 killhouse USSR_House 3
+18100 where IVAN
+18100 where YURI
+18100 where VLADIMIRX
+18100 select YURI
+18100 command DeployObject
+18140 killhouse USSR_House 3
+18160 select YURI
+18160 command DeployObject
+18180 killhouse USSR_House 3
+18220 killhouse USSR_House 3
+18220 select YURI
+18220 command DeployObject
+18260 killhouse USSR_House 3
+18280 select YURI
+18280 command DeployObject
+18300 killhouse USSR_House 3
+18340 killhouse USSR_House 3
+18340 select YURI
+18340 command DeployObject
+18380 killhouse USSR_House 3
+18400 select YURI
+18400 command DeployObject
+18420 killhouse USSR_House 3
+18460 killhouse USSR_House 3
+18460 select YURI
+18460 command DeployObject
+18500 killhouse USSR_House 3
+18520 select YURI
+18520 command DeployObject
+18540 killhouse USSR_House 3
+18580 killhouse USSR_House 3
+18580 select YURI
+18580 command DeployObject
+18600 where IVAN
+18600 where YURI
+18600 where VLADIMIRX
+18620 killhouse USSR_House 3
+18640 select YURI
+18640 command DeployObject
+18660 killhouse USSR_House 3
+18700 killhouse USSR_House 3
+18700 select YURI
+18700 command DeployObject
+18740 killhouse USSR_House 3
+18760 select YURI
+18760 command DeployObject
+18780 killhouse USSR_House 3
+18820 killhouse USSR_House 3
+18820 select YURI
+18820 command DeployObject
+18860 killhouse USSR_House 3
+18880 select YURI
+18880 command DeployObject
+18900 killhouse USSR_House 3
+18940 killhouse USSR_House 3
+18940 select YURI
+18940 command DeployObject
+18980 killhouse USSR_House 3
+19000 select YURI
+19000 command DeployObject
+19020 killhouse USSR_House 3
+19060 killhouse USSR_House 3
+19060 select YURI
+19060 command DeployObject
+19100 killhouse USSR_House 3
+19100 where IVAN
+19100 where YURI
+19100 where VLADIMIRX
+19120 select YURI
+19120 command DeployObject
+19140 killhouse USSR_House 3
+19180 killhouse USSR_House 3
+19180 select YURI
+19180 command DeployObject
+19220 killhouse USSR_House 3
+19240 select YURI
+19240 command DeployObject
+19260 killhouse USSR_House 3
+19300 killhouse USSR_House 3
+19300 select YURI
+19300 command DeployObject
+19340 killhouse USSR_House 3
+19360 select YURI
+19360 command DeployObject
+19380 killhouse USSR_House 3
+19420 killhouse USSR_House 3
+19420 select YURI
+19420 command DeployObject
+19460 killhouse USSR_House 3
+19480 select YURI
+19480 command DeployObject
+19500 killhouse USSR_House 3
+19540 killhouse USSR_House 3
+19540 select YURI
+19540 command DeployObject
+19580 killhouse USSR_House 3
+19600 where IVAN
+19600 where YURI
+19600 where VLADIMIRX
+19600 select YURI
+19600 command DeployObject
+19620 killhouse USSR_House 3
+19660 killhouse USSR_House 3
+19660 select YURI
+19660 command DeployObject
+19700 killhouse USSR_House 3
+19720 select YURI
+19720 command DeployObject
+19740 killhouse USSR_House 3
+19780 killhouse USSR_House 3
+19780 select YURI
+19780 command DeployObject
+19820 killhouse USSR_House 3
+19840 select YURI
+19840 command DeployObject
+19860 killhouse USSR_House 3
+19900 killhouse USSR_House 3
+19900 select YURI
+19900 command DeployObject
+19940 killhouse USSR_House 3
+19960 select YURI
+19960 command DeployObject
+19980 killhouse USSR_House 3
+20010 waittrigger 01000102 3000
+20020 killhouse USSR_House 3
+20020 waittrigger 01000140 3000
+20060 killhouse USSR_House 3
+20100 killhouse USSR_House 3
+20140 killhouse USSR_House 3
+20180 killhouse USSR_House 3
+20220 killhouse USSR_House 3
+20260 killhouse USSR_House 3
+20300 killhouse USSR_House 3
+20340 killhouse USSR_House 3
+20380 killhouse USSR_House 3
+20420 killhouse USSR_House 3
+20460 killhouse USSR_House 3
+20500 killhouse USSR_House 3
+20540 killhouse USSR_House 3
+20580 killhouse USSR_House 3
+20620 killhouse USSR_House 3
+20660 killhouse USSR_House 3
+20700 killhouse USSR_House 3
+20740 killhouse USSR_House 3
+20780 killhouse USSR_House 3
+20820 killhouse USSR_House 3
+20860 killhouse USSR_House 3
+20900 killhouse USSR_House 3
+20940 killhouse USSR_House 3
+20980 killhouse USSR_House 3
+21020 killhouse USSR_House 3
+21060 killhouse USSR_House 3
+21100 killhouse USSR_House 3
+21140 killhouse USSR_House 3
+21180 killhouse USSR_House 3
+21220 killhouse USSR_House 3
+21260 killhouse USSR_House 3
+21300 killhouse USSR_House 3
+21340 killhouse USSR_House 3
+21380 killhouse USSR_House 3
+21420 killhouse USSR_House 3
+21460 killhouse USSR_House 3
+21500 killhouse USSR_House 3
+21540 killhouse USSR_House 3
+21580 killhouse USSR_House 3
+21620 killhouse USSR_House 3
+21660 killhouse USSR_House 3
+21700 killhouse USSR_House 3
+21740 killhouse USSR_House 3
+21780 killhouse USSR_House 3
+21820 killhouse USSR_House 3
+21860 killhouse USSR_House 3
+21900 killhouse USSR_House 3
+21940 killhouse USSR_House 3
+21980 killhouse USSR_House 3
+22020 killhouse USSR_House 3
+22060 killhouse USSR_House 3
+22100 killhouse USSR_House 3
+22140 killhouse USSR_House 3
+22180 killhouse USSR_House 3
+22220 killhouse USSR_House 3
+22260 killhouse USSR_House 3
+22300 killhouse USSR_House 3
+22340 killhouse USSR_House 3
+22380 killhouse USSR_House 3
+22420 killhouse USSR_House 3
+22460 killhouse USSR_House 3
+22500 killhouse USSR_House 3
+22540 killhouse USSR_House 3
+22580 killhouse USSR_House 3
+22620 killhouse USSR_House 3
+22660 killhouse USSR_House 3
+22700 killhouse USSR_House 3
+22740 killhouse USSR_House 3
+22780 killhouse USSR_House 3
+22820 killhouse USSR_House 3
+22860 killhouse USSR_House 3
+22900 killhouse USSR_House 3
+22940 killhouse USSR_House 3
+22980 killhouse USSR_House 3
+23020 killhouse USSR_House 3
+23060 killhouse USSR_House 3
+23100 killhouse USSR_House 3
+23140 killhouse USSR_House 3
+23180 killhouse USSR_House 3
+23220 killhouse USSR_House 3
+23260 killhouse USSR_House 3
+23300 killhouse USSR_House 3
+23340 killhouse USSR_House 3
+23380 killhouse USSR_House 3
+23420 killhouse USSR_House 3
+23460 killhouse USSR_House 3
+23500 killhouse USSR_House 3
+23540 killhouse USSR_House 3
+23580 killhouse USSR_House 3
+23620 killhouse USSR_House 3
+23660 killhouse USSR_House 3
+23700 killhouse USSR_House 3
+23740 killhouse USSR_House 3
+23780 killhouse USSR_House 3
+23820 killhouse USSR_House 3
+23860 killhouse USSR_House 3
+23900 killhouse USSR_House 3
+23940 killhouse USSR_House 3
+23980 killhouse USSR_House 3
+24020 killhouse USSR_House 3
+24060 killhouse USSR_House 3
+24100 killhouse USSR_House 3
+24140 killhouse USSR_House 3
+24180 killhouse USSR_House 3
+24220 killhouse USSR_House 3
+24260 killhouse USSR_House 3
+24300 killhouse USSR_House 3
+24340 killhouse USSR_House 3
+24380 killhouse USSR_House 3
+24420 killhouse USSR_House 3
+24460 killhouse USSR_House 3
+24500 killhouse USSR_House 3
+24540 killhouse USSR_House 3
+24580 killhouse USSR_House 3
+24620 killhouse USSR_House 3
+24660 killhouse USSR_House 3
+24700 killhouse USSR_House 3
+24740 killhouse USSR_House 3
+24780 killhouse USSR_House 3
+24820 killhouse USSR_House 3
+24860 killhouse USSR_House 3
+24900 killhouse USSR_House 3
+24940 killhouse USSR_House 3
+24980 killhouse USSR_House 3
+25020 killhouse USSR_House 3
+25060 killhouse USSR_House 3
+25100 killhouse USSR_House 3
+25140 killhouse USSR_House 3
+25180 killhouse USSR_House 3
+25220 killhouse USSR_House 3
+25260 killhouse USSR_House 3
+25300 killhouse USSR_House 3
+25340 killhouse USSR_House 3
+25380 killhouse USSR_House 3
+25420 killhouse USSR_House 3
+25460 killhouse USSR_House 3
+25500 killhouse USSR_House 3
+25540 killhouse USSR_House 3
+25580 killhouse USSR_House 3
+25620 killhouse USSR_House 3
+25660 killhouse USSR_House 3
+25700 killhouse USSR_House 3
+25740 killhouse USSR_House 3
+25780 killhouse USSR_House 3
+25820 killhouse USSR_House 3
+25860 killhouse USSR_House 3
+25900 killhouse USSR_House 3
+25940 killhouse USSR_House 3
+25980 killhouse USSR_House 3
+26020 killhouse USSR_House 3
+26060 killhouse USSR_House 3
+26100 killhouse USSR_House 3
+26140 killhouse USSR_House 3
+26180 killhouse USSR_House 3
+26220 killhouse USSR_House 3
+26260 killhouse USSR_House 3
+26300 killhouse USSR_House 3
+26340 killhouse USSR_House 3
+26380 killhouse USSR_House 3
+26420 killhouse USSR_House 3
+26460 killhouse USSR_House 3
+26500 killhouse USSR_House 3
+26540 killhouse USSR_House 3
+26580 killhouse USSR_House 3
+26620 killhouse USSR_House 3
+26660 killhouse USSR_House 3
+26700 killhouse USSR_House 3
+26740 killhouse USSR_House 3
+26780 killhouse USSR_House 3
+26820 killhouse USSR_House 3
+26860 killhouse USSR_House 3
+26900 killhouse USSR_House 3
+26940 killhouse USSR_House 3
+26980 killhouse USSR_House 3
+27020 killhouse USSR_House 3
+27060 killhouse USSR_House 3
+27100 killhouse USSR_House 3
+27140 killhouse USSR_House 3
+27180 killhouse USSR_House 3
+27220 killhouse USSR_House 3
+27260 killhouse USSR_House 3
+27300 killhouse USSR_House 3
+27340 killhouse USSR_House 3
+27380 killhouse USSR_House 3
+27420 killhouse USSR_House 3
+27460 killhouse USSR_House 3
+27500 killhouse USSR_House 3
+27540 killhouse USSR_House 3
+27580 killhouse USSR_House 3
+27620 killhouse USSR_House 3
+27660 killhouse USSR_House 3
+27700 killhouse USSR_House 3
+27740 killhouse USSR_House 3
+27780 killhouse USSR_House 3
+27820 killhouse USSR_House 3
+27860 killhouse USSR_House 3
+27900 killhouse USSR_House 3
+27940 killhouse USSR_House 3
+27980 killhouse USSR_House 3
+28020 killhouse USSR_House 3
+28060 killhouse USSR_House 3
+28100 killhouse USSR_House 3
+28140 killhouse USSR_House 3
+28180 killhouse USSR_House 3
+28220 killhouse USSR_House 3
+28260 killhouse USSR_House 3
+28300 killhouse USSR_House 3
+28340 killhouse USSR_House 3
+28380 killhouse USSR_House 3
+28420 killhouse USSR_House 3
+28460 killhouse USSR_House 3
+28500 killhouse USSR_House 3
+28540 killhouse USSR_House 3
+28580 killhouse USSR_House 3
+28620 killhouse USSR_House 3
+28660 killhouse USSR_House 3
+28700 killhouse USSR_House 3
+28740 killhouse USSR_House 3
+28780 killhouse USSR_House 3
+28820 killhouse USSR_House 3
+28860 killhouse USSR_House 3
+28900 killhouse USSR_House 3
+28940 killhouse USSR_House 3
+28980 killhouse USSR_House 3
+29020 killhouse USSR_House 3
+29060 killhouse USSR_House 3
+29100 killhouse USSR_House 3
+29140 killhouse USSR_House 3
+29180 killhouse USSR_House 3
+29220 killhouse USSR_House 3
+29260 killhouse USSR_House 3
+29300 killhouse USSR_House 3
+29340 killhouse USSR_House 3
+29380 killhouse USSR_House 3
+29420 killhouse USSR_House 3
+29460 killhouse USSR_House 3
+29500 killhouse USSR_House 3
+29540 killhouse USSR_House 3
+29580 killhouse USSR_House 3
+29620 killhouse USSR_House 3
+29660 killhouse USSR_House 3
+29700 killhouse USSR_House 3
+29740 killhouse USSR_House 3
+29780 killhouse USSR_House 3
+29820 killhouse USSR_House 3
+29860 killhouse USSR_House 3
+29900 killhouse USSR_House 3
+29940 killhouse USSR_House 3
+29980 killhouse USSR_House 3
+30020 killhouse USSR_House 3
+30060 killhouse USSR_House 3
+30100 killhouse USSR_House 3
+30140 killhouse USSR_House 3
+30180 killhouse USSR_House 3
+30220 killhouse USSR_House 3
+30260 killhouse USSR_House 3
+30300 killhouse USSR_House 3
+30340 killhouse USSR_House 3
+30380 killhouse USSR_House 3
+30420 killhouse USSR_House 3
+30460 killhouse USSR_House 3
+30500 killhouse USSR_House 3
+30540 killhouse USSR_House 3
+30580 killhouse USSR_House 3
+30620 killhouse USSR_House 3
+30660 killhouse USSR_House 3
+30700 killhouse USSR_House 3
+30740 killhouse USSR_House 3
+30780 killhouse USSR_House 3
+30820 killhouse USSR_House 3
+30860 killhouse USSR_House 3
+30900 killhouse USSR_House 3
+30940 killhouse USSR_House 3
+30980 killhouse USSR_House 3
+31020 killhouse USSR_House 3
+31060 killhouse USSR_House 3
+31100 killhouse USSR_House 3
+31140 killhouse USSR_House 3
+31180 killhouse USSR_House 3
+31220 killhouse USSR_House 3
+31260 killhouse USSR_House 3
+31300 killhouse USSR_House 3
+31340 killhouse USSR_House 3
+31380 killhouse USSR_House 3
+31420 killhouse USSR_House 3
+31460 killhouse USSR_House 3
+31500 killhouse USSR_House 3
+31540 killhouse USSR_House 3
+31580 killhouse USSR_House 3
+31620 killhouse USSR_House 3
+31660 killhouse USSR_House 3
+31700 killhouse USSR_House 3
+31740 killhouse USSR_House 3
+31780 killhouse USSR_House 3
+31820 killhouse USSR_House 3
+31860 killhouse USSR_House 3
+31900 killhouse USSR_House 3
+31940 killhouse USSR_House 3
+31980 killhouse USSR_House 3
+32020 killhouse USSR_House 3
+32060 killhouse USSR_House 3
+32100 killhouse USSR_House 3
+32140 killhouse USSR_House 3
+32180 killhouse USSR_House 3
+32220 killhouse USSR_House 3
+32260 killhouse USSR_House 3
+32300 killhouse USSR_House 3
+32340 killhouse USSR_House 3
+32380 killhouse USSR_House 3
+32420 killhouse USSR_House 3
+32460 killhouse USSR_House 3
+32500 killhouse USSR_House 3
+32540 killhouse USSR_House 3
+32580 killhouse USSR_House 3
+32620 killhouse USSR_House 3
+32660 killhouse USSR_House 3
+32700 killhouse USSR_House 3
+32740 killhouse USSR_House 3
+32780 killhouse USSR_House 3
+32820 killhouse USSR_House 3
+32860 killhouse USSR_House 3
+32900 killhouse USSR_House 3
+32940 killhouse USSR_House 3
+32980 killhouse USSR_House 3
+33020 killhouse USSR_House 3
+33060 killhouse USSR_House 3
+33100 killhouse USSR_House 3
+33140 killhouse USSR_House 3
+33180 killhouse USSR_House 3
+33220 killhouse USSR_House 3
+33260 killhouse USSR_House 3
+33300 killhouse USSR_House 3
+33340 killhouse USSR_House 3
+33380 killhouse USSR_House 3
+33420 killhouse USSR_House 3
+33460 killhouse USSR_House 3
+33500 killhouse USSR_House 3
+33540 killhouse USSR_House 3
+33580 killhouse USSR_House 3
+33620 killhouse USSR_House 3
+33660 killhouse USSR_House 3
+33700 killhouse USSR_House 3
+33740 killhouse USSR_House 3
+33780 killhouse USSR_House 3
+33820 killhouse USSR_House 3
+33860 killhouse USSR_House 3
+33900 killhouse USSR_House 3
+33940 killhouse USSR_House 3
+33980 killhouse USSR_House 3
+34020 killhouse USSR_House 3
+34060 killhouse USSR_House 3
+34100 killhouse USSR_House 3
+34140 killhouse USSR_House 3
+34180 killhouse USSR_House 3
+34220 killhouse USSR_House 3
+34260 killhouse USSR_House 3
+34300 killhouse USSR_House 3
+34340 killhouse USSR_House 3
+34380 killhouse USSR_House 3
+34420 killhouse USSR_House 3
+34460 killhouse USSR_House 3
+34500 killhouse USSR_House 3
+34540 killhouse USSR_House 3
+34580 killhouse USSR_House 3
+34620 killhouse USSR_House 3
+34660 killhouse USSR_House 3
+34700 killhouse USSR_House 3
+34740 killhouse USSR_House 3
+34780 killhouse USSR_House 3
+34820 killhouse USSR_House 3
+34860 killhouse USSR_House 3
+34900 killhouse USSR_House 3
+34940 killhouse USSR_House 3
+34980 killhouse USSR_House 3
+35020 killhouse USSR_House 3
+35060 killhouse USSR_House 3
+35100 killhouse USSR_House 3
+35140 killhouse USSR_House 3
+35180 killhouse USSR_House 3
+35220 killhouse USSR_House 3
+35260 killhouse USSR_House 3
+35300 killhouse USSR_House 3
+35340 killhouse USSR_House 3
+35380 killhouse USSR_House 3
+35420 killhouse USSR_House 3
+35460 killhouse USSR_House 3
+35500 killhouse USSR_House 3
+35540 killhouse USSR_House 3
+35580 killhouse USSR_House 3
+35620 killhouse USSR_House 3
+35660 killhouse USSR_House 3
+35700 killhouse USSR_House 3
+35740 killhouse USSR_House 3
+35780 killhouse USSR_House 3
+35820 killhouse USSR_House 3
+35860 killhouse USSR_House 3
+35900 killhouse USSR_House 3
+35940 killhouse USSR_House 3
+35980 killhouse USSR_House 3
+36020 killhouse USSR_House 3
+36060 killhouse USSR_House 3
+36100 killhouse USSR_House 3
+36140 killhouse USSR_House 3
+36180 killhouse USSR_House 3
+36220 killhouse USSR_House 3
+36260 killhouse USSR_House 3
+36300 killhouse USSR_House 3
+36340 killhouse USSR_House 3
+36380 killhouse USSR_House 3
+36420 killhouse USSR_House 3
+36460 killhouse USSR_House 3
+36500 killhouse USSR_House 3
+36540 killhouse USSR_House 3
+36580 killhouse USSR_House 3
+36620 killhouse USSR_House 3
+36660 killhouse USSR_House 3
+36700 killhouse USSR_House 3
+36740 killhouse USSR_House 3
+36780 killhouse USSR_House 3
+36820 killhouse USSR_House 3
+36860 killhouse USSR_House 3
+36900 killhouse USSR_House 3
+36940 killhouse USSR_House 3
+36980 killhouse USSR_House 3
+37020 killhouse USSR_House 3
+37060 killhouse USSR_House 3
+37100 killhouse USSR_House 3
+37140 killhouse USSR_House 3
+37180 killhouse USSR_House 3
+37220 killhouse USSR_House 3
+37260 killhouse USSR_House 3
+37300 killhouse USSR_House 3
+37340 killhouse USSR_House 3
+37380 killhouse USSR_House 3
+37420 killhouse USSR_House 3
+37460 killhouse USSR_House 3
+37500 killhouse USSR_House 3
+37540 killhouse USSR_House 3
+37580 killhouse USSR_House 3
+37620 killhouse USSR_House 3
+37660 killhouse USSR_House 3
+37700 killhouse USSR_House 3
+37740 killhouse USSR_House 3
+37780 killhouse USSR_House 3
+37820 killhouse USSR_House 3
+37860 killhouse USSR_House 3
+37900 killhouse USSR_House 3
+37940 killhouse USSR_House 3
+37980 killhouse USSR_House 3
+38020 killhouse USSR_House 3
+38060 killhouse USSR_House 3
+38100 killhouse USSR_House 3
+38140 killhouse USSR_House 3
+38180 killhouse USSR_House 3
+38220 killhouse USSR_House 3
+38260 killhouse USSR_House 3
+38300 killhouse USSR_House 3
+38340 killhouse USSR_House 3
+38380 killhouse USSR_House 3
+38420 killhouse USSR_House 3
+38460 killhouse USSR_House 3
+38500 killhouse USSR_House 3
+38540 killhouse USSR_House 3
+38580 killhouse USSR_House 3
+38620 killhouse USSR_House 3
+38660 killhouse USSR_House 3
+38700 killhouse USSR_House 3
+38740 killhouse USSR_House 3
+38780 killhouse USSR_House 3
+38820 killhouse USSR_House 3
+38860 killhouse USSR_House 3
+38900 killhouse USSR_House 3
+38940 killhouse USSR_House 3
+38980 killhouse USSR_House 3
+39020 killhouse USSR_House 3
+39060 killhouse USSR_House 3
+39100 killhouse USSR_House 3
+39140 killhouse USSR_House 3
+39180 killhouse USSR_House 3
+39220 killhouse USSR_House 3
+39260 killhouse USSR_House 3
+39300 killhouse USSR_House 3
+39340 killhouse USSR_House 3
+39380 killhouse USSR_House 3
+39420 killhouse USSR_House 3
+39460 killhouse USSR_House 3
+39500 killhouse USSR_House 3
+39540 killhouse USSR_House 3
+39580 killhouse USSR_House 3
+39620 killhouse USSR_House 3
+39660 killhouse USSR_House 3
+39700 killhouse USSR_House 3
+39740 killhouse USSR_House 3
+39780 killhouse USSR_House 3
+39820 killhouse USSR_House 3
+39860 killhouse USSR_House 3
+39900 killhouse USSR_House 3
+39940 killhouse USSR_House 3
+39980 killhouse USSR_House 3
+40020 killhouse USSR_House 3
+40060 killhouse USSR_House 3
+40100 killhouse USSR_House 3
+40140 killhouse USSR_House 3
+40180 killhouse USSR_House 3
+40220 killhouse USSR_House 3
+40260 killhouse USSR_House 3
+40300 killhouse USSR_House 3
+40340 killhouse USSR_House 3
+40380 killhouse USSR_House 3
+40420 killhouse USSR_House 3
+40460 killhouse USSR_House 3
+40500 killhouse USSR_House 3
+40540 killhouse USSR_House 3
+40580 killhouse USSR_House 3
+40620 killhouse USSR_House 3
+40660 killhouse USSR_House 3
+40700 killhouse USSR_House 3
+40740 killhouse USSR_House 3
+40780 killhouse USSR_House 3
+40820 killhouse USSR_House 3
+40860 killhouse USSR_House 3
+40900 killhouse USSR_House 3
+40940 killhouse USSR_House 3
+40980 killhouse USSR_House 3
+41020 killhouse USSR_House 3
+41060 killhouse USSR_House 3
+41100 killhouse USSR_House 3
+41140 killhouse USSR_House 3
+41180 killhouse USSR_House 3
+41220 killhouse USSR_House 3
+41260 killhouse USSR_House 3
+41300 killhouse USSR_House 3
+41340 killhouse USSR_House 3
+41380 killhouse USSR_House 3
+41420 killhouse USSR_House 3
+41460 killhouse USSR_House 3
+41500 killhouse USSR_House 3
+41540 killhouse USSR_House 3
+41580 killhouse USSR_House 3
+41620 killhouse USSR_House 3
+41660 killhouse USSR_House 3
+41700 killhouse USSR_House 3
+41740 killhouse USSR_House 3
+41780 killhouse USSR_House 3
+41820 killhouse USSR_House 3
+41860 killhouse USSR_House 3
+41900 killhouse USSR_House 3
+41940 killhouse USSR_House 3
+41980 killhouse USSR_House 3
+42020 killhouse USSR_House 3
+42060 killhouse USSR_House 3
+42100 killhouse USSR_House 3
+42140 killhouse USSR_House 3
+42180 killhouse USSR_House 3
+42220 killhouse USSR_House 3
+42260 killhouse USSR_House 3
+42300 killhouse USSR_House 3
+42340 killhouse USSR_House 3
+42380 killhouse USSR_House 3
+42420 killhouse USSR_House 3
+42460 killhouse USSR_House 3
+42500 killhouse USSR_House 3
+42540 killhouse USSR_House 3
+42580 killhouse USSR_House 3
+42620 killhouse USSR_House 3
+42660 killhouse USSR_House 3
+42700 killhouse USSR_House 3
+42740 killhouse USSR_House 3
+42780 killhouse USSR_House 3
+42820 killhouse USSR_House 3
+42860 killhouse USSR_House 3
+42900 killhouse USSR_House 3
+42940 killhouse USSR_House 3
+42980 killhouse USSR_House 3
+43020 killhouse USSR_House 3
+43060 killhouse USSR_House 3
+43100 killhouse USSR_House 3
+43140 killhouse USSR_House 3
+43180 killhouse USSR_House 3
+43220 killhouse USSR_House 3
+43260 killhouse USSR_House 3
+43300 killhouse USSR_House 3
+43340 killhouse USSR_House 3
+43380 killhouse USSR_House 3
+43420 killhouse USSR_House 3
+43460 killhouse USSR_House 3
+43500 killhouse USSR_House 3
+43540 killhouse USSR_House 3
+43580 killhouse USSR_House 3
+43620 killhouse USSR_House 3
+43660 killhouse USSR_House 3
+43700 killhouse USSR_House 3
+43740 killhouse USSR_House 3
+43780 killhouse USSR_House 3
+43820 killhouse USSR_House 3
+43860 killhouse USSR_House 3
+43900 killhouse USSR_House 3
+43940 killhouse USSR_House 3
+43980 killhouse USSR_House 3
+44020 killhouse USSR_House 3
+44060 killhouse USSR_House 3
+44100 killhouse USSR_House 3
+44140 killhouse USSR_House 3
+44180 killhouse USSR_House 3
+44220 killhouse USSR_House 3
+44260 killhouse USSR_House 3
+44300 killhouse USSR_House 3
+44340 killhouse USSR_House 3
+44380 killhouse USSR_House 3
+44420 killhouse USSR_House 3
+44460 killhouse USSR_House 3
+44500 killhouse USSR_House 3
+44540 killhouse USSR_House 3
+44580 killhouse USSR_House 3
+44620 killhouse USSR_House 3
+44660 killhouse USSR_House 3
+44700 killhouse USSR_House 3
+44740 killhouse USSR_House 3
+44780 killhouse USSR_House 3
+44820 killhouse USSR_House 3
+44860 killhouse USSR_House 3
+44900 killhouse USSR_House 3
+44940 killhouse USSR_House 3
+44980 killhouse USSR_House 3
+45020 killhouse USSR_House 3
+45060 killhouse USSR_House 3
+45100 killhouse USSR_House 3
+45140 killhouse USSR_House 3
+45180 killhouse USSR_House 3
+45220 killhouse USSR_House 3
+45260 killhouse USSR_House 3
+45300 killhouse USSR_House 3
+45340 killhouse USSR_House 3
+45380 killhouse USSR_House 3
+45420 killhouse USSR_House 3
+45460 killhouse USSR_House 3
+45500 killhouse USSR_House 3
+45540 killhouse USSR_House 3
+45580 killhouse USSR_House 3
+45620 killhouse USSR_House 3
+45660 killhouse USSR_House 3
+45700 killhouse USSR_House 3
+45740 killhouse USSR_House 3
+45780 killhouse USSR_House 3
+45820 killhouse USSR_House 3
+45860 killhouse USSR_House 3
+45900 killhouse USSR_House 3
+45940 killhouse USSR_House 3
+45980 killhouse USSR_House 3
+46020 killhouse USSR_House 3
+46060 killhouse USSR_House 3
+46100 killhouse USSR_House 3
+46140 killhouse USSR_House 3
+46180 killhouse USSR_House 3
+46220 killhouse USSR_House 3
+46260 killhouse USSR_House 3
+46300 killhouse USSR_House 3
+46340 killhouse USSR_House 3
+46380 killhouse USSR_House 3
+46420 killhouse USSR_House 3
+46460 killhouse USSR_House 3
+46500 killhouse USSR_House 3
+46540 killhouse USSR_House 3
+46580 killhouse USSR_House 3
+46620 killhouse USSR_House 3
+46660 killhouse USSR_House 3
+46700 killhouse USSR_House 3
+46740 killhouse USSR_House 3
+46780 killhouse USSR_House 3
+46820 killhouse USSR_House 3
+46860 killhouse USSR_House 3
+46900 killhouse USSR_House 3
+46940 killhouse USSR_House 3
+46980 killhouse USSR_House 3
+47020 killhouse USSR_House 3
+47060 killhouse USSR_House 3
+47100 killhouse USSR_House 3
+47140 killhouse USSR_House 3
+47180 killhouse USSR_House 3
+47220 killhouse USSR_House 3
+47260 killhouse USSR_House 3
+47300 killhouse USSR_House 3
+47340 killhouse USSR_House 3
+47380 killhouse USSR_House 3
+47420 killhouse USSR_House 3
+47460 killhouse USSR_House 3
+47500 killhouse USSR_House 3
+47540 killhouse USSR_House 3
+47580 killhouse USSR_House 3
+47620 killhouse USSR_House 3
+47660 killhouse USSR_House 3
+47700 killhouse USSR_House 3
+47740 killhouse USSR_House 3
+47780 killhouse USSR_House 3
+47820 killhouse USSR_House 3
+47860 killhouse USSR_House 3
+47900 killhouse USSR_House 3
+47940 killhouse USSR_House 3
+47980 killhouse USSR_House 3
+48020 killhouse USSR_House 3
+48060 killhouse USSR_House 3
+48100 killhouse USSR_House 3
+48140 killhouse USSR_House 3
+48180 killhouse USSR_House 3
+48220 killhouse USSR_House 3
+48260 killhouse USSR_House 3
+48300 killhouse USSR_House 3
+48340 killhouse USSR_House 3
+48380 killhouse USSR_House 3
+48420 killhouse USSR_House 3
+48460 killhouse USSR_House 3
+48500 killhouse USSR_House 3
+48540 killhouse USSR_House 3
+48580 killhouse USSR_House 3
+48620 killhouse USSR_House 3
+48660 killhouse USSR_House 3
+48700 killhouse USSR_House 3
+48740 killhouse USSR_House 3
+48780 killhouse USSR_House 3
+48820 killhouse USSR_House 3
+48860 killhouse USSR_House 3
+48900 killhouse USSR_House 3
+48940 killhouse USSR_House 3
+48980 killhouse USSR_House 3
+49020 killhouse USSR_House 3
+49060 killhouse USSR_House 3
+49100 killhouse USSR_House 3
+49140 killhouse USSR_House 3
+49180 killhouse USSR_House 3
+49220 killhouse USSR_House 3
+49260 killhouse USSR_House 3
+49300 killhouse USSR_House 3
+49340 killhouse USSR_House 3
+49380 killhouse USSR_House 3
+49420 killhouse USSR_House 3
+49460 killhouse USSR_House 3
+49500 killhouse USSR_House 3
+49540 killhouse USSR_House 3
+49580 killhouse USSR_House 3
+49620 killhouse USSR_House 3
+49660 killhouse USSR_House 3
+49700 killhouse USSR_House 3
+49740 killhouse USSR_House 3
+49780 killhouse USSR_House 3
+49820 killhouse USSR_House 3
+49860 killhouse USSR_House 3
+49900 killhouse USSR_House 3
+49940 killhouse USSR_House 3
+49980 killhouse USSR_House 3
+50020 killhouse USSR_House 3
+50060 killhouse USSR_House 3
+50100 killhouse USSR_House 3
+50140 killhouse USSR_House 3
+50180 killhouse USSR_House 3
+50220 killhouse USSR_House 3
+50260 killhouse USSR_House 3
+50300 killhouse USSR_House 3
+50340 killhouse USSR_House 3
+50380 killhouse USSR_House 3
+50420 killhouse USSR_House 3
+50460 killhouse USSR_House 3
+50500 killhouse USSR_House 3
+50540 killhouse USSR_House 3
+50580 killhouse USSR_House 3
+50620 killhouse USSR_House 3
+50660 killhouse USSR_House 3
+50700 killhouse USSR_House 3
+50740 killhouse USSR_House 3
+50780 killhouse USSR_House 3
+50820 killhouse USSR_House 3
+50860 killhouse USSR_House 3
+50900 killhouse USSR_House 3
+50940 killhouse USSR_House 3
+50980 killhouse USSR_House 3
+51020 killhouse USSR_House 3
+51060 killhouse USSR_House 3
+51100 killhouse USSR_House 3
+51140 killhouse USSR_House 3
+51180 killhouse USSR_House 3
+51220 killhouse USSR_House 3
+51260 killhouse USSR_House 3
+51300 killhouse USSR_House 3
+51340 killhouse USSR_House 3
+51380 killhouse USSR_House 3
+51420 killhouse USSR_House 3
+51460 killhouse USSR_House 3
+51500 killhouse USSR_House 3
+51540 killhouse USSR_House 3
+51580 killhouse USSR_House 3
+51620 killhouse USSR_House 3
+51660 killhouse USSR_House 3
+51700 killhouse USSR_House 3
+51740 killhouse USSR_House 3
+51780 killhouse USSR_House 3
+51820 killhouse USSR_House 3
+51860 killhouse USSR_House 3
+51900 killhouse USSR_House 3
+51940 killhouse USSR_House 3
+51980 killhouse USSR_House 3
+52020 killhouse USSR_House 3
+52060 killhouse USSR_House 3
+52100 killhouse USSR_House 3
+52140 killhouse USSR_House 3
+52180 killhouse USSR_House 3
+52220 killhouse USSR_House 3
+52260 killhouse USSR_House 3
+52300 killhouse USSR_House 3
+52340 killhouse USSR_House 3
+52380 killhouse USSR_House 3
+52420 killhouse USSR_House 3
+52460 killhouse USSR_House 3
+52500 killhouse USSR_House 3
+52540 killhouse USSR_House 3
+52580 killhouse USSR_House 3
+52620 killhouse USSR_House 3
+52660 killhouse USSR_House 3
+52700 killhouse USSR_House 3
+52740 killhouse USSR_House 3
+52780 killhouse USSR_House 3
+52820 killhouse USSR_House 3
+52860 killhouse USSR_House 3
+52900 killhouse USSR_House 3
+52940 killhouse USSR_House 3
+52980 killhouse USSR_House 3
+53020 killhouse USSR_House 3
+53060 killhouse USSR_House 3
+53100 killhouse USSR_House 3
+53140 killhouse USSR_House 3
+53180 killhouse USSR_House 3
+53220 killhouse USSR_House 3
+53260 killhouse USSR_House 3
+53300 killhouse USSR_House 3
+53340 killhouse USSR_House 3
+53380 killhouse USSR_House 3
+53420 killhouse USSR_House 3
+53460 killhouse USSR_House 3
+53500 killhouse USSR_House 3
+53540 killhouse USSR_House 3
+53580 killhouse USSR_House 3
+53620 killhouse USSR_House 3
+53660 killhouse USSR_House 3
+53700 killhouse USSR_House 3
+53740 killhouse USSR_House 3
+53780 killhouse USSR_House 3
+53820 killhouse USSR_House 3
+53860 killhouse USSR_House 3
+53900 killhouse USSR_House 3
+53940 killhouse USSR_House 3
+53980 killhouse USSR_House 3
+54020 killhouse USSR_House 3
+54060 killhouse USSR_House 3
+54100 killhouse USSR_House 3
+54140 killhouse USSR_House 3
+54180 killhouse USSR_House 3
+54220 killhouse USSR_House 3
+54260 killhouse USSR_House 3
+54300 killhouse USSR_House 3
+54340 killhouse USSR_House 3
+54380 killhouse USSR_House 3
+54420 killhouse USSR_House 3
+54460 killhouse USSR_House 3
+54500 killhouse USSR_House 3
+54540 killhouse USSR_House 3
+54580 killhouse USSR_House 3
+54620 killhouse USSR_House 3
+54660 killhouse USSR_House 3
+54700 killhouse USSR_House 3
+54740 killhouse USSR_House 3
+54780 killhouse USSR_House 3
+54820 killhouse USSR_House 3
+54860 killhouse USSR_House 3
+54900 killhouse USSR_House 3
+54940 killhouse USSR_House 3
+54980 killhouse USSR_House 3
+55020 killhouse USSR_House 3
+55060 killhouse USSR_House 3
+55100 killhouse USSR_House 3
+55140 killhouse USSR_House 3
+55180 killhouse USSR_House 3
+55220 killhouse USSR_House 3
+55260 killhouse USSR_House 3
+55300 killhouse USSR_House 3
+55340 killhouse USSR_House 3
+55380 killhouse USSR_House 3
+55420 killhouse USSR_House 3
+55460 killhouse USSR_House 3
+55500 killhouse USSR_House 3
+55540 killhouse USSR_House 3
+55580 killhouse USSR_House 3
+55620 killhouse USSR_House 3
+55660 killhouse USSR_House 3
+55700 killhouse USSR_House 3
+55740 killhouse USSR_House 3
+55780 killhouse USSR_House 3
+55820 killhouse USSR_House 3
+55860 killhouse USSR_House 3
+55900 killhouse USSR_House 3
+55940 killhouse USSR_House 3
+55980 killhouse USSR_House 3
+56020 killhouse USSR_House 3
+56060 killhouse USSR_House 3
+56100 killhouse USSR_House 3
+56140 killhouse USSR_House 3
+56180 killhouse USSR_House 3
+56220 killhouse USSR_House 3
+56260 killhouse USSR_House 3
+56300 killhouse USSR_House 3
+56340 killhouse USSR_House 3
+56380 killhouse USSR_House 3
+56420 killhouse USSR_House 3
+56460 killhouse USSR_House 3
+56500 killhouse USSR_House 3
+56540 killhouse USSR_House 3
+56580 killhouse USSR_House 3
+56620 killhouse USSR_House 3
+56660 killhouse USSR_House 3
+56700 killhouse USSR_House 3
+56740 killhouse USSR_House 3
+56780 killhouse USSR_House 3
+56820 killhouse USSR_House 3
+56860 killhouse USSR_House 3
+56900 killhouse USSR_House 3
+56940 killhouse USSR_House 3
+56980 killhouse USSR_House 3
+57020 killhouse USSR_House 3
+57060 killhouse USSR_House 3
+57100 killhouse USSR_House 3
+57140 killhouse USSR_House 3
+57180 killhouse USSR_House 3
+57220 killhouse USSR_House 3
+57260 killhouse USSR_House 3
+57300 killhouse USSR_House 3
+57340 killhouse USSR_House 3
+57380 killhouse USSR_House 3
+57420 killhouse USSR_House 3
+57460 killhouse USSR_House 3
+57500 killhouse USSR_House 3
+57540 killhouse USSR_House 3
+57580 killhouse USSR_House 3
+57620 killhouse USSR_House 3
+57660 killhouse USSR_House 3
+57700 killhouse USSR_House 3
+57740 killhouse USSR_House 3
+57780 killhouse USSR_House 3
+57820 killhouse USSR_House 3
+57860 killhouse USSR_House 3
+57900 killhouse USSR_House 3
+57940 killhouse USSR_House 3
+57980 killhouse USSR_House 3
+58020 killhouse USSR_House 3
+58060 killhouse USSR_House 3
+58100 killhouse USSR_House 3
+58140 killhouse USSR_House 3
+58180 killhouse USSR_House 3
+58220 killhouse USSR_House 3
+58260 killhouse USSR_House 3
+58300 killhouse USSR_House 3
+58340 killhouse USSR_House 3
+58380 killhouse USSR_House 3
+58420 killhouse USSR_House 3
+58460 killhouse USSR_House 3
+58500 killhouse USSR_House 3
+58540 killhouse USSR_House 3
+58580 killhouse USSR_House 3
+58620 killhouse USSR_House 3
+58660 killhouse USSR_House 3
+58700 killhouse USSR_House 3
+58740 killhouse USSR_House 3
+58780 killhouse USSR_House 3
+58820 killhouse USSR_House 3
+58860 killhouse USSR_House 3
+58900 killhouse USSR_House 3
+58940 killhouse USSR_House 3
+58980 killhouse USSR_House 3
+59020 killhouse USSR_House 3
+59060 killhouse USSR_House 3
+59100 killhouse USSR_House 3
+59140 killhouse USSR_House 3
+59180 killhouse USSR_House 3
+59220 killhouse USSR_House 3
+59260 killhouse USSR_House 3
+59300 killhouse USSR_House 3
+59340 killhouse USSR_House 3
+59380 killhouse USSR_House 3
+59420 killhouse USSR_House 3
+59460 killhouse USSR_House 3
+59500 killhouse USSR_House 3
+59540 killhouse USSR_House 3
+59580 killhouse USSR_House 3
+59620 killhouse USSR_House 3
+59660 killhouse USSR_House 3
+59700 killhouse USSR_House 3
+59740 killhouse USSR_House 3
+59780 killhouse USSR_House 3
+59820 killhouse USSR_House 3
+59860 killhouse USSR_House 3
+59900 killhouse USSR_House 3
+59940 killhouse USSR_House 3
+59980 killhouse USSR_House 3
+60580 quit
