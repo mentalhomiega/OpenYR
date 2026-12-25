@@ -11,6 +11,7 @@
 
 #include "lobbycolor.h"
 #include "session.h"
+#include "strutil.h"
 
 #include <algorithm>
 
@@ -37,9 +38,10 @@ int UI_Stock_Color_Count(void)
 
 
 /// <summary>
-/// Gives the name the UI file gives a lobby color, or an empty string for a stock color it leaves unnamed.
+/// Gives the name the UI file gives a lobby color, or an empty string for a stock color it leaves unnamed. Only the first
+/// word keeps its capital, as in the names of the picker's own colors.
 /// </summary>
 std::string UI_Stock_Color_Name(int index)
 {
-	return(Lobby_Color_Name(index));
+	return(Sentence_Case(Lobby_Color_Name(index)));
 }

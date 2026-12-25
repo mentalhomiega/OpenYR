@@ -126,6 +126,8 @@ void Test_Ends_With_No_Case()
 
 void Test_Starts_With()
 {
+	Check(Sentence_Case("Light Sky Blue") == "Light sky blue", "sentence case keeps only the first capital");
+	Check(Sentence_Case("neon RGB Blue") == "neon RGB blue" && Sentence_Case("").empty(), "sentence case keeps an abbreviation, and empty text empty");
 	Check(Starts_With_No_Case("Select_All", "select"), "prefix match ignores case");
 	Check(Starts_With_No_Case("select", "select"), "a whole-text prefix matches");
 	Check(!Starts_With_No_Case("sel", "select"), "text shorter than the prefix does not match");

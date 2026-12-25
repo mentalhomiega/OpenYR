@@ -41,6 +41,7 @@
 #include "session.h"
 #include "shellmap.h"
 #include "side.h"
+#include "strutil.h"
 #include "ui/hud/uihud.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 #include "ui/uishell.h"
@@ -92,7 +93,7 @@ std::string UI_Stock_Color_Label(int index)
 {
 	std::string name = UI_Stock_Color_Name(index);
 	if (name.empty() && index < ARRAY_SIZE(UI_STOCK_COLORS)) {
-		name = Fetch_String(UI_STOCK_COLORS[index]);
+		name = Sentence_Case(Fetch_String(UI_STOCK_COLORS[index]));
 	}
 	return(name);
 }

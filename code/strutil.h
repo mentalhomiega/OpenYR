@@ -76,6 +76,23 @@ inline std::string Trimmed(std::string_view text, std::string_view blanks)
 }
 
 
+// Returns text with the capital of every word but the first made small: "Sky Blue" becomes "Sky blue". A word whose second letter
+// is a capital too, such as "RGB", stays as it is. Only ASCII letters change.
+inline std::string Sentence_Case(std::string_view text)
+{
+	auto const capital = [](char letter) { return(letter >= 'A' && letter <= 'Z'); };
+	std::string result(text);
+	for (std::size_t index = 1; index < result.size(); index++) {
+		bool const starts_word = result[index - 1] == ' ';
+		bool const abbreviation = index + 1 < result.size() && capital(result[index + 1]);
+		if (starts_word && capital(result[index]) && !abbreviation) {
+			result[index] += 'a' - 'A';
+		}
+	}
+	return(result);
+}
+
+
 // Whether text starts with prefix, ignoring the case of ASCII letters.
 inline bool Starts_With_No_Case(std::string_view text, std::string_view prefix)
 {
