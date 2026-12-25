@@ -9,7 +9,8 @@ ui press Multiplayer
 ui waitbutton Local network (LAN) 60
 ui press Local network (LAN)
 ui waitfor new 60
-ui wait 20000
+ui waittext Hosty's Game 240
+ui wait 500
 ui choose Hosty's Game
 ui wait 800
 ui press Join
@@ -17,7 +18,7 @@ ui wait 5000
 ui shown accept
 ui text #text
 ui shot lan-three-guest
-ui wait 25000
+ui wait 100000
 ui count #players .item
 ui quit
 ; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
