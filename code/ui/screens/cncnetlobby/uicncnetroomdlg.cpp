@@ -920,15 +920,6 @@ void CnCNetRoomServiceClass::Fill_Colors_Teams_Starts(UINetLobbyState & state, C
 	state.Rivals.clear();
 
 	UI_Net_Fill_Teams_Starts(state, self != nullptr ? self->Team : -1, self != nullptr ? self->Start : -1);
-
-	// A map with fixed seats puts the people on one team and keeps its computer players' starts.
-	LobbyLayoutType const layout = Room_Layout();
-	for (UINetOption & team : state.Teams) {
-		team.Disabled = layout.Coop && team.Value >= 0;
-	}
-	for (UINetOption & start : state.Starts) {
-		start.Disabled = layout.Coop && start.Value >= 0 && (layout.RandomStarts || layout.Start_Reserved(start.Value));
-	}
 }
 
 

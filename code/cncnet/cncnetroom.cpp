@@ -887,11 +887,10 @@ bool CnCNetRoomClass::Setup_Allowed(CnCNetRoomPlayerType const & player, int sid
 		return(false);
 	}
 	LobbyLayoutType const & layout = limits.Layout;
-	if (!spectator && !layout.Team_Allowed(team)) {
+	if (!spectator && (!layout.Team_Allowed(team) || !layout.Start_Allowed(start))) {
 		return(false);
 	}
-	if (layout.Coop && !spectator && (!layout.Side_Allowed(side) || (color >= 0 && !layout.Color_Allowed(color))
-			|| (start >= 0 && (layout.RandomStarts || layout.Start_Reserved(start))))) {
+	if (layout.Coop && !spectator && (!layout.Side_Allowed(side) || (color >= 0 && !layout.Color_Allowed(color)))) {
 		return(false);
 	}
 	for (CnCNetRoomPlayerType const & other : PlayerList) {
@@ -929,15 +928,15 @@ void CnCNetRoomClass::Settle_Player(CnCNetRoomPlayerType & player) const
 		}
 	}
 	player.Team = layout.Settled_Team(player.Team, others);
+	if (!layout.Start_Allowed(player.Start)) {
+		player.Start = -1;
+	}
 	if (!layout.Coop) {
 		return;
 	}
 	int const side = layout.First_Side(Config.Limits.Countries);
 	if (!layout.Side_Allowed(player.Side) && side >= 0) {
 		player.Side = side;
-	}
-	if (player.Start >= 0 && (layout.RandomStarts || layout.Start_Reserved(player.Start))) {
-		player.Start = -1;
 	}
 	// A random color could land on a barred one, so a map that bars any gives the person one.
 	if (player.Color < 0 ? !layout.DisallowedColors.empty() : !layout.Color_Allowed(player.Color)) {

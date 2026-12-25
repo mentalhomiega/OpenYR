@@ -423,7 +423,7 @@ bool Net2_Settle_Teams_Starts(LobbyLayoutType const & layout)
 			who->Player.Team = team;
 			changed = true;
 		}
-		if (who->Player.SpawnChoice >= 0 && (!chooses || std::find(starts.begin(), starts.end(), who->Player.SpawnChoice) == starts.end())) {
+		if (who->Player.SpawnChoice >= 0 && (!chooses || !layout.Start_Allowed(who->Player.SpawnChoice) || std::find(starts.begin(), starts.end(), who->Player.SpawnChoice) == starts.end())) {
 			who->Player.SpawnChoice = -1;
 			changed = true;
 		}

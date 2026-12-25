@@ -343,9 +343,12 @@ void UI_Net_Show_Layout(UINetLobbyState & state, LobbyLayoutType const & layout,
 	state.AlliesLocked = layout.Teams != LobbyTeamRule::FREE;
 	if (state.AlliesLocked) {
 		state.Allies = layout.Teams == LobbyTeamRule::REQUIRED;
-		for (UINetOption & team : state.Teams) {
-			team.Disabled = !layout.Team_Allowed(team.Value);
-		}
+	}
+	for (UINetOption & team : state.Teams) {
+		team.Disabled = !layout.Team_Allowed(team.Value);
+	}
+	for (UINetOption & start : state.Starts) {
+		start.Disabled = !layout.Start_Allowed(start.Value);
 	}
 	if (!layout.Coop) {
 		return;

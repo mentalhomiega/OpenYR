@@ -449,7 +449,7 @@ void UINetLobbyPresenterClass::Settle_Pins(void)
 		}
 		UIMapPin pin = UI_Map_Pin_Make(spot, holder != nullptr ? holder->Name : std::string(), holder != nullptr ? holder->Color : std::string());
 		for (size_t index = 0; index < State.Starts.size(); index++) {
-			if (State.Starts[index].Value == spot.Number - 1) {
+			if (State.Starts[index].Value == spot.Number - 1 && !State.Starts[index].Disabled) {
 				pin.Choice = static_cast<int>(index);
 			}
 		}

@@ -217,6 +217,8 @@ struct LobbyLayoutType
 	bool Color_Allowed(int color) const;
 	// Whether a computer seat holds the start, counted from 0.
 	bool Start_Reserved(int start) const;
+	// Whether a person may choose this start, counted from 0; -1 is a random one.
+	bool Start_Allowed(int start) const;
 	// The first of these countries a person may take; -1 when none.
 	int First_Side(std::vector<int> const & countries) const;
 	// The first color below `count` that a person may take and `taken` does not hold; -1 when none.
@@ -249,7 +251,7 @@ inline bool LobbyLayoutType::Team_Allowed(int team) const
 	if (Teams == LobbyTeamRule::REQUIRED) {
 		return(team >= 0);
 	}
-	return(team < 0 || (!Coop && Teams == LobbyTeamRule::FREE));
+	return(team < 0 || (!Coop && !NoTeams && Teams == LobbyTeamRule::FREE));
 }
 
 
@@ -277,6 +279,12 @@ inline bool LobbyLayoutType::Start_Reserved(int start) const
 {
 	std::vector<LobbyEnemyType> const seats = Computers();
 	return(std::any_of(seats.begin(), seats.end(), [start](LobbyEnemyType const & seat) { return(seat.Start == start); }));
+}
+
+
+inline bool LobbyLayoutType::Start_Allowed(int start) const
+{
+	return(start < 0 || (!RandomStarts && !(Coop && Start_Reserved(start))));
 }
 
 

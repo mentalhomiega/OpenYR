@@ -503,6 +503,9 @@ void Check_Co_Op_Layout()
 
 	LobbyLayoutType const locked = lobby.Layout(lobby.Find_Mode("Locked"), "plain.map");
 	Check(!locked.Coop && locked.NoTeams && locked.RandomStarts, "a mode's team and start locks hold on an ordinary map");
+	Check(!locked.Team_Allowed(1) && locked.Team_Allowed(-1) && locked.Settled_Team(1, {}) == -1, "a mode without teams takes a person's team away");
+	Check(!locked.Start_Allowed(0) && locked.Start_Allowed(-1), "a mode with random starts lets nobody choose one");
+	Check(hard.Start_Allowed(0) && !hard.Start_Allowed(2), "a person may choose any start a computer seat does not hold");
 	Check(locked.Side_Allowed(-1) && locked.Side_Allowed(3), "an ordinary map bars nothing");
 	Check(hard.EnemiesAllied, "the computer seats are allies unless the mod says otherwise");
 	lobby.CoopEnemiesAllied = false;

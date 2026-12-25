@@ -2096,7 +2096,7 @@ CnCNetRoomConfigType Guest_Config(std::string const & nick, std::string const & 
 }
 
 
-// The teams a game mode rules: Team Alliance gives everyone one and spreads the people over two, Free For All takes them away.
+// The teams and starts a game mode rules: Team Alliance gives everyone a team and spreads the people over two, Free For All takes them away.
 void Test_Mode_Teams(void)
 {
 	std::string const build = "1234abcd";
@@ -2112,6 +2112,17 @@ void Test_Mode_Teams(void)
 	limits.Layout.Teams = LobbyTeamRule::NONE;
 	host.Set_Limits(limits);
 	Check(host.Players()[0].Team == -1 && host.Players()[1].Team == -1, "mode teams: a mode without teams takes them away");
+
+	limits.Layout = LobbyLayoutType();
+	host.Set_Limits(limits);
+	host.Request_Setup(-1, -1, 1, 2);
+	Check(host.Players()[0].Start == 1 && host.Players()[0].Team == 2, "mode teams: an open mode takes the host's team and start");
+	limits.Layout.NoTeams = true;
+	limits.Layout.RandomStarts = true;
+	host.Set_Limits(limits);
+	Check(host.Players()[0].Start == -1 && host.Players()[0].Team == -1, "mode teams: a mod's mode without teams and with random starts takes both away");
+	host.Request_Setup(-1, -1, 1, 2);
+	Check(host.Players()[0].Start == -1 && host.Players()[0].Team == -1, "mode teams: and neither can be chosen again");
 }
 
 
