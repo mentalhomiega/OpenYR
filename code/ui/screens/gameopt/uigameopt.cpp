@@ -110,6 +110,11 @@ class UIGameOptionsViewClass : public UIRmlViewClass
 		}
 
 	protected:
+		virtual void Loaded(void) override
+		{
+			Walk_Buttons();
+		}
+
 		virtual bool Bind(Rml::DataModelConstructor & model) override
 		{
 			Rml::StructHandle<UIGameOptionsPlayer> player = model.RegisterStruct<UIGameOptionsPlayer>();

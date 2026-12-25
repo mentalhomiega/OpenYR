@@ -71,6 +71,7 @@ class UIRmlViewClass : public Rml::EventListener, public UIViewClass
 		// Sets the image on the surface element with the id and stores the image's generation in shown. Nothing
 		// happens when shown already holds that generation, or when the document or the surface is missing.
 		void Show_Surface(char const * id, int & shown, UIMapPreviewImage const & image);
+		void Walk_Buttons(void);
 		// Lays the element overlay_id over the part of the surface surface_id that the image covers (a surface draws its
 		// picture whole, centred in its box), so a child placed by fractions of the overlay lands on the picture. The overlay
 		// must be absolutely placed in the surface's parent. last holds what was set, so nothing changes while the box does not.
@@ -98,6 +99,7 @@ class UIRmlViewClass : public Rml::EventListener, public UIViewClass
 		bool Navigate_List(Rml::Element * list, int key);
 		bool Step_Range(Rml::Element * element, int key);
 		bool Navigate_Grid(Rml::Element * element, int key);
+		bool Enter_Default_Grid(int key);
 		bool Type_Ahead(Rml::Element * list, Rml::String const & text);
 		void Mark_Keyboard(void);
 		// Plays the click and marks the keyboard, as Enter or Space on a button or pressable control does.

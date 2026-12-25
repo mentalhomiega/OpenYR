@@ -110,6 +110,7 @@ class UIMenuViewClass : public UIRmlViewClass
 		virtual void Loaded(void) override
 		{
 			Document()->SetClass(Class_For(Data.State.Kind), true);
+			Walk_Buttons();
 			// The menus of the title screen share one place and one look in each menu style.
 			if (Data.State.Kind == UI_MENU_MAIN || Data.State.Kind == UI_MENU_SINGLE_PLAYER || Data.State.Kind == UI_MENU_MOVIES || Data.State.Kind == UI_MENU_TITLE_MULTIPLAYER) {
 				Document()->SetClass("titlemenu", true);

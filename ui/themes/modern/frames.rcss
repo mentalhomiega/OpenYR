@@ -196,6 +196,14 @@ button.segment.selected, button.segment.selected:hover, button.segment.selected:
 	image-color: var(--t-accent);
 }
 
+/* The title menus' buttons take the same mark, over their own frame. */
+body.titlemenu.keys #content > button:focus
+{
+	border-color: transparent;
+	decorator: ninepatch(btn-focus, btn-focus-inner), ninepatch(btn, btn-inner);
+	image-color: var(--t-accent-strong);
+}
+
 /* Square corners on the small parts. */
 input[type='checkbox'], input[type='range'] sliderbar, scrollbarvertical sliderbar, body.lobby .chip
 {

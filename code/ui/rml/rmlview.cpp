@@ -937,6 +937,24 @@ bool UIRmlViewClass::Navigate_Grid(Rml::Element * element, int key)
 }
 
 
+// The first arrow key on a menu: Down goes to the first button of the grid marked default-grid, and Up to the last.
+bool UIRmlViewClass::Enter_Default_Grid(int key)
+{
+	if (Doc == nullptr || (key != Rml::Input::KI_UP && key != Rml::Input::KI_DOWN)) {
+		return(false);
+	}
+
+	Rml::ElementList buttons;
+	Doc->QuerySelectorAll(buttons, ".default-grid > button");
+	std::erase_if(buttons, [](Rml::Element * button) { return(Is_Disabled(button) || !button->IsVisible()); });
+	if (buttons.empty()) {
+		return(false);
+	}
+	(key == Rml::Input::KI_DOWN ? buttons.front() : buttons.back())->Focus();
+	return(true);
+}
+
+
 bool UIRmlViewClass::Type_Ahead(Rml::Element * list, Rml::String const & text)
 {
 	if (text.empty() || (unsigned char)text[0] <= ' ') {
@@ -1263,11 +1281,27 @@ void UIRmlViewClass::ProcessEvent(Rml::Event & event)
 
 	Rml::Element * list = List_Of(target);
 	if (list == nullptr && (target == nullptr || target == Doc || target->GetTagName() == "body")) {
+		if (Enter_Default_Grid(key)) {
+			Mark_Keyboard();
+			event.StopPropagation();
+			return;
+		}
 		list = Default_List();
 	}
 	if (list != nullptr && !list->IsClassSet("log") && Navigate_List(list, key)) {
 		Mark_Keyboard();
 		event.StopPropagation();
+	}
+}
+
+
+// The arrow keys walk the screen's own buttons, one above the other.
+void UIRmlViewClass::Walk_Buttons(void)
+{
+	Rml::Element * content = (Doc != nullptr) ? Doc->GetElementById("content") : nullptr;
+	if (content != nullptr) {
+		content->SetClass("grid", true);
+		content->SetClass("default-grid", true);
 	}
 }
 
