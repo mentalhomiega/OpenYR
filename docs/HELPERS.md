@@ -66,6 +66,7 @@ needs them.
 | Helper | Header | Use |
 |---|---|---|
 | `Lower(text)`, `Upper(text)` | `strutil.h` | Copies with each byte passed through `tolower` or `toupper`, so the letters changed follow the C locale. |
+| `Address_Text(address)` | `strutil.h` | An IPv4 address in network order as dotted numbers, for a list or the log. |
 | `Trim_Chars(text, blanks)` | `strutil.h` | A view of `text` without the characters in `blanks` at either end. It points into `text`. |
 | `Sidebar_Opacity_In_Force()`, `Sidebar_Opacity_Forced()` | `hud.h` | The percent of the in-game panels' background that stays solid, a mod's `[Display] SidebarOpacity=` when it forces one, else the player's setting; and whether a mod forces it. Read this, never `Options.SidebarOpacity`, wherever the panel is drawn. |
 | `UI_Theme_Tint_Count()`, `UI_Theme_Tint_Info(tint)`, `UI_Theme_Tint_Find(id)`, `UI_Theme_Derive_Tokens(accent)` | `ui/uitheme.h` | The menu tints there are (the game's three and those the mods in force add), one by index or name, and the `--t-` colour variables made from an accent colour. `UIHostClass::Menu_Tint_Count` and `Menu_Tint_Info` give the shell the same list. |

@@ -1,0 +1,22 @@
+; The host of a network match removes one of two late spectators in the Players window, in the middle of the match. The removed one's view
+; ends with "The host removed you from this match.", the other one watches on, and both players and the one who stays agree on every frame.
+; Run: src-agent148/scripts/run_netsync.ps1 -GameExe <OpenYRGame.exe> -DataDir <game> -ScriptA src-agent148/tests/netsync/watch-remove-side-a.txt -AI 2 -InterfaceStyle Modern -Width 1280 -Height 720 -Watchers 2 -WatchDelay 5 -WatchAfter 20 -Seconds 150
+; Expected in side A's log: "WATCH the host removed spectator" once, and "RESULT" in sync.
+ui waitfor resume 600
+ui wait 1000
+ui click roster
+ui waitfor remove-1 60
+ui wait 1500
+ui shot watch-remove-before
+ui text .spectator:nth-child(2) .col-name
+ui text .spectator:nth-child(2) .col-address
+ui click remove-1
+ui wait 1500
+ui shot watch-remove-after
+ui shown remove-1
+ui shown remove-2
+ui click close
+ui waitfor resume 20
+ui wait 500
+ui click resume
+3000 command Options

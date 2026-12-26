@@ -22,6 +22,7 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #else
+#include <fcntl.h>
 #include <netdb.h>
 #include <netinet/in.h>
 #include <sys/select.h>
@@ -39,6 +40,12 @@ inline void Close_Native(NativeSocket handle)
 {
 	closesocket(handle);
 }
+
+inline bool Set_Non_Blocking(NativeSocket handle)
+{
+	u_long on = 1;
+	return(ioctlsocket(handle, FIONBIO, &on) == 0);
+}
 #else
 using NativeSocket = int;
 inline NativeSocket const NO_SOCKET = -1;
@@ -47,6 +54,12 @@ using AddressLength = socklen_t;
 inline void Close_Native(NativeSocket handle)
 {
 	close(handle);
+}
+
+inline bool Set_Non_Blocking(NativeSocket handle)
+{
+	int const flags = fcntl(handle, F_GETFL, 0);
+	return(flags != -1 && fcntl(handle, F_SETFL, flags | O_NONBLOCK) == 0);
 }
 #endif
 

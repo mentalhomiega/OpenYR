@@ -21,10 +21,12 @@
 #include "replay.h"
 #include "scenario.h"
 #include "session.h"
+#include "strutil.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 #include "ui/screens/players/uiplayers.h"
 #include "ui/uienginehost.h"
 #include "ui/uiview.h"
+#include "watchlive.h"
 #include "watchview.h"
 
 #include <algorithm>
@@ -165,6 +167,11 @@ class UIPlayersEngineServiceClass : public UIPlayersServiceClass
 			if (state.Watching) {
 				Number_Teams(state.Seats);
 			}
+			state.Served = Watch_Live_Is_Serving();
+			state.Spectators.clear();
+			for (WatchStream::WatcherType const & who : Watch_Live_Spectators()) {
+				state.Spectators.push_back(UISpectator{static_cast<int>(who.ID), who.Name, Address_Text(who.Address)});
+			}
 			state.Alliances = std::any_of(state.Seats.begin(), state.Seats.end(), [](UIPlayerSeat const & seat) { return(seat.CanChange); });
 		}
 
@@ -175,6 +182,11 @@ class UIPlayersEngineServiceClass : public UIPlayersServiceClass
 				PendingAlly = !PlayerPtr->Is_Ally(Houses[house]);
 				PendingUntil = Frame + PENDING_FRAMES;
 			}
+		}
+
+		virtual void Remove_Spectator(int id) override
+		{
+			Watch_Live_Remove(static_cast<std::uint32_t>(id));
 		}
 
 	private:

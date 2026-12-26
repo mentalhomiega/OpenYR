@@ -12,8 +12,8 @@
 
 #if !defined(_WIN32)
 #include <errno.h>
-#include <fcntl.h>
 #include <netinet/tcp.h>
+#include <poll.h>
 #endif
 
 #include <algorithm>
@@ -32,22 +32,10 @@ bool Would_Block(void)
 	int const error = WSAGetLastError();
 	return(error == WSAEWOULDBLOCK || error == WSAEINPROGRESS);
 }
-
-bool Set_Non_Blocking(NativeSocket handle)
-{
-	u_long on = 1;
-	return(ioctlsocket(handle, FIONBIO, &on) == 0);
-}
 #else
 bool Would_Block(void)
 {
 	return(errno == EWOULDBLOCK || errno == EAGAIN || errno == EINPROGRESS || errno == EINTR);
-}
-
-bool Set_Non_Blocking(NativeSocket handle)
-{
-	int const flags = fcntl(handle, F_GETFL, 0);
-	return(flags != -1 && fcntl(handle, F_SETFL, flags | O_NONBLOCK) == 0);
 }
 #endif
 
@@ -56,6 +44,12 @@ bool Set_Non_Blocking(NativeSocket handle)
 // fails. Returns 1, 0 or -1.
 int Wait(NativeSocket handle, bool for_write, int wait_ms)
 {
+#if !defined(_WIN32)
+	// An fd_set has no room for a handle past 1023, which a host with many spectators reaches.
+	pollfd entry{handle, static_cast<short>(for_write ? POLLOUT : POLLIN), 0};
+	int const ready = poll(&entry, 1, wait_ms);
+	return(ready <= 0 ? ready : (entry.revents & POLLNVAL) != 0 ? -1 : 1);
+#else
 	fd_set set;
 	FD_ZERO(&set);
 	FD_SET(handle, &set);
@@ -75,6 +69,7 @@ int Wait(NativeSocket handle, bool for_write, int wait_ms)
 		return(0);
 	}
 	return(FD_ISSET(handle, &set) ? 1 : -1);
+#endif
 }
 
 }
@@ -314,7 +309,8 @@ int TCPStreamClass::Receive(char * buffer, int length, int wait_ms)
 	}
 	NativeSocket const handle = static_cast<NativeSocket>(Handle);
 
-	int const ready = Wait(handle, false, wait_ms);
+	// Without a wait the read itself tells whether anything is there, which saves a call for each of a host's spectators.
+	int const ready = wait_ms > 0 ? Wait(handle, false, wait_ms) : 1;
 	if (ready <= 0) {
 		return(ready);
 	}
@@ -390,7 +386,7 @@ TCPListenerClass::~TCPListenerClass(void)
 }
 
 
-bool TCPListenerClass::Open(uint32_t address, uint16_t port)
+bool TCPListenerClass::Open(uint32_t address, uint16_t port, int waiting)
 {
 	Close();
 
@@ -423,7 +419,7 @@ bool TCPListenerClass::Open(uint32_t address, uint16_t port)
 	AddressLength length = sizeof(local);
 	if (!Set_Non_Blocking(handle)
 		|| bind(handle, reinterpret_cast<sockaddr *>(&local), sizeof(local)) != 0
-		|| listen(handle, 8) != 0
+		|| listen(handle, waiting) != 0
 		|| getsockname(handle, reinterpret_cast<sockaddr *>(&local), &length) != 0) {
 		Close_Native(handle);
 		return(false);

@@ -26,6 +26,15 @@
 			<span class="col-state" data-attr-tip="row.statetip">{{row.state}}</span>
 			<span class="col-action" data-if="alliances"><button data-if="row.action != ''" data-attr-id="'alliance-' + row.house" data-class-disabled="row.disabled" data-attr-tip="row.actiontip" data-event-click="queue('alliance', row.house)">{{row.action}}</button></span>
 		</div>
+		<div id="spectators" data-if="served">
+			<div class="heading">Spectators</div>
+			<div class="row spectator" data-for="one : spectators">
+				<span class="col-name">{{one.name}}</span>
+				<span class="col-address">{{one.address}}</span>
+				<span class="col-action"><button data-attr-id="'remove-' + one.id" tip="Stops the view of this spectator. Nobody at this address can watch the match again." data-event-click="queue('removespectator', one.id)">Remove</button></span>
+			</div>
+			<div class="nobody" data-if="spectators.size == 0">Nobody is watching.</div>
+		</div>
 	</div>
 	<div id="buttons">
 		<button id="close" class="big primary" data-event-click="queue('close')">Close</button>

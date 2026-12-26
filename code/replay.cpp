@@ -459,6 +459,7 @@ void End_Playback(void)
 	if (IsLive && LiveState != WatchLiveState::COMPLETE) {
 		Post_Player_Message(LiveState == WatchLiveState::LOST ? "The connection to the host was lost."
 			: LiveState == WatchLiveState::DAMAGED ? "The host sent something this game cannot read."
+			: LiveState == WatchLiveState::REMOVED ? "The host removed you from this match."
 			: "The host stopped sending the match.", TICKS_PER_SECOND * 10);
 	}
 	IsPaused = true;

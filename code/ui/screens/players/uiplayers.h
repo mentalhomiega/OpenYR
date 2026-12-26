@@ -11,6 +11,7 @@
 
 #include "ui/uiscreen.h"
 
+#include <chrono>
 #include <memory>
 #include <string>
 #include <vector>
@@ -61,9 +62,23 @@ struct UIPlayerSeat
 };
 
 
+// Somebody who watches the match late, as its host knows them.
+struct UISpectator
+{
+	int ID = 0;
+	std::string Name;
+	std::string Address;
+
+	bool operator==(UISpectator const &) const = default;
+};
+
+
 struct UIPlayersState
 {
 	std::vector<UIPlayerSeat> Seats;
+	// This machine serves the match to late spectators, so the window lists them.
+	bool Served = false;
+	std::vector<UISpectator> Spectators;
 	// The local player watches the match, so the list shows teams in place of relations.
 	bool Watching = false;
 	// Alliances can be changed in this match.
@@ -78,6 +93,8 @@ class UIPlayersServiceClass
 		virtual void Read(UIPlayersState & state) = 0;
 		// Asks every machine to offer, accept, take back or break the alliance with a house.
 		virtual void Toggle_Alliance(int house) = 0;
+		// Ends the view of a late spectator for the rest of the match.
+		virtual void Remove_Spectator(int id) = 0;
 };
 
 
@@ -117,7 +134,11 @@ class UIPlayersPresenterClass : public UIPresenterClass
 		std::vector<UIPlayersRow> Rows;
 
 	private:
+		// How long the Remove buttons stay idle after the list of spectators changed.
+		static constexpr std::chrono::milliseconds SETTLE_TIME{600};
+
 		UIPlayersServiceClass & Service;
+		std::chrono::steady_clock::time_point SpectatorsChanged;
 };
 
 

@@ -3,6 +3,7 @@ opents_add_test(WatchStreamTest
     SOURCES watchstreamcontract.cpp
     ENGINE
         cncnet/tcpstream.cpp
+        utf8.cpp
         watchstream.cpp
 )
 if(WIN32)

@@ -2533,7 +2533,7 @@ body.dlg-players.few #reveal
 	margin-top: -169dp;
 }
 
-body.dlg-players.many #reveal
+body.dlg-players.many #reveal, body.dlg-players.served #reveal
 {
 	height: 626dp;
 	margin-top: -313dp;
@@ -2578,6 +2578,35 @@ body.dlg-players .row.self
 {
 	background-color: var(--t-face-top);
 	border-left: 3dp var(--t-accent);
+}
+
+body.dlg-players.served #table
+{
+	height: 448dp;
+}
+
+body.dlg-players #spectators .heading
+{
+	text-transform: uppercase;
+	letter-spacing: 1dp;
+	height: 24dp;
+	line-height: 24dp;
+	padding: 0 12dp 0 12dp;
+	font-size: var(--font-small);
+	font-weight: bold;
+	color: var(--t-muted, #a99bc9);
+}
+
+body.dlg-players #spectators .nobody
+{
+	padding: 0 12dp 0 15dp;
+}
+
+body.dlg-players .col-address
+{
+	width: 208dp;
+	height: 20dp;
+	line-height: 20dp;
 }
 
 /* A player who is out of the match reads dimmer, and the State column says why. */

@@ -69,6 +69,7 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <thread>
 #include <vector>
 
 #undef GetFirstChild
@@ -6710,8 +6711,15 @@ class TestPlayersServiceClass : public UIPlayersServiceClass
 			}
 		}
 
+		virtual void Remove_Spectator(int id) override
+		{
+			Removed.push_back(id);
+			std::erase_if(Match.Spectators, [id](UISpectator const & each) { return(each.ID == id); });
+		}
+
 		UIPlayersState Match;
 		std::vector<int> Asked;
+		std::vector<int> Removed;
 };
 
 
@@ -6822,6 +6830,44 @@ void Test_Players_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 	Rml::Element * const table = Rml(*full_view).Document()->GetElementById("table");
 	Check(table->GetScrollHeight() <= table->GetClientHeight() + 1.0f, "sixteen rows fit");
 	full_view->Release();
+	context.Update();
+
+	// The host of a served match sees who watches. A name is shown as it is written, whatever markup it holds.
+	service.Match.Seats.resize(2);
+	service.Match.Served = true;
+	UIPlayersPresenterClass host(service);
+	std::unique_ptr<UIViewClass> host_view = UI_Players_View(host);
+	Check(Rml(*host_view).Prepare(context), "the Players window of a served match prepares");
+	host_view->Show(true);
+	auto const sync = [&]() {
+		host.Drain();
+		host.Refresh();
+		host_view->Sync();
+		context.Update();
+	};
+	sync();
+	Rml::ElementDocument * const served = Rml(*host_view).Document();
+	Check(Visible_Of_Class(served, "nobody").size() == 1 && Visible_Of_Class(served, "spectator").empty(), "a served match without spectators says so");
+
+	std::string const hostile = "<button id=\"evil\">{{rows.size}}</button>";
+	service.Match.Spectators = { UISpectator{4, hostile, "192.168.0.7"}, UISpectator{9, "Guest", "192.168.0.8"} };
+	sync();
+	Check(Visible_Of_Class(served, "spectator").size() == 2 && Visible_Of_Class(served, "nobody").empty(), "each spectator has a row");
+	Check(served->GetElementById("evil") == nullptr
+		&& Visible_Of_Class(served, "spectator")[0]->GetInnerRML().find("&lt;button id=") != std::string::npos, "a name with markup stays text");
+	Check(system.Problems == problems, "and raises no warning or error");
+
+	Click(context, served->GetElementById("remove-9"));
+	sync();
+	Check(service.Removed.empty(), "a press right after the list changed is left out, since the rows have moved");
+	std::this_thread::sleep_for(std::chrono::milliseconds(700));
+	Click(context, served->GetElementById("remove-9"));
+	sync();
+	Check(service.Removed == std::vector<int>{ 9 } && Visible_Of_Class(served, "spectator").size() == 1 && served->GetElementById("remove-9") == nullptr,
+		"a press on Remove removes that spectator");
+	Drive(host, "removespectator", 9);
+	Check(service.Removed.size() == 1, "an intent for somebody who left does nothing");
+	host_view->Release();
 	context.Update();
 }
 

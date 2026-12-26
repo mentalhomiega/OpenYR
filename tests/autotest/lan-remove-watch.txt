@@ -1,0 +1,30 @@
+; The late spectator that lan-remove-host.txt removes while the box still counts the delay down.
+; Expected: "Refusing to launch: The host removed you from this match." twice, first when the host removes this copy and then as the answer
+; to another press on Watch. An unattended run logs these words; a player reads them in a box.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -BinDir <copy of bin\Release> -Script src-agent148/tests/autotest/lan-remove-watch.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Filter "WATCH|Refusing|Exception"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1.
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Lwatch
+ui waittext Lhost's Game 100
+ui wait 14000
+ui choose [Lhost's Game]
+ui wait 2000
+ui click join
+ui wait 1500
+ui shot lan-remove-waiting
+ui waitbutton Local network (LAN) 60
+ui wait 500
+ui press Local network (LAN)
+ui waitfor new 60
+ui waittext [Lhost's Game] 60
+ui wait 2000
+ui choose [Lhost's Game]
+ui wait 2000
+ui click join
+ui wait 4000
+ui quit

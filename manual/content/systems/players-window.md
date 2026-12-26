@@ -40,6 +40,10 @@ An alliance that a computer player holds on its own side only is not shown, sinc
 
 A player who left reads Left. When a computer plays on for them, the tip of that word says so, and the row reads Defeated once that computer is beaten.
 
+## Spectators
+
+On the machine that hosts a LAN match with [Late Spectators](/systems/observers/) on, a Spectators group under the players lists the people who watch the running match, each with the name they gave and their network address. Remove ends that person's view for the rest of the match. The players notice nothing of it. The other players do not see the group.
+
 ## Changing an alliance
 
 The row of another person has a button when the game allows alliances and [`AllyChangeAllowed`](/keys/allychangeallowed/) is not `no`:

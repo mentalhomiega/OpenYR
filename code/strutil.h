@@ -15,6 +15,8 @@
 #include <cctype>
 #include <charconv>
 #include <cstddef>
+#include <cstdint>
+#include <cstring>
 #include <initializer_list>
 #include <optional>
 #include <string>
@@ -73,6 +75,15 @@ inline std::string_view Trim_End_Chars(std::string_view text, std::string_view b
 inline std::string Trimmed(std::string_view text, std::string_view blanks)
 {
 	return(std::string(Trim_Chars(text, blanks)));
+}
+
+
+// An IPv4 address in network order as dotted numbers, such as "192.168.0.5".
+inline std::string Address_Text(std::uint32_t address)
+{
+	unsigned char parts[sizeof(address)];
+	std::memcpy(parts, &address, sizeof(address));
+	return(std::to_string(parts[0]) + "." + std::to_string(parts[1]) + "." + std::to_string(parts[2]) + "." + std::to_string(parts[3]));
 }
 
 

@@ -78,8 +78,8 @@ class TCPListenerClass
 		TCPListenerClass & operator=(TCPListenerClass const &) = delete;
 
 		// address is an IPv4 address in network order; 0 listens on every address. port 0 takes a free one.
-		// False when another program holds the port.
-		bool Open(uint32_t address, uint16_t port);
+		// waiting is how many connections may stand in line for Accept. False when another program holds the port.
+		bool Open(uint32_t address, uint16_t port, int waiting = 8);
 		void Close(void);
 		uint16_t Port(void) const { return(BoundPort); }
 

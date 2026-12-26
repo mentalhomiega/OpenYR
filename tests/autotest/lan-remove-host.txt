@@ -1,0 +1,42 @@
+; The host of a LAN game removes a late spectator, who then cannot come back (lan-remove-watch.txt is the other half).
+; Expected: "AUTOTEST text .spectator .col-name Lwatch", then "WATCH the host removed spectator Lwatch", and the picture after it says
+; that nobody is watching.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/lan-remove-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST (text|shown)|WATCH|Exception"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1; start the spectator about 6 seconds after the host, from a copy of the build folder.
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Lhost
+ui wait 500
+ui click new
+ui waitfor latewatchbox 60
+ui wait 1000
+ui click latewatchbox
+ui wait 1000
+ui set aiplayers 1
+ui wait 3000
+ui click go
+ui waitfor resume 60
+ui wait 500
+ui click roster
+ui waitfor remove-1 100
+ui wait 3000
+ui shot lan-remove-before
+ui text .spectator .col-name
+ui click remove-1
+ui wait 1500
+ui shot lan-remove-after
+ui wait 20000
+ui shown remove-2
+ui click close
+ui waitfor resume 20
+ui wait 500
+ui click resume
+
+0 latespectators 100
+0 continuelose
+120 command Options
+5000 quit

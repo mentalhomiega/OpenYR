@@ -12,8 +12,6 @@
 
 #include "watchlive.h"
 
-#include "watchstream.h"
-
 #include "_deploymentconfig.h"
 #include "buildidentity.h"
 #include "dbgprint.h"
@@ -24,6 +22,7 @@
 #include "modsync.h"
 #include "netshare.h"
 #include "session.h"
+#include "strutil.h"
 #include "ui/screens/msgbox/uimsgbox.h"
 #include "version.h"
 #include "watchtable.h"
@@ -46,6 +45,8 @@ std::optional<int> HostDelay;
 // Set while the match in play is served. The server itself runs on after a match, until its spectators have the rest.
 bool IsServing = false;
 
+char const REMOVED_TEXT[] = "The host removed you from this match.";
+
 WatchStream::ServerClass Server;
 WatchStream::ClientClass Client;
 
@@ -62,6 +63,9 @@ std::string Refusal_Text(WatchStream::AnswerType const & answer)
 	switch (answer.Verdict) {
 		case WatchStream::VerdictType::FULL:
 			return("The match has no room for another spectator.");
+
+		case WatchStream::VerdictType::REMOVED:
+			return(REMOVED_TEXT);
 
 		case WatchStream::VerdictType::OTHER_GAME: {
 			BuildIdentity const host = Build_Identity_Decode(answer.Host.Build);
@@ -84,6 +88,9 @@ std::string Waiting_Text(void)
 {
 	if (Client.State() == WatchStream::ClientState::CONNECTING) {
 		return("Connecting to the host.");
+	}
+	if (std::optional<int> const percent = Client.Header_Percent()) {
+		return("Receiving the match: " + std::to_string(*percent) + "%");
 	}
 	return("The match is shown with a delay. It starts in " + Watch_Clock_Text(Client.Seconds_Left()) + ".");
 }
@@ -167,7 +174,8 @@ ReplayFile::WriterClass::ListenerType Watch_Live_Open(void)
 		return(nullptr);
 	}
 	IsServing = true;
-	DebugString("WATCH serving this match on port %u with a delay of %d seconds\n", static_cast<unsigned int>(Server.Port()), Watch_Live_Delay());
+	DebugString("WATCH serving this match on port %u with a delay of %d seconds to at most %d spectators\n", static_cast<unsigned int>(Server.Port()),
+		Watch_Live_Delay(), settings.WatcherLimit);
 	return([](std::vector<std::uint8_t> const & bytes) { Server.Append(bytes); });
 }
 
@@ -188,10 +196,27 @@ bool Watch_Live_Is_Serving(void)
 }
 
 
+std::vector<WatchStream::WatcherType> Watch_Live_Spectators(void)
+{
+	return(Watch_Live_Is_Serving() ? Server.List() : std::vector<WatchStream::WatcherType>());
+}
+
+
+void Watch_Live_Remove(std::uint32_t id)
+{
+	for (WatchStream::WatcherType const & who : Watch_Live_Spectators()) {
+		if (who.ID == id) {
+			DebugString("WATCH the host removed spectator %s at %s on frame %d\n", who.Name.c_str(), Address_Text(who.Address).c_str(), Frame);
+			Server.Remove(id);
+		}
+	}
+}
+
+
 bool Watch_Live_Connect(std::string const & host, std::uint16_t port, ReplayFile::ReplayType & replay, int & decided_frame, std::string & fault)
 {
 	DebugString("WATCH connecting to %s port %u\n", host.c_str(), static_cast<unsigned int>(port));
-	Client.Start(host, port, Own_Identity());
+	Client.Start(host, port, Own_Identity(), Session.Handle);
 
 	bool const arrived = UI_Cancel_Box(Waiting_Text(), [](std::string & text) {
 		text = Waiting_Text();
@@ -213,6 +238,10 @@ bool Watch_Live_Connect(std::string const & host, std::uint16_t port, ReplayFile
 
 			case WatchStream::ClientEnd::REFUSED:
 				fault = Refusal_Text(Client.Answer());
+				break;
+
+			case WatchStream::ClientEnd::REMOVED:
+				fault = REMOVED_TEXT;
 				break;
 
 			default:
@@ -254,6 +283,9 @@ WatchLiveState Watch_Live_Take(ReplayFile::ReplayType & replay, int & decided_fr
 
 		case WatchStream::ClientEnd::STOPPED:
 			return(WatchLiveState::STOPPED);
+
+		case WatchStream::ClientEnd::REMOVED:
+			return(WatchLiveState::REMOVED);
 
 		case WatchStream::ClientEnd::DAMAGED:
 			return(WatchLiveState::DAMAGED);

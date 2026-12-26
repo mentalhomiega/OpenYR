@@ -808,9 +808,7 @@ void Net2Join_Game(void)
 {
 	if (Net2Can_Watch_Game()) {
 		IPXAddressClass const & address = Session.Games[CurGame]->Address;
-		uint32_t const ip = address.Get_IP();
-		unsigned char const * const parts = reinterpret_cast<unsigned char const *>(&ip);	// The address and the port are in network order.
-		Watched_Host = std::to_string(parts[0]) + "." + std::to_string(parts[1]) + "." + std::to_string(parts[2]) + "." + std::to_string(parts[3]);
+		Watched_Host = Address_Text(address.Get_IP());
 		Watched_Port = Socket_Network_Port(address.Get_Port());
 		_netresponse = UI_NET_CANCEL;
 		return;

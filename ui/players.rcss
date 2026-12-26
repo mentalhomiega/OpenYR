@@ -24,7 +24,7 @@
 	margin-top: -109dp;
 }
 
-.many #reveal
+.many #reveal, .served #reveal
 {
 	height: 446dp;
 	margin-top: -223dp;
@@ -78,6 +78,33 @@
 .many .row button, .many .row .col-action
 {
 	height: 20dp;
+}
+
+/* Spectators come and go, so the table keeps its height and the Close button its place. */
+.served #table
+{
+	height: 340dp;
+}
+
+/* The late spectators under the players, which the host of the match sees. */
+#spectators
+{
+	margin-top: 8dp;
+}
+
+#spectators .heading, #spectators .nobody
+{
+	height: 20dp;
+	line-height: 20dp;
+	padding: 0 6dp 0 6dp;
+}
+
+.col-address
+{
+	flex: 0 0 auto;
+	width: 168dp;
+	height: 17dp;
+	line-height: 17dp;
 }
 
 .row .chip

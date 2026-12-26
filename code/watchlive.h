@@ -9,10 +9,13 @@
 
 #pragma once
 
+#include "netglobal.h"
 #include "replayfile.h"
+#include "watchstream.h"
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 /*
  * Watching a network match that is already running. The host's game serves the match it records, as watchstream.h
@@ -49,6 +52,13 @@ void Watch_Live_Finish(bool in_sync, bool has_result);
 // Can somebody start to watch the match in play here? False once it has ended, though the rest of it may still go out.
 bool Watch_Live_Is_Serving(void);
 
+// Who watches the match in play here, in the order they came, and nobody when it is not served.
+std::vector<WatchStream::WatcherType> Watch_Live_Spectators(void);
+
+// Ends the view of that spectator and keeps everybody at the same address out for the rest of the match, which itself takes no
+// notice.
+void Watch_Live_Remove(std::uint32_t id);
+
 // Connects to the host of a running match and waits, with a box the player can cancel, until its first bytes are here.
 // decided_frame is set as by Watch_Live_Take. False when the player cancelled, which leaves fault empty, or with the reason in
 // fault.
@@ -59,6 +69,7 @@ enum class WatchLiveState
 	OPEN,
 	COMPLETE,		// The host sent everything up to the end of its recording.
 	STOPPED,		// The host ended the stream before that.
+	REMOVED,		// The host removed this spectator.
 	LOST,			// The connection broke.
 	DAMAGED,		// The host sent something that is no part of a replay.
 };
