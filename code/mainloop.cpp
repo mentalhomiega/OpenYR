@@ -512,9 +512,24 @@ void Rounding_Test_Set(char const * mode)
 }
 
 
+// How often the view is drawn while a replay skips ahead or catches up with its match, in nanoseconds.
+static constexpr std::int64_t CATCH_UP_DRAW_INTERVAL = 100000000;
+static std::int64_t LastViewDrawn = 0;
+
+
+/// <summary>
+/// Whether this pass draws the view and brings the interface's documents up to date. While a replay skips ahead or catches up
+/// with its match, few passes do, because the match itself needs the time.
+/// </summary>
+static bool Is_View_Due(void)
+{
+	return(!Replay_Is_Catching_Up() || Monotonic_Nanoseconds() - LastViewDrawn >= CATCH_UP_DRAW_INTERVAL);
+}
+
+
 static void Process_Player_Input(void)
 {
-	{
+	if (Is_View_Due()) {
 		PerfScope ui_scope(PERF_FRAME_UI);
 		UIShell.Tick();
 	}
@@ -530,21 +545,15 @@ static void Process_Player_Input(void)
 }
 
 
-// How often the view is drawn while a spectator catches up with a match, in nanoseconds.
-static constexpr std::int64_t CATCH_UP_DRAW_INTERVAL = 100000000;
-
 static void Render_Match_View(void)
 {
 	Update_Fogged_Objects();
 	if (!AgentBridge_Skip_Render()) {
-		std::int64_t const render_start = Monotonic_Nanoseconds();
-
-		// A spectator who catches up needs the time for the match itself.
-		static std::int64_t last_drawn = 0;
-		if (Replay_Is_Catching_Up() && render_start - last_drawn < CATCH_UP_DRAW_INTERVAL) {
+		if (!Is_View_Due()) {
 			return;
 		}
-		last_drawn = render_start;
+		std::int64_t const render_start = Monotonic_Nanoseconds();
+		LastViewDrawn = render_start;
 		Map.Render();
 		Note_Render_Cost((Monotonic_Nanoseconds() - render_start) / 1e6);
 	}
