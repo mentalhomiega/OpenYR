@@ -885,6 +885,24 @@ body.lobby .chip
 	border-radius: 2dp;
 }
 
+/* The swatch stands clear of the button's cut corner at the lower left. */
+body.lobby .colour-button, body.netgame #color-pick
+{
+	padding: 0 8dp;
+}
+
+body.lobby .colour-button .chip, body.netgame #color-pick .chip
+{
+	height: 12dp;
+	width: 14dp;
+	margin-right: 8dp;
+}
+
+body.lobby .colour-name, body.netgame #color-pick .colour-name
+{
+	top: 0;
+}
+
 body.lobby #switches
 {
 	margin-top: 12dp;

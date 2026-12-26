@@ -163,7 +163,7 @@
 	min-width: 0;
 	height: 24dp;
 	margin: 0;
-	padding: 2dp 4dp 0 4dp;
+	padding: 0 4dp;
 	text-align: left;
 }
 
@@ -180,6 +180,9 @@
 	white-space: nowrap;
 	text-overflow: ellipsis;
 	line-height: 17dp;
+	/* The font's letters sit high in their line. */
+	position: relative;
+	top: 1dp;
 }
 
 .slot.off .chip
