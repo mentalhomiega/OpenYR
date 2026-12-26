@@ -42,7 +42,7 @@
 						</select>
 					</div>
 					<div class="cell col-color">
-						<button class="colour-button" data-attr-id="'swatch' + row" data-attrif-disabled="!slot.playing || slot.locked" data-attr-tip="slot.colortip" data-attr-desc="slot.locked ? slot.note : 'The color of this seat. Opens the color picker.'" data-event-click="queue('pickopen', row)"><span class="chip" data-style-background-color="slot.swatch"></span><span class="colour-name">{{slot.colorname}}</span></button>
+						<button class="colour-button" data-attr-id="'swatch' + row" data-attrif-disabled="!slot.playing || slot.locked" data-attr-tip="slot.colortip" data-attr-desc="slot.locked ? slot.note : 'The color of this seat. Opens the color picker.'" data-event-click="queue('pickopen', row)"><span class="chip" data-style-background-color="slot.swatch"></span><span class="stripe" data-style-image-color="slot.swatch"></span><span class="colour-name">{{slot.colorname}}</span></button>
 					</div>
 					<div class="cell col-start">
 						<select class="pick start" data-attr-id="'start' + row" data-attrif-disabled="!slot.playing || slot.locked || startslocked" data-attr-desc="slot.locked ? slot.note : 'Where this seat starts on the map. Random picks a free start when the game starts.'" data-event-change="queue('slotstart', row, ev.value)">

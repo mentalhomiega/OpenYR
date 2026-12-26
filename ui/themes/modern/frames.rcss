@@ -31,6 +31,8 @@
 	btn-pri-inner: 485px 27px 36px 36px;
 	btn-focus: 550px 0px 90px 90px;
 	btn-focus-inner: 577px 27px 36px 36px;
+	btn-stripe: 734px 0px 22px 90px;
+	btn-stripe-inner: 742px 27px 6px 36px;
 }
 
 body
@@ -202,6 +204,18 @@ body.titlemenu.keys #content > button:focus
 	border-color: transparent;
 	decorator: ninepatch(btn-focus, btn-focus-inner), ninepatch(btn, btn-inner);
 	image-color: var(--t-accent-strong);
+}
+
+/* The color stripe of a lobby's color button: the inside of the button's frame, up to where the cut corner ends. */
+body.lobby .colour-button .stripe, body.netgame #color-pick .stripe
+{
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 7.333dp;
+	decorator: ninepatch(btn-stripe, btn-stripe-inner);
 }
 
 /* Square corners on the small parts. */

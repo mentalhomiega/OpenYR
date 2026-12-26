@@ -180,10 +180,10 @@ struct UINetLobbyState
 	/// The free color, zero for the stock color at Color, and the picker over the lobby.
 	unsigned int CustomColor = 0;
 	/// What the color button shows: its name, its hover tip with the full name of a free color, and
-	/// the inline style of its swatch.
+	/// its swatch as a CSS color.
 	std::string ColorName;
 	std::string ColorTip;
-	std::string ColorStyle;
+	std::string ColorSwatch;
 	/// Is this person watching? The color button then says so and shows no swatch.
 	bool Watching = false;
 	UIColorPickState Picker;

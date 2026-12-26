@@ -22,7 +22,7 @@
 		<option data-for="entry : sides" data-attr-value="it_index" data-attrif-selected="it_index == side" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
 	</select>
 	<span class="caption" id="cap-color">Color<span class="colon">:</span></span>
-	<button id="color-pick" class="mid" desc="Your color. Opens the color picker." data-attr-tip="colortip" data-event-click="queue('pickopen')"><span class="chip" data-attr-style="colorstyle"></span><span class="colour-name">{{colorname}}</span></button>
+	<button id="color-pick" class="mid" desc="Your color. Opens the color picker." data-attr-tip="colortip" data-event-click="queue('pickopen')"><span class="chip" data-style-background-color="colorswatch"></span><span class="stripe" data-style-image-color="colorswatch"></span><span class="colour-name">{{colorname}}</span></button>
 
 	<span class="caption" id="cap-players">Players<span class="colon">:</span></span>
 	<div id="seatbar" data-if="seatrow && host">

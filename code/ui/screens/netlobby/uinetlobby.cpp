@@ -38,6 +38,10 @@ UINetLobbyPresenterClass::UINetLobbyPresenterClass(UINetLobbyServiceClass & serv
 }
 
 
+/// The swatch of a player without a color: Random, or a spectator.
+static char const * const NoSwatch = "transparent";
+
+
 /// <summary>
 /// Brings the color button's name and swatch in line with the player's color.
 /// </summary>
@@ -53,11 +57,11 @@ static void Settle_Colour(UINetLobbyState & state)
 
 	std::string const swatch = state.CustomColor != 0 ? UI_Color_CSS(Player_Color_Preview(state.CustomColor))
 		: (listed ? state.Colors[state.Color].Color : std::string());
-	state.ColorStyle = swatch.empty() ? std::string() : "background-color: " + swatch;
+	state.ColorSwatch = swatch.empty() ? NoSwatch : swatch;
 	if (state.Watching) {
 		state.ColorName = Spectator_Word();
 		state.ColorTip = "A spectator takes no color.";
-		state.ColorStyle.clear();
+		state.ColorSwatch = NoSwatch;
 	}
 }
 
@@ -705,7 +709,7 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 		virtual void Sync(void) override
 		{
 			Sync_Shared();
-			Dirty({"host", "side", "sidetip", "teams", "team", "starts", "start", "colorname", "colortip", "colorstyle",
+			Dirty({"host", "side", "sidetip", "teams", "team", "starts", "start", "colorname", "colortip", "colorswatch",
 				"mapname", "bases", "crates", "shortgame", "allies", "truce", "fog", "bridges", "engineer",
 				"redeploy", "superweapons", "buildoffally", "laterow", "latespectators", "latetip", "unlimitedspectators", "unlimitedtip", "speed", "seatrow", "seatnote", "extraseats", "canaddseat", "canremoveseat", "aiplayersmax", "aiplayers", "ailevel", "ailocked", "sides", "units", "tech", "credits", "canaccept", "cango", "goforces", "forceopen", "forcetext",
 				"declared", "modeson", "baseslocked", "allieslocked", "modes", "mode", "modetip", "settingrows", "pins"});
@@ -752,7 +756,7 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 				&& model.Bind("sidetip", &state.SideTip)
 				&& model.Bind("colorname", &state.ColorName)
 				&& model.Bind("colortip", &state.ColorTip)
-				&& model.Bind("colorstyle", &state.ColorStyle)
+				&& model.Bind("colorswatch", &state.ColorSwatch)
 				&& Bind_Color_Picker(model, state.Picker)
 				&& model.Bind("mapname", &state.MapName)
 				&& model.Bind("pins", &state.Pins)

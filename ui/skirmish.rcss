@@ -154,6 +154,12 @@
 	border: 1dp #00000099;
 }
 
+/* The modern style shows the color as a stripe in place of the square. */
+.stripe
+{
+	display: none;
+}
+
 /* The color button shows the seat's swatch and its name, and opens the free color picker. */
 .colour-button
 {

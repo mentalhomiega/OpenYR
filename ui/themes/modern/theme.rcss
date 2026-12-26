@@ -885,17 +885,20 @@ body.lobby .chip
 	border-radius: 2dp;
 }
 
-/* The swatch stands clear of the button's cut corner at the lower left. */
+/* The player's color is a stripe at the button's left that follows the cut corner (its shape is in frames.rcss). */
 body.lobby .colour-button, body.netgame #color-pick
 {
-	padding: 0 8dp;
+	padding: 0 8dp 0 14dp;
+}
+
+body.lobby .colour-button
+{
+	position: relative;
 }
 
 body.lobby .colour-button .chip, body.netgame #color-pick .chip
 {
-	height: 12dp;
-	width: 14dp;
-	margin-right: 8dp;
+	display: none;
 }
 
 body.lobby .colour-name, body.netgame #color-pick .colour-name

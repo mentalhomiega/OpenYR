@@ -69,6 +69,11 @@
 	text-align: left;
 }
 
+#color-pick .stripe
+{
+	display: none;
+}
+
 #color-pick .chip
 {
 	margin-right: 4dp;

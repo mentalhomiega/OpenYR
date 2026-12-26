@@ -35,6 +35,10 @@ FRAMES = {
 }
 
 
+# The color stripe at a button's left: the inside of the 'btn' frame up to where the cut corner ends, in white. Sheet pixels.
+STRIPE_WIDTH = 22
+
+
 def shape(size, cut, inset):
     c = max(cut - inset * 0.586, 0)
     low, high = inset, size - inset
@@ -63,10 +67,18 @@ def draw(size, cut, line, gap, grey, alpha, bar):
     return image.resize((size * SCALE, size * SCALE), Image.LANCZOS)
 
 
+def draw_stripe():
+    size, cut, line = FRAMES['btn'][:3]
+    k = SCALE * SUPER
+    image = Image.new('RGBA', (size * k, size * k), (255, 255, 255, 0))
+    ImageDraw.Draw(image).polygon([(x * k, y * k) for x, y in shape(size, cut, line)], fill=(255, 255, 255, 255))
+    return image.resize((size * SCALE, size * SCALE), Image.LANCZOS).crop((0, 0, STRIPE_WIDTH, size * SCALE))
+
+
 def main():
     default = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'ui', 'pframes.png')
     output = sys.argv[1] if len(sys.argv) > 1 else default
-    width = sum(frame[0] for frame in FRAMES.values()) * SCALE + (len(FRAMES) - 1) * 2
+    width = sum(frame[0] for frame in FRAMES.values()) * SCALE + len(FRAMES) * 2 + STRIPE_WIDTH
     height = max(frame[0] for frame in FRAMES.values()) * SCALE
     sheet = Image.new('RGBA', (width, height), (0, 0, 0, 0))
     left = 0
@@ -74,6 +86,9 @@ def main():
         sheet.paste(draw(*frame), (left, 0))
         print('%s: %dpx %dpx %dpx %dpx' % (name, left, 0, frame[0] * SCALE, frame[0] * SCALE))
         left += frame[0] * SCALE + 2
+    stripe = draw_stripe()
+    sheet.paste(stripe, (left, 0))
+    print('btn-stripe: %dpx %dpx %dpx %dpx' % (left, 0, stripe.width, stripe.height))
     sheet.save(output, optimize=True)
 
 
