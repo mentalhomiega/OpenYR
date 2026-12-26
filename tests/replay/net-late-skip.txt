@@ -1,0 +1,14 @@
+; A late spectator who pauses, skips within what has arrived and asks for more than that. For -ScriptW of scripts/run_netsync.ps1.
+; Run: scripts/run_netsync.ps1 -ScriptA tests/replay/net-late-a.txt -ScriptW tests/replay/net-late-skip.txt -AI 2 -Seconds 110 -Watchers 1 -WatchDelay 10 -WatchAfter 45
+; Expected: every skip stops at most 180 frames (4 seconds) before the last frame that has arrived, the one three seconds after another gets only as far as came since,
+; no tick differs from side A's and "REPLAY result: MATCH".
+100 replayskip 5
+300 replayskip 3600
+301 replayskip state
+700 command ReplayPause
+ui wait 45000
+ui command ReplaySkipOne
+ui wait 3000
+ui command ReplaySkipFive
+ui wait 6000
+ui command ReplayPause

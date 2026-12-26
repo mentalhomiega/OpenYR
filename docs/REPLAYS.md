@@ -45,14 +45,45 @@ A person who watches a replay sees the whole map and, in the modern interface st
 
 During playback the orders the player gives have no effect, as [Playback](#playback) describes. The view, the selection and the menus still respond, and the options menu's Leave Replay ends the playback. Saving, loading and surrendering are not offered. A click on the map selects and inspects but gives no order, the order commands (stop, guard, deploy, scatter, cheer, repair, sell, planning, waypoints, attack-move, quick save and load) do nothing, and the sidebar's orders are discarded with the other events.
 
-A label at the top of the view, right of the clock in the modern interface style, shows the frame played of the frames recorded, and `paused`, `fast` or `ended`. At the last recorded frame the playback pauses, so that the map can still be looked at. Two commands in the keyboard bindings control the speed, so a player can rebind them:
+A label at the top of the view, right of the clock in the modern interface style, shows the frame played of the frames recorded, and `paused`, `fast` or `ended`. At the last recorded frame the playback pauses, so that the map can still be looked at. These commands control the playback. They are in the keyboard bindings, so a player can rebind them:
 
 | Command | Default key | Effect |
 | --- | --- | --- |
 | `ReplayPause` | Pause | Stops the frames; the view and the menus keep working |
 | `ReplayFast` | Numeric keypad plus | Plays without the frame limit of the game speed; a second press returns to the game speed |
+| `ReplaySkipOne` | Shift and numeric keypad plus | Skips 1 minute of the match |
+| `ReplaySkipFive` | Ctrl and numeric keypad plus | Skips 5 minutes of the match |
+| `ReplayGoTo` | Ctrl+G | Asks for a time of the match and skips to it; cancels a skip that runs |
 
-Keyboard files saved before version 6 gain these keys when they name no other command on them.
+Keyboard files saved before version 6 gain the first two keys, and files before version 9 the other three, when they name no other command on them.
+
+### Skipping ahead
+
+In the modern interface style the buttons `+1 min`, `+5 min` and `Go to` stand left of the match clock and do what the three keys do. A frame too narrow for all three shows the ones nearest the clock, `Go to` last to go: at 640x480 none fits, and the keys remain. The classic interface style has the keys.
+
+`Go to` opens a small box that says where the replay is and where it ends, and takes a time as minutes (`12`), minutes and seconds (`12:30`) or hours, minutes and seconds (`1:02:05`). The match stands still while the box is open. A time that has passed is refused in the box, because a replay only goes forward. A time past the end goes to the end.
+
+A skip runs every frame up to its target, so each recorded hash on the way is compared as in a playback without skips. It uses the path on which a late spectator catches up: no frame limit, ten pictures a second and no sounds. It ends before the target frame runs, and the replay then goes on playing or stays paused, as it was before. Meanwhile:
+
+- The label reads `Skip to 12:00 - 34%`, the target and how much of the way is done, and the clock beside it shows the time reached. The classic interface style has no clock, so there it reads `Skipping 4:12 to 12:00 - 34%`.
+- `Go to` reads `Cancel`. It stops the skip at the frame reached, and the replay goes on as before the skip. `ReplayPause` stops it there and leaves the replay paused.
+- `+1 min` and `+5 min` add to the target.
+- The menus open and Leave Replay works. The skip stands still while a menu is open.
+
+The match clock shows the time of the frame at the game speed or the network frame rate the recording holds, whatever the speed of the playback. `MatchTimeClass` in `code/matchtime.h` turns frames into times and back. The debug log gets a `REPLAY skip from frame` line for each press and one with the frame, the number of frames and the time it took when the skip ends.
+
+A late spectator of a live match has the same buttons. A skip goes at most to 4 seconds before the end of what has arrived, which is what a spectator who caught up has in hand. The host sends nothing before its delay has passed, so a skip shows nothing early.
+
+How long a skip takes depends on how much is on the map. We measured it at 1920x1080 on one PC (26 December 2026):
+
+| Match | Skipped | Took | Match minutes in a minute |
+| --- | --- | --- | --- |
+| One person and three computer players, the first 4.4 minutes | 11,899 frames | 1.6 s | 160 |
+| Eight computer players on XMP22S8, 26 minutes | 70,099 frames | 38 s | 40 |
+
+In the second match 5 minutes took 3.5 seconds at the start and 7.7 seconds from minute 5 on. The match itself (`Logic.AI`) is 77% of that time, the ten pictures a second about 8%, and the comparison of the hashes does not show. The interface's documents are brought up to date only in the passes that draw. Before that they took another 15%.
+
+`tests/replay/playback-skip.txt`, `playback-skip-paused.txt` and `playback-skip-leave.txt` prove the skips, `playback-long-skip.txt` measures them, `net-playback-skip.txt` skips in the recording of a network match and `net-late-skip.txt` as a late spectator. `tests/autotest/replay-skip-absent.txt` checks that a match has none of it, and `tests/matchtime` pins the times.
 
 ## Playback
 
@@ -79,7 +110,7 @@ The host's game serves the recording of the match as it is made, whether or not 
 | The bytes: `WriterClass` hands its header and then blocks of whole records to a listener, and `Parse_Live_Header` and `Append_Live` make a growing replay of them | `code/replayfile.*` |
 | The server and the client, with every limit below. Neither knows the engine | `code/watchstream.*` |
 | Who serves, who may watch, and what the player is told | `code/watchlive.*` |
-| How playback keeps up: `Replay_Serve_Live` | `code/replay.cpp` |
+| How playback keeps up: `Replay_Serve_Playback` | `code/replay.cpp` |
 
 The transfer runs over TCP on the port number the game's UDP socket has, on a thread of its own at each end. The game thread only copies a block of records into memory twice a second. Each message is a type byte, a 32-bit length and that many bytes:
 

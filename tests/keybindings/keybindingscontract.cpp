@@ -370,14 +370,15 @@ void Test_Grid_Modifier(void)
 	// A version 3 Classic file gains attack move, the replay keys and the overlay key, and a version 4 file is taken as saved.
 	std::vector<HotkeyEntry> classic = { { "CenterBase", 36 } };
 	Upgrade_Hotkeys(classic, 3, KEYBOARD_SCHEME_CLASSIC);
-	Check(Find(classic, "GridBuildModifier") == nullptr && classic.size() == 7 && Key_Of(classic, "AttackMove") == 0x300
+	Check(Find(classic, "GridBuildModifier") == nullptr && classic.size() == 10 && Key_Of(classic, "AttackMove") == 0x300
 		&& Key_Of(classic, "ReplayPause") == 19 && Key_Of(classic, "ReplayFast") == 107 && Key_Of(classic, "PerfOverlay") == KEY_PERF_OVERLAY,
 		"a version 3 Classic file gains no grid modifier, only attack move, the replay keys and the overlay key");
+	Check(Key_Of(classic, "ReplaySkipOne") == 363 && Key_Of(classic, "ReplaySkipFive") == 619 && Key_Of(classic, "ReplayGoTo") == 583, "a version 3 Classic file gains the keys that skip ahead in a replay");
 
 	// A version 5 file gains the replay keys when it does not name the commands and the keys are free, and keeps what it names.
 	std::vector<HotkeyEntry> five = { { "CenterBase", 36 }, { "ReplayFast", 120 } };
 	Upgrade_Hotkeys(five, 5, KEYBOARD_SCHEME_CLASSIC);
-	Check(five.size() == 6 && Key_Of(five, "ReplayPause") == 19 && Key_Of(five, "ReplayFast") == 120, "a version 5 file gains the replay pause key and keeps the fast key it names");
+	Check(five.size() == 9 && Key_Of(five, "ReplayPause") == 19 && Key_Of(five, "ReplayFast") == 120, "a version 5 file gains the replay pause key and keeps the fast key it names");
 	std::vector<HotkeyEntry> held = { { "Options", 19 } };
 	Upgrade_Hotkeys(held, 5, KEYBOARD_SCHEME_CLASSIC);
 	Check(Find(held, "ReplayPause") == nullptr && Key_Of(held, "ReplayFast") == 107, "a replay key that another command holds is not given");
@@ -385,10 +386,10 @@ void Test_Grid_Modifier(void)
 	// A version 6 file gains only the overlay key, in either scheme, unless it names the command or another command holds the key.
 	std::vector<HotkeyEntry> six = { { "CenterBase", 36 }, { "ToggleAlliance", 73 } };
 	Upgrade_Hotkeys(six, 6, KEYBOARD_SCHEME_MODERN);
-	Check(six.size() == 5 && Key_Of(six, "PerfOverlay") == KEY_PERF_OVERLAY && Key_Of(six, "ToggleAlliance") == 73, "a version 6 Modern file gains the overlay key and the quick keys and keeps its alliance key");
+	Check(six.size() == 8 && Key_Of(six, "PerfOverlay") == KEY_PERF_OVERLAY && Key_Of(six, "ToggleAlliance") == 73, "a version 6 Modern file gains the overlay key and the quick keys and keeps its alliance key");
 	std::vector<HotkeyEntry> six_named = { { "PerfOverlay", 123 } };
 	Upgrade_Hotkeys(six_named, 6, KEYBOARD_SCHEME_CLASSIC);
-	Check(six_named.size() == 3 && Key_Of(six_named, "PerfOverlay") == 123, "a version 6 file keeps the overlay key it names");
+	Check(six_named.size() == 6 && Key_Of(six_named, "PerfOverlay") == 123, "a version 6 file keeps the overlay key it names");
 	std::vector<HotkeyEntry> six_taken = { { "Options", KEY_PERF_OVERLAY } };
 	Upgrade_Hotkeys(six_taken, 6, KEYBOARD_SCHEME_CLASSIC);
 	Check(Find(six_taken, "PerfOverlay") == nullptr, "an overlay key that another command holds is not given");
@@ -396,19 +397,27 @@ void Test_Grid_Modifier(void)
 	// A version 7 file gains the quick save and load keys, keeps one it names and is not given a key another command holds.
 	std::vector<HotkeyEntry> seven = { { "QuickSave", 120 }, { "Options", KEY_QUICK_LOAD } };
 	Upgrade_Hotkeys(seven, 7, KEYBOARD_SCHEME_CLASSIC);
-	Check(seven.size() == 2 && Key_Of(seven, "QuickSave") == 120 && Find(seven, "QuickLoad") == nullptr, "a version 7 file keeps what it names and holds");
+	Check(seven.size() == 5 && Key_Of(seven, "QuickSave") == 120 && Find(seven, "QuickLoad") == nullptr, "a version 7 file keeps what it names and holds");
 	std::vector<HotkeyEntry> plain = { { "CenterBase", 36 } };
 	Upgrade_Hotkeys(plain, 7, KEYBOARD_SCHEME_MODERN);
-	Check(plain.size() == 4 && Key_Of(plain, "QuickSave") == KEY_QUICK_SAVE && Key_Of(plain, "QuickLoad") == KEY_QUICK_LOAD,
+	Check(plain.size() == 7 && Key_Of(plain, "QuickSave") == KEY_QUICK_SAVE && Key_Of(plain, "QuickLoad") == KEY_QUICK_LOAD,
 		"a version 7 file gains the quick save and load keys");
 	std::vector<HotkeyEntry> current = { { "CenterBase", 36 } };
 	Upgrade_Hotkeys(current, KEYBOARD_DEFAULTS_VERSION, KEYBOARD_SCHEME_MODERN);
 	Check(current.size() == 1, "a version 4 file gets no defaults for the commands it omits");
 
+	// A version 8 file gains the keys that skip ahead in a replay, keeps one it names and is not given a key another command holds.
+	for (KeyboardScheme const scheme : {KEYBOARD_SCHEME_CLASSIC, KEYBOARD_SCHEME_MODERN}) {
+		std::vector<HotkeyEntry> eight = { { "CenterBase", 36 }, { "ReplaySkipOne", 120 }, { "Options", 583 } };
+		Upgrade_Hotkeys(eight, 8, scheme);
+		Check(eight.size() == 4 && Key_Of(eight, "ReplaySkipOne") == 120 && Key_Of(eight, "ReplaySkipFive") == 619 && Find(eight, "ReplayGoTo") == nullptr,
+			"a version 8 file gains the free keys that skip ahead in a replay");
+	}
+
 	// A version 7 file gains the Modern alliance key, unless another command holds it. Classic keeps a removed A removed.
 	std::vector<HotkeyEntry> seven_modern = { { "CenterBase", 36 } };
 	Upgrade_Hotkeys(seven_modern, 7, KEYBOARD_SCHEME_MODERN);
-	Check(seven_modern.size() == 4 && Key_Of(seven_modern, "ToggleAlliance") == 74, "a version 7 Modern file gains the alliance key");
+	Check(seven_modern.size() == 7 && Key_Of(seven_modern, "ToggleAlliance") == 74, "a version 7 Modern file gains the alliance key");
 	std::vector<HotkeyEntry> seven_taken = { { "Options", 74 } };
 	Upgrade_Hotkeys(seven_taken, 7, KEYBOARD_SCHEME_MODERN);
 	Check(Find(seven_taken, "ToggleAlliance") == nullptr, "an alliance key that another command holds is not given");

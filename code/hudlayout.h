@@ -65,6 +65,7 @@ enum HudElementId : int
 	HUD_WATCH_VALUES,
 	HUD_WATCH_CARD,
 	HUD_WATCH_OUT,
+	HUD_WATCH_SKIP,
 	HUD_ELEMENT_COUNT
 };
 
@@ -123,7 +124,8 @@ enum class HudMeasure : unsigned char
 	WATCH_VIEWS_HEIGHT,	// The menu under the minimap, with its list while that is open.
 	WATCH_VALUES_HEIGHT,
 	WATCH_CARD_HEIGHT,
-	WATCH_OUT_HEIGHT	// The notice for a player who is out of the match.
+	WATCH_OUT_HEIGHT,	// The notice for a player who is out of the match.
+	WATCH_SKIP_WIDTH	// The buttons that skip ahead in a replay, as many as find room.
 };
 
 
@@ -258,6 +260,7 @@ struct HudWatchInput
 	int ValuesHeight = 0;
 	int CardHeight = 0;
 	int OutHeight = 0;
+	int SkipWidth = 0;
 	int TextTop = 0;		// How far the messages and counts at the top left move down, at the HUD size in force.
 };
 

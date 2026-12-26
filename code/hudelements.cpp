@@ -399,6 +399,12 @@ constexpr HudElementType Elements[] = {
 		.Modern = Laid_Out(At(HUD_SCREEN, CENTER, CENTER, 0, Fixed(WATCH_OUT_WIDTH)), At(HUD_SCREEN, END, END, -HUD_MARGIN, Measured(HudMeasure::WATCH_OUT_HEIGHT))),
 		.FollowsHudScale = true, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::SPECTATOR,
 	},
+	{
+		// The buttons of a replay that skip ahead, left of the match clock.
+		.Id = HUD_WATCH_SKIP, .Name = "watch-skip", .Kind = HudKind::DOCUMENT,
+		.Modern = Laid_Out(At(HUD_WATCH_CLOCK, START, END, -WATCH_GAP, Measured(HudMeasure::WATCH_SKIP_WIDTH)), At(HUD_WATCH_CLOCK, START, START, 0, Fixed(WATCH_BAR_HEIGHT))),
+		.FollowsHudScale = true, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::SPECTATOR,
+	},
 };
 
 // The Interface page's presets, in the order it shows them.

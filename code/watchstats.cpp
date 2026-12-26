@@ -67,23 +67,21 @@ std::vector<WatchPlayer> Players;
 std::int64_t NextRead = 0;
 constexpr std::int64_t READ_NANOSECONDS = 250000000;
 
-// The match clock of a skirmish or a replay: the frames counted so far, each at the length the game speed gave it.
+// The match clock of a skirmish: the frames counted so far, each at the length the game speed gave it.
 double ClockNanoseconds = 0.0;
 int ClockFrame = 0;
 
 
 bool Clock_Follows_Frames(void)
 {
-	return(Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH || Replay_Is_Playing());
+	return(!Replay_Is_Playing() && (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH));
 }
 
 
 void Advance_Clock(void)
 {
 	if (Clock_Follows_Frames() && Frame > ClockFrame) {
-		bool const solo = Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH;
-		NetTiming::FramePeriod const period = solo ? NetTiming::Solo_Frame_Period(Options.GameSpeed, Session.Type == GAME_NORMAL, Options.ClassicGameSpeeds)
-			: NetTiming::Frame_Period_For_Rate(std::clamp(Session.DesiredFrameRate, 1, 60));
+		NetTiming::FramePeriod const period = NetTiming::Solo_Frame_Period(Options.GameSpeed, Session.Type == GAME_NORMAL, Options.ClassicGameSpeeds);
 		ClockNanoseconds += (double)period.Nanoseconds / std::max(1u, period.Frames) * (Frame - ClockFrame);
 		ClockFrame = Frame;
 	}
@@ -458,6 +456,9 @@ void Watch_Stats_Update(bool now_wanted)
 
 int Watch_Clock_Seconds(void)
 {
+	if (Replay_Is_Playing()) {
+		return(Replay_Match_Seconds());
+	}
 	if (Clock_Follows_Frames()) {
 		return((int)(ClockNanoseconds / 1e9));
 	}

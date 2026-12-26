@@ -28,6 +28,7 @@
 #include "tab.h"
 #include "ui/hud/uihud.h"
 #include "viewzoom.h"
+#include "watchhud.h"
 #include "wwfont.h"
 
 #include "color.hh"
@@ -235,6 +236,9 @@ const char * CCToolTip::ToolTip_Text(int id)
 {
 	if (Get_Mouse_State() < 0) {
 		return(NULL);
+	}
+	if (char const * const tip = Watch_Hud_Tip(id)) {
+		return(tip);
 	}
 	return(Map.Help_Text(id));
 }

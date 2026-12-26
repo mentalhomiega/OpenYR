@@ -2411,6 +2411,54 @@ registered_commands:
     source: code/init.cpp
     class: ReplayFastCommandClass
     guard: null
+- id: ReplaySkipOne
+  route_id: replayskipone
+  kind: registered
+  title: Skip 1 minute
+  description: Skips 1 minute ahead in a replay, or adds 1 minute to a skip that runs. It does nothing
+    in any other game.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: ReplaySkipOneCommandClass
+    guard: null
+- id: ReplaySkipFive
+  route_id: replayskipfive
+  kind: registered
+  title: Skip 5 minutes
+  description: Skips 5 minutes ahead in a replay, or adds 5 minutes to a skip that runs. It does nothing
+    in any other game.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: ReplaySkipFiveCommandClass
+    guard: null
+- id: ReplayGoTo
+  route_id: replaygoto
+  kind: registered
+  title: Go to time
+  description: Asks for a time of the match and skips ahead to it in a replay. While a skip runs it cancels
+    the skip. It does nothing in any other game.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: ReplayGoToCommandClass
+    guard: null
 - id: PerfOverlay
   route_id: perfoverlay
   kind: registered

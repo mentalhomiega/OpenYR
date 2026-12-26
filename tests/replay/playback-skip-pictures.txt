@@ -1,0 +1,28 @@
+; Pictures of the skip buttons, their tooltip, the box for a time and a skip that runs, in Replays/replay-computers.rep (record-computers.txt).
+; Expected: the buttons left of the clock ("+1 min", "+5 min", "Go to"; none at 640 wide) and the label right of it, with nothing cut or overlapping. A click on "+1 min"
+; starts a skip and a click on "Go to", which then reads "Cancel", ends it. No tooltip and no button is there in a normal match.
+; Run: scripts/run_autotest.ps1 -Script tests/replay/playback-skip-pictures.txt -Build agent125 -Map XMP03T4.MAP -Width 1280 -Height 720 -Seconds 300 -Filter "REPLAY|AUTOTEST|Exception"
+; Also at 3840x2160, with -Mods MentalOmega (on a recording made with it), and in the classic interface with -Settings "[Options]`nInterfaceStyle=Classic" at 640x480.
+0 playreplay replay-computers.rep
+200 tooltip skip-one
+203 windowshot skip-tip-one
+260 tooltip skip-time
+263 windowshot skip-tip-time
+300 hudclick skip-one
+310 hudclick skip-five
+800 windowshot skip-runs
+801 hudclick skip-time
+4000 replayskip state
+4001 windowshot skip-cancelled
+4100 command ReplayGoTo
+ui waitfor time 120
+ui wait 500
+ui shot skip-box
+ui set time 0:05
+ui key return
+ui wait 200
+ui shot skip-box-refused
+ui click cancel
+5000 replayskip 60
+5600 windowshot skip-label
+5601 quit

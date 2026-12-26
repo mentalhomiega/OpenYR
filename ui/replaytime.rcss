@@ -1,0 +1,81 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+
+#reveal
+{
+	width: 384dp;
+	height: 196dp;
+	top: 50%;
+	margin-top: -98dp;
+}
+
+#content
+{
+	padding: 19dp 33dp 0 33dp;
+}
+
+#title
+{
+	height: 17dp;
+	line-height: 17dp;
+	text-align: center;
+	text-transform: uppercase;
+}
+
+#place
+{
+	margin-top: 4dp;
+	height: 17dp;
+	line-height: 17dp;
+	text-align: center;
+}
+
+#entry
+{
+	display: flex;
+	align-items: center;
+	margin-top: 6dp;
+	height: 21dp;
+}
+
+#hint
+{
+	flex: 1 1 0;
+	white-space: nowrap;
+}
+
+#time
+{
+	width: 80dp;
+	height: 19dp;
+	line-height: 19dp;
+	margin: 0;
+}
+
+#fault
+{
+	margin-top: 4dp;
+	height: 17dp;
+	line-height: 17dp;
+	text-align: center;
+}
+
+#buttons
+{
+	display: flex;
+	justify-content: center;
+	margin-top: 6dp;
+}
+
+button
+{
+	width: 90dp;
+	margin: 0 12dp;
+}

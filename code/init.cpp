@@ -250,6 +250,7 @@
 #include "voc.h"
 #include "vox.h"
 #include "vqoption.h"
+#include "watchhud.h"
 #include "wave.h"
 #include "waypoint.h"
 #include "winstub.h"
@@ -6722,6 +6723,72 @@ class ReplayFastCommandClass : public CommandClass
 };
 
 
+class ReplaySkipOneCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("ReplaySkipOne");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Skip 1 minute");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String((TXT_INTERFACE)));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Skips 1 minute ahead in a replay, or adds 1 minute to a skip that runs. It does nothing in any other game.");
+		}
+
+		virtual void Execute(void) const {
+			Watch_Hud_Press_Skip(WatchSkip::ONE);
+		}
+};
+
+
+class ReplaySkipFiveCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("ReplaySkipFive");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Skip 5 minutes");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String((TXT_INTERFACE)));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Skips 5 minutes ahead in a replay, or adds 5 minutes to a skip that runs. It does nothing in any other game.");
+		}
+
+		virtual void Execute(void) const {
+			Watch_Hud_Press_Skip(WatchSkip::FIVE);
+		}
+};
+
+
+class ReplayGoToCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("ReplayGoTo");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Go to time");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String((TXT_INTERFACE)));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Asks for a time of the match and skips ahead to it in a replay. While a skip runs it cancels the skip. It does nothing in any other game.");
+		}
+
+		virtual void Execute(void) const {
+			Watch_Hud_Press_Skip(WatchSkip::TIME);
+		}
+};
+
+
 class PerfOverlayCommandClass : public CommandClass
 {
 	public:
@@ -7875,6 +7942,9 @@ static void Init_Commands(void)
 
 	AllCommands.Add(new ReplayPauseCommandClass);
 	AllCommands.Add(new ReplayFastCommandClass);
+	AllCommands.Add(new ReplaySkipOneCommandClass);
+	AllCommands.Add(new ReplaySkipFiveCommandClass);
+	AllCommands.Add(new ReplayGoToCommandClass);
 
 	AllCommands.Add(new PerfOverlayCommandClass);
 

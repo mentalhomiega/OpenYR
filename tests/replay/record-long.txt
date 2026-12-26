@@ -1,0 +1,8 @@
+; Records 26 minutes of a match of eight computer players on a large map, watched from a spectator's seat, to Replays/replay-long.rep, for playback-long-skip.txt.
+; Run: scripts/run_autotest.ps1 -Script tests/replay/record-long.txt -Build agent125 -Map XMP22S8.MAP -AIPlayers 8 -AICountries "0,5,8,2,6,1,9,3" -Uncapped -Seconds 3600 -Settings "[Settings]<newline>IsSpectator=yes<newline>AIDifficulty=2<newline>Credits=10000" -Filter "REPLAY|AUTOTEST|Exception"
+0 recordreplay replay-long.rep
+1 perflog 1
+10000 watchstats
+30000 watchstats
+50000 watchstats
+70200 quit

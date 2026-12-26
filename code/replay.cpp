@@ -29,11 +29,15 @@
 #include "houstype.h"
 #include "language/language.h"
 #include "mapgen.h"
+#include "matchtime.h"
 #include "mixfile.h"
 #include "modsync.h"
 #include "mods.h"
+#include "monotonic.h"
 #include "mouse.h"
 #include "msgbox.h"
+#include "netsemantic.h"
+#include "nettiming.h"
 #include "opents_build.h"
 #include "planning.h"
 #include "playerdisplay.h"
@@ -45,6 +49,8 @@
 #include "statehash.h"
 #include "strutil.h"
 #include "watchlive.h"
+#include "watchtable.h"
+#include "watchview.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -110,6 +116,16 @@ WatchLiveState LiveState = WatchLiveState::OPEN;
 int DecidedFrame = -1;
 bool IsStarved = false;
 bool IsCatchingUp = false;
+
+// The match time of each frame, with the changes of the frame rate that are known so far.
+MatchTimeClass MatchTime;
+std::size_t NextTimedEvent = 0;
+std::size_t NextTimedTiming = 0;
+
+// The frame the watcher skips to and the one the skip began on, or -1. The pause it interrupts stays in IsPaused.
+int SkipTarget = -1;
+int SkipBegin = -1;
+std::int64_t SkipClock = 0;
 
 // A spectator with nothing left to show waits for this many seconds of the match, and one further behind than the
 // host's delay by CATCH_UP_SECONDS runs without the frame limit until CAUGHT_UP_SECONDS are left.
@@ -427,6 +443,49 @@ int Playback_End(void)
 
 
 /// <summary>
+/// The last frame a skip may stop on: the one after the end of the recording, so that the last frame runs too. A match that is
+/// still arriving keeps as much in hand as a spectator who caught up with it has.
+/// </summary>
+int Skip_Limit(void)
+{
+	int const reserve = IsLive && LiveState == WatchLiveState::OPEN && DecidedFrame < 0 ? CAUGHT_UP_SECONDS * std::clamp(Session.DesiredFrameRate, 1, 60) : 0;
+	return(Playback_End() + 1 - reserve);
+}
+
+
+void End_Skip(char const * how)
+{
+	if (SkipTarget < 0) {
+		return;
+	}
+	DebugString("REPLAY skip %s at frame %d of %d, %d frames in %.2f seconds, now %s\n", how, Frame, SkipTarget, Frame - SkipBegin,
+		(Monotonic_Nanoseconds() - SkipClock) / 1e9, IsPaused ? "paused" : "playing");
+	SkipTarget = -1;
+	SkipBegin = -1;
+	Map.Flag_To_Redraw(GS_REDRAW_ALL);
+}
+
+
+/// <summary>Skips to that frame, or as far as the recording goes.</summary>
+/// <returns>Why it cannot, or an empty string.</returns>
+std::string Skip_To_Frame(int frame)
+{
+	int const target = std::min(frame, Skip_Limit());
+	if (target <= Frame) {
+		return("Nothing more of the match is here yet.");
+	}
+	if (SkipTarget < 0) {
+		SkipBegin = Frame;
+		SkipClock = Monotonic_Nanoseconds();
+	}
+	SkipTarget = target;
+	DebugString("REPLAY skip from frame %d to %d, %s to %s\n", Frame, SkipTarget, Watch_Clock_Text(Replay_Match_Seconds()).c_str(),
+		Watch_Clock_Text(static_cast<int>(MatchTime.Seconds_At(SkipTarget))).c_str());
+	return(std::string());
+}
+
+
+/// <summary>
 /// Logs the outcome of a playback once. A playback that stopped before the last recorded frame,
 /// or one that never reached a hash, does not count as a match.
 /// </summary>
@@ -452,6 +511,7 @@ void Give_Verdict(void)
 /// <summary>Ends a playback that has nothing left to show. The view stays until the watcher leaves.</summary>
 void End_Playback(void)
 {
+	End_Skip("ended with the recording");
 	Give_Verdict();
 	if (AutoTest_Active()) {
 		std::exit(HashMismatches == 0 ? 0 : 1);
@@ -492,6 +552,8 @@ void Start_Playback(void)
 	OrdersIgnored = 0;
 	VerdictGiven = false;
 	LastFrameRun = -1;
+	SkipTarget = -1;
+	SkipBegin = -1;
 	Register_At_Exit();
 }
 
@@ -552,6 +614,47 @@ bool Restore_Event(ReplayFile::EventType const & saved, EventClass & event)
 	}
 	std::memcpy(&event.Data, saved.Data.data(), saved.Data.size());
 	return(true);
+}
+
+
+/// <summary>How long a frame lasts in nanoseconds at the game speed, or in a network match at the frame rate.</summary>
+double Frame_Length(int game_speed, int frame_rate)
+{
+	NetTiming::FramePeriod period = Is_Network_Match(Playback.Header.Match) ? NetTiming::Frame_Period_For_Rate(std::clamp(frame_rate, 1, 60))
+		: NetTiming::Solo_Frame_Period(game_speed, false, Options.ClassicGameSpeeds);
+	// The fastest classic speed has no limit, and so no time of its own.
+	if (period.Nanoseconds <= 0) {
+		period = NetTiming::Frame_Period_For_Rate(NetTiming::Game_Speed_Frame_Rate(0));
+	}
+	return(static_cast<double>(period.Nanoseconds) / period.Frames);
+}
+
+
+void Start_Match_Time(void)
+{
+	NextTimedEvent = 0;
+	NextTimedTiming = 0;
+	MatchTime.Start(Frame_Length(Options.GameSpeed, Session.DesiredFrameRate));
+}
+
+
+/// <summary>Takes in the changes of the frame rate that the recording holds so far. Each holds from the next frame on.</summary>
+void Extend_Match_Time(void)
+{
+	if (Is_Network_Match(Playback.Header.Match)) {
+		for (; NextTimedTiming < Playback.Timings.size(); NextTimedTiming++) {
+			ReplayFile::TimingType const & timing = Playback.Timings[NextTimedTiming];
+			MatchTime.Change(static_cast<int>(timing.Frame) + 1, Frame_Length(0, static_cast<int>(timing.FrameRate)));
+		}
+		return;
+	}
+	for (; NextTimedEvent < Playback.Events.size(); NextTimedEvent++) {
+		ReplayFile::EventType const & saved = Playback.Events[NextTimedEvent];
+		EventClass event;
+		if (saved.Type == EventClass::GAMESPEED && Restore_Event(saved, event) && NetSemantic::Game_Speed_Is_Valid(event.Data.General.Value)) {
+			MatchTime.Change(static_cast<int>(saved.Frame) + 1, Frame_Length(event.Data.General.Value, 0));
+		}
+	}
 }
 
 
@@ -810,6 +913,8 @@ bool Replay_Begin(void)
 		}
 		IsPaused = false;
 		IsFast = false;
+		Start_Match_Time();
+		Extend_Match_Time();
 		return(true);
 	}
 
@@ -984,18 +1089,22 @@ void Replay_Frame_End(void)
 
 
 /// <summary>
-/// Takes in what the host of a live match sent and settles how the view keeps up with it. Called once per pass of the
-/// main loop, also while the view is paused.
+/// Ends a skip that has reached its frame, takes in what the host of a live match sent and settles how the view keeps up with
+/// it. Called once per pass of the main loop, also while the view is paused.
 /// </summary>
 /// <returns>bool; false when the next frame has not arrived.</returns>
-bool Replay_Serve_Live(void)
+bool Replay_Serve_Playback(void)
 {
+	if (Replay_Is_Skipping() && Frame >= SkipTarget) {
+		End_Skip("done");
+	}
 	if (!IsPlaying || !IsLive || VerdictGiven) {
 		return(true);
 	}
 
 	if (LiveState == WatchLiveState::OPEN) {
 		LiveState = Watch_Live_Take(Playback, DecidedFrame);
+		Extend_Match_Time();
 		if (LiveState != WatchLiveState::OPEN) {
 			DebugString("WATCH the stream ended at frame %d, state %d\n", Playback_End(), static_cast<int>(LiveState));
 		}
@@ -1026,7 +1135,7 @@ bool Replay_Serve_Live(void)
 
 bool Replay_Is_Catching_Up(void)
 {
-	return(IsPlaying && IsCatchingUp && !IsPaused);
+	return(Replay_Is_Skipping() || (IsPlaying && IsCatchingUp && !IsPaused));
 }
 
 
@@ -1079,6 +1188,8 @@ void Replay_Release(void)
 	IsFast = false;
 	IsLive = false;
 	IsCatchingUp = false;
+	SkipTarget = -1;
+	SkipBegin = -1;
 	LivePort = 0;
 	PlaybackFault.clear();
 	Playback = ReplayFile::ReplayType();
@@ -1088,7 +1199,10 @@ void Replay_Release(void)
 
 void Replay_Toggle_Pause(void)
 {
-	if (IsPlaying) {
+	if (Replay_Is_Skipping()) {
+		IsPaused = true;
+		End_Skip("stopped");
+	} else if (IsPlaying) {
 		IsPaused = !IsPaused;
 	}
 }
@@ -1104,7 +1218,7 @@ void Replay_Toggle_Fast(void)
 
 bool Replay_Is_Paused(void)
 {
-	return(IsPlaying && IsPaused);
+	return(IsPlaying && IsPaused && !Replay_Is_Skipping());
 }
 
 
@@ -1114,14 +1228,76 @@ bool Replay_Is_Fast(void)
 }
 
 
+int Replay_Match_Seconds(void)
+{
+	return(static_cast<int>(MatchTime.Seconds_At(Frame)));
+}
+
+
+int Replay_End_Seconds(void)
+{
+	return(static_cast<int>(MatchTime.Seconds_At(Playback_End())));
+}
+
+
+bool Replay_Is_Live(void)
+{
+	return(IsPlaying && IsLive);
+}
+
+
+bool Replay_Can_Skip(void)
+{
+	return(IsPlaying && GameActive && !VerdictGiven);
+}
+
+
+bool Replay_Is_Skipping(void)
+{
+	return(IsPlaying && SkipTarget >= 0);
+}
+
+
+std::string Replay_Skip_Ahead(int seconds)
+{
+	if (!Replay_Can_Skip()) {
+		return("The replay has ended.");
+	}
+	return(Skip_To_Frame(MatchTime.Frame_At(MatchTime.Seconds_At(std::max(Frame, SkipTarget)) + seconds)));
+}
+
+
+std::string Replay_Skip_To(int seconds)
+{
+	if (!Replay_Can_Skip()) {
+		return("The replay has ended.");
+	}
+	int const frame = MatchTime.Frame_At(seconds);
+	return(frame <= Frame ? "That time has passed." : Skip_To_Frame(frame));
+}
+
+
+void Replay_Cancel_Skip(void)
+{
+	End_Skip("cancelled");
+}
+
+
 /// <summary>
 /// The label for the view: the frame played of the frames recorded, unless the match is still arriving, and whether
-/// playback is paused, fast, waiting for the host or past the end of the recording.
+/// playback is paused, fast, waiting for the host or past the end of the recording. While the watcher skips it tells how far
+/// that has come instead.
 /// </summary>
 std::string Replay_Label_Text(void)
 {
 	if (!IsPlaying) {
 		return(std::string());
+	}
+	if (Replay_Is_Skipping()) {
+		long long const done = Frame - SkipBegin;
+		// The spectator interface has the time reached on the clock beside the label.
+		return((Spectator_View_On() ? "Skip to " : "Skipping " + Watch_Clock_Text(Replay_Match_Seconds()) + " to ")
+			+ Watch_Clock_Text(static_cast<int>(MatchTime.Seconds_At(SkipTarget))) + " - " + std::to_string(done * 100 / std::max(SkipTarget - SkipBegin, 1)) + "%");
 	}
 
 	std::string label = IsLive ? "Watching" : "Replay";

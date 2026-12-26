@@ -14,7 +14,11 @@
 
 #include "hudlayout.h"
 #include "point.h"
+#include "rect.h"
 #include "watchtable.h"
+
+#include <string>
+#include <vector>
 
 enum class WatchMenu
 {
@@ -22,6 +26,27 @@ enum class WatchMenu
 	PAGES,		// The list of pages under the picker.
 	VIEWS		// The list of views under the minimap.
 };
+
+// The buttons of a replay, left to right. TIME asks for the time to go to, and cancels while a skip runs.
+enum class WatchSkip
+{
+	ONE,
+	FIVE,
+	TIME,
+	COUNT
+};
+
+struct WatchSkipButton
+{
+	WatchSkip Skip;
+	char const * Name;
+	char const * Label;
+	Rect Box;			// In frame pixels.
+};
+
+// The lengths of a button and of the gap to the next one, in frame pixels at a HUD size of 100.
+constexpr int WATCH_SKIP_BUTTON_WIDTH = 58;
+constexpr int WATCH_SKIP_BUTTON_GAP = 4;
 
 // Brings the parts' sizes up to date. Called before each interface pass, after the figures are read.
 void Watch_Hud_Update(void);
@@ -47,3 +72,10 @@ void Watch_Hud_Scroll(int rows);
 int Watch_Hud_View_Rows(void);
 int Watch_Hud_Top_View(void);
 void Watch_Hud_Scroll_Views(int rows);
+
+// The buttons shown: none outside a replay, once it has ended, or in a frame too narrow for them. The last is the last to go.
+std::vector<WatchSkipButton> Watch_Skip_Buttons(void);
+void Watch_Hud_Press_Skip(WatchSkip skip);
+
+// The tooltip of a part of the spectator interface, or NULL when the region is none of its own.
+char const * Watch_Hud_Tip(unsigned id);

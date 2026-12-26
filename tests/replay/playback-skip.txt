@@ -1,0 +1,18 @@
+; Plays back Replays/replay-test.rep (record-skirmish.txt), 3300 frames at 45 a second, and skips ahead in it.
+; Expected: the skip from frame 200 to 1100 gets 15 more seconds at frame 600 and ends "done at frame 1775 of 1775", then goes on playing. The time 0:30 is refused
+; as past, "soon" is no match time, and the skip from frame 2100 is cancelled at frame 2400. The last skip asks for ten minutes, goes to the end and ends with the
+; recording. "REPLAY result: MATCH" names as many hashes as playback-skirmish.txt does.
+; Run: scripts/run_autotest.ps1 -Script tests/replay/playback-skip.txt -Build agent125 -Map XMP29U2.MAP -Seconds 300 -Filter "REPLAY|AUTOTEST|Exception"
+0 playreplay replay-test.rep
+1 hash 300
+200 replayskip 20
+600 replayskip 15
+1500 replayskip state
+1775 replayskip state
+1800 replayskip to 0:30
+1810 replayskip to soon
+2100 replayskip to 1
+2400 replayskip cancel
+2500 replayskip state
+2600 replayskip 600
+2601 replayskip state

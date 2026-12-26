@@ -134,6 +134,7 @@
 #include "tactical.h"
 #include "theme.h"
 #include "ui/screens/players/uiplayers.h"
+#include "ui/screens/replaytime/uireplaytime.h"
 #include "ui/uisettings.h"
 #include "unittype.h"
 #include "voc.h"
@@ -300,6 +301,11 @@ void Ingame_Menu_Dialog(void)
 
 				case SDLG_PLAYERS:
 					UI_Players_Dialog();
+					SpecialDialog = SDLG_NONE;
+					break;
+
+				case SDLG_REPLAY_TIME:
+					UI_Replay_Time_Dialog();
 					SpecialDialog = SDLG_NONE;
 					break;
 

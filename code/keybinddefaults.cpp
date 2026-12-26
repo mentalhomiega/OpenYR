@@ -122,6 +122,9 @@ std::vector<HotkeyEntry> const Extra_Table = {
 	{ "ReloadRules", 850 },
 	{ "ReplayPause", 19 },
 	{ "ReplayFast", 107 },
+	{ "ReplaySkipOne", 363 },
+	{ "ReplaySkipFive", 619 },
+	{ "ReplayGoTo", 583 },
 	{ "PerfOverlay", 848 },
 	{ "QuickSave", 628 },
 	{ "QuickLoad", 632 },
@@ -326,6 +329,9 @@ std::vector<HotkeyEntry> const Modern_Table = {
 	{ "ReloadRules", 850 },
 	{ "ReplayPause", 19 },
 	{ "ReplayFast", 107 },
+	{ "ReplaySkipOne", 363 },
+	{ "ReplaySkipFive", 619 },
+	{ "ReplayGoTo", 583 },
 	{ "PerfOverlay", 848 },
 	{ "QuickSave", 628 },
 	{ "QuickLoad", 632 },
@@ -396,6 +402,9 @@ int Added_Command_Version(HotkeyEntry const & entry)
 	}
 	if (entry.Command == "QuickSave" || entry.Command == "QuickLoad") {
 		return(8);
+	}
+	if (entry.Command == "ReplaySkipOne" || entry.Command == "ReplaySkipFive" || entry.Command == "ReplayGoTo") {
+		return(9);
 	}
 	// Only the Modern key is new. A Classic file always had A, so one without it has had it removed.
 	if (entry.Command == "ToggleAlliance" && entry.Key == 74) {
@@ -518,7 +527,7 @@ void Upgrade_Hotkey_Entries(std::vector<HotkeyEntry> & entries, int version, std
 		return;
 	}
 
-	// A file of version 2 to 7 predates some of the Held entries, which Held_Binding_Version gives, or of
+	// A file of version 2 to 8 predates some of the Held entries, which Held_Binding_Version gives, or of
 	// the commands Added_Command_Version names. Its other bindings are kept as saved.
 	if (version >= 2) {
 		for (HotkeyEntry const & entry : current) {

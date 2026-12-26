@@ -131,6 +131,8 @@ struct WatchState
 	WatchBox Values;
 	WatchBox Card;
 	WatchBox Out;
+	WatchBox Skip;
+	std::vector<WatchEntry> SkipList;
 	bool IsOut = false;
 	std::string Page;
 	std::string View;
@@ -244,6 +246,8 @@ class UIHudWatchClass : public UIHudElementClass
 				Hud_Press_Button(SidebarClass::OptionsButton.ID);
 			} else if (intent.Name == "leave") {
 				SpecialDialog = SDLG_ABORT;
+			} else if (intent.Name == "skip") {
+				Watch_Hud_Press_Skip((WatchSkip)intent.Value);
 			} else if (intent.Name == "menu") {
 				Watch_Hud_Toggle_Menu((WatchMenu)intent.Value);
 			} else if (intent.Name == "page") {
@@ -360,6 +364,8 @@ class UIHudWatchClass : public UIHudElementClass
 				&& model.Bind("values", &State.Values)
 				&& model.Bind("card", &State.Card)
 				&& model.Bind("out", &State.Out)
+				&& model.Bind("skip", &State.Skip)
+				&& model.Bind("skip_list", &State.SkipList)
 				&& model.Bind("is_out", &State.IsOut)
 				&& model.Bind("page", &State.Page)
 				&& model.Bind("view", &State.View)
@@ -432,6 +438,12 @@ class UIHudWatchClass : public UIHudElementClass
 			changed |= Assign(State.Card, box(HUD_WATCH_CARD), "card");
 			changed |= Assign(State.Out, box(HUD_WATCH_OUT), "out");
 			changed |= Assign(State.IsOut, Is_Out_Of_Match(), "is_out");
+			changed |= Assign(State.Skip, box(HUD_WATCH_SKIP), "skip");
+			std::vector<WatchEntry> skips;
+			for (WatchSkipButton const & button : Watch_Skip_Buttons()) {
+				skips.push_back({(int)button.Skip, button.Label});
+			}
+			changed |= Assign(State.SkipList, skips, "skip_list");
 			return(changed);
 		}
 

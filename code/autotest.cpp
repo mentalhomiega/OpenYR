@@ -223,6 +223,7 @@
 #include "cameopcx.h"
 #include "empulse.h"
 #include "mapgen.h"
+#include "matchtime.h"
 #include "strutil.h"
 #include "emissive.h"
 #include "surface.h"
@@ -5844,6 +5845,9 @@ static std::vector<PanelPart> Pointer_Parts(void)
 	for (UIHudPart const & part : UIHud.Debug_Console_Parts()) {
 		parts.push_back(PanelPart{"debug-" + part.Name, part.Box, false});
 	}
+	for (WatchSkipButton const & button : Watch_Skip_Buttons()) {
+		parts.push_back(PanelPart{button.Name, button.Box, false});
+	}
 	return(parts);
 }
 
@@ -10464,6 +10468,26 @@ static void Matchoptions_Step(StepType const &)
 }
 
 
+// replayskip <seconds>|to <time>|cancel|state: skips ahead in a replay, as the spectator interface's buttons and the box for a time
+// do, cancels the skip, or only writes how it stands.
+static void Replayskip_Step(StepType const & step)
+{
+	std::string const & argument = step.Argument;
+	std::string refusal;
+	if (argument == "cancel") {
+		Replay_Cancel_Skip();
+	} else if (argument == "to") {
+		std::optional<int> const seconds = Parse_Match_Time(step.Words.back());
+		refusal = seconds ? Replay_Skip_To(*seconds) : "no match time";
+	} else if (argument != "state") {
+		refusal = Replay_Skip_Ahead(step.Argument_Int());
+	}
+	DebugString("AUTOTEST replayskip %s frame %d clock %s of %s skipping %d paused %d label '%s' %s\n", argument.c_str(), Frame,
+		Watch_Clock_Text(Watch_Clock_Seconds()).c_str(), Watch_Clock_Text(Replay_End_Seconds()).c_str(), (int)Replay_Is_Skipping(), (int)Replay_Is_Paused(),
+		Replay_Label_Text().c_str(), refusal.empty() ? "taken" : ("refused: " + refusal).c_str());
+}
+
+
 // watchpage <name>: shows that page of the spectator's table, as its picker does.
 static void Watchpage_Step(StepType const & step)
 {
@@ -12906,6 +12930,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"shortgame", Shortgame_Step},
 		{"matchoptions", Matchoptions_Step},
 		{"observer", Observer_Step},
+		{"replayskip", Replayskip_Step},
 		{"watchpage", Watchpage_Step},
 		{"watchview", Watchview_Step},
 		{"watchmenu", Watchmenu_Step},

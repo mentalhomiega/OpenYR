@@ -1207,6 +1207,7 @@ A person who watches gets an interface of their own in the modern interface styl
 | Page picker | `watch-pages` | Right of the Options button. |
 | Table | `watch-table` | Under both, one row for each player. |
 | Match clock | `watch-clock` | Top centre, with the replay label at its right while a replay plays. |
+| Skip buttons | `watch-skip` | Left of the match clock while a replay plays: `+1 min`, `+5 min` and `Go to`, which reads `Cancel` during a skip. Those that find no room right of the page picker are left out, `Go to` last. [REPLAYS.md](REPLAYS.md#skipping-ahead) says what they do. |
 | Minimap | `watch-panel`, `watch-radar` | Top right. The radar is always on. |
 | View menu | `watch-views` | Under the minimap: Whole map, or one player. A list that would run past the bottom of the frame shows what fits, and the wheel scrolls the rest. |
 | Values | `watch-values` | Under the view menu: what the selected objects cost, for each owner. |
@@ -1215,7 +1216,7 @@ A person who watches gets an interface of their own in the modern interface styl
 
 A player who is out without this interface, because of the classic style, coach mode or an ally who still plays, reads "You are out. To leave: Options, Leave Match" at the top of the map for the rest of the match, in the place of the replay label (`Match_Label_Text`).
 
-The elements are entries of the element table whose `Audience` is `SPECTATOR`; the elements a watcher does not get have the audience `PLAYER`, and `HudLayoutClass::Place` answers `ABSENT` for an element of the other audience. One document, `ui/hudwatch.rml`, draws them all, also with `HudFramework=no`. With `HudFramework=yes` they follow the HUD size. The messages and the frame rate counts stand under the table.
+The elements are entries of the element table whose `Audience` is `SPECTATOR`; the elements a watcher does not get have the audience `PLAYER`, and `HudLayoutClass::Place` answers `ABSENT` for an element of the other audience. One document, `ui/hudwatch.rml`, draws them all, also with `HudFramework=no`; the tooltip's document is then up too, so that a tooltip stands over the table. With `HudFramework=yes` they follow the HUD size. The messages and the frame rate counts stand under the table.
 
 ### The table
 
@@ -1245,7 +1246,7 @@ What the figures count:
 - APM is the person's orders in the last minute. An order to a group is one, and a computer player shows "-", since its orders are not events.
 - Army value leaves out ore miners and construction vehicles. Units inside transports and buildings count.
 
-The match clock follows the frames in a skirmish and a replay, at the length the game speed gives a frame, so a replay played fast shows the time of the match. In a network game it is the time played.
+The match clock follows the frames in a skirmish and a replay, at the length the game speed (in a network match's replay the frame rate) gives a frame, so a replay played fast shows the time of the match. In a network game it is the time played.
 
 ### Whose view the screen shows
 

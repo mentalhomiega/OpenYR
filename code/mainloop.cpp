@@ -611,7 +611,7 @@ bool Main_Loop(void)
 	**	A paused replay keeps the view drawn and answers the keys and the mouse, so that it can be
 	**	resumed, but runs no frame. A match watched live does the same while its next frame is on the way.
 	*/
-	bool const live_ready = Replay_Serve_Live();
+	bool const live_ready = Replay_Serve_Playback();
 	if (Replay_Is_Paused() || !live_ready) {
 		Replay_Serve_Watcher();
 		Call_Back();

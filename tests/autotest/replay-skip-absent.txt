@@ -1,0 +1,13 @@
+; The buttons and keys that skip ahead in a replay are not there in a match, not even for a spectator, who has the same interface as a replay's watcher.
+; Expected: "no such part" for each button, the skip refused, and the match at frame 400 with the clock at 0:08, so that no key moved it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/replay-skip-absent.txt -Map XMP04T8.MAP -AIPlayers 2 -AICountries "5,1" -Width 1280 -Height 720 -Uncapped -Seconds 120 -Settings "[Settings]<newline>IsSpectator=yes" -Filter "AUTOTEST (  )?(hudclick|replayskip|watchstats)|REPLAY skip|Exception"
+100 hudclick skip-one
+110 hudclick skip-five
+120 hudclick skip-time
+200 command ReplaySkipOne
+210 command ReplaySkipFive
+220 command ReplayGoTo
+300 replayskip 60
+310 replayskip to 12
+400 watchstats
+410 quit

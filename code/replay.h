@@ -98,17 +98,37 @@ void Replay_Note_Game_Over(bool won);
 void Replay_Release(void);
 
 // Called once per pass of the main loop. False when a match watched live has no frame ready to run.
-bool Replay_Serve_Live(void);
+bool Replay_Serve_Playback(void);
 
-// True while a match watched live runs without the frame limit to get back to its host. Most frames are not drawn and
-// sounds are left out then.
+// True while the watcher skips ahead, or a match watched live gets back to its host. The frames then run without the frame
+// limit, most of them are not drawn, and sounds are left out.
 bool Replay_Is_Catching_Up(void);
 
-// Pause and faster play of a replay. Fast play removes the pacing of the frames; the simulation is unchanged.
+// Pause and faster play of a replay. Fast play removes the pacing of the frames; the simulation is unchanged. A pause during
+// a skip ends the skip and pauses there.
 void Replay_Toggle_Pause(void);
 void Replay_Toggle_Fast(void);
 bool Replay_Is_Paused(void);
 bool Replay_Is_Fast(void);
+
+// The time of the match in seconds at the frame played, and at the last frame there is so far.
+int Replay_Match_Seconds(void);
+int Replay_End_Seconds(void);
+
+// True while a replay plays that is still arriving from the host of its match.
+bool Replay_Is_Live(void);
+
+// Skipping ahead: every frame up to the target runs, as in catching up, and then the replay goes on playing or stays paused as
+// it was. The first adds that many seconds to the frame played, or to the target of a skip that runs. The second goes to a
+// time of the match. Neither goes past the end of the recording, or past what has arrived of a live match. Both return why
+// they cannot, or an empty string.
+bool Replay_Can_Skip(void);
+bool Replay_Is_Skipping(void);
+std::string Replay_Skip_Ahead(int seconds);
+std::string Replay_Skip_To(int seconds);
+
+// Ends the skip at the frame it has reached.
+void Replay_Cancel_Skip(void);
 
 // The reason a recording cannot be played by this game, judged before a match starts; empty when it can.
 std::string Replay_Playability(ReplayFile::HeaderType const & recorded);
