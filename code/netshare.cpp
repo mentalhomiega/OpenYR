@@ -330,7 +330,7 @@ void PumpGameopts(bool force, bool now)
 
 			SendPublicGameopts(buffer);
 			SendPublicGameopts(Net2Spectators_Allowed() ? "S1" : "S0");
-			SendPublicGameopts(NetGlobal::Late_Spectator_Text(Watch_Live_Allowed(), Watch_Live_Delay()).c_str());
+			SendPublicGameopts(NetGlobal::Late_Spectator_Text(Watch_Live_Choice()).c_str());
 			Lan_Lobby_Send();
 		}
 	}
@@ -457,9 +457,8 @@ bool DecodePubGameopt(char * options, char * name)
 	}
 
 	if (token[0] == 'W') {
-		bool allowed = false;
-		int delay = 0;
-		if (NetGlobal::Read_Late_Spectator_Text(options, allowed, delay) && Watch_Live_Hear(allowed, delay)) {
+		NetGlobal::LateSpectators choice;
+		if (NetGlobal::Read_Late_Spectator_Text(options, choice) && Watch_Live_Hear(choice)) {
 			Take_Back_Accept();
 		}
 		free(string);

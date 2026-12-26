@@ -114,8 +114,10 @@ When an observer [leaves](/systems/leaving-a-match/), the departure is announced
 
 ## Watching a running match
 
-The host of a LAN game can switch on Late Spectators in the room. The switch is off whenever a room opens. People on the same network can then watch the match after it has started: the running game in the Network games list has a Watch button. They see the match with a delay of three minutes, or of what the mod's [`LateSpectatorDelay`](/formats/mod-ini/) says, and cannot give orders. Up to four people can watch.
+The host of a LAN game can switch on Late Spectators in the room. The switch is off whenever a room opens. People on the same network can then watch the match after it has started: the running game in the Network games list has a Watch button. They see the match with a delay of three minutes, or of what the mod's [`LateSpectatorDelay`](/formats/mod-ini/) says, and cannot give orders. Up to four people can watch. Unlimited Spectators, beside it in the room, lifts that limit; the game itself stops at 1000, with at most four from one address. Each spectator takes a part of the host's network speed.
 
 A late spectator has no seat in the match. The players' machines wait for nothing from them, and their leaving is not announced. They need the same build of the game and the same mods as the host.
+
+The host sees who watches in the [Players window](/systems/players-window/) and can remove a spectator there. The spectator's game says that the host removed them, and nobody at the same network address can watch that match again. Somebody who comes back from another address is not recognized.
 
 The stream comes from the host's machine. When the match is decided, the part still held back is sent at once. When the host leaves before that, spectators still get it with the delay as long as the host's game stays open. When the players go back to a saved point of the match, the view ends there.

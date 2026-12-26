@@ -56,7 +56,8 @@ enum UINetSwitch
 	UI_NET_REDEPLOY,
 	UI_NET_SUPERWEAPONS,
 	UI_NET_BUILD_OFF_ALLY,
-	UI_NET_LATE_SPECTATORS
+	UI_NET_LATE_SPECTATORS,
+	UI_NET_UNLIMITED_SPECTATORS
 };
 
 
@@ -213,6 +214,9 @@ struct UINetLobbyState
 	bool LateRow = false;
 	bool LateSpectators = false;
 	std::string LateTip;
+	/// Any number may watch. Only on while LateSpectators is.
+	bool UnlimitedSpectators = false;
+	std::string UnlimitedTip;
 
 	int GameSpeed = 0;
 	int AIPlayers = 0;

@@ -1077,8 +1077,10 @@ body.netgame.teams.seatrow #players { height: 168dp; }
 body.netgame.teams.seatrow #seatnote { top: 314dp; }
 body.netgame.teams.seatrow #cap-chat { display: none; }
 body.netgame #seatbar { left: 110dp; top: 61dp; width: 400dp; height: 24dp; }
-body.netgame #latewatch { left: 474dp; top: 64dp; width: 146dp; }
-body.netgame #latewatch input[type='checkbox'] { margin-right: 6dp; }
+body.netgame #latewatch, body.netgame #latemore { top: 64dp; }
+body.netgame #latewatch { left: 318dp; width: 136dp; }
+body.netgame #latemore { left: 462dp; width: 160dp; }
+body.netgame #latewatch input[type='checkbox'], body.netgame #latemore input[type='checkbox'] { margin-right: 6dp; }
 body.netgame #seatbar button { height: 24dp; width: auto; padding: 4dp 14dp 0 14dp; margin: 0 var(--gap-2) 0 0; font-size: var(--font-small); }
 /* A room with a title (the CnCNet room) shows its title where the LAN room's seat buttons sit, so the buttons move to the
    right end of that row and the channel name, which the title's tip also gives, makes way for them. */

@@ -121,10 +121,13 @@ body.seatrow #players { height: 96dp; }
 #seatbar { left: 85dp; top: 62dp; width: 170dp; height: 22dp; display: flex; }
 #seatbar button { position: relative; left: auto; top: auto; flex: none; width: auto; height: 22dp; margin: 0 2dp 0 0; padding: 0 6dp; font-size: 11dp; }
 #seatbar button.disabled { opacity: 0.4; }
-#latewatch { left: 258dp; top: 194dp; width: 160dp; height: 17dp; }
+/* The late spectator switches share the one line between the lists and the chat. */
+#latewatch, #latemore { top: 203dp; height: 17dp; }
+#latewatch { left: 110dp; width: 132dp; }
+#latemore { left: 258dp; width: 160dp; }
 /* A mod's list of options reaches lower than the switches. */
-.declared #latewatch { top: 206dp; }
-.guest #latewatch { color: #848a84; }
+.declared #latewatch, .declared #latemore { top: 206dp; }
+.guest #latewatch, .guest #latemore, #latemore.off { color: #848a84; }
 .guest #players { height: 111dp; }
 
 #players .item

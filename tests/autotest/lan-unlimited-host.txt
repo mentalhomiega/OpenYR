@@ -1,0 +1,42 @@
+; The host's switches for late spectators: Unlimited Spectators works only while Late Spectators is on, and goes off with it.
+; Expected of "AUTOTEST attr": the disabled box, then the box no longer disabled, on, off with Late Spectators, still off when that comes
+; back, and on again; and in the log of the match "WATCH serving this match ... to at most 1000 spectators".
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/lan-unlimited-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 200 -Filter "AUTOTEST attr|WATCH|Exception" -Settings "[MultiPlayer]`nHandle=Hosty"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1; the guest (lan-unlimited-guest.txt) runs from a copy of the build folder (-BinDir).
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui click new
+ui waitfor latemorebox 60
+ui wait 1000
+ui attr #latemorebox disabled
+ui click latemorebox
+ui wait 500
+ui attr #latemorebox checked
+ui click latewatchbox
+ui wait 500
+ui attr #latemorebox disabled
+ui click latemorebox
+ui wait 500
+ui attr #latemorebox checked
+ui click latewatchbox
+ui wait 500
+ui attr #latemorebox checked
+ui click latewatchbox
+ui wait 500
+ui attr #latemorebox checked
+ui waittext players|Guesty 200
+ui wait 8000
+ui click latemorebox
+ui wait 6000
+ui shot lan-unlimited-host
+ui wait 4000
+ui click go
+ui wait 3000
+
+300 log host frame 300
+900 quit

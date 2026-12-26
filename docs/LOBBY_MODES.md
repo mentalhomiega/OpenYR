@@ -192,7 +192,7 @@ are not held back.
 
 The LAN lobby's Late Spectators switch lets people watch the match after it has started, with a delay
 ([REPLAYS.md](REPLAYS.md#late-spectators)). The host sends it after the options, as `W0` or as `W1,` and the
-delay in seconds, and a change takes back every guest's Accept. It is separate from `Spectators`: a late spectator has no seat in the match.
+delay in seconds, with `,1` after that when Unlimited Spectators is on. A build skips fields it does not know. A change takes back every guest's Accept. It is separate from `Spectators`: a late spectator has no seat in the match.
 
 A match whose only people are spectators does not end at the first defeat as the original game does (`MPlayer_Defeated`): it plays
 until one side is left. A match with a person playing ends as before. A spectator cannot share control, vision or chat with a

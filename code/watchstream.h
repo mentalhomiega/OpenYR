@@ -51,8 +51,8 @@ namespace WatchStream
 	constexpr std::size_t HISTORY_LIMIT = 64 * 1024 * 1024;
 	constexpr std::size_t STREAM_LIMIT = 96 * 1024 * 1024;
 
-	// The most spectators, and the most when the host lifts that limit. The ceiling is about what ServerSettings::MostBytesPerSecond
-	// keeps supplied, at the 2 to 4 KB a second that a large match takes for each.
+	// The most spectators, and the most when the host lifts that limit. At the ceiling ServerSettings::MostBytesPerSecond
+	// leaves each about 4 KB a second, an estimate of what a large match takes.
 	constexpr int WATCHER_LIMIT = 4;
 	constexpr int WATCHER_CEILING = 1000;
 

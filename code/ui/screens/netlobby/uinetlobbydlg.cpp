@@ -469,14 +469,24 @@ static std::string Host_Start_Problem(std::string const & note, int starts, Seat
 
 static std::string Late_Spectator_Tip(void)
 {
-	int const delay = Watch_Live_Room_Delay();
+	NetGlobal::LateSpectators const choice = Watch_Live_Choice();
+	int const delay = choice.Delay;
 	char behind[32];
 	if (delay % 60 == 0) {
 		std::snprintf(behind, sizeof(behind), delay == 60 ? "%d minute" : "%d minutes", delay / 60);
 	} else {
 		std::snprintf(behind, sizeof(behind), "%d seconds", delay);
 	}
-	return(std::string("People on your network can watch the match once it runs, ") + behind + " behind. They cannot give orders.");
+	return(std::string("People on your network can watch the match once it runs, ") + behind + " behind. They cannot give orders."
+		+ (choice.Unlimited ? "" : " At most " + std::to_string(WatchStream::WATCHER_LIMIT) + " can watch at a time."));
+}
+
+
+static std::string Unlimited_Spectator_Tip(void)
+{
+	std::string const tip = "Lets more than " + std::to_string(WatchStream::WATCHER_LIMIT) + " late spectators watch at a time. The game itself serves at most "
+		+ std::to_string(WatchStream::WATCHER_CEILING) + ". Each takes a part of the network speed of the host.";
+	return(Watch_Live_Choice().Allowed ? tip : tip + " Needs Late Spectators.");
 }
 
 
@@ -519,8 +529,11 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 		: running ? "This match is running, so nobody can join it. Its host does not offer it to spectators."
 		: state.CanJoin ? "Join the picked game." : "Pick a game from the list first.";
 	state.LateRow = state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST;
-	state.LateSpectators = Watch_Live_Allowed();
+	NetGlobal::LateSpectators const late = Watch_Live_Choice();
+	state.LateSpectators = late.Allowed;
 	state.LateTip = Late_Spectator_Tip();
+	state.UnlimitedSpectators = late.Unlimited;
+	state.UnlimitedTip = Unlimited_Spectator_Tip();
 
 	UI_Fill_Stock_Colors(state.Colors, UI_Stock_Color_Count());
 	state.Players.clear();
@@ -794,9 +807,13 @@ void UINetLobbyEngineServiceClass::Set_Color(int index, unsigned int custom)
 
 void UINetLobbyEngineServiceClass::Set_Switch(UINetSwitch which, bool on)
 {
-	if (which == UI_NET_LATE_SPECTATORS) {
+	if (which == UI_NET_LATE_SPECTATORS || which == UI_NET_UNLIMITED_SPECTATORS) {
 		if (Net2LobbyPhase == NET2_LOBBY_HOST) {
-			Watch_Live_Allow(on);
+			if (which == UI_NET_LATE_SPECTATORS) {
+				Watch_Live_Allow(on);
+			} else {
+				Watch_Live_Lift_Limit(on);
+			}
 			PumpGameopts(1, 0);
 		}
 		return;

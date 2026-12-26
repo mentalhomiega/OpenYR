@@ -152,11 +152,22 @@ namespace NetGlobal
 	// Values are checked before any are applied, so a rejected text changes nothing.
 	DecodeError Validate_Gameopt_Text(char const * text, std::size_t capacity, int house_count);
 
-	// The host's word on late spectators, as the options text carries it: "W0", or "W1," and the seconds they are behind.
-	std::string Late_Spectator_Text(bool allowed, int delay_seconds);
+	// The host's word on late spectators. Unlimited lifts the limit on their number, and Delay is the seconds they are behind.
+	struct LateSpectators
+	{
+		bool Allowed = false;
+		bool Unlimited = false;
+		int Delay = 0;
 
-	// Reads it back. False for a text that says anything else.
-	bool Read_Late_Spectator_Text(char const * text, bool & allowed, int & delay_seconds);
+		bool operator==(LateSpectators const &) const = default;
+	};
+
+	// How the options text carries it: "W0", or "W1," and the delay, and ",1" after that without a limit.
+	std::string Late_Spectator_Text(LateSpectators const & choice);
+
+	// Reads it back. False for a text that says anything else. More fields after the known ones are skipped, so that a later build
+	// can add its own.
+	bool Read_Late_Spectator_Text(char const * text, LateSpectators & choice);
 
 	// Checks a NET_FILE_INFO packet. On success `name` holds the file's short name, NUL-terminated;
 	// it must have room for 13 bytes.

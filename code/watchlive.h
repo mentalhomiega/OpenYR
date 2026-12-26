@@ -23,21 +23,24 @@
  * match's own network traffic. docs/REPLAYS.md describes the rules.
  */
 
-// The host's choice in the LAN lobby, which guests are told too. Every lobby that opens starts with it off.
+// The host's choice in the LAN lobby, which guests are told too. Every lobby that opens starts with it off, and switching it off
+// brings the limit on their number back.
 void Watch_Live_Allow(bool allowed);
-bool Watch_Live_Allowed(void);
 
-// Takes in the choice and the delay of the room's host. False when neither is news.
-bool Watch_Live_Hear(bool allowed, int delay_seconds);
+// Lifts the limit on their number, or brings it back. Does nothing while late spectators are off.
+void Watch_Live_Lift_Limit(bool lifted);
+
+// The choice as it stands: this machine's own as a host, with its delay, and the host's on a guest's machine.
+NetGlobal::LateSpectators Watch_Live_Choice(void);
+
+// Takes in the choice of the room's host. False when it is not news.
+bool Watch_Live_Hear(NetGlobal::LateSpectators const & choice);
 
 // For tests: serves the next network match with this delay, whatever the lobby says.
 void Watch_Live_Force(int delay_seconds);
 
 // How many seconds spectators see a match of this machine behind the players.
 int Watch_Live_Delay(void);
-
-// The same for a match of the room this machine is in: the host's delay, once the host has told it.
-int Watch_Live_Room_Delay(void);
 
 // Does this machine serve the match that is about to start?
 bool Watch_Live_Wanted(void);

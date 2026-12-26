@@ -1243,16 +1243,23 @@ void Test_Gameopt_Text(void)
 		NetGlobal::DecodeError::INVALID_GAMEOPT, "a seat with a start past the last one is refused");
 	Check_Text("A1", NetGlobal::DecodeError::NONE, "an accept status is passed to its own handler");
 	Check_Text("W0", NetGlobal::DecodeError::NONE, "a host without late spectators is understood");
-	Check_Text(NetGlobal::Late_Spectator_Text(true, 180), NetGlobal::DecodeError::NONE, "and so is one with them");
-	for (char const * text : {"W", "W1", "W1,", "W2", "W1,-5", "W1,3601", "W1,99999999999999999999", "W1,5x", "W0,5", "W1, 5"}) {
+	Check_Text(NetGlobal::Late_Spectator_Text({true, false, 180}), NetGlobal::DecodeError::NONE, "and so is one with them");
+	for (char const * text : {"W", "W1", "W1,", "W2", "W1,-5", "W1,3601", "W1,99999999999999999999", "W1,5x", "W0,5", "W1, 5", "W1,3601,1", "W1,,1"}) {
 		Check_Text(text, NetGlobal::DecodeError::INVALID_GAMEOPT, text);
 	}
-	bool allowed = false;
-	int delay = 0;
-	Check(NetGlobal::Read_Late_Spectator_Text(NetGlobal::Late_Spectator_Text(true, 3600).c_str(), allowed, delay) && allowed && delay == 3600,
-		"the host's delay reaches the guests");
-	Check(NetGlobal::Read_Late_Spectator_Text(NetGlobal::Late_Spectator_Text(false, 90).c_str(), allowed, delay) && !allowed,
-		"and so does his no");
+	auto const read = [](std::string const & text) {
+		NetGlobal::LateSpectators choice{true, true, -1};
+		Check(NetGlobal::Read_Late_Spectator_Text(text.c_str(), choice), text.c_str());
+		return(choice);
+	};
+	NetGlobal::LateSpectators const limited{true, false, 3600};
+	NetGlobal::LateSpectators const unlimited{true, true, 180};
+	Check(read(NetGlobal::Late_Spectator_Text(limited)) == limited, "the host's delay reaches the guests");
+	Check(read(NetGlobal::Late_Spectator_Text(unlimited)) == unlimited, "and so does the lifted limit");
+	Check(read(NetGlobal::Late_Spectator_Text({false, true, 90})) == NetGlobal::LateSpectators(), "and so does his no");
+	Check(NetGlobal::Late_Spectator_Text(limited) == "W1,3600", "without a lifted limit the text is as it was before there was one");
+	Check(read("W1,180,0") == NetGlobal::LateSpectators{true, false, 180} && read("W1,180,1,5,x") == unlimited && !read("W1,180,12").Unlimited,
+		"what a later build adds is skipped");
 	Check_Text("1,2,3", NetGlobal::DecodeError::NONE, "a text that stops early is accepted, as the decoder reads missing fields as absent");
 
 	std::fill(buffer.begin(), buffer.end(), 'x');

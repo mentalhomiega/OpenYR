@@ -30,6 +30,7 @@
 		<button id="fewerseats" class="mid" data-class-disabled="!canremoveseat" desc="Takes the last added seat away." data-event-click="queue('fewerseats')"><span class="label">Remove Seat</span></button>
 	</div>
 	<label class="check" id="latewatch" data-if="laterow" data-attr-tip="latetip"><input type="checkbox" id="latewatchbox" data-attrif-checked="latespectators" data-attrif-disabled="!host" data-event-click="queue('latespectators', latespectators ? 0 : 1)"/>Late Spectators</label>
+	<label class="check" id="latemore" data-if="laterow" data-class-off="!latespectators" data-attr-tip="unlimitedtip"><input type="checkbox" id="latemorebox" data-attrif-checked="unlimitedspectators" data-attrif-disabled="!host || !latespectators" data-event-click="queue('unlimitedspectators', unlimitedspectators ? 0 : 1)"/>Unlimited Spectators</label>
 	<span id="seatnote" data-if="seatnote != ''" data-attr-tip="seatnote">{{seatnote}}</span>
 	<span id="roomtitle" data-if="roomtitle != ''" data-attr-tip="roomtip">{{roomtitle}}</span>
 	<span id="roomchannel" data-if="roomtitle != ''">{{roomchannel}}</span>

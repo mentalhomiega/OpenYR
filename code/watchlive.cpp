@@ -37,6 +37,7 @@
 namespace {
 
 bool IsAllowed = false;
+bool IsUnlimited = false;
 std::optional<int> ForcedDelay;
 
 // The delay of the room's host, on a guest's machine.
@@ -117,24 +118,33 @@ bool Is_Decided(bool in_sync, bool has_result)
 void Watch_Live_Allow(bool allowed)
 {
 	IsAllowed = allowed;
+	IsUnlimited = IsUnlimited && allowed;
 	HostDelay.reset();
 }
 
 
-bool Watch_Live_Hear(bool allowed, int delay_seconds)
+void Watch_Live_Lift_Limit(bool lifted)
 {
-	if (allowed == IsAllowed && (!allowed || HostDelay == delay_seconds)) {
-		return(false);
-	}
-	IsAllowed = allowed;
-	HostDelay = delay_seconds;
-	return(true);
+	IsUnlimited = lifted && IsAllowed;
 }
 
 
-bool Watch_Live_Allowed(void)
+NetGlobal::LateSpectators Watch_Live_Choice(void)
 {
-	return(IsAllowed);
+	return(NetGlobal::LateSpectators{IsAllowed, IsUnlimited, HostDelay.value_or(Watch_Live_Delay())});
+}
+
+
+bool Watch_Live_Hear(NetGlobal::LateSpectators const & choice)
+{
+	NetGlobal::LateSpectators const known = Watch_Live_Choice();
+	if (choice == known || (!choice.Allowed && !known.Allowed)) {
+		return(false);
+	}
+	IsAllowed = choice.Allowed;
+	IsUnlimited = choice.Unlimited;
+	HostDelay = choice.Delay;
+	return(true);
 }
 
 
@@ -147,12 +157,6 @@ void Watch_Live_Force(int delay_seconds)
 int Watch_Live_Delay(void)
 {
 	return(ForcedDelay.value_or(DeploymentConfig.LateSpectatorDelay));
-}
-
-
-int Watch_Live_Room_Delay(void)
-{
-	return(HostDelay.value_or(Watch_Live_Delay()));
 }
 
 
@@ -169,6 +173,7 @@ ReplayFile::WriterClass::ListenerType Watch_Live_Open(void)
 {
 	WatchStream::ServerSettings settings;
 	settings.Delay = std::chrono::seconds(Watch_Live_Delay());
+	settings.WatcherLimit = IsUnlimited ? WatchStream::WATCHER_CEILING : WatchStream::WATCHER_LIMIT;
 	if (!Ipx.Get_Local_Endpoint(settings.Address, settings.Port) || !Server.Open(settings, Own_Identity())) {
 		DebugString("WATCH cannot serve this match: port %u is not free\n", static_cast<unsigned int>(settings.Port));
 		return(nullptr);

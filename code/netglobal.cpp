@@ -571,9 +571,8 @@ namespace NetGlobal
 		}
 
 		if (text[0] == 'W') {
-			bool allowed = false;
-			int delay = 0;
-			return(Read_Late_Spectator_Text(text, allowed, delay) ? DecodeError::NONE : DecodeError::INVALID_GAMEOPT);
+			LateSpectators choice;
+			return(Read_Late_Spectator_Text(text, choice) ? DecodeError::NONE : DecodeError::INVALID_GAMEOPT);
 		}
 
 		// The host's game mode line is read against the mod's own declarations; only its length is bounded here.
@@ -635,17 +634,16 @@ namespace NetGlobal
 	}
 
 
-	std::string Late_Spectator_Text(bool allowed, int delay_seconds)
+	std::string Late_Spectator_Text(LateSpectators const & choice)
 	{
-		return(allowed ? "W1," + std::to_string(delay_seconds) : "W0");
+		return(choice.Allowed ? "W1," + std::to_string(choice.Delay) + (choice.Unlimited ? ",1" : "") : "W0");
 	}
 
 
-	bool Read_Late_Spectator_Text(char const * text, bool & allowed, int & delay_seconds)
+	bool Read_Late_Spectator_Text(char const * text, LateSpectators & choice)
 	{
 		if (std::strcmp(text, "W0") == 0) {
-			allowed = false;
-			delay_seconds = 0;
+			choice = LateSpectators();
 			return(true);
 		}
 		if (std::strncmp(text, "W1,", 3) != 0 || text[3] < '0' || text[3] > '9') {
@@ -653,11 +651,12 @@ namespace NetGlobal
 		}
 		char * end = nullptr;
 		long const delay = std::strtol(text + 3, &end, 10);
-		if (*end != '\0' || delay > DeploymentConfigClass::LATE_SPECTATOR_DELAY_MAX) {
+		if ((*end != '\0' && *end != ',') || delay > DeploymentConfigClass::LATE_SPECTATOR_DELAY_MAX) {
 			return(false);
 		}
-		allowed = true;
-		delay_seconds = static_cast<int>(delay);
+		choice.Allowed = true;
+		choice.Unlimited = std::strcmp(end, ",1") == 0 || std::strncmp(end, ",1,", 3) == 0;
+		choice.Delay = static_cast<int>(delay);
 		return(true);
 	}
 
