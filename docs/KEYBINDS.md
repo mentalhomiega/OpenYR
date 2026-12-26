@@ -75,7 +75,7 @@ The file's `[Defaults] Version=` records the build that wrote it. The current ve
 
 - A file without that version is read as version 1, which is what the older builds wrote. Each start applies the upgrade in memory, and the file stays as it was until the keyboard page saves it. An entry that still holds its old key takes the current key, or loses its key when the current table gives none. A key the player set stays. A command the file does not name gets its current key when that key is free.
 - A file of version 2 to 8 is read as saved, except that it gains the bindings its version predates when the file names no command on them: the held modifiers (version 3), the grid build modifier (4), attack-move (5), `ReplayPause` and `ReplayFast` (6), `PerfOverlay` (7), `QuickSave`, `QuickLoad` and the Modern key of `ToggleAlliance` (8), and `ReplaySkipOne`, `ReplaySkipFive` and `ReplayGoTo` (9). A key the player removed stays removed.
-- A file of version 8 is read as saved. With no keyboard file, each command gets its current key.
+- A file of version 9 is read as saved. With no keyboard file, each command gets its current key.
 - The keyboard page's "Reset category" and "Reset all" buttons change the page's bindings to the scheme's defaults. Nothing is written until OK saves them, and Back discards them. The reset does not delete the loose file.
 - A command with no default key in the scheme loses its binding on reset, and the notice names it. For example, `LeftSidebarUp` has a Classic key and no Modern key, so a reset to Modern leaves it unbound. A scheme change does the same.
 
