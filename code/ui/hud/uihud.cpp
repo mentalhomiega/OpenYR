@@ -212,8 +212,8 @@ class UIHudPresenterClass : public UIPresenterClass
 
 
 // Every element the HUD shows as a document, in the order they are put up. An element is up in an interface style where it
-// is shown and not drawn by old code; one with a Wanted function only while that returns true. The spectator's document does
-// not need HudFramework.
+// is shown and not drawn by old code; one with a Wanted function only while that returns true. The spectator's document and
+// the tooltip that stands over it do not need HudFramework.
 struct UIHudEntry
 {
 	HudElementId Id;
@@ -367,7 +367,7 @@ void UIHudClass::Update(void)
 		UIHudSlot & slot = Slots[index];
 		HudElementId const id = Entries[index].Id;
 		char const * name = Hud_Element(id).Name;
-		bool const wanted = (framework || (watching && Hud_Element(id).Audience == HudAudience::SPECTATOR) || (messages && id == HUD_MESSAGES))
+		bool const wanted = (framework || (watching && (Hud_Element(id).Audience == HudAudience::SPECTATOR || id == HUD_TOOLTIP)) || (messages && id == HUD_MESSAGES))
 			&& Hud_Kind(id, layout.Layout_Input().Modern) != HudKind::OLD
 			&& Hud_Placement_Rule(id, layout.Layout_Input().Modern).Place != HudPlace::ABSENT && layout.Is_For_Viewer(id)
 			&& (Entries[index].Wanted == nullptr || Entries[index].Wanted());
