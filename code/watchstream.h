@@ -29,7 +29,8 @@
  * ClientClass is the other end. docs/REPLAYS.md describes the rules.
  *
  * Every message is a type byte, a 32-bit little-endian length and that many bytes. A spectator sends one message, Hello,
- * and nothing after it. The host may close any spectator out of the match. Both ends check each length against a limit for its type before they keep any of it.
+ * and nothing after it. The host can end any spectator's view. Both ends check each length against a limit for its type
+ * before they keep any of it.
  *
  * This module knows nothing of the engine or of what the replay bytes mean.
  */
