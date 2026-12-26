@@ -668,6 +668,30 @@ namespace NetGlobal
 	}
 
 
+	bool ExpectedFile::Fits_Offer(char const * name, std::uint32_t length) const
+	{
+		return(stricmp(Name.c_str(), name) == 0 && length == Length.value_or(length));
+	}
+
+
+	ExpectedFile Expected_Map(char const * name, std::uint32_t length, char const * digest)
+	{
+		return(ExpectedFile{name, length, stricmp(name, RANDOM_MAP_FILE_NAME) == 0 ? "" : digest});
+	}
+
+
+	ExpectedFile Expected_Preview(void)
+	{
+		return(ExpectedFile{PREVIEW_FILE_NAME, std::nullopt, ""});
+	}
+
+
+	bool Is_Lobby_Scratch_File(char const * name) noexcept
+	{
+		return(stricmp(name, RANDOM_MAP_FILE_NAME) == 0 || stricmp(name, PREVIEW_FILE_NAME) == 0);
+	}
+
+
 	/// <summary>
 	/// Checks the name of a file a host offers against the file types the lobby transfers.
 	/// </summary>

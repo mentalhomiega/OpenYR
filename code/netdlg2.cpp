@@ -2941,17 +2941,14 @@ static void Get_Join_Responses(void)
 				Session.HostAddress = Session.GAddress;
 				Session.NumPlayers = Session.Players.Count();
 				_netresponse = UI_NET_STARTED;
-				if (Session.GPacket.Command==NET_GO) {
-					JoinState = JOIN_GAME_START;
-					if (!Net2ReadyToGo(0)) {
-						_netresponse = UI_NET_CANCEL;
-						Net2GameStarted = false;
-					} else {
-						Net2GameStarted = true;
-					}
-				} else if (Session.GPacket.Command==NET_LOADGAME) {
-					JoinState = JOIN_GAME_START_LOAD;
-					Net2ReadyToGo(1);
+				bool const loads = Session.GPacket.Command == NET_LOADGAME;
+				JoinState = loads ? JOIN_GAME_START_LOAD : JOIN_GAME_START;
+				bool const ready = Net2ReadyToGo(loads);
+				if (!ready) {
+					_netresponse = UI_NET_CANCEL;
+				}
+				if (!loads) {
+					Net2GameStarted = ready;
 				}
 			}
 			continue;
@@ -3255,9 +3252,15 @@ bool Net2ReadyToGo(int load_game)
 		//.....................................................................
 		DebugString("Failed to find local scenario, file name is %s\n", Session.ScenarioFileName);
 
-		if (!NetGlobal::Map_Can_Be_Sent(Session.ScenarioFileName, Session.ScenarioIsOfficial) || !Get_File_From_Host(Session.ScenarioFileName, true)) {
+		NetGlobal::ExpectedFile const expected = NetGlobal::Expected_Map(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest);
+		bool other_file = false;
+		if (!NetGlobal::Map_Can_Be_Sent(Session.ScenarioFileName, Session.ScenarioIsOfficial) || !Get_File_From_Host(expected, true, other_file)) {
 			Session.Options.ScenarioIndex = -1;
-			WWMessageBox().Process(TXT_UNABLE_PLAY_WAAUGH, TXT_OK);
+			if (other_file) {
+				WWMessageBox().Process("The host sent another map than the one of the room. It was not saved, and you left the match.", TXT_OK);
+			} else {
+				WWMessageBox().Process(TXT_UNABLE_PLAY_WAAUGH, TXT_OK);
+			}
 			Net2_Sign_Off();
 			return(false);
 		}

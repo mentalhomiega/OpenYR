@@ -1,0 +1,23 @@
+; The guest half of lan-random-map-host.txt.
+; Expected: "File download completed OK", no line with "Refused", and frame 300.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -BinDir <copy of bin\Release> -Script src-agent148/tests/autotest/lan-random-map-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 200 -Filter "AUTOTEST (text|frame)|Refused|File download|Exception" -Settings "[MultiPlayer]`nHandle=Guesty"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1.
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui waittext Hosty's Game 240
+ui wait 500
+ui choose Hosty's Game
+ui wait 500
+ui press Join
+ui waitfor accept 30
+ui wait 44000
+ui text #startnote
+ui shot lan-random-map-guest
+ui press Accept
+300 windowshot lan-random-map-guest-play
+600 quit

@@ -1,0 +1,48 @@
+; The host of a LAN game on a random map that he makes twice before the start (lan-random-map-guest.txt is the other half). The guest gets the
+; map from the host, and the check of what arrives must let it in.
+; Expected: the picture at frame 300 shows the same map on both copies.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/lan-random-map-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 200 -Filter "AUTOTEST (text|frame)|Send file|Exception" -Settings "[MultiPlayer]`nHandle=Hosty"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1; the guest runs from a copy of the build folder (-BinDir).
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui click new
+ui waitfor color-pick 60
+ui wait 1000
+ui click pick
+ui waitfor random 20
+ui wait 800
+ui click random
+ui waitfor previewmap 20
+ui wait 1500
+ui click previewmap
+ui wait 12000
+ui click ok
+ui wait 2500
+ui shot lan-random-map-picker
+ui click ok
+ui wait 4000
+ui text #mapname
+ui waittext players|Guesty 200
+ui wait 4000
+ui click pick
+ui waitfor random 20
+ui wait 800
+ui click random
+ui waitfor previewmap 20
+ui wait 1500
+ui click previewmap
+ui wait 12000
+ui click ok
+ui wait 2500
+ui click ok
+ui wait 20000
+ui text #mapname
+ui shot lan-random-map-host
+ui click go
+300 windowshot lan-random-map-host-play
+600 quit

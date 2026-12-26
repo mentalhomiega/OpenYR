@@ -1,0 +1,25 @@
+; The host half of a LAN game whose host sends another map than the one of the room (lan-wrong-map-guest.txt is the other half).
+; Put a multiplayer map without "Official=yes" into this copy's user folder as mymap.yrm, with a "[Digest]". When the log has "swap the map
+; now", put another file in its place within 20 seconds: one of another length, or one of the same length with another digest.
+; Expected: the file goes out, this copy waits a minute for the guest to load, as for any guest who is gone, and then plays on alone.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/lan-wrong-map-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Filter "AUTOTEST text|swap|Exception" -Settings "[MultiPlayer]`nHandle=Hosty`n[LAN]`nMap=mymap.yrm"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1 and the map files (see above).
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui click new
+ui waitfor color-pick 60
+ui waittext players|Guesty 200
+ui wait 14000
+ui text #startnote
+ui shot swap-the-map-now
+ui wait 20000
+ui click go
+ui wait 15000
+ui shot lan-wrong-map-host-after
+300 log the match started
+600 quit

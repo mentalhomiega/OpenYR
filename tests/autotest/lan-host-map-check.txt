@@ -1,0 +1,9 @@
+; A LAN guest stores the map its host sends only when the map has the length and the digest that the room names. The name is checked before
+; the download, which tests/netpacket covers with the length.
+; Expects "digest [q83vEjRWeJCrze8SNFZ4kKs=], same map taken 1, longer map taken 0, changed map taken 0", and for the map without a digest
+; "digest [No Digest], same map taken 1, longer map taken 0, changed map taken 1": nothing tells a guest that one from the room's.
+; Run: scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/lan-host-map-check.txt -Mods src-agent148/tests/autotest/loose-yrm-mod -Seconds 60 -Uncapped -StopAfterSteps -Filter "hostmap|Exception"
+40 previewtime list
+45 hostmap DIGEST.YRM
+46 hostmap NODIGEST.YRM
+48 quit

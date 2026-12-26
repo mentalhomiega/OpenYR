@@ -1261,6 +1261,36 @@ void Test_Gameopt_Text(void)
 }
 
 
+// A guest takes only the file that the room's options describe.
+void Test_Expected_File(void)
+{
+	NetGlobal::ExpectedFile const map = NetGlobal::Expected_Map("mymap.yrm", 5000, "fd/ldLFz+0=");
+	Check(map.Fits_Offer("mymap.yrm", 5000) && map.Fits_Digest("fd/ldLFz+0="), "the map of the room is taken");
+	Check(map.Fits_Offer("MYMAP.YRM", 5000), "the case of its name does not matter, as on the disk");
+	Check(!map.Fits_Offer("other.yrm", 5000), "a map of another name is refused");
+	Check(!map.Fits_Offer("mymap.yrm", 5001) && !map.Fits_Offer("mymap.yrm", 4999), "a map of another length is refused");
+	Check(!map.Fits_Digest("fd/ldLFz+0") && !map.Fits_Digest("No Digest"), "a map of another digest is refused");
+	Check(!NetGlobal::Expected_Map("mymap.yrm", 0, "").Fits_Offer("mymap.yrm", 1), "a room that gives no length gets no map");
+
+	NetGlobal::ExpectedFile const loose = NetGlobal::Expected_Map("MODMAP.MAP", 5000, "");
+	Check(loose.Fits_Digest("No Digest") && loose.Fits_Digest("fd/ldLFz+0=") && !loose.Fits_Offer("MODMAP.MAP", 4000),
+		"a mod's map, which the host gives no digest for, is taken on its name and length");
+	Check(NetGlobal::Expected_Map("mymap.yrm", 5000, "No Digest").Fits_Digest("No Digest"), "a map without a digest agrees with itself");
+
+	NetGlobal::ExpectedFile const random = NetGlobal::Expected_Map("RandMap.Sed", 700, "0123ABCD");
+	Check(random.Fits_Offer("RandMap.Sed", 700) && random.Fits_Digest("No Digest") && !random.Fits_Offer("RandMap.Sed", 701),
+		"the digest of a random map is not one of its file");
+
+	NetGlobal::ExpectedFile const preview = NetGlobal::Expected_Preview();
+	Check(preview.Fits_Offer("Preview.bin", 1) && preview.Fits_Offer("Preview.bin", 9000) && !preview.Fits_Offer("mymap.yrm", 9000),
+		"a picture is taken at any length, and no map in its place");
+
+	Check(NetGlobal::Is_Lobby_Scratch_File("randmap.sed") && NetGlobal::Is_Lobby_Scratch_File("PREVIEW.BIN")
+		&& !NetGlobal::Is_Lobby_Scratch_File("MYSEED.SED") && !NetGlobal::Is_Lobby_Scratch_File("mymap.yrm"),
+		"only the lobby's own two files are written over");
+}
+
+
 // Feeds the host-chosen file name, the preview, the roster limit and the sender rules a table of bad inputs.
 void Test_Lobby_Input_Limits(void)
 {
@@ -1271,6 +1301,8 @@ void Test_Lobby_Input_Limits(void)
 	for (char const * const name : refused) {
 		Check(!NetGlobal::Is_Transfer_File_Name(name), name);
 	}
+	Test_Expected_File();
+
 	char const * const allowed[] = {"SCU01EA.MAP", "scu01ea.mpr", "TEST.YRM", "A.mmx", "RandMap.Sed", "Preview.bin", "COM10.MAP", "CONSOLE.MAP"};
 	for (char const * const name : allowed) {
 		Check(NetGlobal::Is_Transfer_File_Name(name), name);

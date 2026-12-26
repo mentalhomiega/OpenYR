@@ -14,8 +14,13 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
+
+
+// The picture of a random map that a LAN host sends.
+inline constexpr char PREVIEW_FILE_NAME[] = "Preview.bin";
 
 
 namespace NetGlobal
@@ -166,6 +171,27 @@ namespace NetGlobal
 
 	// Whether a host can send a guest the map it plays: a map of the player's own with such a name, or the random map.
 	bool Map_Can_Be_Sent(char const * name, bool official) noexcept;
+
+	// What a guest knows of a file before the host sends it.
+	struct ExpectedFile
+	{
+		std::string Name;
+		std::optional<std::uint32_t> Length;	// Empty when the host did not say.
+		std::string Digest;						// Empty when there is none to compare.
+
+		bool Fits_Offer(char const * name, std::uint32_t length) const;
+		bool Fits_Digest(char const * digest) const {return(Digest.empty() || Digest == digest);}
+	};
+
+	// The map of the room, as the host's options describe it. The digest of the random map is left out: it stands for the
+	// generator's settings on the host's machine, not for the file.
+	ExpectedFile Expected_Map(char const * name, std::uint32_t length, char const * digest);
+
+	// The picture of a random map, which no option describes.
+	ExpectedFile Expected_Preview(void);
+
+	// Whether the lobby writes a file of this name anew each time: the random map's settings and its picture.
+	bool Is_Lobby_Scratch_File(char const * name) noexcept;
 
 	// Checks the downloaded preview file: a 32-bit decompressed size, then the compressed bytes.
 	// On success `decompressed_size` is the size the compressed data must expand to.

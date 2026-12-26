@@ -1,0 +1,29 @@
+; The guest half of lan-wrong-map-host.txt. Run it without a mymap.yrm in this copy's user folder.
+; Expected: a box reads "The host sent another map than the one of the room. It was not saved, and you left the match.", the match does not
+; start here, and neither the user folder nor its "Received Maps" folder has a mymap.yrm.
+; Before the check the host's file was stored under the name of the map of the room, and the match started on it.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -BinDir <copy of bin\Release> -Script src-agent148/tests/autotest/lan-wrong-map-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Filter "AUTOTEST text|LAN|Exception" -Settings "[MultiPlayer]`nHandle=Guesty"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1 (see above).
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui waittext Hosty's Game 240
+ui wait 500
+ui choose Hosty's Game
+ui wait 500
+ui press Join
+ui waitfor accept 30
+ui wait 7000
+ui text #startnote
+ui press Accept
+ui wait 45000
+ui shot lan-wrong-map-guest
+ui press OK
+ui wait 3000
+ui shot lan-wrong-map-guest-after
+300 log the match started
+600 quit

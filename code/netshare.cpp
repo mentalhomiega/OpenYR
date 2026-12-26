@@ -1055,8 +1055,8 @@ void Receive_Random_Map_Preview(void)
 
 	Session.GAddress = Session.HostAddress;
 	DebugString("Calling Get_File_From_Host to receive the file download\n");
-	char preview_name[256];
-	bool got_file = Get_File_From_Host(preview_name, false);
+	bool other_file = false;
+	bool got_file = Get_File_From_Host(NetGlobal::Expected_Preview(), false, other_file);
 	if (!got_file) {
 		DebugString("got_file is false. Download failed\n");
 		Ipx.Set_Timing(TIMER_SECOND / 2, -1, 10 * TIMER_SECOND);
@@ -1064,7 +1064,7 @@ void Receive_Random_Map_Preview(void)
 	}
 
 	DebugString("Loading the compressed preview image\n");
-	CDFileClass file(preview_name);
+	CDFileClass file(PREVIEW_FILE_NAME);
 	int const size = file.Size();
 	if (size <= 0 || size > NetGlobal::MAX_PREVIEW_BYTES) {
 		DebugString("The preview file has an unusable size; ignoring it\n");
@@ -1292,7 +1292,7 @@ void Send_Preview_To_Guests(void)
 
 					DebugString("Compressed preview image is %d bytes\n", comp_size);
 
-					CDFileClass file("Preview.bin");
+					CDFileClass file(PREVIEW_FILE_NAME);
 					if (file.Is_Available()) {
 						file.Delete();
 					}
@@ -1304,7 +1304,7 @@ void Send_Preview_To_Guests(void)
 					delete [] buffer;
 
 					DebugString("Calling Send_Remote_File to send the preview\n");
-					Send_Remote_File("Preview.bin", true, false);
+					Send_Remote_File(PREVIEW_FILE_NAME, true, false);
 					Ipx.Set_Timing(TIMER_SECOND / 2, -1, 10 * TIMER_SECOND);
 				}
 			}

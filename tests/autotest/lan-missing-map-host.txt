@@ -13,7 +13,7 @@ ui waitfor new 60
 ui wait 500
 ui click new
 ui waitfor color-pick 60
-ui waittext players|Guest2 200
+ui waittext players|Guesty 200
 ui wait 14000
 ui text #startnote
 ui shot lan-missing-map-host

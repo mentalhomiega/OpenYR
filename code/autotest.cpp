@@ -22,6 +22,8 @@
 #include "isotype.h"
 #include "theater.h"
 #include "mainloop.h"
+#include "netglobal.h"
+#include "netshare.h"
 #include "nettiming.h"
 #include "netsemantic.h"
 #include "chat.h"
@@ -2865,6 +2867,34 @@ static void Find_Scenario_Step(StepType const & step)
 		return;
 	}
 	DebugString("AUTOTEST   findscenario %s: not listed\n", step.Argument.c_str());
+}
+
+
+// hostmap <file>: judges copies of a listed map as a LAN guest judges the one the host sends: the map itself, one that is a byte
+// longer, and one of the same length whose digest, or whose first letter without one, is another.
+static void Host_Map_Step(StepType const & step)
+{
+	int const index = Find_Available_Scenario(step.Argument.c_str());
+	std::vector<std::uint8_t> bytes;
+	CCFileClass file(step.Argument.c_str());
+	if (index < 0 || !Read_File_Bytes(file, bytes)) {
+		DebugString("AUTOTEST   hostmap %s: not listed\n", step.Argument.c_str());
+		return;
+	}
+	char const * const digest = Session.Scenarios[index]->Get_Digest();
+	NetGlobal::ExpectedFile const expected = NetGlobal::Expected_Map(step.Argument.c_str(), static_cast<std::uint32_t>(bytes.size()), digest);
+	auto const taken = [&expected](std::vector<std::uint8_t> const & copy) {
+		return(Is_Expected_File(expected, copy.data(), static_cast<unsigned int>(copy.size())) ? 1 : 0);
+	};
+
+	std::vector<std::uint8_t> longer = bytes;
+	longer.push_back('\n');
+	std::vector<std::uint8_t> changed = bytes;
+	auto const place = std::search(changed.begin(), changed.end(), digest, digest + std::strlen(digest));
+	std::uint8_t & letter = place != changed.end() ? *place : changed.front();
+	letter = letter == 'A' ? 'B' : 'A';
+	DebugString("AUTOTEST   hostmap %s: digest [%s], same map taken %d, longer map taken %d, changed map taken %d\n", step.Argument.c_str(), digest,
+		taken(bytes), taken(longer), taken(changed));
 }
 
 
@@ -12481,6 +12511,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"placementmarks", Placement_Marks_Step},
 		{"modsig", Mod_Signature_Step},
 		{"findscenario", Find_Scenario_Step},
+		{"hostmap", Host_Map_Step},
 		{"stockcheck", Stock_Check_Step},
 		{"previewtime", Preview_Time_Step},
 		{"liveanims", Liveanims_Step},

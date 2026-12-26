@@ -49,13 +49,12 @@
 #include "progress.h"
 #include "session.h"
 #include "stimer.h"
-#include "strutil.h"
+#include "xstraw.h"
 
 #include <algorithm>
 #include <string>
 
-bool Receive_Remote_File ( char *file_name, unsigned int file_length, bool show_progress);
-bool Send_Remote_File ( char const *file_name );
+static bool Receive_Remote_File(NetGlobal::ExpectedFile const & expected, unsigned int file_length, bool show_progress, bool & other_file);
 
 #define RESPONSE_TIMEOUT	TIMER_MINUTE
 
@@ -70,22 +69,16 @@ static void Record_Transfer_Drop(NetGlobal::DecodeError error)
 }
 
 
-/***********************************************************************************************
- * Get_Scenario_File_From_Host -- Initiates download of scenario file from game host           *
- *                                                                                             *
- *                                                                                             *
- *                                                                                             *
- * INPUT:    ptr to buffer to copy file name into                                              *
- *                                                                                             *
- * OUTPUT:   true if file sucessfully downloaded                                               *
- *                                                                                             *
- * WARNINGS: None                                                                              *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *    8/22/96 3:06PM ST : Created                                                              *
- *=============================================================================================*/
-bool Get_File_From_Host(char *return_name, bool show_progress)
+/// <summary>
+/// Asks the host for a file, checks it against what the guest expects and stores it. A file that is not the expected one is not
+/// stored.
+/// </summary>
+/// <param name="other_file">Set when the host sent another file than the expected one.</param>
+/// <returns>bool; Was the file stored?</returns>
+bool Get_File_From_Host(NetGlobal::ExpectedFile const & expected, bool show_progress, bool & other_file)
 {
+	other_file = false;
+
 	//DebugString ("RA95 - In Get_Scenario_From_Host\n");
 
 	unsigned int file_length = 0;
@@ -133,7 +126,6 @@ bool Get_File_From_Host(char *return_name, bool show_progress)
 
 			//DebugString ("RA95 - Got packet from host\n");
 			if (net_receive_packet.Command == NET_FILE_INFO && sender_address == Session.HostAddress) {
-				// The short name is at most 12 characters plus a terminator, so the copy fits any caller's buffer of 13 bytes or more.
 				char offered_name[13];
 				std::uint32_t offered_length = 0;
 				NetGlobal::DecodeError const offer = NetGlobal::Validate_File_Info(&net_receive_packet, static_cast<std::size_t>(receive_packet_length),
@@ -143,10 +135,12 @@ bool Get_File_From_Host(char *return_name, bool show_progress)
 					continue;
 				}
 
-				strcpy (return_name, offered_name);
+				DebugString("Host offers the file %s of %u bytes\n", offered_name, offered_length);
+				if (!expected.Fits_Offer(offered_name, offered_length)) {
+					DebugString("Refused: the room's file is %s of %u bytes\n", expected.Name.c_str(), expected.Length.value_or(0));
+					other_file = true;
+				}
 				file_length = offered_length;
-				DebugString("Host responded with file info\n");
-				DebugString("File name is %s\n", return_name);
 				break;
 			}
 		}
@@ -162,6 +156,7 @@ bool Get_File_From_Host(char *return_name, bool show_progress)
 		return(false);
 	}
 
+	// Also for a file that is refused, because the host waits for the answer of every guest that asked.
 	DebugString("Sending file info received ack\n");
 
 	response_timer = RESPONSE_TIMEOUT;
@@ -178,12 +173,14 @@ bool Get_File_From_Host(char *return_name, bool show_progress)
 		return(false);
 	}
 
-//	DebugString( "about to download '%s'\n", return_name );
+	if (other_file) {
+		return(false);
+	}
 
 	/*
 	**	Receive the file from the host
 	*/
-	bool res = Receive_Remote_File ( return_name, file_length, show_progress);
+	bool res = Receive_Remote_File(expected, file_length, show_progress, other_file);
 	DebugString("Receive_Remote_File returned %s\n", res != 0 ? "true" : "false");
 	return(res);
 }
@@ -200,10 +197,7 @@ bool Store_Received_File(char const * file_name, void const * data, unsigned int
 {
 	CDFileClass::Use_Received_File("", "");
 
-	// The random map's settings and the preview are files of the lobby's own, written over each time.
-	char const * const extension = strrchr(file_name, '.');
-	bool const is_map = extension != NULL && !Equals_No_Case(extension, ".SED") && !Equals_No_Case(extension, ".BIN");
-	bool const keep_own = is_map && CCFileClass(file_name).Is_Available();
+	bool const keep_own = !NetGlobal::Is_Lobby_Scratch_File(file_name) && CCFileClass(file_name).Is_Available();
 	std::string const path = keep_own ? Received_Map_Path(file_name) : CDFileClass::Write_Path_For(file_name);
 	if (keep_own) {
 		CreateDirectoryA(path.substr(0, path.find_last_of('\\')).c_str(), NULL);
@@ -227,23 +221,39 @@ bool Store_Received_File(char const * file_name, void const * data, unsigned int
 }
 
 
-/***********************************************************************************************
- * Receive_Remote_File -- Handles incoming file download packets from the game host            *
- *                                                                                             *
- *                                                                                             *
- *                                                                                             *
- * INPUT:    file name to save as                                                              *
- *           length of file to expect                                                          *
- *                                                                                             *
- * OUTPUT:   true if file downloaded was completed                                             *
- *                                                                                             *
- * WARNINGS: This fuction can modify the file name passed in                                   *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *   8/22/96 3:07PM ST : Created                                                               *
- *=============================================================================================*/
-bool Receive_Remote_File ( char *file_name, unsigned int file_length, bool show_progress)
+// The digest a map names in its own text, or NO_DIGEST. Load is given an empty INI to fill with the map.
+template<class LoadFunction>
+static std::string Map_Digest(LoadFunction load)
 {
+	INIClass ini;
+	load(ini);
+	char digest[32];
+	ini.Get_String("Digest", "1", NO_DIGEST, digest, sizeof(digest));
+	return(digest);
+}
+
+
+bool Is_Expected_File(NetGlobal::ExpectedFile const & expected, void const * data, unsigned int length)
+{
+	if (!expected.Fits_Offer(expected.Name.c_str(), length)) {
+		return(false);
+	}
+	// A file without a digest to compare may be no text at all.
+	return(expected.Digest.empty() || expected.Fits_Digest(Map_Digest([&](INIClass & ini) {
+		BufferStraw straw(data, static_cast<int>(length));
+		ini.Load(straw);
+	}).c_str()));
+}
+
+
+/// <summary>
+/// Collects the blocks of a file the host sends and stores the file if it is the expected one.
+/// </summary>
+/// <param name="other_file">Set when the whole file came and is another one.</param>
+/// <returns>bool; Was the file stored?</returns>
+static bool Receive_Remote_File(NetGlobal::ExpectedFile const & expected, unsigned int file_length, bool show_progress, bool & other_file)
+{
+	char const * const file_name = expected.Name.c_str();
 	CDTimerClass<SystemTimerClass> response_timer;		// timeout timer for waiting for responses
 	unsigned short		product_id;
 	IPXAddressClass	sender_address;
@@ -253,7 +263,7 @@ bool Receive_Remote_File ( char *file_name, unsigned int file_length, bool show_
 
 	RemoteFileTransferType * receive_packet = new RemoteFileTransferType;
 
-	DebugString("Receiving download of file %s\n", (const char *)file_name);
+	DebugString("Receiving download of file %s\n", file_name);
 
 	/*
 	 * Work out how many blocks make up the whole file and allocate a flag array so we can
@@ -329,7 +339,11 @@ bool Receive_Remote_File ( char *file_name, unsigned int file_length, bool show_
 	}
 
 	if (return_code) {
-		return_code = Store_Received_File(file_name, file_buffer, file_length);
+		other_file = !Is_Expected_File(expected, file_buffer, file_length);
+		if (other_file) {
+			DebugString("Refused: the digest of %s is not [%s], as the host gave it\n", file_name, expected.Digest.c_str());
+		}
+		return_code = !other_file && Store_Received_File(file_name, file_buffer, file_length);
 	}
 	delete [] file_buffer;
 	delete [] block_received;
@@ -564,14 +578,7 @@ static bool Is_Same_Map(char const * file_name, unsigned int length, char const 
 	if (!file.Is_Available() || (unsigned int)file.Size() != length) {
 		return(false);
 	}
-	if (digest == NULL || *digest == '\0') {
-		return(true);
-	}
-	INIClass ini;
-	ini.Load(file);
-	char own_digest[32];
-	ini.Get_String("Digest", "1", NO_DIGEST, own_digest, sizeof(own_digest));
-	return(strcmp(digest, own_digest) == 0);
+	return(digest == NULL || *digest == '\0' || Map_Digest([&file](INIClass & ini) { ini.Load(file); }) == digest);
 }
 
 
