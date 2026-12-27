@@ -87,8 +87,6 @@ static bool _PartShown = false;
 // The composite of a turreted vehicle that is being put together, and where the scratch surface's pixels are.
 static int _Composite = -1;
 static bool _CompositeRenders = false;
-// The first blit recorded after the open composite was shown.
-static std::size_t _CompositeFirstBlit = 0;
 static unsigned char const * _ScratchBase = NULL;
 static int _ScratchWidth = 0;
 static int _ScratchHeight = 0;
@@ -1390,7 +1388,7 @@ static void Render_Voxel_Pixels(void)
 			if (Emissive_Is_Enabled() && !part.Scratch) {
 				Copy_Voxel_Mask(part);
 			} else if (Emissive_Is_Enabled()) {
-				// The software composite has no highlights, so the marks Mark_Composite_Mask left become 0.
+				// The software composite has no highlights, so the marks its blits left become 0.
 				part.MaskReference.assign((std::size_t)part.Area.Width * part.Area.Height, 0);
 			}
 		}
@@ -1444,18 +1442,21 @@ static void Add_Mask_Op(GpuMaskOp const & op)
 }
 
 
-// Writes the strength at each pixel of a recorded RLE blit's shape that passes the depth test, as RLE_Blit does.
+// Writes the strength, or the pixel's own value, at each pixel of a recorded blit's picture that passes the depth test, as
+// RLE_Blit and Bit_Blit do.
 static void Apply_Mask_Shape(GpuMaskOp const & op, EmissivePlane & plane)
 {
 	GpuBlit const & blit = _List.Blits[op.Blit];
-	if (op.Value != 0) {
+	unsigned char const * const values = op.Kind == GPU_MASK_SHAPE_VALUES ? &_List.MaskValues[op.Values] : NULL;
+	bool const is_clear = values == NULL && op.Value == 0;
+	if (!is_clear) {
 		Emissive_Mark_Rows(plane, blit.Y, blit.Height, blit.X, blit.X + blit.Width);
 	}
 	unsigned char const * pixels = blit.InAtlas ? &_Atlas.Contents().Bytes[blit.Pixels] : &_List.PixelArena[blit.Pixels];
 	for (int r = 0; r < blit.Height; r++) {
 		int const y = blit.Y + r;
 		// A row without a value already holds what a zero strength writes.
-		if (op.Value == 0 && !Emissive_Row_Lit(plane, y)) {
+		if (is_clear && !Emissive_Row_Lit(plane, y)) {
 			continue;
 		}
 		int z = blit.ZFirst;
@@ -1471,7 +1472,7 @@ static void Apply_Mask_Shape(GpuMaskOp const & op, EmissivePlane & plane)
 		unsigned char * out = plane.Pixels + (std::size_t)y * plane.Pitch + blit.X;
 		for (int i = 0; i < blit.Width; i++) {
 			if (row[i] != 0 && (zp == NULL || (z - (zshape != NULL ? zshape[i] : 0)) < (int)*zp)) {
-				out[i] = op.Value;
+				out[i] = values != NULL ? values[(std::size_t)r * blit.Width + i] : op.Value;
 			}
 			if (zp != NULL) {
 				zp = DepthBuffer->Wrap_Overflow(zp + 1);
@@ -1484,9 +1485,11 @@ static void Apply_Mask_Shape(GpuMaskOp const & op, EmissivePlane & plane)
 // Makes one listed write on plane, which must not be deferred.
 static void Apply_Mask_Op(GpuMaskOp const & op, EmissivePlane & plane)
 {
-	if (op.Kind == GPU_MASK_SHAPE) {
+	bool const has_pixels = op.Kind == GPU_MASK_SHAPE || op.Kind == GPU_MASK_SHAPE_VALUES || (op.Kind == GPU_MASK_VOXEL && !_List.Blits[op.Blit].NoPixels);
+	if (has_pixels) {
 		Apply_Mask_Shape(op, plane);
-	} else if (op.Kind == GPU_MASK_FILL) {
+	} else if (op.Kind == GPU_MASK_FILL || op.Kind == GPU_MASK_VOXEL) {
+		// Which pixels the GPU's voxels cover is not known here, so the mark goes over the whole rectangle.
 		Emissive_Fill_Rect(plane, op.X, op.Y, op.Width, op.Height, op.Value);
 	} else {
 		EmissivePlane values = { &_List.MaskValues[op.Values], op.Width, op.Height, op.Width };
@@ -1496,13 +1499,15 @@ static void Apply_Mask_Op(GpuMaskOp const & op, EmissivePlane & plane)
 
 
 // Makes the listed writes on plane in order. A write that was also made at once is made again, which leaves the same
-// values, since every pixel ends with the last write that covers it.
-static void Apply_Mask_Ops(EmissivePlane & plane)
+// values, since every pixel ends with the last write that covers it. The maskcheck step leaves out the voxel marks.
+static void Apply_Mask_Ops(EmissivePlane & plane, bool voxels = true)
 {
 	EmissivePlane const * const deferred = Emissive_Deferral.Plane;
 	Emissive_Deferral.Plane = NULL;
 	for (GpuMaskOp const & op : _List.MaskOps) {
-		Apply_Mask_Op(op, plane);
+		if (voxels || op.Kind != GPU_MASK_VOXEL) {
+			Apply_Mask_Op(op, plane);
+		}
 	}
 	Emissive_Deferral.Plane = deferred;
 }
@@ -1528,6 +1533,23 @@ static void Defer_Fill(int x, int y, int width, int height, unsigned char value)
 }
 
 
+// Lists the values of a rectangle of source and returns where they begin in _List.MaskValues.
+static std::uint32_t Add_Mask_Values(EmissivePlane const & source, int sourcex, int sourcey, int width, int height)
+{
+	std::uint32_t const first = (std::uint32_t)_List.MaskValues.size();
+	_List.MaskValues.resize(_List.MaskValues.size() + (std::size_t)width * height);
+	unsigned char * out = &_List.MaskValues[first];
+	for (int r = 0; r < height; r++) {
+		if (Emissive_Row_Lit(source, sourcey + r)) {
+			std::memcpy(out + (std::size_t)r * width, source.Pixels + (std::size_t)(sourcey + r) * source.Pitch + sourcex, (std::size_t)width);
+		} else {
+			std::memset(out + (std::size_t)r * width, 0, (std::size_t)width);
+		}
+	}
+	return(first);
+}
+
+
 // A copy keeps the source's values, which can change before the list is made; one value throughout is kept as a fill.
 static void Defer_Copy(int x, int y, EmissivePlane const & source, int sourcex, int sourcey, int width, int height)
 {
@@ -1540,17 +1562,8 @@ static void Defer_Copy(int x, int y, EmissivePlane const & source, int sourcex, 
 	GpuMaskOp op = { GPU_MASK_FILL, x, y, width, height, -1, 0, first, false };
 	if (!same) {
 		op.Kind = GPU_MASK_VALUES;
-		op.Values = (std::uint32_t)_List.MaskValues.size();
+		op.Values = Add_Mask_Values(source, sourcex, sourcey, width, height);
 		op.Value = 0;
-		_List.MaskValues.resize(_List.MaskValues.size() + (std::size_t)width * height);
-		unsigned char * out = &_List.MaskValues[op.Values];
-		for (int r = 0; r < height; r++) {
-			if (Emissive_Row_Lit(source, sourcey + r)) {
-				std::memcpy(out + (std::size_t)r * width, row(r), (std::size_t)width);
-			} else {
-				std::memset(out + (std::size_t)r * width, 0, (std::size_t)width);
-			}
-		}
 	}
 	Add_Mask_Op(op);
 	Apply_Now(op);
@@ -1572,8 +1585,23 @@ static void Defer_Flush(void)
 }
 
 
-static bool Record_Mask(EmissivePlane const & plane, bool recorded, unsigned char strength, bool depth)
+static bool Record_Mask(EmissivePlane & plane, bool recorded, unsigned char strength, bool depth, EmissivePlane const * values, int valuesx, int valuesy)
 {
+	// Voxels the GPU renders leave a mark, which it replaces with their highlights. Their shadows change nothing.
+	if (recorded && !_List.Blits.empty() && _List.Blits.back().NoPixels) {
+		GpuBlit const & blit = _List.Blits.back();
+		if (blit.Class() == GPU_BLIT_SHADOW) {
+			return(true);
+		}
+		if (Emissive_Is_Deferred(plane)) {
+			GpuMaskOp const op = { GPU_MASK_VOXEL, blit.X, blit.Y, blit.Width, blit.Height, (int)_List.Blits.size() - 1, 0, GPU_VOXEL_MASK_MARK, depth };
+			Add_Mask_Op(op);
+			Apply_Now(op);
+		} else {
+			Emissive_Fill_Rect(plane, blit.X, blit.Y, blit.Width, blit.Height, GPU_VOXEL_MASK_MARK);
+		}
+		return(true);
+	}
 	if (!Emissive_Is_Deferred(plane)) {
 		return(false);
 	}
@@ -1583,7 +1611,12 @@ static bool Record_Mask(EmissivePlane const & plane, bool recorded, unsigned cha
 		return(false);
 	}
 	GpuBlit const & blit = _List.Blits.back();
-	GpuMaskOp const op = { GPU_MASK_SHAPE, blit.X, blit.Y, blit.Width, blit.Height, (int)_List.Blits.size() - 1, 0, strength, depth };
+	GpuMaskOp op = { GPU_MASK_SHAPE, blit.X, blit.Y, blit.Width, blit.Height, (int)_List.Blits.size() - 1, 0, strength, depth };
+	if (values != NULL) {
+		op.Kind = GPU_MASK_SHAPE_VALUES;
+		op.Value = 0;
+		op.Values = Add_Mask_Values(*values, valuesx, valuesy, blit.Width, blit.Height);
+	}
 	Add_Mask_Op(op);
 	return(!_MaskCheck && Inside_Area(op.X, op.Y, op.Width, op.Height));
 }
@@ -1644,11 +1677,11 @@ static void Check_Mask_List(void)
 			differing += replayed[at + x] != (lit ? _MaskPlane->Pixels[at + x] : 0);
 		}
 	}
-	int counts[3] = {};
+	int counts[GPU_MASK_KIND_COUNT] = {};
 	for (GpuMaskOp const & op : _List.MaskOps) {
 		counts[op.Kind]++;
 	}
-	DebugString("MASK_LIST frame %d writes %d shapes %d fills %d values %d bytes %d differing %d\n", Frame, (int)_List.MaskOps.size(), counts[GPU_MASK_SHAPE], counts[GPU_MASK_FILL], counts[GPU_MASK_VALUES], (int)_List.MaskValues.size(), differing);
+	DebugString("MASK_LIST frame %d writes %d shapes %d fills %d values %d voxels %d bytes %d differing %d\n", Frame, (int)_List.MaskOps.size(), counts[GPU_MASK_SHAPE] + counts[GPU_MASK_SHAPE_VALUES], counts[GPU_MASK_FILL], counts[GPU_MASK_VALUES], counts[GPU_MASK_VOXEL], (int)_List.MaskValues.size(), differing);
 	_MaskChecked++;
 	_MaskDiffered += differing != 0;
 }
@@ -1698,6 +1731,7 @@ static bool Finish_Render(Surface & target)
 	bool const voxelmask = _Voxels && Emissive_Is_Enabled();
 	EmissivePlane * emissive = voxelmask ? Emissive_Plane_For(&target) : NULL;
 	static std::vector<unsigned char> maskexpected;
+	static std::vector<unsigned char> maskunder;
 	if (_MaskCheck && _MaskListed) {
 		Check_Mask_List();
 	}
@@ -1719,6 +1753,11 @@ static bool Finish_Render(Surface & target)
 			static std::vector<unsigned char> changed;
 			static std::vector<unsigned char> lit;
 			Read_Plane(*emissive, _Area, maskexpected, changed, lit);
+			std::vector<unsigned char> unmarked = _MaskBefore;
+			EmissivePlane under = Mask_Before();
+			under.Pixels = unmarked.data();
+			Apply_Mask_Ops(under, false);
+			Read_Plane(under, _Area, maskunder, changed, lit);
 		}
 	}
 	if (_List.Unsupported == 0 && Backend_Is_Running()) {
@@ -1748,6 +1787,7 @@ static bool Finish_Render(Surface & target)
 		pass.Mask = emissive != NULL;
 		pass.MaskListed = listed;
 		pass.MaskExpected = listed && _MaskCheck ? &maskexpected : NULL;
+		pass.MaskUnder = listed && _MaskCheck ? &maskunder : NULL;
 		if (LayerFade_Fill(fade, pass.FadeWidth, pass.FadeHeight, _Area, pass.FadeVersion)) {
 			pass.Fade = &fade;
 		}
@@ -1763,6 +1803,7 @@ static bool Finish_Render(Surface & target)
 		Count_Render(!Backend_Is_Running() ? "backend not running" : _Undescribed > 0 ? "blit not described" : "target locked outside a blit");
 	}
 	_CleanPasses = 0;
+	Render_Voxel_Pixels();
 	if (_MaskListed && !_MaskCheck) {
 		Apply_Mask_Ops(*_MaskPlane);
 	}
@@ -1771,7 +1812,6 @@ static bool Finish_Render(Surface & target)
 	if ((inplace || redrawn) && !Read_Area(*TileSurface, _Area, base)) {
 		return(false);
 	}
-	Render_Voxel_Pixels();
 	if (voxelmask && emissive != NULL) {
 		For_Each_Voxel_Mask_Pixel([&](int x, int y, unsigned char mask) {
 			unsigned char & value = emissive->Pixels[(std::size_t)y * emissive->Pitch + x];
@@ -1934,9 +1974,6 @@ void GpuDraw_Voxel_Part(GpuVoxelPreparedRef const & prepared, bool software)
 		if (Emissive_Is_Enabled()) {
 			Copy_Voxel_Mask(part);
 		}
-	} else if (Emissive_Is_Enabled()) {
-		// The blit copies these marks into the target's plane, and the GPU replaces each one that survives the pass.
-		VoxelDrawSystem::Fill_Mask(bounds, GPU_VOXEL_MASK_MARK);
 	}
 	_List.Voxels.push_back(std::move(part));
 	_PendingPart = (int)_List.Voxels.size() - 1;
@@ -2040,35 +2077,11 @@ void GpuDraw_Composite_Show(Surface const & scratch, Rect const & dirty)
 	_ScratchHeight = scratch.Get_Height();
 	_PendingPart = _Composite;
 	_PartShown = false;
-	_CompositeFirstBlit = _List.Blits.size();
-}
-
-
-// The scratch surface has no emissive plane, so a composite's blit zeroes the target's plane under it. The GPU gives a
-// composite highlights (docs/GPU_DIRECT_VOXELS.md, stage 5), so the blits of one it draws leave the mark instead.
-static void Mark_Composite_Mask(void)
-{
-	if (!_CompositeRenders || !Emissive_Is_Enabled()) {
-		return;
-	}
-	EmissivePlane * plane = Emissive_Plane_For(_Target);
-	if (plane == NULL) {
-		return;
-	}
-	for (std::size_t i = _CompositeFirstBlit; i < _List.Blits.size(); i++) {
-		GpuBlit const & blit = _List.Blits[i];
-		if (blit.Voxel == _Composite) {
-			Emissive_Fill_Rect(*plane, blit.X, blit.Y, blit.Width, blit.Height, GPU_VOXEL_MASK_MARK);
-		}
-	}
 }
 
 
 void GpuDraw_Composite_End(void)
 {
-	if (_Composite >= 0 && _PendingPart == _Composite) {
-		Mark_Composite_Mask();
-	}
 	if (_Composite >= 0 && _PendingPart != _Composite && _Composite == (int)_List.Voxels.size() - 1) {
 		_List.Voxels.pop_back();
 	}
@@ -2312,7 +2325,7 @@ static void Keep_Draw(GpuKeptDraw & kept)
 		if (op.Blit >= 0) {
 			op.Blit -= (int)mark.Key.Blits;
 		}
-		if (op.Kind == GPU_MASK_VALUES) {
+		if (Mask_Has_Values(op.Kind)) {
 			op.Values -= (std::uint32_t)mark.MaskValues;
 		}
 	}
@@ -2359,7 +2372,7 @@ static bool Add_Kept_Draw(GpuKeptDraw const & kept)
 		if (op.Blit >= 0) {
 			op.Blit += blits;
 		}
-		if (op.Kind == GPU_MASK_VALUES) {
+		if (Mask_Has_Values(op.Kind)) {
 			op.Values += values;
 		}
 		_List.MaskOps.push_back(op);

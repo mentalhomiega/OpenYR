@@ -222,14 +222,15 @@ Real shadow mapping onto the ground needs GPU terrain and is not part of this de
 
 ### Highlights and HDR
 
-We propose a second scene attachment, RG8 at scene size: highlight strength and the low byte of the part's ordinal.
+We propose a second scene attachment, RG8 at scene size: highlight strength and the part's ordinal, counted from 1 to 255 and round again, since 0 means no voxel.
 Direct voxel draws write it with the same strength formula as `vs_mapvoxel.sc`; every other map fragment shader writes
 a second output that the blend keeps unchanged (`BGFX_STATE_BLEND_INDEPENDENT`, factors zero and one for the second
 target). The mask pass keeps its structure: a copy of the CPU plane, then one quad per direct part in blit order, which
 takes the attachment's strength where the plane holds `GPU_VOXEL_MASK_MARK` and the attachment's ordinal is the part's,
 and zero elsewhere in the rectangle. This keeps today's rules, including a later sprite over the part (the plane no
 longer holds the mark) and a transparent pixel of a later part over an earlier one (ordinal mismatch, zero, as the
-software's mask copy gives). At scale above 1 the mask takes the centre of each block, as now.
+software's mask copy gives). Since then the GPU builds the plane with the value under each voxel picture kept, so a
+transparent pixel shows that value and not zero ([EMISSIVE_MASK.md](EMISSIVE_MASK.md)). At scale above 1 the mask takes the centre of each block, as now.
 
 If writing a second output from every map shader proves awkward, the alternative is a second draw of the direct
 geometry with `EQUAL` depth into a separate target, paid only while the mask is on.

@@ -10,7 +10,7 @@ $input v_texcoord1, v_texcoord2
 //                  draw, whose blit is the four rows of u_vblit named below as u_vblit[0] to u_vblit[3]
 //   v_texcoord2    the clip of the fragment's layer in target pixels: left, top, right and bottom
 //   u_vblit[0..2]  the blit's values, as fs_mapdraw.sc describes v_texcoord1 to v_texcoord3, with u_vblit[0].y the
-//                  blit's width and u_vblit[0].x the low byte of the blit's ordinal among the pass's voxel blits
+//                  blit's width and u_vblit[0].x the blit's number among the pass's voxel blits (Voxel_Ordinal)
 //   u_vblit[3]     xy: the blit's top left in area pixels, z: the scale the target is drawn at, w: for a cloaked object
 //                  drawn with the ripple, its predator offset plus 1, else 0. Such a blit blends in the shader: it reads
 //                  the target from s_snapshot, a copy taken before the blit, and the translucent kinds add their source

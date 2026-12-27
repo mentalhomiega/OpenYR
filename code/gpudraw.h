@@ -261,8 +261,16 @@ enum GpuMaskOpKind
 	// Value over the rectangle.
 	GPU_MASK_FILL,
 	// The rectangle's values, Width a row, from offset Values of GpuDrawList::MaskValues.
-	GPU_MASK_VALUES
+	GPU_MASK_VALUES,
+	// As GPU_MASK_SHAPE, but each pixel takes its value from the rectangle's values.
+	GPU_MASK_SHAPE_VALUES,
+	// Value, the voxel mark, at each pixel where the voxels of blit Blit, which the GPU renders, are the ones the picture shows.
+	GPU_MASK_VOXEL,
+	GPU_MASK_KIND_COUNT
 };
+
+// Whether the write reads GpuDrawList::MaskValues.
+inline bool Mask_Has_Values(GpuMaskOpKind kind) { return(kind == GPU_MASK_VALUES || kind == GPU_MASK_SHAPE_VALUES); }
 
 // One write to the emissive plane, in the order the pass made it (docs/EMISSIVE_MASK.md). X, Y, Width and Height
 // are the rectangle written, clipped to the plane.

@@ -144,7 +144,7 @@ void (*Blit_Probe_Hook)(Surface const * dest, char const * kind, int pixels) = N
 BlitRecordSource Blit_Record_Source = {};
 bool (*Blit_Record_RLE)(Surface const & dest, RLEBlitter const & blitter, int x, int y, int width, int height, void const * rows, int leftmargin, int z, int zfraction, int znumerator, int zdenominator, int zwrap, signed char const * zshape, int zshapepitch, int alpha) = NULL;
 bool (*Blit_Record_Bit)(Surface const & dest, Blitter const & blitter, int x, int y, int width, int height, unsigned char const * pixels, int pitch, int z, int zfraction, int znumerator, int zdenominator, int zwrap, int alpha) = NULL;
-bool (*Blit_Record_Mask)(EmissivePlane const & plane, bool recorded, unsigned char strength, bool depth) = NULL;
+bool (*Blit_Record_Mask)(EmissivePlane & plane, bool recorded, unsigned char strength, bool depth, EmissivePlane const * values, int valuesx, int valuesy) = NULL;
 
 
 static void Note_Bit_Record_Source(Surface const & source, void const * pixels, int left, int top)
@@ -253,7 +253,17 @@ bool Bit_Blit(Surface & dest, Rect const & dcliprect, Rect const & ddrect, Surfa
 	}
 	if (Blit_Probe_Hook != NULL) Blit_Probe_Hook(&dest, typeid(blitter).name(), drect.Width * drect.Height);
 
-	Planes_After_Bit_Blit(dest, dcliprect.X + drect.X, dcliprect.Y + drect.Y, source, scliprect.X + srect.X, scliprect.Y + srect.Y, std::min(drect.Width, srect.Width), std::min(drect.Height, srect.Height));
+	// If there is no difference between the width and the stride of the source and destination surfaces, the copy is one huge copy.
+	bool const is_whole_copy = drect.Width * dest.Bytes_Per_Pixel() == dest.Stride() && dest.Stride() == source.Stride();
+
+	// A picture with transparent pixels changes the emissive values of the pixels it draws, below; any other blit those of its rectangle.
+	EmissivePlane * const emissive_plane = Emissive_Is_Enabled() ? Emissive_Plane_For(&dest) : NULL;
+	BlitDesc desc;
+	bool const has_mask_pixels = emissive_plane != NULL && source.Bytes_Per_Pixel() == 1 && !overlapped && !is_whole_copy
+		&& (blitter.Describe(desc) || blitter.Describe_Depth_Write(desc));
+	if (!has_mask_pixels) {
+		Planes_After_Bit_Blit(dest, dcliprect.X + drect.X, dcliprect.Y + drect.Y, source, scliprect.X + srect.X, scliprect.Y + srect.Y, std::min(drect.Width, srect.Width), std::min(drect.Height, srect.Height));
+	}
 
 	/*
 	 * Compute the alpha buffer offset if an alpha buffer is active.
@@ -320,12 +330,10 @@ bool Bit_Blit(Surface & dest, Rect const & dcliprect, Rect const & ddrect, Surfa
 
 
 	/*
-	**	If there is no difference between the width and the stride of the source and
-	**	destination surfaces, then the copy can be performed as one huge copy operation.
-	**	This is the simplist case and the one that is performed with a full screen
+	**	A whole copy is the simplist case and the one that is performed with a full screen
 	**	blit.
 	*/
-	if (drect.Width * dest.Bytes_Per_Pixel() == dest.Stride() && dest.Stride() == source.Stride()) {
+	if (is_whole_copy) {
 
 		int length = std::min(srect.Height*srect.Width, drect.Height*drect.Width);
 		if (Blit_Record_Bit != NULL) {
@@ -373,11 +381,25 @@ bool Bit_Blit(Surface & dest, Rect const & dcliprect, Rect const & ddrect, Surfa
 		**	This perform a line-by-line pixel copy.
 		*/
 		int height = std::min(srect.Height, drect.Height);
+		int const rows = height;
 		if (Blit_Record_Bit != NULL) {
 			if (overlapped) {
 				Blit_Record_Bit(dest, blitter, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0, 0, alpha);
 			} else if (Note_Bit_Record_Source(source, sbuffer, scliprect.X + srect.X, scliprect.Y + srect.Y), Blit_Record_Bit(dest, blitter, dcliprect.X + drect.X, dcliprect.Y + drect.Y, srect.Width, height, (unsigned char const *)sbuffer, sstride, current_z, z_fraction, z_step_numerator, z_step_denominator, gradient->WrapIncrement, alpha)) {
 				height = 0;
+			}
+		}
+		if (has_mask_pixels) {
+			Point2D const at = dcliprect.Top_Left() + drect.Top_Left();
+			Point2D const from = scliprect.Top_Left() + srect.Top_Left();
+			EmissivePlane const * const values = Emissive_Plane_For(&source);
+			bool const is_depth_tested = desc.ZRead && DepthBuffer != NULL;
+			// The shadow of a voxel object leaves the values of the ground it darkens alone.
+			bool const is_done = (values != NULL && desc.Kind == BlitDesc::DARKEN)
+				|| (Blit_Record_Mask != NULL && Blit_Record_Mask(*emissive_plane, height == 0, Emissive_Draw_Strength, is_depth_tested, values, from.X, from.Y));
+			if (!is_done) {
+				EmissiveRowDepth const depth = { is_depth_tested ? zbuffer_offset : NULL, zbuffer_pitch, current_z, z_fraction, z_step_numerator, z_step_denominator, gradient->WrapIncrement };
+				Emissive_Bit_Rows(*emissive_plane, Rect(at.X, at.Y, srect.Width, rows), (unsigned char const *)sbuffer, sstride, values, from.X, from.Y, Emissive_Draw_Strength, depth);
 			}
 		}
 		if (overlapped) {
@@ -671,7 +693,7 @@ bool RLE_Blit(Surface & dest, Rect const & dcliprect, Rect const & ddrect, Surfa
 		consumed = recorded = Blit_Record_RLE(dest, blitter, dcliprect.X + drect.X, dcliprect.Y + drect.Y, srect.Width, height, sbuffer, leftmargin, current_z, z_fraction, z_step_numerator, z_step_denominator, grad->WrapIncrement, zshape != NULL ? (signed char const *)zshapelock : NULL, zshapew, alpha);
 	}
 
-	if (emissive_plane != NULL && Blit_Record_Mask != NULL && Blit_Record_Mask(*emissive_plane, recorded, Emissive_Draw_Strength, DepthBuffer != NULL)) {
+	if (emissive_plane != NULL && Blit_Record_Mask != NULL && Blit_Record_Mask(*emissive_plane, recorded, Emissive_Draw_Strength, DepthBuffer != NULL, NULL, 0, 0)) {
 		emissive_plane = NULL;
 	}
 	if (emissive_plane != NULL) {

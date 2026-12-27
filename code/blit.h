@@ -65,9 +65,10 @@ struct BlitRecordSource
 extern BlitRecordSource Blit_Record_Source;
 extern bool (*Blit_Record_RLE)(Surface const & dest, RLEBlitter const & blitter, int x, int y, int width, int height, void const * rows, int leftmargin, int z, int zfraction, int znumerator, int zdenominator, int zwrap, signed char const * zshape, int zshapepitch, int alpha);
 extern bool (*Blit_Record_Bit)(Surface const & dest, Blitter const & blitter, int x, int y, int width, int height, unsigned char const * pixels, int pitch, int z, int zfraction, int znumerator, int zdenominator, int zwrap, int alpha);
-// Called for each RLE blit into a surface with an emissive plane, after Blit_Record_RLE, with whether that recorded
-// the blit; true means the recorder keeps the blit's emissive write and RLE_Blit must not make it.
-extern bool (*Blit_Record_Mask)(EmissivePlane const & plane, bool recorded, unsigned char strength, bool depth);
+// Called for each picture blitted into a surface with an emissive plane, after the recorder above, with whether that recorded
+// the blit; true means the recorder has seen to the blit's emissive write and the blit must not make it. A drawn pixel takes
+// the strength, or its value in values, read from (valuesx, valuesy) on, when that is given.
+extern bool (*Blit_Record_Mask)(EmissivePlane & plane, bool recorded, unsigned char strength, bool depth, EmissivePlane const * values, int valuesx, int valuesy);
 
 bool Bit_Blit(Surface & dest, Rect const & destrect, Surface const & source, Rect const & sourcerect, Blitter const & blitter, int zdepth = 0, ZGradientType zgrad = ZGRAD_135DEG, int alpha = 1000, int = 0);
 bool RLE_Blit(Surface & dest, Rect const & destrect, Surface const & source, Rect const & sourcerect, RLEBlitter const & blitter, int zdepth = 0, ZGradientType zgrad = ZGRAD_135DEG, int alpha = 1000, int = 0);

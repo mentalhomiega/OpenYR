@@ -119,7 +119,7 @@ static bgfx::TextureHandle _TargetTexture = BGFX_INVALID_HANDLE;
 // The target's depth and stencil attachment, made for the first pass with voxel parts and kept from then on.
 static bgfx::TextureHandle _DepthTexture = BGFX_INVALID_HANDLE;
 // The target's second colour attachment, made with the depth attachment: under each voxel the scene shows, the voxel's
-// highlight strength and the low byte of its blit's ordinal (Voxel_Ordinal), which the mask pass reads as s_voxeltop.
+// highlight strength and the number of its blit (Voxel_Ordinal), which the plane and mask passes read as s_voxeltop.
 static bgfx::TextureHandle _VoxelTopTexture = BGFX_INVALID_HANDLE;
 static bgfx::UniformHandle _VoxelTopSampler = BGFX_INVALID_HANDLE;
 static bgfx::FrameBufferHandle _Target = BGFX_INVALID_HANDLE;
@@ -200,6 +200,7 @@ struct PlaneRead
 	int Width = 0;
 	std::vector<unsigned char> Pixels;
 	std::vector<unsigned char> Expected;
+	std::vector<unsigned char> Under;
 	std::uint32_t Ready = 0;
 	int Frame = 0;
 	bool Pending = false;
@@ -1191,8 +1192,9 @@ static int Count_Plane_Quads(GpuDrawList const & list)
 
 
 // Builds the emissive plane of a pass that listed its plane writes into _PlaneTexture: the plane as the pass found it,
-// then each write in order. No quad tests or writes depth, so the writes land in their order in one draw.
-static bool Submit_Plane(GpuMapPass const & pass, float const * projection, float const * ring)
+// then each write in order. No quad tests or writes depth, so the writes land in their order in one draw. Call it after
+// Submit_Draws, which fills the target's voxel attachment at scale.
+static bool Submit_Plane(GpuMapPass const & pass, int scale, float const * projection, float const * ring)
 {
 	GpuDrawList const & list = *pass.List;
 	Rect const & area = pass.Area;
@@ -1207,6 +1209,9 @@ static bool Submit_Plane(GpuMapPass const & pass, float const * projection, floa
 	if (vertex == NULL) {
 		return(false);
 	}
+	// The ordinals of the voxel blits, counted as Submit_Voxel_Mask counts them, up to the blit counted last.
+	int ordinal = 0;
+	int counted = 0;
 	for (std::size_t i = 0; i < list.MaskOps.size(); i++) {
 		GpuMaskOp const & op = list.MaskOps[i];
 		float t1[4] = { 0.0f, (float)op.Width, (float)op.Value, 0.0f };
@@ -1215,7 +1220,14 @@ static bool Submit_Plane(GpuMapPass const & pass, float const * projection, floa
 		if (op.Kind == GPU_MASK_VALUES) {
 			t1[0] = (float)op.Values;
 			t3[2] = 3.0f;
-		} else if (op.Kind == GPU_MASK_SHAPE) {
+		} else if (op.Kind == GPU_MASK_VOXEL) {
+			for (; counted < op.Blit; counted++) {
+				ordinal += list.Blits[counted].Voxel >= 0 && list.Blits[counted].Class() == GPU_BLIT_IMAGE;
+			}
+			t1[0] = (float)Voxel_Ordinal(ordinal);
+			t1[1] = (float)scale;
+			t3[2] = 5.0f;
+		} else if (op.Kind == GPU_MASK_SHAPE || op.Kind == GPU_MASK_SHAPE_VALUES) {
 			GpuBlit const & blit = list.Blits[op.Blit];
 			t1[0] = Index_Offset(blit);
 			t1[1] = (float)blit.Pitch;
@@ -1228,6 +1240,10 @@ static bool Submit_Plane(GpuMapPass const & pass, float const * projection, floa
 			t3[1] = (float)blit.ZShape;
 			t3[2] = 1.0f;
 			t3[3] = op.Depth ? 0.0f : 1.0f;
+			if (op.Kind == GPU_MASK_SHAPE_VALUES) {
+				t1[2] = (float)op.Values;
+				t3[2] = 4.0f;
+			}
 		}
 		Set_Quad(vertex + (i + 1) * 6, area, op.X, op.Y, op.Width, op.Height, t1, t2, t3);
 	}
@@ -1236,6 +1252,7 @@ static bool Submit_Plane(GpuMapPass const & pass, float const * projection, floa
 	Bind_Stores(ring);
 	bgfx::setTexture(SLOT_COUNT, _EmissivePlaneSampler, _EmissivePlane);
 	bgfx::setTexture(SLOT_COUNT + 1, _MaskValueSampler, _MaskValueStore.Handle);
+	bgfx::setTexture(SLOT_COUNT + 2, _VoxelTopSampler, bgfx::isValid(_VoxelTopTexture) ? _VoxelTopTexture : _EmissivePlane);
 	bgfx::setState(BGFX_STATE_WRITE_R);
 	bgfx::submit(VIEW_MAPPLANE, _PlaneProgram);
 	return(true);
@@ -1265,6 +1282,7 @@ static void Read_Plane_Back(GpuMapPass const & pass)
 	read->Ready = bgfx::readTexture(read->Texture, read->Pixels.data());
 	read->Width = area.Width;
 	read->Expected = *pass.MaskExpected;
+	read->Under = *pass.MaskUnder;
 	read->Frame = pass.Frame;
 	read->Pending = true;
 }
@@ -2280,7 +2298,7 @@ static bool Submit_Pass(GpuMapPass const & pass, int scale)
 	if (planed) {
 		Upload_Plane_Tiles(_EmissivePlane, _EmissivePlaneTracked, *pass.Emissive, area.Width, area.Height, *pass.EmissiveTiles);
 	}
-	if (listed && Submit_Plane(pass, projection, ring)) {
+	if (listed && Submit_Plane(pass, scale, projection, ring)) {
 		emissive = _PlaneTexture;
 		Read_Plane_Back(pass);
 	}
@@ -2685,6 +2703,9 @@ void GpuMap_After_Frame(std::uint32_t frame)
 		int largest = 0;
 		for (std::size_t i = 0; i < read.Expected.size(); i++) {
 			int const gpu = read.Pixels[(i / read.Width) * read.TextureWidth + i % read.Width];
+			if (read.Expected[i] == GPU_VOXEL_MASK_MARK && gpu == read.Under[i]) {
+				continue;
+			}
 			int const diff = std::abs((int)read.Expected[i] - gpu);
 			differing += diff != 0;
 			largest = std::max(largest, diff);

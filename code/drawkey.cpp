@@ -673,7 +673,7 @@ KeyMask Mask_Of(GpuDrawList const & list, GpuMaskOp const & op, int first_blit)
 	mask.Fields[MASK_DEPTH] = op.Depth;
 	mask.Fields[MASK_BLIT] = (std::uint64_t)(op.Blit < 0 ? -1 : op.Blit - first_blit);
 	std::size_t const size = (std::size_t)op.Width * op.Height;
-	if (op.Kind == GPU_MASK_VALUES && op.Values + size <= list.MaskValues.size()) {
+	if (Mask_Has_Values(op.Kind) && op.Values + size <= list.MaskValues.size()) {
 		mask.Fields[MASK_VALUES] = Bytes_Hash(&list.MaskValues[op.Values], size);
 	}
 	return(mask);

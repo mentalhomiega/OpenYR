@@ -104,9 +104,9 @@ HDR display, and `tests/autotest/hdr-mask-menu.txt` reads it with a light post u
 While the GPU draws the map view's object pass (`GpuRender=yes`), the pass lists
 its writes to the map view's mask in `GpuDrawList::MaskOps` instead of making
 them (`code/gpudraw.cpp`). Each recorded shape is listed with the draw's
-strength and whether the surface has a depth buffer, each fill with its value,
-and each copy with the values it copies; a copy of one value throughout is
-listed as a fill. The list keeps the order of the writes, so it gives the same
+strength and whether the surface has a depth buffer, each voxel picture the GPU
+draws with its place, each fill with its value, and each copy with the values it
+copies; a copy of one value throughout is listed as a fill. The list keeps the order of the writes, so it gives the same
 mask as the writes made one by one:
 
 - When the pass is drawn on the GPU and the voxel mask of `GpuVoxels` reads the
@@ -140,7 +140,9 @@ found it, and the mask the GPU built, with that mask, pass by pass.
 ## Limits
 
 - The mask follows draws in order, so a later draw clears the mask under the
-  pixels it covers, whether or not that draw is emissive.
+  pixels it covers, whether or not that draw is emissive. Only the pixels a shape
+  or a voxel picture draws count: its transparent pixels, the ones its depth test
+  hides and a voxel shadow leave the mask as it was.
 - When the surface has a depth buffer, the mask applies the depth test to every
   RLE draw, including blitters that do not test depth. A pixel the colour pass
   drew over a building can therefore have no mask, or a mask where the colour

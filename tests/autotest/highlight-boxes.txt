@@ -1,0 +1,30 @@
+; Boxes in the highlights of an explosion (docs/EMISSIVE_MASK.md): a picture drawn over a light source clears the mask under its own pixels only, not under its
+; whole rectangle, and an animation frame stored uncompressed lights the mask as a compressed one does. An airship flies over an explosion held on one frame, a
+; fire held on such a frame burns on open ground, and a damaged power plant shows its repair wrench over the explosion. maskprobe shows the mask, so the mean of
+; windowdark is the part of the picture that glows. The windowshots show the shapes: no straight edges round the airship or the wrench.
+; Expected: airship is about 2.6 (0.35 with the box round it). fire1 is about 0.04 (0.01 while uncompressed frames were left out).
+; wrench is about 2.00 (1.92 with the box). The MASK_CHECK line has "lists differing 0" and "planes differing 0".
+; Run: scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/highlight-boxes.txt -Width 1024 -Height 768 -Seconds 120 -Settings "[Video]`nGpuRender=yes`nGpuVoxels=yes`nEmissiveDebugView=yes`nHDRHighlights=Classic" -Filter "windowdark|MASK_CHECK|Exception|AUTOTEST quit"
+1 maskprobe 1
+1 art highlight-boxes.ini
+2 reveal
+10 own ZEP 73 75
+20 view 72 74
+40 move ZEP 80 82
+335 playanim TWLT070 72 74
+339 maskcheck 1
+340 windowdark airship 402 254 220 180
+341 windowshot airship
+342 maskcheck 0
+343 killanims TWLT070
+344 kill ZEP 1
+610 playanim FIRE01 72 74
+615 windowdark fire1 332 204 360 340
+616 killanims FIRE01
+690 own GAPOWR 71 73
+691 hit GAPOWR:HE 300
+692 repairon GAPOWR
+712 playanim TWLT070 72 74
+717 windowdark wrench 332 204 360 340
+718 windowshot wrench
+720 quit

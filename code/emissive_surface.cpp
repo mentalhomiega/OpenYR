@@ -179,6 +179,48 @@ void Emissive_RLE_Row(unsigned char * mask, void const * source, int length, int
 
 
 /// <summary>
+/// Writes the emissive values of the pixels an uncompressed picture draws: those that are not transparent and pass the
+/// depth test. Each takes the strength, or its value in values, read from (valuesx, valuesy) on, when that is given.
+/// </summary>
+/// <param name="area">Where the picture is drawn on the plane.</param>
+/// <param name="pixels">The colour indices of the picture's first drawn row, each row pitch bytes after the one before.</param>
+void Emissive_Bit_Rows(EmissivePlane & plane, Rect const & area, unsigned char const * pixels, int pitch, EmissivePlane const * values, int valuesx, int valuesy, unsigned char strength, EmissiveRowDepth const & depth)
+{
+	if (values == NULL && strength == 0 && !Emissive_Rect_Lit(plane, area.X, area.Y, area.Width, area.Height)) {
+		return;
+	}
+	Emissive_Mark_Rows(plane, area.Y, area.Height, area.X, area.X + area.Width);
+	int z = depth.First;
+	int fraction = depth.Fraction;
+	unsigned short * zrow = depth.Buffer;
+	for (int y = 0; y < area.Height; y++) {
+		unsigned char * const out = plane.Pixels + (std::ptrdiff_t)(area.Y + y) * plane.Pitch + area.X;
+		unsigned char const * const row = pixels + (std::ptrdiff_t)y * pitch;
+		bool const is_lit = values != NULL && Emissive_Row_Lit(*values, valuesy + y);
+		unsigned char const * const lit = is_lit ? values->Pixels + (std::ptrdiff_t)(valuesy + y) * values->Pitch + valuesx : NULL;
+		unsigned char const plain = values != NULL ? (unsigned char)0 : strength;
+		unsigned short * zp = zrow;
+		for (int x = 0; x < area.Width; x++) {
+			if (row[x] != 0 && (zp == NULL || z < (int)*zp)) {
+				out[x] = lit != NULL ? lit[x] : plain;
+			}
+			if (zp != NULL) {
+				zp = Blit_Wrap_Z_Buffer(zp + 1);
+			}
+		}
+		if (zrow != NULL) {
+			zrow = DepthBuffer->Wrap_Overflow(zrow + depth.Pitch);
+			fraction += depth.Denominator;
+			if (fraction >= depth.Numerator) {
+				z += depth.Wrap;
+				fraction -= depth.Numerator;
+			}
+		}
+	}
+}
+
+
+/// <summary>
 /// Writes the draw strength along a line of pixels, for effects that draw lines rather than
 /// shapes. The line is clipped to the rectangle.
 /// </summary>

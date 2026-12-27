@@ -24,10 +24,11 @@ struct GpuDrawList;
 inline constexpr unsigned char GPU_VOXEL_MASK_MARK = 1;
 
 // What the scene target's voxel attachment keeps of the ordinal of a pass's voxel blit, counted over its copy and
-// translucent blits: the low byte. The emissive mask takes a voxel's highlight only under a blit of the same value.
+// translucent blits: a number from 1 to 255, which starts over after 255 blits, as 0 is a pixel without a voxel.
+// The emissive mask takes a voxel's mark and highlight only under a blit of the same number.
 inline constexpr int Voxel_Ordinal(int ordinal)
 {
-	return(ordinal & 0xFF);
+	return(ordinal % 255 + 1);
 }
 
 // With shared (GpuVoxelLayerDepth=Shared), the layers of a part hide each other by depth rather than by drawing order

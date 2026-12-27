@@ -80,9 +80,11 @@ struct GpuMapPass
 
 	// Set when the pass listed its emissive plane writes (GpuDrawList::MaskOps): Emissive holds the plane as it stood
 	// before them, and the GPU makes them before Emissive is used. MaskExpected, for the maskcheck step, is the finished
-	// plane under Area that the GPU's is compared with; NULL for no check.
+	// plane under Area that the GPU's is compared with; NULL for no check. MaskUnder is that plane without the marks of
+	// voxels, which the CPU leaves over a voxel blit's whole rectangle and the GPU only where the voxels show.
 	bool MaskListed = false;
 	std::vector<unsigned char> const * MaskExpected = NULL;
+	std::vector<unsigned char> const * MaskUnder = NULL;
 
 	// While an ambient light fade is deferred (code/layerfade.h), FadeWidth by FadeHeight scales, each for a block
 	// of LAYER_FADE_DIVISOR pixels a side of Area, that the base picture is multiplied by; NULL for none.
