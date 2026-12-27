@@ -43,6 +43,7 @@
 #include "voxlib.h"
 #include "watchview.h"
 #include "wave.h"
+#include "zbuffer.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -508,6 +509,8 @@ std::uint64_t View_Of(ObjectClass const & object, DrawKeyPart part)
 std::uint64_t Placing_Of(ObjectClass const & object)
 {
 	std::uint64_t hash = Mix((std::uint64_t)(unsigned)TacticalMap->TacPixelX, (std::uint64_t)(unsigned)TacticalMap->TacPixelY);
+	// A draw of the whole view starts the depth buffer's scroll offset again, and a kept draw holds depths counted from it.
+	hash = Mix(hash, DepthBuffer != NULL ? DepthBuffer->Get_Scroll() : 0);
 	if (Options.GpuVoxelSubpixel && object.RTTI == RTTI_UNIT) {
 		float shift[2] = { 0.0f, 0.0f };
 		object.Render_Sub_Offset(shift[0], shift[1]);

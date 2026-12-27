@@ -172,7 +172,8 @@ either. The RING1 animation does: it queues its glow for the end of the pass, wh
   changes ([Kept copies](#kept-copies)), the player's house, the map editor flag, the frame-rate gate of detailed
   animations, and for a soldier or vehicle its three facings as drawn now (a turn is drawn part way back toward the
   frame before), whether the pointer rests on it and its talk bubble;
-- `Placing_Of` gives the same value: the view's origin and, for a vehicle with `GpuVoxelSubpixel`, the part of a pixel
+- `Placing_Of` gives the same value: the view's origin, the depth buffer's scroll offset (a draw of the whole view
+  starts it again) and, for a vehicle with `GpuVoxelSubpixel`, the part of a pixel
   its voxels are moved by. A draw that fails only this test or the place test is counted as `gpu moved draws`
   ([PERFORMANCE.md](PERFORMANCE.md)): it is the kept draw at another place, and is drawn again all the same;
 - the atlas has not been emptied since, and the pass lists its emissive writes as the pass before did.
