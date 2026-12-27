@@ -1,0 +1,76 @@
+; Effects on a building ([Video] EffectsOverBuildings, code/effectdepth.h). An explosion held on one frame is played on open ground, on four cells of an Allied
+; construction yard and on a cell behind it. maskprobe shows the highlight mask, in which only the explosion's drawn pixels are lit, so the mean of windowdark is
+; the part of it that is not hidden. Then the rules force the setting to no, and to yes again.
+; Expected: ground, whole1 to whole4 and forced1 to forced4 all have a mean of about 2.0 (1.97 to 2.05). cut1 to cut4 are below 0.8, as in the original game.
+; behind and cutbehind are the same, about 1.1: a building still hides an effect behind it. The MASK_CHECK line has "lists differing 0" and "planes differing 0".
+; The first windowdark after normal draws also redraws the whole view, so whole1 fails too when a kept draw holds the depths of the draw before it.
+; Run: scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/effects-over-buildings.txt -Width 1024 -Height 768 -Seconds 120 -Settings "[Video]`nGpuRender=yes`nGpuVoxels=yes`nEmissiveDebugView=yes`nHDRHighlights=Classic" -Filter "windowdark|MASK_CHECK|Exception|AUTOTEST quit"
+1 maskprobe 1
+1 art effects-over-buildings.ini
+2 reveal
+26 own GACNST 64 58
+200 view 72 74
+212 playanim TWLT070 72 74
+217 windowdark ground 332 204 360 340
+218 killanims TWLT070
+220 maskcheck 1
+220 view 65 58
+232 playanim TWLT070 65 58
+237 windowdark whole1 332 204 360 340
+238 killanims TWLT070
+240 view 64 59
+252 playanim TWLT070 64 59
+257 windowdark whole2 332 204 360 340
+258 killanims TWLT070
+260 view 65 59
+272 playanim TWLT070 65 59
+277 windowdark whole3 332 204 360 340
+278 killanims TWLT070
+280 view 66 58
+292 playanim TWLT070 66 58
+297 windowdark whole4 332 204 360 340
+298 killanims TWLT070
+300 view 63 57
+312 playanim TWLT070 63 57
+317 windowdark behind 332 204 360 340
+318 killanims TWLT070
+320 maskcheck 0
+320 rules effects-over-buildings-no.ini
+321 view 65 58
+333 playanim TWLT070 65 58
+338 windowdark cut1 332 204 360 340
+339 killanims TWLT070
+341 view 64 59
+353 playanim TWLT070 64 59
+358 windowdark cut2 332 204 360 340
+359 killanims TWLT070
+361 view 65 59
+373 playanim TWLT070 65 59
+378 windowdark cut3 332 204 360 340
+379 killanims TWLT070
+381 view 66 58
+393 playanim TWLT070 66 58
+398 windowdark cut4 332 204 360 340
+399 killanims TWLT070
+401 view 63 57
+413 playanim TWLT070 63 57
+418 windowdark cutbehind 332 204 360 340
+419 killanims TWLT070
+421 rules effects-over-buildings-yes.ini
+422 view 65 58
+434 playanim TWLT070 65 58
+439 windowdark forced1 332 204 360 340
+440 killanims TWLT070
+442 view 64 59
+454 playanim TWLT070 64 59
+459 windowdark forced2 332 204 360 340
+460 killanims TWLT070
+462 view 65 59
+474 playanim TWLT070 65 59
+479 windowdark forced3 332 204 360 340
+480 killanims TWLT070
+482 view 66 58
+494 playanim TWLT070 66 58
+499 windowdark forced4 332 204 360 340
+500 killanims TWLT070
+502 quit

@@ -4034,7 +4034,7 @@ void Test_Display_Screen(Rml::Context & context, CountingSystemInterfaceClass & 
 		Check(Fixture_Row(presenter.State, "GraphicsQuality")->Value == 3, "ticking the vehicle switch by hand makes the graphics quality read Custom");
 		Drive(presenter, "ok");
 		long const applied = std::count_if(service.Calls.begin(), service.Calls.end(), [](std::string const & call) { return(call.rfind("declared settings", 0) == 0); });
-		Check(applied == 1 && std::find(service.Calls.begin(), service.Calls.end(), "declared settings 110000000000") != service.Calls.end(), "accepting applies the declared switches together");
+		Check(applied == 1 && std::find(service.Calls.begin(), service.Calls.end(), "declared settings 1100000000000") != service.Calls.end(), "accepting applies the declared switches together");
 
 		view->Release();
 		context.Update();
@@ -4532,7 +4532,7 @@ void Test_Keyboard_Navigation(Rml::Context & context, CountingSystemInterfaceCla
 		context.Update();
 		Check(Fixture_Row(presenter.State, "Advanced")->Value == 1, "Enter on the Advanced button opens it");
 		char const * const open_order[] = {
-			"gpu-render", "gpu-voxels", "gpu-voxel-smooth", "gpu-voxel-subpixel", "gpu-voxel-scale", "steady-voxel-placement", "shadow-stacking",
+			"gpu-render", "gpu-voxels", "gpu-voxel-smooth", "gpu-voxel-subpixel", "gpu-voxel-scale", "steady-voxel-placement", "shadow-stacking", "effects-over-buildings",
 			"perf-overlay", "zoom-out-view", "airstrike-recharge-cue", "live-menu-background", "original-game-font", "glyph-fallback", "modern-interface", "sidebar-rows", "sidebar-opacity", "bitmap-font", "detail-level", "filter"
 		};
 		in_order = true;

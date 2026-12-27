@@ -408,6 +408,8 @@ std::uint64_t Add_Anim(std::uint64_t hash, AnimClass const & anim)
 		hash = Add(hash, building != NULL && building->Effect_Tint(tint[0], tint[1], tint[2]));
 		hash = Add(hash, tint);
 	}
+	// An effect on a building is drawn in front of the building's body.
+	hash = Add(hash, anim.Draw_ZAdjust());
 	return(hash);
 }
 
@@ -433,6 +435,9 @@ std::uint64_t Outside_Of(ObjectClass const & object, DrawKeyPart part)
 	}
 	if (object.RTTI == RTTI_ANIM) {
 		hash = Add_Anim(hash, static_cast<AnimClass const &>(object));
+	}
+	if (object.RTTI == RTTI_PARTICLE) {
+		hash = Add(hash, static_cast<ParticleClass const &>(object).Draw_Depth());
 	}
 	// The light of the cell the object stands on and of the cell it takes its brightness from.
 	CellClass const * const cells[2] = { &Map[(Coord const &)object.PositionCoord], &Map[object.Get_Target_Cell()] };

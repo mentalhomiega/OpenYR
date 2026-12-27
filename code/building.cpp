@@ -986,8 +986,6 @@ void BuildingClass::Draw_It(Point2D const & xdrawpoint, Rect const & xcliprect) 
 
 	if (Class->IsInvisibleInGame) return;
 
-	// The depth shape's reference point and the widest foundation that uses it are Yuri's Revenge's (BuildingClass::DrawIt, 0x43D290).
-	Point2D zdrawpoint(198, 446);
 	int zadjust = Class->NormalZAdjust;
 
 	if (Mission == MISSION_OPEN && !Door.Is_Ready_To_Open()) {
@@ -1011,11 +1009,6 @@ void BuildingClass::Draw_It(Point2D const & xdrawpoint, Rect const & xcliprect) 
 
 		ShapeSet const * shapefile = (ShapeSet const *)Get_Image_Data();
 
-		/// The z-shape offset built here is not used by the draw call below.
-		zdrawpoint += Class->ZShapePointMove;
-		Point2D zsizeoffset((Class->Width() * CELL_LEPTON) - CELL_LEPTON, (Class->Height() * CELL_LEPTON) - CELL_LEPTON);
-		zdrawpoint -= TacticalMap->Coord_To_Pixel_Absolute(zsizeoffset);
-
 		ZGradientType zgrad = ZGRAD_GROUND;
 		if (shapenum < Class->GateStages / 2) {
 			zgrad = ZGRAD_90DEG;
@@ -1027,28 +1020,8 @@ void BuildingClass::Draw_It(Point2D const & xdrawpoint, Rect const & xcliprect) 
 		return;
 	}
 
-	// A jumpjet or balloon-hover unit leaves through the roof. The unit is the first radio link, as in BuildingClass::DrawIt (0x43D290).
-	bool through_roof = false;
-	if (Mission == MISSION_UNLOAD) {
-		TechnoClass * unit = Contact_With_Whom();
-		if (unit != NULL) {
-			TechnoTypeClass const * unittype = unit->Techno_Type_Class();
-			through_roof = unittype->IsJumpJet || unittype->IsBalloonHover;
-		}
-	}
-
-	if (Mission == MISSION_UNLOAD) {
-		if (through_roof) {
-			// Without RoofDeployingAnim the structure keeps its own artwork; DeployingAnim is never used for a roof exit.
-			if (Class->RoofDeployingAnim != NULL) {
-				shapefile = Class->RoofDeployingAnim;
-				zadjust = -40;	// The roof shape is drawn 40 pixels higher (BuildingClass::DrawIt, 0x43D7D6).
-			}
-		} else if (Class->DeployingAnim != NULL) {
-			shapefile = Class->DeployingAnim;
-			zadjust = 0;
-		}
-	}
+	bool const through_roof = Is_Roof_Exit();
+	shapefile = Body_Shape(zadjust);
 
 	Point2D drawpoint = xdrawpoint;
 	int height = drawpoint.Y + shapefile->Get_Height() / 2;
@@ -1056,18 +1029,6 @@ void BuildingClass::Draw_It(Point2D const & xdrawpoint, Rect const & xcliprect) 
 	Rect cliprect = xcliprect;
 	if (cliprect.Height > height) {
 		cliprect.Height = height;
-	}
-
-	// Buildup and builddown read the depth shape from the base point, without ZShapePointMove (BuildingClass::DrawIt, 0x43D6E5).
-	if (Mission != MISSION_CONSTRUCTION && Mission != MISSION_DECONSTRUCTION) {
-		zdrawpoint += Class->ZShapePointMove;
-	}
-	Point2D zsizeoffset((Class->Width() * CELL_LEPTON) - CELL_LEPTON, (Class->Height() * CELL_LEPTON) - CELL_LEPTON);
-	zdrawpoint -= TacticalMap->Coord_To_Pixel_Absolute(zsizeoffset);
-
-	ShapeSet const * zshapefile = (ShapeSet const *)BuildingTypeClass::BuildingZShape;
-	if (Class->Width() > 7) {
-		zshapefile = NULL;
 	}
 
 	if (cliprect.Height > 0) {
@@ -1078,7 +1039,7 @@ void BuildingClass::Draw_It(Point2D const & xdrawpoint, Rect const & xcliprect) 
 		if ((Class->IsLaserFence && (LaserFenceFrame == 12 || LaserFenceFrame == 8)) || Class->IsFirestormWall) {
 			Techno_Draw_Object(shapefile, Shape_Number(), drawpoint, cliprect, DIR_N, 256, -1 - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, true, Map[cell].Brightness + Class->ExtraLight);
 		} else {
-			Techno_Draw_Object(shapefile, Body_Frame(shapefile->Get_Count()), drawpoint, cliprect, DIR_N, 256, zadjust - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_90DEG, true, Map[cell].Brightness + Class->ExtraLight, zshapefile, 0, zdrawpoint);
+			Techno_Draw_Object(shapefile, Body_Frame(shapefile->Get_Count()), drawpoint, cliprect, DIR_N, 256, zadjust - TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_90DEG, true, Map[cell].Brightness + Class->ExtraLight, Body_Depth_Shape(), 0, Body_Depth_Point());
 		}
 	}
 
@@ -1097,6 +1058,108 @@ void BuildingClass::Draw_It(Point2D const & xdrawpoint, Rect const & xcliprect) 
 			Techno_Draw_Object(underdoor, Is_Damaged_Art() ? 1 : 0, xdrawpoint, xcliprect, DIR_N, 256, -TacticalMap->Z_Lepton_To_Pixel(Height), ZGRAD_GROUND, true, Map[cell].Brightness + Class->ExtraLight);
 		}
 	}
+}
+
+
+/// <summary>
+/// Whether the building is letting out a jumpjet or balloon-hover unit, which leaves through the roof.
+/// The unit is the first radio link, as in BuildingClass::DrawIt (0x43D290).
+/// </summary>
+bool BuildingClass::Is_Roof_Exit(void) const
+{
+	TechnoClass const * const unit = Mission == MISSION_UNLOAD ? Contact_With_Whom() : NULL;
+	return(unit != NULL && (unit->Techno_Type_Class()->IsJumpJet || unit->Techno_Type_Class()->IsBalloonHover));
+}
+
+
+/// <summary>
+/// Fetches the shape file the building's body is drawn from.
+/// </summary>
+/// <param name="zadjust">Set to the depth adjustment that goes with the shape.</param>
+ShapeSet const * BuildingClass::Body_Shape(int & zadjust) const
+{
+	zadjust = Class->NormalZAdjust;
+	if (Mission == MISSION_UNLOAD) {
+		if (Is_Roof_Exit()) {
+			// Without RoofDeployingAnim the structure keeps its own artwork; DeployingAnim is never used for a roof exit.
+			if (Class->RoofDeployingAnim != NULL) {
+				zadjust = -40;	// The roof shape is drawn 40 pixels higher (BuildingClass::DrawIt, 0x43D7D6).
+				return(Class->RoofDeployingAnim);
+			}
+		} else if (Class->DeployingAnim != NULL) {
+			zadjust = 0;
+			return(Class->DeployingAnim);
+		}
+	}
+	return((ShapeSet const *)Get_Image_Data());
+}
+
+
+/// <summary>
+/// Fetches the depth shape the building's body is drawn with, or NULL for a foundation wider than Yuri's Revenge
+/// uses it for (BuildingClass::DrawIt, 0x43D290).
+/// </summary>
+ShapeSet const * BuildingClass::Body_Depth_Shape(void) const
+{
+	return(Class->Width() > 7 ? NULL : (ShapeSet const *)BuildingTypeClass::BuildingZShape);
+}
+
+
+/// <summary>
+/// Fetches the point of the depth shape that lies at the building's draw point.
+/// </summary>
+Point2D BuildingClass::Body_Depth_Point(void) const
+{
+	// The reference point is Yuri's Revenge's (BuildingClass::DrawIt, 0x43D290).
+	Point2D point(198, 446);
+
+	// Buildup and builddown read the depth shape from the base point, without ZShapePointMove (0x43D6E5).
+	if (Mission != MISSION_CONSTRUCTION && Mission != MISSION_DECONSTRUCTION) {
+		point += Class->ZShapePointMove;
+	}
+	Point2D const size_offset(Class->Width() * CELL_LEPTON - CELL_LEPTON, Class->Height() * CELL_LEPTON - CELL_LEPTON);
+	return(point - TacticalMap->Coord_To_Pixel_Absolute(size_offset));
+}
+
+
+/// <summary>
+/// Works out the depth offset an upright picture needs to stand in front of the building's body in every column it
+/// covers. The body's depth and an upright picture's both change by one for every three rows, so the two differ by the
+/// same amount all the way up a column, and one offset does for the whole picture.
+/// </summary>
+/// <param name="picture">The rectangle the picture covers, in absolute pixels.</param>
+/// <param name="zadjust">The depth offset the picture is drawn with otherwise.</param>
+/// <returns>The larger of the offsets the picture can keep: zadjust when it is in front already.</returns>
+int BuildingClass::Depth_Before_Body(Rect const & picture, int zadjust) const
+{
+	int body_zadjust = 0;
+	ShapeSet const * const shape = Body_Shape(body_zadjust);
+	ShapeSet const * const depth_shape = Body_Depth_Shape();
+	bool const is_wedge = shape != NULL && depth_shape != NULL && !Class->IsInvisibleInGame && !Class->IsLaserFence && !Class->IsFirestormWall && Mission != MISSION_OPEN;
+	if (!is_wedge) {
+		return(zadjust);
+	}
+
+	Point2D const draw_point = TacticalMap->Coord_To_Pixel_Absolute(Render_Coord());
+	Rect body = shape->Get_Rect(Body_Frame(shape->Get_Count()));
+	body += draw_point - Point2D(shape->Get_Width() / 2, shape->Get_Height() / 2);
+
+	Point2D const depth_point = Body_Depth_Point();
+	int const row = depth_point.Y;
+	int const first = std::max({ 0, picture.X - draw_point.X + depth_point.X, body.X - draw_point.X + depth_point.X });
+	int const last = std::min({ depth_shape->Get_Width(), picture.X + picture.Width - draw_point.X + depth_point.X, body.X + body.Width - draw_point.X + depth_point.X });
+	if (first >= last || row < 0 || row >= depth_shape->Get_Height()) {
+		return(zadjust);
+	}
+	signed char const * const depths = (signed char const *)depth_shape->Get_Data(0) + row * depth_shape->Get_Width();
+	int const nearest = *std::max_element(depths + first, depths + last);
+
+	// The depth shape is dithered over three rows and the depth steps are rounded, so the picture is put a little clear of the body.
+	int const clearance = 5;
+	int const picture_bottom = picture.Y + picture.Height - 1;
+	int const body_bottom = body.Y + body.Height - 1;
+	int const body_depth = body_zadjust - TacticalMap->Z_Lepton_To_Pixel(Height) - 2 - nearest;
+	return(std::min(zadjust, picture_bottom - body_bottom + body_depth + (picture_bottom - draw_point.Y) / 3 - clearance));
 }
 
 

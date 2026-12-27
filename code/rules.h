@@ -622,6 +622,11 @@ class RulesClass
 		// every mission reads the rules again.
 		int KeepMoviesPlayingForce;
 
+		// [AudioVisual] EffectsOverBuildings in the rules or a map's rule overrides: 1 or 0 forces effects on buildings to be drawn whole, or cut
+		// as in the original game, FORCE_NONE leaves it to the player's EffectsOverBuildings option. Not kept in saved games: only drawing reads it,
+		// and every mission reads the rules again.
+		int EffectsOverBuildingsForce;
+
 		// Whether players see the rank insignia of objects not allied with them, for types that do not say (Ares EnemyInsignia).
 		bool IsEnemyInsignia;
 

@@ -406,6 +406,10 @@ class OptionsClass {
 		// Draws stock art that the original data draws wrongly the way it was meant to look (stockartfixes.h). Read when the rules are read.
 		bool StockArtFixes;
 
+		// Draws an explosion, fire, gas or smoke on a building whole instead of cut along an upright line (effectdepth.h).
+		// A mod's [AudioVisual] EffectsOverBuildings= overrides it.
+		bool EffectsOverBuildings;
+
 		// Keeps the battlefield drawn behind the in-game menus of a network match, which runs on under them.
 		bool LiveMenuBackground;
 

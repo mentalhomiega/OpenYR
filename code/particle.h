@@ -43,6 +43,7 @@ class ParticleClass : public ObjectClass
 		virtual ObjectTypeClass const * Class_Of(void) const override;
 		virtual Cell const * Occupy_List(bool placement=false) const override;
 		virtual void Draw_It(Point2D const & point, Rect const & cliprect) const override;
+		int Draw_Depth(void) const;
 		virtual bool Mark(MarkType=MARK_CHANGE) override;
 		virtual void Detach(AbstractClass const * target, bool all = true) override;
 

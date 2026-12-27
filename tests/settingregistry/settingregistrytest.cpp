@@ -274,6 +274,7 @@ struct Old_Gpu
 	bool RenderItems = true;
 	bool SteadyVoxelPlacement = true;
 	bool ShadowStacking = true;
+	bool EffectsOverBuildings = true;
 	bool StockArtFixes = true;
 	bool RenderThread = false;
 	bool FastestGpu = true;
@@ -335,6 +336,7 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.RenderItems = ini.Get_Bool("Video", "RenderItems", old.RenderItems);
 	old.SteadyVoxelPlacement = ini.Get_Bool("Video", "SteadyVoxelPlacement", old.SteadyVoxelPlacement);
 	old.ShadowStacking = ini.Get_Bool("Video", "ShadowStacking", old.ShadowStacking);
+	old.EffectsOverBuildings = ini.Get_Bool("Video", "EffectsOverBuildings", old.EffectsOverBuildings);
 	old.StockArtFixes = ini.Get_Bool("Video", "StockArtFixes", old.StockArtFixes);
 	old.RenderThread = ini.Get_Bool("Video", "RenderThread", old.RenderThread);
 	old.FastestGpu = ini.Get_Bool("Video", "FastestGpu", old.FastestGpu);
@@ -399,6 +401,7 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Bool("Video", "RenderItems", old.RenderItems);
 	ini.Put_Bool("Video", "SteadyVoxelPlacement", old.SteadyVoxelPlacement);
 	ini.Put_Bool("Video", "ShadowStacking", old.ShadowStacking);
+	ini.Put_Bool("Video", "EffectsOverBuildings", old.EffectsOverBuildings);
 	ini.Put_Bool("Video", "StockArtFixes", old.StockArtFixes);
 	ini.Put_Bool("Video", "RenderThread", old.RenderThread);
 	ini.Put_Bool("Video", "FastestGpu", old.FastestGpu);
@@ -493,7 +496,7 @@ void Test_Real_Table(void)
 	}
 
 	std::vector<std::string> const old_order = {
-		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "GpuVoxelBatching", "GpuKeptFrames", "GpuKeptDraws", "GpuTerrain", "RenderItems", "SteadyVoxelPlacement", "ShadowStacking", "StockArtFixes",
+		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "GpuVoxelBatching", "GpuKeptFrames", "GpuKeptDraws", "GpuTerrain", "RenderItems", "SteadyVoxelPlacement", "ShadowStacking", "EffectsOverBuildings", "StockArtFixes",
 		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "AnnouncerText", "LiveMenuBackground", "OriginalGameFont", "GlyphFallback", "AutoSaveObjectives", "KeepMoviesPlaying", "ShowDefenceRange", "CombatSelectionFirst", "FlatPlacementGrid", "SupportPowersTab", "CameoLabelPlates", "SidebarSorting", "MenuBattle", "HudFramework",
 		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts", "PanelArt", "HudScale", "MessageSize", "SpectatorPage",
 		"SoundMix", "DuckEffects", "LobbyAlerts",
@@ -510,6 +513,7 @@ void Test_Real_Table(void)
 		"Graphics card", "GPU rendering",
 		"Vehicles and aircraft", "3D vehicles", "Smooth turning", "Smooth movement", "Vehicle sharpness",
 		"Vehicle details", "Steady vehicle placement", "Stacked shadows",
+		"Effects", "Whole effects on buildings",
 		"Diagnostics", "Performance overlay",
 		"Camera", "Extended zoom",
 		"Interface", "Airstrike recharge", "Live pause background", "Original game font", "Backup font",
@@ -529,7 +533,7 @@ void Test_Real_Table(void)
 			folded.push_back(row.Label);
 		}
 	}
-	Check(folded.size() == 10 && folded.front() == "Graphics card" && folded.back() == "Stacked shadows", "every row and heading from the GPU drawing group to the vehicle details sits under the Advanced fold, and no other does");
+	Check(folded.size() == 12 && folded.front() == "Graphics card" && folded.back() == "Whole effects on buildings", "every row and heading from the GPU drawing group to the effects sits under the Advanced fold, and no other does");
 
 	std::vector<UISettingRow> const interface_rows = UI_Setting_Rows(settings, "interface", [](Setting<OptionsClass> const & setting) { return(setting.Default); });
 	Check(interface_rows.size() == 7 && interface_rows[0].Label == "Experimental" && interface_rows[1].Key == "HudFramework"

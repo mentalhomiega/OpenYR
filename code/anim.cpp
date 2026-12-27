@@ -78,6 +78,7 @@
 #include "crc.h"
 #include "dbgprint.h"
 #include "draw.h"
+#include "effectdepth.h"
 #include "emissive.h"
 #include "globals.h"
 #include "goptions.h"
@@ -702,7 +703,7 @@ void AnimClass::Draw_It(Point2D const & drawn, Rect const & cliprect) const
 			} else if (Class->IsFlat) {
 				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, Point2D(point.X, point.Y + Class->YDrawOffset), cliprect, ShapeFlags_Type(flags|SHAPE_ZGRAD), NULL, ZAdjust + Class->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height) - 3, ZGRAD_GROUND, brightness);
 			} else {
-				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, Point2D(point.X, point.Y + Class->YDrawOffset), cliprect, ShapeFlags_Type(flags|SHAPE_ZGRAD), NULL, ZAdjust + Class->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height) - 2, ZGRAD_90DEG, brightness);
+				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, Point2D(point.X, point.Y + Class->YDrawOffset), cliprect, ShapeFlags_Type(flags|SHAPE_ZGRAD), NULL, Draw_ZAdjust() + Class->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height) - 2, ZGRAD_90DEG, brightness);
 			}
 
 			// Yuri's Revenge draws the shadow of an upright animation after the picture, at the draw point
@@ -741,6 +742,25 @@ int AnimClass::Draw_Brightness(void) const
 
 
 /// <summary>
+/// Fetches the depth adjustment this animation's picture is drawn at: its own, or for an effect on a building the one
+/// that keeps the building's body from hiding part of it (effectdepth.h).
+/// The building's own animations, those of units and those put behind something on purpose keep their own.
+/// </summary>
+int AnimClass::Draw_ZAdjust(void) const
+{
+	bool const is_effect = !Class->IsFlat && !Class->IsTiled && !Class->IsFlamingGuy && !IsBuildingAnim && ZAdjust <= 0
+		&& (xObject == NULL || xObject->RTTI == RTTI_BUILDING);
+	ShapeSet const * const shape = is_effect ? (ShapeSet const *)Class->Get_Image_Data() : NULL;
+	if (shape == NULL || stricmp(Class->Name(), "RING1") == 0) {
+		return(ZAdjust);
+	}
+	// What the picture's height adds to the adjustment.
+	int const lift = Class->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height) - 2;
+	return(Effect_Depth_Offset(Render_Coord(), DrawOffset + Point2D(0, Class->YDrawOffset), *shape, Class->Start + Fetch_Stage(), ZAdjust + lift) - lift);
+}
+
+
+/// <summary>
 /// Fills the render item with what the draws of this animation read.
 /// The drawer of the animation's cell is made first if a cell animation's cell has none yet.
 /// </summary>
@@ -756,7 +776,7 @@ void AnimClass::Fill_Render(AnimRenderItem & item) const
 	item.Rate = Fetch_Rate();
 	item.Elapsed = item.Rate * item.Stage - Fetch_Time_Left() + item.Rate;
 	item.ShapeFlags = ShapeFlags;
-	item.ZAdjust = ZAdjust;
+	item.ZAdjust = Draw_ZAdjust();
 	item.TranslucencyLevel = TranslucencyLevel;
 	item.Drawer = Draw_Converter();
 	item.Brightness = Draw_Brightness();

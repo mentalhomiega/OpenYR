@@ -1,0 +1,18 @@
+; Gas and smoke particles on a building ([Video] EffectsOverBuildings, code/effectdepth.h). Yuri's virus gas is let out on an Allied construction yard, and the
+; brightness of the yard is measured in three pictures a frame apart: with the setting on, forced off by the rules, and forced on again. The gas is lighter than the yard.
+; Expected: on and forced differ by less than 0.3. cut differs from both by more than 1.5, since the middle of the yard then hides the gas, as in the original game.
+; Run: scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/effects-over-buildings-gas.txt -Width 1024 -Height 768 -Seconds 90 -Settings "[Video]`nGpuRender=yes`nGpuVoxels=yes`nHDRHighlights=Classic" -Filter "windowdark|Exception|AUTOTEST quit"
+2 reveal
+26 own GACNST 64 58
+200 view 65 59
+210 blast VirusGas 65 58
+210 blast VirusGas 64 59
+210 blast VirusGas 65 59
+210 blast VirusGas 64 58
+260 windowdark on 412 314 180 130
+261 rules effects-over-buildings-no.ini
+262 windowdark cut 412 314 180 130
+263 rules effects-over-buildings-yes.ini
+264 windowdark forced 412 314 180 130
+265 windowshot gas
+266 quit

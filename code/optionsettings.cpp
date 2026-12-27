@@ -224,6 +224,13 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Fold = ADVANCED,
 	},
 	{
+		.Section = "Video", .Key = "EffectsOverBuildings",
+		.Flag = &OptionsClass::EffectsOverBuildings, .Default = true,
+		.Page = GRAPHICS, .Group = "Effects", .Label = "Whole effects on buildings",
+		.Tip = "Explosions, fire, gas and smoke on a building are drawn in full. Off cuts them along an upright line in the middle of the building, as the original game does.",
+		.Fold = ADVANCED,
+	},
+	{
 		.Section = "Video", .Key = "StockArtFixes",
 		.Flag = &OptionsClass::StockArtFixes, .Default = true,
 		// No row of its own: set in the settings file only, and read when the art is read.

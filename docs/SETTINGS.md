@@ -26,6 +26,7 @@ The settings marked Debug are for testing. Their tab shows only while Debug mode
 | Modern interface | Graphics | `[Options] InterfaceStyle` (`Modern` or `Classic`) | Modern |
 | Motion smoothing | Graphics | `[Video] RenderFrameRate` | Match display |
 | Extended zoom | Graphics | `[Video] ZoomOutView` (`Original` or `4K`) | `Original` |
+| Whole effects on buildings | Graphics | `[Video] EffectsOverBuildings` | on |
 | Airstrike recharge | Graphics | `[Options] AirstrikeRechargeCue` | on |
 | Live pause background | Graphics | `[Options] LiveMenuBackground` | on |
 | Performance overlay | Graphics | `[Video] PerfOverlay` (`Off`, `Basic` or `Detailed`) | `Off` |
@@ -44,6 +45,7 @@ The settings marked Debug are for testing. Their tab shows only while Debug mode
 - Support powers tab is described on [its key page](../manual/content/keys/supportpowerstab--client-settings.md). The tab has a command that shows it, `SupportPowersTab`, with no default key.
 - Extended zoom: see [`ZoomOutView`](../manual/content/keys/zoomoutview--client-settings.md).
 - Background playback: see [`KeepMoviesPlaying`](../manual/content/keys/keepmoviesplaying--client-settings.md). Off pauses a movie while the window is out of focus, as Yuri's Revenge does, and the log line `BINK <name>: paused out of focus` shows it. A mod forces it either way with `[AudioVisual] KeepMoviesPlaying=yes` or `no` ([the rules key](../manual/content/keys/keepmoviesplaying--global-rules.md)); the force wins over the player's choice and is not kept in saved games.
+- Whole effects on buildings: see [`EffectsOverBuildings`](../manual/content/keys/effectsoverbuildings--client-settings.md). A mod forces it either way with `[AudioVisual] EffectsOverBuildings`.
 - Airstrike recharge: see [`AirstrikeRechargeCue`](../manual/content/keys/airstrikerechargecue--client-settings.md).
 - Blocked cell markers: see [`BlockedPlacementCross`](../manual/content/keys/blockedplacementcross--client-settings.md).
 - Original game font: see [`OriginalGameFont`](../manual/content/keys/originalgamefont--client-settings.md). The log line `Game font:` names the archive the font came from.
@@ -185,7 +187,7 @@ Enhanced is the default of every row it names, so a settings file with none of t
 uses the classic sidebar and draws with the processor, as Yuri's Revenge does. Enhanced adds the modern interface and drawing with the
 graphics card, which leave the picture as it was. Smooth also draws vehicles and aircraft from their 3D models, turning
 and moving smoothly, at four times the map's pixels. A row a preset does not name, such as the sharpness slider under
-Classic and Enhanced, **Steady vehicle placement**, **Stacked shadows**, the sidebar rows and opacity, the UI
+Classic and Enhanced, **Steady vehicle placement**, **Stacked shadows**, **Whole effects on buildings**, the sidebar rows and opacity, the UI
 font and the scaling filter, keeps its value and does not change the reading. None of the rows changes the game's
 state, so every preset plays the same game and is allowed in multiplayer. A preset sets no renderer. The choice is not
 greyed in the classic interface, since Enhanced and Smooth turn the modern interface back on.
@@ -209,7 +211,7 @@ writes every row back when any value changed, then calls `Apply_HDR_Highlights`.
 
 ## Converted settings
 
-Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`, `GpuVoxelScale`, `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `GpuTerrain`, `RenderItems`, `SteadyVoxelPlacement`, `ShadowStacking`, `StockArtFixes`, `RenderThread`, `FastestGpu`, `PerfOverlay`, `ZoomOutView`, `ShowFPS` and `ShowFrameGraph`. Under `[Options]`: `ParallelPaths`, `PathThreads`, `ClassicGameSpeeds`, `AirstrikeRechargeCue`, `LiveMenuBackground`, `KeepMoviesPlaying`, `OriginalGameFont`, `GlyphFallback`, `BlockedPlacementCross`, `ShowDefenceRange`, `CombatSelectionFirst`, `FlatPlacementGrid`, `SupportPowersTab`, `CameoLabelPlates`, `SidebarSorting`, `MenuBattle`, `HudFramework`, `HudSeparateParts`, `PanelArt`, `HudScale`, `MessageSize`, `SidebarRows` and `SidebarOpacity`. Under `[Audio]`: `SoundMix`, `DuckEffects` and `LobbyAlerts`. The preset choice `GraphicsQuality` is declared too, with no key.
+Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`, `GpuVoxelScale`, `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `GpuTerrain`, `RenderItems`, `SteadyVoxelPlacement`, `ShadowStacking`, `EffectsOverBuildings`, `StockArtFixes`, `RenderThread`, `FastestGpu`, `PerfOverlay`, `ZoomOutView`, `ShowFPS` and `ShowFrameGraph`. Under `[Options]`: `ParallelPaths`, `PathThreads`, `ClassicGameSpeeds`, `AirstrikeRechargeCue`, `LiveMenuBackground`, `KeepMoviesPlaying`, `OriginalGameFont`, `GlyphFallback`, `BlockedPlacementCross`, `ShowDefenceRange`, `CombatSelectionFirst`, `FlatPlacementGrid`, `SupportPowersTab`, `CameoLabelPlates`, `SidebarSorting`, `MenuBattle`, `HudFramework`, `HudSeparateParts`, `PanelArt`, `HudScale`, `MessageSize`, `SidebarRows` and `SidebarOpacity`. Under `[Audio]`: `SoundMix`, `DuckEffects` and `LobbyAlerts`. The preset choice `GraphicsQuality` is declared too, with no key.
 
 - `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `GpuTerrain`, `RenderItems` and `StockArtFixes` have no row. `StockArtFixes` is read from the settings file only, at the next start.
 - `ClassicGameSpeeds` is the Original game speeds switch on the Debug page. It changes only the frame length of a campaign or skirmish.

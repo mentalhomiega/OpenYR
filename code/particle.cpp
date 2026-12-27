@@ -26,6 +26,7 @@
 #include "convert.h"
 #include "draw.h"
 #include "dsurface.h"
+#include "effectdepth.h"
 #include "globals.h"
 #include "goptions.h"
 #include "house.h"
@@ -620,6 +621,18 @@ void ParticleClass::Behavior_AI(void)
 
 
 /// <summary>
+/// Fetches the depth offset a gas, smoke or fire particle's picture is drawn with. Over a building it is the one that keeps
+/// the building's body from hiding part of it (effectdepth.h).
+/// </summary>
+int ParticleClass::Draw_Depth(void) const
+{
+	int const depth = -15 - TacticalMap->Z_Lepton_To_Pixel(Height);
+	ShapeSet const * const shape = (ShapeSet const *)Get_Image_Data();
+	return(shape == NULL ? depth : Effect_Depth_Offset(Render_Coord(), Point2D(0, 0), *shape, Shape_Number(), depth));
+}
+
+
+/// <summary>
 /// Draws this particle to the logical surface.
 /// Most particles are drawn as a translucent shape from their artwork. Sparks and
 /// railgun traces have no artwork -- they are plotted as a single lit pixel whose
@@ -639,7 +652,6 @@ void ParticleClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 		if (Debug_Map || MainWindow == 0 || !Scen->Special.IsFogOfWar || !Map.Is_Fogged((Coord const &)PositionCoord)) {
 
 			if (Class->BehavesLike != BEHAVIOR_SPARK && Class->BehavesLike != BEHAVIOR_RAILGUN) {
-				int height_offset = -15 - TacticalMap->Z_Lepton_To_Pixel(Height);
 				ShapeSet const * shape = (ShapeSet const *)Get_Image_Data();
 				if (shape != NULL) {
 					ShapeFlags_Type flags = ShapeFlags_Type(SHAPE_ALPHA|SHAPE_ZGRAD);
@@ -660,7 +672,7 @@ void ParticleClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 							drawer = custom;
 						}
 					}
-					Draw_Shape(*LogicalSurface, *drawer, shape, shapenum, point, cliprect, (ShapeFlags_Type)(flags|SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA), 0, height_offset, ZGRAD_90DEG);
+					Draw_Shape(*LogicalSurface, *drawer, shape, shapenum, point, cliprect, (ShapeFlags_Type)(flags|SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA), 0, Draw_Depth(), ZGRAD_90DEG);
 				}
 			} else {
 				Point2D pixel;

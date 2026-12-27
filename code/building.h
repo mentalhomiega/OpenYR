@@ -579,6 +579,11 @@ class BuildingClass : public TechnoClass
 		void Set_Turret_Index(int index);
 		int Shape_Number(void) const;
 		int Body_Frame(int frames) const;
+		bool Is_Roof_Exit(void) const;
+		ShapeSet const * Body_Shape(int & zadjust) const;
+		ShapeSet const * Body_Depth_Shape(void) const;
+		Point2D Body_Depth_Point(void) const;
+		int Depth_Before_Body(Rect const & picture, int zadjust) const;
 		int Power_Output(void) const;
 		int Power_Drain(void) const;
 		Cell Check_Point(CheckPointType cp) const;

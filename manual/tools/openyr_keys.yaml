@@ -18,6 +18,7 @@ records:
   # Our own keys.
   added-usecameosortorder: OpenYR
   added-stockartfixes: OpenYR
+  effects-over-buildings: OpenYR
   added-rmgvegetationmaptype: OpenYR
   animation-fires-key: OpenYR
   added-barrelanimzadjust: OpenYR
