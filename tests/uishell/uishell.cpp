@@ -8994,11 +8994,14 @@ void Test_Documents(void)
 		static std::string marker_left = "0dp";
 		static std::string marker_top = "0dp";
 		static std::string hit_box = "0px";
+		static std::string swatch = "transparent";
 		if (!model.empty()) {
 			Rml::DataModelConstructor constructor = context->CreateDataModel(model, nullptr, true);
 			constructor.BindEventCallback("queue", [](Rml::DataModelHandle, Rml::Event &, Rml::VariantList const &) {});
 			constructor.Bind("pickmarkerleft", &marker_left);
 			constructor.Bind("pickmarkertop", &marker_top);
+			// The color button of a network room.
+			constructor.Bind("colorswatch", &swatch);
 			// The Interface page places its outline from these.
 			constructor.Bind("hitleft", &hit_box);
 			constructor.Bind("hittop", &hit_box);
