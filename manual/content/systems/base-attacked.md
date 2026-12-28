@@ -228,7 +228,7 @@ The call-up does nothing when any of the following holds, tested in this order. 
 | The attacker is an ally of the damaged object's owner | |
 | A human controls the owner | In a campaign, the house under player control; otherwise any house a human plays |
 | The damaged object has a primary weapon | Campaigns only. An armed structure or protected object calls no one back, even when its weapon cannot hit the attacker, such as an anti-aircraft structure hit by infantry. |
-| The attacker is not an infantry or a vehicle | Aircraft and structures never provoke a response |
+| The attacker is not an infantry or a vehicle | Aircraft and structures never provoke a response, except from [the Improved Computer AI](#the-improved-computer-ai) |
 | The damaged type sets `Insignificant=yes` | |
 | The attacker's cooldown from an earlier call-up is still running | See [the attacker's cooldown](#the-attackers-cooldown) |
 
@@ -331,6 +331,15 @@ A defender on Rescue first attacks the attacker. Once it has no target, it attac
 - Every other object goes to one of the four edge zones at random. An edge zone is the ground in one compass quadrant of the base, between one and two base radii from the center.
 
 For these points, the base radius counts as at least 3 and at most 8 cells.
+
+### The Improved Computer AI
+
+With the [Improved Computer AI](/systems/ai-base-building/#the-computer-ai-option), a computer player also answers a [flyer](/systems/ai-base-building/#the-computer-ai-option), and it picks defenders by the weapon they would use:
+
+- An aircraft provokes the call-up like a vehicle. A craft that another object launched, such as a carrier's Hornet or a missile, still does not.
+- The budget counts a flyer's `ThreatPosed` as at least `1`, so an attacker without a rating, such as a Siege Chopper, is answered too.
+- A defender qualifies by the weapon it would use on this attacker rather than by its first weapon. Against a flyer that weapon's projectile must be [`AA=yes`](/keys/aa/).
+- Defenders called against a flyer always take Area Guard. They fight near the damaged object and do not chase the flyer to where it came from.
 
 ### The attacker's cooldown
 

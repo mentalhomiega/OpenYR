@@ -11530,6 +11530,13 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 
 	int desired = enemy->Risk() * Rule->ComputerBaseDefenseResponse;
 
+	// The Improved Computer AI also answers aircraft. One with no ThreatPosed, as the Siege Chopper, still gets an answer.
+	bool const improved = House->Is_Improved_AI();
+	bool const flyer = improved && enemy->TClass->Is_Flyer();
+	if (flyer) {
+		desired = std::max(enemy->Risk(), 1) * Rule->ComputerBaseDefenseResponse;
+	}
+
 	/*
 	**	Don't overreact if this building can defend itself.
 	*/
@@ -11539,7 +11546,8 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 	**	If the enemy is not an infantry or a unit there is not much we can
 	**	do about it.
 	*/
-	if (enemy->RTTI != RTTI_INFANTRY && enemy->RTTI != RTTI_UNIT) {
+	bool const plane = flyer && enemy->RTTI == RTTI_AIRCRAFT && !enemy->TClass->IsSpawned && !enemy->TClass->IsMissileSpawn;
+	if (enemy->RTTI != RTTI_INFANTRY && enemy->RTTI != RTTI_UNIT && !plane) {
 		return;
 	}
 
@@ -11588,8 +11596,15 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 		if (foot->RTTI == RTTI_UNIT && (foot->TClass->IsResourceGatherer || foot->Is_Bunkered())) {
 			return;
 		}
-		if (foot->Can_Fire((AbstractClass *)enemy, 0) == FIRE_ILLEGAL) {
+		int const slot = improved ? foot->What_Weapon_Should_I_Use((AbstractClass *)enemy) : 0;
+		if (foot->Can_Fire((AbstractClass *)enemy, slot) == FIRE_ILLEGAL) {
 			return;
+		}
+		if (flyer) {
+			WeaponTypeClass const * weapon = foot->Get_Class_Weapon_Data(slot)->Weapon;
+			if (weapon == NULL || weapon->Bullet == NULL || !weapon->Bullet->IsAntiAircraft) {
+				return;
+			}
 		}
 
 		/*
@@ -11690,7 +11705,8 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 
 		for (lp = 0; lp < count; lp ++) {
 			bool basedefense = defender[lp]->Team != NULL && defender[lp]->Team->Class->IsBaseDefense;
-			if (Percent_Chance(66) && !basedefense) {
+			// A flyer is met at the base, not chased to where it came from.
+			if (!flyer && Percent_Chance(66) && !basedefense) {
 				defender[lp]->Assign_Mission(MISSION_RESCUE);
 				defender[lp]->ArchiveTarget = this;
 			} else {
@@ -11698,6 +11714,9 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 				defender[lp]->ArchiveTarget = this;
 			}
 			defender[lp]->Assign_Target((AbstractClass *)enemy);
+			if (improved) {
+				AUTOTEST_LOG("aidefend %s against %s for %s frame %d\n", defender[lp]->TClass->Name(), enemy->TClass->Name(), TClass->Name(), Frame);
+			}
 			risktotal += defender[lp]->Risk();
 			if (risktotal > desired) {
 				break;

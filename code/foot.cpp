@@ -4005,7 +4005,7 @@ int FootClass::Rescue_Mission(AbstractClass * tarcom)
 	**	Find the distance to the target modified by the range.  If the
 	**	the distance is 0, then things are ok.
 	*/
-	int dist = Distance(tarcom) - Weapon_Range(0);
+	int dist = Distance(tarcom) - Weapon_Range(House->Is_Improved_AI() ? What_Weapon_Should_I_Use(tarcom) : 0);
 	int threat = Risk() * 1024;
 	int speed = -1;
 	if (dist > 0) {
