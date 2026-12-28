@@ -497,3 +497,9 @@ site_exclusions:
     keys: [Tints, Name, Accent, Logo]
     classification: excluded
     reason: Settings of a mod folder's mod.ini, documented as that format rather than as game data.
+
+  - path: code/advancedai/attackplan.cpp
+    function: Read_Plan
+    keys: [Target]
+    classification: excluded
+    reason: A setting of an attack plan's own section, documented with the other plan settings on the advanced computer player page.

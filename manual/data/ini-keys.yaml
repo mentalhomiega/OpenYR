@@ -2465,6 +2465,24 @@ Adjacent:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+AdvancedAIOrders:
+  key: AdvancedAIOrders
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AI
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RulesClass
+      member: null
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 AdvancedPowerPlant:
   key: AdvancedPowerPlant
   scopes:

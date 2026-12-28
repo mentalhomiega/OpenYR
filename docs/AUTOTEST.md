@@ -476,7 +476,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `killcounts` | writes, for each house with a kill, the units and buildings it has killed of each other house, by the houses' numbers |
 | `houseobjects <house>` | writes the units, infantry, aircraft and buildings the house owns outside limbo, its objects in limbo, the objects it originally owns, and the living vehicles it owns |
 | `shortgame <0\|1>` | sets the Short Game option on this copy, as the setup screen does |
-| `computerai [Classic\|Improved]` | sets how every computer player thinks on this copy, and writes the match's setting and each computer house's |
+| `computerai [Classic\|Improved\|Advanced]` | sets how every computer player thinks on this copy, and writes the match's setting and each computer house's |
 | `aidefense` | writes, for each computer house, the shares of infantry, armor and air it expects of its enemies, and the base defenses it has planned and built, with those against aircraft |
 | `airteams <house>` | that computer house picks no team with a member that does not fly, so its army is aircraft |
 | `groundteams <house>` | that computer house picks no team with a member that flies |
@@ -518,6 +518,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `plan` | writes each computer house's base plan |
 | `aisummary` | writes one line per computer house: whether it is defeated, its structures, power and drain, harvesters, other vehicles, soldiers and aircraft (`army`), the objects it has destroyed and lost, the structure it is building and the first base node it has not built |
 | `aiscore` | writes the frame and a clock in milliseconds, then one line per computer house: its Computer AI, whether it is defeated, its structures, harvesters and army, the objects it has destroyed and lost, and the credits it has spent and holds. The clock differs from run to run |
+| `aiknows [list]` | writes what each computer house with the Advanced Computer AI knows of its enemies: the objects it has a record of, how many are structures, how many it has lost track of, how many no longer stand where it believes, and what they are worth to it. With `list`, one more line for each object. A test game also writes a line `aireason <house> …` for each decision of that Computer AI: the structure it builds and why, the attack plan it prepares, marches or withdraws with, and the odds it saw |
 | `startcheck` | logs one `AUTOTEST   startcheck` line per playing house with its waypoint, start cell, land type, whether it holds a construction yard and a refinery and its structure count, then a total line with the houses, yards, refineries, houses on water or rock and houses that sat out for want of room. `tests/autotest/more-players-16.txt` uses it |
 | `fps` | writes the game frames counted in the last whole second, which the game's FPS readout shows |
 | `uploadverify <0\|1>` | 1 checks each present that the copy kept of every uploaded texture matches the picture it came from; 0 writes the counts of checks and mismatches |
