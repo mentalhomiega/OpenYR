@@ -1,0 +1,7 @@
+; Plays back the match room-names-record.txt recorded. The computer players keep the names they had in the match.
+; Expected: the table of watchstats names the computer players Classic 1, Improved and Classic 2, and REPLAY result MATCH.
+; Manual: needs the replay that room-names-record.txt writes.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/room-names-replay.txt -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST   |REPLAY|Exception"
+0 playreplay roomnames.rep
+70 watchstats
+340 quit
