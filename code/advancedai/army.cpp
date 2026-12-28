@@ -1308,11 +1308,18 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 	int const reach = Longest_Reach(members);
 	Cell enemy(0, 0);
 	int nearest = INT_MAX;
+	TechnoClass * prey = NULL;
+	int nearest_prey = INT_MAX;
 	for (SightingType const & sighting : knowledge.Sightings()) {
 		if (!sighting.IsPlaceKnown) {
 			continue;
 		}
 		int const distance = Cells_Between(sighting.Place, middle);
+		// A unit that cannot shoot back, such as one that can become a base, is what a group may have come for.
+		if (!sighting.Is_Building() && !sighting.Is_Armed() && !sighting.Type->Is_Flyer() && Frame - sighting.SeenFrame <= 3 * TICKS_PER_SECOND && distance < std::min(nearest_prey, BATTLE)) {
+			nearest_prey = distance;
+			prey = Techno_By_ID(sighting.ID);
+		}
 		if (sighting.Is_Building()) {
 			if (distance <= NEXT_TARGET && !static_cast<BuildingTypeClass const *>(sighting.Type)->IsWall && (squad.IsFlying || Can_Hit_From_Land(sighting, reach))) {
 				structures.push_back(&sighting);
@@ -1338,6 +1345,15 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 			OutOfReach.push_back(sighting->ID);
 		}
 		structures.clear();
+	}
+
+	if (structures.empty() && enemy == Cell(0, 0) && prey != NULL && !prey->IsInLimbo) {
+		for (FootClass * soldier : members) {
+			if (soldier->TarCom == NULL && AdvancedAIRoles::Damage_Rate(*soldier->TClass, *prey->TClass) > 0) {
+				Attack(*soldier, *prey);
+			}
+		}
+		return;
 	}
 
 	if (structures.empty() && enemy == Cell(0, 0)) {
