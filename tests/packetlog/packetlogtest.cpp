@@ -141,6 +141,38 @@ void Test_Records(std::filesystem::path const & path)
 }
 
 
+void Test_Slow_Frame_Parts(std::filesystem::path const & path)
+{
+	Packet_Log_Part(1, 1000, 5);
+	Packet_Log_Part_Name(1, -1, 0, false, "closed");
+
+	Packet_Log_Open(path.string().c_str(), 0, 0, 0);
+	Packet_Log_Part_Name(3, 1, 2, true, "pathfind");
+	Packet_Log_Part_Name(4, -1, 0, false, "gpumapshadowed");
+	Packet_Log_Part(3, 41500, 77);
+	PacketLogWaitClass wait;
+	wait.Blocked(3, -1);
+	std::this_thread::sleep_for(std::chrono::milliseconds(20));
+	wait.Finish();
+	std::uint64_t const waited = Packet_Log_Take_Wait();
+	Check(waited >= 15000 && Packet_Log_Take_Wait() == 0, "the time waited is handed over once");
+	Packet_Log_Close();
+
+	LogContents const log = Read_Log(path);
+	Check(log.IsWhole && log.Records.size() == 4, "parts are recorded only while the file is open");
+	if (log.Records.size() != 4) {
+		return;
+	}
+	PacketLogRecord const & named = log.Records[0];
+	Check(named.Kind == PacketLogKind::PART_NAME && named.Code == 3 && named.OrderPeer == 1 && named.Peer == (2 | 0x80)
+		&& std::memcmp(&named.PacketID, "path", 4) == 0 && std::memcmp(&named.Frame, "find", 4) == 0 && named.Value == 0, "a part's name holds what it belongs to");
+	PacketLogRecord const & cut = log.Records[1];
+	Check(cut.OrderPeer == PACKET_LOG_NOBODY && cut.Peer == 0 && std::memcmp(&cut.Value, "adow", 4) == 0, "a long name is cut to 12 characters");
+	PacketLogRecord const & part = log.Records[2];
+	Check(part.Kind == PacketLogKind::PART && part.Code == 3 && part.Frame == 77 && part.Value == 41500, "a part holds its frame and time");
+}
+
+
 void Test_Long_Match(std::filesystem::path const & path)
 {
 	constexpr int PACKETS = 200000;
@@ -173,6 +205,7 @@ int main(void)
 	std::filesystem::path const folder = TestScratch::Folder("packetlog");
 	Test_Closed_Log();
 	Test_Records(folder / "records.bin");
+	Test_Slow_Frame_Parts(folder / "parts.bin");
 	Test_Long_Match(folder / "long.bin");
 
 	std::error_code error;

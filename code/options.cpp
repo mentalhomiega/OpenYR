@@ -89,6 +89,7 @@
 #include "optionsettings.h"
 #include "packetlog.h"
 #include "playerdisplay.h"
+#include "queue.h"
 #include "rules.h"
 #include "session.h"
 #include "techno.h"
@@ -738,6 +739,9 @@ void OptionsClass::Load_Settings(void)
 		Debug_PacketLog = true;
 	}
 	DebugString("PacketLog is %s\n", On_Off(Debug_PacketLog));
+
+	NetworkEvenPacing = ConfigINI.Get_Bool("Options", "EvenPacing", NetworkEvenPacing);
+	DebugString("EvenPacing is %s\n", On_Off(NetworkEvenPacing));
 
 	// Turns on the once-a-second Perf lines, as the perflog autotest step does.
 	if (ConfigINI.Get_Bool("Options", "PerfLog", false)) {

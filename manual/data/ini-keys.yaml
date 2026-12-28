@@ -23733,6 +23733,24 @@ EnterWaterSound:
       source: code/infatype.cpp
       guard: null
     level: InfantryTypeClass
+EvenPacing:
+  key: EvenPacing
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: OptionsClass
+      member: NetworkEvenPacing
+      source: code/options.cpp
+      guard: null
+    level: OptionsClass
 ExitCoord:
   key: ExitCoord
   scopes:

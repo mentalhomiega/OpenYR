@@ -829,6 +829,20 @@ namespace NetTiming
 	}
 
 
+	unsigned int Certain_Lead(unsigned int lag_frames, Milliseconds round_trip, unsigned int frame_rate, unsigned int frame_send_rate)
+	{
+		std::uint64_t const one_way = (static_cast<std::uint64_t>(round_trip) * frame_rate + 1999) / 2000;
+		std::uint64_t const expected = one_way + (frame_send_rate > 0 ? frame_send_rate - 1 : 0);
+		return(lag_frames > expected ? static_cast<unsigned int>(lag_frames - expected) : 0u);
+	}
+
+
+	Milliseconds Even_Pacing(unsigned int lead_frames)
+	{
+		return(lead_frames == 0 ? 0 : std::min<Milliseconds>(1 + lead_frames / 4, EVEN_PACING_LIMIT));
+	}
+
+
 	/// <summary>Converts a round trip in milliseconds to whole ticks of 1/60 second, rounding down.</summary>
 	unsigned int Round_Trip_Ticks(Milliseconds round_trip)
 	{

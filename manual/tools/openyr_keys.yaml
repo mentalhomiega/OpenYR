@@ -27,6 +27,7 @@ records:
   added-bodyframefromidle: OpenYR
   added-synclog: OpenYR
   added-packetlog: OpenYR
+  added-evenpacing: OpenYR
   added-turretbob: OpenYR
   added-voxelshadescale: OpenYR
   added-voxelspecularfromview: OpenYR
@@ -227,6 +228,7 @@ examples:
     SidebarRows=4
     SyncLog=no
     PacketLog=no
+    EvenPacing=no
 
     [Video]
     InterfaceScale=Auto

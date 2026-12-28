@@ -148,6 +148,7 @@
 #include "script.h"
 #include "session.h"
 #include "side.h"
+#include "slowframe.h"
 #include "smudge.h"
 #include "smudtype.h"
 #include "startstate.h"
@@ -690,6 +691,29 @@ static void Log_Sync_Frame(void)
 }
 
 
+bool NetworkEvenPacing = false;	// true = a machine that runs ahead of the others in a network match slows down a little
+
+// Frames this machine was surely ahead of the most-behind peer at its last send frame.
+static unsigned int NetworkLead = 0;
+
+
+/// <summary>
+/// Milliseconds to add to this network frame so that this machine does not run ahead of the others. Zero unless
+/// NetworkEvenPacing is on. It changes only when frames happen, so players may differ in the setting.
+/// </summary>
+unsigned int Network_Even_Pacing_Wait(void)
+{
+	return(NetworkEvenPacing && Session.Has_Peers() ? NetTiming::Even_Pacing(NetworkLead) : 0u);
+}
+
+
+static void Note_Network_Lead(ConnManClass * net)
+{
+	std::optional<NetTiming::Milliseconds> const round_trip = net->Worst_Local_Round_Trip_MS();
+	NetworkLead = round_trip ? NetTiming::Certain_Lead(Session.NetworkPeerLag, *round_trip, Session.DesiredFrameRate, Session.FrameSendRate) : 0u;
+}
+
+
 static void Open_Packet_Log(void)
 {
 	if (!Debug_PacketLog) {
@@ -704,6 +728,7 @@ static void Open_Packet_Log(void)
 	snprintf(path, sizeof(path), "%s\\PACKETS_%02u-%02u-%04u_%02u-%02u-%02u_%lu.BIN", Debug_Directory(),
 		now.wDay, now.wMonth, now.wYear, now.wHour, now.wMinute, now.wSecond, GetCurrentProcessId());
 	if (Packet_Log_Open(path, PlayerPtr->HeapID, (unsigned int)Seed, Frame)) {
+		Slow_Frame_Start();
 		DebugString("Recording packet times to %s\n", path);
 	} else {
 		DebugString("Cannot record packet times to %s\n", path);
@@ -951,6 +976,7 @@ static void Queue_AI_Multiplayer(void)
 		//.....................................................................
 		// Send our initial FRAMESYNC packet
 		//.....................................................................
+		NetworkLead = 0;
 		Open_Packet_Log();
 		SentFrameSyncCount = 0;
 		SentFrameSyncTimer = BasicTimerClass<SystemTimerClass>();
@@ -1082,6 +1108,8 @@ static void Queue_AI_Multiplayer(void)
 	if (rc == RC_LOAD_PENDING) {
 		return;
 	}
+
+	Note_Network_Lead(net);
 
 	if (rc != RC_NORMAL) {
 		DebugString("Wait_For_Players returned %d\n", rc);

@@ -212,6 +212,7 @@
 #include "report/reportsend.h"
 #include "side.h"
 #include "skirmish.h"
+#include "slowframe.h"
 #include "smudtype.h"
 #include "spawner.h"
 #include "stimer.h"
@@ -1079,6 +1080,7 @@ restart:
 	Session.ProcessFrames = 0;
 	Session.WorstStallTicks = 0;
 	Session.PreviousWorstStallTicks = 0;
+	Slow_Frame_Stop();
 	Packet_Log_Close();
 	Session.DesiredFrameRate = 30;
 	NewMaxAheadFrame1 = 0;

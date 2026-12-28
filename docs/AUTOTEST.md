@@ -1048,6 +1048,7 @@ The exit code is `0` when the copies agree on every common frame, `3` when they 
 | `-AutoSaveInterval` | `0` | Writes `AutoSaveInterval`, so the match saves itself every so many frames. Runner style only |
 | `-MeasuredMaxAhead`, `-StartRoundTripMs` | off, `0` | Write `MeasuredMaxAhead=yes`, and the lobby's round-trip estimate `StartRoundTrip`, as the built-in CnCNet lobby does. Runner style only |
 | `-PacketLog` | off | Starts the copies with `-PACKETLOG` and ends the run with the cause of each wait, from `scripts/packet_waits.py`. With `-Tunnel` it also checks the answers against the packets the relay dropped |
+| `-EvenPacing` | off | Writes `EvenPacing=yes` for the copies, see [Even pacing](NETCODE.md#even-pacing) |
 | `-Width`, `-Height` | `640`, `480` | The frame size both copies run at |
 | `-SpawnStyle` | `Runner` | `CnCNet` writes the launch files the way the CnCNet client does, as [CnCNet style and tunnels](#cncnet-style-and-tunnels) describes |
 | `-Tunnel` | off | Routes both copies through a local tunnel, with a bridge for each copy and a relay |

@@ -113,6 +113,8 @@ constexpr PerfPhaseInfo Phase_Table[PERF_PHASE_COUNT] = {
 	{"detach", NO_PARENT, true},
 	{"wait", NO_PARENT, false},
 	{"ui", NO_PARENT, false},
+	{"input", NO_PARENT, false},
+	{"service", NO_PARENT, false},
 	{"total", NO_PARENT, false},
 	{"terrain", PERF_DRAW_TOTAL, false},
 	{"shroud", PERF_DRAW_TERRAIN, false},

@@ -127,6 +127,8 @@ param(
     # Starts the copies with -PACKETLOG and ends the run with what scripts/packet_waits.py says caused each wait. With
     # -Tunnel the answers are also checked against the packets the relay dropped.
     [switch]$PacketLog,
+    # Writes EvenPacing=yes into the copies' RA2MD.INI, so a copy that runs ahead slows down a little.
+    [switch]$EvenPacing,
     # A mod folder only side B loads (-MOD=), so the two copies run different mods. Side B then differs from side A
     # in its mod list and its rules, which the launch-file peer check refuses.
     [string]$ModB = '',
@@ -442,6 +444,7 @@ MenuStyle=Modern
 InterfaceStyle=$InterfaceStyle
 HudFramework=$(if ($HudFramework) { 'yes' } else { 'no' })
 ReportUpload=never
+EvenPacing=$(if ($EvenPacing) { 'yes' } else { 'no' })
 $syncLogLine
 
 [Video]
