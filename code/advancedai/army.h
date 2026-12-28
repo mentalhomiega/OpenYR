@@ -71,6 +71,7 @@ class ArmyClass
 			stream.Serialize(Squads);
 			stream.Serialize(Scouts);
 			stream.Serialize(Garrison);
+			stream.Serialize(Patients);
 			stream.Serialize(Plan);
 			stream.Serialize(PlanFrame);
 			stream.Serialize(NextAttackFrame);
@@ -98,6 +99,7 @@ class ArmyClass
 		enum class StageType {
 			MARCH,			// On its way, leg by leg, so that nobody arrives alone.
 			GATHER,			// Closing up in front of the target.
+			BOMBARD,		// Its long-range weapons open on the defenses, and the others stay in front of them.
 			ASSAULT,
 			WITHDRAW,		// Back to the rally point, where it joins the reserve again.
 		};
@@ -165,10 +167,14 @@ class ArmyClass
 		void Lead_Engineers(HouseClass const & house, KnowledgeClass const & knowledge, SquadType const & squad, SoldiersType const & engineers, Cell const & middle);
 		void March(HouseClass & house, KnowledgeClass const & knowledge, SquadType & squad, SoldiersType const & members, Cell const & middle);
 		void Assault(HouseClass & house, KnowledgeClass const & knowledge, SquadType & squad, SoldiersType const & members, Cell const & middle);
-		bool Find_Target(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const & plan, Cell const & from, int own_worth, bool is_flying, Cell & target) const;
+		bool Find_Target(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const & plan, Cell const & from, int own_worth, bool is_flying, Cell & target, Cell const & elsewhere = Cell(0, 0)) const;
 		Cell Place_To_Search(HouseClass const & house, KnowledgeClass const & knowledge, Cell const & from) const;
 		Cell Fallback_Place(HouseClass const & house) const;
 		void Survey(HouseClass const & house, KnowledgeClass const & knowledge, Cell const & from, bool is_flying = false) const;
+		// Whether the soldiers with the longest reach have a known defense to shoot at that cannot answer. They get their orders here.
+		bool Bombard(SoldiersType const & members, KnowledgeClass const & knowledge, Cell const & place);
+		// Sends damaged vehicles to the depot and forgets those that are well again.
+		void Mend(HouseClass const & house);
 		bool Send_Attack(HouseClass & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers, bool is_flying);
 
 		bool IsInCommand = false;
@@ -177,6 +183,7 @@ class ArmyClass
 		std::vector<SquadType> Squads;
 		std::vector<ScoutType> Scouts;
 		std::vector<int> Garrison;		// Those who stay at the yards and factories of the base, by ID.
+		std::vector<int> Patients;		// Those on the way to a depot or in it, by ID.
 		int Plan = -1;
 		int PlanFrame = 0;
 		int NextAttackFrame = 0;

@@ -31,6 +31,7 @@
 #include "rules.h"
 #include "scenario.h"
 #include "techtype.h"
+#include "unit.h"
 #include "unittype.h"
 #include "waypoint.hh"
 
@@ -250,7 +251,7 @@ bool ArmyClass::Is_Assigned(int id) const
 	auto const is_member = [id](SquadType const & squad) { return(std::binary_search(squad.Members.begin(), squad.Members.end(), id)); };
 	auto const is_scout = [id](ScoutType const & scout) { return(scout.ID == id); };
 	return(std::any_of(Squads.begin(), Squads.end(), is_member) || std::any_of(Scouts.begin(), Scouts.end(), is_scout)
-		|| std::binary_search(Garrison.begin(), Garrison.end(), id));
+		|| std::binary_search(Garrison.begin(), Garrison.end(), id) || std::binary_search(Patients.begin(), Patients.end(), id));
 }
 
 
@@ -544,6 +545,7 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 		}
 	}
 
+	Mend(house);
 	SoldiersType reserve = Reserve(house);
 	SoldiersType const garrison = Soldiers_Of(house, Garrison);
 	Garrison = IDs_Of(garrison);
@@ -703,7 +705,7 @@ Cell ArmyClass::Fallback_Place(HouseClass const & house) const
 
 void ArmyClass::Set_Stage(HouseClass const & house, SquadType & squad, StageType stage, char const * reason, int odds)
 {
-	static char const * const _names[] = {"marches", "gathers", "assaults", "withdraws"};
+	static char const * const _names[] = {"marches", "gathers", "bombards", "assaults", "withdraws"};
 	squad.Stage = stage;
 	squad.StageFrame = Frame;
 	AUTOTEST_LOG("aireason %s %s %s to %d,%d with %d of %d%s: %s, odds %d, frame %d\n", house.Class->Name(), Rule->AttackPlans[squad.Plan].Name.c_str(), _names[static_cast<int>(stage)],
@@ -744,7 +746,7 @@ static int Kind_Value(AttackPlanType::TargetType target, SightingType const & si
 /// Picks the known enemy object that fits the plan best: the right kind, near by, and not too well guarded.
 /// </summary>
 /// <returns>bool; Was there one the army can reach?</returns>
-bool ArmyClass::Find_Target(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const & plan, Cell const & from, int own_worth, bool is_flying, Cell & target) const
+bool ArmyClass::Find_Target(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const & plan, Cell const & from, int own_worth, bool is_flying, Cell & target, Cell const & elsewhere) const
 {
 	// Without any structure left, what was seen lately will do.
 	bool const has_structures = std::any_of(knowledge.Sightings().begin(), knowledge.Sightings().end(), [](SightingType const & sighting) { return(sighting.Is_Building()); });
@@ -755,6 +757,9 @@ bool ArmyClass::Find_Target(HouseClass const & house, KnowledgeClass const & kno
 			kind = std::max(kind, 1);
 		}
 		if (kind == 0 || (sighting.Is_Building() && static_cast<BuildingTypeClass const *>(sighting.Type)->IsWall)) {
+			continue;
+		}
+		if (elsewhere != Cell(0, 0) && Cells_Between(elsewhere, sighting.Place) <= BATTLE) {
 			continue;
 		}
 		Cell const place = Routes.Reachable_Near(sighting.Place);
@@ -892,7 +897,11 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	Cell target(0, 0);
 	char const * reason = "a known target";
 	SoldiersType joint = force;
-	if (battle != Squads.end()) {
+	// A house that is clearly ahead opens a second front instead.
+	bool const is_ahead = battle != Squads.end() && worth > enemy_army * 2 && worth >= plan.MinValue;
+	if (is_ahead && Find_Target(house, knowledge, plan, Rally, worth, is_flying, target, battle->Target)) {
+		reason = "a second front";
+	} else if (battle != Squads.end()) {
 		target = battle->Target;
 		reason = "to help the attack";
 		SoldiersType const fighting = Soldiers_Of(house, battle->Members);
@@ -1043,18 +1052,115 @@ static bool Is_Under_Guns(KnowledgeClass const & knowledge, Cell const & cell)
 }
 
 
+bool ArmyClass::Bombard(SoldiersType const & members, KnowledgeClass const & knowledge, Cell const & place)
+{
+	constexpr int LEAST_GUNS = 3;
+	constexpr int ADVANTAGE = 2;
+
+	bool is_shooting = false;
+	int guns = 0;
+	for (FootClass * soldier : members) {
+		int const reach = AdvancedAIRoles::Has_Role(*soldier->TClass, RoleType::SIEGE) ? AdvancedAIRoles::Ground_Reach(*soldier->TClass) : 0;
+		SightingType const * choice = NULL;
+		int nearest = STAND_OFF + BATTLE;
+		for (SightingType const & sighting : knowledge.Sightings()) {
+			if (reach == 0 || !sighting.Is_Building() || !sighting.IsPlaceKnown || !sighting.Is_Armed() || Cells_Between(sighting.Place, place) > BATTLE
+				|| AdvancedAIRoles::Ground_Reach(*sighting.Type) + ADVANTAGE > reach) {
+				continue;
+			}
+			int const distance = Cells_Between(sighting.Place, soldier->Get_Cell());
+			if (distance < nearest) {
+				nearest = distance;
+				choice = &sighting;
+			}
+		}
+		BuildingClass * const target = choice != NULL ? Building_By_ID(choice->ID) : NULL;
+		if (target == NULL || target->IsInLimbo) {
+			continue;
+		}
+		guns++;
+		if (guns >= LEAST_GUNS || soldier->TarCom != NULL) {
+			is_shooting = true;
+		}
+		bool const has_target = soldier->TarCom != NULL && soldier->TarCom->As_TechnoClass() != NULL && soldier->TarCom->As_TechnoClass()->Is_Weapon_Equipped();
+		if (!has_target) {
+			Attack(*soldier, *target);
+		}
+	}
+	return(is_shooting && guns >= LEAST_GUNS);
+}
+
+
+void ArmyClass::Mend(HouseClass const & house)
+{
+	constexpr int MOST_PATIENTS = 4;
+	constexpr int LEAST_PRICE = 700;		// A cheaper vehicle is not worth the way.
+	constexpr int DAMAGED = 45;				// Percent of the full strength.
+	constexpr int WELL = 90;
+
+	std::vector<int> patients;
+	bool const has_depot = std::any_of(Rule->RepairBay.begin(), Rule->RepairBay.end(), [&](BuildingTypeClass const * bay) { return(house.BQuantity.Value(bay->HeapID) > 0); });
+	for (int index = 0; has_depot && index < Units.Count(); index++) {
+		UnitClass & unit = *Units[index];
+		if (unit.House != &house || !unit.IsActive || unit.IsInLimbo || unit.Strength <= 0) {
+			continue;
+		}
+		bool const is_patient = std::binary_search(Patients.begin(), Patients.end(), static_cast<int>(unit.ID));
+		int const health = Health_Percent(unit);
+		if (is_patient ? health >= WELL : health > DAMAGED || static_cast<int>(patients.size()) >= MOST_PATIENTS || unit.TClass->Raw_Cost() < LEAST_PRICE || unit.TClass->Is_Flyer() || !Is_Soldier(house, unit)) {
+			continue;
+		}
+		bool const is_under_way = unit.CurrentMission == MISSION_REPAIR || unit.MissionQueue == MISSION_REPAIR || unit.CurrentMission == MISSION_ENTER || unit.MissionQueue == MISSION_ENTER || unit.IsTethered || unit.In_Radio_Contact();
+		if (!is_under_way) {
+			// A depot in use is asked again later, on the way there.
+			if (unit.Find_Docking_Bay(Rule->RepairBay, false, true) != NULL && OrdersLeft > 0) {
+				OrdersLeft--;
+				unit.Clear_Navigation_List();
+				unit.Assign_Target(NULL);
+				unit.Assign_Destination(NULL);
+				unit.Assign_Mission(MISSION_REPAIR);
+				AUTOTEST_LOG("aireason %s sends %s at %d percent to the depot, frame %d\n", house.Class->Name(), unit.TClass->Name(), health, Frame);
+			} else if (!is_patient) {
+				continue;
+			} else if (Cells_Between(unit.Get_Cell(), Rally) > 2 * CLOSE) {
+				Go(unit, Rally, false);
+			}
+		}
+		patients.push_back(unit.ID);
+	}
+	std::sort(patients.begin(), patients.end());
+	Patients = patients;
+	for (SquadType & squad : Squads) {
+		std::erase_if(squad.Members, [&](int id) { return(std::binary_search(Patients.begin(), Patients.end(), id)); });
+	}
+	std::erase_if(Garrison, [&](int id) { return(std::binary_search(Patients.begin(), Patients.end(), id)); });
+}
+
+
 void ArmyClass::March(HouseClass & house, KnowledgeClass const & knowledge, SquadType & squad, SoldiersType const & members, Cell const & middle)
 {
 	constexpr int LEG_FRAMES = 40 * TICKS_PER_SECOND;
 	constexpr int GATHER_FRAMES = 25 * TICKS_PER_SECOND;
+	constexpr int BOMBARD_FRAMES = 90 * TICKS_PER_SECOND;
 
 	int const last = static_cast<int>(squad.Way.size()) - 1;
 	int const count = static_cast<int>(members.size());
 	Cell const leg = squad.Way[std::min(squad.Leg, last)];
 	bool const is_there = Count_Near(members, leg, CLOSE) * 100 >= count * 60;
 
-	if (squad.Stage == StageType::GATHER) {
+	if (squad.Stage == StageType::BOMBARD) {
+		bool const has_target = Frame - squad.StageFrame < BOMBARD_FRAMES && Bombard(members, knowledge, squad.Target);
+		if (!has_target) {
+			Set_Stage(house, squad, StageType::ASSAULT, "nothing left to bombard", 0);
+			return;
+		}
+	} else if (squad.Stage == StageType::GATHER) {
 		if (Count_Near(members, leg, CLOSE) * 100 >= count * 75 || Frame - squad.StageFrame > GATHER_FRAMES) {
+			// Those who outrange a defense shoot first.
+			if (!squad.IsFlying && Bombard(members, knowledge, squad.Target)) {
+				Set_Stage(house, squad, StageType::BOMBARD, "it outranges a defense", 0);
+				return;
+			}
 			// The last look before the assault: scouts and the march may have shown more than was known at the start.
 			ForceList const enemies = Enemies_Around(knowledge, squad.Target, BATTLE);
 			int const odds = AdvancedAIRoles::Odds(Force_Of(members), enemies);
@@ -1076,6 +1182,10 @@ void ArmyClass::March(HouseClass & house, KnowledgeClass const & knowledge, Squa
 	Cell const goal = squad.Way[std::min(squad.Leg, last)];
 	Cell const front = squad.Leg < last ? squad.Way[squad.Leg + 1] : squad.Target;
 	for (FootClass * soldier : members) {
+		// Who bombards goes by the target alone.
+		if (squad.Stage == StageType::BOMBARD && soldier->TarCom != NULL) {
+			continue;
+		}
 		Cell const place = Place_In_Line(*soldier, goal, front, count);
 		if (Cells_Between(soldier->Get_Cell(), place) > 3) {
 			Go(*soldier, place, true);
